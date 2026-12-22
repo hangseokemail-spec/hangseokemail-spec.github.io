@@ -21,6 +21,7 @@ H, LOOK, STEP, NEED = 21, 1250, 5, 200          # 충격 기간, 돌아보는 �
 KEYS = ['rate', 'oil', 'fx', 'spx', 'sox']
 SYM = {'rate': '^TNX', 'oil': 'CL=F', 'fx': 'KRW=X', 'spx': '^GSPC', 'sox': '^SOX'}
 LEAST = {'rate': .25, 'oil': .10, 'fx': .03, 'spx': .05, 'sox': .10}
+WIDE, SINCE = 1.26, '2026-12-21'                # 시험에서 덜 들어온 만큼 넓힌 배수, 그 뒤 새로 쌓이는 사례의 시작(PROTOCOL.md)
 SIDES = {'rate': ('up', 'dn'), 'oil': ('up', 'dn'), 'fx': ('up', 'dn'), 'spx': ('dn',), 'sox': ('dn',)}
 # 회사 정보 표의 업종을 종목 명부의 갈래 이름으로
 SECTOR = {'금융': '금융', '산업재': '산업재', '경기소비재': '소비재', '필수소비재': '소비재', '헬스케어': '헬스케어', '유틸리티': '유틸리티', '부동산': '리츠', '소재': '소재', '에너지': '에너지', '통신': '통신', '기술': '기술'}
@@ -166,6 +167,23 @@ def pull(B, groups):
     return out
 
 
+def coming(cal, E, M, since):
+    """넓힌 범위를 확인할 사례: since 뒤에 시작했고, 더 큰 창에 자리를 내줄 일이 없게 끝난 지 21거래일이 지난 것."""
+    return [(k, e, M[k][e]) for (k, s), ends in E.items() for e in ends if cal[e - H] >= since and e + H < len(cal)]
+
+
+def score(live, S, Y, G):
+    """충격이 시작된 날까지의 자료만으로 셈한 범위에 실제 값이 들어온 비율과 순위 상관(사례마다 같은 무게)."""
+    out = []
+    for j, (k, e, f) in enumerate(live):
+        b = pull(S[j], G)
+        mul = 1 + .24 * (min(4, max(1, abs(f) / LEAST[k])) - 1)
+        z = [(b[i] * f, Y[j][i], S[j][i][2] * mul * WIDE) for i in range(len(G)) if S[j][i] and Y[j][i] is not None]
+        if len(z) >= 20:
+            out.append(sum(abs(p - y) <= h for p, y, h in z) / len(z))
+    return dict(since=SINCE, n=len(out), cov=sig(sum(out) / len(out), 3) if out else None)
+
+
 def sig(x, n=4):
     return None if x is None else float(f'%.{n}g' % x)
 
@@ -181,6 +199,9 @@ def run(hub, out):
     X = {k: change(F[k], STEP, k == 'rate') for k in KEYS}
     M = {k: change(F[k], H, k == 'rate') for k in KEYS}
     E = {(k, s): episodes(M[k], s, LEAST[k]) for k in KEYS for s in SIDES[k]}
+
+    live = coming(cal, E, M, SINCE)
+    LS, LY = [[] for _ in live], [[] for _ in live]
 
     U = [dict(k=u['k'], n=u['n'], m=u['m'], t=u['t'], g=u.get('g') or '기타') for u in read(hub, 'stock', 'data', 'universe.json')['items'] if u['m'] in ('US', 'KR') and u['t'] in ('stock', 'etf')]
     have = {u['k'] for u in U}
@@ -228,6 +249,10 @@ def run(hub, out):
             v = [None if p[e] is None or p[e - H] is None else round((p[e] / p[e - H] - 1) * 1000) for e in ends]
             i = next((i for i, y in enumerate(v) if y is not None), len(v))
             C[x].append([i] + v[i:])
+        for j, (k, e, _) in enumerate(live):
+            a = e - H + 1
+            LS[j].append(slope(p[:a], X[k][:a]))
+            LY[j].append(None if p[e] is None or p[e - H] is None else p[e] / p[e - H] - 1)
     if len(rows) < 1200:
         raise SystemExit(f'셈한 종목이 {len(rows)}개뿐입니다. 앞 결과를 그대로 둡니다.')
 
@@ -244,7 +269,7 @@ def run(hub, out):
     now = lambda k: next(v for v in reversed(F[k]) if v is not None)
     eps = {k: {s: [[cal[e - H], cal[e], sig(M[k][e]), None if M['fx'][e] is None else round(M['fx'][e] * 1000), None if M['spx'][e] is None else round(M['spx'][e] * 1000)] for e in E[k, s]] for s in SIDES[k]} for k in KEYS}
     test = read(HERE, 'test.json')
-    write(os.path.join(out, 'index.json'), dict(schema='whatif/1', asof=cal[-1], made=dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'), days=H, now={k: sig(now(k), 6) for k in KEYS}, least=LEAST, test=test, eps=eps, sets=sets, t=rows))
+    write(os.path.join(out, 'index.json'), dict(schema='whatif/1', asof=cal[-1], made=dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'), days=H, now={k: sig(now(k), 6) for k in KEYS}, least=LEAST, wide=WIDE, live=score(live, LS, LY, G), test=test, eps=eps, sets=sets, t=rows))
     print('기준', cal[-1], '종목', len(rows), '자료 모자람', late, '사례', {f'{k}_{s}': len(v) for (k, s), v in E.items()})
 
 

@@ -1,5 +1,6 @@
 /* 한 화면 = 머리줄 + 왼쪽 충격 조절판 + 오른쪽 결과. 스크롤하지 않고 넘치는 것은 탭과 쪽으로. 기준은 아이패드 12.9 가로(1366×930).
    색은 두 뜻만: 오르면 빨강, 빠지면 파랑. 틀은 사 말아(pb)·타점(ta)과 같다. */
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121411);--ink:light-dark(#10130f,#f1f3ee);--soft:light-dark(#5a6058,#a5ada1);--line:light-dark(#dfe2dc,#30352e);--panel:light-dark(#f3f4f0,#1c1f1a);
 --up:light-dark(#d02f2f,#ff7b70);--dn:light-dark(#1f5fd0,#7fb0ff);--upb:light-dark(#f7cfca,#5c2a26);--dnb:light-dark(#c9dbf8,#243f6b);--pad:max(28px,calc((100vw - 1480px)/2))}
 *{box-sizing:border-box;min-width:0}

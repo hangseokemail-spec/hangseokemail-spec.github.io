@@ -11,10 +11,10 @@ const wait = {}, need = name => D[name] ? null : wait[name] ??= fetch(`${base}da
 const ready = (...ks) => Promise.all(ks.flatMap(([k, v]) => [need(k), need(`${k}_${side(v)}`)]));
 
 /* ── 셈: 가운데 = 민감도 × 충격, 폭은 설명되지 않는 출렁임(PROTOCOL.md) ── */
-const wmul = (k, v) => 1 + .24 * (Math.min(4, Math.max(1, Math.abs(v) / I.least[k])) - 1);
+const wmul = (k, v) => 1 + .24 * (Math.min(4, Math.max(1, Math.abs(v) / I.least[k])) - 1), wide = () => I.wide || 1;   // wide: 시험에서 덜 들어온 만큼 넓힌 배수
 const est = (i, k, v, w) => {                              // w: 미국 자산을 원화로
   const d = D[k], us = I.t[i][2] === 'US', b = (w && us ? d.bw : d.b)[i], s = (w && us ? d.sw : d.s)[i];
-  return b == null || s == null ? null : {m: Math.max(-1, b * v), h: s * wmul(k, v), b};
+  return b == null || s == null ? null : {m: Math.max(-1, b * v), h: s * wmul(k, v) * wide(), b};
 };
 const lo = e => Math.max(-1, e.m - e.h), hi = e => e.m + e.h;
 const EP = (k, v) => I.eps[k][side(v)];
@@ -23,9 +23,9 @@ const past = (i, k, v, j, w) => {                          // 그 사례 때 실
   const a = D[`${k}_${side(v)}`][i], x = j < a[0] ? null : a[j - a[0] + 1]; if (x == null) return null;
   const f = EP(k, v)[j][3]; return w && I.t[i][2] === 'US' ? (f == null ? null : (1 + x / 1000) * (1 + f / 1000) - 1) : x / 1000;
 };
-const basket = (L, k, v, w) => {                           // L: [[종목 번호, 비중]] — 폭은 서로 다르게 움직인 만큼 줄인다
+const basket = (L, k, v, w) => {                           // L: [[종목 번호, 비중]] — 폭은 서로 다르게 움직인 만큼 줄이고, 넓힌 배수는 한 종목에 쏠린 만큼만 준다
   const E = L.map(([i, q]) => [i, q, est(i, k, v, w)]).filter(x => x[2]), Q = E.reduce((a, x) => a + x[1], 0); if (!Q) return null;
-  const m = E.reduce((a, x) => a + x[1] * x[2].m, 0) / Q, h = E.reduce((a, x) => a + x[1] * x[2].h, 0) / Q, ep = EP(k, v);
+  const m = E.reduce((a, x) => a + x[1] * x[2].m, 0) / Q, one = E.reduce((a, x) => a + (x[1] / Q) ** 2, 0), h = E.reduce((a, x) => a + x[1] * x[2].h, 0) / Q / wide() * (1 + (wide() - 1) * one), ep = EP(k, v);
   const U = E.map(([i, q, e]) => ep.map((x, j) => { const y = past(i, k, v, j, w); return y == null ? null : y - e.b * x[2] }));
   const rms = U.map(u => { const z = u.filter(x => x != null); return z.length ? Math.sqrt(z.reduce((a, x) => a + x * x, 0) / z.length) : 0 });
   let n = 0, A = 0, B = 0;

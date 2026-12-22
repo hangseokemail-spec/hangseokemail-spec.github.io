@@ -16,6 +16,7 @@ const S = {
   spx: {n: '주가', min: -.3, max: -.05, step: .01, first: -.1, std: -.1, h: v => `미국 주가가 ${num(v * 100, 0)}% 빠지면`, now: (a, v) => `S&amp;P 500 <b>${Math.round(a).toLocaleString('en-US')}</b>에서 <b>${Math.round(a * (1 + v)).toLocaleString('en-US')}</b>로`},
   sox: {n: '반도체', min: -.4, max: -.1, step: .01, first: -.2, std: -.2, h: v => `반도체가 ${num(v * 100, 0)}% 빠지면`, now: (a, v) => `반도체 지수 <b>${Math.round(a).toLocaleString('en-US')}</b>에서 <b>${Math.round(a * (1 + v)).toLocaleString('en-US')}</b>로`},
 };
+const solo = document.documentElement.hasAttribute('data-solo');   // seoks.app 밖에 혼자 놓인 화면: 장부와 다른 앱으로 가는 길이 없다
 const K = Object.keys(S), size = (k, v) => S[k].f ? S[k].f(v) : pct(v, k === 'fx' ? 1 : 0);
 const GRADE = {good: ['쓸 만함', 3], weak: ['약함', 2], poor: ['믿기 어려움', 1]};
 const dots = g => `<span class="lv" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= GRADE[g][1] ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -134,7 +135,7 @@ const one = (P, i) => {
   const {k, v} = st, r = I.t[i], w = krw && r[2] === 'US', e = est(i, k, v, w); if (!e) { P.innerHTML = '<p class="lead">이 충격을 셈할 자료가 모자랍니다.</p>'; return }
   const C = near(k, v).map(([x, j]) => [x, past(i, k, v, j, w)]).filter(x => x[1] != null), dn = C.filter(x => x[1] < 0).length, z = C.map(x => x[1]).sort((a, b) => a - b), md_ = z.length ? (z[(z.length - 1) >> 1] + z[z.length >> 1]) / 2 : 0, g = I.test.shocks[k][side(v)];
   const odd = C.length >= 5 && Math.abs(md_) > .01 && Math.abs(e.m) > .01 && md_ * e.m < 0;
-  P.innerHTML = `<div class="hero ${cls(e.m)}"><b class="big">${big(e.m)}</b><p>한 달 동안 <b>${rng(e)}</b> 사이로 셈합니다.<br><span class="sub">지난 시험에서 실제 값이 이런 범위에 들어온 비율은 ${Math.round(g.cov * 100)}%였습니다.${w ? ' 환율 변화까지 넣은 원화 값입니다.' : ''}</span></p></div>
+  P.innerHTML = `<div class="hero ${cls(e.m)}"><b class="big">${big(e.m)}</b><p>한 달 동안 <b>${rng(e)}</b> 사이로 셈합니다.<br><span class="sub">지난 시험에서 ${Math.round(g.cov * 100)}%만 들어와서 그만큼 넓힌 범위입니다. 열에 여덟을 담는 것이 목표입니다.${w ? ' 환율 변화까지 넣은 원화 값입니다.' : ''}</span></p></div>
     <div class="strip"></div>
     <p class="note">${C.length ? `막대는 셈한 범위, 동그라미는 비슷했던 때의 실제 값입니다. ${C.length}번 가운데 ${dn}번 빠졌고, 가운데 값은 ${pct(md_)}입니다.${C.length < 5 ? ' 사례가 적어 우연이 많이 섞여 있습니다.' : ''}${odd ? ' <b>지난 사례와 지금의 셈이 반대 방향입니다.</b> 최근 5년의 움직임이 예전과 달라졌을 수 있어, 방향을 믿기 어렵습니다.' : ''}` : `막대는 셈한 범위입니다. 이 종목은 ${r[6]}년부터 거래돼 이런 충격을 겪은 적이 없습니다. 최근 움직임만으로 셈했습니다.`}</p>`; strip($('.strip', P), e, C, k, v);
 };
@@ -175,12 +176,13 @@ const callBook = async () => {
   const acc = (b?.accounts?.accounts || []).map(a => ({id: String(a.id), n: a.name || a.id, cash: H[a.id]?.cash || {}, h: (H[a.id]?.holdings || []).map(x => ({t: code(x.ticker), n: x.name || x.ticker, q: +x.qty || 0, avg: +x.avg || 0, usd: x.cur === 'USD'}))})).filter(a => a.h.length);
   if (!acc.length) throw Error('none'); book = {acc, px}; acct = 'all';
 };
+const SOLO = '적은 종목과 비중은 이 기기에만 남습니다. 자산관리사 장부에서 불러오는 기능은 seoks.app 안에서만 되므로 이 화면에는 없습니다.';
 const LOCK = '적은 종목과 비중은 이 기기에만 남고 서버로 보내지 않습니다. 장부에서 부른 내용은 이 기기에도 저장하지 않아, 화면을 닫으면 사라집니다.';
 const total = P => {
   const {k, v} = st, M = mine(), e = basket(M.L, k, v, true); if (!e) { P.innerHTML = '<p class="lead">셈할 수 있는 종목이 없습니다.</p>'; return }
   const q = 1 - M.cash; e.m *= q; e.h *= q;
   const L = M.L.map(([i, w]) => [i, w, est(i, k, v, true)]).filter(x => x[2]).sort((a, b) => a[1] * a[2].m - b[1] * b[2].m), R = span(L.map(x => x[2])), g = I.test.shocks[k][side(v)];
-  const box = stage(P, `${book && book.acc.length > 1 ? `<div class="filt">${[['all', '전체'], ...book.acc.map(a => [a.id, a.n])].map(([a, n]) => `<button type="button" data-a="${esc(a)}" aria-pressed="${a === acct}">${esc(n)}</button>`).join('')}</div>` : ''}<div class="hero ${cls(e.m)}"><b class="big">${big(e.m)}</b><p>내 종목을 모두 더하면 한 달 동안 <b>${rng(e)}</b> 사이로 셈합니다.<br><span class="sub">원화로 본 값입니다. 지난 시험에서 7종목 묶음이 이런 범위에 들어온 비율은 ${Math.round(g.port * 100)}%였습니다.${M.cash > .001 ? ` 현금 ${pct(M.cash, 0).slice(1)}는 움직이지 않는 것으로 봤습니다.` : ''}${M.miss.length ? ` 셈하지 못해 뺀 종목: ${esc(M.miss.join(', '))}${M.lost > .001 ? `(${pct(M.lost, 0).slice(1)})` : ''}.` : ''}</span></p></div>${axis(R)}`);
+  const box = stage(P, `${book && book.acc.length > 1 ? `<div class="filt">${[['all', '전체'], ...book.acc.map(a => [a.id, a.n])].map(([a, n]) => `<button type="button" data-a="${esc(a)}" aria-pressed="${a === acct}">${esc(n)}</button>`).join('')}</div>` : ''}<div class="hero ${cls(e.m)}"><b class="big">${big(e.m)}</b><p>내 종목을 모두 더하면 한 달 동안 <b>${rng(e)}</b> 사이로 셈합니다.<br><span class="sub">원화로 본 값입니다. 7종목 묶음으로 시험했을 때 ${Math.round(g.port * 100)}%가 범위에 들어왔습니다.${M.cash > .001 ? ` 현금 ${pct(M.cash, 0).slice(1)}는 움직이지 않는 것으로 봤습니다.` : ''}${M.miss.length ? ` 셈하지 못해 뺀 종목: ${esc(M.miss.join(', '))}${M.lost > .001 ? `(${pct(M.lost, 0).slice(1)})` : ''}.` : ''}</span></p></div>${axis(R)}`);
   pages(box, L.map(([i, w, x]) => line(x, R, {href: '#' + I.t[i][0], n: I.t[i][1], s: `비중 ${num(w * 100)}%<span class="wd"> · 몫 ${pct(w * x.m)}p</span>`})), 56, P);
   $$('[data-a]', P).forEach(b => b.onclick = () => { acct = b.dataset.a; P.page = 0; T.again(); $$('[data-a]', P).find(x => x.dataset.a === acct)?.focus() });
 };
@@ -188,7 +190,7 @@ const edit = P => {
   if (P.done === 'edit') return; P.done = 'edit';
   if (book) { P.innerHTML = `<p class="lead">자산관리사 장부에서 불러온 종목으로 셈하고 있습니다. 종목을 고치려면 장부에서 고치세요.</p><p><a class="go" href="/wealth/">자산관리사 열기</a> <button type="button" class="go g" id="off">장부 내려놓기</button></p><p class="lead">${LOCK}</p>`; $('#off').onclick = () => { book = null; mineView() }; return }
   let L = keep.get('mine', []);
-  P.innerHTML = `<form class="add"><input id="new" list="all" placeholder="종목 이름이나 코드" autocomplete="off" aria-label="더할 종목"><button class="go">더하기</button><p id="msg" role="status"></p></form><div class="fill"></div><p class="note sub">비중은 합이 100이 아니어도 됩니다. 서로의 비율로 셈합니다. ${LOCK}</p>`;
+  P.innerHTML = `<form class="add"><input id="new" list="all" placeholder="종목 이름이나 코드" autocomplete="off" aria-label="더할 종목"><button class="go">더하기</button><p id="msg" role="status"></p></form><div class="fill"></div><p class="note sub">비중은 합이 100이 아니어도 됩니다. 서로의 비율로 셈합니다. ${solo ? SOLO : LOCK}</p>`;
   const box = $('.fill', P), save = () => { keep.set('mine', L.length ? L : null) };
   const show = () => { pages(box, L.map(([t, w]) => () => `<li><span class="nm"><b>${esc(I.t[by.get(t)]?.[1] || t)}</b><small>${esc(t)}</small></span><input inputmode="decimal" value="${esc(w)}" data-w="${esc(t)}" aria-label="${esc(t)} 비중"><span>%</span><button type="button" data-del="${esc(t)}" aria-label="${esc(t)} 빼기">✕</button></li>`), 60, P, wide.matches ? 2 : 1, 'edit') };
   box.onclick = e => { const b = e.target.closest('[data-del]'); if (b) { L = L.filter(x => x[0] !== b.dataset.del); save(); L.length ? show() : mineView() } };
@@ -199,9 +201,9 @@ const edit = P => {
 const mineView = () => {
   document.title = '만약에 · 내 종목'; const B = shell(); draw = () => {};
   if (!book && !keep.get('mine', []).length) {
-    B.innerHTML = `<div class="tabs"><button type="button" aria-selected="true" tabindex="-1">내 종목</button></div><div class="panel"><div class="start"><div><h2>장부에서 부르기</h2><p>자산관리사에 적어 둔 계좌를 그대로 불러 셈합니다. 자산관리사 잠금을 푼 기기에서만 됩니다.</p><button type="button" class="go" id="call">장부 부르기</button><p id="cm" role="status"></p></div><div><h2>직접 적기</h2><p>종목과 비중을 손으로 적습니다. 궁금한 묶음을 만들어 볼 때도 씁니다.</p><button type="button" class="go g" id="hand">종목 적기</button></div><p class="lock">${LOCK}</p></div></div>`;
+    B.innerHTML = `<div class="tabs"><button type="button" aria-selected="true" tabindex="-1">내 종목</button></div><div class="panel"><div class="start">${solo ? '' : `<div><h2>장부에서 부르기</h2><p>자산관리사에 적어 둔 계좌를 그대로 불러 셈합니다. 자산관리사 잠금을 푼 기기에서만 됩니다.</p><button type="button" class="go" id="call">장부 부르기</button><p id="cm" role="status"></p></div>`}<div><h2>직접 적기</h2><p>종목과 비중을 손으로 적습니다. 궁금한 묶음을 만들어 볼 때도 씁니다.</p><button type="button" class="go g" id="hand">종목 적기</button></div><p class="lock">${solo ? SOLO : LOCK}</p></div></div>`;
     $('#hand').onclick = () => { B.innerHTML = ''; keep.set('tab.mine', 2); frame(B) };
-    $('#call').onclick = async e => { const b = e.currentTarget; b.disabled = true; $('#cm').textContent = '부르는 중입니다.'; try { await callBook(); keep.set('tab.mine', 0); if (view === 'mine') mineView() } catch (x) { b.disabled = false; $('#cm').innerHTML = x.message === 'lock' ? '이 기기는 아직 잠겨 있습니다. <a href="/wealth/">자산관리사에서 잠금을 풀고</a> 다시 눌러 주세요.' : x.message === 'none' ? '장부에 종목이 없습니다.' : '장부에 닿지 못했습니다. 잠시 뒤 다시 눌러 주세요.' } };
+    if (!solo) $('#call').onclick = async e => { const b = e.currentTarget; b.disabled = true; $('#cm').textContent = '부르는 중입니다.'; try { await callBook(); keep.set('tab.mine', 0); if (view === 'mine') mineView() } catch (x) { b.disabled = false; $('#cm').innerHTML = x.message === 'lock' ? '이 기기는 아직 잠겨 있습니다. <a href="/wealth/">자산관리사에서 잠금을 풀고</a> 다시 눌러 주세요.' : x.message === 'none' ? '장부에 종목이 없습니다.' : '장부에 닿지 못했습니다. 잠시 뒤 다시 눌러 주세요.' } };
     return;
   }
   frame(B);
@@ -209,12 +211,12 @@ const mineView = () => {
 const frame = B => { T = tabs(B, 'mine', [['이 충격', P => has(st.k, st.v) ? total(P) : paint()], ['무엇에 약한가', P => five(P, (k, v) => { const M = mine(), e = basket(M.L, k, v, true); return e && {m: e.m * (1 - M.cash), h: e.h * (1 - M.cash)} })], [book ? '장부' : '종목 고치기', edit]]); draw = T.again; paint() };
 
 /* ── 성적 ── */
-const HOW = `<li><h3>가운데 값</h3>지난 5년 동안 그 종목이 금리나 유가를 얼마나 따라 움직였는지 재고, 충격의 크기를 곱합니다. 우연히 튄 값을 누르려고 같은 업종의 평균 쪽으로 조금 당깁니다.</li><li><h3>범위</h3>충격과 상관없이 그 종목이 한 달에 흔들리는 폭입니다. 충격이 크면 더 넓힙니다. 시험에서는 종목 열 곳 가운데 일곱 곳쯤이 범위 안에 들어왔습니다.</li><li><h3>지난 사례</h3>한 달 변화가 비슷했던 때의 실제 값을 함께 보여 줍니다. 가운데 값에 섞어 보기도 했지만 오차가 커져서, 견줘 보는 근거로만 둡니다.</li>`;
+const HOW = `<li><h3>가운데 값</h3>지난 5년 동안 그 종목이 금리나 유가를 얼마나 따라 움직였는지 재고, 충격의 크기를 곱합니다. 우연히 튄 값을 누르려고 같은 업종의 평균 쪽으로 조금 당깁니다.</li><li><h3>범위</h3>충격과 상관없이 그 종목이 한 달에 흔들리는 폭입니다. 열 번에 여덟 번을 담으려 했는데 시험에서는 일곱 번쯤만 들어왔습니다. 그래서 1.26배로 넓혔습니다.</li><li><h3>지난 사례</h3>한 달 변화가 비슷했던 때의 실제 값을 함께 보여 줍니다. 가운데 값에 섞어 보기도 했지만 오차가 커져서, 견줘 보는 근거로만 둡니다.</li>`;
 const LIMIT = `<li><h3>예보가 아닙니다</h3>충격이 온다면 얼마나 흔들릴지를 셈할 뿐, 충격이 올지는 말하지 않습니다. 앞날의 확률은 예보 앱이 맡습니다.</li><li><h3>까닭을 모릅니다</h3>경기가 좋아서 오르는 금리와 물가 때문에 오르는 금리를 가르지 못합니다. 금리·유가·환율의 성적이 약한 가장 큰 까닭으로 추정합니다.</li><li><h3>실제가 더 나쁠 수 있습니다</h3>지금까지 살아남은 종목만 담겨 있습니다. 사라진 회사가 빠져 있어 큰 충격의 피해는 여기 나온 것보다 클 수 있습니다.</li>`;
 const test = () => {
   document.title = '만약에 · 성적'; draw = () => {}; main.innerHTML = '<section class="page"></section>';
   const X = K.flatMap(k => ['up', 'dn'].filter(s => I.test.shocks[k][s]).map(s => [k, s, I.test.shocks[k][s]])).sort((a, b) => b[2].rc - a[2].rc), nm = (k, s) => ({rate: '금리', oil: '유가', fx: '환율', spx: '미국 주가', sox: '반도체'}[k]) + (k === 'spx' || k === 'sox' ? ' 급락' : s === 'up' ? ' 오름' : ' 내림');
-  tabs($('.page'), 'test', [['과거 성적', P => { P.innerHTML = `<h2>급락은 제법 맞히고 금리·유가·환율은 서툽니다</h2><p class="lead">2016년부터 2026년까지는 떼어 두고, 충격마다 그 전 자료만으로 셈한 뒤 실제와 견줬습니다. "약한 쪽"과 "강한 쪽"은 셈으로 가른 아래 5분의 1과 위 5분의 1입니다.</p><table class="cmp"><tr><th>충격</th><th class="g">믿을 만한 정도</th><th class="x">사례</th><th>약한 쪽의 <br>실제 평균</th><th>강한 쪽의 <br>실제 평균</th><th class="x">오르내림을 <br>맞힌 비율</th><th class="x">범위에 <br>들어온 비율</th></tr>${X.map(([k, s, g]) => `<tr><td>${nm(k, s)}</td><td class="g">${dots(g.grade)}${GRADE[g.grade][0]}</td><td class="x">${g.cases}번</td><td>${pct(g.low)}</td><td>${pct(g.high)}</td><td class="x">${Math.round(g.sign * 100)}%</td><td class="x">${Math.round(g.cov * 100)}%</td></tr>`).join('')}</table>` }],
+  tabs($('.page'), 'test', [['과거 성적', P => { P.innerHTML = `<h2>급락은 제법 맞히고 금리·유가·환율은 서툽니다</h2><p class="lead">2016년부터 2026년까지는 떼어 두고, 충격마다 그 전 자료만으로 셈한 뒤 실제와 견줬습니다. "약한 쪽"과 "강한 쪽"은 셈으로 가른 아래 5분의 1과 위 5분의 1입니다. ${I.live?.n ? `범위를 넓힌 뒤 새로 겪은 충격 ${I.live.n}번에서는 ${Math.round(I.live.cov * 100)}%가 들어왔습니다. 목표는 80%입니다.` : '넓힌 범위가 맞는지는 앞으로 올 충격으로 확인합니다. 아직 한 번도 없었습니다.'}</p><table class="cmp"><tr><th>충격</th><th class="g">믿을 만한 정도</th><th class="x">사례</th><th>약한 쪽의 <br>실제 평균</th><th>강한 쪽의 <br>실제 평균</th><th class="x">오르내림을 <br>맞힌 비율</th><th class="x">넓히기 전 <br>범위에 든 비율</th></tr>${X.map(([k, s, g]) => `<tr><td>${nm(k, s)}</td><td class="g">${dots(g.grade)}${GRADE[g.grade][0]}</td><td class="x">${g.cases}번</td><td>${pct(g.low)}</td><td>${pct(g.high)}</td><td class="x">${Math.round(g.sign * 100)}%</td><td class="x">${Math.round(g.cov * 100)}%</td></tr>`).join('')}</table>` }],
     ...(wide.matches ? [['셈하는 법과 한계', HOW + LIMIT]] : [['셈하는 법', HOW], ['한계', LIMIT]]).map(([n, h]) => [n, P => { P.innerHTML = `<ul class="cols">${h}</ul>` }])]);
 };
 

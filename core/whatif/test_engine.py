@@ -32,4 +32,12 @@ assert E.align(D, C, cal, True) == [1, 2] and E.align(D, C, cal, False) == [2, 3
 # 당기기: 오차가 큰 종목이 갈래 평균 쪽으로 더 간다
 o = E.pull([(1.0, .001, 1), (1.2, .001, 1), (.8, .001, 1), (3.0, 5.0, 1), None], ['a'] * 5)
 assert o[4] is None and abs(o[0] - 1) < abs(o[3] - 3) and o[3] < 3
+
+# 넓힌 범위 확인: 시작이 늦고 끝난 지 21거래일이 지난 사례만 세고, 잘 맞는 셈은 80% 안팎이 들어온다
+days = [f'{i:05d}' for i in range(200)]
+assert E.coming(days, {('oil', 'up'): [90, 130, 190]}, {'oil': [.2] * 200}, days[80]) == [('oil', 130, .2)]
+sd = .1 / E.WIDE
+S = [[(1.0, 1e-9, sd)] * 4000]
+r = E.score([('oil', 0, .1)], S, [[.1 + R.gauss(0, .1 / 1.2816) for _ in range(4000)]], [0] * 4000)
+assert r['n'] == 1 and abs(r['cov'] - .8) < .03, r
 print('통과')
