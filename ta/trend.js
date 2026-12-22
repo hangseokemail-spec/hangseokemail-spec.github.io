@@ -7,12 +7,12 @@ const makeTrend = ({$, usd, sgn, day, esc, pages, line, by, filtName}) => {
   const market = k => k ? `<p class="mk ${k.on ? 'go' : 'stop'}"><b>시장은 ${k.on ? '상승' : '하락'} 추세</b><span>${wide() ? '' : '기술적 분석, 곧 차트만 보고 낸 답입니다. '}${k.on ? `새로 살 때 계획한 금액을 다 사도 됩니다. S&amp;P 500이 ${Math.abs((k.flip / k.close - 1) * 100).toFixed(1)}% 내리면 하락 추세로 봅니다.` : `새로 사더라도 계획한 금액의 절반만 삽니다. S&amp;P 500이 ${Math.abs((k.flip / k.close - 1) * 100).toFixed(1)}% 오르면 상승 추세로 봅니다.`}</span></p>` : '';
   /* 값의 사다리: 위로 넘으면, 지금, 아래로 깨면 */
   const ladder = (g, close, t) => { const far = v => sgn((v / close - 1) * 100), li = ([w, v, x]) => `<li class="${w}"><b>${usd(v, t)} ${w === 'up' ? '위' : '아래'}<small>${Math.abs(v / close - 1) < 5e-4 ? '지금 값' : far(v)}</small></b><span>${esc(x)}</span></li>`, up = g.plan.filter(p => p[0] === 'up').sort((a, b) => b[1] - a[1]), dn = g.plan.filter(p => p[0] === 'down').sort((a, b) => b[1] - a[1]);
-    return `<ul class="ladder">${up.map(li).join('')}<li class="now"><b>${usd(close, t)}</b><span>지금 종가</span></li>${dn.map(li).join('')}</ul>` };
+    return `<ul class="ladder">${up.map(li).join('')}<li class="now"><b>${usd(close, t)}</b><span>지금 값</span></li>${dn.map(li).join('')}</ul>` };
   /* 할 일이 적힌 차트: 띠의 색이 그 값에서 할 일이고, 오른쪽 이름표가 값과 할 일을 말한다 */
   const kind = (g, [w, v]) => w === 'up' ? (g.stage === 'trim' || g.stage === 'hold' ? ['go', '조정 끝, 다시 사기'] : g.stage === 'seed' || g.stage === 'end' ? ['go', '추세 시작을 기다리는 값'] : ['go', '다시 오름, 덜 샀다면 더 사기']) : v > g.line * 1.0001 ? ['slow', '3분의 1 팔기'] : ['stop', g.stage === 'seed' ? '기다리기를 접음' : '모두 팔기'];
   const draw = (box, o, wide) => {
-    const g = o.detail.trend, t = o.subject.ticker, W = box.clientWidth, H = box.clientHeight; if (W < 50 || H < 50) return;
-    const N = wide ? 130 : 90, c = o.chart.c.slice(-N), d = o.chart.t.slice(-N), now = c[c.length - 1], gut = wide ? 236 : 118, plot = W - gut, fut = g.p != null ? .2 : .06, hist = plot * (1 - fut);
+    const g = still(o), t = o.subject.ticker, W = box.clientWidth, H = box.clientHeight; if (W < 50 || H < 50) return;
+    const N = wide ? 130 : 90, c = [...o.chart.c, ...(o.today ? [o.today.c] : [])].slice(-N), d = [...o.chart.t, ...(o.today ? [o.today.t] : [])].slice(-N), now = c[c.length - 1], gut = wide ? 236 : 118, plot = W - gut, fut = g.p != null ? .2 : .06, hist = plot * (1 - fut);
     const L = g.plan.filter(p => Math.abs(p[1] / now - 1) > 5e-4).sort((a, b) => b[1] - a[1]), all = [...c, ...L.map(p => p[1])], a0 = Math.min(...all), a1 = Math.max(...all), pad = (a1 - a0) * .06 || 1, lo = a0 - pad, hi = a1 + pad, X = i => i / (c.length - 1) * hist, Y = v => 6 + (hi - v) / (hi - lo) * (H - 34), f = v => v.toFixed(1);
     const up = L.filter(p => p[0] === 'up'), dn = L.filter(p => p[0] === 'down'), band = (y0, y1, k) => y1 > y0 ? `<rect x="0" y="${f(y0)}" width="${f(plot)}" height="${f(y1 - y0)}" class="z ${k}"/>` : '', end = Y(lo);
     let z = up.length ? band(6, Y(up[up.length - 1][1]), 'go') : ''; dn.forEach((p, i) => z += band(Y(p[1]), dn[i + 1] ? Y(dn[i + 1][1]) : end, kind(g, p)[0]));
@@ -38,11 +38,16 @@ const makeTrend = ({$, usd, sgn, day, esc, pages, line, by, filtName}) => {
     return card('지금 시장, S&amp;P 500', `<i class="dot ${k.on ? 'go' : 'stop'}"></i>${k.on ? '상승' : '하락'} 추세<small>${k.days}거래일째</small>`, `<svg class="mini" viewBox="0 0 260 70" role="img" aria-label="S&amp;P 500 여섯 달과 추세가 바뀌는 값"><path d="M0 ${Y(flip)}H260" class="l ${k.on ? 'stop' : 'go'}"/><path class="p" d="M${c.map((v, i) => X(i) + ' ' + Y(v)).join('L')}"/><circle cx="252" cy="${Y(c[c.length - 1])}" r="5" class="e ${k.on ? 'go' : 'stop'}"/></svg>`, k.on ? `${far}% 내려 마감하면 하락 추세로 보고 절반으로 줄입니다.` : `${far}% 올라 마감하면 상승 추세로 봅니다. 그때까지는 절반만 삽니다.`) };
   const need = (g, C) => g.stage !== 'end' && g.stage !== 'seed' ? '' : card('추세가 시작되는 조건', `${C.filter(x => x[0]).length}<small>개 채움, 모두 ${C.length}개</small>`, `<ul class="four">${C.map(([ok, a]) => `<li class="${ok ? 'go' : 'none'}"><i></i>${a}</li>`).join('')}</ul>`, g.stage === 'end' ? `파는 선 아래로 내려온 지 ${g.days}거래일째입니다.` : '넷이 다 차면 "사도 됨"으로 바뀌고 추세가 시작됩니다.');
   const cards = (g, S, C) => need(g, C) + (odds(g) || path(g)) + size(g) + mini(g, S);
-  const head = (g, own) => `${rail(g.stage)}<p class="tsay"><b>${esc(g.say[own ? 1 : 0])}</b></p>`;
+  const still = o => crossed(o) ? {...o.detail.trend, p: null, room: 0, gain: null} : o.detail.trend;      // 이미 넘거나 깬 조정에는 어느 쪽이 먼저인지의 확률도, 새로 살 비중도 보이지 않는다
+  /* 장중: 단계는 종가로 정하고, 지금 값이 이미 넘거나 깬 선이 있으면 그것을 말한다 */
+  const crossed = o => { const p = o.today?.c; return p && o.detail.trend.plan.filter(([w, v]) => w === 'up' ? p > v : p < v).sort((a, b) => a[1] - b[1])[0] };
+  const soon = o => { const g = o.detail.trend, x = crossed(o); if (!o.today) return '';
+    return ` <span>${x ? `지금 값은 ${usd(x[1], o.subject.ticker)} ${x[0] === 'up' ? '위' : '아래'}입니다. ${o.today.done ? '종가가 확정되면' : '이대로 마감하면'} "${kind(g, x)[1]}"로 바뀝니다.` : `단계는 ${day(o.inputs[0].as_of)} 종가로 정한 것입니다.`}</span>` };
+  const head = (o, own) => `${rail(o.detail.trend.stage)}<p class="tsay"><b>${esc(o.detail.trend.say[own ? 1 : 0])}</b>${soon(o)}</p>`;
   /* 넓은 화면은 한 장에, 좁은 화면은 그림, 할 일, 확률과 비중의 세 탭으로 */
-  const list = (o, own, wide, S, watch, C) => { const g = o.detail.trend, on = P => { const b = $('.act', P); watch(b, () => draw(b, o, wide)) };
-    return wide ? [['추세', `${head(g, own)}<div class="tw"><div class="act"></div><aside>${cards(g, S, C)}</aside></div>`, on]]
-      : [['추세', `${head(g, own)}<div class="act"></div>`, on], ['할 일', `<h2>이 값이 되면 이렇게 합니다</h2>${ladder(g, o.detail.numbers.close, o.subject.ticker)}<p class="sub gap">${life(g)}</p>`], ['확률과 비중', `<div class="tcs">${cards(g, S, C)}</div>`]] };
+  const list = (o, own, wide, S, watch, C) => { const g = still(o), on = P => { const b = $('.act', P); watch(b, () => draw(b, o, wide)) };
+    return wide ? [['추세', `${head(o, own)}<div class="tw"><div class="act"></div><aside>${cards(g, S, C)}</aside></div>`, on]]
+      : [['추세', `${head(o, own)}<div class="act"></div>`, on], ['할 일', `<h2>이 값이 되면 이렇게 합니다</h2>${ladder(g, o.detail.numbers.close, o.subject.ticker)}<p class="sub gap">${life(g)}</p>`], ['확률과 비중', `<div class="tcs">${cards(g, S, C)}</div>`]] };
   /* 첫 화면: 막 시작한 추세와 곧 바뀔 종목 */
   const fresh = z => z.state === 'buy' && (z.stage === 'turn' || (z.stage === 'load' && z.back));
   const near = z => { const L = z.stage === 'end' || z.stage === 'seed' ? z.need > z.close * 1.0005 ? [[z.need, '넘으면 살 조건이 채워지기 시작', 'go']] : [] : z.stage === 'turn' || z.stage === 'load' ? z.cut < z.close ? [[z.cut, '아래면 3분의 1 팔기', 'slow']] : [[z.sell, '아래면 추세 끝, 모두 팔기', 'stop']] : [[z.peak, '넘으면 조정 끝, 다시 사기', 'go'], [z.sell, '아래면 추세 끝, 모두 팔기', 'stop']];
@@ -73,7 +78,7 @@ const makeTrend = ({$, usd, sgn, day, esc, pages, line, by, filtName}) => {
     if (Z.length) pages($('.fill', P), Z.map(([z, r], i) => line({...z, votes: r[1].length + '표'}, i, 'votes', (wide ? dots(r) : '') + r[3].join(', '))), 68, wide ? 900 : 1e9);
     return `<div class="tcs">${proof}${why}</div>`;
   };
-  return {list, board, team, NAME, ACT, TONE, PART};
+  return {list, crossed, board, team, NAME, ACT, TONE, PART};
 };
 /* 성적표의 추세 시험: 못 박은 말마다 맞았는지, 확률표가 다른 나라에서도 맞았는지 */
 const trendProof = (R, {sgn}, wide) => {

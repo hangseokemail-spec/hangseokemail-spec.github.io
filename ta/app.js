@@ -9,7 +9,7 @@ const usd = (v, t) => won(t) ? Math.round(v).toLocaleString('ko-KR') + '원' : '
 const sgn = (v, d = 1) => (Math.abs(v).toFixed(d) == 0 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(d) + '%';
 const day = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일` };
 const p0 = v => Math.round(v * 100) + '%';
-let chart, IX, EV, TP, TM, SPY, S, held = new Set(keep.get('held', [])), own = false, light = '', filt = [keep.get('filt', 'all')].map(f => 'nte'.includes(f) ? f : 'all')[0], seq = 0;
+let chart, IX, EV, TP, TM, SPY, S, held = new Set(keep.get('held', [])), own = false, wake = () => {}, light = '', filt = [keep.get('filt', 'all')].map(f => 'nte'.includes(f) ? f : 'all')[0], seq = 0;
 const rowOf = r => Object.fromEntries(IX.cols.map((c, i) => [c, r[i]]));
 const json = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
 
@@ -83,16 +83,21 @@ const stock = async t => {
   if (!SPY) SPY = await json('data/t/SPY.json').then(x => x.chart).catch(() => null);
   if (my !== seq) return;
   document.title = `${o.subject.name} 타점`;
-  const n = o.detail.numbers;
+  const base = o; let n = o.detail.numbers, T;
   own = held.has(t);
-  const draw = () => {
-    const c = own ? OWN[n.state] : LIGHT[n.state], lab = own ? o.detail.holder_label : o.verdict.label, sc = o.scores?.[own ? 'sell' : 'buy'];
-    main.innerHTML = `<section class="hero ${c}"><div class="say">
-      <div class="top"><div><h1>${esc(o.subject.name)}${o.subject.name === t ? '' : ' ' + esc(t)}</h1><p class="px"><b>${usd(n.close, t)}</b><span>${n.chg > 0 ? '▲' : n.chg < 0 ? '▼' : ''} ${sgn(n.chg * 100, 2)}</span><span class="wd">${day(o.inputs[0].as_of)} 종가</span></p></div>
+  const hero = () => { const c = own ? OWN[n.state] : LIGHT[n.state], lab = own ? o.detail.holder_label : o.verdict.label, sc = o.scores?.[own ? 'sell' : 'buy'], {px, chg} = o.live || {px: n.close, chg: n.chg};
+    const el = $('.hero'), id = document.activeElement?.id; el.className = 'hero ' + c;
+    $('.say', el).innerHTML = `
+      <div class="top"><div><h1>${esc(o.subject.name)}${o.subject.name === t ? '' : ' ' + esc(t)}</h1><p class="px"><b>${usd(px, t)}</b><span>${chg > 0 ? '▲' : chg < 0 ? '▼' : ''} ${sgn(chg * 100, 2)}</span><span${o.live ? '' : ' class="wd"'}>${o.live ? o.live.done ? day(o.today.t) + ' 마감값' : taLive.clock(o.live.at) + (o.live.plain ? ' 시세' : ' 시세, 장중 답') : day(o.inputs[0].as_of) + ' 종가'}</span></p></div>
       <div class="who" role="group" aria-label="이 종목을 갖고 있나요"><button type="button" id="no" aria-pressed="${!own}">없어요</button><button type="button" id="yes" aria-pressed="${own}">있어요</button></div></div>
-      <div class="v"><p class="big">${esc(lab)}</p>${sc ? `<button type="button" class="chipsc">${own ? '파는' : '사는'} 점수 <b>${pt(sc.value)}</b><span>${sc.rank ? `${sc.of}곳 중 ${sc.rank}위` : ''}</span></button>` : ''}</div><dl class="do">${todo(n, t)}</dl>${o.detail.trend ? `<button type="button" class="chipsc tg">추세 <b>${TR.NAME[o.detail.trend.stage]}</b>${(x => x && x < 1 ? `<span>${own ? '보유는 ' : '사더라도 '}${TR.PART(x)}만</span>` : '')(o.detail.trend.share[own ? 0 : 1])}</button>` : ''}<p class="fine">기술적 분석, 곧 차트만 보고 낸 답입니다. <span class="wd">${note(o, n, t)}</span></p></div>
-      <div class="side"></div></section>`;
-    const g = o.detail.trend, Q = seoksChart.reads(o, SPY), L = [['차트', '<div class="ck"></div>', P => { chart?.destroy(); chart = seoksChart($('.ck', P), o, {size: 'full', spy: SPY}) }], ...(g ? TR.list(o, own, wideNow.matches, SPY, watch, CHECK(o.detail.numbers)) : []),
+      <div class="v"><p class="big">${esc(lab)}</p>${sc ? `<button type="button" class="chipsc">${own ? '파는' : '사는'} 점수 <b>${pt(sc.value)}</b><span>${sc.rank ? `${sc.of}곳 중 ${sc.rank}위` : ''}</span></button>` : ''}</div><dl class="do">${todo(n, t)}</dl>${o.detail.trend && !TR.crossed(o) ? `<button type="button" class="chipsc tg">추세 <b>${TR.NAME[o.detail.trend.stage]}</b>${(x => x && x < 1 ? `<span>${own ? '보유는 ' : '사더라도 '}${TR.PART(x)}만</span>` : '')(o.detail.trend.share[own ? 0 : 1])}</button>` : ''}<p class="fine">기술적 분석, 곧 차트만 보고 낸 답입니다. <span class="wd">${note(o, n, t)}</span></p>`;
+    $('#no').onclick = () => { own = false; held.delete(t); keep.set('held', [...held]); draw(); $('#no').focus() };
+    $('#yes').onclick = () => { own = true; held.add(t); keep.set('held', [...held]); draw(); $('#yes').focus() };
+    $('.chipsc:not(.tg)')?.addEventListener('click', () => T.to('점수')); $('.tg')?.addEventListener('click', () => T.to('추세'));
+    if (id === 'no' || id === 'yes') $('#' + id).focus({preventScroll: true});
+  };
+  const list = () => {
+    const sc = o.scores?.buy, g = o.detail.trend, Q = seoksChart.reads(o, SPY), L = [['차트', '<div class="ck"></div>', P => { chart?.destroy(); chart = seoksChart($('.ck', P), o, {size: 'full', spy: SPY}) }], ...(g ? TR.list(o, own, wideNow.matches, SPY, watch, CHECK(o.detail.numbers)) : []),
       ...(sc ? [['점수', scored(o)]] : []),
       ['지표', `${tally(Q)}<div class="fill"></div>`, P => pages($('.fill', P), Q.map(x => `<div class="ind"><b>${x.name}</b><span class="lean ${LEAN[x.dir][0]}">${LEAN[x.dir][1]}</span><em>${x.value}</em><p>${x.say}</p></div>`), 96, 340)],
       ['이유', `<h2>${own ? '새로 산다면 ' : ''}왜 "${COLOR[LIGHT[n.state]]}"인가</h2><ul class="chk">${CHECK(n).map(([ok, a, b]) => `<li class="${ok ? 'y' : 'n'}"><i aria-label="${ok ? '맞음' : '아님'}">${ok ? '✓' : '✕'}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ul><p class="sub gap wd">기술적 분석만으로 정합니다. 네 가지가 모두 맞으면 사도 되고, 종가가 200일 평균보다 3% 넘게 낮으면 팔 때, 그 사이는 기다리기입니다.</p><p class="sub gap nr">${note(o, n, t)}</p>`],
@@ -101,8 +106,6 @@ const stock = async t => {
     if (n.state === 'buy') L.push(['수량', `<h2>${own ? '더 산다면 몇 주' : '몇 주를 살까'}</h2><div class="calc"><label for="cash">투자할 수 있는 돈 (${won(t) ? '원' : '달러'})<input id="cash" inputmode="numeric" value="${esc(keep.get('cash', won(t) ? '10000000' : '10000'))}"></label><label for="lose">틀렸을 때 잃어도 되는 비율 (%)<input id="lose" inputmode="decimal" value="${esc(keep.get('lose', '1'))}"></label><label for="at">사는 가격<input id="at" inputmode="decimal" value="${n.close.toFixed(won(t) ? 0 : 2)}"></label></div><p class="out" id="out" aria-live="polite"></p>`, () => { ['cash', 'lose', 'at'].forEach(i => $('#' + i).addEventListener('input', calc)); calc() }]);
     const h = o.detail.history || [];
     if (h.length > 1) L.push(['기록', `<h2>이 규칙대로 했다면</h2><p class="sub">${h[0].buy.slice(0, 4)}년부터 ${h.length}번 사서 ${h.filter(x => x.ret > 0).length}번 벌었습니다. 한 종목의 기록은 표본이 적어 참고만 하세요.</p><div class="fill"></div>`, P => pages($('.fill', P), h.slice().reverse().map(x => `<p class="trade"><span>${x.buy}</span><span>${x.sell || '보유 중'}</span><span>${x.days}거래일</span><b>${sgn(x.ret * 100)}</b></p>`), 46)]);
-    $('#no').onclick = () => { own = false; held.delete(t); keep.set('held', [...held]); draw(); $('#no').focus() };
-    $('#yes').onclick = () => { own = true; held.add(t); keep.set('held', [...held]); draw(); $('#yes').focus() };
     const calc = () => {
       const v = i => parseFloat($('#' + i).value.replace(/,/g, '')), cash = v('cash'), lose = v('lose'), at = v('at'), out = $('#out');
       if (!(cash > 0 && lose > 0 && at > 0)) return out.textContent = '세 칸에 숫자를 넣어 주세요.';
@@ -111,12 +114,27 @@ const stock = async t => {
       const byRisk = Math.floor(cash * lose / 100 / (at - sell)), byCash = Math.floor(cash / at), k = Math.min(byRisk, byCash);
       out.textContent = k < 1 ? (byCash < 1 ? '이 돈으로는 한 주도 살 수 없습니다.' : `한 주만 사도 파는 선까지 ${usd(at - sell, t)}를 잃어 정한 한도 ${usd(cash * lose / 100, t)}를 넘습니다.`) : `${k.toLocaleString()}주, ${usd(k * at, t)}어치입니다. 파는 선까지 내려가면 약 ${usd(k * (at - sell), t)}를 잃습니다.${byCash < byRisk ? ' 가진 돈이 한도입니다.' : ''}`;
     };
-    const T = tabs($('.side'), 'stock', L); $('.chipsc:not(.tg)')?.addEventListener('click', () => T.to('점수')); $('.tg')?.addEventListener('click', () => T.to('추세'));
+    return L;
   };
-  draw();
+  let L;
+  const draw = () => { main.innerHTML = '<section class="hero"><div class="say"></div><div class="side"></div></section>'; hero(); T = tabs($('.side'), 'stock', L = list()) };
+  /* 장중에는 1분마다 지금 시세로 다시 낸다. 보던 탭과 차트 자리, 넣던 숫자는 건드리지 않는다 */
+  const tick = async first => {
+    if (my !== seq) return clearInterval(clock);
+    if (document.hidden || !first && !taLive.open()) return;
+    const v = await taLive.now(base, SPY).catch(e => { console.error(e); return null }); if (!v || my !== seq) return;
+    const was = L.map(x => x[0]).join(); o = v; n = o.detail.numbers; hero(); const N = list();
+    if (N.map(x => x[0]).join() !== was) return draw();
+    L.splice(0, L.length, ...N); const tab = $('.side [aria-selected=true]')?.textContent;
+    if (tab === '차트') chart?.set(o); else if (['추세', '할 일', '점수', '이유'].includes(tab) || tab === '지표' && !$('.pn [data-g="-1"]:not([disabled])')) { const f = $('.side').contains(document.activeElement) && document.activeElement.id; T.again(); if (f) document.getElementById(f)?.focus({preventScroll: true}) }
+  };
+  draw(); const clock = setInterval(tick, 6e4); wake = () => my === seq && tick(); tick(true);
 };
-const note = (o, n, t) => { const live = o.detail.live;
-  return `${live && live.state !== n.state ? `장중 ${usd(live.price, t)}로 마감하면 판정이 '${esc(live.label)}'로 바뀝니다. ` : ''}${n.since_days > 1 ? `${own ? '새로 살 때의 신호가' : '이 신호가'} ${n.since_days}거래일${n.since_more ? ' 넘게' : '째'} 이어지고 있습니다.` : '이날 바뀐 신호입니다.'}${!own && n.state === 'buy' ? o.detail.risk?.rate > o.detail.risk?.base ? ' 오름세지만 움직임이 거칠어, 크게 다칠 위험은 보통 종목보다 높습니다.' : ' 오름세가 살아 있다는 뜻이지, 곧 오른다는 뜻은 아닙니다.' : ''}${o.reason ? ' ' + esc(o.reason) : ''}` };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake() });
+const note = (o, n, t) => { const live = o.detail.live, w = o.live;
+  const said = z => own ? z.detail.holder_label : z.verdict.label;
+  if (w?.was && said(w.was) !== said(o)) return `${day(o.inputs[0].as_of)} 종가로는 '${esc(said(w.was))}'였습니다. ${w.done ? '아침에 종가 자료를 받으면 바뀐 답으로 확정됩니다.' : '이대로 마감하면 바뀐 답으로 확정됩니다.'}`;
+  return `${w && !w.plain && !w.done ? '이대로 마감하면 답은 그대로입니다. ' : ''}${live && live.state !== n.state ? `장중 ${usd(live.price, t)}로 마감하면 판정이 '${esc(live.label)}'로 바뀝니다. ` : ''}${n.since_days > 1 ? `${own ? '새로 살 때의 신호가' : '이 신호가'} ${n.since_days}거래일${n.since_more ? ' 넘게' : '째'} 이어지고 있습니다.` : '이날 바뀐 신호입니다.'}${!own && n.state === 'buy' ? o.detail.risk?.rate > o.detail.risk?.base ? ' 오름세지만 움직임이 거칠어, 크게 다칠 위험은 보통 종목보다 높습니다.' : ' 오름세가 살아 있다는 뜻이지, 곧 오른다는 뜻은 아닙니다.' : ''}${o.reason ? ' ' + esc(o.reason) : ''}` };
 const pt = v => Math.round(v);
 const scored = o => {
   const one = (k, h, c, end) => { const x = o.scores[k], g = o.detail.risk; return `<div class="${c}"><h2>${h} <b class="tot">${pt(x.value)}</b></h2><p class="sub">${end}</p><ul class="part">${x.parts.map(p => `<li><b>${esc(p.name)}</b><em>${p.points > 0 ? '+' : ''}${p.points}<small> / ${p.max}</small></em><u><i style="width:${p.points / p.max * 100}%"></i></u><span>${esc(p.text)}</span></li>`).join('')}</ul>${g ? `<p class="was">이만큼 출렁이는 회사는 석 달 안에 100번 중 <b>${Math.round(g.rate * 100)}번</b> 20% 넘게 빠졌습니다. S&P 500 전체는 ${Math.round(g.base * 100)}번입니다.</p>` : ''}</div>` }, st = o.detail.numbers.state;
@@ -129,13 +147,13 @@ const todo = (n, t) => {
   const far = v => sgn((v / n.close - 1) * 100), up = n.need > n.close * 1.0001, line = row('파는 선', `${usd(n.sell, t)} 아래`, `지금보다 ${far(n.sell)}`);
   if (own) return n.state === 'avoid' ? row('파는 때', '다음 장이 열릴 때', `파는 선 ${usd(n.sell, t)} 아래입니다`) : line + row('더 사는 것', n.state === 'buy' ? '괜찮습니다' : '기다리세요');
   if (n.state === 'buy') return row('사는 때', '다음 장이 열릴 때') + line;
-  return row('살 가격', up ? `${usd(n.need, t)} 위` : `${usd(n.need, t)}를 지키면`, up ? `지금보다 ${far(n.need)}` : '지금 가격') + row('빠르면', n.earliest === 1 ? '다음 거래일' : n.earliest ? `${n.earliest}거래일 뒤` : '반년 안에는 없음', n.earliest === 1 ? '그날 종가가 이 위면 다음 장에 삽니다' : n.earliest ? '그 가격을 지킬 때' : '1년 흐름이 바뀌려면 더 걸립니다');
+  return row('살 가격', up ? `${usd(n.need, t)} 위` : `${usd(n.need, t)}를 지키면`, up ? `지금보다 ${far(n.need)}` : '지금 가격') + row('빠르면', n.earliest === 0 ? '오늘' : n.earliest === 1 ? '다음 거래일' : n.earliest ? `${n.earliest}거래일 뒤` : '반년 안에는 없음', n.earliest === 0 || n.earliest === 1 ? '그날 종가가 이 위면 다음 장에 삽니다' : n.earliest ? '그 가격을 지킬 때' : '1년 흐름이 바뀌려면 더 걸립니다');
 };
 const how = (n, t) => {
   const A = S.wait_arrival, o = [`매일 아침 이 화면에서 새 종가를 확인합니다. 미국 장은 한국 시간으로 새벽 6시(여름에는 5시)에 끝납니다.`];
   if (own || n.state === 'buy') o.push(`종가가 파는 선 ${usd(n.sell, t)} 아래로 끝나면 그날 밤 장이 열릴 때 팝니다. 장중에 잠깐 내려간 것은 무시합니다.`, '목표 가격은 없습니다. 주가가 오르면 파는 선도 200일 평균을 따라 올라와 이익을 지킵니다.');
   if (!own && n.state === 'buy') o.push(`사기 전에 종가가 ${usd(n.floor, t)} 아래로 내려갔다면 사지 않습니다.`);
-  if (!own && n.state !== 'buy') o.push(n.earliest === 1 ? `종가가 ${usd(n.need, t)} 위로 끝나면 "사도 됨"으로 바뀌고, 그날 밤 장이 열릴 때 삽니다.` : `${usd(n.need, t)} 위에서 버티는 동안 나머지 조건이 채워지면 "사도 됨"으로 바뀝니다. 그 가격에 닿았다고 바로 사지 않습니다.`, '살 가격은 평균선과 함께 날마다 조금씩 움직입니다.');
+  if (!own && n.state !== 'buy') o.push(n.earliest === 0 || n.earliest === 1 ? `종가가 ${usd(n.need, t)} 위로 끝나면 "사도 됨"으로 바뀌고, 그날 밤 장이 열릴 때 삽니다.` : `${usd(n.need, t)} 위에서 버티는 동안 나머지 조건이 채워지면 "사도 됨"으로 바뀝니다. 그 가격에 닿았다고 바로 사지 않습니다.`, '살 가격은 평균선과 함께 날마다 조금씩 움직입니다.');
   if (!own && n.state === 'wait') o.push(`과거 이렇게 기다린 종목의 ${p0(A['20'])}가 20거래일 안에 "사도 됨"으로 바뀌었고, ${p0(A.broke_first)}는 먼저 파는 선을 깼습니다.`);
   return o.map(x => `<li>${x}</li>`).join('');
 };
