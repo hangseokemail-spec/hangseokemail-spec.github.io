@@ -3229,7 +3229,7 @@
     "45 7 * * 2-6"
    ],
    "cmd": [
-    "case \"$RUNNER_SLOT\" in 03:*|07:*|21:*) M=--if-late ;; *) M= ;; esac; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $M"
+    "H=$(TZ=Asia/Seoul date +%H); D=$(TZ=Asia/Seoul date +%Y%m%d); [ \"$H\" -lt 16 ] && D=$(TZ=Asia/Seoul date -d yesterday +%Y%m%d); if ls snap/etf/home/HANARO-$D.json >/dev/null 2>&1; then export SITE_LATE_OK=NONE; echo \"HANARO 그날 집 파일 있음 — 홈페이지 전날 표 대신 집 파일\"; fi; case \"$RUNNER_SLOT\" in 03:*|07:*|21:*) M=--if-late ;; *) M= ;; esac; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $M"
    ],
    "timeout_min": 40,
    "nice": 10,
@@ -3270,7 +3270,7 @@
     }
    ],
    "cmd": [
-    "A=$(grep '^args:' \"$RUNNER_HUB/core/kick/etf-us-changes.txt\" | tail -1 | cut -d: -f2- | tr -cd 'A-Za-z0-9 _./-'); A1=${A%% / *}; case \"$A\" in *' / '*) A2=${A#* / } ;; *) A2= ;; esac; echo \"1: $A1 / 2: $A2\"; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A1 && { [ -z \"$A2\" ] || python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A2; }"
+    "H=$(TZ=Asia/Seoul date +%H); D=$(TZ=Asia/Seoul date +%Y%m%d); [ \"$H\" -lt 16 ] && D=$(TZ=Asia/Seoul date -d yesterday +%Y%m%d); if ls snap/etf/home/HANARO-$D.json >/dev/null 2>&1; then export SITE_LATE_OK=NONE; echo \"HANARO 그날 집 파일 있음 — 홈페이지 전날 표 대신 집 파일\"; fi; A=$(grep '^args:' \"$RUNNER_HUB/core/kick/etf-us-changes.txt\" | tail -1 | cut -d: -f2- | tr -cd 'A-Za-z0-9 _./-'); A1=${A%% / *}; case \"$A\" in *' / '*) A2=${A#* / } ;; *) A2= ;; esac; echo \"1: $A1 / 2: $A2\"; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A1 && { [ -z \"$A2\" ] || python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A2; }"
    ],
    "timeout_min": 8,
    "nice": 10,
