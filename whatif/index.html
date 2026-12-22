@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>만약에</title>
+<meta name="claude:search" content="금리, 유가, 환율, 주가 급락, 반도체 급락 같은 충격이 한 달 동안 오면 종목마다 얼마나 흔들릴지 범위로 보여 주는 도구. 스트레스 테스트, 시나리오, 민감도, 내 종목이 얼마나 빠질까, 과거 사례.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="app.css?v=29c3f8c7">
+</head>
+<body>
+<header>
+  <a class="home" href="/" aria-label="가판대로">‹<span>가판대</span></a>
+  <a class="logo" href="#now">만약에</a>
+  <form id="find" role="search">
+    <input id="q" type="search" placeholder="종목 찾기" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 찾기" role="combobox" aria-expanded="false" aria-controls="hits">
+    <ul id="hits" role="listbox" hidden></ul>
+  </form>
+  <span id="asof"></span>
+  <nav><a href="#now" data-v="now">충격</a><a href="#mine" data-v="mine">내 종목</a><a href="#test" data-v="test">성적</a></nav>
+</header>
+<main id="main"><p class="load">지난 충격의 기록을 불러오는 중입니다.</p></main>
+<script src="calc.js?v=9cd0cd37"></script>
+<script src="app.js?v=e1bb853d"></script>
+<!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+<script src="/core/ui/textfit.js?v=5" data-all data-skip="header,.say,.pick,.dial,.row,.pn,.tabs,.filt,.axis,.strip,.hd2,table,form" defer></script>
+</body>
+</html>

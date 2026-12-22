@@ -17,6 +17,7 @@
         "regime",
         "ta",
         "pb",
+        "whatif",
         "guru13f",
         "lab",
         "wealth",
@@ -421,6 +422,28 @@
         "title": "지금 살 회사를 점수순으로",
         "summary": "미국 회사를 지금 사도 되는지 회사 값과 차트, 시장 상황을 함께 따져 한마디로 답하고 점수가 높은 순서대로 줄 세워 보여 준다.",
         "cover": "icons/pb-cover.svg"
+      },
+      "cover": {
+        "style": "plain"
+      },
+      "added": "2026-12-22"
+    },
+    {
+      "id": "whatif",
+      "name": "만약에",
+      "kind": "시나리오 도구",
+      "desc": "충격이 오면 내 종목은 얼마나",
+      "group": "always",
+      "tab": "market",
+      "shelf": "tool",
+      "url": "/whatif/",
+      "accent": "#1f5fd0",
+      "source": {
+        "type": "static",
+        "label": "토요일마다 다시 계산",
+        "title": "주가가 10% 빠지면 내 종목은",
+        "summary": "금리와 유가, 환율, 주가, 반도체가 크게 움직이면 종목마다 한 달에 얼마나 흔들릴지 범위와 지난 사례로 보여 준다.",
+        "cover": "icons/whatif-cover.svg"
       },
       "cover": {
         "style": "plain"

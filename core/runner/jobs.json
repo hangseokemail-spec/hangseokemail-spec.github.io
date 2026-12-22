@@ -8132,6 +8132,34 @@
    }
   },
   {
+   "name": "whatif-weekly",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키 없음·표준 라이브러리 · 서버 시세 풀만 읽음",
+   "nice": 15,
+   "mem_mb": 120,
+   "mem_src": "12/22 클라우드 1,434종목 최고 45MB·14초. 서버는 약 370종목을 더 읽어 여유를 둠",
+   "timeout_min": 10,
+   "cron": [
+    "10 11 * * 6"
+   ],
+   "late_ok_min": 1440,
+   "late_why": "주 1회 셈이라 하루 안에만 돌면 됨",
+   "cmd": [
+    "python3 core/whatif/engine.py run --hub . --out whatif/data"
+   ],
+   "commit": {
+    "paths": [
+     "whatif/data",
+     "core/whatif/factors.csv"
+    ],
+    "message": "만약에: 민감도와 사례 다시 셈 {kst_date}(서버)",
+    "theirs": true
+   },
+   "note": "만약에(core/whatif/README.md, 화면 /whatif/). 셈한 종목이 1,200곳보다 적으면 앞 결과를 그대로 두고 실패로 끝남. 손 실행 core/runner/kick/whatif-weekly.txt"
+  },
+  {
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
