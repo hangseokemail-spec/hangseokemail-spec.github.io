@@ -961,7 +961,41 @@ def letters(data, hub, wait_min=DEBOUNCE_MIN):
 
 
 # ───────────── 하루 한 장 ─────────────
+def _pool_close(hub, ticker):
+    """공동 시세 풀의 마지막 종가 (날짜, 종가, 묵음) — 없으면 None. 국내 여섯 자리는 .KS·.KQ로 찾는다(12/22 — px 파일이 아침에 하루 더 묵던 것)."""
+    try:
+        import sys
+        p = os.path.join(hub, 'core', 'data')
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import prices as P
+        t = str(ticker or '')
+        names = [t + '.KS', t + '.KQ'] if re.fullmatch(r'[0-9][0-9A-Z]{5}', t) else [t]
+        got = P.get_daily(names, app='wealth', allow_fetch=False)
+        best = max((b for b in (got.get(n) for n in names) if b and b[-1].get('close')), key=lambda b: b.last, default=None)
+        return (best.last, float(best[-1]['close']), bool(best.stale)) if best is not None else None
+    except Exception:  # noqa: BLE001  풀이 없는 곳(클라우드·시험)은 예전대로
+        return None
+
+
 def _px(hub, ticker):
+    """px 파일 값에, 풀 종가가 더 새것이면 그 날짜·종가로 → (날짜, 종가, 최근 1년 주당 배당 합) 또는 None. 배당은 px 파일 그대로."""
+    a, b = _px_file(hub, ticker), _pool_close(hub, ticker)
+    if b and (a is None or b[0] > a[0]):
+        return b[0], b[1], a[2] if a else 0
+    return a
+
+
+def _px_stale(d, cur):
+    """종가 날짜가 마지막 거래일보다 앞이면 True(국내는 전 거래일까지 봐줌)."""
+    try:
+        import prices as P
+        return d < P.expected_date('005930.KS' if cur == 'KRW' else 'SPY').isoformat()
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _px_file(hub, ticker):
     """허브 stock/data/px/<키>.json(Stock 시세 형식 d0·dd·c·dv) → (날짜, 종가, 최근 1년 주당 배당 합) 또는 None."""
     o = _load(os.path.join(hub, 'stock', 'data', 'px', f'{ticker}.json'))
     if not isinstance(o, dict) or not o.get('c'):
@@ -994,6 +1028,8 @@ def daily(L, hub, date=None):
                 r.update({'px_date': p[0], 'close': p[1], 'value': round(p[1] * float(h.get('qty') or 0), 2),
                           'div_ttm_ps': p[2], 'div_ttm': round(p[2] * float(h.get('qty') or 0), 2),
                           'yield_pct': round(p[2] / p[1] * 100, 2) if p[1] else None})
+                if _px_stale(p[0], h.get('cur')):
+                    r['stale'] = True
                 val[h.get('cur') or 'KRW'] = round(val.get(h.get('cur') or 'KRW', 0) + r['value'], 2)
             else:
                 miss += 1
