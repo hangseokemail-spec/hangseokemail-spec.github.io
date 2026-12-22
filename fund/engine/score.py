@@ -22,14 +22,14 @@ def areas(o):
     """네 영역을 100점 만점으로. {이름: (점수, 까닭)}"""
     bank = o['kind'] == 'bank'; g = o['bg'] if bank else o['g5']; A = {}
     A['growth'] = (100 * clip((g + .02) / .20), f"{'자기자본이' if bank else '매출이'} 앞으로 5년 해마다 {pc(g)}쯤 늘 것으로 추정" if g >= 0 else f'매출이 앞으로 5년 해마다 {pc(-g)}쯤 줄 것으로 추정')
-    if bank: A['margin'] = (60 * clip(o['roe'] / .18) + 40 * clip((o['roe'] - o['roe_avg'] + .03) / .06), f"자기자본이익률 {pc(o['roe'], 1)}, 5년 평균 {pc(o['roe_avg'], 1)}")
+    if bank: A['margin'] = (60 * clip(o['roe'] / .18) + 40 * clip((o['roe'] - o['roe_avg'] + .03) / .06), f"지난 4분기 자기자본이익률 {pc(o['roe'], 1)}, 5년 평균 {pc(o['roe_avg'], 1)}")
     else:
-        d = o.get('dm'); A['margin'] = (60 * clip(o['m'] / .30) + 40 * (clip((d + .03) / .06) if d is not None else .5), f"이익률 {pc(o['m'], 1)}" + (f", 1년 전보다 {d * 100:+.1f}%p".replace('-', '−') if d is not None else ''))
+        d = o.get('dm'); A['margin'] = (60 * clip(o['m'] / .30) + 40 * (clip((d + .03) / .06) if d is not None else .5), f"지난 4분기 이익률 {pc(o['m'], 1)}" + (f", 1년 전보다 {d * 100:+.1f}%p".replace('-', '−') if d is not None else ''))
     k = next((k for k in (('pb',) if bank else ('pe', 'pb', 'ps')) if o['own'][k].get('pct') is not None and o['own'][k].get('now')), None)
-    if k: x = o['own'][k]; A['own'] = (100 * (1 - x['pct']), f"{dict(pe='PER', pb='PBR', ps='PSR')[k]} {x['now']:.1f}배, 자기 과거에서 {'싼 쪽 ' + pc(max(x['pct'], .01)) if x['pct'] < .5 else '비싼 쪽 ' + pc(max(1 - x['pct'], .01))}")
+    if k: x = o['own'][k]; A['own'] = (100 * (1 - x['pct']), f"{dict(pe='PER', pb='PBR', ps='PSR')[k]} {x['now']:.1f}배({dict(pe='지난 4분기 이익', pb='지난 분기 말 자본', ps='지난 4분기 매출')[k]} 기준), 자기 과거에서 {'싼 쪽 ' + pc(max(x['pct'], .01)) if x['pct'] < .5 else '비싼 쪽 ' + pc(max(1 - x['pct'], .01))}")
     else: A['own'] = (50., '견줄 과거가 3년보다 짧아 가운데 점수로 둠')
     bad = [c for c in o['checks'] if c['ok'] is False]; un = [c for c in o['checks'] if c['ok'] is None]; w = max(0, o['er'] - o['er_lo'])
-    A['risk'] = (max(0., 100 - 25 * len(bad) - 8 * len(un) - (15 if o.get('late') else 0) - 30 * clip((w - .01) / .04)), (f"확인 항목 {len(o['checks'])}개 중 {len(bad)}개 걸림" if bad else '확인 항목에서 걸린 것 없음') + (f", {len(un)}개는 자료 없음" if un else '') + f", 추정이 빗나가면 연 {pc(o['er_lo'], 1)}")
+    A['risk'] = (max(0., 100 - 25 * len(bad) - 8 * len(un) - (15 if o.get('late') else 0) - 30 * clip((w - .01) / .04)), (f"확인 항목 {len(o['checks'])}개 중 {len(bad)}개 탈락" if bad else '확인 항목에서 탈락 없음') + (f", {len(un)}개는 자료 없음" if un else '') + f", 추정이 빗나가면 연 {pc(o['er_lo'], 1)}")
     return A
 
 

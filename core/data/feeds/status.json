@@ -87,14 +87,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2026-12-22T08:21:30+09:00",
-  "calls": 22,
+  "at": "2026-12-22T20:16:58+09:00",
+  "calls": 6,
   "error_sample": [],
   "errors": 0,
-  "events_added": 1060,
+  "events_added": 269,
   "fail_streak": 0,
-  "got": 1061,
-  "last_ok": "2026-12-22T08:21:30+09:00",
+  "got": 270,
+  "last_ok": "2026-12-22T20:16:58+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -175,21 +175,21 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-21T20:36:11+09:00",
+  "at": "2026-12-22T19:41:47+09:00",
   "customs": "ok",
   "customs_nation": "ok",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
-  "dram_rows_added": 23,
+  "dram_rows_added": 7,
   "error_sample": [
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403"
   ],
   "errors": 2,
   "fail_streak": 0,
-  "last_ok": "2026-12-21T20:36:11+09:00",
+  "last_ok": "2026-12-22T19:41:47+09:00",
   "mem_cn": {
-   "cfm_date": "2026-12-15",
+   "cfm_date": "2026-12-22",
    "cxmt": [
     [
      16,
@@ -198,36 +198,40 @@
     [
      24,
      3.96
+    ],
+    [
+     16,
+     11.98
+    ],
+    [
+     16,
+     8.98
     ]
    ],
-   "date": "2026-12-21",
-   "ddr5_16g_7d": -0.9,
-   "filled": 0,
-   "items": 265,
-   "rows_added": 13
+   "date": "2026-12-22",
+   "ddr5_16g_7d": 1.1,
+   "filled": 12,
+   "items": 269,
+   "rows_added": 134
   },
-  "mem_lead_points": 422,
+  "mem_lead_points": 424,
   "mem_public_points": 800,
   "mem_spot": {
    "board": {
     "ddr5": {
      "back_src": "TrendForce(신한투자증권 리포트 그림에서 읽은 값, ±0.2달러)",
      "back_to": "2026-11-27",
-     "date": "2026-12-21",
+     "date": "2026-12-22",
      "from": "2026-12-02",
      "id": "dram:ddr5_16gb_2gx8_4800_5600",
-     "n": 12,
+     "n": 13,
      "name": "DDR5 16Gb(2Gx8) 4800/5600 현물 평균",
      "unit": "달러",
-     "value": 50.833
+     "value": 50.167
     }
    },
    "hist": {
     "ddr5": [
-     [
-      "2023-10-13",
-      4.21
-     ],
      [
       "2023-10-16",
       4.2
@@ -3423,6 +3427,10 @@
      [
       "2026-12-21",
       50.833
+     ],
+     [
+      "2026-12-22",
+      50.167
      ]
     ]
    }
@@ -3447,12 +3455,12 @@
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-22T19:10:51+09:00",
+  "at": "2026-12-22T20:52:11+09:00",
   "events_added": 0,
   "fail_streak": 0,
   "files": 564,
   "grade_a": 120,
-  "last_ok": "2026-12-22T19:10:51+09:00",
+  "last_ok": "2026-12-22T20:52:11+09:00",
   "ok": true,
   "with_symbols": 9
  },

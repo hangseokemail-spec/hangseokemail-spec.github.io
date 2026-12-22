@@ -47,13 +47,40 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--state', help='판정 파일(미리보기용 — 기본 허브 core/criteria/state.json)')
     a = ap.parse_args()
-    st = json.load(open(a.state or os.path.join(a.hub, 'core', 'criteria', 'state.json'), encoding='utf-8'))
     db = os.path.join(a.ledger, 'wealth', 'db')
+    od = a.out or os.path.join(db, 'criteria_orders')
+    sp = a.state or os.path.join(a.hub, 'core', 'criteria', 'state.json')
+    try:
+        hj = json.load(open(os.path.join(os.path.dirname(sp), 'hold.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        hj = {}
+    try:
+        st = json.load(open(sp, encoding='utf-8'))
+    except (OSError, ValueError):
+        st = None
+    sent = ((st or {}).get('보낸 점검일') or {}).get('asof')
+    back = bool(st and sent and sent > str(st.get('asof') or ''))   # 자료가 보낸 점검일보다 앞으로 되돌아감
+    if hj.get('확인 중') or st is None or (st or {}).get('확인 중') or back:
+        # 어느 갈래든 '확인 중'이 나가 있으면 보낸 점검일 표(와 그날 표)를 거둠(아스트라·페이블 12/22 ③·3)
+        fs = sorted(glob.glob(os.path.join(od, '*.json')))
+        days = {d for d in (sent, (st or {}).get('asof')) if d}
+        paths = [os.path.join(od, f'{d}.json') for d in sorted(days)] or fs[-1:]
+        why = hj if hj.get('확인 중') else ((st or {}).get('확인 중') or ('자료가 보낸 점검일보다 앞으로 되돌아감' if back else '상태 파일을 못 읽음'))
+        n = 0
+        for path in paths:
+            if os.path.exists(path):
+                old = json.load(open(path, encoding='utf-8'))
+                if old.get('표') or old.get('fp'):
+                    old.update({'표': [], '뜻': '확인 중 — 이 판정일 표는 거둠, 사고팔지 마세요', '확인 중': why, 'fp': None})
+                    json.dump(old, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+                    print('확인 중 — 옛 표 거둠', os.path.basename(path)); n += 1
+        if not n:
+            print('확인 중 — 쓰지 않음')
+        return 0
     hold = json.load(open(os.path.join(db, 'holdings.json'), encoding='utf-8'))
     acc = json.load(open(os.path.join(db, 'accounts.json'), encoding='utf-8'))
     accs = acc if isinstance(acc, list) else acc.get('accounts', list(acc.values()))
     rule = {x['id']: bool(x.get('rule')) for x in accs if isinstance(x, dict) and 'id' in x}
-    od = a.out or os.path.join(db, 'criteria_orders')
     os.makedirs(od, exist_ok=True)
     path = os.path.join(od, f"{st['asof']}.json")
     # 지문 = 판정(sig·맞춤) + 보유·계좌 파일 — 잔고 캡처만 새로 와도 표를 다시 만든다(네온 12/22 ①)

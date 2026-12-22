@@ -984,7 +984,15 @@ function renderSide() {
   const hm = iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
   renderIdle();
   $('#talk').innerHTML = ev.length ? ev.map(e => `<div class="tr${e.who === 'me' ? ' me' : e.who === 'lead' ? ' lead' : ''}"><s>${hm(e.at)}</s><span class="dt" style="background:${mcol(e.who)}"></span><span><b>${e.who === 'me' ? '석스님' : esc(NM(e.who))}</b>${esc(e.text)}</span></div>`).join('') : '<div class="rempty">아직 대화가 없습니다</div>';
+  fitTalk();
 }
+function fitTalk() {   // 칸 아래에 줄이 반만 걸리지 않게 온전한 줄까지만 높이를 잡는다(나머지는 밀어서 봄)
+  const t = $('#talk'); t.style.maxHeight = ''; const room = t.clientHeight, y0 = t.getBoundingClientRect().top + t.clientTop - t.scrollTop;
+  if (t.scrollHeight <= room + 1) return;
+  let h = 0; for (const r of t.children) { const b = r.getBoundingClientRect().bottom - y0; if (b > room + 1) break; h = b; }
+  if (h) t.style.maxHeight = h + 'px';
+}
+addEventListener('resize', fitTalk);
 $('#tcnt').addEventListener('click', e => { if (e.target.id !== 'offl') return; e.preventDefault(); const off = REAL().filter(c => (c.st.state || 'off') === 'off'); toast('연결 전: ' + off.map(c => nmOf(c)).join(' · ') + ' — 기록 통로가 생기면 입구로 들어옵니다'); });
 for (const col of ['#colL']) {
   const e = $(col);

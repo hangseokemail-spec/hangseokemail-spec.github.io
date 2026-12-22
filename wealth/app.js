@@ -12,19 +12,21 @@ import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates, periodPerf, benchPerf } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261222a';
-import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261222i';
+import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261222m';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261222i';
-import { pull as pullLive, live } from './live.js?v=20261222i';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261222m';
+import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261222m';
+import { pull as pullLive, live } from './live.js?v=20261222m';
 import { watchCos } from './colink.js?v=20261211b';
-import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261222i';
+import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261222m';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
 const AX_PROXY = { ai: 'QQQ', semi: 'SOXX', cyber: 'CIBR' };
 /* 12/11 22:13 물어보기 탭 뺌 → 22:18 석스님 "질문하기에 클로드 api 붙여서 바로 답하게 … 오퍼스 2명 협의체로" — 서버 API 협의체로 되살림 */
-const TABS = ['account', 'judge', 'pick', 'act', 'ask', 'upload', 'history', 'backtest', 'report'];
-const SCOPED = ['account', 'judge', 'pick', 'act']; /* 범위 막대 하나를 네 탭이 같이 씀(12/11 화면 개편) */
+const TABS = ['today', 'mine', 'account', 'judge', 'pick', 'act', 'ask', 'upload', 'history', 'backtest', 'report'];
+const SCOPED = ['account', 'judge', 'pick', 'act'];
+const FRONT = ['today', 'mine', 'ask']; /* 첫 화면 셋(12/22) — today.js */ /* 범위 막대 하나를 네 탭이 같이 씀(12/11 화면 개편) */
 const KEEP = 20; /* 계좌마다 남기는 판단 수 */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -574,7 +576,7 @@ function markBook() {
   let el = $('#bookDot'); if (!el) { el = document.createElement('button'); el.id = 'bookDot'; el.type = 'button'; el.className = 'ghost'; $('.tools')?.prepend(el); el.onclick = () => { if (!BOOK.on) unlockBox(); }; }
   el.textContent = BOOK.on ? '● 장부 연결됨' : '○ 장부 안 됨'; el.dataset.on = BOOK.on ? '1' : '0';
   el.title = BOOK.on ? '서버 장부와 맞춰져 있어요' : `서버 장부에 닿지 않았어요(${BOOK.err || ''}) — 눌러서 연결`;
-  if (!BOOK.on && BOOK.err === '잠금' && tab === 'account' && !$('#unlockF')) unlockBox();
+  if (!BOOK.on && BOOK.err === '잠금' && (tab === 'account' || FRONT.includes(tab)) && !$('#unlockF')) unlockBox();
 }
 const UNLOCK_HTML = '<b>서버 장부 연결 — 비밀번호 한 번</b><p class="cap" style="margin:4px 0 8px">실적 레이더 해석과 같은 비밀번호예요. 이 기기는 1년 동안 기억해요. 연결되면 이 기기에만 있던 입력을 바로 장부로 보내요.</p><div class="row"><input type="password" name="pw" autocomplete="current-password" aria-label="장부 비밀번호" style="flex:1"><button class="btn gold" type="submit">연결</button></div><p class="cap" id="unErr"></p>';
 function unlockBox() {
@@ -747,15 +749,15 @@ function renderLogin() {
 function go(t) { if (location.hash === `#${t}`) show(t); else location.hash = `#${t}`; }
 async function show(t) {
   if (String(t).startsWith('imp=')) history.replaceState(null, '', `${location.pathname}#account`); /* 없앤 옛 '바로 반영' 링크 — 주소에 남지 않게 지움 */
-  t = String(t || '').split('=')[0] || 'account';
-  tab = TABS.includes(t) ? t : 'account';
+  t = String(t || '').split('=')[0] || 'today';
+  tab = TABS.includes(t) ? t : 'today';
   if (tab !== 'report') document.title = '석스 자산관리사';
   $$('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
   $$('#moreMenu [data-tab]').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
   if ($('#moreMenu')) $('#moreMenu').open = false;
   D = loadD();
   document.body.classList.toggle('rep', tab === 'report');
-  try { ({ report: renderReport, account: renderAccount, judge: renderJudge, pick: renderPick, act: renderAct, ask: renderAsk, upload: renderUpload, history: renderHistory, backtest: renderBacktest })[tab](); }
+  try { ({ today: renderToday, mine: renderMine, report: renderReport, account: renderAccount, judge: renderJudge, pick: renderPick, act: renderAct, ask: renderAsk, upload: renderUpload, history: renderHistory, backtest: renderBacktest })[tab](); }
   catch (e) { console.error(e); main.innerHTML = `<p class="note warn">화면을 그리다 멈췄어요: ${esc(e.message)}</p>`; }
   if (tab === 'account') tickPrices().catch(() => {});
 }
@@ -832,14 +834,13 @@ async function askStatus(id) { const r = await fetch(`/api/wealth/ask/${encodeUR
 function renderAsk() {
   const draw = (list) => {
     const keep = $('#askF')?.t.value || '';
-    main.innerHTML = BOOK.on || BOOK.data ? askTab(list) : noBook();
-    fillAskPrices(main); bindCheck(main, chkCtx());
-    const f = $('#askF'); if (!f) return; f.t.value = keep;
+    main.innerHTML = BOOK.on || BOOK.data ? askScreen(list) : noBook();
+    const f = $('#askF'); if (!f) return; f.t.value = keep; bindAsk(main, list);
     f.onsubmit = async (e) => { e.preventDefault(); const t = f.t.value.trim(); if (!t) return; const b = f.querySelector('button'); b.disabled = true;
       try {
         const a = await askApi(t, scope || 'all');
         const q = a ? { id: a.id, q: t, at: new Date().toISOString(), status: a.status, kind: a.kind, progress: a.progress, note: a.note, engine: 'api-2' } : await sendAsk(t);
-        f.t.value = ''; if (BOOK.data) BOOK.data.qa = [q, ...(BOOK.data.qa || []).filter((x) => x.id !== q.id)]; draw(BOOK.data?.qa || [q]); scrollTo(0, 0);
+        f.t.value = ''; if (BOOK.data) BOOK.data.qa = [q, ...(BOOK.data.qa || []).filter((x) => x.id !== q.id)]; showAsk(q.id); draw(BOOK.data?.qa || [q]); scrollTo(0, 0);
         toast(a ? (a.status === '생각 중' ? '협의체가 생각 중이에요 — 보통 2분 안' : a.note || '전략실로 넘겼어요') : '물었어요 — 답이 오면 알려 드려요');
         if (a && a.status === '생각 중') follow(a.id);
       } catch (err) { toast(`못 보냈어요 — ${err.message}`); b.disabled = false; } };
@@ -875,6 +876,16 @@ const nameOfK = (k) => D.accounts.flatMap((x) => x.holdings || []).find((h) => h
 const noBook = () => `<p class="note warn">장부에 닿지 않았어요${BOOK.err ? `(${esc(BOOK.err)})` : ''} — 계좌 탭에서 장부를 먼저 연결해 주세요.</p>`;
 const EARN = {};
 function earnOfSync(k) { if (!(k in EARN)) { EARN[k] = ''; earnDate(k).then((d) => { EARN[k] = d ? d.replace('(미국 날짜)', '').trim() : ''; const el = $(`tr.jrow[data-k="${CSS.escape(k)}"] td[data-l="다음 확인"]`); if (el && el.textContent === '–' && EARN[k]) el.textContent = `실적 ${EARN[k]}`; }).catch(() => {}); } return EARN[k] ? `실적 ${EARN[k]}` : ''; }
+/* 첫 화면 셋(12/22 석스님 승인) — 추천·내 계좌·물어보기. 그리기는 today.js, 보유·비중은 여기서 */
+const frontCtx = () => ({ accounts: D.accounts.filter(hasAny), rowsOf: (id) => view(id).rows });
+function drawFront(html) {
+  main.innerHTML = BOOK.data ? html() : BOOK.err ? `${pendingNote()}${noBook()}` : '<p class="loading">장부를 여는 중…</p>';
+  bindPending();
+  $$('[data-acc]', main).forEach((b) => b.onclick = () => { const y = scrollY, same = tab === 'mine'; pickAcc(b.dataset.acc); go('mine'); if (!same) scrollTo(0, 0); else if (innerWidth <= 900) $('#tdOne')?.scrollIntoView({ behavior: 'smooth' }); else scrollTo(0, y); });
+  $$('[data-full]', main).forEach((b) => b.onclick = () => { setScope(b.dataset.full); go('account'); scrollTo(0, 0); });
+}
+const renderToday = () => drawFront(() => recScreen(frontCtx()));
+const renderMine = () => drawFront(() => mineScreen(frontCtx()));
 function renderJudge() {
   fixScope();
   const { rows } = view(scope);
@@ -937,14 +948,14 @@ async function boot() {
   if ($('#repMenu')) $('#repMenu').onclick = () => { repScope = scope; go('report'); };
   document.addEventListener('click', (e) => { const m = $('#moreMenu'); if (m?.open && !m.contains(e.target)) m.open = false; });
   window.onhashchange = () => show(location.hash.slice(1));
-  await show(location.hash.slice(1) || 'account');
+  await show(location.hash.slice(1) || 'today');
   /* 2판: 장부 먼저(못 보낸 것 보내고 → 받아서 다시 그림), 그다음 시세 */
   (async () => { await flushOutbox(D, saveD).catch(() => 0); if (await syncBook().catch(() => false)) { await show(tab); tickPrices().catch(() => {}); } })();   /* 12/15 장부가 오면 트리거·추천 종목 지금 값도 바로 */
   refreshPrices().catch(() => {}).then(() => serverLink()).catch(() => {});
   /* 시세: 장중(미국·국내)이면 1분마다, 장 밖이면 5분마다 — 보는 순간 가장 최근 값 */
   let lastTick = Date.now();
   setInterval(() => { if (marketOpen() || Date.now() - lastTick > 29e4) { lastTick = Date.now(); tickPrices().catch(() => {}); } }, 6e4);
-  setInterval(() => { if (!document.hidden && currentUser()) syncBook().then((ok) => { if (ok && SCOPED.includes(tab) && !$('#renF') && !$('#addF') && !$('#accSheet:not([hidden])')) { const y = scrollY; show(tab); scrollTo(0, y); } }).catch(() => {}); }, 6e5);
+  setInterval(() => { if (!document.hidden && currentUser()) syncBook().then((ok) => { if (ok && (SCOPED.includes(tab) || tab === 'today' || tab === 'mine') && !$('#renF') && !$('#addF') && !$('#accSheet:not([hidden])')) { const y = scrollY; show(tab); scrollTo(0, y); } }).catch(() => {}); }, 6e5);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickPrices().catch(() => {}); flushOutbox(D, saveD).catch(() => {}); } });
 }
 // 시세 목록·축 파일은 첫 줄에서 바로 받기 시작(세션 복구·로그인과 나란히) — 12/8 16:31 석스님 "처음 로그인 화면 뜨기까지 왜 이리 시간이"

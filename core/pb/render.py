@@ -10,8 +10,8 @@ import watch
 KST = dt.timezone(dt.timedelta(hours=9))
 DOT = {'buy': '🟢', 'hold': '🟢', 'wait': '🟡', 'trim': '🟡', 'avoid': '🔴', 'sell': '🔴'}
 SAYS = {'entry': {'buy': '사도 됨', 'wait': '기다림', 'avoid': '사지 않음'}, 'holder': {'hold': '유지', 'trim': '일부 줄임', 'sell': '팔기'}}
-# 차트의 buy는 '오를 자리'가 아니라 '크게 빠질 위험이 낮은 편'이라는 뜻이다(README '차트를 읽는 법')
-CHART = {'buy': '급락 위험 낮은 편', 'wait': '흐름을 기다림', 'avoid': '급락 위험 높은 편'}
+# 차트의 판정은 오름세가 살아 있나만 말한다. 급락 위험은 출렁임으로 잰 비율(ta detail.risk)이 전체보다 높을 때만 말한다(README '차트를 읽는 법')
+CHART = {'buy': '오름세가 살아 있음', 'wait': '흐름을 기다림', 'avoid': '오름세가 깨짐'}
 LEVEL = {'보통': '확신 보통', '낮음': '확신 낮음', '없음': '판단 보류'}
 
 
@@ -51,7 +51,7 @@ def meaning(signals, d, pick):
         return None
     c = signals['fundamental']['confidence']
     if pick == 'buy':
-        s, than = '"사세요"는 지금 값이 실적에 견줘 맞다는 뜻이고, 다른 종목보다 더 오른다는 뜻이 아닙니다.', '나았던'
+        s, than = '"사세요"는 지금 실적에 비해 가격이 적당하다는 뜻이고, 다른 종목보다 더 오른다는 뜻이 아닙니다.', '나았던'
     else:
         s, than = '"사지 마세요"는 회사나 지금 값이 기준에 맞지 않는다는 뜻이고, 곧 떨어진다는 뜻이 아닙니다.', '못했던'
     if c.get('n'):
@@ -60,10 +60,10 @@ def meaning(signals, d, pick):
 
 
 def mixed(w):
-    return ', '.join(f'{n} {w[k] * 100:.0f}%' for k, n in (('f', '펀더멘털'), ('t', '차트'), ('m', '매크로')))
+    return ', '.join(f'{n} {w[k] * 100:.0f}%' for k, n in (('f', '회사 가치'), ('t', '주가 흐름'), ('m', '시장 상황')))
 
 
-ONE = {'fundamental': ('f', '펀더멘털'), 'technical': ('t', '차트')}
+ONE = {'fundamental': ('f', '회사 가치'), 'technical': ('t', '주가 흐름')}
 SETS = {'ndx100': '나스닥100', 'top50': '시총 50위'}      # 점수판 전체가 S&P 500 안이다
 
 
@@ -89,14 +89,14 @@ def ranking(b, side, group=None, only=None, top=10):
         x = r[side]
         L.append(f'{i}. <b>{esc(r["n"])}</b> {r["t"]}  <b>{score(r):.0f}점</b>')
         if not only:
-            tail = ' · 급락 위험 높은 편' if side == 'buy' and r['c'] == 'avoid' else ''
-            L.append(f'    {council.WORDS[kind][x["a"]]} · 펀더멘털 {x["s"]["f"]:.0f} · 차트 {x["s"]["t"]:.0f}{tail}')
+            tail = '' if side != 'buy' else ' · 급락 위험 높은 편' if (r.get('cr') or 0) > (b.get('crash') or 1) else ' · 차트가 꺾임' if r['c'] == 'avoid' else ''
+            L.append(f'    {council.WORDS[kind][x["a"]]} · 회사 가치 {x["s"]["f"]:.0f} · 주가 흐름 {x["s"]["t"]:.0f}{tail}')
     if not only and hit and len(hit) > top:
         L.append(f'나머지 {len(hit) - top}곳은 화면에서 볼 수 있습니다.')
     if not only:
-        L += ['', f'지금 시장은 {b["season"]["name"]}(긴장도 {b["season"]["stress"] * 100:.0f}/100). 점수는 {mixed(b["weights"])}를 더한 값입니다.']
+        L += ['', f'지금 시장의 불안 정도는 100 가운데 {b["season"]["stress"] * 100:.0f}입니다(보통이 50). 점수는 {mixed(b["weights"])}로 봐서 더한 값입니다.']
         if side == 'buy':
-            L.append('"사세요"는 값이 실적에 견줘 맞다는 뜻입니다. 순위가 높을수록 더 오른다는 것은 과거로 확인되지 않았습니다.')
+            L.append('"사세요"는 실적에 비해 가격이 적당하다는 뜻입니다. 순위가 높을수록 더 오른다는 것은 과거로 확인되지 않았습니다.')
     return _fit([*L, '', f'{day(b["asof"])} 미국 종가 기준 · <a href="https://seoks.app/pb/">전체 순위</a>'])
 
 
@@ -107,12 +107,15 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
     if subject.get('outside') and d['kind'] == 'entry':
         L += ['', 'S&P 500에 없는 회사라 순위와 추천에는 나오지 않습니다.']
     if ahead:
-        L += ['', f'<b>{"모두 확인돼야 합니다" if len(d["shut"]) > 1 else "앞으로 지켜볼 것"}</b>', *[f'• {esc(watch.say(o, day))}' for o in ahead[:4]]]
+        L += ['', f'<b>{"모두 확인돼야 합니다" if len(d["shut"]) > 1 else "답이 바뀌는 때"}</b>', *[f'• {esc(watch.say(o, day))}' for o in ahead[:4]]]
     if stand:
-        L += ['', f'{"사는" if d["kind"] == "entry" else "파는"} 점수 <b>{stand["value"]:.0f}점</b> ("{council.WORDS[d["kind"]][d["answer"]]}" {stand["of"]}곳 중 {stand["rank"]}위)',
-              f'펀더멘털 {stand["s"]["f"]:.0f} · 차트 {stand["s"]["t"]:.0f} · 매크로 {stand["s"]["m"]:.0f}, 지금 비중 {mixed(stand["weights"])}']
+        L += ['', f'{"살" if d["kind"] == "entry" else "팔"} 이유 100점 만점에 <b>{stand["value"]:.0f}점</b> ("{council.WORDS[d["kind"]][d["answer"]]}" {stand["of"]}곳 중 {stand["rank"]}위)',
+              f'회사 가치 {stand["s"]["f"]:.0f} · 주가 흐름 {stand["s"]["t"]:.0f} · 시장 상황 {stand["s"]["m"]:.0f}. 보는 비율은 {mixed(stand["weights"])}']
     if c['why']:
         L += ['', *[f'• {esc(x)}' for x in c['why']]]
+    r = ((signals.get('technical') or {}).get('detail') or {}).get('risk') if 'technical' in d['used'] and d['engines']['technical']['state'] != 'missing' else None
+    if r and d['kind'] == 'entry':
+        L += ['', f'{"⚠️ 급락 위험이 높은 편입니다. " if r["rate"] > r["base"] else ""}{esc(r["text"])}']
     shown = [] if ahead else [t['text'] for t in d['conditions'] if t['text'] not in c['line']][:4]
     if shown:
         name = '모두 확인돼야 합니다' if len(d['shut']) > 1 else '답이 바뀌는 때'
@@ -146,7 +149,7 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
         views = others(d['kind'], c)
         L += ['', *views] if views else []
     if c.get('doubt') and c['doubt'] not in risks:
-        L += ['', f'<i>틀릴 수 있는 까닭: {esc(c["doubt"])}</i>']
+        L += ['', f'<i>틀릴 수 있는 이유: {esc(c["doubt"])}</i>']
     seen = [contract.parse_time(signals[k]['data_as_of']) for k in d['used'] if d['engines'][k]['state'] != 'missing']
     foot = LEVEL[d['level']]
     if seen:

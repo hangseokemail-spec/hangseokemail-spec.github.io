@@ -583,7 +583,7 @@ def build_mirror(L):
             'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
             'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L),
-            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'synced_at': stamp()}
+            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'screen': _screen(L), 'synced_at': stamp()}
 
 
 def _ma_levels(L):
@@ -592,6 +592,13 @@ def _ma_levels(L):
     if not isinstance(j, dict) or not isinstance(j.get('tickers'), dict):
         return None
     return {'made': j.get('made'), 'tickers': j['tickers'], 'check': j.get('check')}
+
+
+def _screen(L):
+    """첫 화면 글(장부 wealth/screen.json — 판단 쪽이 씀, JUDGE.md 19절). 모양이 틀리면 싣지 않는다(화면은 '정리 없음')."""
+    s = _load(os.path.join(L, 'wealth', 'screen.json'))
+    ok = isinstance(s, dict) and s.get('until') and isinstance(s.get('accounts'), dict) and isinstance(s.get('axes'), list) and len(s['axes']) == 7
+    return s if ok else None
 
 
 def _etf_look(L):
@@ -747,8 +754,8 @@ def _read_ops(P, p):
 
 
 def pending_accounts(L, data):
-    """화면에서 넣었지만 아직 장부에 안 들어간 보유 변경의 계좌들. 어느 계좌인지 모르면 '*', 못 읽으면 None."""
-    P, out = _paths(data), set()
+    """화면에서 넣었지만 아직 장부에 안 들어간 보유 변경의 {계좌: 넣은 때}. 어느 계좌인지 모르면 '*', 못 읽으면 None."""
+    P, out = _paths(data), {}
     ids = _load(os.path.join(_db(os.path.realpath(L)), 'op_ids.json'), [])
     try:
         for p in (P['ops'], P['ops'] + '.applied', *glob.glob(P['ops'] + '.take-*')):
@@ -759,10 +766,29 @@ def pending_accounts(L, data):
                 rows = [json.loads(z) for z in f if z.strip()]
             for o in rows:
                 if o.get('op') in ('apply', 'import') and not (o.get('oid') and isinstance(ids, list) and o['oid'] in ids):
-                    out.add(str(o.get('account') or '*') if o['op'] == 'apply' else '*')
+                    a = str(o.get('account') or '*') if o['op'] == 'apply' else '*'
+                    out[a] = min(out.get(a) or '9', str(o.get('at') or ''))
+        # 못 넣고 .bad로 빠진 보유 변경 — 다시 넣거나(그 계좌의 더 새 변경이 장부에 생김) .bad에서 지울 때까지 반영 전으로 봄. 어느 계좌인지 모르는 것(깨진 줄·통째 넣기)은 지워야만 풀림
+        done = {}
+        for c in _jsonl(os.path.join(_db(os.path.realpath(L)), 'changes.jsonl')):
+            a = str(c.get('account'))
+            done[a] = max(done.get(a) or '', str(c.get('ts') or ''))
+        for o in _jsonl(P['ops'] + '.bad'):
+            if o.get('op') in ('apply', 'import') or 'raw' in o:
+                a, at = str(o.get('account') or '*') if o.get('op') == 'apply' else '*', str(o.get('failed_at') or '')
+                if at and (a == '*' or _secs(done.get(a)) <= _secs(at)):
+                    out[a] = min(out.get(a) or '9', at)
     except (OSError, ValueError, AttributeError):
         return None
     return out
+
+
+def _secs(s):
+    try:
+        d = dt.datetime.fromisoformat(str(s))
+        return (d if d.tzinfo else d.replace(tzinfo=KST)).timestamp()
+    except ValueError:
+        return 0.0
 
 
 def _tagged(P, w):

@@ -363,8 +363,25 @@ def perf_of(P, port, track):
     return out
 
 
+def sp500_now():
+    try:
+        sys.path.insert(0, os.path.join(HERE, '..', 'pb'))
+        import sp500
+        return {t.replace('.', '-') for t in sp500.members()[0]}
+    except (OSError, ValueError, KeyError, ImportError) as e:
+        print(f'S&P 500 명단을 읽지 못함: {e}', file=sys.stderr)
+        return set()
+
+
+def outside_of(port, inside):
+    """S&P 500 밖의 회사(국채·현금·ETF는 뺌) — 다음 협의체가 남길지 바꿀지 정할 목록."""
+    return [h['ticker'] for h in port['holdings'] if inside and h['ticker'] not in ETF_LIKE and h['ticker'].replace('.', '-') not in inside]
+
+
 def cands_of(P, port, top=5):
-    """⑦ 대체 후보 점수표(JUDGE 14절 '대체 종목 고르기' — 참고 목록일 뿐 1위를 자동으로 넣지 않음). 미국 시총 150위 안 흑자 기업."""
+    """⑦ 대체 후보 점수표(JUDGE 14절 '대체 종목 고르기' — 참고 목록일 뿐 1위를 자동으로 넣지 않음). 미국 시총 150위 안 흑자 기업.
+    석스님은 S&P 500 밖의 회사를 사지 않으신다(2026-12-22) — 후보도 그 안에서만. 명단을 못 읽으면 앞의 방식 그대로."""
+    inside = sp500_now()
     held = {h['ticker'] for h in port['holdings']}
     rows = sorted((r for r in P.prof.values() if not r.get('etf') and (r.get('income') or 0) > 0 and r.get('country') == 'USA'),
                   key=lambda r: -(r.get('mcap') or 0))[:150]
@@ -372,7 +389,7 @@ def cands_of(P, port, top=5):
     out = []
     for r in rows:
         t = r['t']
-        if t in held or not P.px(t):
+        if t in held or not P.px(t) or (inside and t not in inside):
             continue
         parts, miss = {}, []
         e30 = P.est(t, 30)
@@ -465,6 +482,7 @@ def dossier(L, hub, key=None, t=None, dry=False, upto=None):
     P = Pool(hub, sat)
     track = B.load(os.path.join(hub, 'core', 'wealth', 'ports', 'track.json'), {}) or {}
     trig = triggers_of(L, key, sat)
+    inside = sp500_now()
     out = {'v': 1, 'week': key, 'sat': sat.isoformat(), 'us_window': [P.w0, P.w1], 'made': B.stamp(t), 'ports_from': src,
            'judgment_at': jat, 'asof': {'yf_est': P.yat, 'px': max(P.px('SPY')) if P.px('SPY') else None},
            'market': market_of(hub, sat), 'ports': []}
@@ -478,7 +496,7 @@ def dossier(L, hub, key=None, t=None, dry=False, upto=None):
                if not any(x.get('code') == 'P9' and x.get('why', '').startswith(f['t'] + ':') for x in tg)]
         out['ports'].append({'port': p['port'], 'holdings': [{'t': h['ticker'], 'w': h['weight']} for h in p['holdings']],
                              'fund': fund, 'links': links, 'triggers': tg, 'perf': perf_of(P, p, track),
-                             'cands': cands_of(P, p), 'p9_count': sum(1 for f in fund if f['p9'])})
+                             'cands': cands_of(P, p), 'outside': outside_of(p, inside), 'p9_count': sum(1 for f in fund if f['p9'])})
     md = dossier_md(out)
     if dry:
         return out, md
@@ -513,6 +531,8 @@ def port_md(p):
     L.append('\n### ⑦ 대체 후보 점수(참고 — 1위를 자동으로 넣지 않음)')
     L += [f"- {c['t']} {c['score']}점 (추정 {c['parts']['est']}·PEG {c['parts']['peg']}·추세 {c['parts']['trend']}·성장 {c['parts']['growth']}"
           f"·베타 {c['parts']['beta']}{' · 빈 칸 ' + '·'.join(c['missing']) if c['missing'] else ''})" for c in p['cands']] or ['- 없음']
+    if p.get('outside'):
+        L.append(f"\n### ⑧ S&P 500 밖의 회사: {'·'.join(p['outside'])}\n- 석스님은 S&P 500 밖의 회사를 사지 않으신다(2026-12-22). 안의 회사로 바꿀지, 남긴다면 왜인지 정할 것.")
     return '\n'.join(L)
 
 
@@ -544,7 +564,8 @@ def compact(d, with_weight=True):
             'fund': [{k: f[k] for k in ('t', 'earn', 'est7', 'est30', 'wk', 'p9', 'p9_line') if f.get(k) not in (None, '') and not (k == 'p9' and not f[k])} for f in p['fund']],
             'links': {x['t']: [y['line'] for y in x['linked']] for x in p['links']},
             'triggers': [f"{c.get('code')} {c.get('why')}" for c in p['triggers']],
-            'perf': p['perf'], 'cands': [f"{c['t']} {c['score']}" for c in p['cands']]})
+            'perf': p['perf'], 'cands': [f"{c['t']} {c['score']}" for c in p['cands']],
+            **({'sp500_outside': p['outside'], 'sp500_rule': '석스님은 S&P 500 밖의 회사를 사지 않으신다'} if p.get('outside') else {})})
     return out
 
 

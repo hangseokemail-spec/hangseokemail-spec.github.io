@@ -62,6 +62,9 @@ HOLDER = {'hold': '계속 가져가세요', 'trim': '일부만 파세요', 'sell
 NEAR = (-.8, 1)                                            # 지금 값의 두 배가 넘거나 5분의 1이 안 되는 값은 방아쇠로 말하지 않는다
 CHANGE = {'entry_buy': {'entry': 'buy', 'holder': 'hold'}, 'entry_avoid': {'entry': 'avoid'}, 'holder_trim': {'holder': 'trim'}, 'holder_sell': {'entry': 'avoid', 'holder': 'sell'}}
 
+# 펀더멘털 앱이 "이렇게 되면"(detail.when)에 적는 바뀐 뒤의 답 → 우리 판정의 이름
+WHEN = {'entry': {'사세요': 'buy', '기다리세요': 'wait', '비쌉니다': 'avoid', '사지 마세요': 'avoid'}, 'holder': {'그대로 두세요': 'hold', '일부 줄이세요': 'trim', '파세요': 'sell'}}
+
 
 def money(v, ticker):
     if ticker.endswith(('.KS', '.KQ')):
@@ -77,63 +80,101 @@ def last_price(signals):
     return {'index:^GSPC': index_price(), **({f'price:{s}': x, f'index:{s}': x} if s and x else {})}
 
 
+def supposed(signals, k, change, d, now, subject_type, stock_market):
+    """k 앱의 판정이 change로 바뀌었다고 치고 다시 정한 답"""
+    after = {**signals[k], 'verdict': {**signals[k]['verdict'], **change}}
+    after.pop('scores', None)                              # 점수는 옛 판정의 것이라 함께 두면 어긋난다
+    return policy.decide({**signals, k: after}, d['kind'], now, subject_type, stock_market)
+
+
+def when(signals, d):
+    """펀더멘털 앱의 "이렇게 되면" 가운데 이 질문(살 때 또는 팔 때)에 관한 줄 → [(줄, 바뀐 판정)]"""
+    s = signals.get('fundamental')
+    if 'fundamental' not in d['used'] or not s or d['engines']['fundamental']['state'] == 'missing':
+        return []
+    words = WHEN[d['kind']]
+    # 사라면서 팔라는 판정은 계약에 어긋나 빠진 답이 되므로 두 쪽을 함께 바꾼다
+    pair = {'buy': {'entry': 'buy', 'holder': 'hold'}, 'sell': {'entry': 'avoid', 'holder': 'sell'}}
+    return [(x, pair.get(words[x['ans']], {d['kind']: words[x['ans']]})) for x in (s.get('detail') or {}).get('when') or [] if x.get('ans') in words]
+
+
+def pricey(k, x, old, new):
+    """값이 올랐는데 왜 덜 좋은 답이 되는지(또는 그 반대) 한 낱말로. 회사의 값을 재는 앱의 가격 선에만 붙인다"""
+    order = ('buy', 'hold', 'wait', 'trim', 'avoid', 'sell')
+    worse, up = order.index(new) > order.index(old), x['op'].startswith('>')
+    return '' if k != 'fundamental' or not x['metric'].startswith('price:') or worse != up else '비싸져서 ' if up else '싸져서 '
+
+
+def report(signals, d, now, subject_type='stock', stock_market=True, most=3):
+    """다음 실적에서 무엇이 나오면 종합한 답이 바뀌나 → [{what, now, line, to, then}] 가까운 것부터. 정말 바뀌는 줄만 남긴다"""
+    words, out = ENTRY if d['kind'] == 'entry' else HOLDER, []
+    for x, change in when(signals, d) if d['answer'] != 'unknown' else []:
+        if x['when'] != 'report':
+            continue
+        a = supposed(signals, 'fundamental', change, d, now, subject_type, stock_market)['answer']
+        if a not in (d['answer'], 'unknown'):
+            out.append((x['near'], {'what': x['what'], 'now': x['now'], 'line': x['line'], 'to': a, 'then': f'"{words[a]}"로 바뀝니다'}))
+    return [o for _, o in sorted(out, key=lambda q: q[0])[:most]]
+
+
 def ahead(signals, d, now, subject_type='stock', stock_market=True, prices=closes):
     """→ [{what, gap, p, by, then, new, id}] 가까운 것부터.
     what 무엇이 일어나면 / gap 지금 값에서의 거리 / p 한 달 안에 닿은 과거 비율(살 회사가 아니면 None) / by 날짜 / then 그러면 /
-    k 무엇이 바뀌나: answer 답 | risk 급락 위험 표시 | look 다시 봄 | date 날짜가 정해진 일"""
+    k 무엇이 바뀌나: answer 답 | risk 차트가 꺾임 표시 | look 다시 봄 | date 날짜가 정해진 일"""
     if d['answer'] == 'unknown':
         return []
     kind, words, here, today = d['kind'], ENTRY if d['kind'] == 'entry' else HOLDER, last_price(signals), now.date()
     risky = lambda q: q['engines']['technical'].get('entry') == 'avoid'  # noqa: E731
-    out, seen = [], set()
+    out = []
     for k in d['used']:
         s = signals.get(k)
         if not s or d['engines'][k]['state'] == 'missing':
             continue
         t = s['subject'].get('ticker', '')
-        for x in s.get('triggers', []):
+        # 값이 올라 "사세요"가 "기다리세요"가 되는 선은 triggers에 없고 펀더멘털 앱의 "이렇게 되면"에만 있다
+        px0 = here.get(f'price:{t}')
+        lines = [{'metric': f'price:{t}', 'op': '>' if x['x'] > px0 else '<', 'value': x['x'], 'days': 1, 'effect': None, 'change': c}
+                 for x, c in when(signals, d) if x['when'] == 'price' and x.get('x')] if k == 'fundamental' and px0 else []
+        for x in s.get('triggers', []) + lines:
             if x.get('expires') and contract.parse_date(x['expires']) < today or not x['metric'].startswith(('price:', 'index:')):
                 continue
             sym, sort, then = x['metric'].split(':', 1)[1], 'look', None
-            if x['effect'] in CHANGE:
-                after = {**s, 'verdict': {**s['verdict'], **CHANGE[x['effect']]}}
-                after.pop('scores', None)                  # 점수는 옛 판정의 것이라 함께 두면 어긋난다
-                q = policy.decide({**signals, k: after}, kind, now, subject_type, stock_market)
+            change = x.get('change') or CHANGE.get(x['effect'])
+            if change:
+                q = supposed(signals, k, change, d, now, subject_type, stock_market)
                 if q['answer'] != d['answer']:
-                    sort, then = 'answer', f'"{words[q["answer"]]}"로 바뀝니다'
+                    sort, then = 'answer', f'{pricey(k, x, d["answer"], q["answer"])}"{words[q["answer"]]}"로 바뀝니다'
                 elif risky(q) != risky(d):
-                    sort, then = 'risk', '답은 그대로지만 급락 위험이 높은 편이 됩니다' if risky(q) else '답은 그대로고 급락 위험 경고가 풀립니다'
+                    sort, then = 'risk', '답은 그대로지만, 주가가 내려가는 흐름으로 봅니다' if risky(q) else '답은 그대로지만, 주가 흐름이 나쁘다는 경고는 사라집니다'
                 elif len(d['shut']) > 1 and k in d['shut']:
-                    then = f'{policy.NAME[k]} 쪽이 풀립니다. {", ".join(policy.NAME[z] for z in d["shut"] if z != k)}도 함께 풀려야 합니다'
+                    then = f'{policy.NAME[k]} 쪽은 좋아진 것으로 봅니다. {", ".join(policy.NAME[z] for z in d["shut"] if z != k)}도 함께 좋아져야 답이 바뀝니다'
             elif k in d['shut']:
-                then = '기다리는 까닭이 풀렸는지 다시 봅니다'
+                then = '기다릴 이유가 사라졌는지 다시 봅니다'
             elif k == 'technical' and risky(d):
-                then = '급락 위험 경고가 풀리는지 다시 봅니다'
+                then = '주가 흐름이 나쁘다는 경고를 거둘지 다시 봅니다'
             elif k == 'macro' and 'fundamental' not in d['used']:
-                then = '시장의 이름이 바뀝니다'
+                then = '시장을 보는 판단이 바뀝니다'
             if not then:
                 continue
             up = x['op'].startswith('>')
-            if (k, up, then) in seen:                      # 같은 결과를 내는 더 먼 값은 되풀이하지 않는다
-                old = next(o for o in out if o['_'] == (k, up, then))
-                if (x['value'] < old['value']) == up:
-                    out.remove(old)
-                else:
-                    continue
-            seen.add((k, up, then))
-            px, name = here.get(x['metric']), f'S&P 500 {x["value"]:,.0f}' if sym == '^GSPC' else money(x['value'], sym)
+            px, name = here.get(x['metric']), f'S&P 500이 {x["value"]:,.0f}' if sym == '^GSPC' else money(x['value'], sym)
             gap = x['value'] / px - 1 if px else None
             if gap is not None and not NEAR[0] < gap < NEAR[1]:
                 continue
+            old = next((o for o in out if o['_'] == (k, up, then)), None)
+            if old:                                        # 같은 결과를 내는 더 먼 값은 되풀이하지 않는다
+                if x['value'] == old['value'] or (x['value'] < old['value']) != up:
+                    continue
+                out.remove(old)
             c = prices(sym) if gap is not None and sym == t and subject_type == 'stock' and not t.endswith(('.KS', '.KQ')) else None
-            out.append({'what': f'종가가 {"이틀 연속 " if x["days"] == 2 else ""}{name} {"위로" if up else "아래로"}', 'gap': gap and round(gap, 4),
+            out.append({'what': f'{"이틀 연속 " if x["days"] == 2 else ""}{name} {"위" if up else "아래"}에서 마감하면', 'gap': gap and round(gap, 4),
                         'p': round(reach(gap, shake(c)), 3) if c else None, 'by': None, 'then': then, 'k': sort, 'value': x['value'], '_': (k, up, then)})
         for n in s.get('next_checks', []) if k == 'fundamental' else []:
             if contract.parse_date(n['date']) >= today:
                 m = next((x for x in s.get('triggers', []) if x['metric'].endswith(':op_margin')), None)
-                limit = f'. 최근 4분기 이익률이 {m["value"]:g}% 아래면 추정이 낮아질 수 있습니다' if m and m['op'] == '<' else ''
-                out.append({'what': '다음 실적 발표' + ('(날짜는 어림)' if '어림' in n['what'] else ''), 'gap': None, 'p': None, 'by': n['date'],
-                            'then': '새 숫자로 회사의 값을 다시 잽니다' + limit, 'k': 'date', '_': None})
+                limit = f'. 최근 1년 이익률이 {m["value"]:g}%보다 낮으면 평가가 나빠질 수 있습니다' if m and m['op'] == '<' else ''
+                out.append({'what': '다음 실적 발표' + ('(예상 날짜)' if '어림' in n['what'] else ''), 'gap': None, 'p': None, 'by': n['date'],
+                            'then': '새 실적으로 적정 가격을 다시 계산합니다' + limit, 'k': 'date', '_': None})
     # 닿기 쉬운 것 먼저. 날짜가 정해진 일은 맨 뒤
     out.sort(key=lambda o: (o['by'] is not None, -(o['p'] if o['p'] is not None else 0), abs(o['gap'] or 9)))
     return [{a: b for a, b in o.items() if a not in ('_', 'value')} for o in out]
@@ -143,7 +184,7 @@ def say(o, day):
     """한 줄 글. day: 날짜를 읽기 쉽게 바꾸는 함수"""
     if o['by']:
         return f'{day(o["by"])} {o["what"]}: {o["then"]}.'
-    far = [f'지금에서 {"+" if o["gap"] > 0 else "−"}{abs(o["gap"]) * 100:.1f}%'] if o['gap'] is not None else []
+    far = [f'지금보다 {abs(o["gap"]) * 100:.1f}% {"높은" if o["gap"] > 0 else "낮은"} 가격'] if o['gap'] is not None else []
     if o['p'] is not None:
-        far.append('한 달 안에 닿을 가능성 ' + ('1% 미만' if o['p'] < .01 else f'{o["p"] * 100:.0f}%'))
+        far.append('한 달 안에 하루라도 그럴 가능성 ' + ('1% 미만' if o['p'] < .01 else f'{o["p"] * 100:.0f}%'))
     return f'{o["what"]}{" (" + ", ".join(far) + ")" if far else ""}: {o["then"]}.'

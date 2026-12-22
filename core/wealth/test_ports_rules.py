@@ -276,7 +276,11 @@ def t_nav_start():
     import ports_council as PC
     P = types.SimpleNamespace(prof={'X1': {'t': 'X1', 'income': 5, 'country': 'USA', 'mcap': 10, 'fpe': -20, 'eps_next_y': 10, 'sales_yoy': 10}},
                               px=lambda t: {'d': 1}, est=lambda t, w: 0.0, ma_pos=lambda t: (False, False), beta=lambda t: 1.0)
+    keep_sp, PC.sp500_now = PC.sp500_now, lambda: {'X1'}
     c = PC.cands_of(P, {'port': '올라운드', 'holdings': []})
+    PC.sp500_now = lambda: {'X2'}
+    ok(PC.cands_of(P, {'port': '올라운드', 'holdings': []}) == [], 'S&P 500 밖의 회사는 대체 후보에 없음')
+    PC.sp500_now = keep_sp
     ok(c and c[0]['parts']['peg'] == 0 and c[0]['peg'] is None, '선행 PER 음수 PEG 0점(전 25점)')
 
 
