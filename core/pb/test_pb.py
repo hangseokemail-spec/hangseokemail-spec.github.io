@@ -162,6 +162,28 @@ class Entry(unittest.TestCase):
         self.assertEqual((d['answer'], d['level'], d['weak']), ('buy', '낮음', ['technical']))
         self.assertIn('뚜렷이 낫지 않았습니다', render.answer(STOCK, s, d, council.fallback(STOCK, s, d)))
 
+    def test_company_answer_says_what_it_means(self):
+        # 봉인 시험에서 고르는 힘이 탈락했으므로 '사세요'가 오를 종목이라는 말로 읽히면 안 된다
+        for v, word, than in (('buy', '더 오른다는 뜻이 아닙니다', '나았던 비율은 50.5%'), ('avoid', '곧 떨어진다는 뜻이 아닙니다', '못했던 비율은 50.5%')):
+            s = trio(v)
+            s['fundamental'] = sig('fundamental', v, p=.505, n=1165, kind='estimate')
+            t = render.answer(STOCK, s, (d := entry(s)), council.fallback(STOCK, s, d))
+            self.assertIn(word, t)
+            self.assertIn(than, t)
+            self.assertNotIn('펀더멘털 신호는', t)       # 같은 말을 두 번 하지 않는다
+        s = trio('hold', 'hold', 'hold', 'holder')
+        d = holder(s)
+        self.assertNotIn('더 오른다는 뜻', render.answer(STOCK, s, d, council.fallback(STOCK, s, d)))
+        s = trio('buy', 'avoid')                         # 시장이 막아 기다리라는 답에는 붙이지 않는다
+        d = entry(s)
+        self.assertNotIn('더 오른다는 뜻', render.answer(STOCK, s, d, council.fallback(STOCK, s, d)))
+
+    def test_fundamental_alone_shows_sealed_result(self):
+        s = sig('fundamental', p=.505, n=1165, kind='estimate')
+        t = render.single(STOCK, 'fundamental', s, policy.read(s, NOW), ['entry'])
+        self.assertIn('과거 비율 50.5%', t)
+        self.assertNotIn('아직 없습니다', t)
+
     def test_market_only_has_to_permit(self):
         # 오르는 장의 확률이 평소와 비슷해도(실제 매크로 앱: 68% 대 66%) 회사와 차트가 맞으면 산다
         s = trio()
