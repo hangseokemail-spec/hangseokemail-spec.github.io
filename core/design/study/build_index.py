@@ -120,6 +120,15 @@ for kind in ('app', 'ppt', 'game'):
                     it['vals'].append([k, str(x)])
             items.append(it)
 
+seen_n = {}
+for it in items:  # 이름이 같은 완성본은 판 번호로 가르고, 작업 메모는 화면에 내지 않는다
+    if it.get('spec'):
+        it['avoid'] = re.sub(r'\s*\[팀장[^\]]*\].*$', '', it['avoid'], flags=re.S)
+        seen_n.setdefault(it['name'], []).append(it)
+for same in seen_n.values():
+    if len(same) > 1:
+        for n, it in enumerate(same, 1):
+            it['name'] += f' {n}판'
 for it in items:
     it['c'] = cloth(ROOT / __import__('urllib.parse').parse.unquote(it['pics'][0][0])) if it.get('pics') else ['#2b3138', '#ffffff', '#e8b923', '#111417']
 

@@ -1,6 +1,6 @@
 # pick.py 시험 (2026-12-23)
 
-허브 `core/design/study/pick.py`를 `/home/user/study/pick.py`로 복사해 일터의 elements(시험 중 104장에서 114장으로 늘었다)와 허브에서 복사한 `grid.json`으로 돌렸다. 나온 요소의 실물 그림 39장을 직접 열어 판정했다. 판정은 내 눈이고 석스님의 눈이 아니다.
+허브 `core/design/study/pick.py`를 `/home/user/study/pick.py`로 복사해 일터의 elements(시험 중 104장에서 113장으로 바뀌었다)와 허브에서 복사한 `grid.json`으로 돌렸다. 나온 요소의 실물 그림 39장을 직접 열어 판정했다. 판정은 내 눈이고 석스님의 눈이 아니다.
 
 ## 고치기 전에 어긋난 것
 | 명령 | 어긋난 요소 | 실물에서 본 까닭 |
@@ -37,5 +37,5 @@
 - 카드의 분류가 넉넉하게 달린 곳은 도구로 못 고친다. a5-daylight-ruler의 glance, d1-stack-type의 read, c3-forge-hitstop의 image는 팀이 다시 볼 만하다.
 - b1-two-numbers의 demo-1과 demo-2에는 큰 숫자 둘이 없다(제목 장과 문제 장). 카드 이름대로의 장은 demo-3이다. 먼저 열리는 그림을 바꾸는 편이 낫다.
 - a2-direct-label 실물은 다섯째 주기의 깊은 잠을 0분으로 그렸다. `facts/대조.md`가 b5-zoom-wedge에서 바로잡은 값과 어긋난다.
-- 시험 도중 d1-stack-type의 card.json이 없어졌다(다른 자리가 고치는 중으로 보인다).
+- 시험 도중 D팀이 d1-stack-type을 d3-quote-fill에 합쳐 `merged/`로 옮겼다. 고친 뒤 표에는 그래서 나오지 않는다.
 - 석스님이 고르신 것이 없어 가점은 한 번도 쓰이지 않았다.
