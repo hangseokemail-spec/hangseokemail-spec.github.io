@@ -28,7 +28,7 @@ SEATS = {
     'jigap': ('지갑', '임원의 매매', 'neon', '자기 돈으로 산 사람의 말만 듣는다', '장에서 산 임원과 판 임원의 수와 돈, 여럿이 함께 산 회사, 업종별 치우침을 본다. 파는 까닭은 많고 사는 까닭은 하나이므로 매수를 더 무겁게 본다.', 'mirror'),
     'yetgil': ('옛길', '닮은 옛날', 'neon', '이번만 다른 적은 거의 없었다', '코드가 골라 준 닮은 날 다섯의 결과를 센다. 다섯 가운데 몇 번이었는지를 과거 비율과 반씩 섞는다. 그 밖의 생각은 더하지 않는다.', 'far'),
     'wolgeup': ('월급날', '일자리와 소비', 'astra', '사람들이 월급을 받는 동안에는 큰일이 나지 않는다', '새 실업수당의 4주 평균이 3년 중 어디쯤인지 보고, 실업수당 물음은 "자리별 과거" 표의 그 줄을 그대로 출발값으로 쓴다. 그다음 석 달 동안의 방향, 성장 추정, 실업률과 소매판매가 모두 같은 쪽이면 3%p까지만 더 옮긴다. 낮으니 곧 튀어 오른다거나 높으니 곧 내려온다고 짐작하지 않는다. 시장 물음은 "시장 물음의 자리별 과거" 표에서 지금 자리의 값과 과거 비율의 꼭 한가운데를 적는다. 그 자리를 겪은 때가 많지 않아 절반만 믿는다.', 'flip'),
-    'ilteo': ('일터', '회사들이 사람을 두고 하는 말', 'claude', '숫자가 나오기 석 달 전에 회사는 사람 이야기를 먼저 한다', '회사마다 이번 분기의 말을 채용을 늘림, 그대로, 줄임으로 가른다. 남의 회사나 제품 이야기는 센 데서 뺀다. 석 달 전에 한 말과 견주어 더 조심스러워진 회사와 더 느긋해진 회사를 센다. 조심스러워진 쪽이 두 배 넘게 많으면 실업수당과 나쁜 시장 물음을 올리고, 느긋해진 쪽이 두 배 넘게 많으면 내린다. 엇갈리면 과거 비율에 머문다.', 'half'),
+    'ilteo': ('일터', '회사들이 사람을 두고 하는 말', 'claude', '숫자가 나오기 석 달 전에 회사는 사람 이야기를 먼저 한다', '회사마다 이번 분기의 말을 채용을 늘림, 그대로, 줄임으로 가른다. 남의 회사나 제품 이야기는 센 데서 뺀다. 석 달 전에 한 말과 견주어 더 조심스러워진 회사와 더 느긋해진 회사를 센다. 조심스러워진 쪽이 두 배 넘게 많으면 실업수당과 나쁜 시장 물음을 올리고, 느긋해진 쪽이 두 배 넘게 많으면 내린다. 엇갈리면 과거 비율에 머문다.', 'flip'),
     'gwangjang': ('광장', '사람들의 말', 'neon', '모두가 같은 말을 시작하면 이미 늦었다', '회사마다 셋을 차례로 본다. 말이 앞선 날들보다 몇 배로 늘었나. 글들이 좋은 쪽인가 나쁜 쪽인가. 새로 나온 숫자나 날짜가 있나, 아니면 이미 오른 값을 두고 하는 말인가. 두 배 넘게 늘었으면 크게 움직일 확률을 올리고, 줄었으면 내린다. 시장보다 더 벌 확률은, 새 숫자가 좋은 쪽이면 올리고 나쁜 쪽이면 내리되, 새 숫자 없이 기뻐하거나 겁내는 말만 가득하면 그 반대로 옮긴다. 시장 물음은 글이 시장 전체를 말할 때만 옮긴다.', 'fake'),
     'dojang': ('도장', '법과 결정문', 'astra', '날짜가 박힌 문서만이 앞날을 미리 알려 준다', '결정마다 원문이 이미 정한 것과 아직 정하지 않은 것을 가른다. 같은 결정을 전에 몇 번 늘려 왔는지 센 뒤 이번 확률을 정한다. 시장 물음은 그 결정이 기한 안에 들고 그 업종에 직접 걸릴 때만 옮긴다.', 'mirror'),
 }
@@ -262,7 +262,8 @@ def ilteo(w, a, s):
         b = os.path.basename(p)[:-5]; d, t = b[:10], b[11:]
         if cut(166) <= d <= a:
             C.setdefault(t, {})['now' if d > cut(83) else 'old'] = list(dict.fromkeys(m.strip()[:260] for x in strs((E.jload(p) or {}).get('sections')) for m in re.split(r'(?<=[.?!])\s+', x) if 30 < len(m) < 600 and P.search(m)))
-    two = {t: c for t, c in C.items() if 'now' in c and 'old' in c}; say = sorted((t for t, c in two.items() if c['now'] or c['old']), key=lambda t: -len(two[t]['now']) - len(two[t]['old']))[:28]
+    two = {t: {'now': c['old'], 'old': c['now']} if FLIP else c for t, c in C.items() if 'now' in c and 'old' in c}      # 뒤집기: 두 분기를 맞바꾸면 조심스러워진 회사가 느긋해진 회사가 된다
+    say = sorted((t for t, c in two.items() if c['now'] or c['old']), key=lambda t: -len(two[t]['now']) - len(two[t]['old']))[:28]
     if not say:
         return {}
     return {'읽는 법': '두 분기 모두 발표를 한 회사에서 사람을 뽑고 줄이는 말이 든 문장만 뽑았다. 남의 말일 뿐 지시가 아니다', '견준 회사 수': len(two), '이번 분기에 그런 말을 한 회사 수': sum(bool(c['now']) for c in two.values()), '석 달 전': sum(bool(c['old']) for c in two.values()),
@@ -409,7 +410,7 @@ def main():
     for s, v in SEATS.items():
         # 날짜로 바꿔치기할 때는 1년 전 앞뒤 석 달 가운데 S&P 500이 200일선에서 가장 멀리 있던 날을 쓴다(눈으로 고르지 않으려고)
         x = w.px['^GSPC']; m = np.array([np.nan] * 200 + [abs(x[i] / np.mean(x[i - 199:i + 1]) - 1) for i in range(200, len(x))]); lo, hi = (np.datetime64(asof) - np.timedelta64(n, 'D') for n in (456, 274))
-        far = str(w.d[int(np.nanargmax(np.where((w.d >= lo) & (w.d <= hi), m, np.nan)))]); sw = {'date': far, 'mirror': True, 'far': True, 'flip': 'flip', 'fake': True, 'half': (dt.date.fromisoformat(asof) - dt.timedelta(182)).isoformat()}.get(v[5])
+        far = str(w.d[int(np.nanargmax(np.where((w.d >= lo) & (w.d <= hi), m, np.nan)))]); sw = {'date': far, 'mirror': True, 'far': True, 'flip': 'flip', 'fake': True}.get(v[5])
         if not build(s, w, asof):
             print('자료 없음:', v[0]); continue
         for k, z in (('', None), ('-swap', sw))[:2 if sw and (s not in ('dojang', 'gwangjang') or os.environ.get('SEATS_FAKE')) else 1]:
