@@ -29,6 +29,7 @@ import json
 import os
 import re
 import threading
+import uuid
 
 KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -673,6 +674,54 @@ def _replay(doc, ops):
             pass
 
 
+def _take_ops(P, applied):
+    """화면 작업 줄 → 일지(<작업 줄>.applied)에 이름표(oid)를 붙여 먼저 적고 돌려준다(12/22).
+    일지는 장부가 실제로 올라간 것이 확인될 때까지(새로 받은 장부의 op_ids에 있음) 남아, 올리기가 실패했거나 도중에 죽어도 다음 회차가 같은 순서로 다시 넣는다.
+    이름표가 장부에 있는 줄은 다시 넣지 않으므로 거래가 두 번 더해지지 않는다."""
+    jp = P['ops'] + '.applied'
+    jour = [o for o in _jsonl(jp) if o.get('oid') and o['oid'] not in applied]
+    have = {o['oid'] for o in jour}
+    for w in sorted(glob.glob(P['ops'] + '.take-*')):      # 옮긴 직후 죽은 회차 — 아직 넣지 않은 줄
+        jour += [o for o in _tagged(w) if o['oid'] not in have and o['oid'] not in applied]
+        have = {o['oid'] for o in jour}
+    if os.path.exists(P['ops']):
+        w = P['ops'] + f'.take-{dt.datetime.now(KST):%Y%m%d%H%M%S}-{os.getpid()}'
+        os.replace(P['ops'], w)          # 그사이 서비스가 쓰는 줄은 새 파일로
+        jour += _tagged(w)
+    if jour or os.path.exists(jp):
+        with open(jp + '.tmp', 'w', encoding='utf-8') as f:
+            f.write(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in jour))
+            f.flush(); os.fsync(f.fileno())
+        os.replace(jp + '.tmp', jp)
+    for w in glob.glob(P['ops'] + '.take-*'):
+        os.remove(w)                     # 일지에 적은 뒤에만 지움
+    return jour
+
+
+def _tagged(w):
+    """옮겨 둔 줄에 이름표를 붙여 그 파일에 다시 적고 돌려준다(두 번 읽어도 같은 이름표)."""
+    ops = _jsonl(w)
+    if any(not o.get('oid') for o in ops):
+        for o in ops:
+            o.setdefault('oid', uuid.uuid4().hex[:16])
+        with open(w + '.tmp', 'w', encoding='utf-8') as f:
+            f.write(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in ops))
+        os.replace(w + '.tmp', w)
+    return ops
+
+
+def _ops_alarm(L, n):
+    try:
+        import sys
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        import wbase as W
+        t = W.now()
+        W.leave_alarm(L, 'book', f'wealth-화면입력실패-{t:%m%d}', W.alarm_body(f'화면에서 넣은 작업 {n}건을 장부에 못 넣음', '서버 자료 폴더 wealth/in/book_ops.jsonl.bad의 까닭을 보고 손으로 넣는다.', t), t)
+    except Exception as e:
+        print(f'작업 실패 경보 못 씀 {type(e).__name__}')
+
+
 def sync(L, data):
     """작업 줄 → 장부 db(같은 규칙) → 거울 다시. 반환: (적용 건수, 메시지)."""
     L = os.path.realpath(L)
@@ -683,19 +732,19 @@ def sync(L, data):
     hold = _load(hold_p, None if os.path.exists(hold_p) else _empty_book()['holdings'])
     if not (isinstance(accs, dict) and isinstance(accs.get('accounts'), list) and isinstance(hold, dict) and isinstance(hold.get('accounts'), dict)):
         return 0, '장부(accounts·holdings)를 못 읽어 쓰지 않음 — 작업 줄은 그대로 두고 다음 회차에 다시'   # 빈 장부로 덮어쓰지 않게(12/22)
-    work = P['ops'] + f'.work-{os.getpid()}'
-    ops = []
-    if os.path.exists(P['ops']):
-        os.replace(P['ops'], work)          # 그사이 서비스가 쓰는 줄은 새 파일로
-        ops = _jsonl(work)
-    n = 0
+    ids_p = os.path.join(db, 'op_ids.json')
+    ids = _load(ids_p, None if os.path.exists(ids_p) else [])
+    if not isinstance(ids, list):
+        return 0, '장부(op_ids)를 못 읽어 쓰지 않음 — 작업 줄은 그대로 두고 다음 회차에 다시'
+    ops = _take_ops(P, set(ids))
+    n, failed = 0, 0
     if ops:
         for op in ops:
             try:
                 if op.get('op') == 'action':
                     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
                     with open(os.path.join(L, 'wealth', 'actions.jsonl'), 'a', encoding='utf-8') as f:
-                        f.write(json.dumps({k: v for k, v in op.items() if k != 'op'}, ensure_ascii=False) + '\n')
+                        f.write(json.dumps({k: v for k, v in op.items() if k not in ('op', 'oid')}, ensure_ascii=False) + '\n')
                     n += 1
                 elif op.get('op') == 'ack':
                     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
@@ -744,13 +793,19 @@ def sync(L, data):
                         f.write(json.dumps(ch, ensure_ascii=False) + '\n')
                     n += 1
             except Exception as e:
+                failed += 1
                 print(f'작업 1건 실패 {type(e).__name__}')
+                _append(P['ops'] + '.bad', {**op, 'err': type(e).__name__, 'failed_at': stamp()})   # 버리지 않고 남김(12/22)
         os.makedirs(db, exist_ok=True)
         for p, obj in ((acc_p, accs), (hold_p, hold)):
             with open(p + '.tmp', 'w', encoding='utf-8') as f:
                 json.dump(obj, f, ensure_ascii=False, indent=1)
             os.replace(p + '.tmp', p)   # 쓰는 중에 감시가 잘린 파일을 읽지 않게
-        os.remove(work)
+        with open(ids_p + '.tmp', 'w', encoding='utf-8') as f:   # 이 장부가 품은 작업 이름표 — 올라간 뒤 새로 받은 장부에 있으면 일지에서 지운다
+            json.dump((ids + [o['oid'] for o in ops])[-3000:], f)
+        os.replace(ids_p + '.tmp', ids_p)
+        if failed:
+            _ops_alarm(L, failed)
     try:
         import sys
         if os.path.dirname(os.path.abspath(__file__)) not in sys.path:

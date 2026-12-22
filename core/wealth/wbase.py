@@ -278,6 +278,38 @@ def alarm(hub, name, what, todo, t=None):
 """, t)
 
 
+def leave_alarm(L, key, title, body, t=None):
+    """장부만 올리는 작업(wealth-push·wealth-book)이 전략실에 남기는 경보 — 장부 wealth/turn/alarm_<key>.json.
+    허브와 장부를 함께 올리는 wealth-triggers(매시 5·35분)가 읽어 편지로 옮긴다(12/22 — 허브 사본에 쓴 편지는 올라가지 않아 사라지던 것)."""
+    write(os.path.join(L, 'wealth', 'turn', f'alarm_{key}.json'), {'title': title, 'body': body, 'at': stamp(t or now())})
+
+
+def forward_alarms(L, hub, done, t=None):
+    """장부에 남은 경보 → 허브 hq 편지(같은 제목은 하루 한 번 — 제목에 날짜). 반환: 옮긴 제목들."""
+    out = []
+    import glob
+    for p in sorted(glob.glob(os.path.join(L, 'wealth', 'turn', 'alarm_*.json'))):
+        a = load(p, None)
+        k = f"alarm:{a.get('title')}" if isinstance(a, dict) else ''
+        if not k or k in done or not a.get('body'):
+            continue
+        done[k] = stamp(t or now())
+        if task_file(hub, 'hq', a['title'], a['body'], t):
+            out.append(a['title'])
+    return out
+
+
+def alarm_body(what, todo, t):
+    return f"""# 자산관리사 — {what} ({t:%Y-%m-%d %H:%M})
+- 보낸 곳: 서버(자동) · 받는 곳: hq · 급함: 즉시 · 종류: 경보
+- {what}.
+- 할 일: {todo}
+
+## 막힌 것
+없음
+"""
+
+
 def acks(data):
     """앱에서 '봤음'을 누른 알림·트리거 {id: 누른 때}(레이더 API가 자료 폴더 wealth/push/ack.json에 씀).
     파일이 있는데 못 읽으면 None — 안 본 것으로 치면 이미 보신 매매 알림이 다시 나감. 한 번 읽은 것을 검사하고 그대로 씀."""

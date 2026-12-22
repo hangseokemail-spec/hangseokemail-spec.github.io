@@ -10210,7 +10210,8 @@
      "wealth/acks.jsonl",
      "wealth/alerts.jsonl",
      "wealth/turn/book_state.json",
-     "wealth/actions.jsonl"
+     "wealth/actions.jsonl",
+     "wealth/turn/alarm_book.json"
     ],
     "message": "자산관리사 장부 {kst_date} {kst_hm}(서버 wealth-book — 화면 입력·물어보기 옮김, 새 판단·답 알림 줄)"
    },
@@ -10456,7 +10457,8 @@
    "timeout_min": 3,
    "commit": {
     "paths": [
-     "wealth/turn/push_state.json"
+     "wealth/turn/push_state.json",
+     "wealth/turn/alarm_push.json"
     ],
     "message": "자산관리사 알림 보냄 {kst_date} {kst_hm}(서버 wealth-push)"
    },

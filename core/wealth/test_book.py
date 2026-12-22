@@ -110,7 +110,40 @@ def t_sync(tmp, D):
     ok(b['judgments']['a1']['latest']['headline'] == '가짜 판단' and len(b['judgments']['a1']['history']) == 1, '판단 최신 + 지난 머리')
     ok(b['pending_ops'] == 0 and b['synced_at'], '거울 다시 만듦')
     ok(B.sync(L, D)[0] == 0, '두 번째는 할 일 없음')
+    t_sync_lost(tmp)
     return L
+
+
+def t_sync_lost(tmp):
+    """12/22 — 장부 올리기가 실패하거나 도중에 죽어도 화면 입력이 사라지지 않고, 두 번 더해지지도 않는다."""
+    import shutil
+    D, L = os.path.join(tmp, 'd2'), os.path.join(tmp, 'l2')
+    os.makedirs(os.path.join(D, 'wealth', 'in')); os.makedirs(os.path.join(L, 'wealth', 'db'))
+    json.dump({'v': 1, 'accounts': [{'id': 'a1', 'name': '가짜'}]}, open(os.path.join(L, 'wealth', 'db', 'accounts.json'), 'w'))
+    json.dump({'v': 1, 'accounts': {}}, open(os.path.join(L, 'wealth', 'db', 'holdings.json'), 'w'))
+    ops = B._paths(D)['ops']
+    buy = lambda n: {'op': 'apply', 'account': 'a1', 'kind': 'delta', 'source': '시험', 'at': '2026-12-22T10:00:00', 'trades': [{'side': 'buy', 'ticker': 'AAA', 'name': 'A', 'qty': float(n), 'price': 10.0, 'cur': 'USD'}]}
+    qty = lambda: sum(h['qty'] for h in (json.load(open(os.path.join(L, 'wealth', 'db', 'holdings.json')))['accounts'].get('a1') or {}).get('holdings') or [])
+    remote = os.path.join(tmp, 'remote')
+    shutil.copytree(L, remote)
+    def fetch():
+        shutil.rmtree(L); shutil.copytree(remote, L)
+    B._append(ops, buy(3)); B.sync(L, D)
+    ok(qty() == 3, f'처음 넣음 ({qty()})')
+    fetch()                                   # 올리기 실패 → 다음 회차가 옛 장부를 받음
+    B._append(ops, buy(2)); B.sync(L, D)
+    ok(qty() == 5, f'올리기가 실패하면 다시 넣음 ({qty()})')
+    shutil.rmtree(remote); shutil.copytree(L, remote); fetch()     # 이번엔 올라감
+    B.sync(L, D)
+    ok(qty() == 5 and not B._jsonl(ops + '.applied'), f'올라간 작업은 두 번 더하지 않음 ({qty()})')
+    B._append(ops, buy(1)); os.replace(ops, ops + '.take-20261222100000-1')     # 옮긴 직후 죽음
+    B.sync(L, D)
+    ok(qty() == 6, f'옮기다 죽은 줄도 넣음 ({qty()})')
+    B._append(ops, {'op': 'apply', 'account': 'a1', 'kind': 'delta', 'trades': [{'side': 'buy', 'ticker': 'AAA', 'qty': 'x'}]}); B.sync(L, D)
+    ok(len(B._jsonl(ops + '.bad')) == 1 and os.path.exists(os.path.join(L, 'wealth', 'turn', 'alarm_book.json')), '못 넣은 작업은 남기고 경보')
+    jobs = {j['name']: j for j in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'runner', 'jobs.json'), encoding='utf-8'))['jobs']}
+    want = {'wealth/db', 'wealth/qa', 'wealth/acks.jsonl', 'wealth/actions.jsonl', 'wealth/alerts.jsonl', 'wealth/turn/alarm_book.json'}
+    ok(want <= set(jobs['wealth-book']['commit']['paths']), '장부가 쓰는 파일이 모두 올리는 경로에 있음')
 
 
 def t_daily(tmp, L):
