@@ -12,8 +12,7 @@
  "follow": false,
  "card": "cl:2026-12-23:essd-lead-time-export",
  "cards": [
-  "cl:2026-12-23:essd-lead-time-export",
-  "cl:2026-12-22:kr-export-dec20-memory-ath"
+  "cl:2026-12-23:essd-lead-time-export"
  ],
  "fact": [
   "메리츠증권이 언론 보도와 공시를 모아 정리한 주간 부품 납기 점검에서 저장장치 두 종류의 방향이 갈렸다. 하드디스크는 주문에서 납품까지 ⟦card:cl:2026-12-23:essd-lead-time-export#2⟧가 걸려 한 주 전보다 더 길어졌다. 수급이 맞을 때와 비교하면 몇 배나 긴 기간이다. 기업용 SSD는 한 주 전과 같았지만, 내년 1분기에는 수급이 균형을 이루는 ⟦card:cl:2026-12-23:essd-lead-time-export#1⟧까지 줄어들 것으로 추정됐다.",

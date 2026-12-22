@@ -9,7 +9,7 @@
  "thr": "ai-monetization",
  "sector": "기술",
  "lead": "ANT",
- "follow": false,
+ "follow": true,
  "index_change": {
   "index": "Nasdaq-100",
   "tier": "major",
@@ -56,7 +56,7 @@
  "wrong_if": "2월 중순까지 앤트로픽이나 오픈AI가 주력 모델의 기본 단가를 올리고도 기업 고객의 사용량이 줄지 않으면, 성능이 좋아져도 요금을 올리기 어렵다는 전망은 빗나간다. 1월 말 메타 실적 발표에서 토큰 한도를 두고도 외부 모델에 쓰는 돈이 늘었다고 확인되면, 큰 고객의 비용 통제가 매출을 제약한다는 판단도 약해진다.",
  "src": [
   {
-   "name": "앤트로픽(오퍼스 5.6·소네트 5.6 발표)",
+   "name": "앤트로픽(새 모델 발표)",
    "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
    "grade": "B"
   },
