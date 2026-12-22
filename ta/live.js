@@ -36,8 +36,8 @@ const taLive = (() => {
   };
 
   /* 사는 값: 오늘 종가가 이 위면 "사기"가 되는 값(200일 평균 위, 평균이 한 달 전보다 위, 1년 최고가의 85% 위를 모두 채우는 가장 낮은 값).
-     1년 흐름이 아직 아래거나 하루에 닿을 수 없는 값이면 door는 거짓이고, 날짜(early)로 말한다 */
-  const gate = (t, p) => { const q = D?.q[t]; if (!q) return null; const z = Object.fromEntries(D.col.map((c, i) => [c, q[i]])), v = Math.max(z.s199 / 199, 200 * z.ma20 - z.s199, D.ta.near * z.h251); return {gate: v, door: !!z.mom && v < p * 1.2} };
+     1년 흐름이 아직 아래면 door는 거짓이고, 날짜(early)로 말한다 */
+  const gate = (t, p) => { const q = D?.q[t]; if (!q) return null; const z = Object.fromEntries(D.col.map((c, i) => [c, q[i]])), v = Math.max(z.s199 / 199, 200 * z.ma20 - z.s199, D.ta.near * z.h251); return {gate: v, door: !!z.mom} };
   const dress = IX => { const C = Object.fromEntries(IX.cols.map((c, i) => [c, i])); return {...IX, cols: [...IX.cols, 'gate', 'door'], rows: IX.rows.map(r => { const g = gate(r[0], r[C.close]) || {gate: r[C.need] ?? r[C.sell] / .97, door: r[C.early] === 1}; return [...r, r[C.state] === 'buy' ? Math.min(g.gate, r[C.close]) : g.door ? g.gate : Math.max(r[C.need] ?? 0, r[C.sell]), g.door || r[C.state] === 'buy'] })} };
 
   /* 첫 화면의 목록 전체. rows는 종가로 낸 줄(열 이름 cols), 돌려주는 것은 같은 꼴의 새 줄 */
@@ -79,7 +79,7 @@ const taLive = (() => {
     if (g.stage === 'seed') return [s.need > s.p * 1.0005 ? ['up', s.need, `나머지 조건까지 채워 "사도 됨"으로 바뀌면 다음 장에 ${full} 삽니다.`] : ['up', s.p, `가격 조건은 채웠습니다. 평균선까지 따라와 "사도 됨"으로 바뀌면 다음 장에 ${full} 삽니다.`], gone];
     if (g.stage === 'trim' || g.stage === 'hold') return [['up', g.peak, '조정이 끝난 것입니다. ' + (on ? '팔았던 3분의 1을 다시 삽니다.' : '팔았던 것은 시장이 상승 추세로 돌아선 뒤에 다시 삽니다.')], sell];
     return [...(!g.back && g.ten < g.peak && g.ten > s.p ? [['up', g.ten, '쉬었다가 다시 오르는 자리입니다. 계획보다 덜 샀다면 이때 더 삽니다.']] : []), ['down', g.cut, '조정에 들어선 것입니다. 이익 중이면 3분의 1을 팔고 나머지는 들고 갑니다.'], sell] };
-  const SAY = {buy: ['지금 사도 됩니다', '계속 보유하세요'], wait: ['기다리세요', '계속 보유하세요'], edge: ['기다리세요', '팔 준비를 하세요'], avoid: ['사지 마세요', '파세요']}, LET = {buy: 'B', wait: 'W', edge: 'E', avoid: 'A'};
+  const SAY = {buy: ['사도 됩니다', '들고 계세요'], wait: ['기다리세요', '들고 계세요'], edge: ['기다리세요', '들고 계세요'], avoid: ['사지 마세요', '모두 파세요']}, LET = {buy: 'B', wait: 'W', edge: 'E', avoid: 'A'};
   const bar = (v, s) => ({t: L.ny(v[2] * 1000).day, o: v[4] ?? v[3], h: v[5], l: v[6], c: v[0], at: v[2], done: done(), s});
   /* 티커 파일 o(종가)를 지금 값으로 다시 낸 자료. 목록에 없는 새 종목은 차트와 값만 */
   const view = (o, Q) => {

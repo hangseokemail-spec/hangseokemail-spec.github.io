@@ -10,18 +10,18 @@ const makeAct = ({usd, sgn, esc}) => {
   };
   const have = z => {
     const out = z.state === 'avoid', all = {w: '모두 팔기', c: 'stop', hi: z.sell}, keep = (lo, hi) => ({w: '들고 있기', c: 'slow', lo, hi});
-    if (COR[z.stage] && z.peak > z.sell) return {Z: [all, z.stage === 'trim' ? {w: '일부 팔기', c: 'some', lo: z.sell, hi: z.peak} : keep(z.sell, z.peak), {w: '다시 사기', c: 'go', lo: z.peak}], at: out ? 0 : 1};
+    if (COR[z.stage] && z.peak > z.sell) return {Z: [all, z.stage === 'trim' ? {w: '일부 팔기', c: 'some', lo: z.sell, hi: z.peak} : keep(z.sell, z.peak), {w: '되사기', c: 'go', lo: z.peak}], at: out ? 0 : 1};
     if (RUN[z.stage] && z.cut > z.sell * 1.001 && z.close >= z.cut) return {Z: [all, {w: '일부 팔기', c: 'some', lo: z.sell, hi: z.cut}, keep(z.cut)], at: 2};
     return {Z: [all, keep(z.sell)], at: out ? 0 : 1};
   };
   const zones = (z, own) => (own ? have : none)(z);
-  /* 바늘의 자리(칸 안에서 0~1). 끝 칸은 하루 보통 움직임의 열두 배를 끝으로 본다 */
+  /* 바늘의 자리(칸 안에서 0~1). 끝 칸은 모든 종목이 같은 자(경계에서 25%)를 쓴다 */
   /* 장중에 오늘 처음 바뀐 답. was는 어제 종가의 줄 */
   const mark = (z, was) => { const g = (x, o) => { const q = zones(x, o); return q.Z[q.at] }, a = g(z, true), b = g(was, true); z.freshBuy = z.state === 'buy' && was.state !== 'buy'; z.freshSell = /팔기/.test(a.w) && a.w !== b.w && b.w !== '모두 팔기' ? [a.w === '모두 팔기' ? z.sell : was.cut || z.peak, a.w === '모두 팔기' ? '모두 팝니다' : '일부 팝니다'] : null; return z };
-  const inside = ({lo, hi}, p, vol) => Math.max(.07, Math.min(.93, lo && hi ? (p - lo) / (hi - lo) : lo ? (p / lo - 1) / (12 * vol) : 1 - (1 - p / hi) / (12 * vol)));
+  const inside = ({lo, hi}, p) => Math.max(.07, Math.min(.93, lo && hi ? (p - lo) / (hi - lo) : lo ? (p / lo - 1) / .25 : 1 - (1 - p / hi) / .25));
   const mini = (z, own) => {
-    const {Z, at} = zones(z, own), W = Z.length === 2 ? [1, 2] : [1, 1, 1], S = W.reduce((a, b) => a + b), x = (W.slice(0, at).reduce((a, b) => a + b, 0) + W[at] * inside(Z[at], z.close, z.vol || .02)) / S * 100;
-    return `<span class="ruler" role="img" aria-label="${own ? '갖고 있다면' : '없다면'} 지금은 ${Z[at].w}. ${Z.slice(1).map((k, i) => `${usd(k.lo, z.t)} 아래는 ${Z[i].w}, 위는 ${k.w}`).join('. ')}"><span class="zs">${Z.map((k, i) => `<i class="${k.c}${i === at ? ' on' : ''}" style="flex:${W[i]}">${k.w}</i>`).join('')}</span><u style="left:${x.toFixed(1)}%"></u><span class="es">${Z.slice(1).map((k, i) => `<em style="left:${(W.slice(0, i + 1).reduce((a, b) => a + b) / S * 100).toFixed(1)}%">${usd(k.lo, z.t)}</em>`).join('')}</span></span>`;
+    const {Z, at} = zones(z, own), W = Z.length === 2 ? [1, 2] : [1, 1, 1], S = W.reduce((a, b) => a + b), x = (W.slice(0, at).reduce((a, b) => a + b, 0) + W[at] * inside(Z[at], z.close)) / S * 100;
+    return `<span class="ruler" role="img" aria-label="${own ? '갖고 있다면' : '없다면'} 지금은 ${Z[at].w}. ${Z.slice(1).map((k, i) => `${usd(k.lo, z.t)} 아래는 ${Z[i].w}, 위는 ${k.w}`).join('. ')}"><span class="zs">${Z.map((k, i) => `<i class="${k.c}${i === at ? ' on' : ''}${i === at && (own ? z.freshSell : z.freshBuy) ? ' pend' : ''}" style="flex:${W[i]}">${k.w}</i>`).join('')}</span><u style="left:${x.toFixed(1)}%"></u><span class="es">${Z.slice(1).map((k, i) => `<em style="left:${(W.slice(0, i + 1).reduce((a, b) => a + b) / S * 100).toFixed(1)}%">${usd(k.lo, z.t)}</em>`).join('')}</span></span>`;
   };
   const dist = (v, p, t) => { const x = Math.abs(v / p - 1) * 100; return `${x < .05 ? usd(Math.abs(v - p), t) : x.toFixed(1) + '%'} ${v > p ? '위' : '아래'}` };
   /* 큰 자: 두 줄이 같은 값 눈금을 나눠 쓴다. 칸이 좁아 글자가 안 들어가면 그 칸만 넓힌다 */
@@ -34,19 +34,19 @@ const makeAct = ({usd, sgn, esc}) => {
     const X = [0]; S.forEach(w => X.push(X[X.length - 1] + w)); const xb = v => X[B.indexOf(v) + 1], seg = B.filter(b => p >= b).length, lo = seg ? B[seg - 1] : p - Math.max(pad, (B[0] - p) * 1.3) * (1 - 0), hi = seg < B.length ? B[seg] : p;
     const f = !seg ? Math.max(.08, 1 - (B[0] - p) / Math.max(pad, (B[0] - p) * 1.3)) : seg === B.length ? (p - B[seg - 1]) / Math.max(pad, (p - B[seg - 1]) * 1.3) : (p - lo) / (hi - lo), px = Math.min(X[seg + 1] - 9, Math.max(X[seg] + 9, X[seg] + S[seg] * f));
     const edge = r => r.Z.slice(1).map(q => `<span class="eg" style="left:${xb(q.lo).toFixed(1)}px"><b>${usd(q.lo, z.t)}</b><small>${dist(q.lo, p, z.t)}</small></span>`).join('');
-    const row = (r, i) => `<div class="fr ${i ? 'own' : 'new'}${z.own && !i ? ' dim' : ''}"><div class="fa"><span>${i ? '갖고 있다면' : '안 갖고 있다면'}</span><b class="${r.Z[r.at].c}">${R[i][0]}</b><p>${R[i][1]}</p></div><div class="fz"><div class="egs">${edge(r)}</div><div class="zs">${r.Z.map((q, j) => { const a = q.lo ? xb(q.lo) : 0, b = q.hi ? xb(q.hi) : W; return `<i class="${q.c}${j === r.at ? ' on' : ''}" style="width:${(b - a).toFixed(1)}px${j !== r.at ? '' : px - a > b - px ? `;padding-right:${(b - px).toFixed(1)}px` : `;padding-left:${(px - a).toFixed(1)}px`}">${q.big || q.w}</i>` }).join('')}</div></div></div>`;
+    const row = (r, i) => `<div class="fr ${i ? 'own' : 'new'}${z.own && !i ? ' dim' : ''}"><div class="fa"><span>${i ? '갖고 있다면' : '안 갖고 있다면'}</span><b class="${r.Z[r.at].c}${(i ? z.freshSell : z.freshBuy) ? ' pend' : ''}">${R[i][0]}</b><p>${R[i][1]}</p></div><div class="fz"><div class="egs">${edge(r)}</div><div class="zs">${r.Z.map((q, j) => { const a = q.lo ? xb(q.lo) : 0, b = q.hi ? xb(q.hi) : W; return `<i class="${q.c}${j === r.at ? ' on' : ''}${j === r.at && (i ? z.freshSell : z.freshBuy) ? ' pend' : ''}" style="width:${(b - a).toFixed(1)}px${j !== r.at ? '' : px - a > b - px ? `;padding-right:${(b - px).toFixed(1)}px` : `;padding-left:${(px - a).toFixed(1)}px`}">${q.big || q.w}</i>` }).join('')}</div></div></div>`;
     box.innerHTML = `${row(rows[0], 0)}<div class="pin" style="left:${(left + px).toFixed(1)}px"><b>지금 ${usd(p, z.t)}</b></div>${row(rows[1], 1)}`;
     const q = [...box.querySelectorAll('.zs')], pin = box.querySelector('.pin'), y = box.getBoundingClientRect().top; pin.style.top = q[0].getBoundingClientRect().top - y + 'px'; pin.style.bottom = 'auto'; pin.style.height = q[1].getBoundingClientRect().bottom - q[0].getBoundingClientRect().top + 'px'; const tag = pin.firstChild, tw = tag.offsetWidth / 2, tx = left + px; tag.style.marginLeft = Math.max(tw, Math.min(left + W - tw, tx)) - tx + 'px';
   };
   /* 할 일 한마디: [큰 말, 이어지는 값] 없다면, 갖고 있다면. half: 시장이 하락 추세 */
   const words = (z, half) => {
     const u = v => usd(v, z.t), cor = COR[z.stage], part = half ? '시장이 하락 추세라 계획한 돈의 절반만' : cor ? '계획한 돈의 3분의 2만' : '계획한 돈을 다 써도 됩니다';
-    const wait = z.early == null ? '값이 올라도 반년 안에는 살 때가 오지 않습니다' : `앞으로 ${z.early}거래일 내내 ${u(z.gate)} 위를 지키면 그때 삽니다`, H = have(z), q = H.Z[H.at];
-    const a = z.state === 'buy' ? ['사도 됩니다', z.stage ? `${part}${part.endsWith('만') ? ' 삽니다' : ''}` : `${u(Math.max(z.gate, z.sell))} 위인 동안`] : z.state === 'avoid' ? ['사지 마세요', z.door ? `오늘 마감값이 ${u(z.gate)} 위면 삽니다` : wait] : ['기다리세요', z.door ? (z.gate > z.close ? `오늘 마감값이 ${u(z.gate)} 위면 삽니다` : '지금 값을 지키면 다음 마감에 살 때가 됩니다') : wait];
-    const b = q.w === '모두 팔기' ? ['모두 파세요', `${u(z.sell)} 아래로 이미 내려왔습니다`] : q.w === '일부 팔기' ? ['일부 파세요', half ? '이익 중이면 계획한 돈의 절반만 남깁니다' : '이익 중이면 3분의 1만 팝니다'] : ['들고 계세요', H.Z.length === 3 && RUN[z.stage] ? `마감값이 ${u(z.cut)} 아래면 일부 팝니다` : `마감값이 ${u(z.sell)} 아래면 모두 팝니다`];
+    const wait = z.early == null ? '값이 올라도 반년 안에는 살 때가 오지 않습니다' : z.close > z.gate ? `마감값이 ${u(z.gate)} 위를 ${z.early}거래일 더 지키면 삽니다` : `마감값이 ${u(z.gate)}를 넘고 ${z.early}거래일 지키면 삽니다`, H = have(z), q = H.Z[H.at];
+    const a = z.state === 'buy' ? ['사도 됩니다', z.stage ? `${part}${part.endsWith('만') ? ' 삽니다' : ''}` : `${u(Math.max(z.gate, z.sell))} 위인 동안`] : z.state === 'avoid' ? ['사지 마세요', z.door ? `오늘 마감값이 ${u(z.gate)} 위면 다음 장에 삽니다` : wait] : ['기다리세요', z.door ? (z.gate > z.close ? `오늘 마감값이 ${u(z.gate)} 위면 다음 장에 삽니다` : '지금 값을 지키면 다음 마감에 살 때가 됩니다') : wait];
+    const b = q.w === '모두 팔기' ? ['모두 파세요', `${u(z.sell)} 아래로 이미 내려왔습니다`] : q.w === '일부 팔기' ? ['일부 파세요', half ? '이익 중이면 계획한 돈의 절반만 남깁니다' : '이익 중이면 3분의 1만 팝니다'] : ['들고 계세요', H.Z.length === 3 && RUN[z.stage] ? `마감값이 ${u(z.cut)} 아래면 다음 장에 일부 팝니다` : `마감값이 ${u(z.sell)} 아래면 다음 장에 모두 팝니다`];
     /* 장중에 오늘 처음 바뀐 답은 마감까지 그 칸에 있어야 한다(규칙은 마감값으로 시험했다) */
-    if (z.freshBuy) a.splice(0, 2, '마감 보고 사기', `오늘 장중에 ${u(z.gate)}를 넘었습니다. 이대로 마감하면 ${half ? '계획한 돈의 절반만 ' : cor ? '계획한 돈의 3분의 2만 ' : ''}삽니다`);
-    if (z.freshSell) b.splice(0, 2, '마감 보고 팔기', `오늘 장중에 ${u(z.freshSell[0])} 아래로 내려왔습니다. 이대로 마감하면 ${z.freshSell[1]}`);
+    if (z.freshBuy) a.splice(0, 2, '마감 보고 사기', `오늘 장중에 ${u(z.gate)}를 넘었습니다. 이대로 마감하면 다음 장에 ${half ? '계획한 돈의 절반만 ' : cor ? '계획한 돈의 3분의 2만 ' : ''}삽니다`);
+    if (z.freshSell) b.splice(0, 2, '마감 보고 팔기', `오늘 장중에 ${u(z.freshSell[0])} 아래로 내려왔습니다. 이대로 마감하면 다음 장에 ${z.freshSell[1]}`);
     return [a, b];
   };
   /* 하루 보통 움직임 안에 할 일이 바뀌는 값이 있는가. 사기까지, 팔기까지 */

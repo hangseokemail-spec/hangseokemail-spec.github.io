@@ -14,6 +14,8 @@ let chart, IX0, Q = {}, IX, EV, TP, TM, SPY, S, held = new Set(keep.get('held', 
 const rowOf = r => { const z = Object.fromEntries(IX.cols.map((c, i) => [c, r[i]]));      // 반올림하면 지금 값과 같아 보이는 경계는 1센트 떨어뜨려 적는다
   const side = {gate: z.state === 'buy' ? -1 : 1, sell: z.state === 'avoid' ? 1 : -1, cut: -1, peak: 1}; if (!won(z.t)) for (const k in side) if (z[k] && usd(z[k], z.t) === usd(z.close, z.t) && !(k === 'gate' && !z.door && z.close >= z.gate)) z[k] = z.close + side[k] * .01;
   const b = IX.live && !IX.live.done && base(z.t); return b ? ACT.mark(z, b) : z };
+/* 미국 장이 끝나는 한국 시각: 여름 5시, 겨울 6시 */
+const shut = () => { const h = z => +new Date().toLocaleString('en-US', {timeZone: z, hour: 'numeric', hourCycle: 'h23'}); return `한국 새벽 ${(h('Asia/Seoul') - h('America/New_York') + 24) % 24 - 8}시` };
 let bases, baseOf; const base = t => { if (baseOf !== IX0) { baseOf = IX0; bases = new Map(IX0.rows.map(r => [r[0], r])) } const r = bases.get(t); return r && Object.fromEntries(IX0.cols.map((c, i) => [c, r[i]])) };
 const json = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
 
@@ -95,7 +97,7 @@ const stock = async t => {
   /* 맨 위: 갖고 있지 않은 사람과 가진 사람의 할 일을 한 그림에. 바늘 아래 칸이 지금 할 일이다 */
   const hero = () => {
     const {px, chg} = o.live || {px: n.close, chg: n.chg}, el = $('.top'), k = o.detail.trend?.market, was = o.live?.was; place();
-    el.innerHTML = `<div class="hd"><h1>${esc(o.subject.name)}${o.subject.name === t ? '' : ` <small>${esc(t)}</small>`}</h1><p class="px"><b>${usd(px, t)}</b><span>${chg > 0 ? '▲' : chg < 0 ? '▼' : ''} ${sgn(chg * 100, 2)}</span></p><p class="at">${o.live && !o.live.plain ? `${o.live.done ? '오늘 마감값' : '한국 시각 ' + taLive.clock(o.live.at) + ' 시세'}로 낸 답. ${was ? `<b>어제는 "${was[+own]}"였습니다.</b>` : '어제와 답이 같습니다.'}` : `${day(o.inputs[0].as_of)} 종가로 낸 답`}</p><button type="button" id="mine" aria-pressed="${own}">${own ? '✓ 갖고 있는 종목' : '갖고 있어요'}</button></div><div class="full"></div>`;
+    el.innerHTML = `<div class="hd"><h1>${esc(o.subject.name)}${o.subject.name === t ? '' : ` <small>${esc(t)}</small>`}</h1><p class="px"><b>${usd(px, t)}</b><span>${chg > 0 ? '▲' : chg < 0 ? '▼' : ''} ${sgn(chg * 100, 2)}</span></p><p class="at">${o.live && !o.live.plain ? `${o.live.done ? '오늘 마감값' : '한국 시각 ' + taLive.clock(o.live.at) + ' 시세'}로 낸 답. ${was ? `<b>어제는 "${was[+(own || !!z.freshSell)]}"였습니다.</b>` : '어제와 답이 같습니다.'}` : `${day(o.inputs[0].as_of)} 종가로 낸 답`}</p><button type="button" id="mine" aria-pressed="${own}">${own ? '✓ 갖고 있는 종목' : '갖고 있어요'}</button></div><div class="full"></div>`;
     $('#mine').onclick = () => { own = !own; own ? held.add(t) : held.delete(t); keep.set('held', [...held]); draw(); $('#mine').focus() };
     const b = $('.full', el); watch(b, () => ACT.full(b, z, ACT.words(z, k && !k.on)));
   };
@@ -201,7 +203,7 @@ const today = (P, wide, one) => {
   const some = Z.filter(z => z.stage === 'trim' && z.state !== 'avoid' && !z.freshSell).sort((a, b) => a.close / a.peak - b.close / b.peak), fresh = G.stop.filter(z => z.days <= 5), up = Z.map(z => [z, z.freshBuy ? {g: -1} : ACT.nearBuy(z)]).filter(x => x[1]).sort((a, b) => a[1].g - b[1].g).map(x => x[0]), down = Z.map(z => [z, z.freshSell ? {g: -1} : ACT.nearSell(z)]).filter(x => x[1]).sort((a, b) => a[1].g - b[1].g).map(x => x[0]);
   const bar = `<div class="dist" role="group" aria-label="오늘의 답">${Object.entries(ALL).map(([k, [w]]) => `<button type="button" class="${k}" data-k="${k}" aria-pressed="${all === k}" style="flex:${Math.max(G[k].length, 1)}"><b>${w} ${G[k].length}</b></button>`).join('')}</div>`;
   const cell = (k, h, who, sub, X) => `<section class="qd q-${k}"><h2>${h}<small>${who}, ${X.length}곳</small></h2><p class="sub">${sub}</p><div class="fill" data-k="${k}">${X.length ? '' : '<p class="sub">지금은 없습니다.</p>'}</div></section>`;
-  const four = {now: ['지금 사기', '갖고 있지 않다면', '막 오르는 종목부터, 추세 점수(100점 만점)순', G.go, 'go'], out: ['지금 팔기', '갖고 있다면', `모두 팔기 ${G.stop.length}곳, 일부 팔기 ${some.length}곳. 최근 종목부터`, [...fresh, ...some, ...G.stop.filter(z => z.days > 5)], 'stop'], up: ['마감 보고 사기', '갖고 있지 않다면', '오늘 마감값이 초록 칸에 들면 다음 장에 삽니다. 가까운 순서', up, 'up'], down: ['마감 보고 팔기', '갖고 있다면', '오늘 마감값이 붉은 칸에 들면 다음 장에 팝니다. 가까운 순서', down, 'down']};
+  const four = {now: ['지금 사기', '갖고 있지 않다면', '막 오르는 종목부터, 추세 점수(100점 만점)순', G.go, 'go'], out: ['지금 팔기', '갖고 있다면', `모두 팔기 ${G.stop.length}곳, 일부 팔기 ${some.length}곳. 최근 종목부터`, [...fresh, ...some, ...G.stop.filter(z => z.days > 5)], 'stop'], up: ['마감 보고 사기', '갖고 있지 않다면', `${shut()} 마감값이 초록 칸에 들면 다음 장에 삽니다`, up, 'up'], down: ['마감 보고 팔기', '갖고 있다면', `${shut()} 마감값이 붉은 칸에 들면 다음 장에 팝니다`, down, 'down']};
   const show = one ? {[one]: four[one]} : four, h = wide ? 58 : 94;
   P.innerHTML = `${TR.market(IX.market)}${one ? '' : bar}${all && !one ? `<p class="sub all">${ALL[all][1]} <button type="button" class="back">네 칸으로 돌아가기</button></p><div class="fill"></div>` : `<div class="quad${one ? ' one' : ''}">${Object.entries(show).map(([k, x]) => cell(k, ...x)).join('')}</div>`}`;
   P.querySelectorAll('.dist button').forEach(b => b.onclick = () => { all = all === b.dataset.k ? '' : b.dataset.k; paged.all = 0; today(P, wide, one); $(`.dist [data-k="${b.dataset.k}"]`, P)?.focus() });

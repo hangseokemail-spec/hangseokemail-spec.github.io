@@ -165,3 +165,5 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:12px 10p
 @media(min-width:1000px) and (max-height:860px){.chk li{padding:9px 0}.stock .gap{margin-top:8px}}
 @media(max-width:999px){.fz .zs i.lock{font-size:13px}.fz .zs i.lock.on{font-size:14px}}
 @media(max-width:999px){.qd h2{flex-wrap:wrap;gap:0 8px}.qd h2 small{font-size:14px}.ar .nm{display:flex;gap:6px;align-items:baseline;overflow:hidden}.ar .nm b{min-width:0;overflow:hidden;text-overflow:ellipsis}.ar .nm small{flex:none;margin:0}.ar .r .now{display:none}}
+/* 테두리만 있는 색: 오늘 마감을 보고 정하는 답. 꽉 찬 색: 지금 하는 답 */
+.fa b.pend{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 4px var(--c)}.zs i.pend{background:color-mix(in oklab,var(--c) 22%,var(--bg))!important;color:light-dark(#10130f,#f1f3ee)!important;box-shadow:inset 0 0 0 3px var(--c)!important}.fz .zs i.pend{box-shadow:inset 0 0 0 5px var(--c)!important}
