@@ -20,11 +20,17 @@ NEED = '확인 필요'          # 트리거 state — 선에 닿았지만 조건
 WAIT_WORDS = '아직 사고팔지 마세요'
 
 
-def is_open():
+def council_open():
+    """협의체 판단·답의 내용까지 휴대폰에 실을지 — 매매 알림 문과 따로 정함(alert_gate.json의 council: true). 아니면 '앱에서 확인'만."""
+    return is_open('council')
+
+
+def is_open(also=None):
     p = os.environ.get('WEALTH_GATE_FILE') or os.path.join(B.HUB, 'core', 'wealth', 'alert_gate.json')
     try:
         with open(p, encoding='utf-8') as f:
-            return json.load(f).get('open') is True
+            d = json.load(f)
+            return d.get('open') is True and (also is None or d.get(also) is True)
     except Exception:  # noqa: BLE001 — 못 읽으면 닫힘
         return False
 
@@ -47,7 +53,7 @@ def passed(rec, now=None, live=None):
     알림 줄에 적힌 verified·nothing·gate 표시는 믿지 않는다(손으로 적을 수 있음 — 아스트라 12/22)."""
     k = rec.get('kind')
     if k in COUNCIL:   # 문이 닫혀 있는 동안은 협의체 글도 내용 없이 '앱에서 확인'만(12/22 석스님 "이거 실수 나면 절대로 안되")
-        return is_open()
+        return council_open()
     if k in SAFE:
         s = ' '.join(str(rec.get(x) or '') for x in ('title', 'push', 'tg'))
         return not _ACT.search(s) and (is_open() or not _ANY.search(s))
