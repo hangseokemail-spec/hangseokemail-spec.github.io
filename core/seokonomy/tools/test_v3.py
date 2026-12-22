@@ -273,6 +273,50 @@ class WeekPackTest(unittest.TestCase):
         self.assertEqual(W.saturday_of(SAT), SAT)
 
 
+class WeekPoolShadowTest(unittest.TestCase):
+    """12/22 다12 — 깊이 주제 비교를 켠 판과 실패시킨 판의 공식 묶음이 같고, 편집장 재료에 비교가 안 들어간다."""
+
+    def test_isolated(self):
+        import contextlib
+        import io
+        import week_pool as WP
+        sat, got = '2026-12-19', []
+        keep = {k: getattr(WP, k) for k in ('ROOT', 'calls_tone', 'lead_vs_est', 'etf_week', 'analyst_diverge', 'depth_topics')}
+        rows = [['2026-12-14', 'DUP', .5, .6, 2e9, False], ['2026-12-17', 'DUP', .05, .02, 2e9, False]]
+        try:
+            for boom in (False, True):
+                r = tempfile.mkdtemp()
+                self.addCleanup(shutil.rmtree, r)
+                for d in ('core/data/companies', 'core/radar', 'core/seokonomy/week'):
+                    os.makedirs(os.path.join(r, d))
+                w = lambda p, o: json.dump(o, open(os.path.join(r, p), 'w'))   # noqa: E731,B023
+                w('core/data/earnings_season.json', {'cols': ['date', 'symbol', 'epsEstimate', 'epsActual', 'revenueEstimate', 'top100'], 'rows': rows})
+                w('core/radar/universe.json', {'entries': []})
+                w('core/data/companies/us_profile.json', {'cols': ['t', 'name', 'industry_ko'], 'rows': [['DUP', 'DUP', '은행']]})
+                WP.ROOT, n = r, [0]
+                WP.calls_tone = WP.lead_vs_est = lambda *a: ({'missing': 'x'}, {'DUP': 1})
+                WP.etf_week = WP.analyst_diverge = lambda *a: ({'missing': 'x'}, {})
+
+                def dtp(*a, **k):
+                    n[0] += 1   # noqa: B023
+                    if boom and n[0] == 2:   # noqa: B023
+                        raise RuntimeError('일부러')
+                    return keep['depth_topics'](*a, **k)
+                WP.depth_topics = dtp
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertFalse(WP.main(['--sat', sat, '--out', os.path.join(r, 'core/seokonomy/week', f'{sat}-pool.json')]))
+                p = json.load(open(os.path.join(r, 'core/seokonomy/week', f'{sat}-pool.json')))
+                p.pop('made', None)
+                got.append(p)
+                self.assertEqual(os.path.exists(os.path.join(r, 'core/seokonomy/shadow', f'{sat}-depth.json')), not boom)
+                self.assertNotIn('DUP', WP.surprise_week(sat)[2])   # 뒤 줄이 문턱 아래면 앞 줄 신호도 없음
+        finally:
+            for k, v in keep.items():
+                setattr(WP, k, v)
+        self.assertEqual(got[0], got[1])
+        self.assertNotIn('depth_topics_shadow', got[0])
+
+
 class JudgeTest(unittest.TestCase):
     def test_ask_and_read(self):
         tmp = tempfile.mkdtemp()
