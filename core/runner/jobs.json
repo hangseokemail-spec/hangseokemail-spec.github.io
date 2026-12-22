@@ -6654,11 +6654,19 @@
    "where_why": "텔레그램 봇(seoks-notify)이 서버에만",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "클라우드 예약 → 텔레그램 길(2026-11-30 지휘 본부). core/notify/out/*.md 한 장 = 한 번 보냄. 결과 core/notify/sent.json · 12/1 O-hq-12월2일준비 ⑩: 09:43 알림이 안 간 까닭 = 감시 경로가 폴더 이름('core/notify/out')이라 파일에 안 맞아 한 번도 안 돎(runner.py tree_sig 고침). 예비 길: core/runner/kick/notify-relay.txt · 12/7 고침(C 서버): 봇 쪽 .env를 봇이 다시 쓰면 setfacl이 사라져 PermissionError(12/2 ok → 12/7 실패) — send.py가 비밀값 TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID(석스님 한 번: sudo bash /srv/seoks/hub/core/notify/import_token.sh)로 Bot API에 직접 보내고, 없으면 예전 seoks-notify 길. 세 번 다 실패하면 hq 편지(급함: 즉시)로 앱 알림",
+   "note": "클라우드 예약 → 텔레그램 길(2026-11-30 지휘 본부). core/notify/out/*.md 한 장 = 한 번 보냄. 결과 core/notify/sent.json · 12/1 O-hq-12월2일준비 ⑩: 09:43 알림이 안 간 까닭 = 감시 경로가 폴더 이름('core/notify/out')이라 파일에 안 맞아 한 번도 안 돎(runner.py tree_sig 고침). 예비 길: core/runner/kick/notify-relay.txt · 12/7 고침(C 서버): 봇 쪽 .env를 봇이 다시 쓰면 setfacl이 사라져 PermissionError(12/2 ok → 12/7 실패) — send.py가 비밀값 TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID(석스님 한 번: sudo bash /srv/seoks/hub/core/notify/import_token.sh)로 Bot API에 직접 보내고, 없으면 예전 seoks-notify 길. 세 번 다 실패하면 hq 편지(급함: 즉시)로 앱 알림 · 12/22 금융 포트 v2: 아침 07~09시 10분마다 회차(한 번 실패한 글 다시 보냄, send.py 3번까지), 못 보낸 글이 남으면 끝 코드 1",
    "env_opt": [
     "TELEGRAM_BOT_TOKEN",
     "TELEGRAM_CHAT_ID"
-   ]
+   ],
+   "cron": [
+    "*/10 7-9 * * 2-6"
+   ],
+   "retry": {
+    "times": 3,
+    "every_min": 5,
+    "until": "23:30"
+   }
   },
   {
    "name": "notify-check",
@@ -17501,7 +17509,11 @@
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
    "need_1201": "아니오",
-   "note": "12/20 B 실행기 일감 20261220-0945 ② — criteria-judge가 state.json을 올린 날만 이어 돎. 원칙 적용 계좌(accounts.json rule)만, 덜기 = 같은 티커 전부·절반(내림), 다시 들기 = 직전 덜기 수량 × 크기(기록 없으면 빈칸). 텔레그램은 보내지 않음(공개 주문표는 criteria-judge가 자산 수준으로)"
+   "note": "12/20 B 실행기 일감 20261220-0945 ② — criteria-judge가 state.json을 올린 날만 이어 돎. 원칙 적용 계좌(accounts.json rule)만, 덜기 = 같은 티커 전부·절반(내림), 다시 들기 = 직전 덜기 수량 × 크기(기록 없으면 빈칸). 텔레그램은 보내지 않음(공개 주문표는 criteria-judge가 자산 수준으로)",
+   "cron": [
+    "20 7 * * 2-6",
+    "30 8 * * 2-6"
+   ]
   },
   {
    "name": "cycle-watch",

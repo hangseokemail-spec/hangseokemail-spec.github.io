@@ -85,12 +85,7 @@
         "dangol",
         "aimanual",
         "workroom"
-      ],
-      "split": "shelf",
-      "notes": {
-        "read": "서아가 기획한 과학 교양지 Nova와 따라 하는 AI 사용설명서.",
-        "tool": "취향대로 골라 주는 단골집과 AI 동료들이 함께 일하는 작업실."
-      }
+      ]
     }
   ],
   "groups": [

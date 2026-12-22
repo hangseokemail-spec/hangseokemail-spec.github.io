@@ -159,6 +159,11 @@ def build(o, cfg):
         raise ValueError(f'펀더멘털 답이 공개 목록과 다른 회사가 {len(odd)}곳입니다({", ".join(odd[:5])}). 원장의 어닝콜 카드를 읽는지 확인')
     m = read(os.path.join(HUB, 'ta', 'data', 'members.json'))
     sets = {k: [r['t'] for r in ok if r['t'] in set(m[k])] for k in ('ndx100', 'top50')}
+    try:
+        big = sp500.biggest(inside)
+        sets['top200'] = [r['t'] for r in ok + later if r['t'] in big]      # 브리프도 이 명단을 읽는다. 점수를 못 매긴 회사도 넣는다
+    except (OSError, ValueError, KeyError) as e:
+        print(f'시총 200위 명단을 만들지 못했습니다: {e}', file=sys.stderr)
     out = {'schema': 'pb.board/1', 'made': now.isoformat(timespec='seconds'), 'asof': z['date'], 'policy': policy.VERSION, 'gene': gene['id'],
            'season': z, 'weights': {k: round(v, 4) for k, v in w.items()},
            'macro': {'entry': macro['verdict']['entry'], 'holder': macro['verdict']['holder'], 'label': macro['verdict']['label'], 'line': macro['verdict']['line']},
