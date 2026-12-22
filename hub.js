@@ -1466,6 +1466,16 @@
     { id: 'tool', name: '도구', hint: '써 보는 것', icon: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/>' },
     { id: 'play', name: '놀이', hint: '노는 것', icon: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/>' },
   ];
+  // 안쪽 탭(갈래 단추)은 금융·놀이 두 탭에만 있고 모양은 하나다(2026-12-22 석스님 "탭을 넣는건 금융과 놀이만, 이 둘의 버튼을 통일시켜").
+  // 갈래마다 아이콘과 색 하나. 새 갈래를 projects.json subs에 더하면 여기에도 한 줄 적는다(안 적으면 '모두' 아이콘·먹색).
+  const SUBART = {
+    all: { ac: '#1d1d1f', icon: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>' },
+    read: { ac: '#c8432c', icon: SHELVES[0].icon },
+    tool: { ac: '#0068d1', icon: SHELVES[1].icon },
+    puzzle: { ac: '#8440cf', icon: '<path d="M4.5 8.5h4a2.3 2.3 0 1 1 4 0h4v4a2.3 2.3 0 1 1 0 4v3.5h-12z"/>' },
+    together: { ac: '#1a7f54', icon: '<circle cx="8.5" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M3 19c.3-3.4 2.4-5.2 5.5-5.2S13.7 15.6 14 19"/><path d="M15.5 14.3c3-.4 5 1.2 5.5 4.2"/>' },
+    challenge: { ac: '#b6530c', icon: '<path d="M6 21V4"/><path d="M6 5c4-2.2 7.5 2.2 12.5 0v8.5c-5 2.2-8.5-2.2-12.5 0"/>' },
+  };
   const shelfOf = (sid) => { const p = projOf(sid); return SHELVES.some((g) => g.id === p.shelf) ? p.shelf : p.tab === 'play' ? 'play' : p.schedule ? 'read' : 'tool'; };
   const shelfLoad = () => { try { return JSON.parse(localStorage.getItem(SHELFSTORE)) || {}; } catch (err) { return {}; } };
   const isShelf = (t) => !!t && t.split === 'shelf';
@@ -1508,12 +1518,13 @@
     }
     const cur = curSub(t, subs);
     const shelf = isShelf(t);
-    box.className = shelf ? `subs shelves${subs.length > 2 ? ' three' : ''}` : 'subs';
-    const btn = (g) => `<button type="button" class="sub" data-sub="${esc(g.id)}" aria-pressed="${g.id === cur}">${shelf && g.icon
-      ? `<svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><span class="sn">${esc(g.name)}</span><span class="sh">${esc(g.hint)}</span><span class="sc">${g.ids.length}</span><i class="sdot" aria-hidden="true"></i>` : esc(g.name)}</button>`;
-    box.innerHTML = shelf
-      ? `<div class="sw">${subs.map(btn).join('')}</div>${btn({ id: 'all', name: '모두 보기' })}`
-      : [{ id: 'all', name: '전체' }, ...subs].map(btn).join('');
+    const has = sidsOf(cards);
+    const btn = (g) => {
+      const art = SUBART[g.id] || SUBART.all;
+      const n = g.id === 'all' ? has.length : g.ids.filter((sid) => has.includes(sid)).length;
+      return `<button type="button" class="sub" data-sub="${esc(g.id)}" style="--sa:${art.ac}" aria-pressed="${g.id === cur}" aria-label="${esc(g.name)} ${n}개"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true">${art.icon}</svg></span><span class="sn">${esc(g.name)}</span><span class="sc">${n}</span><i class="sdot" aria-hidden="true"></i></button>`;
+    };
+    box.innerHTML = `<div class="sw">${[{ id: 'all', name: '모두' }, ...subs].map(btn).join('')}</div>`;
     box.hidden = false;
     box.querySelectorAll('.sub').forEach((b) => b.addEventListener('click', () => { pickSub(t, b.dataset.sub); showTab(t.id); }));
     const ranked = mine ? applyMine(mine, cards) : defaultOrder(t, cards); // 자주 쓴 순서는 subs가 있거나 rank:true인 탭만
@@ -1521,17 +1532,19 @@
     if (cur !== 'all') {
       const ids = (subs.find((g) => g.id === cur) || {}).ids || [];
       ranked.forEach((c) => { if (!ids.includes(c.dataset.sid)) c.hidden = true; });
-      if (shelf) { paintShelfDots(); return foldRest(t, ranked.filter((c) => !c.hidden), Math.min(rowCap(), MAXSHOW), t.id + '/' + cur); }
+      if (shelf) { paintSubDots(); return foldRest(t, ranked.filter((c) => !c.hidden), Math.min(rowCap(), MAXSHOW), t.id + '/' + cur); }
       return true;
     }
-    paintShelfDots();
+    paintSubDots();
     return foldRest(t, ranked, Math.min(rowCap(), MAXSHOW));
   }
-  // 정보지·도구 단추의 파란 점: 그쪽에 아직 안 본 새 호가 있을 때
-  function paintShelfDots() {
-    document.querySelectorAll('#subs.shelves .sw .sub').forEach((b) => {
-      const on = [...document.querySelectorAll('#grid .card.unread')].some((c) => (state.tab === 'all' || c.dataset.tab === state.tab) && shelfOf(c.dataset.sid) === b.dataset.sub);
-      b.classList.toggle('has-new', on);
+  // 갈래 단추의 파란 점: 그쪽에 아직 안 본 새 호가 있을 때
+  function paintSubDots() {
+    const t = (state.tabs || []).find((x) => x.id === state.tab);
+    const unread = [...document.querySelectorAll('#grid .card.unread')].filter((c) => c.dataset.tab === state.tab).map((c) => c.dataset.sid);
+    document.querySelectorAll('#subs .sub').forEach((b) => {
+      const g = !isShelf(t) && ((t && t.subs) || []).find((x) => x.id === b.dataset.sub);
+      b.classList.toggle('has-new', unread.some((sid) => (g ? g.ids.includes(sid) : shelfOf(sid) === b.dataset.sub)));
     });
   }
   const MAXSHOW = 6; // 한 화면에 카드로 보이는 최대 장 수 — 나머지는 접힌 목록(2026-12-04 선생님)
@@ -1565,7 +1578,7 @@
     const tabs = (cfg.tabs || []).filter((t) => ps.some((p) => p.tab === t.id));
     if (SCOPE) return tabs.filter((t) => t.id === SCOPE);
     if (ps.some((p) => tabOf(p) === 'etc')) tabs.push({ id: 'etc', name: '그 밖의 것', note: '' });
-    return [{ id: 'new', name: '오늘' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '', split: 'shelf' }]; // 설정 탭(브라우저 Claude 요약)은 2026-12-02 없앰
+    return [{ id: 'new', name: '오늘' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '' }]; // 설정 탭(브라우저 Claude 요약)은 2026-12-02 없앰
   }
 
   function layout(cfg) {
@@ -1593,7 +1606,7 @@
       $('.tn', b).textContent = t === 'new' && n ? n : '';
       b.classList.toggle('has-new', t !== 'new' && n > 0);
     });
-    paintShelfDots();
+    paintSubDots();
     paintTabNote();
   }
 

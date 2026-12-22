@@ -119,28 +119,26 @@ button{font:inherit}
 .wrap.board{max-width:1320px}  /* 카드 5장이 한 줄에 들어갈 자리. 열은 가운데 정렬이라 4장 이하 탭은 그대로 */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,var(--cw));justify-content:center;gap:30px var(--cg,22px);margin-top:22px}
 /* 탭 안 갈래 칩 · 접힌 목록(2026-12-03 선생님 — 자주 쓴 순 한 줄, 나머지는 접어 두고 목록은 보이게) */
-.subs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:14px 0 0}
-.sub{padding:6px 15px;border:1px solid var(--hair);border-radius:999px;background:#fff;color:var(--mute);font-size:14px;font-weight:600;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
-.sub:hover{color:var(--ink)}
-.sub[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-/* 정보지 · 도구 스위치(2026-12-22 석스님) */
-.shelves{align-items:center;gap:8px 14px;margin-top:12px}
-@media (min-width:1025px){.board:has(.shelves:not([hidden])){padding-top:2px}.shelves:not([hidden])+.grid{margin-top:16px}.shelves:not([hidden])~.fold{margin-top:10px}}
-.shelves .sw{display:flex;gap:10px}
-.shelves .sw .sub{position:relative;display:flex;align-items:center;gap:9px;min-height:48px;padding:0 20px 0 17px;border-radius:16px;color:#424245;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.shelves .sub svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.shelves .sn{font-size:18px;font-weight:700;letter-spacing:-.02em}
-.shelves .sh{font-size:13.5px;font-weight:500;color:var(--mute)}
-.shelves .sc{min-width:24px;padding:2px 7px;border-radius:9px;background:#ececf0;color:#424245;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
-.shelves .sw .sub[aria-pressed="true"]{color:#fff}
-.shelves .sub[aria-pressed="true"] .sh{color:#d2d2d7}
-.shelves .sub[aria-pressed="true"] .sc{background:rgba(255,255,255,.18);color:#fff}
-.shelves .sdot{display:none;position:absolute;top:-3px;right:-3px;width:13px;height:13px;border:2.5px solid var(--bg);border-radius:50%;background:var(--blue)}
-.shelves .has-new .sdot{display:block}
-.shelves>.sub{min-height:44px;padding:0 16px;border-color:transparent;background:none}
-.shelves>.sub[aria-pressed="true"]{background:var(--ink)}
-.shelves .sub:focus-visible{outline:3px solid rgba(0,113,227,.5);outline-offset:2px}
-@media (max-height:820px) and (min-width:1025px){.shelves{margin-top:10px}.shelves .sw .sub{min-height:44px}}
+/* 안쪽 탭(갈래 단추) — 금융·놀이만, 모양은 하나(2026-12-22 석스님). 색·아이콘은 hub.js SUBART, 단추마다 --sa */
+.subs{display:flex;justify-content:center;margin:12px 0 0}
+@media (min-width:1025px){.board:has(.subs:not([hidden])){padding-top:2px}.subs:not([hidden])+.grid{margin-top:16px}.subs:not([hidden])~.fold{margin-top:10px}}
+.sw{display:flex;gap:10px;max-width:100%}
+.sub{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:142px;height:52px;padding:0 12px 0 10px;border:0;border-radius:17px;
+  background:#fff;color:#424245;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.05);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background .24s var(--ease),color .24s var(--ease),box-shadow .24s var(--ease),transform .16s var(--ease)}
+.si{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--sa) 11%,#fff);color:var(--sa);transition:background .24s var(--ease),color .24s var(--ease)}
+.si svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sn{font-size:17px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.sc{font-size:14px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.sub:active{transform:scale(.97)}
+.sub[aria-pressed="true"]{background:var(--sa);color:#fff;box-shadow:0 6px 16px -4px color-mix(in srgb,var(--sa) 48%,transparent)}
+.sub[aria-pressed="true"] .si{background:#fff}
+.sub[aria-pressed="true"] .sc{color:#fff}
+.sdot{display:none;position:absolute;top:-3px;right:-3px;width:13px;height:13px;border:2.5px solid var(--bg);border-radius:50%;background:var(--blue)}
+.sub.has-new .sdot{display:block}
+.sub:focus-visible{outline:3px solid rgba(0,113,227,.5);outline-offset:2px}
+@media (hover:hover){.sub:not([aria-pressed="true"]):hover{color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 5px 14px rgba(0,0,0,.09);transform:translateY(-1px)}}
+@media (max-height:820px) and (min-width:1025px){.subs{margin-top:8px}.subs:not([hidden])+.grid{margin-top:10px}.sub{height:46px;border-radius:15px}.si{width:28px;height:28px;border-radius:9px}}
 .fold{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 14px;max-width:1080px;margin:20px auto 6px;padding:10px 16px;border-radius:18px;background:rgba(255,255,255,.7)}
 .fold .fl{font-size:13.5px;font-weight:600;color:var(--soft)}
 .minis{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px}
@@ -166,8 +164,7 @@ button{font:inherit}
 .edc .mv:hover{background:rgba(255,255,255,.16)}
 .edc .grip{font-size:17px;cursor:grab;touch-action:none}
 @media (max-width:600px) and (orientation:portrait){.edc{bottom:6px}.edc .mv,.edc .grip{width:30px;height:30px}.edc .mv{transform:rotate(90deg)}}
-@media (max-width:600px) and (orientation:portrait){.shelves{gap:6px;flex-wrap:nowrap}.shelves .sw{gap:6px}.shelves .sw .sub{gap:6px;min-height:46px;padding:0 11px}.shelves .sh{display:none}.shelves .sn{font-size:15px;white-space:nowrap}.shelves svg{width:19px!important}.shelves>.sub{padding:0 9px;white-space:nowrap}.shelves.three svg{display:none}.shelves.three .sw .sub{padding:0 9px}}
-@media (max-width:600px) and (orientation:portrait){.subs{margin-top:10px}.sub{padding:5px 12px;font-size:13px}.fold{margin-top:14px}}
+@media (max-width:600px) and (orientation:portrait){.subs{margin-top:10px}.sw{gap:7px;width:100%;justify-content:center}.sub{flex:1 1 0;width:auto;max-width:112px;min-width:0;height:46px;gap:6px;padding:0 6px;border-radius:14px}.si{width:26px;height:26px;border-radius:8px}.si svg{width:17px;height:17px}.sn{font-size:15px}.sc{display:none}.fold{margin-top:14px}}
 .empty{margin:60px 0 20px;text-align:center;font-size:17px;color:var(--mute)}
 
 /* 카드 — 기본은 세로(표지 위, 글 아래) */
@@ -388,6 +385,6 @@ footer a{color:#424245}
 </footer>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-chars=".sm" data-skip=".cvwrap,.st" defer></script>
-<script src="hub.js?v=1222a" defer></script>
+<script src="hub.js?v=1222b" defer></script>
 </body>
 </html>
