@@ -1101,20 +1101,21 @@ def push_send(L, payload):
     if not (pv and pb):
         return 0
     p = _psubs(L)
-    S, keep, n = _load(p, []) or [], [], 0
-    for s in S:
-        c = W.send_one(s, payload, pv, pb, urgency='high', ttl=3 * 86400)
+    n, drop, fails = 0, set(), {}
+    for s in _load(p, []) or []:
+        ep, c = s.get('endpoint'), W.send_one(s, payload, pv, pb, urgency='high', ttl=3 * 86400)
         if c in (200, 201, 202):
             n += 1
-            s['fails'] = 0
+            fails[ep] = 0
         elif c in (404, 410):
-            continue
+            drop.add(ep)
         else:
-            s['fails'] = int(s.get('fails') or 0) + 1
-            if s['fails'] >= 5:
-                continue
-        keep.append(s)
-    if keep != S:
+            fails[ep] = int(s.get('fails') or 0) + 1
+            if fails[ep] >= 5:
+                drop.add(ep)
+    cur = _load(p, []) or []   # 보내는 사이 새로 켠 기기를 잃지 않게 다시 읽어 고친다
+    keep = [{**s, 'fails': fails.get(s.get('endpoint'), s.get('fails', 0))} for s in cur if s.get('endpoint') not in drop]
+    if keep != cur:
         _save(p, keep)
     return n
 
@@ -1168,6 +1169,8 @@ def answer(L, body):
     if not r:
         raise Reject('없는 번호')
     if r.get('state') == 'answered':
+        if r.get('relayed') is False:   # 앞서 답은 적었는데 전달이 실패한 것 — 다시 누르면 전달만 다시
+            _relay_answer(L, f, r)
         return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r.get('choice'), 'again': True}
     ch = str(body.get('choice') or '').strip().upper()[:1]
     o = next((x for x in r.get('options') or [] if x['k'] == ch), None)
@@ -1176,16 +1179,26 @@ def answer(L, body):
         raise Reject('보기를 고르거나 한 줄 적어 주세요')
     now = datetime.now(KST)
     r.update({'state': 'answered', 'choice': o['k'] if o else '', 'choice_text': o['t'] if o else '', 'note': note,
-              'answered_at': now.isoformat(timespec='seconds')})
+              'answered_at': now.isoformat(timespec='seconds'), 'relayed': False})
     _save(f, r)
+    _relay_answer(L, f, r)
+    return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r['choice']}
+
+
+def _relay_answer(L, f, r):
+    aid, note = r['id'], r.get('note') or ''
     try:   # 물은 세션이 끝났어도 반영되게 명령 길로도 — 지시서는 비공개 장부, 공개 허브에는 안 씀
-        pick = (o['k'] + '. ' + o['t']) if o else '직접 적음'
+        pick = (r['choice'] + '. ' + r['choice_text']) if r.get('choice') else '직접 적음'
         post(L, {'text': f"[승인실 답 {aid}] {r.get('who')}{('(세션 ' + r['sid'] + ')') if r.get('sid') else ''}가 물은 「{r['q']}」 → 석스님 선택: {pick}"
                          + (f" / 메모: {note}" if note else '') + (f" / 물은 곳: {r['thread']}" if r.get('thread') else '') + ' — 물은 곳에 이 답대로 반영할 것',
                  'project': r.get('project') or '', 'lead': 'lead'})
     except Reject:
-        pass
-    return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r['choice']}
+        pass   # 글 모양 때문이면 다시 해도 같으니 넘김
+    except Exception as e:  # noqa: BLE001 — 저장 실패 등: relayed가 False로 남아 다시 누르면 전달됨
+        print('승인실 답 전달 실패', aid, type(e).__name__, e, flush=True)
+        raise Reject('답은 적었는데 전달이 안 됐어요 — 한 번 더 눌러 주세요')
+    r['relayed'] = True
+    _save(f, r)
 
 
 def handle(L, method, path, raw):
