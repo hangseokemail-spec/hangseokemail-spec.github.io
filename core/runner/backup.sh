@@ -58,7 +58,8 @@ mirror_all() {
       fi
     fi
     rm -f "$dst/FETCH_HEAD"   # 제자리에서 고쳐 쓰이는 유일한 파일 — 스냅숏에 안 남긴다
-    if [ -d "$dst" ] && [ "$(TZ=Asia/Seoul date +%d)" = 01 ]; then
+    # gc는 팩을 새로 써 하드링크 스냅숏과 한동안 두 벌이 된다 — 그 거울 크기의 1.2배+2GB 여유가 있을 때만
+    if [ -d "$dst" ] && [ "$(TZ=Asia/Seoul date +%d)" = 01 ] && [ "$(df -Pm "$B" | awk 'NR==2{print $4}')" -gt $(( $(du -sm "$dst" | cut -f1) * 12 / 10 + 2048 )) ]; then
       timeout 1200 "${G[@]}" -C "$dst" gc --quiet >/dev/null 2>&1 || echo "gc 실패(건너뜀): $r"
     fi
   done
@@ -116,10 +117,12 @@ drive() {
   echo "드라이브: $path/$D 에 ${up}개 · ${mb}MB · 실패 $bad"
   [ "$bad" -eq 0 ] && printf '{"date":"%s","repos":%s,"mb":%s}\n' "$D" "$up" "$mb" > "$B/drive_last.json"
   [ "$bad" -eq 0 ] || { echo "실패가 있어 옛 벌은 지우지 않음"; return 1; }
-  # 드라이브에는 DRIVE_KEEP벌만
-  local n=0
+  # 드라이브에는 '끝까지 올린' 벌(.done 있음) DRIVE_KEEP개만. 끊긴 반쪽 폴더를 한 벌로 세면 온전한 옛 벌이 밀려 지워진다(12/22)
+  echo "$D $up" | rclone rcat "${RM}$path/$D/.done" || { echo "끝 표시 못 씀 — 옛 벌은 지우지 않음"; return 1; }
+  local n=0 dones; dones=$(rclone lsf --max-depth 2 --include '/20*/.done' "${RM}$path" -R 2>/dev/null || true)
   for old in $(rclone lsf --dirs-only "${RM}$path" 2>/dev/null | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}/$' | sort -r); do
-    n=$((n+1)); [ "$n" -le "$DRIVE_KEEP" ] || rclone purge "${RM}$path/$old" -q || true
+    if [ "$n" -lt "$DRIVE_KEEP" ]; then case "$dones" in *"${old}.done"*) n=$((n+1)) ;; esac; continue; fi
+    rclone purge "${RM}$path/$old" -q || true
   done
 }
 

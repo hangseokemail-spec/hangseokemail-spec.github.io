@@ -235,9 +235,11 @@ def watch(a):
         rec['clean'] = clean(72)
         after = df('/')
         rec['after'] = after
-        if state.get('high') != today:
-            state['high'] = today
-            notify(f"서버 디스크 {d['pct']}% — 72시간 지난 임시 파일 정리 뒤 {after['pct']}%. 지휘 본부에 즉시 편지")
+        box = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox')
+        sent = [n for d_ in (box, os.path.join(box, 'done')) if os.path.isdir(d_) for n in os.listdir(d_) if n.startswith(f'{t:%Y%m%d}-') and '-서버-디스크-' in n]
+        if not sent:   # 장부가 아니라 허브에 오늘 편지가 있는지로 본다 — 푸시가 실패한 편지는 다음 시각에 다시 쓴다(12/22)
+            first, state['high'] = state.get('high') != today, today
+            first and notify(f"서버 디스크 {d['pct']}% — 72시간 지난 임시 파일 정리 뒤 {after['pct']}%. 지휘 본부에 즉시 편지")
             letter = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox', f"{t:%Y%m%d-%H%M}-서버-디스크-{int(d['pct'])}.md")
             os.makedirs(os.path.dirname(letter), exist_ok=True)
             open(letter, 'w', encoding='utf-8').write(
