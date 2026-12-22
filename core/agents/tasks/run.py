@@ -929,7 +929,8 @@ def handoff_next(req, who, res):
     if not why:
         return None
     tried = list(req.get('handoff_tried') or []) + [WHO_CHAIN.get(who, who)]
-    nxt = H.next_agent(WHO_CHAIN.get(who, who), tried=tried, runnable=set(RUNNABLE))
+    skip = ['gpt'] if req.get('rules') == 'polish' else []   # 윤문은 GPT에 넘기지 않음(12/14)
+    nxt = H.next_agent(WHO_CHAIN.get(who, who), tried=tried + skip, runnable=set(RUNNABLE))
     if not nxt:
         ev_row(who, req['id'], '안 옴', None, f'{why} — 사슬에 남은 줄 없음: {res["error"][:120]}')
         return None
@@ -1090,6 +1091,11 @@ def _run_one(who, fn, req, tmo):
             res = run_api(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
         elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low() and polish_alt_on(req):
             res = polish_alt_res(req, f'agy 제미나이 주간 {AGY_FLOOR}% 아래')
+        elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low() and req.get('rules') == 'polish':
+            # 윤문은 GPT(아스트라)에 보내지 않는다(12/14 석스님) — 배치표 alt에 gpt가 없어도 아래 GPT 길로 새지 않게 뮤즈로
+            res = {'error': f'agy 제미나이 주간 {AGY_FLOOR}% 아래 → 윤문은 GPT에 안 보내고 뮤즈로 넘김(일감 {to_muse(req, "agy 주간 한도 — 윤문")})',
+                   'chat': True, 'route': 'muse(윤문)'}
+            POLISH_NEW.append(os.path.join(MUSE_REQ, 'm-' + req['id'] + '.md'))
         elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low():
             # 주간 한도가 바닥 가까우면 agy를 아껴 아침 발행·교차 확인 몫을 남긴다.
             # 12/12 17:08 석스님 "gpt는 유지 … 앞으로도 gpt 활용해": 채팅 통로는 느려(5분~1시간) 협의체·검토 마감을 놓쳤으므로
