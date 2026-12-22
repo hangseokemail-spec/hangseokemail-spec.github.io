@@ -26,8 +26,8 @@ svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit;fill:
 #warn{background:var(--ink);color:var(--bg);padding:8px var(--px);font-weight:600;font-size:var(--sm)}
 /* 머리 줄은 붙박이+불투명 배경: iOS 26은 맨 위에 그런 막대가 없으면 홈 화면 앱의 위쪽을 흐리게 덮는다(12/22) */
 .hd{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-items:center;gap:0 22px;padding:0 var(--px);border-bottom:1px solid var(--rule);flex:none;font-size:var(--sm)}
-.hd a{color:inherit;text-decoration:none;min-height:48px;display:flex;align-items:center;font-weight:600}.hd #when{margin-left:auto;color:var(--sub)}
-#tabs{display:flex;gap:0 4px}#tabs button{font:inherit;font-size:var(--fs);font-weight:600;min-height:52px;padding:0 15px;border:0;background:none;color:var(--sub);cursor:pointer;box-shadow:none}
+.hd a{color:inherit;text-decoration:none;min-height:48px;display:flex;align-items:center;font-weight:600}.hd #when{margin-left:auto;color:var(--sub);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 18px;text-align:right;line-height:1.35;font-variant-numeric:tabular-nums}#when span{white-space:nowrap}.lv b{color:var(--ink)}.lv .ri{color:light-dark(#c22f21,#f07a6a)}.lv .dn{color:light-dark(#1f4e9e,#8db8ee)}
+.hd .nm,#tabs button{white-space:nowrap}.hd .nm,#tabs{flex:none}#when{flex:1 1 0}#tabs{display:flex;gap:0 4px}#tabs button{font:inherit;font-size:var(--fs);font-weight:600;min-height:52px;padding:0 15px;border:0;background:none;color:var(--sub);cursor:pointer;box-shadow:none}
 #tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -4px var(--ink)}
 main{flex:1;min-height:0;position:relative;display:flex}
 .pane{flex:1;display:flex;flex-direction:column;overflow:auto;padding:clamp(14px,2.6vh,30px) var(--px)}.pane[hidden]{display:none!important}
@@ -112,6 +112,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
  <span id="when">자료를 읽는 중입니다</span></header>
 <!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
 <script src="/home.js?v=1222a" data-head=".hd a"></script>
+<script src="/core/ui/livequote.js?v=1"></script>
 <div id="warn" role="alert" hidden></div>
 <main>
 <section class="pane" id="now" role="tabpanel" aria-labelledby="t-now">
@@ -177,7 +178,10 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
  const age=Math.floor((Date.now()-Date.parse(v.asof+'T21:00:00Z'))/864e5);
  if(age>5){$('warn').hidden=false;$('warn').textContent=`${age}일 전 자료라 지금 판정으로 읽으면 안 됩니다.`}
  else if(v.stale.length){$('warn').hidden=false;$('warn').textContent=`빠진 자료: ${v.stale.join(', ')}. 그 항목은 빼고 판정했습니다.`}
- $('when').textContent=`${kd(v.asof)} 종가 ${f0(p.close)}`;
+ const conf=`${kd(v.asof)} 종가 ${f0(p.close)}`;$('when').innerHTML=`<span>${conf}</span>`;
+ // 지금 지수는 보여 주기만 한다. 판정은 확정 종가 그대로
+ window.LiveQuote?.watch(()=>['^GSPC'],q=>{const x=q['^GSPC'];if(!x)return;const t=LiveQuote.stamp(x);if(!x.open&&x.at*1000<Date.parse(v.asof+'T23:59:00Z'))return;
+  $('when').innerHTML=`<span>판정 ${conf}</span><span class="lv"><b>${f0(x.p)}</b> ${x.chg==null?'':`<b class="${x.chg<0?'dn':'ri'}">${x.chg<0?'▼ −':'▲ +'}${Math.abs(x.chg).toFixed(1)}%</b> `}${esc(t)}</span>`},5);
  $('h').textContent=H1[k];
  const lead={hold:`저점에서 ${pc(p.rebound,1)} 올라왔지만 바닥인지 데드캣인지 한쪽으로 기울지 않았습니다.`,
   bottom:`저점에서 ${pc(p.rebound,1)} 올라왔고, 저점보다 회복선이 훨씬 가깝습니다.`,deadcat:`저점에서 ${pc(p.rebound,1)} 올라왔지만, 회복선보다 저점이 훨씬 가깝습니다.`,
