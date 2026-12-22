@@ -18,7 +18,8 @@ W1 = {w: i for i, w in enumerate('zero one two three four five six seven eight n
 W10 = {w: (i + 2) * 10 for i, w in enumerate('twenty thirty forty fifty sixty seventy eighty ninety'.split())}
 EN = re.compile(r'(?:(?<![\w.])|(?<=US)|(?<=USD)|(?<=NT))(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:\s*[- ]?\s*(trillion|billions?|millions?|tn|bn|mn|mm|[tbm])\b)?', re.I)
 CUR = r'(?:달러|엔|유로|원|위안|파운드|캐나다달러|캐나다 달러|크로나|루피|대만달러|프랑|크로네)'
-KO = re.compile(r'(?<![\d.,])(?:(\d[\d,]*(?:\.\d+)?)\s*조\s*)?(\d[\d,]*(?:\.\d+)?)\s*억(?:\s*(\d[\d,]*)\s*만)?(?=\s*' + CUR + r')')
+SPAN = r'(?:\s*[~∼–-]\s*(?:\d[\d,.]*\s*조\s*)?\d[\d,.]*\s*억(?:\s*\d[\d,]*\s*만)?)?'     # '3,070억~3,100억 달러'의 앞쪽 값도 같은 통화로 본다
+KO = re.compile(r'(?<![\d.,])(?:(\d[\d,]*(?:\.\d+)?)\s*조\s*)?(\d[\d,]*(?:\.\d+)?)\s*억(?:\s*(\d[\d,]*)\s*만)?(?=' + SPAN + r'\s*' + CUR + r')')
 
 
 def _f(s):
@@ -113,7 +114,7 @@ class Source:
             half = 10 ** -_dec(ek) / 2 if not man else 5e-5
             if not v or self.has(v, half):
                 return m.group(0)
-            usd = re.match(r'\s*달러', text[m.end():])
+            usd = re.match(SPAN + r'\s*달러', text[m.end():])
             whole = not re.search(r'(?:\d\s*[천백십만조억]|[천백십])\s*$', text[:m.start()])   # '1조 2천500억'의 뒷부분만 잡힌 것
             dn, up = self._in(v / 10, half / 10, self.cash), self._in(v * 10, half * 10, self.cash)
             if dn == up or not usd or not whole or any(abs(v - x) <= max(half, min(w, x * .002)) * 1.001 for x, w in self.sums) or self._in(v, half, self.bare):   # '140억에서 16으로 올렸다'처럼 단위 없이 말한 값이면 맞는 것일 수 있다
@@ -207,6 +208,7 @@ def selftest():
     for en, ko in keep:
         assert Source(en).fix(ko)[0] == ko, (en, ko, Source(en).fix(ko))
     assert Source('Prior $4.65 billion.', 'Nothing.').fix('465억 달러')[0] == '465억 달러'      # 지난 콜 값으로는 안 고침
+    assert Source('We now expect $30.7 billion to $31.0 billion.').fix('3,070억~3,100억 달러')[0] == '307억~310억 달러'      # 범위는 앞뒤를 같이
     print('amounts selftest ok')
 
 
