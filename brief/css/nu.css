@@ -116,10 +116,12 @@
 
 /* ---------- 넘치는 칸은 큰 창으로(fold.js) ---------- */
 .fold-b{display:none}
+#v-desk .dk-fll{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:8px}#v-desk .dk-fll li{column-gap:3px}#v-desk .dk-fll .n{overflow:visible;text-overflow:clip;letter-spacing:-.07em}#v-desk .dk-fll b{letter-spacing:-.03em}   /* 이름을 말줄임표로 자르지 않는다('신용 스프레드') */
 @media (min-width:1100px){
   #v-desk .dk1-l .dk-reads,#v-desk .dk1-r{overflow:hidden;position:relative}
-  .folded>.fold-b{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:0;bottom:0;left:0;height:64px;padding:20px 16px 0;text-align:right;font-family:var(--sans);font-size:14.5px;font-weight:800;line-height:44px;color:var(--ink);background:linear-gradient(rgba(255,255,255,0),#fff 42%)}
-  .dk1-r.folded>.fold-b{background:linear-gradient(rgba(237,241,242,0),var(--bg) 42%)}.folded>.fold-b:hover{text-decoration:underline;text-underline-offset:4px}.folded>.fold-b:focus-visible{outline:3px solid var(--brass2);outline-offset:-3px}
+  .folded>.fold-b{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:0;bottom:0;left:0;height:40px;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 16px;font-family:var(--sans);font-size:14.5px;font-weight:800;line-height:40px;color:var(--ink);background:var(--card)}
+  .dk-reads.folded>.fold-b{inset:0 0 auto auto;width:120px;background:none}.dk-reads.folded::after{content:'';position:absolute;inset:auto 0 0;height:var(--cut,6px);background:var(--card);border-radius:0 0 11px 11px}
+  .dk1-r.folded>.fold-b{background:var(--bg)}.folded>.fold-b:hover{text-decoration:underline;text-underline-offset:4px}.folded>.fold-b:focus-visible{outline:3px solid var(--brass2);outline-offset:-3px}
 }
 .fold-ov{position:fixed;inset:0;z-index:70;background:rgba(20,35,46,.5);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:20px}.fold-ov .bx{position:relative;background:var(--card);border-radius:18px;width:min(1000px,100%);max-height:100%;overflow:auto;padding:26px 34px;outline:none}
 .fold-ov .x{all:unset;box-sizing:border-box;cursor:pointer;float:right;min-height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:#fff;font-weight:700;line-height:44px;font-size:15px;margin:0 0 6px 16px}.fold-ov .x:focus-visible{outline:3px solid var(--brass2)}

@@ -14,6 +14,13 @@ function show(box, name, btn) {
   ov.querySelector('.x').onclick = shut; ov.onclick = e => { if (e.target === ov) shut(); };
   ov.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); } };
 }
+// 접힌 칸은 온전한 줄까지만 보인다 — 단추가 덮는 높이를 글줄 사이에 맞춰, 글이 반만 보이는 줄이 없게 한다
+function cover(box, b) {
+  const R = box.getBoundingClientRect(), top = box.matches('.dk-reads'), foot = top ? 6 : 40, lim = R.bottom - foot, w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), r = document.createRange(), L = [];
+  while (w.nextNode()) { const n = w.currentNode; if (!n.data.trim() || b.contains(n)) continue; r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.height && q.top < R.bottom) L.push([q.top - 1, q.bottom + 1]); }
+  let y = lim, go = true; while (go) { go = false; for (const [a, z] of L) if (a < y - .5 && z > y + .5) { y = a; go = true; } }
+  const h = Math.max(foot, Math.round(R.bottom - y)) + 'px'; if (top) box.style.setProperty('--cut', h); else b.style.height = h;   // 숫자 읽기 칸은 단추가 제목 줄 오른쪽에 있어 글이 한두 줄 더 보인다
+}
 window.BRIEF_FOLD = show;   // Chart의 특이 사항처럼 제 단추를 따로 둔 칸도 같은 큰 창을 쓴다
 function scan() {
   SPOTS.forEach(([sel, name]) => document.querySelectorAll(`.view.on ${sel}`).forEach(box => {
@@ -21,7 +28,7 @@ function scan() {
     const over = innerWidth >= 1100 && box.clientHeight > 0 && box.scrollHeight > box.clientHeight + 2; let b = box.querySelector(':scope>.fold-b');
     if (over && !b) { b = document.createElement('button'); b.type = 'button'; b.className = 'fold-b'; b.textContent = '모두 보기'; b.setAttribute('aria-label', name); b.onclick = () => show(box, name, b); box.append(b); }
     if (!over && b) b.remove();
-    if (box.classList.contains('folded') !== over) box.classList.toggle('folded', over); }));
+    if (box.classList.contains('folded') !== over) box.classList.toggle('folded', over); if (over) cover(box, b); }));
 }
 let t; const later = () => { clearTimeout(t); t = setTimeout(scan, 120); };
 const RO = new ResizeObserver(later);
