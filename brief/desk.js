@@ -113,6 +113,7 @@ function ser0(k) {
   return [];
 }
 B.ser = ser;
+B.serL = (k, N) => { if (N) B.N = N; return serL(k); };   // 판에 잠긴 종가까지(계열이 하루 늦은 아침에도 Desk와 같은 값)
 const nf = (v, def) => v == null || isNaN(v) ? '–' : (def.pre || '') + fmt(v, def.dp) + (def.unit || '');
 function chgOf(a, def, back = 1) {
   if (a.length <= back) return null;
