@@ -247,7 +247,7 @@ export function assetStats(res) {
   }
   // 위험 기여: 목표(초기) 비중 기준 w_i (Σw)_i / σ²
   const w = res.strategy.kind === 'static'
-    ? (() => { const a = res.strategy.assets.filter((x) => x.key && +x.w > 0); const t = a.reduce((s, x) => s + +x.w, 0); return a.map((x) => +x.w / t); })()
+    ? (() => { const a = res.strategy.assets.filter((x) => x.key && +x.w > 0); const t = a.reduce((s, x) => s + +x.w, 0); const m = new Map(); a.forEach((x) => m.set(x.key, (m.get(x.key) || 0) + +x.w / t)); return res.keys.map((k) => m.get(k) || 0); })()   // 결과 자산 순서로(방어 자산 열이 붙으면 길이가 어긋나 NaN이 되던 것, 12/22)
     : res.finalWeights;
   const sw = cov.map((row) => row.reduce((s, c, b) => s + c * w[b], 0));
   const varP = w.reduce((s, wi, i) => s + wi * sw[i], 0);
