@@ -372,6 +372,23 @@
    "since": "2026-12-02"
   },
   {
+   "id": "pool:facts",
+   "name": "회사 원문 숫자 공동 풀 — 보도자료·공시·실적 설명회·운용사 전망 숫자(값·단위·기준일·발표일·출처·원문 한 줄, 코드가 원문 줄에 그 숫자가 있는지 확인)",
+   "cat": "실적·기업",
+   "source": "회사 보도자료·공시·설명회, 증권사·운용사 전망(깊이석·레이더가 넣음)",
+   "keys": [],
+   "jobs": [],
+   "where": "core/data/facts/<티커 또는 출처 id>.json",
+   "read": "글: ⟦fact:<id>|num0⟧(numfill) · core/data/facts.py get(id, asof) · 넣기 facts.py add",
+   "status": "공식",
+   "apps": [
+    "seokonomy",
+    "brief",
+    "radar"
+   ],
+   "since": "2026-12-22"
+  },
+  {
    "id": "pool:companies",
    "name": "미국 상장사 기본 정보 표 — 이름·한글 이름·업종·나라·시총·매출·순이익·PER·EPS·성장률·이익률·ROE·배당·직원·실적일·한글/영문 소개(1,871곳, 받은 날 칸)",
    "cat": "실적·기업",

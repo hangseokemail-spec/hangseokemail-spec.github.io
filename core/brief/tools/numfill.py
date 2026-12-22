@@ -8,6 +8,7 @@ AI는 숫자를 치지 않는다. 글에는 토큰만 쓴다:
     ⟦radar:<티커>|<칸>|fmt⟧ · ⟦radar:<티커>@<콜 날짜>|<칸>|fmt⟧
                              실적 레이더 넘김 묶음(radar/handoff.json) 숫자 — 칸 revenue(백만 달러)·rev_yoy·rev_yoy_prev·gm·op_margin·eps·d1·d5·d1_excess
                              (12/20 석스님 "이미 있는거에서 가져와야지" — 실적 숫자는 레이더 값을 부름, 손으로 다시 적지 않음)
+    ⟦fact:<id>|fmt⟧          회사 원문 숫자 공동 풀(core/data/facts/<KEY>.json) — 보도자료·공시·설명회·운용사 전망(12/22). 발표일이 기준일 뒤면 거절
     (⟦model:…⟧ 계열은 2026-12-08 석스님 '모델 셋 폐지'로 없앰 — 만나면 '모델 셋 폐지(12/8)'로 거절)
 08:20 잠금 때 fill()이 토큰을 {{n1}}·{{n2}}…로 바꾸고 doc['nums']['n1'] = {v, unit, asof, src, d(표시 문자열), fmt, tok, stale}를 채운다.
 화면은 {{nN}} 자리에 nums.nN.d(없으면 v+unit)를 넣는다. 못 찾은 토큰은 '[숫자 빠짐]'으로 바꾸고 errors에 남긴다(지어내지 않음).
@@ -434,6 +435,32 @@ def resolve_radar(body, asof=None, path=None):
             'label': f"{it.get('t')} {field}", 'd': text, 'fmt': fmt, 'call_date': it.get('call_date')}, None
 
 
+# ── 회사 원문 숫자(core/data/facts) ──
+FACT_FMT = ('num0', 'num1', 'num2', 'pct1', 'pct2')
+
+
+def resolve_fact(body, asof=None):
+    """fact:<id>[|fmt] → num. 발표일(pub)이 asof 뒤면 거절(radar:와 같은 규칙)."""
+    import facts
+    parts = [x.strip() for x in body[len('fact:'):].split('|')]
+    fmt = parts[1] if len(parts) > 1 else 'num1'
+    if len(parts) > 2 or not parts[0]:
+        return None, '원문 숫자 토큰 모양 ⟦fact:<id>|fmt⟧'
+    if fmt not in FACT_FMT:
+        return None, f"fact fmt는 {'·'.join(FACT_FMT)}"
+    x, err = facts.get(parts[0], asof)
+    if err:
+        return None, err
+    if fmt.startswith('pct') and x['unit'] not in ('%', '%p'):
+        return None, f"{parts[0]} 단위가 {x['unit']} — pct로 못 씀"
+    nd = {'num0': 0, 'num1': 1, 'num2': 2, 'pct1': 1, 'pct2': 2}[fmt]
+    if any(x.get(c) is not None and abs(round(x[c], nd) - x[c]) > 1e-9 for c in ('v', 'hi')):
+        return None, f"{parts[0]} 값 {x['v']}이(가) {fmt}로 잘림 — 자리수를 늘릴 것"
+    s = x['src']
+    return {'v': x['v'], 'unit': x['unit'], 'asof': x['asof'], 'src': f"{s['name']} 「{s['doc']}」({int(x['pub'][5:7])}/{int(x['pub'][8:])})",
+            'label': x['label'], 'd': facts.show(x, fmt), 'fmt': fmt, 'pub': x['pub']}, None
+
+
 # ── 토큰 하나 ──
 def resolve(tok_body, asof, idx=None):
     """→ (num 또는 None, err)"""
@@ -444,6 +471,8 @@ def resolve(tok_body, asof, idx=None):
         return resolve_card(body, idx or {})
     if body.startswith('radar:'):
         return resolve_radar(body, asof)
+    if body.startswith('fact:'):
+        return resolve_fact(body, asof)
     if body.startswith('model:'):
         return None, MODEL_GONE
     parts = [p.strip() for p in body.split('|')]
@@ -531,6 +560,8 @@ def lint_token(body):
         return None if ok and head.strip('#') else '카드 토큰 모양 ⟦card:<id>#N⟧ 또는 ⟦card:<id>|nN|fmt⟧'
     if body.startswith('radar:'):
         return resolve_radar(body)[1]   # 허브 파일이라 클라우드에서도 실제로 풀어 봄
+    if body.startswith('fact:'):
+        return resolve_fact(body)[1]
     parts = [x.strip() for x in body.split('|')]
     if body.startswith('model:'):
         return MODEL_GONE
@@ -602,7 +633,7 @@ def attach_moves(nums, asof):
         if not isinstance(n, dict) or n.get('mv'):
             continue
         parts = [p.strip() for p in str(n.get('tok') or '').split('|')]
-        if len(parts) < 2 or parts[0].startswith(('card:', 'model:', 'radar:')) or parts[1] not in MEASURES or parts[1] in ('date', 'pctile1y'):
+        if len(parts) < 2 or parts[0].startswith(('card:', 'model:', 'radar:', 'fact:')) or parts[1] not in MEASURES or parts[1] in ('date', 'pctile1y'):
             continue
         try:
             spec = spec_of(parts[0])
@@ -857,6 +888,17 @@ def selftest():
                          {'t': 'MU', 'call_date': '2026-12-17', 'numbers': {'gm': 86.7}}]}, open(rp + '2', 'w'))
     assert resolve_radar('radar:MU|gm|num1', '2026-12-01', rp + '2')[0]['v'] == 50.0   # 기준일 이하 가장 최근 콜
     assert '못 읽음' in resolve_radar('radar:MU|gm|num1', None, rp + 'none')[1]
+    import facts
+    fdir, facts.DIR = facts.DIR, os.path.join(tmp, 'facts')
+    try:
+        assert facts.add({'key': 'ORCL', 'name': '오라클', 'items': [{'id': 'ORCL.fy27q2.prepaid', 'v': 400, 'unit': '억 달러', 'asof': '2026-11-30', 'pub': '2026-12-14', 'label': '고객 선급금 계약',
+            'kind': 'press', 'src': {'name': '오라클', 'doc': '2분기 실적 발표', 'url': 'https://example.com'}, 'quote': 'prepayments of $40 billion'}]}, say=lambda *a: None)[0] == 1
+        o3, n3, e3 = fill({'x': '⟦fact:ORCL.fy27q2.prepaid|num0⟧'}, '2026-12-18')
+        assert not e3 and n3['n1']['d'] == '400억 달러' and n3['n1']['asof'] == '2026-11-30' and n3['n1']['src'] == '오라클 「2분기 실적 발표」(12/14)' and 'mv' not in n3['n1'], (n3, e3)
+        assert '뒤' in resolve('fact:ORCL.fy27q2.prepaid|num0', '2026-12-11')[1]   # 미래 값 거절
+        assert 'facts에 없음' in lint_token('fact:ORCL.none|num0') and 'pct' in lint_token('fact:ORCL.fy27q2.prepaid|pct1') and lint_token('fact:ORCL.fy27q2.prepaid') is None
+    finally:
+        facts.DIR = fdir
     print('numfill selftest 통과 —', tmp)
 
 

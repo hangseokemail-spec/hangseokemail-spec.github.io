@@ -163,7 +163,7 @@ def file_sha(rel):
 
 
 def fill_toks(doc, asof):
-    """12/20 07:51 석스님 "이미 있는거에서 가져와야지" — nums 칸에 tok(⟦⟧ 안 글: 풀 계열·card:·radar:)이 있으면 잠금 때 numfill이 값을 채운다.
+    """12/20 07:51 석스님 "이미 있는거에서 가져와야지" — nums 칸에 tok(⟦⟧ 안 글: 풀 계열·card:·radar:·fact:)이 있으면 잠금 때 numfill이 값을 채운다.
     사람이 적은 v·d는 tok 값으로 덮고(라벨은 둠), 못 채우면 tok_err를 달아 관문(gate_v3 ③숫자)이 막는다. → (채움 수, 못 채움 수)"""
     nums = doc.get('nums') if isinstance(doc.get('nums'), dict) else {}
     if not any(isinstance(x, dict) and x.get('tok') for x in nums.values()):
@@ -176,7 +176,7 @@ def fill_toks(doc, asof):
         if not (isinstance(x, dict) and x.get('tok')):
             continue
         tok = str(x['tok']).strip('⟦⟧').strip()
-        if not live and not tok.startswith('radar:'):
+        if not live and not tok.startswith(('radar:', 'fact:')):
             continue   # 풀 계열은 풀이 있는 서버에서만 다시 잼(클라우드 시험·리허설은 적힌 값 그대로)
         n, err = NF.resolve(tok, asof)
         if err:
