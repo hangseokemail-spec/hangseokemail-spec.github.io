@@ -4,8 +4,8 @@ from PIL import ImageFont
 F = ImageFont.truetype('/root/.fonts/Pretendard-Bold.otf', 200)
 D = Deck({'dk1': '20222B', 'lt1': 'FFFFFF', 'dk2': '7B7F8C', 'lt2': 'E6E7EC', 'accent1': '7A1FA2', 'accent2': '00796B', 'accent3': 'C43E00', 'accent4': '1257C0'},
  {'문장 풀이': [('제목', 'title', 0, 48, 36, 700, 28, 18, False, '무엇에 대한 문장인가', 'tx2'), ('출처', 'body', 13, 48, 508, 800, 16, 11, False, '출처', 'tx2')]})
-SRC = '내용: Rasch·Born 2013, Physiological Reviews 초록. 되감기(replay)는 컬럼비아 대학 SHP 신경과학 11주차'
-WORDS = [('깊은 잠', 'a4', 'slow-wave sleep', '초저녁 잠에 가장 많다.\n1초에 두 번이 안 되는\n느린 뇌파가 나온다.'),
+SRC = '내용: Rasch·Born 2013 초록. 깊은 잠의 때와 빠르기: USC 오스트로 위키, Purcell 2017(0.5~4Hz). 되감기: Lee·Wilson 2002, 컬럼비아 SHP 11주차'
+WORDS = [('깊은 잠', 'a4', 'slow-wave sleep', '초저녁 잠에 가장 많다.\n1초에 0.5~4번 출렁이는\n느린 뇌파가 나온다.'),
          ('해마', 'a3', 'hippocampus', '귀 안쪽 깊은 곳에 있다.\n새 일을 빨리 적지만\n오래 두지는 못한다.'),
          ('되감아', 'a1', 'replay', '낮에 켜졌던 세포가\n같은 차례로 다시,\n훨씬 빠르게 켜진다.'),
          ('겉질', 'a2', 'neocortex', '뇌의 바깥쪽 껍질.\n천천히 배우는 대신\n오래 간직한다.')]

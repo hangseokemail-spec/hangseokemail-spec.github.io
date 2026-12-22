@@ -2,11 +2,11 @@
 from bones import *
 D = Deck({'dk1': '1B2A2F', 'lt1': 'F3F5F1', 'dk2': '6E7B7C', 'lt2': 'D7DED8', 'accent1': 'C2410C', 'accent2': '0F6E6E', 'accent3': 'F2C14E'},
  {'그림이 주인': [('제목', 'title', 0, 48, 440, 700, 62, 25, True, '이번 장에서 더해지는 한 가지', 'tx1', 'b'), ('출처', 'body', 13, 48, 512, 800, 16, 10.5, False, '출처', 'tx2')]}, num=None)
-SRC = '되감아 옮겨 적기: Rasch·Born 2013, Physiological Reviews 초록. 위치와 크기는 뜻만 나타낸 약도'
+SRC = '옮겨 적는다는 설명: Rasch·Born 2013 초록. 물결의 오르막과 방추파: Mölle 2011, Staresina 2015. 방추파 0.5~2초: Purcell 2017. 위치와 크기는 뜻만 나타낸 약도'
 T = [('낮에 겪은 일은 먼저 해마에 적힌다.', '해마 하나만 켠다. 겉질은 자리만 보여 준다.'),
      ('깊은 잠이 들면 겉질 전체가 느린 물결로 오르내린다.', '1초에 한 번이 채 안 되는 물결이라고 말로 보탠다.'),
-     ('물결이 오를 때 시상이 짧은 떨림을 보내 겉질을 열어 둔다.', '방추파라는 이름은 여기서 처음 말한다.'),
-     ('그 틈에 해마가 낮의 일을 되감아 겉질로 옮겨 적는다.', '첫 장의 해마로 돌아온다. 같은 자리, 같은 모양.')]
+     ('물결이 오를 때에 맞춰 시상이 짧은 떨림(방추파)을 보낸다.', '방추파라는 이름은 여기서 처음 말한다.'),
+     ('그때 해마가 낮의 일을 되감고, 겉질로 옮겨 적는다고 본다.', '첫 장의 해마로 돌아온다. 같은 자리, 같은 모양.')]
 def node(z, nm, x, y, w, h, on, col, lab, lc='bg'):
     b = shape(z, '!!' + nm, S.OVAL, x, y, w, h, col if on else 'pale', None, label=lab, size=19, color=lc if on else 'soft', bold=True, alt=f'{nm}{" (이번 장의 주인공)" if on else ""}'); return b
 import math

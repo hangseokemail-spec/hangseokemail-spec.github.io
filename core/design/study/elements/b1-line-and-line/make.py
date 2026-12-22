@@ -94,7 +94,8 @@ def axis(ax, lo, hi, unit, color, size=11, line='#666666', fmt=None, grid=False)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ── 말 한 줄, 선 한 줄 (넷플릭스 문화 자료 2009, 21~24쪽과 41~44쪽의 짜임) ──
-# 내용: 잠이 기억을 굳히는 과정. 교과서 수준의 사실만(자는 동안 덜 잊는다는 것은 Jenkins & Dallenbach 1924 이래 되풀이해 확인됨).
+# 내용: 잠이 기억을 굳히는 과정. 잔 쪽이 덜 잊는다는 것은 Berres·Erdfelder 2021 메타분석(g = 0.44)으로 받친다.
+# Jenkins & Dallenbach 1924 원문은 열지 못해 '여덟 시간'이라는 말은 쓰지 않는다. 되풀이해 튼다는 것은 Lee·Wilson 2002.
 INK, ASIDE, BLUE, GREEN, RED, MARK = '#000000', '#989898', '#0E86D4', '#008A1E', '#D62900', '#B84540'
 
 def page(p, n):
@@ -112,11 +113,12 @@ text(s, 2.6, 4.2, W - 5.2, 1.0, ['아니면 자는 동안', '기억을 다시 �
 
 # 2) 선 두 개만 있는 장: 한 점에서 갈라진다
 s = page(p, 2)
-text(s, 1.0, 0.7, W - 2.0, 1.5, ['같은 것을 외운 두 사람', [('여덟 시간 뒤', {}), (' 갈라진다', {'color': RED})]], size=34, color=INK, align='c', line=1.3, name='제목 두 줄(색은 낱말 하나)')
+text(s, 1.0, 0.7, W - 2.0, 1.5, ['같은 것을 외운 두 사람', [('자고 난 쪽이', {}), (' 덜 잊는다', {'color': RED})]], size=34, color=INK, align='c', line=1.3, name='제목 두 줄(색은 낱말 하나)')
 rule(s, 2.0, 4.1, 10.6, 3.3, GREEN, 2.5, arrow=True, name='위로 가는 선')
 rule(s, 2.0, 4.1, 10.5, 5.7, RED, 2.5, arrow=True, name='아래로 가는 선')
 text(s, 6.9, 3.05, 3.0, 0.4, '잔 사람', size=16, color=INK, name='선 이름')
 text(s, 6.9, 5.6, 3.0, 0.4, '깨어 있던 사람', size=16, color=INK, name='선 이름')
+text(s, 3.2, 6.5, 8.6, 0.3, '선이 벌어진 폭은 잰 값이 아니다. 방향만 그렸다(Berres·Erdfelder 2021 메타분석, g = 0.44, 치우침을 바로잡으면 0.28)', size=10, color=ASIDE, align='r', name='밝힘')
 
 # 3) 문장 + 괄호 속 혼잣말: 듣는 사람이 속으로 할 말을 먼저 적는다
 s = page(p, 3)
