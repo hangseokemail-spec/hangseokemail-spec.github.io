@@ -25,5 +25,8 @@ with tempfile.TemporaryDirectory() as d:
     ok('Stock은 다른 주소에서 그대로 됨', m.take('stock', '2.2.2.2') == '')
     ok('다시 켜도 센 것이 남음', '앱 공용 몫' in Q.OpenMeter(d).take('bioinfo', '3.3.3.3'))
     ok('등록 안 된 앱은 받지 않음', m.take('nope', '9.9.9.9') != '')
+LIMIT = '{"error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01"}}'
+ok('첫 키가 달 사용 한도에 닿으면 예비 키로 넘김', Q._switch_key(400, LIMIT))
+ok('물음 모양이 틀린 400은 넘기지 않음', not Q._switch_key(400, '{"error":{"message":"max_tokens: required"}}'))
 print('통과' if not bad else f'실패 {bad}')
 sys.exit(1 if bad else 0)
