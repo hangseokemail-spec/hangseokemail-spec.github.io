@@ -4,6 +4,7 @@
   pick.py --get <id> [<id> …]            고른 요소나 틀의 카드 전체와 파일 자리
   pick.py --frames [--field ppt]         작품 한 벌의 틀(색의 짝, 도형, 유지되는 모양, 뼈대) 여섯. 최근 것부터
   pick.py --how [단계] [--field ppt]     전문가가 일하는 방법 여덟(단계: 처음 정하기, 뼈대, 글자, 색, 도형, 그림, 움직임, 고치기, 보여 주기)
+  pick.py --color [--env …] [--image …] [--context …] [--field app]   환경·이미지·맥락에 맞는 색 한 벌 넷
 원본이 나온 때(made.at)가 최근일수록 앞선다: 여섯 달 안 +2, 한 해 안 +1, 그보다 오래됐거나 모르면 0(README 3-1절).
 """
 import argparse, collections, datetime as dt, glob, json, os, re
@@ -89,6 +90,33 @@ def choose(got, n=6, loose=2):
     return out + rest[:min(loose, n - len(out))]
 
 
+def colors(a):
+    """물은 조건에 많이 맞는 순서. 묻지 않은 조건은 따지지 않고, 하나도 안 맞으면 내지 않는다."""
+    ask = {k: getattr(a, k) for k in ('env', 'image', 'context') if getattr(a, k)}
+    p = os.path.join(H, 'color-grid.json')
+    grid = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    cell = grid.get(f'{a.env}×{a.image}×{a.context}') or {}
+    if cell.get('never'):
+        print('쓰지 말 것:', cell['never'][:200])
+    got = []
+    for f in sorted(glob.glob(os.path.join(H, 'colors', '*.json'))):
+        try:
+            c = json.load(open(f, encoding='utf-8'))
+        except (OSError, ValueError):  # 다른 자리가 쓰는 중
+            continue
+        hit = [k for k, v in ask.items() if v in (c.get(k) or [])]
+        if (a.field and c.get('field') not in (a.field, 'all')) or (ask and not hit):
+            continue
+        s = 3 * len(hit) + fresh(c) + 3 * (c.get('id') == cell.get('first')) + (c.get('id') in cell.get('also', []))
+        got.append((s, newest(c), c, [k for k in ask if k not in hit]))
+    names = {'env': '환경', 'image': '이미지', 'context': '맥락'}
+    for s, _, c, miss in sorted(got, key=lambda x: (-x[0], -x[1], x[2]['id']))[:4]:
+        roles = ', '.join(f"{r.get('role')} {r.get('hex')} {r.get('area')}%" for r in c.get('roles', []))
+        print(f"[{c['id']}]{when(c)}{' ※안 맞음: ' + ', '.join(names[m] for m in miss) if miss else ''} {c.get('name', '')[:50]} | {roles[:260]} | 전하는 것: {str(c.get('says', ''))[:110]} | 섞기: {str(c.get('mix', ''))[:120]} | 부딪힘: {str(c.get('clash', ''))[:80]} | 견본 {c.get('sample', '')}")
+    if not got:
+        print('맞는 색 카드가 아직 없음')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('sit', nargs='?')
@@ -97,6 +125,9 @@ def main():
     ap.add_argument('--get', nargs='+')
     ap.add_argument('--frames', action='store_true')
     ap.add_argument('--how', nargs='?', const='')
+    ap.add_argument('--color', action='store_true')
+    for k in ('env', 'image', 'context'):
+        ap.add_argument('--' + k)
     a = ap.parse_args()
     if a.get:
         for c in cards() + cards('frames'):
@@ -118,6 +149,9 @@ def main():
             print(f"[{m['id']}]{when(m)} {m.get('who', '')[:30]} · {m.get('step', '')} | {str(m.get('does', ''))[:200]} | 하지 않는 것: {str(m.get('instead', ''))[:80]} | 해 볼 것: {str(m.get('try', ''))[:90]}")
         if not got:
             print('저장된 방법이 아직 없음')
+        return
+    if a.color:
+        colors(a)
         return
     if not (a.sit and a.con):
         ap.error('상황과 내용을 적으세요(README 4절)')
