@@ -54,12 +54,12 @@
   }
   let rowN = 0;
   function draw(re) {
-    const tb = $('#tb'); if (!tb) return; const h = tb.clientHeight - (slim.matches ? 0 : 32), n = Math.max(3, Math.floor(h / (slim.matches ? 54 : 50))); if (re && n === rowN) return; rowN = n;
+    const tb = $('#tb'); if (!tb) return; const h = tb.clientHeight - (slim.matches ? 0 : 32), n = Math.max(3, Math.floor(h / (slim.matches ? 54 : 50))); const rh = () => tb.style.setProperty('--rh', `${Math.min(slim.matches ? 72 : 66, Math.floor(h / n))}px`); if (re && n === rowN) return rh(); rowN = n;
     const A = scored(), sell = F.side === 'sell', cnt = k => A.filter(r => (sell ? r.holder : r.entry) === k).length, non = IX.rows.filter(r => r.sb == null && inSet(r)).length;
     $('#vf').innerHTML = [['all', '순위', A.length], ...(sell ? [['sell', '파세요', cnt('sell')], ['trim', '일부 줄이세요', cnt('trim')], ['hold', '그대로', cnt('hold')]] : [['buy', '사세요', cnt('buy')], ['wait', '기다리세요', cnt('wait')], ['avoid', '비쌉니다', cnt('avoid')]]), ['none', '보류', non]].map(([k, t, c]) => `<button data-k="${k}" aria-pressed="${F.v === k}">${t} <small>${c}</small></button>`).join('');
     const L = list(), P = Math.max(1, Math.ceil(L.length / n)); F.p = Math.min(F.p, P - 1); const pg = L.slice(F.p * n, F.p * n + n), non1 = F.v === 'none', all = scored();
     if (!pg.some(r => r.t === F.sel)) F.sel = pg[0]?.t;
-    tb.style.setProperty('--rh', `${Math.min(slim.matches ? 72 : 66, Math.floor(h / n))}px`);
+    rh();
     tb.innerHTML = (non1 ? '<div class="hd no"><span></span><span>회사</span><span>점수를 내지 않는 이유</span></div>' : `<div class="hd"><span>순위</span><span>회사</span><span>판정</span><span>${sell ? '팔 점수' : '살 점수'}</span><span class="o r">기대 연수익</span><span class="o r">지금 값</span><span class="o r">살 값</span></div>`)
       + pg.map(r => non1 ? `<button class="row no none" data-t="${esc(r.t)}" aria-current="${r.t === F.sel}"><span></span><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}</small></span><span class="why">${esc(r.r || '')}</span></button>`
         : `<button class="row ${sell ? HC[r.holder] : r.entry}" data-t="${esc(r.t)}" aria-current="${r.t === F.sel}"><span class="no1">${1 + all.filter(x => val(x) > val(r)).length}</span><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${r.w ? ' · ' + esc(r.w) : ''}</small></span><span class="tag">${sell ? HO[r.holder].replace('그대로 두세요', '그대로').replace('일부 ', '') : KO[r.entry]}</span><span class="sc"><i><u style="width:${val(r)}%"></u></i><b>${val(r).toFixed(0)}</b></span><span class="o r">${pc(r.er, 1)}</span><span class="o r">${px(r.price)}</span><span class="o r">${px(r.buy_px)}</span></button>`).join('') || '<p class="none0">여기에 해당하는 회사가 없습니다.</p>';

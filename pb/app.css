@@ -101,3 +101,5 @@ main{display:grid;min-height:0}
 @media(max-width:999px){.side .meter{display:none}}
 @media(max-width:600px){.ex,.tgs .ex{font-size:13px}.ex{padding-bottom:6px}.go .tg{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 62px}.pb small{font-size:11px!important;letter-spacing:-.03em}.tg:not(.go *) .pb small{font-size:12px!important}.apps small{font-size:13px}.split:not(:has(.ans)) .side .mk{display:block}}
 @media(max-width:600px){.apps{grid-template-rows:repeat(3,minmax(90px,auto))}.apps>a{padding:8px 0}}
+/* 휴대폰의 종목 화면은 한 화면에 눌러 담지 않고 쪽 전체를 밀어 본다(아래 칸이 224px만 남아 글이 잘렸다, 12/22) */
+@media(max-width:600px){body:has(.ans,.page:not(.miss)){height:auto;min-height:100dvh}body:has(.ans,.page) :is(main,.split,.body,.page){min-height:0;grid-template-rows:auto}body:has(.ans,.page) .panel{overflow:visible;padding-bottom:24px}}

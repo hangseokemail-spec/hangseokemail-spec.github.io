@@ -1,0 +1,100 @@
+{
+"pb": [
+"/pb/",
+"/pb/#NVDA"
+],
+"ta": [
+"/ta/",
+"/ta/#NVDA"
+],
+"regime": [
+"/regime/"
+],
+"fund": [
+"/fund/",
+"/fund/#nvda"
+],
+"seokonomy": [
+"/seokonomy/"
+],
+"wealth": [
+"/wealth/"
+],
+"brief": [
+"/brief/"
+],
+"desk": [
+"/desk/"
+],
+"chart": [
+"/chart/",
+"/chart/#NVDA"
+],
+"stock": [
+"/stock/",
+"/stock/?only=lab#backtest",
+"/stock/?only=retire#plan"
+],
+"radar": [
+"/radar/v3/"
+],
+"radarco": [
+"/radar/v3/c/MU.html"
+],
+"hub": [
+"/",
+"/market/",
+"/play/",
+"/people/",
+"/library/",
+"/bio/"
+],
+"workroom": [
+"/workroom/",
+"/workroom/house1/"
+],
+"dangol": [
+"/dangol/"
+],
+"hunter": [
+"https://hunter.seoks.app/",
+"/city-monster/"
+],
+"question": [
+"/question/"
+],
+"aiguide": [
+"/ai-guide/"
+],
+"guru13f": [
+"/guru13f/"
+],
+"gyeol": [
+"/gyeol/",
+"/gyeol/modum/"
+],
+"nova": [
+"/nova/"
+],
+"omok": [
+"/omok/"
+],
+"bioinfo": [
+"/bioinfo-manual/"
+],
+"aimanual": [
+"/ai-manual/"
+],
+"art": [
+"/art/www/"
+],
+"beat": [
+"/beat/game/"
+],
+"mongle": [
+"/mongle/client/"
+],
+"gugutop": [
+"/gugutop/client/"
+]
+}
