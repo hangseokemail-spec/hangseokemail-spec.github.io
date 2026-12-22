@@ -321,14 +321,14 @@ def build(out, tickers):
         a, s = o['detail']['numbers'], o.get('scores')
         idx.append([t, o['subject']['name'], D.names().get(t, ('', ''))[1], a['state'], round(a['close'], 2), round(a['chg'] * 100, 2),
                     round(a['need'], 2) if 'need' in a else None, a.get('earliest'), round(a['sell'], 2), a['since_days'], o['inputs'][0]['as_of'],
-                    *([s[k]['value'] for k in ('buy', 'sell')] if s else (None, None)), tag(t), spark(o['chart']['c'], a['sell']), *((lambda g: (g['stage'], g['score'], g['days'], round(g['p'], 3) if 'p' in g else None, bool(g.get('back')), round(g['cut'], 2), round(g['peak'], 2), g['more']) if g else (None,) * 8)(o['detail'].get('trend'))), o['detail'].get('risk', {}).get('rate')])
+                    *([s[k]['value'] for k in ('buy', 'sell')] if s else (None, None)), tag(t), spark(o['chart']['c'], a['sell']), *((lambda g: (g['stage'], g['score'], g['days'], round(g['p'], 3) if 'p' in g else None, bool(g.get('back')), round(g['cut'], 2), round(g['peak'], 2), g['more']) if g else (None,) * 8)(o['detail'].get('trend'))), o['detail'].get('risk', {}).get('rate'), round(o['detail']['vol60'], 4) if 'vol60' in o['detail'] else None])
         with open(os.path.join(out, 't', t + '.json'), 'w', encoding='utf-8') as f:
             json.dump(o, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(out, 'members.json'), 'w', encoding='utf-8') as f:
         json.dump(mem, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as f:
         json.dump(dict(version=R.VERSION, score_version=P.VERSION, asof=asof, made=dt.datetime.now(KST).isoformat(timespec='minutes'), members=mem['source'], stats=STATS, proof=RISK['proof'], risk=dict(cuts=cuts, rates=RISK['rates'], base=RISK['base'], low_year=RISK['low_year'], high_year=RISK['high_year'], what=RISK['what'], start=RISK['start'], end=RISK['end'], text='사는 점수나 불빛이 아니라 이 비율로 급락 위험을 말한다'),
-                       cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof', 'buy', 'hold', 'tag', 'spark', 'stage', 'trend', 'tdays', 'p', 'back', 'cut', 'peak', 'more', 'risk'], market=market(), rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
+                       cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof', 'buy', 'hold', 'tag', 'spark', 'stage', 'trend', 'tdays', 'p', 'back', 'cut', 'peak', 'more', 'risk', 'vol'], market=market(), rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
     keep_log(asof, idx)
     challengers(out)
     print(f'{len(idx)}종목 저장, {len(bad)}종목 제외, 기준일 {asof}', file=sys.stderr)

@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HERE, 'trend', 'frozen.json'), encoding='utf-8') as _f:
     TABLE = json.load(_f)['table']                       # [시장 꺼짐, 켜짐][파는 선에서 고점까지 열 칸] → 새 고점에 먼저 닿은 비율
 SEED, TURN, LOAD, TRIM, HOLD, END = 'seed', 'turn', 'load', 'trim', 'hold', 'end'
-NAME = {SEED: '준비', TURN: '변곡점', LOAD: '싣는 구간', TRIM: '덜어 낼 때', HOLD: '버티는 조정', END: '끝'}
+NAME = {SEED: '준비 중', TURN: '막 오르기 시작', LOAD: '계속 오르는 중', TRIM: '조정 시작', HOLD: '조정 중', END: '추세 끝남'}
 FRESH, CUT, NEW = 20, 5, 10                               # 막 시작한 추세, 덜어 낼 때로 보는 날수, 다시 오름으로 보는 새 고점의 날수
 DEEP = 3                                                  # 조정 = 고점에서 ATR 세 배
 
@@ -121,28 +121,28 @@ PART = {1.: '전부', 2 / 3: '3분의 2', .5: '절반'}
 
 def plan(r, on, need, m):
     """미리 정해 두는 값: [방향, 값, 할 일]. 모두 종가 기준이고 다음 장이 열릴 때 움직인다."""
-    s, full = r['stage'], '계획한 몫을' if on else '계획한 몫의 절반을'
+    s, full = r['stage'], '계획한 금액을 모두' if on else '계획한 금액의 절반만'
     sell = ['down', r['line'], '추세가 끝난 것입니다. 남은 것을 모두 팝니다.']
     gone = ['down', r['line'], '오름세가 깨진 것입니다. 살 생각을 접고 다시 기다립니다.']
     if s == END:
-        return [['up', need, f'오름세가 다시 갖춰지기 시작합니다. 초록불이 켜지면 {full} 삽니다.']]
+        return [['up', need, f'살 조건이 다시 채워지기 시작합니다. "사도 됨"으로 바뀌면 {full} 삽니다.']]
     if s == SEED and need <= r['close'] * 1.0005:
-        return [['up', r['close'], f'값은 갖췄고 평균선이 따라오면 추세가 시작됩니다. 초록불이 켜진 다음 장에 {full} 삽니다.'], gone]
+        return [['up', r['close'], f'가격 조건은 채웠습니다. 평균선까지 따라와 "사도 됨"으로 바뀌면 다음 장에 {full} 삽니다.'], gone]
     if s == SEED:
-        return [['up', need, f'나머지 조건까지 채워지면 추세가 시작됩니다. 초록불이 켜진 다음 장에 {full} 삽니다.'], gone]
+        return [['up', need, f'나머지 조건까지 채워 "사도 됨"으로 바뀌면 다음 장에 {full} 삽니다.'], gone]
     if s in (TRIM, HOLD):
-        return [['up', r['peak'], '조정이 끝난 것입니다. ' + ('덜었던 3분의 1을 되삽니다.' if on else '덜었던 것은 시장이 켜진 뒤에 되삽니다.')], sell]
-    x = [['up', r['ten'], '눌림이 끝나고 다시 오르는 자리입니다. 아직 싣지 않은 몫이 있으면 이때 싣습니다.']] if not r.get('back') and r['ten'] < r['peak'] else []
-    return x + [['down', r['cut'], '조정에 들어선 것입니다. 이익 중이면 3분의 1을 덜고 나머지는 들고 갑니다.'], sell]
+        return [['up', r['peak'], '조정이 끝난 것입니다. ' + ('팔았던 3분의 1을 다시 삽니다.' if on else '팔았던 것은 시장이 상승 추세로 돌아선 뒤에 다시 삽니다.')], sell]
+    x = [['up', r['ten'], '쉬었다가 다시 오르는 자리입니다. 계획보다 덜 샀다면 이때 더 삽니다.']] if not r.get('back') and r['ten'] < r['peak'] else []
+    return x + [['down', r['cut'], '조정에 들어선 것입니다. 이익 중이면 3분의 1을 팔고 나머지는 들고 갑니다.'], sell]
 
 
 def say(r, on, buy):
     """[없는 사람에게, 가진 사람에게]"""
     s, (h, n) = r['stage'], share(r, on, buy)
     if s == SEED:
-        return ['추세가 아직 시작하지 않았습니다. 기다립니다.', '추세가 시작하기 전입니다. 더 싣지 않습니다.']
+        return ['추세가 아직 시작하지 않았습니다. 기다립니다.', '추세가 시작하기 전입니다. 더 사지 않습니다.']
     if s == END:
         return ['추세가 끝나 있습니다. 사지 않습니다.', '추세가 끝났습니다. 팝니다.']
     a = {TURN: '막 시작한 추세입니다', LOAD: '추세가 이어지고 있습니다', TRIM: '조정에 막 들어섰습니다', HOLD: '조정 중이고, 추세는 아직 살아 있습니다'}[s]
-    return [f'{a}. ' + ('오름세 조건이 빠져 새로 사지는 않습니다.' if not n else '계획한 몫을 다 실어도 됩니다.' if n == 1 else f'사더라도 계획한 몫의 {PART[n]}만 싣습니다.'),
+    return [f'{a}. ' + ('오름세 조건이 빠져 새로 사지는 않습니다.' if not n else '계획한 금액을 다 사도 됩니다.' if n == 1 else f'사더라도 계획한 금액의 {PART[n]}만 삽니다.'),
             f'{a}. ' + ('들고 갑니다.' if h == 1 else f'{PART[h]}{"은" if h == .5 else "는"} 들고 {"버팁니다" if s in (TRIM, HOLD) else "갑니다"}.')]
