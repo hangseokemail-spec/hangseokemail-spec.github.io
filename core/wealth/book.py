@@ -731,8 +731,8 @@ def _read_ops(P, p):
 
 
 def pending_accounts(L, data):
-    """화면에서 넣었지만 아직 장부에 안 들어간 보유 변경의 계좌들. 어느 계좌인지 모르면 '*', 못 읽으면 None."""
-    P, out = _paths(data), set()
+    """화면에서 넣었지만 아직 장부에 안 들어간 보유 변경의 {계좌: 넣은 때}. 어느 계좌인지 모르면 '*', 못 읽으면 None."""
+    P, out = _paths(data), {}
     ids = _load(os.path.join(_db(os.path.realpath(L)), 'op_ids.json'), [])
     try:
         for p in (P['ops'], P['ops'] + '.applied', *glob.glob(P['ops'] + '.take-*')):
@@ -743,10 +743,29 @@ def pending_accounts(L, data):
                 rows = [json.loads(z) for z in f if z.strip()]
             for o in rows:
                 if o.get('op') in ('apply', 'import') and not (o.get('oid') and isinstance(ids, list) and o['oid'] in ids):
-                    out.add(str(o.get('account') or '*') if o['op'] == 'apply' else '*')
+                    a = str(o.get('account') or '*') if o['op'] == 'apply' else '*'
+                    out[a] = min(out.get(a) or '9', str(o.get('at') or ''))
+        # 못 넣고 .bad로 빠진 보유 변경 — 다시 넣거나(그 계좌의 더 새 변경이 장부에 생김) .bad에서 지울 때까지 반영 전으로 봄
+        done = {}
+        for c in _jsonl(os.path.join(_db(os.path.realpath(L)), 'changes.jsonl')):
+            for a in (str(c.get('account')), '*'):
+                done[a] = max(done.get(a) or '', str(c.get('ts') or ''))
+        for o in _jsonl(P['ops'] + '.bad'):
+            if o.get('op') in ('apply', 'import') or 'raw' in o:
+                a, at = str(o.get('account') or '*') if o.get('op') == 'apply' else '*', str(o.get('failed_at') or '')
+                if at and _secs(done.get(a)) <= _secs(at):
+                    out[a] = min(out.get(a) or '9', at)
     except (OSError, ValueError, AttributeError):
         return None
     return out
+
+
+def _secs(s):
+    try:
+        d = dt.datetime.fromisoformat(str(s))
+        return (d if d.tzinfo else d.replace(tzinfo=KST)).timestamp()
+    except ValueError:
+        return 0.0
 
 
 def _tagged(P, w):

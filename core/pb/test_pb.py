@@ -368,6 +368,12 @@ class Council(unittest.TestCase):
         self.assertEqual((r['pick'], len(r['seats'])), ('wait', 2))
         self.assertEqual(r['by'], 'chair_top')   # 세 앱이 갈렸으므로
 
+    def test_no_model_when_the_apps_agree(self):
+        d = {**self.d, 'split': []}
+        r = council.hold(STOCK, self.s, d, lambda *a: self.fail('모델을 불렀음'), CFG)
+        self.assertEqual((r['by'], r['skipped'], r['seats']), ('rule', '세 앱의 답이 같음', {}))
+        render.answer(STOCK, self.s, d, r)
+
     def test_other_opinion_is_shown_but_does_not_decide(self):
         r = self.hold(fake('buy'))
         self.assertEqual((r['pick'], r['opinion'], r['by']), ('wait', 'buy', 'chair_top'))
@@ -589,6 +595,27 @@ class EndToEnd(unittest.TestCase):
     def rows(self):
         with open(os.path.join(self.root, 'state', 'answers.jsonl'), encoding='utf-8') as f:
             return [json.loads(x) for x in f]
+
+    def test_same_facts_ask_the_models_once(self):
+        calls, ok = [], fake('wait')
+        self.pb.ask = lambda who, *a: calls.append(who) or ok(who, *a)
+        a, n = self.pb.handle('예시전자 사 말아?'), len(calls)
+        self.assertGreater(n, 0)
+        self.assertEqual((self.pb.handle('예시전자 사 말아?'), len(calls)), (a, n))
+        s = example('technical')
+        s['verdict']['line'] = '바뀐 문장입니다.'
+        self.put(technical=s)
+        self.pb.handle('예시전자 사 말아?')
+        self.assertGreater(len(calls), n)   # 자료가 바뀌면 다시 묻는다
+
+    def test_failed_council_is_asked_again(self):
+        calls = []
+        def bad(who, *a):
+            calls.append(who)
+            raise RuntimeError('막힘')
+        self.pb.ask = bad
+        self.pb.handle('예시전자 사 말아?'); n = len(calls); self.pb.handle('예시전자 사 말아?')
+        self.assertEqual(len(calls), 2 * n)
 
     def test_answer(self):
         seen = []

@@ -306,6 +306,30 @@ def main():
         assert r.returncode != 0 and len(sh) == 3 and '확인 중' in sh[-1], (r.returncode, sh[-1])
         open(spy, 'w').write(ok)
 
+    def crash_and_reread():
+        # 표를 쓰고 상태 저장 전에 멈춤 → 다시 돌아도 같은 표 한 장 · 첫 표 뒤 상태 파일 잠깐 깨짐 → 확인 중 → 풀리면 '앞서 보낸 주문표 그대로'
+        b, out, nd = fresh('crash', start)
+        make_px(b + '/px', '2026-12-24')
+        before = open(out).read()
+        run(b + '/px', '2026-12-25T06:55', out, nd)
+        after = open(out).read()
+        open(out, 'w').write(before)   # 상태 저장 전에 멈춘 것과 같음
+        run(b + '/px', '2026-12-25T07:10', out, nd)
+        sh = sheets(nd)
+        assert len(sh) == 1 and '[전환]' in sh[0], [x[:60] for x in sh]
+        open(out, 'w').write(after)
+        open(out, 'w').write(after[:100])
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', '2026-12-25T07:40', '--px', b + '/px', '--out', out, '--notify-dir', nd],
+                           capture_output=True, text=True)
+        assert r.returncode == 1 and json.load(open(os.path.join(b, 'hold.json')))['확인 중']
+        open(out, 'w').write(after)
+        run(b + '/px', '2026-12-25T08:00', out, nd)
+        sh = sheets(nd)
+        assert len(sh) == 3 and '확인 중' in sh[1] and '앞서 보낸 이 점검일 주문표 그대로' in sh[2], [x[:80] for x in sh]
+        assert not json.load(open(os.path.join(b, 'hold.json')))['확인 중']
+        run(b + '/px', '2026-12-25T08:30', out, nd)
+        assert len(sheets(nd)) == 3
+
     def missed_check():
         # 12/24 점검일 자료가 12/28까지 안 오다 한꺼번에 들어오면 → 지나간 점검일 확인 중
         b, out, nd = fresh('missed', start)
@@ -374,6 +398,15 @@ def main():
         r = subprocess.run(args[:-1] + [b + '/hold_state.json'], capture_output=True, text=True)
         o = json.load(open(b + '/wealth/db/criteria_orders/2026-12-24.json'))
         assert '거둠' in o['뜻'] and o['표'] == [], o
+        # 상태 파일이 깨져 '확인 중'(hold.json)이면 마지막 표를 거둠
+        r = subprocess.run(args, capture_output=True, text=True)   # 정상 state로 다시 만듦
+        assert json.load(open(b + '/wealth/db/criteria_orders/2026-12-24.json'))['표']
+        os.makedirs(b + '/brk', exist_ok=True)
+        open(b + '/brk/state.json', 'w').write('{')
+        json.dump({'확인 중': True, '갈래': 'early', '까닭': '시험', '날': '20261225'}, open(b + '/brk/hold.json', 'w'), ensure_ascii=False)
+        r = subprocess.run(args[:-1] + [b + '/brk/state.json'], capture_output=True, text=True)
+        o = json.load(open(b + '/wealth/db/criteria_orders/2026-12-24.json'))
+        assert '거둠' in o['뜻'] and o['표'] == [], (r.stdout, r.stderr[-300:])
 
     def hold_after_send():
         # 주문표를 보낸 뒤 확인이 막혔다 풀리면 → '확인 중' 한 장, '확인 끝' 한 줄, 주문표 다시 안 보냄
@@ -413,7 +446,7 @@ def main():
         sh = sheets(nd)
         assert len(sh) == 1 and '배당 반영 확인 중' in sh[0] and '[전환]' not in sh[0], sh
 
-    scenes = [('틀릴 조건이 주중에 켜짐 → 한 줄, 주문표에도', trip_midweek), ('자료 깨짐·시험 실패 → 확인 중 → 풀림 한 줄', broken_then_fixed), ('다음 거래일 자료 늦음 → 지난 점검일을 다시 막지 않음', next_day_late), ('첫 점검일 전 자료 늦음 → 조용', before_first_check), ('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('알림 없는 회차·상태·SPY 파일 깨짐', broken_files), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
+    scenes = [('틀릴 조건이 주중에 켜짐 → 한 줄, 주문표에도', trip_midweek), ('자료 깨짐·시험 실패 → 확인 중 → 풀림 한 줄', broken_then_fixed), ('다음 거래일 자료 늦음 → 지난 점검일을 다시 막지 않음', next_day_late), ('첫 점검일 전 자료 늦음 → 조용', before_first_check), ('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('알림 없는 회차·상태·SPY 파일 깨짐', broken_files), ('저장 전 멈춤·상태 잠깐 깨짐 → 표 한 장·확인 끝', crash_and_reread), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
                  ('기준 판과 어긋남 → 확인 중 → 사람 확인 뒤 그 점검일 전환표', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
                  ('한 자산 종가 빠짐 → 확인 중', missing_one), ('하루 50% 튐 → 확인 중', jump), ('장중·조기 마감 직후는 확정 전', intraday),
                  ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음·새 잔고면 다시', ledger_tables)]
