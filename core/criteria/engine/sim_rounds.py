@@ -3,7 +3,7 @@
 
     python3 core/criteria/engine/sim_rounds.py      # 모든 장면 통과면 끝 코드 0
 
-허브 stock/data/px를 /tmp로 복사해 가상 종가(12/21~12/24)를 덧붙이고, judge.py main을 --now·--px·--out·--notify-dir로 부른다.
+얼린 시세(fixtures, 12/18까지)를 /tmp에 풀어 가상 종가(12/21~12/24)를 덧붙이고, judge.py main을 --now·--px·--out·--notify-dir로 부른다.
 실제 state.json·notify/out은 건드리지 않는다. 장면: 정상 · 자료 늦음 → 들어옴 · 한 자산 빠짐 · 하루 50% 튐 · 장중(확정 전) · 주중 회차.
 """
 import datetime as dt
@@ -13,10 +13,10 @@ import os
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-PX = os.path.join(HUB, 'stock', 'data', 'px')
 V2 = os.path.join(HUB, 'core', 'criteria', 'versions', '2026-12-v2.json')
 V1 = os.path.join(HUB, 'core', 'criteria', 'versions', '2026-12-council.json')
 cfg = json.load(open(V2, encoding='utf-8'))['portfolio_v2']
@@ -24,7 +24,11 @@ NAMES = sorted(set(cfg['rotation']['universe'] + cfg['core']['assets'] + ['BIL',
 DAYS = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24']
 sys.path.insert(0, HERE)
 import port_v2 as P  # noqa: E402
-DIV_1222 = {t for t in NAMES if P.div_overdue(t, dt.date(2026, 12, 24))[0]}
+import fixtures as FX  # noqa: E402
+PX = '/tmp/simv2/px0'
+shutil.rmtree(PX, ignore_errors=True)
+FX.unpack(PX)
+DIV_1222 = {t for t in NAMES if P.div_overdue(t, dt.date(2026, 12, 24), PX)[0]}
 
 
 def make_px(root, upto, skip=(), mult=None, drift=None, nodiv=False):
@@ -83,9 +87,9 @@ def fresh(tag, prev_state):
 
 def main():
     os.makedirs('/tmp/simv2', exist_ok=True)
-    # 시작점: 지금 서버와 같은 상태(v2, 12/18 판, 전환 대기)
+    # 시작점: 얼린 12/18 상태(v2, 12/18 판, 전환 대기) — 실제 state.json이 바뀌어도 그대로
     start = '/tmp/simv2/start.json'
-    shutil.copy(os.path.join(HUB, 'core', 'criteria', 'state.json'), start)
+    shutil.copy(FX.STATE, start)
     st0 = json.load(open(start))
     assert st0.get('v') == 2 and st0.get('전환 대기'), '시작 상태가 v2·전환 대기여야 함'
     bad = 0
@@ -210,7 +214,7 @@ def main():
         s = json.load(open(out)); s['기준 판']['판']['held'] = ['XLE', 'XLP', 'USMV']; json.dump(s, open(out, 'w'), ensure_ascii=False)
         add_days(b + '/px', [4, 1, 1, 1])
         for t in NAMES:
-            if t not in DIV_1222 and P.div_overdue(t, dt.date(2026, 12, 31))[0]:
+            if t not in DIV_1222 and P.div_overdue(t, dt.date(2026, 12, 31), PX)[0]:
                 f = os.path.join(b + '/px', f'{t}.json'); x = json.load(open(f))
                 x.setdefault('dv', []).append([20261224, round(x['c'][-1] * 0.004, 4)]); json.dump(x, open(f, 'w'))
         run(b + '/px', '2027-01-01T07:00', out, nd)
@@ -311,12 +315,15 @@ def main():
         sh = sheets(nd)
         assert len(sh) == 1 and '배당 반영 확인 중' in sh[0] and '[전환]' not in sh[0], sh
 
-    for n, f in (('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
+    scenes = [('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
                  ('기준 판과 어긋남 → 확인 중 → 사람 확인 뒤 그 점검일 전환표', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
                  ('한 자산 종가 빠짐 → 확인 중', missing_one), ('하루 50% 튐 → 확인 중', jump), ('장중·조기 마감 직후는 확정 전', intraday),
-                 ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음·새 잔고면 다시', ledger_tables)):
-        check(n, f)
-    print(f'{14 - bad}/14 통과')
+                 ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음·새 잔고면 다시', ledger_tables)]
+    # 장면마다 폴더가 따로라 나란히 돎 — 계좌 표만 '정상' 장면 결과를 읽어 마지막에
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
+        list(ex.map(lambda x: check(*x), [x for x in scenes if x[1] is not ledger_tables]))
+    check(*next(x for x in scenes if x[1] is ledger_tables))
+    print(f'{len(scenes) - bad}/{len(scenes)} 통과')
     return 1 if bad else 0
 
 
