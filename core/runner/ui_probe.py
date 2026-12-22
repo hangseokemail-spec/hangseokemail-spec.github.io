@@ -219,6 +219,8 @@ def run_market(pw, day, out):
         pg.goto(SITE + '/market/', wait_until='load', timeout=45000)
         pg.wait_for_timeout(6000)
         s = shot(pg, out, day, 'market')
+        pg.evaluate("() => { const b = document.querySelector('#subs .sub[data-sub=all]'); if (b) b.click(); }")   # 처음엔 '정보지'만 보인다(12/22) — '모두 보기'로 다 센다
+        pg.wait_for_timeout(800)
         pg.evaluate("() => { const b = document.querySelector('#foldbtn'); if (b && !/접기/.test(b.textContent)) b.click(); }")   # '나머지 N개'로 접힌 카드도 본다
         pg.wait_for_timeout(1500)
         got = pg.evaluate("() => [...document.querySelectorAll('#grid .card')].filter(c => !c.hidden && c.dataset.absent !== '1' && c.offsetWidth).map(c => ({id: c.dataset.sid || c.dataset.id, cls: (c.querySelector('.st') || {}).className || '', st: ((c.querySelector('.st span') || {}).textContent || '').trim(), eb: ((c.querySelector('.eb') || {}).textContent || '').trim()}))")
