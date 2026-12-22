@@ -791,3 +791,7 @@ ul.sh-list{list-style:none;padding-left:0}ul.sh-list .sepa-chip{margin-right:6px
 /* 12/17 디자인 점검: 사다리는 이름만(값은 계획 칸) — 이름표 한 줄이라 높이를 줄임 */
 .ladder .lp.dn em{top:56px}
 .pc-p b{font-size:16px}
+
+/* 누르고 있으면 모든 칸을 꿰뚫는 세로선(app.js #xline) */
+#chart-card{position:relative}#chart,#chart-rsi,#chart-macd,.pane-label{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#xline{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}#xline[hidden]{display:none}#xline .skc-t{--ink:#212529;--soft:#5a6058;--bg:#fff;--line:#dfe2dc}#xline i{position:absolute;width:1.6px;background:#212529}#xline>b{position:absolute;background:rgba(33,37,41,.07)}
