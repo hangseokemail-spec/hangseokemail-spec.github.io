@@ -1367,11 +1367,31 @@ def two_closes():
         os.environ.pop('RUNNER_ROOT') if was is None else os.environ.update(RUNNER_ROOT=was)
         wk is None or os.environ.update(KIWOOM_DATA=wk)
     ok(a['BRK-B'] == {'2026-12-23': 501.0, '2026-12-22': 490.0, '2026-12-21': 480.0} and a['^VIX'] == {'2026-12-23': 21.5} and a['^GSPC'] == {}, f'둘째 원천 읽기 {a}')
-    # S&P500 — SPY 등락으로. 선에서 0.5% 안쪽이면 모름
+    # S&P500 — SPY 등락으로. 선에서 1.5% 안쪽이면 모름
     g = {**F(m + '08:50'), 'alt': a}
     g['bars']['^GSPC'] = [('2026-12-22', 7000.0, None), ('2026-12-23', 7069.0, None)]
     sp = lambda lim: CC.one({'type': 'close', 'ticker': '^GSPC', 'op': '<', 'value': lim}, {}, g)['ok']
     ok((sp(6900), sp(7200), sp(7068), sp(7072)) == (False, True, None, None), '지수는 선에서 떨어져 있을 때만')
+    g['bars']['^GSPC'] = [('2026-12-22', 5000.0, None), ('2026-12-23', 4800.0, None)]; g['alt'] = {**a, 'SPY': {'2026-12-22': 500.0, '2026-12-23': 480.0}}; g['bars']['SPY'] = [('2026-12-22', 500.0, None), ('2026-12-23', 480.0, None)]
+    ok(sp(4775.75) is None, 'SPY와 0.49%p 벌어진 날 틀린 지수 종가 하나로 무효선을 넘기지 않음')
+    # 대세 무효선에 둘째 원천이 없는 지수 — 안 닿았다고 믿지 않음
+    CC.HAND = True
+    try:
+        g = E(m + '08:50', 281, 281); g['stance']['invalid_if'].append({'what': '^IXIC', 'op': '<=', 'value': 20000}); g['bars']['^IXIC'] = [(z, 20010.0, None) for z in dates(60, '2026-12-23')]
+        Y = {**X, 'stance_gate': [STANCE['direction']]}
+        ok(play(Y, E(m + '08:50', 281, 281), live=281.0)[0]['state'] == '발동', '무효선이 멀면 그대로 울림')
+        y, t_, *_ = play(Y, g, live=281.0)
+        ok(y['state'] == AG.NEED and '줄이자' not in t_, f'둘째 원천 없는 무효선은 모름 {y["state"]}')
+        # 화면용 선의 종류가 없거나 방향과 어긋남
+        for c_ in ({'series': 'vix', 'op': '>=', 'value': 20}, {'type': 'zz', 'series': 'fg', 'op': '<', 'value': 20}, {'type': 'price_above', 'series': 'vix', 'op': '<', 'value': 20}):
+            y, t_, *_ = play({**X, 'cond': c_, 'cond_role': 'screen'}, E(m + '08:50', 281, 281), live=281.0)
+            ok(CC.from_cond(c_, 'BBB') is None and '줄이자' not in t_, f'종류를 모르는 화면용 선 {c_}')
+    finally:
+        CC.HAND = False
+    V = lambda n: [{'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 285, 'days': n}]
+    said = lambda txt, n: any('연속' in z for z in CC.lint({**X, 'label': '', 'action': txt, 'verify': V(n)}))
+    ok(said('BBB 종가 285 아래 사흘 연속이면 전부 줄이자', 2) and not said('BBB 종가 285 아래 사흘 연속이면 전부 줄이자', 3) and said('BBB 종가 285 아래 세 거래일 유지면 전부 줄이자', 2)
+       and said('BBB 종가 285 아래 연속이면 전부 줄이자', 2) and not said('BBB 종가 285 아래 2일 연속 50일선 아래면 전부 줄이자', 2), '한글로 적은 날 수도 읽고, 며칠인지 모르는 연속은 막음')
     # 되짚는 날도 둘째가 있어야 — 국내·지수는 둘째가 원래 없어 코드가 닫지도 내지도 않음
     K = {**X, 'release_verify': [{'type': 'close', 'ticker': 'BBB', 'op': '>=', 'value': 300}]}
     f = E('2026-12-25T08:50', 290, 290); f['bars']['BBB'][-2] = ('2026-12-23', 300.1, None); f['alt']['BBB'].pop('2026-12-23')

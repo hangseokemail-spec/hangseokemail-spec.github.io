@@ -160,9 +160,10 @@ def from_cond(c, target):
             sub = [from_cond(x, target) for x in c['conds']]
             return None if not sub or None in sub else {'type': 'all', 'of': sub}
         if str(k) in ('fg', 'a50', 'margin_dd', 'vix'):
-            if ty in ('ma_gap', 'from_high', 'eps_cut', 'price_range'):
+            way = {'price_above': '>', 'price_below': '<', 'indicator': ''}.get(ty)   # 종류가 없거나 모르는 종류면 못 읽는 것
+            op = c.get('op') or {'>': '>=', '<': '<='}.get(way)
+            if way is None or not op or not str(op).startswith(way):   # 방향이 없거나 종류와 어긋남
                 return None
-            op = c.get('op') or {'price_above': '>=', 'price_below': '<='}[ty]   # 방향이 없으면 못 읽는 것
             return {'type': 'close', 'ticker': '^VIX', 'op': op, 'value': c['value']} if k == 'vix' else {'type': 'ind', 'series': k, 'op': op, 'value': c['value']}
         if ty == 'price_above':
             return {'type': 'close', 'ticker': k, 'op': '>=', 'value': c['value']}
@@ -331,7 +332,8 @@ def alt_closes(hub, ps, t, days_back=140):
     return {**{s: got.get(p) or {} for s, p in ps.items()}, 'SPY': got.get('SPY') or {}}
 
 
-SPY_GAP = .005   # SPY와 S&P500의 하루 등락 차이(배당락일 0.3%쯤)보다 넉넉하게 — 선에서 이보다 가까우면 SPY로는 못 가림
+IND_SURE = ('fg', 'dgs10', 'hy', 'margin_dd')   # 발표 기관이 하나뿐이라 그 값을 믿기로 한 지표 — 새 지표는 여기 이름을 적어야 코드가 씀
+SPY_GAP = .015   # SPY와 S&P500의 하루 등락 차이(배당락일에도 0.3%쯤)의 다섯 배 — 선에서 이보다 가까우면 SPY로는 못 가려 모름
 
 
 def _seen(F, k, rows, gap=0.0):
@@ -356,7 +358,7 @@ def by_hand(v, F):
     if ty == 'close':
         us = 'us' if re.fullmatch(r'\^VIX|[A-Z]{1,5}(?:[.-][A-Z])?', k) else None   # 시장을 못 읽었으면 미국 기호 모양만 미국으로(국내 코드가 섞이지 않게)
         return (F.get('market') or {}).get(k, us) != 'us' or k.startswith('^') and k != '^VIX'
-    return ty not in ('any', 'all', 'held', 'not_held', 'released', 'stance', 'ind') or ty == 'ind' and v.get('series') == 'a50'
+    return ty not in ('any', 'all', 'held', 'not_held', 'released', 'stance', 'ind') or ty == 'ind' and v.get('series') not in IND_SURE
 
 
 def hand_why(x, F):
@@ -1113,6 +1115,8 @@ def always(x, F, trs, stale_acc):
                     r = one({'type': 'ind', 'series': key, 'op': c.get('op'), 'value': c.get('value')}, {}, F)   # 무효선은 대세의 것 — 이 트리거의 발표 시각과 무관(하루 이틀 늦는 금리 자료로 멀쩡한 신호가 막히지 않게)
                 else:
                     r = one({'type': 'close', 'ticker': w, 'op': c.get('op'), 'value': c.get('value')}, {}, F)
+                    if HAND and w != '^GSPC' and by_hand({'type': 'close', 'ticker': w}, F) and r['ok'] is False:   # 둘째 원천이 없는 지수 — '안 닿음'을 한 곳만 보고 믿지 않음(12/23 아스트라 22차)
+                        r = {**r, 'ok': None, 'now': f"{r['now']} — 둘째 원천이 없는 무효선, 협의체가 확인"}
                 # 닿음 = 대세를 다시 정해야 함 → 모름(행동하지 않음), 안 닿음 = 통과
                 rows.append({'text': f"대세 무효선 안 닿음 — {r['text']}", 'ok': True if r['ok'] is False else None,
                              'now': r['now'] + ('' if r['ok'] is not True else ' — 닿음, 대세부터 다시'), 'asof': r['asof']})
@@ -1166,6 +1170,9 @@ def verify(x, F, trs=(), stale_acc=()):
     late = ok is None and all(any(w in str(z['now']) for w in LATE) for r in unk for z in _unk(r))
     return {'ok': ok, 'late': late, 'stuck': [r['text'] for r in rows if r.get('stuck')], 'rows': rows, 'at': B.stamp(F['t']), 'left': [f"{r['text']} — {r['now']}" for r in rows if r['ok'] is not True],
             'safe': [SAY_LINT if r['text'].startswith('글과 확인') else '사람이 확인할 조건이 남음' if _free(r) else f"{r['text']} — {r['now']}" for r in rows if r['ok'] is not True]}
+
+
+DAYS_KO = {'이틀': 2, '사흘': 3, '나흘': 4, '닷새': 5, '엿새': 6, '이레': 7, '여드레': 8, '아흐레': 9, '열흘': 10, '(?:두|양) ?거래일': 2, '세 ?거래일': 3, '네 ?거래일': 4, '다섯 ?거래일': 5}
 
 
 def lint(x):
@@ -1251,9 +1258,12 @@ def lint(x):
         if any(not any(norm(v.get('ticker')) == k for v in (px if len(said) < 2 else [v for v in must(items) if v.get('type') in PX])) for k in said):
             bad.append("글에는 '며칠 연속'인 종목이 있는데 그 종목의 종가 조건이 verify에 없음")
         days = min([int(v.get('days') or 1) for v in mine] or [1])
-        want = 2 if re.search(r'이틀|연속', text) else 1
-        for m in re.finditer(r'(\d+) ?(?:거래)?일 ?(?:연속|유지|안착)', text):
-            want = max(want, int(m[1]))
+        said_n = [int(m[1]) for m in re.finditer(r'(\d+) ?(?:거래)?일 ?(?:간 |동안 )?(?:연속|연달아|유지|안착)', text)]
+        said_n += [int(m[1]) for m in re.finditer(r'(?:연속|연달아) ?(\d+) ?(?:거래)?일(?!선| ?이동| ?평균| ?이평)', text)]
+        said_n += [n for w, n in DAYS_KO.items() if re.search(w, text)]
+        want = max(said_n + [2 if re.search(r'연속|연달아', text) else 1])
+        if len([1 for _ in re.finditer(r'연속|연달아', text)]) and not said_n:   # 며칠인지 모르는 '연속'은 어림하지 않음
+            bad.append("글에 '연속'이 있는데 며칠인지 읽지 못함 — '종가 3일 연속'처럼 숫자로 적음")
         if days < want:
             bad.append(f"글에는 '며칠 연속'({want}일)이 있는데 verify의 종가 조건 days가 모자람")
         if re.search(r'상향|하향|추정|EPS', text) and not any(v.get('type') in ('rev', 'eps') and (norm(v.get('ticker')) in own or not own) for v in L_):
