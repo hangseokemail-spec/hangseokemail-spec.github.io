@@ -21,7 +21,7 @@ import data as D      # noqa: E402
 import rules as R     # noqa: E402
 import score as P     # noqa: E402
 import stage as G     # noqa: E402
-from members import members  # noqa: E402
+from members import members, sp500  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 WAIT_DAYS = 20                                      # 다시 볼 기한(거래일)
@@ -414,7 +414,7 @@ def companies():
     """ETF를 뺀 회사 티커. 업종이 있으면 회사이고, 업종이 비어 있으면 이름으로 가린다."""
     with open(os.path.join(D.HUB, 'chart', 'db', 'universe.json'), encoding='utf-8') as f:
         rows = json.load(f)['list']
-    out = {r['t'] for r in rows if r.get('sector')}
+    out = {r['t'] for r in rows if r.get('sector')} | sp500()[0]
     for r in rows:
         if not r.get('sector'):
             try:
@@ -450,7 +450,8 @@ def challengers(out):
 
 def universe():
     with open(os.path.join(D.HUB, 'chart', 'db', 'universe.json'), encoding='utf-8') as f:
-        return [r['t'] for r in json.load(f)['list']]
+        L = [r['t'] for r in json.load(f)['list']]
+    return L + sorted(sp500()[0] - set(L))       # 명부보다 먼저 지수에 새로 든 회사
 
 
 if __name__ == '__main__':
