@@ -212,6 +212,41 @@ class WeekPackTest(unittest.TestCase):
         self.assertTrue(any('마이크론' in str(r['what']) and r['due'] == '2026-12-17' for r in due))
         self.assertTrue(p['questions'] and p['questions'][0]['q'])
 
+    def test_real_card_shape(self):   # 12/22 — 실제 장부 칸 이름(event_id·syms·claim·axis, imp.json cards[id].I)
+        import week_pool as WP
+        tmp = tempfile.mkdtemp()
+        try:
+            day = os.path.join(tmp, 'digest', 'day', '2026-12-10')
+            os.makedirs(day)
+            def put(p, o):
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, 'w', encoding='utf-8') as f:
+                    json.dump(o, f, ensure_ascii=False)
+            cs = [{'event_id': 'cl:x:a', 'syms': ['AAA'], 'claim': '첫째 카드의 긴 주장 문장이다', 'axis': ['ai']},
+                  {'event_id': 'cl:x:b', 'syms': ['BBB'], 'claim': '둘째 카드의 긴 주장 문장이다', 'axis': ['semi']},
+                  {'event_id': 'cl:x:c', 'syms': ['AAA'], 'claim': '셋째 카드는 중요도가 없다', 'axis': []}]
+            put(os.path.join(day, 'am.json'), {'cards': cs})
+            put(os.path.join(day, 'pm.json'), {'cards': cs[:1]})
+            self.assertIn('missing', WP.unseen_cards(tmp, '2026-12-12', ''))   # 중요도가 하나도 없으면 조용히 내지 않음
+            put(os.path.join(day, 'imp.json'), {'cards': {'cl:x:a': {'I': 40.0}, 'cl:x:b': {'I': 90.0}}})
+            r = WP.unseen_cards(tmp, '2026-12-12', 'AAA 이야기')
+            self.assertEqual([(x['tickers'], x['topic'], x['score']) for x in r['unseen']], [(['BBB'], 'semi', 90.0), (['AAA'], 'ai', 40.0), (['AAA'], None, None)])
+            self.assertEqual(len(WP.unseen_cards(tmp, '2026-12-12', '"cl:x:b"')['unseen']), 2)   # 브리프에 실린 카드는 뺌
+            put(os.path.join(tmp, 'reports', 'global', 'index.json'), {'items': {'g1': {'date': '2026-12-10', 'broker': '가', 'kind': '주식', 'tickers': ['AAA']}}})
+            self.assertEqual(WP.global_tags(tmp, '2026-12-12')['houses'], [('가', 1)])
+            put(os.path.join(tmp, 'reports', 'lens', 'day', '2026-12-10.json'), {'changes': [{'ref': 't1', 'line': '강해졌다'}]})
+            self.assertEqual(WP.lens_week(tmp, '2026-12-12')['theses'], {'t1': {'other': 1}})
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_review_keeps_opinion(self):   # 12/22 — 다시 돌아도 석스님 의견을 지우지 않는다
+        import review_v3 as RV
+        b = RV.opinion_block('### 1. 가\n### 2. 나\n')
+        self.assertIs(RV.opinion_filled(b), False)
+        self.assertIs(RV.opinion_filled(b.replace('- 2. ', '- 2. 받음')), True)
+        self.assertIs(RV.opinion_filled(b.replace('- 그 밖에: ', '- 그 밖에: 표를 줄여 줘')), True)
+        self.assertIsNone(RV.opinion_filled('칸이 없는 글'))
+
     def test_ledger_private(self):
         tmp = tempfile.mkdtemp()
         try:
@@ -293,6 +328,7 @@ class WeeklyLockV3Test(unittest.TestCase):
             shutil.copy(os.path.join(ROOT, 'projects.json'), os.path.join(tmp, 'projects.json'))
             os.makedirs(os.path.join(tmp, 'core', 'fusion'))
             WK.ROOT = tmp
+            WK.jsave(os.path.join(tmp, 'core', 'publish', 'gate.json'), {'on': ['seokonomy']})
             d = one()
             for k in ('state', 'locked_at', 'published_at'):
                 d.pop(k, None)
@@ -304,7 +340,10 @@ class WeeklyLockV3Test(unittest.TestCase):
             self.assertEqual(lk['v'], 3)
             self.assertTrue(lk['checks']['ok'])
             self.assertEqual(lk['nums'], d['nums'])   # v3는 numfill을 건너뛴다 — 숫자 그대로
-            self.assertEqual(WK.cmd_release(['--date', '2026-12-12', '--now', '2026-12-13T06:57']), 0)
+            rel = ['--date', '2026-12-12', '--now', '2026-12-13T06:57']
+            self.assertEqual(WK.cmd_release(rel), 3)   # 전략실 허락이 없으면 막힌다(12/20)
+            WK.jsave(os.path.join(tmp, 'core', 'publish', 'ok', 'seokonomy-2026-12-12.json'), {'ok': True, 'by': '전략실 승인기', 'sha': lk['checks']['hold_sha']})
+            self.assertEqual(WK.cmd_release(rel), 0)
             ix = WK.jload(os.path.join(tmp, 'core', 'seokonomy', 'issues', 'index.json'))
             row = ix['issues'][0]
             self.assertEqual((row['headline'], row['v']), (d['title'], 3))

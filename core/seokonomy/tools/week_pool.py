@@ -119,8 +119,8 @@ def lens_week(ledger, sat):
         for r in rows if isinstance(rows, list) else []:
             if not isinstance(r, dict):
                 continue
-            tid = r.get('thesis') or r.get('id') or r.get('t')
-            mv = str(r.get('move') or r.get('dir') or r.get('change') or '')
+            tid = r.get('thesis') or r.get('id') or r.get('t') or r.get('ref')
+            mv = str(r.get('move') or r.get('dir') or r.get('change') or '')   # ref·line 모양은 방향 칸이 없어 건수만(other) — 글에서 방향을 짐작하지 않음(12/22)
             k = 'up' if re.search(r'strong|up|강', mv) else 'down' if re.search(r'weak|down|약', mv) else 'other'
             if tid:
                 cnt[tid][k] += 1
@@ -223,38 +223,47 @@ def global_tags(ledger, sat):
     if not G:
         return {'missing': '글로벌 리서치 목록 없음(비공개 reports/global — 서버에서만)'}
     rows = G.get('items') if isinstance(G, dict) else G
+    rows = list(rows.values()) if isinstance(rows, dict) else rows   # 실제 모양은 {id: 줄}(12/22)
     days = set(week_days(sat))
     wk = [r for r in rows or [] if isinstance(r, dict) and str(r.get('date') or r.get('at') or '')[:10] in days]
-    house = Counter(r.get('house') or r.get('src') or '?' for r in wk)
-    tags = Counter(t for r in wk for t in (r.get('tags') or []))
+    if not wk:
+        return {'missing': f'글로벌 리서치 {len(rows or [])}건 중 그 주 날짜가 하나도 없음(형식 확인 필요)'}
+    house = Counter(r.get('broker') or r.get('house') or r.get('src') or '?' for r in wk)
+    tags = Counter(t for r in wk for t in ([r['kind']] if r.get('kind') else []) + (r.get('tickers') or [])[:3] + (r.get('tags') or []))
     return {'n': len(wk), 'houses': house.most_common(10), 'tags': tags.most_common(12)}
 
 
 def unseen_cards(ledger, sat, btext):
+    """소화 카드 칸 이름은 event_id·syms·claim·axis, 중요도는 imp.json cards[event_id].I(12/22 — 옛 칸 이름을 읽어 빈 줄만 나오던 것)."""
     if not ledger:
         return {'missing': '소화 카드 없음(비공개 digest — 서버에서만)'}
-    cards = []
+    cards, seen = [], set()
     for d in week_days(sat):
-        imp = load(os.path.join(ledger, 'digest', 'day', d, 'imp.json'), {}) or {}
+        imp = (load(os.path.join(ledger, 'digest', 'day', d, 'imp.json'), {}) or {}).get('cards') or {}
         for slot in ('am', 'pm'):
             x = load(os.path.join(ledger, 'digest', 'day', d, f'{slot}.json'), {}) or {}
             for c in x.get('cards') or []:
                 if not isinstance(c, dict):
                     continue
-                cid = c.get('id')
-                score = (imp.get(cid) or {}).get('score') if isinstance(imp.get(cid), dict) else imp.get(cid)
-                cards.append((score or 0, d, c))
+                cid = c.get('event_id') or c.get('id')
+                if cid in seen:
+                    continue
+                if cid:
+                    seen.add(cid)
+                v = imp.get(cid)
+                sc = v.get('I') if isinstance(v, dict) else None
+                cards.append((sc if isinstance(sc, (int, float)) else None, d, c))
     if not cards:
         return {'missing': '소화 카드를 못 읽음(형식 확인 필요)'}
+    if not any(sc is not None for sc, _, _ in cards):
+        return {'missing': f'카드 {len(cards)}장에 중요도(imp.json I)가 하나도 없음(형식 확인 필요)'}
     out = []
-    for sc, d, c in sorted(cards, key=lambda z: -(z[0] if isinstance(z[0], (int, float)) else 0)):
-        ts = c.get('tickers') or []
-        title = str(c.get('title') or c.get('head') or '')
-        if ts and any(t in btext for t in ts):
+    for sc, d, c in sorted(cards, key=lambda z: (z[0] is None, -(z[0] or 0))):   # 중요도 없는 카드는 뒤로(눈금이 다른 score와 섞지 않음)
+        cid, title = str(c.get('event_id') or c.get('id') or ''), str(c.get('claim') or c.get('title') or '')
+        if (cid and re.search(re.escape(cid) + r'(?![A-Za-z0-9_-])', btext)) or (len(title) >= 12 and title[:12] in btext):   # 티커가 나왔다는 것만으로는 '실림'으로 보지 않음
             continue
-        if title and title[:12] in btext:
-            continue
-        out.append({'date': d, 'tickers': ts[:4], 'topic': c.get('topic') or c.get('theme'), 'score': sc})
+        ax = c.get('axis') or c.get('inds') or c.get('thr') or c.get('topic')
+        out.append({'date': d, 'tickers': (c.get('syms') or c.get('tickers') or [])[:4], 'topic': (ax[0] if ax else None) if isinstance(ax, list) else ax, 'score': sc})
         if len(out) >= 12:
             break
     return {'n_cards': len(cards), 'unseen': out}   # 공개판엔 제목·원문 없이 티커·주제·점수만
