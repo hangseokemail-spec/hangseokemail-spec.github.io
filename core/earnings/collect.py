@@ -641,7 +641,7 @@ def main():
             k = f"{c['sym']}|{c['call_date']}"
             if cov.get(k, {}).get('result') == 'ok' or os.path.exists(os.path.join(out, f"{c['call_date']}-{c['sym']}.json")):
                 return False
-            return av_due(c) or (is_new(c) and bool(eq_key) and eq_ready(cov.get(k, {}), c['call_date']))
+            return av_due(c) or ((TODAY - dt.date.fromisoformat(c['call_date'])).days <= 45 and bool(eq_key) and eq_ready(cov.get(k, {}), c['call_date']))
 
         def is_new(c):
             return (TODAY - dt.date.fromisoformat(c['call_date'])).days <= 14
@@ -652,6 +652,8 @@ def main():
             if not tries:
                 return True
             last = dt.date.fromisoformat(tries[-1])
+            if last >= TODAY:      # 밀린 재시도를 하루에 몰아 쓰지 않는다
+                return False
             age = (TODAY - dt.date.fromisoformat(c['call_date'])).days
             if age <= 14 + 14:  # 새 콜: D+1·2·4·7·14
                 n = len(tries)
@@ -688,13 +690,15 @@ def main():
             for c in order:
                 k = f"{c['sym']}|{c['call_date']}"
                 fp = os.path.join(out, f"{c['call_date']}-{c['sym']}.json")
-                if eq_quota.left() <= 0 or not os.path.exists(fp) or cov.get(k, {}).get('main_tried'):
+                if eq_quota.left() <= 0 or not os.path.exists(fp):
                     continue
                 old_doc = jload(fp, {})
                 kind0 = old_doc.get('call_kind') or call_kind_of((old_doc.get('sections') or {}).get('prepared', []))
-                if kind0 == 'earnings':
+                v = cov.setdefault(k, {})
+                # 새 콜은 본 콜이 늦게 올라올 수 있어 간격을 두고 다시(전에는 한 번 비면 영영 안 찾음, 12/23 아스트라 검토). 지난 콜은 한 번만
+                if kind0 == 'earnings' or (v.get('main_tried') and not (is_new(c) and eq_ready({'eq_empty': v['main_tried'], 'eq_at': v.get('main_at')}, c['call_date']))):
                     continue
-                cov.setdefault(k, {})['main_tried'] = TODAY.isoformat()
+                v.update(main_tried=TODAY.isoformat(), main_at=dt.datetime.now(UTC).isoformat(timespec='minutes'))
                 turns, url, res, note, meta = eq_transcript(c['sym'], c['fiscal'], eq_key, eq_quota)
                 log(t=c['sym'], call_date=c['call_date'], fq=c['fiscal'], route='R1b-equibles', url=url, result=res, note='본 콜 찾기 ' + note)
                 if not turns:
