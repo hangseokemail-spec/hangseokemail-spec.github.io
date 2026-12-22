@@ -576,6 +576,15 @@ def write_json(path, obj):
     os.replace(tmp, path)
 
 
+def put_text(path, txt):
+    """알림 글을 숨은 임시 이름(.md가 아님 — 텔레그램 중계가 줍지 않음)에 다 쓴 뒤 바꿔치기(아스트라·페이블 12/22 1)."""
+    d, b = os.path.split(path)
+    tmp = os.path.join(d, f'.{b}.tmp')
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write(txt)
+    os.replace(tmp, path)
+
+
 def hold_path(a):
     """공개 state.json을 쓰는 정식 회차만 hold.json을 씀(가상 회차는 상태 파일 옆)."""
     return HOLDF if a.out == STATE else os.path.join(os.path.dirname(os.path.abspath(a.out)), 'hold.json')
@@ -598,12 +607,12 @@ def clear_hold(a):
         write_json(hold_path(a), {'확인 중': False})
 
 
-def sheet_file(nd, now, key):
+def sheet_file(nd, now, key, dedupe=True):
     """표 파일 이름 = 시각 + 판정 열쇠(판정일·판 지문). 같은 열쇠의 표가 이미 있으면 None — 상태 저장 전에 멈췄다 다시 돌아도 두 번 안 나감(아스트라·페이블 12/22 ①)."""
     import glob as G
     os.makedirs(nd, exist_ok=True)
-    if G.glob(os.path.join(nd, f'*-{key}-기준판-*.md')):
-        return None
+    if dedupe and G.glob(os.path.join(nd, f'*-{key}-기준판-*.md')):
+        return None   # 이름으로 막기는 주문표에만 — '확인 중'·'확인 끝'은 상태로 막음(2)
     return os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-{key}-기준판-주문표.md")
 
 
@@ -617,10 +626,8 @@ def early_hold(a, now, why):
     h0 = read_hold(a)
     if h0 and h0.get('까닭') == why and h0.get('날') == day:
         return
-    f = sheet_file(nd, now, f"오류{day}-{hashlib.sha1(why.encode()).hexdigest()[:8]}")
-    if f:
-        with open(f, 'w', encoding='utf-8') as fh:
-            fh.write(f"[포트 v2] 판정 확인 중 — 아직 사고팔지 마세요\n· {why} — 사람 확인 필요\n확인이 끝나면 다시 알립니다.\n")
+    f = sheet_file(nd, now, f"오류{day}-{hashlib.sha1(why.encode()).hexdigest()[:8]}", dedupe=False)
+    put_text(f, f"[포트 v2] 판정 확인 중 — 아직 사고팔지 마세요\n· {why} — 사람 확인 필요\n확인이 끝나면 다시 알립니다.\n")
     set_hold(a, now, 'early', why, day)
 
 
@@ -631,10 +638,8 @@ def error_hold(a, now, exp, prev0, kind, why):
     key = f'{exp}|{kind}'
     if not nd or a.no_notify or prev0.get('판정 오류') == key:
         return
-    f = sheet_file(nd, now, f"오류{str(exp).replace('-', '')}-{hashlib.sha1(key.encode()).hexdigest()[:8]}")
-    if f:
-        with open(f, 'w', encoding='utf-8') as fh:
-            fh.write(V.hold_sheet(str(exp), [why + ' — 사람 확인 필요'], '확인 뒤') + '\n')
+    f = sheet_file(nd, now, f"오류{str(exp).replace('-', '')}-{hashlib.sha1(key.encode()).hexdigest()[:8]}", dedupe=False)
+    put_text(f, V.hold_sheet(str(exp), [why + ' — 사람 확인 필요'], '확인 뒤') + '\n')
     set_hold(a, now, kind, why, str(exp))
     if prev0:   # 지난 state를 읽지 못했으면 덮어쓰지 않음
         prev0['판정 오류'] = key
@@ -759,6 +764,9 @@ def main():
             got = boards.get(base['asof'])
             if got != base['판']:
                 bad.append(f"{base['asof']} 점검일에 알린 판({base['판']})과 오늘 다시 돌린 그날 판({got})이 다름 — 과거 종가·배당 자료가 바뀐 듯, 사람 확인 필요")
+            snt0 = prev0.get('보낸 점검일') or {}
+            if snt0.get('asof') and snt0['asof'] > s['asof']:
+                bad.append(f"종가 자료가 보낸 점검일({snt0['asof']})보다 앞({s['asof']})으로 되돌아감 — 사람 확인 필요")
             missed = sorted(d for d in boards if base['asof'] < d < s['asof'])
             if missed:
                 bad.append(f"{', '.join(missed[-3:])} 점검일 주문표를 보내지 못한 채 지나감 — 사람 확인 필요")
@@ -773,8 +781,12 @@ def main():
                 cross = T.close_map('us_daily', max_age_h=48)
             except Exception:  # noqa: BLE001
                 cross = {}
-            good, oks2, bad2 = V.verify(cur_doc['portfolio_v2'], s['v2'], now.astimezone(dt.timezone.utc), closed, a.px, cross,
-                                         since=(prev0.get('기준 판') or {}).get('asof'))
+            try:
+                good, oks2, bad2 = V.verify(cur_doc['portfolio_v2'], s['v2'], now.astimezone(dt.timezone.utc), closed, a.px, cross,
+                                             since=(prev0.get('기준 판') or {}).get('asof'))
+            except Exception as e:  # noqa: BLE001 — 확인 코드가 깨져도 말없이 죽지 않고 '확인 중'(4)
+                error_hold(a, now, exp, prev0, 'verify-' + type(e).__name__, f'확인 코드 오류({type(e).__name__}: {str(e)[:120]})')
+                raise
             oks, bad = oks2 + oks, bad2 + bad
         s['v2']['확인'] = {'통과': not bad, '확인': oks, '막음': bad}
         if True:
@@ -873,21 +885,19 @@ def main():
         s['v2'].pop('점검일 판', None)   # 2006년부터 모든 점검일 판 — 대조에만 쓰고 공개 파일에는 싣지 않음
     if trip_new and not a.no_notify and nd:
         os.makedirs(nd, exist_ok=True)
-        with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-틀릴조건.md"), 'w', encoding='utf-8') as f:
-            f.write(f"[포트 v2] {s['asof']} 종가 — 틀릴 조건이 새로 켜짐: {' · '.join(trip_new)}\n주문 아님 — 주간 회의에서 다시 봅니다({V.dd_text(s['v2'])}).\n")
+        put_text(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-틀릴조건.md"),
+                 f"[포트 v2] {s['asof']} 종가 — 틀릴 조건이 새로 켜짐: {' · '.join(trip_new)}\n주문 아님 — 주간 회의에서 다시 봅니다({V.dd_text(s['v2'])}).\n")
     if fixed and not changed and not a.no_notify and nd:
         os.makedirs(nd, exist_ok=True)
         snt = s.get('보낸 점검일') or {}
-        with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-오류풀림.md"), 'w', encoding='utf-8') as f:
-            if snt.get('asof') and snt.get('asof') >= ((prev or {}).get('asof') or '') and snt.get('asof') == s['asof']:
-                f.write(f"[포트 v2] {s['asof']} 종가 판정 확인 끝 — 앞서 보낸 이 점검일 주문표 그대로입니다(다시 보내지 않음). 체결 예정 {s.get('체결일') or ''} 종가.\n")
-            else:
-                f.write(f"[포트 v2] {s['asof']} 종가 판정 확인 끝 — 오류가 풀렸습니다. 새 주문 없음(주문표는 점검일에만).\n")
+        if snt.get('asof') == s['asof']:
+            t2 = f"[포트 v2] {s['asof']} 종가 판정 확인 끝 — 앞서 보낸 이 점검일 주문표 그대로입니다(다시 보내지 않음). 체결 예정 {s.get('체결일') or ''} 종가.\n"
+        else:
+            t2 = f"[포트 v2] {s['asof']} 종가 판정 확인 끝 — 오류가 풀렸습니다. 새 주문 없음(주문표는 점검일에만).\n"
+        put_text(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-오류풀림.md"), t2)
     if changed and not a.no_notify and nd:
         key = f"{s['asof'].replace('-', '')}-{s['sig'][:8]}"
-        if s.get('이미 보냄'):   # 같은 판의 '확인 끝' — 앞서 막힌 까닭마다 한 번
-            key += '-끝' + hashlib.sha1(json.dumps((prev or {}).get('확인 중'), ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:6]
-        f = sheet_file(nd, now, key)
+        f = sheet_file(nd, now, key, dedupe=not (hold or s.get('이미 보냄')))
         if f is None:
             print('같은 판정 열쇠의 표가 이미 있음 — 다시 쓰지 않음')
         elif hold:
@@ -900,7 +910,7 @@ def main():
         else:
             txt = order_sheet(s, prev)
         if f:
-            open(f, 'w', encoding='utf-8').write(txt + '\n')
+            put_text(f, txt + '\n')
             print('주문표', f)
     # 표를 먼저 쓰고 상태는 나중(①) — 그 사이 멈추면 다음 회차가 표를 다시 냄(한 장 더 갈 수는 있어도 안 나가지는 않음)
     if s.get('v') == 2 and changed and not can_send:

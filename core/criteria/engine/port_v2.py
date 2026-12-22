@@ -578,6 +578,8 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, 
         jok = json.load(open(os.path.join(HUB, 'core', 'criteria', 'jump_ok.json'), encoding='utf-8'))
     except (OSError, ValueError):
         jok = {}
+    if not isinstance(jok, dict):
+        jok = {}
     since = dt.date.fromisoformat(since) if isinstance(since, str) else since
     for t in names:
         m, _ = load(t, px)
@@ -664,6 +666,8 @@ def div_check(cfg, s_v2, asof, px=PX):
         okd = json.load(open(os.path.join(HUB, 'core', 'criteria', 'div_ok.json'), encoding='utf-8'))
     except Exception:  # noqa: BLE001
         okd = {}
+    if not isinstance(okd, dict):
+        okd = {}   # 목록 등 다른 모양이면 아무것도 안 푼 것으로(적을 땐 {"DBC": "2026-12-24"})
     late_near, late_far = [], []
     for t, is_near in sorted(cand.items()):
         if okd.get(t) == asof.isoformat():

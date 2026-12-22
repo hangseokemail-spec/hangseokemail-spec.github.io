@@ -58,19 +58,24 @@ def main():
         st = json.load(open(sp, encoding='utf-8'))
     except (OSError, ValueError):
         st = None
-    if (hj.get('확인 중') and hj.get('갈래') != 'judge') or st is None:
-        # 판정 오류·파일 깨짐으로 '확인 중'이 나가 있음 — 마지막으로 보낸 점검일 표를 거둠(아스트라 12/22 ③)
-        day = ((st or {}).get('보낸 점검일') or {}).get('asof')
+    sent = ((st or {}).get('보낸 점검일') or {}).get('asof')
+    back = bool(st and sent and sent > str(st.get('asof') or ''))   # 자료가 보낸 점검일보다 앞으로 되돌아감
+    if hj.get('확인 중') or st is None or (st or {}).get('확인 중') or back:
+        # 어느 갈래든 '확인 중'이 나가 있으면 보낸 점검일 표(와 그날 표)를 거둠(아스트라·페이블 12/22 ③·3)
         fs = sorted(glob.glob(os.path.join(od, '*.json')))
-        path = os.path.join(od, f'{day}.json') if day else (fs[-1] if fs else None)
-        if path and os.path.exists(path):
-            old = json.load(open(path, encoding='utf-8'))
-            if old.get('표'):
-                old.update({'표': [], '뜻': '확인 중 — 이 판정일 표는 거둠, 사고팔지 마세요', '확인 중': hj or '상태 파일을 못 읽음', 'fp': None})
-                json.dump(old, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-                print('확인 중 — 옛 표 거둠', os.path.basename(path))
-                return 0
-        print('확인 중 — 쓰지 않음')
+        days = {d for d in (sent, (st or {}).get('asof')) if d}
+        paths = [os.path.join(od, f'{d}.json') for d in sorted(days)] or fs[-1:]
+        why = hj if hj.get('확인 중') else ((st or {}).get('확인 중') or ('자료가 보낸 점검일보다 앞으로 되돌아감' if back else '상태 파일을 못 읽음'))
+        n = 0
+        for path in paths:
+            if os.path.exists(path):
+                old = json.load(open(path, encoding='utf-8'))
+                if old.get('표') or old.get('fp'):
+                    old.update({'표': [], '뜻': '확인 중 — 이 판정일 표는 거둠, 사고팔지 마세요', '확인 중': why, 'fp': None})
+                    json.dump(old, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+                    print('확인 중 — 옛 표 거둠', os.path.basename(path)); n += 1
+        if not n:
+            print('확인 중 — 쓰지 않음')
         return 0
     hold = json.load(open(os.path.join(db, 'holdings.json'), encoding='utf-8'))
     acc = json.load(open(os.path.join(db, 'accounts.json'), encoding='utf-8'))
