@@ -5412,7 +5412,7 @@
    "est_min": 2,
    "name": "toss-live-probe",
    "cmd": [
-    "python3 core/toss/live_probe.py"
+    "python3 core/toss/live_probe.py --out core/toss/live_probe.json"
    ],
    "commit": {
     "paths": [
