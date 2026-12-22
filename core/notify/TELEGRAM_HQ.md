@@ -22,7 +22,7 @@
 1. 허브·seoks-ledger를 얕게 받고 **seoks-ledger `dispatch/hq/*-telegram-*.md` 중 `- 처리:` 줄이 없는 지시서를 모두** 읽는다(서버는 덧붙인 말 없이 깨운다 — 새 스레드 루틴은 덧붙인 말을 받지 않음, 12/22 400). 하나도 없으면 끝. 여러 장이면 같은 방 글을 묶어 한 답으로 써도 된다.
 2. 판단 — 확신 80 넘으면 묻지 않고 한다.
    - **바로 답**: 사실·상태 확인·짧은 판단. 허브·장부·연결로 찾아 바로 답 한 장.
-   - **나눠 맡김**(A 토큰 아끼기, 스킬 seoks-compute·seoks-ai-link):
+   - **나눠 맡김**(A 토큰 아끼기, 스킬 seoks-compute·seoks-cli-agents):
      - 큰 조사·코드·반복 일 → 계정 B `core/b/inbox/<시각>-telegram-<요지>.md`(틀 `core/b/README.md`)
      - 금융 판단·시황·종목 → 금융 지휘실 `core/signal/finance/inbox/<시각>-telegram-<요지>.md`(급함: 즉시) — 보유 종목이 들면 seoks-ledger `mail/finance/in/`에 두고 허브엔 경로만
      - GPT·제미나이 의견·검색 → `core/agents/tasks/req/<id>.json`(쓰는 법 `core/agents/tasks/README.md`) — 몇 분 뒤 `out/`
