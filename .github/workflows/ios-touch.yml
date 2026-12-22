@@ -1,0 +1,16 @@
+name: 아이패드 터치 시험(임시 가지)
+on:
+  push:
+    branches: [claude/project-thread-8brw62]
+permissions:
+  contents: read
+jobs:
+  touch:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/ios/touch.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: shots, path: shots}
