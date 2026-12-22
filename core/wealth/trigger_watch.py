@@ -938,8 +938,6 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     RULE_ = rule_accounts(L)
 
     def look(x):   # 12/22 — 약속 전부 확인. 문이 닫혀 있으면 다 맞아도 '모름'으로 둔다
-        g = CC.est_log(x, F)
-        x.pop('est_log', None) if g is None else x.update(est_log=g)
         v = look_at(x, F, trs, STALE)
         if v.get('stuck') and x.get('verify'):
             stuck[str(x.get('id'))] = False
@@ -990,9 +988,10 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             return
         grp_ = x.get('fire_group') if st == '발동' else None
         young = str(x.get('fired_at') or '')[:16] > (t - dt.timedelta(days=2)).isoformat()[:16]   # 오래된 묶음은 보낸 기록이 정리됐을 뿐
-        if grp_ and not x.get('fired_say') and not px_stale(x.get('target'), q, t.date()) and stage_of(x, measure(x.get('cond'), x.get('target'), q))[0] == 'back':
+        back_ = bool(grp_) and not px_stale(x.get('target'), q, t.date()) and stage_of(x, measure(x.get('cond'), x.get('target'), q))[0] == 'back'
+        if back_ and not x.get('fired_say'):
             x['stage'] = 'back'   # 지난 회차의 단계가 아니라 지금 값으로 — 되돌아온 장이 혼자 새로 울리지 않게(12/22 아스트라 12차)
-        if grp_ and x.get('stage') != 'back' and LOG_ is not None and young and x.get('fire_id') not in SENT and not B.acked(x, ack) and \
+        if grp_ and not back_ and x.get('stage') != 'back' and LOG_ is not None and young and x.get('fire_id') not in SENT and not B.acked(x, ack) and \
                 {str(y.get('id')) for y in trs if isinstance(y, dict) and y.get('state') == '발동' and y.get('fire_id') == x['fire_id'] and y.get('stage') != 'back' and not B.acked(y, ack)} != set(grp_):
             x['state'] = st = '대기'   # 묶음이 나가기 전에 한 장이 풀리거나 빠지거나 선 밖으로 되돌아오거나 '봤음'이 눌려 묶음 알림이 막힘 — 남은 장은 혼자 다시 울림
             for k in ('fire_id', 'fire_group', 'hold_sig', 'repeated', 'acked'):
@@ -1002,13 +1001,16 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             for k in ('fire_id', 'fire_group', 'fire_sig', 'hold_sig', 'repeated', 'verified', 'acked', 'fired_say'):
                 x.pop(k, None)
         rl = None
+        if st not in ('해제', '만료', '대체됨', '닫음'):
+            g = CC.est_log(x, F)   # 대세로 쉬거나 시세가 묵은 날에도 수집마다 적음 — 빠진 날을 건너 '이어진 두 번'이 되지 않게(12/22 아스트라 13차)
+            x.pop('est_log', None) if g is None else x.update(est_log=g)
         if st in ('대기', GATED, '발동', AG.NEED):
             see_release(x, F)
             rl = CC.released(x, F)
         if st in ('발동', AG.NEED):   # 12/22 울린 뒤에도 회차마다 약속을 다시 확인 — 풀리면 되돌리고, 모르면 할 일로 말하지 않음
             v = look(x)
             if OPEN and x.get('fire_id') and v['ok'] is None and v.get('late'):   # 새 종가를 기다리는 중 — 울린 기록은 그대로, 다시 알림만 쉼
-                x['checked'], x['recheck'] = B.stamp(t), '새 종가를 기다리는 중'
+                x['checked'], x['recheck'] = B.stamp(t), '새 종가나 다음 이익 추정 수집을 기다리는 중'
                 return
             x.pop('recheck', None)
             if v['ok'] is False:

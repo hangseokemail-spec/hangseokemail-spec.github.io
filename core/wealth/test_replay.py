@@ -711,7 +711,7 @@ def third_review():
         ok(not ev_(a_, op_, v_) and ev_(a_, '<=' if op_[0] == '>' else '>=', v_) and ev_(a_, op_, -v_), f'{a_}: 맞으면 통과, 부등호나 부호가 반대면 막음')
     ok(ev_('EPS 5% 이상', '>', 5) and ev_('EPS -5% 초과', '>=', -5) and ev_('하향 5% 초과', '<=', -5) and not ev_('EPS +5%', '>', 5), '초과·이상까지 견줌')
     ok(ev_('EPS 5% 바뀜', '>=', 5) and ev_('상향 5% 이하', '>=', 5) and ev_('하향 +5%', '<=', -5), '방향을 못 읽으면 막음')
-    ok(all(ev_(f'EPS 변화율이 5%{z}', o, 5) for z in ('를 넘지 못', ' 이상이 아니', '를 못 넘', ' 이상 오르지 않') for o in ('>', '<=', '>=')), '부정은 읽지 않고 막음')
+    ok(all(ev_(f'EPS 변화율이 5%{z}', o, 5) for z in ('를 넘지도 못', '를 넘지를 못', '를 넘진 않으', '보다 크지도 않으', '를 넘지 못', ' 이상이 아니', '를 못 넘', ' 이상 오르지 않') for o in ('>', '<=', '>=')), '부정은 읽지 않고 막음')
     # 4 어느 계좌인지 모르는 깨진 입력은 다른 계좌의 변경으로 안 풀림
     w = world([HALF], f); bp_ = book._paths(w[1])['ops'] + '.bad'
     for o in ({'raw': '{깨짐', 'failed_at': '2026-12-23T07:00:00+09:00'}, {'op': 'import', 'failed_at': '2026-12-23T07:00:00+09:00'}):
@@ -1191,8 +1191,37 @@ def est_twice():
         ok(y['state'] == '대기' and '풀렸' in s, f'이틀이면 풀림 {y["state"]} {s}')
         z = {**X, 'est_log': '글'}
         ok(CC.verify(z, E('2026-12-23T12:00', '2026-12-23', 9.4))['ok'] is None and CC.est_log(z, E('2026-12-23T12:00', '2026-12-23', 9.4)), '기록 모양이 틀려도 모름')
-        rl = {**X, 'verify': [X['verify'][1]], 'release_verify': [X['verify'][0]]}
-        ok(CC.released(rl, E('2026-12-23T12:00', '2026-12-23', 9.4))['ok'] is True, '풀림은 하루여도 멈추는 쪽')
+        # 대세로 쉰 날·못 잰 날도 적음 — 빠진 날을 건너 '이어진 두 번'이 되지 않게
+        def days(*vals, x=X, L=None, tmp=None):
+            for (d, cur), sd in vals:
+                f = E(f'{d}T12:00', d, cur or 10.0); f['stance'].update(direction=sd, valid_until='2027-01-31')
+                if cur is None:
+                    f['est']['fail'] = ['BBB']
+                y, s, L, tmp = play(x, f, L=L, tmp=tmp)
+            return y, s, L, tmp
+        XG = {**X, 'stance_gate': ['수비']}
+        y, s, *_ = days((('2026-12-22', 9.4), '수비'), (('2026-12-23', 10.1), '공격'), (('2026-12-24', 9.3), '수비'), x=XG)
+        ok(y['state'] != '발동' and '줄이자' not in s, f'쉬는 날 아님이었으면 이어진 것이 아님 {y.get("est_log")}')
+        y, s, *_ = days((('2026-12-22', 10.1), '수비'), (('2026-12-23', 9.4), '공격'), (('2026-12-24', 9.3), '수비'), x=XG)
+        ok(y['state'] == '발동' and '줄이자' in s, '쉬는 날 이미 맞았으면 하루 더 안 기다림')
+        y, s, *_ = days((('2026-12-22', 9.4), '수비'), (('2026-12-23', None), '수비'), (('2026-12-24', 9.3), '수비'))
+        ok(y['state'] != '발동', '가운데 못 쟀으면 이어진 것이 아님')
+        # 풀림의 추정도 이틀 — 매도 장이 하루 틀린 값으로 닫히지 않게
+        up_ = {'type': 'eps', 'ticker': 'BBB', 'days': 30, 'op': '>=', 'value': 1, 'period': '+1y'}
+        for rl in ([up_], [{'type': 'all', 'of': [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 200}, up_]}]):
+            R = {**X, 'made': '2026-12-22T10:00+09:00', 'release_verify': rl}
+            d1 = [(('2026-12-22', 9.4), '중립'), (('2026-12-23', 9.4), '중립')]
+            y, s, L, tmp = days(*d1, x=R)
+            ok(y['state'] == '발동' and '줄이자' in s, f'울림 {y.get("checks")}')
+            y, s, *_ = days((('2026-12-24', 10.5), '중립'), x=R, L=L, tmp=tmp)
+            ok(y['state'] == '발동' and '풀렸' not in s, f'하루 틀린 추정으로 안 닫힘 {y["state"]} {s}')
+            y, s, *_ = days((('2026-12-25', 9.4), '중립'), (('2026-12-26', 9.4), '중립'), x=R, L=L, tmp=tmp)
+            ok(y['state'] == '발동' and '풀렸' not in s, f'돌아오면 그대로 이어짐 {y["state"]} {y.get("checks")}')
+            y, s, *_ = days((('2026-12-29', 10.5), '중립'), (('2026-12-30', 10.5), '중립'), x=R, L=L, tmp=tmp)
+            ok(y['state'] in ('해제', '대기') and '풀렸' in s, f'이틀이면 풀림 {y["state"]} {s}')
+            y, s, L, tmp = days((('2026-12-22', 10.1), '중립'), (('2026-12-23', 10.5), '중립'), (('2026-12-24', 10.0), '중립'), (('2026-12-25', 10.0), '중립'), x={**R, 'release_verify': [{'type': 'all', 'of': [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 200}, {**up_, 'value': 4}]}]})
+            ok(y['state'] == '대기' and not s, f'울리기 전에도 하루 튄 값으로 안 닫힘 {y["state"]}')
+        ok(None not in [v for d in (y.get('rel_log') or {}).get('days', {}).values() for v in d.values()], f'기다리던 날은 가려지면 채움 {y.get("rel_log")}')
     finally:
         CC.EST_TWICE = False
 

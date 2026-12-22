@@ -419,7 +419,7 @@ def one(v, x, F, floor=None):
         if F.get('_cur'):   # 마지막 거래일 — 앞 회차에 적어 둔 것과 지금 값 가운데 하나라도 맞으면 맞음 — 적어 둔 '아님'은 지금의 '모름'을 덮지 않음(종가만 늦게 온 사이 추정이 뒤집힌 것, 12/22 아스트라 6차)
             c = one(v, x, {**F, '_past': None}, floor)
             return {**c, 'ok': True, 'now': f"{c['now']}(이 거래일에 앞서 잰 기록 맞음)"} if ok is True and c['ok'] is not True else c
-        return {'text': str(ty), 'ok': ok, 'now': NO_LOG if ok is None else '그날 잰 기록', 'asof': None}
+        return {'text': str(ty), 'ok': ok, 'now': '그날 잰 기록' if ok is not None else EST_WAIT if _leaf_id(v) in F['_past'] else NO_LOG, 'asof': None}
     made = made_of(x)
     after = max((z for z in (start_ts(x, F), floor) if z), default=None)
 
@@ -536,13 +536,13 @@ def one(v, x, F, floor=None):
                     else f"{k} {pko} 이익 추정 {int(v['days'])}일 변화 {float(v['value']):g}% {OPKO[v['op']]}")
             E = F['est']
 
-            def twice(text, ok, now):   # 함께 약속한 조건(verify)만 — 풀림은 한 번이라도 닿으면 멈추는 쪽이라 그대로
-                if not EST_TWICE or not x.get('verify'):
+            def twice(text, ok, now):   # 풀림도 같음 — 하루 틀린 값으로 매도 장이 닫히지 않게(12/22 페이블). 기다리는 동안은 울리지도 풀리지도 않음
+                if not EST_TWICE or F.get('_raw'):
                     return out(text, ok, now, E['at'])
                 old = x['est_log'].get(_leaf_id(v)) if isinstance(x.get('est_log'), dict) else None
                 old = old if isinstance(old, dict) else {}
                 old = {d: o for d, o in old.items() if d < E['at'] and (dt.date.fromisoformat(E['at']) - dt.date.fromisoformat(d)).days <= EST_MAX_DAYS + 3}
-                if (old[max(old)] if old else False) is not ok:   # 앞 수집이 없으면 '아님'이었던 것으로
+                if (old[max(old)] if old else False) is not ok:   # 앞 수집이 없으면 '아님'이었던 것으로, 앞 수집에서 못 쟀으면 이어진 것이 아님
                     return out(text, None, f'{now} — {EST_WAIT}', E['at'])
                 return out(text, ok, now, E['at'])
             age = (F['t'].date() - dt.date.fromisoformat(E['at'])).days if E.get('at') else 999
@@ -741,18 +741,18 @@ def _rel_items(x):
 
 
 def est_log(x, F):
-    """verify의 이익 추정 항목마다 수집한 날의 맞음·아님 — one()의 twice가 앞 수집과 견줌. 못 잰 날은 안 적음. 항목이 없으면 None."""
-    ask = [v for v in leaves(x.get('verify')) if v.get('type') in ('rev', 'eps')]
+    """약속·풀림의 이익 추정 항목마다 수집한 날의 맞음·아님(못 잰 수집은 None) — one()의 twice가 앞 수집과 견줌. 항목이 없으면 None."""
+    ask = [v for k in (x.get('verify'), _rel_items(x)) for v in leaves(k) if v.get('type') in ('rev', 'eps')]
     w = from_cond(x.get('cond'), x.get('target'))
     ask += [v for v in leaves([w] if w else []) if v.get('type') in ('rev', 'eps')]
     if not ask:
         return None
-    out_, was = {}, x.get('est_log') if isinstance(x.get('est_log'), dict) else {}
+    out_, was, at = {}, x.get('est_log') if isinstance(x.get('est_log'), dict) else {}, str((F.get('est') or {}).get('at') or '')[:10]
     for v in ask:
-        k, r = _leaf_id(v), one(v, {**x, 'verify': None}, F)
-        row = {d: bool(o) for d, o in (was.get(k) or {}).items()} if isinstance(was.get(k), dict) else {}
-        if r['ok'] is not None:
-            row[str(r['asof'])[:10]] = r['ok']
+        k, r = _leaf_id(v), one(v, x, {**F, '_raw': True})
+        row = {d: o if o is None else bool(o) for d, o in was[k].items()} if isinstance(was.get(k), dict) else {}
+        if at and at <= F['t'].date().isoformat() and (r['ok'] is not None or at not in row):
+            row[at] = r['ok']
         out_[k] = {d: row[d] for d in sorted(row)[-5:]}
     return out_
 
@@ -767,7 +767,11 @@ def rel_log(x, F):
         return None
     old = x.get('rel_log') if isinstance(x.get('rel_log'), dict) and x['rel_log'].get('sig') == rel_sig(x) else {}
     out = {'sig': rel_sig(x), 'days': {k: dict(v) for k, v in (old.get('days') or {}).items()}}
-    got = [(_leaf_id(v), one(v, {**x, 'verify': None}, F)['ok']) for v in ask]
+    got = [(_leaf_id(v), one(v, {**x, 'verify': None}, F)) for v in ask]
+    wait = {k for k, r in got if r['ok'] is None and EST_WAIT in str(r['now'])}   # 추정이 이틀 이어지는지 기다리는 날 — 빈칸(None)으로 두었다가 가려지면 채움
+    got = [(k, r['ok']) for k, r in got]
+    for row in out['days'].values():
+        row.update({k: ok for k, ok in got if ok is not None and k in row and row[k] is None})
     for m in _px_markets(items, F):
         d, final = session(m, F['t'])
         if not final:   # 마감 직후 — 방금 끝난 날의 값인지 전날 값인지 애매하니 적지 않음(다음 회차에 적음)
@@ -776,6 +780,8 @@ def rel_log(x, F):
         for k, ok in got:
             if ok is not None:
                 row[k] = bool(ok or row.get(k))
+            elif k in wait and row.get(k) is not True:
+                row[k] = None
     return out
 
 
@@ -822,8 +828,8 @@ def released(x, F):
         return {'text': '풀림 조건', 'ok': None, 'now': '휴장일 표가 없어 지난 종가를 못 봄', 'asof': None}
     if now['ok'] is False and unk:
         d, why = unk
-        if all(z == IND_LATE for z in why):   # 하루 늦게 나오는 금리 — 들어오면 저절로 가려짐
-            return {'text': now['text'], 'ok': None, 'now': f'{d.month}/{d.day}에 가격은 풀림 조건에 닿았는데 {IND_LATE}', 'asof': now['asof']}
+        if all(z in (IND_LATE, EST_WAIT) for z in why):   # 하루 늦게 나오는 금리·다음 수집을 기다리는 추정 — 들어오면 저절로 가려짐
+            return {'text': now['text'], 'ok': None, 'now': f'{d.month}/{d.day}에 가격은 풀림 조건에 닿았는데 {why[0]}', 'asof': now['asof']}
         if all(z in (NO_LOG, IND_GAP) for z in why):   # 되짚을 수 없음 — 판단을 다시 확인(confirmed_at)하면 그 뒤부터만 봄
             return {'text': now['text'], 'ok': None, 'now': f'{d.month}/{d.day}에 가격은 풀림 조건에 닿았는데 {why[0]} — 판단을 다시 확인', 'asof': now['asof']}
         return {'text': now['text'], 'ok': None, 'now': f'지난 종가 때({d.month}/{d.day}) 닿았는지 못 잼 — 시세·자료 수집 확인', 'asof': now['asof']}
@@ -840,7 +846,7 @@ def act_sig(x):
 def _eps_way(m, after):
     """'추정 하향 5% 이상'·'EPS +5% 이상'·'EPS −5% 이하' → (음수인가, 맞는 부등호들). 못 읽으면 (…, None)."""
     after = re.sub(r'^(를|을|보다)', '', after)
-    if re.match(r'.{0,8}?(지못|지않|지안|지는못|지는않|안넘|못넘|아니|안되|못미)', after):   # '5%를 넘지 못하면' — 부정은 읽지 않고 다시 쓰게
+    if re.match(r'.{0,8}?([지진].{0,2}(못|않|안)|안넘|못넘|아니|안되|못미)', after):   # '5%를 넘지 못하면' — 부정은 읽지 않고 다시 쓰게
         return False, None
     up = lambda flip=False: tuple(z.replace('>', '<') if flip else z for z in (('>=',) if after.startswith('이상') else ('>',) if re.match('넘|초과', after) else ('>', '>=')))
     dn = ('<=',) if after.startswith('이하') else ('<',) if after.startswith('미만') else ('<', '<=')
