@@ -7843,7 +7843,8 @@
     "54 7 * * 2-6",
     "25 18 * * *"
    ],
-   "late_ok_min": 60,
+   "late_ok_min": 300,
+   "late_why": "아침 창(06:00~08:45)에는 발행 작업에 밀릴 수 있어 넉넉히 — 1초 안에 끝나고 늦게 돌아도 결과가 같음",
    "cmd": [
     "python3 core/regime/engine.py run --hub . --out regime"
    ],
