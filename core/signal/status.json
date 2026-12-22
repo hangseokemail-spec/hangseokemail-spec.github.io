@@ -1,32 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T14:06:58+09:00",
+ "updated": "2026-12-22T14:17:45+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261221-2145-nova-사회사람-짝꿍.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T21:45:13+09:00",
-   "again": "2026-12-22T13:48:35+09:00"
-  },
-  "core/signal/hq/inbox/20261221-2200-fin-키서버일원화.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T22:04:28+09:00",
-   "again": "2026-12-22T13:48:35+09:00"
-  },
-  "core/b/inbox/20261221-2240-해석실-night-20261221.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-21T22:46:28+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk71MB28go3P1PjkJHx"
-  },
-  "core/signal/hq/inbox/20261221-2254-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T22:59:18+09:00",
-   "again": "2026-12-21T23:43:53+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvRxis1KXJCtmRpz5h"
-  },
   "core/signal/hq/inbox/20261221-2306-api-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -483,6 +458,31 @@
    "status": "fired",
    "at": "2026-12-22T14:06:58+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5d1yjGgprpKGtFRZ3"
+  },
+  "core/signal/hq/inbox/20261222-1015-b-결과-오퍼스5.6-라.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-22T14:11:57+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNttoxGzGE8Adrxz6Su"
+  },
+  "core/signal/hq/inbox/20261222-1032-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-22T14:11:57+09:00",
+   "not_before": "2026-12-22T14:16:57+09:00",
+   "note": "5분 간격"
+  },
+  "core/b/inbox/20261222-1418-오퍼스5.6-반영뒤-화면확인.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-22T14:13:48+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6sLyQAtsT6nxzyVna"
+  },
+  "core/b/inbox/20261222-1425-오퍼스5.6-다4-아스트라답-적용.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-22T14:17:45+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk97qREFUt8Rzx8FjZF"
   }
  }
 }

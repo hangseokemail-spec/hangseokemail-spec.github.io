@@ -391,9 +391,9 @@ async function deriveKey(id, pw){
   const bits = await crypto.subtle.deriveBits({name: "PBKDF2", salt: enc.encode("dangoljip|" + id.normalize("NFC")), iterations: 150000, hash: "SHA-256"}, base, 256);
   return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
-async function callMember(body){
+async function callMember(body, signal){
   const ep = memberEp(); if (!ep) throw new Error("noep");
-  const r = await fetch(ep, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body)});
+  const r = await fetch(ep, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body), signal});
   return r.json();
 }
 async function loadPublicTaste(){
@@ -409,19 +409,47 @@ function memberPush(){
   if (!MEMBER || !memberEp()) return;
   clearTimeout(memberTimer);
   memberTimer = setTimeout(() => {
-    callMember({type: "save", id: ME.id, key: ME.key, state: slimState(), quizSummary: S.quiz ? S.quiz.summary : ""})
+    // 12/22 다른 기기가 그사이 저장한 별점을 덮지 않게, 올리기 전에 늘 서버 것을 받아 합친다(못 받으면 올리지 않음)
+    const me = ME;
+    memberMerge().then(() => { if (ME !== me) throw new Error("switched"); return callMember({type: "save", id: me.id, key: me.key, state: slimState(), quizSummary: S.quiz ? S.quiz.summary : ""}); })
       .then(j => setSync(j.ok ? `내 기록을 저장했어요. ${new Date().toLocaleTimeString("ko-KR")}` : `저장하지 못했어요. ${j.error || ""}`))
       .catch(() => setSync("저장하지 못했어요. 인터넷 연결을 확인해 주세요."));
   }, 1200);
 }
-async function memberPull(){
-  if (!MEMBER || !memberEp()) return;
-  try {
-    const j = await callMember({type: "login", id: ME.id, key: ME.key});
-    if (!j.ok){ toast(j.error || "로그인 정보가 맞지 않아요. 다시 로그인해 주세요."); return; }
-    if (j.state && (j.state.at || 0) > (S.at || 0)){ S = normState(j.state); store.set(stateKey(), S); setPrefs(); runRound(); renderAll(); }
-    else if (!j.state || (S.at || 0) > (j.state.at || 0)) memberPush();
-  } catch (e) {}
+/* 서버 기록 R을 T에 합친다. 별점·회차·대화는 하나씩 새것으로, 서가 배치는 통째로 더 나중 것으로. 바뀐 수를 돌려준다 */
+function mergeState(T, R){
+  let n = 0; R = R || {};
+  const rs = R.ratings || {};
+  for (const id in rs) if (!T.ratings[id] || (rs[id].at || 0) > (T.ratings[id].at || 0)){ T.ratings[id] = rs[id]; n++; }
+  for (const h of Array.isArray(R.history) ? R.history : []) if (!T.history.some(x => x.id === h.id)){ T.history.push(h); n++; }
+  T.history.sort((a, b) => a.id < b.id ? -1 : 1);
+  const rt = R.talk || {};
+  for (const x of rt.log || []) if (!T.talk.log.some(y => y.at === x.at)){ T.talk.log.push(x); n++; }
+  T.talk.log.sort((a, b) => a.at - b.at); T.talk.log = T.talk.log.slice(-300);
+  for (const x of rt.notes || []){ const me = T.talk.notes.find(y => y.id === x.id); if (!me){ T.talk.notes.push(x); n++; } else if (x.off && !me.off){ me.off = x.off; n++; } }
+  for (const id in rt.works || {}){ const v = rt.works[id], me = T.talk.works[id]; if (!me || (Math.max(v.at || 0, v.off || 0) > Math.max(me.at || 0, me.off || 0))){ T.talk.works[id] = v; n++; } }
+  const rr = R.restored || {};
+  for (const id in rr) if (!T.restored[id]){ T.restored[id] = rr[id]; n++; }
+  return n;
+}
+/* 회원 기록: 위의 것에 더해 첫 질문 답은 나중 것, 서가 배치는 나중에 저장한 쪽 것을 쓴다 */
+function mergeMember(T, R){
+  if (!R) return 0;
+  let n = mergeState(T, R);
+  if (R.quiz && (R.quiz.at || 0) > ((T.quiz && T.quiz.at) || 0)){ T.quiz = R.quiz; n++; }
+  if ((R.at || 0) > (T.at || 0)){ for (const k of ["shown", "bench", "filled", "reset", "expand", "mode", "vf", "explore"]) if (R[k] !== undefined) T[k] = R[k]; T.at = R.at; normState(T); n++; }
+  return n;
+}
+/* 서버 것을 받아 지금 기록(S, 아직 안 열었으면 저장분)에 합친다. 실패하면 던진다 */
+async function memberMerge(){
+  const me = ME, ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+  let j;
+  try { j = await callMember({type: "login", id: me.id, key: me.key}, ctl.signal); } finally { clearTimeout(t); }
+  if (!j.ok) throw Object.assign(new Error("login"), {say: j.error || "로그인 정보가 맞지 않아요. 다시 로그인해 주세요."});
+  if (ME !== me) throw new Error("switched");
+  const T = S || loadState(), n = mergeMember(T, j.state);
+  if (n){ store.set(stateKey(), T); if (S){ setPrefs(); renderAll(); } }
+  return n;
 }
 function setWho(){
   const b = $("#whoBtn"); if (!b) return;
@@ -967,19 +995,7 @@ async function pullState(){
     const res = await fetch(`${ep}?token=${encodeURIComponent(D.sync.token)}`);
     const j = await res.json();
     if (!j.ok){ setSync(`시트에서 불러오지 못했어요. ${j.error || ""}`); return false; }
-    const rs = (j.state && j.state.ratings) || {};
-    let changed = 0;
-    for (const id in rs){ if (!S.ratings[id] || (rs[id].at || 0) > (S.ratings[id].at || 0)){ S.ratings[id] = rs[id]; changed++; } }
-    const rh = (j.state && Array.isArray(j.state.history)) ? j.state.history : [];
-    for (const h of rh){ if (!S.history.some(x => x.id === h.id)){ S.history.push(h); changed++; } }
-    S.history.sort((a, b) => a.id < b.id ? -1 : 1);
-    const rt = (j.state && j.state.talk) || {};
-    for (const x of rt.log || []){ if (!S.talk.log.some(y => y.at === x.at)){ S.talk.log.push(x); changed++; } }
-    S.talk.log.sort((a, b) => a.at - b.at); S.talk.log = S.talk.log.slice(-300);
-    for (const n of rt.notes || []){ const me = S.talk.notes.find(y => y.id === n.id); if (!me){ S.talk.notes.push(n); changed++; } else if (n.off && !me.off){ me.off = n.off; changed++; } }
-    for (const id in rt.works || {}){ const v = rt.works[id], me = S.talk.works[id]; if (!me || (Math.max(v.at || 0, v.off || 0) > Math.max(me.at || 0, me.off || 0))){ S.talk.works[id] = v; changed++; } }
-    const rr = (j.state && j.state.restored) || {};
-    for (const id in rr){ if (!S.restored[id]){ S.restored[id] = rr[id]; changed++; } }
+    const changed = mergeState(S, j.state);
     if (changed){ saveState(); renderAll(); }
     setSync(`구글 시트와 맞췄어요. ${new Date().toLocaleTimeString("ko-KR")}`);
     return true;
@@ -1001,7 +1017,7 @@ function openSettings(){
       <label class="sr" for="aiModel">모델</label>
       <select id="aiModel">${AI_MODELS.map(m => `<option value="${m.id}"${m.id === aiModel() ? " selected" : ""}>${esc(m.name)} — ${esc(m.note)}</option>`).join("")}</select>
       <div class="rate__actions"><button class="pill" type="button" id="saveAi">저장하기</button><button class="pill pill--ghost" type="button" id="testAi">연결 확인</button>${aiKey() ? `<button class="pill pill--ghost" type="button" id="delAi">예전 키 지우기</button>` : ""}</div>
-      <p class="sync-state" id="aiState">${aiKey() ? `예전에 넣어 둔 키(끝자리 ${esc(aiKey().slice(-4))})는 서버 길이 안 될 때만 써요.` : ""}</p>
+      <p class="sync-state" id="aiState">${aiKey() ? `예전에 넣어 둔 키(끝자리 ${esc(aiKey().slice(-4))})는 이제 쓰지 않아요. 지워도 돼요.` : ""}</p>
     </section>
     <section><h3>기록 내려받기</h3><p>별점, 감상평, 보관함 상태를 파일로 저장해 둘 수 있어요.</p><div class="rate__actions"><button class="pill pill--ghost" type="button" id="exportState">파일로 받기</button></div></section>
     <section><h3>계정</h3><p>${OWNER ? "석스님으로 들어와 있어요. 별점은 석스님 서가와 로그인 없이 보는 사람의 서가에 쓰여요." : MEMBER ? `${esc(ME.id)}님으로 들어와 있어요. 별점과 첫 질문 답은 ${esc(ME.id)}님 서가에만 쓰여요.` : "로그인하면 처음 질문 몇 개로 내 취향 서가를 만들 수 있어요."}</p><div class="rate__actions">${canRate() ? `<button class="pill pill--ghost" type="button" id="lockNow">로그아웃</button>` : `<button class="pill" type="button" id="ownerIn">로그인</button>`}${MEMBER ? `<button class="pill pill--ghost" type="button" id="redoQuiz">첫 질문 다시 하기</button>` : ""}</div></section>`;
@@ -1133,44 +1149,10 @@ function aiErr(status, msg){
   return "답을 받지 못했어요." + (msg ? ` (${msg})` : "") + " 인터넷 연결이나 설정의 키·모델을 확인해 주세요.";
 }
 // 질문하기 사용량 한 줄(숫자만, 질문·답 내용 없음) → 서버 /usage. seoks.app에서만. 실패해도 화면은 그대로(주문 O-hq-질문사용량 12/1)
-function seoksUsage(app, feature, model, u) {
-  try {
-    if (location.hostname !== 'seoks.app' || !u) return;
-    const P = { 'claude-fable-5-2': [10, 50, 12.5, 1], 'claude-opus-5-6': [4, 20, 5, 0.2], 'claude-sonnet-5-6': [2, 10, 2.5, 0.1], 'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.01] };
-    const p = P[model] || P['claude-opus-5-6'];
-    const i = u.input_tokens || 0, o = u.output_tokens || 0, cw = u.cache_creation_input_tokens || 0, cr = u.cache_read_input_tokens || 0;
-    const usd = (i * p[0] + o * p[1] + cw * p[2] + cr * p[3]) / 1e6;
-    fetch('https://picker-api.3-34-169-45.sslip.io/usage', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ app, feature, model: String(model || '').slice(0, 40), in: i, out: o, cache_write: cw, cache_read: cr, usd: +usd.toFixed(6) }) }).catch(() => {});
-  } catch (e) { /* 기록 실패는 무시 */ }
-}
 async function callClaude(messages, onText, maxTokens){
   const sv = await viaServer({model: aiModel(), max_tokens: maxTokens || 1500, system: aiSystem(), messages});
   if (sv.j){ const t = (sv.j.content || []).filter(c => c.type === "text").map(c => c.text).join(""); onText(t); return t; }
   throw sv.err;   // 12/22 석스님 "모든앱의 api키는 서버키 계정 a, 계정 b" — 기기 옛 키로 넘기지 않음
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {"content-type": "application/json", "x-api-key": aiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"},
-    body: JSON.stringify({model: aiModel(), max_tokens: maxTokens || 1500, stream: true, system: aiSystem(), messages})
-  });
-  if (!res.ok){ let m = ""; try { const j = await res.json(); m = j.error && j.error.message || ""; } catch(e){} throw {status: res.status, msg: m}; }
-  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "", text = "", usage = {};
-  for (;;){
-    const {value, done} = await rd.read(); if (done) break;
-    buf += dec.decode(value, {stream: true});
-    let i; while ((i = buf.indexOf("\n\n")) >= 0){
-      const ev = buf.slice(0, i); buf = buf.slice(i + 2);
-      const data = ev.split("\n").filter(l => l.startsWith("data:")).map(l => l.slice(5).trim()).join("");
-      if (!data) continue;
-      let j; try { j = JSON.parse(data); } catch(e){ continue; }
-      if (j.type === "message_start") Object.assign(usage, (j.message || {}).usage || {});
-      if (j.type === "message_delta") Object.assign(usage, j.usage || {});
-      if (j.type === "content_block_delta" && j.delta && j.delta.type === "text_delta"){ text += j.delta.text; onText(text); }
-      if (j.type === "error") throw {status: 529, msg: j.error && j.error.message};
-    }
-  }
-  seoksUsage("dangol", "ask", aiModel(), usage);
-  return text;
 }
 const TALK_SIG = {want: "읽고 싶다", skip: "관심 없다", read: "이미 읽었다", liked: "읽고 좋았다", disliked: "읽고 별로였다"};
 function talkVocab(){
@@ -1181,15 +1163,6 @@ async function claudeOnce(model, system, user, maxTokens){
   const sv = await viaServer({model, max_tokens: maxTokens, system, messages: [{role: "user", content: user}]});
   if (sv.j) return (sv.j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
   throw sv.err;   // 12/22 석스님 "모든앱의 api키는 서버키 계정 a, 계정 b" — 기기 옛 키로 넘기지 않음
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {"content-type": "application/json", "x-api-key": aiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"},
-    body: JSON.stringify({model, max_tokens: maxTokens, system, messages: [{role: "user", content: user}]})
-  });
-  if (!res.ok) throw {status: res.status};
-  const j = await res.json();
-  seoksUsage("dangol", "learn", model, j.usage);
-  return (j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
 }
 // 질문·답 한 번을 읽고, 선생님이 직접 말한 취향과 작품 이야기만 뽑는다
 async function talkLearn(q, a){
@@ -1724,7 +1697,7 @@ function start(){
   renderAll();
   if (rec && rec.fresh) toast(`${D.appVersion || "v2.0"}: 새 취향으로 칸마다 10개를 다시 골랐어요.${rec.changed ? ` 서가에 ${rec.changed}개가 새로 올라왔어요.` : ""} 칸마다 '6~10위 펴기'를 누르면 10위까지 보여요.`);
   else if (rec && rec.changed) toast(`이번 주 새 추천으로 ${rec.changed}개를 바꿨어요.`);
-  if (endpoint()) pullState().then(() => { if (rec) pushState(); });
+  if (endpoint()) pullState().then(ok => { if (ok && rec) pushState(); });   // 못 받았으면 낡은 기록을 올리지 않는다
 }
 let signupMode = false;
 function switchAccount(){
@@ -1752,7 +1725,7 @@ $("#ownerForm").addEventListener("submit", async e => {
       if (!j.ok){ $("#lockError").textContent = j.error || "들어가지 못했어요."; return; }
       OWNER = false; MEMBER = true; ME = {id, key};
       if ($("#remember").checked){ store.set(K2.member, ME); seoksKeep().then(k => k && k.set("dangol-member", JSON.stringify(ME))); } else { store.del(K2.member); seoksKeep().then(k => k && k.del("dangol-member")); }
-      if (j.state) store.set("dangol.state.m." + id, normState(j.state));
+      if (j.state){ const mine = normState(store.get(stateKey())); mergeMember(mine, j.state); store.set(stateKey(), mine); }
     }
     pendingOwner = null; $("#owner").close();
     switchAccount();
@@ -1773,8 +1746,10 @@ $("#owner").addEventListener("close", () => { pendingOwner = null; });
   if (saved){ try { await unlockOwner(saved); } catch (e){ if (e.message === "key"){ store.del(K.pass); seoksKeep().then(k => k && k.del("dangol-owner")); } } }
   if (!OWNER){ const m = await kept("dangol-member", K2.member); if (m && m.id && m.key){ ME = m; MEMBER = true; } }
   if (!OWNER && !MEMBER) await loadPublicTaste();
+  // 12/22 회원은 서버 기록과 먼저 합친 뒤 연다 — 옛 순서(열기 → 견주기)는 낡은 기기가 새것으로 보여 서버 별점을 덮었다
+  if (MEMBER){ try { await memberMerge(); } catch (e){ if (e.say) toast(e.say); } }
   start();
-  if (MEMBER) memberPull();
+  if (MEMBER && S.quiz) memberPush();
 })();
 
 </script>

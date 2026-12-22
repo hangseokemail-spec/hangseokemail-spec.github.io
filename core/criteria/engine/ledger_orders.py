@@ -90,7 +90,9 @@ def main():
 def v2_table(st, hold, rule, path, hub, fp=None):
     """포트 v2(12/21~): 점검일마다 원칙 적용 계좌의 '규칙 몫 대 지금 몫' 표. 몫 = 계좌 평가액(수량 × 허브 마지막 종가, 달러) 기준.
     값은 판정일 종가·달러만. 달러 아닌 보유·현금이나 종가 모르는 종목이 있으면 그 계좌 표를 만들지 않음(틀린 수량보다 빈칸).
-    목표 수량은 내림, 지금 수량은 소수점 그대로. 규칙 밖 종목은 목표 0으로 적되 '석스님 판단' 표시."""
+    목표 수량은 내림, 지금 수량은 소수점 그대로. 두 가지로 적음 — '목표 수량'·'차이' = 규칙 밖 종목까지 다 바꿀 때(자금 = 계좌 전체),
+    '목표 수량(규칙 밖 유지)'·'차이(규칙 밖 유지)' = 규칙 밖 종목을 그대로 둘 때(자금 = 전체 − 규칙 밖 평가액).
+    규칙 밖 = 포트 v2가 다루는 자산(축·회전 후보·BIL)이 아닌 것. v2 자산인데 이번 몫이 0이면 규칙 안이라 두 쪽 다 목표 0."""
     v = st['v2']
     if not v.get('점검일') or st.get('확인 중'):
         print('점검일 아님 또는 확인 중 — 쓰지 않음')
@@ -98,6 +100,8 @@ def v2_table(st, hold, rule, path, hub, fp=None):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import port_v2 as V
     w = v['모델 몫']['규칙']
+    pv = json.load(open(os.path.join(hub, 'core', 'criteria', 'current.json'), encoding='utf-8'))['portfolio_v2']
+    managed = set(pv['core']['assets']) | set(pv['rotation']['universe']) | {'BIL'} | set(w)
     asof = dt.date.fromisoformat(st['asof'])
     px = {}
 
@@ -144,16 +148,21 @@ def v2_table(st, hold, rule, path, hub, fp=None):
             continue
         val = {t: n * close(t) for t, n in q.items()}
         tot = sum(val.values()) + usd_cash
+        base = tot - sum(x for t, x in val.items() if t not in managed)   # 규칙 밖을 그대로 둘 때 규칙에 쓸 자금
         rows = []
         for t in sorted(set(w) | set(q)):
             p = close(t)
             r = {'ticker': t, '규칙 몫': round(w.get(t, 0), 4), '지금 몫': round(val.get(t, 0) / tot, 4) if tot else None,
                  '지금 수량': q.get(t, 0), '종가': p, '목표 수량': math.floor(w.get(t, 0) * tot / p)}
             r['차이'] = round(r['목표 수량'] - q.get(t, 0), 4)
-            if t not in w:
+            n2 = math.floor(w.get(t, 0) * base / p) if t in managed else q[t]
+            r['목표 수량(규칙 밖 유지)'], r['차이(규칙 밖 유지)'] = n2, round(n2 - q.get(t, 0), 4)
+            if t not in managed:
                 r['note'] = '규칙 밖 종목 — 석스님 판단(전환 때 한 번에)'
+            elif t not in w:
+                r['note'] = '포트 v2 자산이지만 이번 몫은 0 — 덜기'
             rows.append(r)
-        tb.update({'평가액(달러)': round(tot, 2), 'rows': rows})
+        tb.update({'평가액(달러)': round(tot, 2), '규칙 자금(규칙 밖 유지, 달러)': round(base, 2), 'rows': rows})
         tables.append(tb)
     if v.get('맞춤'):
         mean = '이 점검일은 맞추는 주(권고 또는 v1→v2 전환) — 이 표대로 한 번에 맞춤(A안, 규칙 밖 종목은 석스님 판단)'

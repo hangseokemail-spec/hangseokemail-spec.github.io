@@ -64,6 +64,8 @@
   /* ---------- 한국 시각 ---------- */
   const dayKey = (t) => new Date(t + KST).toISOString().slice(0, 10);
   const at = (key, hm) => Date.parse(`${key}T${hm || '00:00'}:00+09:00`);
+  // 목록의 공개 시각이 날짜만이면 한국 0시로 읽는다(Date.parse는 UTC 0시 = 한국 09:00로 읽어 일요일 07:00 새 호가 두 시간 늦게 떴다)
+  const pubMs = (v) => (/^\d{4}-\d\d-\d\d$/.test(v) ? at(v) : Date.parse(v));
   const wdOf = (key) => new Date(key + 'T00:00:00Z').getUTCDay();
   const hm = (t) => { const d = new Date(t + KST); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
   const fmtDay = (key) => { const [, m, d] = key.split('-').map(Number); return `${m}월 ${d}일(${WD[wdOf(key)]})`; };
@@ -122,7 +124,7 @@
       let list = get(raw, s.list);
       if (!Array.isArray(list)) list = [];
       const now = Date.now(), dk = s.dateKey || 'date';
-      if (s.publishAt) list = list.filter((e) => !e[s.publishAt] || Date.parse(e[s.publishAt]) <= now);
+      if (s.publishAt) list = list.filter((e) => !e[s.publishAt] || pubMs(e[s.publishAt]) <= now);
       const byNo = s.stackBy === 'no'; // 여러 호를 늘어놓을 때는 번호 큰 순(개정판 날짜가 바뀌어도 순서가 그대로)
       list = list.filter((e) => e && e[dk]).sort((a, b) => byNo
         ? (+b.no || 0) - (+a.no || 0) || String(b[dk]).localeCompare(String(a[dk]))
@@ -148,7 +150,7 @@
         svg: s.svg ? get(ctx, s.svg) : null,
         chip: s.chip ? fill(s.chip, ctx) : null,
         count: list.length,
-        publishedAt: s.publishAt && e[s.publishAt] ? Date.parse(e[s.publishAt]) : null,
+        publishedAt: s.publishAt && e[s.publishAt] ? pubMs(e[s.publishAt]) : null,
         link: s.link ? abs(fill(s.link, ctx)) : null,
         // 종이 표지에 그림이 없을 때 그림 자리에 까는 글(부제·본문·아래 줄). 없으면 안 쓴다.
         deck: s.deck ? fill(s.deck, ctx) : null,
@@ -1185,6 +1187,13 @@
     const a = document.getElementById('p-' + p.id);
     if (!a) return;
     if (p.extra) { state.items[p.id] = { key: null, absent: true }; a.dataset.absent = '1'; return; } // 목록을 못 읽으면 첫 장만 알린다
+    const old = state.items[p.id];
+    if (old && !old.failed) { // 앞서 읽은 카드가 있으면 그대로 두고 상태 줄만 알린다(연결이 잠깐 끊긴 것)
+      $('.st', a).className = 'st idle';
+      $('.st span', a).textContent = '연결이 끊겨 앞서 읽은 것을 보여 드려요';
+      console.warn('[가판대]', p.id, err);
+      return;
+    }
     state.items[p.id] = { key: null, failed: true };
     $('.cv', a).replaceWith(buildCover({ ...p, cover: { style: 'plain' } }, { title: p.desc }));
     $('.hl', a).hidden = true;
@@ -1657,9 +1666,16 @@
     }
   }
 
+  function paintEyebrow(now) {
+    const k = dayKey(now), [, m, d] = k.split('-').map(Number), o = state.cfg && state.cfg.owner;
+    $('#eyebrow').textContent = `${m}월 ${d}일 ${WD[wdOf(k)]}요일 · ${greet(now)}${o ? ', ' + o : ''}`;
+  }
+
   async function refresh() {
     const now = Date.now();
     state.last = now;
+    paintEyebrow(now); // 켜 둔 채 날이 바뀌어도 오늘 날짜로
+    let failed = 0;
     memo = new Map();
     state.summaries = await getJSON('summaries.json').catch(() => state.summaries || {});
     await Promise.all(visible().map(async (p) => {
@@ -1667,10 +1683,14 @@
       try {
         if (!ad) throw new Error('모르는 형식: ' + (p.source && p.source.type));
         fillCard(p, await ad(p.source || {}), now);
-      } catch (err) { failCard(p, err); }
+      } catch (err) { failed++; failCard(p, err); }
     }));
     memo = null;
-    $('#checked').textContent = `마지막 확인 ${hm(now)}`;
+    clearTimeout(state.retry);
+    state.tries = failed ? (state.tries || 0) + 1 : 0;
+    if (failed && state.tries <= 3) state.retry = setTimeout(refresh, 60e3); // 하나라도 못 읽었으면 1분 뒤 다시(세 번까지, 그 뒤엔 20분마다)
+    if (!failed || !state.okAt) state.okAt = now;
+    $('#checked').textContent = `마지막 확인 ${hm(state.okAt)}`;
     paintRead();
     if (state.ready) showTab(state.tab); else equalize();
     // 설정 탭에 Claude API 키가 있으면: 요약 없는 새 호·바뀐 앱의 카드 문장을 바로 쓴다(ai.js, 끝나는 대로 카드에 들어감)
@@ -1678,7 +1698,6 @@
   }
 
   async function start() {
-    const now = Date.now(), k = dayKey(now), [, m, d] = k.split('-').map(Number);
     try {
       state.cfg = await getJSON('projects.json');
     } catch (err) {
@@ -1693,7 +1712,7 @@
       if (n < 2) return [p];
       return Array.from({ length: n }, (_, k) => ({ ...p, id: k ? `${p.id}--${k + 1}` : p.id, sid: p.id, extra: k > 0, source: { ...p.source, pick: k } }));
     });
-    $('#eyebrow').textContent = `${m}월 ${d}일 ${WD[wdOf(k)]}요일 · ${greet(now)}${cfg.owner ? ', ' + cfg.owner : ''}`;
+    paintEyebrow(Date.now());
     if (cfg.title) { $('#brand').textContent = cfg.title; document.title = cfg.title; }
     if (cfg.headline) $('#headline').textContent = cfg.headline;
     if (cfg.credit) {
@@ -1741,6 +1760,7 @@
     window.addEventListener('hashchange', () => { const h = fromAddress(); if (h) showTab(h); });
     setInterval(() => { if (!document.hidden) refresh(); }, REFRESH);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - state.last > 5 * 60e3) refresh(); });
+    window.addEventListener('online', () => { state.tries = 0; refresh(); }); // 연결이 돌아오면 바로
     window.addEventListener('pageshow', (e) => { if (e.persisted) paintRead(); }); // 뒤로 가기로 돌아왔을 때
     let rzTimer = 0;
     window.addEventListener('resize', () => { clearTimeout(rzTimer); rzTimer = setTimeout(() => showTab(state.tab), 150); }); // 한 줄 장 수가 바뀌니 접기부터 다시

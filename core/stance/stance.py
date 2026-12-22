@@ -348,6 +348,21 @@ def opened(hub, day):
     return load(sdir(hub, 'open', f'{day}.json'))
 
 
+def _big(mv):
+    return any(isinstance(v, dict) and v.get('chg') is not None and abs(v['chg']) >= BIG for v in (mv or {}).values())
+
+
+def open_mode(hub, P, day, mv, inv, big):
+    """'review'(어제 판단 유지/수정만)는 지수 큰 날이 이틀 연속일 때만 — 오늘 무효 조건·실적 큰 날이 있으면 늘 full(JUDGE 17절).
+    직전 거래일은 그날 협의체 기록(open/<날짜>.json)의 moves로 봄. 기록이 없으면 full."""
+    if inv or big or not _big(mv):
+        return 'full'
+    pday = _prev_session(P, day).isoformat()
+    if not os.path.exists(sdir(hub, 'log', f'{pday}.json')):   # 어제 결정이 있어야 '유지할지'를 물을 수 있음
+        return 'full'
+    return 'review' if _big((opened(hub, pday) or {}).get('moves')) else 'full'
+
+
 def check(hub, t=None, day=None, force=None, dry=False, L=None):
     t = t or now()
     P, LG = _mods(hub)
@@ -396,8 +411,7 @@ def check(hub, t=None, day=None, force=None, dry=False, L=None):
         print(f'대세 협의체 {day}: 열지 않음 — ' + ' · '.join(f"{k} {v['chg']:+.2f}%" if v.get('chg') is not None else f'{k} 없음'
                                                        for k, v in mv.items()))
         return rec
-    prev = sorted(f[-15:-5] for f in glob.glob(sdir(hub, 'open', '20*.json')))
-    rec['mode'] = 'review' if prev and prev[-1] >= (day - dt.timedelta(days=4)).isoformat() and any('%' in w for w in why) else 'full'
+    rec['mode'] = open_mode(hub, P, day, mv, inv, big)
     earn_amc = any(x.get('hour') == 'amc' for x in earn_rows(hub, day))
     dec = t + dt.timedelta(minutes=ASK_MIN)
     if earn_amc:
@@ -580,6 +594,8 @@ def ours_of(hub, day):
     si = load(os.path.join(hub, 'core', 'seokonomy', 'issues', 'index.json'), {}) or {}
     iss = si.get('issues') if isinstance(si, dict) else si
     if isinstance(iss, list) and iss:
+        iss = [x for x in iss if str(x.get('date') or '')[:10] <= (day + dt.timedelta(days=1)).isoformat()]   # 지난 날을 다시 볼 때 뒤 호를 안 읽음
+    if isinstance(iss, list) and iss:
         x = iss[0] if str(iss[0].get('date', '')) >= str(iss[-1].get('date', '')) else iss[-1]
         out['석코노미'] = {'호': x.get('label') or x.get('no'), 'date': x.get('date'), 'summary': x.get('summary')}
     ax = load(os.path.join(hub, 'core', 'thesis', 'axes.json'), {}) or {}
@@ -590,6 +606,13 @@ def ours_of(hub, day):
     rp = load(os.path.join(hub, 'core', 'reports', 'latest.json'), {}) or {}
     if rp:
         out['새 리포트'] = [{'title': r.get('title'), 'firm': r.get('firm') or r.get('broker')} for r in (rp.get('top10') or [])[:5]]
+    st = load(os.path.join(hub, 'core', 'criteria', 'state.json'), {}) or {}
+    v = st.get('v2') or {}
+    if v and str(st.get('asof') or '9999') <= day.isoformat() and not st.get('확인 중'):   # 그날까지의 판만(지난 날을 다시 볼 때 뒤 판을 안 읽음)
+        out['포트 v2(원칙 계좌 기준판)'] = {'판': st.get('criteria'), '판정일': st['asof'], '축 단계': {t: a.get('단계') for t, a in (v.get('축') or {}).items()},
+                                    '국면': v.get('국면'), '틀릴 조건 켜짐': [k for k, x in (v.get('틀릴 조건') or {}).items() if x is True]}
+    else:
+        out['포트 v2(원칙 계좌 기준판)'] = '확인 못 함(그날까지의 판 없음 또는 확인 중)'
     for k in ('브리프', '석코노미', '점선면 논리 카드', '새 리포트'):
         out.setdefault(k, '없음')
     return out
@@ -927,6 +950,7 @@ def apply(hub, L, day, t=None, dry=False):
   ③ 장부 `wealth/stance/{day}/todo.json` = {{"day":"{day}","rows":[{{"account":"계좌 별칭","ticker","from_pct","to_pct","shares","price","why"}}]}} — 계좌 번호·원화 잔고·평가 금액 금지(별칭만). 이 파일이 생기면 서버 stance tick이 텔레그램·앱 푸시로 대세 카드를 본문 그대로 보낸다.
   ④ `python3 core/wealth/judge_lint.py triggers <장부>/wealth/triggers.json` 막음 0.
   ⑤ 보유 종목 상대 강도 안건(17절, 석스님 12/18 05:20) — 장부 `wealth/stance/{day}/relstrength.json`(없으면 `python3 core/wealth/relstrength.py run --ledger <장부> --day {day}`)의 종목마다 원인 셋(회사 소식·업종·시장 요인 성장/가치·금리)을 나누고 산 이유(논리 카드)가 그대로인지 본 뒤 유지·비중 조정·교체(무엇으로) 가운데 하나와 까닭을 같은 파일 `rows[].결론`에 쓴다. 공격 계좌(a1)는 '공격 계좌 기회비용'도 견준다. 이미 걸린 교체 트리거가 있으면 함께 판단(어긋나면 하나로). 비중·교체가 나오면 ③ todo.json 줄로 — 개별 알림은 만들지 않고 대세 카드 한 장에 담는다.
+  ⑥ **원칙 계좌(accounts.json `rule` 참)의 포트 v2 자리(축 SMH·QQQ, 회전 3자리, 빈자리 BIL)는 포트 v2 주문표만 따른다**(헌장 1절 — 기준판이 대세보다 위). ①~③·⑤에서 이 자리를 사고파는 줄을 todo.json에 만들지 않는다. 대세와 어긋나면 허브 `core/criteria/log.jsonl`에 `kind: "부딪침"` 한 줄(판단일·기준판 번호·자산, 같은 것은 한 번만).
 - 지킬 것: 공개 허브·편지에는 종목·비중·계좌를 쓰지 않는다(줄 수만).
 
 ## 막힌 것
