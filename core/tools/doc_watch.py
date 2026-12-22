@@ -17,8 +17,8 @@ HUB = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 KST = dt.timezone(dt.timedelta(hours=9))
 OUT = os.path.join(HUB, 'core', 'ops', 'doc_watch')
-DOC_RE = re.compile(r'(^|/)(CLAUDE|README|AGENTS|GEMINI|CHANNEL|COMPUTE_NOTICE|CONTRACT|PLAN|NOW|RUN[-_][^/]*|[^/]*RUNBOOK[^/]*)\.md$')
-SKIP = ('core/b/', 'core/signal/', 'core/agents/tasks/', 'core/claims/', 'seoks-ledger', '.env')
+DOC_RE = re.compile(r'(^|/)(CLAUDE|GUIDE|SKILL|README|AGENTS|GEMINI|CHANNEL|COMPUTE_NOTICE|CONTRACT|PLAN|NOW|RUN[-_][^/]*|[^/]*RUNBOOK[^/]*)\.md$')
+SKIP = ('core/b/inbox/', 'core/b/results/', 'core/signal/', 'core/agents/tasks/', 'core/claims/', 'seoks-ledger', '.env')
 MAX_DIFF = 60000
 PATH_RE = re.compile(r'`((?:core|brief|radar|stock|chart|desk|wealth|tools|icons)/[A-Za-z0-9_./<>*{}-]+)`')
 
@@ -95,6 +95,15 @@ def missing_paths(docs):
     return bad[:40]
 
 
+def skill_problems():
+    """스킬 원본 점검(core/tools/skill_check.py, 모델 0) — 어긋나도 이 작업을 멈추지 않는다."""
+    try:
+        import skill_check
+        return skill_check.check()
+    except Exception as e:  # noqa: BLE001
+        return [f'skill_check 실패: {type(e).__name__}']
+
+
 def untested(pys):
     out = []
     for f in pys:
@@ -150,6 +159,9 @@ def render(day, docs, res, miss, cost):
          f'바뀐 문서 {len(docs)}개: ' + ', '.join(f'`{d}`' for d in docs), '']
     if miss:
         L += ['## 없는 경로(코드 점검)', ''] + [f"- `{m['file']}` → `{m['path']}`" for m in miss] + ['']
+    sk = skill_problems()
+    if sk:
+        L += ['## 스킬 원본 점검(코드)', ''] + [f'- {x}' for x in sk[:30]] + ['']
     for key, title in (('conflicts', '부딪히는 규칙'), ('tidy', '문서 정리'), ('tests', '테스트 초안')):
         items = res.get(key) or []
         L += [f'## {title} ({len(items)})', '']
@@ -178,7 +190,7 @@ def cmd_run(a):
     user = (f'[바뀐 문서 diff — 지난 {a.hours}시간]\n{diff}\n\n[코드가 찾은 없는 경로]\n{json.dumps(miss, ensure_ascii=False)}\n\n'
             f'[테스트 없는 파이썬(함수 머리)]\n{json.dumps(nt, ensure_ascii=False)}')
     if a.dry:
-        print(f'문서 {len(docs)} · diff {len(diff)}자 · 없는 경로 {len(miss)} · 테스트 없음 {len(nt)}')
+        print(f'문서 {len(docs)} · diff {len(diff)}자 · 없는 경로 {len(miss)} · 테스트 없음 {len(nt)} · 스킬 문제 {len(skill_problems())}')
         return 0
     import claude_api as CA
     m = CA.Meter('hq', 'doc-watch', target=day, bucket='misc')

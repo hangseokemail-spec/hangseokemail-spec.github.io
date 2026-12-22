@@ -5,6 +5,8 @@ description: 석스님 계정 B에서 예약(scheduled task)을 새로 만들거
 
 # 예약에 저장소·푸시 붙이기 — 계정 B 공통 규칙
 
+> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-schedule-attach/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-schedule-attach/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+
 예약은 실행될 때마다 이 대화가 아니라 **빈 클라우드 작업실에서 새로** 시작한다. 그래서 필요한 저장소와 권한을 예약을 만들 때 미리 붙여 둔다. 모든 글은 한국어로만. (2026-12-19 석스님 결정)
 
 ## 1. 알아 둘 것 — 토큰

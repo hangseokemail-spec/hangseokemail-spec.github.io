@@ -3,6 +3,8 @@ name: "grill-me"
 description: "Grill the user relentlessly about a plan, decision, idea or question until shared understanding. Use for 'grill me', '그릴해줘', '질문 재규정', or stress-testing their thinking."
 ---
 
+> 판 2026-12-22 · 원본: 허브 `core/b/skills/grill-me/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.

@@ -5,6 +5,8 @@ description: "석스님이 링크(주소)를 주면 seoks.app 홈페이지(옛 �
 
 # 홈페이지(seoks.app) 등록
 
+> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-hub-register/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-hub-register/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+
 석스님이 주소(와 짧은 설명)를 주면 카드 등록부터 seoks.app 배포·확인까지 끝까지 알아서 한다. 중간에 묻지 않는다(확신 80 미만일 때만 "확신 ○○ — 이유, 제가 고르면 A"로). 모든 글·커밋은 한국어. 저장소 `tools/GUIDE.md`(가판대 지침)가 이 스킬보다 우선한다.
 
 화면은 GitHub Pages가 아니라 **Cloudflare(seoks.app)** 다. 허브에 푸시하면 서버 작업 `deploy-site`가 바뀐 것을 알아채 몇 분 안에 배포한다(7절).

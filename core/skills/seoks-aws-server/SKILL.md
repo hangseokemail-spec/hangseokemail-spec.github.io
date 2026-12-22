@@ -7,6 +7,8 @@ description: "석스님 AWS 서버(Lightsail 이름 Ubuntu-2gb, 옛 gugutop-aws,
 
 # 석스 AWS 서버 올리기·운영 지침
 
+> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-aws-server/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-aws-server/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+
 이 계정의 어느 채팅방이든 이 지침만 보고 바로 서버 작업을 할 수 있게 정리한 문서예요. 답과 보고는 한글로, 석스님께는 "선생님"이라고 불러요.
 
 ## 1. 서버 기본 정보
@@ -19,13 +21,8 @@ description: "석스님 AWS 서버(Lightsail 이름 Ubuntu-2gb, 옛 gugutop-aws,
 | 방화벽 | 22(SSH), 80(구구탑 게임 http), 443(Caddy https) |
 | 도메인 | seoks.app (Cloudflare). 하위 주소는 석스님이 A 레코드 → 3.34.169.45, **프록시 끔**으로 넣음 |
 
-### 올라가 있는 것 (2026-11-28에 적은 예시 — 지금 목록은 허브 `core/runner/ports.md`와 서버에서 확인. 그 뒤 칠교·팔도유람 마블·명화 탐정 서버, Picker 받는 곳, 서버 우편함, 지휘 본부 실행기 /srv/seoks 가 더해짐)
-| 앱 | 주소 | 서버 안 |
-|---|---|---|
-| 구구탑(게임) | https://gugutop.seoks.app , https://3-34-169-45.sslip.io , http://3.34.169.45 | `gugutop.service`(80번), 코드 `/opt/gugutop/app`, 기록 `/opt/gugutop/data` |
-| Nova 질문 서버 | 위 주소의 `/ask` | `nova-ask.service`(127.0.0.1:8787), `/opt/nova-ask` |
-| 블록팡 | https://blockpang.seoks.app , https://blockpang.3-34-169-45.sslip.io | 정적 파일 `/opt/blockpang/www`, `/__deploy/` → 127.0.0.1:18999(이 배포 프로그램은 서버 재시작 후 꺼져 있었음) |
-| 칠교 | https://chilgyo.3-34-169-45.sslip.io | `/opt/chilgyo` |
+### 올라가 있는 것
+앱·포트·서비스 목록은 여기 적지 않아요 — 허브 `core/runner/ports.md`와 서버에서 그때 확인해요.
 
 작업 전에 실제 상태를 꼭 다시 확인해요(다른 채팅방이 바꿨을 수 있음): `sudo cat /etc/caddy/Caddyfile`, `sudo ss -ltnpH`, `ls /opt`.
 
@@ -37,6 +34,8 @@ description: "석스님 AWS 서버(Lightsail 이름 Ubuntu-2gb, 옛 gugutop-aws,
   - 콘솔 페이지가 "Unable to load content"면 몇 초 기다렸다 다시 읽어요.
 - 터미널 요령
   - 터미널을 한 번 클릭하고, 명령을 `type` → `Return` → 기다림 → `zoom`으로 결과를 읽어요. 출력이 길면 `| head`, `| cut -c1-120`, `| fold -w 75`로 줄여요.
+  - 앱 안 브라우저(built-in)에서는 `type`이 안 먹을 수 있어요. 그때는 `key`로 한 글자씩(빈칸 space, 엔터 Return), 한 번에 95토막까지 나눠 보내요. 클립보드 붙여 넣기는 막혀 있어요. 다른 탭을 쓴 뒤에는 터미널을 다시 한 번 클릭해요.
+  - **수십 KB가 넘는 파일은 타이핑하지 않아요.** 묶음(tgz)을 `split -b 3000000 -d`로 3MB씩 나눠 드라이브 AI 폴더 아래 임시 폴더에 올리고(드라이브 업로드는 묻지 않아도 돼요 — 11/29 석스님), 서버에서 조각 id 순서대로 `curl -fsSL "https://drive.usercontent.google.com/download?id=<id>&export=download&confirm=t" >> a.tgz` → `sha256sum`으로 묶음·파일 지문 확인 → 풀기. 끝나면 드라이브 임시 폴더는 휴지통, 서버 `/tmp`는 지워요. 긴 명령도 같은 방법으로 스크립트를 받아 지문을 확인한 뒤 `bash`로 돌려요.
   - **한글 입력이 안 들어가요.** 명령은 영어로만. 한글이 든 파일·커밋 메시지·긴 스크립트는 작업 공간에서 만들고 `gzip|base64`로 바꿔 `echo ... | base64 -d | gunzip | sudo tee 파일`로 넣어요. 넣은 뒤 `sha256sum`으로 원본과 같은지 확인해요.
   - 한글 출력은 네모로 깨져 보이지만 내용은 정상이에요. 필요하면 `sed 's/[^\x00-\x7F]\+/~/g'`로 영어만 남겨 읽어요.
   - ubuntu 사용자는 `/opt/gugutop`에 들어갈 수 없어요 → `sudo -u gugutop -H git -C /opt/gugutop/app ...`, `sudo cat`, `sudo sh -c "grep ... /opt/.../*.js"`(별표는 sudo 셸 안에서 펼쳐지게).
