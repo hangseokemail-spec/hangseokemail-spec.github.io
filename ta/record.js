@@ -15,9 +15,9 @@ const recheckTab = (R, {esc}, wide) => {
   const fresh = `<div><h2>빠졌던 ${F.stocks}곳만 따로 본 새 시험</h2><h3>석 달 안에 20% 넘게 빠진 비율</h3><ul class="bars">${bar('초록불', F.states.buy, 'go')}${bar('노란불', F.states.wait, 'slow')}${bar('빨간불', F.states.avoid, 'stop')}${bar('사는 점수 90점 이상', g(F.score.buy, 90), 'go')}${bar('사는 점수 70점대', g(F.score.buy, 70), 'slow')}${bar('파는 점수 90점 이상', g(F.score.sell, 90), 'stop')}</ul>
   <p class="sub gap">한 번도 본 적 없는 종목에서도 크게 다칠 자리를 갈랐습니다. 신호등은 2018년부터, 점수는 2021년 12월부터입니다. 지금 지수에 든 큰 회사들이라 전체가 덜 빠졌습니다.</p></div>`;
   const row = (l, a, b) => `<tr><td>${l}</td><td>${a}</td><td>${b}</td></tr>`, sg = v => `${v > 0 ? '+' : '−'}${p1(Math.abs(v))}`, X = R.rules;
-  const both = `<div><h2>같은 규칙의 숫자, 전과 후</h2><table><thead><tr><th>크게 빠진 비율</th><th>빠진 자료</th><th>온전한 자료</th></tr></thead><tbody>${row('초록불', p1(L.before.buy), p1(L.after.buy))}${row('빨간불', p1(L.before.avoid), p1(L.after.avoid))}${row('사는 점수 90점 이상', p1(g(C.before.buy, 90)), p1(g(C.after.buy, 90)))}${row('파는 점수 90점 이상', p1(g(C.before.sell, 90)), p1(g(C.after.sell, 90)))}</tbody></table>
-  <table class="gap"><thead><tr><th>졸업 시험, 1년 초과 수익</th><th>빠진 자료</th><th>온전한 자료</th></tr></thead><tbody>${['지금 챔피언', '열 규칙 연합', '예심 1등'].map(k => row(k === '지금 챔피언' ? '지금 점수 상위' : k, sg(X.before[k].ex[0]), sg(X.after[k].ex[0]))).join('')}</tbody></table></div>`;
-  const end = `<p class="plain"><b>결론은 그대로입니다.</b> 크게 다칠 자리를 피하는 힘은 다시 확인됐고, 더 오를 종목을 고르는 힘은 도전자들도 이번에 다시 떨어졌습니다. 시험에 쓴 자료에 S&P 500의 334곳이 빠져 있던 것을 찾아 12월 22일에 다시 쟀습니다.</p>`;
+  const both = `<div><h2>같은 규칙의 숫자, 전과 후</h2><table><thead><tr><th>크게 빠진 비율</th><th>빠진 자료</th><th>채운 자료</th></tr></thead><tbody>${row('초록불', p1(L.before.buy), p1(L.after.buy))}${row('빨간불', p1(L.before.avoid), p1(L.after.avoid))}${row('사는 점수 90점 이상', p1(g(C.before.buy, 90)), p1(g(C.after.buy, 90)))}${row('파는 점수 90점 이상', p1(g(C.before.sell, 90)), p1(g(C.after.sell, 90)))}</tbody></table>
+  <table class="gap"><thead><tr><th>졸업 시험, 1년 초과 수익</th><th>빠진 자료</th><th>채운 자료</th></tr></thead><tbody>${['지금 챔피언', '열 규칙 연합', '예심 1등'].map(k => row(k === '지금 챔피언' ? '지금 점수 상위' : k, sg(X.before[k].ex[0]), sg(X.after[k].ex[0]))).join('')}</tbody></table></div>`;
+  const end = `<p class="plain"><b>결론은 그대로입니다.</b> 크게 다칠 자리를 피하는 힘은 다시 확인됐고, 더 오를 종목을 고르는 힘은 도전자들도 이번에 다시 떨어졌습니다. 시험에 쓴 자료에 S&P 500의 334곳이 빠져 있던 것을 찾아 12월 22일에 다시 쟀습니다. 다만 그사이 망하거나 인수된 회사의 자료는 아직 없어, 크게 빠진 비율이 실제보다 낮게 나왔을 수 있습니다.</p>`;
   return wide ? [['다시 확인', `<div class="two">${fresh}${both}</div>${end}`]] : [['다시 확인', fresh + end], ['전과 후', both]];
 };
 const record = (S, {sgn, p0, esc}, IX) => {
