@@ -40,6 +40,9 @@ def main(out, public=False):
             if sc: SC[t] = sc; until.append(sig['valid_until']); asof.append(sig['data_as_of']); LR.append(dict(ticker=t, name=o['name'], status='ok', entry=o['entry'], holder=o['holder'], label=sig['verdict']['label'], line=sig['verdict']['line'], price=round(o['price'], 2)))
         if t not in SC: LR.append(dict(ticker=t, name=o['name'], status='partial' if o['status'] == 'partial' else 'unsupported', reason=o.get('reason') or '값을 잴 수 없어 판정하지 않았습니다'))
         b = r4(b); b |= dict(er=round(o['er'], 6)) if o.get('er') is not None else {}; I.append(b)
+    for t in sorted(set(sets['sp500']) - set(T)):   # 명단에는 있으나 공시에서 분기 매출을 읽지 못한 회사도 까닭과 함께 보인다
+        q = pool.profile().get(t) or {}; r = '리츠는 이 방법으로 값을 재지 않습니다' if 'REIT' in (q.get('industry') or '') else '공시에서 분기 매출을 자동으로 읽을 수 없습니다'; n = engine.NAMES['name'].get(t) or q.get('name_ko') or q.get('name') or t
+        I.append(dict(t=t, n=n, e=q.get('name'), w=q.get('industry_ko'), s=q.get('sector'), st='unsupported', r=r)); LR.append(dict(ticker=t, name=n, status='unsupported', reason=r))
     score.rank(SC); now = dt.datetime.now(report.KST).replace(microsecond=0).isoformat()
     for r in LR:
         if r['ticker'] in SC: r['scores'] = score.public(SC[r['ticker']])

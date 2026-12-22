@@ -23,7 +23,7 @@ def pack(j, old=None):
     t = j['t']; sec.raw = lambda _: j; sec.px.cache_clear(); R = sec.base(t); p = sec.px(t)
     if not R or not p: return None
     today = j['at'][:10]; last = max(D(today) - dt.timedelta(days=1), D(p['d'][-1]) - dt.timedelta(days=4))   # 이번 주 값은 받은 날 전날 종가로 본다
-    d, c = months([(min(a, last.isoformat()), b) for a, b in zip(p['d'], p['c'])]); b = basis.snap(j['facts'], today)
+    d, c = months([(min(a, last.isoformat()), b) for a, b in zip(p['d'], p['c'])]); b = basis.snap(j['facts'], today) if int(j.get('sic') or 0) not in (6021, 6022) else None   # 은행은 매출 항목이 수수료뿐인 경우가 있어 맞춰 보지 않는다
     if len(R) < 5 or R[-1]['end'] < (D(today) - dt.timedelta(days=400)).isoformat(): return None
     return dict(t=t, cik=j['cik'], sic=j.get('sic'), at=today, cols=COLS, rows=[[r.get(k) for k in COLS] for r in R[-KEEP:]], b=b and dict(b, at=today), px=dict(d=d, c=c, sh=[list(x) for x in p['sh']][-KEEP:]))
 
@@ -59,6 +59,10 @@ def prices(T):
 def update(limit):
     have = {t: json.load(open(f'{pool.EXTRA}/{t}.json')) for t in want() if os.path.exists(f'{pool.EXTRA}/{t}.json')}; today = dt.date.today(); T = want(); err = []; got = 0; probe = {}
     due = [t for t in T if t not in have or (today - D(have[t]['rows'][-1][0])).days >= DUE and (today - D(have[t].get('tried') or have[t]['at'])).days >= AGAIN]
+    def fee(x):   # 수수료만 매출로 잡힌 은행
+        r = x['rows'][-1]; g = lambda k: r[x['cols'].index(k)] or 0
+        return int(x.get('sic') or 0) in (6021, 6022) and g('rev') < 1.4 * g('ni')
+    due = list(dict.fromkeys(due + [t for t in T if t in have and fee(have[t])]))
     due.sort(key=lambda t: have[t].get('tried') or have[t]['at'] if t in have else '0')
     if due:
         try: ciks = {v['ticker'].upper(): v['cik_str'] for v in collect.get('https://www.sec.gov/files/company_tickers.json').values()}
