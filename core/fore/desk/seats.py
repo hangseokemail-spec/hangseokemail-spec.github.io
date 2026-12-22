@@ -29,10 +29,13 @@ SEATS = {
     'yetgil': ('옛길', '닮은 옛날', 'neon', '이번만 다른 적은 거의 없었다', '코드가 골라 준 닮은 날 다섯의 결과를 센다. 다섯 가운데 몇 번이었는지를 과거 비율과 반씩 섞는다. 그 밖의 생각은 더하지 않는다.', 'far'),
     'wolgeup': ('월급날', '일자리와 소비', 'astra', '사람들이 월급을 받는 동안에는 큰일이 나지 않는다', '새 실업수당의 4주 평균이 느는지, 이번 분기 성장 추정이 어느 쪽으로 가는지, 실업률과 소매판매를 차례로 본다. 여러 주 이어진 변화만 믿고 한 주의 출렁임은 버린다. 업종끼리 견주는 물음은 과거 비율에 머문다.', 'date'),
     'gwangjang': ('광장', '사람들의 말', 'neon', '모두가 같은 말을 시작하면 이미 늦었다', '사람들이 많이 말하는 것이 무엇인지, 앞선 날들보다 갑자기 는 종목이 무엇인지, 한쪽으로 쏠렸는지를 차례로 본다. 한쪽 말만 가득하면 그 반대쪽을 조금 올리고, 새로 나온 이야기가 원문 숫자를 달고 있으면 그쪽을 따른다. 1주와 1개월 물음에서만 움직이고 석 달 넘는 물음은 과거 비율에 머문다.', 'far'),
-    'dojang': ('도장', '법과 결정문', 'astra', '날짜가 박힌 문서만이 앞날을 미리 알려 준다', '앞으로 여섯 달 안에 날짜가 정해진 결정(법안 표결, 관세 시행일, 연준 회의, 큰 소송의 기일)을 적는다. 결정마다 시장이 아직 모르는 것이 무엇인지 묻고, 이미 알려진 일이면 움직이지 않는다. 날짜가 그 물음의 기한 안에 들 때만 옮긴다.', None),
+    'dojang': ('도장', '법과 결정문', 'astra', '날짜가 박힌 문서만이 앞날을 미리 알려 준다', '결정마다 원문이 이미 정한 것과 아직 정하지 않은 것을 가른다. 같은 결정을 전에 몇 번 늘려 왔는지 센 뒤 이번 확률을 정한다. 시장 물음은 그 결정이 기한 안에 들고 그 업종에 직접 걸릴 때만 옮긴다.', 'mirror'),
 }
 NAMES = '가나다라마바사아자차카타'      # 서류철의 회사 열둘. 이름을 알면 자료 대신 기억으로 답하므로 가린다
-OWN = {'seoryu': [{'id': f'co{i + 1:02d}.6m', 'title': f'6월까지 {n} 회사 주식이 시장(SPY)보다 더 번다', 'base': .48} for i, n in enumerate(NAMES)]}     # 그 자리에만 묻는 물음
+OWN = {'seoryu': [{'id': f'co{i + 1:02d}.6m', 'title': f'6월까지 {n} 회사 주식이 시장(SPY)보다 더 번다', 'base': .48} for i, n in enumerate(NAMES)],     # 그 자리에만 묻는 물음. 과거 비율이 없는 사건은 None. 실업수당의 비율은 1967년부터 매주를 세어 얻음(ICSA)
+       'wolgeup': [{'id': f'ic{i}', 'title': t, 'base': b} for i, (t, b) in enumerate((('4주 안에 새 실업수당이 한 번이라도 지금보다 10% 넘게 많다', .13), ('12주 안에 새 실업수당이 한 번이라도 지금보다 20% 넘게 많다', .10), ('12주 뒤 새 실업수당의 4주 평균이 지금보다 높다', .45), ('26주 뒤 새 실업수당의 4주 평균이 지금보다 10% 넘게 높다', .17), ('12주 뒤 새 실업수당의 4주 평균이 지금보다 5% 넘게 낮다', .25), ('이번 분기 성장률의 첫 발표가 2% 이상이다', None)))],
+       'dojang': [{'id': f'law{i}', 'title': t, 'base': None} for i, t in enumerate(('1월 10일까지 중국산 178개 품목의 관세 면제가 또 늘어난다', '1월 10일까지 수출통제 계열사 규칙의 유예가 또 늘어난다', '1월 27일에 연준이 금리를 올린다', '6월 9일 회의가 끝났을 때 연준 금리 윗값이 4.75% 이상이다', '2월 17일까지 원격 칩 임대의 유예 기한이 늘어난다', '3월 20일에 예산이 끊겨 정부 일부가 문을 닫는다'))]}
+FEW = {'wolgeup': ('spx_newlow.1m', 'spx_dd10.3m', 'spx_dd10.6m', 'spx_newlow.6m', 'defen_rel.3m', 'small_rel.3m', 'y10_up.3m'), 'dojang': ('semi_rel.1m', 'semi_rel.3m', 'semi_dd20.3m', 'y10_up.3m', 'krw_dn.3m')}      # 제 자료로 답할 수 있는 물음만 받는 자리
 GAP = { 'chaeksang': '비공개 리서치라 비공개 저장소에서 시험'}
 CHIPS = ('NVDA', 'AVGO', 'AMD', 'MU', 'INTC', 'QCOM', 'TXN', 'AMAT', 'LRCX', 'KLAC', 'ADI', 'MRVL', 'NXPI', 'MCHP', 'ON', 'TSM', 'ASML')
 ASK = ['spx_up.1w', 'spx_big_dn.1w', 'spx_up.1m', 'spx_newlow.1m', 'spx_big_dn.1m', 'vix20.1m', 'vix30.3m', 'spx_up.3m', 'spx_ath.3m', 'spx_dd10.3m', 'spx_up.6m', 'spx_dd10.6m', 'spx_newlow.6m', 'semi_rel.1m', 'semi_rel.3m', 'semi_dd20.3m', 'semi_dd20.6m',
@@ -212,8 +215,8 @@ def gwangjang(w, a, s):
 
 
 def dojang(w, a, s):
-    return {'네 자료는 원문뿐이다': f'웹을 연다. congress.gov, whitehouse.gov, federalregister.gov, federalreserve.gov, treasury.gov, ustr.gov, supremecourt.gov, 그 밖의 정부와 법원 누리집에서 {a}까지 올라온 원문만 읽는다. 기사, 증권사 글, 예측 시장, 주가 화면은 열지 않는다. 문서는 열둘까지만 연다',
-            '찾는 차례': ['지금부터 6월까지 날짜가 정해진 표결, 시행일, 만료일', '연준의 회의 날짜와 가장 최근 성명에서 바뀐 낱말', '관세와 수출 통제의 시행일과 유예가 끝나는 날', '정부 예산과 부채 한도의 마감', '반도체, 에너지, 큰 기술 회사가 걸린 판결의 기일']}
+    """정부 원문에서 날짜를 확인해 둔 leads.json. 새 문서 찾기는 기자가 아니라 마감 전의 검색 일감이 맡고, 확인한 것만 더한다."""
+    return {'정부 원문에서 확인한 결정': [{'날짜': x['d'], '일': x['name'], '원문의 내용': x['swap' if s else 'fact']} for x in E.jload(os.path.join(HERE, 'leads.json'))['rows'] if x['d'] >= a]}
 
 
 def rows_of(x):
@@ -242,11 +245,11 @@ def asks(w, asof):
 
 def paper(seat, data, qs):
     n, beat, _, say, how, _ = SEATS[seat]
-    return f"""너는 투자 예보지의 기자 「{n}」이다. 담당은 '{beat}'이고, 믿음은 "{say}"이다. {"아래에 적힌 곳의 원문만 열어 보고 답한다." if seat == "dojang" else "웹을 열지 말고 아래 자료만으로 답한다."}
+    return f"""너는 투자 예보지의 기자 「{n}」이다. 담당은 '{beat}'이고, 믿음은 "{say}"이다. 웹을 열지 말고 아래 자료만으로 답한다.
 
 ## 절차 (이 순서대로만)
 1. {how}
-2. 물음마다 "과거" 칸의 비율에서 출발한다. 네 자료가 그 물음에 대해 말해 주는 만큼만 옮긴다. 말해 주는 것이 없으면 과거 비율을 그대로 적는다.
+2. 물음마다 "과거" 칸의 비율에서 출발한다."""+(' "모름"이면 자료에서 바로 정한다.' if any(q["base"] is None for q in qs) else '')+f""" 네 자료가 그 물음에 대해 말해 주는 만큼만 옮긴다. 말해 주는 것이 없으면 과거 비율을 그대로 적는다.
 3. 자료가 센 신호(3년 중 90 위나 10 아래, 또는 여러 줄이 한쪽)면 6~20%p, 보통이면 2~6%p 옮긴다.
 4. 자료에 없는 사실, 네가 기억하는 요즘 시장 이야기는 쓰지 않는다.
 
@@ -256,13 +259,13 @@ def paper(seat, data, qs):
 ## 물음
 | 이름 | 물음 | 과거 |
 |---|---|---|
-""" + '\n'.join(f'| {q["id"]} | {q["title"]} | {q["base"]:.0%} |' for q in qs) + """
+""" + '\n'.join(f'| {q["id"]} | {q["title"]} | {f"{q['base']:.0%}" if q['base'] is not None else '모름'} |' for q in qs) + """
 
 "닿는다"는 기한까지 하루라도 종가가 그 값에 닿는 것이고, "높다·낮다"는 기한 날의 종가다.
 
 ## 답
 JSON 하나만 적는다. 다른 글은 적지 않는다. 확률은 0.01~0.99의 소수로 모든 물음에.
-{"read": "자료가 한마디로 무엇을 말하는지 한 문장", """ + ('"docs": [{"d": "문서 날짜", "next": "정해진 다음 날짜", "what": "무엇을 정하나", "url": "https://..."}], ' if seat == 'dojang' else '') + """"p": {"이름": 0.00}}
+{"read": "자료가 한마디로 무엇을 말하는지 한 문장", "p": {"이름": 0.00}}
 """
 
 
@@ -272,7 +275,7 @@ def grade(folder):
 
     def read(s, k, own=True):
         try:
-            t = open(os.path.join(folder, f'{s}.{k}.json'), encoding='utf-8').read(); p = json.loads(t[t.index('{'):t.rindex('}') + 1])['p']; return np.array([float(p[i]) for i in ids + [q['id'] for q in OWN.get(s, []) if own]])
+            t = open(os.path.join(folder, f'{s}.{k}.json'), encoding='utf-8').read(); p = json.loads(t[t.index('{'):t.rindex('}') + 1])['p']; return np.array([float(p[i]) if i in p or i not in ids or s not in FEW else np.nan for i in ids + [q['id'] for q in OWN.get(s, []) if own]])
         except (OSError, ValueError, KeyError):
             return None
     for s in SEATS:
@@ -281,10 +284,10 @@ def grade(folder):
     for s, (a, b, c) in A.items():
         if a is None:
             continue
-        rep = float(np.mean(abs(a - b))) if b is not None else None; mv = float(np.mean(abs((a + b) / 2 - c))) if b is not None and c is not None else None
-        z = C[s] - base; full = np.concatenate([base, [q['base'] for q in OWN.get(s, [])]]); sim = {t: round(float(np.corrcoef(z, x - base)[0, 1]), 2) for t, x in C.items() if t != s and x is not None and np.std(z) > 0 and np.std(x - base) > 0}
-        top = max(sim, key=sim.get) if sim else None; far = min((float(np.mean(abs(C[s] - x))) for t, x in C.items() if t != s and x is not None), default=1.)
-        out[s] = {'되풀이': rep, '바꿔치기': mv, '배': mv / max(rep, .005) if mv is not None else None, '과거에서': float(np.mean(abs(a - full))), '가장 가까운 거리': far, '가장 닮은 자리': top, '닮음': sim.get(top),
+        rep = float(np.nanmean(abs(a - b))) if b is not None else None; mv = float(np.nanmean(abs((a + b) / 2 - c))) if b is not None and c is not None else None
+        z = C[s] - base; full = np.concatenate([base, [np.nan if q['base'] is None else q['base'] for q in OWN.get(s, [])]]); sim = {t: round(float(np.corrcoef(z[k], (x - base)[k])[0, 1]), 2) for t, x in C.items() if t != s and x is not None for k in [~np.isnan(z + x)] if np.std(z[k]) > 0 and np.std((x - base)[k]) > 0}
+        top = max(sim, key=sim.get) if sim else None; far = min((float(np.nanmean(abs(C[s] - x))) for t, x in C.items() if t != s and x is not None), default=1.)
+        out[s] = {'되풀이': rep, '바꿔치기': mv, '배': mv / max(rep, .005) if mv is not None else None, '과거에서': float(np.nanmean(abs(a - full))), '가장 가까운 거리': far, '가장 닮은 자리': top, '닮음': sim.get(top),
                   '통과': None if mv is None else bool(rep < .04 and mv >= 2 * max(rep, .005) and (top is None or far > 1.5 * max(rep, .005)))}
     return out
 
@@ -299,7 +302,7 @@ def main():
         x = w.px['^GSPC']; m = np.array([np.nan] * 200 + [abs(x[i] / np.mean(x[i - 199:i + 1]) - 1) for i in range(200, len(x))]); lo, hi = (np.datetime64(asof) - np.timedelta64(n, 'D') for n in (456, 274))
         far = str(w.d[int(np.nanargmax(np.where((w.d >= lo) & (w.d <= hi), m, np.nan)))]); sw = {'date': far, 'mirror': True, 'far': True}.get(v[5])
         for k, z in (('', None), ('-swap', sw))[:2 if sw else 1]:
-            open(os.path.join(a.out, f'{s}{k}.md'), 'w', encoding='utf-8').write(paper(s, build(s, w, asof, z), qs + OWN.get(s, [])))
+            open(os.path.join(a.out, f'{s}{k}.md'), 'w', encoding='utf-8').write(paper(s, build(s, w, asof, z), [q for q in qs if s not in FEW or q['id'] in FEW[s]] + OWN.get(s, [])))
     print(asof, '바꿔치기한 날', far, len(qs), '물음', len(SEATS), '자리')
 
 
