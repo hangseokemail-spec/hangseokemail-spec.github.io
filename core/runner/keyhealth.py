@@ -54,7 +54,7 @@ INFO = {
     'TG': ('텔레그램 세션(Paper 수집)', 'Paper 편집국에 다시 로그인 요청', 'news-data config/tg_session.enc'),
 }
 # 키를 쓰는 서버 작업(연속 실패를 키 문제 후보로 볼 때)
-JOB_KEYS = {'nd-telegram': 'TG', 'nd-collect': 'FINVIZ_API_KEY', 'nd-close': 'FINVIZ_API_KEY', 'keys-work-auto': 'FINVIZ_AUTH',
+JOB_KEYS = {'nd-telegram': 'TG', 'keys-work-auto': 'FINVIZ_AUTH',
             'freeze': 'FINVIZ_KEY', 'deploy-site': 'CLOUDFLARE_API_TOKEN', 'stock-fund': 'DART_API_KEY',
             'chart-api-sayo-auto': 'ANTHROPIC_API_KEY',
             'toss-us-close': 'TOSS', 'toss-master': 'TOSS', 'kis-us-close': 'KIS', 'kis-kr-funds': 'KIS',

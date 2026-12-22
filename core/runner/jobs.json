@@ -2134,29 +2134,20 @@
     }
    ],
    "priority": 5,
-   "env": [
-    "FINVIZ_API_KEY"
-   ],
+   "env": [],
    "env_opt": [
-    "GEMINI_API_KEY",
-    "GEMINI_RESEARCH_KEY",
     "TG_API_ID",
     "TG_API_HASH"
    ],
-   "skip_if": "test -f \"../data/raw/$(TZ=Asia/Seoul date +%F)/finviz.json\"",
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\"",
    "skip_on": [
     "cron"
    ],
    "cmd": [
     "D=$(TZ=Asia/Seoul date +%F)",
-    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && [ ! -s \"../data/raw/$D/telegram.json\" ]; then echo \"03:40 텔레그램이 없어 대비로 받음\"; timeout 300 python collect_telegram.py || echo \"텔레그램 실패\"; fi",
-    "python collect_finviz.py || echo \"Finviz 실패\"",
-    "python finviz_quotes.py || echo \"종목 수치 실패\"",
-    "python collect_earnings.py || echo \"실적 실패\"",
-    "python collect_markets.py || echo \"시장 지표 실패\"",
-    "timeout 420 python analyze_gemini.py || echo \"Gemini 뉴스 분석(agy) 실패\""
+    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && [ ! -s \"../data/raw/$D/telegram.json\" ]; then echo \"03:40 텔레그램이 없어 대비로 받음\"; timeout 300 python collect_telegram.py || echo \"텔레그램 실패\"; fi"
    ],
-   "timeout_min": 25,
+   "timeout_min": 8,
    "commit": {
     "paths": [
      "data/raw",
@@ -2172,7 +2163,7 @@
    "where": "server",
    "where_why": "텔레그램 세션·Finviz·Gemini·YouTube 키",
    "nice": 15,
-   "note": "O-hq-13(11/29): 텔레그램(nd-telegram 03:40)·유튜브(nd-youtube 04:31)·레딧 Gemini(nd-reddit-gemini 05:30)를 떼어 냄 — 여기는 Finviz·종목·실적·시장·Gemini 뉴스. 텔레그램은 03:40이 실패했을 때만 대비로. 단계마다 실패해도 다음 단계로(워크플로 continue-on-error와 같게). 예비 04:40은 finviz.json이 있으면 건너뜀 · 12/22 오퍼스 5.6 점검: 대비 텔레그램이 멈추면 25분을 다 써 Finviz·실적·시장까지 못 받던 것(12/20·12/22) — 5분 한도, 받은 것은 실패해도 올림",
+   "note": "12/22 오퍼스 5.6 개선(다): 텔레그램 대비 받기만 남김(03:40 nd-telegram이 실패했을 때 브리프 아침 소화 재료). Finviz·종목·실적·시장 지표·Gemini 뉴스 분석은 읽는 곳이 끝난 Paper뿐이라 뺌 — 12/18 뒤 6번에 5,257초, 12/20·12/22 시간 초과. · 앞 기록: O-hq-13(11/29): 텔레그램(nd-telegram 03:40)·유튜브(nd-youtube 04:31)·레딧 Gemini(nd-reddit-gemini 05:30)를 떼어 냄 — 여기는 Finviz·종목·실적·시장·Gemini 뉴스. 텔레그램은 03:40이 실패했을 때만 대비로. 단계마다 실패해도 다음 단계로(워크플로 continue-on-error와 같게). 예비 04:40은 finviz.json이 있으면 건너뜀 · 12/22 오퍼스 5.6 점검: 대비 텔레그램이 멈추면 25분을 다 써 Finviz·실적·시장까지 못 받던 것(12/20·12/22) — 5분 한도, 받은 것은 실패해도 올림",
    "mem_mb": 150,
    "mem_src": "추정(requests 여러 단계)",
    "settle": {
@@ -2495,7 +2486,9 @@
    "where": "server",
    "where_why": "Finviz 키",
    "mem_mb": 250,
-   "mem_src": "추정(그림·지표)"
+   "mem_src": "추정(그림·지표)",
+   "enabled": false,
+   "off_note": "2026-12-22 오퍼스 5.6 개선(다) — 결과를 읽는 곳이 12/5에 끝난 Paper·옛 주간지 도구뿐. 도구 코드는 기록으로 둠, 한 주 본 뒤 정리"
   },
   {
    "name": "nd-close",
@@ -2543,7 +2536,9 @@
     "covered_by": [
      "nd-close-late"
     ]
-   }
+   },
+   "enabled": false,
+   "off_note": "2026-12-22 오퍼스 5.6 개선(다) — 결과를 읽는 곳이 12/5에 끝난 Paper·옛 주간지 도구뿐. 도구 코드는 기록으로 둠, 한 주 본 뒤 정리"
   },
   {
    "name": "nd-close-late",
@@ -2579,7 +2574,9 @@
      "us_rate",
      "futures"
     ]
-   }
+   },
+   "enabled": false,
+   "off_note": "2026-12-22 오퍼스 5.6 개선(다) — 결과를 읽는 곳이 12/5에 끝난 Paper·옛 주간지 도구뿐. 도구 코드는 기록으로 둠, 한 주 본 뒤 정리"
   },
   {
    "name": "nd-gemini-tasks",
