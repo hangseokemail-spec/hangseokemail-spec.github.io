@@ -66,7 +66,7 @@ const row = side => (r, i) => `<a class="row ${r[side].a}" href="#${esc(r.t)}"><
 const mix = () => `<div class="mix"><h2>점수에 반영하는 비중</h2><div class="bar">${K.map(k => `<i class="${k}" style="--w:${B.weights[k]}">${pc(B.weights[k])}</i>`).join('')}</div><p>${K.map(k => `<span class="${k}">${APP[k]}</span>`).join('')}</p><p class="sub wd">순서를 정하는 데만 씁니다. 시기에 따라 비중을 바꾸면 더 번다는 증거는 아직 없습니다.</p></div>`;
 const gauge = z => `<div class="gauge"><p><b>시장 긴장도</b><b>${pt(z.stress * 100)}<small> / 100</small></b></p><u><i style="left:${z.stress * 100}%"></i></u><p class="sub"><span>잔잔함</span><span>최근 3년 기준, 50이 보통</span><span>긴장</span></p></div>`;
 const now = () => {
-  document.title = '사 말아'; const z = B.season;
+  document.title = '석스 콜'; const z = B.season;
   main.innerHTML = `<section class="split"><div class="side"><div><p class="now">지금은<span class="sh">${day(B.asof)} 종가 · 긴장도 ${pt(z.stress * 100)}</span></p><h1 class="big">${SEASON[z.name]}</h1></div>
     ${gauge(z)}<div class="mk"><p class="from">매크로 앱의 답 · ${pt(B.rows[0].buy.s.m)}점</p><h2>${MARKET[B.macro.entry][0]}</h2><p>${MARKET[B.macro.entry][1]}</p></div>${mix()}</div><div class="body"></div></section>`;
   const F = [['all', 'S&P 500 전체'], ['ndx100', '나스닥100'], ['top50', '시총 50위']];
@@ -91,7 +91,7 @@ const now = () => {
 const stock = t => {
   const r = by.get(t);
   if (!r?.buy) { main.innerHTML = `<section class="page miss"><div><h2>${r ? `${esc(r.n)}: 지금은 답을 미룹니다` : `${esc(t)}: 순위에 없는 종목입니다`}</h2><p class="lead">${r ? esc(r.later) : '이 화면은 S&P 500에 든 회사만 다룹니다. 그 가운데 아직 값을 잴 자료가 없는 회사도 빠져 있습니다. 차트만 보려면 타점에서 찾아보세요.'}</p><p class="lead"><a href="/ta/#${esc(t)}">타점에서 ${esc(t)} 보기</a></p></div></section>`; return }
-  document.title = `${r.n} 사 말아`;
+  document.title = `${r.n} · 석스 콜`;
   const draw = () => {
     const side = own ? 'sell' : 'buy', x = r[side], w = B.weights;
     main.innerHTML = `<section class="split"><div class="side ans ${x.a}"><div><h1>${esc(r.n)} ${esc(r.t)}</h1><p class="px"><b>${usd(r.px)}</b><span>${r.chg == null ? '' : sgn(r.chg * 100)}</span><span class="wd">${day(B.asof)} 종가</span></p></div>
@@ -126,7 +126,7 @@ const evolve = async box => {
 };
 /* ── 비중과 성적 ── */
 const why = () => {
-  document.title = '시기 · 사 말아'; const z = B.season, w = B.weights;
+  document.title = '시기 · 석스 콜'; const z = B.season, w = B.weights;
   const how = `<li><h3>매크로</h3>잔잔하면 25%, 보통이면 33%, 가장 긴장하면 40%로 봅니다. 지금은 ${pc(w.m)}입니다.</li><li><h3>펀더멘털과 차트</h3>과거 이런 시기에 석 달 안의 큰 하락을 더 잘 가려낸 쪽을 크게 봅니다. ${Math.abs(w.f - w.t) < .03 ? '지금은 차이가 거의 없어 비슷하게 봅니다.' : `지금은 ${w.t > w.f ? '차트' : '펀더멘털'} 쪽입니다.`}</li><li><h3>비중이 하는 일</h3>답이 같은 회사들의 순서를 정합니다. 사라는 답은 정해진 규칙이 내립니다. 비중으로 답까지 바꾸는 방법은 과거 시험을 통과하지 못했습니다.</li>`;
   main.innerHTML = '<section class="page"></section>';
   tabs($('.page'), 'why', [
@@ -136,7 +136,7 @@ const why = () => {
     ['비중의 진화', null, '<div class="fill evo"><p class="sub">기록을 불러오는 중입니다.</p></div>', P => evolve($('.evo', P))]]);
 };
 const test = async () => {
-  document.title = '성적 · 사 말아';
+  document.title = '성적 · 석스 콜';
   T ??= await fetch('test.json', {cache: 'no-cache'}).then(r => r.json()); if (location.hash !== '#test') return;
   const a = T.accounts, v = T.versus.rule[T.gene].r252, g = a[T.gene], p1 = x => (x * 100).toFixed(1) + '%', line = (n, x, c = '', d = '') => `<tr class="${c}"><td>${n}${d && `<small>${d}</small>`}</td><td>${p1(x.r252)}</td><td>${p1(x.crash60)}</td><td>${x.picks.toFixed(0)}곳</td></tr>`;
   const tried = `<li>비중 후보 열두 벌을 해마다 그때까지 나온 결과로만 배우게 하고, 다음 해에 써 봤습니다.</li><li>합격하려면 지금 규칙과 고정 비중 둘 다보다 뚜렷이 나아야 했습니다. 기준은 결과를 보기 전에 적었고, 합격한 후보는 없습니다.</li><li>지금 순위에 쓰는 비중은 지금 규칙보다 1년 수익이 ${p1(Math.abs(v[0]))}포인트 ${v[0] < 0 ? '낮았고' : '높았고'}, 오차 범위는 ${p1(v[1]).replace('-', '−')}에서 +${p1(v[2])}포인트입니다.</li>`;

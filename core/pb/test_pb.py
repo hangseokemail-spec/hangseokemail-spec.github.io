@@ -314,7 +314,7 @@ class Resolve(unittest.TestCase):
                            ('애플이랑 메타 중에 뭐 사?', ['AAPL', 'META']), ('AI 관련주 사도 돼?', []), ('$AI 살까', ['AI']),
                            ('삼성전자는 지금 사도 돼?', ['005930.KS']), ('PER 높은데 사도 돼?', []), ('005930 살까', ['005930.KS']),
                            ('하이닉스 팔까', ['000660.KS']), ('구글 어때', ['GOOGL']), ('슈드 더 살까', ['SCHD']), ('시장 지금 어때', []),
-                           ('코카콜라 살까', ['KO']), ('카카오 팔까?', ['035720.KS']), ('SOXL 사 말아', ['SOXL']), ('KODEX 200 살까', ['069500.KS'])):
+                           ('코카콜라 살까', ['KO']), ('카카오 팔까?', ['035720.KS']), ('SOXL 사 말아', ['SOXL']), ('석스 콜, 엔비디아 살까?', ['NVDA']), ('석스콜 애플 사 말아', ['AAPL']), ('KODEX 200 살까', ['069500.KS'])):
             self.assertEqual(self.tickers(text), want, text)
 
     def test_etf(self):
@@ -340,6 +340,7 @@ class Resolve(unittest.TestCase):
     def test_market(self):
         self.assertEqual(resolve.parse('지금 시장 들어가도 돼?', self.uni)['subjects'][0]['type'], 'market')
         self.assertEqual(resolve.parse('안녕', self.uni)['subjects'], [])
+        self.assertEqual(resolve.parse('석스 콜', self.uni)['subjects'], [])
 
 
 def fake(pick=None, line='지금은 기다리는 편이 낫습니다.', **over):

@@ -206,7 +206,7 @@ def sets():
     p = os.environ.get('MEMBERS') or HUB + '/ta/data/members.json'
     if not os.path.exists(p): return None
     j = json.load(open(p)); s = set(j.get('sp500') or []); at = (j.get('source') or {}).get('sp500') or j['asof']; q = HUB + '/core/pb/sp500.json'
-    if s and os.path.exists(q):   # 공용 명부 뒤에 있은 편입과 제외. 사 말아와 같은 파일을 쓴다
+    if s and os.path.exists(q):   # 공용 명부 뒤에 있은 편입과 제외. 석스 콜과 같은 파일을 쓴다
         m = json.load(open(q))
         for c in m['changes']:
             if at <= c['date']: s = s - set(c['out']) | set(c['in'])
