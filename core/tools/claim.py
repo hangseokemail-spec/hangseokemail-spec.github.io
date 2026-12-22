@@ -100,10 +100,27 @@ def push_with_retry(msg_paths, k, me):
         rc = remote_claim(k)
         if rc and alive(rc) and rc.get("by") != me:
             return False
-        if git("pull", "-q", "--rebase", "--autostash", "origin", "main", check=False).returncode:
+        if git("pull", "-q", "--rebase", "origin", "main", check=False).returncode:
             git("rebase", "--abort", check=False)
             return False
     return False
+
+
+def sweep(k, days=2, most=50):
+    """만료된 지 이틀 넘은 남은 선점 파일을 내 선점과 같은 커밋에서 치운다(12/22 — 310개 중 303개가 죽은 선점)."""
+    out = []
+    for f in sorted(os.listdir(DIR)):
+        p = os.path.join(DIR, f)
+        if len(out) >= most or not f.endswith(".json") or p == path(k):
+            continue
+        try:
+            if dt.datetime.fromisoformat(json.load(open(p, encoding="utf-8"))["until"]) > now() - dt.timedelta(days=days):
+                continue
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if git("rm", "-q", "--", os.path.relpath(p, HUB), check=False).returncode == 0:
+            out.append(os.path.relpath(p, HUB))
+    return out
 
 
 def take(k, me, ttl, nogit):
@@ -125,7 +142,8 @@ def take(k, me, ttl, nogit):
         print("선점(파일만):", json.dumps(rec, ensure_ascii=False))
         return 0
     git("add", rel(k))
-    git(*IDENT, "commit", "-q", "-m", f"선점: {rec['key']} ({me})", "--", rel(k))
+    dead = sweep(k)
+    git(*IDENT, "commit", "-q", "-m", f"선점: {rec['key']} ({me})", "--", rel(k), *dead)
     if push_with_retry(None, k, me):
         print("선점:", json.dumps(rec, ensure_ascii=False))
         return 0
@@ -134,9 +152,13 @@ def take(k, me, ttl, nogit):
     if head_msg.startswith(f"선점: {rec['key']}"):
         git("reset", "-q", "--soft", "HEAD~1", check=False)
         git("restore", "-q", "--staged", rel(k), check=False)
+        if dead:
+            git("restore", "-q", "--staged", "--worktree", "--source=HEAD", "--", *dead, check=False)
     git("checkout", "-q", "origin/main", "--", rel(k), check=False)
     rc = remote_claim(k)
     if not (alive(rc) and rc.get("by") != me):   # 아무도 안 잡았는데 푸시만 안 된 것 — '잡혀 있음'으로 답하면 일감이 조용히 건너뛰어진다(12/22)
+        if git("ls-files", "--error-unmatch", rel(k), check=False).returncode and os.path.exists(path(k)):
+            os.remove(path(k))   # 올라가지 않은 내 선점 파일 — 남겨 두면 다음에 '내 것'처럼 보인다
         print("푸시 실패(남의 선점 아님) — 작업 폴더를 커밋하거나 정리하고 다시 take")
         return 5
     print(f"잡혀 있음(먼저 푸시한 세션): {rc.get('by')}")
