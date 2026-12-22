@@ -4,6 +4,9 @@
   python3 core/fore/desk/seats.py paper --out 폴더 [--asof 날짜]   자리마다 문제지 둘: <자리>.md(제 자료), <자리>-swap.md(바꿔치기한 자료)
   python3 core/fore/desk/seats.py grade --dir 폴더                 답 <자리>.a.json <자리>.b.json(되풀이) <자리>.swap.json(다른 날이나 뒤집은 자료) 또는 <자리>.flip.json(뒤집은 자료)을 채점
 
+  python3 core/fore/desk/seats.py ask --out 폴더 [--asof 날짜]     시험을 통과한 기자(SEATED)의 물음지 하나씩과 seats.json(물음, 가린 회사 이름)
+  python3 core/fore/desk/seats.py file --dir 폴더                 답 <자리>.json을 filed/<기준일>/_seats.json에 남긴다. 호를 내기(issue) 전에. 섞지 않고 채점만 한다
+
 자료에는 날짜를 적지 않고 "1주 전, 1년 전"으로만 적는다. 바꿔치기한 것을 날짜로 알아채지 못하게 하려는 것이다.
 한 자리의 자료는 다른 자리에 주지 않는다. 모두가 함께 보는 것은 물음에 적힌 값과 과거에 일어난 비율뿐이다.
 """
@@ -34,6 +37,8 @@ SEATS = {
     'dojang': ('도장', '법과 결정문', 'astra', '날짜가 박힌 문서만이 앞날을 미리 알려 준다', '결정마다 원문이 이미 정한 것과 아직 정하지 않은 것을 가른다. 같은 결정을 전에 몇 번 늘려 왔는지 센 뒤 이번 확률을 정한다. 시장 물음은 그 결정이 기한 안에 들고 그 업종에 직접 걸릴 때만 옮긴다.', 'mirror'),
 }
 NAMES = '가나다라마바사아자차카타'      # 서류철의 회사 열둘. 이름을 알면 자료 대신 기억으로 답하므로 가린다
+SEATED = ('mulgil', 'bitjaeng', 'baljaguk', 'bukjeok', 'jangbu', 'seoryu', 'gongjang', 'jigap', 'dojang', 'gwangjang')      # 들어오기 전 시험을 통과한 열(RULES.md 6절, 2026-12-22)
+WHO = {}      # 서류철이 가린 이름의 실제 회사. 채점할 때 되돌린다
 OWN = {'seoryu': [{'id': f'co{i + 1:02d}.6m', 'title': f'6월까지 {n} 회사 주식이 시장(SPY)보다 더 번다', 'base': .48} for i, n in enumerate(NAMES)],     # 그 자리에만 묻는 물음. 과거 비율이 없는 사건은 None. 실업수당의 비율은 1967년부터 매주를 세어 얻음(ICSA)
        'wolgeup': [{'id': f'ic{i}', 'title': t, 'base': b} for i, (t, b) in enumerate((('4주 안에 새 실업수당이 한 번이라도 지금보다 10% 넘게 많다', .13), ('12주 안에 새 실업수당이 한 번이라도 지금보다 20% 넘게 많다', .10), ('12주 뒤 새 실업수당의 4주 평균이 지금보다 높다', .45), ('26주 뒤 새 실업수당의 4주 평균이 지금보다 10% 넘게 높다', .17), ('12주 뒤 새 실업수당의 4주 평균이 지금보다 5% 넘게 낮다', .25)))],
        'dojang': [{'id': f'law{i}', 'title': t, 'base': None} for i, t in enumerate(('1월 10일까지 중국산 178개 품목의 관세 면제가 또 늘어난다', '1월 10일까지 수출통제 계열사 규칙의 유예가 또 늘어난다', '1월 27일에 연준이 금리를 올린다', '6월 9일 회의가 끝났을 때 연준 금리 윗값이 4.75% 이상이다', '2월 17일까지 원격 칩 임대의 유예 기한이 늘어난다', '3월 20일에 예산이 끊겨 정부 일부가 문을 닫는다'))]}
@@ -154,11 +159,11 @@ def seoryu(w, a, s):
         if not r1 or not r0 or r0 <= 0:
             continue
         z = {'매출': (r1 / r0 - 1) * 100, '이익률': (o1 / r1 - o0 / r0) * 100 if o1 is not None and o0 is not None else None, '설비몫': abs(c1) / f1 * 100 if c1 is not None and f1 and f1 > 0 else None, '설비': (abs(c1) / abs(c0) - 1) * 100 if c1 is not None and c0 else None}
-        out.append((U[t].get('mcap') or 0, z))
+        out.append((U[t].get('mcap') or 0, z, t))
         for g in {U[t]['sector_ko']} | ({'반도체'} if t in CHIPS else set()):
             G.setdefault(g, []).append(z)
     f = lambda v, u='%': None if v is None else f'{v:+.1f}{u}'  # noqa: E731
-    top = [z for _, z in sorted(((m, z) for m, z in out if None not in z.values()), key=lambda k: -k[0])[:len(NAMES)]]; g = sorted((k, v) for k, v in G.items() if len(v) >= 6); val = [v for _, v in g]
+    pick = sorted((x for x in out if None not in x[1].values()), key=lambda k: -k[0])[:len(NAMES)]; WHO.update({f'co{i + 1:02d}': x[2] for i, x in enumerate(pick)}); top = [x[1] for x in pick]; g = sorted((k, v) for k, v in G.items() if len(v) >= 6); val = [v for _, v in g]
     if s:                                       # 뒤집기: 좋은 회사와 나쁜 회사, 좋은 업종과 나쁜 업종의 자료를 서로 바꾼다
         def flip(x, key):
             o = sorted(range(len(x)), key=lambda i: key(x[i])); y = list(x)
@@ -357,7 +362,40 @@ def coded(w, asof):
             out[s] = f(build(s, w, asof), qs)
         except (OSError, KeyError, ValueError, IndexError, TypeError, StopIteration) as e:
             print('기준 예보자', s, '빠짐:', repr(e)[:120], file=sys.stderr)
-    return out
+    S = (E.jload(os.path.join(HERE, 'filed', asof, '_seats.json')) or {}).get('seats', {})
+    return {**out, **{'seat_' + s: x['p'] for s, x in S.items()}}
+
+
+def ask(w, asof, out):
+    """통과한 기자의 물음지. 바꿔치기는 없다."""
+    qs, own_q, made = asks(w, asof), {}, {}
+    for s in SEATED:
+        try:
+            d = build(s, w, asof)
+        except (OSError, KeyError, ValueError, IndexError, TypeError, StopIteration) as e:
+            print(SEATS[s][0], '자료 없음:', repr(e)[:120]); continue
+        if d:
+            own_q[s] = own(s, asof); made[s] = [q for q in qs if s not in FEW or q['id'] in FEW[s]] + own_q[s]
+            open(os.path.join(out, s + '.md'), 'w', encoding='utf-8').write(paper(s, d, made[s]))
+    E.jsave(os.path.join(out, 'seats.json'), {'asof': asof, 'model': {s: SEATS[s][2] for s in made}, 'asks': {s: [q['id'] for q in v] for s, v in made.items()}, 'own': {s: v for s, v in own_q.items() if v}, 'who': dict(WHO)})
+    return made
+
+
+def file(folder):
+    """답을 그대로 남긴다. 한 번 남긴 것은 고치지 않는다. 답이 다섯에 넷보다 적은 자리는 원고 없음으로 둔다."""
+    M = E.jload(os.path.join(folder, 'seats.json')); path = os.path.join(HERE, 'filed', M['asof'], '_seats.json'); S = {}
+    if os.path.exists(path) or os.path.exists(os.path.join(E.LOG, M['asof'] + '.json')):
+        raise SystemExit(f'{M["asof"]} 답은 이미 남겼거나 호가 나갔다. 고치지 않는다.')
+    for s, ids in M['asks'].items():
+        try:
+            t = open(os.path.join(folder, s + '.json'), encoding='utf-8').read(); a = json.loads(t[t.index('{'):t.rindex('}') + 1])
+            p = {q: round(min(max(float(a['p'][q]), .01), .99), 3) for q in ids if isinstance(a['p'].get(q), (int, float)) and 0 <= a['p'][q] <= 1}
+        except (OSError, ValueError, KeyError, AttributeError) as e:
+            print(SEATS[s][0], '원고 없음:', type(e).__name__); continue
+        if len(p) < .8 * len(ids):
+            print(SEATS[s][0], f'원고 없음: 답이 {len(p)}/{len(ids)}'); continue
+        S[s] = {'model': M['model'][s], 'read': str(a.get('read', ''))[:400], 'p': p}
+    E.jsave(path, {'asof': M['asof'], 'at': dt.datetime.now(E.KST).isoformat(timespec='seconds'), 'own': M['own'], 'who': M['who'], 'seats': S}); print('남김', len(S), '자리'); return S
 
 
 def paper(seat, data, qs):
@@ -411,10 +449,15 @@ def grade(folder):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('cmd', choices=['paper', 'grade']); ap.add_argument('--asof'); ap.add_argument('--out', default='.'); ap.add_argument('--dir', default='.'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('cmd', choices=['paper', 'grade', 'ask', 'file']); ap.add_argument('--asof'); ap.add_argument('--out', default='.'); ap.add_argument('--dir', default='.'); a = ap.parse_args()
     if a.cmd == 'grade':
         r = grade(a.dir); print(json.dumps(r, ensure_ascii=False, indent=1)); return
-    w = E.world(a.asof); asof = a.asof or str(w.d[-1]); qs = asks(w, asof); E.jsave(os.path.join(a.out, 'asks.json'), {'code': coded(w, asof), 'market': qs, 'own': {s: own(s, asof) for s in SEATS}})
+    if a.cmd == 'file':
+        file(a.dir); return
+    w = E.world(a.asof); asof = a.asof or str(w.d[-1])
+    if a.cmd == 'ask':
+        os.makedirs(a.out, exist_ok=True); print(asof, {SEATS[s][0]: len(v) for s, v in ask(w, asof, a.out).items()}); return
+    qs = asks(w, asof); E.jsave(os.path.join(a.out, 'asks.json'), {'code': coded(w, asof), 'market': qs, 'own': {s: own(s, asof) for s in SEATS}})
     for s, v in SEATS.items():
         # 날짜로 바꿔치기할 때는 1년 전 앞뒤 석 달 가운데 S&P 500이 200일선에서 가장 멀리 있던 날을 쓴다(눈으로 고르지 않으려고)
         x = w.px['^GSPC']; m = np.array([np.nan] * 200 + [abs(x[i] / np.mean(x[i - 199:i + 1]) - 1) for i in range(200, len(x))]); lo, hi = (np.datetime64(asof) - np.timedelta64(n, 'D') for n in (456, 274))

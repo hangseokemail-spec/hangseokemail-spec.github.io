@@ -30,6 +30,7 @@
 ```
 python3 core/fore/engine.py daily                          # 채점 + 화면 자료. 기자단 호가 7일 넘게 없으면 숫자 예보
 python3 core/fore/desk/desk.py weekly                       # 기자단 마감부터 발행까지. 이미 낸 호면 모델 연결만 확인
+python3 core/fore/desk/seats.py ask --out 폴더; ... file --dir 폴더   # 시험을 통과한 열의 물음지와 답. 손으로 내는 순서는 desk/NEXT.md
 python3 core/fore/engine.py signal                         # 통합 PB용 JSON(pb.forecast/1)
 python3 core/fore/tests/test_fore.py                       # 지어낸 시세로 끝까지 돌려 보기
 python3 fore/stamp.py; python3 outlook/stamp.py            # 화면 파일을 고친 뒤 꼭

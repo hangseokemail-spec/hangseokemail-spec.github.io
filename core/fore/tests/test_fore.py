@@ -75,6 +75,17 @@ def main():
     past = {'dates': np.array(['2026-12-17', '2026-12-18', '2026-12-21'], dtype='datetime64[D]'), 'names': np.array(['^GSPC', 'SMH', '^TNX']), 'px': np.array([[1, 10, 4], [2, 20, 4.1], [3, 40, 4.2]], dtype=np.float32)}
     ds = ['2026-12-18', '2026-12-21', '2026-12-22']; dd, pp = e.splice(past, {'^GSPC': list(zip(ds, [2, 3, 4])), 'SMH': list(zip(ds, [19, 38, 39])), '^TNX': list(zip(ds, [4.1, 4.2, 4.3]))})
     assert len(dd) == 4 and np.allclose(pp['SMH'], [9.5, 19, 38, 39]) and np.allclose(pp['^TNX'], [4, 4.1, 4.2, 4.3])
+    # 8. 통과한 기자의 답: 한 번만 남기고, 모자란 답은 원고 없음, 낸 확률에는 섞이지 않는다
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'desk')); import seats
+    keep, seats.HERE = seats.HERE, tempfile.mkdtemp(); f = tempfile.mkdtemp(); ids = [f'q{i}' for i in range(10)]
+    json.dump({'asof': '2030-01-04', 'model': {'mulgil': 'claude', 'jigap': 'neon'}, 'asks': {'mulgil': ids, 'jigap': ids}, 'own': {}, 'who': {}}, open(os.path.join(f, 'seats.json'), 'w'))
+    json.dump({'read': '', 'p': {q: 1.0 for q in ids}}, open(os.path.join(f, 'mulgil.json'), 'w')); json.dump({'read': '', 'p': {'q0': .5}}, open(os.path.join(f, 'jigap.json'), 'w'))
+    S = seats.file(f); assert set(S) == {'mulgil'} and S['mulgil']['p']['q0'] == .99
+    try:
+        seats.file(f); raise AssertionError('두 번 남김')
+    except SystemExit:
+        pass
+    seats.HERE = keep
     print('모두 통과')
 
 
