@@ -5,8 +5,15 @@ const proofTabs = (P, p0, wide) => {
   const b = P.buy, s = P.sell, ym = d => `${d.slice(0, 4)}년 ${+d.slice(5, 7)}월`;
   const one = `<div><h2>사는 점수가 높을수록 덜 다쳤나</h2><h3>석 달 안에 20% 넘게 빠진 비율</h3><ul class="bars">${bars(b, x => x.lo >= 70 ? 'go' : x.lo >= 40 ? 'slow' : 'stop', W)}<li><span>전체</span><u style="width:${P.base_drop / m * 100}%"></u><em>${p0(P.base_drop)}</em></li></ul>
   <p class="sub gap">초록불 안에서는 분명히 그랬습니다. 초록불이라도 70점대는 움직임이 거칠어 전체보다 자주 크게 빠졌습니다. 빨간불에는 원래 조용한 회사가 섞여 15~39점이 낮습니다.</p></div>`, two = `<div><h2>파는 점수가 높을수록 더 빠졌나</h2><h3>석 달 안에 20% 넘게 빠진 비율</h3><ul class="bars">${bars(s, x => x.lo >= 70 ? 'stop' : 'go', {...W, 0: '20점 아래'})}<li><span>전체</span><u style="width:${P.base_drop / m * 100}%"></u><em>${p0(P.base_drop)}</em></li></ul>
-  <p class="sub gap">팔 종목 안에서는 그랬습니다. 다만 석 달 뒤 오른 비율은 90점 이상도 ${p0(s[0].win)}, 전체 ${p0(P.base_win)}로 비슷합니다.</p></div>`, end = `<p class="plain"><b>점수가 높다고 더 오르지는 않았습니다.</b> 석 달 뒤 오른 비율은 90점 이상 ${p0(b[0].win)}, 전체 ${p0(P.base_win)}입니다. 점수는 크게 다칠 위험의 순서입니다. ${ym(P.start)}부터 ${ym(P.end)}까지, 거래가 많은 미국 ${P.univ}곳 가운데 점수표를 만들 때 쓰지 않은 절반으로 셌습니다.</p>`;
+  <p class="sub gap">팔 종목 안에서는 그랬습니다. 다만 석 달 뒤 오른 비율은 90점 이상도 ${p0(s[0].win)}, 전체 ${p0(P.base_win)}로 비슷합니다.</p></div>`, end = `<p class="plain"><b>점수가 높다고 더 오르지는 않았습니다.</b> 석 달 뒤 오른 비율은 90점 이상 ${p0(b[0].win)}, 전체 ${p0(P.base_win)}입니다. 점수는 크게 다칠 위험의 순서입니다. ${ym(P.start)}부터 ${ym(P.end)}까지, 그날그날의 S&P 500 회사 가운데 점수표를 만들 때 쓰지 않은 절반으로 셌습니다.</p>`;
   return wide ? [['점수의 증거', `<div class="two">${one}${two}</div>${end}`]] : [['증거', one + end], ['팔 때 증거', two]];
+};
+/* 급락 비율: 출렁임 열 단계. 막대는 최근 5년, 가는 줄은 2018년부터 가장 좋았던 해와 나빴던 해 */
+const riskTab = (K, p0) => {
+  if (!K) return [];
+  const m = .4, X = v => v / m * 100;
+  return [['급락 위험', `<h2>많이 출렁이는 회사일수록 크게 빠졌습니다</h2><h3>석 달 안에 20% 넘게 빠진 비율</h3><ul class="bars rk10">${K.rates.map((v, i) => `<li class="on ${v > K.base * 1.5 ? 'stop' : v > K.base ? 'slow' : 'go'}"><span>${i ? i === 9 ? '10단계, 가장 거친' : `${i + 1}단계` : '1단계, 가장 조용한'}</span><div><u style="width:${X(v)}%"></u><i style="left:${X(K.low_year[i])}%;width:${X(K.high_year[i] - K.low_year[i])}%"></i></div><em>${p0(v)}</em></li>`).join('')}</ul>
+  <p class="plain"><b>종목마다 붙는 "급락" 숫자가 이것입니다.</b> 그날 S&P 500 안에서 60일 동안 출렁인 정도를 열 단계로 나눠 셌습니다. 빨간불인지 초록불인지로는 이만큼 갈리지 않았습니다. 가는 줄은 2018년부터 가장 나았던 해와 가장 나빴던 해입니다. 2020년처럼 시장이 통째로 무너지면 조용한 회사도 함께 빠졌습니다.</p>`]];
 };
 const recheckTab = (R, {esc}, wide) => {
   if (!R) return [];

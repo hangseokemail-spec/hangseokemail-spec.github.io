@@ -114,10 +114,10 @@ const stock = async t => {
   draw();
 };
 const note = (o, n, t) => { const live = o.detail.live;
-  return `${live && live.state !== n.state ? `장중 ${usd(live.price, t)}로 마감하면 판정이 '${esc(live.label)}'로 바뀝니다. ` : ''}${n.since_days > 1 ? `${own ? '새로 살 때의 신호가' : '이 신호가'} ${n.since_days}거래일${n.since_more ? ' 넘게' : '째'} 이어지고 있습니다.` : '이날 바뀐 신호입니다.'}${!own && n.state === 'buy' ? o.scores?.buy.value < 80 ? ' 오름세지만 움직임이 거칠어, 크게 다칠 위험은 보통 종목보다 높습니다.' : ' 크게 빠질 위험이 낮은 자리라는 뜻이지, 곧 오른다는 뜻은 아닙니다.' : ''}${o.reason ? ' ' + esc(o.reason) : ''}` };
+  return `${live && live.state !== n.state ? `장중 ${usd(live.price, t)}로 마감하면 판정이 '${esc(live.label)}'로 바뀝니다. ` : ''}${n.since_days > 1 ? `${own ? '새로 살 때의 신호가' : '이 신호가'} ${n.since_days}거래일${n.since_more ? ' 넘게' : '째'} 이어지고 있습니다.` : '이날 바뀐 신호입니다.'}${!own && n.state === 'buy' ? o.detail.risk?.rate > o.detail.risk?.base ? ' 오름세지만 움직임이 거칠어, 크게 다칠 위험은 보통 종목보다 높습니다.' : ' 오름세가 살아 있다는 뜻이지, 곧 오른다는 뜻은 아닙니다.' : ''}${o.reason ? ' ' + esc(o.reason) : ''}` };
 const pt = v => Math.round(v);
 const scored = o => {
-  const one = (k, h, c, end) => { const x = o.scores[k], g = IX.proof[k].find(q => x.value >= q.lo); return `<div class="${c}"><h2>${h} <b class="tot">${pt(x.value)}</b></h2><p class="sub">${end}</p><ul class="part">${x.parts.map(p => `<li><b>${esc(p.name)}</b><em>${p.points > 0 ? '+' : ''}${p.points}<small> / ${p.max}</small></em><u><i style="width:${p.points / p.max * 100}%"></i></u><span>${esc(p.text)}</span></li>`).join('')}</ul>${g ? `<p class="was">과거 이 점수대(${g.lo}~${g.hi}점)에서 석 달 안에 20% 넘게 빠진 일은 100번 중 <b>${Math.round(g.drop * 100)}번</b>, 전체는 ${Math.round(IX.proof.base_drop * 100)}번이었습니다.</p>` : ''}</div>` }, st = o.detail.numbers.state;
+  const one = (k, h, c, end) => { const x = o.scores[k], g = o.detail.risk; return `<div class="${c}"><h2>${h} <b class="tot">${pt(x.value)}</b></h2><p class="sub">${end}</p><ul class="part">${x.parts.map(p => `<li><b>${esc(p.name)}</b><em>${p.points > 0 ? '+' : ''}${p.points}<small> / ${p.max}</small></em><u><i style="width:${p.points / p.max * 100}%"></i></u><span>${esc(p.text)}</span></li>`).join('')}</ul>${g ? `<p class="was">이만큼 출렁이는 회사는 석 달 안에 100번 중 <b>${Math.round(g.rate * 100)}번</b> 20% 넘게 빠졌습니다. S&P 500 전체는 ${Math.round(g.base * 100)}번입니다.</p>` : ''}</div>` }, st = o.detail.numbers.state;
   const b = one('buy', '사는 점수', LIGHT[st], '100점은 크게 다칠 위험이 가장 낮은 자리입니다. 70점부터 초록불입니다.'), s = one('sell', '파는 점수', OWN[st], '100점은 더 크게 빠질 위험이 가장 높은 자리입니다. 70점부터 파는 때입니다.');
   return wideNow.matches ? `<div class="two">${own ? s + b : b + s}</div>` : own ? s : b;
 };
@@ -160,7 +160,7 @@ const RH = 68, spots = k => {
   const buy = k === 'buy', Z = by(k, z => z.state === (buy ? 'buy' : 'avoid')), P = IX.proof, g = P[buy ? 'buy' : 'sell'], n = i => Math.round(g[i].drop * 100);
   const say = buy ? `100점은 크게 다칠 위험이 가장 낮은 자리입니다. 석 달 안에 20% 넘게 빠진 일이 90점 이상은 100번 중 <b>${n(0)}번</b>, 70점대는 ${n(2)}번이었습니다. 더 많이 오르는 순서는 아닙니다.` : `갖고 있다면 다음 장에 팔 회사이고, 높을수록 위험합니다. 석 달 안에 20% 넘게 더 빠진 일이 90점 이상은 100번 중 <b>${n(0)}번</b>, 70점대는 ${n(2)}번이었습니다.`;
   return {html: `<div class="spot ${buy ? 'go' : 'stop'}"><h2>${buy ? '지금 살 자리' : '지금 팔 자리'}<small>${Z.length}곳</small></h2><p class="sub">${say}</p><div class="fill" data-k="${k}">${Z.length ? '' : '<p class="sub">오늘은 없습니다.</p>'}</div></div>`,
-    run: root => Z.length && pages($(`[data-k=${k}]`, root), Z.map((z, i) => line(z, i, k)), RH)};
+    run: root => Z.length && pages($(`[data-k=${k}]`, root), Z.map((z, i) => line(z, i, k, z.risk == null ? '' : `급락 ${Math.round(z.risk * 100)}%, ${why(z)}`)), RH)};
 };
 const board = () => {
   document.title = '타점 신호등';
@@ -177,6 +177,7 @@ const board = () => {
   }]);
   const mine = IX.rows.map(rowOf).filter(z => held.has(z.t)).sort((a, b) => b.hold - a.hold);
   if (mine.length) L.push(['내 종목', '<p class="sub">파는 점수가 높은 순서입니다. 이 기기에만 저장됩니다.</p><div class="fill"></div>', P => pages($('.fill', P), mine.map((z, i) => line(z, i, 'hold', `${OL[OWN[z.state]]}. 파는 선 ${usd(z.sell, z.t)}`)), RH, 520)]);
+  L.push(...riskTab(IX.risk, p0));
   L.push(...proofTabs(IX.proof, p0, wideNow.matches));
   main.innerHTML = '<section class="page board"></section>'; const root = $('.page'); let T = {again() {}}; T = tabs(root, 'board', L);
   root.insertAdjacentHTML('beforeend', `<div class="filt" role="group" aria-label="종목 거르기">${FILT.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filt === k}">${l}</button>`).join('')}</div>`);

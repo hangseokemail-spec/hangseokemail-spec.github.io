@@ -25,6 +25,7 @@ from members import members, sp500  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 WAIT_DAYS = 20                                      # 다시 볼 기한(거래일)
+RISK = json.load(open(os.path.join(HERE, 'risk.json'), encoding='utf-8'))
 STATS = json.load(open(os.path.join(HERE, 'stats.json'), encoding='utf-8'))
 KR = json.load(open(os.path.join(HERE, 'stats_kr.json'), encoding='utf-8'))['late']
 URL = 'https://seoks.app/ta/#'
@@ -214,10 +215,6 @@ def signal(ticker, asof=None, with_bars=False):
     counter = [dict(text=f'과거 같은 상태에서도 60거래일 뒤 100번 중 {lose * 100:.0f}번은 {"내렸습니다" if st == R.BUY else "올랐습니다"}.', value=round(lose * 100, 1), unit='%', source=src, as_of=end)]
     if st == R.BUY and not kr:
         counter.append(dict(text=f'같은 상태의 종목도 60거래일 안에 100번 중 {s["drop20"] * 100:.0f}번은 20% 넘게 빠졌습니다. 곧 오른다는 뜻이 아니라 크게 빠질 위험이 낮다는 뜻입니다.', value=round(s['drop20'] * 100, 1), unit='%', source=src, as_of=end))
-    if st == R.BUY and not kr:
-        sc, g = P.scores(a, R.vol60(b['close']))['buy']['value'], P.FIT['proof']
-        if sc < 80:
-            counter.append(dict(text=f'오름세지만 움직임이 거칠어 사는 점수가 {sc:.0f}점입니다. 이 점수대는 60거래일 안에 100번 중 {g["buy"][2]["drop"] * 100:.0f}번 20% 넘게 빠져 전체({g["base_drop"] * 100:.0f}번)보다 위험했습니다.', value=round(g['buy'][2]['drop'] * 100, 1), unit='%', source=f'점수 확인 {g["start"][:7]}~{g["end"][:7]}', as_of=g['end']))
     entry = 'wait' if kr else 'buy' if st == R.BUY else 'avoid' if st == R.AVOID else 'wait'
     out.update(
         data_as_of=D.prices.us_close_kst(dt.date.fromisoformat(date)).isoformat() if cur == '$' else f'{date}T15:30:00+09:00',
@@ -227,8 +224,6 @@ def signal(ticker, asof=None, with_bars=False):
         inputs=[dict(name=b['src'], as_of=date, stale=b['stale'])])
     if not kr:
         out['scores'] = P.scores(a, R.vol60(b['close']))
-        if not asof:
-            place(out)
     why = []
     if b['stale']:
         why.append(f'시세가 {day_ko(date)} 종가까지만 들어왔습니다.')
@@ -254,6 +249,9 @@ def signal(ticker, asof=None, with_bars=False):
                       f'{src}에서 이 상태의 종목이 60거래일 안에 20% 넘게 빠진 비율은 {prob(s["drop20"])}, 전체는 {prob(base["drop20"])}였습니다.',
                       f'60거래일 뒤 오른 비율은 {prob(s["win60"])}, 전체는 {prob(base["win60"])}입니다. {"국내에서는 급락을 피하는 힘도, 오를 종목을 맞히는 힘도 확인되지 않았습니다" if kr else "오를 종목을 맞히는 힘은 작지만 있었습니다" if STATS["passed"]["gain"] else "오를 종목을 맞히는 힘은 확인되지 않았습니다"}.'])])
     if not kr:
+        out['detail']['vol60'] = round(R.vol60(b['close']), 6)
+        if not asof:
+            place(out)
         g = trend(b, a, asof, m)
         if g:
             out['detail']['trend'] = g
@@ -313,20 +311,24 @@ def build(out, tickers):
     asof, co, mem = max(o['inputs'][0]['as_of'] for o in done.values()), companies(), members()
     rank(done, co, asof)
     rank_trend(done, co)
+    cuts = cuts_of(done, set(mem['sp500']))
+    for t in done:
+        if cuts and t in co and 'scores' in done[t]:
+            risk(done[t], cuts)
     tag = lambda t: ('' if t in co else 'e') + ''.join(k for k, g in (('n', 'ndx100'), ('s', 'sp500'), ('t', 'top50')) if t in mem[g])
     idx = []
     for t, o in done.items():
         a, s = o['detail']['numbers'], o.get('scores')
         idx.append([t, o['subject']['name'], D.names().get(t, ('', ''))[1], a['state'], round(a['close'], 2), round(a['chg'] * 100, 2),
                     round(a['need'], 2) if 'need' in a else None, a.get('earliest'), round(a['sell'], 2), a['since_days'], o['inputs'][0]['as_of'],
-                    *([s[k]['value'] for k in ('buy', 'sell')] if s else (None, None)), tag(t), spark(o['chart']['c'], a['sell']), *((lambda g: (g['stage'], g['score'], g['days'], round(g['p'], 3) if 'p' in g else None, bool(g.get('back')), round(g['cut'], 2), round(g['peak'], 2), g['more']) if g else (None,) * 8)(o['detail'].get('trend')))])
+                    *([s[k]['value'] for k in ('buy', 'sell')] if s else (None, None)), tag(t), spark(o['chart']['c'], a['sell']), *((lambda g: (g['stage'], g['score'], g['days'], round(g['p'], 3) if 'p' in g else None, bool(g.get('back')), round(g['cut'], 2), round(g['peak'], 2), g['more']) if g else (None,) * 8)(o['detail'].get('trend'))), o['detail'].get('risk', {}).get('rate')])
         with open(os.path.join(out, 't', t + '.json'), 'w', encoding='utf-8') as f:
             json.dump(o, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(out, 'members.json'), 'w', encoding='utf-8') as f:
         json.dump(mem, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as f:
-        json.dump(dict(version=R.VERSION, score_version=P.VERSION, asof=asof, made=dt.datetime.now(KST).isoformat(timespec='minutes'), members=mem['source'], stats=STATS, proof=P.FIT['proof'],
-                       cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof', 'buy', 'hold', 'tag', 'spark', 'stage', 'trend', 'tdays', 'p', 'back', 'cut', 'peak', 'more'], market=market(), rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
+        json.dump(dict(version=R.VERSION, score_version=P.VERSION, asof=asof, made=dt.datetime.now(KST).isoformat(timespec='minutes'), members=mem['source'], stats=STATS, proof=RISK['proof'], risk=dict(cuts=cuts, rates=RISK['rates'], base=RISK['base'], low_year=RISK['low_year'], high_year=RISK['high_year'], what=RISK['what'], start=RISK['start'], end=RISK['end'], text='사는 점수나 불빛이 아니라 이 비율로 급락 위험을 말한다'),
+                       cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof', 'buy', 'hold', 'tag', 'spark', 'stage', 'trend', 'tdays', 'p', 'back', 'cut', 'peak', 'more', 'risk'], market=market(), rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
     keep_log(asof, idx)
     challengers(out)
     print(f'{len(idx)}종목 저장, {len(bad)}종목 제외, 기준일 {asof}', file=sys.stderr)
@@ -360,6 +362,20 @@ def rank_trend(done, co):
             r['score'] = G.score(r, r['pm'], r['pf'])
 
 
+def risk(o, cuts):
+    """급락 비율 하나: 오늘 S&P 500 안에서 60일 출렁임이 몇째 열 단계인가로 말한다. 불빛이나 점수로는 이만큼 갈리지 않았다(risk.json compare)."""
+    k = 1 + sum(o['detail']['vol60'] > c for c in cuts)
+    rate, base, was = RISK['rates'][k - 1], RISK['base'], f'S&P 500 확인 {RISK["start"][:7]}~{RISK["end"][:7]}'
+    text = f'이 종목만큼 출렁이는 회사는 석 달 안에 100번 중 {rate * 100:.0f}번 20% 넘게 빠졌습니다. S&P 500 전체는 {base * 100:.0f}번입니다.'
+    o['detail']['risk'] = dict(rate=rate, base=base, step=k, steps=10, low_year=RISK['low_year'][k - 1], high_year=RISK['high_year'][k - 1], text=text, source=was)
+    o['counter'] = [c for c in o['counter'] if '20% 넘게' not in c['text']] + [dict(text=text, value=round(rate * 100, 1), unit='%', source=was, as_of=RISK['end'])]
+
+
+def cuts_of(done, names):
+    v = sorted(o['detail']['vol60'] for t, o in done.items() if t in names and 'scores' in o)
+    return [v[len(v) * i // 10] for i in range(1, 10)] if len(v) >= 400 else []
+
+
 def place(o):
     """한 종목만 물었을 때의 순위: 매일 만들어 둔 목록에 같은 날 것이 있으면 붙인다."""
     try:
@@ -370,12 +386,15 @@ def place(o):
     if x.get('data_as_of') == o['data_as_of']:
         for k, v in x.get('scores', {}).items():
             o['scores'][k].update(rank=v['rank'], of=v['of'])
+        if x['detail'].get('risk'):
+            with open(os.path.join(HERE, 'data', 'index.json'), encoding='utf-8') as f:
+                risk(o, json.load(f)['risk']['cuts'])
 
 
 def proof():
-    q = P.FIT['proof']
+    q = RISK['proof']
     g, s, f = q['buy'], q['sell'], lambda x: f'{x * 100:.0f}%'
-    return dict(passed=q['passed'], text=f'{q["start"][:7]}~{q["end"][:7]} 미국 거래 상위 {q["univ"]}곳 중 점수표를 만들 때 쓰지 않은 절반에서, 60거래일 안에 20% 넘게 빠진 비율은 사는 점수 90점 이상 {f(g[0]["drop"])}, '
+    return dict(passed=q['passed'], text=f'{q["start"][:7]}~{q["end"][:7]} 그날의 S&P 500 회사 중 점수표를 만들 때 쓰지 않은 절반에서, 60거래일 안에 20% 넘게 빠진 비율은 사는 점수 90점 이상 {f(g[0]["drop"])}, '
                 f'70점대 {f(g[2]["drop"])}, 전체 {f(q["base_drop"])}였습니다. 파는 점수는 90점 이상 {f(s[0]["drop"])}, 70점대 {f(s[2]["drop"])}입니다. 점수가 높다고 더 오르지는 않았습니다. 살아남은 종목만의 기록입니다.')
 
 
@@ -405,7 +424,7 @@ def listing(asof=None):
         raise SystemExit('그날의 목록을 만들 수 없습니다. 판정에는 그 전 1년치 일봉이 필요합니다(서버 밖에서는 최근 320일만 있습니다).')
     top = max(ok.values(), key=lambda o: o['data_as_of'])
     rows = [dict(ticker=t, name=o['subject']['name'], status='ok', entry=o['verdict']['entry'], holder=o['verdict']['holder'], label=o['verdict']['label'], line=o['verdict']['line'],
-                 price=round(o['detail']['numbers']['close'], 2), scores=o['scores']) for t, o in sorted(ok.items(), key=lambda x: -x[1]['scores']['buy']['value'])]
+                 price=round(o['detail']['numbers']['close'], 2), scores=o['scores'], risk=o['detail'].get('risk')) for t, o in sorted(ok.items(), key=lambda x: -x[1]['scores']['buy']['value'])]
     return dict(schema='pb.list/1', engine='technical', engine_version=R.VERSION, score_version=P.VERSION, computed_at=dt.datetime.now(KST).isoformat(timespec='seconds'),
                 data_as_of=top['data_as_of'], valid_until=top['valid_until'], proof=proof(), rows=rows + [dict(ticker=t, status='error', reason=v) for t, v in bad.items()])
 
