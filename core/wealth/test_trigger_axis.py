@@ -316,6 +316,7 @@ def t_run(L, hub, now):
     q = {'px': {'SOXX': 150.0}, 'bars': {}, 'live': set(), 'ind': {}, 'eps': {}, 'px_date': {'SOXX': '2026-11-01'}}
     P = os.path.join(L, 'wealth', 'triggers.json')
     st = lambda: {x['id']: x for x in B.load(P, {})['triggers']}
+    fw0, TW.AX.family_now = TW.AX.family_now, lambda *a, **k: {'unsure': [], 'family': 10.0, 'acct': {'a7': 10.0}, 'value': {'a7': 1}, 'band_hi': 90.0, 'acct_cap': 90.0, 'band_lo': 0.0}
     TW.run(L, hub, '', t=now, q=dict(q))
     ok('rearm_hit' not in st()['h1'], '묵은 시세로는 다시 볼 조건을 찍지 않음')
     with open(P, encoding='utf-8') as f:
@@ -327,6 +328,33 @@ def t_run(L, hub, now):
     r = TW.run(L, hub, '', t=now, q=dict(q, px_date={'SOXX': '2026-12-17'}))
     s = st()
     ok(s['t1']['state'] == '발동' and s['b1']['state'] == '보류', f"논리 깨짐 발동 · 어제 사자는 보류 ({s['t1']['state']}·{s['b1']['state']})")
+    TW.AX.family_now = fw0
+    b1 = {**s['b1'], 'state': '대기'}
+    import tempfile, datetime as dt_
+    d_ = tempfile.mkdtemp(); db = os.path.join(d_, 'wealth', 'db'); os.makedirs(os.path.join(db, 'daily'))
+    core = sorted(A.AXES['semi']['core'])[0]
+    put = lambda p, o: json.dump(o, open(os.path.join(db, p), 'w'))
+    td = dt_.datetime.now(dt_.timezone(dt_.timedelta(hours=9))).date().isoformat()
+    row = lambda k, q, **z: {'ticker': k, 'qty': q, 'cur': 'KRW', **({'px_date': td} if 'value' in z else {}), **z}   # 실제 하루 한 장처럼 값이 있으면 종가 날짜도
+    put(f'daily/{td}.json', {'accounts': {'a2': {'holdings': [row(core, 1, value=100.0), row('ZZZ', 9, value=900.0)]}, 'a3': {'holdings': [row('ZZZ', 1, value=100.0)]}}})
+    H_ = {'a2': {'holdings': [row(core, 1), row('ZZZ', 9)], 'cash': {}}, 'a3': {'holdings': [row('ZZZ', 1), row(core, 9)], 'cash': {}}}
+    put('holdings.json', {'accounts': H_})
+    fn = A.family_now(d_)
+    ok(abs(fn['family'] - 50.0) < 1e-9 and not fn['unsure'], f'아침 표 뒤에 산 것까지 넣어 셈 {fn}')
+    dj = B.load(os.path.join(db, 'daily', f'{td}.json'), {})
+    bad = json.loads(json.dumps(dj))
+    for a_ in bad['accounts'].values():
+        for r_ in a_['holdings']:
+            r_.pop('px_date')
+    put(f'daily/{td}.json', bad)
+    ok(A.family_now(d_)['unsure'], '종가 날짜가 없으면 지금 수량으로 셀 때도 모름')
+    put(f'daily/{td}.json', dj)
+    put('holdings.json', {'accounts': {**H_, 'a3': {'holdings': [row('NEW', 1)], 'cash': {}}}})
+    ok(A.family_now(d_)['unsure'] == ['a3'], '값 모르는 종목이면 모름')
+    put('holdings.json', {'accounts': {**H_, 'a3': {'holdings': [{**row('ZZZ', 1), 'cur': 'USD'}], 'cash': {}}}})
+    ok(A.family_now(d_)['unsure'] == ['a3'], '원화가 아니면 모름')
+    good = {'unsure': [], 'family': 10.0, 'acct': {'a7': 10.0}, 'value': {'a7': 1}, **{k: 90.0 for k in A.RULE_KEYS}}
+    ok(A.band_gate(b1, good) == '' and '확인 못 함' in A.band_gate(b1, None) and '확인 못 함' in A.band_gate(b1, {**good, 'unsure': ['a7']}) and '넘어' in A.band_gate(b1, {**good, 'family': 95.0}) and A.band_gate({**b1, 'side': 'sell', 'axis_dir': -1}, None) == '', '울릴 때도 가족 띠 문 — 모르면 막음, 팔기는 상관없음')
     ok(not r['repeat'] and len(r['fired']) == 1, f'보류로 바뀐 사자의 다시 알림은 나가지 않음 ({r})')
     ok(s['h1'].get('rearm_hit') and any('보류재검토' in f for f in os.listdir(os.path.join(hub, 'core', 'b', 'inbox'))), '신선한 시세면 다시 볼 조건 → 일감')
 

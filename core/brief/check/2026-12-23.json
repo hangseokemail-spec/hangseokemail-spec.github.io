@@ -1,0 +1,92 @@
+{
+ "ok": true,
+ "errors": [],
+ "warns": [
+  "용어 괄호 풀이 1곳 → gloss 칸(화면 밑줄 풀이)",
+  "독자 글에 '분석가' — 만든 과정 이야기면 빼기",
+  "[B] chart.dd: 낙폭 기준일 2026-12-21 ≠ 풀 일봉 2026-12-22 — drawdown 잡을 다시(kick/drawdown.txt)",
+  "[B] fig.Front 숫자 칸·큰 차트 us10y: 기준일 2026-12-21 ≠ 판 2026-12-22",
+  "[B] fig.Desk 시장 카드 us10y: 기준일 2026-12-21 ≠ 판 2026-12-22",
+  "[B] fig.Desk 사건 확률 fomc_next: 그림 끝 2026-12-22 ≠ 목록 갱신 2026-12-23",
+  "[B] fig.Brief 위험 바늘(계기판): 자료 2026-12-21 ≠ 판 2026-12-22",
+  "[B] fig.Brief 시장 체력 막대: 자료 2026-12-21 ≠ 판 2026-12-22",
+  "[B] fig.섹터 흐름 막대·기간 막대 12줄: 자료 2026-12-21 ≠ 판 2026-12-22",
+  "글 기준(긴 문장): '89곳' @ front.hot[0].wrong_if → 70자 넘는 문장 89개 — 가장 긴 곳 front.hot[0].wrong_if(142자)"
+ ],
+ "stats": {
+  "hot": 10,
+  "off_axis": 1,
+  "street": 0,
+  "preds": 3,
+  "tokens": 0,
+  "checks_b": true,
+  "numfill_b": true
+ },
+ "checks": {
+  "nums": "ok",
+  "bare": 0,
+  "missing": 0,
+  "banned": 0,
+  "off_axis": 1,
+  "street_diff": 0,
+  "fringe": "ok",
+  "blind": true,
+  "predict": "ok",
+  "contra": "ok",
+  "ifthen": "ok",
+  "preds_n": 3,
+  "card_repeat": 0,
+  "lead_dup": 0,
+  "off_sectors": [
+   "에너지"
+  ],
+  "conf_missing": 0,
+  "stale": 0,
+  "horizon": 0,
+  "gloss": 0,
+  "style": 0,
+  "comment": 0,
+  "layout2": {
+   "hot": 10,
+   "grid": 10,
+   "short": 10,
+   "short_len": [
+    574,
+    530,
+    563,
+    540,
+    524,
+    527,
+    537,
+    525,
+    526,
+    546
+   ],
+   "level": "fail",
+   "why_len": 2642,
+   "why_med5": 2323,
+   "issues": 0
+  },
+  "index_watch": {
+   "groups": 5,
+   "missing": 0,
+   "level": "fail",
+   "minor_skip": [
+    "S&P MidCap 400",
+    "S&P SmallCap 600"
+   ]
+  },
+  "etf_late": 0,
+  "lens_date": "ok",
+  "chart_bad": 1,
+  "figure_bad": 6,
+  "write_lint": 0
+ },
+ "fp": "0af51871a296aac6",
+ "fp_pre": "0af51871a296aac6",
+ "fp_match": true,
+ "at": "2026-12-23T08:21+09:00",
+ "edition": "2026-12-23",
+ "mode": "lock",
+ "rehearsal": false
+}

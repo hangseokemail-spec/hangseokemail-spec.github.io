@@ -16,11 +16,16 @@ def mark(m):
         return f'{m[1]}{m[2]}?v={hashlib.sha256(f.read()).hexdigest()[:8]}"'
 
 
-p = os.path.join(HERE, 'index.html')
-with open(p, encoding='utf-8') as f:
-    old = f.read()
-new = re.sub(r'((?:src|href)=")(app\.css|\w+\.js)(?:\?v=\w+)?"', mark, old)
-if '--check' in sys.argv:
-    sys.exit(old != new)
-with open(p, 'w', encoding='utf-8') as f:
-    f.write(new)
+# 차트 앱도 chart.js를 가져다 쓴다(지표 화살표)
+bad = False
+for f, pat in (('index.html', r'((?:src|href)=")(app\.css|\w+\.js)(?:\?v=\w+)?"'), ('../chart/index.html', r'(src="\.\./ta/)(chart\.js)(?:\?v=\w+)?"'), ('../chart/view.html', r'(src="\.\./ta/)(chart\.js)(?:\?v=\w+)?"')):
+    p = os.path.join(HERE, f)
+    with open(p, encoding='utf-8') as x:
+        old = x.read()
+    new = re.sub(pat, mark, old)
+    if '--check' in sys.argv:
+        bad |= old != new
+    elif old != new:
+        with open(p, 'w', encoding='utf-8') as x:
+            x.write(new)
+sys.exit(bad)

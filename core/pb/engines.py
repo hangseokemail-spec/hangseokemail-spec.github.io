@@ -2,8 +2,10 @@
 import concurrent.futures as cf
 import json
 import os
+import resource
 import subprocess
 import sys
+import time
 
 import contract
 import policy
@@ -44,11 +46,18 @@ def accept(name, subject, text, note=''):
     return s, None
 
 
+def spent():
+    """→ (흐른 초, 끝난 아래 프로세스들이 쓴 CPU 초). 둘의 차이가 크면 서버가 CPU를 못 받았거나 밖을 기다린 것이다"""
+    u = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return time.monotonic(), u.ru_utime + u.ru_stime
+
+
 def run_many(name, cmd, subjects, cwd, timeout=600, chunk=40):
     """종목 여럿을 한 앱에 잇달아 묻는다(batch.py). 답은 run_one과 같고, 앱을 켜는 시간이 한 번만 든다. → {티커: 결과}
     chunk: 앱이 읽은 자료가 메모리에 쌓이지 않게 이만큼마다 새로 켠다"""
     out = {}
     for i in range(0, len(subjects), chunk):
+        t0, c0 = spent()
         part = {s['ticker']: s for s in subjects[i:i + chunk]}
         args = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'batch.py'), *[x for x in cmd if x != '{python}']]
         p = subprocess.run(args, input='\n'.join(part), cwd=cwd, capture_output=True, text=True, timeout=timeout, env={**os.environ, 'HUB': os.path.abspath(cwd)})
@@ -57,6 +66,8 @@ def run_many(name, cmd, subjects, cwd, timeout=600, chunk=40):
             out[x['ticker']], err = accept(name, part[x['ticker']], x['out'])
             if err:
                 print(f'{name} {x["ticker"]}: {err}', file=sys.stderr)
+        t1, c1 = spent()      # 시간 초과로 끊겨도 어디까지 갔는지 로그에 남는다(실행기의 cpu_s는 끊긴 작업에서 0으로 나온다)
+        print(f'{name} {min(i + chunk, len(subjects))}/{len(subjects)}곳: {t1 - t0:.0f}초(CPU {c1 - c0:.0f}초)', file=sys.stderr, flush=True)
     return out
 
 

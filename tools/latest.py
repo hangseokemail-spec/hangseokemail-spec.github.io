@@ -36,7 +36,9 @@ def latest(p):
         raw = get(s['index']); lst = path(raw, s.get('list')) or []
         now = datetime.now(timezone.utc); dk = s.get('dateKey', 'date')
         if s.get('publishAt'):
-            lst = [e for e in lst if not e.get(s['publishAt']) or datetime.fromisoformat(e[s['publishAt']]) <= now]
+            def pub(v):  # 날짜만이면 한국 0시(hub.js pubMs와 같게)
+                return datetime.fromisoformat(v + 'T00:00:00+09:00' if re.fullmatch(r'\d{4}-\d\d-\d\d', v) else v)
+            lst = [e for e in lst if not e.get(s['publishAt']) or pub(e[s['publishAt']]) <= now]
         lst = [e for e in lst if e and e.get(dk)]
         if not lst: return None
         if s.get('stackBy') == 'no':  # hub.js와 같게: 여러 호는 번호 큰 순

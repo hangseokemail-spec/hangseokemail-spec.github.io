@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""종합 점수판: 펀더멘털 앱이 답하는 미국 회사 모두에 '사 말아'를 묻고, 시기별 가중치로 점수를 매겨 순서대로 세운다.
+"""종합 점수판: 펀더멘털 앱이 답하는 S&P 500 회사 모두에 '사 말아'를 묻고, 시기별 가중치로 점수를 매겨 순서대로 세운다.
 
     python3 core/pb/board.py build [--csv 폴더] [--out pb] [--log core/pb/evo/log]
 
@@ -20,10 +20,14 @@ import blend  # noqa: E402
 import council  # noqa: E402
 import engines  # noqa: E402
 import policy  # noqa: E402
+import sp500  # noqa: E402
+import watch  # noqa: E402
+import words  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 BOARD = os.path.join(HUB, 'pb', 'board.json')
 GENES = os.path.join(HERE, 'evo', 'genes.json')
+MADE_OF = ('g5', 'mg', 'pp', 'mom', 'slope', 'gap50', 'high', 'vol')   # 비중과 다른 눈으로 고르는 후보의 재료(evo/arena.py EYES)
 ANSWERS = ('buy', 'wait', 'avoid')
 FRESH = 4                                                  # 점수판이 이 날수보다 묵었으면 점수를 말하지 않는다
 MARKET = {'type': 'market', 'ticker': '^GSPC', 'name': '미국 주식시장'}
@@ -71,7 +75,7 @@ def season(macro, csv=None):
         raise ValueError('시기를 잴 자료가 모자랍니다')
     day = got[spx[-1][0]]
     key = (macro.get('detail') or {}).get('verdict') or read(os.path.join(HUB, 'regime', 'verdict.json'))['verdict']
-    names = ('200일선에서 아래로 떨어진 정도', '최근 20일 출렁임', '석 달 동안 회사채가 밀린 정도')
+    names = ('주가지수가 200일 평균보다 낮은 정도', '최근 한 달 주가지수가 오르내린 정도', '회사채 가격이 국채보다 떨어진 정도')
     return {'date': spx[-1][0], 'above': day['above'], 'rough': day['rough'], 'bear': key not in ('up', 'top'), 'stress': round(day['stress'], 4),
             'name': stress_name(day['stress']), 'parts': [{'name': n, 'value': round(v * 100)} for n, v in zip(names, day['parts'])]}
 
@@ -96,20 +100,32 @@ def one(subject, sig, w, now):
         c = council.fallback(subject, sig, d)
         x = scores(d, sig, w)
         if x is None:
-            why = d['why'].replace('펀더멘털 자료가 온전하지 않아 지금 행동을 권하지 않습니다. ', '').replace('회사의 값을 지금 판정할 수 없어 사라고도 기다리라고도 말할 수 없습니다. ', '')
-            row.setdefault('later', why if d['answer'] == 'unknown' else f'답은 "{council.WORDS[kind][d["answer"]]}"지만 세 앱의 점수가 다 모이지 않아 순위에서 뺐습니다.')
+            why = d['why'].replace(f'{policy.NAME["fundamental"]} 자료가 온전하지 않아 지금 행동을 권하지 않습니다. ', '').replace('회사의 적정 가격을 지금 계산할 수 없어 사라고도 기다리라고도 말할 수 없습니다. ', '')
+            row.setdefault('later', why if d['answer'] == 'unknown' else f'답은 "{council.WORDS[kind][d["answer"]]}"지만 점수를 매길 자료가 다 모이지 않아 순위에서 뺐습니다.')
             continue
         row[side] = {'a': d['answer'], 'v': x['value'], 's': x['s'], 'p': [[p['points'], p['max']] for p in x['parts']],
-                     'line': c['line'], 'why': c['why'][:3], 're': d['recheck'], 'if': [q['text'] for q in d['conditions'][:3]]}
+                     'line': c['line'], 'why': c['why'][:3], 're': d['recheck'],
+                     'next': [{k: v for k, v in o.items() if v is not None} for o in watch.ahead(sig, d, now)[:4]],
+                     'rep': watch.report(sig, d, now)}      # 다음 실적에서 무엇이 나오면 답이 바뀌나
     if 'buy' in row and 'sell' in row:
         row.pop('later', None)
         f, ta = sig['fundamental'], sig['technical']
         n = ta.get('detail', {}).get('numbers', {})
         row.update(px=n.get('close'), chg=n.get('chg'), fl=f['verdict']['label'], tl=ta['verdict']['label'],
-                   say=[f['verdict']['line'], ta['verdict']['line']], f=f['verdict']['entry'], c=ta['verdict']['entry'])
+                   say=[f['verdict']['line'], ta['verdict']['line']], f=f['verdict']['entry'], c=ta['verdict']['entry'],
+                   cr=(ta.get('detail', {}).get('risk') or {}).get('rate'))      # 이만큼 출렁이는 회사가 석 달 안에 20% 넘게 빠진 비율
     else:
         row.pop('buy', None), row.pop('sell', None)
     return row
+
+
+def made_of(f, t):
+    """한 회사의 재료. f: 펀더멘털 목록의 한 줄, t: 차트 앱의 숫자. 없는 값은 None"""
+    over = lambda a, b: a / b - 1 if a and b else None  # noqa: E731
+    c = watch.closes(f['t'])
+    v = {'g5': f.get('g5'), 'mg': f.get('m'), 'pp': f.get('pp'), 'mom': t.get('mom'), 'slope': t.get('slope200'),
+         'gap50': over(t.get('close'), t.get('sma50')), 'high': over(t.get('close'), t.get('high252')), 'vol': watch.shake(c) if c else None}
+    return [None if v[k] is None else round(v[k], 4) for k in MADE_OF] + [f.get('s')]
 
 
 def rank(rows):
@@ -130,8 +146,10 @@ def build(o, cfg):
     z, pool = season(macro, o.csv), read(GENES)
     gene = next(g for g in pool['genes'] if g['id'] == pool['champion'])
     w = blend.weights(gene, z)
-    subjects = [{'type': 'stock', 'ticker': r['t'], 'name': r['n']} for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows']]
-    got = {k: engines.run_many(k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}
+    inside, seen = sp500.members()
+    listed = {r['t']: r for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows'] if r['t'] in inside}
+    subjects = [{'type': 'stock', 'ticker': t, 'name': r['n']} for t, r in listed.items()]
+    got = {k: engines.run_many(k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}   # 서버 메모리가 작아 차례로 돌린다
     rows = [one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now) for s in subjects]
     ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]
     if len(ok) < o.least:
@@ -143,16 +161,22 @@ def build(o, cfg):
     if len(odd) > .03 * len(ok) and not o.loose:
         raise ValueError(f'펀더멘털 답이 공개 목록과 다른 회사가 {len(odd)}곳입니다({", ".join(odd[:5])}). 원장의 어닝콜 카드를 읽는지 확인')
     m = read(os.path.join(HUB, 'ta', 'data', 'members.json'))
-    sets = {k: [r['t'] for r in ok if r['t'] in set(m[k])] for k in ('ndx100', 'sp500', 'top50')}
+    sets = {k: [r['t'] for r in ok if r['t'] in set(m[k])] for k in ('ndx100', 'top50')}
+    try:
+        big = sp500.biggest(inside)
+        sets['top200'] = [r['t'] for r in ok + later if r['t'] in big]      # 브리프도 이 명단을 읽는다. 점수를 못 매긴 회사도 넣는다
+    except (OSError, ValueError, KeyError) as e:
+        print(f'시총 200위 명단을 만들지 못했습니다: {e}', file=sys.stderr)
     out = {'schema': 'pb.board/1', 'made': now.isoformat(timespec='seconds'), 'asof': z['date'], 'policy': policy.VERSION, 'gene': gene['id'],
            'season': z, 'weights': {k: round(v, 4) for k, v in w.items()},
            'macro': {'entry': macro['verdict']['entry'], 'holder': macro['verdict']['holder'], 'label': macro['verdict']['label'], 'line': macro['verdict']['line']},
-           'sets': sets, 'rows': ok, 'later': later}
-    return out
+           'crash': next((x['detail']['risk']['base'] for x in got['technical'].values() if (x.get('detail') or {}).get('risk')), None),      # 같은 비율의 S&P 500 전체 값
+           'universe': {'name': 'S&P 500', 'n': len(inside), 'asof': seen}, 'sets': sets, 'rows': ok, 'later': later}
+    return words.plain(out), {r['t']: made_of(listed[r['t']], (got['technical'][r['t']].get('detail') or {}).get('numbers', {})) for r in ok}
 
 
-def record(out, folder):
-    """그날의 세 점수. 같은 날을 두 번 돌리면 나중 것으로 바꾼다."""
+def record(out, folder, extra):
+    """그날의 세 점수와 재료. 같은 날을 두 번 돌리면 나중 것으로 바꾼다."""
     path = os.path.join(folder, out['asof'][:7] + '.jsonl')
     old = []
     if os.path.exists(path):
@@ -160,8 +184,9 @@ def record(out, folder):
             old = [x for x in f if json.loads(x)['date'] != out['asof']]
     z = out['season']
     row = {'date': out['asof'], 'policy': out['policy'], 'gene': out['gene'], 'm': out['macro']['entry'], **{k: z[k] for k in ('above', 'rough', 'bear', 'stress')},
-           'cols': ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v'],
-           'rows': [[r['t'], r['px'], r['buy']['s']['f'], r['buy']['s']['t'], r['f'], r['c'], r['buy']['a'], r['buy']['v']] for r in out['rows']]}
+           'cols': ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v', 'sa', 'sf', 'sc', *MADE_OF, 'sector'],
+           'rows': [[r['t'], r['px'], r['buy']['s']['f'], r['buy']['s']['t'], r['f'], r['c'], r['buy']['a'], r['buy']['v'],
+                     r['sell']['a'], r['sell']['s']['f'], r['sell']['s']['t'], *extra[r['t']]] for r in out['rows']]}
     write(path, ''.join(old) + json.dumps(row, ensure_ascii=False, separators=(',', ':')) + '\n')
 
 
@@ -196,11 +221,11 @@ def main():
     o = ap.parse_args()
     import pb
     try:
-        out = build(o, pb.load_config())
+        out, extra = build(o, pb.load_config())
     except ValueError as e:
         sys.exit(f'점수판을 만들지 않음: {e}')
     write(os.path.join(o.out, 'board.json'), json.dumps(out, ensure_ascii=False, separators=(',', ':')))
-    record(out, o.log)
+    record(out, o.log, extra)
     n = {a: sum(r['buy']['a'] == a for r in out['rows']) for a in ('buy', 'wait', 'avoid')}
     print(out['asof'], out['season']['name'], out['weights'], n, f'미룸 {len(out["later"])}', '앞 다섯:', ', '.join(f"{r['t']} {r['buy']['v']}" for r in out['rows'][:5]))
 

@@ -18,9 +18,12 @@ sys.path.insert(0, HERE)
 import board  # noqa: E402
 import council  # noqa: E402
 import engines  # noqa: E402
+import note  # noqa: E402
 import policy  # noqa: E402
 import render  # noqa: E402
 import resolve  # noqa: E402
+import sp500  # noqa: E402
+import watch  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -55,6 +58,15 @@ class Journal:
         except FileNotFoundError:
             return 0
 
+    def council_of(self, key):
+        """같은 자료로 이미 모은 의견. 없거나 그때 모델이 실패했으면 None"""
+        try:
+            with open(self._path('answers.jsonl'), encoding='utf-8') as f:
+                got = [r['council'] for r in map(json.loads, f) if r.get('key') == key and r['council']['by'] != 'rule']
+        except FileNotFoundError:
+            return None
+        return got[-1] if got else None
+
     def waits(self):
         try:
             with open(self._path('waits.json'), encoding='utf-8') as f:
@@ -73,6 +85,16 @@ class Journal:
             with open(tmp, 'w', encoding='utf-8') as f:
                 json.dump(w, f, ensure_ascii=False, indent=1)
             os.replace(tmp, self._path('waits.json'))
+
+
+def outside(subject):
+    """S&P 500에 없는 미국 회사인가. 명단을 못 읽으면 말하지 않는다"""
+    if subject['type'] != 'stock' or subject['ticker'].endswith(('.KS', '.KQ')):
+        return False
+    try:
+        return subject['ticker'] not in sp500.members()[0]
+    except (OSError, ValueError, KeyError):
+        return False
 
 
 class PB:
@@ -104,22 +126,28 @@ class PB:
         if self.ask and on_progress and any(signals.values()):
             on_progress(render.progress(subject, {**state, 'council': True}))
         out, now = [], self.now()
+        subject = {**subject, 'outside': outside(subject)}
         table = board.load(now, self.board_path)
         for kind in kinds:
             d = policy.decide(signals, kind, now, subject['type'], subject.get('stock_market', True))
-            c = council.hold(subject, signals, d, self.ask, self.cfg) if self.ask else {**council.fallback(subject, signals, d), 'seats': {}, 'errors': {}}
-            out.append({'kind': kind, 'decision': d, 'council': c, 'text': render.answer(subject, signals, d, c, board.standing(table, signals, d))})
-            self.journal.add({'id': qid, 'at': now.isoformat(timespec='seconds'), 'subject': subject, 'kind': kind, 'pick': c['pick'],
+            key = council.key(subject, signals, d) if self.ask else None
+            c = (self.journal.council_of(key) or council.hold(subject, signals, d, self.ask, self.cfg)) if self.ask else {**council.fallback(subject, signals, d), 'seats': {}, 'errors': {}}
+            out.append({'kind': kind, 'decision': d, 'council': c, 'text': render.answer(subject, signals, d, c, board.standing(table, signals, d),
+                                                                                      watch.ahead(signals, d, now, subject['type'], subject.get('stock_market', True)))})
+            self.journal.add({'id': qid, 'at': now.isoformat(timespec='seconds'), 'subject': subject, 'kind': kind, 'key': key, 'pick': c['pick'],
                               'decision': d, 'council': c, 'signals': signals, 'engine_errors': errs})
             if kind == 'entry':
-                key = subject['ticker']
+                name = subject['ticker']
                 wait = c['pick'] == 'wait' and d['recheck']
-                self.journal.set_wait(key, {'subject': subject, 'since': now.isoformat(timespec='seconds'), 'recheck': d['recheck'],
+                self.journal.set_wait(name, {'subject': subject, 'since': now.isoformat(timespec='seconds'), 'recheck': d['recheck'],
                                             'lead': d['lead']} if wait else None)
         return out
 
     def handle(self, text, on_progress=None):
         """질문 글 → 보낼 글 목록"""
+        jotted = note.take(text, self.uni)      # "엔비디아 샀어, 실적이 좋아서"는 물음이 아니라 매매 일기다
+        if jotted:
+            return jotted
         q = resolve.parse(text, self.uni)
         if q.get('list'):
             return [render.ranking(board.load(self.now(), self.board_path), q['list'], q['set'], q['only'])]

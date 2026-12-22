@@ -980,7 +980,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 rid = str((json.loads(self.rfile.read(n).decode('utf-8') or '{}') or {}).get('id') or '')
             except Exception:
                 rid = ''
-            if not re.match(r'^[0-9A-Za-z_.:\-]{1,64}$', rid) or WPUSH is None:
+            if not re.match(r'^[0-9A-Za-z_.:\-]{1,96}$', rid) or WPUSH is None:
                 return self._send(400, {'ok': False, 'error': 'id가 틀림'})
             p = os.path.join(store.L, 'wealth', 'push', 'ack.json')
             WPUSH.subs_path(store.L)   # 폴더(그룹 seoks-rq) 보장
@@ -1254,6 +1254,12 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 if BOOK is None:
                     return self._send(503, {'ok': False, 'error': '장부 코드가 아직 없음'})
                 return self._send(200, {'ok': True, 'book': BOOK.read_book(store.L)})
+            if path.endswith('/wealth/diary'):   # 12/22 매매 일기 — 쓰기는 POST /wealth/book {op:'diary'}
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                if BOOK is None:
+                    return self._send(503, {'ok': False, 'error': '장부 코드가 아직 없음'})
+                return self._send(200, {'ok': True, 'diary': BOOK._diary().view(store.L)})
             if path.endswith('/wealth/feed'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
@@ -1364,6 +1370,7 @@ def main():
     me = os.path.abspath(__file__)
     # 12/12: 자산관리사 물어보기(core/wealth/ask_api.py)를 고쳐도 다시 켜지게 — 둘 다 지켜봄
     mine = [me, os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
+            *(os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', f) for f in ('book.py', 'diary.py')),   # 12/22 장부 길과 매매 일기도
             os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'order_api.py'),   # 12/18 AI 작업실 길도
             os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'track.py')]   # 12/20 지시 흐름
     try:

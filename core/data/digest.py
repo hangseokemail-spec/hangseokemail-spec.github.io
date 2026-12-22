@@ -309,7 +309,7 @@ LEAD_NEG_RE = re.compile(r'(?:앞서|선행하|뒤따르|뒤따라|이어지|이
                          r"\b(?:does|do|did)\s?n[o']t\s+(?:lead|precede|drive|follow)|\bnot\s+(?:lead|precede|drive)|\bno\s+lead", re.I)
 # 우리 산출물·모델 글(되먹임 금지 — taint=1). src_key·url·by에서 찾는다.
 # 12/9 판정 1-④(brain4 검수): '석스'·'seoks'는 낱말로만 — '카리스석스'(석스님 개인 방, 사람 글) 같은 이름 안 글자는 오탐
-TAINT_RE = re.compile(r'seoks\.app|hangseokemail-spec|(?<![가-힣A-Za-z])석스(?![가-힣]*님)(?=\s|$|[^가-힣]|\s?브리프|\s?가판대)|\bseoks\b|seokonomy|석코노미|'
+TAINT_RE = re.compile(r'seoks\.app|hangseokemail-spec|(?<![가-힣A-Za-z])석스(?![가-힣]*님|-리서치)(?=\s|$|[^가-힣]|\s?브리프|\s?가판대)|\bseoks\b|seokonomy|석코노미|'
                       r'^(?:brief|bridge|paper|wind|seoks|model|ai|gpt|gemini|claude|llm)[:/]|:(?:gpt|gemini|claude|chatgpt)$|chatgpt\.com|perplexity\.ai', re.I)
 
 
@@ -959,7 +959,7 @@ def _selftest_point():
     pf = _norm_card(dict(base, src=[{'url': 'https://t.me/lupin/123'}, {'url': 'https://t.me/s/somong/9'}, {'url': 'https://www.youtube.com/@abc/videos'},
                                     {'url': 'https://x.com/someone/status/1'}, {'url': 'https://blog.naver.com/kim/2233'}]))
     assert pf['root'] == ['t.me/lupin', 't.me/somong', 'youtube.com/@abc', 'x.com/someone', 'blog.naver.com/kim'], pf['root']   # ③ 플랫폼은 채널 단위
-    for nm, t in (('telegram:카리스석스의 주식 이야기 Chat', 0), ('news:석스님 인터뷰', 0), ('telegram:석스 브리프', 1), ('blog:seoks', 1), ('blog:seoksan', 0)):
+    for nm, t in (('telegram:카리스석스의 주식 이야기 Chat', 0), ('news:석스님 인터뷰', 0), ('telegram:석스 브리프', 1), ('blog:seoks', 1), ('blog:seoksan', 0), ('석스-리서치·Yardeni QuickTakes', 0)):
         assert _norm_card(dict(base, src=[{'src_key': nm}]))['taint'] == t, nm                # ④ 이름 오탐은 낱말 경계로
     tu = _norm_card(dict(base, known_at=None, ts_pub=''))
     assert tu['ts_pub'] is None and tu['ts_unknown'] is True                                 # ⑤ ts_pub 빈 값 — 막지 않고 '시각 모름'
@@ -1151,7 +1151,8 @@ def main():
         lk = d.get('links') or {}
         print(f'묶음 {when} {d["date"]}: 카드 {d["n"]}', json.dumps({k: len(v) for k, v in d['by_cls'].items()}, ensure_ascii=False),
               f'· links ok/전체 {lk.get("ok", 0)}/{lk.get("total", 0)}(글 {lk.get("posts", 0)})')
-        if not d['n'] and not a.date:
+        # pm 0장은 편지를 쓰지 않는다(12/22): 저녁 소화(18:50)가 묶음(18:20)보다 뒤라 늘 빌 수 있음 — 저녁 회차가 빠지면 다음 am 0장 편지와 watchdog(24시간 0장)이 잡음
+        if not d['n'] and not a.date and when != 'pm':
             off = no_publish_slot(d['date'], when)
             print(f'편지 없음 — 발행 없는 회차({d["date"]} {when}, today.py --slot digest = none)' if off else ('편지', zero_letter(d)))
     elif a.cmd == 'sync':

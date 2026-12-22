@@ -255,6 +255,15 @@ def hq_action_letter(hub, ids, why, t=None):
     return p
 
 
+def sent_local(data):
+    """서버 자료 폴더의 발송 일지 {id: {at, done}} — 장부 올리기가 실패해 보낸 기록이 되돌아가도 남는다(12/22 페이블). 없으면 {}, 있는데 못 읽으면 None."""
+    p = os.path.join(data, 'wealth', 'push', 'sent_local.json') if data else ''
+    if not p or not os.path.exists(p):
+        return {}
+    j = load(p, None)
+    return {k: v for k, v in j.items() if isinstance(v, dict)} if isinstance(j, dict) else None
+
+
 def sent_log(L, t=None):
     """보낸 기록(push_state.json). 파일이 없으면 {}, 있는데 못 읽으면 None — 빈 것으로 치면 이미 보낸 매매 알림이 다시 나간다(12/22 네온)."""
     p = os.path.join(L, 'wealth', 'turn', 'push_state.json')
@@ -324,6 +333,6 @@ def acked(x, ack):
     """이 울림을 봤다고 눌렀나 — 처음 알림·다시 알림 어느 쪽에 눌러도. 트리거 이름으로 누른 것은 이번에 울린 뒤에 누른 것만(지난 울림의 '봤음'이 새 울림을 막지 않게)."""
     tid = str(x.get('id'))
     since = str(x.get('fired_ts') or x.get('fired_at') or '')
-    if x.get('acked') or str(x.get('fire_id')) in ack or any(str(v) in ack for v in (x.get('repeated') or {}).values()):
+    if x.get('acked') or f"{x.get('fire_id')}:{tid}" in ack or str(x.get('fire_id')) in ack or any(str(v) in ack for v in (x['repeated'] if isinstance(x.get('repeated'), dict) else {}).values()):
         return True
     return any(k in ack and not (ack[k] and since and ack[k][:19 if x.get('fired_ts') else 16] < since[:19 if x.get('fired_ts') else 16]) for k in (tid, alert_id('trigger', tid, 'fire')))

@@ -24,7 +24,8 @@ p{margin:0;max-width:74ch;text-wrap:pretty}.sub{color:var(--sub)}.small{font-siz
 b,strong{font-weight:700}
 svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit;fill:var(--ink)}
 #warn{background:var(--ink);color:var(--bg);padding:8px var(--px);font-weight:600;font-size:var(--sm)}
-.hd{display:flex;align-items:center;gap:0 22px;padding:0 var(--px);border-bottom:1px solid var(--rule);flex:none;font-size:var(--sm)}
+/* 머리 줄은 붙박이+불투명 배경: iOS 26은 맨 위에 그런 막대가 없으면 홈 화면 앱의 위쪽을 흐리게 덮는다(12/22) */
+.hd{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-items:center;gap:0 22px;padding:0 var(--px);border-bottom:1px solid var(--rule);flex:none;font-size:var(--sm)}
 .hd a{color:inherit;text-decoration:none;min-height:48px;display:flex;align-items:center;font-weight:600}.hd #when{margin-left:auto;color:var(--sub)}
 #tabs{display:flex;gap:0 4px}#tabs button{font:inherit;font-size:var(--fs);font-weight:600;min-height:52px;padding:0 15px;border:0;background:none;color:var(--sub);cursor:pointer;box-shadow:none}
 #tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -4px var(--ink)}
@@ -51,14 +52,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #sayrow{display:flex;align-items:center;gap:14px;min-height:46px;margin-top:4px}#say{flex:1;font-size:clamp(16px,1.45vw,20px);line-height:1.4}#reset{white-space:nowrap;min-height:40px}
 .tag{display:inline-block;padding:0 8px;color:#171513;font-weight:700;white-space:nowrap}.tag.down,.tag.up,.tag.top{color:#fff}
 #mean{max-width:none}#gb{flex:1;min-height:0;display:flex;flex-direction:column}
-/* 겨루기 */
-.ev,.evx{display:grid;grid-template-columns:34px minmax(0,1.25fr) minmax(0,1fr) 58px;gap:0 14px;align-items:center}
-.ev{border-top:1px solid var(--rule);padding:clamp(4px,.75vh,9px) 0;line-height:1.3}.ev:first-child{border-top:2px solid var(--ink)}.ev>b:first-child{font-size:20px}.ev h3{font-size:17px;margin:0}.ev p{font-size:14px;color:var(--sub)}
-.ev .ax{position:relative;height:22px;background:linear-gradient(90deg,var(--deadcat) 35%,var(--rule) 35% 65%,var(--bottom) 65%)}.ev .ax i{position:absolute;top:-3px;bottom:-3px;width:6px;margin-left:-3px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}.ev strong{font-size:22px;text-align:right}.ev.me{background:var(--soft);box-shadow:-8px 0 var(--soft),8px 0 var(--soft)}
-.evx{font-size:14px;color:var(--sub);margin-top:4px}.evx>span{display:flex;justify-content:space-between}#ev{margin-top:10px}
-#evo .grp+.grp{margin-top:clamp(14px,2.4vh,26px)}.evs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;margin-top:8px}.evs h3{margin:0 0 2px;border-top:2px solid var(--ink);padding-top:8px;font-size:17px}.evs p{font-size:15px;line-height:1.45}
-@media(min-width:1100px){.ev>div:nth-child(2){display:flex;align-items:baseline;gap:0 14px}.ev h3{flex:0 0 172px;white-space:nowrap}#evl{max-width:none}}@media(max-height:850px){.ev p{display:none}}
-/* 까닭 */
+/* 이유 */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px clamp(20px,2.4vw,34px);margin-top:12px}
 .steps>div{border-top:2px solid var(--ink);padding-top:10px}
 .steps .big{font-size:clamp(30px,3.5vw,48px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin:2px 0 6px}.steps .big small{font-size:.5em;letter-spacing:0;color:var(--sub)}
@@ -92,7 +86,6 @@ ul{margin:6px 0 0;padding-left:1.15em}li{margin:4px 0}
  .dt{display:none}.do b{font-size:18px}#lead{line-height:1.4;margin-top:5px}
  .steps{grid-template-columns:minmax(0,1fr);gap:8px}.steps>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 12px;padding-top:7px;font-size:15px}.steps h3{grid-column:1/-1}#why.subs .steps{margin-top:6px}.steps p{line-height:1.4}.steps .big{font-size:27px;margin:0}.steps .rule{display:none}
  .al{grid-template-columns:minmax(0,1fr) auto;padding:7px 0}.al .tr{grid-column:1/-1;grid-row:2;height:18px}.al p{grid-column:1/-1}#miss>div{grid-template-columns:minmax(0,1fr)}
- .ev,.evx{grid-template-columns:20px minmax(0,1.3fr) minmax(0,1fr) 40px;gap:0 8px}.evx{display:none}.ev{padding:clamp(2px,.55vh,8px) 0}.ev p{display:none}.ev h3{font-size:15px}.ev>b:first-child,.ev strong{font-size:16px}.ev .ax{height:18px}#evl{line-height:1.4}.evs{grid-template-columns:minmax(0,1fr);gap:12px}
  table{font-size:15px;margin-top:0}td,th{padding:4.5px 3px}#why .sub,#use .small{line-height:1.4}.al h3,.al .st{font-size:15px;margin:0}.al p{font-size:14px;line-height:1.4}.jump{flex-wrap:nowrap;overflow-x:auto;margin-right:calc(var(--px)*-1);scrollbar-width:none}.jump button{white-space:nowrap;flex:none}.key{gap:0 12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -100,8 +93,10 @@ ul{margin:6px 0 0;padding-left:1.15em}li{margin:4px 0}
 </head>
 <body>
 <header class="hd"><a href="https://seoks.app/">‹ 가판대</a><b class="nm">시장 국면 · 미국 S&amp;P 500</b>
- <nav id="tabs" role="tablist" aria-label="화면 나누기"><button role="tab" id="t-now" data-t="now" aria-controls="now" aria-selected="true">지금</button><button role="tab" id="t-why" data-t="why" aria-controls="why" aria-selected="false">까닭</button><button role="tab" id="t-past" data-t="past" aria-controls="past" aria-selected="false">과거</button><button role="tab" id="t-score" data-t="score" aria-controls="score" aria-selected="false">성적</button><button role="tab" id="t-evo" data-t="evo" aria-controls="evo" aria-selected="false">겨루기</button><button role="tab" id="t-use" data-t="use" aria-controls="use" aria-selected="false">쓰는 법</button></nav>
+ <nav id="tabs" role="tablist" aria-label="화면 나누기"><button role="tab" id="t-now" data-t="now" aria-controls="now" aria-selected="true">지금</button><button role="tab" id="t-why" data-t="why" aria-controls="why" aria-selected="false">이유</button><button role="tab" id="t-past" data-t="past" aria-controls="past" aria-selected="false">과거</button><button role="tab" id="t-score" data-t="score" aria-controls="score" aria-selected="false">성적</button><button role="tab" id="t-use" data-t="use" aria-controls="use" aria-selected="false">쓰는 법</button></nav>
  <span id="when">자료를 읽는 중입니다</span></header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head=".hd a"></script>
 <div id="warn" role="alert" hidden></div>
 <main>
 <section class="pane" id="now" role="tabpanel" aria-labelledby="t-now">
@@ -121,7 +116,7 @@ ul{margin:6px 0 0;padding-left:1.15em}li{margin:4px 0}
  <div class="grp" data-n="경보의 무게"><h2>1년 안에 20% 넘게 더 빠진 비율</h2><p class="sub small">켜진 경보 수에 따라 나눴습니다.</p><div id="storm"></div><p class="small" id="stormn" style="margin-top:10px"></p></div>
 </section>
 <section class="pane" id="past" role="tabpanel" aria-labelledby="t-past" hidden>
- <h2>1967년부터 같은 규칙으로 매겼다면</h2><p class="sub small">그날까지 알 수 있던 자료만 써서 다시 판정했습니다. 그래프를 짚으면 그 주의 판정이 나옵니다.</p>
+ <h2>1967년부터 같은 규칙으로 매겼다면</h2><p class="sub small">그래프를 짚으면 그 주의 판정이 나옵니다.</p>
  <div class="jump" id="jump"></div>
  <svg id="map" role="img" tabindex="0" aria-label="1967년 이후 S&P 500과 국면"></svg>
  <div class="key" id="key"></div><p id="mapsay" aria-live="polite"></p>
@@ -132,16 +127,11 @@ ul{margin:6px 0 0;padding-left:1.15em}li{margin:4px 0}
  <div class="grp" data-n="확률"><h2>말한 확률과 실제 비율</h2><p class="small">저점이 깨질 확률로 말한 값이 검은 선, 실제가 막대입니다. 막대가 선보다 짧으면 실제보다 높게 말한 것이고, 가운데 구간이 특히 그렇습니다.</p><div id="cal"></div></div>
  <div class="grp" data-n="틀린 때"><h2>바닥이라고 했다가 틀린 때</h2><p class="small" id="missn"></p><div id="miss"></div></div>
 </section>
-<section class="pane" id="evo" role="tabpanel" aria-labelledby="t-evo" hidden>
- <div class="chips"></div>
- <div class="grp" data-n="순위"><h2 id="evh">규칙들의 겨루기</h2><p class="small" id="evl"></p><div id="ev"></div><div class="evx" aria-hidden="true"><i></i><i></i><span><span>0 데드캣</span><span>바닥 100</span></span><i></i></div></div>
- <div class="grp" data-n="고르는 방법"><h2>자연선택으로 규칙을 고칩니다</h2><div class="evs" id="evs"></div></div>
-</section>
 <section class="pane soft" id="use" role="tabpanel" aria-labelledby="t-use" hidden>
  <div class="chips"></div>
  <div class="grp" data-n="석 달 뒤"><h2>그날 뒤 석 달은 어땠나</h2><table><thead><tr><th>그날의 판정</th><th>오른<br>비율</th><th>평균</th><th>기다렸다<br>샀다면</th></tr></thead><tbody id="tb"></tbody></table><p class="small" style="margin-top:8px" id="tbn"></p></div>
  <div class="grp" data-n="따라 했다면"><h2>사고파는 데 써도 되나</h2><p>기다림이 뚜렷이 이득이었던 때는 하락 국면이면서 경보가 3개 이상일 때뿐입니다. 나머지 '기다리기'는 더 싸게 사는 방법이 아니라 큰 하락을 피하는 방법입니다.</p><p style="margin-top:10px" id="simn"></p></div>
- <div class="grp" data-n="한계"><h2>한계와 자료</h2><ul id="alt"></ul><p class="small" style="margin-top:8px" id="src"></p><p class="small" style="margin-top:8px">문턱과 경보 기준은 과거 전체를 보고 정해서, 성적은 앞으로보다 좋게 나왔을 수 있습니다. 1982년 이전 금리차와 2007년 이전 회사채는 비슷한 다른 자료로 대신했습니다.</p></div>
+ <div class="grp" data-n="한계"><h2>한계와 자료</h2><ul id="alt"></ul><p class="small" style="margin-top:8px" id="src"></p><p class="small" style="margin-top:8px">과거 자료에 맞춘 기준이라, 앞으로의 성적은 이보다 나쁠 수 있습니다.</p></div>
 </section>
 </main>
 <script>
@@ -164,13 +154,8 @@ function show(id,push){if(!P.some(x=>x.id==id))id='now';P.forEach(x=>x.hidden=x.
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,1)};
 $('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const b=TB[(TB.indexOf(document.activeElement)+d+TB.length)%TB.length];show(b.dataset.t,1);b.focus()}};
 addEventListener('hashchange',()=>show(location.hash.slice(1)));addEventListener('resize',fit);show(location.hash.slice(1));
-// ── 겨루기: 없거나 못 읽어도 나머지 화면은 그대로 뜬다
-const EVO=v=>get('arena.json').then(a=>{const T=Object.fromEntries((v.rivals||[]).map(x=>[x.id,x.p])),on=(v.rivals||[]).length,real=a.by=='real',st=a.study,sc=r=>(real?r.real:r.exam.score),q=[...a.rows].sort((x,y)=>sc(y)-sc(x)),up=on?q.filter(r=>T[r.id]>=65).length:0,dn=on?q.filter(r=>T[r.id]<=35).length:0;
- $('evh').textContent=on?`오늘 규칙 ${q.length}개: 보류 ${q.length-up-dn}, 바닥 ${up}, 데드캣 ${dn}`:'지금은 반등 중이 아니라 겨룰 것이 없습니다';
- $('evl').textContent=(real?`${kyd(a.born)}부터 ${a.seen}개 나라에서 새로 끝난 반등 ${a.done}번으로 매긴 점수가 높은 순서입니다.`:`번식에 쓰지 않은 2008년 이후 ${st.exam[0]}개 나라 반등 ${st.exam[1]}번으로 매긴 점수가 높은 순서입니다.`)+' 늘 반반이라고 답하면 75점입니다. 막대의 검은 표시는 오늘 바닥 쪽으로 보는 정도입니다.';
- $('ev').innerHTML=q.map((r,i)=>`<div class="ev ${r.id=='now'?'me':''}"><b>${i+1}</b><div><h3>${esc(r.name)}</h3><p>${esc(r.how)}</p></div><div class="ax" role="img" aria-label="${on?'오늘 바닥 '+T[r.id]+'%':'오늘 판정 없음'}">${on?`<i style="left:${Math.min(99,Math.max(1,T[r.id]))}%"></i>`:''}</div><strong>${sc(r).toFixed(1)}</strong></div>`).join('');
- const best=Math.max(...a.rows.map(r=>r.exam.score)),me=a.rows.find(r=>r.id=='now');
- $('evs').innerHTML=[['다양하게 만들기',`미국 밖 ${st.breed[0]}개 나라의 2007년까지 반등 ${st.breed[1]}번에서 규칙 ${f0(a.tried)}개를 만들고, 서로 다르게 보는 것끼리 남겨 섞었습니다.`],['골라내기',`번식 1등은 그 뒤 자료 시험에서 떨어졌습니다. 다른 생존 규칙은 ${best}점까지, 지금 규칙은 ${me.exam.score}점입니다. 우연으로도 날 수 있는 차이라 바꾸지 않았습니다.${a.rows.find(r=>r.id=='ma200').exam.diff[2]<0?' 지금 규칙은 200일선 하나보다는 확실히 나았습니다.':''}`],['실전에서 겨루기',`${kyd(a.born)}부터 새로 끝난 반등 ${a.done}번을 채점했습니다. ${real?'그 점수로 순위를 매깁니다.':`${a.need}번이 모이면 실전 점수로 순위를 바꿉니다.`}`],['되풀이하기','실전에서 살아남은 규칙을 다음 세대의 부모로 씁니다. 지금 규칙보다 뚜렷이 나은 것이 나오면 그때 바꿉니다.']].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('');fit()}).catch(()=>{$('evl').textContent='겨루기 자료를 아직 읽지 못했습니다. 다른 탭의 판정에는 영향이 없습니다.'});
+// ── 다른 나라 성적: 못 읽어도 나머지 화면은 그대로 뜬다
+const ABROAD=()=>get('arena.json').then(a=>{const me=a.rows.find(r=>r.id=='now').exam.score,[c,n]=a.study.exam;if(me<77)$('trust').textContent+=` 미국 밖 ${c}개 나라의 반등 ${n}번에서는 늘 반반이라고 답한 것과 거의 같은 점수였습니다.`;fit()}).catch(()=>{});
 Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
  const p=v.price,k=v.verdict,n=v.n_alarm,lo=v.prob.low_breaks_first,bear='trough' in p;
  // ── 맨 위 한마디
@@ -266,23 +251,23 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
  $('key').innerHTML=order.map(q=>`<span><i style="background:var(--${q})"></i>${N[q]}</span>`).join('');
  // ── 성적
  const c=h.compare['1967'],e=h.rallies['1967'],c2=h.compare['1992'];
- $('trust').textContent=`1967년 이후 끝난 반등 ${c.n}번에서 처음 붙인 이름이 ${c.app}번 맞았습니다. 200일 평균 하나만 봐도 ${c.ma200}번이라, 이름은 자리를 알려 주는 표지로만 보세요. 표본이 적어 실제 실력은 ${pc(c.ci[0])}~${pc(c.ci[1])} 사이로 봅니다.`;
+ $('trust').textContent=`1967년 이후 끝난 반등 ${c.n}번에서 처음 붙인 이름이 ${c.app}번 맞았습니다. 200일 평균 하나만 봐도 ${c.ma200}번이라, 이름만 믿고 사고팔지는 마세요.`;
  $('cmp').innerHTML=[['이 앱',c.app,1],['200일 평균 위면 바닥',c.ma200],['하락 폭 절반을 되찾으면 바닥',c.half],['무조건 데드캣',c.deadcat]].map(a=>bar(`${a[0]}, ${a[1]}번`,a[1]/c.n,a[2])).join('');
  $('cal').innerHTML=h.calib['1967'].map(b=>bar(`${Math.round(b.said*100)}%라고 말한 ${b.n}일`,b.was,0,b.said)).join('');
  $('missn').textContent=`바닥이라고 부른 ${e.bottom_called}번 중 ${e.bottom_called-e.bottom_right}번 틀렸습니다. 맞은 때도 저점에서 보통 ${e.lag}거래일 뒤, ${pc(e.missed)} 오른 다음이었습니다.`;$('miss').innerHTML=h.wrong.slice(-4).reverse().map(l=>`<div><b>${l.call.replace(/-/g,'. ')}</b><span>${kd(l.trough)} 저점에서 ${pc(l.up,1)} 올랐지만 저점이 다시 깨졌습니다.</span></div>`).join('');
- EVO(v);
+ ABROAD();
  // ── 석 달 뒤
  const tb=h.table,big=n>=3,sg=x=>x==null?'–':(x<0?'−':'+')+pc(Math.abs(x),1);$('tb').innerHTML=[['all'],...order.flatMap(q=>['<3','3+'].map(z=>[q,z]))].filter(([q,z])=>q=='all'||tb[q+'|'+z]?.days>=100).sort((a,b)=>(b[0]=='all'?tb.all:tb[b.join('|')]).ret63-(a[0]=='all'?tb.all:tb[a.join('|')]).ret63).map(([q,z])=>{const r=q=='all'?tb.all:tb[q+'|'+z],now=q==k&&n!=null&&(z=='3+')==big;return `<tr ${now?'style="background:var(--soft);box-shadow:inset 5px 0 var(--ink);font-weight:700"':''}><td>${q=='all'?'모든 날':`${N[q].replace('변곡점 · ','')}, 경보 ${z=='3+'?'3~4':'0~2'}`}</td><td>${pc(r.up63)}</td><td>${sg(r.ret63)}</td><td>${q=='all'?'–':sg(r.wait)}</td></tr>`}).join('');
  const s7=h.sim['1967'];
  $('simn').textContent=`1967년 이후 줄이라는 때마다 절반만 줄였다면 연 ${pc(s7.trim_half.cagr,1)}, 최대 낙폭 ${pc(-s7.trim_half.mdd)}였습니다. 그냥 들고 있었으면 연 ${pc(s7.hold.cagr,1)}, 낙폭 ${pc(-s7.hold.mdd)}입니다. 사도 된다고 한 때만 들고 있었으면 연 ${pc(s7.only_buy.cagr,1)}, 낙폭 ${pc(-s7.only_buy.mdd)}로 덜 벌고 덜 잃었습니다. 배당과 이자는 뺐습니다.`;
  $('tbn').textContent=`석 달 평균이 높은 순서이고, 진한 줄이 지금입니다. 마지막 칸은 '사도 되는 장'으로 바뀐 날의 값이 그날보다 비쌌나(+) 쌌나(−)입니다. 경보 3~4개 줄은 하락 국면 9~10번에서 나온 값입니다.`;
  $('alt').innerHTML=v.alternatives.map(a=>`<li>${esc(a.text)} 바꾸면 ${a.id==(v.pending||k)?'지금과 같은 이름입니다.':`오늘 이름은 ${tag(a.id)}`}</li>`).join('');
- $('src').textContent=`자료: S&P 500·HYG·IEF 종가 ${kd(v.asof)}까지, `+v.alarms.filter(a=>a.id=='jobs'||a.id=='curve').map(a=>`${a.id=='jobs'?'주간 실업수당 청구(FRED)':'10년-3개월 금리차(FRED)'} ${a.asof?kd(a.asof)+'까지':'없음'}`).join(', ')+`. 판정 ${v.version}판, 이름은 1년에 평균 ${Math.round(h.changes_per_year)}번 바뀌었습니다.`;
+ $('src').textContent=`자료: S&P 500·HYG·IEF 종가 ${kd(v.asof)}까지, `+v.alarms.filter(a=>a.id=='jobs'||a.id=='curve').map(a=>`${a.id=='jobs'?'주간 실업수당 청구(FRED)':'10년-3개월 금리차(FRED)'} ${a.asof?kd(a.asof)+'까지':'없음'}`).join(', ')+`. 이름은 1년에 평균 ${Math.round(h.changes_per_year)}번 바뀌었습니다.`;
  const obs=new ResizeObserver(()=>{draw();dmap()});obs.observe($('chart'));obs.observe($('map'));say();msay();fit();setTimeout(fit,700);document.fonts?.ready.then(fit);
 }).catch(e=>{$('h').textContent='판정을 불러오지 못했습니다';$('lead').textContent='자료 파일을 읽지 못했습니다. 잠시 뒤 새로 고쳐 주세요. ('+e.message+')'});
 }
 </script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=5" data-all data-skip="#tb,#alt,h2,h3,#split,#say,#mapsay,.do,.jump,.key,.dl,.hd,.ev,.chips,th" defer></script>
+<script src="/core/ui/textfit.js?v=5" data-all data-skip="#tb,#alt,h2,h3,#split,#say,#mapsay,.do,.jump,.key,.dl,.hd,.chips,th" defer></script>
 </body>
 </html>

@@ -32,6 +32,8 @@ REQ, OUT = os.path.join(HERE, 'req'), os.path.join(HERE, 'out')
 KST = dt.timezone(dt.timedelta(hours=9))
 GEM_BASE = 'https://generativelanguage.googleapis.com/v1beta'
 BUDGET_S = int(os.environ.get('AGENT_TASKS_BUDGET_S', str(36 * 60)))  # 실행기 한도 40분보다 조금 짧게
+START_S = int(os.environ.get('AGENT_TASKS_START_S', '0'))  # 이만큼 지나면 새 일감을 시작하지 않고 다음 회차로(하던 것은 끝까지, 0이면 끔) — 12/22 큰 자리 오래 쥐기 막기
+LATER = []  # 다음 회차로 넘긴 일감
 MAX_TRY = 2
 T0 = time.time()
 GIT_LOCK = threading.Lock()
@@ -849,8 +851,12 @@ def own_end(req, who, ok):
 def lane(who, jobs):
     fn = {'gpt': run_gpt, 'gemini': run_gemini, 'claude': run_claude, 'api': run_api,
           'grok': lambda p, w, t, _r=None: run_grok(p, w, t), 'muse': None}[who]
-    for req in jobs:
+    for i, req in enumerate(jobs):
         tmo = int(req.get('timeout_min', 20)) * 60
+        if START_S and time.time() - T0 > START_S:
+            LATER.extend(f"{r['id']}.{who}" for r in jobs[i:])
+            print(who, f'시작 {START_S // 60}분 지남 — 남은 {len(jobs) - i}건은 다음 회차로')
+            break
         if left() < min(tmo, 300):
             print(req['id'], who, '시간 예산이 모자라 다음 실행으로 미룸')
             continue
@@ -929,7 +935,8 @@ def handoff_next(req, who, res):
     if not why:
         return None
     tried = list(req.get('handoff_tried') or []) + [WHO_CHAIN.get(who, who)]
-    nxt = H.next_agent(WHO_CHAIN.get(who, who), tried=tried, runnable=set(RUNNABLE))
+    skip = ['gpt'] if req.get('rules') == 'polish' else []   # 윤문은 GPT에 넘기지 않음(12/14)
+    nxt = H.next_agent(WHO_CHAIN.get(who, who), tried=tried + skip, runnable=set(RUNNABLE))
     if not nxt:
         ev_row(who, req['id'], '안 옴', None, f'{why} — 사슬에 남은 줄 없음: {res["error"][:120]}')
         return None
@@ -1090,6 +1097,11 @@ def _run_one(who, fn, req, tmo):
             res = run_api(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
         elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low() and polish_alt_on(req):
             res = polish_alt_res(req, f'agy 제미나이 주간 {AGY_FLOOR}% 아래')
+        elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low() and req.get('rules') == 'polish':
+            # 윤문은 GPT(아스트라)에 보내지 않는다(12/14 석스님) — 배치표 alt에 gpt가 없어도 아래 GPT 길로 새지 않게 뮤즈로
+            res = {'error': f'agy 제미나이 주간 {AGY_FLOOR}% 아래 → 윤문은 GPT에 안 보내고 뮤즈로 넘김(일감 {to_muse(req, "agy 주간 한도 — 윤문")})',
+                   'chat': True, 'route': 'muse(윤문)'}
+            POLISH_NEW.append(os.path.join(MUSE_REQ, 'm-' + req['id'] + '.md'))
         elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low():
             # 주간 한도가 바닥 가까우면 agy를 아껴 아침 발행·교차 확인 몫을 남긴다.
             # 12/12 17:08 석스님 "gpt는 유지 … 앞으로도 gpt 활용해": 채팅 통로는 느려(5분~1시간) 협의체·검토 마감을 놓쳤으므로
@@ -1336,6 +1348,23 @@ def main():
         t.start()
     for t in ths:
         t.join()
+    requeue()
+
+
+def requeue():
+    """다음 회차로 넘긴 일감이 있으면 실행기 줄에 다시 세운다(감시는 req가 바뀔 때만 깨우므로 안 세우면 다음 정시까지 멈춤)."""
+    root, job = os.environ.get('RUNNER_ROOT'), os.environ.get('RUNNER_JOB')
+    if not LATER or not root or not job:
+        return False
+    try:
+        os.makedirs(os.path.join(root, 'state', 'queue'), exist_ok=True)
+        with open(os.path.join(root, 'state', 'queue', job), 'w') as f:
+            f.write(now().isoformat())
+        print('줄에 다시 세움:', ', '.join(LATER))
+        return True
+    except OSError as e:
+        print('줄 세우기 실패(다음 정시에 이어서):', type(e).__name__)
+        return False
 
 
 if __name__ == '__main__':

@@ -103,10 +103,25 @@ def _universe_spx():
 
 def _universe_ndx():
     try:
-        d = json.loads(get('https://api.nasdaq.com/api/quote/list-type/nasdaq100', kind='nasdaq'))
-        return [r['symbol'].replace('.', '-') for r in d['data']['data']['rows']]
+        d = json.loads(get('https://api.nasdaq.com/api/quote/list-type/nasdaq100', tries=2, timeout=20, kind='nasdaq'))
+        v = [r['symbol'].replace('.', '-') for r in d['data']['data']['rows']]
+        if len(v) >= 90:
+            return v
+    except Exception:  # noqa: BLE001
+        pass
+    # 서버에서는 nasdaq.com이 시간 초과(12/22 확인) → stockanalysis 목록 표
+    try:
+        html = get('https://stockanalysis.com/list/nasdaq-100-stocks/', headers={'User-Agent': 'seoks-pool (https://seoks.app)'},
+                   tries=2, kind='stockanalysis').decode('utf-8', 'replace')
+        return _table_syms(html)
     except Exception:  # noqa: BLE001
         return []
+
+
+def _table_syms(html):
+    body = re.search(r'<tbody.*?</tbody>', html, re.S)
+    v = list(dict.fromkeys(x.upper().replace('.', '-') for x in re.findall(r'href="/stocks/([a-z0-9.\-]+)/"', body.group(0) if body else '')))
+    return v if 90 <= len(v) <= 110 else []
 
 
 def _bars(syms, since):
@@ -156,6 +171,9 @@ def _breadth_of(bars):
 def breadth(hub):
     since = (dt.date.fromisoformat(KEEP_FROM) - dt.timedelta(days=420)).isoformat()
     spx, ndx = _universe_spx(), _universe_ndx()
+    uni_d = jload(os.path.join(HUB, 'chart', 'db', 'universe.json'), {}) or {}
+    spx_flag = [x['t'].replace('.', '-') for x in uni_d.get('list', []) if x.get('t') and x.get('sp500')]   # 파일에는 S&P 500 표시가 있는 것만
+    save_members(hub, spx_flag, ndx, uni_d.get('asof'))
     bars, meta = _bars(list(dict.fromkeys(spx + ndx)), since)
     res = {}
     for name, uni in (('spx', spx), ('ndx', ndx)):
@@ -173,6 +191,21 @@ def breadth(hub):
         'by': 'core/data/macro_more.py breadth (O-hq-핵심매크로-보탬)'}, rows)
     return {'ok': n > 0, 'rows': n, 'spx': f"{res['spx']['have']}/{res['spx']['uni']}", 'ndx': f"{res['ndx']['have']}/{res['ndx']['uni']}",
             'stale': len(meta.get('stale', [])), 'missing': len(meta.get('missing', []))}
+
+
+def save_members(hub, spx, ndx, spx_asof):
+    """core/data/index_members.json — ta·fund가 거르기에 씀. 한쪽을 못 받은 날은 지난 값을 그대로(그 값의 날짜도 그대로)."""
+    path = os.path.join(hub, 'core', 'data', 'index_members.json')
+    out = jload(path, {}) or {}
+    today = now_kst().date().isoformat()
+    if len(ndx) >= 90:
+        out.update(ndx100=sorted(ndx), ndx100_asof=today)
+    if len(spx) >= 480:
+        out.update(sp500=sorted(spx), sp500_asof=spx_asof or today)
+    if not (out.get('ndx100') or out.get('sp500')):
+        return
+    out['asof'] = min(v for v in (out.get('ndx100_asof'), out.get('sp500_asof')) if v)   # 둘 중 오래된 날(새것처럼 보이지 않게)
+    jsave(path, out)
 
 
 # ───────────── 2. 신용 위험·경기 가격(풀 일봉) ─────────────

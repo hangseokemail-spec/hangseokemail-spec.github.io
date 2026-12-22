@@ -69,11 +69,11 @@
   "M9": {
    "hot_n": 8,
    "hot_ok": true,
-   "len_dev": 0.019,
+   "len_dev": 0.035,
    "len_base_n": 10,
    "cost_day": 0.0,
    "cost_month": 0.0,
-   "success": 0.727,
+   "success": 0.7,
    "pass": false
   },
   "apply": {
@@ -149,7 +149,7 @@
   ]
  },
  "ver": "brain-metrics-2026-12-09.1",
- "made": "2026-12-22T12:38+09:00",
+ "made": "2026-12-23T00:57+09:00",
  "applied": true,
  "fallback": false,
  "guard": {

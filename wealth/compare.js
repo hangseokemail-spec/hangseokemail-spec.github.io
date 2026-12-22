@@ -163,7 +163,7 @@ function chip(it, on) {
   return `<button type="button" class="chip cmpc${on ? ' on' : ''}" data-cmp="${esc(it.id)}" aria-pressed="${on}"><i style="${bc ? `border-top:3px dashed ${colorOf(it.id)};background:none` : `background:${colorOf(it.id)}`}"></i>${esc(it.name)}</button>`;
 }
 export function compareHtml(doc, st, now = Date.now()) {
-  if (!doc) return '<section class="card" id="cmpBox"><h2>추천 수익률 비교</h2><p class="sub">서버가 장 마감 뒤(07:50) 첫 비교를 쓰면 여기에 추천끼리·S&amp;P500·나스닥100 선이 떠요.</p></section>';
+  if (!doc) return '<section class="card" id="cmpBox"><h2>추천 수익률 비교</h2><p class="sub">아침 07:50이 지나면 여기에 추천끼리·S&amp;P500·나스닥100 선이 떠요.</p></section>';
   if (!arr(doc.items).length) return `<section class="card" id="cmpBox"><h2>추천 수익률 비교</h2><p class="sub">아직 비교할 항목이 없어요(기준일 ${esc(doc.asof || '–')}).</p>${arr(doc.missing).length ? `<p class="cap">빠진 것: ${doc.missing.map((m) => `${esc(m.name)}(${esc(m.why)})`).join(' · ')}</p>` : ''}</section>`;
   const sel = st.sel, per = st.per, stale = isStale(doc, now);
   const on = new Set(sel), picked = loadCol();
@@ -183,7 +183,7 @@ export function compareHtml(doc, st, now = Date.now()) {
     ${rows.length ? `<div class="scroll"><table class="stack cmpt"><thead><tr><th>항목</th><th>시작</th><th class="r">수익률</th><th class="r">SPY 대비</th><th class="r">QQQ 대비</th></tr></thead><tbody>
       ${rows.map((r) => `<tr><td data-l="항목"><i class="sw" style="${BCOL[r.id] ? `border-top:3px dashed ${colorOf(r.id)};background:none` : `background:${colorOf(r.id)}`}"></i><b>${esc(r.name)}</b>${r.stale ? ` <span class="cap">(${lv ? '지금 값 없음 — 마지막 종가' : '종가 갱신 전'})</span>` : ''}</td><td data-l="시작" class="num">${esc(md(r.from))}${r.short ? '<span class="cap">*</span>' : ''}</td>${cell(r.pct)}${r.kind === 'bench' ? '<td class="r num cap">–</td><td class="r num cap">–</td>' : cell(r.vsSPY, '<span class="cap">p</span>') + cell(r.vsQQQ, '<span class="cap">p</span>')}</tr>`).join('')}
     </tbody></table></div>` : ''}
-    <p class="cap">추천마다 처음 끝난 미국장 종가에 샀다고 보고(수수료 0·배당 재투자) 그날을 0%로, SPY·QQQ도 같은 날부터 다시 잰 값이에요. 대비는 %p.${lv ? ' 맨 끝 점은 서버 종가 위에 지금 값(1분마다)을 얹은 것 — 장 마감 뒤 서버가 종가로 굳혀요.' : ''} * 추천이 그 기간보다 늦게 나와 체결일부터.${per === 'since' ? ' 비교 지수 줄은 켜진 추천 중 가장 이른 날부터.' : ''} 서버 ${esc(String(doc.made || '').slice(5, 16).replace('T', ' '))} 계산.</p>
+    <p class="cap">추천마다 처음 끝난 미국장 종가에 샀다고 보고(수수료 0·배당 재투자) 그날을 0%로, SPY·QQQ도 같은 날부터 다시 잰 값이에요. 대비는 %p.${lv ? ' 맨 끝 점은 지금 값(1분마다)이에요.' : ''} * 추천이 그 기간보다 늦게 나와 체결일부터.${per === 'since' ? ' 비교 지수 줄은 켜진 추천 중 가장 이른 날부터.' : ''} 서버 ${esc(String(doc.made || '').slice(5, 16).replace('T', ' '))} 계산.</p>
     ${arr(doc.missing).length ? `<p class="cap">빠진 것: ${doc.missing.map((m) => `${esc(m.name)}(${esc(m.why)})`).join(' · ')}</p>` : ''}
   </section>`;
 }

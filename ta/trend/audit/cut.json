@@ -1,0 +1,762 @@
+[
+ {
+  "day": "1997-12-23",
+  "stocks": 320,
+  "E_diff": 20,
+  "E_diff_long": 0,
+  "P_diff": 22097,
+  "P_diff_long": 20217,
+  "P_diff_raw_long": 0,
+  "short_stocks": 9,
+  "rank_gap": 0.02083638310432434,
+  "vr_diff_long": 10099,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.015150781741613772,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   62,
+   0,
+   0.0
+  ],
+  "G2": [
+   113,
+   0,
+   0.0
+  ],
+  "G3": [
+   66,
+   0,
+   0.0
+  ],
+  "G4": [
+   59,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "1998-08-03",
+  "stocks": 341,
+  "E_diff": 34,
+  "E_diff_long": 0,
+  "P_diff": 22371,
+  "P_diff_long": 21131,
+  "P_diff_raw_long": 0,
+  "short_stocks": 4,
+  "rank_gap": 0.018275439739227295,
+  "vr_diff_long": 10570,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0059381408065618535,
+  "ew_gap": 0.0,
+  "switch_diff": 1,
+  "park_gap": 0.0,
+  "G1": [
+   78,
+   0,
+   0.0
+  ],
+  "G2": [
+   133,
+   0,
+   0.0
+  ],
+  "G3": [
+   97,
+   20,
+   0.010297018261395174
+  ],
+  "G4": [
+   72,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2002-12-10",
+  "stocks": 437,
+  "E_diff": 21,
+  "E_diff_long": 0,
+  "P_diff": 27205,
+  "P_diff_long": 26655,
+  "P_diff_raw_long": 0,
+  "short_stocks": 3,
+  "rank_gap": 0.004466235637664795,
+  "vr_diff_long": 13332,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.004372071735700422,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   244,
+   0,
+   0.0
+  ],
+  "G2": [
+   278,
+   0,
+   0.0
+  ],
+  "G3": [
+   314,
+   0,
+   0.0
+  ],
+  "G4": [
+   175,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2007-11-15",
+  "stocks": 667,
+  "E_diff": 133,
+  "E_diff_long": 0,
+  "P_diff": 42214,
+  "P_diff_long": 40398,
+  "P_diff_raw_long": 0,
+  "short_stocks": 9,
+  "rank_gap": 0.009552597999572754,
+  "vr_diff_long": 20199,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.007927692043215528,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   310,
+   0,
+   0.0
+  ],
+  "G2": [
+   426,
+   0,
+   0.0007336832052706743
+  ],
+  "G3": [
+   469,
+   2,
+   0.0032378142255691245
+  ],
+  "G4": [
+   241,
+   3,
+   0.0023014790302224863
+  ]
+ },
+ {
+  "day": "2008-12-22",
+  "stocks": 679,
+  "E_diff": 9,
+  "E_diff_long": 0,
+  "P_diff": 50661,
+  "P_diff_long": 48961,
+  "P_diff_raw_long": 0,
+  "short_stocks": 8,
+  "rank_gap": 0.006161600351333618,
+  "vr_diff_long": 24488,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.003146873373054901,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   360,
+   0,
+   0.0
+  ],
+  "G2": [
+   453,
+   0,
+   0.0
+  ],
+  "G3": [
+   510,
+   0,
+   0.0
+  ],
+  "G4": [
+   283,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2009-06-15",
+  "stocks": 681,
+  "E_diff": 54,
+  "E_diff_long": 0,
+  "P_diff": 44671,
+  "P_diff_long": 43613,
+  "P_diff_raw_long": 0,
+  "short_stocks": 4,
+  "rank_gap": 0.0027175545692443848,
+  "vr_diff_long": 21818,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0014958139958139993,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   379,
+   0,
+   0.0
+  ],
+  "G2": [
+   454,
+   0,
+   0.0
+  ],
+  "G3": [
+   526,
+   0,
+   0.012152197294956313
+  ],
+  "G4": [
+   296,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2009-08-17",
+  "stocks": 686,
+  "E_diff": 2,
+  "E_diff_long": 0,
+  "P_diff": 36960,
+  "P_diff_long": 36630,
+  "P_diff_raw_long": 0,
+  "short_stocks": 2,
+  "rank_gap": 0.0024866461753845215,
+  "vr_diff_long": 18315,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0015748616636941382,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   381,
+   0,
+   0.0
+  ],
+  "G2": [
+   454,
+   0,
+   0.0
+  ],
+  "G3": [
+   527,
+   0,
+   0.0
+  ],
+  "G4": [
+   297,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2009-08-28",
+  "stocks": 687,
+  "E_diff": 2,
+  "E_diff_long": 0,
+  "P_diff": 47694,
+  "P_diff_long": 47184,
+  "P_diff_raw_long": 0,
+  "short_stocks": 2,
+  "rank_gap": 0.0024866461753845215,
+  "vr_diff_long": 23599,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0015748616636941382,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   381,
+   0,
+   0.0
+  ],
+  "G2": [
+   454,
+   0,
+   0.0
+  ],
+  "G3": [
+   527,
+   0,
+   0.0
+  ],
+  "G4": [
+   297,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2010-10-12",
+  "stocks": 723,
+  "E_diff": 84,
+  "E_diff_long": 0,
+  "P_diff": 53384,
+  "P_diff_long": 52004,
+  "P_diff_raw_long": 0,
+  "short_stocks": 6,
+  "rank_gap": 0.004979133605957031,
+  "vr_diff_long": 26007,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0027424582398404285,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   388,
+   0,
+   0.0
+  ],
+  "G2": [
+   495,
+   0,
+   0.0
+  ],
+  "G3": [
+   568,
+   0,
+   0.0
+  ],
+  "G4": [
+   309,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2011-07-21",
+  "stocks": 751,
+  "E_diff": 25,
+  "E_diff_long": 0,
+  "P_diff": 45124,
+  "P_diff_long": 44384,
+  "P_diff_raw_long": 0,
+  "short_stocks": 3,
+  "rank_gap": 0.003023386001586914,
+  "vr_diff_long": 22173,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.002196769528365783,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   394,
+   0,
+   0.0
+  ],
+  "G2": [
+   510,
+   0,
+   0.0
+  ],
+  "G3": [
+   581,
+   0,
+   0.0
+  ],
+  "G4": [
+   313,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2012-01-27",
+  "stocks": 761,
+  "E_diff": 71,
+  "E_diff_long": 0,
+  "P_diff": 40994,
+  "P_diff_long": 40054,
+  "P_diff_raw_long": 0,
+  "short_stocks": 4,
+  "rank_gap": 0.0029217004776000977,
+  "vr_diff_long": 20020,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0020194408861427537,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   406,
+   0,
+   0.0
+  ],
+  "G2": [
+   535,
+   0,
+   0.0
+  ],
+  "G3": [
+   605,
+   0,
+   0.0
+  ],
+  "G4": [
+   323,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2012-12-14",
+  "stocks": 803,
+  "E_diff": 18,
+  "E_diff_long": 0,
+  "P_diff": 48234,
+  "P_diff_long": 46970,
+  "P_diff_raw_long": 0,
+  "short_stocks": 5,
+  "rank_gap": 0.0025638043880462646,
+  "vr_diff_long": 23482,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0019636502287748714,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   416,
+   0,
+   0.0
+  ],
+  "G2": [
+   558,
+   0,
+   0.0
+  ],
+  "G3": [
+   649,
+   0,
+   0.0
+  ],
+  "G4": [
+   332,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2014-03-11",
+  "stocks": 872,
+  "E_diff": 73,
+  "E_diff_long": 0,
+  "P_diff": 51946,
+  "P_diff_long": 50456,
+  "P_diff_raw_long": 0,
+  "short_stocks": 7,
+  "rank_gap": 0.0035400390625,
+  "vr_diff_long": 25262,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0011794796604923663,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   432,
+   0,
+   0.0
+  ],
+  "G2": [
+   585,
+   0,
+   0.0
+  ],
+  "G3": [
+   669,
+   0,
+   0.0
+  ],
+  "G4": [
+   348,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2015-03-27",
+  "stocks": 933,
+  "E_diff": 88,
+  "E_diff_long": 0,
+  "P_diff": 47883,
+  "P_diff_long": 44619,
+  "P_diff_raw_long": 0,
+  "short_stocks": 14,
+  "rank_gap": 0.007173299789428711,
+  "vr_diff_long": 22328,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.002448638318203522,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   443,
+   0,
+   0.0
+  ],
+  "G2": [
+   626,
+   0,
+   0.0
+  ],
+  "G3": [
+   699,
+   0,
+   0.0
+  ],
+  "G4": [
+   361,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2018-10-04",
+  "stocks": 1120,
+  "E_diff": 9,
+  "E_diff_long": 0,
+  "P_diff": 4558,
+  "P_diff_long": 4494,
+  "P_diff_raw_long": 0,
+  "short_stocks": 2,
+  "rank_gap": 0.0017667412757873535,
+  "vr_diff_long": 2247,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0006991421337062542,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   473,
+   0,
+   0.0
+  ],
+  "G2": [
+   734,
+   0,
+   0.0
+  ],
+  "G3": [
+   814,
+   0,
+   0.0
+  ],
+  "G4": [
+   402,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2019-12-03",
+  "stocks": 1185,
+  "E_diff": 42,
+  "E_diff_long": 0,
+  "P_diff": 48942,
+  "P_diff_long": 46052,
+  "P_diff_raw_long": 0,
+  "short_stocks": 9,
+  "rank_gap": 0.007727235555648804,
+  "vr_diff_long": 23029,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.005247434812874818,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   483,
+   0,
+   0.0
+  ],
+  "G2": [
+   781,
+   0,
+   0.0
+  ],
+  "G3": [
+   875,
+   2,
+   0.0014840585332653866
+  ],
+  "G4": [
+   412,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2021-09-30",
+  "stocks": 1380,
+  "E_diff": 33,
+  "E_diff_long": 0,
+  "P_diff": 45295,
+  "P_diff_long": 41499,
+  "P_diff_raw_long": 0,
+  "short_stocks": 21,
+  "rank_gap": 0.008346349000930786,
+  "vr_diff_long": 20756,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.006686338523355095,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   533,
+   0,
+   0.0
+  ],
+  "G2": [
+   848,
+   0,
+   0.0
+  ],
+  "G3": [
+   945,
+   0,
+   0.0
+  ],
+  "G4": [
+   426,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2023-04-27",
+  "stocks": 1464,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 576,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 3,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   570,
+   0,
+   0.0
+  ],
+  "G2": [
+   902,
+   0,
+   0.0
+  ],
+  "G3": [
+   1069,
+   0,
+   0.0
+  ],
+  "G4": [
+   479,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2024-02-07",
+  "stocks": 1493,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 1492,
+  "P_diff_long": 1178,
+  "P_diff_raw_long": 0,
+  "short_stocks": 2,
+  "rank_gap": 0.0016604997217655182,
+  "vr_diff_long": 589,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0005173320528650827,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   578,
+   0,
+   0.0
+  ],
+  "G2": [
+   925,
+   0,
+   0.0
+  ],
+  "G3": [
+   1126,
+   0,
+   0.0
+  ],
+  "G4": [
+   492,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2024-10-09",
+  "stocks": 1529,
+  "E_diff": 50,
+  "E_diff_long": 0,
+  "P_diff": 16680,
+  "P_diff_long": 16300,
+  "P_diff_raw_long": 0,
+  "short_stocks": 4,
+  "rank_gap": 0.004803955554962158,
+  "vr_diff_long": 8150,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0012389546028331866,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   589,
+   0,
+   0.0
+  ],
+  "G2": [
+   938,
+   0,
+   0.0
+  ],
+  "G3": [
+   1145,
+   0,
+   0.0
+  ],
+  "G4": [
+   496,
+   0,
+   0.0
+  ]
+ }
+]
