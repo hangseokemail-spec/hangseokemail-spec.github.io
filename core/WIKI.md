@@ -92,7 +92,7 @@
 - **금융 새 일은 「Seoks 금융 지휘실」(12/21 석스님, 20:11 다시 "예약은 그대로 돌리고 새일은 새곳으로" — 규칙 원본 hq.md 0절)**: 금융(투자 앱·로직 평가·금융 전담 스레드)의 새 일은 계정 A 스레드 방식 프로젝트 「Seoks 금융 지휘실」(finance, 받는 길 `core/signal/finance/inbox/`)이 맡는다. 「Seoks App(통합 전략팀)」에는 **예약·편지 길·위키·가판대만** 남는다 — 금융 예약은 여기 그대로 돌고, 판단·고치기가 필요한 결과는 finance 편지로 넘긴다.
 
 ## 3. 앱과 저장소
-가판대 탭·카드 배치는 허브 `CLAUDE.md` 맨 위와 `projects.json`이 원본(금융 = brief·globaldaily·seokonomy·radar·guru13f·lab·wealth·retire).
+가판대 탭·카드 배치는 허브 `tools/GUIDE.md` 맨 위와 `projects.json`이 원본(금융 = brief·globaldaily·seokonomy·radar·guru13f·lab·wealth·retire).
 
 | 앱 | 주소 | 저장소 | 정기 |
 |---|---|---|---|

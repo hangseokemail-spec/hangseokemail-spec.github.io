@@ -304,7 +304,7 @@ ASK_ISSUE = """# 최신 호 요약이 비어 있어요 (자동 — 서버 card-s
 - 받는 곳: {folder}
 - 급함: 다음 정기
 - 할 일: {name} {key}의 가판대 카드 요약이 비어 있습니다. 그 호 자료의 `summary` 칸({where})에 핵심을 완결된 한 문장으로 넣어 푸시해 주세요 — 가판대가 바로 읽습니다. 앞으로는 발행 단계 안에서 요약을 꼭 같이 씁니다(2026-12-05 선생님 결정).
-- 읽을 파일: CLAUDE.md(가판대) 4절 요약 원칙, core/signal/README.md 2-1절
+- 읽을 파일: tools/GUIDE.md(가판대) 4절 요약 원칙, core/signal/README.md 2-1절
 - 마감: 없음
 - 회신 받을 곳: core/signal/hq/inbox/
 """
