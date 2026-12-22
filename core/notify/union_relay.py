@@ -64,6 +64,17 @@ def bot(method, **params):
         return {'ok': False, 'description': mask(f'{type(e).__name__}: {e}'.replace(tok, '[가림]'))}
 
 
+def target_of(rm):
+    """덧붙인 방의 Bot API 보낼 번호. 봇과의 1:1 방은 석스님 세션에서 보면 번호가 '그 봇'이라 그대로 보내면 실패한다
+    (12/22 전략실 방 답이 연합 방으로 간 까닭) — 우리 봇의 방이면 석스님 번호(TELEGRAM_CHAT_ID)로 보낸다."""
+    cid, p = rm.get('chat_id'), rm.get('peer') or {}
+    me = (os.environ.get('TELEGRAM_CHAT_ID') or '').strip().strip('"\'')
+    tok = (os.environ.get('TELEGRAM_BOT_TOKEN') or '').strip().strip('"\'')
+    if p.get('kind') == 'user' and p.get('bot') and me and tok.split(':', 1)[0] == str(p.get('id')):
+        return me
+    return cid
+
+
 def send(chat_id, text, state=None):
     """보내기. 그룹이 슈퍼그룹으로 바뀌었다는 답이면 새 번호로 한 번 더(state에 고쳐 적음)."""
     r = bot('sendMessage', chat_id=chat_id, text=text[:MAX_MSG], disable_web_page_preview='true')
@@ -792,7 +803,7 @@ def cmd_room(a):
     if not st.get('chat_id'):
         status['result'] = '중계 방 번호 없음 — union-relay-find 먼저'
         files = []
-    sent, errs = [], []
+    sent, errs, to = [], [], {}
     sdir = os.path.join(a.ledger, ROOM_DIR, 'sent')
     for f in files:
         src = os.path.join(a.ledger, ROOM_DIR, f)
@@ -801,7 +812,7 @@ def cmd_room(a):
         except OSError as e:
             errs.append(f'{f}: {e}'); continue
         # 12/21 "두 방 다 받아": 첫 줄이 '방: <열쇠>'면 union_listen이 찾아 둔 그 방으로(못 보내면 연합 방에 머리를 붙여)
-        target, pre = st['chat_id'], ''
+        target, pre, where = st['chat_id'], '', 'union'
         g = re.match(r'\s*방\s*[:：]\s*(\S+)\s*\n', raw)
         if g:
             raw = raw[g.end():]
@@ -809,15 +820,16 @@ def cmd_room(a):
             if rk != 'union':
                 rm = (load_json(os.path.join(a.state, 'union_listen.json')).get('rooms') or {}).get(rk) or {}
                 if rm.get('chat_id'):
-                    target = rm['chat_id']
+                    target, where = target_of(rm), rk
                 else:
-                    pre = f'[{rk} 방 답 — 그 방을 못 찾아 여기로]\n'
+                    pre, where = f'[{rk} 방 답 — 그 방을 못 찾아 여기로]\n', f'union({rk} 대신)'
         txt = room_msg(raw)
         parts = [txt[i:i + MAX_MSG] for i in range(0, len(txt), MAX_MSG)] or ['(빈 답)']
         ok = True
         for n, part in enumerate(parts):
             r = send(target, (pre if n == 0 else '') + part, None if target != st['chat_id'] else st)
             if not r.get('ok') and target != st['chat_id']:
+                where = f"union({where} 대신: {mask(r.get('description', ''))[:80]})"
                 target, pre = st['chat_id'], '[전략실 방에 못 보내 여기로]\n'
                 r = send(target, pre + part, st)
             if not r.get('ok'):
@@ -828,8 +840,9 @@ def cmd_room(a):
             os.makedirs(sdir, exist_ok=True)
             os.replace(src, os.path.join(sdir, f))
             sent.append(f)
+            to[f] = where
     save_state(a.state, st)
-    status.update({'sent': sent, 'left': len(files) - len(sent), 'errs': errs[:5]})
+    status.update({'sent': sent, 'left': len(files) - len(sent), 'errs': errs[:5], 'to': to})
     status.setdefault('result', 'ok' if not errs else '보내기 실패')
     if a.out:
         os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
