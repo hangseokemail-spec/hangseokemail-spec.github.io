@@ -980,7 +980,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 rid = str((json.loads(self.rfile.read(n).decode('utf-8') or '{}') or {}).get('id') or '')
             except Exception:
                 rid = ''
-            if not re.match(r'^[0-9A-Za-z_.:\-]{1,64}$', rid) or WPUSH is None:
+            if not re.match(r'^[0-9A-Za-z_.:\-]{1,96}$', rid) or WPUSH is None:
                 return self._send(400, {'ok': False, 'error': 'id가 틀림'})
             p = os.path.join(store.L, 'wealth', 'push', 'ack.json')
             WPUSH.subs_path(store.L)   # 폴더(그룹 seoks-rq) 보장

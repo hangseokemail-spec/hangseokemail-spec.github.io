@@ -187,10 +187,22 @@ def run(L, hub, dry=False, weekly=False, t=None):
     hits, p4v2 = [], []
     us_days = sorted(series(hub, 'SPY'))
     seen2_p = os.path.join(L, 'wealth', 'ports', 'shadow', 'p4_v2_seen.json')   # 다2 — 그림자 중복 방지는 공식 seen.json과 다른 파일
-    seen2 = B.load(seen2_p, {}) or {}
+    seen2 = B.load(seen2_p, {})
+    if not isinstance(seen2, dict):   # 배열·null 등 깨진 그림자 파일은 빈 것으로 — 공식 실행이 여기서 멈추지 않게
+        if seen2 is not None:
+            print('P4 v2 중복 기록이 깨져 새로 시작(공식은 그대로)', file=sys.stderr)
+        seen2 = {}
     moved = [k_ for k_ in seen if k_.startswith('v2|')]   # 12/22 한때 공식 seen.json에 섞여 들어간 그림자 키를 옮김
-    for k_ in moved:
-        seen2.setdefault(k_[3:], seen.pop(k_))
+    if moved:
+        for k_ in moved:
+            seen2.setdefault(k_[3:], seen[k_])
+        try:   # 그림자 파일에 저장된 뒤에만 공식 seen에서 지운다 — 저장이 실패하면 키를 남겨 다음 실행이 다시 옮김
+            if not dry:
+                B.write(seen2_p, seen2, mode=0o644)
+            for k_ in moved:
+                seen.pop(k_)
+        except Exception as e:  # noqa: BLE001
+            print(f'P4 v2 섞인 키 못 옮김(공식 seen에 그대로 둠): {type(e).__name__}', file=sys.stderr)
     for mp in mps:
         kind = mp['direction']
         fill = str(mp.get('fill_at') or j.get('at') or '')
@@ -257,7 +269,7 @@ def run(L, hub, dry=False, weekly=False, t=None):
     if not dry and C.Y:
         B.write(snap_p, C.snap, mode=0o644)
     def _shadow_out():   # 공식 상태(seen.json)·요청·안건을 다 쓴 뒤에, 깨져도 공식 실행은 끝까지
-        if dry or not (p4v2 or moved):
+        if dry or not p4v2:   # 섞인 키 이관은 위에서 이미 저장
             return
         try:
             sp = os.path.join(L, 'wealth', 'ports', 'shadow', 'p4_v2.jsonl')

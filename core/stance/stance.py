@@ -57,6 +57,7 @@ FRAME = {'phase': '|'.join(PHASES), 'direction': '|'.join(DIRS), 'conf': '확신
          '반론': '이 판단이 틀릴 가장 강한 까닭 한두 줄'}
 SEATS = (('gpt', '아스트라', '반론', 'gpt-6.3-astra'), ('gemini', '네온', '매크로·과거 비슷한 국면', 'neon'),
          ('muse', '뮤즈', '센티·현장', None))
+INDEXES = ('S&P500', '나스닥100')   # index_moves가 내는 칸
 MEASURABLE = ('SPY', 'QQQ', '^GSPC', '^NDX', 'vix', '^vix', 'hy', 'fg', 'a50', 'dgs10', 'dgs2')   # invalid_if what — measure_now가 읽는 것
 PROMPT_MAX = 60000   # 자리 요청 재료 글자 한도 — 넘으면 실적 카드부터 줄임(중간에서 자르지 않음)
 SECTORS = ('XLK', 'SMH', 'XLC', 'XLY', 'XLF', 'XLI', 'XLE', 'XLV', 'XLP', 'XLU', 'XLB', 'XLRE')
@@ -348,6 +349,23 @@ def opened(hub, day):
     return load(sdir(hub, 'open', f'{day}.json'))
 
 
+def _big(mv):
+    """지수 큰 날인가 — 지수 두 칸만 봄(다른 항목이 섞여도 지수 급변으로 치지 않음)."""
+    return any(isinstance(v, dict) and v.get('chg') is not None and abs(v['chg']) >= BIG for v in ((mv or {}).get(k) for k in INDEXES))
+
+
+def open_mode(hub, P, day, mv, inv, big):
+    """'review'(어제 판단 유지/수정만)는 지수 큰 날이 이틀 연속일 때만 — 오늘 무효 조건·실적 큰 날이 있으면 늘 full(JUDGE 17절).
+    직전 거래일은 그날 협의체 기록(open/<날짜>.json)의 moves로 봄. 기록이 없으면 full."""
+    if inv or big or not _big(mv):
+        return 'full'
+    pday = _prev_session(P, day).isoformat()
+    lg = load(sdir(hub, 'log', f'{pday}.json'))
+    if not isinstance(lg, dict) or lg.get('day') != pday or bad_fields(lg):   # 어제 결정이 온전히 저장돼 있어야 '유지할지'를 물을 수 있음
+        return 'full'
+    return 'review' if _big((opened(hub, pday) or {}).get('moves')) else 'full'
+
+
 def check(hub, t=None, day=None, force=None, dry=False, L=None):
     t = t or now()
     P, LG = _mods(hub)
@@ -396,8 +414,7 @@ def check(hub, t=None, day=None, force=None, dry=False, L=None):
         print(f'대세 협의체 {day}: 열지 않음 — ' + ' · '.join(f"{k} {v['chg']:+.2f}%" if v.get('chg') is not None else f'{k} 없음'
                                                        for k, v in mv.items()))
         return rec
-    prev = sorted(f[-15:-5] for f in glob.glob(sdir(hub, 'open', '20*.json')))
-    rec['mode'] = 'review' if prev and prev[-1] >= (day - dt.timedelta(days=4)).isoformat() and any('%' in w for w in why) else 'full'
+    rec['mode'] = open_mode(hub, P, day, mv, inv, big)
     earn_amc = any(x.get('hour') == 'amc' for x in earn_rows(hub, day))
     dec = t + dt.timedelta(minutes=ASK_MIN)
     if earn_amc:
@@ -569,27 +586,74 @@ def inside_of(hub, P, day):
     return out
 
 
-def ours_of(hub, day):
+def judged_at(hub, day, t):
+    """그날 판단 시각 → (시각, 지금 하는 판단인가). 이미 결정한 날을 다시 묶으면 그 결정 시각, 며칠 지난 날이면 정했던 결정 시각까지만 봄.
+    지금 하는 판단 = 사흘 안의 첫 결정이면서 t가 실제 지금(한 시간 안)일 때만 — 지난 시각을 넣어 다시 구성하는 것은 시각까지만 보되 '지금'이 아님(12/22 가3)."""
+    for rel, k in (('log', 'at'), ('open', 'decide_at')):
+        if rel == 'open' and (t.date() - day).days <= 3:   # 토요일 정기·늦은 첫 결정(12/18분을 12/20에)은 지금 하는 판단
+            return t, now() - t <= dt.timedelta(hours=1)
+        try:
+            return min(t, _kst((load(sdir(hub, rel, f'{day}.json')) or {})[k])), False
+        except (KeyError, TypeError, ValueError):
+            pass
+    return min(t, dt.datetime(day.year, day.month, day.day, tzinfo=KST) + dt.timedelta(days=1, hours=9)), False   # 기록이 없으면 다음 날 아침 9시
+
+
+def _kst(s):
+    x = dt.datetime.fromisoformat(s)
+    return x if x.tzinfo else x.replace(tzinfo=KST)
+
+
+def out_by(s, cut):
+    """발행 시각이 적혀 있고 cut까지 나왔나 — 날짜만 있거나 없으면 확인 못 한 것."""
+    try:
+        return len(str(s or '')) > 10 and _kst(str(s)) <= cut
+    except ValueError:
+        return False
+
+
+def _timed(s):
+    """시각까지 적힌 값인가."""
+    return out_by(s, dt.datetime.max.replace(tzinfo=dt.timezone.utc))
+
+
+def ours_of(hub, day, t=None):
+    """우리 해석 재료 — 판단 시각까지 나왔음이 확인되는 것만(12/22 가2 M1). 시각을 모르는 자료는 지난 날을 다시 볼 때 '미확인'."""
+    cut, live = judged_at(hub, day, t or now())
     out = {}
     fs = sorted(f for f in glob.glob(os.path.join(hub, 'core', 'brief', 'editions', '20*.json')) if os.path.basename(f)[:10] <= (day + dt.timedelta(days=1)).isoformat())
-    if fs:
-        e = load(fs[-1], {}) or {}
+    hit = next(((f, e) for f, e in ((f, load(f, {}) or {}) for f in reversed(fs)) if out_by(e.get('published_at'), cut)), None)   # 최신 판부터 거슬러 그때까지 나온 첫 판(몇 장만 자르면 앞의 유효한 판이 빠짐)
+    if hit:
+        f, e = hit
         b = e.get('brief') or {}
-        out['브리프'] = {'판': os.path.basename(fs[-1])[:10], '국면': (b.get('regime') or {}).get('name'), '총평': (b.get('regime') or {}).get('why'),
+        out['브리프'] = {'판': os.path.basename(f)[:10], '국면': (b.get('regime') or {}).get('name'), '총평': (b.get('regime') or {}).get('why'),
                       '갈림길': [x.get('if') or x.get('text') or x for x in (b.get('ifthen') or [])][:3] if isinstance(b.get('ifthen'), list) else b.get('ifthen')}
     si = load(os.path.join(hub, 'core', 'seokonomy', 'issues', 'index.json'), {}) or {}
     iss = si.get('issues') if isinstance(si, dict) else si
     if isinstance(iss, list) and iss:
+        iss = [x for x in iss if out_by((load(os.path.join(hub, 'core', 'seokonomy', 'issues', f"{x.get('date')}.json")) or {}).get('published_at'), cut)]   # date는 다룬 주의 끝이라 호 파일의 발행 시각을 봄
+    if isinstance(iss, list) and iss:
         x = iss[0] if str(iss[0].get('date', '')) >= str(iss[-1].get('date', '')) else iss[-1]
-        out['석코노미'] = {'호': x.get('label') or x.get('no'), 'date': x.get('date'), 'summary': x.get('summary')}
+        out['석코노미'] = {'호': x.get('label') or x.get('no') or x.get('issue'), 'date': x.get('date'), 'summary': x.get('summary')}
     ax = load(os.path.join(hub, 'core', 'thesis', 'axes.json'), {}) or {}
-    if ax:
+    if ax and not live:
+        out['점선면 논리 카드'] = '미확인(만든 시각이 없어 그때 있던 것인지 모름)'
+    elif ax:
         rows = ax.get('axes') or ax.get('items') or []
         if isinstance(rows, list):
             out['점선면 논리 카드'] = [{'id': a.get('id'), 'name': a.get('name') or a.get('ko'), 'state': a.get('state') or a.get('status')} for a in rows][:12]
     rp = load(os.path.join(hub, 'core', 'reports', 'latest.json'), {}) or {}
-    if rp:
+    if rp and not out_by(rp.get('at'), cut):
+        out['새 리포트'] = '미확인(판단 시각 뒤에 나왔거나 시각 모름)'
+    elif rp:
         out['새 리포트'] = [{'title': r.get('title'), 'firm': r.get('firm') or r.get('broker')} for r in (rp.get('top10') or [])[:5]]
+    st = load(os.path.join(hub, 'core', 'criteria', 'state.json'), {}) or {}
+    v = st.get('v2') or {}
+    if v and str(st.get('asof') or '9999') <= day.isoformat() and not st.get('확인 중') and (out_by(st.get('made'), cut) or (live and not _timed(st.get('made')))):   # 그날까지의 판만(지난 날을 다시 볼 때 뒤 판을 안 읽음). 만든 시각이 적혀 있으면 지금 하는 판단이어도 그 시각을 지킴
+        out['포트 v2(원칙 계좌 기준판)'] = {'판': st.get('criteria'), '판정일': st['asof'], '축 단계': {t: a.get('단계') for t, a in (v.get('축') or {}).items()},
+                                    '국면': v.get('국면'), '틀릴 조건 켜짐': [k for k, x in (v.get('틀릴 조건') or {}).items() if x is True]}
+    else:
+        out['포트 v2(원칙 계좌 기준판)'] = '확인 못 함(그날까지의 판 없음 또는 확인 중)'
     for k in ('브리프', '석코노미', '점선면 논리 카드', '새 리포트'):
         out.setdefault(k, '없음')
     return out
@@ -606,6 +670,18 @@ def relstrength_of(hub, L, day):
             '다룸': '대세 반영(Opus) 일감에서 종목마다 유지·비중·교체'}
 
 
+def prev_stance(hub, day, t=None):
+    """앞선 대세 — 그날보다 앞선 날의 마지막 결정 가운데 판단 시각까지 나온 것. 그날 확정한 판단은 넣지 않는다(다시 구성할 때 정답이 새지 않게, 12/22 가3)."""
+    cut, _ = judged_at(hub, dt.date.fromisoformat(day), t or now())
+    ok = lambda x: isinstance(x, dict) and '' < str(x.get('day') or '') < day and out_by(x.get('at'), cut)   # noqa: E731
+    cur = load(sdir(hub, 'current.json'), {}) or {}
+    ds = sorted((d for d in (os.path.basename(f)[:10] for f in glob.glob(sdir(hub, 'log', '20*.json'))) if d < day), reverse=True)
+    old = next((x for x in (load(sdir(hub, 'log', f'{d}.json'), {}) for d in ds) if ok(x)), None)
+    if ok(cur) and (not old or cur['day'] >= old['day']):
+        return cur
+    return old or '없음'
+
+
 def dossier(hub, day, t=None, dry=False, L=None):
     t = t or now()
     P, LG = _mods(hub)
@@ -615,9 +691,9 @@ def dossier(hub, day, t=None, dry=False, L=None):
     if not mv or any(v.get('chg') is None for v in mv.values()):   # 열 때 한 지수 종가가 늦었으면 결정 앞에 다시 묶을 때 채움
         mv = {**mv, **{k: v for k, v in index_moves(P, d0).items() if v.get('chg') is not None or k not in mv}}
     D = {'day': day, 'made_at': stamp(t), 'why_open': op.get('why') or ['손으로'], 'mode': op.get('mode', 'full'),
-         'moves': mv, 'prev_stance': load(sdir(hub, 'current.json'), {}) or '없음'}
+         'moves': mv, 'prev_stance': prev_stance(hub, day, t)}
     for k, f in (('펀더', lambda: fund_of(hub, P, d0)), ('센티', lambda: senti_of(hub, P, d0)), ('매크로', lambda: macro_of(hub, LG, d0)),
-                 ('시장 내부', lambda: inside_of(hub, P, d0)), ('우리 해석', lambda: ours_of(hub, d0))):
+                 ('시장 내부', lambda: inside_of(hub, P, d0)), ('우리 해석', lambda: ours_of(hub, d0, t))):
         try:
             D[k] = f()
         except Exception as e:  # noqa: BLE001 — 한 칸이 죽어도 나머지는 묶는다
@@ -927,6 +1003,7 @@ def apply(hub, L, day, t=None, dry=False):
   ③ 장부 `wealth/stance/{day}/todo.json` = {{"day":"{day}","rows":[{{"account":"계좌 별칭","ticker","from_pct","to_pct","shares","price","why"}}]}} — 계좌 번호·원화 잔고·평가 금액 금지(별칭만). 이 파일이 생기면 서버 stance tick이 텔레그램·앱 푸시로 대세 카드를 본문 그대로 보낸다.
   ④ `python3 core/wealth/judge_lint.py triggers <장부>/wealth/triggers.json` 막음 0.
   ⑤ 보유 종목 상대 강도 안건(17절, 석스님 12/18 05:20) — 장부 `wealth/stance/{day}/relstrength.json`(없으면 `python3 core/wealth/relstrength.py run --ledger <장부> --day {day}`)의 종목마다 원인 셋(회사 소식·업종·시장 요인 성장/가치·금리)을 나누고 산 이유(논리 카드)가 그대로인지 본 뒤 유지·비중 조정·교체(무엇으로) 가운데 하나와 까닭을 같은 파일 `rows[].결론`에 쓴다. 공격 계좌(a1)는 '공격 계좌 기회비용'도 견준다. 이미 걸린 교체 트리거가 있으면 함께 판단(어긋나면 하나로). 비중·교체가 나오면 ③ todo.json 줄로 — 개별 알림은 만들지 않고 대세 카드 한 장에 담는다.
+  ⑥ **원칙 계좌(accounts.json `rule` 참)의 포트 v2 자리(축 SMH·QQQ, 회전 3자리, 빈자리 BIL)는 포트 v2 주문표만 따른다**(헌장 1절 — 기준판이 대세보다 위). ①~③·⑤에서 이 자리를 사고파는 줄을 todo.json에 만들지 않는다. 대세와 어긋나면 허브 `core/criteria/log.jsonl`에 `kind: "부딪침"` 한 줄(판단일·기준판 번호·자산, 같은 것은 한 번만).
 - 지킬 것: 공개 허브·편지에는 종목·비중·계좌를 쓰지 않는다(줄 수만).
 
 ## 막힌 것

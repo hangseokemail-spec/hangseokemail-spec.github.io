@@ -4,8 +4,9 @@
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
-const HUBRAW = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io';
-const STATE_URLS = ['/api/workroom/state', HUBRAW + '/workroom-state/core/workroom/state.json', HUBRAW + '/main/core/workroom/state.json', '/core/workroom/state.json'];
+// 상태는 잠금 뒤 서버 길 하나만 읽는다. 공개 state.json은 12/18에 멈춘 사본이라, 서버가 한 번 흔들릴 때마다 화면이 옛것으로 바뀌었다(12/22 고침). 내 컴퓨터 시험만 파일로.
+const STATE_URLS = ['/api/workroom/state', '/core/workroom/state.json'];
+let srcErr = '';   // 마지막 조회가 실패한 까닭(성공하면 빈칸)
 const POLL = 8000;   // 12/18 석스님 "언제나 실시간으로" — 잠금 뒤 서버가 물을 때마다 실행기 기록을 얹어 줌
 const LOCAL = /^(localhost|127\.|0\.0\.0\.0|$)|\.test$/.test(location.hostname) || location.protocol === 'file:';
 
@@ -1106,7 +1107,8 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); 
 function renderSrc() {
   const e = $('#src');
   if (demo) { e.className = 'src demo'; e.textContent = '시연 화면'; return; }
-  if (!data) { e.className = 'src'; e.textContent = '상태 읽는 중'; return; }
+  if (!data) { e.className = 'src'; e.textContent = srcErr ? srcErr + ' · 다시 읽는 중' : '상태 읽는 중'; return; }
+  if (srcErr) { e.className = 'src'; e.textContent = `${srcErr} · 마지막 상태 ${ago(data.updated)}`; return; }
   e.className = 'src real'; e.textContent = `${data.live ? '실시간' : '기록'} · ${ago(data.updated)} · 기록 연결 ${(data.connected || []).length}/${roster.length}`;
 }
 
@@ -1214,7 +1216,8 @@ if (SR && !MONITOR_ONLY) {
 /* ---------- 자료 ---------- */
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadState() {
-  for (const u of STATE_URLS) { if (LOCAL && u.startsWith('/api/')) continue; try { const d = await getJSON(u); if (d && d.members) return d; } catch (e) { /* 다음 */ } }
+  try { const d = await getJSON(STATE_URLS[LOCAL ? 1 : 0]); if (d && d.members) { srcErr = ''; return d; } srcErr = '상태가 비어 있음'; }
+  catch (e) { srcErr = e.message === '401' ? '잠금이 풀림 — 새로 고쳐 비밀번호를 넣어 주세요' : '서버 답 없음'; }
   return null;
 }
 let seenEv = null;
@@ -1299,7 +1302,7 @@ async function poll(first) {
   if (d && autoDemo) { autoDemo = false; demo = false; clearInterval(demoT); $('#demo').setAttribute('aria-pressed', false); toast('실제 상태가 들어와 시연을 껐어요'); }
   if (d) { lastReal = d; applyData(d, first); }
   else if (lastReal) applyData(lastReal, false);   // 상태 길이 끊겨도 무소식 만료는 계속 계산
-  else if (first) { setDemo(true, '실제 상태 파일을 아직 못 읽어 시연으로 보여 줍니다'); autoDemo = true; }
+  else if (first && LOCAL) { setDemo(true, '실제 상태 파일을 아직 못 읽어 시연으로 보여 줍니다'); autoDemo = true; }
   renderSrc();
 }
 

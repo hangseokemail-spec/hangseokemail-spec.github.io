@@ -295,6 +295,17 @@ def rules_letter(hub, ax='semi'):
 """, t)
 
 
+def band_gate(x, fw):
+    """울릴 때 보는 가족 띠·계좌 상한 문(JUDGE.md 9절 '사자를 막는 문', 린트 L8과 같은 기준) → 막는 까닭 또는 ''. 12/22 — 걸 때만 보고 울릴 때는 안 보던 것. 모르면 막음."""
+    if axis_of(x)[0] is None or dir_of(x) != 1 or not any(is_slow(a) for a in accounts_of(x)):
+        return ''
+    if not has_rules(fw) or fw.get('unsure') or fw.get('family') is None:
+        return '가족 띠·계좌 상한 — 평가액이나 상한 값이 비어 확인 못 함'
+    if fw['family'] > fw['band_hi'] or any(_over_cap(x, a, fw) for a in accounts_of(x) if is_slow(a)):
+        return '가족 띠·계좌 상한을 넘어 지금은 쉼'
+    return ''
+
+
 def _over_cap(x, a, fw):
     """계좌 a가 이 사자를 받으면 계좌 상한을 넘나 — 묶음(children)이면 그 계좌 줄의 from·to로."""
     now = fw['acct'].get(a)

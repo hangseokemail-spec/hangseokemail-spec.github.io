@@ -26,7 +26,8 @@ def strip(v):
 def main(out, public=False):
     if not os.path.isdir(pool.LEDGER + '/radar/cards_api'): raise SystemExit('어닝콜 카드가 있는 원장을 찾지 못했습니다. 카드 없이 만들면 판정이 달라지므로 멈춥니다: ' + pool.LEDGER)
     L = engine.library(); today = dt.datetime.now(report.KST).date().isoformat(); os.makedirs(out + '/d', exist_ok=True) if not public else os.makedirs(out, exist_ok=True); I = []; log = {}; LR = []; SC = {}; until = []; asof = []; G = [{} for _ in range(8)]; root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for t in pool.names():
+    T, sets = pool.screen()
+    for t in T:
         o = engine.analyze(t, lib=L)
         b = dict(t=t, n=o['name'], e=o.get('name_en'), w=o.get('what'), s=o.get('sector'), st=o['status'], r=o.get('reason'))
         if o['status'] != 'unsupported':
@@ -39,6 +40,9 @@ def main(out, public=False):
             if sc: SC[t] = sc; until.append(sig['valid_until']); asof.append(sig['data_as_of']); LR.append(dict(ticker=t, name=o['name'], status='ok', entry=o['entry'], holder=o['holder'], label=sig['verdict']['label'], line=sig['verdict']['line'], price=round(o['price'], 2)))
         if t not in SC: LR.append(dict(ticker=t, name=o['name'], status='partial' if o['status'] == 'partial' else 'unsupported', reason=o.get('reason') or '값을 잴 수 없어 판정하지 않았습니다'))
         b = r4(b); b |= dict(er=round(o['er'], 6)) if o.get('er') is not None else {}; I.append(b)
+    for t in sorted(set(sets['sp500']) - set(T)):   # 명단에는 있으나 공시에서 분기 매출을 읽지 못한 회사도 까닭과 함께 보인다
+        q = pool.profile().get(t) or {}; r = '리츠는 이 방법으로 값을 재지 않습니다' if 'REIT' in (q.get('industry') or '') else '공시에서 분기 매출을 자동으로 읽을 수 없습니다'; n = engine.NAMES['name'].get(t) or q.get('name_ko') or q.get('name') or t
+        I.append(dict(t=t, n=n, e=q.get('name'), w=q.get('industry_ko'), s=q.get('sector'), st='unsupported', r=r)); LR.append(dict(ticker=t, name=n, status='unsupported', reason=r))
     score.rank(SC); now = dt.datetime.now(report.KST).replace(microsecond=0).isoformat()
     for r in LR:
         if r['ticker'] in SC: r['scores'] = score.public(SC[r['ticker']])
@@ -48,7 +52,7 @@ def main(out, public=False):
             log[b['t']] |= dict(sb=s['buy']['value'], ss=s['sell']['value'], ar=s['areas'])   # 영역 점수도 남겨, 나중에 다른 몫으로 매긴 순위를 같은 날 자료로 견준다
     LR.sort(key=lambda r: -r['scores']['buy']['value'] if 'scores' in r else 1)
     json.dump(score.listing(LR, max(max(asof), min(until)), min(asof), now, f'{model.VERSION}/{engine.RULES}'), open(root + '/list.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
-    json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, score=score.VERSION, proof=score.PROOF, of=len(SC), sets=pool.sets(), evo=evolve.brief(), rec=report.REC, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, score=score.VERSION, proof=score.PROOF, of=len(SC), sets=sets, evo=evolve.brief(), rec=report.REC, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for i, g in enumerate(G): json.dump(g, open(f'{out}/g{i}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for f in ('index.html', 'app.js', 'calc.js', 'textfit.js'): shutil.copyfile(f'{root}/web/{f}', f'{out}/{f}')
     # 주소에 내용 지문을 붙여, 브라우저가 기억한 옛 스크립트가 새 화면과 섞이지 않게 한다

@@ -25,7 +25,7 @@ def passed(r):
 
 
 ST = ('buy', 'wait', 'edge', 'avoid')
-out = dict(version=S['version'], sealed=S['data'] == 'B', start=S['start'], end=S['end'], period=f'{ym(S["start"])}~{ym(S["end"])}', stocks=S['stocks'], stock_days=S['stock_days'],
+out = dict(version=S['version'], sealed=S['data'] in ('B', 'all'), start=S['start'], end=S['end'], period=f'{ym(S["start"])}~{ym(S["end"])}', stocks=S['stocks'], stock_days=S['stock_days'],
            missing=MISSING, bias=f'지금 상장된 종목만 담겨 있어 실제보다 좋게 나왔을 수 있습니다.',
            passed=passed(S), all=cell(S['all']), states={k: cell(S['states'][k]) for k in ST}, rest=cell(S['no_trend']), classic={k: cell(v) for k, v in S['classic'].items()},
            **{k: S[k] for k in ('buy_vs_wait', 'buy_vs_rest', 'dd20_buy_vs_wait', 'dd20_buy_vs_rest', 'wait_arrival', 'portfolio', 'per_stock', 'trades', 'by_year')},

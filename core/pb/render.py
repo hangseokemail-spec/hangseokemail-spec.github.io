@@ -5,6 +5,7 @@ from html import escape as esc
 import contract
 import council
 import policy
+import watch
 
 KST = dt.timezone(dt.timedelta(hours=9))
 DOT = {'buy': '🟢', 'hold': '🟢', 'wait': '🟡', 'trim': '🟡', 'avoid': '🔴', 'sell': '🔴'}
@@ -63,16 +64,17 @@ def mixed(w):
 
 
 ONE = {'fundamental': ('f', '펀더멘털'), 'technical': ('t', '차트')}
-SETS = {'ndx100': '나스닥100', 'sp500': 'S&P500', 'top50': '시총 50위'}
+SETS = {'ndx100': '나스닥100', 'top50': '시총 50위'}      # 점수판 전체가 S&P 500 안이다
 
 
 def ranking(b, side, group=None, only=None, top=10):
     """"지금 뭐 사?"에 대한 글. 종합 점수(한 앱만 물었으면 그 앱의 점수) 높은 순서"""
     if not b:
         return '<b>순위를 보여 드릴 수 없습니다</b>\n오늘 점수판이 아직 만들어지지 않았습니다. 종목 이름을 주시면 그 종목은 바로 봐 드립니다.'
+    group = group if group in SETS else None
     kind, yes = ('entry', ('buy',)) if side == 'buy' else ('holder', ('sell', 'trim'))
     rows = [r for r in b['rows'] if not group or r['t'] in b['sets'][group]]
-    where = f'{SETS[group]} 가운데 ' if group else ''
+    where = 'S&P 500 ' + (f'가운데 {SETS[group]} ' if group else '')
     if only:
         k, name = ONE[only]
         pick = sorted(rows, key=lambda r: -r[side]['s'][k])[:top]
@@ -98,16 +100,20 @@ def ranking(b, side, group=None, only=None, top=10):
     return _fit([*L, '', f'{day(b["asof"])} 미국 종가 기준 · <a href="https://seoks.app/pb/">전체 순위</a>'])
 
 
-def answer(subject, signals, d, c, stand=None):
-    """한 질문(entry 또는 holder)에 대한 글."""
+def answer(subject, signals, d, c, stand=None, ahead=()):
+    """한 질문(entry 또는 holder)에 대한 글. 앞으로 무엇이 일어나면 답이 바뀌는지(ahead, watch.py)를 한마디 바로 아래에 둔다."""
     ask = '지금 새로 산다면' if d['kind'] == 'entry' else '이미 갖고 있다면'
     L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"]))}</b>', esc(c['line'])]
+    if subject.get('outside') and d['kind'] == 'entry':
+        L += ['', 'S&P 500에 없는 회사라 순위와 추천에는 나오지 않습니다.']
+    if ahead:
+        L += ['', f'<b>{"모두 확인돼야 합니다" if len(d["shut"]) > 1 else "앞으로 지켜볼 것"}</b>', *[f'• {esc(watch.say(o, day))}' for o in ahead[:4]]]
     if stand:
         L += ['', f'{"사는" if d["kind"] == "entry" else "파는"} 점수 <b>{stand["value"]:.0f}점</b> ("{council.WORDS[d["kind"]][d["answer"]]}" {stand["of"]}곳 중 {stand["rank"]}위)',
               f'펀더멘털 {stand["s"]["f"]:.0f} · 차트 {stand["s"]["t"]:.0f} · 매크로 {stand["s"]["m"]:.0f}, 지금 비중 {mixed(stand["weights"])}']
     if c['why']:
         L += ['', *[f'• {esc(x)}' for x in c['why']]]
-    shown = [t['text'] for t in d['conditions'] if t['text'] not in c['line']][:4]
+    shown = [] if ahead else [t['text'] for t in d['conditions'] if t['text'] not in c['line']][:4]
     if shown:
         name = '모두 확인돼야 합니다' if len(d['shut']) > 1 else '답이 바뀌는 때'
         L += ['', f'<b>{name}</b>', *[f'• {esc(x)}' for x in shown]]
@@ -207,7 +213,7 @@ def progress(subject, state):
     return '\n'.join(L)
 
 
-HELP = ('종목이나 시장을 물어봐 주세요.\n\n'
+HELP = ('<b>석스 콜</b>입니다. 종목이나 시장을 물어봐 주세요.\n\n'
         '• 지금 뭐 사?\n• 엔비디아 지금 사 말아?\n• TSLA 들고 있는데 팔까?\n• 지금 시장 들어가도 돼?\n• 엔비디아 차트만 봐줘\n• 애플 펀더멘털 어때?\n\n'
         '사고판 뒤에는 까닭을 한 줄로 남겨 두세요. 나중에 채점합니다.\n• 엔비디아 샀어, 실적이 좋아서\n• TSLA 안 샀어, 값이 비싸서')
 UNKNOWN = '어느 종목인지 찾지 못했습니다. 종목 이름이나 티커로 다시 물어봐 주세요. 예: 엔비디아 사 말아?, $AI 살까?'

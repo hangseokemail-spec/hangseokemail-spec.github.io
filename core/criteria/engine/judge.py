@@ -529,7 +529,7 @@ def judge_v1(asof=None, px=PX, cur_path=CUR):
                'VIX': None if isnan(vix) else round(vix, 2), '단기채 상한': 0.3 if C1 else 0.2 if B2 else 0.0},
         '두 경보': {'반도체 상대강도 붕괴': alarms['반도체 상대강도 붕괴'], 'SMH÷SPY 10일%': None if isnan(smh_rs) else round(smh_rs * 100, 2),
                   '방어주 이동': alarms['방어주 이동'], '방어주÷SPY 10일%': None if isnan(dr) else round(dr * 100, 2),
-                  'p(추세 끝)': p_end, 'p 쓰임': '알림·설명만(300건 전까지 크기·거부권에 안 씀)'},
+                  'p(추세 끝)': p_end, 'p 쓰임': '숨김(BSS 문턱 전) — 과거 기준률일 뿐, 알림·설명만(300건 전까지 크기·거부권에 안 씀)'},
         'QQQ 3단': {'신호': S, '점수': scores[-1], '1단 경계(3단 점수)': stage1_q, '시장 폭(50일선 위 %)': None if isnan(br50) else round(br50, 1),
                    '1단 경계(전체)': stage1, '3단 잠금': lock, '투매 잠금': capitulation},
         'mood': mood,
@@ -573,6 +573,22 @@ def write_json(path, obj):
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(obj, f, ensure_ascii=False, indent=1)
     os.replace(tmp, path)
+
+
+def early_hold(a, now, why):
+    """상태·설정을 못 읽은 날 — 상태 파일은 건드리지 않고 '확인 중' 한 장(같은 까닭은 그날 한 번, 표시는 알림 폴더에)."""
+    nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
+    if not nd or a.no_notify:
+        print('확인 중(알림 없음):', why)
+        return
+    os.makedirs(nd, exist_ok=True)
+    day = now.astimezone(KST).strftime('%Y%m%d')
+    mark = os.path.join(nd, f'.판정오류-{day}-{hashlib.sha1(why.encode()).hexdigest()[:8]}')
+    if os.path.exists(mark):
+        return
+    with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-주문표.md"), 'w', encoding='utf-8') as f:
+        f.write(f"[포트 v2] 판정 확인 중 — 아직 사고팔지 마세요\n· {why} — 사람 확인 필요\n확인이 끝나면 주문표를 다시 보냅니다.\n")
+    open(mark, 'w').close()
 
 
 def error_hold(a, now, exp, prev0, kind, why):
@@ -645,18 +661,31 @@ def main():
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(KST)
     if now.tzinfo is None:
         now = now.replace(tzinfo=KST)
-    cur_doc = json.load(open(a.cur, encoding='utf-8'))
     hold, past = None, False
+    try:   # 설정·휴장 달력·SPY 종가가 깨져도 조용히 멈추지 않고 '확인 중'(아스트라·네온 12/22 ③)
+        cur_doc = json.load(open(a.cur, encoding='utf-8'))
+        if cur_doc.get('portfolio_v2'):
+            import port_v2 as V
+            closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
+            exp = V.last_confirmed_day(now.astimezone(dt.timezone.utc), closed)
+            last = V.px_last(a.px)
+    except Exception as e:  # noqa: BLE001
+        early_hold(a, now, f'설정·종가 파일을 못 읽음({type(e).__name__}: {str(e)[:120]})')
+        raise
     if cur_doc.get('portfolio_v2'):
-        import port_v2 as V
-        closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
-        exp = V.last_confirmed_day(now.astimezone(dt.timezone.utc), closed)
-        last = V.px_last(a.px)
         asof = a.asof or (min(last, exp).isoformat() if last else None)   # 확정 전 종가(장중·마감 직후)는 판정에 쓰지 않음
-        try:
-            prev0 = json.load(open(a.out, encoding='utf-8'))
-        except Exception:  # noqa: BLE001
-            prev0 = {}
+        prev0 = {}
+        if os.path.exists(a.out):   # 상태 파일이 있는데 못 읽으면 막음 — 전환 대기·기준 판을 잃은 채 [유지]가 나가지 않게(②)
+            try:
+                prev0 = json.load(open(a.out, encoding='utf-8'))
+                if not isinstance(prev0, dict) or 'asof' not in prev0:
+                    raise ValueError('state 모양이 아님')
+            except Exception as e:  # noqa: BLE001
+                early_hold(a, now, f'지난 상태 파일({os.path.basename(a.out)})을 못 읽음({type(e).__name__}) — 사람이 고쳐야 함')
+                return 1
+        if last is None:
+            early_hold(a, now, 'SPY 종가 파일을 못 읽음')
+            return 1
         if a.hold:
             error_hold(a, now, exp, prev0, 'hold', a.hold)
             return 1
@@ -758,9 +787,11 @@ def main():
                 s['전환 대기'] = True
         if not s['v2']['점검일'] and prev is not None and (prev.get('v') != 2 or prev.get('전환 대기')):
             s['전환 대기'] = True   # 점검일 전에 v2로 바뀌면 첫 점검일 주문표에 전환표를 붙임
+    nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
+    can_send = bool(nd) and not a.no_notify   # --no-notify·알림 폴더 없음이면 '보냄'으로 적지 않음(①)
     if s.get('v') == 2:
         base = (prev or {}).get('기준 판')
-        if changed and not hold and s['v2']['점검일'] and not s.get('이미 보냄'):
+        if changed and not hold and s['v2']['점검일'] and not s.get('이미 보냄') and can_send:
             trans = prev is not None and (prev.get('v') != 2 or bool(prev.get('전환 대기')) or bool(prev.get('맞춤 대기')))
             s['v2']['맞춤'] = bool(trans or s['주문'])   # 계좌 표가 '이 표대로 맞춤'인지 '참고만'인지 읽는 칸
             s['기준 판'] = {'asof': s['asof'], '판': s['v2']['판']}
@@ -773,6 +804,9 @@ def main():
                 s['보낸 점검일'] = prev['보낸 점검일']
             if (prev or {}).get('맞춤 대기'):
                 s['맞춤 대기'] = prev['맞춤 대기']   # 사람이 기준 판을 다시 잡은 뒤 첫 점검일 표까지 들고 감
+            if (prev or {}).get('전환 대기'):
+                s['전환 대기'] = True   # 전환표가 실제로 나갈 때까지 남김
+
     trip_new = []
     if s.get('v') == 2:   # 틀릴 조건이 새로 켜진 날 — 주문표가 안 나가는 회차면 한 줄(주문 아님). 판 지문(sig)에는 넣지 않음
         import port_v2 as V
@@ -780,7 +814,16 @@ def main():
         told = dict((prev or {}).get('틀릴 조건 알린 날') or {})   # 문턱 근처에서 켜졌다 꺼졌다 해도 같은 조건은 7일에 한 번만
         near = (dt.date.fromisoformat(s['asof']) - dt.timedelta(days=7)).isoformat()
         trip_new = [k for k in s['켜진 틀릴 조건'] if k not in ((prev or {}).get('켜진 틀릴 조건') or []) and told.get(k, '') <= near]
+        if hold:
+            trip_new = []   # 막힌 날 값은 믿을 수 없음 — 알리지 않고 알린 날로도 적지 않음(네온 12/22 4)
+            s['켜진 틀릴 조건'] = (prev or {}).get('켜진 틀릴 조건') or []
         told.update({k: s['asof'] for k in trip_new})
+        if a.out == STATE and prev:   # 새로 켜진 조건은 공개 기록에 한 줄 — 국면이 바뀌어 꺼져도 남게(12/22 D2)
+            fresh = [k for k in s['켜진 틀릴 조건'] if k not in (prev.get('켜진 틀릴 조건') or [])]
+            if fresh:
+                with open(os.path.join(HUB, 'core', 'criteria', 'log.jsonl'), 'a', encoding='utf-8') as f:
+                    f.write(json.dumps({'at': now.astimezone(KST).isoformat(timespec='minutes'), 'kind': '틀릴 조건 켜짐', 'by': 'judge.py', 'asof': s['asof'],
+                                        '조건': fresh, '대세 하락': s['v2']['국면']['대세 하락(사전 정의)'], 'note': V.dd_text(s['v2'])}, ensure_ascii=False) + '\n')
         s['틀릴 조건 알린 날'] = told
         if changed and not hold and not s.get('이미 보냄'):
             trip_new = []   # 주문표에 같은 줄이 들어감
@@ -790,13 +833,10 @@ def main():
     s['최근'] = hist[:20]
     if s.get('v2'):
         s['v2'].pop('점검일 판', None)   # 2006년부터 모든 점검일 판 — 대조에만 쓰고 공개 파일에는 싣지 않음
-    write_json(a.out, s)
-    print('판정', s['asof'], '바뀜' if changed else '그대로', '주문', [(o['asset'], o['act']) for o in s['주문']])
-    nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
     if trip_new and not a.no_notify and nd:
         os.makedirs(nd, exist_ok=True)
         with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-틀릴조건.md"), 'w', encoding='utf-8') as f:
-            f.write(f"[포트 v2] {s['asof']} 종가 — 틀릴 조건이 새로 켜짐: {' · '.join(trip_new)}\n주문 아님 — 주간 회의에서 다시 봅니다(모델 고점 대비 {s['v2']['틀릴 조건']['모델 고점 대비 %']}%).\n")
+            f.write(f"[포트 v2] {s['asof']} 종가 — 틀릴 조건이 새로 켜짐: {' · '.join(trip_new)}\n주문 아님 — 주간 회의에서 다시 봅니다({V.dd_text(s['v2'])}).\n")
     if fixed and not changed and not a.no_notify and nd:
         os.makedirs(nd, exist_ok=True)
         with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-오류풀림.md"), 'w', encoding='utf-8') as f:
@@ -815,6 +855,12 @@ def main():
             txt = order_sheet(s, prev)
         open(f, 'w', encoding='utf-8').write(txt + '\n')
         print('주문표', f)
+    # 표를 먼저 쓰고 상태는 나중(①) — 그 사이 멈추면 다음 회차가 표를 다시 냄(한 장 더 갈 수는 있어도 안 나가지는 않음)
+    if s.get('v') == 2 and changed and not can_send:
+        print('알림을 보낼 수 없는 회차(--no-notify 등) — 보낼 표가 있어 상태 파일을 건드리지 않음')
+        return 0
+    write_json(a.out, s)
+    print('판정', s['asof'], '바뀜' if changed else '그대로', '주문', [(o['asset'], o['act']) for o in s['주문']])
     return 0
 
 
