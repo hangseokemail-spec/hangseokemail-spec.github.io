@@ -216,3 +216,5 @@
 {"rel": "core/signal/hq/inbox/20261222-0806-아침점검.md", "at": "2026-12-22T08:46:29+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261222-0842-아침점검.md", "at": "2026-12-22T08:46:29+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261221-2254-b-결과.md", "at": "2026-12-22T09:17:02+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261222-0917-오퍼스5.6-마-스킬지침.md", "at": "2026-12-22T09:22:00+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261222-0918-오퍼스5.6-다-금융앱.md", "at": "2026-12-22T09:22:00+09:00", "app": "b", "status": "fired", "http": 200}
