@@ -7,7 +7,7 @@ import holidays
 
 years = [int(y) for y in sys.argv[1:]] or [2026, 2027]
 # NYSE 조기 폐장(13:00 ET). 패키지에 없어 직접 둔다(NYSE 공지 기준).
-US_HALF = {'2026-11-27', '2026-12-24', '2027-11-26'}
+US_HALF = {'2026-11-27', '2026-12-24', '2027-11-26', '2028-07-03', '2028-11-24'}
 ny = holidays.financial_holidays('NYSE', years=years)
 kr = holidays.financial_holidays('XKRX', years=years)
 out = {

@@ -2,6 +2,7 @@
  "id": "b2-ledger-arrows",
  "name": "장부 표와 끝까지 닿는 남색 옆 칸",
  "date": "2026-12-23",
+ "made": {"at": "2026-08", "how": "자료 표지에 적힌 날짜 2026년 8월 4일"},
  "site": "Stride Q4 FY26 Earnings Presentation 5~8쪽",
  "url": "https://s26.q4cdn.com/126400783/files/doc_financials/2026/q4/Q4-FY26-Earnings-Presentation-vF.pdf",
  "saw": "7쪽: 왼쪽 3분의 2에 표. 합계 줄만 남색 바탕에 흰 굵은 글자, 증감 칸 옆에 초록과 빨간 화살표. 오른쪽 3분의 1은 쪽 위아래 끝까지 닿는 남색 칸이고 그 안에 읽을 것 두 덩이. 6쪽: 제목이 옅은 회색 띠 위에 있다.",

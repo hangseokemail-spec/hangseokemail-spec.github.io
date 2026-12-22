@@ -17,7 +17,7 @@ export function initFinder(container) {
   if (pre) { try { Object.assign(opt, JSON.parse(pre)); } catch { /* 무시 */ } sessionStorage.removeItem('ss.finderPrefill'); }
   render(opt);
   window.addEventListener('finder:prefill', (e) => { Object.assign(opt, e.detail); render(opt); go(opt); });
-  if (pre) go(opt);
+  if (pre || matchMedia('(min-width:1000px)').matches) go(opt); // 넓은 화면은 열자마자 지난 목표(처음엔 연 10%·낙폭 20%)로 찾아 결과까지 채운다(12/23)
 }
 
 function render(opt) {

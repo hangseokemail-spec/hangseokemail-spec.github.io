@@ -2,6 +2,7 @@
  "id": "a5-strike-undo",
  "name": "묻지 않고 바로 하고, 되돌리기를 겹쳐 쌓기",
  "date": "2026-12-23",
+ "made": {"at": null, "how": "모름"},
  "site": "Sonner",
  "url": "https://sonner.emilkowal.ski/",
  "saw": "단추를 누르면 오른쪽 아래에 알림이 올라온다. 여러 개면 뒤의 것이 14px 위로 조금 작게 겹치고, 마우스를 올리면 겹침이 풀려 하나씩 읽힌다.",
