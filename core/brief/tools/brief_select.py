@@ -219,6 +219,45 @@ def recent_cards(root, date, hours=72, kinds=('am', 'pm')):
     return out
 
 
+PM_BLOG_FROM = None   # 저녁 소화의 이웃 블로그 카드를 본 후보로 — 한 달 평가(12/22~1/21) 동안은 비교 기록만. 1/22에 판 날짜('2027-01-22')를 넣고 brain-imp를 --kinds am,pm으로(12/22 다11)
+
+
+def pm_blog(root, date, cards, now=None):
+    """그 판 날짜 pm.json(전날 18:50 저녁 소화가 다음 발행일 이름으로 씀 — CONTRACT 3절)의 blog 카드. 지메일 빼고, am과 겹치는 event_id는 am 우선.
+    판 날 06:00 뒤에 만든 것(카드·파일의 made_at·at)은 뺀다. 시각이 안 적힌 카드는 그 판을 만드는 아침에만 믿는다 — 지난 판 재실행에서는 빼서 미래 카드가 안 섞이게."""
+    KST_ = dt.timezone(dt.timedelta(hours=9))
+    cut = dt.datetime.combine(dt.date.fromisoformat(date), dt.time(6, 0), KST_)
+    live = (now or dt.datetime.now(KST_)) <= cut + dt.timedelta(hours=2)
+    doc = _load(os.path.join(root, 'digest', 'day', date, 'pm.json')) if root else None
+
+    def early(x):
+        s = (x.get('made_at') or x.get('at')) if isinstance(x, dict) else None
+        if not s:
+            return None
+        try:
+            t = dt.datetime.fromisoformat(str(s))
+        except ValueError:
+            return None
+        return (t if t.tzinfo else t.replace(tzinfo=KST_)) <= cut
+    have, out, whole = {c.get('event_id') for c in cards}, [], early(doc)
+    for c in _cards(doc):
+        e = early(c)
+        e = whole if e is None else e
+        if isinstance(c, dict) and c.get('type') == 'blog' and c.get('event_id') and not str(c['event_id']).startswith('gmail:') and c['event_id'] not in have and (live if e is None else e):
+            have.add(c['event_id'])
+            out.append(c)
+    return out
+
+
+def pm_blog_shadow(extra, cards, date, need_off, recent, led, out):
+    """저녁 블로그 카드를 넣고 뽑았다면 — 카드 id만. 공식 결과와 같은 I 중앙값을 써서 차이가 카드에서만 나오게."""
+    ids = {c['event_id'] for c in extra}
+    alt = slate(list(cards) + extra, date, need_off, [c for c in recent if c.get('event_id') not in ids], led, _fill=(out.get('rank_ctx') or {}).get('fill')) if extra else out
+    a, b = [s.get('card') for s in out['items'] if s.get('card')], [s.get('card') for s in alt['items'] if s.get('card')]
+    return {'added': len(extra), 'measured': sum(1 for c in extra if has_i(c.get('imp'))), 'items': b, 'in': [x for x in b if x not in a], 'out': [x for x in a if x not in b],
+            'note': '비교 기록 — 지면·지표에 안 씀. measured가 0이면 중요도 없이 그날 중앙값으로 줄 세운 것'}
+
+
 def _off(c):
     return not [a for a in (c.get('axis') or []) if a in AXES]
 
@@ -1204,7 +1243,31 @@ def selftest():
         imp_weights._doc = keep
 
 
+def _pm_blog_selftest():
+    """12/22 다11 — 저녁 블로그 비교: 미래 카드·지메일·겹침을 빼고 공식 결과는 그대로."""
+    import tempfile
+    root, D = tempfile.mkdtemp(), '2026-12-23'
+    K = dt.timezone(dt.timedelta(hours=9))
+    os.makedirs(os.path.join(root, 'digest', 'day', D))
+    b = lambda i, **k: {'event_id': i, 'type': 'blog', 'claim': i, 'score': 95, 'axis': ['semi'], 'conf': 85, **k}   # noqa: E731
+    p = os.path.join(root, 'digest', 'day', D, 'pm.json')
+    json.dump({'cards': [b('blog:1'), b('gmail:1'), b('am'), b('blog:late', made_at='2026-12-23T18:50+09:00'), b('blog:2', made_at='2026-12-22T18:55+09:00'), {**b('r'), 'type': 'report'}]}, open(p, 'w'))
+    am = [{'event_id': 'am', 'type': 'blog'}]
+    ids = lambda h, m=0: [c['event_id'] for c in pm_blog(root, D, am, dt.datetime(2026, 12, 23, h, m, tzinfo=K))]   # noqa: E731
+    assert ids(5, 45) == ['blog:1', 'blog:2'], ids(5, 45)
+    assert ids(20) == ['blog:2'], '지난 판 재실행에서는 시각이 적힌 것만'
+    json.dump({'made_at': '2026-12-22T19:00+09:00', 'cards': [b('blog:1')]}, open(p, 'w'))
+    assert ids(20) == ['blog:1'] and pm_blog(root, '2026-12-24', am) == [] and pm_blog(None, D, am) == []
+    cs = [{'event_id': f'cl:{i}', 'type': 'event', 'claim': f'사건 {i}', 'score': 90 - i, 'axis': ['semi'] if i % 2 else ['ai'], 'conf': 85, 'thr': []} for i in range(12)]
+    o = slate(cs, D, 0)
+    before = json.dumps(o, ensure_ascii=False, sort_keys=True, default=str)
+    r = pm_blog_shadow([b('blog:1')], cs, D, 0, [], {}, o)
+    assert before == json.dumps(o, ensure_ascii=False, sort_keys=True, default=str) and r['added'] == 1 and r['in'] == ['blog:1'], r
+    assert pm_blog_shadow([], cs, D, 0, [], {}, o)['in'] == [] and PM_BLOG_FROM is None
+
+
 def _selftest():
+    _pm_blog_selftest()
     _imp_selftest()
     global ASKS, INDEX_FILE
     import tempfile
@@ -1540,10 +1603,23 @@ def main():
             cards += cs
             ins.append(ist)
         led = _load(os.path.join(root, 'digest', 'threads', 'ledger.json'), {})
+        extra = [] if _rh or a.cards else pm_blog(root, a.date, cards)
+        if PM_BLOG_FROM and a.date >= PM_BLOG_FROM:
+            cards, extra = cards + extra, None
         recent = [c for c in recent_cards(root, a.date) if c not in cards]
         if not _rh:
             attach_imp(root, a.date, cards, recent)
         out = slate(cards, a.date, a.min_off, recent, led)
+        if extra is not None and out.get('shadow') is not None and not _rh:
+            try:   # 다11 비교 — 깨져도 선정은 그대로
+                xi = {c['event_id'] for c in extra}
+                seen_ = {}
+                for c in recent:   # 중요도가 붙은 같은 카드로
+                    if c.get('event_id') in xi and c.get('type') == 'blog':
+                        seen_.setdefault(c['event_id'], c)
+                out['shadow']['pm_blog'] = pm_blog_shadow([seen_.get(c['event_id'], c) for c in extra], cards, a.date, a.min_off, recent, led, out)
+            except Exception as e:  # noqa: BLE001
+                print(f'저녁 블로그 비교 실패: {type(e).__name__}', file=sys.stderr)
         out['input_status'] = {'files': ins, 'cards': sum(1 for s in out['items'] if s.get('card')), 'memos': sum(1 for s in out['items'] if not s.get('card'))}
         bad_in = [f"{x['path']} {'없음' if x['state'] == 'missing' else '깨짐'}" for x in ins if x['state'] in ('missing', 'broken')]
         if bad_in:

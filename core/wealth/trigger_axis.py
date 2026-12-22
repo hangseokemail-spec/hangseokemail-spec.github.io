@@ -195,8 +195,8 @@ def _val(r, day):
     return v if math.isfinite(v) and v > 0 else None
 
 
-def _last_close(d, files, day, ticker):
-    """앞선 하루 한 장들(새것부터)에서 그 종목의 마지막 종가 — 참고 비중용. 없으면 None."""
+def _last_unit(d, files, day, ticker):
+    """앞선 하루 한 장들(새것부터)에서 그 종목의 1주 평가액(평가액 ÷ 수량 — 통화 단위가 그대로) — 참고 비중용. 없으면 None."""
     for n in files:
         try:
             with open(os.path.join(d, n), encoding='utf-8') as fh:
@@ -205,10 +205,8 @@ def _last_close(d, files, day, ticker):
             continue
         for a in (j.get('accounts') or {}).values():
             for r in (a.get('holdings') or []) if isinstance(a, dict) else []:
-                if isinstance(r, dict) and r.get('ticker') == ticker and _val(r, day) and r.get('close'):
-                    c = float(r['close'])
-                    if math.isfinite(c) and c > 0:
-                        return c
+                if isinstance(r, dict) and r.get('ticker') == ticker and _val(r, day) and r.get('qty'):
+                    return _val(r, day) / float(r['qty'])
     return None
 
 
@@ -227,7 +225,7 @@ def family_weights(L, ax='semi', hub=None):
     except (OSError, IndexError, ValueError):
         return None
     core = AXES[ax]['core']
-    acct, val, tot, axv, unsure = {}, {}, 0.0, 0.0, []
+    acct, val, tot, axv, unsure, gone = {}, {}, 0.0, 0.0, [], False
     for aid, a in (j.get('accounts') or {}).items():
         if not is_slow(aid) or not isinstance(a, dict):
             continue
@@ -240,7 +238,7 @@ def family_weights(L, ax='semi', hub=None):
             if x is None:
                 if aid not in unsure:
                     unsure.append(aid)
-                c = _last_close(d, fs[1:1 + CARRY_FILES], f[:10], r.get('ticker'))
+                c = _last_unit(d, fs[1:1 + CARRY_FILES], f[:10], r.get('ticker'))
                 try:
                     x = c * float(r['qty']) if c else None
                 except (KeyError, TypeError, ValueError):
@@ -252,6 +250,7 @@ def family_weights(L, ax='semi', hub=None):
             if tick(r.get('ticker')) in core:
                 s += x
         if lost:
+            gone = True
             continue
         cash = a.get('cash')
         if isinstance(cash, dict):
@@ -262,7 +261,7 @@ def family_weights(L, ax='semi', hub=None):
         tot, axv = tot + v, axv + s
     if tot <= 0:
         return {'family': None, 'acct': {}, 'value': {}, 'date': f[:-5], 'unsure': unsure, **axis_rules(L, ax)} if unsure else None
-    return {'unsure': unsure, 'family': round(axv / tot * 100, 1), 'acct': acct, 'value': val, 'date': f[:-5], **axis_rules(L, ax)}
+    return {'unsure': unsure, 'family': None if gone else round(axv / tot * 100, 1), 'acct': acct, 'value': val, 'date': f[:-5], **axis_rules(L, ax)}
 
 
 def axis_rules(L, ax='semi'):

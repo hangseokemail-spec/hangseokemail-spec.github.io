@@ -11,6 +11,8 @@ from panel import ttm, yago
 BANK = {'JPM', 'BAC', 'WFC', 'C', 'GS', 'MS', 'SCHW', 'AXP', 'SOFI'}
 REIT = {'AMT', 'PLD', 'DLR', 'EQIX', 'O'}
 HOLD = {'BRK-B': '투자 평가이익이 순이익을 크게 흔들고 사업이 여럿이라 한 가지 식으로 값을 재지 않습니다', 'MSTR': '비트코인 보유가 값의 대부분이라 사업 실적으로 값을 잴 수 없습니다'}
+# 매출 자료에 다시 낸 값과 처음 낸 값이 섞여 판정을 미루는 회사 (2026-12-22 SEC 원자료로 확인)
+MIXED = {k: '사업을 떼어 낸 뒤 다시 낸 매출과 처음 낸 매출이 자료에 섞여 있습니다. 같은 기준으로 맞출 때까지 판정을 미룹니다' for k in ('OXY', 'APP', 'WDC')}
 STEADY = {'LIN', 'KMI', 'WMB', 'OKE'}     # 요금·장기 계약 중심이라 원자재 값에 덜 흔들린다
 # 사업을 떼어 낸 회사: 주가는 떼어 낸 만큼 고쳐져 있는데 옛 이익에는 그 사업이 들어 있어, 그 전 PER은 실제보다 낮게 보인다. 그 뒤만 비교한다
 SPIN = {'GE': '2024-04', 'MMM': '2024-04', 'WDC': '2025-02', 'DHR': '2023-10', 'JNJ': '2023-08', 'RTX': '2020-04', 'T': '2022-04', 'IBM': '2021-11', 'CMCSA': '2026-01', 'DELL': '2021-11', 'MRK': '2021-06', 'PFE': '2020-11', 'HON': '2026-06', 'ABT': '2013-01'}
@@ -131,6 +133,7 @@ def analyze(t, asof=None, price=None, lib=None):
     q1, yb = R[i - 1]['rev'], yago(R, i, 'rev')
     if q1 and yb and r['rev'] < .72 * q1 and r['rev'] < .72 * yb: return o | dict(kind='split', status='partial', reason='최근 분기 매출이 갑자기 3분의 1 가까이 줄었습니다. 사업을 떼어 낸 것으로 보여, 새 모습의 네 분기가 쌓일 때까지 값을 재지 않습니다')
     if t in REIT: return o | dict(kind='reit', status='partial', reason='리츠는 감가상각이 커서 순이익으로 값을 재면 틀립니다')
+    if t in MIXED: return o | dict(kind='hold', status='partial', reason=MIXED[t])
     if t in HOLD: return o | dict(kind='hold', status='partial', reason=HOLD[t])
     if t in BANK: return bank(o, R, i, mc, sh)
     cni, conv = model.core(R, i, f)

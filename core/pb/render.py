@@ -33,6 +33,17 @@ def title(subject):
     return subject['name'] if subject['name'] == subject['ticker'] else f'{subject["name"]} {subject["ticker"]}'
 
 
+def others(kind, c):
+    """규칙과 다르게 본 AI가 있을 때의 한 줄. 모델 하나의 답은 다시 물으면 바뀌기도 해서, 모두 같을 때만 한목소리로 적는다."""
+    picks = [x['pick'] for x in c.get('seats', {}).values()] + [c['opinion']]
+    if set(picks) == {c['pick']}:
+        return []
+    if len(set(picks)) == 1:
+        return [f'검토한 AI는 다르게 봅니다: {council.WORDS[kind][picks[0]]}']
+    count = sorted(((picks.count(p), p) for p in set(picks)), reverse=True)
+    return ['검토한 AI의 의견은 갈렸습니다: ' + ', '.join(f'{council.WORDS[kind][p]} {n}' for n, p in count)]
+
+
 def meaning(signals, d, pick):
     """회사에 대한 '사세요'와 '사지 마세요'가 무슨 뜻이고 과거에 얼마나 맞았는지. 오를 종목을 고른 말로 읽히지 않게 늘 붙인다."""
     if d['kind'] != 'entry' or pick not in ('buy', 'avoid') or 'fundamental' not in d['used'] or d['engines']['fundamental'].get('entry') != pick:
@@ -82,8 +93,9 @@ def answer(subject, signals, d, c):
     weak = [k for k in d['weak'] if not (said and k == 'fundamental')]
     if weak and c['pick'] != 'unknown':
         L += ['', f'{"과 ".join(policy.NAME[k] for k in weak)} 신호는 과거에 아무 때나 했을 때보다 뚜렷이 낫지 않았습니다.']
-    if c.get('opinion') not in (None, c['pick']):
-        L += ['', f'검토한 AI는 다르게 봅니다: {council.WORDS[d["kind"]][c["opinion"]]}']
+    if c.get('opinion'):
+        views = others(d['kind'], c)
+        L += ['', *views] if views else []
     if c.get('doubt') and c['doubt'] not in risks:
         L += ['', f'<i>틀릴 수 있는 까닭: {esc(c["doubt"])}</i>']
     seen = [contract.parse_time(signals[k]['data_as_of']) for k in d['used'] if d['engines'][k]['state'] != 'missing']

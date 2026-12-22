@@ -1205,6 +1205,8 @@
     "python stock/tools/fetch_data.py --workers 4 $FULL",
     "python stock/tools/fetch_fund.py --us-only"
    ],
+   "home_first": true,
+   "home_note": "12/22 석스님 PC가 켜져 있으면 집에서 먼저 — 비밀값 없음, 국내 ETF 공동 풀이 없으면 네이버 목록으로 받음(통합 전략팀)",
    "timeout_min": 30,
    "commit": {
     "paths": [
@@ -1444,7 +1446,9 @@
     "covered_by": [
      "keys-work-auto"
     ]
-   }
+   },
+   "starve_min": 200,
+   "starve_why": "12/22 금융 순환 남은 빈 곳 0349(API 실행기): 12/21 22:40 칸이 큰 자리의 긴 작업에 밀려 90분 창을 넘김 — 200분 넘게 안 돌았으면 맨 앞"
   },
   {
    "name": "flow-late",
@@ -3169,7 +3173,8 @@
    "after": [
     "etf-gem-fill:changed"
    ],
-   "cron_why": "12/22 금융 프로젝트: 07:45 칸이 아침 밀림으로 08:2x에 돌아 08:20 브리프를 놓침 → 07:00 칸 더함(07:xx라 --if-late, 늦은 ETF 없으면 건너뜀)·아침 순서 목록에 etf 셋을 macro-cmdty 뒤로", "after_why": "12/22 금융 프로젝트: 제미나이 빈칸이 원장에 새로 쓰이면 바로 다시 수집(시각 칸이 줄 밀림으로 사라져도)",
+   "cron_why": "12/22 금융 프로젝트: 07:45 칸이 아침 밀림으로 08:2x에 돌아 08:20 브리프를 놓침 → 07:00 칸 더함(07:xx라 --if-late, 늦은 ETF 없으면 건너뜀)·아침 순서 목록에 etf 셋을 macro-cmdty 뒤로",
+   "after_why": "12/22 금융 프로젝트: 제미나이 빈칸이 원장에 새로 쓰이면 바로 다시 수집(시각 칸이 줄 밀림으로 사라져도)",
    "checkouts": [
     {
      "repo": "etf-tracker",
@@ -3880,7 +3885,8 @@
    "cron": [
     "7,22,37,52 * * * *"
    ],
-   "late_ok_min": 12, "starve_min": 45,
+   "late_ok_min": 12,
+   "starve_min": 45,
    "log_skip": false,
    "cmd": [
     "python3 core/b/a_forward.py net"
@@ -9030,7 +9036,7 @@
     "5 8 * * 2-6",
     "12 8 * * 2-6"
    ],
-   "late_ok_min": 5,
+   "late_ok_min": 12,
    "cmd": [
     "python3 core/data/t40_ret.py || echo \"TOP40 수익률 못 만듦 — 화면은 hilo만(core/data/t40_ret.py)\"",
     "SEOKS_DATA=\"$RUNNER_TMP/seoks/data\" LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --pre || echo '고칠 것 있음 — core/brief/check/ 참고(막지 않음)'"
@@ -9058,7 +9064,8 @@
      "repo": "seoks",
      "link": "{tmp}/seoks"
     }
-   ]
+   ],
+   "late_why": "12/22 A 신선도: late_ok 5라 07:25(agent-tasks 큰 자리 9분)·07:45(prices-daily 9분) 칸이 사라지고 08:05에야 돎 — 12분(다음 칸 전)"
   },
   {
    "name": "newhigh-keep",
@@ -12312,7 +12319,9 @@
     }
    ],
    "need_1201": "아니오",
-   "note": "O-hq-리포트10(12/8 19:08 석스님 \"정말 중요한거는 매일 3개 정도만 너가 직접 하고 나머지는 계정 b든 제미나이든\"): core/reports/card.py --daily — 중요도 상위 3편 Claude API judge, 나머지 7편 제미나이(agy 파일 읽기 → Gemini API → Claude work). 숫자는 원문 대조(verified). 카드 = 비공개 seoks-ledger reports/cards/ — 모든 앱이 원문 대신 이 카드를 읽는다. 리포트 몫 하루 6달러·월 120달러 · 12/10: --check는 날짜가 아니라 최근 3일 고른 리포트 중 카드 없는 것(계정 B 넘김 제외)이 있으면 돈다 — report-pick이 저장하면 after로 바로, 그 뒤 report-lens가 after로(lens.py가 판 공개 뒤면 lens_pick도 다시)"
+   "note": "O-hq-리포트10(12/8 19:08 석스님 \"정말 중요한거는 매일 3개 정도만 너가 직접 하고 나머지는 계정 b든 제미나이든\"): core/reports/card.py --daily — 중요도 상위 3편 Claude API judge, 나머지 7편 제미나이(agy 파일 읽기 → Gemini API → Claude work). 숫자는 원문 대조(verified). 카드 = 비공개 seoks-ledger reports/cards/ — 모든 앱이 원문 대신 이 카드를 읽는다. 리포트 몫 하루 6달러·월 120달러 · 12/10: --check는 날짜가 아니라 최근 3일 고른 리포트 중 카드 없는 것(계정 B 넘김 제외)이 있으면 돈다 — report-pick이 저장하면 after로 바로, 그 뒤 report-lens가 after로(lens.py가 판 공개 뒤면 lens_pick도 다시)",
+   "starve_min": 1080,
+   "starve_why": "12/22 금융 순환 남은 빈 곳 0349(API 실행기): 12/21 22:20 칸이 큰 자리(310MB)를 못 얻고 창을 넘김 — 18시간 넘게 안 돌았으면 맨 앞"
   },
   {
    "name": "report-lens",
@@ -15024,7 +15033,9 @@
    "cmd": [
     "python3 core/wealth/ports_watch.py run --ledger \"$RUNNER_TMP/ledger\" --hub ."
    ],
-   "note": "12/11 20:29 석스님 \"일간지·주간지 만들면서 변화가 오거나 자체 트리거에 변화가 오면 자동으로 적절한 순간에 잘 바꿔 … 빼고 넣을 때는 최대한 자세하게\" — core/wealth/ports_watch.py 방아쇠 P1~P7(포트·종목 낙폭, 상대 약세, 실적 다음 날, 논리 카드, 잣대 이탈, 국면 바뀜은 참고) → 장부 wealth/ports/req + B 판단 일감(JUDGE 13절 '포트 운용'). 화~토 07:20(미국 마감 뒤)·08:40(브리프 08:30 뒤)·월~금 22:20(미국장 중간) · 12/16 석스님 01:53(JUDGE 14절 '결정은 주 1회 포트 협의체'): 방아쇠는 결정 일감을 내지 않고 장부 wealth/ports/council/<다음 토요일 주>/queue.jsonl에 쌓음. 임시 협의체 예외(P1·하루 −15%↑ X1·내년 매출 추정 −10%↑ X2)만 그날 ports_council ask(마감 3시간) → wealth-ports-council tick. 토요일 07:20·08:40은 wealth-ports-weekly가 대신(요일 2-5로)."
+   "note": "12/11 20:29 석스님 \"일간지·주간지 만들면서 변화가 오거나 자체 트리거에 변화가 오면 자동으로 적절한 순간에 잘 바꿔 … 빼고 넣을 때는 최대한 자세하게\" — core/wealth/ports_watch.py 방아쇠 P1~P7(포트·종목 낙폭, 상대 약세, 실적 다음 날, 논리 카드, 잣대 이탈, 국면 바뀜은 참고) → 장부 wealth/ports/req + B 판단 일감(JUDGE 13절 '포트 운용'). 화~토 07:20(미국 마감 뒤)·08:40(브리프 08:30 뒤)·월~금 22:20(미국장 중간) · 12/16 석스님 01:53(JUDGE 14절 '결정은 주 1회 포트 협의체'): 방아쇠는 결정 일감을 내지 않고 장부 wealth/ports/council/<다음 토요일 주>/queue.jsonl에 쌓음. 임시 협의체 예외(P1·하루 −15%↑ X1·내년 매출 추정 −10%↑ X2)만 그날 ports_council ask(마감 3시간) → wealth-ports-council tick. 토요일 07:20·08:40은 wealth-ports-weekly가 대신(요일 2-5로).",
+   "starve_min": 780,
+   "starve_why": "12/22 금융 순환 남은 빈 곳 0349(API 실행기): 12/21 22:20 칸이 작은 자리 줄에서 밀려 창을 넘김 — 13시간 넘게 안 돌았으면 맨 앞"
   },
   {
    "name": "wealth-port-evidence",
@@ -17687,7 +17698,7 @@
     "log-tail",
     "runner-log"
    ],
-   "about": "12/10 B 실행기(일감 20261210-0840): 08:20·08:23·08:26 brief-lock이 허브 저장소 잠금을 못 잡아(같은 때 yf-est 등 긴 작업이 허브를 붙듦) 08:30 손 잠금. 화~토, 예상 시간(est_min, 없으면 min(timeout_min, 15분))이 08:20 전에 못 끝날 작업은 그때부터 08:35까지 시작하지 않음(runner.py brief_hold). 브리프 원천·배포·짧은 작업은 allow·4분 이하라 그대로 · 동료 검토(GPT 12/10) 받음: 허브 저장소를 쓰는 작업만, 예상 시간 상한 25분, 08:35에 오늘 판(core/brief/locked/<날짜>.json)이 아직 없으면 09:30까지 3분씩 더 미룸. 원인은 커밋 시각 기준 [추정]",
+   "about": "12/10 B 실행기(일감 20261210-0840): 08:20·08:23·08:26 brief-lock이 허브 저장소 잠금을 못 잡아(같은 때 yf-est 등 긴 작업이 허브를 붙듦) 08:30 손 잠금. 화~토, 예상 시간(est_min, 없으면 min(timeout_min, 15분))이 08:20 전에 못 끝날 작업은 그때부터 08:35까지 시작하지 않음(runner.py brief_hold). 브리프 원천·배포·짧은 작업은 allow·4분 이하라 그대로 · 동료 검토(GPT 12/10) 받음: 허브 저장소를 쓰는 작업만, 예상 시간 상한 25분, 08:35에 오늘 판(core/brief/locked/<날짜>.json)이 아직 없으면 09:30까지 3분씩 더 미룸. 원인은 커밋 시각 기준 [추정] · 12/22 A 신선도: 허브를 안 쓰는 작업도 큰 자리면 같은 창에 시작 안 함(seat_hold, false면 예전대로) — etf-us-changes-kick 08:15~08:23이 brief-lock을 3분 밀었음",
    "max_to": "09:30"
   },
   "game_hours_why": "12/11 19:38 석스님 \"아이들 게임은 주말에만 1~2시간 밖에 안해.. 그 정도 메모리를 묶어놓을 이유가 없어\" — 13~21시 700M 묶음을 끔(00:00~00:00 = 게임 시간 없음, 늘 night 한도 1400M). 게임·Caddy·Nova는 seoks-memmode의 oom_score -500 보호로 메모리가 모자라면 본부 작업이 먼저 죽음. 되살리려면 이 칸을 [\"13:00\",\"21:00\"]로",

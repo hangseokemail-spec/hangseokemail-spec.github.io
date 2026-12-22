@@ -97,7 +97,20 @@ def t_env():
     run('agy 바로(2만 자)', [ag, '-p', q[-20000:], '--output-format', 'json', '--print-timeout', '90s', '--sandbox', '--model', 'gemini-4-neon-low'], cwd=tempfile.mkdtemp(), timeout=110)
 
 
-TESTS = {'cli': t_cli, 'env': t_env}
+def t_yahoo():
+    """야후 일봉 끝 세 줄 — 마지막 봉의 종가가 비는지(12/22 미국 시세가 하루 묵은 원인 보기)."""
+    import urllib.request
+    now = int(time.time())
+    for host in ('query1', 'query2'):
+        for s in ('AAPL', 'SPY', '%5EGSPC'):
+            u = f'https://{host}.finance.yahoo.com/v8/finance/chart/{s}?period1={now - 10 * 86400}&period2={now + 86400}&interval=1d'
+            r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30))['chart']['result'][0]
+            q, m = r['indicators']['quote'][0], r['meta']
+            say(host, s, [(t, q['open'][i], q['close'][i]) for i, t in enumerate(r['timestamp'])][-3:], m.get('regularMarketTime'), m.get('regularMarketPrice'),
+                (m.get('currentTradingPeriod') or {}).get('regular'))
+
+
+TESTS = {'cli': t_cli, 'env': t_env, 'yahoo': t_yahoo}
 
 if __name__ == '__main__':
     rid = re.sub(r'[^\w.-]', '-', os.environ.get('HEAVY_ID') or 'local')
