@@ -244,10 +244,13 @@ def naver_daily(code, start="20000101"):
     url = (f"https://api.stock.naver.com/chart/domestic/item/{code}/day"
            f"?startDateTime={start}0000&endDateTime={today}2359")
     arr = get(url).json()
+    # 장중 오늘 봉은 저장하지 않음(yahoo_chart와 같은 규칙): 한국 정규장 마감 + 15분 전이면 오늘 날짜를 버린다.
+    kst = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
+    live = ymd(kst.date()) if (kst.hour, kst.minute) < (15, 45) else None
     dates, close = [], []
     for x in arr:
         c = x.get("closePrice")
-        if c:
+        if c and int(x["localDate"]) != live:
             dates.append(int(x["localDate"]))
             close.append(float(c))
     return {"dates": dates, "close": close, "adj": [None] * len(dates), "divs": []}
