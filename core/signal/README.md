@@ -51,8 +51,13 @@
 - 한 줄 소개: <앱이 무엇인지 40자 안>
 ```
 - 바뀐 게 없으면(작은 고침) `카드 문구: 그대로` 한 줄. 이것도 없으면 서버가 그 앱 `core/signal/<앱>/inbox/`로 **자동으로 되묻는다**(앱마다 12시간에 한 번). 글자 수·말줄임표 규칙에 어긋나도 반영하지 않고 되묻는다.
+<<<<<<< Updated upstream
 - **호를 내는 앱**(Paper·SEOKONOMY·Nova·Bridge·13F)은 편지가 아니라 **발행 단계 안에서** 그 호 자료의 `summary` 칸을 꼭 쓴다(자리: 가판대 `tools/GUIDE.md` 5절 '요약'). 서버 `card-check`가 하루 두 번(10:10·23:10, 토 15:40) 최신 호 요약이 비었는지 보고, 비면 그 앱에 되묻는 편지를 한 장 넣는다(호마다 한 번).
 - 계정 B 앱은 서버 우편함 `in/<앱>/`에 쓰면 mailbox-bridge가 hq 편지함으로 옮기고, 그다음은 같다. 장부 `core/signal/card_sync.json`.
+=======
+- **호를 내는 앱**(Paper·SEOKONOMY·Nova·Bridge·13F)은 편지가 아니라 **발행 단계 안에서** 그 호 자료의 `summary` 칸을 꼭 쓴다(자리: 가판대 CLAUDE.md 5절 '요약'). 서버 `card-check`가 하루 두 번(10:10·23:10, 토 15:40) 최신 호 요약이 비었는지 보고, 비면 그 앱에 되묻는 편지를 한 장 넣는다(호마다 한 번).
+- 계정 B 앱은 서버 우편함 `in/<앱>/`에 쓰면 mailbox-bridge가 hq 편지함으로 옮기고, 그다음은 같다. 장부 `core/signal/card_sync.json`(카드·되묻기만, 볼 것 없던 편지는 서버 `state/card_sync_skip.json`, 최근 7일 편지만 봄 — 12/22).
+>>>>>>> Stashed changes
 
 ## 3. 감시(서버 `signal-watch`, `core/runner/signal_watch.py`)
 - 서버 실행기 작은 자리(예상 30MB) 작업. **허브의 `core/signal/*/inbox/*.md`가 바뀌면**(실행기가 1분마다 허브 머리 커밋을 `git ls-remote`로 봄) 바로 돈다. 미뤄 둔 편지는 10분마다 다시 본다(할 일이 없으면 기록 없이 건너뜀).
