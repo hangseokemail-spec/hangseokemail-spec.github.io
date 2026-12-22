@@ -306,14 +306,18 @@ def main():
         shutil.rmtree(b, ignore_errors=True)
         os.makedirs(b + '/wealth/db')
         json.dump({'accounts': [{'id': 'x1', 'rule': True}, {'id': 'x2', 'rule': True}]}, open(b + '/wealth/db/accounts.json', 'w'))
-        json.dump({'accounts': {'x1': {'updated': '2026-12-22T06:00', 'cash': {'USD': 1000}, 'holdings': [{'ticker': 'XLV', 'qty': 10.5, 'cur': 'USD'}]},
+        json.dump({'accounts': {'x1': {'updated': '2026-12-22T06:00', 'cash': {'USD': 1000}, 'holdings': [{'ticker': 'XLV', 'qty': 10.5, 'cur': 'USD'}, {'ticker': 'XLK', 'qty': 7, 'cur': 'USD'}, {'ticker': 'GLD', 'qty': 3, 'cur': 'USD'}]},
                                 'x2': {'updated': '2026-12-22T06:00', 'cash': {'KRW': 500000}, 'holdings': [{'ticker': 'XLV', 'qty': 10, 'cur': 'USD'}]}}},
                   open(b + '/wealth/db/holdings.json', 'w'))
         hub = b + '/hub'
         os.makedirs(hub + '/stock/data', exist_ok=True)
-        os.symlink('/tmp/simv2/normal/px', hub + '/stock/data/px')
+        PXN = '/tmp/simv2/normal/px'
+        os.makedirs(hub + '/core/criteria', exist_ok=True)
+        shutil.copy(V2, hub + '/core/criteria/current.json')
         if not os.path.exists('/tmp/simv2/normal/state.json'):
             normal()
+        shutil.copytree(PXN, hub + '/stock/data/px')
+        shutil.copy(PXN + '/XLV.json', hub + '/stock/data/px/XLK.json')     # 규칙 밖 종목(AI 묶음이라 회전에서 뺀 것)도 그날 종가가 있게
         r = subprocess.run([sys.executable, os.path.join(HERE, 'ledger_orders.py'), '--ledger', b, '--hub', hub, '--state', '/tmp/simv2/normal/state.json'],
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stderr[-400:]
@@ -322,6 +326,11 @@ def main():
         assert '맞춤' in o['뜻'] and '참고만' not in o['뜻'], o['뜻']
         assert 'rows' in t['x1'] and t['x1']['평가액(달러)'] > 1000 and any(r['지금 수량'] == 10.5 for r in t['x1']['rows'])
         assert '표 못 만듦' in t['x2'] and 'rows' not in t['x2'], t['x2']
+        x = {r['ticker']: r for r in t['x1']['rows']}; tb = t['x1']
+        assert x['XLK']['목표 수량'] == 0 and x['XLK']['목표 수량(규칙 밖 유지)'] == 7 and x['XLK']['차이(규칙 밖 유지)'] == 0 and '규칙 밖' in x['XLK']['note'], x['XLK']
+        assert x['GLD']['차이'] == x['GLD']['차이(규칙 밖 유지)'] == -3 and '규칙 밖' not in x['GLD']['note'], ('v2 자산인데 몫 0이면 두 쪽 다 덜기', x['GLD'])
+        assert abs(tb['규칙 자금(규칙 밖 유지, 달러)'] + 7 * x['XLK']['종가'] - tb['평가액(달러)']) < 0.02
+        assert sum(r['목표 수량(규칙 밖 유지)'] * r['종가'] for r in tb['rows']) <= tb['평가액(달러)'], '규칙 밖을 두고도 자금 안'
         # 잔고 캡처만 새로 와도 표를 다시 만듦, 그대로면 안 건드림
         h = json.load(open(b + '/wealth/db/holdings.json')); h['accounts']['x1']['holdings'][0]['qty'] = 12
         json.dump(h, open(b + '/wealth/db/holdings.json', 'w'))
