@@ -19,12 +19,17 @@ import json
 import math
 import os
 import sys
-from decimal import ROUND_FLOOR, Decimal
+from decimal import ROUND_FLOOR, Decimal, InvalidOperation
 
 
 def dec(x):
-    """원자료의 십진값 그대로(0.1 → 0.1). 빈칸은 0, 숫자가 아니면 오류 — 조용히 넘기지 않음."""
-    d = Decimal(str(x or 0))
+    """원자료의 십진값 그대로(0.1 → 0.1). 빈칸(None·빈 글자)만 0, 참거짓·목록처럼 숫자가 아니면 오류 — 조용히 넘기지 않음."""
+    if x is None or x == '':
+        return Decimal(0)
+    try:
+        d = Decimal('NaN') if isinstance(x, bool) else Decimal(str(x))
+    except InvalidOperation:
+        d = Decimal('NaN')
     if not d.is_finite():
         raise ValueError(f'숫자가 아닌 값: {x!r}')
     return d
@@ -114,10 +119,12 @@ def v2_table(st, hold, rule, path, hub, fp=None):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import port_v2 as V
     w = v['모델 몫']['규칙']
-    managed = v.get('관리 대상')
-    if not managed:   # 옛 판(칸 없음)은 그 판정이 쓴 기준판 번호의 파일에서 — 지금 기준판(current.json)으로 대신하지 않음
+    managed, broken = v.get('관리 대상'), None
+    if '관리 대상' not in v:   # 옛 판(칸 없음)은 그 판정이 쓴 기준판 번호의 파일에서 — 지금 기준판(current.json)으로 대신하지 않음
         pv = json.load(open(os.path.join(hub, 'core', 'criteria', 'versions', f"{st['criteria']}.json"), encoding='utf-8'))['portfolio_v2']
         managed = pv['core']['assets'] + pv['rotation']['universe'] + ['BIL']
+    elif not (isinstance(managed, list) and managed and all(isinstance(t, str) and t for t in managed)):
+        managed, broken = [], "판정 파일의 '관리 대상' 칸이 깨짐 — 규칙 안팎을 몰라 수량을 만들지 않음"   # 옛 판으로 조용히 바꾸지 않음(12/22 가3)
     managed = set(managed) | set(w)
     asof = dt.date.fromisoformat(st['asof'])
     px = {}
@@ -132,21 +139,21 @@ def v2_table(st, hold, rule, path, hub, fp=None):
     for aid, ac in (hold.get('accounts') or {}).items():
         if not rule.get(aid, False):
             continue
-        stop = []
+        stop = [broken] if broken else []
         q = {}
         for h in ac.get('holdings', []):
             if str(h.get('cur') or 'USD').upper() != 'USD':
                 stop.append(f"{h.get('ticker')} 통화 {h.get('cur')}(달러 아님)")
             q[h['ticker']] = q.get(h['ticker'], Decimal(0)) + dec(h.get('qty'))
-        cash = ac.get('cash') or {}
+        cash = {} if ac.get('cash') in (None, '') else ac['cash']
         if isinstance(cash, dict):
             for k, x in cash.items():
-                if str(k).upper() != 'USD' and float(x or 0):
+                if str(k).upper() != 'USD' and dec(x):
                     stop.append(f"현금 {k}(달러 아님)")
-            usd_cash = dec(cash.get('USD') or cash.get('usd'))
+            usd_cash = dec(cash.get('USD')) or dec(cash.get('usd'))
         else:
             usd_cash = Decimal(0)
-            if float(cash or 0):
+            if dec(cash):
                 stop.append('현금 통화 모름')
         for t in set(w) | set(q):
             if close(t) is None:
@@ -185,6 +192,9 @@ def v2_table(st, hold, rule, path, hub, fp=None):
         mean = '이 점검일은 맞추는 주(권고 또는 v1→v2 전환) — 이 표대로 한 번에 맞춤(A안, 규칙 밖 종목은 석스님 판단)'
     else:
         mean = '권고 없는 주 — 참고만, 손대지 않음'
+    if broken:   # 지문을 비워 판정 파일이 고쳐지면 같은 판이어도 다시 만든다
+        fp = None
+        print(broken, file=sys.stderr)
     out = {'asof': st['asof'], 'sig': st.get('sig'), 'fp': fp, 'criteria': st.get('criteria'), 'v': 2, 'from': 'core/criteria/state.json',
            '체결일': st.get('체결일'), '주문(공개 판정)': [f"{o['kind']} {o['asset']} {o['act']}" for o in st.get('주문', [])],
            '표': tables, '뜻': mean}

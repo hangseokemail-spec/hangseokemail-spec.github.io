@@ -265,6 +265,11 @@ class Model:
             return dd, None, None, None
         return dd, float(c[i] / c[y1] - 1), float(self.TR['SPY'][i] / self.TR['SPY'][y1] - 1), int(self.n_chg[y1 + 1:].sum())
 
+    @staticmethod
+    def _reached(dd, lim):
+        """낙폭이 한도에 닿았나 — 계산 오차 안에서 같은 값도 닿음(0.8 × 0.875 − 1 = −0.29999999999999993). 새로 닿음과 '아직 닿아 있음'이 이 하나를 같이 씀(12/22 가3)."""
+        return dd <= lim + 1e-9
+
     def live(self, start=LIVE_START):
         """실전 시작 뒤 '모델' 낙폭(계좌 아님) — 시작일 종가 = 1이 첫 고점, 시작일까지의 수익은 넣지 않음. bear() 뒤에 부름.
         → {낙폭, 고점일, 이력: 한도마다 새로 닿은 날들(국면이 바뀌어도 남음)}. 시작 전이거나 시작일 시세가 없으면 낙폭 None.
@@ -283,8 +288,8 @@ class Model:
         for k in range(len(c)):
             dd, b = float(c[k] / hi[k] - 1), bool(self.BEAR[i0 + k])
             lim = DD_BEAR if b else DD_NORMAL
-            hit = {x for x in hit if dd <= x}
-            if dd <= lim and lim not in hit:
+            hit = {x for x in hit if self._reached(dd, x)}
+            if self._reached(dd, lim) and lim not in hit:
                 hist.append({'날': str(self.D[i0 + k]), '국면': '대세 하락' if b else '평시', '낙폭 %': round(dd * 100, 1), '한도 %': round(lim * 100)})
                 hit.add(lim)
         return {'낙폭': dd, '고점일': str(self.D[i0 + int(np.argmax(c))]), '이력': hist}
@@ -532,10 +537,12 @@ def near_assets(axis, elig, kept, cands, free, keep_rank, near=NEAR):
 def div_moves(axis, elig, over, held, K, keep_rank, size):
     """빠진 배당 하나가 들어왔다고 치고 다시 골라 판이 바뀌는 자산 → {자산: [까닭]}(12/22 가2 3번 — 200일선 바로 아래 후보·큰 배당·BIL).
     axis: {축: (총수익, 200일선, 12개월, 단기채 12개월)} · over: {자산: 200일선까지} · held: 점검 직전 자리 · size: {자산: 넣어 볼 배당 크기}.
-    점수와 200일선까지 거리에 배당 크기를 더하는 어림 — 200일선이 조금 따라 오르는 것은 안 셈(막는 쪽)."""
+    배당은 총수익 값을 (1 + 크기)배로 만드므로 기간 수익률은 (1 + 수익률)(1 + 크기) − 1. 점수는 세 기간 평균이라 같은 식이 그대로 성립한다(12/22 가3 — 전엔 크기를 그냥 더해 뒤집힘을 놓침).
+    200일선이 조금 따라 오르는 것은 안 셈(막는 쪽)."""
+    plus = lambda m, z: (1 + m) * (1 + z) - 1   # noqa: E731
     def board(x=None):
         up = {t for _, t in elig if (1 + over[t]) * (1 + (size[t] if t == x else 0)) > 1}
-        rk = [t for _, t in sorted(((s + (size[t] if t == x else 0), t) for s, t in elig), reverse=True)]
+        rk = [t for _, t in sorted(((plus(s, size[t]) if t == x else s, t) for s, t in elig), reverse=True)]
         return pick_rotation(held, rk, up, K, keep_rank)
     base, out = board(), {}
     for _, t in elig:
@@ -543,9 +550,9 @@ def div_moves(axis, elig, over, held, K, keep_rank, size):
             out[t] = ['배당 넣으면 자리 바뀜']
     for t, (tr, a200, m12, bil12) in axis.items():
         now = axis_level(tr, a200, m12, bil12)
-        if axis_level(tr * (1 + size[t]), a200, m12 + size[t], bil12) != now:
+        if axis_level(tr * (1 + size[t]), a200, plus(m12, size[t]), bil12) != now:
             out.setdefault(t, []).append('배당 넣으면 축 바뀜')
-        if axis_level(tr, a200, m12, bil12 + size['BIL']) != now:
+        if axis_level(tr, a200, m12, plus(bil12, size['BIL'])) != now:
             out.setdefault('BIL', []).append(f'배당 넣으면 {t} 축 바뀜')
     return out
 

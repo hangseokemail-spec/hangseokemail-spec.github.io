@@ -501,6 +501,65 @@ def c49_v2_live_regime_limits():
     assert '시세 없음' in P.dd_text(v) and '미정' not in P.dd_text(v)
 
 
+@case
+def c50_v2_live_limit_equal():
+    """12/22 가3 2번 — 정확히 한도인 날은 닿음, 한도 위로 돌아온 것이 아니면 다시 적지 않음."""
+    def hist(*r):
+        m = P.Model.__new__(P.Model)
+        m.D = [dt.date(2026, 12, 21) + dt.timedelta(days=k) for k in range(len(r) + 1)]
+        m.N, m.rets, m.BEAR = len(r) + 1, np.array([0, *r]), np.zeros(len(r) + 1, bool)
+        return [(x['날'][-2:], x['낙폭 %'], x['한도 %']) for x in m.live()['이력']]
+    assert hist(-0.20, -0.125) == [('23', -30.0, -30)], '0.8 × 0.875 = 0.7(전엔 빠짐)'
+    assert hist(-0.44, 0.25, -0.01) == [('22', -44.0, -30)], '정확히 −30%로 돌아온 날은 아직 닿아 있음(전엔 다음 날 또 적음)'
+    assert hist(-0.44, 0.26, -0.01) == [('22', -44.0, -30), ('24', -30.1, -30)] and hist(-0.29999) == [], '한도 위로 돌아왔다 다시 닿으면 적음'
+
+
+@case
+def c51_v2_div_moves_compound():
+    """12/22 가3 3번 — 배당은 수익률에 더하지 않고 곱함."""
+    sz = {'S': 0.02, 'BIL': 0.02, 'A': 0.02, 'B': 0.02}
+    mv = lambda bil, m12: P.div_moves({'S': (90, 100, m12, bil)}, [], {}, [], 2, 6, sz)   # noqa: E731
+    assert mv(0.05, 0.0705) == {'BIL': ['배당 넣으면 S 축 바뀜']}, '1.05 × 1.02 − 1 = 7.1% > 7.05%(전엔 7.0%라 빠짐)'
+    assert mv(0.05, 0.0711) == {} and mv(0.0705, 0.05) == {'S': ['배당 넣으면 축 바뀜']} and mv(0.0711, 0.05) == {}
+    r = lambda a, b: P.div_moves({}, [(a, 'A'), (b, 'B')], {'A': 0.1, 'B': 0.1}, [], 1, 6, sz)   # noqa: E731
+    assert r(0.425, 0.40) == {'B': ['배당 넣으면 자리 바뀜']} and r(0.429, 0.40) == {}, '점수 40% → 1.4 × 1.02 − 1 = 42.8%(전엔 42.0%라 빠짐)'
+    ms, z = (0.1, 0.3, 0.8), 0.02
+    assert abs(sum((1 + m) * (1 + z) - 1 for m in ms) / 3 - ((1 + sum(ms) / 3) * (1 + z) - 1)) < 1e-12, '세 기간에 따로 넣고 평균해도 같음'
+
+
+@case
+def c52_v2_dec_rejects_non_numbers():
+    import ledger_orders as LO
+    assert LO.dec(None) == LO.dec('') == 0 and str(LO.dec('0.10')) == '0.10' and LO.dec(0) == 0
+    for x in (False, True, [], {}, 'abc', float('nan'), float('inf'), ' '):
+        try:
+            LO.dec(x)
+        except ValueError:
+            continue
+        raise AssertionError(f'{x!r}가 숫자로 통과')
+    st = {'asof': '2026-12-24', 'criteria': 'x', 'v2': {'점검일': True, '관리 대상': ['XLP', 'BIL'], '모델 몫': {'규칙': {'XLP': 0.5}}}}
+    h = {'updated': '2026-12-24', 'cash': {'USD': 100}, 'holdings': [{'ticker': 'XLP', 'qty': 1}]}
+    for bad in ({'cash': {'USD': False}}, {'cash': {'USD': 1, 'KRW': []}}, {'cash': []}, {'cash': False}, {'holdings': [{'ticker': 'XLP', 'qty': False}]}):
+        try:
+            _table(st, {**h, **bad})
+        except ValueError:
+            continue
+        raise AssertionError(f'{bad}로 표가 만들어짐')
+    assert _table(st, {**h, 'cash': {'USD': None, 'usd': 7}})['평가액(달러)'] == 17.01 and _table(st, {**h, 'cash': None})['평가액(달러)'] == 10.01
+
+
+@case
+def c53_v2_table_stops_on_broken_universe():
+    """12/22 가3 M2 — '관리 대상' 칸이 있는데 깨졌으면 옛 판으로 바꾸지 않고 멈춤."""
+    hold = {'updated': '2026-12-24', 'cash': {'USD': 0}, 'holdings': [{'ticker': 'XLK', 'qty': 10}]}
+    vs = {'versions/x.json': _pv('XLP', 'XLK')}
+    for bad in ([], None, {}, 'XLP', [None]):
+        st = {'asof': '2026-12-24', 'criteria': 'x', 'v2': {'점검일': True, '관리 대상': bad, '모델 몫': {'규칙': {'XLP': 1.0}}}}
+        with contextlib.redirect_stderr(io.StringIO()) as e:
+            tb = _table(st, hold, vs)
+        assert 'rows' not in tb and '관리 대상' in tb['표 못 만듦'][0] and '깨짐' in e.getvalue(), (bad, tb)
+
+
 def main():
     bad = 0
     for f in CASES:
