@@ -10,22 +10,21 @@
 </head>
 <body>
 <header>
+  <a class="home" href="/" aria-label="가판대로">‹<span>가판대</span></a>
   <a class="logo" href="#board" aria-label="타점, 오늘의 목록으로"><i></i><i></i><i></i><b>타점</b></a>
   <form id="find" role="search">
     <input id="q" type="search" placeholder="종목 이름이나 티커" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 찾기" role="combobox" aria-expanded="false" aria-controls="hits">
     <ul id="hits" role="listbox" hidden></ul>
   </form>
+  <span id="asof"></span>
   <nav>
-    <a href="#board" data-v="board">오늘의 목록</a>
+    <a href="#board" data-v="board">오늘</a>
     <a href="#record" data-v="record">성적표</a>
   </nav>
 </header>
 <main id="main"><p class="load">판정을 불러오는 중입니다.</p></main>
-<footer><p id="foot"></p><p>차트로만 판단합니다. 실적과 경기는 보지 않습니다. 투자 결정과 책임은 본인에게 있습니다.</p></footer>
 <script src="record.js"></script>
 <script src="chart.js"></script>
 <script src="app.js"></script>
-<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->
-<script src="https://hangseokemail-spec.github.io/home.js" defer></script>
 </body>
 </html>

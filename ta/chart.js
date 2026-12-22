@@ -68,29 +68,32 @@ const makeChart = ({$, main, usd, sgn, day, esc, keep, LETTER, spy}) => {
   let on = new Set(keep.get('ind', ['ma', 'vol', 'rsi']).filter(k => IND[k])), span = keep.get('span', 130);
   const chip = k => `<button type="button" data-i="${k}" aria-pressed="${on.has(k)}"><i style="background:${IND[k].c}"></i>${IND[k].n}</button>`;
 
-  const frame = (o, t) => `<div class="pic"><div class="bar"><div class="seg" role="group" aria-label="차트 기간">${[[65, '3개월'], [130, '6개월'], [260, '1년']].map(([d, l]) => `<button type="button" data-d="${d}" aria-pressed="${span === d}">${l}</button>`).join('')}</div><p class="key" id="key"></p></div>
+  const frame = (o, t) => `<div class="bar"><div class="seg" role="group" aria-label="차트 기간">${[[65, '3개월'], [130, '6개월'], [260, '1년']].map(([d, l]) => `<button type="button" data-d="${d}" aria-pressed="${span === d}">${l}</button>`).join('')}</div><p class="key" id="key"></p><button type="button" class="pickind" aria-expanded="false">지표 고르기</button></div>
       <div class="plot"><svg role="img" aria-label="${esc(o.subject.name)} 일봉 차트. 종가 ${usd(o.detail.numbers.close, t)}, 파는 선 ${usd(o.detail.numbers.sell, t)}"></svg><div class="tip" hidden></div></div>
-      <div class="chips"><div role="group" aria-label="차트 위에 겹칠 지표">${Object.keys(IND).filter(k => IND[k].over).map(chip).join('')}</div><div role="group" aria-label="차트 아래 칸에 넣을 지표">${Object.keys(IND).filter(k => !IND[k].over).map(chip).join('')}</div></div></div>`;
+      <div class="chips"><div role="group" aria-label="차트 위에 겹칠 지표"><span>차트 위</span>${Object.keys(IND).filter(k => IND[k].over).map(chip).join('')}</div><div role="group" aria-label="차트 아래 칸에 넣을 지표"><span>아래 칸</span>${Object.keys(IND).filter(k => !IND[k].over).map(chip).join('')}</div></div>`;
 
-  const panel = o => {
-    const C = o.chart; C.f = v => usd(v, o.subject.ticker); const I = calc(C), k0 = Math.max(0, C.t.length - 260);
-    const R = Object.keys(IND).map(k => [k, IND[k].say(I, C, k0)]), cnt = d => R.filter(x => x[1][0] === d).length;
-    const W = {'1': ['up', '▲ 오름'], '0': ['mid', '중립'], '-1': ['down', '▼ 내림']};
-    return `<section class="wrap"><h2>다른 지표는 뭐라고 하나</h2><div class="tally" role="img" aria-label="오름 ${cnt(1)}개, 중립 ${cnt(0)}개, 내림 ${cnt(-1)}개">${[[1, 'up'], [0, 'mid'], [-1, 'down']].map(([d, c]) => cnt(d) ? `<span class="${c}" style="flex:${cnt(d)}">${W[d][1]} ${cnt(d)}</span>` : '').join('')}</div>
-      <p class="sub">참고용입니다. 위의 판정에는 200일 평균과 1년 흐름만 쓰이고, 이 지표들은 판정을 바꾸지 않습니다.</p>
-      <ul class="ind gap">${R.map(([k, [d, v, s]]) => `<li><b>${IND[k].n}</b><span class="lean ${W[d][0]}">${W[d][1]}</span><em>${v}</em><p>${s}</p></li>`).join('')}</ul></section>`;
-  };
+  const W = {'1': ['up', '▲ 오름'], '0': ['mid', '중립'], '-1': ['down', '▼ 내림']};
+  const read_ = o => { const C = o.chart; C.f = v => usd(v, o.subject.ticker); const I = calc(C), k0 = Math.max(0, C.t.length - 260); return Object.keys(IND).map(k => [k, IND[k].say(I, C, k0)]) };
+  const tally = o => { const R = read_(o), cnt = d => R.filter(x => x[1][0] === d).length;
+    return `<div class="tally" role="img" aria-label="오름 ${cnt(1)}개, 중립 ${cnt(0)}개, 내림 ${cnt(-1)}개">${[1, 0, -1].map(d => cnt(d) ? `<span class="${W[d][0]}" style="flex:${cnt(d)}">${W[d][1]} ${cnt(d)}</span>` : '').join('')}</div><p class="sub">참고용입니다. 판정에는 200일 평균과 1년 흐름만 쓰입니다.</p>` };
+  const rows = o => read_(o).map(([k, [d, v, s]]) => `<div class="ind"><b>${IND[k].n}</b><span class="lean ${W[d][0]}">${W[d][1]}</span><em>${v}</em><p>${s}</p></div>`);
 
+  let room = 9;                                            // 아래 칸이 몇 개까지 들어가나
   const bind = (o, t) => {
+    const mark = () => main.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', on.has(x.dataset.i)));
     main.querySelectorAll('.seg button').forEach(b => b.onclick = () => { span = +b.dataset.d; keep.set('span', span); main.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(o, t) });
-    main.querySelectorAll('.chips button').forEach(b => b.onclick = () => { const k = b.dataset.i; on.has(k) ? on.delete(k) : on.add(k); keep.set('ind', [...on]); b.setAttribute('aria-pressed', on.has(k)); draw(o, t) });
+    main.querySelectorAll('.chips button').forEach(b => b.onclick = () => { const k = b.dataset.i;
+      if (on.has(k)) on.delete(k); else { on.add(k); const low = [...on].filter(x => !IND[x].over); if (!IND[k].over) low.slice(0, Math.max(0, low.length - room)).forEach(x => on.delete(x)) }   // 자리가 모자라면 먼저 켠 것부터 뺀다
+      keep.set('ind', [...on]); mark(); draw(o, t) });
+    const pop = $('.pickind'), chips = $('.chips'); pop.onclick = () => { const q = chips.classList.toggle('show'); pop.setAttribute('aria-expanded', q); pop.textContent = q ? '닫기' : '지표 고르기' };
   };
 
   const draw = (o, t) => {
     const box = $('.plot'); if (!box) return;
-    const C = o.chart, n = o.detail.numbers, I = calc(C), N = Math.min(span, C.t.length), k0 = C.t.length - N, W = box.clientWidth, small = W < 480;
-    const panes = Object.keys(IND).filter(k => !IND[k].over && on.has(k)), PH = small ? 78 : 88, PB = small ? 330 : 400, R = small ? 82 : 100, T = 18, B = PB - 6, ribbon = 10;
-    const H = PB + ribbon + 12 + panes.length * PH + 22; box.style.height = H + 'px';
+    const C = o.chart, n = o.detail.numbers, I = calc(C), N = Math.min(span, C.t.length), k0 = C.t.length - N, W = box.clientWidth, H = box.clientHeight, small = W < 480;
+    if (W < 50 || H < 120) return;
+    const PH = small ? 64 : Math.min(96, Math.max(76, H * .13)), R = small ? 82 : 100, T = 18, ribbon = 10; room = Math.max(1, Math.floor((H - ribbon - 34 - Math.max(150, H * .42)) / PH));
+    const panes = [...on].filter(k => !IND[k].over).slice(-room), PB = H - 22 - panes.length * PH - ribbon - 12, B = PB - 6;
     const svg = $('svg', box), tip = $('.tip', box), step = (W - R) / N, x = i => (i + .5) * step, bw = Math.max(1, step * .68), at = a => a.slice(k0);
     const [o_, h, l, c, v, d] = ['o', 'h', 'l', 'c', 'v', 't'].map(k => at(C[k])), s = C.s.slice(k0), P = Object.fromEntries(Object.entries(I).map(([k, a]) => [k, at(a)]));
     const rise = i => c[i] >= o_[i] ? 'var(--up)' : 'var(--down)';
@@ -122,13 +125,13 @@ const makeChart = ({$, main, usd, sgn, day, esc, keep, LETTER, spy}) => {
     if (on.has('ma')) g += stroke(P.m20, 'var(--m20)') + stroke(P.m60, 'var(--m60)');
     g += stroke(P.m200, 'var(--ink)', 2.6);
     // 기간 안의 최고와 최저
-    [[h.indexOf(Math.max(...h)), h, '최고', -7], [l.indexOf(Math.min(...l)), l, '최저', 17]].forEach(([i, a, w, dy]) => { const X = x(i), e = X > (W - R) * .7 ? 'end' : X < (W - R) * .3 ? 'start' : 'middle'; g += `<text class="halo" x="${f1(X)}" y="${f1(y(a[i]) + dy)}" text-anchor="${e}" font-size="13" font-weight="600" fill="var(--ink)">${w} ${usd(a[i], t)}</text>` });
+    [[h.indexOf(Math.max(...h)), h, '최고', -7], [l.indexOf(Math.min(...l)), l, '최저', 17]].forEach(([i, a, w, dy]) => { const X = x(i), e = X > (W - R) * .7 ? 'end' : X < (W - R) * .3 ? 'start' : 'middle'; g += `<text class="halo" x="${f1(X)}" y="${f1(Math.min(y(a[i]) + dy, B - 1))}" text-anchor="${e}" font-size="13" font-weight="600" fill="var(--ink)">${w} ${usd(a[i], t)}</text>` });
     L.forEach(z => { const X = W - R + 6;
       if (!z.off) g += `<path d="M0 ${f1(z.y0)}H${W - R}L${X} ${f1(z.y)}" fill="none" stroke="${z.col}" stroke-width="${z.a === '종가' ? 1 : 2.2}" ${z.a === '종가' ? 'stroke-dasharray="2 4"' : z.a === '파는 선' ? 'stroke-dasharray="8 4"' : ''}/>`;
       g += `<rect x="${X}" y="${f1(z.y - 19)}" width="${R - 6}" height="38" rx="8" fill="${z.col}"/><text x="${X + 8}" y="${f1(z.y - 4)}" font-size="13" fill="${z.tx}">${z.a}${z.off}</text><text x="${X + 8}" y="${f1(z.y + 13)}" font-size="${usd(z.p, t).length > 8 ? 13 : 15}" font-weight="700" fill="${z.tx}">${usd(z.p, t)}</text>` });
     // 신호 띠
     for (let i = 0, j; i < N; i = j) { for (j = i; j < N && LETTER[s[j]] === LETTER[s[i]]; j++); if (LETTER[s[i]]) g += `<rect x="${f1(i * step)}" y="${PB}" width="${f1((j - i) * step)}" height="${ribbon}" fill="var(--${LETTER[s[i]]})"/>` }
-    g += `<text x="${W - R + 8}" y="${PB + 10}" font-size="13" fill="var(--soft)">신호</text>`;
+    if (!small) g += `<text x="${W - R + 8}" y="${PB + 10}" font-size="13" fill="var(--soft)">신호</text>`;
 
     // 아래 칸
     const read = {};
@@ -160,5 +163,5 @@ const makeChart = ({$, main, usd, sgn, day, esc, keep, LETTER, spy}) => {
       tip.style.left = (x(i) > (W - R) / 2 ? 0 : W - R - tip.offsetWidth) + 'px' };
     svg.onpointerleave = () => { tip.hidden = true; cur.setAttribute('visibility', 'hidden'); put(N - 1) };
   };
-  return {frame, panel, bind, draw};
+  return {frame, tally, rows, bind, draw};
 };
