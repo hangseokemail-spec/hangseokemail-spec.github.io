@@ -1399,8 +1399,26 @@ def two_closes():
         finally:
             CC.HAND = False
     ok(CC.hand_why({**X, 'verify': [*X['verify'], ind()]}, fz) is None, '제한이 없는 지표 약속은 그대로')
-    y, t_, *_ = play(X, E(m + '08:50', 281.0, 270.0), live=270.0)
+    y, t_, *_ = play(X, E(m + '08:50', 281.0, 270.0), live=281.0)
     ok(y['state'] == '발동' and '줄이자' in t_ and '281' not in t_, f'두 자료의 값이 다르면 글에 종가 숫자를 싣지 않음 {t_[:300]}')
+    f_ = E('2026-12-25T08:50', 281, 281); f_['bars']['BBB'][-2] = ('2026-12-23', 280.5, None); f_['alt']['BBB']['2026-12-23'] = 270.0
+    y, t_, *_ = play({**X, 'verify': [{**X['verify'][0], 'days': 2}]}, f_, live=281.0)
+    ok(y['state'] == '발동' and '280.5' not in t_ and '(281' not in t_, f'이틀 가운데 앞날 값만 달라도 숫자를 싣지 않음 {t_[:300]}')
+    # 음수 종가 하나가 되짚기를 망가뜨려 풀림을 잊는 길
+    Z = {**X, 'verify': [{**X['verify'][0], 'op': '<=', 'value': 285}], 'made': '2026-12-22T20:00+09:00'}
+    f_ = E('2026-12-25T08:50', 284, 284); f_['bars']['BBB'][-3:-1] = [('2026-12-22', -290.0, None), ('2026-12-23', 301.0, None)]; f_['alt']['BBB'].update({'2026-12-22': 290.0, '2026-12-23': 301.0})
+    y, t_, *_ = play(Z, f_, live=284.0)
+    ok('줄이자' not in t_ and y['state'] != '발동', f'계산이 안 되는 지난 날은 안 풀린 것으로 치지 않음 {y["state"]}')
+    ok(CC._pos(-1) is None and CC._pos(0) is None and CC._pos('3.5') == 3.5, '0 이하 종가는 빈 값')
+    CC.HAND = True
+    try:
+        for name, ch in (('묶음 약속', {'verify': [{'type': 'any', 'of': X['verify']}]}), ('대세 약속', {'verify': [*X['verify'], {'type': 'stance', 'is': [STANCE['direction']]}]}), ('발표 약속', {'verify': [*X['verify'], {'type': 'released', 'series': 'fred:PCEPILFE', 'period': '2026-11-01'}]}),
+                         ('금리 약속', {'verify': [*X['verify'], {'type': 'ind', 'series': 'dgs10', 'op': '<', 'value': 5}]}), ('풀림의 다른 기한', {'release_verify': [{**X['release_verify'][0], 'until': '2026-12-26'}]})):
+            y, t_, *_ = play({**X, **ch}, E(m + '08:50', 281, 281), live=281.0)
+            ok(CC.hand_why({**X, **ch}, fz) and y['state'] != '발동' and '줄이자' not in t_, f'{name}: 협의체로 {y["state"]}')
+        ok(play({**X, 'release_verify': None, 'release': {'type': 'indicator', 'series': 'fg', 'op': '<=', 'value': 20, 'days': 2}}, E(m + '08:50', 281, 281), live=281.0)[0].get('hand_ask'), '못 읽는 화면용 풀림이 든 장도 협의체 일감이 생김')
+    finally:
+        CC.HAND = False
     # 할 일 글과 조건을 다른 자리가 맞춰 본 장만 코드가 냄
     CC.HAND = CC.SIGN = True
     try:

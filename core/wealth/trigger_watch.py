@@ -308,6 +308,8 @@ def say_of(x, m, st=None, d=None):
     tpl = ((x.get('say') or {}) if isinstance(x.get('say'), dict) else {}).get(st) or SAY_DEFAULT.get(st) or ''
     if st == 'hit':   # 닿았을 때의 할 일은 action 한 가지 — '{action} 말고 관망'처럼 앞뒤에 다른 말을 섞지 못하게 늘 기본 말(12/22 네온 5차)
         tpl = SAY_DEFAULT['hit']
+    if any(CC.NO_NUM in str(r.get('now')) for r in x.get('checks') or [] if isinstance(r, dict)):
+        tpl = tpl.replace('({now})', '')
     lv = m.get('level') if isinstance(m, dict) else None
     if isinstance(m, dict) and m.get('lo') is not None and m.get('hi') is not None:
         lvs = f"{_fmt(m['lo'])}~{_fmt(m['hi'])}"
@@ -952,7 +954,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         x['checks'] = [{k: r.get(k) for k in ('text', 'ok', 'now', 'asof')} for r in v['rows']]
         left = [r for r in v['rows'] if r.get('ok') is not True]
         told = x.get('fire_id') and not x.get('told_hold') and (LOG_ is None or x['fire_id'] in TOLD)   # 이미 매매 글이 나갔고 거두지도 않은 장은 다시 물을 것 없음. 못 나갔거나 '확인되면 다시 알려 드립니다'라고 한 장은 물음(12/22 페이블)
-        if left and all(r.get('hand') for r in left) and not told:
+        if any(r.get('hand') for r in left) and all(r.get('hand') or str(r.get('text')).startswith('풀림 조건') and '코드가 잴 수 없' in str(r.get('now')) for r in left) and not told:
             hand_ask.add(str(x.get('id')))
             x['hand_ask'] = today
         else:
