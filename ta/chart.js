@@ -155,7 +155,7 @@ const makeChart = ({$, main, usd, sgn, day, esc, keep, LETTER, spy}) => {
     const key = [['var(--ink)', '200일', P.m200]]; if (on.has('ma')) key.unshift(['var(--m20)', '20일', P.m20], ['var(--m60)', '60일', P.m60]);
     $('#key').innerHTML = key.map(([q, w]) => `<span><i style="border-color:${q}"></i>${w}</span>`).join('') + '<span>평균</span>';
 
-    const cur = $('.cur', svg), WORD = {go: '초록불', slow: '노란불', stop: '빨간불'}, put = i => panes.forEach(k => { const e = $('#v_' + k); if (e && read[k]) e.textContent = read[k](i) });
+    const cur = $('.cur', svg), WORD = {go: '사도 됨', slow: '기다리기', stop: '팔 때'}, put = i => panes.forEach(k => { const e = $('#v_' + k); if (e && read[k]) e.textContent = read[k](i) });
     svg.onpointermove = svg.onpointerdown = e => { const i = Math.min(N - 1, Math.max(0, Math.floor((e.clientX - svg.getBoundingClientRect().left) / step)));
       cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.setAttribute('visibility', 'visible'); tip.hidden = false; put(i);
       const ch = i || k0 ? (c[i] / C.c[k0 + i - 1] - 1) * 100 : 0;
