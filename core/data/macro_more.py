@@ -156,6 +156,9 @@ def _breadth_of(bars):
 def breadth(hub):
     since = (dt.date.fromisoformat(KEEP_FROM) - dt.timedelta(days=420)).isoformat()
     spx, ndx = _universe_spx(), _universe_ndx()
+    uni_d = jload(os.path.join(HUB, 'chart', 'db', 'universe.json'), {}) or {}
+    spx_flag = [x['t'].replace('.', '-') for x in uni_d.get('list', []) if x.get('t') and x.get('sp500')]   # 파일에는 S&P 500 표시가 있는 것만
+    save_members(hub, spx_flag, ndx, uni_d.get('asof'))
     bars, meta = _bars(list(dict.fromkeys(spx + ndx)), since)
     res = {}
     for name, uni in (('spx', spx), ('ndx', ndx)):
@@ -173,6 +176,21 @@ def breadth(hub):
         'by': 'core/data/macro_more.py breadth (O-hq-핵심매크로-보탬)'}, rows)
     return {'ok': n > 0, 'rows': n, 'spx': f"{res['spx']['have']}/{res['spx']['uni']}", 'ndx': f"{res['ndx']['have']}/{res['ndx']['uni']}",
             'stale': len(meta.get('stale', [])), 'missing': len(meta.get('missing', []))}
+
+
+def save_members(hub, spx, ndx, spx_asof):
+    """core/data/index_members.json — ta·fund가 거르기에 씀. 한쪽을 못 받은 날은 지난 값을 그대로(그 값의 날짜도 그대로)."""
+    path = os.path.join(hub, 'core', 'data', 'index_members.json')
+    out = jload(path, {}) or {}
+    today = now_kst().date().isoformat()
+    if len(ndx) >= 90:
+        out.update(ndx100=sorted(ndx), ndx100_asof=today)
+    if len(spx) >= 480:
+        out.update(sp500=sorted(spx), sp500_asof=spx_asof or today)
+    if not (out.get('ndx100') or out.get('sp500')):
+        return
+    out['asof'] = max(v for v in (out.get('ndx100_asof'), out.get('sp500_asof')) if v)
+    jsave(path, out)
 
 
 # ───────────── 2. 신용 위험·경기 가격(풀 일봉) ─────────────
