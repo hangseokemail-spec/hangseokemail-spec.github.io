@@ -15,6 +15,7 @@ sys.path[:0] = [HERE, FORE]
 import engine as E  # noqa: E402
 import packs  # noqa: E402
 FILED, ROSTER = os.path.join(HERE, 'filed'), os.path.join(HERE, 'reporters.json')
+FIRING = False    # 해고 기준을 고치는 중(RULES.md 6절). 새 기준이 정해지기 전에는 채점만 쌓는다
 KIND = {'week': ('이번 주 전망', '1w', 700), 'month': ('앞으로 한 달', '1m', 900), 'quarter': ('앞으로 석 달', '3m', 1200), 'year': ('연말까지', 'ye', 1600)}
 STEPS = {'week': ('1w',), 'month': ('1w', '1m'), 'quarter': ('1w', '1m', '3m', '6m'), 'year': ('1w', '1m', '3m', '6m', 'ye')}
 SKIP = {'1m': {'spx_ath', 'spx_dd10', 'y10_up', 'y10_dn', 'oil_dn', 'defen_rel', 'energy_rel', 'krw_dn', 'gold_up', 'semi_dd20'}, '3m': {'y10_dn', 'oil_dn', 'defen_rel', 'energy_rel', 'krw_dn', 'gold_up', 'small_rel', 'vix30', 'soft_rel'}}
@@ -344,7 +345,7 @@ def weekly(ask=None, day=None, kinds=None):
             print('데스크 실패, 숫자 예보만 냄:', type(e).__name__, str(e)[:300]); x = None
     today = now.date().isoformat(); i = E.issue(w, today, x); print('발행', asof, len(i['items']), '건', '글', len(i.get('reports', [])), '편')
     E.settle(w, today); E.build(w, today); r = review(today)
-    if r['fire']:
+    if r['fire'] and FIRING:
         letter(r, today)
 
 

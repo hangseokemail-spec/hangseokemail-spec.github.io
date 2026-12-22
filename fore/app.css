@@ -42,7 +42,7 @@ svg text{font-size:14px;fill:var(--soft)}svg .hd{fill:var(--ink);font-weight:700
 .pn{display:flex;align-items:center;gap:6px;justify-content:flex-end}.pn button{min-width:44px;min-height:44px;text-align:center;border-radius:22px;font-weight:700}.pn button[aria-current=true]{background:var(--panel)}
 .side{background:var(--panel);padding:24px var(--pad) 20px 32px;display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0}
 .side h2{font-size:24px}.hs{display:flex;gap:8px}.hs button{flex:1;min-height:46px;border-radius:12px;background:var(--bg);text-align:center;font-weight:600}.hs button[aria-pressed=true]{background:var(--night);color:var(--on)}@media (prefers-color-scheme:dark){.hs button[aria-pressed=true]{background:var(--on);color:var(--night)}}
-.big{display:flex;align-items:baseline;gap:14px;line-height:1.1}.big b{font-size:58px;font-weight:800;letter-spacing:-.04em;color:var(--c)}.big span{color:var(--soft);line-height:1.45}
+.big{display:flex;align-items:baseline;gap:14px;line-height:1.1}.big b{font-size:58px;font-weight:800;letter-spacing:-.04em;color:var(--c);white-space:nowrap}.big span{color:var(--soft);line-height:1.45}
 .seats{display:block;width:100%;height:auto;overflow:visible}
 .side dl{display:grid;gap:11px}.side dt{font-weight:700;color:var(--soft);font-size:15px}.side .do dt{color:var(--c)}.side .do dd{font-weight:600}
 .done{padding:10px 14px;background:var(--bg);border-left:5px solid var(--c);font-weight:700}
@@ -70,7 +70,7 @@ table{border-collapse:collapse;width:100%;height:100%;max-height:760px}th{font-w
 .rec .step{display:grid;grid-template-columns:30px 1fr}.rec .step>b{font-weight:800;color:var(--fan);font-size:18px}
 #tip{position:fixed;z-index:20;pointer-events:none;background:var(--night);color:var(--on);padding:10px 14px;border-radius:10px;font-size:15px;line-height:1.5;white-space:pre;box-shadow:0 10px 30px #0004}
 
-@media (max-height:840px) and (min-width:1101px){.rec{padding-top:12px}.rec section{gap:9px}.rec li,.rec article{padding:7px 0}.hero{gap:8px}.hero h1{font-size:25px}.hero .lead{line-height:1.45}.tri tbody th,.tri td{height:29px}.th article{padding:6px 0}.bar button{padding:0 7px;gap:5px}.bar b{font-size:17px}.bar i{font-size:15px}.side{gap:10px;padding-top:16px}.todo button{min-height:52px;padding:4px 0}.hero{padding-top:16px;padding-bottom:12px}}
+@media (max-height:840px) and (min-width:1101px){.rec{padding-top:10px;padding-bottom:8px}.rec section{gap:8px}.rec li,.rec article{padding:5px 0}.hero{gap:7px}.hero h1{font-size:25px}.hero .lead{line-height:1.45}.tri tbody th,.tri td{height:29px}.th article{padding:6px 0}.bar button{padding:0 7px;gap:5px}.bar b{font-size:17px}.bar i{font-size:15px}.side{gap:10px;padding-top:16px}.todo button{min-height:52px;padding:4px 0}.hero{padding-top:16px;padding-bottom:12px}}
 @media (max-width:1100px){
  body{height:auto;min-height:100dvh}.now,.split,.scene,.cal,.rec{display:flex;flex-direction:column}.hero,.body,.side,.sec,.view{padding:20px 24px}.view{display:flex;flex-direction:column}.chart .plot{height:380px}.hero h2{margin-top:0}
  header{flex-wrap:wrap;gap:0 14px;padding:8px 24px}.scene,.cal,.rec{padding:20px 24px;gap:24px}.split .side.pick{order:-1}.four{grid-template-columns:1fr 1fr;gap:30px;overflow:visible}.cal ol{display:block}.warn{grid-template-columns:1fr;gap:10px;margin:0;padding:16px}.cal li{padding:8px 0}.qs{max-height:none;grid-auto-rows:minmax(58px,auto)}table{height:auto}td{height:46px}
