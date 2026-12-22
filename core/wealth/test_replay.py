@@ -1213,7 +1213,7 @@ def est_twice():
         ok(y['state'] != '발동', '가운데 못 쟀으면 이어진 것이 아님')
         # 풀림의 추정도 이틀 — 매도 장이 하루 틀린 값으로 닫히지 않게
         up_ = {'type': 'eps', 'ticker': 'BBB', 'days': 30, 'op': '>=', 'value': 1, 'period': '+1y'}
-        for rl in ([up_], [{'type': 'all', 'of': [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 200}, up_]}]):
+        for rl in ([up_],):
             R = {**X, 'made': '2026-12-22T10:00+09:00', 'release_verify': rl}
             d1 = [(('2026-12-22', 9.4), '중립'), (('2026-12-23', 9.4), '중립')]
             y, s, L, tmp = days(*d1, x=R)
@@ -1224,35 +1224,24 @@ def est_twice():
             ok(y['state'] == '발동' and '풀렸' not in s, f'돌아오면 그대로 이어짐 {y["state"]} {y.get("checks")}')
             y, s, *_ = days((('2026-12-29', 10.5), '중립'), (('2026-12-30', 10.5), '중립'), x=R, L=L, tmp=tmp)
             ok(y['state'] in ('해제', '대기') and '풀렸' in s, f'이틀이면 풀림 {y["state"]} {s}')
-            y, s, L, tmp = days((('2026-12-22', 10.1), '중립'), (('2026-12-23', 10.5), '중립'), (('2026-12-24', 10.0), '중립'), (('2026-12-25', 10.0), '중립'), x={**R, 'release_verify': [{'type': 'all', 'of': [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 200}, {**up_, 'value': 4}]}]})
-            ok(y['state'] == '대기' and not s, f'울리기 전에도 하루 튄 값으로 안 닫힘 {y["state"]}')
-        ok(all(isinstance(v, bool) for d in (y.get('rel_log') or {}).get('days', {}).values() for v in d.values()), f'기다리던 날은 가려짐 {y.get("rel_log")}')
-        # 흔들리는 추정 — 빈칸은 바로 다음 수집으로만. 종가와 추정이 함께 맞은 날이 없으면 안 풀림
-        def rel(cs, es):
-            x = {**X, 'made': '2026-12-22T10:00+09:00', 'action': 'acc1 BBB 전부 줄이자', 'verify': [X['verify'][1]], 'cond': {'type': 'price_below', 'value': 900}, 'cond_role': 'screen',
-                 'release_verify': [{'type': 'all', 'of': [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 283}, up_]}]}
-            L = tmp = None
-            for n, e_ in enumerate(es):
-                d = ('2026-12-23', '2026-12-24', '2026-12-25', '2026-12-29', '2026-12-30', '2026-12-31')[n]
-                f = E(f'{d}T12:00', d, 10.5 if e_ else 10.0)
-                ss = dates(n + 1, CC.session('us', at(f'{d}T12:00'))[0].isoformat())
-                f['bars']['BBB'] = [(z, 282.0, None) for z in dates(60, ss[0])[:-1]] + [(z, c, None) for z, c in zip(ss, cs)]
-                y, s, L, tmp = play(x, f, live=282.0, L=L, tmp=tmp)
-            return y
-        for cs, es, want in (((284, 282, 282, 282), (1, 0, 1, 1), False), ((282, 284, 282, 282), (1, 0, 1, 1), False), ((282, 284, 282, 282), (0, 1, 1, 1), True), ((284, 282, 282, 282), (1, 1, 0, 0), True), ((282, 282, 284, 282), (1, 1, 0, 1), True), ((282, 282, 282, 284), (1, 1, 0, 0), False)):
-            y = rel(cs, es)
-            ok((y['state'] == '해제') is want, f'{cs} {es} → {want} {y["state"]} {y.get("rel_log")} {y.get("est_log")}')
-        # 같은 날짜에 다시 수집해 고친 값 — 그사이 거래일이 넘어가도 고친 값으로 봄(12/22 페이블)
-        x = {**X, 'made': '2026-12-18T10:00+09:00', 'action': 'acc1 BBB 전부 줄이자', 'verify': [X['verify'][1]], 'cond': {'type': 'price_below', 'value': 900}, 'cond_role': 'screen',
-             'release_verify': [{'type': 'all', 'of': [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 283}, up_]}]}
-        for fix, want in ((10.0, False), (10.5, True)):
-            L = tmp = None
-            for t, d, cur, day, c in (('2026-12-22T12:00', '2026-12-22', 10.0, '2026-12-21', 284), ('2026-12-23T04:40', '2026-12-23', 10.5, '2026-12-21', 284), ('2026-12-23T09:05', '2026-12-23', fix, '2026-12-22', 282),
-                                      ('2026-12-24T12:00', '2026-12-24', 10.5, '2026-12-23', 282), ('2026-12-25T12:00', '2026-12-25', 10.0, '2026-12-24', 282)):
-                f = E(t, d, cur)
-                f['bars']['BBB'] = [(z, 284.0 if z == '2026-12-21' else 282.0, None) for z in dates(60, day)]
-                y, s_, L, tmp = play(x, f, live=282.0, L=L, tmp=tmp)
-            ok((y['state'] == '해제') is want, f'다시 수집 {fix} → {want} {y["state"]} {y.get("rel_log")} {y.get("est_log")}')
+            y, s, L, tmp = days((('2026-12-22', 10.1), '중립'), (('2026-12-23', 10.5), '중립'), (('2026-12-24', 10.0), '중립'), (('2026-12-25', 10.0), '중립'), x={**R, 'release_verify': [{**up_, 'value': 4}]})
+            ok(y['state'] in ('대기', '확인 필요') and '풀렸' not in s and '줄이자' not in s, f'울리기 전에도 하루 튄 값으로 안 닫힘 {y["state"]}')
+        # 종가와 추정을 함께 묶은 풀림은 지난 날을 되짚을 수 없어 재지 않고 다시 판단으로 — 글도 풀림도 안 나감, 린트가 막음
+        for of in ([{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 200}, up_], [up_, {'type': 'ma', 'ticker': 'BBB', 'ma': 5, 'op': '>=', 'pct': 0}], [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 900}, {'type': 'any', 'of': [up_, {'type': 'held', 'ticker': 'BBB'}]}]):
+            x = {**X, 'made': '2026-12-22T10:00+09:00', 'release_verify': [{'type': 'all', 'of': of}]}
+            ok(CC.EST_MIX in CC.lint(x), '묶음은 린트가 막음')
+            for e_ in (9.4, 10.5):
+                y, s, L, tmp = days((('2026-12-22', e_), '중립'), (('2026-12-23', e_), '중립'), (('2026-12-24', e_), '중립'), x=x)
+                ok(y['state'] not in ('발동', '해제') and '줄이자' not in s and '풀렸' not in s, f'묶음 {e_} {y["state"]} {s}')
+            ok(CC.verify(x, E('2026-12-24T12:00', '2026-12-24', 9.4))['stuck'], '다시 판단할 장으로 넘김')
+        ok(not any(CC.EST_MIX in CC.lint({**X, 'release_verify': z}) for z in ([up_], [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 900}, up_])), '따로 적은 것은 됨')
+        # 맞음은 마지막 두 수집이 모두 맞을 때만 — 예전에 두 번 맞았어도 새로 시작(12/22 아스트라 15차)
+        for seq, v_, r_ in (((1, 1), True, True), ((1, 1, 0), None, None), ((1, 1, 0, 1), None, None), ((1, 1, None, 1), None, None), ((1, 1, 0, 1, 1), True, True), ((1, 1, 0, 0), False, False), ((0,), False, None), ((1,), None, None), ((0, 0, 1), None, None), ((0, 0, 1, 0), False, False), ((1, 0), False, None), ((0, None, 0), False, None)):
+            log = {f'2026-12-{10 + n}': z if z is None else bool(z) for n, z in enumerate(seq[:-1])}
+            d = f'2026-12-{10 + len(seq) - 1}'
+            x = {**X, 'est_log': {CC._leaf_id(up_): log}}
+            f = E(f'{d}T12:00', d, 10.5 if seq[-1] else 10.0)
+            ok((CC.one(up_, x, f)['ok'], CC.one(up_, x, {**f, '_rel': True})['ok']) == (v_, r_), f'{seq} {CC.one(up_, x, f)} {CC.one(up_, x, {**f, "_rel": True})}')
         # 새로 건 첫날 풀림의 추정이 틀려 '아님'으로 들어와도 매도가 바로 나가지 않음(12/22 아스트라 14차)
         x = {**X, 'made': '2026-12-22T10:00+09:00', 'action': 'acc1 BBB 전부 줄이자', 'verify': [X['verify'][1]], 'cond': {'type': 'price_below', 'value': 900}, 'cond_role': 'screen', 'release_verify': [up_]}
         y, s_, L, tmp = days((('2026-12-23', 10.0), '중립'), x=x)
@@ -1261,11 +1250,6 @@ def est_twice():
         ok(y['state'] == '해제' and '줄이자' not in s_, f'맞음이 진짜였으면 글 없이 닫힘 {y["state"]}')
         y, s_, L, tmp = days((('2026-12-23', 10.0), '중립'), (('2026-12-24', 10.0), '중립'), x=x)
         ok(y['state'] == '발동' and '줄이자' in s_, f'이틀 아님이면 알림 {y["state"]}')
-        T_, F_ = True, False
-        for seq, want in (([T_, T_], T_), ([T_, F_], F_), ([F_, F_], F_), ([T_], None), ([F_], None), ([T_, None, T_], F_)):
-            log = {f'2026-12-{10 + n}': v for n, v in enumerate(seq)}
-            ok(CC._est_day(log, '2026-12-10') is want, f'{seq} → {want}')
-        ok(CC._est_day({'1': T_, '2': T_, '3': F_, '4': T_}, '3') is T_ and CC._est_day({'1': T_, '2': T_, '3': F_, '4': None}, '3') is T_, '하루 튄 아님은 앞의 값')
     finally:
         CC.EST_TWICE = False
 
@@ -1322,24 +1306,26 @@ def seventh_neon():
     ok(CC.released(BUY, G('2026-12-25T07:00', *big))['ok'] is False, '실적 급등 하루 때문에 영영 막히지 않음')
     ok(CC.released(BUY, G('2026-12-25T07:00', ('2026-12-22', 800.0), ('2026-12-23', 500.0), d24))['ok'] is None, '튀었다 돌아온 값은 모름')
     # 이익 추정은 지금 값으로만, 대상이 겹치는 더 새 판단, 두 종목 하향
-    ev = {**BUY, 'release_verify': [{'type': 'all', 'of': [BUY['release_verify'][0], {'type': 'rev', 'ticker': 'AAA', 'want': 'up'}]}]}
-    ok(CC.released(ev, G('2026-12-25T07:00', d22, d23, d24))['ok'] is None, '닿은 종가가 있는데 그날 추정을 잰 기록이 없으면 모름 — 지금 추정과 섞지 않음')
+    ev = {**BUY, 'release_verify': [{'type': 'all', 'of': [BUY['release_verify'][0], {'type': 'held', 'ticker': 'CCC'}]}]}   # 추정은 종가와 못 묶음(12/22) — 되짚을 수 없는 다른 항목인 보유로 봄
+    ok(CC.released(ev, G('2026-12-25T07:00', d22, d23, d24))['ok'] is None, '닿은 종가가 있는데 그날 보유를 잰 기록이 없으면 모름 — 지금 보유와 섞지 않음')
     ok(CC.released(ev, G('2026-12-25T07:00', d22, ('2026-12-23', 495.0), d24))['ok'] is False, '종가가 안 닿았으면 그날 추정과 상관없이 안 풀림')
-    f = G('2026-12-24T07:00', d22, d23); f['est']['data']['AAA']['eps_revisions']['+1y'] = {'upLast30days': 4, 'downLast30days': 39}
+    f = G('2026-12-24T07:00', d22, d23); f['hold']['acc1'].pop('CCC', None)
     y, s, L, tmp = play(ev, f)
     ok(y['state'] == '대기' and y['rel_log']['days']['us:2026-12-23'] == {CC._leaf_id(ev['release_verify'][0]['of'][1]): False}, '그날 추정이 반대라 안 풀림 — 잰 날을 적음')
     y, s, *_ = play(ev, G('2026-12-25T07:00', d22, d23, d24), L=L, tmp=tmp)
     ok(y['state'] == '발동' and '사자' in s, '다른 날 하나씩 맞은 것을 풀림으로 보지 않음')
     ok(CC.released({**y, 'release_verify': [*ev['release_verify'], {'type': 'eps', 'ticker': 'AAA', 'days': 30, 'op': '<=', 'value': -5}]}, G('2026-12-25T07:00', d22, d23, d24))['ok'] is None, '풀림 조건을 고치면 잰 기록도 새로')
     # 종가가 하루 늦게 옴 — 그날 적어 둔 추정과 맞춰 봄
-    up, dn = {'upLast30days': 39, 'downLast30days': 4}, {'upLast30days': 4, 'downLast30days': 39}
+    up, dn = True, False
 
     def E(t, rev, *days):
         f = G(t, *days)
         if rev is None:
-            f['est']['data'].pop('AAA')
+            f['hold'] = {}
+        elif rev:
+            f['hold']['acc1']['CCC'] = {'qty': 10.0, 'cur': 'USD'}
         else:
-            f['est']['data']['AAA']['eps_revisions']['+1y'] = rev
+            f['hold']['acc1'].pop('CCC', None)
         return f
     y, s, L, tmp = play(ev, E('2026-12-24T07:00', up, d22))
     y, s, *_ = play(ev, E('2026-12-25T07:00', dn, d22, d23, d24), L=L, tmp=tmp)
