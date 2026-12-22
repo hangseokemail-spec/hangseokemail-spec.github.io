@@ -3779,7 +3779,7 @@
    "cron": [
     "7,22,37,52 * * * *"
    ],
-   "late_ok_min": 12,
+   "late_ok_min": 12, "starve_min": 45,
    "log_skip": false,
    "cmd": [
     "python3 core/b/a_forward.py net"
