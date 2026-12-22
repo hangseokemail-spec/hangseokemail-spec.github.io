@@ -9513,7 +9513,8 @@
    "commit": {
     "paths": [
      "core/seokonomy/week",
-     "core/seokonomy/next"
+     "core/seokonomy/next",
+     "core/seokonomy/shadow"
     ],
     "message": "seokonomy-pool: 석코노미 주간 묶음·다음 대장 채점 {kst_date} {kst_hm}(서버)",
     "theirs": true
