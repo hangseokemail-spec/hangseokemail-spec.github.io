@@ -1248,7 +1248,7 @@
     "55 7 * * 2-6"
    ],
    "late_ok_min": 300,
-   "timeout_min": 10,
+   "timeout_min": 30,
    "cmd": [
     "python3 ta/engine.py build"
    ],
@@ -1261,7 +1261,8 @@
    },
    "mem_mb": 260,
    "mem_src": "12/22 ta 편지 1345: 경쟁장(ta/evo/live.py) 포함 클라우드 최대 179MB, 서버 일봉 여유 — 이전: 잼(클라우드 564종목 28MB·4.6초) — 서버 풀 읽기 여유분 더함",
-   "note": "타점(ta/) 매일 갱신 — 석스님 12/22 09:53 결정 카드 'seoks.app에 올리기', ta 편지 20261222-0954. 아침 순서 chart-daily 바로 뒤. 손 실행 core/runner/kick/ta-build.txt"
+   "note": "타점(ta/) 매일 갱신 — 석스님 12/22 09:53 결정 카드 'seoks.app에 올리기', ta 편지 20261222-0954. 아침 순서 chart-daily 바로 뒤. 손 실행 core/runner/kick/ta-build.txt",
+   "timeout_why": "12/23 금융 신선도: 12/22 낮 80초였으나 그날 주봉·월봉·지표 18개·장중 재료(live.json)·도전자 두 개(evo·trend, 각 240초 한도, numba)가 붙어 12/23 04:07 큰 자리에서 10분 초과로 실패. 30분으로 늘림 — 브리프 잠금 창(08:20~08:35)엔 est 25분이라 시작 안 하고 그 뒤 돈다."
   },
   {
    "name": "pb-live",
@@ -11375,7 +11376,9 @@
   },
   {
    "name": "radar-api-card",
-   "late_ok_min": 150, "late_why": "12/23 금융 순환 남은 빈 곳(B 실행기): 밤 22:10·23:40 칸이 큰 자리 혼잡(pb-board 25~45분 시간 초과·etf-us-changes-kick 8분 실패 되풀이·backup-drive 48분)으로 기본 90분 안에 못 돌고 사라짐 — 150분이면 다음 칸 전까지 한 번은 돈다(칸 자체는 대개 '이미 됨' 건너뜀, 새 콜은 after로 바로)", "lane": "signal",
+   "late_ok_min": 150,
+   "late_why": "12/23 금융 순환 남은 빈 곳(B 실행기): 밤 22:10·23:40 칸이 큰 자리 혼잡(pb-board 25~45분 시간 초과·etf-us-changes-kick 8분 실패 되풀이·backup-drive 48분)으로 기본 90분 안에 못 돌고 사라짐 — 150분이면 다음 칸 전까지 한 번은 돈다(칸 자체는 대개 '이미 됨' 건너뜀, 새 콜은 after로 바로)",
+   "lane": "signal",
    "priority": 6,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
