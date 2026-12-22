@@ -70,20 +70,21 @@
   // ── 걸어온 길: 떠날 때 '어디였는지'를 적고, 도착한 화면이 그것을 받아 '이전'으로 쓴다. 한 단계 = 다른 문서로 넘어간 것 하나.
   const NAMES = [
     [/^\/brief\//, '브리프'], [/^\/seokonomy\//, '석코노미'], [/^\/guru13f\//, '구루들의 생각'], [/^\/wealth\//, '자산관리사'],
-    [/^\/radar\/v3\/c\/([^/]+)\.html$/, (m) => decodeURIComponent(m[1])], [/^\/radar\//, '실적 레이더'], [/^\/pb\//, '석스 콜'], [/^\/ta\//, '타점'],
+    [/^\/radar\/v3\/c\/([^/]+?)(?:\.html)?$/, (m) => decodeURIComponent(m[1])], [/^\/radar\//, '실적 레이더'], [/^\/pb\//, '석스 콜'], [/^\/ta\//, '타점'],
     [/^\/fund\//, '펀더멘털'], [/^\/regime\//, '시장 국면'], [/^\/top100\//, 'TOP100'], [/^\/chart\//, '차트'], [/^\/desk\//, 'Desk'], [/^\/shelf\//, '자료실'],
     [/^\/stock\//, (m, u) => (u.searchParams.get('only') === 'retire' ? '노후 설계' : '전략 실험실')],
   ];
   const Trail = (() => {
     const K = 'seoks-trail-v1', HUBPATH = /^\/((market|play|people|bio|library)\/?)?(index\.html)?$/;
+    const PASS = /^\/(desk|shelf|radar|chart|seoks)\/(index\.html)?$/;   // 열자마자 다른 화면으로 넘겨 주는 옛 주소 — 돌아갈 곳으로 치지 않는다(제자리를 맴돎)
     const parse = (u) => { try { const x = new URL(u, location.href); return x.origin === location.origin && /^https?:$/.test(x.protocol) ? x : null; } catch (err) { return null; } };
-    const idOf = (u) => u.pathname.replace(/index\.html$/, '') + (/^\/stock\//.test(u.pathname) ? '?' + (u.searchParams.get('only') || '') : '');
+    const idOf = (u) => u.pathname.replace(/(index)?\.html$/, '') + (/^\/stock\//.test(u.pathname) ? '?' + (u.searchParams.get('only') || '') : '');
     const nameOf = (u) => { for (const [re, n] of NAMES) { const m = u.pathname.match(re); if (m) try { return typeof n === 'string' ? n : n(m, u); } catch (err) { break; } } return '이전'; };
     const read = () => { try { const o = JSON.parse(sessionStorage.getItem(K)); return o && Array.isArray(o.stack) ? o : { stack: [] }; } catch (err) { return { stack: [] }; } };
     const write = (o) => { try { sessionStorage.setItem(K, JSON.stringify(o)); } catch (err) { /* 못 적으면 기록·referrer로 */ } };
     const me = idOf(new URL(location.href));
     const top = (o) => o.stack[o.stack.length - 1];
-    const usable = (e) => { const u = e && typeof e.url === 'string' && parse(e.url); return u && !HUBPATH.test(u.pathname) && idOf(u) !== me ? u : null; };
+    const usable = (e) => { const u = e && typeof e.url === 'string' && parse(e.url); return u && !HUBPATH.test(u.pathname) && !PASS.test(u.pathname) && idOf(u) !== me ? u : null; };
     const fromRef = () => { const u = document.referrer && parse(document.referrer); return u && usable({ url: u.href }) ? { url: u.href, to: me } : null; };
 
     // 보던 자리: 창과, 안쪽에서 따로 굴러가는 칸들
@@ -122,7 +123,7 @@
       if (back) { o.stack = o.stack.slice(0, back.depth); restore(back.at); }          // 주소로 되돌아온 것
       else if (nav === 'navigate') {
         const ref = document.referrer && parse(document.referrer);
-        if (!ref || HUBPATH.test(ref.pathname)) o.stack = [];                           // 가판대·즐겨찾기·앱 아이콘에서 바로 연 것
+        if (!ref || HUBPATH.test(ref.pathname) || PASS.test(ref.pathname) && !(last && Date.now() - last.t < 10000)) o.stack = [];                           // 가판대·즐겨찾기·앱 아이콘에서 바로 연 것
         else if (last && usable(last)) o.stack.push({ ...last, to: me });
         else { const e = fromRef(); if (e) o.stack.push(e); }
         o.stack = o.stack.slice(-20);
@@ -138,14 +139,16 @@
     }
     arrive();
     addEventListener('pageshow', (e) => { if (!e.persisted) return; const o = read(); delete o.last; delete o.back; prune(o, false); write(o); });
-    addEventListener('pagehide', () => { const o = read(); o.last = { url: location.href, key, at: spots() }; write(o); });
+    let toHub = false;   // 가판대로 나가면 걸어온 길은 거기서 끝
+    addEventListener('click', (e) => { const a = e.target instanceof Element && e.target.closest('a[href]'), u = a && parse(a.href); toHub = !!u && HUBPATH.test(u.pathname); }, true);
+    addEventListener('pagehide', () => { const o = read(); if (toHub) { toHub = false; write({ stack: [] }); return; } o.last = { url: location.href, key, at: spots(), t: Date.now() }; write(o); });
 
     // 우리 앱끼리의 링크는 새 창으로 열지 않는다 — 새 창에는 '이전'이 이어지지 않는다('새 창으로 열기'라고 적힌 것은 컴퓨터에서 그대로).
     const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
     addEventListener('click', (e) => {
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target instanceof Element && e.target.closest('a[target][href]'), u = a && !a.hasAttribute('download') && parse(a.href);
-      if (!u || a.target === '_self' || !/(\/|\.html)$/.test(u.pathname) || nameOf(u) === '이전') return;
+      if (!u || a.target === '_self' || /\.(?!html$)\w+$/.test(u.pathname) || nameOf(u) === '이전') return;
       if (!standalone && /새 창/.test(a.textContent)) return;
       a.removeAttribute('target');
     }, true);
