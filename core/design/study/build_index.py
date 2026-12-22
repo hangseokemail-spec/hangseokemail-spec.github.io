@@ -92,7 +92,7 @@ for kind in ('app', 'ppt', 'game'):
             v = n.get('시안', {}).get(html.name, {}) if many else {}
             sit = str(n.get('상황', '')).split('.')[0].split(':')[0].strip()
             sit = sit if sit in SIT else ('play' if kind == 'game' else 'glance')
-            it = dict(id=b.name + (f'-{html.stem}' if many else ''), field=kind, sit=[sit], con=[], spec=1, live='', pics=[], vals=[])
+            it = dict(id=kind + '/' + b.name + (f'-{html.stem}' if many else ''), field=kind, sit=[sit], con=[], spec=1, live='', pics=[], vals=[])
             t = re.search(r'<title>([^<]+)', html.read_text()) if html.is_file() else None
             topic = re.sub(r'\(.*?\)', '', str(n.get('내용', ''))).strip()
             it['name'] = t[1].strip() if t else f"{topic}: {n.get('물음', '')}"
@@ -300,7 +300,7 @@ function map(){const el=$('#map');let h='<span></span>'+Object.keys(SIT).map(s=>
  el.innerHTML=h;
  $('#fld').innerHTML=Object.keys(FLD).map(f=>`<button data-f="${f}" aria-pressed="${S.f==f}">${FLD[f]} <b>${A.filter(i=>inF(i,f)).length}</b></button>`).join('')}
 function never(){const i=BY[S.id],g=(G[S.sit+'.'+S.con]||[]).filter(x=>x[2]),x=g.find(x=>x[0]==(S.f=='all'?i.field:S.f))||(S.f=='all'?g[0]:null);
- $('#never').innerHTML=x?`<b>이 칸에서 하지 말 것</b><p>${esc(x[2])}</p>`:i.avoid?`<b>${i.spec?'이 완성본의 약한 점':'이 디자인을 쓰면 안 될 때'}</b><p>${esc(i.avoid)}</p>`:'<b>완성본</b><p>눌러서 직접 만져 볼 수 있습니다.</p>'}
+ $('#never').innerHTML=x?`<b>이 칸에서 하지 말 것</b><p>${esc(x[2])}</p>`:(i.spec?i.use:i.avoid)?`<b>${i.spec?'이 완성본이 답하는 물음':'이 디자인을 쓰면 안 될 때'}</b><p>${esc(i.spec?i.use:i.avoid)}</p>`:'<b>완성본</b><p>눌러서 직접 만져 볼 수 있습니다.</p>'}
 function draw(what){const i=BY[S.id],n=list(S.sit,S.con).length;
  if(what!='one')map();
  $('#kick').textContent=kick()+` · ${n}장`;$('#name').textContent=i.name;$('#name').style.fontSize='';
@@ -334,7 +334,7 @@ function open(from){const i=BY[S.id];S.big=true;$('#big').classList.add('open');
 const pool=()=>{const L=list(S.sit,S.con);return L.length>1?L:pages.flat()};
 function close(){S.big=false;$('#big').classList.remove('open');$('#show').innerHTML='';draw('one');$('#open').focus({preventScroll:true})}
 function step(d){const L=pool(),k=L.findIndex(i=>i.id==S.id);S.id=L[(k+d+L.length)%L.length].id;S.sl=0;if(S.big)open();else draw('one')}
-async function copy(b){const i=BY[S.id],t=`${i.name}\n${(i.spec?'specimens/'+i.field:'elements')}/${i.id}\n`+i.vals.map(v=>v[0]+': '+v[1]).join('\n')+(i.spec?'':`\n쓰면 안 될 때: ${i.avoid}`);let ok=true;
+async function copy(b){const i=BY[S.id],t=`${i.name}\n${(i.spec?'specimens':'elements')}/${i.id}\n`+i.vals.map(v=>v[0]+': '+v[1]).join('\n')+(i.spec?'':`\n쓰면 안 될 때: ${i.avoid}`);let ok=true;
  try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
  b.textContent=ok?'복사했습니다':'복사하지 못했습니다'}
 let sx=null,swiped=false;
