@@ -12,7 +12,7 @@ svg{position:absolute;overflow:visible}#bg{inset:0;width:100%;height:100%}
 function lch(L,C,h){const a=C*Math.cos(h*Math.PI/180),b=C*Math.sin(h*Math.PI/180),fy=(L+16)/116,g=v=>v**3>.008856?v**3:(v-16/116)/7.787,X=.9505*g(fy+a/500),Y=g(fy),Z=1.089*g(fy-b/200);
  return 'rgb('+[3.2406*X-1.5372*Y-.4986*Z,-.9689*X+1.8758*Y+.0415*Z,.0557*X-.204*Y+1.057*Z].map(v=>Math.round(255*Math.max(0,Math.min(1,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)))).join()+')'}
 const HU=[152,205,108,58,12];const tone=h=>({b:lch(70,46,h),l:lch(82,32,h),d:lch(41,38,h)});
-const horn=[t=>`<path d="M150 92Q142 40 118 30M250 92Q258 40 282 30" fill="none" stroke="${t.d}" stroke-width="9" stroke-linecap="round"/><path d="M118 4l7 16 18 1-14 11 5 17-16-10-15 10 4-17-14-11 18-1zM282 4l7 16 18 1-14 11 5 17-16-10-15 10 4-17-14-11 18-1z" fill="${t.d}"/>`,
+const horn=[t=>`<path d="M200 92Q196 54 204 26" fill="none" stroke="${t.d}" stroke-width="9" stroke-linecap="round"/><path d="M204 32Q158 -8 138 30 170 56 204 32ZM204 32Q248 -12 270 24 240 54 204 32Z" fill="${t.d}"/>`,
 t=>`<path d="M120 122Q82 74 96 20 134 44 164 96ZM280 122Q318 74 304 20 266 44 236 96Z" fill="${t.d}"/>`,
 t=>`<path d="M140 98Q104 -10 150 -20 184 -10 184 92ZM260 98Q296 -10 250 -20 216 -10 216 92Z" fill="${t.b}"/><path d="M152 84Q132 10 152 2 170 10 172 82ZM248 84Q268 10 248 2 230 10 228 82Z" fill="${t.l}"/>`,
 t=>`<path d="M168 96l-22-50 34 22 20-54 20 54 34-22-22 50z" fill="${t.d}"/>`];
@@ -20,7 +20,7 @@ const eye=[t=>`<circle cx="150" cy="172" r="17" fill="${t.d}"/><circle cx="250" 
 t=>`<circle cx="200" cy="160" r="40" fill="#fff"/><circle cx="206" cy="164" r="19" fill="${t.d}"/>`,
 t=>`<path d="M130 178q20-26 40 0M230 178q20-26 40 0" fill="none" stroke="${t.d}" stroke-width="11" stroke-linecap="round"/>`,
 t=>`<circle cx="138" cy="176" r="14" fill="${t.d}"/><circle cx="200" cy="154" r="14" fill="${t.d}"/><circle cx="262" cy="176" r="14" fill="${t.d}"/>`];
-const mouth=[t=>`<path d="M150 214Q200 262 250 214" fill="none" stroke="${t.d}" stroke-width="10" stroke-linecap="round"/><path d="M180 234h19v25q-19 3-19-8zM202 234h19v17q0 11-19 8z" fill="#fff"/>`,
+const mouth=[t=>`<path d="M150 214Q200 262 250 214" fill="none" stroke="${t.d}" stroke-width="10" stroke-linecap="round"/><path d="M224 226l16-8 1 24z" fill="#fff"/>`,
 t=>`<path d="M142 214H258Q252 278 200 278 148 278 142 214Z" fill="${t.d}"/><path d="M154 214h24l-12 22zM188 214h24l-12 22zM222 214h24l-12 22z" fill="#fff"/>`,
 t=>`<path d="M146 230H254" stroke="${t.d}" stroke-width="10" stroke-linecap="round"/><path d="M160 230l12-26 12 26zM216 230l12-26 12 26z" fill="#fff"/>`,
 t=>`<ellipse cx="200" cy="238" rx="25" ry="29" fill="${t.d}"/><path d="M186 214h28v11h-28z" fill="#fff"/>`];
@@ -29,7 +29,7 @@ t=>`<g fill="${t.l}"><circle cx="150" cy="320" r="19"/><circle cx="214" cy="304"
 t=>`<path d="M200 398Q126 350 142 316 166 288 200 322 234 288 258 316 274 350 200 398Z" fill="${t.l}"/>`];
 const P=[horn,eye,mouth,belly];let me={h:0,k:[0,0,0,0]};
 const NS='http://www.w3.org/2000/svg';
-function art(o){const t=tone(HU[o.h]);return `<g data-k="0">${horn[o.k[0]](t)}</g><path data-k="4" d="M122 400Q104 462 146 464 184 464 182 416H218Q216 464 254 464 296 462 278 400Z" fill="${t.b}"/><path d="M92 250Q42 262 34 316 40 336 60 330 80 306 104 300ZM308 250Q358 262 366 316 360 336 340 330 320 306 296 300Z" fill="${t.b}"/><path d="M200 82C286 82 302 142 306 220 326 330 312 436 200 436 88 436 74 330 94 220 98 142 114 82 200 82Z" fill="${t.b}"/><g data-k="3">${belly[o.k[3]](t)}</g><g data-k="1">${eye[o.k[1]](t)}</g><g data-k="2">${mouth[o.k[2]](t)}</g>`}
+function art(o){const t=tone(HU[o.h]);return `<g data-k="0">${horn[o.k[0]](t)}</g><path data-k="4" d="M122 400Q104 462 146 464 184 464 182 416H218Q216 464 254 464 296 462 278 400Z" fill="${t.b}"/><path d="M200 80C290 80 336 200 336 310 336 400 280 436 200 436 120 436 64 400 64 310 64 200 110 80 200 80Z" fill="${t.b}"/><g data-k="3">${belly[o.k[3]](t)}</g><g data-k="1">${eye[o.k[1]](t)}</g><g data-k="2">${mouth[o.k[2]](t)}</g>`}
 const $=q=>document.querySelector(q);
 function draw(){$('#m').innerHTML=`<g id="in">${art(me)}<g fill="transparent"><rect data-k="0" x="80" y="-25" width="240" height="130"/><rect data-k="1" x="100" y="106" width="200" height="98"/><rect data-k="2" x="100" y="204" width="200" height="80"/><rect data-k="3" x="90" y="284" width="220" height="125"/><rect data-k="4" x="90" y="409" width="220" height="60"/></g></g>`;
  document.querySelectorAll('#sw button').forEach((b,i)=>b.className=i==me.h?'on':'')}

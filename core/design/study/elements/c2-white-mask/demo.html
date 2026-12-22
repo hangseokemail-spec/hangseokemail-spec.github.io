@@ -1,8 +1,8 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>박 속의 아이</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>등불 달팽이</title>
 <style>*{margin:0;box-sizing:border-box}body{overflow:hidden;background:#04151c;font-family:Pretendard,"Noto Sans KR",sans-serif;user-select:none}canvas{display:block;width:100vw;height:100vh;touch-action:none}
 #t{position:absolute;left:44px;top:36px;color:#cfe3e2;font:500 24px/1.4 "Noto Serif KR",serif}
 #b{position:absolute;right:44px;top:32px;height:52px;padding:0 4px;background:none;border:0;border-bottom:2px solid #cfe3e2;color:#cfe3e2;font:600 20px Pretendard,"Noto Sans KR",sans-serif;cursor:pointer}</style>
-<body><canvas id="c"></canvas><div id="t">등불 셋을 켜 줘</div><button id="b">하얀 얼굴 끄기</button>
+<body><canvas id="c"></canvas><div id="t">등불 셋을 켜 줘</div><button id="b">하얀 껍데기 끄기</button>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d');let W,H,D,bg;const mask={on:true};
 let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -23,16 +23,16 @@ function build(){s=7;bg=document.createElement('canvas');bg.width=W*D;bg.height=
  for(let i=0;i<34;i++){const u=R(),h=14+R()*34;g.strokeStyle='#0a2f3a';g.lineWidth=4;g.beginPath();g.moveTo(W*u,gy(u)+3);g.quadraticCurveTo(W*u+8,gy(u)-h*.6,W*u+(R()-.5)*30,gy(u)-h);g.stroke()}}
 function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;build()}
 const dust=[...Array(38)].map(()=>({x:R(),y:R(),r:.8+R()*2.4,v:.004+R()*.01}));
-function hero(X,Y,h,t){const run=Math.abs(p.tx-p.x)>.004,st=p.sq;x.save();x.translate(X,Y);x.scale(p.dir*(1+st*.22),1-st*.26);x.rotate(run?.1:0);const k=h/250;x.scale(k,k);x.lineJoin='round';
- const sw=Math.sin(t*(run?15:2))*(run?20:3);
- x.strokeStyle='#04121a';x.lineWidth=13;x.lineCap='round';x.beginPath();x.moveTo(-10,-62);x.lineTo(-12-sw,-4);x.moveTo(12,-62);x.lineTo(14+sw,-4);x.stroke();
- // 목도리 꼬리
- const wv=Math.sin(t*6)*10;x.fillStyle='#8f1d42';x.beginPath();x.moveTo(-14,-136);x.bezierCurveTo(-60,-150+wv,-96,-108-wv,-134,-126+wv);x.lineTo(-128,-98+wv);x.bezierCurveTo(-90,-82-wv,-50,-116+wv,-10,-110);x.fill();
- x.fillStyle='#b72a54';x.strokeStyle='#04121a';x.lineWidth=6;x.beginPath();x.moveTo(-26,-138);x.lineTo(28,-138);x.quadraticCurveTo(44,-92,52,-46);x.lineTo(30,-56);x.lineTo(10,-42);x.lineTo(-12,-56);x.lineTo(-34,-42);x.lineTo(-46,-52);x.quadraticCurveTo(-42,-100,-26,-138);x.stroke();x.fill();
- // 박 얼굴
- x.fillStyle=mask.on?'#fdfcf8':'#1d5561';x.beginPath();x.moveTo(-8,-246);x.bezierCurveTo(-26,-238,-20,-222,-30,-212);x.bezierCurveTo(-62,-196,-58,-130,0,-128);x.bezierCurveTo(60,-130,64,-196,32,-212);x.bezierCurveTo(20,-222,28,-240,8,-248);x.closePath();x.stroke();x.fill();
- x.strokeStyle=mask.on?'#fdfcf8':'#1d5561';x.lineWidth=8;x.beginPath();x.moveTo(0,-244);x.quadraticCurveTo(-4,-266,-24,-262);x.stroke();
- x.fillStyle='#07131a';const bl=(t%3.4)<.12?.12:1;x.beginPath();x.ellipse(2,-172,9,16*bl,.12,0,7);x.ellipse(38,-172,8,15*bl,-.12,0,7);x.fill();x.restore()}
+function hero(X,Y,h,t){const run=Math.abs(p.tx-p.x)>.004,st=p.sq;x.save();x.translate(X,Y);x.scale(p.dir*(1+st*.22),1-st*.26);const k=h/250;x.scale(k,k);x.lineJoin='round';x.lineCap='round';
+ const sw=Math.sin(t*(run?9:2))*(run?.07:.015),bl=(t%3.4)<.12?.12:1;
+ // 몸: 납작하게 기는 달팽이
+ x.save();x.scale(1+sw,1-sw*.6);x.fillStyle='#d9643a';x.strokeStyle='#04121a';x.lineWidth=6;x.beginPath();x.moveTo(-104,0);x.quadraticCurveTo(-76,-30,-24,-34);x.lineTo(44,-34);x.quadraticCurveTo(50,-94,80,-98);x.quadraticCurveTo(110,-94,106,-56);x.quadraticCurveTo(102,-14,116,0);x.closePath();x.stroke();x.fill();
+ x.strokeStyle='#04121a';x.lineWidth=13;x.beginPath();x.moveTo(70,-94);x.lineTo(60,-136);x.moveTo(92,-94);x.lineTo(102,-134);x.stroke();
+ x.strokeStyle='#d9643a';x.lineWidth=5;x.beginPath();x.moveTo(70,-94);x.lineTo(60,-136);x.moveTo(92,-94);x.lineTo(102,-134);x.stroke();
+ x.fillStyle='#04121a';x.beginPath();x.ellipse(60,-140,10,10*bl,0,0,7);x.ellipse(102,-138,10,10*bl,0,0,7);x.fill();x.restore();
+ // 껍데기: 화면에서 가장 밝은 한 덩어리
+ x.fillStyle=mask.on?'#fdfcf8':'#1d5561';x.strokeStyle='#04121a';x.lineWidth=6;x.beginPath();x.arc(-20,-96,68,0,7);x.stroke();x.fill();
+ x.strokeStyle=mask.on?'#c3cbc6':'#164550';x.lineWidth=6;x.beginPath();for(let a=0;a<12.6;a+=.2){const r=5+a*4.3,px=-20+Math.cos(a)*r,py=-96+Math.sin(a)*r;x[a?'lineTo':'moveTo'](px,py)}x.stroke();x.restore()}
 let last=0;function f(ms){const t=ms/1000,dt=Math.min(.04,t-last);last=t;
  x.setTransform(D,0,0,D,0,0);x.drawImage(bg,0,0,W,H);
  const d=p.tx-p.x;if(Math.abs(d)>.002){p.dir=Math.sign(d);p.x+=Math.sign(d)*Math.min(Math.abs(d),dt*.3)}
@@ -47,6 +47,6 @@ let last=0;function f(ms){const t=ms/1000,dt=Math.min(.04,t-last);last=t;
  x.fillStyle='#020d13';x.beginPath();x.moveTo(0,H);x.lineTo(0,H*.52);x.bezierCurveTo(W*.05,H*.62,W*.035,H*.86,W*.15,H);x.fill();x.beginPath();x.moveTo(W,H);x.lineTo(W,H*.62);x.bezierCurveTo(W*.955,H*.72,W*.98,H*.9,W*.86,H);x.fill();
  requestAnimationFrame(f)}
 c.onpointerdown=e=>{p.tx=Math.max(.07,Math.min(.94,e.clientX/W));if(e.clientY<gy(p.x)-H*.24&&p.z==0)p.vz=1000};
-document.getElementById('b').onclick=e=>{mask.on=!mask.on;e.target.textContent=mask.on?'하얀 얼굴 끄기':'하얀 얼굴 켜기'};
+document.getElementById('b').onclick=e=>{mask.on=!mask.on;e.target.textContent=mask.on?'하얀 껍데기 끄기':'하얀 껍데기 켜기'};
 onresize=size;size();requestAnimationFrame(f);
 </script></body></html>
