@@ -15,7 +15,7 @@ const rowOf = r => { const z = Object.fromEntries(IX.cols.map((c, i) => [c, r[i]
   const side = {gate: z.state === 'buy' ? -1 : 1, sell: z.state === 'avoid' ? 1 : -1, cut: -1, peak: 1}; if (!won(z.t)) for (const k in side) if (z[k] && usd(z[k], z.t) === usd(z.close, z.t) && !(k === 'gate' && !z.door && z.close >= z.gate)) z[k] = z.close + side[k] * .01;
   const b = IX.live && !IX.live.done && base(z.t); return b ? ACT.mark(z, b) : z };
 /* 미국 장이 끝나는 한국 시각: 여름 5시, 겨울 6시 */
-const shut = () => { const h = z => +new Date().toLocaleString('en-US', {timeZone: z, hour: 'numeric', hourCycle: 'h23'}); return `${IX.live && !IX.live.done ? '오늘' : '다음'} 새벽 ${(h('Asia/Seoul') - h('America/New_York') + 24) % 24 - 8}시` };
+const shut = () => { const h = z => +new Date().toLocaleString('en-US', {timeZone: z, hour: 'numeric', hourCycle: 'h23'}); return `한국 새벽 ${(h('Asia/Seoul') - h('America/New_York') + 24) % 24 - 8}시` };
 let bases, baseOf; const base = t => { if (baseOf !== IX0) { baseOf = IX0; bases = new Map(IX0.rows.map(r => [r[0], r])) } const r = bases.get(t); return r && Object.fromEntries(IX0.cols.map((c, i) => [c, r[i]])) };
 const json = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
 
