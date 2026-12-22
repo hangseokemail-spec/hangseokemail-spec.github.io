@@ -47,7 +47,7 @@ def candidates(ledger):
             continue
         if os.path.exists(os.path.join(ledger, 'command', AGENT, 'outbox', lid + '.md')):
             continue
-        if _state_of(fp) == '새편지':
+        if _state_of(fp) in ('새편지', ''):   # 상태 줄을 빠뜨린 편지도 새 편지로(12/22 — 영영 안 보이던 것)
             out.append((fp, lid))
     return out
 
