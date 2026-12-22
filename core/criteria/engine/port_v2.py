@@ -23,6 +23,8 @@ HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 PX = os.path.join(HUB, 'stock', 'data', 'px')
 START = '2006-06-01'
 BEAR_IN, BEAR_OUT = -0.20, -0.10   # final.md 0절 3번 — SPY 총수익 252일 고점 대비
+LIVE_START = '2026-12-21'          # v2 첫 체결일(12/18 판정) — 이날 종가를 1로 두고 그 뒤 수익만 셈
+DD_NORMAL, DD_BEAR = -0.30, -0.40  # 헌장 0절 낙폭 한도(평시·대세 하락)
 
 
 def load(t, px=PX):
@@ -49,6 +51,23 @@ def is_week_last(day, closed):
     while d.weekday() >= 5 or d.isoformat() in closed:
         d += dt.timedelta(days=1)
     return d.isocalendar()[:2] != day.isocalendar()[:2]
+
+
+def next_check(day, closed):
+    """day 뒤의 첫 점검일과 거기까지 남은 거래일 수. 휴장 달력(closed)의 마지막 해를 넘으면 (None, None) — 날짜를 지어내지 않음."""
+    if not closed:
+        return None, None
+    end = max(int(x[:4]) for x in closed)
+    d, n = day, 0
+    while True:
+        d += dt.timedelta(days=1)
+        if d.year > end:
+            return None, None
+        if d.weekday() >= 5 or d.isoformat() in closed:
+            continue
+        n += 1
+        if is_week_last(d, closed):
+            return d, n
 
 
 def axis_level(tr, a200, m12, bil12):
@@ -214,6 +233,7 @@ class Model:
         """대세 하락(사전 정의): SPY 총수익 252일 고점 대비 −20% 다음 날 진입, −10% 안으로 돌아오면 해제."""
         tr = self.TR['SPY']
         on = False
+        self.BEAR = np.zeros(self.N, bool)   # 날마다의 국면 — 낙폭 한도 이력용
         for i in range(1, self.N):
             w = tr[max(0, i - 252):i]
             w = w[~np.isnan(w)]
@@ -225,18 +245,39 @@ class Model:
                 on = True
             elif on and dd > BEAR_OUT:
                 on = False
+            self.BEAR[i] = on
         w = tr[max(0, self.N - 252):]
         dd_now = float(tr[-1] / np.nanmax(w) - 1)
         return on, dd_now
 
     def stats(self):
+        """모델 전체 낙폭 · 12개월(252거래일) 모델/SPY 수익 · 그 구간 권고 수. 이력이 모자라면 12개월 칸은 None."""
+        i = self.N - 1
         c = np.cumprod(1 + self.rets)
         dd = float(c[-1] / c.max() - 1)
-        y1 = max(0, self.N - 252)
-        m12 = float(c[-1] / c[y1] - 1)
-        spy12 = float(self.TR['SPY'][-1] / self.TR['SPY'][y1] - 1)
-        n1y = int(self.n_chg[y1:].sum())
-        return dd, m12, spy12, n1y
+        y1 = i - 252          # 종가 y1 → 종가 i = 252거래일
+        if y1 < 0:
+            return dd, None, None, None
+        return dd, float(c[i] / c[y1] - 1), float(self.TR['SPY'][i] / self.TR['SPY'][y1] - 1), int(self.n_chg[y1 + 1:].sum())
+
+    def live(self, start=LIVE_START):
+        """실전 시작 뒤 '모델' 낙폭(계좌 아님) — 시작일 종가 = 1이 첫 고점, 시작일까지의 수익은 넣지 않음. bear() 뒤에 부름.
+        → {낙폭, 고점일, 이력: 국면별 한도에 새로 닿은 날들(국면이 바뀌어도 남음)}. 시작 전이면 낙폭 None."""
+        i0 = bisect.bisect_left(self.D, dt.date.fromisoformat(start))
+        if i0 >= self.N:
+            return {'낙폭': None, '고점일': None, '이력': []}
+        r = self.rets[i0:].copy()
+        r[0] = 0.0
+        c = np.cumprod(1 + r)
+        hi = np.maximum.accumulate(c)
+        hist, was = [], False
+        for k in range(len(c)):
+            dd, b = float(c[k] / hi[k] - 1), bool(self.BEAR[i0 + k])
+            on = dd <= (DD_BEAR if b else DD_NORMAL)
+            if on and not was:
+                hist.append({'날': str(self.D[i0 + k]), '국면': '대세 하락' if b else '평시', '낙폭 %': round(dd * 100, 1), '한도 %': round((DD_BEAR if b else DD_NORMAL) * 100)})
+            was = on
+        return {'낙폭': dd, '고점일': str(self.D[i0 + int(np.argmax(c))]), '이력': hist}
 
     def price_line(self, t, i, tr_level):
         """총수익 값 → 그날 가격 환산(덜기선·다시 들 값 표시용, 배당 차이 ±1%)."""
@@ -254,12 +295,15 @@ def state(cfg, asof=None, px=PX, closed=()):
     rank = {t: k + 1 for k, (_, t) in enumerate(elig)}
     score = {t: s for s, t in elig}
     axis = {}
+    nx, n_left = next_check(day, m.closed)       # 다음 점검일(오늘이 점검일이면 그다음 것)과 남은 거래일
     for t in m.axis:
         tr, a200, m12 = m.TR[t][i], m.A200[t][i], m.M[252][t][i]
         lvl = m.W.get(t, 0.0)      # 모델 단계 = 마지막 점검 판정(주중엔 바뀌지 않음)
         lvl_now = ax[t]            # 오늘 종가로 다시 재면(참고)
         line200 = m.price_line(t, i, a200) if not np.isnan(a200) else None
-        line12 = float(m.P[t][i] / (1 + m12) * (1 + bil12)) if not np.isnan(m12) else None
+        # 12개월 선: 다음 점검일의 252거래일 전 값과 견줌(이미 지난 날이라 미래 값 아님). 단기채 수익·가격 환산은 오늘 값이라 어림
+        k12 = i + n_left - 252 if n_left else -1
+        line12 = m.price_line(t, i, m.TR[t][k12] * (1 + bil12)) if 0 <= k12 <= i and not np.isnan(m.TR[t][k12]) else None
         axis[t] = {
             '종가': round(float(m.P[t][i]), 2), '단계': {1.0: '전부', 0.5: '절반', 0.0: '0'}[lvl], '오늘 종가로 재면': {1.0: '전부', 0.5: '절반', 0.0: '0'}[lvl_now], '몫 규칙': round(m.axw * m.split[t] * lvl, 4),
             '200일선(가격 환산)': round(line200, 2) if line200 else None, '200일선까지 %': round((tr / a200 - 1) * 100, 1) if not np.isnan(a200) else None,
@@ -267,8 +311,10 @@ def state(cfg, asof=None, px=PX, closed=()):
             '12개월−단기채 %p': round((float(m12) - bil12) * 100, 1) if not np.isnan(m12) else None,
             '다시 들 값(200일선)': round(line200, 2) if line200 and lvl < 1 else None,
             '다시 들 값(절반, 12개월 = 단기채)': round(line12, 2) if lvl == 0 and line12 else None,
-            '덜기선': (round(line200, 2) if lvl == 1.0 else round(line12, 2) if lvl == 0.5 and line12 else None),
-            '덜기선 뜻': '금요일 종가가 200일선 아래면 절반' if lvl == 1.0 else '금요일 종가가 이 값 아래(12개월 ≤ 단기채)면 0' if lvl == 0.5 else '',
+            '덜기선': (round(line200, 2) if lvl == 1.0 and line200 else round(line12, 2) if lvl == 0.5 and line12 else None),
+            '덜기선 뜻': f'{nx or "다음 점검일"} 종가가 200일선(오늘 값) 이하면 절반, 12개월 총수익도 단기채 이하면 0' if lvl == 1.0
+                      else f'{nx or "다음 점검일"} 종가가 이 값 이하(12개월 ≤ 단기채)이고 200일선 이하면 0 — 단기채 수익은 오늘 값이라 어림' if lvl == 0.5 else '',
+            '덜기선 점검일': str(nx) if nx else None,
             # news_bonus·옛 화면 호환(안전층 칸): 0이면 'out'
             '상태': 'out' if lvl == 0 else 'hold', '다음 장 덜기선': round(line200, 2) if lvl == 1.0 and line200 else (round(line12, 2) if lvl == 0.5 and line12 else None),
             '다음 장 다시 들 값': round(line200, 2) if lvl < 1 and line200 else None, '200일선 아래': bool(not np.isnan(a200) and tr <= a200),
@@ -283,6 +329,14 @@ def state(cfg, asof=None, px=PX, closed=()):
                       '상태': '유지' if (t in keep) else '교체 임박'})
     wait = [{'자산': t, '점수 %': round(s * 100, 1), '순위': rank[t], '200일선 위': t in up,
              '까닭': '자리가 차 있음(유지 순위 버팀)' if t in up else '200일선 아래'} for s, t in elig if t not in m.held][:4]
+    # 배당 확인이 볼 순위 경계(점수 %): 유지 = 6·7위 사이, 신규 = 유지 확정을 뺀 자격 후보의 빈자리 수째와 그다음 사이(12/22 B8 — 전엔 늘 3·4위)
+    prev_held = L['held_prev'] if (week_last and L) else m.held
+    kept = [t for t in prev_held if t in up and rank[t] <= m.keep_rank]
+    free = m.K - len(kept)
+    cands = [t for _, t in elig if t in up and t not in kept]
+    edge = {'유지': (elig[m.keep_rank - 1][0] + elig[m.keep_rank][0]) * 50 if len(elig) > m.keep_rank else None,
+            '신규': (score[cands[free - 1]] + score[cands[free]]) * 50 if 0 < free < len(cands) else None,
+            '빈자리': free, '유지 확정': kept, '신규 상태': '빈자리 없음' if free == 0 else '있음' if free < len(cands) else '다음 후보 없음(후보 모자람)'}
     orders = []
     if week_last and L and L['changed']:
         prev, new_t = L['held_prev'], L['keep']
@@ -309,11 +363,13 @@ def state(cfg, asof=None, px=PX, closed=()):
                        'why': 'A안 — 권고가 나는 금요일에 모든 자리를 규칙 몫으로(한 장 주문표)'})
     bear_on, spy_dd = m.bear()
     dd, m12, spy12, n1y = m.stats()
+    lv = m.live()
     trip = {
-        '① 대세 하락 아닌데 −30% 넘음': bool(dd <= -0.30 and not bear_on),
-        '② 12개월이 SPY보다 10%p 넘게 뒤짐': bool(m12 - spy12 < -0.10),
-        '③ 1년 권고 40번 초과': bool(n1y > 40),
+        '① 대세 하락 아닌데 −30% 이하': bool(dd <= DD_NORMAL and not bear_on),
+        '② 12개월이 SPY보다 10%p 넘게 뒤짐': bool(m12 is not None and m12 - spy12 < -0.10),
+        '③ 1년 권고 40번 초과': bool(n1y is not None and n1y > 40),
     }
+    p1 = lambda x: None if x is None else round(x * 100, 1)   # noqa: E731
     return {
         'asof': str(day), '점검일': bool(week_last), '마지막 점검': str(m.D[L['i']]) if L else None,
         '결측': m.missing,
@@ -325,7 +381,10 @@ def state(cfg, asof=None, px=PX, closed=()):
                   '오늘 종가로 다시 재면': {t: round(w, 4) for t, w in new.items()},
                   '뜻': '규칙 = 마지막 권고 때 맞춘 몫 · 흘러간 = 그 뒤 값이 움직여 바뀐 몫 · 오늘 종가로 다시 재면 = 지금이 점검일이라면(참고, 주문 아님). 보유 아님'},
         '국면': {'대세 하락(사전 정의)': bear_on, 'SPY 252일 고점 대비 %': round(spy_dd * 100, 1), '낙폭 한도': '−40%' if bear_on else '−30%'},
-        '틀릴 조건': {**trip, '모델 고점 대비 %': round(dd * 100, 1), '모델 12개월 %': round(m12 * 100, 1), 'SPY 12개월 %': round(spy12 * 100, 1), '1년 권고 수': n1y},
+        '틀릴 조건': {**trip, '실전 시작': LIVE_START, '실전 시작 뒤 모델 낙폭 %': p1(lv['낙폭']), '실전 시작 뒤 고점일': lv['고점일'], '한도 도달 이력': lv['이력'],
+                  '모델 고점 대비 %': p1(dd), '모델 12개월 %': p1(m12), 'SPY 12개월 %': p1(spy12), '1년 권고 수': n1y,
+                  '① 재는 기준': '2006년부터 돌린 모델 전체 고점(실전 시작 뒤 기준으로 바꿀지는 석스님 확인 대기) — 실전 시작 뒤 낙폭·이력은 모델 값 참고, 실제 계좌 아님'},
+        '경계': edge,
         '주문': orders,
         '_sig': {'held': m.held, 'ax': {t: m.W.get(t) for t in m.axis}, 'tgt': {t: round(w, 4) for t, w in m.tgt.items()}},
         # 판 앞 = 오늘 판정 전 모델 판(점검일이면 지난 점검 뒤 판) — 지난 회차가 알린 '판'과 같아야 함(과거 자료가 바뀌면 길이 달라짐)
@@ -345,11 +404,23 @@ def trips_on(v):
     return [k for k, x in v['틀릴 조건'].items() if x is True]
 
 
+def dd_text(v):
+    x = v['틀릴 조건']
+    a = x.get('실전 시작 뒤 모델 낙폭 %')
+    return f"모델 낙폭 실전 시작({x['실전 시작'][5:].replace('-', '/')}) 뒤 {'미정' if a is None else f'{a}%'} · 전체 고점 대비 {x['모델 고점 대비 %']}%"
+
+
 def trip_line(v):
     """틀릴 조건이 켜져 있으면 한 줄 — 권고 있는 주·[유지] 주·전환 주 모두(12/22, 전엔 권고 있는 주에만 나감).
     자동으로 축을 낮추지 않음 — 낮출지는 주간 회의가 정함."""
     on = trips_on(v)
     return '틀릴 조건 켜짐: ' + ' · '.join(on) + ' → 주간 회의에서 다시 봄' if on else ''
+
+
+def bil_line(v):
+    """규칙이 낸 단기채 몫이 헌장 상한(평시 20%)을 넘는 주에만 한 줄 — 몫은 바꾸지 않음(12/22 D3 확인 대기)."""
+    w = v['모델 몫']['규칙'].get('BIL', 0)
+    return f"단기채 {pct(w)}%는 v2 규칙이 낸 몫 — 헌장의 단기채 상한(20·30%)과 다름, 석스님 확인 대기" if w > 0.20 + 1e-9 else ''
 
 
 def order_sheet(s, transition=False):
@@ -361,11 +432,13 @@ def order_sheet(s, transition=False):
         L += [f"  {t} {pct(w)}" for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0]))]
         if trip_line(v):
             L.append(trip_line(v))
+        if bil_line(v):
+            L.append(bil_line(v))
         L.append('이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.')
         L.append('계좌별 수량은 비공개 장부 쪽에서(규칙 밖 종목은 석스님 판단). 과거 시험 숫자는 보장 아님.')
         return '\n'.join(L)
     if not v['주문']:
-        return f"{head}\n[유지] 변경 없음 · 모델 고점 대비 낙폭 {v['틀릴 조건']['모델 고점 대비 %']}%" + ('\n' + trip_line(v) if trip_line(v) else '')
+        return f"{head}\n[유지] 변경 없음 · {dd_text(v)}" + ('\n' + trip_line(v) if trip_line(v) else '')
     L = [head]
     for o in v['주문']:
         if o['kind'] == '바꿈' and o['act'] == '덜기':
@@ -379,6 +452,8 @@ def order_sheet(s, transition=False):
         L.append(f"  {t} {pct(w)}")
     if trip_line(v):
         L.append(trip_line(v))
+    if bil_line(v):
+        L.append(bil_line(v))
     L.append('이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.')
     L.append('계좌별 수량은 비공개 장부 쪽에서. 과거 시험 숫자는 보장 아님.')
     return '\n'.join(L)
@@ -496,12 +571,13 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, 
 
 
 def div_overdue(t, asof, px=PX, grace=3):
-    """배당락이 이미 지났을 텐데 자료에 없나 — 지난 배당 간격 중앙값으로 다음 배당락을 어림. → (늦음, 어림 날) / 배당 없는 자산은 (False, None)."""
+    """배당락이 이미 지났을 텐데 자료에 없나 — 지난 배당 간격 중앙값(짝수 개면 큰 쪽)으로 다음 배당락을 어림. → (늦음, 어림 날) / 배당 없는 자산은 (False, None)."""
     _, dv = load(t, px)
     ks = sorted(d for d in dv if d <= asof)
     if len(ks) < 3:
         return False, None
-    gaps = sorted((b - a).days for a, b in zip(ks[-5:], ks[-4:]))
+    w = ks[-5:]
+    gaps = sorted((b - a).days for a, b in zip(w, w[1:]))   # 배당 3~4개일 때 자기 자신과 짝지어 간격 0이 되던 것(12/22)
     nxt = ks[-1] + dt.timedelta(days=gaps[len(gaps) // 2])
     if asof >= nxt + dt.timedelta(days=grace):
         return True, nxt
@@ -514,18 +590,13 @@ def div_overdue(t, asof, px=PX, grace=3):
 
 
 def div_check(cfg, s_v2, asof, px=PX, near=2.0):
-    """점검일 배당 반영 확인(네온·자산관리사 스레드 12/22): 판정 경계 가까운 자산(축 200일선·12개월 선 ±2%p, 회전 6·7위 경계 ±2%p,
-    3·4위 들기 경계 ±2%p)의 배당락이 지났을 텐데 자료에 없으면 막음. 경계에서 먼 자산은 적어만 둠."""
+    """점검일 배당 반영 확인(네온·자산관리사 스레드 12/22): 판정 경계 가까운 자산(축 200일선·12개월 선 ±2%p, 회전 유지 경계(6·7위) ±2%p,
+    신규 경계(빈자리를 다투는 두 후보 사이, 유지 확정 자산은 안 봄) ±2%p)의 배당락이 지났을 텐데 자료에 없으면 막음. 경계에서 먼 자산은 적어만 둠."""
     bad, note = [], []
     rows = s_v2.get('순위표') or []
-    kr = cfg['rotation']['keep_rank']['추천']
-    K = cfg['rotation']['slots']['추천']
     sc = {r['자산']: r['점수 %'] for r in rows}
-    cut = []
-    by = {r['순위']: r['점수 %'] for r in rows}
-    for a_, b_ in ((kr, kr + 1), (K, K + 1)):
-        if a_ in by and b_ in by:
-            cut.append((by[a_] + by[b_]) / 2)
+    sc.update({r['자산']: r['점수 %'] for r in s_v2.get('회전') or [] if r.get('점수 %') is not None})
+    eg = s_v2['경계']
     cand = {}
     for t, a in (s_v2.get('축') or {}).items():
         d = [abs(x) for x in (a.get('200일선까지 %'), a.get('12개월−단기채 %p')) if x is not None]
@@ -534,7 +605,8 @@ def div_check(cfg, s_v2, asof, px=PX, near=2.0):
         t = r['자산']
         if t in cand:
             continue
-        cand[t] = t in sc and any(abs(sc[t] - c) < near for c in cut)
+        cuts = [eg['유지']] + ([] if t in eg['유지 확정'] else [eg['신규']])
+        cand[t] = t in sc and any(c is not None and abs(sc[t] - c) < near for c in cuts)
     try:   # 사람이 '이번엔 배당 없음'을 확인한 자산 {티커: 확인한 점검일}
         okd = json.load(open(os.path.join(HUB, 'core', 'criteria', 'div_ok.json'), encoding='utf-8'))
     except Exception:  # noqa: BLE001
@@ -550,7 +622,7 @@ def div_check(cfg, s_v2, asof, px=PX, near=2.0):
         bad.append('배당 반영 확인 중 — 판정 경계 가까운 자산의 배당이 아직 자료에 없음: ' + ' · '.join(late_near)
                    + ' (배당이 정말 없었으면 core/criteria/div_ok.json에 {티커: 점검일}로 적어 풂)')
     if late_far:
-        note.append('배당 자료 늦음(경계에서 멀어 판정엔 영향 없음): ' + ' · '.join(late_far))
+        note.append('배당 자료 늦음(순위 경계에서 멂 — 200일선 자격·BIL은 따로 안 봄): ' + ' · '.join(late_far))
     if not late_near and not late_far:
         note.append('경계 자산 배당 반영 확인')
     return bad, note

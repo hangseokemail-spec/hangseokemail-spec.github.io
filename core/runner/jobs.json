@@ -17396,6 +17396,7 @@
    "commit": {
     "paths": [
      "core/criteria/state.json",
+     "core/criteria/log.jsonl",
      "core/notify/out"
     ],
     "message": "기준판 판정 {kst_date} {kst_hm}(서버 criteria-judge)",

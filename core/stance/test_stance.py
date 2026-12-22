@@ -113,6 +113,24 @@ with tempfile.TemporaryDirectory() as h:
     assert any('680억' in x for x in by['MU']['lines']) and any('약정 80%' in x for x in by['MU']['lines'])
 print('test_stance ok(레이더 묶음)')
 
+# review는 지수 큰 날이 이틀 연속이고 오늘 무효 조건·실적 큰 날이 없을 때만(12/22), 기준판은 그날까지의 것만
+with tempfile.TemporaryDirectory() as h:
+    B_, s_ = {'S&P500': {'chg': 2.6}, '나스닥100': {'chg': None}}, {'S&P500': {'chg': 1.0}}
+    mode = lambda mv, inv=(), big=(): S.open_mode(h, P, D18, mv, inv, big)
+    assert mode(B_) == 'full'                                             # 어제 안 열림
+    put(h, 'core/stance/log/2026-12-17.json', good)
+    put(h, 'core/stance/open/2026-12-17.json', {'moves': s_})
+    assert mode(B_) == 'full'                                             # 어제는 무효 조건으로 열림
+    put(h, 'core/stance/open/2026-12-17.json', {'moves': B_})
+    assert mode(B_) == 'review' and mode(s_) == 'full' and mode(B_, inv=[1]) == 'full' and mode(B_, big=[1]) == 'full'
+    put(h, 'core/stance/open/2026-12-18.json', {'moves': B_})
+    put(h, 'core/stance/open/2026-12-17.json', {'moves': s_})
+    assert mode(B_) == 'full'                                             # 오늘 기록이 이미 있어도 어제 것을 봄
+    k = '포트 v2(원칙 계좌 기준판)'
+    put(h, 'core/criteria/state.json', {'asof': '2026-12-18', 'criteria': 'x', 'v2': {'축': {'SMH': {'단계': '절반'}}, '틀릴 조건': {'①': True, '③': False}}})
+    assert S.ours_of(h, D18)[k]['틀릴 조건 켜짐'] == ['①'] and '확인 못 함' in S.ours_of(h, D17)[k]
+print('test_stance ok(판단 방식·기준판)')
+
 # 결정 마감 + 3시간에 log가 없으면 hq 편지 한 번(12/20 — 12/18 회차 빠짐), 카드는 no_card면 안 냄
 with tempfile.TemporaryDirectory() as h:
     op = {'decide_at': '2026-12-19T09:06+09:00', 'ids': {'gpt': 'x'}}
