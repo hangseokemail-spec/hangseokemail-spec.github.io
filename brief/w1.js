@@ -53,7 +53,7 @@
     let o = document.getElementById('w1-ov');
     if (!o) {
       o = document.createElement('div'); o.id = 'w1-ov'; o.className = 'w1-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
-      o.innerHTML = '<div class="w1-op"><div class="w1-oh"><b class="w1-ot"></b><button class="w1-x" type="button" aria-label="닫기">닫기 ✕</button></div><div class="w1-oc"></div></div>';
+      o.innerHTML = '<div class="w1-op"><div class="w1-oh"><b class="w1-ot"></b><button class="w1-x" type="button" aria-label="닫기">닫기</button></div><div class="w1-oc"></div></div>';
       o.addEventListener('click', ev => { if (ev.target === o || ev.target.closest('.w1-x')) shut(); });
       addEventListener('keydown', ev => { if (ev.key === 'Escape' && o.classList.contains('on')) shut(); });
       addEventListener('hashchange', shut);

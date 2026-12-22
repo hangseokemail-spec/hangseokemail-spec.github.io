@@ -203,3 +203,11 @@
 /* ---------- 모든 탭의 아래 끝을 한 선에(2026-12-22 19:58 "매 페이지의 공간 활용정도를 동일하게"): 화면 바닥에서 23px ---------- */
 @media (min-width:1100px){#v-brief .w1b{min-height:calc(var(--pageh) - 60px)}#v-brief .w1-icol{flex:1 0 auto;display:flex;flex-direction:column}#v-brief .w1-i2{flex:1 0 auto}#v-brief .w1-i2>div{display:flex;flex-direction:column}#v-brief .w1-i2>div>:last-child{flex:1 0 auto;display:grid;align-content:space-between}}
 #v-desk .dk-lead .l1t{margin:2px 0;font-size:14px;line-height:1.5}
+/* ---------- 창을 닫는 단추를 한 모양으로(뮤즈 지적 7) ---------- */
+#bf-chart .x,.dk-pop .x,.w1-x,.po-x{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;line-height:44px;flex:none}
+#bf-chart .x{right:14px;top:12px}
+.dk-pop .bx>.x+*{padding-right:96px}#bf-chart .bx{padding-top:16px}#bf-chart .bx>.x+*{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;margin-top:0;padding-right:92px}
+/* 낱말 풀이 단추로 줄이 시작하면 글자 맞춤이 넣은 줄바꿈이 단추 안에 들어가 빈 줄이 생기던 것 — 줄은 저절로 바뀐다 */
+.term>br.tf-br:first-child{display:none}
+/* 폰의 총평 창: 총평이 먼저, 내일 갈림길은 그 아래 */
+@media (max-width:1099px){.nf-ov:not(.nf-cal) .bx{display:flex;flex-direction:column;gap:0}.nf-ov:not(.nf-cal) .bx>*{flex:none}.nf-ov:not(.nf-cal) .x{float:none;align-self:flex-end;margin-bottom:-44px}.nf-ov:not(.nf-cal) .fk{order:2;border-top:2px solid var(--ink);padding-top:12px}}
