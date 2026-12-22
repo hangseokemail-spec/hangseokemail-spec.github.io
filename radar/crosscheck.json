@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-22T07:35+09:00",
+ "built": "2026-12-22T09:29+09:00",
  "days": 21,
  "n": 13,
  "semi": {
@@ -189,33 +189,6 @@
     "src": "대만 거래소 월매출 공시",
     "unit": "전년 같은 달 대비 %"
    },
-   "cus:854232:CN": {
-    "name": "한국 메모리 수출 중국행",
-    "month": "2026-11",
-    "yoy": 462.7,
-    "kg_yoy": 9.9,
-    "unit_price_yoy": 411.9,
-    "src": "관세청 품목별 국가별 수출",
-    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
-   },
-   "cus:854232:TW": {
-    "name": "한국 메모리 수출 대만행",
-    "month": "2026-11",
-    "yoy": 168.5,
-    "kg_yoy": -6.0,
-    "unit_price_yoy": 185.6,
-    "src": "관세청 품목별 국가별 수출",
-    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
-   },
-   "cus:854232:ALL": {
-    "name": "한국 메모리 수출 전체",
-    "month": "2026-11",
-    "yoy": 296.6,
-    "kg_yoy": 35.7,
-    "unit_price_yoy": 192.3,
-    "src": "관세청 품목별 국가별 수출",
-    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
-   },
    "cus:8542:ALL": {
     "name": "한국 반도체(집적회로) 수출 전체",
     "month": "2026-11",
@@ -231,6 +204,33 @@
     "yoy": 956.3,
     "kg_yoy": 192.8,
     "unit_price_yoy": 260.7,
+    "src": "관세청 품목별 국가별 수출",
+    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
+   },
+   "cus:854232:TW": {
+    "name": "한국 메모리 수출 대만행",
+    "month": "2026-11",
+    "yoy": 168.5,
+    "kg_yoy": -6.0,
+    "unit_price_yoy": 185.6,
+    "src": "관세청 품목별 국가별 수출",
+    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
+   },
+   "cus:854232:CN": {
+    "name": "한국 메모리 수출 중국행",
+    "month": "2026-11",
+    "yoy": 462.7,
+    "kg_yoy": 9.9,
+    "unit_price_yoy": 411.9,
+    "src": "관세청 품목별 국가별 수출",
+    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
+   },
+   "cus:854232:ALL": {
+    "name": "한국 메모리 수출 전체",
+    "month": "2026-11",
+    "yoy": 296.6,
+    "kg_yoy": 35.7,
+    "unit_price_yoy": 192.3,
     "src": "관세청 품목별 국가별 수출",
     "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
    },
@@ -323,7 +323,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-01-27",
       "next_est": true,
-      "rank": 5,
+      "rank": 4,
       "node_name": "클라우드"
      },
      {
@@ -420,7 +420,7 @@
      "fq": "FY2027Q3",
      "next_date": "2027-02-16",
      "next_est": true,
-     "rank": 4,
+     "rank": 5,
      "node_name": "칩"
     },
     {
@@ -780,7 +780,7 @@
       "fq": "FY2026Q4",
       "next_date": "2027-02-11",
       "next_est": true,
-      "rank": 54,
+      "rank": 57,
       "node_name": "장비"
      },
      {
@@ -793,7 +793,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-01-20",
       "next_est": true,
-      "rank": 57,
+      "rank": 59,
       "node_name": "장비"
      },
      {
@@ -806,7 +806,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-01-27",
       "next_est": true,
-      "rank": 74,
+      "rank": 77,
       "node_name": "장비"
      }
     ]
@@ -843,7 +843,7 @@
      "fq": "FY2027Q3",
      "next_date": "2027-02-16",
      "next_est": true,
-     "rank": 4,
+     "rank": 5,
      "rel": "customer",
      "why": "마이크론 콜에서 엔비디아를 고객으로 언급 · 엔비디아 10-K가 마이크론을 공급처로 적음"
     }
@@ -1199,7 +1199,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-01-21",
       "next_est": true,
-      "rank": 30,
+      "rank": 32,
       "node_name": "브랜드"
      },
      {
@@ -1212,7 +1212,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-26",
       "next_est": true,
-      "rank": 31,
+      "rank": 33,
       "node_name": "브랜드"
      },
      {
@@ -1238,7 +1238,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-07",
       "next_est": true,
-      "rank": 77,
+      "rank": 79,
       "node_name": "브랜드"
      }
     ]
@@ -1280,7 +1280,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-02-02",
      "next_est": true,
-     "rank": 67,
+     "rank": 64,
      "node_name": "유통"
     },
     {
@@ -1430,7 +1430,7 @@
       "fq": "FY2027Q3",
       "next_date": "2027-02-16",
       "next_est": true,
-      "rank": 4,
+      "rank": 5,
       "node_name": "칩"
      },
      {
@@ -1482,7 +1482,7 @@
       "fq": "FY2027Q3",
       "next_date": "2027-02-23",
       "next_est": true,
-      "rank": 64,
+      "rank": 66,
       "node_name": "서버"
      },
      {
@@ -1524,7 +1524,7 @@
      "fq": "FY2027Q1",
      "next_date": "2027-01-27",
      "next_est": true,
-     "rank": 5,
+     "rank": 4,
      "node_name": "클라우드"
     },
     {
@@ -1798,9 +1798,8 @@
       "line": "매출 성장 +27%→+12%로 느려짐",
       "call_date": "2026-10-14",
       "fq": "FY2026Q3",
-      "next_date": "2027-01-13",
-      "next_est": true,
-      "rank": 50,
+      "next_date": "2027-01-14",
+      "rank": 53,
       "node_name": "증권"
      },
      {
@@ -1826,7 +1825,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-13",
       "next_est": true,
-      "rank": 84,
+      "rank": 83,
       "node_name": "증권"
      },
      {
@@ -1839,7 +1838,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-14",
       "next_est": true,
-      "rank": 94,
+      "rank": 93,
       "node_name": "증권"
      },
      {
@@ -1877,8 +1876,7 @@
      "line": "매출 성장 +28%→+8.1%로 느려짐 · 전망을 올림(FY2026 4분기 영업비용 약 275억 달러)",
      "call_date": "2026-10-13",
      "fq": "FY2026Q3",
-     "next_date": "2027-01-12",
-     "next_est": true,
+     "next_date": "2027-01-14",
      "rank": 20,
      "node_name": "은행"
     },
@@ -1890,8 +1888,7 @@
      "line": "전망을 올림. 그러나 매출 성장 +19%→+6.7%로 느려짐",
      "call_date": "2026-10-14",
      "fq": "FY2026Q3",
-     "next_date": "2027-01-13",
-     "next_est": true,
+     "next_date": "2027-01-15",
      "rank": 38,
      "node_name": "은행"
     },
@@ -1905,7 +1902,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-26",
      "next_est": true,
-     "rank": 53,
+     "rank": 52,
      "node_name": "은행"
     },
     {
@@ -1916,8 +1913,7 @@
      "line": "매출 성장 +8.6%→+2.0%로 느려짐",
      "call_date": "2026-10-14",
      "fq": "FY2026Q3",
-     "next_date": "2027-01-13",
-     "next_est": true,
+     "next_date": "2027-01-14",
      "rank": 61,
      "node_name": "은행"
     },
@@ -1942,9 +1938,8 @@
      "line": "매출 +7.9% · 전망을 올림 · 전망을 내림(FY2026 연간 미국 카드 대손상각률 약 4%)",
      "call_date": "2026-10-13",
      "fq": "FY2026Q3",
-     "next_date": "2027-01-12",
-     "next_est": true,
-     "rank": 80,
+     "next_date": "2027-01-14",
+     "rank": 81,
      "node_name": "은행"
     }
    ],
@@ -1952,26 +1947,8 @@
    "decide_dates": [
     {
      "date": "2027-01-12",
-     "t": "C",
-     "ko": "씨티",
-     "est": true
-    },
-    {
-     "date": "2027-01-12",
      "t": "GS",
      "ko": "골드만삭스",
-     "est": true
-    },
-    {
-     "date": "2027-01-12",
-     "t": "JPM",
-     "ko": "JP모건",
-     "est": true
-    },
-    {
-     "date": "2027-01-13",
-     "t": "BAC",
-     "ko": "뱅크오브아메리카",
      "est": true
     },
     {
@@ -1981,22 +1958,40 @@
      "est": true
     },
     {
-     "date": "2027-01-13",
-     "t": "MS",
-     "ko": "모건스탠리",
-     "est": true
+     "date": "2027-01-14",
+     "t": "C",
+     "ko": "씨티",
+     "est": null
     },
     {
-     "date": "2027-01-13",
-     "t": "WFC",
-     "ko": "웰스파고",
-     "est": true
+     "date": "2027-01-14",
+     "t": "JPM",
+     "ko": "JP모건",
+     "est": null
+    },
+    {
+     "date": "2027-01-14",
+     "t": "MS",
+     "ko": "모건스탠리",
+     "est": null
     },
     {
      "date": "2027-01-14",
      "t": "SCHW",
      "ko": "슈왑",
      "est": true
+    },
+    {
+     "date": "2027-01-14",
+     "t": "WFC",
+     "ko": "웰스파고",
+     "est": null
+    },
+    {
+     "date": "2027-01-15",
+     "t": "BAC",
+     "ko": "뱅크오브아메리카",
+     "est": null
     }
    ],
    "own_next": "2027-03-04",
@@ -2065,9 +2060,8 @@
       "line": "매출 성장 +27%→+12%로 느려짐",
       "call_date": "2026-10-14",
       "fq": "FY2026Q3",
-      "next_date": "2027-01-13",
-      "next_est": true,
-      "rank": 50,
+      "next_date": "2027-01-14",
+      "rank": 53,
       "node_name": "증권"
      },
      {
@@ -2093,7 +2087,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-13",
       "next_est": true,
-      "rank": 84,
+      "rank": 83,
       "node_name": "증권"
      },
      {
@@ -2106,7 +2100,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-14",
       "next_est": true,
-      "rank": 94,
+      "rank": 93,
       "node_name": "증권"
      },
      {
@@ -2144,8 +2138,7 @@
      "line": "매출 성장 +28%→+8.1%로 느려짐 · 전망을 올림(FY2026 4분기 영업비용 약 275억 달러)",
      "call_date": "2026-10-13",
      "fq": "FY2026Q3",
-     "next_date": "2027-01-12",
-     "next_est": true,
+     "next_date": "2027-01-14",
      "rank": 20,
      "node_name": "은행"
     },
@@ -2157,8 +2150,7 @@
      "line": "전망을 올림. 그러나 매출 성장 +19%→+6.7%로 느려짐",
      "call_date": "2026-10-14",
      "fq": "FY2026Q3",
-     "next_date": "2027-01-13",
-     "next_est": true,
+     "next_date": "2027-01-15",
      "rank": 38,
      "node_name": "은행"
     },
@@ -2172,7 +2164,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-26",
      "next_est": true,
-     "rank": 53,
+     "rank": 52,
      "node_name": "은행"
     },
     {
@@ -2196,8 +2188,7 @@
      "line": "매출 성장 +8.6%→+2.0%로 느려짐",
      "call_date": "2026-10-14",
      "fq": "FY2026Q3",
-     "next_date": "2027-01-13",
-     "next_est": true,
+     "next_date": "2027-01-14",
      "rank": 61,
      "node_name": "은행"
     },
@@ -2224,40 +2215,40 @@
      "est": true
     },
     {
-     "date": "2027-01-12",
-     "t": "JPM",
-     "ko": "JP모건",
-     "est": true
-    },
-    {
-     "date": "2027-01-13",
-     "t": "BAC",
-     "ko": "뱅크오브아메리카",
-     "est": true
-    },
-    {
      "date": "2027-01-13",
      "t": "BLK",
      "ko": "블랙록",
      "est": true
     },
     {
-     "date": "2027-01-13",
-     "t": "MS",
-     "ko": "모건스탠리",
-     "est": true
+     "date": "2027-01-14",
+     "t": "JPM",
+     "ko": "JP모건",
+     "est": null
     },
     {
-     "date": "2027-01-13",
-     "t": "WFC",
-     "ko": "웰스파고",
-     "est": true
+     "date": "2027-01-14",
+     "t": "MS",
+     "ko": "모건스탠리",
+     "est": null
     },
     {
      "date": "2027-01-14",
      "t": "SCHW",
      "ko": "슈왑",
      "est": true
+    },
+    {
+     "date": "2027-01-14",
+     "t": "WFC",
+     "ko": "웰스파고",
+     "est": null
+    },
+    {
+     "date": "2027-01-15",
+     "t": "BAC",
+     "ko": "뱅크오브아메리카",
+     "est": null
     },
     {
      "date": "2027-01-21",
@@ -2332,7 +2323,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-02-17",
       "next_est": true,
-      "rank": 32,
+      "rank": 30,
       "node_name": "데이터"
      },
      {
@@ -2345,7 +2336,7 @@
       "fq": "FY2027Q3",
       "next_date": "2027-02-22",
       "next_est": true,
-      "rank": 49,
+      "rank": 51,
       "node_name": "데이터"
      },
      {
@@ -2398,7 +2389,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-20",
      "next_est": true,
-     "rank": 51,
+     "rank": 50,
      "node_name": "업무앱"
     },
     {
@@ -2580,7 +2571,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-20",
       "next_est": true,
-      "rank": 51,
+      "rank": 50,
       "node_name": "업무앱"
      },
      {
@@ -2606,7 +2597,7 @@
       "fq": "FY2026Q4",
       "next_date": "2027-02-03",
       "next_est": true,
-      "rank": 82,
+      "rank": 86,
       "node_name": "기기"
      },
      {
@@ -2638,7 +2629,7 @@
      "fq": "FY2027Q1",
      "next_date": "2027-02-17",
      "next_est": true,
-     "rank": 32,
+     "rank": 30,
      "node_name": "데이터"
     },
     {
@@ -2651,7 +2642,7 @@
      "fq": "FY2027Q3",
      "next_date": "2027-02-22",
      "next_est": true,
-     "rank": 49,
+     "rank": 51,
      "node_name": "데이터"
     },
     {
@@ -2797,7 +2788,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-20",
       "next_est": true,
-      "rank": 51,
+      "rank": 50,
       "node_name": "업무앱"
      },
      {
@@ -2823,7 +2814,7 @@
       "fq": "FY2026Q4",
       "next_date": "2027-02-03",
       "next_est": true,
-      "rank": 82,
+      "rank": 86,
       "node_name": "기기"
      },
      {
@@ -2855,7 +2846,7 @@
      "fq": "FY2027Q1",
      "next_date": "2027-02-17",
      "next_est": true,
-     "rank": 32,
+     "rank": 30,
      "node_name": "데이터"
     },
     {
@@ -2868,7 +2859,7 @@
      "fq": "FY2027Q3",
      "next_date": "2027-02-22",
      "next_est": true,
-     "rank": 49,
+     "rank": 51,
      "node_name": "데이터"
     },
     {
@@ -3031,7 +3022,7 @@
       "fq": "FY2026Q4",
       "next_date": "2027-02-11",
       "next_est": true,
-      "rank": 54,
+      "rank": 57,
       "node_name": "장비"
      },
      {
@@ -3044,7 +3035,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-01-20",
       "next_est": true,
-      "rank": 57,
+      "rank": 59,
       "node_name": "장비"
      },
      {
@@ -3057,7 +3048,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-01-27",
       "next_est": true,
-      "rank": 74,
+      "rank": 77,
       "node_name": "장비"
      }
     ]
@@ -3099,7 +3090,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-27",
      "next_est": true,
-     "rank": 76,
+     "rank": 74,
      "node_name": "연결"
     },
     {
@@ -3422,7 +3413,7 @@
       "fq": "FY2026Q4",
       "next_date": "2027-02-11",
       "next_est": true,
-      "rank": 54,
+      "rank": 57,
       "node_name": "장비"
      },
      {
@@ -3435,7 +3426,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-01-20",
       "next_est": true,
-      "rank": 57,
+      "rank": 59,
       "node_name": "장비"
      },
      {
@@ -3448,7 +3439,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-01-27",
       "next_est": true,
-      "rank": 74,
+      "rank": 77,
       "node_name": "장비"
      }
     ]
@@ -3490,7 +3481,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-27",
      "next_est": true,
-     "rank": 76,
+     "rank": 74,
      "node_name": "연결"
     },
     {
@@ -3842,7 +3833,7 @@
       "fq": "FY2026Q4",
       "next_date": "2027-02-11",
       "next_est": true,
-      "rank": 54,
+      "rank": 57,
       "node_name": "장비"
      },
      {
@@ -3855,7 +3846,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-01-20",
       "next_est": true,
-      "rank": 57,
+      "rank": 59,
       "node_name": "장비"
      },
      {
@@ -3868,7 +3859,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-01-27",
       "next_est": true,
-      "rank": 74,
+      "rank": 77,
       "node_name": "장비"
      }
     ]
@@ -3922,7 +3913,7 @@
      "fq": "FY2027Q3",
      "next_date": "2027-02-16",
      "next_est": true,
-     "rank": 4,
+     "rank": 5,
      "rel": "partner",
      "why": "넷앱 콜에서 엔비디아를 협력사로 언급 · 넷앱 10-K가 엔비디아를 협력사로 적음"
     },
@@ -3950,7 +3941,7 @@
      "fq": "FY2027Q1",
      "next_date": "2027-01-27",
      "next_est": true,
-     "rank": 5,
+     "rank": 4,
      "rel": "partner",
      "why": "넷앱 10-K가 마이크로소프트를 협력사로 적음"
     }
@@ -4198,7 +4189,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-02-17",
       "next_est": true,
-      "rank": 32,
+      "rank": 30,
       "node_name": "데이터"
      },
      {
@@ -4211,7 +4202,7 @@
       "fq": "FY2027Q3",
       "next_date": "2027-02-22",
       "next_est": true,
-      "rank": 49,
+      "rank": 51,
       "node_name": "데이터"
      },
      {
@@ -4264,7 +4255,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-20",
      "next_est": true,
-     "rank": 51,
+     "rank": 50,
      "node_name": "업무앱"
     },
     {
