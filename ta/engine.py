@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -334,7 +335,7 @@ def compact(o):
 
 def build(out, tickers):
     os.makedirs(os.path.join(out, 't'), exist_ok=True)
-    D.POOL_ONLY = True
+    D.POOL_ONLY, t0 = True, time.time()
     done, bad = {}, {}
     for t in tickers:
         try:
@@ -374,7 +375,8 @@ def build(out, tickers):
     except Exception as e:                        # 장중 재료가 없으면 화면은 종가 그대로 보인다
         print(f'장중 재료 실패: {e!r}', file=sys.stderr)
     keep_log(asof, idx)
-    challengers(out)
+    print(f'판정 {time.time() - t0:.0f}초', file=sys.stderr)
+    challengers(out, asof)
     print(f'{len(idx)}종목 저장, {len(bad)}종목 제외, 기준일 {asof}', file=sys.stderr)
 
 
@@ -500,15 +502,23 @@ def keep_log(asof, idx):
         f.writelines(sorted(old + [json.dumps(row, separators=(',', ':')) + '\n'], key=lambda x: json.loads(x)['d']))
 
 
-def challengers(out):
+def challengers(out, asof):
     """떨어진 도전자도 날마다 점수를 남겨 앞날의 기록으로 다시 겨룬다(evo/live.py). numpy가 필요해 따로 돌리고, 실패해도 본 판정은 그대로 나간다."""
-    for name, cmd in (('도전자', ['evo', 'live.py']), ('열 규칙', ['trend', 'live.py'])):
+    for name, cmd, log in (('도전자', ['evo', 'live.py'], 'challenger'), ('열 규칙', ['trend', 'live.py'], 'team')):
+        try:
+            with open(os.path.join(HERE, 'log', f'{log}-{asof[:4]}.jsonl'), encoding='utf-8') as f:
+                if any(json.loads(x)['d'] == asof for x in f):   # 하루 두 번 도니 그날 것이 있으면 다시 돌지 않는다
+                    continue
+        except (OSError, ValueError, KeyError):
+            pass
+        t0 = time.time()
         try:
             r = subprocess.run([sys.executable, os.path.join(HERE, *cmd), *(['--out', out] if cmd[0] == 'trend' else [])], capture_output=True, text=True, timeout=240)
             if r.returncode:
                 print(f'{name} 기록 실패: ' + r.stderr.strip()[-300:], file=sys.stderr)
         except (OSError, subprocess.TimeoutExpired) as e:
             print(f'{name} 기록 실패: {e!r}', file=sys.stderr)
+        print(f'{name} {time.time() - t0:.0f}초', file=sys.stderr)
 
 
 def universe():
