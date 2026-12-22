@@ -37,5 +37,6 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 페이블2",
- "rebuild": null
+ "rebuild": null,
+ "facts_fix": "2026-12-23 facts/대조.md대로 고침: '그날 밤'과 '미로'를 빼고 '뒤이어 든 잠에서'로, '옮겨 적는다'를 '옮겨 적는다고 본다'로"
 }

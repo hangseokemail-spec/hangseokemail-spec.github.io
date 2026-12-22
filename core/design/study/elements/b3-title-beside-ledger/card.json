@@ -35,5 +35,6 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 오퍼스1",
- "rebuild": null
+ "rebuild": null,
+ "facts_fix": "2026-12-23 facts/대조.md대로 고침: 33조와 44조가 영업외손익과 법인세를 합친 값임을 문장에 넣음"
 }

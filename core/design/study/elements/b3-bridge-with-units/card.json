@@ -40,5 +40,6 @@
  "rebuild": null,
  "merged_from": [
   "b2-bridge-why"
- ]
+ ],
+ "facts_fix": "2026-12-23 facts/대조.md대로 고침: 6월 말 숫자의 출처를 '거꾸로 계산'에서 2분기 보도자료로 바로잡음. 값은 그대로"
 }

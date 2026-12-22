@@ -35,5 +35,6 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 오퍼스3",
- "rebuild": null
+ "rebuild": null,
+ "facts_fix": "2026-12-23 facts/대조.md대로 고침: 깊은 잠의 0.5~2번, 100~200㎶에 '옛 4단계 기준'을 적음"
 }
