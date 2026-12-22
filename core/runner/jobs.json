@@ -14214,12 +14214,16 @@
    "priority": 7,
    "cron": [
     "42 5 * * 2-6",
-    "47 5 * * 2-6"
+    "47 5 * * 2-6",
+    "50 5 * * 2-6"
    ],
-   "late_ok_min": 10,
+   "late_ok_min": 13,
+   "starve_min": 1200,
+   "starve_why": "12/22 05:30~05:55 nd-collect가 큰 자리를 쥔 사이 칸이 사라짐. 자리는 줄이 아니라 mem_mb로 갈리므로 quick 줄로 옮긴 것만으로는 안 막혔다. 어제 뒤 첫 칸이면 맨 앞(1200분). 못 돌면 watchdog이 miss_alert로 알림",
+   "miss_alert": true,
    "nice": 5,
-   "mem_mb": 150,
-   "mem_src": "추정(그날 am 카드 수십~백여 장 × 시세 풀 축 ETF·사건 장부 33일·카드 이력 14일 — brain-preempt와 같은 읽기)",
+   "mem_mb": 80,
+   "mem_src": "잼 — 12/10~12/19 실행 기록 최고 66MB(예전 150은 추정). 100 아래라 작은 자리에서도 돈다",
    "timeout_min": 4,
    "skip_if": "test ! -s \"digest/day/$(TZ=Asia/Seoul date +%F)/am.json\"",
    "checkouts": [
@@ -14254,9 +14258,12 @@
     "48 5 * * 2-6"
    ],
    "late_ok_min": 40,
+   "starve_min": 1200,
+   "starve_why": "brain-imp와 같음(12/22 04:42~04:57 nd-telegram이 큰 자리를 쥠)",
+   "miss_alert": true,
    "nice": 10,
-   "mem_mb": 120,
-   "mem_src": "추정(지난 365일 카드 약 2만 장 단서 겹침 — 클라우드 시험 3초)",
+   "mem_mb": 80,
+   "mem_src": "잼 — 12/10~12/19 실행 기록 최고 68MB(예전 120은 추정). 100 아래라 작은 자리에서도 돈다",
    "timeout_min": 5,
    "checkouts": [
     {
