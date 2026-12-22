@@ -140,7 +140,7 @@ for i, (n, v) in enumerate(steps):
     else: base.append(jo(min(cur, cur + v))); bar.append(jo(abs(v))); cur += v
     lv.append(jo(cur))
 assert abs(lv[4] - jo(NI[4])) < 1e-9
-c = chart(z, X.COLUMN_STACKED, [n for n, _ in steps], [('받침', base), ('금액', bar), ('이름표', [14]*6)], 0, 95, 38, '83.3조에서 평가손실 22.9, 외환 손실 11.6, 법인세 등 10.9가 빠지고 1.9가 더해져 39.8조가 되는 다리', overlap=100, fit=True)
+c = chart(z, X.COLUMN_STACKED, [n for n, _ in steps], [('받침', base), ('금액', bar), ('이름표', [14]*6)], 0, 101, 38, '83.3조에서 평가손실 22.9, 외환 손실 11.6, 법인세 등 10.9가 빠지고 1.9가 더해져 39.8조가 되는 다리', overlap=100, fit=True)
 b, m, t = c.plots[0].series
 for s in (b, t): s.format.fill.background(); s.format.line.fill.background()
 for i, col in enumerate(('a1', 'a2', 'a2', 'a3', 'a2', 'a1')): fill(m.points[i], col)
@@ -148,7 +148,7 @@ for i, (n, v) in enumerate(steps):
     dl = t.points[i].data_label; dl.position = LP.INSIDE_BASE; words = f1(v) if i in (0, 5) else ('+' if v > 0 else '−') + f1(abs(v))
     dl.font.size = Pt(28 if i in (0, 1, 5) else 22); dl.font.bold = True; paint(dl.font.color, 'a2' if i == 1 else 'ink')
     dl._dLbl.find(qn('c:idx')).addnext(parse_xml(f'<c:numFmt xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" formatCode="&quot;{words}&quot;" sourceLinked="0"/>'))      # 이름표 막대의 값 대신 보일 글
-W, bw = 864 / 6, 864 / 6 / 1.38; yy = lambda v: 108 + 286 * (1 - v / 95)
+W, bw = 864 / 6, 864 / 6 / 1.38; yy = lambda v: 108 + 286 * (1 - v / 101)
 for i in range(5): line(z, f'이음선 {i+1}', 48 + W*i + (W+bw)/2, yy(lv[i]), 48 + W*(i+1) + (W-bw)/2, yy(lv[i]), 'soft', 1, dash='dash')
 who = ['회사 발표', '비즈워치 보도', '비즈워치 보도', '계산', '계산', '회사 발표']
 table(z, '항목과 근거', 48, 398, [144]*6, [[C(n, size=16, bold=True, line=0) for n, _ in steps], [C(w, size=14, color='soft', line=0) for w in who]], [44, 28], '막대마다 항목 이름과 숫자의 출처', ph=False)

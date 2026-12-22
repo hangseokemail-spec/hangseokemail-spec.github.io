@@ -3,11 +3,11 @@ import math, random
 from bones import *
 from pptx.chart.data import XyChartData, CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE as X, XL_LABEL_POSITION as LP
-B = lambda x, y, w, h, i=12: ('본문', 'body', i, x, y, w, h, 15, False, '본문', 'tx1')
+B = lambda x, y, w, h, i=12: ('본문', 'body', i, x, y, w, h, 16.5, False, '본문', 'tx1')
 ST = lambda x, y, w: ('확인된 정도', 'body', 11, x, y, w, 20, 13, True, '얼마나 확인됐나', 'accent1')
 SR = ('출처', 'body', 13, 54, 902, 560, 32, 10.5, False, '출처', 'tx2')
 D = Deck({'dk1': '1B1D1C', 'lt1': 'FFFFFF', 'dk2': '666C69', 'lt2': 'E6EBE8', 'accent1': '0A6A4C', 'accent2': 'C23B22', 'accent3': '8FB8A6', 'accent4': 'B4BBB7'}, {
- '첫 쪽': [('제목', 'title', 0, 54, 54, 612, 200, 54, True, '글 전체의 답'), B(54, 470, 400, 170), SR],
+ '첫 쪽': [('제목', 'title', 0, 54, 54, 612, 200, 54, True, '글 전체의 답'), B(54, 474, 396, 250), SR],
  '근거와 차트': [('제목', 'title', 0, 54, 54, 612, 84, 32, True, '주장'), ST(54, 146, 612), B(54, 186, 380, 300), SR],
  '차트 먼저': [('제목', 'title', 0, 54, 480, 612, 84, 32, True, '주장'), ST(54, 572, 612), B(54, 612, 294, 270), B(372, 612, 294, 270, 14), SR],
  '넓은 그림': [('제목', 'title', 0, 54, 54, 500, 124, 32, True, '주장'), ST(54, 186, 612), B(54, 650, 400, 230), SR],
@@ -23,17 +23,17 @@ def base(c, sz=13):
     c.has_legend = False; c.has_title = False; c.font.size = Pt(sz); c.font.name = 'Pretendard'; paint(c.font.color, 'ink')
 
 # ── 1
-z = D.slide('첫 쪽', {0: '잠든 뇌는\n낮의 기억을\n되풀이해 굳힌다', 12: ['낮에 겪은 일은 뇌의 두 곳, 해마와 겉질에 함께 적힌다. 깊은 잠이 들면 해마가 그 일을 짧게 되풀이하고, 느린 물결과 방추파와 잔물결이 겹치는 순간에 기억이 겉질에 자리 잡는다고 본다.', '되풀이와 겹침은 직접 잰 것이다. 자리를 잡는다는 부분은 가장 널리 쓰이는 설명이고, 아직 다투는 대목도 있다. 이 글은 둘을 갈라서 적었다.'], 13: '2026년 12월 22일에 확인한 논문 초록과 전문을 바탕으로 썼다. 가운데 물결은 느린 물결을 본뜬 그림이다.'},
+z = D.slide('첫 쪽', {0: '잠든 뇌는\n낮의 기억을\n되풀이해 굳힌다', 12: ['낮에 겪은 일은 뇌의 두 곳, 해마와 겉질에 함께 적힌다. 깊은 잠이 들면 해마가 그 일을 짧게 되풀이하고, 느린 물결과 방추파와 잔물결이 겹치는 순간에 기억이 겉질에 자리 잡는다고 본다.', '되풀이는 쥐에서, 겹침은 사람에게서 직접 잰 것이다. 자리를 잡는다는 부분은 가장 널리 쓰이는 설명이고, 아직 다투는 대목도 있다. 이 글은 둘을 갈라서 적었다.'], 13: '2026년 12월 22일에 확인한 논문 초록과 전문을 바탕으로 썼다. 가운데 물결은 느린 물결을 본뜬 그림이다.'},
  '혼자 읽는 자료라 발표하지 않는다. 메일로 보낼 때는 첫 쪽 두 문단을 본문에 옮겨 적는다.')
 f = lambda x: 352 - 62*math.sin(x/720*2*math.pi*2.25 + .6) - 16*math.sin(x/720*2*math.pi*5 + 1)
 top = [(i*4, f(i*4)) for i in range(181)]
 poly(z, '느린 물결', top + [(720, 442), (0, 442)], 'a1', None, alt='쪽을 가로지르는 느린 물결')
 sp = [(300 + i*.5, f(300+i*.5) - 0 + 13*math.sin(i*.5/5.2)*math.sin(math.pi*i/240)) for i in range(241)]
-for i, (q, p) in enumerate([('얼마나 덜 잊나', 2), ('밤은 어떻게 흘러가나', 3), ('무엇이 되풀이되나', 4), ('언제 굳는다고 보나', 5), ('어떻게 확인했나', 6), ('무엇이 아직 모르는 일인가', 7), ('무엇을 하면 되나', 8)]):
-    y = 474 + i*42
-    line(z, f'차례 줄 {p}', 486, y+34, 666, y+34, 'pale', 1)
-    t = text(z, f'차례 {p}', 486, y+6, 158, 24, q, 13); text(z, f'차례 쪽 {p}', 640, y+6, 26, 24, str(p), 13, 'a1', True, AL.RIGHT)
-text(z, '한 줄 당부', 54, 722, 400, 60, [[('쪽마다 제목 아래 초록 글씨는 ', {}), ('그 주장이 얼마나 확인됐는지', {'bold': True, 'color': 'a1'}), ('를 뜻한다. 바쁘면 제목과 초록 글씨만 읽어도 된다.', {})]], 13, 'soft', sp=1.4)
+for i, (q, p) in enumerate([('얼마나 덜 잊나', 2), ('밤은 어떻게 흘러가나', 3), ('무엇이 되풀이되나', 4), ('언제 굳는다고 보나', 5), ('어떻게 확인했나', 6), ('아직 모르는 것은', 7), ('무엇을 하면 되나', 8)]):
+    y = 470 + i*52
+    line(z, f'차례 줄 {p}', 486, y+40, 666, y+40, 'pale', 1)
+    t = text(z, f'차례 {p}', 486, y+6, 158, 24, q, 14.5); text(z, f'차례 쪽 {p}', 640, y+6, 26, 24, str(p), 14.5, 'a1', True, AL.RIGHT)
+text(z, '한 줄 당부', 54, 790, 400, 60, [[('2~6쪽의 작은 초록 글씨는 ', {}), ('그 주장이 얼마나 확인됐는지', {'bold': True, 'color': 'a1'}), ('를 뜻한다. 바쁘면 제목과 초록 글씨만 읽어도 된다.', {})]], 13, 'soft', sp=1.4)
 
 # ── 2
 z = D.slide('근거와 차트', {0: '자고 나면 덜 잊는다.\n다만 차이는 보통이거나 작다', 11: '사람에게서 되풀이해 확인됐다', 12: ['같은 시간을 깨어서 보낸 사람보다 자고 난 사람이 덜 잊는다. 논문 177편을 모은 분석에서 그 차이는 0.44였다. 좋은 결과가 더 잘 발표되는 치우침을 바로잡자 0.28로 줄었다.', '밤을 새운 쪽도 따로 분석됐다. 배운 뒤에 새우면 배운 것을 지키는 힘이 0.28만큼, 배우기 전에 새우면 새로 외우는 힘이 0.62만큼 떨어졌다. 시험 전날의 밤샘은 다음 날 배울 것까지 깎아 먹는 셈이다.'], 13: 'Berres·Erdfelder 2021, Newbury 외 2021(배운 뒤 1,616명, 배우기 전 927명), 모두 Psychological Bulletin. 가로 선은 95% 범위. Newbury의 저자들도 발표 치우침이 있고 표본이 작다고 적었다.'},
@@ -86,7 +86,7 @@ note(z, 654, '해마', '귀 안쪽 깊은 곳에 있는 굽은 부분. 새 일�
 note(z, 756, '겉질', '뇌의 바깥층. 천천히 배우고 오래 맡는다. 낮에도 해마와 함께 적는다.', 490, 176)
 
 # ── 5 세 물결
-z = D.slide('세 줄', {0: '굳는 순간은 세 물결이 겹칠 때다', 12: '느린 물결의 오르막에 방추파가 올라타고, 방추파의 골마다 해마의 잔물결이 들어간다. 이때 기억이 겉질에 자리 잡는다고 본다. 세로로 옅게 칠한 때가 그 순간이다.', 11: '겹침은 사람의 뇌 안에서 쟀다. 그때 기억이 옮겨 간다는 것은 저자도 가설이라고 적었다', 13: 'Staresina 외 2015, Nature Neuroscience(뇌전증 환자 12명). 방추파: Purcell 외 2017(11,630명). 파형은 빠르기만 맞춘 모식도이고 높이는 견줄 수 없다.'},
+z = D.slide('세 줄', {0: '세 물결이 겹칠 때 굳는다고 본다', 12: '느린 물결의 오르막에 방추파가 올라타고, 방추파의 골마다 해마의 잔물결이 들어간다. 이때 기억이 겉질에 자리 잡는다고 본다. 세로로 옅게 칠한 때가 그 순간이다.', 11: '겹침은 사람의 뇌 안에서 쟀다. 그때 기억이 옮겨 간다는 것은 저자도 가설이라고 적었다', 13: 'Staresina 외 2015, Nature Neuroscience(뇌전증 환자 12명). 방추파: Purcell 외 2017(11,630명). 파형은 빠르기만 맞춘 모식도이고 높이는 견줄 수 없다.'},
  '방추파의 빠르기는 논문마다 경계가 달라 10~16Hz 안에서 흔들린다. 오르막에 맞는 것은 빠른 방추파뿐이다(Mölle 외 2011).')
 T = 2.4; so = lambda t: -math.cos(2*math.pi*.75*t); c0 = (.36, 1.69)
 def env(t, w=.30): return sum(math.exp(-((t-a-.18)/w*2)**2) for a in c0)
@@ -121,8 +121,8 @@ for i, r in enumerate(rows):
         else: q.fill.background()
         pr = q._tc.get_or_add_tcPr(); k = 0
         for side in ('lnL', 'lnR', 'lnT', 'lnB'):
-            on = side == 'lnB' and i < 4; pr.insert(k, parse_xml(f'<a:{side} {NS} w="{9525 if i else 19050}">' + (f'<a:solidFill><a:schemeClr val="{"tx1" if i == 0 else "accent4"}"/></a:solidFill>' if on else '<a:noFill/>') + f'</a:{side}>')); k += 1
-text(z, '맺음', 54, 740, 612, 130, ['사람 실험이 특히 중요하다. 냄새는 기억을 새로 가르치지 않는다. 배울 때의 단서를 다시 건넸을 뿐인데, 깊은 잠이라는 때를 맞췄을 때만 효과가 있었다.', '다만 좋아진 것은 단어나 위치처럼 해마가 맡는 기억이었다. 손에 익히는 기술 같은 기억은 달라지지 않았다.'], 15, 'ink', sp=1.4)
+            on = (side == 'lnB' and i < 4) or last; pr.insert(k, parse_xml(f'<a:{side} {NS} w="{9525 if i else 19050}">' + (f'<a:solidFill><a:schemeClr val="{"tx1" if i == 0 else "accent1" if last else "accent4"}"/></a:solidFill>' if on else '<a:noFill/>') + f'</a:{side}>')); k += 1
+text(z, '맺음', 54, 740, 612, 130, ['사람 실험이 특히 중요하다. 냄새는 기억을 새로 가르치지 않는다. 배울 때의 단서를 다시 건넸을 뿐인데, 깊은 잠이라는 때를 맞췄을 때만 효과가 있었다.', '다만 좋아진 것은 해마가 맡는, 말로 떠올릴 수 있는 기억이었다. 손에 익히는 기술 같은 기억은 달라지지 않았다.'], 15, 'ink', sp=1.4)
 
 # ── 7 마주 보기
 z = D.slide('마주 보기', {0: '아직 결론이 나지 않은 세 가지', 12: '교과서처럼 매끈한 이야기에도 어긋나는 결과가 있다. 왼쪽만 읽으면 과장하게 되고, 오른쪽만 읽으면 앞 쪽의 실험을 놓친다.', 13: '1: Marshall 외 2006, Ngo 외 2013, Henin 외 2019. 2: Helfrich 외 2018, Ackermann 외 2015. 3: Feld·Diekelmann 2015, de Vivo 외 2017, Klinzing 외 2019.'},
@@ -147,4 +147,8 @@ for x, h, col, L in ((54, '해도 되는 말', 'a1', ['자고 나면 덜 잊는�
 text(z, '자료 이름', 54, 612, 612, 24, '더 읽을 자료', 15, 'ink', True)
 text(z, '자료 1', 54, 642, 294, 260, [[('처음 읽는다면', {'bold': True, 'color': 'ink'})], 'Feld·Diekelmann 2015, Frontiers in Psychology. 전문이 무료로 열려 있다.', 'Klinzing 외 2019, Nature Neuroscience. 되풀이와 시냅스 축소를 함께 다룬 종설.', [('반대쪽을 읽는다면', {'bold': True, 'color': 'ink'})], 'Cordi·Rasch 2021, Current Opinion in Neurobiology. 잠의 효과가 생각보다 작고 과제에 따라 다르다고 본다.'], 13, 'soft', sp=1.4)
 text(z, '자료 2', 372, 642, 294, 260, [[('숫자를 확인한다면', {'bold': True, 'color': 'ink'})], 'Berres·Erdfelder 2021, Psychological Bulletin. 논문 177편을 모은 분석.', 'Newbury 외 2021, Psychological Bulletin. 밤샘 연구를 모은 분석.', 'Cajochen 외 2024, Sleep Health. 잠의 주기 6,064개를 쟀다.', [('원본은 열지 못한 것', {'bold': True, 'color': 'ink'})], 'Jenkins·Dallenbach 1924. 잠과 망각을 처음 견준 연구로 꼽히지만 다른 논문을 거쳐 읽었다.'], 13, 'soft', sp=1.4)
+for z in D.p.slides:
+    for b in z.shapes:
+        if b.has_text_frame and b.name.startswith(('본문', '맺음', '자료 ')):
+            for q in b.text_frame.paragraphs[1:]: q.space_before = Pt(4 if b.name.startswith('자료') else 9)
 D.save('deck.pptx')

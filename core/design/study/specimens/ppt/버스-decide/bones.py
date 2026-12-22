@@ -204,6 +204,7 @@ def table(z, name, x, y, widths, heights, rows, size=11, rule='pale', aligns=Non
     for i, r in enumerate(rows):
         for j, v in enumerate(r):
             c = t.cell(i, j); c.margin_left = E(0 if j == 0 else 6); c.margin_right = E(6); c.margin_top = c.margin_bottom = E(1); c.vertical_anchor = AN.MIDDLE
+            if v is None: continue
             rich(c.text_frame, v if v != '' else ' ', size, 'ink', None, (aligns or [AL.LEFT] * len(widths))[j], 1.15)
             for side in ('T', 'B'):
                 if side == 'T' and i: continue
