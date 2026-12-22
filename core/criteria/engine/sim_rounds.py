@@ -127,16 +127,38 @@ def main():
         make_px(b + '/px', '2026-12-23')
         run(b + '/px', '2026-12-24T06:55', out, nd)
         run(b + '/px', '2026-12-25T06:55', out, nd)
+        assert sheets(nd) == [], '미국 동부 18:00 전에는 자료 늦음을 알리지 않고 기다림'
+        run(b + '/px', '2026-12-25T08:10', out, nd)
         sh = sheets(nd)
         assert len(sh) == 1 and '확인 중' in sh[0] and '사고팔지 마세요' in sh[0] and '[바꿈]' not in sh[0] and '[축]' not in sh[0], sh
         s = json.load(open(out))
         assert s['주문'] == [] and s.get('확인 중'), s.get('확인 중')
-        run(b + '/px', '2026-12-25T07:20', out, nd)
+        run(b + '/px', '2026-12-25T08:40', out, nd)
         assert len(sheets(nd)) == 1, '같은 까닭 확인 중은 한 번만'
         make_px(b + '/px', '2026-12-24')
-        run(b + '/px', '2026-12-25T07:40', out, nd)
+        run(b + '/px', '2026-12-25T09:20', out, nd)
         sh = sheets(nd)
         assert len(sh) == 2 and sh[1].startswith('[전환]') and '확인 중' not in sh[1], sh[-1]
+
+    def next_day_late():
+        # 표를 보낸 뒤 다음 거래일(12/28) 종가가 늦은 화요일 아침 — 지난 점검일을 다시 막지 않음(오퍼스 1 재현). 기준 판이 어긋나면 그래도 막음
+        b, out, nd = fresh('nextlate', start)
+        make_px(b + '/px', '2026-12-24')
+        run(b + '/px', '2026-12-25T06:55', out, nd)
+        for t in ('2026-12-29T06:55', '2026-12-29T08:10', '2026-12-29T12:00'):
+            run(b + '/px', t, out, nd)
+        s = json.load(open(out))
+        assert len(sheets(nd)) == 1 and not s.get('확인 중') and s['보낸 점검일']['asof'] == '2026-12-24', sheets(nd)[-1]
+        s['기준 판']['판']['held'] = ['XLE', 'XLP', 'USMV']; json.dump(s, open(out, 'w'), ensure_ascii=False)
+        run(b + '/px', '2026-12-29T12:30', out, nd)
+        assert '확인 중' in sheets(nd)[-1] and '점검일에 알린 판' in sheets(nd)[-1], '기준 판 대조는 계속'
+
+    def before_first_check():
+        # 지금(12/22 아침) 장면: v2 첫 판(12/18, 전환 대기)에서 12/21 종가가 늦음 — 아무것도 안 나감
+        b, out, nd = fresh('firstlate', start)
+        for t in ('2026-12-22T06:55', '2026-12-22T09:30'):
+            run(PX, t, out, nd)
+        assert sheets(nd) == [] and json.load(open(out)).get('전환 대기'), sheets(nd)
 
     def missing_one():
         b, out, nd = fresh('miss', start)
@@ -315,7 +337,7 @@ def main():
         sh = sheets(nd)
         assert len(sh) == 1 and '배당 반영 확인 중' in sh[0] and '[전환]' not in sh[0], sh
 
-    scenes = [('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
+    scenes = [('다음 거래일 자료 늦음 → 지난 점검일을 다시 막지 않음', next_day_late), ('첫 점검일 전 자료 늦음 → 조용', before_first_check), ('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
                  ('기준 판과 어긋남 → 확인 중 → 사람 확인 뒤 그 점검일 전환표', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
                  ('한 자산 종가 빠짐 → 확인 중', missing_one), ('하루 50% 튐 → 확인 중', jump), ('장중·조기 마감 직후는 확정 전', intraday),
                  ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음·새 잔고면 다시', ledger_tables)]

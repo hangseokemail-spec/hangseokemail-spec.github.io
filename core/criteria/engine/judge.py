@@ -605,7 +605,7 @@ def main():
     if now.tzinfo is None:
         now = now.replace(tzinfo=KST)
     cur_doc = json.load(open(a.cur, encoding='utf-8'))
-    hold = None
+    hold, past = None, False
     if cur_doc.get('portfolio_v2'):
         import port_v2 as V
         closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
@@ -640,6 +640,14 @@ def main():
             json.dump(prev0, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             print('기준 판 바꿈', prev0['기준 판'])
             return 0
+        # 점검일인데 종가가 아직 안 들어옴 — 미국 동부 18:00(한국 겨울 08:00·여름 07:00) 전이면 알림 없이 기다림(시세 수집이 06:40이라 이른 회차마다 헛 '확인 중'이 나가던 것, 12/22)
+        en = V.et_now(now.astimezone(dt.timezone.utc))
+        if (last is None or last < exp) and V.is_week_last(exp, closed) and en.date() == exp and en.hour < 18:
+            print(f'{exp} 종가 기다리는 중(자료 {last}까지) — 아직 알리지 않음')
+            return 0
+        # 이미 지난 점검일 — 표를 보냈거나 기준 판으로 잡은 점검일이고, 다음 거래일 종가만 늦은 것. 체결이 끝난 뒤 '사고팔지 마세요'를 보내지 않게 자료 확인을 다시 하지 않음(12/22)
+        sent0 = prev0.get('보낸 점검일') or prev0.get('기준 판') or {}
+        past = bool(sent0.get('asof') == s['asof'] and last is not None and last < exp and not V.is_week_last(exp, closed))
         bad, oks = [], []
         # 기준 판: 마지막으로 주문표를 보낸 점검일의 판. 매 회차 다시 돌린 그날 판과 같아야 하고, 다르면 사람이 확인할 때까지 막음(저절로 안 풀림).
         base = prev0.get('기준 판')
@@ -654,7 +662,7 @@ def main():
             if not bad:
                 oks.append(f"기준 판({base['asof']})과 이어짐")
         # 점검일이거나, 확정된 마지막 거래일이 점검일인데 자료가 늦은 경우 → 내보내기 전 확인. 모르면 막는다.
-        if s['v2']['점검일'] or (V.is_week_last(exp, closed) and (last is None or last < exp)):
+        if not past and (s['v2']['점검일'] or (V.is_week_last(exp, closed) and (last is None or last < exp))):
             cross = {}
             try:
                 sys.path.insert(0, os.path.join(HUB, 'core', 'toss'))
@@ -704,6 +712,8 @@ def main():
             changed = bool((prev or {}).get('확인 중'))
             s['v2']['맞춤'] = bool(sent.get('맞춤'))
             s['이미 보냄'] = True
+        elif past:
+            changed = False   # 체결일이 지난 점검일 — 주문표를 뒤늦게 내지 않음(지나간 점검일 막음은 기준 판 대조가 맡음)
         if hold:
             changed = (prev or {}).get('확인 중') != hold   # 같은 까닭이면 '확인 중'을 한 번만
             if (prev or {}).get('전환 대기') or (prev or {}).get('v') != 2:
