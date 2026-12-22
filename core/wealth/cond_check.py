@@ -163,7 +163,7 @@ def from_cond(c, target):
     if set(c) - COND_KEYS or c.get('ticker') not in (None, k):   # 모르는 제한을 버리고 옮기면 '이틀 연속'이 '하루'가 됨(12/23 아스트라)
         return None
     keep = {z: c[z] for z in ('days', 'since', 'until') if c.get(z) is not None}
-    if keep and ty not in ('price_above', 'price_below', 'price_range', 'indicator'):
+    if keep and (ty not in ('price_above', 'price_below', 'price_range', 'indicator') or str(k) in ('fg', 'a50', 'margin_dd')):   # 지표는 날마다 되짚지 못함
         return None
     try:
         if ty == 'all':
@@ -174,7 +174,7 @@ def from_cond(c, target):
             op = c.get('op') or {'>': '>=', '<': '<='}.get(way)
             if way is None or not op or op not in ('<', '<=', '>', '>=') or not op.startswith(way):   # 방향이 없거나 종류와 어긋남
                 return None
-            return {'type': 'close', 'ticker': '^VIX', 'op': op, 'value': c['value'], **keep} if k == 'vix' else {'type': 'ind', 'series': k, 'op': op, 'value': c['value'], **keep}
+            return {'type': 'close', 'ticker': '^VIX', 'op': op, 'value': c['value'], **keep} if k == 'vix' else {'type': 'ind', 'series': k, 'op': op, 'value': c['value']}
         if ty in ('price_above', 'price_below'):
             way = '>' if ty == 'price_above' else '<'
             op = c.get('op') or way + '='
@@ -364,10 +364,21 @@ def _seen(F, k, rows, gap=0.0):
     return out
 
 
+OWN_KEYS = {'close': 'ticker op value days since until', 'held': 'ticker account', 'not_held': 'ticker account', 'released': 'series period due',
+            'stance': 'is', 'ind': 'series op value', 'any': 'of', 'all': 'of'}   # 코드가 실제로 읽는 칸 — 여기 없는 칸(지표의 days·since 등)이 적힌 조건은 협의체로
+
+
+def rel_hand(v, F):
+    """풀림 한 줄을 코드가 스스로 못 보나 — 지난 날까지 두 원천으로 되짚을 수 있는 것은 종가뿐이라, 지표·보유·발표·대세가 섞이면 협의체로(12/23 아스트라 24차)."""
+    return any(by_hand(z, F) or z.get('type') not in ('close', 'any', 'all') for z in leaves([v]))
+
+
 def by_hand(v, F):
     """코드가 매매 글을 내거나 장을 닫을 만큼 믿지 못하는 조건인가 — 이런 조건이 하나라도 든 장은 협의체가 확인해 새 판단으로 냄(12/23 아스트라 21차 뒤 정한 선).
     코드가 직접 정하는 것은 미국 종목·ETF·^VIX의 확정 종가를 정한 가격과 견주는 것(두 원천 같은 답)과 보유 확인, 발표 확인, 발표 기관이 하나뿐인 지표, 대세뿐."""
     ty, k = v.get('type'), str(v.get('ticker') or '')
+    if set(v) - {'type', 'text', 'note'} - set(str(OWN_KEYS.get(ty) or '').split()):
+        return True
     if ty == 'close':
         us = 'us' if re.fullmatch(r'\^VIX|[A-Z]{1,5}(?:[.-][A-Z])?', k) else None   # 시장을 못 읽었으면 미국 기호 모양만 미국으로(국내 코드가 섞이지 않게)
         return (F.get('market') or {}).get(k, us) != 'us' or k.startswith('^') and k != '^VIX'
@@ -387,8 +398,8 @@ def hand_why(x, F):
         return '코드가 두 원천으로 못 가리는 조건'
     if cond and not line and cond.get('type') != 'manual':
         return '화면용 선을 못 읽음'
-    if any(v.get('type') == 'all' and any(z.get('type') in NOW_ONLY for z in leaves(v.get('of'))) for v in leaves(rel)):   # 서로 다른 때의 보유가 한 묶음에서 섞일 수 있음(아스트라 22차)
-        return '풀림에서 종가와 보유·지표를 묶음'
+    if any(rel_hand(v, F) for v in rel):
+        return '풀림에 종가 말고 다른 조건이 있음'
     if isinstance(x.get('say'), dict) and x['say'].get('past'):   # 울린 뒤 '다시 알림'의 말이 지금 값 하나로 바뀔 수 있음(페이블 22차)
         return '지나친 때의 말이 따로 있음'
     if any(v.get('until') and str(v['until'])[:10] != str(x.get('until'))[:10] for v in leaves(items)):   # 조건의 기한이 먼저 끝나면 풀리지 않았는데 '풀렸습니다'가 나감(페이블 22차)
@@ -443,6 +454,9 @@ def _two(v, x, F, floor):
         q = one(v, x, {**G, 'bars': {**F['bars'], k: [(d, A.get(d, c), sp) for d, c, sp in rows]}}, floor)
         if q['ok'] is not r['ok']:
             return {**r, 'ok': None, 'now': f"{r['now']} · 둘째 원천 {q['now']} — {ALT_DIFF}", 'seen': r['ok'] or q['ok']}   # seen = 한 원천으로라도 닿음 — 매매 글은 아니어도 '아직 사고팔지 마세요'는 보냄
+    a, b = (dict((d, c) for d, c, _ in rows).get(day[-1]), A.get(day[-1])) if day and k != '^GSPC' else (None, None)
+    if a and b and abs(a / b - 1) > .005:   # 답은 같지만 값이 다름 — 틀렸을지 모르는 숫자를 휴대폰 글에 싣지 않음
+        return {**r, 'now': f'{k} 확정 종가 확인됨(두 자료의 값이 달라 숫자는 뺌)'}
     return r
 
 
@@ -955,7 +969,7 @@ def released(x, F, sure=False):
     sure = 협의체가 볼 조건(by_hand)이 든 항목을 빼고 봄 — 장을 닫는 것은 코드가 믿고 잴 수 있는 것으로만(12/23 페이블)."""
     items = _rel_items(x)
     if sure:
-        items = [] if unread(x, F) else [v for v in items if not any(by_hand(z, F) or z.get('type') == 'all' and any(q.get('type') in NOW_ONLY for q in leaves(z.get('of'))) for z in leaves([v]))]
+        items = [] if unread(x, F) else [v for v in items if not rel_hand(v, F)]
     if not items:
         return None
     if not x.get('release_verify') and items[0].get('type') == 'human':

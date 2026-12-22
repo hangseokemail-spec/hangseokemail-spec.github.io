@@ -1386,6 +1386,21 @@ def two_closes():
     y, t_, *_ = play(R2, E(m + '08:50', 301, 301), live=301.0)
     ok(y['state'] == '대기', f"'이틀 연속' 풀림이 하루 만에 닫히지 않음 {y['state']}")
     ok(not CC.covered({'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 100}, [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 99.9999999999}]) and not CC.covered({'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 100, 'days': 2}, [{'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 100}]), '화면용 선은 값과 날 수가 똑같을 때만 생략')
+    ind = lambda **k: {'type': 'ind', 'series': 'fg', 'op': '<=', 'value': 20, **k}
+    fz = E(m + '08:50', 281, 281)
+    for name, ch in (('약속 지표의 연속일', {'verify': [*X['verify'], ind(days=2)]}), ('약속 지표의 시작일', {'verify': [*X['verify'], ind(since='2026-12-23')]}), ('보유의 모르는 칸', {'verify': [*X['verify'], {'type': 'held', 'ticker': 'BBB', 'since': '2026-12-01'}]}),
+                     ('지표만의 풀림', {'release_verify': [ind()]}), ('지표 풀림의 연속일', {'release_verify': [ind(days=2)]}), ('화면용 풀림의 지표 연속일', {'release': {'type': 'indicator', 'series': 'fg', 'op': '<=', 'value': 20, 'days': 2}}),
+                     ('보유 풀림', {'release_verify': [{'type': 'not_held', 'ticker': 'BBB'}]}), ('발표 풀림', {'release_verify': [{'type': 'released', 'series': 'fred:PCEPILFE', 'period': '2026-11-01', 'due': '2026-12-23T22:30'}]})):
+        CC.HAND = True
+        try:
+            f_ = E(m + '08:50', 281, 281); f_['ind']['fg'] = ('2026-12-23', 15.0)
+            y, t_, *_ = play({**X, **ch}, f_, live=281.0)
+            ok(CC.hand_why({**X, **ch}, f_) and y['state'] not in ('발동', '해제') and '줄이자' not in t_, f'{name}: 코드가 내지도 닫지도 않음 {y["state"]}')
+        finally:
+            CC.HAND = False
+    ok(CC.hand_why({**X, 'verify': [*X['verify'], ind()]}, fz) is None, '제한이 없는 지표 약속은 그대로')
+    y, t_, *_ = play(X, E(m + '08:50', 281.0, 270.0), live=270.0)
+    ok(y['state'] == '발동' and '줄이자' in t_ and '281' not in t_, f'두 자료의 값이 다르면 글에 종가 숫자를 싣지 않음 {t_[:300]}')
     # 할 일 글과 조건을 다른 자리가 맞춰 본 장만 코드가 냄
     CC.HAND = CC.SIGN = True
     try:
