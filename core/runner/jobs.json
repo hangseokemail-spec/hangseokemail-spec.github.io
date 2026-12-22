@@ -3208,6 +3208,7 @@
    "lane": "slow",
    "repo": "seoks-ledger",
    "after": [
+    "rise-relay:changed",
     "etf-gem-fill:changed"
    ],
    "cron_why": "12/22 금융 프로젝트: 07:45 칸이 아침 밀림으로 08:2x에 돌아 08:20 브리프를 놓침 → 07:00 칸 더함(07:xx라 --if-late, 늦은 ETF 없으면 건너뜀)·아침 순서 목록에 etf 셋을 macro-cmdty 뒤로",
