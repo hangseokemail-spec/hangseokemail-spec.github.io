@@ -30,7 +30,18 @@ sys.path.insert(0, HERE)
 def _rows():
     if not os.path.exists(LEDGER):
         return []
-    return [json.loads(x) for x in open(LEDGER, encoding='utf-8') if x.strip()]
+    return [r for r in (json.loads(x) for x in open(LEDGER, encoding='utf-8') if x.strip()) if r.get('kind') != 'skip']
+
+
+SKIPS = os.path.join(D, 'skips.jsonl')
+
+
+def cmd_skip(a):
+    """그날 줄을 안 적은 이유 한 줄(12/22 첫 판: 0줄이 '안 봄'인지 '볼 게 없었음'인지 구별이 안 됐음)."""
+    os.makedirs(D, exist_ok=True)
+    with open(SKIPS, 'a', encoding='utf-8') as f:
+        f.write(json.dumps({'ed': a.ed, 'why': a.why, 'by': a.by, 'at': dt.datetime.now().isoformat(timespec='minutes')}, ensure_ascii=False) + '\n')
+    print('건너뜀 기록')
 
 
 def _px(syms, cache=None):
@@ -145,5 +156,6 @@ if __name__ == '__main__':
     q.add_argument('--cache'); q.add_argument('--link', help='같은 판 기존 예측 id(P-brief-…)')
     s = sp.add_parser('score'); s.add_argument('--cache')
     l = sp.add_parser('list'); l.add_argument('--open', action='store_true')
+    k = sp.add_parser('skip'); k.add_argument('--ed', required=True); k.add_argument('--why', required=True); k.add_argument('--by', default='편집장')
     a = ap.parse_args()
-    {'add': cmd_add, 'score': cmd_score, 'list': cmd_list}.get(a.cmd, lambda _: ap.print_help())(a)
+    {'add': cmd_add, 'score': cmd_score, 'list': cmd_list, 'skip': cmd_skip}.get(a.cmd, lambda _: ap.print_help())(a)

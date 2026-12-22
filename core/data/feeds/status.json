@@ -87,14 +87,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2026-12-21T10:08:09+09:00",
-  "calls": 15,
+  "at": "2026-12-22T08:21:30+09:00",
+  "calls": 22,
   "error_sample": [],
   "errors": 0,
-  "events_added": 724,
+  "events_added": 1060,
   "fail_streak": 0,
-  "got": 727,
-  "last_ok": "2026-12-21T10:08:09+09:00",
+  "got": 1061,
+  "last_ok": "2026-12-22T08:21:30+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -3432,27 +3432,27 @@
   "vast_rows_added": 8
  },
  "feed-macro": {
-  "at": "2026-12-21T19:03:32+09:00",
+  "at": "2026-12-22T08:20:15+09:00",
   "earnings_dates": 0,
   "eps_snapshots": 0,
   "error_sample": [
-   "nasdaq 2026-12-21: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
+   "nasdaq 2026-12-22: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
   ],
   "errors": 1,
   "fail_streak": 0,
-  "fred_rows_added": 0,
-  "last_ok": "2026-12-21T19:03:32+09:00",
-  "macro_dates": 15,
+  "fred_rows_added": 156,
+  "last_ok": "2026-12-22T08:20:15+09:00",
+  "macro_dates": 14,
   "nasdaq_failed_days": 11,
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-22T07:40:27+09:00",
+  "at": "2026-12-22T09:22:51+09:00",
   "events_added": 0,
   "fail_streak": 0,
   "files": 564,
   "grade_a": 120,
-  "last_ok": "2026-12-22T07:40:27+09:00",
+  "last_ok": "2026-12-22T09:22:51+09:00",
   "ok": true,
   "with_symbols": 9
  },

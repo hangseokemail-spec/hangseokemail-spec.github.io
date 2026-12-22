@@ -425,15 +425,51 @@ def fire_tg(a, st, pend, D, t):
     if 200 <= code < 300:
         st['tg_fired'] = (st.get('tg_fired', []) + [t.isoformat(timespec='seconds')])[-80:]
         st['last_session'] = d.get('claude_code_session_url') or d.get('claude_code_session_id') or ''
-        for r in pend:
-            st['metas'].pop(r, None)
+        _await(st, pend, t)
         st['pending'], st['tries'] = [], 0
         return 'fired-tg'
     return None
 
 
+RECHECK_MIN = 20     # 깨운 뒤 이만큼 지나도 지시서가 dispatch/hq/에 그대로면(처리 안 됨) 다시 깨움
+RECHECK_MAX = 2
+
+
+def recheck(a, st):
+    """(12/22) 예비 수신기가 깨어나서도 텔레그램 지시서를 처리하지 않고 끝난 일이 있어(08:46 #53),
+    깨운 지시서를 기억해 두고 20분 뒤에도 done/으로 안 옮겨졌으면 다시 대기열에 넣는다(최대 2번)."""
+    wait, t, back = st.setdefault('await', {}), now(), []
+    for rel, w in list(wait.items()):
+        if not os.path.exists(os.path.join(a.ledger, rel)):
+            wait.pop(rel, None)          # done/으로 옮겨짐 = 처리됨
+            (st.get('metas') or {}).pop(rel, None)
+            continue
+        try:
+            age = (t - dt.datetime.fromisoformat(w['at'])).total_seconds() / 60
+        except (KeyError, ValueError):
+            age = RECHECK_MIN
+        if age >= RECHECK_MIN:
+            if w.get('n', 0) >= RECHECK_MAX:
+                wait.pop(rel, None)
+                st.setdefault('dropped', []).append(rel)
+                st['dropped'] = st['dropped'][-20:]
+                continue
+            w['n'], w['at'] = w.get('n', 0) + 1, t.isoformat(timespec='seconds')
+            back.append(rel)
+    return back
+
+
+def _await(st, pend, t):
+    w = st.setdefault('await', {})
+    for r in pend:
+        w.setdefault(r, {'n': 0})['at'] = t.isoformat(timespec='seconds')
+
+
 def try_fire(a, st, new_rels, metas):
     pend = st.setdefault('pending', [])
+    for r in recheck(a, st):
+        if r not in pend:
+            pend.append(r)
     for r in new_rels:
         if r not in pend:
             pend.append(r)
@@ -472,8 +508,7 @@ def try_fire(a, st, new_rels, metas):
     if 200 <= code < 300:
         st['fired'] = (st.get('fired', []) + [t.isoformat(timespec='seconds')])[-60:]
         st['last_session'] = d.get('claude_code_session_url') or d.get('claude_code_session_id') or ''
-        for r in pend:
-            st['metas'].pop(r, None)
+        _await(st, pend, t)
         st['pending'], st['tries'] = [], 0
         return 'fired'
     st['tries'] = st.get('tries', 0) + 1
@@ -499,6 +534,12 @@ def cmd_idle(a):
     st = load(os.path.join(a.state, 'union_listen.json'))
     if st.get('pending') and st.get('tries', 0) < MAX_FIRE_TRY:
         return 1
+    for w in (st.get('await') or {}).values():   # 깨운 지시서가 20분 넘게 처리 안 됐는지 보러 본 작업으로
+        try:
+            if (now() - dt.datetime.fromisoformat(w['at'])).total_seconds() >= RECHECK_MIN * 60:
+                return 1
+        except (KeyError, ValueError):
+            return 1
     # 12/20 보고길 덧붙임(ai-link): 12/13 자리 잡은 뒤 새 글이 없으면 상태 장부가 한 번도 안 바뀌어 '끊김'과 '조용함'을 가를 수 없었다.
     #   → HEART_H시간마다 한 번은 본 작업을 돌려 listen_status.json의 at·checked_at을 새로 쓴다(새 글이 없어도).
     #   → 읽기 오류가 err_at 뒤 ERR_RETRY_MIN분 넘게 이어지면 다시 본 작업을 돌려 실패를 상태 장부에 남긴다(예전엔 err_at이 있으면 영영 건너뜀).
@@ -602,6 +643,10 @@ def cmd_run(a):
             push(a.ledger, ['dispatch/hq'], f'텔레그램 석스님 말 {len(new_rels)}건 {now():%Y-%m-%d %H:%M}(서버)')
     how = try_fire(a, st, new_rels, metas)
     status['fire'] = how
+    if st.get('await'):
+        status['await'] = len(st['await'])
+    if st.get('dropped'):
+        status['dropped'] = st['dropped'][-5:]
     if st.get('tg') is not None:
         status['tg'] = st['tg']
         if st.get('tg_err') and st['tg'] not in (200, 201, 'no-token', 'no-route'):

@@ -156,7 +156,7 @@ def problems_of(r, ids):
     if k == "grade":
         if r.get("verdict") not in VERDICTS:
             p.append(f"verdict '{r.get('verdict')}'는 맞음·틀림·판단불가 중 하나")
-    if k in {"grade", "correction"} and r.get("ref") not in ids and not (k == "correction" and state_ref(r.get("ref"))):
+    if k in {"grade", "correction"} and r.get("ref") not in ids and not (k == "correction" and (state_ref(r.get("ref")) or str(r.get("ref") or "").split(" ")[0] in ids)):   # 'D-… 덧붙인 말'도 그 결정을 가리킨 것
         p.append(f"ref '{r.get('ref')}' 없는 기록")
     if k == "advice" and r.get("review") not in ids:
         p.append(f"review '{r.get('review')}' 없는 합동 검토")

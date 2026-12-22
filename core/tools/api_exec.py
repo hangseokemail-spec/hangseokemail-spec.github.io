@@ -498,8 +498,8 @@ def diag():
     return 0 if res['ok'] else 1
 
 
-def selftest():
-    """설치·키·비용 장부가 도는지 아주 짧게 시험(일감은 건드리지 않음) → core/ops/api_exec_selftest.json."""
+def livetest(push=False):
+    """설치·키·비용 장부가 도는지 아주 짧게 시험 — Claude를 실제로 부른다(돈이 듦). --push일 때만 결과·비용을 허브에 올린다(일감은 건드리지 않음) → core/ops/api_exec_selftest.json."""
     t0 = now()
     res = {'at': t0.isoformat(timespec='minutes'), 'ok': False}
     try:
@@ -516,6 +516,9 @@ def selftest():
         res['error'] = f'{type(e).__name__}: {str(e)[:200]}'
     p = os.path.join(HUB, 'core', 'ops', 'api_exec_selftest.json')
     json.dump(res, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    if not push:
+        print(json.dumps(res, ensure_ascii=False))
+        return 0 if res['ok'] else 1
     sh('git', 'add', os.path.relpath(p, HUB))
     sh('git', *IDENT, 'commit', '-q', '-m', 'API 실행기 자체 시험 ' + ('통과' if res['ok'] else '실패'), '--', os.path.relpath(p, HUB))
     push_retry()
@@ -528,8 +531,11 @@ def selftest():
 
 def main(argv):
     cmd = argv[0] if argv else 'pick'
-    if cmd == 'selftest':
-        return selftest()
+    if cmd == 'selftest':   # 다른 도구의 selftest는 돈이 안 드는데 이것만 실제 호출·푸시를 해서 점검하던 AI가 걸렸다(12/22)
+        print('이 도구의 시험은 실제 유료 호출입니다 — `api_exec.py livetest [--push]`')
+        return 2
+    if cmd == 'livetest':
+        return livetest('--push' in argv)
     if cmd == 'diag':
         return diag()
     if cmd == 'letters':

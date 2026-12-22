@@ -5,6 +5,8 @@ description: 석스님 계정 B에서 예약(scheduled task)을 새로 만들거
 
 # 예약에 저장소·푸시 붙이기 — 계정 B 공통 규칙
 
+> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-schedule-attach/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-schedule-attach/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+
 예약은 실행될 때마다 이 대화가 아니라 **빈 클라우드 작업실에서 새로** 시작한다. 그래서 필요한 저장소와 권한을 예약을 만들 때 미리 붙여 둔다. 모든 글은 한국어로만. (2026-12-19 석스님 결정)
 
 ## 1. 알아 둘 것 — 토큰
@@ -40,12 +42,13 @@ description: 석스님 계정 B에서 예약(scheduled task)을 새로 만들거
 예약은 이 대화를 모르므로, 저장소 붙이기도 지시문 맨 앞에 적어 둔다.
 
 ```
-[AI 작업실] 시작할 때 curl -s -X POST https://seoks.app/api/workroom/beat -H 'content-type: application/json' -d '{"who":"cb","phase":"start","project":"<예약 이름>","text":"<할 일 한 줄>"}' — 끝나면 phase done, 막히면 wait.
-[저장소] 시작하자마자 add_repo로 붙이고 git clone --depth 1:
+[AI 작업실] 시작할 때 curl -s -X POST https://seoks.app/api/workroom/beat -H 'content-type: application/json' -d '{"who":"cb","phase":"start","project":"<예약 이름>","text":"<할 일 한 줄>","model":"<내 모델 id>","sid":"<세션 끝 8자>"}' — 끝나면 phase done, 막히면 wait. 403이면 허브 `python3 core/workroom/beat.py cb start … --push`.
+[저장소] 예약 설정에 붙여 둔 저장소를 쓴다. 안 붙어 있으면 add_repo로 붙인다(그 도구도 없으면 결과를 드라이브 AI/Seoks App/지시함에 [보고] 문서로). 받을 때는 쓰는 폴더만: git clone --depth 1 --filter=blob:none --sparse <주소> <폴더> && git -C <폴더> sparse-checkout set <쓰는 폴더들>
 - hangseokemail-spec/seoks-ledger (access: <read|push — 전략실 판단>)
 - <그 밖 저장소> (access: <read|push>)
 [알림] 끝나면 휴대폰 알림: <켬|끔 — 전략실 판단>
 ```
+- 허브는 약 460MB, 장부는 약 1.5GB라 통째로 받지 않는다(12/22 — 장부에서 `command/` 두 폴더만 받아 1.5MB). 도구가 읽는 폴더(예 `core/tools`·`core/claims`)를 빠뜨리면 조용히 실패하니 예약을 만든 뒤 한 번 돌려 본다.
 - 저장소 이름·키 이름만 쓴다. 키·비밀번호·토큰·계좌 숫자·보유 종목·비중은 어디에도 쓰지 않는다.
 
 ## 5. 끝내기

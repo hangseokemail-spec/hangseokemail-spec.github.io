@@ -6,15 +6,19 @@
 import datetime as dt
 import os
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import judge as J  # noqa: E402
 import port_v2 as P  # noqa: E402
+import fixtures as FX  # noqa: E402
 
 VER = os.path.join(J.HUB, 'core', 'criteria', 'versions')
 V1 = os.path.join(VER, '2026-12-council.json')      # 옛 기준판(시험용으로 고정)
 V2 = os.path.join(VER, '2026-12-v2.json')           # 포트 v2 A안(석스님 12/20 11:16)
 
+_TMP = tempfile.TemporaryDirectory()
+FPX = FX.unpack(_TMP.name)                         # 12/18까지 얼린 시세 — c34·c38이 실제 자료 수정에 안 깨지게(12/22)
 NAN = float('nan')
 CASES = []
 
@@ -268,11 +272,11 @@ def c33_model_weights_sum_one():
 
 @case
 def c34_real_data_deterministic_and_known_day():
-    s1 = J.judge('2026-12-18', cur_path=V1); s2 = J.judge('2026-12-18', cur_path=V1)
+    s1 = J.judge('2026-12-18', px=FPX, cur_path=V1); s2 = J.judge('2026-12-18', px=FPX, cur_path=V1)
     assert s1['sig'] == s2['sig'] and s1['주문'] == s2['주문']
     acts = [(o['asset'], o['act'], o['size']) for o in s1['주문']]
     assert ('QQQ', '다시 들기', 1.0) in acts and ('SMH', '다시 들기', 0.5) in acts, acts   # final.md 3절 '남은 일은 다시 들기(SMH 반 몫)'
-    s0 = J.judge('2026-12-17', cur_path=V1)
+    s0 = J.judge('2026-12-17', px=FPX, cur_path=V1)
     assert s0['안전층']['QQQ']['상태'] == 'out' and s0['안전층']['SMH']['상태'] == 'out'
 
 
@@ -307,7 +311,7 @@ def c37_v2_week_last_day_holidays():
 
 @case
 def c38_v2_reproduces_council_and_orders():
-    s = J.judge('2026-12-18', cur_path=V2)
+    s = J.judge('2026-12-18', px=FPX, cur_path=V2)
     v = s['v2']
     assert s['v'] == 2 and v['점검일'] is True
     w = v['모델 몫']['규칙']
@@ -315,8 +319,35 @@ def c38_v2_reproduces_council_and_orders():
     acts = [(o['kind'], o['asset'], o['act']) for o in s['주문']]
     assert ('축', 'QQQ', '들기') in acts, acts
     assert all(o['size'] in (1.0, 0.5) for o in s['주문']), s['주문']
-    s2 = J.judge('2026-12-17', cur_path=V2)
+    s2 = J.judge('2026-12-17', px=FPX, cur_path=V2)
     assert s2['v2']['점검일'] is False and s2['주문'] == [], '주중엔 주문 없음'
+
+
+@case
+def c39_v2_survives_v1_failure():
+    good = J.judge('2026-12-18', px=FPX, cur_path=V2)
+    keep = J.judge_v1
+    def boom(*a, **k):
+        raise KeyError('trend_end_prob')
+    J.judge_v1 = boom
+    try:
+        s = J.judge('2026-12-18', px=FPX, cur_path=V2)
+    finally:
+        J.judge_v1 = keep
+    assert s['sig'] == good['sig'] and s['주문'] == good['주문'] and s['asof'] == good['asof'] and s['체결일'] == good['체결일'], 'v1이 죽어도 v2 주문은 같음'
+    assert 'KeyError' in s['참고 v1']['오류'] and '계산 실패' in J.order_sheet(s, {'v': 1}) and '계산 실패' not in J.order_sheet(good, {'v': 1})
+
+
+@case
+def c40_v2_trip_line_on_every_sheet():
+    s = J.judge('2026-12-18', px=FPX, cur_path=V2)
+    k = next(x for x in s['v2']['틀릴 조건'] if x.startswith('②'))
+    for orders in (s['v2']['주문'], []):
+        for trans in (True, False):
+            t = dict(s, v2=dict(s['v2'], 주문=orders))
+            assert '틀릴 조건 켜짐' not in P.order_sheet(t, trans)
+            t['v2']['틀릴 조건'] = dict(s['v2']['틀릴 조건'], **{k: True})
+            assert P.order_sheet(t, trans).count('틀릴 조건 켜짐: ②') == 1, (bool(orders), trans)
 
 
 def main():

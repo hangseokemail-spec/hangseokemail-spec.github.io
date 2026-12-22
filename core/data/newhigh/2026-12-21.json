@@ -1,0 +1,409 @@
+{
+ "date": "2026-12-21",
+ "nh_total": 129,
+ "sectors": [
+  {
+   "name": "기술",
+   "count": 14,
+   "pct": 35.0
+  },
+  {
+   "name": "헬스케어",
+   "count": 13,
+   "pct": 32.5
+  },
+  {
+   "name": "커뮤니케이션",
+   "count": 5,
+   "pct": 12.5
+  },
+  {
+   "name": "산업재",
+   "count": 3,
+   "pct": 7.5
+  },
+  {
+   "name": "금융",
+   "count": 2,
+   "pct": 5.0
+  },
+  {
+   "name": "부동산",
+   "count": 1,
+   "pct": 2.5
+  },
+  {
+   "name": "필수소비재",
+   "count": 1,
+   "pct": 2.5
+  },
+  {
+   "name": "에너지",
+   "count": 1,
+   "pct": 2.5
+  }
+ ],
+ "top40": [
+  {
+   "t": "CSCO",
+   "name": "Cisco Systems Inc",
+   "sector": "기술",
+   "ind": "Communication Equipment",
+   "mcap": 518392.77,
+   "chg": 0.4,
+   "desc": "네트워크 장비"
+  },
+  {
+   "t": "ANET",
+   "name": "Arista Networks Inc",
+   "sector": "기술",
+   "ind": "Computer Hardware",
+   "mcap": 291428.48,
+   "chg": 1.98,
+   "desc": "데이터센터 네트워크 장비 (아리스타)"
+  },
+  {
+   "t": "NET",
+   "name": "Cloudflare Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 141656.16,
+   "chg": 6.18,
+   "desc": "웹 보안·콘텐츠 전송망"
+  },
+  {
+   "t": "CHT",
+   "name": "Chunghwa Telecom ADR",
+   "sector": "커뮤니케이션",
+   "ind": "Telecom Services",
+   "mcap": 40889.78,
+   "chg": 0.59,
+   "desc": "대만 1위 통신사"
+  },
+  {
+   "t": "LSCC",
+   "name": "Lattice Semiconductor Corp",
+   "sector": "기술",
+   "ind": "Semiconductors",
+   "mcap": 27035.08,
+   "chg": 2.7,
+   "desc": "저전력 FPGA 반도체"
+  },
+  {
+   "t": "THC",
+   "name": "Tenet Healthcare Corp",
+   "sector": "헬스케어",
+   "ind": "Medical Care Facilities",
+   "mcap": 24200.93,
+   "chg": 2.3,
+   "desc": "미국 병원 운영사"
+  },
+  {
+   "t": "SAIL",
+   "name": "Sailpoint Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 16528.94,
+   "chg": 4.89,
+   "desc": "계정·접근 권한 관리 보안"
+  },
+  {
+   "t": "AHR",
+   "name": "American Healthcare REIT Inc",
+   "sector": "부동산",
+   "ind": "REIT - Healthcare Facilities",
+   "mcap": 14748.05,
+   "chg": 0.47,
+   "desc": "미국 헬스케어 리츠"
+  },
+  {
+   "t": "COKE",
+   "name": "Coca-Cola Consolidated Inc",
+   "sector": "필수소비재",
+   "ind": "Beverages - Non-Alcoholic",
+   "mcap": 14566.66,
+   "chg": -2.28,
+   "desc": "코카콜라 병입·유통"
+  },
+  {
+   "t": "S",
+   "name": "SentinelOne Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 11812.63,
+   "chg": 0.12,
+   "desc": "사이버보안 (AI 단말 보호)"
+  },
+  {
+   "t": "ALKS",
+   "name": "Alkermes plc",
+   "sector": "헬스케어",
+   "ind": "Drug Manufacturers - Specialty & Generic",
+   "mcap": 11191.46,
+   "chg": -4.28,
+   "desc": "정신·신경질환 치료제"
+  },
+  {
+   "t": "HNGE",
+   "name": "Hinge Health Inc",
+   "sector": "헬스케어",
+   "ind": "Health Information Services",
+   "mcap": 10812.97,
+   "chg": 1.45,
+   "desc": "디지털 근골격 치료 앱 (힌지 헬스)"
+  },
+  {
+   "t": "ZETA",
+   "name": "Zeta Global Holdings Corp",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 10202.07,
+   "chg": -0.31,
+   "desc": "AI 마케팅 데이터 플랫폼"
+  },
+  {
+   "t": "RAL",
+   "name": "Ralliant Corp",
+   "sector": "기술",
+   "ind": "Electronic Components",
+   "mcap": 8844.9,
+   "chg": 0.71,
+   "desc": "미국 전자부품·계측 장비"
+  },
+  {
+   "t": "PACS",
+   "name": "PACS Group Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Care Facilities",
+   "mcap": 8215.35,
+   "chg": 2.9,
+   "desc": null
+  },
+  {
+   "t": "PI",
+   "name": "Impinj Inc",
+   "sector": "기술",
+   "ind": "Semiconductors",
+   "mcap": 6538.93,
+   "chg": -1.32,
+   "desc": "RFID 칩·리더기"
+  },
+  {
+   "t": "HAE",
+   "name": "Haemonetics Corp",
+   "sector": "헬스케어",
+   "ind": "Medical Devices",
+   "mcap": 6118.75,
+   "chg": 0.99,
+   "desc": "혈액·혈장 채취 의료기기"
+  },
+  {
+   "t": "LFTO",
+   "name": "Liftoff Mobile Inc",
+   "sector": "커뮤니케이션",
+   "ind": "Advertising Agencies",
+   "mcap": 5872.79,
+   "chg": 2.51,
+   "desc": "모바일 앱 광고 플랫폼"
+  },
+  {
+   "t": "CMBT",
+   "name": "CMB.Tech NV",
+   "sector": "에너지",
+   "ind": "Oil & Gas Midstream",
+   "mcap": 5823.71,
+   "chg": 2.87,
+   "desc": null
+  },
+  {
+   "t": "CON",
+   "name": "Concentra Group Holdings Parent Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Care Facilities",
+   "mcap": 5635.2,
+   "chg": -0.22,
+   "desc": null
+  },
+  {
+   "t": "RLAY",
+   "name": "Relay Therapeutics Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 5605.76,
+   "chg": 1.44,
+   "desc": "정밀 표적 항암제 개발 바이오"
+  },
+  {
+   "t": "TPC",
+   "name": "Tutor Perini Corp",
+   "sector": "산업재",
+   "ind": "Engineering & Construction",
+   "mcap": 5362.14,
+   "chg": 2.51,
+   "desc": null
+  },
+  {
+   "t": "CDNA",
+   "name": "Caredx Inc",
+   "sector": "헬스케어",
+   "ind": "Diagnostics & Research",
+   "mcap": 4880.18,
+   "chg": 5.43,
+   "desc": "장기이식 거부반응 진단 검사"
+  },
+  {
+   "t": "MGNI",
+   "name": "Magnite Inc",
+   "sector": "커뮤니케이션",
+   "ind": "Advertising Agencies",
+   "mcap": 4764.76,
+   "chg": 0.94,
+   "desc": "광고 판매(셀사이드) 기술"
+  },
+  {
+   "t": "SUPN",
+   "name": "Supernus Inc",
+   "sector": "헬스케어",
+   "ind": "Drug Manufacturers - Specialty & Generic",
+   "mcap": 4143.61,
+   "chg": 4.07,
+   "desc": null
+  },
+  {
+   "t": "AVPT",
+   "name": "AvePoint Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 4014.63,
+   "chg": -0.93,
+   "desc": "클라우드 데이터 관리 소프트웨어"
+  },
+  {
+   "t": "ZIM",
+   "name": "Zim Integrated Shipping Services Ltd",
+   "sector": "산업재",
+   "ind": "Marine Shipping",
+   "mcap": 3995.93,
+   "chg": 0.85,
+   "desc": "이스라엘 컨테이너 해운사"
+  },
+  {
+   "t": "SGRY",
+   "name": "Surgery Partners Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Care Facilities",
+   "mcap": 3566.26,
+   "chg": 0.55,
+   "desc": "외래 수술센터 운영"
+  },
+  {
+   "t": "ATEN",
+   "name": "A10 Networks Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 3523.61,
+   "chg": 3.39,
+   "desc": "네트워크·보안 장비 (A10)"
+  },
+  {
+   "t": "GRND",
+   "name": "Grindr Inc",
+   "sector": "기술",
+   "ind": "Software - Application",
+   "mcap": 3301.32,
+   "chg": 1.19,
+   "desc": "성소수자 데이팅 앱"
+  },
+  {
+   "t": "VCEL",
+   "name": "Vericel Corp",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 3142.94,
+   "chg": -2.3,
+   "desc": "세포 치료제 (연골·화상)"
+  },
+  {
+   "t": "PRCH",
+   "name": "Porch Group Inc",
+   "sector": "금융",
+   "ind": "Insurance - Property & Casualty",
+   "mcap": 2705.05,
+   "chg": -0.88,
+   "desc": "주택 보험·주택 서비스 플랫폼"
+  },
+  {
+   "t": "JOYY",
+   "name": "JOYY Inc ADR",
+   "sector": "커뮤니케이션",
+   "ind": "Internet Content & Information",
+   "mcap": 2700.09,
+   "chg": 4.14,
+   "desc": null
+  },
+  {
+   "t": "SONO",
+   "name": "Sonos Inc",
+   "sector": "기술",
+   "ind": "Consumer Electronics",
+   "mcap": 2458.09,
+   "chg": 5.42,
+   "desc": "무선 스피커 (소노스)"
+  },
+  {
+   "t": "CRCT",
+   "name": "Cricut Inc",
+   "sector": "기술",
+   "ind": "Computer Hardware",
+   "mcap": 2160.07,
+   "chg": -1.33,
+   "desc": "공예용 커팅 기기 (크리컷)"
+  },
+  {
+   "t": "AZTA",
+   "name": "Azenta Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Instruments & Supplies",
+   "mcap": 2157.21,
+   "chg": 2.41,
+   "desc": "생명과학 시료 보관·관리"
+  },
+  {
+   "t": "LILA",
+   "name": "Liberty Latin America Ltd",
+   "sector": "커뮤니케이션",
+   "ind": "Telecom Services",
+   "mcap": 2043.71,
+   "chg": 4.58,
+   "desc": null
+  },
+  {
+   "t": "ETON",
+   "name": "Eton Pharmaceuticals Inc",
+   "sector": "헬스케어",
+   "ind": "Drug Manufacturers - Specialty & Generic",
+   "mcap": 2034.09,
+   "chg": -4.71,
+   "desc": null
+  },
+  {
+   "t": "LYNX",
+   "name": "Lyntris Inc",
+   "sector": "산업재",
+   "ind": "Aerospace & Defense",
+   "mcap": 2027.97,
+   "chg": 15.67,
+   "desc": null
+  },
+  {
+   "t": "TRUP",
+   "name": "Trupanion Inc",
+   "sector": "금융",
+   "ind": "Insurance - Property & Casualty",
+   "mcap": 1746.38,
+   "chg": 4.53,
+   "desc": null
+  }
+ ],
+ "_설명": "신고가 업종 칩 보관(그날 풍향계 숫자판 sectors·top40) — core/data/t40_ret.py newhigh. 브리프 지난 호가 숫자판이 없을 때 읽음."
+}

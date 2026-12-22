@@ -12,7 +12,8 @@ import argparse, datetime as dt, json, os, pwd, re, shutil, subprocess, sys, tim
 
 KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = os.environ.get('RUNNER_ROOT', '/srv/seoks')
-HUB = os.environ.get('RUNNER_HUB') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 편지·조사·깨우기 파일은 '지금 도는 저장소 사본'(이 파일이 든 곳)에 쓴다. RUNNER_HUB는 조종 사본이라 거기 쓰면 커밋되지 않고 곧 지워진다(12/22)
+HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TMP_DIRS = ['/tmp', os.path.join(ROOT, 'tmp')]
 GB = 1024 ** 3
 
@@ -177,6 +178,28 @@ def clean(hours, dry=False, prefix=None):
     return {'n': n, 'gb': round(freed / GB, 2), 'skipped_open': skipped}
 
 
+def dead_bundles(hours=3):
+    """끊긴 backup-drive가 남긴 <뿌리>/backup/drive-<날짜>/ (저장소 묶음 — 거울에서 언제든 다시 만드는 임시물).
+    backup-drive 한도가 60분이라 3시간 넘게 안 바뀐 것은 죽은 회차의 것."""
+    base, gb = os.path.join(ROOT, 'backup'), 0
+    for n in (os.listdir(base) if os.path.isdir(base) else []):
+        p = os.path.join(base, n)
+        if re.fullmatch(r'drive-20\d\d-\d\d-\d\d', n) and (newest_mtime(p) or time.time()) < time.time() - hours * 3600:
+            gb += sum(k for k, _ in du_k(p, 0)[-1:]) / 1024 / 1024
+            shutil.rmtree(p, ignore_errors=True)
+            print(f'끊긴 백업 묶음 지움: {n}')
+    return round(gb, 2)
+
+
+def backup_age_days():
+    """마지막으로 끝까지 성공한 드라이브 백업이 며칠 전인가(기록이 없으면 아주 오래된 것으로)."""
+    try:
+        with open(os.path.join(ROOT, 'backup', 'drive_last.json'), encoding='utf-8') as f:
+            return (now().date() - dt.date.fromisoformat(json.load(f)['date'])).days
+    except (OSError, ValueError, KeyError):
+        return 999
+
+
 def notify(text):
     sys.path.insert(0, os.path.join(HUB, 'core', 'notify'))
     try:
@@ -196,6 +219,7 @@ def write(path, obj):
 
 def watch(a):
     t = now()
+    gb = dead_bundles()
     d = df('/')
     state_p = os.path.join(ROOT, 'state', 'disk_watch.json')
     try:
@@ -204,14 +228,18 @@ def watch(a):
         state = {}
     today = t.strftime('%Y-%m-%d')
     rec = {'at': t.strftime('%Y-%m-%d %H:%M'), **d, 'level': 'ok'}
+    if gb:
+        rec['dead_bundles_gb'] = gb
     if d['pct'] >= 90:
         rec['level'] = 'high'
         rec['clean'] = clean(72)
         after = df('/')
         rec['after'] = after
-        if state.get('high') != today:
-            state['high'] = today
-            notify(f"서버 디스크 {d['pct']}% — 72시간 지난 임시 파일 정리 뒤 {after['pct']}%. 지휘 본부에 즉시 편지")
+        box = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox')
+        sent = [n for d_ in (box, os.path.join(box, 'done')) if os.path.isdir(d_) for n in os.listdir(d_) if n.startswith(f'{t:%Y%m%d}-') and '-서버-디스크-' in n]
+        if not sent:   # 장부가 아니라 허브에 오늘 편지가 있는지로 본다 — 푸시가 실패한 편지는 다음 시각에 다시 쓴다(12/22)
+            first, state['high'] = state.get('high') != today, today
+            first and notify(f"서버 디스크 {d['pct']}% — 72시간 지난 임시 파일 정리 뒤 {after['pct']}%. 지휘 본부에 즉시 편지")
             letter = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox', f"{t:%Y%m%d-%H%M}-서버-디스크-{int(d['pct'])}.md")
             os.makedirs(os.path.dirname(letter), exist_ok=True)
             open(letter, 'w', encoding='utf-8').write(
@@ -226,22 +254,24 @@ def watch(a):
         if state.get('warn') != today:
             state['warn'] = today
             notify(f"서버 디스크 {d['pct']}%(남은 {d['free_gb']}GB) — 80% 넘음. 90%가 되면 자동 정리")
-    if d['pct'] >= 50 and rec['level'] != 'high' and state.get('over50') != today:
+    if d['pct'] >= 50 and state.get('over50') != today:
         # 12/17 20:28 석스님 "필요없는건 바로바로 정리 … 50% 넘으면" — 하루 한 번: 48시간 지난 임시 파일 정리 + 무엇이 큰지 조사 +
         # 드라이브 백업(backup-drive) 깨우기. 남는 게 50% 넘으면 조사 결과를 보고 원인 작업을 전략실이 고친다(편지 없음 — disk.json·disk_survey.json으로).
         state['over50'] = today
         if rec['level'] == 'ok':
             rec['level'] = 'over50'
-        rec['clean'] = clean(48)
+        if rec['level'] != 'high':   # 90%를 넘은 회차는 위에서 이미 정리함 — 조사는 급할 때도 한다
+            rec['clean'] = clean(48)
         rec['after'] = df('/')
         try:
             survey(argparse.Namespace(out=os.path.join(HUB, 'core', 'ops', 'disk_survey.json')))
         except Exception as e:  # noqa
             rec['survey_err'] = str(e)[:120]
-        try:
+        try:   # 12/17 석스님 "주기적으로 하거나 50% 넘으면 하거나" — 6일 안에 성공한 백업이 있으면 또 하지 않음(드라이브 4벌이 4일치로 줄어들던 것, 12/22)
             k = os.path.join(HUB, 'core', 'runner', 'kick', 'backup-drive.txt')
             os.makedirs(os.path.dirname(k), exist_ok=True)
-            open(k, 'w', encoding='utf-8').write(f"{rec['at']} 디스크 {d['pct']}% — 50% 넘어 드라이브 백업(disk-watch)\n")
+            if backup_age_days() > 6:
+                open(k, 'w', encoding='utf-8').write(f"{rec['at']} 디스크 {d['pct']}% — 50% 넘어 드라이브 백업(disk-watch)\n")
         except Exception:
             pass
     write(state_p, state)

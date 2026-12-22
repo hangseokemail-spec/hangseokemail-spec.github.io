@@ -48,18 +48,45 @@ def now():
     return dt.datetime.now(KST)
 
 
+# 볼 것 없던 편지(카드도 되묻기도 없음)는 서버에만 적는다 — 허브 장부에 적으면 편지가 올 때마다 커밋이 하나씩 생긴다(12/22, 3일에 202번).
+# 서버 기록이 사라져도 그 편지를 다시 읽고 다시 '볼 것 없음'이 될 뿐이라 안전하다. 카드·되묻기 기록은 카드와 같은 커밋으로 허브에.
+NOOP = ('앱 편지 아님', '카드 칸 없음(그대로·해당 없음)', '가판대 카드 없는 앱·호 있는 앱')
+SKIP = Path(os.environ.get('RUNNER_ROOT', '/srv/seoks')) / 'state' / 'card_sync_skip.json'
+WINDOW_D = 7   # 이보다 오래된 편지는 다시 보지 않음. 예전엔 장부만 400장에서 잘리고 since는 그대로라 500장이 늘 '새 편지'였다
+
+
 def load_state():
     try:
-        return json.loads(STATE.read_text(encoding='utf-8'))
+        st = json.loads(STATE.read_text(encoding='utf-8'))
     except Exception:
         # 처음: 지금 이후 편지만(옛 편지로 사람이 고친 카드를 덮지 않게)
-        return {'since': now().strftime('%Y%m%d-%H%M'), 'done': {}, 'asked': {}}
+        st = {'since': now().strftime('%Y%m%d-%H%M'), 'done': {}, 'asked': {}}
+    st['since'] = max(st['since'], (now() - dt.timedelta(days=WINDOW_D)).strftime('%Y%m%d-%H%M'))
+    try:
+        for n in json.loads(SKIP.read_text(encoding='utf-8')):
+            st['done'].setdefault(n, NOOP[0])
+    except Exception:
+        pass
+    return st
+
+
+def _kept(st):
+    """허브에 남길 기록 — 창 안의 카드·되묻기만(편지 이름은 시각으로 시작해 since와 바로 견준다)."""
+    return ({k: v for k, v in sorted(st.get('done', {}).items()) if k >= st['since'] and v not in NOOP},
+            dict(sorted(st.get('asked', {}).items(), key=lambda x: x[1])[-400:]))
 
 
 def save_state(st):
-    for k in ('done', 'asked'):
-        items = sorted(st.get(k, {}).items())[-400:]
-        st[k] = dict(items)
+    if SKIP.parent.is_dir():
+        SKIP.write_text(json.dumps(sorted(k for k, v in st['done'].items() if v in NOOP and k >= st['since']), ensure_ascii=False), encoding='utf-8')
+    done, asked = _kept(st)
+    try:
+        old = json.loads(STATE.read_text(encoding='utf-8'))
+        if _kept({**old, 'since': st['since']}) == (done, asked) and (SKIP.parent.is_dir() or done == old.get('done')):
+            return   # 허브에 남길 것이 그대로 — 쓰지 않음(커밋 없음)
+    except Exception:
+        pass
+    st['done'], st['asked'] = done, asked
     STATE.write_text(json.dumps(st, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
@@ -277,7 +304,7 @@ ASK_ISSUE = """# 최신 호 요약이 비어 있어요 (자동 — 서버 card-s
 - 받는 곳: {folder}
 - 급함: 다음 정기
 - 할 일: {name} {key}의 가판대 카드 요약이 비어 있습니다. 그 호 자료의 `summary` 칸({where})에 핵심을 완결된 한 문장으로 넣어 푸시해 주세요 — 가판대가 바로 읽습니다. 앞으로는 발행 단계 안에서 요약을 꼭 같이 씁니다(2026-12-05 선생님 결정).
-- 읽을 파일: CLAUDE.md(가판대) 4절 요약 원칙, core/signal/README.md 2-1절
+- 읽을 파일: tools/GUIDE.md(가판대) 4절 요약 원칙, core/signal/README.md 2-1절
 - 마감: 없음
 - 회신 받을 곳: core/signal/hq/inbox/
 """

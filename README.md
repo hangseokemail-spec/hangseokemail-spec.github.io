@@ -8,7 +8,7 @@ https://hangseokemail-spec.github.io/ — 석스가 만든 것들을 한 화면�
 - `home.js` 각 프로그램 화면에 떠 있는 '가판대' 단추
 - `summaries.json` 호마다 직접 쓴 핵심 한 문장
 - `tools/latest.py` 프로그램마다 최신 호 키·요약 유무 확인 / `tools/check.py` 기기 7가지 × 탭마다 화면 점검(올리기 전에)
-- `CLAUDE.md` 이 저장소에서 가판대를 고치는 Claude가 따르는 작업 지침
+- `tools/GUIDE.md` 가판대를 고치는 Claude가 따르는 작업 지침(2026-12-22 맨 위 `CLAUDE.md`에서 옮김) · `CLAUDE.md` 이 저장소의 모든 세션에 맞는 공통 규칙
 - 같은 저장소의 `question/`(2026-11-29 폐간 — 코드 창고, seoks.app 배포에서 뺌)·`stock/`·`chart/`·`ai-guide/`·`dangol/`은 다른 작업이 만드는 앱입니다(가판대 파일과 섞지 않음)
 
 ## 어떻게 바로 반영되나

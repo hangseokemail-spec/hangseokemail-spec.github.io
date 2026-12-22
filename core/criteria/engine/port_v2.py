@@ -177,6 +177,7 @@ class Model:
         rets = np.zeros(N)
         n_chg = np.zeros(N)
         self.events = []      # (점검일 i, 바뀜 목록)
+        self.boards = {}      # 점검일 → 그 점검 뒤 판(회전 자리·축 단계) — 기준 판 대조용
         self.last = None
         for i in range(i0, N):
             rr = sum(w * self.R[t][i] for t, w in cur.items())
@@ -199,6 +200,7 @@ class Model:
             self.last = dict(i=i, ax=ax, ax_prev=dict(W), elig=elig, up=up, held_prev=list(held), keep=list(keep), new=new,
                              tgt_prev=dict(tgt), cur_before=dict(cur), changed=ch, bil12=bil12)
             W = dict(ax)
+            self.boards[self.D[i].isoformat()] = {'held': list(keep), 'ax': {t: ax[t] for t in self.axis}}
             held = keep
             if ch:
                 pend = (new, k)
@@ -326,26 +328,235 @@ def state(cfg, asof=None, px=PX, closed=()):
         '틀릴 조건': {**trip, '모델 고점 대비 %': round(dd * 100, 1), '모델 12개월 %': round(m12 * 100, 1), 'SPY 12개월 %': round(spy12 * 100, 1), '1년 권고 수': n1y},
         '주문': orders,
         '_sig': {'held': m.held, 'ax': {t: m.W.get(t) for t in m.axis}, 'tgt': {t: round(w, 4) for t, w in m.tgt.items()}},
+        # 판 앞 = 오늘 판정 전 모델 판(점검일이면 지난 점검 뒤 판) — 지난 회차가 알린 '판'과 같아야 함(과거 자료가 바뀌면 길이 달라짐)
+        '판 앞': {'held': list(L['held_prev']) if (week_last and L) else list(m.held),
+                 'ax': {t: (L['ax_prev'] if (week_last and L) else m.W).get(t) for t in m.axis}},
+        '판': {'held': list(m.held), 'ax': {t: m.W.get(t) for t in m.axis}},
+        '점검일 판': m.boards,
     }
 
 
-def order_sheet(s):
-    """final.md 4절 — 권고 있는 주에만 한 장, 없는 주는 [유지] 한 줄."""
+def pct(w):
+    x = w * 100
+    return f"{x:.0f}" if abs(x - round(x)) < 0.05 else f"{x:.1f}"
+
+
+def trips_on(v):
+    return [k for k, x in v['틀릴 조건'].items() if x is True]
+
+
+def trip_line(v):
+    """틀릴 조건이 켜져 있으면 한 줄 — 권고 있는 주·[유지] 주·전환 주 모두(12/22, 전엔 권고 있는 주에만 나감).
+    자동으로 축을 낮추지 않음 — 낮출지는 주간 회의가 정함."""
+    on = trips_on(v)
+    return '틀릴 조건 켜짐: ' + ' · '.join(on) + ' → 주간 회의에서 다시 봄' if on else ''
+
+
+def order_sheet(s, transition=False):
+    """final.md 4절 — 권고 있는 주에만 한 장, 없는 주는 [유지] 한 줄. 전환 주는 권고가 없어도 맞출 몫 표를 냄."""
     v = s['v2']
     head = f"[포트 v2] {v['asof']} 종가 판정 → {s.get('체결일', '다음 장')} 종가 체결"
+    if transition and not v['주문']:
+        L = [head, '[전환] 이번 주 규칙 변화는 없음 — 계좌를 아래 규칙 몫으로 한 번에 맞춤(v1에서 옮겨 오는 한 번)', '맞출 몫(규칙 값, 매매 권유 아님):']
+        L += [f"  {t} {pct(w)}" for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0]))]
+        if trip_line(v):
+            L.append(trip_line(v))
+        L.append('이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.')
+        L.append('계좌별 수량은 비공개 장부 쪽에서(규칙 밖 종목은 석스님 판단). 과거 시험 숫자는 보장 아님.')
+        return '\n'.join(L)
     if not v['주문']:
-        return f"{head}\n[유지] 변경 없음 · 모델 고점 대비 낙폭 {v['틀릴 조건']['모델 고점 대비 %']}%"
+        return f"{head}\n[유지] 변경 없음 · 모델 고점 대비 낙폭 {v['틀릴 조건']['모델 고점 대비 %']}%" + ('\n' + trip_line(v) if trip_line(v) else '')
     L = [head]
     for o in v['주문']:
         if o['kind'] == '바꿈' and o['act'] == '덜기':
             L.append(f"[바꿈] {o['asset']} 전부 → {o['to']} | {o['why']}")
+        elif o['kind'] == '바꿈' and o['act'] == '들기' and o.get('from') == 'BIL':
+            L.append(f"[바꿈] 빈자리(BIL) → {o['asset']} | {o['why']}")
         elif o['kind'] == '축':
             L.append(f"[축] {o['asset']} {o['from_level']} → {o['to_level']} | {o['why']}")
     L.append('맞춘 뒤 몫(규칙 값, 매매 권유 아님):')
     for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0])):
-        L.append(f"  {t} {w * 100:.0f}")
-    trip = [k for k, x in v['틀릴 조건'].items() if x is True]
-    if trip:
-        L.append('틀릴 조건 켜짐: ' + ' · '.join(trip) + ' → 축 70으로 낮추고 다시 잼(주간 회의)')
+        L.append(f"  {t} {pct(w)}")
+    if trip_line(v):
+        L.append(trip_line(v))
+    L.append('이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.')
     L.append('계좌별 수량은 비공개 장부 쪽에서. 과거 시험 숫자는 보장 아님.')
     return '\n'.join(L)
+
+
+# ------------------------------------------------------------ 주문표 내보내기 전 확인(12/22 석스님 "이거 실수 나면 절대로 안되")
+ET_CLOSE_OK = (16, 15)    # 미국 동부 16:15 뒤에야 그날 종가를 확정으로 봄(조기 마감일 13:00도 이 시각이면 넉넉히 확정)
+
+
+def et_now(now_utc):
+    """미국 동부 시각(서머타임: 3월 둘째 일요일 2시 ~ 11월 첫 일요일 2시)."""
+    y = now_utc.year
+
+    def nth_sun(m, n):
+        d = dt.date(y, m, 1)
+        d += dt.timedelta(days=(6 - d.weekday()) % 7)
+        return d + dt.timedelta(days=7 * (n - 1))
+    a = dt.datetime.combine(nth_sun(3, 2), dt.time(7), tzinfo=dt.timezone.utc)     # 02:00 EST = 07:00 UTC
+    b = dt.datetime.combine(nth_sun(11, 1), dt.time(6), tzinfo=dt.timezone.utc)    # 02:00 EDT = 06:00 UTC
+    off = -4 if a <= now_utc < b else -5
+    return (now_utc + dt.timedelta(hours=off)).replace(tzinfo=None)
+
+
+def last_confirmed_day(now_utc, closed):
+    """지금 시각에 종가가 확정된 마지막 미국 거래일."""
+    e = et_now(now_utc)
+    d = e.date()
+    if (e.hour, e.minute) < ET_CLOSE_OK:
+        d -= dt.timedelta(days=1)
+    while d.weekday() >= 5 or d.isoformat() in closed:
+        d -= dt.timedelta(days=1)
+    return d
+
+
+def px_last(px=PX):
+    m, _ = load('SPY', px)
+    return max(m) if m else None
+
+
+def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, since=None):
+    """주문표를 내보내도 되나 → (통과, 확인 목록, 막은 까닭 목록). 모르면 막는다.
+    cross: {티커: {'d': 'YYYY-MM-DD', 'c': 종가}} 다른 원천(토스 일봉) — 같은 날짜가 있으면 0.5% 안이어야 함.
+    since: 지난 기준 판 날짜 — 그 뒤 판정일까지 날마다 하루 20% 튐을 봄(없으면 판정일 하루만).
+    판정일 아닌 날의 튐은 다른 원천이 없으니, 실제 움직임이면 core/criteria/jump_ok.json에 {티커: 그날}로 적어 풂."""
+    bad, ok = [], []
+    asof = dt.date.fromisoformat(s_v2['asof'])
+    exp = last_confirmed_day(now_utc, closed)
+    last = px_last(px)
+    if last is None or last < exp:
+        bad.append(f"종가 자료 늦음 — 확정된 마지막 거래일 {exp}, 자료는 {last}까지")
+    else:
+        ok.append(f"종가 날짜 {asof}(확정된 마지막 거래일 {exp})")
+    if asof > exp:
+        bad.append(f"{asof} 종가가 아직 확정 전(미국 동부 16:15 전)")
+    names = sorted(set(cfg['rotation']['universe'] + cfg['core']['assets'] + ['BIL', 'SPY']))
+    miss, jumps, diff, same, early = [], [], [], 0, []
+    try:
+        jok = json.load(open(os.path.join(HUB, 'core', 'criteria', 'jump_ok.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        jok = {}
+    since = dt.date.fromisoformat(since) if isinstance(since, str) else since
+    for t in names:
+        m, _ = load(t, px)
+        if not m or asof not in m or not m[asof]:
+            miss.append(t)
+            continue
+        prev = [d for d in m if d < asof]
+        if prev:
+            p0 = m[max(prev)]
+            if p0 and abs(m[asof] / p0 - 1) > jump:
+                jumps.append(f"{t} {p0}→{m[asof]}")
+        if since:   # 지난 기준 판 뒤 주중 날들(판정일 앞)
+            ds = sorted(d for d in m if since - dt.timedelta(days=10) <= d < asof)
+            for i in range(1, len(ds)):
+                d0, d1 = ds[i - 1], ds[i]
+                if d1 > since and m[d0] and m[d1] and abs(m[d1] / m[d0] - 1) > jump and jok.get(t) != d1.isoformat():
+                    early.append(f"{t} {d1} {m[d0]}→{m[d1]}")
+        x = (cross or {}).get(t)
+        agreed = False
+        if x and str(x.get('d')) == asof.isoformat():
+            try:
+                xc = float(x['c'])
+            except (TypeError, ValueError, KeyError):
+                xc = None
+            if xc is None or xc <= 0:
+                diff.append(f"{t} 다른 원천 값이 숫자가 아님")
+            elif abs(xc / m[asof] - 1) > tol:
+                diff.append(f"{t} 허브 {m[asof]} · 다른 원천 {x['c']}")
+            else:
+                same += 1
+                agreed = True
+        if agreed and jumps and jumps[-1].startswith(t + ' '):
+            jumps.pop()   # 하루 20% 넘게 움직였어도 다른 원천과 같은 날 값이 맞으면 실제 움직임으로 봄
+    dbad, dnote = div_check(cfg, s_v2, asof, px)
+    bad += dbad
+    ok.extend(dnote)
+    if miss:
+        bad.append(f"{asof} 종가 없는 자산 {len(miss)}개: {' '.join(miss[:8])}")
+    else:
+        ok.append(f"자산 {len(names)}개 모두 {asof} 종가 있음")
+    if jumps:
+        bad.append('하루 20% 넘게 움직인 값(자료 오류 의심): ' + ' · '.join(jumps[:5]))
+    if early:
+        bad.append('지난 점검일 뒤 하루 20% 넘게 움직인 날(자료 오류 의심 — 실제면 core/criteria/jump_ok.json에 {티커: 그날}): ' + ' · '.join(early[:5]))
+    elif since:
+        ok.append(f"{since} 뒤 날마다 하루 20% 튐 없음")
+    if diff:
+        bad.append('다른 원천과 0.5% 넘게 다름: ' + ' · '.join(diff[:5]))
+    ok.append(f"다른 원천(토스) 같은 날 대조 {same}개 일치" if same else '다른 원천 대조 자료 없음(허브 종가만)')
+    if same:
+        no = [t for t in names if str(((cross or {}).get(t) or {}).get('d')) != asof.isoformat()]
+        if no:
+            ok.append(f"다른 원천에 없어 대조 못 한 자산 {len(no)}개: {' '.join(no[:8])}")
+    return not bad, ok, bad
+
+
+def div_overdue(t, asof, px=PX, grace=3):
+    """배당락이 이미 지났을 텐데 자료에 없나 — 지난 배당 간격 중앙값으로 다음 배당락을 어림. → (늦음, 어림 날) / 배당 없는 자산은 (False, None)."""
+    _, dv = load(t, px)
+    ks = sorted(d for d in dv if d <= asof)
+    if len(ks) < 3:
+        return False, None
+    gaps = sorted((b - a).days for a, b in zip(ks[-5:], ks[-4:]))
+    nxt = ks[-1] + dt.timedelta(days=gaps[len(gaps) // 2])
+    if asof >= nxt + dt.timedelta(days=grace):
+        return True, nxt
+    # 지난해 같은 때(판정일 1년 전 앞 10일 안)에 배당락이 있었는데 올해 최근 30일엔 없으면 늦음(12/22 집 PC: VNQ처럼 어림이 늦게 잡히는 자산)
+    ly = asof - dt.timedelta(days=365)
+    last_year = [d for d in ks if ly - dt.timedelta(days=10) < d <= ly]
+    if last_year and not any(d > asof - dt.timedelta(days=30) for d in ks):
+        return True, last_year[-1] + dt.timedelta(days=365)
+    return False, nxt
+
+
+def div_check(cfg, s_v2, asof, px=PX, near=2.0):
+    """점검일 배당 반영 확인(네온·자산관리사 스레드 12/22): 판정 경계 가까운 자산(축 200일선·12개월 선 ±2%p, 회전 6·7위 경계 ±2%p,
+    3·4위 들기 경계 ±2%p)의 배당락이 지났을 텐데 자료에 없으면 막음. 경계에서 먼 자산은 적어만 둠."""
+    bad, note = [], []
+    rows = s_v2.get('순위표') or []
+    kr = cfg['rotation']['keep_rank']['추천']
+    K = cfg['rotation']['slots']['추천']
+    sc = {r['자산']: r['점수 %'] for r in rows}
+    cut = []
+    by = {r['순위']: r['점수 %'] for r in rows}
+    for a_, b_ in ((kr, kr + 1), (K, K + 1)):
+        if a_ in by and b_ in by:
+            cut.append((by[a_] + by[b_]) / 2)
+    cand = {}
+    for t, a in (s_v2.get('축') or {}).items():
+        d = [abs(x) for x in (a.get('200일선까지 %'), a.get('12개월−단기채 %p')) if x is not None]
+        cand[t] = bool(d) and min(d) < near
+    for r in (s_v2.get('회전') or []) + [{'자산': x['자산']} for x in rows]:
+        t = r['자산']
+        if t in cand:
+            continue
+        cand[t] = t in sc and any(abs(sc[t] - c) < near for c in cut)
+    try:   # 사람이 '이번엔 배당 없음'을 확인한 자산 {티커: 확인한 점검일}
+        okd = json.load(open(os.path.join(HUB, 'core', 'criteria', 'div_ok.json'), encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        okd = {}
+    late_near, late_far = [], []
+    for t, is_near in sorted(cand.items()):
+        if okd.get(t) == asof.isoformat():
+            continue
+        late, nxt = div_overdue(t, asof, px)
+        if late:
+            (late_near if is_near else late_far).append(f"{t}(배당락 어림 {nxt})")
+    if late_near:
+        bad.append('배당 반영 확인 중 — 판정 경계 가까운 자산의 배당이 아직 자료에 없음: ' + ' · '.join(late_near)
+                   + ' (배당이 정말 없었으면 core/criteria/div_ok.json에 {티커: 점검일}로 적어 풂)')
+    if late_far:
+        note.append('배당 자료 늦음(경계에서 멀어 판정엔 영향 없음): ' + ' · '.join(late_far))
+    if not late_near and not late_far:
+        note.append('경계 자산 배당 반영 확인')
+    return bad, note
+
+
+def hold_sheet(asof, bad, nxt):
+    return (f"[포트 v2] {asof} 종가 판정 확인 중 — 아직 사고팔지 마세요\n"
+            + '\n'.join(f"· {b}" for b in bad)
+            + f"\n확인이 끝나면 주문표를 다시 보냅니다(체결 예정 {nxt} 종가).")

@@ -50,16 +50,16 @@
 - **기록해야 평가된다(12/20 석스님 "뭐든건 기록으로 남겨야 평가가 되고 수정 보완이 가능한듯")**: 새로 만드는 루프는 처음부터 기록 자리(드라이브 사본 포함)와 평가 방법을 같이 둔다. 중요한 평가는 석스님만 보지 않고 Fable·아스트라·네온이 따로 판정해 서로 비교한다(예: 해석실 1/17 블라인드, `core/interp/EVAL.md`).
 - **자리**: 계정 A = 본진(판단·종합·대화·A 예약) · 계정 B = 보조 연산 1(코드·검수·큰 조사·게임·석코노미 제작) · 제미나이 = 보조 연산 2(웹 조사·수집·1차 정리) · 서버 API = 반복틀 · 서버 코드 = 기계적인 일. 스킬 seoks-compute · 계기판 `core/tools/compute.py` · 설정 `core/agents/usage.json` · 소모표 `core/agents/CAPACITY.md`.
 - **연산·API 공지판**: 모든 세션은 `core/agents/COMPUTE_NOTICE.md`를 먼저. API 예산·칸별 상한·등급은 `core/agents/api_budget.json` 한 파일(전략실 통제).
-- **A·B 나눠 쓰기**: 큰 작업은 시작 전에 A·B 사용량을 어림해 나눈다. 대화가 꼭 해야 하는 몫만 A 채팅, 떼어 낼 수 있는 코드·검수·조사는 `core/b/inbox/` 일감(상한 % 적기)으로 B에. 주말 몫(석코노미·일요 정리·탐사)이 남도록 주중 큰 작업은 한 계정이 주간 사용량의 절반을 넘기지 않게.
-- **B 일감 '할 때'**: 진짜 금지선(브리프 아침 창·서버 13~21시 heavy·발행 안전)이 있을 때만 적고 나머지는 '바로'. B 예약 세션은 허브 저장소 하나뿐이라 top100·top100-work·guru13f·news-data·seoks-ledger 일감은 B 대화(저장소 붙인 채팅)나 A가 맡는다.
+- **A·B 나눠 쓰기**: 큰 작업은 시작 전에 A·B 사용량을 어림해 나눈다. 대화가 꼭 해야 하는 몫만 A 채팅, 떼어 낼 수 있는 코드·검수·조사는 `core/signal/a-takeover/inbox/` 일감(상한 %·`- 마감:` 적기)으로 B에. 주말 몫(석코노미·일요 정리·탐사)이 남도록 주중 큰 작업은 한 계정이 주간 사용량의 절반을 넘기지 않게.
+- **B 일감 '할 때'**: 진짜 금지선(브리프 아침 창·서버 13~21시 heavy·발행 안전)이 있을 때만 적고 나머지는 '바로'. 다른 저장소가 드는 일감은 저장소를 붙일 수 있는 B 즉시 회차 몫으로 적고, seoks.app 화면·그림 받기는 B 정기 회차 몫으로 적는다(닿는 곳 실측 `core/b/CHANNEL.md`).
 - **구독은 리셋 때 2% 안팎만 남게**: 페이스대로 다 쓰고(앞당겨 바닥 금지), 남는 몫은 리셋 전 48시간에 결과를 바꾸는 일로. AI끼리 논쟁·되묻기 금지 — 의견 한 번, 협의체 한 바퀴.
+- **GPT·제미나이는 무조건 CLI로(12/20 10:54 석스님 "이거 반드시 기억")**: 순서와 막혔을 때 넘길 곳은 스킬 seoks-cli-agents(`core/skills/seoks-cli-agents/SKILL.md`) 하나만 본다.
 - **주특기 지도**: agy(Antigravity) = 제미나이 4 계열 — 긴 자료·웹 근거·표·PDF·여러 단계 조사, 안의 Claude 몫(D줄 `to: claude`)은 제미나이·GPT 다음·막히면 바로. 제미나이는 1순위 agy·2순위 채팅(`core/agents/gemchat/`), Gemini API 안 씀. GPT = 다른 계열 추론·코드 검토·반론. 그록 = X 실시간 반응·조사·반론(API 없이 구독 예약 — `core/agents/grokchat/`). 클로드 = 판단·한국어 최종 글. agy 남은 양 `core/ops/agy_usage.json`(3시간마다), 효과 장부 `core/agents/gemini_eval.py`.
 - **GPT·제미나이 = 동료**: 기획·코드 검토·자료 분석에 적극, 협의체 각 1자리↑, 기본은 받아들임·버릴 때 까닭 한 줄(hq.md 공통 규칙). 두 번째 시각: `core/tools/second_opinion.py`(`ask --kind plan <문서>`), 기록 `core/agents/second_opinion.jsonl`. 금 18:00 `peer-ideas` → `core/agents/ideas/<주>.json`.
 - **윤문 나눔**: 1순위 agy 제미나이, 한도가 모자라면 GPT(논리·숫자·중복 검수)+뮤즈(윤문). routing.json `polish`.
 - **배치표·교체**: 일 → 회사·모델 `core/agents/routing.json`(전략실 통제), 서버 `routing-review`(일 09:40)가 채택률·오류·늦음으로 자동 교체. 새 모델은 `core/models/trials/roles-battery.md` 6과목을 먼저 돌려 과목별 승자로(클로드 자리도 고정 아님).
-- **바깥 에이전트(무료 한도만)**: 피클(글로벌 리서치 수집)·뮤즈(브라우저 웹 조사·윤문, `core/agents/muse/`)·dot(30분 감시병·반론)·듀엣(리서치 읽기·카드)·Vooy(국내 찾기·비교·예약, 금융 판단엔 안 씀)·버드(네이버 AI 에이전트, 12/21~ — 네이버 예약·쇼핑·가격 추적·캘린더·학교 알림·길찾기·조사·문서, 지메일 `[지휘:버드]`→`[보고:버드]`, 하루 세 번 08·13·20시 석스님 승인 뒤 실행이라 급한 일엔 안 씀). 배치표 `core/agents/EXTERNAL.md`, 성적 `core/agents/agent_eval.jsonl`.
+- **바깥 에이전트(무료 한도만)**: 피클(글로벌 리서치 수집)·뮤즈(브라우저 웹 조사·윤문, `core/agents/muse/`)·dot(30분 감시병·반론)·듀엣(리서치 읽기·카드)·Vooy(국내 찾기·비교·예약, 금융 판단엔 안 씀)·버드(네이버)는 12/21 20:31 석스님 지시로 쉼 — 지휘에서 쓰지 않음. 배치표 `core/agents/EXTERNAL.md`, 성적 `core/agents/agent_eval.jsonl`.
 - **에이전트 지휘 우편함**: 비공개 seoks-ledger `command/`(`README.md`·`board.json`) — 계정 A Claude Duet(hq)이 dot·muse·pickle·vooy·b-duet을 지휘. 넷은 지메일 `[지휘:<이름>] <id>` → 예약 「지휘 결과 줍기」(`command/tools/pickup.py`)가 `outbox/`로, b-duet은 장부를 직접 쓰고 서버 signal-watch가 B 루틴 「지휘 편지 확인」을 깨움(`core/runner/command_watch.py`). outbox 푸시 → 액션 `command-wake` → Duet 세션이 깸. 깨우기 간격 muse·pickle 5분 · vooy 15분 · dot 30분 · b-duet 3시간(급한 일도 이 순서). 내용은 허브로 옮기지 않음.
-- **버드(네이버 AI 에이전트, 12/21 합류) — 12/21 20:31 석스님 지시로 쉼: 지휘에서 쓰지 않고 AI 작업실에서 뺌(근거 core/agents/EXTERNAL.md 맨 위)**. 옛 규칙: 메일 지시를 자동 실행하지 않고 매일 08·13·20시에 `[지휘:버드]`를 보고 석스님 승인 뒤 실행·답장하므로 결과가 늦다. 국내 생활 심부름·조사·문서처럼 기다려도 되는 일만. 답장 제목 `[보고:버드] <id>` — 지휘 결과 줍기(pickup.py)가 12/21부터 줍고, 보류(승인 대기)엔 대신 일감을 쓰지 않음. 원본 `core/agents/EXTERNAL.md`.
 
 ### 0-3. 그림
 - **디자인 우선(12/18 석스님 "모든 것들의 우선 순위에 디자인 … 누가 봐도 한번 더 보게 되는")**: 화면·게임·신문·문서·표지는 스킬 「석스 디자인」(`core/skills/seoks-design/SKILL.md`) — 수치 정확 → 디자인 → 기능 순, 월 1회 트렌드 노트 `core/design/trends/`(뮤즈·제미나이 Neon·그록 동시 일감), 디자인 협의체 Opus·Neon·아스트라(Fable 아님), 검수 네 항목 평균 8점, 결정 장부 `core/design/log.jsonl`. 계정 A·B 모두, GPT·제미나이 지침(`core/agents/AGENTS.md`·`GEMINI.md`)에도.
@@ -91,7 +91,7 @@
 - **금융 새 일은 「Seoks 금융 지휘실」(12/21 석스님, 20:11 다시 "예약은 그대로 돌리고 새일은 새곳으로" — 규칙 원본 hq.md 0절)**: 금융(투자 앱·로직 평가·금융 전담 스레드)의 새 일은 계정 A 스레드 방식 프로젝트 「Seoks 금융 지휘실」(finance, 받는 길 `core/signal/finance/inbox/`)이 맡는다. 「Seoks App(통합 전략팀)」에는 **예약·편지 길·위키·가판대만** 남는다 — 금융 예약은 여기 그대로 돌고, 판단·고치기가 필요한 결과는 finance 편지로 넘긴다.
 
 ## 3. 앱과 저장소
-가판대 탭·카드 배치는 허브 `CLAUDE.md` 맨 위와 `projects.json`이 원본(금융 = brief·globaldaily·seokonomy·radar·guru13f·lab·wealth·retire).
+가판대 탭·카드 배치는 허브 `tools/GUIDE.md` 맨 위와 `projects.json`이 원본(금융 = brief·globaldaily·seokonomy·radar·guru13f·lab·wealth·retire).
 
 | 앱 | 주소 | 저장소 | 정기 |
 |---|---|---|---|
@@ -145,7 +145,7 @@
 | 신호 수신기 | 즉시 편지 처리 | 서버 signal-watch가 API로 깨움. 붙은 저장소는 `routes.json`. 지시문은 웹에서만 고침 | README 0·6절, `routes.json` |
 | 서버 우편함 | 계정 B 앱 ↔ 본부 | 서버 `/srv/seoks/mailbox/in/<앱>/` → mailbox-bridge(5분) → `core/signal/hq/inbox/`. 답장은 `core/signal/<앱>/inbox/` → 서버 `out/<앱>/` | README 9절 |
 | 비공개 우편함 | 개인 정보가 든 편지 | seoks-ledger `mail/<앱>/in`·`out` | 실행기 지시문 2-1 |
-| 계정 B 통로 | 전략실 → 계정 B 일감·결과 | A가 `core/b/inbox/*.md` → 서버 signal-watch가 B 루틴 「B 실행기 — 즉시」를 깨움 + 예약 「B 실행기」 하루 7번(07·09·12·15·18·21·23시 7분) → `core/b/results/`·`core/signal/hq/inbox/*-b-결과.md`. 석스님이 나르지 않음 | `core/b/CHANNEL.md` |
+| 계정 B 통로 | 전략실 → 계정 B 일감·결과 | A는 `core/signal/a-takeover/inbox/*.md`(12/20 석스님, `- 마감:` 줄 꼭) → 「계정 A 업무 이어받기」가 하거나 `core/b/inbox/`에 다시 내려 줌 → 서버 signal-watch가 B 루틴 「B 실행기 — 즉시」를 깨움 + 예약 「B 실행기」 하루 7번(07·09·12·15·18·21·23시 7분) → `core/b/results/`·`core/signal/hq/inbox/*-b-결과.md`. 석스님이 나르지 않음 | `core/b/CHANNEL.md` |
 | 서브 지휘선 | 본부 채팅이 막힐 때·드라이브만 쓰는 곳 | 드라이브 `AI/Seoks App/지시함` → 서버 drive-inbox 2분마다 → seoks-ledger `dispatch/<받는 곳>/` → 수신기. 답은 드라이브 `회신함/<보낸 곳>/`. 화~토 04:20~08:45엔 옮기기만 | `core/dispatch/README.md` 1-1절 |
 | 텔레그램 | 시킨 일이 끝났을 때·막혔을 때만 | `core/notify/out/*.md` → 서버 notify-relay(결과 `sent.json`) | `core/notify/README.md` |
 | 연합 작전 중계 | 연합 모임 장부 ↔ 텔레그램 방 | 서버 `union-relay`(2분)가 시트 「연합 모임 장부」 대화 탭 새 줄을 방 「연합 작전 중계」로(막힘·끝남 바로, 나머지 30분 묶음, 키·계좌·보유 가림, `core/notify/union_relay.py`) · `union-listen`(2분)이 방의 석스님 글 → 장부 지시서 → 수신기 | `core/notify/README.md` |
@@ -154,7 +154,7 @@
 | 휴대폰 알림 | 예약·수신기가 끝낼 때 한 줄 | PushNotification(200자, 키·보유 종목 금지) | hq.md 9 |
 - **편지함을 누가 비우나**: Paper=저녁 점검 18:40 · seoks=아침 코멘트 · Picker·Stock=검증실/수신기 · TOP100·13F=실적 갱신 예약 + 실행기 정기 안전망 · hq=수신기·실행기. 예약 지시문이 `처리:` 없는 편지를 **모두**(미룸·다음 정기) 줍는지 꼭 확인.
 - 주문의 `실행:` 칸에는 실제로 그 주문서를 읽는 것만 쓴다(A 실행기 등).
-- **GPT·제미나이 일감 통로**: 세션이 `core/agents/tasks/req/<id>.json`을 푸시하면 서버 `agent-tasks`(줄 codex)가 Gemini(agy 먼저, 안 되면 API+구글 검색)·GPT(Codex 읽기 전용+웹 검색)를 동시에 돌려 `out/<id>.<gpt|gemini>.json|md`를 바로 올린다. 선점 키 `agent-task-<id>`, 쓰는 법 `core/agents/tasks/README.md`(협의체 자리 8절). **GPT 여러 계정(12/17)**: 모든 GPT 호출은 `core/tools/seoks_codex.py`를 거치고, 계정 A(~/.codex)가 사용량 한도면 로그인된 다음 계정(~/.codex-b …)이 같은 일을 바로 이어 한다(쉬는 시각은 서버 ~/.seoks_codex_state.json, 상태 `core/ops/codex_accounts.json`). 계정 더하기: `core/tools/codex_login.py --account b`(서버 작업 codex-login-b, 깨우기 `core/runner/kick/codex-login-b.txt` — 기기 코드는 텔레그램).
+- **GPT·제미나이 일감 통로 — 이미 도는 서버 코드 작업용(세션은 새로 넣지 않고 CLI로, 12/20 10:54 석스님 "무조건 cli" — 스킬 seoks-cli-agents)**: `core/agents/tasks/req/<id>.json`이 올라오면 서버 `agent-tasks`(줄 codex)가 Gemini(agy, 안 되면 제미나이 채팅 — Gemini API는 부르지 않음)·GPT(Codex 읽기 전용+웹 검색)를 동시에 돌려 `out/<id>.<gpt|gemini>.json|md`를 바로 올린다. 선점 키 `agent-task-<id>`, 쓰는 법 `core/agents/tasks/README.md`(협의체 자리 8절). **GPT 여러 계정(12/17)**: 모든 GPT 호출은 `core/tools/seoks_codex.py`를 거치고, 계정 A(~/.codex)가 사용량 한도면 로그인된 다음 계정(~/.codex-b …)이 같은 일을 바로 이어 한다(쉬는 시각은 서버 ~/.seoks_codex_state.json, 상태 `core/ops/codex_accounts.json`). 계정 더하기: `core/tools/codex_login.py --account b`(서버 작업 codex-login-b, 깨우기 `core/runner/kick/codex-login-b.txt` — 기기 코드는 텔레그램).
 
 ## 5. 예약(계정 A) — id는 `core/orders/handover.json`
 | 예약 | 시각(KST) | id |
@@ -169,7 +169,6 @@
 | 글로벌 리서치 → 석코노미·브리프 연결 | 목 19:43 (앞단 duet 「글로벌 리서치 주간 읽기」 trig_01MVEgfSu3vmUMSotrxxoAEv 목 18:13) | trig_0165oBiTzzdN3sJ92BaPPLUE |
 | 풍향계 코멘트·가중치 | 화~토 05:56 / 일 10:47 | trig_0194Mwb8LLKN9Kwm3iyBpxzG / trig_01JTqfFC2oRiBunbtioFXKbz |
 | 실적 레이더 · TOP100 보고서 갱신 | 월~토 10:23 전 기업 / 22:53 상위 50 | trig_019wcgM5ADZbEonDDQ6uruvG / trig_018sTSpLZn7QL3x5988a4PG5 |
-| 실적 레이더 MU 첫 가동 | 12/15 06:35 리허설 · 12/18 06:35 MU 당일 카드(각 한 번) | trig_017Nccog6W6hRB2RPCvG742x / trig_0137WckWYutCHC6kAKfLfuNv |
 | 13F 분기 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
 | Paper 편집국 예약(저녁 점검 18:40 등) | — | handover `paper_*` |
 | 표지 그림실 | 요청 오면 바로 + 매일 05:46·20:46 | trig_01LxQFrgeDomq8bTfkxBvft4 |
@@ -235,7 +234,7 @@
 - 일꾼 토큰 `runlog.py add`, 주 세션 `runlog.py run`, 외부 API `runlog.py api`. 장부 `core/ops/run_log.jsonl`.
 - Claude API 기록: 서버 `ask-usage`(23:50) → `core/ops/ask/README.md` 표, 하루 $5·한 앱 한 달 $30 경보.
 - 구독: 클로드 울트라 계정 2개. 반복 AI 몫은 서버 `ANTHROPIC_API_KEY`·`ANTHROPIC_API_KEY_B` + Message Batches API — `chart/tools/claude_api.py`가 첫 키가 다하면 둘째 키로, `key-health`가 둘 다 확인.
-- **새 버전이 나오면 말 없이도 더 나은 지능으로(12/22 05:43 석스님, 상시 규칙)**: 클로드·GPT·제미나이 어느 쪽이든 새 버전이 나오면 석스님이 말하지 않아도 ① 지능의 자리(등급) 기준으로 그 자리를 더 나은 모델로 바꾸고 ② 코드·스킬·로직을 점검하고 ③ 거기서 나온 오류·수정사항은 묻지 않고 바로 적용한다. 모델 이름은 새로 박지 않고 허브 `core/models/roles.json` 등급으로 읽는다. 원본 허브 `core/models/README.md` 0절. 지금 judge = 오퍼스 5.6, work = 소네트 5.6(5.5가 하던 일 전부).
+- **새 버전이 나오면 말 없이도 더 나은 지능으로 바꾸고, 점검하고, 나온 오류는 묻지 않고 바로 고친다(12/22 05:43 석스님, 상시 규칙)** — 원문·절차 허브 `core/models/README.md` 0절, 지금 모델은 `core/models/roles.json` 등급으로 읽는다.
 - **모델은 등급으로**: `core/models/roles.json` — top=claude-fable-5-2 · judge=claude-opus-5-6(12/22 석스님 "오퍼스 5.5가 했던 모든일은 5.6이 하자") · work=claude-sonnet-5-6(12/22 05:45 석스님 "소넷 5.5가 하던일도 5.6으로 전면 교체") · fast=claude-haiku-5-5. 새 모델은 서버 `model-watch`(클로드)·`peer-model-watch`(제미나이·GPT)가 알아채고 `role-trial`이 6과목 시험 → routing.json 반영, 등급표는 새 판이 나오면 바로 교체하고 기록(`core/models/README.md` 0절). 최상위급 새 모델마다 최고 지능 모임이 전체 앱·스킬을 개선(`core/models/NEW_MODEL_TEAM.md`, 상태 `core/models/audits/`).
 
 ## 10. 저장

@@ -301,32 +301,42 @@ def payload_of(a):
             'url': a.get('url') or '/wealth/#alerts', 'level': a.get('level', 'mid')}
 
 
+def gate_state():
+    """가짜 판단 한 줄을 실제 문에 넣어 본 결과."""
+    z = AG.guard({'id': 'z', 'kind': 'judgment', 'title': '새 판단 AAA', 'push': 'AAA 절반 매도'})
+    return ('열림' if AG.is_open() else '닫힘') + ' · 협의체 글 ' + ('내용까지' if 'AAA' in json.dumps(payload_of(z), ensure_ascii=False) + tg_text([z], True) + said_of(z) else "'앱에서 확인'만")
+
+
 def live_of(L, hub, t, facts=None):
     """보내는 순간 장부의 트리거를 다시 재는 함수 → live(ids) = {id: {state, fires, ok, acked}}. 자료는 처음 부를 때 한 번만 읽는다."""
-    box = {}
+    import trigger_watch as TW
+    box, got = {}, TW.read_triggers(L)
 
     def live(ids):
         if 'trs' not in box:
-            import trigger_watch as TW
-            box['trs'] = [x for x in TW.load_triggers(L)[1] if isinstance(x, dict)]
+            box['trs'] = [x for x in (got[1] if got else []) if isinstance(x, dict)]
             box['F'] = facts if facts is not None else TW.facts_for(hub, L, box['trs'], t)
             box['stale'] = TW.stale_accounts(L)
-            box['TW'] = TW
         out = {}
         for x in box['trs']:
             if str(x.get('id')) in ids:
-                TW = box['TW']
                 same = bool(x.get('hold_sig')) and x['hold_sig'] == TW.hold_sig(box['F'], x)   # 지문이 없으면 계좌를 확인한 적이 없는 것
                 out[str(x['id'])] = {'state': x.get('state'), 'fires': {str(v) for v in (x.get('fire_id'), *(x.get('repeated') or {}).values()) if v},
                                      'ok': TW.look_at(x, box['F'], box['trs'], box['stale'])['ok'] if same else False, 'acked': x.get('acked'),
                                      'sig': TW.CC.act_sig(x), 'fire_id': x.get('fire_id'), 'x': x}
         return out
+    live.bad = got is None and (os.path.exists(os.path.join(L, 'wealth', 'triggers.json'))   # 못 읽음은 '트리거 없음'이 아님 — 부르는 쪽이 이번 회차를 쉼
+                                or any(a.get('src') == 'trigger_watch' for a in B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))))
     return live
 
 
-def superseded(a, live):
+def superseded(a, live, st=None):
     """'아직 사고팔지 마세요' 같은 안내인데 그 트리거가 그사이 전부 확인돼 울렸나 — 그러면 옛 안내는 거둔다."""
-    return bool(a.get('note')) and any(v['state'] == '발동' and v['ok'] is True for v in live(AG.ids_of(a)).values())
+    if not a.get('note'):
+        return False
+    sent = (st or {}).get('sent') or {}
+    return any(v['state'] == '발동' and v['ok'] is True or any(str((sent.get(i) or {}).get('at') or '') > str(a.get('at') or '') for i in v['fires'])   # 이 안내 뒤에 할 일이 이미 나갔으면(그새 하셨어도) 옛 안내는 거둠
+               for v in live(AG.ids_of(a)).values())
 
 
 def due(L, t=None, live=None, hub=None, ack=None, st=None):
@@ -344,7 +354,7 @@ def due(L, t=None, live=None, hub=None, ack=None, st=None):
         if str(a.get('at') or '') < (t - __import__('datetime').timedelta(days=2)).isoformat(timespec='minutes'):
             continue   # 이틀 넘게 묵은 것은 보내지 않음(밀린 알림 폭탄 막기)
         again = '다시 알림' in str(a.get('title') or '')
-        if a.get('kind') == 'trigger' and AG.is_open() and superseded(a, live):
+        if a.get('kind') == 'trigger' and AG.is_open() and superseded(a, live, st):
             continue
         if a.get('kind') == 'trigger' and not a.get('note'):
             now_ = live(AG.ids_of(a))
@@ -379,11 +389,12 @@ def said(L, data, hub, i, t=None, live=None):
     st = (B.sent_log(L, t) or {}).get('sent') or {}
     r = st.get(i) or {}
     a = next((z for z in B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl')) if z.get('id') == i), None)
-    if not r.get('said') or not a or not B.acks_ok(data) or str(r.get('at') or '') < (t - __import__('datetime').timedelta(minutes=30)).isoformat(timespec='minutes'):
+    if not r.get('said') or not a or B.acks(data) is None or str(r.get('at') or '') < (t - __import__('datetime').timedelta(minutes=30)).isoformat(timespec='minutes'):
         return ''
     if a.get('kind') == 'trigger' and not a.get('note'):
         live = live or live_of(L, hub, t)
-        if not AG.passed(a, t, live) or any(B.acked(v['x'], B.acks(data)) for v in live(AG.ids_of(a)).values()):
+        k = B.acks(data)
+        if k is None or not AG.passed(a, t, live) or any(B.acked(v['x'], k) for v in live(AG.ids_of(a)).values()):
             return ''
     return r['said']
 
@@ -411,11 +422,13 @@ def _send(L, data, dry, opener, tg, t, hub, live):
     live = live or live_of(L, hub, tnow)
     ack = B.acks(data)
     st = B.sent_log(L, tnow)
-    bad = '보낸 기록 파일(wealth/turn/push_state.json)을 못 읽음' if st is None else '봤음 파일(ack.json)을 못 읽음' if not B.acks_ok(data) else ''
+    bad = '보낸 기록 파일(wealth/turn/push_state.json)을 못 읽음' if st is None else '봤음 파일(ack.json)을 못 읽음' if ack is None else ''
+    trig_bad = not bad and getattr(live, 'bad', False)
+    bad = bad or ('트리거 파일(wealth/triggers.json)을 못 읽음' if trig_bad else '')
     if bad:   # 무엇을 이미 보냈는지·보셨는지 모름 — 매매 글이 두 번 나가지 않게 이번 회차는 쉬고 알림
         print(f'자산관리사 알림: {bad} — 보내지 않음', file=sys.stderr)
         if not dry:
-            B.alarm(hub, 'wealth-보낸기록깨짐' if st is None else 'wealth-봤음깨짐', bad, '다음 회차에도 같으면 마지막 멀쩡한 판으로 되돌린다(보낸 기록은 비공개 장부 git 기록).', tnow)
+            B.alarm(hub, 'wealth-보낸기록깨짐' if st is None else 'wealth-트리거파일깨짐' if trig_bad else 'wealth-봤음깨짐', bad, '다음 회차에도 같으면 마지막 멀쩡한 판으로 되돌린다(보낸 기록은 비공개 장부 git 기록).', tnow)
         return 0
     batch, st = due(L, tnow, live, hub, ack, st)
     stp = os.path.join(L, 'wealth', 'turn', 'push_state.json')
@@ -425,9 +438,9 @@ def _send(L, data, dry, opener, tg, t, hub, live):
             return bool(a.get('note')) or AG.passed(a, t or B.now(), live)
         lv = live_of(L, hub, t or B.now()) if fresh_live and not dry else live
         if a.get('note'):
-            return not (AG.is_open() and superseded(a, lv))
+            return not getattr(lv, 'bad', False) and not (AG.is_open() and superseded(a, lv, st))
         k = B.acks(data)
-        return B.acks_ok(data) and AG.passed(a, t or B.now(), lv) and not any(B.acked(v['x'], k) for v in lv(AG.ids_of(a)).values())
+        return k is not None and AG.passed(a, t or B.now(), lv) and not any(B.acked(v['x'], k) for v in lv(AG.ids_of(a)).values())
     again = [x for x in st.get('tg_again', []) if x['at'] <= tnow.isoformat(timespec='minutes')]
     if again and not dry:   # 텔레그램 한 번 더 — 적어 둔 글이 아니라 알림 줄로, 한 건씩 보내기 직전에 전부 다시 확인(봤음·계좌 바뀜·조건 풀림이면 안 나감)
         late = (tnow - __import__('datetime').timedelta(minutes=30)).isoformat(timespec='minutes')
@@ -435,7 +448,7 @@ def _send(L, data, dry, opener, tg, t, hub, live):
         for x in again:
             st['tg_again'] = [z for z in st['tg_again'] if z is not x]
             a = x.get('rec')
-            if isinstance(a, dict) and str(x.get('first') or x['at']) >= late and a.get('id') not in B.acks(data):
+            if isinstance(a, dict) and str(x.get('first') or x['at']) >= late and a.get('id') not in (B.acks(data) or {}):
                 if still(a):
                     body = '자산관리사: 행동 알림 다시\n\n' + tg_body(a) + ('\n\n(조금 전 알림과 같은 할 일입니다 — 이미 하셨으면 넘기세요)' if a.get('kind') == 'trigger' and not a.get('note') else '')
                     left = [c for p in x['parts'] for c in tg_parts(p, tg)[2]] if x.get('parts') else tg_parts(body, tg)[2]
@@ -468,7 +481,7 @@ def _send(L, data, dry, opener, tg, t, hub, live):
                     hit.add(i)
                     if not dry:   # 한 기기로 나가면 곧바로 적음 — 다음 기기 앞에서 멈춰도 앱에 두 번 가지 않고, 텔레그램은 5분 뒤에 감
                         if web[a['id']] == 1 and tg_text([a], every):
-                            st.setdefault('tg_again', []).append({'at': later, 'rec': a})
+                            st.setdefault('tg_again', []).append({'at': later, 'rec': a, 'first': tnow.isoformat(timespec='minutes')})
                         st['sent'][a['id']] = {'at': B.stamp(tnow), 'web': web[a['id']], 'tg': '', 'said': said_of(a)}
                         B.write(stp, st, mode=0o644)
                 elif code in (404, 410):
@@ -489,9 +502,9 @@ def _send(L, data, dry, opener, tg, t, hub, live):
                 continue
             st['sent'][a['id']] = {'at': B.stamp(tnow), 'web': web.get(a['id'], 0), 'tg': str(r)[:40], 'said': said_of(a) if valid else ''}
             if text and (not went or valid and a.get('loud')):   # 강한 알림은 5분 뒤 한 번 더(12/10 석스님 "도저히 모를 수가 없게"). 앱만 가고 텔레그램이 안 갔어도
-                st['tg_again'].append({'at': later, 'rec': a})
+                st['tg_again'].append({'at': later, 'rec': a, 'first': tnow.isoformat(timespec='minutes')})
         if went and left:   # 나뉜 글의 못 나간 조각만 다시
-            st['tg_again'] = [z for z in st['tg_again'] if (z.get('rec') or {}).get('id') != grp[0]['id']] + [{'at': later, 'rec': grp[0], 'parts': left}]
+            st['tg_again'] = [z for z in st['tg_again'] if (z.get('rec') or {}).get('id') != grp[0]['id']] + [{'at': later, 'rec': grp[0], 'parts': left, 'first': tnow.isoformat(timespec='minutes')}]
         B.write(stp, st, mode=0o644)
     for i in miss - hit:   # 한 회차에 여러 건이 막혀도 한 번으로 — 잠깐 장애로 기기 등록이 지워지지 않게
         subs[i]['fails'] = int(subs[i].get('fails') or 0) + 1
@@ -544,6 +557,12 @@ def main():
         return
     vapid(a.data)   # 키가 없으면 미리 만들어 둠(화면이 구독할 수 있게)
     send(os.path.abspath(a.ledger), a.data, dry=a.dry, hub=os.path.abspath(a.hub))
+    g = gate_state()
+    print('알림 문:', g)
+    st = B.sent_log(a.ledger)
+    if not a.dry and st and st.get('gate') != g:   # 바뀔 때만 장부에 — 서버가 지금 어느 문으로 보내는지 밖에서 볼 수 있게
+        st['gate'] = g
+        B.write(os.path.join(a.ledger, 'wealth', 'turn', 'push_state.json'), st, mode=0o644)
 
 
 if __name__ == '__main__':

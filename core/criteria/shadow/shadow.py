@@ -28,6 +28,7 @@ import sys
 import warnings
 
 import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
 
 warnings.filterwarnings('ignore', category=RuntimeWarning)
 
@@ -108,8 +109,8 @@ def sma(a, n):
 
 def rmax(a, n):
     out = np.full(len(a), np.nan)
-    for i in range(n - 1, len(a)):
-        out[i] = np.nanmax(a[i - n + 1:i + 1])
+    if len(a) >= n:
+        out[n - 1:] = np.nanmax(sliding_window_view(a, n), axis=1)
     return out
 
 
@@ -117,12 +118,17 @@ def levels(a):
     d = np.abs(np.diff(a, prepend=np.nan))
     at = sma(np.nan_to_num(d), 14) * 1.25
     h20, h50 = rmax(a, 20), rmax(a, 50)
-    sw = np.full(len(a), np.nan)
-    for i in range(70, len(a)):
-        for j in range(i - 3, i - 60, -1):
-            seg = a[j - 3:j + 4]
-            if a[j] == seg.min() and a[j] < a[i]:   # 이미 깨진 저점은 건너뜀
-                sw[i] = a[j]; break
+    # 스윙저점: i에서 거슬러 i−3…i−59 가운데 앞뒤 3일 최저이면서 아직 안 깨진(a[j] < a[i]) 가장 가까운 종가 (12/22 반복문 → 배열, 141종목 값 같음)
+    N = len(a)
+    sw = np.full(N, np.nan)
+    if N > 70:
+        m = np.full(N, np.nan)
+        m[3:N - 3] = sliding_window_view(a, 7).min(axis=1)
+        idx = np.arange(70, N)
+        J = idx[:, None] - np.arange(3, 60)[None, :]
+        ok = (a == m)[J] & (a[J] < a[idx][:, None])
+        k, hit = ok.argmax(1), ok.any(1)
+        sw[idx[hit]] = a[J[hit, k[hit]]]
     return {'스윙저점': ('down', sw), 'ATR1': ('down', h20 - at), 'ATR1.5': ('down', h20 - 1.5 * at), 'ATR2': ('down', h20 - 2 * at),
             '50일선': ('down', sma(a, 50)), '200일선': ('down', sma(a, 200)), '돌파20': ('up', h20), '돌파50': ('up', h50)}
 
@@ -248,9 +254,22 @@ def retro(D, since, train_from='2021-01-01'):
 REG_AT = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes')
 
 
-def arm(D, day=None):
-    """그날 종가로 다음 거래일에 걸 트리거 등록(사전 등록) — ledger/<날짜>.jsonl"""
+def result_out(day):
+    """그날 트리거의 결과(다음 거래일 종가)가 이미 확정됐나 — 확정 뒤에 건 것은 사전 등록이 아니다."""
+    sys.path.insert(0, os.path.join(HUB, 'core', 'criteria', 'engine'))
+    import port_v2 as V
+    closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
+    return V.last_confirmed_day(dt.datetime.now(dt.timezone.utc), closed) > day
+
+
+def arm(D, day=None, force=False):
+    """그날 종가로 다음 거래일에 걸 트리거 등록(사전 등록) — ledger/<날짜>.jsonl
+    한 번 등록한 날은 다시 쓰지 않고, 결과가 나온 뒤에는 새로 걸지 않는다(12/22 — 12/18분의 등록 시각이 결과 뒤로 덮이던 것). --force로 손수 걸면 결과 뒤 등록은 late로 표시돼 채점에서 빠짐."""
     i = D.N - 1 if not day else max(j for j, d in enumerate(D.dates) if d <= dt.date.fromisoformat(day))
+    p = os.path.join(HERE, 'ledger', f"{D.dates[i].isoformat()}.jsonl")
+    late = result_out(D.dates[i])
+    if not force and (os.path.exists(p) or late):
+        return p, 0
     hist = [r for r in events(D) if r['i'] + 11 <= i]
     mdl = Model(hist)
     mae = {}
@@ -271,8 +290,10 @@ def arm(D, day=None):
                         'level': round(float(l), 2), 'dist%': round(float(l / a[i] - 1) * 100, 2), 'cell': c, 'p10': round(mdl.p(c), 3),
                         'action': f'닿으면 1단위 ÷ 베타 {b:.2f} = {1 / max(b, 0.3):.2f}단위(그림자)',
                         'if_wrong': f"20일 안 더 빠진 깊이 중앙값 {np.median(mae.get(c, [np.nan])) * 100:.1f}%"})
+    if late:
+        for r in out:
+            r['late'] = True
     os.makedirs(os.path.join(HERE, 'ledger'), exist_ok=True)
-    p = os.path.join(HERE, 'ledger', f"{D.dates[i].isoformat()}.jsonl")
     with open(p, 'w', encoding='utf-8') as f:
         for r in out:
             f.write(json.dumps(r, ensure_ascii=False) + '\n')
@@ -286,6 +307,8 @@ def score(D):
     for f in sorted(glob.glob(os.path.join(HERE, 'ledger', '*.jsonl'))):
         for ln in open(f, encoding='utf-8'):
             r = json.loads(ln)
+            if r.get('late'):   # 결과가 나온 뒤 등록된 것 — 사전 등록이 아니라 채점하지 않음
+                continue
             i = idx.get(r['date'])
             a = D.px.get(r['sym'])
             if i is None or a is None or i + 1 >= D.N:
@@ -380,12 +403,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cmd', choices=['arm', 'score', 'retro'])
     ap.add_argument('--date')
+    ap.add_argument('--force', action='store_true', help='이미 등록한 날을 다시 쓰거나 결과가 나온 뒤에 등록(뒤 등록은 late)')
     ap.add_argument('--since', default='2025-12-17')
     ap.add_argument('--dump', help='retro 사건별 파일 경로(깃 밖에)')
     a = ap.parse_args()
     D = Data()
     if a.cmd == 'arm':
-        p, n = arm(D, a.date)
+        p, n = arm(D, a.date, a.force)
         print(f'등록 {n}개 → {os.path.relpath(p, HUB)}')
     elif a.cmd == 'score':
         c = score(D)

@@ -1,0 +1,74 @@
+{
+ "ed": "2026-12-22",
+ "at": "2026-12-22T08:37+09:00",
+ "slot": "07:40",
+ "by": "index-watch(서버)",
+ "ref": "2026-12-22T08:30+09:00",
+ "lo": "2026-12-20T20:30+09:00",
+ "prev_lock": "2026-12-19",
+ "bad_pub": [],
+ "prev_lock_at": "2026-12-19T08:22+09:00",
+ "seen": 1,
+ "now": 19,
+ "new": [
+  {
+   "index": "S&P SmallCap 600",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:2ea7445f8738",
+    "ix:107d6e0a582b"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "MIAX to Join S&P SmallCap 600 Index on Dec. 22",
+    "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOMEVGQ1FYdndHbThKYWVGM25DTXY4a2t3LVhnT1RDSURnV21oMnBEc0lrTWRZZlQ5SUZ4dFAtZFNXVG53bUFVVTN1R21XUVd2cnZKTTdBYWMzUmRHNXpEbjlvWE5YNHFUNUVSRkRZN1dOdUpVTmd3SnlEUEY3NkdKcWlEVV9ST0tIVGZUT1dVOG1LLVVkbGw2SklB?oc=5",
+    "src": "StockTitan",
+    "pub": "2026-12-21T20:45+09:00",
+    "kind": "편입"
+   },
+   "covered": false
+  },
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "정기 변경",
+    "편입",
+    "편출"
+   ],
+   "ids": [
+    "ix:6852199c4b1f",
+    "ix:e6fa455b1dc7",
+    "ix:0a31a1fa4004",
+    "ix:1c96c2e9bf85",
+    "ix:6941a9cafe7d",
+    "ix:1574d5ace25b",
+    "ix:3be741ad71b9",
+    "ix:636fde5aef39",
+    "ix:51a4011a5dad",
+    "ix:38f92f89ff7f",
+    "ix:2c7ac10f0c96",
+    "ix:dfbaac700e4a",
+    "ix:56e9f6d16218",
+    "ix:b29e968f4198",
+    "ix:78494354d11d",
+    "ix:255498ff40c4"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "Nasdaq 100 at 27,827: Annual Reshuffle Takes Effect Monday",
+    "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQYjc3bndSc2JpcTd4dXk1SGpxODlqZWpWLUk5V1JTamVjRmk3U2JyTWVGY240ZDRiZmZoTEM3N1VtR3BZWkNnd1NROGVsNWhSR1VoTzVMS3ZNWU9Wd0NUc2JZQ0xaRWdvWVZCZ056akZQNUpLV1ZVSmR1X2ozcDlhSzFTN3g4STNvQUJkc1EtaVZiVVNlcVJ3TnIwdmI3R2VPZDBMUWxQdGFkb0tTWTBEVkU4cw?oc=5",
+    "src": "FinanceFeeds",
+    "pub": "2026-12-21T02:35+09:00",
+    "kind": "정기 변경"
+   },
+   "covered": true
+  }
+ ],
+ "todo": 1,
+ "_설명": "05:40 slate 뒤 새로 들어온 지수 발표 — covered=false만 편집 진행이 배정(RUN-front 2절). 서버 index-watch가 06:20·07:40에 코드로 씀",
+ "after_lock": true
+}

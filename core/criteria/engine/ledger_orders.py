@@ -12,7 +12,9 @@
 - 판정 asof가 바뀌지 않았으면 다시 쓰지 않는다.
 """
 import argparse
+import datetime as dt
 import glob
+import hashlib
 import json
 import math
 import os
@@ -35,9 +37,16 @@ def main():
     od = a.out or os.path.join(db, 'criteria_orders')
     os.makedirs(od, exist_ok=True)
     path = os.path.join(od, f"{st['asof']}.json")
-    if os.path.exists(path) and json.load(open(path, encoding='utf-8')).get('sig') == st.get('sig'):
-        print('같은 판 — 그대로')
-        return 0
+    # 지문 = 판정(sig·맞춤) + 보유·계좌 파일 — 잔고 캡처만 새로 와도 표를 다시 만든다(네온 12/22 ①)
+    h = hashlib.sha256(json.dumps([st.get('sig'), (st.get('v2') or {}).get('맞춤')], ensure_ascii=False).encode())
+    for f in ('holdings.json', 'accounts.json'):
+        h.update(open(os.path.join(db, f), 'rb').read())
+    fp = h.hexdigest()[:16]
+    if os.path.exists(path):
+        old = json.load(open(path, encoding='utf-8'))
+        if old.get('fp') == fp:
+            print('같은 판·같은 보유 — 그대로')
+            return 0
     # 직전 덜기 수량(자산·계좌별)
     last_trim = {}
     for f in sorted(glob.glob(os.path.join(od, '*.json'))):
@@ -47,7 +56,7 @@ def main():
             if r.get('kind') == '덜기' and r.get('qty'):
                 last_trim[(r['account'], r['ticker'])] = r['qty']
     if st.get('v') == 2:
-        return v2_table(st, hold, rule, path, a.hub)
+        return v2_table(st, hold, rule, path, a.hub, fp)
     rows = []
     for o in st.get('주문', []):
         tk = o['asset']
@@ -70,7 +79,7 @@ def main():
                 rows.append({'kind': '다시 들기', 'account': aid, 'ticker': tk, 'act': o['act'], 'size': o['size'],
                              'qty': math.floor(base * o['size']) if base else None, 'note': None if base else '직전 덜기 기록 없음 — 수량은 석스님 판단',
                              'when': f"{st.get('체결일')} 종가"})
-    out = {'asof': st['asof'], 'sig': st.get('sig'), 'criteria': st.get('criteria'), 'from': 'core/criteria/state.json', 'rows': rows,
+    out = {'asof': st['asof'], 'sig': st.get('sig'), 'fp': fp, 'criteria': st.get('criteria'), 'from': 'core/criteria/state.json', 'rows': rows,
            '미룸': [f"{x['asset']} {x['act']} — {x['why']}" for x in st.get('미룸', [])]}
     json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"계좌별 주문 {len(rows)}줄 → {os.path.relpath(path, a.ledger)}")
@@ -78,49 +87,81 @@ def main():
 
 
 
-def v2_table(st, hold, rule, path, hub):
+def v2_table(st, hold, rule, path, hub, fp=None):
     """포트 v2(12/21~): 점검일마다 원칙 적용 계좌의 '규칙 몫 대 지금 몫' 표. 몫 = 계좌 평가액(수량 × 허브 마지막 종가, 달러) 기준.
-    수량 차이는 내림(사기)·올림 없이 정수만. 규칙 밖 종목은 목표 0으로 적되 '석스님 판단' 표시(전환 때 한 번에 정할 일)."""
+    값은 판정일 종가·달러만. 달러 아닌 보유·현금이나 종가 모르는 종목이 있으면 그 계좌 표를 만들지 않음(틀린 수량보다 빈칸).
+    목표 수량은 내림, 지금 수량은 소수점 그대로. 규칙 밖 종목은 목표 0으로 적되 '석스님 판단' 표시."""
     v = st['v2']
-    if not v.get('점검일'):
-        print('점검일 아님 — 쓰지 않음')
+    if not v.get('점검일') or st.get('확인 중'):
+        print('점검일 아님 또는 확인 중 — 쓰지 않음')
         return 0
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import port_v2 as V
     w = v['모델 몫']['규칙']
+    asof = dt.date.fromisoformat(st['asof'])
     px = {}
 
-    def last(t):
+    def close(t):
+        """판정일(asof) 종가만 — 더 새 종가·없는 종가는 None(0원으로 치지 않음)."""
         if t not in px:
             m, _ = V.load(t, os.path.join(hub, 'stock', 'data', 'px'))
-            px[t] = m[max(m)] if m else None
+            px[t] = (m or {}).get(asof)
         return px[t]
     tables = []
     for aid, ac in (hold.get('accounts') or {}).items():
         if not rule.get(aid, False):
             continue
+        stop = []
         q = {}
         for h in ac.get('holdings', []):
+            if str(h.get('cur') or 'USD').upper() != 'USD':
+                stop.append(f"{h.get('ticker')} 통화 {h.get('cur')}(달러 아님)")
             q[h['ticker']] = q.get(h['ticker'], 0) + float(h.get('qty') or 0)
-        val = {t: n * (last(t) or 0) for t, n in q.items()}
-        cash = sum(float(x) for x in (ac.get('cash') or {}).values()) if isinstance(ac.get('cash'), dict) else float(ac.get('cash') or 0)
-        tot = sum(val.values()) + cash
+        cash = ac.get('cash') or {}
+        if isinstance(cash, dict):
+            for k, x in cash.items():
+                if str(k).upper() != 'USD' and float(x or 0):
+                    stop.append(f"현금 {k}(달러 아님)")
+            usd_cash = float(cash.get('USD') or cash.get('usd') or 0)
+        else:
+            usd_cash = 0.0
+            if float(cash or 0):
+                stop.append('현금 통화 모름')
+        for t in set(w) | set(q):
+            if close(t) is None:
+                stop.append(f"{t} {asof} 종가 없음")
+        upd = str(ac.get('updated') or '')
+        tb = {'account': aid, '보유 기준': upd}
+        try:
+            age = (asof - dt.date.fromisoformat(upd[:10])).days
+        except ValueError:
+            age = 999
+        if age > 7:
+            tb['보유 확인 필요'] = f'보유 캡처가 {age}일 전({upd[:10]}) — 맞추기 전에 새 캡처로 수량 확인'
+        if stop:   # 환율·종가를 모르면 수량을 만들지 않음(틀린 수량보다 빈칸)
+            tb['표 못 만듦'] = stop
+            tables.append(tb)
+            continue
+        val = {t: n * close(t) for t, n in q.items()}
+        tot = sum(val.values()) + usd_cash
         rows = []
         for t in sorted(set(w) | set(q)):
-            p = last(t)
-            tgt = w.get(t, 0) * tot
+            p = close(t)
             r = {'ticker': t, '규칙 몫': round(w.get(t, 0), 4), '지금 몫': round(val.get(t, 0) / tot, 4) if tot else None,
-                 '지금 수량': q.get(t, 0), '종가': p}
-            if p:
-                r['목표 수량'] = math.floor(tgt / p)
-                r['차이'] = r['목표 수량'] - int(q.get(t, 0))
+                 '지금 수량': q.get(t, 0), '종가': p, '목표 수량': math.floor(w.get(t, 0) * tot / p)}
+            r['차이'] = round(r['목표 수량'] - q.get(t, 0), 4)
             if t not in w:
                 r['note'] = '규칙 밖 종목 — 석스님 판단(전환 때 한 번에)'
             rows.append(r)
-        tables.append({'account': aid, '평가액(달러)': round(tot, 2), 'rows': rows})
-    out = {'asof': st['asof'], 'sig': st.get('sig'), 'criteria': st.get('criteria'), 'v': 2, 'from': 'core/criteria/state.json',
+        tb.update({'평가액(달러)': round(tot, 2), 'rows': rows})
+        tables.append(tb)
+    if v.get('맞춤'):
+        mean = '이 점검일은 맞추는 주(권고 또는 v1→v2 전환) — 이 표대로 한 번에 맞춤(A안, 규칙 밖 종목은 석스님 판단)'
+    else:
+        mean = '권고 없는 주 — 참고만, 손대지 않음'
+    out = {'asof': st['asof'], 'sig': st.get('sig'), 'fp': fp, 'criteria': st.get('criteria'), 'v': 2, 'from': 'core/criteria/state.json',
            '체결일': st.get('체결일'), '주문(공개 판정)': [f"{o['kind']} {o['asset']} {o['act']}" for o in st.get('주문', [])],
-           '표': tables, '뜻': '권고가 난 점검일이면 이 표대로 한 번에 맞춤(A안). 권고 없는 주는 참고만 — 손대지 않음'}
+           '표': tables, '뜻': mean}
     json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"v2 계좌 표 {len(tables)}개 → {os.path.basename(path)}")
     return 0

@@ -142,6 +142,12 @@ def main():
             continue
         rr = sorted(runs.get(n, []))
         miss, fail, never = [], [], []
+        if j.get('log_skip') is False:  # 12/22: '건너뜀'을 기록에 안 남기는 작업(radar-call-chase)은 기록만 보면 늘 놓침 — 상태 사본의 마지막 끝 시각으로 마지막 칸만 봄
+            le = ((st.get('jobs') or {}).get(n) or {}).get('last_end')
+            seen = max([x[0] for x in rr] + ([dt.datetime.fromisoformat(le)] if le else []), default=None)
+            if ss and (seen is None or seen < ss[-1]):
+                rows.append((n, len(ss), [ss[-1]], [], '', ''))
+            continue
         if j.get('daily'):  # 하루 한 번 작업 — 뒤 칸은 예비라 그날 한 번 돌면 됨(실행기가 예비 칸은 기록 없이 건너뜀)
             byday = {}
             for s in ss:

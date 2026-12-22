@@ -89,6 +89,7 @@ export function reached(cond, m) {
 export function stageOf(t, m) {
   if (!m || m.kind !== 'price' || m.now == null || m.dist_pct == null) return ['watch', null];
   const d = +m.dist_pct, r = reached(t.cond, m), fired = /발동/.test(t.state || '');
+  if (fired && t.fired_say) return ['past', r && m.level ? Math.round(Math.abs((m.now / m.level - 1) * 100) * 10) / 10 : 0];
   if (r) {
     const over = t.cond?.type === 'price_range' || !m.level ? 0 : Math.abs((m.now / m.level - 1) * 100);
     const pp = +(t.past_pct || PAST_PCT) || PAST_PCT;
@@ -104,10 +105,11 @@ const fmt = (v) => {
 };
 export function sayOf(t, m, st, d) {
   if (t.state === '확인 필요') return t.check_why || '선에 닿았지만 약속한 조건을 모두 확인하지 못함 — 아직 사고팔지 마세요';
+  if (t.fired_say && /발동/.test(t.state || '')) return t.fired_say;   // '지나침' 말로 울린 것은 값이 되돌아와도 그 말 그대로(서버와 같게)
   if (st == null) [st, d] = stageOf(t, m);
   if (/발동/.test(t.state || '') && st === 'watch') { st = 'hit'; d = 0; }
   let tpl = (t.say && typeof t.say === 'object' && t.say[st]) || SAY_DEFAULT[st] || '';
-  if (st === 'hit' && !tpl.includes('{action}')) tpl = SAY_DEFAULT.hit;   // 닿았을 때의 할 일은 action 하나(서버 say_of와 같게)
+  if (st === 'hit') tpl = SAY_DEFAULT.hit;   // 닿았을 때의 할 일은 action 하나(서버 say_of와 같게)
   const lv = m?.lo != null && m?.hi != null ? `${fmt(m.lo)}~${fmt(m.hi)}` : m?.level != null ? fmt(m.level) : '?';
   const way = m?.dist_pct != null && m.dist_pct > 0 ? '더 올라야' : '더 내려야';
   const V = { d: (d || 0).toFixed(1), lv, now: fmt(m?.now), action: String(t.action || '(할 일 칸 비어 있음)'), way, plan: planOf(t) };

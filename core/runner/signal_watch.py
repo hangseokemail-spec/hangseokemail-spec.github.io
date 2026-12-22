@@ -130,11 +130,11 @@ def backup_fired(hub):
 
 
 def stamp_of(rel):
-    m = re.match(r'(\d{8})-(\d{4})', os.path.basename(rel))
+    m = re.match(r'(\d{4}-?\d{2}-?\d{2})-(\d{4})', os.path.basename(rel))   # 실행기 실패 편지는 2026-12-21-0900-… 꼴
     if not m:
         return None
     try:
-        return dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
+        return dt.datetime.strptime(m.group(1).replace('-', '') + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
     except ValueError:
         return None
 
@@ -394,6 +394,21 @@ def fail_letter(hub, now, rel, f, why, tname=''):
     return os.path.relpath(p, hub)
 
 
+def no_route_letter(hub, now, rel, app):
+    """'즉시'인데 깨울 예약이 없는 편지 — 조용히 끝내지 않고 hq에 하루 한 장으로 모아 알린다(12/22)."""
+    d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+    old = sorted(glob.glob(os.path.join(d, f'{now:%Y%m%d}-*-받는길없음.md')))
+    if old:
+        with open(old[-1], 'a', encoding='utf-8') as o:
+            o.write(f'- {app}: {rel}\n')
+        return
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, f'{now:%Y%m%d-%H%M}-받는길없음.md'), 'w', encoding='utf-8') as o:
+        o.write('# 즉시 편지인데 깨울 예약이 없음\n\n- 보낸 곳: 서버 signal-watch\n- 받는 곳: hq\n- 급함: 다음 정기\n'
+                '- 할 일: 아래 편지는 그 앱의 다음 정기 실행까지 아무도 읽지 않는다. 급하면 직접 처리하거나 그 앱에 넘기고, 늘 있는 앱이면 routes.json에 예약 id를 넣는다\n- 마감: 없음\n\n'
+                f'## 편지\n- {app}: {rel}\n')
+
+
 # ───────── 실행 ─────────
 def self_lock(state):
     """감시 하나만(O-hq-18). 못 잡으면 None — 다른 감시가 돌고 있으니 이번은 건너뜀."""
@@ -503,6 +518,8 @@ def _run(dry, hub, state):
                 say('  → B 루틴 id가 아직 없음 — 30분 뒤 다시 봄(정기 B 실행기가 먼저 주울 수 있음)')
             elif not rid:
                 rec['status'] = 'no-route'
+                if app != 'a-takeover' and '공지' not in f['_title'] and '공지' not in os.path.basename(rel) and not dry:   # a-takeover는 a_forward.py net이 봄
+                    no_route_letter(hub, now, rel, app)
                 say('  → routes.json에 이 앱 예약 id가 없음(칸만) — 부르지 않음')
             else:
                 he = hold_end(rt, defaults, now)
@@ -585,7 +602,7 @@ def _run(dry, hub, state):
         changed = True
     if not first and wake_overdue(hub, state, seen, rows, apps, defaults, now, dry):
         changed = True
-    if changed or first:
+    if (changed or first) and not dry:   # --dry는 장부·공개 상태를 건드리지 않는다(예비 신호선이 '서버가 이미 본 편지'로 읽음)
         jdump(seen, sp)
         write_status(hub, seen, now)
     say(f'신호줄: 다룬 편지 {found}장 · 장부 {len(seen)}장{" · --dry" if dry else ""}')
@@ -595,7 +612,7 @@ def write_status(hub, seen, now):
     """공개 요약(토큰·본문 없음). 상태가 그대로면 파일을 다시 쓰지 않아 커밋이 생기지 않는다."""
     p = os.path.join(hub, 'core', 'signal', 'status.json')
     recent = {k: {x: v.get(x) for x in ('app', 'status', 'at', 'again', 'not_before', 'note', 'url') if v.get(x)}
-              for k, v in sorted(seen.items(), key=lambda x: x[1].get('at', '')) if v.get('status') != 'old'}   # 최근 것부터 자르게 시각순(이름순이면 hq 편지가 늘 잘려 나갔음, 12/19)
+              for k, v in sorted(seen.items(), key=lambda x: x[1].get('at', '')) if v.get('status') not in ('old', 'next-regular', 'handled', 'mailbox')}   # 깨움과 상관있는 것만 — 공지 80장이 깨운 기록을 밀어내고 편지마다 커밋이 생기던 것(12/22) · 최근 것부터 자르게 시각순(이름순이면 hq 편지가 늘 잘려 나갔음, 12/19)
     recent = dict(list(recent.items())[-80:])
     old = jload(p, {})
     if old.get('letters') == recent:

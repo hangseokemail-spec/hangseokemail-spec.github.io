@@ -5,7 +5,11 @@ description: "미국 주식을 마크 미너비니의 SEPA 방식(트렌드 템�
 
 # 미너비니 SEPA 분석
 
+> 판 2026-12-22 · 원본: 허브 `core/skills/minervini-sepa/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/minervini-sepa/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+
 종목 하나(또는 여러 개)를 미너비니의 SEPA(Specific Entry Point Analysis) 기준으로 점검하고, 통과하면 진입·손절·포지션 크기까지 구체적인 매매 계획을 낸다. 답은 한국어로 한다.
+
+**먼저 허브 `core/criteria/current.json`과 `core/criteria/CHARTER.md` 0절을 읽는다(금융 판단 기준 = 상위법, 12/19 석스님).** 아래 표와 점수는 참고 재료다. 노출·현금·교체·손절 권고가 기준판과 다르면 기준판을 따르고, 다르다는 사실을 답에 한 줄로 밝힌다.
 
 ## 0. 데이터 모으기
 
