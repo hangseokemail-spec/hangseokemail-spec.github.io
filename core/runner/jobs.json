@@ -9954,7 +9954,9 @@
   },
   {
    "name": "radar-api-card",
-   "late_ok_min": 150, "late_why": "12/23 금융 순환 남은 빈 곳(B 실행기): 밤 22:10·23:40 칸이 큰 자리 혼잡(pb-board 25~45분 시간 초과·etf-us-changes-kick 8분 실패 되풀이·backup-drive 48분)으로 기본 90분 안에 못 돌고 사라짐 — 150분이면 다음 칸 전까지 한 번은 돈다(칸 자체는 대개 '이미 됨' 건너뜀, 새 콜은 after로 바로)", "lane": "signal",
+   "late_ok_min": 150,
+   "late_why": "12/23 금융 순환 남은 빈 곳(B 실행기): 밤 22:10·23:40 칸이 큰 자리 혼잡(pb-board 25~45분 시간 초과·etf-us-changes-kick 8분 실패 되풀이·backup-drive 48분)으로 기본 90분 안에 못 돌고 사라짐 — 150분이면 다음 칸 전까지 한 번은 돈다(칸 자체는 대개 '이미 됨' 건너뜀, 새 콜은 after로 바로)",
+   "lane": "signal",
    "priority": 6,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
@@ -13180,6 +13182,40 @@
    "mem_src": "추정(tar.gz 묶기 + rclone)",
    "need_1201": "아니오",
    "note": "12/11 19:38 석스님 \"사이트 파일도 너무 많은데.. 이거 구글 드라이브 충분히 활용하고\": 허브의 다 끝난 기록(신호 편지 done·B 일감 done·B 결과·회신·일감 통로 req/out) 중 30일 지난 것을 달마다 tar.gz로 묶어 드라이브 AI/원장 보관/허브/<YYYY>/<MM>/에 올리고 md5가 맞을 때만 저장소에서 지움. 목록은 core/storage/hub_archive.jsonl. 매주 일 03:40 · 깨우기 core/runner/kick/hub-archive.txt"
+  },
+  {
+   "name": "results-media",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "20 2 * * *"
+   ],
+   "daily": true,
+   "cmd": [
+    "python3 core/storage/results_media.py run --hub ."
+   ],
+   "timeout_min": 40,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/storage/results_media.json"
+    ],
+    "message": "결과 그림 드라이브 목록 {kst_date}(서버 results-media)"
+   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/results-media.txt"
+     ]
+    }
+   ],
+   "where": "server",
+   "where_why": "rclone 원격 seoks-drive:가 서버 seoks 사용자에만 있음",
+   "mem_mb": 80,
+   "mem_src": "추정(rclone)",
+   "need_1201": "아니오",
+   "note": "12/23 전략실 편지 1007-2: core/b/results의 그림·영상을 드라이브 AI/원장 보관/허브/결과 그림에 올리고 md5가 맞은 것만 core/storage/results_media.json에 적음. 지우지 않음(석스님·전략실이 정한 뒤). 새것 없으면 할 일 없음"
   },
   {
    "lane": "quick",
