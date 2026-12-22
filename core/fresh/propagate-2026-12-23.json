@@ -1,0 +1,21 @@
+{
+ "about": "늦게 온 수치를 낸 판에 다시 채운 기록(core/tools/fresh_propagate.py)",
+ "runs": [
+  {
+   "at": "08:41",
+   "kind": "brief",
+   "app": "석스 브리프",
+   "changes": [
+    {
+     "key": "n48",
+     "tok": "hy_oas|last|num2",
+     "label": "하이일드 스프레드",
+     "from": "3.65%",
+     "to": "3.57%",
+     "asof_from": "2026-12-18",
+     "asof_to": "2026-12-21"
+    }
+   ]
+  }
+ ]
+}
