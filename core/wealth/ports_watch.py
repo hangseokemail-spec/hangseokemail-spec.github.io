@@ -45,6 +45,7 @@ HOLD_DD = {'공격': -25}
 ETF_LIKE = {'SGOV', 'SHY', 'BIL', 'IEF', 'TIP', 'TLT', 'IAU', 'GLD', 'USMV', 'QQQ', 'SPY', 'SMH', 'XLE', 'XLV', 'XLP', 'RSP', 'SCHD'}
 TECH_AXES = ('ai', 'semi')
 GAP_DAYS = 3
+P4_RULE = 'v1'   # 한 달 평가(12/22~1/21) 동안 공식 방아쇠는 옛 규칙. 1/22에 'v2'로 — v2 결과는 wealth/ports/shadow/p4_v2.jsonl에 나란히 쌓임(12/22 다2)
 
 
 def arg(name, default=None):
@@ -136,6 +137,23 @@ def earnings_hits(hub, tickers, today_us):
     return hit
 
 
+def earnings_hits_v2(hub, tickers, today_us, us_days):
+    """바로 앞 미국 거래일 <= 발표일 < 오늘(오늘 = SPY 마지막 봉 날) → [(티커, 발표일)]. 금요일·휴장 전날 발표가 다음 거래일에 걸린다.
+    거래일은 봉이 있는 날(반일장 포함)에 휴장표로 빠진 날을 채워 센다 — SPY 봉 하루가 비어도 휴장으로 보지 않게. 장전 발표도 다음 거래일에(옛 규칙과 같음)."""
+    d = B.load(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), {}) or {}
+    closed = ((B.load(os.path.join(hub, 'core', 'calendar.json'), {}) or {}).get('us') or {}).get('closed') or {}
+    have = set(us_days)
+    p = today_us - dt.timedelta(days=1)
+    while p.isoformat() not in have and (p.weekday() >= 5 or p.isoformat() in closed) and (today_us - p).days < 7:
+        p -= dt.timedelta(days=1)
+    out = set()
+    for r in d.get('rows') or []:
+        x = dict(zip(d.get('cols') or ['date', 'symbol'], r))
+        if x.get('symbol') in tickers and p.isoformat() <= str(x.get('date') or '') < today_us.isoformat():
+            out.add((x['symbol'], str(x['date'])))
+    return sorted(out)
+
+
 def regime(hub):
     fs = sorted(glob.glob(os.path.join(hub, 'core', 'brief', 'editions', '20*.json')))
     if not fs:
@@ -166,7 +184,8 @@ def run(L, hub, dry=False, weekly=False, t=None):
         for h in p.get('holdings') or []:
             if isinstance(h, dict) and h.get('break_rule'):
                 rules_of[(p.get('direction') or p.get('title'), h.get('ticker'))] = h['break_rule']
-    hits = []
+    hits, p4v2 = [], []
+    us_days = sorted(series(hub, 'SPY'))
     for mp in mps:
         kind = mp['direction']
         fill = str(mp.get('fill_at') or j.get('at') or '')
@@ -200,8 +219,13 @@ def run(L, hub, dry=False, weekly=False, t=None):
                 trig.append(('P9', f"{tk}: {'교체 우선 — ' if k >= 2 else ''}{BR.say(res)}"))
         for c in PC.shock_checks(hub, mp.get('holdings') or [], C):
             trig.append((c['code'], c['why']))
-        for tk in earnings_hits(hub, set(tick), us_today):
+        v1, v2 = earnings_hits(hub, set(tick), us_today), earnings_hits_v2(hub, set(tick), us_today, us_days)
+        for tk in v1 if P4_RULE == 'v1' else [t_ for t_, _ in v2]:
             trig.append(('P4', f'{tk}: 실적 발표 다음 날'))
+        for tk, ed in v2:   # 그림자 — 발표마다 한 번
+            if f'v2|{kind}|{tk}|{ed}' not in seen:
+                seen[f'v2|{kind}|{tk}|{ed}'] = today.isoformat()
+                p4v2.append({'at': B.stamp(t), 'us_day': us_today.isoformat(), 'port': kind, 'ticker': tk, 'earn': ed, 'v1': tk in v1})
         if kind != '노후' and any(a in TECH_AXES for a in touched):
             trig.append(('P5', '논리 카드 닿음: ' + ', '.join(a for a in touched if a in TECH_AXES)))
         if weekly:
@@ -220,6 +244,11 @@ def run(L, hub, dry=False, weekly=False, t=None):
         seen['_regime'] = reg
     if not dry and C.Y:
         B.write(snap_p, C.snap, mode=0o644)
+    if p4v2 and not dry:
+        sp = os.path.join(L, 'wealth', 'ports', 'shadow', 'p4_v2.jsonl')
+        os.makedirs(os.path.dirname(sp), exist_ok=True)
+        with open(sp, 'a', encoding='utf-8') as f:
+            f.writelines(json.dumps(r, ensure_ascii=False) + '\n' for r in p4v2)
     if not hits:
         if not dry:
             B.write(seen_p, seen, mode=0o644)
