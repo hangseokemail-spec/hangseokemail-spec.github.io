@@ -130,11 +130,11 @@ def backup_fired(hub):
 
 
 def stamp_of(rel):
-    m = re.match(r'(\d{8})-(\d{4})', os.path.basename(rel))
+    m = re.match(r'(\d{4}-?\d{2}-?\d{2})-(\d{4})', os.path.basename(rel))   # 실행기 실패 편지는 2026-12-21-0900-… 꼴
     if not m:
         return None
     try:
-        return dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
+        return dt.datetime.strptime(m.group(1).replace('-', '') + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
     except ValueError:
         return None
 
