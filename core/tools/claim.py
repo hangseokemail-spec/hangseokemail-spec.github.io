@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """선점(claim) — 같은 일을 두 세션이 겹쳐 돌지 않게 (O-hq-군살빼기 ③, 2026-12-03).
 
-  python3 core/tools/claim.py take <작업키> --by "<누가>" [--ttl 60]   # 0 = 내 차례(선점 푸시함), 1 = 남이 잡고 있음
+  python3 core/tools/claim.py take <작업키> --by "<누가>" [--ttl 60]   # 0 = 내 차례(선점 푸시함), 1 = 남이 잡고 있음(건너뜀), 5 = 푸시 실패(남이 잡은 것 아님 — 다시 take)
   python3 core/tools/claim.py release <작업키> --by "<누가>" [--force]
   python3 core/tools/claim.py mine <작업키> --by "<누가>"                 # 일하는 도중: 0 = 아직 내 것, 3 = 남이 이어받음(멈춤), 4 = 비었음
   python3 core/tools/claim.py check <작업키>                           # 0 = 비었음(또는 만료), 1 = 잡혀 있음
@@ -100,7 +100,7 @@ def push_with_retry(msg_paths, k, me):
         rc = remote_claim(k)
         if rc and alive(rc) and rc.get("by") != me:
             return False
-        if git("pull", "-q", "--rebase", "origin", "main", check=False).returncode:
+        if git("pull", "-q", "--rebase", "--autostash", "origin", "main", check=False).returncode:
             git("rebase", "--abort", check=False)
             return False
     return False
@@ -136,7 +136,10 @@ def take(k, me, ttl, nogit):
         git("restore", "-q", "--staged", rel(k), check=False)
     git("checkout", "-q", "origin/main", "--", rel(k), check=False)
     rc = remote_claim(k)
-    print(f"잡혀 있음(먼저 푸시한 세션): {rc.get('by') if rc else '?'}")
+    if not (alive(rc) and rc.get("by") != me):   # 아무도 안 잡았는데 푸시만 안 된 것 — '잡혀 있음'으로 답하면 일감이 조용히 건너뛰어진다(12/22)
+        print("푸시 실패(남의 선점 아님) — 작업 폴더를 커밋하거나 정리하고 다시 take")
+        return 5
+    print(f"잡혀 있음(먼저 푸시한 세션): {rc.get('by')}")
     return 1
 
 
