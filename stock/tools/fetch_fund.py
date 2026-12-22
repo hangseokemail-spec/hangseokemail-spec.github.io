@@ -192,13 +192,15 @@ def split_adj(sp):
 
 
 def eps_check(rows):
-    """eps_adj 거르기: 순이익 ÷ eps_adj = 주식 수가 앞뒤 두 해 중앙값의 0.6~1.67배 밖이거나 부호가 다르면 비운다(분할 반영이 어긋난 공시·우선주 등)."""
+    """eps_adj 거르기: 순이익 ÷ eps_adj = 주식 수가 앞선 두 해(8분기) 중앙값(짝수 개면 위쪽 값 — 증자·합병으로 주식 수가 늘어난 줄을 덜 지움)의 0.6~1.67배 밖이거나 부호가 다르면 비운다(분할 반영이 어긋난 공시·우선주 등).
+    견주는 값은 그 줄 공시일까지 공시된 앞 분기만(앞 분기가 더 늦게 공시됐으면 그때는 모르던 값), 분기가 빠져 있어도 두 해보다 멀리 가지 않는다."""
     sh = [r[4] / r[NCOL] if r[4] and r[NCOL] else None for r in rows]   # 절대 문턱(0.005)은 뒤에 난 분할에 따라 달라져 뺌
     for i, r in enumerate(rows):
         if r[NCOL] is None or r[4] is None:
             continue
-        near = sorted(x for x in sh[max(0, i - 8):i] if x and x > 0)   # 그 분기보다 앞선 8분기만 — 뒤 분기·자기 값은 안 봄(다5: 미래 값이 과거 채택을 바꾸던 것)
-        if (sh[i] is not None and sh[i] <= 0) or (len(near) >= 5 and sh[i] is not None and not 0.6 <= sh[i] / near[len(near) // 2] <= 1.67):
+        # 그 분기보다 앞선 8분기만 — 뒤 분기·자기 값은 안 봄(다5: 미래 값이 과거 채택을 바꾸던 것). r[0] − 20100 = 두 해 전 분기말에 한 달 여유(yyyymmdd 정수)
+        near = [sh[j] for j in range(max(0, i - 8), i) if sh[j] and sh[j] > 0 and rows[j][1] <= r[1] and rows[j][0] >= r[0] - 20100]
+        if (sh[i] is not None and sh[i] <= 0) or (len(near) >= 5 and sh[i] is not None and not 0.6 <= sh[i] / sorted(near)[len(near) // 2] <= 1.67):
             r[NCOL] = None
     return rows
 
@@ -286,7 +288,8 @@ def parse(facts, sp=None):
         q4e = set()
         cands = [series_cands(facts, REV_TAGS, "USD"), series_cands(facts, OI_TAGS, "USD"), series_cands(facts, NI_TAGS, "USD"), series_cands(facts, EPS_TAGS, "USD/shares", est=q4e)]
         cols = pick_early(cands)
-        est = {e for e, (v, f) in cols[3].items() if any(x[:2] == (v, f) and (e, x[2]) in q4e for x in cands[3][e])}
+        # 고른 태그(값·공시일이 같은 후보 중 순위가 가장 앞) 자체가 연간 − 세 분기일 때만 추정 — 뒤 순위 태그가 추정이어도 직접 공시는 직접 공시
+        est = {e for e, (v, f) in cols[3].items() if (e, min(x[2] for x in cands[3][e] if x[:2] == (v, f))) in q4e}
         ac = series_cands(facts, EPS_TAGS, "USD/shares", split_adj(sp))
         for e, (v, f) in cols[3].items():   # 고른 EPS와 같은 태그·공시일의 맞춘 값
             same = [x for x in ac.get(e, []) if x[1] == f]
@@ -371,6 +374,8 @@ def run_next(only=None):
                 bad.append(f"{t}({err or '분기 없음'})")
     if not only:   # 공식 명단에서 빠진 종목은 지움
         db["t"] = {t: v for t, v in db["t"].items() if t in cur["t"]}
+    for v in db["t"].values():   # 못 만들어 남은 옛 줄(14칸)도 fields와 같은 칸 수로 — 끝 칸 eps_est는 None(모름, stale 목록에 있음)
+        v["q"] = [r + [None] * (NCOL + 2 - len(r)) for r in v.get("q") or []]
     asof = min([str(v.get("at") or "") for v in db["t"].values()] or [today])   # 못 만든 종목은 옛 값이 남는다 — 전체 기준일은 가장 오래된 종목 날짜
     db.update({"updated": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "src": cur.get("src"), "scheme": 2, "eps_adj_asof": asof,
                "failed": sorted(bad), "stale": sorted(t for t, v in db["t"].items() if v.get("at") != today), "fields": FIELDS + ["eps_adj", "eps_est"]})
@@ -385,7 +390,8 @@ def pad(r):
 
 def merge_first(a, b, late=False):
     """두 회사(CIK) 기록 합치기: 같은 분기면 먼저 공시된 쪽, 빈 칸은 다른 쪽으로 채움.
-    late=True(판 2)면 채운 줄의 공시일을 쓴 값 중 가장 늦은 날로 — 늦게 공시된 값이 이른 날짜를 달지 않게(다6)."""
+    late=True(판 2)면 채운 줄의 공시일을 쓴 값 중 가장 늦은 날로 — 늦게 공시된 값이 이른 날짜를 달지 않게(다6).
+    판 2의 eps_adj·eps_est는 eps와 한 묶음(같은 회사 것): eps가 있으면 그 줄 것 그대로(None = 거름·직접 공시도 뜻이 있는 값), eps를 채울 때만 함께 온다."""
     n = max([NCOL] + [len(r) for r in a + b])   # 판 2는 eps_adj·eps_est까지
     padn = lambda r: r + [None] * (n - len(r))   # noqa: E731 — 칸 수가 섞여도 n칸으로
     by = {r[0]: padn(r[:]) for r in a}
@@ -396,9 +402,11 @@ def merge_first(a, b, late=False):
             by[r[0]] = r
             continue
         first, other = (o, r) if o[1] <= r[1] else (r, o)
-        for i in range(2, n):
+        for i in range(2, NCOL):
             if first[i] is None and other[i] is not None:
                 first[i] = other[i]
+                if i == 5:
+                    first[NCOL:] = other[NCOL:]
                 if late:
                     first[1] = max(first[1], other[1])
         by[r[0]] = first
