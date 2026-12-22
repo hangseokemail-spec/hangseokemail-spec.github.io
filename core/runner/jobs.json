@@ -8080,6 +8080,7 @@
      "core/series/us_ratios.json",
      "core/series/us_cboe.json",
      "core/data/macro_more",
+     "core/data/index_members.json",
      "core/series/vix.json"
     ],
     "message": "시장 내부 자료: 폭·HYG/IEF·구리/금·CBOE 풋콜·SKEW {kst_date} {kst_hm}(서버) — O-hq-핵심매크로-보탬",
@@ -17395,6 +17396,7 @@
    "commit": {
     "paths": [
      "core/criteria/state.json",
+     "core/criteria/log.jsonl",
      "core/notify/out"
     ],
     "message": "기준판 판정 {kst_date} {kst_hm}(서버 criteria-judge)",
