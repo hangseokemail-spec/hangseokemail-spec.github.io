@@ -472,7 +472,7 @@
     "(cd chart/tools && python top10_hist.py daily \"$RUNNER_CACHE/chart_px\") || echo \"TOP10 기록 실패\"",
     "(cd chart/tools && python sayo.py grade \"$RUNNER_CACHE/chart_px\") || echo \"사요 지난 판정 채점 실패\""
    ],
-   "timeout_min": 15,
+   "timeout_min": 35,
    "commit": {
     "paths": [
      "chart/data",
@@ -502,7 +502,7 @@
    "home_first": true,
    "home_why": "12/19 석스님 \"이 컴이 켜져 있으면 서버 대용으로\"(B 3단계): 켜지는 창이면 집 PC가 먼저, 안 잡거나 실패하면 서버 — core/home/README.md",
    "timeout_min_before": 40,
-   "timeout_why": "12/22 19:20 hq 임시: 오늘 6번 40분 시간 초과(supertrend 반복에서 멈춤, finance 넘김 편지 20261222-1825)로 큰 자리를 붙잡아 아침 순서가 밀림. 평소 8분 → 15분 한도, 07:45 칸에서 다시. finance가 원인을 고치면 timeout_min_before로 되돌릴 것."
+   "timeout_why": "12/23 09:00 신호 수신기: 15분 한도에 06:35·07:45 칸이 끊김(CPU 8분 쓰며 계산 중 — 12/22 성공 회차는 25분) → 35분. 아침 발행 창은 heavy_guard가 30분에 끊음. 12/22 19:20 hq 임시: 오늘 6번 40분 시간 초과(supertrend 반복에서 멈춤, finance 넘김 편지 20261222-1825)로 큰 자리를 붙잡아 아침 순서가 밀림. 평소 8분 → 15분 한도, 07:45 칸에서 다시. finance가 원인을 고치면 timeout_min_before로 되돌릴 것."
   },
   {
    "name": "chart-st-diag",
