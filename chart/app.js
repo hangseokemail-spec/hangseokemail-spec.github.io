@@ -862,7 +862,7 @@
       rightPriceScale: { borderVisible: false, minimumWidth: 74 },
       timeScale: { borderVisible: false, rightOffset: 4, visible: opts.time !== false },
       ...(opts.logo === false ? { layout: { background: { color: '#ffffff' }, textColor: '#4b5563', fontFamily: 'Pretendard, sans-serif', fontSize: 12, attributionLogo: false } } : {}),
-      crosshair: { mode: 0 }, handleScroll: true, handleScale: true,
+      crosshair: { mode: 0 }, trackingMode: { exitMode: 0 }, handleScroll: true, handleScale: true,
       localization: { locale: 'ko-KR', priceFormatter: opts.fmt || ((x) => x.toFixed(2)) },
     });
   }
@@ -936,6 +936,7 @@
   /* 지표 하나만 본 매수·매도 화살표: 타점(ta/chart.js)의 규칙과 자료를 그대로 써서 두 앱의 화살표가 늘 같다. 판정·콜·알림과는 이어져 있지 않다. */
   let TA = null;
   async function loadTa(tk) { TA = null; if (!window.seoksChart) return; try { const j = await getJSON(`../ta/data/t/${encodeURIComponent(tk)}.json`); TA = { tk, c: j.chart }; } catch (e) { TA = null; } }
+  const seoksChartNear = () => (window.seoksChart && seoksChart.NEAR) || 0;
   function indMarks(tk, key, snap) {
     if (!TA || TA.tk !== tk) return [];
     const C = TF === 'w' ? TA.c.w : TF === 'm' ? TA.c.mo : TA.c; if (!C) return [];
@@ -1062,6 +1063,21 @@
         + ` · <span style="color:${COL.rsi}">RSI ${num(c.rsi[i], 0)}</span> · <span style="color:${COL.macd}">MACD ${num(c.macd[i])}</span>, <span style="color:${COL.sig}">시그널 ${num(c.macds[i])}</span>`;
     };
     main.subscribeCrosshairMove((p) => show(p && p.time ? idx.get(p.time) : bars - 1));
+    // 누르고 있거나 가리키면 가격·RSI·MACD를 한 번에 꿰뚫는 세로선 + 그날과 앞뒤 3봉의 신호(보여 주기만, 판정 아님)
+    const els = ['#chart', '#chart-rsi', '#chart-macd'].map($), card = $('#chart-card');
+    let xl = $('#xline'); if (!xl) { xl = document.createElement('div'); xl.id = 'xline'; xl.hidden = true; xl.innerHTML = '<i></i><b></b><div class="skc-t" data-textfit="off"></div>'; card.append(xl); els.forEach((e) => e.addEventListener('contextmenu', (v) => v.preventDefault())); }
+    xl.hidden = true;
+    const sigs = window.seoksChart && TA && TA.tk === d.ticker ? [['rsi', 'RSI', COL.rsi], ['macd', 'MACD', COL.macd]].map(([k, name, col]) => ({ name, c: col, hits: indMarks(d.ticker, k, snap).map((m) => ({ i: idx.get(m.time), u: m.position === 'belowBar' })) })) : [];
+    charts.forEach((ch, z) => ch.subscribeCrosshairMove((p) => {
+      const i = p && p.point && p.time ? idx.get(p.time) : null, x = i == null ? null : ch.timeScale().timeToCoordinate(ts[i]);
+      if (x == null) { xl.hidden = true; return; }
+      if (z) show(i);
+      const o = card.getBoundingClientRect(), a = els[0].getBoundingClientRect(), b = els[2].getBoundingClientRect(), e = els[z].getBoundingClientRect(), [ln, band, tip] = xl.children;
+      const sp = ch.timeScale().options().barSpacing, w = (seoksChartNear() + 0.5) * sp, top = a.top - o.top - card.clientTop, X = e.left - o.left - card.clientLeft + x, H_ = b.bottom - a.top - 26, W = e.width - 74, l = Math.max(0, x - w), r = Math.min(W, x + w);
+      ln.style.cssText = `left:${X - 0.8}px;top:${top}px;height:${H_}px`; band.style.cssText = `left:${X - x + l}px;width:${Math.max(0, r - l)}px;top:${top}px;height:${H_}px`;
+      xl.hidden = false; tip.hidden = !sigs.length;
+      if (sigs.length) { tip.innerHTML = seoksChart.overlap(sigs, i, TF); const left = x > W / 2, y = e.top - o.top - card.clientTop + (z ? -tip.offsetHeight - 3 : box.offsetHeight + 12); tip.style.cssText = `top:${y}px;` + (left ? `left:${X - x + 4}px` : `left:auto;right:${o.width - (X - x + W) + 4}px`); }
+    }));
     show(bars - 1);
     // 범위 단추는 일봉에서만
     $('#range').style.visibility = TF === 'd' ? 'visible' : 'hidden';
@@ -1095,7 +1111,7 @@
     const rsi = t.rsi14;
     out.push(`<b>RSI</b> · ${num(rsi, 0)} — ${rsi >= 70 ? '과열 구간입니다. 강한 추세에서는 오래 머물 수 있지만 추격 매수는 조심합니다.' : rsi <= 30 ? '과매도 구간입니다. 반등이 나올 수 있지만 하락 추세라면 더 빠질 수 있습니다.' : rsi >= 55 ? '사는 힘이 조금 더 센 중립 위쪽입니다.' : rsi <= 45 ? '파는 힘이 조금 더 센 중립 아래쪽입니다.' : '어느 쪽으로도 쏠리지 않은 중립입니다.'}`);
     const mi = (d.indicators || []).find((x) => x.key === 'macd_h');
-    if (mi) out.push(`<b>MACD</b> · ${esc(mi.state)} — ${mi.tone > 0 ? '상승 탄력이 붙고 있습니다.' : mi.tone < 0 ? '상승 탄력이 약해지고 있습니다.' : '탄력이 엇갈립니다.'}`);
+    if (mi) out.push(`<b>MACD</b> · ${esc(mi.state).replace(/신호선/g, '시그널')} — ${mi.tone > 0 ? '상승 탄력이 붙고 있습니다.' : mi.tone < 0 ? '상승 탄력이 약해지고 있습니다.' : '탄력이 엇갈립니다.'}`);
     if (t.relvol != null) out.push(`<b>거래량</b> · 마지막 날 거래량이 평소(50일 평균)의 ${num(t.relvol, 2)}배 — ${t.relvol >= 1.5 ? '관심이 크게 몰렸습니다. 오른 날이면 힘이 실린 것, 내린 날이면 파는 물량이 많은 것입니다.' : t.relvol <= 0.7 ? '거래가 한산합니다.' : '평소 수준입니다.'}`);
     $('#chart-read').innerHTML = `<div class="cr-head">지금 차트 읽기</div><ul>${out.map((x) => `<li>${x}</li>`).join('')}</ul>`;
   }

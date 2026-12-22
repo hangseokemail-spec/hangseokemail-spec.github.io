@@ -7,10 +7,10 @@
    판정은 engine.py가 끝냈다. 여기 지표는 모두 화면에서 계산하는 참고용이고, 판정에는 200일 평균만 쓰인다. */
 (() => {
   const CSS = `
-.skc{--ku:var(--up,light-dark(#e0334c,#ff6b7d));--kd:var(--down,light-dark(#2b6be4,#6aa0ff));--ki:var(--ink,light-dark(#10130f,#f1f3ee));--ks:var(--soft,light-dark(#5a6058,#a5ada1));--kl:var(--line,light-dark(#dfe2dc,#30352e));--kb:var(--bg,light-dark(#fff,#121411));
+.skc,.skc-t{--ku:var(--up,light-dark(#e0334c,#ff6b7d));--kd:var(--down,light-dark(#2b6be4,#6aa0ff));--ki:var(--ink,light-dark(#10130f,#f1f3ee));--ks:var(--soft,light-dark(#5a6058,#a5ada1));--kl:var(--line,light-dark(#dfe2dc,#30352e));--kb:var(--bg,light-dark(#fff,#121411));
 --kp:color-mix(in oklab,var(--ki) 6%,var(--kb));--kg:color-mix(in oklab,var(--ki) 7%,var(--kb));--k5:light-dark(#2f8f3a,#63c56e);--k20:light-dark(#c98500,#f0b429);--k60:light-dark(#8a46d8,#bd8cff);--k120:light-dark(#a8522a,#cf7a52);--kt:light-dark(#0b8f94,#3cc4c9);--ka:light-dark(#b8357a,#ff8cc0);--kj:light-dark(#6d7a00,#c3d437);--kc:light-dark(#6a72c4,#9aa3e8);--imacd:light-dark(#e8590c,#ff944d);--isto:light-dark(#0a8fc2,#4cc4f2);--iobv:light-dark(#c026a3,#ff85dd);--irsi:light-dark(#00917a,#2fd1b5);--imfi:light-dark(#7a8a00,#dbe64a);--idis:light-dark(#3d2f9e,#cbc6ff);--iatr:light-dark(#6b3f1d,#f0cda6);--iadx:light-dark(#14532d,#a6f5b8);--ksig:light-dark(#7f858c,#a9afb5);
---kgo:#1fcf7c;--kslow:#ffd02b;--kstop:#ff5c4d;--kon:#10130f;
-display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;min-height:0;min-width:0;color:var(--ki);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;word-break:keep-all;text-align:left;letter-spacing:0}
+--kgo:#1fcf7c;--kslow:#ffd02b;--kstop:#ff5c4d;--kon:#10130f}
+.skc{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;min-height:0;min-width:0;color:var(--ki);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;word-break:keep-all;text-align:left;letter-spacing:0}
 .skc *{box-sizing:border-box;min-width:0}.skc p{margin:0}.skc button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin:0}
 .skc :focus-visible{outline:3px solid var(--ki);outline-offset:-3px}
 .skc.wide{grid-template-columns:minmax(0,1fr) 316px;gap:24px}
@@ -22,6 +22,8 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
 .skc-r i{display:inline-block;width:14px;border-top:3px solid;vertical-align:4px;margin-right:5px}
 .skc-p{flex:1;min-height:120px;position:relative;margin-top:4px}.skc-p svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;font-family:inherit}.skc-p svg.pan{cursor:grabbing}
 .skc text{paint-order:stroke;stroke:var(--kb);stroke-width:0;stroke-linejoin:round}.skc text.h{stroke-width:4px}
+.skc-m{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.skc-p svg *{pointer-events:none}
+.skc-t{position:absolute;z-index:3;top:2px;max-width:min(66%,420px);padding:7px 11px;border-radius:12px;background:color-mix(in oklab,var(--kb) 97%,transparent);border:1px solid var(--kl);color:var(--ki);font-size:14px;line-height:1.45;word-break:keep-all;pointer-events:none;-webkit-user-select:none;user-select:none}.skc-t[hidden]{display:none}.skc-t p{margin:0}.skc-t span{color:var(--ks)}.skc-t b{font-weight:700}.skc-t .u{color:var(--ku)}.skc-t .d{color:var(--kd)}
 .skc-n{color:var(--ks);font-size:13px;padding-top:2px}.skc-n[hidden]{display:none}
 .skc-c{display:flex;flex-wrap:wrap;gap:0 2px;align-items:center;margin-top:4px}.skc-c>span{color:var(--ks);width:52px;flex:none}
 .skc-c button{min-height:44px;padding:0 10px;border-radius:22px;color:var(--ks);font-weight:500;white-space:nowrap}.skc-c button i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;opacity:.4}.skc-c button[aria-pressed=true]{background:var(--kp);color:var(--ki);font-weight:600}.skc-c button[aria-pressed=true] i{opacity:1}
@@ -181,6 +183,13 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
       if (was && z !== was && (q.lo == null || (z > 0 ? p < q.lo : p > q.hi)) && (q.min == null || I.adx[i] > q.min)) X.push({i, u: z > 0});
       was = z }
     return q.carry && !C.z && n >= FULL[tf] - 1 ? X.filter(e => e.i >= 100) : X };
+  /* 세로선이 선 봉(i)에서 신호가 겹치나: 그 봉에 난 것과 앞뒤 NEAR봉 안에 난 것을 적기만 한다. 몇 개가 겹쳤다고 사고팔라는 말은 하지 않는다.
+     L은 [{name, c(색), hits: [{i, u}]}] */
+  const NEAR = 3, SPANW = {d: '거래일', w: '주', m: '개월'};
+  const overlap = (L, i, tf) => { style(); const u_ = {d: '일', w: '주', m: '개월'}[tf];
+    const list = (on, u) => L.flatMap(k => k.hits.filter(e => e.u === u && (on ? e.i === i : e.i !== i && Math.abs(e.i - i) <= NEAR)).map(e => `<b style="color:${k.c}">${k.name}</b>${on ? '' : `<span>(${Math.abs(e.i - i)}${u_} ${e.i < i ? '전' : '뒤'})</span>`}`)).join(', ');
+    const row = (on, w) => { const a = list(on, true), b = list(on, false); return `<p><span>${w}</span> ${[a && `<b class="u">▲ 매수</b> ${a}`, b && `<b class="d">▼ 매도</b> ${b}`].filter(Boolean).join(' ') || '<span>신호 없음</span>'}</p>` };
+    return row(true, {d: '이날', w: '이 주', m: '이 달'}[tf]) + row(false, `앞뒤 ${NEAR}${SPANW[tf]}`) };
   const crosses = I => { const X = []; for (let i = 1; i < I.n; i++) { const [a, b, c, d] = [I.m20[i - 1], I.m60[i - 1], I.m20[i], I.m60[i]]; if ([a, b, c, d].every(nz) && (a > b) !== (c > d)) X.push({i, u: c > d}) } return X };
 
   // 차트를 볼 때 맨 먼저 보는 일곱 가지
@@ -221,7 +230,7 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
       root.innerHTML = `<div class="skc-m">${wide && !opt.head ? '<div class="skc-h"></div>' : ''}<div class="skc-b"><div class="skc-g" role="group" aria-label="봉 하나의 기간">${[['d', '일봉'], ['w', '주봉'], ['m', '월봉']].filter(([k]) => frame(o.chart, k)).map(([k, t]) => btn(`data-t="${k}"`, tf === k, slim ? t[0] : t)).join('')}</div>
         <div class="skc-g" role="group" aria-label="보이는 기간">${SPAN[tf].map(([k, t]) => btn(`data-n="${k}"`, n === Math.min(k, C().c.length), t)).join('')}</div>
         <div class="skc-e">${slim ? '' : btn('data-log class="skc-x"', log, '로그 눈금')}${slim ? '<button type="button" class="skc-x" data-k aria-expanded="false">지표</button>' : ''}${opt.inside ? '' : '<button type="button" class="skc-x" data-big>크게</button>'}</div></div>
-        <p class="skc-r" data-a></p><p class="skc-r" data-b></p><div class="skc-p"><svg tabindex="0" role="img" aria-label="${esc(o.subject.name)} 차트. 종가 ${f(last(o.chart.c))}"></svg></div><p class="skc-n" hidden>▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 타점의 답과 다를 수 있습니다.</p>
+        <p class="skc-r" data-a></p><p class="skc-r" data-b></p><div class="skc-p"><svg tabindex="0" role="img" aria-label="${esc(o.subject.name)} 차트. 종가 ${f(last(o.chart.c))}"></svg><div class="skc-t" data-textfit="off" aria-live="polite" hidden></div></div><p class="skc-n" hidden>▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 타점의 답과 다를 수 있습니다.</p>
         ${wide ? '' : `<div class="skc-k"><div class="skc-c" role="group" aria-label="봉 위에 겹칠 지표"><span>봉 위</span>${KEYS.filter(k => IND[k].over).map(chip).join('')}</div><div class="skc-c" role="group" aria-label="아래 칸에 넣을 지표"><span>아래 칸</span>${KEYS.filter(k => !IND[k].over).map(chip).join('')}</div></div>`}</div>
         ${wide ? '<div class="skc-s"></div>' : ''}`; if (opt.head) opt.head.innerHTML = '';
       $$('[data-t]').forEach(b => b.onclick = () => { tf = b.dataset.t; size(FIRST[tf]); save(); shell(); draw() });
@@ -306,7 +315,7 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
       if (ribbon) { const s = c_.s.slice(k0, end); for (let i = 0, j; i < N; i = j) { for (j = i; j < N && WORD[s[j]]?.[0] === WORD[s[i]]?.[0]; j++); if (WORD[s[i]]) g += `<rect x="${f1(i * step)}" y="${PB}" width="${f1((j - i) * step)}" height="${ribbon}" fill="${WORD[s[i]][1]}"/>` } if (!small) g += tx(PW + 8, PB + 9, '타점 신호') }
 
       // 아래 칸
-      const read = {};
+      const read = {}, marks_ = [];
       panes.forEach((k, z) => {
         const t0 = PB + ribbon + (ribbon ? 8 : 0) + z * PH, a0 = t0 + (mini ? 4 : 23), b0 = t0 + PH - 5, col = IND[k].c; let l1, h1, q = '', side_ = [], sigY = null, mark = '', told = '';
         const Y = p => b0 - (p - l1) / (h1 - l1 || 1) * (b0 - a0), rng = (...a) => { const v = a.flat().filter(nz); l1 = Math.min(...v); h1 = Math.max(...v) }, L = (a, cl, w = 1.8) => q += ln(a, cl, w, Y);
@@ -324,7 +333,7 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
         if (k === 'rs' && P.rs.some(nz)) { const b = P.rs.find(nz), a = P.rs.map(p => nz(p) ? (p / b - 1) * 100 : null); rng(a, [0]); guide(0, '0%'); L(a, col); read[k] = val([a, p => sg(p)]) }
         if (k === 'atr') { rng(P.atr, [0]); L(P.atr, col); read[k] = val([P.atr, p => p.toFixed(1) + '%']) }
         if (!mini && RULE[k]) { const X_ = hits(k), z_ = small ? 4.5 : 5.5, e = X_[X_.length - 1], A = P[RULE[k].a];
-          X_.forEach(({i, u}) => { const j = i - k0; if (j < 0 || j >= N) return; const Y_ = u ? Math.min(b0 - z_ * 1.7, Y(A[j]) + 5) : Math.max(a0 + z_ * 1.7, Y(A[j]) - 5); mark += `<path d="M${f1(x(j))} ${f1(Y_)}l${-z_} ${f1((u ? 1 : -1) * z_ * 1.7)}h${2 * z_}z" fill="var(--k${u ? 'u' : 'd'})" stroke="var(--kb)" stroke-width="1.5" paint-order="stroke"/>` });
+          X_.forEach(({i, u}) => { const j = i - k0; if (j < 0 || j >= N) return; const Y_ = u ? Math.min(b0 - z_ * 1.7, Y(A[j]) + 5) : Math.max(a0 + z_ * 1.7, Y(A[j]) - 5); marks_.push({k, i, x: x(j), y: Y_ + (u ? 1 : -1) * z_ * .9}); mark += `<path d="M${f1(x(j))} ${f1(Y_)}l${-z_} ${f1((u ? 1 : -1) * z_ * 1.7)}h${2 * z_}z" fill="var(--k${u ? 'u' : 'd'})" stroke="var(--kb)" stroke-width="1.5" paint-order="stroke"/>` });
           told = `<text x="${W}" y="${f1(t0 + 16)}" font-size="13" text-anchor="end" class="h" fill="var(--ks)">${small ? '' : '마지막 신호 '}${e ? `<tspan font-weight="700" fill="var(--k${e.u ? 'u' : 'd'})">${e.u ? '▲ 매수' : '▼ 매도'}</tspan> ${tf === 'd' ? '' : c_.t[e.i].slice(2, 4) + '.'}${+c_.t[e.i].slice(5, 7)}.${+c_.t[e.i].slice(8)}` : small ? '' : '없음'}</text>` }
         g += `<line x1="0" x2="${W}" y1="${f1(t0)}" y2="${f1(t0)}" stroke="var(--kl)"/>${q}${mark}${told}`;
         g += mini ? (z ? tx(PW + 5, t0 + PH / 2 + 4, `RSI ${p0(last(P.rsi))}`) : tx(PW + 5, t0 + PH / 2 + 4, '거래량')) : `<text x="0" y="${f1(t0 + 16)}" font-size="13" font-weight="700" fill="${k === 'vol' ? 'var(--ki)' : col}" class="h">${IND[k].n}<tspan dx="7" font-weight="500" fill="var(--ki)" data-v="${k}">${read[k]?.(N - 1) ?? '자료 없음'}</tspan></text>`;
@@ -332,8 +341,8 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
         if (!mini && sigY != null) { const Y_ = Math.min(b0 - 2, Math.max(a0 + 2, sigY)); g += `<text x="${PW + (side_.some(([s]) => Math.abs(s - Y_) < 15) ? 30 : 8)}" y="${f1(Y_ + 4)}" font-size="12" font-weight="700" fill="var(--ksig)">시그널</text>` }
       });
       if (mini && W > 200) { let X_ = 2; g += mas.map(([k, m]) => { const s = `<line x1="${X_}" x2="${X_ + 10}" y1="10" y2="10" stroke="${maCol(k)}" stroke-width="2.5"/><text class="h" x="${X_ + 13}" y="14" font-size="12" fill="var(--ks)">${m}일</text>`; X_ += m > 99 ? 50 : 42; return s }).join('') }
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g + '<g data-cur visibility="hidden"></g>';
-      G = {x, step, N, k0, PW, R, H, bot, TT, B, y, inv, D, O, Hh, Ll, X, V, P, read, t, W, xh}; tell(N - 1); if (box.clientHeight !== H) return draw();
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g + '<g data-cur visibility="hidden"></g>'; if ($('.skc-t')) $('.skc-t').hidden = true;
+      G = {x, step, N, k0, PW, R, H, bot, TT, B, y, inv, D, O, Hh, Ll, X, V, P, read, t, W, xh, panes, marks: marks_}; tell(N - 1); if (box.clientHeight !== H) return draw();
       $$('[data-n]').forEach(b => b.setAttribute('aria-pressed', end === L_ && n === Math.min(+b.dataset.n, L_)));
     };
     const date = d => tf === 'm' ? `${d.slice(0, 4)}년 ${+d.slice(5, 7)}월` : `${d.slice(0, 4)}.${+d.slice(5, 7)}.${+d.slice(8)}`;
@@ -346,12 +355,15 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
       $$('[data-v]').forEach(e => { if (read[e.dataset.v]) e.innerHTML = read[e.dataset.v](i) }) };
     let at = -1;
     const cross = (i, Y) => { const g = $('[data-cur]'); if (!g || !G) return; const {x, N, PW, R, bot, TT, B, inv, D, X, y, t, H, xh} = G; at = i = Math.min(N - 1, Math.max(0, i)); if (Y == null) Y = y(X[i]); const X_ = x(i), w = tf === 'm' ? 88 : 84, l = Math.min(PW - w, Math.max(0, X_ - w / 2));
-      let s = `<line x1="${f1(X_)}" x2="${f1(X_)}" y1="${TT}" y2="${bot}" stroke="var(--ki)" stroke-dasharray="3 3"/><rect x="${f1(l)}" y="${H - xh}" width="${w}" height="${xh}" rx="5" fill="var(--ki)"/><text x="${f1(l + w / 2)}" y="${H - 5}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--kb)" style="stroke:none">${date(D[i])}</text>`;
+      // 가격부터 맨 아래 칸까지 꿰뚫는 선, 앞뒤 NEAR봉을 덮는 옅은 띠, 그 안에 든 화살표의 고리
+      const L_ = G.panes.filter(k => RULE[k]).map(k => ({name: IND[k].n, c: IND[k].c, hits: hits(k)})), q = i + G.k0, xa = Math.max(0, X_ - (NEAR + .5) * G.step), xb = Math.min(PW, X_ + (NEAR + .5) * G.step), box = $('.skc-t');
+      box.hidden = !L_.length; if (L_.length) { box.innerHTML = overlap(L_, q, tf); const left = X_ > PW / 2; box.style.left = left ? '4px' : 'auto'; box.style.right = left ? 'auto' : R + 4 + 'px' }
+      let s = (L_.length ? `<rect x="${f1(xa)}" y="${TT}" width="${f1(xb - xa)}" height="${f1(bot - TT)}" fill="var(--ki)" opacity=".07"/>` + G.marks.filter(e => Math.abs(e.i - q) <= NEAR).map(e => `<circle cx="${f1(e.x)}" cy="${f1(e.y)}" r="9" fill="none" stroke="var(--ki)" stroke-width="${e.i === q ? 2 : 1.2}"/>`).join('') : '') + `<line x1="${f1(X_)}" x2="${f1(X_)}" y1="${TT}" y2="${bot}" stroke="var(--ki)" stroke-width="1.6"/><rect x="${f1(l)}" y="${H - xh}" width="${w}" height="${xh}" rx="5" fill="var(--ki)"/><text x="${f1(l + w / 2)}" y="${H - 5}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--kb)" style="stroke:none">${date(D[i])}</text>`;
       if (Y >= TT && Y <= B) s += `<line x1="0" x2="${PW}" y1="${f1(Y)}" y2="${f1(Y)}" stroke="var(--ki)" stroke-dasharray="3 3"/><rect x="${PW + 2}" y="${f1(Y - 11)}" width="${R - 2}" height="22" rx="5" fill="var(--ki)"/><text x="${PW + 8}" y="${f1(Y + 5)}" font-size="13" font-weight="600" fill="var(--kb)" style="stroke:none">${money(inv(Y), t)}</text>`;
       g.innerHTML = s; g.setAttribute('visibility', 'visible'); tell(i) };
-    const off = () => { $('[data-cur]')?.setAttribute('visibility', 'hidden'); at = -1; if (G) tell(G.N - 1) };
+    const off = () => { $('[data-cur]')?.setAttribute('visibility', 'hidden'); const b = $('.skc-t'); if (b) b.hidden = true; at = -1; if (G) tell(G.N - 1) };
     const zoom = (k, X_) => { const r = Math.min(1, Math.max(0, X_ / G.PW)), pin = end - n + r * n, L = C().c.length; n = Math.min(L, Math.max(20, Math.round(n * k))); end = Math.round(Math.max(n, Math.min(L, pin + (1 - r) * n))); draw() };
-    // 쥐: 움직이면 십자선, 끌면 옆으로, 바퀴로 확대. 손가락: 하나는 십자선, 둘은 확대와 옆으로
+    // 쥐: 움직이면 세로선, 끌면 옆으로, 바퀴로 확대. 손가락: 하나로 누르고 있으면 세로선(떼면 사라짐), 둘은 확대와 옆으로
     const hands = () => { const s = $('svg'), pt = new Map(); let drag = null, two = null;
       const pos = e => { const r = s.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }, see = e => { const [a, b] = pos(e); cross(Math.floor(a / G.step), b) };
       const span_ = () => { const [a, b] = [...pt.values()]; return {w: Math.max(20, Math.abs(a[0] - b[0])), m: (a[0] + b[0]) / 2} };
@@ -360,7 +372,9 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
         if (two && pt.size === 2) { const q = span_(), L = C().c.length, m = Math.min(L, Math.max(20, Math.round(two.n * two.w / q.w))), pin = two.end - two.n + two.m / G.PW * two.n; n = m; end = Math.round(Math.max(n, Math.min(L, pin + (1 - q.m / G.PW) * n))); return draw() }
         if (drag && Math.abs(e.clientX - drag.x) > 4) { s.classList.add('pan'); off(); end = Math.max(n, Math.min(C().c.length, Math.round(drag.end - (e.clientX - drag.x) / G.step))); return draw() }
         if (!two) see(e) };
-      s.onpointerup = s.onpointercancel = e => { pt.delete(e.pointerId); if (pt.size < 2) two = null; drag = null; s.classList.remove('pan') };
+      s.onpointerup = s.onpointercancel = e => { pt.delete(e.pointerId); if (pt.size < 2) two = null; drag = null; s.classList.remove('pan'); if (e.pointerType !== 'mouse') off() };
+      // 아이패드: 길게 누를 때 뜨는 글자 고르기, 돋보기, 메뉴를 막는다
+      s.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault() }, {passive: false}); s.oncontextmenu = e => e.preventDefault();
       s.onpointerleave = e => { if (!drag && e.pointerType === 'mouse') off() };
       s.onwheel = e => { if (!G) return; e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { end = Math.max(n, Math.min(C().c.length, end + Math.round(e.deltaX / G.step))); draw() } else zoom(e.deltaY > 0 ? 1.12 : .89, pos(e)[0]) };
       s.onkeydown = e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d && G) { e.preventDefault(); cross((at < 0 ? G.N : at) + d) } if (e.key === 'Escape' && at >= 0) { e.stopPropagation(); off() } if ('+-='.includes(e.key) && G) zoom(e.key === '-' ? 1.15 : .87, G.PW) }; s.onblur = off };
@@ -370,5 +384,5 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
     const ro = new ResizeObserver(() => { const w = el.clientWidth >= 1080 ? 2 : el.clientWidth < 640 ? 0 : 1; if (!mini && w !== was) { was = w; shell() } draw() }); ro.observe(el);
     return {draw, open: big, set: d => { o = d; if (!frame(o.chart, tf)) tf = 'd'; size(FIRST[tf]); shell(); draw() }, destroy: () => { dead = true; ro.disconnect(); cancelAnimationFrame(raf); root.remove() }};
   };
-  seoksChart.reads = reads; seoksChart.calc = calc; seoksChart.arrows = arrows; seoksChart.RULE = RULE; window.seoksChart = seoksChart;
+  seoksChart.reads = reads; seoksChart.calc = calc; seoksChart.arrows = arrows; seoksChart.RULE = RULE; seoksChart.overlap = overlap; seoksChart.NEAR = NEAR; window.seoksChart = seoksChart;
 })();
