@@ -175,6 +175,11 @@ def yahoo_chart(sym, period1=START_TS):
     rows = {}
     for i, t in enumerate(ts):
         c = closes[i] if i < len(closes) else None
+        # 야후가 마감 뒤 마지막 봉의 종가만 비워 줄 때가 있다(12/22 미국 240종목이 하루 묵음) → 같은 날 meta 종가로 채운다(chart/tools/fetch.py와 같은 규칙)
+        if c is None and i == len(ts) - 1 and not is_fx and meta.get("regularMarketPrice") \
+                and (int(meta.get("regularMarketTime") or 0) + off) // 86400 == (t + off) // 86400:
+            c = float(meta["regularMarketPrice"])
+            adj = list(adj[:i]) + [None] * (i - len(adj[:i])) + [c]
         if c is None or c <= 0:
             continue
         dd_ = dt.datetime.fromtimestamp(t + off, dt.UTC).date()
