@@ -297,6 +297,5 @@
    "a5-daylight-ruler"
   ],
   "never": "끄는 동안 따라오는 움직임에 시간을 넣지 않는다. 손보다 늦으면 고장처럼 느낀다"
- },
- "_비운 칸": "앱 화면으로 뜻이 있지만 1회차 카드가 없는 칸: read×list, report×rank, report×list, teach×place, glance×place, decide×place(a5-drag-tray가 일부), explore×list. 2회차 시안에서 채운다. stage×text, play×text, play×compare는 앱 화면에서 뜻이 약해 비웠다."
+ }
 }
