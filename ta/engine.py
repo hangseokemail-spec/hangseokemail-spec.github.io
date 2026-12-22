@@ -9,6 +9,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 from zoneinfo import ZoneInfo
 
@@ -20,6 +21,7 @@ import rules as R     # noqa: E402
 KST = dt.timezone(dt.timedelta(hours=9))
 WAIT_DAYS = 20                                      # 다시 볼 기한(거래일)
 STATS = json.load(open(os.path.join(HERE, 'stats.json'), encoding='utf-8'))
+RANK = json.load(open(os.path.join(HERE, 'rank.json'), encoding='utf-8'))
 KR = json.load(open(os.path.join(HERE, 'stats_kr.json'), encoding='utf-8'))['late']
 URL = 'https://seoks.app/ta/#'
 
@@ -239,7 +241,8 @@ def text(o):
     return '\n'.join(t + ['', f'{day_ko(o["inputs"][0]["as_of"])} 종가 기준'])
 
 
-SHOW = 260
+SHOW = 340
+ETF = re.compile(r'\b(ETF|ETN|Fund|SPDR|iShares|ProShares|Direxion|Vanguard|Invesco|Index|Shares|Strategy)\b', re.I)
 
 
 def compact(o):
@@ -256,7 +259,7 @@ def compact(o):
 def build(out, tickers):
     os.makedirs(os.path.join(out, 't'), exist_ok=True)
     D.POOL_ONLY = True
-    idx, bad = [], {}
+    idx, bad, spark = [], {}, {}
     for t in tickers:
         try:
             o = signal(t, with_bars=True)
@@ -267,6 +270,7 @@ def build(out, tickers):
             bad[t] = o['reason']
             continue
         o = compact(o)
+        spark[o['subject']['ticker']] = o['chart']['c'][-65:]
         a = o['detail']['numbers']
         en = D.names().get(o['subject']['ticker'], ('', ''))[1]
         idx.append([o['subject']['ticker'], o['subject']['name'], en, a['state'], round(a['close'], 2), round(a['chg'] * 100, 2),
@@ -277,10 +281,36 @@ def build(out, tickers):
         raise SystemExit('만든 종목이 없습니다: ' + str(list(bad.items())[:3]))
     asof = max(r[-1] for r in idx)
     with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as f:
-        json.dump(dict(version=R.VERSION, asof=asof, made=dt.datetime.now(KST).isoformat(timespec='minutes'), stats=STATS,
+        json.dump(dict(version=R.VERSION, asof=asof, picks=picks(idx, asof, spark), rank=RANK, made=dt.datetime.now(KST).isoformat(timespec='minutes'), stats=STATS,
                        cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof'], rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
     keep_log(asof, idx)
     print(f'{len(idx)}종목 저장, {len(bad)}종목 제외, 기준일 {asof}', file=sys.stderr)
+
+
+def companies():
+    """ETF를 뺀 회사 티커. 업종이 있으면 회사이고, 업종이 비어 있으면 이름으로 가린다."""
+    with open(os.path.join(D.HUB, 'chart', 'db', 'universe.json'), encoding='utf-8') as f:
+        rows = json.load(f)['list']
+    out = {r['t'] for r in rows if r.get('sector')}
+    for r in rows:
+        if not r.get('sector'):
+            try:
+                with open(os.path.join(D.HUB, 'chart', 'data', 't', r['t'] + '.json'), encoding='utf-8') as f:
+                    name = json.load(f).get('name') or ''
+            except (OSError, ValueError):
+                continue
+            if name and name != r['t'] and not ETF.search(name):
+                out.add(r['t'])
+    return out
+
+
+def picks(idx, asof, spark):
+    """첫 화면의 살 자리와 팔 자리. 순서의 근거는 research/rank_check.py."""
+    co = companies()
+    rows = [dict(t=r[0], state=r[3], near=r[4] / r[8], days=r[9]) for r in idx if r[0] in co and r[-1] == asof and not r[0].endswith(('.KS', '.KQ'))]
+    buy = sorted((r for r in rows if r['state'] == R.BUY), key=lambda r: r['near'])[:RANK['top']]
+    sell = sorted((r for r in rows if r['state'] == R.AVOID and r['days'] <= 5), key=lambda r: (r['days'], r['near']))
+    return dict(buy=[r['t'] for r in buy], sell=[r['t'] for r in sell], spark={r['t']: spark[r['t']] for r in buy + sell})
 
 
 def keep_log(asof, idx):
