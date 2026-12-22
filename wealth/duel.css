@@ -61,7 +61,7 @@
 .du .du-mv .du-ch,.du .du-mv .du-ch b{color:var(--ink);font-weight:700}
 .du .du-mv li:not(.du-ch) .du-bar i{opacity:.4}
 .du .du-mv u{position:absolute;top:0;width:3px;height:100%;margin-left:-1.5px;background:var(--ink)}
-.du .du-warn{color:var(--amber);font-weight:600;word-break:keep-all}
+.du .du-warn{margin-top:8px;color:var(--amber);font-weight:600;word-break:keep-all}
 .du .du-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .du .du-how b{display:block}
 .du details summary::after{white-space:nowrap;padding-left:12px}
