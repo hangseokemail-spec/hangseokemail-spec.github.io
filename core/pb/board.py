@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""종합 점수판: 펀더멘털 앱이 답하는 미국 회사 모두에 '사 말아'를 묻고, 시기별 가중치로 점수를 매겨 순서대로 세운다.
+"""종합 점수판: 펀더멘털 앱이 답하는 S&P 500 회사 모두에 '사 말아'를 묻고, 시기별 가중치로 점수를 매겨 순서대로 세운다.
 
     python3 core/pb/board.py build [--csv 폴더] [--out pb] [--log core/pb/evo/log]
 
@@ -20,6 +20,7 @@ import blend  # noqa: E402
 import council  # noqa: E402
 import engines  # noqa: E402
 import policy  # noqa: E402
+import sp500  # noqa: E402
 import watch  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -142,7 +143,8 @@ def build(o, cfg):
     z, pool = season(macro, o.csv), read(GENES)
     gene = next(g for g in pool['genes'] if g['id'] == pool['champion'])
     w = blend.weights(gene, z)
-    listed = {r['t']: r for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows']}
+    inside, seen = sp500.members()
+    listed = {r['t']: r for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows'] if r['t'] in inside}
     subjects = [{'type': 'stock', 'ticker': t, 'name': r['n']} for t, r in listed.items()]
     got = {k: engines.run_many(k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}   # 서버 메모리가 작아 차례로 돌린다
     rows = [one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now) for s in subjects]
@@ -156,11 +158,11 @@ def build(o, cfg):
     if len(odd) > .03 * len(ok) and not o.loose:
         raise ValueError(f'펀더멘털 답이 공개 목록과 다른 회사가 {len(odd)}곳입니다({", ".join(odd[:5])}). 원장의 어닝콜 카드를 읽는지 확인')
     m = read(os.path.join(HUB, 'ta', 'data', 'members.json'))
-    sets = {k: [r['t'] for r in ok if r['t'] in set(m[k])] for k in ('ndx100', 'sp500', 'top50')}
+    sets = {k: [r['t'] for r in ok if r['t'] in set(m[k])] for k in ('ndx100', 'top50')}
     out = {'schema': 'pb.board/1', 'made': now.isoformat(timespec='seconds'), 'asof': z['date'], 'policy': policy.VERSION, 'gene': gene['id'],
            'season': z, 'weights': {k: round(v, 4) for k, v in w.items()},
            'macro': {'entry': macro['verdict']['entry'], 'holder': macro['verdict']['holder'], 'label': macro['verdict']['label'], 'line': macro['verdict']['line']},
-           'sets': sets, 'rows': ok, 'later': later}
+           'universe': {'name': 'S&P 500', 'n': len(inside), 'asof': seen}, 'sets': sets, 'rows': ok, 'later': later}
     return out, {r['t']: made_of(listed[r['t']], (got['technical'][r['t']].get('detail') or {}).get('numbers', {})) for r in ok}
 
 

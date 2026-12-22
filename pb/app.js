@@ -69,7 +69,7 @@ const now = () => {
   document.title = '사 말아'; const z = B.season;
   main.innerHTML = `<section class="split"><div class="side"><div><p class="now">지금은<span class="sh">${day(B.asof)} 종가 · 긴장도 ${pt(z.stress * 100)}</span></p><h1 class="big">${SEASON[z.name]}</h1></div>
     ${gauge(z)}<div class="mk"><p class="from">매크로 앱의 답 · ${pt(B.rows[0].buy.s.m)}점</p><h2>${MARKET[B.macro.entry][0]}</h2><p>${MARKET[B.macro.entry][1]}</p></div>${mix()}</div><div class="body"></div></section>`;
-  const F = [['all', '전체'], ['ndx100', '나스닥100'], ['sp500', 'S&P500'], ['top50', '시총 50위']];
+  const F = [['all', 'S&P 500 전체'], ['ndx100', '나스닥100'], ['top50', '시총 50위']];
   const draw = () => {
     const f = keep.get('set', 'all'), ok = B.sets[f] && new Set(B.sets[f]), rows = B.rows.filter(r => !ok || ok.has(r.t));
     const pick = (side, ...a) => rows.filter(r => a.includes(r[side].a)).sort((x, y) => x[side].rank - y[side].rank);
@@ -90,7 +90,7 @@ const now = () => {
 /* ── 종목 ── */
 const stock = t => {
   const r = by.get(t);
-  if (!r?.buy) { main.innerHTML = `<section class="page miss"><div><h2>${r ? `${esc(r.n)}: 지금은 답을 미룹니다` : `${esc(t)}: 순위에 없는 종목입니다`}</h2><p class="lead">${r ? esc(r.later) : '이 화면은 회사의 값까지 잴 수 있는 미국 회사만 다룹니다. 차트만 보려면 타점에서 찾아보세요.'}</p><p class="lead"><a href="/ta/#${esc(t)}">타점에서 ${esc(t)} 보기</a></p></div></section>`; return }
+  if (!r?.buy) { main.innerHTML = `<section class="page miss"><div><h2>${r ? `${esc(r.n)}: 지금은 답을 미룹니다` : `${esc(t)}: 순위에 없는 종목입니다`}</h2><p class="lead">${r ? esc(r.later) : '이 화면은 S&P 500에 든 회사만 다룹니다. 그 가운데 아직 값을 잴 자료가 없는 회사도 빠져 있습니다. 차트만 보려면 타점에서 찾아보세요.'}</p><p class="lead"><a href="/ta/#${esc(t)}">타점에서 ${esc(t)} 보기</a></p></div></section>`; return }
   document.title = `${r.n} 사 말아`;
   const draw = () => {
     const side = own ? 'sell' : 'buy', x = r[side], w = B.weights;

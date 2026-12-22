@@ -846,7 +846,7 @@ class Ranking(unittest.TestCase):
             return {'t': t, 'n': t, 'f': a, 'c': c, 'buy': {'a': a, 'v': v, 's': s}, 'sell': {'a': 'hold', 'v': 5, 's': s}}
         import board
         rows = board.rank([row('BBB', 80, c='avoid'), row('AAA', 90), row('CCC', 95, 'wait')])
-        return {'asof': '2026-12-21', 'rows': rows, 'sets': {'ndx100': ['CCC'], 'sp500': ['AAA', 'BBB'], 'top50': []}, 'weights': Blend.W, 'season': {'name': '긴장', 'stress': .9}}
+        return {'asof': '2026-12-21', 'rows': rows, 'sets': {'ndx100': ['CCC'], 'top50': []}, 'weights': Blend.W, 'season': {'name': '긴장', 'stress': .9}}
 
     def test_order_and_warning(self):
         text = render.ranking(self.table(), 'buy')
@@ -862,6 +862,26 @@ class Ranking(unittest.TestCase):
     def test_one_app_order(self):
         text = render.ranking(self.table(), 'buy', only='technical')
         self.assertLess(text.index('BBB'), text.index('AAA'))
+
+    def test_sp500_is_the_whole_board(self):
+        text = render.ranking(self.table(), 'buy', 'sp500')
+        self.assertIn('S&P 500 3곳', text), self.assertIn('AAA', text)
+
+    def test_members_follow_later_changes(self):
+        import sp500
+        with tempfile.TemporaryDirectory() as d:
+            base, more = os.path.join(d, 'a.json'), os.path.join(d, 'b.json')
+            names = [f'T{i}' for i in range(500)]
+            with open(more, 'w') as f:
+                json.dump({'checked': '2026-12-22', 'changes': [{'date': '2026-12-21', 'in': ['NEW'], 'out': ['T0']}]}, f)
+            for asof, new in (('2026-12-02', True), ('2026-12-23', False)):
+                with open(base, 'w') as f:
+                    json.dump({'sp500': names, 'sp500_asof': asof}, f)
+                got = sp500.members(base, more)[0]
+                self.assertEqual(('NEW' in got, 'T0' in got), (new, not new))
+            with open(base, 'w') as f:
+                json.dump({'sp500': names[:9], 'sp500_asof': '2026-12-02'}, f)
+            self.assertRaises(ValueError, sp500.members, base, more)
 
     def test_no_board(self):
         import board

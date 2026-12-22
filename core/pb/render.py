@@ -64,16 +64,17 @@ def mixed(w):
 
 
 ONE = {'fundamental': ('f', '펀더멘털'), 'technical': ('t', '차트')}
-SETS = {'ndx100': '나스닥100', 'sp500': 'S&P500', 'top50': '시총 50위'}
+SETS = {'ndx100': '나스닥100', 'top50': '시총 50위'}      # 점수판 전체가 S&P 500 안이다
 
 
 def ranking(b, side, group=None, only=None, top=10):
     """"지금 뭐 사?"에 대한 글. 종합 점수(한 앱만 물었으면 그 앱의 점수) 높은 순서"""
     if not b:
         return '<b>순위를 보여 드릴 수 없습니다</b>\n오늘 점수판이 아직 만들어지지 않았습니다. 종목 이름을 주시면 그 종목은 바로 봐 드립니다.'
+    group = group if group in SETS else None
     kind, yes = ('entry', ('buy',)) if side == 'buy' else ('holder', ('sell', 'trim'))
     rows = [r for r in b['rows'] if not group or r['t'] in b['sets'][group]]
-    where = f'{SETS[group]} 가운데 ' if group else ''
+    where = 'S&P 500 ' + (f'가운데 {SETS[group]} ' if group else '')
     if only:
         k, name = ONE[only]
         pick = sorted(rows, key=lambda r: -r[side]['s'][k])[:top]
@@ -103,6 +104,8 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
     """한 질문(entry 또는 holder)에 대한 글. 앞으로 무엇이 일어나면 답이 바뀌는지(ahead, watch.py)를 한마디 바로 아래에 둔다."""
     ask = '지금 새로 산다면' if d['kind'] == 'entry' else '이미 갖고 있다면'
     L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"]))}</b>', esc(c['line'])]
+    if subject.get('outside') and d['kind'] == 'entry':
+        L += ['', 'S&P 500에 없는 회사라 순위와 추천에는 나오지 않습니다.']
     if ahead:
         L += ['', f'<b>{"모두 확인돼야 합니다" if len(d["shut"]) > 1 else "앞으로 지켜볼 것"}</b>', *[f'• {esc(watch.say(o, day))}' for o in ahead[:4]]]
     if stand:

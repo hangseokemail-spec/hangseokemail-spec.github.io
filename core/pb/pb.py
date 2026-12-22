@@ -21,6 +21,7 @@ import engines  # noqa: E402
 import policy  # noqa: E402
 import render  # noqa: E402
 import resolve  # noqa: E402
+import sp500  # noqa: E402
 import watch  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -76,6 +77,16 @@ class Journal:
             os.replace(tmp, self._path('waits.json'))
 
 
+def outside(subject):
+    """S&P 500에 없는 미국 회사인가. 명단을 못 읽으면 말하지 않는다"""
+    if subject['type'] != 'stock' or subject['ticker'].endswith(('.KS', '.KQ')):
+        return False
+    try:
+        return subject['ticker'] not in sp500.members()[0]
+    except (OSError, ValueError, KeyError):
+        return False
+
+
 class PB:
     def __init__(self, cfg, uni, journal, ask=None, clock=None, board_path=board.BOARD):
         self.cfg, self.uni, self.journal, self.ask, self.board_path = cfg, uni, journal, ask, board_path
@@ -105,6 +116,7 @@ class PB:
         if self.ask and on_progress and any(signals.values()):
             on_progress(render.progress(subject, {**state, 'council': True}))
         out, now = [], self.now()
+        subject = {**subject, 'outside': outside(subject)}
         table = board.load(now, self.board_path)
         for kind in kinds:
             d = policy.decide(signals, kind, now, subject['type'], subject.get('stock_market', True))
