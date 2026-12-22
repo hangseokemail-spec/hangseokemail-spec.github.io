@@ -93,6 +93,43 @@ def ledger(tmp, trs):
     return L
 
 
+def t_blank(tmp):
+    """12/22 다10 — 시세 빈 줄을 0원으로 치지 않는다."""
+    D = os.path.join(tmp, 'B', 'wealth', 'db', 'daily')
+    os.makedirs(D, exist_ok=True)
+    L = os.path.join(tmp, 'B')
+    with open(os.path.join(L, 'wealth', 'axis_rules.json'), 'w') as f:
+        json.dump({'semi': {'band_hi': 90, 'acct_cap': 90}}, f)
+    row = lambda t, q, c, **k: {'ticker': t, 'qty': q, 'close': c, 'value': None if c is None else q * c, 'px_date': '2026-12-17', **k}   # noqa: E731
+    buy = T('b', 'a5', 'buy', {'type': 'price_below', 'value': 120}, funding='new_cash', regime='bottom')
+
+    def put(day, *rows):
+        with open(os.path.join(D, f'{day}.json'), 'w') as f:
+            json.dump({'accounts': {'a5': {'holdings': list(rows)}}}, f)
+
+    def l8():
+        fw = A.family_weights(L)
+        b, w = A.lint([buy], REF, fw)
+        return fw, [x for x in b if x.startswith('L8')]
+    put('2026-12-17', row('390390', 4, 10), row('ZZZ', 6, 10))
+    fw, b = l8()
+    ok(fw['family'] == 40.0 and not fw['unsure'] and not b, f'다 있으면 40%·막음 없음 ({fw})')
+    put('2026-12-18', row('390390', 8, None), row('ZZZ', 6, 10))
+    fw, b = l8()
+    ok(fw['family'] == round(80 / 140 * 100, 1) and fw['unsure'] == ['a5'] and b, f'빈 줄은 앞 종가 × 지금 수량(참고)·사자는 막음 ({fw})')
+    put('2026-12-18', row('390390', 4, 10), row('NEW', 6, None))
+    fw, b = l8()
+    ok(fw['family'] is None and b and A.net_pp([buy], fw) == (None, 1), f'메울 값 없는 새 종목 → 모름·사자 막음(전에는 100%) ({fw})')
+    for bad in (float('nan'), float('inf'), 0, 'x'):
+        put('2026-12-18', row('390390', 4, 10), dict(row('NEW', 6, 10), value=bad))
+        ok(l8()[1], f'값이 {bad} → 사자 막음')
+    put('2026-12-18', row('390390', 4, 10), row('ZZZ', 6, 10, px_date='2026-11-20'))
+    ok(l8()[1], '종가가 2주 넘게 묵음 → 사자 막음')
+    put('2026-12-18', row('390390', 4, 10), row('ZZZ', 6, 10, px_date='2026-12-11'), row('OLD', 0, None))
+    fw, b = l8()
+    ok(fw['family'] == 40.0 and not b, '연휴로 며칠 묵은 종가·다 판 종목(수량 0)은 그대로')
+
+
 def t_group(tmp):
     hub = os.path.join(tmp, 'hub')
     os.makedirs(hub, exist_ok=True)
@@ -230,6 +267,7 @@ def t_run(L, hub, now):
 def main():
     t_lint()
     with tempfile.TemporaryDirectory() as tmp:
+        t_blank(tmp)
         t_group(tmp)
         t_run(*t_second(tmp))
     print(f'한 축 한 방향 시험 {N[0]}개 통과')

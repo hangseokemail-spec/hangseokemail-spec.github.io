@@ -11,6 +11,7 @@
 """
 import datetime as dt
 import json
+import math
 import os
 import re
 
@@ -175,26 +176,83 @@ def regime_of(cond):
 
 
 # ───────────── 가족 축 비중(장부 db/daily 가장 새 날 — 느린 계좌만, 원화) ─────────────
+CARRY_FILES, OLD_DAYS = 10, 14   # 빈 시세를 메울 때 뒤질 하루 한 장 수 · 종가가 이보다 묵으면 없는 셈
+
+
+def _val(r, day):
+    """그 줄의 평가액 — 숫자가 아니거나 0 이하·종가가 2주 넘게 묵었으면 None(0으로 치지 않음). 수량 0은 0."""
+    try:
+        if r.get('qty') is not None and float(r['qty']) == 0:
+            return 0.0
+        v = float(r.get('value'))
+    except (TypeError, ValueError):
+        return None
+    try:
+        if r.get('px_date') and (dt.date.fromisoformat(day) - dt.date.fromisoformat(str(r['px_date'])[:10])).days > OLD_DAYS:
+            return None
+    except ValueError:
+        pass
+    return v if math.isfinite(v) and v > 0 else None
+
+
+def _last_close(d, files, day, ticker):
+    """앞선 하루 한 장들(새것부터)에서 그 종목의 마지막 종가 — 참고 비중용. 없으면 None."""
+    for n in files:
+        try:
+            with open(os.path.join(d, n), encoding='utf-8') as fh:
+                j = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        for a in (j.get('accounts') or {}).values():
+            for r in (a.get('holdings') or []) if isinstance(a, dict) else []:
+                if isinstance(r, dict) and r.get('ticker') == ticker and _val(r, day) and r.get('close'):
+                    c = float(r['close'])
+                    if math.isfinite(c) and c > 0:
+                        return c
+    return None
+
+
 def family_weights(L, ax='semi', hub=None):
     """→ {'family': %, 'acct': {계좌: %}, 'value': {계좌: 평가액}, 'date': 날짜, 'band_hi', 'acct_cap'} 또는 None. 값이 없으면 None(0으로 치지 않음).
+    'unsure' = 시세가 빈 줄이 있는 느린 계좌(12/22 다10). 최근 10장의 마지막 종가 × 지금 수량으로 메운 비중은 참고일 뿐이고, 메울 값도 없으면 그 계좌는 acct에서 뺀다 — 둘 다 한도를 지켰다는 근거가 못 되어 L8이 사자를 막는다.
     hub를 주면(서버 판정 경로) 장부 axis_rules가 비었을 때 hq 편지를 하루 한 번 쓴다."""
     if hub and not has_rules(axis_rules(L, ax)):
         rules_letter(hub, ax)
     d = os.path.join(L, 'wealth', 'db', 'daily')
     try:
-        f = sorted(n for n in os.listdir(d) if n.endswith('.json'))[-1]
+        fs = sorted((n for n in os.listdir(d) if n.endswith('.json')), reverse=True)
+        f = fs[0]
         with open(os.path.join(d, f), encoding='utf-8') as fh:
             j = json.load(fh)
     except (OSError, IndexError, ValueError):
         return None
     core = AXES[ax]['core']
-    acct, val, tot, axv = {}, {}, 0.0, 0.0
+    acct, val, tot, axv, unsure = {}, {}, 0.0, 0.0, []
     for aid, a in (j.get('accounts') or {}).items():
         if not is_slow(aid) or not isinstance(a, dict):
             continue
-        rows = a.get('holdings') or []
-        v = sum(float(r.get('value') or 0) for r in rows if isinstance(r, dict))
-        s = sum(float(r.get('value') or 0) for r in rows if isinstance(r, dict) and tick(r.get('ticker')) in core)
+        v = s = 0.0
+        lost = False
+        for r in a.get('holdings') or []:
+            if not isinstance(r, dict):
+                continue
+            x = _val(r, f[:10])
+            if x is None:
+                if aid not in unsure:
+                    unsure.append(aid)
+                c = _last_close(d, fs[1:1 + CARRY_FILES], f[:10], r.get('ticker'))
+                try:
+                    x = c * float(r['qty']) if c else None
+                except (KeyError, TypeError, ValueError):
+                    x = None
+                if x is None or not math.isfinite(x):
+                    lost = True
+                    continue
+            v += x
+            if tick(r.get('ticker')) in core:
+                s += x
+        if lost:
+            continue
         cash = a.get('cash')
         if isinstance(cash, dict):
             v += sum(float(c or 0) for k, c in cash.items() if str(k).upper() in ('KRW', 'KRW_CASH', 'CASH'))
@@ -203,8 +261,8 @@ def family_weights(L, ax='semi', hub=None):
         acct[aid], val[aid] = round(s / v * 100, 1), v
         tot, axv = tot + v, axv + s
     if tot <= 0:
-        return None
-    return {'family': round(axv / tot * 100, 1), 'acct': acct, 'value': val, 'date': f[:-5], **axis_rules(L, ax)}
+        return {'family': None, 'acct': {}, 'value': {}, 'date': f[:-5], 'unsure': unsure, **axis_rules(L, ax)} if unsure else None
+    return {'unsure': unsure, 'family': round(axv / tot * 100, 1), 'acct': acct, 'value': val, 'date': f[:-5], **axis_rules(L, ax)}
 
 
 def axis_rules(L, ax='semi'):
@@ -258,6 +316,8 @@ def net_pp(xs, fw):
     if not fw:
         return None, 0
     tot = sum(fw['value'].values())
+    if not tot or any(a not in fw['value'] for a in fw.get('unsure') or []):
+        return None, sum(x.get('funding') == 'new_cash' for x in xs)   # 분모를 모름
     s, n_new, known = 0.0, 0, False
     for x in xs:
         if x.get('funding') == 'new_cash':
@@ -340,6 +400,8 @@ def lint(trs, ref=None, fw=None, only=None):
                 warn.append(f'L8 {tid}(가족 띠를 잴 장부 평가액 없음 — 사람이 확인)')
             elif st in LIVE and not has_rules(fw):
                 warn.append(f'L8 {tid}(축 상한 장부값 없음 — 판정 보류)')
+            elif st in LIVE and fw.get('unsure'):   # 모르면 막는다 — 가족 띠의 분모에 느린 계좌가 다 들어가므로 한 계좌라도 비면 모름
+                block.append(f'L8 {tid}(시세 빈 줄이 있어 가족 띠·계좌 상한을 확인 못 함 — 보류여야 함)')
             elif st in LIVE:
                 over = fw['family'] > fw['band_hi']
                 cap = any(_over_cap(x, a, fw) for a in accs if is_slow(a))   # 묶음은 계좌마다
