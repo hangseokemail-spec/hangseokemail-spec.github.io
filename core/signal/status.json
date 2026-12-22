@@ -1,30 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T08:18:13+09:00",
+ "updated": "2026-12-23T08:19:37+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261222-1257-hq-아스트라-가2-질문.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-22T12:58:24+09:00"
-  },
-  "core/signal/hq/inbox/20261222-1309-b-결과-다3.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T13:14:03+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261222-1315-b-결과-다2.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T13:16:15+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvLqeqvw2M98LC7ua2"
-  },
-  "core/signal/hq/inbox/20261222-1351-finance-apps-금융앱-통폐합-함께-정하기.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T13:59:48+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/signal/a-takeover/inbox/20261222-1420-ta-추세시험장-독립검수.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -504,6 +481,34 @@
    "status": "deferred",
    "at": "2026-12-23T08:18:13+09:00",
    "not_before": "2026-12-23T08:22:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-0826-b-디자인연구-B3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:19:37+09:00",
+   "not_before": "2026-12-23T08:22:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-0828-b-디자인연구-A3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:19:37+09:00",
+   "not_before": "2026-12-23T08:22:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-0900-b-디자인연구-D3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:19:37+09:00",
+   "not_before": "2026-12-23T09:00:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-0940-b-디자인연구-C3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:19:37+09:00",
+   "not_before": "2026-12-23T09:40:00+09:00",
    "note": "일감 '할 때'"
   }
  }
