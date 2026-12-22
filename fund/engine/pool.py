@@ -205,4 +205,17 @@ def sets():
     """나스닥100, S&P500, 시총 50위 구성(타점이 날마다 만드는 공용 파일). 없으면 None이고 화면은 거르개를 숨긴다."""
     p = os.environ.get('MEMBERS') or HUB + '/ta/data/members.json'
     if not os.path.exists(p): return None
-    j = json.load(open(p)); return dict(asof=j['asof'], **{k: list(dict.fromkeys(SAME.get(t, t) for t in j[k])) for k in ('ndx100', 'sp500', 'top50') if j.get(k)})
+    j = json.load(open(p)); s = set(j.get('sp500') or []); at = (j.get('source') or {}).get('sp500') or j['asof']; q = HUB + '/core/pb/sp500.json'
+    if s and os.path.exists(q):   # 공용 명부 뒤에 있은 편입과 제외. 사 말아와 같은 파일을 쓴다
+        m = json.load(open(q))
+        for c in m['changes']:
+            if at <= c['date']: s = s - set(c['out']) | set(c['in'])
+        at = max(at, m['checked'])
+    j['sp500'] = sorted(s)
+    return dict(asof=j['asof'], sp_asof=at, **{k: list(dict.fromkeys(SAME.get(t, t) for t in j[k])) for k in ('ndx100', 'sp500', 'top50') if j.get(k)})
+
+def screen():
+    """화면과 순위에 올리는 회사: 지금의 S&P 500(석스님 결정 2026-12-22). 나스닥100과 시총 50위도 그 안에서만 고른다. (회사 목록, 거르개)"""
+    s = sets(); S = set((s or {}).get('sp500') or [])
+    if len(S) < 480: raise SystemExit(f'S&P 500 명부가 {len(S)}곳뿐이라 화면을 만들지 않습니다(지난 화면이 남습니다)')
+    return [t for t in names() if t in S], dict(s, **{k: [t for t in s[k] if t in S] for k in ('ndx100', 'top50') if s.get(k)})

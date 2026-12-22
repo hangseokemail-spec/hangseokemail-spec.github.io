@@ -26,7 +26,8 @@ def strip(v):
 def main(out, public=False):
     if not os.path.isdir(pool.LEDGER + '/radar/cards_api'): raise SystemExit('어닝콜 카드가 있는 원장을 찾지 못했습니다. 카드 없이 만들면 판정이 달라지므로 멈춥니다: ' + pool.LEDGER)
     L = engine.library(); today = dt.datetime.now(report.KST).date().isoformat(); os.makedirs(out + '/d', exist_ok=True) if not public else os.makedirs(out, exist_ok=True); I = []; log = {}; LR = []; SC = {}; until = []; asof = []; G = [{} for _ in range(8)]; root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for t in pool.names():
+    T, sets = pool.screen()
+    for t in T:
         o = engine.analyze(t, lib=L)
         b = dict(t=t, n=o['name'], e=o.get('name_en'), w=o.get('what'), s=o.get('sector'), st=o['status'], r=o.get('reason'))
         if o['status'] != 'unsupported':
@@ -48,7 +49,7 @@ def main(out, public=False):
             log[b['t']] |= dict(sb=s['buy']['value'], ss=s['sell']['value'], ar=s['areas'])   # 영역 점수도 남겨, 나중에 다른 몫으로 매긴 순위를 같은 날 자료로 견준다
     LR.sort(key=lambda r: -r['scores']['buy']['value'] if 'scores' in r else 1)
     json.dump(score.listing(LR, max(max(asof), min(until)), min(asof), now, f'{model.VERSION}/{engine.RULES}'), open(root + '/list.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
-    json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, score=score.VERSION, proof=score.PROOF, of=len(SC), sets=pool.sets(), evo=evolve.brief(), rec=report.REC, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, score=score.VERSION, proof=score.PROOF, of=len(SC), sets=sets, evo=evolve.brief(), rec=report.REC, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for i, g in enumerate(G): json.dump(g, open(f'{out}/g{i}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for f in ('index.html', 'app.js', 'calc.js', 'textfit.js'): shutil.copyfile(f'{root}/web/{f}', f'{out}/{f}')
     # 주소에 내용 지문을 붙여, 브라우저가 기억한 옛 스크립트가 새 화면과 섞이지 않게 한다
