@@ -18,7 +18,7 @@
   const RECENT_KEY = 'seoks-chart-recent-v1';
 
   let G = { patterns: {}, terms: {} }, FK = {}, IX = null, LIVE = null;
-  /* 지금 가격(15~30분 지연): 종가 날짜보다 새로운 값이면 쓴다 */
+  /* 지금 가격: 종가 날짜보다 새로운 값이면 쓴다. 화면 표시용이고 판정과 TOP10 고르기는 확정 종가로 한다(2026-12-23 석스님) */
   const etDate = (ts) => new Date(ts * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const kstTime = (ts) => new Date(ts * 1000).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
   function liveOf(tk, asof) {
@@ -26,7 +26,7 @@
     if (!q || !asof || etDate(q[2]) <= asof) return null;
     return { p: q[0], chg: q[1], ts: q[2], vol: q[3] };
   }
-  /* 12/01 선생님 "토큰 안 드는 실시간에 가까운 시세": 서버(Picker 받는 곳 GET /quote)가 야후를 1분 묶어 대신 받아 줌 — 장중엔 1분마다.
+  /* 12/01 선생님 "토큰 안 드는 실시간에 가까운 시세": 서버(Picker 받는 곳 GET /quote)가 대신 받아 줌. 12/23부터 장중엔 연 종목 5초, 보드 15초마다.
      서버가 안 되면(다른 주소에서 열었거나 서버 꺼짐) 30분마다 쓰는 data/live.json 그대로. 거래량은 live.json 것을 둔다. */
   const QSRV = 'https://picker-api.3-34-169-45.sslip.io';
   let QLAST = 0;
@@ -47,7 +47,26 @@
   async function loadLive() { try { LIVE = await getJSON('data/live.json'); } catch (e) { LIVE = null; } await loadQuotes(); }
   const redraw = () => { if (cur && !$('#tk-tabs').hidden) { renderTop(cur); renderSepa(cur); if (TK.tab === 'sayo') renderSayo(cur); } else if (!$('#board').hidden) showBoard(); };
   setInterval(async () => { await loadLive(); INTRA = null; redraw(); }, 300000);
-  setInterval(async () => { if (Date.now() - QLAST > 55000 && await loadQuotes()) redraw(); }, 60000);
+  /* 가격 글자만 바꾼다(판을 다시 그리면 읽던 자리와 펼친 칸이 흔들린다). 매매 계획의 거리는 1분마다 다시 그린다 */
+  function paintQuotes() {
+    if (cur && !$('#tk-tabs').hidden) {
+      const lv = liveOf(cur.ticker, cur.asof); if (!lv) return;
+      const chg = $('#h-chg'); $('#h-price').textContent = usd(lv.p); chg.textContent = sgn(lv.chg, 2); chg.className = 'chg ' + (lv.chg >= 0 ? 'up' : 'dn');
+      const at = $('#h-asof .q-at'); if (at) at.textContent = kstTime(lv.ts); else renderTop(cur);
+      return;
+    }
+    if ($('#board').hidden || !IX) return;
+    document.querySelectorAll('#board [data-px]').forEach((el) => { const lv = liveOf(el.dataset.px, IX.asof); if (lv) el.innerHTML = tilePx(lv, lv.p, lv.chg); });
+    document.querySelectorAll('#board [data-t10]').forEach((el) => { const z = T10 && T10.pool && T10.pool.find((x) => x.t === el.dataset.t10); if (z) el.innerHTML = t10Px(t10Pick(z)); });
+    const s = liveOf('SPY', IX.asof), a = $('#b-asof .q-at'), c = $('#b-asof .q-spy'); if (s && a) { a.textContent = kstTime(s.ts); c.textContent = sgn(s.chg, 2); }
+  }
+  const tilePx = (lv, p, c) => `<span>${lv ? '<i class="ldot"></i>' : ''}${num(p)}</span><span class="${(c ?? 0) >= 0 ? 'up' : 'dn'}">${sgn(c, 2)}</span>`;
+  let QBUSY = false, QDRAW = Date.now();
+  setInterval(async () => {
+    const one = cur && !$('#tk-tabs').hidden; if (QBUSY || Date.now() - QLAST < (one ? 4500 : 14500)) return;
+    QBUSY = true; try { if (!await loadQuotes()) { QLAST = Math.max(QLAST, Date.now() - (one ? 0 : 10000)); return; } } finally { QBUSY = false; }
+    if (one && Date.now() - QDRAW > 60000) { QDRAW = Date.now(); redraw(); } else paintQuotes();
+  }, 5000);
   /* 장중 임시 판정(tools/intraday.py, 장중 30분마다): 종가 판정보다 새 날짜면 보드에 '장중'으로 */
   let INTRA = null;
   async function loadIntra() { if (INTRA !== null) return INTRA; try { INTRA = await getJSON('data/intraday.json'); } catch (e) { INTRA = false; } return INTRA; }
@@ -128,14 +147,16 @@
     ['살 만한 게 {n}개 있네요.', '그래도 계획한 비중을 넘기지 말고, 종목마다 상한을 지켜요.'],
     ['오늘 조건을 충족한 후보가 많아요.', '종목별 상한을 확인해요.'],
   ];
-  function t10Pick(z) {   // 지금 가격(15~30분 지연)이 있으면 그것으로 가격 조건을 다시 본다
+  function t10Pick(z) {   // 고르기(ok·gap)는 확정 종가로만. 지금 가격은 보여 주고, 살 가격을 벗어났을 때 알리는 데만 쓴다
     const lv = liveOf(z.t, z.asof), px = lv ? lv.p : z.close, b1 = z.buy[0];
     const lim = b1 != null ? b1 + (T10.rule.atr_k || 1) * z.atr : null;
     const dm = T10.rule.dec_min;   // 모델 점수 하한(10단계 중, 2026-12-02) — 예전 기록 파일엔 없어 그때 규칙 그대로 보인다
     const sc = dm == null || (z.dec != null && z.dec >= dm);
-    const ok = sc && !(z.stop != null && px <= z.stop) && (z.now_buy || (lim != null && px <= lim));
-    return { ...z, px, live: !!lv, b1, lim, ok, gap: lim != null ? (px / lim - 1) * 100 : null };
+    const cl = z.close, ok = sc && !(z.stop != null && cl <= z.stop) && (z.now_buy || (lim != null && cl <= lim));
+    const out = !lv ? '' : z.stop != null && px <= z.stop ? '손절가 아래로 내려왔어요' : !z.now_buy && lim != null && px > lim ? '살 가격보다 올랐어요' : '';
+    return { ...z, px, live: !!lv, b1, lim, ok, out, gap: lim != null ? (cl / lim - 1) * 100 : null };
   }
+  const t10Px = (z) => `${z.live ? '지금' : '종가'} <b>${num(z.px)}</b>${z.b1 != null ? ` · 1차 매수 ${num(z.b1)}<i>(${sgn((z.b1 / z.px - 1) * 100)})</i>` : ''}${z.out ? ` · <i>${z.out}</i>` : ''}`;
   /* 'SEPA 지수란?' 설명(오늘의 TOP10 아래, 기본은 접힘) */
   const SEPA_HELP = `<details class="t10-how sepa-help"><summary>SEPA 지수란?</summary>
     <p><b>한 줄로:</b> 미국의 전설적인 개인 투자자 마크 미너비니가 쓰는 '오를 준비가 된 성장주인지' 고르는 점검표예요. SEPA는 '정확한 매수 지점 분석(Specific Entry Point Analysis)'의 줄임말이에요. 종목 옆의 <span class="sepa-chip sv-buy"><i>SEPA</i>매수 후보</span> <span class="sepa-chip sv-wait"><i>SEPA</i>관심 목록</span> <span class="sepa-chip sv-no"><i>SEPA</i>탈락</span> 표시가 이 점검표의 결론이에요.</p>
@@ -288,20 +309,20 @@
         <span class="t10-tier ${z.tier === 'cand' ? 'cand' : 'high'}" title="${z.tier === 'cand' ? '판정은 아직 매수 쪽이 아니지만 점수·추세·가격 조건을 통과한 후보' : '판정 매수·분할매수 + 점수·추세·가격 조건 모두 통과'}">${z.tier === 'cand' ? '후보' : '확신 높음'}</span>
         <span class="t10-v ${VC(z.v)}">${esc(z.v)}</span>
         <span class="t10-ph" data-rf-t="${esc(z.t)}">${esc(z.p)}${(() => { const q = IXM[z.t] || {}; return sepaChip(q.sv, q.st, q.tt, q.rs); })()}${window.XSIG ? XSIG.tags((IXM[z.t] || {}).xs, 'dot') + XSIG.refDot((IXM[z.t] || {}).rf, z.t) : ''}</span>
-        <span class="t10-px">${z.live ? '지금' : '종가'} <b>${num(z.px)}</b>${z.b1 != null ? ` · 1차 매수 ${num(z.b1)}<i>(${sgn((z.b1 / z.px - 1) * 100)})</i>` : ''}</span>
+        <span class="t10-px" data-t10="${esc(z.t)}">${t10Px(z)}</span>
         <span class="t10-rsi">RSI ${num(z.rsi, 0)}</span>
       </li>`;
-    box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>기술 지표로 본 '지금 당장 산다면'</small></h2><div class="ch-r"><span class="hint">${esc(T10.asof)} 종가 판정 · 가격은 ${anyLive ? '지금(15~30분 지연)' : '종가'} 기준</span>${window.XSIG ? XSIG.link() : ''}${calBtn()}</div></div>${calHtml()}
+    box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>기술 지표로 본 '지금 당장 산다면'</small></h2><div class="ch-r"><span class="hint">${esc(T10.asof)} 종가로 고름${anyLive ? ' · 가격은 지금 시세' : ''}</span>${window.XSIG ? XSIG.link() : ''}${calBtn()}</div></div>${calHtml()}
       <div class="t10-hero t${tier}">
         <img class="t10-img" src="img/top10-${tier}.webp" alt="${esc(msg)}" onerror="this.style.display='none'">
         <div class="t10-say"><div class="t10-n"><b>${n}</b>개</div><p class="t10-msg">${esc(msg.replace('{n}', n))}</p><p class="t10-sub">${n ? `확신 높음 <b>${nHigh}</b> · 후보 <b>${n - nHigh}</b> — ` : ''}${esc(sub)}</p>
-          ${n === 0 && near.length ? `<div class="t10-near"><span>가장 가까운 후보</span>${near.map((z) => `<a href="#${esc(z.t)}"><b>${esc(z.t)}</b> 매수 자리까지 ${sgn((z.lim / z.px - 1) * 100)}</a>`).join('')}</div>` : ''}
+          ${n === 0 && near.length ? `<div class="t10-near"><span>가장 가까운 후보</span>${near.map((z) => `<a href="#${esc(z.t)}"><b>${esc(z.t)}</b> 매수 자리까지 ${sgn((z.lim / z.close - 1) * 100)}</a>`).join('')}</div>` : ''}
         </div>
       </div>
       ${n ? `<ol class="t10-list">${picks.map(row).join('')}</ol>` : ''}
       <div class="t10-more"><details class="t10-how"><summary>어떻게 골랐나</summary>
         ${T10.rule.scope === 'all' ? `<p><b>대상은 S&amp;P 500 등 분석하는 전 종목 ${c.base ?? '–'}개</b>예요. 아래 조건을 모두 통과하면 <b>확신 높음</b>, 판정(①)만 아직 매수 쪽이 아니고 나머지를 통과하면 <b>후보</b>예요. 확신 높음을 점수 순으로 먼저 놓고, 10개가 안 되면 후보를 점수 순으로 채워 10개까지 보여 줘요(후보 쪽: 점수 ${c.cand_score_ok ?? '–'} → 추세 ${c.cand_phase_ok ?? '–'} → RSI ${c.cand_rsi_ok ?? '–'}개).</p>` : ''}
-        <p>${T10.rule.scope === 'all' ? '확신 높음 조건 — ' : `시총 상위 100 + 요청 종목 ${c.base ?? '–'}개 가운데`} ① 판정이 매수·분할매수(${c.buy_side ?? '–'}개)${T10.rule.dec_min != null ? ` ② 다각도 모델 점수가 10단계 중 ${T10.rule.dec_min}단계 이상 — 판정이 좋아도 점수가 아래쪽 절반이면 뺌(${c.score_ok ?? '–'}개) ③` : ' ②'} 상승 추세 또는 상승 추세 중 조정(${c.phase_ok ?? '–'}개) ${T10.rule.dec_min != null ? '④' : '③'} RSI 70 미만 — 과열 추격 안 함(${c.rsi_ok ?? '–'}개) ${T10.rule.dec_min != null ? '⑤' : '④'} 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR) 이하이고 손절가 위. 모델 점수가 높은 순으로 최대 10개만, 없으면 0개예요.</p>${T10.rule.dec_min != null ? `
+        <p>${T10.rule.scope === 'all' ? '확신 높음 조건 — ' : `시총 상위 100 + 요청 종목 ${c.base ?? '–'}개 가운데`} ① 판정이 매수·분할매수(${c.buy_side ?? '–'}개)${T10.rule.dec_min != null ? ` ② 다각도 모델 점수가 10단계 중 ${T10.rule.dec_min}단계 이상 — 판정이 좋아도 점수가 아래쪽 절반이면 뺌(${c.score_ok ?? '–'}개) ③` : ' ②'} 상승 추세 또는 상승 추세 중 조정(${c.phase_ok ?? '–'}개) ${T10.rule.dec_min != null ? '④' : '③'} RSI 70 미만 — 과열 추격 안 함(${c.rsi_ok ?? '–'}개) ${T10.rule.dec_min != null ? '⑤' : '④'} 종가가 1차 매수가 + 하루 평균 변동폭(ATR) 이하이고 손절가 위. 모델 점수가 높은 순으로 최대 10개만, 없으면 0개예요.</p>${T10.rule.dec_min != null ? `
         <p>②는 2026-12-02에 더했어요. 지난 3년을 매주 다시 돌려 보니, 나머지 조건을 통과한 종목 가운데 모델 점수 6단계 이상은 20거래일 뒤 시장보다 평균 1~3% 더 갔고, 5단계 이하는 시장과 비슷하거나 조금 못 갔어요(앞 기간 +1.2% 대 −0.2%, 뒤 기간 +2.7% 대 +0.1%). 다만 주마다 들쭉날쭉해서 차이가 확실하다고 말할 만큼은 아니에요.</p>` : ''}
         <p>기술 지표만 본 후보예요. 다각도 모델 상위 10% 구간의 과거 20거래일 뒤 시장보다 잘 간 비율은 ${T10.hist && T10.hist['상위 10%'] ? num(T10.hist['상위 10%'].hit * 100, 1) + '%' : '약 54%'}로, 우위는 작아요.</p>
       </details>${SEPA_HELP}</div>`;
@@ -776,7 +797,7 @@
     const ir = INTRA && INTRA.list && INTRA.asof > d.asof && Date.now() - Date.parse(INTRA.at) < 3 * 3600e3 ? INTRA.list.find((r) => r.t === d.ticker) : null;
     if (INTRA === null) loadIntra().then(() => { if (INTRA && cur === d) renderTop(d); });
     const irTxt = ir ? ` · <span class="live">장중 판정</span> <b>${esc(ir.v)}</b>(${esc(kstTime(Date.parse(INTRA.at) / 1000))}, 매수 ${usd((ir.buy || [])[0])} · 손절 ${usd(ir.stop)} — 확정은 장 마감 뒤)` : '';
-    $('#h-asof').innerHTML = (lv ? `<span class="live">지금</span> ${esc(kstTime(lv.ts))} 기준(15~30분 늦을 수 있음) · 판정은 ${esc(d.asof)} 종가 ${usd(d.price)} 기준`
+    $('#h-asof').innerHTML = (lv ? `<span class="live">지금</span> <span class="q-at">${esc(kstTime(lv.ts))}</span> 시세 · 판정은 ${esc(d.asof)} 종가 ${usd(d.price)} 기준`
       : `${esc(d.asof)} 종가`) + irTxt;
     d._now = p;
     renderPlan(d, d.view); renderLadder(d);
@@ -1448,9 +1469,8 @@
       ${turnHtml(mk.turn, mk)}</details>`;
     renderTop10();
     const spyL = liveOf('SPY', IX.asof);
-    const fast = LIVE && LIVE.fast && spyL && Date.now() / 1000 - spyL.ts < 600;
     const jud = IM ? `판정은 <b>장중 임시 ${esc(kstTime(Date.parse(INTRA.at) / 1000))}</b>(지금 가격을 오늘 봉으로 다시 계산 · ${esc(IX.asof)} 종가 판정과 다른 종목 ${INTRA.changed}개, 확정은 장 마감 뒤)` : `판정은 ${esc(IX.asof)} 종가`;
-    $('#b-asof').innerHTML = spyL ? `<i class="ldot"></i>지금 가격 ${esc(kstTime(spyL.ts))} 기준(${fast ? '1분마다 갱신' : '15~30분 지연'}) · ${jud} · SPY ${sgn(spyL.chg, 2)}` : `${esc(IX.asof)} 종가 · 판정은 매일 아침 갱신`;
+    $('#b-asof').innerHTML = spyL ? `<i class="ldot"></i><span class="q-at">${esc(kstTime(spyL.ts))}</span> 시세 · ${jud} · SPY <span class="q-spy">${sgn(spyL.chg, 2)}</span>` : `${esc(IX.asof)} 종가 · 판정은 매일 아침 갱신`;
     $('#b-sum').innerHTML = [['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#868e96'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => {
       const n = cnt((x) => x.v === v); return `<span class="bs" style="--c:${col}"><b>${n}</b>${v}</span>`; }).join('')
       + `<div class="vbar">${[['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#ced4da'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => `<i style="width:${(cnt((x) => x.v === v) / Math.max(1, every.length) * 100).toFixed(2)}%;background:${col}"></i>`).join('')}</div>`
@@ -1461,7 +1481,7 @@
     const tile = (x) => `<div class="tile ${VC(x.v)}" title="${esc(x.n)}">
         <div class="tt"><a class="tile-a" href="#${esc(x.t)}"><b>${esc(x.t)}</b></a>${x.ai ? '<span class="aib">AI</span>' : ''}<span class="rk">${x.top ? x.rk + '위' : 'S&amp;P'}</span></div>
         <div class="tn">${esc(x.n)}</div>
-        ${(() => { const lv = liveOf(x.t, IX.asof); const p = lv ? lv.p : x.pr, c = lv ? lv.chg : x.c; return `<div class="tp"><span>${lv ? '<i class="ldot"></i>' : ''}${num(p)}</span><span class="${(c ?? 0) >= 0 ? 'up' : 'dn'}">${sgn(c, 2)}</span></div>`; })()}
+        ${(() => { const lv = liveOf(x.t, IX.asof); const p = lv ? lv.p : x.pr, c = lv ? lv.chg : x.c; return `<div class="tp" data-px="${esc(x.t)}">${tilePx(lv, p, c)}</div>`; })()}
         <div class="tv">${esc(x.v)}${x.cf ? `<span class="intra-tag" title="${x.cf === 'down' ? `판정자는 ${esc(x.av)}, 다각도 모델은 10단계 중 ${x.d}단계 — 엇갈려 관망으로 낮춤` : `판정자는 ${esc(x.av)}, 다각도 모델은 10단계 중 ${x.d}단계 — 엇갈려 모델 판정을 보여 줌`}">${x.cf === 'down' ? '엇갈림 · 낮춤' : '엇갈림 · 모델 판정'}</span>` : ''}${x.intra ? `<span class="intra-tag" title="장중 임시 판정${x.was ? ` — 종가 판정은 ${esc(x.was)}` : ''}">${x.was ? `장중 바뀜 · 종가 ${esc(x.was)}` : '장중'}</span>` : ''}</div>
         <div class="tph"><span>${esc(x.p)}</span>${sepaChip(x.sv, x.st, x.tt, x.rs, 'sm')}</div>
         <div class="tbar" title="모델 점수 백분위"><i style="width:${x.pct ?? 50}%"></i></div>
