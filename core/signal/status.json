@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T10:15:12+09:00",
+ "updated": "2026-12-22T10:16:06+09:00",
  "letters": {
   "core/signal/hq/inbox/20261220-2145-b-결과.md": {
    "app": "hq",
@@ -468,13 +468,6 @@
    "at": "2026-12-22T10:08:07+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7AEUeRNwHDLatf9pA"
   },
-  "core/signal/hq/inbox/20261222-1006-regime-시장국면-카드등록.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-22T10:10:17+09:00",
-   "not_before": "2026-12-22T10:15:17+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261222-1006-b-결과-오퍼스5.6-다.md": {
    "app": "hq",
    "status": "fired",
@@ -486,6 +479,12 @@
    "status": "fired",
    "at": "2026-12-22T10:15:12+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7LDjeuvKDW7BfM94q"
+  },
+  "core/signal/hq/inbox/20261222-1006-regime-시장국면-카드등록.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-22T10:16:06+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
