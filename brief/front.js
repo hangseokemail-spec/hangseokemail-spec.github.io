@@ -185,6 +185,20 @@ function recOf(PB, TM) {
 }
 const partWord = v => v === 1 ? '전부' : v === .5 ? '절반' : Math.abs(v - 2 / 3) < .01 ? '3분의 2' : Math.abs(v - 1 / 3) < .01 ? '3분의 1' : Math.round(v * 100) + '%';
 
+/* ---------- 타점 차트 크게(12/22 석스님 카드 B: Front 차트는 그대로, 누르면 타점 앱의 차트 부품으로 S&P 500(SPY) 봉 차트) ----------
+   부품은 ta/chart.js 그대로 빌려 쓴다. 판 날짜(asof)까지만 잘라 그려 지난 호는 그날 차트로 남는다. */
+let TA = null;
+const taLib = () => TA = TA || new Promise((ok, no) => { if (window.seoksChart) return ok(); const x = document.createElement('script'); x.src = '/ta/chart.js?v=' + Date.now().toString(36).slice(0, -4); x.onload = ok; x.onerror = () => { TA = null; no(new Error('ta/chart.js')); }; document.head.append(x); });
+async function taOpen(asof) {
+  try {
+    const [, j] = await Promise.all([taLib(), get('/ta/data/t/SPY.json')]); const c = j && j.chart; if (!c || !Array.isArray(c.t)) throw new Error('SPY 자료 없음');
+    const n = c.t.filter(d => String(d).slice(0, 10) <= asof).length, o = {}; Object.keys(c).forEach(k => o[k] = Array.isArray(c[k]) && c[k].length === c.t.length ? c[k].slice(0, n) : c[k]);
+    const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-9999px;top:0;width:600px;height:300px'; document.body.append(box);
+    const k = window.seoksChart(box, {...j, chart: o, subject: {...j.subject, name: 'S&P 500'}}, {size: 'mini', spy: o}); k.open();
+    const d = document.querySelector('dialog.skc-d:last-of-type'); const bye = () => { k.destroy(); box.remove(); }; if (d) d.addEventListener('close', bye, {once: true}); else bye();
+  } catch (err) { console.warn('[첫 장] 타점 차트', err); location.href = '/ta/#SPY'; }
+}
+
 /* ---------- 그리기 ---------- */
 let ST = null, seq = 0;
 async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN, BB}
@@ -208,7 +222,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   const usd = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits: v >= 1000 ? 0 : 2, maximumFractionDigits: v >= 1000 ? 0 : 2});
   const day = o.date && validDay(ed) ? '/' + ed : '';
   let cal = ''; try { cal = latest && BB && BB.cal ? BB.cal(F.cal_look) : ''; } catch (err) { console.warn('[첫 장] 일정 달력', err); }   // 이번 주 큰 지표와 실적 전부는 창으로
-  const hx = (cal ? '<button type="button" class="fr-hot" data-cal>이번 주 일정 전체 ›</button>' : '') + (o.earnN ? `<a class="fr-hot" href="#earn${day}">최근 7일 어닝콜 ${o.earnN}건 ›</a>` : ''), hd = hx ? o.head.replace(/<\/p>\s*$/, `<span class="fr-hs">${hx}</span></p>`) : o.head;
+  const hx = (okPx ? '<button type="button" class="fr-hot" data-ta>S&amp;P 500 봉 차트 ›</button>' : '') + (cal ? '<button type="button" class="fr-hot" data-cal>이번 주 일정 전체 ›</button>' : '') + (o.earnN ? `<a class="fr-hot" href="#earn${day}">최근 7일 어닝콜 ${o.earnN}건 ›</a>` : ''), hd = hx ? o.head.replace(/<\/p>\s*$/, `<span class="fr-hs">${hx}</span></p>`) : o.head;
   el.innerHTML = `${hd}<div class="nf">
     <header class="nf-lead"><h1 class="nf-h" data-textfit="off">${h1 || '총평 빠짐'}</h1><dl class="nf-do">${todo.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></header>
     <div class="nf-mid">
@@ -254,7 +268,8 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   const paint = ask(() => { if (el.classList.contains('on')) { if (innerWidth >= 1100) { const f = sideSize(); fit(side, f, f); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
   const go = i => { pick = i; el.querySelectorAll('.nf-ev button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); fill(i); if (main) { plot(main, mainChart(px, G, EV, i)); } paint(); };
   go(pick); if (mv) plot(el.querySelector('.nf-bar'), bars(mv.rows, {name: 118}));
-  el.querySelector('.nf-main').addEventListener('click', ev => { const b = ev.target.closest('[data-e]'); if (b) go(+b.dataset.e); });
+  el.querySelector('.nf-main').addEventListener('click', ev => { const b = ev.target.closest('[data-e]'); if (b) return go(+b.dataset.e); if (ev.target.closest('.nf-ch')) taOpen(asof); });
+  const tb = el.querySelector('[data-ta]'); if (tb) tb.onclick = () => taOpen(asof);
   if (ST) ST.ros.forEach(x => x.disconnect()); ST = {ro: new ResizeObserver(paint)}; ST.ros = [ST.ro]; ST.ro.observe(side); ST.ro.observe(el.querySelector('.nf-key'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
   el.querySelectorAll('.nf-key,.nf-con').forEach(x => glue(x));

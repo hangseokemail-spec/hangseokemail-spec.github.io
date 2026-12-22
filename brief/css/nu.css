@@ -214,3 +214,4 @@
 /* 12/22 석스님: 실적 탭 기업명 옆 티커 */
 .ne .tk{font-size:.78em;font-weight:600;color:var(--mute);letter-spacing:0;margin-left:2px;font-variant-numeric:normal}.ne-p [aria-pressed=true] .tk{color:#c9d3d8}.ne-c h3 .tk{font-size:.62em;margin-left:6px}
 .ne-p button .tk{display:block;margin:1px 0 0;font-size:11px;line-height:1.1;letter-spacing:0}.ne-p button{line-height:1.15;padding-top:4px;padding-bottom:4px}
+.nf-main .nf-ch{cursor:zoom-in}
