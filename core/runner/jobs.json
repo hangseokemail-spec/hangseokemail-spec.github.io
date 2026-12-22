@@ -1309,15 +1309,16 @@
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "where_why": "키 없음·표준 라이브러리 · 공개된 앱 자료와 서버 시세 풀만 읽음",
-   "mem_mb": 70,
-   "mem_src": "잼 28MB(12/22 클라우드) + 시세 여유",
-   "timeout_min": 15,
+   "mem_mb": 150,
+   "mem_src": "잼 28MB + 새 후보 재료 셈(시세 500곳) 여유",
+   "timeout_min": 20,
    "cron": [
     "0 10 * * 2-6",
     "10 19 * * *"
    ],
    "late_ok_min": 240,
    "cmd": [
+    "python3 core/evo/find/find.py late || true",
     "python3 core/evo/arena.py run"
    ],
    "commit": {
@@ -1325,12 +1326,13 @@
      "core/evo/log",
      "core/evo/genes.json",
      "core/evo/status.json",
-     "core/signal/finance/inbox"
+     "core/signal/finance/inbox",
+     "core/b/inbox"
     ],
     "message": "금융 앱 자연선택 기록 {kst_date} {kst_hm}(서버)",
     "always": true
    },
-   "note": "모든 금융 앱의 자연선택 공용 틀(core/evo/README.md). 적고 채점할 뿐 앱의 답은 바꾸지 않음. pb-board(09:25·18:40) 뒤. 멈춘 앱이 있으면 나머지는 올리고 실패로 끝남. 손 실행 core/runner/kick/evo-daily.txt",
+   "note": "모든 금융 앱의 자연선택 공용 틀(core/evo/README.md). 적고 채점하고, 새 기준 찾기(evo-find)가 밀렸으면 계정 B에게 고칠 일감을 씀. pb-board(09:25·18:40) 뒤. 멈춘 앱이 있으면 나머지는 올리고 실패로 끝남. 손 실행 core/runner/kick/evo-daily.txt",
    "settle": {
     "reads": [
      "us_equity"
@@ -1345,7 +1347,7 @@
    "repo": "seoks-ledger",
    "where": "server",
    "where_why": "공동 시세 풀·비공개 장부",
-   "mem_mb": 70,
+   "mem_mb": 120,
    "mem_src": "evo-daily와 같음",
    "timeout_min": 5,
    "cron": [
@@ -1367,6 +1369,81 @@
    "nice": 10,
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   }
+  },
+  {
+   "name": "evo-find",
+   "lane": "codex",
+   "priority": 5,
+   "nice": 15,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "GPT·제미나이 CLI 로그인과 시세 캐시가 서버에만",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(xcheck와 같음) · 과거 시험은 회사를 하나씩 읽어 180MB(12/23 클라우드에서 잼)",
+   "timeout_min": 75,
+   "cron": [
+    "10 12 * * *",
+    "10 14 * * 0"
+   ],
+   "late_ok_min": 600,
+   "late_why": "날짜 상태(state.json)를 보고 밀린 일만 하므로 늦게 돌아도 같음",
+   "skip_if": "python3 core/evo/find/find.py idle --ledger \"$RUNNER_TMP/ld\"",
+   "skip_on": [
+    "cron"
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ld"
+    },
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 몫은 다음 회차에\"",
+    "python3 core/evo/find/find.py tick --cache \"$RUNNER_CACHE/evo-find\" --ledger \"$RUNNER_TMP/ld\""
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/evo/find/book.json",
+      "core/evo/find/state.json",
+      "core/evo/find/ask",
+      "core/evo/change",
+      "core/b/inbox",
+      "core/agents/grokchat/board.md",
+      "core/signal/finance/inbox"
+     ],
+     "message": "새 판단 기준 찾기 {kst_date} {kst_hm}(서버)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/ld",
+     "paths": [
+      "wealth/evo/change",
+      "mail/finance/in"
+     ],
+     "message": "자산관리사 규칙 검증 {kst_date}(서버 evo-find)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(새 기준 찾기) {kst_date}"
+    }
+   ],
+   "note": "석스님 12/23 \"말안해도 잘 돌려\". 토 12:10 AI들에게 물음 · 일 14:10 섞기와 1차 시험 · 첫 일요일 14:10 마지막 시험과 아스트라 검증. 날마다 12:10에 밀린 것만 다시 함(할 일 없으면 skip_if). 규칙 core/evo/find/README.md. 손 실행 core/runner/kick/evo-find.txt",
+   "settle": {
+    "skip": "과거 시험 — 굳은 지난 시세만 봄"
    }
   },
   {
@@ -4687,7 +4764,7 @@
    "est_min": 2,
    "name": "toss-live-probe",
    "cmd": [
-    "python3 core/toss/live_probe.py"
+    "python3 core/toss/live_probe.py --out core/toss/live_probe.json"
    ],
    "commit": {
     "paths": [
@@ -7477,7 +7554,7 @@
    "once": "2026-12-05T13:35",
    "once_until": "2026-12-05T16:00",
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --top 100 --back 3 --state \"$RUNNER_ROOT/state/earnings\""
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --top 100 --radar-core \"$RUNNER_HUB/core/radar/universe.json\" --back 3 --state \"$RUNNER_ROOT/state/earnings\""
    ],
    "timeout_min": 40,
    "nice": 15,
@@ -7526,7 +7603,7 @@
    "once_until": "2026-12-08T13:00",
    "cmd": [
     "python3 \"$RUNNER_HUB/core/earnings/import_drive.py\" --ledger . --state \"$RUNNER_ROOT/state/earnings\"",
-    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --top 100 --back 3 --state \"$RUNNER_ROOT/state/earnings\""
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --top 100 --radar-core \"$RUNNER_HUB/core/radar/universe.json\" --back 3 --state \"$RUNNER_ROOT/state/earnings\""
    ],
    "timeout_min": 30,
    "nice": 15,
@@ -7565,7 +7642,7 @@
    "repo": "seoks-ledger",
    "once": "2026-12-09T13:50",
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --top 100 --back 3 --state \"$RUNNER_ROOT/state/earnings\" --probe 3 --no-drive"
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --top 100 --radar-core \"$RUNNER_HUB/core/radar/universe.json\" --back 3 --state \"$RUNNER_ROOT/state/earnings\" --probe 3 --no-drive"
    ],
    "timeout_min": 10,
    "nice": 15,
@@ -8770,6 +8847,80 @@
     ]
    ],
    "note": "B 일감 20261212-1005 5번(감사 §4-3·4): core/radar/qa_deep.py — 콜마다 문답 전체를 판정 모델 1회(earnings 칸)로 {topics(애널리스트가 몰린 주제 Top3·어조), dodged(피한 답)} 고정 칸 JSON → 검사 통과분을 seoks-ledger radar/calls_ko/deep/<키>.json·calls_ko/<키>.json deep 칸에. radar-ko가 새 콜을 올리면 바로 뒤따름(radar-ko 끝에 붙이는 대신 따로 — radar-ko는 13분·codex 칸 한도가 빠듯), 지난 콜은 하루 15곳씩. 화면은 radar-rebuild(after radar-ko 다음 회차 또는 11:05·23:55)가 어닝콜 절 첫 칸·나쁜 신호 아래에"
+  },
+  {
+   "name": "radar-links",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "after": [
+    "radar-ko:changed"
+   ],
+   "cron": [
+    "45 11 * * *"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-links.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/radar/links_auto.py --ledger \"$RUNNER_TMP/ledger\" --check",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/radar/links_auto.py --ledger \"$RUNNER_TMP/ledger\" --budget-s 480"
+   ],
+   "timeout_min": 12,
+   "nice": 15,
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리 + API 1번/콜)",
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "radar/links"
+     ],
+     "message": "레이더 회사끼리 연결 {kst_date} {kst_hm}(서버 radar-links, API judge 등급)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/ops/ask/ledger"
+     ],
+     "message": "API 장부 — 레이더 연결 {kst_date} {kst_hm}"
+    }
+   ],
+   "where": "server",
+   "where_why": "녹취 문답은 비공개 장부(seoks-ledger)·API 키는 서버에만",
+   "need_1201": "아니오",
+   "not_during": [
+    [
+     "05:40",
+     "08:32"
+    ],
+    [
+     "17:50",
+     "19:10"
+    ]
+   ],
+   "note": "12/23 석스님 \"선면으로 엮는 로직 … 제대로 다시 점검\": 새 콜 정리본(radar/calls_in)이 들어오면 경영진이 말한 다른 레이더 회사와의 관계를 다시 만든다(콜마다 API 1번). 회사 이름·문장·날짜는 코드가 원문에서 옮기고 모델은 관계만 고른다. 결과 seoks-ledger radar/links/calls.json → radar-rebuild. 규칙 core/radar/links_auto.py."
   },
   {
    "name": "earnings-collect-radar8",
@@ -10087,7 +10238,8 @@
     "radar-press:changed",
     "radar-consensus:changed",
     "radar-yf:changed",
-    "kr-fin:changed"
+    "kr-fin:changed",
+    "radar-links:changed"
    ],
    "once": "2026-12-11T21:25",
    "once_until": "2026-12-11T23:59",

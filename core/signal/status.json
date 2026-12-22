@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T08:50:13+09:00",
+ "updated": "2026-12-23T08:51:59+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261222-1436-hq-아스트라-가3-질문.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-22T14:35:07+09:00"
-  },
   "core/signal/hq/inbox/20261222-1436-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -417,27 +412,6 @@
    "at": "2026-12-23T08:46:29+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNtZ54JNCwWVKbwYH9C"
   },
-  "core/signal/hq/inbox/20261223-1020-finance-apps-해석실-deep-빠졌으면-A가-쓰기.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T08:46:29+09:00",
-   "not_before": "2026-12-23T08:51:29+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261223-2220-finance-apps-해석실-claim-빠졌으면-A가-쓰기.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T08:46:29+09:00",
-   "not_before": "2026-12-23T08:51:29+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261223-2330-finance-apps-해석실-night-빠졌으면-A가-쓰기.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T08:46:29+09:00",
-   "not_before": "2026-12-23T08:51:29+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261223-0805-finance-apps-금융기준과-맡는곳-맞추기.md": {
    "app": "hq",
    "status": "fired",
@@ -466,13 +440,6 @@
    "at": "2026-12-23T08:46:29+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
-  "core/signal/hq/inbox/20261223-0825-a-takeover-디자인연구-나눈영역.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T08:46:29+09:00",
-   "not_before": "2026-12-23T08:51:29+09:00",
-   "note": "5분 간격"
-  },
   "core/b/inbox/20261223-0830-b-디자인연구-D3.md": {
    "app": "b",
    "status": "fired",
@@ -491,26 +458,60 @@
    "at": "2026-12-23T08:46:29+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
-  "core/signal/hq/inbox/20261223-0845-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T08:46:29+09:00",
-   "not_before": "2026-12-23T08:51:29+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261223-0845-아침점검.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T08:46:29+09:00",
-   "not_before": "2026-12-23T08:51:29+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261222-1720-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2026-12-23T08:48:57+09:00",
    "again": "2026-12-23T08:50:13+09:00",
    "not_before": "2026-12-23T08:51:29+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261223-1020-finance-apps-해석실-deep-빠졌으면-A가-쓰기.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-23T08:51:59+09:00",
+   "not_before": "2026-12-23T08:55:13+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261223-2220-finance-apps-해석실-claim-빠졌으면-A가-쓰기.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-23T08:51:59+09:00",
+   "not_before": "2026-12-23T08:55:13+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261223-2330-finance-apps-해석실-night-빠졌으면-A가-쓰기.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-23T08:51:59+09:00",
+   "not_before": "2026-12-23T08:55:13+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261223-0825-a-takeover-디자인연구-나눈영역.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-23T08:51:59+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261223-0845-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-23T08:51:59+09:00",
+   "not_before": "2026-12-23T08:55:13+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261223-0845-아침점검.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-23T08:51:59+09:00",
+   "not_before": "2026-12-23T08:55:13+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261223-0850-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-23T08:51:59+09:00",
+   "not_before": "2026-12-23T08:55:13+09:00",
    "note": "5분 간격"
   }
  }
