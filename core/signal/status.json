@@ -1,24 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T08:19:37+09:00",
+ "updated": "2026-12-23T08:23:42+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261222-1420-ta-추세시험장-독립검수.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-22T14:01:45+09:00"
-  },
-  "core/b/inbox/20261222-1420-오퍼스5.6-가2-아스트라답-적용.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T14:06:58+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5d1yjGgprpKGtFRZ3"
-  },
-  "core/signal/hq/inbox/20261222-1015-b-결과-오퍼스5.6-라.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T14:11:57+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNttoxGzGE8Adrxz6Su"
-  },
   "core/signal/hq/inbox/20261222-1032-b-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -469,34 +452,6 @@
    "not_before": "2026-12-23T08:45:00+09:00",
    "note": "발행 창"
   },
-  "core/b/inbox/20261223-0820-b-디자인연구-H1.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T08:17:33+09:00",
-   "not_before": "2026-12-23T08:20:00+09:00",
-   "note": "일감 '할 때'"
-  },
-  "core/b/inbox/20261223-0825-b-디자인연구-I1.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T08:18:13+09:00",
-   "not_before": "2026-12-23T08:22:00+09:00",
-   "note": "일감 '할 때'"
-  },
-  "core/b/inbox/20261223-0826-b-디자인연구-B3.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T08:19:37+09:00",
-   "not_before": "2026-12-23T08:22:00+09:00",
-   "note": "일감 '할 때'"
-  },
-  "core/b/inbox/20261223-0828-b-디자인연구-A3.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T08:19:37+09:00",
-   "not_before": "2026-12-23T08:22:00+09:00",
-   "note": "일감 '할 때'"
-  },
   "core/b/inbox/20261223-0900-b-디자인연구-D3.md": {
    "app": "b",
    "status": "deferred",
@@ -510,6 +465,54 @@
    "at": "2026-12-23T08:19:37+09:00",
    "not_before": "2026-12-23T09:40:00+09:00",
    "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-0820-b-디자인연구-H1.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T08:23:42+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5rMQzVmvCoP2ET8pe"
+  },
+  "core/b/inbox/20261223-0825-b-디자인연구-I1.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:23:42+09:00",
+   "not_before": "2026-12-23T08:25:42+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261223-0826-b-디자인연구-B3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:23:42+09:00",
+   "not_before": "2026-12-23T08:25:42+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261223-0828-b-디자인연구-A3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:23:42+09:00",
+   "not_before": "2026-12-23T08:25:42+09:00",
+   "note": "2분 간격"
+  },
+  "core/signal/hq/inbox/20261223-0825-a-takeover-디자인연구-나눈영역.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-23T08:23:42+09:00",
+   "not_before": "2026-12-23T08:45:00+09:00",
+   "note": "발행 창"
+  },
+  "core/b/inbox/20261223-0830-b-디자인연구-D3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:23:42+09:00",
+   "not_before": "2026-12-23T08:25:42+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261223-0832-b-디자인연구-C3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:23:42+09:00",
+   "not_before": "2026-12-23T08:25:42+09:00",
+   "note": "2분 간격"
   }
  }
 }
