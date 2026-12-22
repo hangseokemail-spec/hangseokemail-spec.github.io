@@ -462,6 +462,8 @@ def one(v, x, F, floor=None):
             try:
                 if v.get('since') and session(F['market'].get(k, 'us'), F['t'])[0].isoformat() < v['since']:   # 되짚는 날이 셈을 시작하기 전 — 그 무렵 빠진 일봉에 막히지 않게
                     return out(text, False, f"{_md(v['since'])}부터 셈 — 아직 시작 전")
+                if v.get('until') and session(F['market'].get(k, 'us'), F['t'])[0].isoformat() > v['until']:
+                    return out(text, False, f"정해 둔 날짜({_md(v['until'])}) 지남")
             except ValueError:
                 pass
             e = span(k, n, v.get('since'))
@@ -785,7 +787,7 @@ def act_sig(x):
 def _clauses(s, own=()):
     """글을 약속 조각으로. 'AAA·BBB'처럼 붙여 쓴 종목은 한 조각에, 'AAA, BBB 이틀'처럼 띄어 써서 이름만 남은 조각은 뒤 조각에 붙임(12/22 네온 6차)."""
     out, keep = [], ''
-    for c in re.split(r'[+,·/&]| 그리고 ', re.sub(r'(?<=[A-Za-z0-9])[·,/](?=[A-Za-z0-9])', '\x00', str(s or ''))):
+    for c in re.split(r'\+(?!\d)|[,·/&]| 그리고 ', re.sub(r'(?<=[A-Za-z0-9])[·,/](?=[A-Za-z0-9])', '\x00', str(s or ''))):
         c = c.replace('\x00', '&')
         z = c.upper()
         for k in sorted(own, key=len, reverse=True):
@@ -812,6 +814,14 @@ def accounts_of(x):
     a = x.get('accounts')
     a = a if isinstance(a, list) and a else [x.get('account')]
     return [str(v) for v in a if v]
+
+
+def all_accounts(x):
+    """이 할 일이 걸린 계좌 전부 — 조건이 보는 다른 계좌(held·weight의 account)까지."""
+    return set(accounts_of(x)) | {str(v['account']) for k in ('verify', 'release_verify') for v in leaves(x.get(k)) if v.get('account')}
+
+
+_KR = re.compile(r'(?:KRX:)?\d{4}[0-9A-Z]\d(?:\.K[SQ])?$|\^K[SQ]\d*|.*\.K[SQ]$')
 
 
 def market_of(x, F):
@@ -1001,6 +1011,8 @@ def lint(x):
         bad.append('until 날짜가 틀림')
     for v in x.get('release_verify') or []:
         walk(v)
+    if len({bool(_KR.match(str(v.get('ticker') or '').upper())) for v in leaves(x.get('release_verify')) if v.get('type') in PX}) > 1:   # 어느 날끼리 짝인지 정할 수 없음(12/22 아스트라 8차)
+        bad.append('풀림 조건에 한국과 미국 종가가 섞임 — 트리거를 둘로 나눔')
     if any(v.get('type') == 'released' and not v.get('due') for v in leaves(x.get('release_verify'))):
         bad.append('풀림 조건의 released에 due(발표 예정 때)가 없음')
     if any(v.get('type') == 'any' and any(z.get('type') == 'released' for z in leaves(v.get('of'))) for v in leaves(x.get('release_verify'))):
@@ -1041,7 +1053,7 @@ def lint(x):
             named = {k for k in own if k in c.upper()}   # 종목을 적었으면 그 종목마다, 안 적었으면 대상 가운데
             who = named or own
             E_ = M_ if len(own) > 1 else L_
-            m_ = re.search(r'(하향|상향|추정|EPS)([^0-9→,+·]{0,8})(\d[\d.]*)%(?!→)', c_)
+            m_ = re.search(r'(하향|상향|추정|EPS)([^0-9→,·]{0,8})(\d[\d.]*)%(?!→|씩?만?(?:줄|팔|사|담|덜|늘|매|옮))', c_.split('면')[0])   # '…이면 50% 줄이자'의 50%는 할 일의 크기
             if m_:   # 숫자와 방향까지 — '하향 −5%'라고 적고 −1%나 +5%를 재는 것
                 neg = True if '하향' in m_[0] or re.search('[-−–]', m_[2]) else False if '상향' in m_[0] else None
                 same = lambda v: abs(abs(float(v.get('value') or 0)) - float(m_[3].rstrip('.'))) < 1e-9 and (neg is None or (float(v['value']) < 0) == neg and str(v.get('op'))[:1] == ('<' if neg else '>'))

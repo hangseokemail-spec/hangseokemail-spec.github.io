@@ -320,7 +320,7 @@ def live_of(L, hub, t, facts=None):
             box['trs'] = [x for x in (got[1] if got else []) if isinstance(x, dict)]
             box['F'] = facts if facts is not None else TW.facts_for(hub, L, box['trs'], t)
             box['stale'] = TW.stale_accounts(L)
-            box['F'].setdefault('band', TW.AX.family_weights(L))
+            box['F'].setdefault('band', TW.AX.family_now(L))
         out = {}
         for x in box['trs']:
             if str(x.get('id')) in ids:
@@ -392,7 +392,7 @@ def entering(L, data, got):
     import book
     import cond_check as CC
     p = book.pending_accounts(L, data)
-    return p is None or bool(p) and ('*' in p or any(set(CC.accounts_of(v['x'])) & set(p) for v in got.values()))
+    return p is None or bool(p) and ('*' in p or any(CC.all_accounts(v['x']) & set(p) for v in got.values()))
 
 
 def said(L, data, hub, i, t=None, live=None):

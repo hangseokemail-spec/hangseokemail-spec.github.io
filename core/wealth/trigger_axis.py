@@ -264,6 +264,50 @@ def family_weights(L, ax='semi', hub=None):
     return {'unsure': unsure, 'family': None if gone else round(axv / tot * 100, 1), 'acct': acct, 'value': val, 'date': f[:-5], **axis_rules(L, ax)}
 
 
+def family_now(L, ax='semi'):
+    """울릴 때 보는 가족 축 비중 — 하루 한 장의 1주 값에 지금 장부 수량·현금을 곱해 다시 셈(아침 표 뒤에 다른 느린 계좌에서 산 것이 빠지지 않게, 12/22 아스트라 8차).
+    값 모르는 종목·원화가 아닌 줄·묵은 표·빠진 계좌가 있으면 'unsure'. 반올림하지 않음."""
+    base = os.path.join(L, 'wealth', 'db')
+    try:
+        f = max(n for n in os.listdir(os.path.join(base, 'daily')) if n.endswith('.json'))
+        with open(os.path.join(base, 'daily', f), encoding='utf-8') as fh:
+            day = json.load(fh)['accounts']
+        with open(os.path.join(base, 'holdings.json'), encoding='utf-8') as fh:
+            now = json.load(fh)['accounts']
+        old = (dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date() - dt.date.fromisoformat(f[:10])).days > 5
+        unit = {}
+        for a in day.values():
+            for r in a.get('holdings') or []:
+                v = _val(r, f[:10])
+                if v and str(r.get('cur') or 'KRW').upper() == 'KRW':
+                    unit[tick(r.get('ticker'))] = v / float(r['qty'])
+        acct, val, tot, axv, unsure = {}, {}, 0.0, 0.0, [a for a in day if is_slow(a) and a not in now]
+        for aid, a in now.items():
+            if not is_slow(aid):
+                continue
+            v = s = 0.0
+            for r in a.get('holdings') or []:
+                k, q = tick(r.get('ticker')), float(r['qty'])
+                if q == 0:
+                    continue
+                if q < 0 or k not in unit or str(r.get('cur') or 'KRW').upper() != 'KRW':
+                    unsure.append(aid)
+                    continue
+                v += q * unit[k]
+                s += q * unit[k] if k in AXES[ax]['core'] else 0.0
+            for k, c in (a.get('cash') or {}).items():
+                if float(c or 0) and str(k).upper() not in ('KRW', 'KRW_CASH', 'CASH'):
+                    unsure.append(aid)
+                else:
+                    v += float(c or 0)
+            if v > 0:
+                acct[aid], val[aid] = s / v * 100, v
+                tot, axv = tot + v, axv + s
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ZeroDivisionError):
+        return None
+    return {'unsure': sorted(set(unsure)) or (['묵은 평가표'] if old else []), 'family': axv / tot * 100 if tot > 0 else None, 'acct': acct, 'value': val, 'date': f[:-5], **axis_rules(L, ax)}
+
+
 def axis_rules(L, ax='semi'):
     """비공개 장부 wealth/axis_rules.json {"semi": {"band_hi": 숫자, "acct_cap": 숫자}} — 있으면 이 파일의 첫 값 대신 쓴다(숫자는 장부에 두는 게 원칙, JUDGE.md 9절)."""
     try:

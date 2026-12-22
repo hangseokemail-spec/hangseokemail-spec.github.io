@@ -647,6 +647,24 @@ def third_review():
     h1 = copy.deepcopy(f); h1['t'] += dt.timedelta(hours=31); h1['bars']['BBB'].append(('2026-12-23', 279.0, None)); h1['bars']['^GSPC'].append(('2026-12-23', 7250.0, None)); h1['est']['at'] = '2026-12-23'
     watch(w, h1); watch(w, h1)
     ok('절반' in push(w, h1, mins=1), f"오래 못 나갔으면 새로 울려 나감 {TW.load_triggers(w[0])[1][0].get('checks')}")
+    # 조건이 보는 다른 계좌 / 못 넣고 빠진 입력 / 보낸 기록을 한 번 못 읽음
+    w = world([{**HALF, 'release_verify': [{'type': 'held', 'ticker': 'ZZZ', 'account': 'acc2'}]}], f); w_ = {'x': TW.load_triggers(w[0])[1][0]}
+    book._append(book._paths(w[1])['ops'], {'op': 'apply', 'account': 'acc2', 'at': '2026-12-23T07:00:00+09:00'})
+    ok(PU.entering(w[0], w[1], {'a': w_}), '조건에 적힌 계좌의 입력도 봄')
+    os.remove(book._paths(w[1])['ops'])
+    ok(not PU.entering(w[0], w[1], {'a': w_}), '없으면 통과')
+    book._append(book._paths(w[1])['ops'] + '.bad', {'op': 'apply', 'account': 'acc1', 'failed_at': '2026-12-23T07:00:00+09:00'})
+    ok(PU.entering(w[0], w[1], {'a': w_}), '못 넣은 입력도 반영 전')
+    book._append(os.path.join(w[0], 'wealth', 'db', 'changes.jsonl'), {'account': 'acc1', 'ts': '2026-12-23T08:00:00'})
+    ok(not PU.entering(w[0], w[1], {'a': w_}), '다시 넣으면 풀림')
+    w = world([HALF], f); watch(w, f); push(w, f); g0['hold'] = {}
+    watch(w, g0); push(w, g0, mins=2); raw = open(sp_(w)).read(); open(sp_(w), 'w').write('{깨짐')
+    watch(w, f); open(sp_(w), 'w').write(raw); watch(w, f)
+    ok('절반' in push(w, f, mins=20), '보낸 기록을 한 번 못 읽어도 다시 알림을 잃지 않음')
+    # until이 지난 풀림 — 그 뒤 빠진 일봉은 상관없음
+    ux = {'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 900, 'until': '2026-12-18'}
+    gu = copy.deepcopy(f); gu['bars']['BBB'] = [z for z in gu['bars']['BBB'] if z[0] != '2026-12-22']
+    ok(CC.one(ux, HALF, gu)['ok'] is False, '기한 지난 풀림은 빠진 일봉에 안 막힘')
     # 입력이 오래 걸리면 경보
     w = world([HALF], f); watch(w, f)
     book._append(book._paths(w[1])['ops'], {'op': 'apply', 'account': 'acc1', 'at': '2026-12-23T06:00:00+09:00'})
@@ -991,6 +1009,9 @@ def fifth_neon():
     ok(T_('AAA 하향>상향 그리고 BBB 하향>상향이면 줄이자', C_('AAA', 1), {'type': 'any', 'of': [R_('AAA'), R_('BBB')]}) and not T_('AAA 하향>상향 그리고 BBB 하향>상향이면 줄이자', C_('AAA', 1), R_('AAA'), R_('BBB')), "따로 적은 두 종목 추정도 '또는'으로 못 때움")
     e_ = lambda op, v: {'type': 'eps', 'ticker': 'AAA', 'days': 30, 'op': op, 'value': v}
     ok(all(T_('AAA 이익 추정 하향 -5% 이하면 줄이자', C_('AAA', 1), e_(*z)) for z in (('<=', -1), ('>=', 5), ('>=', -5))) and not T_('AAA 이익 추정 상향 5% 이상이면 사자', C_('AAA', 1), e_('>=', 5)), '추정 %는 방향과 숫자까지 같아야')
+    ok(T_('AAA EPS 상향 +5% 이상이면 사자', C_('AAA', 1), e_('<=', -5)) and not T_('AAA EPS 상향 +5% 이상이면 사자', C_('AAA', 1), e_('>=', 5)), "'+5%'도 숫자·방향을 봄")
+    ok(not T_('AAA 하향>상향이면 50% 줄이자', C_('AAA', 1), R_('AAA')), '할 일의 크기 50%를 추정 변화로 읽지 않음')
+    ok(any('한국과 미국' in b for b in CC.lint({**HALF, 'release_verify': [C_('005930'), C_('AAA')]})) and not CC.lint({**HALF, 'release_verify': [C_('CCC'), C_('AAA')]}), '두 나라 종가를 섞은 풀림은 막음')
     ok(any('섞음' in b for b in CC.lint({**HALF, 'verify': [{'type': 'any', 'of': [r('A'), HALF['verify'][0]]}, *HALF['verify']]})), '발표 또는 가격은 린트가 막음')
     # 보내는 순간 트리거 파일을 못 읽으면 아무 말도 안 하고 쉼
     f = F('2026-12-22T06:30'); f['bars']['BBB'][-1] = ('2026-12-21', 281.0, None)

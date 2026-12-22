@@ -922,7 +922,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     need, cooled = [], []   # 12/22 선에 닿았지만 확인 안 됨 · 울린 뒤 조건이 풀림
     OPEN = AG.is_open()
     F = F if F is not None else facts_for(hub, L, trs, t)
-    F.setdefault('band', AX.family_weights(L))
+    F.setdefault('band', AX.family_now(L))
     LOG_ = B.sent_log(L, t)
     LOC_ = B.sent_local(data) or {}
     SENT = {**{k: z for k, z in LOC_.items() if z.get('done')}, **((LOG_ or {}).get('sent') or {})}   # 서버에만 적힌 것(장부에 못 올라간 회차)도 나간 것으로
@@ -1020,6 +1020,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 if v['ok'] is None and not v.get('late') and any(r['ok'] is None and not CC._free(r) for r in v['rows']):
                     blind.append(tid)
                 if not (v['ok'] is True and OPEN):
+                    return
+                if LOG_ is None and x.get('told_hold'):   # 보낸 기록을 이번에 못 읽음 — '다시 알려 드립니다'라고 했는지 모르니 다음 회차에 정함
                     return
                 if x.get('fire_id') and (not x.get('told_hold') or x['told_hold'] is not True and x['told_hold'] not in SENT or B.acked(x, ack)):   # 그 안내가 실제로 나간 적이 없으면(자료를 한 번 못 읽은 것) 새 번호로 또 말하지 않음. 이미 알린 할 일이 다시 확인됨 — 새로 알리지 않고 이어 감(같은 말을 두 번 하지 않게)
                     x['state'] = st = '발동'
