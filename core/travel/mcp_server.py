@@ -1155,6 +1155,17 @@ def _fire_routine(rid, v):
         print('routine fire failed', rid, type(e).__name__, getattr(e, 'code', ''), flush=True)
 
 
+def _seen(d):
+    try:
+        return set(json.loads((d.get('meta_crsseen') or {}).get('json') or '[]'))
+    except ValueError:
+        return set()
+
+
+def _seen_put(d, seen):
+    d['meta_crsseen'] = {'json': json.dumps(sorted(seen))}
+
+
 def _merge_results():
     """드라이브 「코스 결과」에서 내려받은 res_<id>.json → 저장 코스 crs_<id>로 옮기고 요청 crq_<id>를 지운다. _store_lock 안에서 부른다."""
     base = os.path.join(CFG.get('courses') or '', 'res')
@@ -1169,7 +1180,9 @@ def _merge_results():
             continue
         if d is None:
             d = _store_read()
-        if 'crs_' + rid in d:
+            seen = _seen(d)
+        # 한 번 옮긴 결과는 다시 넣지 않는다 — res/ 파일이 남아 있어, 앱에서 지운 코스가 다음 새로고침에 되살아났다(12/22 고침)
+        if 'crs_' + rid in d or rid in seen:
             continue
         try:
             with open(os.path.join(base, n), encoding='utf-8') as f:
@@ -1187,6 +1200,8 @@ def _merge_results():
               'purpose': q.get('purpose') or '', 'by': '예약 작업', 'courses': cs}
         d['crs_' + rid] = {'json': json.dumps(st, ensure_ascii=False)}
         d.pop('crq_' + rid, None)
+        seen.add(rid)
+        _seen_put(d, seen)
         changed.append(rid)
     # 드라이브 「저장한 코스」에 다른 대화가 직접 넣은 crs_*.json(서버가 in/으로 내려받음) — 처음 보는 id만 더한다.
     # 앱에서 지운 코스가 드라이브 사본 때문에 되살아나지 않게, 한 번 본 id는 meta_crsseen에 적어 둔다.
@@ -1198,10 +1213,7 @@ def _merge_results():
     if ins:
         if d is None:
             d = _store_read()
-        try:
-            seen = set(json.loads((d.get('meta_crsseen') or {}).get('json') or '[]'))
-        except ValueError:
-            seen = set()
+        seen = _seen(d)
         seen0 = set(seen)
         seen |= {k[4:] for k in d if k.startswith('crs_')}
         for n in ins:
@@ -1226,7 +1238,7 @@ def _merge_results():
             d['crs_' + rid] = {'json': json.dumps(o, ensure_ascii=False)}
             changed.append(rid)
         if seen != seen0:
-            d['meta_crsseen'] = {'json': json.dumps(sorted(seen))}
+            _seen_put(d, seen)
             if not changed:
                 _store_write(d)
     if changed:
@@ -1323,6 +1335,8 @@ def app_write(handler, method, path):
             d = _store_read()
             if method == 'DELETE':
                 d.pop(k, None)
+                if k.startswith('crs_'):
+                    _seen_put(d, _seen(d) | {k[4:]})
             elif method == 'PUT':
                 v = v_in
                 if not isinstance(v, dict):

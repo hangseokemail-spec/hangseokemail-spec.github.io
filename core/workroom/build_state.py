@@ -487,8 +487,8 @@ def main():
         idle = idle_suggest.suggest(hub, members, NOW)
     except Exception as e:   # 추천이 깨져도 상태 파일은 그대로 나가게
         idle = {'v': 1, 'rows': [], 'error': str(e)[:120]}
-    # 서버(--detail)는 자료 폴더 workroom/idle_suggest.json(잠금 뒤 /api/workroom/state의 idle과 같은 것), 손으로 돌리면 허브 core/workroom/idle_suggest.json
-    for ip in sorted({os.path.join(os.path.dirname(os.path.abspath(out)), 'idle_suggest.json')} | (set() if a.detail else {os.path.join(hub, 'core', 'workroom', 'idle_suggest.json')})):
+    # 서버(--detail)는 자료 폴더 workroom/idle_suggest.json(잠금 뒤 /api/workroom/state의 idle과 같은 것), 손으로 --out 없이 돌릴 때만 허브 core/workroom/idle_suggest.json
+    for ip in sorted({os.path.join(os.path.dirname(os.path.abspath(out)), 'idle_suggest.json')} | (set() if a.detail or a.out else {os.path.join(hub, 'core', 'workroom', 'idle_suggest.json')})):
         ib = json.dumps(idle, ensure_ascii=False, indent=1, sort_keys=True)
         io = load(ip, {}) or {}
         io.pop('updated', None)
