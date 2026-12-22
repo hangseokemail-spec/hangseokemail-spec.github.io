@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22 09:59",
+ "at": "2026-12-22 10:00",
  "df": {
   "total_gb": 57.1,
   "used_gb": 47.0,
@@ -11,7 +11,7 @@
    "gb": 0.94,
    "path": "/tmp/a1job",
    "owner": "seoks",
-   "age_h": 8.5
+   "age_h": 8.6
   },
   {
    "gb": 0.94,
@@ -59,13 +59,13 @@
    "gb": 0.0,
    "path": "/tmp/a7job/ledger",
    "owner": "seoks",
-   "age_h": 9.9
+   "age_h": 10.0
   },
   {
    "gb": 0.0,
    "path": "/tmp/a1job/bin",
    "owner": "seoks",
-   "age_h": 8.5
+   "age_h": 8.6
   },
   {
    "gb": 0.0,
@@ -95,7 +95,7 @@
    "gb": 0.0,
    "path": "/tmp/[가림].service-GZ5Vj9",
    "owner": "root",
-   "age_h": 4.1
+   "age_h": 4.2
   },
   {
    "gb": 0.0,

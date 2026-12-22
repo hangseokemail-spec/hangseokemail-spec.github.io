@@ -1,10 +1,10 @@
 {
- "at": "2026-12-22 09:59",
+ "at": "2026-12-22 10:00",
  "df": {
   "total_gb": 57.1,
-  "used_gb": 47.1,
+  "used_gb": 47.0,
   "free_gb": 10.0,
-  "pct": 82.5
+  "pct": 82.4
  },
  "tmp_top": [
   {
@@ -44,24 +44,6 @@
    "age_h": 10.9
   },
   {
-   "gb": 0.01,
-   "path": "/tmp/apix",
-   "owner": "seoks",
-   "age_h": 55.7
-  },
-  {
-   "gb": 0.0,
-   "path": "/tmp/wraudit",
-   "owner": "seoks",
-   "age_h": 48.6
-  },
-  {
-   "gb": 0.0,
-   "path": "/tmp/wraudit/shots",
-   "owner": "seoks",
-   "age_h": 48.6
-  },
-  {
    "gb": 0.0,
    "path": "/tmp/apix-a5/out",
    "owner": "seoks",
@@ -77,19 +59,13 @@
    "gb": 0.0,
    "path": "/tmp/a7job/ledger",
    "owner": "seoks",
-   "age_h": 9.9
+   "age_h": 10.0
   },
   {
    "gb": 0.0,
    "path": "/tmp/a1job/bin",
    "owner": "seoks",
    "age_h": 8.5
-  },
-  {
-   "gb": 0.0,
-   "path": "/tmp/wraudit/tL",
-   "owner": "seoks",
-   "age_h": 48.9
   },
   {
    "gb": 0.0,
@@ -119,13 +95,37 @@
    "gb": 0.0,
    "path": "/tmp/[가림].service-GZ5Vj9",
    "owner": "root",
-   "age_h": 4.1
+   "age_h": 4.2
   },
   {
    "gb": 0.0,
    "path": "/tmp/[가림].service-x7hz8A",
    "owner": "root",
    "age_h": 5.6
+  },
+  {
+   "gb": 0.0,
+   "path": "/tmp/[가림].service-QSlOP9",
+   "owner": "root",
+   "age_h": 65.6
+  },
+  {
+   "gb": 0.0,
+   "path": "/tmp/[가림].service-CG7bvf",
+   "owner": "root",
+   "age_h": 71.6
+  },
+  {
+   "gb": 0.0,
+   "path": "/tmp/[가림].service-twMasD",
+   "owner": "root",
+   "age_h": 0.0
+  },
+  {
+   "gb": 0.0,
+   "path": "/tmp/[가림].service-XlS5pO",
+   "owner": "root",
+   "age_h": 0.0
   }
  ],
  "tmp_groups": [
@@ -142,13 +142,6 @@
    "owner": "seoks",
    "count": 1,
    "gb": 0.53
-  },
-  {
-   "dir": "/tmp",
-   "name": "apix",
-   "owner": "seoks",
-   "count": 1,
-   "gb": 0.01
   },
   {
    "dir": "/tmp",
@@ -264,8 +257,15 @@
   },
   {
    "dir": "/tmp",
-   "name": "*",
-   "owner": "seoks",
+   "name": "[가림].service-*",
+   "owner": "root",
+   "count": 1,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": ".XIM-unix",
+   "owner": "root",
    "count": 1,
    "gb": 0.0
   }
