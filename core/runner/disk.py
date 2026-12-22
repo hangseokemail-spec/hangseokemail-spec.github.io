@@ -131,6 +131,11 @@ def survey(a):
     srv = [(k, p) for k, p in du_k(ROOT, 2) if p != ROOT]
     srv.sort(reverse=True)
     rep['srv_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in srv[:20]]
+    # 디스크 전체에서 큰 것(12/22 — 82%인데 /srv/seoks·/tmp를 다 더해도 절반이 안 됐음). 못 읽는 폴더는 빠지니 합이 used_gb보다 작다
+    whole = sorted(((k, p) for k, p in du_k('/', 3) if p != '/' and k > 300 * 1024), reverse=True)
+    rep['root_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in whole[:40]]
+    rep['root_files'] = [{'gb': round(os.lstat(p).st_size / GB, 2), 'path': p} for p in (os.path.join('/', n) for n in os.listdir('/'))
+                         if os.path.isfile(p) and not os.path.islink(p) and os.lstat(p).st_size > GB // 4]
     for p in ('/var/log/journal', '/var/cache', '/home/seoks-agent'):
         t = du_k(p, 0)
         rep['other'][p] = round(t[-1][0] / 1024 / 1024, 2) if t else '못 읽음'
