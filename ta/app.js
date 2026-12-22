@@ -9,7 +9,7 @@ const usd = (v, t) => won(t) ? Math.round(v).toLocaleString('ko-KR') + '원' : '
 const sgn = (v, d = 1) => (Math.abs(v).toFixed(d) == 0 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(d) + '%';
 const day = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일` };
 const p0 = v => Math.round(v * 100) + '%';
-let IX, EV, SPY, S, early, held = new Set(keep.get('held', [])), own = false, light = '', filt = keep.get('filt', 'all'), seq = 0;
+let IX, EV, RC, SPY, S, early, held = new Set(keep.get('held', [])), own = false, light = '', filt = keep.get('filt', 'all'), seq = 0;
 const rowOf = r => Object.fromEntries(IX.cols.map((c, i) => [c, r[i]]));
 const json = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
 
@@ -184,8 +184,8 @@ addEventListener('claude:export', e => { if ($('.board .fill')) e.detail.setRows
 const view = () => {
   const h = decodeURIComponent(location.hash.slice(1)), v = h === 'record' || h === 'board' || !h ? h || 'board' : 'stock'; sweep(1); seq++;
   document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  v === 'board' ? board() : v === 'record' ? (document.title = '타점 성적표', main.innerHTML = '<section class="page"></section>', tabs($('.page'), 'record', [...record(S, {sgn, p0, esc}, IX), ...evolveTabs(EV, {esc}, wideNow.matches)])) : stock(h);
+  v === 'board' ? board() : v === 'record' ? (document.title = '타점 성적표', main.innerHTML = '<section class="page"></section>', tabs($('.page'), 'record', [...record(S, {sgn, p0, esc}, IX), ...recheckTab(RC, {esc}, wideNow.matches), ...evolveTabs(EV, {esc}, wideNow.matches)])) : stock(h);
 };
-Promise.all([json('data/index.json'), json('evo/book.json').catch(() => null)]).then(([d, e]) => { EV = e; IX = d; S = d.stats; $('#asof').textContent = `${day(d.asof)} 종가`; addEventListener('hashchange', view); wideNow.addEventListener('change', view); view() })
+Promise.all([json('data/index.json'), json('evo/book.json').catch(() => null), json('evo/recheck.json').catch(() => null)]).then(([d, e, r]) => { EV = e; RC = r; IX = d; S = d.stats; $('#asof').textContent = `${day(d.asof)} 종가`; addEventListener('hashchange', view); wideNow.addEventListener('change', view); view() })
   .catch(e => { console.error(e); main.innerHTML = '<p class="load">판정 자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>' });
 }
