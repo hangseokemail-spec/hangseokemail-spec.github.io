@@ -55,12 +55,15 @@ hits.addEventListener('pointerdown', e => { const li = e.target.closest('li'); i
 $('#find').addEventListener('submit', e => { e.preventDefault(); const s = q.value.trim(); if (!B || !s) return; const r = found[sel] || search(s)[0]; go(r ? r.t : flat(s).replace(/[^A-Z0-9.\-]/g, '') || 'now') });
 
 /* ── 순위 ── */
+const lamp = (a, t) => `<i class="dot ${a}"></i>${t}`;
 const two = (l, s) => `<span class="lg">${l}</span><span class="sh">${s}</span>`;   // 휴대폰에서는 짧은 이름
 const MARKET = {buy: ['시장만 보면 사도 될 때', '가격이 적당한 회사만 "사세요"입니다.'], wait: ['시장만 보면 기다릴 때', '가격이 적당한 회사는 지금도 "사세요"입니다.'], avoid: ['시장만 보면 사지 않을 때', '가격이 적당한 회사도 지금은 기다립니다.']};
 /* 방아쇠: 무엇이 일어나면, 지금에서 얼마나 떨어졌고, 한 달 안에 닿을 가능성은, 그러면 어떻게 되나.
    퍼센트는 오를 확률로 읽히기 쉬워 무엇의 가능성인지 늘 바로 옆이나 위에 적는다 */
+/* 답은 신호등 세 색으로 칠하되 색만으로 말하지 않게 늘 글자와 함께 쓴다 */
+const COLOR = Object.fromEntries(Object.entries(SAY).map(([k, v]) => [v, k])), chip = a => `<mark class="${a}">${SAY[a]}</mark>`, say = s => esc(s).replace(/&quot;(.+?)&quot;/g, (m, w) => COLOR[w] ? chip(COLOR[w]) : m);
 const odds = p => p == null ? '' : p < .01 ? '1% 미만' : pc(p), far = g => (Math.abs(g) * 100).toFixed(1) == 0 ? '지금 주가와 거의 같음' : `지금보다 ${(Math.abs(g) * 100).toFixed(1)}% ${g > 0 ? '높은' : '낮은'} 가격`;
-const trig = (o, name = '') => `<div class="tg ${o.k}">${name}<b class="w">${o.by ? day(o.by) : esc(o.what)}<small>${o.by ? esc(o.what) : o.gap == null ? '' : far(o.gap)}</small></b><span class="pb">${o.p == null ? '' : `<span><em>${odds(o.p)}</em> <small>그럴 가능성</small></span><u><i style="width:${o.p * 100}%"></i></u>`}</span><p>${esc(o.then)}</p></div>`;
+const trig = (o, name = '') => `<div class="tg ${o.k}">${name}<b class="w">${o.by ? day(o.by) : esc(o.what)}<small>${o.by ? esc(o.what) : o.gap == null ? '' : far(o.gap)}</small></b><span class="pb">${o.p == null ? '' : `<span><em>${odds(o.p)}</em> <small>그럴 가능성</small></span><u><i style="width:${o.p * 100}%"></i></u>`}</span><p>${say(o.then)}</p></div>`;
 const flips = r => (r.buy.next || []).find(o => o.p >= .5 && (o.k === 'answer' || o.k === 'risk' && r.buy.a === 'buy'));   // 답이 바뀌거나, 사라는 회사의 차트 표시가 바뀌는 것 가운데 가능성이 절반을 넘는 것만
 const three = (s, side) => `<span class="three">${['f', 't'].map(k => `<span class="${side === 'sell' ? '' : k}"><em>${APP[k]}<s>${side === 'sell' ? '로 본 팔 이유' : ''}</s></em><b>${pt(s[k])}</b><u><i style="width:${s[k]}%"></i></u></span>`).join('')}</span>`;   // 매크로 점수는 모든 회사가 같아 줄마다 적지 않는다
 const risky = (r, side) => side === 'buy' && r.buy.a === 'buy' && r.c === 'avoid';
@@ -84,9 +87,9 @@ const now = () => {
     const soon = rs => {                                    // 가능성 큰 순서
       const L = rs.flatMap(r => { const o = flips(r); return o ? [[o, r]] : [] }).sort((a, b) => b[0].p - a[0].p);
       return [two('답이 바뀔 수도', '바뀔 수도'), L.length, bar('%는 <b>한 달 안에 하루라도 그렇게 마감할 가능성</b>입니다. 주가가 오를 확률이 아닙니다.'), P => { P.querySelectorAll('.filt button').forEach(b => b.onclick = () => { keep.set('set', b.dataset.f); draw(); $(`[data-f="${b.dataset.f}"]`)?.focus() });
-        L.length ? pages($('.fill', P), L.map(([o, r]) => `<a class="go" href="#${esc(r.t)}">${trig(o, `<span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)} · 지금 ${SAY[r.buy.a]}</small></span>`)}</a>`), 74) : $('.fill', P).innerHTML = `<p class="sub">${B.rows[0].buy.next ? '이 범위에는 해당하는 회사가 없습니다.' : '새 순위를 만드는 중입니다. 저녁 7시 전에 채워집니다.'}</p>` }];
+        L.length ? pages($('.fill', P), L.map(([o, r]) => `<a class="go" href="#${esc(r.t)}">${trig(o, `<span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)} · <i class="dot ${r.buy.a}"></i>${SAY[r.buy.a]}</small></span>`)}</a>`), 74) : $('.fill', P).innerHTML = `<p class="sub">${B.rows[0].buy.next ? '이 범위에는 해당하는 회사가 없습니다.' : '새 순위를 만드는 중입니다. 저녁 7시 전에 채워집니다.'}</p>` }];
     };
-    tabs($('.body'), 'now', [tab('사세요', 'buy', '실적에 비해 주가가 적당한 회사입니다. 순위가 높다고 더 오른다는 뜻은 아닙니다.', 'buy'), soon(rows), tab(two('기다리세요', '기다려요'), 'buy', '아직 조금 비싸거나 더 확인할 것이 있는 회사입니다.', 'wait'), tab(two('사지 마세요', '사지 마요'), 'buy', '실적에 비해 너무 비싸거나 실적이 기준에 못 미치는 회사입니다.', 'avoid'), tab('파세요', 'sell', '이미 갖고 있다면 모두 또는 일부를 팔 회사입니다.', 'sell', 'trim'),
+    tabs($('.body'), 'now', [tab(lamp('buy', '사세요'), 'buy', '실적에 비해 주가가 적당한 회사입니다. 순위가 높다고 더 오른다는 뜻은 아닙니다.', 'buy'), soon(rows), tab(lamp('wait', two('기다리세요', '기다려요')), 'buy', '아직 조금 비싸거나 더 확인할 것이 있는 회사입니다.', 'wait'), tab(lamp('avoid', two('사지 마세요', '사지 마요')), 'buy', '실적에 비해 너무 비싸거나 실적이 기준에 못 미치는 회사입니다.', 'avoid'), tab(lamp('sell', '파세요'), 'sell', '이미 갖고 있다면 모두 또는 일부를 팔 회사입니다.', 'sell', 'trim'),
       [two('판단 보류', '보류'), B.later.length, '<p class="ex">자료가 부족하거나 계산이 맞지 않아 답하지 않은 회사입니다.</p><div class="fill"></div>', P => pages($('.fill', P), B.later.map(r => `<div class="late"><b>${esc(r.n)}</b> ${esc(r.t)}<p>${esc(r.later)}</p></div>`), 104, 340)]]);
   };
   draw();
