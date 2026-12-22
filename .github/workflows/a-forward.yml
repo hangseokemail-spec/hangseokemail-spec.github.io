@@ -21,4 +21,9 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |   # 허브 전체(678MB) 대신 쓰는 곳만(12/22)
+            core/b/inbox
+            core/claims
+            core/signal/a-takeover
       - run: python3 core/b/a_forward.py run --push
