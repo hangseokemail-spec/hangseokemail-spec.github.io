@@ -32,6 +32,23 @@
   try { framed = window.top !== window.self; } catch (err) { framed = true; }
   if (onHub || framed) return;
 
+  // ── 홈 화면에 넣은 iOS 앱의 맨 위 흐림 막기(12/22): iOS 26은 맨 위에 '화면 폭 90% 넘고 10px보다 두껍고 불투명한'
+  //    붙박이(fixed·sticky) 막대가 없으면 위쪽을 흐리게 덮는다. 없는 화면에만 배경색 띠 12px을 둔다. 사파리 탭·PC에는 넣지 않는다.
+  function edge() {
+    if (navigator.standalone !== true || document.getElementById('seoks-edge')) return;
+    const solid = (c) => { const m = getComputedStyle(c).backgroundColor.match(/[\d.]+/g) || []; return m.length === 3 || +m[3] >= 0.75; };
+    let color = '';
+    for (let e = document.elementFromPoint(innerWidth / 2, 4); e; e = e.parentElement) {
+      const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+      if (!color && solid(e)) color = cs.backgroundColor;
+      if (/fixed|sticky/.test(cs.position) && r.width >= innerWidth * 0.9 - 8 && r.height > 10 && solid(e)) return;
+    }
+    const bar = document.createElement('div');
+    bar.id = 'seoks-edge'; bar.setAttribute('aria-hidden', 'true');
+    bar.style.cssText = `position:fixed;top:0;left:0;right:0;height:12px;pointer-events:none;z-index:2147482000;background:${color || '#fff'}`;
+    document.body.appendChild(bar);
+  }
+
   const site = hubHost ? (location.pathname.split('/')[1] || 'root') : location.host;
   const store = {
     get() {
@@ -212,6 +229,7 @@
     // 자리는 고정: 스크롤해도 숨지 않는다(2026-12-03 선생님 요청 — 예전엔 내리면 옆으로 숨었음).
   }
 
-  if (document.body) mount();
-  else document.addEventListener('DOMContentLoaded', mount, { once: true });
+  const start = () => { edge(); mount(); };
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start, { once: true });
 })();

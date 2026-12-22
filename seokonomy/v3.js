@@ -191,22 +191,43 @@ window.SKV3 = (() => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
   document.addEventListener('click', e => { const r = e.target.closest('a.v3-ref'); if (r) { e.preventDefault(); goRef(r.dataset.ref); } });
   addEventListener('hashchange', closeOv);
-  /* 채우기: .v3-fill 안 .v3-fps의 문단을 하나씩 보이며 카드(단)가 넘치기 직전까지 — 문단 중간에서 자르지 않는다 */
+  /* 채우기: 카드에 들어가는 데까지 '온전한 문장'만 보인다(12/22 석스님 "위아래 잘리지 않게" — 줄 중간에서 자르고 흐리게 하던 것을 없앰). 전체는 '자세히'로. */
+  const raw = new WeakMap();   // 글자 맞춤(textfit)이 손대기 전 문단 원문
+  function fullP(p) { if (!raw.has(p)) raw.set(p, p.innerHTML); return raw.get(p); }
+  function upto(p, n) {   // 문단을 앞 n문장으로. 문장이 n개보다 적으면 false
+    p.innerHTML = fullP(p);
+    const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), full = p.textContent, ends = [];
+    for (const m of full.matchAll(/[다요까죠][.?!][”"’')]*(?=\s|$)|[?!][”"’')]*(?=\s|$)/g)) ends.push(m.index + m[0].length);
+    if (n > ends.length || !ends.length) return false;
+    let at = ends[n - 1], node; while ((node = w.nextNode()) && at > node.data.length) at -= node.data.length;
+    if (!node) return false;
+    // 문장 끝에 바로 붙은 원문 번호(위첨자)는 함께 남긴다
+    const r = document.createRange(); r.setStart(node, at); r.setEnd(p, p.childNodes.length);
+    if (at === node.data.length && node.nextSibling && node.nextSibling.nodeName === 'A') r.setStartAfter(node.nextSibling);
+    r.deleteContents(); return true;
+  }
   function fillAll(a) {
     a.querySelectorAll('.v3-fill').forEach(c => {
       const box = c.querySelector('.v3-fps'); if (!box) return;
-      const ps = [...box.children]; ps.forEach(p => { p.style.display = ''; }); box.style.maxHeight = ''; box.classList.remove('fade');
-      const over = () => c.scrollHeight > c.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1;
-      if (!over()) return;
-      // 상자 바닥 아래에서 시작하는 문단은 숨기고, 걸친 문단은 줄 단위로 잘라 끝 두 줄을 흐리게(이어짐 표시) — 두 줄도 안 남으면 그 문단도 숨김
-      const H0 = box.clientHeight;
-      for (const p of ps) if (p.offsetTop >= H0) p.style.display = 'none';
-      const vis = ps.filter(p => p.style.display !== 'none'), last = vis[vis.length - 1];
-      if (!last) return;
-      const lh = parseFloat(getComputedStyle(last).lineHeight) || 27, room = H0 - last.offsetTop, lines = Math.floor(room / lh);
-      if (lines < 2) { last.style.display = 'none'; return; }
-      if (last.offsetTop + last.offsetHeight > H0) { box.style.maxHeight = (last.offsetTop + lines * lh) + 'px'; box.classList.add('fade'); }
+      const ps = [...box.children]; box.style.maxHeight = ''; box.classList.remove('fade');
+      ps.forEach(p => { p.style.display = ''; const cut = p.dataset.cut; if (p.tagName === 'P') { fullP(p); if (cut) { p.innerHTML = raw.get(p); delete p.dataset.cut; } } });
+      const m = c.querySelector(':scope>.v3-more');
+      const over = () => c.scrollHeight > c.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || (m && m.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom - 6);
+      for (let i = ps.length - 1; i >= 0 && over(); i--) {
+        const p = ps[i]; p.style.display = 'none';
+        if (p.tagName !== 'P' || over()) continue;   // 이 문단을 통째로 빼도 넘치면 앞 문단으로
+        p.style.display = ''; let n = 0;
+        while (upto(p, n + 1) && !over()) n++;
+        if (n === 1 && (i || c.querySelector('.v3-short'))) n = 0;   // 문단에서 한 문장만 남으면 뜬금없으니 뺀다
+        if (n) { upto(p, n); p.dataset.cut = n; } else { p.innerHTML = raw.get(p); p.style.display = 'none'; }
+        break;
+      }
     });
+  }
+  /* 한 주: 왼쪽·가운데 단이 화면보다 길면 글자와 줄 사이를 한 단계씩 줄여 담는다(그래도 길면 그 단만 안에서 밀어 봄) */
+  function fitCols(a) {
+    if (!a.classList.contains('week')) return;
+    a.querySelectorAll('.v3c1,.v3c2').forEach(c => { for (let k = 0; k <= 5; k++) { c.dataset.k = k; if (c.scrollHeight <= c.clientHeight + 1) break; } });
   }
   const MQ = matchMedia('(min-width: 1180px) and (min-height: 680px)');
   const WIDE = () => MQ.matches;
@@ -220,7 +241,7 @@ window.SKV3 = (() => {
     const lead = cards[0].classList.contains('v3-lead');
     const rest = cards.filter(c => c !== last && !c.classList.contains('v3-lead')).length, rows = Math.ceil(rest / 2);
     if (!rows) return;
-    last.querySelectorAll('.v3-fps > *').forEach(p => { p.style.display = ''; });
+    last.querySelectorAll('.v3-fps > *').forEach(p => { p.style.display = ''; if (p.dataset.cut) { p.innerHTML = fullP(p); delete p.dataset.cut; } });
     const box = last.querySelector('.v3-fps'); if (box) { box.style.maxHeight = ''; box.classList.remove('fade'); }
     last.style.alignSelf = 'start'; last.style.overflow = 'visible';
     const need = Math.ceil(last.getBoundingClientRect().height) + 2;
@@ -233,8 +254,7 @@ window.SKV3 = (() => {
     (root || document).querySelectorAll('article.v3w').forEach(a => {
       const top = a.getBoundingClientRect().top + scrollY;
       a.style.setProperty('--v3h', Math.max(520, innerHeight - top - 18) + 'px');
-      boardRows(a);
-      fillAll(a);
+      fitCols(a);
       // 화면이 낮으면(사파리 도구 막대 등) 카드 글이 잘리지 않게 글 크기를 한 단계씩 줄임(16→14px, 맨 위 큰 카드 19→16px)
       // 잘림 = 요약 글이 넘치거나, 카드의 '자세히' 단추가 카드 바닥 안쪽(6px)에 다 들어오지 않음(12/13 16:00 "자세히 카드 잘린다")
       const btnCut = () => [...a.querySelectorAll('.v3-card')].some(c => { const m = c.querySelector(':scope>.v3-more'); return m && m.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom - 6; });
