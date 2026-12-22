@@ -126,6 +126,13 @@ with tempfile.TemporaryDirectory() as h:
     put(h, 'core/stance/open/2026-12-18.json', {'moves': B_})
     put(h, 'core/stance/open/2026-12-17.json', {'moves': s_})
     assert mode(B_) == 'full'                                             # 오늘 기록이 이미 있어도 어제 것을 봄
+    put(h, 'core/stance/open/2026-12-17.json', {'moves': B_})
+    for lg in ({}, {**good, 'direction': '몰라'}, {**good, 'day': '2026-12-16'}):
+        put(h, 'core/stance/log/2026-12-17.json', lg)
+        assert mode(B_) == 'full', lg                                     # 빈 파일·덜 쓴 결정·다른 날 결정은 '어제 결정'이 아님
+    put(h, 'core/stance/log/2026-12-17.json', good)
+    put(h, 'core/stance/open/2026-12-17.json', {'moves': {**s_, 'MU': {'chg': -9.0}}})
+    assert mode(B_) == 'full'                                             # 지수가 아닌 칸의 급변은 지수 큰 날이 아님
     k = '포트 v2(원칙 계좌 기준판)'
     put(h, 'core/criteria/state.json', {'asof': '2026-12-18', 'criteria': 'x', 'v2': {'축': {'SMH': {'단계': '절반'}}, '틀릴 조건': {'①': True, '③': False}}})
     assert S.ours_of(h, D18)[k]['틀릴 조건 켜짐'] == ['①'] and '확인 못 함' in S.ours_of(h, D17)[k]

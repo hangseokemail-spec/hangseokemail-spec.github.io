@@ -57,6 +57,7 @@ FRAME = {'phase': '|'.join(PHASES), 'direction': '|'.join(DIRS), 'conf': '확신
          '반론': '이 판단이 틀릴 가장 강한 까닭 한두 줄'}
 SEATS = (('gpt', '아스트라', '반론', 'gpt-6.3-astra'), ('gemini', '네온', '매크로·과거 비슷한 국면', 'neon'),
          ('muse', '뮤즈', '센티·현장', None))
+INDEXES = ('S&P500', '나스닥100')   # index_moves가 내는 칸
 MEASURABLE = ('SPY', 'QQQ', '^GSPC', '^NDX', 'vix', '^vix', 'hy', 'fg', 'a50', 'dgs10', 'dgs2')   # invalid_if what — measure_now가 읽는 것
 PROMPT_MAX = 60000   # 자리 요청 재료 글자 한도 — 넘으면 실적 카드부터 줄임(중간에서 자르지 않음)
 SECTORS = ('XLK', 'SMH', 'XLC', 'XLY', 'XLF', 'XLI', 'XLE', 'XLV', 'XLP', 'XLU', 'XLB', 'XLRE')
@@ -349,7 +350,8 @@ def opened(hub, day):
 
 
 def _big(mv):
-    return any(isinstance(v, dict) and v.get('chg') is not None and abs(v['chg']) >= BIG for v in (mv or {}).values())
+    """지수 큰 날인가 — 지수 두 칸만 봄(다른 항목이 섞여도 지수 급변으로 치지 않음)."""
+    return any(isinstance(v, dict) and v.get('chg') is not None and abs(v['chg']) >= BIG for v in ((mv or {}).get(k) for k in INDEXES))
 
 
 def open_mode(hub, P, day, mv, inv, big):
@@ -358,7 +360,8 @@ def open_mode(hub, P, day, mv, inv, big):
     if inv or big or not _big(mv):
         return 'full'
     pday = _prev_session(P, day).isoformat()
-    if not os.path.exists(sdir(hub, 'log', f'{pday}.json')):   # 어제 결정이 있어야 '유지할지'를 물을 수 있음
+    lg = load(sdir(hub, 'log', f'{pday}.json'))
+    if not isinstance(lg, dict) or lg.get('day') != pday or bad_fields(lg):   # 어제 결정이 온전히 저장돼 있어야 '유지할지'를 물을 수 있음
         return 'full'
     return 'review' if _big((opened(hub, pday) or {}).get('moves')) else 'full'
 
