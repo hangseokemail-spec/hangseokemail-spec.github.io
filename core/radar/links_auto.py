@@ -30,6 +30,7 @@ FLIP = {'customer': 'supplier', 'supplier': 'customer', 'partner': 'partner', 'r
 WORDS = ('one two three four five six seven eight nine ten eleven twelve'.split(),
          'first second third fourth'.split(),
          'january february march april may june july august september october november december'.split())
+ORDINALS, MONTHS = set(WORDS[1]), set(WORDS[2])
 SYS = """너는 미국 기업 어닝콜을 읽는 분석가다. 한 회사(말한 회사)의 콜에서 다른 회사 이름이 나온 문장을 준다.
 회사마다 두 회사의 사업 관계를 하나만 고른다.
 - customer: 이름 나온 회사가 말한 회사의 제품·서비스를 산다(또는 사기로 했다)
@@ -70,8 +71,12 @@ def names():
 
 
 def turns(ci):
-    """경영진 말만(질문·진행자는 뺌 — 증권사 이름이 회사로 잡히던 이유)."""
+    """경영진 말만(질문·진행자는 뺌 — 증권사 이름이 회사로 잡히던 이유). 디즈니·넷플릭스처럼 IR 담당자가 질문을 대신 읽는 콜은 질문이 prepared에 섞여 있다."""
     for t in ci.get('prepared') or []:
+        role = t.get('role') or ''
+        ask = '?' in (t.get('text') or '')[-300:] or str(t.get('loc') or '').startswith('qa')      # 준비 발언을 하는 IR 책임자(KKR)는 남긴다
+        if re.search(r'moderator|facilitator|operator|\bhost\b', role, re.I) or (ask and re.search(r'investor|^Other$', role, re.I)):
+            continue
         yield t
     for b in ci.get('qa') or []:
         for t in b.get('turns') or []:
@@ -96,9 +101,14 @@ def ko_ok(ko, text):
     """짧은 설명 검사 — 한글이고, 숫자가 원문에 있는 것뿐인가."""
     if not isinstance(ko, str) or not re.search('[가-힣]', ko) or not 4 <= len(ko) <= 44:
         return False
-    _, fixed, miss = amounts.Source(text).fix(ko)
+    S = amounts.Source(text)
+    _, fixed, miss = S.fix(ko)
     if fixed or miss:
         return False
+    for m in amounts.KO.finditer(ko):      # 짧은 설명의 금액은 반올림한 값까지만(142억 ≠ 140억)
+        v, half = amounts.value(m)
+        if not any(abs(v - x) <= half * 1.001 + 1e-9 for x, _ in S.hard + S.soft):
+            return False
     left = amounts.KO.sub('', ko)
     def big(m):     # 100만 장 = 1 million, 10만 개 = 100,000
         n = float(m[1].replace(',', '')) * 1e4
@@ -108,7 +118,11 @@ def ko_ok(ko, text):
         return False
     token = r'(?<![\d.])\d+(?:,\d{3})*(?:\.\d+)?'
     nums = {n.replace(',', '') for n in re.findall(token, text)}
-    nums |= {str(n) for ws in WORDS for n, w in enumerate(ws, 1) if re.search(rf'\b{w}\b', text, re.I)}
+    for ws in WORDS:      # 조동사 may·'하나'가 아닌 one·둘째가 아닌 second(초)는 숫자가 아니다
+        for n, w in enumerate(ws, 1):
+            rx = rf'\b{w.capitalize()}\b' if w in MONTHS else (rf'(?i)\b{w}\b[\s-]+(?:\w+[\s-]+)?(?:quarter|half|year|generation|phase)' if w in ORDINALS else rf'(?i)\b{w}\b')
+            if re.search(rx, text):
+                nums.add(str(n))
     return all(n.replace(',', '') in nums for n in re.findall(token, left))
 
 
@@ -119,7 +133,9 @@ def clash(quotes, rx, kind):
         if not hit:
             continue
         pre = q[:hit.start()]
-        if re.search(r"\b(?:no|not(?! our (?:first|only))|never|no longer|don't|doesn't)\b.{0,60}\b(?:relationship|customer|supplier|partner|supply|sell|buy)\b", pre, re.I):
+        if re.search(r"\b(?:no|not(?! our (?:first|only))|never|no longer|don't|doesn't)\b(?:(?!,|;|\band\b|\bbut\b).){0,60}\b(?:relationship|customer|supplier|partner|supply|sell|buy)\b", pre, re.I):
+            return True
+        if re.match(r"[^,;.]{0,20}\b(?:is not|isn't|is no longer|are not|aren't)\s+(?!(?:just|only|our only|our first)\b)(?:an?\s+|our\s+)?(?:\w+\s+)?(?:customer|supplier|partner|competitor)\b", q[hit.end():], re.I):
             return True
         if re.search(r'\bwe\s+(?:buy|purchase|source)\b[^.]{0,60}\bfrom\s*$', pre, re.I) and kind == 'customer':
             return True
@@ -191,7 +207,7 @@ def pairs(db):
             xs.sort(key=lambda x: not x['mine'])     # 자기 콜에서 한 말 먼저
             same = [x for x in xs if x['rel'] == xs[0]['rel']]
             # 협력사는 넓은 말이라 고객·공급처·지분과 어긋나지 않는다. 고객 대 공급처처럼 정반대면 양쪽 확인으로 치지 않는다.
-            fit = same + [x for x in xs if x not in same and 'partner' in (x['rel'], xs[0]['rel'])]
+            fit = same + [x for x in xs if x not in same and 'partner' in (x['rel'], xs[0]['rel']) and 'rival' not in (x['rel'], xs[0]['rel'])]
             both = len({x['src'] for x in fit}) > 1
             top = next((x for x in fit if x['rel'] != 'partner'), fit[0])      # 더 또렷한 관계로 부른다
             res.setdefault(me, {})[other] = {'rel': top['rel'], 'conf': 'both' if both else 'said', 'said': fit}
@@ -269,6 +285,12 @@ def selftest():
     assert many['quote'].startswith('NVIDIA is') and many['more'] and many['ko']
     assert not ko_ok('장비 26대 공급', 'We shipped 2026 models') and not ko_ok('랙 3조 달러 공급', 'We supply racks')
     assert clash(['We buy GPUs from NVIDIA.'], tb['NVDA'], 'customer') and clash(['We do not have a commercial relationship with NVIDIA.'], tb['NVDA'], 'partner')
+    assert not clash(['We are not seeing any slowdown, and our largest customer NVIDIA keeps ordering.'], tb['NVDA'], 'customer')
+    assert clash(['NVIDIA is not a customer of ours.'], tb['NVDA'], 'customer')
+    assert not ko_ok('5월에 공급 계약', 'We may sign a supply deal with NVIDIA.') and ko_ok('5월에 공급 계약', 'In May we signed a supply deal.')
+    assert not ko_ok('142억 달러 자금 조달', 'We planned a $14 billion data center') and ko_ok('140억 달러 데이터센터', 'We planned a $14 billion data center')
+    ir = {'prepared': [{'role': 'Head of Investor Relations', 'loc': 'qa#2', 'text': 'NVIDIA asked about pricing.'}, {'role': 'Other', 'text': 'Is NVIDIA a win?'}, {'role': 'CEO', 'text': 'NVIDIA is a partner.'}]}
+    assert len(mentions('VRT', ir, tb)['NVDA']) == 1
     db = {}
     put(db, 'VRT', 'VRT-FY1', ci, ok, 't')
     assert pairs(db)['NVDA']['VRT']['rel'] == 'supplier' and pairs(db)['NVDA']['VRT']['conf'] == 'said'

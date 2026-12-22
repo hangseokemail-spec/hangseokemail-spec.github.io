@@ -30,6 +30,12 @@ def _dec(s):
     return len(s.split('.')[1]) if '.' in s else 0
 
 
+def value(m):
+    """KO가 잡은 금액 → (억 값, 반올림 폭)."""
+    jo, ek, man = m.group(1), m.group(2), m.group(3)
+    return (_f(jo) * 1e4 if jo else 0) + _f(ek) + (_f(man) / 1e4 if man else 0), 10 ** -_dec(ek) / 2 if not man else 5e-5
+
+
 def words(t):
     """말로 적은 수(seventeen point five · forty-six) → 숫자. 녹취가 숫자를 글자로 적는 곳이 있다."""
     def rep(m):
@@ -109,9 +115,7 @@ class Source:
         done, lost = [], []
 
         def rep(m):
-            jo, ek, man = m.group(1), m.group(2), m.group(3)
-            v = (_f(jo) * 1e4 if jo else 0) + _f(ek) + (_f(man) / 1e4 if man else 0)
-            half = 10 ** -_dec(ek) / 2 if not man else 5e-5
+            v, half = value(m)
             if not v or self.has(v, half):
                 return m.group(0)
             usd = re.match(SPAN + r'\s*달러', text[m.end():])
