@@ -328,7 +328,9 @@ def beat(text, phase):
     """작업실 화면 한 줄(공개 길 — 장 수만). 실패해도 그만."""
     try:
         body = json.dumps({'who': 'ca', 'phase': phase, 'project': '전략실 편지함', 'text': text}, ensure_ascii=False).encode()
-        urllib.request.urlopen(urllib.request.Request('https://seoks.app/api/workroom/beat', body, {'content-type': 'application/json'}), timeout=8).read()
+        # 12/22: 기본 Python-urllib 머리는 Cloudflare가 403(error code: 1010)으로 막아 이 줄이 화면에 안 떴다
+        urllib.request.urlopen(urllib.request.Request('https://seoks.app/api/workroom/beat', body, {
+            'content-type': 'application/json', 'User-Agent': 'Mozilla/5.0 (seoks-signal-watch)'}), timeout=8).read()
     except Exception:
         pass
 

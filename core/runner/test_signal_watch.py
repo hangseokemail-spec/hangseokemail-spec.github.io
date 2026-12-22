@@ -29,6 +29,11 @@ def main():
     at = lambda s: dt.datetime.fromisoformat(s + '+09:00')
     calls = []
     W.fire = lambda rid, tok, text, timeout=30: (calls.append(text), (200, {'claude_code_session_id': 's'}, None))[1]
+    sent, real = [], W.urllib.request.urlopen
+    W.urllib.request.urlopen = lambda r, timeout=0: sent.append(r) or __import__('io').BytesIO(b'{}')
+    W.beat('시험', 'done')
+    W.urllib.request.urlopen = real
+    ok(len(sent) == 1 and (sent[0].get_header('User-agent') or '').startswith('Mozilla/'), '작업실 한 줄은 Cloudflare에 막히지 않는 머리로 보냄')
     beats = []
     W.beat = lambda t, p: beats.append((p, t))
     os.environ['SIG_TOKEN_hq'] = os.environ['SIG_TOKEN_b'] = 'x'
