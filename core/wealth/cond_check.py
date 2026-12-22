@@ -404,7 +404,20 @@ def hand_why(x, F):
         return '지나친 때의 말이 따로 있음'
     if any(v.get('until') and str(v['until'])[:10] != str(x.get('until'))[:10] for k in (items, rel, lines) for v in leaves(k)):   # 조건의 기한이 먼저 끝나면 풀리지 않았는데 '풀렸습니다'가 나감(페이블 22차)
         return '조건의 기한과 장의 기한이 다름'
+    if not timed(x):   # 시각을 모르면 그 무렵 굳은 종가를 셀지 말지 어림하게 됨(12/23 아스트라 26차)
+        return '판단한 시각(시간대까지)이 없음 — confirmed_at을 적음'
+    if any(not (type(v.get('days', 1)) is int and v.get('days', 1) >= 1) for k in (items, rel, lines) for v in leaves(k)):
+        return '연속일이 1 이상의 정수가 아님'
     return UNREAD if unread(x, F) else None
+
+
+def timed(x):
+    """판단(다시 확인한 것이 있으면 그것)에 시각과 시간대가 모두 적혀 있나."""
+    try:
+        s = str(x.get('confirmed_at') or x.get('made') or '')
+        return 'T' in s and made_ts(x) is not None and dt.datetime.fromisoformat(s).tzinfo is not None
+    except ValueError:
+        return False
 
 
 READ_KEYS = ('id', 'made', 'confirmed_at', 'account', 'accounts', 'target', 'side', 'action', 'label', 'from_pct', 'to_pct', 'legs', 'say', 'basis', 'if_not', 'level',
@@ -416,12 +429,12 @@ def read_sig(x):
     return hashlib.sha256(json.dumps({k: x.get(k) for k in READ_KEYS}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:20]
 
 
-def to_read(trs, F, today):
+def to_read(trs, F):
     """코드가 낼 수 있는 모양인데 아직 안 읽은 산 장들. 모양이 깨진 장 하나가 회차 전체를 멈추지 않게 장마다 감쌈(12/23 페이블)."""
     out = []
     for x in trs:
         try:
-            if x.get('state') not in ('해제', '만료', '대체됨', '닫음') and isinstance(x.get('verify'), list) and x['verify'] and str(x.get('until') or '9') >= today and hand_why(x, F) == UNREAD:
+            if x.get('state') not in ('해제', '만료', '대체됨', '닫음') and isinstance(x.get('verify'), list) and x['verify'] and not expired(x, F) and hand_why(x, F) == UNREAD:
                 out.append(x)
         except Exception:  # noqa: BLE001 — 깨진 장은 '트리거잴수없음' 일감이 따로 맡음
             continue

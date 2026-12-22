@@ -1412,7 +1412,7 @@ def two_closes():
     ok(CC._pos(-1) is None and CC._pos(0) is None and CC._pos('3.5') == 3.5, '0 이하 종가는 빈 값')
     CC.HAND = True
     try:
-        for name, ch in (('묶음 약속', {'verify': [{'type': 'any', 'of': X['verify']}]}), ('대세 약속', {'verify': [*X['verify'], {'type': 'stance', 'is': [STANCE['direction']]}]}), ('발표 약속', {'verify': [*X['verify'], {'type': 'released', 'series': 'fred:PCEPILFE', 'period': '2026-11-01'}]}),
+        for name, ch in (('묶음 약속', {'verify': [{'type': 'any', 'of': X['verify']}]}), ('시각 없는 판단', {'made': '2026-12-21'}), ('시간대 없는 판단', {'made': '2026-12-21T10:00'}), ('빈칸으로 적은 시각', {'made': '2026-12-21 10:00+09:00'}), ('날짜만 다시 확인', {'confirmed_at': '2026-12-22'}), ('소수 연속일', {'verify': [{**X['verify'][0], 'days': 1.9}]}), ('대세 약속', {'verify': [*X['verify'], {'type': 'stance', 'is': [STANCE['direction']]}]}), ('발표 약속', {'verify': [*X['verify'], {'type': 'released', 'series': 'fred:PCEPILFE', 'period': '2026-11-01'}]}),
                          ('금리 약속', {'verify': [*X['verify'], {'type': 'ind', 'series': 'dgs10', 'op': '<', 'value': 5}]}), ('풀림의 다른 기한', {'release_verify': [{**X['release_verify'][0], 'until': '2026-12-26'}]})):
             y, t_, *_ = play({**X, **ch}, E(m + '08:50', 281, 281), live=281.0)
             ok(CC.hand_why({**X, **ch}, fz) and y['state'] != '발동' and '줄이자' not in t_, f'{name}: 협의체로 {y["state"]}')
@@ -1437,7 +1437,7 @@ def two_closes():
         ok(y['state'] == '대기' and y.get('hand_rel'), f'안 읽은 장은 말없이 닫지도 않음 {y["state"]}')
         ok(play(X, G_(T0, 301, 301), live=301.0)[0]['state'] == '해제', '읽은 장의 풀림은 닫힘')
         odd = [None, 'x', {'id': 'odd', 'verify': X['verify'], 'cond': 'x', 'state': '대기'}, {'id': 3, 'verify': 'x', 'cond': [], 'until': []}, {'id': 'o2', 'verify': [None, {'type': []}], 'say': 'x'}]
-        ok([z['id'] for z in CC.to_read([*odd, {**X, 'state': '대기'}], E(T0, 281, 281), '2026-12-24')] in (['t-two'], ['o2', 't-two']) and CC.hand_why(odd[2], E(T0, 281, 281)), '깨진 장 하나가 회차를 멈추지 않음')
+        ok([z['id'] for z in CC.to_read([*odd, {**X, 'state': '대기'}], E(T0, 281, 281))] in (['t-two'], ['o2', 't-two']) and CC.hand_why(odd[2], E(T0, 281, 281)), '깨진 장 하나가 회차를 멈추지 않음')
         with tempfile.TemporaryDirectory() as d_:
             os.makedirs(os.path.join(d_, 'wealth')); json.dump({'triggers': [{**X, 'by': '쓴이', 'state': '대기'}]}, open(os.path.join(d_, 'wealth', 'triggers.json'), 'w'))
             json.dump({'triggers': [{**X, 'state': '대기'}]}, open(os.path.join(d_, 'wealth', 'triggers.json'), 'w')); ok('비어' in TR.stamp(d_, 't-two', '다른 자리'), '쓴 쪽을 모르면 도장 없음')
