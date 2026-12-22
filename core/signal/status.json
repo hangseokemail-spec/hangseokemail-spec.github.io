@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T07:17:28+09:00",
+ "updated": "2026-12-23T08:04:21+09:00",
  "letters": {
-  "core/b/inbox/20261222-1250-오퍼스5.6-가-멈춤확인.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T12:48:03+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7NKVZan7Pe9qPTG1z"
-  },
   "core/b/inbox/20261222-1250-오퍼스5.6-라-멈춤확인.md": {
    "app": "b",
    "status": "deferred",
@@ -503,6 +497,13 @@
    "at": "2026-12-23T07:17:28+09:00",
    "not_before": "2026-12-24T00:04:00+09:00",
    "note": "일감 '할 때'"
+  },
+  "core/signal/hq/inbox/20261223-0805-finance-apps-금융기준과-맡는곳-맞추기.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-23T08:04:21+09:00",
+   "not_before": "2026-12-23T08:45:00+09:00",
+   "note": "발행 창"
   }
  }
 }
