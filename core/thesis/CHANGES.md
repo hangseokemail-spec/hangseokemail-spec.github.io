@@ -34,5 +34,6 @@
 | 2026-12-22 09:02 | core/wealth cond_check·trigger_watch | 네온 8차 — 풀림 기록(rel_log)이 항목 순서·화면용 release와 상관없이 남고, 지표는 그 값의 날짜 칸에, 미국 오후 발표 날짜 바로잡음, 판단한 날까지 52주 고점을 잴 만큼 읽음. 문은 닫은 채 |
 | 2026-12-22 10:50 | core/brief/tools/brief_select.py | 저녁 소화의 이웃 블로그 카드를 넣고 뽑았을 때의 결과를 slate shadow.pm_blog에 비교 기록으로만 남김. 공식 선정·얼림·지표는 그대로(1/22에 `PM_BLOG_FROM`으로 켬) |
 | 2026-12-22 12:14 | core/brief/tools/importance.py, core/runner/jobs.json(brain-imp·brain-recall), core/tools/watchdog.py·slot_audit.py | 채점 계산을 빠르게(같은 초과수익·시각·보도 색인을 되풀이하지 않음 — 옛 코드와 결과 같음 확인), 두 작업이 작은 자리에서도 돌게 mem_mb를 실측으로·맨 앞 차례·05:50 예비 칸, 정시 칸이 안 돌면 기록 한 줄과 편지. 점수 계산식·무게는 그대로라 평가에 미치는 몫 없음(12/22 판은 실측 I 0장이라 적용 실패로 셈) |
+| 2026-12-22 19:03 | core/wealth/cond_check.py·trigger_watch.py·push.py·alert_gate.py·book.py·wbase.py, core/radar/qa_api.py, wealth/book.js | 아스트라 6차·네온 8차 "아니오" 11건 고침(문은 닫은 채) — 풀림: 마지막 거래일도 그날 적어 둔 추정과 맞춤, 지표는 날짜별 실제 값만(앞날 값 안 빌림, 늦으면 기다림·비면 모름), 판단 전 빠진 일봉은 무시, 딱 −10% 오차, 분할은 그 종목만 모름. 보내기: 울린 뒤 지나침·되돌아옴이면 처음 글을 (다시) 안 보냄. '봤음'은 울림 번호로. 화면 입력 파일을 못 읽으면 지우지 않고 쉼. 린트 빈틈 다섯. 재생 시험 290 |
 
 남긴 것(1/13 안건 표로 — 「새 로직 한 달 평가 맡기」 스레드): B-04(scan_cards·scan_scout·comove 매일 강화 — 기억 강도가 바뀜), D-01·D-02·D-04, 고리 8개 '자료 없음'·L-mem-4·L-kr-4 자연어 대상(채점 불가).

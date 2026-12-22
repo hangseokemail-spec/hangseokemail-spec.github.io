@@ -228,18 +228,24 @@ def fire_stage(x, m, F):
 RULE_NOTE = '이 계좌는 주간 규칙을 주 마지막 거래일 종가로 따로 판정 — 며칠 뒤 주문표가 이 알림과 다를 수 있음'
 
 
+RULE_UNKNOWN = '계좌 파일을 못 읽어 주간 규칙 계좌인지 확인하지 못함 — 주간 규칙 계좌면 주문표가 이 알림과 다를 수 있음'
+
+
 def rule_accounts(L):
     """주간 규칙(포트 v2)대로 가는 계좌 이름들."""
-    d = B.load(os.path.join(L, 'wealth', 'db', 'accounts.json'), {})
-    return {str(a.get('id')) for a in (d.get('accounts') if isinstance(d, dict) and isinstance(d.get('accounts'), list) else []) if isinstance(a, dict) and a.get('rule')}
+    d = B.load(os.path.join(L, 'wealth', 'db', 'accounts.json'), None)
+    if not (isinstance(d, dict) and isinstance(d.get('accounts'), list)):
+        return None   # 못 읽음 — 안내 줄을 조용히 빼지 않고 '확인 못 함'으로
+    return {str(a.get('id')) for a in d['accounts'] if isinstance(a, dict) and a.get('rule')}
 
 
 def with_rule(rec, x, RULE_):
     """주간 규칙 계좌의 주중 알림에는 그 사실을 함께 적음(12/22 07:27 석스님 — 주중에도 바로 알림)."""
-    if set(CC.accounts_of(x)) & RULE_:
-        rec['push'] = f"{rec['push']} · {RULE_NOTE}"
+    note = RULE_UNKNOWN if RULE_ is None else RULE_NOTE if set(CC.accounts_of(x)) & RULE_ else ''
+    if note:
+        rec['push'] = f"{rec['push']} · {note}"
         if rec.get('tg'):
-            rec['tg'] = f"{rec['tg']}\n  {RULE_NOTE}"
+            rec['tg'] = f"{rec['tg']}\n  {note}"
     return rec
 
 
@@ -254,6 +260,11 @@ def see_release(x, F):
         x['rel_log'] = log
     else:
         x.pop('rel_log', None)
+
+
+def moved(x):
+    """'하라'로 울렸는데 지금은 선을 지나쳐 판단이 따로 적은 말(쉬어라 등)을 해야 하나 — 처음 글을 (다시) 보내면 안 됨."""
+    return bool(rest_at(x, x.get('stage')) and not x.get('fired_say'))
 
 
 def do_of(x, st):
@@ -285,8 +296,8 @@ VOLATILE = ('checks', 'measure', 'distance', 'checked', 'stage', 'say_now', 'nea
 
 
 def _stable(trs):
-    """시세 따라 늘 바뀌는 칸을 뺀 모양 — 이것만 같으면 15분 안엔 다시 쓰지 않음."""
-    return _key([{k: v for k, v in x.items() if k not in VOLATILE} if isinstance(x, dict) else x for x in trs])
+    """시세 따라 늘 바뀌는 칸을 뺀 모양 — 이것만 같으면 15분 안엔 다시 쓰지 않음. 울린 것의 단계(지나침·되돌아옴)는 보내는 쪽이 보므로 바로 씀."""
+    return _key([{k: v for k, v in x.items() if k not in VOLATILE or k == 'stage' and x.get('state') == '발동'} if isinstance(x, dict) else x for x in trs])
 
 
 WRITE_EVERY_MIN = 15
@@ -376,12 +387,12 @@ def check(cond, target, q):
             m = T.sma(cl, n)
             if not m:
                 return None, ''
-            g = ((px or cl[-1]) / m - 1) * 100
+            g = CC._pct(px or cl[-1], m)
             return cmp(cond.get('op', '>='), g, float(cond['value'])), f'{n}일선 {g:+.1f}%'
         if ty == 'from_high':
             if len(cl) < 20:
                 return None, ''
-            dd = ((px or cl[-1]) / max(cl[-252:]) - 1) * 100
+            dd = CC._pct(px or cl[-1], max(cl[-252:]))
             return dd <= -abs(float(cond['value'])), f'고점 대비 {dd:.1f}%'
         if ty == 'eps_cut':
             v = q['eps'].get(target)
@@ -1114,6 +1125,11 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                         st2, d2, m = fire_stage(x, m, F) or ('past', 0.0, m)   # 글의 숫자도 단계를 정한 그 값으로
                     x['stage'], x['say_now'] = ('past', x['fired_say']) if x.get('fired_say') else (st2, say_of(x, m, st2, d2))
                     x['checked'] = B.stamp(t)
+                    if moved(x) and LOG_ is not None and x.get('fire_id') not in SENT and not B.acked(x, ack):   # 휴대폰에 나가기도 전에 선을 지나쳐 할 말이 달라짐 — 옛 글은 거두고 다음 회차에 지금 말로 다시 울림
+                        x['state'] = '대기'
+                        for k in ('fire_id', 'fire_group', 'fire_sig', 'hold_sig', 'repeated', 'verified', 'acked'):
+                            x.pop(k, None)
+                        continue
             if set(CC.accounts_of(x)) & STALE_:   # 아스트라 2차 1: 발동 뒤 포트가 바뀌어도 다시 알림에 '먼저 확인'
                 x['port_stale'] = PORT_NOTE
             else:
