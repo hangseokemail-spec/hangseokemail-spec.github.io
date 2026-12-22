@@ -145,6 +145,12 @@ def load_cards():
     if led:
         if REH or 'rehearsal' in str(src or ''):  # 시험 모드 소화물은 digest/rehearsal/<판>/ (RUN-front 0절 — 없으면 day/). --date를 주면 REH가 꺼지므로 --src로도 판정
             paths += [os.path.join(led, 'digest', 'rehearsal', ED, f'{x}.json') for x in ('am', 'pm')]
+        # 12/23 의미 쓰기: slate가 지난 며칠 카드도 자리에 넣는다('선점 구제') — 지난 5일 카드를 앞에 둔다(같은 id면 뒤의 오늘 카드가 이긴다)
+        try:
+            d0 = dt.date.fromisoformat(str(ED)[:10])
+            paths[0:0] = [os.path.join(led, 'digest', 'day', (d0 - dt.timedelta(days=n)).isoformat(), f'{x}.json') for n in range(5, 0, -1) for x in ('am', 'pm')]
+        except ValueError:
+            pass
         paths += [os.path.join(led, 'digest', 'day', ED, f'{x}.json') for x in ('am', 'pm')]
     paths.append(os.path.join(ROOT, 'core', 'brief', 'asks', f'{ED}.json'))   # 석스님 지정 꼭지 카드(숫자 전부 — 소화 장부는 3개까지만 남김)라 맨 뒤(같은 id면 이긴다)
     out = []
