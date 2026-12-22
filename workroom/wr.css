@@ -164,7 +164,7 @@ button,input,select{font:inherit;color:inherit}
 @media (max-width:900px),(max-aspect-ratio:1/1){
   html,body{overflow:auto}
   #app{position:static;display:flex;flex-direction:column;min-height:100%}
-  .top{flex-wrap:wrap;height:auto;position:sticky;top:0;z-index:30;background:var(--bg)}.tabs{order:3;flex-basis:100%;overflow-x:auto}
+  .top{flex-wrap:wrap;height:auto;position:sticky;top:0;z-index:30;background:var(--bg);margin-top:calc(-1*max(6px,env(safe-area-inset-top)));padding-top:max(6px,env(safe-area-inset-top))}.tabs{order:3;flex-basis:100%;overflow-x:auto}
   .main{display:flex;flex-direction:column}
   .mapbox{width:100%;height:auto;max-width:none;order:-1;aspect-ratio:932/980!important}
   .col{display:grid;grid-template-columns:1fr 1fr}
