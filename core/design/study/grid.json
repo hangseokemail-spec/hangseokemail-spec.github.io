@@ -56,7 +56,8 @@
   "first": "a2-verdict-title",
   "also": [
    "a3-period-strip",
-   "a1-answer-row"
+   "a1-answer-row",
+   "b6-decision-sheet"
   ],
   "never": "틀릴 조건 없이 숫자만 크게 두지 않는다. 정하려면 기준이 있어야 한다"
  },
@@ -77,7 +78,8 @@
   "first": "a3-period-strip",
   "also": [
    "a3-side-bell",
-   "a2-direct-label"
+   "a2-direct-label",
+   "b3-forecast-wedge"
   ],
   "never": "기간 단추에 이름만 적지 않는다. 열 번 눌러야 아는 것을 안 누르고 알게 한다"
  },
@@ -103,14 +105,18 @@
    "a1-date-ledger",
    "c4-pick-friend-gate",
    "d1-number-rail",
-   "d2-six-unit-front"
+   "d2-six-unit-front",
+   "b6-decision-sheet",
+   "b3-title-beside-ledger"
   ],
   "never": "되돌릴 수 있는 일에 확인 창을 띄우지 않는다. 누름이 한 번씩 늘어난다"
  },
  "decide×text": {
   "first": "a4-specimen-rows",
   "also": [
-   "a2-verdict-title"
+   "a2-verdict-title",
+   "b6-both-sides",
+   "b6-evidence-tag"
   ],
   "never": "모양을 고르는 일을 표로 보여 주지 않는다. 차이는 숫자가 아니라 눈에 있다"
  },
@@ -133,13 +139,16 @@
  },
  "explore×part": {
   "first": "a3-heat-map",
-  "also": [],
+  "also": [
+   "b5-zoom-wedge"
+  ],
   "never": "칸의 크기를 모두 같게 만들지 않는다. 넓이가 값이라는 것이 이 그림을 쓰는 까닭이다"
  },
  "explore×relation": {
   "first": "a5-moon-words",
   "also": [
-   "a5-ghost-paths"
+   "a5-ghost-paths",
+   "b5-grow-one-map"
   ],
   "never": "슬라이더를 그림 아래에 따로 달지 않는다. 그림을 직접 끌 수 있으면 그쪽이 먼저다"
  },
@@ -217,7 +226,8 @@
  "report×process": {
   "first": "a3-profit-bridge",
   "also": [
-   "a1-twotone-rule"
+   "a1-twotone-rule",
+   "b3-standing-agenda"
   ],
   "never": "단계가 열을 넘는 계단을 그리지 않는다. 어디서 크게 깎였는지가 안 보인다"
  },
@@ -258,7 +268,8 @@
  "teach×range": {
   "first": "a5-bet-again",
   "also": [
-   "a5-ghost-paths"
+   "a5-ghost-paths",
+   "b6-evidence-tag"
   ],
   "never": "결과를 꾸미거나 '아깝다' 같은 말을 넣지 않는다. 도박 기계가 된다"
  },
@@ -300,7 +311,8 @@
  "persuade×list": {
   "first": "a4-syllable-spine",
   "also": [
-   "a1-twotone-rule"
+   "a1-twotone-rule",
+   "b3-worry-number-meaning"
   ],
   "never": "근거를 셋으로 맞추지 않는다. 있는 만큼만 쓴다"
  },
@@ -311,13 +323,17 @@
    "a2-share-band",
    "d2-headline-in-the-gap",
    "d1-pedestal",
-   "d1-frame-ghost"
+   "d1-frame-ghost",
+   "b6-size-is-value",
+   "b1-two-numbers"
   ],
   "never": "네 글자가 넘는 낱말을 도형으로 메우지 않는다. 멀리서 못 읽는다"
  },
  "stage×part": {
   "first": "a2-share-band",
-  "also": [],
+  "also": [
+   "b6-hundred-coins"
+  ],
   "never": "가장 작은 몫이 4% 아래인 띠를 무대에 올리지 않는다. 숫자가 들어가지 않는다"
  },
  "stage×image": {
@@ -481,7 +497,8 @@
  "stage×process": {
   "first": "c4-title-is-puzzle",
   "also": [
-   "c1-back-to-goal"
+   "c1-back-to-goal",
+   "b5-grow-one-map"
   ],
   "never": "놀기 전에 설명 창 여러 장. 오목은 돌을 놓기까지 다섯 번 눌러야 했다(omok-p3-b)"
  },
@@ -548,5 +565,115 @@
   "first": "d3-first-word",
   "also": [],
   "never": "첫 글자 한 음절만 키우지 않는다. 한글에서는 뜻 없는 음절이 커진다"
+ },
+ "persuade×part": {
+  "first": "b6-hundred-coins",
+  "also": [],
+  "never": "소수점이 중요한 비율을 낱개로 세지 않는다"
+ },
+ "persuade×trend": {
+  "first": "b4-growing-axis",
+  "also": [],
+  "never": "세로축을 장마다 바꾸지 않는다. 견주기가 거짓이 된다"
+ },
+ "persuade×relation": {
+  "first": "b1-held-frame",
+  "also": [],
+  "never": "바뀌는 윗줄이 답이 아니면 세 장을 넘기지 않는다"
+ },
+ "persuade×rank": {
+  "first": "b3-banded-rank",
+  "also": [],
+  "never": "가장 큰 걱정을 회색으로 죽이지 않는다. 가장 큰 것 하나만 색"
+ },
+ "decide×part": {
+  "first": "b3-bridge-with-units",
+  "also": [],
+  "never": "회사 값, 보도 값, 계산 값을 같은 막대로 섞어 놓고 밝히지 않는 일을 하지 않는다"
+ },
+ "decide×process": {
+  "first": "b2-rising-steps",
+  "also": [],
+  "never": "순서가 바뀌어도 되는 일을 계단으로 그리지 않는다"
+ },
+ "report×range": {
+  "first": "b3-forecast-wedge",
+  "also": [],
+  "never": "전망의 가정을 적을 자리가 없으면 쓰지 않는다"
+ },
+ "report×text": {
+  "first": "b2-one-sentence",
+  "also": [],
+  "never": "보고에서 문장 장을 두 장 잇지 않는다. 화제를 돌리는 한 번만(실적-report 4쪽)"
+ },
+ "read×compare": {
+  "first": "b6-both-sides",
+  "also": [
+   "b2-ledger-arrows"
+  ],
+  "never": "어긋나는 결과를 각주로 내리지 않는다"
+ },
+ "read×range": {
+  "first": "b6-evidence-tag",
+  "also": [],
+  "never": "가설과 잰 값을 같은 말투로 쓰지 않는다"
+ },
+ "read×one": {
+  "first": "b3-bars-on-table",
+  "also": [],
+  "never": "효과 크기 같은 낯선 숫자를 풀이 없이 크게 쓰지 않는다(수면-read 2쪽은 곁풀이를 달았다)"
+ },
+ "read×part": {
+  "first": "b3-bridge-with-units",
+  "also": [
+   "b5-zoom-wedge"
+  ],
+  "never": "끝값을 더해 100이 안 되는 범위를 쌓은 막대로 그리지 않는다"
+ },
+ "read×process": {
+  "first": "b5-zoom-wedge",
+  "also": [
+   "b1-equals-chain"
+  ],
+  "never": "순서를 화살표 꼴 셋으로 줄이지 않는다"
+ },
+ "read×relation": {
+  "first": "b5-grow-one-map",
+  "also": [],
+  "never": "자라는 그림은 마지막 장만 쓴다. 혼자 읽을 때 앞 장은 되풀이다"
+ },
+ "teach×list": {
+  "first": "b3-standing-agenda",
+  "also": [],
+  "never": "갈래가 셋 이하면 차례를 되풀이하지 않는다"
+ },
+ "_비움": {
+  "glance×relation": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
+  "glance×place": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
+  "glance×range": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
+  "glance×image": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
+  "decide×relation": "근거 없음: 보고에서 구조 그림을 쓴 원본과 시안을 보지 못했다",
+  "decide×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
+  "explore×one": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
+  "explore×compare": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
+  "explore×rank": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
+  "explore×process": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
+  "explore×text": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
+  "read×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
+  "read×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
+  "report×relation": "근거 없음: 보고에서 구조 그림을 쓴 원본과 시안을 보지 못했다",
+  "report×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
+  "report×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
+  "teach×rank": "근거 없음: 순위를 본 것은 보고와 읽는 자료, 설명회 한 장뿐이다",
+  "teach×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
+  "teach×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
+  "persuade×range": "근거 없음: 범위와 불확실성은 읽는 자료와 결정 자료에서만 다뤘다. 무대에서는 말로 했다",
+  "persuade×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
+  "stage×rank": "근거 없음: 순위를 본 것은 보고와 읽는 자료, 설명회 한 장뿐이다",
+  "stage×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
+  "stage×range": "근거 없음: 범위와 불확실성은 읽는 자료와 결정 자료에서만 다뤘다. 무대에서는 말로 했다",
+  "stage×list": "무대와 설득 자리에서 목록은 읽히지 않는다. 찾게 할 번호 아홉 개까지만 써 봤다(버스-persuade 9장)",
+  "play×trend": "발표 자료는 놀면서 만지는 물건이 아니다. 청중에게 먼저 시켜 보는 한 장은 teach×text의 b5-try-first가 맡는다",
+  "play×text": "발표 자료는 놀면서 만지는 물건이 아니다. 청중에게 먼저 시켜 보는 한 장은 teach×text의 b5-try-first가 맡는다"
  }
 }

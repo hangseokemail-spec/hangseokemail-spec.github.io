@@ -65,6 +65,7 @@ for f in sorted(ROOT.glob('elements/*/card.json')):
     it = {k: d.get(k) or '' for k in ('name', 'field', 'use', 'avoid', 'site', 'url', 'why', 'first', 'again', 'measured')}
     it.update(id=b.name, sit=[s for s in d.get('sit', []) if s in SIT], con=[c for c in d.get('con', []) if c in CON],
               seen=bool(d.get('seen')), vals=[[k, v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)] for k, v in d.get('values', {}).items()])
+    it['name'] = re.sub(r'\s*\(벗어나는 순서 \d+\)$', '', it['name'])
     slides = pics(b.glob('demo-*.jpg'))
     if (b / 'demo.html').is_file():
         it['live'] = rel(b / 'demo.html')
@@ -82,7 +83,7 @@ names = {i['id']: i['name'] for i in items}
 
 for kind in ('app', 'ppt', 'game'):
     for b in sorted((ROOT / 'specimens' / kind).glob('*')):
-        if not b.is_dir():
+        if not b.is_dir() or b.name[0] in '._':
             continue
         n = json.loads((b / 'note.json').read_text()) if (b / 'note.json').is_file() else {}
         # 한 폴더에 1.html, 2.html처럼 시안이 여럿이면 하나씩 따로 올린다
@@ -153,7 +154,7 @@ button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-alig
 #fld button{flex:1 1 auto;height:46px;color:var(--mid);text-align:center;font-weight:500;border-bottom:4px solid transparent;white-space:nowrap}
 #fld button b{font-weight:500;font-variant-numeric:tabular-nums}
 #fld [aria-pressed=true]{color:var(--ink);font-weight:800;border-color:var(--ink)}
-#map{display:grid;grid-template-columns:68px repeat(9,44px);grid-auto-rows:44px}
+#map{display:grid;grid-template-columns:68px repeat(9,44px);grid-auto-rows:48px}
 #map button{display:grid;place-items:center;font-variant-numeric:tabular-nums}
 #map .c{font-weight:600}
 #map .r{place-items:center start;white-space:nowrap}
@@ -181,13 +182,14 @@ button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-alig
 .say{position:absolute;font-size:22px;line-height:1.4;font-weight:600}
 #shelf{position:absolute;left:0;bottom:0;width:830px;height:229px;display:flex;align-items:flex-end;gap:2px;border-bottom:3px solid var(--ink)}
 .bk{height:212px;flex:none;display:flex;min-width:50px;position:relative;transition:height .1s var(--ez)}
-.bk .sp{height:100%;display:flex;flex-direction:column;min-width:50px;flex:none}
-.bk .t{flex:1;min-height:0;writing-mode:vertical-rl;text-orientation:mixed;padding:9px 6px 6px;line-height:21px;font-weight:700;margin:0 auto;letter-spacing:-.01em}
+.bk .sp{height:100%;display:block;position:relative;min-width:50px;flex:none;overflow:hidden}
+.bk .t{display:block;height:180px;width:max-content;writing-mode:vertical-rl;text-orientation:mixed;padding:9px 6px 6px;line-height:21px;font-weight:700;margin:0 auto;letter-spacing:-.01em}
 .bk .t i{font-style:normal;font-weight:400;display:block}
 .bk .t u{text-decoration:none;text-combine-upright:all;-webkit-text-combine:horizontal}
-.bk .f{height:32px;line-height:32px;text-align:center;font-weight:600;padding:0 6px;white-space:nowrap}
+.bk .f{position:absolute;left:0;right:0;bottom:0;height:32px;line-height:32px;text-align:center;font-weight:600;padding:0 6px;white-space:nowrap}
 .bk .cv{flex:1;min-width:0;background-size:cover;background-position:0 0}
 .bk.on{height:226px}
+.bk.on .t{margin-top:14px}
 .bk.on:after{content:"";position:absolute;inset:0 0 auto 0;height:7px;background:var(--on)}
 .near{writing-mode:vertical-rl;height:212px;width:44px;flex:none;line-height:44px;color:var(--mid);text-align:center;white-space:nowrap}
 #more{height:212px;width:58px;flex:none;margin-left:auto;display:grid;place-content:center;text-align:center;font-weight:700;line-height:1.35;border:1px solid var(--ink)}
@@ -208,6 +210,7 @@ button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-alig
 #vals{height:858px;overflow:hidden;padding-top:10px}
 #vals dl{border-bottom:1px solid var(--line);padding:7px 0 8px}
 #vals dl:last-child{border:0}
+#vals .sw{white-space:nowrap}
 #vals dt{font-weight:800}
 #vals dd i{display:inline-block;width:15px;height:15px;margin-right:4px;vertical-align:-2px;border:1px solid #14181b55}
 #pg{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;gap:10px}
@@ -241,7 +244,7 @@ button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-alig
 const $=s=>document.querySelector(s),D=JSON.parse($('#data').textContent),A=D.items,G=D.grid,BY=Object.fromEntries(A.map(i=>[i.id,i]));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SIT={glance:['훑기','매일 몇 초 훑는 사람에게'],decide:['결정','하나를 정하려는 사람에게'],explore:['탐색','궁금해서 파고드는 사람에게'],read:['읽기','혼자 읽는 사람에게'],report:['보고','이미 아는 회의 참석자에게'],teach:['설명','처음 듣는 사람에게'],persuade:['설득','마음을 움직이고 싶은 사람에게'],stage:['무대','멀리서 보는 사람에게'],play:['놀이','놀면서 만지는 사람에게']};
-const CON={one:['숫자 하나','숫자 하나를'],compare:['비교','둘 이상의 차이를'],trend:['변화','시간에 따른 변화를'],rank:['순위','순위를'],part:['비중','전체 속 비중을'],process:['과정','순서와 과정을'],relation:['관계','관계와 구조를'],place:['위치','위치와 지도를'],range:['범위','확률과 범위를'],list:['목록','목록과 상태를'],text:['긴 글','긴 글을'],image:['사진','사진과 물건을'],spec:['완성본','같은 내용으로 끝까지 만든 완성본을']};
+const CON={one:['숫자','숫자 하나를'],compare:['비교','둘 이상의 차이를'],trend:['변화','시간에 따른 변화를'],rank:['순위','순위를'],part:['비중','전체 속 비중을'],process:['과정','순서와 과정을'],relation:['관계','관계와 구조를'],place:['위치','위치와 지도를'],range:['범위','확률과 범위를'],list:['목록','목록과 상태를'],text:['긴 글','긴 글을'],image:['사진','사진과 물건을'],spec:['완성본','같은 내용으로 끝까지 만든 완성본을']};
 const FLD={all:'전체',app:'앱',ppt:'발표',game:'게임',mag:'잡지'};
 const S={sit:'glance',con:'one',f:'all',id:null,page:0,big:false,sl:0};
 const inF=(i,f=S.f)=>f=='all'||i.field==f;
@@ -270,7 +273,7 @@ function slides(box,i,W,H,big){const P=i.pics,n=P.length,p=P[Math.min(S.sl,n-1)]
   (!big&&n<2&&H-s.h>70?`<p class="say" style="${px(0,s.h+14,W,H-s.h-14)}">${esc(i.use)}</p>`:'')}
 const frame=(i,w)=>`<iframe title="${esc(i.name)}" src="${i.live}" style="transform:scale(${w/1366})"></iframe>`;
 const vert=s=>esc(s).replace(/\d+/g,m=>m.length<3?`<u>${m}</u>`:m);
-const spine=i=>{const m=i.name.match(/^(.*?)(?: — | \((?=벗))(.*?)\)?$/);return`<span class="sp" style="background:${i.c[0]};color:${i.c[1]}"><span class="t">${m?vert(m[1])+`<i>${vert(m[2])}</i>`:vert(i.name)}</span><span class="f" style="background:${i.c[2]};color:${i.c[3]}">${i.spec?'완성':FLD[i.field]||'모두'}</span></span>`};
+const spine=i=>{const m=i.name.match(/^(.*?)(?: —)(.*)$/);return`<span class="sp" style="background:${i.c[0]};color:${i.c[1]}"><span class="t">${m?vert(m[1])+`<i>${vert(m[2])}</i>`:vert(i.name)}</span><span class="f" style="background:${i.c[2]};color:${i.c[3]}">${i.spec?'완성':FLD[i.field]||'모두'}</span></span>`};
 let pages=[[]];
 function shelf(keep){const el=$('#shelf'),L=list(S.sit,S.con),W=830;
  // 몇 장 안 되면 같은 상황의 다른 디자인을 이어 꽂는다
@@ -308,7 +311,7 @@ function draw(what){const i=BY[S.id],n=list(S.sit,S.con).length;
  history.replaceState(null,'','#'+[S.sit||'-',S.con||'-',S.f,S.id].map(encodeURIComponent).join('/')+(S.big?'/크게':''))}
 function choose(s,c,f=S.f){const L=list(s,c,f);if(!L.length)return false;S.sit=s;S.con=c;S.f=f;S.id=L[0].id;S.sl=0;draw();return true}
 // 크게 보기
-const swatch=s=>esc(s).replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|rgba?\([\d., %]+\)/g,m=>`<i style="background:${m}"></i>${m}`);
+const swatch=s=>esc(s).replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|rgba?\([\d., %]+\)/g,m=>`<span class="sw"><i style="background:${m}"></i>${m}</span>`);
 let vp=[],vi=0;
 function valPage(k){vi=k;$('#vals').innerHTML=vp[k]||'';const i=BY[S.id];
  $('#pg').innerHTML=(vp.length>1?`<button data-v="${(k+1)%vp.length}">${k+1<vp.length?'이어서 보기':'처음으로'} ${k+1}/${vp.length}</button>`:'')+`<button class="go" id="copy">${i.spec?'이름':'값'} 복사하기</button>`}
@@ -321,7 +324,7 @@ function open(from){const i=BY[S.id];S.big=true;$('#big').classList.add('open');
  const len=[...L.map(x=>x[1].length),src[1].length+45],W=len.map(x=>Math.max(x,46)**.8);
  $('#under').innerHTML=L.map((x,k)=>`<section style="flex:${W[k]} 1 0"><h3>${x[0]}</h3><p>${esc(x[1])}</p></section>`).join('')+
   `<section style="flex:${W[2]} 1 0;min-width:190px"><h3>${src[0]}</h3><p>${esc(src[1])}</p>${!i.spec&&/^https?:/.test(i.url)?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">원본 보기</a><br>`:''}${link}</section>`;
- const R=[...i.vals,...(i.spec?[]:[['왜 통하나',i.why],['첫 1초',i.first],['다시 찾는 이유',i.again],['잰 것과 어림한 것',i.measured]])].filter(x=>x[1]).map(x=>`<dl><dt>${esc(x[0])}</dt><dd>${swatch(x[1])}</dd></dl>`);
+ const R=[...i.vals,...(i.spec?[]:[['왜 통하나',i.why],['첫 1초',i.first],['다시 찾는 이유',i.again],['잰 것과 어림한 것',i.measured]])].filter(x=>x[1]).map(x=>`<dl><dt>${esc(x[0])}</dt><dd${/(shadow|gradient|bezier)\(/.test(x[1])?' data-textfit="off"':''}>${swatch(x[1])}</dd></dl>`);
  if(i.els&&i.els.length)R.unshift(`<dl><dt>여기에 쓴 디자인</dt><dd>${i.els.map(e=>`<button class="lnk" data-go="${e}">${esc(BY[e].name)}</button>`).join('')}</dd></dl>`);
  const v=$('#vals');vp=[];v.innerHTML='';let cur='';
  for(const r of R){v.innerHTML=cur+r;if(cur&&v.scrollHeight>v.clientHeight){vp.push(cur);cur=r}else cur+=r}vp.push(cur);valPage(0);
