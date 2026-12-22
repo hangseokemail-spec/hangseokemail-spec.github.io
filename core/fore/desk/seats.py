@@ -289,8 +289,42 @@ def asks(w, asof):
         if i not in ASK:
             continue
         lv, now = E.level(w, q), w.px[q['s']][-1]; by, _ = E.numeric(w, q, E.sessions(asof, due)); w.forget(); far = '' if q['kind'].startswith('end') and not q.get('k') or lv is None or lv == now else f' (지금 값에서 {lv - now:+.2f}%p)' if q['s'] in E.odds.DIFF else f' (지금 값에서 {(lv / now - 1) * 100:+.1f}%)'
-        out.append({'id': i, 'title': E.text(q['title'], q, lv, now, due) + far, 'base': round(by['climo'], 3)})
+        out.append({'id': i, 'title': E.text(q['title'], q, lv, now, due) + far, 'base': round(by['climo'], 3), **({'move': round((lv / now - 1) * 100, 2)} if far and q['s'] not in E.odds.DIFF else {})})
     return sorted(out, key=lambda x: ASK.index(x['id']))
+
+
+def code_yetgil(data, qs):
+    """옛길의 규칙 그대로: 닮은 다섯 가운데 그 일이 일어난 몫과 과거 비율의 한가운데. S&P 500의 물음에만 답한다."""
+    R, o = next(iter(data.values())), {}; pc = lambda r, k: float(r[k].rstrip('%'))  # noqa: E731
+    for q in qs:
+        n, h = q['id'].split('.'); k = {'1w': '1주', '1m': '1개월', '3m': '3개월', '6m': '6개월'}.get(h); m = q.get('move')
+        f = {'spx_up': lambda r: pc(r, k + ' 뒤') > 0, 'spx_big_dn': lambda r: pc(r, k + ' 뒤') < m, 'spx_newlow': lambda r: pc(r, k + ' 안 가장 깊은 하락') <= m, 'spx_dd10': lambda r: pc(r, k + ' 안 가장 깊은 하락') <= m}.get(n)
+        if f:
+            o[q['id']] = round((float(np.mean([f(r) for r in R])) + q['base']) / 2, 3)
+    return o
+
+
+def code_wolgeup(data, qs):
+    """월급날의 규칙 그대로: 실업수당 물음은 자리별 과거, 시장 물음은 자리별 과거와 전체 과거의 한가운데."""
+    x = (data.get('위의 4주 평균') or {}).get('3년 중 위치')
+    if x is None:
+        return {}
+    c = next(k for t, k in ((10, '10 아래'), (30, '10~30'), (70, '30~70'), (90, '70~90'), (101, '90 위')) if x < t or t == 101); m = MARKET.get(c, MARKET['10~90']); o = {f'ic{i}': v for i, v in enumerate(CLAIMS[c])}
+    return {**o, **{q['id']: round((dict(zip(FEW['wolgeup'], m))[q['id']] + q['base']) / 2, 3) for q in qs if q['id'] in FEW['wolgeup']}}
+
+
+CODE = {'yetgil': code_yetgil, 'wolgeup': code_wolgeup}      # 문제지의 규칙이 코드로 할 수 있는 셈인 자리. 기자가 아니라 기준 예보자다
+
+
+def coded(w, asof):
+    """기준 예보자들의 답 {자리: {물음.기한: 확률}}. 자료가 없는 자리는 빠진다."""
+    qs, out = asks(w, asof), {}
+    for s, f in CODE.items():
+        try:
+            out[s] = f(build(s, w, asof), qs)
+        except (OSError, KeyError, ValueError, IndexError, TypeError, StopIteration) as e:
+            print('기준 예보자', s, '빠짐:', repr(e)[:120], file=sys.stderr)
+    return out
 
 
 def paper(seat, data, qs):
@@ -339,7 +373,7 @@ def grade(folder):
             if s == 'gwangjang':      # 글의 방향을 읽어야 답할 수 있는 물음만. 크게 움직이나(.jump)는 말이 늘었는지만 보는 규칙이라 뺀다
                 a, b, c = ({q: v for q, v in x.items() if not q.endswith('.jump')} for x in (a, b, c))
             base = {q['id']: q['base'] for q in Q['market'] + Q['own'].get(s, [])}; near = {t: x for t, x in M.items() if t != s and sum(M[s][q] is not None and x[q] is not None for q in x) >= ruler.MIN_SHARED}
-            out[s] = {'이름': SEATS[s][0], **ruler.entry_exam(a, b, c, near, base, flipped=bool(F[s]) or SEATS[s][5] in ('fake', 'mirror'), days=1)}
+            out[s] = {'이름': SEATS[s][0], **ruler.entry_exam(a, b, c, near, base, flipped=bool(F[s]) or SEATS[s][5] in ('fake', 'mirror'), days=1, rule={q['id']: Q.get('code', {})[s].get(q['id'], q['base']) for q in Q['market'] + Q['own'].get(s, []) if s not in FEW or q['id'] in FEW[s] or q in Q['own'].get(s, [])} if s in Q.get('code', {}) else None)}
     return out
 
 
@@ -347,7 +381,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('cmd', choices=['paper', 'grade']); ap.add_argument('--asof'); ap.add_argument('--out', default='.'); ap.add_argument('--dir', default='.'); a = ap.parse_args()
     if a.cmd == 'grade':
         r = grade(a.dir); print(json.dumps(r, ensure_ascii=False, indent=1)); return
-    w = E.world(a.asof); asof = a.asof or str(w.d[-1]); qs = asks(w, asof); E.jsave(os.path.join(a.out, 'asks.json'), {'market': qs, 'own': {s: own(s, asof) for s in SEATS}})
+    w = E.world(a.asof); asof = a.asof or str(w.d[-1]); qs = asks(w, asof); E.jsave(os.path.join(a.out, 'asks.json'), {'code': coded(w, asof), 'market': qs, 'own': {s: own(s, asof) for s in SEATS}})
     for s, v in SEATS.items():
         # 날짜로 바꿔치기할 때는 1년 전 앞뒤 석 달 가운데 S&P 500이 200일선에서 가장 멀리 있던 날을 쓴다(눈으로 고르지 않으려고)
         x = w.px['^GSPC']; m = np.array([np.nan] * 200 + [abs(x[i] / np.mean(x[i - 199:i + 1]) - 1) for i in range(200, len(x))]); lo, hi = (np.datetime64(asof) - np.timedelta64(n, 'D') for n in (456, 274))

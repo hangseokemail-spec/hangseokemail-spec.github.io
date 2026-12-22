@@ -258,7 +258,7 @@ def settle(w, today):
             hit, at, val = settle_one(it, w, today)
             if hit is not None:
                 new.append({'id': it['id'], 'q': it['q'], 'h': it['h'], 'fam': it['fam'], 'group': it.get('group', it['q']), 'issued': iss['asof'], 'due': it['due'], 'at': at, 'value': val, 'hit': hit,
-                            'p': it['p'], 'base': it.get('base'), 'by': it['by']})
+                            'p': it['p'], 'base': it.get('base'), 'by': it['by'], **({'code': it['code']} if it.get('code') else {})})
     if new:
         with open(os.path.join(HERE, 'settled.jsonl'), 'a', encoding='utf-8') as f:
             f.writelines(json.dumps(x, ensure_ascii=False) + '\n' for x in new)
@@ -411,13 +411,22 @@ def issue(w, today, extra=None):
         it = {**{k: v for k, v in e.items() if k != 'market'}, 'id': f'{asof}/{e["id"]}', 'q': e['id'], 'fam': 'event', 'base': e.get('base'),
               **seat(e['id'], {'market': e['market']} if e.get('market') is not None else {}, 'event')}
         it['score'], it['parts'] = attention(it); items.append(it)
-    order(items)
+    order(items); coded(w, asof, items)
     sec = sectors(w, asof, extra, wt)
     doc = {'version': VERSION, 'asof': asof, 'made': dt.datetime.now(KST).isoformat(timespec='seconds'), 'kind': extra.get('kind', '정기'), 'weights': wt, 'items': sorted(fill(items, items), key=lambda x: -x['score']),
            'sectors': sec, 'fan': fan(w), 'scenarios': fill(scenarios(w, items, extra.get('scenarios', {})), items),
            **{k: fill(extra[k], items) for k in ('headline', 'lead', 'actions', 'calendar', 'sources', 'themes', 'flaws', 'reports', 'lone', 'word', 'spread', 'staff', 'caution') if k in extra}, **({'void': void} if void else {})}
     jsave(path, doc)
     return doc
+
+
+def coded(w, asof, items):
+    """기준 예보자: 표나 세는 규칙을 코드로 돌린 답(desk/seats.py coded). 뒤에서 채점만 하고 낸 확률에는 섞지 않는다."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'desk')); C = __import__('seats').coded(w, asof)
+    for it in items:
+        c = {k: v[f'{it["q"]}.{it["h"]}'] for k, v in C.items() if f'{it["q"]}.{it["h"]}' in v}
+        if c:
+            it['code'] = c
 
 
 def order(items):
@@ -459,6 +468,7 @@ def report(rows, today):
         out.update(brier=b(lambda r: r['p'], R), brier_base=b(lambda r: r['base'], B) if B else None, brier_same=b(lambda r: r['p'], B) if B else None)
         names = sorted({k for r in R for k in r['by']})
         out['seats'] = [{'id': k, 'n': len(X), 'brier': b(lambda r: r['by'][k], X), 'mix': b(lambda r: r['p'], X)} for k in names for X in [[r for r in R if k in r['by']]]]
+        out['code'] = [{'id': k, 'n': len(X), 'brier': b(lambda r: r['code'][k], X), 'base': b(lambda r: r['base'], X), 'mix': b(lambda r: r['p'], X)} for k in sorted({k for r in B for k in r.get('code', {})}) for X in [[r for r in B if k in r.get('code', {})]]]
         out['calib'] = [{'lo': lo / 5, 'n': len(X), 'said': round(sum(r['p'] for r in X) / len(X), 3), 'was': round(sum(r['hit'] for r in X) / len(X), 3)}
                         for lo in range(5) for X in [[r for r in R if lo / 5 <= r['p'] < (lo + 1) / 5 + (lo == 4)]] if X]
         out['last'] = sorted(R, key=lambda r: r['at'], reverse=True)[:40]
