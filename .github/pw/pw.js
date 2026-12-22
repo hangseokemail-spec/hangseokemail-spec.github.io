@@ -9,7 +9,7 @@ const {webkit, devices} = require('playwright');
       await p.waitForSelector(sel, {timeout: 30000}); await p.waitForTimeout(1500);
       const r = await p.evaluate(async sel => {
         const el = [...document.querySelectorAll(sel)].pop(); el.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 400));
-        const q = el.getBoundingClientRect(), y = q.y + q.height * .7, W = ms => new Promise(r => setTimeout(r, ms));
+        const q = el.getBoundingClientRect(), y = q.y + q.height * (sel[0] === '#' ? .4 : .7), W = ms => new Promise(r => setTimeout(r, ms));
         const t0 = document.elementFromPoint(q.x + q.width * .7, y);
         const f = (x, y, id = 1) => ({identifier: id, target: t0, clientX: x, clientY: y, pageX: x + scrollX, pageY: y + scrollY});
         const send = (t, x, y) => { const T = f(x, y), end = t === 'end';

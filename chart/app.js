@@ -1069,7 +1069,7 @@
     xl.hidden = true;
     const sigs = window.seoksChart && TA && TA.tk === d.ticker ? [['rsi', 'RSI', COL.rsi], ['macd', 'MACD', COL.macd]].map(([k, name, col]) => ({ name, c: col, hits: indMarks(d.ticker, k, snap).map((m) => ({ i: idx.get(m.time), u: m.position === 'belowBar' })) })) : [];
     charts.forEach((ch, z) => ch.subscribeCrosshairMove((p) => {
-      const i = p && p.point && p.time ? idx.get(p.time) : null, x = i == null ? null : ch.timeScale().timeToCoordinate(ts[i]);
+      const i = !p || !p.point || p.logical == null ? null : p.time ? idx.get(p.time) : Math.max(0, Math.min(bars - 1, Math.round(p.logical))), x = i == null ? null : ch.timeScale().timeToCoordinate(ts[i]);
       if (x == null) { xl.hidden = true; return; }
       if (z) show(i);
       const o = card.getBoundingClientRect(), a = els[0].getBoundingClientRect(), b = els[2].getBoundingClientRect(), e = els[z].getBoundingClientRect(), [ln, band, tip] = xl.children;
