@@ -36,5 +36,9 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 2회차",
- "rebuild": null
+ "rebuild": null,
+ "made": {
+  "at": null,
+  "how": "우리가 만든 것"
+ }
 }

@@ -39,5 +39,9 @@
  "demo": "demo.html",
  "make": null,
  "by": "A팀 2회차",
- "rebuild": null
+ "rebuild": null,
+ "made": {
+  "at": null,
+  "how": "우리가 만든 것"
+ }
 }
