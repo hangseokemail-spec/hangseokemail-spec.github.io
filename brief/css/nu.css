@@ -141,3 +141,4 @@
 @media (min-width:1100px){.nf-key ol{align-content:space-evenly}}
 
 .nf-ov .l{position:relative}.nf-ov .nx{position:absolute;right:0;bottom:16px;min-height:44px;padding:0 20px;border:1px solid var(--rule);border-radius:22px;background:var(--card);color:var(--ink);font:700 15px/1.2 var(--sans)}.nf-ov .nx[hidden]{display:none}@media (max-width:1099px){.nf-ov .nx{display:none}.nf-ov .fk{font-size:17px;line-height:1.8}}
+.dk1-r .dk-lead{position:relative}.dk1-r .dk-lead .dk-why{position:static}.dk1-r .dk-lead .dk-why>div{left:0;right:0;width:auto;word-break:normal}
