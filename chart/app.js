@@ -14,7 +14,7 @@
     const tip = sv ? `미너비니 SEPA 결론 · 스테이지 ${st ?? '–'} · 상승 추세 조건 ${tt ?? '–'}/8 · RS 등급 ${rs != null ? Math.round(rs) : '–'}` : '미너비니 SEPA — 상장 기간이 짧아(200거래일 미만) 판단하지 않음';
     return `<span class="sepa-chip ${k}${cls ? ' ' + cls : ''}" title="${esc(tip)}"><i>SEPA</i>${esc(sv || '자료 부족')}</span>`;
   }
-  const COL = { up: '#e03131', dn: '#1c7ed6', ma20: '#f59f00', ma50: '#7950f2', ma200: '#212529', buy: '#d6336c', sell: '#1971c2', stop: '#495057' };
+  const COL = { up: '#e03131', dn: '#1c7ed6', ma20: '#f59f00', ma50: '#7950f2', ma200: '#212529', buy: '#d6336c', sell: '#1971c2', stop: '#495057', sig: '#7f858c' };
   const RECENT_KEY = 'seoks-chart-recent-v1';
 
   let G = { patterns: {}, terms: {} }, FK = {}, IX = null, LIVE = null;
@@ -1031,7 +1031,7 @@
     const cm = mk($('#chart-macd'), { logo: false, fmt: (x) => x.toFixed(2) });
     const hh = cm.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
     hh.setData(ts.map((t, i) => (c.macdh[i] == null ? { time: t } : { time: t, value: c.macdh[i], color: c.macdh[i] >= 0 ? 'rgba(224,49,49,.45)' : 'rgba(28,126,214,.45)' })));
-    line(cm, c.macd, '#212529', 1.5); line(cm, c.macds, '#f59f00', 1.5);
+    line(cm, c.macd, '#212529', 1.5); line(cm, c.macds, COL.sig, 2, { lastValueVisible: true });
     charts = [main, cr, cm];
     let syncing = false;
     charts.forEach((ch) => ch.timeScale().subscribeVisibleLogicalRangeChange((r) => {
@@ -1046,7 +1046,7 @@
       const ch = i > 0 ? (c.c[i] / c.c[i - 1] - 1) * 100 : 0;
       box.innerHTML = `<b>${ts[i]}</b> 시 ${num(c.o[i])} 고 ${num(c.h[i])} 저 ${num(c.l[i])} 종 <b>${num(c.c[i])}</b> <span class="${ch >= 0 ? 'up' : 'dn'}">${sgn(ch, 2)}</span> · 거래량 ${(c.v[i] / 1e6).toFixed(1)}백만`
         + (SHOW.ma ? '<br>' + mas.map(([arr, col, lab]) => `<span style="color:${col}">${lab} ${num(arr[i])}</span>`).join(' · ') : '')
-        + ` · RSI ${num(c.rsi[i], 0)} · MACD ${num(c.macd[i])}/${num(c.macds[i])}`;
+        + ` · RSI ${num(c.rsi[i], 0)} · MACD ${num(c.macd[i])}, 시그널 ${num(c.macds[i])}`;
     };
     main.subscribeCrosshairMove((p) => show(p && p.time ? idx.get(p.time) : bars - 1));
     show(bars - 1);
@@ -1537,7 +1537,7 @@
   function explain(key, title, note, stat) {
     const body = (G.patterns || {})[key] || (G.terms || {})[key] || (G.terms || {})[IND_GLOSS[key]] || (G.patterns || {})[IND_GLOSS[key]] || note || '';
     $('#pop-t').textContent = title || key;
-    $('#pop-b').textContent = key === 'macd_h' ? 'MACD는 12일 지수평균에서 26일 지수평균을 뺀 값이고, 신호선은 MACD의 9일 평균입니다. MACD가 신호선 위로 올라서면 상승 탄력이 붙는 것으로, 아래로 내려가면 꺾이는 것으로 봅니다. 막대(히스토그램)는 둘의 차이입니다.' : body;
+    $('#pop-b').textContent = key === 'macd_h' ? 'MACD는 12일 지수평균에서 26일 지수평균을 뺀 값이고, 시그널(회색 선)은 MACD의 9일 평균입니다. MACD가 시그널 위로 올라서면 상승 탄력이 붙는 것으로, 아래로 내려가면 꺾이는 것으로 봅니다. 막대(히스토그램)는 둘의 차이입니다.' : body;
     $('#pop-s').textContent = stat || (body && note && body !== note ? note : '');
     $('#pop').hidden = false;
   }
