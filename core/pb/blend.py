@@ -5,8 +5,6 @@
 import math
 import statistics
 
-from contract import BANDS
-
 SPLITS = ('one', 'trend', 'cycle', 'vol', 'trend_vol', 'stress')
 TARGETS = {'low60': 3, 'r252': 12}     # 배우는 목표: 60일 안 가장 깊은 하락 / 1년 수익. 값은 겹치지 않게 세는 달 수
 SEASON = {   # 화면과 답에 쓰는 이름
@@ -114,15 +112,11 @@ def judge(w, s, f_buy, blocked, may_buy):
 
 
 # ── 지금 쓰는 점수 ──
-# 과거 시험에서 합격한 가중치가 없어 답은 policy.py가 정하고, 가중치는 그 답의 칸 안에서 자리(점수와 순위)를 정한다.
+# 과거 시험에서 합격한 가중치가 없어 답은 policy.py가 정하고, 가중치는 답이 같은 회사끼리의 순서만 정한다.
 MACRO_SELL = {'hold': 20, 'trim': 55, 'sell': 85}
 
 
-def place(answer, kind, w, s):
-    """→ {value, raw, parts}. kind: 'buy' | 'sell'. 칸은 세 앱과 같은 contract.BANDS, 칸 안의 자리는 가중 평균이 정한다."""
-    lo, hi = BANDS[kind][1][answer]
-    span = (hi - lo) / 100
-    parts = [{'id': 'base', 'name': '답', 'points': lo, 'max': lo}] + [
-        {'id': k, 'name': NAME[k], 'points': round(span * w[k] * s[k], 1), 'max': round(span * w[k] * 100, 1)} for k in PARTS]
-    top = hi if hi == 100 else hi - .1                      # 칸의 맨 위는 다음 칸의 시작이라 넘지 않게
-    return {'value': min(top, round(sum(p['points'] for p in parts), 1)), 'raw': round(sum(w[k] * s[k] for k in PARTS), 2), 'parts': parts}
+def place(w, s):
+    """세 점수를 비중대로 더한 값 → {value, parts}. 답이 같은 회사끼리 이 값으로 줄을 세운다."""
+    parts = [{'id': k, 'name': NAME[k], 'points': round(w[k] * s[k], 1), 'max': round(w[k] * 100, 1)} for k in PARTS]
+    return {'value': round(sum(w[k] * s[k] for k in PARTS), 1), 'parts': parts}

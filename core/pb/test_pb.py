@@ -730,16 +730,11 @@ class Telegram(unittest.TestCase):
 class Blend(unittest.TestCase):
     W = {'f': .2, 't': .4, 'm': .4}
 
-    def test_place_keeps_answer_band_and_order(self):
+    def test_place_is_the_plain_weighted_sum(self):
         import blend
-        import contract
-        for side, (_, bands) in contract.BANDS.items():
-            for a, (lo, hi) in bands.items():
-                got = [blend.place(a, side, self.W, dict.fromkeys('ftm', v)) for v in (0, 50, 100)]
-                self.assertEqual(got[0]['value'], lo)
-                self.assertTrue(got[0]['value'] < got[1]['value'] < got[2]['value'] <= hi)
-                self.assertTrue(hi == 100 or got[2]['value'] < hi)
-                self.assertAlmostEqual(sum(p['points'] for p in got[1]['parts']), got[1]['value'], 1)
+        x = blend.place(self.W, {'f': 80, 't': 90, 'm': 55})
+        self.assertEqual(x['value'], 74)
+        self.assertEqual([p['points'] for p in x['parts']], [16, 36, 22])
 
     def test_weights_sum_to_one_and_follow_stress(self):
         import blend
@@ -770,9 +765,9 @@ class Ranking(unittest.TestCase):
     def table(self):
         def row(t, v, a='buy', c='buy'):
             s = {'f': v, 't': 100 - v, 'm': 55}
-            return {'t': t, 'n': t, 'f': a, 'c': c, 'buy': {'a': a, 'v': v, 'raw': v, 's': s}, 'sell': {'a': 'hold', 'v': 5, 'raw': 5, 's': s}}
+            return {'t': t, 'n': t, 'f': a, 'c': c, 'buy': {'a': a, 'v': v, 's': s}, 'sell': {'a': 'hold', 'v': 5, 's': s}}
         import board
-        rows = board.rank([row('BBB', 80, c='avoid'), row('AAA', 90), row('CCC', 50, 'wait')])
+        rows = board.rank([row('BBB', 80, c='avoid'), row('AAA', 90), row('CCC', 95, 'wait')])
         return {'asof': '2026-12-21', 'rows': rows, 'sets': {'ndx100': ['CCC'], 'sp500': ['AAA', 'BBB'], 'top50': []}, 'weights': Blend.W, 'season': {'name': '긴장', 'stress': .9}}
 
     def test_order_and_warning(self):
@@ -788,7 +783,7 @@ class Ranking(unittest.TestCase):
 
     def test_one_app_order(self):
         text = render.ranking(self.table(), 'buy', only='technical')
-        self.assertLess(text.index('CCC'), text.index('AAA'))
+        self.assertLess(text.index('BBB'), text.index('AAA'))
 
     def test_no_board(self):
         import board

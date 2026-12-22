@@ -79,7 +79,7 @@ def ranking(b, side, group=None, only=None, top=10):
         head, score = f'{name}만 보고 {"살" if side == "buy" else "팔"} 점수가 높은 순서', lambda r: r[side]['s'][k]
     else:
         hit = [r for r in rows if r[side]['a'] in yes]
-        pick = sorted(hit or rows, key=lambda r: r[side]['rank'])[:top]
+        pick = sorted(hit or rows, key=lambda r: (yes.index(r[side]['a']) if hit else 0, r[side]['rank']))[:top]
         say = '지금 사세요' if side == 'buy' else '갖고 있다면 파세요, 줄이세요'
         head, score = f'{say}: {len(hit)}곳' if hit else f'지금 "{"사세요" if side == "buy" else "파세요"}"인 회사가 없습니다', lambda r: r[side]['v']
     L = [f'<b>{esc(head)}</b>', f'{where}{len(rows)}곳을 점수순으로 세웠습니다.', '']
@@ -92,7 +92,7 @@ def ranking(b, side, group=None, only=None, top=10):
     if not only and hit and len(hit) > top:
         L.append(f'나머지 {len(hit) - top}곳은 화면에서 볼 수 있습니다.')
     if not only:
-        L += ['', f'지금 시장은 {b["season"]["name"]}(긴장도 {b["season"]["stress"] * 100:.0f}/100). 비중은 {mixed(b["weights"])}입니다.']
+        L += ['', f'지금 시장은 {b["season"]["name"]}(긴장도 {b["season"]["stress"] * 100:.0f}/100). 점수는 {mixed(b["weights"])}를 더한 값입니다.']
         if side == 'buy':
             L.append('"사세요"는 값이 실적에 견줘 맞다는 뜻입니다. 순위가 높을수록 더 오른다는 것은 과거로 확인되지 않았습니다.')
     return _fit([*L, '', f'{day(b["asof"])} 미국 종가 기준 · <a href="https://seoks.app/pb/">전체 순위</a>'])
@@ -103,7 +103,7 @@ def answer(subject, signals, d, c, stand=None):
     ask = '지금 새로 산다면' if d['kind'] == 'entry' else '이미 갖고 있다면'
     L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"]))}</b>', esc(c['line'])]
     if stand:
-        L += ['', f'{"사는" if d["kind"] == "entry" else "파는"} 점수 <b>{stand["value"]:.0f}점</b> ({stand["of"]}곳 중 {stand["rank"]}위)',
+        L += ['', f'{"사는" if d["kind"] == "entry" else "파는"} 점수 <b>{stand["value"]:.0f}점</b> ("{council.WORDS[d["kind"]][d["answer"]]}" {stand["of"]}곳 중 {stand["rank"]}위)',
               f'펀더멘털 {stand["s"]["f"]:.0f} · 차트 {stand["s"]["t"]:.0f} · 매크로 {stand["s"]["m"]:.0f}, 지금 비중 {mixed(stand["weights"])}']
     if c['why']:
         L += ['', *[f'• {esc(x)}' for x in c['why']]]
