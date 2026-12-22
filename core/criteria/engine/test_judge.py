@@ -433,6 +433,20 @@ def c45_v2_lots_are_decimal():
     assert LO.lots(0.2, LO.dec(500.5), 10.01) == 10 and LO.lots(0.2, LO.dec(500.49), 10.01) == 9, '딱 떨어지면 그대로, 모자라면 내림'
 
 
+@case
+def c46_v2_table_uses_judged_universe():
+    st = {'asof': '2026-12-24', 'criteria': 'old', 'v2': {'점검일': True, '관리 대상': ['XLP', 'XLK', 'BIL'], '모델 몫': {'규칙': {'XLP': 1.0}}}}
+    hold = {'updated': '2026-12-24', 'cash': {'USD': 0}, 'holdings': [{'ticker': 'XLK', 'qty': 10}]}
+    vs = {'current.json': _pv('XLP'), 'versions/old.json': _pv('XLP', 'XLK')}   # 판정 뒤 XLK가 후보군에서 빠진 경우
+    x = lambda: next(r for r in _table(st, hold, vs)['rows'] if r['ticker'] == 'XLK')   # noqa: E731
+    assert x()['목표 수량(규칙 밖 유지)'] == 0, '판정 때 규칙 안이면 덜기'
+    del st['v2']['관리 대상']
+    assert x()['목표 수량(규칙 밖 유지)'] == 0, '칸 없는 옛 판은 그 기준판 번호의 파일'
+    v = J.judge('2026-12-18', px=FPX, cur_path=V2)['v2']
+    pv = json.load(open(V2, encoding='utf-8'))['portfolio_v2']
+    assert set(v['관리 대상']) == set(pv['core']['assets']) | set(pv['rotation']['universe']) | {'BIL'}
+
+
 def main():
     bad = 0
     for f in CASES:

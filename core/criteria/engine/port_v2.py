@@ -371,6 +371,7 @@ def state(cfg, asof=None, px=PX, closed=()):
     }
     p1 = lambda x: None if x is None else round(x * 100, 1)   # noqa: E731
     return {
+        '관리 대상': sorted(set(m.axis) | set(m.rot) | {'BIL'}),   # 이 판정에 쓴 규칙 안 자산 — 계좌 표가 나중 기준판과 섞지 않게(12/22)
         'asof': str(day), '점검일': bool(week_last), '마지막 점검': str(m.D[L['i']]) if L else None,
         '결측': m.missing,
         '축': axis,

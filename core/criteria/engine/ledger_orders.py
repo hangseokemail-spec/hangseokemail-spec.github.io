@@ -114,8 +114,11 @@ def v2_table(st, hold, rule, path, hub, fp=None):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import port_v2 as V
     w = v['모델 몫']['규칙']
-    pv = json.load(open(os.path.join(hub, 'core', 'criteria', 'current.json'), encoding='utf-8'))['portfolio_v2']
-    managed = set(pv['core']['assets']) | set(pv['rotation']['universe']) | {'BIL'} | set(w)
+    managed = v.get('관리 대상')
+    if not managed:   # 옛 판(칸 없음)은 그 판정이 쓴 기준판 번호의 파일에서 — 지금 기준판(current.json)으로 대신하지 않음
+        pv = json.load(open(os.path.join(hub, 'core', 'criteria', 'versions', f"{st['criteria']}.json"), encoding='utf-8'))['portfolio_v2']
+        managed = pv['core']['assets'] + pv['rotation']['universe'] + ['BIL']
+    managed = set(managed) | set(w)
     asof = dt.date.fromisoformat(st['asof'])
     px = {}
 
