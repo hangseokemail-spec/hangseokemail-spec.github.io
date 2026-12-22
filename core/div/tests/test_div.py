@@ -1,6 +1,7 @@
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import numpy as np
+import lead as L
 import newsroom as N
 import ruler as R
 
@@ -88,6 +89,32 @@ def test_lone():
     ok = dict(why='재고가 줄었다', flip='수출이 두 번 늘면', by='2027-02-11', then=.45)
     assert [v['who'] for v in N.lone_voices(pr, .5, {'다': ok}, s, .1)] == ['다']
     assert N.lone_voices(pr, .5, {}, s, .1) == []
+
+
+def test_early():
+    d = ['2026-01-05', '2026-01-12', '2026-01-19', '2026-01-26', '2026-02-02']
+    tr = {'먼저': [.3, .7, .7, .8, .8], '나중1': [.3, .3, .3, .7, .8], '나중2': [.3, .3, .3, .7, .8], '번복': [.8, .1, .3, .3, .8]}
+    v = L.early({k: dict(zip(d, p)) for k, p in tr.items()}, .3, 1)
+    assert v['먼저']['lead'] == 14 and v['먼저']['gain'] > 0 > v['나중1']['gain'] and v['번복']['knew'] == d[-1], v
+    w = L.early({k: dict(zip(d, p)) for k, p in tr.items()}, .3, 0)
+    assert w['먼저']['gain'] < 0 and w['먼저']['lead'] is None       # 먼저 틀리면 깎인다
+
+
+def test_followed():
+    r = np.random.default_rng(2)
+    a = np.zeros((400, 5))
+    for i in range(1, 400):
+        a[i, 0] = .8 * a[i - 1, 0] + r.normal(0, 1)
+        a[i, 1:] = .5 * a[i - 1, 1:] + .4 * a[i - 1, 0] + r.normal(0, .5, 4)
+    assert L.followed(a, 0)[1] > 4 and L.followed(a, 1)[1] < 3
+
+
+def test_alarms():
+    mv = list(range(100, 3000, 145))
+    v = L.alarms([m - 7 for m in mv], mv, 3000, 10)
+    assert v['hit'] == 1 and v['lead'] == 7 and v['p'] < .05 and v['caught'] == 1, v
+    r = np.random.default_rng(4)
+    assert L.alarms(r.choice(3000, 40, replace=False).tolist(), mv, 3000, 10)['p'] > .01
 
 
 if __name__ == '__main__':
