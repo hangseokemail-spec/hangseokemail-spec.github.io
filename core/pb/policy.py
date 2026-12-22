@@ -82,7 +82,7 @@ def _entry(r, used):
         if f['entry'] == 'wait' and f['state'] == 'old':   # 판정하지 못한 것이다. 기다린다고 답이 나오는 것이 아니다
             return 'unknown', 'fundamental', f'회사의 적정 가격을 지금 계산할 수 없어 사라고도 기다리라고도 말할 수 없습니다. {f["reason"]}.'
         if f['entry'] == 'wait':
-            return 'wait', 'fundamental', '이 회사를 지금 가격에 살 이유가 아직 부족합니다. 주가 흐름이 어떻든 이것부터 봅니다.'
+            return 'wait', 'fundamental', '이 회사를 지금 가격에 살 이유가 아직 부족합니다. 주가 흐름과 상관없이 회사부터 봅니다.'
     gone = [k for k in used if r[k]['state'] == 'missing']
     if gone:
         return 'unknown', gone[0], f'{NAME[gone[0]]} 자료가 없어 사라고 말할 수 없습니다.'
@@ -98,7 +98,7 @@ def _entry(r, used):
             ' 기다립니다. 더 싸게 사려는 것이 아니라 크게 떨어질 위험을 피하려는 것입니다.'
     if company and t['entry'] != 'buy':
         flow = '주가가 내려가는 흐름이라' if t['entry'] == 'avoid' else '주가가 오르는 흐름은 아직 아니어서'
-        return 'buy', 'fundamental', f'실적에 비해 지금 주가가 적당합니다. {flow} 더 떨어질 수 있지만, 과거에는 흐름이 좋아지기를 기다리면 대체로 더 비싸게 사거나 아예 사지 못했습니다.'
+        return 'buy', 'fundamental', f'실적에 비해 지금 주가가 적당합니다. {flow} 더 떨어질 수 있지만, 과거를 보면 상승세로 돌아서길 기다렸다가는 대체로 더 비싸게 사거나 아예 못 샀습니다.'
     if 'macro' in used and m['entry'] == 'wait':
         return 'buy', 'fundamental' if company else 'technical', '시장만 보면 기다릴 때지만, 과거 이런 때 기다렸다가 사도 더 싸게 사지는 못했습니다.'
     if company:
