@@ -4,6 +4,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const pct = p => Math.round(p * 100) + '%', num = x => x.toLocaleString('ko-KR', { maximumFractionDigits: x >= 200 ? 0 : 2 });
 const md = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일`; }, short = s => { const [, m, d] = s.split('-'); return `${+m}/${+d}`; };
 const H = { '1m': '1개월', '3m': '3개월', '6m': '6개월' }, HS = Object.keys(H), HL = { '1w': '1주', ...H, ye: '연말' }, HA = Object.keys(HL);
+const whole = a => { const f = a.map(x => Math.floor(x * 100)), k = 100 - f.reduce((x, y) => x + y, 0); a.map((x, i) => [x * 100 - f[i], i]).sort((x, y) => y[0] - x[0]).slice(0, k).forEach(x => f[x[1]]++); return f; };     // 더해서 100이 되는 반올림
 const TONE = { good: '좋은 일', bad: '위험', flat: '중간' };
 let D, I, Q, S = { f: 'all', page: 0, q: null, h: '3m' };
 
@@ -17,10 +18,10 @@ const cell = i => i ? `<span class="pc">${pct(i.p)}<u><i style="width:${i.p * 10
 
 /* ── 지금 ── */
 function vNow() {
-  const top = k => (I.themes?.[k] || []).map(t => `<li><a class="row ${k}" href="#sector" style="text-decoration:none"><b>${esc(t.name)}</b><span class="n">${t.score}</span></a></li>`).join('');
-  main.innerHTML = `<div class="now"><section class="hero"><h1>${esc(I.headline)}</h1><p class="lead">${esc(I.lead)}</p>${three()}<h2>지금 준비할 것<small>급한 정도</small></h2><ol class="todo">${(I.actions || []).map(a =>
-    `<li><button data-q="${esc(a.q)}"><b>${esc(a.do)}</b><small>${esc(a.when)}</small><span class="n" title="서두를 정도">${a.score}</span></button></li>`).join('')}</ol></section>
-  <section class="view"><div class="chart"><div class="head"><h2>S&amp;P 500이 갈 수 있는 폭</h2><span class="sub">과거대로라면 짙은 띠에 절반, 옅은 띠에 열에 아홉</span></div><div class="plot" id="plot"></div></div>
+  const top = k => (I.themes?.[k] || []).map(t => `<li><a class="row ${k}" href="#sector" style="text-decoration:none"><b>${esc(t.name)}</b></a></li>`).join('');
+  main.innerHTML = `<div class="now"><section class="hero"><h1>${esc(I.headline)}</h1><p class="lead">${esc(I.lead)}</p>${three()}<h2>지금 준비할 것<small>급한 순서</small></h2><ol class="todo">${(I.actions || []).map(a =>
+    `<li><button data-q="${esc(a.q)}"><b>${esc(a.do)}</b><small>${esc(a.when)}</small><span class="n">${esc(a.by || short(a.due) + '까지')}</span></button></li>`).join('')}</ol></section>
+  <section class="view"><div class="chart"><div class="head"><h2>S&amp;P 500 예상 범위</h2><span class="sub">과거대로라면 짙은 띠 안에 절반, 옅은 띠 안에 열에 아홉. 점선은 가운데 값</span></div><div class="plot" id="plot"></div></div>
   <div><div class="head" style="margin-bottom:8px"><h2 style="font-size:17px">6개월 시나리오</h2></div>${bar()}</div>
   <div class="two"><div class="good"><h2>좋아 보이는 것</h2><ul>${top('good')}</ul></div><div class="bad"><h2>위험해 보이는 것</h2><ul>${top('bad')}</ul></div></div></section></div>`;
   main.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { [S.q, S.h] = b.dataset.q.split('.'); S.h ||= '3m'; S.f = 'all'; S.page = Math.floor(Q.findIndex(x => x.q === S.q) / 10); location.hash = 'list'; });
@@ -28,8 +29,8 @@ function vNow() {
   fan();
 }
 /* 세 기한의 핵심 확률 넷 */
-const three = () => `<table class="tri"><thead><tr><th></th>${HS.map(h => `<th>${H[h]}</th>`).join('')}</tr></thead><tbody>${[['spx_up', '올라 있음'], ['spx_ath', '새 최고'], ['spx_newlow', '최근 저점 붕괴'], ['semi_dd20', '반도체 20% 하락']].map(([q, n]) => { const x = Q.find(x => x.q === q); return x ? `<tr><th>${n}</th>${HS.map(h => `<td>${x.by[h] ? pct(x.by[h].p) : ''}</td>`).join('')}</tr>` : ''; }).join('')}</tbody></table>`;
-const bar = () => `<div class="bar">${I.scenarios.map(s => `<button class="${s.tone}" style="flex:${Math.max(s.p, .2)} 1 0"><b>${pct(s.p)}</b><i>${esc(s.name)}</i></button>`).join('')}</div>`;
+const three = () => `<table class="tri"><thead><tr><th></th>${HS.map(h => `<th>${H[h]}</th>`).join('')}</tr></thead><tbody>${[['spx_up', '그날 올라 있음'], [0, '그 안에 한 번이라도'], ['spx_ath', '새 최고를 씀'], ['spx_newlow', '최근 저점을 깸'], ['semi_dd20', '반도체 20% 하락']].map(([q, n]) => { if (!q) return `<tr class="gr"><th colspan="4">${n}</th></tr>`; const x = Q.find(x => x.q === q); return x ? `<tr><th>${n}</th>${HS.map(h => `<td>${x.by[h] ? pct(x.by[h].p) : ''}</td>`).join('')}</tr>` : ''; }).join('')}</tbody></table>`;
+const bar = () => `<div class="bar">${I.scenarios.map((s, i, a) => `<button class="${s.tone}" style="flex:${Math.max(s.p, .2)} 1 0"><b>${whole(a.map(x => x.p))[i]}%</b><i>${esc(s.name)}</i></button>`).join('')}</div>`;
 
 /* 앞날의 폭: 지난 반년의 종가 + 앞으로 126거래일의 분위수 */
 function fan() {
@@ -69,7 +70,7 @@ function vList() {
   const rows = Q.filter(FILT.find(f => f[0] === S.f)[2]), per = 10, np = Math.ceil(rows.length / per); S.page = Math.min(Math.max(S.page, 0), np - 1);
   const cur = Q.find(x => x.q === S.q) || rows[0]; S.q = cur.q; if (!cur.by[S.h]) S.h = HA.find(h => cur.by[h]);
   main.innerHTML = `<div class="split"><section class="body"><div class="tabs" role="tablist">${FILT.map(([k, n, f]) => `<button role="tab" data-f="${k}" aria-selected="${k === S.f}">${n}<small>${Q.filter(f).length}</small></button>`).join('')}</div>
-  <div class="q cols"><span>점수</span><span>무슨 일</span>${HA.map(h => `<span>${HL[h]}</span>`).join('')}</div>
+  <div class="q cols"><span>중요</span><span>무슨 일</span>${HA.map(h => `<span>${HL[h]}</span>`).join('')}</div>
   <div class="qs" style="grid-template-rows:repeat(${per},minmax(54px,1fr))">${rows.slice(S.page * per, S.page * per + per).map(x => `<button class="q ${x.tone}" data-q="${x.q}" aria-current="${x === cur}"><span class="s">${Math.round(x.score)}</span><span class="t">${esc(x.short)}<small>${TONE[x.tone]}</small></span>${HA.map(h => cell(x.by[h])).join('')}</button>`).join('')}</div>
   <div class="pn">${np > 1 ? Array.from({ length: np }, (_, i) => `<button data-p="${i}" aria-current="${i === S.page}" aria-label="${i + 1}쪽">${i + 1}</button>`).join('') : ''}</div></section>${detail(cur)}</div>`;
   const on = (s, f) => main.querySelectorAll(s).forEach(b => b.onclick = () => { f(b.dataset); vList(); });
@@ -80,7 +81,7 @@ function detail(x) {
   const way = r.how || (r.b ? '배당을 넣은 수익률을 기한의 종가로 견줌' : r.kind.startsWith('touch') ? '기한까지 하루라도 종가가 닿으면 맞음' : '기한 날의 종가로 가름');
   const base = i.base != null ? `아무 때나 물으면 ${pct(i.base)}` : i.by.market != null ? `시장은 ${pct(i.by.market)}` : '견줄 과거 빈도 없음';
   return `<aside class="side pick ${x.tone}"><h2>${esc(i.title)}</h2>${x.ev ? '' : `<div class="hs">${HA.map(h => x.by[h] ? `<button data-h="${h}" aria-pressed="${h === S.h}">${HL[h]}</button>` : '').join('')}</div>`}
-  <div class="big"><b>${pct(i.p)}</b><span>${base}<br>눈여겨볼 점수 ${Math.round(i.score)}</span></div>
+  <div class="big"><b>${pct(i.p)}</b><span>${base}<br>중요도 ${Math.round(i.score)}. 영향 50, 확률 30, 평소와 다른 정도 20</span></div>
   ${i.done ? `<p class="done">${i.done.hit ? '일어남' : '일어나지 않음'} · ${md(i.done.at)}</p>` : ''}
   ${seats(i)}
   <dl><div class="do"><dt>준비할 것</dt><dd>${esc(i.prepare)}</dd></div><div><dt>이렇게 보는 까닭</dt><dd>${esc(i.why)}</dd></div><div><dt>예보를 바꿀 신호</dt><dd>${esc(i.flip)}</dd></div>
@@ -109,24 +110,24 @@ function way(s) {
   return `<svg class="way" viewBox="0 0 300 160" role="img" aria-label="${esc(s.name)}, 6개월 뒤 가운데 ${num(e[1])}">${lv.map((l, i) => `<line x1="4" x2="240" y1="${Y(l)}" y2="${Y(l)}" stroke="var(--${i ? 'dn' : 'up'})" opacity=".45"/>`).join('')}<path d="${s.way.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(e[0])}" cy="${Y(e[1])}" r="5" fill="var(--ink)"/><text x="250" y="${Y(e[1]) + 5}" class="hd" style="font-size:16px">${num(e[1])}</text></svg>`;
 }
 function vScene() {
-  main.innerHTML = `<div class="scene"><div class="head"><h2>6개월 뒤, 네 갈래 가운데 하나</h2><span class="sub">확률을 모두 더하면 100%. 선은 과거에 그 갈래로 간 때의 가운데 길</span></div><div class="four">${I.scenarios.map(s => `<section class="${s.tone}"><h2>${esc(s.name)}</h2><p class="big"><b>${pct(s.p)}</b></p>${way(s)}<p class="rule">${esc(s.rule)}</p><p>${esc(s.look)}</p><dl><div><dt>할 일</dt><dd>${esc(s.good)}</dd></div><div><dt>조심할 것</dt><dd>${esc(s.risk)}</dd></div><div><dt>첫 신호</dt><dd>${esc(s.sign)}</dd></div></dl></section>`).join('')}</div></div>`;
+  main.innerHTML = `<div class="scene"><div class="head"><h2>6개월 뒤, 네 갈래 가운데 하나</h2><span class="sub">확률을 모두 더하면 100%. 선은 과거에 그 갈래로 간 때의 가운데 길</span></div><div class="four">${I.scenarios.map((s, i, a) => `<section class="${s.tone}"><h2>${esc(s.name)}</h2><p class="big"><b>${whole(a.map(x => x.p))[i]}%</b></p>${way(s)}<p class="rule">${esc(s.rule)}</p><p>${esc(s.look)}</p><dl><div><dt>할 일</dt><dd>${esc(s.good)}</dd></div><div><dt>조심할 것</dt><dd>${esc(s.risk)}</dd></div><div><dt>첫 신호</dt><dd>${esc(s.sign)}</dd></div></dl></section>`).join('')}</div></div>`;
 }
 
 /* ── 달력 ── */
 function vCal() {
   const t = new Date().toISOString().slice(0, 10);
-  main.innerHTML = `<div class="cal"><div class="head"><h2>날짜가 정해진 고비</h2><span class="sub">점이 많을수록 시장을 크게 움직입니다. 미국 날짜</span></div>${(I.caution || []).some(c => c.d >= t) ? `<div class="warn"><h3>이번 주<br>조심할 것</h3>${I.caution.filter(c => c.d >= t).map(c => `<p><time>${short(c.d)}</time><b>${esc(c.what)}</b><br>${esc(c.why)}</p>`).join('')}</div>` : ''}<ol>${(I.calendar || []).map(c => `<li class="${c.d < t ? 'past' : ''}"><time datetime="${c.d}">${short(c.d)}</time><div><b>${esc(c.name)}</b><p>${esc(c.watch)}</p></div><span class="dots" role="img" aria-label="영향 ${c.impact}/5">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= c.impact ? 'on' : ''}"></i>`).join('')}</span></li>`).join('')}</ol></div>`;
+  main.innerHTML = `<div class="cal"><div class="head"><h2>주요 시장 일정</h2><span class="sub">점이 많을수록 시장을 크게 움직입니다. 미국 날짜</span></div>${(I.caution || []).some(c => c.d >= t) ? `<div class="warn"><h3>이번 주<br>조심할 것</h3>${I.caution.filter(c => c.d >= t).map(c => `<p><time>${short(c.d)}</time><b>${esc(c.what)}</b><br>${esc(c.why)}</p>`).join('')}</div>` : ''}<ol>${(I.calendar || []).map(c => `<li class="${c.d < t ? 'past' : ''}"><time datetime="${c.d}">${c.when ? esc(c.when) : short(c.d)}</time><div><b>${esc(c.name)}</b><p>${esc(c.watch)}</p></div><span class="dots" role="img" aria-label="영향 ${c.impact}/5">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= c.impact ? 'on' : ''}"></i>`).join('')}</span></li>`).join('')}</ol></div>`;
 }
 
 /* ── 성적 ── */
 function vScore() {
   const r = D.record, first = I.items.filter(i => !i.done).map(i => i.due).sort()[0], pf = D.proof || {}, w = D.weights, f1 = x => x.toFixed(3);
   const seat = fam => Object.entries(w[fam] || {}).filter(([k]) => fam !== 'event' || k !== 'climo').sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="m flat"><span class="nf">${esc(D.seats[k]?.label || k)}</span><u><i style="left:0;width:${v * 100}%;background:var(--fan)"></i></u><em>${pct(v)}</em></div>`).join('');
-  main.innerHTML = `<div class="rec"><section><h2>낸 예보의 성적</h2><p class="big"><b>${r.n}</b><span>건 채점<br>${D.history.reduce((a, h) => a + h.n, 0)}건을 냈습니다</span></p>
-  ${r.n ? `<p>브라이어 점수 ${f1(r.brier)}${r.brier_base != null ? `. 같은 질문에서 평범한 과거 빈도는 ${f1(r.brier_base)}, 이 예보는 ${f1(r.brier_same)}` : ''}. 낮을수록 잘 맞힌 것입니다.</p><ul>${r.last.slice(0, 8).map(x => `<li>${pct(x.p)}로 본 일이 ${x.hit ? '일어남' : '일어나지 않음'}<br><small>${esc(I.items.find(i => i.id === x.id)?.title || x.q)}</small></li>`).join('')}</ul>` : `<p>첫 채점은 ${md(first)}입니다. 그때까지 이 예보가 잘 맞는다고 말할 근거는 없습니다.</p>`}
-  <article><h3>낸 예보는 고치지 않습니다</h3><p>생각이 바뀌면 새 예보를 내고, 옛 예보도 그대로 채점합니다.</p></article><article><h3>견주는 상대는 평범한 과거 빈도</h3><p>1985년부터 아무 날에나 물었을 때 그 일이 일어난 비율입니다. 이보다 못 맞히면 이 예보는 쓸모가 없습니다.</p></article><article><h3>데스크도 채점받습니다</h3><p>${(() => { const a = (r.seats || []).find(x => x.id === 'avg'); return a ? `여덟 기자의 평균은 ${f1(a.brier)}, 같은 질문에서 데스크는 ${f1(a.mix)}입니다.` : '상대는 여덟 기자의 확률을 그냥 평균 낸 값입니다. 26호 뒤에도 그보다 못하면 데스크의 확률을 버리고 평균을 씁니다.'; })()}</p></article><p class="sub">자료: ${(I.sources || []).map(s => `<a href="${esc(s.url)}">${esc(s.name)}</a>`).join(', ')}</p></section>
+  main.innerHTML = `<div class="rec"><section>${r.n ? `<h2>낸 예보의 성적</h2><p class="big"><b>${r.n}</b><span>건 채점<br>${D.history.reduce((a, h) => a + h.n, 0)}건을 냈습니다</span></p>` : `<h2>아직 채점 전입니다</h2>`}
+  ${r.n ? `<p>브라이어 점수 ${f1(r.brier)}${r.brier_base != null ? `. 같은 질문에서 평범한 과거 빈도는 ${f1(r.brier_base)}, 이 예보는 ${f1(r.brier_same)}` : ''}. 낮을수록 잘 맞힌 것입니다.</p><ul>${r.last.slice(0, 8).map(x => `<li>${pct(x.p)}로 본 일이 ${x.hit ? '일어남' : '일어나지 않음'}<br><small>${esc(I.items.find(i => i.id === x.id)?.title || x.q)}</small></li>`).join('')}</ul>` : `<p>${D.history.reduce((a, h) => a + h.n, 0)}건을 냈고 첫 채점은 ${md(first)}입니다. 그때까지 잘 맞는다고 말할 근거는 없습니다.</p>`}
+  <article><h3>낸 예보는 고치지 않습니다</h3><p>생각이 바뀌면 새 예보를 내고, 옛 예보도 그대로 채점합니다.</p></article><article><h3>견주는 상대는 과거에 실제로 일어난 비율</h3><p>1985년부터 아무 날에나 물었을 때 그 일이 일어난 비율입니다. 이보다 못 맞히면 이 예보는 쓸모가 없습니다.</p></article><article><h3>데스크도 채점받습니다</h3><p>${(() => { const a = (r.seats || []).find(x => x.id === 'avg'); return a ? `여덟 기자의 평균은 ${f1(a.brier)}, 같은 질문에서 데스크는 ${f1(a.mix)}입니다.` : '상대는 여덟 기자의 확률을 그냥 평균 낸 값입니다. 26호 뒤에도 그보다 못하면 데스크의 확률을 버리고 평균을 씁니다.'; })()}</p></article><p class="sub">자료: ${(I.sources || []).map(s => `<a href="${esc(s.url)}">${esc(s.name)}</a>`).join(', ')}</p></section>
   <section><h2>과거로 해 본 시험</h2>${(pf.lines || ['시험을 마치면 여기에 결과를 적습니다.']).map(t => `<p>${esc(t)}</p>`).join('')}${(pf.rows || []).length ? `${pf.rows.map(x => `<article><h3>${esc(x.name)}</h3><p>${esc(x.text)}</p></article>`).join('')}` : ''}<h2>조심해서 볼 점</h2><ul>${(I.flaws || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
-  <section><h2>누구의 말을 얼마나 듣나</h2><p>예보자마다 확률을 따로 냅니다. 채점이 쌓이면 잘 맞힌 쪽의 몫이 커지고 못 맞힌 쪽은 줄어듭니다.</p><div><h3>기한까지 닿나</h3>${seat('touch')}</div><div><h3>기한에 어디 있나</h3>${seat('end')}</div><div><h3>정해진 사건</h3>${seat('event')}</div></section></div>`;
+  <section><h2>최종 확률에 반영한 비율</h2><p>예보자마다 확률을 따로 냅니다. 채점이 쌓이면 잘 맞힌 쪽의 비율이 커지고 못 맞힌 쪽은 줄어듭니다.</p><div><h3>그 안에 한 번이라도 닿을까</h3>${seat('touch')}</div><div><h3>마지막 날에 어디 있을까</h3>${seat('end')}</div><div><h3>정해진 사건</h3>${seat('event')}</div></section></div>`;
 }
 
 const V = { now: vNow, list: vList, sector: vSector, scene: vScene, cal: vCal, score: vScore };
