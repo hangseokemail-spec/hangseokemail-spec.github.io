@@ -1446,7 +1446,9 @@
     "covered_by": [
      "keys-work-auto"
     ]
-   }
+   },
+   "starve_min": 200,
+   "starve_why": "12/22 금융 순환 남은 빈 곳 0349(API 실행기): 12/21 22:40 칸이 큰 자리의 긴 작업에 밀려 90분 창을 넘김 — 200분 넘게 안 돌았으면 맨 앞"
   },
   {
    "name": "flow-late",
@@ -12314,7 +12316,9 @@
     }
    ],
    "need_1201": "아니오",
-   "note": "O-hq-리포트10(12/8 19:08 석스님 \"정말 중요한거는 매일 3개 정도만 너가 직접 하고 나머지는 계정 b든 제미나이든\"): core/reports/card.py --daily — 중요도 상위 3편 Claude API judge, 나머지 7편 제미나이(agy 파일 읽기 → Gemini API → Claude work). 숫자는 원문 대조(verified). 카드 = 비공개 seoks-ledger reports/cards/ — 모든 앱이 원문 대신 이 카드를 읽는다. 리포트 몫 하루 6달러·월 120달러 · 12/10: --check는 날짜가 아니라 최근 3일 고른 리포트 중 카드 없는 것(계정 B 넘김 제외)이 있으면 돈다 — report-pick이 저장하면 after로 바로, 그 뒤 report-lens가 after로(lens.py가 판 공개 뒤면 lens_pick도 다시)"
+   "note": "O-hq-리포트10(12/8 19:08 석스님 \"정말 중요한거는 매일 3개 정도만 너가 직접 하고 나머지는 계정 b든 제미나이든\"): core/reports/card.py --daily — 중요도 상위 3편 Claude API judge, 나머지 7편 제미나이(agy 파일 읽기 → Gemini API → Claude work). 숫자는 원문 대조(verified). 카드 = 비공개 seoks-ledger reports/cards/ — 모든 앱이 원문 대신 이 카드를 읽는다. 리포트 몫 하루 6달러·월 120달러 · 12/10: --check는 날짜가 아니라 최근 3일 고른 리포트 중 카드 없는 것(계정 B 넘김 제외)이 있으면 돈다 — report-pick이 저장하면 after로 바로, 그 뒤 report-lens가 after로(lens.py가 판 공개 뒤면 lens_pick도 다시)",
+   "starve_min": 1080,
+   "starve_why": "12/22 금융 순환 남은 빈 곳 0349(API 실행기): 12/21 22:20 칸이 큰 자리(310MB)를 못 얻고 창을 넘김 — 18시간 넘게 안 돌았으면 맨 앞"
   },
   {
    "name": "report-lens",
@@ -15026,7 +15030,9 @@
    "cmd": [
     "python3 core/wealth/ports_watch.py run --ledger \"$RUNNER_TMP/ledger\" --hub ."
    ],
-   "note": "12/11 20:29 석스님 \"일간지·주간지 만들면서 변화가 오거나 자체 트리거에 변화가 오면 자동으로 적절한 순간에 잘 바꿔 … 빼고 넣을 때는 최대한 자세하게\" — core/wealth/ports_watch.py 방아쇠 P1~P7(포트·종목 낙폭, 상대 약세, 실적 다음 날, 논리 카드, 잣대 이탈, 국면 바뀜은 참고) → 장부 wealth/ports/req + B 판단 일감(JUDGE 13절 '포트 운용'). 화~토 07:20(미국 마감 뒤)·08:40(브리프 08:30 뒤)·월~금 22:20(미국장 중간) · 12/16 석스님 01:53(JUDGE 14절 '결정은 주 1회 포트 협의체'): 방아쇠는 결정 일감을 내지 않고 장부 wealth/ports/council/<다음 토요일 주>/queue.jsonl에 쌓음. 임시 협의체 예외(P1·하루 −15%↑ X1·내년 매출 추정 −10%↑ X2)만 그날 ports_council ask(마감 3시간) → wealth-ports-council tick. 토요일 07:20·08:40은 wealth-ports-weekly가 대신(요일 2-5로)."
+   "note": "12/11 20:29 석스님 \"일간지·주간지 만들면서 변화가 오거나 자체 트리거에 변화가 오면 자동으로 적절한 순간에 잘 바꿔 … 빼고 넣을 때는 최대한 자세하게\" — core/wealth/ports_watch.py 방아쇠 P1~P7(포트·종목 낙폭, 상대 약세, 실적 다음 날, 논리 카드, 잣대 이탈, 국면 바뀜은 참고) → 장부 wealth/ports/req + B 판단 일감(JUDGE 13절 '포트 운용'). 화~토 07:20(미국 마감 뒤)·08:40(브리프 08:30 뒤)·월~금 22:20(미국장 중간) · 12/16 석스님 01:53(JUDGE 14절 '결정은 주 1회 포트 협의체'): 방아쇠는 결정 일감을 내지 않고 장부 wealth/ports/council/<다음 토요일 주>/queue.jsonl에 쌓음. 임시 협의체 예외(P1·하루 −15%↑ X1·내년 매출 추정 −10%↑ X2)만 그날 ports_council ask(마감 3시간) → wealth-ports-council tick. 토요일 07:20·08:40은 wealth-ports-weekly가 대신(요일 2-5로).",
+   "starve_min": 780,
+   "starve_why": "12/22 금융 순환 남은 빈 곳 0349(API 실행기): 12/21 22:20 칸이 작은 자리 줄에서 밀려 창을 넘김 — 13시간 넘게 안 돌았으면 맨 앞"
   },
   {
    "name": "wealth-port-evidence",
