@@ -1,18 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T12:48:03+09:00",
+ "updated": "2026-12-22T12:49:38+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261221-0945-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T09:48:04+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5CsvAcQTVMpuym4T8"
-  },
-  "core/signal/a-takeover/inbox/20261221-0950-알고리즘-뇌시간초과.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-21T09:54:15+09:00"
-  },
   "core/b/inbox/20261221-1023-A한도-newmodel.md": {
    "app": "b",
    "status": "fired",
@@ -482,6 +471,20 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-22T12:48:03+09:00",
+   "not_before": "2026-12-22T12:50:03+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261222-1300-오퍼스5.6-다2-답둘-적용.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-22T12:49:38+09:00",
+   "not_before": "2026-12-22T12:50:03+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261222-1305-오퍼스5.6-다3-아스트라답-적용.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-22T12:49:38+09:00",
    "not_before": "2026-12-22T12:50:03+09:00",
    "note": "2분 간격"
   }
