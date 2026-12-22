@@ -726,5 +726,83 @@ class Telegram(unittest.TestCase):
         self.assertIsNone(self.bot.st['owner'])
 
 
+
+class Blend(unittest.TestCase):
+    W = {'f': .2, 't': .4, 'm': .4}
+
+    def test_place_keeps_answer_band_and_order(self):
+        import blend
+        import contract
+        for side, (_, bands) in contract.BANDS.items():
+            for a, (lo, hi) in bands.items():
+                got = [blend.place(a, side, self.W, dict.fromkeys('ftm', v)) for v in (0, 50, 100)]
+                self.assertEqual(got[0]['value'], lo)
+                self.assertTrue(got[0]['value'] < got[1]['value'] < got[2]['value'] <= hi)
+                self.assertTrue(hi == 100 or got[2]['value'] < hi)
+                self.assertAlmostEqual(sum(p['points'] for p in got[1]['parts']), got[1]['value'], 1)
+
+    def test_weights_sum_to_one_and_follow_stress(self):
+        import blend
+        g = {'split': 'stress', 'share': {'calm': .7, 'tense': .3}}
+        day = {'above': True, 'rough': False, 'bear': False}
+        calm, tense = blend.weights(g, {**day, 'stress': 0}), blend.weights(g, {**day, 'stress': 1})
+        self.assertAlmostEqual(sum(calm.values()), 1)
+        self.assertAlmostEqual(calm['m'], .25)
+        self.assertAlmostEqual(tense['m'], .40)
+        self.assertGreater(calm['f'], tense['f'])
+
+    def test_learn_shrinks_when_unsure(self):
+        import blend
+        day = {'above': True, 'rough': False, 'bear': False, 'stress': .5}
+        sure = blend.learn('one', 'low60', [{'day': day, 'edge': .3 + .01 * (i % 2)} for i in range(60)])['all']
+        noisy = blend.learn('one', 'low60', [{'day': day, 'edge': .02 + (1 if i % 2 else -1)} for i in range(60)])['all']
+        self.assertGreater(sure, .79)
+        self.assertLess(abs(noisy - .5), .02)
+
+    def test_days_use_only_the_past(self):
+        import blend
+        px = [(f'd{i:05d}', 100 + i * .01 + (i * 7919 % 13)) for i in range(1100)]
+        credit = {d: 1 + (i * 31 % 17) / 100 for i, (d, _) in enumerate(px)}
+        self.assertEqual(blend.days(px, credit)['d01000'], blend.days(px[:1001], credit)['d01000'])
+
+
+class Ranking(unittest.TestCase):
+    def table(self):
+        def row(t, v, a='buy', c='buy'):
+            s = {'f': v, 't': 100 - v, 'm': 55}
+            return {'t': t, 'n': t, 'f': a, 'c': c, 'buy': {'a': a, 'v': v, 'raw': v, 's': s}, 'sell': {'a': 'hold', 'v': 5, 'raw': 5, 's': s}}
+        import board
+        rows = board.rank([row('BBB', 80, c='avoid'), row('AAA', 90), row('CCC', 50, 'wait')])
+        return {'asof': '2026-12-21', 'rows': rows, 'sets': {'ndx100': ['CCC'], 'sp500': ['AAA', 'BBB'], 'top50': []}, 'weights': Blend.W, 'season': {'name': '긴장', 'stress': .9}}
+
+    def test_order_and_warning(self):
+        text = render.ranking(self.table(), 'buy')
+        self.assertLess(text.index('AAA'), text.index('BBB'))
+        self.assertNotIn('CCC', text)
+        self.assertIn('급락 위험 높은 편', text)
+        self.assertIn('확인되지 않았습니다', text)
+
+    def test_group_without_buys_says_so(self):
+        self.assertIn('인 회사가 없습니다', render.ranking(self.table(), 'buy', 'ndx100'))
+        self.assertIn('인 회사가 없습니다', render.ranking(self.table(), 'sell'))
+
+    def test_one_app_order(self):
+        text = render.ranking(self.table(), 'buy', only='technical')
+        self.assertLess(text.index('CCC'), text.index('AAA'))
+
+    def test_no_board(self):
+        import board
+        self.assertIsNone(board.load(NOW, '/없는/파일'))
+        self.assertIn('보여 드릴 수 없습니다', render.ranking(None, 'buy'))
+
+    def test_questions(self):
+        uni = resolve.Universe([('NVDA', ['엔비디아']), ('QQQ', ['나스닥', '나스닥100'])], {'QQQ'})
+        self.assertEqual(resolve.parse('지금 뭐 사?', uni)['list'], 'buy')
+        self.assertEqual(resolve.parse('뭐 팔까', uni)['list'], 'sell')
+        self.assertEqual(resolve.parse('나스닥100에서 살 만한 것 순서대로', uni)['set'], 'ndx100')
+        self.assertNotIn('list', resolve.parse('나스닥 지금 사도 돼?', uni))
+        self.assertNotIn('list', resolve.parse('엔비디아 점수 몇 점?', uni))
+
+
 if __name__ == '__main__':
     unittest.main()

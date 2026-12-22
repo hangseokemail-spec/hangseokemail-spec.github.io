@@ -1,0 +1,134 @@
+{
+const $ = (s, el = document) => el.querySelector(s), main = $('#main');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const keep = {get(k, d) { try { return JSON.parse(localStorage.getItem('pb.' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('pb.' + k, JSON.stringify(v)) } catch {} }};
+const usd = v => v == null ? '' : '$' + (v < 1000 ? v.toFixed(2) : Math.round(v).toLocaleString('en-US'));
+const sgn = v => (Math.abs(v).toFixed(1) == 0 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
+const pc = v => Math.round(v * 100) + '%', pt = v => Math.round(v), day = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일` };
+const SAY = {buy: '사세요', wait: '기다리세요', avoid: '사지 마세요', sell: '파세요', trim: '일부만 파세요', hold: '계속 가져가세요'};
+const APP = {f: '펀더멘털', t: '차트', m: '매크로'}, K = ['f', 't', 'm'];
+const SEASON = {긴장: '흔들리는 장', 보통: '보통인 장', 잔잔함: '잔잔한 장'};
+const wide = matchMedia('(min-width:1000px)');
+let B, by, T, own = false;
+
+/* ── 화면 틀: 스크롤 없이 한 화면에 담고, 넘치는 것은 탭과 쪽으로 ── */
+let eyes = [];
+const sweep = () => { eyes = eyes.filter(([el, o]) => el.isConnected || o.disconnect()) };
+const tabs = (root, name, list) => {                       // list: [이름, 개수, HTML, 그린 뒤 할 일]
+  root.innerHTML = `<div class="tabs" role="tablist">${list.map(([l, n], i) => `<button type="button" role="tab" id="tab${i}" aria-controls="panel">${l}${n == null ? '' : `<small>${n}</small>`}</button>`).join('')}</div><div class="panel" id="panel" role="tabpanel"></div>`;
+  const all = [...root.querySelectorAll('.tabs button')], P = $('.panel', root);
+  const open = i => { all.forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1 }); P.setAttribute('aria-labelledby', 'tab' + i); keep.set('tab.' + name, i); P.innerHTML = list[i][2]; P.scrollTop = 0; sweep(); list[i][3]?.(P) };
+  all.forEach((b, i) => { b.onclick = () => open(i); b.onkeydown = e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { const j = (i + d + all.length) % all.length; open(j); all[j].focus() } } });
+  open(Math.min(keep.get('tab.' + name, 0), list.length - 1));
+};
+const pages = (box, items, h, colw = 1e9) => {             // 들어갈 만큼만 보이고 나머지는 쪽 넘김
+  let p = 0, was = '';
+  const lay = () => {
+    const cols = Math.max(1, Math.floor((box.clientWidth + 48) / (colw + 48))), fit = H => Math.max(1, Math.floor(H / h)) * cols, H = box.clientHeight;
+    const per = fit(H) >= items.length ? fit(H) : fit(H - 52), n = Math.max(1, Math.ceil(items.length / per)); p = Math.min(p, n - 1);
+    const key = [cols, per, p].join(); if (key === was) return; was = key;
+    box.innerHTML = `<div class="pg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:${h}px">${items.slice(p * per, (p + 1) * per).join('')}</div>${n > 1 ? `<div class="pn"><button type="button" data-g="-1" aria-label="앞 쪽" ${p ? '' : 'disabled'}>‹</button><span aria-live="polite">${p + 1} / ${n}</span><button type="button" data-g="1" aria-label="다음 쪽" ${p < n - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
+    box.querySelectorAll('.pn button').forEach(b => b.onclick = () => { p += +b.dataset.g; lay(); ($(`[data-g="${b.dataset.g}"]:not([disabled])`, box) || $('.pn button:not([disabled])', box))?.focus() });
+  };
+  const o = new ResizeObserver(lay); o.observe(box); eyes.push([box, o]);
+};
+
+/* ── 찾기 ── */
+const q = $('#q'), hits = $('#hits'); let sel = 0, found = [];
+const flat = s => String(s).toUpperCase().replace(/\s+/g, '');
+const search = s => {
+  s = flat(s); if (!s) return [];
+  const rank = r => { const t = r.t, n = flat(r.n); return t === s ? 0 : n === s ? 1 : t.startsWith(s) ? 2 : n.startsWith(s) ? 3 : n.includes(s) ? 4 : 9 };
+  return [...by.values()].map(r => [rank(r), r]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].t.length - b[1].t.length).slice(0, 7).map(x => x[1]);
+};
+const list = () => {
+  hits.hidden = !found.length; q.setAttribute('aria-expanded', !hits.hidden);
+  hits.innerHTML = found.map((r, i) => `<li role="option" id="h${i}" data-t="${esc(r.t)}" aria-selected="${i === sel}"><i class="${r.buy?.a || ''}"></i><b>${esc(r.t)}</b><span>${esc(r.n)}</span></li>`).join('');
+  found.length ? q.setAttribute('aria-activedescendant', 'h' + sel) : q.removeAttribute('aria-activedescendant');
+};
+const close = () => { found = []; list() }, go = t => { close(); q.value = ''; q.blur(); location.hash = t };
+q.addEventListener('input', () => { if (B) { found = search(q.value); sel = 0; list() } });
+q.addEventListener('keydown', e => { if (/^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % (found.length || 1); list() } if (e.key === 'Escape') close() });
+q.addEventListener('blur', () => setTimeout(close, 150));
+hits.addEventListener('pointerdown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); go(li.dataset.t) } });
+$('#find').addEventListener('submit', e => { e.preventDefault(); const s = q.value.trim(); if (!B || !s) return; const r = found[sel] || search(s)[0]; go(r ? r.t : flat(s).replace(/[^A-Z0-9.\-]/g, '') || 'now') });
+
+/* ── 순위 ── */
+const three = s => `<span class="three">${['f', 't'].map(k => `<span class="${k}">${APP[k]}<b>${pt(s[k])}</b><u><i style="width:${s[k]}%"></i></u></span>`).join('')}</span>`;   // 매크로 점수는 모든 회사가 같아 줄마다 적지 않는다
+const risky = (r, side) => side === 'buy' && r.buy.a === 'buy' && r.c === 'avoid';
+const row = side => (r, i) => `<a class="row ${r[side].a}" href="#${esc(r.t)}"><i class="rk">${i + 1}</i><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${risky(r, side) ? ' · 급락 위험 높은 편' : ''}</small></span>${three(r[side].s)}<span class="pr">${usd(r.px)}<small>${r.chg == null ? '' : sgn(r.chg * 100)}</small></span><b class="sc" aria-label="${pt(r[side].v)}점">${pt(r[side].v)}</b></a>`;
+const mix = () => `<div class="mix"><p class="now wd">그래서 세 앱을 이만큼씩 봅니다</p><div class="bar">${K.map(k => `<i class="${k}" style="--w:${B.weights[k]}"><b>${pc(B.weights[k])}</b><span>${APP[k]}</span></i>`).join('')}</div></div>`;
+const now = () => {
+  document.title = '사 말아'; const z = B.season;
+  main.innerHTML = `<section class="split"><div class="side"><div><p class="now">지금은</p><h1 class="big">${SEASON[z.name]}</h1></div>
+    <div class="gauge"><u><i style="left:${3 + z.stress * 94}%"></i></u><p><span>잔잔함</span><span>긴장도 ${pt(z.stress * 100)}</span><span>긴장</span></p></div>
+    <p class="wd">${esc(B.macro.line)}</p>${mix()}</div><div class="body"></div></section>`;
+  const F = [['all', '전체'], ['ndx100', '나스닥100'], ['sp500', 'S&P500'], ['top50', '시총 50위']];
+  const draw = () => {
+    const f = keep.get('set', 'all'), ok = B.sets[f] && new Set(B.sets[f]), rows = B.rows.filter(r => !ok || ok.has(r.t));
+    const pick = (side, ...a) => rows.filter(r => a.includes(r[side].a)).sort((x, y) => x[side].rank - y[side].rank);
+    const bar = note => `<div class="filt" role="group" aria-label="범위">${F.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === f}">${n}</button>`).join('')}<p>${note}</p></div><div class="fill"></div>`;
+    const tab = (name, side, note, ...a) => { const L = pick(side, ...a); return [name, L.length, bar(note), P => { P.querySelectorAll('.filt button').forEach(b => b.onclick = () => { keep.set('set', b.dataset.f); draw(); $(`[data-f="${b.dataset.f}"]`)?.focus() });
+      L.length ? pages($('.fill', P), L.map(row(side)), 66) : $('.fill', P).innerHTML = '<p class="sub">이 범위에는 해당하는 회사가 없습니다.</p>' }] };
+    tabs($('.body'), 'now', [tab('지금 사세요', 'buy', '사는 점수 높은 순서', 'buy'), tab('기다리세요', 'buy', '사는 점수 높은 순서', 'wait'), tab('사지 마세요', 'buy', '사는 점수 높은 순서', 'avoid'), tab('갖고 있다면 팔 때', 'sell', '파는 점수 높은 순서', 'sell', 'trim'),
+      ['답을 미룸', B.later.length, '<div class="fill"></div>', P => pages($('.fill', P), B.later.map(r => `<div class="late"><b>${esc(r.n)}</b> ${esc(r.t)}<p>${esc(r.later)}</p></div>`), 84, 340)]]);
+  };
+  draw();
+};
+
+/* ── 종목 ── */
+const stock = t => {
+  const r = by.get(t);
+  if (!r?.buy) { main.innerHTML = `<section class="page miss"><div><h2>${r ? `${esc(r.n)}: 지금은 답을 미룹니다` : `${esc(t)}: 순위에 없는 종목입니다`}</h2><p class="lead">${r ? esc(r.later) : '이 화면은 회사의 값까지 잴 수 있는 미국 회사만 다룹니다. 차트만 보려면 타점에서 찾아보세요.'}</p><p class="lead"><a href="/ta/#${esc(t)}">타점에서 ${esc(t)} 보기</a></p></div></section>`; return }
+  document.title = `${r.n} 사 말아`;
+  const draw = () => {
+    const side = own ? 'sell' : 'buy', x = r[side], w = B.weights, lo = x.p[0][0];
+    main.innerHTML = `<section class="split"><div class="side ans ${x.a}"><div><h1>${esc(r.n)} ${esc(r.t)}</h1><p class="px"><b>${usd(r.px)}</b><span>${r.chg == null ? '' : sgn(r.chg * 100)}</span><span class="wd">${day(B.asof)} 종가</span></p></div>
+      <div class="who" role="group" aria-label="이 종목을 갖고 있나요"><button type="button" data-o="" aria-pressed="${!own}">없어요</button><button type="button" data-o="1" aria-pressed="${own}">있어요</button></div>
+      <p class="big">${SAY[x.a]}</p><p class="tot"><b>${pt(x.v)}</b><span>${own ? '파는' : '사는'} 점수, ${B.rows.length}곳 중 ${x.rank}위</span></p>
+      ${risky(r, side) ? '<p class="say">값은 맞지만 주가 흐름이 꺾여 있어 크게 빠질 위험이 높은 편입니다.</p>' : ''}${x.a === 'wait' && x.re ? `<p class="say wd">늦어도 ${day(x.re)}에 다시 봅니다.</p>` : ''}</div><div class="body"></div></section>`;
+    const link = {f: ['/fund/#' + r.t, r.fl, r.say[0]], t: ['/ta/#' + r.t, r.tl, r.say[1]], m: ['/regime/', B.macro.label, B.macro.line]};
+    const flip = `<ul class="list">${x.if.length ? x.if.map(s => `<li>${esc(s)}</li>`).join('') : '<li>숫자로 정해 둔 조건이 없습니다.</li>'}</ul>`, reasons = `<ul class="list"><li>${esc(x.line)}</li>${x.why.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`;
+    tabs($('.body'), 'stock', [
+      ['까닭', null, wide.matches ? `<div class="two pair"><div><h2>까닭</h2>${reasons}</div><div><h2>답이 바뀌는 때</h2>${flip}</div></div>` : reasons],
+      ['세 앱의 답', null, `<div class="apps">${K.map(k => `<a class="${k}" href="${esc(link[k][0])}"><span class="n"><span>${APP[k]}</span><b>${pt(x.s[k])}</b></span><span><h3>${esc(link[k][1])}</h3><p class="sub">${esc(link[k][2])}</p></span><em aria-hidden="true">›</em></a>`).join('')}</div>`],
+      ['점수 계산', null, `<div class="stack ${x.a}"><i style="--w:${lo}%"></i>${K.map((k, i) => `<i class="${k}" style="--w:${x.p[i + 1][0]}%"></i>`).join('')}</div><table class="eq"><tr><th>항목</th><th>앱 점수</th><th>비중</th><th>더한 점수</th></tr><tr class="${x.a}" style="--k:var(--c)"><td><i></i>${SAY[x.a]}</td><td></td><td></td><td>${lo}</td></tr>${K.map((k, i) => `<tr class="${k}"><td><i></i>${APP[k]}</td><td>${pt(x.s[k])}</td><td>${pc(w[k])}</td><td>+${x.p[i + 1][0].toFixed(1)}</td></tr>`).join('')}<tr><td>종합 점수</td><td></td><td></td><td>${x.v.toFixed(1)}</td></tr></table><p class="sub" style="margin-top:14px">답이 먼저 점수의 칸을 정하고(${SAY[x.a]}: ${lo}점부터), 세 앱의 점수와 비중이 그 칸 안의 자리를 정합니다.</p>`],
+      ...(wide.matches ? [] : [['바뀌는 때', null, flip]])]);
+    main.querySelectorAll('.who button').forEach(b => b.onclick = () => { own = !!b.dataset.o; draw(); $(`[data-o="${own ? 1 : ''}"]`).focus() });
+  };
+  draw();
+};
+
+/* ── 비중과 성적 ── */
+const why = () => {
+  document.title = '비중 · 사 말아'; const z = B.season;
+  main.innerHTML = '<section class="page"></section>';
+  tabs($('.page'), 'why', [
+    ['지금 시기', null, `<div class="two"><div><h2>긴장도 ${pt(z.stress * 100)}: ${SEASON[z.name]}</h2><p class="lead">최근 3년의 날들과 견줘 지금이 얼마나 심한지를 세 가지로 재고 평균합니다. 50이 보통입니다.</p><ul class="meter">${z.parts.map(p => `<li><span>${esc(p.name)}</span><b>${p.value}</b><u><i style="width:${p.value}%"></i></u></li>`).join('')}</ul></div>${mix()}</div>`],
+    ['비중을 정하는 법', null, `<ul class="list cols"><li><h3>매크로</h3>잔잔하면 25%, 긴장이 커질수록 40%까지 늘립니다.</li><li><h3>펀더멘털과 차트</h3>과거 이런 시기에 어느 쪽이 석 달 안의 큰 하락을 더 잘 가려냈는지로 나눕니다. 차이가 뚜렷하지 않으면 반씩에 가깝게 둡니다.</li><li><h3>비중이 하는 일</h3>같은 답을 받은 회사들의 순서를 정합니다. 사라는 답 자체는 세 앱의 답을 읽는 정해진 규칙이 내립니다. 비중으로 답까지 바꾸는 방법은 과거 시험을 통과하지 못했습니다.</li></ul>`],
+    ['진화', null, `<ul class="list cols"><li><h3>다양성</h3>시기를 나누는 법 여섯 가지와 배우는 목표 두 가지로 비중 후보 열두 벌을 만들었습니다.</li><li><h3>자연선택</h3>날마다 세 앱의 점수를 기록해 두고, 후보마다 태어난 뒤의 날로만 성적을 매깁니다.</li><li><h3>누적</h3>한 해에 한 번 갈래마다 못한 한 벌을 버리고, 남은 것을 섞고 조금 바꾼 새 후보로 채웁니다. 지금 쓰는 비중은 약 3년 넘는 기록에서 뚜렷이 진 때만 바꿉니다. 기록은 2026년 12월 21일 종가부터 쌓고 있습니다.</li></ul>`]]);
+};
+const test = async () => {
+  document.title = '성적 · 사 말아';
+  T ??= await fetch('test.json', {cache: 'no-cache'}).then(r => r.json()); if (location.hash !== '#test') return;
+  const a = T.accounts, v = T.versus.rule[T.gene].r252, g = a[T.gene], p1 = x => (x * 100).toFixed(1) + '%', line = (n, x, c = '') => `<tr class="${c}"><td>${n}</td><td>${p1(x.r252)}</td><td>${p1(x.crash60)}</td><td>${x.picks.toFixed(0)}곳</td></tr>`;
+  main.innerHTML = '<section class="page"></section>';
+  tabs($('.page'), 'test', [
+    ['과거 성적', null, `<div class="two"><div><h2>더 버는 방법은 찾지 못했습니다</h2><p class="lead">${T.since.slice(0, 4)}년부터 ${T.until.slice(0, 4)}년까지 ${T.months}달, 달마다 "사세요" 회사를 똑같이 나눠 사서 1년 들고 갔을 때입니다. 네 방법의 차이는 모두 우연으로 나올 수 있는 크기입니다. "사세요"는 값이 맞다는 뜻이지, 다른 회사보다 더 오른다는 뜻이 아닙니다.</p></div>
+      <table class="cmp"><tr><th>방법</th><th>1년 수익</th><th>석 달 안 20% 넘게 하락</th><th>한 달에 산 회사</th></tr>${line('지금 답하는 규칙', a.rule, 'me')}${line('시기별 비중으로 답하기', g)}${line('늘 같은 비중으로 답하기', a.equal)}${line('모든 회사 사기', a.all)}</table></div>`],
+    ['시험한 방법', null, `<ul class="list cols"><li>비중 후보 열두 벌을 해마다 그때까지 나온 결과로만 배우게 하고, 다음 해에 써 봤습니다.</li><li>합격하려면 지금 규칙과 고정 비중 둘 다보다 뚜렷이 나아야 했습니다. 기준은 결과를 보기 전에 적었고, 합격한 후보는 없습니다.</li><li>지금 순위에 쓰는 비중은 지금 규칙보다 1년 수익이 ${p1(Math.abs(v[0]))}포인트 ${v[0] < 0 ? '낮았고' : '높았고'}, 오차 범위는 ${p1(v[1]).replace('-', '−')}에서 +${p1(v[2])}포인트입니다.</li></ul>`],
+    ['한계', null, `<ul class="list"><li>지금까지 살아남은 큰 회사만 담겨 있어 수익이 실제보다 높게 나옵니다. 방법끼리의 차이만 보세요.</li><li>차트 앱의 공식 점수는 과거 기록이 없어, 판정과 최고가까지의 거리로 만든 비슷한 점수로 시험했습니다. 펀더멘털도 기대수익률로 만든 비슷한 점수를 썼습니다.</li><li>파는 점수의 순서는 아직 과거로 시험하지 않았습니다.</li><li>이 화면은 가진 주식의 내용을 묻지도, 저장하지도 않습니다.</li></ul>`]]);
+};
+
+const route = () => {
+  if (!B) return; const h = decodeURIComponent(location.hash.slice(1)) || 'now', v = {now, why, test}[h];
+  document.querySelectorAll('nav a').forEach(a => a.dataset.v === h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  v ? v() : stock(h.toUpperCase()); sweep();
+};
+addEventListener('hashchange', route); wide.addEventListener('change', route);
+fetch('board.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() }).then(b => {
+  B = b; by = new Map([...b.rows, ...b.later].map(r => [r.t, r]));
+  const old = (Date.now() - Date.parse(b.asof)) / 864e5 > 5;
+  $('#asof').textContent = `${day(b.asof)} 미국 종가${old ? ' · 갱신이 늦었습니다' : ''}`; route();
+}).catch(() => { main.innerHTML = '<p class="load">점수판을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>' });
+}

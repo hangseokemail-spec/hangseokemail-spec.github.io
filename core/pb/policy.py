@@ -24,6 +24,7 @@ CHART_BLOCKS = False   # 값이 맞는 회사도 차트가 나쁘면 기다리�
 VERSION = 'pb.policy/7'   # 규칙이나 숫자를 고치면 올린다. 채점은 판마다 따로 한다
 NAME = {'macro': '매크로', 'technical': '기술적 분석', 'fundamental': '펀더멘털'}
 ORDER = ('fundamental', 'macro', 'technical')
+INPUT = {'sec_quarterly': 'SEC 분기 실적', 'price_close': '종가', '^GSPC': 'S&P 500 종가', 'HYG/IEF': '회사채 시세', 'fred:ICSA': '실업수당 청구', 'fred:T10Y3M': '금리차'}
 
 
 def strength(sig):
@@ -53,7 +54,7 @@ def read(sig, now):
         return {'state': 'missing', 'shape': True, 'reason': '국내 종목에서는 급락을 가려내지 못해 판단에 쓰지 않습니다'}
     out = {'state': 'ok', 'entry': sig['verdict']['entry'], 'holder': sig['verdict']['holder'],
            'strength': round(strength(sig), 4), 'weak': strength(sig) < WEAK}
-    late = [x['name'] for x in sig['inputs'] if x['stale']]
+    late = [INPUT.get(x['name'], x['name']) for x in sig['inputs'] if x['stale']]
     if now > contract.parse_time(sig['valid_until']):
         out.update(state='old', reason='판정의 유효 기간이 지났습니다')
     elif late:
