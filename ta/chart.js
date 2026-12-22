@@ -10,37 +10,37 @@
    판정은 engine.py가 끝냈다. 여기 지표는 모두 화면에서 계산하는 참고용이고, 판정에는 200일 평균만 쓰인다. */
 (() => {
   const CSS = `
-.skc,.skc-t{--ku:var(--up,light-dark(#e0334c,#ff6b7d));--kd:var(--down,light-dark(#2b6be4,#6aa0ff));--ki:var(--ink,light-dark(#10130f,#f1f3ee));--ks:var(--soft,light-dark(#5a6058,#a5ada1));--kl:var(--line,light-dark(#dfe2dc,#30352e));--kb:var(--bg,light-dark(#fff,#121411));
---kp:color-mix(in oklab,var(--ki) 6%,var(--kb));--kg:color-mix(in oklab,var(--ki) 7%,var(--kb));--k5:light-dark(#2f8f3a,#63c56e);--k20:light-dark(#c98500,#f0b429);--k60:light-dark(#8a46d8,#bd8cff);--k120:light-dark(#a8522a,#cf7a52);--kt:light-dark(#0b8f94,#3cc4c9);--ka:light-dark(#b8357a,#ff8cc0);--kj:light-dark(#6d7a00,#c3d437);--kc:light-dark(#6a72c4,#9aa3e8);--imacd:light-dark(#e8590c,#ff944d);--isto:light-dark(#0a8fc2,#4cc4f2);--iobv:light-dark(#c026a3,#ff85dd);--irsi:light-dark(#00917a,#2fd1b5);--imfi:light-dark(#7a8a00,#dbe64a);--idis:light-dark(#3d2f9e,#cbc6ff);--iatr:light-dark(#6b3f1d,#f0cda6);--iadx:light-dark(#14532d,#a6f5b8);--ksig:light-dark(#7f858c,#a9afb5);
---kgo:#1fcf7c;--kslow:#ffd02b;--kstop:#ff5c4d;--kon:#10130f}
+.skc,.skc-t{--ku:var(--up,light-dark(#d23b2f,#ff7467));--kd:var(--down,light-dark(#2f62cf,#7da5ff));--ki:var(--ink,light-dark(#10130f,#f1f3ee));--ks:var(--soft,light-dark(#5a6058,#a5ada1));--kl:var(--line,light-dark(#dfe2dc,#30352e));--kb:var(--bg,light-dark(#fff,#121411));
+--kp:color-mix(in oklab,var(--ki) 6%,var(--kb));--kg:color-mix(in oklab,var(--ki) 7%,var(--kb));--k5:light-dark(#8fb08a,#86a882);--k20:light-dark(#b8925a,#cfae7a);--k60:light-dark(#8b7aa8,#b3a3cf);--k120:light-dark(#5f938d,#86b8b1);--kt:light-dark(#7f93a8,#93a7bc);--ka:light-dark(#a5748b,#cc9db2);--kj:light-dark(#858b5c,#b5bb8a);--kc:light-dark(#8388b0,#a3a8cc);--imacd:light-dark(#a2754f,#d1a57f);--isto:light-dark(#5a8aa3,#8bb8cf);--iobv:light-dark(#96709a,#c4a0c8);--irsi:light-dark(#558a7e,#87b9ae);--imfi:light-dark(#858b5c,#b5bb8a);--idis:light-dark(#6a6796,#a9a6d0);--iatr:light-dark(#7d6552,#b89f8a);--iadx:light-dark(#587560,#92b09a);--ksig:light-dark(#9aa0a8,#8d949c);
+--kgo:light-dark(#d23b2f,#ff7467);--kslow:light-dark(#757d88,#959da8);--kstop:light-dark(#2f62cf,#7da5ff);--ksome:light-dark(#6d8fdc,#6f93e6);--kon:light-dark(#fff,#121411)}
 .skc{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;min-height:0;min-width:0;color:var(--ki);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;word-break:keep-all;text-align:left;letter-spacing:0}
 .skc *{box-sizing:border-box;min-width:0}.skc p{margin:0}.skc button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin:0}
 .skc :focus-visible{outline:3px solid var(--ki);outline-offset:-3px}
 .skc.wide{grid-template-columns:minmax(0,1fr) 316px;gap:24px}
 .skc-m{display:flex;flex-direction:column;min-height:0;position:relative}
 .skc-b{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}.skc-g{display:flex}
-.skc-g button,.skc .skc-x{min-height:44px;padding:0 12px;border-radius:22px;font-weight:600;color:var(--ks);white-space:nowrap}.skc-g button[aria-pressed=true],.skc .skc-x[aria-pressed=true],.skc .skc-x[aria-expanded=true]{background:var(--kp);color:var(--ki)}
+.skc-g button,.skc .skc-x{min-height:44px;padding:0 12px;border-radius:6px;font-weight:600;color:var(--ks);white-space:nowrap}.skc-g button[aria-pressed=true],.skc .skc-x[aria-pressed=true],.skc .skc-x[aria-expanded=true]{background:var(--kp) padding-box;border:solid transparent;border-width:6px 0;color:var(--ki)}
 .skc-e{margin-left:auto;display:flex}
 .skc-r{display:flex;flex-wrap:wrap;gap:0 12px;min-height:22px;color:var(--ks);font-size:14px}.skc-r b{color:var(--ki);font-weight:600}.skc-r .u,.skc-r .u b{color:var(--ku)}.skc-r .d,.skc-r .d b{color:var(--kd)}
 .skc-r i{display:inline-block;width:14px;border-top:3px solid;vertical-align:4px;margin-right:5px}
 .skc-p{flex:1;min-height:120px;position:relative;margin-top:4px}.skc-p svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;font-family:inherit}.skc-p svg.pan{cursor:grabbing}
 .skc text{paint-order:stroke;stroke:var(--kb);stroke-width:0;stroke-linejoin:round}.skc text.h{stroke-width:4px}
 .skc-m{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.skc-p svg *{pointer-events:none}
-.skc-t{position:absolute;z-index:3;top:2px;max-width:min(66%,420px);padding:7px 11px;border-radius:12px;background:color-mix(in oklab,var(--kb) 97%,transparent);border:1px solid var(--kl);color:var(--ki);font-size:14px;line-height:1.45;word-break:keep-all;pointer-events:none;-webkit-user-select:none;user-select:none}.skc-t[hidden]{display:none}.skc-t p{margin:0}.skc-t span{color:var(--ks)}.skc-t b{font-weight:700}.skc-t .u{color:var(--ku)}.skc-t .d{color:var(--kd)}
+.skc-t{position:absolute;z-index:3;top:2px;max-width:min(66%,420px);padding:7px 11px;border-radius:6px;background:color-mix(in oklab,var(--kb) 97%,transparent);border:1px solid var(--kl);color:var(--ki);font-size:14px;line-height:1.45;word-break:keep-all;pointer-events:none;-webkit-user-select:none;user-select:none}.skc-t[hidden]{display:none}.skc-t p{margin:0}.skc-t span{color:var(--ks)}.skc-t b{font-weight:700}.skc-t .u{color:var(--ku)}.skc-t .d{color:var(--kd)}
 .skc-n{color:var(--ks);font-size:13px;padding-top:2px}.skc-n[hidden]{display:none}
 .skc-c{display:flex;flex-wrap:wrap;gap:0 2px;align-items:center;margin-top:4px}.skc-c>span{color:var(--ks);width:52px;flex:none}
-.skc-c button{min-height:44px;padding:0 10px;border-radius:22px;color:var(--ks);font-weight:500;white-space:nowrap}.skc-c button i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;opacity:.4}.skc-c button[aria-pressed=true]{background:var(--kp);color:var(--ki);font-weight:600}.skc-c button[aria-pressed=true] i{opacity:1}
+.skc-c button{min-height:44px;padding:0 10px;border-radius:6px;color:var(--ks);font-weight:500;white-space:nowrap}.skc-c button i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;opacity:.4}.skc-c button[aria-pressed=true]{background:var(--kp);color:var(--ki);font-weight:600}.skc-c button[aria-pressed=true] i{opacity:1}
 .skc.tuck .skc-k{display:none;position:absolute;left:0;right:0;bottom:0;background:var(--kb);border-top:1px solid var(--kl);padding:10px 0 4px;z-index:2}.skc.tuck .skc-k.on{display:block}.skc.tuck .skc-c>span{width:100%}
 .skc.slim .skc-b{gap:0 2px}.skc.slim .skc-g button,.skc.slim .skc-x{padding:0 9px}
 .skc-s{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--kl);padding-left:20px}
 .skc-s h3{margin:0;font-size:14px;font-weight:600;color:var(--ks);padding:6px 0 4px}.skc-s>div{display:flex;flex-direction:column;border-top:1px solid var(--kl);flex:0 1 auto;min-height:0;margin:0 -8px;padding:0 8px}
 .skc-f{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;min-height:32px;padding:3px 0;text-align:left}.skc-f b{font-weight:600;text-align:right}.skc-f .u{color:var(--ku)}.skc-f .d{color:var(--kd)}.skc-f>span{color:var(--ks)}
-.skc-s button.skc-f{flex:0 1 44px;min-height:30px;padding:3px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:10px}.skc-s button.skc-f>span i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;opacity:.35}.skc-s button.skc-f[aria-pressed=true]{background:var(--kp)}.skc-s button.skc-f[aria-pressed=true]>span{color:var(--ki);font-weight:600}.skc-s button.skc-f[aria-pressed=true]>span i{opacity:1}
+.skc-s button.skc-f{flex:0 1 44px;min-height:30px;padding:3px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:6px}.skc-s button.skc-f>span i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;opacity:.35}.skc-s button.skc-f[aria-pressed=true]{background:var(--kp)}.skc-s button.skc-f[aria-pressed=true]>span{color:var(--ki);font-weight:600}.skc-s button.skc-f[aria-pressed=true]>span i{opacity:1}
 .skc-h{display:flex;gap:28px;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}.skc-h p{margin:0;white-space:nowrap}.skc-h span{display:block;color:var(--soft,light-dark(#5a6058,#a5ada1))}.skc-h b{font-weight:700;font-size:15px}.skc-h .u{color:var(--up,light-dark(#e0334c,#ff6b7d))}.skc-h .d{color:var(--down,light-dark(#2b6be4,#6aa0ff))}
 .skc-w{margin-top:auto;border-top:1px solid var(--kl);padding-top:10px;min-height:92px;font-size:15px;line-height:1.5}.skc-w b{display:block}
 .skc.mini{cursor:pointer}.skc.mini .skc-p{margin:0;min-height:0}.skc.mini svg{cursor:pointer;touch-action:auto}
 .skc-d,.skc-d *{box-sizing:border-box}.skc-d{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:16px max(24px,env(safe-area-inset-right)) 16px max(24px,env(safe-area-inset-left));margin:0;background:var(--bg,light-dark(#fff,#121411));color:var(--ink,light-dark(#10130f,#f1f3ee));overflow:hidden}
-.skc-d[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}.skc-d header{display:flex;align-items:center;gap:16px 36px;padding:0 0 8px;margin:0;border:0;background:none;position:static}.skc-d h2{margin:0;font-size:24px;line-height:1.3;font-weight:800;letter-spacing:-.02em}.skc-d header button{margin-left:auto;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--ink,light-dark(#10130f,#f1f3ee));color:var(--bg,light-dark(#fff,#121411));font:inherit;font-weight:700;cursor:pointer}
+.skc-d[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}.skc-d header{display:flex;align-items:center;gap:16px 36px;padding:0 0 8px;margin:0;border:0;background:none;position:static}.skc-d h2{margin:0;font-size:24px;line-height:1.3;font-weight:700;letter-spacing:-.02em}.skc-d header button{margin-left:auto;min-height:44px;padding:0 18px;border-radius:6px;border:0;background:var(--ink,light-dark(#10130f,#f1f3ee));color:var(--bg,light-dark(#fff,#121411));font:inherit;font-weight:700;cursor:pointer}
 @media(max-height:860px){.skc-s .skc-w{display:none}.skc-s button.skc-f{min-height:27px}.skc-d{padding-top:8px;padding-bottom:8px}}
 @media(max-width:600px){.skc-d{padding:10px 14px}.skc-d h2{font-size:20px}}`;
 
@@ -224,7 +224,7 @@
 
   const store = {get: d => { try { return {...d, ...JSON.parse(localStorage.getItem('seoks.chart') || '{}')} } catch (e) { return d } }, set: v => { try { localStorage.setItem('seoks.chart', JSON.stringify(v)) } catch (e) { } }};
   const SPAN = {d: [[65, '3개월'], [130, '6개월'], [252, '1년']], w: [[52, '1년'], [156, '3년'], [260, '5년']], m: [[36, '3년'], [60, '5년'], [120, '10년']]}, FIRST = {d: 130, w: 156, m: 120};
-  const WORD = {B: ['사도 됨', 'var(--kgo)'], W: ['기다리기', 'var(--kslow)'], E: ['기다리기', 'var(--kslow)'], A: ['팔 때', 'var(--kstop)']};
+  const WORD = {B: ['BUY', 'var(--kgo)'], W: ['HOLD', 'var(--kslow)'], E: ['HOLD', 'var(--kslow)'], A: ['SELL', 'var(--kstop)']};
   const style = () => { if (!document.querySelector('style[data-skc]')) { const s = document.createElement('style'); s.dataset.skc = ''; s.textContent = CSS; document.head.append(s) } };
   let serial = 0;
 
@@ -290,8 +290,8 @@
       const rise = i => X[i] >= O[i] ? 'var(--ku)' : 'var(--kd)', num = o.detail?.numbers || {}, now = last(c_.c);
       let lo = Math.min(...Ll), hi = Math.max(...Hh); const r0 = hi - lo;
       const tags = [[now, c_.live ? '지금' : '종가', 'var(--ki)', 'var(--kb)']], up = opt.gate ? opt.gate() : null;    // 값표의 말은 값 자(act.js)와 같다
-      if (num.sell) tags.push([num.sell, '아래면 팔기', 'var(--kstop)', 'var(--kon)']); if (up?.cut && !mini) tags.push([up.cut, '아래면 일부', '#ff9d3c', 'var(--kon)']);
-      if (up ? up.gate : num.need > now * 1.0001) tags.push((up ? up.door : num.earliest != null && num.earliest <= 1) ? [up ? up.gate : num.need, '위면 사기', 'var(--kgo)', 'var(--kon)'] : [up ? up.gate : num.need, num.earliest == null ? '넘어도 아직' : `${num.earliest}일 지켜야`, 'var(--kslow)', 'var(--kon)']);
+      if (num.sell) tags.push([num.sell, '아래면 SELL', 'var(--kstop)', 'var(--kon)']); if (up?.cut && !mini) tags.push([up.cut, '아래면 일부', 'var(--ksome)', 'var(--kon)']);
+      if (up ? up.gate : num.need > now * 1.0001) tags.push((up ? up.door : num.earliest != null && num.earliest <= 1) ? [up ? up.gate : num.need, '위면 BUY', 'var(--kgo)', 'var(--kon)'] : [up ? up.gate : num.need, num.earliest == null ? '넘어도 아직' : `${num.earliest}일 더 HOLD`, 'var(--kslow)', 'var(--kon)']);
       tags.forEach(([p]) => { if (p > hi && p < hi + r0 * .35) hi = p; if (p < lo && p > lo - r0 * .35) lo = p });
       const lg = log && lo > 0 && !mini, F = lg ? Math.log : v => v, U = lg ? Math.exp : v => v; { const a = F(lo), b = F(hi), p = (b - a || 1) * (mini ? .04 : .07); lo = U(a - p); hi = U(b + p) }
       const y = p => TT + (F(hi) - F(p)) / (F(hi) - F(lo)) * (B - TT), inv = Y => U(F(hi) - (Y - TT) / (B - TT) * (F(hi) - F(lo)));
@@ -329,9 +329,11 @@
       ends.forEach(q => { lab += `<text class="h" x="${f1(q.x)}" y="${f1(q.y)}" text-anchor="${q.x > PW * .7 ? 'end' : q.x < PW * .3 ? 'start' : 'middle'}" font-size="13" font-weight="700" fill="var(--ki)">${q.s}</text>` });
       Z.forEach(z => { if (!z.off) b_ += `<path d="M0 ${f1(z.y0)}H${PW}" fill="none" stroke="${z.col}" stroke-width="${z.p === now ? 1 : 2}" stroke-dasharray="${z.p === now ? '2 4' : '8 4'}"/>` });
       g += `<g clip-path="url(#${cid})">${b_}</g>${lab}`;
+      /* 지금 값만 꽉 찬 딱지, 사고파는 값은 옅은 바탕에 색 글자 */
+      const soft = z => z.p === now ? z.col : `color-mix(in oklab,${z.col} 13%,var(--kb))`, tone = z => z.p === now ? z.ink : z.col === 'var(--ksome)' ? 'var(--kstop)' : z.col;
       Z.forEach(z => { const X_ = PW + (mini ? 3 : 6); if (!z.off && Math.abs(z.y - z.y0) > 1) g += `<path d="M${PW} ${f1(z.y0)}L${X_} ${f1(z.y)}" stroke="${z.col}" stroke-width="1.5"/>`;
-        g += mini ? `<rect x="${X_}" y="${f1(z.y - 9)}" width="${R - 3}" height="18" rx="5" fill="${z.col}"/><text x="${X_ + 4}" y="${f1(z.y + 4)}" font-size="12" font-weight="700" fill="${z.ink}" style="stroke:none">${Math.abs(z.p) >= 1000 ? money(z.p, t) : z.p.toFixed(1)}${z.off.trim()}</text>`
-          : `<rect x="${X_}" y="${f1(z.y - 18)}" width="${R - 6}" height="36" rx="8" fill="${z.col}"/><text x="${X_ + 8}" y="${f1(z.y - 4)}" font-size="12" fill="${z.ink}">${z.a}${z.off}</text><text x="${X_ + 8}" y="${f1(z.y + 12)}" font-size="${money(z.p, t).length > 8 ? 13 : 15}" font-weight="700" fill="${z.ink}">${money(z.p, t)}</text>` });
+        g += mini ? `<rect x="${X_}" y="${f1(z.y - 9)}" width="${R - 3}" height="18" rx="3" fill="${soft(z)}"/><text x="${X_ + 4}" y="${f1(z.y + 4)}" font-size="12" font-weight="700" fill="${tone(z)}" style="stroke:none">${Math.abs(z.p) >= 1000 ? money(z.p, t) : z.p.toFixed(1)}${z.off.trim()}</text>`
+          : `<rect x="${X_}" y="${f1(z.y - 18)}" width="${R - 6}" height="36" rx="4" fill="${soft(z)}"/><text x="${X_ + (small ? 4 : 8)}" y="${f1(z.y - 4)}" font-size="${small ? 11 : 12}" fill="${tone(z)}">${z.a}${z.off}</text><text x="${X_ + 8}" y="${f1(z.y + 12)}" font-size="${money(z.p, t).length > 8 ? 13 : 15}" font-weight="700" fill="${tone(z)}">${money(z.p, t)}</text>` });
       if (ribbon) { const s = c_.s.slice(k0, end); for (let i = 0, j; i < N; i = j) { for (j = i; j < N && WORD[s[j]]?.[0] === WORD[s[i]]?.[0]; j++); if (WORD[s[i]]) g += `<rect x="${f1(i * step)}" y="${PB}" width="${f1((j - i) * step)}" height="${ribbon}" fill="${WORD[s[i]][1]}"/>` } if (!small) g += tx(PW + 8, PB + 9, '그날의 답') }
 
       // 아래 칸

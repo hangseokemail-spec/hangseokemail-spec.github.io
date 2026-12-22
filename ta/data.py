@@ -86,6 +86,17 @@ def names():
                 _names[r[0]] = (r[2] or r[1], r[1])
         except (OSError, ValueError, IndexError):
             pass
+        # 한글 이름이 빈 회사는 펀더멘털 저울이 쓰는 이름으로 채운다. 두 앱에서 이름이 같아야 한다.
+        for p, key in ((('fund', 'engine', 'names.json'), 'name'), (('ta', 'names.json'), None)):
+            try:
+                with open(os.path.join(HUB, *p), encoding='utf-8') as f:
+                    d = json.load(f)
+            except (OSError, ValueError):
+                continue
+            for t, ko in (d.get(key, {}) if key else d).items():
+                now, en = _names.get(t, ('', ''))
+                if not re.search('[가-힣]', now):
+                    _names[t] = (ko, en)
     return _names
 
 
