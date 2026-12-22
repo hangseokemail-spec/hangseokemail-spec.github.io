@@ -1262,6 +1262,122 @@
    "note": "타점(ta/) 매일 갱신 — 석스님 12/22 09:53 결정 카드 'seoks.app에 올리기', ta 편지 20261222-0954. 아침 순서 chart-daily 바로 뒤. 손 실행 core/runner/kick/ta-build.txt"
   },
   {
+   "name": "fore-press",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "Codex 인증·agy 로그인·Anthropic 키가 서버에만",
+   "need_1201": "아니오",
+   "nice": 15,
+   "mem_mb": 350,
+   "mem_src": "추정(role-trial과 같은 세 회사 동시)",
+   "timeout_min": 100,
+   "cron": [
+    "10 10 * * 6"
+   ],
+   "late_ok_min": 1200,
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 기자는 이번 호를 거름\"",
+    "python3 core/fore/desk/desk.py weekly"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "fore/data.json",
+      "fore/list.json",
+      "outlook/index.json",
+      "outlook/hub.json",
+      "outlook/issue",
+      "core/fore/log",
+      "core/fore/desk/filed",
+      "core/fore/settled.jsonl",
+      "core/fore/manual.json",
+      "core/ops/ask",
+      "core/signal/hq/inbox"
+     ],
+     "message": "앞날 전망 기자단 마감 {kst_date} {kst_hm}(서버)",
+     "theirs": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(예보 기자단) {kst_date}"
+    }
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "note": "토요일마다 기자 여덟(클로드·GPT·제미나이)이 예보와 글을 내고 데스크가 골라 실음(core/fore/desk/RULES.md, 화면 /outlook/·/fore/). 같은 기준일의 호는 두 번 내지 않고, 이미 낸 기자는 다시 돌릴 때 건너뜀. 다섯보다 적게 내면 숫자 예보만 나감. 손 실행 core/runner/kick/fore-press.txt",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "금요일 종가가 굳은 뒤"
+   }
+  },
+  {
+   "name": "fore-daily",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
+   "where_why": "키 없음 · 서버 시세 풀과 지표 장부를 읽음",
+   "mem_mb": 95,
+   "mem_src": "잼 39MB(12/22 클라우드, 예보 한 벌 낼 때) + 시세 읽기 여유 — 작은 자리에서 돎",
+   "timeout_min": 8,
+   "cron": [
+    "55 9 * * 2-6"
+   ],
+   "late_ok_min": 600,
+   "cmd": [
+    "python3 core/fore/engine.py daily"
+   ],
+   "commit": {
+    "paths": [
+     "fore/data.json",
+     "fore/list.json",
+     "outlook/index.json",
+     "outlook/hub.json",
+     "outlook/issue",
+     "core/fore/log",
+     "core/fore/settled.jsonl"
+    ],
+    "message": "앞날 예보 채점 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "1·3·6개월 예보(core/fore/README.md, 화면 /fore/). 날마다 기한이 된 예보를 채점하고, 기자단 호가 7일 넘게 없을 때만 숫자 예보를 대신 냄. 낸 예보 파일은 고치지 않음. 손 실행 core/runner/kick/fore-daily.txt",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "아침 일봉이 굳은 뒤"
+   }
+  },
+  {
    "name": "pb-board",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",

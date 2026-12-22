@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""python3 core/fore/tests/test_fore.py : 지어낸 시세로 예보·채점·몫 계산을 끝까지 돌려 본다. 바깥 자료를 쓰지 않는다."""
+import copy, json, math, os, sys, tempfile, warnings
+import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import engine as e, odds  # noqa: E401,E402
+warnings.simplefilter('ignore')
+
+
+def fake(seed=0, end='2027-07-30'):
+    r = np.random.default_rng(seed); d = np.arange('1998-01-01', end, dtype='datetime64[D]'); d = d[np.is_busday(d)]; n = len(d)
+    v = .009 * np.exp(np.convolve(r.normal(0, .12, n), .97 ** np.arange(300))[:n]); m = r.standard_t(5, n) * v * .75 + .0003
+    px = {t: 100 * np.exp(np.cumsum(m + (0 if t in ('^GSPC', 'SPY') else 1) * r.normal(0, .008, n))) for t in e.tickers()}
+    px['^VIX'] = v * math.sqrt(252) * 100; px['^TNX'] = 4 + np.sin(np.arange(n) / 400) + np.cumsum(r.normal(0, .02, n)) * .1; px['^IRX'] = px['^TNX'] - 1
+    w = odds.World(d, px); w.stale = []
+    return w
+
+
+def cut(w, day):
+    k = w.d <= np.datetime64(day); x = odds.World(w.d[k], {t: v[k] for t, v in w.px.items()}); x.stale = []
+    return x
+
+
+def main():
+    e.LOG = tempfile.mkdtemp(); e.HERE = tempfile.mkdtemp(); full = fake(); w = cut(full, '2026-12-21'); today = '2026-12-22'
+    # 1. 앞날을 보지 않는다: 뒤의 시세를 잘라도 그날의 확률이 같다
+    t = [len(w.d) - 1]
+    for q in e.BANK['questions']:
+        for g in (odds.CLIMO, odds.SCALED, {'gamma': .5, 'vol': 'mix', 'feats': ['fear', 'mkt_dd'], 'bw': .7, 'half': 15., 'lam': .15}):
+            a, b = odds.prob(w, q, 63, t, g)[0][0], odds.prob(full, q, 63, t, g)[0][0]
+            assert abs(a - b) < 1e-6, (q['id'], a, b)
+    # 2. 예보를 내면 확률이 0과 1 사이, 닿는 예보는 기한이 길수록 줄지 않고, 시나리오의 합은 1
+    x = {'kind': '정식', 'headline': '저점 {spx_newlow.6m}, 평소 {spx_up.1w:평소}', 'press': {'a': {'p': {'ev': .2, 'spx_up.1m': .7}}, 'b': {'p': {'ev': .4, 'spx_up.1m': .5}}}, 'void': {'gone': {'why': '이미 끝난 일', 'at': '2026-12-09'}},
+         'events': [{'id': 'ev', 'title': '사건', 'short': '사건', 'due': '2027-01-13', 'h': '1m', 'group': '경기', 'tone': 'bad', 'impact': 3, 'resolve': {'type': 'hand', 'how': ''}, 'market': .4, 'why': '', 'prepare': '', 'flip': ''}]}
+    x['events'].append({**x['events'][0], 'id': 'gone', 'short': '끝난 일'})
+    d = e.issue(w, today, x); by = {i['id'].split('/')[1]: i for i in d['items']}
+    assert all(0 < i['p'] < 1 for i in d['items']) and '{' not in d['headline']
+    for q in {i['q'] for i in d['items'] if i['fam'] == 'touch'}:
+        p = [by[f'{q}.{h}']['p'] for h in ('1w', '1m', '3m', '6m', 'ye') if f'{q}.{h}' in by]; assert p == sorted(p), (q, p)
+    assert abs(sum(s['p'] for s in d['scenarios']) - 1) < .005 and 'ev' in by and .3 < by['ev']['p'] < .4 and 'gone' not in by and by['ev']['by']['a'] == .2
+    assert [i['score'] for i in d['items']] == sorted((i['score'] for i in d['items']), reverse=True)
+    # 3. 낸 예보는 다시 낼 수 없다
+    try:
+        e.issue(w, today); raise AssertionError('두 번 냄')
+    except SystemExit:
+        pass
+    # 4. 기한 전에는 가르지 않고, 지나면 손으로 센 것과 같다
+    before = e.settle(w, today); assert not before
+    json.dump({f'{d["asof"]}/ev': {'hit': 0, 'at': '2027-01-13', 'value': 3.2}}, open(os.path.join(e.HERE, 'manual.json'), 'w'))
+    got = {r['id'].split('/')[1]: r for r in e.settle(full, '2027-07-30')}; ripe = sum(i['due'] <= '2027-07-30' for i in d['items']); early = [r for r in got.values() if r['due'] > '2027-07-30']
+    assert len(got) - len(early) == ripe + 2 * len(d['sectors']) and all(r['hit'] == 1 for r in early)     # 기한 전에는 닿은 것만
+    s = full.px['^GSPC'][(full.d > np.datetime64('2026-12-21')) & (full.d <= np.datetime64('2027-06-21'))]; now = w.px['^GSPC'][-1]
+    assert got['spx_dd10.6m']['hit'] == int(s.min() <= now * .9 + 1e-3) and got['spx_up.6m']['hit'] == int(s[-1] > now) and got['ev']['hit'] == 0
+    assert not e.settle(full, '2027-07-30')     # 한 번 가른 것은 다시 세지 않는다
+    # 5. 잘 맞힌 예보자의 몫이 커지고, 일찍 닿은 것은 기한 전에 세지 않는다
+    rows = [{'id': str(i), 'q': f'q{i}', 'h': '1m', 'fam': 'event', 'issued': '2026-12-21', 'due': '2027-01-21', 'at': '2027-01-05', 'hit': 1, 'p': .6, 'base': None, 'by': {'avg': .9, 'market': .3}} for i in range(3)]
+    a, b = e.weigh(rows, '2027-01-10')['event'], e.weigh(rows, '2027-01-22')['event']
+    assert abs(a['market'] / a['avg'] - 2.5) < .01 and b['market'] / b['avg'] < 1 and abs(sum(b.values()) - 1) < .01
+    # 6. 화면 자료와 통합 PB 자료
+    e.OUT = tempfile.mkdtemp(); e.PAPER = tempfile.mkdtemp(); D = e.build(full, '2027-07-30'); S = json.load(open(os.path.join(e.OUT, 'list.json')))
+    assert D['record']['n'] == ripe and D['record']['sectors']['n'] == 2 * len(d['sectors']) and S['schema'] == 'pb.forecast/1' and len(S['rows']) == len(d['items'])
+    assert copy.deepcopy(d['items'][0])['id'] == D['issue']['items'][0]['id']
+    # 7. 옛 시세에 새 시세를 이으면 배당으로 조정된 만큼 옛 값도 맞춰진다
+    past = {'dates': np.array(['2026-12-17', '2026-12-18', '2026-12-21'], dtype='datetime64[D]'), 'names': np.array(['^GSPC', 'SMH', '^TNX']), 'px': np.array([[1, 10, 4], [2, 20, 4.1], [3, 40, 4.2]], dtype=np.float32)}
+    ds = ['2026-12-18', '2026-12-21', '2026-12-22']; dd, pp = e.splice(past, {'^GSPC': list(zip(ds, [2, 3, 4])), 'SMH': list(zip(ds, [19, 38, 39])), '^TNX': list(zip(ds, [4.1, 4.2, 4.3]))})
+    assert len(dd) == 4 and np.allclose(pp['SMH'], [9.5, 19, 38, 39]) and np.allclose(pp['^TNX'], [4, 4.1, 4.2, 4.3])
+    print('모두 통과')
+
+
+if __name__ == '__main__':
+    main()

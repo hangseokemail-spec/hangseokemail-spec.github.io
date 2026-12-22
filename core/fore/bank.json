@@ -1,0 +1,713 @@
+{
+ "about": "날마다 같은 잣대로 묻는 예보 질문. s=대상, b=견줄 대상, kind=end_up·end_dn(기한의 종가) / touch_up·touch_dn(기한까지 하루라도 닿음), k=문턱. unit: pct=퍼센트, abs=값의 차이(%p), level=고정된 값, grid=지금 값에서 k만큼 떨어진 곳을 g 단위로 맞춘 값, last_low=최근 63거래일 최저 종가, last_high=최근 252거래일 최고 종가. fam: end(어디에 있을까)·touch(닿을까)",
+ "horizons": {
+  "1m": 1,
+  "3m": 3,
+  "6m": 6
+ },
+ "questions": [
+  {
+   "id": "spx_up",
+   "s": "^GSPC",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "시장",
+   "title": "{due}에 S&P 500이 {level}보다 높다",
+   "short": "S&P 500 상승",
+   "impact": 3,
+   "tone": "good",
+   "why": "주가가 오른 채 끝날 확률은 언제나 절반을 조금 넘고, 어떤 규칙도 이보다 뚜렷이 잘 맞히지 못했습니다.",
+   "prepare": "방향 하나에 걸지 말고 아래 위험 예보로 비중과 살 때를 정합니다.",
+   "flip": "종가가 200일 평균 위에서 자리를 잡고 신용 스프레드가 줄면 올립니다."
+  },
+  {
+   "id": "spx_dd10",
+   "s": "^GSPC",
+   "kind": "touch_dn",
+   "k": -10,
+   "unit": "pct",
+   "group": "시장",
+   "title": "{due}까지 S&P 500이 10% 넘게 빠져 {level}선에 닿는다",
+   "short": "S&P 500 10% 하락",
+   "impact": 5,
+   "tone": "bad",
+   "why": "출렁임이 클수록 이 문턱이 가까워집니다.",
+   "prepare": "한 번에 다 사지 않고 나눌 몫을 남깁니다. 이 값에 왔을 때 무엇을 살지 지금 적어 둡니다.",
+   "flip": "VIX가 15 아래로 내려가고 지수가 200일 평균 위에 머물면 낮춥니다."
+  },
+  {
+   "id": "spx_newlow",
+   "s": "^GSPC",
+   "kind": "touch_dn",
+   "unit": "last_low",
+   "group": "시장",
+   "title": "{due}까지 S&P 500이 최근 저점 {level}선을 깬다",
+   "short": "최근 저점 붕괴",
+   "impact": 4,
+   "tone": "bad",
+   "why": "저점이 가까울수록, 출렁임이 클수록 잘 깨집니다.",
+   "prepare": "저점이 깨지면 처음 산 까닭이 아직 맞는지 종목마다 다시 봅니다.",
+   "flip": "반등 폭의 절반을 넘어 지키면 낮춥니다."
+  },
+  {
+   "id": "spx_ath",
+   "s": "^GSPC",
+   "kind": "touch_up",
+   "unit": "last_high",
+   "group": "시장",
+   "title": "{due}까지 S&P 500이 {level}선을 넘어 새 최고를 쓴다",
+   "short": "사상 최고 경신",
+   "impact": 4,
+   "tone": "good",
+   "why": "큰 폭으로 빠진 뒤 옛 고점을 되찾기까지는 대개 여러 달이 걸립니다.",
+   "prepare": "다시 오를 때를 놓치지 않게, 정한 몫은 조건대로 삽니다.",
+   "flip": "저점을 다시 깨면 크게 낮춥니다."
+  },
+  {
+   "id": "vix30",
+   "s": "^VIX",
+   "kind": "touch_up",
+   "k": 30,
+   "unit": "level",
+   "group": "시장",
+   "title": "{due}까지 공포지수 VIX가 30을 넘는다",
+   "short": "공포지수 30",
+   "impact": 4,
+   "tone": "bad",
+   "why": "VIX가 낮아도 몇 달 안에 한 번 튀는 일은 드물지 않습니다.",
+   "prepare": "VIX가 30을 넘은 날에는 팔 결정을 하루 미룹니다. 급히 파는 값이 가장 나쁩니다.",
+   "flip": "VIX가 15 아래에서 한 달 머물면 낮춥니다."
+  },
+  {
+   "id": "semi_rel",
+   "s": "SMH",
+   "b": "SPY",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 반도체(SMH)가 시장(SPY)보다 더 번다",
+   "short": "반도체가 시장보다 나음",
+   "impact": 3,
+   "tone": "good",
+   "why": "업종이 시장을 이길지는 거의 동전 던지기입니다.",
+   "prepare": "반도체 비중은 이길 확률보다 견딜 수 있는 하락 폭으로 정합니다.",
+   "flip": "SMH가 200일 평균을 되찾으면 조금 올립니다."
+  },
+  {
+   "id": "semi_dd20",
+   "s": "SMH",
+   "kind": "touch_dn",
+   "k": -20,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 반도체(SMH)가 20% 넘게 빠져 {level}에 닿는다",
+   "short": "반도체 20% 하락",
+   "impact": 5,
+   "tone": "bad",
+   "why": "반도체는 시장보다 두 배쯤 크게 움직입니다.",
+   "prepare": "반도체 몫이 정한 상한을 넘었는지 지금 봅니다. 넘었다면 반등할 때 상한까지 줄입니다.",
+   "flip": "반도체 출렁임이 줄고 AI 회사채 금리 차가 좁아지면 낮춥니다."
+  },
+  {
+   "id": "small_rel",
+   "s": "IWM",
+   "b": "SPY",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 중소형주(IWM)가 시장(SPY)보다 더 번다",
+   "short": "중소형주가 나음",
+   "impact": 2,
+   "tone": "good",
+   "why": "금리가 오르는 때는 빚이 많은 작은 회사에 불리합니다.",
+   "prepare": "중소형주를 새로 늘릴 까닭은 되지 않습니다.",
+   "flip": "10년 금리가 뚜렷이 내려오면 올립니다."
+  },
+  {
+   "id": "soft_rel",
+   "s": "IGV",
+   "b": "SPY",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 소프트웨어(IGV)가 시장(SPY)보다 더 번다",
+   "short": "소프트웨어가 나음",
+   "impact": 2,
+   "tone": "good",
+   "why": "업종이 시장을 이길지는 거의 동전 던지기입니다.",
+   "prepare": "AI를 써서 돈을 버는 회사인지 실적에서 확인한 것만 고릅니다.",
+   "flip": "큰 소프트웨어 회사들의 전망이 함께 오르면 올립니다."
+  },
+  {
+   "id": "energy_rel",
+   "s": "XLE",
+   "b": "SPY",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 에너지주(XLE)가 시장(SPY)보다 더 번다",
+   "short": "에너지주가 나음",
+   "impact": 2,
+   "tone": "good",
+   "why": "유가가 전쟁 소식에 따라 양쪽으로 크게 움직입니다.",
+   "prepare": "에너지주는 유가 급등에 대비하는 몫으로만 봅니다.",
+   "flip": "호르무즈 통과 척수가 늘면 낮춥니다."
+  },
+  {
+   "id": "defen_rel",
+   "s": "DEFEN",
+   "b": "SPY",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 방어주(생필품·건강·전력)가 시장(SPY)보다 더 번다",
+   "short": "방어주가 나음",
+   "impact": 2,
+   "tone": "good",
+   "why": "오르는 장에서는 뒤처지고 빠지는 장에서 덜 다칩니다.",
+   "prepare": "크게 빠질 때를 견디는 몫으로만 봅니다.",
+   "flip": "신용 스프레드가 넓어지면 올립니다."
+  },
+  {
+   "id": "y10_up",
+   "s": "^TNX",
+   "kind": "touch_up",
+   "k": 0.5,
+   "unit": "grid",
+   "group": "금리·물가",
+   "title": "{due}까지 미국 10년 금리가 {level}%에 닿는다",
+   "short": "10년 금리 {level}%",
+   "impact": 5,
+   "tone": "bad",
+   "why": "금리는 한 해에 1%p 안팎 움직이는 일이 흔합니다.",
+   "prepare": "빚이 많거나 먼 미래의 이익에 값이 매겨진 종목부터 살핍니다.",
+   "flip": "물가 발표가 두 달 이어 낮게 나오면 낮춥니다.",
+   "g": 0.25
+  },
+  {
+   "id": "y10_dn",
+   "s": "^TNX",
+   "kind": "end_dn",
+   "k": -0.25,
+   "unit": "abs",
+   "group": "금리·물가",
+   "title": "{due}에 미국 10년 금리가 {level}% 이하로 내려와 있다",
+   "short": "금리 0.25%p 하락",
+   "impact": 3,
+   "tone": "good",
+   "why": "금리는 오를 때나 내릴 때나 비슷한 폭으로 움직입니다.",
+   "prepare": "금리가 내리면 숨통이 트일 종목을 미리 골라 둡니다.",
+   "flip": "실업률이 오르기 시작하면 올립니다."
+  },
+  {
+   "id": "oil_up",
+   "s": "BZ=F",
+   "kind": "touch_up",
+   "k": 12.7,
+   "unit": "grid",
+   "group": "원자재·환율",
+   "title": "{due}까지 브렌트유가 {level}달러에 닿는다",
+   "short": "유가 {level}달러",
+   "impact": 4,
+   "tone": "bad",
+   "why": "유가는 석 달에 20% 넘게 움직이는 일이 흔합니다.",
+   "prepare": "기름값에 이익이 깎이는 항공·운송·소비 종목의 몫을 봅니다.",
+   "flip": "휴전이 지켜지고 통과 척수가 늘면 낮춥니다.",
+   "g": 5
+  },
+  {
+   "id": "oil_dn",
+   "s": "BZ=F",
+   "kind": "touch_dn",
+   "k": -15.5,
+   "unit": "grid",
+   "group": "원자재·환율",
+   "title": "{due}까지 브렌트유가 {level}달러로 내려온다",
+   "short": "유가 {level}달러",
+   "impact": 3,
+   "tone": "good",
+   "why": "유가는 석 달에 20% 넘게 움직이는 일이 흔합니다.",
+   "prepare": "유가가 내리면 물가와 금리 걱정이 함께 줄어 성장주에 유리합니다.",
+   "flip": "유조선 공격이 이어지면 낮춥니다.",
+   "g": 5
+  },
+  {
+   "id": "gold_up",
+   "s": "GLD",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "원자재·환율",
+   "title": "{due}에 금(GLD)이 지금보다 높다",
+   "short": "금 상승",
+   "impact": 2,
+   "tone": "good",
+   "why": "금은 실질금리가 오르면 부담을 받고 불안할 때 오릅니다.",
+   "prepare": "금 자체보다 포트폴리오의 다른 몫과 따로 움직이는지를 봅니다.",
+   "flip": "실질금리가 3%를 넘으면 낮춥니다."
+  },
+  {
+   "id": "krw_dn",
+   "s": "KRW=X",
+   "kind": "end_dn",
+   "k": 0,
+   "unit": "pct",
+   "group": "원자재·환율",
+   "title": "{due}에 원/달러 환율이 지금보다 낮다",
+   "short": "원화 강세",
+   "impact": 3,
+   "tone": "bad",
+   "why": "환율의 방향도 거의 동전 던지기입니다.",
+   "prepare": "원화가 강해지면 미국 주식의 원화 수익이 깎입니다. 달러로 바꿀 몫은 여러 번에 나눕니다.",
+   "flip": "한국 수출이 꺾이거나 위험을 피하는 움직임이 커지면 낮춥니다."
+  }
+ ],
+ "scenarios": {
+  "high": {
+   "name": "새 최고 안착",
+   "tone": "good",
+   "look": "이익이 예상만큼 늘고 금리가 멈추면서 옛 고점을 넘어 자리를 잡습니다.",
+   "good": "이미 산 몫이 일합니다. 덜 오른 업종으로 오름세가 번지는지 봅니다.",
+   "risk": "오른 뒤에 서둘러 따라 사는 것",
+   "sign": "종가가 옛 고점 위에서 2주를 버팁니다."
+  },
+  "side": {
+   "name": "옆걸음",
+   "tone": "flat",
+   "look": "좋은 이익과 높은 금리가 서로 당겨 지수는 넓은 폭 안에서 오르내립니다.",
+   "good": "정한 값에 나눠 사기, 단기 국채 이자",
+   "risk": "오르내릴 때마다 사고팔아 비용만 쌓이는 것",
+   "sign": "200일 평균을 여러 번 넘나듭니다."
+  },
+  "retest": {
+   "name": "저점 재시험",
+   "tone": "bad",
+   "look": "반등이 힘을 잃고 앞선 저점을 다시 깹니다. 하지만 새 약세장으로 번지지는 않습니다.",
+   "good": "미리 적어 둔 값에 두 번째 몫을 사기",
+   "risk": "저점이 깨진 날 겁이 나서 파는 것",
+   "sign": "오른 폭의 절반을 다시 내줍니다."
+  },
+  "deep": {
+   "name": "깊은 하락",
+   "tone": "bad",
+   "look": "금리나 신용 문제가 커져 지금보다 10% 넘게 빠집니다.",
+   "good": "현금과 단기 국채, 빚이 적고 이익이 뚜렷한 회사",
+   "risk": "빚을 내어 투자한 몫과 자금 조달에 기대는 회사",
+   "sign": "하이일드 스프레드가 4%p를 넘습니다."
+  }
+ },
+ "more_about": "1주·연말처럼 물음마다 기한이 다른 것. h: 기한 → 문턱 k. 앞의 17문항은 research/의 시험에 쓴 그대로 두고 여기에만 더한다. y=이듬해(12월이면) 또는 올해의 마지막 날",
+ "more": [
+  {
+   "id": "spx_up",
+   "s": "^GSPC",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "시장",
+   "title": "{due}에 S&P 500이 {level}보다 높다",
+   "short": "S&P 500 상승",
+   "impact": 3,
+   "tone": "good",
+   "like": "spx_up",
+   "h": {
+    "1w": 0,
+    "ye": 0
+   }
+  },
+  {
+   "id": "spx_big_up",
+   "kind": "end_up",
+   "s": "^GSPC",
+   "unit": "pct",
+   "group": "시장",
+   "why": "움직임의 크기는 요즘 출렁임이 정합니다. 기한이 길수록 문턱을 넓게 잡았습니다.",
+   "h": {
+    "1w": 2,
+    "1m": 4,
+    "3m": 7,
+    "ye": 15
+   },
+   "title": "{due}에 S&P 500이 {k}% 넘게 올라 {level}보다 높다",
+   "short": "S&P 500 크게 오름",
+   "impact": 3,
+   "tone": "good",
+   "prepare": "정한 몫은 이미 들고 있어야 합니다. 크게 오르는 날은 미리 알 수 없습니다.",
+   "flip": "종가가 200일 평균 위에 자리 잡으면 올립니다."
+  },
+  {
+   "id": "spx_big_dn",
+   "kind": "end_dn",
+   "s": "^GSPC",
+   "unit": "pct",
+   "group": "시장",
+   "why": "움직임의 크기는 요즘 출렁임이 정합니다. 기한이 길수록 문턱을 넓게 잡았습니다.",
+   "h": {
+    "1w": -2,
+    "1m": -4,
+    "3m": -7,
+    "ye": -10
+   },
+   "title": "{due}에 S&P 500이 {k}% 넘게 내려 {level}보다 낮다",
+   "short": "S&P 500 크게 내림",
+   "impact": 4,
+   "tone": "bad",
+   "prepare": "그 값에 무엇을 살지 미리 적고, 빌린 돈부터 줄입니다.",
+   "flip": "VIX가 15 아래로 내려가면 낮춥니다."
+  },
+  {
+   "id": "spx_newlow",
+   "s": "^GSPC",
+   "kind": "touch_dn",
+   "unit": "last_low",
+   "group": "시장",
+   "title": "{due}까지 S&P 500이 최근 저점 {level}선을 깬다",
+   "short": "최근 저점 붕괴",
+   "impact": 4,
+   "tone": "bad",
+   "like": "spx_newlow",
+   "h": {
+    "1w": null,
+    "ye": null
+   }
+  },
+  {
+   "id": "spx_ath",
+   "s": "^GSPC",
+   "kind": "touch_up",
+   "unit": "last_high",
+   "group": "시장",
+   "title": "{due}까지 S&P 500이 {level}선을 넘어 새 최고를 쓴다",
+   "short": "사상 최고 경신",
+   "impact": 4,
+   "tone": "good",
+   "like": "spx_ath",
+   "h": {
+    "ye": null
+   }
+  },
+  {
+   "id": "spx_dd20",
+   "s": "^GSPC",
+   "kind": "touch_dn",
+   "k": -10,
+   "unit": "pct",
+   "group": "시장",
+   "title": "{due}까지 S&P 500이 20% 빠져 {level}선에 닿는다",
+   "short": "약세장(20% 하락)",
+   "impact": 5,
+   "tone": "bad",
+   "like": "spx_dd10",
+   "h": {
+    "ye": -20
+   }
+  },
+  {
+   "id": "spx_dd10",
+   "s": "^GSPC",
+   "kind": "touch_dn",
+   "k": -10,
+   "unit": "pct",
+   "group": "시장",
+   "title": "{due}까지 S&P 500이 10% 넘게 빠져 {level}선에 닿는다",
+   "short": "S&P 500 10% 하락",
+   "impact": 5,
+   "tone": "bad",
+   "like": "spx_dd10",
+   "h": {
+    "ye": -10
+   }
+  },
+  {
+   "id": "vix20",
+   "s": "^VIX",
+   "kind": "touch_up",
+   "k": 30,
+   "unit": "level",
+   "group": "시장",
+   "title": "{due}까지 공포지수 VIX가 20에 닿는다",
+   "short": "공포지수 20",
+   "impact": 3,
+   "tone": "bad",
+   "like": "vix30",
+   "h": {
+    "1w": 20,
+    "1m": 20
+   }
+  },
+  {
+   "id": "vix30",
+   "s": "^VIX",
+   "kind": "touch_up",
+   "k": 30,
+   "unit": "level",
+   "group": "시장",
+   "title": "{due}까지 공포지수 VIX가 30을 넘는다",
+   "short": "공포지수 30",
+   "impact": 4,
+   "tone": "bad",
+   "like": "vix30",
+   "h": {
+    "ye": 30
+   }
+  },
+  {
+   "id": "semi_dd20",
+   "s": "SMH",
+   "kind": "touch_dn",
+   "k": -20,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 반도체(SMH)가 20% 넘게 빠져 {level}에 닿는다",
+   "short": "반도체 20% 하락",
+   "impact": 5,
+   "tone": "bad",
+   "like": "semi_dd20",
+   "h": {
+    "ye": -20
+   }
+  },
+  {
+   "id": "semi_rel",
+   "s": "SMH",
+   "b": "SPY",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 반도체(SMH)가 시장(SPY)보다 더 번다",
+   "short": "반도체가 시장보다 나음",
+   "impact": 3,
+   "tone": "good",
+   "like": "semi_rel",
+   "h": {
+    "1w": 0,
+    "ye": 0
+   }
+  },
+  {
+   "id": "small_rel",
+   "s": "IWM",
+   "b": "SPY",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 중소형주(IWM)가 시장(SPY)보다 더 번다",
+   "short": "중소형주가 나음",
+   "impact": 2,
+   "tone": "good",
+   "like": "small_rel",
+   "h": {
+    "1w": 0,
+    "ye": 0
+   }
+  },
+  {
+   "id": "soft_rel",
+   "s": "IGV",
+   "b": "SPY",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 소프트웨어(IGV)가 시장(SPY)보다 더 번다",
+   "short": "소프트웨어가 나음",
+   "impact": 2,
+   "tone": "good",
+   "like": "soft_rel",
+   "h": {
+    "1w": 0,
+    "ye": 0
+   }
+  },
+  {
+   "id": "energy_rel",
+   "s": "XLE",
+   "b": "SPY",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 에너지주(XLE)가 시장(SPY)보다 더 번다",
+   "short": "에너지주가 나음",
+   "impact": 2,
+   "tone": "good",
+   "like": "energy_rel",
+   "h": {
+    "1w": 0,
+    "ye": 0
+   }
+  },
+  {
+   "id": "defen_rel",
+   "s": "DEFEN",
+   "b": "SPY",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "업종",
+   "title": "{due}까지 방어주(생필품·건강·전력)가 시장(SPY)보다 더 번다",
+   "short": "방어주가 나음",
+   "impact": 2,
+   "tone": "good",
+   "like": "defen_rel",
+   "h": {
+    "1w": 0,
+    "ye": 0
+   }
+  },
+  {
+   "id": "y10_rise",
+   "s": "^TNX",
+   "kind": "end_up",
+   "unit": "abs",
+   "k": 0,
+   "group": "금리·물가",
+   "h": {
+    "1w": 0,
+    "1m": 0
+   },
+   "title": "{due}에 10년 금리가 {ref}%보다 높다",
+   "short": "10년 금리 오름",
+   "impact": 3,
+   "tone": "bad",
+   "why": "짧은 기한의 금리 방향은 거의 동전 던지기입니다. 물가 발표가 끼면 폭이 커집니다.",
+   "prepare": "금리가 오르는 주에는 아직 돈을 못 버는 성장주부터 약해집니다.",
+   "flip": "근원 물가가 예상보다 낮으면 낮춥니다."
+  },
+  {
+   "id": "y10_up",
+   "s": "^TNX",
+   "kind": "touch_up",
+   "k": 0.5,
+   "unit": "grid",
+   "group": "금리·물가",
+   "title": "{due}까지 미국 10년 금리가 {level}%에 닿는다",
+   "short": "10년 금리 {level}%",
+   "impact": 5,
+   "tone": "bad",
+   "g": 0.25,
+   "like": "y10_up",
+   "h": {
+    "ye": 0.5
+   }
+  },
+  {
+   "id": "y10_dn",
+   "s": "^TNX",
+   "kind": "end_dn",
+   "k": -0.25,
+   "unit": "abs",
+   "group": "금리·물가",
+   "title": "{due}에 미국 10년 금리가 {level}% 이하로 내려와 있다",
+   "short": "금리 0.25%p 하락",
+   "impact": 3,
+   "tone": "good",
+   "like": "y10_dn",
+   "h": {
+    "ye": -0.25
+   }
+  },
+  {
+   "id": "oil_rise",
+   "s": "BZ=F",
+   "kind": "end_up",
+   "unit": "pct",
+   "k": 0,
+   "group": "원자재·환율",
+   "h": {
+    "1w": 0,
+    "1m": 0
+   },
+   "title": "{due}에 브렌트유가 {ref}달러보다 비싸다",
+   "short": "유가 오름",
+   "impact": 3,
+   "tone": "bad",
+   "why": "해협과 공격 소식 하나에 방향이 바뀝니다.",
+   "prepare": "에너지 비용이 큰 회사의 몫을 확인합니다.",
+   "flip": "호르무즈 통과가 늘면 낮춥니다."
+  },
+  {
+   "id": "oil_up",
+   "s": "BZ=F",
+   "kind": "touch_up",
+   "k": 12.7,
+   "unit": "grid",
+   "group": "원자재·환율",
+   "title": "{due}까지 브렌트유가 {level}달러에 닿는다",
+   "short": "유가 {level}달러",
+   "impact": 4,
+   "tone": "bad",
+   "g": 5,
+   "like": "oil_up",
+   "h": {
+    "ye": 12.7
+   }
+  },
+  {
+   "id": "oil_dn",
+   "s": "BZ=F",
+   "kind": "touch_dn",
+   "k": -15.5,
+   "unit": "grid",
+   "group": "원자재·환율",
+   "title": "{due}까지 브렌트유가 {level}달러로 내려온다",
+   "short": "유가 {level}달러",
+   "impact": 3,
+   "tone": "good",
+   "g": 5,
+   "like": "oil_dn",
+   "h": {
+    "ye": -15.5
+   }
+  },
+  {
+   "id": "gold_up",
+   "s": "GLD",
+   "kind": "end_up",
+   "k": 0,
+   "unit": "pct",
+   "group": "원자재·환율",
+   "title": "{due}에 금(GLD)이 지금보다 높다",
+   "short": "금 상승",
+   "impact": 2,
+   "tone": "good",
+   "like": "gold_up",
+   "h": {
+    "1w": 0,
+    "ye": 0
+   }
+  },
+  {
+   "id": "krw_dn",
+   "s": "KRW=X",
+   "kind": "end_dn",
+   "k": 0,
+   "unit": "pct",
+   "group": "원자재·환율",
+   "title": "{due}에 원/달러 환율이 지금보다 낮다",
+   "short": "원화 강세",
+   "impact": 3,
+   "tone": "bad",
+   "like": "krw_dn",
+   "h": {
+    "1w": 0,
+    "ye": 0
+   }
+  }
+ ],
+ "spans": {
+  "1w": "1주",
+  "1m": "1개월",
+  "3m": "3개월",
+  "6m": "6개월",
+  "ye": "연말"
+ }
+}
