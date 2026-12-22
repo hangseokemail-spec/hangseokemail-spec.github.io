@@ -52,7 +52,7 @@ DEFENSE = ('공격', '중립', '수비')
 LATE_H = 4               # 마감 뒤 이만큼 지나도 종가가 없으면 기다림이 아니라 자료 고장
 EST_WAIT = '이익 추정이 다음 수집에도 같은지 기다리는 중'
 EST_ASK = '협의체 확인을 기다리는 중'
-ALT_WAIT, ALT_MISS, ALT_DIFF = '둘째 원천의 종가를 기다림', '둘째 원천의 종가가 빠짐 — 시세 수집 확인', '두 원천의 종가가 서로 달라 확인'
+ALT_WAIT, ALT_MISS, ALT_DIFF, ALT_NONE = '둘째 원천의 종가를 기다림', '둘째 원천의 종가가 빠짐 — 시세 수집 확인', '두 원천으로 답이 안 정해짐 — 선에 아주 가깝거나 종가가 서로 다름', '종가를 대조할 둘째 원천이 없음'
 ALT_LATE_H = 8           # 알파카 일봉은 07:52~08:40에 들어옴 — 마감 뒤 이만큼 지나도 없으면 기다림이 아니라 고장
 LATE = (EST_WAIT, EST_ASK, ALT_WAIT, '확정 전', '아직 안 들어옴', '첫 종가를 기다림')      # 기다리면 풀리는 모름(마감 직후) — 할 일이 틀어진 것이 아님
 
@@ -259,7 +259,11 @@ def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=(), oldest=None)
             except Exception:  # noqa: BLE001
                 r[p] = []
         F['bars'][s] = [(str(b.get('date'))[:10], _num(b.get('close')), _num(b.get('split'))) for b in (r.get(p) or [])]
-    F['alt'] = alt_closes(hub, ps, F['bars'], t)
+    try:
+        F['alt'] = alt_closes(hub, ps, t)
+    except Exception as ex:  # noqa: BLE001 — 못 읽으면 종가 조건은 모두 '모름'
+        print(f'둘째 원천 종가 못 읽음: {type(ex).__name__}', file=sys.stderr)
+        F['alt'] = {}
     e = B.load(os.path.join(hub, 'core', 'data', 'yf_est.json'), {}) or {}
     F['est'] = {'at': str(e.get('at') or '')[:10], 'fail': e.get('fail') or [], 'data': e.get('data') or {}}
     for k, fn, get in (('fg', 'us_sentiment.json', lambda v: v.get('fg')), ('a50', 'us_breadth.json', lambda v: (v.get('spx') or {}).get('a50'))):
@@ -301,15 +305,20 @@ def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=(), oldest=None)
     return F
 
 
-def alt_closes(hub, ps, bars, t, days_back=60):
-    """둘째 원천의 확정 종가 {대상: {날짜: 종가}} — 종가 하나가 틀려 매수·매도 글이 나가거나 장이 닫히지 않게 대조용(12/23 아스트라 19차).
-    미국 종목·ETF = 서버에 이미 받아 둔 알파카 일봉(없는 날만 키움), ^VIX = CBOE 공식값, ^GSPC = 앞날 종가에 SPY(알파카)의 그날 등락을 곱한 값. 바깥 호출 없음."""
+def alt_closes(hub, ps, t, days_back=140):
+    """둘째 원천의 확정 종가 {대상: {날짜: 종가}}(분할 반영 전 값) — 종가 하나가 틀려 매수·매도 글이 나가거나 장이 닫히지 않게 대조용(12/23 아스트라 19·20차).
+    미국 종목·ETF = 서버에 이미 받아 둔 알파카 일봉(SIP만, 없는 날은 키움), ^VIX = CBOE 공식값. ^GSPC는 독립 종가가 없어 SPY 등락으로 견줌(_two). 바깥 호출 없음."""
     want, got = set(ps.values()) | {'SPY'}, {}
     for src in ('alpaca', 'kiwoom'):
-        base, mine = P.alt_root(src), {}
+        base, mine, sat = P.alt_root(src), {}, False
         for i in range(days_back + 1) if base else ():
-            j = B.load(os.path.join(base, (t.date() - dt.timedelta(days=i)).isoformat(), 'us_daily.json'), None)   # 새 파일부터 — 고쳐진 값이 이김
-            syms = j.get('syms') if isinstance(j, dict) else None
+            d = t.date() - dt.timedelta(days=i)
+            sat = False if d.weekday() == 6 else sat
+            if i > 7 and sat:   # 파일마다 최근 5거래일이 들어 있어 지난 주는 토요일 것 하나면 됨
+                continue
+            j = B.load(os.path.join(base, d.isoformat(), 'us_daily.json'), None)   # 새 파일부터 — 고쳐진 값이 이김
+            syms = j.get('syms') if isinstance(j, dict) and (src != 'alpaca' or j.get('feed') == 'sip') else None   # 거래소 한 곳(iex) 값은 공식 종가와 달라 안 씀
+            sat = sat or bool(syms) and d.weekday() == 5
             for p in want if isinstance(syms, dict) else ():
                 for r in syms.get(p) or syms.get(p.replace('.', '-')) or []:
                     if isinstance(r, list) and len(r) > 4 and _num(r[4]):
@@ -318,30 +327,62 @@ def alt_closes(hub, ps, bars, t, days_back=60):
             got[p] = {**z, **got.get(p, {})}
     cb = (B.load(os.path.join(hub, 'core', 'series', 'us_cboe.json'), {}) or {}).get('data')
     got['^VIX'] = {str(d)[:10]: _num(v.get('vix')) for d, v in cb.items() if isinstance(v, dict) and _num(v.get('vix'))} if isinstance(cb, dict) else {}
-    spy, spx = got.get('SPY') or {}, [(r[0], r[1]) for r in bars.get('^GSPC') or [] if r[1]]
-    got['^GSPC'] = {d: c0 * spy[d] / spy[d0] for (d0, c0), (d, _) in zip(spx, spx[1:]) if spy.get(d) and spy.get(d0)}
-    return {s: got.get(p) or {} for s, p in ps.items()}
+    return {**{s: got.get(p) or {} for s, p in ps.items()}, 'SPY': got.get('SPY') or {}}
+
+
+SPY_GAP = .005   # SPY와 S&P500의 하루 등락 차이(배당락일 0.3%쯤)보다 넉넉하게 — 선에서 이보다 가까우면 SPY로는 못 가림
+
+
+def _seen(F, k, rows, gap=0.0):
+    """둘째 원천의 종가를 첫 원천과 같은 기준으로 {날짜: 값} — 분할 전 날은 분할 비율로 나눔. ^GSPC는 앞날 종가 × SPY 등락 × (1+gap)."""
+    A = F['alt'].get(k) or {}
+    if k == '^GSPC' and not A:
+        spy = _seen(F, 'SPY', F['bars'].get('SPY') or [(d, 1, None) for d in sorted(F['alt'].get('SPY') or {})])
+        return {b[0]: a[1] * spy[b[0]] / spy[a[0]] * (1 + gap) for a, b in zip(rows, rows[1:]) if a[1] and spy.get(a[0]) and spy.get(b[0])}
+    out, f = {}, 1.0
+    for d, _, sp in reversed(rows):
+        if A.get(d):
+            out[d] = A[d] / f
+        if sp not in (None, 0, 1):
+            f *= sp
+    return out
 
 
 def _two(v, x, F, floor):
-    """종가로 재는 항목을 두 원천으로 — 답이 같을 때만 그 답. 다르면 모름, 마지막 거래일의 둘째 종가가 아직이면 기다림.
-    지난 거래일은 둘째 종가가 있는 날만 바꿔 넣어 잼(대조는 그날 이미 했고, 없는 날은 첫 원천 그대로)."""
-    G = {**F, '_alt': True}
+    """종가로 재는 항목을 두 원천으로 — 답이 같을 때만 그 답, 다르면 모름. 답을 정한 날(마지막 days일)마다 둘째 종가가 있어야 하고(되짚는 날도), 아직이면 기다림.
+    창(이동평균)에만 드는 옛 날은 둘째가 없을 수 있음 — 그 가운데 하루가 급변 검사에 안 걸릴 만큼(30%) 틀렸어도 답이 같을 때만. 최고 종가를 보는 조건은 창 전부에 둘째가 있어야 함."""
+    G, ty = {**F, '_alt': True}, v.get('type')
     r = one(v, x, G, floor)
     if r['ok'] is None or r['ok'] is False and any(w in str(r['now']) for w in ('지남', '아직 시작 전', '기한 안에 못 맞춤')):   # 날짜로 정해진 '아님'은 종가 값과 상관없음
         return r
-    ks = list((F['hold'].get(str(v.get('account') or x.get('account') or '')) or {})) if v.get('type') == 'weight' else [str(v.get('ticker') or '')]
-    bars = dict(F['bars'])
+    n = int(v.get('days', 1)) if ty != 'weight' else 1
+    ks = list(F['hold'].get(str(v.get('account') or x.get('account') or '')) or {}) if ty == 'weight' else [str(v.get('ticker') or '')]
+    win = {'ma': int(v.get('ma') or 1), 'from_high': 252, 'roll_high': int(v.get('window') or 0) + 1}.get(ty, 1)
+    after = max((z for z in (start_ts(x, F), floor) if z), default=None)
+    sets = [{**F['bars']} for _ in range(2 if '^GSPC' in ks and not F['alt'].get('^GSPC') else 1)]
     for k in ks:
-        A, s = F['alt'].get(k) or {}, session(F['market'].get(k, 'us'), F['t'])[0]
-        if s.isoformat() not in A and not F.get('_now_t'):
-            slow = (F['t'] - close_ts(F['market'].get(k, 'us'), s)).total_seconds() > ALT_LATE_H * 3600
-            return {**r, 'ok': None, 'now': f"{r['now']} — {k} {s.month}/{s.day} {ALT_MISS if slow else ALT_WAIT}"}
-        rows = F['bars'].get(k) or []
-        cut = max((z[0] for z in rows if z[2] not in (None, 0, 1)), default='')   # 분할 전 날은 둘째 원천이 옛 가격이라 견줄 수 없음
-        bars[k] = [(z[0], A[z[0]], z[2]) if z[0] >= cut and A.get(z[0]) else z for z in rows]
-    q = one(v, x, {**G, 'bars': bars}, floor)
-    return r if q['ok'] is r['ok'] else {**r, 'ok': None, 'now': f"{r['now']} · 둘째 원천 {q['now']} — {ALT_DIFF}"}
+        m = F['market'].get(k, 'us')
+        s, rows = session(m, F['t'])[0].isoformat(), F['bars'].get(k) or []
+        if not F['alt'].get(k) and (m != 'us' or k.startswith('^') and k != '^GSPC'):
+            return {**r, 'ok': None, 'now': f"{r['now']} — {k} {ALT_NONE}", 'stuck': True}
+        for i, b in enumerate(sets):
+            A = _seen(F, k, rows, SPY_GAP * (1 - 2 * i) if len(sets) > 1 else 0.0)
+            b[k] = [(d, A.get(d, c), sp) for d, c, sp in rows]
+        use = [z for z in rows if z[0] <= s]
+        day = [z[0] for z in use[-n:] if z[0] == s or r['ok'] is True or not (v.get('since') and z[0] < v['since']) and (after is None or close_ts(m, dt.date.fromisoformat(z[0])) > after)]
+        miss = [d for d in ([z[0] for z in use[-(win + n - 1):]] if ty in ('from_high', 'roll_high') else day) if d not in A]
+        if miss:
+            wait = miss == [s] and (F.get('_now_t') or F['t']) - close_ts(m, dt.date.fromisoformat(s)) <= dt.timedelta(hours=ALT_LATE_H)
+            return {**r, 'ok': None, 'now': f"{r['now']} — {k} {_md(miss[-1])} {ALT_WAIT if wait else ALT_MISS}"}
+        old = [z for z in use[-(win + n - 1):] if z[0] not in A and z[1]]
+        if old:
+            d = max(old, key=lambda z: z[1])[0]
+            sets += [{**b, k: [(z[0], z[1] / (1 + g), z[2]) if z[0] == d else z for z in b[k]]} for b in sets[:] for g in (JUMP, -JUMP)]
+    for b in sets:
+        q = one(v, x, {**G, 'bars': b}, floor)
+        if q['ok'] is not r['ok']:
+            return {**r, 'ok': None, 'now': f"{r['now']} · 둘째 원천 {q['now']} — {ALT_DIFF}"}
+    return r
 
 
 def _spike(rows, i, real=()):
@@ -456,7 +497,7 @@ def _ind_then(v, F, floor):
 def one(v, x, F, floor=None):
     """항목 하나 → {'text', 'ok', 'now', 'asof'}."""
     ty = v.get('type') if isinstance(v, dict) else None
-    if ty in (*PX, 'weight') and 'alt' in F and not F.get('_alt') and not (ty == 'weight' and F.get('_past') is not None):
+    if ty in (*PX, 'weight') and 'alt' in F and not F.get('_alt') and not (ty == 'weight' and F.get('_past') is not None and (F.get('_mix') or not F.get('_cur'))):
         return _two(v, x, F, floor)
     acc = str(v.get('account') or x.get('account') or '') if isinstance(v, dict) else ''
     if F.get('_past') is not None and ty in NOW_ONLY and (F.get('_mix') or not F.get('_cur')):   # 지난 날을 다시 볼 때 — 추정·지표·보유의 지난 값은 되짚을 수 없음. 지금 값을 그날 종가와 섞지 않고,

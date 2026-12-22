@@ -220,6 +220,13 @@ def fire_stage(x, m, F):
     got = [(*stage_of(x, z), z) for z in (m, m2)]
     got = [s for s in got if s[0] != 'watch']
     past = [s for s in got if s[0] == 'past']
+    two = CC._seen(F, k, rows) if rows and 'alt' in F else {}
+    if rows and 'alt' in F and rest_at(x, 'past'):   # 지나친 때의 말이 따로 있는 장 — 둘째 원천의 종가로도 같은 쪽일 때만(12/23)
+        if rows[-1][0] not in two:
+            return None
+        z = measure(x.get('cond'), k, {'px': {k: two[rows[-1][0]]}, 'bars': {k: [{'date': d, 'close': two.get(d, c), 'adjclose': two.get(d, c), 'volume': 1} for d, c, _ in rows]}, 'ind': {}, 'eps': {}})
+        if (stage_of(x, z)[0] == 'past') != (stage_of(x, m2)[0] == 'past'):
+            return None
     if past:
         return past[0]
     if not got and rest_at(x, 'past') and (x.get('cond') or {}).get('type') in ('price_above', 'price_below', 'price_range', 'ma_gap', 'from_high'):

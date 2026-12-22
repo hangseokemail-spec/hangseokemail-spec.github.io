@@ -1358,15 +1358,49 @@ def two_closes():
     d = tempfile.mkdtemp(); H = os.path.join(d, 'H'); os.makedirs(os.path.join(H, 'core', 'series'))
     for src, day, syms in (('alpaca', '2026-12-24', {'BRK-B': [['2026-12-23', 1, 1, 1, 501.0, 9]], 'SPY': [['2026-12-22', 1, 1, 1, 700.0, 9], ['2026-12-23', 1, 1, 1, 707.0, 9]]}),
                            ('alpaca', '2026-12-23', {'BRK-B': [['2026-12-22', 1, 1, 1, 490.0, 9], ['2026-12-23', 1, 1, 1, 1.0, 9]]}), ('kiwoom', '2026-12-24', {'BRK-B': [['2026-12-21', 1, 1, 1, 480.0, 9], ['2026-12-22', 1, 1, 1, 2.0, 9]]})):
-        os.makedirs(os.path.join(d, 'data', src, day)); json.dump({'syms': syms}, open(os.path.join(d, 'data', src, day, 'us_daily.json'), 'w'))
+        os.makedirs(os.path.join(d, 'data', src, day)); json.dump({'feed': 'sip', 'syms': syms}, open(os.path.join(d, 'data', src, day, 'us_daily.json'), 'w'))
     json.dump({'data': {'2026-12-23': {'vix': 21.5}}}, open(os.path.join(H, 'core', 'series', 'us_cboe.json'), 'w'))
     was, wk = os.environ.get('RUNNER_ROOT'), os.environ.pop('KIWOOM_DATA', None); os.environ['RUNNER_ROOT'] = d
     try:
-        a = CC.alt_closes(H, {'BRK-B': 'BRK-B', '^VIX': '^VIX', '^GSPC': '^GSPC'}, {'^GSPC': [('2026-12-22', 7000.0, None), ('2026-12-23', 7100.0, None)]}, at(m + '08:50'))
+        a = CC.alt_closes(H, {'BRK-B': 'BRK-B', '^VIX': '^VIX', '^GSPC': '^GSPC'}, at(m + '08:50'))
     finally:
         os.environ.pop('RUNNER_ROOT') if was is None else os.environ.update(RUNNER_ROOT=was)
         wk is None or os.environ.update(KIWOOM_DATA=wk)
-    ok(a['BRK-B'] == {'2026-12-23': 501.0, '2026-12-22': 490.0, '2026-12-21': 480.0} and a['^VIX'] == {'2026-12-23': 21.5} and abs(a['^GSPC']['2026-12-23'] - 7070) < 1e-6, f'둘째 원천 읽기 {a}')
+    ok(a['BRK-B'] == {'2026-12-23': 501.0, '2026-12-22': 490.0, '2026-12-21': 480.0} and a['^VIX'] == {'2026-12-23': 21.5} and a['^GSPC'] == {}, f'둘째 원천 읽기 {a}')
+    # S&P500 — SPY 등락으로. 선에서 0.5% 안쪽이면 모름
+    g = {**F(m + '08:50'), 'alt': a}
+    g['bars']['^GSPC'] = [('2026-12-22', 7000.0, None), ('2026-12-23', 7069.0, None)]
+    sp = lambda lim: CC.one({'type': 'close', 'ticker': '^GSPC', 'op': '<', 'value': lim}, {}, g)['ok']
+    ok((sp(6900), sp(7200), sp(7068), sp(7072)) == (False, True, None, None), '지수는 선에서 떨어져 있을 때만')
+    # 되짚는 날도 둘째가 있어야 — 국내·지수는 둘째가 원래 없어 코드가 닫지도 내지도 않음
+    K = {**X, 'release_verify': [{'type': 'close', 'ticker': 'BBB', 'op': '>=', 'value': 300}]}
+    f = E('2026-12-25T08:50', 290, 290); f['bars']['BBB'][-2] = ('2026-12-23', 300.1, None); f['alt']['BBB'].pop('2026-12-23')
+    ok(CC.released(K, f)['ok'] is None, f"지난 날 닿았는데 둘째가 없으면 닫지 않음 {CC.released(K, f)}")
+    f = E(m + '08:50', 284.9, 284.9); f['market']['BBB'] = 'kr'; f['alt'].pop('BBB'); f['bars']['BBB'].append(('2026-12-24', 284.0, None)); f['t'] = at(m + '17:00')
+    r = CC.one(X['verify'][0], X, f)
+    ok(r['ok'] is None and r.get('stuck'), f'국내는 둘째 원천이 없어 다시 판단으로 {r}')
+    # 옛 일봉 하나가 틀려도 — 1년 고점은 모름, 이동평균은 선에서 떨어져 있으면 그대로
+    f = E(m + '08:50', 285, 285); f['bars']['BBB'] = [(z, 300.0, None) for z in dates(260, '2026-12-22')] + [('2026-12-23', 285.0, None)]
+    f['bars']['BBB'][60] = (f['bars']['BBB'][60][0], 345.0, None)
+    f['alt']['BBB'] = {z[0]: z[1] for z in f['bars']['BBB'][-40:]}
+    ok(CC.one({'type': 'from_high', 'ticker': 'BBB', 'pct': 10}, X, f)['ok'] is None, '1년 고점이 옛 일봉 하나로 정해지지 않음')
+    m2 = lambda p: CC.one({'type': 'ma', 'ticker': 'BBB', 'ma': 200, 'op': '<=', 'pct': p}, X, f)['ok']
+    gap = (285 / (sum(z[1] for z in f['bars']['BBB'][-200:]) / 200) - 1) * 100
+    ok(m2(gap + 1) is True and m2(gap - 1) is False and m2(gap + .05) is None, '200일선은 옛 하루가 틀려도 같은 답일 때만')
+    # 분할 전 날도 비율로 나눠 견줌(아스트라 20차 장면)
+    days = dates(5, '2026-12-23'); y5 = {**X, 'made': days[3] + 'T23:00+09:00'}
+    f = E(m + '08:50', 100, 100); f['bars']['BBB'] = [(d, c, 2.0 if i == 2 else None) for i, (d, c) in enumerate(zip(days, (99.90, 100.0, 100.0, 100.0, 99.99)))]
+    f['alt']['BBB'] = dict(zip(days, (200.0, 200.0, 100.0, 100.0, 99.99)))
+    ok(CC.one({'type': 'ma', 'ticker': 'BBB', 'ma': 5, 'op': '>=', 'pct': 0}, y5, f)['ok'] is None, '분할 전 하루가 틀린 이동평균은 모름')
+    # 종가와 나란히 둔 비중 풀림도 두 원천으로
+    W = {**X, 'target': 'AAA', 'release_verify': [{'type': 'close', 'ticker': 'AAA', 'op': '<=', 'value': 80}, {'type': 'weight', 'ticker': 'AAA', 'op': '>=', 'value': 50}]}
+    f = E(m + '08:50', 100, 100); f['hold'] = {'acc1': {k: {'qty': 1.0, 'cur': 'USD'} for k in ('AAA', 'BBB')}}
+    f['bars']['AAA'] = [(d, 100.1 if d == '2026-12-23' else 99.0, None) for d in dates(5, '2026-12-23')]; f['alt']['AAA'] = {'2026-12-23': 99.9}
+    ok(CC.released(W, f)['ok'] is None, f'비중 풀림도 한 원천만으로 닫지 않음 {CC.released(W, f)}')
+    # 지나친 때의 말 — 둘째 종가로도 같은 쪽일 때만
+    Z = {**X, 'state': '발동', 'past_pct': 5, 'say': {'past': '쉬세요'}}
+    st = lambda c, a_: (TW.fire_stage(Z, {}, E(m + '08:50', c, a_)) or [None])[0]
+    ok((st(270, 270), st(281, 281), st(270, 281)) == ('past', 'hit', None), f'지나침도 두 원천으로 {st(270, 270), st(281, 281), st(270, 281)}')
 
 
 def seventh_neon():
