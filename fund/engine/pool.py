@@ -183,3 +183,9 @@ def next_earn(t, today):
             x = dict(zip(c, r)) if c else r
             if x.get('symbol') == t and x['date'] >= today: o.append(x['date'])
     return min(o) if o else None
+
+def sets():
+    """나스닥100, S&P500, 시총 50위 구성(타점이 날마다 만드는 공용 파일). 없으면 None이고 화면은 거르개를 숨긴다."""
+    p = os.environ.get('MEMBERS') or HUB + '/ta/data/members.json'
+    if not os.path.exists(p): return None
+    j = json.load(open(p)); return dict(asof=j['asof'], **{k: j[k] for k in ('ndx100', 'sp500', 'top50') if j.get(k)})

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """엔진 결과 → 사람이 읽는 문장과 통합 PB 공통 형식(pb.signal/1). 숫자는 모두 엔진에서 오고 여기서는 문장으로 옮기기만 한다."""
 import datetime as dt, json, os, statistics as st
-import engine
+import engine, score
 from engine import pc, won, josa
 KST = dt.timezone(dt.timedelta(hours=9)); D = dt.date.fromisoformat
 NAME = {'buy': '사세요', 'wait': '기다리세요', 'avoid': '비쌉니다'}; HOLD = {'hold': '그대로 두세요', 'trim': '일부 줄이세요', 'sell': '파세요'}
@@ -102,7 +102,7 @@ def sections(o):
     return S
 
 
-def signal(o, url=None):
+def signal(o, url=None, L=None):
     now = dt.datetime.now(KST).replace(microsecond=0); base = dict(schema='pb.signal/1', engine='fundamental', engine_version=f"{o['model']}/{o['rules']}", status=o['status'], subject=dict(type='etf' if 'ETF' in o.get('reason', '') else 'stock', ticker=o['t'], name=o['name']), computed_at=now.isoformat())
     if o['status'] == 'unsupported': return base | dict(reason=o['reason'])
     nc, guess = nextcheck(o, o['asof']); E, C = reasons(o); t = o['t']; r = REC['entry'].get(o.get('entry')); T = []
@@ -119,7 +119,8 @@ def signal(o, url=None):
         if o['holder'] == 'hold': T.append(dict(id='f-trim', effect='holder_trim', metric=f'price:{t}', op='>', value=round(o['rf_px'], 2), basis='close', days=1, expires=nc['date'], text=f"{px(o['rf_px'])} 위면 기대수익률이 국채 이자 수준이라 일부 줄일 값입니다."))
         if o['kind'] == 'normal':
             lim = round((o['m'] - max(.03, .2 * abs(o['m']))) * 100, 1); T.append(dict(id='f-margin', effect='recheck', metric=f"fund:{t}:{'op_margin' if o['use'] == 'oi_a' else 'net_margin'}", op='<', value=lim, basis='release', days=1, expires=nc['date'], text=f"다음 실적에서 최근 4분기 이익률이 {lim}% 아래로 떨어지면 추정을 다시 해야 합니다."))
-    late = o['late']; s = o.get('said')
+    late = o['late']; s = o.get('said'); sc = score.scores(o)
+    if sc: out |= dict(scores=score.public(score.place(sc, t, L) if L else sc))
     return out | dict(data_as_of=close_t.isoformat(), valid_until=until.isoformat(), horizon_days=[365, 1095], triggers=T, next_checks=[nc], evidence=E, counter=C,
                       inputs=[dict(name='sec_quarterly', as_of=o['filed'], stale=late), dict(name='price_close', as_of=o['price_d'], stale=(D(o['asof']) - D(o['price_d'])).days > 5)] + ([dict(name='earnings_call_cards', as_of=s['date'], stale=(D(o['asof']) - D(s['date'])).days > 130)] if s else []),
                       detail=dict(sections=sections(o)) | (dict(url=f'{url}#{t.lower()}') if url else {}) | {k: o.get(k) for k in ('er', 'er_lo', 'er_hi', 'g5', 'g5lo', 'g5hi', 'g5past', 'g_need', 'm', 'ms', 'buy_px', 'avoid_px', 'price', 'bad', 'edge', 'own', 'track')})

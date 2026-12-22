@@ -2,7 +2,7 @@
 """화면이 읽을 자료: index.json(모든 회사 한 줄씩) + g0~g7.json(회사 자세히, 여덟 묶음) + 화면 파일. 발행할 것은 이 12개뿐이다.
 d/<티커>.json은 검사용. 판정은 앱 폴더의 record/<날짜>.json에 남겨 나중에 채점한다."""
 import datetime as dt, json, os, shutil
-import engine, model, pool, report
+import engine, model, pool, report, score
 from panel import ttm
 
 def r4(x): return round(x, 4) if isinstance(x, float) else [r4(v) for v in x] if isinstance(x, (list, tuple)) else {k: r4(v) for k, v in x.items()} if isinstance(x, dict) else x
@@ -13,7 +13,9 @@ def view(o, today):
     v = {k: o.get(k) for k in ('t', 'name', 'name_en', 'what', 'desc', 'sector', 'status', 'kind', 'reason', 'price', 'price_d', 'mc', 'end', 'filed', 'late', 'use', 'y0', 'g_ttm', 'm', 'mb', 'dm', 'fcf', 'rev', 'ni', 'checks', 'own', 'hist', 'said', 'track', 'cyc', 'gs', 'plain', 'ms', 'gsrc', 'g5', 'g5lo', 'g5hi', 'g5past', 'g_need', 'er', 'er_lo', 'er_hi', 'er_own', 'core_pe', 'buy_px', 'avoid_px', 'rf_px', 'buy_lo', 'buy_hi', 'entry', 'why', 'holder', 'bad', 'edge', 'p', 'sh', 'roe', 'roe_avg', 'roes', 'dmr')}
     v |= dict(years=yrs, odd=[dict(end=r['end'], v=r['odd'].get(o['use'][:2])) for r in R[-8:] if (r.get('odd') or {}).get(o['use'][:2])], sample=(o.get('ginfo') or {}).get('sample', [])[:8], base=(o.get('ginfo') or {}).get('base'), label=report.label(o), line=report.line(o), evidence=E, counter=C, next=nc['date'], next_guess=guess, trust=report.trust(o['entry']) if 'entry' in o else None, spin=engine.SPIN.get(o['t']))
     v['q'] = [[q['end'], q['rev'], q['y'], q['m'], q['gm']] for q in o['q'][-13:]]
-    return r4(v)
+    v['q'] = r4(v['q']); er = v.get('er'); v = r4(v)
+    if er is not None: v['er'] = round(er, 6)
+    return v
 
 def strip(v):
     """공개 화면용: 어닝콜 원문 인용은 뺀다(콜 원문은 공개 화면에 두지 않는 규칙)."""
@@ -23,7 +25,7 @@ def strip(v):
 
 def main(out, public=False):
     if not os.path.isdir(pool.LEDGER + '/radar/cards_api'): raise SystemExit('어닝콜 카드가 있는 원장을 찾지 못했습니다. 카드 없이 만들면 판정이 달라지므로 멈춥니다: ' + pool.LEDGER)
-    L = engine.library(); today = dt.datetime.now(report.KST).date().isoformat(); os.makedirs(out + '/d', exist_ok=True) if not public else os.makedirs(out, exist_ok=True); I = []; log = {}; G = [{} for _ in range(8)]; root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    L = engine.library(); today = dt.datetime.now(report.KST).date().isoformat(); os.makedirs(out + '/d', exist_ok=True) if not public else os.makedirs(out, exist_ok=True); I = []; log = {}; LR = []; SC = {}; until = []; asof = []; G = [{} for _ in range(8)]; root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     for t in sorted(pool.fund()['t']):
         o = engine.analyze(t, lib=L)
         b = dict(t=t, n=o['name'], e=o.get('name_en'), w=o.get('what'), s=o.get('sector'), st=o['status'], r=o.get('reason'))
@@ -33,9 +35,21 @@ def main(out, public=False):
             b['g'] = len(I) % 8; G[b['g']][t] = v
             b |= {k: v.get(k) for k in ('entry', 'holder', 'why', 'label', 'er', 'price', 'buy_px', 'g5', 'g_need', 'm', 'next', 'next_guess', 'edge', 'end')} | dict(pe=o['own']['pe'].get('now'), pp=o['own']['pe'].get('pct'), pd=o['price_d'])
             log[t] = {k: v.get(k) for k in ('entry', 'holder', 'er', 'er_lo', 'er_hi', 'price', 'price_d', 'end')}
-        I.append(r4(b))
-    json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, rec=report.REC, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+            sig = report.signal(o); sc = score.scores(o)
+            if sc: SC[t] = sc; until.append(sig['valid_until']); asof.append(sig['data_as_of']); LR.append(dict(ticker=t, name=o['name'], status='ok', entry=o['entry'], holder=o['holder'], label=sig['verdict']['label'], line=sig['verdict']['line'], price=round(o['price'], 2)))
+        if t not in SC: LR.append(dict(ticker=t, name=o['name'], status='partial' if o['status'] == 'partial' else 'unsupported', reason=o.get('reason') or '값을 잴 수 없어 판정하지 않았습니다'))
+        b = r4(b); b |= dict(er=round(o['er'], 6)) if o.get('er') is not None else {}; I.append(b)
+    score.rank(SC); now = dt.datetime.now(report.KST).replace(microsecond=0).isoformat()
+    for r in LR:
+        if r['ticker'] in SC: r['scores'] = score.public(SC[r['ticker']])
+    for b in I:
+        if b['t'] in SC:
+            s = SC[b['t']]; b |= dict(sb=s['buy']['value'], rb=s['buy']['rank'], ss=s['sell']['value'], rs=s['sell']['rank'], ar=s['areas'], pb=[[p['points'], p['max']] for p in s['buy']['parts']], ps=[[p['points'], p['max']] for p in s['sell']['parts']], tx=[p['text'] for p in s['buy']['parts']])
+            log[b['t']] |= dict(sb=s['buy']['value'], ss=s['sell']['value'])
+    LR.sort(key=lambda r: -r['scores']['buy']['value'] if 'scores' in r else 1)
+    json.dump(score.listing(LR, max(max(asof), min(until)), min(asof), now, f'{model.VERSION}/{engine.RULES}'), open(root + '/list.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, score=score.VERSION, proof=score.PROOF, of=len(SC), sets=pool.sets(), rec=report.REC, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for i, g in enumerate(G): json.dump(g, open(f'{out}/g{i}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for f in ('index.html', 'app.js', 'calc.js', 'textfit.js'): shutil.copyfile(f'{root}/web/{f}', f'{out}/{f}')
-    os.makedirs(root + '/record', exist_ok=True); json.dump(dict(rules=engine.RULES, model=model.VERSION, date=today, v=log), open(f'{root}/record/{today}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    os.makedirs(root + '/record', exist_ok=True); json.dump(dict(rules=engine.RULES, model=model.VERSION, score=score.VERSION, date=today, v=log), open(f'{root}/record/{today}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print(len(I), '개 회사,', sum(os.path.getsize(f'{out}/g{i}.json') for i in range(8)) // 1024, 'KB')
