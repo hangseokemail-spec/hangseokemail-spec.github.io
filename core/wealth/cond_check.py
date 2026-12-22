@@ -1050,7 +1050,8 @@ def verify(x, F, trs=(), stale_acc=()):
         rows.append({'text': '함께 약속한 조건', 'ok': None, 'now': '코드가 확인할 모양으로 적혀 있지 않음', 'asof': None})
     else:
         rows = [one(v, x, F) for v in items] + rows
-    if EST_OTHER and any(v.get('type') in ('rev', 'eps') for k in (items, _rel_items(x)) for v in leaves(k)):
+    line = from_cond(x.get('cond'), x.get('target'))   # 화면용 선이 추정인 것도(12/22 페이블)
+    if EST_OTHER and any(v.get('type') in ('rev', 'eps') for k in (items, _rel_items(x), [line] if line else []) for v in leaves(k)):
         # 이익 추정은 원천이 하나라, 실제로 바뀐 날과 틀린 날이 겹치면 몇 번을 이어 봐도 가를 수 없음(12/22 아스트라 17차) — 판단 쪽이 같은 수집 날짜를 다른 원천으로 대조해 est_ok에 그 날짜를 적은 뒤에만 매매 글이 나감
         at = str((F.get('est') or {}).get('at') or '')[:10]
         rows.append({'text': '이익 추정을 다른 원천과 대조', 'ok': True if at and x.get('est_ok') == at else None, 'now': f'{at} 대조함' if at and x.get('est_ok') == at else EST_ASK, 'asof': at or None, 'est_ask': True})
