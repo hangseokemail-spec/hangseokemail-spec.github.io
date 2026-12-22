@@ -73,6 +73,32 @@ python3 <앱의 진입 파일> signal --ticker NVDA --asof 2025-04-08   # 과거
 - `expires`: 이 날이 지나면 조건을 버리고 다시 본다
 - `text`: 석스님이 읽을 문장
 
+## 점수와 순위 (2026-12-22 석스님: "모든 건 점수화해서 순위를 매길 수 있어야 하고 그 순위대로 보여줘")
+
+### 종목 하나: `signal`에 `scores`를 더한다
+```
+"scores": {
+  "buy":  {"value": 83.5, "rank": 4, "of": 563, "parts": [{"name": "흐름", "points": 40, "max": 50, "text": "200일선 위, 6개월 상승률 상위 12%"}, ...]},
+  "sell": {"value": 12.0, "rank": 410, "of": 563, "parts": [...]}
+}
+```
+- `buy`는 지금 살 만한 정도, `sell`은 지금 팔 까닭의 정도다. 둘 다 0~100이고 높을수록 강하다.
+- 점수와 판정은 어긋날 수 없다. `buy`: 사세요 70~100, 기다리세요 40~70 미만, 사지 마세요 0~40 미만. `sell`: 파세요 70~100, 일부 줄이세요 40~70 미만, 가져가세요 0~40 미만. 판정 안에서의 차이만 점수가 가른다.
+- `parts`의 `points`를 더하면 `value`다. 깎는 항목은 음수로 적는다. `text`는 석스님이 읽을 까닭이다.
+- 점수는 확률이 아니다. 확률은 지금처럼 `confidence`에 적는다.
+
+### 종목 전체: `python3 <앱> list [--asof 날짜]` → `pb.list/1`
+미리 만든 파일을 읽어 10초 안에 답한다.
+```
+{"schema": "pb.list/1", "engine": "technical", "engine_version": "...", "score_version": "...",
+ "computed_at": "...", "data_as_of": "...", "valid_until": "...",
+ "proof": {"passed": false, "text": "점수 상위 10%가 같은 날 전체보다 60일 뒤 나았던 비율과 구간, 표본"},
+ "rows": [{"ticker": "NVDA", "name": "엔비디아", "status": "ok", "entry": "buy", "holder": "hold", "label": "...", "line": "...", "price": 141.2, "scores": {...}},
+          {"ticker": "OXY", "status": "error", "reason": "매출 자료를 고치는 중"}]}
+```
+- `proof`: 점수가 높은 쪽이 규칙을 만들 때 쓰지 않은 자료에서 정말 나았는지. 아직 재지 않았으면 `passed: false`로 적는다. 통합 PB는 이 값에 따라 그 앱의 점수가 순서를 얼마나 바꿀지 정한다.
+- 점수 만드는 법이 바뀌면 `score_version`을 올린다. 통합 쪽은 `value`와 `parts`만 읽으므로 고칠 것이 없다.
+
 ## 검사
 
 `python3 contract.py check 결과.json`이 `통과`여야 한다. 예시는 `examples/`에 있다. 예시의 숫자는 모양을 보이려고 지어낸 것이다.

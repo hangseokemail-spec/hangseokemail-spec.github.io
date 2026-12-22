@@ -11,6 +11,7 @@ import re
 import sys
 
 SCHEMA = 'pb.signal/1'
+LIST = 'pb.list/1'
 ENGINES = ('macro', 'technical', 'fundamental')
 STATUS = ('ok', 'partial', 'unsupported', 'error')
 ENTRY = ('buy', 'wait', 'avoid')        # 아직 없는 사람에게
@@ -57,6 +58,74 @@ def _list(d, key, errs):
         errs.append(f'{key}: 객체의 목록이어야 함')
         return []
     return v
+
+
+BANDS = {'buy': ('entry', {'buy': (70, 100), 'wait': (40, 70), 'avoid': (0, 40)}),       # 지금 살 만한 정도
+         'sell': ('holder', {'sell': (70, 100), 'trim': (40, 70), 'hold': (0, 40)})}     # 지금 팔 까닭의 정도
+
+
+def check_scores(scores, verdict, where='scores'):
+    """점수와 판정이 어긋나지 않는지, 항목을 더하면 점수가 되는지."""
+    if not isinstance(scores, dict) or not scores or set(scores) - set(BANDS):
+        return [f'{where}: buy와 sell 가운데 하나 이상']
+    e = []
+    for side, x in scores.items():
+        p, (key, bands) = f'{where}.{side}', BANDS[side]
+        if not isinstance(x, dict) or not _num(x.get('value')):
+            e.append(f'{p}.value: 0~100 숫자')
+            continue
+        lo, hi = bands.get(verdict.get(key), (0, 100))
+        if not (lo <= x['value'] < hi or x['value'] == hi == 100):
+            e.append(f'{p}.value: {key}가 {verdict.get(key)}이면 {lo} 이상 {hi} {"이하" if hi == 100 else "미만"}이어야 함')
+        parts = _list(x, 'parts', e)
+        if not parts or any(not _text(q.get('name')) or not _num(q.get('points')) or not _text(q.get('text')) for q in parts):
+            e.append(f'{p}.parts: name, points, text가 있는 항목 하나 이상')
+        elif abs(sum(q['points'] for q in parts) - x['value']) > .5:
+            e.append(f'{p}.parts: points의 합이 value와 같아야 함')
+        for k in ('rank', 'of'):
+            if x.get(k) is not None and not (isinstance(x[k], int) and not isinstance(x[k], bool) and x[k] >= 1):
+                e.append(f'{p}.{k}: 1 이상의 정수')
+        if x.get('rank') and x.get('of') and x['rank'] > x['of']:
+            e.append(f'{p}.rank: of보다 클 수 없음')
+    return e
+
+
+def check_list(s):
+    """종목 전체 목록 pb.list/1. 문제 목록을 돌려준다."""
+    if not isinstance(s, dict):
+        return ['최상위가 객체가 아님']
+    e = []
+    if s.get('schema') != LIST:
+        e.append(f'schema: {LIST} 이어야 함')
+    if s.get('engine') not in ENGINES[1:]:
+        e.append('engine: technical/fundamental 중 하나')
+    for k in ('engine_version', 'score_version'):
+        if not _text(s.get(k)):
+            e.append(f'{k}: 비었음')
+    for k in ('computed_at', 'data_as_of', 'valid_until'):
+        if not parse_time(s.get(k)):
+            e.append(f'{k}: 시간대가 붙은 ISO 시각')
+    pr = s.get('proof')
+    if not isinstance(pr, dict) or not isinstance(pr.get('passed'), bool) or not _text(pr.get('text')):
+        e.append('proof: 점수가 높은 쪽이 과거에 정말 나았는지 passed(true/false)와 text')
+    rows, seen = _list(s, 'rows', e), set()
+    if not rows:
+        e.append('rows: 하나 이상')
+    for i, r in enumerate(rows):
+        p, t = f'rows[{i}]', r.get('ticker')
+        if not (isinstance(t, str) and TICKER.match(t)) or t in seen:
+            e.append(f'{p}.ticker: 겹치지 않는 대문자 티커')
+        seen.add(t if isinstance(t, str) else None)
+        if r.get('status') != 'ok':
+            if not _text(r.get('reason')):
+                e.append(f'{p}.reason: 판정하지 못한 까닭')
+            continue
+        if r.get('entry') not in ENTRY or r.get('holder') not in HOLDER:
+            e.append(f'{p}: entry와 holder')
+        if not _text(r.get('name')) or not _text(r.get('label')) or not _text(r.get('line')):
+            e.append(f'{p}: name, label, line')
+        e += check_scores(r.get('scores'), r, f'{p}.scores')
+    return e
 
 
 def check(s):
@@ -190,6 +259,8 @@ def check(s):
                 e.append(f'detail.sections[{i}]: title과 글 목록 lines가 필요함')
         if detail.get('url') is not None and not str(detail['url']).startswith('https://'):
             e.append('detail.url: https 주소')
+    if 'scores' in s:
+        e += check_scores(s['scores'], v)
     if s.get('status') == 'partial' and not _text(s.get('reason')):
         e.append('reason: partial이면 무엇이 빠졌는지 필요함')
     if 'critical_missing' in s and not isinstance(s['critical_missing'], bool):
@@ -210,7 +281,7 @@ def main(argv):
     except (OSError, ValueError) as x:
         print('읽지 못함:', x)
         return 1
-    errs = check(s)
+    errs = (check_list if isinstance(s, dict) and s.get('schema') == LIST else check)(s)
     print('\n'.join(errs) if errs else '통과')
     return 1 if errs else 0
 
