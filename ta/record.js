@@ -20,7 +20,7 @@ const record = (S, {sgn, p0, esc}, IX) => {
   const mark = v => v ? '<b class="ok">통과</b>' : '<b class="no">떨어짐</b>';
   const head = ok.drop ? `석 달 안에 20% 넘게 빠진 종목이 초록불은 100곳 중 ${n100(B.drop20)}곳, 빨간불은 ${n100(X.drop20)}곳이었습니다.` : '이 신호는 마지막 시험에서 크게 빠질 자리를 뚜렷하게 가르지 못했습니다.';
   return [
-    ['요약', `<h1>${head}</h1>${S.recheck ? `<p class="sub"><b>다시 확인하는 중입니다.</b> ${esc(S.recheck)}</p>` : ''}<p class="lead">오를 종목을 맞히는 힘은 ${ok.gain ? '작지만 있었습니다' : '확인되지 않았습니다'}. 초록불에 사서 석 달 뒤 오른 비율은 ${p0(B.win60)}, 아무 때나 산 비율은 ${p0(A.win60)}입니다. 그래서 초록불은 '곧 오른다'가 아니라 '지금은 크게 다칠 자리가 아니다'라는 뜻입니다.</p>
+    ['요약', `<h1>${head}</h1>${S.recheck ? `<p class="sub gap"><b>다시 확인하는 중입니다.</b> ${esc(S.recheck)}</p>` : ''}<p class="lead">오를 종목을 맞히는 힘은 ${ok.gain ? '작지만 있었습니다' : '확인되지 않았습니다'}. 초록불에 사서 석 달 뒤 오른 비율은 ${p0(B.win60)}, 아무 때나 산 비율은 ${p0(A.win60)}입니다. 그래서 초록불은 '곧 오른다'가 아니라 '지금은 크게 다칠 자리가 아니다'라는 뜻입니다.</p>
       <div class="figs"><div><b>${S.stocks.toLocaleString()}</b>미국 종목</div><div><b>${yy(S.start)}~${yy(S.end)}</b>규칙을 굳힌 뒤 한 번만 연 기간</div><div><b>${n100(B.share ?? 0)}%</b>초록불이 켜져 있던 비율</div><div><b>${(S.cost * 100).toFixed(1)}%</b>사고팔 때마다 뺀 비용</div></div>`],
     ['신호등', `<div class="two"><div><h2>석 달 안에 20% 넘게 빠진 비율</h2><ul class="bars">${four('drop20', .5)}</ul></div><div><h2>석 달 뒤 오른 비율</h2><ul class="bars">${four('win60', 1)}</ul></div></div><p class="sub gap">${esc(S.period)}, 미국 ${S.stocks.toLocaleString()}종목. 왼쪽 막대는 끝이 50%, 오른쪽은 100%입니다.</p>`],
     ['시험', `<h2>미리 정해 둔 세 가지 시험</h2><table class="exam"><thead><tr><th>시험</th>${S.periods.map(p => `<th>${yy(p.start)}~${yy(p.end).slice(2)}</th>`).join('')}</tr></thead><tbody>
