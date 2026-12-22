@@ -697,11 +697,12 @@ def main():
         # v2: 주문표는 점검일(그 주 마지막 거래일 종가)에 한 번 — 권고 있으면 한 장, 없으면 [유지] 한 줄. v1 → v2 첫 판정은 점검일에 전환표.
         changed = bool(s['v2']['점검일'] and (prev is None or prev.get('asof') != s['asof'] or prev.get('sig') != s['sig']))
         b0 = (prev or {}).get('기준 판') or {}
-        already = (not hold and s['v2']['점검일'] and b0.get('asof') == s['asof'] and b0.get('판') == s['v2']['판'])
+        sent = (prev or {}).get('보낸 점검일') or {}   # 실제로 주문표를 보낸 기록 — 기준 판(사람이 --accept-board로 바꿀 수 있음)과 따로 둠
+        already = (not hold and s['v2']['점검일'] and sent.get('asof') == s['asof'] and sent.get('판') == s['v2']['판'])
         if already:
             # 이 점검일 주문표는 이미 보냄 — 뒤에 '확인 중'이 났다 풀린 것이면 '확인 끝' 한 줄만, 주문표를 다시 보내지 않음(네온 12/22 ②)
             changed = bool((prev or {}).get('확인 중'))
-            s['v2']['맞춤'] = bool(b0.get('맞춤'))
+            s['v2']['맞춤'] = bool(sent.get('맞춤'))
             s['이미 보냄'] = True
         if hold:
             changed = (prev or {}).get('확인 중') != hold   # 같은 까닭이면 '확인 중'을 한 번만
@@ -714,11 +715,14 @@ def main():
         if changed and not hold and s['v2']['점검일'] and not s.get('이미 보냄'):
             trans = prev is not None and (prev.get('v') != 2 or bool(prev.get('전환 대기')) or bool(prev.get('맞춤 대기')))
             s['v2']['맞춤'] = bool(trans or s['주문'])   # 계좌 표가 '이 표대로 맞춤'인지 '참고만'인지 읽는 칸
-            s['기준 판'] = {'asof': s['asof'], '판': s['v2']['판'], '맞춤': s['v2']['맞춤']}
+            s['기준 판'] = {'asof': s['asof'], '판': s['v2']['판']}
+            s['보낸 점검일'] = {'asof': s['asof'], '판': s['v2']['판'], '맞춤': s['v2']['맞춤']}
             s.pop('전환 대기', None)
         else:
             if base:
                 s['기준 판'] = base
+            if (prev or {}).get('보낸 점검일'):
+                s['보낸 점검일'] = prev['보낸 점검일']
             if (prev or {}).get('맞춤 대기'):
                 s['맞춤 대기'] = prev['맞춤 대기']   # 사람이 기준 판을 다시 잡은 뒤 첫 점검일 표까지 들고 감
     s['바뀜'] = bool(changed)

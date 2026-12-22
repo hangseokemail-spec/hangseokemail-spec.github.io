@@ -487,7 +487,14 @@ def div_overdue(t, asof, px=PX, grace=3):
         return False, None
     gaps = sorted((b - a).days for a, b in zip(ks[-5:], ks[-4:]))
     nxt = ks[-1] + dt.timedelta(days=gaps[len(gaps) // 2])
-    return asof >= nxt + dt.timedelta(days=grace), nxt
+    if asof >= nxt + dt.timedelta(days=grace):
+        return True, nxt
+    # 지난해 같은 때(판정일 1년 전 앞 10일 안)에 배당락이 있었는데 올해 최근 30일엔 없으면 늦음(12/22 집 PC: VNQ처럼 어림이 늦게 잡히는 자산)
+    ly = asof - dt.timedelta(days=365)
+    last_year = [d for d in ks if ly - dt.timedelta(days=10) < d <= ly]
+    if last_year and not any(d > asof - dt.timedelta(days=30) for d in ks):
+        return True, last_year[-1] + dt.timedelta(days=365)
+    return False, nxt
 
 
 def div_check(cfg, s_v2, asof, px=PX, near=2.0):

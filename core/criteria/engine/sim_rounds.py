@@ -192,21 +192,15 @@ def main():
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stderr[-400:]
         s = json.load(open(out))
-        assert s.get('맞춤 대기') and not s.get('확인 중'), s.get('맞춤 대기')
-        # 사람이 푼 뒤 다음 점검일(12/31, 1/1 휴장) — 규칙 변화가 없어도 [유지]가 아니라 맞춤표
-        add_days(b + '/px', [4, 1, 1, 1])   # 12/28·29·30·31
-        for t in NAMES:   # 12/24 무렵 배당락 어림인 자산(VNQ 등)도 자료에 들어온 것으로
-            if t not in DIV_1222 and P.div_overdue(t, dt.date(2026, 12, 31))[0]:
-                f = os.path.join(b + '/px', f'{t}.json'); x = json.load(open(f))
-                x.setdefault('dv', []).append([20261224, round(x['c'][-1] * 0.004, 4)]); json.dump(x, open(f, 'w'))
-        run(b + '/px', '2026-12-30T07:00', out, nd)
-        assert len(sheets(nd)) == 1 and json.load(open(out)).get('맞춤 대기'), '점검일 전엔 들고만 감'
-        run(b + '/px', '2027-01-01T07:00', out, nd)
+        assert s.get('맞춤 대기') and not s.get('확인 중') and s.get('전환 대기'), s.get('맞춤 대기')
+        # 사람이 푼 뒤 다음 회차 — 12/24 점검일 표(전환표)를 그제야 보냄, 계좌 표는 '맞춤'
+        run(b + '/px', '2026-12-26T09:30', out, nd)
         sh = sheets(nd); s = json.load(open(out))
-        # 12/25 전환표가 막혔으므로 이번이 전환표(맞춤 몫 표 포함) — 어느 쪽이든 [유지]는 안 됨
-        assert len(sh) == 2 and ('[맞춤]' in sh[-1] or '[전환]' in sh[-1]) and '맞출 몫' in sh[-1] and '[유지]' not in sh[-1], sh[-1]
-        assert not s.get('맞춤 대기') and s['v2'].get('맞춤') and s['기준 판']['asof'] == '2026-12-31', s.get('기준 판')
+        assert len(sh) == 2 and '[전환]' in sh[-1] and ('맞출 몫' in sh[-1] or '맞춘 뒤 몫' in sh[-1]) and '[유지]' not in sh[-1], sh[-1]
+        assert s['v2'].get('맞춤') and s['보낸 점검일']['asof'] == '2026-12-24' and not s.get('맞춤 대기') and not s.get('전환 대기'), s.get('보낸 점검일')
         assert '점검일 판' not in s['v2'], '공개 파일에 옛 판 싣지 않음'
+        run(b + '/px', '2026-12-26T10:00', out, nd)
+        assert len(sheets(nd)) == 2, '한 번만'
 
     def accept_after_transition():
         # 전환표를 보낸 뒤 판이 어긋나 사람이 풀면, 다음 점검일은 변화가 없어도 [맞춤] 표
@@ -224,11 +218,10 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', '2027-01-01T09:00', '--px', b + '/px', '--out', out, '--accept-board'],
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stderr[-400:]
-        add_days(b + '/px', [4, 1, 1, 1, 1])   # 1/5~1/8
-        run(b + '/px', '2027-01-09T07:00', out, nd)
+        run(b + '/px', '2027-01-01T09:30', out, nd)   # 체결(1/4) 전에 풀었으니 이 점검일 표를 바로 [맞춤]으로
         sh = sheets(nd)[-1]; s = json.load(open(out))
         assert '[맞춤]' in sh and '맞출 몫' in sh and '[유지]' not in sh and '[전환] 기준판 v1' not in sh, sh
-        assert not s.get('맞춤 대기') and s['v2'].get('맞춤'), s
+        assert not s.get('맞춤 대기') and s['v2'].get('맞춤') and s['보낸 점검일']['asof'] == '2026-12-31', s
 
     def missed_check():
         # 12/24 점검일 자료가 12/28까지 안 오다 한꺼번에 들어오면 → 지나간 점검일 확인 중
@@ -291,7 +284,7 @@ def main():
         run(b + '/px', '2026-12-25T08:20', out, nd)
         sh = sheets(nd); s = json.load(open(out))
         assert len(sh) == 3 and '[전환]' in sh[0] and '확인 중' in sh[1] and '확인 끝' in sh[2] and '[유지]' not in sh[2], sh
-        assert s['기준 판']['asof'] == '2026-12-24' and s['v2'].get('맞춤') and not s.get('확인 중'), s.get('기준 판')
+        assert s['보낸 점검일']['asof'] == '2026-12-24' and s['v2'].get('맞춤') and not s.get('확인 중'), s.get('보낸 점검일')
         run(b + '/px', '2026-12-25T09:00', out, nd)
         assert len(sheets(nd)) == 3
 
@@ -318,8 +311,8 @@ def main():
         sh = sheets(nd)
         assert len(sh) == 1 and '배당 반영 확인 중' in sh[0] and '[전환]' not in sh[0], sh
 
-    for n, f in (('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 사람 확인으로 푼 다음 점검일 맞춤표', accept_after_transition),
-                 ('기준 판과 어긋남 → 확인 중 → 사람 확인 뒤 다음 점검일 맞춤표', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
+    for n, f in (('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
+                 ('기준 판과 어긋남 → 확인 중 → 사람 확인 뒤 그 점검일 전환표', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
                  ('한 자산 종가 빠짐 → 확인 중', missing_one), ('하루 50% 튐 → 확인 중', jump), ('장중·조기 마감 직후는 확정 전', intraday),
                  ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음·새 잔고면 다시', ledger_tables)):
         check(n, f)
