@@ -32,4 +32,5 @@ python3 ta/engine.py build --out ta/data                          # 화면 자�
 - `stats.json`은 `research/make_stats.py`가 `research/result2_*.json`으로 만든다. 손으로 고치지 않는다.
 - `log/<해>.jsonl`에는 날마다 낸 판정이 쌓인다. 앞으로의 채점 재료이니 지우거나 고치지 않는다.
 - 시험: `python3 ta/tests/test_rules.py ta/research <시세 npz>` — 검증기와 앱이 같은 판정을 내는지, 살 가격·파는 선·가장 이른 날을 거꾸로 넣었을 때 신호가 바뀌는지 본다.
+- 시험: `python3 ta/tests/test_asof.py` — 지난 날짜로 물은 답이 그 뒤 시세를 자르거나 엉뚱한 값으로 바꿔도 같은지 본다(미래 정보가 섞이지 않는지).
 - 색은 초록·노랑·빨강 셋만 판정에 쓴다. 봉은 먹색이다.
