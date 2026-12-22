@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T08:28:49+09:00",
+ "updated": "2026-12-23T08:29:43+09:00",
  "letters": {
-  "core/b/inbox/20261222-1418-오퍼스5.6-반영뒤-화면확인.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T14:13:48+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6sLyQAtsT6nxzyVna"
-  },
   "core/b/inbox/20261222-1425-오퍼스5.6-다4-아스트라답-적용.md": {
    "app": "b",
    "status": "fired",
@@ -512,6 +506,13 @@
    "at": "2026-12-23T08:28:49+09:00",
    "not_before": "2026-12-23T08:30:05+09:00",
    "note": "2분 간격"
+  },
+  "core/b/inbox/20261223-0821-b-디자인연구-K1.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:29:43+09:00",
+   "not_before": "2026-12-23T08:30:00+09:00",
+   "note": "일감 '할 때'"
   }
  }
 }
