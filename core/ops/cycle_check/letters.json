@@ -4,6 +4,7 @@
    "lag:MU",
    "radar:flow",
    "radargold:rdef",
+   "slot:brief-clean-x",
    "slot:flow-check",
    "slot:flow-late",
    "slot:report-card",
@@ -17,7 +18,7 @@
   ]
  },
  "n": {
-  "2026-12-22": 2
+  "2026-12-22": 3
  },
  "last": {
   "slot:research-hub": "2026-12-20T13:30+09:00",
@@ -49,6 +50,7 @@
   "slot:toss-kr-flow": "2026-12-22T01:26+09:00",
   "slot:seoks-flow-sync": "2026-12-22T03:49+09:00",
   "slot:report-card": "2026-12-22T03:49+09:00",
-  "slot:wealth-ports-watch": "2026-12-22T03:49+09:00"
+  "slot:wealth-ports-watch": "2026-12-22T03:49+09:00",
+  "slot:brief-clean-x": "2026-12-22T09:52+09:00"
  }
 }
