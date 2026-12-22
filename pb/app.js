@@ -79,7 +79,7 @@ const now = () => {
     const soon = rs => {                                    // 가능성 큰 순서
       const L = rs.flatMap(r => { const o = flips(r); return o ? [[o, r]] : [] }).sort((a, b) => b[0].p - a[0].p);
       return [two('곧 바뀔 답', '곧 바뀜'), L.length, bar('한 달 안에 바뀔 가능성 50%부터, 큰 순서'), P => { P.querySelectorAll('.filt button').forEach(b => b.onclick = () => { keep.set('set', b.dataset.f); draw(); $(`[data-f="${b.dataset.f}"]`)?.focus() });
-        L.length ? pages($('.fill', P), L.map(([o, r]) => `<a class="go" href="#${esc(r.t)}">${trig(o, `<span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)} · 지금 ${SAY[r.buy.a]}</small></span>`)}</a>`), 74) : $('.fill', P).innerHTML = '<p class="sub">이 범위에는 해당하는 회사가 없습니다.</p>' }];
+        L.length ? pages($('.fill', P), L.map(([o, r]) => `<a class="go" href="#${esc(r.t)}">${trig(o, `<span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)} · 지금 ${SAY[r.buy.a]}</small></span>`)}</a>`), 74) : $('.fill', P).innerHTML = `<p class="sub">${B.rows[0].buy.next ? '이 범위에는 해당하는 회사가 없습니다.' : '새 점수판을 만드는 중입니다. 저녁 7시 전에 채워집니다.'}</p>` }];
     };
     tabs($('.body'), 'now', [tab('사세요', 'buy', '사는 점수 높은 순서', 'buy'), soon(rows), tab(two('기다리세요', '기다림'), 'buy', '사는 점수 높은 순서', 'wait'), tab(two('사지 마세요', '사지 마'), 'buy', '사는 점수 높은 순서', 'avoid'), tab('팔 때', 'sell', '갖고 있을 때, 파는 점수 높은 순서', 'sell', 'trim'),
       [two('답을 미룸', '미룸'), B.later.length, '<div class="fill"></div>', P => pages($('.fill', P), B.later.map(r => `<div class="late"><b>${esc(r.n)}</b> ${esc(r.t)}<p>${esc(r.later)}</p></div>`), 84, 340)]]);
@@ -100,7 +100,7 @@ const stock = t => {
       <p class="tot"><b>${pt(x.v)}</b><span>${own ? '파는' : '사는'} 점수<br>"${SAY[x.a]}" ${B.rows.filter(q => q[side].a === x.a).length}곳 중 ${x.rank}위</span></p>
       ${x.a === 'wait' && x.re ? `<p class="say wd">늦어도 ${day(x.re)}에 다시 봅니다.</p>` : ''}</div><div class="body"></div></section>`;
     const link = {f: ['/fund/#' + r.t, r.fl, r.say[0]], t: ['/ta/#' + r.t, r.tl, r.say[1]], m: ['/regime/', B.macro.label, B.macro.line]};
-    const ul = a => `<ul class="list">${a.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`, flip = `<div class="tgs"><p class="th"><b>무엇이 일어나면</b><span>한 달 안에 닿을 가능성</span><span>그러면</span></p>${x.next?.length ? x.next.map(o => trig(o)).join('') : '<p class="sub">숫자로 정해 둔 조건이 없습니다.</p>'}</div>`;
+    const ul = a => `<ul class="list">${a.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`, flip = `<div class="tgs"><p class="th"><b>무엇이 일어나면</b><span>한 달 안에 닿을 가능성</span><span>그러면</span></p>${x.next?.length ? x.next.map(o => trig(o)).join('') : `<p class="sub">${x.next ? '숫자로 정해 둔 조건이 없습니다.' : '새 점수판을 만드는 중입니다. 저녁 7시 전에 채워집니다.'}</p>`}</div>`;
     const apps = `<div class="apps">${K.map(k => `<a class="${k}" href="${esc(link[k][0])}"><span class="n"><span>${APP[k]}</span><b>${pt(x.s[k])}</b></span><span><h3>${esc(link[k][1])}</h3><p class="sub">${esc(link[k][2])}</p></span><em aria-hidden="true">›</em></a>`).join('')}</div>`;
     const calc = `<div class="stack">${K.map((k, i) => `<i class="${k}" style="--w:${x.p[i][0]}%"></i>`).join('')}</div><table class="eq"><tr><th>앱</th><th>${own ? '팔' : '살'} 점수</th><th>비중</th><th>곱한 값</th></tr>${K.map((k, i) => `<tr class="${k}"><td><i></i>${APP[k]}</td><td>${pt(x.s[k])}</td><td>${pc(w[k])}</td><td>${x.p[i][0].toFixed(1)}</td></tr>`).join('')}<tr><td>종합 점수</td><td></td><td></td><td>${x.v.toFixed(1)}</td></tr></table><p class="sub gap">답은 정해진 규칙이 내리고, 점수는 답이 같은 회사들의 순서를 정합니다. 그래서 기다리라는 회사의 점수가 사라는 회사보다 높을 수도 있습니다.</p>`;
     tabs($('.body'), 'stock', roomy.matches
