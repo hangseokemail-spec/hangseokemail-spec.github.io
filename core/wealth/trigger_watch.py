@@ -931,6 +931,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     blind, unsure = [], []   # 자료가 비어 못 잰 것 · 알린 뒤 모르게 된 것
     STANCE = stance_now(hub)
     pend, rearm, clash, again = [], [], [], []
+    est_ask = set()   # 나머지가 다 맞아 이익 추정의 다른 원천 대조만 남은 장
     stuck = {}   # 기다려도 '모름'이 안 풀리는 장 {id: 이번 회차에 선에 닿았나}
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
     STALE = stale_accounts(L)
@@ -942,6 +943,12 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         if v.get('stuck') and x.get('verify'):
             stuck[str(x.get('id'))] = False
         x['checks'] = [{k: r.get(k) for k in ('text', 'ok', 'now', 'asof')} for r in v['rows']]
+        left = [r for r in v['rows'] if r.get('ok') is not True]
+        if left and all(r.get('est_ask') for r in left) and not x.get('fire_id'):
+            est_ask.add(str(x.get('id')))
+            x['est_ask'] = str((F.get('est') or {}).get('at') or '')[:10]
+        else:
+            x.pop('est_ask', None)
         x.pop('stuck', None)
         if v.get('stuck') and x.get('verify'):
             x['stuck'] = v['stuck']
@@ -1260,6 +1267,18 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         if not dry and B.queue_alert(L, rec):
             repeat.append(rec['id'])
         x.setdefault('repeated', {})[today] = rec['id']
+    if est_ask and not dry:   # 공개 편지엔 수만. 하루 한 장
+        at = str((F.get('est') or {}).get('at') or '')[:10]
+        B.task_file(hub, 'b', f"wealth-추정대조-{at}", f"""# 자산관리사 — 매매 글을 내기 전 이익 추정 대조 {len(est_ask)}개 ({t:%Y-%m-%d})
+- 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: 즉시 · 실행: B만
+- 할 때: 바로
+- 모델: judge
+- 까닭: 약속한 조건이 모두 맞았고, 이익 추정이 틀린 값이 아닌지 다른 원천으로 대조하는 일만 남았다. 대조가 끝나야 휴대폰에 매매 글이 나간다.
+- 할 일: 비공개 장부 wealth/triggers.json의 `est_ask`가 {at}인 장마다 이익 추정 조건(약속과 풀림의 rev·eps)을 야후가 아닌 원천 하나 이상으로 다시 본다(같은 종목·같은 기간·최근 30일 방향과 폭). 약속이 맞고 풀림에 안 닿은 것이 확인되면 그 장에 `"est_ok": "{at}"`를 적는다. 어긋나거나 못 찾으면 적지 말고 `est_note`에 까닭 한 줄. 새 수집이 들어오면 날짜가 바뀌어 다시 대조한다.
+
+## 막힌 것
+없음
+""", t)
     if stuck and not dry:   # 선에 닿은 것이 있으면 그날, 아니면 한 주에 한 번. 공개 편지엔 수만
         hot = sum(stuck.values())
         B.task_file(hub, 'b', f"wealth-다시판단-{t:%m%d}-닿음" if hot else f"wealth-다시판단-{'-'.join(map(str, t.isocalendar()[:2]))}주", f"""# 자산관리사 — 다시 판단해야 울릴 수 있는 트리거 {len(stuck)}개 ({t:%Y-%m-%d})

@@ -41,6 +41,7 @@ SETTLE_MIN = 20       # 마감 뒤 이만큼 지나야 종가를 확정으로 �
 JUMP = 0.30           # 하루에 이보다 크게 움직인 종가는 자료 오류일 수 있어 사람이 확인
 EST_MAX_DAYS = 4      # 이익 추정 자료 나이
 EST_TWICE = True      # 이익 추정은 수집 두 번(다른 날) 이어서 같은 쪽일 때만 — 하루 틀린 값으로 울리지 않게(12/22 페이블)
+EST_OTHER = True   # 이익 추정이 든 장은 다른 원천 대조(est_ok) 없이 매매 글을 내지 않음 — 시험만 끔
 IND_MAX_DAYS = {'fg': 2, 'a50': 2, 'dgs10': 3, 'hy': 3}   # 그 값 뒤로 지난 미국 거래일 수(연휴에 달력 날짜로 세면 멀쩡한 값이 막힘)
 MARGIN_MAX_DAYS = 70
 OPS = {'>': lambda a, b: a > b, '>=': lambda a, b: a >= b, '<': lambda a, b: a < b, '<=': lambda a, b: a <= b}
@@ -50,7 +51,8 @@ RATES = ('^TNX', '^FVX', '^TYX', '^IRX')
 DEFENSE = ('공격', '중립', '수비')
 LATE_H = 4               # 마감 뒤 이만큼 지나도 종가가 없으면 기다림이 아니라 자료 고장
 EST_WAIT = '이익 추정이 다음 수집에도 같은지 기다리는 중'
-LATE = (EST_WAIT, '확정 전', '아직 안 들어옴', '첫 종가를 기다림')      # 기다리면 풀리는 모름(마감 직후) — 할 일이 틀어진 것이 아님
+EST_ASK = '다른 원천으로 대조하기를 기다리는 중'
+LATE = (EST_WAIT, EST_ASK, '확정 전', '아직 안 들어옴', '첫 종가를 기다림')      # 기다리면 풀리는 모름(마감 직후) — 할 일이 틀어진 것이 아님
 
 
 def norm(k):
@@ -1048,6 +1050,10 @@ def verify(x, F, trs=(), stale_acc=()):
         rows.append({'text': '함께 약속한 조건', 'ok': None, 'now': '코드가 확인할 모양으로 적혀 있지 않음', 'asof': None})
     else:
         rows = [one(v, x, F) for v in items] + rows
+    if EST_OTHER and any(v.get('type') in ('rev', 'eps') for k in (items, _rel_items(x)) for v in leaves(k)):
+        # 이익 추정은 원천이 하나라, 실제로 바뀐 날과 틀린 날이 겹치면 몇 번을 이어 봐도 가를 수 없음(12/22 아스트라 17차) — 판단 쪽이 같은 수집 날짜를 다른 원천으로 대조해 est_ok에 그 날짜를 적은 뒤에만 매매 글이 나감
+        at = str((F.get('est') or {}).get('at') or '')[:10]
+        rows.append({'text': '이익 추정을 다른 원천과 대조', 'ok': True if at and x.get('est_ok') == at else None, 'now': f'{at} 대조함' if at and x.get('est_ok') == at else EST_ASK, 'asof': at or None, 'est_ask': True})
     oks = [r['ok'] for r in rows]
     ok = False if False in oks else True if oks and all(o is True for o in oks) else None
     unk = [r for r in rows if r['ok'] is None]

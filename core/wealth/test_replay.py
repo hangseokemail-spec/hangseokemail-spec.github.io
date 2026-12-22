@@ -14,7 +14,7 @@ os.environ['WEALTH_GATE_FILE'] = _G
 import wbase as B  # noqa: E402
 import alert_gate as AG  # noqa: E402
 import cond_check as CC  # noqa: E402
-CC.EST_TWICE = False   # 추정 이틀 확인은 est_twice()에서 따로 시험
+CC.EST_TWICE = CC.EST_OTHER = False   # 추정 이틀 확인은 est_twice(), 다른 원천 대조는 est_other()에서 따로 시험
 import push as PU  # noqa: E402
 import trigger_watch as TW  # noqa: E402
 
@@ -1073,6 +1073,7 @@ def main():
     fifth_neon()
     seventh_neon()
     est_twice()
+    est_other()
     print(f'지난 알림 되돌려 보기 시험 {N}개 통과')
 
 
@@ -1259,6 +1260,46 @@ def est_twice():
         ok(y['state'] == '발동' and '줄이자' in s_, f'이틀 아님이면 알림 {y["state"]}')
     finally:
         CC.EST_TWICE = False
+
+
+def est_other():
+    """12/22 아스트라 17차 — 이익 추정은 원천이 하나라 대조(est_ok) 전에는 매매 글이 안 나가고, 대조한 날짜의 수집에만 통함."""
+    X = {'id': 't-est2', 'made': '2026-12-21T10:00+09:00', 'account': 'acc1', 'target': 'BBB', 'side': 'sell', 'until': '2027-02-03', 'stance_gate': ALLG, 'level': 'strong', 'cond': {'type': 'price_below', 'value': 285}, 'label': 'BBB 매도', 'action': 'acc1 BBB 전부 줄이자', 'basis': '시험'}
+    dn = {'type': 'eps', 'ticker': 'BBB', 'days': 30, 'op': '<=', 'value': -5, 'period': '+1y'}
+    up = {**dn, 'op': '>=', 'value': 1}
+    px = {'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 285}
+
+    def E(d, cur, c):
+        f = F(f'{d}T12:00', CC.session('us', at(f'{d}T12:00'))[0].isoformat())
+        f['est'] = {'at': d, 'fail': [], 'data': {'BBB': {'eps_trend': {'+1y': {'current': cur, '30daysAgo': 10.0}}}}}
+        f['bars']['BBB'] = [(z, 290.0, None) for z in dates(60, CC.session('us', f['t'])[0].isoformat())[:-1]] + [(CC.session('us', f['t'])[0].isoformat(), float(c), None)]
+        return f
+
+    def edit(L, **k):
+        p = os.path.join(L, 'wealth', 'triggers.json'); d = json.load(open(p, encoding='utf-8')); d['triggers'][0].update(k); json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
+    CC.EST_TWICE = CC.EST_OTHER = True
+    try:
+        for name, x, cur in (('약속', {**X, 'verify': [px, dn]}, 9.4), ('풀림', {**X, 'verify': [px], 'release_verify': [up]}, 10.0)):
+            L = tmp = None
+            y, s, L, tmp = play(x, E('2026-12-23', cur, 290), L=L, tmp=tmp)
+            y, s, L, tmp = play(x, E('2026-12-24', cur, 280), live=280.0, L=L, tmp=tmp)
+            box = os.path.join(tmp, 'H', 'core', 'b', 'inbox')
+            ask = [z for z in os.listdir(box) if '추정대조' in z]
+            ok(y['state'] != '발동' and '줄이자' not in s and '아직 사고팔지 마세요' in s and y['est_ask'] == '2026-12-24' and len(ask) == 1 and 'BBB' not in open(os.path.join(box, ask[0]), encoding='utf-8').read(), f'{name}: 대조 전엔 확인 글만, B에 일감(종목 없이) {y["state"]} {ask} {s}')
+            edit(L, est_ok='2026-12-23')
+            y, s, *_ = play(x, E('2026-12-24', cur, 280), live=280.0, L=L, tmp=tmp)
+            ok(y['state'] != '발동' and '줄이자' not in s, f'{name}: 앞 수집의 대조는 안 통함')
+            edit(L, est_ok='2026-12-24')
+            y, s, *_ = play(x, E('2026-12-24', cur, 280), live=280.0, L=L, tmp=tmp)
+            ok(y['state'] == '발동' and '줄이자' in s and 'est_ask' not in y, f'{name}: 대조하면 바로 매매 글 {y["state"]} {s}')
+            y, s, *_ = play(x, E('2026-12-25', cur, 280), live=280.0, L=L, tmp=tmp)
+            ok(y['fire_id'] and '풀렸' not in s and '줄이자' not in s and '하지 마세요' not in s, f'{name}: 다음 수집은 다시 알림만 쉼 {y["state"]} {s}')
+        y, s, *_ = play({**X, 'verify': [px]}, E('2026-12-24', 10.0, 280), live=280.0)
+        ok(y['state'] == '발동' and '줄이자' in s, '이익 추정이 없는 장은 그대로 나감')
+        for bad in (None, True, '', ['2026-12-24'], '2026-12-2'):
+            ok(CC.verify({**X, 'verify': [px, dn], 'est_ok': bad, 'est_log': {CC._leaf_id(dn): {'2026-12-23': True}}}, E('2026-12-24', 9.4, 280))['ok'] is not True, f'모양이 틀린 대조는 안 통함 {bad}')
+    finally:
+        CC.EST_TWICE = CC.EST_OTHER = False
 
 
 def seventh_neon():
