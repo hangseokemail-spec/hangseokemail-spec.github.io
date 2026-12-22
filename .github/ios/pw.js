@@ -27,7 +27,7 @@ const {webkit, devices} = require('playwright');
     await Promise.all([
       run(async () => press(await go('/ta/#NVDA'), 'ta', '.skc-p svg')),
       run(async () => { const p = await go('/chart/index.html#NVDA'); await press(p, 'macd', '#chart-macd'); await press(p, 'rsi', '#chart-rsi'); }),
-      run(async () => { const p = await go('/brief/#front'); await p.waitForSelector('.nf-ch', {timeout: 40000}); await p.locator('.nf-ch').first().tap(); await press(p, 'brief', 'dialog.skc-d[open] .skc-p svg'); })]);
+      run(async () => { const p = await go('/brief/#front'); await p.waitForTimeout(4000); await p.evaluate(require('fs').readFileSync('.github/ios/taopen.js', 'utf8')); await press(p, 'brief', 'dialog.skc-d[open] .skc-p svg'); })]);
     console.log(dn, '페이지 오류', JSON.stringify([...new Set(errs)]).slice(0, 600)); await c.close();
   }
   await b.close(); process.exit(bad ? 1 : 0);
