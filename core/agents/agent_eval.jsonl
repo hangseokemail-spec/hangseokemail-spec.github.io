@@ -63,3 +63,4 @@
 {"at": "2026-12-22T10:59+09:00", "id": "20261222-dot-다2-재검증", "who": "dot", "minutes": 21, "verdict": "옴", "note": "첨부+주소로 코드 5건 재검증, 반례 숫자 제시(적용 판정은 B)"}
 {"at": "2026-12-22T17:12+09:00", "id": "m-20261220-council-ports-2026w51-muse", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
 {"at": "2026-12-22T17:12+09:00", "id": "m-feedback-2026-W51", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
+{"at": "2026-12-22T17:14+09:00", "id": "m-20261220-portv2-mood", "who": "gemini", "minutes": 895, "verdict": null, "note": "뮤즈 보류 대신(공개 길) — 결과 core/agents/tasks/out/m-20261220-portv2-mood-sub.gemini.md"}
