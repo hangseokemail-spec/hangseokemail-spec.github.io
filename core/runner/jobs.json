@@ -4841,6 +4841,7 @@
    "late_ok_min": 60,
    "cmd": [
     "python3 fund/engine/extra.py update --max 80 || true",
+    "python3 fund/engine/evolve.py live || true",
     "python3 fund/app.py build --public --out fund"
    ],
    "commit": {
