@@ -128,8 +128,8 @@ function leadHtml(T, S, N) {
 function evOf(M, H) {
   const T = /\{\{\s*n\d+\s*\}\}|⟦[^⟧]*⟧/g, flat = x => typeof x === 'string' ? x : Array.isArray(x) ? x.map(flat).join(' ') : x && typeof x === 'object' ? Object.values(x).map(flat).join(' ') : '';
   const own = {}, basis = new Set(Array.isArray(M.basis) ? M.basis.map(String) : []);
-  H.forEach((h, i) => { (flat([h.fact, h.numrow, h.meaning, h.grid && h.grid.big]).match(T) || []).forEach(t => { const k = t.replace(/\s/g, ''); if (!(k in own)) own[k] = i; }); });
-  const bi = H.findIndex(h => basis.has(String(h.card || (h.cards || [])[0] || '')));
+  H.forEach((h, i) => { if (h) (flat([h.fact, h.numrow, h.meaning, h.grid && h.grid.big]).match(T) || []).forEach(t => { const k = t.replace(/\s/g, ''); if (!(k in own)) own[k] = i; }); });
+  const bi = H.findIndex(h => h && basis.has(String(h.card || (h.cards || [])[0] || '')));
   return l => { const ts = (String(l).match(T) || []).map(t => t.replace(/\s/g, '')); const hit = ts.map(t => own[t]).filter(i => i != null);
     if (hit.length) return Math.min(...hit);
     return bi >= 0 && H[bi] && String(l).includes(String(H[bi].title || '').split(/\s/)[0] || '\u0000') ? bi : -1; };
@@ -340,7 +340,7 @@ async function showHot(date, active) {
   if (!active()) return;
   D.cur = dayOf(edDate(e)); archFill(D.cur);
   if (window.BRIEF_HOT) { window.BRIEF_HOT.show(el, e, head(e)); gloss(el); mvBind(el, e.nums || {}, e.asof);
-    const q = window.__hxOpenAfter; window.__hxOpenAfter = null; if (q && q.hash === location.hash && Number.isInteger(q.i)) window.BRIEF_HOT.open(q.i); }   // 총평 근거에서 왔으면 그 상세를 바로(14번)
+    const q = window.__hxOpenAfter; window.__hxOpenAfter = null; if (q && q.hash === location.hash && Number.isInteger(q.i)) window.BRIEF_HOT.openSrc(q.i); }   // 총평 근거에서 왔으면 그 상세를 바로(14번)
   else el.innerHTML = failBox('핫이슈 화면을 불러오지 못했습니다.');
 }
 async function showEarn(date, active) {
@@ -354,7 +354,7 @@ async function showEarn(date, active) {
   if (!BB || !BB.earnPage || !window.BRIEF_FRONT) { el.innerHTML = failBox('실적 화면을 불러오지 못했습니다.'); return; }
   if (e) { D.cur = dayOf(edDate(e)); archFill(D.cur); }
   BB.cut = date ? asof : '';
-  BB.earnPage(el, e); BB.bind(el); gloss(el);
+  await BB.earnPage(el, e, active);
 }
 async function showEtfTab(active) {
   await need('models.js?v=10');

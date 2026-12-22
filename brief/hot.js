@@ -21,21 +21,20 @@
   const refOf = x => x && typeof x === 'object' ? x.ref || (x.p != null || x.s != null ? {p: x.p, s: x.s} : null) : null;
 
   /* ---------- 격자 칸 만들기 — 새 칸(grid)이 있으면 그대로, 없으면 옛 칸에서 꺼냄 ---------- */
-  function cellsOf(H, C) {
-    const cells = H.map((h, i) => {
+  // H = [{h, src}] — src는 판에 적힌 원래 자리(총평 근거가 이 번호로 찾아온다)
+  function cellsOf(H) {
+    const cells = H.map(({h, src}, i) => {
       const g = h.grid || {}, nr = numrowOf(h), oneAll = meanStr(g.one).trim();
-      return {h, i, nr, old: !h.grid,
+      return {h, i, src, nr,
         title: g.title || h.title || '',
         big: g.big || (nr[0] && nr[0].tok) || '',
         label: g.big_label || (g.big ? '' : (nr[0] && nr[0].label) || ''),
         one: firstSent(oneAll || h.meaning), oneAll,
-        dir: g.dir || '', by: g.by || g.judge || ''};
+        dir: g.dir || ''};
     });
-    // 같은 숫자 두 번 금지(WORK.md·계획서 3절 '8칸끼리, 아래 띠와도'): 제목·한 문장·반대로 보면 띠에 이미 나온 숫자와 앞 칸 큰 숫자를 피해 numrow 다음 칸으로
-    const used = new Set(toks((C && C.text) + ' ' + (C && C.would_show)));
-    const grid = cells;
-    grid.forEach(c => { toks(c.title).concat(toks(c.one)).forEach(k => used.add(k)); });
-    grid.forEach(c => {
+    // 같은 숫자 두 번 금지: 목록에 함께 보이는 제목들과 앞 칸 큰 숫자를 피해 numrow 다음 칸으로
+    const used = new Set(); cells.forEach(c => toks(c.title).forEach(k => used.add(k)));
+    cells.forEach(c => {
       const k = tokKey(c.big);
       if (k && k !== c.big && used.has(k)) {
         const alt = c.nr.find(x => { const kk = tokKey(x.tok); return kk !== x.tok && !used.has(kk); });
@@ -46,20 +45,14 @@
     });
     return cells;
   }
-  function chipsOf(h, noSec) {
-    const ax = [].concat(h.axis || h.axes || []).filter(Boolean), off = h.off_axis ?? !ax.length;
-    return (off ? `<span class="bf-chip win">창문${h.window && WIN[h.window] ? ' · ' + WIN[h.window] : ''}</span>` : '') +
-      ax.map(a => `<span class="bf-chip ax-${esc(a)}">${esc(AX[a] || a)}</span>`).join('') +
-      (h.sector && !noSec ? `<span class="hx-sec">${esc(h.sector)}</span>` : '');
-  }
   // 방향색: 편집장이 dir(up·down — 오르면 나쁜 지표는 거꾸로 적음)을 주면 그대로, 없으면 보이는 부호(+·−)대로
   function dirOf(c, html) {
-    if (c.dir === 'up' || c.dir === 'down') return c.dir;
-    const t = String(html).replace(/<[^>]+>/g, '').trim(); return /^\+/.test(t) ? 'up' : /^[−-]/.test(t) ? 'down' : '';
+    // 색은 오르내린 값에만. 기간·금액·비율에는 방향이 적혀 있어도 먹색(12/22 디자인 점검)
+    const t = String(html).replace(/<[^>]+>/g, '').trim(); if (/^[+−-]/.test(t) && (c.dir === 'up' || c.dir === 'down')) return c.dir; return /^\+/.test(t) ? 'up' : /^[−-]/.test(t) ? 'down' : '';
   }
   function rowHtml(c, N) {
     const h = c.big ? fillNums(c.big, N).replace(/ tabindex="0"/g, '') : '';
-    return `<button type="button" data-i="${c.i}" aria-pressed="false"><i>${esc(c.h.rank || c.i + 1)}</i><span class="t" data-textfit="off">${esc(c.title)}</span>${h ? `<span class="v" data-textfit="off"><b class="num ${dirOf(c, h)}">${h}</b></span>` : ''}</button>`;
+    return `<button type="button" data-i="${c.i}" aria-pressed="false"><i>${esc(c.h.rank || c.i + 1)}</i><span class="t" data-textfit="off">${esc(c.title)}</span>${h ? `<span class="v" data-textfit="off"><b class="num ${dirOf(c, h)}">${h}</b>${c.label ? `<small>${esc(c.label)}</small>` : ''}</span>` : ''}</button>`;
   }
 
   /* ---------- 상세 ---------- */
@@ -72,6 +65,8 @@
     if (k === 'wrong_if' || k === 'link' || k === 'caution') return txt(h[k]);
     return '';
   }
+  // 출처 주소는 http(s)만 링크로
+  const linkOf = x => { let u = ''; try { const q = new URL(x.url); if (/^https?:$/.test(q.protocol)) u = q.href; } catch (e) { u = ''; } return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.name || u)}</a>` : esc(x.name || ''); };
   function srcHtml(h, ref, N) {
     const ps = [].concat(ref.p ?? []).filter(x => x !== '' && x != null), ss = [].concat(ref.s ?? []).filter(x => x !== '' && x != null);
     const src = h.src || [];
@@ -80,7 +75,7 @@
     // 글자 맞춤(textfit data-all)이 상자 사이 빈칸을 글로 잡지 않게 사이 공백 없이 잇는다
     return '<div class="hx-orig">' +
       (paras.length ? '<p class="hx-ol">원문</p>' + paras.map(t => lines(t).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')).join('') : '') +
-      (list.length ? '<p class="hx-ol">출처</p><ul class="hx-srcs">' + list.map(x => `<li>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name || x.url)}</a>` : esc(x.name || '')}</li>`).join('') + '</ul>' : '') +
+      (list.length ? '<p class="hx-ol">출처</p><ul class="hx-srcs">' + list.map(x => `<li>${linkOf(x)}</li>`).join('') + '</ul>' : '') +
       (!paras.length && !list.length ? '<p class="hx-ol">원문 자리를 찾지 못했다</p>' : '') + '</div>';
   }
   const sentsOf = t => String(t || '').split(/(?<=[다요까][.?!])\s+/).map(x => x.trim()).filter(Boolean);
@@ -108,7 +103,7 @@
     return `<article class="ar"><h2 data-textfit="off">${esc(String(h.title || '').replace(/\s[—–]\s/, ', '))}</h2>
       <div class="tb" role="group" aria-label="나눠 읽기">${S.map(([n], i) => `<button type="button" data-s="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div>
       ${S.map(([n, t], i) => `<div class="sx${i ? '' : ' on'}" data-x="${i}"><h3 class="nm">${n}</h3>${t}</div>`).join('')}
-      ${(h.src || []).length ? `<p class="src" data-textfit="off"><b>출처</b> ${h.src.map(x => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name || x.url)}</a>` : esc(x.name || '')).join(' ')}</p>` : ''}</article>`;
+      ${(h.src || []).length ? `<p class="src" data-textfit="off"><b>출처</b> ${h.src.filter(Boolean).map(linkOf).join(' ')}</p>` : ''}</article>`;
   }
   // 겹창 글자 크기: 겹창이 화면을 넘지 않는 가장 큰 크기
   const fitPanel = P => { if (!P || !wide() || !P.querySelector('.ar')) return; for (let f = 18; f >= 14; f -= .5) { P.style.setProperty('--fs', f + 'px'); if (P.scrollHeight <= P.clientHeight + 1) return; } };
@@ -117,7 +112,7 @@
   let ST = null;   // 지금 화면 상태 {el, e, cells, N, cur, mode}
   const wide = () => innerWidth >= 1100, MAXN = 12;
   const dress = (root) => { if (window.BRIEF_FRONT) window.BRIEF_FRONT.glue(root); if (typeof gloss === 'function') gloss(root); if (typeof mvBind === 'function') mvBind(root, ST.N, ST.e.asof); };
-  function modal(html, label, cl) {
+  function modal(html, label) {
     const el = ST.el; let m = el.querySelector('.hx-modal');
     if (!m) { m = document.createElement('div'); m.className = 'hx-modal'; m.innerHTML = '<div class="hx-panel wide" role="dialog" aria-modal="true" tabindex="-1"></div>'; el.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m) close(); }); }
     const P = m.querySelector('.hx-panel'); P.innerHTML = html; P.scrollTop = 0; P.setAttribute('aria-label', label);
@@ -143,6 +138,7 @@
     ST.mode = 'pane'; const P = modal((con ? nav({h: {}, i: 0}, 0) : nav(c, cells.length, 1)) + `<div class="hn-d">${d.html}</div>`, con ? '반대로 보면' : `${c.h.rank || i + 1}위 요약`); wire(P, c, d.refs);
     const a = P.querySelector('.hx-pv'), z = P.querySelector('.hx-nx'); if (a) a.onclick = () => open(i - 1); if (z) z.onclick = () => open(i + 1);
   }
+  const openSrc = i => { const c = ST && ST.cells.find(x => x.src === i); if (c) open(c.i); };   // 판에 적힌 자리로 열기(없으면 그대로 둔다)
   function close() {
     if (!ST) return; const m = ST.el.querySelector('.hx-modal'), on = m && m.classList.contains('on');
     if (on && !wide() && ST.mode !== 'pane') { open(ST.cur); return; }   // 좁은 화면: 전문을 닫으면 요약으로
@@ -152,22 +148,22 @@
   }
   const live = () => ST && ST.el.isConnected && ST.el.classList.contains('on');
   if (!window.__hxKeys) { window.__hxKeys = 1;
-    addEventListener('keydown', ev => { if (!live()) return; const on = ST.el.querySelector('.hx-modal.on');
+    addEventListener('keydown', ev => { if (!live() || ev.altKey || ev.ctrlKey || ev.metaKey || ev.isComposing) return; const on = ST.el.querySelector('.hx-modal.on');
       if (ev.key === 'Escape' && on) { ev.preventDefault(); close(); }
-      else if ((ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && ST.cur !== 'con' && (on ? ST.mode === 'pane' : wide() && !/^(SELECT|INPUT)$/.test((ev.target || {}).tagName))) { ev.preventDefault(); open(ST.cur + (ev.key === 'ArrowLeft' ? -1 : 1)); } });
+      else if ((ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && ST.cur !== 'con' && (on ? ST.mode === 'pane' : wide() && !(ev.target.closest && ev.target.closest('input,textarea,select,[contenteditable]')))) { ev.preventDefault(); open(ST.cur + (ev.key === 'ArrowLeft' ? -1 : 1)); } });
     addEventListener('hashchange', () => { const m = ST && ST.el.querySelector('.hx-modal.on'); if (m) m.classList.remove('on'); if (/^#hot/.test(location.hash) || m) document.documentElement.classList.remove('hx-lock');
       if (!/^#hot/.test(location.hash)) window.__bfReturn = null; });
     let rz, was = wide(); addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!live()) return; if (wide() !== was) { was = wide(); const m = ST.el.querySelector('.hx-modal.on'); if (m) { m.classList.remove('on'); document.documentElement.classList.remove('hx-lock'); } open(ST.cur, true); } else refit(); }, 200); });
   }
   function show(el, e, headHtml) {
-    const F = e.front || {}, N = e.nums || {}, H0 = (Array.isArray(F.hot) ? F.hot : []).filter(h => h && typeof h === 'object' && !Array.isArray(h)), C = F.contra;
+    const F = e.front || {}, N = e.nums || {}, H0 = (Array.isArray(F.hot) ? F.hot : []).map((h, src) => ({h, src})).filter(({h}) => h && typeof h === 'object' && !Array.isArray(h)), C = F.contra;
     if (H0.length > MAXN) console.warn(`[핫이슈] ${H0.length}건 — 최대 ${MAXN}건만 보임`);
-    const cells = cellsOf(H0.slice(0, MAXN), C && typeof C === 'object' ? C : {text: C}), ct = C ? (typeof C === 'string' ? C : C.text || '') : '', cw = C && typeof C === 'object' ? C.would_show || '' : '';
+    const cells = cellsOf(H0.slice(0, MAXN)), ct = C ? (typeof C === 'string' ? C : C.text || '') : '', cw = C && typeof C === 'object' ? C.would_show || '' : '';
     ST = {el, e, cells, N, cur: 0, ct, cw, mode: ''}; document.documentElement.classList.remove('hx-lock');
     el.innerHTML = `${headHtml || ''}${cells.length ? `<div class="hn"><nav class="hn-l" aria-label="핫이슈 ${cells.length}">${cells.map(c => rowHtml(c, N)).join('')}${ct || cw ? '<button type="button" class="con" data-i="con" aria-pressed="false"><span>반대로 보면</span><span>›</span></button>' : ''}</nav><article class="hn-d" aria-live="polite"></article></div>` : '<div class="empty">오늘 판에는 핫이슈가 없습니다.</div>'}`;
     el.querySelectorAll('.hn-l button').forEach(b => { b.onclick = () => { if (b.dataset.i !== String(ST.cur)) window.__bfReturn = null; open(b.dataset.i === 'con' ? 'con' : +b.dataset.i); }; });
     if (cells.length) open(0, true);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
   }
-  window.BRIEF_HOT = {show, open, close};
+  window.BRIEF_HOT = {show, open, openSrc, close};
 })();

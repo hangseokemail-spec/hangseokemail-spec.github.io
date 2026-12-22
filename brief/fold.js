@@ -19,10 +19,16 @@ function scan() {
     if (box.closest('.fold-ov')) return; RO.observe(box);
     const over = innerWidth >= 1100 && box.clientHeight > 0 && box.scrollHeight > box.clientHeight + 2; let b = box.querySelector(':scope>.fold-b');
     if (over && !b) { b = document.createElement('button'); b.type = 'button'; b.className = 'fold-b'; b.textContent = '모두 보기'; b.setAttribute('aria-label', name); b.onclick = () => show(box, name, b); box.append(b); }
+    if (!over && b) b.remove();
     if (box.classList.contains('folded') !== over) box.classList.toggle('folded', over); }));
 }
 let t; const later = () => { clearTimeout(t); t = setTimeout(scan, 120); };
 const RO = new ResizeObserver(later);
 new MutationObserver(later).observe(document.querySelector('main') || document.body, {childList: true, subtree: true});
-addEventListener('hashchange', shut); addEventListener('resize', later); later();
+addEventListener('hashchange', () => { shut(); const o = document.querySelector('.nf-ov:not([hidden])'); if (o) { o.hidden = true; document.documentElement.classList.remove('hx-lock'); } });   // 뒤로 가기로 떠나도 화면 잠금이 남지 않게
+// 창이 떠 있는 동안 Tab은 그 창 안에서만 돈다(브리프의 모든 겹창)
+addEventListener('keydown', e => { if (e.key !== 'Tab') return; const seen = x => x.getClientRects().length > 0, d = [...document.querySelectorAll('.view.on [role=dialog][aria-modal=true]')].filter(seen).pop(); if (!d) return;
+  const f = [...d.querySelectorAll('a[href],button:not([disabled]),select,input,summary,[tabindex="0"]')].filter(seen); if (!f.length) { e.preventDefault(); return; }
+  const i = f.indexOf(document.activeElement), out = i < 0 && !(d.contains(document.activeElement) && !e.shiftKey); if (out || (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } });
+ addEventListener('resize', later); later();
 })();
