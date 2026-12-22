@@ -41,6 +41,7 @@ const R2=Math.SQRT2,H=R2/2,tri=a=>[[0,0],[a,0],[0,a]];
 const SHAPE={L:tri(2),M:tri(R2),S:tri(1),Q:[[0,0],[1,0],[1,1],[0,1]],P:[[0,0],[1,0],[2,1],[1,1]]};
 const TYPE=['L','L','M','S','S','Q','P'],PERIOD={L:8,M:8,S:8,Q:2,P:4};
 const COL=['#ec4034','#2f56d8','#ff8a1f','#a8d93a','#f78fb8','#ffcf3f','#7b48cf'];
+const HC=[1,0,2,3,4,5,6];  // 마스코트는 떨어진 날개가 빨강
 const INK='#10283c';
 const mid=v=>{let x=0,y=0;for(const p of v){x+=p[0];y+=p[1]}return[x/v.length,y/v.length]};
 for(const k in SHAPE){const m=mid(SHAPE[k]);SHAPE[k]=SHAPE[k].map(p=>[p[0]-m[0],p[1]-m[1]])}
@@ -50,8 +51,8 @@ const FIG={
  나래:[[[0,0],[0,2],[-2,0]],[[1,0],[1,2],[3,0]],[[-.5,-1],[1.5,-1],[.5,-2]],[[0,0],[1,0],[0,1]],[[1,1],[1,2],[0,2]],[[0,-1],[1,-1],[1,0],[0,0]],[[1,0],[1,1],[0,2],[0,1]]],
  돛단배:[[[2.5,0],[2.5,2],[.5,2]],[[2.5,0],[2.5,2],[4.5,2]],[[3,2],[5,2],[4,3]],[[1,2],[2,2],[2,3]],[[3,2],[4,3],[3,3]],[[2,2],[3,2],[3,3],[2,3]],[[0,2],[1,2],[2,3],[1,3]]],
  버섯집:[[[2,0],[2,2],[0,2]],[[2,0],[2,2],[4,2]],[[1,4],[3,4],[2,3]],[[2,3],[3,3],[3,4]],[[1,2],[2,2],[1,3]],[[2,2],[3,2],[3,3],[2,3]],[[2,2],[2,3],[1,4],[1,3]]],
- 고양이:[hx([0,1],[0,5],[2,3]),hx([0,5],[4,5],[2,3]),hx([0,3],[0,5],[-2,5]),hx([-1,0],[0,-1],[-1,-2]),hx([1,0],[0,-1],[1,-2]),hx([-1,0],[0,-1],[1,0],[0,1]),hx([3,4],[5,4],[6,5],[4,5])],
- 물고기:[hx([-2,0],[2,0],[0,-2]),hx([-2,0],[2,0],[0,2]),hx([2,0],[4,0],[4,-2]),hx([2,0],[4,0],[3,1]),hx([4,0],[4,2],[3,1]),hx([0,2],[1,1],[2,2],[1,3]),hx([0,-2],[1,-1],[3,-1],[2,-2])]
+ 고양이:[hx([0,1],[0,5],[2,3]),hx([0,5],[4,5],[2,3]),hx([0,3],[0,5],[-2,5]),hx([0,1],[1,0],[0,-1]),hx([2,1],[1,0],[2,-1]),hx([0,1],[1,0],[2,1],[1,2]),hx([3,4],[5,4],[6,5],[4,5])],
+ 물고기:[hx([-2,0],[2,0],[0,-2]),hx([-2,0],[2,0],[0,2]),hx([2,0],[4,0],[4,-2]),hx([2,0],[4,0],[3,1]),hx([4,0],[4,2],[3,1]),hx([1,1],[2,0],[3,1],[2,2]),hx([0,-2],[1,-1],[3,-1],[2,-2])]
 };
 // 목표 그림에서 조각마다 자리와 각도(45도 걸음)를 계산한다. 비율이 어긋나면 바로 오류
 for(const n in FIG){const f=FIG[n],all=f.flat(),x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0])),y0=Math.min(...all.map(p=>p[1])),y1=Math.max(...all.map(p=>p[1]));
@@ -97,7 +98,7 @@ function layout(){
  L.hx=W/2;L.hy=tall?L.hor+34*k+L.hu*4:Hh*.845;
  L.iu=(tall?14:27)*k;
  L.ix=tall?[.13,.38,.63,.87].map(a=>a*W):[.105,.275,.725,.895].map(a=>a*W);
- L.wx=tall?W*.63:W*.835;L.wy=tall?Math.min(Hh-L.hu*1.05,L.hy+L.hu*1.5):Hh*.83;
+ L.wx=tall?W*.63:W*.835;L.wy=tall?Math.min(Hh-L.hu*1.4,L.hy+L.hu*2.25):Hh*.83;
  const f=FIG[ISLES[cur][0]];
  const box=tall?[W-44,Hh*.40]:[W*.49,Hh-250*k];
  L.u=Math.min(box[0]/f.w,box[1]/f.h,tall?84*k:134*k);
@@ -115,8 +116,8 @@ function dom(){
    b.style.cssText=`left:${L.ix[i]}px;top:${L.hor-h-8}px;width:${tall?W*.24:190*L.iu/27}px;height:${h+L.iu*2.6+8}px`;const s=document.createElement('span');s.textContent=n;b.append(s);b.onclick=()=>{if(mode==='home'&&!hero.fly){wake();SFX.lift();travel(i)}};return b}));
   const t=$('today'),d=mem.d.day===day;t.innerHTML=`오늘의 그림<br>${now0.getMonth()+1}월 ${now0.getDate()}일`;t.style.left=Math.max(52,Math.min(W-52,L.ix[TODAY]))+'px';t.style.top=(L.hor-FIG[ISLES[TODAY][0]].h*L.iu-(tall?8:14))+'px';
   say(wing.on?(d?`내일은 ${ISLES[(TODAY+1)%4][1]}에 해가 떠요`:'가고 싶은 섬을 누르세요'):'떠내려온 날개를 끼워 주세요');
-  place($('say'),tall?[0,Hh-46,W,'center']:[60,Hh-86,W*.5,'left']);
- }else{const n=$('name');n.textContent=ISLES[cur][0];n.style.left=tall?'50%':(L.fx+'px');n.style.transform='translateX(-50%)';n.style.top=tall?'28px':Hh*.045+'px';
+  place($('say'),[0,L.hy+L.hu*.85-(tall?13.5:19)*Math.min(1.4,L.hu/(tall?60:112)),W,'center']);$('say').style.color='#10283c';
+ }else{$('say').style.color='#fff';const n=$('name');n.textContent=ISLES[cur][0];n.style.left=tall?'50%':(L.fx+'px');n.style.transform='translateX(-50%)';n.style.top=tall?'28px':Hh*.045+'px';
   place($('say'),tall?[0,Hh-42,W,'center']:[L.sea[0]-6,Hh-74,L.sea[2],'center']);
   $('end').style.left=(tall?W/2:W*.805)+'px';$('end').style.top=(tall?L.sea[1]+L.sea[3]*.55:Hh*.5)+'px'}
 }
@@ -146,7 +147,7 @@ function face(x,y,s,mood,lx=0,ly=0){g.save();g.translate(x,y);g.fillStyle=INK;
  g.beginPath();g.lineWidth=s*.055;g.lineCap='round';g.strokeStyle=INK;if(mood==='happy'){g.moveTo(-s*.12,s*.14);g.quadraticCurveTo(0,s*.42,s*.12,s*.14);g.closePath();g.fill()}else{g.arc(0,s*.25,s*.07,Math.PI*1.15,Math.PI*1.85);g.stroke()}g.restore()}
 function heroDraw(x,y,u,o){ // 발끝이 (x,y)
  const f=FIG.나래,cy=y-2*u*o.sq[1],m=o.flap;
- f.slots.forEach((sl,i)=>{if(o.skip===i)return;const v=sl.v.map(([a,b])=>{if(i<2){const e=i?.5:-.5;const fr=(a-e);a=e+fr*m;b=b-Math.abs(fr)*(1-m)*.55}return[x+a*u*o.sq[0],cy+b*u*o.sq[1]]});block(v,COL[i],u)});
+ f.slots.forEach((sl,i)=>{if(o.skip===i)return;const v=sl.v.map(([a,b])=>{if(i<2){const e=i?.5:-.5;const fr=(a-e);a=e+fr*m;b=b-Math.abs(fr)*(1-m)*.55}return[x+a*u*o.sq[0],cy+b*u*o.sq[1]]});block(v,COL[HC[i]],u)});
  face(x,cy+(-.5)*u*o.sq[1],u*o.sq[0],o.mood,o.lx,o.ly)}
 function sea(y0,y1,big){
  const G=g.createLinearGradient(0,y0,0,y1);G.addColorStop(0,'#54bfc6');G.addColorStop(1,'#1c8799');g.fillStyle=G;g.fillRect(0,y0,W,y1-y0);
@@ -163,7 +164,7 @@ function drawHome(){
   poly([[x-w,y],[x+w,y],[x+w-u*2.1,y+u*2.1],[x-w+u*2.1,y+u*2.1]],'#0f5f78');poly([[x-w,y-1],[x+w,y-1],[x+w-u*.5,y+u*.5],[x-w+u*.5,y+u*.5]],'#f6d38b');
   const has=mem.d.best[f];F.slots.forEach((s,j)=>{const v=at(s,x,y-F.h*u/2,u);if(has)block(v,COL[j],u);else{poly(v,INK);g.strokeStyle=INK;g.lineWidth=1;g.stroke()}})});
  // 앞섬
- const u=L.hu,y=L.hy,w=tall?u*2.1:u*3.1;poly([[L.hx-w-u*.55,y+u*.55],[L.hx+w+u*.55,y+u*.55],[L.hx+w-u*.3,y+u*1.4],[L.hx-w+u*.3,y+u*1.4]],'rgba(5,60,80,.35)');
+ const u=L.hu,y=L.hy,w=tall?u*2.1:u*2.45;poly([[L.hx-w-u*.55,y+u*.55],[L.hx+w+u*.55,y+u*.55],[L.hx+w-u*.3,y+u*1.4],[L.hx-w+u*.3,y+u*1.4]],'rgba(5,60,80,.35)');
  poly([[L.hx-w,y-u*.1],[L.hx+w,y-u*.1],[L.hx+w+u*.6,y+u*.5],[L.hx+w-u*.1,y+u*1.2],[L.hx-w+u*.1,y+u*1.2],[L.hx-w-u*.6,y+u*.5]],'#e0a95c');
  poly([[L.hx-w,y-u*.1],[L.hx+w,y-u*.1],[L.hx+w+u*.6,y+u*.5],[L.hx-w-u*.6,y+u*.5]],'#f8d993');
  const br=still()||hero.fly?0:Math.sin(T*2.4)*.012,sl=slotW();
@@ -175,7 +176,7 @@ function drawHome(){
   if(!wing.held&&idle>1.6&&!still()){const t=((idle-1.6)%3.4)/1.5;if(t<1.25){const e=E.io(Math.min(1,t)),a=t<1?.5:.5*(1.25-t)*4;g.globalAlpha=a;const X=wing.x+(sl[0]-wing.x)*e,Y=wing.y+(sl[1]-wing.y)*e-Math.sin(e*Math.PI)*u*.5;const v=turn(sh,wing.rot*(1-e)).map(p=>[X+p[0]*u,Y+p[1]*u]);poly(v,'#ff9d92');g.setLineDash([9,7]);g.lineWidth=3;g.strokeStyle='#fff';path(v);g.stroke();g.setLineDash([]);g.globalAlpha=1}}
   const bob=wing.held||still()?0:Math.sin(T*1.9)*u*.05,hop=wing.held||still()?1:1+.05*Math.max(0,Math.sin(T*2.6))**8;
   if(!wing.held){g.fillStyle='rgba(255,255,255,.4)';const v=turn(sh,wing.rot).map(p=>[wing.x+p[0]*u*1.12,wing.y+p[1]*u*1.12+u*.06]);path(v);g.fill()}
-  block(turn(sh,wing.rot).map(p=>[wing.x+p[0]*u*wing.s*hop,wing.y+bob+p[1]*u*wing.s*hop]),COL[0+1],u,{lift:wing.held?u*.2:0})}
+  block(turn(sh,wing.rot).map(p=>[wing.x+p[0]*u*wing.s*hop,wing.y+bob+p[1]*u*wing.s*hop]),COL[0],u,{lift:wing.held?u*.2:0})}
 }
 const slotW=()=>{const s=FIG.나래.slots[1];return[L.hx+s.x*L.hu,L.hy-2*L.hu+s.y*L.hu]};
 function shore(o){const z=tall?W/9:Hh/9,v=[];if(tall){const y=L.sea[1]-14+o;v.push([0,0],[W,0]);for(let i=9;i>=0;i--)v.push([i*z,y+(i%2?0:-z*.42)]);}else{const x=L.sea[0]-28+o;v.push([0,0]);for(let i=0;i<=9;i++)v.push([x+(i%2?0:-z*.42),i*z]);v.push([0,Hh])}return v}
@@ -236,7 +237,7 @@ function scatter(now){const s=spots();P.forEach((p,i)=>{const{X,Y}=s[i];if(now){
 function begin(i){ // 판 시작: 날아온 친구가 일곱 조각으로 흩어진다
  ses++;cur=i;mode='play';done=false;pop=0;moves=0;placed=0;turned=false;drag=null;sel=-1;rings=[];bits=[];P=[];layout();
  const F=FIG[ISLES[i][0]],h=FIG.나래,off=[0,0,-1,-2,-1,-1,-1],ox=tall?W/2:W*.8,oy=tall?L.sea[1]+L.sea[3]*.45:Hh*.45;F.slots.forEach(s=>s.by=null);
- P=F.slots.map((s,j)=>({i:j,t:s.t,c:COL[j],k:s.k+off[j],a:h.slots[j].k*Math.PI/4,x:ox+h.slots[j].x*L.u*.9,y:oy+h.slots[j].y*L.u*.9,s:1,sq:[1,1],z:j,held:false,slot:null,miss:0,ask:0,mv:true}));
+ P=F.slots.map((s,j)=>({i:j,t:s.t,c:COL[j],k:s.k+off[j],a:h.slots[HC[j]].k*Math.PI/4,x:ox+h.slots[HC[j]].x*L.u*.9,y:oy+h.slots[HC[j]].y*L.u*.9,s:1,sq:[1,1],z:j,held:false,slot:null,miss:0,ask:0,mv:true}));
  for(const p of P)while(p.k*Math.PI/4-p.a>Math.PI)p.a+=Math.PI*2;
  scatter();SFX.scatter();say('끌어서 끼우고, 톡 치면 돌아가요');idle=0}
 async function travel(i){const my=++ses;hero.fly=1;irisC=[L.ix[i],L.hor-L.iu*1.5];await tween(.42,t=>iris=1-t,E.io);if(my!==ses)return;iris=0;hero.fly=0;Object.assign(hero,{x:0,y:0,s:1,flap:1,sq:[1,1]});begin(i);irisC=[W/2,Hh/2];tween(.42,t=>iris=t,E.io)}

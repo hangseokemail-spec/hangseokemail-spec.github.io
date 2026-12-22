@@ -23,7 +23,9 @@
    "a4-hairline-front",
    "a5-strike-undo",
    "c4-next-stop-map",
-   "c1-room-dots"
+   "c1-room-dots",
+   "d2-six-unit-front",
+   "d1-number-rail"
   ],
   "never": "줄마다 상자와 그림자를 씌우지 않는다. 한 화면에 들어가는 줄이 절반으로 준다"
  },
@@ -65,7 +67,9 @@
    "a3-bar-rows",
    "b3-bridge-with-units",
    "b3-worry-number-meaning",
-   "c3-door-flip"
+   "c3-door-flip",
+   "d2-same-scale-crowd",
+   "d4-true-size-text"
   ],
   "never": "후보마다 따로 떨어진 상자에 넣지 않는다. 함께 쓰는 자가 없어 숫자를 하나씩 읽어야 한다"
  },
@@ -97,7 +101,9 @@
   "also": [
    "a5-strike-undo",
    "a1-date-ledger",
-   "c4-pick-friend-gate"
+   "c4-pick-friend-gate",
+   "d1-number-rail",
+   "d2-six-unit-front"
   ],
   "never": "되돌릴 수 있는 일에 확인 창을 띄우지 않는다. 누름이 한 번씩 늘어난다"
  },
@@ -113,7 +119,8 @@
   "also": [
    "a5-daylight-ruler",
    "a4-sleep-columns",
-   "a1-now-on-curve"
+   "a1-now-on-curve",
+   "d2-dots-down-the-day"
   ],
   "never": "선을 여덟 넘게 한꺼번에 켜 두지 않는다. 색을 가려낼 수 없다"
  },
@@ -141,7 +148,9 @@
   "also": [
    "c2-three-tone",
    "c2-white-mask",
-   "c2-shadow-cast"
+   "c2-shadow-cast",
+   "d4-hunt-ledger",
+   "d1-strap-art"
   ],
   "never": "격자를 두 번 깨거나 빈칸을 채우지 않는다. 깬 것이 보이지 않게 된다"
  },
@@ -149,7 +158,8 @@
   "first": "a4-syllable-spine",
   "also": [
    "c2-white-mask",
-   "c2-depth-ladder"
+   "c2-depth-ladder",
+   "d3-route-letters"
   ],
   "never": "갈래 수와 글자 수가 다른데 억지로 맞추지 않는다. 뜻이 비틀린다"
  },
@@ -159,7 +169,10 @@
    "a2-verdict-title",
    "b1-margin-notes",
    "b1-equals-chain",
-   "b5-sentence-anatomy"
+   "b5-sentence-anatomy",
+   "d3-half-half",
+   "d2-text-hugs-letter",
+   "d2-ground-line-spread"
   ],
   "never": "기사마다 둥근 상자에 넣지 않는다. 읽는 흐름이 상자마다 끊긴다"
  },
@@ -168,7 +181,8 @@
   "also": [
    "a4-sleep-columns",
    "b1-equals-chain",
-   "b3-bars-on-table"
+   "b3-bars-on-table",
+   "d2-dots-down-the-day"
   ],
   "never": "범례를 그림 밖에 두지 않는다. 혼자 읽는 사람은 물어볼 데가 없다"
  },
@@ -224,7 +238,10 @@
    "b5-zoom-wedge",
    "b3-standing-agenda",
    "c4-gaze-lesson",
-   "c3-kind-jump"
+   "c3-kind-jump",
+   "d4-do-column",
+   "d4-cut-comic",
+   "d2-ground-line-spread"
   ],
   "never": "만져야만 결론이 나오게 하지 않는다. 첫 장에 이미 결과 하나가 있어야 한다"
  },
@@ -267,7 +284,8 @@
   "also": [
    "a1-twotone-rule",
    "a2-axis-ledger",
-   "b3-worry-number-meaning"
+   "b3-worry-number-meaning",
+   "d2-same-scale-crowd"
   ],
   "never": "지금과 뒤를 다른 화면에 두지 않는다. 한 자 위에 두 점으로 놓는다"
  },
@@ -290,7 +308,10 @@
   "first": "a4-solid-hangul",
   "also": [
    "a4-cover-the-title",
-   "a2-share-band"
+   "a2-share-band",
+   "d2-headline-in-the-gap",
+   "d1-pedestal",
+   "d1-frame-ghost"
   ],
   "never": "네 글자가 넘는 낱말을 도형으로 메우지 않는다. 멀리서 못 읽는다"
  },
@@ -308,7 +329,12 @@
    "c1-back-to-goal",
    "c1-letter-prop",
    "c1-one-face",
-   "c4-title-is-puzzle"
+   "c4-title-is-puzzle",
+   "d1-pedestal",
+   "d1-strap-art",
+   "d1-frame-ghost",
+   "d4-gaze-cover",
+   "d3-corner-title"
   ],
   "never": "처음 보는 이름을 절반 가리지 않는다. 받침 자리까지만 가린다"
  },
@@ -334,7 +360,8 @@
    "c1-room-dots",
    "c3-merge-pop",
    "c3-goose-strings",
-   "c1-scatter-props"
+   "c1-scatter-props",
+   "d4-back-to-page"
   ],
   "never": "타일에 색을 넣거나 재질을 섞지 않는다. 한 물건으로 보이던 것이 깨진다"
  },
@@ -366,7 +393,10 @@
   "first": "b2-one-sentence",
   "also": [
    "b4-calm-turn",
-   "b4-paper-above"
+   "b4-paper-above",
+   "d3-quote-fill",
+   "d3-image-between",
+   "d3-trace-over"
   ],
   "never": "문장을 글머리표로 쪼개 얹지 않는다. 보잉 장은 들여쓰기 여섯 단계에 가장 무거운 사실이 묻혔다"
  },
@@ -380,7 +410,9 @@
  "persuade×text": {
   "first": "b4-calm-turn",
   "also": [
-   "b2-one-sentence"
+   "b2-one-sentence",
+   "d3-quote-fill",
+   "d3-first-word"
   ],
   "never": "뒤집는 장에 색과 크기까지 바꾸지 않는다. 색은 그다음 장에(넷플릭스 25~27쪽)"
  },
@@ -422,7 +454,9 @@
  "teach×compare": {
   "first": "b5-same-ruler",
   "also": [
-   "c2-gray-lens"
+   "c2-gray-lens",
+   "d4-true-size-text",
+   "d2-same-scale-crowd"
   ],
   "never": "장마다 축을 자동으로 맞추지 않는다. 크기 차이가 사라진다"
  },
@@ -456,7 +490,9 @@
   "also": [
    "c2-white-mask",
    "c2-three-tone",
-   "c3-forge-hitstop"
+   "c3-forge-hitstop",
+   "d4-hunt-ledger",
+   "d4-gaze-cover"
   ],
   "never": "윤곽이 같은 몸을 색만 바꿔 다른 인물로 내기. 61px로 줄이면 가려지지 않는다"
  },
@@ -507,5 +543,10 @@
    "c4-tile-loader"
   ],
   "never": "갈 수 없는 곳을 회색 자물쇠로 가득 그리기. 다음 한 곳만 두 배 크기로"
+ },
+ "glance×text": {
+  "first": "d3-first-word",
+  "also": [],
+  "never": "첫 글자 한 음절만 키우지 않는다. 한글에서는 뜻 없는 음절이 커진다"
  }
 }

@@ -36,7 +36,7 @@ tr.on td{background:#17240f;color:#ffd83d}tr.on td:first-child{padding-left:8px}
  <table id="tb"></table><p id="say"></p>
  <div id="log"><b>내가 잰 천둥</b><i></i><i></i><i></i><button id="sv">지금 값 적기</button></div>
 </div>
-<p class="src">천둥 거리 재기와 30초 기준: 미국 국립기상청(NWS). 소리 빠르기는 어림값 초속 340m.</p>
+<p class="src">5초에 1마일(약 1.6km)로 세는 법과 '천둥이 들리면 번개가 닿을 수 있다'는 미국 국립기상청 번개 안내. 소리 빠르기는 어림값 초속 340m.</p>
 <script>
 const K=88,X0=104,G=842;let s=9;
 let g=`<rect y="${G}" width="1092" height="182" fill="#0b1d22"/>`;
@@ -52,7 +52,7 @@ const $=i=>document.getElementById(i);
 function draw(f){const km=s*.34,x=X0+km*K;$('v').innerHTML=s+'<small>초</small>';$('storm').style.transform=`translateX(${x}px)`;$('mk').setAttribute('transform',`translate(${Math.min(x,1010)} 0)`);$('mt').textContent=km.toFixed(1)+'km';$('mt').style.left=Math.min(x,1010)-80+'px';
  let a='';for(let r=70;r<x-X0-30;r+=52)a+=`<path d="M${x-r*(r>600?.866:.77)} ${G-r*(r>600?.5:.64)}A${r} ${r} 0 0 0 ${x-r} ${G-4}"/>`;$('arc').innerHTML=a;
  $('tb').innerHTML=[3,9,18,30].map(q=>`<tr class="${q==s?'on':''}"><td>${q}초</td><td>${(q*.34).toFixed(1)}km</td></tr>`).join('');
- $('say').textContent=s<=30?(s<=6?'아주 가깝다. 지금 바로 실내로 들어가자.':'30초 안이면 번개가 닿을 수 있는 거리다. 실내로 들어가자.'):'';
+ $('say').textContent=s<=30?(s<=6?'아주 가깝다. 지금 바로 실내로 들어가자.':'천둥이 들리면 번개가 닿을 수 있는 거리다. 실내로 들어가자.'):'';
  if(f){$('bolt').style.opacity=0;setTimeout(()=>$('bolt').style.opacity=1,120);setTimeout(()=>$('bolt').style.opacity=.2,200);setTimeout(()=>$('bolt').style.opacity=1,290)}}
 $('m').onclick=()=>{s=Math.max(1,s-1);draw(1)};$('pl').onclick=()=>{s=Math.min(30,s+1);draw(1)};let n=0;$('sv').onclick=()=>{document.querySelectorAll('#log i')[n++%3].innerHTML=`<span>${s}초</span><span>${(s*.34).toFixed(1)}km</span>`};$('sv').click();s=18;draw();
 </script></html>
