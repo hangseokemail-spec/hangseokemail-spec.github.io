@@ -173,6 +173,26 @@ def test_history_not_rewritten():
     assert abs(p['v'][2] - round(110 * k * (1 - 2 * D.COST), 4)) < 2e-3 and abs(p['v'][3] - p['v'][2]) < 1e-6, p   # 바꾼 뒤에만 AAA, 갈아타는 비용은 판 것과 산 것 둘
 
 
+def test_changes_show_at_once():
+    def at(now, js):
+        L = ledger(judg=js)
+        return D.changes(L, B.HUB, now=dt.datetime.fromisoformat(now))
+    a = J('2026-12-11T20:00+09:00', {'BBB': 60, 'AAA': 40})
+    b = {**J('2026-12-23T15:00+09:00', {'BBB': 100}), 'port_changes': [{'port': '공격', 'summary': '이유 한 줄', 'out': [{'ticker': 'AAA', 'why': '뺀 이유'}]}]}
+    js = {'20261211-2000.json': a, '20261223-1500.json': b}
+    r = at('2026-12-23T15:01:00+09:00', js)                      # 정한 지 1분 — 시세 없이도 바로 보인다
+    assert len(r) == 1 and r[0]['from'] == '20261223-1500.json' and r[0]['why'] == '이유 한 줄' and r[0]['now'] == {'BBB': 100}, r
+    assert r[0]['moves'] == [{'t': 'AAA', 'a': 40, 'b': 0, 'why': '뺀 이유'}, {'t': 'BBB', 'a': 60, 'b': 100, 'why': ''}] or r[0]['moves'][-1]['t'] == 'AAA'
+    assert r[0]['d'] == '2026-12-23' and r[0]['close'] == '2026-12-24T06:00+09:00' and r[0]['day'] == '2026-12-24', r
+    # 금요일 새벽 마감이 성탄절이면 그 종가가 들어가는 칸은 다음 거래일
+    c = {**js, '20261224-1500.json': J('2026-12-24T15:00+09:00', {'AAA': 100})}
+    r = at('2026-12-24T15:01:00+09:00', c)
+    assert [x['d'] for x in r] == ['2026-12-24', '2026-12-23'] and r[0]['day'] == '2026-12-28', r
+    # 종가를 받기 전에 되돌리면 바뀐 것이 없다
+    assert at('2026-12-23T17:00:00+09:00', {**js, '20261223-1600.json': J('2026-12-23T16:00+09:00', {'BBB': 60, 'AAA': 40})}) == []
+    assert at('2027-01-20T15:00:00+09:00', js) == []
+
+
 if __name__ == '__main__':
     n = 0
     for k, f in list(globals().items()):

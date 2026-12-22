@@ -35,6 +35,13 @@ v = D.build(long, { ...D.defaults(long), per: '1w' }); ok(v.n === 5 && near(v.me
 ok(!D.isReady(doc, '1m') && D.isReady(long, '3m'), '기록보다 긴 기간은 잠김');
 ok(/덜 벌었습니다/.test(D.headline(D.build(doc, st({ accs: ['b'], ports: ['def'] })))[0]), '덜 번 추천을 그대로 말함');
 ok(D.restore(doc, { accs: ['zz'], ports: [], per: '3m' }).accs.length === 2 && D.restore(doc, { per: '3m' }).per === 'all', '저장해 둔 것이 낡았으면 처음 값으로');
+const ch = { port: '공격', id: 'atk', at: '2026-01-05T14:28+09:00', close: '2026-01-06T06:00+09:00', day: '2026-01-06', moves: [{ t: 'A', a: 22, b: 16 }, { t: 'B', a: 5, b: 0 }], now: { A: 16, C: 84 }, why: '이유 글', check: '검증 중' };
+const nc = (at) => D.changeHtml(doc, ch, (k) => k, Date.parse(at));
+ok(/이유 글/.test(nc('2026-01-05T15:00+09:00')) && /22% → 16%/.test(nc('2026-01-05T15:00+09:00')) && /5% → 뺌/.test(nc('2026-01-05T15:00+09:00')) && /검증 중/.test(nc('2026-01-05T15:00+09:00')), '바뀐 추천의 전후 비중과 이유');
+ok(/1월 6일 06:00에 나오는 미국장 종가부터/.test(nc('2026-01-05T15:00+09:00')) && /계산하고 있습니다/.test(nc('2026-01-06T06:10+09:00')), '수익률을 세기 시작하는 종가를 알림');
+ok(!D.waiting({ days: ['2026-01-06'] }, ch) && D.waiting(doc, ch), '그 종가가 계산에 들어가면 기다림이 끝남');
+const cx = { nameOf: (x) => x, nameK: (k) => k, groups: [], accounts: [] }, hw = D.duelHtml({ ...doc, next: [ch] }, st({}), cx);
+ok(hw.indexOf('du-wait') > 0 && hw.indexOf('du-wait') < hw.indexOf('du-side'), '기다리는 변경은 맨 위에');
 ok(D.duelHtml(null, null, {}).includes('만들고 있습니다'), '자료가 없을 때');
 const mv = { ...doc, acc: [acc('a', [120, 0], [12, 0], { flow: [-132, 0] }), acc('b', [120, 252], [12, 0], { flow: [132, 0] })] };
 ok(near(D.merge(mv.acc).r[0], 0.1), '계좌 사이로 옮긴 돈은 분모에 두 번 넣지 않음');

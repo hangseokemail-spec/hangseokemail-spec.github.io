@@ -116,6 +116,20 @@ function whyHtml(v, p, nameK) {
   const box = (t, r, L) => `<div><h3 ${OFF}>${swatch(r)}${esc(t)} <span class="${cls(r.pct)}">${pc(r.pct)}</span></h3><ul class="du-why" ${OFF}>${L.map(([k, x]) => `<li><span>${esc(k)}</span><span class="du-bar"><i style="left:0;width:${(Math.abs(x) / M) * 100}%;background:${x >= 0 ? 'var(--up)' : 'var(--dn)'}"></i></span><b class="td-r ${cls(x)}">${pc(x)}</b></li>`).join('')}</ul></div>`;
   return `<div class="du-two">${box(v.me.name, v.me, A)}${box(`추천 ${p.name}`, p, B)}</div>`;
 }
+/* 바뀐 추천 — 정해지는 순간 새 구성과 이유를 보이고, 수익률은 다음 미국장 종가부터 셈(거울 perf.duel.next) */
+const when = (s) => { const [, m, d, h, i] = /-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s) || []; return m ? `${+m}월 ${+d}일 ${h}:${i}` : ''; };
+export const waiting = (doc, c) => c.day > arr(doc.days).at(-1);
+export function changeHtml(doc, c, nameK, now = Date.now()) {
+  const wait = waiting(doc, c), done = Date.parse(c.close) <= now, was = Object.fromEntries(arr(c.moves).map((m) => [m.t, m]));
+  const rows = [...Object.entries(c.now || {}).map(([t, b]) => ({ t, a: was[t] ? was[t].a : b, b })), ...arr(c.moves).filter((m) => !m.b).map((m) => ({ t: m.t, a: m.a, b: 0 }))];
+  const M = Math.max(1, ...rows.flatMap((r) => [r.a, r.b])) * 1.04, n = (x) => `${+(+x).toFixed(1)}%`;
+  const line = !wait ? `${when(c.close)} 미국장 종가에 갈아탄 것으로 치고, 그 뒤부터 새 구성의 수익률을 셉니다.`
+    : done ? `${when(c.close)} 미국장 종가가 나와 새 구성의 수익률을 계산하고 있습니다.`
+      : `수익률은 ${when(c.close)}에 나오는 미국장 종가부터 새 구성으로 셉니다. 그때까지는 바꾸기 전 구성으로 셉니다.`;
+  return `<div class="td-box du-full du-new${wait ? ' du-wait' : ''}"><h2>추천 ${esc(josa(c.port, '이', '가'))} 바뀌었습니다</h2><p class="td-cap" ${OFF}>${when(c.at)}에 정했습니다. ${line}</p>
+    <div class="du-two"><ul class="du-mv" ${OFF}>${rows.map((r) => `<li${r.a === r.b ? '' : ' class="du-ch"'}><span>${esc(nameK(r.t))}</span><span class="du-bar"><i style="left:0;width:${(r.b / M) * 100}%;background:${COL[c.id]}"></i>${r.a === r.b ? '' : `<u style="left:${(r.a / M) * 100}%"></u>`}</span><b class="td-r">${r.a === r.b ? n(r.b) : !r.a ? `새로 ${n(r.b)}` : !r.b ? `${n(r.a)} → 뺌` : `${n(r.a)} → ${n(r.b)}`}</b></li>`).join('')}</ul>
+    <div><h3>바꾼 이유</h3>${c.why ? `<p>${esc(c.why)}</p>` : '<p>이유를 정리하고 있습니다.</p>'}${c.check ? `<p class="du-warn">${esc(c.check)}</p>` : ''}<p class="td-cap" ${OFF}>막대는 바꾼 뒤 비중, 세로줄은 바꾸기 전 비중입니다.</p></div></div></div>`;
+}
 const press = (on) => `aria-pressed="${!!on}"`;
 export function duelHtml(doc, st, ctx) {
   if (!doc || !arr(doc.days).length || !arr(doc.acc).length) return `<div class="td"><div class="td-box"><h2>비교할 기록을 만들고 있습니다</h2><p>계산이 끝나면 이 자리에 추천 포트와 내 계좌의 수익률이 나옵니다.</p></div></div>`;
@@ -124,7 +138,8 @@ export function duelHtml(doc, st, ctx) {
   const v0 = foc && build(doc, { ...st, per: 'all' }, ctx.nameOf), f = foc && follow(v0, v0.ports.find((p) => p.id === foc.id));
   const known = doc.acc.filter((a) => a.pnl.length).map((a) => a.id), G = ctx.groups.map(([k, ids]) => [k, ids.filter((i) => known.includes(i))]).filter(([, ids]) => ids.length);
   const late = doc.acc.filter((a) => st.accs.includes(a.id) && doc.days.length - 1 - a.pnl.length > 1), same = (ids) => ids.length === st.accs.length && ids.every((i) => st.accs.includes(i)), ask = arr(doc.ask).filter((x) => st.accs.includes(x.account));
-  return `<div class="td"><div class="du">
+  const next = arr(doc.next), hot = next.filter((c) => waiting(doc, c)), old = next.filter((c, i) => !waiting(doc, c) && st.ports.includes(c.id) && next.findIndex((x) => x.id === c.id && !waiting(doc, x)) === i);
+  return `<div class="td"><div class="du">${hot.map((c) => changeHtml(doc, c, ctx.nameK)).join('')}
     <div class="du-side"><div class="td-box"><h2>추천 포트</h2><div class="du-g2" ${OFF}>${doc.ports.map((p) => `<button type="button" data-dp="${p.id}" ${press(st.ports.includes(p.id))}><i class="du-sw" style="--c:${COL[p.id]}"></i>${esc(p.name)}</button>`).join('')}</div>
       <button type="button" class="du-wide" data-db="1" ${press(st.bench)} ${OFF}><i class="du-sw du-dash" style="--c:var(--d-b1)"></i>S&amp;P500·나스닥100도 함께</button></div>
       <div class="td-box td-grow td-flex"><h2>내 계좌</h2><div class="du-chips" ${OFF}>${G.map(([k, ids], i) => `<button type="button" data-dg="${i}" ${press(same(ids))}>${esc(k)}</button>`).join('')}</div>
@@ -132,7 +147,7 @@ export function duelHtml(doc, st, ctx) {
       <div class="du-seg" role="group" aria-label="보는 방법" ${OFF}><button type="button" data-ds="0" ${press(!st.split)}>모아서 보기</button><button type="button" data-ds="1" ${press(st.split)}>계좌마다 보기</button></div></div></div>
     <div class="td-box du-main td-flex"><div class="du-top"><h1 ${OFF}>${esc(h)}</h1><div class="du-seg" role="group" aria-label="기간" ${OFF}>${PERIODS.map(([k, n]) => `<button type="button" data-dt="${k}" ${press(st.per === k)}${isReady(doc, k) ? '' : ' disabled'}>${n}</button>`).join('')}</div></div>
       ${sub ? `<p>${esc(sub)}</p>` : ''}${v ? `<p class="td-cap" ${OFF}>${md(v.days[0])} ~ ${md(v.days.at(-1))} 종가 · 원화 기준${v.ports.some((p) => p.chg.some((d) => v.days.indexOf(d) > 0)) ? ' · ○ 추천 구성이 바뀐 날' : ''}${v.unsure[1] - v.unsure[0] > 0.05 ? ' · 옅은 띠는 팔았던 가격을 몰라 생기는 오차' : ''}${isReady(doc, '3m') ? '' : '<br>1달과 3달은 기록이 그만큼 쌓이면 열립니다.'}${late.length ? `<br>${esc(late.map((a) => ctx.nameOf(a.id)).join('·'))} 계좌의 시세가 덜 와서 ${md(v.days.at(-1))}까지만 견줬습니다.` : ''}</p><div class="du-chart td-grow" ${OFF}></div>` : ''}</div>
-    ${v ? `<div class="td-box du-full"><h2>누가 더 벌고, 덜 떨어졌나</h2>${table(v)}</div>` : ''}
+    ${v ? `<div class="td-box du-full"><h2>누가 더 벌고, 덜 떨어졌나</h2>${table(v)}</div>` : ''}${old.map((c) => changeHtml(doc, c, ctx.nameK)).join('')}
     ${f ? `<div class="du-pair"><div class="td-box du-f"><h2>추천을 따를 만한가</h2>${v.ports.length > 1 ? `<div class="du-chips" ${OFF}>${v.ports.map((p) => `<button type="button" data-df="${p.id}" ${press(p.id === foc.id)}>${esc(p.name)}</button>`).join('')}</div>` : ''}
       <p class="du-verd${f.ok ? '' : ' du-no'}" ${OFF}>${f.ok ? `추천 ${esc(josa(foc.name, '은', '는'))} 따라 볼 근거가 갖춰졌습니다.` : `추천 ${esc(josa(foc.name, '은', '는'))} 아직 따를 근거가 모자랍니다.`}</p>
       <ul class="du-chk" ${OFF}>${f.L.map(([ok, t, x]) => `<li><span class="du-m${ok ? ' du-y' : ''}" role="img" aria-label="${ok ? '맞음' : '아직'}">${ok ? '●' : '○'}</span><span>${esc(t)}</span><b>${esc(x)}</b></li>`).join('')}</ul>

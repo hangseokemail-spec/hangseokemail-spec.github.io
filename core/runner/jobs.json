@@ -10518,6 +10518,8 @@
   },
   {
    "name": "wealth-book",
+   "starve_min": 8,
+   "starve_why": "12/23 석스님 즉시성: 추천·판단이 화면에 닿는 길인데 자리에 밀려 16분까지 걸림(12/15~12/22 가운데값 3.1분) — 8분 넘게 못 돌면 먼저",
    "lane": "quick",
    "priority": 5,
    "repo": "seoks-ledger",
@@ -10558,13 +10560,15 @@
       "wealth/scoreboard.json",
       "wealth/etf_look.json",
       "wealth/ma_levels.json",
-      "wealth/triggers.json"
+      "wealth/triggers.json",
+      "wealth/score/duel.json"
      ]
     },
     {
      "repo": "hangseokemail-spec.github.io",
      "paths": [
-      "core/wealth/book.py"
+      "core/wealth/book.py",
+      "core/wealth/ports/words.json"
      ]
     }
    ],
@@ -10921,14 +10925,63 @@
    }
   },
   {
+   "name": "wealth-duel",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "own_clone": "duel",
+   "starve_min": 1500,
+   "cron": [
+    "45 6 * * 2-6",
+    "52 7 * * *",
+    "40 17 * * 1-5"
+   ],
+   "late_ok_min": 600,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/judgments/all/**",
+      "wealth/db/holdings.json",
+      "wealth/db/fills.jsonl"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/wealth/duel.py"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/duel.py\" run --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "timeout_min": 4,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "wealth/score/duel.json"
+    ],
+    "message": "추천 포트와 내 계좌 비교 {kst_date} {kst_hm}(서버 wealth-duel)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부(보유 변화·추천 판단) + 공동 시세 풀",
+   "mem_mb": 60,
+   "mem_src": "추정(wealth-perf와 같은 일봉)",
+   "need_1201": "아니오",
+   "note": "12/23 석스님 \"추천 포트의 변경이 일어나는 즉시 … 비교하는 곳에도 반영\": 추천 판단·보유·판 가격이 바뀌면 바로, 미국 종가 뒤(06:45·07:52)와 국내 종가 뒤(17:40)에 다시 계산. 새 구성과 이유는 이 작업을 기다리지 않고 거울(wealth-book, book.py _perf → duel.changes)이 판단 파일에서 바로 읽음. 토큰 0, 출력에 종목·금액 없음",
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   }
+  },
+  {
    "name": "wealth-perf",
    "lane": "quick",
    "priority": 5,
    "repo": "seoks-ledger",
    "cron": [
     "45 6 * * 2-6",
-    "50 7 * * *",
-    "40 17 * * 1-5"
+    "50 7 * * *"
    ],
    "cmd": [
     "python3 \"$RUNNER_HUB/core/wealth/perf.py\" run --ledger . --hub \"$RUNNER_HUB\"",
@@ -10964,8 +11017,7 @@
     {
      "repo": "hangseokemail-spec.github.io",
      "paths": [
-      "core/wealth/perf.py",
-      "core/wealth/duel.py"
+      "core/wealth/perf.py"
      ]
     }
    ],

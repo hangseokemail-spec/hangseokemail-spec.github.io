@@ -255,10 +255,44 @@ def port_events(L, us_days):
             if not d or (ev[p] and ev[p][-1][1] == w):
                 continue
             if ev[p] and d <= ev[p][-1][0]:
-                ev[p][-1] = (ev[p][-1][0], w, os.path.basename(f))
+                if len(ev[p]) > 1 and ev[p][-2][1] == w:      # 종가를 받기 전에 되돌린 변경은 없던 일
+                    ev[p].pop()
+                else:
+                    ev[p][-1] = (ev[p][-1][0], w, os.path.basename(f))
             else:
                 ev[p].append((d, w, os.path.basename(f)))
     return ev
+
+
+def changes(L, hub, now=None, days=14):
+    """요즘 바뀐 추천, 새것 먼저 — [{port, id, from 판단 파일, at 정한 시각, d 새 구성으로 갈아타는 미국 거래일, close 그 마감(KST), day 그 종가가 들어가는 칸,
+    moves[{t, a 전 %, b 후 %, why}], now{바뀐 뒤 전체 %}, why, check}]. 시세를 쓰지 않아 거울(book.py)이 판단 파일을 받자마자 부른다.
+    「추천」 탭의 새 소식(wealth/portnews.js)도 이 모양을 읽는다. 쉬운 글은 허브 core/wealth/ports/words.json의 say["<포트>|<판단 파일 이름>"]."""
+    now = now or B.now()
+    d0 = now.date() - dt.timedelta(days=60)
+    us = [d.isoformat() for d in (d0 + dt.timedelta(days=i) for i in range(75)) if PR.us_open(d)]
+    closed = PR.calendar().get('kr', {}).get('closed', {})
+    say = (B.load(os.path.join(hub, 'core', 'wealth', 'ports', 'words.json'), {}) or {}).get('say') or {}
+    out = []
+    for p, es in port_events(L, us).items():
+        for (_, w0, _), (d, w1, f) in zip(es, es[1:]):
+            j = B.load(os.path.join(L, 'wealth', 'judgments', 'all', f), {}) or {}
+            at = ts_of(PF._at_of(j, f))
+            if now - at > dt.timedelta(days=days):
+                continue
+            c = next((c for c in reversed(j.get('port_changes') or []) if c.get('port') == p), {})
+            w = say.get(f'{p}|{f[:-5]}') or {}
+            why = {x.get('ticker'): x.get('why') for x in (c.get('out') or []) + (c.get('in') or [])} | {t: x for t, x in (w.get('moves') or {}).items() if x}
+            end = PR.us_close_kst(dt.date.fromisoformat(d))
+            k = end.date()
+            while k.weekday() > 4 or k.isoformat() in closed or dt.datetime(k.year, k.month, k.day, 15, 30, tzinfo=B.KST) < end:
+                k += dt.timedelta(days=1)
+            pct = lambda m, t: round(m.get(t, 0) * 100, 1)
+            mv = [{'t': t, 'a': pct(w0, t), 'b': pct(w1, t), 'why': why.get(t) or ''} for t in {**w0, **w1} if pct(w0, t) != pct(w1, t)]
+            out.append({'port': p, 'id': ID[p], 'from': f, 'at': at.isoformat(timespec='minutes'), 'd': d, 'close': end.isoformat(timespec='minutes'), 'day': k.isoformat(),
+                        'moves': sorted(mv, key=lambda m: m['a'] - m['b']), 'now': {t: pct(w1, t) for t in sorted(w1, key=lambda t: -w1[t])},
+                        'why': w.get('why') or c.get('summary') or '', **({'check': w['check']} if w.get('check') else {})})
+    return sorted(out, key=lambda x: x['at'], reverse=True)
 
 
 def path(evs, px, rows, reb):

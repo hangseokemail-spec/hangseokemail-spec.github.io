@@ -54,6 +54,14 @@
 .du .du-two h3{display:flex;align-items:center;gap:9px;font-size:17px;margin-bottom:6px}
 .du .du-why li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .du .du-why .du-bar{grid-column:1/-1;order:3;height:10px}
+.du .du-wait{border-color:var(--amber)}
+.du .du-new .td-cap{margin-bottom:12px}
+.du .du-mv li{display:grid;grid-template-columns:200px minmax(0,1fr) 116px;gap:12px;align-items:center;min-height:36px;font-variant-numeric:tabular-nums;color:var(--sub)}
+.du .du-mv b{font-weight:400;white-space:nowrap}
+.du .du-mv .du-ch,.du .du-mv .du-ch b{color:var(--ink);font-weight:700}
+.du .du-mv li:not(.du-ch) .du-bar i{opacity:.4}
+.du .du-mv u{position:absolute;top:0;width:3px;height:100%;margin-left:-1.5px;background:var(--ink)}
+.du .du-warn{color:var(--amber);font-weight:600;word-break:keep-all}
 .du .du-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .du .du-how b{display:block}
 .du details summary::after{white-space:nowrap;padding-left:12px}
@@ -63,6 +71,7 @@
   .du>*,.du .du-main{grid-column:1/-1!important}
   .du .du-pair{grid-template-columns:minmax(0,1fr);gap:14px}
   .du .du-main{order:-1}
+  .du .du-wait{order:-2}
   .du .du-top{flex-direction:column}
   .du .du-top h1{font-size:24px}
   .du .du-top .du-seg{width:100%}
@@ -83,6 +92,8 @@
   .du .du-tab li>span:nth-child(4),.du .du-tab li>span:nth-child(5){white-space:nowrap}
   .du .du-how span,.du .du-ask{word-break:keep-all}
   .du .du-two{grid-template-columns:minmax(0,1fr);gap:18px}
+  .du .du-mv li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:6px 0}
+  .du .du-mv .du-bar{grid-column:1/-1;order:3}
   .du .du-ask li{grid-template-columns:minmax(0,1fr);gap:0}
   .du-nav{max-width:none}
 }

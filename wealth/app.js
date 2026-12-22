@@ -969,7 +969,20 @@ async function boot() {
   let lastTick = Date.now();
   setInterval(() => { if (marketOpen() || Date.now() - lastTick > 29e4) { lastTick = Date.now(); tickPrices().catch(() => {}); } }, 6e4);
   setInterval(() => { if (!document.hidden && currentUser()) syncBook().then((ok) => { if (ok && (SCOPED.includes(tab) || tab === 'today' || tab === 'mine') && !$('#renF') && !$('#addF') && !$('#accSheet:not([hidden])')) { const y = scrollY; show(tab); scrollTo(0, y); } }).catch(() => {}); }, 6e5);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickPrices().catch(() => {}); flushOutbox(D, saveD).catch(() => {}); } });
+  /* 추천이 바뀌면 열어 둔 화면에도 바로(12/23 석스님 "언제나 즉시성이 중요") — 추천·내 계좌를 보는 동안 1분마다, 돌아왔을 때 곧바로. 달라진 것이 있을 때만 다시 그림 */
+  const recSig = () => { const d = BOOK.data?.perf?.duel; return JSON.stringify([d, BOOK.data?.judgments?.all?.latest?.id, (d?.next || []).map((c) => Date.parse(c.close) <= Date.now())]); };
+  let looking = false, drawn = null;
+  const lookRec = async () => {
+    if (looking || document.hidden || !currentUser() || (tab !== 'today' && tab !== 'mine')) return;
+    looking = true;
+    try {
+      drawn ??= recSig(); if (!(await syncBook()) || drawn === recSig()) return;
+      if ((tab !== 'today' && tab !== 'mine') || $('#renF') || $('#addF') || $('#accSheet:not([hidden])') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+      const y = scrollY; await show(tab); scrollTo(0, y); drawn = recSig();   /* 글을 쓰는 중이라 못 그렸으면 다음 차례에 다시 봄 */
+    } catch { /* 다음 차례에 */ } finally { looking = false; }
+  };
+  setInterval(lookRec, 6e4);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lookRec(); tickPrices().catch(() => {}); flushOutbox(D, saveD).catch(() => {}); } });
 }
 // 시세 목록·축 파일은 첫 줄에서 바로 받기 시작(세션 복구·로그인과 나란히) — 12/8 16:31 석스님 "처음 로그인 화면 뜨기까지 왜 이리 시간이"
 const PRE = {
