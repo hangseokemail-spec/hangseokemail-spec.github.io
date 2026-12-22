@@ -34,15 +34,23 @@ def rho(x, y):
     return float((a * b).sum() / s) if s else 0.0
 
 
+def rho_rows(X, y):
+    """행마다 rho(X[i], y) — 대리 500개를 한 번에(값은 rho와 같음)."""
+    a, b = rankdata(X, axis=1), rankdata(y)
+    a, b = a - a.mean(axis=1, keepdims=True), b - b.mean()
+    s = np.sqrt((a * a).sum(axis=1) * (b * b).sum())
+    return np.divide(a @ b, s, out=np.zeros(len(X)), where=s > 0)
+
+
 def diff_k(v, k):
-    out = np.full(len(v), np.nan)
-    out[k:] = v[k:] - v[:-k]
+    out = np.full(v.shape, np.nan)
+    out[..., k:] = v[..., k:] - v[..., :-k]
     return out
 
 
 def tf_msrc(v):
-    s3 = np.full(len(v), np.nan)
-    s3[2:] = v[2:] + v[1:-1] + v[:-2]
+    s3 = np.full(v.shape, np.nan)
+    s3[..., 2:] = v[..., 2:] + v[..., 1:-1] + v[..., :-2]
     return v.astype(float), diff_k(s3, 3)
 
 
@@ -72,7 +80,13 @@ def run(vals, avail, tfs, targets, lags, diff, post=lambda v: v):
         rows.append({'tf': nm, 'to': t, 'lag': h, 'n': len(x), 'rho': round(rho(x, y), 3),
                      'h1': round(rho(x[:m], y[:m]), 3), 'h2': round(rho(x[m:], y[m:]), 3)})
     model, rnd = G.Model(list(vals), diff), random.Random(SEED)
-    null = sorted(max(abs(rho(x, y)) for _, _, _, x, y in table(post(np.array(model.sample(rnd))))) for _ in range(G.N_SURR))
+    S = post(np.array([model.sample(rnd) for _ in range(G.N_SURR)]))
+    best = np.zeros(G.N_SURR)
+    for x in tfs(S):
+        for t, h, ok, y in cells:
+            k = np.isfinite(x[0, ok])
+            best = np.maximum(best, np.abs(rho_rows(x[:, ok[k]], y[k])))
+    null = sorted(best.tolist())
     top = max(rows, key=lambda r: abs(r['rho']))
     p = G.family_p(abs(top['rho']), null)
     half = top['h1'] * top['rho'] > 0 and top['h2'] * top['rho'] > 0
