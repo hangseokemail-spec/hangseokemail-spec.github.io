@@ -32,6 +32,7 @@
  "measured": "잰 것: vaul 창 0.5s cubic-bezier(.32,.72,0,1), 세로 844px 화면에서 창 위치가 68ms 239px, 272ms 49px, 405ms 35px. family.co의 transform 1s와 0.22s 모두 cubic-bezier(.19,1,.22,1), 메뉴 배경 0.2s. 글로 읽은 것: 높이를 단계마다 다르게 한다는 규칙(앱 자체는 설치해 만져 보지 못했다). 어림: 창 모서리 34px.",
  "shot": "shots/a-0650/family-1.jpg",
  "demo": "demo.html",
+ "make": null,
  "by": "A팀 오퍼스3",
  "rebuild": null
 }

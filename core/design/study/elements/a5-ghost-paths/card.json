@@ -34,6 +34,7 @@
  "measured": "잰 것: 원본 본문 PT Sans 13px 줄 21.45px, 그림 속 글 Helvetica 12px. 어림: 글 단 약 400px, 그림 단 약 400px. 원본의 슬라이더는 마우스를 올리기만 해도 움직인다고 적혀 있으나 만져 보지는 않았다. 아래 그래프의 가로 자를 위와 맞춘 것은 내 조합이다.",
  "shot": "refs-local/A5/worrydream-3.jpg (비공개 갈래에 아직 없음)",
  "demo": "demo.html",
+ "make": null,
  "by": "A팀 오퍼스3",
  "rebuild": null
 }

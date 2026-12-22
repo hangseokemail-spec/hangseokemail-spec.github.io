@@ -34,6 +34,7 @@
  "measured": "화면에서 화소로 잰 자리: 칸 24~455, 467~899, 911~1342, 큰 자리 467~1342. style.json: 설명 Plain 16/400/20, 회색 rgb(118,118,118), gap 12. 실물은 한글이라 줄 높이를 20/16=1.25에서 1.3으로 늘림.",
  "shot": "shots/a-0650/pentagram-3.jpg, refs-local/A4/s3/penta-work-2.jpg (일터에만 있음, 새로 찍음)",
  "demo": "demo.html",
+ "make": null,
  "by": "A팀 오퍼스2",
  "rebuild": null
 }

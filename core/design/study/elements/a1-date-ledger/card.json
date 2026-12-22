@@ -13,12 +13,10 @@
  "first": "굵은 날짜 숫자들이 세로로 줄 서 있는 모양. 어느 날에 일이 몰렸는지가 줄 수로 보인다.",
  "again": "끝낸 일을 지우면 원이 차오른다. 날이 지나면 맨 위 날짜가 바뀐다.",
  "sit": [
-  "glance",
-  "read"
+  "glance"
  ],
  "con": [
-  "list",
-  "process"
+  "list"
  ],
  "avoid": "하루에 스무 줄이 넘는 목록(날짜 숫자가 화면 밖으로 밀린다), 값을 견줘야 하는 표. 할 일마다 색 꼬리표를 달면 이 짜임의 조용함이 깨진다.",
  "values": {
@@ -29,7 +27,7 @@
   "네모 칸": "13×13, 테 1.5px #b5bbc4, 모서리 3.5",
   "원": "16×16, 테 1.5px #8792a1, conic-gradient로 끝낸 비율만큼 채움, 안쪽 1.5px 바탕색 테",
   "열린 종이": "흰색, 모서리 5, 그림자 0 2px 4px rgba(0,28,70,.12) + 0 2px 16px rgba(0,28,70,.12)(잰 값), 안쪽 24 26 20, 제목 19/500, 설명 15.5/줄높이 23 #44474b, 체크 목록 줄 높이 38 위아래 1px 선 #e9ebee, 맨 아래 왼쪽 날짜 15.5/600 오른쪽 꼬리표 12/600 테 1.5px 모서리 10",
-  "움직임": "원본 잰 값: transform 0.1s ease-out, background 0.2s ease-out"
+  "움직임": "원본 잰 값: transform 0.1s ease-out, background 0.2s ease-out. 끝내기를 넣는다면 a5-strike-undo의 값을 쓴다: 줄 긋기 240ms, 420ms 뒤 줄 높이 0으로 300ms cubic-bezier(.32,.72,0,1), 묻는 창 없이 되돌리기 알림 6초"
  },
  "measured": "잰 것(shots/a-0650/things.style.json, refs-local/a1/s1/things-feat.style.json): 글자색 rgb(48,51,54)·rgb(68,71,75)·rgb(85,96,110)·rgb(146,153,164), 바탕 rgb(242,245,247)·#fff·rgb(251,252,254), 파랑 rgb(92,156,245)·rgb(37,118,235), 종이 그림자 값, 모서리 18px·16.2px, 움직임 0.1s ease-out, 색 글자 비중 0.6~0.7%. 눈으로 어림한 것: 앱 화면 속 날짜 숫자와 요일의 크기 비(두 배쯤), 소속 글자가 할 일보다 한 단계 작다는 것, 시각의 초록과 파랑. 앱 화면은 그림이라 px로 재지 못했다.",
  "shot": "refs-local/a1/s1/things-feat-1.jpg, things-feat-3.jpg, things-feat-4.jpg, things-feat-5.jpg, shots/a-0650/things-3.jpg",

@@ -13,8 +13,8 @@
  "first": "읽기 전에 모양이 먼저 걸린다. 고양이 귀 같은 비읍이 무엇인지 확인하려고 멈춘다",
  "again": "문장 속 밑줄 친 낱말 둘을 바꾸면 답이 바로 바뀐다. 매일 다른 답이 있다",
  "sit": [
-  "glance",
-  "decide"
+  "stage",
+  "glance"
  ],
  "con": [
   "one",
@@ -33,6 +33,7 @@
  "measured": "원본 화소에서 잰 것: 바탕 #fc6c4c(53.6%), 글자 #54040c(22%), 대비 5.3:1. 눈으로 어림: 가는 획 약 6px, 굵은 덩어리 약 120~270px, 곁글 약 19px. 실물의 값은 demo.html의 CSS와 SVG 그대로.",
  "shot": "shots/a-0650/pentagram-1.jpg",
  "demo": "demo.html",
+ "make": null,
  "by": "A팀 오퍼스2",
  "rebuild": null
 }

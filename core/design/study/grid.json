@@ -1,1 +1,302 @@
-{}
+{
+ "glance×one": {
+  "first": "a1-answer-row",
+  "also": [
+   "a1-device-face",
+   "a3-period-strip",
+   "a5-strike-undo"
+  ],
+  "never": "큰 숫자 카드 넷을 나란히 두지 않는다. 주인이 사라져 어느 것이 답인지 모른다"
+ },
+ "glance×trend": {
+  "first": "a1-now-on-curve",
+  "also": [
+   "a3-period-strip",
+   "a5-daylight-ruler"
+  ],
+  "never": "범례 상자와 격자를 가득 넣은 선 그림을 쓰지 않는다. 몇 초 안에 지금 자리를 찾지 못한다"
+ },
+ "glance×list": {
+  "first": "a1-date-ledger",
+  "also": [
+   "a4-hairline-front",
+   "a5-strike-undo"
+  ],
+  "never": "줄마다 상자와 그림자를 씌우지 않는다. 한 화면에 들어가는 줄이 절반으로 준다"
+ },
+ "glance×part": {
+  "first": "a2-share-band",
+  "also": [
+   "a3-heat-map"
+  ],
+  "never": "도넛과 범례를 쓰지 않는다. 몫의 순서를 보려고 눈이 범례와 그림을 오간다"
+ },
+ "glance×compare": {
+  "first": "a3-twelve-grid",
+  "also": [
+   "a2-axis-ledger",
+   "a2-one-meaning-color"
+  ],
+  "never": "칸마다 세로 눈금을 다르게 두지 않는다. 모양을 견줄 수 없게 된다"
+ },
+ "glance×rank": {
+  "first": "a2-axis-ledger",
+  "also": [
+   "a3-heat-map",
+   "a3-twelve-grid"
+  ],
+  "never": "순위마다 색을 다르게 칠하지 않는다. 색이 순위가 아닌 다른 뜻으로 읽힌다"
+ },
+ "decide×one": {
+  "first": "a2-verdict-title",
+  "also": [
+   "a3-period-strip",
+   "a1-answer-row"
+  ],
+  "never": "틀릴 조건 없이 숫자만 크게 두지 않는다. 정하려면 기준이 있어야 한다"
+ },
+ "decide×compare": {
+  "first": "a2-axis-ledger",
+  "also": [
+   "a4-specimen-rows",
+   "a3-bar-rows"
+  ],
+  "never": "후보마다 따로 떨어진 상자에 넣지 않는다. 함께 쓰는 자가 없어 숫자를 하나씩 읽어야 한다"
+ },
+ "decide×trend": {
+  "first": "a3-period-strip",
+  "also": [
+   "a3-side-bell",
+   "a2-direct-label"
+  ],
+  "never": "기간 단추에 이름만 적지 않는다. 열 번 눌러야 아는 것을 안 누르고 알게 한다"
+ },
+ "decide×rank": {
+  "first": "a2-axis-ledger",
+  "also": [
+   "a3-bar-rows"
+  ],
+  "never": "30줄이 넘는 순위를 한 화면에 다 넣지 않는다. 기준선의 어느 쪽인지가 묻힌다"
+ },
+ "decide×range": {
+  "first": "a3-side-bell",
+  "also": [
+   "a5-ghost-paths"
+  ],
+  "never": "계속 오르기만 하는 값에 분포를 붙이지 않는다. 지금이 늘 맨 끝이라 뜻이 없다"
+ },
+ "decide×list": {
+  "first": "a5-drag-tray",
+  "also": [
+   "a5-strike-undo",
+   "a1-date-ledger"
+  ],
+  "never": "되돌릴 수 있는 일에 확인 창을 띄우지 않는다. 누름이 한 번씩 늘어난다"
+ },
+ "decide×text": {
+  "first": "a4-specimen-rows",
+  "also": [
+   "a2-verdict-title"
+  ],
+  "never": "모양을 고르는 일을 표로 보여 주지 않는다. 차이는 숫자가 아니라 눈에 있다"
+ },
+ "explore×trend": {
+  "first": "a3-bar-rows",
+  "also": [
+   "a5-daylight-ruler",
+   "a4-sleep-columns",
+   "a1-now-on-curve"
+  ],
+  "never": "선을 여덟 넘게 한꺼번에 켜 두지 않는다. 색을 가려낼 수 없다"
+ },
+ "explore×range": {
+  "first": "a5-ghost-paths",
+  "also": [
+   "a3-side-bell"
+  ],
+  "never": "뒤에 까는 곡선을 스무 개 넘기지 않는다. 회색 덩어리가 된다"
+ },
+ "explore×part": {
+  "first": "a3-heat-map",
+  "also": [],
+  "never": "칸의 크기를 모두 같게 만들지 않는다. 넓이가 값이라는 것이 이 그림을 쓰는 까닭이다"
+ },
+ "explore×relation": {
+  "first": "a5-moon-words",
+  "also": [
+   "a5-ghost-paths"
+  ],
+  "never": "슬라이더를 그림 아래에 따로 달지 않는다. 그림을 직접 끌 수 있으면 그쪽이 먼저다"
+ },
+ "explore×image": {
+  "first": "a4-wide-break",
+  "also": [],
+  "never": "격자를 두 번 깨거나 빈칸을 채우지 않는다. 깬 것이 보이지 않게 된다"
+ },
+ "explore×place": {
+  "first": "a4-syllable-spine",
+  "also": [],
+  "never": "갈래 수와 글자 수가 다른데 억지로 맞추지 않는다. 뜻이 비틀린다"
+ },
+ "read×text": {
+  "first": "a4-hairline-front",
+  "also": [
+   "a2-verdict-title"
+  ],
+  "never": "기사마다 둥근 상자에 넣지 않는다. 읽는 흐름이 상자마다 끊긴다"
+ },
+ "read×trend": {
+  "first": "a2-direct-label",
+  "also": [
+   "a4-sleep-columns"
+  ],
+  "never": "범례를 그림 밖에 두지 않는다. 혼자 읽는 사람은 물어볼 데가 없다"
+ },
+ "report×one": {
+  "first": "a2-verdict-title",
+  "also": [
+   "a1-device-face"
+  ],
+  "never": "제목을 화면의 이름으로 쓰지 않는다. 이미 아는 사람에게는 바뀐 것만 말한다"
+ },
+ "report×compare": {
+  "first": "a3-twelve-grid",
+  "also": [
+   "a2-one-meaning-color",
+   "a2-axis-ledger"
+  ],
+  "never": "모든 막대에 색과 값 이름표를 달지 않는다. 바뀐 것만 색을 준다"
+ },
+ "report×trend": {
+  "first": "a2-direct-label",
+  "also": [
+   "a2-one-meaning-color",
+   "a3-twelve-grid"
+  ],
+  "never": "모든 점에 값을 적지 않는다. 요점 한두 곳에만 글을 붙인다"
+ },
+ "report×process": {
+  "first": "a3-profit-bridge",
+  "also": [
+   "a1-twotone-rule"
+  ],
+  "never": "단계가 열을 넘는 계단을 그리지 않는다. 어디서 크게 깎였는지가 안 보인다"
+ },
+ "report×part": {
+  "first": "a3-profit-bridge",
+  "also": [
+   "a2-share-band"
+  ],
+  "never": "합이 100이 아닌 값을 띠로 붙이지 않는다. 너비가 거짓말을 한다"
+ },
+ "teach×process": {
+  "first": "a5-moon-words",
+  "also": [
+   "a3-profit-bridge",
+   "a4-sleep-columns"
+  ],
+  "never": "만져야만 결론이 나오게 하지 않는다. 첫 장에 이미 결과 하나가 있어야 한다"
+ },
+ "teach×trend": {
+  "first": "a2-direct-label",
+  "also": [
+   "a4-sleep-columns",
+   "a1-now-on-curve"
+  ],
+  "never": "처음 듣는 사람에게 축 이름을 영문 약어로 주지 않는다. 그림 안에 풀어 쓴다"
+ },
+ "teach×range": {
+  "first": "a5-bet-again",
+  "also": [
+   "a5-ghost-paths"
+  ],
+  "never": "결과를 꾸미거나 '아깝다' 같은 말을 넣지 않는다. 도박 기계가 된다"
+ },
+ "teach×relation": {
+  "first": "a5-ghost-paths",
+  "also": [
+   "a5-moon-words"
+  ],
+  "never": "바꾸는 값을 셋 넘게 두지 않는다. 무엇이 결과를 바꿨는지 알 수 없다"
+ },
+ "persuade×one": {
+  "first": "a2-verdict-title",
+  "also": [
+   "a4-cover-the-title"
+  ],
+  "never": "어느 제안서에 넣어도 말이 되는 문장을 쓰지 않는다. 숫자와 단위가 있어야 한다"
+ },
+ "persuade×compare": {
+  "first": "a2-one-meaning-color",
+  "also": [
+   "a1-twotone-rule",
+   "a2-axis-ledger"
+  ],
+  "never": "지금과 뒤를 다른 화면에 두지 않는다. 한 자 위에 두 점으로 놓는다"
+ },
+ "persuade×process": {
+  "first": "a1-twotone-rule",
+  "also": [
+   "a3-profit-bridge"
+  ],
+  "never": "단계 상자마다 다른 색을 칠하지 않는다. 지금 단계만 밝게 한다"
+ },
+ "persuade×list": {
+  "first": "a4-syllable-spine",
+  "also": [
+   "a1-twotone-rule"
+  ],
+  "never": "근거를 셋으로 맞추지 않는다. 있는 만큼만 쓴다"
+ },
+ "stage×one": {
+  "first": "a4-solid-hangul",
+  "also": [
+   "a4-cover-the-title",
+   "a2-share-band"
+  ],
+  "never": "네 글자가 넘는 낱말을 도형으로 메우지 않는다. 멀리서 못 읽는다"
+ },
+ "stage×part": {
+  "first": "a2-share-band",
+  "also": [],
+  "never": "가장 작은 몫이 4% 아래인 띠를 무대에 올리지 않는다. 숫자가 들어가지 않는다"
+ },
+ "stage×image": {
+  "first": "a4-cover-the-title",
+  "also": [
+   "a1-relief-tiles",
+   "a4-wide-break"
+  ],
+  "never": "처음 보는 이름을 절반 가리지 않는다. 받침 자리까지만 가린다"
+ },
+ "stage×trend": {
+  "first": "a5-daylight-ruler",
+  "also": [],
+  "never": "이름이 세 글자를 넘는 항목을 440px 글자로 놓지 않는다. 화면을 넘는다"
+ },
+ "play×one": {
+  "first": "a1-device-face",
+  "also": [
+   "a5-strike-undo"
+  ],
+  "never": "움직이지 않는 손잡이와 단추를 꾸밈으로 그리지 않는다. 눌러 보고 속았다고 느낀다"
+ },
+ "play×list": {
+  "first": "a1-relief-tiles",
+  "also": [],
+  "never": "타일에 색을 넣거나 재질을 섞지 않는다. 한 물건으로 보이던 것이 깨진다"
+ },
+ "play×range": {
+  "first": "a5-bet-again",
+  "also": [],
+  "never": "진짜 돈, 점수, 출석과 묶지 않는다. 다시 누르는 까닭이 속임수가 된다"
+ },
+ "play×process": {
+  "first": "a5-moon-words",
+  "also": [
+   "a5-daylight-ruler"
+  ],
+  "never": "끄는 동안 따라오는 움직임에 시간을 넣지 않는다. 손보다 늦으면 고장처럼 느낀다"
+ },
+ "_비운 칸": "앱 화면으로 뜻이 있지만 1회차 카드가 없는 칸: read×list, report×rank, report×list, teach×place, glance×place, decide×place(a5-drag-tray가 일부), explore×list. 2회차 시안에서 채운다. stage×text, play×text, play×compare는 앱 화면에서 뜻이 약해 비웠다."
+}

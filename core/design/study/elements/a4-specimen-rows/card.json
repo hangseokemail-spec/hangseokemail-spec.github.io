@@ -32,6 +32,7 @@
  "measured": "style.json: 견본 글자 108/줄 높이 108, 이름 14, 노랑 rgb(255,217,0), 글자 rgb(0,0,0). 화면에서 화소로 잰 자리: 선 y376, 591, 806, 1021로 215px마다, 좌우 80~1286. 실물은 여섯 줄을 한 화면에 넣으려고 152px로 줄임.",
  "shot": "refs-local/A4/s1/ahn-1.jpg, ahn-2.jpg (일터에만 있음, 새로 찍음)",
  "demo": "demo.html",
+ "make": null,
  "by": "A팀 오퍼스2",
  "rebuild": null
 }

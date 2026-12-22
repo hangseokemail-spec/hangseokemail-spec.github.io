@@ -32,6 +32,7 @@
  "measured": "잰 것: 원본 알림 폭 356px 높이 74px, transform과 opacity와 height 모두 0.4s ease, 뒤의 것 translateY -14px scale 0.95, 펼치면 간격 약 85px. 원본에서 되돌리기 단추는 눌러 보지 않았다. 되돌리기와 묶은 것은 내 조합이다.",
  "shot": "refs-local/A5/t-sonner-h.jpg (비공개 갈래에 아직 없음)",
  "demo": "demo.html",
+ "make": null,
  "by": "A팀 오퍼스3",
  "rebuild": null
 }

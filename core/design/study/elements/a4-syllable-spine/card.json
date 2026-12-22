@@ -34,6 +34,7 @@
  "measured": "원본 화소에서 잰 것: 띠 #e43c2c, 띠 너비 104 : 표지 318 = 33%, 검정과의 대비 4.2:1. 눈으로 어림: 글자 높이 약 85px(표지 높이 400의 21%).",
  "shot": "shots/a-0650/pentagram-3.jpg",
  "demo": "demo.html",
+ "make": null,
  "by": "A팀 오퍼스2",
  "rebuild": null
 }

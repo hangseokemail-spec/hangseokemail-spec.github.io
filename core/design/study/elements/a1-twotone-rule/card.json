@@ -31,7 +31,8 @@
   "큰 판": "높이 560, 테 1px 모서리 12, 세 칸 비율 1.12 : 1 : 1, 칸 사이 1px 세로 선, 칸 안쪽 30 32. 위는 그림 자리, 아래는 설명 + 42px 동그란 단추(테 1px rgba(255,255,255,.16))",
   "설명 문단": "굵은 흰 이름 500 뒤에 마침표, 이어서 회색 설명. 두 줄 안",
   "칸 그림": "굵기가 다른 가로 띠 셋(22, 11, 5px), 가는 선 표(줄 높이 50), 갈래 나무(줄 높이 44, 1px 세로 선, 채워지는 원)",
-  "움직임": "원본 잰 값: color 0.1s ease, background-color·color·box-shadow 0.15s ease, color 0.15s cubic-bezier(0.25,0.46,0.45,0.94)"
+  "움직임": "원본 잰 값: color 0.1s ease, background-color·color·box-shadow 0.15s ease, color 0.15s cubic-bezier(0.25,0.46,0.45,0.94)",
+  "함께 볼 카드": "같은 '선으로만 나누기'를 밝은 바탕의 아침 첫 장에 쓴 것이 a4-hairline-front(632/300/300 칸, 1px 검은 세로 선)다. 어두운 보고 화면은 이 카드, 매일 여는 읽을거리는 그쪽"
  },
  "measured": "잰 것(shots/a-0650/linear.style.json, refs-local/a1/s1/linear-changelog.style.json): 바탕 rgb(8,9,10), 글자색 rgb(247,248,248)·rgb(208,214,224)·rgb(138,143,152)·rgb(98,102,109), 보라 rgb(130,143,255)가 3,801자 가운데 12자(0.3%), 제목 32px/590/40px, 본문 18px/28px와 15px/24px/-0.165px, 선 rgba(255,255,255,.08), 움직임 0.1~0.15s. 눈으로 어림한 것: 세 칸의 폭 비, 칸 속 그림이 위 3분의 2를 쓴다는 것, 단추 지름. 실물의 제목은 한글 획이 많아 원본보다 14px 키웠다.",
  "shot": "shots/a-0650/linear-2.jpg, linear-3.jpg, linear-4.jpg, linear-6.jpg, refs-local/a1/s1/linear-plan-2.jpg",

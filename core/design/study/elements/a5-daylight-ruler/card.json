@@ -34,6 +34,7 @@
  "measured": "잰 것: 판 1200×720px, 큰 글자 85px/75px/14px/720px, 색 rgb(255,255,2), color(display-p3 .99 .4 .02), 선택 화면 전환 0.2s ease-in-out. 내 실물은 끄는 중 크기 0.72~0.73, 놓고 약 0.75초 안에 멈춤(헤드리스 크로미움). 어림: 넘기는 중 원본 판 높이 약 519px(720의 72%), 눈금 줄 폭 약 192px 높이 18px. 원본의 크기 변화 곡선은 재지 못해 내가 정했다.",
  "shot": "shots/a-0650/rauno-1.jpg",
  "demo": "demo.html",
+ "make": null,
  "by": "A팀 오퍼스3",
  "rebuild": null
 }
