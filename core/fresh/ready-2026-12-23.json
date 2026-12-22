@@ -3,7 +3,7 @@
  "us_date": "2026-12-22",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-23 08:44 KST",
+ "made": "2026-12-23 08:45 KST",
  "items": [
   {
    "id": "tg",
@@ -60,8 +60,7 @@
    "at": "09:54",
    "retry": "chart-daily",
    "sev": "high",
-   "used_by": "bridge",
-   "retried": "08:44"
+   "used_by": "bridge"
   },
   {
    "id": "picker_all",
@@ -72,8 +71,7 @@
    "at": null,
    "retry": "chart-daily",
    "sev": "mid",
-   "used_by": "picker 화면",
-   "retried": "08:44"
+   "used_by": "picker 화면"
   },
   {
    "id": "pool",
@@ -124,13 +122,12 @@
    "id": "grok_x",
    "app": "그록 X 반응(브리프 시장 반응 후보)",
    "need_by": "06:45",
-   "status": "missing",
-   "detail": "확인 파일 없음 — grok-x-pull이 안 돌았거나 실패",
+   "status": "bad",
+   "detail": "[그록X] 20261223 없음 (06:40까지)",
    "at": null,
    "retry": "grok-x-pull",
    "sev": "low",
-   "used_by": "brief",
-   "retried": "08:44"
+   "used_by": "brief"
   },
   {
    "id": "research",
@@ -232,6 +229,39 @@
    "used_by": "wind",
    "no_rev": true,
    "table_only": true
+  },
+  {
+   "id": "brief_lens",
+   "app": "석스 브리프 Lens",
+   "need_by": "07:15",
+   "status": "ok",
+   "detail": "lens/latest.json 2026-12-23",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "report_card",
+   "app": "리포트 카드(어제 고른 것)",
+   "need_by": "07:15",
+   "status": "ok",
+   "detail": "2026-12-22 고름 1편 · 카드 안 된 것 0편",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "brief_pub",
+   "app": "석스 브리프 발행",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "hub.json 2026-12-23 제12호",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
   }
  ],
  "runs": [
@@ -244,6 +274,11 @@
    "at": "08:44",
    "mode": "retry",
    "summary": "late 1 · missing 4 · ok 15"
+  },
+  {
+   "at": "08:45",
+   "mode": "audit",
+   "summary": "bad 1 · late 1 · missing 3 · ok 18"
   }
  ],
  "retried": [
@@ -251,5 +286,6 @@
   "grok-x-pull",
   "nd-telegram"
  ],
- "summary": "late 1 · missing 4 · ok 15"
+ "summary": "bad 1 · late 1 · missing 3 · ok 18",
+ "letter": "core/signal/hq/inbox/20261223-0845-아침점검.md"
 }
