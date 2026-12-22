@@ -102,7 +102,7 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-22T05:16:13+09:00",
+  "at": "2026-12-22T13:01:47+09:00",
   "blogs": {
    "doctordk": {
     "bodies": 0,
@@ -139,18 +139,18 @@
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-22T00:10:00+09:00",
+    "last_post": "2026-12-22T11:00:00+09:00",
     "new": 1,
     "nick": "메르",
     "stale": false
    },
    "ssh_fedinsight": {
-    "bodies": 1,
+    "bodies": 0,
     "channel": "매크로 비욘드(성상현)",
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-21T21:52:56+09:00",
-    "new": 1,
+    "new": 0,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
@@ -166,9 +166,9 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 2,
+  "events_added": 1,
   "fail_streak": 0,
-  "last_ok": "2026-12-22T05:16:13+09:00",
+  "last_ok": "2026-12-22T13:01:47+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
