@@ -1299,7 +1299,9 @@
    }
   },  {
    "name": "evo-daily",
-   "lane": "signal",
+   "lane": "quick",
+   "priority": 6,
+   "nice": 10,
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "where_why": "키 없음·표준 라이브러리 · 공개된 앱 자료와 서버 시세 풀만 읽음",
