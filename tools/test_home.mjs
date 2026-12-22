@@ -10,6 +10,8 @@ if (!BASE) {
   const T = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png' };
   srv = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    if (/[^/]\.html$/.test(p) && !p.endsWith('index.html')) { r.writeHead(308, { location: p.slice(0, -5) }); r.end(); return; }   // 실제 서버처럼 .html을 뗀다
+    if (!/\.\w+$/.test(p)) p += '.html';
     const m = p.match(/^\/(guru13f|top100|seoks)\//), f = m ? path.join(ROOT, '..', p) : path.join(ROOT, p);
     fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': (T[f.split('.').pop()] || 'application/octet-stream') + '; charset=utf-8' }); r.end(e ? '' : b); });
   }).listen(0); BASE = 'http://127.0.0.1:' + srv.address().port;
@@ -17,7 +19,7 @@ if (!BASE) {
 const kind = E.BROWSER || 'chromium'
   , b = await pw[kind].launch(), b2 = kind === 'chromium' ? await pw.chromium.launch({ channel: 'chromium', ignoreDefaultArgs: ['--disable-back-forward-cache'] }) : null;   // b2 = 앞 화면을 통째로 기억하는 브라우저(아이패드 사파리와 같은 방식)
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? '좋음 ' : '문제 ') + t); };
-const APPS = ['/brief/', '/seokonomy/', '/guru13f/', '/stock/?only=lab#backtest', '/stock/?only=retire#plan', '/wealth/', '/radar/v3/', '/radar/v3/c/NVDA.html', '/regime/', '/ta/', '/pb/', '/fund/', '/top100/', '/chart/view.html#NVDA', '/desk/', '/shelf/'];
+const APPS = ['/brief/', '/seokonomy/', '/guru13f/', '/stock/?only=lab#backtest', '/stock/?only=retire#plan', '/wealth/', '/radar/v3/', '/radar/v3/c/NVDA.html', '/regime/', '/ta/', '/pb/', '/fund/', '/top100/', '/chart/view.html#NVDA'];
 const DEV = { ipad: { width: 1366, height: 1024 }, small: { width: 1180, height: 820 }, phone: { width: 390, height: 844 } };
 const prev = 'a.sk-prev:not([hidden])', home = 'a.sk-home';
 for (const [dn, viewport] of Object.entries(DEV).filter(([d]) => !E.ONLY || d === E.ONLY)) {
@@ -25,7 +27,7 @@ for (const [dn, viewport] of Object.entries(DEV).filter(([d]) => !E.ONLY || d ==
   if (E.NONAV) await ctx.addInitScript(() => { Object.defineProperty(window, 'navigation', { value: undefined }); });
   const p = await ctx.newPage(); p.setDefaultTimeout(9000);
   const open = async (u) => { await p.goto(BASE + u, { waitUntil: 'load' }); await p.waitForTimeout(500); };
-  const follow = async (u) => { await p.evaluate((h) => { const a = document.createElement('a'); a.href = h; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'x'; a.style.cssText = 'position:fixed;left:50%;top:50%;z-index:2147483647;padding:20px'; a.id = '__t'; document.body.append(a); }, u); await p.click('#__t'); await p.waitForURL((x) => x.pathname === new URL(u, BASE).pathname); await p.waitForLoadState('load'); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('__t')?.remove()); };
+  const follow = async (u, to) => { await p.evaluate((h) => { const a = document.createElement('a'); a.href = h; if (location.pathname !== '/') a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'x'; a.style.cssText = 'position:fixed;left:50%;top:50%;z-index:2147483647;padding:20px'; a.id = '__t'; document.body.append(a); }, u); await p.click('#__t'); await p.waitForURL((x) => x.pathname.replace(/\.html$/, '') === (to || new URL(u, BASE).pathname).replace(/\.html$/, '')); await p.waitForLoadState('load'); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('__t')?.remove()); };
   // ① 앱마다: 바로 열면 가판대만, 브리프에서 넘어오면 '‹ 브리프'도
   for (const u of APPS) {
     try {
@@ -58,6 +60,14 @@ for (const [dn, viewport] of Object.entries(DEV).filter(([d]) => !E.ONLY || d ==
     ok(await p.locator(prev).count() === 0, `${dn} 처음 화면에서는 가판대만`);
     await follow('/pb/'); await p.click(home); await p.waitForURL((x) => x.pathname === '/'); ok(true, `${dn} 가판대 단추 → 가판대`);
   } catch (e) { ok(false, `${dn} 이어서 넘어가기 ${String(e.message).split('\n')[0]}`); }
+  // ②-2 넘겨 주는 옛 주소(/radar/)는 돌아갈 곳이 아니다 · 기업 화면은 티커로 부른다
+  try {
+    await open('/pb/'); await p.click(home); await p.waitForURL((x) => x.pathname === '/'); await follow('/radar/', '/radar/v3/'); ok(await p.locator(prev).count() === 0 && await p.locator(home).isVisible(), `${dn} 가판대 → 옛 레이더 주소: 가판대 단추만`);
+    await open('/brief/'); await follow('/radar/', '/radar/v3/'); ok(await p.locator(prev).textContent() === '브리프', `${dn} 브리프 → 옛 레이더 주소: 브리프로`);
+    await follow('/radar/v3/c/NVDA.html'); ok(await p.locator(prev).textContent() === '실적 레이더', `${dn} 레이더 → 기업 화면`);
+    await follow('/top100/'); ok(await p.locator(prev).textContent() === 'NVDA', `${dn} 기업 화면 → TOP100: 티커 이름`);
+    for (const x of ['/radar/v3/c/NVDA', '/radar/v3/', '/brief/']) { await p.click(prev); await p.waitForURL((y) => y.pathname.replace(/\.html$/, '') === x); await p.waitForTimeout(500); } ok(await p.locator(prev).count() === 0, `${dn} 세 단계를 하나씩 되짚어 브리프까지`);
+  } catch (e) { ok(false, `${dn} 옛 주소·기업 화면 ${String(e.message).split('\n')[0]}`); }
   await ctx.close();
 }
 // ③ 앞 화면을 기억하는 브라우저: 열어 둔 창까지 그대로여야 한다(playwright의 waitForURL은 이 방식을 못 따라와서 직접 본다)

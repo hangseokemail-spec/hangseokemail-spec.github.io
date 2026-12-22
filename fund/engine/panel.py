@@ -7,7 +7,7 @@
 - 주식 수는 공시일 뒤에 일어난 액면분할을 곱해 오늘 기준으로 맞춘다(주가도 오늘 기준 분할 반영).
 - 4분기는 연간에서 앞 세 분기를 뺀다. 만들 수 없으면 None — 0으로 채우지 않는다.
 """
-import gzip, json, datetime as dt, bisect, statistics as st
+import gzip, json, datetime as dt, bisect, statistics as st, functools
 
 D = dt.date.fromisoformat
 REV = ['RevenueFromContractWithCustomerExcludingAssessedTax', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'Revenues', 'SalesRevenueNet', 'SalesRevenueGoodsNet']
@@ -27,6 +27,7 @@ def load(p):
     with gzip.open(p, 'rt', encoding='utf-8') as f: return json.load(f)
 
 
+@functools.lru_cache(65536)   # 같은 분기 끝날끼리 수십만 번 되풀이해 묻는다
 def _days(a, b): return (D(b) - D(a)).days
 
 
