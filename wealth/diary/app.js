@@ -1,60 +1,23 @@
 {
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)], main = $('#main'), dlg = $('#dlg');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const keep = {get(k, d) { try { return JSON.parse(localStorage.getItem('diary.' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('diary.' + k, JSON.stringify(v)) } catch {} }};
 const SIDE = {buy: '샀어요', sell: '팔았어요', skip: '안 샀어요', keep: '안 팔았어요'};
 const TAG = {earn: '실적', value: '값', chart: '차트', macro: '시장', news: '소식', size: '비중', gut: '느낌', heard: '남의 말'};
 const WORD = {buy: '사세요', wait: '기다리세요', avoid: '사지 마세요', hold: '들고 가세요', trim: '줄이세요', sell: '파세요'};
 const APPS = [['total', '종합'], ['fund', '펀더멘털'], ['chart', '차트'], ['macro', '매크로']];
 const DEMO = new URLSearchParams(location.search).has('demo'), wide = matchMedia('(min-width:900px)');
-const pp = v => (v > 0 ? '+' : v < 0 ? '−' : '') + (Math.abs(v) * 100).toFixed(1) + '%p';
+const pp = (v, d = 1) => { const a = (Math.abs(v) * 100).toFixed(d); return (+a ? v > 0 ? '+' : '−' : '') + a + '%p' };
 const kst = s => new Date(Date.parse(s) + 324e5), day = s => { const d = s.length > 10 ? kst(s) : new Date(s + 'T00:00Z'); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일` };
-let V, U = [], names = new Map(), sel = null, H = '20', list = false;
+const store = Diary({demo: DEMO && 'demo.json'});
+let V, sel = null, H = '20', list = false;
 
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200) };
 const fit = el => window.TextFit?.run?.(el);
 
-/* ── 서버 ── */
-class Locked extends Error {}
-const call = async (url, body) => {
-  const r = await fetch(url, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401) throw new Locked(j.error);
-  if (!r.ok) throw Object.assign(new Error(j.error || '서버가 답하지 않습니다'), {said: r.status === 400});
-  return j;
-};
-const send = async body => { if (DEMO) { toast('표본에서는 저장하지 않습니다'); return false } V = (await call('/api/wealth/book', {op: 'diary', ...body})).diary; return true };
-const flush = async () => {                                 // 신호가 없을 때 적은 것. 이름표가 같아 두 번 가도 한 번만 남는다
-  for (const b of keep.get('out', [])) {
-    try { await send(b) } catch (e) { if (e instanceof Locked || !e.said) return; toast(`적지 못했습니다. ${e.message}`) }
-    keep.set('out', keep.get('out', []).filter(x => x.id !== b.id));
-  }
-};
-
-/* ── 한 줄 읽기: 규칙은 서버가 준 것을 그대로 쓴다(core/wealth/diary.py) ── */
-const rx = (s, f = '') => new RegExp(s, f);
-const readSide = t => rx(V.rx.ask).test(t) && !/[살팔]까 ?하다/.test(t) ? null : /팔까 ?하다/.test(t) ? 'keep' : (V.rx.side.find(([, s]) => rx(s).test(t)) || [])[0] || null;
-const readTags = t => Object.keys(V.rx.tag).filter(k => rx(V.rx.tag[k], 'i').test(t));
-const readStop = t => (t.match(rx(V.rx.stop)) || [''])[0].trim();
-const flat = s => String(s).toLowerCase().replace(/\s+/g, '');
-const readTicker = t => {                                   // 가장 먼저 나온 종목. 까닭에 나온 다른 회사는 뒤에 온다
-  const low = ' ' + t.toLowerCase() + ' '; let best = null;
-  for (const u of U) for (const n of u.keys) {
-    let i = low.indexOf(n); if (i < 1) continue;
-    const a = low[i - 1], z = low.slice(i + n.length), latin = /^[a-z.\-]+$/.test(n);
-    if (/[가-힣a-z0-9]/.test(a) || !(latin ? /^[^a-z0-9]/ : /^(?:은|는|이|가|을|를|도|만|주식|주)?[^가-힣a-z0-9]/).test(z)) continue;
-    if (latin && n.length < 3 && !t.includes(n.toUpperCase())) continue;
-    if (!best || i < best.i || (i === best.i && n.length > best.n)) best = {i, n: n.length, u};
-  }
-  return best?.u || null;
-};
-const search = s => { s = flat(s); if (!s) return []; const rank = u => { const t = u.t.toLowerCase(), n = flat(u.n); return t === s || n === s ? 0 : n.startsWith(s) ? 1 : t.startsWith(s) ? 2 : u.keys.some(k => flat(k).includes(s)) ? 3 : 9 }; return U.map(u => [rank(u), u]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].n.length - b[1].n.length).slice(0, 5).map(x => x[1]) };
-const loadNames = async () => {
-  if (V.names) U = Object.entries(V.names).map(([t, n]) => ({t, n, keys: [n.toLowerCase(), t.toLowerCase()]}));
-  else try { U = (await (await fetch('/stock/data/universe.json')).json()).items.filter(x => x.t === 'stock' || x.t === 'etf').map(x => ({t: x.y, n: x.n, keys: [x.n, x.y, ...(x.al || [])].map(k => k.toLowerCase()).filter(k => k.length > 1)})) } catch { U = [] }
-  names = new Map(U.map(u => [u.t, u.n]));
-};
-const nameOf = t => names.get(t) || t;
+/* ── 자료는 diary.js가 맡는다 ── */
+const {Locked, name: nameOf, readSide, readTags, readStop, readTicker, search} = store;
+const send = async body => { const ok = await store.send(body); if (!ok) toast('표본에서는 저장하지 않습니다'); V = store.view; return ok };
+const flush = async () => { const n = await store.flush(e => toast(`적지 못했습니다. ${e.message}`)); V = store.view; return n };
 
 /* ── 쪽 넘김 ── */
 let eye;
@@ -72,7 +35,7 @@ const pages = (box, items, h) => {
 
 /* ── 적기 ── */
 const fresh = () => ({line: '', u: null, side: null, tags: null, stop: '', on: '', ref: null, id: null});
-let D = (!DEMO && keep.get('draft', null)) || fresh(), own = {};       // own: 손으로 고른 칸은 글이 바뀌어도 그대로 둔다
+let D = store.draft.get() || fresh(), own = {};       // own: 손으로 고른 칸은 글이 바뀌어도 그대로 둔다
 const status = n => {
   const s = n.s || {}, r = s['60'] || s['20'];
   if (r) return `<b>${pp(r.ex)}</b>${s['60'] ? 60 : 20}일 뒤`;
@@ -88,10 +51,10 @@ const drawWrite = () => {
     <div class="f"><b>까닭</b><div class="chips">${Object.entries(TAG).map(([k, l]) => `<button type="button" data-tag="${k}">${l}</button>`).join('')}</div></div>
     <div class="f"><label for="stop">조건</label><input id="stop" class="t" maxlength="160" autocomplete="off" placeholder="틀렸다고 볼 조건. 예: 매출이 꺾이면 판다"></div>
     <div class="f"><b>언제</b><div class="when chips"><button type="button" data-on="">지금</button><button type="button" data-on="last">지난 장</button><input type="date" id="on" aria-label="날짜 고르기"></div></div>
-    <button class="go" type="submit">적기</button><div class="phone"><button type="button" id="toList">적어 둔 판단 ${V.notes.length}건${V.fills.length ? `, 까닭 없는 거래 ${V.fills.length}건` : ''}</button></div></form></section>
+    <button class="go" type="submit">일기에 적기</button><div class="phone"><button type="button" id="toList">적어 둔 판단 ${V.notes.length}건${V.fills.length ? `, 까닭 없는 거래 ${V.fills.length}건` : ''}</button></div></form></section>
   <section class="body"><div class="phone" style="margin-bottom:12px"><button type="button" id="toPen">새로 적기</button></div>
     ${V.fills.length ? `<div class="wait"><h2>까닭을 기다리는 거래 ${V.fills.length}건</h2><ul>${V.fills.slice(0, wide.matches ? 4 : 2).map((f, i) => `<li class="${f.side}"><button type="button" data-fill="${i}"><b>${esc(nameOf(f.ticker))}</b><small>${day(f.on)}에 ${SIDE[f.side]}</small></button><button type="button" class="x" data-pass="${i}" aria-label="${esc(nameOf(f.ticker))} 거래는 적지 않기">×</button></li>`).join('')}</ul></div>` : ''}
-    <div class="log"><h2>적어 둔 판단 ${V.notes.length}건</h2><div class="fill">${V.notes.length ? '' : `<p class="none"><b>첫 판단을 기다립니다</b>사고판 것도, 참고 넘긴 것도 한 줄이면 됩니다. 20거래일이 지나면 채점합니다. <a href="?demo#grade">쌓이면 이렇게 보입니다</a></p>`}</div></div></section></div>`;
+    <div class="log"><h2>적어 둔 판단 ${V.notes.length}건</h2><div class="fill">${V.notes.length ? '' : `<p class="none"><b>첫 판단을 기다립니다</b>사고판 것도, 참고 넘긴 것도 한 줄이면 됩니다. 한 달쯤 뒤에 그 판단이 어땠는지 알려 드립니다. <a href="?demo#grade">쌓이면 이렇게 보입니다</a></p>`}</div></div></section></div>`;
   if (V.notes.length) pages($('.fill'), V.notes.map(row), wide.matches ? 76 : 66);
   const L = $('#line'), T = $('#tk'), S = $('#stop'), O = $('#on'), hits = $('#hits'); let found = [], at = 0;
   const t0 = new Date(Date.now() + 324e5); O.max = t0.toISOString().slice(0, 10); O.min = new Date(t0 - 30 * 864e5).toISOString().slice(0, 10);
@@ -102,8 +65,8 @@ const drawWrite = () => {
     $$('[data-side]').forEach(b => b.setAttribute('aria-pressed', b.dataset.side === D.side));
     $$('[data-tag]').forEach(b => b.setAttribute('aria-pressed', (D.tags || []).includes(b.dataset.tag)));
     $$('[data-on]').forEach(b => b.setAttribute('aria-pressed', b.dataset.on === D.on)); O.value = /^\d/.test(D.on) ? D.on : '';
-    const g = $('.go'), no = !D.u ? '종목을 알려 주세요' : !D.side ? '한 일을 골라 주세요' : ''; g.disabled = !!no; g.textContent = no || (D.id ? '고쳐 적기' : '적기');
-    if (!DEMO) keep.set('draft', D);
+    const g = $('.go'), no = !D.u ? '종목을 알려 주세요' : !D.side ? '한 일을 골라 주세요' : ''; g.disabled = !!no; g.textContent = no || (D.id ? '고쳐 적기' : '일기에 적기');
+    store.draft.set(D);
   };
   L.oninput = () => { D.line = L.value; const t = D.line; if (!own.u) D.u = readTicker(t); if (!own.side) D.side = readSide(t); if (!own.tags) D.tags = readTags(t); if (!own.stop) D.stop = readStop(t); paint() };
   L.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!$('.go').disabled) $('.pen').requestSubmit() } };
@@ -122,10 +85,10 @@ const drawWrite = () => {
   $('#toList').onclick = () => { list = true; drawWrite() }; $('#toPen').onclick = () => { list = false; drawWrite(); $('#line').focus() };
   $('.pen').onsubmit = async e => {
     e.preventDefault(); $('.go').disabled = true;
-    const b = {act: D.id ? 'edit' : 'add', id: D.id || [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''), side: D.side, ticker: D.u.t, name: D.u.n, line: D.line, tags: D.tags || [], stop: D.stop, on: D.on || undefined, ref: D.ref || undefined}, who = D.u.n;
+    const b = {act: D.id ? 'edit' : 'add', id: D.id || store.newId(), side: D.side, ticker: D.u.t, name: D.u.n, line: D.line, tags: D.tags || [], stop: D.stop, on: D.on || undefined, ref: D.ref || undefined}, who = D.u.n;
     try { if (!await send(b)) return paint() }
-    catch (x) { if (x instanceof Locked || x.said) { fail(x); return paint() } if (D.id) { toast('신호가 없어 고치지 못했습니다'); return paint() } keep.set('out', [...keep.get('out', []), b]); toast('신호가 없어 이 기기에 두었습니다. 연결되면 보냅니다'); D = fresh(); own = {}; return drawWrite() }
-    D = fresh(); own = {}; keep.set('draft', D); drawWrite(); toast(`${who}, 적었습니다`);
+    catch (x) { if (x instanceof Locked || x.said) { fail(x); return paint() } if (D.id) { toast('신호가 없어 고치지 못했습니다'); return paint() } store.later(b); toast('신호가 없어 이 기기에 두었습니다. 연결되면 보냅니다'); D = fresh(); own = {}; return drawWrite() }
+    D = fresh(); own = {}; store.draft.set(D); drawWrite(); toast(`${who}, 적었습니다`);
   };
   if (D.id || D.ref) own = {u: true, side: true, ...own};
   paint();
@@ -165,12 +128,13 @@ const drawGrade = () => {
   const done = V.notes.filter(n => n.s?.[H]);
   if (!done.length) {
     const next = V.notes.map(n => n.s?.days || 0).sort((a, b) => b - a)[0];
-    main.innerHTML = `<div class="two one-col" style="grid-template-columns:1fr">${`<p class="none"><b>아직 ${H}거래일이 지난 판단이 없습니다</b>${V.notes.length && H === '20' ? `가장 오래된 기록이 ${next || 0}일째입니다. ` : ''}${H === '60' ? '<a href="#grade" id="b20">20거래일 채점 보기</a>' : '<a href="?demo#grade">쌓이면 이렇게 보입니다</a>'}</p>`}</div>`;
+    main.innerHTML = `<div class="two one-col" style="grid-template-columns:1fr">${`<p class="none"><b>아직 ${H}거래일이 지난 판단이 없습니다</b>${H === '20' ? V.notes.length ? `가장 오래된 기록이 ${next || 0}일째라 첫 채점은 ${20 - (next || 0)}거래일 뒤에 나옵니다. ` : '첫 판단을 적으면 한 달쯤 뒤에 채점이 나옵니다. ' : ''}${H === '60' ? '<a href="#grade" id="b20">20거래일 채점 보기</a>' : '<a href="?demo#grade">쌓이면 이렇게 보입니다</a>'}</p>`}</div>`;
     $('#b20')?.addEventListener('click', e => { e.preventDefault(); H = '20'; drawGrade() }); return;
   }
   if (!done.some(n => n.id === sel)) sel = done[0].id;
+  const dim = done.filter(n => Math.abs(n.s[H].z) < 1).length;
   const c = (g, f) => done.filter(n => n.good === g && f(n.s[H].z)).length, part = g => `<div><b>${g ? '갖춘 판단' : '덜 갖춘 판단'} ${done.filter(n => n.good === g).length}건</b><ul>${[['좋음', z => z >= 1], ['가릴 수 없음', z => Math.abs(z) < 1], ['나쁨', z => z <= -1]].map(([t, f]) => `<li>${t} <strong>${c(g, f)}</strong></li>`).join('')}</ul></div>`;
-  main.innerHTML = `<div class="two grade"><section class="side">${demoBar()}<div class="head"><h2>판단과 결과를 나눠 봅니다</h2><div class="tog" role="group" aria-label="기간">${['20', '60'].map(h => `<button type="button" data-h="${h}" aria-pressed="${h === H}">${h}거래일 뒤</button>`).join('')}</div></div><div class="plot"></div><div class="cnt">${part(false)}${part(true)}</div></section><section class="body"></section></div>`;
+  main.innerHTML = `<div class="two grade"><section class="side">${demoBar()}<div class="head"><h2>${dim ? `${done.length}건 중 ${dim}건은 운과 못 가립니다` : `${done.length}건 모두 운의 폭을 벗어났습니다`}</h2><div class="tog" role="group" aria-label="기간">${['20', '60'].map(h => `<button type="button" data-h="${h}" aria-pressed="${h === H}">${h}거래일 뒤</button>`).join('')}</div></div><div class="plot"></div><div class="cnt">${part(false)}${part(true)}</div></section><section class="body"></section></div>`;
   $$('[data-h]').forEach(b => b.onclick = () => { H = b.dataset.h; drawGrade() });
   const box = $('.plot'), pane = $('.body');
   const pickOne = (id, tap) => { sel = id; $$('.dot', box).forEach(d => d.setAttribute('aria-pressed', d.dataset.id === id)); if (wide.matches) { const n = V.notes.find(n => n.id === id); pane.innerHTML = one(n); wire(pane, n); fit(pane) } else if (tap) openOne(id) };
@@ -185,16 +149,16 @@ const drawGrade = () => {
 
 /* ── 습관 ── */
 const drawHabit = () => {
-  const known = V.habits.filter(h => h.say).length, ready = V.habits.filter(h => h.lo != null).length;
+  const known = V.habits.filter(h => h.say), ready = V.habits.filter(h => h.lo != null).length;
   const top = Math.max(.02, ...V.habits.filter(h => h.lo != null).flatMap(h => [-h.lo, h.hi])) * 1.12, x = v => 50 + v / top * 50;      // 여섯 줄이 같은 눈금을 쓴다
   const cell = h => {
     const more = Math.max(0, h.need - h.n), wk = Math.max(0, h.need_weeks - h.weeks), on = h.lo != null;
     const say = h.say ? h.say + '.' : on ? '아직 습관이라고 할 만큼 뚜렷하지 않습니다.' : more ? `${h.pair ? '적은 쪽과 안 적은 쪽 저마다 ' : ''}${more}건 더 모이면 말씀드립니다.` : `${wk}주 더 지나면 말씀드립니다.`;
     return `<li class="${h.say ? 'on' : ''}"><div><h2>${h.ask}</h2><p class="say">${say}</p></div>${on
-      ? `<span class="iv" role="img" aria-label="있을 법한 범위 ${pp(h.lo)}에서 ${pp(h.hi)}"><i style="left:${x(h.lo)}%;width:${x(h.hi) - x(h.lo)}%"></i><s style="left:${x(h.mean)}%"></s></span><p class="big">${pp(h.mean)}<small>${h.n}건</small></p>`
+      ? `<span class="iv" role="img" aria-label="있을 법한 범위 ${pp(h.lo)}에서 ${pp(h.hi)}"><i style="left:${x(h.lo)}%;width:${x(h.hi) - x(h.lo)}%"></i><s style="left:${x(h.mean)}%"></s></span><p class="big">${pp(h.mean, 0)}<small>${h.n}건</small></p>`
       : `<span class="pg"><i style="width:${Math.min(100, (more ? h.n / h.need : h.weeks / h.need_weeks) * 100)}%"></i></span><p class="big wait2">${more ? `${h.n} / ${h.need}건` : `${h.weeks} / ${h.need_weeks}주`}</p>`}</li>`;
   };
-  main.innerHTML = `<section class="habit">${demoBar()}<div><h2 class="t">${known ? `뚜렷한 습관이 ${['', '한', '두', '세', '네', '다섯', '여섯'][known]} 가지 보입니다` : ready ? '아직 뚜렷한 습관은 없습니다' : '습관을 말하기에는 아직 기록이 적습니다'}</h2><p class="lead soft">여섯 물음을 미리 정해 두고 20거래일 뒤 결과로만 답합니다. 물음마다 20건, 서로 다른 12주가 모이기 전에는 단정하지 않습니다.</p></div><div class="key" aria-hidden="true" ${ready ? '' : 'hidden'}><span>결과가 나빴음</span><span>결과가 좋았음</span></div><ul class="six">${V.habits.map(cell).join('')}</ul></section>`;
+  main.innerHTML = `<section class="habit">${demoBar()}<div><h2 class="t">${known.length > 1 ? `뚜렷한 습관이 ${['두', '세', '네', '다섯', '여섯'][known.length - 2]} 가지 보입니다` : known.length ? known[0].say.split('. ').pop() : ready ? '아직 뚜렷한 습관은 없습니다' : '습관을 말하기에는 아직 이릅니다'}</h2><p class="lead soft">물음마다 채점한 기록이 20건, 서로 다른 12주가 모여야 답합니다. 그 전에는 우연을 습관으로 착각하기 쉽습니다.</p></div><div class="key" aria-hidden="true" ${ready ? '' : 'hidden'}><span>결과가 나빴음</span><span>결과가 좋았음</span></div><ul class="six">${V.habits.map(cell).join('')}</ul></section>`;
 };
 
 const demoBar = () => DEMO ? '<p class="demo"><span>모두 지어낸 표본입니다.</span><a href="/wealth/diary/">내 일기로</a></p>' : '';
@@ -208,7 +172,7 @@ $('#how').onclick = () => show(HOW);
 const fail = e => { if (e instanceof Locked) return lock(); toast(e.message) };
 const lock = () => {
   main.innerHTML = `<form class="lock"><h2>자산관리사와 같은 잠금입니다</h2><input type="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호"><button class="go">열기</button><p class="err" role="alert"></p><a href="?demo#grade">지어낸 표본 먼저 보기</a></form>`;
-  $('.lock').onsubmit = async e => { e.preventDefault(); const er = $('.err'); er.textContent = ''; try { await call('/api/radar/login', {pw: $('.lock input').value}); start() } catch (x) { er.textContent = x.message || '비밀번호가 다릅니다' } };
+  $('.lock').onsubmit = async e => { e.preventDefault(); const er = $('.err'); er.textContent = ''; try { await store.unlock($('.lock input').value); start() } catch (x) { er.textContent = x.message || '비밀번호가 다릅니다' } };
 };
 const draw = () => {
   if (!V) return; const v = ['write', 'grade', 'habit'].find(k => location.hash === '#' + k) || 'write';
@@ -216,12 +180,11 @@ const draw = () => {
   eye?.disconnect(); ({write: drawWrite, grade: drawGrade, habit: drawHabit})[v](); fit(main);
 };
 const start = async () => {
-  try { V = DEMO ? await (await fetch('demo.json')).json() : (await call('/api/wealth/diary')).diary }
+  try { await store.load(); V = store.view }
   catch (e) { if (e instanceof Locked) return lock(); main.innerHTML = '<p class="none"><b>일기를 불러오지 못했습니다</b>잠시 뒤 다시 열어 주세요.</p>'; return }
-  if (!DEMO) await flush();
-  await loadNames(); draw();
+  await flush(); draw();
 };
 if (DEMO) $$('nav a').forEach(a => a.href = '?demo' + a.hash);
-addEventListener('hashchange', draw); wide.addEventListener('change', draw); addEventListener('online', async () => { if (V && !DEMO && keep.get('out', []).length) { await flush(); draw() } });
+addEventListener('hashchange', draw); wide.addEventListener('change', draw); addEventListener('online', async () => { if (V && await flush()) draw() });
 start();
 }

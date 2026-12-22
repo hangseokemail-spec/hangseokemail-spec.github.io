@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""app.css나 app.js를 고친 뒤 돌린다. 주소에 내용 지문을 붙여 옛 파일과 새 화면이 섞이지 않게 한다. --check는 맞는지만 본다(틀리면 1)."""
+"""app.css, app.js, diary.js를 고친 뒤 돌린다. 주소에 내용 지문을 붙여 옛 파일과 새 화면이 섞이지 않게 한다. --check는 맞는지만 본다(틀리면 1)."""
 import hashlib
 import os
 import re
@@ -16,7 +16,7 @@ def mark(m):
 p = os.path.join(HERE, 'index.html')
 with open(p, encoding='utf-8') as f:
     old = f.read()
-new = re.sub(r'((?:src|href)=")(app\.css|app\.js)(?:\?v=\w+)?"', mark, old)
+new = re.sub(r'((?:src|href)=")(app\.css|app\.js|diary\.js)(?:\?v=\w+)?"', mark, old)
 if '--check' in sys.argv:
     sys.exit(old != new)
 with open(p, 'w', encoding='utf-8') as f:
