@@ -16,6 +16,7 @@ W = 60
 D = S.Data()
 EV = S.events(D)
 TV = S.touches(D)
+_touches = S.touches
 S.events, S.touches = (lambda d: EV), (lambda d: TV)
 LV, _lv = {}, S.levels
 S.levels = lambda a: LV[id(a)] if id(a) in LV else LV.setdefault(id(a), _lv(a))   # 종목마다 한 번만(D가 배열을 들고 있어 id가 안 겹침)
@@ -65,6 +66,8 @@ try:
     assert all(S.eff_level(*x)[2] == '숫자가 아닌 값' for x in ((r, nan, 94.0), (r, 0.0, 94.0), (r, 100.0, nan), ({**r, 'close': nan}, 100.0, 94.0), ({**r, 'level_raw': nan}, 100.0, 94.0)))
     old = {'level': 95.0, 'dist%': -5.0}
     assert S.eff_level(old, 100.0, 94.0) == (95.0, None, None) and abs(S.eff_level(old, 25.0, 23.0)[0] - 23.75) < 1e-9 and S.eff_level(old, 25.0, 23.75)[0] is None
+    for bad in ({**r, 'level_raw': None}, {**r, 'level_raw': '95'}, {**r, 'close': '100'}, {**r, 'close': True}, {**old, 'dist%': -100.0}, {**old, 'dist%': None}, {'dist%': -5.0}, {**old, 'level': '95'}):
+        assert S.eff_level(bad, 100.0, 94.0) == (None, None, '숫자가 아닌 값'), bad   # 12/22 가3 — 예외·0 나눗셈으로 채점 전체가 멈추던 것
     print('통과 분할·정정·숫자 아닌 값')
 
     # 가짜 종목 하나로 쉼 사슬: 1·6·11일째에 닿는 자료
@@ -81,18 +84,39 @@ try:
         shutil.rmtree(os.path.join(tmp, 'ledger'))
         os.makedirs(os.path.join(tmp, 'ledger'))
         for i, k in reg.items():
-            ln = {**key, 'date': F.dates[i].isoformat(), 'side': '내려와 닿음', 'level': 100.0, 'level_raw': 100.0 if k == '닿음' else 99.0, 'close': 103.0 if k == '모름' else 100.0, 'dist%': 0.0, 'p10': .5}
+            ln = {**key, 'date': F.dates[i].isoformat(), 'side': '아래' if k == '모르는 쪽' else '내려와 닿음', 'level': 100.0, 'level_raw': 100.0 if k in ('닿음', '모르는 쪽') else 99.0, 'close': 103.0 if k == '모름' else 100.0, 'dist%': 0.0, 'p10': .5}
             open(os.path.join(tmp, 'ledger', ln['date'] + '.jsonl'), 'w').write(json.dumps(ln) + '\n')
         S.touches = lambda d: raw
         c = S.score(F)
         ix = {d.isoformat(): j for j, d in enumerate(F.dates)}
-        assert c['보류'] == len(c['보류 줄'])
+        assert c['보류'] == len(c['보류 줄']) and c['보류 뒤 쉼만 이음'] == sum(x['쉼만 이음'] for x in c['보류 줄'])
+        play.kept = c['보류 뒤 쉼만 이음']
         return [ix[r['date']] for r in rows(os.path.join(tmp, 'scores.jsonl'))], [ix[r['date']] for r in c['보류 줄']]
     assert play({0: '닿음', 5: '닿음', 10: '닿음'}) == ([0, 10], [])
     assert play({0: '안 닿음', 10: '닿음'}) == ([], []), '1일은 등록부상 안 닿음 → 등록부 없는 6일이 받고 11일은 쉼'
-    assert play({0: '모름', 5: '닿음', 10: '닿음', 20: '닿음'}) == ([10, 20], [0]), '모르는 줄은 채점 안 하고, 다시 재서 닿음이면 쉼만 이음'
+    assert play({0: '모름', 5: '닿음', 10: '닿음', 20: '닿음'}) == ([10, 20], [0]) and play.kept == 1, '모르는 줄은 채점 안 하고, 다시 재서 닿음이면 쉼만 이음'
     assert play({0: '안 닿음', 3: '모름', 5: '닿음', 10: '닿음'}) == ([5], [3]), '다시 재서 안 닿은 보류 줄은 쉼에 영향 없음'
-    assert play({0: '닿음', 5: '모름', 10: '닿음'}) == ([0, 10], [5]), '쉼 안의 모르는 줄은 영향 없음'
+    assert play({0: '닿음', 5: '모름', 10: '닿음'}) == ([0, 10], [5]) and play.kept == 0, '쉼 안의 모르는 줄은 영향도 집계도 없음(전엔 1건으로 셈)'
+    assert play({0: '모르는 쪽', 10: '닿음'}) == ([10], [0]) and play.kept == 1, "모르는 side는 '위로 넘음'으로 채점하지 않고 보류"
     print('통과 쉼 사슬·보류')
+
+    # 종가 0·무한대는 닿음이 아님(12/22 가3)
+    class Z:
+        N = 260
+        dates = D.dates[-260:]
+        spy = np.full(260, 100.0)
+        breadth = np.full(260, 50.0)
+    lv = {'ATR1': ('down', np.full(260, 90.0)), '돌파20': ('up', np.full(260, 110.0))}
+    S.levels, keep = (lambda a: lv), S.levels
+    for v, want in ((0.0, []), (float('inf'), []), (-5.0, []), (80.0, [('ATR1', 229)]), (120.0, [('돌파20', 229)])):
+        a = np.full(260, 100.0)
+        a[230] = v
+        Z.px = {'T': a}
+        assert [(x['kind'], x['i']) for x in _touches(Z)] == want, v
+    lv['ATR1'][1][:] = 0.0
+    lv['돌파20'][1][:] = np.inf
+    assert _touches(Z) == []
+    S.levels = keep
+    print('통과 0·무한대 종가')
 finally:
     shutil.rmtree(tmp)

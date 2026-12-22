@@ -42,6 +42,7 @@ SPLITS = [x for k in (1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 50) for x in (k,
 KINDS = ['스윙저점', 'ATR1', 'ATR1.5', 'ATR2', '50일선', '200일선', '돌파20', '돌파50']
 COOL, H = 10, (5, 10, 20, 120)   # 120일은 12/20 B 실행기 더함(채점 칸만 — 트리거·p 규칙 그대로라 RULES_V 1 유지)
 SHRINK = 50
+SIDES = ('내려와 닿음', '위로 넘음')
 
 
 def load_px(t):
@@ -154,10 +155,13 @@ def touches(D):
         L = levels(a)
         s200 = sma(a, 200)
         first = int(np.where(~np.isnan(a))[0][0]) + 210   # 종목마다 상장 뒤 210거래일부터
+        good = np.isfinite(a) & (a > 0)
         for k, (side, lv) in L.items():
+            ok = np.zeros(len(a), bool)
+            ok[:-1] = good[:-1] & good[1:] & (np.isfinite(lv) & (lv > 0))[:-1]   # 종가 둘과 선이 모두 유한한 양수일 때만(0·무한대가 헛 닿음과 쉼을 만들지 않게, 12/22 가3)
             for i in range(max(210, first), D.N - 1):
                 x, y, l = a[i], a[i + 1], lv[i]
-                if np.isnan(l):
+                if not ok[i]:
                     continue
                 hit = (side == 'down' and x > l >= y) or (side == 'up' and x <= l < y)
                 if not hit:
@@ -305,7 +309,7 @@ def arm(D, day=None, force=False):
             if np.isnan(l) or (side == 'down' and not a[i] > l) or (side == 'up' and not a[i] <= l):
                 continue
             c = cell(k, a[i] > s200[i], D.breadth[i])
-            out.append({'v': RULES_V, 'date': D.dates[i].isoformat(), 'obs': D.dates[i].isoformat(), 'pub': D.pub, 'got': D.got, 'reg': REG_AT, 'sym': t, 'kind': k, 'side': '내려와 닿음' if side == 'down' else '위로 넘음',
+            out.append({'v': RULES_V, 'date': D.dates[i].isoformat(), 'obs': D.dates[i].isoformat(), 'pub': D.pub, 'got': D.got, 'reg': REG_AT, 'sym': t, 'kind': k, 'side': SIDES[side != 'down'],
                         'level': round(float(l), 2), 'level_raw': float(l), 'close': float(a[i]),
                         'beta': round(float(b), 4) if np.isfinite(b) else None, 'size': None if size is None else round(size, 4),
                         'dist%': round(float(l / a[i] - 1) * 100, 2), 'cell': c, 'p10': round(mdl.p(c), 3),
@@ -321,13 +325,19 @@ def arm(D, day=None, force=False):
     return p, len(out)
 
 
+def _num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and bool(np.isfinite(x))
+
+
 def eff_level(r, c, y):
     """등록 level을 지금 시세 단위로 → (level, 분할 비율 또는 None, 보류 까닭 또는 None).
     분할이 아닌 종가 변화(자료 정정)·어림 오차 안에서 갈리는 옛 줄·숫자가 아닌 값은 보류.
     시세 c는 분할만 과거로 고쳐지고 배당은 따로(dv)라, 등록일 종가가 달라지는 길은 분할과 자료 정정뿐."""
     old = r.get('close') is None
+    if not all(_num(x) for x in ([r.get('level'), r.get('dist%')] if old else [r['close']]) + [r.get('level_raw', r.get('level'))]) or (old and r['dist%'] <= -100):
+        return None, None, '숫자가 아닌 값'   # 거꾸로 어림하기 전에 — 글자·빈칸·−100%(0 나눗셈)에 채점 전체가 멈추지 않게(12/22 가3)
     c0 = r['level'] / (1 + r['dist%'] / 100) if old else r['close']   # 종가를 안 적던 옛 줄은 거꾸로 어림(오차 0.04% 안)
-    lv = r.get('level_raw', r['level'])
+    lv = r.get('level_raw', r.get('level'))
     if not all(np.isfinite(x) and x > 0 for x in (c, c0, lv, y)):
         return None, None, '숫자가 아닌 값'
     ratio, adj = c / c0, None
@@ -362,20 +372,25 @@ def score(D):
         a = D.px.get(r['sym'])
         if a is None or e >= D.N:
             continue
-        y, why, adj = a[e], None, None
+        y, why, adj, h0 = a[e], None, None, None
         if mine:
             lv, adj, why = eff_level(r, a[i], y)
+            if not why and r.get('side') not in SIDES:   # 모르는 쪽을 '위로 넘음'으로 치지 않음
+                why = f"모르는 side {r.get('side')!r}"
             if why:   # 채점하지 않되, 규칙으로 다시 재서 닿음이면 쉼은 건다(안 닿은 것으로 치면 뒤 닿음을 틀리게 받음)
                 hit = (r['date'], *key) in again
-                held.append({'sym': r['sym'], 'kind': r['kind'], 'date': r['date'], '까닭': why, '쉼만 이음': hit})
+                h0 = {'sym': r['sym'], 'kind': r['kind'], 'date': r['date'], '까닭': why, '쉼만 이음': False}   # 아래에서 쉼을 실제로 걸 때만 True
+                held.append(h0)
             else:
-                hit = y <= lv if r['side'] == '내려와 닿음' else y > lv
+                hit = y <= lv if r['side'] == SIDES[0] else y > lv
             if not hit:
                 continue
         if e - last.get(key, -999) < COOL:   # events()와 같은 비교 — 닿은 날부터 10번째 거래일에 다시 받음
             cooled += bool(mine and not why)
             continue
         last[key] = e
+        if h0:
+            h0['쉼만 이음'] = True
         if not mine or why:
             continue
         s = dict(r, fill=round(float(y), 4), touch=D.dates[e].isoformat(), score_v=SCORE_V)
