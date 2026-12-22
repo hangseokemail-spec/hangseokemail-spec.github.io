@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>흰 바탕에 얼굴 하나</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#fff}
+body{font-family:Pretendard,"Noto Sans KR",sans-serif;display:grid;place-items:center;color:#101014}
+.st{width:1366px;height:1024px;position:relative;overflow:hidden;background:#fff}
+.face{position:absolute;left:463px;top:250px;width:440px;height:400px;transition:transform .3s cubic-bezier(.2,.65,.35,1.5)}
+.eye{position:absolute;top:0;width:76px;height:76px;border-radius:50%;background:#0a0a0a;transition:transform .12s ease-out,height .1s}
+.eye.l{left:92px}.eye.r{right:92px}.eye.blink{height:10px;transform:translateY(33px)!important}
+.jaw{position:absolute;left:0;right:0;top:122px;height:250px;background:#0a0a0a;border-radius:26px 26px 150px 150px;padding:18px 20px 0;display:flex;gap:12px;transition:height .3s cubic-bezier(.2,.65,.35,1.5)}
+.k{flex:1;height:118px;border:0;border-radius:6px 6px 26px 26px;cursor:pointer;transform-origin:50% 0;transition:transform .3s cubic-bezier(.2,.65,.35,1.5),filter .2s}
+.k.hit{transform:scaleY(.72)}.k.on{filter:brightness(1.12)}
+.tongue{position:absolute;left:130px;right:130px;bottom:16px;height:64px;border-radius:90px 90px 60px 60px;background:#ff5a00}
+.open .jaw{height:290px}.open{transform:translateY(-10px)}
+.say{position:absolute;left:0;right:0;top:724px;text-align:center;font-size:34px;font-weight:800;letter-spacing:-.02em}
+.dots{position:absolute;left:0;right:0;top:790px;display:flex;justify-content:center;gap:14px}
+.dots i{width:16px;height:16px;border-radius:50%;border:3px solid #0a0a0a}.dots i.f{background:#0a0a0a}
+.note{position:absolute;left:40px;bottom:34px;width:520px;font-size:16px;line-height:1.6;color:#55504f;word-break:keep-all}
+.fake{position:absolute;right:32px;bottom:34px;font-size:14px;color:#8a8686}
+</style>
+<div class="st" id="st">
+ <div class="face" id="face"><span class="eye l"></span><span class="eye r"></span>
+  <div class="jaw" id="jaw"></div><span class="tongue"></span></div>
+ <div class="say" id="say">이빨을 눌러 보세요. 소리가 납니다</div>
+ <div class="dots" id="dots"></div>
+ <div class="note">글자도 단추도 없이 얼굴 하나가 화면의 32%를 차지합니다. 색은 이빨 다섯 개와 혀에만 있고 나머지는 흰색과 검정뿐입니다. 눈은 손가락을 따라오고 3~5초마다 깜박입니다.</div>
+ <div class="fake">지어낸 예</div>
+</div>
+<script>
+const C=['#ffe100','#00aaff','#08c808','#ff99c3','#8a5cf0'],F=[262,330,392,494,587],hit=new Set();let AC;
+function tone(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(AC.destination);o.start();o.stop(t+.36)}catch(e){}}
+const jaw=document.getElementById('jaw'),dots=document.getElementById('dots'),face=document.getElementById('face');
+C.forEach((c,i)=>{const b=document.createElement('button');b.className='k';b.style.background=c;b.setAttribute('aria-label','이빨 '+(i+1));
+ b.onclick=()=>{tone(F[i]);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120);b.classList.add('on');hit.add(i);draw()};jaw.appendChild(b);
+ dots.appendChild(document.createElement('i'))});
+function draw(){[...dots.children].forEach((d,i)=>d.classList.toggle('f',hit.has(i)));
+ if(hit.size==5){face.classList.add('open');say.textContent='다 눌렀다. 놀자';setTimeout(()=>F.forEach((f,i)=>setTimeout(()=>tone(f*2),i*90)),150);
+  setTimeout(()=>{hit.clear();face.classList.remove('open');document.querySelectorAll('.k').forEach(k=>k.classList.remove('on'));say.textContent='이빨을 눌러 보세요. 소리가 납니다';draw()},2600)}
+ else if(hit.size) say.textContent='남은 이빨 '+(5-hit.size)+'개'}
+const eyes=[...document.querySelectorAll('.eye')];
+document.getElementById('st').onpointermove=e=>{const r=face.getBoundingClientRect(),dx=e.clientX-(r.left+220),dy=e.clientY-(r.top+38),m=Math.hypot(dx,dy)||1,k=Math.min(14,m/20);
+ eyes.forEach(y=>y.style.transform='translate('+dx/m*k+'px,'+dy/m*k+'px)')};
+(function bl(){setTimeout(()=>{eyes.forEach(y=>y.classList.add('blink'));setTimeout(()=>eyes.forEach(y=>y.classList.remove('blink')),130);bl()},3000+Math.random()*2000)})();
+</script>
