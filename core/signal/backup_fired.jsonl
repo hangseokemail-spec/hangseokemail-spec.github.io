@@ -267,3 +267,4 @@
 {"rel": "core/signal/hq/inbox/20261222-1915-brief-지메일카드-무게0-오탐.md", "at": "2026-12-22T22:49:21+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261222-1924-finance-apps-석스콜-이름.md", "at": "2026-12-22T22:49:21+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261222-1925-hq-문제-nova공용키1-400.md", "at": "2026-12-22T22:49:21+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261222-2250-b-결과.md", "at": "2026-12-22T22:54:53+09:00", "app": "hq", "status": "fired", "http": 200}
