@@ -1017,7 +1017,7 @@ function openSettings(){
       <label class="sr" for="aiModel">모델</label>
       <select id="aiModel">${AI_MODELS.map(m => `<option value="${m.id}"${m.id === aiModel() ? " selected" : ""}>${esc(m.name)} — ${esc(m.note)}</option>`).join("")}</select>
       <div class="rate__actions"><button class="pill" type="button" id="saveAi">저장하기</button><button class="pill pill--ghost" type="button" id="testAi">연결 확인</button>${aiKey() ? `<button class="pill pill--ghost" type="button" id="delAi">예전 키 지우기</button>` : ""}</div>
-      <p class="sync-state" id="aiState">${aiKey() ? `예전에 넣어 둔 키(끝자리 ${esc(aiKey().slice(-4))})는 서버 길이 안 될 때만 써요.` : ""}</p>
+      <p class="sync-state" id="aiState">${aiKey() ? `예전에 넣어 둔 키(끝자리 ${esc(aiKey().slice(-4))})는 이제 쓰지 않아요. 지워도 돼요.` : ""}</p>
     </section>
     <section><h3>기록 내려받기</h3><p>별점, 감상평, 보관함 상태를 파일로 저장해 둘 수 있어요.</p><div class="rate__actions"><button class="pill pill--ghost" type="button" id="exportState">파일로 받기</button></div></section>
     <section><h3>계정</h3><p>${OWNER ? "석스님으로 들어와 있어요. 별점은 석스님 서가와 로그인 없이 보는 사람의 서가에 쓰여요." : MEMBER ? `${esc(ME.id)}님으로 들어와 있어요. 별점과 첫 질문 답은 ${esc(ME.id)}님 서가에만 쓰여요.` : "로그인하면 처음 질문 몇 개로 내 취향 서가를 만들 수 있어요."}</p><div class="rate__actions">${canRate() ? `<button class="pill pill--ghost" type="button" id="lockNow">로그아웃</button>` : `<button class="pill" type="button" id="ownerIn">로그인</button>`}${MEMBER ? `<button class="pill pill--ghost" type="button" id="redoQuiz">첫 질문 다시 하기</button>` : ""}</div></section>`;
@@ -1149,44 +1149,10 @@ function aiErr(status, msg){
   return "답을 받지 못했어요." + (msg ? ` (${msg})` : "") + " 인터넷 연결이나 설정의 키·모델을 확인해 주세요.";
 }
 // 질문하기 사용량 한 줄(숫자만, 질문·답 내용 없음) → 서버 /usage. seoks.app에서만. 실패해도 화면은 그대로(주문 O-hq-질문사용량 12/1)
-function seoksUsage(app, feature, model, u) {
-  try {
-    if (location.hostname !== 'seoks.app' || !u) return;
-    const P = { 'claude-fable-5-2': [10, 50, 12.5, 1], 'claude-opus-5-6': [4, 20, 5, 0.2], 'claude-sonnet-5-6': [2, 10, 2.5, 0.1], 'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.01] };
-    const p = P[model] || P['claude-opus-5-6'];
-    const i = u.input_tokens || 0, o = u.output_tokens || 0, cw = u.cache_creation_input_tokens || 0, cr = u.cache_read_input_tokens || 0;
-    const usd = (i * p[0] + o * p[1] + cw * p[2] + cr * p[3]) / 1e6;
-    fetch('https://picker-api.3-34-169-45.sslip.io/usage', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ app, feature, model: String(model || '').slice(0, 40), in: i, out: o, cache_write: cw, cache_read: cr, usd: +usd.toFixed(6) }) }).catch(() => {});
-  } catch (e) { /* 기록 실패는 무시 */ }
-}
 async function callClaude(messages, onText, maxTokens){
   const sv = await viaServer({model: aiModel(), max_tokens: maxTokens || 1500, system: aiSystem(), messages});
   if (sv.j){ const t = (sv.j.content || []).filter(c => c.type === "text").map(c => c.text).join(""); onText(t); return t; }
   throw sv.err;   // 12/22 석스님 "모든앱의 api키는 서버키 계정 a, 계정 b" — 기기 옛 키로 넘기지 않음
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {"content-type": "application/json", "x-api-key": aiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"},
-    body: JSON.stringify({model: aiModel(), max_tokens: maxTokens || 1500, stream: true, system: aiSystem(), messages})
-  });
-  if (!res.ok){ let m = ""; try { const j = await res.json(); m = j.error && j.error.message || ""; } catch(e){} throw {status: res.status, msg: m}; }
-  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "", text = "", usage = {};
-  for (;;){
-    const {value, done} = await rd.read(); if (done) break;
-    buf += dec.decode(value, {stream: true});
-    let i; while ((i = buf.indexOf("\n\n")) >= 0){
-      const ev = buf.slice(0, i); buf = buf.slice(i + 2);
-      const data = ev.split("\n").filter(l => l.startsWith("data:")).map(l => l.slice(5).trim()).join("");
-      if (!data) continue;
-      let j; try { j = JSON.parse(data); } catch(e){ continue; }
-      if (j.type === "message_start") Object.assign(usage, (j.message || {}).usage || {});
-      if (j.type === "message_delta") Object.assign(usage, j.usage || {});
-      if (j.type === "content_block_delta" && j.delta && j.delta.type === "text_delta"){ text += j.delta.text; onText(text); }
-      if (j.type === "error") throw {status: 529, msg: j.error && j.error.message};
-    }
-  }
-  seoksUsage("dangol", "ask", aiModel(), usage);
-  return text;
 }
 const TALK_SIG = {want: "읽고 싶다", skip: "관심 없다", read: "이미 읽었다", liked: "읽고 좋았다", disliked: "읽고 별로였다"};
 function talkVocab(){
@@ -1197,15 +1163,6 @@ async function claudeOnce(model, system, user, maxTokens){
   const sv = await viaServer({model, max_tokens: maxTokens, system, messages: [{role: "user", content: user}]});
   if (sv.j) return (sv.j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
   throw sv.err;   // 12/22 석스님 "모든앱의 api키는 서버키 계정 a, 계정 b" — 기기 옛 키로 넘기지 않음
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {"content-type": "application/json", "x-api-key": aiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"},
-    body: JSON.stringify({model, max_tokens: maxTokens, system, messages: [{role: "user", content: user}]})
-  });
-  if (!res.ok) throw {status: res.status};
-  const j = await res.json();
-  seoksUsage("dangol", "learn", model, j.usage);
-  return (j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
 }
 // 질문·답 한 번을 읽고, 선생님이 직접 말한 취향과 작품 이야기만 뽑는다
 async function talkLearn(q, a){
