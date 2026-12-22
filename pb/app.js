@@ -54,15 +54,16 @@ hits.addEventListener('pointerdown', e => { const li = e.target.closest('li'); i
 $('#find').addEventListener('submit', e => { e.preventDefault(); const s = q.value.trim(); if (!B || !s) return; const r = found[sel] || search(s)[0]; go(r ? r.t : flat(s).replace(/[^A-Z0-9.\-]/g, '') || 'now') });
 
 /* ── 순위 ── */
-const three = s => `<span class="three">${['f', 't'].map(k => `<span class="${k}">${APP[k]}<b>${pt(s[k])}</b><u><i style="width:${s[k]}%"></i></u></span>`).join('')}</span>`;   // 매크로 점수는 모든 회사가 같아 줄마다 적지 않는다
+const MARKET = {buy: ['시장 전체로는 사도 될 때', '값이 맞는 회사만 사세요로 답합니다.'], wait: ['시장 전체로는 기다릴 때', '그래도 값이 맞는 회사는 사세요로 답합니다. 과거 이런 장에서는 기다렸다 사도 값이 싸지지 않았습니다.'], avoid: ['시장 전체로는 사지 않을 때', '값이 맞는 회사도 지금은 사세요로 답하지 않습니다.']};
+const three = (s, side) => `<span class="three">${['f', 't'].map(k => `<span class="${side === 'sell' ? '' : k}"><em>${APP[k]}<s>${side === 'sell' ? ' 팔 점수' : ''}</s></em><b>${pt(s[k])}</b><u><i style="width:${s[k]}%"></i></u></span>`).join('')}</span>`;   // 매크로 점수는 모든 회사가 같아 줄마다 적지 않는다
 const risky = (r, side) => side === 'buy' && r.buy.a === 'buy' && r.c === 'avoid';
-const row = side => (r, i) => `<a class="row ${r[side].a}" href="#${esc(r.t)}"><i class="rk">${i + 1}</i><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${risky(r, side) ? ' · 급락 위험 높은 편' : ''}</small></span>${three(r[side].s)}<span class="pr">${usd(r.px)}<small>${r.chg == null ? '' : sgn(r.chg * 100)}</small></span><b class="sc" aria-label="${pt(r[side].v)}점">${pt(r[side].v)}</b></a>`;
-const mix = () => `<div class="mix"><p class="now wd">그래서 세 앱을 이만큼씩 봅니다</p><div class="bar">${K.map(k => `<i class="${k}" style="--w:${B.weights[k]}"><b>${pc(B.weights[k])}</b><span>${APP[k]}</span></i>`).join('')}</div></div>`;
+const row = side => (r, i) => `<a class="row ${r[side].a}" href="#${esc(r.t)}"><i class="rk">${i + 1}</i><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${side === 'sell' ? ' · ' + SAY[r.sell.a] : risky(r, side) ? ' · 급락 위험 높은 편' : ''}</small></span>${three(r[side].s, side)}<span class="pr">${usd(r.px)}<small>${r.chg == null ? '' : sgn(r.chg * 100)}</small></span><b class="sc" aria-label="${pt(r[side].v)}점">${pt(r[side].v)}</b></a>`;
+const mix = () => `<div class="mix"><h2>점수에 반영하는 비중</h2><div class="bar">${K.map(k => `<i class="${k}" style="--w:${B.weights[k]}">${pc(B.weights[k])}</i>`).join('')}</div><p>${K.map(k => `<span class="${k}">${APP[k]}</span>`).join('')}</p><p class="sub wd">순서를 정하는 데만 씁니다. 시기에 따라 비중을 바꾸면 더 번다는 증거는 아직 없습니다.</p></div>`;
+const gauge = z => `<div class="gauge"><p><b>시장 긴장도</b><b>${pt(z.stress * 100)}<small> / 100</small></b></p><u><i style="left:${z.stress * 100}%"></i></u><p class="sub"><span>잔잔함</span><span>최근 3년 기준, 50이 보통</span><span>긴장</span></p></div>`;
 const now = () => {
   document.title = '사 말아'; const z = B.season;
   main.innerHTML = `<section class="split"><div class="side"><div><p class="now">지금은</p><h1 class="big">${SEASON[z.name]}</h1></div>
-    <div class="gauge"><u><i style="left:${3 + z.stress * 94}%"></i></u><p><span>잔잔함</span><span>긴장도 ${pt(z.stress * 100)}</span><span>긴장</span></p></div>
-    <p class="wd">${esc(B.macro.line)}</p>${mix()}</div><div class="body"></div></section>`;
+    ${gauge(z)}<div class="mk"><h2>${MARKET[B.macro.entry][0]}</h2><p>${MARKET[B.macro.entry][1]}</p></div>${mix()}</div><div class="body"></div></section>`;
   const F = [['all', '전체'], ['ndx100', '나스닥100'], ['sp500', 'S&P500'], ['top50', '시총 50위']];
   const draw = () => {
     const f = keep.get('set', 'all'), ok = B.sets[f] && new Set(B.sets[f]), rows = B.rows.filter(r => !ok || ok.has(r.t));
@@ -70,7 +71,7 @@ const now = () => {
     const bar = note => `<div class="filt" role="group" aria-label="범위">${F.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === f}">${n}</button>`).join('')}<p>${note}</p></div><div class="fill"></div>`;
     const tab = (name, side, note, ...a) => { const L = pick(side, ...a); return [name, L.length, bar(note), P => { P.querySelectorAll('.filt button').forEach(b => b.onclick = () => { keep.set('set', b.dataset.f); draw(); $(`[data-f="${b.dataset.f}"]`)?.focus() });
       L.length ? pages($('.fill', P), L.map(row(side)), 66) : $('.fill', P).innerHTML = '<p class="sub">이 범위에는 해당하는 회사가 없습니다.</p>' }] };
-    tabs($('.body'), 'now', [tab('지금 사세요', 'buy', '사는 점수 높은 순서', 'buy'), tab('기다리세요', 'buy', '사는 점수 높은 순서', 'wait'), tab('사지 마세요', 'buy', '사는 점수 높은 순서', 'avoid'), tab('갖고 있다면 팔 때', 'sell', '파는 점수 높은 순서', 'sell', 'trim'),
+    tabs($('.body'), 'now', [tab('지금 사세요', 'buy', '사는 점수 높은 순서', 'buy'), tab('기다리세요', 'buy', '사는 점수 높은 순서', 'wait'), tab('사지 마세요', 'buy', '사는 점수 높은 순서', 'avoid'), tab('팔 때', 'sell', '갖고 있을 때, 파는 점수 높은 순서', 'sell', 'trim'),
       ['답을 미룸', B.later.length, '<div class="fill"></div>', P => pages($('.fill', P), B.later.map(r => `<div class="late"><b>${esc(r.n)}</b> ${esc(r.t)}<p>${esc(r.later)}</p></div>`), 84, 340)]]);
   };
   draw();
@@ -82,18 +83,20 @@ const stock = t => {
   if (!r?.buy) { main.innerHTML = `<section class="page miss"><div><h2>${r ? `${esc(r.n)}: 지금은 답을 미룹니다` : `${esc(t)}: 순위에 없는 종목입니다`}</h2><p class="lead">${r ? esc(r.later) : '이 화면은 회사의 값까지 잴 수 있는 미국 회사만 다룹니다. 차트만 보려면 타점에서 찾아보세요.'}</p><p class="lead"><a href="/ta/#${esc(t)}">타점에서 ${esc(t)} 보기</a></p></div></section>`; return }
   document.title = `${r.n} 사 말아`;
   const draw = () => {
-    const side = own ? 'sell' : 'buy', x = r[side], w = B.weights, lo = x.p[0][0];
+    const side = own ? 'sell' : 'buy', x = r[side], w = B.weights;
     main.innerHTML = `<section class="split"><div class="side ans ${x.a}"><div><h1>${esc(r.n)} ${esc(r.t)}</h1><p class="px"><b>${usd(r.px)}</b><span>${r.chg == null ? '' : sgn(r.chg * 100)}</span><span class="wd">${day(B.asof)} 종가</span></p></div>
       <div class="who" role="group" aria-label="이 종목을 갖고 있나요"><button type="button" data-o="" aria-pressed="${!own}">없어요</button><button type="button" data-o="1" aria-pressed="${own}">있어요</button></div>
-      <p class="big">${SAY[x.a]}</p><p class="tot"><b>${pt(x.v)}</b><span>${own ? '파는' : '사는'} 점수, ${B.rows.length}곳 중 ${x.rank}위</span></p>
-      ${risky(r, side) ? '<p class="say">값은 맞지만 주가 흐름이 꺾여 있어 크게 빠질 위험이 높은 편입니다.</p>' : ''}${x.a === 'wait' && x.re ? `<p class="say wd">늦어도 ${day(x.re)}에 다시 봅니다.</p>` : ''}</div><div class="body"></div></section>`;
+      <p class="big">${SAY[x.a]}</p>${risky(r, side) ? '<p class="warn"><b>급락 위험 높은 편</b>값은 맞지만 주가 흐름이 꺾여 있습니다.</p>' : ''}
+      <p class="tot"><b>${pt(x.v)}</b><span>${own ? '파는' : '사는'} 점수<br>"${SAY[x.a]}" ${B.rows.filter(q => q[side].a === x.a).length}곳 중 ${x.rank}위</span></p>
+      ${x.a === 'wait' && x.re ? `<p class="say wd">늦어도 ${day(x.re)}에 다시 봅니다.</p>` : ''}</div><div class="body"></div></section>`;
     const link = {f: ['/fund/#' + r.t, r.fl, r.say[0]], t: ['/ta/#' + r.t, r.tl, r.say[1]], m: ['/regime/', B.macro.label, B.macro.line]};
-    const flip = `<ul class="list">${x.if.length ? x.if.map(s => `<li>${esc(s)}</li>`).join('') : '<li>숫자로 정해 둔 조건이 없습니다.</li>'}</ul>`, reasons = `<ul class="list"><li>${esc(x.line)}</li>${x.why.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`;
-    tabs($('.body'), 'stock', [
-      ['까닭', null, wide.matches ? `<div class="two pair"><div><h2>까닭</h2>${reasons}</div><div><h2>답이 바뀌는 때</h2>${flip}</div></div>` : reasons],
-      ['세 앱의 답', null, `<div class="apps">${K.map(k => `<a class="${k}" href="${esc(link[k][0])}"><span class="n"><span>${APP[k]}</span><b>${pt(x.s[k])}</b></span><span><h3>${esc(link[k][1])}</h3><p class="sub">${esc(link[k][2])}</p></span><em aria-hidden="true">›</em></a>`).join('')}</div>`],
-      ['점수 계산', null, `<div class="stack ${x.a}"><i style="--w:${lo}%"></i>${K.map((k, i) => `<i class="${k}" style="--w:${x.p[i + 1][0]}%"></i>`).join('')}</div><table class="eq"><tr><th>항목</th><th>앱 점수</th><th>비중</th><th>더한 점수</th></tr><tr class="${x.a}" style="--k:var(--c)"><td><i></i>${SAY[x.a]}</td><td></td><td></td><td>${lo}</td></tr>${K.map((k, i) => `<tr class="${k}"><td><i></i>${APP[k]}</td><td>${pt(x.s[k])}</td><td>${pc(w[k])}</td><td>+${x.p[i + 1][0].toFixed(1)}</td></tr>`).join('')}<tr><td>종합 점수</td><td></td><td></td><td>${x.v.toFixed(1)}</td></tr></table><p class="sub" style="margin-top:14px">답이 먼저 점수의 칸을 정하고(${SAY[x.a]}: ${lo}점부터), 세 앱의 점수와 비중이 그 칸 안의 자리를 정합니다.</p>`],
-      ...(wide.matches ? [] : [['바뀌는 때', null, flip]])]);
+    const ul = a => `<ul class="list">${a.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`, flip = ul(x.if.length ? x.if : ['숫자로 정해 둔 조건이 없습니다.']);
+    const apps = `<div class="apps">${K.map(k => `<a class="${k}" href="${esc(link[k][0])}"><span class="n"><span>${APP[k]}</span><b>${pt(x.s[k])}</b></span><span><h3>${esc(link[k][1])}</h3><p class="sub">${esc(link[k][2])}</p></span><em aria-hidden="true">›</em></a>`).join('')}</div>`;
+    const calc = `<div class="stack">${K.map((k, i) => `<i class="${k}" style="--w:${x.p[i][0]}%"></i>`).join('')}</div><table class="eq"><tr><th>앱</th><th>${own ? '팔' : '살'} 점수</th><th>비중</th><th>곱한 값</th></tr>${K.map((k, i) => `<tr class="${k}"><td><i></i>${APP[k]}</td><td>${pt(x.s[k])}</td><td>${pc(w[k])}</td><td>${x.p[i][0].toFixed(1)}</td></tr>`).join('')}<tr><td>종합 점수</td><td></td><td></td><td>${x.v.toFixed(1)}</td></tr></table><p class="sub gap">답은 정해진 규칙이 내리고, 점수는 답이 같은 회사들의 순서를 정합니다. 그래서 기다리라는 회사의 점수가 사라는 회사보다 높을 수도 있습니다.</p>`;
+    const said = new Set([...r.say, B.macro.line]), more = [x.line, ...x.why].filter(s => !said.has(s));
+    tabs($('.body'), 'stock', wide.matches
+      ? [['한눈에', null, `${apps}<div class="two pair"><div><h2>왜 이 답인가</h2>${ul(more.length ? more : [x.line])}</div><div><h2>답이 바뀌는 때</h2>${flip}</div></div>`], ['점수 계산', null, calc]]
+      : [['까닭', null, ul([x.line, ...x.why])], ['세 앱의 답', null, apps], ['점수 계산', null, calc], ['바뀌는 때', null, flip]]);
     main.querySelectorAll('.who button').forEach(b => b.onclick = () => { own = !!b.dataset.o; draw(); $(`[data-o="${own ? 1 : ''}"]`).focus() });
   };
   draw();
@@ -101,11 +104,11 @@ const stock = t => {
 
 /* ── 비중과 성적 ── */
 const why = () => {
-  document.title = '비중 · 사 말아'; const z = B.season;
+  document.title = '시기 · 사 말아'; const z = B.season;
   main.innerHTML = '<section class="page"></section>';
   tabs($('.page'), 'why', [
     ['지금 시기', null, `<div class="two"><div><h2>긴장도 ${pt(z.stress * 100)}: ${SEASON[z.name]}</h2><p class="lead">최근 3년의 날들과 견줘 지금이 얼마나 심한지를 세 가지로 재고 평균합니다. 50이 보통입니다.</p><ul class="meter">${z.parts.map(p => `<li><span>${esc(p.name)}</span><b>${p.value}</b><u><i style="width:${p.value}%"></i></u></li>`).join('')}</ul></div>${mix()}</div>`],
-    ['비중을 정하는 법', null, `<ul class="list cols"><li><h3>매크로</h3>잔잔하면 25%, 긴장이 커질수록 40%까지 늘립니다.</li><li><h3>펀더멘털과 차트</h3>과거 이런 시기에 어느 쪽이 석 달 안의 큰 하락을 더 잘 가려냈는지로 나눕니다. 차이가 뚜렷하지 않으면 반씩에 가깝게 둡니다.</li><li><h3>비중이 하는 일</h3>같은 답을 받은 회사들의 순서를 정합니다. 사라는 답 자체는 세 앱의 답을 읽는 정해진 규칙이 내립니다. 비중으로 답까지 바꾸는 방법은 과거 시험을 통과하지 못했습니다.</li></ul>`],
+    ['비중을 정하는 법', null, `<ul class="list cols"><li><h3>매크로</h3>잔잔하면 25%, 긴장이 커질수록 40%까지 늘립니다.</li><li><h3>펀더멘털과 차트</h3>과거 이런 시기에 어느 쪽이 석 달 안의 큰 하락을 더 잘 가려냈는지로 나눕니다. 차이가 뚜렷하지 않으면 반씩에 가깝게 둡니다.</li><li><h3>비중이 하는 일</h3>답이 같은 회사들의 순서를 정합니다. 사라는 답은 정해진 규칙이 내립니다. 비중으로 답까지 바꾸는 방법은 과거 시험을 통과하지 못했습니다.</li></ul>`],
     ['진화', null, `<ul class="list cols"><li><h3>다양성</h3>시기를 나누는 법 여섯 가지와 배우는 목표 두 가지로 비중 후보 열두 벌을 만들었습니다.</li><li><h3>자연선택</h3>날마다 세 앱의 점수를 기록해 두고, 후보마다 태어난 뒤의 날로만 성적을 매깁니다.</li><li><h3>누적</h3>한 해에 한 번 갈래마다 못한 한 벌을 버리고, 남은 것을 섞고 조금 바꾼 새 후보로 채웁니다. 지금 쓰는 비중은 약 3년 넘는 기록에서 뚜렷이 진 때만 바꿉니다. 기록은 2026년 12월 21일 종가부터 쌓고 있습니다.</li></ul>`]]);
 };
 const test = async () => {
@@ -115,7 +118,7 @@ const test = async () => {
   main.innerHTML = '<section class="page"></section>';
   tabs($('.page'), 'test', [
     ['과거 성적', null, `<div class="two"><div><h2>더 버는 방법은 찾지 못했습니다</h2><p class="lead">${T.since.slice(0, 4)}년부터 ${T.until.slice(0, 4)}년까지 ${T.months}달, 달마다 "사세요" 회사를 똑같이 나눠 사서 1년 들고 갔을 때입니다. 네 방법의 차이는 모두 우연으로 나올 수 있는 크기입니다. "사세요"는 값이 맞다는 뜻이지, 다른 회사보다 더 오른다는 뜻이 아닙니다.</p></div>
-      <table class="cmp"><tr><th>방법</th><th>1년 수익</th><th>석 달 안 20% 넘게 하락</th><th>한 달에 산 회사</th></tr>${line('지금 답하는 규칙', a.rule, 'me')}${line('시기별 비중으로 답하기', g)}${line('늘 같은 비중으로 답하기', a.equal)}${line('모든 회사 사기', a.all)}</table></div>`],
+      <table class="cmp"><tr><th>방법</th><th>1년 수익</th><th>산 회사 중 석 달 안 <br>20% 넘게 빠진 비율</th><th>달마다 산 <br>회사 수</th></tr>${line('지금 답하는 규칙', a.rule, 'me')}${line('시기별 비중으로 답하기', g)}${line('늘 같은 비중으로 답하기', a.equal)}${line('모든 회사 사기', a.all)}</table></div>`],
     ['시험한 방법', null, `<ul class="list cols"><li>비중 후보 열두 벌을 해마다 그때까지 나온 결과로만 배우게 하고, 다음 해에 써 봤습니다.</li><li>합격하려면 지금 규칙과 고정 비중 둘 다보다 뚜렷이 나아야 했습니다. 기준은 결과를 보기 전에 적었고, 합격한 후보는 없습니다.</li><li>지금 순위에 쓰는 비중은 지금 규칙보다 1년 수익이 ${p1(Math.abs(v[0]))}포인트 ${v[0] < 0 ? '낮았고' : '높았고'}, 오차 범위는 ${p1(v[1]).replace('-', '−')}에서 +${p1(v[2])}포인트입니다.</li></ul>`],
     ['한계', null, `<ul class="list"><li>지금까지 살아남은 큰 회사만 담겨 있어 수익이 실제보다 높게 나옵니다. 방법끼리의 차이만 보세요.</li><li>차트 앱의 공식 점수는 과거 기록이 없어, 판정과 최고가까지의 거리로 만든 비슷한 점수로 시험했습니다. 펀더멘털도 기대수익률로 만든 비슷한 점수를 썼습니다.</li><li>파는 점수의 순서는 아직 과거로 시험하지 않았습니다.</li><li>이 화면은 가진 주식의 내용을 묻지도, 저장하지도 않습니다.</li></ul>`]]);
 };

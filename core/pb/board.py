@@ -25,6 +25,7 @@ import policy  # noqa: E402
 KST = dt.timezone(dt.timedelta(hours=9))
 BOARD = os.path.join(HUB, 'pb', 'board.json')
 GENES = os.path.join(HERE, 'evo', 'genes.json')
+ANSWERS = ('buy', 'wait', 'avoid')
 FRESH = 4                                                  # 점수판이 이 날수보다 묵었으면 점수를 말하지 않는다
 MARKET = {'type': 'market', 'ticker': '^GSPC', 'name': '미국 주식시장'}
 
@@ -86,7 +87,7 @@ def scores(d, signals, w):
              'm': (blend.MACRO if side == 'buy' else blend.MACRO_SELL)[signals['macro']['verdict'][key]]}
     except (KeyError, TypeError):
         return None
-    return {**blend.place(d['answer'], side, w, s), 's': s}
+    return {**blend.place(w, s), 's': s}
 
 
 def one(t, name, macro, cfg, w, now):
@@ -104,7 +105,7 @@ def one(t, name, macro, cfg, w, now):
             why = d['why'].replace('펀더멘털 자료가 온전하지 않아 지금 행동을 권하지 않습니다. ', '').replace('회사의 값을 지금 판정할 수 없어 사라고도 기다리라고도 말할 수 없습니다. ', '')
             row.setdefault('later', why if d['answer'] == 'unknown' else f'답은 "{council.WORDS[kind][d["answer"]]}"지만 세 앱의 점수가 다 모이지 않아 순위에서 뺐습니다.')
             continue
-        row[side] = {'a': d['answer'], 'v': x['value'], 'raw': x['raw'], 's': x['s'], 'p': [[p['points'], p['max']] for p in x['parts']],
+        row[side] = {'a': d['answer'], 'v': x['value'], 's': x['s'], 'p': [[p['points'], p['max']] for p in x['parts']],
                      'line': c['line'], 'why': c['why'][:3], 're': d['recheck'], 'if': [q['text'] for q in d['conditions'][:3]]}
     if 'buy' in row and 'sell' in row:
         row.pop('later', None)
@@ -118,12 +119,12 @@ def one(t, name, macro, cfg, w, now):
 
 
 def rank(rows):
-    """종합 점수 높은 순서. 같으면 칸으로 나누기 전의 점수, 그다음 티커"""
+    """답이 같은 회사끼리 종합 점수 높은 순서. 같으면 펀더멘털 점수, 그다음 티커. → 답, 순위 순으로 세운 목록"""
     for side in ('buy', 'sell'):
-        order = sorted(rows, key=lambda r: (-r[side]['v'], -r[side]['raw'], r['t']))
-        for i, r in enumerate(order, 1):
-            r[side]['rank'] = i
-    return sorted(rows, key=lambda r: r['buy']['rank'])
+        n = {}
+        for r in sorted(rows, key=lambda r: (-r[side]['v'], -r[side]['s']['f'], r['t'])):
+            n[r[side]['a']] = r[side]['rank'] = n.get(r[side]['a'], 0) + 1
+    return sorted(rows, key=lambda r: (ANSWERS.index(r['buy']['a']), r['buy']['rank']))
 
 
 def build(o, cfg):
@@ -180,13 +181,13 @@ def load(now, path=BOARD):
 
 
 def standing(table, signals, d):
-    """지금 답한 종목의 종합 점수와, 점수판에 세우면 몇 위인지. 점수판이 없거나 점수를 매길 수 없으면 None"""
+    """지금 답한 종목의 종합 점수와, 점수판에서 답이 같은 회사들 가운데 몇 위인지. 점수판이 없거나 점수를 매길 수 없으면 None"""
     x = scores(d, signals, table['weights']) if table and 'fundamental' in d['used'] else None
     if x is None:
         return None
     side, t = 'buy' if d['kind'] == 'entry' else 'sell', signals['fundamental']['subject']['ticker']
-    rest = [r for r in table['rows'] if r['t'] != t]
-    return {**x, 'rank': 1 + sum((r[side]['v'], r[side]['raw']) > (x['value'], x['raw']) for r in rest), 'of': len(rest) + 1,
+    rest = [r for r in table['rows'] if r['t'] != t and r[side]['a'] == d['answer']]
+    return {**x, 'rank': 1 + sum(r[side]['v'] > x['value'] for r in rest), 'of': len(rest) + 1,
             'season': table['season']['name'], 'weights': table['weights']}
 
 
