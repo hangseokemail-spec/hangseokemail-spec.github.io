@@ -4830,9 +4830,9 @@
    "nice": 15,
    "name": "fund-daily",
    "where_why": "키 없음(SEC_UA만)·표준 라이브러리 · 비공개 원장의 어닝콜 카드를 서버 사본에서 읽음",
-   "mem_mb": 400,
+   "mem_mb": 800,
    "mem_src": "잼 200MB·53초(12/22 클라우드, 499곳). SEC 원본 한 곳을 읽을 때 더 씀(추정)",
-   "timeout_min": 15,
+   "timeout_min": 30,
    "env_opt": [
     "SEC_UA"
    ],

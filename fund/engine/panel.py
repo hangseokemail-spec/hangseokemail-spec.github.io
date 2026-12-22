@@ -89,6 +89,19 @@ def sf(splits, d):
     return r
 
 
+def _renew(F, rev, ni, asof):
+    """매출 항목 이름을 바꿔 매출이 옛날에 멈춘 회사: 순이익은 새로 나오는데 매출이 200일 넘게 뒤졌을 때만 다른 항목에서 잇는다.
+    은행은 순이자이익 + 비이자이익으로 통째로 바꾼다(총매출과 섞지 않는다)."""
+    if not ni: return rev
+    new = max(ni); late = lambda R: not R or _days(max(R), new) > 200
+    if not late(rev): return rev
+    a, b = quarters(F.get('InterestIncomeExpenseNet', []), asof), quarters(F.get('NoninterestIncome', []), asof)
+    net = {e: (a[e][0] + b[e][0], max(a[e][1], b[e][1])) for e in a if e in b}
+    if not late(net) and len(net) >= 8: return net
+    alt = _pick(F, REV + ['RegulatedAndUnregulatedOperatingRevenue', 'RevenuesExcludingInterestAndDividends', 'OperatingLeasesIncomeStatementLeaseRevenue'], asof, 'max')
+    return rev if late(alt) else {**rev, **alt}
+
+
 def build(j, asof=None):
     """회사 파일 → {rows:[분기...], ...}. 돈은 달러, 주식 수는 오늘 기준."""
     asof = asof or '9999-12-31'; F = j['facts']; T = j['t']; sp = (j.get('px') or {}).get('splits') or []
@@ -96,6 +109,7 @@ def build(j, asof=None):
     rev = _pick(F, REV_FIX.get(T) or (BANK_REV if fin else REV), asof, 'max' if not fin else 'first')
     if fin and not rev: rev = _pick(F, REV, asof, 'max')
     S = {k: _pick(F, t, asof, 'first') for k, t in FLOW.items()}
+    rev = _renew(F, rev, S['ni'], asof)
     I = {'eq': inst(F, ['StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest'], asof), 'ta': inst(F, ['Assets'], asof),
          'pref': inst(F, ['PreferredStockValue'], asof), 'nci': inst(F, ['MinorityInterest'], asof), 'gw': inst(F, ['Goodwill'], asof), 'intan': inst(F, ['IntangibleAssetsNetExcludingGoodwill'], asof),
          'cash': inst(F, ['CashAndCashEquivalentsAtCarryingValue'], asof), 'cashsti': inst(F, ['CashCashEquivalentsAndShortTermInvestments'], asof),

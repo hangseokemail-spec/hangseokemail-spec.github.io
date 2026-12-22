@@ -51,10 +51,13 @@ def seed(d):
 def prices(T):
     """공동 시세 풀에서 일봉을 읽어 달마다 종가를 다시 만든다. 분할이 나도 통째로 새로 만들므로 어긋나지 않는다."""
     sys.path.insert(0, pool.HUB + '/core/data'); import prices as P
-    return P.get_daily(T, since=(dt.date.today() - dt.timedelta(days=int(MONTHS * 30.5))).isoformat(), app='fund', allow_fetch=False)
+    since = (dt.date.today() - dt.timedelta(days=int(MONTHS * 30.5))).isoformat(); B = dict(P.get_daily(T, since=since, app='fund', allow_fetch=False))
+    late = [t for t in T if not B.get(t)]   # 상장한 지 얼마 안 된 회사는 시작일을 못 맞춰 빠진다. 시작일 없이 다시 묻는다
+    if late: B |= {t: [r for r in b if r['date'] >= since] for t, b in P.get_daily(late, app='fund').items() if b}
+    return B
 
 def update(limit):
-    have = {t: json.load(open(f'{pool.EXTRA}/{t}.json')) for t in want() if os.path.exists(f'{pool.EXTRA}/{t}.json')}; today = dt.date.today(); T = want(); err = []; got = 0
+    have = {t: json.load(open(f'{pool.EXTRA}/{t}.json')) for t in want() if os.path.exists(f'{pool.EXTRA}/{t}.json')}; today = dt.date.today(); T = want(); err = []; got = 0; probe = {}
     due = [t for t in T if t not in have or (today - D(have[t]['rows'][-1][0])).days >= DUE and (today - D(have[t].get('tried') or have[t]['at'])).days >= AGAIN]
     due.sort(key=lambda t: have[t].get('tried') or have[t]['at'] if t in have else '0')
     if due:
@@ -64,11 +67,14 @@ def update(limit):
             cik = (have.get(t) or {}).get('cik') or ciks.get(t)
             if not cik: err.append(f'{t}: CIK 없음'); continue
             try:
-                f, name = collect.facts(cik); s = collect.get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json') or {}
+                f, name = collect.facts(cik)
+                for c in collect.PRED.get(t, []):
+                    for k, v in collect.facts(c)[0].items(): f[k] = v + f.get(k, [])
+                s = collect.get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json') or {}
                 x = pack(sec.clean(dict(t=t, cik=cik, name=name, sic=s.get('sic'), at=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), facts=f, px=collect.yahoo(t)))) if f else None
                 if x and (t not in have or x['rows'][-1][0] >= have[t]['rows'][-1][0]): have[t] = x; got += 1
                 elif t in have: have[t]['tried'] = today.isoformat()
-                else: err.append(f'{t}: 분기 자료 없음')
+                else: err.append(f'{t}: 분기 자료 없음'); probe[t] = dict(cik=cik, name=name, sic=s.get('sic'), tags=collect.tags(cik, (today - dt.timedelta(days=300)).isoformat()))
             except Exception as e: err.append(f'{t}: {e}'[:120])
     try: B = prices(list(have))
     except Exception as e: B = {}; err.append(f'시세 풀: {e}'[:120])
@@ -78,6 +84,7 @@ def update(limit):
         if b: x['px']['d'], x['px']['c'] = months([(r['date'], r['close']) for r in b if r.get('close')])
         else: miss.append(t)
         write(x)
+    json.dump(probe, open(pool.EXTRA + '/_probe.json', 'w'), ensure_ascii=False, indent=0)
     index(T); print(f'새로 받은 곳 {got}, 전체 {len(have)}, 아직 {len([t for t in T if t not in have])}, 시세 풀에 없음 {len(miss)} {miss[:8]}, 오류 {len(err)} {err[:5]}')
 
 if __name__ == '__main__':
