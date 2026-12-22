@@ -364,14 +364,7 @@
     try { window.open(PROJECT_URL, '_blank', 'noopener'); } catch (e) {}
   }
   let SYF = null;   // 재평가 표시(data/sayo/flags.json — 매일 아침 코드가 씀)
-  async function loadSayo(tk) {   // 목록(data/sayo/index.json)에 있는 종목만 기록 파일을 읽는다(없는 파일 요청 안 함). 캐시 없이 읽어 늘 최신 판정
-    SY = null; SYP = null;
-    try {
-      const [ix, pix] = await Promise.all([getJSON('data/sayo/index.json'), getJSON('data/sayo/pending/index.json').catch(() => null)]);
-      if ((ix.list || []).some((x) => x.t === tk)) [SY, SYF] = await Promise.all([getJSON(`data/sayo/${encodeURIComponent(tk)}.json`), getJSON('data/sayo/flags.json').catch(() => null)]);
-      if (pix && (pix.list || []).some((x) => x.t === tk)) SYP = await getJSON(`data/sayo/pending/${encodeURIComponent(tk)}.json`).catch(() => null);
-    } catch (e) { SY = null; }
-  }
+  async function loadSayo() { SY = null; SYP = null; SYF = null; }   // 12/2 석스님 폐지(O-picker-사요폐지) — 안 보이는 옛 판정 파일을 종목마다 받지 않음(12/22). 기록 파일·채점(sayo.py)은 그대로
   /* 지금 가격으로 본 판정(AI 없이): 판정 때 코드가 만든 가격대별 판정표(table) + 판정 뒤 종가 조건(rules)
      - 표: 지금 가격이 든 구간의 판정·할 일 / 조건: 판정 뒤 종가가 n일 연속 위·아래면 그 조건의 판정이 앞선다
      - 손절: 장중 가격이 손절선 아래면 '종가로 확인', 종가가 아래면 '계획대로 정리' / 기간·재평가 표시: flags.json */
