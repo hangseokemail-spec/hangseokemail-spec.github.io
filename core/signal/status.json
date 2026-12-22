@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T10:26:12+09:00",
+ "updated": "2026-12-22T10:28:34+09:00",
  "letters": {
-  "core/b/inbox/20261220-2141-A한도-gmail-daily.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-20T21:48:23+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/signal/hq/inbox/20261220-2153-b-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -484,6 +478,12 @@
    "status": "fired",
    "at": "2026-12-22T10:26:12+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk9JAm6MQ18YEpmW2yG"
+  },
+  "core/signal/hq/inbox/20261222-1032-b-금융-브리프첫판.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-22T10:28:34+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNthBifEVAgZA7qgaV1"
   }
  }
 }
