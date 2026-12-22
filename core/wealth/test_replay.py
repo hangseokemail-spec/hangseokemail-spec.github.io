@@ -14,7 +14,7 @@ os.environ['WEALTH_GATE_FILE'] = _G
 import wbase as B  # noqa: E402
 import alert_gate as AG  # noqa: E402
 import cond_check as CC  # noqa: E402
-CC.EST_TWICE = CC.EST_OTHER = False   # 추정 이틀 확인은 est_twice(), 다른 원천 대조는 est_other()에서 따로 시험
+CC.EST_TWICE = CC.HAND = False   # 추정 이틀 확인은 est_twice(), 다른 원천 대조는 est_other()에서 따로 시험
 import push as PU  # noqa: E402
 import trigger_watch as TW  # noqa: E402
 
@@ -1277,19 +1277,19 @@ def est_other():
 
     def edit(L, **k):
         p = os.path.join(L, 'wealth', 'triggers.json'); d = json.load(open(p, encoding='utf-8')); d['triggers'][0].update(k); json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
-    CC.EST_TWICE = CC.EST_OTHER = True
+    CC.EST_TWICE = CC.HAND = True
     try:
         for name, x, cur in (('약속', {**X, 'verify': [px, dn]}, 9.4), ('풀림', {**X, 'verify': [px], 'release_verify': [up]}, 10.0)):
             L = tmp = None
             y, s, L, tmp = play(x, E('2026-12-23', cur, 290), L=L, tmp=tmp)
             y, s, L, tmp = play(x, E('2026-12-24', cur, 280), live=280.0, L=L, tmp=tmp)
             box = os.path.join(tmp, 'H', 'core', 'b', 'inbox')
-            ask = [z for z in os.listdir(box) if '추정대조' in z]
-            ok(y['state'] != '발동' and '줄이자' not in s and '아직 사고팔지 마세요' in s and y['est_ask'] == '2026-12-24' and len(ask) == 1 and 'BBB' not in open(os.path.join(box, ask[0]), encoding='utf-8').read(), f'{name}: 대조 전엔 확인 글만, B에 일감(종목 없이) {y["state"]} {ask} {s}')
+            ask = [z for z in os.listdir(box) if '협의체확인' in z]
+            ok(y['state'] != '발동' and '줄이자' not in s and '아직 사고팔지 마세요' in s and y['hand_ask'] == '2026-12-24' and len(ask) == 1 and 'BBB' not in open(os.path.join(box, ask[0]), encoding='utf-8').read(), f'{name}: 대조 전엔 확인 글만, B에 일감(종목 없이) {y["state"]} {ask} {s}')
             for z in ('2026-12-23', '2026-12-24', True):   # 옛 대조 표시가 남아 있어도
                 edit(L, est_ok=z)
                 y, s, *_ = play(x, E('2026-12-24', cur, 280), live=280.0, L=L, tmp=tmp)
-                ok(y['state'] != '발동' and '줄이자' not in s and y.get('est_ask'), f'{name}: 표시를 적어도 매매 글은 안 나감 {z}')
+                ok(y['state'] != '발동' and '줄이자' not in s and y.get('hand_ask'), f'{name}: 표시를 적어도 매매 글은 안 나감 {z}')
             for d in ('2026-12-25', '2026-12-26', '2026-12-29'):
                 y, s, *_ = play(x, E(d, cur, 280), live=280.0, L=L, tmp=tmp)
                 ok(y['state'] != '발동' and '줄이자' not in s, f'{name}: 며칠 이어 맞아도 {d}')
@@ -1298,23 +1298,23 @@ def est_other():
         # 화면용 선이 추정이면 verify에 없어도 대조
         y, s, L, tmp = play({**X, 'cond': {'type': 'eps_cut', 'value': 5, 'period': '+1y'}, 'verify': [px]}, E('2026-12-23', 9.4, 280), live=280.0)
         y, s, *_ = play(x, E('2026-12-24', 9.4, 280), live=280.0, L=L, tmp=tmp)
-        ok(y['state'] != '발동' and y.get('est_ask') == '2026-12-24' and '줄이자' not in s, f'화면용 선의 추정도 대조 {y["state"]}')
+        ok(y['state'] != '발동' and y.get('hand_ask') == '2026-12-24' and '줄이자' not in s, f'화면용 선의 추정도 대조 {y["state"]}')
         # 추정 때문에만 풀림에 닿으면 말없이 닫지 않고 협의체로 — 하루 틀린 값 + 진짜 첫날이 이틀로 보이는 장면(12/23 페이블)
         R = {**X, 'verify': [px], 'release_verify': [up, {'type': 'close', 'ticker': 'BBB', 'op': '>=', 'value': 300}]}
         L = tmp = None
         for d, cur, c in (('2026-12-22', 10.0, 290), ('2026-12-23', 10.3, 290), ('2026-12-24', 10.3, 280)):
             y, s, L, tmp = play(R, E(d, cur, c), live=float(c), L=L, tmp=tmp)
-        ask = [z for z in os.listdir(os.path.join(tmp, 'H', 'core', 'b', 'inbox')) if '추정대조' in z]
-        ok(y['state'] == '대기' and y.get('est_rel') == '2026-12-24' and '줄이자' not in s and ask, f'추정만의 풀림은 닫지 않고 일감 {y["state"]} {ask} {s}')
+        ask = [z for z in os.listdir(os.path.join(tmp, 'H', 'core', 'b', 'inbox')) if '협의체확인' in z]
+        ok(y['state'] == '대기' and y.get('hand_rel') == '2026-12-24' and '줄이자' not in s and ask, f'추정만의 풀림은 닫지 않고 일감 {y["state"]} {ask} {s}')
         y, s, L, tmp = play(R, E('2026-12-25', 10.0, 280), live=280.0, L=L, tmp=tmp)
-        ok(y['state'] != '해제' and 'est_rel' not in y and '줄이자' not in s, f'되돌아가도 살아 있고 매매 글은 없음 {y["state"]} {s}')
+        ok(y['state'] != '해제' and 'hand_rel' not in y and '줄이자' not in s, f'되돌아가도 살아 있고 매매 글은 없음 {y["state"]} {s}')
         y, s, *_ = play(R, E('2026-12-24', 10.3, 305), live=305.0)
         ok(y['state'] == '해제', f'종가 풀림은 지금처럼 닫힘 {y["state"]}')
         ok(any('모르는 칸' in z for z in CC.lint({**X, 'verify': [px, {'type': 'any', 'of': [px], 'items': [dn]}]})), 'any 안의 모르는 칸은 린트가 막음')
         for bad in (None, True, '', ['2026-12-24'], '2026-12-2'):
             ok(CC.verify({**X, 'verify': [px, dn], 'est_ok': bad, 'est_log': {CC._leaf_id(dn): {'2026-12-23': True}}}, E('2026-12-24', 9.4, 280))['ok'] is not True, f'모양이 틀린 대조는 안 통함 {bad}')
     finally:
-        CC.EST_TWICE = CC.EST_OTHER = False
+        CC.EST_TWICE = CC.HAND = False
 
 
 def two_closes():
@@ -1353,7 +1353,7 @@ def two_closes():
     f = E(m + '08:50', 284.9, 284.9); f['alt'] = {}
     ok(CC.verify(X, f)['ok'] is None, '둘째 원천을 통째로 못 읽으면 모름')
     v = {'type': 'ma', 'ticker': 'BBB', 'ma': 50, 'op': '<=', 'pct': -1.5}
-    ok(CC.one(v, X, E(m + '08:50', 285.4, 285.4))['ok'] is True and CC.one(v, X, E(m + '08:50', 285.4, 286.4))['ok'] is None, '이동평균 조건도 둘을 견줌')
+    ok(CC.by_hand(v, F(m + '08:50')), '이동평균은 협의체 몫')
     # 실제 파일에서 읽기 — 알파카 먼저, 없는 날만 키움, VIX는 CBOE, 지수는 SPY 등락
     d = tempfile.mkdtemp(); H = os.path.join(d, 'H'); os.makedirs(os.path.join(H, 'core', 'series'))
     for src, day, syms in (('alpaca', '2026-12-24', {'BRK-B': [['2026-12-23', 1, 1, 1, 501.0, 9]], 'SPY': [['2026-12-22', 1, 1, 1, 700.0, 9], ['2026-12-23', 1, 1, 1, 707.0, 9]]}),
@@ -1376,31 +1376,28 @@ def two_closes():
     K = {**X, 'release_verify': [{'type': 'close', 'ticker': 'BBB', 'op': '>=', 'value': 300}]}
     f = E('2026-12-25T08:50', 290, 290); f['bars']['BBB'][-2] = ('2026-12-23', 300.1, None); f['alt']['BBB'].pop('2026-12-23')
     ok(CC.released(K, f)['ok'] is None, f"지난 날 닿았는데 둘째가 없으면 닫지 않음 {CC.released(K, f)}")
-    f = E(m + '08:50', 284.9, 284.9); f['market']['BBB'] = 'kr'; f['alt'].pop('BBB'); f['bars']['BBB'].append(('2026-12-24', 284.0, None)); f['t'] = at(m + '17:00')
-    r = CC.one(X['verify'][0], X, f)
-    ok(r['ok'] is None and r.get('stuck'), f'국내는 둘째 원천이 없어 다시 판단으로 {r}')
-    # 옛 일봉 하나가 틀려도 — 1년 고점은 모름, 이동평균은 선에서 떨어져 있으면 그대로
-    f = E(m + '08:50', 285, 285); f['bars']['BBB'] = [(z, 300.0, None) for z in dates(260, '2026-12-22')] + [('2026-12-23', 285.0, None)]
-    f['bars']['BBB'][60] = (f['bars']['BBB'][60][0], 345.0, None)
-    f['alt']['BBB'] = {z[0]: z[1] for z in f['bars']['BBB'][-40:]}
-    ok(CC.one({'type': 'from_high', 'ticker': 'BBB', 'pct': 10}, X, f)['ok'] is None, '1년 고점이 옛 일봉 하나로 정해지지 않음')
-    m2 = lambda p: CC.one({'type': 'ma', 'ticker': 'BBB', 'ma': 200, 'op': '<=', 'pct': p}, X, f)['ok']
-    gap = (285 / (sum(z[1] for z in f['bars']['BBB'][-200:]) / 200) - 1) * 100
-    ok(m2(gap + 1) is True and m2(gap - 1) is False and m2(gap + .05) is None, '200일선은 옛 하루가 틀려도 같은 답일 때만')
-    # 분할 전 날도 비율로 나눠 견줌(아스트라 20차 장면)
-    days = dates(5, '2026-12-23'); y5 = {**X, 'made': days[3] + 'T23:00+09:00'}
-    f = E(m + '08:50', 100, 100); f['bars']['BBB'] = [(d, c, 2.0 if i == 2 else None) for i, (d, c) in enumerate(zip(days, (99.90, 100.0, 100.0, 100.0, 99.99)))]
-    f['alt']['BBB'] = dict(zip(days, (200.0, 200.0, 100.0, 100.0, 99.99)))
-    ok(CC.one({'type': 'ma', 'ticker': 'BBB', 'ma': 5, 'op': '>=', 'pct': 0}, y5, f)['ok'] is None, '분할 전 하루가 틀린 이동평균은 모름')
-    # 종가와 나란히 둔 비중 풀림도 두 원천으로
-    W = {**X, 'target': 'AAA', 'release_verify': [{'type': 'close', 'ticker': 'AAA', 'op': '<=', 'value': 80}, {'type': 'weight', 'ticker': 'AAA', 'op': '>=', 'value': 50}]}
-    f = E(m + '08:50', 100, 100); f['hold'] = {'acc1': {k: {'qty': 1.0, 'cur': 'USD'} for k in ('AAA', 'BBB')}}
-    f['bars']['AAA'] = [(d, 100.1 if d == '2026-12-23' else 99.0, None) for d in dates(5, '2026-12-23')]; f['alt']['AAA'] = {'2026-12-23': 99.9}
-    ok(CC.released(W, f)['ok'] is None, f'비중 풀림도 한 원천만으로 닫지 않음 {CC.released(W, f)}')
+    # 코드가 정하는 모양이 아니면 다 맞아도 협의체로 — 이동평균·고점·비중·국내·지수·이익 추정, 약속이든 풀림이든 화면용 선이든
+    CC.HAND = True
+    try:
+        far = {'type': 'ma', 'ticker': 'BBB', 'ma': 50, 'op': '>=', 'pct': 50}
+        for name, z in (('약속 이동평균', {'verify': [*X['verify'], {'type': 'ma', 'ticker': 'BBB', 'ma': 50, 'op': '<=', 'pct': -1}]}), ('풀림 이동평균', {'release_verify': [far]}),
+                        ('묶음 속 비중', {'verify': [{'type': 'any', 'of': [*X['verify'], {'type': 'weight', 'ticker': 'BBB', 'op': '>=', 'value': 1}]}]}),
+                        ('화면용 선 이동평균', {'cond': {'type': 'ma_gap', 'ma': 50, 'op': '<=', 'value': -1}, 'cond_role': 'screen'}), ('못 읽는 화면용 선', {'cond': {'type': 'eps_cut', 'value': '5%'}, 'cond_role': 'screen'})):
+            y, s, L, tmp = play({**X, 'release_verify': [], **z}, E(m + '08:50', 281, 281), live=281.0)
+            ok(y['state'] != '발동' and '줄이자' not in s, f'{name}: 코드가 매매 글을 내지 않음 {y["state"]} {s}')
+            ok(y.get('hand_ask') == '2026-12-24' and any('협의체확인' in q for q in os.listdir(os.path.join(tmp, 'H', 'core', 'b', 'inbox'))), f'{name}: 협의체 일감 {y["state"]} {y.get("checks")}')
+        y, s, L, tmp = play({**X, 'release_verify': [{'type': 'ma', 'ticker': 'BBB', 'ma': 50, 'op': '<=', 'pct': -1}]}, E(m + '08:50', 281, 281), live=281.0)
+        ok(y['state'] == '대기' and y.get('hand_rel') == '2026-12-24' and '줄이자' not in s, f'이동평균 풀림만으로 닫지 않음 {y["state"]}')
+        f = E(m + '08:50', 281, 281); f['market']['KRW1'] = 'kr'
+        ok([CC.by_hand({'type': 'close', 'ticker': k}, f) for k in ('BBB', '^VIX', '^GSPC', 'KRW1')] == [False, False, True, True], '코드가 정하는 종가는 미국 종목과 ^VIX뿐')
+        y, s, *_ = play(X, E(m + '08:50', 281, 281), live=281.0)
+        ok(y['state'] == '발동' and '줄이자' in s, '정한 가격의 종가 장은 그대로 나감')
+    finally:
+        CC.HAND = False
     # 지나친 때의 말 — 둘째 종가로도 같은 쪽일 때만
     Z = {**X, 'state': '발동', 'past_pct': 5, 'say': {'past': '쉬세요'}}
-    st = lambda c, a_: (TW.fire_stage(Z, {}, E(m + '08:50', c, a_)) or [None])[0]
-    ok((st(270, 270), st(281, 281), st(270, 281)) == ('past', 'hit', None), f'지나침도 두 원천으로 {st(270, 270), st(281, 281), st(270, 281)}')
+    st = lambda c, a_, now=None: (TW.fire_stage(Z, TW.measure(Z['cond'], 'BBB', {'px': {'BBB': now or c}, 'bars': {}, 'ind': {}, 'eps': {}}), E(m + '08:50', c, a_)) or [None])[0]
+    ok((st(270, 270), st(281, 281), st(270, 281), st(284, 284, 265)) == ('past', 'hit', None, None), f'지나침은 두 종가와 지금 값이 모두 같은 쪽일 때만 {st(270, 270), st(281, 281), st(270, 281), st(284, 284, 265)}')
 
 
 def seventh_neon():

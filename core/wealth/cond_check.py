@@ -41,7 +41,7 @@ SETTLE_MIN = 20       # 마감 뒤 이만큼 지나야 종가를 확정으로 �
 JUMP = 0.30           # 하루에 이보다 크게 움직인 종가는 자료 오류일 수 있어 사람이 확인
 EST_MAX_DAYS = 4      # 이익 추정 자료 나이
 EST_TWICE = True      # 이익 추정은 수집 두 번(다른 날) 이어서 같은 쪽일 때만 — 하루 틀린 값으로 울리지 않게(12/22 페이블)
-EST_OTHER = True   # 이익 추정이 든 장은 코드가 매매 글을 내지 않고 협의체로 넘김 — 시험만 끔
+HAND = True   # 믿고 잴 수 없는 조건(by_hand)이 든 장은 코드가 매매 글을 내지 않고 협의체로 넘김 — 시험만 끔
 IND_MAX_DAYS = {'fg': 2, 'a50': 2, 'dgs10': 3, 'hy': 3}   # 그 값 뒤로 지난 미국 거래일 수(연휴에 달력 날짜로 세면 멀쩡한 값이 막힘)
 MARGIN_MAX_DAYS = 70
 OPS = {'>': lambda a, b: a > b, '>=': lambda a, b: a >= b, '<': lambda a, b: a < b, '<=': lambda a, b: a <= b}
@@ -52,7 +52,7 @@ DEFENSE = ('공격', '중립', '수비')
 LATE_H = 4               # 마감 뒤 이만큼 지나도 종가가 없으면 기다림이 아니라 자료 고장
 EST_WAIT = '이익 추정이 다음 수집에도 같은지 기다리는 중'
 EST_ASK = '협의체 확인을 기다리는 중'
-ALT_WAIT, ALT_MISS, ALT_DIFF, ALT_NONE = '둘째 원천의 종가를 기다림', '둘째 원천의 종가가 빠짐 — 시세 수집 확인', '두 원천으로 답이 안 정해짐 — 선에 아주 가깝거나 종가가 서로 다름', '종가를 대조할 둘째 원천이 없음'
+ALT_WAIT, ALT_MISS, ALT_DIFF = '둘째 원천의 종가를 기다림', '둘째 원천의 종가가 빠짐 — 시세 수집 확인', '두 원천으로 답이 안 정해짐 — 선에 아주 가깝거나 종가가 서로 다름'
 ALT_LATE_H = 8           # 알파카 일봉은 07:52~08:40에 들어옴 — 마감 뒤 이만큼 지나도 없으면 기다림이 아니라 고장
 LATE = (EST_WAIT, EST_ASK, ALT_WAIT, '확정 전', '아직 안 들어옴', '첫 종가를 기다림')      # 기다리면 풀리는 모름(마감 직후) — 할 일이 틀어진 것이 아님
 
@@ -348,38 +348,33 @@ def _seen(F, k, rows, gap=0.0):
     return out
 
 
+def by_hand(v, F):
+    """코드가 매매 글을 내거나 장을 닫을 만큼 믿지 못하는 조건인가 — 이런 조건이 하나라도 든 장은 협의체가 확인해 새 판단으로 냄(12/23 아스트라 21차 뒤 정한 선).
+    코드가 직접 정하는 것은 미국 종목·ETF·^VIX의 확정 종가를 정한 가격과 견주는 것(두 원천 같은 답)과 보유 확인, 발표 확인, 발표 기관이 하나뿐인 지표, 대세뿐."""
+    ty, k = v.get('type'), str(v.get('ticker') or '')
+    if ty == 'close':
+        return F['market'].get(k, 'us') != 'us' or k.startswith('^') and k != '^VIX'
+    return ty not in ('any', 'all', 'held', 'not_held', 'released', 'stance', 'ind') or ty == 'ind' and v.get('series') == 'a50'
+
+
 def _two(v, x, F, floor):
-    """종가로 재는 항목을 두 원천으로 — 답이 같을 때만 그 답, 다르면 모름. 답을 정한 날(마지막 days일)마다 둘째 종가가 있어야 하고(되짚는 날도), 아직이면 기다림.
-    창(이동평균)에만 드는 옛 날은 둘째가 없을 수 있음 — 그 가운데 하루가 급변 검사에 안 걸릴 만큼(30%) 틀렸어도 답이 같을 때만. 최고 종가를 보는 조건은 창 전부에 둘째가 있어야 함."""
-    G, ty = {**F, '_alt': True}, v.get('type')
+    """확정 종가를 정한 가격과 견주는 항목을 두 원천으로 — 답이 같을 때만 그 답, 다르면 모름. 답을 정한 날(마지막 days일)마다 둘째 종가가 있어야 하고(되짚는 날도), 아직이면 기다림.
+    ^GSPC(대세 무효선)는 SPY 등락 ±SPY_GAP으로 — 선에 가까우면 모름."""
+    G, k = {**F, '_alt': True}, str(v.get('ticker') or '')
     r = one(v, x, G, floor)
     if r['ok'] is None or r['ok'] is False and any(w in str(r['now']) for w in ('지남', '아직 시작 전', '기한 안에 못 맞춤')):   # 날짜로 정해진 '아님'은 종가 값과 상관없음
         return r
-    n = int(v.get('days', 1)) if ty != 'weight' else 1
-    ks = list(F['hold'].get(str(v.get('account') or x.get('account') or '')) or {}) if ty == 'weight' else [str(v.get('ticker') or '')]
-    win = {'ma': int(v.get('ma') or 1), 'from_high': 252, 'roll_high': int(v.get('window') or 0) + 1}.get(ty, 1)
+    m, n, rows = F['market'].get(k, 'us'), int(v.get('days', 1)), F['bars'].get(k) or []
+    s = session(m, F['t'])[0].isoformat()
     after = max((z for z in (start_ts(x, F), floor) if z), default=None)
-    sets = [{**F['bars']} for _ in range(2 if '^GSPC' in ks and not F['alt'].get('^GSPC') else 1)]
-    for k in ks:
-        m = F['market'].get(k, 'us')
-        s, rows = session(m, F['t'])[0].isoformat(), F['bars'].get(k) or []
-        if not F['alt'].get(k) and (m != 'us' or k.startswith('^') and k != '^GSPC'):
-            return {**r, 'ok': None, 'now': f"{r['now']} — {k} {ALT_NONE}", 'stuck': True}
-        for i, b in enumerate(sets):
-            A = _seen(F, k, rows, SPY_GAP * (1 - 2 * i) if len(sets) > 1 else 0.0)
-            b[k] = [(d, A.get(d, c), sp) for d, c, sp in rows]
-        use = [z for z in rows if z[0] <= s]
-        day = [z[0] for z in use[-n:] if z[0] == s or r['ok'] is True or not (v.get('since') and z[0] < v['since']) and (after is None or close_ts(m, dt.date.fromisoformat(z[0])) > after)]
-        miss = [d for d in ([z[0] for z in use[-(win + n - 1):]] if ty in ('from_high', 'roll_high') else day) if d not in A]
+    day = [z[0] for z in [z for z in rows if z[0] <= s][-n:] if z[0] == s or r['ok'] is True or not (v.get('since') and z[0] < v['since']) and (after is None or close_ts(m, dt.date.fromisoformat(z[0])) > after)]
+    for g in (SPY_GAP, -SPY_GAP) if k == '^GSPC' and not F['alt'].get(k) else (0.0,):
+        A = _seen(F, k, rows, g)
+        miss = [d for d in day if d not in A]
         if miss:
             wait = miss == [s] and (F.get('_now_t') or F['t']) - close_ts(m, dt.date.fromisoformat(s)) <= dt.timedelta(hours=ALT_LATE_H)
             return {**r, 'ok': None, 'now': f"{r['now']} — {k} {_md(miss[-1])} {ALT_WAIT if wait else ALT_MISS}"}
-        old = [z for z in use[-(win + n - 1):] if z[0] not in A and z[1]]
-        if old:
-            d = max(old, key=lambda z: z[1])[0]
-            sets += [{**b, k: [(z[0], z[1] / (1 + g), z[2]) if z[0] == d else z for z in b[k]]} for b in sets[:] for g in (JUMP, -JUMP)]
-    for b in sets:
-        q = one(v, x, {**G, 'bars': b}, floor)
+        q = one(v, x, {**G, 'bars': {**F['bars'], k: [(d, A.get(d, c), sp) for d, c, sp in rows]}}, floor)
         if q['ok'] is not r['ok']:
             return {**r, 'ok': None, 'now': f"{r['now']} · 둘째 원천 {q['now']} — {ALT_DIFF}"}
     return r
@@ -497,7 +492,7 @@ def _ind_then(v, F, floor):
 def one(v, x, F, floor=None):
     """항목 하나 → {'text', 'ok', 'now', 'asof'}."""
     ty = v.get('type') if isinstance(v, dict) else None
-    if ty in (*PX, 'weight') and 'alt' in F and not F.get('_alt') and not (ty == 'weight' and F.get('_past') is not None and (F.get('_mix') or not F.get('_cur'))):
+    if ty == 'close' and 'alt' in F and not F.get('_alt') and (not by_hand(v, F) or v.get('ticker') == '^GSPC'):   # 그 밖의 조건은 어차피 협의체가 확인 — 닿았는지만 봄
         return _two(v, x, F, floor)
     acc = str(v.get('account') or x.get('account') or '') if isinstance(v, dict) else ''
     if F.get('_past') is not None and ty in NOW_ONLY and (F.get('_mix') or not F.get('_cur')):   # 지난 날을 다시 볼 때 — 추정·지표·보유의 지난 값은 되짚을 수 없음. 지금 값을 그날 종가와 섞지 않고,
@@ -888,13 +883,13 @@ def rel_log(x, F):
     return out
 
 
-def released(x, F, no_est=False):
+def released(x, F, sure=False):
     """풀림 조건에 판단 뒤 한 번이라도 닿았나 → 줄(ok True = 풀림) 또는 None(풀림 조건 없음).
     가장 최근 종가만 보면, 닿은 날 자료가 늦었거나 대세로 쉬는 사이 닿았다가 되돌아온 것을 잊고 나중에 울린다(12/22 네온 7차).
-    no_est = 이익 추정이 든 항목을 빼고 봄 — 장을 닫는 것은 코드가 믿고 잴 수 있는 것으로만(12/23 페이블)."""
+    sure = 협의체가 볼 조건(by_hand)이 든 항목을 빼고 봄 — 장을 닫는 것은 코드가 믿고 잴 수 있는 것으로만(12/23 페이블)."""
     items = _rel_items(x)
-    if no_est:
-        items = [v for v in items if not any(z.get('type') in ('rev', 'eps') for z in leaves([v]))]
+    if sure:
+        items = [v for v in items if not any(by_hand(z, F) for z in leaves([v]))]
     if not items:
         return None
     if not x.get('release_verify') and items[0].get('type') == 'human':
@@ -1143,10 +1138,10 @@ def verify(x, F, trs=(), stale_acc=()):
     else:
         rows = [one(v, x, F) for v in items] + rows
     line = from_cond(x.get('cond'), x.get('target'))   # 화면용 선이 추정인 것도(12/22 페이블)
-    if EST_OTHER and any(v.get('type') in ('rev', 'eps') for k in (items, _rel_items(x), [line] if line else []) for v in leaves(k)):
-        # 이익 추정은 원천이 하나라, 실제로 바뀐 날과 틀린 날이 겹치면 몇 번을 이어 봐도 가를 수 없음(12/22 아스트라 17차). 오늘 수집만 대조해도 어제 값이 틀렸거나 지난 풀림을 놓친 것은 못 잡음(12/23 18차)
-        # → 추정이 든 장은 코드가 매매 글을 내지 않는다. 나머지가 다 맞으면 협의체에 넘기고, 협의체가 추정을 확인해 추정을 뺀 새 장으로 다시 건다. 장에 적힌 어떤 표시도 이 줄을 열지 못함
-        rows.append({'text': '이익 추정을 협의체가 직접 확인', 'ok': None, 'now': EST_ASK, 'asof': str((F.get('est') or {}).get('at') or '')[:10] or None, 'est_ask': True})
+    if HAND and (any(by_hand(v, F) for k in (items, _rel_items(x), [line] if line else []) for v in leaves(k)) or not line and (x.get('cond') or {}).get('type') not in (None, 'manual')):
+        # 이익 추정은 원천이 하나고, 이동평균·고점·비중은 옛 일봉 하나나 여러 종목의 종가에 걸려 있어 틀린 자료 하나로 답이 바뀔 수 있음(12/22~23 아스트라 17~21차)
+        # → 이런 장은 코드가 매매 글을 내지 않는다. 나머지가 다 맞으면 협의체에 넘기고, 협의체가 확인해 정한 가격의 새 장·새 판단으로 낸다. 장에 적힌 어떤 표시도 이 줄을 열지 못함
+        rows.append({'text': '협의체가 직접 확인', 'ok': None, 'now': EST_ASK, 'asof': None, 'hand': True})
     oks = [r['ok'] for r in rows]
     ok = False if False in oks else True if oks and all(o is True for o in oks) else None
     unk = [r for r in rows if r['ok'] is None]

@@ -220,12 +220,11 @@ def fire_stage(x, m, F):
     got = [(*stage_of(x, z), z) for z in (m, m2)]
     got = [s for s in got if s[0] != 'watch']
     past = [s for s in got if s[0] == 'past']
-    two = CC._seen(F, k, rows) if rows and 'alt' in F else {}
-    if rows and 'alt' in F and rest_at(x, 'past'):   # 지나친 때의 말이 따로 있는 장 — 둘째 원천의 종가로도 같은 쪽일 때만(12/23)
-        if rows[-1][0] not in two:
-            return None
-        z = measure(x.get('cond'), k, {'px': {k: two[rows[-1][0]]}, 'bars': {k: [{'date': d, 'close': two.get(d, c), 'adjclose': two.get(d, c), 'volume': 1} for d, c, _ in rows]}, 'ind': {}, 'eps': {}})
-        if (stage_of(x, z)[0] == 'past') != (stage_of(x, m2)[0] == 'past'):
+    if 'alt' in F and rows and rest_at(x, 'past'):   # 지나친 때의 말이 따로 있는 장은 첫 원천·둘째 원천의 확정 종가와 지금 값이 모두 같은 쪽일 때만(12/23)
+        two = CC._seen(F, k, rows).get(rows[-1][0])
+        m3 = two and measure(x.get('cond'), k, {'px': {k: two}, 'bars': {k: [{'date': d, 'close': c, 'adjclose': c, 'volume': 1} for d, c, _ in rows[:-1]] + [{'date': rows[-1][0], 'close': two, 'adjclose': two, 'volume': 1}]}, 'ind': {}, 'eps': {}})
+        side = {stage_of(x, z)[0] == 'past' for z in (m, m2, m3) if stage_of(x, z)[0] != 'watch'}
+        if not m3 or len(side) != 1:
             return None
     if past:
         return past[0]
@@ -938,8 +937,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     blind, unsure = [], []   # 자료가 비어 못 잰 것 · 알린 뒤 모르게 된 것
     STANCE = stance_now(hub)
     pend, rearm, clash, again = [], [], [], []
-    est_ask = set()   # 나머지가 다 맞아 이익 추정을 협의체가 확인할 일만 남은 장
-    est_rel = set()   # 이익 추정 때문에 풀림에 닿은 것으로 나온 장 — 틀린 추정으로 말없이 닫히지 않게 협의체가 정함
+    hand_ask = set()   # 나머지가 다 맞아 협의체가 확인할 일만 남은 장
+    hand_rel = set()   # 코드가 믿고 잴 수 없는 조건(CC.by_hand) 때문에 풀림에 닿은 것으로 나온 장 — 틀린 자료로 말없이 닫히지 않게 협의체가 정함
     stuck = {}   # 기다려도 '모름'이 안 풀리는 장 {id: 이번 회차에 선에 닿았나}
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
     STALE = stale_accounts(L)
@@ -953,11 +952,11 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         x['checks'] = [{k: r.get(k) for k in ('text', 'ok', 'now', 'asof')} for r in v['rows']]
         left = [r for r in v['rows'] if r.get('ok') is not True]
         told = x.get('fire_id') and not x.get('told_hold') and (LOG_ is None or x['fire_id'] in TOLD)   # 이미 매매 글이 나갔고 거두지도 않은 장은 다시 물을 것 없음. 못 나갔거나 '확인되면 다시 알려 드립니다'라고 한 장은 물음(12/22 페이블)
-        if left and all(r.get('est_ask') for r in left) and not told:
-            est_ask.add(str(x.get('id')))
-            x['est_ask'] = str((F.get('est') or {}).get('at') or '')[:10]
+        if left and all(r.get('hand') for r in left) and not told:
+            hand_ask.add(str(x.get('id')))
+            x['hand_ask'] = today
         else:
-            x.pop('est_ask', None)
+            x.pop('hand_ask', None)
         x.pop('stuck', None)
         if v.get('stuck') and x.get('verify'):
             x['stuck'] = v['stuck']
@@ -1062,10 +1061,10 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                     for k in ('told_hold', 'fire_id', 'repeated', 'acked'):
                         x.pop(k, None)
         if st in ('대기', GATED):   # 대세로 쉬는 동안에도 풀림은 봄(12/22 네온 7차). 확정 자료로만 — 장중에 잠깐 닿은 것으로 손절 선이 사라지지 않게
-            x.pop('est_rel', None)
-            if rl and rl['ok'] is True and CC.EST_OTHER and not CC.expired(x, F) and (CC.released(x, F, no_est=True) or {}).get('ok') is not True:
-                x['est_rel'] = str((F.get('est') or {}).get('at') or '')[:10]   # 닫지 않고 기다림. verify의 풀림 줄이 '아님'이라 그 사이 매매 글은 나가지 않음
-                est_rel.add(tid)
+            x.pop('hand_rel', None)
+            if rl and rl['ok'] is True and CC.HAND and not CC.expired(x, F) and (CC.released(x, F, sure=True) or {}).get('ok') is not True:
+                x['hand_rel'] = today   # 닫지 않고 기다림. verify의 풀림 줄이 '아님'이라 그 사이 매매 글은 나가지 않음
+                hand_rel.add(tid)
             elif rl and rl['ok'] is True and not CC.expired(x, F):
                 x.update(state='해제', closed_at=B.stamp(t), closed_why=str(rl.get('now') or '')[:200])
                 return
@@ -1284,14 +1283,13 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         if not dry and B.queue_alert(L, rec):
             repeat.append(rec['id'])
         x.setdefault('repeated', {})[today] = rec['id']
-    if (est_ask or est_rel) and not dry:   # 공개 편지엔 수만. 하루 한 장
-        at = str((F.get('est') or {}).get('at') or '')[:10]
-        B.task_file(hub, 'b', f"wealth-추정대조-{at}-{B.alert_id('est', ','.join(sorted(est_ask | est_rel)), at)[:6]}", f"""# 자산관리사 — 이익 추정을 협의체가 확인할 트리거 {len(est_ask | est_rel)}개 ({t:%Y-%m-%d})
+    if (hand_ask or hand_rel) and not dry:   # 공개 편지엔 수만. 하루 한 장
+        B.task_file(hub, 'b', f"wealth-협의체확인-{today}-{B.alert_id('hand', ','.join(sorted(hand_ask | hand_rel)), today)[:6]}", f"""# 자산관리사 — 협의체가 확인할 트리거 {len(hand_ask | hand_rel)}개 ({t:%Y-%m-%d})
 - 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: 즉시 · 실행: B만
 - 할 때: 바로
 - 모델: top
-- 이유: 약속한 조건 가운데 코드가 믿고 잴 수 있는 것이 모두 맞은 장 {len(est_ask)}개, 이익 추정 때문에 풀림에 닿은 것으로 나온 장 {len(est_rel)}개. 이익 추정이 든 트리거는 코드가 매매 글을 내지도, 추정만으로 닫지도 않으므로 협의체가 정해야 한다.
-- 할 일: 비공개 장부 wealth/triggers.json의 `est_ask`나 `est_rel`이 {at}인 장마다 JUDGE.md 9절대로 협의체(Fable 최종, 아스트라 필수)로 다시 판단한다. 이익 추정 조건(약속·풀림의 rev·eps와 화면용 선 eps_cut)은 야후가 아닌 원천으로 같은 종목·같은 기간을 보고, 이어진 두 수집 날짜의 값과 판단한 뒤 풀림에 닿은 적이 있는지까지 확인한다. 풀림이 진짜면 그 장을 '해제'로 닫는다. 약속이 맞고 풀림에 안 닿았으면 그 장을 '대체됨'으로 닫고, 추정을 뺀 새 장(종가 조건, 확인한 추정의 값·날짜·원천은 `basis`에)과 새 판단으로 낸다. 어긋나거나 못 찾으면 그대로 두고 `est_note`에 이유 한 줄.
+- 이유: 약속이 다 맞은 것으로 나온 장 {len(hand_ask)}개, 풀림에 닿은 것으로 나온 장 {len(hand_rel)}개. 이동평균·고점·비중·지수·이익 추정이 든 장은 틀린 자료 하나로 답이 바뀔 수 있어, 코드가 매매 글을 내지도 닫지도 않고 협의체가 정한다.
+- 할 일: 비공개 장부 wealth/triggers.json의 `hand_ask`나 `hand_rel`이 {today}인 장마다 JUDGE.md 9절대로 협의체(Fable 최종, 아스트라 필수)로 다시 판단한다. 약속·풀림과 화면용 선의 이동평균·고점·비중·지수는 다른 원천의 일봉으로 다시 셈하고, 이익 추정(rev·eps·eps_cut)은 야후가 아닌 원천으로 이어진 두 수집 날짜의 값을 본다. 판단한 뒤 풀림에 닿은 적이 있는지까지 확인한다. 풀림이 진짜면 그 장을 '해제'로 닫는다. 약속이 맞고 풀림에 안 닿았으면 그 장을 '대체됨'으로 닫고 새 판단을 낸다. 이어서 기다릴 조건은 정한 가격의 종가로 적은 새 장으로 건다(확인한 값·날짜·원천은 `basis`에). 어긋나거나 못 찾으면 그대로 두고 `hand_note`에 이유 한 줄.
 
 ## 막힌 것
 없음
