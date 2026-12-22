@@ -14,7 +14,7 @@
     const tip = sv ? `미너비니 SEPA 결론 · 스테이지 ${st ?? '–'} · 상승 추세 조건 ${tt ?? '–'}/8 · RS 등급 ${rs != null ? Math.round(rs) : '–'}` : '미너비니 SEPA — 상장 기간이 짧아(200거래일 미만) 판단하지 않음';
     return `<span class="sepa-chip ${k}${cls ? ' ' + cls : ''}" title="${esc(tip)}"><i>SEPA</i>${esc(sv || '자료 부족')}</span>`;
   }
-  const COL = { up: '#e03131', dn: '#1c7ed6', ma20: '#f59f00', ma50: '#7950f2', ma200: '#212529', buy: '#d6336c', sell: '#1971c2', stop: '#495057', sig: '#7f858c' };
+  const COL = { up: '#e03131', dn: '#1c7ed6', ma20: '#f59f00', ma50: '#7950f2', ma200: '#212529', buy: '#d6336c', sell: '#1971c2', stop: '#495057', sig: '#7f858c', macd: '#e8590c', rsi: '#00917a' };
   const RECENT_KEY = 'seoks-chart-recent-v1';
 
   let G = { patterns: {}, terms: {} }, FK = {}, IX = null, LIVE = null;
@@ -1022,7 +1022,7 @@
     }
     // RSI
     const cr = mk($('#chart-rsi'), { time: false, logo: false, fmt: (x) => x.toFixed(0) });
-    line(cr, c.rsi, '#7048e8', 1.5);
+    line(cr, c.rsi, COL.rsi, 2);
     const rs = cr.addLineSeries({ color: 'rgba(0,0,0,0)', lastValueVisible: false, priceLineVisible: false });
     rs.setData(ts.map((t) => ({ time: t, value: 50 })));
     [70, 30].forEach((y) => rs.createPriceLine({ price: y, color: y === 70 ? COL.up : COL.dn, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
@@ -1031,7 +1031,7 @@
     const cm = mk($('#chart-macd'), { logo: false, fmt: (x) => x.toFixed(2) });
     const hh = cm.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
     hh.setData(ts.map((t, i) => (c.macdh[i] == null ? { time: t } : { time: t, value: c.macdh[i], color: c.macdh[i] >= 0 ? 'rgba(224,49,49,.45)' : 'rgba(28,126,214,.45)' })));
-    line(cm, c.macd, '#212529', 1.5); line(cm, c.macds, COL.sig, 2, { lastValueVisible: true });
+    line(cm, c.macds, COL.sig, 2, { lastValueVisible: true }); line(cm, c.macd, COL.macd, 2, { lastValueVisible: true });
     charts = [main, cr, cm];
     let syncing = false;
     charts.forEach((ch) => ch.timeScale().subscribeVisibleLogicalRangeChange((r) => {
@@ -1046,7 +1046,7 @@
       const ch = i > 0 ? (c.c[i] / c.c[i - 1] - 1) * 100 : 0;
       box.innerHTML = `<b>${ts[i]}</b> 시 ${num(c.o[i])} 고 ${num(c.h[i])} 저 ${num(c.l[i])} 종 <b>${num(c.c[i])}</b> <span class="${ch >= 0 ? 'up' : 'dn'}">${sgn(ch, 2)}</span> · 거래량 ${(c.v[i] / 1e6).toFixed(1)}백만`
         + (SHOW.ma ? '<br>' + mas.map(([arr, col, lab]) => `<span style="color:${col}">${lab} ${num(arr[i])}</span>`).join(' · ') : '')
-        + ` · RSI ${num(c.rsi[i], 0)} · MACD ${num(c.macd[i])}, 시그널 ${num(c.macds[i])}`;
+        + ` · <span style="color:${COL.rsi}">RSI ${num(c.rsi[i], 0)}</span> · <span style="color:${COL.macd}">MACD ${num(c.macd[i])}</span>, <span style="color:${COL.sig}">시그널 ${num(c.macds[i])}</span>`;
     };
     main.subscribeCrosshairMove((p) => show(p && p.time ? idx.get(p.time) : bars - 1));
     show(bars - 1);

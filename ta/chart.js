@@ -8,7 +8,7 @@
 (() => {
   const CSS = `
 .skc{--ku:var(--up,light-dark(#e0334c,#ff6b7d));--kd:var(--down,light-dark(#2b6be4,#6aa0ff));--ki:var(--ink,light-dark(#10130f,#f1f3ee));--ks:var(--soft,light-dark(#5a6058,#a5ada1));--kl:var(--line,light-dark(#dfe2dc,#30352e));--kb:var(--bg,light-dark(#fff,#121411));
---kp:color-mix(in oklab,var(--ki) 6%,var(--kb));--kg:color-mix(in oklab,var(--ki) 7%,var(--kb));--k5:light-dark(#2f8f3a,#63c56e);--k20:light-dark(#c98500,#f0b429);--k60:light-dark(#8a46d8,#bd8cff);--k120:light-dark(#7a7f9a,#9aa0bd);--kt:light-dark(#0b8f94,#3cc4c9);--ka:light-dark(#b8357a,#ff8cc0);--kj:light-dark(#8a5a2b,#d3a273);--ksig:light-dark(#7f858c,#a9afb5);
+--kp:color-mix(in oklab,var(--ki) 6%,var(--kb));--kg:color-mix(in oklab,var(--ki) 7%,var(--kb));--k5:light-dark(#2f8f3a,#63c56e);--k20:light-dark(#c98500,#f0b429);--k60:light-dark(#8a46d8,#bd8cff);--k120:light-dark(#a8522a,#cf7a52);--kt:light-dark(#0b8f94,#3cc4c9);--ka:light-dark(#b8357a,#ff8cc0);--kj:light-dark(#6d7a00,#c3d437);--kc:light-dark(#6a72c4,#9aa3e8);--imacd:light-dark(#e8590c,#ff944d);--isto:light-dark(#0a8fc2,#4cc4f2);--iobv:light-dark(#c026a3,#ff85dd);--irsi:light-dark(#00917a,#2fd1b5);--imfi:light-dark(#7a8a00,#dbe64a);--idis:light-dark(#3d2f9e,#cbc6ff);--iatr:light-dark(#6b3f1d,#f0cda6);--iadx:light-dark(#14532d,#a6f5b8);--ksig:light-dark(#7f858c,#a9afb5);
 --kgo:#1fcf7c;--kslow:#ffd02b;--kstop:#ff5c4d;--kon:#10130f;
 display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;min-height:0;min-width:0;color:var(--ki);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;word-break:keep-all;text-align:left;letter-spacing:0}
 .skc *{box-sizing:border-box;min-width:0}.skc p{margin:0}.skc button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin:0}
@@ -116,12 +116,13 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
 
   /* ── 지표: over는 봉 위에, 나머지는 아래 칸에. say는 [방향 −1·0·1, 지금 값, 쉬운 말] ── */
   const MA = [['m5', 5, 1.3], ['m20', 20, 1.8], ['m60', 60, 1.8], ['m120', 120, 1.5], ['m200', 200, 2.6]], maCol = k => k === 'm200' ? 'var(--ki)' : `var(--k${k.slice(1)})`;
+  // 아래 칸의 선은 지표마다 다른 색(--i이름)이다. 회색은 시그널, 빨강과 파랑은 오름과 내림에만 쓴다
   const IND = {
     ma: {n: '이동평균', over: 1, c: 'var(--k20)', say: (I, C, u) => { const c = last(C.c), a = MA.slice(1).map(m => last(I[m[0]])).filter(nz), k = a.filter(x => c > x).length;
       return [k === a.length ? 1 : k ? 0 : -1, `${a.length}개 중 ${k}개 위`, k === a.length ? '모든 평균보다 비쌉니다. 오르는 흐름입니다.' : k ? '평균선 사이에 끼어 있습니다. 방향이 갈립니다.' : '모든 평균보다 쌉니다. 내리는 흐름입니다.'] }},
     bb: {n: '볼린저 밴드', over: 1, c: 'var(--kt)', say: (I, C) => { const c = last(C.c), u = last(I.bu), l = last(I.bl), p = u > l ? (c - l) / (u - l) * 100 : 50, W = zip(I.bu, I.bl, (a, b) => a - b).map((x, i) => nz(x) ? x / I.m20[i] : null).filter(nz).slice(-120), tight = last(W) <= W.slice().sort((a, b) => a - b)[Math.floor(W.length * .1)];
       return [p > 100 ? 1 : p < 0 ? -1 : 0, `아래에서 ${p0(p)}%`, tight ? '밴드가 바짝 좁아졌습니다. 곧 크게 움직일 수 있지만 방향은 알려 주지 않습니다.' : p > 100 ? '평소 움직이는 폭의 위쪽을 넘었습니다. 힘은 세지만 과열이기도 합니다.' : p < 0 ? '평소 움직이는 폭의 아래쪽을 벗어났습니다.' : p > 50 ? '평소 움직이는 폭 안에서 위쪽 절반에 있습니다.' : '평소 움직이는 폭 안에서 아래쪽 절반에 있습니다.'] }},
-    ich: {n: '일목 구름', over: 1, c: 'var(--k120)', say: (I, C) => { const i = C.c.length - 1, c = C.c[i], a = Math.max(I.sa[i], I.sb[i]), b = Math.min(I.sa[i], I.sb[i]), x = last(I.tk) > last(I.kj) ? '전환선이 기준선 위입니다.' : '전환선이 기준선 아래입니다.';
+    ich: {n: '일목 구름', over: 1, c: 'var(--kc)', say: (I, C) => { const i = C.c.length - 1, c = C.c[i], a = Math.max(I.sa[i], I.sb[i]), b = Math.min(I.sa[i], I.sb[i]), x = last(I.tk) > last(I.kj) ? '전환선이 기준선 위입니다.' : '전환선이 기준선 아래입니다.';
       return !nz(I.sb[i]) ? [0, '없음', '봉이 모자라 그리지 못합니다.'] : c > a ? [1, '구름 위', '구름이 아래에서 받칩니다. ' + x] : c < b ? [-1, '구름 아래', '구름이 위에서 누릅니다. ' + x] : [0, '구름 속', '방향이 정해지지 않은 자리입니다. ' + x] }},
     sup: {n: '슈퍼트렌드', over: 1, c: 'var(--kgo)', say: (I, C, u, f) => { const s = last(I.sd), n = I.sd.length - 1; let k = 0; while (k < n && I.sd[n - k] === s) k++;
       return s ? [s, s > 0 ? '오름' : '내림', `${f(last(I.st))}${s > 0 ? ' 아래로 끝나면 내림으로' : ' 위로 끝나면 오름으로'} 바뀝니다. 지금 방향은 ${k}${u === '달' ? '개월' : u === '일' ? '거래일' : '주'}째입니다.`] : [0, '없음', '봉이 모자랍니다.'] }},
@@ -136,27 +137,27 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
       return [x ? x.u ? 1 : -1 : 0, x ? x.u ? '골든크로스' : '데드크로스' : '교차 없음', `${x ? `20${u} 평균이 60${u} 평균을 ${x.u ? '위로' : '아래로'} 지난 지 ${C.c.length - 1 - x.i}봉 됐습니다.` : '20과 60 평균이 엇갈린 적이 없습니다.'}${g ? ` 메워지지 않은 빈틈은 ${g}곳입니다.` : ''}`] }},
     vol: {n: '거래량', c: 'var(--ks)', say: (I, C, w) => { const n = C.c.length - (w === '일' ? 0 : 1), r = C.v[n - 1] / I.v20[n - 1], u = C.c[n - 1] >= C.c[n - 2];   // 주봉과 월봉의 마지막은 아직 끝나지 않은 봉이라 그 앞을 본다
       return !nz(r) ? NO : [r > 1.5 ? u ? 1 : -1 : 0, `${{일: '', 주: '지난주 ', 달: '지난달 '}[w]}평소의 ${r.toFixed(1)}배`, r > 1.5 ? u ? '거래가 크게 늘며 올랐습니다.' : '거래가 크게 늘며 내렸습니다.' : r < .7 ? '거래가 평소보다 적습니다. 움직임을 덜 믿을 만합니다.' : '거래가 평소 수준입니다.'] }},
-    rsi: {n: 'RSI', c: 'var(--k60)', say: (I, C, u) => { const r = last(I.rsi), d = diverge(C, I);
+    rsi: {n: 'RSI', c: 'var(--irsi)', say: (I, C, u) => { const r = last(I.rsi), d = diverge(C, I);
       return !nz(r) ? NO : [d || (r > 50 ? 1 : -1), p0(r) + (d ? ', 엇갈림' : ''), d < 0 ? '가격은 더 높은 꼭지를 찍었는데 RSI는 낮아졌습니다. 오르는 힘이 줄고 있습니다.' : d > 0 ? '가격은 더 낮은 바닥을 찍었는데 RSI는 높아졌습니다. 내리는 힘이 줄고 있습니다.' : r > 70 ? '많이 올라 과열로 보는 자리입니다. 오르는 힘은 셉니다.' : r < 30 ? '많이 내려 과매도로 보는 자리입니다. 내리는 힘이 셉니다.' : r > 50 ? '오르는 힘이 더 셉니다.' : '내리는 힘이 더 셉니다.'] }},
-    macd: {n: 'MACD', c: 'var(--k20)', say: I => { const h = last(I.hist), m = last(I.macd);
+    macd: {n: 'MACD', c: 'var(--imacd)', say: I => { const h = last(I.hist), m = last(I.macd);
       return !nz(h) ? NO : [h > 0 && m > 0 ? 1 : h < 0 && m < 0 ? -1 : 0, h > 0 ? '시그널 위' : '시그널 아래', h > 0 ? m > 0 ? '오름세이고 속도도 붙고 있습니다.' : '내림세지만 내리는 속도가 줄고 있습니다.' : m > 0 ? '오름세지만 속도가 줄고 있습니다.' : '내림세이고 속도도 붙고 있습니다.'] }},
-    sto: {n: '스토캐스틱', c: 'var(--k20)', say: (I, C, u) => { const k = last(I.k), d = last(I.d), w = `최근 14${u === '달' ? '개월' : u} 가격 범위의`;
+    sto: {n: '스토캐스틱', c: 'var(--isto)', say: (I, C, u) => { const k = last(I.k), d = last(I.d), w = `최근 14${u === '달' ? '개월' : u} 가격 범위의`;
       return !nz(d) ? NO : [k > d ? 1 : -1, p0(k), k > 80 ? `${w} 꼭대기 근처입니다.` : k < 20 ? `${w} 바닥 근처입니다.` : k > d ? `${w} 중간에서 위로 향합니다.` : `${w} 중간에서 아래로 향합니다.`] }},
-    adx: {n: 'ADX', c: 'var(--ki)', say: I => { const a = last(I.adx), u = last(I.pdi) > last(I.mdi);
+    adx: {n: 'ADX', c: 'var(--iadx)', say: I => { const a = last(I.adx), u = last(I.pdi) > last(I.mdi);
       return !nz(a) ? NO : [a > 20 ? u ? 1 : -1 : 0, p0(a), a > 20 ? u ? '오르는 쪽으로 추세가 뚜렷합니다.' : '내리는 쪽으로 추세가 뚜렷합니다.' : '뚜렷한 추세 없이 오르내립니다.'] }},
-    dis: {n: '이격도', c: 'var(--kt)', say: (I, C, u) => { const r = last(I.dis), q = I.dis.filter(nz), p = q.filter(x => x < r).length / q.length;
+    dis: {n: '이격도', c: 'var(--idis)', say: (I, C, u) => { const r = last(I.dis), q = I.dis.filter(nz), p = q.filter(x => x < r).length / q.length;
       return !nz(r) ? NO : [r > 100 ? 1 : -1, r.toFixed(1), `20${u} 평균보다 ${Math.abs(r - 100).toFixed(1)}% ${r > 100 ? '높습니다' : '낮습니다'}.${p > .95 ? ' 이 차트에서 가장 벌어진 편입니다.' : p < .05 ? ' 이 차트에서 가장 낮은 편입니다.' : ''}`] }},
-    obv: {n: 'OBV', c: 'var(--k60)', say: (I, C, w) => { const u = last(I.obv) > last(I.obvm);
+    obv: {n: 'OBV', c: 'var(--iobv)', say: (I, C, w) => { const u = last(I.obv) > last(I.obvm);
       return [u ? 1 : -1, u ? '시그널 위' : '시그널 아래', u ? '오른 봉에 거래가 더 많이 몰렸습니다.' : '내린 봉에 거래가 더 많이 몰렸습니다.'] }},
-    mfi: {n: 'MFI', c: 'var(--k20)', say: I => { const r = last(I.mfi);
+    mfi: {n: 'MFI', c: 'var(--imfi)', say: I => { const r = last(I.mfi);
       return !nz(r) ? NO : [r > 50 ? 1 : -1, p0(r), r > 80 ? '돈이 한꺼번에 들어와 과열로 보는 자리입니다.' : r < 20 ? '돈이 한꺼번에 빠져 과매도로 보는 자리입니다.' : r > 50 ? '들어온 돈이 더 많습니다.' : '빠져나간 돈이 더 많습니다.'] }},
     rs: {n: '시장 대비', c: 'var(--ki)', say: (I, C, u) => { const n = I.rs.length, k = {일: 63, 주: 13, 달: 3}[u], r = nz(last(I.rs)) && nz(I.rs[n - 1 - k]) ? (last(I.rs) / I.rs[n - 1 - k] - 1) * 100 : null;
       return r == null ? [0, '없음', '견줄 시장 자료가 없습니다.'] : [r > 0 ? 1 : -1, sg(r), r > 0 ? '석 달 동안 S&P 500보다 강했습니다.' : '석 달 동안 S&P 500보다 약했습니다.'] }},
-    atr: {n: '변동폭', c: 'var(--k60)', say: (I, C, u) => { const a = last(I.atr), q = I.atr.filter(nz), p = q.filter(x => x < a).length / q.length;
+    atr: {n: '변동폭', c: 'var(--iatr)', say: (I, C, u) => { const a = last(I.atr), q = I.atr.filter(nz), p = q.filter(x => x < a).length / q.length;
       return !nz(a) ? NO : [0, a.toFixed(1) + '%', `${u === '일' ? '하루' : u === '주' ? '한 주' : '한 달'}에 보통 이만큼 움직입니다. ${p > .8 ? '이 차트에서 가장 출렁이는 때입니다.' : p < .2 ? '이 차트에서 가장 조용한 때입니다.' : '평소 수준입니다.'}`] }}};
   // 시그널 선(본선을 한 번 더 평균한 선)은 어느 지표든 같은 회색 실선이고 이름표가 붙는다. 새 지표에 시그널 선이 생기면 여기에 한 줄 더한다
   const SIG = {macd: ['sig', 'MACD의 9'], sto: ['d', '스토캐스틱의 3'], obv: ['obvm', 'OBV의 20']}, sigSay = (k, u) => SIG[k] ? ` 회색 선은 시그널(${SIG[k][1]}${u === '달' ? '개월' : u} 평균)입니다.` : '';
-  const key = c => `<tspan fill="${c}" font-weight="800">━</tspan> `, KSIG = key('var(--ksig)');
+  const key = (c, t) => `<tspan fill="${c}" font-weight="600">━ ${t}</tspan>`;
   const NO = [0, '없음', '봉이 모자라 계산하지 못합니다.'], KEYS = Object.keys(IND);
   const crosses = I => { const X = []; for (let i = 1; i < I.n; i++) { const [a, b, c, d] = [I.m20[i - 1], I.m60[i - 1], I.m20[i], I.m60[i]]; if ([a, b, c, d].every(nz) && (a > b) !== (c > d)) X.push({i, u: c > d}) } return X };
 
@@ -261,7 +262,7 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
       let b_ = '', lab = '';
       if (on.has('vp')) { const p = profile(c_, k0, end), m = Math.max(...p.q); p.q.forEach((q, i) => { const a = y(p.lo + (i + 1) * p.w), w = q / m * PW * .3; b_ += `<rect x="${f1(PW - w)}" y="${f1(a + 1)}" width="${f1(w)}" height="${f1(Math.max(1, y(p.lo + i * p.w) - a - 2))}" fill="var(--ks)" opacity="${q === m ? .42 : .18}"/>` }) }
       if (on.has('mk')) gaps(c_, i_).forEach(q => { if (q.i >= end) return; const a = Math.max(0, x(q.i - k0)); b_ += `<rect x="${f1(a)}" y="${f1(y(q.b))}" width="${f1(PW - a)}" height="${f1(Math.max(2, y(q.a) - y(q.b)))}" fill="var(--${q.u ? 'ku' : 'kd'})" opacity=".13"/>`; if (y(q.a) > TT && y(q.b) < B) lab += tx(PW - 6, (y(q.a) + y(q.b)) / 2 + 4, '빈틈', 'text-anchor="end" class="h"') });
-      if (on.has('ich')) b_ += area(P.sa, P.sb, 'var(--k120)', .2) + ln(P.sa, 'var(--k120)', 1.2) + ln(P.sb, 'var(--k120)', 1.2, y, 'stroke-dasharray="4 3"') + ln(P.tk, 'var(--ka)', 1.4) + ln(P.kj, 'var(--kj)', 1.4);
+      if (on.has('ich')) b_ += area(P.sa, P.sb, 'var(--kc)', .2) + ln(P.sa, 'var(--kc)', 1.2) + ln(P.sb, 'var(--kc)', 1.2, y, 'stroke-dasharray="4 3"') + ln(P.tk, 'var(--ka)', 1.4) + ln(P.kj, 'var(--kj)', 1.4);
       if (on.has('bb')) b_ += area(P.bu, P.bl, 'var(--kt)', .1) + ln(P.bu, 'var(--kt)', 1.3) + ln(P.bl, 'var(--kt)', 1.3);
       if (on.has('fib')) { const a = Hh.indexOf(Math.max(...Hh)), b = Ll.indexOf(Math.min(...Ll)), U_ = a > b, h_ = Hh[a], l_ = Ll[b]; [0, .236, .382, .5, .618, 1].forEach(r => { const p = U_ ? h_ - (h_ - l_) * r : l_ + (h_ - l_) * r; b_ += `<line x1="0" x2="${PW}" y1="${f1(y(p))}" y2="${f1(y(p))}" stroke="var(--k60)" stroke-dasharray="2 3" opacity=".8"/>`; lab += tx(4, y(p) - 4, `${(r * 100).toFixed(r * 1000 % 10 ? 1 : 0)}% ${short(p)}`, 'class="h"') }) }
       const thin = bw > 4 ? 1.4 : 1; let wick = {u: '', d: ''}, body = {u: '', d: ''};
@@ -291,15 +292,15 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
         const two = p => (p < 0 ? '−' : '') + Math.abs(p).toFixed(Math.abs(p) >= 100 ? 0 : 2);
         if (k === 'vol') { l1 = 0; h1 = Math.max(...V) || 1; bars(V, i => rise(i), .6); L(P.v20, 'var(--ki)', 1.3); read[k] = val([V, vol_], [P.v20, p => '20평균 ' + vol_(p)]) }
         if (k === 'rsi' || k === 'mfi') { [l1, h1] = [0, 100]; const m = k === 'rsi' ? [30, 70] : [20, 80]; q += `<rect width="${PW}" y="${f1(Y(m[1]))}" height="${f1(Y(m[0]) - Y(m[1]))}" fill="var(--kp)"/>`; m.forEach(p => guide(p)); L(P[k], col); read[k] = val([P[k], p => p.toFixed(1)]) }
-        if (k === 'sto') { [l1, h1] = [0, 100]; guide(20); guide(80); sigL(); L(P.k, col, 2); read[k] = val([P.k, p => key(col) + 'K ' + p0(p)], [P.d, p => KSIG + '시그널(D) ' + p0(p)]) }
-        if (k === 'macd') { rng(P.macd, P.sig, P.hist, [0]); bars(P.hist, (i, p) => `var(--k${p > 0 ? 'u' : 'd'})`, .45); guide(0); sigL(); L(P.macd, col, 2); read[k] = val([P.macd, p => key(col) + two(p)], [P.sig, p => KSIG + '시그널 ' + two(p)]) }
+        if (k === 'sto') { [l1, h1] = [0, 100]; guide(20); guide(80); sigL(); L(P.k, col, 2); read[k] = val([P.k, p => key(col, 'K ' + p0(p))], [P.d, p => key('var(--ksig)', '시그널(D) ' + p0(p))]) }
+        if (k === 'macd') { rng(P.macd, P.sig, P.hist, [0]); bars(P.hist, (i, p) => `var(--k${p > 0 ? 'u' : 'd'})`, .45); guide(0); sigL(); L(P.macd, col, 2); read[k] = val([P.macd, p => key(col, 'MACD ' + two(p))], [P.sig, p => key('var(--ksig)', '시그널 ' + two(p))]) }
         if (k === 'adx') { rng(P.adx, P.pdi, P.mdi, [0, 40]); guide(20); L(P.pdi, 'var(--ku)', 1.3); L(P.mdi, 'var(--kd)', 1.3); L(P.adx, col); read[k] = val([P.adx, p0], [P.pdi, p => '+DI ' + p0(p)], [P.mdi, p => '−DI ' + p0(p)]) }
         if (k === 'dis') { rng(P.dis, [98, 102]); guide(100); L(P.dis, col); read[k] = val([P.dis, p => p.toFixed(1)]) }
-        if (k === 'obv') { rng(P.obv, P.obvm); sigL(); L(P.obv, col, 2); read[k] = i => nz(P.obvm[i]) ? `${key(col)}OBV가 ${KSIG}시그널 ${P.obv[i] > P.obvm[i] ? '위' : '아래'}` : '' }
+        if (k === 'obv') { rng(P.obv, P.obvm); sigL(); L(P.obv, col, 2); read[k] = i => nz(P.obvm[i]) ? `${key(col, 'OBV')}가 ${key('var(--ksig)', '시그널')} ${P.obv[i] > P.obvm[i] ? '위' : '아래'}` : '' }
         if (k === 'rs' && P.rs.some(nz)) { const b = P.rs.find(nz), a = P.rs.map(p => nz(p) ? (p / b - 1) * 100 : null); rng(a, [0]); guide(0, '0%'); L(a, col); read[k] = val([a, p => sg(p)]) }
         if (k === 'atr') { rng(P.atr, [0]); L(P.atr, col); read[k] = val([P.atr, p => p.toFixed(1) + '%']) }
         g += `<line x1="0" x2="${W}" y1="${f1(t0)}" y2="${f1(t0)}" stroke="var(--kl)"/>${q}`;
-        g += mini ? (z ? tx(PW + 5, t0 + PH / 2 + 4, `RSI ${p0(last(P.rsi))}`) : tx(PW + 5, t0 + PH / 2 + 4, '거래량')) : `<text x="0" y="${f1(t0 + 16)}" font-size="13" font-weight="700" fill="var(--ki)" class="h">${IND[k].n}<tspan dx="7" font-weight="500" data-v="${k}">${read[k]?.(N - 1) ?? '자료 없음'}</tspan></text>`;
+        g += mini ? (z ? tx(PW + 5, t0 + PH / 2 + 4, `RSI ${p0(last(P.rsi))}`) : tx(PW + 5, t0 + PH / 2 + 4, '거래량')) : `<text x="0" y="${f1(t0 + 16)}" font-size="13" font-weight="700" fill="${k === 'vol' ? 'var(--ki)' : col}" class="h">${IND[k].n}<tspan dx="7" font-weight="500" fill="var(--ki)" data-v="${k}">${read[k]?.(N - 1) ?? '자료 없음'}</tspan></text>`;
         if (!mini) side_.forEach(([Y_, w]) => g += tx(PW + 8, Y_ + 4, w));
         if (!mini && sigY != null) { const Y_ = Math.min(b0 - 2, Math.max(a0 + 2, sigY)); g += `<text x="${PW + (side_.some(([s]) => Math.abs(s - Y_) < 15) ? 30 : 8)}" y="${f1(Y_ + 4)}" font-size="12" font-weight="700" fill="var(--ksig)">시그널</text>` }
       });
