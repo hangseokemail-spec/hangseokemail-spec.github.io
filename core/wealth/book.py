@@ -981,9 +981,9 @@ def _pool_close(hub, ticker):
 def _px(hub, ticker):
     """px 파일 값에, 풀 종가가 더 새것이면 그 날짜·종가로 → (날짜, 종가, 최근 1년 주당 배당 합, 고른 한 해치) 또는 None.
     배당 내역은 px 파일 것이지만 두 합계는 고른 종가 날짜를 기준일로 다시 센다(12/22 다13 세 번째 — 종가는 새 날짜인데 1년 창은 옛 날짜이던 것)."""
-    a, b = _px_file(hub, ticker), _pool_close(hub, ticker)
+    b = _pool_close(hub, ticker)
+    a = _px_file(hub, ticker, b[0] if b else None)   # 파일은 한 번만 읽는다 — 두 번째 읽기만 실패하면 배당이 0이 되던 것
     if b and (a is None or b[0] > a[0]):
-        a = _px_file(hub, ticker, b[0]) if a else None
         return (b[0], b[1], *(a[2:] if a else (0, 0)))
     return a
 
@@ -999,7 +999,7 @@ def _px_stale(d, cur):
 
 def _px_file(hub, ticker, asof=None):
     """허브 stock/data/px/<키>.json(Stock 시세 형식 d0·dd·c·dv) → (날짜, 종가, 최근 1년 주당 배당 합, 고른 한 해치) 또는 None.
-    asof(날짜 글자)를 주면 배당 두 합계만 그 날을 기준일로 센다 — 날짜·종가는 파일의 마지막 봉 그대로."""
+    asof(날짜 글자)가 파일의 마지막 봉보다 뒤면 배당 두 합계만 그 날을 기준일로 센다 — 날짜·종가는 파일의 마지막 봉 그대로."""
     o = _load(os.path.join(hub, 'stock', 'data', 'px', f'{ticker}.json'))
     if not isinstance(o, dict) or not o.get('c'):
         return None
@@ -1009,7 +1009,7 @@ def _px_file(hub, ticker, asof=None):
         d = d + dt.timedelta(days=int(x))
         days.append(d)
     last = days[min(len(days), len(o['c'])) - 1]
-    base = _ymd(asof) or last if asof else last
+    base = max(last, _ymd(asof) or last)
     return last.isoformat(), float(o['c'][-1]), round(_div_1y(o.get('dv'), base), 6), round(_div_1y(o.get('dv'), base, even=True), 6)
 
 
