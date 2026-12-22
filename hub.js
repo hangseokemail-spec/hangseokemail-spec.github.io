@@ -1187,6 +1187,13 @@
     const a = document.getElementById('p-' + p.id);
     if (!a) return;
     if (p.extra) { state.items[p.id] = { key: null, absent: true }; a.dataset.absent = '1'; return; } // 목록을 못 읽으면 첫 장만 알린다
+    const old = state.items[p.id];
+    if (old && !old.failed) { // 앞서 읽은 카드가 있으면 그대로 두고 상태 줄만 알린다(연결이 잠깐 끊긴 것)
+      $('.st', a).className = 'st idle';
+      $('.st span', a).textContent = '연결이 끊겨 앞서 읽은 것을 보여 드려요';
+      console.warn('[가판대]', p.id, err);
+      return;
+    }
     state.items[p.id] = { key: null, failed: true };
     $('.cv', a).replaceWith(buildCover({ ...p, cover: { style: 'plain' } }, { title: p.desc }));
     $('.hl', a).hidden = true;
@@ -1602,9 +1609,16 @@
     }
   }
 
+  function paintEyebrow(now) {
+    const k = dayKey(now), [, m, d] = k.split('-').map(Number), o = state.cfg && state.cfg.owner;
+    $('#eyebrow').textContent = `${m}월 ${d}일 ${WD[wdOf(k)]}요일 · ${greet(now)}${o ? ', ' + o : ''}`;
+  }
+
   async function refresh() {
     const now = Date.now();
     state.last = now;
+    paintEyebrow(now); // 켜 둔 채 날이 바뀌어도 오늘 날짜로
+    let failed = 0;
     memo = new Map();
     state.summaries = await getJSON('summaries.json').catch(() => state.summaries || {});
     await Promise.all(visible().map(async (p) => {
@@ -1612,10 +1626,14 @@
       try {
         if (!ad) throw new Error('모르는 형식: ' + (p.source && p.source.type));
         fillCard(p, await ad(p.source || {}), now);
-      } catch (err) { failCard(p, err); }
+      } catch (err) { failed++; failCard(p, err); }
     }));
     memo = null;
-    $('#checked').textContent = `마지막 확인 ${hm(now)}`;
+    clearTimeout(state.retry);
+    state.tries = failed ? (state.tries || 0) + 1 : 0;
+    if (failed && state.tries <= 3) state.retry = setTimeout(refresh, 60e3); // 하나라도 못 읽었으면 1분 뒤 다시(세 번까지, 그 뒤엔 20분마다)
+    if (!failed || !state.okAt) state.okAt = now;
+    $('#checked').textContent = `마지막 확인 ${hm(state.okAt)}`;
     paintRead();
     if (state.ready) showTab(state.tab); else equalize();
     // 설정 탭에 Claude API 키가 있으면: 요약 없는 새 호·바뀐 앱의 카드 문장을 바로 쓴다(ai.js, 끝나는 대로 카드에 들어감)
@@ -1623,7 +1641,6 @@
   }
 
   async function start() {
-    const now = Date.now(), k = dayKey(now), [, m, d] = k.split('-').map(Number);
     try {
       state.cfg = await getJSON('projects.json');
     } catch (err) {
@@ -1638,7 +1655,7 @@
       if (n < 2) return [p];
       return Array.from({ length: n }, (_, k) => ({ ...p, id: k ? `${p.id}--${k + 1}` : p.id, sid: p.id, extra: k > 0, source: { ...p.source, pick: k } }));
     });
-    $('#eyebrow').textContent = `${m}월 ${d}일 ${WD[wdOf(k)]}요일 · ${greet(now)}${cfg.owner ? ', ' + cfg.owner : ''}`;
+    paintEyebrow(Date.now());
     if (cfg.title) { $('#brand').textContent = cfg.title; document.title = cfg.title; }
     if (cfg.headline) $('#headline').textContent = cfg.headline;
     if (cfg.credit) {
@@ -1687,6 +1704,7 @@
     window.addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (state.tabs.some((t) => t.id === h)) showTab(h); });
     setInterval(() => { if (!document.hidden) refresh(); }, REFRESH);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - state.last > 5 * 60e3) refresh(); });
+    window.addEventListener('online', () => { state.tries = 0; refresh(); }); // 연결이 돌아오면 바로
     window.addEventListener('pageshow', (e) => { if (e.persisted) paintRead(); }); // 뒤로 가기로 돌아왔을 때
     let rzTimer = 0;
     window.addEventListener('resize', () => { clearTimeout(rzTimer); rzTimer = setTimeout(() => showTab(state.tab), 150); }); // 한 줄 장 수가 바뀌니 접기부터 다시
