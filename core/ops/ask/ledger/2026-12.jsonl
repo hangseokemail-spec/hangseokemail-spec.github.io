@@ -1107,3 +1107,4 @@
 {"at": "2026-12-22T08:24:57+09:00", "app": "publish", "job": "approve", "label": "공개 승인", "model": "claude-sonnet-5-6", "key": "B", "bucket": "misc", "batch": false, "in": 36213, "out": 1384, "cw": 697, "cr": 0, "usd": 0.088009}
 {"at": "2026-12-22T08:45+09:00", "app": "api-exec", "job": "20261222-0126-a-takeover-금융순환-남은빈곳", "label": "일감", "model": "claude-sonnet-5-6", "key": "B", "batch": false, "usd": 1.675, "turns": 39, "ok": true, "why": "올라온 지 60분 넘도록 B가 안 잡음", "min": 32.9, "bucket": "agent_exec"}
 {"at": "2026-12-22T09:19+09:00", "app": "api-exec", "job": "편지 2장", "label": "편지", "model": "claude-sonnet-5-6", "key": "B", "batch": false, "usd": 0.2339, "turns": 8, "ok": true, "min": 0.7, "bucket": "agent_exec"}
+{"at": "2026-12-22T09:23+09:00", "app": "api-exec", "job": "selftest", "label": "시험", "model": "claude-haiku-5-5", "key": "B", "batch": false, "usd": 0.0047, "ok": true, "bucket": "agent_exec"}
