@@ -880,7 +880,8 @@ class Ranking(unittest.TestCase):
         text = render.ranking(self.table(), 'buy')
         self.assertLess(text.index('AAA'), text.index('BBB'))
         self.assertNotIn('CCC', text)
-        self.assertIn('급락 위험 높은 편', text)
+        self.assertIn('차트가 꺾임', text)
+        self.assertNotIn('급락 위험', text)                              # 비율이 없으면 급락 위험을 말하지 않는다
         self.assertIn('확인되지 않았습니다', text)
 
     def test_group_without_buys_says_so(self):
@@ -890,6 +891,15 @@ class Ranking(unittest.TestCase):
     def test_one_app_order(self):
         text = render.ranking(self.table(), 'buy', only='technical')
         self.assertLess(text.index('BBB'), text.index('AAA'))
+
+    def test_crash_label_follows_the_rate_not_the_chart(self):
+        b = {**self.table(), 'crash': .11}
+        for r in b['rows']:
+            r['cr'] = .29 if r['t'] == 'AAA' else .02
+        lines = render.ranking(b, 'buy').split('\n')
+        after = lambda t: lines[next(i for i, x in enumerate(lines) if t in x) + 1]  # noqa: E731
+        self.assertIn('급락 위험 높은 편', after('AAA'))
+        self.assertIn('차트가 꺾임', after('BBB'))
 
     def test_sp500_is_the_whole_board(self):
         text = render.ranking(self.table(), 'buy', 'sp500')

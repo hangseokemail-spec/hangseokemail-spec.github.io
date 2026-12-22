@@ -59,10 +59,12 @@ const MARKET = {buy: ['시장 전체로는 사도 될 때', '값이 맞는 회�
 /* 방아쇠: 무엇이 일어나면, 지금에서 얼마나 떨어졌고, 한 달 안에 닿을 가능성은, 그러면 어떻게 되나 */
 const odds = p => p == null ? '' : p < .01 ? '1% 미만' : pc(p), far = g => g == null ? '' : sgn(g * 100);
 const trig = (o, name = '') => `<div class="tg ${o.k}">${name}<b class="w">${o.by ? day(o.by) : esc(o.what)}<small>${o.by ? esc(o.what) : o.gap == null ? '' : `지금에서 ${far(o.gap)}`}</small></b><span class="pb">${o.p == null ? '' : `<em>${odds(o.p)}</em><u><i style="width:${o.p * 100}%"></i></u>`}</span><p>${esc(o.then)}</p></div>`;
-const flips = r => (r.buy.next || []).find(o => o.p >= .5 && (o.k === 'answer' || o.k === 'risk' && r.buy.a === 'buy'));   // 답이 바뀌거나, 사라는 회사의 급락 위험 표시가 바뀌는 것 가운데 가능성이 절반을 넘는 것만
+const flips = r => (r.buy.next || []).find(o => o.p >= .5 && (o.k === 'answer' || o.k === 'risk' && r.buy.a === 'buy'));   // 답이 바뀌거나, 사라는 회사의 차트 표시가 바뀌는 것 가운데 가능성이 절반을 넘는 것만
 const three = (s, side) => `<span class="three">${['f', 't'].map(k => `<span class="${side === 'sell' ? '' : k}"><em>${APP[k]}<s>${side === 'sell' ? ' 팔 점수' : ''}</s></em><b>${pt(s[k])}</b><u><i style="width:${s[k]}%"></i></u></span>`).join('')}</span>`;   // 매크로 점수는 모든 회사가 같아 줄마다 적지 않는다
 const risky = (r, side) => side === 'buy' && r.buy.a === 'buy' && r.c === 'avoid';
-const row = side => (r, i) => `<a class="row ${r[side].a}" href="#${esc(r.t)}"><i class="rk">${i + 1}</i><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${side !== 'sell' && !risky(r, side) ? `<span class="sh"> · ${usd(r.px)} ${r.chg == null ? '' : sgn(r.chg * 100)}</span>` : ''}${side === 'sell' ? ' · ' + SAY[r.sell.a] : risky(r, side) ? ' · 급락 위험 높은 편' : ''}</small></span>${three(r[side].s, side)}<span class="pr">${usd(r.px)}<small>${r.chg == null ? '' : sgn(r.chg * 100)}</small></span><b class="sc" aria-label="${pt(r[side].v)}점">${pt(r[side].v)}</b></a>`;
+/* 급락 위험은 출렁임으로 잰 비율이 S&P 500 전체보다 높을 때만, 차트가 꺾인 것은 꺾였다고만 말한다(ta/risk.json) */
+const wild = r => B.crash && r.cr > B.crash, flag = (r, side) => side !== 'buy' || r.buy.a !== 'buy' ? '' : wild(r) ? '급락 위험 높은 편' : risky(r, side) ? '차트가 꺾임' : '';
+const row = side => (r, i) => `<a class="row ${r[side].a}" href="#${esc(r.t)}"><i class="rk">${i + 1}</i><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${side !== 'sell' && !flag(r, side) ? `<span class="sh"> · ${usd(r.px)} ${r.chg == null ? '' : sgn(r.chg * 100)}</span>` : ''}${side === 'sell' ? ' · ' + SAY[r.sell.a] : flag(r, side) ? ' · ' + flag(r, side) : ''}</small></span>${three(r[side].s, side)}<span class="pr">${usd(r.px)}<small>${r.chg == null ? '' : sgn(r.chg * 100)}</small></span><b class="sc" aria-label="${pt(r[side].v)}점">${pt(r[side].v)}</b></a>`;
 const mix = () => `<div class="mix"><h2>점수에 반영하는 비중</h2><div class="bar">${K.map(k => `<i class="${k}" style="--w:${B.weights[k]}">${pc(B.weights[k])}</i>`).join('')}</div><p>${K.map(k => `<span class="${k}">${APP[k]}</span>`).join('')}</p><p class="sub wd">순서를 정하는 데만 씁니다. 시기에 따라 비중을 바꾸면 더 번다는 증거는 아직 없습니다.</p></div>`;
 const gauge = z => `<div class="gauge"><p><b>시장 긴장도</b><b>${pt(z.stress * 100)}<small> / 100</small></b></p><u><i style="left:${z.stress * 100}%"></i></u><p class="sub"><span>잔잔함</span><span>최근 3년 기준, 50이 보통</span><span>긴장</span></p></div>`;
 const now = () => {
@@ -96,7 +98,7 @@ const stock = t => {
     const side = own ? 'sell' : 'buy', x = r[side], w = B.weights;
     main.innerHTML = `<section class="split"><div class="side ans ${x.a}"><div><h1>${esc(r.n)} ${esc(r.t)}</h1><p class="px"><b>${usd(r.px)}</b><span>${r.chg == null ? '' : sgn(r.chg * 100)}</span><span class="wd">${day(B.asof)} 종가</span></p></div>
       <div class="who" role="group" aria-label="이 종목을 갖고 있나요"><button type="button" data-o="" aria-pressed="${!own}">안 갖고 있어요</button><button type="button" data-o="1" aria-pressed="${own}">갖고 있어요</button></div>
-      <p class="big">${SAY[x.a]}</p>${risky(r, side) ? '<p class="warn"><b>급락 위험 높은 편</b>값은 맞지만 주가 흐름이 꺾여 있습니다.</p>' : ''}
+      <p class="big">${SAY[x.a]}</p>${flag(r, side) ? `<p class="warn"><b>${flag(r, side)}</b>${risky(r, side) ? '값은 맞지만 주가 흐름이 꺾여 있습니다. ' : ''}${B.crash && r.cr ? `이만큼 출렁이는 회사는 석 달 안에 100번 중 ${pt(r.cr * 100)}번 20% 넘게 빠졌습니다. 전체는 ${pt(B.crash * 100)}번입니다.` : ''}</p>` : ''}
       <p class="tot"><b>${pt(x.v)}</b><span>${own ? '파는' : '사는'} 점수<br>"${SAY[x.a]}" ${B.rows.filter(q => q[side].a === x.a).length}곳 중 ${x.rank}위</span></p>
       ${x.a === 'wait' && x.re ? `<p class="say wd">늦어도 ${day(x.re)}에 다시 봅니다.</p>` : ''}</div><div class="body"></div></section>`;
     const link = {f: ['/fund/#' + r.t, r.fl, r.say[0]], t: ['/ta/#' + r.t, r.tl, r.say[1]], m: ['/regime/', B.macro.label, B.macro.line]};

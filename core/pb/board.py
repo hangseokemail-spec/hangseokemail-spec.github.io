@@ -110,7 +110,8 @@ def one(subject, sig, w, now):
         f, ta = sig['fundamental'], sig['technical']
         n = ta.get('detail', {}).get('numbers', {})
         row.update(px=n.get('close'), chg=n.get('chg'), fl=f['verdict']['label'], tl=ta['verdict']['label'],
-                   say=[f['verdict']['line'], ta['verdict']['line']], f=f['verdict']['entry'], c=ta['verdict']['entry'])
+                   say=[f['verdict']['line'], ta['verdict']['line']], f=f['verdict']['entry'], c=ta['verdict']['entry'],
+                   cr=(ta.get('detail', {}).get('risk') or {}).get('rate'))      # 이만큼 출렁이는 회사가 석 달 안에 20% 넘게 빠진 비율
     else:
         row.pop('buy', None), row.pop('sell', None)
     return row
@@ -167,6 +168,7 @@ def build(o, cfg):
     out = {'schema': 'pb.board/1', 'made': now.isoformat(timespec='seconds'), 'asof': z['date'], 'policy': policy.VERSION, 'gene': gene['id'],
            'season': z, 'weights': {k: round(v, 4) for k, v in w.items()},
            'macro': {'entry': macro['verdict']['entry'], 'holder': macro['verdict']['holder'], 'label': macro['verdict']['label'], 'line': macro['verdict']['line']},
+           'crash': next((x['detail']['risk']['base'] for x in got['technical'].values() if (x.get('detail') or {}).get('risk')), None),      # 같은 비율의 S&P 500 전체 값
            'universe': {'name': 'S&P 500', 'n': len(inside), 'asof': seen}, 'sets': sets, 'rows': ok, 'later': later}
     return out, {r['t']: made_of(listed[r['t']], (got['technical'][r['t']].get('detail') or {}).get('numbers', {})) for r in ok}
 

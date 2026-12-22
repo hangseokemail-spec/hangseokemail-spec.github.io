@@ -10,8 +10,8 @@ import watch
 KST = dt.timezone(dt.timedelta(hours=9))
 DOT = {'buy': '🟢', 'hold': '🟢', 'wait': '🟡', 'trim': '🟡', 'avoid': '🔴', 'sell': '🔴'}
 SAYS = {'entry': {'buy': '사도 됨', 'wait': '기다림', 'avoid': '사지 않음'}, 'holder': {'hold': '유지', 'trim': '일부 줄임', 'sell': '팔기'}}
-# 차트의 buy는 '오를 자리'가 아니라 '크게 빠질 위험이 낮은 편'이라는 뜻이다(README '차트를 읽는 법')
-CHART = {'buy': '급락 위험 낮은 편', 'wait': '흐름을 기다림', 'avoid': '급락 위험 높은 편'}
+# 차트의 판정은 오름세가 살아 있나만 말한다. 급락 위험은 출렁임으로 잰 비율(ta detail.risk)이 전체보다 높을 때만 말한다(README '차트를 읽는 법')
+CHART = {'buy': '오름세가 살아 있음', 'wait': '흐름을 기다림', 'avoid': '오름세가 깨짐'}
 LEVEL = {'보통': '확신 보통', '낮음': '확신 낮음', '없음': '판단 보류'}
 
 
@@ -89,7 +89,7 @@ def ranking(b, side, group=None, only=None, top=10):
         x = r[side]
         L.append(f'{i}. <b>{esc(r["n"])}</b> {r["t"]}  <b>{score(r):.0f}점</b>')
         if not only:
-            tail = ' · 급락 위험 높은 편' if side == 'buy' and r['c'] == 'avoid' else ''
+            tail = '' if side != 'buy' else ' · 급락 위험 높은 편' if (r.get('cr') or 0) > (b.get('crash') or 1) else ' · 차트가 꺾임' if r['c'] == 'avoid' else ''
             L.append(f'    {council.WORDS[kind][x["a"]]} · 펀더멘털 {x["s"]["f"]:.0f} · 차트 {x["s"]["t"]:.0f}{tail}')
     if not only and hit and len(hit) > top:
         L.append(f'나머지 {len(hit) - top}곳은 화면에서 볼 수 있습니다.')
@@ -113,6 +113,9 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
               f'펀더멘털 {stand["s"]["f"]:.0f} · 차트 {stand["s"]["t"]:.0f} · 매크로 {stand["s"]["m"]:.0f}, 지금 비중 {mixed(stand["weights"])}']
     if c['why']:
         L += ['', *[f'• {esc(x)}' for x in c['why']]]
+    r = ((signals.get('technical') or {}).get('detail') or {}).get('risk') if 'technical' in d['used'] and d['engines']['technical']['state'] != 'missing' else None
+    if r and d['kind'] == 'entry':
+        L += ['', f'{"⚠️ 급락 위험이 높은 편입니다. " if r["rate"] > r["base"] else ""}{esc(r["text"])}']
     shown = [] if ahead else [t['text'] for t in d['conditions'] if t['text'] not in c['line']][:4]
     if shown:
         name = '모두 확인돼야 합니다' if len(d['shut']) > 1 else '답이 바뀌는 때'

@@ -80,7 +80,7 @@ def last_price(signals):
 def ahead(signals, d, now, subject_type='stock', stock_market=True, prices=closes):
     """→ [{what, gap, p, by, then, new, id}] 가까운 것부터.
     what 무엇이 일어나면 / gap 지금 값에서의 거리 / p 한 달 안에 닿은 과거 비율(살 회사가 아니면 None) / by 날짜 / then 그러면 /
-    k 무엇이 바뀌나: answer 답 | risk 급락 위험 표시 | look 다시 봄 | date 날짜가 정해진 일"""
+    k 무엇이 바뀌나: answer 답 | risk 차트가 꺾임 표시 | look 다시 봄 | date 날짜가 정해진 일"""
     if d['answer'] == 'unknown':
         return []
     kind, words, here, today = d['kind'], ENTRY if d['kind'] == 'entry' else HOLDER, last_price(signals), now.date()
@@ -102,13 +102,13 @@ def ahead(signals, d, now, subject_type='stock', stock_market=True, prices=close
                 if q['answer'] != d['answer']:
                     sort, then = 'answer', f'"{words[q["answer"]]}"로 바뀝니다'
                 elif risky(q) != risky(d):
-                    sort, then = 'risk', '답은 그대로지만 급락 위험이 높은 편이 됩니다' if risky(q) else '답은 그대로고 급락 위험 경고가 풀립니다'
+                    sort, then = 'risk', '답은 그대로지만 차트가 꺾입니다' if risky(q) else '답은 그대로고 차트의 경고가 풀립니다'
                 elif len(d['shut']) > 1 and k in d['shut']:
                     then = f'{policy.NAME[k]} 쪽이 풀립니다. {", ".join(policy.NAME[z] for z in d["shut"] if z != k)}도 함께 풀려야 합니다'
             elif k in d['shut']:
                 then = '기다리는 까닭이 풀렸는지 다시 봅니다'
             elif k == 'technical' and risky(d):
-                then = '급락 위험 경고가 풀리는지 다시 봅니다'
+                then = '차트의 경고가 풀리는지 다시 봅니다'
             elif k == 'macro' and 'fundamental' not in d['used']:
                 then = '시장의 이름이 바뀝니다'
             if not then:
