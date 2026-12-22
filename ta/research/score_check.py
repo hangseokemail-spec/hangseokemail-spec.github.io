@@ -23,16 +23,16 @@ warnings.filterwarnings('ignore')
 NAMES = {0: 'buy', 1: 'buy', 2: 'wait', 4: 'edge', 3: 'avoid'}
 
 
-def table(cache):
+def table(cache, member=None, since='2021-12-01'):
     z = np.load(cache)
     D, T = z['dates'].astype(str), z['tick'].astype(str)
-    a, b = np.searchsorted(D, '2018-06-01'), np.searchsorted(D, '2026-12-12')
+    a, b = np.searchsorted(D, '2018-06-01' if since >= '2020' else '2016-06-01'), np.searchsorted(D, '2026-12-12')
     O, C, V = [z[k][:, a:b].astype(float) for k in 'OCV']
     D = D[a:b]
-    S, dv = np.searchsorted(D, '2021-12-01'), np.zeros(C.shape, np.float32)
+    S, dv = np.searchsorted(D, since), np.zeros(C.shape, np.float32)
     for s in range(len(C)):
         dv[s] = roll_mean(np.nan_to_num(C[s] * V[s]), 60)
-    rk, out = (-np.nan_to_num(dv)).argsort(0).argsort(0), []
+    rk, out = (-np.nan_to_num(dv)).argsort(0).argsort(0) if member is None else np.where(member[:, a:b], 0, 9999), []
     for s in range(len(C)):
         ix = np.where(np.isfinite(C[s]) & np.isfinite(O[s]))[0]
         if len(ix) < 320 or not (rk[s][S:] < 500).any():
