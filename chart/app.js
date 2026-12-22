@@ -518,7 +518,7 @@
     if (location.hash.slice(1) !== tk) history.replaceState(null, '', '#' + tk);
     showMsg(`<b>${esc(tk)}</b> 불러오는 중…`);
     try {
-      const [d] = await Promise.all([getJSON(`data/t/${encodeURIComponent(tk)}.json`), loadHist(tk), loadSayo(tk)]);
+      const [d] = await Promise.all([getJSON(`data/t/${encodeURIComponent(tk)}.json`), loadHist(tk), loadTa(tk), loadSayo(tk)]);
       showMsg(''); cur = d; const hc = $('#h-calc'); if (hc) hc.remove(); render(d); recentAdd(tk); renderRecent(); window.scrollTo(0, 0);
       freshen(d);
       if (window.PickerAPI) window.PickerAPI.askRender();
@@ -933,6 +933,16 @@
     try { H = await getJSON(`data/h/${encodeURIComponent(tk)}.json`); } catch (e) { H = null; }
   }
 
+  /* 지표 하나만 본 매수·매도 화살표: 타점(ta/chart.js)의 규칙과 자료를 그대로 써서 두 앱의 화살표가 늘 같다. 판정·콜·알림과는 이어져 있지 않다. */
+  let TA = null;
+  async function loadTa(tk) { TA = null; if (!window.seoksChart) return; try { const j = await getJSON(`../ta/data/t/${encodeURIComponent(tk)}.json`); TA = { tk, c: j.chart }; } catch (e) { TA = null; } }
+  function indMarks(tk, key, snap) {
+    if (!TA || TA.tk !== tk) return [];
+    const C = TF === 'w' ? TA.c.w : TF === 'm' ? TA.c.mo : TA.c; if (!C) return [];
+    return seoksChart.arrows(key, C, seoksChart.calc(C), TF).map((e) => ({ t: snap(C.t[e.i]), u: e.u })).filter((e) => e.t)
+      .map((e) => ({ time: e.t, position: e.u ? 'belowBar' : 'aboveBar', shape: e.u ? 'arrowUp' : 'arrowDown', color: e.u ? COL.up : COL.dn, size: 0.8 }));
+  }
+
   /* 추세선 — 꼭짓점(앞뒤 K봉 안 최저 저가·최고 고가) 두 개를 잇고, 그 뒤 저가(고가)가 3% 넘게·종가가 1.5% 넘게 깨지지 않은 선 가운데
      닿은 횟수·길이·최근성 점수가 가장 높은 것(로그 가격). 브리프 Chart 탭 일봉 6개월과 같은 규칙(brief/chart.js trendLine). */
   function trendLine(B, lo, o = {}) {
@@ -1020,9 +1030,11 @@
         }
       }
     }
+    // 화살표 자리만큼 눈금이 벌어져 선이 납작해지지 않게
+    const noPad = (f) => { const a = f(); return a && { priceRange: a.priceRange }; };
     // RSI
     const cr = mk($('#chart-rsi'), { time: false, logo: false, fmt: (x) => x.toFixed(0) });
-    line(cr, c.rsi, COL.rsi, 2);
+    line(cr, c.rsi, COL.rsi, 2, { autoscaleInfoProvider: noPad }).setMarkers(indMarks(d.ticker, 'rsi', snap));
     const rs = cr.addLineSeries({ color: 'rgba(0,0,0,0)', lastValueVisible: false, priceLineVisible: false });
     rs.setData(ts.map((t) => ({ time: t, value: 50 })));
     [70, 30].forEach((y) => rs.createPriceLine({ price: y, color: y === 70 ? COL.up : COL.dn, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
@@ -1031,7 +1043,8 @@
     const cm = mk($('#chart-macd'), { logo: false, fmt: (x) => x.toFixed(2) });
     const hh = cm.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
     hh.setData(ts.map((t, i) => (c.macdh[i] == null ? { time: t } : { time: t, value: c.macdh[i], color: c.macdh[i] >= 0 ? 'rgba(224,49,49,.45)' : 'rgba(28,126,214,.45)' })));
-    line(cm, c.macds, COL.sig, 2, { lastValueVisible: true }); line(cm, c.macd, COL.macd, 2, { lastValueVisible: true });
+    cm.priceScale('right').applyOptions({ scaleMargins: { top: 0.18, bottom: 0.18 } });
+    line(cm, c.macds, COL.sig, 2, { lastValueVisible: true }); line(cm, c.macd, COL.macd, 2, { lastValueVisible: true, autoscaleInfoProvider: noPad }).setMarkers(indMarks(d.ticker, 'macd', snap));
     charts = [main, cr, cm];
     let syncing = false;
     charts.forEach((ch) => ch.timeScale().subscribeVisibleLogicalRangeChange((r) => {

@@ -22,6 +22,7 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
 .skc-r i{display:inline-block;width:14px;border-top:3px solid;vertical-align:4px;margin-right:5px}
 .skc-p{flex:1;min-height:120px;position:relative;margin-top:4px}.skc-p svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;font-family:inherit}.skc-p svg.pan{cursor:grabbing}
 .skc text{paint-order:stroke;stroke:var(--kb);stroke-width:0;stroke-linejoin:round}.skc text.h{stroke-width:4px}
+.skc-n{color:var(--ks);font-size:13px;padding-top:2px}.skc-n[hidden]{display:none}
 .skc-c{display:flex;flex-wrap:wrap;gap:0 2px;align-items:center;margin-top:4px}.skc-c>span{color:var(--ks);width:52px;flex:none}
 .skc-c button{min-height:44px;padding:0 10px;border-radius:22px;color:var(--ks);font-weight:500;white-space:nowrap}.skc-c button i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;opacity:.4}.skc-c button[aria-pressed=true]{background:var(--kp);color:var(--ki);font-weight:600}.skc-c button[aria-pressed=true] i{opacity:1}
 .skc.slim .skc-k{display:none;position:absolute;left:0;right:0;bottom:0;background:var(--kb);border-top:1px solid var(--kl);padding:10px 0 4px;z-index:2}.skc.slim .skc-k.on{display:block}.skc.slim .skc-c>span{width:100%}
@@ -43,19 +44,19 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
   const mean = w => w.reduce((p, v) => p + v, 0) / w.length;
   const roll = (a, n, fn) => a.map((_, i) => { if (i < n - 1) return null; const w = a.slice(i - n + 1, i + 1); return w.every(nz) ? fn(w) : null });
   const sma = (a, n) => roll(a, n, mean), top = (a, n) => roll(a, n, w => Math.max(...w)), low = (a, n) => roll(a, n, w => Math.min(...w));
-  const smooth = (a, n, k) => { let y = null, q = []; return a.map(v => { if (!nz(v)) return null; if (y == null) { q.push(v); if (q.length < n) return null; return y = mean(q) } return y += (v - y) * k }) };
-  const ema = (a, n) => smooth(a, n, 2 / (n + 1)), wilder = (a, n) => smooth(a, n, 1 / n);
+  const smooth = (a, n, k, z) => { let y = z ?? null, q = []; return a.map((v, i) => { if (!i && z != null) return z; if (!nz(v)) return null; if (y == null) { q.push(v); if (q.length < n) return null; return y = mean(q) } return y += (v - y) * k }) };
+  const ema = (a, n, z) => smooth(a, n, 2 / (n + 1), z), wilder = (a, n, z) => smooth(a, n, 1 / n, z);   // z는 첫 봉에서의 값(carry.py)
   const zip = (a, b, fn) => a.map((v, i) => nz(v) && nz(b[i]) ? fn(v, b[i]) : null);
   const LAG = 25;                                          // 일목 구름은 오늘을 포함해 26봉 앞에 그린다
   const calc = (C, S) => {
-    const {o, h, l, c, v} = C, n = c.length, d = c.map((x, i) => i ? x - c[i - 1] : null);
-    const up = wilder(d.map(x => x == null ? null : Math.max(x, 0)), 14), dn = wilder(d.map(x => x == null ? null : Math.max(-x, 0)), 14);
+    const {o, h, l, c, v, z = {}} = C, n = c.length, d = c.map((x, i) => i ? x - c[i - 1] : null);
+    const up = wilder(d.map(x => x == null ? null : Math.max(x, 0)), 14, z.up), dn = wilder(d.map(x => x == null ? null : Math.max(-x, 0)), 14, z.dn);
     const mid = sma(c, 20), sd = roll(c, 20, w => { const m = mean(w); return Math.sqrt(mean(w.map(x => (x - m) ** 2))) });
-    const macd = zip(ema(c, 12), ema(c, 26), (a, b) => a - b), sig = ema(macd, 9);
+    const macd = zip(ema(c, 12, z.e12), ema(c, 26, z.e26), (a, b) => a - b), sig = ema(macd, 9, z.sig);
     const hh = top(h, 14), ll = low(l, 14), k = sma(c.map((x, i) => hh[i] == null ? null : hh[i] === ll[i] ? 50 : (x - ll[i]) / (hh[i] - ll[i]) * 100), 3);
-    const tr = c.map((x, i) => i ? Math.max(h[i], c[i - 1]) - Math.min(l[i], c[i - 1]) : null), atr = wilder(tr, 14), atr10 = wilder(tr, 10);
+    const tr = c.map((x, i) => i ? Math.max(h[i], c[i - 1]) - Math.min(l[i], c[i - 1]) : null), atr = wilder(tr, 14, z.tr), atr10 = wilder(tr, 10);
     const pd = c.map((_, i) => i ? (h[i] - h[i - 1] > l[i - 1] - l[i] ? Math.max(h[i] - h[i - 1], 0) : 0) : null), md = c.map((_, i) => i ? (l[i - 1] - l[i] > h[i] - h[i - 1] ? Math.max(l[i - 1] - l[i], 0) : 0) : null);
-    const pdi = zip(wilder(pd, 14), atr, (a, b) => b ? a / b * 100 : 0), mdi = zip(wilder(md, 14), atr, (a, b) => b ? a / b * 100 : 0);
+    const pdi = zip(wilder(pd, 14, z.pd), atr, (a, b) => b ? a / b * 100 : 0), mdi = zip(wilder(md, 14, z.md), atr, (a, b) => b ? a / b * 100 : 0);
     let s = 0; const obv = c.map((x, i) => s += i ? Math.sign(x - c[i - 1]) * v[i] : 0);
     const tp = c.map((x, i) => (h[i] + l[i] + x) / 3), mf = tp.map((x, i) => i ? [x > tp[i - 1] ? x * v[i] : 0, x < tp[i - 1] ? x * v[i] : 0] : null);
     const mfi = mf.map((_, i) => { if (i < 14) return null; let a = 0, b = 0; for (let j = i - 13; j <= i; j++) { a += mf[j][0]; b += mf[j][1] } return a + b ? a / (a + b) * 100 : 50 });
@@ -69,7 +70,7 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
     const at = S && new Map(S.t.map((t, i) => [t, S.c[i]])), rs = c.map((x, i) => at?.get(C.t[i]) ? x / at.get(C.t[i]) : null);
     const I = {n, m5: sma(c, 5), m20: mid, m60: sma(c, 60), m120: sma(c, 120).map((x, i) => x ?? C.q?.[i] ?? null), m200: C.m || sma(c, 200), bu: zip(mid, sd, (a, b) => a + 2 * b), bl: zip(mid, sd, (a, b) => a - 2 * b),
       rsi: zip(up, dn, (a, b) => a + b ? a / (a + b) * 100 : 50), macd, sig, hist: zip(macd, sig, (a, b) => a - b), k, d: sma(k, 3), A: atr,
-      atr: zip(atr, c, (a, b) => a / b * 100), pdi, mdi, adx: wilder(zip(pdi, mdi, (a, b) => a + b ? Math.abs(a - b) / (a + b) * 100 : 0), 14),
+      atr: zip(atr, c, (a, b) => a / b * 100), pdi, mdi, adx: wilder(zip(pdi, mdi, (a, b) => a + b ? Math.abs(a - b) / (a + b) * 100 : 0), 14, z.adx),
       obv, obvm: sma(obv, 20), mfi, tk: line(9), kj: line(26), sa: lead.concat(A), sb: lead.concat(line(52)), rs, v20: sma(v, 20), dis: zip(c, mid, (a, b) => a / b * 100), st, sd: sd_};
     I.piv = pivots(C); I.lev = levels(C, I); return I;
   };
@@ -157,8 +158,29 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
       return !nz(a) ? NO : [0, a.toFixed(1) + '%', `${u === '일' ? '하루' : u === '주' ? '한 주' : '한 달'}에 보통 이만큼 움직입니다. ${p > .8 ? '이 차트에서 가장 출렁이는 때입니다.' : p < .2 ? '이 차트에서 가장 조용한 때입니다.' : '평소 수준입니다.'}`] }}};
   // 시그널 선(본선을 한 번 더 평균한 선)은 어느 지표든 같은 회색 실선이고 이름표가 붙는다. 새 지표에 시그널 선이 생기면 여기에 한 줄 더한다
   const SIG = {macd: ['sig', 'MACD의 9'], sto: ['d', '스토캐스틱의 3'], obv: ['obvm', 'OBV의 20']}, sigSay = (k, u) => SIG[k] ? ` 회색 선은 시그널(${SIG[k][1]}${u === '달' ? '개월' : u} 평균)입니다.` : '';
+  const ruleSay = k => RULE[k] ? ` ▲ ${RULE[k].up}, ▼ ${RULE[k].dn}.` : '';
   const key = (c, t) => `<tspan fill="${c}" font-weight="600">━ ${t}</tspan>`;
   const NO = [0, '없음', '봉이 모자라 계산하지 못합니다.'], KEYS = Object.keys(IND);
+  /* ── 지표 하나만 본 매수·매도 신호(화살표) ── 판정이나 알림에는 쓰지 않는다.
+     up은 매수, dn은 매도. 그 봉까지의 값만 보고, 끝나지 않은 봉(주봉과 월봉의 마지막)에는 찍지 않는다.
+     MACD·RSI·ADX는 앞 값을 이어받는 계산이라, 첫 봉에서의 값(chart.z, carry.py)이 있어야 날이 지나도 지난 화살표가 그대로다.
+     그 값이 없는 파일이면 앞의 100봉에는 이 셋의 화살표를 찍지 않는다. 시험 tests/arrows.js */
+  const RULE = {
+    macd: {carry: 1, a: 'macd', b: 'sig', up: 'MACD가 시그널을 위로 뚫은 봉', dn: '아래로 뚫은 봉'},
+    sto: {a: 'k', b: 'd', lo: 20, hi: 80, up: '20 아래에서 K가 시그널을 위로 뚫은 봉', dn: '80 위에서 아래로 뚫은 봉'},
+    obv: {a: 'obv', b: 'obvm', up: 'OBV가 시그널을 위로 뚫은 봉', dn: '아래로 뚫은 봉'},
+    rsi: {carry: 1, a: 'rsi', back: [30, 70], up: '30 아래에서 올라온 봉', dn: '70 위에서 내려온 봉'},
+    mfi: {a: 'mfi', back: [20, 80], up: '20 아래에서 올라온 봉', dn: '80 위에서 내려온 봉'},
+    adx: {carry: 1, a: 'pdi', b: 'mdi', min: 20, up: 'ADX 20 위에서 +DI가 −DI를 위로 뚫은 봉', dn: '아래로 뚫은 봉'}};
+  const FULL = {d: 320, w: 260, m: 120};
+  const arrows = (k, C, I, tf) => { const q = RULE[k], X = []; if (!q) return X;
+    const A = I[q.a], B = q.b && I[q.b], n = I.n - (tf === 'd' ? 0 : 1); let was = 0;
+    for (let i = 0; i < n; i++) { const v = A[i], p = A[i - 1]; if (!nz(v)) continue;
+      if (q.back) { if (!nz(p)) continue; const [lo, hi] = q.back; if (p < lo && v >= lo) X.push({i, u: true}); if (p > hi && v <= hi) X.push({i, u: false}); continue }
+      const z = nz(B[i]) ? Math.sign(v - B[i]) : 0; if (!z) continue;
+      if (was && z !== was && (q.lo == null || (z > 0 ? p < q.lo : p > q.hi)) && (q.min == null || I.adx[i] > q.min)) X.push({i, u: z > 0});
+      was = z }
+    return q.carry && !C.z && n >= FULL[tf] - 1 ? X.filter(e => e.i >= 100) : X };
   const crosses = I => { const X = []; for (let i = 1; i < I.n; i++) { const [a, b, c, d] = [I.m20[i - 1], I.m60[i - 1], I.m20[i], I.m60[i]]; if ([a, b, c, d].every(nz) && (a > b) !== (c > d)) X.push({i, u: c > d}) } return X };
 
   // 차트를 볼 때 맨 먼저 보는 일곱 가지
@@ -199,7 +221,7 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
       root.innerHTML = `<div class="skc-m">${wide && !opt.head ? '<div class="skc-h"></div>' : ''}<div class="skc-b"><div class="skc-g" role="group" aria-label="봉 하나의 기간">${[['d', '일봉'], ['w', '주봉'], ['m', '월봉']].filter(([k]) => frame(o.chart, k)).map(([k, t]) => btn(`data-t="${k}"`, tf === k, slim ? t[0] : t)).join('')}</div>
         <div class="skc-g" role="group" aria-label="보이는 기간">${SPAN[tf].map(([k, t]) => btn(`data-n="${k}"`, n === Math.min(k, C().c.length), t)).join('')}</div>
         <div class="skc-e">${slim ? '' : btn('data-log class="skc-x"', log, '로그 눈금')}${slim ? '<button type="button" class="skc-x" data-k aria-expanded="false">지표</button>' : ''}${opt.inside ? '' : '<button type="button" class="skc-x" data-big>크게</button>'}</div></div>
-        <p class="skc-r" data-a></p><p class="skc-r" data-b></p><div class="skc-p"><svg tabindex="0" role="img" aria-label="${esc(o.subject.name)} 차트. 종가 ${f(last(o.chart.c))}"></svg></div>
+        <p class="skc-r" data-a></p><p class="skc-r" data-b></p><div class="skc-p"><svg tabindex="0" role="img" aria-label="${esc(o.subject.name)} 차트. 종가 ${f(last(o.chart.c))}"></svg></div><p class="skc-n" hidden>▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 타점의 답과 다를 수 있습니다.</p>
         ${wide ? '' : `<div class="skc-k"><div class="skc-c" role="group" aria-label="봉 위에 겹칠 지표"><span>봉 위</span>${KEYS.filter(k => IND[k].over).map(chip).join('')}</div><div class="skc-c" role="group" aria-label="아래 칸에 넣을 지표"><span>아래 칸</span>${KEYS.filter(k => !IND[k].over).map(chip).join('')}</div></div>`}</div>
         ${wide ? '<div class="skc-s"></div>' : ''}`; if (opt.head) opt.head.innerHTML = '';
       $$('[data-t]').forEach(b => b.onclick = () => { tf = b.dataset.t; size(FIRST[tf]); save(); shell(); draw() });
@@ -216,16 +238,18 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
     const side = foc => { const s = $('.skc-s'), h = opt.head || $('.skc-h'); if (!s) return; const c = C(), i = I(), u = UNIT[tf], A = {'1': ['u', '▲ '], '-1': ['d', '▼ '], '0': ['', '']};
       if (h) h.innerHTML = facts(c, i, tf, f).map(([a, v, d]) => `<p><span>${a}</span><b class="${A[d][0]}">${A[d][1]}${v}</b></p>`).join('');
       const row = k => { const [d, v] = IND[k].say(i, c, u, f); return `<button type="button" class="skc-f" data-i="${k}" aria-pressed="${on.has(k)}"><span><i style="background:${IND[k].c}"></i>${IND[k].n}</span><b class="${A[d][0]}">${A[d][1]}${v}</b></button>` };
-      s.innerHTML = `<h3>봉 위에 겹치기</h3><div>${KEYS.filter(k => IND[k].over).map(row).join('')}</div><h3>아래 칸에 넣기</h3><div>${KEYS.filter(k => !IND[k].over).map(row).join('')}</div><p class="skc-w" aria-live="polite"><b>${IND[sel].n}</b>${IND[sel].say(i, c, u, f)[2]}${sigSay(sel, u)}</p>`;
-      s.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => flip(b.dataset.i); b.onpointerenter = e => { if (e.pointerType === 'mouse') { const k = b.dataset.i; s.querySelector('.skc-w').innerHTML = `<b>${IND[k].n}</b>${IND[k].say(i, c, u, f)[2]}${sigSay(k, u)}` } } });
+      s.innerHTML = `<h3>봉 위에 겹치기</h3><div>${KEYS.filter(k => IND[k].over).map(row).join('')}</div><h3>아래 칸에 넣기</h3><div>${KEYS.filter(k => !IND[k].over).map(row).join('')}</div><p class="skc-w" aria-live="polite"><b>${IND[sel].n}</b>${IND[sel].say(i, c, u, f)[2]}${sigSay(sel, u)}${ruleSay(sel)}</p>`;
+      s.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => flip(b.dataset.i); b.onpointerenter = e => { if (e.pointerType === 'mouse') { const k = b.dataset.i; s.querySelector('.skc-w').innerHTML = `<b>${IND[k].n}</b>${IND[k].say(i, c, u, f)[2]}${sigSay(k, u)}${ruleSay(k)}` } } });
       if (foc) s.querySelector(`[data-i=${foc}]`)?.focus({preventScroll: true}) };
     const big = () => { const d = document.createElement('dialog'); d.className = 'skc-d'; d.setAttribute('aria-label', `${o.subject.name} 차트`);
       d.innerHTML = `<header><h2>${esc(o.subject.name)}${o.subject.name === T() ? '' : ' ' + esc(T())}</h2><div class="skc-h"></div><button type="button">닫기</button></header><div></div>`; document.body.append(d); d.showModal();
       const k = seoksChart(d.lastElementChild, o, {...opt, size: 'full', inside: true, head: d.querySelector('.skc-h')}); d.querySelector('header button').onclick = () => d.close(); d.onclose = () => { k.destroy(); d.remove(); if (!dead && !mini) { const s = store.get({}); on = new Set((s.on || [...on]).filter(x => IND[x])); log = !!s.log; if (s.tf !== tf && frame(o.chart, s.tf)) { tf = s.tf; size(FIRST[tf]) } shell(); draw() } } };
 
+    const hits = k => { const c = C(), i = I(), m = i.hit ??= {}; return m[k] ??= arrows(k, c, i, tf) };
     let G = null;                                          // 마지막으로 그린 자리: 십자선이 쓴다
     const draw = () => { if (raf || dead) return; raf = requestAnimationFrame(() => { raf = 0; if (!dead) paint() }) };
     const paint = () => {
+      const say_ = $('.skc-n'); if (say_) say_.hidden = ![...on].some(k => RULE[k]);
       const box = $('.skc-p'), svg = $('svg'), c_ = C(), i_ = I(), t = T(), W = box.clientWidth, H = box.clientHeight; if (W < 50 || H < 60) return;
       const L_ = c_.c.length, small = W < 480, fs = mini ? 12 : 13; if (mini) { n = Math.min(L_, Math.max(45, Math.min(130, Math.round(W / 4.6)))); end = L_ }
       n = Math.min(L_, Math.max(20, n)); end = Math.max(n, Math.min(end, L_));
@@ -284,7 +308,7 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
       // 아래 칸
       const read = {};
       panes.forEach((k, z) => {
-        const t0 = PB + ribbon + (ribbon ? 8 : 0) + z * PH, a0 = t0 + (mini ? 4 : 23), b0 = t0 + PH - 5, col = IND[k].c; let l1, h1, q = '', side_ = [], sigY = null;
+        const t0 = PB + ribbon + (ribbon ? 8 : 0) + z * PH, a0 = t0 + (mini ? 4 : 23), b0 = t0 + PH - 5, col = IND[k].c; let l1, h1, q = '', side_ = [], sigY = null, mark = '', told = '';
         const Y = p => b0 - (p - l1) / (h1 - l1 || 1) * (b0 - a0), rng = (...a) => { const v = a.flat().filter(nz); l1 = Math.min(...v); h1 = Math.max(...v) }, L = (a, cl, w = 1.8) => q += ln(a, cl, w, Y);
         const guide = (p, w = p) => { q += `<line x1="0" x2="${PW}" y1="${f1(Y(p))}" y2="${f1(Y(p))}" stroke="var(--kl)" stroke-dasharray="3 3"/>`; side_.push([Y(p), w]) }, val = (...a) => i => a.map(([b, fn]) => nz(b[i]) ? fn(b[i]) : '').filter(Boolean).join(', ');
         const bars = (a, cl, op, z0 = 0) => { const A = {}; a.forEach((p, i) => { if (nz(p)) { const e = cl(i, p); A[e] = (A[e] || '') + `M${f1(x(i) - bw / 2)} ${f1(Y(z0))}V${f1(Y(p))}h${f1(bw)}V${f1(Y(z0))}z` } }); Object.entries(A).forEach(([c, d]) => q += `<path d="${d}" fill="${c}" opacity="${op}"/>`) };
@@ -299,7 +323,10 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
         if (k === 'obv') { rng(P.obv, P.obvm); sigL(); L(P.obv, col, 2); read[k] = i => nz(P.obvm[i]) ? `${key(col, 'OBV')}가 ${key('var(--ksig)', '시그널')} ${P.obv[i] > P.obvm[i] ? '위' : '아래'}` : '' }
         if (k === 'rs' && P.rs.some(nz)) { const b = P.rs.find(nz), a = P.rs.map(p => nz(p) ? (p / b - 1) * 100 : null); rng(a, [0]); guide(0, '0%'); L(a, col); read[k] = val([a, p => sg(p)]) }
         if (k === 'atr') { rng(P.atr, [0]); L(P.atr, col); read[k] = val([P.atr, p => p.toFixed(1) + '%']) }
-        g += `<line x1="0" x2="${W}" y1="${f1(t0)}" y2="${f1(t0)}" stroke="var(--kl)"/>${q}`;
+        if (!mini && RULE[k]) { const X_ = hits(k), z_ = small ? 4.5 : 5.5, e = X_[X_.length - 1], A = P[RULE[k].a];
+          X_.forEach(({i, u}) => { const j = i - k0; if (j < 0 || j >= N) return; const Y_ = u ? Math.min(b0 - z_ * 1.7, Y(A[j]) + 5) : Math.max(a0 + z_ * 1.7, Y(A[j]) - 5); mark += `<path d="M${f1(x(j))} ${f1(Y_)}l${-z_} ${f1((u ? 1 : -1) * z_ * 1.7)}h${2 * z_}z" fill="var(--k${u ? 'u' : 'd'})" stroke="var(--kb)" stroke-width="1.5" paint-order="stroke"/>` });
+          told = `<text x="${W}" y="${f1(t0 + 16)}" font-size="13" text-anchor="end" class="h" fill="var(--ks)">${small ? '' : '마지막 신호 '}${e ? `<tspan font-weight="700" fill="var(--k${e.u ? 'u' : 'd'})">${e.u ? '▲ 매수' : '▼ 매도'}</tspan> ${tf === 'd' ? '' : c_.t[e.i].slice(2, 4) + '.'}${+c_.t[e.i].slice(5, 7)}.${+c_.t[e.i].slice(8)}` : small ? '' : '없음'}</text>` }
+        g += `<line x1="0" x2="${W}" y1="${f1(t0)}" y2="${f1(t0)}" stroke="var(--kl)"/>${q}${mark}${told}`;
         g += mini ? (z ? tx(PW + 5, t0 + PH / 2 + 4, `RSI ${p0(last(P.rsi))}`) : tx(PW + 5, t0 + PH / 2 + 4, '거래량')) : `<text x="0" y="${f1(t0 + 16)}" font-size="13" font-weight="700" fill="${k === 'vol' ? 'var(--ki)' : col}" class="h">${IND[k].n}<tspan dx="7" font-weight="500" fill="var(--ki)" data-v="${k}">${read[k]?.(N - 1) ?? '자료 없음'}</tspan></text>`;
         if (!mini) side_.forEach(([Y_, w]) => g += tx(PW + 8, Y_ + 4, w));
         if (!mini && sigY != null) { const Y_ = Math.min(b0 - 2, Math.max(a0 + 2, sigY)); g += `<text x="${PW + (side_.some(([s]) => Math.abs(s - Y_) < 15) ? 30 : 8)}" y="${f1(Y_ + 4)}" font-size="12" font-weight="700" fill="var(--ksig)">시그널</text>` }
@@ -343,5 +370,5 @@ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;mi
     const ro = new ResizeObserver(() => { const w = el.clientWidth >= 1080 ? 2 : el.clientWidth < 640 ? 0 : 1; if (!mini && w !== was) { was = w; shell() } draw() }); ro.observe(el);
     return {draw, open: big, set: d => { o = d; if (!frame(o.chart, tf)) tf = 'd'; size(FIRST[tf]); shell(); draw() }, destroy: () => { dead = true; ro.disconnect(); cancelAnimationFrame(raf); root.remove() }};
   };
-  seoksChart.reads = reads; seoksChart.calc = calc; window.seoksChart = seoksChart;
+  seoksChart.reads = reads; seoksChart.calc = calc; seoksChart.arrows = arrows; seoksChart.RULE = RULE; window.seoksChart = seoksChart;
 })();

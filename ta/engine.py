@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import carry          # noqa: E402
 import data as D      # noqa: E402
 import rules as R     # noqa: E402
 import score as P     # noqa: E402
@@ -302,8 +303,10 @@ def longer(b, old, n, key, r):
     if k:                                        # 배당과 분할로 지난 값이 통째로 바뀌었을 수 있어 겹치는 봉에 맞춘다
         g.pop(first, None)
         g = {**{q: [x[0], *(y * k for y in x[1:5]), x[5]] for q, x in prev.items() if q <= first}, **g}
-    x = [g[q] for q in sorted(g)][-n:]
-    return dict(t=[q[0] for q in x], **{c: [r(q[i]) for q in x] for i, c in enumerate('ohlc', 1)}, v=[int(q[5]) for q in x])
+    y = [g[q] for q in sorted(g)]
+    x = y[-n:]
+    z = carry.seed(*([q[i] for q in y] for i in (2, 3, 4)), n, old, x[0][0])
+    return dict(**({'z': z} if z else {}), t=[q[0] for q in x], **{c: [r(q[i]) for q in x] for i, c in enumerate('ohlc', 1)}, v=[int(q[5]) for q in x])
 
 
 def week(d):
@@ -320,7 +323,8 @@ def compact(o):
             was = json.load(f)['chart']
     except (OSError, ValueError, KeyError):
         was = {}
-    o['chart'] = dict(t=b['date'][-SHOW:], **{k: [r(v) for v in b[n][-SHOW:]] for k, n in zip('ohlc', ('open', 'high', 'low', 'close'))},
+    z = carry.seed(b['high'], b['low'], b['close'], SHOW, was, b['date'][-SHOW:][0])
+    o['chart'] = dict(**({'z': z} if z else {}), t=b['date'][-SHOW:], **{k: [r(v) for v in b[n][-SHOW:]] for k, n in zip('ohlc', ('open', 'high', 'low', 'close'))},
                       v=[int(v) for v in b['volume'][-SHOW:]], m=[r(v) for v in s200[-SHOW:]], q=[r(v) for v in s120[-SHOW:]],
                       w=longer(b, was.get('w'), WEEKS, week, r), mo=longer(b, was.get('mo'), MONTHS, lambda d: d[:7], r),
                       s=''.join({None: '-', R.BUY: 'B', R.WAIT: 'W', R.EDGE: 'E', R.AVOID: 'A'}[x] for x in st[-SHOW:]))
