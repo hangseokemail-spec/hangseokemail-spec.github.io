@@ -3455,12 +3455,12 @@
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-22T20:52:11+09:00",
-  "events_added": 0,
+  "at": "2026-12-23T04:23:51+09:00",
+  "events_added": 21,
   "fail_streak": 0,
-  "files": 564,
-  "grade_a": 120,
-  "last_ok": "2026-12-22T20:52:11+09:00",
+  "files": 490,
+  "grade_a": 106,
+  "last_ok": "2026-12-23T04:23:51+09:00",
   "ok": true,
   "with_symbols": 9
  },
