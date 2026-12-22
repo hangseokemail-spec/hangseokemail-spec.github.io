@@ -116,7 +116,7 @@
   /* ---------- 그리기 ---------- */
   let ST = null;   // 지금 화면 상태 {el, e, cells, N, cur, mode}
   const wide = () => innerWidth >= 1100, MAXN = 12;
-  const dress = (root) => { if (window.BRIEF_FRONT && !root.querySelector('.ar')) window.BRIEF_FRONT.glue(root); if (typeof gloss === 'function') gloss(root); if (typeof mvBind === 'function') mvBind(root, ST.N, ST.e.asof); };
+  const dress = (root) => { if (window.BRIEF_FRONT) window.BRIEF_FRONT.glue(root); if (typeof gloss === 'function') gloss(root); if (typeof mvBind === 'function') mvBind(root, ST.N, ST.e.asof); };
   function modal(html, label, cl) {
     const el = ST.el; let m = el.querySelector('.hx-modal');
     if (!m) { m = document.createElement('div'); m.className = 'hx-modal'; m.innerHTML = '<div class="hx-panel wide" role="dialog" aria-modal="true" tabindex="-1"></div>'; el.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m) close(); }); }

@@ -210,7 +210,8 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
         : cn ? `<section class="nf-c nf-con"><h2 data-textfit="off">반대로 보면</h2><p>${fillNums(sents(cn).slice(0, 4).join(' '), N)}</p><a class="lk" href="#hot${day}">핫이슈에서 이어 읽기</a></section>` : ''}
     </div></div>
   <div class="nf-ov" hidden><div class="bx" role="dialog" aria-modal="true" aria-label="총평 전문" tabindex="-1"><button type="button" class="x" aria-label="닫기">닫기</button>
-    <div class="l"><p class="bf-kick">총평 · 오늘의 의미</p><h2>${fillNums(line, N) || '총평 빠짐'}</h2>${M.fork && M.fork.text ? `<div class="fk"><b>내일 갈림길</b><p data-g>${fillNums(M.fork.text, N)}</p>${o.fby ? `<small>${sdate(o.fby)} 종가로 채점</small>` : ''}${o.ift >= 0 ? `<button type="button" class="fr-go" data-ift="${o.ift}">Brief 조건 ›</button>` : ''}</div>` : ''}</div>
+    <div class="l"><h2>${fillNums(line, N) || '총평 빠짐'}</h2>${M.fork && M.fork.text ? '<div class="tb" role="group" aria-label="나눠 읽기"><button type="button" data-w="0" aria-pressed="true">총평 전문</button><button type="button" data-w="1" aria-pressed="false">내일 갈림길</button></div>' : ''}<button type="button" class="nx" hidden></button></div>
+    ${M.fork && M.fork.text ? `<div class="fk" hidden><p data-g>${fillNums(M.fork.text, N)}</p>${o.fby || o.ift >= 0 ? `<div class="gx">${o.fby ? `<small>${sdate(o.fby)} 종가로 채점합니다</small>` : ''}${o.ift >= 0 ? `<button type="button" class="nu-btn fr-go" data-ift="${o.ift}">Brief 조건에서 보기</button>` : ''}</div>` : ''}</div>` : ''}
     <div class="fr-body" tabindex="0">${M.why ? lines(M.why).map((l, i) => { const k = o.ev(l); return `<p class="lede" data-g data-p="${i}">${fillNums(l, N)}${k >= 0 ? ` <button type="button" class="fr-ev" data-h="${k}" aria-label="근거 — 핫이슈 ${esc(H[k].rank || k + 1)}위 자세히">근거 ${esc(H[k].rank || k + 1)}위 ›</button>` : ''}</p>`; }).join('') : '<p class="miss-t">총평 빠짐</p>'}</div></div></div>`;
   if (latest) recLoad().then(a => { const q = recOf(...a), box = el.querySelector('.nf-buy'); if (!box || my !== seq) return;
     if (!q) { RP = null; box.innerHTML = '<h2>석스 콜</h2><p>답을 읽지 못했습니다. <a href="/pb/">순위 화면에서 보기</a></p>'; return; }
@@ -235,14 +236,20 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   /* 전문 */
   const ov = el.querySelector('.nf-ov'), body = ov.querySelector('.fr-body');
   const close2 = () => { ov.hidden = true; document.documentElement.classList.remove('hx-lock'); const b = el.querySelector('[data-why]'); if (b) b.focus({preventScroll: true}); };
-  const open2 = () => { ov.hidden = false; document.documentElement.classList.add('hx-lock'); ov.querySelector('.bx').focus({preventScroll: true}); fitWhy(); };
-  const fitWhy = ask(() => { if (!ov.hidden && innerWidth >= 1100) { for (let f = 19; f >= 14; f -= .5) { body.style.setProperty('--fs', f + 'px'); if (body.scrollHeight <= body.clientHeight + 1 && body.scrollWidth <= body.clientWidth + 1) break; } } }); new ResizeObserver(fitWhy).observe(ov);
+  const page = i => { ov.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.w === i))); body.hidden = innerWidth >= 1100 && i === 1; const k = ov.querySelector('.fk'); if (k) k.hidden = innerWidth >= 1100 && i !== 1; fitWhy(); };
+  ov.querySelectorAll('[data-w]').forEach(b => b.onclick = () => page(+b.dataset.w)); glue(body);
+  /* 가장 작은 글자로도 두 단에 다 안 들어가면 쪽을 넘긴다 */
+  const nx = ov.querySelector('.nx'), step = () => body.clientWidth + 44, last = () => Math.max(0, Math.ceil((body.scrollWidth - body.clientWidth - 4) / step()));
+  const turn = i => { const n = last(); body.scrollLeft = i * step(); nx.hidden = body.hidden || !n; nx.dataset.i = i; nx.textContent = i < n ? `다음 쪽 (${i + 1}/${n + 1})` : '첫 쪽으로'; };
+  nx.onclick = () => turn(+nx.dataset.i < last() ? +nx.dataset.i + 1 : 0);
+  const open2 = () => { ov.hidden = false; document.documentElement.classList.add('hx-lock'); ov.querySelector('.bx').focus({preventScroll: true}); page(0); setTimeout(fitWhy, 400); };
+  const fitWhy = ask(() => { if (!ov.hidden && innerWidth >= 1100) { for (let f = 19; f >= 14; f -= .5) { body.style.setProperty('--fs', f + 'px'); if (body.scrollHeight <= body.clientHeight + 1 && body.scrollWidth <= body.clientWidth + 1) break; } turn(0); } }); new ResizeObserver(fitWhy).observe(ov);
   el.querySelector('[data-why]').onclick = open2; ov.querySelector('.x').onclick = close2; ov.onclick = ev => { if (ev.target === ov) close2(); };
   ov.onkeydown = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close2(); } };
   el.querySelectorAll('.fr-ev').forEach(b => b.onclick = () => { window.__bfReturn = {hash: location.hash || '#front', top: body.scrollTop, p: +b.closest('[data-p]').dataset.p}; window.__hxOpenAfter = {i: +b.dataset.h, hash: '#hot' + day}; document.documentElement.classList.remove('hx-lock'); location.hash = '#hot' + day; });
   el.querySelectorAll('.fr-go').forEach(b => b.onclick = () => { document.documentElement.classList.remove('hx-lock'); window.__bfFocus = {ift: +b.dataset.ift, hash: '#brief' + day}; location.hash = '#brief' + day; });
   const R0 = window.__bfRestore; window.__bfRestore = null;
-  if (R0) { open2(); body.scrollTop = R0.top || 0; const p = body.querySelector(`[data-p="${R0.p}"]`); if (p) { p.classList.add('fr-back'); setTimeout(() => p.classList.remove('fr-back'), 1600); } }
+  if (R0) { open2(); body.scrollTop = R0.top || 0; const p = body.querySelector(`[data-p="${R0.p}"]`); if (p) { setTimeout(() => { if (innerWidth >= 1100 && last()) turn(Math.max(0, Math.floor((p.offsetLeft - body.offsetLeft) / step()))); }, 500); p.classList.add('fr-back'); setTimeout(() => p.classList.remove('fr-back'), 1600); } }
 }
 window.BRIEF_FRONT = {show, plot, bars, ch, fit, glue, T, L, C, josa, ask};
 })();
