@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T23:36:47+09:00",
+ "updated": "2026-12-22T23:46:15+09:00",
  "letters": {
   "core/b/inbox/20261222-0918-오퍼스5.6-다-금융앱.md": {
    "app": "b",
@@ -477,8 +477,9 @@
   },
   "core/signal/hq/inbox/20261222-2315-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-22T23:36:47+09:00",
+   "again": "2026-12-22T23:46:15+09:00",
    "not_before": "2026-12-23T00:05:00+09:00",
    "note": "하루 상한 30"
   }
