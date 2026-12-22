@@ -1,14 +1,7 @@
 {
   "cwd": "../..",
   "engines": {"macro": ["{python}", "core/regime/engine.py"], "technical": ["{python}", "ta/engine.py"], "fundamental": ["{python}", "fund/app.py"]},
-  "hold": {
-    "fundamental": {
-      "OXY": "사업을 판 뒤 다시 공시한 매출과 처음 공시한 매출이 섞여 있어, 고칠 때까지 판정을 쓰지 않습니다",
-      "APP": "사업을 판 뒤 다시 공시한 매출과 처음 공시한 매출이 섞여 있어, 고칠 때까지 판정을 쓰지 않습니다",
-      "WDC": "사업을 판 뒤 다시 공시한 매출과 처음 공시한 매출이 섞여 있어, 고칠 때까지 판정을 쓰지 않습니다",
-      "SPGI": "올해와 작년의 매출이 서로 다른 기준으로 공시된 값이라, 고칠 때까지 판정을 쓰지 않습니다"
-    }
-  },
+  "hold": {},
   "engine_timeout": 60,
   "seat_timeout": 150,
   "chair_timeout": 90,
