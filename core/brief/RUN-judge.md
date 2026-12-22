@@ -149,7 +149,7 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
    - 제미나이: `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-judge --src H/front.json H/brief.json --only summary,meaning,cal_look,desk_reads,regime,signals,noise,ifthen` → 커밋·푸시(시험 모드는 id 끝 `-rehearsal`). 핫이슈·반론은 RUN-front 5-1절에서 끝났으니 넣지 않는다.
    - **윤문 기자**(judge 등급 새 자리 하나, 총평을 쓰지 않은 사람): 위 칸의 글, polish.py `GUIDE`, `core/WRITING.md` 1-2절만 읽고 다시 쓴다. 순서는 `meaning.line`(첫 장 큰 제목)·`summary` → `meaning.keys` → `meaning.why` → `cal_look`·`fork`·`lead` → `regime`·`signals`·`ifthen` → `desk_reads`. 칸마다 바로 `D/polish-judge-decisions.json`에 덧붙인다.
 2. 제미나이 결과가 08:08 전에 오면(`polish.py wait --id … --until 08:08` → `show`) 아직 안 쓴 칸에 참고한다. 판정 기준은 RUN-front 5-1절 2와 같다.
-3. 08:10 의장이 뜻이 달라진 칸이 없는지 훑고(총평은 원문 길이의 90% 아래로 줄면 `reject` — 석스님 12/12 총평 길이 유지) `polish.py apply` → `predict.py check`·`numfill.py lint`·`checks.py --mode pre`를 다시 돌려 fail 0을 확인하고 08:18 전 푸시. 실패하면 그 칸만 원문으로.
+3. 08:10 의장이 뜻이 달라진 칸이 없는지, 지난 판의 정정·철회가 첫 화면(제목 또는 `meaning.keys`)에 남아 있는지 훑고(총평은 원문 길이의 90% 아래로 줄면 `reject` — 석스님 12/12 총평 길이 유지) `polish.py apply` → `predict.py check`·`numfill.py lint`·`checks.py --mode pre`를 다시 돌려 fail 0을 확인하고 08:18 전 푸시. 실패하면 그 칸만 원문으로.
 4. 윤문 기자가 실패하면 제미나이 제안을 판정해 넣고, 둘 다 없으면 `meaning.line`·`summary`만 GUIDE 기준으로 직접 다듬어 `self`로 기록한다.
 5. 기록 `core/brief/polish/<id>.json` 커밋. 석코노미(토)도 같은 길을 쓴다(id `<날짜>-gem-polish-weekly`).
 

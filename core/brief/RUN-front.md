@@ -139,7 +139,7 @@ python3 core/brief/tools/numfill.py lint H
    - **윤문 기자**(judge 등급 새 자리 하나, 오늘 글을 쓰지 않은 사람): 읽을 것은 `D/hot-*.json`·`D/street.json`의 글, polish.py `GUIDE`, `core/WRITING.md` 1-2절, `polish.py tone --src D/hot-*.json D/street.json` 결과뿐. 카드·원글은 주지 않는다. 먼저 판 전체를 한 번 읽고, 어색한 칸은 칸 전체를 다시 쓴다.
 2. 윤문 기자는 화면에 보이는 순서로 쓴다: ① 모든 건의 `title`·`grid`·`short` → ② 1~3위 `meaning`·`fact`·`link`·`wrong_if` → ③ `contra` → ④ 나머지. 한 건이 끝날 때마다 `D/polish-front-decisions.json`([{path, verdict, final, note}])에 덧붙여, 중간에 끊겨도 앞쪽은 살린다. path는 `polish.py items --src …`가 보여 주는 그대로.
    - 제미나이 결과가 07:50 전에 오면(`polish.py wait --id … --until 07:50` → `show`) 아직 안 쓴 칸에 참고한다. `accept` 제안 그대로 · `adapt` 고쳐 받음 · `reject` 버림 · `self` 윤문 기자가 직접.
-   - 사실·숫자·날짜·출처·조건·판단의 방향과 세기는 바꾸지 않는다. `short`는 `ref`가 가리키는 문단과 어긋나지 않게.
+   - 사실·숫자·날짜·출처·조건·판단의 방향과 세기는 바꾸지 않는다. 지난 판의 정정·철회는 빼지 않는다. `short`는 `ref`가 가리키는 문단과 어긋나지 않게.
 3. 07:54 편집 진행이 판정 파일에서 뜻이 달라진 칸이 없는지 훑고(있으면 그 줄을 `reject`) `polish.py apply --id … --decisions D/polish-front-decisions.json` → **반드시 끝 순서 한 번**: `python3 core/brief/tools/polish.py finish --draft D --out H --date <date>`(시험 모드 `--rehearsal`) = 재조립 → `select check` → `numfill lint` → `checks.py layout2 H --ed` → `lock.py --pre`, 끝에 **검사본 지문**(fp). 07:45 뒤 어떤 고침이든 마지막은 `finish`(결정 7번). apply는 자리표(⟦⟧)·숫자·문단 수가 달라지거나 글자 상한을 넘은 칸을 막고 원문을 둔다.
    - 08:20 잠금은 잠금 대상 지문과 마지막 `lock --pre` 지문을 대조해 `core/brief/check/<date>.json`의 `fp_match`에 남긴다(다르면 경고 — 윤문·수정 뒤 `finish`를 안 돌린 것).
    - `finish`가 윤문 때문에 실패하면 그 칸만 원문으로 되돌리고 다시 한 번. 그래도 안 되면 윤문 전 원고로 낸다(apply 전에 `cp -r D D.before-polish`).
