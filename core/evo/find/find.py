@@ -272,6 +272,7 @@ def ask_all(S, book, week, now):
 
 ## 할 일
 1. `python3 core/evo/find/ask.py claude`가 찍는 물음에 답한다. 웹 검색으로 논문·깃허브·X·스레드·블로그를 직접 찾아본다.
+   그 전에 `python3 core/share/board.py look <티커>… MARKET`으로 앱들이 서로 다르게 본 회사와 이유를 읽고, 우리 기준이 무엇을 놓쳤나 떠올린다. 다른 앱의 답을 그대로 재료로 쓰지 않는다. 엇갈린 회사는 core/share/log에 있다.
 2. 깃허브 코드는 라이선스를 확인하고 읽기만 한다. 실행하지 않는다. SNS의 수익률 주장은 근거로 쓰지 않는다.
 3. 답 JSON을 위 파일에 그대로 저장해 올린다. 시험은 서버가 일요일에 한다.
 4. 스레드·메일로 묻는 AI의 답({week}-새기준찾기)이 지메일에 와 있는데 in/에 없으면 함께 옮긴다(파일 이름 <muse|pickle|dot|grok>-{week}.md).
