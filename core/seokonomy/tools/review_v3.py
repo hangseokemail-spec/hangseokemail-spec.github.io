@@ -153,6 +153,7 @@ def main():
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--no-drive', action='store_true')
     ap.add_argument('--force', action='store_true', help='이미 점검관 답이 있어도 다시 부름')
+    ap.add_argument('--overwrite', action='store_true', help="드라이브 문서를 '석스님 의견'이 있어도 덮어씀(--force만으로는 덮지 않음)")
     a = ap.parse_args()
     date = a.date or latest_date()
     doc = jl(os.path.join(SK, 'issues', f'{date}.json'))
@@ -168,7 +169,7 @@ def main():
         md = open(mp, encoding='utf-8').read().rstrip('\n')   # 이미 답이 있으면 API는 부르지 않고 올리기만(같은 호 두 번 돈 내지 않음)
         title = f"석코노미 점검 제{doc.get('issue')}호"
         body = md
-        return upload(a, doc, date, title, md, body)
+        return upload(a, doc, date, title, md, body, same_body=True)
     fixes = recent_fixes(date)
     user = '\n\n'.join([
         f"# 평가 숫자(코드) — 제{doc.get('issue')}호 {date}\n" + json.dumps({k: ev.get(k) for k in ('gate', 'tabs', 'sources', 'numbers', 'judges', 'reactions', 'flags', 'gate_warns_sample')}, ensure_ascii=False),
@@ -196,7 +197,43 @@ def main():
     return upload(a, doc, date, title, md, body)
 
 
-def upload(a, doc, date, title, md, body):
+def opinion_filled(text):
+    """드라이브 문서 글 → '석스님 의견' 칸에 적은 것이 있나. 칸을 못 찾으면 None(모름)."""
+    t = (text or '').replace('\r', '').replace('\ufeff', '')
+    i = t.rfind('석스님 의견')
+    if i < 0:
+        return None
+    for ln in t[i:].split('\n')[1:]:
+        s = re.sub(r'^[\s*•·●○▪\-]+', '', ln).strip()
+        s = re.sub(r'^\d+\.\s*', '', s).strip()
+        s = re.sub(r'^그 밖에\s*:?\s*', '', s).strip()
+        if s and not s.startswith('번호마다 받음'):
+            return True
+    return False
+
+
+def keep_drive(a, date, title, same_body):
+    """이미 올린 문서를 지우고 다시 올려도 되나 → 안 되면 까닭(12/22 — 토 07:40 재실행이 석스님 의견을 제작 직전에 지우던 것)."""
+    if a.overwrite:
+        return ''
+    st = jl(os.path.join(EV, 'review-status.json'), {}) or {}
+    if st.get('date') != date or st.get('drive') != 'ok':
+        return ''            # 이 호는 아직 못 올림
+    if same_body:
+        return '이미 올린 같은 글'
+    try:
+        r = subprocess.run(['rclone', 'cat', '--drive-export-formats', 'txt', f'{REMOTE}{DRIVE_DIR}/{title}.txt'], capture_output=True, text=True, timeout=120)
+        full = opinion_filled(r.stdout) if r.returncode == 0 else None
+    except Exception:  # noqa: BLE001
+        full = None
+    return '' if full is False else '석스님 의견이 적혀 있음' if full else '올린 문서를 못 읽음(의견이 있을 수 있음)'
+
+
+def upload(a, doc, date, title, md, body, same_body=False):
+    why = '' if a.no_drive else keep_drive(a, date, title, same_body)
+    if why:
+        print(f'드라이브 문서를 그대로 둠 — {why}. 덮어쓰려면 --overwrite')
+        return 0
     st = {'date': date, 'at': dt.datetime.now(KST).strftime('%Y-%m-%dT%H:%M')}
     if not a.no_drive:
         hp = os.path.join('/tmp', f'{title}.html')
