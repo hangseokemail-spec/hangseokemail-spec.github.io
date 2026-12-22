@@ -1,0 +1,762 @@
+[
+ {
+  "day": "1997-12-23",
+  "stocks": 320,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   62,
+   0,
+   0.0
+  ],
+  "G2": [
+   113,
+   0,
+   0.0
+  ],
+  "G3": [
+   66,
+   0,
+   0.0
+  ],
+  "G4": [
+   59,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "1998-08-03",
+  "stocks": 341,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   78,
+   0,
+   0.0
+  ],
+  "G2": [
+   133,
+   0,
+   0.0
+  ],
+  "G3": [
+   97,
+   0,
+   0.0
+  ],
+  "G4": [
+   72,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2002-12-10",
+  "stocks": 437,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   244,
+   0,
+   0.0
+  ],
+  "G2": [
+   278,
+   0,
+   0.0
+  ],
+  "G3": [
+   314,
+   0,
+   0.0
+  ],
+  "G4": [
+   175,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2007-11-15",
+  "stocks": 667,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   310,
+   0,
+   0.0
+  ],
+  "G2": [
+   426,
+   0,
+   0.0
+  ],
+  "G3": [
+   469,
+   0,
+   0.0
+  ],
+  "G4": [
+   241,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2008-12-22",
+  "stocks": 679,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   360,
+   0,
+   0.0
+  ],
+  "G2": [
+   453,
+   0,
+   0.0
+  ],
+  "G3": [
+   510,
+   0,
+   0.0
+  ],
+  "G4": [
+   283,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2009-06-15",
+  "stocks": 681,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   379,
+   0,
+   0.0
+  ],
+  "G2": [
+   454,
+   0,
+   0.0
+  ],
+  "G3": [
+   526,
+   0,
+   0.0
+  ],
+  "G4": [
+   296,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2009-08-17",
+  "stocks": 686,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   381,
+   0,
+   0.0
+  ],
+  "G2": [
+   454,
+   0,
+   0.0
+  ],
+  "G3": [
+   527,
+   0,
+   0.0
+  ],
+  "G4": [
+   297,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2009-08-28",
+  "stocks": 687,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   381,
+   0,
+   0.0
+  ],
+  "G2": [
+   454,
+   0,
+   0.0
+  ],
+  "G3": [
+   527,
+   0,
+   0.0
+  ],
+  "G4": [
+   297,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2010-10-12",
+  "stocks": 723,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   388,
+   0,
+   0.0
+  ],
+  "G2": [
+   495,
+   0,
+   0.0
+  ],
+  "G3": [
+   568,
+   0,
+   0.0
+  ],
+  "G4": [
+   309,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2011-07-21",
+  "stocks": 751,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   394,
+   0,
+   0.0
+  ],
+  "G2": [
+   510,
+   0,
+   0.0
+  ],
+  "G3": [
+   581,
+   0,
+   0.0
+  ],
+  "G4": [
+   313,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2012-01-27",
+  "stocks": 761,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   406,
+   0,
+   0.0
+  ],
+  "G2": [
+   535,
+   0,
+   0.0
+  ],
+  "G3": [
+   605,
+   0,
+   0.0
+  ],
+  "G4": [
+   323,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2012-12-14",
+  "stocks": 803,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   416,
+   0,
+   0.0
+  ],
+  "G2": [
+   558,
+   0,
+   0.0
+  ],
+  "G3": [
+   649,
+   0,
+   0.0
+  ],
+  "G4": [
+   332,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2014-03-11",
+  "stocks": 872,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   432,
+   0,
+   0.0
+  ],
+  "G2": [
+   585,
+   0,
+   0.0
+  ],
+  "G3": [
+   669,
+   0,
+   0.0
+  ],
+  "G4": [
+   348,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2015-03-27",
+  "stocks": 933,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   443,
+   0,
+   0.0
+  ],
+  "G2": [
+   626,
+   0,
+   0.0
+  ],
+  "G3": [
+   699,
+   0,
+   0.0
+  ],
+  "G4": [
+   361,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2018-10-04",
+  "stocks": 1120,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   473,
+   0,
+   0.0
+  ],
+  "G2": [
+   734,
+   0,
+   0.0
+  ],
+  "G3": [
+   814,
+   0,
+   0.0
+  ],
+  "G4": [
+   402,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2019-12-03",
+  "stocks": 1185,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   483,
+   0,
+   0.0
+  ],
+  "G2": [
+   781,
+   0,
+   0.0
+  ],
+  "G3": [
+   875,
+   0,
+   0.0
+  ],
+  "G4": [
+   412,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2021-09-30",
+  "stocks": 1380,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   533,
+   0,
+   0.0
+  ],
+  "G2": [
+   848,
+   0,
+   0.0
+  ],
+  "G3": [
+   945,
+   0,
+   0.0
+  ],
+  "G4": [
+   426,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2023-04-27",
+  "stocks": 1464,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   570,
+   0,
+   0.0
+  ],
+  "G2": [
+   902,
+   0,
+   0.0
+  ],
+  "G3": [
+   1069,
+   0,
+   0.0
+  ],
+  "G4": [
+   479,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2024-02-07",
+  "stocks": 1493,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   578,
+   0,
+   0.0
+  ],
+  "G2": [
+   925,
+   0,
+   0.0
+  ],
+  "G3": [
+   1126,
+   0,
+   0.0
+  ],
+  "G4": [
+   492,
+   0,
+   0.0
+  ]
+ },
+ {
+  "day": "2024-10-09",
+  "stocks": 1529,
+  "E_diff": 0,
+  "E_diff_long": 0,
+  "P_diff": 0,
+  "P_diff_long": 0,
+  "P_diff_raw_long": 0,
+  "short_stocks": 0,
+  "rank_gap": 0.0,
+  "vr_diff_long": 0,
+  "U_diff": 0,
+  "U_missing": 0,
+  "breadth_gap": 0.0,
+  "ew_gap": 0.0,
+  "switch_diff": 0,
+  "park_gap": 0.0,
+  "G1": [
+   589,
+   0,
+   0.0
+  ],
+  "G2": [
+   938,
+   0,
+   0.0
+  ],
+  "G3": [
+   1145,
+   0,
+   0.0
+  ],
+  "G4": [
+   496,
+   0,
+   0.0
+  ]
+ }
+]

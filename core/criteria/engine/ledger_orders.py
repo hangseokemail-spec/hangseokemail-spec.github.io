@@ -57,9 +57,16 @@ def main():
     os.makedirs(od, exist_ok=True)
     path = os.path.join(od, f"{st['asof']}.json")
     # 지문 = 판정(sig·맞춤) + 보유·계좌 파일 — 잔고 캡처만 새로 와도 표를 다시 만든다(네온 12/22 ①)
-    h = hashlib.sha256(json.dumps([st.get('sig'), (st.get('v2') or {}).get('맞춤')], ensure_ascii=False).encode())
+    h = hashlib.sha256(json.dumps([st.get('sig'), (st.get('v2') or {}).get('맞춤'), st.get('확인 중')], ensure_ascii=False).encode())
     for f in ('holdings.json', 'accounts.json'):
         h.update(open(os.path.join(db, f), 'rb').read())
+    # 종가 파일도 지문에(아스트라·네온 12/22 ④) — 늦게 들어온 종가·보충된 규칙 밖 종목 종가도 표에 반영
+    tks = set(((st.get('v2') or {}).get('모델 몫') or {}).get('규칙', {}))
+    for ac in (hold.get('accounts') or {}).values():
+        tks |= {x.get('ticker') for x in ac.get('holdings', []) if x.get('ticker')}
+    for t in sorted(tks):
+        pf = os.path.join(a.hub, 'stock', 'data', 'px', f'{t}.json')
+        h.update(t.encode() + (open(pf, 'rb').read() if os.path.exists(pf) else b'-'))
     fp = h.hexdigest()[:16]
     if os.path.exists(path):
         old = json.load(open(path, encoding='utf-8'))
@@ -113,8 +120,17 @@ def v2_table(st, hold, rule, path, hub, fp=None):
     '목표 수량(규칙 밖 유지)'·'차이(규칙 밖 유지)' = 규칙 밖 종목을 그대로 둘 때(자금 = 전체 − 규칙 밖 평가액).
     규칙 밖 = 포트 v2가 다루는 자산(축·회전 후보·BIL)이 아닌 것. v2 자산인데 이번 몫이 0이면 규칙 안이라 두 쪽 다 목표 0."""
     v = st['v2']
-    if not v.get('점검일') or st.get('확인 중'):
-        print('점검일 아님 또는 확인 중 — 쓰지 않음')
+    if st.get('확인 중'):
+        # 판정이 '확인 중'이 되면 그 판정일의 옛 표를 거둠 — 쓰지 말라는 표시만 남김(아스트라 12/22 ④)
+        if os.path.exists(path):
+            json.dump({'asof': st['asof'], 'sig': st.get('sig'), 'fp': fp, 'v': 2, '뜻': '확인 중 — 이 판정일 표는 거둠, 사고팔지 마세요',
+                       '확인 중': st['확인 중'], '표': []}, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            print('확인 중 — 옛 표 거둠')
+        else:
+            print('확인 중 — 쓰지 않음')
+        return 0
+    if not v.get('점검일'):
+        print('점검일 아님 — 쓰지 않음')
         return 0
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import port_v2 as V
@@ -133,7 +149,8 @@ def v2_table(st, hold, rule, path, hub, fp=None):
         """판정일(asof) 종가만 — 더 새 종가·없는 종가는 None(0원으로 치지 않음)."""
         if t not in px:
             m, _ = V.load(t, os.path.join(hub, 'stock', 'data', 'px'))
-            px[t] = (m or {}).get(asof)
+            c = (m or {}).get(asof)
+            px[t] = c if isinstance(c, (int, float)) and c > 0 else None   # 0·음수·숫자 아님은 모르는 값
         return px[t]
     tables = []
     for aid, ac in (hold.get('accounts') or {}).items():
@@ -144,13 +161,18 @@ def v2_table(st, hold, rule, path, hub, fp=None):
         for h in ac.get('holdings', []):
             if str(h.get('cur') or 'USD').upper() != 'USD':
                 stop.append(f"{h.get('ticker')} 통화 {h.get('cur')}(달러 아님)")
-            q[h['ticker']] = q.get(h['ticker'], Decimal(0)) + dec(h.get('qty'))
+            n = dec(h.get('qty'))
+            if n < 0:
+                stop.append(f"{h.get('ticker')} 수량 음수({n})")
+            q[h['ticker']] = q.get(h['ticker'], Decimal(0)) + n
         cash = {} if ac.get('cash') in (None, '') else ac['cash']
         if isinstance(cash, dict):
             for k, x in cash.items():
                 if str(k).upper() != 'USD' and dec(x):
                     stop.append(f"현금 {k}(달러 아님)")
             usd_cash = dec(cash.get('USD')) or dec(cash.get('usd'))
+            if usd_cash < 0:
+                stop.append(f'달러 현금이 음수({usd_cash}) — 미수·신용 확인 필요')
         else:
             usd_cash = Decimal(0)
             if dec(cash):

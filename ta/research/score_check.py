@@ -53,19 +53,8 @@ def table(cache):
     return pd.concat(out, ignore_index=True)
 
 
-def main(cache):
-    d = table(cache)
-    fit = d[(d.half == 0) & (d.date <= '2024-06-30')]
-    q = lambda x: [float(f'{v:.5g}') for v in np.quantile(x, np.linspace(0, 1, 41))]
-    J = dict(version='ta-score-1', vol=q(fit.vol), over=q(fit.gap[fit.st != 'avoid']), under=q(fit.gap[fit.st == 'avoid']))
-    path = os.path.join(os.path.dirname(HERE), 'score.json')
-    json.dump(J, open(path, 'w'))
-    import score
-    ch = d[(d.half == 1) & (d.date >= '2024-10-01')].copy()
-    p = [score.parts(*x) for x in zip(ch.st, ch.gap, ch.vol, ch.days)]
-    ch['buy'], ch['sell'] = [score.total(x[0]) for x in p], [score.total(x[1]) for x in p]
-    ch['x60'] = ch.r60 - ch.groupby('date').r60.transform('mean')
-
+def proof(ch):
+    """점수대마다 급락 비율과 60일 뒤, 날마다 위 20%와 아래 20%의 차이"""
     def groups(col, cuts):
         r = []
         for lo, hi in cuts:
@@ -82,10 +71,27 @@ def main(cache):
             var = (u @ u + 2 * sum((1 - k / 60) * (u[k:] @ u[:-k]) for k in range(1, 60))) / len(u)
             out[y] = [round(x.mean(), 4), round(x.mean() / (var / len(u)) ** .5, 1)]
         return out
-    J['proof'] = dict(start=ch.date.min(), end=ch.date.max(), stocks_days=len(ch), base_drop=round(ch.dd.mean(), 4), base_win=round((ch.r60 > 0).mean(), 4), univ=500,
+    P = dict(start=ch.date.min(), end=ch.date.max(), stocks_days=len(ch), base_drop=round(ch.dd.mean(), 4), base_win=round((ch.r60 > 0).mean(), 4), univ=500,
                       buy=groups('buy', [(90, 101), (80, 90), (70, 80), (40, 70), (15, 40), (0, 15)]), sell=groups('sell', [(90, 101), (80, 90), (70, 80), (20, 40), (0, 20)]),
                       gap_buy=gap_t('buy'), gap_sell=gap_t('sell'))
-    J['proof']['passed'] = bool(J['proof']['gap_buy']['dd'][1] < -2 and J['proof']['gap_sell']['dd'][1] > 2)
+    P['passed'] = bool(P['gap_buy']['dd'][1] < -2 and P['gap_sell']['dd'][1] > 2)
+    return P
+
+
+def main(cache):
+    d = table(cache)
+    fit = d[(d.half == 0) & (d.date <= '2024-06-30')]
+    q = lambda x: [float(f'{v:.5g}') for v in np.quantile(x, np.linspace(0, 1, 41))]
+    J = dict(version='ta-score-1', vol=q(fit.vol), over=q(fit.gap[fit.st != 'avoid']), under=q(fit.gap[fit.st == 'avoid']))
+    path = os.path.join(os.path.dirname(HERE), 'score.json')
+    json.dump(J, open(path, 'w'))
+    import score
+    ch = d[(d.half == 1) & (d.date >= '2024-10-01')].copy()
+    p = [score.parts(*x) for x in zip(ch.st, ch.gap, ch.vol, ch.days)]
+    ch['buy'], ch['sell'] = [score.total(x[0]) for x in p], [score.total(x[1]) for x in p]
+    ch['x60'] = ch.r60 - ch.groupby('date').r60.transform('mean')
+
+    J['proof'] = proof(ch)
     json.dump(J, open(path, 'w'), indent=1)
     print(json.dumps(J['proof'], indent=0))
 

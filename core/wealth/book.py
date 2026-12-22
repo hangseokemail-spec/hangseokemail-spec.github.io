@@ -679,15 +679,15 @@ def _take_ops(P, applied):
     일지는 장부가 실제로 올라간 것이 확인될 때까지(새로 받은 장부의 op_ids에 있음) 남아, 올리기가 실패했거나 도중에 죽어도 다음 회차가 같은 순서로 다시 넣는다.
     이름표가 장부에 있는 줄은 다시 넣지 않으므로 거래가 두 번 더해지지 않는다."""
     jp = P['ops'] + '.applied'
-    jour = [o for o in _jsonl(jp) if o.get('oid') and o['oid'] not in applied]
+    jour = [o for o in _read_ops(P, jp) if o.get('oid') and o['oid'] not in applied]
     have = {o['oid'] for o in jour}
     for w in sorted(glob.glob(P['ops'] + '.take-*')):      # 옮긴 직후 죽은 회차 — 아직 넣지 않은 줄
-        jour += [o for o in _tagged(w) if o['oid'] not in have and o['oid'] not in applied]
+        jour += [o for o in _tagged(P, w) if o['oid'] not in have and o['oid'] not in applied]
         have = {o['oid'] for o in jour}
     if os.path.exists(P['ops']):
         w = P['ops'] + f'.take-{dt.datetime.now(KST):%Y%m%d%H%M%S}-{os.getpid()}'
         os.replace(P['ops'], w)          # 그사이 서비스가 쓰는 줄은 새 파일로
-        jour += _tagged(w)
+        jour += _tagged(P, w)
     if jour or os.path.exists(jp):
         with open(jp + '.tmp', 'w', encoding='utf-8') as f:
             f.write(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in jour))
@@ -698,9 +698,30 @@ def _take_ops(P, applied):
     return jour
 
 
-def _tagged(w):
+def _read_ops(P, p):
+    """작업 줄 읽기 — 못 읽으면 OSError를 그대로 올림('빈 파일'로 보고 지우면 화면에서 넣은 매매 기록이 사라져 이미 한 일을 또 하라고 알림, 12/22 아스트라 6차).
+    깨진 줄은 버리지 않고 .bad에 남김."""
+    if not os.path.exists(p):
+        return []
+    with open(p, 'rb') as f:
+        raw = f.read()
+    out = []
+    for ln in raw.split(b'\n'):
+        if not ln.strip():
+            continue
+        try:
+            o = json.loads(ln.decode('utf-8'))
+            if not isinstance(o, dict):
+                raise ValueError
+            out.append(o)
+        except ValueError:
+            _append(P['ops'] + '.bad', {'raw': ln.decode('utf-8', 'replace'), 'err': '줄이 깨짐', 'failed_at': stamp()})
+    return out
+
+
+def _tagged(P, w):
     """옮겨 둔 줄에 이름표를 붙여 그 파일에 다시 적고 돌려준다(두 번 읽어도 같은 이름표)."""
-    ops = _jsonl(w)
+    ops = _read_ops(P, w)
     if any(not o.get('oid') for o in ops):
         for o in ops:
             o.setdefault('oid', uuid.uuid4().hex[:16])
@@ -710,14 +731,14 @@ def _tagged(w):
     return ops
 
 
-def _ops_alarm(L, n):
+def _ops_alarm(L, n, todo='서버 자료 폴더 wealth/in/book_ops.jsonl.bad의 까닭을 보고 손으로 넣는다.'):
     try:
         import sys
         if HERE not in sys.path:
             sys.path.insert(0, HERE)
         import wbase as W
         t = W.now()
-        W.leave_alarm(L, 'book', f'wealth-화면입력실패-{t:%m%d}', W.alarm_body(f'화면에서 넣은 작업 {n}건을 장부에 못 넣음', '서버 자료 폴더 wealth/in/book_ops.jsonl.bad의 까닭을 보고 손으로 넣는다.', t), t)
+        W.leave_alarm(L, 'book', f'wealth-화면입력실패-{t:%m%d}', W.alarm_body(f'화면에서 넣은 작업 {n}건을 장부에 못 넣음', todo, t), t)
     except Exception as e:
         print(f'작업 실패 경보 못 씀 {type(e).__name__}')
 
@@ -736,7 +757,15 @@ def sync(L, data):
     ids = _load(ids_p, None if os.path.exists(ids_p) else [])
     if not isinstance(ids, list):
         return 0, '장부(op_ids)를 못 읽어 쓰지 않음 — 작업 줄은 그대로 두고 다음 회차에 다시'
-    ops = _take_ops(P, set(ids))
+    bad_p = P['ops'] + '.bad'
+    bad0 = os.path.getsize(bad_p) if os.path.exists(bad_p) else 0
+    try:
+        ops = _take_ops(P, set(ids))
+    except OSError as e:
+        _ops_alarm(L, '몇', '작업 줄 파일을 못 읽거나 못 씀 — 지우지 않고 다음 회차에 다시')
+        return 0, f'화면 작업 줄을 못 읽음({type(e).__name__}) — 지우지 않고 다음 회차에 다시'
+    if os.path.exists(bad_p) and os.path.getsize(bad_p) > bad0:   # 깨진 줄 — 무엇을 잃었는지 모르니 알림
+        _ops_alarm(L, '몇')
     n, failed = 0, 0
     if ops:
         for op in ops:

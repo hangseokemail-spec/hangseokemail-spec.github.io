@@ -323,7 +323,7 @@ def live_of(L, hub, t, facts=None):
                 same = bool(x.get('hold_sig')) and x['hold_sig'] == TW.hold_sig(box['F'], x)   # 지문이 없으면 계좌를 확인한 적이 없는 것
                 out[str(x['id'])] = {'state': x.get('state'), 'fires': {str(v) for v in (x.get('fire_id'), *(x.get('repeated') or {}).values()) if v},
                                      'ok': TW.look_at(x, box['F'], box['trs'], box['stale'])['ok'] if same else False, 'acked': x.get('acked'),
-                                     'sig': TW.CC.act_sig(x), 'fire_id': x.get('fire_id'), 'x': x}
+                                     'moved': TW.moved(x), 'sig': TW.CC.act_sig(x), 'fire_id': x.get('fire_id'), 'x': x}
         return out
     live.bad = got is None and (os.path.exists(os.path.join(L, 'wealth', 'triggers.json'))   # 못 읽음은 '트리거 없음'이 아님 — 부르는 쪽이 이번 회차를 쉼
                                 or any(a.get('src') == 'trigger_watch' for a in B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))))
@@ -442,7 +442,7 @@ def _send(L, data, dry, opener, tg, t, hub, live):
         if a.get('note'):
             return not getattr(lv, 'bad', False) and not (AG.is_open() and superseded(a, lv, st))
         k = B.acks(data)
-        return k is not None and AG.passed(a, t or B.now(), lv) and not any(B.acked(v['x'], k) for v in lv(AG.ids_of(a)).values())
+        return k is not None and AG.passed(a, t or B.now(), lv) and not any(B.acked(v['x'], k) or v['x'].get('stage') == 'back' and not v['x'].get('fired_say') for v in lv(AG.ids_of(a)).values())   # 울린 뒤 선 밖으로 되돌아왔으면(화면은 '다시 닿을 때') 처음 글을 보내지도 되풀이하지도 않음
     again = [x for x in st.get('tg_again', []) if x['at'] <= tnow.isoformat(timespec='minutes')]
     if again and not dry:   # 텔레그램 한 번 더 — 적어 둔 글이 아니라 알림 줄로, 한 건씩 보내기 직전에 전부 다시 확인(봤음·계좌 바뀜·조건 풀림이면 안 나감)
         late = (tnow - __import__('datetime').timedelta(minutes=30)).isoformat(timespec='minutes')

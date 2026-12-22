@@ -36,13 +36,13 @@
 
   // ── 순위
   const F = { side: 'buy', v: 'all', set: 'all', p: 0, sel: null };
-  const SETS = { ndx100: '나스닥100', sp500: 'S&P500', top50: '시총 50위' };
+  const SETS = { ndx100: '나스닥100', top50: '시총 50위' };
   const inSet = r => F.set === 'all' || IX.sets[F.set].includes(r.t);
   const val = r => F.side === 'buy' ? r.sb : r.ss, scored = () => IX.rows.filter(r => r.sb != null && inSet(r)).sort((a, b) => val(b) - val(a) || (F.side === 'buy' ? b.er - a.er : a.er - b.er));
   const list = () => F.v === 'none' ? IX.rows.filter(r => r.sb == null && inSet(r)).sort((a, b) => a.n.localeCompare(b.n, 'ko')) : scored().filter(r => F.v === 'all' || (F.side === 'buy' ? r.entry : r.holder) === F.v);
   function rank() {
     document.title = '펀더멘털 저울'; const S = IX.sets && Object.keys(SETS).filter(k => IX.sets[k]?.length);
-    main.innerHTML = `<div class="rank"><section class="left"><div class="bar1"><div class="seg" id="side"><button data-k="buy">살 점수 순</button><button data-k="sell">팔 점수 순</button></div>${S?.length ? `<div class="seg" id="set"><button data-k="all">전체</button>${S.map(k => `<button data-k="${k}">${SETS[k]}</button>`).join('')}</div>` : ''}</div><div class="seg full" id="vf"></div>
+    main.innerHTML = `<div class="rank"><section class="left"><div class="bar1"><div class="seg" id="side"><button data-k="buy">살 점수 순</button><button data-k="sell">팔 점수 순</button></div>${S?.length ? `<div class="seg" id="set"><button data-k="all">S&amp;P500</button>${S.map(k => `<button data-k="${k}">${SETS[k]}</button>`).join('')}</div>` : ''}</div><div class="seg full" id="vf"></div>
       <div class="tb" id="tb"></div><div class="pgr" id="pgr"></div></section><aside class="side" id="sd"></aside></div>`;
     const press = () => { $$('#side button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === F.side)); $$('#set button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === F.set)); };
     $('#side').onclick = e => { const b = e.target.closest('button'); if (b) { F.side = b.dataset.k; F.v = 'all'; F.p = 0; F.sel = null; press(); draw(); } };
@@ -63,8 +63,8 @@
     tb.innerHTML = (non1 ? '<div class="hd no"><span></span><span>회사</span><span>점수를 내지 않는 까닭</span></div>' : `<div class="hd"><span>순위</span><span>회사</span><span>판정</span><span>${sell ? '팔 점수' : '살 점수'}</span><span class="o r">기대 연수익</span><span class="o r">지금 값</span><span class="o r">살 값</span></div>`)
       + pg.map(r => non1 ? `<button class="row no none" data-t="${esc(r.t)}" aria-current="${r.t === F.sel}"><span></span><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}</small></span><span class="why">${esc(r.r || '')}</span></button>`
         : `<button class="row ${sell ? HC[r.holder] : r.entry}" data-t="${esc(r.t)}" aria-current="${r.t === F.sel}"><span class="no1">${1 + all.filter(x => val(x) > val(r)).length}</span><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${r.w ? ' · ' + esc(r.w) : ''}</small></span><span class="tag">${sell ? HO[r.holder].replace('그대로 두세요', '그대로').replace('일부 ', '') : KO[r.entry]}</span><span class="sc"><i><u style="width:${val(r)}%"></u></i><b>${val(r).toFixed(0)}</b></span><span class="o r">${pc(r.er, 1)}</span><span class="o r">${px(r.price)}</span><span class="o r">${px(r.buy_px)}</span></button>`).join('') || '<p class="none0">여기에 해당하는 회사가 없습니다.</p>';
-    const miss = F.set === 'all' ? '' : IX.sets[F.set].length - IX.rows.filter(inSet).length;
-    $('#pgr').innerHTML = `<span class="s">${F.set !== 'all' ? `${SETS[F.set]} 가운데 ${IX.sets[F.set].length - miss}곳을 봅니다${miss ? `. ${miss}곳은 아직 없습니다` : ''}` : non1 ? '값을 제대로 잴 수 없는 회사는 순위에서 뺍니다' : '점수를 누르면 항목별 점수가 나옵니다'}</span>${P > 1 ? `<span class="nav"><button data-p="${Math.max(0, F.p - 1)}" ${F.p ? '' : 'disabled'} aria-label="이전 쪽">‹</button><b>${F.p + 1} / ${P}</b><button data-p="${Math.min(P - 1, F.p + 1)}" ${F.p < P - 1 ? '' : 'disabled'} aria-label="다음 쪽">›</button></span>` : ''}`;
+    const all5 = IX.sets.sp500.length, miss = all5 - IX.rows.length;
+    $('#pgr').innerHTML = `<span class="s">${non1 ? `값을 잴 수 없어 뺀 회사입니다${F.set === 'all' && miss ? `. ${miss}곳은 자료가 비어 여기에도 없습니다` : ''}` : F.set !== 'all' ? `${SETS[F.set]} 회사 가운데 S&amp;P500에 든 ${IX.rows.filter(inSet).length}곳입니다` : '점수를 누르면 항목별 점수가 나옵니다'}</span>${P > 1 ? `<span class="nav"><button data-p="${Math.max(0, F.p - 1)}" ${F.p ? '' : 'disabled'} aria-label="이전 쪽">‹</button><b>${F.p + 1} / ${P}</b><button data-p="${Math.min(P - 1, F.p + 1)}" ${F.p < P - 1 ? '' : 'disabled'} aria-label="다음 쪽">›</button></span>` : ''}`;
     side(IX.rows.find(r => r.t === F.sel));
   }
   function side(r) {
@@ -80,7 +80,7 @@
   function map() {
     const S = IX.sets && Object.keys(SETS).filter(k => IX.sets[k]?.length); if (!S?.includes(mset)) mset = 'all';
     const J = mrows(), n = k => J.filter(r => r.entry === k).length; document.title = '한눈에 · 펀더멘털 저울';
-    main.innerHTML = `<div class="pane solo"><div><h1>${mset === 'all' ? '' : SETS[mset] + ' '}${J.length}곳 가운데 지금 값이 맞는 곳은 ${n('buy')}곳입니다</h1><p class="lead">점 하나가 회사 하나입니다. 오른쪽일수록 지금 값에 사서 기대할 수 있는 수익이 큽니다. 누르면 까닭이 나옵니다.</p></div>${S?.length ? `<div class="seg" id="ms">${[...S, 'all'].map(k => `<button data-k="${k}" aria-pressed="${k === mset}">${SETS[k] || '전체'}</button>`).join('')}</div>` : ''}<div class="fit"><svg id="field" role="img" aria-label="회사별 기대수익률 분포"></svg></div></div>`;
+    main.innerHTML = `<div class="pane solo"><div><h1>${mset === 'all' ? 'S&amp;P500 ' : SETS[mset] + ' '}${J.length}곳 가운데 지금 값이 맞는 곳은 ${n('buy')}곳입니다</h1><p class="lead">점 하나가 회사 하나입니다. 오른쪽일수록 지금 값에 사서 기대할 수 있는 수익이 큽니다. 누르면 까닭이 나옵니다.</p></div>${S?.length ? `<div class="seg" id="ms">${['all', ...S].map(k => `<button data-k="${k}" aria-pressed="${k === mset}">${SETS[k] || 'S&amp;P500'}</button>`).join('')}</div>` : ''}<div class="fit"><svg id="field" role="img" aria-label="회사별 기대수익률 분포"></svg></div></div>`;
     if ($('#ms')) $('#ms').onclick = e => { const b = e.target.closest('button'); if (b) { mset = b.dataset.k; route(); } }; fig($('#field'), field);
   }
   function field(el, w, h) {
@@ -104,7 +104,7 @@
       score: () => `<h1>점수는 순서일 뿐, 오를 확률이 아닙니다</h1><p class="lead">점수가 높은 회사가 더 오른다는 증거는 아직 없습니다. 날마다 점수를 남겨 두고 새 실적과 주가로 채점합니다.</p><ul class="list pl"><li><span>사세요 70점부터, 기다리세요 40점부터, 비쌉니다 0점부터</span><b>시작</b><small>점수와 판정은 어긋나지 않습니다. 같은 판정 안에서의 차이만 점수가 가릅니다.</small></li><li><span>값: 지금 값에서 기대되는 연 수익률</span><b>절반</b><small>시작 점수 위로 더할 수 있는 점수의 절반입니다.</small></li><li><span>성장, 이익률, 자기 과거 대비 값, 위험</span><b>절반</b><small>30%, 20%, 25%, 25%로 나눕니다. 시험으로 고른 몫이 아니라 정해 둔 출발값입니다.</small></li><li><span>자료가 이상하거나 값을 잴 수 없는 회사</span><b>점수 없음</b><small>순위에서도 뺍니다.</small></li></ul>`,
       how: () => `<h1>실적과 어닝콜로만 계산합니다</h1><ul class="list pl one"><li><span><b>성장</b> 지금 이 회사와 성장률, 크기, 이익률이 비슷했던 과거 사례 100건이 그 뒤 5년 동안 실제로 얼마나 자랐는지 봅니다. 회사가 전망을 말했으면 앞쪽에 반영합니다.</span></li><li><span><b>이익률</b> 최근 4분기에서 출발해 자기 5년 평균 쪽으로 천천히 돌아온다고 봅니다. 한 번뿐인 큰 손익은 걷어 냅니다.</span></li><li><span><b>기대수익률</b> 10년 동안 주주 몫으로 남을 현금을 더한 값이 지금 시가총액과 같아지는 수익률입니다.</span></li><li><span><b>판정</b> 연 9% 이상이고 확인 항목을 통과하면 사세요, 6.5%에 못 미치면 비쌉니다, 그 사이거나 확인할 것이 남으면 기다리세요입니다. 이미 가진 경우 5% 아래면 줄이고, 실적까지 무너지면 팝니다.</span></li><li><span><b>은행</b> 자기자본이익률과 자기자본으로 같은 계산을 합니다. 리츠, 적자 회사, 막 사업을 떼어 낸 회사는 판정하지 않습니다.</span></li></ul>`,
       evo: () => { const e = IX.evo, p = e.past, v = e.live; return `<h1>추정법 ${e.size}벌이 분기마다 겨룹니다</h1><p class="lead">새 실적을 잘 맞힌 추정법만 남아 다음 세대를 낳고, 조금씩 달라진 자손이 다시 겨룹니다. 아래는 ${p.scored}세대 동안 실적이 나오기 전에 뽑은 대표와, 최근 성장이 그대로 이어진다고 보는 단순한 법의 오차입니다. 낮을수록 잘 맞힌 것입니다.</p><div class="fit"><svg id="evo" role="img" aria-label="세대별 오차"></svg></div><ul class="list ev"><li><span>과거 실적으로 돌린 ${p.scored}세대에서 대표가 이긴 횟수</span><b>${p.win}번</b><small>${p.n.toLocaleString()}번 예측. 다음 분기 성장률이 빗나간 폭은 ${(p.growth_err.now * 100).toFixed(1)}%p에서 ${(p.growth_err.best * 100).toFixed(1)}%p로 조금 줄었습니다.</small></li><li><span>${ymd(e.start)}부터 새로 쌓는 기록</span><b>${(v?.n || 0).toLocaleString()}번 채점</b><small>${e.open}곳의 다음 분기를 미리 적어 두었습니다. ${e.need.n.toLocaleString()}번, 네 분기를 넘기고도 이기면 지금 계산법을 바꿀 후보가 됩니다. 그때까지 점수와 판정은 바뀌지 않습니다.</small></li></ul>`; },
-      limit: () => `<h1>알고 써야 할 것</h1><ul class="list pl one"><li><span><b>살아남은 회사만</b> 시험한 회사는 모두 지금까지 살아남은 큰 회사입니다. 사라진 회사가 빠져 있어 실제 성적은 이보다 나쁠 수 있습니다.</span></li><li><span><b>매출 기준이 섞인 오류</b> 사업을 떼어 낸 회사에서 새 기준과 옛 기준 매출이 섞이는 오류를 시험 뒤에 찾아 고쳤습니다. 시험 판정의 3.3%가 걸렸고, 빼고 봐도 합격과 탈락은 같았습니다.</span></li><li><span><b>빠진 자료</b> 부채, 현금, 주식 보상 자료는 아직 들어 있지 않습니다. 보험사는 계산법이 없어 시험에서 뺐고, 어닝콜 전망도 과거 것이 없어 시험에는 넣지 못했습니다.</span></li><li><span><b>자료</b> 미국 상장사의 SEC 공시와 어닝콜만 씁니다. 차트, 수급, 심리, 경기 전망, 증권사 의견은 넣지 않습니다. 주가는 ${ymd(IX.price_d)} 종가, 계산은 ${ymd(IX.built.slice(0, 10))}입니다.</span></li><li><span><b>책임</b> 추정은 틀릴 수 있고, 투자 결정과 책임은 본인에게 있습니다.</span></li></ul>`
+      limit: () => `<h1>알고 써야 할 것</h1><ul class="list pl one"><li><span><b>살아남은 회사만</b> 시험한 회사는 모두 지금까지 살아남은 큰 회사입니다. 사라진 회사가 빠져 있어 실제 성적은 이보다 나쁠 수 있습니다.</span></li><li><span><b>매출 기준이 섞인 오류</b> 사업을 떼어 낸 회사에서 새 기준과 옛 기준 매출이 섞이는 오류를 시험 뒤에 찾아 고쳤습니다. 시험 판정의 3.3%가 걸렸고, 빼고 봐도 합격과 탈락은 같았습니다.</span></li><li><span><b>빠진 자료</b> 부채, 현금, 주식 보상 자료는 아직 들어 있지 않습니다. 보험사는 계산법이 없어 시험에서 뺐고, 어닝콜 전망도 과거 것이 없어 시험에는 넣지 못했습니다.</span></li><li><span><b>자료</b> S&amp;P500 회사의 SEC 공시와 어닝콜만 씁니다. 차트, 수급, 심리, 경기 전망, 증권사 의견은 넣지 않습니다. 주가는 ${ymd(IX.price_d)} 종가, 계산은 ${ymd(IX.built.slice(0, 10))}입니다.</span></li><li><span><b>책임</b> 추정은 틀릴 수 있고, 투자 결정과 책임은 본인에게 있습니다.</span></li></ul>`
     };
     const go = () => { $$('#tt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === tt)); $('#tb2').innerHTML = H[tt](); settle($('#tb2')); if ($('#evo')) fig($('#evo'), evoChart); };
     $('#tt').onclick = e => { const b = e.target.closest('button'); if (b) { tt = b.dataset.k; go(); } }; go();
@@ -122,7 +122,7 @@
   const msg = (h, p) => { main.innerHTML = `<div class="pane solo"><div><h1>${h}</h1><p class="lead">${p}</p><a class="go" href="#">순위로 돌아가기</a></div></div>`; };
   async function company(t) {
     const row = IX.rows.find(r => r.t === t);
-    if (!row) return msg(`${esc(t)}는 아직 다루지 않는 종목입니다`, `지금은 미국 상장사 ${IX.rows.length}곳을 봅니다. ETF는 회사가 아니라서 실적으로 값을 재지 않습니다. 위에서 다른 회사를 찾아 주세요.`);
+    if (!row) return msg(`${esc(t)}는 여기서 다루지 않습니다`, `S&amp;P500 회사 가운데 자료가 갖춰진 ${IX.rows.length}곳을 봅니다. ETF는 회사가 아니라서 실적으로 값을 재지 않습니다. 위에서 다른 회사를 찾아 주세요.`);
     if (row.st === 'unsupported') return msg(`${esc(row.n)}, 판정 보류`, `${esc(row.r)}. 새 자료가 들어오면 다시 계산합니다.`);
     let o; try { o = (await (packs[row.g] ||= fetch(`g${row.g}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { packs[row.g] = null; throw e; })))[t]; if (!o) throw 0; } catch { return msg('자료를 불러오지 못했습니다', '잠시 뒤 새로 고쳐 주세요.'); }
     if (key() !== t) return; const v = row.sb == null ? 'none' : o.entry; document.title = `${o.name} ${KO[v]}`;

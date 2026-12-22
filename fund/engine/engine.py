@@ -167,6 +167,7 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
     if t in pool.extra() and pr.get('mcap') and pr.get('asof'):   # 새로 넓힌 회사: 다른 원천의 시가총액과 크게 어긋나면 주식 수를 믿지 않는다
         k = pool.close(t, pr['asof'])
         if k and not .75 < pr['mcap'] * 1e6 / (sh * k[1]) < 1.33: return o | dict(kind='hold', status='partial', reason='시가총액이 다른 자료와 크게 어긋납니다. 합병이나 여러 종류의 주식 때문에 주식 수가 맞지 않는 것으로 보여 판정을 미룹니다')
+    if t in pool.extra() and o['ni'] and 0 < mc < 3 * o['ni']: return o | dict(kind='hold', status='partial', reason='시가총액이 한 해 순이익의 세 배도 안 되게 나옵니다. 주식 수 자료가 맞지 않는 것으로 보여 판정을 미룹니다')
     if t in BANK: return bank(o, R, i, mc, sh)
     if stop: return o
     cni, conv = model.core(R, i, f)
