@@ -1297,7 +1297,73 @@
     ],
     "note": "09:25 회차는 06:40 시세가 굳은 뒤"
    }
+  },  {
+   "name": "evo-daily",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키 없음·표준 라이브러리 · 공개된 앱 자료와 서버 시세 풀만 읽음",
+   "mem_mb": 70,
+   "mem_src": "잼 28MB(12/22 클라우드) + 시세 여유",
+   "timeout_min": 15,
+   "cron": [
+    "0 10 * * 2-6",
+    "10 19 * * *"
+   ],
+   "late_ok_min": 240,
+   "cmd": [
+    "python3 core/evo/arena.py run"
+   ],
+   "commit": {
+    "paths": [
+     "core/evo/log",
+     "core/evo/genes.json",
+     "core/evo/status.json",
+     "core/signal/finance/inbox"
+    ],
+    "message": "금융 앱 자연선택 기록 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "note": "모든 금융 앱의 자연선택 공용 틀(core/evo/README.md). 적고 채점할 뿐 앱의 답은 바꾸지 않음. pb-board(09:25·18:40) 뒤. 멈춘 앱이 있으면 나머지는 올리고 실패로 끝남. 손 실행 core/runner/kick/evo-daily.txt",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "10:00 회차는 06:40 시세가 굳은 뒤"
+   }
   },
+  {
+   "name": "evo-wealth",
+   "lane": "quick",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "공동 시세 풀·비공개 장부",
+   "mem_mb": 70,
+   "mem_src": "evo-daily와 같음",
+   "timeout_min": 5,
+   "cron": [
+    "20 19 * * *"
+   ],
+   "late_ok_min": 240,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/evo/arena.py\" run --only-private --hub \"$RUNNER_HUB\" --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "wealth/evo",
+     "mail/finance/in"
+    ],
+    "message": "자산관리사 자연선택 기록 {kst_date}(서버 evo-wealth)",
+    "always": true
+   },
+   "note": "evo-daily와 같은 틀, 자산관리사 몫만. 기록·성적·편지 모두 비공개 장부에만. 판단과 알림은 바꾸지 않음. 손 실행 core/runner/kick/evo-wealth.txt",
+   "nice": 10,
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   }
+  },
+
   {
    "name": "stock-fund",
    "workflow": "stock-fund.yml",
