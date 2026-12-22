@@ -130,7 +130,8 @@ function mainChart(px, G, EV, pick) {
     // 달 표시
     let mo = ''; all.forEach((p, i) => { const m = p[0].slice(5, 7); if (m !== mo) { if (mo && X(i) < nx - 40) g += L(X(i), yb, X(i), yb + 5, '#9aa7ae', 1) + T(X(i) + 4, yb + 19, +m + '월', {f: C.mute}); mo = m; } });
     // 일정 자리: 오늘 뒤는 날짜 간격이 아니라 차례대로 같은 간격, 아래 카드와 같은 번호
-    const cw = (W - nx) / Math.max(1, EV.length); EV.forEach((q, i) => { const x = nx + cw * (i + .5), on = i === pick; g += L(x, 0, x, yb, on ? C.ink : '#b9c5ca', on ? 1.5 : 1, on ? '' : 'stroke-dasharray="2 5"'); });
+    const cw = (W - nx) / Math.max(1, EV.length), x0 = nx + Math.max(cw / 2, sm ? 0 : 94), ex = i => EV.length > 1 ? x0 + (W - Math.min(cw / 2, 40) - x0) * i / (EV.length - 1) : x0;   // 첫 줄이 지금 값의 글을 가르지 않게
+    EV.forEach((q, i) => { const x = ex(i), on = i === pick; g += L(x, 0, x, yb, on ? C.ink : '#b9c5ca', on ? 1.5 : 1, on ? '' : 'stroke-dasharray="2 5"'); });
     g += L(0, yb, W, yb, '#9aa7ae', 1) + L(nx, 0, nx, yb, C.ink, 1);
     // 답이 바뀌는 선은 지난 흐름 위로도 끝까지 그어 어디쯤이었는지 보인다
     const gate = (q, c, top) => { if (!q) return; const y = Y(q.p), r = (q.p / close - 1) * 100; g += L(GL, y, nx, y, c, 1.4, 'stroke-dasharray="6 5"') + L(nx, y, W, y, c, 2.6);
@@ -146,9 +147,10 @@ function mainChart(px, G, EV, pick) {
     const val = all.map(p => p[1]), ih = val.indexOf(Math.max(...val)), il = val.indexOf(Math.min(...val)), lab = i => `${+all[i][0].slice(5, 7)}월 ${+all[i][0].slice(8, 10)}일 ${n0(val[i])}`, an = i => X(i) < 70 ? 'start' : X(i) > nx - 70 ? 'end' : 'middle';
     if (ih < all.length - 3) g += `<circle cx="${X(ih)}" cy="${Y(val[ih])}" r="3.5" fill="${C.ink}"/>` + T(X(ih), Y(val[ih]) - 10, lab(ih), {a: an(ih), h: 1, f: '#2c3d48'});
     if (il < all.length - 1) g += `<circle cx="${X(il)}" cy="${Y(val[il])}" r="3.5" fill="${C.ink}"/>` + T(X(il), Y(val[il]) + 21, lab(il), {a: an(il), h: 1, f: '#2c3d48'});
-    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? T(nx + 12, ny - 3, n0(close), {s: 15, w: 800, h: 1}) : T(nx + 14, ny + 2, n0(close), {s: 17, w: 800, h: 1}) + T(nx + 14, ny + 19, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
-    if (!sm && EV[pick]) { const a = nx + cw * (pick + .5), b = W / EV.length * (pick + .5), m = H + 6; g += `<path d="M${a.toFixed(1)} ${yb}V${m}H${b.toFixed(1)}V${H + 22}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>`; }   // 고른 번호와 아래 카드를 한 줄로 잇는다
-    EV.forEach((q, i) => { const x = nx + cw * (i + .5), on = i === pick; g += `<g data-e="${i}" style="cursor:pointer"><circle cx="${x.toFixed(1)}" cy="${yb}" r="${on ? 13 : 11}" fill="${on ? C.ink : '#fff'}" stroke="${on ? C.ink : '#7a8992'}" stroke-width="1.5"/>` + T(x, yb + 5, i + 1, {a: 'middle', w: 800, f: on ? '#fff' : C.ink}) + '</g>'; });
+    const up2 = G.lo && Y(G.lo.p) > ny ? Math.max(0, Math.min(25 - (Y(G.lo.p) - ny), G.up ? ny - Y(G.up.p) - 18 : 99)) : 0;   // 아래 선에 바짝 붙은 날은 값과 날짜를 위로 올린다
+    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? T(nx + 12, ny - 3, n0(close), {s: 15, w: 800, h: 1}) : T(nx + 14, ny + 2 - up2, n0(close), {s: 17, w: 800, h: 1}) + T(nx + 14, ny + 19 - up2, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
+    if (!sm && EV[pick]) { const a = ex(pick), b = W / EV.length * (pick + .5), m = H + 6; g += `<path d="M${a.toFixed(1)} ${yb}V${m}H${b.toFixed(1)}V${H + 22}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>`; }   // 고른 번호와 아래 카드를 한 줄로 잇는다
+    EV.forEach((q, i) => { const x = ex(i), on = i === pick; g += `<g data-e="${i}" style="cursor:pointer"><circle cx="${x.toFixed(1)}" cy="${yb}" r="${on ? 13 : 11}" fill="${on ? C.ink : '#fff'}" stroke="${on ? C.ink : '#7a8992'}" stroke-width="1.5"/>` + T(x, yb + 5, i + 1, {a: 'middle', w: 800, f: on ? '#fff' : C.ink}) + '</g>'; });
     return g;
   };
 }
@@ -160,7 +162,7 @@ function keysOf(M) {
   return src.slice(0, 3).map(p => { const S = sents(p.replace(/^(첫째|둘째|셋째|먼저|결론부터 말하면|그래서),?\s*/, '')); return {h: S[0] || '', t: S[1] || ''}; });
 }
 /* ---------- 어제 움직인 것 — 총평과 핫이슈에 나온 숫자 가운데 하루 등락만 ---------- */
-const TKN = {NVDA: '엔비디아', MSFT: '마이크로소프트', AAPL: '애플', GOOGL: '알파벳', AMZN: '아마존', META: '메타', TSLA: '테슬라', AMD: 'AMD', AVGO: '브로드컴', MU: '마이크론', AMAT: '어플라이드', LRCX: '램리서치', KLAC: 'KLA', ASML: 'ASML', TSM: 'TSMC', ORCL: '오라클', PANW: '팔로알토', CRWD: '크라우드스트라이크', FTNT: '포티넷', OKTA: '옥타', NFLX: '넷플릭스', CAT: '캐터필러', GEV: 'GE 버노바', GM: 'GM', SPCX: '스페이스X', INTC: '인텔', DELL: '델', KKR: 'KKR', BX: '블랙스톤', APO: '아폴로', LEN: '레나', NKE: '나이키', LLY: '일라이 릴리', XLF: '금융 업종', XLU: '유틸리티 업종', XLE: '에너지 업종', XLV: '헬스케어 업종', XLK: '정보기술 업종', CIBR: '보안 업종', IWM: '중소형주', RSP: 'S&P 동일가중', ANT: '앤트로픽', FXI: '중국 대형주', ICE: '인터컨티넨탈익스체인지', LMT: '록히드 마틴'};
+const TKN = {NVDA: '엔비디아', MSFT: '마이크로소프트', AAPL: '애플', GOOGL: '알파벳', AMZN: '아마존', META: '메타', TSLA: '테슬라', AMD: 'AMD', AVGO: '브로드컴', MU: '마이크론', AMAT: '어플라이드', LRCX: '램리서치', KLAC: 'KLA', ASML: 'ASML', TSM: 'TSMC', ORCL: '오라클', PANW: '팔로알토', CRWD: '크라우드스트라이크', FTNT: '포티넷', OKTA: '옥타', NFLX: '넷플릭스', CAT: '캐터필러', GEV: 'GE 버노바', GM: 'GM', SPCX: '스페이스X', INTC: '인텔', DELL: '델', KKR: 'KKR', BX: '블랙스톤', APO: '아폴로', LEN: '레나', NKE: '나이키', LLY: '일라이 릴리', XLF: '금융 업종', XLU: '유틸리티 업종', XLE: '에너지 업종', XLV: '헬스케어 업종', XLK: '정보기술 업종', CIBR: '보안 업종', IWM: '중소형주', RSP: 'S&P 동일가중', ANT: '앤트로픽', FXI: '중국 대형주', ICE: '인터컨티넨탈익스체인지', LMT: '록히드 마틴', CDNS: '케이던스', SNPS: '시놉시스', SNDK: '샌디스크', S: '센티넬원', ZS: '지스케일러', NET: '클라우드플레어', MRVL: '마벨', QCOM: '퀄컴', TXN: '텍사스 인스트루먼트', WDC: '웨스턴디지털', STX: '시게이트', ARM: 'Arm', ANET: '아리스타', VRT: '버티브', PLTR: '팔란티어', CSCO: '시스코', CRM: '세일즈포스', NOW: '서비스나우', ADBE: '어도비', IBM: 'IBM', COST: '코스트코', WMT: '월마트', HD: '홈디포', UNH: '유나이티드헬스', JPM: 'JP모건', GS: '골드만삭스', BAC: '뱅크오브아메리카', XOM: '엑손모빌', CVX: '셰브론', BA: '보잉', GE: 'GE 에어로', CRWV: '코어위브', COIN: '코인베이스', MRNA: '모더나', ACN: '액센츄어', LITE: '루멘텀', COHR: '코히어런트', CIEN: '시에나', GLW: '코닝', DDOG: '데이터독', SNOW: '스노우플레이크', HPE: 'HPE', SMCI: '슈퍼마이크로'};
 function movesOf(N) {
   const seen = new Set(), all = Object.values(N).filter(n => n && typeof n.v === 'number' && /^(px:[A-Z.]+|spx|sox|ndx|iwm|smh)\|d1\|pct/.test(n.tok || '')).map(n => { const k = n.tok.split('|')[0].replace('px:', ''); return [k === 'spx' ? 'S&P 500' : k === 'sox' ? '반도체 지수' : k === 'ndx' ? '나스닥 100' : k === 'iwm' ? '중소형주' : k === 'smh' ? '' : TKN[k] || k, n.v, k === 'spx']; }).filter(r => r[0] && !seen.has(r[0]) && seen.add(r[0]));
   const spx = all.find(r => r[2]), rest = all.filter(r => !r[2]).sort((a, b) => b[1] - a[1]); if (rest.length < 3) return null;
@@ -206,7 +208,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   const latest = D.bidx && D.bidx.latest ? ed >= D.bidx.latest : !o.date, BB = o.BB;
   const V = latest ? await get('../regime/verdict.json').catch(() => null) : null;
   if (!o.active() || my !== seq) return;
-  const px = (BB ? BB.ser('spx') : []).filter(p => Array.isArray(p) && isFinite(p[1]) && p[1] > 0 && String(p[0]).slice(0, 10) <= asof).map(p => [String(p[0]).slice(0, 10), +p[1]]), okPx = px.length > 1, close = px.length ? px[px.length - 1][1] : 0;
+  const px = (BB ? (BB.serL ? BB.serL('spx', N) : BB.ser('spx')) : []).filter(p => Array.isArray(p) && isFinite(p[1]) && p[1] > 0 && String(p[0]).slice(0, 10) <= asof).map(p => [String(p[0]).slice(0, 10), +p[1]]), okPx = px.length > 1, close = px.length ? px[px.length - 1][1] : 0;
   const now = latest ? iso(kst(new Date())) : ed, EV = events(F, BB, ed, latest, M.fork, now), G = okPx ? gates(V, e, latest, close) : {}, K = keysOf(M), mv = movesOf(N);
   let pick = EV.findIndex(x => !x.gone && x.main && x.br.length && x.id !== EV[0].id); if (pick < 0) pick = EV.findIndex(x => !x.gone); if (pick < 0) pick = 0;
   const hb = EV[pick], short = w => String(w).replace(/^미국\s*/, '').replace(/\s*\([^)]*\)/g, '');
