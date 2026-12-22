@@ -64,3 +64,5 @@
 {"at": "2026-12-22T17:12+09:00", "id": "m-20261220-council-ports-2026w51-muse", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
 {"at": "2026-12-22T17:12+09:00", "id": "m-feedback-2026-W51", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
 {"at": "2026-12-22T17:14+09:00", "id": "m-20261220-portv2-mood", "who": "gemini", "minutes": 895, "verdict": null, "note": "뮤즈 보류 대신(공개 길) — 결과 core/agents/tasks/out/m-20261220-portv2-mood-sub.gemini.md"}
+{"at": "2026-12-22T17:40+09:00", "id": "hk-hk_20261221_1746", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 48건, 그날 48건"}
+{"at": "2026-12-22T17:40+09:00", "id": "hk-hk_20261221_2221", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 7건, 그날 55건"}
