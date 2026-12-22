@@ -859,6 +859,55 @@ def make_web(ch, steps, web):
     return {'nodes': nodes, 'edges': edges}
 
 
+def trends(DS):
+    """성장세 = 매출 증가율(1년 전 대비)이 지난 분기보다 2%p 넘게 올랐나(accel) 내렸나(slow). signal.state는 전망·공급 부족까지 더한 점수라 '성장세'로 쓰지 않는다(12/23)."""
+    out = {}
+    for t, D in DS.items():
+        y = [q['yoy'] for q in D.get('Q') or [] if q.get('yoy') is not None][-2:]
+        if len(y) == 2:
+            out[t] = 'accel' if y[1] - y[0] > 2 else 'slow' if y[1] - y[0] < -2 else 'hold'
+    return out
+
+
+def set_trend(o, tr):
+    """회사 자료 안에서 state가 있는 회사 칸마다 trend를 나란히 넣는다."""
+    if isinstance(o, dict):
+        if isinstance(o.get('t'), str) and 'state' in o:
+            o['trend'] = tr.get(o['t'])
+        for v in o.values():
+            set_trend(v, tr)
+    elif isinstance(o, list):
+        for v in o:
+            set_trend(v, tr)
+
+
+def edges_of(DS):
+    """첫 화면 '기업 간 연결' 그림의 선 — buy는 a가 b에게 공급, partner·rival은 방향 없음. 업종 지도로 자동 채운 회사는 뺀다."""
+    E = {}
+    for t in sorted(DS):
+        for l in DS[t].get('links') or []:
+            if '자동' in (l.get('src') or ''):
+                continue
+            a, b, k = t, l['t'], l['kind']
+            if k == 'supplier':
+                a, b, k = b, a, 'buy'
+            elif k == 'customer':
+                k = 'buy'
+            elif a > b:
+                a, b = b, a
+            v = {'a': a, 'b': b, 'k': k, 'w': l.get('w') or 1, 'rel': l.get('rel') or ''}
+            old_ = E.get((a, b, k))
+            if not old_ or old_['w'] < v['w'] or not old_['rel']:
+                E[(a, b, k)] = v
+    return list(E.values())
+
+
+def page_data(path):
+    """이미 만든 회사 쪽에서 자료를 다시 읽는다(--only로 일부만 만들 때 첫 화면이 비지 않게)."""
+    m = re.search(r'^const D=(.*);$', open(path, encoding='utf-8').read(), re.M)
+    return json.loads(m[1]) if m else {}
+
+
 def front(R, chains, web, out_list, pyoy=None, nxt=None):
     pyoy, nxt = pyoy or {}, nxt or {}
     """첫 화면 자료: 발표 일정 · 선 차례 · 면 차례."""
@@ -1168,6 +1217,14 @@ def main():
     if a.only and not a.private:   # 일부만 다시 만들 때는 이미 있는 쪽도 링크 대상으로
         ok |= {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(a.out, 'c', '*.html'))}
     pyoy = {t: (D['Q'][-1].get('yoy') if D['Q'] and D.get('cur_fq') else None) for t, D in DS.items()}   # 첫 화면·선·면이 회사 쪽과 같은 성장률을 쓰게
+    ALLD = dict(DS)
+    if a.only and not a.private:
+        for t in ok - set(DS):
+            try:
+                ALLD[t] = page_data(os.path.join(a.out, 'c', f'{t}.html'))
+            except (OSError, ValueError):
+                pass
+    TR = trends(ALLD)
     for t, D in DS.items():
         try:
             for L in D['links']:
@@ -1179,6 +1236,7 @@ def main():
                     c['page'] = c['t'] in ok
                     if pyoy.get(c['t']) is not None:
                         c['yoy'] = pyoy[c['t']]
+            set_trend(D, TR)
             if a.json:
                 os.makedirs(a.json, exist_ok=True)
                 json.dump(D, open(os.path.join(a.json, f'{t}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -1192,6 +1250,8 @@ def main():
             bad[t] = f'쓰기 {type(e).__name__} {e}'
             ok.discard(t)
     F = front(R, chains, web, ok, pyoy, {t: D.get('next') for t, D in DS.items() if D.get('next')})
+    set_trend(F, TR)
+    F['edges'] = edges_of(ALLD)
     ftpl = open(os.path.join(HERE, 'front.html'), encoding='utf-8').read()
     open(os.path.join(a.out, 'index.html'), 'w', encoding='utf-8').write(ftpl.replace('/*__F__*/{}', json.dumps(F, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
     if not a.private:  # 다른 앱(브리프·TOP100·석코노미)이 새 틀 주소를 찾는 목록 — 숫자 없이 주소·분기만
