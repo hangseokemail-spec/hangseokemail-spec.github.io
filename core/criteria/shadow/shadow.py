@@ -24,6 +24,7 @@ import json
 import math
 import os
 import sys
+import tempfile
 
 import warnings
 
@@ -273,8 +274,10 @@ def arm(D, day=None, force=False):
     if not force and (os.path.exists(p) or late):
         return p, 0
     if os.path.exists(p):   # 손수 다시 걸어도 첫 등록부는 덮지 않음 — 따로 두고 채점은 첫 등록부만
-        p = os.path.join(HERE, 'ledger', 'forced', f"{D.dates[i].isoformat()}.{REG_AT[:16].replace(':', '')}.jsonl")
-        os.makedirs(os.path.dirname(p), exist_ok=True)
+        os.makedirs(os.path.join(HERE, 'ledger', 'forced'), exist_ok=True)
+        fd, p = tempfile.mkstemp('.jsonl', f"{D.dates[i].isoformat()}.{REG_AT[:16].replace(':', '')}.", os.path.join(HERE, 'ledger', 'forced'))
+        os.close(fd)   # 이름 끝이 늘 달라 같은 분에 두 번 걸어도 앞 기록을 덮지 않음(가2 M3)
+        os.chmod(p, 0o644)
     hist = [r for r in events(D) if r['i'] + 11 <= i]
     mdl = Model(hist)
     mae = {}
