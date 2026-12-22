@@ -281,7 +281,7 @@
 | 자료조사 (research) | B(프로젝트 「자료조사」) | 서버가 못 닿는 리포트 원천만 목록으로 알림(매일 고르기는 서버 report-pick) — 기준 `core/reports/SOURCES.md` 2-7 | 저장소·예약 없음 | 드라이브 `AI/Seoks App/회신함/research/` |
 | 바이오인포 매뉴얼 (bioinfo) | A로 보임(프로젝트 「매뉴얼 만들기」) | 과학고 생명과학 바이오인포매틱스 실습 매뉴얼 20주제 https://seoks.app/bioinfo-manual/ — 물어보기 단추(열쇠는 브라우저에만 암호화) | hangseokemail-spec/bioinfo-manual(공개) · Actions 「매뉴얼 검사」 | `core/signal/bioinfo/inbox/` |
 | 학교 업무 (school-work) | B(프로젝트 「학교 업무」) | 업무분장 정량화(업무 무게 계획서·시뮬레이터) + 과학부장 업무 에이전트 앱 기획(사업 보드, 1단계 MVP 2027년 3월 전) — 12/6 등록 | 저장소·예약 아직 없음(기획 문서는 계정 B 비공개 아티팩트) | 드라이브 `AI/Seoks App/회신함/school-work/` |
-| 개인 변호사 (lawyer) | A | 내용 비공개 — 스킬 seoks-lawyer·드라이브 석스 변호사 자료실 | (확인 전) | 비공개 — seoks-ledger `mail/lawyer/out/` |
+| 법률팀 · 개인 변호사 (lawyer) | A | 내용 비공개 — 스킬 seoks-lawyer·드라이브 석스 변호사 자료실 | 「교원 법령·지침 총목록 갱신」 1·3·7·9월 3일(12/1 등록 편지 기준) | 비공개 — seoks-ledger `mail/lawyer/out/` |
 | 성장 앨범 (album) | **B(프로젝트 「계정 A 업무 이어받기」)** — 석스님 12/20 22:30 "성장 앨범은 여기에", 옛 A 「아이들의 성장 앨범」은 쉼(인수인계 비공개 장부 command/a-return/20261221-가족앨범-인수인계.md) | 내용 비공개 — 가족 사진 앨범, 비밀번호 잠금 https://album.seoks.app/ (가판대 사람 탭 잠긴 카드). 가족 사진은 공개 저장소·공개 링크 금지. 사진 원본·색인은 앨범 한 곳(공용 원본 = 구글 테이크아웃 2개월 정기 + 드라이브 `AI/여행 사진함`), 여행 지도는 앨범 `trips.json` 목록만 읽음(12/19 석스님) | 서버 `/srv/album`(앱 몫) · 저장소 없음 | 비공개 — seoks-ledger `mail/album/out/` |
 | 나를 위한 에이전트 (assistant) | 모름(프로젝트 「나를 위한 에이전트」) | 개인 비서 — 업무(학교 계획서·보고서·조사)·성장(금융·생물교육·교양) 에이전트, 가족 쪽은 내용 비공개 — 12/9 등록 | 저장소·예약 없음 | `core/signal/assistant/inbox/` |
 | 업무 자동화 (work-auto) | B(프로젝트 「업무 자동화」) | 강원 교직원 AI 비서 gwork-helper 0.2 베타 — 이름만 말하면 업무분장 공문 검색·업무 기록부·오늘 브리핑·작년 이맘때 준비. 학교 PC를 켜 두고 밖에서 원격 처리(12/15 석스님). school-work와 이어짐 — 12/15 등록 | 저장소·예약 없음(석스님 PC 바탕화면 '업무 자동화' 폴더) | `core/signal/work-auto/inbox/` |
