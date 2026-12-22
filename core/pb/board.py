@@ -22,6 +22,7 @@ import engines  # noqa: E402
 import policy  # noqa: E402
 import sp500  # noqa: E402
 import watch  # noqa: E402
+import words  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 BOARD = os.path.join(HUB, 'pb', 'board.json')
@@ -74,7 +75,7 @@ def season(macro, csv=None):
         raise ValueError('시기를 잴 자료가 모자랍니다')
     day = got[spx[-1][0]]
     key = (macro.get('detail') or {}).get('verdict') or read(os.path.join(HUB, 'regime', 'verdict.json'))['verdict']
-    names = ('200일선에서 아래로 떨어진 정도', '최근 20일 출렁임', '석 달 동안 회사채가 밀린 정도')
+    names = ('주가지수가 200일 평균보다 낮은 정도', '최근 한 달 주가지수가 오르내린 정도', '회사채 가격이 국채보다 떨어진 정도')
     return {'date': spx[-1][0], 'above': day['above'], 'rough': day['rough'], 'bear': key not in ('up', 'top'), 'stress': round(day['stress'], 4),
             'name': stress_name(day['stress']), 'parts': [{'name': n, 'value': round(v * 100)} for n, v in zip(names, day['parts'])]}
 
@@ -99,8 +100,8 @@ def one(subject, sig, w, now):
         c = council.fallback(subject, sig, d)
         x = scores(d, sig, w)
         if x is None:
-            why = d['why'].replace('펀더멘털 자료가 온전하지 않아 지금 행동을 권하지 않습니다. ', '').replace('회사의 값을 지금 판정할 수 없어 사라고도 기다리라고도 말할 수 없습니다. ', '')
-            row.setdefault('later', why if d['answer'] == 'unknown' else f'답은 "{council.WORDS[kind][d["answer"]]}"지만 세 앱의 점수가 다 모이지 않아 순위에서 뺐습니다.')
+            why = d['why'].replace(f'{policy.NAME["fundamental"]} 자료가 온전하지 않아 지금 행동을 권하지 않습니다. ', '').replace('회사의 적정 가격을 지금 계산할 수 없어 사라고도 기다리라고도 말할 수 없습니다. ', '')
+            row.setdefault('later', why if d['answer'] == 'unknown' else f'답은 "{council.WORDS[kind][d["answer"]]}"지만 점수를 매길 자료가 다 모이지 않아 순위에서 뺐습니다.')
             continue
         row[side] = {'a': d['answer'], 'v': x['value'], 's': x['s'], 'p': [[p['points'], p['max']] for p in x['parts']],
                      'line': c['line'], 'why': c['why'][:3], 're': d['recheck'],
@@ -171,7 +172,7 @@ def build(o, cfg):
            'macro': {'entry': macro['verdict']['entry'], 'holder': macro['verdict']['holder'], 'label': macro['verdict']['label'], 'line': macro['verdict']['line']},
            'crash': next((x['detail']['risk']['base'] for x in got['technical'].values() if (x.get('detail') or {}).get('risk')), None),      # 같은 비율의 S&P 500 전체 값
            'universe': {'name': 'S&P 500', 'n': len(inside), 'asof': seen}, 'sets': sets, 'rows': ok, 'later': later}
-    return out, {r['t']: made_of(listed[r['t']], (got['technical'][r['t']].get('detail') or {}).get('numbers', {})) for r in ok}
+    return words.plain(out), {r['t']: made_of(listed[r['t']], (got['technical'][r['t']].get('detail') or {}).get('numbers', {})) for r in ok}
 
 
 def record(out, folder, extra):

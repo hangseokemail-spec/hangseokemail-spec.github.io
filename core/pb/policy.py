@@ -22,9 +22,9 @@ SHORT_DAYS = 10   # 차트의 판정 기간이 이보다 짧으면 오래 볼 �
 
 CHART_BLOCKS = False   # 값이 맞는 회사도 차트가 나쁘면 기다리게 할까. 끄면 막지 않고 위험만 알린다(README '과거로 돌려 본 결과')
 VERSION = 'pb.policy/7'   # 규칙이나 숫자를 고치면 올린다. 채점은 판마다 따로 한다
-NAME = {'macro': '매크로', 'technical': '기술적 분석', 'fundamental': '펀더멘털'}
+NAME = {'macro': '시장 상황', 'technical': '주가 흐름', 'fundamental': '회사 가치'}      # 화면과 텔레그램에 보이는 이름. 처음 보는 사람도 알아듣는 말로(12/22 석스님)
 ORDER = ('fundamental', 'macro', 'technical')
-INPUT = {'sec_quarterly': 'SEC 분기 실적', 'price_close': '종가', '^GSPC': 'S&P 500 종가', 'HYG/IEF': '회사채 시세', 'fred:ICSA': '실업수당 청구', 'fred:T10Y3M': '금리차'}
+INPUT = {'sec_quarterly': 'SEC 분기 실적', 'price_close': '종가', '^GSPC': 'S&P 500 종가', 'HYG/IEF': '회사채 시세', 'fred:ICSA': '실업수당 청구', 'fred:T10Y3M': '금리차', 'earnings_call_cards': '실적 발표 때 회사가 한 말'}
 
 
 def strength(sig):
@@ -78,32 +78,32 @@ def _entry(r, used):
     company = 'fundamental' in used
     if company and f['state'] != 'missing':
         if f['entry'] == 'avoid':
-            return 'avoid', 'fundamental', '회사나 값이 맞지 않으면 시장과 차트가 좋아도 살 이유가 없습니다.'
+            return 'avoid', 'fundamental', '회사 실적이나 지금 주가가 기준에 맞지 않습니다. 이럴 때는 시장과 주가 흐름이 좋아도 사지 않습니다.'
         if f['entry'] == 'wait' and f['state'] == 'old':   # 판정하지 못한 것이다. 기다린다고 답이 나오는 것이 아니다
-            return 'unknown', 'fundamental', f'회사의 값을 지금 판정할 수 없어 사라고도 기다리라고도 말할 수 없습니다. {f["reason"]}.'
+            return 'unknown', 'fundamental', f'회사의 적정 가격을 지금 계산할 수 없어 사라고도 기다리라고도 말할 수 없습니다. {f["reason"]}.'
         if f['entry'] == 'wait':
-            return 'wait', 'fundamental', '회사를 살 근거가 아직 모자라 차트보다 이것이 먼저입니다.'
+            return 'wait', 'fundamental', '이 회사를 지금 가격에 살 이유가 아직 부족합니다. 주가 흐름이 어떻든 이것부터 봅니다.'
     gone = [k for k in used if r[k]['state'] == 'missing']
     if gone:
-        return 'unknown', gone[0], f'{NAME[gone[0]]} 쪽 답이 없어 사라고 말할 수 없습니다.'
+        return 'unknown', gone[0], f'{NAME[gone[0]]} 자료가 없어 사라고 말할 수 없습니다.'
     good = '살 회사는 맞지만 ' if company else ''
     # 매크로는 '사지 않을 장'일 때만 막는다. 그보다 가벼운 '기다릴 장'에는 기다렸다 사도 값이 싸지지 않았다(README).
     mshut, tshut = 'macro' in used and shut_by('macro', m, company), shut_by('technical', t, company)
     if mshut and tshut:
-        return 'wait', 'macro', f'{good}시장과 주가 흐름이 모두 불안해 둘 다 돌아서기를 기다립니다.'
+        return 'wait', 'macro', f'{good}시장과 주가 흐름이 모두 불안해 둘 다 좋아지기를 기다립니다.'
     if mshut:
         return 'wait', 'macro', ('좋은 회사도 ' if company else '') + '시장이 크게 내려가는 동안에는 함께 빠지기 쉬워 시장을 먼저 봅니다.'
     if tshut:
-        return 'wait', 'technical', good + ('주가 흐름이 꺾여 있어' if t['entry'] == 'avoid' else '주가 흐름이 아직 갖춰지지 않아') + \
-            ' 기다립니다. 더 싸게 사려는 것이 아니라 크게 빠질 위험을 피하려는 것입니다.'
+        return 'wait', 'technical', good + ('주가가 내려가는 흐름이라' if t['entry'] == 'avoid' else '주가가 오르는 흐름이 아직 아니어서') + \
+            ' 기다립니다. 더 싸게 사려는 것이 아니라 크게 떨어질 위험을 피하려는 것입니다.'
     if company and t['entry'] != 'buy':
-        flow = '주가 흐름은 꺾여 있어' if t['entry'] == 'avoid' else '주가 흐름은 아직 갖춰지지 않아'
-        return 'buy', 'fundamental', f'값이 맞는 회사입니다. {flow} 더 빠질 수 있지만, 과거에는 흐름이 좋아지기를 기다린 쪽이 대체로 더 비싸게 사거나 사지 못했습니다.'
+        flow = '주가가 내려가는 흐름이라' if t['entry'] == 'avoid' else '주가가 오르는 흐름은 아직 아니어서'
+        return 'buy', 'fundamental', f'실적에 비해 지금 주가가 적당합니다. {flow} 더 떨어질 수 있지만, 과거에는 흐름이 좋아지기를 기다리면 대체로 더 비싸게 사거나 아예 사지 못했습니다.'
     if 'macro' in used and m['entry'] == 'wait':
-        return 'buy', 'fundamental' if company else 'technical', '시장 쪽은 기다리라고 하지만, 과거 이런 장에서는 기다렸다 사도 값이 싸지지 않아 따르지 않습니다.'
+        return 'buy', 'fundamental' if company else 'technical', '시장만 보면 기다릴 때지만, 과거 이런 때 기다렸다가 사도 더 싸게 사지는 못했습니다.'
     if company:
-        return 'buy', 'fundamental', '값이 맞는 회사이고, 시장과 주가 흐름에도 막을 까닭이 없습니다.'
-    return 'buy', 'technical', ('시장과 ' if 'macro' in used else '') + '주가 흐름에 막을 까닭이 없습니다. 더 오른다는 뜻은 아닙니다.'
+        return 'buy', 'fundamental', '실적에 비해 지금 주가가 적당하고, 시장과 주가 흐름에도 말릴 이유가 없습니다.'
+    return 'buy', 'technical', ('시장과 ' if 'macro' in used else '') + '주가 흐름에 말릴 이유가 없습니다. 더 오른다는 뜻은 아닙니다.'
 
 
 def _holder(r, used, short):
@@ -111,27 +111,27 @@ def _holder(r, used, short):
     f, m, t = r['fundamental'], r['macro'], r['technical']
     if 'fundamental' in used and f['state'] != 'missing' and f['holder'] in ('sell', 'trim'):
         if f['holder'] == 'sell' and f['weak']:
-            return 'trim', 'fundamental', '가진 이유가 약해졌다는 신호지만 근거가 뚜렷하지 않아 모두가 아니라 일부만 줄입니다.', ['fundamental']
-        return f['holder'], 'fundamental', '가진 이유가 약해졌다면 주가가 버티고 있어도 이것을 먼저 따릅니다.', ['fundamental']
+            return 'trim', 'fundamental', '이 회사를 갖고 있을 이유가 약해졌다는 신호가 나왔습니다. 아직 뚜렷하지 않아 모두가 아니라 일부만 팝니다.', ['fundamental']
+        return f['holder'], 'fundamental', '이 회사를 갖고 있을 이유가 약해졌습니다. 주가가 버티고 있어도 이것을 먼저 봅니다.', ['fundamental']
     # 매크로는 시장 이야기만 하므로 '줄일 때'가 낼 수 있는 가장 센 말일 수 있다
     out = {k: k in used and r[k]['state'] != 'missing' and r[k]['holder'] in ('sell', 'trim') for k in ('technical', 'macro')}
     strong = [k for k in out if out[k] and not r[k]['weak']]
     company = 'fundamental' in used
     if strong == ['technical'] and company and not CHART_BLOCKS and f['state'] != 'missing':
-        return 'hold', 'fundamental', '주가 흐름은 꺾였지만 회사와 시장에는 팔 까닭이 없습니다. 더 빠질 수 있다는 것은 알고 계세요.', used
+        return 'hold', 'fundamental', '주가는 내려가는 흐름이지만 회사와 시장에는 팔 이유가 없습니다. 주가가 더 떨어질 수는 있습니다.', used
     if len(strong) == 2 and t['holder'] == 'sell' and not short and (CHART_BLOCKS or not company):
         return 'sell', 'technical', '주가 흐름과 시장이 함께 꺾였습니다.', strong
     if len(strong) == 2:
         return 'trim', 'technical', '주가 흐름과 시장이 모두 줄이라고 합니다.', strong
     if strong:
-        why = '주가 흐름만 꺾였습니다. 더 크게 빠질 위험을 줄이려고 모두가 아니라 일부만 줄입니다.' if strong[0] == 'technical' else '주가는 버티지만 시장이 내려가는 쪽이라 일부만 줄입니다.'
+        why = '주가 흐름만 꺾였습니다. 더 크게 떨어질 위험을 줄이려고 모두가 아니라 일부만 줄입니다.' if strong[0] == 'technical' else '주가는 버티지만 시장이 내려가는 쪽이라 일부만 줄입니다.'
         return 'trim', strong[0], why, strong
     gone = [k for k in used if r[k]['state'] == 'missing']
     if gone:
-        return 'unknown', gone[0], f'{NAME[gone[0]]} 쪽 답이 없어 계속 가져가도 된다고 말할 수 없습니다.', gone
+        return 'unknown', gone[0], f'{NAME[gone[0]]} 자료가 없어 계속 가져가도 된다고 말할 수 없습니다.', gone
     if any(out.values()):
         k = 'technical' if out['technical'] else 'macro'
-        return 'hold', k, f'{NAME[k]} 쪽에서 줄이라는 신호가 나왔지만 과거에 뚜렷이 맞던 신호가 아니라 아직 따르지 않습니다.', used
+        return 'hold', k, f'{NAME[k]} 쪽에서 일부를 팔라는 신호가 나왔지만 과거에 뚜렷이 맞던 신호가 아니라 아직 따르지 않습니다.', used
     return 'hold', used[0], '팔아야 할 신호가 없습니다.', used
 
 
@@ -192,7 +192,7 @@ def decide(signals, kind, now, subject_type='stock', stock_market=True):
         ans, lead, why = _entry(r, used)
         company = [x for x in soon if x['engine'] == 'fundamental']
         if ans == 'buy' and company:
-            ans, lead, why = 'wait', 'fundamental', f'지금은 막을 까닭이 없지만 곧 {company[0]["what"]}이 있어 그 결과를 보고 정합니다.'
+            ans, lead, why = 'wait', 'fundamental', f'지금은 말릴 이유가 없지만 곧 {company[0]["what"]}이 있어 그 결과를 보고 정합니다.'
         basis = used if ans == 'buy' else [lead]
     else:
         short = 'technical' in span and 'fundamental' in span and span['technical'][1] <= SHORT_DAYS < span['fundamental'][0]
