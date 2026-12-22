@@ -134,7 +134,8 @@ def warnings_from(n):
         return w
     for k, name in (('inv_yoy', '재고'), ('ar_yoy', '매출채권')):
         v = n.get(k)
-        if v is not None and v - ry >= 10:
+        # 매출이 몇 배로 느는 회사는 %p 차이가 커 보여도 실제로는 같이 는 것(+387% 대 +366% = 1.04배) — 늘어난 뒤 크기로도 10% 넘게 벌어져야 경고(12/23)
+        if v is not None and v - ry >= 10 and ry > -100 and (100 + v) / (100 + ry) >= 1.1:
             w.append(f'{josa(name, "이", "가")} 매출보다 {v - ry:.0f}%p 빨리 늘어남(전년 대비 {name} {fmt_pct(v)}, 매출 {fmt_pct(ry)})')
     return w
 
