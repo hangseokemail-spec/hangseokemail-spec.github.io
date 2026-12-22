@@ -911,6 +911,16 @@ class Ranking(unittest.TestCase):
                 json.dump({'sp500': names[:9], 'sp500_asof': '2026-12-02'}, f)
             self.assertRaises(ValueError, sp500.members, base, more)
 
+    def test_biggest_counts_two_share_classes_once(self):
+        import sp500
+        inside = sp500.members()[0]
+        a, b = sp500.biggest(inside), sp500.biggest(inside, 50)
+        self.assertTrue(b < a <= inside)
+        self.assertTrue(140 < len(a - set(sp500.PAIR)) < 200)            # 외국 회사도 순위에는 세고 명단에서는 뺀다
+        self.assertTrue({'GOOG', 'GOOGL', 'NVDA', 'NEE'} <= a)
+        self.assertIn('ITW', sp500.biggest(inside, 300))                  # 회사 정보 표에 없는 회사도 센다
+        self.assertRaises(ValueError, sp500.biggest, {'NVDA'})
+
     def test_no_board(self):
         import board
         self.assertIsNone(board.load(NOW, '/없는/파일'))
