@@ -134,6 +134,70 @@ def series(facts, tags, unit, pick="first"):
     return out
 
 
+# ---- 판 2(12/22 다5·다6) — 늦게 붙은 태그 거르기와 분할 맞춘 EPS. 공식(판 1)은 1/21까지 그대로, 판 2는 US_STOCK.next.json에만
+LATE_DAYS = 45
+
+
+def series_cands(facts, tags, unit, adj=None):
+    """태그를 고르기 전에 후보를 모두 남긴다: {분기말: [(값, 공시일, 태그 순위)]}. adj(값, 공시일)를 주면 태그 값마다 먼저 맞춘 뒤 4분기를 뺀다."""
+    g = facts.get("facts", {}).get("us-gaap", {})
+    out = {}
+    for rank, tag in enumerate(tags):
+        arr = g.get(tag, {}).get("units", {}).get(unit) or []
+        if adj:
+            arr = [{**x, "val": adj(x["val"], x["filed"])} for x in arr if x.get("val") is not None and x.get("filed")]
+        for e, (v, f) in tag_series(arr).items():
+            out.setdefault(e, []).append((v, f, rank))
+    return out
+
+
+def pick_early(cands):
+    """네 항목 후보 → 분기마다 가장 이른 공시일 + 45일 안 후보에서만 고른다(매출은 가장 큰 값, 나머지는 태그 순위).
+    나중에 다른 태그가 붙어도 지난 분기의 값·공시일이 바뀌지 않는다."""
+    first = {}
+    for c in cands:
+        for e, xs in c.items():
+            first[e] = min([first.get(e, "9999-99-99")] + [x[1] for x in xs])
+    out = []
+    for i, c in enumerate(cands):
+        d = {}
+        for e, xs in c.items():
+            ok = [x for x in xs if days(first[e], x[1]) <= LATE_DAYS and (i or x[0] > 0)]
+            if ok:
+                b = max(ok, key=lambda x: x[0]) if i == 0 else min(ok, key=lambda x: x[2])
+                d[e] = b[:2]
+        out.append(d)
+    return out
+
+
+def true_splits(sp):
+    """분할·병합만(분사 보정 배수 1.324 같은 것은 주당순이익과 무관해 뺌) — 배수 또는 역수가 1.2 이상이고 분모 4 이하 분수."""
+    ok = lambda k: k >= 1.2 and any(abs(k * d - round(k * d)) < 0.0021 for d in (1, 2, 3, 4))   # noqa: E731
+    return [(d, k) for d, k in sp or [] if ok(k) or ok(1 / k)]
+
+
+def split_adj(sp):
+    """공시된 EPS를 지금 주식 수 기준으로: 공시일 뒤에 효력 난 분할 배수로 나눈다(공시는 그날까지의 분할을 이미 반영)."""
+    def f(v, filed):
+        for d, k in sp:
+            if d > filed:
+                v = v / k
+        return v
+    return f
+
+
+def eps_check(rows):
+    """eps_adj 거르기: 순이익 ÷ eps_adj = 주식 수가 앞뒤 두 해 중앙값의 0.6~1.67배 밖이거나 부호가 다르면 비운다(분할 반영이 어긋난 공시·우선주 등)."""
+    sh = [r[4] / r[NCOL] if r[4] and r[NCOL] and abs(r[NCOL]) >= 0.005 else None for r in rows]
+    for i, r in enumerate(rows):
+        if r[NCOL] is None or r[4] is None:
+            continue
+        near = sorted(x for x in sh[max(0, i - 8):i + 9] if x and x > 0)
+        if (sh[i] is not None and sh[i] <= 0) or (len(near) >= 5 and sh[i] is not None and not 0.6 <= sh[i] / near[len(near) // 2] <= 1.67):
+            r[NCOL] = None
+    return rows
+
+
 def ytd_series(arr):
     """현금흐름처럼 10-Q에 '회계연도 시작부터 누적'으로 나오는 값 → 분기 값(처음 공시 값).
     같은 시작일의 누적값을 끝나는 날 순으로 놓고 앞 값을 뺀다(1분기=3개월 누적, 4분기=연간−9개월). 3개월 값이 따로 있으면 그것을 쓴다."""
@@ -210,8 +274,18 @@ def near_end(col, e, tol=7):
     return best[1] if best else None
 
 
-def parse(facts):
-    cols = [series(facts, REV_TAGS, "USD", "max"), series(facts, OI_TAGS, "USD"), series(facts, NI_TAGS, "USD"), series(facts, EPS_TAGS, "USD/shares")]
+def parse(facts, sp=None):
+    """sp(분할 목록)를 주면 판 2: 늦은 태그 거르기 + 14번째 칸 eps_adj."""
+    adjd = {}
+    if sp is not None:
+        cols = pick_early([series_cands(facts, REV_TAGS, "USD"), series_cands(facts, OI_TAGS, "USD"), series_cands(facts, NI_TAGS, "USD"), series_cands(facts, EPS_TAGS, "USD/shares")])
+        ac = series_cands(facts, EPS_TAGS, "USD/shares", split_adj(sp))
+        for e, (v, f) in cols[3].items():   # 고른 EPS와 같은 태그·공시일의 맞춘 값
+            same = [x for x in ac.get(e, []) if x[1] == f]
+            if same:
+                adjd[e] = min(same, key=lambda x: x[2])[0]
+    else:
+        cols = [series(facts, REV_TAGS, "USD", "max"), series(facts, OI_TAGS, "USD"), series(facts, NI_TAGS, "USD"), series(facts, EPS_TAGS, "USD/shares")]
     gp = series(facts, GP_TAGS, "USD")
     cogs = series(facts, COGS_TAGS, "USD")
     extra = [series_by(facts, CFO_TAGS, ytd_series), series_by(facts, CAPEX_TAGS, ytd_series),
@@ -234,7 +308,63 @@ def parse(facts):
             g = (vals[0][0] - cogs[e][0], filed)
         ex = [ok(near_end(c, e)) for c in extra]
         rows.append([d2i(e), d2i(filed), num(vals[0]), num(vals[1]), num(vals[2]), num(vals[3], True), num(g)] + [num(v) for v in ex])
+        if sp is not None:
+            rows[-1].append(round(adjd[e], 6) if e in adjd else None)
+    if sp is not None:
+        eps_check(rows)
     return [r for r in rows if r[0] >= 20070101]
+
+
+def yahoo_splits(t):
+    """야후 분할 기록 → [(효력일, 배수)]. 못 받으면 None(판 2는 그 종목을 만들지 않음 — 분할 없음과 섞지 않게)."""
+    for i in range(3):
+        try:
+            url = f"https://query{2 - i % 2}.finance.yahoo.com/v8/finance/chart/{t}?period1=1104537600&period2={int(time.time())}&interval=3mo&events=split"
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r:
+                res = json.loads(r.read())["chart"]["result"][0]
+            ev = ((res.get("events") or {}).get("splits") or {}).values()
+            return sorted((dt.datetime.fromtimestamp(int(v["date"]), dt.UTC).date().isoformat(), v["numerator"] / v["denominator"]) for v in ev if v.get("denominator"))
+        except Exception:  # noqa: BLE001
+            time.sleep(2 * (i + 1))
+    return None
+
+
+NEXT = os.path.join(FUND, "US_STOCK.next.json")
+
+
+def run_next(only=None):
+    """판 2를 US_STOCK.next.json에 통째로 만든다(공식 파일·meta.json은 안 건드림). 종목마다 처음부터 다시 만들어 옛·새 규칙이 섞이지 않는다."""
+    from concurrent.futures import ThreadPoolExecutor
+    ciks = json.load(open(os.path.join(FUND, "sec_cik.json")))
+    cur = json.load(open(os.path.join(FUND, "US_STOCK.json")))
+    db = json.load(open(NEXT)) if os.path.exists(NEXT) else {"t": {}}
+    today = dt.date.today().isoformat()
+    todo = [t for t in cur["t"] if ciks.get(t) and (t in only if only else True)]
+
+    def one(t):
+        sp = yahoo_splits(t)
+        if sp is None:
+            return t, None, "분할 기록 못 받음"
+        rows = []
+        for c in [ciks[t]] + PRED.get(t, []):
+            facts = get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{c:010d}.json")
+            time.sleep(0.4)   # 네 줄 × 0.4초 = 초당 10회 아래(SEC 한도)
+            if facts:
+                rows = merge_first(rows, parse(facts, true_splits(sp)))
+            elif c == ciks[t]:
+                return t, None, "SEC 못 받음"
+        return t, {"cik": ciks[t], "at": today, "sp": [list(x) for x in true_splits(sp)], "q": rows}, None
+    bad = []
+    with ThreadPoolExecutor(4) as ex:
+        for t, v, err in ex.map(one, todo):
+            if v and v["q"]:
+                db["t"][t] = v
+            else:
+                bad.append(f"{t}({err or '분기 없음'})")
+    db.update({"updated": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "src": cur.get("src"), "scheme": 2, "eps_adj_asof": today, "fields": FIELDS + ["eps_adj"]})
+    with open(NEXT, "w") as f:
+        json.dump(db, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"판 2: {len(todo) - len(bad)}종목 만듦 · 못 만듦 {len(bad)} {bad[:8]}")
 
 
 def pad(r):
@@ -244,6 +374,7 @@ def pad(r):
 def merge_first(a, b):
     """두 회사(CIK) 기록 합치기: 같은 분기면 먼저 공시된 쪽, 빈 칸은 다른 쪽으로 채움."""
     by = {r[0]: pad(r[:]) for r in a}
+    n = max([NCOL] + [len(r) for r in a + b])   # 판 2는 eps_adj까지 한 칸 더
     for r in b:
         r = pad(r[:])
         o = by.get(r[0])
@@ -251,7 +382,7 @@ def merge_first(a, b):
             by[r[0]] = r
             continue
         first, other = (o, r) if o[1] <= r[1] else (r, o)
-        for i in range(2, NCOL):
+        for i in range(2, n):
             if first[i] is None:
                 first[i] = other[i]
         by[r[0]] = first
@@ -687,11 +818,14 @@ def main():
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--scheme2", action="store_true", help="판 2를 US_STOCK.next.json에(12/22 다5·6, 1/22에 공식으로)")
     ap.add_argument("--us-only", action="store_true")
     ap.add_argument("--kr-only", action="store_true")
     ap.add_argument("--max-calls", type=int, default=15000, help="OpenDART 이번 실행 최대 호출(하루 2만 회 한도)")
     ap.add_argument("--max-minutes", type=int, default=200)
     a = ap.parse_args()
+    if a.scheme2:
+        return run_next(a.only)
     if a.kr_probe:
         return probe_kr(a.kr_probe)
     if a.kr_meta:
