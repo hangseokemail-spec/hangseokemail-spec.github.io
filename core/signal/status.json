@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T09:19:05+09:00",
+ "updated": "2026-12-22T09:20:10+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261221-2325-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T23:27:24+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtYFSjS2i721bZ6TME"
-  },
   "core/signal/workroom/inbox/20261221-2325-b-가림.md": {
    "app": "workroom",
    "status": "next-regular",
@@ -425,6 +419,12 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-22T09:19:05+09:00"
+  },
+  "core/b/inbox/20261222-0919-수신기판정-0607.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-22T09:20:10+09:00",
+   "note": "A 일감 — 「계정 A 업무 이어받기」로 넘김"
   }
  }
 }
