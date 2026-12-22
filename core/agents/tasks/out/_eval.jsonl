@@ -776,3 +776,4 @@
 {"at": "2026-12-22T21:11:59+09:00", "id": "20261222-gem-brieftone-diff3", "who": "gemini", "route": "gpt(agy 제미나이 주간 12% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)", "model": "codex:gpt-6.3-astra", "sec": 143, "tokens": null, "kind": null, "title": "브리프 말투 윤문 검토 diff3"}
 {"at": "2026-12-22T21:13:28+09:00", "id": "20261222-gem-brieftone-read", "who": "gemini", "route": "gpt(agy 제미나이 주간 12% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)", "model": "codex:gpt-6.3-astra", "sec": 81, "tokens": null, "kind": null, "title": "브리프 말투 윤문 검토 read"}
 {"at": "2026-12-22T21:34:28+09:00", "id": "20261222-gpt-alert-gate-8c68", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 91, "tokens": null, "kind": "final", "title": "매수·매도 알림 문 — 줄인 차이 마지막 검토(8c689064e)"}
+{"at": "2026-12-22T21:45:20+09:00", "id": "20261222-gpt-alert-gate-5fd7", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 51, "tokens": null, "kind": "final", "title": "매수·매도 알림 문 — 마지막 검토(5fd7beafd)"}
