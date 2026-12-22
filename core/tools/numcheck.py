@@ -217,9 +217,9 @@ def letter(res, path, held=(), stopped=False):
     old = [p for p in glob.glob(os.path.join(HQ_IN, f'{d:%Y%m%d}-*-numcheck-{res["app"]}.md'))]
     p = old[0] if old else os.path.join(HQ_IN, f'{d:%Y%m%d-%H%M}-numcheck-{res["app"]}.md')
     lines = [f'# 숫자 대조 어긋남 — {res["app"]} {res["asof"]}', '',
-             f'- 보낸 곳: 서버 numcheck', '- 받는 곳: hq', '- 급함: 즉시', '- 종류: 경보',
+             f'- 보낸 곳: 서버 numcheck', '- 받는 곳: hq', '- 급함: 즉시', '- 종류: 경보',   # '처리:'로 쓰면 신호선이 '이미 처리된 편지'로 읽어 아무도 안 깨운다
              f'- 판: {path}',
-             f'- 처리: ' + ('발행 멈춤' if stopped else f'그 칸만 \'{HOLD}\'로 바꿔 발행({len(held)}칸)' if held else '기록만'),
+             f'- 조치: ' + ('발행 멈춤' if stopped else f'그 칸만 \'{HOLD}\'로 바꿔 발행({len(held)}칸)' if held else '기록만'),
              f'- 할 일: 아래 칸의 원천(풀 계열)을 확인하고, 풀이 맞으면 `lock.py --revise`로 다시 잠가 \'{HOLD}\'를 푼다. 풀이 틀렸으면 그 수집 작업을 고친다.', '',
              '| 칸 | 토큰 | 판 값(기준일) | 풀 값(기준일) | 판정 | 까닭 |', '|---|---|---|---|---|---|']
     for r in bad[:40]:
