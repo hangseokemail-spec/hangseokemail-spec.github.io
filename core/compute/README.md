@@ -54,7 +54,7 @@
 
 ## 쓰는 법 (일감을 쓰는 모든 쪽)
 1. 지시를 받으면 일을 종류로 쪼갠다(위 표). 석스님이 기획을 정했으면 지시에 `- lead: 아스트라`처럼 적는다.
-2. `python3 core/compute/pick.py pick 코드 --lead <있으면> --oid <지시 번호> --log` → 나온 `- 배정: …` 줄을 일감(req `note`·B 일감 본문)에 그대로 붙이고, `route`대로 보낸다(req `to`·`model`, B 일감, `실행: API`, 지메일 지휘).
+2. `python3 core/compute/pick.py pick 코드 --lead <있으면> --oid <지시 번호> --log` → 나온 `- 배정: …` 줄을 일감에 그대로 붙이고 보낸다 — GPT·제미나이는 CLI(스킬 seoks-cli-agents, 12/20 10:54 석스님 "무조건 cli"), 그 밖은 `route`대로(B 일감, `실행: API`, 지메일 지휘).
 3. 기존 길은 그대로다 — `claim.py`(선점)·`owner.py`(주인)·`routing.py`(job 배치표·alt 1/3)·`compute.py`(계기판)는 바뀌지 않았다. pick.py는 **누구에게 보낼지**만 정하고 이유를 남긴다. job 배치표가 있는 반복 일은 배치표가 먼저.
 4. 결과를 받으면 `agent_eval.jsonl`에 점수 — 3점 아래면 작업실이 '검수 미달'로 빨갛게 띄우고 편지가 간다.
 
