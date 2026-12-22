@@ -1329,10 +1329,11 @@
     /* ① 한눈에: 기간별 섹터 막대(가운데 0, 오른쪽 빨강 오름 · 왼쪽 파랑 내림) */
     const byPer = secs.filter((x) => x[SEC_PER] != null).sort((p, q) => q[SEC_PER] - p[SEC_PER]);
     const maxAbs = Math.max(0.5, ...byPer.map((x) => Math.abs(x[SEC_PER])), spy && spy[SEC_PER] != null ? Math.abs(spy[SEC_PER]) : 0);
+    const all = byPer.map((x) => x[SEC_PER]).concat(spy && spy[SEC_PER] != null ? spy[SEC_PER] : []), hiV = Math.max(0, ...all), loV = Math.max(0, -Math.min(0, ...all)), span = Math.max(maxAbs, hiV + loV), z0 = loV + hiV ? loV / span * 100 : 50; // 0의 자리는 오르내린 폭대로(빈 반쪽을 남기지 않음, 12/23)
     const best = byPer[0], worst = byPer[byPer.length - 1];
-    const bar = (x, cls = '') => { const v = x[SEC_PER], w = Math.abs(v) / maxAbs * 50;
+    const bar = (x, cls = '') => { const v = x[SEC_PER], w = Math.abs(v) / span * 100;
       return `<div class="sb-row ${cls}"><span class="sb-nm">${esc(x.s)}<em>${esc(x.etf)}</em></span>
-        <span class="sb-track"><i class="sb-mid"></i><i class="sb-bar ${v >= 0 ? 'up' : 'dn'}" style="${v >= 0 ? `left:50%;width:${w}%` : `left:${50 - w}%;width:${w}%`}"></i></span>
+        <span class="sb-track"><i class="sb-mid" style="left:${z0}%"></i><i class="sb-bar ${v >= 0 ? 'up' : 'dn'}" style="${v >= 0 ? `left:${z0}%;width:${w}%` : `left:${z0 - w}%;width:${w}%`}"></i></span>
         <b class="sb-v ${v >= 0 ? 'up' : 'dn'}">${sgn(v)}</b></div>`; };
     const spyV = spy && spy[SEC_PER];
     const ahead = byPer.filter((x) => spyV != null && x[SEC_PER] > spyV).length;
