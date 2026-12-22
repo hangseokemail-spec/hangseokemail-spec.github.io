@@ -266,7 +266,7 @@ def cum_rows(rows):
     return out
 
 
-def period_table(rows, today):
+def period_table(rows, today, us_days=None):
     """[(날짜, r)] → {기간: 누적 %} (이력이 기간보다 짧으면 있는 만큼 + short 표시)."""
     out = {}
     for key, n in PERIODS:
@@ -275,7 +275,9 @@ def period_table(rows, today):
         elif key == 'all' or n is None:
             sel = [r for d, r in rows]
         else:
-            sel = [r for d, r in rows][-n:]
+            # 12/22 다1 — 줄 수가 아니라 미국 거래일 날짜로 자른다: 한국만 연 날이 모아보기에 줄로 남아 '1달'이 SPY와 다른 구간이 되던 것
+            d0 = us_days[-n] if us_days and len(us_days) >= n else ''
+            sel = [r for d, r in rows if d >= d0] if us_days else [r for d, r in rows][-n:]
         c = 1.0
         for r in sel:
             c *= 1 + r
@@ -805,7 +807,7 @@ def run(L, hub, dry=False, fetch=True, today=None):
         for r in cum_rows(rows):
             daily.append({**r, 'scope': scope, **({'late': True} if scope == 'all' and r['date'] in late else {})})
     daily.sort(key=lambda r: (r['date'], r['scope']))
-    table = {scope: period_table(rows, today) for scope, rows in series.items()}
+    table = {scope: period_table(rows, today, us_days) for scope, rows in series.items()}
     me = month_pct(series.get('all') or [], today)
     sp = month_pct(series.get('SPY') or [], today)
     pk = month_pct(series.get('picks') or [], today)

@@ -59,6 +59,12 @@ def test_one_market_closed():
     assert abs(dict(r3['kr'])[D[2]] - 0.1) < 1e-9
 
 
+def test_period_same_window():
+    us = [f'2026-12-{d:02d}' for d in (7, 8, 9, 10, 11, 14)]
+    rows = [(d, 0.0) for d in us[:1]] + [('2026-12-08', 0.1)] + [(d, 0.0) for d in us[2:]] + [('2026-12-12', 0.0)]   # 한국만 연 날 한 줄 더
+    assert P.period_table(sorted(rows), '2026-12-14', us)['1w'] == {'pct': 10.0, 'days': 6, 'short': False}   # 12/8부터 — 줄 수로 자르면 0%
+
+
 def test_trade_day_after_close():
     us = DAYS
     assert P.trade_day('2026-12-10T18:05+09:00', us) == '2026-12-10'   # 한국 저녁 → 그날 밤 미국장 종가
