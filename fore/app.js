@@ -19,7 +19,7 @@ const cell = i => i ? `<span class="pc">${pct(i.p)}<u><i style="width:${i.p * 10
 /* ── 지금 ── */
 function vNow() {
   const top = k => (I.themes?.[k] || []).map(t => `<li><a class="row ${k}" href="#sector" style="text-decoration:none"><b>${esc(t.name)}</b></a></li>`).join('');
-  main.innerHTML = `<div class="now"><section class="hero"><h1>${esc(I.headline)}</h1><p class="lead">${esc(I.lead)}</p>${three()}<h2>지금 준비할 것<small>급한 순서</small></h2><ol class="todo">${(I.actions || []).map(a =>
+  main.innerHTML = `<div class="now"><section class="hero"><h1>${esc(I.headline)}</h1><p class="lead">${esc(I.lead)}</p>${three()}<h2>지금 준비할 것<small>급한 순서</small></h2><ol class="todo">${[...(I.actions || [])].sort((a, b) => a.due < b.due ? -1 : 1).map(a =>
     `<li><button data-q="${esc(a.q)}"><b>${esc(a.do)}</b><small>${esc(a.when)}</small><span class="n">${esc(a.by || short(a.due) + '까지')}</span></button></li>`).join('')}</ol></section>
   <section class="view"><div class="chart"><div class="head"><h2>S&amp;P 500 예상 범위</h2><span class="sub">과거대로라면 짙은 띠 안에 절반, 옅은 띠 안에 열에 아홉. 점선은 가운데 값</span></div><div class="plot" id="plot"></div></div>
   <div><div class="head" style="margin-bottom:8px"><h2 style="font-size:17px">6개월 시나리오</h2></div>${bar()}</div>
@@ -81,7 +81,7 @@ function detail(x) {
   const way = r.how || (r.b ? '배당을 넣은 수익률을 기한의 종가로 견줌' : r.kind.startsWith('touch') ? '기한까지 하루라도 종가가 닿으면 맞음' : '기한 날의 종가로 가름');
   const base = i.base != null ? `아무 때나 물으면 ${pct(i.base)}` : i.by.market != null ? `시장은 ${pct(i.by.market)}` : '견줄 과거 빈도 없음';
   return `<aside class="side pick ${x.tone}"><h2>${esc(i.title)}</h2>${x.ev ? '' : `<div class="hs">${HA.map(h => x.by[h] ? `<button data-h="${h}" aria-pressed="${h === S.h}">${HL[h]}</button>` : '').join('')}</div>`}
-  <div class="big"><b>${pct(i.p)}</b><span>${base}<br>중요도 ${Math.round(i.score)}점. 만점은 영향 50, 확률 30, 뜻밖인 정도 20</span></div>
+  <div class="big"><b>${pct(i.p)}</b><span>${base}<br>중요도 ${Math.round(i.score)}점 = ${i.parts.map((x, k) => `${['영향', '확률', '뜻밖'][k]} ${Math.round(x[1])}/${x[2]}`).join(' + ')}</span></div>
   ${i.done ? `<p class="done">${i.done.hit ? '일어남' : '일어나지 않음'} · ${md(i.done.at)}</p>` : ''}
   ${seats(i)}
   <dl><div class="do"><dt>준비할 것</dt><dd>${esc(i.prepare)}</dd></div><div><dt>이렇게 보는 까닭</dt><dd>${esc(i.why)}</dd></div><div><dt>예보를 바꿀 신호</dt><dd>${esc(i.flip)}</dd></div>
@@ -122,7 +122,7 @@ function vCal() {
 /* ── 성적 ── */
 function vScore() {
   const r = D.record, first = I.items.filter(i => !i.done).map(i => i.due).sort()[0], pf = D.proof || {}, w = D.weights, f1 = x => x.toFixed(3);
-  const seat = fam => Object.entries(w[fam] || {}).filter(([k]) => fam !== 'event' || k !== 'climo').sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="m flat"><span class="nf">${esc(D.seats[k]?.label || k)}</span><u><i style="left:0;width:${v * 100}%;background:var(--fan)"></i></u><em>${pct(v)}</em></div>`).join('');
+  const seat = fam => Object.entries(w[fam] || {}).filter(([k]) => fam !== 'event' || k !== 'climo').sort((a, b) => b[1] - a[1]).map(([k, v], j, a) => `<div class="m flat"><span class="nf">${esc(D.seats[k]?.label || k)}</span><u><i style="left:0;width:${v * 100}%;background:var(--fan)"></i></u><em>${whole(a.map(x => x[1]))[j]}%</em></div>`).join('');
   main.innerHTML = `<div class="rec"><section>${r.n ? `<h2>낸 예보의 성적</h2><p class="big"><b>${r.n}</b><span>건 채점<br>${D.history.reduce((a, h) => a + h.n, 0)}건을 냈습니다</span></p>` : `<h2>아직 채점 전입니다</h2>`}
   ${r.n ? `<p>브라이어 점수 ${f1(r.brier)}${r.brier_base != null ? `. 같은 질문에서 과거에 일어난 비율는 ${f1(r.brier_base)}, 이 예보는 ${f1(r.brier_same)}` : ''}. 낮을수록 잘 맞힌 것입니다.</p><ul>${r.last.slice(0, 8).map(x => `<li>${pct(x.p)}로 본 일이 ${x.hit ? '일어남' : '일어나지 않음'}<br><small>${esc(I.items.find(i => i.id === x.id)?.title || x.q)}</small></li>`).join('')}</ul>` : `<p>${D.history.reduce((a, h) => a + h.n, 0)}건을 냈고 첫 채점은 ${md(first)}입니다. 그때까지 잘 맞는다고 말할 근거는 없습니다.</p>`}
   <article><h3>낸 예보는 고치지 않습니다</h3><p>생각이 바뀌면 새 예보를 내고, 옛 예보도 그대로 채점합니다.</p></article><article><h3>견주는 상대는 과거에 실제로 일어난 비율</h3><p>1985년부터 아무 날에나 물었을 때 그 일이 일어난 비율입니다. 이보다 못 맞히면 이 예보는 쓸모가 없습니다.</p></article><article><h3>데스크도 채점받습니다</h3><p>${(() => { const a = (r.seats || []).find(x => x.id === 'avg'); return a ? `여덟 기자의 평균은 ${f1(a.brier)}, 같은 질문에서 데스크는 ${f1(a.mix)}입니다.` : '상대는 여덟 기자의 확률을 그냥 평균 낸 값입니다. 26호 뒤에도 그보다 못하면 데스크의 확률을 버리고 평균을 씁니다.'; })()}</p></article><p class="sub">자료: ${(I.sources || []).map(s => `<a href="${esc(s.url)}">${esc(s.name)}</a>`).join(', ')}</p></section>

@@ -33,28 +33,39 @@ const face = r => `<i aria-hidden="true">${esc(r.name[0])}</i>`;
 
 /* ── 전망 한 편 ──
    왼쪽은 지금까지의 종가, 오른쪽은 기한 날의 값을 네 구간으로 나눈 막대. 막대의 길이가 확률이다. 가는 길은 그리지 않는다. 기한이 지난 호에는 실제로 간 길을 덧그린다. */
+/* 지난 선의 가장 높은 값과 낮은 값을 적는다 */
+const ends = (past, x, Y, f) => [Math.max, Math.min].map((g, k) => { const v = g(...past.map(p => p[1])), i = past.findIndex(p => p[1] === v), X = x(i); return `<text x="${X < 60 ? 0 : X}" y="${Y(v) + (k ? 18 : -8)}" class="lb" text-anchor="${X < 60 ? 'start' : 'middle'}">${f(v)}</text>`; }).join('');
+/* 시장과 견주는 글: 두 갈래 막대와 그동안의 비율 */
+function duel(r) {
+  const el = $('.road'), b = r.versus, W = el.clientWidth, H = el.clientHeight, i0 = b.line.findIndex(x => x[0] === r.asof); if (W < 50 || H < 80 || i0 < 0) return;
+  const past = b.line.slice(Math.max(0, i0 - 90), i0 + 1), real = b.line.slice(i0).filter(x => x[0] <= r.due), X1 = W * .43, w = W - X1 - 14, top = 22, bot = H - 46, mid = top + (bot - top) / 2, e = (bot - top) / 2;
+  const span = Math.max(...past.concat(real).map(p => Math.abs(p[1] - 100)), 5), Y = v => mid - (v - 100) / span * e * .92, x = i => i / (past.length - 1) * X1, n = whole(b.rows.map(q => q.p)), line = a => a.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join('');
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(b.rows.map((q, i) => `${q.name} ${n[i]}%`).join(', '))}">${b.rows.map((q, i) => { const y = top + e * i; return `<g class="${q.tone}" opacity="${b.hit == null || b.hit === i ? 1 : .35}"><rect x="${X1 + 14}" y="${y + 3}" width="${w}" height="${e - 6}" fill="var(--c)" opacity=".1"/><rect x="${X1 + 14}" y="${y + e - 11}" width="${n[i] / 100 * w}" height="8" fill="var(--c)"/><text x="${X1 + 26}" y="${y + e / 2 - 6}" class="pc">${n[i]}%</text><text x="${X1 + 26}" y="${y + e / 2 + 18}" class="nm">${q.name}</text></g>`; }).join('')}
+  <line x1="0" x2="${W}" y1="${mid}" y2="${mid}" class="lv"/><path d="${line(past.map((p, i) => [x(i), Y(p[1])]))}" class="ln"/>${real.length > 1 ? `<path d="${line(real.map(p => [X1 + (new Date(p[0]) - new Date(r.asof)) / (new Date(r.due) - new Date(r.asof)) * (w + 6), Y(p[1])]))}" class="ln re"/>` : ''}<circle cx="${X1}" cy="${mid}" r="6" class="dot"/>${ends(past, x, Y, v => `${v >= 100 ? '+' : ''}${(v - 100).toFixed(0)}%`)}
+  <text x="0" y="${H - 26}" class="lb">${short(past[0][0])}</text><text x="${X1 + 4}" y="${H - 26}" class="lb" text-anchor="end">${short(r.asof)}</text><text x="${W}" y="${H - 26}" class="lb" text-anchor="end">${md(r.due)}</text><text x="0" y="${H - 4}" class="lb">선은 지금과 견준 반도체 나누기 시장</text></svg>`.replace('반도체 나누기', `${esc(b.name.split('가 ')[0].split('이 ')[0])} 나누기`);
+}
 function road(r) {
-  const el = $('.road'), b = r.branch; if (!el || !b) return;
+  const el = $('.road'); if (r.versus) return duel(r); const b = r.branch; if (!el || !b) return;
   const W = el.clientWidth, H = el.clientHeight, i0 = D.spx.findIndex(x => x[0] === r.asof); if (W < 50 || H < 80 || i0 < 0) return;
   const back = { week: 22, month: 45, quarter: 90, year: 190 }[r.kind], past = D.spx.slice(Math.max(0, i0 - back), i0 + 1), real = D.spx.slice(i0).filter(x => x[0] <= r.due);
   const up = b.hi, dn = b.lo, st = b.start, v = past.map(x => x[1]).concat(real.map(x => x[1]), up, dn), min = Math.min(...v), max = Math.max(...v);
-  const X1 = W * .43, X2 = W, top = 4, bot = H - 26, e = (bot - top) / 4;
+  const X1 = W * .43, X2 = W, top = 22, bot = H - 44, e = (bot - top) / 4;
   /* 구간마다 두 줄이 들어갈 높이를 먼저 주고, 종가의 선은 그 높이에 맞춰 잇는다 */
   const at = [[Math.max(max, up * 1.0001), top], [up, top + e], [st, top + 2 * e], [dn, top + 3 * e], [Math.min(min, dn * .9999), bot]];
   const Y = p => { for (let i = 0; i < 4; i++) { const [p1, y1] = at[i], [p2, y2] = at[i + 1]; if (p >= p2 || i === 3) return y1 + (p1 - p) / (p1 - p2 || 1) * (y2 - y1); } }, x = i => i / (past.length - 1) * X1;
-  const n = whole(b.rows.map(q => q.p)), mx = Math.max(...n), says = [`${num(up)} 위`, `${num(up)}까지`, `${num(dn)}까지`, `${num(dn)} 아래`], line = a => a.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join('');
+  const n = whole(b.rows.map(q => q.p)), says = [`${num(up)} 위`, `${num(up)}까지`, `${num(dn)}까지`, `${num(dn)} 아래`], line = a => a.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join('');
   el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(b.rows.map((q, i) => `${says[i]} ${n[i]}%`).join(', '))}">
-  ${b.rows.map((q, i) => { const y = top + e * i; return `<g class="${q.tone}" opacity="${b.hit == null || b.hit === i ? 1 : .35}"><rect x="${X1 + 14}" y="${y + 3}" width="${X2 - X1 - 14}" height="${e - 6}" fill="var(--c)" opacity=".1"/><rect x="${X1 + 14}" y="${y + e - 11}" width="${Math.max(3, n[i] / mx * (X2 - X1 - 14))}" height="8" fill="var(--c)" opacity="${i % 3 ? .6 : 1}"/><text x="${X1 + 26}" y="${y + e / 2 + 4}" class="pc">${n[i]}%</text><text x="${X1 + 88}" y="${y + e / 2 - 8}" class="nm">${q.name}</text><text x="${X1 + 88}" y="${y + e / 2 + 11}" class="lb">${says[i]}</text></g>`; }).join('')}
+  ${b.rows.map((q, i) => { const y = top + e * i; return `<g class="${q.tone}" opacity="${b.hit == null || b.hit === i ? 1 : .35}"><rect x="${X1 + 14}" y="${y + 3}" width="${X2 - X1 - 14}" height="${e - 6}" fill="var(--c)" opacity=".1"/><rect x="${X1 + 14}" y="${y + e - 11}" width="${Math.max(3, n[i] / 100 * (X2 - X1 - 14))}" height="8" fill="var(--c)" opacity="${i % 3 ? .6 : 1}"/><text x="${X1 + 26}" y="${y + e / 2 + 4}" class="pc">${n[i]}%</text><text x="${X1 + 88}" y="${y + e / 2 - 8}" class="nm">${q.name}</text><text x="${X1 + 88}" y="${y + e / 2 + 11}" class="lb">${says[i]}</text></g>`; }).join('')}
   <line x1="0" x2="${X2}" y1="${Y(st)}" y2="${Y(st)}" class="lv"/><path d="${line(past.map((p, i) => [x(i), Y(p[1])]))}" class="ln"/>
   ${real.length > 1 ? `<path d="${line(real.map(p => [X1 + (new Date(p[0]) - new Date(r.asof)) / (new Date(r.due) - new Date(r.asof)) * (X2 - X1 - 8), Y(p[1])]))}" class="ln re"/>` : ''}<circle cx="${X1}" cy="${Y(st)}" r="6" class="dot"/>
-  <text x="0" y="${H - 4}" class="lb">${short(past[0][0])}</text><text x="${X1 + 4}" y="${H - 4}" class="lb" text-anchor="end">${short(r.asof)}</text><text x="${X2}" y="${H - 4}" class="lb" text-anchor="end">${r.kind === 'year' ? `${r.due.slice(0, 4)}년 말` : md(r.due)}</text></svg>`;
+  ${ends(past, x, Y, num)}<text x="0" y="${H - 4}" class="lb">${short(past[0][0])}</text><text x="${X1 + 4}" y="${H - 4}" class="lb" text-anchor="end">${short(r.asof)}</text><text x="${X2}" y="${H - 4}" class="lb" text-anchor="end">${r.kind === 'year' ? `${r.due.slice(0, 4)}년 말` : md(r.due)}</text></svg>`;
 }
 function vRep(kind, asof) {
   const L = D.reports.filter(r => r.kind === kind), r = L.find(x => x.asof === asof) || L[0];
   if (!r) { main.innerHTML = '<p class="load">아직 나온 글이 없습니다.</p>'; return; }
   const w = who[r.lead], a = who[r.against?.by], prev = L[L.indexOf(r) + 1];
   main.innerHTML = `<article class="rep"><section class="top"><p class="when">${KIND[kind]} ${r.no}호. ${md(r.from)}부터 ${kind === 'year' ? ymd(r.due) : md(r.due)}까지</p><h1>${esc(r.title)}</h1><p class="line">${esc(r.line)}</p>
-  <figure class="fig"><figcaption>${r.kind === 'year' ? ymd(r.due) : md(r.due)} S&amp;P 500은 어디쯤일까. 지금 ${num(r.branch?.start || 0)}${r.branch?.end ? `. 실제 ${num(r.branch.end)}` : ''}</figcaption><div class="road"></div></figure>
+  <figure class="fig"><figcaption>최종 예보. ${r.kind === 'year' ? ymd(r.due) : md(r.due)}${r.versus ? '까지 누가 더 벌까' : ` S&amp;P 500, 지금은 ${num(r.branch?.start || 0)}${r.branch?.end ? `. 실제 ${num(r.branch.end)}` : ''}`}</figcaption><div class="road"></div></figure>
   <button class="by" data-w="${esc(r.lead)}">${face(w)}<span><b>${esc(w.name)} 기자</b><small>${esc(w.seat)} 담당. ${esc(w.line)}</small></span></button></section>
   <section class="read one"><div class="cols" id="main1"><div class="txt">${r.body.map(p => `<p>${esc(p)}</p>`).join('')}</div><div class="aid">
   ${list('준비할 것', r.prepare?.map(esc))}${a ? `<section class="vs"><h3>${esc(a.name)} 기자의 반대 의견</h3><p>${esc(r.against.text)}</p></section>` : ''}

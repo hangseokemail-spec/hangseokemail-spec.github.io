@@ -172,7 +172,7 @@ def desk_prompt(asof, press, kinds, qs, extra_ask=''):
 {json.dumps(A, ensure_ascii=False)}
 {extra_ask}
 ## 답의 모양 (JSON 하나만)
-{{"reports": [{{"kind": "{kinds[0]}", "lead": "기자 이름", "title": "", "line": "한 줄 결론(60자 안)", "body": ["문단"], "prepare": [""], "careful": [""], "watch": [{{"d": "", "what": ""}}], "wrong_if": "", "against": {{"by": "기자 이름", "text": "반대 의견 두세 문장"}}, "why_lead": "이 기자를 고른 까닭 한두 문장", "sources": [{{"name": "", "url": ""}}]}}],
+{{"reports": [{{"kind": "{kinds[0]}", "about": "글의 결론이 S&P 500이 아니라 시장과 견주는 물음이면 그 이름(보기 semi_rel), 아니면 빈칸", "lead": "기자 이름", "title": "", "line": "한 줄 결론(60자 안)", "body": ["문단"], "prepare": [""], "careful": [""], "watch": [{{"d": "", "what": ""}}], "wrong_if": "", "against": {{"by": "기자 이름", "text": "반대 의견 두세 문장"}}, "why_lead": "이 기자를 고른 까닭 한두 문장", "sources": [{{"name": "", "url": ""}}]}}],
  "p": {{"spx_up.1w": {{"p": 0.5, "lead": "기자 이름", "why": "믿은 까닭 한 문장"}}}},
  "word": "데스크의 말. 이번 호에서 기자들이 가장 크게 갈린 곳과 무엇을 골랐는지 세 문장"}}"""
 

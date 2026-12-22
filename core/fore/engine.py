@@ -466,6 +466,16 @@ def build(w, today):
     return d
 
 
+def versus(iss, x, done, w):
+    """시장과 견주는 글의 그림. 두 갈래(시장보다 더 범, 덜 범)와 그동안의 비율(기준일 = 100)."""
+    it = next((i for i in iss['items'] if i['q'] == x['about'] and i['h'] == x['h'] and i['resolve'].get('b')), None)
+    if not it:
+        return None
+    a, b = it['resolve']['s'], it['resolve']['b']; k = int(np.searchsorted(w.d, np.datetime64(iss['asof']), side='right')) - 1; y = w.px[a] / w.px[b]; y = y / y[k] * 100; r = done.get(it['id'])
+    return {'name': it['short'], 'start': 100, 'rows': [{'name': '시장보다 더 범', 'p': it['p'], 'tone': 'good'}, {'name': '시장보다 덜 범', 'p': round(1 - it['p'], 3), 'tone': 'bad'}], 'hit': None if not r else 0 if r['hit'] else 1,
+            'line': [[str(d), round(float(v), 2)] for d, v in zip(w.d[max(0, k - 190):], y[max(0, k - 190):]) if not np.isnan(v)]}
+
+
 def branches(iss, h, done):
     """그 기한의 S&P 500 네 갈래. 오름·크게 오름·크게 내림 예보에서 바로 나오므로 더하면 100%다."""
     it = {i['q']: i for i in iss['items'] if i['h'] == h}
@@ -488,7 +498,7 @@ def paper(I, done, today, w):
     for i in J:
         for x in i['reports']:
             wins.setdefault(x['lead'], []).append(x['kind']); mine = [t for t in i['items'] if t['h'] == x['h']]
-            reps.append({**x, 'asof': i['asof'], 'branch': branches(i, x['h'], done), 'items': [{k: t.get(k) for k in ('id', 'short', 'title', 'p', 'base', 'tone', 'due')} | {'hit': done[t['id']]['hit'] if t['id'] in done else None} for t in mine if t['q'] not in ('spx_up', 'spx_big_up', 'spx_big_dn')][:9]})
+            reps.append({**x, 'asof': i['asof'], 'branch': branches(i, x['h'], done), 'versus': versus(i, x, done, w) if x.get('about') else None, 'items': [{k: t.get(k) for k in ('id', 'short', 'title', 'p', 'base', 'tone', 'due')} | {'hit': done[t['id']]['hit'] if t['id'] in done else None} for t in mine if t['q'] not in ('spx_up', 'spx_big_up', 'spx_big_dn')][:9]})
         press = {r: {k: v for k, v in a.items() if k in ('calls', 'odd', 'articles', 'model', 'p', 'note', 'errors')} for r, a in desk.filed(i['asof']).items()}; path = os.path.join(out, 'issue', i['asof'] + '.json')
         q = {t['id'].split('/')[1]: {'short': t['short'], 'title': t['title'], 'h': t['h'], 'p': t['p'], 'base': t.get('base'), 'avg': t['by'].get('avg'), 'desk': t.get('desk')} for t in i['items']}
         if not os.path.exists(path):
