@@ -118,7 +118,7 @@
     const P = m.querySelector('.hx-panel'); P.innerHTML = html; P.scrollTop = 0; P.setAttribute('aria-label', label);
     P.querySelectorAll('.hx-x').forEach(b => b.onclick = close); m.classList.add('on'); document.documentElement.classList.add('hx-lock'); dress(P); P.focus({preventScroll: true}); return P;
   }
-  const nav = (c, all, step) => `<div class="hx-nav">${step ? `<button type="button" class="hx-pv" aria-label="앞 소식">‹</button><span>${esc(c.h.rank || c.i + 1)} / ${all}</span><button type="button" class="hx-nx" aria-label="다음 소식">›</button>` : ''}<button type="button" class="hx-x" aria-label="닫기">×</button></div>`;
+  const nav = (c, all, step) => `<div class="hx-nav">${step ? `<button type="button" class="hx-pv" aria-label="앞 소식">‹</button><span>${esc(c.h.rank || c.i + 1)} / ${all}</span><button type="button" class="hx-nx" aria-label="다음 소식">›</button>` : ''}<button type="button" class="hx-x">닫기</button></div>`;
   function wire(root, c, refs) {
     root.querySelectorAll('[data-full]').forEach(b => b.onclick = () => { ST.mode = 'full'; const P = modal(nav(c, 0) + fullHtml(c, ST.N), '기사 전문'); P.querySelectorAll('[data-s]').forEach(t => t.onclick = () => { P.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', String(x === t))); P.querySelectorAll('[data-x]').forEach(x => x.classList.toggle('on', x.dataset.x === t.dataset.s)); fitPanel(P); }); fitPanel(P); setTimeout(() => fitPanel(P), 250); });
     root.querySelectorAll('.hx-ref').forEach(b => b.onclick = ev => { ev.stopPropagation(); ST.mode = 'ref'; modal(nav(c, 0) + srcHtml(c.h, refs[+b.dataset.r] || {}, ST.N), '원문과 출처'); });

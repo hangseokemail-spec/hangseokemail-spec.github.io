@@ -132,17 +132,20 @@ function mainChart(px, G, EV, pick) {
     g += L(0, yb, W, yb, '#9aa7ae', 1) + L(nx, 0, nx, yb, C.ink, 1);
     // 답이 바뀌는 선은 지난 흐름 위로도 끝까지 그어 어디쯤이었는지 보인다
     const gate = (q, c, top) => { if (!q) return; const y = Y(q.p), r = (q.p / close - 1) * 100; g += L(GL, y, nx, y, c, 1.4, 'stroke-dasharray="6 5"') + L(nx, y, W, y, c, 2.6);
-      const t1 = q.a ? `${q.h}. ${q.a}` : q.h, t2 = `${n0(q.p)} ${q.n}, ${sg(r)}`, s1 = sm ? 14.5 : 18, bg = c === C.up ? (top ? '#fbecea' : 1) : top ? 1 : '#e9effb', a = top ? [y - 34, y - 12] : [y + 25, y + 47];
-      if (sm && q.a) { g += T(W - 8, a[0] - (top ? 18 : 0), q.h, {a: 'end', s: s1, w: 800, f: c}) + T(W - 8, a[0] + (top ? 0 : 18), q.a, {a: 'end', s: 14, w: 700, f: c}) + T(W - 8, a[1] + (top ? 0 : 18), `${n0(q.p)}, ${sg(r)}`, {a: 'end', s: 14, f: c}); return; }
+      const t1 = q.a ? `${q.h}. ${q.a}` : q.h, t2 = `${n0(q.p)} ${q.n}`, s1 = sm ? 14.5 : 18, bg = c === C.up ? (top ? '#fbecea' : 1) : top ? 1 : '#e9effb', a = top ? [y - 34, y - 12] : [y + 25, y + 47];
+      // 지금 값에서 그 선까지 남은 거리: 점에서 선까지 굵은 막대와 값
+      if (Math.abs(y - ny) > 12) g += L(nx, ny, nx, y, c, 5, 'stroke-opacity=".85"'); g += T(nx + 12, top ? y - 12 : y + 25, sg(r), {s: sm ? 15 : 18, w: 820, f: c, h: bg});
+      if (sm && q.a) { g += T(W - 8, a[0] - (top ? 18 : 0), q.h, {a: 'end', s: s1, w: 800, f: c}) + T(W - 8, a[0] + (top ? 0 : 18), q.a, {a: 'end', s: 14, w: 700, f: c}) + T(W - 8, a[1] + (top ? 0 : 18), n0(q.p), {a: 'end', s: 14, f: c}); return; }
       g += T(W - 12, a[0], t1, {a: 'end', s: s1, w: 800, f: c, h: bg}) + T(W - 12, a[1], t2, {a: 'end', s: 15, f: c, h: bg}); };
     const roomUp = G.up && Y(G.up.p) > (sm ? 58 : 46), hp = `<path d="M${all.map((p, i) => X(i).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="${C.ink}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
     gate(G.up, C.up, roomUp || !G.up); gate(G.lo, C.dn, G.lo && yb - Y(G.lo.p) < (sm ? 78 : 64));   // 바닥에 붙은 선은 글을 선 위에
-    if (G.mid && G.up && G.lo && Y(G.lo.p) - Y(G.up.p) > 40) g += T(W - 12, (Y(G.up.p) + Y(G.lo.p)) / 2 + 5, G.mid, {a: 'end', s: sm ? 14 : 15.5, w: 650, f: '#2c3d48', h: 1});
+    if (G.mid && G.up && G.lo && Y(G.lo.p) - Y(G.up.p) > 40) g += T(W - (sm ? 8 : 12), sm ? ny + 20 : (Y(G.up.p) + Y(G.lo.p)) / 2 + 5, G.mid, {a: 'end', s: sm ? 14 : 15.5, w: 650, f: '#2c3d48', h: 1});
     g += hp;
     const val = all.map(p => p[1]), ih = val.indexOf(Math.max(...val)), il = val.indexOf(Math.min(...val)), lab = i => `${+all[i][0].slice(5, 7)}월 ${+all[i][0].slice(8, 10)}일 ${n0(val[i])}`, an = i => X(i) < 70 ? 'start' : X(i) > nx - 70 ? 'end' : 'middle';
     if (ih < all.length - 3) g += `<circle cx="${X(ih)}" cy="${Y(val[ih])}" r="3.5" fill="${C.ink}"/>` + T(X(ih), Y(val[ih]) - 10, lab(ih), {a: an(ih), h: 1, f: '#2c3d48'});
     if (il < all.length - 1) g += `<circle cx="${X(il)}" cy="${Y(val[il])}" r="3.5" fill="${C.ink}"/>` + T(X(il), Y(val[il]) + 21, lab(il), {a: an(il), h: 1, f: '#2c3d48'});
-    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? T(nx - 14, ny - 13, n0(close), {a: 'end', s: 15, w: 800, h: 1}) : T(nx + 14, ny + 2, n0(close), {s: 17, w: 800, h: 1}) + T(nx + 14, ny + 19, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
+    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? T(nx + 12, ny - 3, n0(close), {s: 15, w: 800, h: 1}) : T(nx + 14, ny + 2, n0(close), {s: 17, w: 800, h: 1}) + T(nx + 14, ny + 19, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
+    if (!sm && EV[pick]) { const a = nx + cw * (pick + .5), b = W / EV.length * (pick + .5), m = H + 6; g += `<path d="M${a.toFixed(1)} ${yb}V${m}H${b.toFixed(1)}V${H + 22}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>`; }   // 고른 번호와 아래 카드를 한 줄로 잇는다
     EV.forEach((q, i) => { const x = nx + cw * (i + .5), on = i === pick; g += `<g data-e="${i}" style="cursor:pointer"><circle cx="${x.toFixed(1)}" cy="${yb}" r="${on ? 13 : 11}" fill="${on ? C.ink : '#fff'}" stroke="${on ? C.ink : '#7a8992'}" stroke-width="1.5"/>` + T(x, yb + 5, i + 1, {a: 'middle', w: 800, f: on ? '#fff' : C.ink}) + '</g>'; });
     return g;
   };
@@ -173,8 +176,10 @@ function recOf(PB, TM) {
   if (!PB || !Array.isArray(PB.rows) || !validDay(PB.asof)) return null;
   const A = Object.fromEntries(PB.rows.map(r => [r.t, r])), K = Object.fromEntries((PB.later || []).map(r => [r.t, r]));   // 둘을 합치면 S&P 500 전부(core/pb/sp500.py)
   const FV = {buy: '값 맞음', wait: '값 확인 필요', avoid: '값 비쌈'}, row = (t, sub) => ({t, n: (A[t] || K[t]).n, sub, px: (A[t] || {}).px, risk: !!A[t] && A[t].buy.a === 'buy' && A[t].c === 'avoid'});   // 급락 위험은 석스 콜(pb/app.js risky)의 판정 그대로
-  const buy = PB.rows.filter(r => r.buy && r.buy.a === 'buy').sort((a, b) => a.buy.rank - b.buy.rank), okT = TM && Array.isArray(TM.rows) && TM.asof === PB.asof;
-  return {asof: PB.asof, val: buy.map(r => row(r.t, Math.round(r.buy.v) + '점')), trd: okT ? TM.rows.filter(r => A[r[0]] || K[r[0]]).map(r => row(r[0], A[r[0]] ? FV[A[r[0]].f] || '' : '값 못 잼')) : null};
+  // 12/22 19:54 석스님: 여기에는 시총 200위 안의 회사만(순위 모두 보기는 S&P 500 전부). 명단은 석스 콜의 sets, 200위가 아직 없으면 50위로
+  const S = PB.sets || {}, cap = Array.isArray(S.top200) && S.top200.length > 60 ? 200 : Array.isArray(S.top50) && S.top50.length ? 50 : 0, big = new Set(cap ? S['top' + cap] : []), inB = t => !cap || big.has(t);
+  const buy = PB.rows.filter(r => r.buy && r.buy.a === 'buy' && inB(r.t)).sort((a, b) => a.buy.rank - b.buy.rank), okT = TM && Array.isArray(TM.rows) && TM.asof === PB.asof;
+  return {asof: PB.asof, cap, val: buy.map(r => row(r.t, Math.round(r.buy.v) + '점')), trd: okT ? TM.rows.filter(r => (A[r[0]] || K[r[0]]) && inB(r[0])).map(r => row(r[0], A[r[0]] ? FV[A[r[0]].f] || '' : '값 못 잼')) : null};
 }
 const partWord = v => v === 1 ? '전부' : v === .5 ? '절반' : Math.abs(v - 2 / 3) < .01 ? '3분의 2' : Math.abs(v - 1 / 3) < .01 ? '3분의 1' : Math.round(v * 100) + '%';
 
@@ -194,7 +199,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
     : latest && hb && G.V && G.up ? `${esc(dayWord(hb.d, now))} ${/새벽|아침/.test(hourWord(hb.t)) ? '아침' : /^\d|밤/.test(hb.t) && !/낮/.test(hourWord(hb.t)) ? '밤' : ''} ${esc(josa(short(hb.what), '이', '가'))} 고비입니다.<br>${G.st.entry === 'buy' ? (G.lo ? `${josa(n0(G.lo.p), '이', '가')} 깨지기 전에는 지수를 사도 됩니다` : '지금은 지수를 새로 사도 됩니다') : G.up.buy ? `${josa(n0(G.up.p), '을', '를')} 넘기 전에는 지수를 새로 사지 않습니다` : '아직은 지수를 새로 사지 않습니다'}`
     : fillNums(s0[0] || line, N);
   const EN = {buy: '삽니다', wait: '새로 사지 않고 기다립니다', avoid: '사지 않습니다'}, HO = {hold: '그대로 둡니다', trim: '줄입니다', sell: '팝니다'};
-  const todo = G.V ? [...(M.headline || !hb || !G.up ? [['지수', EN[G.st.entry] || '기다립니다']] : []), ['값이 맞는 회사', '석스 콜에 적힌 몫만큼'], ['가진 주식', HO[G.st.holder] || '그대로 둡니다'], ['다시 볼 때', hb ? `${dayWord(/^\d/.test(hb.t) && +hb.t.slice(0, 2) > 7 || hb.t === '밤' ? iso((dn(hb.d) + 1) * DAY) : hb.d, now)} 아침, 새 종가로` : '내일 아침, 새 종가로']]
+  const todo = G.V ? [...(M.headline || !hb || !G.up ? [['지수', EN[G.st.entry] || '기다립니다']] : []), ['값이 맞는 회사', '아래 석스 콜의 몫만큼'], ['가진 주식', HO[G.st.holder] || '그대로 둡니다'], ['다시 볼 때', hb ? `${dayWord(/^\d/.test(hb.t) && +hb.t.slice(0, 2) > 7 || hb.t === '밤' ? iso((dn(hb.d) + 1) * DAY) : hb.d, now)} 아침, 새 종가로` : '내일 아침, 새 종가로']]
     : [['그날의 눈', ({bullish: '강세', bull: '강세', positive: '긍정', neutral: '중립', bearish: '약세', bear: '약세', negative: '부정', cautious: '조심'})[M.stance] || esc(M.stance || '중립')], ['S&P 500', close ? n0(close) : '–'], ['그날의 국면', esc(String(((e.brief || {}).regime || {}).name || '–').split(/\s[—–]\s/)[0])]];
   const cn = F.contra && (F.contra.text || F.contra);
   const fkD = /(\d{1,2}\/\d{1,2})\([월화수목금토일]\)/.exec((M.fork && M.fork.text) || ''), fkN = fkD ? `${fkD[1]} 종가의 갈림길` : '다음 갈림길';
@@ -228,7 +233,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
           return `<tr><th><a href="/${v ? 'pb' : 'ta'}/#${encodeURIComponent(r.t)}">${esc(r.n)}</a> <small>${esc(sub)}</small></th>${r.risk ? '<td colspan="2" class="rk">급락 위험 높은 편</td>' : p === 0 ? '<td colspan="2" class="rk">차트는 아직 기다림</td>' : `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="num sl">${x.line > 0 ? usd(x.line) : '–'}</td>`}</tr>`; };
         box.innerHTML = `<div class="hd"><h2 data-textfit="off">석스 콜</h2><div role="group">${[['val', '값이 맞는'], ['trd', '추세를 탄']].map(([x, n]) => `<button type="button" data-k="${x}" aria-pressed="${x === k}">${n}</button>`).join('')}</div></div>
           ${L4.length ? `<table data-textfit="off"><thead><tr><th>${v ? `사세요 ${all.length}곳` : `고른 ${all.length}곳`}${one ? `, 새로 살 몫 ${one}` : ''}</th><th>${esc(sdate(q.asof))} 종가</th><th>파는 선</th></tr></thead><tbody>${L4.map(line).join('')}</tbody></table>` : `<p>${all ? '오늘은 여기에 드는 회사가 없습니다.' : '추세 자료의 날짜가 아직 순위와 맞지 않습니다. 맞춰지면 보여 드립니다.'}</p>`}
-          <p class="ft" data-textfit="off">${v ? '지수와 따로 보는 회사별 답입니다. 100점 만점이고, 더 오른다는 증거는 아직 없습니다.' : '과거 시험은 통과했지만 최근 5년은 아직 확인되지 않았습니다.'} <a href="/${v ? 'pb' : 'ta'}/">순위 모두 보기</a></p>`;
+          <p class="ft" data-textfit="off">${q.cap ? `시총 ${q.cap}위 안에서 ` : ''}${v ? '골랐습니다. 100점 만점이고, 더 오른다는 증거는 아직 없습니다.' : '흐름만 보고 골라 값은 비쌀 수 있습니다. 최근 5년 성적은 확인 전입니다.'} <a href="/${v ? 'pb' : 'ta'}/">순위 모두 보기</a></p>`;
         box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => draw(b.dataset.k, 1).catch(fail)); if (focus) box.querySelector(`[data-k="${k}"]`).focus({preventScroll: true}); };
       return draw('val'); }).catch(fail); }
   const side = el.querySelector('.nf-side'), main = el.querySelector('.nf-ch');
@@ -249,7 +254,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   /* 전문 */
   const ov = el.querySelector('.nf-ov'), body = ov.querySelector('.fr-body');
   const close2 = () => { ov.hidden = true; document.documentElement.classList.remove('hx-lock'); const b = el.querySelector('[data-why]'); if (b) b.focus({preventScroll: true}); };
-  const page = i => { ov.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.w === i))); body.hidden = innerWidth >= 1100 && i === 1; const k = ov.querySelector('.fk'); if (k) k.hidden = innerWidth >= 1100 && i !== 1; fitWhy(); };
+  const page = i => { ov.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.w === i))); ov.querySelector('.bx').classList.toggle('short', i === 1); body.hidden = innerWidth >= 1100 && i === 1; const k = ov.querySelector('.fk'); if (k) k.hidden = innerWidth >= 1100 && i !== 1; fitWhy(); };
   ov.querySelectorAll('[data-w]').forEach(b => b.onclick = () => page(+b.dataset.w)); glue(body);
   /* 가장 작은 글자로도 두 단에 다 안 들어가면 쪽을 넘긴다 */
   const nx = ov.querySelector('.nx'), step = () => body.clientWidth + 44, last = () => Math.max(0, Math.ceil((body.scrollWidth - body.clientWidth - 4) / step()));
