@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T09:15:07+09:00",
+ "updated": "2026-12-22T09:19:05+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261221-2306-api-결과.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T23:09:33+09:00"
-  },
-  "core/signal/hq/inbox/20261221-2306-wealth-모아보기-판단요청.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T23:09:33+09:00"
-  },
   "core/signal/hq/inbox/20261221-2325-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -346,6 +336,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-22T08:45:08+09:00",
+   "again": "2026-12-22T09:19:05+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNuGSU3qTi83gL5R6nS"
   },
   "core/signal/hq/inbox/20261222-0806-아침점검.md": {
@@ -393,38 +384,47 @@
    "not_before": "2026-12-22T21:00:00+09:00",
    "note": "일감 '할 때'"
   },
-  "core/b/inbox/20261222-0916-오퍼스5.6-나-바닥.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-22T09:15:07+09:00",
-   "not_before": "2026-12-22T09:16:07+09:00",
-   "note": "수신기 3분 간격"
-  },
-  "core/b/inbox/20261222-0917-오퍼스5.6-마-스킬지침.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-22T09:15:07+09:00",
-   "not_before": "2026-12-22T09:16:07+09:00",
-   "note": "수신기 3분 간격"
-  },
-  "core/b/inbox/20261222-0918-오퍼스5.6-다-금융앱.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-22T09:15:07+09:00",
-   "not_before": "2026-12-22T09:16:07+09:00",
-   "note": "수신기 3분 간격"
-  },
-  "core/b/inbox/20261222-0919-오퍼스5.6-라-그밖앱.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-22T09:15:07+09:00",
-   "not_before": "2026-12-22T09:16:07+09:00",
-   "note": "수신기 3분 간격"
-  },
   "core/signal/b/inbox/20261222-0915-hq-회신-오퍼스5.6-1단계.md": {
    "app": "b",
    "status": "next-regular",
    "at": "2026-12-22T09:15:07+09:00"
+  },
+  "core/b/inbox/20261222-0916-오퍼스5.6-나-바닥.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-22T09:19:05+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7CWtKiCmh1KTUwuBo"
+  },
+  "core/b/inbox/20261222-0917-오퍼스5.6-마-스킬지침.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-22T09:19:05+09:00",
+   "not_before": "2026-12-22T09:21:05+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261222-0918-오퍼스5.6-다-금융앱.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-22T09:19:05+09:00",
+   "not_before": "2026-12-22T09:21:05+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261222-0919-오퍼스5.6-라-그밖앱.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-22T09:19:05+09:00",
+   "not_before": "2026-12-22T09:21:05+09:00",
+   "note": "2분 간격"
+  },
+  "core/signal/hq/inbox/20261222-0918-api-결과.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-22T09:19:05+09:00"
+  },
+  "core/signal/hq/inbox/20261222-0918-flow-데이터흐름-끊김.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-22T09:19:05+09:00"
   }
  }
 }
