@@ -62,9 +62,10 @@ def reasons(o):
         else:
             for x in o['bad']: a(E, WHY[x] + '.', None, '')
             if pc(o['er_hi']) != pc(o['er']): a(C, f"성장과 이익률이 높은 쪽으로 가면 기대수익률은 연 {pc(o['er_hi'])}까지 올라갑니다.", o['er_hi'] * 100, '%', est)
+    if 'er' in o and o.get('oldq'): a(C, f"사업을 떼어 내는 등으로 매출 기준이 바뀌어, {o['newfrom'][:4]}년 {int(o['newfrom'][5:7])}월 분기부터만 같은 기준으로 견줍니다. 이익률의 5년 평균에는 그 전 숫자가 섞여 있습니다.", None, '', 'SEC에 처음 낸 값과 다시 낸 값을 대조')
     if not C: a(C, '이 회사는 이익 말고 다른 것(자산, 기술, 부동산)이 값을 정할 수 있어 실적만 보면 틀릴 수 있습니다.', None, '', '방법의 한계')
     if o['kind'] == 'normal' and o.get('p') and max(o['ms']) and o.get('sector') == '기술' and len(C) < 3: a(C, '닮은 과거 사례는 지금까지 살아남은 회사들이라, 뒤처져 사라진 회사의 경우가 빠져 있습니다.', None, '', '방법의 한계')
-    return E[:5], C[:4]
+    return E[:5], C[:5]
 
 
 def nextcheck(o, today):

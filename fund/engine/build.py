@@ -9,7 +9,7 @@ def r4(x): return round(x, 4) if isinstance(x, float) else [r4(v) for v in x] if
 
 def view(o, today):
     R = pool.rows(o['t'], o['asof']); i = len(R) - 1; E, C = report.reasons(o); nc, guess = report.nextcheck(o, today)
-    yrs = [dict(end=R[k]['end'], rev=ttm(R, k, 'rev'), m=(lambda f: f['m'] if f else None)(model.feat(R, k)), ni=ttm(R, k, 'ni')) for k in range(i % 4 if i < 32 else i - 32, i + 1, 4) if ttm(R, k, 'rev')]
+    yrs = [dict(end=R[k]['end'], rev=ttm(R, k, 'rev'), m=(lambda f: f['m'] if f else None)(model.feat(R, k)), ni=ttm(R, k, 'ni')) for k in range(i % 4 if i < 32 else i - 32, i + 1, 4) if ttm(R, k, 'rev') and not R[k - 3].get('old')]
     v = {k: o.get(k) for k in ('t', 'name', 'name_en', 'what', 'desc', 'sector', 'status', 'kind', 'reason', 'price', 'price_d', 'mc', 'end', 'filed', 'late', 'use', 'y0', 'g_ttm', 'm', 'mb', 'dm', 'fcf', 'rev', 'ni', 'checks', 'own', 'hist', 'said', 'track', 'cyc', 'gs', 'plain', 'ms', 'gsrc', 'g5', 'g5lo', 'g5hi', 'g5past', 'g_need', 'er', 'er_lo', 'er_hi', 'er_own', 'core_pe', 'buy_px', 'avoid_px', 'rf_px', 'buy_lo', 'buy_hi', 'entry', 'why', 'holder', 'bad', 'edge', 'p', 'sh', 'roe', 'roe_avg', 'roes', 'dmr')}
     v |= dict(years=yrs, odd=[dict(end=r['end'], v=r['odd'].get(o['use'][:2])) for r in R[-8:] if (r.get('odd') or {}).get(o['use'][:2])], sample=(o.get('ginfo') or {}).get('sample', [])[:8], base=(o.get('ginfo') or {}).get('base'), label=report.label(o), line=report.line(o), evidence=E, counter=C, next=nc['date'], next_guess=guess, trust=report.trust(o['entry']) if 'entry' in o else None, spin=engine.SPIN.get(o['t']))
     v['q'] = [[q['end'], q['rev'], q['y'], q['m'], q['gm']] for q in o['q'][-13:]]
