@@ -426,8 +426,8 @@
       <p class="w1-vd"><b>총평</b><span data-g>${verdict(BB, SM, b, M)}</span></p>
       <section class="w1-col w1-icol" aria-label="산업 풍향계"><header class="w1-h"><h2>산업 풍향계</h2><small>바람이 어디로 부나${b && b.date ? ` · 약 145개 세부 산업 · 시가총액 가중 · ${esc(short(b.date))} 마감` : ''}</small><button type="button" class="w1-more" data-more="ind">자세히 ›</button></header>${indCol(b, M)}<div class="w1-isub">${nhChips(nh)}<div class="w1-wind">${secChips(BB)}</div></div></section>
       <div class="w1-foot">
-        <section class="w1-sg"><p class="w1-lab">신호 <small>눈여겨볼 것 · 누르면 까닭</small></p>${sig.length ? `<ol>${sig.map((x, i) => `<li><button type="button" data-sig="s${i}"><span class="num">${i + 1}</span>${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
-        <section class="w1-ns"><p class="w1-lab">소음 <small>흘려도 될 것 · 누르면 까닭</small></p>${noi.length ? `<ol>${noi.map((x, i) => `<li><button type="button" data-sig="n${i}">${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
+        <section class="w1-sg"><p class="w1-lab">신호 <small>눈여겨볼 것 · 누르면 이유</small></p>${sig.length ? `<ol>${sig.map((x, i) => `<li><button type="button" data-sig="s${i}"><span class="num">${i + 1}</span>${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
+        <section class="w1-ns"><p class="w1-lab">소음 <small>흘려도 될 것 · 누르면 이유</small></p>${noi.length ? `<ol>${noi.map((x, i) => `<li><button type="button" data-sig="n${i}">${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
         <section class="w1-ld"><p class="w1-lab">판단 장부 <small>지난 예측이 맞았나</small></p><p class="w1-lt" data-g>${ledger}</p>
           ${(B.ifthen || []).length ? `<button type="button" class="w1-btn" data-more="ifthen">조건판 · ${fmt(B.ifthen.length, 0)}줄 ›</button>` : ''}<div id="bf-lock"></div>
           ${fb ? `<p class="w1-cap">${fb}</p>` : ''}</section>

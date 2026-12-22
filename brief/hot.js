@@ -92,7 +92,7 @@
       ${nums.length ? `<div class="hn-f" style="--n:${nums.length}" data-textfit="off">${nums.map(x => { const v = fillNums(x.tok, N); return `<div><b class="num ${x.first ? dirOf(c, v) : dirOf({}, v)}">${v}</b><span class="l">${esc(x.label || '')}</span></div>`; }).join('')}</div>` : ''}
       <p class="core">${fillNums(txt(core), N)}${mark(core)}</p>
       <div class="hn-2"><div><h3>무슨 일인가</h3><ul>${left.map(x => `<li>${fillNums(txt(x), N)}${mark(x)}</li>`).join('')}</ul></div>${why.length ? `<div><h3>왜 중요한가</h3><p>${why.map((t, i) => `<span${i > 1 ? ' class="opt"' : ''}>${fillNums(t, N)} </span>`).join('')}</p></div>` : ''}</div>
-      <div class="hn-2 bx">${box(s.caution, '다르게 볼 까닭') || box(h.wrong_if, '이 해석이 틀리려면')}${box(s.next, '다음에 볼 것')}</div>`;
+      <div class="hn-2 bx">${box(s.caution, '다르게 볼 이유') || box(h.wrong_if, '이 전망이 빗나가려면')}${box(s.next, '다음에 볼 것')}</div>`;
     return {html, refs};
   }
   // 기사 전문 — 사실 | 이면의 의미, 아래 출처
