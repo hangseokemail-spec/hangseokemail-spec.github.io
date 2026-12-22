@@ -3338,7 +3338,7 @@
    "cmd": [
     "H=$(TZ=Asia/Seoul date +%H); D=$(TZ=Asia/Seoul date +%Y%m%d); [ \"$H\" -lt 16 ] && D=$(TZ=Asia/Seoul date -d yesterday +%Y%m%d); if ls snap/etf/home/HANARO-$D.json >/dev/null 2>&1; then export SITE_LATE_OK=NONE; echo \"HANARO 그날 집 파일 있음 — 홈페이지 전날 표 대신 집 파일\"; fi; A=$(grep '^args:' \"$RUNNER_HUB/core/kick/etf-us-changes.txt\" | tail -1 | cut -d: -f2- | tr -cd 'A-Za-z0-9 _./-'); A1=${A%% / *}; case \"$A\" in *' / '*) A2=${A#* / } ;; *) A2= ;; esac; echo \"1: $A1 / 2: $A2\"; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A1 && { [ -z \"$A2\" ] || python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A2; }"
    ],
-   "timeout_min": 8,
+   "timeout_min": 20, "timeout_why": "12/22 금융 프로젝트: 지금 수집은 13분 걸려 8분 한도면 늘 시간 초과(08:15 실패) → 20분",
    "nice": 10,
    "commit": {
     "paths": [
