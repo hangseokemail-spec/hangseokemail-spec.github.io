@@ -180,6 +180,19 @@ def main():
         s = json.load(open(out))
         assert len(sheets(nd)) == 3 and '오류가 풀렸습니다' in sheets(nd)[-1] and s.get('전환 대기') and not s.get('판정 오류'), sheets(nd)
 
+    def trip_midweek():
+        # 주중 급락으로 '평시 −30%'가 새로 켜짐 → 한 줄 한 번, 그 주 주문표에도 같은 줄
+        b, out, nd = fresh('trip', start)
+        drop = {t: -0.05 for t in ('SMH', 'QQQ', 'XLV', 'XLP', 'USMV')}
+        make_px(b + '/px', '2026-12-23', drift=drop)
+        run(b + '/px', '2026-12-24T06:55', out, nd)
+        sh = sheets(nd)
+        assert len(sh) == 1 and '새로 켜짐: ①' in sh[0] and '주문 아님' in sh[0], sh
+        make_px(b + '/px', '2026-12-24', drift=drop)
+        run(b + '/px', '2026-12-25T06:55', out, nd)
+        sh = sheets(nd)
+        assert len(sh) == 2 and '틀릴 조건 켜짐: ①' in sh[1] and '축 70' not in sh[1], sh[-1]
+
     def missing_one():
         b, out, nd = fresh('miss', start)
         make_px(b + '/px', '2026-12-24', skip={('XLV', '2026-12-24')})
@@ -357,7 +370,7 @@ def main():
         sh = sheets(nd)
         assert len(sh) == 1 and '배당 반영 확인 중' in sh[0] and '[전환]' not in sh[0], sh
 
-    scenes = [('자료 깨짐·시험 실패 → 확인 중 → 풀림 한 줄', broken_then_fixed), ('다음 거래일 자료 늦음 → 지난 점검일을 다시 막지 않음', next_day_late), ('첫 점검일 전 자료 늦음 → 조용', before_first_check), ('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
+    scenes = [('틀릴 조건이 주중에 켜짐 → 한 줄, 주문표에도', trip_midweek), ('자료 깨짐·시험 실패 → 확인 중 → 풀림 한 줄', broken_then_fixed), ('다음 거래일 자료 늦음 → 지난 점검일을 다시 막지 않음', next_day_late), ('첫 점검일 전 자료 늦음 → 조용', before_first_check), ('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
                  ('기준 판과 어긋남 → 확인 중 → 사람 확인 뒤 그 점검일 전환표', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
                  ('한 자산 종가 빠짐 → 확인 중', missing_one), ('하루 50% 튐 → 확인 중', jump), ('장중·조기 마감 직후는 확정 전', intraday),
                  ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음·새 잔고면 다시', ledger_tables)]

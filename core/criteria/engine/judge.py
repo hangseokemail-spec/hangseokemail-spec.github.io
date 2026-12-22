@@ -773,6 +773,17 @@ def main():
                 s['보낸 점검일'] = prev['보낸 점검일']
             if (prev or {}).get('맞춤 대기'):
                 s['맞춤 대기'] = prev['맞춤 대기']   # 사람이 기준 판을 다시 잡은 뒤 첫 점검일 표까지 들고 감
+    trip_new = []
+    if s.get('v') == 2:   # 틀릴 조건이 새로 켜진 날 — 주문표가 안 나가는 회차면 한 줄(주문 아님). 판 지문(sig)에는 넣지 않음
+        import port_v2 as V
+        s['켜진 틀릴 조건'] = V.trips_on(s['v2'])
+        told = dict((prev or {}).get('틀릴 조건 알린 날') or {})   # 문턱 근처에서 켜졌다 꺼졌다 해도 같은 조건은 7일에 한 번만
+        near = (dt.date.fromisoformat(s['asof']) - dt.timedelta(days=7)).isoformat()
+        trip_new = [k for k in s['켜진 틀릴 조건'] if k not in ((prev or {}).get('켜진 틀릴 조건') or []) and told.get(k, '') <= near]
+        told.update({k: s['asof'] for k in trip_new})
+        s['틀릴 조건 알린 날'] = told
+        if changed and not hold and not s.get('이미 보냄'):
+            trip_new = []   # 주문표에 같은 줄이 들어감
     s['바뀜'] = bool(changed)
     hist = (prev or {}).get('최근', [])
     hist = ([{'asof': prev['asof'], 'sig': prev['sig'], '주문': [f"{o['asset']} {o['act']}" for o in prev.get('주문', [])]}] if prev else []) + hist
@@ -782,6 +793,10 @@ def main():
     write_json(a.out, s)
     print('판정', s['asof'], '바뀜' if changed else '그대로', '주문', [(o['asset'], o['act']) for o in s['주문']])
     nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
+    if trip_new and not a.no_notify and nd:
+        os.makedirs(nd, exist_ok=True)
+        with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-틀릴조건.md"), 'w', encoding='utf-8') as f:
+            f.write(f"[포트 v2] {s['asof']} 종가 — 틀릴 조건이 새로 켜짐: {' · '.join(trip_new)}\n주문 아님 — 주간 회의에서 다시 봅니다(모델 고점 대비 {s['v2']['틀릴 조건']['모델 고점 대비 %']}%).\n")
     if fixed and not changed and not a.no_notify and nd:
         os.makedirs(nd, exist_ok=True)
         with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-오류풀림.md"), 'w', encoding='utf-8') as f:

@@ -341,6 +341,17 @@ def pct(w):
     return f"{x:.0f}" if abs(x - round(x)) < 0.05 else f"{x:.1f}"
 
 
+def trips_on(v):
+    return [k for k, x in v['틀릴 조건'].items() if x is True]
+
+
+def trip_line(v):
+    """틀릴 조건이 켜져 있으면 한 줄 — 권고 있는 주·[유지] 주·전환 주 모두(12/22, 전엔 권고 있는 주에만 나감).
+    자동으로 축을 낮추지 않음 — 낮출지는 주간 회의가 정함."""
+    on = trips_on(v)
+    return '틀릴 조건 켜짐: ' + ' · '.join(on) + ' → 주간 회의에서 다시 봄' if on else ''
+
+
 def order_sheet(s, transition=False):
     """final.md 4절 — 권고 있는 주에만 한 장, 없는 주는 [유지] 한 줄. 전환 주는 권고가 없어도 맞출 몫 표를 냄."""
     v = s['v2']
@@ -348,11 +359,13 @@ def order_sheet(s, transition=False):
     if transition and not v['주문']:
         L = [head, '[전환] 이번 주 규칙 변화는 없음 — 계좌를 아래 규칙 몫으로 한 번에 맞춤(v1에서 옮겨 오는 한 번)', '맞출 몫(규칙 값, 매매 권유 아님):']
         L += [f"  {t} {pct(w)}" for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0]))]
+        if trip_line(v):
+            L.append(trip_line(v))
         L.append('이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.')
         L.append('계좌별 수량은 비공개 장부 쪽에서(규칙 밖 종목은 석스님 판단). 과거 시험 숫자는 보장 아님.')
         return '\n'.join(L)
     if not v['주문']:
-        return f"{head}\n[유지] 변경 없음 · 모델 고점 대비 낙폭 {v['틀릴 조건']['모델 고점 대비 %']}%"
+        return f"{head}\n[유지] 변경 없음 · 모델 고점 대비 낙폭 {v['틀릴 조건']['모델 고점 대비 %']}%" + ('\n' + trip_line(v) if trip_line(v) else '')
     L = [head]
     for o in v['주문']:
         if o['kind'] == '바꿈' and o['act'] == '덜기':
@@ -364,9 +377,8 @@ def order_sheet(s, transition=False):
     L.append('맞춘 뒤 몫(규칙 값, 매매 권유 아님):')
     for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0])):
         L.append(f"  {t} {pct(w)}")
-    trip = [k for k, x in v['틀릴 조건'].items() if x is True]
-    if trip:
-        L.append('틀릴 조건 켜짐: ' + ' · '.join(trip) + ' → 축 70으로 낮추고 다시 잼(주간 회의)')
+    if trip_line(v):
+        L.append(trip_line(v))
     L.append('이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.')
     L.append('계좌별 수량은 비공개 장부 쪽에서. 과거 시험 숫자는 보장 아님.')
     return '\n'.join(L)
@@ -476,6 +488,10 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, 
     if diff:
         bad.append('다른 원천과 0.5% 넘게 다름: ' + ' · '.join(diff[:5]))
     ok.append(f"다른 원천(토스) 같은 날 대조 {same}개 일치" if same else '다른 원천 대조 자료 없음(허브 종가만)')
+    if same:
+        no = [t for t in names if str(((cross or {}).get(t) or {}).get('d')) != asof.isoformat()]
+        if no:
+            ok.append(f"다른 원천에 없어 대조 못 한 자산 {len(no)}개: {' '.join(no[:8])}")
     return not bad, ok, bad
 
 

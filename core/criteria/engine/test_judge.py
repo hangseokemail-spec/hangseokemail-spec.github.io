@@ -338,6 +338,18 @@ def c39_v2_survives_v1_failure():
     assert 'KeyError' in s['참고 v1']['오류'] and '계산 실패' in J.order_sheet(s, {'v': 1}) and '계산 실패' not in J.order_sheet(good, {'v': 1})
 
 
+@case
+def c40_v2_trip_line_on_every_sheet():
+    s = J.judge('2026-12-18', px=FPX, cur_path=V2)
+    k = next(x for x in s['v2']['틀릴 조건'] if x.startswith('②'))
+    for orders in (s['v2']['주문'], []):
+        for trans in (True, False):
+            t = dict(s, v2=dict(s['v2'], 주문=orders))
+            assert '틀릴 조건 켜짐' not in P.order_sheet(t, trans)
+            t['v2']['틀릴 조건'] = dict(s['v2']['틀릴 조건'], **{k: True})
+            assert P.order_sheet(t, trans).count('틀릴 조건 켜짐: ②') == 1, (bool(orders), trans)
+
+
 def main():
     bad = 0
     for f in CASES:
