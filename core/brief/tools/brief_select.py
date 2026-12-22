@@ -227,7 +227,7 @@ def pm_blog(root, date, cards, now=None):
     판 날 06:00 뒤에 만든 것(카드·파일의 made_at·at)은 뺀다. 시각이 안 적힌 카드는 그 판을 만드는 아침에만 믿는다 — 지난 판 재실행에서는 빼서 미래 카드가 안 섞이게."""
     KST_ = dt.timezone(dt.timedelta(hours=9))
     cut = dt.datetime.combine(dt.date.fromisoformat(date), dt.time(6, 0), KST_)
-    live = (now or dt.datetime.now(KST_)) <= cut + dt.timedelta(hours=2)
+    live = cut - dt.timedelta(hours=12) <= (now or dt.datetime.now(KST_)) <= cut + dt.timedelta(hours=2)   # 전날 18:00부터 — 며칠 앞서 돌리면 시각 없는 카드를 안 믿음
     doc = _load(os.path.join(root, 'digest', 'day', date, 'pm.json')) if root else None
 
     def early(x):
@@ -252,6 +252,8 @@ def pm_blog(root, date, cards, now=None):
 def pm_blog_shadow(extra, cards, date, need_off, recent, led, out):
     """저녁 블로그 카드를 넣고 뽑았다면 — 카드 id만. 공식 결과와 같은 I 중앙값을 써서 차이가 카드에서만 나오게."""
     ids = {c['event_id'] for c in extra}
+    import copy   # 비교용 선정에는 독립 사본 — 공식 카드·장부 객체를 건드리지 않게
+    cards, extra, recent, led = copy.deepcopy((list(cards), list(extra), list(recent), led))
     alt = slate(list(cards) + extra, date, need_off, [c for c in recent if c.get('event_id') not in ids], led, _fill=(out.get('rank_ctx') or {}).get('fill')) if extra else out
     a, b = [s.get('card') for s in out['items'] if s.get('card')], [s.get('card') for s in alt['items'] if s.get('card')]
     return {'added': len(extra), 'measured': sum(1 for c in extra if has_i(c.get('imp'))), 'items': b, 'in': [x for x in b if x not in a], 'out': [x for x in a if x not in b],
@@ -1257,6 +1259,7 @@ def _pm_blog_selftest():
     assert ids(5, 45) == ['blog:1', 'blog:2'], ids(5, 45)
     assert ids(20) == ['blog:2'], '지난 판 재실행에서는 시각이 적힌 것만'
     json.dump({'made_at': '2026-12-22T19:00+09:00', 'cards': [b('blog:1')]}, open(p, 'w'))
+    assert 'blog:1' in ids(20) and len(pm_blog(root, D, am, dt.datetime(2026, 12, 20, 12, 0, tzinfo=K))) <= len(ids(20)), '며칠 앞서 돌리면 시각 없는 카드는 안 믿음'
     assert ids(20) == ['blog:1'] and pm_blog(root, '2026-12-24', am) == [] and pm_blog(None, D, am) == []
     cs = [{'event_id': f'cl:{i}', 'type': 'event', 'claim': f'사건 {i}', 'score': 90 - i, 'axis': ['semi'] if i % 2 else ['ai'], 'conf': 85, 'thr': []} for i in range(12)]
     o = slate(cs, D, 0)
@@ -1603,7 +1606,14 @@ def main():
             cards += cs
             ins.append(ist)
         led = _load(os.path.join(root, 'digest', 'threads', 'ledger.json'), {})
-        extra = [] if _rh or a.cards else pm_blog(root, a.date, cards)
+        try:   # 다11 — 저녁 카드 읽기부터 격리(공식이 되기 전에는 깨져도 선정 그대로)
+            extra = [] if _rh or a.cards else pm_blog(root, a.date, cards)
+        except Exception as e:  # noqa: BLE001
+            if PM_BLOG_FROM and a.date >= PM_BLOG_FROM:
+                raise
+            print(f'저녁 블로그 카드 읽기 실패(선정은 그대로): {type(e).__name__}', file=sys.stderr)
+            extra = []
+        pmb = None
         if PM_BLOG_FROM and a.date >= PM_BLOG_FROM:
             cards, extra = cards + extra, None
         recent = [c for c in recent_cards(root, a.date) if c not in cards]
@@ -1617,7 +1627,7 @@ def main():
                 for c in recent:   # 중요도가 붙은 같은 카드로
                     if c.get('event_id') in xi and c.get('type') == 'blog':
                         seen_.setdefault(c['event_id'], c)
-                out['shadow']['pm_blog'] = pm_blog_shadow([seen_.get(c['event_id'], c) for c in extra], cards, a.date, a.min_off, recent, led, out)
+                pmb = pm_blog_shadow([seen_.get(c['event_id'], c) for c in extra], cards, a.date, a.min_off, recent, led, out)
             except Exception as e:  # noqa: BLE001
                 print(f'저녁 블로그 비교 실패: {type(e).__name__}', file=sys.stderr)
         out['input_status'] = {'files': ins, 'cards': sum(1 for s in out['items'] if s.get('card')), 'memos': sum(1 for s in out['items'] if not s.get('card'))}
@@ -1638,6 +1648,11 @@ def main():
                 importance.merge_day(a.date, root, None, shadow=out.get('shadow'))
             except Exception as e:  # noqa: BLE001
                 print(f'그림자 저장 실패: {e}', file=sys.stderr)
+        if pmb is not None and root:
+            try:   # 다11 비교 기록은 slate.json·imp.json(공식 결과·상태) 밖 따로 — 편집 진행·지표가 읽는 객체에 안 섞이게
+                importance.save_json(os.path.join(root, 'digest', 'day', a.date, 'pm_blog_shadow.json'), {'ed': a.date, **pmb})
+            except Exception as e:  # noqa: BLE001
+                print(f'저녁 블로그 비교 기록 못 씀: {type(e).__name__}', file=sys.stderr)
         print(f'핫이슈 {len(out["items"])} · 축 밖 {out["off_n"]}/{out["min_off"]} · 보정 {len(out["fixes"])}', file=sys.stderr)
         try:   # 결정 21번 — 후보 전부·입력 버전·산정 시각을 판마다 얼림(12/15 판부터, 재생 비교는 1/10 전까지)
             fz = freeze(a.date, cards, recent, out, root, rehearsal=_rh,
