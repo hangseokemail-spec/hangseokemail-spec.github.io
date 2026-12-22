@@ -40,6 +40,8 @@ ET = ZoneInfo('America/New_York')
 SETTLE_MIN = 20       # 마감 뒤 이만큼 지나야 종가를 확정으로 봄
 JUMP = 0.30           # 하루에 이보다 크게 움직인 종가는 자료 오류일 수 있어 사람이 확인
 EST_MAX_DAYS = 4      # 이익 추정 자료 나이
+EST_TWICE = True      # 이익 추정은 수집 두 번(다른 날) 이어서 같은 쪽일 때만 — 하루 틀린 값으로 울리지 않게(12/22 페이블)
+EST_OTHER = True   # 이익 추정이 든 장은 다른 원천 대조(est_ok) 없이 매매 글을 내지 않음 — 시험만 끔
 IND_MAX_DAYS = {'fg': 2, 'a50': 2, 'dgs10': 3, 'hy': 3}   # 그 값 뒤로 지난 미국 거래일 수(연휴에 달력 날짜로 세면 멀쩡한 값이 막힘)
 MARGIN_MAX_DAYS = 70
 OPS = {'>': lambda a, b: a > b, '>=': lambda a, b: a >= b, '<': lambda a, b: a < b, '<=': lambda a, b: a <= b}
@@ -48,7 +50,9 @@ IND_KO = {'fg': '공포탐욕', 'a50': '50일선 위 종목 비율', 'dgs10': '�
 RATES = ('^TNX', '^FVX', '^TYX', '^IRX')
 DEFENSE = ('공격', '중립', '수비')
 LATE_H = 4               # 마감 뒤 이만큼 지나도 종가가 없으면 기다림이 아니라 자료 고장
-LATE = ('확정 전', '아직 안 들어옴', '첫 종가를 기다림')      # 기다리면 풀리는 모름(마감 직후) — 할 일이 틀어진 것이 아님
+EST_WAIT = '이익 추정이 다음 수집에도 같은지 기다리는 중'
+EST_ASK = '다른 원천으로 대조하기를 기다리는 중'
+LATE = (EST_WAIT, EST_ASK, '확정 전', '아직 안 들어옴', '첫 종가를 기다림')      # 기다리면 풀리는 모름(마감 직후) — 할 일이 틀어진 것이 아님
 
 
 def norm(k):
@@ -220,6 +224,7 @@ def known(LG, r):
 def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=(), oldest=None):
     """실제 자료. bars = {대상: [(날짜, 종가, 분할)]}, 풀에 있는 것만(바깥 호출 없음)."""
     F = {'t': t, 'bars': {}, 'market': {}, 'est': {}, 'ind': {}, 'ind_hist': {}, 'hold': {}, 'cash': {}, 'stance': B.load(os.path.join(hub, 'core', 'stance', 'current.json'), None), 'rel': {}, 'rel_day': {}}
+    F['jump_ok'] = B.load(os.path.join(L, 'wealth', 'jump_ok.json'), {})
     H = B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}
     F['hold'] = B.holdings(L, H)   # 한 번 읽은 것으로 유효성과 수량을 함께 — 두 번 읽다 한쪽만 실패하면 멀쩡한 계좌가 빈 계좌가 됨
     for a, x in (H.get('accounts') or {}).items() if isinstance(H, dict) else ():
@@ -293,13 +298,21 @@ def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=(), oldest=None)
     return F
 
 
-def _spike(rows, i):
-    """i번째 종가가 하루에 크게 튀었다가 다음 날 튀기 전 값에 더 가깝게 돌아왔거나, 아직 다음 종가가 없어 가릴 수 없나 — 자료 오류 의심."""
+def _spike(rows, i, real=()):
+    """i번째 종가가 하루에 크게 튀었다가 다음 날 튀기 전 값에 더 가깝게 돌아왔거나, 아직 다음 종가가 없어 가릴 수 없나 — 자료 오류 의심. real = 사람이 진짜 움직임이라고 확인한 날짜들."""
     a, b = rows[i - 1][1] if i > 0 else None, rows[i][1]
-    if not a or not b or abs(b / a - 1) <= JUMP:
+    if not a or not b or round(abs(b / a - 1), 9) <= JUMP or rows[i][0] in real:   # 딱 30%(국내 상한가)는 급변이 아님
         return False
     nxt = rows[i + 1][1] if i + 1 < len(rows) else None   # 다음 종가가 이어지면 오류가 아니라 진짜 움직임
-    return not (nxt and abs(nxt / b - 1) <= JUMP and abs(math.log(nxt / b)) < abs(math.log(nxt / a)))
+    return not (nxt and round(abs(nxt / b - 1), 9) <= JUMP and abs(math.log(nxt / b)) < abs(math.log(nxt / a)))
+
+
+def _real(F, k):
+    """장부 wealth/jump_ok.json {종목: {날짜: 확인한 종가}} — 하루 급변이 자료 오류가 아니라고 확인한 날. 그 뒤 종가가 달라졌으면 확인은 무효."""
+    j = F.get('jump_ok')
+    v = next((v for z, v in j.items() if norm(z) == norm(k)), None) if isinstance(j, dict) else None
+    now = {r[0]: r[1] for r in F['bars'].get(k) or []}
+    return [d for d, c in v.items() if _num(c) and now.get(d) and abs(now[d] / _num(c) - 1) < .001] if isinstance(v, dict) else []
 
 
 def closes(F, k, need=1, since_made=None, days=1):
@@ -329,7 +342,7 @@ def closes(F, k, need=1, since_made=None, days=1):
             return None, '휴장일 표가 없는 해까지 거슬러 가야 함'
     every = F['bars'].get(k) or []
     for i in range(len(rows) - 1, max(len(rows) - 1 - days, 0), -1):   # 연속으로 세는 날마다 — 첫날만 튄 자료로 '이틀 연속'이 맞지 않게(12/22 아스트라 9차)
-        if _spike(every, i):
+        if _spike(every, i, _real(F, k)):
             return None, f'{k} {_md(rows[i][0])} 하루 {(rows[i][1] / rows[i - 1][1] - 1) * 100:+.0f}% — 자료 오류인지 확인'
     if since_made and (k in F.get('_split', ()) or any(r[2] not in (None, 0, 1) for r in rows if r[0] >= since_made)):
         return None, f'{k} 판단 뒤 주식 분할 — 기준 가격 다시 정함'
@@ -408,7 +421,7 @@ def one(v, x, F, floor=None):
         if F.get('_cur'):   # 마지막 거래일 — 앞 회차에 적어 둔 것과 지금 값 가운데 하나라도 맞으면 맞음 — 적어 둔 '아님'은 지금의 '모름'을 덮지 않음(종가만 늦게 온 사이 추정이 뒤집힌 것, 12/22 아스트라 6차)
             c = one(v, x, {**F, '_past': None}, floor)
             return {**c, 'ok': True, 'now': f"{c['now']}(이 거래일에 앞서 잰 기록 맞음)"} if ok is True and c['ok'] is not True else c
-        return {'text': str(ty), 'ok': ok, 'now': NO_LOG if ok is None else '그날 잰 기록', 'asof': None}
+        return {'text': str(ty), 'ok': ok, 'now': '그날 잰 기록' if ok is not None else NO_LOG, 'asof': None}
     made = made_of(x)
     after = max((z for z in (start_ts(x, F), floor) if z), default=None)
 
@@ -499,7 +512,7 @@ def one(v, x, F, floor=None):
             if why:
                 return out(text, None, why)
             every = F['bars'].get(k) or []
-            if any(_spike(every, max(range(i - 251, i + 1), key=lambda z: c[z][1])) for i in range(len(c) - e, len(c))):   # 하루만 튄 값이 1년 고점이 되어 '많이 내렸다'가 되지 않게
+            if any(_spike(every, max(range(i - 251, i + 1), key=lambda z: c[z][1]), _real(F, k)) for i in range(len(c) - e, len(c))):   # 하루만 튄 값이 1년 고점이 되어 '많이 내렸다'가 되지 않게
                 return out(text, None, f'{k} 1년 고점이 하루만 튄 값 — 자료 오류인지 확인')
             vals = fresh(k, [(c[i][0], _pct(c[i][1], max(z for _, z in c[i - 251:i + 1]))) for i in range(len(c) - e, len(c))])
             if not vals:
@@ -524,6 +537,17 @@ def one(v, x, F, floor=None):
             text = (f"{k} {pko} 이익 추정 30일 {'상향이 하향보다 많음' if v['want'] == 'up' else '하향이 상향보다 많음'}" if ty == 'rev'
                     else f"{k} {pko} 이익 추정 {int(v['days'])}일 변화 {float(v['value']):g}% {OPKO[v['op']]}")
             E = F['est']
+
+            def twice(text, ok, now):   # 풀림도 같음 — 하루 틀린 값으로 매도 장이 닫히지 않게(12/22 페이블). 기다리는 동안은 울리지도 풀리지도 않음
+                if not EST_TWICE or F.get('_raw'):
+                    return out(text, ok, now, E['at'])
+                old = x['est_log'].get(_leaf_id(v)) if isinstance(x.get('est_log'), dict) else None
+                old = old if isinstance(old, dict) else {}
+                old = {d: o for d, o in old.items() if d < E['at'] and (dt.date.fromisoformat(E['at']) - dt.date.fromisoformat(d)).days <= EST_MAX_DAYS + 3}
+                seq = [old[d] for d in sorted(old)] + [ok]
+                if seq[-2:] != [ok, ok] and (ok or F.get('_rel') or _sure(seq)):   # 매매를 일으키는 쪽(약속의 맞음, 풀림의 맞음·아님)은 마지막 두 수집이 모두 같을 때만. 약속의 아님은 앞서 두 번 이어 맞았던 것이면 하루 더 기다림(하루 튄 아님으로 '풀렸습니다'가 안 나가게)
+                    return out(text, None, f'{now} — {EST_WAIT}', E['at'])
+                return out(text, ok, now, E['at'])
             age = (F['t'].date() - dt.date.fromisoformat(E['at'])).days if E.get('at') else 999
             if not 0 <= age <= EST_MAX_DAYS or k in [str(z.get('ticker') if isinstance(z, dict) else z) for z in (E.get('fail') or [])] or k not in E['data']:
                 return out(text, None, '이익 추정 자료가 없거나 오래됨', E.get('at'))
@@ -532,13 +556,13 @@ def one(v, x, F, floor=None):
                 u, d = _num(r.get('upLast30days')), _num(r.get('downLast30days'))
                 if u is None or d is None or u + d == 0:
                     return out(text, None, '추정을 바꾼 곳이 없음', E['at'])
-                return out(text, u > d if v['want'] == 'up' else d > u, f'상향 {u:g} · 하향 {d:g}', E['at'])
+                return twice(text, u > d if v['want'] == 'up' else d > u, f'상향 {u:g} · 하향 {d:g}')
             r = (E['data'][k].get('eps_trend') or {}).get(pe) or {}
             a, b = _num(r.get('current')), _num(r.get(f"{int(v['days'])}daysAgo"))
             if a is None or not b or b <= 0:   # 적자에서 % 변화는 방향이 뒤집힘
                 return out(text, None, '추정 자료 없음(또는 적자라 % 비교가 안 됨)', E['at'])
             g = _pct(a, b)
-            return out(text, OPS[v['op']](g, float(v['value'])), f'{g:+.1f}%', E['at'])
+            return twice(text, OPS[v['op']](g, float(v['value'])), f'{g:+.1f}%')
         if ty == 'ind':
             s = v['series']
             lim = float(v['value'])
@@ -700,6 +724,14 @@ def _mixed(items):
     return out
 
 
+EST_MIX = '풀림 조건에서 종가와 이익 추정을 함께(all) 묶음 — 종가만이나 추정만으로 적거나 트리거를 나눔'
+
+
+def est_mixed(items):
+    """풀림에서 종가와 all로 묶인 이익 추정이 있나. 추정은 이틀 뒤에야 가려지는데 종가는 그날 것이라, 지난 날을 되짚으면 틀린 풀림·놓친 풀림이 생김(12/22 아스트라·페이블) — 재지 않고 다시 판단으로 보냄."""
+    return any(v.get('type') in ('rev', 'eps') for v in _mixed(items))
+
+
 def _dated(v):
     """날짜별 값이 자료에 남아 있어 지난 날을 그대로 다시 읽을 수 있는 지표(신용잔고는 월간이라 아님)."""
     return v.get('type') == 'ind' and v.get('series') in IND_MAX_DAYS
@@ -719,6 +751,31 @@ def _rel_items(x):
     return items + [from_cond(x['release'], x.get('target')) or {'type': 'human', 'text': '풀림 조건'}] if x.get('release') else items
 
 
+def est_log(x, F):
+    """약속·풀림의 이익 추정 항목마다 수집한 날의 맞음·아님(못 잰 수집은 None) — one()의 twice가 앞 수집과 견줌. 항목이 없으면 None."""
+    ask = [v for k in (x.get('verify'), _rel_items(x)) for v in leaves(k) if v.get('type') in ('rev', 'eps')]
+    w = from_cond(x.get('cond'), x.get('target'))
+    ask += [v for v in leaves([w] if w else []) if v.get('type') in ('rev', 'eps')]
+    if not ask:
+        return None
+    out_, was, at = {}, x.get('est_log') if isinstance(x.get('est_log'), dict) else {}, str((F.get('est') or {}).get('at') or '')[:10]
+    for v in ask:
+        k, r = _leaf_id(v), one(v, x, {**F, '_raw': True})
+        row = {d: o if o is None else bool(o) for d, o in was[k].items()} if isinstance(was.get(k), dict) else {}
+        if at and at <= F['t'].date().isoformat() and (r['ok'] is not None or at not in row):
+            row[at] = r['ok']
+        out_[k] = {d: row[d] for d in sorted(row)[-30:]}
+    return out_
+
+
+def _sure(seq):
+    """수집 차례대로 본 값에서 마지막으로 두 번 이어진 값. 없으면 아님. 못 잰 수집(None)은 이어진 것을 끊음."""
+    sure = False
+    for a, b in zip(seq, seq[1:]):
+        sure = b if b is not None and a is b else sure
+    return sure
+
+
 def rel_log(x, F):
     """종가와 묶인 추정·지표·보유를 거래일마다 따로 적은 것 — 그날 종가가 며칠 늦게 와도 그날의 추정과 맞춰 봄(12/22 원격 검토).
     그날 장이 끝나고 다음 장이 끝나기 전까지 잰 값이 그날 것 — 그사이 추정이 갱신되면 앞뒤 어느 쪽이든 한 번이라도 맞으면 맞음(파는·사는 말을 멈추는 쪽). 못 잰 것은 안 적음.
@@ -729,7 +786,8 @@ def rel_log(x, F):
         return None
     old = x.get('rel_log') if isinstance(x.get('rel_log'), dict) and x['rel_log'].get('sig') == rel_sig(x) else {}
     out = {'sig': rel_sig(x), 'days': {k: dict(v) for k, v in (old.get('days') or {}).items()}}
-    got = [(_leaf_id(v), one(v, {**x, 'verify': None}, F)['ok']) for v in ask]
+    got = [(_leaf_id(v), one(v, {**x, 'verify': None}, {**F, '_rel': True})) for v in ask]
+    got = [(k, r['ok']) for k, r in got]
     for m in _px_markets(items, F):
         d, final = session(m, F['t'])
         if not final:   # 마감 직후 — 방금 끝난 날의 값인지 전날 값인지 애매하니 적지 않음(다음 회차에 적음)
@@ -737,7 +795,7 @@ def rel_log(x, F):
         row = out['days'].setdefault(f'{m}:{d.isoformat()}', {})
         for k, ok in got:
             if ok is not None:
-                row[k] = bool(ok or row.get(k))
+                row[k] = bool(ok or row.get(k) is True)
     return out
 
 
@@ -749,7 +807,9 @@ def released(x, F):
         return None
     if not x.get('release_verify') and items[0].get('type') == 'human':
         return {'text': '풀림 조건', 'ok': None, 'now': '코드가 잴 수 없음', 'asof': None}
-    rel, y, G = {'type': 'any', 'of': items}, {**x, 'verify': None}, _rel_early(items, F)
+    if est_mixed(items):
+        return {'text': '풀림 조건', 'ok': None, 'now': EST_MIX, 'asof': None, 'stuck': True}
+    rel, y, G = {'type': 'any', 'of': items}, {**x, 'verify': None}, {**_rel_early(items, F), '_rel': True}
     px = [v for v in leaves(items) if v.get('type') in PX]
     after = start_ts(y, G)
     log = (x['rel_log'].get('days') or {}) if isinstance(x.get('rel_log'), dict) and x['rel_log'].get('sig') == rel_sig(x) else {}
@@ -785,7 +845,7 @@ def released(x, F):
     if now['ok'] is False and unk:
         d, why = unk
         if all(z == IND_LATE for z in why):   # 하루 늦게 나오는 금리 — 들어오면 저절로 가려짐
-            return {'text': now['text'], 'ok': None, 'now': f'{d.month}/{d.day}에 가격은 풀림 조건에 닿았는데 {IND_LATE}', 'asof': now['asof']}
+            return {'text': now['text'], 'ok': None, 'now': f'{d.month}/{d.day}에 가격은 풀림 조건에 닿았는데 {why[0]}', 'asof': now['asof']}
         if all(z in (NO_LOG, IND_GAP) for z in why):   # 되짚을 수 없음 — 판단을 다시 확인(confirmed_at)하면 그 뒤부터만 봄
             return {'text': now['text'], 'ok': None, 'now': f'{d.month}/{d.day}에 가격은 풀림 조건에 닿았는데 {why[0]} — 판단을 다시 확인', 'asof': now['asof']}
         return {'text': now['text'], 'ok': None, 'now': f'지난 종가 때({d.month}/{d.day}) 닿았는지 못 잼 — 시세·자료 수집 확인', 'asof': now['asof']}
@@ -797,6 +857,26 @@ def act_sig(x):
     조건·근거·판단 이름은 넣지 않는다: 조건은 보내기 직전 장부의 지금 것으로 다시 재고, 근거의 오타를 고쳤다고 같은 할 일이 두 번 가면 안 됨(12/22 아스트라 4차)."""
     say = x.get('say') if isinstance(x.get('say'), dict) else {}
     return B.alert_id('act', json.dumps({**{k: x.get(k) for k in ('account', 'accounts', 'target', 'side', 'action', 'from_pct', 'to_pct', 'legs')}, 'past': say.get('past')}, ensure_ascii=False, sort_keys=True), '')
+
+
+def _eps_way(m, after):
+    """'추정 하향 5% 이상'·'EPS +5% 이상'·'EPS −5% 이하' → (음수인가, 맞는 부등호들). 못 읽으면 (…, None)."""
+    after = re.sub(r'^(를|을|보다)', '', after)
+    if re.match(r'.{0,8}?([지진].{0,2}(못|않|안)|안넘|못넘|아니|안되|못미)', after):   # '5%를 넘지 못하면' — 부정은 읽지 않고 다시 쓰게
+        return False, None
+    up = lambda flip=False: tuple(z.replace('>', '<') if flip else z for z in (('>=',) if after.startswith('이상') else ('>',) if re.match('넘|초과', after) else ('>', '>=')))
+    dn = ('<=',) if after.startswith('이하') else ('<',) if after.startswith('미만') else ('<', '<=')
+    big, small = re.match(r'이상|넘|초과|위|크', after), re.match(r'이하|미만|밑|아래|작', after)
+    minus, plus = re.search('[-−–]', m[2]), '+' in m[2]
+    if '하향' in m[0] or '상향' in m[0]:   # 크기로 말함 — '하향 5% 이상' = −5% 이하
+        neg = '하향' in m[0]
+        if neg and plus or not neg and minus or '하향' in m[0] and '상향' in m[0]:
+            return neg, None
+        if minus:   # '하향 −5% 이하' — 부호까지 적었으면 값으로 말한 것
+            return True, None if big else dn
+        return neg, None if small else up(neg)
+    neg = bool(minus)
+    return neg, up() if big else dn if small else dn if minus else up() if plus else None
 
 
 def _clauses(s, own=()):
@@ -880,6 +960,9 @@ def always(x, F, trs, stale_acc):
 
     def add(text, ok, now=''):
         rows.append({'text': text, 'ok': ok, 'now': now, 'asof': today})
+
+    def stick(text, now):   # 기다려도 안 풀림 — 판단 쪽이 고쳐야만(12/22 페이블)
+        rows.append({'text': text, 'ok': None, 'now': now, 'asof': today, 'stuck': True})
     if x.get('until'):
         try:
             dt.date.fromisoformat(str(x['until'])[:10])
@@ -888,7 +971,7 @@ def always(x, F, trs, stale_acc):
             add('기한', None, '날짜가 틀림')
     accs = accounts_of(x)
     if not accs:
-        add('어느 계좌의 할 일인지', None, '적혀 있지 않음')
+        stick('어느 계좌의 할 일인지', '적혀 있지 않음')
     elif any(a not in F['hold'] for a in accs):
         add('지금 보유를 읽음', None, '계좌 보유 자료 없음')
     if stale_acc is None:
@@ -897,14 +980,14 @@ def always(x, F, trs, stale_acc):
         add('지금 보유를 본 판단', None, '계좌가 바뀐 뒤 새 판단이 아직 없음')
     mine = made_of(x)
     if mine is None:
-        add('판단 날짜', None, '언제 정한 조건인지 모름')
+        stick('판단 날짜', '언제 정한 조건인지 모름')
     elif mine > today or (made_ts(x) and made_ts(x) > F['t']):
         add('판단 날짜', None, '앞날로 적혀 있음')
     else:
         newer = [y for y in trs if isinstance(y, dict) and y.get('id') != x.get('id') and set(accounts_of(y)) & set(accs) and ticks_of(y) & ticks_of(x)
                  and str(y.get('state') or '대기') not in ('대체됨', '닫음') and newer_than(x, y) is not False]
         if newer:
-            add('가장 새 판단', None, f"같은 종목에 더 새 판단이 있음({max(made_of(y) or '날짜 모름' for y in newer)})")
+            stick('가장 새 판단', f"같은 종목에 더 새 판단이 있음({max(made_of(y) or '날짜 모름' for y in newer)})")
     gate = x.get('stance_gate')
     gate = [gate] if isinstance(gate, str) else list(gate or [])
     if not set(DEFENSE) <= set(gate):   # 대세에 따라 달라지는 행동 — 대세가 유효하고 무효선이 안 닿았을 때만
@@ -912,7 +995,7 @@ def always(x, F, trs, stale_acc):
         if not s.get('direction') or not s.get('valid_until') or str(s['valid_until'])[:10] < today:
             add('대세 판단이 유효함', None, '대세 판단 기간이 지남')
         elif not gate:
-            add('어느 대세에서 하는 행동인지', None, '적혀 있지 않음')
+            stick('어느 대세에서 하는 행동인지', '적혀 있지 않음')
         elif s.get('direction') not in gate and s.get('phase') not in gate:
             add(f"대세가 {'·'.join(map(str, gate))}", False, str(s.get('direction')))
         else:
@@ -949,12 +1032,12 @@ def verify(x, F, trs=(), stale_acc=()):
     rows = always(x, F, trs, stale_acc)
     bad = lint(x)
     if bad and items:
-        rows.append({'text': '글과 확인 조건이 맞음', 'ok': None, 'now': '; '.join(bad)[:160], 'asof': None, 'free': True})
+        rows.append({'text': '글과 확인 조건이 맞음', 'ok': None, 'now': '; '.join(bad)[:160], 'asof': None, 'free': True, 'stuck': True})
     if isinstance(items, list) and items and x.get('cond_role') != 'screen':   # cond_role 'screen' = 선은 화면용일 뿐이라고 판단이 밝힘
         w = from_cond(x.get('cond'), x.get('target'))
         if w is None:
             if isinstance(x.get('cond'), dict) and x['cond'].get('type'):
-                rows.append({'text': '걸어 둔 선', 'ok': None, 'now': '코드가 잴 수 없는 조건', 'asof': None})
+                rows.append({'text': '걸어 둔 선', 'ok': None, 'now': '코드가 잴 수 없는 조건', 'asof': None, 'stuck': True})
         elif not covered(w, items):
             c = one(w, x, F)
             rows.append({**c, 'text': '걸어 둔 선 — ' + c['text']})
@@ -967,11 +1050,16 @@ def verify(x, F, trs=(), stale_acc=()):
         rows.append({'text': '함께 약속한 조건', 'ok': None, 'now': '코드가 확인할 모양으로 적혀 있지 않음', 'asof': None})
     else:
         rows = [one(v, x, F) for v in items] + rows
+    line = from_cond(x.get('cond'), x.get('target'))   # 화면용 선이 추정인 것도(12/22 페이블)
+    if EST_OTHER and any(v.get('type') in ('rev', 'eps') for k in (items, _rel_items(x), [line] if line else []) for v in leaves(k)):
+        # 이익 추정은 원천이 하나라, 실제로 바뀐 날과 틀린 날이 겹치면 몇 번을 이어 봐도 가를 수 없음(12/22 아스트라 17차) — 판단 쪽이 같은 수집 날짜를 다른 원천으로 대조해 est_ok에 그 날짜를 적은 뒤에만 매매 글이 나감
+        at = str((F.get('est') or {}).get('at') or '')[:10]
+        rows.append({'text': '이익 추정을 다른 원천과 대조', 'ok': True if at and x.get('est_ok') == at else None, 'now': f'{at} 대조함' if at and x.get('est_ok') == at else EST_ASK, 'asof': at or None, 'est_ask': True})
     oks = [r['ok'] for r in rows]
     ok = False if False in oks else True if oks and all(o is True for o in oks) else None
     unk = [r for r in rows if r['ok'] is None]
     late = ok is None and all(any(w in str(z['now']) for w in LATE) for r in unk for z in _unk(r))
-    return {'ok': ok, 'late': late, 'rows': rows, 'at': B.stamp(F['t']), 'left': [f"{r['text']} — {r['now']}" for r in rows if r['ok'] is not True],
+    return {'ok': ok, 'late': late, 'stuck': [r['text'] for r in rows if r.get('stuck')], 'rows': rows, 'at': B.stamp(F['t']), 'left': [f"{r['text']} — {r['now']}" for r in rows if r['ok'] is not True],
             'safe': [SAY_LINT if r['text'].startswith('글과 확인') else '사람이 확인할 조건이 남음' if _free(r) else f"{r['text']} — {r['now']}" for r in rows if r['ok'] is not True]}
 
 
@@ -1028,6 +1116,8 @@ def lint(x):
         walk(v)
     if len({bool(_KR.match(str(v.get('ticker') or '').upper())) for v in leaves(x.get('release_verify')) if v.get('type') in PX}) > 1:   # 어느 날끼리 짝인지 정할 수 없음(12/22 아스트라 8차)
         bad.append('풀림 조건에 한국과 미국 종가가 섞임 — 트리거를 둘로 나눔')
+    if est_mixed(_rel_items(x)):
+        bad.append(EST_MIX)
     if any(v.get('type') == 'released' and not v.get('due') for v in leaves(x.get('release_verify'))):
         bad.append('풀림 조건의 released에 due(발표 예정 때)가 없음')
     if any(v.get('type') == 'any' and any(z.get('type') == 'released' for z in leaves(v.get('of'))) for v in leaves(x.get('release_verify'))):
@@ -1070,8 +1160,11 @@ def lint(x):
             E_ = M_ if len(own) > 1 else L_
             m_ = re.search(r'(하향|상향|추정|EPS)([^0-9→,·]{0,8})(\d[\d.]*)%(?!→|씩?만?(?:줄|팔|사|담|덜|늘|매|옮))', c_.split('면')[0])   # '…이면 50% 줄이자'의 50%는 할 일의 크기
             if m_:   # 숫자와 방향까지 — '하향 −5%'라고 적고 −1%나 +5%를 재는 것
-                neg = True if '하향' in m_[0] or re.search('[-−–]', m_[2]) else False if '상향' in m_[0] else None
-                same = lambda v: abs(abs(float(v.get('value') or 0)) - float(m_[3].rstrip('.'))) < 1e-9 and (neg is None or (float(v['value']) < 0) == neg and str(v.get('op'))[:1] == ('<' if neg else '>'))
+                neg, op_ = _eps_way(m_, c_.split('면')[0][m_.end():])
+                if op_ is None:   # 부등호 하나만 잘못 적어도 반대로 울림 — 방향을 모르면 통과시키지 않음(12/22 아스트라 10차)
+                    bad.append("글의 이익 추정 %가 오르는 쪽인지 내리는 쪽인지 읽지 못함 — '상향 5% 이상'·'하향 5% 이상'처럼 적음")
+                    continue
+                same = lambda v: abs(abs(float(v.get('value') or 0)) - float(m_[3].rstrip('.'))) < 1e-9 and (float(v['value']) < 0) == neg and v.get('op') in op_
                 if not all(any(v.get('type') == 'eps' and norm(v.get('ticker')) == k and same(v) for v in E_) for k in who):
                     bad.append('글에는 이익 추정이 몇 % 바뀌는 조건이 있는데 같은 방향·숫자의 eps가 verify에 없음')
             if len(own) > 1 and not named and re.search(r'상향|하향|추정|EPS', c_):   # 어느 종목 이야기인지 코드는 모름 — 한 종목 것만 재고 지나가지 않게

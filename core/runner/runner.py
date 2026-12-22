@@ -1047,6 +1047,25 @@ def _nicer(want):
     return f
 
 
+def _cpu_sample(pgid, seen):
+    """프로세스 묶음 pgid에 든 프로세스마다 utime+stime(틱)의 가장 큰 값을 seen에 둔다 — /proc만, 실패해도 조용히."""
+    try:
+        for d in os.listdir('/proc'):
+            if not d.isdigit():
+                continue
+            try:
+                with open(f'/proc/{d}/stat') as f:
+                    rest = f.read().rsplit(')', 1)[1].split()
+            except (OSError, IndexError):
+                continue
+            if len(rest) > 12 and rest[2] == str(pgid):
+                t = int(rest[11]) + int(rest[12])
+                if t > seen.get(d, 0):
+                    seen[d] = t
+    except Exception:  # noqa: BLE001 — 재기가 작업을 막지 않게
+        pass
+
+
 def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     """(끝 상태, 마지막 줄들). mem(dict)이 있으면 rss_mb(가장 큰 프로세스)·cg_mb(묶음 전체 최고치)를 채운다."""
     script = 'set -eo pipefail\n' + '\n'.join(lines) + '\n'
@@ -1056,11 +1075,14 @@ def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     peak = [0]
     stop = threading.Event()
 
+    cpu_seen = {}   # pid → 본 가장 큰 utime+stime(틱) — 같은 프로세스 묶음(pgid = 작업 bash)만
+
     def sample():  # 묶음 전체 메모리(작업 + 실행기) 최고치 — 2초마다
         while not stop.is_set():
             v = cg_read('current')
             if v and v.strip().isdigit():
                 peak[0] = max(peak[0], int(v))
+            _cpu_sample(p.pid, cpu_seen)
             stop.wait(2)
     sm = threading.Thread(target=sample, daemon=True)
     sm.start()
@@ -1100,7 +1122,14 @@ def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     if mem is not None:
         if ru is not None:
             mem['rss_mb'] = max(mem.get('rss_mb', 0), int(ru.ru_maxrss / 1024))
-            mem['cpu_s'] = round(mem.get('cpu_s', 0) + ru.ru_utime + ru.ru_stime, 1)   # 서버 CPU 크레딧을 무엇이 쓰나(12/19)
+            got = ru.ru_utime + ru.ru_stime
+            # 12/22 A 신선도: 시간 초과로 끊으면 bash 아래 프로세스(python 등)는 우리가 거두지 않아 ru에 안 잡혀 0으로 적혔다
+            # (pb-board·chart-daily·etf-us-changes '계산 없이 기다림' 오판) — 2초마다 본 묶음 CPU 합이 더 크면 그 값
+            smp = sum(cpu_seen.values()) / (os.sysconf('SC_CLK_TCK') or 100)
+            if smp > got:
+                got = smp
+                mem['cpu_from'] = 'sampled'
+            mem['cpu_s'] = round(mem.get('cpu_s', 0) + got, 1)   # 서버 CPU 크레딧을 무엇이 쓰나(12/19)
         if peak[0]:
             mem['cg_mb'] = max(mem.get('cg_mb', 0), int(peak[0] / 1048576))
     return rc, tail

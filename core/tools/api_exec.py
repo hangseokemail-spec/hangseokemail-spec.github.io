@@ -117,6 +117,9 @@ def posted_at(name, text):
     m = re.match(r'(\d{8})-(\d{4})', name)
     if m:
         return dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
+    m = re.match(r'(\d{8})-', name)   # 날짜만 있는 이름(예 '20261222-지표탐사-시험') — 그날 0시(12/22 B 고침: 시각이 없어 영영 안 줍던 일)
+    if m:
+        return dt.datetime.strptime(m.group(1), '%Y%m%d').replace(tzinfo=KST)
     m = re.search(r'(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})', text)
     if m:
         return dt.datetime.strptime(m.group(1) + ' ' + m.group(2), '%Y-%m-%d %H:%M').replace(tzinfo=KST)
@@ -160,6 +163,8 @@ def why_take(name, text):
             if b_recent(name):
                 return None                 # B가 아직 커밋하는 중(선점만 늦음)
             return f"B 선점 만료({rec.get('until')}) — 멈춘 일감 이어받음"
+    if not rec and re.search(r'^- 실행:\s*API', text, re.M):
+        return "'- 실행: API' 표시 — B가 못 닿는 일감(CHANNEL 2절)"   # 12/22 B 고침: 표시가 있어도 60분·시각 조건을 기다리던 일
     if b_limited():
         return 'B 한도 표시(LIMIT.json)'
     t = posted_at(name, text)

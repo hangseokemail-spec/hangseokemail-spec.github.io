@@ -210,6 +210,8 @@ def check_post(raw):
         if not re.match(r'^[A-Za-z0-9가-힣._:/\-]{1,96}$', rid):
             raise Reject('봤음 id 모양이 틀림')
         return {'op': 'ack', 'id': rid, 'what': body.get('what') if body.get('what') in ('trigger', 'judgment', 'qa') else 'alert'}
+    if body.get('op') == 'diary':    # 12/22 매매 일기 — 검사와 규칙은 diary.py
+        return {'op': 'diary', 'body': body}
     if body.get('op') == 'action':   # 12/11 화면 개편 — 발동 띠 [했음][안 함][나중에] → 장부 wealth/actions.jsonl(성적표가 채점)
         tid = str(body.get('trigger') or '')
         if not re.match(r'^[A-Za-z0-9가-힣._:\-]{1,80}$', tid):
@@ -457,6 +459,12 @@ def _judge_req(data, acc, fp0, fp1, why):
 
 def apply_post(data, op):
     """서비스가 부른다(잠금 안). 거울 고침 + 작업 줄 + 판단 요청 → 응답 dict."""
+    if op['op'] == 'diary':
+        D = _diary()
+        try:
+            return {'ok': True, 'note': D.record(data, op['body']), 'diary': D.view(data)}
+        except D.Reject as e:
+            raise Reject(str(e)) from None
     P = _paths(data)
     with LOCK:
         b = _load(P['mirror'])
@@ -510,6 +518,14 @@ def apply_post(data, op):
             _judge_req(data, op['account'], fp0, fp1, f'{t[5:16]} {op["source"]} {op["kind"]} {len(change["diff"])}종목 바뀜')
         return {'ok': True, 'account': op['account'], 'changed': fp0 != fp1, 'fp': fp1, 'warnings': warn,
                 'holdings': b['holdings']['accounts'][op['account']], 'change': change}
+
+
+def _diary():
+    import sys
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import diary
+    return diary
 
 
 # ───────────── 장부 쪽 — 서버 작업 ─────────────
@@ -567,7 +583,7 @@ def build_mirror(L):
             'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
             'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L),
-            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'synced_at': stamp()}
+            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'screen': _screen(L), 'synced_at': stamp()}
 
 
 def _ma_levels(L):
@@ -576,6 +592,13 @@ def _ma_levels(L):
     if not isinstance(j, dict) or not isinstance(j.get('tickers'), dict):
         return None
     return {'made': j.get('made'), 'tickers': j['tickers'], 'check': j.get('check')}
+
+
+def _screen(L):
+    """첫 화면 글(장부 wealth/screen.json — 판단 쪽이 씀, JUDGE.md 19절). 모양이 틀리면 싣지 않는다(화면은 '정리 없음')."""
+    s = _load(os.path.join(L, 'wealth', 'screen.json'))
+    ok = isinstance(s, dict) and s.get('until') and isinstance(s.get('accounts'), dict) and isinstance(s.get('axes'), list) and len(s['axes']) == 7
+    return s if ok else None
 
 
 def _etf_look(L):
@@ -745,15 +768,15 @@ def pending_accounts(L, data):
                 if o.get('op') in ('apply', 'import') and not (o.get('oid') and isinstance(ids, list) and o['oid'] in ids):
                     a = str(o.get('account') or '*') if o['op'] == 'apply' else '*'
                     out[a] = min(out.get(a) or '9', str(o.get('at') or ''))
-        # 못 넣고 .bad로 빠진 보유 변경 — 다시 넣거나(그 계좌의 더 새 변경이 장부에 생김) .bad에서 지울 때까지 반영 전으로 봄
+        # 못 넣고 .bad로 빠진 보유 변경 — 다시 넣거나(그 계좌의 더 새 변경이 장부에 생김) .bad에서 지울 때까지 반영 전으로 봄. 어느 계좌인지 모르는 것(깨진 줄·통째 넣기)은 지워야만 풀림
         done = {}
         for c in _jsonl(os.path.join(_db(os.path.realpath(L)), 'changes.jsonl')):
-            for a in (str(c.get('account')), '*'):
-                done[a] = max(done.get(a) or '', str(c.get('ts') or ''))
+            a = str(c.get('account'))
+            done[a] = max(done.get(a) or '', str(c.get('ts') or ''))
         for o in _jsonl(P['ops'] + '.bad'):
             if o.get('op') in ('apply', 'import') or 'raw' in o:
                 a, at = str(o.get('account') or '*') if o.get('op') == 'apply' else '*', str(o.get('failed_at') or '')
-                if at and _secs(done.get(a)) <= _secs(at):
+                if at and (a == '*' or _secs(done.get(a)) <= _secs(at)):
                     out[a] = min(out.get(a) or '9', at)
     except (OSError, ValueError, AttributeError):
         return None
@@ -823,6 +846,9 @@ def sync(L, data):
                     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
                     with open(os.path.join(L, 'wealth', 'actions.jsonl'), 'a', encoding='utf-8') as f:
                         f.write(json.dumps({k: v for k, v in op.items() if k not in ('op', 'oid')}, ensure_ascii=False) + '\n')
+                    n += 1
+                elif op.get('op') == 'diary':
+                    _diary().to_ledger(L, op)
                     n += 1
                 elif op.get('op') == 'ack':
                     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
@@ -901,6 +927,10 @@ def sync(L, data):
             m = build_mirror(L)
             _replay(m, _jsonl(P['ops']))      # 이 사이 들어온 작업
             _write(P['mirror'], m)
+            try:
+                _diary().sync_mirror(L, data)
+            except Exception as e:
+                print(f'매매 일기 거울 못 씀 {type(e).__name__}')
     return n, f'장부에 작업 {n}건 넣음'
 
 

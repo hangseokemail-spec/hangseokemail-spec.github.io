@@ -1259,125 +1259,37 @@
     ],
     "message": "타점: 매일 갱신 {utc}"
    },
-   "mem_mb": 50,
-   "mem_src": "잼(클라우드 564종목 28MB·4.6초) — 서버 풀 읽기 여유분 더함",
+   "mem_mb": 260,
+   "mem_src": "12/22 ta 편지 1345: 경쟁장(ta/evo/live.py) 포함 클라우드 최대 179MB, 서버 일봉 여유 — 이전: 잼(클라우드 564종목 28MB·4.6초) — 서버 풀 읽기 여유분 더함",
    "note": "타점(ta/) 매일 갱신 — 석스님 12/22 09:53 결정 카드 'seoks.app에 올리기', ta 편지 20261222-0954. 아침 순서 chart-daily 바로 뒤. 손 실행 core/runner/kick/ta-build.txt"
   },
   {
-   "name": "fore-press",
-   "lane": "codex",
+   "name": "pb-live",
+   "lane": "main",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
-   "where_why": "Codex 인증·agy 로그인·Anthropic 키가 서버에만",
-   "need_1201": "아니오",
-   "nice": 15,
-   "mem_mb": 350,
-   "mem_src": "추정(role-trial과 같은 세 회사 동시)",
-   "timeout_min": 100,
+   "where_why": "허브에 공개된 파일만 읽음(표준 라이브러리, 키·토큰 없음)",
+   "mem_mb": 60,
+   "mem_src": "잼(12/23 클라우드 362곳, 0.5초)",
+   "timeout_min": 5,
    "cron": [
-    "10 10 * * 6"
+    "5 7 * * 2-6",
+    "10 8 * * 2-6",
+    "15 10 * * 2-6",
+    "25 19 * * *"
    ],
-   "late_ok_min": 1200,
-   "checkouts": [
-    {
-     "repo": "news-data",
-     "link": "{tmp}/nd"
-    }
-   ],
-   "env": [
-    "TG_API_ID",
-    "TG_API_HASH"
-   ],
-   "env_opt": [
-    "ANTHROPIC_API_KEY",
-    "ANTHROPIC_API_KEY_B"
-   ],
+   "late_ok_min": 300,
    "cmd": [
-    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
-    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 기자는 이번 호를 거름\"",
-    "python3 core/fore/desk/desk.py weekly"
-   ],
-   "finally": [
-    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
-   ],
-   "commit": [
-    {
-     "paths": [
-      "fore/data.json",
-      "fore/list.json",
-      "outlook/index.json",
-      "outlook/hub.json",
-      "outlook/issue",
-      "core/fore/log",
-      "core/fore/desk/filed",
-      "core/fore/settled.jsonl",
-      "core/fore/manual.json",
-      "core/ops/ask",
-      "core/signal/hq/inbox"
-     ],
-     "message": "앞날 전망 기자단 마감 {kst_date} {kst_hm}(서버)",
-     "theirs": true
-    },
-    {
-     "checkout": "{tmp}/nd",
-     "paths": [
-      "config/codex_auth.enc"
-     ],
-     "message": "Codex 인증 갱신(예보 기자단) {kst_date}"
-    }
-   ],
-   "not_during": [
-    [
-     "04:20",
-     "08:45"
-    ]
-   ],
-   "note": "토요일마다 기자 여덟(클로드·GPT·제미나이)이 예보와 글을 내고 데스크가 골라 실음(core/fore/desk/RULES.md, 화면 /outlook/·/fore/). 같은 기준일의 호는 두 번 내지 않고, 이미 낸 기자는 다시 돌릴 때 건너뜀. 다섯보다 적게 내면 숫자 예보만 나감. 손 실행 core/runner/kick/fore-press.txt",
-   "settle": {
-    "reads": [
-     "us_equity"
-    ],
-    "note": "금요일 종가가 굳은 뒤"
-   }
-  },
-  {
-   "name": "fore-daily",
-   "lane": "signal",
-   "repo": "hangseokemail-spec.github.io",
-   "where": "server",
-   "need_1201": "아니오",
-   "nice": 15,
-   "where_why": "키 없음 · 서버 시세 풀과 지표 장부를 읽음",
-   "mem_mb": 95,
-   "mem_src": "잼 39MB(12/22 클라우드, 예보 한 벌 낼 때) + 시세 읽기 여유 — 작은 자리에서 돎",
-   "timeout_min": 8,
-   "cron": [
-    "55 9 * * 2-6"
-   ],
-   "late_ok_min": 600,
-   "cmd": [
-    "python3 core/fore/engine.py daily"
+    "python3 core/pb/live.py"
    ],
    "commit": {
     "paths": [
-     "fore/data.json",
-     "fore/list.json",
-     "outlook/index.json",
-     "outlook/hub.json",
-     "outlook/issue",
-     "core/fore/log",
-     "core/fore/settled.jsonl"
+     "pb/live.json"
     ],
-    "message": "앞날 예보 채점 {kst_date} {kst_hm}(서버)",
+    "message": "석스 콜 장중 재료 {kst_date} {kst_hm}(서버)",
     "theirs": true
    },
-   "note": "1·3·6개월 예보(core/fore/README.md, 화면 /fore/). 날마다 기한이 된 예보를 채점하고, 기자단 호가 7일 넘게 없을 때만 숫자 예보를 대신 냄. 낸 예보 파일은 고치지 않음. 손 실행 core/runner/kick/fore-daily.txt",
-   "settle": {
-    "reads": [
-     "us_equity"
-    ],
-    "note": "아침 일봉이 굳은 뒤"
-   }
+   "note": "석스님 12/23 05:13 '석스콜 종목들 시세가 하루 단위면 안되고 그것보다는 짧아야' — 어제까지의 합계를 적어 두면 화면(pb/live.js)이 1~2분마다 받는 시세로 답을 다시 계산. ta-build(06:50·07:55)·fund-daily·pb-board 뒤. 점수판의 답을 되살리지 못하면 앞 파일을 두고 실패로 끝남. 손 실행 core/runner/kick/pb-live.txt"
   },
   {
    "name": "pb-board",
@@ -1387,7 +1299,7 @@
    "where_why": "키 없음·표준 라이브러리 · 공개된 세 앱(regime·ta·fund)의 답과 서버 시세 풀만 읽음",
    "mem_mb": 90,
    "mem_src": "잼 93MB(12/22 클라우드 499곳, CPU 약 1분) — 작은 자리에서 돎",
-   "timeout_min": 25,
+   "timeout_min": 45,
    "cron": [
     "25 9 * * 2-6",
     "40 18 * * *"
@@ -1412,6 +1324,74 @@
      "us_equity"
     ],
     "note": "09:25 회차는 06:40 시세가 굳은 뒤"
+   }
+  },
+  {
+   "name": "evo-daily",
+   "lane": "quick",
+   "priority": 6,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키 없음·표준 라이브러리 · 공개된 앱 자료와 서버 시세 풀만 읽음",
+   "mem_mb": 70,
+   "mem_src": "잼 28MB(12/22 클라우드) + 시세 여유",
+   "timeout_min": 15,
+   "cron": [
+    "0 10 * * 2-6",
+    "10 19 * * *"
+   ],
+   "late_ok_min": 240,
+   "cmd": [
+    "python3 core/evo/arena.py run"
+   ],
+   "commit": {
+    "paths": [
+     "core/evo/log",
+     "core/evo/genes.json",
+     "core/evo/status.json",
+     "core/signal/finance/inbox"
+    ],
+    "message": "금융 앱 자연선택 기록 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "note": "모든 금융 앱의 자연선택 공용 틀(core/evo/README.md). 적고 채점할 뿐 앱의 답은 바꾸지 않음. pb-board(09:25·18:40) 뒤. 멈춘 앱이 있으면 나머지는 올리고 실패로 끝남. 손 실행 core/runner/kick/evo-daily.txt",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "10:00 회차는 06:40 시세가 굳은 뒤"
+   }
+  },
+  {
+   "name": "evo-wealth",
+   "lane": "quick",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "공동 시세 풀·비공개 장부",
+   "mem_mb": 70,
+   "mem_src": "evo-daily와 같음",
+   "timeout_min": 5,
+   "cron": [
+    "20 19 * * *"
+   ],
+   "late_ok_min": 240,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/evo/arena.py\" run --only-private --hub \"$RUNNER_HUB\" --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "wealth/evo",
+     "mail/finance/in"
+    ],
+    "message": "자산관리사 자연선택 기록 {kst_date}(서버 evo-wealth)",
+    "always": true
+   },
+   "note": "evo-daily와 같은 틀, 자산관리사 몫만. 기록·성적·편지 모두 비공개 장부에만. 판단과 알림은 바꾸지 않음. 손 실행 core/runner/kick/evo-wealth.txt",
+   "nice": 10,
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    }
   },
   {
@@ -3324,6 +3304,7 @@
    "lane": "slow",
    "repo": "seoks-ledger",
    "after": [
+    "rise-relay:changed",
     "etf-gem-fill:changed"
    ],
    "cron_why": "12/22 금융 프로젝트: 07:45 칸이 아침 밀림으로 08:2x에 돌아 08:20 브리프를 놓침 → 07:00 칸 더함(07:xx라 --if-late, 늦은 ETF 없으면 건너뜀)·아침 순서 목록에 etf 셋을 macro-cmdty 뒤로",
@@ -3344,7 +3325,7 @@
     "45 7 * * 2-6"
    ],
    "cmd": [
-    "case \"$RUNNER_SLOT\" in 03:*|07:*|21:*) M=--if-late ;; *) M= ;; esac; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $M"
+    "H=$(TZ=Asia/Seoul date +%H); D=$(TZ=Asia/Seoul date +%Y%m%d); [ \"$H\" -lt 16 ] && D=$(TZ=Asia/Seoul date -d yesterday +%Y%m%d); if ls snap/etf/home/HANARO-$D.json >/dev/null 2>&1; then export SITE_LATE_OK=NONE; echo \"HANARO 그날 집 파일 있음 — 홈페이지 전날 표 대신 집 파일\"; fi; case \"$RUNNER_SLOT\" in 03:*|07:*|21:*) M=--if-late ;; *) M= ;; esac; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $M"
    ],
    "timeout_min": 40,
    "nice": 10,
@@ -3362,7 +3343,9 @@
    "mem_mb": 120,
    "mem_src": "추정(표준 라이브러리, 종목 마스터 3개)",
    "note": "12/2 선생님: 18:30에 먼저 받고 20:10에 늦게 올린 운용사까지 다시 받음(같은 날 파일을 덮어씀), 화면 etf-board 18:50·20:45. O-etf-2(11/29 선생님): 폐간한 트래커 화면 대신 일간지 총평용 미국 주식 보유 변화만. 평일 20:10 = 다음 아침 발행일 파일, 03:30은 저녁 판이 없을 때만. 결과는 비공개 원장 snap/etf/us_changes·us_hold(얼리기 keep으로 보존) · 12/2 O-etf-3: 모든 집 그날 PDF(대응표 밖 TIGER·KIWOOM·KoAct는 이름으로), 바로 앞 한국 거래일과만 비교(빠지면 nocmp), 21:40·03:30은 늦은 ETF가 있을 때만(--if-late). 결과 머리 headline·counts·site_probe",
-   "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험"
+   "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험",
+   "est_min": 40,
+   "est_why": "12/22 A 신선도: 12/22 20:17~20:57 40분(시간 초과)·08:32~08:43 11분 — 07:45 칸이 길어지면 08:20 브리프 잠금 창을 덮음. 예상 시간을 제한 시간과 같게 둬 잠금 창 전에 끝날 수 없으면 시작하지 않게(runner.py _window_hold)"
   },
   {
    "name": "etf-us-changes-kick",
@@ -3385,9 +3368,10 @@
     }
    ],
    "cmd": [
-    "A=$(grep '^args:' \"$RUNNER_HUB/core/kick/etf-us-changes.txt\" | tail -1 | cut -d: -f2- | tr -cd 'A-Za-z0-9 _./-'); A1=${A%% / *}; case \"$A\" in *' / '*) A2=${A#* / } ;; *) A2= ;; esac; echo \"1: $A1 / 2: $A2\"; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A1 && { [ -z \"$A2\" ] || python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A2; }"
+    "H=$(TZ=Asia/Seoul date +%H); D=$(TZ=Asia/Seoul date +%Y%m%d); [ \"$H\" -lt 16 ] && D=$(TZ=Asia/Seoul date -d yesterday +%Y%m%d); if ls snap/etf/home/HANARO-$D.json >/dev/null 2>&1; then export SITE_LATE_OK=NONE; echo \"HANARO 그날 집 파일 있음 — 홈페이지 전날 표 대신 집 파일\"; fi; A=$(grep '^args:' \"$RUNNER_HUB/core/kick/etf-us-changes.txt\" | tail -1 | cut -d: -f2- | tr -cd 'A-Za-z0-9 _./-'); A1=${A%% / *}; case \"$A\" in *' / '*) A2=${A#* / } ;; *) A2= ;; esac; echo \"1: $A1 / 2: $A2\"; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A1 && { [ -z \"$A2\" ] || python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A2; }"
    ],
-   "timeout_min": 8,
+   "timeout_min": 20,
+   "timeout_why": "12/22 금융 프로젝트: 지금 수집은 13분 걸려 8분 한도면 늘 시간 초과(08:15 실패) → 20분",
    "nice": 10,
    "commit": {
     "paths": [
@@ -3403,7 +3387,9 @@
    "mem_src": "etf-us-changes와 같음",
    "need_1201": "아니오",
    "note": "O-etf-5(12/3): 손 실행용 — core/kick/etf-us-changes.txt 맨 아래 'args: <us_changes.py 인자>[ / <두 번째 실행 인자>]' 줄로 돈다(예 'args: --date 2026-12-02 --edition 2026-12-03 / --prev-date 2026-12-01 --edition 2026-12-03'). 인자는 영문·숫자·-./_ 만 남김. 끝나면 core/kick/etf-board.txt를 건드려 판을 다시 만든다 · 12/3 04:22 첫 실행은 --prev-date가 66개 전부를 다시 받다 60분 시간 초과(큰 자리를 붙잡아 Paper nd-collect가 04:50→05:25로 밀림) → us_changes 0bf209e로 고칠 ETF만 받게 고치고 시간 한도 8분(아침 창 04:20~08:45에 길게 돌지 않게)",
-   "enabled": true
+   "enabled": true,
+   "est_min": 20,
+   "est_why": "12/22 A 신선도: 12/22 20:17~20:57 40분(시간 초과)·08:32~08:43 11분 — 07:45 칸이 길어지면 08:20 브리프 잠금 창을 덮음. 예상 시간을 제한 시간과 같게 둬 잠금 창 전에 끝날 수 없으면 시작하지 않게(runner.py _window_hold)"
   },
   {
    "name": "etf-kick-stop-1203",
@@ -6604,6 +6590,7 @@
    "name": "etf-board",
    "lane": "signal",
    "after": [
+    "etf-us-changes-kick:changed",
     "etf-us-changes:changed"
    ],
    "after_why": "12/21 금융 프로젝트(메모리·ETF 원천 빈칸): 07:45 us_changes(느린 줄, 11분)가 08:00 판보다 늦게 끝나는 날에도 RISE·HANARO 채운 보유가 판에 들어가게 — 원장에 새로 쓴 때만 따라 돎(20초)",
@@ -6770,17 +6757,18 @@
    "where_why": "텔레그램 봇(seoks-notify)이 서버에만",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "클라우드 예약 → 텔레그램 길(2026-11-30 지휘 본부). core/notify/out/*.md 한 장 = 한 번 보냄. 결과 core/notify/sent.json · 12/1 O-hq-12월2일준비 ⑩: 09:43 알림이 안 간 까닭 = 감시 경로가 폴더 이름('core/notify/out')이라 파일에 안 맞아 한 번도 안 돎(runner.py tree_sig 고침). 예비 길: core/runner/kick/notify-relay.txt · 12/7 고침(C 서버): 봇 쪽 .env를 봇이 다시 쓰면 setfacl이 사라져 PermissionError(12/2 ok → 12/7 실패) — send.py가 비밀값 TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID(석스님 한 번: sudo bash /srv/seoks/hub/core/notify/import_token.sh)로 Bot API에 직접 보내고, 없으면 예전 seoks-notify 길. 세 번 다 실패하면 hq 편지(급함: 즉시)로 앱 알림 · 12/22 금융 포트 v2: 아침 07~09시 10분마다 회차(한 번 실패한 글 다시 보냄, send.py 3번까지), 못 보낸 글이 남으면 끝 코드 1",
+   "note": "클라우드 예약 → 텔레그램 길(2026-11-30 지휘 본부). core/notify/out/*.md 한 장 = 한 번 보냄. 결과 core/notify/sent.json · 12/1 O-hq-12월2일준비 ⑩: 09:43 알림이 안 간 까닭 = 감시 경로가 폴더 이름('core/notify/out')이라 파일에 안 맞아 한 번도 안 돎(runner.py tree_sig 고침). 예비 길: core/runner/kick/notify-relay.txt · 12/7 고침(C 서버): 봇 쪽 .env를 봇이 다시 쓰면 setfacl이 사라져 PermissionError(12/2 ok → 12/7 실패) — send.py가 비밀값 TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID(석스님 한 번: sudo bash /srv/seoks/hub/core/notify/import_token.sh)로 Bot API에 직접 보내고, 없으면 예전 seoks-notify 길. 세 번 다 실패하면 hq 편지(급함: 즉시)로 앱 알림 · 12/22 금융 포트 v2: 아침 07~09시 10분마다 회차(한 번 실패한 글 다시 보냄, send.py 3번까지), 못 보낸 글이 남으면 끝 코드 1 · 12/22 O-hq-밤알림미룸: 22~05시는 급한 것만, 미룬 글은 05~06시 10분 회차(매일)",
    "env_opt": [
     "TELEGRAM_BOT_TOKEN",
     "TELEGRAM_CHAT_ID"
    ],
    "cron": [
-    "*/10 7-9 * * 2-6"
+    "*/10 7-9 * * 2-6",
+    "*/10 5-6 * * *"
    ],
    "retry": {
     "times": 3,
-    "every_min": 5,
+    "every_min": 20,
     "until": "23:30"
    }
   },
@@ -10519,7 +10507,8 @@
      "wealth/alerts.jsonl",
      "wealth/turn/book_state.json",
      "wealth/actions.jsonl",
-     "wealth/turn/alarm_book.json"
+     "wealth/turn/alarm_book.json",
+     "wealth/diary/log.jsonl"
     ],
     "message": "자산관리사 장부 {kst_date} {kst_hm}(서버 wealth-book — 화면 입력·물어보기 옮김, 새 판단·답 알림 줄)"
    },
@@ -10550,6 +10539,43 @@
     }
    ],
    "note": "12/10 B 일감 '자산관리사 2판 ① 장부·입력·화면'(석스님 12/10 13:14~13:25 \"계좌 구성은 데이터베이스에 담아두고 매일매일 기록해\"): 작업 줄을 장부 wealth/db(accounts·holdings·changes.jsonl)에 같은 규칙(캡처=replace, 거래·메시지=delta 이동평균)으로 적용 → 장부(판단·알림·성적표 포함)로 거울을 다시 만들어 GET /api/wealth/book이 읽음. 토큰 0, 출력에 종목·수량 안 찍음. 작업 줄이 없으면 거울만 갱신(장부 판단이 바뀌면 화면에 반영)"
+  },
+  {
+   "name": "wealth-diary",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "cron": [
+    "55 7 * * 2-6",
+    "20 17 * * 1-5"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/diary.py\" score --ledger ."
+   ],
+   "timeout_min": 5,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "wealth/diary/scores.json"
+    ],
+    "message": "매매 일기 채점 {kst_date}(서버 wealth-diary)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부의 매매 일기 + 공동 시세 풀",
+   "mem_mb": 90,
+   "mem_src": "추정(종목 이름표와 적은 종목의 3년 일봉)",
+   "late_ok_min": 600,
+   "need_1201": "아니오",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/wealth/diary.py",
+      "core/runner/kick/wealth-diary.txt"
+     ]
+    }
+   ],
+   "note": "12/22 매매 일기: 장부 wealth/diary/log.jsonl(화면 /wealth/diary/와 텔레그램 PB가 적은 것, wealth-book이 옮김)을 20·60거래일 뒤 시장과 견줘 채점 → scores.json. 규칙은 core/wealth/diary.py 머리. 거울은 wealth-book이 5분 안에 다시 만듦. 토큰 0, 출력에는 건수만"
   },
   {
    "name": "wealth-port-sync",
@@ -17085,6 +17111,36 @@
    "note": "12/19 전략실 — rise 편지 12/15·12/18 ×2(석스님 12/15 \"저장소 없어서 못했다는 말좀 안하면 안되\"): RISE 예약(석스님 컴퓨터)이 원장에 못 쓰면 드라이브 AI/원장 보관/ETF-RISE-중계/에 jsonl로 올림 → 이 작업이 원장 snap/etf/home/RISE-<날짜>.json으로. 예약이 08:10·19:10에 돌고 늦게 끝나는 날(12/18 11:58)도 있어 09:40·13:05·20:35(20:10 us_changes 뒤 한 번 더). 12/20 석스님 \"빠진 4개 채울 방법\" — 12/18 19:10 파일이 드라이브엔 19:11에 왔는데 중계가 다음 날 10:28이라 그날 판(49/53)에 못 들어감 → 평일 19:50 한 번 더(20:10 판 앞). 드라이브 파일은 지우지 않음."
   },
   {
+   "name": "etf-src-probe",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/etf-src-probe.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/etf/src_probe.py\" --ledger . $(grep '^args:' \"$RUNNER_HUB/core/kick/etf-src-probe.txt\" | tail -1 | cut -d: -f2- | tr -cd 'A-Za-z0-9 _-')"
+   ],
+   "timeout_min": 6,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "snap/etf/src_probe"
+    ],
+    "message": "ETF 원천 두드려 보기 {kst_date} {kst_hm}(서버 etf-src-probe)"
+   },
+   "where": "server",
+   "where_why": "서울 서버 IP로 거래소·예탁원·정보 사이트 응답 보기 — 키 없음",
+   "mem_mb": 20,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "12/22 석스님 \"api, mcp 자료들 뒤져보고..방법을 찾아\": RISE·HANARO 그날 PDF 대체 원천 시험(깨우기 파일로만)"
+  },
+  {
    "name": "etf-gem-fill",
    "lane": "signal",
    "priority": 6,
@@ -17798,6 +17854,122 @@
    "mem_src": "추정(표준 라이브러리, 페이지 210KB)",
    "est_min": 1,
    "note": "12/21 석스님 \"3번은 하자\": Silicon Data 공개 페이지(30일 창)를 하루 한 번 받아 장부 snap/silicon/에 쌓기만 — 지표·브리프·공개 허브에 넣지 않음(약관: 개인·비상업 내려받기만, 배포·DB 저장은 서면 동의 필요). 10:20 본 회차·22:20 예비. 순환 점검 feeds:silicon이 장부 series.json updated 30시간을 봄."
+  },
+  {
+   "name": "fore-press",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "Codex 인증·agy 로그인·Anthropic 키가 서버에만",
+   "need_1201": "아니오",
+   "nice": 15,
+   "mem_mb": 350,
+   "mem_src": "추정(role-trial과 같은 세 회사 동시)",
+   "timeout_min": 100,
+   "cron": [
+    "10 10 * * 6"
+   ],
+   "late_ok_min": 1200,
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 기자는 이번 호를 거름\"",
+    "python3 core/fore/desk/desk.py weekly"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "fore/data.json",
+      "fore/list.json",
+      "outlook/index.json",
+      "outlook/hub.json",
+      "outlook/issue",
+      "core/fore/log",
+      "core/fore/desk/filed",
+      "core/fore/settled.jsonl",
+      "core/fore/manual.json",
+      "core/ops/ask",
+      "core/signal/hq/inbox"
+     ],
+     "message": "앞날 전망 기자단 마감 {kst_date} {kst_hm}(서버)",
+     "theirs": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(예보 기자단) {kst_date}"
+    }
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "note": "토요일마다 기자 여덟(클로드·GPT·제미나이)이 예보와 글을 내고 데스크가 골라 실음(core/fore/desk/RULES.md, 화면 /outlook/·/fore/). 같은 기준일의 호는 두 번 내지 않고, 이미 낸 기자는 다시 돌릴 때 건너뜀. 다섯보다 적게 내면 숫자 예보만 나감. 손 실행 core/runner/kick/fore-press.txt",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "금요일 종가가 굳은 뒤"
+   }
+  },
+  {
+   "name": "fore-daily",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
+   "where_why": "키 없음 · 서버 시세 풀과 지표 장부를 읽음",
+   "mem_mb": 95,
+   "mem_src": "잼 39MB(12/22 클라우드, 예보 한 벌 낼 때) + 시세 읽기 여유 — 작은 자리에서 돎",
+   "timeout_min": 8,
+   "cron": [
+    "55 9 * * 2-6"
+   ],
+   "late_ok_min": 600,
+   "cmd": [
+    "python3 core/fore/engine.py daily"
+   ],
+   "commit": {
+    "paths": [
+     "fore/data.json",
+     "fore/list.json",
+     "outlook/index.json",
+     "outlook/hub.json",
+     "outlook/issue",
+     "core/fore/log",
+     "core/fore/settled.jsonl"
+    ],
+    "message": "앞날 예보 채점 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "1·3·6개월 예보(core/fore/README.md, 화면 /fore/). 날마다 기한이 된 예보를 채점하고, 기자단 호가 7일 넘게 없을 때만 숫자 예보를 대신 냄. 낸 예보 파일은 고치지 않음. 손 실행 core/runner/kick/fore-daily.txt",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "아침 일봉이 굳은 뒤"
+   }
   }
  ],
  "server": {

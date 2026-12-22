@@ -391,8 +391,10 @@ def entering(L, data, got):
     """앱에 넣은 매매가 아직 장부에 안 들어간 계좌의 할 일인가 — 이미 하신 것일 수 있으니 들어갈 때까지 쉼(못 읽으면 넣는 중으로 봄, 12/22 아스트라 7차)."""
     import book
     import cond_check as CC
+    import trigger_axis as AX
     p = book.pending_accounts(L, data)
-    return p is None or bool(p) and ('*' in p or any(CC.all_accounts(v['x']) & set(p) for v in got.values()))
+    slow = p and any(AX.is_slow(a) for a in p)   # 가족 비중은 느린 계좌 전부로 셈 — 다른 느린 계좌에 방금 넣은 매매도 기다림(12/22 아스트라 10차)
+    return p is None or bool(p) and ('*' in p or any(CC.all_accounts(v['x']) & set(p) or slow and AX.needs_band(v['x']) for v in got.values()))
 
 
 def said(L, data, hub, i, t=None, live=None):
@@ -474,7 +476,7 @@ def _send(L, data, dry, opener, tg, t, hub, live):
         import book
         p = book.pending_accounts(L, data)
         if p is None or any(v < (tnow - __import__('datetime').timedelta(minutes=30)).isoformat(timespec='minutes') for v in p.values()):
-            what, todo = '화면에서 넣은 매매가 30분 넘게 장부에 안 들어감 — 그동안 그 계좌의 할 일 알림이 쉼', '서버 작업 wealth-book의 기록과 자료 폴더 wealth/in/book_ops.jsonl(.bad)을 본다.'
+            what, todo = '화면에서 넣은 매매가 30분 넘게 장부에 안 들어감 — 그동안 그 계좌의 할 일 알림이 쉼', '서버 작업 wealth-book의 기록과 자료 폴더 wealth/in/book_ops.jsonl(.bad)을 본다. 못 넣은 것은 다시 넣은 뒤 .bad에서 그 줄을 지워야 풀린다.'
             B.alarm(hub, 'wealth-입력밀림', what, todo, tnow)
             B.leave_alarm(L, 'push', f'wealth-입력밀림-{tnow:%m%d}', B.alarm_body(what, todo, tnow), tnow)
     stp = os.path.join(L, 'wealth', 'turn', 'push_state.json')

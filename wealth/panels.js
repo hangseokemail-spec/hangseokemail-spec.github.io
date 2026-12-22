@@ -5,10 +5,10 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261222j';
-import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261222j';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261222m';
+import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261222m';
 import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261216a';
-import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261222j';
+import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261222m';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -286,7 +286,7 @@ function lights(j) {
 }
 export function judgeTab(sc, { rows, nameOf, earnOf }) {
   const { entry, j, own, line } = judgmentFor(sc);
-  if (!j) return '<section class="card"><h2>판단</h2><p class="sub">아직 장부 판단이 없어요. 보유가 바뀌면 서버가 판단 요청을 올리고, 판단이 나오면 여기에 떠요.</p></section>';
+  if (!j) return '<section class="card"><h2>판단</h2><p class="sub">아직 판단이 없어요. 보유가 바뀌면 새 판단이 여기에 떠요.</p></section>';
   const verdict = own ? j.verdict : (line.split(/\s*—\s*/)[0] || j.verdict);
   const head = own ? j.headline : (line.split(/\s*—\s*/).slice(1).join(' — ') || j.headline);
   const basis = j.basis_scope || j.account || 'all';
@@ -545,7 +545,7 @@ export function actTab(sc, { nameOf }) {
   const byT = {}; for (const t of open) (byT[t.target] ||= []).push(t);
   const tks = Object.keys(byT).sort((a, b) => Math.min(...byT[a].map((t) => Math.abs(distOf(t) ?? 99))) - Math.min(...byT[b].map((t) => Math.abs(distOf(t) ?? 99))));
   return `${hot.length ? `<section class="fireband" role="alert" id="t-clash"><h2>지금 울린 트리거 ${hotG.length}${hotG.length !== hot.length ? ` <span class="cap">(${hot.length}장을 원인별로 묶음)</span>` : ''}</h2>${hotG.map((L) => { const t = L[0], la = lastAction(t.id); return `${causeCard(L, nm, false)}${t.if_not ? `<p class="sub">안 하면: ${esc(t.if_not)}</p>` : ''}
-      <p class="cap">${la ? esc(CH[la.choice] || la.choice) : '계좌가 바뀌면 전략실이 자동으로 확인해 채점해요(물어보지 않음 — 다른 종목을 사도 그대로 기록)'}</p>${sideOf(t) === 'buy' && t.state !== CLASH ? `<div class="row">${chkBtn(String(t.target || '').split(':').pop())}</div>` : ''}`; }).join('')}</section>` : ''}
+      <p class="cap">${la ? esc(CH[la.choice] || la.choice) : '계좌가 바뀌면 자동으로 기록돼요'}</p>${sideOf(t) === 'buy' && t.state !== CLASH ? `<div class="row">${chkBtn(String(t.target || '').split(':').pop())}</div>` : ''}`; }).join('')}</section>` : ''}
     ${need.length ? `<section class="card"><h2>조건 확인 필요 — 아직 사고팔지 마세요 <span class="cap">${need.length}</span></h2><p class="sub">걸어 둔 선에는 닿았지만 함께 약속한 조건(종가·이틀 연속·이익 추정·발표 뒤)을 아직 모두 확인하지 못했어요. 확인이 끝나기 전에는 할 일이 아니에요.</p><ul class="list">${need.map((t) => `<li><b>${esc(nm(t))}</b> ${esc(maNote(condTxt(t.cond), t.target))}${t.fired_value ? ` <span class="cap">(닿을 때 ${esc(t.fired_value)})</span>` : ''}</li>`).join('')}</ul></section>` : ''}
     ${held.length ? `<section class="card"><h2>보류 — 지금은 하지 않음 <span class="cap">${held.length}</span></h2>${groups(held).map((L) => causeCard(L, nm, true)).join('')}</section>` : ''}
     <section class="card ladder"><h2>사다리 — 지금 값에서 각 선까지</h2>
@@ -656,7 +656,7 @@ export function refreshAct(box) {
 /* ------------------------------------------------------------------ 물어보기 탭 */
 const mins = (a, b = Date.now()) => Math.max(0, Math.round((b - new Date(a)) / 6e4));
 const tickersIn = (q) => [...new Set((String(q || '').match(/\b[A-Za-z]{2,5}\b/g) || []).map((x) => x.toUpperCase()).filter(hasT))];
-function answerCard(q) {
+export function answerCard(q) {
   const a = q.answer;
   if (!a && q.status === '생각 중' && mins(q.at) < 10) { /* 12/11 물어보기 API 협의체 — 초 단위 시계·위원 진행(app.js가 1초마다 시계만 고침) */
     const P = q.progress || {}, mark = (v) => (v === 'done' ? '끝' : v === 'fail' ? '못 옴' : v === 'run' ? '합치는 중' : v === 'code' ? '코드로 합침' : v === 'skip' ? '' : '생각 중');
@@ -666,7 +666,7 @@ function answerCard(q) {
   if (!a) {
     const n = mins(q.at);
     if (q.note) return `<p class="status">${esc(q.note)} — 보낸 지 ${n}분</p>`;
-    return `<p class="status">${n < 20 ? `보낸 지 ${n}분 — 약속 20분 안` : n < 25 ? `보낸 지 ${n}분 — 약속 20분을 넘겼어요. 25분이면 서버가 한 번 더 깨워요` : `보낸 지 ${n}분 — 서버가 다시 깨웠어요. 곧 와요`}</p>${q.partial ? `<p class="cap">중간 답</p>${answerBody(q.partial)}` : ''}`;
+    return `<p class="status">${n < 20 ? `보낸 지 ${n}분 — 보통 20분 안에 와요` : n < 25 ? `보낸 지 ${n}분 — 조금 늦어지고 있어요` : `보낸 지 ${n}분 — 늦어지고 있어요. 곧 와요`}</p>${q.partial ? `<p class="cap">중간 답</p>${answerBody(q.partial)}` : ''}`;
   }
   return `${answerBody(a)}<p class="cap">${esc(fmtFull(q.answered_at || '').slice(0, 16))}${q.answered_at ? ` · ${mins(q.at, new Date(q.answered_at))}분 걸림` : ''}${a.by ? ` · ${esc(a.by)}` : ''}</p>`;
 }

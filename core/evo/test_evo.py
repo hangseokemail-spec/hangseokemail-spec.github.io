@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""python3 core/evo/test_evo.py — 지어낸 시세로 적기·채점·세대·판정을 확인한다"""
+import datetime as dt
+import json
+import os
+import random
+import shutil
+import tempfile
+
+import arena as A
+
+APP = dict(name='시험', what='', how='rise', k=5, span=5, late=4)
+TIME = dict(APP, how='time', k=1)
+
+
+def days(n, start='2026-01-01'):
+    d, out = dt.date.fromisoformat(start), []
+    while len(out) < n:
+        if d.weekday() < 5:
+            out.append(d.isoformat())
+        d += dt.timedelta(days=1)
+    return out
+
+
+def world(cal, skill, seed=1, n=30):
+    """재료 good이 그 뒤 수익을 skill만큼 맞히는 세상"""
+    r, names = random.Random(seed), [f'T{i}' for i in range(n)]
+    good = {(d, t): r.gauss(0, 1) for d in cal for t in names}
+    px = {'SPY': {d: 100 * 1.0004 ** i for i, d in enumerate(cal)}}
+    for t in names:
+        v, px[t] = 100.0, {}
+        for i, d in enumerate(cal):
+            v *= 1 + r.gauss(0, .015) + (skill * good[(cal[i - 2], t)] if i > 1 else 0)
+            px[t][d] = v
+    log = [{'asof': d, 'made': d + 'T22:00:00+00:00', 'rows': [{'id': t, 't': [t], 'now': r.random(), 'mem': r.random(), 'good': good[(d, t)]} for t in names]} for d in cal[70:]]
+    return log, (lambda t: px.get(t, {}))
+
+
+def pool(app, log):
+    return {'app': 'x', 'generation': 1, 'turned': '', 'genes': A.first(app, log[0]['rows'], log[0]['made']), 'dead': []}
+
+
+def test_enter():
+    cal = days(10)
+    assert cal[A.enter(cal, cal[2], cal[2] + 'T23:00:00+00:00')] == cal[3]                 # 마감 뒤에 적으면 다음 날
+    assert cal[A.enter(cal, cal[2], cal[3] + 'T00:30:00+00:00')] == cal[3]                 # 한국 아침
+    assert cal[A.enter(cal, cal[2], cal[4] + 'T19:00:00+00:00')] == cal[5]                 # 늦게 적으면 늦게 산다
+    assert A.enter(cal, cal[-1], cal[-1] + 'T23:00:00+00:00') is None
+
+
+def test_ties():
+    rows = [{'id': str(i), 'now': 1 if i < 3 else 0} for i in range(10)]
+    p = A.pick({'now': 1}, rows, 5)
+    assert all(p[str(i)] == 1 for i in range(3)) and abs(sum(p.values()) - 5) < 1e-9 and abs(p['9'] - 2 / 7) < 1e-9
+    assert A.pick({'x': 1}, rows, 5) is None and A.pick({'now': 1}, [{'id': 'a', 'now': 1}, {'id': 'b', 'now': 1}], 1) is None
+
+
+def test_no_future():
+    """앞날 시세를 바꿔도 이미 끝난 채점은 그대로"""
+    cal = days(140)
+    log, px = world(cal, .003)
+    g = pool(APP, log)['genes']
+    a = A.grade(APP, g, log, px, cal[:120])['good']
+    cut = lambda t: {d: (v if d <= cal[119] else v * 9) for d, v in px(t).items()}  # noqa: E731
+    b = A.grade(APP, g, log, cut, cal)['good']
+    assert a and all(abs(a[i] - b[i]) < 1e-12 for i in a)
+
+
+def test_born():
+    cal = days(140)
+    log, px = world(cal, 0)
+    late = {'id': 'late', 'w': {'good': 1}, 'born': log[30]['made'], 'gen': 2}
+    s = A.grade(APP, pool(APP, log)['genes'] + [late], log, px, cal)
+    assert min(s['late']) > min(s['good']) and len(s['late']) == len(s['good']) - 30
+
+
+def test_select():
+    """실력이 있으면 바꿀 만함으로 뜨고, 없으면 거의 안 뜬다"""
+    cal = days(230)
+    log, px = world(cal, .006)
+    g = pool(APP, log)['genes']
+    v = A.compare(APP, A.grade(APP, g, log, px, cal), g)
+    assert v['good']['better'] and not v['mem']['better'], v
+    A.DRAWS, false = 400, 0
+    for seed in range(20):
+        log, px = world(cal, 0, seed + 10, 20)
+        g = pool(APP, log)['genes']
+        false += any(x['better'] for x in A.compare(APP, A.grade(APP, g, log, px, cal), g).values())
+    A.DRAWS = 4000
+    print('  실력 없는 세상 20번 가운데 잘못 뜬 것', false)
+    assert false <= 4
+
+
+def test_slow():
+    """재료가 천천히 바뀌는 세상(주간 판정, 포트 비중)에서도 우연이 실력으로 보이지 않는다"""
+    cal, false, runs = days(230), 0, 40
+    A.DRAWS = 400
+    for seed in range(runs):
+        log, px = world(cal, 0, seed + 100, 20)
+        for i, d in enumerate(log):
+            for a, b in zip(d['rows'], log[i - i % 20]['rows']):
+                a.update(now=b['now'], mem=b['mem'], good=b['good'])
+        g = pool(APP, log)['genes']
+        false += any(x['better'] for x in A.compare(APP, A.grade(APP, g, log, px, cal), g).values())
+    A.DRAWS = 4000
+    print('  천천히 바뀌는 실력 없는 세상', runs, '번 가운데 한 번이라도 넘은 것', false)
+    assert false <= 5
+
+
+def test_weight():
+    """포트: 지금 방법은 지금 비중 그대로, 고른 비중보다 나으면 +"""
+    cal, app = days(100), dict(APP, how='weight', k=2, span=5)
+    px = {'SPY': {d: 100 for d in cal}, 'UP': {d: 1.01 ** i for i, d in enumerate(cal)}, 'FLAT': {d: 1 for d in cal}}
+    log = [{'asof': cal[70], 'made': cal[70] + 'T22:00:00+00:00', 'rows': [{'id': 'p|' + t, 't': [t], 'group': 'p', 'now': w, 'mem': m} for t, w, m in (('UP', 80, 0), ('FLAT', 20, 5))]}]
+    g = pool(app, log)['genes']
+    s = {k: list(v.values())[0] for k, v in A.grade(app, g, log, lambda t: px[t], cal).items() if v}
+    up = 1.01 ** 5 - 1
+    assert abs(s['now'] - .3 * up) < 1e-9 and abs(s['mem'] + .25 * up) < 1e-9, s
+
+
+def test_korean():
+    cal = days(30)
+    b = {d: float(i + 1) for i, d in enumerate(cal)}
+    made = cal[3] + 'T07:00:00+00:00'                                                    # 한국 오후 4시, 국내 장은 이미 끝남
+    i = A.enter(cal, cal[2], made)
+    assert cal[i] == cal[3] and abs(A.gain(lambda t: b, cal, '379810', i, 5, made) - (b[cal[8]] / b[cal[4]] - 1)) < 1e-12
+    assert A.gain(lambda t: {k: v for k, v in b.items() if k != cal[3]}, cal, 'AAPL', i, 5, made) is None      # 살 값이 그날 없으면 뺀다
+
+
+def test_time():
+    """늘 다 드는 방법은 0점, 미리 피한 방법은 +"""
+    cal = days(200)
+    v, spy, good = 100, {}, []
+    for i, d in enumerate(cal):
+        v *= 1 + (.01 if (i // 10) % 2 else -.01)
+        spy[d] = v
+    log = [{'asof': d, 'made': d + 'T22:00:00+00:00', 'rows': [{'id': 'market', 't': ['SPY'], 'now': 1, 'mem': .5, 'good': float(((i + 73) // 10) % 2)}]} for i, d in enumerate(cal[70:])]
+    g = pool(TIME, log)['genes']
+    s = A.grade(TIME, g, log, lambda t: spy, cal)
+    own = {i: sum(s[i].values()) for i in ('now', 'good')}
+    assert abs(own['now']) < 1e-9 and own['good'] > 0, own
+
+
+def test_generation():
+    cal = days(260)
+    log, px = world(cal, .004)
+    p = pool(APP, log)
+    for k, w in (('bad', .1), ('bad2', .2)):
+        p['genes'].append({'id': k, 'w': {'good': -1, 'now': w}, 'born': log[0]['made'], 'gen': 1})
+    p['genes'].append({'id': 'empty', 'w': {'none': 1}, 'born': log[0]['made'], 'gen': 1})
+    turns = 0
+    for end in range(80, 260, 3):
+        L = [d for d in log if d['asof'] <= cal[end - 1]]
+        go = lambda: A.turn(APP, p, A.grade(APP, p['genes'], L, px, cal[:end]), L[-20:], L[-1]['made'], cal[:end])  # noqa: E731
+        if L and go():
+            turns += 1
+            assert not go()                                                              # 같은 날 두 번 나아가지 않음
+    ids, dead = [g['id'] for g in p['genes']], [g['id'] for g in p['dead']]
+    assert turns >= 5 and any(x.startswith('bad') for x in dead) and 'empty' in dead and any(g['w'].get('good', 0) > .3 * sum(map(abs, g['w'].values())) for g in p['genes']) and set(A.KEEP) <= set(ids), (turns, dead, ids)
+    kids = [g for g in p['genes'] if g['gen'] > 1]
+    print('  세대', turns, '살아 있는 것', len(ids), '무리', len({A.niche(g) for g in p['genes']}))
+    assert kids and len(ids) <= A.CAP and len({A.niche(g) for g in p['genes']}) >= 3
+
+
+def test_read():
+    """실제 파일에서 읽은 지금 답이 그 앱의 답과 같은가"""
+    import apps
+    d = apps.load(A.HUB, sorted(__import__('glob').glob(os.path.join(A.HUB, 'core/brief/vault/slate/*.json')))[-1])
+    rows = apps.brief(A.HUB, None)[1]
+    put = [p['card'] for p in d['picked']]
+    top = [r['id'] for r in sorted(rows, key=lambda r: -(r['now'] or 0))]
+    assert top[:3] == [x for x in put if x in top][:3]
+    assert apps.lean('상승 초입·중립 61') == .5 and apps.lean('중간(반등/조정)·수비 65') == 0 and apps.lean('상승 초입') == .75
+    s = apps.seokonomy(A.HUB, None)[1]
+    n = apps.load(A.HUB, sorted(__import__('glob').glob(os.path.join(A.HUB, 'core/seokonomy/next/20*.json')))[-1])
+    assert [r['id'] for r in sorted(s, key=lambda r: -r['now'])][:3] == [c['sub'] for c in n['cards']]
+
+
+def test_log_once():
+    d = tempfile.mkdtemp()
+    rows = [{'id': str(i), 't': ['A'], 'now': i} for i in range(12)]
+    now = '2026-12-22T22:00:00+09:00'
+    assert A.note(APP, d, ('2026-12-21', rows), now)[1] == '적음'
+    assert A.note(APP, d, ('2026-12-21', rows[::-1]), now)[1] == '이미 적음'
+    assert A.note(APP, d, ('2026-12-10', rows), now)[1] == '이미 적음'
+    assert A.note(APP, d + '/b', ('2026-12-10', rows), now)[1].startswith('재료가 늦음')
+    assert A.note(APP, d, None, now)[1] == '재료 없음'
+    shutil.rmtree(d)
+
+
+def test_private():
+    """비공개 앱은 공개 회차에서 돌지 않는다"""
+    from apps import APPS
+    assert APPS['wealth']['private'] and APPS['wealth']['guard'] and APPS['criteria']['guard']
+    d = json.load(open(os.path.join(A.HERE, 'status.json'))) if os.path.exists(os.path.join(A.HERE, 'status.json')) else {'apps': {}}
+    assert 'wealth' not in d['apps'] and not os.path.exists(os.path.join(A.HERE, 'log', 'wealth'))
+
+
+if __name__ == '__main__':
+    for k, f in list(globals().items()):
+        if k.startswith('test_'):
+            f()
+            print('통과', k)

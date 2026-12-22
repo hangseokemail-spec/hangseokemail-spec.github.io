@@ -1,7 +1,7 @@
 /* 자산관리사 — 성적표 · 모델 포트 성과 · 실적·결정 달력 · 매수 전 1분 점검(주수 계산기·다음 납입 자리) · 위기 재현
    (석스님 12/11 10:54 일감 1~4·6). 숫자는 서버 장부 거울(BOOK.data.perf·cal — core/wealth/perf.py)만 읽고, 위기 재현은 Stock stressTest 그대로.
    보유·비중은 화면 안에서만 계산한다(어디에도 보내지 않음). 줄 중간 // 주석 금지(지침). */
-import { BOOK } from './book.js?v=20261222j';
+import { BOOK } from './book.js?v=20261222m';
 import { fmtPct, esc } from '../stock/js/ui/format.js';
 import { stressTest } from '../stock/js/core/holdings.js';
 import { loadPx } from '../stock/js/core/data.js';
@@ -22,7 +22,7 @@ const pname = (k) => PNAME[k] || (k.startsWith('blank-') ? `백지 ${Object.keys
 /* ------------------------------------------------------------------ 1. 성적표 */
 export function perfStrip(sc) {
   const s = P().score;
-  if (!s) return '<p class="cap perfline">성적표: 서버가 장 마감 뒤(07:50) 첫 기록을 쓰면 여기에 "이번 달 나 · S&P · 추천 포트"가 떠요.</p>';
+  if (!s) return '<p class="cap perfline">성적표: 아침 07:50이 지나면 여기에 "이번 달 나 · S&P · 추천 포트"가 떠요.</p>';
   const mine = sc !== 'all' && s.periods?.[sc] ? s.periods[sc] : null;
   const line = mine ? `이번 달 이 계좌 ${sgn(mine['1m']?.pct)} · S&P ${sgn(s.month?.spy)} · ${esc(s.month?.model_label || '추천 포트')} ${sgn(s.month?.model)}` : esc(s.line || '');
   return `<button type="button" class="perfline" id="perfBtn" aria-expanded="false"><b>성적표</b> ${line} <span class="cap">›</span></button><div id="perfBox" hidden></div>`;
@@ -50,8 +50,8 @@ function perfFull(sc) {
   return `<section class="card"><h2>성적표 — 내가 시장을 이기나</h2><p class="cap">보유 기준 일간 수익률(전날 보유 × 오늘 가격 — 넣고 뺀 돈은 수익 아님)을 이어 붙인 시간가중 누적. 시작 ${esc(s.start || '–')} · 미국장 ${esc(s.asof_us || '–')}까지.</p>
     ${curveSvg(s.curves)}
     <div class="scroll"><table class="stack"><thead><tr><th>비교</th>${PK.map(([, n]) => `<th class="r">${n}</th>`).join('')}</tr></thead><tbody>${scopes.map((k) => `<tr><td data-l="비교"><b>${esc(pname(k))}</b></td>${PK.map(([p, n]) => { const v = s.periods[k]?.[p]; return `<td data-l="${n}" class="r num ${dcls(v?.pct)}">${sgn(v?.pct)}${v?.short ? '<span class="cap">*</span>' : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
-    <p class="cap">* 기록이 그 기간보다 짧아 있는 만큼만. 모델 포트는 추천이 나온 뒤 처음 끝나는 미국장 종가에 샀다고 보고(수수료 0·배당 재투자) 서버가 매일 적어요.</p>
-    <h3>결정 채점(트리거가 울린 뒤 계좌가 어떻게 바뀌었는지로 자동)</h3>${arr(D.recent).filter((r) => Object.keys(r.h || {}).length).length ? `<ul class="list">${D.recent.filter((r) => Object.keys(r.h || {}).length).map((r) => `<li>${esc(r.date || '')} ${r.did ? '했음' : r.other ? '다른 것을 함' : '그대로'} — 1주 ${sgn(r.h['5'])}${r.h['21'] != null ? ` · 1달 ${sgn(r.h['21'])}` : ''}</li>`).join('')}</ul>` : `<p class="sub">기록 ${D.n || 0}건 — 1주가 지나면 '했을 때 vs 안 했을 때' 차이가 떠요.</p>`}
+    <p class="cap">* 기록이 그 기간보다 짧아 있는 만큼만. 모델 포트는 추천이 나온 뒤 처음 끝나는 미국장 종가에 샀다고 보고 계산해요(수수료 0·배당 재투자).</p>
+    <h3>알림 뒤 내 결정의 결과</h3>${arr(D.recent).filter((r) => Object.keys(r.h || {}).length).length ? `<ul class="list">${D.recent.filter((r) => Object.keys(r.h || {}).length).map((r) => `<li>${esc(r.date || '')} ${r.did ? '했음' : r.other ? '다른 것을 함' : '그대로'} — 1주 ${sgn(r.h['5'])}${r.h['21'] != null ? ` · 1달 ${sgn(r.h['21'])}` : ''}</li>`).join('')}</ul>` : `<p class="sub">기록 ${D.n || 0}건 — 1주가 지나면 '했을 때 vs 안 했을 때' 차이가 떠요.</p>`}
     ${s.scoreboard_line ? `<p class="sub">${esc(s.scoreboard_line)}</p>` : ''}
     ${arr(m.pending).length ? `<h3>추천만, 아직 안 삼</h3><ul class="list">${m.pending.map((p) => `<li>${esc(p.ticker || p.port || '')} <span class="cap">${esc(p.state || '')}${p.conclusion ? ` · ${esc(p.conclusion)}` : ''}</span></li>`).join('')}</ul>` : ''}</section>`;
 }

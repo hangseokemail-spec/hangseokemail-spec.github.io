@@ -1,0 +1,30 @@
+/* 자산관리사 첫 화면 안전 규칙 시험 — 옛 정리로 '할 일 없음'이라고 말하지 않는지. 돌리기: node core/wealth/test_today.mjs */
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+globalThis.location = { origin: 'test' };
+globalThis.localStorage = globalThis.sessionStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+globalThis.document = { documentElement: { dataset: {} }, addEventListener() {}, querySelector: () => null };
+globalThis.window = globalThis; globalThis.addEventListener = () => {};
+const T = await import(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'wealth', 'today.js'));
+let n = 0;
+const ok = (c, m) => { if (!c) { console.error('실패:', m); process.exit(1); } n += 1; };
+const now = Date.parse('2026-12-22T12:00:00Z'), late = Date.parse('2026-12-24T00:00:00Z');
+const S = { until: '2026-12-23T22:30+09:00', at: '2026-12-22T22:00+09:00', next: '다음', accounts: { a1: { jid: 'a1/20261214-1100.json', fp: 'F', date: '2026-12-14', tag: '조심', line: '줄', now: '지금', next: ['AAA 사기'], no: ['BBB'] } } };
+const J = (id, fp = 'F') => ({ a1: { latest: { id, fp, headline: '새 결론', do_now: ['CCC'] } } });
+const a = { id: 'a1', fp: 'F' }, old = J('a1/20261214-1100.json');
+const s = T.accState(a, S, old, now);
+ok(s.kind === 'ok' && s.next[0] === 'AAA 사기' && s.old === 8, '그대로');
+ok(T.accState(a, S, J('a1/20261223-0900.json'), now).kind === 'newer', '새 판단이 나오면 옛 글을 쓰지 않음');
+for (const [x, w] of [[{ id: 'a1', fp: 'G' }, '보유가 바뀜'], [{ id: 'a1', fp: '' }, '지문 없음']]) { const m = T.accState(x, S, old, now); ok(m.kind === 'moved' && !m.next.length, w); }
+ok(T.accState({ id: 'a9', fp: 'F' }, S, {}, now).kind === 'moved', '정리에 없는 계좌');
+const l = T.accState(a, S, old, late); ok(l.kind === 'late' && !l.next.length, '기한이 지나면 할 일을 숨김');
+ok(T.accState(a, { ...S, until: undefined }, old, now).kind === 'late', '기한이 없으면 지난 것');
+ok(T.sayOfScreen([s], S, [{ state: '대기' }, { state: '보류' }], now).cls === '', '할 일 없음');
+for (const st of ['발동', '확인 필요', '충돌 — 협의체 중', '모르는 말']) ok(T.sayOfScreen([s], S, [{ state: st }], now).k === '확인 중', st);
+ok(T.sayOfScreen([s], S, [], late).cls === 'check', '기한 지남');
+ok(T.sayOfScreen([s, { kind: 'moved' }], S, [], now).cls === 'check', '바뀐 계좌');
+const Q = T.askItems([{ id: 'q2', q: '금리는?', at: '2026-12-22T01:00:00Z' }, { id: 'q1', q: 'x' }], { qa: [{ ids: ['q1'], q: 'x', g: 2 }] });
+ok(Q.length === 2 && Q[0].id === 'q2' && Q[0].fresh && Q[0].g === 1 && Q[1].raws.length === 1, '새 질문이 앞에');
+console.log(`첫 화면 시험 ${n}개 통과`);
+process.exit(0);

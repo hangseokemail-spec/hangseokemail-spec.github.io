@@ -76,7 +76,7 @@ const AN = /[0-9A-Za-z.%$]/;
 function at(txt, k, from) { for (let i = txt.indexOf(k, from); i >= 0; i = txt.indexOf(k, i + 1)) { if (!(i > 0 && AN.test(txt[i - 1])) && !AN.test(txt[i + k.length] || '')) return i; } return -1; }
 function gloss(root) {
   root.querySelectorAll('[data-g]').forEach(block => {
-    const used = new Set();
+    const used = new Set([...block.querySelectorAll('button.term')].flatMap(t => GKEYS.filter(k => t.dataset.k.includes(k))));   // 두 번 불려도 같은 말을 또 걸지 않게
     const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest('a,button,.term,h4,b') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
     const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
     nodes.forEach(node => {

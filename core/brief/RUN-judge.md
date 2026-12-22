@@ -12,7 +12,7 @@
 > 2. **`front.debate`(오늘의 논쟁)는 쓰지 않는다** — 반론 기자는 `contra`만(RUN-front). 편집장·의장도 논쟁 칸을 만들지 않는다.
 > 3. **`front.desk_reads.odds`(사건 확률 풀이)는 쓰지 않는다** — `desk_reads` 키는 `us10y·dxy·spx·ndx·kospi·wti·gold·copper`만.
 > 4. **글로벌 리서치는 Lens에서 빠지고(가판대 잠긴 카드), 총평 재료로만** — 아래 1-2절. 총평에 넣을 때만 우리 말 **2문장 이하**, 우리 판단을 바꾸거나 반대 시각을 더할 때만, 출처는 **증권사 이름만**. 원문 문장·목표가·리포트 숫자·링크는 싣지 않는다.
-> 5. 윤문(2-1절): 제미나이 제안이 총평을 10% 넘게 줄이면 그 줄은 `reject`(까닭 '석스님 12/12 총평 길이 유지').
+> 5. 윤문(2-1절): 제미나이나 윤문 기자가 총평을 10% 넘게 줄이면 그 줄은 `reject`(까닭 '석스님 12/12 총평 길이 유지').
 > 6. 겉봉 `"layout": 2`는 잠글 때 코드(`lock.py`)가 넣는다. 핫이슈 `grid`·`short`는 기자 몫(RUN-front) — 편집장·의장은 손대지 않는다(원고와 갈리면 지금처럼 한 줄로 알림).
 
 > **12/12 12:09 석스님 — 핫이슈 구성(12/15 판부터, 이 줄이 아래 ②·'축 밖 3건' 줄보다 우선)**: "핫이슈도 대장 섹터 노출 비중 늘려줘 … 일간지는 흐름을 따라 가는게 중요 … 뉴스가 있다면 ai, 반도체, 보안은 1개씩은 실어줘 … 나머지는 대장 섹터로 … 순서는 중요도 순." slate(코드 `brief_select.lead_pick`)가 ① AI·반도체·보안 카드가 있으면 축마다 **최소** 1건(중요도 1위, `why:'관심 업종 <축>'`) — 대장 업종이 AI·반도체·보안이면 ②에서 그 업종 기사가 더 들어간다(12/12 12:17 석스님 "반드시 1건만은 아니고 최소 1건 유지"). 이 최소 1건은 석스님 포트에서 세 업종이 완전히 빠지면 다시 정한다 ①-1 매크로·정책·지정학 기사 중 중요도 1위 1건(`why:'매크로·지정학'`, 12/12 12:18 석스님 "매크로 쪽 중요한것도 1건은 살려두자 … 그 외 나머지는 오늘의 의미와 브리프에서" — 나머지 거시 이야기는 `meaning`·Brief 몫) ② 나머지는 대장 업종(1위 + 뒤쫓는 2곳 — `core/brief/tools/lead_sector.py`, 티커 또는 업종 이름) 카드(점수 40↑, `why:'대장 업종'`, `lead_group`) ③ 합쳐 7건이 안 될 때만 다른 카드로 7건까지 — 순서는 모두 중요도(rank_score). 축 밖 최소 3건·다른 섹터 3개 규칙은 12/15부터 쓰지 않는다(check·checks·rules 날짜로 끔). 대장 업종 기사는 맡은 건이 적은 기자에게(축 기자도 대장 업종 기사를 쓴다). 대장 업종 기사의 meaning은 '이 업종이 왜 지금 앞서나·대장주가 어떻게 움직이나'와 잇는다(옆칸 meaning.lead와 같은 결, 되풀이는 하지 않음). 슬레이트 시각(05:40)엔 차트 엔진(06:35)이 아직 안 돌아 대장 업종은 전 거래일 자료 기준이다.
@@ -48,7 +48,7 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
 - **시험 모드**(`rehearsal:true`): 분석가 3을 1명(A·B·C 세 메모를 차례로)으로 줄이고, 예측 `area`는 `rehearsal:brief`·`rehearsal:brief-front`. 공개·outcomes·이탈 장부는 건드리지 않는다(lock이 시험 경로만 씀).
 - 예측 id: 편집장 갈림길 `P-brief-<date>-1`, 의장·분석가 `-2`~`-9`, 기자 핫이슈 `-11`~`-18`(RUN-front). 같은 id 두 번 금지.
 
-> **12/8 17:04 석스님 — 쓰는 법(이 줄이 모든 글 칸에 우선)**: "중요한건 너가 나한테 전달하고 싶은 정보가 뭐고 그걸 어떻게 내게 잘 전달할 것인가.. 읽기 쉽고 재미있고 논리적으로.. 여러 사실적 수치를 기반으로 너가 말하고자 하는 바를 내가 설득될 수 있도록 풀어서 얘기해야 해." ① 쓰기 전에 '석스님께 꼭 전할 한 가지'를 한 문장으로 정한다(못 정하면 아직 쓸 때가 아니다). ② 순서는 **결론 → 근거 숫자 2~3개(숫자마다 '그래서 무슨 뜻'을 붙임) → 반대 가능성 → 그래서 무엇을 보나**. ③ 한 문장에 한 생각, 문단은 줄을 비워 나눈다(`\n\n`). '첫째·둘째', '셋을 합치면' 같은 길잡이는 좋다. ④ 압축·비유('돈값이 누른다'류)는 쓰지 않거나 바로 풀어 쓴다. 전문 용어는 괄호 말고 gloss 칸(화면 밑줄 풀이). ⑤ 재미는 의외의 대비('주가는 빠졌는데 겁은 차분하다')와 질문에서 — 과장·유행어 금지. ⑥ 본보기: `core/brief/editions/2026-12-08.json` 17:10 수정판의 `meaning.why`·핫이슈 1~3위.
+> **12/8 17:04 석스님 — 쓰는 법(이 줄이 모든 글 칸에 우선)**: "중요한건 너가 나한테 전달하고 싶은 정보가 뭐고 그걸 어떻게 내게 잘 전달할 것인가.. 읽기 쉽고 재미있고 논리적으로.. 여러 사실적 수치를 기반으로 너가 말하고자 하는 바를 내가 설득될 수 있도록 풀어서 얘기해야 해." ① 쓰기 전에 '석스님께 꼭 전할 한 가지'를 한 문장으로 정한다(못 정하면 아직 쓸 때가 아니다). ② 순서는 **결론 → 근거 숫자 2~3개(숫자마다 '그래서 무슨 뜻'을 붙임) → 반대 가능성 → 그래서 무엇을 보나**. ③ 말투는 `core/WRITING.md` 1-2절(12/22 석스님), 문단은 줄을 비워 나눈다(`\n\n`). '첫째·둘째', '셋을 합치면' 같은 길잡이는 좋다. ④ 압축·비유('돈값이 누른다'류)는 쓰지 않거나 바로 풀어 쓴다. 전문 용어는 괄호 말고 gloss 칸(화면 밑줄 풀이). ⑤ 재미는 의외의 대비('주가는 빠졌는데 겁은 차분하다')와 질문에서 — 과장·유행어 금지. ⑥ 본보기: `core/brief/editions/2026-12-08.json` 17:10 수정판의 `meaning.why`·핫이슈 1~3위.
 >
 
 ## 0-0. 12/8 12:25 석스님 결정 — Front와 Brief 역할 가르기 (이 절이 아래 0-1절보다 우선)
@@ -80,6 +80,7 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
 ### 편집장(top) — Front ① 오늘의 의미 · **블라인드**
 - 입력(이것만): `D/hot-*.json`·`L/…/gist.json`·Wind(seoks 저장소 `data/comments/<asof>.json` 맨 위와 `core/series/` 매크로 보조판) · `D/street.json` · (12/15 판부터) 글로벌 리서치 요지 카드·주간 정리(1-2절). **주지 않는 것**: `core/model/**`·`core/brief/vault/**`·seoks-ledger `brief/lock/**`·`H/brief.json`·채점표. 지시문에 이 경로를 적지 않는다.
 - 쓰는 것(계약 3절): `meaning.line`(오늘 규정 한 문장) → `meaning.why`(왜 — 화면 '총평', 지금 길이 유지·10% 넘게 줄이지 않음, 맨 위 상자 1) → `meaning.lead{text,talk}`(대장 업종 — 아래 1-1절, 12/15 판부터. 옛 `meaning.axes`는 쓰지 않는다) → `meaning.fork{text,pid}`(내일 갈림길 + 예측 한 줄, `pid`=`P-brief-<date>-1` — **12/15 판부터 `pid` 필수, 비면 잠금 막음**(12/13 W50 확정 3: 채점되는 예고만 쓴다)) → `meaning.stance`(`bull·bear·neutral`) · `summary`(가판대 한 문장, 한다체, 제목 되풀이·말줄임표 금지, 결론으로 맺거나 질문으로 끝냄).
+- (12/22 석스님 새 첫 장, 계약 3절) 첫 장 앞면에 보이는 짧은 글도 편집장이 쓴다: `meaning.keys` 3개(`{h,t}` — 총평 핵심 셋, 전문을 안 눌러도 오늘을 알 수 있게), 큰 일정마다 `cal_look.<키>.branch` 두 갈래(`{if,then}`), 원하면 `meaning.headline`(45자 안). 모두 선택이고 없으면 화면이 총평에서 뽑는다. **새 사실·새 숫자 없이 이미 쓴 글에서 줄여 쓰고 숫자는 `⟦…⟧`.** 사고파는 답은 쓰지 않는다 — 첫 장의 살지·몫·파는 선은 석스 콜과 타점 자료를 화면이 그대로 옮긴다.
 - (12/7 시험판 계정 B 검수) `summary`는 `meaning.line`의 낱말·말을 되풀이하지 않는다(가판대 카드에 제목과 함께 보임). `meaning.why`의 근거(업종 등락·신고가 수 등)는 hot의 사실 칸·토큰에 있는 것만 — 없으면 그 문장을 뺀다. 자리별 예측이 fork와 반대 쪽에 걸리면 fork 끝에 한 줄 밝힌다. 의장 `brief` 문장에 '확신 74' 같은 손 숫자를 쓰지 않는다(확신은 칸으로).
 - 갈림길 예측은 `preds`에 넣고 `python3 core/brief/tools/predict.py check H/front.json --ed <date>` 통과. 행동 조언(사라·팔라·비중)과 모델 이름은 Front에 쓰지 않는다. 숫자는 ⟦⟧ 토큰만.
 - 기자 원고와 갈리면 고치지 말고 의장에게 한 줄로 알린다(`contra`가 반박할 대상이 바뀌면 `contra.target`만 맞춤).
@@ -142,12 +143,14 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
 ```
 - `locked_seat`(보유 잠금 칸)은 서버에 `BRIEF_LOCK_PASS`가 들어가기 전엔 **넣지 않는다**. 보유 평문은 seoks-ledger `brief/lock/<판>.json`에만, 허브에는 어떤 모양으로도 쓰지 않는다.
 
-## 2-1. 윤문 — 제미나이 검토 → 편집장·의장이 판정 (08:00~08:14, 2026-12-09부터 · 석스님 12/8 16:52)
-1. 편집장 칸(`summary`·`meaning.*`·`cal_look`·`desk_reads`)과 의장 칸(`regime.why`·`signals`·`noise`·`ifthen`의 if/then)이 다 쓰이면(늦어도 08:00):
-   `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-judge --src H/front.json H/brief.json --only summary,meaning,cal_look,desk_reads,regime,signals,noise,ifthen --due 08:10` → 커밋·푸시(시험 모드는 id 끝 `-rehearsal`). 핫이슈·반론은 RUN-front 5-1절에서 이미 끝났으니 넣지 않는다.
-2. `polish.py wait --id … --until 08:09` → 0이면 `polish.py show`로 펼쳐 RUN-front 5-1절 2와 같은 기준(accept·adapt·reject·self)으로 판정 — `front.*`는 편집장, `brief.*`는 의장 몫. 의장이 최종 판정한다.
-3. 판정 `D/polish-judge-decisions.json` → `polish.py apply` → `predict.py check`·`numfill.py lint`·`checks.py --mode pre`를 다시 돌려 fail 0을 확인하고 08:18 전 푸시.
-4. 끝 코드 3이면 기다리지 않고 `meaning.line`·`meaning.why`·`summary`·`regime.why`만 GUIDE 기준으로 직접 다듬어 `self`로 기록한다.
+## 2-1. 윤문 — 윤문 기자가 첫 장 글을 다시 읽는다 (08:00~08:14, 12/23 판부터 · 석스님 12/22 20:55 "윤문 한명 붙어서 다시봐")
+**판이 먼저다**: 08:12가 되면 된 것만 넣고, 하나도 안 됐으면 원래 원고 그대로 낸다. 08:18 마지막 푸시와 08:20 잠금은 늦추지 않는다.
+1. 편집장 칸(`summary`·`meaning.*`·`cal_look`·`desk_reads`)과 의장 칸(`regime`·`signals`·`noise`·`ifthen`의 if/then)이 다 쓰이면(늦어도 08:00) 둘을 **동시에** 시작한다.
+   - 제미나이: `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-judge --src H/front.json H/brief.json --only summary,meaning,cal_look,desk_reads,regime,signals,noise,ifthen` → 커밋·푸시(시험 모드는 id 끝 `-rehearsal`). 핫이슈·반론은 RUN-front 5-1절에서 끝났으니 넣지 않는다.
+   - **윤문 기자**(judge 등급 새 자리 하나, 총평을 쓰지 않은 사람): 위 칸의 글, polish.py `GUIDE`, `core/WRITING.md` 1-2절만 읽고 다시 쓴다. 순서는 `meaning.line`(첫 장 큰 제목)·`summary` → `meaning.keys` → `meaning.why` → `cal_look`·`fork`·`lead` → `regime`·`signals`·`ifthen` → `desk_reads`. 칸마다 바로 `D/polish-judge-decisions.json`에 덧붙인다.
+2. 제미나이 결과가 08:08 전에 오면(`polish.py wait --id … --until 08:08` → `show`) 아직 안 쓴 칸에 참고한다. 판정 기준은 RUN-front 5-1절 2와 같다.
+3. 08:10 의장이 뜻이 달라진 칸이 없는지, 지난 판의 정정·철회가 첫 화면(제목 또는 `meaning.keys`)에 남아 있는지 훑고(총평은 원문 길이의 90% 아래로 줄면 `reject` — 석스님 12/12 총평 길이 유지) `polish.py apply` → `predict.py check`·`numfill.py lint`·`checks.py --mode pre`를 다시 돌려 fail 0을 확인하고 08:18 전 푸시. 실패하면 그 칸만 원문으로.
+4. 윤문 기자가 실패하면 제미나이 제안을 판정해 넣고, 둘 다 없으면 `meaning.line`·`summary`만 GUIDE 기준으로 직접 다듬어 `self`로 기록한다.
 5. 기록 `core/brief/polish/<id>.json` 커밋. 석코노미(토)도 같은 길을 쓴다(id `<날짜>-gem-polish-weekly`).
 
 ## 3. 고치기 (08:05 → 08:18)

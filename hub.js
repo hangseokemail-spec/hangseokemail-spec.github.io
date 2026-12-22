@@ -1512,7 +1512,7 @@
     const has = sidsOf(cards);
     const btn = (g) => {
       const n = g.id === 'all' ? has.length : g.ids.filter((sid) => has.includes(sid)).length;
-      return `<button type="button" class="sub" data-sub="${esc(g.id)}" aria-pressed="${g.id === cur}" aria-label="${esc(g.name)} ${n}개"><span class="sn">${esc(g.name)}</span><span class="sc">${n}</span><i class="sdot" aria-hidden="true"></i></button>`;
+      return `<button type="button" class="sub" data-sub="${esc(g.id)}" aria-pressed="${g.id === cur}" aria-label="${esc(g.name)} ${n}개"><span class="sn">${esc(g.name)}</span><span class="sc">${n}</span><i class="sdot" aria-hidden="true"></i><i class="hit" aria-hidden="true"></i></button>`;
     };
     box.innerHTML = `<div class="sw">${[{ id: 'all', name: '모두' }, ...subs].map(btn).join('')}</div>`;
     box.hidden = false;

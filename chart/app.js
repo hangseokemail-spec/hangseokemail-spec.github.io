@@ -14,7 +14,7 @@
     const tip = sv ? `미너비니 SEPA 결론 · 스테이지 ${st ?? '–'} · 상승 추세 조건 ${tt ?? '–'}/8 · RS 등급 ${rs != null ? Math.round(rs) : '–'}` : '미너비니 SEPA — 상장 기간이 짧아(200거래일 미만) 판단하지 않음';
     return `<span class="sepa-chip ${k}${cls ? ' ' + cls : ''}" title="${esc(tip)}"><i>SEPA</i>${esc(sv || '자료 부족')}</span>`;
   }
-  const COL = { up: '#e03131', dn: '#1c7ed6', ma20: '#f59f00', ma50: '#7950f2', ma200: '#212529', buy: '#d6336c', sell: '#1971c2', stop: '#495057' };
+  const COL = { up: '#e03131', dn: '#1c7ed6', ma20: '#f59f00', ma50: '#7950f2', ma200: '#212529', buy: '#d6336c', sell: '#1971c2', stop: '#495057', sig: '#7f858c', macd: '#e8590c', rsi: '#00917a' };
   const RECENT_KEY = 'seoks-chart-recent-v1';
 
   let G = { patterns: {}, terms: {} }, FK = {}, IX = null, LIVE = null;
@@ -518,7 +518,7 @@
     if (location.hash.slice(1) !== tk) history.replaceState(null, '', '#' + tk);
     showMsg(`<b>${esc(tk)}</b> 불러오는 중…`);
     try {
-      const [d] = await Promise.all([getJSON(`data/t/${encodeURIComponent(tk)}.json`), loadHist(tk), loadSayo(tk)]);
+      const [d] = await Promise.all([getJSON(`data/t/${encodeURIComponent(tk)}.json`), loadHist(tk), loadTa(tk), loadSayo(tk)]);
       showMsg(''); cur = d; const hc = $('#h-calc'); if (hc) hc.remove(); render(d); recentAdd(tk); renderRecent(); window.scrollTo(0, 0);
       freshen(d);
       if (window.PickerAPI) window.PickerAPI.askRender();
@@ -862,7 +862,7 @@
       rightPriceScale: { borderVisible: false, minimumWidth: 74 },
       timeScale: { borderVisible: false, rightOffset: 4, visible: opts.time !== false },
       ...(opts.logo === false ? { layout: { background: { color: '#ffffff' }, textColor: '#4b5563', fontFamily: 'Pretendard, sans-serif', fontSize: 12, attributionLogo: false } } : {}),
-      crosshair: { mode: 0 }, handleScroll: true, handleScale: true,
+      crosshair: { mode: 0 }, trackingMode: { exitMode: 0 }, handleScroll: true, handleScale: true,
       localization: { locale: 'ko-KR', priceFormatter: opts.fmt || ((x) => x.toFixed(2)) },
     });
   }
@@ -931,6 +931,17 @@
 
   async function loadHist(tk) {
     try { H = await getJSON(`data/h/${encodeURIComponent(tk)}.json`); } catch (e) { H = null; }
+  }
+
+  /* 지표 하나만 본 매수·매도 화살표: 타점(ta/chart.js)의 규칙과 자료를 그대로 써서 두 앱의 화살표가 늘 같다. 판정·콜·알림과는 이어져 있지 않다. */
+  let TA = null;
+  async function loadTa(tk) { TA = null; if (!window.seoksChart) return; try { const j = await getJSON(`../ta/data/t/${encodeURIComponent(tk)}.json`); TA = { tk, c: j.chart }; } catch (e) { TA = null; } }
+  const seoksChartNear = () => (window.seoksChart && seoksChart.NEAR) || 0;
+  function indMarks(tk, key, snap) {
+    if (!TA || TA.tk !== tk) return [];
+    const C = TF === 'w' ? TA.c.w : TF === 'm' ? TA.c.mo : TA.c; if (!C) return [];
+    return seoksChart.arrows(key, C, seoksChart.calc(C), TF).map((e) => ({ t: snap(C.t[e.i]), u: e.u })).filter((e) => e.t)
+      .map((e) => ({ time: e.t, position: e.u ? 'belowBar' : 'aboveBar', shape: e.u ? 'arrowUp' : 'arrowDown', color: e.u ? COL.up : COL.dn, size: 0.8 }));
   }
 
   /* 추세선 — 꼭짓점(앞뒤 K봉 안 최저 저가·최고 고가) 두 개를 잇고, 그 뒤 저가(고가)가 3% 넘게·종가가 1.5% 넘게 깨지지 않은 선 가운데
@@ -1020,9 +1031,11 @@
         }
       }
     }
+    // 화살표 자리만큼 눈금이 벌어져 선이 납작해지지 않게
+    const noPad = (f) => { const a = f(); return a && { priceRange: a.priceRange }; };
     // RSI
     const cr = mk($('#chart-rsi'), { time: false, logo: false, fmt: (x) => x.toFixed(0) });
-    line(cr, c.rsi, '#7048e8', 1.5);
+    line(cr, c.rsi, COL.rsi, 2, { autoscaleInfoProvider: noPad }).setMarkers(indMarks(d.ticker, 'rsi', snap));
     const rs = cr.addLineSeries({ color: 'rgba(0,0,0,0)', lastValueVisible: false, priceLineVisible: false });
     rs.setData(ts.map((t) => ({ time: t, value: 50 })));
     [70, 30].forEach((y) => rs.createPriceLine({ price: y, color: y === 70 ? COL.up : COL.dn, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
@@ -1031,7 +1044,8 @@
     const cm = mk($('#chart-macd'), { logo: false, fmt: (x) => x.toFixed(2) });
     const hh = cm.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false });
     hh.setData(ts.map((t, i) => (c.macdh[i] == null ? { time: t } : { time: t, value: c.macdh[i], color: c.macdh[i] >= 0 ? 'rgba(224,49,49,.45)' : 'rgba(28,126,214,.45)' })));
-    line(cm, c.macd, '#212529', 1.5); line(cm, c.macds, '#f59f00', 1.5);
+    cm.priceScale('right').applyOptions({ scaleMargins: { top: 0.18, bottom: 0.18 } });
+    line(cm, c.macds, COL.sig, 2, { lastValueVisible: true }); line(cm, c.macd, COL.macd, 2, { lastValueVisible: true, autoscaleInfoProvider: noPad }).setMarkers(indMarks(d.ticker, 'macd', snap));
     charts = [main, cr, cm];
     let syncing = false;
     charts.forEach((ch) => ch.timeScale().subscribeVisibleLogicalRangeChange((r) => {
@@ -1046,9 +1060,24 @@
       const ch = i > 0 ? (c.c[i] / c.c[i - 1] - 1) * 100 : 0;
       box.innerHTML = `<b>${ts[i]}</b> 시 ${num(c.o[i])} 고 ${num(c.h[i])} 저 ${num(c.l[i])} 종 <b>${num(c.c[i])}</b> <span class="${ch >= 0 ? 'up' : 'dn'}">${sgn(ch, 2)}</span> · 거래량 ${(c.v[i] / 1e6).toFixed(1)}백만`
         + (SHOW.ma ? '<br>' + mas.map(([arr, col, lab]) => `<span style="color:${col}">${lab} ${num(arr[i])}</span>`).join(' · ') : '')
-        + ` · RSI ${num(c.rsi[i], 0)} · MACD ${num(c.macd[i])}/${num(c.macds[i])}`;
+        + ` · <span style="color:${COL.rsi}">RSI ${num(c.rsi[i], 0)}</span> · <span style="color:${COL.macd}">MACD ${num(c.macd[i])}</span>, <span style="color:${COL.sig}">시그널 ${num(c.macds[i])}</span>`;
     };
     main.subscribeCrosshairMove((p) => show(p && p.time ? idx.get(p.time) : bars - 1));
+    // 누르고 있거나 가리키면 가격·RSI·MACD를 한 번에 꿰뚫는 세로선 + 그날과 앞뒤 3봉의 신호(보여 주기만, 판정 아님)
+    const els = ['#chart', '#chart-rsi', '#chart-macd'].map($), card = $('#chart-card');
+    let xl = $('#xline'); if (!xl) { xl = document.createElement('div'); xl.id = 'xline'; xl.hidden = true; xl.innerHTML = '<i></i><b></b><div class="skc-t" data-textfit="off"></div>'; card.append(xl); els.forEach((e) => e.addEventListener('contextmenu', (v) => v.preventDefault())); }
+    xl.hidden = true;
+    const sigs = window.seoksChart && TA && TA.tk === d.ticker ? [['rsi', 'RSI', COL.rsi], ['macd', 'MACD', COL.macd]].map(([k, name, col]) => ({ name, c: col, hits: indMarks(d.ticker, k, snap).map((m) => ({ i: idx.get(m.time), u: m.position === 'belowBar' })) })) : [];
+    charts.forEach((ch, z) => ch.subscribeCrosshairMove((p) => {
+      const i = !p || !p.point || p.logical == null ? null : p.time ? idx.get(p.time) : Math.max(0, Math.min(bars - 1, Math.round(p.logical))), x = i == null ? null : ch.timeScale().timeToCoordinate(ts[i]);
+      if (x == null) { xl.hidden = true; return; }
+      if (z) show(i);
+      const o = card.getBoundingClientRect(), a = els[0].getBoundingClientRect(), b = els[2].getBoundingClientRect(), e = els[z].getBoundingClientRect(), [ln, band, tip] = xl.children;
+      const sp = ch.timeScale().options().barSpacing, w = (seoksChartNear() + 0.5) * sp, top = a.top - o.top - card.clientTop, X = e.left - o.left - card.clientLeft + x, H_ = b.bottom - a.top - 26, W = e.width - 74, l = Math.max(0, x - w), r = Math.min(W, x + w);
+      ln.style.cssText = `left:${X - 0.8}px;top:${top}px;height:${H_}px`; band.style.cssText = `left:${X - x + l}px;width:${Math.max(0, r - l)}px;top:${top}px;height:${H_}px`;
+      xl.hidden = false; tip.hidden = !sigs.length;
+      if (sigs.length) { tip.innerHTML = seoksChart.overlap(sigs, i, TF); const left = x > W / 2, y = e.top - o.top - card.clientTop + (z ? -tip.offsetHeight - 3 : box.offsetHeight + 12); tip.style.cssText = `top:${y}px;` + (left ? `left:${X - x + 4}px` : `left:auto;right:${o.width - (X - x + W) + 4}px`); }
+    }));
     show(bars - 1);
     // 범위 단추는 일봉에서만
     $('#range').style.visibility = TF === 'd' ? 'visible' : 'hidden';
@@ -1082,7 +1111,7 @@
     const rsi = t.rsi14;
     out.push(`<b>RSI</b> · ${num(rsi, 0)} — ${rsi >= 70 ? '과열 구간입니다. 강한 추세에서는 오래 머물 수 있지만 추격 매수는 조심합니다.' : rsi <= 30 ? '과매도 구간입니다. 반등이 나올 수 있지만 하락 추세라면 더 빠질 수 있습니다.' : rsi >= 55 ? '사는 힘이 조금 더 센 중립 위쪽입니다.' : rsi <= 45 ? '파는 힘이 조금 더 센 중립 아래쪽입니다.' : '어느 쪽으로도 쏠리지 않은 중립입니다.'}`);
     const mi = (d.indicators || []).find((x) => x.key === 'macd_h');
-    if (mi) out.push(`<b>MACD</b> · ${esc(mi.state)} — ${mi.tone > 0 ? '상승 탄력이 붙고 있습니다.' : mi.tone < 0 ? '상승 탄력이 약해지고 있습니다.' : '탄력이 엇갈립니다.'}`);
+    if (mi) out.push(`<b>MACD</b> · ${esc(mi.state).replace(/신호선/g, '시그널')} — ${mi.tone > 0 ? '상승 탄력이 붙고 있습니다.' : mi.tone < 0 ? '상승 탄력이 약해지고 있습니다.' : '탄력이 엇갈립니다.'}`);
     if (t.relvol != null) out.push(`<b>거래량</b> · 마지막 날 거래량이 평소(50일 평균)의 ${num(t.relvol, 2)}배 — ${t.relvol >= 1.5 ? '관심이 크게 몰렸습니다. 오른 날이면 힘이 실린 것, 내린 날이면 파는 물량이 많은 것입니다.' : t.relvol <= 0.7 ? '거래가 한산합니다.' : '평소 수준입니다.'}`);
     $('#chart-read').innerHTML = `<div class="cr-head">지금 차트 읽기</div><ul>${out.map((x) => `<li>${x}</li>`).join('')}</ul>`;
   }
@@ -1537,7 +1566,7 @@
   function explain(key, title, note, stat) {
     const body = (G.patterns || {})[key] || (G.terms || {})[key] || (G.terms || {})[IND_GLOSS[key]] || (G.patterns || {})[IND_GLOSS[key]] || note || '';
     $('#pop-t').textContent = title || key;
-    $('#pop-b').textContent = key === 'macd_h' ? 'MACD는 12일 지수평균에서 26일 지수평균을 뺀 값이고, 신호선은 MACD의 9일 평균입니다. MACD가 신호선 위로 올라서면 상승 탄력이 붙는 것으로, 아래로 내려가면 꺾이는 것으로 봅니다. 막대(히스토그램)는 둘의 차이입니다.' : body;
+    $('#pop-b').textContent = key === 'macd_h' ? 'MACD는 12일 지수평균에서 26일 지수평균을 뺀 값이고, 시그널(회색 선)은 MACD의 9일 평균입니다. MACD가 시그널 위로 올라서면 상승 탄력이 붙는 것으로, 아래로 내려가면 꺾이는 것으로 봅니다. 막대(히스토그램)는 둘의 차이입니다.' : body;
     $('#pop-s').textContent = stat || (body && note && body !== note ? note : '');
     $('#pop').hidden = false;
   }

@@ -5,6 +5,7 @@ import datetime as dt
 import itertools
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -14,12 +15,14 @@ sys.path.insert(0, HERE)
 import contract  # noqa: E402
 import council  # noqa: E402
 import pb as core  # noqa: E402
+import note  # noqa: E402
 import policy  # noqa: E402
 import render  # noqa: E402
 import resolve  # noqa: E402
 import score  # noqa: E402
 import telegram  # noqa: E402
 import watch  # noqa: E402
+import words  # noqa: E402
 
 NOW = dt.datetime(2030, 1, 8, 9, 0, tzinfo=core.KST)
 STOCK = {'type': 'stock', 'ticker': 'TEST', 'name': '예시전자'}
@@ -72,7 +75,7 @@ class ChartOnlyWarns(unittest.TestCase):
             want = 'avoid' if f == 'avoid' else 'wait' if f == 'wait' or m == 'avoid' else 'buy'
             self.assertEqual((d['answer'], d['shut']), (want, ['macro'] if want == 'wait' and f == 'buy' else d['shut']), combo)
             if want == 'buy' and t != 'buy':
-                self.assertIn('더 빠질 수 있지만', d['why'])
+                self.assertIn('더 떨어질 수 있지만', d['why'])
 
     def test_etf_is_still_blocked(self):
         self.assertEqual(entry({**trio(t='avoid'), 'fundamental': None}, subject_type='etf')['answer'], 'wait')
@@ -134,7 +137,7 @@ class Entry(unittest.TestCase):
     def test_light_market_warning_does_not_block(self):
         d = entry(trio(m='wait'))
         self.assertEqual((d['answer'], d['split']), ('buy', ['macro']))
-        self.assertIn('싸지지 않아', d['why'])
+        self.assertIn('더 싸게 사지는 못했습니다', d['why'])
 
     def test_wait_has_date(self):
         for combo in itertools.product(contract.ENTRY, repeat=3):
@@ -756,6 +759,44 @@ class Telegram(unittest.TestCase):
 
 
 
+class Note(unittest.TestCase):
+    def setUp(self):
+        self.uni = resolve.Universe([('GANA', ['가나전자']), ('DARA', ['다라바이오'])])
+        self.d = tempfile.mkdtemp()
+
+    def say(self, text):
+        return note.take(text, self.uni, self.d)
+
+    def kept(self):
+        return note.diary().view(self.d)['notes']
+
+    def test_questions_pass_through(self):
+        for q in ('가나전자 사 말아?', '가나전자 샀는데 팔까?', '지금 뭐 사?', '가나전자 차트만', '가나전자 들고 있는데 어때'):
+            self.assertIsNone(self.say(q), q)
+        self.assertEqual(self.kept(), [])
+
+    def test_write_add_undo(self):
+        out = self.say('가나전자 샀어, 다라바이오보다 실적이 좋아서')
+        self.assertIn('가나전자 (GANA) · 샀어요', out[0])
+        self.assertIn('조건', out[0])
+        self.assertNotIn('틀렸다고 볼 조건도', self.say('조건 매출이 꺾이면 판다')[0])
+        n, = self.kept()
+        self.assertEqual((n['ticker'], n['tags'], n['stop'], n['via']), ('GANA', ['earn'], '매출이 꺾이면 판다', 'telegram'))
+        self.assertIn('지웠습니다', self.say('지워')[0])
+        self.assertEqual(self.kept(), [])
+        self.assertIn('없습니다', self.say('지워')[0])
+
+    def test_unsure_is_not_written(self):
+        self.assertIn('한 종목씩', self.say('가나전자 다라바이오 팔았어')[0])
+        self.assertIn('찾지 못해', self.say('없는회사 샀어')[0])
+        self.assertEqual(self.kept(), [])
+        self.assertEqual(note.take('가나전자 샀어', self.uni, self.d + '/none'), [note.NO_ROOM])
+
+    def test_last_night(self):
+        self.say('어젯밤에 가나전자 팔았어 비싸서')
+        self.assertIn('on', self.kept()[0])
+
+
 class Blend(unittest.TestCase):
     W = {'f': .2, 't': .4, 'm': .4}
 
@@ -788,6 +829,33 @@ class Blend(unittest.TestCase):
         px = [(f'd{i:05d}', 100 + i * .01 + (i * 7919 % 13)) for i in range(1100)]
         credit = {d: 1 + (i * 31 % 17) / 100 for i, (d, _) in enumerate(px)}
         self.assertEqual(blend.days(px, credit)['d01000'], blend.days(px[:1001], credit)['d01000'])
+
+
+class Words(unittest.TestCase):
+    """화면에 나가는 말: 숫자는 그대로, 만든 쪽만 아는 말은 없이"""
+    SAID = ('지금 값 147달러에 사면 해마다 약 7%를 기대할 수 있는 값으로 추정합니다. 기준선에 바짝 붙어 있어 작은 변화에도 답이 바뀔 수 있습니다. 연 9%를 기대하려면 80.3달러 아래여야 합니다.',
+            '80.3달러 아래로 내려오면 연 9%를 기대할 수 있는 값입니다.', '오름세가 깨졌습니다. 종가가 $255.78 위로 돌아오기 전에는 사지 마세요.',
+            '오름세가 살아 있습니다. 다음 장이 열릴 때 사고, 종가가 $1,433.90 아래로 내려가면 파세요.',
+            '반등이 진짜인지 아직 가릴 수 없습니다(바닥 49%, 데드캣 51%). 새로 사는 것은 기다릴 장이고, 가진 주식은 그대로 둘 때입니다.')
+
+    def test_numbers_stay(self):
+        for x in self.SAID:
+            y = words.plain(x)
+            self.assertNotEqual(x, y)
+            self.assertEqual(sorted(re.findall(r'[\d.,]*\d', x)), sorted(re.findall(r'[\d.,]*\d', y)))
+            self.assertEqual(words.plain(y), y)            # 두 번 거쳐도 같다
+
+    def test_no_inside_words_on_screen(self):
+        with open(os.path.join(HERE, '..', '..', 'pb', 'app.js'), encoding='utf-8') as f:
+            shown = re.sub(r'/\*.*?\*/|//[^\n]*', '', f.read(), flags=re.S)
+        for w in ('까닭', '세 앱', '곧 바뀜', '긴장도', '견줌', '방아쇠'):
+            self.assertNotIn(w, shown)
+
+    def test_direction_word(self):
+        up, down = {'metric': 'price:T', 'op': '>='}, {'metric': 'price:T', 'op': '<'}
+        self.assertEqual(watch.pricey('fundamental', up, 'wait', 'avoid'), '비싸져서 ')
+        self.assertEqual(watch.pricey('fundamental', down, 'wait', 'buy'), '싸져서 ')
+        self.assertEqual(watch.pricey('technical', up, 'wait', 'buy'), '')
 
 
 class Ahead(unittest.TestCase):
@@ -824,7 +892,9 @@ class Ahead(unittest.TestCase):
     def test_nearer_value_wins_and_far_is_dropped(self):
         s = self.world(('fundamental', 'entry_avoid', '>', 130), ('fundamental', 'entry_avoid', '>', 120), ('fundamental', 'holder_sell', '>', 400))
         got = self.see(s, entry(s))
-        self.assertEqual([x['what'] for x in got], ['종가가 $120.00 위로'])
+        self.assertEqual([x['what'] for x in got], ['$120.00 위에서 마감하면'])
+        s = self.world(('fundamental', 'entry_avoid', '>', 250), ('fundamental', 'entry_avoid', '>', 260))
+        self.assertEqual(self.see(s, entry(s)), [])         # 너무 멀어 뺀 값이 둘이어도 멈추지 않는다
 
     def test_expired_and_unanswered(self):
         s = self.world(('technical', 'entry_avoid', '<', 98))
@@ -838,13 +908,23 @@ class Ahead(unittest.TestCase):
         s['fundamental']['next_checks'] = [{'date': '2030-02-20', 'what': '실적 발표(어림)'}]
         self.assertEqual([x['by'] for x in self.see(s, entry(s))], [None, '2030-02-20'])
 
+    def test_when_lines_from_the_company_app(self):
+        s = self.world(('fundamental', 'entry_avoid', '>', 150))
+        row = lambda ans, near, when='report', **kw: {'to': 'careful', 'ans': ans, 'id': 'g', 'what': f'{ans} {near}', 'now': '1', 'line': '2', 'gap': '', 'near': near, 'when': when, **kw}  # noqa: E731
+        s['fundamental']['detail'] = {'when': [row('기다리세요', .9, 'price', x=130), row('비쌉니다', 1.5, 'price', x=150), row('일부 줄이세요', 2, 'price', x=180),
+                                               row('기다리세요', 1.2), row('비쌉니다', .4), row('파세요', .1)]}
+        d = entry(s)
+        self.assertEqual([(o['what'], o['then']) for o in self.see(s, d)], [('$130.00 위에서 마감하면', '비싸져서 "기다리세요"로 바뀝니다'), ('$150.00 위에서 마감하면', '비싸져서 "사지 마세요"로 바뀝니다')])
+        self.assertEqual([(o['what'], o['to']) for o in watch.report(s, d, NOW)], [('비쌉니다 0.4', 'avoid'), ('기다리세요 1.2', 'wait')])   # 가진 사람의 줄은 섞이지 않는다
+        self.assertEqual([o['to'] for o in watch.report(s, holder(s), NOW)], ['sell'])
+
     def test_shown_right_after_the_answer(self):
         s = self.world(('technical', 'entry_avoid', '<', 98))
         d = entry(s)
         text = render.answer(STOCK, s, d, council.fallback(STOCK, s, d), None, self.see(s, d))
-        self.assertLess(text.index('사세요'), text.index('앞으로 지켜볼 것'))
-        self.assertLess(text.index('앞으로 지켜볼 것'), text.index('펀더멘털  '))
-        self.assertIn('지금에서 −2.0%, 한 달 안에 닿을 가능성', text)
+        self.assertLess(text.index('사세요'), text.index('답이 바뀌는 때'))
+        self.assertLess(text.index('답이 바뀌는 때'), text.index('회사 가치  '))
+        self.assertIn('지금보다 2.0% 낮은 가격, 한 달 안에 하루라도 그럴 가능성', text)
 
     def test_chance(self):
         v = watch.shake(self.CALM)
@@ -880,7 +960,8 @@ class Ranking(unittest.TestCase):
         text = render.ranking(self.table(), 'buy')
         self.assertLess(text.index('AAA'), text.index('BBB'))
         self.assertNotIn('CCC', text)
-        self.assertIn('급락 위험 높은 편', text)
+        self.assertIn('차트가 꺾임', text)
+        self.assertNotIn('급락 위험', text)                              # 비율이 없으면 급락 위험을 말하지 않는다
         self.assertIn('확인되지 않았습니다', text)
 
     def test_group_without_buys_says_so(self):
@@ -890,6 +971,15 @@ class Ranking(unittest.TestCase):
     def test_one_app_order(self):
         text = render.ranking(self.table(), 'buy', only='technical')
         self.assertLess(text.index('BBB'), text.index('AAA'))
+
+    def test_crash_label_follows_the_rate_not_the_chart(self):
+        b = {**self.table(), 'crash': .11}
+        for r in b['rows']:
+            r['cr'] = .29 if r['t'] == 'AAA' else .02
+        lines = render.ranking(b, 'buy').split('\n')
+        after = lambda t: lines[next(i for i, x in enumerate(lines) if t in x) + 1]  # noqa: E731
+        self.assertIn('급락 위험 높은 편', after('AAA'))
+        self.assertIn('차트가 꺾임', after('BBB'))
 
     def test_sp500_is_the_whole_board(self):
         text = render.ranking(self.table(), 'buy', 'sp500')

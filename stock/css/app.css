@@ -556,6 +556,8 @@ input[type="month"], input[type="date"] { min-width: 0; }
 .account-btn { height: 34px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--bg-surface); font-size: var(--fs-label); font-weight: 600; cursor: pointer; white-space: nowrap; }
 body.guest .top-tabs .priv::after, body.guest .tabbar .priv::after { content: ' 🔒'; font-size: 11px; }
 body.locked { overflow: hidden; }
+body.locked .login-screen { top: var(--header-h); }  /* 로그인 창이 떠 있어도 머리줄의 이전·가판대 단추는 누를 수 있게(12/22 석스님) */
+body.locked .app-header > :not(.sk-nav) { visibility: hidden; }
 .login-screen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, var(--bg-page) 92%, transparent); backdrop-filter: blur(6px); }
 .login-card { width: min(400px, 100%); display: grid; gap: 14px; padding: 28px; border-radius: var(--r-sheet); background: var(--bg-surface); border: 1px solid var(--border); box-shadow: var(--shadow-pop); }
 .login-card h1 { font-size: var(--fs-title); margin: 0; line-height: 1.35; }
