@@ -248,9 +248,9 @@ def server_keys():
 
 
 def _switch_key(code, body):
-    """다음 키로 넘길 오류인가 — 401·403(키 거절)·429(한도)·잔액 부족(402, 400 credit/billing)."""
+    """다음 키로 넘길 오류인가 — 401·403(키 거절)·429(한도)·잔액 부족(402, 400 credit/billing)·달 사용 한도(400 usage limits — 12/23 이것이 빠져 앱 물어보기가 모두 막힘)."""
     b = (body or '').lower()
-    return code in (401, 402, 403, 429) or (code == 400 and ('credit' in b or 'billing' in b))
+    return code in (401, 402, 403, 429) or (code == 400 and ('credit' in b or 'billing' in b or 'usage limit' in b))
 
 
 def post_messages(body, timeout=300):
