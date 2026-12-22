@@ -76,6 +76,17 @@ def season(hub, month, now):
 """)
 
 
+def own(w):
+    """그 앱의 고유한 방식이 얼마나 남나 0~1. 새로 찾은 재료(x_)와 모든 앱이 함께 쓰는 뇌 기억(mem)을 뺀 몫"""
+    return sum(abs(v) for k, v in w.items() if not k.startswith('x_') and k != 'mem') / (sum(map(abs, w.values())) or 1)
+
+
+def taken(hub, key, w):
+    """새 재료가 이미 다른 앱의 규칙이 되었나. 앱들이 서로 닮아 가지 않게 한 재료는 한 앱에만"""
+    used = {k for p in glob.glob(os.path.join(hub, 'core/evo/change', '*.json')) if (o := load(p)) and o['app'] != key and o['state'] != 'no' and isinstance(o['w'], dict) for k in o['w']}
+    return any(k.startswith('x_') and k in used for k in w)
+
+
 def propose(hub, ledger, month, now):
     """앱마다 지금보다 나은 방법 가운데 가장 나은 하나 → 제안 파일. 이미 물었는데 그 뒤로 새 결과가 없으면 다시 묻지 않는다"""
     season(hub, month, now)
@@ -85,6 +96,8 @@ def propose(hub, ledger, month, now):
             old = [load(p) for p in glob.glob(os.path.join(home, 'change', f'*-{key}.json'))]
             for g in s.get('ready') or []:
                 r = next(x for x in s['rows'] if x['id'] == g)
+                if own(r['w']) < .5 or taken(hub, key, r['w']):
+                    continue
                 if any(o['gene'] == g and (o['state'] != 'no' or o['versus']['blocks'] >= r['versus']['blocks']) for o in old if o):
                     continue
                 save(os.path.join(home, 'change', f'{month}-{key}.json'), {
@@ -160,6 +173,7 @@ def letters(hub, ledger, home, path, d, now):
 - 왜: 석스님 12/23 "새로운 규칙 적용은 기존보다 조금이라도 좋으면 적용하고 적용할 땐 아스트라 같이 검증하자"
 
 ## 할 일
+0. 앱마다 각각의 방식이 있어야 한다(12/23 석스님). 넣은 뒤에도 그 앱만의 보는 눈이 남는지, 다른 앱과 고른 것이 거의 같아지지 않는지 본다. 그렇게 되면 막고 이유를 적는다.
 1. 제안 파일을 읽는다. 아스트라의 답은 gpt 칸에 있다. 계산 잘못, 앞날 보기, 너무 적은 표본이 없으면 바꾼다. 차이가 작다는 것만으로는 막지 않는다. 막으면 state를 no로 하고 이유를 judge에 적는다.
 2. core/decisions/APP_DECIDE.md 4·7·8대로 결정 줄을 먼저 올린다.
 {todo}5. 실제 주소에서 확인하고, 앱 화면에는 시험 과정이나 규칙 이름을 넣지 않는다.

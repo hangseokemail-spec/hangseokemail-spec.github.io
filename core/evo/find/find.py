@@ -26,6 +26,7 @@ BOOK, STATE, BOX = os.path.join(HERE, 'book.json'), os.path.join(HERE, 'state.js
 KST = dt.timezone(dt.timedelta(hours=9))
 APPS = {'brief': 'move', 'seokonomy': 'stock', 'radar': 'stock', 'etf': 'stock', 'ports': 'stock', 'chart': 'stock', 'pb': 'stock', 'wealth': 'stock',
         'stance': 'market', 'wind': 'market', 'criteria': 'market'}
+SHORT = ('chart', 'etf')                                    # 한 달 뒤를 보는 앱. 나머지 종목 앱은 두세 달 뒤를 본다
 SEATS, EACH, BRED = 4, 10, 3                                # 갈래마다 함께 겨루는 새 재료 수, AI 하나가 한 번에 낼 수 있는 수, 컴퓨터가 갈래마다 섞는 수
 _data = {}
 
@@ -48,8 +49,20 @@ def save(path, d):
 # ── 날마다의 겨루기가 부르는 둘 ──
 def live(app):
     """이 앱에서 지금 함께 겨룰 후보. 마지막 시험까지 넘은 것 가운데 가장 많이 보탠 것부터"""
-    c = [c for c in load(BOOK, {'cands': {}})['cands'].values() if c['track'] == APPS.get(app) and (c.get('final') or {}).get('ok')]
+    c = [c for c in load(BOOK, {'cands': {}})['cands'].values() if app in c.get('apps', ()) and (c.get('final') or {}).get('ok')]
     return sorted(c, key=lambda c: -c['final']['add'])[:SEATS]
+
+
+def assign(book):
+    """앱마다 각각의 방식이 있어야 한다(12/23 석스님). 새 재료 하나는 앱 하나(종목 앱은 둘)에만 보낸다. 재료가 잘 맞힌 기간이 앱이 보는 기간과 같은 곳, 새 재료가 적은 곳부터.
+    한 번 정한 자리는 옮기지 않는다"""
+    C = [c for c in book['cands'].values() if (c.get('final') or {}).get('ok')]
+    for c in sorted((c for c in C if 'apps' not in c), key=lambda c: (-c['final']['add'], c['id'])):
+        mine = [a for a, t in APPS.items() if t == c['track']]
+        by = {int(k): (v or {}).get('t', 0) for k, v in (c['final'].get('by') or {}).items()}
+        short = by.get(20, 0) >= by.get(60, 0)
+        busy = lambda a: sum(a in x.get('apps', ()) for x in C)  # noqa: E731
+        c['apps'] = sorted(mine, key=lambda a: (busy(a) >= SEATS, c['track'] == 'stock' and (a in SHORT) != short, busy(a), mine.index(a)))[:2 if c['track'] == 'stock' else 1]
 
 
 def measure(hub, app, rows, asof):
@@ -327,6 +340,8 @@ def tick(cache, ledger, now, fetch=True):
                     S['weeks'][week].update(done=now.isoformat(timespec='minutes'), tested=len(C), passed=sum(c['first']['ok'] for c in C))
             elif job == 'final':
                 r = exam('final')
+                assign(book)
+                save(BOOK, book)
                 import change
                 S['months'].setdefault(month, {}).update(done=now.isoformat(timespec='minutes'), tested=len(r), passed=sum(c['final']['ok'] for c in r), asked=change.propose(HUB, ledger, month, now))
         except Exception as e:

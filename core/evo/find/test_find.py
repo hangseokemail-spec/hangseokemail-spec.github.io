@@ -119,10 +119,10 @@ def test_take_and_breed():
 def test_change():
     """아스트라가 답하지 않으면 바뀌지 않고, 막으면 끝나고, 맞다고 하면 다음 사람에게 간다. 지켜야 할 앱은 석스님께 여쭙는 편지까지만"""
     hub, led, now = tempfile.mkdtemp(), tempfile.mkdtemp(), dt.datetime(2027, 1, 3, 14, tzinfo=KST)
-    row = {'id': 'x_a', 'w': {'x_a': 1}, 'versus': {'blocks': 3, 'diff': .1, 'every': .1}}
-    for home, key, g in ((hub + '/core/evo', 'etf', {}), (hub + '/core/evo', 'criteria', {'guard': 'ㄱ'}), (led + '/wealth/evo', 'wealth', {'guard': 'ㄱ'})):
+    row = {'id': 'x_a', 'w': {'now': .7, 'x_a': .3}, 'versus': {'blocks': 3, 'diff': .1, 'every': .1}}
+    for home, key, g in ((hub + '/core/evo', 'etf', {}), (hub + '/core/evo', 'chart', {}), (hub + '/core/evo', 'criteria', {'guard': 'ㄱ'}), (led + '/wealth/evo', 'wealth', {'guard': 'ㄱ'})):
         s = change.load(home + '/status.json', {'apps': {}})
-        s['apps'][key] = {'name': key, 'what': '', 'ready': ['x_a'], 'rows': [row], **g}
+        s['apps'][key] = {'name': key, 'what': '', 'ready': ['x_a'], 'rows': [dict(row, w={'now': .7, 'x_a' if key in ('etf', 'chart') else 'x_' + key: .3})], **g}       # 차트는 ETF와 같은 재료라 제안되지 않는다
         change.save(home + '/status.json', s)
     assert change.propose(hub, led, '202703', now).count('비공개') == 1 and len(change.waiting(hub, led)) == 3
 
@@ -137,6 +137,20 @@ def test_change():
     s['apps']['criteria']['rows'][0]['versus']['blocks'] = 4
     change.save(hub + '/core/evo/status.json', s)
     assert change.propose(hub, led, '202703', now) == ['criteria:x_a']
+
+
+def test_own():
+    """앱마다 다른 재료를 받고, 앱의 고유한 방식이 절반보다 적게 남는 방법은 제안하지 않는다"""
+    good = lambda i, a, b: {'id': f'c{i}', 'track': 'stock', 'final': {'ok': True, 'add': 1 / (i + 1), 'by': {'20': {'t': a}, '60': {'t': b}}}}  # noqa: E731
+    book = {'cands': {f'c{i}': good(i, i % 2, .5) for i in range(8)}}
+    find.assign(book)
+    A = {k: set(c['apps']) for k, c in book['cands'].items()}
+    seat = {a: [k for k in A if a in A[k]] for a, t in find.APPS.items() if t == 'stock'}
+    assert all(len(v) == 2 for v in A.values()) and A['c1'] == {'chart', 'etf'} and not A['c0'] & {'chart', 'etf'} and max(map(len, seat.values())) <= find.SEATS, A
+    book['cands']['c9'] = good(0, 9, 0)
+    find.assign(book)
+    assert {k: set(book['cands'][k]['apps']) for k in A} == A
+    assert change.own({'x_a': 1}) == 0 and change.own({'now': .7, 'x_a': .3}) == .7 and change.own({'now': .3, 'mem': .7}) == .3
 
 
 def test_same_value():
