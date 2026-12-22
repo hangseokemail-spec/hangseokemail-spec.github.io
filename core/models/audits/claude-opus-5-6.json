@@ -1,10 +1,36 @@
 {
  "model": "claude-opus-5-6",
- "state": "맡김",
- "at": "2026-12-22T06:00+09:00",
+ "state": "점검",
+ "at": "2026-12-22T09:20+09:00",
  "order": "20261222-0600-오퍼스5.6-전체앱-개선.md",
- "seats_wanted": ["claude-opus-5-6", "claude-opus-5-6", "claude-opus-5-6", "claude-fable-5-2"],
- "seats": [],
+ "seats_wanted": [
+  "claude-opus-5-6",
+  "claude-opus-5-6",
+  "claude-opus-5-6",
+  "claude-fable-5-2"
+ ],
+ "seats": [
+  {
+   "seat": "오퍼스 1·2·3",
+   "id": "claude-opus-5-6",
+   "how": "claude -p --model claude-opus-5-6 (modelUsage 키 확인, 12/22 09:15 실측)"
+  },
+  {
+   "seat": "페이블",
+   "id": "claude-fable-5-2",
+   "how": "Agent 도구 model: fable (12/22 09:12 실측)"
+  }
+ ],
  "result": "core/b/results/20261222/오퍼스5.6-개선/",
- "note": "첫 회차. 절차 core/models/NEW_MODEL_TEAM.md. 게임 제외(석스님)."
+ "note": "첫 회차. 절차 core/models/NEW_MODEL_TEAM.md. 게임 제외(석스님).",
+ "seat_note": "Agent 도구 model: opus는 claude-opus-5-5가 나옴 — 오퍼스 자리는 CLI로만.",
+ "split": [
+  "core/b/inbox/20261222-0915-오퍼스5.6-가-금융판단체계.md",
+  "core/b/inbox/20261222-0916-오퍼스5.6-나-바닥.md",
+  "core/b/inbox/20261222-0917-오퍼스5.6-마-스킬지침.md",
+  "core/b/inbox/20261222-0918-오퍼스5.6-다-금융앱.md",
+  "core/b/inbox/20261222-0919-오퍼스5.6-라-그밖앱.md",
+  "core/b/inbox/20261222-0920-오퍼스5.6-종합-아스트라-보고.md"
+ ],
+ "claim": "B 실행기(안전망) 1단계 12/22 09:10~"
 }
