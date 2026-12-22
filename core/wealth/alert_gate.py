@@ -58,6 +58,8 @@ def passed(rec, now=None, live=None):
         age = ((now or B.now()) - dt.datetime.fromisoformat(str(rec.get('at')))).total_seconds() / 3600
     except (TypeError, ValueError):
         return False
+    if rec.get('body') != B.body_sig(rec):   # 줄을 적은 뒤 글이 바뀜
+        return False
     ids = ids_of(rec)
     sigs = rec.get('sigs') or {}
     if set(sigs) != set(ids):   # 묶음 구성원이 하나라도 빠졌거나 지문이 없는 줄

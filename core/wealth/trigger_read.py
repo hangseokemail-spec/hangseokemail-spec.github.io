@@ -48,6 +48,8 @@ def stamp(L, tid, by, now=None):
     x = xs[0]
     if x.get('state') in DONE:
         return f'{tid}: 이미 끝난 장'
+    if not str(x.get('by') or '').strip():
+        return f'{tid}: 쓴 쪽(by)이 비어 있어 다른 자리가 읽었는지 알 수 없음 — by를 적은 뒤 다시'
     if not str(by or '').strip() or str(by).strip() == str(x.get('by') or '').strip():
         return f'{tid}: 쓴 쪽이 아닌 자리가 읽어야 함'
     path = os.path.join(L, 'wealth', 'trigger_read.json')
@@ -84,7 +86,10 @@ def main(argv=None):
             print(f"[글] {x.get('account') or x.get('accounts')} · {x.get('target')} · {x.get('side')}\n  할 일: {x.get('action')}\n  이름: {x.get('label')}\n  말: {json.dumps(x.get('say'), ensure_ascii=False)}")
             print('[조건 — 모두 맞아야 울림]\n' + '\n'.join(plain(v) for v in x.get('verify') or []))
             print('[풀림 — 하나라도 닿으면 닫힘]\n' + ('\n'.join(plain(v) for v in CC._rel_items(x)) or '  없음'))
-            print(f"[화면용 선] {json.dumps(x.get('cond'), ensure_ascii=False)}\n[대세] {x.get('stance_gate')}\n[판단] {x.get('made')} [기한] {x.get('until')} [상태] {x.get('state')} [쓴 쪽] {x.get('by')}")
+            print(f"[글에 함께 나가는 말] 비중 {x.get('from_pct')} → {x.get('to_pct')} · 나눠 담기 {json.dumps(x.get('legs'), ensure_ascii=False)} · 세기 {x.get('level')}\n  이유: {x.get('basis')}\n  안 하면: {x.get('if_not')}")
+            hold = B.holdings(a.ledger)
+            print('[지금 보유] ' + ' · '.join(f"{ac} {k} {(hold.get(ac) or {}).get(k, {}).get('qty', '없음') if ac in hold else '보유 자료 없음'}" for ac in CC.accounts_of(x) for k in sorted(CC.ticks_of(x))))
+            print(f"[화면용 선{'(뜻은 위 조건이 담음)' if x.get('cond_role') == 'screen' else ''}] {json.dumps(x.get('cond'), ensure_ascii=False)}\n[대세] {x.get('stance_gate')}\n[판단] {x.get('made')} [기한] {x.get('until')} [상태] {x.get('state')} [쓴 쪽] {x.get('by')}")
     return 0
 
 

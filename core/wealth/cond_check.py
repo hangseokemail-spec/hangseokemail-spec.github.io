@@ -151,11 +151,20 @@ def tickers_of(items):
     return {str(v['ticker']) for v in leaves(items) if v.get('type') in ('close', 'ma', 'from_high', 'roll_high') and v.get('ticker')}
 
 
+COND_KEYS = {'type', 'series', 'ticker', 'op', 'value', 'lo', 'hi', 'ma', 'period', 'conds', 'days', 'since', 'until',
+             'text', 'note', 'by', 'was_manual', 'label', 'src', 'why'}   # 마지막 줄은 설명 칸
+
+
 def from_cond(c, target):
     """화면용 조건(cond)·풀림 조건(release) → verify 항목. 못 바꾸면 None."""
     if not isinstance(c, dict):
         return None
     ty, k = c.get('type'), c.get('series') or target
+    if set(c) - COND_KEYS or c.get('ticker') not in (None, k):   # 모르는 제한을 버리고 옮기면 '이틀 연속'이 '하루'가 됨(12/23 아스트라)
+        return None
+    keep = {z: c[z] for z in ('days', 'since', 'until') if c.get(z) is not None}
+    if keep and ty not in ('price_above', 'price_below', 'price_range', 'indicator'):
+        return None
     try:
         if ty == 'all':
             sub = [from_cond(x, target) for x in c['conds']]
@@ -165,13 +174,13 @@ def from_cond(c, target):
             op = c.get('op') or {'>': '>=', '<': '<='}.get(way)
             if way is None or not op or op not in ('<', '<=', '>', '>=') or not op.startswith(way):   # 방향이 없거나 종류와 어긋남
                 return None
-            return {'type': 'close', 'ticker': '^VIX', 'op': op, 'value': c['value']} if k == 'vix' else {'type': 'ind', 'series': k, 'op': op, 'value': c['value']}
+            return {'type': 'close', 'ticker': '^VIX', 'op': op, 'value': c['value'], **keep} if k == 'vix' else {'type': 'ind', 'series': k, 'op': op, 'value': c['value'], **keep}
         if ty in ('price_above', 'price_below'):
             way = '>' if ty == 'price_above' else '<'
             op = c.get('op') or way + '='
-            return {'type': 'close', 'ticker': k, 'op': op, 'value': c['value']} if op in (way, way + '=') else None   # 종류와 방향이 어긋나면 못 읽는 것
+            return {'type': 'close', 'ticker': k, 'op': op, 'value': c['value'], **keep} if op in (way, way + '=') else None   # 종류와 방향이 어긋나면 못 읽는 것
         if ty == 'price_range':
-            return {'type': 'all', 'of': [{'type': 'close', 'ticker': k, 'op': '>=', 'value': c['lo']}, {'type': 'close', 'ticker': k, 'op': '<=', 'value': c['hi']}]}
+            return {'type': 'all', 'of': [{'type': 'close', 'ticker': k, 'op': '>=', 'value': c['lo'], **keep}, {'type': 'close', 'ticker': k, 'op': '<=', 'value': c['hi'], **keep}]}
         if ty == 'ma_gap':
             return {'type': 'ma', 'ticker': k, 'ma': c.get('ma', 200), 'op': c.get('op', '>='), 'pct': c['value']}
         if ty == 'from_high':
@@ -192,7 +201,9 @@ def covered(want, items):
             if v.get('type') != want['type'] or norm(v.get('ticker')) != norm(want.get('ticker')) or v.get('series') != want.get('series'):
                 continue
             key = 'pct' if want['type'] in ('ma', 'from_high') else 'value'
-            if abs(float(v[key]) - float(want[key])) < 1e-9 and str(v.get('op') or '')[:1] == str(want.get('op') or '')[:1] and (len(str(v.get('op') or '')) == 1 or len(str(want.get('op') or '')) != 1) and v.get('ma') == want.get('ma') \
+            if want['type'] != 'eps' and (int(v.get('days') or 1) < int(want.get('days') or 1) or any(v.get(z) != want.get(z) for z in ('since', 'until') if want.get(z))):
+                continue
+            if float(v[key]) == float(want[key]) and str(v.get('op') or '')[:1] == str(want.get('op') or '')[:1] and (len(str(v.get('op') or '')) == 1 or len(str(want.get('op') or '')) != 1) and v.get('ma') == want.get('ma') \
                     and (want['type'] != 'eps' or int(v['days']) == want['days'] and (want.get('any_period') or (v.get('period') or '+1y') == want['period'])):
                 return True
         except (KeyError, TypeError, ValueError):
@@ -385,7 +396,7 @@ def hand_why(x, F):
     return UNREAD if unread(x, F) else None
 
 
-READ_KEYS = ('id', 'made', 'confirmed_at', 'account', 'accounts', 'target', 'side', 'action', 'label', 'from_pct', 'to_pct', 'legs', 'say',
+READ_KEYS = ('id', 'made', 'confirmed_at', 'account', 'accounts', 'target', 'side', 'action', 'label', 'from_pct', 'to_pct', 'legs', 'say', 'basis', 'if_not', 'level',
              'cond', 'cond_role', 'verify', 'release', 'release_verify', 'until', 'stance_gate', 'past_pct')
 
 

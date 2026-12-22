@@ -910,6 +910,7 @@ def main():
     ok(y['state'] == '발동' and '줄이자' in s, '진짜 손절 신호는 울림')
     A = B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))
     lv = PU.live_of(L, tmp, g['t'], g)
+    ok(not any(AG.passed({**A[0], k: str(A[0].get(k)).replace('줄이자', '사자') + ' '}, g['t'], lv) for k in ('title', 'push', 'tg', 'do')), '줄을 적은 뒤 글이 한 칸이라도 바뀌면 보내지 않음')
     ok(AG.passed(A[0], g['t'], lv) and not AG.passed(A[0], g['t'] + dt.timedelta(hours=37), lv), '적은 지 36시간 넘은 매매 문구는 보내지 않음')
     fake = {'kind': 'trigger', 'at': B.stamp(g['t']), 'id': 'x', 'trigger': HALF['id'], 'push': '줄이자', 'nothing': True, 'verified': {'at': B.stamp(g['t']), 'rows': [{'ok': True}]}}
     ok(not AG.passed(A[0], g['t']) and not AG.passed(fake, g['t'], lv) and quiet(AG.guard(fake, g['t'], lv)['tg']), '확인 기록이 비었거나 하나라도 모름이면 막힘')
@@ -1379,6 +1380,12 @@ def two_closes():
     g['bars']['^GSPC'][0] = ('2026-12-21', 7500.0, None); g['alt']['SPY']['2026-12-21'] = 500.0; g['bars']['SPY'].insert(0, ('2026-12-21', 500.0, None))
     ok(sp(6000) is None, '중간 일봉이 빠지면 하루짜리 폭으로 견주지 않음')
     ok(CC.from_cond({'type': 'price_above', 'op': '<=', 'value': 100}, 'BBB') is None and CC.from_cond({'type': 'price_below', 'op': '<', 'value': 100}, 'BBB')['op'] == '<', '가격 선도 종류와 방향이 어긋나면 못 읽음')
+    ok(CC.from_cond({'type': 'price_below', 'value': 90, 'days': 2, 'since': '2026-12-22'}, 'BBB') == {'type': 'close', 'ticker': 'BBB', 'op': '<=', 'value': 90, 'days': 2, 'since': '2026-12-22'}
+       and CC.from_cond({'type': 'price_below', 'value': 90, '연속': 2}, 'BBB') is None and CC.from_cond({'type': 'price_below', 'value': 90, 'ticker': 'AAA'}, 'BBB') is None, '화면용 선의 연속일·날짜를 버리지 않고, 모르는 칸이 있으면 못 읽음')
+    R2 = {**X, 'release': {'type': 'price_above', 'value': 300, 'days': 2}, 'release_verify': [{**X['release_verify'][0], 'days': 2}]}
+    y, t_, *_ = play(R2, E(m + '08:50', 301, 301), live=301.0)
+    ok(y['state'] == '대기', f"'이틀 연속' 풀림이 하루 만에 닫히지 않음 {y['state']}")
+    ok(not CC.covered({'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 100}, [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 99.9999999999}]) and not CC.covered({'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 100, 'days': 2}, [{'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 100}]), '화면용 선은 값과 날 수가 똑같을 때만 생략')
     # 할 일 글과 조건을 다른 자리가 맞춰 본 장만 코드가 냄
     CC.HAND = CC.SIGN = True
     try:
@@ -1400,6 +1407,8 @@ def two_closes():
         ok([z['id'] for z in CC.to_read([*odd, {**X, 'state': '대기'}], E(T0, 281, 281), '2026-12-24')] in (['t-two'], ['o2', 't-two']) and CC.hand_why(odd[2], E(T0, 281, 281)), '깨진 장 하나가 회차를 멈추지 않음')
         with tempfile.TemporaryDirectory() as d_:
             os.makedirs(os.path.join(d_, 'wealth')); json.dump({'triggers': [{**X, 'by': '쓴이', 'state': '대기'}]}, open(os.path.join(d_, 'wealth', 'triggers.json'), 'w'))
+            json.dump({'triggers': [{**X, 'state': '대기'}]}, open(os.path.join(d_, 'wealth', 'triggers.json'), 'w')); ok('비어' in TR.stamp(d_, 't-two', '다른 자리'), '쓴 쪽을 모르면 도장 없음')
+            json.dump({'triggers': [{**X, 'by': '쓴이', 'state': '대기'}]}, open(os.path.join(d_, 'wealth', 'triggers.json'), 'w'))
             ok(TR.stamp(d_, 't-two', '쓴이') and TR.stamp(d_, 't-two', '') and TR.stamp(d_, 'zz', '다른 자리') and TR.stamp(d_, 't-two', '다른 자리') is None
                and json.load(open(os.path.join(d_, 'wealth', 'trigger_read.json')))['t-two']['sig'] == CC.read_sig(X), '쓴 쪽은 스스로 도장을 못 찍음')
     finally:
