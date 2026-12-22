@@ -24,6 +24,7 @@ PX = os.path.join(HUB, 'stock', 'data', 'px')
 START = '2006-06-01'
 BEAR_IN, BEAR_OUT = -0.20, -0.10   # final.md 0절 3번 — SPY 총수익 252일 고점 대비
 LIVE_START = '2026-12-21'          # v2 첫 체결일(12/18 판정) — 이날 종가를 1로 두고 그 뒤 수익만 셈
+NEAR = 0.02                        # 배당 확인이 보는 경계 폭(2%p)
 DD_NORMAL, DD_BEAR = -0.30, -0.40  # 헌장 0절 낙폭 한도(평시·대세 하락)
 
 
@@ -337,6 +338,9 @@ def state(cfg, asof=None, px=PX, closed=()):
     edge = {'유지': (elig[m.keep_rank - 1][0] + elig[m.keep_rank][0]) * 50 if len(elig) > m.keep_rank else None,
             '신규': (score[cands[free - 1]] + score[cands[free]]) * 50 if 0 < free < len(cands) else None,
             '빈자리': free, '유지 확정': kept, '신규 상태': '빈자리 없음' if free == 0 else '있음' if free < len(cands) else '다음 후보 없음(후보 모자람)'}
+    edge['가까운 자산'] = near_assets(
+        {t: (m.TR[t][i] / m.A200[t][i] - 1, m.M[252][t][i] - bil12) for t in m.axis}, elig, up,
+        {t: m.TR[t][i] / m.A200[t][i] - 1 for _, t in elig}, prev_held, kept, cands, free, m.keep_rank)
     orders = []
     if week_last and L and L['changed']:
         prev, new_t = L['held_prev'], L['keep']
@@ -494,6 +498,33 @@ def px_last(px=PX):
     return max(m) if m else None
 
 
+def near_assets(axis, elig, up, over, held, kept, cands, free, keep_rank, near=NEAR):
+    """배당이 자료에 덜 들어왔을 때 판정이 달라질 수 있는 자산 → {자산: [까닭]}. 값은 모두 반올림 전, 후보 전체를 봄(12/22 가2 3번).
+    axis: {축: (200일선까지, 12개월 − 단기채)} · elig: [(점수, 자산)] 점수 순 · over: {자산: 200일선까지} · held: 점검 직전 자리.
+    경계 ① 유지(6·7위 사이) ② 신규(빈자리 수째 후보와 그다음 사이) ③ 200일선 자격 — 배당이 들어오면 200일선 위로 올라와
+    자리를 지키거나(점검 직전 자리) 빈자리를 얻을 수 있는(뽑힌 마지막 후보보다 near 안쪽 점수) 자산."""
+    out = {}
+    add = lambda t, k: out.setdefault(t, []).append(k)   # noqa: E731
+    for t, (d200, d12) in axis.items():
+        if any(np.isfinite(x) and abs(x) < near for x in (d200, d12)):
+            add(t, '축 경계')
+    sc = {t: s for s, t in elig}
+    keep_cut = (elig[keep_rank - 1][0] + elig[keep_rank][0]) / 2 if len(elig) > keep_rank else None
+    new_cut = (sc[cands[free - 1]] + sc[cands[free]]) / 2 if 0 < free < len(cands) else None
+    last_in = sc[cands[free - 1]] if 0 < free <= len(cands) else None   # 뽑힌 마지막 후보(후보가 모자라면 None = 누구나 들어올 수 있음)
+    for s, t in elig:
+        if keep_cut is not None and abs(s - keep_cut) < near:
+            add(t, '유지 경계')
+        if new_cut is not None and t not in kept and abs(s - new_cut) < near:
+            add(t, '신규 경계')
+        if t not in up and over[t] > -near:
+            stay = t in held and (keep_cut is None or s > keep_cut - near)
+            enter = free > 0 and (last_in is None or s > last_in - near)
+            if stay or enter:
+                add(t, '200일선 자격')
+    return out
+
+
 def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, since=None):
     """주문표를 내보내도 되나 → (통과, 확인 목록, 막은 까닭 목록). 모르면 막는다.
     cross: {티커: {'d': 'YYYY-MM-DD', 'c': 종가}} 다른 원천(토스 일봉) — 같은 날짜가 있으면 0.5% 안이어야 함.
@@ -590,24 +621,13 @@ def div_overdue(t, asof, px=PX, grace=3):
     return False, nxt
 
 
-def div_check(cfg, s_v2, asof, px=PX, near=2.0):
+def div_check(cfg, s_v2, asof, px=PX):
     """점검일 배당 반영 확인(네온·자산관리사 스레드 12/22): 판정 경계 가까운 자산(축 200일선·12개월 선 ±2%p, 회전 유지 경계(6·7위) ±2%p,
-    신규 경계(빈자리를 다투는 두 후보 사이, 유지 확정 자산은 안 봄) ±2%p)의 배당락이 지났을 텐데 자료에 없으면 막음. 경계에서 먼 자산은 적어만 둠."""
+    신규 경계(빈자리를 다투는 두 후보 사이, 유지 확정 자산은 안 봄) ±2%p, 200일선 바로 아래라 배당이 들어오면 자리를 얻거나 지킬 자산 — near_assets)의 배당락이 지났을 텐데 자료에 없으면 막음. 경계에서 먼 자산은 적어만 둠."""
     bad, note = [], []
-    rows = s_v2.get('순위표') or []
-    sc = {r['자산']: r['점수 %'] for r in rows}
-    sc.update({r['자산']: r['점수 %'] for r in s_v2.get('회전') or [] if r.get('점수 %') is not None})
-    eg = s_v2['경계']
-    cand = {}
-    for t, a in (s_v2.get('축') or {}).items():
-        d = [abs(x) for x in (a.get('200일선까지 %'), a.get('12개월−단기채 %p')) if x is not None]
-        cand[t] = bool(d) and min(d) < near
-    for r in (s_v2.get('회전') or []) + [{'자산': x['자산']} for x in rows]:
-        t = r['자산']
-        if t in cand:
-            continue
-        cuts = [eg['유지']] + ([] if t in eg['유지 확정'] else [eg['신규']])
-        cand[t] = t in sc and any(c is not None and abs(sc[t] - c) < near for c in cuts)
+    nears = s_v2['경계']['가까운 자산']
+    shown = [r['자산'] for r in (s_v2.get('회전') or []) + (s_v2.get('순위표') or [])]
+    cand = {t: t in nears for t in {*nears, *(s_v2.get('축') or {}), *shown}}
     try:   # 사람이 '이번엔 배당 없음'을 확인한 자산 {티커: 확인한 점검일}
         okd = json.load(open(os.path.join(HUB, 'core', 'criteria', 'div_ok.json'), encoding='utf-8'))
     except Exception:  # noqa: BLE001
@@ -623,7 +643,7 @@ def div_check(cfg, s_v2, asof, px=PX, near=2.0):
         bad.append('배당 반영 확인 중 — 판정 경계 가까운 자산의 배당이 아직 자료에 없음: ' + ' · '.join(late_near)
                    + ' (배당이 정말 없었으면 core/criteria/div_ok.json에 {티커: 점검일}로 적어 풂)')
     if late_far:
-        note.append('배당 자료 늦음(순위 경계에서 멂 — 200일선 자격·BIL은 따로 안 봄): ' + ' · '.join(late_far))
+        note.append('배당 자료 늦음(판정 경계에서 멂 — BIL은 따로 안 봄): ' + ' · '.join(late_far))
     if not late_near and not late_far:
         note.append('경계 자산 배당 반영 확인')
     return bad, note

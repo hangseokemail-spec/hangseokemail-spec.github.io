@@ -457,6 +457,23 @@ def c47_v2_bil_line_on_hold_week():
     assert '[유지]' in s and s.count('단기채 66.7%') == 1, s
 
 
+@case
+def c48_v2_near_assets_raw_and_200line():
+    A = [(0.20, 'A'), (0.18, 'B'), (0.1006, 'C'), (0.0608, 'D'), (0.02, 'E')]
+    over = {'A': 0.1, 'B': -0.01, 'C': 0.1, 'D': 0.1, 'E': -0.01}
+    up = {'A', 'C', 'D'}
+    n = lambda **k: P.near_assets(**{**dict(axis={}, elig=A, up=up, over=over, held=[], kept=[], cands=['A', 'C', 'D'], free=2, keep_rank=6), **k})   # noqa: E731
+    x = n()
+    assert '신규 경계' in x['C'] and '신규 경계' in x['D'], ('10.06·6.08의 가운데 8.07에서 1.99%p — 반올림하면 2.03으로 빠지던 것', x)
+    assert x['B'] == ['200일선 자격'] and 'E' not in x, ('200일선 바로 아래 고득점은 보고, 점수가 모자란 것은 안 봄', x)
+    assert 'B' not in n(over={**over, 'B': -0.05}), '200일선에서 멀면 안 봄'
+    assert 'E' in n(cands=['A'], free=2), '후보가 모자라면 누구나 들어올 수 있음'
+    assert n(cands=['A', 'C', 'D'], free=0, kept=['A']) == {} and n(free=0, held=['B'])['B'] == ['200일선 자격'], '빈자리 없으면 점검 직전 자리만'
+    y = n(axis={'C': (0.3, 0.3)})
+    assert '신규 경계' in y['C'], '축과 회전에 다 있어도 회전 검사를 건너뛰지 않음'
+    assert n(axis={'Z': (float('nan'), 0.019)})['Z'] == ['축 경계']
+
+
 def main():
     bad = 0
     for f in CASES:
