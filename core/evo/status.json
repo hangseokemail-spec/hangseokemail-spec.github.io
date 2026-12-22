@@ -1,6 +1,6 @@
 {
  "rules": "evo/1",
- "made": "2026-12-22T22:40:41+09:00",
+ "made": "2026-12-22T23:02:57+09:00",
  "apps": {
   "brief": {
    "name": "석스 브리프",
@@ -13,7 +13,7 @@
    "alive": 11,
    "dead": 0,
    "memory": 0.0,
-   "priced": 0.84,
+   "priced": 0.88,
    "answer": "지금 방법 그대로",
    "ready": [],
    "rows": [
@@ -219,7 +219,7 @@
    "alive": 9,
    "dead": 0,
    "memory": 1.0,
-   "priced": 0.25,
+   "priced": 1.0,
    "answer": "지금 방법 그대로",
    "ready": [],
    "rows": [
@@ -389,7 +389,7 @@
    "alive": 10,
    "dead": 0,
    "memory": 1.0,
-   "priced": 0.83,
+   "priced": 1.0,
    "answer": "지금 방법 그대로",
    "ready": [],
    "rows": [
@@ -953,7 +953,7 @@
    "alive": 9,
    "dead": 0,
    "memory": 1.0,
-   "priced": 0.83,
+   "priced": 1.0,
    "answer": "지금 방법 그대로",
    "ready": [],
    "rows": [
@@ -1123,7 +1123,7 @@
    "alive": 6,
    "dead": 0,
    "memory": 1.0,
-   "priced": 0.23,
+   "priced": 1.0,
    "answer": "지금 방법 그대로",
    "ready": [],
    "rows": [
