@@ -11,13 +11,12 @@ from panel import ttm, yago
 BANK = {'JPM', 'BAC', 'WFC', 'C', 'GS', 'MS', 'SCHW', 'AXP', 'SOFI'}
 REIT = {'AMT', 'PLD', 'DLR', 'EQIX', 'O'}
 HOLD = {'BRK-B': '투자 평가이익이 순이익을 크게 흔들고 사업이 여럿이라 한 가지 식으로 값을 재지 않습니다', 'MSTR': '비트코인 보유가 값의 대부분이라 사업 실적으로 값을 잴 수 없습니다'}
-# 매출 자료에 다시 낸 값과 처음 낸 값이 섞여 판정을 미루는 회사 (2026-12-22 SEC 원자료로 확인)
-MIXED = {k: '사업을 떼어 낸 뒤 다시 낸 매출과 처음 낸 매출이 자료에 섞여 있습니다. 같은 기준으로 맞출 때까지 판정을 미룹니다' for k in ('OXY', 'APP', 'WDC')}
 STEADY = {'LIN', 'KMI', 'WMB', 'OKE'}     # 요금·장기 계약 중심이라 원자재 값에 덜 흔들린다
 # 사업을 떼어 낸 회사: 주가는 떼어 낸 만큼 고쳐져 있는데 옛 이익에는 그 사업이 들어 있어, 그 전 PER은 실제보다 낮게 보인다. 그 뒤만 비교한다
 SPIN = {'GE': '2024-04', 'MMM': '2024-04', 'WDC': '2025-02', 'DHR': '2023-10', 'JNJ': '2023-08', 'RTX': '2020-04', 'T': '2022-04', 'IBM': '2021-11', 'CMCSA': '2026-01', 'DELL': '2021-11', 'MRK': '2021-06', 'PFE': '2020-11', 'HON': '2026-06', 'ABT': '2013-01'}
 BUY, AVOID, RF = .09, .065, .05     # 살 값: 연 9% / 비싼 값: 연 6.5% 아래 / 장기 국채 이자에 가까운 연 5%
 RULES = 'v1.1'
+JUMP = .15     # 원자료와 맞춰 보지 못한 새 분기: 성장률이 앞 분기와 이만큼 벌어지면 미룬다
 D = dt.date.fromisoformat
 CACHE = os.environ.get('FUND_CACHE', os.path.expanduser('~/.cache/fund'))
 pc = lambda x, n=0: f'{x * 100:.{n}f}%'
@@ -35,7 +34,7 @@ def library():
         with open(p, 'rb') as f: k, L = pickle.load(f)
         if k == key: return L
     except Exception: pass
-    L = model.library({t: pool.rows(t) for t in pool.fund()['t'] if t not in BANK | REIT | set(HOLD)})
+    L = model.library({t: pool.rows(t, fix=False) for t in pool.fund()['t'] if t not in BANK | REIT | set(HOLD)})
     os.makedirs(CACHE, exist_ok=True)
     with open(p + '.tmp', 'wb') as f: pickle.dump((key, L), f)
     os.replace(p + '.tmp', p)
@@ -98,8 +97,17 @@ def quality(R, i, f):
     return ch, dm, fcf
 
 
+def mixed(R, i):
+    """매출 기준이 섞여 성장률을 견줄 수 없으면 그 까닭. 최근 여덟 분기(올해 넷 + 작년 넷)가 모두 같은 기준이어야 한다."""
+    W = R[max(0, i - 7):i + 1]; new = sum(not r.get('old') for r in W)
+    if any(r.get('mix') for r in W): return '다시 낸 연간 매출과 처음 낸 분기 매출의 기준이 달라 분기 매출을 만들 수 없습니다. 같은 기준의 숫자가 나올 때까지 판정을 미룹니다'
+    if new < len(W): return f'사업을 떼어 내는 등으로 매출 기준이 바뀌었는데, 새 기준으로 나온 분기가 최근 여덟 분기 가운데 {new}개뿐입니다. 여덟 분기가 모두 같은 기준이 될 때까지 판정을 미룹니다'
+    a, b = yago(R, i, 'rev'), yago(R, i - 1, 'rev')
+    if not R[i].get('seen') and a and b and R[i]['rev'] and R[i - 1]['rev'] and abs(R[i]['rev'] / a - R[i - 1]['rev'] / b) > JUMP: return '새 분기의 매출 성장률이 앞 분기와 크게 달라, 매출 기준이 바뀐 것인지 원자료와 맞춰 볼 때까지 판정을 미룹니다'
+
+
 def series(R, f):
-    return [dict(end=r['end'], filed=r['filed'], rev=r['rev'], oi=r['oi'], ni=r['ni'], y=(r['rev'] / yago(R, k, 'rev') - 1) if r['rev'] and yago(R, k, 'rev') else None,
+    return [dict(end=r['end'], filed=r['filed'], rev=r['rev'], oi=r['oi'], ni=r['ni'], y=(r['rev'] / yago(R, k, 'rev') - 1) if r['rev'] and yago(R, k, 'rev') and not (k >= 4 and bool(R[k - 4].get('old')) != bool(r.get('old'))) else None,
                  m=(r[f['use']] / r['rev']) if r['rev'] and r[f['use']] is not None else None, gm=r['gp'] / r['rev'] if r['rev'] and r['gp'] is not None else None,
                  ttm=ttm(R, k, 'rev'), ttmm=(ttm(R, k, f['use']) / ttm(R, k, 'rev')) if ttm(R, k, f['use']) is not None and ttm(R, k, 'rev') else None) for k, r in enumerate(R)]
 
@@ -115,10 +123,22 @@ def said(t, cs):
 
 
 def analyze(t, asof=None, price=None, lib=None):
+    """한 회사의 답. 매출 기준이 바뀐 적이 있으면 옛 기준 분기를 빼고도 계산해, 두 답이 같을 때만 판정한다."""
+    t = t.upper().replace('.', '-'); lib = lib or library(); o = _analyze(t, asof, price, lib)
+    if 'entry' in o and o['kind'] == 'normal' and o.get('oldq'):
+        c = _analyze(t, asof, price, lib, True)
+        if c.get('entry') != o['entry']:
+            o = _analyze(t, asof, price, lib, stop=True)
+            return o | dict(kind='hold', status='partial', reason='사업을 떼어 내는 등으로 매출 기준이 바뀌었습니다. 옛 기준의 이익률을 넣느냐 빼느냐에 따라 답이 달라져 판정을 미룹니다')
+    return o
+
+
+def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
     t = t.upper().replace('.', '-'); today = asof or dt.date.today().isoformat(); pr = pool.profile().get(t) or {}; name = pr.get('name_ko') or pr.get('name') or t
     o = dict(t=t, name=name, name_en=pr.get('name'), what=pr.get('what_ko') or pr.get('industry_ko') or pr.get('industry'), desc=pr.get('desc_ko'), sector=pr.get('sector'), asof=today, rules=RULES, model=model.VERSION)
     if pr.get('etf'): return o | dict(status='unsupported', reason='ETF는 회사가 아니라서 실적으로 값을 재지 않습니다')
     R = pool.rows(t, asof); P = pool.px(t)
+    if cut: R = [r for r in R if not r.get('old')]
     if not R or not P: return o | dict(status='unsupported', reason='공식 분기 재무 자료가 풀에 없는 종목입니다')
     c = pool.close(t, today)
     if not c or len(R) < 9: return o | dict(status='unsupported', reason='분기 실적이 2년치보다 짧아 추정할 수 없습니다')
@@ -127,15 +147,17 @@ def analyze(t, asof=None, price=None, lib=None):
     if (D(today) - D(r['end'])).days > 200 or H[-1]['i'] != i: return o | dict(status='unsupported', reason=f"가장 최근 재무 자료가 {r['end']} 분기로 오래됐습니다")
     sh = shares(t, R); px_ = price or c[1]; mc = px_ * sh; cs = pool.cards(t, asof); G = guide.summary(R, cs, today); ne = pool.next_earn(t, today)
     ch, dm, fcf = quality(R, i, f); late = (D(today) - D(r['end'])).days > 135
-    o |= dict(status='ok', price=px_, price_d=c[0], sh=sh, mc=mc, end=r['end'], filed=r['filed'], late=late, next=ne, use=f['use'], rev=f['rev'], y0=f['y0'], g_ttm=f['g'], m=f['m'], mb=f['mb'], dm=dm, fcf=fcf,
+    o |= dict(newfrom=next((x['end'] for x in R if not x.get('old')), None), oldq=sum(bool(x.get('old')) for x in R[max(0, i - 22):]), status='ok', price=px_, price_d=c[0], sh=sh, mc=mc, end=r['end'], filed=r['filed'], late=late, next=ne, use=f['use'], rev=f['rev'], y0=f['y0'], g_ttm=f['g'], m=f['m'], mb=f['mb'], dm=dm, fcf=fcf,
               ni=ttm(R, i, 'ni'), checks=ch, own=own(H), hist=[[h['d'][:7], *(round(h[k], 2) if h[k] else None for k in ('pe', 'pb', 'ps'))] for h in H[-121:]], q=series(R, f)[-44:], said=said(t, cs),
               track=[dict(end=x['end'], gap=x['gap'], guide=x['guide'], actual=x['actual'], said=x['said']) for x in (G or {}).get('track', [])], kind='normal')
     q1, yb = R[i - 1]['rev'], yago(R, i, 'rev')
     if q1 and yb and r['rev'] < .72 * q1 and r['rev'] < .72 * yb: return o | dict(kind='split', status='partial', reason='최근 분기 매출이 갑자기 3분의 1 가까이 줄었습니다. 사업을 떼어 낸 것으로 보여, 새 모습의 네 분기가 쌓일 때까지 값을 재지 않습니다')
     if t in REIT: return o | dict(kind='reit', status='partial', reason='리츠는 감가상각이 커서 순이익으로 값을 재면 틀립니다')
-    if t in MIXED: return o | dict(kind='hold', status='partial', reason=MIXED[t])
+    x = mixed(R, i)
+    if x and t not in BANK: return o | dict(kind='hold', status='partial', reason=x)
     if t in HOLD: return o | dict(kind='hold', status='partial', reason=HOLD[t])
     if t in BANK: return bank(o, R, i, mc, sh)
+    if stop: return o
     cni, conv = model.core(R, i, f)
     a, b = ttm(R, i, 'cfo'), ttm(R, i, 'capex')
     base = dict(f); src = None
@@ -155,7 +177,7 @@ def analyze(t, asof=None, price=None, lib=None):
     pay0 = sum(a * w for a, w in fr) / sum(w for _, w in fr) if fr else .7
     o |= dict(core=cni, conv=conv, pay0=pay0, ginfo=dict(n=info['n'], base=info['base'], sample=info['sample']), gs=gs, plain=[x[1] for x in plain], ms=ms,
               gsrc=None if not G or (G['y0'] is None and G['g'] is None) else dict(call=G['call'], y0=G['y0'], g=G['g'], beat=G['beat'], item=(G.get('src') or G['gsrc'])['g'].get('item'), value=(G.get('src') or G['gsrc'])['g'].get('value'), item2=G['gsrc']['g'].get('item') if G.get('gsrc') else None, value2=G['gsrc']['g'].get('value') if G.get('gsrc') else None))
-    g5 = math.prod(1 + x[1] for x in gs) ** .2 - 1; j = max(3, i - 20); y = (i - j) / 4; past = ttm(R, j, 'rev'); o['g5'] = g5; o['g5past'] = (f['rev'] / past) ** (1 / y) - 1 if past and past > 0 and y >= 3 else None
+    g5 = math.prod(1 + x[1] for x in gs) ** .2 - 1; j = max(3, i - 20); y = (i - j) / 4; past = ttm(R, j, 'rev'); o['g5'] = g5; o['g5past'] = (f['rev'] / past) ** (1 / y) - 1 if past and past > 0 and y >= 3 and not R[j - 3].get('old') else None
     o['g5lo'] = math.prod(1 + x[0] for x in gs) ** .2 - 1; o['g5hi'] = math.prod(1 + x[2] for x in gs) ** .2 - 1
     if cni <= 0 or f['m'] <= .02 or min(ms) <= 0: return o | dict(kind='loss', status='partial', reason='아직 이익이 없거나 너무 얇아서 이익으로 값을 잴 수 없습니다')
     # 자기 과거 중간 PER(일회성을 걷어 낸 이익 기준)

@@ -35,6 +35,33 @@ def close(t, d=None):
     i = (bisect.bisect_right(p['d'], d) if d else len(p['d'])) - 1
     return (p['d'][i], p['c'][i]) if i >= 0 else None
 
+@functools.lru_cache(None)
+def basis():
+    """최근 분기를 같은 기준으로 다시 맞춘 값(basis.py). 풀에 새 것이 있으면 그것, 없으면 앱에 담아 둔 것."""
+    o = {}
+    for p in (os.path.dirname(os.path.abspath(__file__)) + '/basis.json', HUB + '/stock/data/fund/US_BASIS.json'):
+        try: j = json.load(open(p))['t']
+        except Exception: continue
+        for t, x in j.items():
+            if t not in o or x['at'] >= o[t]['at']: o[t] = x
+    return o
+
+def _same(t, R, asof):
+    """처음 낸 값과 다시 낸 값이 섞이지 않게: 최근 분기의 매출·영업이익·매출총이익을 같은 기준 값으로 바꾼다.
+    old = 옛 기준만 있는 분기, mix = 같은 기준 값을 만들 수 없는 분기, seen = 원자료와 맞춰 본 분기."""
+    b = basis().get(t)
+    if not b or (asof and asof < b['at']): return
+    E = sorted(b['q'])
+    for r in R:
+        if r.get('gap') or r['filed'] > b['at']: continue
+        if r['end'] < E[0]: r['old'] = bool(b['brk']); continue
+        e = next((x for x in E if abs(_gap(x, r['end'])) <= 10), None); r['seen'] = True
+        if e is None: r['mix'] = True; continue
+        v = b['q'][e]; r['old'] = bool(v[3])
+        for k, x in zip(('rev', 'oi', 'gp'), v):
+            if r[k] is not None and x is not None and abs(x - r[k]) > .01 * abs(r[k]): r.setdefault('was', {})[k] = r[k]; r[k] = x
+            elif k == 'oi' and x is None and r[k] is not None and 'rev' in r.get('was', {}): r[k] = None
+
 def _gap(a, b): return (D(b) - D(a)).days
 
 # 액면분할: (기준일, 배수). 2026년 이후는 자료에서 스스로 찾는다(_auto).
@@ -45,7 +72,7 @@ SPLIT = {'AAPL': [('2014-06-09', 7), ('2020-08-31', 4)], 'NVDA': [('2021-07-20',
          'NKE': [('2012-12-26', 2), ('2015-12-24', 2)], 'NOW': [('2025-12-18', 5)], 'OKE': [('2012-06-04', 2)], 'PANW': [('2022-09-14', 3), ('2024-12-16', 2)], 'SBUX': [('2015-04-09', 2)], 'SMCI': [('2024-10-01', 10)],
          'UNP': [('2014-06-09', 2)], 'WMT': [('2024-02-26', 3)], 'FCX': [('2011-02-02', 2)], 'DHR': [('2010-06-11', 2)], 'C': [('2011-05-09', 1 / 10)], 'COHR': [('2011-06-27', 2)], 'DUK': [('2012-07-03', 1 / 3)], 'ETN': [('2011-03-01', 2)]}
 
-def rows(t, asof=None):
+def rows(t, asof=None, fix=True):
     """그날까지 공시된 분기 줄. sh = 순이익÷희석 EPS로 되돌린 희석 주식 수(오늘 기준 분할 반영).
     빠진 분기는 빈 줄로 채워 '네 줄 앞 = 1년 전'이 언제나 맞게 한다."""
     f = fund()['t'].get(t)
@@ -82,6 +109,7 @@ def rows(t, asof=None):
         if r['sh'] is None and p and p['sh'] and r['end'] >= p['sh'][0][0]:
             r['sh'] = max((x for x in p['sh'] if x[0] <= r['end']), key=lambda x: x[0])[1]
         if r['sh'] and late > 1: r['sh'] *= late
+    if fix: _same(t, R, asof)
     _annual_fix(R); R = [r for r in R if asof is None or r['filed'] <= asof]
     while R and R[-1].get('gap'): R.pop()
     _capex_fill(R); _oneoff(R)
