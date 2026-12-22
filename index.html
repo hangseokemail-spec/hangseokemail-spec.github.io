@@ -67,22 +67,22 @@ button{font:inherit}
 /* 탭 */
 .tabsbar{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:40;padding:12px 22px;
   background:rgba(245,245,247,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
-.tabs{display:flex;gap:2px;width:max-content;max-width:100%;margin:0 auto;padding:4px;border-radius:980px;background:#e3e3e8;
+.tabs{display:flex;gap:2px;width:max-content;max-width:100%;margin:0 auto;padding:5px;border-radius:980px;background:#e3e3e8;
   overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tabs::-webkit-scrollbar{display:none}
-.tab{position:relative;flex:none;display:flex;align-items:center;gap:6px;padding:8px 16px;border:0;border-radius:980px;background:none;
-  font-size:14px;font-weight:600;color:#424245;white-space:nowrap;cursor:pointer;transition:background .25s var(--ease),color .25s,box-shadow .25s}
+.tab{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:11px 24px;border:0;border-radius:980px;background:none;
+  font-size:18px;letter-spacing:-.02em;font-weight:600;color:#424245;white-space:nowrap;cursor:pointer;transition:background .25s var(--ease),color .25s,box-shadow .25s}
 .tab:hover{color:var(--ink)}
 .tab[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.tab .tdot{display:none;width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.tab .tdot{display:none;width:8px;height:8px;border-radius:50%;background:var(--blue)}
 .tab.has-new .tdot{display:block}
-.tab .tn{display:none;min-width:18px;padding:1px 6px;border-radius:9px;background:var(--blue);color:#fff;font-size:11px;font-weight:700;text-align:center;font-style:normal}
+.tab .tn{display:none;min-width:21px;padding:2px 7px;border-radius:11px;background:var(--blue);color:#fff;font-size:12.5px;letter-spacing:0;font-weight:700;text-align:center;font-style:normal}
 .tab .tn:not(:empty){display:block}
 .tabnote{margin:6px 0 0;text-align:center;font-size:15px;color:var(--mute);text-wrap:balance}
 .tabnote b{color:var(--blue)}
 /* 설정 탭(ai.js가 안을 그린다) */
 .tab-set{gap:5px}
-.tab-set .gear{width:15px;height:15px;fill:currentColor;flex:none}
+.tab-set .gear{width:18px;height:18px;fill:currentColor;flex:none}
 .settings{max-width:640px;margin:22px auto 40px;display:grid;gap:16px}
 .set-card{background:#fff;border-radius:22px;padding:24px 26px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .set-card h2{margin:0 0 6px;font-size:21px;font-weight:700;letter-spacing:-.3px}
@@ -124,24 +124,25 @@ button{font:inherit}
 .board:has(.subs:not([hidden])) .tabnote{margin-top:6px}
 .subs{display:flex;justify-content:center;margin:16px 0 0;isolation:isolate}.subs[hidden]{display:none}
 .subs:not([hidden])+.grid{margin-top:22px}
-.sw{display:flex;gap:12px;max-width:100%;align-items:center}
-.sw>.sub{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;height:50px;min-width:128px;padding:0 24px;border-radius:980px;border:0;color:#3d3d42;cursor:pointer;-webkit-tap-highlight-color:transparent;
+.sw{display:flex;gap:9px;max-width:100%;align-items:center}
+.sw>.sub{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;height:38px;min-width:92px;padding:0 18px;border-radius:980px;border:0;color:#3d3d42;cursor:pointer;-webkit-tap-highlight-color:transparent;
  transition:transform .16s var(--ease),background .22s var(--ease),color .22s var(--ease),box-shadow .22s var(--ease)}
-.sn{position:relative;font-size:17px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}
-.sc{position:relative;font-family:var(--didone);font-style:italic;font-weight:600;font-size:18px;line-height:1;font-variant-numeric:lining-nums;color:var(--mute);transform:translateY(-1px)}
-.sdot{display:none;position:absolute;top:7px;right:11px;width:7px;height:7px;border:0;border-radius:50%;background:var(--blue);z-index:3}
+.hit{position:absolute;inset:-5px -4px} /* 보이는 크기는 작아도 누르는 자리는 48px */
+.sn{position:relative;font-size:14.5px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}
+.sc{position:relative;font-family:var(--didone);font-style:italic;font-weight:600;font-size:15.5px;line-height:1;font-variant-numeric:lining-nums;color:var(--mute);transform:translateY(-1px)}
+.sdot{display:none;position:absolute;top:3px;right:9px;width:7px;height:7px;border:0;border-radius:50%;background:var(--blue);z-index:3}
 .sw>.sub.has-new .sdot{display:block}
 .sw>.sub:focus-visible{outline:3px solid rgba(0,113,227,.5);outline-offset:3px}
 .sw>.sub:active{transform:scale(.96)}
 .sw>.sub::before,.sw>.sub::after{content:"";position:absolute;pointer-events:none;border-radius:980px}
 .sn,.sc{z-index:2}.sc{color:#5f6068}.sw>.sub[aria-pressed="true"] .sn{font-weight:800}
-.sw>.sub::before{left:5px;right:5px;top:2px;height:18px;border-radius:24px 24px 50% 50%/18px 18px 7px 7px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.14) 55%,rgba(255,255,255,0));z-index:1}
+.sw>.sub::before{left:4px;right:4px;top:2px;height:14px;border-radius:19px 19px 50% 50%/14px 14px 6px 6px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.14) 55%,rgba(255,255,255,0));z-index:1}
 .sw>.sub{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 48%,rgba(255,255,255,.42));box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 -7px 12px -7px rgba(140,90,200,.2),inset 0 2px 3px rgba(255,255,255,.9),0 0 0 1px rgba(90,70,120,.13),0 7px 16px -8px rgba(90,75,150,.26)}
 .sw>.sub[aria-pressed="true"]{color:#16121c;background:radial-gradient(70% 60% at 50% 108%,#fff,rgba(255,255,255,0) 72%),linear-gradient(98deg,rgba(255,186,120,.36),rgba(255,176,168,.23) 24%,rgba(255,255,255,.2) 48%,rgba(214,190,255,.23) 72%,rgba(136,184,255,.38));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.92),inset 3px 0 7px -2px rgba(240,130,60,.28),inset -3px 0 7px -2px rgba(80,120,245,.28),inset 0 -5px 8px -4px rgba(155,90,225,.22),0 0 0 1px rgba(130,90,190,.36),0 3px 6px -2px rgba(60,40,110,.18)}
 .sw>.sub[aria-pressed="true"]::after{left:12px;right:12px;bottom:-6px;height:16px;z-index:-1;background:linear-gradient(96deg,#ffa860,#ff8478 32%,#b27dff 66%,#5f9fff);filter:blur(9px);opacity:.2}
 .sw>.sub[aria-pressed="true"] .sc{color:#5b3fa8}
 @media (hover:hover){.sw>.sub:not([aria-pressed="true"]):hover{color:#1d1d1f;transform:translateY(-1px)}}
-@media (max-height:820px) and (min-width:1025px){.subs{margin-top:8px}.subs:not([hidden])+.grid{margin-top:12px}.sw>.sub{height:46px}}
+@media (max-height:820px) and (min-width:1025px){.subs{margin-top:8px}.subs:not([hidden])+.grid{margin-top:12px}}
 .fold{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 14px;max-width:1080px;margin:20px auto 6px;padding:10px 16px;border-radius:18px;background:rgba(255,255,255,.7)}
 .fold .fl{font-size:13.5px;font-weight:600;color:var(--soft)}
 .minis{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px}
@@ -167,7 +168,7 @@ button{font:inherit}
 .edc .mv:hover{background:rgba(255,255,255,.16)}
 .edc .grip{font-size:17px;cursor:grab;touch-action:none}
 @media (max-width:600px) and (orientation:portrait){.edc{bottom:6px}.edc .mv,.edc .grip{width:30px;height:30px}.edc .mv{transform:rotate(90deg)}}
-@media (max-width:600px) and (orientation:portrait){.subs{margin-top:12px}.subs:not([hidden])+.grid{margin-top:18px}.sw{gap:7px}.sw>.sub{height:46px;gap:6px;padding:0 13px;min-width:0}.sn{font-size:15.5px}.sc{font-size:16px}.sw>.sub::before{left:4px;right:4px;height:16px}.sdot{top:3px;right:9px}.fold{margin-top:14px}}
+@media (max-width:600px) and (orientation:portrait){.subs{margin-top:12px}.subs:not([hidden])+.grid{margin-top:18px}.sw{gap:7px}.sw>.sub{height:35px;gap:5px;padding:0 12px;min-width:0}.hit{inset:-5px -3px}.sn{font-size:13.5px}.sc{font-size:14px}.sdot{top:1px;right:6px}.fold{margin-top:14px}}
 .empty{margin:60px 0 20px;text-align:center;font-size:17px;color:var(--mute)}
 
 /* 카드 — 기본은 세로(표지 위, 글 아래) */
@@ -322,7 +323,7 @@ footer a{color:#424245}
 /* 낮은 노트북 화면(1366×768 등): 탭 막대와 카드 사이 여백을 줄인다 */
 @media (min-width:1025px) and (max-height:820px){
   .tabsbar{padding:8px 22px}
-  .tab{padding:6px 15px}
+  .tab{padding:9px 22px;font-size:17px}
   .board{padding-top:6px}
   .tabnote{margin-top:2px;font-size:14px}
   .grid{margin-top:12px}
@@ -340,9 +341,10 @@ footer a{color:#424245}
   .eyebrow{font-size:15px}
   .wrap{padding:0 14px}
   .tabsbar{padding:10px 8px}
-  .tabs{padding:3px}
-  .tab{gap:4px;padding:6px 8.5px;font-size:12.5px;letter-spacing:-.2px}
-  .tab .tn{min-width:16px;padding:1px 5px;font-size:10.5px}
+  .tabs{padding:4px;gap:0}
+  .tab{gap:4px;padding:10px clamp(7px,2.4vw,11px);font-size:clamp(12.5px,3.75vw,16px);letter-spacing:-.3px} /* 메뉴 막대는 갈래 버튼보다 크게, 360px까지 한 줄 */
+  .tab .tn{min-width:17px;padding:1px 5px;font-size:11px}
+  .tab .tdot{width:7px;height:7px}
   .tab-set .tl{display:none}  /* 휴대폰 세로: 설정은 톱니만(탭 막대를 덜 밀게) */
   .settings{margin:16px 0 30px;gap:12px}
   .set-card{padding:20px 18px;border-radius:20px}
@@ -388,6 +390,6 @@ footer a{color:#424245}
 </footer>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-chars=".sm" data-skip=".cvwrap,.st" defer></script>
-<script src="hub.js?v=1222c" defer></script>
+<script src="hub.js?v=1222d" defer></script>
 </body>
 </html>
