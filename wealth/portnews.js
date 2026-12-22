@@ -25,7 +25,7 @@ export function newsOf(track, words = {}, next = []) {
     const g = (f) => rows.filter(f).map((r) => r.n).join('·');
     const ins = g((r) => !r.a), outs = g((r) => !r.b), up = g((r) => r.a && r.b > r.a), dn = g((r) => r.b && r.b < r.a);
     const auto = ins || outs ? [outs && `${josa(outs, '이', '가')} 빠지고`, ins && `${josa(ins, '이', '가')} 들어왔습니다`].filter(Boolean).join(' ').replace(/빠지고$/, '빠졌습니다') : [dn && `${josa(dn, '을', '를')} 줄이고`, up && `${josa(up, '을', '를')} 늘렸습니다`].filter(Boolean).join(' ').replace(/줄이고$/, '줄였습니다');
-    out.push({ id: `${port}|${c.from || c.d}`, port, d: c.d, at: c.at || '', soon, kind: 'change', head: w.head || auto, why: w.why || c.why || '', risk: w.risk || '', check: w.check || '', ev: w.ev || null, rows });
+    out.push({ id: `${port}|${c.from || c.d}`, port, d: c.d, at: c.at || '', soon, kind: 'change', head: soon ? auto.replace(/들어왔습니다$/, '들어옵니다').replace(/빠졌습니다$/, '빠집니다').replace(/늘렸습니다$/, '늘립니다').replace(/줄였습니다$/, '줄입니다') : w.head || auto, why: w.why || c.why || '', risk: w.risk || '', check: w.check || '', ev: w.ev || null, rows });
   };
   for (const port of PORTS) for (const c of arr(track?.ports?.[port]?.changes)) {
     if (!c?.d || c.d > track.asof) continue;

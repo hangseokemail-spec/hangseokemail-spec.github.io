@@ -27,7 +27,7 @@ assert.ok(N.newsStrip().includes('확인하지 못했습니다'), '오래된 자
 globalThis.innerWidth = 1366;
 const nx = [{ port: '공격', from: '20261222-0900.json', d: '2026-12-22', at: '2026-12-22T09:00+09:00', moves: [{ t: 'AAA', a: 50, b: 0 }, { t: 'DDD', a: 0, b: 50 }] }];
 const P = N.newsOf(T, W, nx);
-assert.ok(P[0].soon && P[0].head === '가나가 빠지고 DDD가 들어왔습니다' && P.length === 4);
+assert.ok(P[0].soon && P[0].head === '가나가 빠지고 DDD가 들어옵니다' && P.length === 4);
 const T2 = structuredClone(T); T2.asof = '2026-12-22'; T2.ports.공격.changes[3].from = '20261222-0900.json';
 const Q = N.newsOf(T2, W, nx);
 assert.ok(Q.length === 4 && !Q[0].soon && Q[0].id === P[0].id);
