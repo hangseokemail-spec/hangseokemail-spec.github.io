@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T12:50:08+09:00",
+ "updated": "2026-12-22T12:54:19+09:00",
  "letters": {
-  "core/b/inbox/20261221-1023-A한도-newmodel.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-21T10:29:54+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5uNUxYEJgmjQbFNga"
-  },
   "core/b/inbox/20261221-1023-A한도-radar-all.md": {
    "app": "b",
    "status": "deferred",
@@ -476,17 +470,22 @@
   },
   "core/b/inbox/20261222-1300-오퍼스5.6-다2-답둘-적용.md": {
    "app": "b",
-   "status": "deferred",
-   "at": "2026-12-22T12:50:08+09:00",
-   "not_before": "2026-12-22T12:51:03+09:00",
-   "note": "수신기 3분 간격"
+   "status": "fired",
+   "at": "2026-12-22T12:54:19+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8V36N1sv2uwJQKSZq"
   },
   "core/b/inbox/20261222-1305-오퍼스5.6-다3-아스트라답-적용.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-22T12:50:08+09:00",
-   "not_before": "2026-12-22T12:51:03+09:00",
-   "note": "수신기 3분 간격"
+   "at": "2026-12-22T12:54:19+09:00",
+   "not_before": "2026-12-22T12:56:19+09:00",
+   "note": "2분 간격"
+  },
+  "core/signal/hq/inbox/20261222-1252-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-22T12:54:19+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNua9a1vPyWpxVvGNFh"
   }
  }
 }
