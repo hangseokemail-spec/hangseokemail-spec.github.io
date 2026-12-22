@@ -15,6 +15,7 @@ sys.path.insert(0, HERE)
 import contract  # noqa: E402
 import council  # noqa: E402
 import pb as core  # noqa: E402
+import note  # noqa: E402
 import policy  # noqa: E402
 import render  # noqa: E402
 import resolve  # noqa: E402
@@ -756,6 +757,44 @@ class Telegram(unittest.TestCase):
         self.msg(5, 'secret-code')
         self.assertIsNone(self.bot.st['owner'])
 
+
+
+class Note(unittest.TestCase):
+    def setUp(self):
+        self.uni = resolve.Universe([('GANA', ['가나전자']), ('DARA', ['다라바이오'])])
+        self.d = tempfile.mkdtemp()
+
+    def say(self, text):
+        return note.take(text, self.uni, self.d)
+
+    def kept(self):
+        return note.diary().view(self.d)['notes']
+
+    def test_questions_pass_through(self):
+        for q in ('가나전자 사 말아?', '가나전자 샀는데 팔까?', '지금 뭐 사?', '가나전자 차트만', '가나전자 들고 있는데 어때'):
+            self.assertIsNone(self.say(q), q)
+        self.assertEqual(self.kept(), [])
+
+    def test_write_add_undo(self):
+        out = self.say('가나전자 샀어, 다라바이오보다 실적이 좋아서')
+        self.assertIn('가나전자 (GANA) · 샀어요', out[0])
+        self.assertIn('조건', out[0])
+        self.assertNotIn('틀렸다고 볼 조건도', self.say('조건 매출이 꺾이면 판다')[0])
+        n, = self.kept()
+        self.assertEqual((n['ticker'], n['tags'], n['stop'], n['via']), ('GANA', ['earn'], '매출이 꺾이면 판다', 'telegram'))
+        self.assertIn('지웠습니다', self.say('지워')[0])
+        self.assertEqual(self.kept(), [])
+        self.assertIn('없습니다', self.say('지워')[0])
+
+    def test_unsure_is_not_written(self):
+        self.assertIn('한 종목씩', self.say('가나전자 다라바이오 팔았어')[0])
+        self.assertIn('찾지 못해', self.say('없는회사 샀어')[0])
+        self.assertEqual(self.kept(), [])
+        self.assertEqual(note.take('가나전자 샀어', self.uni, self.d + '/none'), [note.NO_ROOM])
+
+    def test_last_night(self):
+        self.say('어젯밤에 가나전자 팔았어 비싸서')
+        self.assertIn('on', self.kept()[0])
 
 
 class Blend(unittest.TestCase):

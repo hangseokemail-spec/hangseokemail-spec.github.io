@@ -210,6 +210,8 @@ def check_post(raw):
         if not re.match(r'^[A-Za-z0-9가-힣._:/\-]{1,96}$', rid):
             raise Reject('봤음 id 모양이 틀림')
         return {'op': 'ack', 'id': rid, 'what': body.get('what') if body.get('what') in ('trigger', 'judgment', 'qa') else 'alert'}
+    if body.get('op') == 'diary':    # 12/22 매매 일기 — 검사와 규칙은 diary.py
+        return {'op': 'diary', 'body': body}
     if body.get('op') == 'action':   # 12/11 화면 개편 — 발동 띠 [했음][안 함][나중에] → 장부 wealth/actions.jsonl(성적표가 채점)
         tid = str(body.get('trigger') or '')
         if not re.match(r'^[A-Za-z0-9가-힣._:\-]{1,80}$', tid):
@@ -457,6 +459,12 @@ def _judge_req(data, acc, fp0, fp1, why):
 
 def apply_post(data, op):
     """서비스가 부른다(잠금 안). 거울 고침 + 작업 줄 + 판단 요청 → 응답 dict."""
+    if op['op'] == 'diary':
+        D = _diary()
+        try:
+            return {'ok': True, 'note': D.record(data, op['body']), 'diary': D.view(data)}
+        except D.Reject as e:
+            raise Reject(str(e)) from None
     P = _paths(data)
     with LOCK:
         b = _load(P['mirror'])
@@ -510,6 +518,14 @@ def apply_post(data, op):
             _judge_req(data, op['account'], fp0, fp1, f'{t[5:16]} {op["source"]} {op["kind"]} {len(change["diff"])}종목 바뀜')
         return {'ok': True, 'account': op['account'], 'changed': fp0 != fp1, 'fp': fp1, 'warnings': warn,
                 'holdings': b['holdings']['accounts'][op['account']], 'change': change}
+
+
+def _diary():
+    import sys
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import diary
+    return diary
 
 
 # ───────────── 장부 쪽 — 서버 작업 ─────────────
@@ -831,6 +847,9 @@ def sync(L, data):
                     with open(os.path.join(L, 'wealth', 'actions.jsonl'), 'a', encoding='utf-8') as f:
                         f.write(json.dumps({k: v for k, v in op.items() if k not in ('op', 'oid')}, ensure_ascii=False) + '\n')
                     n += 1
+                elif op.get('op') == 'diary':
+                    _diary().to_ledger(L, op)
+                    n += 1
                 elif op.get('op') == 'ack':
                     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
                     with open(os.path.join(L, 'wealth', 'acks.jsonl'), 'a', encoding='utf-8') as f:
@@ -908,6 +927,10 @@ def sync(L, data):
             m = build_mirror(L)
             _replay(m, _jsonl(P['ops']))      # 이 사이 들어온 작업
             _write(P['mirror'], m)
+            try:
+                _diary().sync_mirror(L, data)
+            except Exception as e:
+                print(f'매매 일기 거울 못 씀 {type(e).__name__}')
     return n, f'장부에 작업 {n}건 넣음'
 
 
