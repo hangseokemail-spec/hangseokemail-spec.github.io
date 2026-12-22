@@ -94,7 +94,8 @@ def axis(ax, lo, hi, unit, color, size=11, line='#666666', fmt=None, grid=False)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ── 빈 축부터 한 줄씩 (엔비디아 GTC 2026 기조연설 32~40쪽의 짜임) ──
-# 자료: Jenkins & Dallenbach(1924) 무의미 음절 10개를 외운 뒤 다시 떠올린 비율. 두 사람의 평균을 옮겨 적은 값이라 원문 대조가 필요하다.
+# 숫자는 지어낸 예다. 잔 쪽이 덜 잊는다는 방향만 Jenkins & Dallenbach(1924, Am. J. Psychol. 35: 605-612)에서 왔다.
+# 원문의 표를 구하지 못해(2026-12-23, 재수록 자료 세 곳 확인) 값을 사실로 적지 않는다. facts/수면.json에 값이 굳으면 아래 두 줄만 바꾼다.
 BG, WHITE, DIM, GREEN, SAND, GRAY = '#020202', '#E3E3E3', '#8C8C8C', '#77B700', '#D8CFA0', '#9A9A9A'
 HOURS = [1, 2, 4, 8]
 AWAKE = [46, 31, 22, 9]
@@ -105,7 +106,7 @@ def base(p, title, page):
     text(s, 9.55, 2.55, 3.3, 1.6, title, size=21, color=WHITE, align='c', anchor='m', name='제목(늘 같은 자리)', line=1.2)
     text(s, 0.55, 1.05, 1.3, 0.5, ['떠올린 비율', '%'], size=10, color=DIM, align='c', name='세로축 이름')
     text(s, 4.0, 6.28, 3.0, 0.3, '외운 뒤 지난 시간', size=10, color=DIM, align='c', name='가로축 이름')
-    text(s, 0.55, 6.95, 9.5, 0.3, 'Jenkins & Dallenbach 1924, 무의미 음절 10개, 두 사람 평균. 옮겨 적은 값이라 원문 대조 필요',
+    text(s, 0.55, 6.95, 9.5, 0.3, '지어낸 예: 숫자는 꾸민 것. 잔 쪽이 덜 잊는다는 방향만 Jenkins & Dallenbach 1924에서 왔다',
          size=9, color='#6A6A6A', name='출처')
     text(s, 12.2, 6.95, 0.7, 0.3, str(page), size=9, color='#6A6A6A', align='r', name='쪽')
     return s
