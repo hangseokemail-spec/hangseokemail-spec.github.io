@@ -75,7 +75,7 @@ const parts = z => `<ul class="meter">${z.parts.map(p => `<li><span>${esc(p.name
 const market = () => `<div class="mk"><h2>${MARKET[B.macro.entry][0]}</h2><p data-textfit="off">${MARKET[B.macro.entry][1]}</p></div>`;
 const now = () => {
   document.title = '석스 콜'; const z = B.season;
-  main.innerHTML = `<section class="split"><div class="side"><div><p class="now">지금 미국 시장은<span class="sh">불안 정도 ${pt(z.stress * 100)} · 보통이 50</span></p><h1 class="big">${SEASON[z.name]}</h1></div>
+  main.innerHTML = `<section class="split"><div class="side"><div><p class="now">${day(B.asof)} 종가로 본 미국 시장은<span class="sh">불안 정도 ${pt(z.stress * 100)} · 보통이 50</span></p><h1 class="big">${SEASON[z.name]}</h1></div>
     ${gauge(z)}${parts(z)}${market()}</div><div class="body"></div></section>`;
   const F = [['all', 'S&P 500 전체'], ['ndx100', '나스닥100'], ['top50', '큰 회사 50곳']];
   const draw = () => {
@@ -121,7 +121,7 @@ const stock = t => {
 /* ── 시장(휴대폰과 작은 화면. 넓은 화면은 왼쪽 칸에 같은 내용이 늘 보인다) ── */
 const why = () => {
   document.title = '시장 · 석스 콜'; const z = B.season;
-  main.innerHTML = `<section class="page mkt"><div><p class="now">지금 미국 시장은</p><h1 class="big">${SEASON[z.name]}</h1></div>${gauge(z)}${parts(z)}${market()}<p><a class="more" href="/regime/">시장 국면 앱에서 자세히 보기 ›</a></p></section>`;
+  main.innerHTML = `<section class="page mkt"><div><p class="now">${day(B.asof)} 종가로 본 미국 시장은</p><h1 class="big">${SEASON[z.name]}</h1></div>${gauge(z)}${parts(z)}${market()}<p><a class="more" href="/regime/">시장 국면 앱에서 자세히 보기 ›</a></p></section>`;
 };
 
 const route = () => {
