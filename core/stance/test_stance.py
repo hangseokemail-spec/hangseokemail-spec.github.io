@@ -176,8 +176,21 @@ with tempfile.TemporaryDirectory() as h:
     put(h, 'core/thesis/axes.json', {'axes': [{'id': 'a'}]})
     put(h, 'core/reports/latest.json', {'at': '2026-12-19T08:40+09:00', 'top10': [{'title': 'r'}]})
     put(h, 'core/criteria/state.json', {'asof': '2026-12-18', 'made': '2026-12-21T20:16+09:00', 'v2': {'축': {}}})
+    clock = lambda s: setattr(S, 'now', lambda: k9(s))   # noqa: E731  실제 지금
+    clock('2026-12-19T09:08')
     x = S.ours_of(h, D18, k9('2026-12-19T09:06'))                          # 지금 하는 판단
     assert x['석코노미']['호'] == 1 and x['브리프']['판'] == '2026-12-19' and x['점선면 논리 카드'][0]['id'] == 'a' and x['새 리포트'][0]['title'] == 'r', x
+    pv = '포트 v2(원칙 계좌 기준판)'
+    assert '확인 못 함' in x[pv]                                            # 만든 시각(12/21)이 판단 시각 뒤면 지금 하는 판단이어도 안 씀(가3)
+    st = {'asof': '2026-12-18', 'v2': {'축': {}}}
+    put(h, 'core/criteria/state.json', {**st, 'made': '2026-12-19T07:00+09:00'})
+    assert S.ours_of(h, D18, k9('2026-12-19T09:06'))[pv]['판정일'] == '2026-12-18'
+    put(h, 'core/criteria/state.json', st)
+    assert S.ours_of(h, D18, k9('2026-12-19T09:06'))[pv]['판정일'] == '2026-12-18'   # 만든 시각을 모르면 지금 하는 판단에만
+    clock('2026-12-20T12:00')                                              # 사흘 안이라도 지난 시각을 넣으면 다시 구성하는 것(가3)
+    x = S.ours_of(h, D18, k9('2026-12-19T09:06'))
+    assert '미확인' in x['점선면 논리 카드'] and '확인 못 함' in x[pv] and x['브리프']['판'] == '2026-12-19', x
+    put(h, 'core/criteria/state.json', {**st, 'made': '2026-12-21T20:16+09:00'})
     assert S.ours_of(h, D18, k9('2026-12-20T07:00'))['석코노미']['호'] == 1 and S.ours_of(h, D18, k9('2026-12-20T08:00'))['석코노미']['호'] == 2   # 나온 시각 앞뒤
     put(h, 'core/stance/log/2026-12-18.json', {**good, 'at': '2026-12-19T08:35+09:00'})
     x = S.ours_of(h, D18, k9('2026-12-20T12:00'))                          # 결정한 뒤 다시 묶음 → 그 결정 시각까지만
@@ -186,7 +199,19 @@ with tempfile.TemporaryDirectory() as h:
     put(h, 'core/stance/open/2026-12-18.json', {'decide_at': '2026-12-19T08:30+09:00'})
     x = S.ours_of(h, D18, k9('2027-01-10T09:00'))                          # 결정 없이 오래 지난 날 → 정했던 결정 시각까지
     assert x['브리프']['판'] == '2026-12-18' and '미확인' in x['새 리포트'], x
-    put(h, 'core/stance/current.json', {**good, 'day': '2026-12-18'})
-    put(h, 'core/stance/log/2026-12-16.json', {**good, 'day': '2026-12-16'})
-    assert S.prev_stance(h, '2026-12-17')['day'] == '2026-12-16' and S.prev_stance(h, '2026-12-19')['day'] == '2026-12-18' and S.prev_stance(h, '2026-12-15') == '없음'
+    # 아직 안 나온 판이 다섯 장 넘게 쌓여도 그때까지 나온 마지막 판을 찾음(가3 — 전엔 뒤 다섯 장만 봐서 '없음')
+    for n, d in enumerate(('2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19')):
+        put(h, f'core/brief/editions/{d}.json', {'published_at': f'{d}T08:33+09:00' if n == 0 else '2026-12-25T08:33+09:00'})
+    assert S.ours_of(h, D18, k9('2027-01-10T09:00'))['브리프']['판'] == '2026-12-13'
+    # 앞선 대세: 그날보다 앞선 날, 판단 시각까지 나온 결정만(가3)
+    L_ = lambda d, at, where=None: put(h, f'core/stance/{where or "log/" + d}.json', {**good, 'day': d, 'at': at + '+09:00'})   # noqa: E731
+    L_('2026-12-18', '2026-12-19T09:06', 'current')
+    L_('2026-12-18', '2026-12-19T09:06')
+    L_('2026-12-16', '2026-12-17T09:06')
+    clock('2027-01-10T09:00')
+    ps = lambda d, t=None: (lambda x: x if isinstance(x, str) else x['day'])(S.prev_stance(h, d, t and k9(t)))   # noqa: E731
+    assert (ps('2026-12-17'), ps('2026-12-19'), ps('2026-12-15')) == ('2026-12-16', '2026-12-18', '없음')
+    assert ps('2026-12-18') == '2026-12-16'                                # 그날 확정한 판단이 '앞선 대세'로 새지 않음(전엔 12/18)
+    L_('2026-12-17', '2026-12-20T10:00')
+    assert ps('2026-12-18') == '2026-12-16' and ps('2026-12-21') == '2026-12-18'   # 판단 시각(12/19 09:06) 뒤에 적은 결정은 뺌
 print('test_stance ok(판단 시각까지의 재료)')
