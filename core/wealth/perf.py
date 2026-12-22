@@ -755,6 +755,17 @@ def live_basis(it, asof, px, st=None):
         return {}
 
 
+def _duel(L, hub, fetch):
+    """추천 포트와 내 계좌 비교(12/23 석스님) — 깨져도 성적표는 그대로."""
+    try:
+        import duel
+        d = duel.build(L, hub, fetch=fetch)
+        if d:
+            B.write(os.path.join(L, 'wealth', 'score', 'duel.json'), d, mode=0o644)
+    except Exception as e:  # noqa: BLE001
+        print(f'수익률 비교 못 만듦: {type(e).__name__}')
+
+
 # ───────────── 실행 ─────────────
 def run(L, hub, dry=False, fetch=True, today=None):
     L, hub = os.path.realpath(L), os.path.realpath(hub)
@@ -859,6 +870,8 @@ def run(L, hub, dry=False, fetch=True, today=None):
             for r in pend_all:
                 fh.write(json.dumps(r, ensure_ascii=False) + '\n')
         B.write(os.path.join(md, 'summary.json'), msum, mode=0o644)
+    if not dry:
+        _duel(L, hub, fetch)
     print(f'자산관리사 성적표·모델 포트: 시작 {start} · 범위 {len(acc)} · 포트 {len(ports)} · 기록 {len(daily)}줄 · 대기 {len(pend_all)} · 결정 {len(decs)}')
     return summary, msum
 

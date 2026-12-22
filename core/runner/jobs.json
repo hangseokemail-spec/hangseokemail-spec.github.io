@@ -10927,7 +10927,8 @@
    "repo": "seoks-ledger",
    "cron": [
     "45 6 * * 2-6",
-    "50 7 * * *"
+    "50 7 * * *",
+    "40 17 * * 1-5"
    ],
    "cmd": [
     "python3 \"$RUNNER_HUB/core/wealth/perf.py\" run --ledger . --hub \"$RUNNER_HUB\"",
@@ -10963,7 +10964,8 @@
     {
      "repo": "hangseokemail-spec.github.io",
      "paths": [
-      "core/wealth/perf.py"
+      "core/wealth/perf.py",
+      "core/wealth/duel.py"
      ]
     }
    ],

@@ -620,6 +620,9 @@ def _perf(L):
         out['score'] = {k: s[k] for k in ('line', 'month', 'periods', 'curves', 'decisions', 'start', 'asof_us', 'scoreboard_line', 'made') if k in s}
     if isinstance(m, dict):
         out['model'] = {k: m[k] for k in ('ports', 'lines', 'pending', 'asof_us', 'made', 'compare') if k in m}
+    d = _load(os.path.join(L, 'wealth', 'score', 'duel.json'))   # 추천 포트와 내 계좌 비교(core/wealth/duel.py)
+    if isinstance(d, dict):
+        out['duel'] = d
     return out
 
 
