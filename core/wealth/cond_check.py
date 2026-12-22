@@ -416,11 +416,10 @@ def one(v, x, F, floor=None):
         if _dated(v):
             return _ind_then(v, F, floor)
         ok = F['_past'].get(_leaf_id(v))
-        ok = None if isinstance(ok, str) else ok   # 날짜 글 = 그 수집이 다음에도 같은지 기다리는 날
         if F.get('_cur'):   # 마지막 거래일 — 앞 회차에 적어 둔 것과 지금 값 가운데 하나라도 맞으면 맞음 — 적어 둔 '아님'은 지금의 '모름'을 덮지 않음(종가만 늦게 온 사이 추정이 뒤집힌 것, 12/22 아스트라 6차)
             c = one(v, x, {**F, '_past': None}, floor)
             return {**c, 'ok': True, 'now': f"{c['now']}(이 거래일에 앞서 잰 기록 맞음)"} if ok is True and c['ok'] is not True else c
-        return {'text': str(ty), 'ok': ok, 'now': '그날 잰 기록' if ok is not None else EST_WAIT if _leaf_id(v) in F['_past'] else NO_LOG, 'asof': None}
+        return {'text': str(ty), 'ok': ok, 'now': '그날 잰 기록' if ok is not None else NO_LOG, 'asof': None}
     made = made_of(x)
     after = max((z for z in (start_ts(x, F), floor) if z), default=None)
 
@@ -543,7 +542,8 @@ def one(v, x, F, floor=None):
                 old = x['est_log'].get(_leaf_id(v)) if isinstance(x.get('est_log'), dict) else None
                 old = old if isinstance(old, dict) else {}
                 old = {d: o for d, o in old.items() if d < E['at'] and (dt.date.fromisoformat(E['at']) - dt.date.fromisoformat(d)).days <= EST_MAX_DAYS + 3}
-                if _sure([old[d] for d in sorted(old)] + [ok], None if F.get('_rel') else False) is not ok:   # 한 번만 다름 — 다음 수집을 기다림. 튀었다 돌아온 값은 곧바로 앞의 그 값
+                seq = [old[d] for d in sorted(old)] + [ok]
+                if _sure(seq, None if F.get('_rel') else False) is not ok or (ok is True and seq[-2:] != [True, True]):   # 맞음은 마지막 두 수집이 모두 맞을 때만 — 예전에 두 번 맞았어도 새로 시작   # 한 번만 다름 — 다음 수집을 기다림. 튀었다 돌아온 값은 곧바로 앞의 그 값
                     return out(text, None, f'{now} — {EST_WAIT}', E['at'])
                 return out(text, ok, now, E['at'])
             age = (F['t'].date() - dt.date.fromisoformat(E['at'])).days if E.get('at') else 999
@@ -722,6 +722,14 @@ def _mixed(items):
     return out
 
 
+EST_MIX = '풀림 조건에서 종가와 이익 추정을 함께(all) 묶음 — 종가만이나 추정만으로 적거나 트리거를 나눔'
+
+
+def est_mixed(items):
+    """풀림에서 종가와 all로 묶인 이익 추정이 있나. 추정은 이틀 뒤에야 가려지는데 종가는 그날 것이라, 지난 날을 되짚으면 틀린 풀림·놓친 풀림이 생김(12/22 아스트라·페이블) — 재지 않고 다시 판단으로 보냄."""
+    return any(v.get('type') in ('rev', 'eps') for v in _mixed(items))
+
+
 def _dated(v):
     """날짜별 값이 자료에 남아 있어 지난 날을 그대로 다시 읽을 수 있는 지표(신용잔고는 월간이라 아님)."""
     return v.get('type') == 'ind' and v.get('series') in IND_MAX_DAYS
@@ -766,21 +774,6 @@ def _sure(seq, start):
     return start
 
 
-def _est_day(log, d):
-    """그 수집 날짜의 확정된 값 — 앞에서 이어지던 값과 같으면 그 값, 다르면 바로 다음 수집도 같을 때만 그 값(아니면 하루 튄 것이라 앞의 값, 앞도 없으면 아님). 아직 모르면 None.
-    같은 날짜에 다시 수집했으면 고친 값으로 봄(12/22 페이블)."""
-    ds = sorted(log or {})
-    if d not in ds or log[d] is None:
-        return None
-    i = ds.index(d)
-    was = _sure([log[z] for z in ds[:i]], None)
-    if log[d] is was:
-        return was
-    if i + 1 == len(ds):
-        return None
-    return log[d] if log[ds[i + 1]] is log[d] else bool(was)
-
-
 def rel_log(x, F):
     """종가와 묶인 추정·지표·보유를 거래일마다 따로 적은 것 — 그날 종가가 며칠 늦게 와도 그날의 추정과 맞춰 봄(12/22 원격 검토).
     그날 장이 끝나고 다음 장이 끝나기 전까지 잰 값이 그날 것 — 그사이 추정이 갱신되면 앞뒤 어느 쪽이든 한 번이라도 맞으면 맞음(파는·사는 말을 멈추는 쪽). 못 잰 것은 안 적음.
@@ -792,13 +785,7 @@ def rel_log(x, F):
     old = x.get('rel_log') if isinstance(x.get('rel_log'), dict) and x['rel_log'].get('sig') == rel_sig(x) else {}
     out = {'sig': rel_sig(x), 'days': {k: dict(v) for k, v in (old.get('days') or {}).items()}}
     got = [(_leaf_id(v), one(v, {**x, 'verify': None}, {**F, '_rel': True})) for v in ask]
-    wait = {k for k, r in got if r['ok'] is None and EST_WAIT in str(r['now'])}   # 추정이 이틀 이어지는지 기다리는 날 — 그 수집 날짜를 적어 두었다가 _est_day로 가림
     got = [(k, r['ok']) for k, r in got]
-    el, at = x.get('est_log') if isinstance(x.get('est_log'), dict) else {}, str((F.get('est') or {}).get('at') or '')[:10]
-    for row in out['days'].values():
-        for k in [k for k, z in row.items() if isinstance(z, str)]:
-            z = _est_day(el.get(k), row[k])
-            row[k] = row[k] if z is None else z
     for m in _px_markets(items, F):
         d, final = session(m, F['t'])
         if not final:   # 마감 직후 — 방금 끝난 날의 값인지 전날 값인지 애매하니 적지 않음(다음 회차에 적음)
@@ -806,9 +793,7 @@ def rel_log(x, F):
         row = out['days'].setdefault(f'{m}:{d.isoformat()}', {})
         for k, ok in got:
             if ok is not None:
-                row[k] = bool(ok or row.get(k) is True)
-            elif k in wait and row.get(k) is not True:
-                row[k] = at
+                row[k] = bool(ok or row.get(k))
     return out
 
 
@@ -820,6 +805,8 @@ def released(x, F):
         return None
     if not x.get('release_verify') and items[0].get('type') == 'human':
         return {'text': '풀림 조건', 'ok': None, 'now': '코드가 잴 수 없음', 'asof': None}
+    if est_mixed(items):
+        return {'text': '풀림 조건', 'ok': None, 'now': EST_MIX, 'asof': None, 'stuck': True}
     rel, y, G = {'type': 'any', 'of': items}, {**x, 'verify': None}, {**_rel_early(items, F), '_rel': True}
     px = [v for v in leaves(items) if v.get('type') in PX]
     after = start_ts(y, G)
@@ -855,7 +842,7 @@ def released(x, F):
         return {'text': '풀림 조건', 'ok': None, 'now': '휴장일 표가 없어 지난 종가를 못 봄', 'asof': None}
     if now['ok'] is False and unk:
         d, why = unk
-        if all(z in (IND_LATE, EST_WAIT) for z in why):   # 하루 늦게 나오는 금리·다음 수집을 기다리는 추정 — 들어오면 저절로 가려짐
+        if all(z == IND_LATE for z in why):   # 하루 늦게 나오는 금리 — 들어오면 저절로 가려짐
             return {'text': now['text'], 'ok': None, 'now': f'{d.month}/{d.day}에 가격은 풀림 조건에 닿았는데 {why[0]}', 'asof': now['asof']}
         if all(z in (NO_LOG, IND_GAP) for z in why):   # 되짚을 수 없음 — 판단을 다시 확인(confirmed_at)하면 그 뒤부터만 봄
             return {'text': now['text'], 'ok': None, 'now': f'{d.month}/{d.day}에 가격은 풀림 조건에 닿았는데 {why[0]} — 판단을 다시 확인', 'asof': now['asof']}
@@ -1122,6 +1109,8 @@ def lint(x):
         walk(v)
     if len({bool(_KR.match(str(v.get('ticker') or '').upper())) for v in leaves(x.get('release_verify')) if v.get('type') in PX}) > 1:   # 어느 날끼리 짝인지 정할 수 없음(12/22 아스트라 8차)
         bad.append('풀림 조건에 한국과 미국 종가가 섞임 — 트리거를 둘로 나눔')
+    if est_mixed(_rel_items(x)):
+        bad.append(EST_MIX)
     if any(v.get('type') == 'released' and not v.get('due') for v in leaves(x.get('release_verify'))):
         bad.append('풀림 조건의 released에 due(발표 예정 때)가 없음')
     if any(v.get('type') == 'any' and any(z.get('type') == 'released' for z in leaves(v.get('of'))) for v in leaves(x.get('release_verify'))):
