@@ -20,6 +20,7 @@ sys.path.insert(0, HERE)
 import data as D      # noqa: E402
 import rules as R     # noqa: E402
 import score as P     # noqa: E402
+import stage as G     # noqa: E402
 from members import members  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -84,6 +85,27 @@ def analyze(b):
         a['need'] = max(lv['trend_floor'], c[i])               # 이 가격 위를 지켜야 오름세가 갖춰진다
         a['earliest'] = R.days_to_trend(c, a['need'] * 1.0005)
     return a
+
+
+_market = {}
+
+
+def market(asof=None):
+    """시장 스위치. S&P 500 지수를 쓰고, 긴 지수 자료가 없는 곳에서는 SPY로 센다."""
+    if asof not in _market:
+        x = [b for b in (D.bars(t, asof) for t in ('^GSPC', 'SPY')) if b and len(b['close']) >= R.MIN_BARS]
+        _market[asof] = dict(G.market_on(x[0]['close']), date=x[0]['date'][-1]) if x else None
+    return _market[asof]
+
+
+def trend(b, a, asof, m):
+    """추세의 자리와, 어느 값을 넘거나 깨면 무엇을 하나"""
+    k = market(asof)
+    if not k or len(b['close']) <= R.MIN_BARS + 5:
+        return None
+    r = G.find(b, k['on'])
+    r.update(name=G.NAME[r['stage']], market=k, say=G.say(r, k['on'], a['state'] == R.BUY), share=list(G.share(r, k['on'], a['state'] == R.BUY)), plan=G.plan(r, k['on'], a.get('need'), m))
+    return {x: (round(v, 6) if isinstance(v, float) else v) for x, v in r.items()}
 
 
 def label(a):
@@ -231,6 +253,11 @@ def signal(ticker, asof=None, with_bars=False):
                   dict(title='얼마나 믿을 수 있나', lines=[
                       f'{src}에서 이 상태의 종목이 60거래일 안에 20% 넘게 빠진 비율은 {prob(s["drop20"])}, 전체는 {prob(base["drop20"])}였습니다.',
                       f'60거래일 뒤 오른 비율은 {prob(s["win60"])}, 전체는 {prob(base["win60"])}입니다. {"국내에서는 급락을 피하는 힘도, 오를 종목을 맞히는 힘도 확인되지 않았습니다" if kr else "오를 종목을 맞히는 힘은 작지만 있었습니다" if STATS["passed"]["gain"] else "오를 종목을 맞히는 힘은 확인되지 않았습니다"}.'])])
+    if not kr:
+        g = trend(b, a, asof, m)
+        if g:
+            out['detail']['trend'] = g
+            out['detail']['sections'].insert(1, dict(title=f'추세의 자리: {g["name"]}', lines=[g['say'][0], f'갖고 있다면: {g["say"][1]}'] + [f'종가가 {m(v)} {"위면" if w == "up" else "아래면"} {t}' for w, v, t in g['plan']]))
     if now_px and now_px['state'] != st:
         out['detail']['sections'].insert(0, dict(title='장중', lines=[f'지금 {josa(m(now_px["price"]), "으로", "로")} 장을 마치면 판정이 \'{now_px["label"]}\'로 바뀝니다.']))
     if kr:
@@ -285,20 +312,21 @@ def build(out, tickers):
         raise SystemExit('만든 종목이 없습니다: ' + str(list(bad.items())[:3]))
     asof, co, mem = max(o['inputs'][0]['as_of'] for o in done.values()), companies(), members()
     rank(done, co, asof)
+    rank_trend(done, co)
     tag = lambda t: ('' if t in co else 'e') + ''.join(k for k, g in (('n', 'ndx100'), ('s', 'sp500'), ('t', 'top50')) if t in mem[g])
     idx = []
     for t, o in done.items():
         a, s = o['detail']['numbers'], o.get('scores')
         idx.append([t, o['subject']['name'], D.names().get(t, ('', ''))[1], a['state'], round(a['close'], 2), round(a['chg'] * 100, 2),
                     round(a['need'], 2) if 'need' in a else None, a.get('earliest'), round(a['sell'], 2), a['since_days'], o['inputs'][0]['as_of'],
-                    *([s[k]['value'] for k in ('buy', 'sell')] if s else (None, None)), tag(t), spark(o['chart']['c'], a['sell'])])
+                    *([s[k]['value'] for k in ('buy', 'sell')] if s else (None, None)), tag(t), spark(o['chart']['c'], a['sell']), *((lambda g: (g['stage'], g['score'], g['days'], round(g['p'], 3) if 'p' in g else None, bool(g.get('back')), round(g['cut'], 2), round(g['peak'], 2), g['more']) if g else (None,) * 8)(o['detail'].get('trend')))])
         with open(os.path.join(out, 't', t + '.json'), 'w', encoding='utf-8') as f:
             json.dump(o, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(out, 'members.json'), 'w', encoding='utf-8') as f:
         json.dump(mem, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as f:
         json.dump(dict(version=R.VERSION, score_version=P.VERSION, asof=asof, made=dt.datetime.now(KST).isoformat(timespec='minutes'), members=mem['source'], stats=STATS, proof=P.FIT['proof'],
-                       cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof', 'buy', 'hold', 'tag', 'spark'], rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
+                       cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof', 'buy', 'hold', 'tag', 'spark', 'stage', 'trend', 'tdays', 'p', 'back', 'cut', 'peak', 'more'], market=market(), rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
     keep_log(asof, idx)
     challengers()
     print(f'{len(idx)}종목 저장, {len(bad)}종목 제외, 기준일 {asof}', file=sys.stderr)
@@ -319,6 +347,17 @@ def rank(done, co, asof):
             v = sorted((o for t, o in done.items() if 'scores' in o and (t in co) == group and o['inputs'][0]['as_of'] == asof), key=lambda o: (-o['scores'][k]['value'], o['subject']['ticker']))
             for i, o in enumerate(v):
                 o['scores'][k].update(rank=i + 1, of=len(v))
+
+
+def rank_trend(done, co):
+    """추세 점수: 회사는 회사끼리, ETF는 ETF끼리 힘과 곧음의 순위로 매긴다."""
+    for group in (True, False):
+        g = [o['detail']['trend'] for t, o in done.items() if o['detail'].get('trend') and (t in co) == group]
+        for k, name in (('mom', 'pm'), ('fit', 'pf')):
+            for i, r in enumerate(sorted(g, key=lambda r: r[k] * (r['slope'] if k == 'fit' else 1))):
+                r[name] = round(i / max(len(g) - 1, 1), 4)
+        for r in g:
+            r['score'] = G.score(r, r['pm'], r['pf'])
 
 
 def place(o):

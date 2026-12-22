@@ -23,7 +23,7 @@ def members():
     prof, uni, live = _read('core', 'data', 'companies', 'us_profile.json'), _read('chart', 'db', 'universe.json'), _read('core', 'data', 'index_members.json')
     rows = [dict(zip(prof.get('cols', []), r)) for r in prof.get('rows', [])]
     ndx, spx = live.get('ndx100') or [], live.get('sp500') or []
-    src = dict(ndx100=live.get('asof') if ndx else (prof.get('asof_range') or [None])[-1], sp500=live.get('asof') if spx else uni.get('asof'), top50=(prof.get('asof_range') or [None])[-1])
+    src = dict(ndx100=(live.get('ndx100_asof') or live.get('asof')) if ndx else (prof.get('asof_range') or [None])[-1], sp500=(live.get('sp500_asof') or live.get('asof')) if spx else uni.get('asof'), top50=(prof.get('asof_range') or [None])[-1])
     if len(ndx) < 90:
         ndx = [r['t'] for r in rows if 'NDX' in (r['index'] or '') and not r['etf']]
     if len(spx) < 480:
