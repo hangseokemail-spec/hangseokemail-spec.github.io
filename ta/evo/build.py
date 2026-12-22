@@ -112,7 +112,7 @@ def main():
     breed = use & (half == 0)[:, None] & (D[n0:] <= BREED_END)[None]
     X = np.zeros(F.shape, np.uint8)
     A = np.zeros(F.shape, np.uint8)
-    edges = {}
+    edges, hold = {}, json.load(open(os.environ['BT_EDGES'])) if os.environ.get('BT_EDGES') else None      # 못 박은 규칙을 다시 잴 때는 옛 눈금을 쓴다
     for f in range(len(names)):
         v = np.where(use, F[f], np.nan)
         o = np.argsort(np.where(np.isfinite(v), v, np.inf), 0, kind='stable')
@@ -128,7 +128,7 @@ def main():
         mid = np.take_along_axis(lo, r, 0)
         n = np.maximum(np.isfinite(v).sum(0), 1)
         X[f] = np.where(np.isfinite(v), 1 + np.minimum(mid / n * 254, 253).astype(int), 0)
-        q = np.unique(np.nanquantile(v[breed], np.linspace(0, 1, 255)[1:-1]))
+        q = np.array(hold[names[f]]) if hold else np.unique(np.nanquantile(v[breed], np.linspace(0, 1, 255)[1:-1]))
         edges[names[f]] = [float(f'{x:.6g}') for x in q]
         g = (np.searchsorted(q, v, 'left') + np.searchsorted(q, v, 'right')) / 2 / max(len(q), 1)
         A[f] = np.where(np.isfinite(v), 1 + np.minimum(g * 254, 253).astype(int), 0)

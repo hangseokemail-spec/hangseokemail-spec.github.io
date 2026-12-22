@@ -4,19 +4,21 @@ from numba import njit
 from land import mkt
 # 유전자: 이름, 가질 수 있는 값
 GENE=dict(door=list(range(1,18)),door2=[-1,-1]+list(range(1,18)),rs=[0,.5,.7,.8,.9],cl=[0,0,.7],vol=[1,.8,.5],slots=[12,20,30],f0=[1,.5,.33],add=[0,1,2,3,4],addk=[1,2,3,5],
- stop=[2,3,4,6,8,99],exit=list(range(11)),part=list(range(6)),pfrac=[.33,.5],rebuy=[0,1],tstop=[0,40,80],sw=list(range(8)),hold=[0,1,2],pon=[0,1],poff=[0,1,2,3],key=[0,1,2,3])
+ stop=[2,3,4,6,8,99],exit=list(range(11)),part=list(range(6)),pfrac=[.33,.5],rebuy=[0,1],tstop=[0,40,80],sw=list(range(8)),hold=[0,1,2],pon=[0,1],poff=[0,1,2,3,4],key=[0,1,2,3])
 NAMES=list(GENE);COST=.001
 class Land:
-    def __init__(s,p,half=None):
+    def __init__(s,p,half=None,index=None):
+        """index: 다른 나라에서는 그 나라 지수(날짜 색인의 종가). 미국은 비워 둔다."""
         L=lambda n:np.load(f'{p}/{n}.npy',mmap_mode='r');s.O,s.C,s.P,s.E,s.vr,s.U=[np.ascontiguousarray(L(n)) for n in('O','C','P','E','vr','U')]
         z=np.load(f'{p}/m.npz');s.d=z['d'].astype(str);s.ew=z['ew'];s.br=z['breadth'];N=len(s.C)
         s.ok=np.ones(N,bool) if half is None else (np.arange(N)*2654435761%2**32//2**16%2==half)
-        T=len(s.d);s.park=np.zeros((4,T))   # 현금(단기금리) SPY IEF GLD 의 하루 수익
+        T=len(s.d);s.park=np.zeros((5,T))   # 현금(단기금리) 지수 IEF GLD, 반등 국면에만 지수
         g=lambda n:mkt(n).reindex(s.d).ffill()
         irx=mkt('IRX').reindex(s.d).ffill().fillna(4).values;s.park[0]=irx/100/252
         for i,n in((1,'SPY'),(2,'IEF'),(3,'GLD')):
             r=g(n).pct_change(fill_method=None).values;s.park[i]=np.where(np.isfinite(r),r,s.park[0])
-        q=mkt('GSPC');m200=q.rolling(200).mean();m10=q.rolling(50).mean();mo=q/q.shift(252)-1;m1=q/q.shift(21)-1
+        if index is not None:s.park[1]=index.reindex(s.d).ffill().pct_change(fill_method=None).fillna(0).values;s.park[2:4]=s.park[0]
+        q=mkt('GSPC') if index is None else index;m200=q.rolling(200).mean();m10=q.rolling(50).mean();mo=q/q.shift(252)-1;m1=q/q.shift(21)-1
         S=np.ones((8,T),bool);f=lambda x:x.reindex(s.d).ffill().fillna(False).astype(bool).values
         S[1]=f(q>m200);S[2]=s.br>.5;S[3]=f((mo>0)|((mo<=0)&(m1>.03)))   # 느린 추세가 꺼져도 빠른 추세가 켜지면
         b=(q/m200-1).reindex(s.d).ffill().fillna(0).values;x=True
@@ -29,7 +31,7 @@ class Land:
             run=run+1 if raw[t]==raw[t-1] else 1
             if run>=5:cur=raw[t]
             st[t]=cur
-        s.state=st;S[6]=st!=2;S[7]=st<2;s.S=S;s.spy=s.park[1];s.gspc=q
+        s.state=st;s.park[4]=np.where(np.r_[0,0,st[:-2]]==3,s.park[1],s.park[0]);S[6]=st!=2;S[7]=st<2;s.S=S;s.spy=s.park[1];s.gspc=q
     def go(s,g,fake=-1,a=0,b=None,trades=False):
         return sim(s.O,s.C,s.P,s.E,s.vr,s.U,s.ok,s.S,s.park,np.array([g[n] for n in NAMES],float),fake,a,b or len(s.d),COST)
 @njit(cache=True)
@@ -48,7 +50,7 @@ def quit_(x,c,P,s,t,top):
 @njit(cache=True)
 def sim(O,C,P,E,vr,U,ok,S,park,g,fake,a,b,cost):
     N=len(C);d1,d2,rs,cl,vm,slots,f0,add,addk,stop,ex,part,pf,reb,tst,sw,hold,pon,poff,key=g;d1=int(d1);d2=int(d2);sw=int(sw);slots=int(slots);ex=int(ex)
-    M=slots;sid=np.full(M,-1);sh=np.zeros(M);full=np.zeros(M);px=np.zeros(M);a0=np.zeros(M);top=np.zeros(M);last=np.zeros(M);unit=np.zeros(M);age=np.zeros(M);inv=np.zeros(M);back=np.zeros(M);pt=np.zeros(M,np.bool_);lp=np.zeros(M);ent=np.zeros(M)
+    M=slots;sid=np.full(M,-1);sh=np.zeros(M);full=np.zeros(M);px=np.zeros(M);a0=np.zeros(M);top=np.zeros(M);last=np.zeros(M);unit=np.zeros(M);age=np.zeros(M);inv=np.zeros(M);back=np.zeros(M);pt=np.zeros(M,np.bool_);lp=np.zeros(M);ent=np.zeros(M);ln=np.zeros(M)
     order=np.zeros(M)  # 내일 시가에 바꿀 몫: <0 이면 판 비율, >0 이면 살 비중
     pk2=0;new=np.zeros(64,np.int64);nn=0;cash=1.;eq=np.ones(b-a);expo=np.zeros(b-a);TR=np.zeros((20000,7));nt=0;held=np.zeros(N,np.bool_);pk=0
     if fake>=0:np.random.seed(fake)
@@ -85,7 +87,7 @@ def sim(O,C,P,E,vr,U,ok,S,park,g,fake,a,b,cost):
                 if sid[k]<0:
                     ap=P[0,s,t-1]/C[s,t-1];w=1./slots*min(1.6,max(.4,.025/ap));u=w*f0*E0;u=min(u,cash*.999)
                     if u<.004*E0:break
-                    sid[k]=s;held[s]=True;sh[k]=u/o/(1+cost);cash-=u;inv[k]=u;back[k]=0;px[k]=o;a0[k]=P[0,s,t-1];top[k]=o;last[k]=o;unit[k]=w*f0;full[k]=w;age[k]=0;pt[k]=False;ent[k]=t;order[k]=0;lp[k]=o
+                    sid[k]=s;held[s]=True;sh[k]=u/o/(1+cost);cash-=u;inv[k]=u;back[k]=0;px[k]=o;a0[k]=P[0,s,t-1];top[k]=o;last[k]=o;unit[k]=w*f0;full[k]=w;age[k]=0;pt[k]=False;ent[k]=t;order[k]=0;lp[k]=o;ln[k]=0
                     break
         nn=0
         # 2) 종가로 값 매기기. 남은 돈은 정한 곳에 둔다
@@ -116,6 +118,8 @@ def sim(O,C,P,E,vr,U,ok,S,park,g,fake,a,b,cost):
             q=c<px[k]-stop*a0[k]
             if ex in(0,1,2,3):  # 평균선으로 파는 규칙은 산 자리가 선 아래면 첫 손절에 맡긴다
                 ml=P[(3,3,2,1)[ex],s,t];q=q or (quit_(ex,c,P,s,t,top[k]) and (top[k]>ml or age[k]>60))
+            elif ex==11:                                               # 8과 같되 선이 내려오지 않는다
+                q=q or c<ln[k];ln[k]=max(ln[k],top[k]-8*A)
             else:q=q or quit_(ex,c,P,s,t,top[k])
             if tst>0 and age[k]>=tst and age[k]<tst+3 and c<px[k]:q=True
             if hold==2 and not on:q=True
