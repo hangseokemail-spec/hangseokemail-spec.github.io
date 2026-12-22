@@ -15651,7 +15651,8 @@
    "skip_if": "python3 \"$RUNNER_HUB/core/notify/union_relay.py\" room-idle --ledger .",
    "log_skip": false,
    "env": [
-    "TELEGRAM_BOT_TOKEN"
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
    ],
    "cmd": [
     "python3 \"$RUNNER_HUB/core/notify/union_relay.py\" room --state \"$RUNNER_ROOT/state\" --ledger . --out command/union/room_status.json"
@@ -15693,7 +15694,8 @@
    "env": [
     "TG_API_ID",
     "TG_API_HASH",
-    "TELEGRAM_BOT_TOKEN"
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
    ],
    "env_opt": [
     "SIG_TOKEN_hq",

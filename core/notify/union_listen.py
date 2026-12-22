@@ -654,7 +654,7 @@ def cmd_run(a):
     if groups and not a.dry:
         acks = []
         for key, cid, ttl, tag, ms in groups:
-            ok = ack(cid, ms, how)
+            ok = ack(cid if key == 'union' else relay().target_of(st['rooms'][key]), ms, how)
             if not ok and key != 'union':   # 봇이 그 방에 없으면 연합 방에 대신 알림
                 ok = ack(chat_id, ms, how, f'「{ttl}」 글 ')
             acks.append(f"{key}:{'ok' if ok else '실패'}")
