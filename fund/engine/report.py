@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """엔진 결과 → 사람이 읽는 문장과 통합 PB 공통 형식(pb.signal/1). 숫자는 모두 엔진에서 오고 여기서는 문장으로 옮기기만 한다."""
 import datetime as dt, json, os, statistics as st
-import engine, score
+import engine, score, when
 from engine import pc, won, josa
 KST = dt.timezone(dt.timedelta(hours=9)); D = dt.date.fromisoformat
 NAME = {'buy': '사세요', 'wait': '기다리세요', 'avoid': '비쌉니다'}; HOLD = {'hold': '그대로 두세요', 'trim': '일부 줄이세요', 'sell': '파세요'}
@@ -42,9 +42,9 @@ def reasons(o):
         if o.get('gsrc'): g = o['gsrc']; a(E, f"회사가 말한 전망: {g['item']} {g['value']}", None, '', f"{g['call']} 어닝콜", g['call'])
         a(E, f"최근 분기 매출은 1년 전보다 {o['y0'] * 100:+.0f}%, 앞으로 5년은 해마다 {pc(o['g5'])}로 추정합니다(범위 {pc(o['g5lo'])}~{pc(o['g5hi'])}).", o['g5'] * 100, '%', est)
         a(E, f"지금 값에서 연 9%를 벌려면 매출이 5년 동안 해마다 {pc(abs(o['g_need']))}{' 늘어야 합니다' if o['g_need'] > .005 else '씩 줄어도 됩니다'}.", o['g_need'] * 100, '%', '지금 주가를 거꾸로 계산')
-        a(E, f"이익률은 {pc(o['m'], 1)}이고, 5년 평균은 {pc(o['mb'], 1)}입니다. 5년 뒤 {pc(o['ms'][4], 1)}로 추정합니다.", o['m'] * 100, '%')
+        a(E, f"지난 4분기 이익률은 {pc(o['m'], 1)}이고, 5년 평균은 {pc(o['mb'], 1)}입니다. 5년 뒤 {pc(o['ms'][4], 1)}로 추정합니다.", o['m'] * 100, '%')
     elif o['kind'] == 'bank' and 'er' in o:
-        a(E, f"자기자본이익률은 {pc(o['roe'], 1)}이고, 5년 평균은 {pc(o['roe_avg'], 1)}입니다.", o['roe'] * 100, '%')
+        a(E, f"지난 4분기 자기자본이익률은 {pc(o['roe'], 1)}이고, 5년 평균은 {pc(o['roe_avg'], 1)}입니다.", o['roe'] * 100, '%')
         a(E, f"지금 PBR은 {o['own']['pb']['now']:.2f}배입니다.", o['own']['pb']['now'], '배')
         a(E, f"최근 분기 매출은 1년 전보다 {o['y0'] * 100:+.0f}%입니다.", o['y0'] * 100, '%')
     else:
@@ -90,7 +90,7 @@ def sections(o):
         L = [f"매출: 지난 5년 연 {pc(o['g5past'])} → 앞으로 5년 연 {pc(o['g5'])} 추정({pc(o['g5lo'])}~{pc(o['g5hi'])})" if o.get('g5past') is not None else f"매출: 앞으로 5년 연 {pc(o['g5'])} 추정({pc(o['g5lo'])}~{pc(o['g5hi'])})", f"이익률: 지금 {pc(o['m'], 1)} → 5년 뒤 {pc(o['ms'][4], 1)} 추정"]
         if 'g_need' in o: L.append(f"연 9%를 벌려면 필요한 성장: 해마다 {pc(o['g_need'])}")
         S.append(dict(title='성장과 이익률', lines=L))
-    L = [f"{n} {w[k]['now']:.1f}배 · 과거 중간 {w[k]['med']:.1f}배 · 평소 범위 {w[k]['p20']:.1f}~{w[k]['p80']:.1f}배" for k, n in (('pe', 'PER'), ('pb', 'PBR'), ('ps', 'PSR')) if w[k].get('med') and w[k]['now']]
+    L = [f"{n} {w[k]['now']:.1f}배 · 과거 중간 {w[k]['med']:.1f}배 · 평소 범위 {w[k]['p20']:.1f}~{w[k]['p80']:.1f}배" for k, n in (('pe', 'PER(지난 4분기)'), ('pb', 'PBR(지난 분기 말)'), ('ps', 'PSR(지난 4분기)')) if w[k].get('med') and w[k]['now']]
     if L: S.append(dict(title='자기 과거와 비교', lines=L))
     s = o.get('said')
     if s:
@@ -123,4 +123,4 @@ def signal(o, url=None, L=None):
     if sc: out |= dict(scores=score.public(score.place(sc, t, L) if L else sc))
     return out | dict(data_as_of=close_t.isoformat(), valid_until=until.isoformat(), horizon_days=[365, 1095], triggers=T, next_checks=[nc], evidence=E, counter=C,
                       inputs=[dict(name='sec_quarterly', as_of=o['filed'], stale=late), dict(name='price_close', as_of=o['price_d'], stale=(D(o['asof']) - D(o['price_d'])).days > 5)] + ([dict(name='earnings_call_cards', as_of=s['date'], stale=(D(o['asof']) - D(s['date'])).days > 130)] if s else []),
-                      detail=dict(sections=sections(o)) | (dict(url=f'{url}#{t.lower()}') if url else {}) | {k: o.get(k) for k in ('er', 'er_lo', 'er_hi', 'g5', 'g5lo', 'g5hi', 'g5past', 'g_need', 'm', 'ms', 'buy_px', 'avoid_px', 'price', 'bad', 'edge', 'own', 'track')})
+                      detail=dict(sections=sections(o)) | (dict(url=f'{url}#{t.lower()}') if url else {}) | {k: o.get(k) for k in ('er', 'er_lo', 'er_hi', 'g5', 'g5lo', 'g5hi', 'g5past', 'g_need', 'm', 'ms', 'buy_px', 'avoid_px', 'price', 'bad', 'edge', 'own', 'track')} | dict(when=when.conditions(o)))
