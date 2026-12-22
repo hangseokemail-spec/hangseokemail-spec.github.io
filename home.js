@@ -35,19 +35,29 @@
   // ── 홈 화면에 넣은 iOS 앱의 맨 위 흐림 막기(12/22): iOS 26은 맨 위에 '화면 폭 90% 넘고 10px보다 두껍고 불투명한'
   //    붙박이(fixed·sticky) 막대가 없으면 위쪽을 흐리게 덮는다. 없는 화면에만 배경색 띠 12px을 둔다. 사파리 탭·PC에는 넣지 않는다.
   function edge() {
-    if (navigator.standalone !== true || document.getElementById('seoks-edge')) return;
+    if (navigator.standalone !== true) return;
+    let bar = document.getElementById('seoks-edge');
+    if (bar) bar.style.display = 'none';   // 띠를 빼고 다시 본다(한 쪽짜리 앱은 화면이 바뀌면 머리 막대도 바뀐다)
     const solid = (c) => { const m = getComputedStyle(c).backgroundColor.match(/[\d.]+/g) || []; return m.length === 3 || +m[3] >= 0.75; };
     let color = '';
     for (let e = document.elementFromPoint(innerWidth / 2, 4); e; e = e.parentElement) {
       const cs = getComputedStyle(e), r = e.getBoundingClientRect();
       if (!color && solid(e)) color = cs.backgroundColor;
-      if (/fixed|sticky/.test(cs.position) && r.width >= innerWidth * 0.9 - 8 && r.height > 10 && solid(e)) return;
+      if (/fixed|sticky/.test(cs.position) && r.width >= innerWidth * 0.9 - 8 && r.height > 10 && r.height < innerHeight * 1.05 && solid(e)) return;
     }
-    const bar = document.createElement('div');
-    bar.id = 'seoks-edge'; bar.setAttribute('aria-hidden', 'true');
-    bar.style.cssText = `position:fixed;top:0;left:0;right:0;height:12px;pointer-events:none;z-index:2147482000;background:${color || '#fff'}`;
-    document.body.appendChild(bar);
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'seoks-edge'; bar.setAttribute('aria-hidden', 'true');
+      bar.style.cssText = 'position:fixed;top:0;left:0;right:0;height:12px;pointer-events:none;z-index:2147482000';
+      document.body.appendChild(bar);
+    }
+    bar.style.background = (script && script.dataset.edge) || color || '#fff';
+    bar.style.display = '';
   }
+  let edgeT = 0;
+  const edgeSoon = () => { clearTimeout(edgeT); edgeT = setTimeout(edge, 350); };
+  ['load', 'hashchange', 'popstate', 'pageshow', 'resize'].forEach((n) => addEventListener(n, edgeSoon));
+  addEventListener('click', edgeSoon, true);
 
   const site = hubHost ? (location.pathname.split('/')[1] || 'root') : location.host;
   const store = {
