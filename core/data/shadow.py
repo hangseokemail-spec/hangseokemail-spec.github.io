@@ -3,7 +3,7 @@
     python3 core/data/shadow.py --hub .        → core/data/shadow/<KST날짜>.json + core/data/shadow/log.jsonl 한 줄씩
 
 앱이 예전처럼 직접 받은 마지막 가격과 풀의 마지막 봉(같은 날짜)을 맞춰 본다. 종가 차이 0.05% 넘음 = 다름, 날짜가 다르면 날짜 다름.
-이틀 연속 '다름 0·날짜 다름 0(풀이 앞선 것은 괜찮음)'이면 그 앱은 consumers.json mode를 pool로 바꿀 수 있다(PRICES.md 5절).
+전환 기준은 PRICES.md 6절 — 서로 다른 미국 거래일의 최근 비교 2번 연속 다름 0(조정가 포함), 두 비교 사이 7일 이내.
 """
 import argparse, csv, datetime as dt, glob, json, os, sys
 
@@ -39,6 +39,19 @@ def cmp_one(pool, s, app_date, app_close, out):
         (out['timing'] if P.market_of(s) == '24h' else out['diff']).append([s, round(pc, 4), round(app_close, 4), round(d * 100, 3)])
 
 
+def cmp_adj(pool, s, app_adj, out):
+    """조정가(배당·분할 반영) 대조 — 마지막 날은 늘 종가와 같으므로 60·250·500거래일 앞을 본다(12/22, 판정이 조정가를 씀)."""
+    rows = pool_last(pool, s)[2]
+    same = [r for r in rows[-520:] if r.get('adjclose') and app_adj.get(r['date'])]
+    if len(same) < 61:
+        return
+    out['adj_n'] = out.get('adj_n', 0) + 1
+    base = app_adj[same[-1]['date']] / same[-1]['adjclose']   # 마지막 날 기준을 맞춘 뒤 비교(새 배당이 한쪽에만 들어온 것도 드러남)
+    worst = max(abs(app_adj[same[-k]['date']] / same[-k]['adjclose'] / base - 1) for k in (60, 250, 500) if len(same) >= k)
+    if worst > 0.002:
+        out.setdefault('adj_diff', []).append([s, round(worst * 100, 3)])
+
+
 def new_out():
     return {'n': 0, 'diff': [], 'timing': [], 'date_diff': [], 'pool_missing': [], 'note': ''}
 
@@ -51,13 +64,12 @@ def picker(pool, hub):
         o['note'] = '캐시 chart_px 없음'; return o
     for f in fs:
         try:
-            last = None
-            for last in csv.reader(open(f)):
-                pass
-            ts = int(float(last[0])); c = float(last[4])
+            rows = [r for r in csv.reader(open(f)) if r and r[0] != 'ts']
+            day = lambda r: dt.datetime.fromtimestamp(int(float(r[0])), dt.timezone.utc).date().isoformat()
             s = os.path.basename(f)[:-4]
             s = '^' + s if s in ('VIX',) else s
-            cmp_one(pool, s, dt.datetime.fromtimestamp(ts, dt.timezone.utc).date().isoformat(), c, o)
+            cmp_one(pool, s, day(rows[-1]), float(rows[-1][4]), o)
+            cmp_adj(pool, s, {day(r): float(r[5]) for r in rows[-520:]}, o)
         except Exception:
             continue
     return o
@@ -86,33 +98,6 @@ def top100(pool, hub):
     return o
 
 
-def paper(pool, hub):
-    o = new_out()
-    base = _repo_file('hangseokemail-spec/news-data', 'main', 'data/raw')
-    if not base:
-        o['note'] = 'news-data 없음'; return o
-    ds = sorted(glob.glob(os.path.join(base, '20??-??-??', 'markets.json')))
-    if not ds:
-        o['note'] = 'markets.json 없음'; return o
-    m = jload(ds[-1], {}) or {}
-    for s, v in m.items():
-        if isinstance(v, dict) and v.get('last'):
-            # Paper의 time은 봉 시각을 한국 날짜로 바꾼 값 — 미국 봉은 하루 늦게 찍히므로 값만 같은 날짜 봉과 비교
-            pd_, pc, rows = pool_last(pool, s)
-            if pd_ is None:
-                o['pool_missing'].append(s); continue
-            o['n'] += 1
-            d = abs(v['last'] / pc - 1) if pc else 0
-            if d > TOL:
-                hit = [r for r in rows[-3:] if abs(v['last'] / r['close'] - 1) <= TOL]
-                if hit:
-                    o['date_diff'].append([s, pd_, hit[0]['date']])
-                else:
-                    (o['timing'] if P.market_of(s) == '24h' else o['diff']).append([s, round(pc, 4), v['last'], round(d * 100, 3)])
-    o['note'] = os.path.basename(os.path.dirname(ds[-1]))
-    return o
-
-
 def wind(pool, hub):
     o = new_out()
     d = _repo_file('hangseokemail-spec/seoks', 'main', 'data/db')
@@ -132,12 +117,14 @@ def main():
     pool = pool_root(create=False)
     day = P.now_kst().strftime('%Y-%m-%d')
     res = {'_설명': '공동 시세 풀 그림자 비교 — core/data/shadow.py', 'at': P.now_kst().isoformat(timespec='minutes'), 'tol_pct': TOL * 100, 'apps': {}}
-    for app, fn in (('picker', picker), ('stock', stock), ('top100', top100), ('paper', paper), ('wind', wind)):
+    for app, fn in (('picker', picker), ('stock', stock), ('top100', top100), ('wind', wind)):
         try:
             o = fn(pool, a.hub)
         except Exception as e:
             o = new_out(); o['note'] = f'오류: {e}'[:200]
-        o['ok'] = o['n'] > 0 and not o['diff']
+        o['ok'] = o['n'] > 0 and not o['diff'] and not o.get('adj_diff')
+        if o.get('adj_diff'):
+            o['adj_diff_n'] = len(o['adj_diff']); o['adj_diff'] = sorted(o['adj_diff'], key=lambda x: -x[1])[:30]
         o['diff'] = sorted(o['diff'], key=lambda x: -x[3])[:30]
         o['date_diff'] = o['date_diff'][:30]; o['pool_missing'] = o['pool_missing'][:30]; o['timing'] = o['timing'][:30]
         res['apps'][app] = o
@@ -147,7 +134,7 @@ def main():
     with open(os.path.join(d, 'log.jsonl'), 'a', encoding='utf-8') as f:
         for app, o in res['apps'].items():
             f.write(json.dumps({'day': day, 'app': app, 'n': o.get('n'), 'diff': len(o.get('diff', [])), 'date_diff': len(o.get('date_diff', [])),
-                                'pool_missing': len(o.get('pool_missing', [])), 'ok': o.get('ok')}, ensure_ascii=False) + '\n')
+                                'pool_missing': len(o.get('pool_missing', [])), 'adj_n': o.get('adj_n'), 'adj_diff': o.get('adj_diff_n', 0) if o.get('adj_n') else None, 'ok': o.get('ok')}, ensure_ascii=False) + '\n')
     for app, o in res['apps'].items():
         print(f'{app}: 비교 {o.get("n")} · 다름 {len(o.get("diff", []))} · 날짜 다름 {len(o.get("date_diff", []))} · 풀에 없음 {len(o.get("pool_missing", []))} {o.get("note", "")}')
 
