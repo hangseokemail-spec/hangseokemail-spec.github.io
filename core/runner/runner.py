@@ -437,11 +437,14 @@ def load_jobs():
             if k in j and j[k] is None:
                 del j[k]
     jobs = {j['name']: j for j in d['jobs']}
+    JOBS.clear()
+    JOBS.update(jobs)
     SERVER.clear()
     SERVER.update(d.get('server') or {})
     return d, jobs
 
 
+JOBS = {}    # 이름 → 작업(load_jobs가 채움) — 뒤잇기가 앞 작업의 지금 줄을 찾을 때
 SERVER = {}  # jobs.json 'server' 칸(2GB 모드 설정)
 # skip_if를 보는 실행 이유 기본값 — 12/11 검수 12: once 잡이 skip_if를 평가하지 않아 04:05 안전장치가 오작동(상대 경로 탓이 아니었음).
 SKIP_ON_DEFAULT = ['cron', 'after', 'queue', 'once']
@@ -561,14 +564,27 @@ def _window_hold(job, now, bw):
 
 
 def heavy_cut(job, now):
-    """아침 창 보호(12/19 — chart-daily가 42분 큰 자리를 쥠): server.heavy_guard 창에 시작한 heavy 작업은 (최대 분, 미룰 시각 "21:00"). 아니면 None."""
+    """아침 창 보호(12/19 — chart-daily가 42분 큰 자리를 쥠): server.heavy_guard 창에 시작한 heavy 작업은 (최대 분, 미룰 시각들). 아니면 None.
+    미룰 시각은 작업의 defer_to가 있으면 그것, 없으면 heavy_guard의 것 — 글자 하나나 목록(12/22: ["08:45", "21:00"])."""
     g = SERVER.get('heavy_guard') or {}
     if not job.get('heavy'):
         return None
     for w in g.get('windows', []):
         if ((now.weekday() + 1) % 7) in cron_parse('0 0 * * ' + w['days'])[4] and in_window(now, w['from'], w['to']):
-            return float(g.get('max_min', 30)), g.get('defer_to', '21:00')
+            return float(g.get('max_min', 30)), job.get('defer_to') or g.get('defer_to', '21:00')
     return None
+
+
+def defer_time(at, t):
+    """미룰 시각 목록에서 '지금+10분보다 뒤인 같은 날 첫 시각'. 남은 시각이 없으면 다음 날로 넘기지 않고 10분 뒤
+    (12/22: 꺼진 게임 시간에 맞춘 21:00 하나뿐이라 아침에 끊긴 chart-daily가 11시간 밀림)."""
+    soon = t + dt.timedelta(minutes=10)
+    for hm in sorted([at] if isinstance(at, str) else at):
+        h, m = map(int, hm.split(':'))
+        x = t.replace(hour=h, minute=m, second=0, microsecond=0)
+        if x > soon:
+            return x
+    return soon
 
 
 def mem_free_mb():
@@ -641,13 +657,26 @@ def read_state(lane):
     return jload(state_path(lane), None)
 
 
-def all_job_state(name):
-    for f in os.listdir(root('state')) if os.path.isdir(root('state')) else []:
+def job_states(jobs):
+    """{작업: 상태} — 줄을 옮긴 작업은 옛 줄 상태 파일에도 칸이 남아 있다(12/22: brief-lock이 돌았는데 빈 칸이 덮음).
+    작업표에 있는 작업은 지금 줄(lane_of)의 것만, 작업표에 없는 옛 작업은 가장 늦게 끝난 것."""
+    out = {}
+    for f in sorted(os.listdir(root('state'))) if os.path.isdir(root('state')) else []:
         if f.startswith('state-') and f.endswith('.json'):
-            s = jload(root('state', f), {}) or {}
-            if name in s.get('jobs', {}):
-                return s['jobs'][name]
-    return {}
+            for n, v in ((jload(root('state', f), {}) or {}).get('jobs') or {}).items():
+                if n in jobs:
+                    if f == f'state-{lane_of(jobs[n])}.json':
+                        out[n] = v
+                elif n not in out or str(v.get('last_end') or '') > str(out[n].get('last_end') or ''):
+                    out[n] = v
+    return out
+
+
+def all_job_state(name, jobs=None):
+    job = (jobs or {}).get(name)
+    if job:
+        return ((read_state(lane_of(job)) or {}).get('jobs') or {}).get(name, {})
+    return job_states({}).get(name, {})
 
 
 # ───────────────────────── 저장소 ─────────────────────────
@@ -973,6 +1002,39 @@ def light_wants(job):
     return light_pass(job, js, sched, now_kst())
 
 
+def watch_night(job, js, now):
+    """watch_after_ok("21:00")가 있는 작업이 오늘 이미 성공했으면, 코드 푸시 감시는 그 시각까지 미룬다(그 시각을 넘겼으면 None = 바로).
+    12/22 chart-daily가 10:16~10:57 코드 푸시로 다시 돌아 큰 자리를 쥐고 다른 작업이 50분 밀림."""
+    hm = job.get('watch_after_ok')
+    if not hm or js.get('last_ok_date') != now.date().isoformat():
+        return None
+    h, m = map(int, hm.split(':'))
+    t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    return t if t > now else None
+
+
+def cron_due(job, js, now, since=None):
+    """정시 칸 차례면 ('cron', 칸 시각, []), 아니면 None."""
+    if job.get('cron'):
+        if job.get('daily'):
+            start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            if 'late_ok_min' in job:  # 12/19 O-hq-편지묶음-1219 7: 밤 늦은 시각(23:40 fusion-score)이 자정을 넘겨 밀리면 줍지 못하던 구멍 — 적어 둔 한도만큼은 어제 시각도 줍는다
+                start = min(start, now - dt.timedelta(minutes=job['late_ok_min']))
+        else:
+            start = now - dt.timedelta(minutes=job.get('late_ok_min', 90))
+            if since:  # 다른 작업이 서버를 쓰는 동안 지나간 시각도 한 번 줍는다(최대 12시간)
+                start = max(min(start, since), now - dt.timedelta(hours=12))
+        s = last_slot(job, start, now)
+        if s and s.isoformat() > js.get('last_slot', js.get('init', '')):
+            if job.get('daily') and js.get('last_ok_date') == now.date().isoformat() and not job.get('daily_recheck'):
+                js['last_slot'] = s.isoformat()  # 오늘 이미 성공 — 예비 시각은 건너뜀
+                return None
+            # daily_recheck(12/1 O-hq-재발방지): 오늘 이미 성공했어도 정시 시각에는 돌려 skip_if가 '정말 됐나'를 다시 본다
+            # (12/1 chart-daily: 05:01 코드 푸시로 돈 장중 판이 '오늘 성공'으로 잡혀 06:35·07:45 종가 판이 모두 건너뛰어짐)
+            return ('cron', s, [])
+    return None
+
+
 def due(lane, job, js, heads, now, since=None):
     """(이유, 시각표 시각, 바뀐 감시 목록) 또는 None. since = 실행기가 마지막으로 차례를 본 시각(그 뒤 놓친 시각도 줍는다)."""
     name = job['name']
@@ -994,10 +1056,13 @@ def due(lane, job, js, heads, now, since=None):
         old = js.get('pending') or {}
         keep = old.get('changed', []) if old.get('why') == 'watch' else []  # 한도로 밀린 몫과 합침(급한 감시 표시를 잃지 않게)
         js['pending'] = {'why': 'watch', 'changed': sorted(set(keep + ch)), 'at': now.isoformat()}
+        night = watch_night(job, js, now)
+        if night:
+            js['pending'].update(not_before=night.isoformat(), night=True)
     for a in job.get('after', []):
         need_change = a.endswith(':changed')
         an = a.split(':')[0]
-        s = all_job_state(an)
+        s = all_job_state(an, JOBS)
         ok_at = s.get('last_pushed' if need_change else 'last_ok')
         if ok_at and ok_at > js.get('after_seen', {}).get(an, js.get('init', '')):
             skip_why = s.get('last_ok_why') in job.get('after_skip_why', [])  # 앞 작업이 이 이유로 돌았으면 따라 돌지 않음(11/29 Picker 편지 — 코드 푸시(watch)로 돈 chart-daily 뒤 Claude API 판정 막기)
@@ -1007,7 +1072,8 @@ def due(lane, job, js, heads, now, since=None):
     if js.get('pending'):
         nb = js['pending'].get('not_before')
         if nb and dt.datetime.fromisoformat(nb) > now:
-            return None  # 게임 시간·메모리 넘침으로 미뤄 둔 것
+            # 게임 시간·메모리 넘침으로 미뤄 둔 것은 기다림. 밤으로 미룬 코드 감시(night)는 정시 칸을 막지 않는다
+            return cron_due(job, js, now, since) if js['pending'].get('night') else None
         fast = bool(fast_active(job, now))  # 정시 창(fast_watch)에는 간격·하루 횟수 한도를 보지 않음
         # bypass_cap 감시(12/1 O-hq-12월1일판단): 수정판·발행 푸시(news·허브 desk)가 바꾼 것이면 창 밖이어도 간격·하루 한도를 보지 않고 바로
         urgent = {f"{w.get('repo', job.get('repo', HUB_REPO))}@{w.get('branch', 'main')}:{','.join(w.get('paths', ['**']))}"
@@ -1026,24 +1092,7 @@ def due(lane, job, js, heads, now, since=None):
         t1, tu = once_times(job)
         if now >= t1 and js.get('once_done') != job['once'] and (tu is None or now <= tu):
             return ('once', t1, [])
-    if job.get('cron'):
-        if job.get('daily'):
-            start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-            if 'late_ok_min' in job:  # 12/19 O-hq-편지묶음-1219 7: 밤 늦은 시각(23:40 fusion-score)이 자정을 넘겨 밀리면 줍지 못하던 구멍 — 적어 둔 한도만큼은 어제 시각도 줍는다
-                start = min(start, now - dt.timedelta(minutes=job['late_ok_min']))
-        else:
-            start = now - dt.timedelta(minutes=job.get('late_ok_min', 90))
-            if since:  # 다른 작업이 서버를 쓰는 동안 지나간 시각도 한 번 줍는다(최대 12시간)
-                start = max(min(start, since), now - dt.timedelta(hours=12))
-        s = last_slot(job, start, now)
-        if s and s.isoformat() > js.get('last_slot', js.get('init', '')):
-            if job.get('daily') and js.get('last_ok_date') == now.date().isoformat() and not job.get('daily_recheck'):
-                js['last_slot'] = s.isoformat()  # 오늘 이미 성공 — 예비 시각은 건너뜀
-                return None
-            # daily_recheck(12/1 O-hq-재발방지): 오늘 이미 성공했어도 정시 시각에는 돌려 skip_if가 '정말 됐나'를 다시 본다
-            # (12/1 chart-daily: 05:01 코드 푸시로 돈 장중 판이 '오늘 성공'으로 잡혀 06:35·07:45 종가 판이 모두 건너뛰어짐)
-            return ('cron', s, [])
-    return None
+    return cron_due(job, js, now, since)
 
 
 # ───────────────────────── 실행 ─────────────────────────
@@ -1519,7 +1568,9 @@ def rec_start(st, job, slot):
     wr_beat(name, 'run', t0, model=job_model(job))
     if slot:
         js['last_slot'] = slot.isoformat()
-    js.pop('pending', None)
+    p = js.pop('pending', None) or {}
+    if p.get('night'):
+        js['night_watch'] = p   # 이 회차가 '이미 됨'으로 건너뛰거나 실패하면 rec_finish가 되살림
     try:
         os.remove(root('state', 'queue', name))
     except OSError:
@@ -1581,14 +1632,16 @@ def rec_finish(lane, job, why, slot, changed, res, t0):
         elif res['ok'] is not None:
             js['oom_retry'] = 0
         if res.get('defer_to'):  # 아침 창 heavy 30분 넘김 — 끊고 밤으로(실패로 세지 않음)
-            h, m = map(int, res['defer_to'].split(':'))
-            nb = t1.replace(hour=h, minute=m, second=0, microsecond=0)
-            nb = nb if nb > t1 else nb + dt.timedelta(days=1)
+            nb = defer_time(res['defer_to'], t1)
             js['fail_streak'] = max(0, js.get('fail_streak', 1) - 1)
             js['pending'] = {'why': why, 'changed': changed, 'at': t1.isoformat(), 'deferred': True, 'not_before': nb.isoformat()}
             if slot:
                 js['pending']['slot'] = slot.isoformat()
             rec['retry_at'] = nb.isoformat(timespec='minutes')
+            rec['deferred'] = True   # watchdog이 hq에 한 줄(실패로 세지 않아 알림이 없던 것)
+        nw = js.pop('night_watch', None)
+        if nw and why != 'watch' and res['status'] != 'ok' and not js.get('pending'):
+            js['pending'] = nw
         gave_up = retry_plan(job, js, res, why, slot, changed, t1, rec)  # 재시도 장치(O-hq-군살빼기 ④)
         if not (res['status'] == 'skip' and job.get('log_skip') is False):  # 자주 도는 감시(신호줄)는 '건너뜀'을 기록에 안 남김
             write_log(rec)
@@ -2083,6 +2136,45 @@ def cmd_run(name):
         lk.release()
 
 
+LOG_KEEP_D, LOG_SPLIT_D = 8, 9   # 본 파일에 두는 날 · 가장 옛 줄이 이만큼 묵으면 나눔(하루 한 번쯤만 달 파일을 고치게)
+
+
+def split_log(to, now):
+    """본 기록 파일에서 8일 넘은 줄을 달마다 한 파일(<본 파일 이름>/2026-12.jsonl)로 옮긴다(12/22 — 9.8MB를 매시 다시 올리던 것).
+    달 파일을 먼저 쓰고 본 파일을 줄인다. 이미 옮긴 줄은 다시 붙이지 않는다. 옛 기록까지 볼 때는 core/tools/runner_log.py."""
+    with open(to, encoding='utf-8') as f:
+        rows = f.read().splitlines()
+
+    def day(l):
+        try:
+            return str(json.loads(l)['start'])[:10]
+        except (ValueError, KeyError, TypeError):
+            return None   # 깨진 줄은 본 파일에 그대로
+    days = [day(l) for l in rows]
+    old = [d for d in days if d]
+    if not old or min(old) >= (now - dt.timedelta(days=LOG_SPLIT_D)).date().isoformat():
+        return 0
+    cut = (now - dt.timedelta(days=LOG_KEEP_D)).date().isoformat()
+    month, keep = {}, []
+    for l, d in zip(rows, days):
+        if d and d < cut:
+            month.setdefault(d[:7], []).append(l)
+        else:
+            keep.append(l)
+    box = os.path.splitext(to)[0]
+    os.makedirs(box, exist_ok=True)
+    for m, ls in month.items():
+        p = os.path.join(box, m + '.jsonl')
+        have = set(open(p, encoding='utf-8').read().splitlines()) if os.path.exists(p) else set()
+        with open(p, 'a', encoding='utf-8') as f:
+            f.writelines(l + '\n' for l in ls if l not in have)
+    tmp = to + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.writelines(l + '\n' for l in keep)
+    os.replace(tmp, to)
+    return sum(map(len, month.values()))
+
+
 def cmd_flush(to):
     """허브 작업 폴더(지금 폴더) 안의 to 파일에 아직 안 옮긴 기록을 덧붙인다."""
     d = root('state', 'log')
@@ -2094,13 +2186,12 @@ def cmd_flush(to):
         lines += rows[done.get(f, 0):]
         done[f] = len(rows)
     status = {}
-    for f in os.listdir(root('state')):
-        if f.startswith('state-') and f.endswith('.json'):
-            for k, v in (jload(root('state', f), {}) or {}).get('jobs', {}).items():
-                status[k] = {x: v.get(x) for x in ('last_status', 'last_ok', 'last_end', 'fail_streak', 'mem', 'mem_peak') if v.get(x) is not None}
+    jobs = load_jobs()[1]
+    for k, v in job_states(jobs).items():
+        status[k] = {x: v.get(x) for x in ('last_status', 'last_ok', 'last_end', 'fail_streak', 'mem', 'mem_peak') if v.get(x) is not None}
     # 비밀값은 '들어 있나'만(이름 → 참·거짓, 값·길이 없음) — 지휘 본부가 서버에 안 들어가고 빠진 이름을 안다(O-hq-액션서버)
     want = set(SECRET_NAMES)
-    for j in (load_jobs()[1].values()):
+    for j in jobs.values():
         if j.get('enabled', True) and j.get('where', 'server') != 'cloud':
             want.update(j.get('env', []))
             want.update(j.get('env_opt', []))
@@ -2118,6 +2209,9 @@ def cmd_flush(to):
     with open(to, 'a', encoding='utf-8') as f:
         for l in lines:
             f.write(l + '\n')
+    moved = split_log(to, now_kst())
+    if moved:
+        print(f'묵은 기록 {moved}줄은 달 파일로')
     jdump(done, root('state', 'flushed.json'))
     print(f'기록 {len(lines)}줄 옮김, 상태 {len(status)}개 작업')
 

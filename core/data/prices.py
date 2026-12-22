@@ -386,6 +386,54 @@ def toss_live(now=None, max_age_min=3):
     return out
 
 
+KR_CLOSE = (15, 30)
+KR_CLOSE_GRACE = 20    # 마감 뒤 분 — 무료 시세가 종가로 굳을 때까지
+
+
+def last_kr_close(now):
+    """마지막 국내 마감(+여유) 시각."""
+    closed = calendar().get('kr', {}).get('closed', {})
+    t = now.astimezone(KST).replace(hour=KR_CLOSE[0], minute=KR_CLOSE[1], second=0, microsecond=0) + dt.timedelta(minutes=KR_CLOSE_GRACE)
+    while t > now or t.weekday() >= 5 or t.date().isoformat() in closed:
+        t -= dt.timedelta(days=1)
+    return t
+
+
+def fx_open_hours(a, b):
+    """a~b 사이 환율·선물이 열린 시간(시간) — 뉴욕 금 17:00~일 18:00을 뺀다."""
+    if b <= a:
+        return 0.0
+    shut = dt.timedelta()
+    d = a.date() - dt.timedelta(days=3)
+    while d <= b.date():
+        if d.weekday() == 4:   # 뉴욕 금요일
+            def ny(day, h):
+                return (dt.datetime(day.year, day.month, day.day, h) - dt.timedelta(hours=_ny_offset(day))).replace(tzinfo=dt.timezone.utc)
+            x, y = ny(d, 17), ny(d + dt.timedelta(days=2), 18)
+            shut += max(dt.timedelta(), min(b, y) - max(a, x))
+        d += dt.timedelta(days=1)
+    return (b - a - shut).total_seconds() / 3600
+
+
+def pool_stale(sym, at, now, opened, max_age_min=10):
+    """풀 값(받은 시각 at)이 묵었나. 미국 장중이면 max_age_min, 닫혀 있으면 시장마다(12/22 — 전에는 미국 것만 봄):
+    미국 = 마지막 미국 마감 앞, 국내 = 마지막 국내 마감 앞, 환율·선물 = 주말 뺀 24시간, 코인 = 24시간."""
+    if at is None:
+        return True
+    if opened:
+        return (now - at).total_seconds() / 60 > max_age_min
+    m, s = market_of(sym), str(sym).upper()
+    if m == 'us':
+        return at < us_close_kst(last_us_session(now))
+    if m == 'kr':
+        return at < last_kr_close(now)
+    if s.endswith('-USD'):
+        return now - at > dt.timedelta(hours=24)
+    if m == '24h':
+        return fx_open_hours(at, now) > 24
+    return False   # 그 밖 나라는 휴장 달력이 없어 예전대로
+
+
 def get_quote(tickers, max_age_min=10, app=None, allow_fetch=True, now=None):
     """지금 가격. 장중이면 토스 웹소켓 live(3분 안)를 먼저, 그다음 풀 quote.json, 묵었거나 없으면 allow_fetch면 spark로 바로."""
     now = now or now_kst()
@@ -410,8 +458,7 @@ def get_quote(tickers, max_age_min=10, app=None, allow_fetch=True, now=None):
                       'age_min': lv[2], 'stale': False, 'src': 'toss-ws', 'open': opened}
             continue
         age = (now - at).total_seconds() / 60 if at else None
-        # 장이 닫혀 있으면 마지막 값이 곧 종가 — 마감 뒤에 받은 값이면 안 묵음
-        stale = v is None or age is None or (opened and age > max_age_min) or (not opened and at < us_close_kst(last_us_session(now)) and market_of(t) == 'us')
+        stale = v is None or pool_stale(t, at, now, opened, max_age_min)   # 장이 닫혀 있으면 마감 뒤에 받은 값은 안 묵음
         if v is not None and (not stale or not allow_fetch):
             out[t] = {'price': v[0], 'chg_pct': v[1], 'time': v[2], 'prev_close': v[3], 'volume': v[4] if len(v) > 4 else None,
                       'age_min': round(age, 1) if age is not None else None, 'stale': stale, 'src': 'pool', 'open': opened}

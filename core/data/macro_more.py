@@ -173,7 +173,8 @@ def breadth(hub):
     spx, ndx = _universe_spx(), _universe_ndx()
     uni_d = jload(os.path.join(HUB, 'chart', 'db', 'universe.json'), {}) or {}
     spx_flag = [x['t'].replace('.', '-') for x in uni_d.get('list', []) if x.get('t') and x.get('sp500')]   # 파일에는 S&P 500 표시가 있는 것만
-    save_members(hub, spx_flag, ndx, uni_d.get('asof'))
+    spx_now, spx_asof = spx_today(hub, spx_flag, uni_d.get('asof'))
+    save_members(hub, spx_now, ndx, spx_asof)
     bars, meta = _bars(list(dict.fromkeys(spx + ndx)), since)
     res = {}
     for name, uni in (('spx', spx), ('ndx', ndx)):
@@ -191,6 +192,50 @@ def breadth(hub):
         'by': 'core/data/macro_more.py breadth (O-hq-핵심매크로-보탬)'}, rows)
     return {'ok': n > 0, 'rows': n, 'spx': f"{res['spx']['have']}/{res['spx']['uni']}", 'ndx': f"{res['ndx']['have']}/{res['ndx']['uni']}",
             'stale': len(meta.get('stale', [])), 'missing': len(meta.get('missing', []))}
+
+
+SPX_CHANGES = 'https://stockmarketwatch.com/indices/sp500/changes'
+
+
+def parse_spx_changes(html):
+    """들어오고 나간 표 → [(시행일, 티커, 들어옴?)] 새것 먼저. 표 모양이 바뀌면 빈 목록."""
+    out = []
+    for r in re.findall(r'<tr>(.*?)</tr>', html, re.S):
+        c = [re.sub(r'<!--.*?-->|<[^>]+>', ' ', x).split() for x in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', r, re.S)]
+        if len(c) < 2 or len(c[0]) != 2 or c[0][1] not in ('Added', 'Removed') or not re.fullmatch(r'[A-Z][A-Z.\-]{0,6}', c[0][0]):
+            continue
+        try:
+            d = dt.datetime.strptime(' '.join(c[1]), '%b %d, %Y').date().isoformat()
+        except ValueError:
+            continue
+        out.append((d, c[0][0].replace('.', '-'), c[0][1] == 'Added'))
+    return out
+
+
+def spx_members(base, asof, changes, today):
+    """base(asof 날짜의 명단)에 그 뒤 시행된 변경을 얹음 → (명단, 확인한 날). 표가 asof까지 거슬러 닿지 않거나
+    결과가 500개 안팎이 아니면 base 그대로(날짜도 그대로)."""
+    if not changes or not asof or min(c[0] for c in changes) > asof:
+        return base, asof
+    names = set(base)
+    for d, t, add in sorted(changes, key=lambda c: c[0]):
+        if asof <= d <= today:   # 그날 것은 이미 들어 있을 수 있어 넣고 빼기를 되풀이해도 같은 집합으로
+            (names.add if add else names.discard)(t)
+    return (sorted(names), today) if 495 <= len(names) <= 510 else (base, asof)
+
+
+def spx_today(hub, flag, flag_asof):
+    """S&P 500 명단을 날마다(12/22 — 원천 chart/db/universe.json이 12/2에 멈춤). 지난 명단과 원천 가운데 새것에 변경 표를 얹는다."""
+    old = jload(os.path.join(hub, 'core', 'data', 'index_members.json'), {}) or {}
+    base, asof = flag, flag_asof or ''
+    if len(old.get('sp500') or []) >= 480 and str(old.get('sp500_asof') or '') > asof:
+        base, asof = old['sp500'], old['sp500_asof']
+    try:
+        ch = parse_spx_changes(get(SPX_CHANGES, tries=2, timeout=20, kind='stockmarketwatch').decode('utf-8', 'replace'))
+    except Exception:  # noqa: BLE001
+        ch = []
+    us = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=5)).date().isoformat()
+    return spx_members(base, asof, ch, us)
 
 
 def save_members(hub, spx, ndx, spx_asof):
