@@ -37,8 +37,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 PX = os.path.join(HUB, 'stock', 'data', 'px')
 RULES_V = 1
-SCORE_V = 2    # 채점 판(규칙 아님) 2 = 10거래일 쉼을 등록 규칙과 같게 · 정답은 반올림 전 값 · 닿은 날 기준 월 · 분할 맞춤(12/22, 첫 채점 전)
-SPLITS = [x for k in (1.25, 1.5, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 50) for x in (k, 1 / k)]
+SCORE_V = 3    # 채점 판(규칙 아님) 3 = 빠진 날의 닿음까지 이어 쉼을 한 번만 적용(12/22 가2) · 2 = 10거래일 쉼을 등록 규칙과 같게 · 정답은 반올림 전 값 · 닿은 날 기준 월 · 분할 맞춤(12/22, 첫 채점 전)
+SPLITS = [x for k in (1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 50) for x in (k, 1 / k)]
 KINDS = ['스윙저점', 'ATR1', 'ATR1.5', 'ATR2', '50일선', '200일선', '돌파20', '돌파50']
 COOL, H = 10, (5, 10, 20, 120)   # 120일은 12/20 B 실행기 더함(채점 칸만 — 트리거·p 규칙 그대로라 RULES_V 1 유지)
 SHRINK = 50
@@ -321,39 +321,23 @@ def arm(D, day=None, force=False):
     return p, len(out)
 
 
-def eff_level(r, c):
-    """등록 level을 지금 시세 단위로 → (아래, 위, 분할 비율 또는 None, 못 쓰는 까닭 또는 None). 참 level은 [아래, 위] 안에 있음.
-    새 줄은 level_raw라 폭이 없고(분할이면 시세 반올림만큼), 옛 줄은 소수 둘째 자리로 줄인 level·dist%가 함께 허락하는 폭.
+def eff_level(r, c, y):
+    """등록 level을 지금 시세 단위로 → (level, 분할 비율 또는 None, 보류 까닭 또는 None).
+    분할이 아닌 종가 변화(자료 정정)·어림 오차 안에서 갈리는 옛 줄·숫자가 아닌 값은 보류.
     시세 c는 분할만 과거로 고쳐지고 배당은 따로(dv)라, 등록일 종가가 달라지는 길은 분할과 자료 정정뿐."""
-    good = lambda x: isinstance(x, (int, float, np.floating)) and np.isfinite(x) and x > 0   # noqa: E731
     old = r.get('close') is None
-    lv = r['level'] if old else r.get('level_raw', r['level'])
-    if not good(c) or not good(lv) or not (good(r['close']) if not old else np.isfinite(r['dist%']) and r['dist%'] > -100):
-        return None, None, None, '값 없음'
-    c0 = lv / (1 + r['dist%'] / 100) if old else r['close']   # 종가를 안 적던 옛 줄은 거꾸로 어림(오차 0.04% 안)
-    ratio = c / c0
-    x = 1.0
+    c0 = r['level'] / (1 + r['dist%'] / 100) if old else r['close']   # 종가를 안 적던 옛 줄은 거꾸로 어림(오차 0.04% 안)
+    lv = r.get('level_raw', r['level'])
+    if not all(np.isfinite(x) and x > 0 for x in (c, c0, lv, y)):
+        return None, None, '숫자가 아닌 값'
+    ratio, adj = c / c0, None
     if abs(ratio - 1) > 0.002:
-        x = min(SPLITS, key=lambda k: abs(ratio / k - 1))
-        if abs(ratio / x - 1) > 0.005:
-            return None, None, None, f'분할 목록에 없는 종가 변화 {ratio:.4f}배(자료 정정이거나 드문 분할)'
-    if not old:
-        if x == 1.0:
-            return lv, lv, None, None
-        return lv * min(ratio, x), lv * max(ratio, x), round(ratio, 6), None
-    # 옛 줄: level은 ±0.005(분할 앞 단위), dist%는 ±0.005%p로 줄여 적힘. 분할 뒤 c는 넷째 자리 반올림이 있어 그만큼 넓힘
-    pad = 1e-9 + (0.0 if x == 1.0 else 0.00005 / c)
-    lo = max((lv - 0.005) * x, c * (1 + (r['dist%'] - 0.005) / 100)) * (1 - pad)
-    hi = min((lv + 0.005) * x, c * (1 + (r['dist%'] + 0.005) / 100)) * (1 + pad)
-    if lo > hi:
-        return None, None, None, '등록 level과 지금 종가가 안 맞음(자료 정정)'
-    return lo, hi, None if x == 1.0 else round(ratio, 6), None
-
-
-def reached(side, y, lo, hi):
-    """닿았나 — True·False, 참 level이 폭 안 어디냐에 따라 갈리면 None."""
-    a, b = (y <= lo, y <= hi) if side == '내려와 닿음' else (y > hi, y > lo)
-    return bool(a) if a == b else None
+        if not any(abs(ratio / x - 1) <= 0.005 for x in SPLITS):
+            return None, None, f'분할 목록에 없는 종가 변화 {ratio:.4f}배(자료 정정이거나 드문 분할 — 사람이 봄)'
+        lv, adj = lv * ratio, round(ratio, 6)
+        if old and abs(y / lv - 1) < 0.0005:
+            return None, None, '분할 어림 오차 안에서 갈림'
+    return lv, adj, None
 
 
 def score(D):
@@ -365,39 +349,34 @@ def score(D):
             r = json.loads(ln)
             if not r.get('late') and r['date'] in idx:   # late = 결과가 나온 뒤 등록된 것 — 사전 등록이 아니라 채점하지 않음
                 rows.append(r)
-    days = {r['date'] for r in rows}
-    # 쉼은 한 번만: 등록부가 있는 날은 등록부로, 없는 날(첫 등록 앞·빠진 날·late 날)은 쉼을 적용하기 전 닿음(touches)으로 닿음을 정하고
-    # 둘을 한 줄로 이어 여기서만 쉼을 적용한다(12/22 가2 5번 — 전엔 이미 쉼을 적용한 events()를 섞어 빠진 날의 닿음을 놓침)
-    walk = [(idx[r['date']], 1, r) for r in rows] + [(r['i'], 0, r) for r in touches(D) if r['date'] not in days]
+    # 쉼은 한 번만: 등록부에 그 종목이 없는 날(첫 등록 앞·빠진 날·late 날·뒤늦게 든 종목)은 쉼을 적용하기 전 닿음(touches)으로 채워
+    # 한 줄로 잇고 여기서만 쉼을 적용한다(12/22 가2 5번 — 전엔 이미 쉼을 적용한 events()를 섞어 빠진 날의 닿음을 놓침)
+    have = {(r['date'], r['sym']) for r in rows}
+    raw = touches(D)
+    again = {(r['date'], r['sym'], r['kind']) for r in raw}
+    walk = [(idx[r['date']], 1, r) for r in rows] + [(r['i'], 0, r) for r in raw if (r['date'], r['sym']) not in have]
     walk.sort(key=lambda x: x[:2])
-    # last[key] = 마지막으로 받은 닿음의 날일 수 있는 값들. 보류가 없으면 늘 하나, 닿았는지 모르는 줄이 끼면 둘 이상 —
-    # 어느 쪽이냐에 따라 받을지 쉴지 갈리는 뒤 닿음도 보류한다(보류를 '안 닿음'으로 치지 않음)
     res, last, cooled, held = [], {}, 0, []
     for i, mine, r in walk:
         key, e = (r['sym'], r['kind']), i + 1
         a = D.px.get(r['sym'])
         if a is None or e >= D.N:
             continue
-        y, why, adj, hit = a[e], None, None, True
+        y, why, adj = a[e], None, None
         if mine:
-            lo, hi, adj, why = eff_level(r, a[i])
-            if not why and not (np.isfinite(y) and y > 0):
-                why = '닿은 날 종가 없음'
-            hit = None if why else reached(r['side'], y, lo, hi)
-            if hit is None and not why:
-                why = '반올림 오차 안에서 갈림'
-        if hit is False:
+            lv, adj, why = eff_level(r, a[i], y)
+            if why:   # 채점하지 않되, 규칙으로 다시 재서 닿음이면 쉼은 건다(안 닿은 것으로 치면 뒤 닿음을 틀리게 받음)
+                hit = (r['date'], *key) in again
+                held.append({'sym': r['sym'], 'kind': r['kind'], 'date': r['date'], '까닭': why, '쉼만 이음': hit})
+            else:
+                hit = y <= lv if r['side'] == '내려와 닿음' else y > lv
+            if not hit:
+                continue
+        if e - last.get(key, -999) < COOL:   # events()와 같은 비교 — 닿은 날부터 10번째 거래일에 다시 받음
+            cooled += bool(mine and not why)
             continue
-        was = last.get(key, {-999})
-        free = {x for x in was if e - x >= COOL}   # events()와 같은 비교 — 닿은 날부터 10번째 거래일에 다시 받음
-        if not free:   # 닿았든 아니든 쉼 안
-            cooled += bool(mine and hit)
-            continue
-        last[key] = (was - free) | {e} | (free if hit is None else set())
-        if not mine:
-            continue
-        if hit is None or free != was:
-            held.append({'sym': r['sym'], 'kind': r['kind'], 'date': r['date'], '까닭': why or '앞선 보류 때문에 쉼인지 모름'})
+        last[key] = e
+        if not mine or why:
             continue
         s = dict(r, fill=round(float(y), 4), touch=D.dates[e].isoformat(), score_v=SCORE_V)
         if adj:
@@ -420,7 +399,7 @@ def score(D):
     by = {}
     for s in done:
         by.setdefault(s['touch'][:7], []).append(s)
-    curve = {'rules_v': RULES_V, 'score_v': SCORE_V, '월 기준': '닿은 날', '쉼으로 뺀 닿음': cooled, '보류': len(held), '보류 줄': held[-100:], 'made': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'),
+    curve = {'rules_v': RULES_V, 'score_v': SCORE_V, '월 기준': '닿은 날', '쉼으로 뺀 닿음': cooled, '보류': len(held), '보류 뒤 쉼만 이음': sum(x['쉼만 이음'] for x in held), '보류 줄': held[-100:], 'made': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'),
              'months': [{'월': m, '건수': len(c), '브라이어': round(float(np.mean([x['brier10'] for x in c])), 4),
                          '맞은 비율%': round(float(np.mean([x['y10'] for x in c])) * 100, 1)} for m, c in sorted(by.items())],
              'touched': len(res), 'scored10': len(done)}

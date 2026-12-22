@@ -59,16 +59,13 @@ try:
     print('통과 강제 등록 이름')
     # 분할(4:1)·자료 정정(3%)·옛 줄(종가 칸 없음)·숫자 아닌 값
     r = {'level': 95.0, 'level_raw': 95.004, 'close': 100.0, 'dist%': -5.0}
-    lo, hi, adj, why = S.eff_level(r, 25.0); assert abs(lo - 95.004 / 4) < 1e-9 and lo == hi and adj == 0.25 and not why
-    assert S.eff_level(r, 100.0) == (95.004, 95.004, None, None) and '1.0300배' in S.eff_level(r, 103.0)[3]
-    assert all(S.eff_level(r, x)[3] == '값 없음' for x in (float('nan'), 0.0, None)) and S.eff_level({**r, 'close': float('nan')}, 100.0)[3] == '값 없음'
+    lv, adj, why = S.eff_level(r, 25.0, 24.0); assert abs(lv - 95.004 / 4) < 1e-9 and adj == 0.25 and not why
+    assert S.eff_level(r, 100.0, 94.0) == (95.004, None, None) and '1.0300배' in S.eff_level(r, 103.0, 94.0)[2] and '0.8000배' in S.eff_level(r, 80.0, 76.0)[2]
+    nan = float('nan')
+    assert all(S.eff_level(*x)[2] == '숫자가 아닌 값' for x in ((r, nan, 94.0), (r, 0.0, 94.0), (r, 100.0, nan), ({**r, 'close': nan}, 100.0, 94.0), ({**r, 'level_raw': nan}, 100.0, 94.0)))
     old = {'level': 95.0, 'dist%': -5.0}
-    lo, hi, adj, why = S.eff_level(old, 100.0); assert 94.99 < lo < 95.0 < hi < 95.01 and adj is None and not why
-    lo, hi, adj, why = S.eff_level(old, 25.0); assert lo < 23.75 < hi and adj == 0.25
-    x = [S.eff_level({'level': 10.0, 'dist%': round((v / 10.5 - 1) * 100, 2)}, 10.5) for v in (9.9999, 10.0001)]
-    assert x[0] == x[1] and S.reached('내려와 닿음', 10.0, *x[0][:2]) is None, '저장값이 같은데 도달이 갈리는 옛 줄은 보류'
-    assert S.reached('내려와 닿음', 9.9, *x[0][:2]) is True and S.reached('위로 넘음', 9.9, *x[0][:2]) is False
-    print('통과 분할·정정·반올림 경계')
+    assert S.eff_level(old, 100.0, 94.0) == (95.0, None, None) and abs(S.eff_level(old, 25.0, 23.0)[0] - 23.75) < 1e-9 and S.eff_level(old, 25.0, 23.75)[0] is None
+    print('통과 분할·정정·숫자 아닌 값')
 
     # 가짜 종목 하나로 쉼 사슬: 1·6·11일째에 닿는 자료
     class F:
@@ -93,8 +90,9 @@ try:
         return [ix[r['date']] for r in rows(os.path.join(tmp, 'scores.jsonl'))], [ix[r['date']] for r in c['보류 줄']]
     assert play({0: '닿음', 5: '닿음', 10: '닿음'}) == ([0, 10], [])
     assert play({0: '안 닿음', 10: '닿음'}) == ([], []), '1일은 등록부상 안 닿음 → 등록부 없는 6일이 받고 11일은 쉼'
-    assert play({0: '모름', 5: '닿음', 10: '닿음', 20: '닿음'}) == ([20], [0, 5, 10]), '첫 닿음을 모르면 10일 안 뒤 닿음도 보류, 사슬이 끝나면 다시 받음'
-    assert play({0: '닿음', 5: '모름', 10: '닿음'}) == ([0, 10], []), '쉼 안의 모르는 줄은 영향 없음'
+    assert play({0: '모름', 5: '닿음', 10: '닿음', 20: '닿음'}) == ([10, 20], [0]), '모르는 줄은 채점 안 하고, 다시 재서 닿음이면 쉼만 이음'
+    assert play({0: '안 닿음', 3: '모름', 5: '닿음', 10: '닿음'}) == ([5], [3]), '다시 재서 안 닿은 보류 줄은 쉼에 영향 없음'
+    assert play({0: '닿음', 5: '모름', 10: '닿음'}) == ([0, 10], [5]), '쉼 안의 모르는 줄은 영향 없음'
     print('통과 쉼 사슬·보류')
 finally:
     shutil.rmtree(tmp)
