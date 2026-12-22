@@ -186,6 +186,11 @@ def run(L, hub, dry=False, weekly=False, t=None):
                 rules_of[(p.get('direction') or p.get('title'), h.get('ticker'))] = h['break_rule']
     hits, p4v2 = [], []
     us_days = sorted(series(hub, 'SPY'))
+    seen2_p = os.path.join(L, 'wealth', 'ports', 'shadow', 'p4_v2_seen.json')   # 다2 — 그림자 중복 방지는 공식 seen.json과 다른 파일
+    seen2 = B.load(seen2_p, {}) or {}
+    moved = [k_ for k_ in seen if k_.startswith('v2|')]   # 12/22 한때 공식 seen.json에 섞여 들어간 그림자 키를 옮김
+    for k_ in moved:
+        seen2.setdefault(k_[3:], seen.pop(k_))
     for mp in mps:
         kind = mp['direction']
         fill = str(mp.get('fill_at') or j.get('at') or '')
@@ -219,12 +224,19 @@ def run(L, hub, dry=False, weekly=False, t=None):
                 trig.append(('P9', f"{tk}: {'교체 우선 — ' if k >= 2 else ''}{BR.say(res)}"))
         for c in PC.shock_checks(hub, mp.get('holdings') or [], C):
             trig.append((c['code'], c['why']))
-        v1, v2 = earnings_hits(hub, set(tick), us_today), earnings_hits_v2(hub, set(tick), us_today, us_days)
+        v1 = earnings_hits(hub, set(tick), us_today)
+        try:
+            v2 = earnings_hits_v2(hub, set(tick), us_today, us_days)
+        except Exception as e:  # noqa: BLE001 — 그림자 계산이 깨져도 공식 방아쇠는 그대로(v2가 공식이 되면 그대로 올림)
+            if P4_RULE != 'v1':
+                raise
+            print(f'P4 v2 비교 실패(공식은 그대로): {type(e).__name__}', file=sys.stderr)
+            v2 = []
         for tk in v1 if P4_RULE == 'v1' else [t_ for t_, _ in v2]:
             trig.append(('P4', f'{tk}: 실적 발표 다음 날'))
         for tk, ed in v2:   # 그림자 — 발표마다 한 번
-            if f'v2|{kind}|{tk}|{ed}' not in seen:
-                seen[f'v2|{kind}|{tk}|{ed}'] = today.isoformat()
+            if f'{kind}|{tk}|{ed}' not in seen2:
+                seen2[f'{kind}|{tk}|{ed}'] = today.isoformat()
                 p4v2.append({'at': B.stamp(t), 'us_day': us_today.isoformat(), 'port': kind, 'ticker': tk, 'earn': ed, 'v1': tk in v1})
         if kind != '노후' and any(a in TECH_AXES for a in touched):
             trig.append(('P5', '논리 카드 닿음: ' + ', '.join(a for a in touched if a in TECH_AXES)))
@@ -244,14 +256,22 @@ def run(L, hub, dry=False, weekly=False, t=None):
         seen['_regime'] = reg
     if not dry and C.Y:
         B.write(snap_p, C.snap, mode=0o644)
-    if p4v2 and not dry:
-        sp = os.path.join(L, 'wealth', 'ports', 'shadow', 'p4_v2.jsonl')
-        os.makedirs(os.path.dirname(sp), exist_ok=True)
-        with open(sp, 'a', encoding='utf-8') as f:
-            f.writelines(json.dumps(r, ensure_ascii=False) + '\n' for r in p4v2)
+    def _shadow_out():   # 공식 상태(seen.json)·요청·안건을 다 쓴 뒤에, 깨져도 공식 실행은 끝까지
+        if dry or not (p4v2 or moved):
+            return
+        try:
+            sp = os.path.join(L, 'wealth', 'ports', 'shadow', 'p4_v2.jsonl')
+            os.makedirs(os.path.dirname(sp), exist_ok=True)
+            if p4v2:
+                with open(sp, 'a', encoding='utf-8') as f:
+                    f.writelines(json.dumps(r, ensure_ascii=False) + '\n' for r in p4v2)
+            B.write(seen2_p, seen2, mode=0o644)
+        except Exception as e:  # noqa: BLE001
+            print(f'P4 v2 비교 기록 못 씀(공식은 그대로): {type(e).__name__}', file=sys.stderr)
     if not hits:
         if not dry:
             B.write(seen_p, seen, mode=0o644)
+        _shadow_out()
         print('포트 방아쇠 0'); return 0
     rid = B.opaque_id()
     rel = f'wealth/ports/req/{rid}.json'
@@ -273,6 +293,7 @@ def run(L, hub, dry=False, weekly=False, t=None):
         print('포트', len(hits), '· 방아쇠', n, '→ 임시 협의체(마감 3시간)')
     else:
         print('포트', len(hits), '· 방아쇠', n, f'→ {key} 안건에 쌓음')
+    _shadow_out()
     return 0
 
 
