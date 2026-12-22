@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T08:28:05+09:00",
+ "updated": "2026-12-23T08:28:49+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261222-1032-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-22T14:11:57+09:00",
-   "not_before": "2026-12-22T14:16:57+09:00",
-   "note": "5분 간격"
-  },
   "core/b/inbox/20261222-1418-오퍼스5.6-반영뒤-화면확인.md": {
    "app": "b",
    "status": "fired",
@@ -510,6 +503,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-23T08:28:05+09:00",
+   "not_before": "2026-12-23T08:30:05+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261223-0822-b-디자인연구-J1.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:28:49+09:00",
    "not_before": "2026-12-23T08:30:05+09:00",
    "note": "2분 간격"
   }
