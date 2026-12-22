@@ -16,7 +16,10 @@ def rows(p):
 def cards():
     out = []
     for p in sorted(glob.glob(os.path.join(H, 'elements', '*', 'card.json'))):
-        c = json.load(open(p, encoding='utf-8'))
+        try:
+            c = json.load(open(p, encoding='utf-8'))
+        except (OSError, ValueError):  # 다른 자리가 쓰는 중인 카드는 건너뛴다
+            continue
         c['dir'] = os.path.relpath(os.path.dirname(p), H)
         out.append(c)
     return out
