@@ -642,7 +642,7 @@ def _commit_beats(nowt):
         if len(f) < 2:
             continue
         subj, t = f[1].strip(), datetime.fromtimestamp(int(f[0]), KST)
-        m = re.match(r'^선점 풀기:\s*(b-[\w가-힣-]+)', subj)
+        m = re.match(r'^선점 풀기:\s*(b-[\w.가-힣-]+)', subj)
         if m:
             _BJOBS.setdefault(m.group(1), {'t': t})['done'] = True
             continue
@@ -653,7 +653,7 @@ def _commit_beats(nowt):
                     v['done'] = True
             _BDONE.add(m.group(1))
             continue
-        m = re.match(r'^선점:\s*(b-[\w가-힣-]+)\s*\(B 실행기', subj)
+        m = re.match(r'^선점:\s*(b-[\w.가-힣-]+)\s*\(B 실행기', subj)
         if m:
             v = _BJOBS.setdefault(m.group(1), {'t': t})
             v['t'] = max(v['t'], t)
