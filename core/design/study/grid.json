@@ -23,7 +23,9 @@
    "a4-hairline-front",
    "a5-strike-undo",
    "c4-next-stop-map",
-   "c1-room-dots"
+   "c1-room-dots",
+   "d2-six-unit-front",
+   "d1-number-rail"
   ],
   "never": "줄마다 상자와 그림자를 씌우지 않는다. 한 화면에 들어가는 줄이 절반으로 준다"
  },
@@ -54,7 +56,8 @@
   "first": "a2-verdict-title",
   "also": [
    "a3-period-strip",
-   "a1-answer-row"
+   "a1-answer-row",
+   "b6-decision-sheet"
   ],
   "never": "틀릴 조건 없이 숫자만 크게 두지 않는다. 정하려면 기준이 있어야 한다"
  },
@@ -65,7 +68,9 @@
    "a3-bar-rows",
    "b3-bridge-with-units",
    "b3-worry-number-meaning",
-   "c3-door-flip"
+   "c3-door-flip",
+   "d2-same-scale-crowd",
+   "d4-true-size-text"
   ],
   "never": "후보마다 따로 떨어진 상자에 넣지 않는다. 함께 쓰는 자가 없어 숫자를 하나씩 읽어야 한다"
  },
@@ -73,7 +78,9 @@
   "first": "a3-period-strip",
   "also": [
    "a3-side-bell",
-   "a2-direct-label"
+   "a2-direct-label",
+   "b3-forecast-wedge",
+   "a6-breakeven-handle"
   ],
   "never": "기간 단추에 이름만 적지 않는다. 열 번 눌러야 아는 것을 안 누르고 알게 한다"
  },
@@ -88,7 +95,8 @@
   "first": "a3-side-bell",
   "also": [
    "a5-ghost-paths",
-   "b3-forecast-wedge"
+   "b3-forecast-wedge",
+   "a6-breakeven-handle"
   ],
   "never": "계속 오르기만 하는 값에 분포를 붙이지 않는다. 지금이 늘 맨 끝이라 뜻이 없다"
  },
@@ -97,14 +105,20 @@
   "also": [
    "a5-strike-undo",
    "a1-date-ledger",
-   "c4-pick-friend-gate"
+   "c4-pick-friend-gate",
+   "d1-number-rail",
+   "d2-six-unit-front",
+   "b6-decision-sheet",
+   "b3-title-beside-ledger"
   ],
   "never": "되돌릴 수 있는 일에 확인 창을 띄우지 않는다. 누름이 한 번씩 늘어난다"
  },
  "decide×text": {
   "first": "a4-specimen-rows",
   "also": [
-   "a2-verdict-title"
+   "a2-verdict-title",
+   "b6-both-sides",
+   "b6-evidence-tag"
   ],
   "never": "모양을 고르는 일을 표로 보여 주지 않는다. 차이는 숫자가 아니라 눈에 있다"
  },
@@ -113,26 +127,31 @@
   "also": [
    "a5-daylight-ruler",
    "a4-sleep-columns",
-   "a1-now-on-curve"
+   "a1-now-on-curve",
+   "d2-dots-down-the-day"
   ],
   "never": "선을 여덟 넘게 한꺼번에 켜 두지 않는다. 색을 가려낼 수 없다"
  },
  "explore×range": {
   "first": "a5-ghost-paths",
   "also": [
-   "a3-side-bell"
+   "a3-side-bell",
+   "a6-breakeven-handle"
   ],
   "never": "뒤에 까는 곡선을 스무 개 넘기지 않는다. 회색 덩어리가 된다"
  },
  "explore×part": {
   "first": "a3-heat-map",
-  "also": [],
+  "also": [
+   "b5-zoom-wedge"
+  ],
   "never": "칸의 크기를 모두 같게 만들지 않는다. 넓이가 값이라는 것이 이 그림을 쓰는 까닭이다"
  },
  "explore×relation": {
   "first": "a5-moon-words",
   "also": [
-   "a5-ghost-paths"
+   "a5-ghost-paths",
+   "b5-grow-one-map"
   ],
   "never": "슬라이더를 그림 아래에 따로 달지 않는다. 그림을 직접 끌 수 있으면 그쪽이 먼저다"
  },
@@ -141,7 +160,9 @@
   "also": [
    "c2-three-tone",
    "c2-white-mask",
-   "c2-shadow-cast"
+   "c2-shadow-cast",
+   "d4-hunt-ledger",
+   "d1-strap-art"
   ],
   "never": "격자를 두 번 깨거나 빈칸을 채우지 않는다. 깬 것이 보이지 않게 된다"
  },
@@ -149,7 +170,9 @@
   "first": "a4-syllable-spine",
   "also": [
    "c2-white-mask",
-   "c2-depth-ladder"
+   "c2-depth-ladder",
+   "d3-route-letters",
+   "a6-my-stop"
   ],
   "never": "갈래 수와 글자 수가 다른데 억지로 맞추지 않는다. 뜻이 비틀린다"
  },
@@ -159,7 +182,11 @@
    "a2-verdict-title",
    "b1-margin-notes",
    "b1-equals-chain",
-   "b5-sentence-anatomy"
+   "b5-sentence-anatomy",
+   "d3-half-half",
+   "d2-text-hugs-letter",
+   "d2-ground-line-spread",
+   "a6-claim-evidence"
   ],
   "never": "기사마다 둥근 상자에 넣지 않는다. 읽는 흐름이 상자마다 끊긴다"
  },
@@ -168,7 +195,8 @@
   "also": [
    "a4-sleep-columns",
    "b1-equals-chain",
-   "b3-bars-on-table"
+   "b3-bars-on-table",
+   "d2-dots-down-the-day"
   ],
   "never": "범례를 그림 밖에 두지 않는다. 혼자 읽는 사람은 물어볼 데가 없다"
  },
@@ -186,7 +214,8 @@
    "a2-one-meaning-color",
    "a2-axis-ledger",
    "b3-bridge-with-units",
-   "b2-ledger-arrows"
+   "b2-ledger-arrows",
+   "a6-source-hatch"
   ],
   "never": "모든 막대에 색과 값 이름표를 달지 않는다. 바뀐 것만 색을 준다"
  },
@@ -203,7 +232,9 @@
  "report×process": {
   "first": "a3-profit-bridge",
   "also": [
-   "a1-twotone-rule"
+   "a1-twotone-rule",
+   "b3-standing-agenda",
+   "a6-source-hatch"
   ],
   "never": "단계가 열을 넘는 계단을 그리지 않는다. 어디서 크게 깎였는지가 안 보인다"
  },
@@ -211,7 +242,8 @@
   "first": "a3-profit-bridge",
   "also": [
    "a2-share-band",
-   "b3-bridge-with-units"
+   "b3-bridge-with-units",
+   "a6-source-hatch"
   ],
   "never": "합이 100이 아닌 값을 띠로 붙이지 않는다. 너비가 거짓말을 한다"
  },
@@ -224,7 +256,10 @@
    "b5-zoom-wedge",
    "b3-standing-agenda",
    "c4-gaze-lesson",
-   "c3-kind-jump"
+   "c3-kind-jump",
+   "d4-do-column",
+   "d4-cut-comic",
+   "d2-ground-line-spread"
   ],
   "never": "만져야만 결론이 나오게 하지 않는다. 첫 장에 이미 결과 하나가 있어야 한다"
  },
@@ -241,7 +276,8 @@
  "teach×range": {
   "first": "a5-bet-again",
   "also": [
-   "a5-ghost-paths"
+   "a5-ghost-paths",
+   "b6-evidence-tag"
   ],
   "never": "결과를 꾸미거나 '아깝다' 같은 말을 넣지 않는다. 도박 기계가 된다"
  },
@@ -267,7 +303,9 @@
   "also": [
    "a1-twotone-rule",
    "a2-axis-ledger",
-   "b3-worry-number-meaning"
+   "b3-worry-number-meaning",
+   "d2-same-scale-crowd",
+   "a6-height-is-hundred"
   ],
   "never": "지금과 뒤를 다른 화면에 두지 않는다. 한 자 위에 두 점으로 놓는다"
  },
@@ -282,7 +320,8 @@
  "persuade×list": {
   "first": "a4-syllable-spine",
   "also": [
-   "a1-twotone-rule"
+   "a1-twotone-rule",
+   "b3-worry-number-meaning"
   ],
   "never": "근거를 셋으로 맞추지 않는다. 있는 만큼만 쓴다"
  },
@@ -290,13 +329,21 @@
   "first": "a4-solid-hangul",
   "also": [
    "a4-cover-the-title",
-   "a2-share-band"
+   "a2-share-band",
+   "d2-headline-in-the-gap",
+   "d1-pedestal",
+   "d1-frame-ghost",
+   "b6-size-is-value",
+   "b1-two-numbers",
+   "a6-height-is-hundred"
   ],
   "never": "네 글자가 넘는 낱말을 도형으로 메우지 않는다. 멀리서 못 읽는다"
  },
  "stage×part": {
   "first": "a2-share-band",
-  "also": [],
+  "also": [
+   "b6-hundred-coins"
+  ],
   "never": "가장 작은 몫이 4% 아래인 띠를 무대에 올리지 않는다. 숫자가 들어가지 않는다"
  },
  "stage×image": {
@@ -308,7 +355,12 @@
    "c1-back-to-goal",
    "c1-letter-prop",
    "c1-one-face",
-   "c4-title-is-puzzle"
+   "c4-title-is-puzzle",
+   "d1-pedestal",
+   "d1-strap-art",
+   "d1-frame-ghost",
+   "d4-gaze-cover",
+   "d3-corner-title"
   ],
   "never": "처음 보는 이름을 절반 가리지 않는다. 받침 자리까지만 가린다"
  },
@@ -334,7 +386,8 @@
    "c1-room-dots",
    "c3-merge-pop",
    "c3-goose-strings",
-   "c1-scatter-props"
+   "c1-scatter-props",
+   "d4-back-to-page"
   ],
   "never": "타일에 색을 넣거나 재질을 섞지 않는다. 한 물건으로 보이던 것이 깨진다"
  },
@@ -358,7 +411,9 @@
   "first": "b4-two-voices",
   "also": [
    "b5-same-ruler",
-   "b4-growing-axis"
+   "b4-growing-axis",
+   "a6-height-is-hundred",
+   "a2-one-meaning-color"
   ],
   "never": "셋 이상을 한 장에 맞세우지 않는다. 맞수는 둘일 때만 맞수로 보인다"
  },
@@ -366,7 +421,13 @@
   "first": "b2-one-sentence",
   "also": [
    "b4-calm-turn",
-   "b4-paper-above"
+   "b4-paper-above",
+   "d3-quote-fill",
+   "d3-image-between",
+   "d3-trace-over",
+   "a4-solid-hangul",
+   "a4-specimen-rows",
+   "a4-cover-the-title"
   ],
   "never": "문장을 글머리표로 쪼개 얹지 않는다. 보잉 장은 들여쓰기 여섯 단계에 가장 무거운 사실이 묻혔다"
  },
@@ -380,74 +441,108 @@
  "persuade×text": {
   "first": "b4-calm-turn",
   "also": [
-   "b2-one-sentence"
+   "b2-one-sentence",
+   "d3-quote-fill",
+   "d3-first-word",
+   "a2-verdict-title",
+   "a1-twotone-rule"
   ],
   "never": "뒤집는 장에 색과 크기까지 바꾸지 않는다. 색은 그다음 장에(넷플릭스 25~27쪽)"
  },
  "persuade×place": {
   "first": "b4-reach-map",
-  "also": [],
+  "also": [
+   "a6-my-stop",
+   "a4-syllable-spine"
+  ],
   "never": "닿는 범위를 셈하지 않고 그럴듯한 얼룩을 그리지 않는다"
  },
  "decide×place": {
   "first": "b4-reach-map",
-  "also": [],
+  "also": [
+   "a6-my-stop",
+   "a5-drag-tray"
+  ],
   "never": "두 안을 넘게 겹치지 않는다"
  },
  "report×list": {
   "first": "b3-title-beside-ledger",
   "also": [
    "b2-ledger-arrows",
-   "b3-standing-agenda"
+   "b3-standing-agenda",
+   "a1-date-ledger",
+   "a4-hairline-front"
   ],
   "never": "색 칠한 줄을 셋 넘게 두지 않는다. 글자를 14pt 아래로 내리지 말고 줄을 뺀다"
  },
  "report×rank": {
   "first": "b3-banded-rank",
-  "also": [],
+  "also": [
+   "a3-twelve-grid",
+   "a2-axis-ledger"
+  ],
   "never": "묶음을 막대 색으로 칠하지 않는다. 뒤의 띠로 칠한다(BOND 69쪽)"
  },
  "read×list": {
   "first": "b3-title-beside-ledger",
   "also": [
-   "b3-standing-agenda"
+   "b3-standing-agenda",
+   "a4-hairline-front",
+   "a1-date-ledger",
+   "a6-claim-evidence"
   ],
   "never": "30쪽이 넘는데 차례를 한 번만 보여 주지 않는다"
  },
  "read×rank": {
   "first": "b3-banded-rank",
-  "also": [],
+  "also": [
+   "a2-axis-ledger"
+  ],
   "never": "자기가 나눈 묶음을 조사 기관이 나눈 것처럼 두지 않는다"
  },
  "teach×compare": {
   "first": "b5-same-ruler",
   "also": [
-   "c2-gray-lens"
+   "c2-gray-lens",
+   "d4-true-size-text",
+   "d2-same-scale-crowd",
+   "a2-one-meaning-color",
+   "a2-axis-ledger"
   ],
   "never": "장마다 축을 자동으로 맞추지 않는다. 크기 차이가 사라진다"
  },
  "teach×part": {
   "first": "b5-zoom-wedge",
-  "also": [],
+  "also": [
+   "a2-share-band",
+   "a3-profit-bridge"
+  ],
   "never": "전체를 지우고 부분만 크게 보이지 않는다"
  },
  "teach×text": {
   "first": "b5-sentence-anatomy",
   "also": [
    "b5-try-first",
-   "b2-one-sentence"
+   "b2-one-sentence",
+   "a6-claim-evidence",
+   "a4-sleep-columns"
   ],
   "never": "답을 보여 준 뒤 묻지 않는다. 원어를 괄호로 달지 않는다"
  },
  "teach×one": {
   "first": "b5-try-first",
-  "also": [],
+  "also": [
+   "a6-height-is-hundred",
+   "a3-profit-bridge"
+  ],
   "never": "혼자 읽는 자료에는 쓰지 않는다. 시킬 사람이 없다"
  },
  "stage×process": {
   "first": "c4-title-is-puzzle",
   "also": [
-   "c1-back-to-goal"
+   "c1-back-to-goal",
+   "b5-grow-one-map",
+   "a3-profit-bridge"
   ],
   "never": "놀기 전에 설명 창 여러 장. 오목은 돌을 놓기까지 다섯 번 눌러야 했다(omok-p3-b)"
  },
@@ -456,7 +551,11 @@
   "also": [
    "c2-white-mask",
    "c2-three-tone",
-   "c3-forge-hitstop"
+   "c3-forge-hitstop",
+   "d4-hunt-ledger",
+   "d4-gaze-cover",
+   "a4-cover-the-title",
+   "a1-relief-tiles"
   ],
   "never": "윤곽이 같은 몸을 색만 바꿔 다른 인물로 내기. 61px로 줄이면 가려지지 않는다"
  },
@@ -484,7 +583,10 @@
  },
  "play×relation": {
   "first": "c4-gaze-lesson",
-  "also": [],
+  "also": [
+   "a5-ghost-paths",
+   "a5-moon-words"
+  ],
   "never": "실제 대국에서 켜 두기. 돌이 답을 알려 주는 꼴이 된다"
  },
  "play×part": {
@@ -497,15 +599,302 @@
   "also": [
    "c1-room-dots",
    "c3-goose-strings",
-   "c4-tile-loader"
+   "c4-tile-loader",
+   "a5-daylight-ruler",
+   "a4-wide-break",
+   "a1-relief-tiles"
   ],
   "never": "물건을 서른 개 넘게 뿌리거나 줄 맞춰 놓기. 무늬로 보인다"
  },
  "glance×process": {
   "first": "c4-next-stop-map",
   "also": [
-   "c4-tile-loader"
+   "c4-tile-loader",
+   "a1-twotone-rule"
   ],
   "never": "갈 수 없는 곳을 회색 자물쇠로 가득 그리기. 다음 한 곳만 두 배 크기로"
+ },
+ "glance×text": {
+  "first": "d3-first-word",
+  "also": [
+   "a4-hairline-front",
+   "a2-verdict-title"
+  ],
+  "never": "첫 글자 한 음절만 키우지 않는다. 한글에서는 뜻 없는 음절이 커진다"
+ },
+ "persuade×part": {
+  "first": "b6-hundred-coins",
+  "also": [
+   "a6-height-is-hundred",
+   "a2-share-band"
+  ],
+  "never": "소수점이 중요한 비율을 낱개로 세지 않는다"
+ },
+ "persuade×trend": {
+  "first": "b4-growing-axis",
+  "also": [
+   "a2-direct-label",
+   "a6-breakeven-handle"
+  ],
+  "never": "세로축을 장마다 바꾸지 않는다. 견주기가 거짓이 된다"
+ },
+ "persuade×relation": {
+  "first": "b1-held-frame",
+  "also": [],
+  "never": "바뀌는 윗줄이 답이 아니면 세 장을 넘기지 않는다"
+ },
+ "persuade×rank": {
+  "first": "b3-banded-rank",
+  "also": [
+   "a2-axis-ledger"
+  ],
+  "never": "가장 큰 걱정을 회색으로 죽이지 않는다. 가장 큰 것 하나만 색"
+ },
+ "decide×part": {
+  "first": "b3-bridge-with-units",
+  "also": [
+   "a2-share-band",
+   "a3-profit-bridge"
+  ],
+  "never": "회사 값, 보도 값, 계산 값을 같은 막대로 섞어 놓고 밝히지 않는 일을 하지 않는다"
+ },
+ "decide×process": {
+  "first": "b2-rising-steps",
+  "also": [
+   "a3-profit-bridge",
+   "a1-twotone-rule"
+  ],
+  "never": "순서가 바뀌어도 되는 일을 계단으로 그리지 않는다"
+ },
+ "report×range": {
+  "first": "b3-forecast-wedge",
+  "also": [
+   "a3-side-bell",
+   "a6-breakeven-handle"
+  ],
+  "never": "전망의 가정을 적을 자리가 없으면 쓰지 않는다"
+ },
+ "report×text": {
+  "first": "b2-one-sentence",
+  "also": [
+   "a2-verdict-title",
+   "a6-claim-evidence"
+  ],
+  "never": "보고에서 문장 장을 두 장 잇지 않는다. 화제를 돌리는 한 번만(실적-report 4쪽)"
+ },
+ "read×compare": {
+  "first": "b6-both-sides",
+  "also": [
+   "b2-ledger-arrows",
+   "a2-axis-ledger",
+   "a2-one-meaning-color"
+  ],
+  "never": "어긋나는 결과를 각주로 내리지 않는다"
+ },
+ "read×range": {
+  "first": "b6-evidence-tag",
+  "also": [
+   "a3-side-bell"
+  ],
+  "never": "가설과 잰 값을 같은 말투로 쓰지 않는다"
+ },
+ "read×one": {
+  "first": "b3-bars-on-table",
+  "also": [
+   "a2-verdict-title"
+  ],
+  "never": "효과 크기 같은 낯선 숫자를 풀이 없이 크게 쓰지 않는다(수면-read 2쪽은 곁풀이를 달았다)"
+ },
+ "read×part": {
+  "first": "b3-bridge-with-units",
+  "also": [
+   "b5-zoom-wedge",
+   "a3-profit-bridge",
+   "a2-share-band"
+  ],
+  "never": "끝값을 더해 100이 안 되는 범위를 쌓은 막대로 그리지 않는다"
+ },
+ "read×process": {
+  "first": "b5-zoom-wedge",
+  "also": [
+   "b1-equals-chain",
+   "a6-source-hatch",
+   "a3-profit-bridge"
+  ],
+  "never": "순서를 화살표 꼴 셋으로 줄이지 않는다"
+ },
+ "read×relation": {
+  "first": "b5-grow-one-map",
+  "also": [],
+  "never": "자라는 그림은 마지막 장만 쓴다. 혼자 읽을 때 앞 장은 되풀이다"
+ },
+ "teach×list": {
+  "first": "b3-standing-agenda",
+  "also": [],
+  "never": "갈래가 셋 이하면 차례를 되풀이하지 않는다"
+ },
+ "_비움": {
+  "glance×relation": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
+  "glance×place": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
+  "glance×range": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
+  "glance×image": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
+  "decide×relation": "근거 없음: 보고에서 구조 그림을 쓴 원본과 시안을 보지 못했다",
+  "decide×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
+  "explore×one": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
+  "explore×compare": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
+  "explore×rank": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
+  "explore×process": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
+  "explore×text": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
+  "read×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
+  "read×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
+  "report×relation": "근거 없음: 보고에서 구조 그림을 쓴 원본과 시안을 보지 못했다",
+  "report×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
+  "report×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
+  "teach×rank": "근거 없음: 순위를 본 것은 보고와 읽는 자료, 설명회 한 장뿐이다",
+  "teach×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
+  "teach×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
+  "persuade×range": "근거 없음: 범위와 불확실성은 읽는 자료와 결정 자료에서만 다뤘다. 무대에서는 말로 했다",
+  "persuade×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
+  "stage×rank": "근거 없음: 순위를 본 것은 보고와 읽는 자료, 설명회 한 장뿐이다",
+  "stage×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
+  "stage×range": "근거 없음: 범위와 불확실성은 읽는 자료와 결정 자료에서만 다뤘다. 무대에서는 말로 했다",
+  "stage×list": "무대와 설득 자리에서 목록은 읽히지 않는다. 찾게 할 번호 아홉 개까지만 써 봤다(버스-persuade 9장)",
+  "play×trend": "발표 자료는 놀면서 만지는 물건이 아니다. 청중에게 먼저 시켜 보는 한 장은 teach×text의 b5-try-first가 맡는다",
+  "play×text": "발표 자료는 놀면서 만지는 물건이 아니다. 청중에게 먼저 시켜 보는 한 장은 teach×text의 b5-try-first가 맡는다"
+ },
+ "glance×place": {
+  "first": "a6-my-stop",
+  "also": [],
+  "never": "아무 자리도 고르지 않은 빈 지도로 열지 않는다. 훑는 사람은 누르지 않는다"
+ },
+ "glance×range": {
+  "first": "a3-side-bell",
+  "also": [],
+  "never": "분포 막대에 값을 다 적지 않는다. 지금 값이 든 칸만 밝게 한다"
+ },
+ "glance×image": {
+  "first": "a4-wide-break",
+  "also": [
+   "a1-relief-tiles"
+  ],
+  "never": "그림마다 같은 크기로 늘어놓지 않는다. 하나만 두 배로 키운다"
+ },
+ "decide×relation": {
+  "first": "a5-ghost-paths",
+  "also": [
+   "a6-breakeven-handle"
+  ],
+  "never": "원인을 바꿔도 결과가 안 바뀌는 그림을 두지 않는다. 끌면 결론 문장이 바뀌어야 한다"
+ },
+ "decide×image": {
+  "first": "a4-specimen-rows",
+  "also": [
+   "a4-wide-break"
+  ],
+  "never": "고를 모양을 다른 문장으로 보여 주지 않는다. 같은 문장이어야 차이가 보인다"
+ },
+ "explore×one": {
+  "first": "a3-period-strip",
+  "also": [
+   "a1-device-face"
+  ],
+  "never": "값 하나를 기간마다 다른 화면에 두지 않는다. 단추에 결과를 적어 한 줄에 둔다"
+ },
+ "explore×compare": {
+  "first": "a3-bar-rows",
+  "also": [
+   "a3-twelve-grid",
+   "a4-specimen-rows"
+  ],
+  "never": "고르는 목록과 그림을 다른 화면에 두지 않는다. 목록이 곧 조종판이다"
+ },
+ "explore×rank": {
+  "first": "a3-bar-rows",
+  "also": [
+   "a3-heat-map",
+   "a2-axis-ledger"
+  ],
+  "never": "순위표만 두고 흐름을 감추지 않는다. 고른 줄은 선으로 따라갈 수 있어야 한다"
+ },
+ "explore×process": {
+  "first": "a5-moon-words",
+  "also": [
+   "a4-sleep-columns"
+  ],
+  "never": "단계마다 넘기는 단추를 두지 않는다. 그림을 끌어 앞뒤로 간다"
+ },
+ "explore×text": {
+  "first": "a4-sleep-columns",
+  "also": [
+   "a6-claim-evidence"
+  ],
+  "never": "다섯 줄이 넘는 본문을 세로로 짜지 않는다. 읽는 속도가 크게 떨어진다"
+ },
+ "read×place": {
+  "first": "a4-syllable-spine",
+  "also": [
+   "a6-my-stop"
+  ],
+  "never": "지도에 이름 없는 점을 두지 않는다. 물어볼 사람이 없다"
+ },
+ "report×place": {
+  "first": "a6-my-stop",
+  "also": [],
+  "never": "지역 평균 하나만 보고하지 않는다. 나빠진 곳의 수를 함께 적는다"
+ },
+ "teach×place": {
+  "first": "a4-syllable-spine",
+  "also": [
+   "a6-my-stop"
+  ],
+  "never": "지도 전체를 같은 굵기로 그리지 않는다. 말하려는 길 하나만 굵게 한다"
+ },
+ "teach×image": {
+  "first": "a5-moon-words",
+  "also": [],
+  "never": "그림 옆에 긴 설명을 따로 두지 않는다. 글 속 낱말의 색을 그림 속 대상과 맞춘다"
+ },
+ "persuade×range": {
+  "first": "a6-breakeven-handle",
+  "also": [
+   "a5-ghost-paths"
+  ],
+  "never": "가장 좋은 경우만 보여 주지 않는다. 결론이 뒤집히는 문턱을 함께 긋는다"
+ },
+ "persuade×image": {
+  "first": "a4-cover-the-title",
+  "also": [
+   "a4-solid-hangul"
+  ],
+  "never": "물건 여럿으로 말하지 않는다. 하나가 제목을 가리킬 때 힘이 난다"
+ },
+ "stage×rank": {
+  "first": "a2-share-band",
+  "also": [],
+  "never": "순위를 표로 올리지 않는다. 너비 순서가 곧 순위다"
+ },
+ "stage×place": {
+  "first": "a4-syllable-spine",
+  "also": [
+   "a4-solid-hangul"
+  ],
+  "never": "지도에 정류장 이름을 다 적지 않는다. 길 하나와 끝 두 곳이면 된다(2회차 버스-stage)"
+ },
+ "stage×list": {
+  "first": "a1-relief-tiles",
+  "also": [
+   "a4-wide-break"
+  ],
+  "never": "칸이 40개를 넘는 격자를 무대에 올리지 않는다. 도형이 점이 된다"
+ },
+ "play×trend": {
+  "first": "a5-daylight-ruler",
+  "also": [],
+  "never": "넘길 때마다 같은 모양이 나오게 하지 않는다. 폭이 달라져야 다음 장이 궁금하다"
+ },
+ "play×text": {
+  "first": "a4-specimen-rows",
+  "also": [],
+  "never": "남이 써 둔 문장만 보여 주지 않는다. 자기 문장을 넣어 보게 한다"
  }
 }
