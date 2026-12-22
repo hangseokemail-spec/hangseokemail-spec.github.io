@@ -21,6 +21,7 @@ import engines  # noqa: E402
 import policy  # noqa: E402
 import render  # noqa: E402
 import resolve  # noqa: E402
+import watch  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -108,7 +109,8 @@ class PB:
         for kind in kinds:
             d = policy.decide(signals, kind, now, subject['type'], subject.get('stock_market', True))
             c = council.hold(subject, signals, d, self.ask, self.cfg) if self.ask else {**council.fallback(subject, signals, d), 'seats': {}, 'errors': {}}
-            out.append({'kind': kind, 'decision': d, 'council': c, 'text': render.answer(subject, signals, d, c, board.standing(table, signals, d))})
+            out.append({'kind': kind, 'decision': d, 'council': c, 'text': render.answer(subject, signals, d, c, board.standing(table, signals, d),
+                                                                                      watch.ahead(signals, d, now, subject['type'], subject.get('stock_market', True)))})
             self.journal.add({'id': qid, 'at': now.isoformat(timespec='seconds'), 'subject': subject, 'kind': kind, 'pick': c['pick'],
                               'decision': d, 'council': c, 'signals': signals, 'engine_errors': errs})
             if kind == 'entry':

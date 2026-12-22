@@ -7,6 +7,7 @@
 날마다의 세 점수와 시기는 evo/log에 쌓아, 가중치 후보들을 태어난 뒤의 날로만 채점하는 데 쓴다. 보유 내용은 다루지 않는다.
 """
 import argparse
+import concurrent.futures as cf
 import contextlib
 import datetime as dt
 import json
@@ -20,10 +21,12 @@ import blend  # noqa: E402
 import council  # noqa: E402
 import engines  # noqa: E402
 import policy  # noqa: E402
+import watch  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 BOARD = os.path.join(HUB, 'pb', 'board.json')
 GENES = os.path.join(HERE, 'evo', 'genes.json')
+MADE_OF = ('g5', 'mg', 'pp', 'mom', 'slope', 'gap50', 'high', 'vol')   # 비중과 다른 눈으로 고르는 후보의 재료(evo/arena.py EYES)
 ANSWERS = ('buy', 'wait', 'avoid')
 FRESH = 4                                                  # 점수판이 이 날수보다 묵었으면 점수를 말하지 않는다
 MARKET = {'type': 'market', 'ticker': '^GSPC', 'name': '미국 주식시장'}
@@ -100,7 +103,8 @@ def one(subject, sig, w, now):
             row.setdefault('later', why if d['answer'] == 'unknown' else f'답은 "{council.WORDS[kind][d["answer"]]}"지만 세 앱의 점수가 다 모이지 않아 순위에서 뺐습니다.')
             continue
         row[side] = {'a': d['answer'], 'v': x['value'], 's': x['s'], 'p': [[p['points'], p['max']] for p in x['parts']],
-                     'line': c['line'], 'why': c['why'][:3], 're': d['recheck'], 'if': [q['text'] for q in d['conditions'][:3]]}
+                     'line': c['line'], 'why': c['why'][:3], 're': d['recheck'],
+                     'next': [{k: v for k, v in o.items() if v is not None} for o in watch.ahead(sig, d, now)[:4]]}
     if 'buy' in row and 'sell' in row:
         row.pop('later', None)
         f, ta = sig['fundamental'], sig['technical']
@@ -110,6 +114,15 @@ def one(subject, sig, w, now):
     else:
         row.pop('buy', None), row.pop('sell', None)
     return row
+
+
+def made_of(f, t):
+    """한 회사의 재료. f: 펀더멘털 목록의 한 줄, t: 차트 앱의 숫자. 없는 값은 None"""
+    over = lambda a, b: a / b - 1 if a and b else None  # noqa: E731
+    c = watch.closes(f['t'])
+    v = {'g5': f.get('g5'), 'mg': f.get('m'), 'pp': f.get('pp'), 'mom': t.get('mom'), 'slope': t.get('slope200'),
+         'gap50': over(t.get('close'), t.get('sma50')), 'high': over(t.get('close'), t.get('high252')), 'vol': watch.shake(c) if c else None}
+    return [None if v[k] is None else round(v[k], 4) for k in MADE_OF] + [f.get('s')]
 
 
 def rank(rows):
@@ -130,8 +143,11 @@ def build(o, cfg):
     z, pool = season(macro, o.csv), read(GENES)
     gene = next(g for g in pool['genes'] if g['id'] == pool['champion'])
     w = blend.weights(gene, z)
-    subjects = [{'type': 'stock', 'ticker': r['t'], 'name': r['n']} for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows']]
-    got = {k: engines.run_many(k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}
+    listed = {r['t']: r for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows']}
+    subjects = [{'type': 'stock', 'ticker': t, 'name': r['n']} for t, r in listed.items()]
+    with cf.ThreadPoolExecutor(2) as ex:
+        jobs = {k: ex.submit(engines.run_many, k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}
+        got = {k: j.result() for k, j in jobs.items()}
     rows = [one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now) for s in subjects]
     ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]
     if len(ok) < o.least:
@@ -148,11 +164,11 @@ def build(o, cfg):
            'season': z, 'weights': {k: round(v, 4) for k, v in w.items()},
            'macro': {'entry': macro['verdict']['entry'], 'holder': macro['verdict']['holder'], 'label': macro['verdict']['label'], 'line': macro['verdict']['line']},
            'sets': sets, 'rows': ok, 'later': later}
-    return out
+    return out, {r['t']: made_of(listed[r['t']], (got['technical'][r['t']].get('detail') or {}).get('numbers', {})) for r in ok}
 
 
-def record(out, folder):
-    """그날의 세 점수. 같은 날을 두 번 돌리면 나중 것으로 바꾼다."""
+def record(out, folder, extra):
+    """그날의 세 점수와 재료. 같은 날을 두 번 돌리면 나중 것으로 바꾼다."""
     path = os.path.join(folder, out['asof'][:7] + '.jsonl')
     old = []
     if os.path.exists(path):
@@ -160,9 +176,9 @@ def record(out, folder):
             old = [x for x in f if json.loads(x)['date'] != out['asof']]
     z = out['season']
     row = {'date': out['asof'], 'policy': out['policy'], 'gene': out['gene'], 'm': out['macro']['entry'], **{k: z[k] for k in ('above', 'rough', 'bear', 'stress')},
-           'cols': ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v', 'sa', 'sf', 'sc'],
+           'cols': ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v', 'sa', 'sf', 'sc', *MADE_OF, 'sector'],
            'rows': [[r['t'], r['px'], r['buy']['s']['f'], r['buy']['s']['t'], r['f'], r['c'], r['buy']['a'], r['buy']['v'],
-                     r['sell']['a'], r['sell']['s']['f'], r['sell']['s']['t']] for r in out['rows']]}
+                     r['sell']['a'], r['sell']['s']['f'], r['sell']['s']['t'], *extra[r['t']]] for r in out['rows']]}
     write(path, ''.join(old) + json.dumps(row, ensure_ascii=False, separators=(',', ':')) + '\n')
 
 
@@ -197,11 +213,11 @@ def main():
     o = ap.parse_args()
     import pb
     try:
-        out = build(o, pb.load_config())
+        out, extra = build(o, pb.load_config())
     except ValueError as e:
         sys.exit(f'점수판을 만들지 않음: {e}')
     write(os.path.join(o.out, 'board.json'), json.dumps(out, ensure_ascii=False, separators=(',', ':')))
-    record(out, o.log)
+    record(out, o.log, extra)
     n = {a: sum(r['buy']['a'] == a for r in out['rows']) for a in ('buy', 'wait', 'avoid')}
     print(out['asof'], out['season']['name'], out['weights'], n, f'미룸 {len(out["later"])}', '앞 다섯:', ', '.join(f"{r['t']} {r['buy']['v']}" for r in out['rows'][:5]))
 
