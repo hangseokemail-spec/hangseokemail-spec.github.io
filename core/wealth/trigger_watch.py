@@ -1270,12 +1270,12 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         x.setdefault('repeated', {})[today] = rec['id']
     if est_ask and not dry:   # 공개 편지엔 수만. 하루 한 장
         at = str((F.get('est') or {}).get('at') or '')[:10]
-        B.task_file(hub, 'b', f"wealth-추정대조-{at}-{B.alert_id('est', ','.join(sorted(est_ask)), at)[:6]}", f"""# 자산관리사 — 매매 글을 내기 전 이익 추정 대조 {len(est_ask)}개 ({t:%Y-%m-%d})
+        B.task_file(hub, 'b', f"wealth-추정대조-{at}-{B.alert_id('est', ','.join(sorted(est_ask)), at)[:6]}", f"""# 자산관리사 — 이익 추정을 협의체가 확인할 트리거 {len(est_ask)}개 ({t:%Y-%m-%d})
 - 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: 즉시 · 실행: B만
 - 할 때: 바로
-- 모델: judge
-- 까닭: 약속한 조건이 모두 맞았고, 이익 추정이 틀린 값이 아닌지 다른 원천으로 대조하는 일만 남았다. 대조가 끝나야 휴대폰에 매매 글이 나간다.
-- 할 일: 비공개 장부 wealth/triggers.json의 `est_ask`가 {at}인 장마다 이익 추정 조건(약속과 풀림의 rev·eps)을 야후가 아닌 원천 하나 이상으로 다시 본다(같은 종목·같은 기간·최근 30일 방향과 폭). 약속이 맞고 풀림에 안 닿은 것이 확인되면 그 장에 `"est_ok": "{at}"`를 적는다. 어긋나거나 못 찾으면 적지 말고 `est_note`에 까닭 한 줄. 새 수집이 들어오면 날짜가 바뀌어 다시 대조한다.
+- 모델: top
+- 이유: 약속한 조건 가운데 코드가 믿고 잴 수 있는 것은 모두 맞았다. 이익 추정이 든 트리거는 코드가 매매 글을 내지 않으므로 협의체가 정해야 한다.
+- 할 일: 비공개 장부 wealth/triggers.json의 `est_ask`가 {at}인 장마다 JUDGE.md 9절대로 협의체(Fable 최종, 아스트라 필수)로 다시 판단한다. 이익 추정 조건(약속과 풀림의 rev·eps)은 야후가 아닌 원천으로 같은 종목·같은 기간을 보고, 이어진 두 수집 날짜의 값과 판단한 뒤 풀림에 닿은 적이 있는지까지 확인한다. 맞으면 그 장을 '대체됨'으로 닫고, 추정을 뺀 새 장(종가 조건, 확인한 추정의 값·날짜·원천은 `basis`에)과 새 판단으로 낸다. 어긋나거나 못 찾으면 그대로 두고 `est_note`에 이유 한 줄.
 
 ## 막힌 것
 없음

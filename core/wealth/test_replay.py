@@ -1263,7 +1263,7 @@ def est_twice():
 
 
 def est_other():
-    """12/22 아스트라 17차 — 이익 추정은 원천이 하나라 대조(est_ok) 전에는 매매 글이 안 나가고, 대조한 날짜의 수집에만 통함."""
+    """12/22~23 아스트라 17·18차 — 이익 추정이 든 장은 무엇이 적혀 있어도 코드가 매매 글을 내지 않고 협의체로 넘김."""
     X = {'id': 't-est2', 'made': '2026-12-21T10:00+09:00', 'account': 'acc1', 'target': 'BBB', 'side': 'sell', 'until': '2027-02-03', 'stance_gate': ALLG, 'level': 'strong', 'cond': {'type': 'price_below', 'value': 285}, 'label': 'BBB 매도', 'action': 'acc1 BBB 전부 줄이자', 'basis': '시험'}
     dn = {'type': 'eps', 'ticker': 'BBB', 'days': 30, 'op': '<=', 'value': -5, 'period': '+1y'}
     up = {**dn, 'op': '>=', 'value': 1}
@@ -1286,30 +1286,15 @@ def est_other():
             box = os.path.join(tmp, 'H', 'core', 'b', 'inbox')
             ask = [z for z in os.listdir(box) if '추정대조' in z]
             ok(y['state'] != '발동' and '줄이자' not in s and '아직 사고팔지 마세요' in s and y['est_ask'] == '2026-12-24' and len(ask) == 1 and 'BBB' not in open(os.path.join(box, ask[0]), encoding='utf-8').read(), f'{name}: 대조 전엔 확인 글만, B에 일감(종목 없이) {y["state"]} {ask} {s}')
-            edit(L, est_ok='2026-12-23')
-            y, s, *_ = play(x, E('2026-12-24', cur, 280), live=280.0, L=L, tmp=tmp)
-            ok(y['state'] != '발동' and '줄이자' not in s, f'{name}: 앞 수집의 대조는 안 통함')
-            edit(L, est_ok='2026-12-24')
-            y, s, *_ = play(x, E('2026-12-24', cur, 280), live=280.0, L=L, tmp=tmp)
-            ok(y['state'] == '발동' and '줄이자' in s and 'est_ask' not in y, f'{name}: 대조하면 바로 매매 글 {y["state"]} {s}')
-            y, s, *_ = play(x, E('2026-12-25', cur, 280), live=280.0, L=L, tmp=tmp)
-            ok(y['fire_id'] and '풀렸' not in s and '줄이자' not in s and '하지 마세요' not in s, f'{name}: 다음 수집은 다시 알림만 쉼 {y["state"]} {s}')
+            for z in ('2026-12-23', '2026-12-24', True):   # 옛 대조 표시가 남아 있어도
+                edit(L, est_ok=z)
+                y, s, *_ = play(x, E('2026-12-24', cur, 280), live=280.0, L=L, tmp=tmp)
+                ok(y['state'] != '발동' and '줄이자' not in s and y.get('est_ask'), f'{name}: 표시를 적어도 매매 글은 안 나감 {z}')
+            for d in ('2026-12-25', '2026-12-26', '2026-12-29'):
+                y, s, *_ = play(x, E(d, cur, 280), live=280.0, L=L, tmp=tmp)
+                ok(y['state'] != '발동' and '줄이자' not in s, f'{name}: 며칠 이어 맞아도 {d}')
         y, s, *_ = play({**X, 'verify': [px]}, E('2026-12-24', 10.0, 280), live=280.0)
         ok(y['state'] == '발동' and '줄이자' in s, '이익 추정이 없는 장은 그대로 나감')
-        # 매매 글이 나간 뒤 그 종목 수집이 하루 빠져 거두었다가 돌아오면 다시 대조를 물음 — 조용히 멈추지 않음(12/22 페이블)
-        x, L, tmp = {**X, 'verify': [px, dn]}, None, None
-        for d, c in (('2026-12-22', 290), ('2026-12-23', 290), ('2026-12-24', 280)):
-            y, s, L, tmp = play(x, E(d, 9.4, c), live=float(c), L=L, tmp=tmp)
-        edit(L, est_ok='2026-12-24'); y, s, *_ = play(x, E('2026-12-24', 9.4, 280), live=280.0, L=L, tmp=tmp)
-        ok('줄이자' in s, '대조 뒤 매매 글')
-        f = E('2026-12-25', 9.4, 280); f['est']['fail'] = ['BBB']; f['est']['data'].pop('BBB')
-        y, s, *_ = play(x, f, live=280.0, L=L, tmp=tmp)
-        ok('다시 확인하는 중' in s and '줄이자' not in s, f'수집이 빠지면 거둠 {s}')
-        for d in ('2026-12-26', '2026-12-29'):
-            y, s, *_ = play(x, E(d, 9.4, 280), live=280.0, L=L, tmp=tmp)
-        ok(y.get('est_ask') == '2026-12-29' and any('추정대조-2026-12-29' in z for z in os.listdir(os.path.join(tmp, 'H', 'core', 'b', 'inbox'))), f'돌아오면 다시 대조 일감 {y["state"]}')
-        edit(L, est_ok='2026-12-29'); y, s, *_ = play(x, E('2026-12-29', 9.4, 280), live=280.0, L=L, tmp=tmp)
-        ok(y['state'] == '발동' and '줄이자' in s, f'대조하면 다시 나감 {s}')
         # 화면용 선이 추정이면 verify에 없어도 대조
         y, s, L, tmp = play({**X, 'cond': {'type': 'eps_cut', 'value': 5, 'period': '+1y'}, 'verify': [px]}, E('2026-12-23', 9.4, 280), live=280.0)
         y, s, *_ = play(x, E('2026-12-24', 9.4, 280), live=280.0, L=L, tmp=tmp)
