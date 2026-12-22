@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T21:01:47+09:00",
+ "updated": "2026-12-22T21:15:12+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261222-0739-wealth-이평선-점검-2026-12-22-am.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T07:40:45+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
   "core/signal/hq/inbox/20261222-0745-brief-front-선정·카드범위·지수자리.md": {
    "app": "hq",
    "status": "fired",
@@ -483,6 +477,13 @@
    "status": "fired",
    "at": "2026-12-22T21:01:47+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261222-2125-b-결과-오퍼스5.6-3단계.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-22T21:15:12+09:00",
+   "not_before": "2026-12-23T00:05:00+09:00",
+   "note": "하루 상한 30"
   }
  }
 }
