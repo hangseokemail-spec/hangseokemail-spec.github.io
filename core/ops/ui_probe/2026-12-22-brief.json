@@ -1,0 +1,99 @@
+{
+ "at": "2026-12-22T10:21+09:00",
+ "date": "2026-12-22",
+ "what": "brief",
+ "ok": false,
+ "hard": [
+  "desk: '대장 업종' 칸에 업종 이름이 없음",
+  "port: 화면에 준비 중입니다"
+ ],
+ "soft": [
+  "desk: 칸 밖으로 나온 글 \"+17.4%\" 2px(em.up)",
+  "desk: 잘린 글 \"신용 스프레드\" 21px(span.n)",
+  "port: 요청 실패 401 https://seoks.app/api/wealth/pick"
+ ],
+ "new_soft": [
+  "desk: 칸 밖으로 나온 글 \"+17.4%\" 2px(em.up)",
+  "desk: 잘린 글 \"신용 스프레드\" 21px(span.n)",
+  "port: 요청 실패 401 https://seoks.app/api/wealth/pick"
+ ],
+ "tabs": {
+  "front": {
+   "len": 3571,
+   "scroll": [
+    [
+     "div.fr-body",
+     665,
+     "미국 12/21(월) S&P500은 +0.7% 상승하며"
+    ]
+   ],
+   "spill": 0,
+   "clip": 0
+  },
+  "hot": {
+   "len": 2135,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "brief": {
+   "len": 1523,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "desk": {
+   "len": 2464,
+   "scroll": [],
+   "spill": 1,
+   "clip": 1
+  },
+  "earn": {
+   "len": 1499,
+   "scroll": [
+    [
+     "div.sc",
+     175,
+     "12월 발표 7곳 NIO +117.0% KMX +69."
+    ]
+   ],
+   "spill": 0,
+   "clip": 0
+  },
+  "etf": {
+   "len": 1366,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "lens": {
+   "len": 788,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "chart": {
+   "len": 2182,
+   "scroll": [
+    [
+     "div.ch-mv",
+     173,
+     "확인된 특이 사항 12/21 NET신고가21일 +6.1"
+    ]
+   ],
+   "spill": 0,
+   "clip": 0
+  },
+  "port": {
+   "len": 15,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  }
+ },
+ "shots": [
+  "2026-12-22-brief-front.jpg",
+  "2026-12-22-brief-desk.jpg",
+  "2026-12-22-brief-port.jpg"
+ ]
+}

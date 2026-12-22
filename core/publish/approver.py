@@ -175,7 +175,8 @@ def judge(r, doc, info):
     head = json.dumps({'앱': APP[r['app']], '판': r['key'], '기준일': doc.get('asof'), '공개 시각': r.get('opens'), '오늘': f'{now():%Y-%m-%d %H:%M}', '관문 알림': info,
                        '잠금 관문이 남긴 경고': [str(x)[:160] for x in ((doc.get('checks') or {}).get('soft') or []) + ((doc.get('checks') or {}).get('warns') or [])][:12]}, ensure_ascii=False)
     out = CA.call(CA.Meter('publish', 'approve', target=f"{r['app']}-{r['key']}"), '공개 승인', 'work', [SYSTEM], [head, '--- 판의 글 ---\n' + digest(doc)],
-                  max_tokens=1500, tries=2, urgent=True, timeout=90, bucket='misc')
+                  max_tokens=4000, tries=2, urgent=True, timeout=90, bucket='misc')
+    # 12/22: 1500이면 생각한 만큼 답이 잘려 '허락' 판에서 JSON이 끊김(12/20 모의 두 번 다 1500에서 멈춤, 12/22 실제 판 1384) → 4000
     o = CA.parse_json(out)
     if not isinstance(o, dict) or not isinstance(o.get('ok'), bool):
         raise ValueError('답 모양이 다름')

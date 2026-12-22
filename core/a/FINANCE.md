@@ -23,10 +23,12 @@
 | 새 로직 한 달 평가 | 1/13·1/22 판정 | brain-* 밤 회차·metrics | A 한도면 fin-brain 06:41 · 채점 계산 일감 | 1/13·1/22 협의체 GPT 반론석·제미나이 자료석 |
 | 데이터 신선도 | 밀림 원인 판단 | runner·fresh-propagate·fresh-gate | A 한도면 fin-fresh 11:05 | — (기계 일) |
 | 포트 v2 적용 | 주문표 판단·석스님 대화 | 금요일 점검(chair_main) | 금요일 점검 결과 검수 | current.json·주문표 코드 바꿈마다 second_opinion --kind code |
-| 브리프 새 화면 | 넘침 고침 판단(미리보기 먼저) | precheck·lock·release·numcheck | **실제 화면 확인 fin-brief 08:35**(12/22 첫 판은 교차 일감 별도) | 화면·글 고침에 polish·디자인 검토 |
+| 브리프 새 화면 | 넘침 고침 판단(미리보기 먼저) | precheck·lock·release·numcheck · **ui-probe-brief 08:33·08:41**(실제 화면, 문제면 편지 '금융-화면') | **실제 화면 확인 fin-brief 08:35**(12/22 첫 판은 교차 일감 별도) | 화면·글 고침에 polish·디자인 검토 |
 | 메모리·ETF 원천 | 빈칸 원인 판단 | rise-relay·etf-gem-fill·us_changes·board | A 한도면 fin-etf 08:10 | 제미나이 ETF 빈칸 채우기(이미 06:20 gemchat) |
 | 점선면·AI 뇌 | 버그 고침·1/22 종합 | chart-xsig·memory-replay | 큰 재생·백테스트 일감 | 뇌 코드 고침마다 GPT·제미나이 코드 검토 |
-| 금융 탭 카드 8장 | 틀린 상태 글 고침 | card-sync·card-check | **실제 화면 확인 fin-cards 09:10**(A 한도면) | — |
+| 금융 탭 카드 | 틀린 상태 글 고침 | card-sync·card-check · **ui-probe-market 09:05** | **실제 화면 확인 fin-cards 09:10**(A 한도면) | — |
+
+- 여섯 몫 공통(서버 **fin-watch** 06:51·08:20·08:45·09:00·09:20·11:15): A 결과 한 장이 마감+10분까지 없으면 A 한도가 아니어도 B 일감으로. 화면이 정상으로 찍힌 날은 fin-brief·fin-cards를 안 넘김(12/22).
 
 ## 3. A가 아끼는 법
 - 스레드의 아침 확인은 결과를 `core/b/results/<YYYYMMDD>/금융-<brain|etf|brief|flow|cards|fresh>-A.md` 한 장으로 남긴다 → B가 같은 일을 두 번 하지 않는다.
