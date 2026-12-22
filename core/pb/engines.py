@@ -39,6 +39,14 @@ def run_one(name, cmd, subject, asof=None, timeout=60, cwd=None):
     return s, None
 
 
+def held_back(name, subject, cfg, s):
+    """자료가 틀린 것을 알고 있는 종목이면 그 앱의 판정을 지우고 까닭만 남긴다(config.json의 hold). 고쳐지면 그 줄을 지운다."""
+    why = cfg.get('hold', {}).get(name, {}).get(subject.get('ticker'))
+    if not s or not why:
+        return s
+    return {**{k: s[k] for k in ('schema', 'engine', 'engine_version', 'subject', 'computed_at')}, 'status': 'error', 'reason': why}
+
+
 def needed(subject):
     return policy.gates(subject['type'], subject.get('stock_market', True))
 
@@ -52,6 +60,7 @@ def run_all(subject, cfg, asof=None, on_done=None, only=None):
         for j in cf.as_completed(jobs):
             n = jobs[j]
             out[n], err = j.result()
+            out[n] = held_back(n, subject, cfg, out[n])
             if err:
                 errs[n] = err
             if on_done:

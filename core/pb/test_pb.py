@@ -372,6 +372,12 @@ class Council(unittest.TestCase):
         self.assertIn('다르게 봅니다: 사세요', render.answer(STOCK, self.s, self.d, r))
         self.assertEqual(self.hold(fake('hold'))['by'], 'rule')      # 팔까의 답을 살까에 고르면 버린다
 
+    def test_split_opinions_are_said_as_split(self):
+        c = {'pick': 'wait', 'opinion': 'wait', 'seats': {'astra': {'pick': 'buy'}, 'neon': {'pick': 'wait'}}}
+        self.assertEqual(render.others('entry', c), ['검토한 AI의 의견은 갈렸습니다: 기다리세요 2, 사세요 1'])
+        c['seats']['astra']['pick'] = 'wait'
+        self.assertEqual(render.others('entry', c), [])
+
     def test_number_tricks(self):
         data = {'a': [{'text': '주가 150달러, 이익률 20%, 1년 새 -15%', 'value': -15, 'unit': '%'}], 'n': 60, 'confidence': {'p': .62}, 'd': '2030-01-08'}
         for text, bad in (('이익률이 20%입니다', []), ('150달러까지', []), ('150% 오릅니다', [150.0]), ('60%입니다', [60.0]), ('62%입니다', []),
@@ -590,6 +596,18 @@ class EndToEnd(unittest.TestCase):
         self.assertIn('1월 31일', out[0])
         self.assertEqual(len(seen), 3)
         self.assertEqual(self.rows()[0]['pick'], 'wait')
+
+    def test_known_bad_data_is_held_back(self):
+        self.put(**trio())
+        self.assertIn('사세요', self.pb.handle('예시전자 살까?')[0])
+        self.cfg['hold'] = {'fundamental': {'TEST': '매출 자료를 고치는 중입니다'}}
+        out = self.pb.handle('예시전자 살까?')[0]
+        self.assertIn('답을 미룹니다', out)
+        self.assertIn('매출 자료를 고치는 중입니다', out)
+        self.assertNotIn('사도 됨 · ' + example('fundamental')['verdict']['label'], out)
+        only = self.pb.handle('예시전자 펀더멘털 어때?')[0]
+        self.assertIn('답을 미룹니다', only)
+        self.assertNotIn(example('fundamental')['verdict']['line'], only)
 
     def test_single_engine_is_complete(self):
         s = example('technical')

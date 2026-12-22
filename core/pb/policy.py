@@ -184,7 +184,8 @@ def decide(signals, kind, now, subject_type='stock', stock_market=True):
     today, used = now.date(), gates(subject_type, stock_market)
     live = [k for k in used if r[k]['state'] != 'missing']
     span = {k: signals[k]['horizon_days'] for k in live}
-    soon = [{**x, 'engine': k} for k in live for x in signals[k].get('next_checks', [])
+    # 차트의 '다시 볼 날'은 규칙이 정한 날이지 발표가 아니다
+    soon = [{**x, 'engine': k} for k in live if k != 'technical' for x in signals[k].get('next_checks', [])
             if 0 <= (contract.parse_date(x['date']) - today).days <= EVENT_DAYS]
     if kind == 'entry':
         ans, lead, why = _entry(r, used)
