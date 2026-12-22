@@ -323,6 +323,21 @@ def c38_v2_reproduces_council_and_orders():
     assert s2['v2']['점검일'] is False and s2['주문'] == [], '주중엔 주문 없음'
 
 
+@case
+def c39_v2_survives_v1_failure():
+    good = J.judge('2026-12-18', px=FPX, cur_path=V2)
+    keep = J.judge_v1
+    def boom(*a, **k):
+        raise KeyError('trend_end_prob')
+    J.judge_v1 = boom
+    try:
+        s = J.judge('2026-12-18', px=FPX, cur_path=V2)
+    finally:
+        J.judge_v1 = keep
+    assert s['sig'] == good['sig'] and s['주문'] == good['주문'] and s['asof'] == good['asof'] and s['체결일'] == good['체결일'], 'v1이 죽어도 v2 주문은 같음'
+    assert 'KeyError' in s['참고 v1']['오류'] and '계산 실패' in J.order_sheet(s, {'v': 1}) and '계산 실패' not in J.order_sheet(good, {'v': 1})
+
+
 def main():
     bad = 0
     for f in CASES:

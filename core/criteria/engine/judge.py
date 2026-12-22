@@ -352,6 +352,24 @@ def model_weights(st):
 
 # ---------------------------------------------------------------- 하루 계산
 def judge(asof=None, px=PX, cur_path=CUR):
+    """포트 v2 기준판이면 주문은 port_v2가 내고 v1은 '참고' — v1 계산이 죽어도 v2 판정은 나간다(12/22)."""
+    cur = json.load(open(cur_path, encoding='utf-8'))
+    if not cur.get('portfolio_v2'):
+        return judge_v1(asof, px, cur_path)
+    import port_v2 as V
+    closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
+    v = V.state(cur['portfolio_v2'], asof, px, closed)
+    try:
+        out = judge_v1(asof, px, cur_path)
+    except Exception as e:  # noqa: BLE001
+        d = dt.date.fromisoformat(v['asof'])
+        out = {'criteria': cur.get('version'), 'asof': v['asof'], '체결일': str(trading_days(d + dt.timedelta(days=1), 0, closed)),
+               'note': '공개 허브 — 자산·테마 수준 모델 판정. 보유·수량·계좌 없음. 과거 시험 숫자는 보장 아님.',
+               '결측': v['결측'], '참고 오류': f'{type(e).__name__}: {str(e)[:120]}'}
+    return apply_v2(out, v)
+
+
+def judge_v1(asof=None, px=PX, cur_path=CUR):
     cur = json.load(open(cur_path, encoding='utf-8'))
     closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
     spy_m = load_px('SPY', px)
@@ -523,16 +541,13 @@ def judge(asof=None, px=PX, cur_path=CUR):
     sig = json.dumps({'a': {k: (st[k]['상태'], st[k]['200일선 아래']) for k in ASSETS}, 'a4': a4, 'o': [(o['prio'], o['asset'], o['act']) for o in orders],
                       's1': stage1, 'lock': lock, 'hv': {k: (o.get('출구'), o.get('다음 장 달력 멈춤')) for k, o in hv.items()}, 'B2': B2, 'C1': C1}, ensure_ascii=False, sort_keys=True)
     out['sig'] = hashlib.sha1(sig.encode()).hexdigest()[:12]
-    if cur.get('portfolio_v2'):
-        out = apply_v2(out, cur, asof, px, closed)
     return out
 
 
-def apply_v2(out, cur, asof, px, closed):
+def apply_v2(out, v):
     """v1 판(out)을 '참고'로 내리고 포트 v2 판정으로 주문·안전층·모델 몫을 바꿈."""
-    import port_v2 as V
-    v = V.state(cur['portfolio_v2'], asof, px, closed)
-    ref = {'뜻': '옛 v1 신호 — 포트 v2에서는 알림·설명만(주문 아님). 1단 경계·투매 잠금·테마 감지기·고변동 신규주 그대로 계산',
+    err = out.pop('참고 오류', None)
+    ref = {'뜻': '옛 v1 신호 — 이번 회차는 계산 못 함(주문에는 영향 없음)', '오류': err} if err else {'뜻': '옛 v1 신호 — 포트 v2에서는 알림·설명만(주문 아님). 1단 경계·투매 잠금·테마 감지기·고변동 신규주 그대로 계산',
            '주문(옛 v1, 안 냄)': out['주문'], '미룸(옛 v1)': out['미룸'], '안전층(옛 v1 10일 −3%)': out['안전층'],
            '갈아탈 곳(옛 a4)': out['갈아탈 곳'], '모델 몫(옛 v1)': out['모델 몫']}
     sig = v.pop('_sig')
@@ -546,7 +561,7 @@ def apply_v2(out, cur, asof, px, closed):
     o['참고 v1'] = ref
     for k in ('갈아탈 곳',):
         o.pop(k, None)
-    o['mood'] = 'trim' if any(x['단계'] != '전부' for x in v['축'].values()) else ('wait' if out['QQQ 3단']['1단 경계(전체)'] else 'go')
+    o['mood'] = 'trim' if any(x['단계'] != '전부' for x in v['축'].values()) else '모름' if err else ('wait' if out['QQQ 3단']['1단 경계(전체)'] else 'go')
     o['sig'] = hashlib.sha1(json.dumps({'v2': sig, 'o': [(x['kind'], x['asset'], x['act']) for x in v['주문']], 'chk': v['asof'] if v['점검일'] else None},
                                        ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
     return o
@@ -584,6 +599,8 @@ def order_sheet(s, prev=None):
         chk = (s['v2'].get('확인') or {}).get('확인')
         if chk:
             txt += '\n확인: ' + ' · '.join(chk)
+        if (s.get('참고 v1') or {}).get('오류'):
+            txt += '\n참고 신호(옛 v1) 계산 실패 — 주문에는 영향 없음'
         if prev is not None and (prev.get('v') != 2 or prev.get('전환 대기')):
             w = s['v2']['모델 몫']['규칙']
             txt = ('[전환] 기준판 v1 → 포트 v2(A안 축80·회전3, 석스님 12/20 확정). 옛 10일 −3% 출구·a4 갈아탈 곳은 끝 — 이번 주문표부터 v2 규칙 몫:\n  '
