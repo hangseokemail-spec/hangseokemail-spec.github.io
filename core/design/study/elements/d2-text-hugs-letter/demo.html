@@ -1,0 +1,37 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>글이 글자를 감싼다</title><style>*{box-sizing:border-box;margin:0;padding:0}html,body{width:1366px;height:1024px;overflow:hidden}
+body{position:relative;background:#fff;color:#141414;font:400 17px/1.6 "Noto Serif KR",serif;word-break:normal;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+.a{position:absolute}.g{font-family:Pretendard,"Noto Sans KR",sans-serif}h1,h2,h3,.k{word-break:keep-all}
+.col{position:absolute;overflow:hidden;text-align:justify;text-justify:inter-character}p{text-wrap:pretty}.col p{text-indent:1em}.col p.on{text-indent:0}.col p.cut{text-align-last:justify}
+.ex{position:absolute;font:400 12px/1.4 Pretendard,"Noto Sans KR",sans-serif;color:#666;word-break:keep-all}
+.half{position:absolute;top:196px;height:760px;overflow:hidden;text-align:justify}.half p{text-indent:1em}</style><body>
+<div class="a g" style="left:44px;top:26px;font-size:14px">과학</div><div class="a" style="left:44px;top:52px;width:1278px;height:1px;background:#141414"></div>
+<h1 class="a" style="left:0;top:66px;width:1366px;text-align:center;font-size:48px;line-height:1.2;font-weight:700;letter-spacing:-.03em">외운 것은 밤에 자리를 옮긴다</h1>
+<div class="a k" style="left:0;top:134px;width:1366px;text-align:center;font-size:18px;line-height:1.5">해마에 잠깐 머문 기억이 깊은 잠 동안 겉질로 넘어간다. 그 일을 돕는 뇌파가 셋 있다.</div>
+<div class="half" style="left:44px;width:639px"><div style="float:right;width:639px;height:760px;shape-outside:polygon(316px 20px,639px 20px,639px 760px,372px 760px,372px 470px,270px 442px,270px 372px,372px 300px,430px 180px,430px 110px,316px 110px);shape-margin:18px"></div><div id="l"></div></div>
+<div class="half" style="left:683px;width:639px"><div style="float:left;width:639px;height:760px;shape-outside:polygon(0 0,240px 0,240px 180px,340px 180px,340px 262px,240px 262px,240px 760px,0 760px);shape-margin:18px"></div><div id="r"></div></div>
+<svg class="a" style="left:44px;top:196px" width="1278" height="760" viewBox="0 0 1278 760"><g fill="#14235c"><path d="M316 20H700V110H556C566 230 640 330 730 372V442C630 420 548 356 502 270C458 356 372 424 270 442V372C368 328 426 230 440 110H316Z"/><path d="M790 0H879V180H979V262H879V436H790Z"/><path fill-rule="evenodd" d="M372 488H879V760H372ZM462 566V682H789V566Z"/></g></svg>
+<div class="a g k" style="left:506px;top:795px;width:327px;text-align:center;font-size:17px;line-height:1.5;font-weight:600;color:#14235c">느린 물결은 1초에<br>한 번이 채 안 된다</div>
+<div class="ex" style="left:44px;top:972px;width:1278px">출처: Rasch·Born, Physiological Reviews 2013 / Marshall 외, Nature 2006. 실험의 단어 수는 Scientific American 보도. 뒤이은 실험에는 효과가 나오지 않은 것도 있다.</div>
+<script>
+/* 글 하나를 높이가 다른 단들에 차례로 부어 넣는다. 줄이 중간에서 넘어가면 마지막 줄도 양쪽을 맞춘다 */
+function flow(text,cols){let ps=text.trim().split('\n').map(t=>({t:t.trim(),on:false}));
+ for(const c of cols){c.innerHTML='';while(ps.length){const q=ps[0],p=document.createElement('p');if(q.on)p.className='on';p.textContent=q.t;c.append(p);
+  const lim=c.getBoundingClientRect().height+.5,fit=()=>c.scrollHeight<=lim;if(fit()){ps.shift();continue}
+  let a=0,b=q.t.length;while(a<b){const m=(a+b+1)>>1;p.textContent=q.t.slice(0,m);fit()?a=m:b=m-1}
+  while(a>0&&/[.,!?)」’”…%]/.test(q.t[a]||''))a--;
+  if(a<8){p.remove();break}p.textContent=q.t.slice(0,a).trimEnd();p.classList.add('cut');ps[0]={t:q.t.slice(a).trimStart(),on:true};break}}
+ const left=ps.reduce((s,p)=>s+p.t.length,0);if(left)console.log('남은 글',left);document.documentElement.dataset.left=(document.documentElement.dataset.left||'')+left+' ';}
+</script>
+<script>const L=`낮에 외운 전화번호나 낱말은 먼저 해마에 담긴다. 해마는 빨리 배우지만 오래 두기에는 좁다. 오래 남을 기억은 뇌 겉질 곳곳으로 옮겨 적어야 한다. 그 일이 깊은 잠에서 가장 활발하다.
+깊이 잠들면 겉질의 신경세포들이 함께 켜졌다 함께 꺼진다. 이 느린 물결은 1초에 한 번이 채 안 된다. 물결이 올라올 때마다 시상에서 1초에 10번에서 15번 떨리는 짧은 파동이 뒤따른다. 모양이 실패를 닮아 수면방추라고 부른다.
+같은 때 해마에서는 훨씬 빠른 잔물결이 인다. 낮에 길을 익힐 때 차례로 켜졌던 세포들이 이 잔물결 속에서 같은 차례로 다시 켜진다. 낮의 일을 빠르게 되감아 보여 주는 셈이다.
+셋은 따로 놀지 않는다. 잔물결이 방추에 얹히고, 방추가 느린 물결의 오르막에 얹힌다. 해마가 되감은 내용이 겉질이 받아 적기 좋은 순간에 닿는다. 때가 어긋난 방추보다 느린 물결에 맞물린 방추가 기억과 더 깊이 이어진다는 보고가 여럿 있다.
+깊은 잠은 잠든 뒤 앞쪽 몇 시간에 몰려 있다. 낱말이나 겪은 일처럼 말로 옮길 수 있는 기억은 이 앞쪽 잠에서 더 큰 도움을 받는다는 실험이 있다. 손에 익히는 기술은 사정이 달라서, 뒤쪽 잠이 더 돕는다고 본 연구도 있다.`;
+const R=`이 설명은 뇌파를 엿본 것에 그치지 않는다. 독일 연구진은 2006년 잠든 의대생 열세 명의 이마에 약한 전류를 흘렸다. 1초에 0.75번, 느린 물결과 같은 박자였다. 학생들은 자기 전에 낱말 짝 마흔여섯 개를 외웠다.
+아침에 떠올린 짝은 평균 41.2개였다. 전류를 흘리지 않은 밤에는 39.5개였다. 1초에 다섯 번 뛰는 전류로 바꾸자 이득이 사라졌다. 전기 자체보다 박자가 일을 했다는 뜻이다.
+반대 결과도 있다. 비슷한 방법을 다시 써 본 연구 가운데는 가짜 자극과 차이를 찾지 못한 것이 있다. 이마에 붙인 전극이 겉질의 물결을 얼마나 바꾸는지도 아직 다툰다. 잠이 기억을 돕는다는 큰 그림은 단단하지만, 바깥에서 그 힘을 키우는 방법은 덜 단단하다.
+그러니 지금 할 수 있는 일은 평범하다. 외운 날에는 그날 밤을 새우지 않는다. 밤을 새우면 되감을 시간이 사라지고, 다음 날 새로 외우는 힘도 떨어진다.
+낮잠도 돕는다. 한 시간 안팎의 낮잠에도 느린 물결과 방추가 나타난다. 다만 늦은 오후의 긴 낮잠은 밤의 깊은 잠을 덜어 낸다.
+잠이 모든 것을 남기지는 않는다. 자는 동안 어떤 기억은 굳고 어떤 기억은 옅어진다. 내일 쓸 일이라고 여긴 것이 더 잘 남는다는 보고도 있다. 무엇을 남길지는 잠들기 전에 이미 조금 정해지는 셈이다.`;
+/* 반쪽 높이에 맞춰 글을 자른다 */
+for(const [el,t] of [[l,L],[r,R]]){for(const s of t.split('\n')){const p=document.createElement('p');p.textContent=s;el.append(p)}const b=el.getBoundingClientRect();console.log(el.id,'글 높이',Math.round(b.height))}</script></body></html>
