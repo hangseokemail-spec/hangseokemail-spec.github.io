@@ -222,7 +222,7 @@ def main():
             rows = cot(code)
             vals = [y for _, y in rows]
             i = len(vals) - 1
-            wp, wv = week_prev(rows), cot_weeks(rows)
+            wp, wv = week_prev(rows), cot_weeks(rows) if COT_3Y == "v2" else None   # v2 셈은 v2일 때만 — v1(1/21까지 공식) 카드가 안 쓰는 계산의 예외로 멈추지 않게(12/22 다8 세 번째)
             cotd[key] = {"name": name, "date": rows[i][0], "mm_net_pct_oi": vals[i],
                          "pct_3y": pct_rank(wv, len(wv) - 1, win=len(wv), minw=52) if COT_3Y == "v2" else pct_rank(vals, i, win=sum(d > (dt.date.fromisoformat(rows[i][0]) - dt.timedelta(days=1096)).isoformat() for d, _ in rows), minw=52),   # 12/22 — 달력 3년, 주마다 마지막 보고 하나(주 2회 공개 구간이 두 배로 세어지지 않게)
                          "chg_1w": round(vals[i] - wp[1], 2) if wp else None, "chg_from": wp[0] if wp else None,

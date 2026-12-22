@@ -50,6 +50,43 @@ M.COT_3Y = 'v2'
 ok(len(S2) == len(S) + 52 and M.cot_card(S2)['pos_3y'] == M.cot_card(S)['pos_3y'] == round(100 * 105 / 156, 1), f"주 2회가 섞여도 3년 위치가 같음 ({M.cot_card(S2)['pos_3y']})")
 ok(M.cot_card(S[-51:])['pos_3y'] is None and M.cot_card(S[-52:])['pos_3y'] is not None, '52주가 안 되면 3년 위치를 비움')
 M.COT_3Y = 'v1'
+# 12/22 다8 세 번째(아스트라) — 원자재 COT 카드: v1일 때는 v2 셈(cot_weeks)을 부르지 않는다(그 예외가 v1 카드까지 멈추던 것)
+import json  # noqa: E402
+import tempfile  # noqa: E402
+import macro_cmdty as C  # noqa: E402
+
+
+def cmdty(mode, weeks):
+    """가짜 야후(실패)·가짜 CFTC(S2)로 macro_cmdty.main → (cot 칸, COT 오류)."""
+    keep = (C.yahoo, C.cot, C.time.sleep, C.cot_weeks, C.COT_3Y, sys.argv)
+    out = os.path.join(tempfile.mkdtemp(), 'us_cmdty.json')
+    try:
+        C.yahoo = lambda sym: (_ for _ in ()).throw(RuntimeError('가짜'))
+        C.cot, C.time.sleep, C.cot_weeks, C.COT_3Y, sys.argv = (lambda code: S2), (lambda s: None), weeks, mode, ['x', '--out', out]
+        sys.stdout, so = open(os.devnull, 'w'), sys.stdout
+        sys.stderr, se = sys.stdout, sys.stderr
+        try:
+            C.main()
+        finally:
+            sys.stdout.close()
+            sys.stdout, sys.stderr = so, se
+    finally:
+        C.yahoo, C.cot, C.time.sleep, C.cot_weeks, C.COT_3Y, sys.argv = keep
+    j = json.load(open(out, encoding='utf-8'))
+    return j['cot'], [e for e in j['status']['errors'] if e.startswith('COT')]
+
+
+def boom(rows, years=3):
+    raise RuntimeError('v2 셈이 깨짐')
+
+
+c1, e1 = cmdty('v1', boom)
+v1 = C.pct_rank([v for _, v in S2], len(S2) - 1, win=sum(d > (E - dt.timedelta(days=1096)).isoformat() for d, _ in S2), minw=52)
+ok(not e1 and len(c1) == 3 and c1['crude']['pct_3y'] == v1 and c1['crude']['chg_1w'] == -5.0, f'v1이면 v2 셈이 깨져도 카드가 나옴(전엔 COT 3개 모두 오류) ({e1})')
+ok(cmdty('v1', M.cot_weeks)[0] == c1, 'v1 값은 v2 셈과 무관')
+c2, e2 = cmdty('v2', M.cot_weeks)
+ok(not e2 and c2['crude']['pct_3y'] == C.pct_rank(M.cot_weeks(S2), len(M.cot_weeks(S2)) - 1, win=999, minw=52) != v1, 'v2로 바꾸면 주마다 한 표본')
+ok(len(cmdty('v2', boom)[1]) == 3, 'v2에서 깨지면 오류로 적음(예전대로)')
 if '--live' in sys.argv:
     b = M.b_cot('2023-01-01')['board']
     for k, v in b.items():
