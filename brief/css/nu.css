@@ -233,7 +233,7 @@
 .ne .tk{font-size:.78em;font-weight:600;color:var(--mute);letter-spacing:0;margin-left:2px;font-variant-numeric:normal}.ne-p [aria-pressed=true] .tk{color:#c9d3d8}.ne-c h3 .tk{font-size:.62em;margin-left:6px}
 .ne-p button .tk{display:block;margin:1px 0 0;font-size:11px;line-height:1.1;letter-spacing:0}.ne-p button{line-height:1.15;padding-top:4px;padding-bottom:4px}
 .nf-main .nf-ch,.nf-main .nf-ch svg{cursor:pointer}   /* 아이패드 사파리는 cursor:pointer가 있어야 위 칸으로 누름이 전해진다 */
-/* ---------- 액티브 ETF 첫 화면 시안: 늘린 종목 | 줄인 종목 | 곁들임 ---------- */
+/* ---------- 액티브 ETF 첫 화면: 늘린 종목 | 줄인 종목 | 곁들임 ---------- */
 .ae-t2{display:grid;gap:16px}.ae-t2 section{--c:var(--ink);background:var(--card);border-radius:18px;padding:16px 20px;min-width:0;display:flex;flex-direction:column}.ae-t2 section.up{--c:var(--up)}.ae-t2 section.down{--c:var(--down)}
 .ae-t2 h2{margin:0 0 8px;font-family:var(--sans);font-size:18px;font-weight:820;letter-spacing:-.03em;line-height:1.3;color:var(--ink);text-align:left}.ae-t2 section.up h2,.ae-t2 section.down h2{font-size:23px;color:var(--c)}.ae-t2 h2 small{font-size:15px;font-weight:650;color:var(--mute);letter-spacing:0}
 .ae-t2 ul{list-style:none;margin:0;padding:0}.ae-t2 li{margin:0}
