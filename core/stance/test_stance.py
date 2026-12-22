@@ -134,8 +134,9 @@ with tempfile.TemporaryDirectory() as h:
     put(h, 'core/stance/open/2026-12-17.json', {'moves': {**s_, 'MU': {'chg': -9.0}}})
     assert mode(B_) == 'full'                                             # 지수가 아닌 칸의 급변은 지수 큰 날이 아님
     k = '포트 v2(원칙 계좌 기준판)'
-    put(h, 'core/criteria/state.json', {'asof': '2026-12-18', 'criteria': 'x', 'v2': {'축': {'SMH': {'단계': '절반'}}, '틀릴 조건': {'①': True, '③': False}}})
-    assert S.ours_of(h, D18)[k]['틀릴 조건 켜짐'] == ['①'] and '확인 못 함' in S.ours_of(h, D17)[k]
+    put(h, 'core/criteria/state.json', {'asof': '2026-12-18', 'made': '2026-12-19T07:00+09:00', 'criteria': 'x', 'v2': {'축': {'SMH': {'단계': '절반'}}, '틀릴 조건': {'①': True, '③': False}}})
+    t9 = dt.datetime(2026, 12, 19, 9, 0, tzinfo=S.KST)
+    assert S.ours_of(h, D18, t9)[k]['틀릴 조건 켜짐'] == ['①'] and '확인 못 함' in S.ours_of(h, D17, t9)[k]
 print('test_stance ok(판단 방식·기준판)')
 
 # 결정 마감 + 3시간에 log가 없으면 hq 편지 한 번(12/20 — 12/18 회차 빠짐), 카드는 no_card면 안 냄
@@ -163,3 +164,28 @@ with tempfile.TemporaryDirectory() as h:
     put(h, 'radar/briefs.json', {'items': []})
     assert S.radar_ready(h, {'day': '2026-12-17', 'wait_radar': ['MU']}) == (False, ['MU'])   # 뒤 회차 카드로 안 풀림
 print('test_stance ok(빈 카드)')
+
+# 우리 해석 재료는 판단 시각까지 나온 것만(12/22 가2 M1)
+with tempfile.TemporaryDirectory() as h:
+    k9 = lambda s: dt.datetime.fromisoformat(s + '+09:00')   # noqa: E731
+    put(h, 'core/seokonomy/issues/index.json', {'updated': '2026-12-20T07:50+09:00', 'issues': [
+        {'issue': 2, 'no': 2, 'date': '2026-12-19', 'pub': '2026-12-20', 'summary': '뒤'}, {'issue': 1, 'no': 1, 'date': '2026-12-12', 'pub': '2026-12-13', 'summary': '앞'}, {'no': 9, 'summary': '날짜 없음'}]})
+    for d in ('18', '19'):
+        put(h, f'core/brief/editions/2026-12-{d}.json', {'published_at': f'2026-12-{d}T08:33+09:00'})
+    put(h, 'core/thesis/axes.json', {'axes': [{'id': 'a'}]})
+    put(h, 'core/reports/latest.json', {'at': '2026-12-19T08:40+09:00', 'top10': [{'title': 'r'}]})
+    put(h, 'core/criteria/state.json', {'asof': '2026-12-18', 'made': '2026-12-21T20:16+09:00', 'v2': {'축': {}}})
+    x = S.ours_of(h, D18, k9('2026-12-19T09:06'))                          # 지금 하는 판단
+    assert x['석코노미']['호'] == 1 and x['브리프']['판'] == '2026-12-19' and x['점선면 논리 카드'][0]['id'] == 'a' and x['새 리포트'][0]['title'] == 'r', x
+    assert S.ours_of(h, D18, k9('2026-12-20T07:00'))['석코노미']['호'] == 1 and S.ours_of(h, D18, k9('2026-12-20T08:00'))['석코노미']['호'] == 2   # 같은 날 나온 호는 목록 쓴 뒤부터
+    put(h, 'core/stance/log/2026-12-18.json', {**good, 'at': '2026-12-19T08:35+09:00'})
+    x = S.ours_of(h, D18, k9('2026-12-20T12:00'))                          # 결정한 뒤 다시 묶음 → 그 결정 시각까지만
+    assert x['석코노미']['호'] == 1 and x['브리프']['판'] == '2026-12-19' and '미확인' in x['점선면 논리 카드'] and '미확인' in x['새 리포트'] and '확인 못 함' in x['포트 v2(원칙 계좌 기준판)'], x
+    os.remove(os.path.join(h, 'core/stance/log/2026-12-18.json'))
+    put(h, 'core/stance/open/2026-12-18.json', {'decide_at': '2026-12-19T08:30+09:00'})
+    x = S.ours_of(h, D18, k9('2027-01-10T09:00'))                          # 결정 없이 오래 지난 날 → 정했던 결정 시각까지
+    assert x['브리프']['판'] == '2026-12-18' and '미확인' in x['새 리포트'], x
+    put(h, 'core/stance/current.json', {**good, 'day': '2026-12-18'})
+    put(h, 'core/stance/log/2026-12-16.json', {**good, 'day': '2026-12-16'})
+    assert S.prev_stance(h, '2026-12-17')['day'] == '2026-12-16' and S.prev_stance(h, '2026-12-19')['day'] == '2026-12-18' and S.prev_stance(h, '2026-12-15') == '없음'
+print('test_stance ok(판단 시각까지의 재료)')
