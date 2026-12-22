@@ -16,7 +16,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:inh
 :root{--px:28px}
 small,.s{font-size:14px;color:var(--sub);line-height:1.5}
 header{display:flex;gap:20px;align-items:center;padding:8px var(--px);border-bottom:1px solid var(--rule)}
-header .logo{font-weight:800;font-size:20px;text-decoration:none;letter-spacing:-.02em;white-space:nowrap}
+header .logo{display:flex;align-items:center;font-weight:800;font-size:20px;letter-spacing:-.02em;white-space:nowrap}.logo a{text-decoration:none}.logo .home{font-size:15px;font-weight:600;color:var(--sub);min-height:44px;display:flex;align-items:center;margin-right:16px;letter-spacing:0;white-space:pre}
 nav{display:flex;gap:4px}nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;text-decoration:none;font-weight:600;color:var(--sub);border-bottom:3px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
 .find{position:relative;flex:1;max-width:420px;margin-left:auto}
 .find input{width:100%;height:44px;border:1.5px solid var(--rule);border-radius:6px;background:var(--bg);padding:0 14px;font-size:16px}
@@ -76,9 +76,9 @@ q{quotes:none;font-size:14px;color:var(--sub);font-style:italic;line-height:1.5}
 @media(max-height:780px) and (min-width:761px){.parts li{padding:3px 0}.stack{height:12px}.list li{padding:8px 0}.comp{gap:8px}}
 @media(max-height:700px){.parts span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:999px){.rank{grid-template-columns:minmax(0,1fr)}.side{display:none}.hero{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 20px}.hero .ln{grid-area:2/1/3/-1}}
-@media(max-width:760px){:root{--px:16px}header{gap:12px;padding-block:6px}header .logo{font-size:17px}.find{max-width:none}
+@media(max-width:760px){:root{--px:16px}header{gap:12px;padding-block:6px}header .logo{font-size:17px}.logo .home{font-size:22px;padding:0 14px 0 16px;margin:0 0 0 -16px}.logo .home span{display:none}.find{max-width:none}
 body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(3,1fr);gap:0}nav a{min-height:50px;border:0;border-top:3px solid transparent}body[data-v=co] nav,footer{display:none}
-.rank{padding:8px var(--px) 4px}.left{gap:6px}.bar1{gap:6px}.bar1 .seg{width:100%}.bar1 .seg button{flex:1;padding:0 4px}.seg button{min-height:40px;font-size:15px}.seg{gap:4px}.seg.full button{font-size:14px}.seg small{font-size:13px}#vf button{flex:1 1 auto;padding:0 2px;letter-spacing:-.02em}#vf{gap:3px}.lead.x,.ev small{display:none}h2{font-size:19px}.hero .co{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm{overflow:hidden}
+.rank{padding:8px var(--px) 4px}.left{gap:6px}.bar1{gap:6px}.bar1 .seg{width:100%}.bar1 .seg button{flex:1;padding:0 4px}.seg button{min-height:40px;font-size:15px}.seg{gap:4px}.seg.full button{font-size:14px}.seg small{font-size:13px}#vf button{flex:1 1 auto;padding:0 2px;letter-spacing:-.02em}#vf button{line-height:1.15}#vf small{display:block}#vf{gap:3px}.lead.x,.ev small{display:none}h2{font-size:19px}.hero .co{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm{overflow:hidden}
 .hd:not(.no){display:none}.hd.no{display:none}.row{grid-template-columns:32px minmax(0,1fr) 80px 78px;gap:0 8px}.row .o{display:none}.sc i{display:none}.sc b{width:100%;font-size:22px}.tag{min-width:76px}.row.no{grid-template-columns:0 100px minmax(0,1fr)}.why{font-size:14px}.sc::after{content:"점";font-size:14px;color:var(--sub);margin-left:-8px}
 .comp{gap:8px;padding-bottom:8px}.hero{padding-block:8px;gap:2px 12px}.hero h1{font-size:32px}.hero .pt{padding:0;border:0;text-align:right}.hero .pt b{font-size:30px}.hero .pt small{font-size:13px}.hero .co{font-size:15px}.hero .co i,.hero .ln{display:none}.pn a{width:40px;height:44px}
 .comp .tabs{display:grid;grid-template-columns:repeat(4,1fr)}.pane,.body{gap:8px}.solo{padding-block:12px 8px}#tt{display:grid;grid-template-columns:repeat(3,1fr)}.lead{font-size:15px;line-height:1.5}
@@ -90,7 +90,7 @@ body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1
 @media(max-height:560px){body{height:auto;min-height:100dvh;overflow:auto}main{min-height:560px;height:560px}}
 @media(prefers-reduced-motion:no-preference){.seg button,.row{transition:background .16s}}
 </style></head><body data-v="rank">
-<header><a class="logo" href="#">펀더멘털 저울</a>
+<header><div class="logo"><a class="home" href="https://seoks.app/" aria-label="가판대로">‹<span> 가판대</span></a><a href="#">펀더멘털 저울</a></div>
 <div class="find"><input id="find" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-label="회사 찾기" placeholder="회사 이름이나 티커"><div id="hits" role="listbox"></div></div></header>
 <nav aria-label="화면"><a href="#" data-v="rank">순위</a><a href="#/map" data-v="map">한눈에</a><a href="#/trust" data-v="trust">얼마나 믿을까</a></nav>
 <main id="main"><div class="pane solo"><p>자료를 불러오는 중입니다.</p></div></main>

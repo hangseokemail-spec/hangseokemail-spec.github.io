@@ -902,6 +902,28 @@
         "style": "plain"
       },
       "added": "2026-12-04"
+    },
+    {
+      "id": "fund",
+      "name": "펀더멘털 저울",
+      "kind": "기업 값 판정 도구",
+      "desc": "실적에 견준 주가의 값",
+      "group": "always",
+      "tab": "market",
+      "shelf": "tool",
+      "url": "/fund/",
+      "accent": "#c4261d",
+      "source": {
+        "type": "static",
+        "label": "평일 장이 끝나면 다시 계산",
+        "title": "공시와 어닝콜 · 성장·이익률·과거 값",
+        "summary": "회사가 낸 공시와 어닝콜만으로 앞으로 벌 돈을 셈해, 지금 주가가 그에 견줘 알맞은지 비싼지 답하고 얼마면 답이 바뀌는지 보여 준다.",
+        "cover": "icons/fund-cover.svg"
+      },
+      "cover": {
+        "style": "plain"
+      },
+      "added": "2026-12-22"
     }
   ],
   "allNote": "만든 것 전부, 자주 나오는 순서로."
