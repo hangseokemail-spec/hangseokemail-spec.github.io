@@ -1462,20 +1462,11 @@
   // 탭 설정 split:"shelf"인 탭('전체' 포함)만 스위치를 띄운다. 마지막에 고른 쪽은 이 기기에만 적는다.
   const SHELFSTORE = 'seoks-hub-shelf-v1';
   const SHELVES = [
-    { id: 'read', name: '정보지', hint: '읽는 것', icon: '<path d="M4 5.5h12.5v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M16.5 9H20v8.5a2 2 0 0 1-2 2"/><path d="M7 9h6.5M7 12.5h6.5M7 16h4"/>' },
-    { id: 'tool', name: '도구', hint: '써 보는 것', icon: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/>' },
-    { id: 'play', name: '놀이', hint: '노는 것', icon: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/>' },
+    { id: 'read', name: '정보지' },
+    { id: 'tool', name: '도구' },
+    { id: 'play', name: '놀이' },
   ];
   // 안쪽 탭(갈래 단추)은 금융·놀이 두 탭에만 있고 모양은 하나다(2026-12-22 석스님 "탭을 넣는건 금융과 놀이만, 이 둘의 버튼을 통일시켜").
-  // 갈래마다 아이콘과 색 하나. 새 갈래를 projects.json subs에 더하면 여기에도 한 줄 적는다(안 적으면 '모두' 아이콘·먹색).
-  const SUBART = {
-    all: { ac: '#1d1d1f', icon: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>' },
-    read: { ac: '#c8432c', icon: SHELVES[0].icon },
-    tool: { ac: '#0068d1', icon: SHELVES[1].icon },
-    puzzle: { ac: '#8440cf', icon: '<path d="M4.5 8.5h4a2.3 2.3 0 1 1 4 0h4v4a2.3 2.3 0 1 1 0 4v3.5h-12z"/>' },
-    together: { ac: '#1a7f54', icon: '<circle cx="8.5" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M3 19c.3-3.4 2.4-5.2 5.5-5.2S13.7 15.6 14 19"/><path d="M15.5 14.3c3-.4 5 1.2 5.5 4.2"/>' },
-    challenge: { ac: '#b6530c', icon: '<path d="M6 21V4"/><path d="M6 5c4-2.2 7.5 2.2 12.5 0v8.5c-5 2.2-8.5-2.2-12.5 0"/>' },
-  };
   const shelfOf = (sid) => { const p = projOf(sid); return SHELVES.some((g) => g.id === p.shelf) ? p.shelf : p.tab === 'play' ? 'play' : p.schedule ? 'read' : 'tool'; };
   const shelfLoad = () => { try { return JSON.parse(localStorage.getItem(SHELFSTORE)) || {}; } catch (err) { return {}; } };
   const isShelf = (t) => !!t && t.split === 'shelf';
@@ -1520,9 +1511,8 @@
     const shelf = isShelf(t);
     const has = sidsOf(cards);
     const btn = (g) => {
-      const art = SUBART[g.id] || SUBART.all;
       const n = g.id === 'all' ? has.length : g.ids.filter((sid) => has.includes(sid)).length;
-      return `<button type="button" class="sub" data-sub="${esc(g.id)}" style="--sa:${art.ac}" aria-pressed="${g.id === cur}" aria-label="${esc(g.name)} ${n}개"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true">${art.icon}</svg></span><span class="sn">${esc(g.name)}</span><span class="sc">${n}</span><i class="sdot" aria-hidden="true"></i></button>`;
+      return `<button type="button" class="sub" data-sub="${esc(g.id)}" aria-pressed="${g.id === cur}" aria-label="${esc(g.name)} ${n}개"><span class="sn">${esc(g.name)}</span><span class="sc">${n}</span><i class="sdot" aria-hidden="true"></i></button>`;
     };
     box.innerHTML = `<div class="sw">${[{ id: 'all', name: '모두' }, ...subs].map(btn).join('')}</div>`;
     box.hidden = false;
