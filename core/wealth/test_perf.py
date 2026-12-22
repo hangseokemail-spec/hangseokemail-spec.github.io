@@ -33,6 +33,32 @@ def test_cash_dilutes():
     assert abs(dict(res['a1'])['2026-12-10'] - 10 / 200) < 1e-9
 
 
+def test_one_market_closed():
+    """다1 — 한국만 쉬는 12/31: 쉬는 계좌도 분모에. 보합·미수신·현금 계좌·둘 다 휴장도."""
+    D = ['2026-12-30', '2026-12-31', '2027-01-04']
+    q = P.Px({'AAA': dict(zip(D, [100, 110, 110])), '005930': {D[0]: 1000, D[2]: 1000}, 'KRW=X': {**dict.fromkeys(D, 1000), '2027-01-01': 1000}})
+    us = {'rows': {'AAA': 1}, 'cash': {}, 'cur': {'AAA': 'USD'}}           # 10만 원
+    kr = {'rows': {'005930': 900}, 'cash': {}, 'cur': {'005930': 'KRW'}}    # 90만 원
+    snaps = [(D[0], {'us': us, 'kr': kr})]
+    res, _ = P.account_returns(snaps, q, 1000)
+    a = dict(res['all'])
+    assert abs(a[D[1]] - 0.01) < 1e-9, a           # 전엔 +10%
+    assert D[1] not in dict(res['kr'])             # 쉬는 계좌 자기 줄은 안 만듦
+    assert a[D[2]] == 0 and dict(res['kr'])[D[2]] == 0   # 정상 보합일은 0%로 남음
+    assert '2027-01-01' not in a                   # 둘 다 쉬는 날(환율만 있음)은 줄 없음
+    cal = {'us': {'closed': {'2027-01-01': 'x'}}, 'kr': {'closed': {'2026-12-31': 'x', '2027-01-01': 'x'}}}
+    assert P.late_days(snaps, q, cal) == {}        # 휴장은 늦음이 아님
+    q2 = P.Px({**q.p, '005930': {D[0]: 1000}})     # 1/4 한국 시세가 아직 안 옴
+    assert P.late_days(snaps, q2, cal) == {D[2]: ['kr']}
+    cash = {'rows': {}, 'cash': {'USD': 100}, 'cur': {}}
+    r2, _ = P.account_returns([(D[0], {'us': us, 'c': cash})], q, 1000)
+    assert abs(dict(r2['all'])[D[1]] - 0.05) < 1e-9     # 달러 현금만 든 계좌도 달러로 분모에
+    # 쉰 시장이 다시 열리는 날은 마지막 종가 대비 전체 변화가 한 번만 잡힘
+    q3 = P.Px({**q.p, '005930': {D[0]: 1000, D[2]: 1100}})
+    r3, _ = P.account_returns(snaps, q3, 1000)
+    assert abs(dict(r3['kr'])[D[2]] - 0.1) < 1e-9
+
+
 def test_trade_day_after_close():
     us = DAYS
     assert P.trade_day('2026-12-10T18:05+09:00', us) == '2026-12-10'   # 한국 저녁 → 그날 밤 미국장 종가

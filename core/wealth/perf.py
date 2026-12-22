@@ -175,6 +175,33 @@ def _fx(px, day):
     return float(v) if v else 1400.0
 
 
+def _is_usd(a):
+    """달러 계좌인가 — 종목 통화로, 종목이 없으면 현금 통화로(현금만 든 달러 계좌도 분모에 들어가므로)."""
+    if a['cur']:
+        return any(c == 'USD' for c in a['cur'].values())
+    c = a['cash'] if isinstance(a['cash'], dict) else {}
+    return any(str(k).upper().startswith('USD') and float(v or 0) for k, v in c.items())
+
+
+def late_days(snaps, px, cal):
+    """그 시장이 열렸는데(core/calendar.json) 들고 있는 종목 봉이 아직 없는 날 → {날짜: [계좌]}. 그날 모아보기 수익률은 잠정 —
+    봉이 오면 다음 회차가 처음부터 다시 계산해 바로잡는다. 휴장은 여기 안 들어감(직전 종가 이월이 맞는 값)."""
+    if not snaps or not isinstance(cal, dict):
+        return {}
+    out = {}
+    held = {t for _, s in snaps for a in s.values() for t in a['rows']}
+    for day in sorted({d for t in held for d in px.p.get(t, {}) if d >= snaps[0][0]}):
+        wd = dt.date.fromisoformat(day).weekday()
+        snap = [s for d, s in snaps if d <= day][-1]
+        for aid, a in snap.items():
+            for t in a['rows']:
+                m = 'kr' if a['cur'].get(t) == 'KRW' else 'us'
+                if wd < 5 and day not in ((cal.get(m) or {}).get('closed') or {}) and px.sorted.get(t) and not px.has(t, day):
+                    out.setdefault(day, []).append(aid)
+                    break
+    return out
+
+
 def account_returns(snaps, px, fx_view):
     """→ ({범위: [(날짜, 일간 수익률)]}, 시작일). 범위 = 계좌 id들 + 'all'."""
     if not snaps:
@@ -184,7 +211,7 @@ def account_returns(snaps, px, fx_view):
     res, allr = {}, {}
     for day in days:
         snap = [s for d, s in snaps if d <= day][-1]
-        tot_v, tot_pnl = 0.0, 0.0
+        tot_v, tot_pnl, any_moved = 0.0, 0.0, False
         for aid, a in snap.items():
             v0 = v1 = 0.0
             moved = False
@@ -206,14 +233,16 @@ def account_returns(snaps, px, fx_view):
                 v0 += q * p0
                 v1 += q * p1
             cash = sum(float(x or 0) for x in (a['cash'] or {}).values()) if isinstance(a['cash'], dict) else 0.0
-            if not moved or v0 + cash <= 0:
+            if v0 + cash <= 0:
                 continue
-            r = (v1 - v0) / (v0 + cash)
-            res.setdefault(aid, []).append((day, r))
-            k = fx_view if any(c == 'USD' for c in a['cur'].values()) else 1.0
+            if moved:   # moved = 그날 봉이 있음(가격이 그대로인 보합일도 봉이 있어 0%로 남음)
+                any_moved = True
+                res.setdefault(aid, []).append((day, (v1 - v0) / (v0 + cash)))
+            # 12/22 다1 — 쉬는 시장·시세 늦은 계좌도 모아보기 분모에(손익 0). 전에는 통째로 빠져 열린 시장 계좌 수익률이 전체 수익률로 남았다
+            k = fx_view if _is_usd(a) else 1.0
             tot_v += (v0 + cash) * k
             tot_pnl += (v1 - v0) * k
-        if tot_v > 0:
+        if any_moved and tot_v > 0:
             allr[day] = tot_pnl / tot_v
     if allr:
         res['all'] = sorted(allr.items())
@@ -757,6 +786,7 @@ def run(L, hub, dry=False, fetch=True, today=None):
 
     acc, start = account_returns(snaps, px, fx)
     start = start or start0
+    late = late_days(snaps, px, B.load(os.path.join(hub, 'core', 'calendar.json'), {}))
     series = {k: v for k, v in acc.items()}
     for b in BENCH:
         series[b] = bench_returns(px, b, start)
@@ -773,7 +803,7 @@ def run(L, hub, dry=False, fetch=True, today=None):
     daily = []
     for scope, rows in series.items():
         for r in cum_rows(rows):
-            daily.append({**r, 'scope': scope})
+            daily.append({**r, 'scope': scope, **({'late': True} if scope == 'all' and r['date'] in late else {})})
     daily.sort(key=lambda r: (r['date'], r['scope']))
     table = {scope: period_table(rows, today) for scope, rows in series.items()}
     me = month_pct(series.get('all') or [], today)
@@ -796,6 +826,7 @@ def run(L, hub, dry=False, fetch=True, today=None):
         if series.get(scope):
             curves[scope] = [[r['date'], r['cum']] for r in cum_rows(series[scope])]
     summary = {'v': 1, 'made': B.stamp(), 'start': start, 'asof_us': last_us, 'fx_view': round(fx, 2),
+               'late': sorted(late)[-10:],   # 시세가 덜 온 날(잠정) — 오면 다음 회차에 바로잡힘
                'line': line, 'month': {'me': me, 'spy': sp, 'model': pk, 'model_label': pk_lab},
                'periods': table, 'curves': curves,
                'decisions': {'n': len(decs), 'scored': sum(1 for d in decs if d['h']), 'recent': decs[-30:]},
