@@ -263,21 +263,26 @@ class Model:
 
     def live(self, start=LIVE_START):
         """실전 시작 뒤 '모델' 낙폭(계좌 아님) — 시작일 종가 = 1이 첫 고점, 시작일까지의 수익은 넣지 않음. bear() 뒤에 부름.
-        → {낙폭, 고점일, 이력: 국면별 한도에 새로 닿은 날들(국면이 바뀌어도 남음)}. 시작 전이면 낙폭 None."""
+        → {낙폭, 고점일, 이력: 한도마다 새로 닿은 날들(국면이 바뀌어도 남음)}. 시작 전이거나 시작일 시세가 없으면 낙폭 None.
+        새로 닿음 = 그날 국면의 한도를 넘었고, 낙폭이 그 한도 위로 돌아온 적 없이 이미 적은 한도가 아닐 때 —
+        평시 −30%를 적은 뒤 대세 하락 −40%에 닿으면 따로 적음(12/22 가2 2번)."""
         i0 = bisect.bisect_left(self.D, dt.date.fromisoformat(start))
         if i0 >= self.N:
             return {'낙폭': None, '고점일': None, '이력': []}
+        if self.D[i0] != dt.date.fromisoformat(start):   # 다음 거래일을 시작일로 조용히 바꾸지 않음
+            return {'낙폭': None, '고점일': None, '이력': [], '결측': f'시작일({start}) 시세 없음'}
         r = self.rets[i0:].copy()
         r[0] = 0.0
         c = np.cumprod(1 + r)
         hi = np.maximum.accumulate(c)
-        hist, was = [], False
+        hist, hit = [], set()
         for k in range(len(c)):
             dd, b = float(c[k] / hi[k] - 1), bool(self.BEAR[i0 + k])
-            on = dd <= (DD_BEAR if b else DD_NORMAL)
-            if on and not was:
-                hist.append({'날': str(self.D[i0 + k]), '국면': '대세 하락' if b else '평시', '낙폭 %': round(dd * 100, 1), '한도 %': round((DD_BEAR if b else DD_NORMAL) * 100)})
-            was = on
+            lim = DD_BEAR if b else DD_NORMAL
+            hit = {x for x in hit if dd <= x}
+            if dd <= lim and lim not in hit:
+                hist.append({'날': str(self.D[i0 + k]), '국면': '대세 하락' if b else '평시', '낙폭 %': round(dd * 100, 1), '한도 %': round(lim * 100)})
+                hit.add(lim)
         return {'낙폭': dd, '고점일': str(self.D[i0 + int(np.argmax(c))]), '이력': hist}
 
     def price_line(self, t, i, tr_level):
@@ -386,7 +391,7 @@ def state(cfg, asof=None, px=PX, closed=()):
                   '오늘 종가로 다시 재면': {t: round(w, 4) for t, w in new.items()},
                   '뜻': '규칙 = 마지막 권고 때 맞춘 몫 · 흘러간 = 그 뒤 값이 움직여 바뀐 몫 · 오늘 종가로 다시 재면 = 지금이 점검일이라면(참고, 주문 아님). 보유 아님'},
         '국면': {'대세 하락(사전 정의)': bear_on, 'SPY 252일 고점 대비 %': round(spy_dd * 100, 1), '낙폭 한도': '−40%' if bear_on else '−30%'},
-        '틀릴 조건': {**trip, '실전 시작': LIVE_START, '실전 시작 뒤 모델 낙폭 %': p1(lv['낙폭']), '실전 시작 뒤 고점일': lv['고점일'], '한도 도달 이력': lv['이력'],
+        '틀릴 조건': {**trip, '실전 시작': LIVE_START, '실전 시작 뒤 모델 낙폭 %': p1(lv['낙폭']), '실전 시작 뒤 고점일': lv['고점일'], '한도 도달 이력': lv['이력'], **({'실전 시작 결측': lv['결측']} if lv.get('결측') else {}),
                   '모델 고점 대비 %': p1(dd), '모델 12개월 %': p1(m12), 'SPY 12개월 %': p1(spy12), '1년 권고 수': n1y,
                   '① 재는 기준': '2006년부터 돌린 모델 전체 고점(실전 시작 뒤 기준으로 바꿀지는 석스님 확인 대기) — 실전 시작 뒤 낙폭·이력은 모델 값 참고, 실제 계좌 아님'},
         '경계': edge,
@@ -412,7 +417,7 @@ def trips_on(v):
 def dd_text(v):
     x = v['틀릴 조건']
     a = x.get('실전 시작 뒤 모델 낙폭 %')
-    return f"모델 낙폭 실전 시작({x['실전 시작'][5:].replace('-', '/')}) 뒤 {'미정' if a is None else f'{a}%'} · 전체 고점 대비 {x['모델 고점 대비 %']}%"
+    return f"모델 낙폭 실전 시작({x['실전 시작'][5:].replace('-', '/')}) 뒤 {x.get('실전 시작 결측') or '미정' if a is None else f'{a}%'} · 전체 고점 대비 {x['모델 고점 대비 %']}%"
 
 
 def trip_line(v):

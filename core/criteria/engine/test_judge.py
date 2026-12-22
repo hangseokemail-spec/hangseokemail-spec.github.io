@@ -474,6 +474,23 @@ def c48_v2_near_assets_raw_and_200line():
     assert n(axis={'Z': (float('nan'), 0.019)})['Z'] == ['축 경계']
 
 
+@case
+def c49_v2_live_regime_limits():
+    m = P.Model.__new__(P.Model)
+    m.D = [dt.date(2026, 12, 21) + dt.timedelta(days=k) for k in range(6)]
+    to = lambda dds: np.array([0] + [(1 + b) / (1 + a) - 1 for a, b in zip([0] + dds, dds)])   # 낙폭 줄 → 하루 수익   # noqa: E731
+    m.N, m.rets = 6, to([-0.31, -0.41, -0.41, -0.35, -0.41])
+    m.BEAR = np.array([False, False, True, False, True, True])
+    h = [(x['날'][-2:], x['한도 %']) for x in m.live()['이력']]
+    assert h == [('22', -30), ('23', -40), ('26', -40)], ('평시 −31% 다음 날 대세 −41%도 따로, −40% 위로 돌아왔다 다시 닿으면 또', h)
+    m.D = [d + dt.timedelta(days=1) for d in m.D]
+    x = m.live()
+    assert x['낙폭'] is None and '시작일(2026-12-21) 시세 없음' == x['결측'], x
+    v = J.judge('2026-12-18', px=FPX, cur_path=V2)['v2']
+    v['틀릴 조건']['실전 시작 결측'] = x['결측']
+    assert '시세 없음' in P.dd_text(v) and '미정' not in P.dd_text(v)
+
+
 def main():
     bad = 0
     for f in CASES:
