@@ -19,7 +19,7 @@
 
 SEC는 User-Agent에 연락처를 요구한다: 환경변수 SEC_UA(예: "이름 연락처")를 쓰고, 없으면 일반 이름을 쓴다.
 """
-import argparse, datetime as dt, io, json, os, sys, time, urllib.parse, urllib.request, urllib.error, gzip, zipfile
+import argparse, calendar, datetime as dt, io, json, os, sys, time, urllib.parse, urllib.request, urllib.error, gzip, zipfile
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -191,6 +191,12 @@ def split_adj(sp):
     return f
 
 
+def months_back(ymd, n):
+    """yyyymmdd 정수에서 달력으로 n달 앞(그 달에 없는 날이면 말일) → yyyymmdd 정수. 정수끼리 빼면 1월에서 '0월'이 되고 2월 말일이 빠진다(12/22 다5)."""
+    y, m = divmod(ymd // 10000 * 12 + ymd // 100 % 100 - 1 - n, 12)
+    return (y * 100 + m + 1) * 100 + min(ymd % 100, calendar.monthrange(max(y, 1), m + 1)[1])
+
+
 def eps_check(rows):
     """eps_adj 거르기: 순이익 ÷ eps_adj = 주식 수가 앞선 두 해(8분기) 중앙값(짝수 개면 위쪽 값 — 증자·합병으로 주식 수가 늘어난 줄을 덜 지움)의 0.6~1.67배 밖이거나 부호가 다르면 비운다(분할 반영이 어긋난 공시·우선주 등).
     견주는 값은 그 줄 공시일까지 공시된 앞 분기만(앞 분기가 더 늦게 공시됐으면 그때는 모르던 값), 분기가 빠져 있어도 두 해보다 멀리 가지 않는다."""
@@ -198,8 +204,9 @@ def eps_check(rows):
     for i, r in enumerate(rows):
         if r[NCOL] is None or r[4] is None:
             continue
-        # 그 분기보다 앞선 8분기만 — 뒤 분기·자기 값은 안 봄(다5: 미래 값이 과거 채택을 바꾸던 것). r[0] − 20100 = 두 해 전 분기말에 한 달 여유(yyyymmdd 정수)
-        near = [sh[j] for j in range(max(0, i - 8), i) if sh[j] and sh[j] > 0 and rows[j][1] <= r[1] and rows[j][0] >= r[0] - 20100]
+        # 그 분기보다 앞선 8분기만 — 뒤 분기·자기 값은 안 봄(다5: 미래 값이 과거 채택을 바꾸던 것). 25달 = 두 해 전 분기말에 한 달 여유
+        lo = months_back(r[0], 25)
+        near = [sh[j] for j in range(max(0, i - 8), i) if sh[j] and sh[j] > 0 and rows[j][1] <= r[1] and rows[j][0] >= lo]
         if (sh[i] is not None and sh[i] <= 0) or (len(near) >= 5 and sh[i] is not None and not 0.6 <= sh[i] / sorted(near)[len(near) // 2] <= 1.67):
             r[NCOL] = None
     return rows
