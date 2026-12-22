@@ -31,10 +31,12 @@ import datetime as dt, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from zoneinfo import ZoneInfo
 import wbase as B  # noqa: E402
 sys.path.insert(0, os.path.join(B.HUB, 'core', 'data'))
 import prices as P  # noqa: E402
 
+ET = ZoneInfo('America/New_York')
 SETTLE_MIN = 20       # 마감 뒤 이만큼 지나야 종가를 확정으로 봄
 JUMP = 0.30           # 하루에 이보다 크게 움직인 종가는 자료 오류일 수 있어 사람이 확인
 EST_MAX_DAYS = 4      # 이익 추정 자료 나이
@@ -215,7 +217,7 @@ def known(LG, r):
     return max(k, got) if got else k + dt.timedelta(days=2)   # 미국 날짜라 한국 시간으로 하루가 더 갈 수 있음
 
 
-def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=()):
+def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=(), oldest=None):
     """실제 자료. bars = {대상: [(날짜, 종가, 분할)]}, 풀에 있는 것만(바깥 호출 없음)."""
     F = {'t': t, 'bars': {}, 'market': {}, 'est': {}, 'ind': {}, 'hold': {}, 'cash': {}, 'stance': B.load(os.path.join(hub, 'core', 'stance', 'current.json'), None), 'rel': {}, 'rel_day': {}}
     H = B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}
@@ -232,8 +234,13 @@ def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=()):
     want = set(syms) | {'^GSPC'} | {k for r in F['hold'].values() for k in r}
     want |= {str(c.get('what')) for c in (F['stance'] or {}).get('invalid_if') or [] if isinstance(c, dict) and str(c.get('what') or '').lower() not in IND_KO}
     ps = {s: pool_sym(s, hub) for s in want}
+    since = t.date() - dt.timedelta(days=420)
+    try:   # 풀림을 판단한 날까지 되짚을 때 그날의 52주 고점·200일선도 셀 수 있게
+        since = min(since, dt.date.fromisoformat(str(oldest)[:10]) - dt.timedelta(days=400)) if oldest else since
+    except ValueError:
+        pass
     try:
-        r = P.get_daily(sorted(set(ps.values())), since=(t.date() - dt.timedelta(days=420)).isoformat(), app='wealth', allow_fetch=False, now=t)
+        r = P.get_daily(sorted(set(ps.values())), since=since.isoformat(), app='wealth', allow_fetch=False, now=t)
     except Exception as e:  # noqa: BLE001 — 못 읽으면 모두 '모름'
         print(f'확정 종가 못 읽음: {type(e).__name__}', file=sys.stderr)
         r = {}
@@ -584,7 +591,7 @@ def _rel_early(items, F):
         try:
             due = due_ts(v)
             day = ((F.get('rel_day') or {}).get(v['series']) or {}).get(v['period'])
-            while day and due.date().isoformat() < day:
+            while day and due.astimezone(ET).date().isoformat() < day:   # 발표된 날(known_at)은 미국 날짜 — 미국 오후 발표는 한국 날짜로 하루 뒤라 어긋남
                 due += dt.timedelta(days=1)
         except ValueError:
             continue
@@ -602,7 +609,7 @@ def _mixed(items):
     for v in items or []:
         if not isinstance(v, dict) or not isinstance(v.get('of'), list):
             continue
-        sub = leaves(v['of'])
+        sub = list(leaves(v['of']))   # 한 번만 훑는 것이라 목록으로 — 종가보다 앞에 적힌 추정이 빠지던 길(12/22 네온 8차)
         if v.get('type') == 'all' and any(z.get('type') in PX for z in sub):
             out += [z for z in sub if z.get('type') in NOW_ONLY]
         else:
@@ -614,35 +621,56 @@ def _leaf_id(v):
     return B.alert_id('leaf', json.dumps(v, ensure_ascii=False, sort_keys=True), '')
 
 
+def _rel_items(x):
+    """풀림 조건 전부 — release_verify와 화면용 release를 옮긴 것. released()와 rel_log()가 같은 목록을 봐야 못 적은 항목 때문에 막히지 않음(12/22 네온 8차)."""
+    items = list(x.get('release_verify') or [])
+    return items + [from_cond(x['release'], x.get('target')) or {'type': 'human', 'text': '풀림 조건'}] if x.get('release') else items
+
+
 def rel_log(x, F):
     """종가와 묶인 추정·지표·보유를 거래일마다 따로 적은 것 — 그날 종가가 며칠 늦게 와도 그날의 추정과 맞춰 봄(12/22 원격 검토).
-    그날 장이 끝나고 다음 장이 끝나기 전까지 잰 값이 그날 것. 한 번이라도 맞으면 맞음, 못 잰 것은 안 적음. 적을 것이 없으면 None."""
-    items = _mixed(x.get('release_verify'))
-    if not items:
+    그날 장이 끝나고 다음 장이 끝나기 전까지 잰 값이 그날 것(지표는 그 값의 날짜 칸에). 한 번이라도 맞으면 맞음, 못 잰 것은 안 적음. 적을 것이 없으면 None."""
+    items = _rel_items(x)
+    ask = _mixed(items)
+    if not ask:
         return None
     old = x.get('rel_log') if isinstance(x.get('rel_log'), dict) and x['rel_log'].get('sig') == rel_sig(x) else {}
     out = {'sig': rel_sig(x), 'days': {k: dict(v) for k, v in (old.get('days') or {}).items()}}
-    got = {_leaf_id(v): one(v, {**x, 'verify': None}, F)['ok'] for v in items}
-    for m in sorted({F['market'].get(str(v.get('ticker') or ''), 'us') for v in leaves(x['release_verify']) if v.get('type') in PX} - {'none'}):
+    got = [(v, one(v, {**x, 'verify': None}, F)['ok']) for v in ask]
+    for m in sorted({F['market'].get(str(v.get('ticker') or ''), 'us') for v in leaves(items) if v.get('type') in PX} - {'none'}):
         d, final = session(m, F['t'])
-        row = out['days'].setdefault(f"{m}:{(d if final else prev_session(m, d)).isoformat()}", {})
-        for k, ok in got.items():
-            if ok is not None:
-                row[k] = bool(ok or row.get(k))
+        d = (d if final else prev_session(m, d)).isoformat()
+        for v, ok in got:
+            if ok is None:
+                continue
+            day = str(F['ind'][v['series']][0])[:10] if v['type'] == 'ind' and v['series'] in IND_MAX_DAYS else d   # 마감 직후의 어제 지표를 오늘 것으로 적지 않게
+            row = out['days'].setdefault(f'{m}:{day}', {})
+            row[_leaf_id(v)] = bool(ok or row.get(_leaf_id(v)))
     return out
+
+
+def _past_row(log, m, d, ask):
+    """그 거래일에 적어 둔 값. 지표는 그날 값이 아예 안 나온 날(휴무·수집 빠짐)이면 허용 나이 안의 바로 앞 값."""
+    row = dict(log.get(f'{m}:{d.isoformat()}') or {})
+    for v in ask:
+        k, p = _leaf_id(v), d
+        for _ in range(IND_MAX_DAYS.get(v.get('series'), 0) if v['type'] == 'ind' and k not in row else 0):
+            p = prev_session('us', p)
+            if k in (log.get(f'{m}:{p.isoformat()}') or {}):
+                row[k] = log[f'{m}:{p.isoformat()}'][k]
+                break
+    return row
 
 
 def released(x, F):
     """풀림 조건에 판단 뒤 한 번이라도 닿았나 → 줄(ok True = 풀림) 또는 None(풀림 조건 없음).
     가장 최근 종가만 보면, 닿은 날 자료가 늦었거나 대세로 쉬는 사이 닿았다가 되돌아온 것을 잊고 나중에 울린다(12/22 네온 7차)."""
-    items = list(x.get('release_verify') or [])
-    if x.get('release'):
-        w = from_cond(x['release'], x.get('target'))
-        if w is None and not items:
-            return {'text': '풀림 조건', 'ok': None, 'now': '코드가 잴 수 없음', 'asof': None}
-        items.append(w or {'type': 'human', 'text': '풀림 조건'})
+    items = _rel_items(x)
     if not items:
         return None
+    if not x.get('release_verify') and items[0].get('type') == 'human':
+        return {'text': '풀림 조건', 'ok': None, 'now': '코드가 잴 수 없음', 'asof': None}
+    ask = _mixed(items)
     rel, y, G = {'type': 'any', 'of': items}, {**x, 'verify': None}, _rel_early(items, F)
     now = one(rel, y, G)
     px = [v for v in leaves(items) if v.get('type') in PX]
@@ -658,7 +686,7 @@ def released(x, F):
             while close_ts(m, d) > after:
                 T = close_ts(m, d) + dt.timedelta(minutes=max(SETTLE_MIN, 30))
                 if d.isoformat() <= _until(x):
-                    r = one(rel, y, {**G, 't': T, '_past': log.get(f'{m}:{d.isoformat()}') or {}})
+                    r = one(rel, y, {**G, 't': T, '_past': _past_row(log, m, d, ask)})
                     if r['ok'] is True:
                         return {**r, 'now': f"{d.month}/{d.day}에 이미 닿음 — {r['now']}"}
                     if r['ok'] is None and unk is None:

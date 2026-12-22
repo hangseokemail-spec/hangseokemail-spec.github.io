@@ -288,7 +288,7 @@ def third_review():
     ok('정리' not in str(n['push']) and '처분' not in str(n['push']) and '확정 전' in str(n['push']), '중립 문구에 자유 글이 안 섞임')
     # C4 풀림 조건에만 있는 발표 자료도 읽음
     got = {}
-    fx, CC.facts = CC.facts, lambda *a: got.setdefault('s', a[-1]) and {} or {}
+    fx, CC.facts = CC.facts, lambda *a, **k: got.setdefault('s', a[-1]) and {} or {}
     TW.facts_for('', '', [{**HALF, 'release_verify': [FIRST['verify'][1]]}], None)
     CC.facts = fx
     ok(got['s'] == {'fred:PCEPILFE'}, '풀림 조건의 발표 자료도 모음')
@@ -989,6 +989,32 @@ def seventh_neon():
     ok(list(y['rel_log']['days']['us:2026-12-23'].values()) == [True], '같은 날 한 번 맞았으면 맞음으로 남음')
     y, s, *_ = play(BUY, G('2026-12-24T07:00', d22, ('2026-12-23', 495.0)))
     ok('rel_log' not in y, '종가만 있는 풀림엔 기록을 안 남김')
+    # 네온 8차 — 추정을 종가보다 앞에 적은 것, 화면용 release의 all, 지표는 그 값의 날짜 칸에, 미국 오후 발표
+    rv = {**ev, 'release_verify': [{'type': 'all', 'of': ev['release_verify'][0]['of'][::-1]}]}
+    y, s, L, tmp = play(rv, E('2026-12-24T07:00', dn, d22, d23))
+    y, s, *_ = play(rv, E('2026-12-25T07:00', up, d22, d23, d24), L=L, tmp=tmp)
+    ok(y['state'] == '발동' and '사자' in s, '추정을 앞에 적어도 기록이 남음')
+    old_ = {**{k: v for k, v in BUY.items() if k != 'release_verify'}, 'release': {'type': 'all', 'conds': [{'type': 'price_below', 'value': 490}, {'type': 'price_below', 'series': 'fg', 'op': '<=', 'value': 30}]}}
+
+    def I(t, fg, *days):
+        f = G(t, *days)
+        f['ind']['fg'] = fg
+        return f
+    y, s, L, tmp = play(old_, I('2026-12-24T12:00', ('2026-12-23', 60.0), d22, d23))
+    y, s, *_ = play(old_, I('2026-12-25T07:00', ('2026-12-24', 20.0), d22, d23, d24), L=L, tmp=tmp)
+    ok(y['state'] == '발동' and '사자' in s, '화면용 release의 all도 기록해 맞춤')
+    y, s, L, tmp = play(old_, I('2026-12-24T06:30', ('2026-12-22', 20.0), d22))   # 마감 직후 — 어제 지표
+    y, s, *_ = play(old_, I('2026-12-24T12:00', ('2026-12-23', 60.0), d22), L=L, tmp=tmp)
+    ok(sorted(y['rel_log']['days']) == ['us:2026-12-22', 'us:2026-12-23'], '지표는 그 값의 날짜 칸에')
+    y, s, *_ = play(old_, I('2026-12-25T07:00', ('2026-12-24', 60.0), d22, d23, d24), L=L, tmp=tmp)
+    ok(y['state'] == '발동' and '사자' in s, '어제 지표와 오늘 종가를 섞어 풀림으로 보지 않음')
+    y, s, L, tmp = play(old_, I('2026-12-24T06:30', ('2026-12-22', 60.0), d22))
+    ok(CC.released(y, I('2026-12-25T07:00', ('2026-12-24', 60.0), d22, d23, d24))['ok'] is False, '그날 지표가 안 나왔으면 바로 앞 값으로')
+    pm = {**BUY, 'made': '2026-12-22T10:00+09:00', 'release_verify': [{'type': 'all', 'of': [{'type': 'released', 'series': 'fred:P', 'period': 'x', 'due': '2026-12-23T04:00'}, {'type': 'close', 'ticker': 'AAA', 'op': '<', 'value': 490}]}]}
+    slip = {'rel': {'fred:P': {'x': at('2026-12-24T07:00')}}, 'rel_day': {'fred:P': {'x': '2026-12-23'}}}
+    ok(CC.released(pm, G('2026-12-25T07:00', ('2026-12-22', 485.0), ('2026-12-23', 495.0), d24, **slip))['ok'] is False, '12/22 15시(동부) 발표가 하루 밀렸으면 12/22 종가는 안 셈')
+    slip['rel_day']['fred:P']['x'] = '2026-12-22'
+    ok(CC.released(pm, G('2026-12-25T07:00', ('2026-12-22', 485.0), ('2026-12-23', 495.0), d24, **slip))['ok'] is True, '제때 나왔으면 그날 종가부터 셈')
     both = {**BUY, 'release_verify': [*BUY['release_verify'], {'type': 'eps', 'ticker': 'AAA', 'days': 30, 'op': '<=', 'value': -5}]}
     ok(CC.released(both, G('2026-12-25T07:00', d22, ('2026-12-23', 495.0), d24))['ok'] is False and CC.released(both, G('2026-12-25T07:00', d22, d23, d24))['ok'] is True, '따로 적은 추정은 지금 값으로, 종가는 되짚어')
     f = G('2026-12-25T07:00', d22, ('2026-12-23', 495.0), d24)

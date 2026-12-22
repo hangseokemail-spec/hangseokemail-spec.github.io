@@ -657,7 +657,7 @@ def facts_for(hub, L, trs, t):
     """그 트리거들을 재는 데 필요한 자료 전부."""
     series = {str(v['series']) for x in trs if isinstance(x, dict) for v in [*CC.leaves(x.get('verify')), *CC.leaves(x.get('release_verify'))] if v.get('type') == 'released' and v.get('series')}
     return CC.facts(hub, L, CC.needs(trs) | {str(x['target']) for x in trs if isinstance(x, dict) and x.get('target') and x.get('target') not in IND and B.TICK_RE.match(str(x['target']))},
-                    t, pool_sym, series)
+                    t, pool_sym, series, oldest=min((d for x in trs if isinstance(x, dict) and x.get('state') in (None, '대기', GATED, '발동', AG.NEED) and (d := CC.made_of(x))), default=None))
 
 
 def look_at(x, F, trs, stale):
