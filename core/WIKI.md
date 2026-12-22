@@ -235,7 +235,7 @@
 - 일꾼 토큰 `runlog.py add`, 주 세션 `runlog.py run`, 외부 API `runlog.py api`. 장부 `core/ops/run_log.jsonl`.
 - Claude API 기록: 서버 `ask-usage`(23:50) → `core/ops/ask/README.md` 표, 하루 $5·한 앱 한 달 $30 경보.
 - 구독: 클로드 울트라 계정 2개. 반복 AI 몫은 서버 `ANTHROPIC_API_KEY`·`ANTHROPIC_API_KEY_B` + Message Batches API — `chart/tools/claude_api.py`가 첫 키가 다하면 둘째 키로, `key-health`가 둘 다 확인.
-- **새 버전이 나오면 말 없이도 더 나은 지능으로(12/22 05:43 석스님, 상시 규칙)**: 클로드·GPT·제미나이 어느 쪽이든 새 버전이 나오면 석스님이 말하지 않아도 ① 지능의 자리(등급) 기준으로 그 자리를 더 나은 모델로 바꾸고 ② 코드·스킬·로직을 점검하고 ③ 거기서 나온 오류·수정사항은 묻지 않고 바로 적용한다. 모델 이름은 새로 박지 않고 허브 `core/models/roles.json` 등급으로 읽는다. 원본 허브 `core/models/README.md` 0절. 지금 judge = 오퍼스 5.6, work = 소네트 5.6(5.5가 하던 일 전부).
+- **새 버전이 나오면 말 없이도 더 나은 지능으로 바꾸고, 점검하고, 나온 오류는 묻지 않고 바로 고친다(12/22 05:43 석스님, 상시 규칙)** — 원문·절차 허브 `core/models/README.md` 0절, 지금 모델은 `core/models/roles.json` 등급으로 읽는다.
 - **모델은 등급으로**: `core/models/roles.json` — top=claude-fable-5-2 · judge=claude-opus-5-6(12/22 석스님 "오퍼스 5.5가 했던 모든일은 5.6이 하자") · work=claude-sonnet-5-6(12/22 05:45 석스님 "소넷 5.5가 하던일도 5.6으로 전면 교체") · fast=claude-haiku-5-5. 새 모델은 서버 `model-watch`(클로드)·`peer-model-watch`(제미나이·GPT)가 알아채고 `role-trial`이 6과목 시험 → routing.json 반영, 등급표는 새 판이 나오면 바로 교체하고 기록(`core/models/README.md` 0절). 최상위급 새 모델마다 최고 지능 모임이 전체 앱·스킬을 개선(`core/models/NEW_MODEL_TEAM.md`, 상태 `core/models/audits/`).
 
 ## 10. 저장
