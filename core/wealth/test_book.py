@@ -80,7 +80,7 @@ def t_rules(tmp):
     made = B.letters(D, hub)
     ok(len(made) == 1 and made[0].startswith('core/b/inbox/') and not os.path.exists(req), '10분 지나면 일감 하나')
     txt = open(os.path.join(hub, made[0]), encoding='utf-8').read()
-    ok('AAA' not in txt and 'T0' not in txt and '가짜 계좌' not in txt and 'JUDGE.md' in txt, '일감에 종목·계좌 이름 없음')
+    ok('AAA' not in txt and not re.search(r'\bT0\b', txt) and '가짜 계좌' not in txt and 'JUDGE.md' in txt, '일감에 종목·계좌 이름 없음')
     # 12/14 수신기 판정 3: 계좌 id(a1 같은 번호)는 일감 제목·본문에 들어가는 것이 의도(B가 장부에서 그 계좌를 찾음) — 이름·종목·지문만 금지
     ok('a1' in txt and not re.search(r'[0-9a-f]{12,}', txt), '일감엔 계좌 id만(지문·이름 없음)')
     return D

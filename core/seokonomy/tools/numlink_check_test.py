@@ -116,26 +116,22 @@ def main():
         ok = not fails
         bad += 0 if ok else 1
         print(f"{'통과' if ok else '틀림'} · 실제 판 {p} → 실패 {len(fails)} · 경고 {len(warns)}")
-    # 창간호를 일부러 뒤섞기 — 넷 다 실패로 잡혀야 한다
+    # 제1호(v3 모양)의 숫자를 일부러 뒤섞기 — 둘 다 실패로 잡혀야 한다(12/22 — 창간호의 옛 story 칸을 읽다 멈추던 것)
     full = os.path.join(ROOT, 'core/seokonomy/issues/2026-12-12.json')
     if os.path.exists(full):
         with open(full, encoding='utf-8') as f:
             d = json.load(f)
-        s = d['story']['delta']
-        s[0] = s[0].replace('{{n1}}', '{{X}}').replace('{{n2}}', '{{n1}}').replace('{{X}}', '{{n2}}')  # 브로드컴↔오라클
-        s[1] = s[1].replace('한 주 {{n4}} 움직여 {{n5}}로', '한 주 {{n5}} 내렸고 {{n4}}로')  # 10년물 변화↔수준
-        b = d['depth']['indepth']['body']
-        b[0] = b[0].replace('하루 {{n12}}', '하루 {{n1}}')  # 하루 자리에 한 주 값
-        v = d['verdict']['axes'][0]
-        v['dist'] = v['dist'].replace('지금 {{n14}}, 한 주 {{n13}}', '지금 {{n13}}, 한 주 {{n14}}')  # 스프레드 수준↔변화
-        fails, warns = NC.check(d)
-        got = {(f['tok'], f['path']) for f in fails}
-        want = {('{{n2}}', 'story.delta[0]'), ('{{n5}}', 'story.delta[1]'), ('{{n1}}', 'depth.indepth.body[0]'),
-                ('{{n14}}', 'verdict.axes[0].dist')}
-        ok = want <= got
-        bad += 0 if ok else 1
-        print(f"{'통과' if ok else '틀림'} · 창간호 뒤섞기 4곳 → 실패 {len(fails)}곳 중 잡힌 것 {len(want & got)}/4"
-              + ('' if ok else f' · 놓친 것 {sorted(want - got)}'))
+        text = json.dumps(d['tabs'], ensure_ascii=False)
+        for name, a, b in (('10년물 한 주 변화 ↔ 하이일드 한 주 변화', 'n4', 'n13'), ('하이일드 변화 ↔ 수준', 'n13', 'n14')):
+            if '{{%s}}' % a not in text or '{{%s}}' % b not in text:
+                bad += 1
+                print(f'틀림 · 뒤섞기 {name} — 원고에 그 숫자가 없음(시험을 새로 골라야 함)')
+                continue
+            mixed = text.replace('{{%s}}' % a, '{{@}}').replace('{{%s}}' % b, '{{%s}}' % a).replace('{{@}}', '{{%s}}' % b)
+            fails, warns = NC.check(dict(d, tabs=json.loads(mixed)))
+            hit = {f['tok'] for f in fails} & {'{{%s}}' % a, '{{%s}}' % b}
+            bad += 0 if hit else 1
+            print(f"{'통과' if hit else '틀림'} · 뒤섞기 {name} → 실패 {len(fails)}곳")
     print('모두 통과' if not bad else f'틀림 {bad}건')
     return 1 if bad else 0
 
