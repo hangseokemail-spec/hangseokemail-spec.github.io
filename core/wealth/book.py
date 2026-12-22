@@ -745,15 +745,15 @@ def pending_accounts(L, data):
                 if o.get('op') in ('apply', 'import') and not (o.get('oid') and isinstance(ids, list) and o['oid'] in ids):
                     a = str(o.get('account') or '*') if o['op'] == 'apply' else '*'
                     out[a] = min(out.get(a) or '9', str(o.get('at') or ''))
-        # 못 넣고 .bad로 빠진 보유 변경 — 다시 넣거나(그 계좌의 더 새 변경이 장부에 생김) .bad에서 지울 때까지 반영 전으로 봄
+        # 못 넣고 .bad로 빠진 보유 변경 — 다시 넣거나(그 계좌의 더 새 변경이 장부에 생김) .bad에서 지울 때까지 반영 전으로 봄. 어느 계좌인지 모르는 것(깨진 줄·통째 넣기)은 지워야만 풀림
         done = {}
         for c in _jsonl(os.path.join(_db(os.path.realpath(L)), 'changes.jsonl')):
-            for a in (str(c.get('account')), '*'):
-                done[a] = max(done.get(a) or '', str(c.get('ts') or ''))
+            a = str(c.get('account'))
+            done[a] = max(done.get(a) or '', str(c.get('ts') or ''))
         for o in _jsonl(P['ops'] + '.bad'):
             if o.get('op') in ('apply', 'import') or 'raw' in o:
                 a, at = str(o.get('account') or '*') if o.get('op') == 'apply' else '*', str(o.get('failed_at') or '')
-                if at and _secs(done.get(a)) <= _secs(at):
+                if at and (a == '*' or _secs(done.get(a)) <= _secs(at)):
                     out[a] = min(out.get(a) or '9', at)
     except (OSError, ValueError, AttributeError):
         return None

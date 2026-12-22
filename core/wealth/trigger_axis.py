@@ -32,7 +32,7 @@ def tick(s):
     """'KRX:390390' · 'MU 실적(한국 …)' → '390390' · 'MU'."""
     # 앞머리 거래소 표시(KRX:)만 떼고 맨 앞 종목만 — 설명 속 시각 'MU 실적(한국 07:00)'의 ':'에 속지 않게(두 번째 시각 044158)
     m = re.match(r'\s*(?:[A-Za-z]{2,8}:\s*)?([A-Za-z0-9.^-]+)', str(s or ''))
-    return m.group(1).upper() if m else ''
+    return re.sub(r'^(\d[0-9A-Z]{5})\.K[SQ]$', r'\1', m.group(1).upper()) if m else ''   # 390390.KS도 같은 종목(cond_check.norm과 같게)
 
 
 def axis_of(x):
@@ -339,9 +339,14 @@ def rules_letter(hub, ax='semi'):
 """, t)
 
 
+def needs_band(x):
+    """가족 띠를 보고 울리는 사자인가 — 느린 계좌 전부의 비중에 달려 있음."""
+    return axis_of(x)[0] is not None and dir_of(x) == 1 and any(is_slow(a) for a in accounts_of(x))
+
+
 def band_gate(x, fw):
     """울릴 때 보는 가족 띠·계좌 상한 문(JUDGE.md 9절 '사자를 막는 문', 린트 L8과 같은 기준) → 막는 까닭 또는 ''. 12/22 — 걸 때만 보고 울릴 때는 안 보던 것. 모르면 막음."""
-    if axis_of(x)[0] is None or dir_of(x) != 1 or not any(is_slow(a) for a in accounts_of(x)):
+    if not needs_band(x):
         return ''
     if not has_rules(fw) or fw.get('unsure') or fw.get('family') is None:
         return '가족 띠·계좌 상한 — 평가액이나 상한 값이 비어 확인 못 함'

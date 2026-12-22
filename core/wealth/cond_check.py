@@ -220,6 +220,7 @@ def known(LG, r):
 def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=(), oldest=None):
     """실제 자료. bars = {대상: [(날짜, 종가, 분할)]}, 풀에 있는 것만(바깥 호출 없음)."""
     F = {'t': t, 'bars': {}, 'market': {}, 'est': {}, 'ind': {}, 'ind_hist': {}, 'hold': {}, 'cash': {}, 'stance': B.load(os.path.join(hub, 'core', 'stance', 'current.json'), None), 'rel': {}, 'rel_day': {}}
+    F['jump_ok'] = B.load(os.path.join(L, 'wealth', 'jump_ok.json'), {})
     H = B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}
     F['hold'] = B.holdings(L, H)   # 한 번 읽은 것으로 유효성과 수량을 함께 — 두 번 읽다 한쪽만 실패하면 멀쩡한 계좌가 빈 계좌가 됨
     for a, x in (H.get('accounts') or {}).items() if isinstance(H, dict) else ():
@@ -293,13 +294,20 @@ def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=(), oldest=None)
     return F
 
 
-def _spike(rows, i):
-    """i번째 종가가 하루에 크게 튀었다가 다음 날 튀기 전 값에 더 가깝게 돌아왔거나, 아직 다음 종가가 없어 가릴 수 없나 — 자료 오류 의심."""
+def _spike(rows, i, real=()):
+    """i번째 종가가 하루에 크게 튀었다가 다음 날 튀기 전 값에 더 가깝게 돌아왔거나, 아직 다음 종가가 없어 가릴 수 없나 — 자료 오류 의심. real = 사람이 진짜 움직임이라고 확인한 날짜들."""
     a, b = rows[i - 1][1] if i > 0 else None, rows[i][1]
-    if not a or not b or abs(b / a - 1) <= JUMP:
+    if not a or not b or round(abs(b / a - 1), 9) <= JUMP or rows[i][0] in real:   # 딱 30%(국내 상한가)는 급변이 아님
         return False
     nxt = rows[i + 1][1] if i + 1 < len(rows) else None   # 다음 종가가 이어지면 오류가 아니라 진짜 움직임
-    return not (nxt and abs(nxt / b - 1) <= JUMP and abs(math.log(nxt / b)) < abs(math.log(nxt / a)))
+    return not (nxt and round(abs(nxt / b - 1), 9) <= JUMP and abs(math.log(nxt / b)) < abs(math.log(nxt / a)))
+
+
+def _real(F, k):
+    """장부 wealth/jump_ok.json {종목: [날짜]} — 하루 급변이 자료 오류가 아니라고 확인한 날."""
+    j = F.get('jump_ok')
+    v = j.get(k) if isinstance(j, dict) else None
+    return [str(z) for z in v] if isinstance(v, list) else []
 
 
 def closes(F, k, need=1, since_made=None, days=1):
@@ -329,7 +337,7 @@ def closes(F, k, need=1, since_made=None, days=1):
             return None, '휴장일 표가 없는 해까지 거슬러 가야 함'
     every = F['bars'].get(k) or []
     for i in range(len(rows) - 1, max(len(rows) - 1 - days, 0), -1):   # 연속으로 세는 날마다 — 첫날만 튄 자료로 '이틀 연속'이 맞지 않게(12/22 아스트라 9차)
-        if _spike(every, i):
+        if _spike(every, i, _real(F, k)):
             return None, f'{k} {_md(rows[i][0])} 하루 {(rows[i][1] / rows[i - 1][1] - 1) * 100:+.0f}% — 자료 오류인지 확인'
     if since_made and (k in F.get('_split', ()) or any(r[2] not in (None, 0, 1) for r in rows if r[0] >= since_made)):
         return None, f'{k} 판단 뒤 주식 분할 — 기준 가격 다시 정함'
@@ -499,7 +507,7 @@ def one(v, x, F, floor=None):
             if why:
                 return out(text, None, why)
             every = F['bars'].get(k) or []
-            if any(_spike(every, max(range(i - 251, i + 1), key=lambda z: c[z][1])) for i in range(len(c) - e, len(c))):   # 하루만 튄 값이 1년 고점이 되어 '많이 내렸다'가 되지 않게
+            if any(_spike(every, max(range(i - 251, i + 1), key=lambda z: c[z][1]), _real(F, k)) for i in range(len(c) - e, len(c))):   # 하루만 튄 값이 1년 고점이 되어 '많이 내렸다'가 되지 않게
                 return out(text, None, f'{k} 1년 고점이 하루만 튄 값 — 자료 오류인지 확인')
             vals = fresh(k, [(c[i][0], _pct(c[i][1], max(z for _, z in c[i - 251:i + 1]))) for i in range(len(c) - e, len(c))])
             if not vals:
@@ -799,6 +807,21 @@ def act_sig(x):
     return B.alert_id('act', json.dumps({**{k: x.get(k) for k in ('account', 'accounts', 'target', 'side', 'action', 'from_pct', 'to_pct', 'legs')}, 'past': say.get('past')}, ensure_ascii=False, sort_keys=True), '')
 
 
+def _eps_way(m, after):
+    """'추정 하향 5% 이상'·'EPS +5% 이상'·'EPS −5% 이하' → (음수인가, 부등호 첫 글자). 못 읽으면 (…, None)."""
+    big, small = re.match(r'이상|넘|초과|보다위|위', after), re.match(r'이하|미만|밑|보다아래|아래', after)
+    minus, plus = re.search('[-−–]', m[2]), '+' in m[2]
+    if '하향' in m[0] or '상향' in m[0]:   # 크기로 말함 — '하향 5% 이상' = −5% 이하
+        neg = '하향' in m[0]
+        if neg and plus or not neg and minus or '하향' in m[0] and '상향' in m[0]:
+            return neg, None
+        if minus:   # '하향 −5% 이하' — 부호까지 적었으면 값으로 말한 것
+            return True, None if big else '<'
+        return neg, None if small else '<' if neg else '>'
+    neg = bool(minus)
+    return neg, '>' if big else '<' if small else '<' if minus else '>' if plus else None
+
+
 def _clauses(s, own=()):
     """글을 약속 조각으로. 'AAA·BBB'처럼 붙여 쓴 종목은 한 조각에, 'AAA, BBB 이틀'처럼 띄어 써서 이름만 남은 조각은 뒤 조각에 붙임(12/22 네온 6차)."""
     out, keep = [], ''
@@ -1070,8 +1093,11 @@ def lint(x):
             E_ = M_ if len(own) > 1 else L_
             m_ = re.search(r'(하향|상향|추정|EPS)([^0-9→,·]{0,8})(\d[\d.]*)%(?!→|씩?만?(?:줄|팔|사|담|덜|늘|매|옮))', c_.split('면')[0])   # '…이면 50% 줄이자'의 50%는 할 일의 크기
             if m_:   # 숫자와 방향까지 — '하향 −5%'라고 적고 −1%나 +5%를 재는 것
-                neg = True if '하향' in m_[0] or re.search('[-−–]', m_[2]) else False if '상향' in m_[0] else None
-                same = lambda v: abs(abs(float(v.get('value') or 0)) - float(m_[3].rstrip('.'))) < 1e-9 and (neg is None or (float(v['value']) < 0) == neg and str(v.get('op'))[:1] == ('<' if neg else '>'))
+                neg, op_ = _eps_way(m_, c_.split('면')[0][m_.end():])
+                if op_ is None:   # 부등호 하나만 잘못 적어도 반대로 울림 — 방향을 모르면 통과시키지 않음(12/22 아스트라 10차)
+                    bad.append("글의 이익 추정 %가 오르는 쪽인지 내리는 쪽인지 읽지 못함 — '상향 5% 이상'·'하향 5% 이상'처럼 적음")
+                    continue
+                same = lambda v: abs(abs(float(v.get('value') or 0)) - float(m_[3].rstrip('.'))) < 1e-9 and (float(v['value']) < 0) == neg and str(v.get('op'))[:1] == op_
                 if not all(any(v.get('type') == 'eps' and norm(v.get('ticker')) == k and same(v) for v in E_) for k in who):
                     bad.append('글에는 이익 추정이 몇 % 바뀌는 조건이 있는데 같은 방향·숫자의 eps가 verify에 없음')
             if len(own) > 1 and not named and re.search(r'상향|하향|추정|EPS', c_):   # 어느 종목 이야기인지 코드는 모름 — 한 종목 것만 재고 지나가지 않게
