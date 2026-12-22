@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="시장 국면 표지 — 다섯 빛깔 가격 띠와 지수 선">
+<rect width="300" height="400" fill="#f6f4ee"/>
+<rect x="0" y="0" width="300" height="80" fill="#d03a2b"/>
+<rect x="0" y="80" width="300" height="80" fill="#f2994a"/>
+<rect x="0" y="160" width="300" height="80" fill="#a39d94"/>
+<rect x="0" y="240" width="300" height="80" fill="#7fb2e5"/>
+<rect x="0" y="320" width="300" height="80" fill="#1f4e9e"/>
+<path d="M18 62 L46 88 L68 74 L96 150 L116 128 L142 232 L162 204 L188 342 L214 276 L232 298 L256 214 L282 184" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18 62 L46 88 L68 74 L96 150 L116 128 L142 232 L162 204 L188 342 L214 276 L232 298 L256 214 L282 184" fill="none" stroke="#1d232a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="282" cy="184" r="10" fill="#1d232a" stroke="#fff" stroke-width="4"/>
+<text x="150" y="374" text-anchor="middle" font-family="Pretendard, Noto Sans KR, sans-serif" font-size="34" font-weight="800" fill="#fff">시장 국면</text>
+</svg>
