@@ -491,7 +491,7 @@ def build(w, today):
     def deco(i):
         return [{**it, 'state': now_state(it, w), 'done': {k: done[it['id']][k] for k in ('hit', 'at', 'value')} if it['id'] in done else None} for it in i['items']]
     d = {'version': VERSION, 'made': dt.datetime.now(KST).isoformat(timespec='seconds'), 'price_asof': str(w.d[-1]), 'stale': w.stale, 'issue': {**main, 'items': deco(main)}, 'latest': None if cur is main else {**cur, 'items': deco(cur)},
-         'spx': [[str(a), round(float(b), 1)] for a, b in zip(w.d[-190:], w.px['^GSPC'][-190:])],
+         'spx': [[str(a), round(float(b), 2)] for a, b in zip(w.d[-190:], w.px['^GSPC'][-190:])],
          'seats': {**RULES['seats'], **{x['id']: {'label': x['name'], 'press': True} for x in roster()}}, 'weights': weigh(S, today), 'proof': RULES['proof'], 'record': report(S, today),
          'history': [{'asof': i['asof'], 'kind': i['kind'], 'n': len(i['items']), 'done': sum(it['id'] in done for it in i['items'])} for i in I]}
     paper(I, done, today, w)
@@ -500,12 +500,12 @@ def build(w, today):
 
 
 def versus(iss, x, done, w):
-    """시장과 견주는 글의 그림. 두 갈래(시장보다 더 범, 덜 범)와 그동안의 비율(기준일 = 100)."""
+    """시장과 견주는 글의 그림. 두 갈래(시장보다 더 오름, 덜 오름)와 그동안의 비율(기준일 = 100)."""
     it = next((i for i in iss['items'] if i['q'] == x['about'] and i['h'] == x['h'] and i['resolve'].get('b')), None)
     if not it:
         return None
     a, b = it['resolve']['s'], it['resolve']['b']; k = int(np.searchsorted(w.d, np.datetime64(iss['asof']), side='right')) - 1; y = w.px[a] / w.px[b]; y = y / y[k] * 100; r = done.get(it['id'])
-    return {'name': it['short'], 'start': 100, 'rows': [{'name': '시장보다 더 범', 'p': it['p'], 'tone': 'good'}, {'name': '시장보다 덜 범', 'p': round(1 - it['p'], 3), 'tone': 'bad'}], 'hit': None if not r else 0 if r['hit'] else 1,
+    return {'name': it['short'], 'start': 100, 'rows': [{'name': '시장보다 더 오름', 'p': it['p'], 'tone': 'good'}, {'name': '시장보다 덜 오름', 'p': round(1 - it['p'], 3), 'tone': 'bad'}], 'hit': None if not r else 0 if r['hit'] else 1,
             'line': [[str(d), round(float(v), 2)] for d, v in zip(w.d[max(0, k - 190):], y[max(0, k - 190):]) if not np.isnan(v)]}
 
 
@@ -543,7 +543,7 @@ def paper(I, done, today, w):
     jsave(os.path.join(out, 'index.json'), {'made': dt.datetime.now(KST).isoformat(timespec='seconds'), 'latest': J[-1]['asof'], 'word': J[-1].get('word'), 'spread': J[-1].get('spread'), 'desk': rk['desk'], 'first_due': min(i['due'] for i in J[-1]['items']),
                                               'staff': [{**{k: r[k] for k in ('id', 'name', 'seat', 'line', 'lens', 'method', 'habit', 'from', 'mentor')}, 'model': R['models'][r['model']]['label'], 'wins': len(wins.get(r['id'], [])), 'now': now.get(r['id']), **{k: by[r['id']][k] for k in ('n', 'issues', 'brier', 'vs')}} for r in R['staff']],
                                               'split': split,
-                                              'filed': list(desk.filed(J[-1]['asof'])), 'gone': R['gone'], 'bench': R['bench'], 'spx': [[str(a), round(float(b), 1)] for a, b in zip(w.d[-420:], w.px['^GSPC'][-420:]) if not np.isnan(b)], 'issues': [i['asof'] for i in J], 'reports': reps[::-1]})
+                                              'filed': list(desk.filed(J[-1]['asof'])), 'gone': R['gone'], 'bench': R['bench'], 'spx': [[str(a), round(float(b), 2)] for a, b in zip(w.d[-420:], w.px['^GSPC'][-420:]) if not np.isnan(b)], 'issues': [i['asof'] for i in J], 'reports': reps[::-1]})
     jsave(os.path.join(out, 'hub.json'), {'items': [{'date': x['from'], 'label': f'{x["no"]}호', 'title': x['title'], 'summary': x['line'], 'kind': x['kind']} for x in reps[::-1][:12]]})
 
 
