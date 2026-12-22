@@ -135,6 +135,12 @@ def test_late_cap_and_short_since():
     U2 = U[1:] + ['2027-01-05', '2027-01-06', '2027-01-07']
     rk = [(d, 0.0) for d in ['2026-12-01'] + U2 if d != '2026-12-31']
     assert P.period_table(rk, '2027-01-08', U2, (), hs['k'])['1w'] == {'pct': 0.0, 'days': 4, 'short': False}
+    # 네 번째(아스트라) — 12/30부터 든 원화 계좌: 구간 첫 미국 거래일 12/31은 한국이 쉬어 첫 줄이 1/2(1/4)여도 이력은 있다
+    new = rk[-4:]
+    assert new[0][0] == '2027-01-04' and U2[-5] == '2026-12-31'
+    assert P.period_table(new, '2027-01-08', U2, (), '2026-12-30')['1w']['short'] is False   # 전엔 첫 줄 날짜 때문에 True
+    assert P.period_table(new, '2027-01-08', U2, (), '2026-12-31')['1w']['short'] is False and P.period_table(new, '2027-01-08', U2, (), '2027-01-01')['1w']['short'] is True
+    assert P.period_table(new, '2027-01-08', U2)['1w']['short'] is True                      # since가 없는 지수·추천은 첫 줄 날짜로
 
 
 def test_trade_day_after_close():

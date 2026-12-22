@@ -284,7 +284,7 @@ def cum_rows(rows):
 
 def period_table(rows, today, us_days=None, late=(), since=None):
     """[(날짜, r)] → {기간: 누적 %} (이력이 기간보다 짧으면 있는 만큼 + short 표시). late = 시세가 덜 온 날 — 그날이 기간에 들면 그 칸에 late(잠정).
-    since = 지금 이어진 보유가 시작된 날(held_since) — 첫 줄이 더 옛날이어도 구간 시작에 실제 이력이 있었는지는 이 날로 본다."""
+    since = 지금 이어진 보유가 시작된 날(held_since) — 주면 구간 시작에 실제 이력이 있었는지는 이 날로만 본다(첫 줄 날짜는 그 시장이 쉬면 늦어진다)."""
     out = {}
     for key, n in PERIODS:
         short = False
@@ -303,7 +303,7 @@ def period_table(rows, today, us_days=None, late=(), since=None):
             # 그 직전 한국 단독 거래일이 빠지고, 뒤 끝이 열려 있으면 미국장이 아직 안 끝난 날이 든다(12/22 두 번째)
             lo = us_days[-n - 1] if len(us_days) > n else ''
             sel = [(d, r) for d, r in rows if lo < d <= us_days[-1]]
-            short = not lo or not rows or max(rows[0][0], str(since or '')) > us_days[-n]
+            short = not lo or not rows or str(since or rows[0][0]) > us_days[-n]
             d0, d1 = lo + ' ', us_days[-1]   # lo 다음 날부터(lo 자신은 빼고) 마지막 미국 거래일까지
         c = 1.0
         for _, r in sel:
