@@ -57,6 +57,21 @@ class Arena(unittest.TestCase):
         self.assertAlmostEqual(arena.outcome({'d1': 100, 'd2': 40}, cal, 0, 3)[0], -.6)     # 시세가 끊기면 마지막 종가
         self.assertIsNone(arena.outcome({'d0': 50}, cal, 0, 2))
 
+    def test_eyes(self):
+        cols = COLS + ['g5', 'mg', 'pp', 'mom', 'slope', 'gap50', 'high', 'vol', 'sector']
+        row = lambda t, f, mom, gap50, sector: [t, 1, f, f, '', '', 'buy', 0, .1, .2, .5, mom, .1, gap50, -.1, .02, sector]  # noqa: E731
+        day = {'above': True, 'rough': False, 'bear': False, 'stress': 0, 'cols': cols,
+               'rows': [row('A', 90, .2, .05, '가'), row('B', 80, .9, -.05, '가'), row('C', 70, .5, .05, '나'), row('D', 60, None, .05, '나')]}
+        self.assertEqual(arena.order({'eye': 'ride'}, day), (None, ['C', 'A', 'B', 'D']))      # 자격 없는 B는 뒤, 재료 없는 D는 맨 뒤
+        self.assertEqual(arena.order({'eye': 'spread', 'split': 'one', 'share': {'all': .5}}, day)[1], ['A', 'C', 'B', 'D'])
+        self.assertEqual(len(arena.order({'eye': 'calm'}, {**day, 'cols': COLS, 'rows': [r[:8] for r in day['rows']]})[1]), 4)     # 재료가 없던 옛 기록
+
+    def test_heads(self):
+        day = {'above': True, 'rough': False, 'bear': False, 'stress': 0, 'cols': COLS, 'rows': [[t, 1, i, i * 7 % 40, '', '', 'buy', 0] for i, t in enumerate(NAMES)]}
+        same = [{'id': k, 'split': 'one', 'share': {'all': .5}} for k in 'ab']
+        self.assertAlmostEqual(arena.heads(same, [day]), 1)
+        self.assertGreater(arena.heads([same[0], {'id': 'v', 'q': 1.0}, {'id': 'c', 'q': 0.0}], [day]), 1.5)
+
     def test_nothing_yet(self):
         cal, px, log = world(5, lambda f, c: 0)
         out = arena.run(pool(cal, a=.3, b=.7), log, px.get, cal)

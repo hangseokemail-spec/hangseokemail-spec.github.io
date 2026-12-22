@@ -19,6 +19,7 @@ import render  # noqa: E402
 import resolve  # noqa: E402
 import score  # noqa: E402
 import telegram  # noqa: E402
+import watch  # noqa: E402
 
 NOW = dt.datetime(2030, 1, 8, 9, 0, tzinfo=core.KST)
 STOCK = {'type': 'stock', 'ticker': 'TEST', 'name': '예시전자'}
@@ -759,6 +760,83 @@ class Blend(unittest.TestCase):
         px = [(f'd{i:05d}', 100 + i * .01 + (i * 7919 % 13)) for i in range(1100)]
         credit = {d: 1 + (i * 31 % 17) / 100 for i, (d, _) in enumerate(px)}
         self.assertEqual(blend.days(px, credit)['d01000'], blend.days(px[:1001], credit)['d01000'])
+
+
+class Ahead(unittest.TestCase):
+    """무엇이 일어나면 답이 바뀌나"""
+    CALM = [100 + (i % 2) for i in range(61)]
+
+    def setUp(self):
+        policy.CHART_BLOCKS = False
+
+    def tearDown(self):
+        policy.CHART_BLOCKS = True
+
+    def world(self, *t, **kw):
+        s = trio(**kw)
+        for k in s:
+            s[k]['triggers'], s[k]['next_checks'] = [], []
+        s['technical']['detail'] = {'numbers': {'close': 100}}
+        for k, effect, op, value in t:
+            s[k]['triggers'].append({'id': f'x{value}', 'effect': effect, 'metric': 'price:TEST', 'op': op, 'value': value, 'basis': 'close', 'days': 1, 'expires': None, 'text': '앱이 쓴 문장'})
+            assert not contract.check(s[k]), contract.check(s[k])
+        return s
+
+    def see(self, s, d):
+        return watch.ahead(s, d, NOW, prices=lambda t: self.CALM)
+
+    def test_says_the_combined_answer_not_the_app(self):
+        s = self.world(('technical', 'entry_avoid', '<', 98), ('fundamental', 'entry_avoid', '>', 110))
+        near, far = self.see(s, entry(s))
+        self.assertEqual((near['k'], far['k']), ('risk', 'answer'))      # 차트만 꺾여서는 답이 바뀌지 않는다
+        self.assertIn('사지 마세요', far['then'])
+        self.assertAlmostEqual(near['gap'], -.02)
+        self.assertGreater(near['p'], far['p'])
+
+    def test_nearer_value_wins_and_far_is_dropped(self):
+        s = self.world(('fundamental', 'entry_avoid', '>', 130), ('fundamental', 'entry_avoid', '>', 120), ('fundamental', 'holder_sell', '>', 400))
+        got = self.see(s, entry(s))
+        self.assertEqual([x['what'] for x in got], ['종가가 $120.00 위로'])
+
+    def test_expired_and_unanswered(self):
+        s = self.world(('technical', 'entry_avoid', '<', 98))
+        s['technical']['triggers'][0]['expires'] = '2030-01-07'
+        self.assertEqual(self.see(s, entry(s)), [])
+        s['fundamental'] = None
+        self.assertEqual(self.see(s, entry(s)), [])
+
+    def test_earnings_date_is_last(self):
+        s = self.world(('technical', 'entry_avoid', '<', 98))
+        s['fundamental']['next_checks'] = [{'date': '2030-02-20', 'what': '실적 발표(어림)'}]
+        self.assertEqual([x['by'] for x in self.see(s, entry(s))], [None, '2030-02-20'])
+
+    def test_shown_right_after_the_answer(self):
+        s = self.world(('technical', 'entry_avoid', '<', 98))
+        d = entry(s)
+        text = render.answer(STOCK, s, d, council.fallback(STOCK, s, d), None, self.see(s, d))
+        self.assertLess(text.index('사세요'), text.index('앞으로 지켜볼 것'))
+        self.assertLess(text.index('앞으로 지켜볼 것'), text.index('펀더멘털  '))
+        self.assertIn('지금에서 −2.0%, 한 달 안에 닿을 가능성', text)
+
+    def test_chance(self):
+        v = watch.shake(self.CALM)
+        self.assertLess(watch.reach(-.001, v), .9)         # 바로 앞의 값도 종가로는 안 닿을 수 있다
+        odds = [watch.reach(-g / 100, v) for g in range(1, 40)]
+        self.assertEqual(odds, sorted(odds, reverse=True))
+        self.assertLess(odds[-1], .01)
+
+    def test_monthly_closes_are_refused(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, 'ta', 'data', 't'))
+            hub, watch.HUB = watch.HUB, root
+            try:
+                for step, ok in ((1, True), (30, False)):
+                    days = [(dt.date(2020, 1, 1) + dt.timedelta(step * i)).isoformat() for i in range(61)]
+                    with open(os.path.join(root, 'ta', 'data', 't', 'TEST.json'), 'w') as f:
+                        json.dump({'chart': {'t': days, 'c': self.CALM}}, f)
+                    self.assertEqual(watch.closes('TEST') is not None, ok)
+            finally:
+                watch.HUB = hub
 
 
 class Ranking(unittest.TestCase):

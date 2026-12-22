@@ -59,6 +59,10 @@ with tempfile.TemporaryDirectory() as d:
     raw2 = {t: F.load_px(d, t, raw=True) for t in ("UP2", "DN2", "NAN", "GAP")}
     ok(F.line_scale(raw2["UP2"], d0, 100) == 1.0 and F.line_scale(raw2["DN2"], d0, 100) == 1.0, "딱 2%는 선을 안 옮김")
     ok(F.line_scale(raw2["UP2"], d0, 99.9) == 102 / 99.9 and F.line_scale(raw["SPL"], d0, 1000) == 0.1, "2%를 넘으면 그대로 옮김")
+    put(d, "UP3", [102.00000005] * 30, [102] * 30); put(d, "UP4", [10.2] * 30, [10.2] * 30); put(d, "DN4", [9.8] * 30, [9.8] * 30)
+    raw3 = {t: F.load_px(d, t, raw=True) for t in ("UP3", "UP4", "DN4")}
+    ok(F.line_scale(raw3["UP3"], d0, 100) == 102.00000005 / 100, "2%를 조금이라도 넘으면 옮김(전엔 1e-9 여유로 1)")
+    ok(F.line_scale(raw3["UP4"], d0, 10) == 1.0 and F.line_scale(raw3["DN4"], d0, 10) == 1.0, "소수 가격도 딱 2%는 안 옮김")
     import json
     db = os.path.join(d, "db"); os.makedirs(db)
     with open(os.path.join(db, d0 + ".json"), "w") as f:

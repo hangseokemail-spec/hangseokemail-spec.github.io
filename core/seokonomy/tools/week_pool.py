@@ -210,15 +210,13 @@ def surprise_week(sat):
         return {'missing': '실적 판 없음(core/data/earnings_season.json)'}, {}, {}
     days = set(week_days(sat))
     named, big, outside, sig, sig2, n = _named(), [], [], {}, {}, 0
-    for r in E['rows']:
-        x = dict(zip(cols, r))
-        if x.get('date') not in days or x.get('epsEstimate') in (None, 0) or x.get('epsActual') is None:
+    # 같은 종목은 그 주 마지막 줄(정정)만 — 쓸 수 있는 줄인지는 줄인 뒤에 본다(먼저 거르면 정정 줄의 추정·실제가 비었을 때 앞 줄이 남는다, 12/22 다12)
+    last = {x['symbol']: x for x in (dict(zip(cols, r)) for r in E['rows']) if x.get('date') in days}
+    for x in last.values():
+        if x.get('epsEstimate') in (None, 0) or x.get('epsActual') is None:
             continue
         s = (x['epsActual'] - x['epsEstimate']) / abs(x['epsEstimate']) * 100
-        if x['symbol'] in sig:   # 같은 종목의 뒤 줄(정정) — 표에서도 앞 줄을 빼고 한 번만 센다(신호와 같은 줄을 보게)
-            big, outside = [r for r in big if r['t'] != x['symbol']], [r for r in outside if r['t'] != x['symbol']]
-        else:
-            n += 1
+        n += 1
         row = {'t': x['symbol'], 'date': x['date'], 'surprise': round(s, 1), 'disp': f'{s:+.1f}%' if abs(s) <= 300 else ('+300% 초과' if s > 0 else '-300% 미만'), '_s': abs(s)}
         if x.get('top100') or str(x['symbol']).upper() in named:
             big.append(row)
@@ -227,8 +225,6 @@ def surprise_week(sat):
         sig[x['symbol']] = 1 if s > 5 else -1 if s < -5 else 0
         if abs(x['epsEstimate']) >= EPS_MIN:
             sig2[x['symbol']] = sig[x['symbol']]
-        else:
-            sig2.pop(x['symbol'], None)   # 같은 종목의 뒤 줄(정정)이 문턱 아래면 앞 줄 신호를 남기지 않음 — v1과 같은 줄을 본다
     for z in (big, outside):
         z.sort(key=lambda r: (-r['_s'], r['t']))
         for r in z:

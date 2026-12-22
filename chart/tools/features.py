@@ -4,6 +4,7 @@
 사용(모듈): build(px_dir, dates="sample"|"last:N"|list) → DataFrame(행 = 종목·날짜)
 """
 import os, json, warnings, numpy as np, pandas as pd, talib
+from decimal import Decimal
 import ta as ta_lib  # bukosabino/ta: 볼텍스·KST
 import pandas_ta_classic as pta  # pandas-ta-classic: 슈퍼트렌드·스퀴즈
 warnings.filterwarnings("ignore")
@@ -80,8 +81,8 @@ def line_scale(raw, date, rec):
     try: c, r = float(raw.close.loc[d]), float(rec)
     except (TypeError, ValueError): return None
     if not (c > 0 and r > 0 and c != float("inf") and r != float("inf")): return None   # 유한한 양수끼리만(NaN은 비교에서 거짓)
-    k = c / r
-    return 1.0 if abs(k - 1) <= 0.02 + 1e-9 else k   # 102/100 − 1 = 0.020000000000000018 — 딱 2%가 부동소수점 때문에 분할로 읽히던 것
+    C, R = Decimal(repr(c)), Decimal(repr(r))   # 경계는 적힌 가격의 십진값으로 — 102/100 − 1 = 0.020000000000000018이라 딱 2%가 분할로 읽히던 것
+    return 1.0 if 98 * R <= 100 * C <= 102 * R else c / r
 
 
 def distribution_days(d):

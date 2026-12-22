@@ -339,6 +339,12 @@ class WeekPoolShadowTest(unittest.TestCase):
             t, s1, _ = WP.surprise_week(sat)
             self.assertEqual((t['n'], [(x['t'], x['date'], x['surprise']) for x in t['big']], t['outside'], s1['DUP']),
                              (3, [('DUP', '2026-12-17', -20.0), ('ONE', '2026-12-15', 20.0)], [], -1))   # 표·건수·신호가 같은 줄(뒤 줄)을 봄
+            # 뒤 정정 줄의 실제·추정이 비었거나 추정이 0이면 앞 줄로 되돌아가지 않고 그 종목을 뺀다(12/22 다12)
+            for bad in ([.5, None], [None, .4], [0, .4]):
+                w('core/data/earnings_season.json', {'cols': ['date', 'symbol', 'epsEstimate', 'epsActual', 'revenueEstimate', 'top100'], 'rows': rows[:1] + [['2026-12-17', 'DUP', *bad, 2e9, True]] + rows[2:3]})
+                t, s1, s2 = WP.surprise_week(sat)
+                self.assertEqual((t['n'], [x['t'] for x in t['big']], s1, s2), (1, ['ONE'], {'ONE': 1}, {'ONE': 1}), bad)
+            w('core/data/earnings_season.json', {'cols': ['date', 'symbol', 'epsEstimate', 'epsActual', 'revenueEstimate', 'top100'], 'rows': rows})
             WP.calls_tone = WP.lead_vs_est = lambda *a: ({'missing': 'x'}, {'DUP': 1})
             WP.etf_week = WP.analyst_diverge = lambda *a: ({'missing': 'x'}, {})
             WP.unseen_cards = lambda *a: {'n_cards': 1, 'unseen': []}

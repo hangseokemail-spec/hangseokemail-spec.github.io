@@ -5,6 +5,7 @@ from html import escape as esc
 import contract
 import council
 import policy
+import watch
 
 KST = dt.timezone(dt.timedelta(hours=9))
 DOT = {'buy': '🟢', 'hold': '🟢', 'wait': '🟡', 'trim': '🟡', 'avoid': '🔴', 'sell': '🔴'}
@@ -98,16 +99,18 @@ def ranking(b, side, group=None, only=None, top=10):
     return _fit([*L, '', f'{day(b["asof"])} 미국 종가 기준 · <a href="https://seoks.app/pb/">전체 순위</a>'])
 
 
-def answer(subject, signals, d, c, stand=None):
-    """한 질문(entry 또는 holder)에 대한 글."""
+def answer(subject, signals, d, c, stand=None, ahead=()):
+    """한 질문(entry 또는 holder)에 대한 글. 앞으로 무엇이 일어나면 답이 바뀌는지(ahead, watch.py)를 한마디 바로 아래에 둔다."""
     ask = '지금 새로 산다면' if d['kind'] == 'entry' else '이미 갖고 있다면'
     L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"]))}</b>', esc(c['line'])]
+    if ahead:
+        L += ['', f'<b>{"모두 확인돼야 합니다" if len(d["shut"]) > 1 else "앞으로 지켜볼 것"}</b>', *[f'• {esc(watch.say(o, day))}' for o in ahead[:4]]]
     if stand:
         L += ['', f'{"사는" if d["kind"] == "entry" else "파는"} 점수 <b>{stand["value"]:.0f}점</b> ("{council.WORDS[d["kind"]][d["answer"]]}" {stand["of"]}곳 중 {stand["rank"]}위)',
               f'펀더멘털 {stand["s"]["f"]:.0f} · 차트 {stand["s"]["t"]:.0f} · 매크로 {stand["s"]["m"]:.0f}, 지금 비중 {mixed(stand["weights"])}']
     if c['why']:
         L += ['', *[f'• {esc(x)}' for x in c['why']]]
-    shown = [t['text'] for t in d['conditions'] if t['text'] not in c['line']][:4]
+    shown = [] if ahead else [t['text'] for t in d['conditions'] if t['text'] not in c['line']][:4]
     if shown:
         name = '모두 확인돼야 합니다' if len(d['shut']) > 1 else '답이 바뀌는 때'
         L += ['', f'<b>{name}</b>', *[f'• {esc(x)}' for x in shown]]
