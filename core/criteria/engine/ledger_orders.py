@@ -19,6 +19,20 @@ import json
 import math
 import os
 import sys
+from decimal import ROUND_FLOOR, Decimal
+
+
+def dec(x):
+    """원자료의 십진값 그대로(0.1 → 0.1). 빈칸은 0, 숫자가 아니면 오류 — 조용히 넘기지 않음."""
+    d = Decimal(str(x or 0))
+    if not d.is_finite():
+        raise ValueError(f'숫자가 아닌 값: {x!r}')
+    return d
+
+
+def lots(w, money, p):
+    """몫 × 자금 ÷ 종가를 내림한 주 수 — 십진으로 셈해 부동소수점 때문에 한 주가 덜 나오지 않게(12/22)."""
+    return int((dec(w) * money / dec(p)).to_integral_value(rounding=ROUND_FLOOR))
 
 
 def main():
@@ -120,15 +134,15 @@ def v2_table(st, hold, rule, path, hub, fp=None):
         for h in ac.get('holdings', []):
             if str(h.get('cur') or 'USD').upper() != 'USD':
                 stop.append(f"{h.get('ticker')} 통화 {h.get('cur')}(달러 아님)")
-            q[h['ticker']] = q.get(h['ticker'], 0) + float(h.get('qty') or 0)
+            q[h['ticker']] = q.get(h['ticker'], Decimal(0)) + dec(h.get('qty'))
         cash = ac.get('cash') or {}
         if isinstance(cash, dict):
             for k, x in cash.items():
                 if str(k).upper() != 'USD' and float(x or 0):
                     stop.append(f"현금 {k}(달러 아님)")
-            usd_cash = float(cash.get('USD') or cash.get('usd') or 0)
+            usd_cash = dec(cash.get('USD') or cash.get('usd'))
         else:
-            usd_cash = 0.0
+            usd_cash = Decimal(0)
             if float(cash or 0):
                 stop.append('현금 통화 모름')
         for t in set(w) | set(q):
@@ -146,23 +160,23 @@ def v2_table(st, hold, rule, path, hub, fp=None):
             tb['표 못 만듦'] = stop
             tables.append(tb)
             continue
-        val = {t: n * close(t) for t, n in q.items()}
+        val = {t: n * dec(close(t)) for t, n in q.items()}
         tot = sum(val.values()) + usd_cash
-        base = tot - sum(x for t, x in val.items() if t not in managed)   # 규칙 밖을 그대로 둘 때 규칙에 쓸 자금
+        base = usd_cash + sum(x for t, x in val.items() if t in managed)   # 규칙 밖을 그대로 둘 때 규칙에 쓸 자금(현금 + 규칙 안 평가액)
         rows = []
         for t in sorted(set(w) | set(q)):
             p = close(t)
-            r = {'ticker': t, '규칙 몫': round(w.get(t, 0), 4), '지금 몫': round(val.get(t, 0) / tot, 4) if tot else None,
-                 '지금 수량': q.get(t, 0), '종가': p, '목표 수량': math.floor(w.get(t, 0) * tot / p)}
-            r['차이'] = round(r['목표 수량'] - q.get(t, 0), 4)
-            n2 = math.floor(w.get(t, 0) * base / p) if t in managed else q[t]
-            r['목표 수량(규칙 밖 유지)'], r['차이(규칙 밖 유지)'] = n2, round(n2 - q.get(t, 0), 4)
+            r = {'ticker': t, '규칙 몫': round(w.get(t, 0), 4), '지금 몫': round(float(val.get(t, 0) / tot), 4) if tot else None,
+                 '지금 수량': float(q.get(t, 0)), '종가': p, '목표 수량': lots(w.get(t, 0), tot, p)}
+            r['차이'] = round(float(r['목표 수량'] - q.get(t, 0)), 4)
+            n2 = lots(w.get(t, 0), base, p) if t in managed else float(q[t])
+            r['목표 수량(규칙 밖 유지)'], r['차이(규칙 밖 유지)'] = n2, round(float(dec(n2) - q.get(t, 0)), 4)
             if t not in managed:
                 r['note'] = '규칙 밖 종목 — 석스님 판단(전환 때 한 번에)'
             elif t not in w:
                 r['note'] = '포트 v2 자산이지만 이번 몫은 0 — 덜기'
             rows.append(r)
-        tb.update({'평가액(달러)': round(tot, 2), '규칙 자금(규칙 밖 유지, 달러)': round(base, 2), 'rows': rows})
+        tb.update({'평가액(달러)': round(float(tot), 2), '규칙 자금(규칙 밖 유지, 달러)': round(float(base), 2), 'rows': rows})
         tables.append(tb)
     if v.get('맞춤'):
         mean = '이 점검일은 맞추는 주(권고 또는 v1→v2 전환) — 이 표대로 한 번에 맞춤(A안, 규칙 밖 종목은 석스님 판단)'

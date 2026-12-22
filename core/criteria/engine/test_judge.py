@@ -3,7 +3,10 @@
 
     python3 core/criteria/engine/test_judge.py      # 전부 통과면 끝 코드 0
 """
+import contextlib
 import datetime as dt
+import io
+import json
 import os
 import sys
 import tempfile
@@ -396,6 +399,38 @@ def c44_v2_bil_line_only_over_cap():
     assert P.bil_line(v) == ''
     v['모델 몫']['규칙'] = {'XLP': 1 / 3, 'BIL': 2 / 3}
     assert '단기채 66.7%' in P.bil_line(v) and '석스님 확인 대기' in P.order_sheet({'v2': v}, True)
+
+
+def _table(st, hold, versions=None):
+    """시험용 계좌 표 — 임시 허브(XLP 10.01·XLK 100·BIL 100 종가)에서 v2_table을 돌려 첫 계좌 표를 돌려줌."""
+    import ledger_orders as LO
+    with tempfile.TemporaryDirectory() as h:
+        px = os.path.join(h, 'stock', 'data', 'px')
+        os.makedirs(px)
+        os.makedirs(os.path.join(h, 'core', 'criteria', 'versions'))
+        for t, c in (('XLP', 10.01), ('XLK', 100.0), ('BIL', 100.0)):
+            json.dump({'d0': 20261224, 'dd': [], 'c': [c]}, open(os.path.join(px, f'{t}.json'), 'w'))
+        for name, pv in (versions or {}).items():
+            json.dump({'portfolio_v2': pv}, open(os.path.join(h, 'core', 'criteria', name), 'w'))
+        out = os.path.join(h, 'out.json')
+        with contextlib.redirect_stdout(io.StringIO()):
+            LO.v2_table(st, {'accounts': {'A': hold}}, {'A': True}, out, h)
+        return json.load(open(out, encoding='utf-8'))['표'][0]
+
+
+def _pv(*rot):
+    return {'core': {'assets': []}, 'rotation': {'universe': list(rot)}}
+
+
+@case
+def c45_v2_lots_are_decimal():
+    st = {'asof': '2026-12-24', 'criteria': 'x', 'v2': {'점검일': True, '관리 대상': ['XLP', 'BIL'], '모델 몫': {'규칙': {'XLP': 0.5}}}}
+    tb = _table(st, {'updated': '2026-12-24', 'cash': {'USD': 100.10}, 'holdings': [{'ticker': 'XLK', 'qty': 10}]}, {'current.json': _pv('XLP')})
+    r = {x['ticker']: x for x in tb['rows']}
+    assert r['XLP']['목표 수량(규칙 밖 유지)'] == 5, ('100.10 × 0.5 ÷ 10.01 = 5주(전엔 4주)', r['XLP'])
+    assert tb['규칙 자금(규칙 밖 유지, 달러)'] == 100.1 and tb['평가액(달러)'] == 1100.1 and r['XLK']['차이(규칙 밖 유지)'] == 0
+    import ledger_orders as LO
+    assert LO.lots(0.2, LO.dec(500.5), 10.01) == 10 and LO.lots(0.2, LO.dec(500.49), 10.01) == 9, '딱 떨어지면 그대로, 모자라면 내림'
 
 
 def main():
