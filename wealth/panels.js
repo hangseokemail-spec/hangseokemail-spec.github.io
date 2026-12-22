@@ -5,10 +5,10 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261222k';
-import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261222k';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261222m';
+import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261222m';
 import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261216a';
-import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261222k';
+import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261222m';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -656,7 +656,7 @@ export function refreshAct(box) {
 /* ------------------------------------------------------------------ 물어보기 탭 */
 const mins = (a, b = Date.now()) => Math.max(0, Math.round((b - new Date(a)) / 6e4));
 const tickersIn = (q) => [...new Set((String(q || '').match(/\b[A-Za-z]{2,5}\b/g) || []).map((x) => x.toUpperCase()).filter(hasT))];
-function answerCard(q) {
+export function answerCard(q) {
   const a = q.answer;
   if (!a && q.status === '생각 중' && mins(q.at) < 10) { /* 12/11 물어보기 API 협의체 — 초 단위 시계·위원 진행(app.js가 1초마다 시계만 고침) */
     const P = q.progress || {}, mark = (v) => (v === 'done' ? '끝' : v === 'fail' ? '못 옴' : v === 'run' ? '합치는 중' : v === 'code' ? '코드로 합침' : v === 'skip' ? '' : '생각 중');

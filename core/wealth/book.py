@@ -567,7 +567,7 @@ def build_mirror(L):
             'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
             'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L),
-            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'synced_at': stamp()}
+            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'screen': _screen(L), 'synced_at': stamp()}
 
 
 def _ma_levels(L):
@@ -576,6 +576,13 @@ def _ma_levels(L):
     if not isinstance(j, dict) or not isinstance(j.get('tickers'), dict):
         return None
     return {'made': j.get('made'), 'tickers': j['tickers'], 'check': j.get('check')}
+
+
+def _screen(L):
+    """첫 화면 글(장부 wealth/screen.json — 판단 쪽이 씀, JUDGE.md 19절). 모양이 틀리면 싣지 않는다(화면은 '정리 없음')."""
+    s = _load(os.path.join(L, 'wealth', 'screen.json'))
+    ok = isinstance(s, dict) and s.get('until') and isinstance(s.get('accounts'), dict) and isinstance(s.get('axes'), list) and len(s['axes']) == 7
+    return s if ok else None
 
 
 def _etf_look(L):
