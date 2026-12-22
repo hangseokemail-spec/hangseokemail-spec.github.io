@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """고른 조각만 꺼내 읽는 도구. 창고가 커져도 한 번에 나오는 양은 같다.
   pick.py glance trend --field app       상황×내용에 맞는 요소 여섯, 볼 곳 넷, 재료 넷 (4천 자 안)
-  pick.py --get <id> [<id> …]            고른 요소의 카드 전체와 파일 자리
+  pick.py --get <id> [<id> …]            고른 요소나 틀의 카드 전체와 파일 자리
+  pick.py --frames [--field ppt]         작품 한 벌의 틀(색의 짝, 도형, 유지되는 모양, 뼈대) 여섯. 최근 것부터
+원본이 나온 때(made.at)가 최근일수록 앞선다: 여섯 달 안 +2, 한 해 안 +1, 그보다 오래됐거나 모르면 0(README 3-1절).
 """
-import argparse, collections, glob, json, os
+import argparse, collections, datetime as dt, glob, json, os, re
 
 H = os.path.dirname(os.path.abspath(__file__))
 
@@ -13,9 +15,9 @@ def rows(p):
     return [json.loads(x) for x in open(p, encoding='utf-8') if x.strip()] if os.path.exists(p) else []
 
 
-def cards():
+def cards(kind='elements'):
     out = []
-    for p in sorted(glob.glob(os.path.join(H, 'elements', '*', 'card.json'))):
+    for p in sorted(glob.glob(os.path.join(H, kind, '*', 'card.json'))):
         try:
             c = json.load(open(p, encoding='utf-8'))
         except (OSError, ValueError):  # 다른 자리가 쓰는 중인 카드는 건너뛴다
@@ -31,6 +33,31 @@ def rank(c, key, want):
     return max(3 - v.index(want), 1) if want in v else 0
 
 
+def age(c):
+    """원본이 나온 뒤 지난 달 수. 모르면 None. at은 "2026-11"이나 "2026"(해만 알면 그해 1월로 쳐서 후하게 주지 않는다)."""
+    m = re.match(r'(\d{4})(?:-(\d{2}))?', str((c.get('made') or {}).get('at') or ''))
+    if not m:
+        return None
+    t = dt.date.today()
+    return max((t.year - int(m[1])) * 12 + t.month - int(m[2] or 1), 0)
+
+
+def fresh(c):
+    n = age(c)
+    return 0 if n is None or n > 12 else 2 if n <= 6 else 1
+
+
+def newest(c):
+    """같은 점수일 때 최근 것부터, 때를 모르는 것은 맨 뒤."""
+    n = age(c)
+    return -(9999 if n is None else n)
+
+
+def when(c):
+    at = (c.get('made') or {}).get('at')
+    return f' ({at})' if at else ''
+
+
 def score(c, a, won, grid):
     """(점수, 맞은 꼴) 또는 None(갈래가 다르거나 둘 다 안 맞음). 맞은 꼴은 '' 둘 다, '내용만', '상황만'."""
     if a.field and c.get('field') not in (a.field, 'all', None):
@@ -39,7 +66,7 @@ def score(c, a, won, grid):
     if s + k == 0 or c.get('rebuild') is False:
         return None
     t = s + k + 3 * (c.get('id') == grid.get('first')) + (c.get('id') in grid.get('also', []))
-    t += min(won[c.get('id')], 3) + (c.get('rebuild') is True)
+    t += min(won[c.get('id')], 3) + (c.get('rebuild') is True) + fresh(c)
     return t, ('' if s and k else '내용만' if k else '상황만')
 
 
@@ -50,12 +77,12 @@ def choose(got, n=6, loose=2):
     both = [x for x in pool if not x[0][1]]
     out, seen = [], collections.Counter()
     while both and len(out) < n:
-        best = max(both, key=lambda x: x[0][0] - seen[x[1]['id'].split('-')[0]])
+        best = max(both, key=lambda x: (x[0][0] - seen[x[1]['id'].split('-')[0]], newest(x[1])))
         both.remove(best)
         seen[best[1]['id'].split('-')[0]] += 1
         out.append(best)
     rest = []  # 내용만 맞는 것 하나, 상황만 맞는 것 하나 순으로 번갈아(그림의 꼴은 내용이 먼저 정한다)
-    half = [sorted((x for x in pool if x[0][1] == h), key=lambda x: -x[0][0]) for h in ('내용만', '상황만')]
+    half = [sorted((x for x in pool if x[0][1] == h), key=lambda x: (-x[0][0], -newest(x[1]))) for h in ('내용만', '상황만')]
     for pair in zip(*[h + [None] * len(pool) for h in half]):
         rest += [x for x in pair if x]
     return out + rest[:min(loose, n - len(out))]
@@ -67,12 +94,21 @@ def main():
     ap.add_argument('con', nargs='?')
     ap.add_argument('--field', choices=['app', 'ppt', 'game', 'mag'])
     ap.add_argument('--get', nargs='+')
+    ap.add_argument('--frames', action='store_true')
     a = ap.parse_args()
     if a.get:
-        for c in cards():
+        for c in cards() + cards('frames'):
             if c['id'] in a.get:
                 print(json.dumps(c, ensure_ascii=False, indent=1))
                 print('파일:', ', '.join(sorted(os.listdir(os.path.join(H, c['dir'])))))
+        return
+    if a.frames:
+        got = [c for c in cards('frames') if not a.field or c.get('field') in (a.field, 'all')]
+        for c in sorted(got, key=lambda c: (-fresh(c), -newest(c), c['id']))[:6]:
+            keep = ', '.join(k.get('what', '') for k in c.get('keep', []))
+            print(f"[{c['id']}]{when(c)} {c.get('name', '')[:60]} | 유지되는 모양: {keep[:120]} | {str(c.get('use', ''))[:110]}")
+        if not got:
+            print('저장된 틀이 아직 없음')
         return
     if not (a.sit and a.con):
         ap.error('상황과 내용을 적으세요(README 4절)')
@@ -85,14 +121,14 @@ def main():
         f = (by.get(grid.get('first')) or {}).get('field')
         out.append(f"쓰지 말 것{f'({f} 요소 기준)' if a.field and f not in (a.field, 'all', None) else ''}: {grid['never'][:200]}")
     for (s, how), c in choose([(score(c, a, won, grid), c) for c in all_cards]):
-        out.append(f"[{c['id']}]{f' ※{how} 맞음' if how else ''} {c.get('name', '')[:60]} | {str(c.get('use', ''))[:110]} | 피할 때: {str(c.get('avoid', ''))[:90]}" + (f" | 석스님 선택 {won[c['id']]}" if won[c['id']] else ''))
+        out.append(f"[{c['id']}]{f' ※{how} 맞음' if how else ''} {c.get('name', '')[:60]}{when(c)} | {str(c.get('use', ''))[:110]} | 피할 때: {str(c.get('avoid', ''))[:90]}" + (f" | 석스님 선택 {won[c['id']]}" if won[c['id']] else ''))
     far = [by[i] for i in [grid.get('first')] + grid.get('also', []) if i in by and a.field and by[i].get('field') not in (a.field, 'all', None)]
     if far:
         out.append('다른 갈래에서 짜임만 빌릴 것(실물 꼴은 다름): ' + ', '.join(f"[{c['id']}]({c.get('field')}) {c.get('name', '')[:24]}" for c in far[:3]))
     srcs = [r for p in sorted(glob.glob(os.path.join(H, 'sources', '*.jsonl'))) for r in rows(os.path.relpath(p, H))]
     for kind, name in (('see', '볼 곳'), ('use', '재료')):
         for (s, how), r in choose([(score(r, a, won, {}), r) for r in srcs if r.get('kind') == kind], 4, 1):
-            out.append(f"{name}{f'(※{how} 맞음)' if how else ''}: {r['name'][:40]} {r['url'][:120]} | {r['why'][:80]}")
+            out.append(f"{name}{f'(※{how} 맞음)' if how else ''}: {r['name'][:40]}{when(r)} {r['url'][:120]} | {r['why'][:80]}")
     text = ''
     for line in out:  # 4천 자 약속: 줄 가운데서 자르지 않고 넘치는 줄부터 버린다
         if len(text) + len(line) + 1 > 4000:

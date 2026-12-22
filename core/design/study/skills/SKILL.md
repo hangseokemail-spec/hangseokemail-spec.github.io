@@ -18,6 +18,7 @@ python3 core/design/study/pick.py glance trend --field app   # 요소 여섯, �
 python3 core/design/study/pick.py --get a1-now-on-curve a3-period-strip   # 카드 전체와 파일 자리
 ```
 - `--field`는 app, ppt, game, mag. '쓰지 말 것'부터 읽는다. `※내용만 맞음`, `※상황만 맞음`이 붙은 줄은 그대로 쓰지 않는다. '다른 갈래에서 짜임만 빌릴 것'은 비율과 위계만 옮긴다.
+- 여러 장짜리 자료나 새 앱이면 먼저 `pick.py --frames --field ppt`로 틀 하나를 고른다. 색의 짝과 넓이, 도형, 끝까지 유지할 모양, 뼈대를 그 틀에서 가져오고 요소는 그 안에 넣는다. 최근에 나온 것이 먼저 나온다.
 - 쓸 요소 둘이나 셋만 `--get`으로 `values`를 읽고 `demo.html`이나 `make.py`를 연다. 낯선 요소는 한 화면에 하나.
 - 석스님이 고르시면 `picks.jsonl`에 `{"els":["요소 id"]}`를 넣는다(다음부터 가점).
 
