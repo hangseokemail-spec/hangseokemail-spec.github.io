@@ -14,6 +14,7 @@ os.environ['WEALTH_GATE_FILE'] = _G
 import wbase as B  # noqa: E402
 import alert_gate as AG  # noqa: E402
 import cond_check as CC  # noqa: E402
+CC.EST_TWICE = False   # 추정 이틀 확인은 est_twice()에서 따로 시험
 import push as PU  # noqa: E402
 import trigger_watch as TW  # noqa: E402
 
@@ -710,6 +711,7 @@ def third_review():
         ok(not ev_(a_, op_, v_) and ev_(a_, '<=' if op_[0] == '>' else '>=', v_) and ev_(a_, op_, -v_), f'{a_}: 맞으면 통과, 부등호나 부호가 반대면 막음')
     ok(ev_('EPS 5% 이상', '>', 5) and ev_('EPS -5% 초과', '>=', -5) and ev_('하향 5% 초과', '<=', -5) and not ev_('EPS +5%', '>', 5), '초과·이상까지 견줌')
     ok(ev_('EPS 5% 바뀜', '>=', 5) and ev_('상향 5% 이하', '>=', 5) and ev_('하향 +5%', '<=', -5), '방향을 못 읽으면 막음')
+    ok(all(ev_(f'EPS 변화율이 5%{z}', o, 5) for z in ('를 넘지 못', ' 이상이 아니', '를 못 넘', ' 이상 오르지 않') for o in ('>', '<=', '>=')), '부정은 읽지 않고 막음')
     # 4 어느 계좌인지 모르는 깨진 입력은 다른 계좌의 변경으로 안 풀림
     w = world([HALF], f); bp_ = book._paths(w[1])['ops'] + '.bad'
     for o in ({'raw': '{깨짐', 'failed_at': '2026-12-23T07:00:00+09:00'}, {'op': 'import', 'failed_at': '2026-12-23T07:00:00+09:00'}):
@@ -735,6 +737,24 @@ def third_review():
         go(w, b=280.0, a=80.0); go(w, b=280.0, a=80.0)
         z = push(w, gg, mins=20)
         ok('AAA 줄이자' in z, f'되돌아왔던 장도 다시 닿으면 나감 {z}')
+    # 두 장이 1분 차이로 차례로 되돌아옴 — 둘 다 쉼
+    for ts, first in (([A_, B_], 'A'), ([A_, B_], 'B'), ([B_, A_], 'A'), ([B_, A_], 'B')):
+        w = world(ts, gg); go(w, b=280.0, a=80.0)
+        go(w, b=300.0 if first == 'B' else 280.0, a=95.0 if first == 'A' else 80.0)
+        for _ in range(3):
+            go(w, b=300.0, a=95.0)
+        z = push(w, gg)
+        ok('줄이자' not in z, f'차례로 되돌아와도 새로 안 울림 {first} {z}')
+        go(w, b=280.0, a=95.0); go(w, b=280.0, a=95.0)
+        ok('BBB 절반 줄이자' in push(w, gg, mins=20), '다시 닿은 장은 나감')
+    # 다 맞아도 판단이 다시 봐야 하는 장 — 지킬 수 없는 '다시 알려 드립니다' 대신 판단 쪽 일감
+    for bad_ in ({'cond': {'type': 'manual', 'text': '글'}}, {'made': None}, {'stance_gate': None}):
+        w = world([{**HALF, 'id': 'x1', **bad_}], f); watch(w, f)
+        z = push(w, f); y = TW.load_triggers(w[0])[1][0]
+        ok(not z and y.get('stuck') and any('다시판단' in p for p in os.listdir(os.path.join(w[2], 'core', 'b', 'inbox'))), f'휴대폰 대신 일감 {bad_} {z} {y.get("checks")}')
+        ok('BBB' not in ''.join(open(os.path.join(w[2], 'core', 'b', 'inbox', p)).read() for p in os.listdir(os.path.join(w[2], 'core', 'b', 'inbox'))), '공개 일감엔 종목 없음')
+    w = world([HALF], f); watch(w, f)
+    ok('stuck' not in TW.load_triggers(w[0])[1][0], '멀쩡한 장은 아님')
     # '쉬자'로 울린 장도 되돌아온 동안엔 30시간 재발동 안 함
     w = world([PS], fp); watch(w, fp, 281.0); push(w, fp, tg=lambda m: '실패'); id0 = TW.load_triggers(w[0])[1][0]['fire_id']
     h1 = copy.deepcopy(fp); h1['t'] += dt.timedelta(hours=31); h1['bars']['BBB'].append(('2026-12-23', 279.0, None)); h1['bars']['^GSPC'].append(('2026-12-23', 7250.0, None)); h1['est']['at'] = '2026-12-23'
@@ -1052,6 +1072,7 @@ def main():
     third_review()
     fifth_neon()
     seventh_neon()
+    est_twice()
     print(f'지난 알림 되돌려 보기 시험 {N}개 통과')
 
 
@@ -1135,6 +1156,45 @@ def fifth_neon():
     open(tp, 'w').write(good)
     PU.send(L, tmp, tg=lambda m: out.append(m) or 'ok', t=f['t'], hub=hub, live=PU.live_of(L, hub, f['t'], f))
     ok(len(out) == 1 and '줄이자' in out[0], '다음 회차에 할 일만 한 번')
+
+
+def est_twice():
+    """12/22 페이블 — 추정 숫자가 하루만 틀려도 매도가 나가던 것. 수집 두 번이 이어서 같아야 맞음."""
+    X = {**HALF, 'id': 't-est', 'action': 'acc1 BBB 전부 줄이자 — 내년 EPS 추정 30일 하향 5% 이상', 'cond': {'type': 'eps_cut', 'value': 5}, 'verify': [{'type': 'eps', 'ticker': 'BBB', 'days': 30, 'op': '<=', 'value': -5, 'period': '+1y'}, {'type': 'held', 'ticker': 'BBB'}]}
+
+    def E(t, est, cur):
+        f = F(t); d = dt.date.fromisoformat(t[:10])
+        last = CC.session('us', at(t))[0].isoformat()
+        for k in ('BBB', '^GSPC'):
+            c = f['bars'][k][-1][1]
+            f['bars'][k] = [(z, c, None) for z in dates(60, last)]
+        f['ind'] = {'dgs10': (last, 4.9), 'hy': (last, 3.2), 'fg': (last, 18.0)}
+        f['est']['at'] = est; f['est']['data']['BBB']['eps_trend']['+1y'] = {'current': cur, '30daysAgo': 10.0}
+        return f
+    CC.EST_TWICE = True
+    try:
+        y, s, L, tmp = play(X, E('2026-12-22T12:00', '2026-12-22', 10.1))
+        ok(y['state'] == '대기' and not s, '아님')
+        y, s, *_ = play(X, E('2026-12-23T12:00', '2026-12-23', 9.4), L=L, tmp=tmp)
+        ok(y['state'] != '발동' and '줄이자' not in s and '사고팔지' not in s, f'하루 −6%로는 조용히 기다림 {y["state"]} {s}')
+        y, s, *_ = play(X, E('2026-12-23T15:00', '2026-12-23', 9.4), L=L, tmp=tmp)
+        ok(y['state'] != '발동', '같은 날 여러 번 읽어도 하루')
+        y, s, *_ = play(X, E('2026-12-24T12:00', '2026-12-24', 10.1), L=L, tmp=tmp)
+        ok(y['state'] == '대기' and not s, '돌아오면 아무 일도 없음')
+        y, s, *_ = play(X, E('2026-12-25T12:00', '2026-12-25', 9.4), L=L, tmp=tmp)
+        ok(y['state'] != '발동', '띄엄띄엄 두 번은 이틀이 아님')
+        y, s, *_ = play(X, E('2026-12-26T12:00', '2026-12-26', 9.3), L=L, tmp=tmp)
+        ok(y['state'] == '발동' and '줄이자' in s, f'이틀 이어지면 나감 {y.get("checks")}')
+        y, s, *_ = play(X, E('2026-12-29T12:00', '2026-12-29', 10.1), L=L, tmp=tmp)
+        ok('풀렸' not in s and y.get('fire_id'), f'하루 되돌아온 값으로 풀렸다고도 안 함 {s}')
+        y, s, *_ = play(X, E('2026-12-30T12:00', '2026-12-30', 10.1), L=L, tmp=tmp)
+        ok(y['state'] == '대기' and '풀렸' in s, f'이틀이면 풀림 {y["state"]} {s}')
+        z = {**X, 'est_log': '글'}
+        ok(CC.verify(z, E('2026-12-23T12:00', '2026-12-23', 9.4))['ok'] is None and CC.est_log(z, E('2026-12-23T12:00', '2026-12-23', 9.4)), '기록 모양이 틀려도 모름')
+        rl = {**X, 'verify': [X['verify'][1]], 'release_verify': [X['verify'][0]]}
+        ok(CC.released(rl, E('2026-12-23T12:00', '2026-12-23', 9.4))['ok'] is True, '풀림은 하루여도 멈추는 쪽')
+    finally:
+        CC.EST_TWICE = False
 
 
 def seventh_neon():

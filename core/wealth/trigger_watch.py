@@ -931,14 +931,22 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     blind, unsure = [], []   # 자료가 비어 못 잰 것 · 알린 뒤 모르게 된 것
     STANCE = stance_now(hub)
     pend, rearm, clash, again = [], [], [], []
+    stuck = {}   # 기다려도 '모름'이 안 풀리는 장 {id: 이번 회차에 선에 닿았나}
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
     STALE = stale_accounts(L)
     STALE_ = STALE or set()
     RULE_ = rule_accounts(L)
 
     def look(x):   # 12/22 — 약속 전부 확인. 문이 닫혀 있으면 다 맞아도 '모름'으로 둔다
+        g = CC.est_log(x, F)
+        x.pop('est_log', None) if g is None else x.update(est_log=g)
         v = look_at(x, F, trs, STALE)
+        if v.get('stuck') and x.get('verify'):
+            stuck[str(x.get('id'))] = False
         x['checks'] = [{k: r.get(k) for k in ('text', 'ok', 'now', 'asof')} for r in v['rows']]
+        x.pop('stuck', None)
+        if v.get('stuck') and x.get('verify'):
+            x['stuck'] = v['stuck']
         return v
     try:   # 글 release → release_note(장부도 이 회차에 고쳐 씀 — judge_lint와 같은 규칙)
         import judge_lint as JL
@@ -982,6 +990,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             return
         grp_ = x.get('fire_group') if st == '발동' else None
         young = str(x.get('fired_at') or '')[:16] > (t - dt.timedelta(days=2)).isoformat()[:16]   # 오래된 묶음은 보낸 기록이 정리됐을 뿐
+        if grp_ and not x.get('fired_say') and not px_stale(x.get('target'), q, t.date()) and stage_of(x, measure(x.get('cond'), x.get('target'), q))[0] == 'back':
+            x['stage'] = 'back'   # 지난 회차의 단계가 아니라 지금 값으로 — 되돌아온 장이 혼자 새로 울리지 않게(12/22 아스트라 12차)
         if grp_ and x.get('stage') != 'back' and LOG_ is not None and young and x.get('fire_id') not in SENT and not B.acked(x, ack) and \
                 {str(y.get('id')) for y in trs if isinstance(y, dict) and y.get('state') == '발동' and y.get('fire_id') == x['fire_id'] and y.get('stage') != 'back' and not B.acked(y, ack)} != set(grp_):
             x['state'] = st = '대기'   # 묶음이 나가기 전에 한 장이 풀리거나 빠지거나 선 밖으로 되돌아오거나 '봤음'이 눌려 묶음 알림이 막힘 — 남은 장은 혼자 다시 울림
@@ -1114,7 +1124,9 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 rec['push'] = rec['push'].replace('{do}', x.get('action') or '')
                 rec['tg'] = fire_tg(x, m, now_s, ma_rec(MAL, x))
                 rec['left'] = v.get('safe') or []
-                if x.get('level') != 'low' and not dry:
+                if tid in stuck:   # '확인이 끝나면 다시 알려 드립니다'를 지킬 수 없음 — 휴대폰 대신 판단 쪽에
+                    stuck[tid] = True
+                elif x.get('level') != 'low' and not dry:
                     B.queue_alert(L, {**AG.neutral(rec), 'id': B.alert_id('trigger', tid, f'need:{today}')})   # 진짜 울림과 다른 번호
                 need.append(tid)
                 return
@@ -1246,6 +1258,18 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         if not dry and B.queue_alert(L, rec):
             repeat.append(rec['id'])
         x.setdefault('repeated', {})[today] = rec['id']
+    if stuck and not dry:   # 선에 닿은 것이 있으면 그날, 아니면 한 주에 한 번. 공개 편지엔 수만
+        hot = sum(stuck.values())
+        B.task_file(hub, 'b', f"wealth-다시판단-{t:%m%d}-닿음" if hot else f"wealth-다시판단-{'-'.join(map(str, t.isocalendar()[:2]))}주", f"""# 자산관리사 — 다시 판단해야 울릴 수 있는 트리거 {len(stuck)}개 ({t:%Y-%m-%d})
+- 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: {'즉시' if hot else '다음 정기'} · 실행: B만
+- 할 때: 바로
+- 모델: judge
+- 까닭: 계좌·판단 날짜가 안 적혔거나, 화면용 선을 코드가 못 재거나, 같은 종목에 더 새 판단이 있거나, 글과 verify가 어긋나 조건이 다 맞아도 휴대폰 알림이 나가지 않는다. 오늘 선에 닿은 것 {hot}개.
+- 할 일: 비공개 장부 wealth/triggers.json의 `stuck` 칸이 있는 장을 협의체로 다시 본다. 아직 맞는 판단이면 모양을 고치고 confirmed_at을 적고, 아니면 state를 '대체됨'으로 닫는다. `judge_lint.py triggers` 막음 0.
+
+## 막힌 것
+없음
+""", t)
     if rearm and not dry:   # 보류 트리거의 다시 볼 조건 — 공개 편지엔 수만
         B.task_file(hub, 'b', f"wealth-보류재검토-{t:%m%d}-{B.alert_id('rearm', ','.join(sorted(rearm)), today)[:6]}", f"""# 자산관리사 — 보류한 트리거 {len(rearm)}개가 다시 볼 조건에 닿음 ({t:%Y-%m-%d})
 - 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: 다음 정기 · 실행: B만

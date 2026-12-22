@@ -275,15 +275,15 @@ def family_now(L, ax='semi'):
         with open(os.path.join(base, 'holdings.json'), encoding='utf-8') as fh:
             now = json.load(fh)['accounts']
         old = (dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date() - dt.date.fromisoformat(f[:10])).days > 5
-        unit = {}
+        unit, lo = {}, {}
         for a in day.values():
             for r in a.get('holdings') or []:
                 v = _val(r, f[:10])
                 if v and str(r.get('cur') or 'KRW').upper() == 'KRW':
                     k, u = tick(r.get('ticker')), v / float(r['qty'])
-                    if abs(unit.get(k, u) / u - 1) > .005:   # 같은 종목인데 1주 값이 다름 — 어느 쪽인지 모름
+                    lo[k], unit[k] = min(lo.get(k, u), u), max(unit.get(k, u), u)
+                    if unit[k] / lo[k] - 1 > .005:   # 같은 종목인데 1주 값이 다름 — 어느 쪽인지 모름
                         return None
-                    unit[k] = u
         acct, val, tot, axv, unsure = {}, {}, 0.0, 0.0, [a for a in day if is_slow(a) and a not in now]
         for aid, a in now.items():
             if not is_slow(aid):
