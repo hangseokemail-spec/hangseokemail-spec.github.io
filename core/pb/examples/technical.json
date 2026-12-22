@@ -1,0 +1,81 @@
+{
+ "schema": "pb.signal/1",
+ "engine": "technical",
+ "engine_version": "example-0",
+ "status": "ok",
+ "subject": {
+  "type": "stock",
+  "ticker": "TEST",
+  "name": "예시전자"
+ },
+ "computed_at": "2030-01-08T07:00:00+09:00",
+ "data_as_of": "2030-01-08T06:00:00+09:00",
+ "valid_until": "2030-01-09T06:00:00+09:00",
+ "verdict": {
+  "entry": "wait",
+  "holder": "hold",
+  "label": "돌파 대기",
+  "line": "오름세는 살아 있지만 105달러를 넘어야 새로 살 자리입니다."
+ },
+ "confidence": {
+  "p": 0.61,
+  "kind": "backtest",
+  "basis": "지어낸 예시: 2015~2024년 표본 밖 구간",
+  "n": 180,
+  "base_rate": 0.54
+ },
+ "horizon_days": [
+  5,
+  40
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "effect": "entry_buy",
+   "metric": "price:TEST",
+   "op": ">",
+   "value": 105,
+   "basis": "close",
+   "days": 1,
+   "expires": "2030-01-31",
+   "text": "종가가 105달러를 넘으면 살 자리입니다."
+  },
+  {
+   "id": "t2",
+   "effect": "holder_sell",
+   "metric": "price:TEST",
+   "op": "<",
+   "value": 92,
+   "basis": "close",
+   "days": 1,
+   "expires": null,
+   "text": "종가가 92달러 아래면 오름세가 깨진 것입니다."
+  }
+ ],
+ "next_checks": [],
+ "evidence": [
+  {
+   "text": "종가가 200일 평균보다 12% 높습니다.",
+   "value": 12,
+   "unit": "%",
+   "source": "예시 자료",
+   "as_of": "2030-01-07"
+  }
+ ],
+ "counter": [
+  {
+   "text": "최근 5일 거래량이 평소의 70%라 힘이 약합니다.",
+   "value": 70,
+   "unit": "%",
+   "source": "예시 자료",
+   "as_of": "2030-01-07"
+  }
+ ],
+ "inputs": [
+  {
+   "name": "us_daily",
+   "as_of": "2030-01-07",
+   "stale": false
+  }
+ ]
+}

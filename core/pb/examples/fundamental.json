@@ -1,0 +1,75 @@
+{
+ "schema": "pb.signal/1",
+ "engine": "fundamental",
+ "engine_version": "example-0",
+ "status": "ok",
+ "subject": {
+  "type": "stock",
+  "ticker": "TEST",
+  "name": "예시전자"
+ },
+ "computed_at": "2030-01-08T07:00:00+09:00",
+ "data_as_of": "2030-01-08T06:00:00+09:00",
+ "valid_until": "2030-02-20T06:00:00+09:00",
+ "verdict": {
+  "entry": "buy",
+  "holder": "hold",
+  "label": "이익률이 오르는 성장",
+  "line": "매출과 이익률이 함께 늘고, 값은 이 회사의 지난 5년 평균보다 쌉니다."
+ },
+ "confidence": {
+  "p": 0.6,
+  "kind": "estimate",
+  "basis": "회사 안내와 지난 8분기 달성률로 정함",
+  "n": null,
+  "base_rate": null
+ },
+ "horizon_days": [
+  180,
+  540
+ ],
+ "triggers": [
+  {
+   "id": "f1",
+   "effect": "holder_trim",
+   "metric": "fund:TEST:op_margin",
+   "op": "<",
+   "value": 24,
+   "basis": "release",
+   "days": 1,
+   "expires": null,
+   "text": "다음 분기 영업이익률이 24% 아래면 성장의 질이 나빠진 것입니다."
+  }
+ ],
+ "next_checks": [
+  {
+   "date": "2030-02-19",
+   "what": "예시전자 4분기 실적 발표"
+  }
+ ],
+ "evidence": [
+  {
+   "text": "지난 분기 매출이 1년 전보다 28% 늘었습니다.",
+   "value": 28,
+   "unit": "%",
+   "source": "예시 공시",
+   "as_of": "2029-11-20"
+  }
+ ],
+ "counter": [
+  {
+   "text": "매출의 41%가 고객 두 곳에서 나옵니다.",
+   "value": 41,
+   "unit": "%",
+   "source": "예시 공시",
+   "as_of": "2029-11-20"
+  }
+ ],
+ "inputs": [
+  {
+   "name": "sec_xbrl",
+   "as_of": "2029-11-20",
+   "stale": false
+  }
+ ]
+}
