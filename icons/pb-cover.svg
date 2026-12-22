@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="사 말아 표지 — 세 앱의 비중 막대">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="석스 콜 표지 — 세 앱의 비중 막대">
 <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f4ee"/><stop offset="1" stop-color="#e6e1d4"/></linearGradient>
 <clipPath id="bar"><rect x="26" y="228" width="248" height="74" rx="18"/></clipPath></defs>
 <rect width="300" height="400" fill="url(#g)"/>
-<text x="150" y="164" text-anchor="middle" font-family="'Noto Serif KR',serif" font-weight="900" font-size="70" fill="#10130f">사 말아<tspan fill="#5b4bd6">?</tspan></text>
+<text x="150" y="164" text-anchor="middle" font-family="'Noto Serif KR',serif" font-weight="900" font-size="70" fill="#10130f">석스 <tspan fill="#5b4bd6">콜</tspan></text>
 <g clip-path="url(#bar)"><rect x="26" y="228" width="62" height="74" fill="#5b4bd6"/><rect x="88" y="228" width="96" height="74" fill="#0b8f94"/><rect x="184" y="228" width="90" height="74" fill="#b0632a"/></g>
 <g font-family="'Noto Serif KR',serif" font-weight="900" font-size="19" fill="#10130f" text-anchor="middle"><text x="57" y="336">회사</text><text x="136" y="336">차트</text><text x="229" y="336">시장</text></g>
 </svg>

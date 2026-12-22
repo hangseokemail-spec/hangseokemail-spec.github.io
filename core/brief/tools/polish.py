@@ -133,6 +133,15 @@ def walk(node, path, out, parent=None, parts=()):
                     if isinstance(vv, str) and vv.strip():
                         PARTS[f'{path}.{k}.{kk}'] = list(parts) + [k, kk]
                         out.append((f'{path}.{k}.{kk}', vv))
+                    elif isinstance(vv, dict):          # 12/22 새 첫 장: {when, what, text, branch:[{if,then}]} — 글 칸만
+                        walk({x: vv[x] for x in ('text', 'branch') if x in vv}, f'{path}.{k}.{kk}', out, kk, tuple(parts) + (k, kk))
+                continue
+            if k == 'keys' and parent == 'meaning' and isinstance(v, list):   # 12/22 총평 핵심 셋 [{h,t}]
+                for i, o in enumerate(v):
+                    for x in ('h', 't'):
+                        if isinstance(o, dict) and isinstance(o.get(x), str) and o[x].strip():
+                            PARTS[f'{path}.{k}.{i}.{x}'] = list(parts) + [k, i, x]
+                            out.append((f'{path}.{k}.{i}.{x}', o[x]))
                 continue
             walk(v, f'{path}.{k}', out, k, tuple(parts) + (k,))
     elif isinstance(node, list):

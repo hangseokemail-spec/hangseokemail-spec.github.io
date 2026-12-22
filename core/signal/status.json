@@ -1,42 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T17:10:10+09:00",
+ "updated": "2026-12-22T20:09:34+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261222-0645-fin-클로드키-AB일원화.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T06:43:58+09:00",
-   "again": "2026-12-22T13:48:35+09:00"
-  },
-  "core/signal/brief/inbox/20261222-0708-judge-1위-수출통제-문안.md": {
-   "app": "brief",
-   "status": "no-route",
-   "at": "2026-12-22T07:16:03+09:00"
-  },
-  "core/signal/hq/inbox/20261222-0716-wealth-트리거자료빔-1222.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T07:18:01+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
-  "core/signal/hq/inbox/20261222-0725-finance-cycle-인수인계.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T07:24:38+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
-  "core/signal/hq/inbox/20261222-0718-brief-판단-배당락·원글.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T07:26:42+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
-  "core/signal/hq/inbox/20261222-0727-hq-변경-브라우저는크롬만.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T07:26:42+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
   "core/signal/hq/inbox/20261222-0739-wealth-이평선-점검-2026-12-22-am.md": {
    "app": "hq",
    "status": "fired",
@@ -482,6 +447,43 @@
    "status": "fired",
    "at": "2026-12-22T17:10:10+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk6CKhumiPsKYziVyX4"
+  },
+  "core/signal/hq/inbox/20261222-1825-digest-0장-2026-12-22-pm.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-22T18:26:21+09:00",
+   "not_before": "2026-12-23T00:05:00+09:00",
+   "note": "하루 상한 30"
+  },
+  "core/signal/finance/inbox/20261222-1932-hq-PR55-합침-44·57차례.md": {
+   "app": "finance",
+   "status": "no-route",
+   "at": "2026-12-22T19:28:12+09:00"
+  },
+  "core/signal/hq/inbox/20261222-1932-finance-apps-브리프-새-지면.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-22T19:33:10+09:00",
+   "not_before": "2026-12-23T00:05:00+09:00",
+   "note": "하루 상한 30"
+  },
+  "core/b/inbox/20261222-2010-스킬여섯-계정B-저장카드.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-22T20:06:58+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8Rv51XhstSp2hJfz9"
+  },
+  "core/signal/a-takeover/inbox/20261222-2008-b-스킬카드.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-22T20:09:34+09:00"
+  },
+  "core/signal/hq/inbox/20261222-2008-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-22T20:09:34+09:00",
+   "not_before": "2026-12-23T00:05:00+09:00",
+   "note": "하루 상한 30"
   }
  }
 }

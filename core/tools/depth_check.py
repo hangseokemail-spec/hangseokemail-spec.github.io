@@ -237,6 +237,9 @@ def depth(H, L, now, out, rows):
 
 # ───────────────────────── B. 쌓임
 
+BRIEF_OPTIONAL = {'gloss'}   # 판에 따라 없을 수 있는 칸(core/brief/CONTRACT.md 9절 용어) — 형식 비교에서 뺌
+
+
 def stack(H, L, now, out, prev):
     today = now.date()
     days = [today - dt.timedelta(days=i) for i in range(1, WIN + 1)]
@@ -249,7 +252,7 @@ def stack(H, L, now, out, prev):
     miss = [str(d) for d in chk if str(d) >= first and str(d) not in eds]
     if miss:
         gap(out, 'stack:brief', 'store', f'브리프 판 파일 빠진 날 {", ".join(miss)}', 'brief-release 기록·editions 커밋 확인')
-    keysets = [tuple(sorted((jl(os.path.join(H, 'core/brief/editions', f'{e}.json'), {}) or {}).keys())) for e in eds[-2:]]
+    keysets = [tuple(sorted(set(jl(os.path.join(H, 'core/brief/editions', f'{e}.json'), {}) or {}) - BRIEF_OPTIONAL)) for e in eds[-2:]]
     if len(keysets) == 2 and keysets[0] != keysets[1]:
         a, b = set(keysets[0]), set(keysets[1])
         gap(out, 'stack:brief-shape', 'store', f'브리프 판 형식 바뀜 {eds[-2]}→{eds[-1]} (빠짐 {sorted(a - b)} · 새로 {sorted(b - a)})',

@@ -1,9 +1,10 @@
 """규칙이 정한 답을 여러 회사의 모델이 따로 검토하고, 의장이 한마디로 쓴다.
 
 모델은 답을 바꾸지 못한다. 다르게 보면 그 의견을 답과 함께 보이고 기록한다. 의견이 규칙보다 나았다는 것이
-채점(score.py)으로 드러나면 그때 권한을 준다. 앱이 내지 않은 숫자는 쓸 수 없고, 모델이 실패해도 규칙의 답은 나간다.
+채점(score.py)으로 드러나면 그때 권한을 준다. 세 앱의 답이 같을 때와 같은 자료를 다시 물을 때는 모델을 부르지 않는다. 앱이 내지 않은 숫자는 쓸 수 없고, 모델이 실패해도 규칙의 답은 나간다.
 """
 import concurrent.futures as cf
+import hashlib
 import json
 import os
 import re
@@ -119,11 +120,18 @@ def _chair_ok(o, d, data):
     return f'자료에 없는 숫자: {bad}' if bad else None
 
 
+def key(subject, signals, d):
+    """모델에게 보일 자료의 지문. 자료가 그대로면 앞서 낸 글을 다시 쓴다."""
+    return hashlib.sha256(json.dumps(brief(subject, signals, d), ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+
+
 def hold(subject, signals, d, ask, cfg):
     """ask(seat, system, user, timeout) → dict. 자리는 astra·neon·chair·chair_top."""
     plain = fallback(subject, signals, d)
     if d['answer'] == 'unknown':
         return {**plain, 'seats': {}, 'errors': {}}
+    if not d['split']:   # 세 앱의 답이 같으면 모델이 판단할 것이 없다. 숫자와 문장은 코드가 이미 냈다
+        return {**plain, 'seats': {}, 'errors': {}, 'skipped': '세 앱의 답이 같음'}
     data = brief(subject, signals, d)
     body = '[자료]\n' + json.dumps(data, ensure_ascii=False)
     seats, errors = {}, {}

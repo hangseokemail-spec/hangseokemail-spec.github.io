@@ -146,7 +146,12 @@ function condTxt(c) {
 }
 const fired = (t) => /발동|fired/.test(t.state || t.status || '');
 /* 이번에 울린 뒤에 누른 '봤음'만 — 지난 울림의 봤음이 새 울림의 띠와 단추를 숨기지 않게(서버 wbase.acked와 같게) */
+/* '봤음'은 트리거 이름이 아니라 이번 울림에 — 옛 화면에서 눌러도 그 뒤에 새로 울린 할 일이 사라지지 않게 */
+const ackKey = (t) => (t.fire_id ? `${t.fire_id}:${t.id}` : t.id);
+/* 울린 카드의 할 일 — 지나쳤거나 되돌아왔으면 휴대폰과 같은 그 단계의 말 */
+const doTxt = (t) => (!fired(t) ? t.action : t.fired_say || (/^(past|back)$/.test(t.stage || '') && t.say_now) || t.action);
 export function ackedNow(t, acks) {
+  if (acks?.[ackKey(t)]) return true;
   const at = acks?.[t.id], since = t.fired_ts || t.fired_at;
   if (!at) return false;
   const a = Date.parse(at), s = Date.parse(since);
@@ -155,8 +160,8 @@ export function ackedNow(t, acks) {
 function trigHtml(trigs, acks) {
   const T = arr(trigs); if (!T.length) return '';
   const hot = T.filter((t) => fired(t) && !ackedNow(t, acks)), wait = T.filter((t) => !fired(t));
-  const one = (t) => `${esc(txt(t.target || t.ticker || ''))}${t.cond || t.condition ? ` — ${esc(maNote(condTxt(t.cond || t.condition), t.target || t.ticker))}` : ''}${t.action ? ` → <b>${esc(txt(t.action))}</b>` : ''}`;
-  return `${hot.map((t) => `<div class="fire" role="alert"><b>트리거 발동</b> ${one(t)}${t.now ? `<br><span>지금: ${esc(txt(t.now))}</span>` : ''}${t.if_not || t.risk ? `<br><span>안 하면: ${esc(txt(t.if_not || t.risk))}</span>` : ''}<br><button type="button" class="btn small" data-ack="${esc(t.id)}">봤음</button></div>`).join('')}
+  const one = (t) => `${esc(txt(t.target || t.ticker || ''))}${t.cond || t.condition ? ` — ${esc(maNote(condTxt(t.cond || t.condition), t.target || t.ticker))}` : ''}${doTxt(t) ? ` → <b>${esc(txt(doTxt(t)))}</b>` : ''}`;
+  return `${hot.map((t) => `<div class="fire" role="alert"><b>트리거 발동</b> ${one(t)}${t.now ? `<br><span>지금: ${esc(txt(t.now))}</span>` : ''}${t.if_not || t.risk ? `<br><span>안 하면: ${esc(txt(t.if_not || t.risk))}</span>` : ''}<br><button type="button" class="btn small" data-ack="${esc(ackKey(t))}">봤음</button></div>`).join('')}
     ${wait.length ? `<details class="trig"><summary>걸어 둔 트리거 ${wait.length}개 — 이 구간에 오면 이렇게</summary><ul class="list">${wait.map((t) => `<li>${one(t)}${t.until || t.expires ? ` <span class="cap">~${esc(t.until || t.expires)}</span>` : ''}${t.why || t.basis ? `<br><span class="sub">${esc(txt(t.why || t.basis))}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
 }
 /* 장부 판단 칸 이름 맞추기(12/10 — 판단 쪽이 쓴 칸: stocks[].me·fund·senti·beta_qqq·hold_vote{probs,avg,result}, alternatives[].dir·when·beta, risk·council 객체) */

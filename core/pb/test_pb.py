@@ -314,7 +314,7 @@ class Resolve(unittest.TestCase):
                            ('애플이랑 메타 중에 뭐 사?', ['AAPL', 'META']), ('AI 관련주 사도 돼?', []), ('$AI 살까', ['AI']),
                            ('삼성전자는 지금 사도 돼?', ['005930.KS']), ('PER 높은데 사도 돼?', []), ('005930 살까', ['005930.KS']),
                            ('하이닉스 팔까', ['000660.KS']), ('구글 어때', ['GOOGL']), ('슈드 더 살까', ['SCHD']), ('시장 지금 어때', []),
-                           ('코카콜라 살까', ['KO']), ('카카오 팔까?', ['035720.KS']), ('SOXL 사 말아', ['SOXL']), ('KODEX 200 살까', ['069500.KS'])):
+                           ('코카콜라 살까', ['KO']), ('카카오 팔까?', ['035720.KS']), ('SOXL 사 말아', ['SOXL']), ('석스 콜, 엔비디아 살까?', ['NVDA']), ('석스콜 애플 사 말아', ['AAPL']), ('KODEX 200 살까', ['069500.KS'])):
             self.assertEqual(self.tickers(text), want, text)
 
     def test_etf(self):
@@ -340,6 +340,7 @@ class Resolve(unittest.TestCase):
     def test_market(self):
         self.assertEqual(resolve.parse('지금 시장 들어가도 돼?', self.uni)['subjects'][0]['type'], 'market')
         self.assertEqual(resolve.parse('안녕', self.uni)['subjects'], [])
+        self.assertEqual(resolve.parse('석스 콜', self.uni)['subjects'], [])
 
 
 def fake(pick=None, line='지금은 기다리는 편이 낫습니다.', **over):
@@ -366,6 +367,12 @@ class Council(unittest.TestCase):
         r = self.hold(fake('wait'))
         self.assertEqual((r['pick'], len(r['seats'])), ('wait', 2))
         self.assertEqual(r['by'], 'chair_top')   # 세 앱이 갈렸으므로
+
+    def test_no_model_when_the_apps_agree(self):
+        d = {**self.d, 'split': []}
+        r = council.hold(STOCK, self.s, d, lambda *a: self.fail('모델을 불렀음'), CFG)
+        self.assertEqual((r['by'], r['skipped'], r['seats']), ('rule', '세 앱의 답이 같음', {}))
+        render.answer(STOCK, self.s, d, r)
 
     def test_other_opinion_is_shown_but_does_not_decide(self):
         r = self.hold(fake('buy'))
@@ -588,6 +595,27 @@ class EndToEnd(unittest.TestCase):
     def rows(self):
         with open(os.path.join(self.root, 'state', 'answers.jsonl'), encoding='utf-8') as f:
             return [json.loads(x) for x in f]
+
+    def test_same_facts_ask_the_models_once(self):
+        calls, ok = [], fake('wait')
+        self.pb.ask = lambda who, *a: calls.append(who) or ok(who, *a)
+        a, n = self.pb.handle('예시전자 사 말아?'), len(calls)
+        self.assertGreater(n, 0)
+        self.assertEqual((self.pb.handle('예시전자 사 말아?'), len(calls)), (a, n))
+        s = example('technical')
+        s['verdict']['line'] = '바뀐 문장입니다.'
+        self.put(technical=s)
+        self.pb.handle('예시전자 사 말아?')
+        self.assertGreater(len(calls), n)   # 자료가 바뀌면 다시 묻는다
+
+    def test_failed_council_is_asked_again(self):
+        calls = []
+        def bad(who, *a):
+            calls.append(who)
+            raise RuntimeError('막힘')
+        self.pb.ask = bad
+        self.pb.handle('예시전자 사 말아?'); n = len(calls); self.pb.handle('예시전자 사 말아?')
+        self.assertEqual(len(calls), 2 * n)
 
     def test_answer(self):
         seen = []
@@ -882,6 +910,16 @@ class Ranking(unittest.TestCase):
             with open(base, 'w') as f:
                 json.dump({'sp500': names[:9], 'sp500_asof': '2026-12-02'}, f)
             self.assertRaises(ValueError, sp500.members, base, more)
+
+    def test_biggest_counts_two_share_classes_once(self):
+        import sp500
+        inside = sp500.members()[0]
+        a, b = sp500.biggest(inside), sp500.biggest(inside, 50)
+        self.assertTrue(b < a <= inside)
+        self.assertTrue(140 < len(a - set(sp500.PAIR)) < 200)            # 외국 회사도 순위에는 세고 명단에서는 뺀다
+        self.assertTrue({'GOOG', 'GOOGL', 'NVDA', 'NEE'} <= a)
+        self.assertIn('ITW', sp500.biggest(inside, 300))                  # 회사 정보 표에 없는 회사도 센다
+        self.assertRaises(ValueError, sp500.biggest, {'NVDA'})
 
     def test_no_board(self):
         import board

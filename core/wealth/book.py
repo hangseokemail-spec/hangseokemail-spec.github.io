@@ -23,6 +23,7 @@
 """
 import argparse
 import datetime as dt
+import fcntl
 import glob
 import hashlib
 import json
@@ -112,8 +113,17 @@ def _write(p, obj, mode=0o660):
 def _append(p, obj, mode=0o660):
     _mkdir(os.path.dirname(p))
     new = not os.path.exists(p)
-    with open(p, 'a', encoding='utf-8') as f:
-        f.write(json.dumps(obj, ensure_ascii=False) + '\n')
+    while True:
+        with open(p, 'a', encoding='utf-8') as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            try:   # 여는 사이 다른 회차가 이 파일을 옮겨 갔으면 새 파일에 다시 — 옮겨진 파일에 적으면 사라짐
+                if os.stat(p).st_ino != os.fstat(f.fileno()).st_ino:
+                    continue
+            except FileNotFoundError:
+                continue
+            f.write(json.dumps(obj, ensure_ascii=False) + '\n')
+            f.flush()
+        break
     if new:
         _rq(p)
         try:
@@ -197,7 +207,7 @@ def check_post(raw):
         raise Reject('보낸 모양이 틀림')
     if body.get('op') == 'ack':   # JUDGE 9절 — 발동한 트리거·알림을 석스님이 '봤음'(하루 한 번 다시 알림을 멈춤)
         rid = str(body.get('id') or '')
-        if not re.match(r'^[A-Za-z0-9가-힣._:/\-]{1,80}$', rid):
+        if not re.match(r'^[A-Za-z0-9가-힣._:/\-]{1,96}$', rid):
             raise Reject('봤음 id 모양이 틀림')
         return {'op': 'ack', 'id': rid, 'what': body.get('what') if body.get('what') in ('trigger', 'judgment', 'qa') else 'alert'}
     if body.get('op') == 'action':   # 12/11 화면 개편 — 발동 띠 [했음][안 함][나중에] → 장부 wealth/actions.jsonl(성적표가 채점)
@@ -679,15 +689,15 @@ def _take_ops(P, applied):
     일지는 장부가 실제로 올라간 것이 확인될 때까지(새로 받은 장부의 op_ids에 있음) 남아, 올리기가 실패했거나 도중에 죽어도 다음 회차가 같은 순서로 다시 넣는다.
     이름표가 장부에 있는 줄은 다시 넣지 않으므로 거래가 두 번 더해지지 않는다."""
     jp = P['ops'] + '.applied'
-    jour = [o for o in _jsonl(jp) if o.get('oid') and o['oid'] not in applied]
+    jour = [o for o in _read_ops(P, jp) if o.get('oid') and o['oid'] not in applied]
     have = {o['oid'] for o in jour}
     for w in sorted(glob.glob(P['ops'] + '.take-*')):      # 옮긴 직후 죽은 회차 — 아직 넣지 않은 줄
-        jour += [o for o in _tagged(w) if o['oid'] not in have and o['oid'] not in applied]
+        jour += [o for o in _tagged(P, w) if o['oid'] not in have and o['oid'] not in applied]
         have = {o['oid'] for o in jour}
     if os.path.exists(P['ops']):
         w = P['ops'] + f'.take-{dt.datetime.now(KST):%Y%m%d%H%M%S}-{os.getpid()}'
         os.replace(P['ops'], w)          # 그사이 서비스가 쓰는 줄은 새 파일로
-        jour += _tagged(w)
+        jour += _tagged(P, w)
     if jour or os.path.exists(jp):
         with open(jp + '.tmp', 'w', encoding='utf-8') as f:
             f.write(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in jour))
@@ -698,9 +708,69 @@ def _take_ops(P, applied):
     return jour
 
 
-def _tagged(w):
+def _read_ops(P, p):
+    """작업 줄 읽기 — 못 읽으면 OSError를 그대로 올림('빈 파일'로 보고 지우면 화면에서 넣은 매매 기록이 사라져 이미 한 일을 또 하라고 알림, 12/22 아스트라 6차).
+    깨진 줄은 버리지 않고 .bad에 남김."""
+    if not os.path.exists(p):
+        return []
+    with open(p, 'rb') as f:
+        fcntl.flock(f, fcntl.LOCK_SH)   # 쓰는 중이면 끝날 때까지
+        raw = f.read()
+    out = []
+    for ln in raw.split(b'\n'):
+        if not ln.strip():
+            continue
+        try:
+            o = json.loads(ln.decode('utf-8'))
+            if not isinstance(o, dict):
+                raise ValueError
+            out.append(o)
+        except ValueError:
+            _append(P['ops'] + '.bad', {'raw': ln.decode('utf-8', 'replace'), 'err': '줄이 깨짐', 'failed_at': stamp()})
+    return out
+
+
+def pending_accounts(L, data):
+    """화면에서 넣었지만 아직 장부에 안 들어간 보유 변경의 {계좌: 넣은 때}. 어느 계좌인지 모르면 '*', 못 읽으면 None."""
+    P, out = _paths(data), {}
+    ids = _load(os.path.join(_db(os.path.realpath(L)), 'op_ids.json'), [])
+    try:
+        for p in (P['ops'], P['ops'] + '.applied', *glob.glob(P['ops'] + '.take-*')):
+            if not os.path.exists(p):
+                continue
+            with open(p, encoding='utf-8') as f:
+                fcntl.flock(f, fcntl.LOCK_SH)
+                rows = [json.loads(z) for z in f if z.strip()]
+            for o in rows:
+                if o.get('op') in ('apply', 'import') and not (o.get('oid') and isinstance(ids, list) and o['oid'] in ids):
+                    a = str(o.get('account') or '*') if o['op'] == 'apply' else '*'
+                    out[a] = min(out.get(a) or '9', str(o.get('at') or ''))
+        # 못 넣고 .bad로 빠진 보유 변경 — 다시 넣거나(그 계좌의 더 새 변경이 장부에 생김) .bad에서 지울 때까지 반영 전으로 봄. 어느 계좌인지 모르는 것(깨진 줄·통째 넣기)은 지워야만 풀림
+        done = {}
+        for c in _jsonl(os.path.join(_db(os.path.realpath(L)), 'changes.jsonl')):
+            a = str(c.get('account'))
+            done[a] = max(done.get(a) or '', str(c.get('ts') or ''))
+        for o in _jsonl(P['ops'] + '.bad'):
+            if o.get('op') in ('apply', 'import') or 'raw' in o:
+                a, at = str(o.get('account') or '*') if o.get('op') == 'apply' else '*', str(o.get('failed_at') or '')
+                if at and (a == '*' or _secs(done.get(a)) <= _secs(at)):
+                    out[a] = min(out.get(a) or '9', at)
+    except (OSError, ValueError, AttributeError):
+        return None
+    return out
+
+
+def _secs(s):
+    try:
+        d = dt.datetime.fromisoformat(str(s))
+        return (d if d.tzinfo else d.replace(tzinfo=KST)).timestamp()
+    except ValueError:
+        return 0.0
+
+
+def _tagged(P, w):
     """옮겨 둔 줄에 이름표를 붙여 그 파일에 다시 적고 돌려준다(두 번 읽어도 같은 이름표)."""
-    ops = _jsonl(w)
+    ops = _read_ops(P, w)
     if any(not o.get('oid') for o in ops):
         for o in ops:
             o.setdefault('oid', uuid.uuid4().hex[:16])
@@ -710,14 +780,14 @@ def _tagged(w):
     return ops
 
 
-def _ops_alarm(L, n):
+def _ops_alarm(L, n, todo='서버 자료 폴더 wealth/in/book_ops.jsonl.bad의 까닭을 보고 손으로 넣는다.'):
     try:
         import sys
         if HERE not in sys.path:
             sys.path.insert(0, HERE)
         import wbase as W
         t = W.now()
-        W.leave_alarm(L, 'book', f'wealth-화면입력실패-{t:%m%d}', W.alarm_body(f'화면에서 넣은 작업 {n}건을 장부에 못 넣음', '서버 자료 폴더 wealth/in/book_ops.jsonl.bad의 까닭을 보고 손으로 넣는다.', t), t)
+        W.leave_alarm(L, 'book', f'wealth-화면입력실패-{t:%m%d}', W.alarm_body(f'화면에서 넣은 작업 {n}건을 장부에 못 넣음', todo, t), t)
     except Exception as e:
         print(f'작업 실패 경보 못 씀 {type(e).__name__}')
 
@@ -736,7 +806,15 @@ def sync(L, data):
     ids = _load(ids_p, None if os.path.exists(ids_p) else [])
     if not isinstance(ids, list):
         return 0, '장부(op_ids)를 못 읽어 쓰지 않음 — 작업 줄은 그대로 두고 다음 회차에 다시'
-    ops = _take_ops(P, set(ids))
+    bad_p = P['ops'] + '.bad'
+    bad0 = os.path.getsize(bad_p) if os.path.exists(bad_p) else 0
+    try:
+        ops = _take_ops(P, set(ids))
+    except OSError as e:
+        _ops_alarm(L, '몇', '작업 줄 파일을 못 읽거나 못 씀 — 지우지 않고 다음 회차에 다시')
+        return 0, f'화면 작업 줄을 못 읽음({type(e).__name__}) — 지우지 않고 다음 회차에 다시'
+    if os.path.exists(bad_p) and os.path.getsize(bad_p) > bad0:   # 깨진 줄 — 무엇을 잃었는지 모르니 알림
+        _ops_alarm(L, '몇')
     n, failed = 0, 0
     if ops:
         for op in ops:
