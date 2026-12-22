@@ -40,7 +40,7 @@ def conditions(o):
     g5 = lambda d: math.prod(1 + x[1] + d for x in o['gs']) ** .2 - 1
     for to, ans, ok in goals:
         up = to == 'buy'; hit = lambda **k: verdict(o, **k)[to == 'sell'] == ans   # 이 선을 넘자마자 더 센 답으로 건너뛰면 그 답의 줄에만 적는다
-        z = edge(lambda u: ok(verdict(o, k=math.exp(u))), 0, math.log(.1) if up else math.log(12))
+        z = edge(lambda u: ok(verdict(o, k=math.exp(u))), 0, math.log(.02) if up else math.log(12))
         if z is not None and hit(k=math.exp(z)):
             x = P * math.exp(z); add(to, ans, 'price', f"주가가 {won(x)} {'아래로 내려오면' if up else '위로 오르면'}", won(P), won(x), f'지금보다 {sg(x / P - 1, 1 if abs(x / P - 1) < .01 else 0)}', z / .3, 'price', x=round(x, 2))
         if not bank:
@@ -53,7 +53,7 @@ def conditions(o):
             add(to, ans, c['id'], *check(o, c), 'report')
     # 한 가지로는 사세요가 되지 않으면: 걸린 항목이 모두 풀리고 값도 내려와야 하는 자리
     if e0 != 'buy' and not any(x['to'] == 'buy' for x in out):
-        bad = [c['id'] for c in o['checks'] if c['ok'] is False]; f = lambda u: verdict(o, k=math.exp(u), flip=bad)[0] == 'buy'; z = 0 if f(0) else edge(f, 0, math.log(.1)); un = o['late'] or any(c['id'] == 'peak' and c['ok'] is None for c in o['checks'])
+        bad = [c['id'] for c in o['checks'] if c['ok'] is False]; f = lambda u: verdict(o, k=math.exp(u), flip=bad)[0] == 'buy'; z = 0 if f(0) else edge(f, 0, math.log(.02)); un = o['late'] or any(c['id'] == 'peak' and c['ok'] is None for c in o['checks'])
         if un: add('buy', 'buy', 'data', '새 분기 실적이 나와 확인할 자료가 채워지면' if o['late'] else '이익률을 견줄 기록이 2년 넘게 쌓이면', '자료 부족', '자료 채움', '그때 다시 계산', 9, 'report')
         elif bad and z is not None:
             x = P * math.exp(z); add('buy', 'buy', 'both', (f'탈락한 확인 항목 {len(bad)}개가 모두 통과로 바뀌' + ('고' if z else '면') if len(bad) > 1 else CURED[bad[0]][0 if z else 1]) + (f', 주가도 {won(x)} 아래로 내려오면' if z else ''), f'탈락 {len(bad)}개, {won(P)}', f'탈락 0개, {won(x)}' if z else '탈락 0개', f'주가 {sg(x / P - 1)}' if z else '값은 이미 맞음', 3 + abs(z) / .3, 'report', both=True)
