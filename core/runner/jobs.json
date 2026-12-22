@@ -9062,6 +9062,11 @@
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
    ],
    "timeout_min": 40,
+   "nice": 19,
+   "vars": {
+    "AGENT_TASKS_START_S": "600"
+   },
+   "cap_why": "12/22 서버 tick 일감: 한 회차가 16~20분씩 큰 자리를 쥐고 CPU를 써 다른 작업이 밀림 — 시작 10분 뒤에는 새 일감을 집지 않고 줄에 다시 세움(하던 일감은 끝까지), nice 19",
    "commit": [
     {
      "paths": [
@@ -15980,6 +15985,7 @@
    "lane": "signal",
    "priority": 4,
    "repo": "seoks-ledger",
+   "own_clone": "relay",
    "cron": [
     "*/2 * * * *"
    ],
@@ -16014,6 +16020,7 @@
    "lane": "signal",
    "priority": 3,
    "repo": "seoks-ledger",
+   "own_clone": "relay",
    "cron": [
     "*/5 * * * *"
    ],
@@ -16054,6 +16061,7 @@
    "lane": "paper",
    "priority": 5,
    "repo": "seoks-ledger",
+   "own_clone": "relay",
    "cron": [
     "*/2 * * * *"
    ],
@@ -16155,6 +16163,7 @@
    "lane": "quick",
    "priority": 4,
    "repo": "seoks-ledger",
+   "own_clone": "relay",
    "cron": [
     "*/5 * * * *"
    ],
