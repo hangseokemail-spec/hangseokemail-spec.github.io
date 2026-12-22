@@ -1,161 +1,159 @@
-"""SPEC.md만 보고 따로 짠 계좌(느린 쉬운 파이썬). sim.py를 열기 전에 쓴 것이 blind=True(기본 AMB) 판이다.
+"""쉬운 파이썬 계좌(느림). SPEC.md의 글을 기본으로 하고, sim.py가 SPEC과 다르거나 SPEC에 없는 곳은 DEV 스위치로 뺐다.
 
-SPEC에 없어서 짐작해야 했던 곳은 모두 AMB(모호) 사전에 이름을 붙여 모았다. sim.py와 견준 뒤에도
-원래 짐작은 지우지 않고, 견줄 때만 값을 바꿔 넣는다(compare.py).
+  DEV 값이 모두 'spec' 쪽이면 SPEC대로, 모두 'sim' 쪽이면 sim.py와 거래 하나하나가 같아야 한다(compare.py).
+  sim.py를 열기 전에 쓴 원래 판은 sim_blind.py(고치지 않음).
 """
 import numpy as np
-
-# SPEC에 적혀 있지 않아 짐작한 것 — 짐작값이 blind 판
-AMB = dict(
-    size_equity='close',      # 새로 살 때 목표 금액의 바탕: 전날 종가 계좌('close') / 그날 시가 계좌('open')
-    cash_rate=True,           # 현금은 단기금리(IRX/252)를 받나
-    park_cost=True,           # 둘 곳을 옮길 때도 0.1%를 내나
-    tstop='loss',             # tstop일이 지났는데 산 값 아래면 판다
-    stop_life='always',       # 첫 손절은 끝까지 산다
-    part_rearm=True,          # 되산 뒤에는 다시 일부 팔 수 있다
-    add_when_off=False,       # 시장이 꺼지면 더 싣지도 않는다
-    sell_day_reentry=False,   # 파는 주문이 걸린 종목은 그날 다시 사지 않는다
-    half_once=True,           # hold 1은 꺼지는 동안 한 번만 절반
+COST = .001
+# 이름: (SPEC대로, sim.py대로, 설명)
+DEV = dict(
+    sw_run=('sign', 'state', '스위치 7·6의 5거래일: 12개월 부호가 5일 이어짐 / 네 국면 번호가 5일 이어짐(1개월 부호가 바뀌면 다시 셈)'),
+    above=('ever', 'top', '선 위에 선 적: 어느 날이든 종가>그날 선 / 최고 종가>오늘의 200일선(exit 0도 97%가 아닌 200일선 자체)'),
+    delist=('wait', 'peek', '값이 끊김: 5일 넘게 없으면 정리 / 끊긴 첫날 앞날 4일을 미리 보고 정리'),
+    delist_cost=(True, False, '정리할 때 0.1%'),
+    half_flag=('own', 'part', 'hold 1의 절반 표시: 따로 / 일부 팔기와 같은 표시(일부 판 자리는 안 줄이고, 줄인 자리는 일부 팔기를 안 함)'),
+    off_buy=('no', 'no', '꺼지면 사지 않음'),
+    rebuy_amt=('sold', 'target', '되사는 양: 판 만큼 / 목표 비중×pfrac×0.9'),
+    add_last=('fill', 'decide', '더 싣기의 기준값: 산 값 / 정한 날 종가로도 갱신(못 사도)'),
+    tstop=('after', 'window', 'tstop: SPEC에 없음. 그 뒤 늘 / 그날부터 3일만 봄'),
+    free=('plus', 'now', '빈자리: 내일 팔 자리도 셈 / 지금 빈 자리만'),
+    warm=(260, 260, '처음 260일은 쉼'),
+    cap=(1., .999, '한 번에 쓰는 돈은 현금의 99.9%까지'),
+    small=(0., 1., '너무 작은 주문(새것 0.4%, 더 싣기 0.2%)은 버림'),
 )
-COST = 0.001
+SPEC = {k: v[0] for k, v in DEV.items()}; SIM = {k: v[1] for k, v in DEV.items()}
 
 
-def switch(sw, L):
-    """날마다 켬(True)/끔. t일 종가까지만 쓴다."""
-    g = L['gspc']; br = L['breadth']; T = len(g)
-    if sw == 0:
-        return np.ones(T, bool)
-    ma = np.full(T, np.nan)
-    for t in range(199, T):
-        ma[t] = g[t - 199:t + 1].mean()
-    r12 = np.full(T, np.nan); r1 = np.full(T, np.nan)
-    r12[252:] = g[252:] / g[:-252] - 1; r1[21:] = g[21:] / g[:-21] - 1
-    raw = {1: g > ma, 2: br > .5, 3: (r12 > 0) | (r1 > .03), 5: (g > ma) & (br > .4),
-           6: ~((r12 < 0) & (r1 < 0)), 7: ~(r12 < 0)}
+def switches(L, sw, D):
+    """지수 자신의 날짜로 계산해 자료 날짜로 옮긴다(뒤로 채움만)."""
+    q = L['q']; T = len(L['d']); br = L['breadth']
+    f = lambda x: x.reindex(L['d']).ffill().values
+    ma = q.rolling(200).mean(); r12 = f(q / q.shift(252) - 1); r1 = f(q / q.shift(21) - 1); up = f((q > ma).astype(float)) > 0; gap = f(q / ma - 1)
+    if sw == 0: return np.ones(T, bool)
+    if sw == 1: return up
+    if sw == 2: return br > .5
+    if sw == 3: return (r12 > 0) | (r1 > .03)
+    if sw == 5: return up & (br > .4)
+    on = np.ones(T, bool)
     if sw == 4:
-        on = np.ones(T, bool); s = True
+        s = True
         for t in range(T):
-            if np.isfinite(ma[t]):
-                if s and g[t] < .97 * ma[t]: s = False
-                elif not s and g[t] > 1.01 * ma[t]: s = True
+            if gap[t] < -.03: s = False
+            elif gap[t] > .01: s = True
             on[t] = s
         return on
-    x = raw[sw]
-    if sw in (6, 7):
-        on = np.ones(T, bool); s = True; run = 0
-        for t in range(T):
-            run = run + 1 if x[t] != s else 0
-            if run >= 5: s = bool(x[t]); run = 0
+    A = f((q / q.shift(252) - 1 > 0).astype(float)) > 0; B = f((q / q.shift(21) - 1 > 0).astype(float)) > 0
+    if D['sw_run'] == 'sign':
+        A = ~(r12 < 0) if sw == 7 else ~((r12 < 0) & (r1 < 0)); s = True; run = 1
+        for t in range(1, T):
+            run = run + 1 if A[t] == A[t - 1] else 1
+            if run >= 5: s = bool(A[t])
             on[t] = s
         return on
-    return x
+    name = [(bool(x), bool(y)) for x, y in zip(A, B)]; s = (True, True); run = 0
+    for t in range(1, T):
+        run = run + 1 if name[t] == name[t - 1] else 1
+        if run >= 5: s = name[t]
+        on[t] = s != (False, False) if sw == 6 else s[0]
+    return on
 
 
-def simulate(L, g, a, b, mask=None, amb=None):
-    """a일부터 b일 앞까지. 돌려주는 것: 날마다 계좌, 거래 목록[(산 날, 판 날, 종목, 손익, 넣은 돈)]"""
-    A = dict(AMB); A.update(amb or {})
-    O, C, P, E, vr = L['O'], L['C'], L['P'], L['E'], L['vr']
-    on = switch(g['sw'], L)
-    # 둘 곳의 날마다 수익(종가에서 종가)
-    park_ret = [L['irx'] / 100 / 252 if A['cash_rate'] else np.zeros(C.shape[1]), L['r_spy'], L['r_ief'], L['r_gld']]
-    cash = 1.0; where = 0; want = 0
-    pos = {}; orders_sell = {}; orders_buy = []   # orders_sell[s] = 팔 몫(지금 주식 수의), orders_buy = [(s, 목표 비중 몫, 새것?)]
-    eq = np.full(C.shape[1], np.nan); trades = []; prev_eq = 1.0
+def simulate(L, g, dev=None, b=None, a=0, mask=None, log=None):
+    D = dict(SIM); D.update(dev or {})
+    O, C, P, E, vr = L['O'], L['C'], L['P'], L['E'], L['vr']; T = C.shape[1]; b = b or T
+    on = switches(L, g['sw'], D); irx = L['irx'] / 100 / 252
+    R = [irx] + [np.where(np.isfinite(L[k]), L[k], irx) for k in ('r_spy', 'r_ief', 'r_gld')]
+    cash = 1.; where = want = 0; pos = []; plan_new = []; trades = []; Eq = 1.; eq = np.ones(b - a)
+    # pos는 자리(칸) 목록: 비면 None
+    pos = [None] * int(g['slots'])
 
-    def mark(p, s, t):
-        return p['sh'] * p['last']
-
-    def close_(s, px, t):
+    def finish(k, t, px, cost):
         nonlocal cash
-        p = pos.pop(s); v = p['sh'] * px * (1 - COST); cash += v; p['got'] += v
-        trades.append((p['day'], t, s, p['got'] - p['paid'], p['paid']))
+        p = pos[k]; v = p['sh'] * px * (1 - cost); cash += v; p['back'] += v
+        trades.append((p['ent'], t, p['s'], p['back'] / p['inv'] - 1, p['inv'])); pos[k] = None
 
-    for t in range(a, b):
-        # ── 시가: 어제 종가에서 정한 주문
-        base = prev_eq
-        for s in list(orders_sell):
-            if s not in pos: orders_sell.pop(s); continue
-            if np.isfinite(O[s, t]):
-                fr = orders_sell.pop(s); p = pos[s]
-                if fr >= 1: close_(s, float(O[s, t]), t)
-                else:
-                    q = p['sh'] * fr; v = q * O[s, t] * (1 - COST); cash += v; p['got'] += v; p['sh'] -= q; p['sold'] = q
-        for s, fr, new, tw in orders_buy:
-            if not np.isfinite(O[s, t]): continue
-            if new and (s in pos or len(pos) >= g['slots']): continue
-            if not new and s not in pos: continue
-            px = float(O[s, t])
-            if fr == 're':
-                money = pos[s]['sold'] * px * (1 + COST)
+    for t in range(a + D['warm'], b):
+        # 시가 — 팔기, 그다음 더 싣기·되사기, 그다음 새로 사기
+        for k, p in enumerate(pos):
+            if p is None or p['order'] >= 0 or not np.isfinite(O[p['s'], t]): continue
+            o = float(O[p['s'], t]); fr = -p['order']; p['order'] = 0.
+            if fr >= 1: finish(k, t, o, COST)
             else:
-                money = base * tw * fr
-            money = min(money, cash)
-            if money <= 1e-9: continue
-            sh = money / (px * (1 + COST)); cash -= money
-            if new:
-                at = float(P[0, s, t - 1])
-                pos[s] = dict(sh=sh, paid=money, got=0., day=t, buy=px, lastbuy=px, lastday=t, stop=px - g['stop'] * at, top=px,
-                              tw=tw, filled=fr, above=False, parted=False, sold=0., last=px, miss=0, halved=False)
-            else:
-                p = pos[s]; p['sh'] += sh; p['paid'] += money
-                if fr == 're': p['sold'] = 0.; p['parted'] = not A['part_rearm']
-                else: p['filled'] += fr; p['lastbuy'] = px; p['lastday'] = t
-        orders_buy = []
-        # ── 종가: 값 매기기, 둘 곳
-        r = park_ret[where][t]; cash *= 1 + (r if np.isfinite(r) else 0.)
-        if want != where:
-            if A['park_cost']: cash *= 1 - COST
-            where = want
-        for s in list(pos):
-            p = pos[s]
-            if np.isfinite(C[s, t]): p['last'] = float(C[s, t]); p['miss'] = 0
-            else:
-                p['miss'] += 1
-                if p['miss'] > 5: orders_sell.pop(s, None); close_(s, p['last'], t)
-        eq[t] = cash + sum(p['sh'] * p['last'] for p in pos.values()); prev_eq = eq[t]
-        # ── 판단
-        want = g['pon'] if on[t] else g['poff']
-        for s, p in pos.items():
-            c = C[s, t]
-            if not np.isfinite(c) or s in orders_sell: continue
-            at, m50, m100, m200, hh, h20, l20, l50 = [P[k, s, t] for k in range(8)]
-            newhigh = c > p['top']; p['top'] = max(p['top'], c); top = p['top']; n = t - p['day']
-            x = g['exit']; out = c < p['stop']
+                q = p['sh'] * fr; cash += q * o * (1 - COST); p['back'] += q * o * (1 - COST); p['sh'] -= q; p['sold'] = q
+        for p in pos:
+            if p is None or not p['order']  or p['order'] < 0 or not np.isfinite(O[p['s'], t]): continue
+            o = float(O[p['s'], t]); w = p['sold'] * o * (1 + COST) if p['re'] and D['rebuy_amt'] == 'sold' else p['order'] * Eq
+            w = min(w, cash * D['cap'])
+            if w > .002 * Eq * D['small'] and w > 0:
+                p['sh'] += w / o / (1 + COST); cash -= w; p['inv'] += w; p['last'] = o; p['part'] = False
+            p['order'] = 0.; p['re'] = False
+        for s in plan_new:
+            if not np.isfinite(O[s, t]) or None not in pos: continue
+            atr = float(P[0, s, t - 1]); w = min(1.6, max(.4, .025 / (atr / float(C[s, t - 1])))) / int(g['slots'])
+            u = min(w * g['f0'] * Eq, cash * D['cap'])
+            if u < .004 * Eq * D['small'] or u <= 1e-9: continue
+            o = float(O[s, t]); cash -= u
+            pos[pos.index(None)] = dict(s=s, sh=u / o / (1 + COST), inv=u, back=0., px=o, atr=atr, top=o, last=o, unit=w * g['f0'], full=w, age=0,
+                                        part=False, half=False, ent=t, order=0., lp=o, above=False, gone=0, sold=0., re=False)
+        plan_new = []
+        # 종가 — 둘 곳의 하루 수익을 붙인 뒤, 어제 정한 곳으로 옮긴다
+        cash *= 1 + R[where][t]; v = 0.
+        for p in pos:
+            if p is None: continue
+            if np.isfinite(C[p['s'], t]): p['lp'] = float(C[p['s'], t]); p['age'] += 1; p['gone'] = 0
+            else: p['gone'] += 1
+            v += p['sh'] * p['lp']
+            if log is not None: log.append((t, p['s'], p['ent'], p['sh'], p['px']))   # 그날 종가에 들고 있는 주식 수
+        Eq = cash + v; eq[t - a] = Eq
+        if want != where: cash *= 1 - COST
+        where = want; want = (1 if g['pon'] == 1 else 0) if on[t] else int(g['poff'])
+        # 판단 — 여기부터는 t일까지의 값만
+        free = 0
+        for k, p in enumerate(pos):
+            if p is None: free += 1; continue
+            s = p['s']; c = float(C[s, t])
+            if not np.isfinite(c):
+                dead = (t + 5 < T and not np.isfinite(C[s, t:t + 5]).any()) if D['delist'] == 'peek' else p['gone'] > 5
+                if dead: finish(k, t, p['lp'], COST if D['delist_cost'] else 0.)
+                continue
+            nh = c > p['top']; p['top'] = top = max(p['top'], c)
+            atr, m50, m100, m200, _, _, l20, l50 = (float(P[j, s, t]) for j in range(8)); x = int(g['exit'])
+            q = c < p['px'] - g['stop'] * p['atr']
             if x <= 3:
-                line = [.97 * m200, m200, m100, m50][x]
-                if c > line: p['above'] = True
-                hit = c < line and (x != 1 or m200 < P[3, s, t - 20])
-                if hit and (p['above'] or n > 60): out = True
-            elif x in (4, 5, 6): out |= c < top * (1 - {4: .25, 5: .20, 6: .30}[x])
-            elif x in (7, 8, 10): out |= c < top - {7: 5, 8: 8, 10: 10}[x] * at
-            else: out |= c <= l50
-            if g['tstop'] and n >= g['tstop'] and c < p['buy']: out = True
-            if not on[t] and g['hold'] == 2: out = True
-            if out: orders_sell[s] = 1.; continue
-            if on[t]: p['halved'] = False
-            elif g['hold'] == 1 and not p['halved']:
-                orders_sell[s] = .5; p['halved'] = True; continue
-            if g['part'] and not p['parted'] and n > 5 and c > p['buy']:
-                k = g['part']
-                h = {1: c < m50, 2: c < top - 3 * at, 3: c <= l20, 4: newhigh and c > p['buy'] + 9 * at, 5: c < top * .88}[k]
-                if h: orders_sell[s] = g['pfrac']; p['parted'] = True; continue
-            if g['rebuy'] and p['parted'] and p['sold'] > 0 and newhigh and (on[t] or A['add_when_off']):
-                orders_buy.append((s, 're', False, p['tw'])); continue
-            lim = 1.8 if g['add'] == 3 else 1.
-            if g['add'] and p['filled'] < lim - 1e-9 and (on[t] or A['add_when_off']):
-                k = g['add']; d = t - p['lastday']
-                h = c > p['lastbuy'] + g['addk'] * at if k in (1, 3) else (d >= 5 * g['addk'] and (newhigh or k == 4))
-                if h: orders_buy.append((s, min(g['f0'], lim - p['filled']), False, p['tw']))
-        # 새로 살 것
-        free = g['slots'] - len(pos) + sum(1 for v in orders_sell.values() if v >= 1)
-        if on[t] and free > 0 and t + 1 < b:
-            sig = E[g['door'], :, t].copy()
-            if g['door2'] >= 0: sig |= E[g['door2'], :, t]
-            cand = [s for s in np.where(sig)[0] if s not in pos and P[8, s, t] >= g['rs'] and (not g['cl'] or P[9, s, t] >= g['cl'])
-                    and (mask is None or mask[s])]
-            k = {0: lambda s: -P[8, s, t], 1: lambda s: vr[s, t], 3: lambda s: -P[9, s, t]}[g['key']]
-            for s in sorted(cand, key=k)[:free]:
-                v = P[0, s, t] / C[s, t]
-                w = (min(1.6, max(.4, .025 / v)) if g['vol'] else 1.) / g['slots']
-                orders_buy.append((s, g['f0'], True, float(w)))
+                line = (.97 * m200, m200, m100, m50)[x]; p['above'] |= c > line
+                hit = c < line and (x != 1 or m200 < float(P[3, s, t - 20]))
+                stood = p['above'] if D['above'] == 'ever' else top > (m200, m200, m100, m50)[x]
+                q = q or (hit and (stood or p['age'] > 60))
+            elif x in (4, 5, 6): q = q or c < {4: .75, 5: .8, 6: .7}[x] * top
+            elif x in (7, 8, 10): q = q or c < top - {7: 5, 8: 8, 10: 10}[x] * atr
+            else: q = q or c <= l50
+            if g['tstop'] and p['age'] >= g['tstop'] and (D['tstop'] == 'after' or p['age'] < g['tstop'] + 3) and c < p['px']: q = True
+            if g['hold'] == 2 and not on[t]: q = True
+            if q: p['order'] = -1.; continue
+            if on[t]: p['half'] = False
+            fl = 'half' if D['half_flag'] == 'own' else 'part'
+            if g['hold'] == 1 and not on[t] and not p[fl]:
+                p['order'] = -.5; p[fl] = True; continue
+            if g['part'] and not p['part'] and p['age'] > 5 and c > p['px']:
+                hit = {1: c < m50, 2: c < top - 3 * atr, 3: c <= l20, 4: c > p['px'] + 9 * p['atr'] and top == c, 5: c < .88 * top}[int(g['part'])]
+                if hit: p['order'] = -g['pfrac']; p['part'] = True; continue
+            if p['part'] and g['rebuy'] == 1 and g['part'] != 4 and nh and on[t]:
+                p['order'] = g['pfrac'] * p['full'] * .9; p['re'] = True; continue
+            have = p['inv'] / Eq; ad = int(g['add'])
+            if ad == 4:
+                if p['age'] % (5 * g['addk']) == 0 and on[t] and have < p['full'] - .0005: p['order'] = min(p['unit'], p['full'] - have)
+            elif ad and not p['part'] and on[t]:
+                mx = p['full'] * (1.8 if ad == 3 else 1)
+                go = c > p['last'] + g['addk'] * p['atr'] if ad in (1, 3) else (nh and p['age'] >= 5 * g['addk'])
+                if go and have < mx - .0005 and p['sh'] * c / Eq < 2 * mx:
+                    p['order'] = min(p['unit'], mx - have)
+                    if D['add_last'] == 'decide': p['last'] = c
+        if D['free'] == 'plus': free += sum(1 for p in pos if p and p['order'] <= -1)
+        if on[t] and free:
+            sig = E[int(g['door']), :, t].copy()
+            if g['door2'] >= 0: sig |= E[int(g['door2']), :, t]
+            have = {p['s'] for p in pos if p}
+            ok = [int(s) for s in np.where(sig)[0] if s not in have and (mask is None or mask[s]) and float(P[8, s, t]) >= g['rs'] and float(P[9, s, t]) >= g['cl'] and float(vr[s, t]) <= g['vol']]
+            key = {0: lambda s: -P[8, s, t], 1: lambda s: vr[s, t], 3: lambda s: -P[9, s, t]}[int(g['key'])]
+            plan_new = sorted(ok, key=key)[:free]     # 같은 값이면 번호가 앞선 것
     return eq, trades
