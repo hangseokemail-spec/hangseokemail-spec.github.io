@@ -416,6 +416,7 @@ def one(v, x, F, floor=None):
         if _dated(v):
             return _ind_then(v, F, floor)
         ok = F['_past'].get(_leaf_id(v))
+        ok = None if isinstance(ok, str) else ok   # 날짜 글 = 그 수집이 다음에도 같은지 기다리는 날
         if F.get('_cur'):   # 마지막 거래일 — 앞 회차에 적어 둔 것과 지금 값 가운데 하나라도 맞으면 맞음 — 적어 둔 '아님'은 지금의 '모름'을 덮지 않음(종가만 늦게 온 사이 추정이 뒤집힌 것, 12/22 아스트라 6차)
             c = one(v, x, {**F, '_past': None}, floor)
             return {**c, 'ok': True, 'now': f"{c['now']}(이 거래일에 앞서 잰 기록 맞음)"} if ok is True and c['ok'] is not True else c
@@ -542,7 +543,10 @@ def one(v, x, F, floor=None):
                 old = x['est_log'].get(_leaf_id(v)) if isinstance(x.get('est_log'), dict) else None
                 old = old if isinstance(old, dict) else {}
                 old = {d: o for d, o in old.items() if d < E['at'] and (dt.date.fromisoformat(E['at']) - dt.date.fromisoformat(d)).days <= EST_MAX_DAYS + 3}
-                if (old[max(old)] if old else False) is not ok:   # 앞 수집이 없으면 '아님'이었던 것으로, 앞 수집에서 못 쟀으면 이어진 것이 아님
+                seq, sure = [old[d] for d in sorted(old)] + [ok], False   # sure = 마지막으로 두 번 이어진 값(없으면 '아님'). 못 잰 수집(None)은 이어진 것을 끊음
+                for a, b in zip(seq, seq[1:]):
+                    sure = b if b is not None and a is b else sure
+                if sure is not ok:   # 한 번만 다름 — 다음 수집을 기다림. 튀었다 돌아온 값은 곧바로 앞의 그 값
                     return out(text, None, f'{now} — {EST_WAIT}', E['at'])
                 return out(text, ok, now, E['at'])
             age = (F['t'].date() - dt.date.fromisoformat(E['at'])).days if E.get('at') else 999
@@ -753,7 +757,7 @@ def est_log(x, F):
         row = {d: o if o is None else bool(o) for d, o in was[k].items()} if isinstance(was.get(k), dict) else {}
         if at and at <= F['t'].date().isoformat() and (r['ok'] is not None or at not in row):
             row[at] = r['ok']
-        out_[k] = {d: row[d] for d in sorted(row)[-5:]}
+        out_[k] = {d: row[d] for d in sorted(row)[-10:]}
     return out_
 
 
@@ -768,10 +772,12 @@ def rel_log(x, F):
     old = x.get('rel_log') if isinstance(x.get('rel_log'), dict) and x['rel_log'].get('sig') == rel_sig(x) else {}
     out = {'sig': rel_sig(x), 'days': {k: dict(v) for k, v in (old.get('days') or {}).items()}}
     got = [(_leaf_id(v), one(v, {**x, 'verify': None}, F)) for v in ask]
-    wait = {k for k, r in got if r['ok'] is None and EST_WAIT in str(r['now'])}   # 추정이 이틀 이어지는지 기다리는 날 — 빈칸(None)으로 두었다가 가려지면 채움
+    wait = {k for k, r in got if r['ok'] is None and EST_WAIT in str(r['now'])}   # 추정이 이틀 이어지는지 기다리는 날 — 그 수집 날짜를 적어 두었다가 바로 다음에 잰 수집으로 가림(이어지면 그 값, 돌아오면 그날은 튄 값 — 둘 다 다음 수집의 값과 같음)
     got = [(k, r['ok']) for k, r in got]
+    el, at = x.get('est_log') if isinstance(x.get('est_log'), dict) else {}, str((F.get('est') or {}).get('at') or '')[:10]
     for row in out['days'].values():
-        row.update({k: ok for k, ok in got if ok is not None and k in row and row[k] is None})
+        for k in [k for k, z in row.items() if isinstance(z, str)]:
+            row[k] = next((z for d, z in sorted((el.get(k) or {}).items()) if d > row[k] and z is not None), row[k])
     for m in _px_markets(items, F):
         d, final = session(m, F['t'])
         if not final:   # 마감 직후 — 방금 끝난 날의 값인지 전날 값인지 애매하니 적지 않음(다음 회차에 적음)
@@ -779,9 +785,9 @@ def rel_log(x, F):
         row = out['days'].setdefault(f'{m}:{d.isoformat()}', {})
         for k, ok in got:
             if ok is not None:
-                row[k] = bool(ok or row.get(k))
+                row[k] = bool(ok or row.get(k) is True)
             elif k in wait and row.get(k) is not True:
-                row[k] = None
+                row[k] = at
     return out
 
 

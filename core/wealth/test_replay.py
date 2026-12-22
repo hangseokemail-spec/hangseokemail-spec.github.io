@@ -1221,7 +1221,22 @@ def est_twice():
             ok(y['state'] in ('해제', '대기') and '풀렸' in s, f'이틀이면 풀림 {y["state"]} {s}')
             y, s, L, tmp = days((('2026-12-22', 10.1), '중립'), (('2026-12-23', 10.5), '중립'), (('2026-12-24', 10.0), '중립'), (('2026-12-25', 10.0), '중립'), x={**R, 'release_verify': [{'type': 'all', 'of': [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 200}, {**up_, 'value': 4}]}]})
             ok(y['state'] == '대기' and not s, f'울리기 전에도 하루 튄 값으로 안 닫힘 {y["state"]}')
-        ok(None not in [v for d in (y.get('rel_log') or {}).get('days', {}).values() for v in d.values()], f'기다리던 날은 가려지면 채움 {y.get("rel_log")}')
+        ok(all(isinstance(v, bool) for d in (y.get('rel_log') or {}).get('days', {}).values() for v in d.values()), f'기다리던 날은 가려짐 {y.get("rel_log")}')
+        # 흔들리는 추정 — 빈칸은 바로 다음 수집으로만. 종가와 추정이 함께 맞은 날이 없으면 안 풀림
+        def rel(cs, es):
+            x = {**X, 'made': '2026-12-22T10:00+09:00', 'action': 'acc1 BBB 전부 줄이자', 'verify': [X['verify'][1]], 'cond': {'type': 'price_below', 'value': 900}, 'cond_role': 'screen',
+                 'release_verify': [{'type': 'all', 'of': [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 283}, up_]}]}
+            L = tmp = None
+            for n, e_ in enumerate(es):
+                d = ('2026-12-23', '2026-12-24', '2026-12-25', '2026-12-29', '2026-12-30', '2026-12-31')[n]
+                f = E(f'{d}T12:00', d, 10.5 if e_ else 10.0)
+                ss = dates(n + 1, CC.session('us', at(f'{d}T12:00'))[0].isoformat())
+                f['bars']['BBB'] = [(z, 282.0, None) for z in dates(60, ss[0])[:-1]] + [(z, c, None) for z, c in zip(ss, cs)]
+                y, s, L, tmp = play(x, f, live=282.0, L=L, tmp=tmp)
+            return y
+        for cs, es, want in (((284, 282, 282, 282), (1, 0, 1, 1), False), ((282, 284, 282, 282), (1, 0, 1, 1), False), ((282, 284, 282, 282), (0, 1, 1, 1), True), ((284, 282, 282, 282), (1, 1, 0, 0), True), ((282, 282, 284, 282), (1, 1, 0, 1), True), ((282, 282, 282, 284), (1, 1, 0, 0), False)):
+            y = rel(cs, es)
+            ok((y['state'] == '해제') is want, f'{cs} {es} → {want} {y["state"]} {y.get("rel_log")} {y.get("est_log")}')
     finally:
         CC.EST_TWICE = False
 
