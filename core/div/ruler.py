@@ -126,7 +126,7 @@ def follows(first, again, swapped, base):
     return float((((m - c) ** 2).mean() - .75 * ((a - b) ** 2).mean()) / size) if size > 1e-9 else 0.
 
 
-def entry_exam(first, again, swapped, others, base, flipped=False, days=DAYS):
+def entry_exam(first, again, swapped, others, base, flipped=False, days=DAYS, rule=None):
     """들어오기 전 시험 셋. first/again 같은 문제지 두 번, swapped 자기 자료를 바꿔 준 답, base 과거 비율,
     others: {이름: 답} 지금 앞자리들의 같은 문제지 답.
     flipped: 다른 날의 자료로 바꿨으면 False(선 0.5), 좋고 나쁨을 뒤집은 자료면 True(선 1.0). 안 읽는 이와 다 읽는 이의 한가운데다.
@@ -135,6 +135,8 @@ def entry_exam(first, again, swapped, others, base, flipped=False, days=DAYS):
     days는 견준 답이 며칠치 자료에서 나왔는지. 하루치로는 '닮은 눈'과 '그날 같은 쪽을 가리킨 자료'를 가를 수 없어,
     DAYS보다 적으면 닮아 보여도 떨어뜨리지 않고 채점만 하며 기다린다(wait).
     함께 받은 물음이 SHARED보다 적은 자리와는 견주지 않고 unmet에 적는다. 몇 안 되는 물음에서는 둘 다 과거 비율 가까이 있어 늘 닮아 보인다.
+    rule: 문제지에 적힌 규칙을 코드로 그대로 돌린 답. 기자의 답이 여기서 APART보다 멀지 않으면 표를 옮겨 적은 것(copies)이라 떨어진다.
+    그런 자리는 기자가 아니라 코드로 채점한다.
     자료를 바꿔 움직였다고 실력이 있는 것은 아니다. 실력은 들어온 뒤 blind_twin으로 잰다."""
     noise, move, share = gap(first, again), gap(first, swapped), follows(first, again, swapped, base)
     far = {k: gap(first, v) for k, v in others.items() if sum(q in first and first[q] is not None and v[q] is not None for q in v) >= SHARED}
@@ -146,7 +148,9 @@ def entry_exam(first, again, swapped, others, base, flipped=False, days=DAYS):
     out['retry'] = not out['reads'] and not flipped
     out['unmet'] = sorted(set(others) - set(far))
     out['wait'] = not out['distinct'] and days < DAYS
-    out['ok'] = out['steady'] and out['reads'] and out['distinct']
+    d = gap(first, rule) if rule else None
+    out['copies'] = d is not None and d < APART * n
+    out['ok'] = out['steady'] and out['reads'] and out['distinct'] and not out['copies']
     return out
 
 
