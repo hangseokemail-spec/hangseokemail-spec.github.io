@@ -60,6 +60,7 @@ function road(r) {
   ${real.length > 1 ? `<path d="${line(real.map(p => [X1 + (new Date(p[0]) - new Date(r.asof)) / (new Date(r.due) - new Date(r.asof)) * (X2 - X1 - 8), Y(p[1])]))}" class="ln re"/>` : ''}<circle cx="${X1}" cy="${Y(st)}" r="6" class="dot"/>
   ${ends(past, x, Y, num)}<text x="0" y="${H - 4}" class="lb">${short(past[0][0])}</text><text x="${X1 + 4}" y="${H - 4}" class="lb" text-anchor="end">${short(r.asof)}</text><text x="${X2}" y="${H - 4}" class="lb" text-anchor="end">${r.kind === 'year' ? `${r.due.slice(0, 4)}년 말` : md(r.due)}</text></svg>`;
 }
+const trig = (T, q) => T?.length ? `<section><h3>방아쇠</h3><ul>${[...T].sort((a, b) => a.by < b.by ? -1 : 1).map(t => `<li><b>${md(t.by)}</b> ${esc(t.what)}. 나오면 ‘${esc(t.name || q?.[t.id]?.short)}’ 확률을 ${pct(t.from)}에서 ${pct(t.then)}로${t.do ? `. ${esc(t.do)}` : ''}</li>`).join('')}</ul></section>` : '';
 function vRep(kind, asof) {
   const L = D.reports.filter(r => r.kind === kind), r = L.find(x => x.asof === asof) || L[0];
   if (!r) { main.innerHTML = '<p class="load">아직 나온 글이 없습니다.</p>'; return; }
@@ -68,9 +69,9 @@ function vRep(kind, asof) {
   <figure class="fig"><figcaption>최종 예보. ${r.kind === 'year' ? ymd(r.due) : md(r.due)}${r.versus ? '까지 누가 더 벌까' : ` S&amp;P 500, 지금은 ${num(r.branch?.start || 0)}${r.branch?.end ? `. 실제 ${num(r.branch.end)}` : ''}`}</figcaption><div class="road"></div></figure>
   <button class="by" data-w="${esc(r.lead)}">${face(w)}<span><b>${esc(w.name)} 기자</b><small>${esc(w.seat)} 담당. ${esc(w.line)}</small></span></button></section>
   <section class="read one"><div class="cols" id="main1"><div class="txt">${r.body.map(p => `<p>${esc(p)}</p>`).join('')}</div><div class="aid">
-  ${list('준비할 것', r.prepare?.map(esc))}${a ? `<section class="vs"><h3>${esc(a.name)} 기자의 반대 의견</h3><p>${esc(r.against.text)}</p></section>` : ''}
+  ${trig(r.trigger) || list('준비할 것', r.prepare?.map(esc))}${a ? `<section class="vs"><h3>${esc(a.name)} 기자의 반대 의견</h3><p>${esc(r.against.text)}</p></section>` : ''}
   <section><h3>틀렸다고 인정할 때</h3><p>${esc(r.wrong_if)}</p></section></div></div>
-  <div class="cols" id="more" hidden><div class="aid">${watch(r.watch)}${list('조심할 것', r.careful?.map(esc))}${r.items?.length ? `<section><h3>같은 기한의 다른 예보</h3><ul>${r.items.map(i => `<li class="num"><span>${esc(i.short)}${i.hit == null ? '' : i.hit ? ' (일어남)' : ' (일어나지 않음)'}</span><b>${pct(i.p)}</b><small>${i.base == null ? '' : '평소 ' + pct(i.base)}</small></li>`).join('')}</ul></section>` : ''}</div>
+  <div class="cols" id="more" hidden><div class="aid">${watch(r.watch)}${r.trigger?.length ? list('준비할 것', r.prepare?.map(esc)) : ''}${list('조심할 것', r.careful?.map(esc))}${r.items?.length ? `<section><h3>같은 기한의 다른 예보</h3><ul>${r.items.map(i => `<li class="num"><span>${esc(i.short)}${i.hit == null ? '' : i.hit ? ' (일어남)' : ' (일어나지 않음)'}</span><b>${pct(i.p)}</b><small>${i.base == null ? '' : '평소 ' + pct(i.base)}</small></li>`).join('')}</ul></section>` : ''}</div>
   <div class="aid"><section><h3>데스크가 이 글을 고른 까닭</h3><p>${esc(r.why_lead)}</p></section>${prev ? `<section><h3>지난 호는 어땠나</h3><p>${prev.no}호 「${esc(prev.title)}」${prev.branch?.end ? `은 실제로 ${prev.branch.rows[prev.branch.hit].name} 구간에서 끝났습니다. 그 확률을 ${pct(prev.branch.rows[prev.branch.hit].p)}로 봤습니다.` : `의 기한은 ${ymd(prev.due)}입니다. 아직 채점 전입니다.`}</p></section>` : ''}${src(r.sources)}</div></div>
   <div class="pn"><small>AI 기자가 쓴 글입니다. 사고팔라는 권유가 아닙니다.</small><button id="tog" aria-expanded="false">날짜·근거·출처</button></div></section></article>`;
   $('#tog').onclick = e => { const m = $('#more'), on = m.hidden; m.hidden = !on; $('#main1').hidden = on; e.target.textContent = on ? '글로 돌아가기' : '날짜·근거·출처'; e.target.setAttribute('aria-expanded', on); };
@@ -83,7 +84,7 @@ function vPress() {
   const cur = D.reports.filter(r => r.asof === D.latest), s = D.spread || {}, k = D.desk || {};
   main.innerHTML = `<div class="press"><section class="top"><h1>눈이 다른 기자 여덟,<br>싣는 글은 하나</h1><p>${esc(D.word)}</p>
   <div class="split"><h2>가장 크게 갈린 물음</h2>${D.split.map(q => { const v = Object.entries(q.p).sort((a, b) => a[1] - b[1]), lo = v[0], hi = v.at(-1); return `<div><b>${esc(q.title)}</b><svg viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="400" y1="13" y2="13" class="lv"/></svg><span class="dots">${v.map(([r, p]) => `<i style="left:${p * 100}%" title="${esc(who[r]?.name)} ${pct(p)}"></i>`).join('')}<i class="dk" style="left:${q.desk * 100}%"></i></span><small><span>${esc(who[lo[0]].name)} ${pct(lo[1])}</span><span class="d">데스크 ${pct(q.desk)}</span><span>${esc(who[hi[0]].name)} ${pct(hi[1])}</span></small></div>`; }).join('')}</div>
-  <p class="sub">기자를 바꾸는 기준은 고치는 중입니다. 새 기준이 나올 때까지 아무도 바꾸지 않고 채점만 쌓습니다.</p><p class="sub">${k.desk ? `지금까지 데스크 ${k.desk.toFixed(3)}, 여덟의 평균 ${k.avg.toFixed(3)}, 과거 빈도 ${k.climo.toFixed(3)}. 낮을수록 잘 맞힌 것입니다.` : `데스크도 채점합니다. 상대는 여덟의 평균과 과거 빈도입니다. 첫 채점은 ${md(D.first_due)}입니다.`}${D.gone.length ? ` 지금까지 ${D.gone.length}명이 바뀌었습니다.` : ''}</p></section>
+  <p class="sub">첫 26주는 모두 똑같은 몫을 갖고 아무도 바꾸지 않습니다. 그 뒤에는 석 달에 한 번, 동료들보다 뚜렷이 못한 한 명까지만 바꿉니다.</p><p class="sub">${k.desk ? `지금까지 데스크 ${k.desk.toFixed(3)}, 여덟의 평균 ${k.avg.toFixed(3)}, 과거 빈도 ${k.climo.toFixed(3)}. 낮을수록 잘 맞힌 것입니다.` : `데스크도 채점합니다. 상대는 여덟의 평균과 과거 빈도입니다. 첫 채점은 ${md(D.first_due)}입니다.`}${D.gone.length ? ` 지금까지 ${D.gone.length}명이 바뀌었습니다.` : ''}</p></section>
   <section class="who">${[...D.staff].sort((a, b) => (a.vs ?? 9) - (b.vs ?? 9)).map(r => { const w = cur.filter(x => x.lead === r.id).map(x => KIND[x.kind].slice(0, 2)), c = cur.filter(x => x.against?.by === r.id).map(x => KIND[x.kind].slice(0, 2)); return `<button data-w="${r.id}"><span class="hd"><span class="nm">${esc(r.name)}</span>${w.length ? `<span class="tag on">${w.join('·')}에 실림</span>` : c.length ? `<span class="tag">${c.join('·')} 반대 의견</span>` : ''}</span><small>${esc(r.seat)}. ${esc(r.model)}</small><span class="q">${esc(r.line)}</span>${r.now ? `<span class="tt">${r.now.titles.map(t => `<span><small>${KIND[t[0]].slice(0, 2)}</small>${esc(t[1])}</span>`).join('')}</span><span class="yr"><small>내년 말 S&amp;P 상승</small><b>${pct(r.now.year)}</b></span>` : '<span class="yr"><small>이번 호 원고 없음</small></span>'}${r.n ? `<small>${vs(r)}</small>` : ''}</button>`; }).join('')}</section></div>`;
   main.querySelectorAll('[data-w]').forEach(b => b.onclick = () => location.hash = 'press/' + b.dataset.w);
 }
@@ -96,7 +97,7 @@ async function vOne(id, asof, n) {
   <section class="read"><div class="clip"><div class="flow"><p style="font-size:24px;line-height:1.4;font-weight:800">${esc(x.title)}</p>${x.body.map(p => `<p>${esc(p)}</p>`).join('')}
   <section><h3>남들과 가장 다르게 본 것</h3><p>${esc(a.odd)}</p></section>
   <section><h3>여덟의 평균에서 가장 먼 답</h3><ul>${far.map(i => `<li class="num"><span>${esc(i.short)} ${{ '1w': '1주', '1m': '1개월', '3m': '3개월', '6m': '6개월', ye: '연말' }[i.h]}</span><b>${pct(i.mine)}</b><small>평균 ${pct(i.avg)}</small></li>`).join('')}</ul></section>
-  ${list('준비할 것', x.prepare?.map(esc))}${watch(x.watch)}<section><h3>틀렸다고 인정할 때</h3><p>${esc(x.wrong_if)}</p></section>${src(x.sources)}</div></div>${pager('원래 글의 확률은 이 기자의 것이라 실린 예보와 다를 수 있습니다.')}</section></article>`;
+  ${trig(x.trigger, j.q)}${list('준비할 것', x.prepare?.map(esc))}${watch(x.watch)}<section><h3>틀렸다고 인정할 때</h3><p>${esc(x.wrong_if)}</p></section>${src(x.sources)}</div></div>${pager('원래 글의 확률은 이 기자의 것이라 실린 예보와 다를 수 있습니다.')}</section></article>`;
   $('#bk').onclick = () => location.hash = 'press'; main.querySelectorAll('[data-n]').forEach(b => b.onclick = () => vOne(id, asof, +b.dataset.n)); ready();
 }
 

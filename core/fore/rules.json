@@ -1,6 +1,7 @@
 {
  "about": "예보자와 섞는 몫, 자연선택 규칙. survivors는 research/PROTOCOL.md의 번식과 예심이 고른 것. 졸업 시험에서 과거 빈도보다 낫다고 확인되지 않아 climo의 몫을 절반 가까이로 두었다",
  "learn": 1.0,
+ "wait": 26,
  "floor": 0.02,
  "survivors": {
   "end": [

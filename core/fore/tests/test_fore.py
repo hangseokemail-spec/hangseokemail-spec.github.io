@@ -54,12 +54,20 @@ def main():
     assert not e.settle(full, '2027-07-30')     # 한 번 가른 것은 다시 세지 않는다
     # 5. 잘 맞힌 예보자의 몫이 커지고, 일찍 닿은 것은 기한 전에 세지 않는다
     rows = [{'id': str(i), 'q': f'q{i}', 'h': '1m', 'fam': 'event', 'issued': '2026-12-21', 'due': '2027-01-21', 'at': '2027-01-05', 'hit': 1, 'p': .6, 'base': None, 'by': {'avg': .9, 'market': .3}} for i in range(3)]
+    c = e.weigh(rows, '2027-01-22')['event']; assert abs(c['market'] / c['avg'] - 2.5) < .01     # 26호가 채점되기 전에는 처음 몫 그대로
+    keep, e.RULES['wait'] = e.RULES['wait'], 0
     a, b = e.weigh(rows, '2027-01-10')['event'], e.weigh(rows, '2027-01-22')['event']
-    assert abs(a['market'] / a['avg'] - 2.5) < .01 and b['market'] / b['avg'] < 1 and abs(sum(b.values()) - 1) < .01
+    assert abs(a['market'] / a['avg'] - 2.5) < .01 and b['market'] / b['avg'] < 1 and abs(sum(b.values()) - 1) < .01; e.RULES['wait'] = keep
     # 6. 화면 자료와 통합 PB 자료
     e.OUT = tempfile.mkdtemp(); e.PAPER = tempfile.mkdtemp(); D = e.build(full, '2027-07-30'); S = json.load(open(os.path.join(e.OUT, 'list.json')))
     assert D['record']['n'] == ripe and D['record']['sectors']['n'] == 2 * len(d['sectors']) and S['schema'] == 'pb.forecast/1' and len(S['rows']) == len(d['items'])
     assert copy.deepcopy(d['items'][0])['id'] == D['issue']['items'][0]['id']
+    # 6-2. 남보다 먼저: 다른 이들이 과거 비율에 머물 때 혼자 옮긴 말만 세고, 헛경보는 벌점이 된다
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'desk')); sys.modules.pop('desk', None); import desk as dk  # noqa: E702
+    a, b, c = [x['id'] for x in dk.staff()['staff']][:3]; mk = lambda p, hit: {'by': {a: p, b: .3, c: .3}, 'base': .3, 'fam': 'event', 'hit': hit}  # noqa: E731
+    g = dk.ahead([mk(.6, 1), mk(.6, 0), mk(.35, 1)], a); assert g['first'] == 2 and g['right'] == 1 and abs(g['gain'] - (.33 - .27) / 2) < 1e-6 and dk.ahead([mk(.6, 1)], b)['first'] == 0
+    t = {'id': 'q', 'why': '.', 'flip': '.', 'by': '2027-01-13', 'then': .3}; press = {a: {'p': {'q': .7, 'z': .3}, 'turns': [t]}, b: {'p': {'q': .3, 'z': .3}, 'turns': [t]}, **{x: {'p': {'q': .3, 'z': .3}} for x in (c, 'd', 'e')}}
+    assert [x['who'] for x in dk.lone(press)] == [a]
     # 7. 옛 시세에 새 시세를 이으면 배당으로 조정된 만큼 옛 값도 맞춰진다
     past = {'dates': np.array(['2026-12-17', '2026-12-18', '2026-12-21'], dtype='datetime64[D]'), 'names': np.array(['^GSPC', 'SMH', '^TNX']), 'px': np.array([[1, 10, 4], [2, 20, 4.1], [3, 40, 4.2]], dtype=np.float32)}
     ds = ['2026-12-18', '2026-12-21', '2026-12-22']; dd, pp = e.splice(past, {'^GSPC': list(zip(ds, [2, 3, 4])), 'SMH': list(zip(ds, [19, 38, 39])), '^TNX': list(zip(ds, [4.1, 4.2, 4.3]))})

@@ -238,7 +238,7 @@ JSON 하나만 적는다. 다른 글은 적지 않는다. 확률은 0.01~0.99의
 
 
 def grade(folder):
-    """시험 셋: 되풀이 4%p 아래, 바꿔치기에 되풀이의 2배 이상, 앞자리 누구와도 벗어남의 상관 .8 아래."""
+    """시험 셋: 되풀이 4%p 아래, 바꿔치기에 되풀이의 2배 이상, 앞자리 누구와도 되풀이의 1.5배 넘게 다름(core/div의 entry_exam과 같은 선)."""
     qs = json.load(open(os.path.join(folder, 'asks.json'), encoding='utf-8')); ids = [q['id'] for q in qs]; base = np.array([q['base'] for q in qs]); A = {}
 
     def read(s, k, own=True):
@@ -254,9 +254,9 @@ def grade(folder):
             continue
         rep = float(np.mean(abs(a - b))) if b is not None else None; mv = float(np.mean(abs((a + b) / 2 - c))) if b is not None and c is not None else None
         z = C[s] - base; full = np.concatenate([base, [q['base'] for q in OWN.get(s, [])]]); sim = {t: round(float(np.corrcoef(z, x - base)[0, 1]), 2) for t, x in C.items() if t != s and x is not None and np.std(z) > 0 and np.std(x - base) > 0}
-        top = max(sim, key=sim.get) if sim else None
-        out[s] = {'되풀이': rep, '바꿔치기': mv, '배': mv / max(rep, .005) if mv is not None else None, '과거에서': float(np.mean(abs(a - full))), '가장 닮은 자리': top, '닮음': sim.get(top),
-                  '통과': None if mv is None else bool(rep < .04 and mv >= 2 * max(rep, .005) and (top is None or sim[top] < .8))}
+        top = max(sim, key=sim.get) if sim else None; far = min((float(np.mean(abs(C[s] - x))) for t, x in C.items() if t != s and x is not None), default=1.)
+        out[s] = {'되풀이': rep, '바꿔치기': mv, '배': mv / max(rep, .005) if mv is not None else None, '과거에서': float(np.mean(abs(a - full))), '가장 가까운 거리': far, '가장 닮은 자리': top, '닮음': sim.get(top),
+                  '통과': None if mv is None else bool(rep < .04 and mv >= 2 * max(rep, .005) and (top is None or far > 1.5 * max(rep, .005)))}
     return out
 
 

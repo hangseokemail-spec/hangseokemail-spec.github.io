@@ -251,15 +251,16 @@ def scored(rows, today):
 def weigh(rows, today):
     """무리(end·touch·event)마다 예보자의 몫 = 처음 몫 × exp(-로그 벌점의 합).
     같은 무리(시장, 업종, 금리…)의 질문은 한 번의 충격에 함께 맞고 함께 틀린다. 기간이 겹치면 그만큼 나눠 센다.
-    몫의 바닥은 floor, 평범한 과거 빈도는 더 높은 바닥(seats의 floor)을 둬 밀려나지 않게 한다."""
-    out = {}; rows = scored(rows, today)
+    몫의 바닥은 floor, 평범한 과거 빈도는 더 높은 바닥(seats의 floor)을 둬 밀려나지 않게 한다.
+    채점된 호가 RULES['wait']보다 적으면 처음 몫을 그대로 쓴다(core/div RULES.md 3절. 일찍 몰아주면 운을 고르게 된다)."""
+    out = {}; rows = scored(rows, today); early = len({r['issued'] for r in rows}) < RULES['wait']
     for fam in ('end', 'touch', 'event'):
         R = [r for r in rows if r['fam'] == fam]; pri = {k: v['prior'][fam] for k, v in RULES['seats'].items() if v.get('prior', {}).get(fam)}
         loss, n = dict.fromkeys(pri, 0.0), 0.0
         for r in R:
             same = sum(1 for x in R if x.get('group', x['q']) == r.get('group', r['q']) and abs((dt.date.fromisoformat(x['due']) - dt.date.fromisoformat(r['due'])).days)
                        < (dt.date.fromisoformat(r['due']) - dt.date.fromisoformat(r['issued'])).days)
-            u = 1 / max(same, 1) * RULES['learn']; n += 1 / max(same, 1)
+            u = 0 if early else 1 / max(same, 1) * RULES['learn']; n += 1 / max(same, 1)
             for k in pri:
                 p = r['by'].get(k, r['p'])      # 답하지 않은 예보자는 섞은 값과 같다고 친다
                 loss[k] -= u * math.log(p if r['hit'] else 1 - p)
@@ -382,7 +383,7 @@ def issue(w, today, extra=None):
     sec = sectors(w, asof, extra, wt)
     doc = {'version': VERSION, 'asof': asof, 'made': dt.datetime.now(KST).isoformat(timespec='seconds'), 'kind': extra.get('kind', '정기'), 'weights': wt, 'items': sorted(fill(items, items), key=lambda x: -x['score']),
            'sectors': sec, 'fan': fan(w), 'scenarios': fill(scenarios(w, items, extra.get('scenarios', {})), items),
-           **{k: fill(extra[k], items) for k in ('headline', 'lead', 'actions', 'calendar', 'sources', 'themes', 'flaws', 'reports', 'word', 'spread', 'staff', 'caution') if k in extra}, **({'void': void} if void else {})}
+           **{k: fill(extra[k], items) for k in ('headline', 'lead', 'actions', 'calendar', 'sources', 'themes', 'flaws', 'reports', 'lone', 'word', 'spread', 'staff', 'caution') if k in extra}, **({'void': void} if void else {})}
     jsave(path, doc)
     return doc
 
@@ -497,9 +498,9 @@ def paper(I, done, today, w):
     out = PAPER; R = desk.staff(); rk = desk.review(today); by = {x['id']: x for x in rk['staff']}; reps = []; wins = {}
     for i in J:
         for x in i['reports']:
-            wins.setdefault(x['lead'], []).append(x['kind']); mine = [t for t in i['items'] if t['h'] == x['h']]
-            reps.append({**x, 'asof': i['asof'], 'branch': branches(i, x['h'], done), 'versus': versus(i, x, done, w) if x.get('about') else None, 'items': [{k: t.get(k) for k in ('id', 'short', 'title', 'p', 'base', 'tone', 'due')} | {'hit': done[t['id']]['hit'] if t['id'] in done else None} for t in mine if t['q'] not in ('spx_up', 'spx_big_up', 'spx_big_dn')][:9]})
-        press = {r: {k: v for k, v in a.items() if k in ('calls', 'odd', 'articles', 'model', 'p', 'note', 'errors')} for r, a in desk.filed(i['asof']).items()}; path = os.path.join(out, 'issue', i['asof'] + '.json')
+            wins.setdefault(x['lead'], []).append(x['kind']); mine = [t for t in i['items'] if t['h'] == x['h']]; short = {t['id'].split('/')[1]: t['short'] for t in i['items']}
+            reps.append({**x, **({'trigger': [{**t, 'name': short.get(t['id'], '')} for t in x['trigger']]} if x.get('trigger') else {}), 'asof': i['asof'], 'branch': branches(i, x['h'], done), 'versus': versus(i, x, done, w) if x.get('about') else None, 'items': [{k: t.get(k) for k in ('id', 'short', 'title', 'p', 'base', 'tone', 'due')} | {'hit': done[t['id']]['hit'] if t['id'] in done else None} for t in mine if t['q'] not in ('spx_up', 'spx_big_up', 'spx_big_dn')][:9]})
+        press = {r: {k: v for k, v in a.items() if k in ('calls', 'odd', 'turns', 'articles', 'model', 'p', 'note', 'errors')} for r, a in desk.filed(i['asof']).items()}; path = os.path.join(out, 'issue', i['asof'] + '.json')
         q = {t['id'].split('/')[1]: {'short': t['short'], 'title': t['title'], 'h': t['h'], 'p': t['p'], 'base': t.get('base'), 'avg': t['by'].get('avg'), 'desk': t.get('desk')} for t in i['items']}
         if not os.path.exists(path):
             jsave(path, {'asof': i['asof'], 'staff': i.get('staff'), 'word': i.get('word'), 'spread': i.get('spread'), 'press': press, 'q': q})
