@@ -28,8 +28,9 @@ def staff():
 def questions(w, asof, kinds, events=()):
     """기자에게 물을 것 [{id, title, due, base}]. 숫자 예보자는 모든 질문에, 기자는 고른 질문에 답한다."""
     hs = {h for k in kinds for h in STEPS[k]}; out = []
-    for q, h, due in E.asks(asof):
-        if h not in hs or q['id'] in SKIP.get(h, ()) or (h == '6m' and q['id'] not in SIX) or q['s'] in w.stale or np.isnan(w.path(q)[-1]) or (q['kind'].startswith('touch') and w.kappa(q)[-1] <= 0):
+    for q, h, due in E.asks(asof, w):
+        pin = q['id'].startswith('pin_')      # 못 박은 물음은 어느 호에서나 묻는다
+        if (h not in hs and not pin) or q['id'] in SKIP.get(h, ()) or (h == '6m' and q['id'] not in SIX) or q['s'] in w.stale or np.isnan(w.path(q)[-1]) or (q['kind'].startswith('touch') and w.kappa(q)[-1] <= 0):
             continue
         by, _ = E.numeric(w, q, E.sessions(asof, due)); out.append({'id': f'{q["id"]}.{h}', 'title': E.text(q['title'], q, E.level(w, q), w.px[q['s']][-1], due), 'due': due, 'base': by.get('climo')}); w.forget()
     return out + [{'id': e['id'], 'title': e['title'], 'due': e['due'], 'base': None} for e in events]
@@ -225,6 +226,29 @@ def ahead(rows, rid):
     return {'first': len(F), 'right': sum(a for a, _ in F), 'gain': round(float(np.mean([b for _, b in F])), 4) if F else None}
 
 
+def shared(name):
+    """공용 다양성 코드(core/div)의 한 파일. 아직 없으면 None."""
+    sys.path.insert(0, os.path.join(E.HUB, 'core', 'div'))
+    try:
+        return __import__(name)
+    except ImportError:
+        return None
+
+
+def early(rows, ids):
+    """못 박은 물음(pin_)에서 누가 며칠 먼저 알았나(core/div lead.py). 기자마다 {n: 끝난 일의 수, gain: 동료보다 줄인 벌점, lead: 먼저 안 날 수의 가운데값}."""
+    L = shared('lead'); G, out = {}, {r: [] for r in ids}
+    for s in rows:
+        if s['q'].startswith('pin_'):
+            G.setdefault(s['q'], []).append(s)
+    for S in G.values() if L else ():
+        S.sort(key=lambda s: s['issued']); t = {r: {s['issued']: s['by'][r] for s in S if r in s['by']} for r in ids}
+        if len(S) >= 2:
+            for r, v in L.early({r: v for r, v in t.items() if v}, S[0]['base'], S[0]['hit']).items():
+                out[r].append(v)
+    return {r: {'n': len(v), 'gain': round(float(np.mean([x['gain'] for x in v])), 4), 'lead': float(np.median(k)) if (k := [x['lead'] for x in v if x['lead'] is not None]) else None} for r, v in out.items() if v}
+
+
 def IDS():
     R = staff(); return {r['id'] for r in R['staff'] + R['gone']}
 
@@ -240,10 +264,8 @@ def rows_by_issue(rows, ids):
 
 def personnel(rows, ids, R):
     """쉬게 할 기자 하나. 규칙은 모든 앱이 함께 쓰는 core/div(26주 뒤, 13주에 한 번, 기록이 짧을수록 엄하게). 그 코드가 없으면 아무도 쉬지 않는다."""
-    sys.path.insert(0, os.path.join(E.HUB, 'core', 'div'))
-    try:
-        import newsroom
-    except ImportError:
+    newsroom = shared('newsroom')
+    if not newsroom:
         return None
     wk = lambda d: dt.date.fromisoformat(d).toordinal() // 7; recs = [{'who': r, 'q': s['id'], 'week': wk(s['issued']), 'p': s['by'][r], 'base': s['base'], 'y': s['hit']} for s in rows for r in ids if r in s['by']]  # noqa: E731
     if not recs:
@@ -262,6 +284,9 @@ def review(today=None):
         d = np.array(diff); worse = float((d[rng.integers(0, len(d), (4000, len(d)))].mean(1) > 0).mean()) if len(d) >= 2 else None
         out.append({'id': r['id'], 'name': r['name'], 'n': len(mine), 'issues': len(d), 'brier': round(float(np.mean([(s['by'][r['id']] - s['hit']) ** 2 for s in mine])), 4) if mine else None, 'vs': round(float(d.mean()), 4) if len(d) else None, 'worse': worse, 'ahead': ahead(rows, r['id'])})
     out.sort(key=lambda x: (x['vs'] is None, x['vs'] or 0)); last = out[-1]
+    first = early(rows, ids)
+    for x in out:
+        x['early'] = first.get(x['id'])
     fire = personnel([x for x in rows if x['h'] in ('1w', '1m') and x.get('base') is not None and x['fam'] != 'sector'], ids, R)
     desk = {k: round(float(np.mean([(f(s) - s['hit']) ** 2 for s in D])), 4) for D in [[s for s in rows if 'avg' in s['by'] and s.get('base') is not None]] if D for k, f in {'desk': lambda s: s['p'], 'avg': lambda s: s['by']['avg'], 'climo': lambda s: s['base']}.items()}
     return {'staff': out, 'fire': fire, 'desk': desk}

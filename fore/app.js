@@ -8,10 +8,10 @@ const whole = a => { const f = a.map(x => Math.floor(x * 100)), k = 100 - f.redu
 const TONE = { good: '좋은 일', bad: '위험', flat: '중간' };
 let D, I, Q, S = { f: 'all', page: 0, q: null, h: '3m' };
 
-/* 같은 질문의 1·3·6개월을 한 줄로 묶는다. 점수는 셋 가운데 가장 높은 것 */
+/* 같은 질문의 1·3·6개월을 한 줄로 묶는다. 매주 똑같이 다시 묻는 물음(pin_)은 채점에만 쓴다. 점수는 셋 가운데 가장 높은 것 */
 function group(items) {
   const g = {};
-  for (const i of items) { const x = g[i.q] ??= { q: i.q, short: i.short, tone: i.tone, group: i.group, ev: i.fam === 'event', by: {}, score: 0 }; x.by[i.h] = i; x.score = Math.max(x.score, i.score); }
+  for (const i of items) { if (i.q.startsWith('pin_')) continue; const x = g[i.q] ??= { q: i.q, short: i.short, tone: i.tone, group: i.group, ev: i.fam === 'event', by: {}, score: 0 }; x.by[i.h] = i; x.score = Math.max(x.score, i.score); }
   return Object.values(g).sort((a, b) => b.score - a.score);
 }
 const cell = i => i ? `<span class="pc">${pct(i.p)}<u><i style="width:${i.p * 100}%"></i></u></span>` : '<span class="pc" aria-label="해당 없음"></span>';

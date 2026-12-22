@@ -118,13 +118,45 @@ def due_date(asof, span):
     return x.isoformat()
 
 
-def asks(asof):
-    """이번에 물을 것 [(질문, 기한 이름, 기한 날)]. bank의 17문항 × 1·3·6개월에, 기한마다 문턱이 다른 more를 더한다."""
+PIN = (     # 날짜와 값을 못 박아 매주 다시 묻는 일: (닮은 질문, 값 정하는 법, 넘는 쪽, 물음, 짧은 이름)
+    ('spx_up', lambda x: x[-1], 'end_up', '{due}에 S&P 500이 {level}보다 높다', 'S&P 500 {level} 위'),
+    ('spx_dd10', lambda x: x[-1] * .9, 'touch_dn', '{due}까지 S&P 500이 {level}선에 닿는다({from} 값의 10% 아래)', 'S&P 500 {level} 닿음'),
+    ('spx_ath', lambda x: np.max(x[-252:]), 'touch_up', '{due}까지 S&P 500이 {from}까지의 최고 {level}선을 넘는다', 'S&P 500 {level} 넘음'),
+    ('semi_dd20', lambda x: x[-1] * .8, 'touch_dn', '{due}까지 반도체(SMH)가 {level}에 닿는다({from} 값의 20% 아래)', '반도체 SMH {level} 닿음'),
+    ('y10_up', lambda x: round((x[-1] + .5) * 4) / 4, 'touch_up', '{due}까지 미국 10년 금리가 {level}%에 닿는다', '10년 금리 {level}% 닿음'),
+    ('oil_up', lambda x: round(x[-1] * 1.15 / 5) * 5, 'touch_up', '{due}까지 브렌트유가 {level}달러에 닿는다', '유가 {level}달러 닿음'),
+    ('vix30', lambda x: 30., 'touch_up', '{due}까지 공포지수 VIX가 30을 넘는다', '공포지수 30 넘음'))
+
+
+def pinned(w, asof):
+    """분기 끝마다 한 묶음. 분기 끝 100일 전의 종가로 값을 못 박고, 그 뒤 매주 똑같이 다시 묻는다.
+    기한이 매주 밀리는 물음으로는 누가 먼저 알았는지 잴 수 없다(core/div lead.py). 이미 일어난 일은 다시 묻지 않는다."""
+    out = []; now = dt.date.fromisoformat(asof)
+    for y, m in [(now.year + k, m) for k in (0, 1) for m in (3, 6, 9, 12)]:
+        end = dt.date(y, m, calendar.monthrange(y, m)[1]); t0 = end - dt.timedelta(100); left = (end - now).days
+        if t0 > now or left <= 6 or y < 2027:     # 첫 묶음은 2027년 3월 말
+            continue
+        while end.weekday() > 4 or end.isoformat() in closed():
+            end -= dt.timedelta(1)
+        n = int(np.searchsorted(w.d, np.datetime64(t0.isoformat()), side='right'))
+        for like, f, kind, title, short in PIN:
+            q = next(x for x in BANK['questions'] if x['id'] == like); x = w.px[q['s']][:n]; x = x[~np.isnan(x)]; since = w.px[q['s']][n:]
+            if not len(x):
+                continue
+            lv = round(float(f(x)), 2)
+            if kind.startswith('touch') and np.any(since >= lv if kind == 'touch_up' else since <= lv):
+                continue
+            out.append(({**q, 'id': f'pin_{like}_{y}q{m // 3}', 'kind': kind, 'unit': 'level', 'k': lv, 'title': title.replace('{from}', f'{t0.month}월 {t0.day}일'), 'short': short}, '1m' if left <= 45 else '3m', end.isoformat()))
+    return out
+
+
+def asks(asof, w=None):
+    """이번에 물을 것 [(질문, 기한 이름, 기한 날)]. bank의 17문항 × 1·3·6개월에, 기한마다 문턱이 다른 more와, 자료 w가 있으면 못 박은 물음을 더한다."""
     out = [(q, h, due_date(asof, m)) for q in BANK['questions'] for h, m in BANK['horizons'].items()]
     for q in BANK['more']:
         full = {**next((x for x in BANK['questions'] if x['id'] == q.get('like')), {}), **q}
         out += [({**full, 'k': k}, h, due_date(asof, BANK['horizons'].get(h, h))) for h, k in q['h'].items()]
-    return out
+    return out + (pinned(w, asof) if w is not None else [])
 
 
 def sessions(a, b):
@@ -350,7 +382,7 @@ def issue(w, today, extra=None):
             o.update(p=round(min(max(desk[key]['p'], min(by.values())), max(by.values())), 3), rule=p, desk={k: desk[key][k] for k in ('lead', 'why') if desk[key].get(k)})
         return o
 
-    for q, h, due in asks(asof):
+    for q, h, due in asks(asof, w):
         if q['s'] in w.stale or np.isnan(w.path(q)[-1]):
             continue
         if q['kind'].startswith('touch') and w.kappa(q)[-1] <= 0:      # 이미 문턱을 넘은 일은 묻지 않는다
@@ -499,7 +531,7 @@ def paper(I, done, today, w):
     for i in J:
         for x in i['reports']:
             wins.setdefault(x['lead'], []).append(x['kind']); mine = [t for t in i['items'] if t['h'] == x['h']]; short = {t['id'].split('/')[1]: t['short'] for t in i['items']}
-            reps.append({**x, **({'trigger': [{**t, 'name': short.get(t['id'], '')} for t in x['trigger']]} if x.get('trigger') else {}), 'asof': i['asof'], 'branch': branches(i, x['h'], done), 'versus': versus(i, x, done, w) if x.get('about') else None, 'items': [{k: t.get(k) for k in ('id', 'short', 'title', 'p', 'base', 'tone', 'due')} | {'hit': done[t['id']]['hit'] if t['id'] in done else None} for t in mine if t['q'] not in ('spx_up', 'spx_big_up', 'spx_big_dn')][:9]})
+            reps.append({**x, **({'trigger': [{**t, 'name': short.get(t['id'], '')} for t in x['trigger']]} if x.get('trigger') else {}), 'asof': i['asof'], 'branch': branches(i, x['h'], done), 'versus': versus(i, x, done, w) if x.get('about') else None, 'items': [{k: t.get(k) for k in ('id', 'short', 'title', 'p', 'base', 'tone', 'due')} | {'hit': done[t['id']]['hit'] if t['id'] in done else None} for t in mine if t['q'] not in ('spx_up', 'spx_big_up', 'spx_big_dn') and not t['q'].startswith('pin_')][:9]})
         press = {r: {k: v for k, v in a.items() if k in ('calls', 'odd', 'turns', 'articles', 'model', 'p', 'note', 'errors')} for r, a in desk.filed(i['asof']).items()}; path = os.path.join(out, 'issue', i['asof'] + '.json')
         q = {t['id'].split('/')[1]: {'short': t['short'], 'title': t['title'], 'h': t['h'], 'p': t['p'], 'base': t.get('base'), 'avg': t['by'].get('avg'), 'desk': t.get('desk')} for t in i['items']}
         if not os.path.exists(path):

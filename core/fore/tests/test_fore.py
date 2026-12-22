@@ -68,6 +68,9 @@ def main():
     g = dk.ahead([mk(.6, 1), mk(.6, 0), mk(.35, 1)], a); assert g['first'] == 2 and g['right'] == 1 and abs(g['gain'] - (.33 - .27) / 2) < 1e-6 and dk.ahead([mk(.6, 1)], b)['first'] == 0
     t = {'id': 'q', 'why': '.', 'flip': '.', 'by': '2027-01-13', 'then': .3}; press = {a: {'p': {'q': .7, 'z': .3}, 'turns': [t]}, b: {'p': {'q': .3, 'z': .3}, 'turns': [t]}, **{x: {'p': {'q': .3, 'z': .3}} for x in (c, 'd', 'e')}}
     assert [x['who'] for x in dk.lone(press)] == [a]
+    # 6-3. 못 박은 물음: 날이 가도 값과 기한이 그대로이고, 기한이 지났거나 이미 닿은 것은 묻지 않는다
+    A, B = ({q['id']: (q['k'], due) for q, _, due in e.pinned(x, a)} for x, a in ((w, '2026-12-21'), (cut(full, '2027-01-29'), '2027-01-29')))
+    assert A and set(B) <= set(A) and all(B[k] == A[k] for k in B) and 'pin_spx_up_2027q1' in B and not e.pinned(w, '2026-12-01')
     # 7. 옛 시세에 새 시세를 이으면 배당으로 조정된 만큼 옛 값도 맞춰진다
     past = {'dates': np.array(['2026-12-17', '2026-12-18', '2026-12-21'], dtype='datetime64[D]'), 'names': np.array(['^GSPC', 'SMH', '^TNX']), 'px': np.array([[1, 10, 4], [2, 20, 4.1], [3, 40, 4.2]], dtype=np.float32)}
     ds = ['2026-12-18', '2026-12-21', '2026-12-22']; dd, pp = e.splice(past, {'^GSPC': list(zip(ds, [2, 3, 4])), 'SMH': list(zip(ds, [19, 38, 39])), '^TNX': list(zip(ds, [4.1, 4.2, 4.3]))})
