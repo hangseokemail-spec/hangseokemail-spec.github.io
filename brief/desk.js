@@ -538,7 +538,9 @@ function dkLead(e, N) {
     (S.chase || []).length ? `<p class="lk">뒤쫓는 업종 · ${S.chase.slice(0, 3).map(c => esc(c.name)).join(' · ')}${(S.dropped || []).length ? ` · 위에서 밀려난 업종 ${S.dropped.map(esc).join(' · ')}` : ''}</p>` : '',
     ax.length ? `<p class="lk">관심 업종 자리 · ${ax.map(a => `${esc(a.label)} ${esc(a.rank)}위${a.review ? ' 점검' : ''}`).join(' · ')}${S.groups_n ? ` (무리 ${esc(S.groups_n)}개 중)` : ''}</p>` : ''].join('');
   const why = more ? `<details class="dk-why"><summary>왜 대장인가</summary><div>${more}</div></details>` : '';
-  if (!L.name) return `<div class="dk-lead"><p class="l1"><span class="t">대장 업종</span></p><div class="l2">${why}</div></div>`;
+  // 판에 업종 이름 칸(snap.lead)이 없는 날은 원고의 첫 문장으로 채운다(12/22, 이름 자리가 빈 상자였음)
+  const lead1 = (String(T.text || '').match(/^.*?다\.(?=\s|$)/) || [''])[0];
+  if (!L.name) return `<div class="dk-lead"><p class="l1"><span class="t">대장 업종</span></p>${lead1 ? `<p class="l1t" data-g>${fillNums(lead1, N)}</p>` : ''}<div class="l2">${why}</div></div>`;
   const st = [`${esc(S.streak || 1)}거래일째 1위`, R.m1 == null ? '' : `S&amp;P 대비 1달 <b class="num ${cls(R.m1)}">${pct(R.m1, 1).replace('%', '%p')}</b>`].filter(Boolean).join(' · ');
   const lds = (L.leaders || []).slice(0, 4).map(x => `<a href="#chart/${encodeURIComponent(x.t)}" title="${esc(NAME[x.t] || x.n || x.t)}${x.act ? ' · ' + esc(x.act) : ''}">${esc(x.t)}</a>`).join('');
   return `<div class="dk-lead"><p class="l1"><span class="t">대장 업종</span><b class="nm">${esc(L.name)}</b><span class="st">${st}</span></p>
@@ -557,7 +559,7 @@ function dkSec(past, lead) {
   // S&P 500 줄의 1일은 왼쪽 지표판 S&P 500 칸과 같은 숫자라 싣지 않는다(같은 숫자 두 번 금지)
   const row = x => `<tr data-sec="${esc(x.etf)}" class="${x.etf === 'SPY' ? 'spy' : ''}"><th>${esc(x.etf === 'SPY' ? 'S&P 500' : x.s)}</th>${DK_SP.map(([k]) => x.etf === 'SPY' && k === 'd1' ? '<td class="ref" title="왼쪽 지표판 S&amp;P 500 칸">←</td>' : td(x, k)).join('')}</tr>`;
   const stale = past && String(sec.asof || '').slice(0, 10) > B.cut;
-  return `<section class="dk-sec" aria-label="섹터 강도"><h2 class="dk-h">섹터 강도${stale ? ' <span class="dk-now">지금 자료</span>' : ''} <small>11업종 · ${esc(sdate(String(sec.asof || '').slice(0, 10)))} 종가 · 머리를 누르면 정렬 · 줄을 누르면 기간별 막대</small></h2>${lead || ''}
+  return `<section class="dk-sec" aria-label="섹터 강도"><h2 class="dk-h">섹터 강도${stale ? ' <span class="dk-now">지금 자료</span>' : ''} <small>11업종 · ${esc(sdate(String(sec.asof || '').slice(0, 10)))} 종가 · 머리를 누르면 정렬 · 줄을 누르면 막대</small></h2>${lead || ''}
     <table class="dk-st" data-textfit="off"><colgroup><col class="c0"><col><col><col><col></colgroup><thead><tr><th></th>${DK_SP.map(([k, n]) => `<th class="srt${k === S.k ? ' on' : ''}" aria-sort="${k === S.k ? (S.d < 0 ? 'descending' : 'ascending') : 'none'}"><button type="button" data-ssort="${k}" title="누르면 이 기간 순 · 한 번 더 누르면 반대">${n}<i>${k === S.k ? (S.d < 0 ? '▼' : '▲') : '↕'}</i></button></th>`).join('')}</tr></thead><tbody>${L.map(row).join('')}${spy ? row(spy) : ''}</tbody></table></section>`;
 }
 B.desk = (e, sub) => {

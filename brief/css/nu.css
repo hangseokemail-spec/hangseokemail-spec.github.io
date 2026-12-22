@@ -202,3 +202,4 @@
   #v-port .po-card .po-g{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:14px}#v-port .po-n9 .po-c{padding:2px 7px;gap:0}#v-port .po-n9 .po-c b{white-space:nowrap;letter-spacing:-.06em}#v-port .po-n9{gap:4px}}
 /* ---------- 모든 탭의 아래 끝을 한 선에(2026-12-22 19:58 "매 페이지의 공간 활용정도를 동일하게"): 화면 바닥에서 23px ---------- */
 @media (min-width:1100px){#v-brief .w1b{min-height:calc(var(--pageh) - 60px)}#v-brief .w1-icol{flex:1 0 auto;display:flex;flex-direction:column}#v-brief .w1-i2{flex:1 0 auto}#v-brief .w1-i2>div{display:flex;flex-direction:column}#v-brief .w1-i2>div>:last-child{flex:1 0 auto;display:grid;align-content:space-between}}
+#v-desk .dk-lead .l1t{margin:2px 0;font-size:14px;line-height:1.5}
