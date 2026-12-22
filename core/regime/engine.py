@@ -13,16 +13,19 @@
   2. 자리: 반등 중이면 저점(0)과 회복선(100) 사이 어디까지 올라왔나. 그 자리가 곧 '회복선을 먼저 넘을 확률'이다(배운 숫자 없음).
   3. 이름: 65 이상 바닥, 35 이하 데드캣, 그 사이는 판단 보류. 매크로는 이름에 끼어들지 않는다(넣으면 첫 이름이 더 자주 틀렸다).
   4. 날씨: 매크로 경보 4개(200일선·신용·고용·금리차)를 센다. 하락 국면에서 3개 이상이면 '줄일 때'다(stance).
+  5. 점수: 한 달 뒤 어느 국면일지 합 100으로 나눠 높은 순서로 세운다(scores).
      이름과 경보 수마다 과거에 실제로 어땠는지는 validate.py가 track.json에 쓴다.
 """
 import argparse, contextlib, csv, datetime as dt, json, math, os, sys
+from statistics import NormalDist
 
-VERSION = '2.0'
+VERSION = '2.1'
 DROP, REC, ARM, DISARM = 0.10, 0.20, 0.05, 0.025
 STORM = 3                         # 하락 국면에서 경보가 이만큼 켜지면 줄일 때
 CALL_LO, CALL_HI = 0.35, 0.65     # 이 밖에서만 이름을 붙인다
 TOP_LINE = 0.50                   # 상승 국면에서 '고점 경계'로 바꾸는 선
 CRED_PCT, JOBS_PCT = 3.0, 12.0
+SPOTS = [NormalDist().inv_cdf((i + .5) / 200) for i in range(200)]      # 정규분포를 같은 확률로 200등분한 자리
 DAYS = 520                        # 화면에 싣고 '언제부터'를 세는 거래일
 KST = dt.timezone(dt.timedelta(hours=9))
 MAX_AGE = {'SPX': 5, 'HYG': 5, 'IEF': 5, 'T10Y3M': 8, 'ICSA': 17}   # 이 날수(달력)를 넘기면 낡은 자료
@@ -88,6 +91,13 @@ def vol20(px, i):
     r = [math.log(px[k] / px[k - 1]) for k in range(i - 19, i + 1)]
     m = sum(r) / 20
     return math.sqrt(sum((v - m) ** 2 for v in r) / 19)
+
+
+def vol_mix(px, i):
+    """하루 출렁임: 최근 20일과 250일 분산의 평균. 20일만 쓰면 급락 직후에 너무 크게 잡힌다."""
+    r = [math.log(px[k] / px[k - 1]) for k in range(i - 249, i + 1)]
+    m = sum(r) / 250
+    return math.sqrt((vol20(px, i) ** 2 + sum((v - m) ** 2 for v in r) / 249) / 2)
 
 
 def decide(m, armed, p, p_top):
@@ -250,6 +260,57 @@ def stance(k, n_alarm):
     return ('wait' if n_alarm >= STORM else 'buy', 'hold')
 
 
+def scores(out, trans):
+    """한 달(21거래일) 뒤 어느 국면일지 점수(합 100)를 높은 순서로. 두 값의 평균이다.
+    ① 과거에 지금과 같은 이름이던 날들이 21거래일 뒤 실제로 가졌던 이름의 비율
+    ② 요즘 출렁임(20일·250일 분산의 평균)대로 오르내릴 때 21거래일 뒤 종가가 어느 이름의 칸에 들어가나"""
+    p, v = out['price'], out['vol_day'] * math.sqrt(21)
+    q = dict.fromkeys(LABEL, 0.0)
+    for z in SPOTS:
+        y = p['close'] * math.exp(v * z)
+        if 'trough' in p:
+            T, L = p['trough'], p['recovery_line']
+            if y >= L:
+                k = 'up'
+            elif y < T * (1 + (DISARM if out['armed'] else ARM)):
+                k = 'down'
+            else:
+                k = decide(1, True, (L - y) / (L - T), None)
+        else:
+            k = 'down' if y <= p['peak'] * (1 - DROP) else decide(0, False, None, top_prob(y, p['peak'], out['vol20'])) if y < p['peak'] else 'up'
+        q[k] += 1 / len(SPOTS)
+    t = trans[out['verdict']]
+    raw = {k: 50 * (q[k] + t[k]) for k in LABEL}
+    n = {k: int(raw[k]) for k in LABEL}
+    for k in sorted(LABEL, key=lambda k: n[k] - raw[k])[:100 - sum(n.values())]:      # 반올림해도 합이 100
+        n[k] += 1
+    return [dict(id=k, label=LABEL[k], score=n[k]) for k in sorted(LABEL, key=lambda k: -raw[k])]
+
+
+def danger(a, grid):
+    """경보마다 위험 점수 0~100: 과거에 지금보다 덜 위험했던 날의 비율. 단위가 다른 네 경보를 한 줄로 세우려고 쓴다."""
+    if a['value'] is None or not grid:
+        return None
+    n, x = len(grid) - 1, a['value']
+    if x <= grid[0]:
+        r = 0.0
+    elif x >= grid[-1]:
+        r = 1.0
+    else:
+        i = next(i for i in range(n) if grid[i] <= x < grid[i + 1])
+        r = (i + (x - grid[i]) / (grid[i + 1] - grid[i])) / n
+    return round(100 * (r if a['bad'] == '위' else 1 - r))
+
+
+def rank(out, track):
+    """성적표(그날까지 쌓인 것)를 보고 국면 점수와 경보 점수를 붙이고, 둘 다 높은 순서로 세운다."""
+    out['scores'] = scores(out, track['trans'])
+    for a in out['alarms']:
+        a['danger'] = danger(a, track['grid'].get(a['id']))
+    out['alarms'].sort(key=lambda a: -1 if a['danger'] is None else a['danger'], reverse=True)
+    return out
+
+
 def missing_matters(k, A):
     """빠진 경보가 켜져 있든 꺼져 있든 태도가 같으면 False."""
     lo = sum(a['on'] is True for a in A)
@@ -287,6 +348,7 @@ def build(dates, px, data, src=None, now=None):
                verdict=r['id'], label=LABEL[r['id']], since=since, pending=None if r['raw'] == r['id'] else r['raw'],
                usable=age <= MAX_AGE['SPX'], confidence='낮음' if age > MAX_AGE['SPX'] else confidence(r),
                lean=None if r['mode'] == 0 else ('bottom' if r['p_low'] < 0.5 else 'deadcat') if r['armed'] else 'down',
+               armed=r['armed'], vol20=vol20(px, len(px) - 1), vol_day=vol_mix(px, len(px) - 1),
                prob=dict(low_breaks_first=r['p_low'] and round(r['p_low'], 3),
                          enter_down_63d_formula=None if r['p_top'] is None else round(r['p_top'], 3)),
                one_liner=None, stale=stale,
@@ -447,6 +509,7 @@ def signal(out, track, url=None):
     if 'trough' in p and k != 'down':
         why.append(f"저점을 0, 회복선을 100으로 놓으면 지금은 {(1 - lo) * 100:.0f}입니다. 65 이상이면 바닥, 35 이하면 데드캣이라고 부릅니다.")
     S = [dict(title='왜 이렇게 봤나', lines=why),
+         dict(title='한 달 뒤 국면 점수(합 100)', lines=[f"{i + 1}위 {x['label']} {x['score']}점" for i, x in enumerate(out['scores']) if x['score']] + [track['score_note']]),
          dict(title=f'매크로 경보 {n if n is not None else "?"}/4', lines=[('🔴 ' if a['on'] else '🟢 ') + al_text(a) if a['on'] is not None else f"⚪ {a['name']}: 자료가 없어 뺐습니다." for a in A]),
          dict(title='판정이 바뀌는 종가', lines=[x['text'] for x in tr]),
          dict(title='얼마나 믿을 수 있나', lines=track['trust'])]
@@ -497,10 +560,12 @@ def main():
         print(json.dumps(dict(schema='pb.signal/1', engine='macro', engine_version=VERSION, status='error', subject=dict(type='market', ticker='^GSPC', name='미국 주식시장(S&P 500)'),
                               computed_at=dt.datetime.now(KST).isoformat(timespec='seconds'), reason=f'자료를 읽지 못했습니다: {e}'), ensure_ascii=False))
         return
+    with open(os.path.join(here, 'track.json'), encoding='utf-8') as f:
+        T = json.load(f)
+    old = [v for v in T['vintages'] if v['made'] <= out['asof']]      # 과거로 돌려 볼 때는 그때까지 쌓인 성적표만
+    if old:
+        rank(out, old[-1])
     if a.cmd == 'signal':
-        with open(os.path.join(here, 'track.json'), encoding='utf-8') as f:
-            T = json.load(f)
-        old = [v for v in T['vintages'] if v['made'] <= out['asof']]      # 과거로 돌려 볼 때는 그때까지 쌓인 성적표만
         if not old:
             r = dict(schema='pb.signal/1', engine='macro', engine_version=VERSION, status='unsupported', subject=dict(type='market', ticker='^GSPC', name='미국 주식시장(S&P 500)'),
                      computed_at=out['made'], reason=f"성적표가 {T['vintages'][0]['made']}부터라 그 앞 날짜는 답하지 않습니다.")
@@ -509,7 +574,7 @@ def main():
         print(json.dumps(r, ensure_ascii=False))
         return
     if a.cmd == 'show':
-        print(json.dumps({k: out[k] for k in ('label', 'confidence', 'one_liner', 'prob', 'flips', 'asof', 'made', 'stale')}, ensure_ascii=False, indent=1))
+        print(json.dumps({k: out.get(k) for k in ('label', 'confidence', 'one_liner', 'scores', 'prob', 'flips', 'asof', 'made', 'stale')}, ensure_ascii=False, indent=1))
         return
     dst = os.path.join(a.out or os.path.join(a.hub, 'regime'), 'verdict.json')
     with open(dst + '.tmp', 'w', encoding='utf-8') as f:

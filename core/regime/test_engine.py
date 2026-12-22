@@ -123,6 +123,26 @@ class T(unittest.TestCase):
         self.assertFalse(E.missing_matters('hold', A(True, False, False, None)))
         self.assertTrue(E.missing_matters('hold', A(True, True, False, None)))
 
+    def test_scores_sum_and_order(self):
+        random.seed(7); t = {k: dict.fromkeys(E.LABEL, 1 / len(E.LABEL)) for k in E.LABEL}
+        for _ in range(25):
+            px = [100.0]
+            for _ in range(700):
+                px.append(px[-1] * (1 + random.gauss(0, .014)))
+            s = E.scores(E.build(days(len(px)), px, {}, now=dt.datetime(2026, 12, 22, 7, tzinfo=E.KST)), t)
+            v = [x['score'] for x in s]
+            self.assertEqual(sum(v), 100)
+            self.assertEqual(v, sorted(v, reverse=True))
+            self.assertEqual({x['id'] for x in s}, set(E.LABEL))
+            self.assertGreaterEqual(min(v), 0)
+
+    def test_danger_scale(self):
+        g = list(range(0, 21))
+        D = lambda x, g=g, bad='위': E.danger(dict(value=x, bad=bad), g)
+        self.assertEqual([D(x) for x in (-5, 0, 3, 10, 20, 99)], [0, 0, 15, 50, 100, 100])
+        self.assertEqual(D(3, bad='아래'), 85)      # 낮을수록 나쁜 경보는 뒤집는다
+        self.assertIsNone(D(None)); self.assertIsNone(D(3, None))
+
 
 if __name__ == '__main__':
     unittest.main()

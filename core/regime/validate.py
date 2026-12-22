@@ -110,16 +110,51 @@ def main():
         g = [i for i in k if ID[i] == 'top']
         return dict(base=rnd(mean(yt[i] for i in k)), called=len(g), hit=rnd(mean(yt[i] for i in g)), quiet=rnd(mean(yt[i] for i in k if ID[i] == 'up')))
 
+    # 한 달(21거래일) 뒤 이름: 같은 이름이던 날들의 실제 비율(그때까지 결과가 난 것만)
+    def trans(cut):
+        c = {k: dict.fromkeys(E.LABEL, 1.0) for k in E.LABEL}
+        for i in range(250, cut - 21):
+            c[ID[i]][ID[i + 21]] += 1
+        return {k: {q: round(v / sum(c[k].values()), 4) for q, v in c[k].items()} for k in c}
+
+    def grid(cut):
+        g = {}
+        for j, a in enumerate(R[250]['alarms']):
+            v = sorted(R[i]['alarms'][j]['value'] for i in range(since('1967'), cut) if R[i]['alarms'][j]['value'] is not None)
+            g[a['id']] = [v[round(q * (len(v) - 1) / 20)] for q in range(21)] if len(v) > 750 else None
+        return g
+
+    def score_at(i, tr):
+        r = R[i]
+        p = dict(close=px[i], peak=r['peak'], **(dict(trough=r['trough'], recovery_line=r['line']) if r['mode'] else {}))
+        return E.scores(dict(price=p, verdict=ID[i], armed=r['armed'], vol20=E.vol20(px, i), vol_day=E.vol_mix(px, i)), tr)
+
+    SC, tr, yr = [], None, None      # 해마다 그 전 해까지의 비율만 알고 매긴 점수(사흘에 하루씩)
+    for i in range(since('1967'), n - 21, 3):
+        if D[i][:4] != yr:
+            yr, tr = D[i][:4], trans(i)
+        s = score_at(i, tr)
+        SC.append((i, st[i][0], s[0]['score'], s[0]['id'] == ID[i + 21], sum((x['score'] / 100 - (x['id'] == ID[i + 21])) ** 2 for x in s), ID[i] == ID[i + 21]))
+
+    def score_test(lo, cut=n):
+        f = lambda k: dict(n=len(k), said=rnd(mean(x[2] / 100 for x in k)), hit=rnd(mean(x[3] for x in k)), brier=rnd(mean(x[4] for x in k), 4), stay=rnd(mean(x[5] for x in k)))
+        k = [x for x in SC if D[x[0]] >= lo and x[0] + 21 < cut]
+        return dict(all=f(k), bear=f([x for x in k if x[1] == 1]))
+
     day = lambda i: f"{D[i][:4]}년 {int(D[i][5:7])}월 {int(D[i][8:])}일"
+    def SN(cut):
+        x = score_test('1967', cut)
+        return f"1위로 꼽은 국면이 한 달 뒤 맞은 비율은 {x['all']['hit']:.0%}, 하락 국면에서는 {x['bear']['hit']:.0%}입니다(1967년부터)."
+
     def vintage(cut):
         """cut 바로 앞 거래일까지 결과가 나온 것만으로 만든 성적표."""
         e, tp = rallies('1967', cut), top('1967', cut)
         bad = [day(l['b']) for l in L if l['b'] and l['was'] == 'deadcat' and l['done'] < cut and D[l['b']] >= '1967'][-3:]
-        return dict(made=D[cut - 1], after=table(cut), top_hit=tp['hit'], up_hit=tp['quiet'], trust=[
+        return dict(made=D[cut - 1], after=table(cut), trans=trans(cut), grid=grid(cut), score_note=SN(cut), top_hit=tp['hit'], up_hit=tp['quiet'], trust=[
             f"1967년 이후 끝난 반등에서 처음 붙인 이름은 {e['first']}번 중 {e['first_right']}번 맞았습니다. 무조건 데드캣이라고 했으면 {e['always_deadcat']}번입니다.",
             f"바닥이라고 부른 {e['bottom_called']}번 가운데 {e['bottom_called'] - e['bottom_right']}번은 저점이 다시 깨졌습니다."] + ([f"가장 최근에 틀린 때는 {', '.join(bad)}입니다."] if bad else []))
 
-    out = dict(first=D[250], last=D[-1], rallies={lo: rallies(lo) for lo in ('1929', '1967', '1992')}, top={lo: top(lo) for lo in ('1967', '1992')}, table=table())
+    out = dict(first=D[250], last=D[-1], rallies={lo: rallies(lo) for lo in ('1929', '1967', '1992')}, top={lo: top(lo) for lo in ('1967', '1992')}, table=table(), score={lo: score_test(lo) for lo in ('1967', '1992')})
     out['calib'] = {lo: [dict(lo=x, hi=min(z, 1), n=len(k), said=rnd(mean(R[i]['p_low'] for i in k)), was=rnd(mean(y[i] for i in k)))
                          for x, z in ((0, .2), (.2, .35), (.35, .5), (.5, .65), (.65, .8), (.8, 1.01)) for k in [[i for i in reb if D[i] >= lo and x <= R[i]['p_low'] < z]]] for lo in ('1967', '1992')}
     # 같은 자리에서 다른 규칙이라면: 날마다가 아니라 반등마다 — 이름을 처음 붙인 그날 다른 규칙은 뭐라고 했나
