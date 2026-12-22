@@ -17,6 +17,9 @@
 증분: 기본은 '새 분기가 나올 때가 된 종목'(마지막 분기말이 75일 넘게 지났고 3일 안에 받지 않은 종목)만 다시 받아
       없던 분기만 붙인다. 이미 있는 분기 값은 바꾸지 않는다(처음 공시 값 유지). --full이면 모두 다시 받음.
 
+묶음 자료에 보고서가 통째로 빠진 회사(전력·리츠에 많음)는 제출 목록과 견줘 원본 XBRL(*_htm.xml)에서 채운다(fill_facts, 12/22).
+      원본은 연락처가 든 SEC_UA가 있어야 받는다 — 서버에만 있어 집 PC·클라우드에서는 건너뜀.
+
 SEC는 User-Agent에 연락처를 요구한다: 환경변수 SEC_UA(예: "이름 연락처")를 쓰고, 없으면 일반 이름을 쓴다.
 """
 import argparse, calendar, datetime as dt, io, json, os, sys, time, urllib.parse, urllib.request, urllib.error, gzip, zipfile
@@ -67,6 +70,135 @@ def get(url, tries=4):
         except Exception:
             time.sleep(1.5 * (i + 1))
     return None
+
+
+# ---- 묶음 자료(companyfacts)에 통째로 빠진 보고서를 원본에서 채우기(12/22 — DUK·NEE 등 여덟 곳이 석 달 멈춤, 편지 20261222-1036)
+NO_ARCHIVE = []   # www.sec.gov가 한 번 거절하면(연락처 있는 SEC_UA가 없는 곳) 그 실행에서는 더 묻지 않는다
+
+
+def get_archive(url, tries=3):
+    """www.sec.gov 원본 파일(bytes). 못 받으면 None."""
+    if NO_ARCHIVE:
+        return None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                b = r.read()
+                return gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b
+        except urllib.error.HTTPError as e:
+            if e.code == 403:
+                NO_ARCHIVE.append(url)
+                print("  원본 거절됨(403) — 연락처가 든 SEC_UA가 있는 곳(서버)에서만 받음", file=sys.stderr)
+                return None
+            if e.code == 404:
+                return None
+            time.sleep(1.5 * (i + 1))
+        except Exception:  # noqa: BLE001
+            time.sleep(1.5 * (i + 1))
+    return None
+
+
+def instance_facts(xml, cik, form, filed, accn=""):
+    """XBRL 원본(*_htm.xml) → companyfacts와 같은 모양 {태그: {단위: [사실]}}.
+    회사 전체 값만: 차원(부문·자회사)이 붙은 값과 다른 회사 번호의 값은 버린다. 단위는 USD·USD/shares만."""
+    X = "{http://www.xbrl.org/2003/instance}"
+    root = ET.fromstring(xml)
+    ctx, unit, out = {}, {}, {}
+    for c in root.iter(X + "context"):
+        who = c.find(f"{X}entity/{X}identifier")
+        if who is None or not (who.text or "").strip().isdigit() or int(who.text) != int(cik):
+            continue
+        if c.find(f"{X}entity/{X}segment") is not None or c.find(X + "scenario") is not None:
+            continue
+        p = {k: (c.findtext(f"{X}period/{X}{k}") or "").strip()[:10] for k in ("startDate", "endDate", "instant")}
+        if p["instant"]:
+            ctx[c.get("id")] = {"end": p["instant"]}
+        elif p["startDate"] and p["endDate"]:
+            ctx[c.get("id")] = {"start": p["startDate"], "end": p["endDate"]}
+    loc = lambda e: (e.text or "").strip().split(":")[-1]  # noqa: E731
+    for u in root.iter(X + "unit"):
+        div = u.find(X + "divide")
+        if div is None:
+            unit[u.get("id")] = "*".join(loc(m) for m in u.findall(X + "measure"))
+        else:
+            unit[u.get("id")] = "/".join("*".join(loc(m) for m in div.findall(f"{X}{k}/{X}measure")) for k in ("unitNumerator", "unitDenominator"))
+    for e in root:
+        if not isinstance(e.tag, str) or "/us-gaap/" not in e.tag or e.get("contextRef") not in ctx:
+            continue
+        u = unit.get(e.get("unitRef"))
+        if u not in ("USD", "USD/shares"):
+            continue
+        try:
+            v = float((e.text or "").strip())
+        except ValueError:   # 빈 값(nil)
+            continue
+        row = {**ctx[e.get("contextRef")], "val": v if u != "USD" else int(round(v)), "accn": accn, "form": form, "filed": filed}
+        arr = out.setdefault(e.tag.split("}")[-1], {}).setdefault(u, [])
+        if row not in arr:
+            arr.append(row)
+    return out
+
+
+def last_end(facts):
+    """묶음 자료에서 순이익·매출이 있는 마지막 기간 끝('2026-03-31'). 없으면 ''."""
+    g = (facts or {}).get("facts", {}).get("us-gaap", {})
+    return max((x["end"] for tag in REV_TAGS + NI_TAGS for x in g.get(tag, {}).get("units", {}).get("USD", [])
+                if x.get("form") in FORMS and x.get("end")), default="")
+
+
+def missing_reports(recent, have, today):
+    """제출 목록에서 묶음 자료에 아직 없는 분기·연간 보고서(오래된 것부터, 최근 400일)."""
+    out = []
+    for i, form in enumerate(recent.get("form") or []):
+        rep, filed = recent["reportDate"][i], recent["filingDate"][i]
+        if form not in ("10-Q", "10-K") or not rep or (today - dt.date.fromisoformat(filed)).days > 400:
+            continue
+        if have and days(have, rep) <= 7:
+            continue
+        out.append({"form": form, "end": rep, "filed": filed, "accn": recent["accessionNumber"][i], "doc": recent["primaryDocument"][i]})
+    return sorted(out, key=lambda x: x["end"])
+
+
+def late_warn(recent, have, today):
+    """실적 8-K(2.02)가 나온 지 45일 넘었는데 그 분기가 없으면 그 8-K 날짜, 아니면 None. have + 95일 앞의 8-K는 이미 있는 분기 것."""
+    if not have:
+        return None
+    ds = [recent["filingDate"][i] for i, f in enumerate(recent.get("form") or []) if f == "8-K" and "2.02" in (recent["items"][i] or "")]
+    return min((d for d in ds if days(have, d) > 95 and (today - dt.date.fromisoformat(d)).days > 45), default=None)
+
+
+def fill_facts(facts, cik, today=None, sub=None, fetch=None):
+    """묶음 자료에 없는 보고서를 원본에서 읽어 facts에 더한다(이미 있는 사실은 그대로). → (채운 분기말 목록, 경고 날짜, 못 받은 보고서 수)"""
+    today, fetch = today or dt.date.today(), fetch or get_archive
+    have = last_end(facts)
+    if have and (today - dt.date.fromisoformat(have)).days < 75:
+        return [], None, 0
+    sub = sub or get(f"https://data.sec.gov/submissions/CIK{int(cik):010d}.json")
+    recent = ((sub or {}).get("filings") or {}).get("recent") or {}
+    done, fail = [], 0
+    for r in missing_reports(recent, have, today):
+        if not r["doc"].lower().endswith((".htm", ".html")):
+            continue
+        base = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{r['accn'].replace('-', '')}/"
+        xml = fetch(base + r["doc"].rsplit(".", 1)[0] + "_htm.xml")
+        time.sleep(0.15)
+        if not xml:
+            fail += 1
+            continue
+        try:
+            got = instance_facts(xml, cik, r["form"], r["filed"], r["accn"])
+        except ET.ParseError as e:
+            print(f"  원본 읽기 실패 {r['accn']}: {e}", file=sys.stderr)
+            fail += 1
+            continue
+        g = facts.setdefault("facts", {}).setdefault("us-gaap", {})
+        for tag, us in got.items():
+            for u, arr in us.items():
+                g.setdefault(tag, {}).setdefault("units", {}).setdefault(u, []).extend(arr)
+        if any(got.get(t) for t in REV_TAGS + NI_TAGS):
+            done.append(r["end"])
+    return done, late_warn(recent, last_end(facts), today), fail
 
 
 def d2i(s):  # '2024-03-30' -> 20240330
@@ -368,6 +500,8 @@ def run_next(only=None):
             facts = get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{c:010d}.json")
             time.sleep(0.4)   # 네 줄 × 0.4초 = 초당 10회 아래(SEC 한도)
             if facts:
+                if c == ciks[t]:
+                    fill_facts(facts, c)
                 rows = merge_first(rows, parse(facts, true_splits(sp)), late=True)
             else:   # 이전 회사 기록을 못 받아도 만들지 않는다 — 앞쪽 분기가 조용히 비던 것
                 return t, None, "SEC 못 받음" if c == ciks[t] else "이전 회사 SEC 못 받음"
@@ -446,7 +580,7 @@ def run_us(full=False, only=None, limit=None):
     db = json.load(open(path)) if os.path.exists(path) else {"t": {}}
     today = dt.date.today()
     changed = fetched = 0
-    nodata = []
+    nodata, filled, late = [], {}, {}
     for t in tickers:
         if t not in ciks:
             ciks[t] = lookup_cik(t)
@@ -463,12 +597,19 @@ def run_us(full=False, only=None, limit=None):
                 continue
         if limit is not None and fetched >= limit:
             break
-        rows = []
+        rows, refused = [], False
         for c in [cik] + PRED.get(t, []):
             facts = get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{c:010d}.json")
             fetched += 1
             time.sleep(0.15)
             if facts:
+                if c == cik:   # 묶음 자료에 빠진 보고서는 원본에서
+                    got, w, fail = fill_facts(facts, cik, today)
+                    refused = bool(fail and NO_ARCHIVE)
+                    if got:
+                        filled[t] = got
+                    if w:
+                        late[t] = w
                 rows = merge_first(rows, parse(facts))
         if not rows:
             nodata.append(t)
@@ -479,7 +620,8 @@ def run_us(full=False, only=None, limit=None):
         q = rows if full else merge([r[:] for r in old], rows)  # --full은 처음부터 다시 만듦
         if q != old:
             changed += 1
-        db["t"][t] = {"cik": cik, "at": today.isoformat(), "q": q}
+        # 원본을 거절당한 회차(집 PC 등 SEC_UA 없는 곳)는 '받은 날'을 새로 적지 않는다 — 서버가 3일 기다리지 않고 바로 채우게
+        db["t"][t] = {"cik": cik, "at": (cur or {}).get("at", "2000-01-01") if refused else today.isoformat(), "q": q}
         print(f"{t}: {len(q)}분기 ({q[0][0]}~{q[-1][0]})", flush=True)
     json.dump(ciks, open(cik_path, "w"), ensure_ascii=False, indent=0, sort_keys=True)
     db.update({"updated": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "src": "SEC EDGAR XBRL companyfacts",
@@ -492,8 +634,12 @@ def run_us(full=False, only=None, limit=None):
         meta_p = os.path.join(DATA, "meta.json")
         meta = json.load(open(meta_p))
         meta["updated"] = db["updated"]
-        meta.setdefault("fund", {})["US_STOCK"] = {"updated": db["updated"], "tickers": len(db["t"]), "nodata": len(db["nodata"])}
+        meta.setdefault("fund", {})["US_STOCK"] = {"updated": db["updated"], "tickers": len(db["t"]), "nodata": len(db["nodata"]), "late": late}
         json.dump(meta, open(meta_p, "w"), ensure_ascii=False, indent=1)
+    if filled:
+        print("원본에서 채움:", ", ".join(f"{t}({'·'.join(v)})" for t, v in sorted(filled.items())))
+    if late:
+        print("경고: 실적 발표 45일이 지났는데 새 분기가 없음 —", ", ".join(f"{t}({d})" for t, d in sorted(late.items())))
     print(f"US: 받음 {fetched}, 바뀜 {changed}, 자료 없음 {len(set(nodata))} {sorted(set(nodata))}")
 
 

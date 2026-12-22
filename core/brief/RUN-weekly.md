@@ -51,6 +51,7 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
    지시문을 하위 에이전트(model fable)에 그대로 넘기고 답 JSON을 `core/seokonomy/check/judge-fable-<토>.json`에 둔다. 80점 아래면 items로 한 번 고치고 다시 채점.
 7. **윤문·반론 요청**: 원고를 드라이브 `AI/연합 모임/석코노미<토>`에 「석코노미<토>_원고」(탭별 `[탭id-번호 종류]` 머리표)로 올리고, 연합 모임 장부 대화 탭에 뮤즈(고칠 곳만 '머리표/원문/고친 문장/까닭' 표)·Dot(가장 약한 고리 셋, 반대 숫자·출처) 지시 한 줄씩 + 초인종 `[지휘:muse] 석코노미<토>윤문`·`[지휘:dot] 석코노미<토>반론`. 마감 토 22:00. 도구가 없으면 듀엣 편지함 `core/signal/duet/inbox/`에 같은 일감.
 8. **11:00 1차 푸시**(커밋 신원 hangseokemail-spec, `git pull --rebase` 먼저) — 같은 커밋에 1차 통과 기록 `W/passed1.json` = `{"sha256": "<sha256sum seokonomy.json>", "at": "<KST>", "by": "B ④"}`. 서버 `seokonomy-judge`가 11:05에 이 대기판으로 안티그래비티 채점을 묻는다.
+8-1. **다른 앱이 본 것 읽기**(12/26부터, `core/share/README.md`): 1차를 푸시한 **뒤에** `python3 core/share/board.py read seokonomy --of W/seokonomy.json`. 고르기와 결론은 이것 때문에 바꾸지 않는다. 틀린 사실을 찾았을 때만 원자료를 확인하고 `answer`로 남긴 뒤 2차가 고치게 결과 편지에 적는다. `core/share/seen/`·`core/share/answers/` 푸시.
 9. 끝: `python3 core/tools/claim.py release seokonomy-make-<토> --by "<예약 이름>"` → 8절 기록(작업 이름 `주간-1차`) → 결과 편지(`core/signal/hq/inbox/`)에 '1차 몇 시 푸시 · 페이블 점수 · 뮤즈·Dot 요청함' 한 줄.
 
 ## 3. 2차 차례 (일 05:00 → 06:30, 계정 A ⑥)

@@ -113,6 +113,7 @@ function ser0(k) {
   return [];
 }
 B.ser = ser;
+B.serL = (k, N) => { if (N) B.N = N; return serL(k); };   // 판에 잠긴 종가까지(계열이 하루 늦은 아침에도 Desk와 같은 값)
 const nf = (v, def) => v == null || isNaN(v) ? '–' : (def.pre || '') + fmt(v, def.dp) + (def.unit || '');
 function chgOf(a, def, back = 1) {
   if (a.length <= back) return null;
@@ -500,10 +501,12 @@ function dkTile(k) {
   const c3 = a.length > bk ? chgOf(a, def, bk) : a.length > 1 ? chgOf(a, def, a.length - 1) : null;
   const p3 = a.length > bk ? (fq === 'M' ? (def.kind === 'pt' ? '3개월' : '전년비') : '3개월') : `${sdate(String(a[0][0]).slice(0, 10))} 뒤`;
   const tag = fq === 'M' ? `${+String(a[a.length - 1][0]).slice(5, 7)}월분` : fq === 'W' ? `주 ${sdate(String(a[a.length - 1][0]).slice(0, 10))}` : '';
+  // 12/23: 원천이 늦게 내는 계열(미 10년물·하이일드 — FRED 하루 늦음)이 판 기준일보다 옛 값이면 날짜를 회색 딱지로(Front 글의 값과 다른 날임을 보이게)
+  const dd0 = String(asofOf(k, a)).slice(0, 10), sp = serL('spx'), ref = sp.length ? String(sp[sp.length - 1][0]).slice(0, 10) : '', old = !fq && ref && dd0 && dd0 < ref;
   return `<div class="dk-t${rd ? ' rd' : ''}" role="listitem" data-ch="${k}"${rd ? ' data-rd' : ''} title="${esc(def.label)} · 기준일 ${esc(asofOf(k, a))} · 누르면 ${rd ? '한 줄 풀이와 ' : ''}큰 차트">
     <p class="n">${esc(k === 'sox' && a.etf ? '반도체(SOXX)' : def.label)}${rd ? '<i class="rdm" aria-label="풀이 있음"></i>' : ''}</p>
     <p class="v num">${nf(lastOf(k, a), def)}<em class="${cls(c)}">${chgTxt(c, def) || '–'}</em></p>
-    ${tileSpark(a, c3 == null ? '' : c3 >= 0 ? 'u' : 'd')}<p class="p num"><span>${p3} ${c3 == null ? '–' : chgTxt(c3, def)}</span><span>${esc(tag || sdate(String(asofOf(k, a)).slice(0, 10)))}</span></p></div>`;
+    ${tileSpark(a, c3 == null ? '' : c3 >= 0 ? 'u' : 'd')}<p class="p num"><span>${p3} ${c3 == null ? '–' : chgTxt(c3, def)}</span><span${old ? ` class="old" title="이 값은 ${esc(sdate(dd0))} 것 — 판 기준일 ${esc(sdate(ref))}보다 앞"` : ''}>${esc(tag || sdate(dd0))}${old ? ' 값' : ''}</span></p></div>`;
 }
 const LEAD_WORD = (k, n) => k / n >= .75 ? '대장주가 아직 버틴다' : k / n >= .5 ? '대장주 일부가 꺾였다' : '대장주가 무너지고 있다';
 function dkHealth(turn, past) {
