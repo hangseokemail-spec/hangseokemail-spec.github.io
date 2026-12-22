@@ -14,7 +14,8 @@ DB = os.path.join(HERE, "..", "db")
 DIR = {"매수": 1, "분할매수": 0.5, "관망": 0, "분할매도": -0.5, "매도": -1}
 
 
-def outcome(px, spy, t, date, row):
+def outcome(px, spy, t, date, row, raw=None, rec=None):
+    """raw = 원시 봉(분할만 반영), rec = 기준일 기록 종가. 초과수익은 조정 종가끼리, 가격선 도달은 원시 봉끼리."""
     df = px.get(t)
     if df is None: return None
     d0 = pd.Timestamp(date)
@@ -30,12 +31,12 @@ def outcome(px, spy, t, date, row):
         if i + hzn < len(df):
             d1 = df.index[i + hzn]
             res[f"ex{hzn}"] = float((df.close.iloc[i + hzn] / c0 - 1) - (spy.loc[:d1].iloc[-1] / s0 - 1))
-    w = df.iloc[i + 1:i + 21]
+    k = F.line_scale(raw, date, rec)
+    w = raw[raw.index > d0].iloc[:20] if k else []
     if len(w):
         b = (row.get("buy") or [None])[0]; s = (row.get("sell") or [None])[0]; st = row.get("stop")
-        if b: res["buy_fill"] = bool((w.low <= b).any())
-        if s: res["sell_hit"] = bool((w.high >= s).any())
-        if st: res["stop_hit"] = bool((w.close < st).any())
+        for name, line, hit in (("buy_fill", b, lambda x: (w.low <= x).any()), ("sell_hit", s, lambda x: (w.high >= x).any()), ("stop_hit", st, lambda x: (w.close < x).any())):
+            if line and (hit(line * k) or len(w) == 20): res[name] = bool(hit(line * k))   # 20거래일이 안 찼는데 아직 안 닿음은 비워 둠
     return res
 
 
@@ -66,9 +67,10 @@ def run(px_dir):
     logs = sorted(glob.glob(os.path.join(DB, "log", "*.json")))
     judg = sorted(glob.glob(os.path.join(DB, "judgments", "*.json")))
     tick = set()
-    recs = []
+    recs, rec = [], {}   # rec = 기준일 기록 종가(AI 판정 줄에는 없어 그날 모델 기록에서)
     for p in logs:
         L = json.load(open(p))
+        rec.update({(L["date"], x["t"]): x.get("close") for x in L["rows"]})
         for x in L["rows"]:
             recs.append({"src": "모델", "date": L["date"], "t": x["t"], "verdict": x["verdict"], "phase": x.get("phase"), "row": x})
             tick.add(x["t"])
@@ -80,10 +82,11 @@ def run(px_dir):
             recs.append({"src": "AI 최종", "date": J["basis_date"], "t": x["t"], "verdict": x["final"]["verdict"], "phase": x.get("phase"), "row": x["final"].get("levels") or {}})
             tick.add(x["t"])
     px = {t: F.load_px(px_dir, t) for t in tick}
+    raw = {t: F.load_px(px_dir, t, raw=True) for t in tick}
     spy = F.load_px(px_dir, "SPY").close
     rows = []
     for r_ in recs:
-        o = outcome(px, spy, r_["t"], r_["date"], r_["row"])
+        o = outcome(px, spy, r_["t"], r_["date"], r_["row"], raw.get(r_["t"]), rec.get((r_["date"], r_["t"])))
         if not o: continue
         rows.append({"src": r_["src"], "date": r_["date"], "t": r_["t"], "verdict": r_["verdict"], "phase": r_["phase"], **o})
     today = dt.date.today()

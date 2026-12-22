@@ -3,10 +3,12 @@ import numpy as np, pandas as pd, talib
 
 GAP = 10  # 같은 신호가 10거래일 안에 반복되면 첫 번째만
 
-def load_csv(path):
+def load_csv(path, raw=False):
+    """배당·분할 조정 봉. raw=True면 분할만 반영된 실제 봉(배당 조정 없음) — 주문선 도달을 볼 때."""
     df = pd.read_csv(path)
     df["date"] = pd.to_datetime(df.ts, unit="s").dt.normalize()
     df = df.drop_duplicates("date").set_index("date").sort_index()
+    if raw: return df[["open", "high", "low", "close", "volume"]].astype(float)
     f = df.adjclose / df.close
     for c in ("open", "high", "low"): df[c] = df[c] * f
     df["close"] = df.adjclose
