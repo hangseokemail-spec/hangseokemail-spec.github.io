@@ -1,0 +1,295 @@
+{
+ "date": "2026-12-22",
+ "made_at": "2026-12-22T22:21+09:00",
+ "docs": [
+  "ta/README.md",
+  "core/regime/README.md",
+  "fund/README.md",
+  "tools/GUIDE.md",
+  "core/pb/README.md",
+  "core/NOW.md",
+  "core/notify/README.md",
+  "core/brief/RUN-front.md",
+  "core/brief/RUN-judge.md",
+  "core/brief/CONTRACT.md",
+  "core/agents/gemchat/README.md",
+  "ta/evo/README.md",
+  "README.md",
+  "core/skills/seoks-hub-register/SKILL.md",
+  "core/ask/README.md",
+  "core/skills/seoks-cli-agents/SKILL.md",
+  "core/regime/evo/README.md",
+  "core/pb/CONTRACT.md",
+  "core/brief/RUN-weekly.md",
+  "core/agents/COMPUTE_NOTICE.md",
+  "workroom/README.md",
+  "core/b/CHANNEL.md",
+  "core/b/skills/grill-me/SKILL.md",
+  "core/b/skills/seoks-character-sheet/SKILL.md",
+  "core/b/skills/seoks-handover/SKILL.md",
+  "core/skills/market-turning-points/SKILL.md",
+  "core/skills/minervini-sepa/SKILL.md",
+  "core/skills/seoa-magazine/SKILL.md",
+  "core/skills/seoks-aws-server/SKILL.md",
+  "core/skills/seoks-compute/SKILL.md",
+  "core/skills/seoks-design/SKILL.md",
+  "core/skills/seoks-dev/SKILL.md",
+  "core/skills/seoks-finance-system-first/SKILL.md",
+  "core/skills/seoks-growth-log/SKILL.md",
+  "core/skills/seoks-hq-contact/SKILL.md",
+  "core/skills/seoks-schedule-attach/SKILL.md",
+  "core/skills/seoks-start/SKILL.md",
+  "core/skills/seoks-storage/SKILL.md",
+  "core/skills/seoks-watch/SKILL.md",
+  "core/skills/seoks-workroom-beat/SKILL.md",
+  "core/b/README.md",
+  "core/skills/seoks-app-upload/SKILL.md",
+  "core/skills/shared-asset-library/SKILL.md",
+  "chart/CLAUDE.md",
+  "core/agents/AGENTS.md",
+  "core/agents/GEMINI.md",
+  "stock/AGENTS.md",
+  "stock/CLAUDE.md",
+  "CLAUDE.md",
+  "core/compute/README.md",
+  "core/models/README.md",
+  "core/travel/README.md",
+  "core/ops/ask/README.md",
+  "core/brief/RUN-digest.md"
+ ],
+ "missing_paths": [
+  {
+   "file": "fund/README.md",
+   "path": "stock/data/fund/US_BASIS.json"
+  },
+  {
+   "file": "tools/GUIDE.md",
+   "path": "wealth/db"
+  },
+  {
+   "file": "core/brief/CONTRACT.md",
+   "path": "core/brief/balance.json"
+  },
+  {
+   "file": "core/brief/CONTRACT.md",
+   "path": "core/brief/rehearsal/ON"
+  },
+  {
+   "file": "core/brief/CONTRACT.md",
+   "path": "core/brief/today.py"
+  },
+  {
+   "file": "core/brief/CONTRACT.md",
+   "path": "core/brief/tools/digest.py"
+  },
+  {
+   "file": "core/brief/CONTRACT.md",
+   "path": "core/brief/wind_lines.json"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/brief/rehearsal/ON"
+  },
+  {
+   "file": "core/b/CHANNEL.md",
+   "path": "core/b/LIMIT.json"
+  },
+  {
+   "file": "core/skills/seoks-aws-server/SKILL.md",
+   "path": "tools/aws-update.sh"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/aggregate.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/api_commit.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/claude_api.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/engine.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/fab.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/features.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/grade.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/intraday.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/live_loop.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/minervini.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/model.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/retrain_sepa.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/sayo.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/sayo_api.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/sepa_test.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/top10.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/top10_hist.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/toss_check.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/turn_stats.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/universe.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/us_session.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/watch_auto.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/weekly_api.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/xref.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/xsig_gate.py"
+  },
+  {
+   "file": "stock/AGENTS.md",
+   "path": "tools/agents/gpt_color_brief.md"
+  },
+  {
+   "file": "stock/CLAUDE.md",
+   "path": "core/auth.js"
+  },
+  {
+   "file": "stock/CLAUDE.md",
+   "path": "core/data.js"
+  },
+  {
+   "file": "stock/CLAUDE.md",
+   "path": "core/holdings.js"
+  },
+  {
+   "file": "stock/CLAUDE.md",
+   "path": "tools/agents/gpt_color_brief.md"
+  }
+ ],
+ "untested": [
+  "ta/carry.py",
+  "ta/engine.py",
+  "ta/stamp.py",
+  "core/wealth/cond_check.py",
+  "core/wealth/trigger_watch.py",
+  "core/pb/board.py"
+ ],
+ "partial": false,
+ "conflicts": [
+  {
+   "file": "core/pb/README.md",
+   "rule": "시험 성적, 후보 비교, 비중을 정한 방법은 화면에 두지 않는다.",
+   "clash": "같은 파일의 '과거로 돌려 본 결과': '사세요'와 '사지 마세요'에는 그 뜻과 이 비율(50.5%)을 늘 함께 적는다(`render.meaning`).",
+   "fix": "'화면의 말'에 '단, 답의 뜻을 알리는 비율 한 줄은 함께 적는다'는 예외를 쓰거나, 비율은 빼고 뜻만 적는다고 한쪽으로 정한다."
+  },
+  {
+   "file": "core/brief/RUN-front.md",
+   "rule": "윤문은 윤문 기자가 맡고, 늦거나 실패하면 제미나이 제안만, 그것도 없으면 원래 원고로 낸다(5-1절).",
+   "clash": "같은 파일 5-2절 4번: '윤문(문장)은 5-1(윤문 기자 + 제미나이, 막히면 뮤즈 → 피클)이 맡고'",
+   "fix": "뮤즈·피클 대체 길을 계속 쓰면 5-1절에 순서와 기한을 적고, 아니면 5-2절에서 '막히면 뮤즈 → 피클'을 지운다."
+  },
+  {
+   "file": "tools/GUIDE.md",
+   "rule": "3절 표에 금융 카드 regime·ta·fund·pb를 12/22 등록했다.",
+   "clash": "같은 파일 맨 위 배치 문단: 금융 = brief … retire 8장뿐이고 '3절 표보다 위 배치가 우선'이라고 적혀 있다.",
+   "fix": "맨 위 금융 목록에 regime·ta·fund·pb를 더하고 장수와 갈래 설명을 지금 `projects.json`에 맞춘다."
+  },
+  {
+   "file": "ta/README.md",
+   "rule": "한 화면 기준은 아이패드 12.9 가로 1366×930이다.",
+   "clash": "core/regime/README.md는 1366×920, fund/README.md는 '1366×1024에서 주소줄을 뺀 크기'로 적었다.",
+   "fix": "공통 기준 높이를 하나로 정해 세 README에 같은 숫자를 적는다."
+  }
+ ],
+ "tidy": [
+  {
+   "file": "tools/GUIDE.md",
+   "what": "4절에 폐간한 질문 탭 설명('질문 탭 `.tight`는 표지 칸 20%', '(폐간) 질문 탭', `many`의 옛 질문 탭 설명)이 남아 있다.",
+   "fix": "질문 탭 문구를 지우고 `many` 설정 설명만 한 줄로 남긴다."
+  },
+  {
+   "file": "tools/GUIDE.md",
+   "what": "4절이 옛 탭 이름 '새로 나온 것'을 지금 이름처럼 쓴다.",
+   "fix": "읽음 표시와 카드 배치 설명의 '새로 나온 것'을 '오늘'로 바꾼다."
+  },
+  {
+   "file": "tools/GUIDE.md",
+   "what": "5절은 ai.js를 껐다고 하면서 잠긴 앱에는 'ai.js가 읽지 않게' `noAI`를 넣으라고 한다.",
+   "fix": "`noAI`가 지금도 쓰이는지 확인해 쓰이면 까닭을 고쳐 적고, 아니면 그 문장을 지운다."
+  },
+  {
+   "file": "core/pb/README.md",
+   "what": "'의견이 갈릴 때'의 '나머지 둘은 막는 일만 한다'가 바로 아래의 '차트만 나쁘면 막지 않는다'와 어긋나게 읽힌다.",
+   "fix": "'시장은 막는 일을 하고, 차트는 ETF만 막으며 회사는 위험을 알리기만 한다'로 고친다."
+  }
+ ],
+ "tests": [
+  {
+   "file": "core/pb/board.py",
+   "test_file": "core/pb/test_board_write.py",
+   "draft": "import os, sys, tempfile\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport board\n\nwith tempfile.TemporaryDirectory() as d:\n    p = os.path.join(d, 'a.txt')\n    board.write(p, 'one')\n    board.write(p, 'two', mode='a')\n    s = open(p, encoding='utf-8').read()\n    assert 'one' in s and 'two' in s\n    assert s.index('one') < s.index('two')\n    board.write(p, 'new')\n    s = open(p, encoding='utf-8').read()\n    assert 'new' in s and 'one' not in s\nprint('ok')\n"
+  },
+  {
+   "file": "ta/engine.py",
+   "test_file": "ta/tests/test_josa.py",
+   "draft": "import os, sys\nsys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))\nimport engine\n\nassert engine.josa('애플', '은', '는').endswith('은')\nassert engine.josa('엔비디아', '은', '는').endswith('는')\nassert engine.josa('애플', '이', '가').endswith('이')\nassert engine.josa('엔비디아', '이', '가').endswith('가')\nprint('ok')\n"
+  }
+ ],
+ "cost": {
+  "calls": 1,
+  "usd": 0.1606
+ }
+}
