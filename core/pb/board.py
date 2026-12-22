@@ -104,7 +104,8 @@ def one(subject, sig, w, now):
             continue
         row[side] = {'a': d['answer'], 'v': x['value'], 's': x['s'], 'p': [[p['points'], p['max']] for p in x['parts']],
                      'line': c['line'], 'why': c['why'][:3], 're': d['recheck'],
-                     'next': [{k: v for k, v in o.items() if v is not None} for o in watch.ahead(sig, d, now)[:4]]}
+                     'next': [{k: v for k, v in o.items() if v is not None} for o in watch.ahead(sig, d, now)[:4]],
+                     'rep': watch.report(sig, d, now)}      # 다음 실적에서 무엇이 나오면 답이 바뀌나
     if 'buy' in row and 'sell' in row:
         row.pop('later', None)
         f, ta = sig['fundamental'], sig['technical']

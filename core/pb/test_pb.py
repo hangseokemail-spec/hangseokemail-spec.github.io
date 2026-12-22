@@ -825,6 +825,8 @@ class Ahead(unittest.TestCase):
         s = self.world(('fundamental', 'entry_avoid', '>', 130), ('fundamental', 'entry_avoid', '>', 120), ('fundamental', 'holder_sell', '>', 400))
         got = self.see(s, entry(s))
         self.assertEqual([x['what'] for x in got], ['종가가 $120.00 위로'])
+        s = self.world(('fundamental', 'entry_avoid', '>', 250), ('fundamental', 'entry_avoid', '>', 260))
+        self.assertEqual(self.see(s, entry(s)), [])         # 너무 멀어 뺀 값이 둘이어도 멈추지 않는다
 
     def test_expired_and_unanswered(self):
         s = self.world(('technical', 'entry_avoid', '<', 98))
@@ -837,6 +839,16 @@ class Ahead(unittest.TestCase):
         s = self.world(('technical', 'entry_avoid', '<', 98))
         s['fundamental']['next_checks'] = [{'date': '2030-02-20', 'what': '실적 발표(어림)'}]
         self.assertEqual([x['by'] for x in self.see(s, entry(s))], [None, '2030-02-20'])
+
+    def test_when_lines_from_the_company_app(self):
+        s = self.world(('fundamental', 'entry_avoid', '>', 150))
+        row = lambda ans, near, when='report', **kw: {'to': 'careful', 'ans': ans, 'id': 'g', 'what': f'{ans} {near}', 'now': '1', 'line': '2', 'gap': '', 'near': near, 'when': when, **kw}  # noqa: E731
+        s['fundamental']['detail'] = {'when': [row('기다리세요', .9, 'price', x=130), row('비쌉니다', 1.5, 'price', x=150), row('일부 줄이세요', 2, 'price', x=180),
+                                               row('기다리세요', 1.2), row('비쌉니다', .4), row('파세요', .1)]}
+        d = entry(s)
+        self.assertEqual([(o['what'], o['then']) for o in self.see(s, d)], [('종가가 $130.00 위로', '"기다리세요"로 바뀝니다'), ('종가가 $150.00 위로', '"사지 마세요"로 바뀝니다')])
+        self.assertEqual([(o['what'], o['to']) for o in watch.report(s, d, NOW)], [('비쌉니다 0.4', 'avoid'), ('기다리세요 1.2', 'wait')])   # 가진 사람의 줄은 섞이지 않는다
+        self.assertEqual([o['to'] for o in watch.report(s, holder(s), NOW)], ['sell'])
 
     def test_shown_right_after_the_answer(self):
         s = self.world(('technical', 'entry_avoid', '<', 98))
