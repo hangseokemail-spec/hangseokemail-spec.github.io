@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import carry          # noqa: E402
 import data as D      # noqa: E402
+import intraday       # noqa: E402
 import rules as R     # noqa: E402
 import score as P     # noqa: E402
 import stage as G     # noqa: E402
@@ -95,8 +96,8 @@ _market = {}
 def market(asof=None):
     """시장 스위치. S&P 500 지수를 쓰고, 긴 지수 자료가 없는 곳에서는 SPY로 센다."""
     if asof not in _market:
-        x = [b for b in (D.bars(t, asof) for t in ('^GSPC', 'SPY')) if b and len(b['close']) >= R.MIN_BARS]
-        _market[asof] = dict(G.market_on(x[0]['close']), date=x[0]['date'][-1]) if x else None
+        x = [(t, b) for t, b in ((t, D.bars(t, asof)) for t in ('^GSPC', 'SPY')) if b and len(b['close']) >= R.MIN_BARS]
+        _market[asof] = dict(G.market_on(x[0][1]['close']), date=x[0][1]['date'][-1], src=x[0][0], s199=sum(x[0][1]['close'][-199:])) if x else None
     return _market[asof]
 
 
@@ -368,6 +369,10 @@ def build(out, tickers):
     with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as f:
         json.dump(dict(version=R.VERSION, score_version=P.VERSION, asof=asof, made=dt.datetime.now(KST).isoformat(timespec='minutes'), members=mem['source'], stats=STATS, proof=RISK['proof'], risk=dict(cuts=cuts, rates=RISK['rates'], base=RISK['base'], low_year=RISK['low_year'], high_year=RISK['high_year'], what=RISK['what'], start=RISK['start'], end=RISK['end'], text='사는 점수나 불빛이 아니라 이 비율로 급락 위험을 말한다'),
                        cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof', 'buy', 'hold', 'tag', 'spark', 'stage', 'trend', 'tdays', 'p', 'back', 'cut', 'peak', 'more', 'risk', 'vol'], market=market(), rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
+    try:
+        intraday.build(out, D.next_sessions(asof, 1))
+    except Exception as e:                        # 장중 재료가 없으면 화면은 종가 그대로 보인다
+        print(f'장중 재료 실패: {e!r}', file=sys.stderr)
     keep_log(asof, idx)
     challengers(out)
     print(f'{len(idx)}종목 저장, {len(bad)}종목 제외, 기준일 {asof}', file=sys.stderr)
