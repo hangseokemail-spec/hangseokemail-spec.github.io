@@ -369,6 +369,8 @@ UNREAD = '할 일 글과 조건을 아직 맞춰 보지 않음'
 def hand_why(x, F):
     """이 장을 협의체가 직접 확인해야 하는 이유(없으면 None) — 조건 하나하나(by_hand)와, 코드가 헷갈릴 수 있는 장의 모양."""
     items, rel, cond = x.get('verify') if isinstance(x.get('verify'), list) else [], _rel_items(x), x.get('cond') or {}
+    if not isinstance(cond, dict):
+        return '화면용 선을 못 읽음'
     line = from_cond(cond, x.get('target'))
     if any(by_hand(v, F) for k in (items, rel, [line] if line else []) for v in leaves(k)):
         return '코드가 두 원천으로 못 가리는 조건'
@@ -390,6 +392,18 @@ READ_KEYS = ('id', 'made', 'confirmed_at', 'account', 'accounts', 'target', 'sid
 def read_sig(x):
     """글과 구조 전체의 지문 — 한 글자·숫자 하나만 바뀌어도 달라져 다시 맞춰 봐야 함."""
     return hashlib.sha256(json.dumps({k: x.get(k) for k in READ_KEYS}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:20]
+
+
+def to_read(trs, F, today):
+    """코드가 낼 수 있는 모양인데 아직 안 읽은 산 장들. 모양이 깨진 장 하나가 회차 전체를 멈추지 않게 장마다 감쌈(12/23 페이블)."""
+    out = []
+    for x in trs:
+        try:
+            if x.get('state') not in ('해제', '만료', '대체됨', '닫음') and isinstance(x.get('verify'), list) and x['verify'] and str(x.get('until') or '9') >= today and hand_why(x, F) == UNREAD:
+                out.append(x)
+        except Exception:  # noqa: BLE001 — 깨진 장은 '트리거잴수없음' 일감이 따로 맡음
+            continue
+    return sorted(out, key=lambda x: str(x.get('id')))
 
 
 def unread(x, F):

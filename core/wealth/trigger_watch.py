@@ -1284,9 +1284,9 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         if not dry and B.queue_alert(L, rec):
             repeat.append(rec['id'])
         x.setdefault('repeated', {})[today] = rec['id']
-    new = sorted(str(x.get('id')) for x in trs if isinstance(x, dict) and x.get('state') not in ('해제', '만료', '대체됨', '닫음') and x.get('verify') and str(x.get('until') or '9') >= today and CC.hand_why(x, F) == CC.UNREAD)
+    new = CC.to_read(trs, F, today)
     if new and not dry:   # 걸어 둔 뒤 미리 맞춰 봄 — 닿은 뒤에 읽으면 늦음
-        B.task_file(hub, 'b', f"wealth-글맞춤-{today}-{B.alert_id('read', ','.join(CC.read_sig(x) for x in trs if isinstance(x, dict) and str(x.get('id')) in new), today)[:6]}", f"""# 자산관리사 — 할 일 글과 조건을 맞춰 볼 트리거 {len(new)}개 ({t:%Y-%m-%d})
+        B.task_file(hub, 'b', f"wealth-글맞춤-{today}-{B.alert_id('read', ','.join(map(CC.read_sig, new)), today)[:6]}", f"""# 자산관리사 — 할 일 글과 조건을 맞춰 볼 트리거 {len(new)}개 ({t:%Y-%m-%d})
 - 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: 즉시 · 실행: B만
 - 할 때: 바로
 - 모델: top

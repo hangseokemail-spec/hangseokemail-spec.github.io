@@ -1396,6 +1396,8 @@ def two_closes():
         y, t_, *_ = play(X, E(T0, 301, 301), live=301.0)
         ok(y['state'] == '대기' and y.get('hand_rel'), f'안 읽은 장은 말없이 닫지도 않음 {y["state"]}')
         ok(play(X, G_(T0, 301, 301), live=301.0)[0]['state'] == '해제', '읽은 장의 풀림은 닫힘')
+        odd = [None, 'x', {'id': 'odd', 'verify': X['verify'], 'cond': 'x', 'state': '대기'}, {'id': 3, 'verify': 'x', 'cond': [], 'until': []}, {'id': 'o2', 'verify': [None, {'type': []}], 'say': 'x'}]
+        ok([z['id'] for z in CC.to_read([*odd, {**X, 'state': '대기'}], E(T0, 281, 281), '2026-12-24')] in (['t-two'], ['o2', 't-two']) and CC.hand_why(odd[2], E(T0, 281, 281)), '깨진 장 하나가 회차를 멈추지 않음')
         with tempfile.TemporaryDirectory() as d_:
             os.makedirs(os.path.join(d_, 'wealth')); json.dump({'triggers': [{**X, 'by': '쓴이', 'state': '대기'}]}, open(os.path.join(d_, 'wealth', 'triggers.json'), 'w'))
             ok(TR.stamp(d_, 't-two', '쓴이') and TR.stamp(d_, 't-two', '') and TR.stamp(d_, 'zz', '다른 자리') and TR.stamp(d_, 't-two', '다른 자리') is None
