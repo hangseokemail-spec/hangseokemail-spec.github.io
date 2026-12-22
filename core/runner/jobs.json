@@ -1297,7 +1297,8 @@
     ],
     "note": "09:25 회차는 06:40 시세가 굳은 뒤"
    }
-  },  {
+  },
+  {
    "name": "evo-daily",
    "lane": "quick",
    "priority": 6,
@@ -1365,7 +1366,6 @@
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    }
   },
-
   {
    "name": "stock-fund",
    "workflow": "stock-fund.yml",
@@ -3315,7 +3315,9 @@
    "mem_mb": 120,
    "mem_src": "추정(표준 라이브러리, 종목 마스터 3개)",
    "note": "12/2 선생님: 18:30에 먼저 받고 20:10에 늦게 올린 운용사까지 다시 받음(같은 날 파일을 덮어씀), 화면 etf-board 18:50·20:45. O-etf-2(11/29 선생님): 폐간한 트래커 화면 대신 일간지 총평용 미국 주식 보유 변화만. 평일 20:10 = 다음 아침 발행일 파일, 03:30은 저녁 판이 없을 때만. 결과는 비공개 원장 snap/etf/us_changes·us_hold(얼리기 keep으로 보존) · 12/2 O-etf-3: 모든 집 그날 PDF(대응표 밖 TIGER·KIWOOM·KoAct는 이름으로), 바로 앞 한국 거래일과만 비교(빠지면 nocmp), 21:40·03:30은 늦은 ETF가 있을 때만(--if-late). 결과 머리 headline·counts·site_probe",
-   "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험"
+   "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험",
+   "est_min": 40,
+   "est_why": "12/22 A 신선도: 12/22 20:17~20:57 40분(시간 초과)·08:32~08:43 11분 — 07:45 칸이 길어지면 08:20 브리프 잠금 창을 덮음. 예상 시간을 제한 시간과 같게 둬 잠금 창 전에 끝날 수 없으면 시작하지 않게(runner.py _window_hold)"
   },
   {
    "name": "etf-us-changes-kick",
@@ -3340,7 +3342,8 @@
    "cmd": [
     "H=$(TZ=Asia/Seoul date +%H); D=$(TZ=Asia/Seoul date +%Y%m%d); [ \"$H\" -lt 16 ] && D=$(TZ=Asia/Seoul date -d yesterday +%Y%m%d); if ls snap/etf/home/HANARO-$D.json >/dev/null 2>&1; then export SITE_LATE_OK=NONE; echo \"HANARO 그날 집 파일 있음 — 홈페이지 전날 표 대신 집 파일\"; fi; A=$(grep '^args:' \"$RUNNER_HUB/core/kick/etf-us-changes.txt\" | tail -1 | cut -d: -f2- | tr -cd 'A-Za-z0-9 _./-'); A1=${A%% / *}; case \"$A\" in *' / '*) A2=${A#* / } ;; *) A2= ;; esac; echo \"1: $A1 / 2: $A2\"; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A1 && { [ -z \"$A2\" ] || python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A2; }"
    ],
-   "timeout_min": 20, "timeout_why": "12/22 금융 프로젝트: 지금 수집은 13분 걸려 8분 한도면 늘 시간 초과(08:15 실패) → 20분",
+   "timeout_min": 20,
+   "timeout_why": "12/22 금융 프로젝트: 지금 수집은 13분 걸려 8분 한도면 늘 시간 초과(08:15 실패) → 20분",
    "nice": 10,
    "commit": {
     "paths": [
@@ -3356,7 +3359,9 @@
    "mem_src": "etf-us-changes와 같음",
    "need_1201": "아니오",
    "note": "O-etf-5(12/3): 손 실행용 — core/kick/etf-us-changes.txt 맨 아래 'args: <us_changes.py 인자>[ / <두 번째 실행 인자>]' 줄로 돈다(예 'args: --date 2026-12-02 --edition 2026-12-03 / --prev-date 2026-12-01 --edition 2026-12-03'). 인자는 영문·숫자·-./_ 만 남김. 끝나면 core/kick/etf-board.txt를 건드려 판을 다시 만든다 · 12/3 04:22 첫 실행은 --prev-date가 66개 전부를 다시 받다 60분 시간 초과(큰 자리를 붙잡아 Paper nd-collect가 04:50→05:25로 밀림) → us_changes 0bf209e로 고칠 ETF만 받게 고치고 시간 한도 8분(아침 창 04:20~08:45에 길게 돌지 않게)",
-   "enabled": true
+   "enabled": true,
+   "est_min": 20,
+   "est_why": "12/22 A 신선도: 12/22 20:17~20:57 40분(시간 초과)·08:32~08:43 11분 — 07:45 칸이 길어지면 08:20 브리프 잠금 창을 덮음. 예상 시간을 제한 시간과 같게 둬 잠금 창 전에 끝날 수 없으면 시작하지 않게(runner.py _window_hold)"
   },
   {
    "name": "etf-kick-stop-1203",
