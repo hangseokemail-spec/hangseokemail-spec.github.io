@@ -16584,7 +16584,8 @@
    "commit": [
     {
      "paths": [
-      "core/seokonomy/week"
+      "core/seokonomy/week",
+      "core/thesis/brain_use.jsonl"
      ],
      "message": "seokonomy-pack: 석코노미 재료 묶음 {kst_date} {kst_hm}(서버)",
      "theirs": true
@@ -16625,7 +16626,8 @@
    "commit": [
     {
      "paths": [
-      "core/seokonomy/week"
+      "core/seokonomy/week",
+      "core/thesis/brain_use.jsonl"
      ],
      "message": "seokonomy-pack-sat: 석코노미 재료 묶음 {kst_date} {kst_hm}(서버)",
      "theirs": true
