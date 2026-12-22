@@ -175,9 +175,10 @@ def _fx(px, day):
     return float(v) if v else 1400.0
 
 
-def late_days(snaps, px, cal):
+def late_days(snaps, px, cal, today=None):
     """그 시장이 열렸는데(core/calendar.json) 들고 있는 종목 봉이 아직 없는 날 → {날짜: [계좌]}. 그날 모아보기 수익률은 잠정 —
-    봉이 오면 다음 회차가 처음부터 다시 계산해 바로잡는다. 휴장은 여기 안 들어감(직전 종가 이월이 맞는 값)."""
+    봉이 오면 다음 회차가 처음부터 다시 계산해 바로잡는다. 휴장은 여기 안 들어감(직전 종가 이월이 맞는 값).
+    today(기준일)를 주면 그날까지만 — 기준일 뒤 날짜가 찍힌 봉 하나에 그 사이 평일이 모두 잠정이 되지 않게(12/22 다1 세 번째)."""
     if not snaps or not isinstance(cal, dict):
         return {}
     out = {}
@@ -186,7 +187,7 @@ def late_days(snaps, px, cal):
     ends = [px.sorted[t][-1] for t in held | set(BENCH) if px.sorted.get(t)]
     if not ends:
         return {}
-    d, end, years = dt.date.fromisoformat(snaps[0][0]), dt.date.fromisoformat(max(ends)), cal.get('years')
+    d, end, years = dt.date.fromisoformat(snaps[0][0]), dt.date.fromisoformat(min(max(ends), str(today)[:10]) if today else max(ends)), cal.get('years')
     while d <= end:
         day = d.isoformat()
         if d.weekday() < 5 and (not years or d.year in years):   # 달력에 없는 해는 휴장을 몰라 판정 안 함
@@ -198,6 +199,22 @@ def late_days(snaps, px, cal):
                         out.setdefault(day, []).append(aid)
                         break
         d += dt.timedelta(days=1)
+    return out
+
+
+def held_since(snaps):
+    """→ {범위: 지금까지 끊기지 않고 이어진 보유(종목이나 현금)가 시작된 장부 날짜} — 범위 = 계좌 id들 + 'all'. 지금 빈 범위는 없음.
+    기간표의 short 판정용(12/22 다1 세 번째): 한 번 비었다가 다시 채운 계좌는 첫 수익률 줄이 옛날이어도 그 사이 이력이 없다."""
+    out = {}
+    for day, snap in snaps:
+        if not snap:   # 못 읽은 장 하나(계좌가 통째로 없음)로 이력이 끊긴 것으로 치지 않는다
+            continue
+        now = set()
+        for aid, a in snap.items():
+            cash = a['cash'].values() if isinstance(a['cash'], dict) else ()
+            if a['rows'] or any(isinstance(x, (int, float)) and x > 0 for x in cash):
+                now |= {aid, 'all'}
+        out = {k: out.get(k, day) for k in now}
     return out
 
 
@@ -265,29 +282,34 @@ def cum_rows(rows):
     return out
 
 
-def period_table(rows, today, us_days=None, late=()):
-    """[(날짜, r)] → {기간: 누적 %} (이력이 기간보다 짧으면 있는 만큼 + short 표시). late = 시세가 덜 온 날 — 그날이 기간에 들면 그 칸에 late(잠정)."""
+def period_table(rows, today, us_days=None, late=(), since=None):
+    """[(날짜, r)] → {기간: 누적 %} (이력이 기간보다 짧으면 있는 만큼 + short 표시). late = 시세가 덜 온 날 — 그날이 기간에 들면 그 칸에 late(잠정).
+    since = 지금 이어진 보유가 시작된 날(held_since) — 첫 줄이 더 옛날이어도 구간 시작에 실제 이력이 있었는지는 이 날로 본다."""
     out = {}
     for key, n in PERIODS:
         short = False
+        d0, d1 = '', '9999'   # 잠정 날을 찾는 날짜 경계 d0 <= 날 <= d1 — 수익률 줄이 없는 날(모든 보유 봉이 빠진 날)도 잡히게(12/22 다1 세 번째)
         if key == 'ytd':
             sel = [(d, r) for d, r in rows if d >= f'{today[:4]}-01-01']
+            d0 = f'{today[:4]}-01-01'
         elif key == 'all' or n is None:
             sel = list(rows)
         elif not us_days:
             sel, short = list(rows)[-n:], len(rows) < n
+            d0 = sel[0][0] if sel else '9999'
         else:
             # 12/22 다1 — 줄 수가 아니라 미국 거래일 날짜로 자른다: 한국만 연 날이 모아보기에 줄로 남아 '1달'이 SPY와 다른 구간이 되던 것.
             # 일간 수익률은 '앞 관측 → 그날'이라 SPY n일과 같은 구간은 (n+1번째 앞 미국 종가, 마지막 미국 종가] — 앞 끝을 d >= us_days[-n]으로 두면
             # 그 직전 한국 단독 거래일이 빠지고, 뒤 끝이 열려 있으면 미국장이 아직 안 끝난 날이 든다(12/22 두 번째)
             lo = us_days[-n - 1] if len(us_days) > n else ''
             sel = [(d, r) for d, r in rows if lo < d <= us_days[-1]]
-            short = not lo or not rows or rows[0][0] > us_days[-n]
+            short = not lo or not rows or max(rows[0][0], str(since or '')) > us_days[-n]
+            d0, d1 = lo + ' ', us_days[-1]   # lo 다음 날부터(lo 자신은 빼고) 마지막 미국 거래일까지
         c = 1.0
         for _, r in sel:
             c *= 1 + r
         out[key] = {'pct': round((c - 1) * 100, 2) if sel else None, 'days': len(sel), 'short': short,
-                    **({'late': True} if any(d in late for d, _ in sel) else {})}
+                    **({'late': True} if any(d0 <= d <= d1 for d in late) else {})}
     return out
 
 
@@ -793,7 +815,7 @@ def run(L, hub, dry=False, fetch=True, today=None):
 
     acc, start = account_returns(snaps, px, fx)
     start = start or start0
-    late = late_days(snaps, px, B.load(os.path.join(hub, 'core', 'calendar.json'), {}))
+    late = late_days(snaps, px, B.load(os.path.join(hub, 'core', 'calendar.json'), {}), today)
     series = {k: v for k, v in acc.items()}
     for b in BENCH:
         series[b] = bench_returns(px, b, start)
@@ -813,7 +835,8 @@ def run(L, hub, dry=False, fetch=True, today=None):
             daily.append({**r, 'scope': scope, **({'late': True} if r['date'] in late and (scope == 'all' or scope in late[r['date']]) else {})})
     daily.sort(key=lambda r: (r['date'], r['scope']))
     late_of = lambda sc: {d for d, ids in late.items() if sc == 'all' or sc in ids}   # noqa: E731  잠정 표시를 기간표·이번 달까지(12/22 두 번째)
-    table = {scope: period_table(rows, today, us_days, late_of(scope)) for scope, rows in series.items()}
+    since = held_since(snaps)
+    table = {scope: period_table(rows, today, us_days, late_of(scope), since.get(scope)) for scope, rows in series.items()}
     me = month_pct(series.get('all') or [], today)
     sp = month_pct(series.get('SPY') or [], today)
     pk = month_pct(series.get('picks') or [], today)

@@ -106,6 +106,37 @@ def test_mixed_currency_and_late():
     assert P.period_table(z, '2027-01-05', U, {'2026-12-24'})['all'].get('late') is True
 
 
+def test_late_cap_and_short_since():
+    """다1 세 번째(아스트라) — 잠정 날은 기준일까지만, 기간표의 잠정은 날짜 경계로(줄 없는 날도), short는 지금 이어진 보유가 시작된 날로."""
+    D = ['2026-12-28', '2026-12-29', '2026-12-30']
+    cal = {'years': [2026, 2027], 'us': {'closed': {'2027-01-01': 'x'}}, 'kr': {'closed': {'2026-12-31': 'x', '2027-01-01': 'x'}}}
+    us = {'rows': {'AAA': 1}, 'cash': {}, 'cur': {'AAA': 'USD'}}
+    kr = {'rows': {'005930': 900}, 'cash': {}, 'cur': {'005930': 'KRW'}}
+    q = P.Px({'AAA': dict(zip(D, [100, 110, 110])), 'SPY': {**dict(zip(D, [1, 1, 1])), '2027-01-08': 1}})   # 기준일 뒤 날짜가 찍힌 봉 하나
+    assert P.late_days([(D[0], {'us': us})], q, cal, D[2]) == {}                       # 전엔 12/31~1/8 평일 6일이 모두 잠정
+    assert sorted(P.late_days([(D[0], {'us': us})], q, cal, '2027-01-05')) == ['2026-12-31', '2027-01-04', '2027-01-05']   # 기준일까지는 그대로 잡음
+    assert len(P.late_days([(D[0], {'us': us})], q, cal)) == 6                         # 기준일을 안 주면 예전대로
+    U = ['2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-04']
+    gap = [(d, 0.0) for d in U if d != '2026-12-29']                                   # 12/29는 보유 봉이 모두 빠져 수익률 줄이 없음
+    t = P.period_table(gap, '2027-01-05', U, {'2026-12-29'})
+    assert t['1w'].get('late') is True and t['all'].get('late') is True and 'late' not in t['ytd'], t   # 전엔 어느 칸에도 표시 없음
+    assert 'late' not in P.period_table(gap, '2027-01-05', U, {'2026-12-24'})['1w']    # 경계일(앞 끝)은 구간 밖
+    assert 'late' not in P.period_table(gap, '2027-01-05', U, {'2027-01-05'})['1w']    # 마지막 미국 거래일 뒤도 구간 밖
+    assert P.period_table(gap, '2027-01-05', None, {'2026-12-29'})['1w'].get('late') is True   # 미국 거래일 목록 없이 줄 수로 자를 때도 날짜로
+    # short: 1월에 줄이 있었지만 비었다가 12/30에 다시 채운 계좌
+    back = [('2026-01-05', 0.0), ('2026-01-06', 0.0), ('2026-12-30', 0.01), ('2026-12-31', 0.0), ('2027-01-04', 0.0)]
+    snaps = [('2026-01-05', {'x': us, 'k': kr}), ('2026-01-07', {'x': {'rows': {}, 'cash': {}, 'cur': {}}, 'k': kr}), ('2026-06-01', {}), ('2026-12-30', {'x': us, 'k': kr})]
+    hs = P.held_since(snaps)
+    assert hs == {'x': '2026-12-30', 'k': '2026-01-05', 'all': '2026-01-05'}, hs     # 못 읽은 장(빈 dict) 하나로는 끊기지 않음
+    assert P.period_table(back, '2027-01-05', U)['1w']['short'] is False              # since 없이는 예전대로(첫 줄 날짜)
+    assert P.period_table(back, '2027-01-05', U, (), hs['x'])['1w'] == {'pct': 1.0, 'days': 3, 'short': True}   # 전엔 short False
+    assert P.held_since([('2026-01-05', {'c': {'rows': {}, 'cash': {'KRW': 100}, 'cur': {}}})]) == {'c': '2026-01-05', 'all': '2026-01-05'}   # 현금만 든 계좌도 이어진 이력
+    # 이어진 원화 계좌는 한국만 쉰 날(12/31)이 구간 첫 미국 거래일이어도 short가 붙지 않는다
+    U2 = U[1:] + ['2027-01-05', '2027-01-06', '2027-01-07']
+    rk = [(d, 0.0) for d in ['2026-12-01'] + U2 if d != '2026-12-31']
+    assert P.period_table(rk, '2027-01-08', U2, (), hs['k'])['1w'] == {'pct': 0.0, 'days': 4, 'short': False}
+
+
 def test_trade_day_after_close():
     us = DAYS
     assert P.trade_day('2026-12-10T18:05+09:00', us) == '2026-12-10'   # 한국 저녁 → 그날 밤 미국장 종가
