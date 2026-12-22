@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T08:17:33+09:00",
+ "updated": "2026-12-23T08:18:13+09:00",
  "letters": {
-  "core/b/inbox/20261222-1305-오퍼스5.6-다3-아스트라답-적용.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T12:58:24+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7CXP9vtjxsRkhT1wH"
-  },
   "core/signal/a-takeover/inbox/20261222-1257-hq-아스트라-가2-질문.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -503,6 +497,13 @@
    "status": "deferred",
    "at": "2026-12-23T08:17:33+09:00",
    "not_before": "2026-12-23T08:20:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-0825-b-디자인연구-I1.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:18:13+09:00",
+   "not_before": "2026-12-23T08:22:00+09:00",
    "note": "일감 '할 때'"
   }
  }
