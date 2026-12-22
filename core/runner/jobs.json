@@ -2136,7 +2136,7 @@
    ],
    "cmd": [
     "D=$(TZ=Asia/Seoul date +%F)",
-    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && [ ! -s \"../data/raw/$D/telegram.json\" ]; then echo \"03:40 텔레그램이 없어 대비로 받음\"; python collect_telegram.py || echo \"텔레그램 실패\"; fi",
+    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && [ ! -s \"../data/raw/$D/telegram.json\" ]; then echo \"03:40 텔레그램이 없어 대비로 받음\"; timeout 300 python collect_telegram.py || echo \"텔레그램 실패\"; fi",
     "python collect_finviz.py || echo \"Finviz 실패\"",
     "python finviz_quotes.py || echo \"종목 수치 실패\"",
     "python collect_earnings.py || echo \"실적 실패\"",
@@ -2149,7 +2149,8 @@
      "data/raw",
      "data/ops/api_log.jsonl"
     ],
-    "message": "수집 {kst_date}"
+    "message": "수집 {kst_date}",
+    "always": true
    },
    "repo": "news-data",
    "cwd": "tools",
@@ -2158,7 +2159,7 @@
    "where": "server",
    "where_why": "텔레그램 세션·Finviz·Gemini·YouTube 키",
    "nice": 15,
-   "note": "O-hq-13(11/29): 텔레그램(nd-telegram 03:40)·유튜브(nd-youtube 04:31)·레딧 Gemini(nd-reddit-gemini 05:30)를 떼어 냄 — 여기는 Finviz·종목·실적·시장·Gemini 뉴스. 텔레그램은 03:40이 실패했을 때만 대비로. 단계마다 실패해도 다음 단계로(워크플로 continue-on-error와 같게). 예비 04:40은 finviz.json이 있으면 건너뜀",
+   "note": "O-hq-13(11/29): 텔레그램(nd-telegram 03:40)·유튜브(nd-youtube 04:31)·레딧 Gemini(nd-reddit-gemini 05:30)를 떼어 냄 — 여기는 Finviz·종목·실적·시장·Gemini 뉴스. 텔레그램은 03:40이 실패했을 때만 대비로. 단계마다 실패해도 다음 단계로(워크플로 continue-on-error와 같게). 예비 04:40은 finviz.json이 있으면 건너뜀 · 12/22 오퍼스 5.6 점검: 대비 텔레그램이 멈추면 25분을 다 써 Finviz·실적·시장까지 못 받던 것(12/20·12/22) — 5분 한도, 받은 것은 실패해도 올림",
    "mem_mb": 150,
    "mem_src": "추정(requests 여러 단계)",
    "settle": {
@@ -3732,6 +3733,33 @@
      "link": "{tmp}/ledger"
     }
    ]
+  },
+  {
+   "name": "a-late",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "7,22,37,52 * * * *"
+   ],
+   "late_ok_min": 12,
+   "log_skip": false,
+   "cmd": [
+    "python3 core/b/a_forward.py net"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/b/inbox"
+    ],
+    "message": "a-takeover 안전망: 늦은 일감 목록 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "가벼움 — 토큰 0",
+   "mem_mb": 25,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "note": "12/22 오퍼스 5.6 점검(바닥 1-3): a-takeover 편지함의 마감 임박·지남 일감(마감 없는 즉시는 3시간)을 목록 한 장으로 core/b/inbox에 → signal-watch가 B 실행기를 깨움. 같은 일감 24시간에 한 번, 하루 4장. 급하지 않은 것·공지는 안 올림(12/20 석스님 '그쪽에서 일괄 처리'). 전엔 B 정기 회차가 late를 불러야만 돌았고 바로 쓴 편지는 안 보였음"
   },
   {
    "name": "mailbox-bridge",
@@ -6599,8 +6627,8 @@
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "where_why": "가벼움(표준 라이브러리) · 서버 풀 자리에 씀",
-   "mem_mb": 80,
-   "mem_src": "추정(표준 라이브러리, 6병렬 — 클라우드 시험 1종목 40년치 수 MB)",
+   "mem_mb": 1020,
+   "mem_src": "실측 최고(runner_log 12/12~22, 12/22 오퍼스 5.6 점검 — 옛 추정이 실제의 1/4 아래)",
    "name": "prices-kr",
    "cron": [
     "40 16 * * 1-5",
@@ -10931,8 +10959,8 @@
    ],
    "where": "server",
    "where_why": "ANTHROPIC_API_KEY(·_B)와 비공개 녹취 정리본(seoks-ledger)이 서버에만",
-   "mem_mb": 60,
-   "mem_src": "추정(표준 라이브러리·스트리밍 응답)",
+   "mem_mb": 330,
+   "mem_src": "실측 최고(runner_log 12/12~22, 12/22 오퍼스 5.6 점검 — 옛 추정이 실제의 1/4 아래)",
    "need_1201": "아니오",
    "note": "O-hq-실적레이더-2판 4번(12/8 계정 B 일감 20261208-1345): core/radar/api_card.py — 녹취 정리본(digest/calls)·당일 보도자료·IR 준비 원고 → 사실 장부 카드(facts·left·bneck·changed·guide·said_vs_done, 사실마다 주인 한 칸, 인용 원문 대조는 코드·틀리면 그 사실만 1회 다시 묻고 그래도 틀리면 비움) → 비공개 seoks-ledger radar/cards_api/<발표일>-<티커>.json. 추출 = roles.json work, left·bneck = judge, 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보, 프롬프트 캐시 — 12/8 O-hq-API이관). 새 콜(발표 14일 안 정리본·당일 보도자료, 입력이 늘면 다시)은 언제든 — 정리본 수집·당일 감시가 올리면 after로 바로(12/18 MU 06:0x 보도자료 → 1차 카드). 메우기 --backfill 4(빈 마디순, AI 인프라 먼저, 회사마다 최근 4분기)는 13~21시·05:40~09:05엔 시작 안 함(코드가 막음), 밤·오전 cron 6번. 레이더 몫 하루 15달러·월 150달러(core/radar/api/runs 합계)를 넘으면 새 카드 시작 안 함 — 비용은 core/tools/ask_usage.py가 'radar|api-card' 줄로 core/ops/ask/에, 마지막 실행 요약 core/radar/api/last_run.json(인용 없음). --new-from 2026-12-15(리허설 전엔 화면에 안 섞이게)·--backfill-from 2026-12-16(리허설 통과 뒤) — 리허설 결과에 따라 날짜만 고침. 다시 돌리려면 kick 파일을 고침 · 12/8 15:19 석스님 API 적극 사용 → 메우기 12/9부터·회당 8곳(하루 약 48곳, 100곳 이틀) · 12/11 20:4x 전략실(석스님 20:33 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트\"): --new-from 2026-12-15 → 2026-12-09 — 새 콜(AVGO·COST·ORCL…)도 리허설을 기다리지 않고 바로 카드로(검사 check.ok 통과분만 화면에). 카드가 생기면 radar-rebuild가 after로 공개 화면·updates·handoff를 다시 그림"
   },
@@ -11605,7 +11633,7 @@
     }
    ],
    "cmd": [
-    "python3 core/runner/agy_webperm.py; rc=$?; if [ $rc = 0 ]; then python3 core/agents/tasks/model_trial.py make --trial 20261212-mt-web --subjects web_research --routing-job web_research --why 'O-hq-agy웹권한 — agy 웹 도구 허용 목록(세션 한정 --settings) 뒤 웹 조사 과목만 다시'; else echo '웹 허용 시험 실패 — web_research는 GPT 주·클로드 API 보조 유지'; fi"
+    "rc=0; python3 core/runner/agy_webperm.py || rc=$?; if [ $rc = 0 ]; then python3 core/agents/tasks/model_trial.py make --trial 20261212-mt-web --subjects web_research --routing-job web_research --why 'O-hq-agy웹권한 — agy 웹 도구 허용 목록(세션 한정 --settings) 뒤 웹 조사 과목만 다시'; else echo '웹 허용 시험 실패 — web_research는 GPT 주·클로드 API 보조 유지'; fi"
    ],
    "timeout_min": 20,
    "nice": 15,
@@ -12041,8 +12069,8 @@
    ],
    "timeout_min": 90,
    "nice": 10,
-   "mem_mb": 80,
-   "mem_src": "추정",
+   "mem_mb": 310,
+   "mem_src": "실측 최고(runner_log 12/12~22, 12/22 오퍼스 5.6 점검 — 옛 추정이 실제의 1/4 아래)",
    "commit": [
     {
      "checkout": "{tmp}/ledger",
@@ -13042,8 +13070,8 @@
     "seokonomy-release"
    ],
    "cmd": [
-    "python3 core/tools/numcheck.py check --app brief-edition --write; [ $? -le 3 ]",
-    "if [ \"$RUNNER_DOW\" = 7 ]; then python3 core/tools/numcheck.py check --app seokonomy --file core/seokonomy/issues/$(TZ=Asia/Seoul date -d yesterday +%F).json --write; [ $? -le 3 ]; fi"
+    "rc=0; python3 core/tools/numcheck.py check --app brief-edition --write || rc=$?; [ $rc -le 3 ]",
+    "if [ \"$RUNNER_DOW\" = 7 ]; then rc=0; python3 core/tools/numcheck.py check --app seokonomy --file core/seokonomy/issues/$(TZ=Asia/Seoul date -d yesterday +%F).json --write || rc=$?; [ $rc -le 3 ]; fi"
    ],
    "timeout_min": 3,
    "commit": {
@@ -13056,7 +13084,7 @@
    "where_why": "시세 풀·장부(서버 /srv/seoks/data)를 읽음 — 키 없음",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리, prices·ledger 읽기)",
-   "note": "수치 자동화 4(12/9 B 실행기): 공개된 브리프(화~토 08:50)·석코노미(일 07:10 — 12/12부터 일요일 발행, 판 키는 전날 토요일) 판의 nums를 공동 풀로 다시 풀어 대조 — 매일 결과 core/ops/numcheck/<날짜>.json(어긋남·출처 없음·풀에 없음 행만). 판을 고치지 않음(발행 전 고리가 '확인 중'을 함). 편지는 발행 전 고리만 씀(되풀이 금지). 토큰 0",
+   "note": "수치 자동화 4(12/9 B 실행기): 공개된 브리프(화~토 08:50)·석코노미(일 07:10 — 12/12부터 일요일 발행, 판 키는 전날 토요일) 판의 nums를 공동 풀로 다시 풀어 대조 — 매일 결과 core/ops/numcheck/<날짜>.json(어긋남·출처 없음·풀에 없음 행만). 판을 고치지 않음(발행 전 고리가 '확인 중'을 함). 편지는 발행 전 고리만 씀(되풀이 금지). 토큰 0 · 12/22 오퍼스 5.6 점검: 실행기의 set -e 때문에 어긋남(2)·판 없음(3)에서 바로 죽어 어긋난 날 기록과 일요일 석코노미 대조가 사라지던 것 — '|| rc=$?'로",
    "need_1201": "아니오",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
@@ -13698,7 +13726,7 @@
    "mem_mb": 900,
    "mem_src": "추정(Claude Code CLI 설치·한 번)",
    "cmd": [
-    ". ./core/tools/claude_cli.sh; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py selftest"
+    ". ./core/tools/claude_cli.sh; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py livetest --push"
    ],
    "note": "12/9 15:17 석스님 '처음인 만큼 잘 처리가 되나 확인하고 보고' — API 실행기 설치·키·비용 장부 한 번 시험(일감 안 건드림). 결과 core/ops/api_exec_selftest.json",
    "enabled": false,
@@ -14036,8 +14064,7 @@
     }
    ],
    "where_why": "비공개 장부 카드와 서버 시세 풀·yf_est 이력 — 코드만(토큰 0)",
-   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-5 선점 채점: 시각 넷(t_sel·t_crowd·t_cons·t_px)·라벨(1·4·8주, 13주 기록만)·판정 넷 → 비공개 L/digest/preempt.jsonl, 공개 숫자 core/brief/preempt_score.json(화면 미사용). imp.json 없는 날(12/1~)은 그날 맥락으로 소급 계산. 12/9 B(D-hq-2026-12-09-6 4번): 이어서 rooms_score.py → core/thesis/rooms_score.json(방별 숫자, 비공개 방 private:<번호>), 지정 방 4주 연속 부진이면 hq 편지 한 장. · Astra 최종 검토 ①②(12/13 B): 판마다 갈래(옛 순서·점수순·구제 뒤·slate 최종·공개 지면·확산순·무작위) 상위 3 카드는 I 순위와 상관없이 채점, 갈래마다 같은 잣대로 arms에 — 비교 표본으로만 든 줄(shadow_only)은 방 성적·학습에서 뺌. 선정 전 3일 확산(t_crowd_before)을 따로 잼.",
-   "own_clone": "watch",
+   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-5 선점 채점: 시각 넷(t_sel·t_crowd·t_cons·t_px)·라벨(1·4·8주, 13주 기록만)·판정 넷 → 비공개 L/digest/preempt.jsonl, 공개 숫자 core/brief/preempt_score.json(화면 미사용). imp.json 없는 날(12/1~)은 그날 맥락으로 소급 계산. 12/9 B(D-hq-2026-12-09-6 4번): 이어서 rooms_score.py → core/thesis/rooms_score.json(방별 숫자, 비공개 방 private:<번호>), 지정 방 4주 연속 부진이면 hq 편지 한 장. · Astra 최종 검토 ①②(12/13 B): 판마다 갈래(옛 순서·점수순·구제 뒤·slate 최종·공개 지면·확산순·무작위) 상위 3 카드는 I 순위와 상관없이 채점, 갈래마다 같은 잣대로 arms에 — 비교 표본으로만 든 줄(shadow_only)은 방 성적·학습에서 뺌. 선정 전 3일 확산(t_crowd_before)을 따로 잼. · 12/22 오퍼스 5.6 점검: own_clone watch를 뺌 — 15~20분 도는 동안 신호선·우편함·작업실이 한 번도 못 돎(12/21 17:08 뒤 네 번). 'cpu 0초 = 잠금 대기' 판단은 시간 초과 때 자식 CPU를 못 세는 측정 오류였음",
    "est_min": 3,
    "est_src": "12/19까지 서버 60~130초 · 클라우드 실측 2초(풀 없이)",
    "clone_why": "12/21 brain-chart: 12/21 01:33·10:49 두 번 cpu 0초로 10분 시간 초과 — 계산 전에 허브 공용 사본 잠금을 기다림(main 줄 긴 작업). cycle-watch처럼 감시용 사본(watch)으로"
@@ -15732,9 +15759,9 @@
    "priority": 0,
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "*/2 * * * *"
+    "*/5 * * * *"
    ],
-   "late_ok_min": 4,
+   "late_ok_min": 8,
    "log_skip": false,
    "cmd": [
     "D=/srv/seoks/state/radar-data/workroom; mkdir -p \"$D\"; chgrp -R seoks-rq \"$D\" 2>/dev/null || true; chmod -R g+rwX \"$D\" 2>/dev/null || true; find \"$D\" -type d -exec chmod g+s {} + 2>/dev/null || true; python3 \"$RUNNER_HUB/core/workroom/build_state.py\" --hub \"$RUNNER_HUB\" --out \"$D/state.json\" --ok-same --detail"
@@ -15746,8 +15773,8 @@
    "mem_mb": 30,
    "mem_src": "추정(JSON 읽기)",
    "need_1201": "아니오",
-   "note": "2026-12-18 AI 작업실(12/18 05:20 편지의 workroom-state를 직접 만듦, 석스님 09:42 \"가능한 애들이 다 휴게실에서 대기\"): 2분마다 core/workroom/build_state.py가 허브 기록(일감 통로·제미나이 채팅·그록봇 판·뮤즈·live/·join/)으로 상태를 만들어 자료 폴더 workroom/state.json에 씀. --detail: 받은 지시 전문·결과 앞부분·석스님 명령까지(12/18 09:4x 석스님 \"다 보이게\") — 잠금 뒤 /api/workroom/state로만 나가고 공개 허브에는 안 씀. 커밋 없음, 토큰 0 · 12/18 17시: 폴더를 그룹 seoks-rq 쓰기로 맞춤(qa_api가 명령·한 줄 보고를 쓸 수 있게 — 실행기가 만든 폴더라 거절되던 것) · 12/20 보고길 점검(API 실행기): 12/18 17:13부터 424번 연달아 실패 — set -e 아래 chgrp -R이 서버 API가 만든 orders/done(다른 사용자 소유)에서 실패해 python까지 못 감. 권한 맞추기 셋에 || true",
-   "starve_min": 10,
+   "note": "2026-12-18 AI 작업실(12/18 05:20 편지의 workroom-state를 직접 만듦, 석스님 09:42 \"가능한 애들이 다 휴게실에서 대기\"): 2분마다 core/workroom/build_state.py가 허브 기록(일감 통로·제미나이 채팅·그록봇 판·뮤즈·live/·join/)으로 상태를 만들어 자료 폴더 workroom/state.json에 씀. --detail: 받은 지시 전문·결과 앞부분·석스님 명령까지(12/18 09:4x 석스님 \"다 보이게\") — 잠금 뒤 /api/workroom/state로만 나가고 공개 허브에는 안 씀. 커밋 없음, 토큰 0 · 12/18 17시: 폴더를 그룹 seoks-rq 쓰기로 맞춤(qa_api가 명령·한 줄 보고를 쓸 수 있게 — 실행기가 만든 폴더라 거절되던 것) · 12/20 보고길 점검(API 실행기): 12/18 17:13부터 424번 연달아 실패 — set -e 아래 chgrp -R이 서버 API가 만든 orders/done(다른 사용자 소유)에서 실패해 python까지 못 감. 권한 맞추기 셋에 || true · 12/22 오퍼스 5.6 점검: 2분 → 5분(사흘 623번·작은 자리 시간의 19%). 되돌리려면 */2·4·10",
+   "starve_min": 20,
    "starve_why": "12/20 API 실행기(a-takeover 서버확인 1): 09:11 || true 수정 뒤 명령은 손으로 돌려 rc=0이지만, 05:50 뒤 한 번도 안 돎 — cron·우선 6이라 작은 자리 차례에서 감시·줄세움·높은 우선 작업에 늘 밀림(*/2라 cron_age_boost도 안 받음). 10분 넘게 못 돌면 한 번 먼저(4초짜리) · 11:55 다시 봄: starve 뒤에도 안 돎 — 진짜 까닭은 허브 사본 잠금(repo-허브@main)을 api-exec·agent-tasks(10~60분)와 같이 쓴 것. 명령은 사본을 안 쓰고 $RUNNER_HUB만 읽으므로 own_clone watch(signal-watch·deploy-watch와 같은 짧은 사본 잠금, 디스크 더 안 듦)",
    "own_clone": "watch",
    "priority_why": "12/21 A 신선도(금융 프로젝트): 2분마다(late_ok 4) 우선 6이라 작은 자리에서 늘 '차례 있음' — 우선 0~5 정시 작업 189개가 cron_aged(late_ok×0.5)까지 45~90분씩 밀리거나 칸을 잃었음(12/21 하루 266번·8154초로 실행기 시간 1위). 0으로 내려 다른 정시 칸이 없을 때 돎(late_ok 4라 밀리면 다음 칸)"
