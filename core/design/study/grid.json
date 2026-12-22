@@ -21,7 +21,9 @@
   "first": "a1-date-ledger",
   "also": [
    "a4-hairline-front",
-   "a5-strike-undo"
+   "a5-strike-undo",
+   "c4-next-stop-map",
+   "c1-room-dots"
   ],
   "never": "줄마다 상자와 그림자를 씌우지 않는다. 한 화면에 들어가는 줄이 절반으로 준다"
  },
@@ -62,7 +64,8 @@
    "a4-specimen-rows",
    "a3-bar-rows",
    "b3-bridge-with-units",
-   "b3-worry-number-meaning"
+   "b3-worry-number-meaning",
+   "c3-door-flip"
   ],
   "never": "후보마다 따로 떨어진 상자에 넣지 않는다. 함께 쓰는 자가 없어 숫자를 하나씩 읽어야 한다"
  },
@@ -93,7 +96,8 @@
   "first": "a5-drag-tray",
   "also": [
    "a5-strike-undo",
-   "a1-date-ledger"
+   "a1-date-ledger",
+   "c4-pick-friend-gate"
   ],
   "never": "되돌릴 수 있는 일에 확인 창을 띄우지 않는다. 누름이 한 번씩 늘어난다"
  },
@@ -134,12 +138,19 @@
  },
  "explore×image": {
   "first": "a4-wide-break",
-  "also": [],
+  "also": [
+   "c2-three-tone",
+   "c2-white-mask",
+   "c2-shadow-cast"
+  ],
   "never": "격자를 두 번 깨거나 빈칸을 채우지 않는다. 깬 것이 보이지 않게 된다"
  },
  "explore×place": {
   "first": "a4-syllable-spine",
-  "also": [],
+  "also": [
+   "c2-white-mask",
+   "c2-depth-ladder"
+  ],
   "never": "갈래 수와 글자 수가 다른데 억지로 맞추지 않는다. 뜻이 비틀린다"
  },
  "read×text": {
@@ -211,7 +222,9 @@
    "a4-sleep-columns",
    "b5-grow-one-map",
    "b5-zoom-wedge",
-   "b3-standing-agenda"
+   "b3-standing-agenda",
+   "c4-gaze-lesson",
+   "c3-kind-jump"
   ],
   "never": "만져야만 결론이 나오게 하지 않는다. 첫 장에 이미 결과 하나가 있어야 한다"
  },
@@ -291,7 +304,11 @@
   "also": [
    "a1-relief-tiles",
    "a4-wide-break",
-   "b4-sheet-object"
+   "b4-sheet-object",
+   "c1-back-to-goal",
+   "c1-letter-prop",
+   "c1-one-face",
+   "c4-title-is-puzzle"
   ],
   "never": "처음 보는 이름을 절반 가리지 않는다. 받침 자리까지만 가린다"
  },
@@ -306,13 +323,19 @@
  "play×one": {
   "first": "a1-device-face",
   "also": [
-   "a5-strike-undo"
+   "a5-strike-undo",
+   "c3-chain-count"
   ],
   "never": "움직이지 않는 손잡이와 단추를 꾸밈으로 그리지 않는다. 눌러 보고 속았다고 느낀다"
  },
  "play×list": {
   "first": "a1-relief-tiles",
-  "also": [],
+  "also": [
+   "c1-room-dots",
+   "c3-merge-pop",
+   "c3-goose-strings",
+   "c1-scatter-props"
+  ],
   "never": "타일에 색을 넣거나 재질을 섞지 않는다. 한 물건으로 보이던 것이 깨진다"
  },
  "play×range": {
@@ -323,7 +346,11 @@
  "play×process": {
   "first": "a5-moon-words",
   "also": [
-   "a5-daylight-ruler"
+   "a5-daylight-ruler",
+   "c4-mouth-lanes",
+   "c3-kind-jump",
+   "c2-iso-faces",
+   "c4-gaze-lesson"
   ],
   "never": "끄는 동안 따라오는 움직임에 시간을 넣지 않는다. 손보다 늦으면 고장처럼 느낀다"
  },
@@ -394,7 +421,9 @@
  },
  "teach×compare": {
   "first": "b5-same-ruler",
-  "also": [],
+  "also": [
+   "c2-gray-lens"
+  ],
   "never": "장마다 축을 자동으로 맞추지 않는다. 크기 차이가 사라진다"
  },
  "teach×part": {
@@ -414,5 +443,69 @@
   "first": "b5-try-first",
   "also": [],
   "never": "혼자 읽는 자료에는 쓰지 않는다. 시킬 사람이 없다"
+ },
+ "stage×process": {
+  "first": "c4-title-is-puzzle",
+  "also": [
+   "c1-back-to-goal"
+  ],
+  "never": "놀기 전에 설명 창 여러 장. 오목은 돌을 놓기까지 다섯 번 눌러야 했다(omok-p3-b)"
+ },
+ "play×image": {
+  "first": "c2-shadow-cast",
+  "also": [
+   "c2-white-mask",
+   "c2-three-tone",
+   "c3-forge-hitstop"
+  ],
+  "never": "윤곽이 같은 몸을 색만 바꿔 다른 인물로 내기. 61px로 줄이면 가려지지 않는다"
+ },
+ "play×place": {
+  "first": "c2-depth-ladder",
+  "also": [
+   "c2-iso-faces",
+   "c3-kind-jump",
+   "c2-white-mask"
+  ],
+  "never": "주인공 바로 뒤에 명도 차 30 아래인 층. 시안에서 L26 층 앞의 L13 아이가 묻혔다"
+ },
+ "play×compare": {
+  "first": "c3-door-flip",
+  "also": [
+   "c2-gray-lens",
+   "c4-mouth-lanes"
+  ],
+  "never": "빨강과 초록을 같은 명도로 두고 색만으로 맞고 틀림을 알리기. 흑백으로 바꾸면 둘 다 #9c9c9c였다"
+ },
+ "play×rank": {
+  "first": "c3-merge-pop",
+  "also": [],
+  "never": "희귀도와 뽑기 확률로 단계를 나누기. 아이들이 하는 게임이다"
+ },
+ "play×relation": {
+  "first": "c4-gaze-lesson",
+  "also": [],
+  "never": "실제 대국에서 켜 두기. 돌이 답을 알려 주는 꼴이 된다"
+ },
+ "play×part": {
+  "first": "c4-tile-loader",
+  "also": [],
+  "never": "1초 안에 열리는 화면을 일부러 늦추기"
+ },
+ "explore×list": {
+  "first": "c1-scatter-props",
+  "also": [
+   "c1-room-dots",
+   "c3-goose-strings",
+   "c4-tile-loader"
+  ],
+  "never": "물건을 서른 개 넘게 뿌리거나 줄 맞춰 놓기. 무늬로 보인다"
+ },
+ "glance×process": {
+  "first": "c4-next-stop-map",
+  "also": [
+   "c4-tile-loader"
+  ],
+  "never": "갈 수 없는 곳을 회색 자물쇠로 가득 그리기. 다음 한 곳만 두 배 크기로"
  }
 }

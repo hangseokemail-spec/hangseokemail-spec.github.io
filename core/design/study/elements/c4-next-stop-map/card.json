@@ -18,7 +18,8 @@
  ],
  "con": [
   "process",
-  "list"
+  "list",
+  "place"
  ],
  "avoid": "아무 단계나 골라 하는 놀이. 역이 열둘을 넘으면 노선을 나눈다.",
  "values": {
