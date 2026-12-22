@@ -160,9 +160,9 @@ def from_cond(c, target):
             sub = [from_cond(x, target) for x in c['conds']]
             return None if not sub or None in sub else {'type': 'all', 'of': sub}
         if str(k) in ('fg', 'a50', 'margin_dd', 'vix'):
-            op = c.get('op') or {'price_above': '>=', 'price_below': '<='}[ty]   # 방향이 없거나 다른 종류(이동평균 등)면 못 읽는 것
             if ty in ('ma_gap', 'from_high', 'eps_cut', 'price_range'):
                 return None
+            op = c.get('op') or {'price_above': '>=', 'price_below': '<='}[ty]   # 방향이 없으면 못 읽는 것
             return {'type': 'close', 'ticker': '^VIX', 'op': op, 'value': c['value']} if k == 'vix' else {'type': 'ind', 'series': k, 'op': op, 'value': c['value']}
         if ty == 'price_above':
             return {'type': 'close', 'ticker': k, 'op': '>=', 'value': c['value']}
@@ -354,7 +354,8 @@ def by_hand(v, F):
     코드가 직접 정하는 것은 미국 종목·ETF·^VIX의 확정 종가를 정한 가격과 견주는 것(두 원천 같은 답)과 보유 확인, 발표 확인, 발표 기관이 하나뿐인 지표, 대세뿐."""
     ty, k = v.get('type'), str(v.get('ticker') or '')
     if ty == 'close':
-        return (F.get('market') or {}).get(k, 'us') != 'us' or k.startswith('^') and k != '^VIX'
+        us = 'us' if re.fullmatch(r'\^VIX|[A-Z]{1,5}(?:[.-][A-Z])?', k) else None   # 시장을 못 읽었으면 미국 기호 모양만 미국으로(국내 코드가 섞이지 않게)
+        return (F.get('market') or {}).get(k, us) != 'us' or k.startswith('^') and k != '^VIX'
     return ty not in ('any', 'all', 'held', 'not_held', 'released', 'stance', 'ind') or ty == 'ind' and v.get('series') == 'a50'
 
 

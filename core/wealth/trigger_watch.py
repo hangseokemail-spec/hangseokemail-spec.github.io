@@ -1159,6 +1159,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             rec['sigs'] = {tid: CC.act_sig(x)}
             rec['verified'] = {'at': v['at'], 'rows': x['checks']}
             x.pop('fire_group', None)
+            x.pop('check_why', None)   # '확인 필요'였다가 울린 장에 옛 이유가 남지 않게
             x['fire_sig'], x['fired_ts'] = CC.act_sig(x), t.isoformat(timespec='seconds')
             x['verified'], x['fire_id'], x['hold_sig'] = v['at'], rid, hold_sig(F, x)
             x['stage'], x['say_now'] = st2, say_of(x, ms, st2, d2)   # 글의 숫자는 단계를 정한 그 값으로(확정 종가·지금 값이 섞이지 않게)

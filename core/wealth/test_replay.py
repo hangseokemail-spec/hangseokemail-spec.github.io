@@ -1396,6 +1396,7 @@ def two_closes():
         for a_, b_, name in ((284.9, 285.1, '둘째만 안 닿음'), (285.1, 284.9, '첫째만 안 닿음')):
             y, s, *_ = play(X, E(m + '08:50', a_, b_), live=286.0)
             ok(y['state'] == AG.NEED and '줄이자' not in s and '아직 사고팔지 마세요' in s, f'{name}: 매매 글은 아니어도 조용하지 않음 {y["state"]} {s}')
+        ok(CC.by_hand({'type': 'close', 'ticker': '069500', 'op': '<', 'value': 1}, {'market': {}}) and not CC.by_hand({'type': 'close', 'ticker': 'AAA', 'op': '<', 'value': 1}, {'market': {}}), '시장을 못 읽은 국내 코드는 협의체로')
         f = E(m + '08:50', 281, 281); f['market']['KRW1'] = 'kr'
         ok([CC.by_hand({'type': 'close', 'ticker': k}, f) for k in ('BBB', '^VIX', '^GSPC', 'KRW1')] == [False, False, True, True], '코드가 정하는 종가는 미국 종목과 ^VIX뿐')
         y, s, *_ = play(X, E(m + '08:50', 281, 281), live=281.0)
