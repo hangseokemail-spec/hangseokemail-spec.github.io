@@ -21,6 +21,7 @@ nav{display:flex;gap:4px}nav a{display:flex;align-items:center;justify-content:c
 .find input{width:100%;height:44px;border:1.5px solid transparent;border-radius:99px;background:var(--soft);padding:0 18px;font-size:16px}
 #hits{position:absolute;z-index:9;inset:48px 0 auto;background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;max-height:60vh;overflow:auto;box-shadow:0 12px 32px #0003}#hits:empty{display:none}
 #hits button{display:flex;width:100%;justify-content:space-between;gap:12px;align-items:center;min-height:46px;padding:6px 14px;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left}#hits button[aria-selected=true],#hits button:hover{background:var(--soft)}
+.nm .nowq{font-size:16px;margin:2px 0 0;font-variant-numeric:tabular-nums}.nm .nowq b,.nm .nowq span{display:inline;font-size:inherit}.nm .nowq b{font-weight:800}.nm .nowq span{white-space:nowrap;margin-left:4px}
 footer{padding:5px var(--px) 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 맨 위 붙박이 띠: iOS 26은 맨 위에 그런 막대가 없으면 홈 화면 앱의 위쪽을 흐리게 덮는다(12/22) */
 .edge{position:fixed;inset:0 0 auto;height:12px;background:var(--bg);pointer-events:none}
@@ -111,6 +112,7 @@ body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1
 <main id="main"><div class="pane solo"><p>자료를 불러오는 중입니다.</p></div></main>
 <footer class="s" id="foot">SEC 공시와 어닝콜만 씁니다.</footer>
 <script src="textfit.js?v=84f20236d6" data-skip="#hits,.nums,header,footer,h1,h2,h3,.pl,.parts,.rk"></script>
+<script src="/core/ui/livequote.js?v=1"></script>
 <script src="band.js?v=490aefa594"></script>
-<script src="app.js?v=47b5dae7d3"></script>
+<script src="app.js?v=f38614fc9a"></script>
 </body></html>
