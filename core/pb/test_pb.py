@@ -1,0 +1,690 @@
+#!/usr/bin/env python3
+"""python3 core/pb/test_pb.py  (망과 모델 없이 돈다)"""
+import copy
+import datetime as dt
+import itertools
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import contract  # noqa: E402
+import council  # noqa: E402
+import pb as core  # noqa: E402
+import policy  # noqa: E402
+import render  # noqa: E402
+import resolve  # noqa: E402
+import score  # noqa: E402
+import telegram  # noqa: E402
+
+NOW = dt.datetime(2030, 1, 8, 9, 0, tzinfo=core.KST)
+STOCK = {'type': 'stock', 'ticker': 'TEST', 'name': '예시전자'}
+CFG = {'cwd': '.', 'engines': {}, 'engine_timeout': 20, 'seat_timeout': 2, 'chair_timeout': 2, 'daily_limit': 40}
+
+
+def example(name):
+    with open(os.path.join(HERE, 'examples', name + '.json'), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def sig(name, entry='buy', holder='hold', p=.62, base=.5, n=300, kind='backtest', **kw):
+    s = example(name)
+    s['verdict'].update(entry=entry, holder=holder)
+    s['confidence'] = {'p': p, 'kind': kind, 'basis': '시험', 'n': n, 'base_rate': base}
+    s.update(kw)
+    assert not contract.check(s), contract.check(s)
+    return s
+
+
+def trio(f='buy', m='buy', t='buy', kind='entry'):
+    k = 'entry' if kind == 'entry' else 'holder'
+    rest = {'entry': {'holder': 'hold'}, 'holder': {'entry': 'wait'}}[k]
+    return {n: sig(n, **{k: v}, **rest) for n, v in (('fundamental', f), ('macro', m), ('technical', t))}
+
+
+def entry(s, **kw):
+    return policy.decide(s, 'entry', NOW, **kw)
+
+
+def holder(s, **kw):
+    return policy.decide(s, 'holder', NOW, **kw)
+
+
+def setUpModule():
+    policy.CHART_BLOCKS = True      # 막는 쪽의 규칙을 시험한다. 지금 쓰는 쪽은 ChartOnlyWarns에서 본다
+
+
+class ChartOnlyWarns(unittest.TestCase):
+    def setUp(self):
+        policy.CHART_BLOCKS = False
+
+    def tearDown(self):
+        policy.CHART_BLOCKS = True
+
+    def test_entry(self):
+        for combo in itertools.product(contract.ENTRY, repeat=3):
+            f, m, t = combo
+            d = entry(trio(*combo))
+            want = 'avoid' if f == 'avoid' else 'wait' if f == 'wait' or m == 'avoid' else 'buy'
+            self.assertEqual((d['answer'], d['shut']), (want, ['macro'] if want == 'wait' and f == 'buy' else d['shut']), combo)
+            if want == 'buy' and t != 'buy':
+                self.assertIn('더 빠질 수 있지만', d['why'])
+
+    def test_etf_is_still_blocked(self):
+        self.assertEqual(entry({**trio(t='avoid'), 'fundamental': None}, subject_type='etf')['answer'], 'wait')
+
+    def test_holder(self):
+        for f, m, t, want in (('hold', 'hold', 'sell', 'hold'), ('hold', 'trim', 'hold', 'trim'), ('hold', 'trim', 'sell', 'trim'), ('sell', 'hold', 'hold', 'sell')):
+            self.assertEqual(holder(trio(f, m, t, 'holder'))['answer'], want, (f, m, t))
+
+    def test_unpriced_risk_is_always_shown(self):
+        s = trio()
+        s['fundamental']['counter'].insert(0, {'text': '계산에 넣지 않은 위험: 대표가 물러납니다.', 'value': None, 'unit': None, 'source': '어닝콜', 'as_of': '2030-01-02'})
+        d = entry(s)
+        c = {**council.fallback(STOCK, s, d), 'doubt': '다른 까닭'}
+        self.assertIn('⚠️ 계산에 넣지 않은 위험: 대표가', render.answer(STOCK, s, d, c))
+
+
+class Contract(unittest.TestCase):
+    def test_examples(self):
+        for n in contract.ENGINES:
+            self.assertEqual(contract.check(example(n)), [])
+
+    def test_rejects(self):
+        def bad(fn):
+            s = example('technical')
+            fn(s)
+            return contract.check(s)
+        self.assertTrue(bad(lambda s: s.update(data_as_of='2030-01-08T06:00:00')))            # 시간대 없음
+        self.assertTrue(bad(lambda s: s['confidence'].update(base_rate=None)))
+        self.assertTrue(bad(lambda s: s.update(counter=[])))
+        self.assertTrue(bad(lambda s: s.update(triggers=[], next_checks=[])))                  # 끝이 없는 기다림
+        self.assertTrue(bad(lambda s: s['triggers'][0].update(value='높음')))
+        self.assertTrue(bad(lambda s: s['confidence'].update(p=float('nan'))))
+        for junk in (None, [], 'x', {}, {'verdict': 3, 'subject': 1, 'confidence': [], 'triggers': 5}):
+            self.assertTrue(contract.check(junk))
+
+
+class Entry(unittest.TestCase):
+    def test_all_open(self):
+        d = entry(trio())
+        self.assertEqual((d['answer'], d['level'], d['split']), ('buy', '보통', []))
+
+    def test_not_an_average(self):
+        """둘이 사라고 해도 회사가 아니면 사지 않는다."""
+        self.assertEqual(entry(trio(f='avoid'))['answer'], 'avoid')
+
+    def test_gates(self):
+        for f, m, t, want, lead in (('buy', 'avoid', 'buy', 'wait', 'macro'), ('buy', 'avoid', 'wait', 'wait', 'macro'),
+                                    ('buy', 'buy', 'wait', 'wait', 'technical'), ('buy', 'buy', 'avoid', 'wait', 'technical'),
+                                    ('wait', 'buy', 'buy', 'wait', 'fundamental')):
+            d = entry(trio(f, m, t))
+            self.assertEqual((d['answer'], d['lead']), (want, lead), (f, m, t))
+            self.assertTrue(d['split'])
+
+    def test_buy_only_when_every_gate_open(self):
+        for combo in itertools.product(contract.ENTRY, repeat=3):
+            f, m, t = combo
+            self.assertEqual(entry(trio(*combo))['answer'] == 'buy', f == t == 'buy' and m != 'avoid')
+
+    def test_light_market_warning_does_not_block(self):
+        d = entry(trio(m='wait'))
+        self.assertEqual((d['answer'], d['split']), ('buy', ['macro']))
+        self.assertIn('싸지지 않아', d['why'])
+
+    def test_wait_has_date(self):
+        for combo in itertools.product(contract.ENTRY, repeat=3):
+            d = entry(trio(*combo))
+            if d['answer'] == 'wait':
+                self.assertGreater(d['recheck'], NOW.date().isoformat())
+
+    def test_two_closed_gates_need_both(self):
+        s = {n: example(n) for n in contract.ENGINES}
+        s['macro']['verdict']['entry'] = 'avoid'                         # 매크로는 사지 말라, 기술적은 기다리라고 함
+        d = entry(s)
+        self.assertEqual(set(d['shut']), {'macro', 'technical'})
+        self.assertEqual({c['engine'] for c in d['conditions']}, {'macro', 'technical'})
+        self.assertEqual(d['recheck'], '2030-01-15')                     # 둘 가운데 이른 날
+        self.assertIn('모두 확인돼야', render.answer(STOCK, s, d, council.fallback(STOCK, s, d)))
+
+    def test_holder_sees_every_exit(self):
+        d = holder({n: example(n) for n in contract.ENGINES})
+        self.assertEqual({c['id'] for c in d['conditions']}, {'t2', 'f1'})
+
+    def test_weak_signal_is_said_out_loud(self):
+        s = trio()
+        s['technical'] = sig('technical', p=.55, base=.54)
+        d = entry(s)
+        # 문턱 숫자를 아직 시험하지 않아 막지는 않고, 약하다는 사실을 함께 말한다
+        self.assertEqual((d['answer'], d['level'], d['weak']), ('buy', '낮음', ['technical']))
+        self.assertIn('뚜렷이 낫지 않았습니다', render.answer(STOCK, s, d, council.fallback(STOCK, s, d)))
+
+    def test_market_only_has_to_permit(self):
+        # 오르는 장의 확률이 평소와 비슷해도(실제 매크로 앱: 68% 대 66%) 회사와 차트가 맞으면 산다
+        s = trio()
+        s['macro'] = sig('macro', p=.68, base=.66, n=30, kind='estimate')
+        d = entry(s)
+        self.assertEqual((d['answer'], d['engines']['macro']['weak']), ('buy', True))
+
+    def test_estimate_uses_its_base_rate(self):
+        # 더 싸질 확률 49%는 절반이 안 되지만 평소 33%보다 높으므로 약한 신호가 아니다
+        s = trio()
+        s['macro'] = sig('macro', 'wait', p=.49, base=.33, n=30, kind='estimate')
+        d = entry(s)
+        self.assertFalse(d['engines']['macro']['weak'])
+
+    def test_trim_is_followed(self):
+        s = trio('hold', 'trim', 'hold', 'holder')
+        self.assertEqual((holder(s)['answer'], holder(s)['lead']), ('trim', 'macro'))
+        self.assertEqual(holder(trio('hold', 'hold', 'trim', 'holder'))['answer'], 'trim')
+        self.assertEqual(holder(trio('hold', 'trim', 'sell', 'holder'))['answer'], 'sell')
+
+    def test_small_sample_shrinks(self):
+        self.assertLess(policy.strength(sig('technical', n=5)), policy.strength(sig('technical', n=500)))
+
+    def test_old_data_never_acts(self):
+        for n in contract.ENGINES:
+            for how in ({'valid_until': '2030-01-08T08:00:00+09:00'}, {'inputs': [{'name': 'x', 'as_of': '2030-01-02', 'stale': True}]}):
+                s = trio()
+                s[n] = sig(n, **how)
+                d = entry(s)
+                self.assertEqual((d['answer'], d['withheld']), ('unknown', 'buy'))
+
+    def test_missing(self):
+        for n in contract.ENGINES:
+            self.assertEqual(entry({**trio(), n: None})['answer'], 'unknown')
+        self.assertEqual(entry({**trio(f='avoid'), 'macro': None})['answer'], 'avoid')
+
+    def test_etf_without_fundamental(self):
+        d = entry({**trio(), 'fundamental': None}, subject_type='etf')
+        self.assertEqual((d['answer'], d['level']), ('buy', '보통'))
+
+    def test_partial_blocks_unless_harmless(self):
+        s = trio()
+        s['fundamental'] = sig('fundamental', status='partial', reason='현금흐름표가 빠졌습니다')
+        self.assertEqual((entry(s)['answer'], entry(s)['withheld']), ('unknown', 'buy'))
+        s['fundamental']['critical_missing'] = False
+        self.assertEqual((entry(s)['answer'], entry(s)['level']), ('buy', '낮음'))
+
+    def test_waits_for_earnings(self):
+        s = trio()
+        s['fundamental']['next_checks'] = [{'date': '2030-01-10', 'what': '분기 실적 발표'}]
+        d = entry(s)
+        self.assertEqual((d['answer'], d['recheck']), ('wait', '2030-01-10'))
+        s['fundamental']['next_checks'][0]['date'] = '2030-01-20'
+        self.assertEqual(entry(s)['answer'], 'buy')
+
+    def test_bond_is_not_blocked_by_stock_market(self):
+        for m in (trio(m='avoid')['macro'], None):
+            d = entry({'technical': trio()['technical'], 'macro': m, 'fundamental': None}, subject_type='etf', stock_market=False)
+            self.assertEqual((d['answer'], d['used']), ('buy', ['technical']))
+
+    def test_fallback_line_never_contradicts(self):
+        """기다리라면서 첫 줄에 사도 된다는 앱의 문장이 붙지 않는다."""
+        for kind, picks in (('entry', contract.ENTRY), ('holder', contract.HOLDER)):
+            for combo in itertools.product(picks, repeat=3):
+                s = trio(*combo, kind)
+                d = policy.decide(s, kind, NOW)
+                line = council.fallback(STOCK, s, d)['line']
+                for n in contract.ENGINES:
+                    if s[n]['verdict'][kind] != d['answer']:
+                        self.assertNotEqual(line, s[n]['verdict']['line'], (kind, combo))
+
+    def test_broken_signal_is_missing(self):
+        s = trio()
+        s['macro'] = {'schema': 'x'}
+        self.assertEqual(entry(s)['answer'], 'unknown')
+
+
+class Holder(unittest.TestCase):
+    def test_rules(self):
+        for f, m, t, want in (('hold', 'hold', 'hold', 'hold'), ('sell', 'hold', 'hold', 'sell'), ('trim', 'hold', 'hold', 'trim'),
+                              ('hold', 'hold', 'sell', 'trim'), ('hold', 'sell', 'sell', 'sell'), ('hold', 'sell', 'hold', 'trim')):
+            self.assertEqual(holder(trio(f, m, t, 'holder'))['answer'], want, (f, m, t))
+
+    def test_old_sell_is_withheld(self):
+        s = trio('sell', 'hold', 'hold', 'holder')
+        s['fundamental'] = sig('fundamental', 'wait', 'sell', valid_until='2030-01-08T08:00:00+09:00')
+        self.assertEqual(holder(s)['answer'], 'unknown')
+
+    def test_two_weak_sells_do_not_sell(self):
+        s = trio('hold', 'sell', 'sell', 'holder')
+        for n in ('macro', 'technical'):
+            s[n] = sig(n, 'wait', 'sell', p=.49, base=.52, n=100)
+        self.assertEqual(holder(s)['answer'], 'hold')
+        s['technical'] = sig('technical', 'wait', 'sell')
+        self.assertEqual(holder(s)['answer'], 'trim')
+
+    def test_sell_needs_both_fresh(self):
+        for n in ('macro', 'technical'):
+            s = trio('hold', 'sell', 'sell', 'holder')
+            s[n] = sig(n, 'wait', 'sell', valid_until='2030-01-08T08:00:00+09:00')
+            self.assertEqual((holder(s)['answer'], holder(s)['withheld']), ('unknown', 'sell'), n)
+
+    def test_hold_needs_fresh_data(self):
+        s = trio('hold', 'hold', 'hold', 'holder')
+        s['technical'] = sig('technical', 'wait', 'hold', valid_until='2030-01-08T08:00:00+09:00')
+        self.assertEqual(holder(s)['answer'], 'unknown')
+
+    def test_short_swing_does_not_sell_all(self):
+        s = trio('hold', 'sell', 'sell', 'holder')
+        s['fundamental']['horizon_days'], s['technical']['horizon_days'] = [180, 365], [3, 5]
+        self.assertEqual(holder(s)['answer'], 'trim')
+
+    def test_missing_fundamental_is_not_hold(self):
+        self.assertEqual(holder({**trio('hold', 'hold', 'hold', 'holder'), 'fundamental': None})['answer'], 'unknown')
+
+
+class Resolve(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.uni = resolve.Universe.load()
+
+    def tickers(self, text):
+        return self.uni.find(text)
+
+    def test_find(self):
+        for text, want in (('엔비디아 지금 사 말아?', ['NVDA']), ('TSLA 들고 있는데 팔까', ['TSLA']), ('nvda 살까?', ['NVDA']),
+                           ('애플이랑 메타 중에 뭐 사?', ['AAPL', 'META']), ('AI 관련주 사도 돼?', []), ('$AI 살까', ['AI']),
+                           ('삼성전자는 지금 사도 돼?', ['005930.KS']), ('PER 높은데 사도 돼?', []), ('005930 살까', ['005930.KS']),
+                           ('하이닉스 팔까', ['000660.KS']), ('구글 어때', ['GOOGL']), ('슈드 더 살까', ['SCHD']), ('시장 지금 어때', []),
+                           ('코카콜라 살까', ['KO']), ('카카오 팔까?', ['035720.KS']), ('SOXL 사 말아', ['SOXL']), ('KODEX 200 살까', ['069500.KS'])):
+            self.assertEqual(self.tickers(text), want, text)
+
+    def test_etf(self):
+        self.assertEqual(self.uni.subject('SCHD'), {**self.uni.subject('SCHD'), 'type': 'etf'})
+        self.assertNotIn('stock_market', self.uni.subject('SCHD'))
+        for t in ('TLT', 'GLD', '114800.KS'):
+            self.assertIs(self.uni.subject(t).get('stock_market'), False, t)
+        self.assertEqual(self.uni.subject('NVDA'), {'type': 'stock', 'ticker': 'NVDA', 'name': '엔비디아'})
+
+    def test_kinds(self):
+        self.assertEqual(resolve.kinds('엔비디아 사 말아?'), ['entry'])
+        self.assertEqual(resolve.kinds('테슬라 들고 있는데 팔까'), ['holder'])
+        self.assertEqual(resolve.kinds('엔비디아 어때?'), ['entry', 'holder'])
+
+    def test_only(self):
+        for text, one, kind in (('엔비디아 차트만 봐줘', 'technical', 'stock'), ('애플 펀더멘털 어때?', 'fundamental', 'stock'),
+                                ('매크로만 알려줘', 'macro', 'market'), ('지금 데드캣이야?', 'macro', 'market'), ('엔비디아 사 말아?', None, 'stock'),
+                                ('엔비디아 차트랑 실적 다 보고 사 말아?', None, 'stock')):
+            q = resolve.parse(text, self.uni)
+            self.assertEqual((q['only'], q['subjects'][0]['type']), (one, kind), text)
+        self.assertEqual(resolve.parse('차트 좀 봐줘', self.uni)['subjects'], [])
+
+    def test_market(self):
+        self.assertEqual(resolve.parse('지금 시장 들어가도 돼?', self.uni)['subjects'][0]['type'], 'market')
+        self.assertEqual(resolve.parse('안녕', self.uni)['subjects'], [])
+
+
+def fake(pick=None, line='지금은 기다리는 편이 낫습니다.', **over):
+    def ask(who, system, user, timeout):
+        if who in over:
+            if isinstance(over[who], Exception):
+                raise over[who]
+            return over[who]
+        if who in council.SEATS:
+            return {'pick': pick, 'why': '까닭', 'objection': '반론', 'bad_evidence': []}
+        return {'pick': pick, 'line': line, 'why': ['시장 확인이 먼저입니다.'], 'doubt': '반등이 더 이어질 수 있습니다.'}
+    return ask
+
+
+class Council(unittest.TestCase):
+    def setUp(self):
+        self.s = {n: example(n) for n in contract.ENGINES}
+        self.d = entry(self.s)
+
+    def hold(self, ask):
+        return council.hold(STOCK, self.s, self.d, ask, CFG)
+
+    def test_ok(self):
+        r = self.hold(fake('wait'))
+        self.assertEqual((r['pick'], len(r['seats'])), ('wait', 2))
+        self.assertEqual(r['by'], 'chair_top')   # 세 앱이 갈렸으므로
+
+    def test_other_opinion_is_shown_but_does_not_decide(self):
+        r = self.hold(fake('buy'))
+        self.assertEqual((r['pick'], r['opinion'], r['by']), ('wait', 'buy', 'chair_top'))
+        self.assertIn('다르게 봅니다: 사세요', render.answer(STOCK, self.s, self.d, r))
+        self.assertEqual(self.hold(fake('hold'))['by'], 'rule')      # 팔까의 답을 살까에 고르면 버린다
+
+    def test_number_tricks(self):
+        data = {'a': [{'text': '주가 150달러, 이익률 20%, 1년 새 -15%', 'value': -15, 'unit': '%'}], 'n': 60, 'confidence': {'p': .62}, 'd': '2030-01-08'}
+        for text, bad in (('이익률이 20%입니다', []), ('150달러까지', []), ('150% 오릅니다', [150.0]), ('60%입니다', [60.0]), ('62%입니다', []),
+                          ('15% 빠졌습니다', []), ('-20%입니다', [-20.0]), ('1월 8일', [])):
+            self.assertEqual(council.foreign_numbers([text], data), bad, text)
+
+    def test_seat_numbers_do_not_leak(self):
+        seat = {'pick': 'wait', 'why': '777달러가 목표입니다.', 'objection': '', 'bad_evidence': []}
+        self.assertEqual(self.hold(fake('wait', line='777달러까지 기다리세요.', astra=seat))['by'], 'rule')
+
+    def test_invented_number_is_refused(self):
+        r = self.hold(fake('wait', line='목표가 777달러까지 기다리세요.'))
+        self.assertEqual(r['by'], 'rule')
+        self.assertIn('777', r['errors']['chair'])
+
+    def test_known_numbers_pass(self):
+        self.assertEqual(self.hold(fake('wait', line='종가가 105달러를 넘으면 사세요.'))['by'], 'chair_top')
+
+    def test_all_models_down(self):
+        e = RuntimeError('한도')
+        r = self.hold(fake('wait', astra=e, neon=e, chair=e, chair_top=e))
+        self.assertEqual((r['pick'], r['by']), ('wait', 'rule'))
+        self.assertTrue(r['line'])
+
+    def test_question_text_not_sent(self):
+        seen = []
+        ok = fake('wait')
+        self.hold(lambda who, s, u, t: seen.append(s + u) or ok(who, s, u, t))
+        self.assertNotIn('들고', ''.join(seen))
+
+
+class Spend(unittest.TestCase):
+    def test_own_rows_are_added_to_the_shared_ledger_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            hub, state = os.path.join(d, 'hub'), os.path.join(d, 'state')
+            row = lambda i: json.dumps({'at': f'2026-12-2{i}', 'usd': 1}) + '\n'
+
+            class CA:
+                LEDGER, INBOX = hub, None
+
+                def rows(month=None):
+                    p = os.path.join(CA.LEDGER, 'm.jsonl')
+                    return [json.loads(x) for x in open(p, encoding='utf-8')] if os.path.exists(p) else []
+            for p, text in ((hub, row(1) + row(2)), (os.path.join(state, 'spend'), row(2) + row(3))):
+                os.makedirs(p)
+                with open(os.path.join(p, 'm.jsonl'), 'w', encoding='utf-8') as f:
+                    f.write(text)
+            council.own_ledger(CA, state)
+            self.assertEqual(sum(r['usd'] for r in CA.rows()), 3)
+            self.assertEqual(CA.LEDGER, os.path.join(state, 'spend'))      # 새 줄은 상태 폴더에만
+
+
+class Score(unittest.TestCase):
+    """값을 손으로 셈할 수 있는 시세: 시작 시가 100, 종가는 날마다 정해진 비율로 간다."""
+
+    @staticmethod
+    def bars(step, n=90, start='2030-01-01'):
+        d, out, px = dt.date.fromisoformat(start), [], 100.0
+        while len(out) < n:
+            if d.weekday() < 5:
+                out.append({'date': d.isoformat(), 'open': px, 'close': px + step, 'adjclose': px + step})
+                px += step
+            d += dt.timedelta(days=1)
+        return out
+
+    def row(self, pick='buy', at='2030-01-08T09:00:00+09:00', rule=None, **kw):
+        return {'id': at, 'at': at, 'subject': STOCK, 'kind': kw.pop('kind', 'entry'), 'decision': {'answer': pick, 'policy': 'p'}, 'council': {'opinion': rule}, 'signals': {}, **kw}
+
+    def grade(self, *rows, stock=1, market=0):
+        px = {'TEST': self.bars(stock), 'SPY': self.bars(market)}
+        return score.grade(rows, px.get)[0]
+
+    def test_starts_at_next_open(self):
+        # 한국 1/8 09:00은 뉴욕 1/7 저녁 → 1/8 정규장 시가부터
+        g = self.grade(self.row())[0]
+        self.assertEqual((g['start'], g['days']), ('2030-01-08', 20))
+        # 뉴욕 장중(한국 1/9 00:00)에 낸 답은 이미 지난 1/8 시가가 아니라 1/9 시가부터
+        self.assertEqual(self.grade(self.row(at='2030-01-09T00:00:00+09:00'))[0]['start'], '2030-01-09')
+
+    def test_gain_by_hand(self):
+        g = self.grade(self.row())[0]
+        # 1/1부터 하루 1씩: 1/8은 여섯째 날이라 시가 105, 20일째 종가 125
+        self.assertAlmostEqual(g['gain'], 125 / 105 - 1, places=4)
+        self.assertTrue(g['hit'])
+
+    def test_hit_sides(self):
+        self.assertFalse(self.grade(self.row('avoid'))[0]['hit'])
+        self.assertTrue(self.grade(self.row('avoid'), stock=-.5)[0]['hit'])
+        self.assertIsNone(self.grade(self.row('wait'))[0]['hit'])
+        self.assertFalse(self.grade(self.row(), stock=.1, market=1)[0]['hit'])   # 올랐어도 시장보다 못했으면 틀림
+
+    def test_index_fund_is_compared_with_zero(self):
+        r = self.row('hold', kind='holder', subject={'type': 'etf', 'ticker': 'SPY', 'name': 'SPY'})
+        self.assertTrue(self.grade(r, market=1)[0]['hit'])
+
+    def test_putting_off_counts_as_cash(self):
+        g = self.grade(self.row('unknown'))[0]
+        self.assertEqual((g['hit'], g['did']), (None, 0.0))
+        self.assertLess(g['saved'], 0)      # 오른 장에서 미룬 값은 손해로 남는다
+
+    def test_wait_then_buy(self):
+        a, b = self.row('wait'), self.row('buy', at='2030-01-15T09:00:00+09:00')
+        g = next(g for g in self.grade(a, b) if g['pick'] == 'wait' and g['days'] == 20)
+        self.assertAlmostEqual(g['did'], 125 / 110 - 1, places=4)      # 1/15 시가 110에 사서 같은 끝 값 125까지
+        self.assertAlmostEqual(g['gain'], 125 / 105 - 1, places=4)
+        self.assertEqual(self.grade(a)[0]['did'], 0.0)
+
+    def test_dead_stock_is_reported(self):
+        px = {'TEST': self.bars(-1, n=12), 'SPY': self.bars(0)}
+        g, cut = score.grade([self.row()], px.get)
+        self.assertEqual((g, {c['ticker'] for c in cut}), ([], {'TEST'}))
+        self.assertIn('TEST', score.report(g, cut))
+
+    def test_council_opinion_is_paired(self):
+        t = score.report(self.grade(self.row('wait', rule='buy')))
+        self.assertIn('AI 의견이 달랐던 1번', t)
+
+    def test_unfinished_is_not_graded(self):
+        self.assertEqual(self.grade(self.row(at='2031-01-08T09:00:00+09:00')), [])
+
+    def test_repeats_count_once(self):
+        a, b = self.row(), self.row(at='2030-01-10T09:00:00+09:00')
+        self.assertEqual(len([g for g in self.grade(a, b) if g['who'] == 'rule' and g['days'] == 20]), 1)
+
+    def test_macro_is_judged_on_the_market(self):
+        r = self.row('buy', signals={'macro': sig('macro', 'avoid'), 'technical': sig('technical', 'buy')})
+        by = {g['who']: g for g in self.grade(r, stock=1, market=-.5) if g['days'] == 20}
+        self.assertTrue(by['macro']['hit'])
+        self.assertEqual(by['macro']['ticker'], 'SPY')
+        self.assertTrue(by['technical']['hit'])
+
+    def test_report(self):
+        self.assertIn('아직 채점할 때가', score.report([]))
+        t = score.report(self.grade(self.row()))
+        self.assertIn('이릅니다', t)
+        self.assertNotIn('맞은 비율', t)
+
+
+class Estimate(unittest.TestCase):
+    def test_repeated_lines_show_once(self):
+        s = sig('technical')
+        s['detail'] = {'sections': [{'title': '또', 'lines': [s['evidence'][0]['text'], '새 줄']}, {'title': '다시', 'lines': [s['evidence'][0]['text']]}]}
+        t = render.single(STOCK, 'technical', s, policy.read(s, NOW), ['entry'])
+        self.assertEqual(t.count(render.esc(s['evidence'][0]['text'])), 1)
+        self.assertIn('새 줄', t)
+        self.assertNotIn('<b>다시</b>', t)
+
+    def test_unmeasured_chance_has_no_percent(self):
+        s = sig('technical', kind='estimate', n=None, base=None)
+        t = render.single(STOCK, 'technical', s, policy.read(s, NOW), ['entry'])
+        self.assertIn('적중률은 아직 없습니다', t)
+        self.assertNotIn('과거 비율', t)
+
+
+class NoVerdict(unittest.TestCase):
+    def test_company_that_cannot_be_valued_is_not_wait(self):
+        f = sig('fundamental')
+        f['verdict'].update(entry='wait', holder='hold')
+        f.update(status='partial', reason='한 가지 식으로 값을 재지 않습니다.')
+        d = policy.decide({'fundamental': f, 'macro': sig('macro'), 'technical': sig('technical')}, 'entry', NOW)
+        self.assertEqual((d['answer'], d['lead']), ('unknown', 'fundamental'))
+        self.assertIn('재지 않습니다.', d['why'])
+        self.assertNotIn('..', d['why'])
+
+
+class KoreanChart(unittest.TestCase):
+    def setUp(self):
+        self.s = sig('technical')
+        self.s['subject'] = {'type': 'stock', 'ticker': '005930.KS', 'name': '삼성전자'}
+        self.s.update(status='partial', critical_missing=False, reason='국내에서는 가려내지 못했습니다.')
+        self.sub = {'type': 'etf', 'ticker': '005930.KS', 'name': '삼성전자'}
+
+    def test_never_moves_the_answer(self):
+        for kind in ('entry', 'holder'):
+            d = policy.decide({'technical': self.s, 'macro': sig('macro')}, kind, NOW, 'etf')
+            self.assertEqual(d['answer'], 'unknown')
+
+    def test_alone_shows_shape_without_advice(self):
+        t = render.single(self.sub, 'technical', self.s, policy.read(self.s, NOW), ['entry', 'holder'])
+        self.assertIn(render.esc(self.s['reason']), t)
+        self.assertIn(render.esc(self.s['evidence'][0]['text']), t)
+        for x in ('새로 산다면:', '갖고 있다면:', '과거 비율'):
+            self.assertNotIn(x, t)
+
+
+class EndToEnd(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = self.dir.name
+        self.app = os.path.join(self.root, 'app.py')
+        with open(self.app, 'w', encoding='utf-8') as f:
+            f.write("import sys,json,os\nn=sys.argv[1]\n"
+                    "p=os.path.join(os.path.dirname(os.path.abspath(__file__)),n+'.json')\nprint(open(p,encoding='utf-8').read())\n")
+        self.put(**{n: example(n) for n in contract.ENGINES})
+        self.cfg = {**CFG, 'cwd': self.root, 'engines': {n: ['{python}', self.app, n] for n in contract.ENGINES}}
+        uni = resolve.Universe([('TEST', ['예시전자']), ('OTHR', ['다른회사'])])
+        self.pb = core.PB(self.cfg, uni, core.Journal(os.path.join(self.root, 'state')), clock=lambda: NOW)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def put(self, **sigs):
+        for n, s in sigs.items():
+            with open(os.path.join(self.root, n + '.json'), 'w', encoding='utf-8') as f:
+                json.dump(s, f, ensure_ascii=False)
+
+    def rows(self):
+        with open(os.path.join(self.root, 'state', 'answers.jsonl'), encoding='utf-8') as f:
+            return [json.loads(x) for x in f]
+
+    def test_answer(self):
+        seen = []
+        out = self.pb.handle('예시전자 사 말아?', seen.append)
+        self.assertEqual(len(out), 1)
+        self.assertIn('기다리세요', out[0])
+        self.assertIn('1월 31일', out[0])
+        self.assertEqual(len(seen), 3)
+        self.assertEqual(self.rows()[0]['pick'], 'wait')
+
+    def test_single_engine_is_complete(self):
+        s = example('technical')
+        s['detail'] = {'sections': [{'title': '지지와 저항', 'lines': ['92달러 <지지>']}], 'url': 'https://example.com/?a=1&b=2'}
+        self.put(technical=s)
+        os.remove(os.path.join(self.root, 'macro.json'))                 # 다른 앱이 죽어도 상관없다
+        out = self.pb.handle('예시전자 차트만 봐줘')
+        self.assertEqual(len(out), 1)
+        for x in s['evidence'] + s['counter'] + s['triggers']:
+            self.assertIn(x['text'], out[0])
+        self.assertIn('92달러 &lt;지지&gt;', out[0])
+        self.assertIn('a=1&amp;b=2', out[0])
+        self.assertEqual(self.pb.journal.waits(), {})
+
+    def test_journal_can_be_scored(self):
+        self.pb.handle('예시전자 사 말아?')
+        self.pb.handle('예시전자 차트만 봐줘')
+        px = {'TEST': Score.bars(1), 'SPY': Score.bars(0)}
+        who = {g['who'] for g in score.grade(self.rows(), px.get)[0]}
+        self.assertLessEqual({'rule', 'macro', 'technical', 'fundamental'}, who)
+
+    def test_market_question_uses_macro_only(self):
+        out = self.pb.handle('지금 시장 들어가도 돼?')
+        self.assertIn('데드캣 반등 의심', out[0])
+
+    def test_wrong_company_result_is_dropped(self):
+        out = self.pb.handle('다른회사 살까?')
+        self.assertIn('답을 미룹니다', out[0])
+        self.assertIn('다른 종목', self.rows()[0]['engine_errors']['technical'])
+
+    def test_follow(self):
+        self.pb.handle('예시전자 살까?')
+        self.assertEqual(self.pb.follow(), [])           # 아직 그대로면 조용히
+        self.put(**{n: sig(n) for n in contract.ENGINES})
+        got = self.pb.follow()
+        self.assertEqual(len(got), 1)
+        self.assertIn('사세요', got[0])
+        self.assertEqual(self.pb.journal.waits(), {})
+        self.assertEqual(self.pb.follow(), [])           # 두 번 울리지 않는다
+
+    def test_limit_and_unknown(self):
+        self.assertEqual(self.pb.handle('없는회사 살까?'), [render.UNKNOWN])
+        self.assertEqual(self.pb.handle('안녕'), [render.HELP])
+        self.pb.cfg['daily_limit'] = 0
+        self.assertIn('모두 썼습니다', self.pb.handle('예시전자 살까?')[0])
+
+    def test_engine_crash(self):
+        with open(self.app, 'w', encoding='utf-8') as f:
+            f.write('raise SystemExit(1)')
+        self.assertIn('답을 미룹니다', self.pb.handle('예시전자 살까?')[0])
+
+
+class Telegram(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.calls, self.inbox = [], []
+
+        class P:
+            def handle(self, text, show):
+                show('보는 중')
+                return ['답: ' + text]
+
+            def follow(self):
+                return []
+
+        def api(method, **a):
+            self.calls.append((method, a))
+            if method == 'getUpdates':
+                return self.inbox.pop(0) if self.inbox else []
+            return {'message_id': 9}
+        self.bot = telegram.Bot(api, P(), self.dir.name, 'secret-code')
+
+    def tearDown(self):
+        self.bot.pool.shutdown()
+        self.dir.cleanup()
+
+    def msg(self, who, text, kind='private'):
+        n = self.bot.st['offset']
+        self.inbox.append([{'update_id': n, 'message': {'from': {'id': who}, 'chat': {'id': who, 'type': kind}, 'text': text}}])
+        self.bot.step(0)
+        self.bot.pool.submit(lambda: None).result()
+
+    def sent(self):
+        return [a['text'] for m, a in self.calls if m == 'sendMessage']
+
+    def test_pair_then_answer(self):
+        self.msg(1, '엔비디아 살까')
+        self.assertEqual(self.sent(), [])
+        self.msg(1, 'secret-code')
+        self.msg(2, '엔비디아 살까')                       # 다른 사람
+        self.msg(1, '엔비디아 살까', 'group')              # 방에서 온 글
+        self.assertEqual(len(self.sent()), 1)
+        self.msg(1, '엔비디아 살까')
+        self.assertEqual(self.sent()[-1], '답: 엔비디아 살까')
+        self.assertIn('deleteMessage', [m for m, _ in self.calls])
+
+    def test_question_survives_restart(self):
+        self.msg(1, 'secret-code')
+        path = self.bot.path
+        for tries, want in ((1, '답: 엔비디아 살까'), (2, '질문 하나를 두 번 답하다가 멈췄습니다')):
+            with open(path, encoding='utf-8') as f:
+                st = json.load(f)
+            st['pending'] = [{'id': 7, 'text': '엔비디아 살까', 'tries': tries}]     # 답하던 중에 꺼진 상태
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump(st, f)
+            again = telegram.Bot(self.bot.api, self.bot.pb, self.dir.name, '')
+            again.pool.shutdown()
+            self.assertIn(want, self.sent()[-1])
+            with open(path, encoding='utf-8') as f:
+                self.assertEqual(json.load(f)['pending'], [])
+
+    def test_pair_locks(self):
+        for i in range(telegram.PAIR_TRIES):
+            self.msg(5, f'guess{i}')
+        self.msg(5, 'secret-code')
+        self.assertIsNone(self.bot.st['owner'])
+
+
+if __name__ == '__main__':
+    unittest.main()

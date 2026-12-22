@@ -173,10 +173,13 @@ def got_at(it):
 
 def cmd_sweep(a):
     t = now()
-    if t.weekday() == 0 and not os.path.exists(os.path.join(a.ledger, 'research', 'www', 'sheets', f'{t:%Y%m%d}.html')):
-        print(f'월요일 장({t:%m/%d})이 아직 없음 — 그 장이 지난주 원문을 쓰니 버리기는 장이 나온 뒤로 미룸'); return
     cut = week_start()
+    have = [p for p in glob.glob(os.path.join(a.ledger, 'research', 'www', 'sheets', '2*.html')) if os.path.basename(p)[:8] >= f'{cut:%Y%m%d}']
+    if not have:   # 12/22 — 월요일만 보던 것을 이번 주 전체로(화요일 예비 회차가 장보다 먼저 버리지 않게)
+        print(f'이번 주({cut:%m/%d}~) 장이 아직 없음 — 그 장이 지난주 원문을 쓰니 버리기는 장이 나온 뒤로 미룸'); return
     ids = used_ids(a.ledger)
+    if not ids:
+        sys.exit('장에서 쓴 원문 목록을 하나도 못 읽음 — 쓴 것까지 버릴 수 있어 멈춤')
     gone = keep = 0
     for it in listing():
         if in_done(it) or it.get('ID') in ids:
@@ -222,6 +225,27 @@ def cmd_selftest(a):
     assert ID_RE.findall('<a href="https://drive.google.com/file/d/1AbcDEFghiJKLmnopQRstu-_xyz/view">') == ['1AbcDEFghiJKLmnopQRstu-_xyz']
     assert RF_RE.findall('<a class="rf" href="https://drive.google.com/file/d/1AbcDEFghiJKLmnopQRstu-_xyz/view" target="_blank" rel="noopener">3</a>') == [('1AbcDEFghiJKLmnopQRstu-_xyz', '3')]
     assert got_at({'ModTime': '2026-12-11T07:30:00Z'}) < dt.datetime(2026, 12, 14, tzinfo=KST)
+    import tempfile
+    from types import SimpleNamespace
+    global listing, now
+    keep, tmp, old = (listing, now), tempfile.mkdtemp(), []
+    try:   # 12/22 — 이번 주 장이 없으면 화요일에도 버리지 않고, 쓴 목록을 못 읽으면 멈춘다
+        listing = lambda: old.append(1) or []
+        now = lambda: dt.datetime(2026, 12, 22, 7, 15, tzinfo=KST)
+        A = SimpleNamespace(ledger=tmp, dry=True)
+        cmd_sweep(A)
+        assert not old, '장이 없는데 버리러 감'
+        sh = os.path.join(tmp, 'research', 'www', 'sheets')
+        os.makedirs(sh)
+        open(os.path.join(sh, '20261221.html'), 'w').write('<p>x</p>')
+        try:
+            cmd_sweep(A)
+            raise AssertionError('쓴 목록이 비었는데 안 멈춤')
+        except SystemExit:
+            pass
+        assert not old
+    finally:
+        listing, now = keep
     print('selftest 통과')
 
 

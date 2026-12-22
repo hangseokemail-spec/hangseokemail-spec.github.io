@@ -119,19 +119,9 @@ def paper_items():
     rd = f'data/raw/{D}'
     tg = raw('news-data', f'{rd}/telegram.json')
     n = len((tg or {}).get('messages') or (tg or {}).get('items') or []) if isinstance(tg, dict) else (len(tg) if isinstance(tg, list) else 0)
-    item('tg', '텔레그램(Paper 재료)', '04:20', 'missing' if tg is None else ('ok' if tg else 'bad'),
-         f'{n}건' if n else '', committed('news-data', f'{rd}/telegram.json'), 'nd-telegram', used_by='paper')
-    fv = raw('news-data', f'{rd}/finviz.json')
-    item('collect', 'Finviz·시장·실적 수집', '04:45', 'missing' if fv is None else 'ok', '',
-         committed('news-data', f'{rd}/finviz.json', first=True), 'nd-collect', used_by='paper')
-    # 12/13 레딧 조사 없앰(D-hq-2026-12-13-4) — nd-research-gpt 꺼짐(GPT 조사원 함께), X(그록)로 대체
-    item('research_gpt', 'GPT 조사원', '04:55', 'skip', '12/13 꺼짐(레딧 조사와 같은 작업 — X 그록으로 대체)', sev='low', used_by='paper')
-    item('reddit', '레딧', '05:45', 'skip', '12/13 없앰(X 그록으로 대체)', sev='low', used_by='paper')
-    mk = raw('news-data', f'{rd}/markets.json') or {}
-    mt = (mk.get('^GSPC') or {}).get('time', '')
-    got = committed('news-data', f'{rd}/markets.json')
-    st = 'ok' if mt >= U.isoformat() and got and got >= US_CLOSE else ('missing' if NOW >= US_CLOSE else 'wait')
-    item('close', '미국 마감 숫자(nd-close)', '06:12', st, f'S&P 기준일 {mt or "없음"} · 미국 마감 {US_CLOSE:%H:%M}', got, 'nd-close', used_by='paper')
+    item('tg', '텔레그램(브리프 아침 소화 재료)', '04:20', 'missing' if tg is None else ('ok' if tg else 'bad'),
+         f'{n}건' if n else '', committed('news-data', f'{rd}/telegram.json'), 'nd-telegram', used_by='brief 아침 소화')
+    # 12/22 — Finviz·시장·실적 수집(nd-collect)·미국 마감 숫자(nd-close)·GPT 조사원·레딧 칸은 끝난 Paper만 읽어 뺌(헛 '즉시' 편지)
     prev = (DAY - dt.timedelta(days=1)).isoformat()
     x = raw('news-data', f'data/raw/{prev}/x_evening.json')
     item('x_hk', 'X 그록 본판 → news-data x_evening(받기 예약 04:35, 12/12 그록 전담)', '04:50', 'ok' if x else 'missing', f'{prev} 저녁', None, None,

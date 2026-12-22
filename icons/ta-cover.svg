@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="타점 표지 — 차트만 보는 매매 신호등">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f4ee"/><stop offset="1" stop-color="#e6e1d4"/></linearGradient></defs>
+<rect width="300" height="400" fill="url(#g)"/>
+<rect x="88" y="38" width="124" height="46" rx="23" fill="#1d232a"/>
+<circle cx="116" cy="61" r="13" fill="#2fbf71"/><circle cx="150" cy="61" r="13" fill="#f2b92c"/><circle cx="184" cy="61" r="13" fill="#e5533d"/>
+<line x1="26" y1="186" x2="274" y2="186" stroke="#2fbf71" stroke-width="3" stroke-dasharray="8 6"/>
+<line x1="26" y1="296" x2="274" y2="296" stroke="#e5533d" stroke-width="3" stroke-dasharray="8 6"/>
+<g stroke="#262b31" stroke-width="2.4" stroke-linecap="round"><path d="M44 252v44M72 238v46M100 244v42M128 222v48M156 210v46M184 216v42M212 168v66M240 132v60"/></g>
+<g fill="#262b31"><rect x="37" y="262" width="14" height="26" rx="2"/><rect x="65" y="248" width="14" height="24" rx="2"/><rect x="93" y="254" width="14" height="22" rx="2"/><rect x="121" y="232" width="14" height="28" rx="2"/><rect x="149" y="218" width="14" height="26" rx="2"/><rect x="177" y="226" width="14" height="22" rx="2"/><rect x="205" y="178" width="14" height="46" rx="2"/><rect x="233" y="144" width="14" height="36" rx="2"/></g>
+<circle cx="212" cy="186" r="11" fill="none" stroke="#2fbf71" stroke-width="4"/>
+<text x="150" y="358" text-anchor="middle" font-family="'Noto Serif KR',serif" font-weight="900" font-size="46" fill="#1d232a">타점</text>
+</svg>

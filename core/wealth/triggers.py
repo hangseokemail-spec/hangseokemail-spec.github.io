@@ -82,6 +82,9 @@ def run(L, hub, dry=False, t=None):
     st = B.load(stp, {}) or {}
     done = st.setdefault('done', {})
     out = {'tasks': [], 'alerts': []}
+    if not dry:
+        for x in B.forward_alarms(L, hub, done, t):
+            print('장부 경보 → 전략실 편지:', x)
 
     def once(key):
         if key in done:

@@ -20,7 +20,7 @@ TOP100은 서버 top100-fund가 radar/index.html이 바뀌면(watch) radar_link.
 
   python3 core/radar/rebuild.py --hub . --ledger <seoks-ledger> [--site <top100 main>] [--dry]
 """
-import argparse, datetime as D, json, os, shutil, subprocess, sys, tempfile
+import argparse, datetime as D, glob, json, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -67,6 +67,20 @@ def letter(hub, title, body):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8').write(f"# 실적 레이더 다시 그리기 — {title}\n- 보낸 곳: 서버 radar-rebuild\n- 받는 곳: hq\n- 급함: 다음 정기\n- 종류: 막힘\n\n{body}\n")
     print('hq 편지:', p)
+
+
+def fail_letter(hub, title, what, e):
+    """산출물 하나가 옛 판으로 남았을 때 하루 한 번만 알린다(12/22 — 찍고 넘어가 며칠 갈려도 몰랐던 것)."""
+    d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+    tag = f"{datetime_today()}-*-radar-rebuild-{title}.md"
+
+    if glob.glob(os.path.join(d, tag)) or glob.glob(os.path.join(d, 'done', tag)):
+        return
+    letter(hub, title, f"{what} 만들기가 실패해 앞 판이 그대로 있다. 나머지 레이더 자료는 새 판이다.\n- 까닭: {type(e).__name__}: {str(e)[:200]}\n- 할 일: core/radar/rebuild.py 해당 단계를 손으로 돌려 본다.")
+
+
+def datetime_today():
+    return f'{D.datetime.now(KST):%Y%m%d}'
 
 
 def cover_letter(H, new):
@@ -193,6 +207,7 @@ def main():
             print(f"어닝콜 검증대 재료 {cc['n']}곳")
         except Exception as e:
             print('어닝콜 검증대 재료 건너뜀:', e)
+            fail_letter(H, '검증대실패', '어닝콜 검증대 재료(radar/crosscheck.json)', e)
         try:  # 기본 지표 점검(coverage.py, 12/12 16:01 석스님 '누락이 생기지 않도록') — 새 빈칸·새 차이만 전략실 편지로
             cover_letter(H, new)
         except Exception as e:
@@ -202,6 +217,7 @@ def main():
             v3_swap(H, L, pub_html, work)
         except (Exception, SystemExit) as e:  # run()은 실패 때 SystemExit — 3판이 깨져도 옛 화면 갱신은 지킴
             print('3판 화면 건너뜀:', e)
+            fail_letter(H, '3판실패', '회사 화면·첫 화면(radar/v3)', e)
         print(f'공개 화면 다시 그림 · 새로 들어온 것 {len(added)}건 · 어닝콜 묶음 {n}곳')
         for e in added[:40]:
             print(' ', e['d'], e['t'], events.KIND_KO[e['kind']], (e.get('line') or '')[:60])

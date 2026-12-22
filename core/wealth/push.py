@@ -428,7 +428,9 @@ def _send(L, data, dry, opener, tg, t, hub, live):
     if bad:   # 무엇을 이미 보냈는지·보셨는지 모름 — 매매 글이 두 번 나가지 않게 이번 회차는 쉬고 알림
         print(f'자산관리사 알림: {bad} — 보내지 않음', file=sys.stderr)
         if not dry:
-            B.alarm(hub, 'wealth-보낸기록깨짐' if st is None else 'wealth-트리거파일깨짐' if trig_bad else 'wealth-봤음깨짐', bad, '다음 회차에도 같으면 마지막 멀쩡한 판으로 되돌린다(보낸 기록은 비공개 장부 git 기록).', tnow)
+            nm, todo = 'wealth-보낸기록깨짐' if st is None else 'wealth-트리거파일깨짐' if trig_bad else 'wealth-봤음깨짐', '다음 회차에도 같으면 마지막 멀쩡한 판으로 되돌린다(보낸 기록은 비공개 장부 git 기록).'
+            B.alarm(hub, nm, bad, todo, tnow)
+            B.leave_alarm(L, 'push', f'{nm}-{tnow:%m%d}', B.alarm_body(bad + ' — 매매 알림이 두 번 나가지 않게 이번 회차는 쉼', todo, tnow), tnow)
         return 0
     batch, st = due(L, tnow, live, hub, ack, st)
     stp = os.path.join(L, 'wealth', 'turn', 'push_state.json')
@@ -522,14 +524,16 @@ def _send(L, data, dry, opener, tg, t, hub, live):
     if not dry:
         B.write(stp, st, mode=0o644)
         if lost:
-            B.task_file(hub, 'hq', f'wealth-알림못보냄-{tnow:%m%d}', f"""# 자산관리사 알림이 어디로도 못 나감 ({tnow:%Y-%m-%d %H:%M})
+            title, letter = f'wealth-알림못보냄-{tnow:%m%d}', f"""# 자산관리사 알림이 어디로도 못 나감 ({tnow:%Y-%m-%d %H:%M})
 - 보낸 곳: 서버 wealth-push(자동) · 받는 곳: hq · 급함: 즉시 · 종류: 경보
 - 알림 {len(lost)}건이 앱 푸시·텔레그램 모두 실패. 보낸 것으로 적지 않아 다음 회차에 다시 보낸다.
 - 할 일: 서버 텔레그램 비밀값과 구독 기기를 본다.
 
 ## 막힌 것
 없음
-""", tnow)
+"""
+            B.task_file(hub, 'hq', title, letter, tnow)
+            B.leave_alarm(L, 'push', title, letter, tnow)
     print(f'자산관리사 알림: {len(batch) - len(lost)}건 · 못 보냄 {len(lost)} · 웹 푸시 성공 {oks}(기기 {len(keep)}, 지운 구독 {gone}) · 텔레그램 {tgr}')
     return len(batch) - len(lost)
 

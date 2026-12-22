@@ -29,6 +29,7 @@ import json
 import os
 import re
 import threading
+import uuid
 
 KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -673,6 +674,54 @@ def _replay(doc, ops):
             pass
 
 
+def _take_ops(P, applied):
+    """화면 작업 줄 → 일지(<작업 줄>.applied)에 이름표(oid)를 붙여 먼저 적고 돌려준다(12/22).
+    일지는 장부가 실제로 올라간 것이 확인될 때까지(새로 받은 장부의 op_ids에 있음) 남아, 올리기가 실패했거나 도중에 죽어도 다음 회차가 같은 순서로 다시 넣는다.
+    이름표가 장부에 있는 줄은 다시 넣지 않으므로 거래가 두 번 더해지지 않는다."""
+    jp = P['ops'] + '.applied'
+    jour = [o for o in _jsonl(jp) if o.get('oid') and o['oid'] not in applied]
+    have = {o['oid'] for o in jour}
+    for w in sorted(glob.glob(P['ops'] + '.take-*')):      # 옮긴 직후 죽은 회차 — 아직 넣지 않은 줄
+        jour += [o for o in _tagged(w) if o['oid'] not in have and o['oid'] not in applied]
+        have = {o['oid'] for o in jour}
+    if os.path.exists(P['ops']):
+        w = P['ops'] + f'.take-{dt.datetime.now(KST):%Y%m%d%H%M%S}-{os.getpid()}'
+        os.replace(P['ops'], w)          # 그사이 서비스가 쓰는 줄은 새 파일로
+        jour += _tagged(w)
+    if jour or os.path.exists(jp):
+        with open(jp + '.tmp', 'w', encoding='utf-8') as f:
+            f.write(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in jour))
+            f.flush(); os.fsync(f.fileno())
+        os.replace(jp + '.tmp', jp)
+    for w in glob.glob(P['ops'] + '.take-*'):
+        os.remove(w)                     # 일지에 적은 뒤에만 지움
+    return jour
+
+
+def _tagged(w):
+    """옮겨 둔 줄에 이름표를 붙여 그 파일에 다시 적고 돌려준다(두 번 읽어도 같은 이름표)."""
+    ops = _jsonl(w)
+    if any(not o.get('oid') for o in ops):
+        for o in ops:
+            o.setdefault('oid', uuid.uuid4().hex[:16])
+        with open(w + '.tmp', 'w', encoding='utf-8') as f:
+            f.write(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in ops))
+        os.replace(w + '.tmp', w)
+    return ops
+
+
+def _ops_alarm(L, n):
+    try:
+        import sys
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        import wbase as W
+        t = W.now()
+        W.leave_alarm(L, 'book', f'wealth-화면입력실패-{t:%m%d}', W.alarm_body(f'화면에서 넣은 작업 {n}건을 장부에 못 넣음', '서버 자료 폴더 wealth/in/book_ops.jsonl.bad의 까닭을 보고 손으로 넣는다.', t), t)
+    except Exception as e:
+        print(f'작업 실패 경보 못 씀 {type(e).__name__}')
+
+
 def sync(L, data):
     """작업 줄 → 장부 db(같은 규칙) → 거울 다시. 반환: (적용 건수, 메시지)."""
     L = os.path.realpath(L)
@@ -683,19 +732,19 @@ def sync(L, data):
     hold = _load(hold_p, None if os.path.exists(hold_p) else _empty_book()['holdings'])
     if not (isinstance(accs, dict) and isinstance(accs.get('accounts'), list) and isinstance(hold, dict) and isinstance(hold.get('accounts'), dict)):
         return 0, '장부(accounts·holdings)를 못 읽어 쓰지 않음 — 작업 줄은 그대로 두고 다음 회차에 다시'   # 빈 장부로 덮어쓰지 않게(12/22)
-    work = P['ops'] + f'.work-{os.getpid()}'
-    ops = []
-    if os.path.exists(P['ops']):
-        os.replace(P['ops'], work)          # 그사이 서비스가 쓰는 줄은 새 파일로
-        ops = _jsonl(work)
-    n = 0
+    ids_p = os.path.join(db, 'op_ids.json')
+    ids = _load(ids_p, None if os.path.exists(ids_p) else [])
+    if not isinstance(ids, list):
+        return 0, '장부(op_ids)를 못 읽어 쓰지 않음 — 작업 줄은 그대로 두고 다음 회차에 다시'
+    ops = _take_ops(P, set(ids))
+    n, failed = 0, 0
     if ops:
         for op in ops:
             try:
                 if op.get('op') == 'action':
                     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
                     with open(os.path.join(L, 'wealth', 'actions.jsonl'), 'a', encoding='utf-8') as f:
-                        f.write(json.dumps({k: v for k, v in op.items() if k != 'op'}, ensure_ascii=False) + '\n')
+                        f.write(json.dumps({k: v for k, v in op.items() if k not in ('op', 'oid')}, ensure_ascii=False) + '\n')
                     n += 1
                 elif op.get('op') == 'ack':
                     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
@@ -744,13 +793,19 @@ def sync(L, data):
                         f.write(json.dumps(ch, ensure_ascii=False) + '\n')
                     n += 1
             except Exception as e:
+                failed += 1
                 print(f'작업 1건 실패 {type(e).__name__}')
+                _append(P['ops'] + '.bad', {**op, 'err': type(e).__name__, 'failed_at': stamp()})   # 버리지 않고 남김(12/22)
         os.makedirs(db, exist_ok=True)
         for p, obj in ((acc_p, accs), (hold_p, hold)):
             with open(p + '.tmp', 'w', encoding='utf-8') as f:
                 json.dump(obj, f, ensure_ascii=False, indent=1)
             os.replace(p + '.tmp', p)   # 쓰는 중에 감시가 잘린 파일을 읽지 않게
-        os.remove(work)
+        with open(ids_p + '.tmp', 'w', encoding='utf-8') as f:   # 이 장부가 품은 작업 이름표 — 올라간 뒤 새로 받은 장부에 있으면 일지에서 지운다
+            json.dump((ids + [o['oid'] for o in ops])[-3000:], f)
+        os.replace(ids_p + '.tmp', ids_p)
+        if failed:
+            _ops_alarm(L, failed)
     try:
         import sys
         if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
@@ -906,7 +961,41 @@ def letters(data, hub, wait_min=DEBOUNCE_MIN):
 
 
 # ───────────── 하루 한 장 ─────────────
+def _pool_close(hub, ticker):
+    """공동 시세 풀의 마지막 종가 (날짜, 종가, 묵음) — 없으면 None. 국내 여섯 자리는 .KS·.KQ로 찾는다(12/22 — px 파일이 아침에 하루 더 묵던 것)."""
+    try:
+        import sys
+        p = os.path.join(hub, 'core', 'data')
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import prices as P
+        t = str(ticker or '')
+        names = [t + '.KS', t + '.KQ'] if re.fullmatch(r'[0-9][0-9A-Z]{5}', t) else [t]
+        got = P.get_daily(names, app='wealth', allow_fetch=False)
+        best = max((b for b in (got.get(n) for n in names) if b and b[-1].get('close')), key=lambda b: b.last, default=None)
+        return (best.last, float(best[-1]['close']), bool(best.stale)) if best is not None else None
+    except Exception:  # noqa: BLE001  풀이 없는 곳(클라우드·시험)은 예전대로
+        return None
+
+
 def _px(hub, ticker):
+    """px 파일 값에, 풀 종가가 더 새것이면 그 날짜·종가로 → (날짜, 종가, 최근 1년 주당 배당 합) 또는 None. 배당은 px 파일 그대로."""
+    a, b = _px_file(hub, ticker), _pool_close(hub, ticker)
+    if b and (a is None or b[0] > a[0]):
+        return b[0], b[1], a[2] if a else 0
+    return a
+
+
+def _px_stale(d, cur):
+    """종가 날짜가 마지막 거래일보다 앞이면 True(국내는 전 거래일까지 봐줌)."""
+    try:
+        import prices as P
+        return d < P.expected_date('005930.KS' if cur == 'KRW' else 'SPY').isoformat()
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _px_file(hub, ticker):
     """허브 stock/data/px/<키>.json(Stock 시세 형식 d0·dd·c·dv) → (날짜, 종가, 최근 1년 주당 배당 합) 또는 None."""
     o = _load(os.path.join(hub, 'stock', 'data', 'px', f'{ticker}.json'))
     if not isinstance(o, dict) or not o.get('c'):
@@ -939,6 +1028,8 @@ def daily(L, hub, date=None):
                 r.update({'px_date': p[0], 'close': p[1], 'value': round(p[1] * float(h.get('qty') or 0), 2),
                           'div_ttm_ps': p[2], 'div_ttm': round(p[2] * float(h.get('qty') or 0), 2),
                           'yield_pct': round(p[2] / p[1] * 100, 2) if p[1] else None})
+                if _px_stale(p[0], h.get('cur')):
+                    r['stale'] = True
                 val[h.get('cur') or 'KRW'] = round(val.get(h.get('cur') or 'KRW', 0) + r['value'], 2)
             else:
                 miss += 1

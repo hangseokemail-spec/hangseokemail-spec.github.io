@@ -14,7 +14,7 @@
  "agents": {
   "ca":     {"name": "클로드 A", "where": "계정 A 채팅·예약(전략실)", "lane": "A", "meter": "compute.gauge A(실측 read + 추정 spend)", "good": "기획·계획·일 나누기·판단·종합·한국어 최종 글"},
   "cb":     {"name": "클로드 B", "where": "core/b/inbox → B 실행기(즉시·정기)", "lane": "B", "meter": "compute.gauge B", "good": "떼어 낸 코드·시험·검수·게임 앱·큰 조사 정리"},
-  "astra":  {"name": "아스트라(GPT 6.3, Codex)", "where": "core/agents/tasks/req (to gpt, model gpt-6.3-astra)", "lane": "GPT", "meter": "없음 — 주간 남은 양을 아직 못 읽음(추정: 주간 70%↑ 쓰기가 목표)", "good": "코드 짜기·검토·기획 두 번째 시각·디자인 판정·영상 설계·웹 조사"},
+  "astra":  {"name": "아스트라(GPT 6.3, Codex)", "where": "core/agents/tasks/req (to gpt, model gpt-6.3-astra)", "lane": "GPT", "meter": "없음 — 주간 남은 양을 아직 못 읽음(추정: 주간 70%↑ 쓰기가 목표). 12/22 석스님 요금제 올림 — 넉넉히 씀", "good": "코드 짜기·검토·기획 두 번째 시각·디자인 판정·영상 설계·웹 조사"},
   "gem":    {"name": "제미나이 Neon(Antigravity·채팅)", "where": "core/agents/tasks/req (to gemini) · core/agents/gemchat/req", "lane": "C", "meter": "core/ops/agy_usage.json 'Gemini Models' 주간(서버 3시간마다) — 채팅 통로는 한도 따로(못 읽음)", "good": "긴 자료 한꺼번에·표·PDF·영상(유튜브) 요약·그림(나노 바나나)·윤문·디자인 트렌드"},
   "d":      {"name": "Antigravity 안 Claude", "where": "core/agents/tasks/req (to claude)", "lane": "D", "meter": "core/ops/agy_usage.json 'Claude and GPT models' 주간", "good": "비상용 초안·검수(교차엔 안 씀)", "emergency": true},
   "grok":   {"name": "그록", "where": "core/agents/grokchat/board.md · 지메일", "meter": "없음(정해진 시각만 — 횟수로만 셈)", "good": "X 실시간 소식·기본 리서치(발군)"},
