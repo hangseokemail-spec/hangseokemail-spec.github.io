@@ -1,16 +1,16 @@
 {
  "_설명": "공동 시세 풀 요약(서버 pool.py status가 일봉 회차마다 씀). 원본은 서버 /srv/seoks/data/prices — core/data/PRICES.md",
- "updated": "2026-12-23T05:49+09:00",
+ "updated": "2026-12-23T06:38+09:00",
  "daily": {
   "us": {
-   "at": "2026-12-22T07:41:24+09:00",
-   "expected": "2026-12-21",
-   "asof": "2026-12-21",
-   "universe": 784,
-   "ok": 700,
-   "fail_n": 3,
-   "stale_n": 12,
-   "calls": 724
+   "at": "2026-12-23T06:38:01+09:00",
+   "expected": "2026-12-22",
+   "asof": null,
+   "universe": 828,
+   "ok": 0,
+   "fail_n": 0,
+   "stale_n": 815,
+   "calls": 0
   },
   "kr": {
    "at": "2026-12-22T17:21:18+09:00",
@@ -30,7 +30,7 @@
  },
  "universe": {
   "all": 2193,
-  "live": 151,
+  "live": 152,
   "apps": {
    "regime": 3,
    "stock": 1619,
@@ -38,7 +38,7 @@
    "wind": 17,
    "brief_dd": 529,
    "picker": 581,
-   "wealth": 53,
+   "wealth": 54,
    "top100": 124,
    "bridge": 16,
    "brief_t40": 167
