@@ -1264,6 +1264,34 @@
    "note": "타점(ta/) 매일 갱신 — 석스님 12/22 09:53 결정 카드 'seoks.app에 올리기', ta 편지 20261222-0954. 아침 순서 chart-daily 바로 뒤. 손 실행 core/runner/kick/ta-build.txt"
   },
   {
+   "name": "pb-live",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "허브에 공개된 파일만 읽음(표준 라이브러리, 키·토큰 없음)",
+   "mem_mb": 60,
+   "mem_src": "잼(12/23 클라우드 362곳, 0.5초)",
+   "timeout_min": 5,
+   "cron": [
+    "5 7 * * 2-6",
+    "10 8 * * 2-6",
+    "15 10 * * 2-6",
+    "25 19 * * *"
+   ],
+   "late_ok_min": 300,
+   "cmd": [
+    "python3 core/pb/live.py"
+   ],
+   "commit": {
+    "paths": [
+     "pb/live.json"
+    ],
+    "message": "석스 콜 장중 재료 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "석스님 12/23 05:13 '석스콜 종목들 시세가 하루 단위면 안되고 그것보다는 짧아야' — 어제까지의 합계를 적어 두면 화면(pb/live.js)이 1~2분마다 받는 시세로 답을 다시 계산. ta-build(06:50·07:55)·fund-daily·pb-board 뒤. 점수판의 답을 되살리지 못하면 앞 파일을 두고 실패로 끝남. 손 실행 core/runner/kick/pb-live.txt"
+  },
+  {
    "name": "pb-board",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",

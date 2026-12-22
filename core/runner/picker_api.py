@@ -15,7 +15,7 @@ HTTP
   GET  /health                                                           → {"ok":true,"key_set":bool,"queued":n,"today":n,"limit_day":20}
   POST /usage    {"app","feature","model","in","out","cache_read","cache_write","usd"} → 204  (키 없음, seoks.app 출처만, 한 주소 분당 30줄)
        앱별 질문하기 사용량 기록(주문 O-hq-질문사용량 12/1) — 질문·답 내용은 받지 않는다. <dir>/usage/<KST날짜>.jsonl 에 한 줄.
-  GET  /quote?t=AAPL,005930.KS,^GSPC,…(야후 기호 그대로 120개까지, 키 없음 — Picker·Stock)                          → {"at","q":{티커:[가격, 전일 대비 %, 시각(초), 전일 종가]}}  (2026-12-01 선생님 "토큰 안 드는 실시간에 가까운 시세")
+  GET  /quote?t=AAPL,005930.KS,^GSPC,…(야후 기호 그대로 120개까지, 키 없음 — Picker·Stock)                          → {"at","q":{티커:[가격, 전일 대비 %, 시각(초), 전일 종가, 시가, 고가, 저가]}}  (2026-12-01 선생님 "토큰 안 드는 실시간에 가까운 시세")
        야후 spark(20개씩 한 번에, 지연 거의 없음)를 서버가 대신 받아 종목마다 60초 묶어 둠 — 화면이 1분마다 불러도 야후에는 1분에 한 번. 같은 주소 10분 200번까지.
   POST /calc    {"ticker":"BE"}  (키 없음, seoks.app 출처만 — 2026-12-02 O-picker-전종목실시간 3 '찾아본 종목은 즉시')   → 202 {"req","state","position"}
        티커 화면이 연 종목 파일이 묵었을 때(기준일 < 보드 기준일) 그 한 종목 기술적 분석만 다시 계산(토큰 0, AI 판정 없음).
@@ -123,7 +123,8 @@ class Quotes:
             pc = v.get('chartPreviousClose') or v.get('previousClose')
             if not cl: continue
             p = float(cl[-1])
-            out[k] = [round(p, 4), round((p / pc - 1) * 100, 2) if pc else None, int(ts[-1]) if ts else int(time.time()), pc]
+            out[k] = [round(p, 4), round((p / pc - 1) * 100, 2) if pc else None, int(ts[-1]) if ts else int(time.time()), pc,
+                      *(round(float(x), 4) for x in (cl[0], max(cl), min(cl)))]       # 오늘의 시가·고가·저가(5분 값에서 잰 것)
         return out
 
     def get(self, tickers):
