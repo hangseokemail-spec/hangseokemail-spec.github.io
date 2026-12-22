@@ -9308,7 +9308,9 @@
      "link": "{tmp}/seoks"
     }
    ],
-   "late_why": "12/22 A 신선도: late_ok 5라 07:25(agent-tasks 큰 자리 9분)·07:45(prices-daily 9분) 칸이 사라지고 08:05에야 돎 — 12분(다음 칸 전)"
+   "late_why": "12/22 A 신선도: late_ok 5라 07:25(agent-tasks 큰 자리 9분)·07:45(prices-daily 9분) 칸이 사라지고 08:05에야 돎 — 12분(다음 칸 전)",
+   "own_clone": "watch",
+   "own_clone_why": "12/23 금융 신선도: 07:37~08:19 허브 저장소 잠금을 ta-build(10분 초과)·prices-daily(15분)·chart-daily(15분 초과)가 잇달아 쥐어 precheck 07:45·08:05·08:12 칸이 사라지고 fresh-gate 08:15 칸이 08:19에 돎. 따로 한 벌(watch, signal-watch·workroom-state와 같은 짧은 작업 몫)로 긴 허브 작업을 기다리지 않게. 올림은 theirs라 겹쳐도 안전."
   },
   {
    "name": "newhigh-keep",
@@ -14072,7 +14074,9 @@
     "message": "브리프 수치 관문 {kst_date} {kst_hm}(서버 fresh-gate-brief)",
     "theirs": true
    },
-   "note": "core/data/FRESH.md '발행 전 수치 관문' — brief-lock(08:20) 앞 08:15. 계열마다 기대 관측일(오늘 전 마지막 미국 거래일)이 찼나 보고, 옛 값이면 둘째 원천을 바로 당김(지금은 재무부 일별 수익률). 한 줄 결과는 core/brief/check/<날짜>-fresh-gate.json(brief-precheck 결과 옆)."
+   "note": "core/data/FRESH.md '발행 전 수치 관문' — brief-lock(08:20) 앞 08:15. 계열마다 기대 관측일(오늘 전 마지막 미국 거래일)이 찼나 보고, 옛 값이면 둘째 원천을 바로 당김(지금은 재무부 일별 수익률). 한 줄 결과는 core/brief/check/<날짜>-fresh-gate.json(brief-precheck 결과 옆).",
+   "own_clone": "watch",
+   "own_clone_why": "12/23 금융 신선도: 07:37~08:19 허브 저장소 잠금을 ta-build(10분 초과)·prices-daily(15분)·chart-daily(15분 초과)가 잇달아 쥐어 precheck 07:45·08:05·08:12 칸이 사라지고 fresh-gate 08:15 칸이 08:19에 돎. 따로 한 벌(watch, signal-watch·workroom-state와 같은 짧은 작업 몫)로 긴 허브 작업을 기다리지 않게. 올림은 theirs라 겹쳐도 안전."
   },
   {
    "name": "seoks-shadow-free",
