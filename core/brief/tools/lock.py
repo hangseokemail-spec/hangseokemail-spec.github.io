@@ -154,7 +154,38 @@ def load_cards():
             d = d.get('cards') or []
         if isinstance(d, list):
             out += [c for c in d if isinstance(c, dict)]
+    if led and not (REH or src):
+        out = past_cards(led, ED, {k for c in out for k in (c.get('id'), c.get('event_id')) if k}) + out   # 그 판 카드가 뒤(같은 id면 이긴다)
     return out
+
+
+PAST_DAYS = 14   # 선정 창은 72시간이지만 재탕 살핌(recent)은 더 앞 카드도 봄
+
+
+def past_cards(led, ed, have, slate=None):
+    """12/23(편지 20261222-0745 ②): 선정(slate)이 후보로 본 지난 날짜 카드 — 그 판 am·pm에는 없어 ⟦card:…⟧가 '숫자 빠짐'이 되던 것.
+    얼린 slate의 cands·recent·picked에 든 id만, 최근 PAST_DAYS일 day/*/am·pm에서 새 날짜부터 찾는다."""
+    sl = slate if slate is not None else jload(os.path.join(ROOT, 'core', 'brief', 'vault', 'slate', f'{ed}.json'))
+    if not isinstance(sl, dict):
+        return []
+    want = {c.get(k) for part in ('cands', 'recent', 'picked') for c in sl.get(part) or [] if isinstance(c, dict) for k in ('event_id', 'card')}
+    want = {w for w in want if isinstance(w, str) and w} - set(have)
+    got = []
+    try:
+        d0 = dt.date.fromisoformat(ed)
+    except ValueError:
+        return []
+    for i in range(1, PAST_DAYS + 1):
+        for x in ('pm', 'am'):
+            if not want:
+                return got
+            d = jload(os.path.join(led, 'digest', 'day', (d0 - dt.timedelta(days=i)).isoformat(), f'{x}.json'))
+            for c in (d.get('cards') if isinstance(d, dict) else d) or []:
+                k = isinstance(c, dict) and next((v for v in (c.get('event_id'), c.get('id')) if v in want), None)
+                if k:
+                    got.append(c)
+                    want.discard(k)
+    return got
 
 
 CARDS = None
@@ -864,7 +895,10 @@ def snap_now(asof):
         pass
     try:   # 12/12 대장 업종 판 — 그날 판 숫자를 찍어 둠(없으면 지금 만듦)
         lp = os.path.join(ROOT, 'core', 'brief', 'lead', f'{ED}.json')
-        if not os.path.exists(lp) and not REH:
+        old = jload(lp) if os.path.exists(lp) else None
+        # 12/23: 편집장이 아침 차트 갱신 전에 만든 파일은 기준일이 하루 늦어 버려졌다(대장 업종 이름 빈 칸, 12/19·12/22 판) → 기준일이 판과 다르면 다시 만든다
+        stale = not isinstance(old, dict) or str(old.get('asof') or '')[:10] != str(asof or '')[:10]
+        if stale and not REH:
             import subprocess
             r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lead_sector.py'), '--date', ED],
                                timeout=120, check=False, capture_output=True, text=True)
@@ -873,6 +907,9 @@ def snap_now(asof):
         ld = jload(lp) if os.path.exists(lp) else None   # latest.json 대신 넣지 않음(12/12 GPT 검토 — 다른 날 숫자가 섞임)
         if isinstance(ld, dict) and ld.get('lead') and str(ld.get('asof') or '')[:10] == str(asof or '')[:10]:
             out['lead'] = ld
+            o1 = (old or {}).get('lead') or {} if isinstance(old, dict) else {}
+            if o1.get('id') and o1['id'] != ld['lead'].get('id'):   # 글(meaning.lead)은 옛 1위로 썼을 수 있음 — 막지 않고 알림만
+                print(f"대장 업종이 바뀜: 글을 쓸 때 {o1.get('name')}({old.get('asof')}) → 잠글 때 {ld['lead'].get('name')}({ld.get('asof')}) — meaning.lead 글 확인", file=sys.stderr)
         elif isinstance(ld, dict):
             print(f"대장 업종 판 기준일 {ld.get('asof')} ≠ 판 {asof} — 붙이지 않음", file=sys.stderr)
     except Exception:  # noqa: BLE001
