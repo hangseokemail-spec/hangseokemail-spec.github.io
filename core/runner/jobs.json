@@ -420,6 +420,33 @@
    "timeout_why": "12/22 19:20 hq 임시: 오늘 6번 40분 시간 초과(supertrend 반복에서 멈춤, finance 넘김 편지 20261222-1825)로 큰 자리를 붙잡아 아침 순서가 밀림. 평소 8분 → 15분 한도, 07:45 칸에서 다시. finance가 원인을 고치면 timeout_min_before로 되돌릴 것."
   },
   {
+   "name": "chart-st-diag",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "where": "server",
+   "where_why": "서버 캐시 chart_px와 서버 패키지에서만 생기는 멈춤이라 서버에서 잼",
+   "cron": [
+    "50 8 23 12 *",
+    "20 10 23 12 *"
+   ],
+   "late_ok_min": 60,
+   "timeout_min": 6,
+   "mem_mb": 90,
+   "mem_src": "추정(일봉 csv 하나씩)",
+   "cmd": [
+    "python core/runner/chart_st_diag.py core/ops/chart_st_diag.txt"
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/chart_st_diag.txt"
+    ],
+    "message": "chart-daily 슈퍼트렌드 진단 {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "12/23 금융 신선도: chart-daily가 12/22부터 슈퍼트렌드(pandas_ta_classic)에서 멈춰 시간 초과(hq 편지 core/signal/finance/inbox/20261222-1825). 읽기만 하는 한 번짜리 진단 — 끝나면 지움."
+  },
+  {
    "name": "chart-sectors",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
