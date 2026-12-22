@@ -141,7 +141,7 @@ const pull = async list => {
   if (!Object.keys(got).length) return; Object.assign(Q, got); const v = taLive.board(IX0, Q); if (v) IX = v; stamp(); wake();
 };
 const beat = first => { if (document.hidden || !first && !taLive.open()) return; if (first || !need.length && Date.now() - last > 11e4) { last = Date.now(); pull(taLive.all()) } else if (need.length) pull(need) };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && IX) beat() });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && IX) beat(!last) });
 const note = (o, n, t) => { const live = o.detail.live;
   return `${live && !o.live && live.state !== n.state ? `장중 ${usd(live.price, t)}로 마감하면 판정이 '${esc(live.label)}'로 바뀝니다. ` : ''}${n.since_days > 1 ? `${own ? '새로 살 때의 신호가' : '이 신호가'} ${n.since_days}거래일${n.since_more ? ' 넘게' : '째'} 이어지고 있습니다.` : '이날 바뀐 신호입니다.'}${!own && n.state === 'buy' ? o.detail.risk?.rate > o.detail.risk?.base ? ' 오름세지만 움직임이 거칠어, 크게 다칠 위험은 보통 종목보다 높습니다.' : ' 오름세가 살아 있다는 뜻이지, 곧 오른다는 뜻은 아닙니다.' : ''}${o.reason ? ' ' + word(o.reason) : ''}` };
 const pt = v => Math.round(v);
