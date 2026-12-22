@@ -731,8 +731,8 @@ def _read_ops(P, p):
 
 
 def pending_accounts(L, data):
-    """화면에서 넣었지만 아직 장부에 안 들어간 보유 변경의 계좌들. 어느 계좌인지 모르면 '*', 못 읽으면 None."""
-    P, out = _paths(data), set()
+    """화면에서 넣었지만 아직 장부에 안 들어간 보유 변경의 {계좌: 넣은 때}. 어느 계좌인지 모르면 '*', 못 읽으면 None."""
+    P, out = _paths(data), {}
     ids = _load(os.path.join(_db(os.path.realpath(L)), 'op_ids.json'), [])
     try:
         for p in (P['ops'], P['ops'] + '.applied', *glob.glob(P['ops'] + '.take-*')):
@@ -743,7 +743,8 @@ def pending_accounts(L, data):
                 rows = [json.loads(z) for z in f if z.strip()]
             for o in rows:
                 if o.get('op') in ('apply', 'import') and not (o.get('oid') and isinstance(ids, list) and o['oid'] in ids):
-                    out.add(str(o.get('account') or '*') if o['op'] == 'apply' else '*')
+                    a = str(o.get('account') or '*') if o['op'] == 'apply' else '*'
+                    out[a] = min(out.get(a) or '9', str(o.get('at') or ''))
     except (OSError, ValueError, AttributeError):
         return None
     return out

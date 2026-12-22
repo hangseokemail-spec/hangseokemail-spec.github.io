@@ -205,7 +205,10 @@ def vapid_auth(endpoint, priv, pub, ttl=12 * 3600):
 
 def send_one(sub, payload, priv, pub, urgency='normal', ttl=86400, opener=None):
     """→ HTTP 상태(201·200 성공, 404·410 구독 사라짐) 또는 0(닿지 못함)."""
-    body = encrypt(json.dumps(payload, ensure_ascii=False).encode('utf-8'), sub['keys']['p256dh'], sub['keys']['auth'])
+    try:
+        body = encrypt(json.dumps(payload, ensure_ascii=False).encode('utf-8'), sub['keys']['p256dh'], sub['keys']['auth'])
+    except Exception:  # noqa: BLE001 — 키가 깨진 기기 하나가 다른 기기·텔레그램까지 막지 않게(5번이면 등록이 지워짐)
+        return 0
     req = urllib.request.Request(sub['endpoint'], data=body, method='POST', headers={
         'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'TTL': str(ttl), 'Urgency': urgency,
         'Authorization': vapid_auth(sub['endpoint'], priv, pub)})
@@ -389,7 +392,7 @@ def entering(L, data, got):
     import book
     import cond_check as CC
     p = book.pending_accounts(L, data)
-    return p is None or bool(p) and ('*' in p or any(set(CC.accounts_of(v['x'])) & p for v in got.values()))
+    return p is None or bool(p) and ('*' in p or any(set(CC.accounts_of(v['x'])) & set(p) for v in got.values()))
 
 
 def said(L, data, hub, i, t=None, live=None):
@@ -406,6 +409,9 @@ def said(L, data, hub, i, t=None, live=None):
         if k is None or not AG.passed(a, t, live) or entering(L, data, live(AG.ids_of(a))) or any(B.acked(v['x'], k) for v in live(AG.ids_of(a)).values()):
             return ''
     return r['said']
+
+
+TW_SAME = '조금 전에 나갔을 수 있는 같은 할 일 — 이미 하셨으면 넘기세요'
 
 
 def _good(r):
@@ -431,17 +437,45 @@ def _send(L, data, dry, opener, tg, t, hub, live):
     live = live or live_of(L, hub, tnow)
     ack = B.acks(data)
     st = B.sent_log(L, tnow)
-    bad = '보낸 기록 파일(wealth/turn/push_state.json)을 못 읽음' if st is None else '봤음 파일(ack.json)을 못 읽음' if ack is None else ''
+    loc = B.sent_local(data)
+    bad = '보낸 기록 파일(wealth/turn/push_state.json)을 못 읽음' if st is None else '서버 발송 일지(sent_local.json)를 못 읽음' if loc is None else '봤음 파일(ack.json)을 못 읽음' if ack is None else ''
     trig_bad = not bad and getattr(live, 'bad', False)
     bad = bad or ('트리거 파일(wealth/triggers.json)을 못 읽음' if trig_bad else '')
     if bad:   # 무엇을 이미 보냈는지·보셨는지 모름 — 매매 글이 두 번 나가지 않게 이번 회차는 쉬고 알림
         print(f'자산관리사 알림: {bad} — 보내지 않음', file=sys.stderr)
         if not dry:
-            nm, todo = 'wealth-보낸기록깨짐' if st is None else 'wealth-트리거파일깨짐' if trig_bad else 'wealth-봤음깨짐', '다음 회차에도 같으면 마지막 멀쩡한 판으로 되돌린다(보낸 기록은 비공개 장부 git 기록).'
+            nm, todo = 'wealth-보낸기록깨짐' if st is None or loc is None else 'wealth-트리거파일깨짐' if trig_bad else 'wealth-봤음깨짐', '다음 회차에도 같으면 마지막 멀쩡한 판으로 되돌린다(보낸 기록은 비공개 장부 git 기록).'
             B.alarm(hub, nm, bad, todo, tnow)
             B.leave_alarm(L, 'push', f'{nm}-{tnow:%m%d}', B.alarm_body(bad + ' — 매매 알림이 두 번 나가지 않게 이번 회차는 쉼', todo, tnow), tnow)
         return 0
+    st.setdefault('sent', {})
+    for i, z in loc.items():   # 나갔는데 장부에 못 올라간 것 — 다시 안 나가게
+        if z.get('done') and i not in st['sent']:
+            st['sent'][i] = {'at': z.get('at'), 'web': 0, 'tg': '서버 일지', 'said': ''}
     batch, st = due(L, tnow, live, hub, ack, st)
+
+    def note_try(a, done):   # 보내기 바로 앞(done=False)과 나간 바로 뒤(True)에 서버 폴더에 적음. 못 적으면 예외 — 적지 못하는 채로 보내지 않음
+        if dry or a.get('kind') != 'trigger':
+            return
+        cut_ = (tnow - __import__('datetime').timedelta(days=6)).isoformat(timespec='minutes')
+        for k in [k for k, z in loc.items() if str(z.get('at')) < cut_]:
+            loc.pop(k)
+        loc[a['id']] = {'at': B.stamp(tnow), 'done': bool(done or (loc.get(a['id']) or {}).get('done'))}
+        subs_path(data)   # 폴더
+        B.write(os.path.join(data, 'wealth', 'push', 'sent_local.json'), loc)
+
+    def maybe(a):   # 앞 회차에 보내다 멈췄거나 응답을 못 받음 — 나갔을 수도 있으니 처음 듣는 말처럼 하지 않음
+        if a.get('kind') != 'trigger' or a.get('note') or a['id'] not in loc or TW_SAME in str(a.get('push')):
+            return a
+        return {**a, 'push': f"{TW_SAME} · {a.get('push') or ''}", **({'tg': f"{TW_SAME}\n{a['tg']}"} if a.get('tg') else {})}
+    batch = [maybe(a) for a in batch]
+    if not dry and any(a.get('kind') == 'trigger' and not a.get('note') for a in batch):   # 화면 입력이 걸려 할 일이 쉬는 것이 길어지면 조용히 두지 않음
+        import book
+        p = book.pending_accounts(L, data)
+        if p is None or any(v < (tnow - __import__('datetime').timedelta(minutes=30)).isoformat(timespec='minutes') for v in p.values()):
+            what, todo = '화면에서 넣은 매매가 30분 넘게 장부에 안 들어감 — 그동안 그 계좌의 할 일 알림이 쉼', '서버 작업 wealth-book의 기록과 자료 폴더 wealth/in/book_ops.jsonl(.bad)을 본다.'
+            B.alarm(hub, 'wealth-입력밀림', what, todo, tnow)
+            B.leave_alarm(L, 'push', f'wealth-입력밀림-{tnow:%m%d}', B.alarm_body(what, todo, tnow), tnow)
     stp = os.path.join(L, 'wealth', 'turn', 'push_state.json')
 
     def still(a):   # 보낼 때마다 바로 앞에서 장부·자료·봤음을 새로 읽어 다시 확인
@@ -485,10 +519,12 @@ def _send(L, data, dry, opener, tg, t, hub, live):
             for a in grp:
                 if i in dead or not still(a):
                     continue
+                note_try(a, False)
                 code = 201 if dry else send_one(s, payload_of(a), pv, pb, 'high' if a.get('level') == 'strong' else 'normal', opener=opener)
                 if code in (200, 201, 202):
                     oks += 1
                     web[a['id']] = web.get(a['id'], 0) + 1
+                    note_try(a, True)
                     hit.add(i)
                     if not dry:   # 한 기기로 나가면 곧바로 적음 — 다음 기기 앞에서 멈춰도 앱에 두 번 가지 않고, 텔레그램은 5분 뒤에 감
                         if web[a['id']] == 1 and tg_text([a], every):
@@ -501,11 +537,16 @@ def _send(L, data, dry, opener, tg, t, hub, live):
                     miss.add(i)
         text = tg_text(grp, every or not any(web.values()))
         valid = all(still(a) for a in grp)
+        if text and valid:
+            for a in grp:
+                note_try(a, False)
         r, went, left = ('건너뜀(시험)', False, []) if dry else ('앱만', False, []) if not text else ('그사이 조건이 바뀜', False, []) if not valid else tg_parts(text, tg)
         told.append(r)
         if dry:
             continue
         for a in grp:
+            if went:
+                note_try(a, True)
             st['tg_again'] = [z for z in st.get('tg_again') or [] if (z.get('rec') or {}).get('id') != a['id']]
             if not went and not web.get(a['id']):   # 어디로도 못 나감 — 보낸 것으로 적지 않고 다음 회차에 다시(이틀까지)
                 if valid and text:

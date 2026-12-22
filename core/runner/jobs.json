@@ -10644,6 +10644,7 @@
      "wealth/turn/push_state.json",
      "wealth/turn/alarm_push.json"
     ],
+    "always": true,
     "message": "자산관리사 알림 보냄 {kst_date} {kst_hm}(서버 wealth-push)"
    },
    "where_why": "웹 푸시 구독·VAPID 키가 레이더 API 자료 폴더(seoks-rq 그룹)에 있음, 텔레그램 봇 직접",

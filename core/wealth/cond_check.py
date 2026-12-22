@@ -534,7 +534,11 @@ def one(v, x, F, floor=None):
             # 신용잔고는 한 달 늦게 나오는 월간 자료라 일부러 뺌 — 발표 뒤 값을 기다리면 한 달 넘게 막힘
             if relf and s != 'margin_dd' and close_ts('us', dt.date.fromisoformat(str(got[0])[:10])) <= relf:
                 return out(text, None, '발표 뒤 값 — 첫 종가를 기다림', got[0])   # 발표를 함께 약속했으면 발표 뒤에 끝난 날의 지표만(이익 추정은 거시 발표와 무관해 그대로)
-            return out(text, OPS[v['op']](got[1], lim), f'{got[1]:g}', got[0])
+            if s in ('fg', 'a50') and x:   # 매 거래일 나오는 지표 — 전날 값으로 할 일을 말하지 않음(하루 늦게 나오는 금리와 월간 자료는 날짜를 적고 씀. 대세 무효선 {}도 그대로)
+                last, final = session('us', F['t'])
+                c = _ind_then(v, {**F, '_ind_day': last if final else prev_session('us', last)}, relf)
+                return {**c, 'now': f"{c['now']}({_md(c['asof'])})"} if c['ok'] is not None else c
+            return out(text, OPS[v['op']](got[1], lim), f'{got[1]:g}({_md(got[0])})', got[0])
         if ty == 'released':
             text = f"{v['series']} {v['period'][:7]}월분 발표됨"
             got = (F.get('rel') or {}).get(v['series'])
