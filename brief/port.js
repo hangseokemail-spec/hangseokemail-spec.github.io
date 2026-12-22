@@ -138,7 +138,7 @@
       <div class="po-scroll"><table class="board num po-tt po-rtt"><thead><tr><th></th>${labs.map(l => `<th>${l}</th>`).join('')}</tr></thead><tbody>${names.map(rowP).join('')}${rowB('SPY')}${rowB('QQQ')}</tbody></table></div>`;
   }
   /* 시트 — 카드 높이를 바꾸지 않게 화면 위에 띄워 연다(O2 3절). 닫기 단추·바깥 누르기·Esc */
-  const sheet = (id, kind, title, body) => `<div class="po-sheet" id="${id}-${kind}" hidden role="dialog" aria-label="${esc(title)}"><div class="po-sbox"><header><b>${esc(title)}</b><button type="button" class="po-x" aria-label="닫기">닫기 ✕</button></header><div class="po-sbody">${body}</div></div></div>`;
+  const sheet = (id, kind, title, body) => `<div class="po-sheet" id="${id}-${kind}" hidden role="dialog" aria-label="${esc(title)}"><div class="po-sbox"><header><b>${esc(title)}</b><button type="button" class="po-x" aria-label="닫기">닫기</button></header><div class="po-sbody">${body}</div></div></div>`;
 
   /* (12/12 14:50 원그래프 donut()은 위 bars()로 바꿈 — 같은 항목·숫자) */
   /* ETF 속 — 서버 wealth-etf-look이 받는 공개 구성 종목(상위)·한 줄 설명(core/wealth/etf_look.py). 코드만, AI 없음 */

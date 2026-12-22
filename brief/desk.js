@@ -402,7 +402,7 @@ function chartBox() {
 B.chartOpen = (title, pts, def, th, note, read) => {   // read: 12/12 Desk 단순화 — 타일을 누르면 한 줄 풀이(판 desk_reads)를 차트 위에
   const o = chartBox(); let per = def.per0 || (def.kind === 'prob' ? 1e9 : 252);
   const draw = () => {
-    const a = pts.slice(-per); if (a.length < 2) { o.innerHTML = `<div class="bx"><button class="x" aria-label="닫기">×</button><p>${esc(title)} — 그릴 자료가 모자랍니다.</p></div>`; o.classList.add('on'); return; }
+    const a = pts.slice(-per); if (a.length < 2) { o.innerHTML = `<div class="bx"><button class="x" aria-label="닫기">닫기</button><p>${esc(title)} — 그릴 자료가 모자랍니다.</p></div>`; o.classList.add('on'); return; }
     const W = Math.min(innerWidth - 40, 760), H = Math.min(300, Math.round(W * .56)), L = 52, R = 10, T = 12, Bm = 26;
     let v = a.map(p => p[1]); if (th) v = v.concat([th.value]);
     let lo = Math.min(...v), hi = Math.max(...v); if (hi === lo) { hi += 1; lo -= 1; } const pad = (hi - lo) * .06; lo -= pad; hi += pad;
@@ -414,7 +414,7 @@ B.chartOpen = (title, pts, def, th, note, read) => {   // read: 12/12 Desk 단�
     const xl = [0, Math.floor((a.length - 1) / 2), a.length - 1];
     const first = a[0][1], last = a[a.length - 1][1], ch = def.kind === 'bp' ? `${last - first > 0 ? '+' : last - first < 0 ? '−' : ''}${fmt(Math.abs(last - first) * 100, 0)}bp` : def.kind === 'prob' ? `${last - first > 0 ? '+' : ''}${fmt((last - first) * 100, 1)}%p` : def.kind === 'pt' ? `${last - first > 0 ? '+' : ''}${fmt(last - first, 2)}` : pct((last / first - 1) * 100, 1);
     const mx = Math.max(...a.map(p => p[1])), mn = Math.min(...a.map(p => p[1]));
-    o.innerHTML = `<div class="bx"><button class="x" aria-label="닫기">×</button>
+    o.innerHTML = `<div class="bx"><button class="x" aria-label="닫기">닫기</button>
       <p class="h"><b>${esc(title)}</b> <span class="num">${fv(last)}</span> <small class="num ${cls(last - first)}">${(PERS.find(x => x[1] === per) || [''])[0]} ${ch}</small></p>
       ${read ? `<p class="dk1-rdl" data-g>${read}</p>` : ''}
       ${def.kind !== 'prob' && pts.length > 21 ? `<p class="mvr num">${[[1, '1일'], [5, '1주'], [20, '1개월']].map(([k, t]) => { const c = chgOf(pts, def, k); return `<span><i>${t}</i> <b class="${cls(c)}">${chgTxt(c, def) || '–'}</b></span>`; }).join('')}</p>` : ''}
@@ -462,7 +462,7 @@ function secChart(etf) {
   const P = [['하루', 'd1'], ['1주', 'w1'], ['1달', 'm1'], ['3달', 'm3'], ['6달', 'm6'], ['연초', 'ytd'], ['1년', 'y1']];
   const vals = P.map(([, k]) => s[k]).concat(spy ? P.map(([, k]) => spy[k]) : []), M = Math.max(1, ...vals.map(v => Math.abs(v || 0)));
   const o = chartBox();
-  o.innerHTML = `<div class="bx"><button class="x" aria-label="닫기">×</button><p class="h"><b>${esc(s.s)} (${esc(s.etf)})</b> <small>기간별 수익률 · 회색 = S&amp;P 500</small></p>
+  o.innerHTML = `<div class="bx"><button class="x" aria-label="닫기">닫기</button><p class="h"><b>${esc(s.s)} (${esc(s.etf)})</b> <small>기간별 수익률 · 회색 = S&amp;P 500</small></p>
     <div class="bars">${P.map(([n, k]) => `<div class="br"><span class="n">${n}</span><span class="tr"><i class="${(s[k] || 0) >= 0 ? 'u' : 'd'}" style="width:${Math.abs(s[k] || 0) / M * 50}%;${(s[k] || 0) >= 0 ? 'left:50%' : `right:50%`}"></i>${spy ? `<i class="sp" style="width:${Math.abs(spy[k] || 0) / M * 50}%;${(spy[k] || 0) >= 0 ? 'left:50%' : 'right:50%'}"></i>` : ''}</span><b class="num ${cls(s[k])}">${pct(s[k], 1)}</b></div>`).join('')}</div>
     <p class="nt">200일선 ${s.above200 ? '위' : '아래'}(${pct(s.d200, 1)}) · ${esc(sdate(((B.d || {}).sec || {}).asof || ''))} 기준 · chart/data/sectors.json</p></div>`;
   o.classList.add('on');
