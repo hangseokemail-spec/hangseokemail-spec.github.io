@@ -1,16 +1,31 @@
-name: 아이패드 터치 시험(임시 가지)
+name: 아이패드 터치 시험(임시)
 on:
   push:
     branches: [claude/project-thread-8brw62]
-permissions:
-  contents: read
+    paths: ['.github/ios/**', '.github/workflows/ios-touch.yml']
 jobs:
-  touch:
+  ipad:
+    strategy:
+      fail-fast: false
+      matrix: {ios: ['iOS-26', 'iOS-18']}
     runs-on: macos-15
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - run: python3 .github/ios/touch.py
+        env: {IOS: "${{ matrix.ios }}"}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: shots, path: shots}
+        with: {name: "shots-${{ matrix.ios }}", path: shots}
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          (python3 -m http.server 8000 >/dev/null 2>&1 &)
+          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright && npx playwright install --with-deps webkit >/dev/null
+          cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/pw/node_modules node .github/ios/pw.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: shots-webkit, path: shots}

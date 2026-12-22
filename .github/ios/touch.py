@@ -5,9 +5,16 @@ os.makedirs('shots', exist_ok=True)
 if BASE.startswith('http://localhost'): subprocess.Popen([sys.executable, '-m', 'http.server', '8000'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 L = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']))['devices']
 D = [(r, d) for r, v in L.items() for d in v if 'iOS' in r and d['name'].startswith('iPad Pro')]
+W = os.environ.get('IOS', ''); D = [x for x in D if W in x[0]] or D; print(sorted({x[0].split('.')[-1] for x in D}), flush=True)
 D.sort(key=lambda x: ('13' in x[1]['name'] or '12.9' in x[1]['name'], x[0])); R, dev = D[-1]; print(R, dev['name'], flush=True)
 subprocess.run(['xcrun', 'simctl', 'boot', dev['udid']]); subprocess.run(['xcrun', 'simctl', 'bootstatus', dev['udid'], '-b'], stdout=subprocess.DEVNULL, timeout=400)
 subprocess.run(['sudo', 'safaridriver', '--enable']); subprocess.Popen(['safaridriver', '-p', '4444']); time.sleep(3)
+subprocess.run(['open', '-a', 'Simulator'])
+for _ in range(8):
+    if subprocess.run(['xcrun', 'simctl', 'openurl', dev['udid'], BASE + '/ta/#NVDA']).returncode == 0: break
+    time.sleep(10)
+time.sleep(40); snap = lambda n: subprocess.run(['xcrun', 'simctl', 'io', dev['udid'], 'screenshot', f'shots/{n}.png'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+snap('boot')
 def wd(m, p, b=None, t=120):
     r = urllib.request.Request('http://localhost:4444' + p, method=m, data=None if b is None else json.dumps(b).encode(), headers={'content-type': 'application/json'})
     try: return json.loads(urllib.request.urlopen(r, timeout=t).read())['value']
@@ -15,7 +22,7 @@ def wd(m, p, b=None, t=120):
 for k in range(3):
     try:
         S = wd('POST', '/session', {'capabilities': {'alwaysMatch': {'browserName': 'safari', 'platformName': 'iOS', 'safari:useSimulator': True, 'safari:deviceUDID': dev['udid']}}}, 300); break
-    except Exception as e: print('세션', e, flush=True); time.sleep(10)
+    except Exception as e: print('세션', e, flush=True); snap(f'session{k}'); time.sleep(10)
 s = '/session/' + S['sessionId']; print({k: S['capabilities'].get(k) for k in ('browserVersion', 'safari:platformVersion', 'platformName')}, flush=True)
 js = lambda c, *a: wd('POST', s + '/execute/sync', {'script': c, 'args': list(a)})
 REC = """window.__L=[];window.__E={};['touchstart','touchmove','touchend','touchcancel','pointerdown','pointermove','pointerup','pointercancel','contextmenu','selectionchange','click'].forEach(t=>document.addEventListener(t,e=>{__E[t]=(__E[t]||0)+1;if(t==='pointerdown')__E.type=e.pointerType+' trusted '+e.isTrusted},true));
