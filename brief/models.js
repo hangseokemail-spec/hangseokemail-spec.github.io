@@ -279,6 +279,21 @@ function aeTrRows(rows, max) {
     const tag = solid ? AE_KIND[k.kind] : f.by.length > 1 ? `ETF ${f.by.length}개` : `수량 ${k.pct > 0 ? '+' : '−'}${fmt(Math.abs(k.pct), Math.abs(k.pct) < 10 ? 1 : 0)}%`;
     return `<li><button type="button" class="ae-row2" data-c="${esc(k.e.code)}"><span class="a"><b>${esc(aeShort(f.nm))}</b>${f.nm === f.t ? '' : ` <i>${esc(f.t)}</i>`}</span><em class="${solid ? 'on' : ''}">${tag}</em><span class="z num">${fmt(f.z, 2)}<small>%p</small></span><span class="e">${esc(k.e.name.replace(/액티브$/, ''))}${f.by.length > 1 ? ` 외 ${f.by.length - 1}개` : ''}</span><span class="g"><u style="width:${Math.max(1.5, f.z / max * 100).toFixed(1)}%"></u></span></button></li>`; }).join('');
 }
+/* 첫 화면의 늘린·줄인 칸을 빈칸 없이 채울 줄 n개(12/22 석스님 "빈칸 없게 채워줘").
+   바뀐 종목이 모자라면 지어내지 않고 ① 그렇게 한 ETF별 합계 ② 많이 담은 회사(오른쪽 칸 다음 순위)로 잇는다. */
+function aeFill(rows, max, n, b, skip, w, none) {
+  if (rows.length >= n) return aeTrRows(rows.slice(0, n), max);
+  const hd = t => `<li class="hd">${t}</li>`;
+  let html = rows.length ? aeTrRows(rows, max) : hd(none), left = n - Math.max(1, rows.length);
+  const li = (code, nm, tk, tag, z, unit, sub, w, c) => `<li><button type="button" class="ae-row2 ${c}"${code ? ` data-c="${esc(code)}"` : ' data-ov="common"'}><span class="a"><b>${esc(nm)}</b>${tk ? ` <i>${esc(tk)}</i>` : ''}</span><em>${tag}</em><span class="z num">${fmt(z, 2)}<small>${unit}</small></span><span class="e">${esc(sub)}</span><span class="g"><u style="width:${Math.max(1.5, w * 100).toFixed(1)}%"></u></span></button></li>`;
+  const m = {}; rows.forEach(f => f.by.forEach(x => { const o = m[x.e.code] = m[x.e.code] || {e: x.e, z: 0, nm: []}; o.z += x.z; o.nm.push([x.z, aeShort(f.nm)]); }));
+  const all = Object.values(m).sort((x, y) => y.z - x.z), es = all.slice(0, left - 1), one = () => hd(`이 종목들을 ${w} ETF는 모두 ${all.length}개입니다`);
+  if (es.length) { html += hd('ETF별로 더하면') + es.map(o => li(o.e.code, o.e.name.replace(/액티브$/, ''), '', `종목 ${o.nm.length}개`, o.z, '%p', o.nm.sort((x, y) => y[0] - x[0]).slice(0, 2).map(x => x[1]).join(', ') + (o.nm.length > 2 ? ` 외 ${o.nm.length - 2}개` : ''), o.z / es[0].z, '')).join(''); left -= es.length + 1; }
+  const cs = left > 1 ? b.common.slice(skip, skip + left - 1) : [], wx = Math.max(.01, ...cs.map(x => x[3]));
+  if (left === 1) html += one();
+  if (cs.length) html += hd('많이 담은 회사, 다음 순위') + cs.map(x => { const nm = aeNm(x[1], x[0]); return li('', aeShort(nm), nm === x[0] ? '' : x[0], `ETF ${x[2]}개`, x[3], '%', '담은 ETF의 평균 비중', x[3] / wx, 'cm'); }).join('');
+  return html;
+}
 function aeEtfCard(e, b) {
   const bn = b.bench[AE_ST.bench] || {}, br = bn.ret || {};
   const r = e.ret || {}, ch = e.chg || {};
@@ -353,9 +368,9 @@ async function showEtf(day) {
     const more = (kk, t) => `<button type="button" class="ae1-more" data-ov="${kk}">${t}</button>`;
     const T = aeTrades(b), mx = Math.max(.01, ...T.up.slice(0, 12).map(f => f.z), ...T.dn.slice(0, 12).map(f => f.z)), cmp = b.etfs.filter(x => x.chg && x.chg.since), wait = b.etfs.filter(x => !(x.chg && x.chg.since));
     const waitNm = [...new Set(wait.map(x => String(x.brand || x.house).split(' (')[0]))];
-    const since = [...new Set(cmp.map(x => x.chg.since))].sort(), u = T.up[0], d = T.dn[0], N2 = innerWidth < 1100 ? 6 : 14;
+    const since = [...new Set(cmp.map(x => x.chg.since))].sort(), u = T.up[0], d = T.dn[0];
     const h1 = !cmp.length ? '새 보유 자료를 기다리고 있습니다' : u && d ? `${F.josa(esc(u.nm), '을', '를')} ${u.by[0].kind === 'new' ? '새로 담고' : '가장 많이 늘리고'}, ${F.josa(esc(d.nm), '을', '를')} ${d.by[0].kind === 'out' ? '모두 뺐습니다' : '가장 많이 줄였습니다'}` : u ? `${F.josa(esc(u.nm), '을', '를')} 가장 많이 늘렸습니다` : d ? `${F.josa(esc(d.nm), '을', '를')} 가장 많이 줄였습니다` : '크게 늘리거나 줄인 종목이 없습니다';
-    const side = (c, t, a, w) => `<section class="${c}" aria-label="${t}"><h2 data-textfit="off">${t} <small>${a.length}개</small></h2>${a.length ? `<ul data-textfit="off">${aeTrRows(a.slice(0, N2), mx)}</ul>${more('flow', '모두 보기')}` : `<p class="note">${cmp.length ? `수량을 2% 넘게 ${w} 종목이 없습니다.` : '다음 보유 자료가 들어오면 보입니다.'}</p>`}</section>`;
+    const side = (c, t, a, w) => `<section class="${c}" aria-label="${t}"><h2 data-textfit="off">${t} <small>${a.length}개</small>${a.length ? more('flow', '모두 보기') : ''}</h2><ul data-textfit="off"></ul></section>`;
     const nb = nv.length ? `<section><h2 data-textfit="off">제값과 가장 벌어진 ETF</h2><ul class="nt-n" data-textfit="off">${nv.map(([x, n]) => `<li><button class="ae1-lk" data-c="${esc(x.code)}">${esc(x.name.replace(/액티브$/, ''))}</button><b class="num ${n.disp > 0 ? 'up' : 'down'}">${aeDisp(n.disp)}</b></li>`).join('')}</ul></section>` : '';
     const small = innerHeight < 900 && innerWidth >= 1100;
     const grid = side('up', '▲ 늘린 종목', T.up, '늘린') + side('down', '▼ 줄인 종목', T.dn, '줄인')
@@ -367,9 +382,16 @@ async function showEtf(day) {
       <p class="ae-t2n">막대와 숫자(%p)는 사거나 판 몫이 그 ETF에서 차지하는 비중이고, 여러 ETF가 사거나 팔았으면 더한 값입니다. 주가가 올라 비중이 커진 것은 넣지 않았습니다.</p>
       <div class="ae1-btns"><button data-ov="house">운용사별로 보기</button><button data-ov="etf">ETF 하나씩 보기</button>${nw.length ? `<button class="sub" data-ov="new">새로 나온 ETF ${nw.length}개</button>` : ''}<button class="sub" data-ov="note">자료 설명</button></div>
       ${ov ? `<div class="ae1-ov">${ovHtml()}</div>` : ''}</div>`;
-    const ls = el.querySelectorAll('.ae-t2:not(.all)>.up,.ae-t2:not(.all)>.down');   // 두 목록은 같은 줄 수로, 칸에 온전히 들어가는 만큼만
-    const cut = () => { if (innerWidth < 1100 || !el.querySelector('.ae-t2')) return; ls.forEach(x => { const q = x.querySelector('ul'); while (q && q.children.length > 3 && x.scrollHeight > x.clientHeight + 1) q.lastElementChild.remove(); }); };
-    cut(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(cut);
+    // 줄 수는 칸 높이로 정하고(글씨 크기는 그대로) 남는 몇 픽셀은 줄 간격이 고르게 나눠 가진다. 돌리거나 창 크기가 바뀌면 다시 채운다
+    const fill = () => { const wide = innerWidth >= 1100, ul = ['up', 'down'].map(c => el.querySelector(`.ae-t2:not(.all)>.${c}>ul`)); if (!ul[0]) return;
+      ul.forEach(q => q.innerHTML = '');   // 제목이 길어 두 줄이 된 날은 그만큼 칸을 낮춰 한 화면에 둔다
+      const g = ul[0].closest('.ae-t2'); g.style.height = ''; const over = wide ? document.documentElement.scrollHeight - innerHeight : 0; if (over > 0 && over < 90) g.style.height = `${g.offsetHeight - over}px`;
+      const n = ul.map(q => wide ? Math.max(3, Math.floor(q.clientHeight / (innerHeight < 900 ? 58 : 66))) : 6);
+      ul.forEach((q, i) => { const a = i ? T.dn : T.up; q.innerHTML = innerWidth <= 760 && a.length ? aeTrRows(a.slice(0, 6), mx) : aeFill(a, mx, n[i], b, 6 + (i ? n[0] : 0), i ? '줄인' : '늘린', cmp.length ? `수량을 2% 넘게 ${i ? '줄인' : '늘린'} 종목이 없습니다` : '다음 보유 자료가 들어오면 보입니다');
+        q.onclick = ev => { const x = ev.target.closest('.ae-row2'); if (!x) return; ev.stopPropagation(); if (x.dataset.ov) openOv(x.dataset.ov); else { AE_ST.etf = x.dataset.c; openOv('etf'); } }; });
+      // 좁은 칸에서 넘치는 이름은 글씨를 줄이지 않고 끝 낱말부터 뺀다(옆에 티커가 있다)
+      ul.forEach(q => q.querySelectorAll('.a').forEach(a => { const t = a.querySelector('b'); while (a.scrollWidth > a.clientWidth + 1 && t.textContent.includes(' ')) t.textContent = t.textContent.replace(/\s+\S+$/, ''); })); };
+    fill(); showEtf.fill = fill; if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => showEtf.fill());
     el.querySelectorAll('.ae-seg').forEach(s => s.onclick = ev => { const x = ev.target.closest('button'); if (!x) return; AE_ST[s.dataset.k] = x.dataset.v; draw(); });
     el.querySelectorAll('[data-ov]').forEach(x => x.onclick = ev => { ev.stopPropagation(); openOv(x.dataset.ov); });
     el.querySelectorAll('.ae-hs button').forEach(x => x.onclick = () => { keep(); AE_ST.house = x.dataset.h; draw(); });
@@ -387,7 +409,7 @@ async function showEtf(day) {
       if (bx) bx.onscroll = () => { D.aeOvTop = bx.scrollTop; D.aeOvK = ov; }; }
     if (typeof gloss === 'function') gloss(el);
   };
-  if (!showEtf.esc) { showEtf.esc = 1; addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('#v-etf .ae1-ov')) { const x = $('#v-etf .ae1-ovt .x'); if (x) x.click(); } }); }
+  if (!showEtf.esc) { showEtf.esc = 1; addEventListener('resize', () => showEtf.fill && showEtf.fill()); addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('#v-etf .ae1-ov')) { const x = $('#v-etf .ae1-ovt .x'); if (x) x.click(); } }); }
   draw();
 }
 window.rmChart = rmChart;

@@ -250,3 +250,9 @@
 @media (max-width:1099px){.ae-t2n{position:static;margin:10px 0 0;max-width:none}}
 @media (max-width:760px){.ae-t2.all{grid-template-columns:minmax(0,1fr);gap:20px}.ae-row2{grid-template-columns:minmax(0,1fr) auto;height:72px}.ae-row2 .z{grid-area:1/2}.ae-row2 em{grid-area:2/2;line-height:20px;justify-self:end}.ae-row2 em:not(.on){padding-right:0}.ae-row2 .e{grid-area:2/1}}
 @media (min-width:761px) and (max-width:1099px){.ae-t2:not(.all){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ae-t2 .r{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* 칸을 끝까지 채운다: 줄 수는 models.js fill, 남는 높이는 줄마다 고르게 */
+.ae-t2:not(.all)>section>h2{display:flex;align-items:baseline;gap:6px}.nt .ae-t2 h2 .ae1-more{align-self:center;margin:-10px 0 -10px auto;font-family:var(--sans);letter-spacing:0}
+.ae-t2 li.hd{display:flex;align-items:flex-end;padding-bottom:9px;box-sizing:border-box;border-top:1px solid var(--hair);font-size:15px;font-weight:800;color:var(--mute)}.ae-t2 li.hd+li .ae-row2{border-top-color:var(--ink)}.ae-row2.cm{--c:#3d4f5c}
+@media (min-width:1100px){.ae-t2:not(.all)>section>ul{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr)}.ae-t2:not(.all)>section>ul .ae-row2{height:100%}.ae-t2:not(.all)>section{padding-bottom:8px!important}.ae-t2 .r .nt-n{flex:1 1 auto;display:grid;grid-auto-rows:minmax(0,1fr)}.ae-t2 .r .nt-n li{height:auto}}
+@media (min-width:761px) and (max-width:1099px){.ae-t2:not(.all)>section>ul{flex:1 1 auto;display:grid;grid-auto-rows:minmax(70px,1fr)}.ae-t2:not(.all)>section>ul .ae-row2{height:100%}}
+.ae-row2 em:not(.on){padding-left:0;padding-right:0}

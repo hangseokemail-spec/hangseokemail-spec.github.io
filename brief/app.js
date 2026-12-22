@@ -357,7 +357,7 @@ async function showEarn(date, active) {
   await BB.earnPage(el, e, active);
 }
 async function showEtfTab(active) {
-  await need('models.js?v=14');
+  await need('models.js?v=15');
   if (!active()) return;
   await need('front.js?v=4');
   if (!active()) return;
