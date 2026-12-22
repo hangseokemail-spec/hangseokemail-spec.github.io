@@ -9,7 +9,7 @@ const usd = (v, t) => won(t) ? Math.round(v).toLocaleString('ko-KR') + '원' : '
 const sgn = (v, d = 1) => (Math.abs(v).toFixed(d) == 0 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(d) + '%';
 const day = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일` };
 const p0 = v => Math.round(v * 100) + '%';
-let IX, EV, RC, TP, TM, SPY, S, early, held = new Set(keep.get('held', [])), own = false, light = '', filt = keep.get('filt', 'all'), seq = 0;
+let IX, EV, RC, TP, TM, SPY, S, early, held = new Set(keep.get('held', [])), own = false, light = '', filt = [keep.get('filt', 'all')].map(f => 'nte'.includes(f) ? f : 'all')[0], seq = 0;
 const rowOf = r => Object.fromEntries(IX.cols.map((c, i) => [c, r[i]]));
 const json = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
 
@@ -145,8 +145,9 @@ const past = n => {
 };
 const NAME = {buy: '초록불', wait: '노란불, 평균선 위', edge: '노란불, 평균선 아래', avoid: '빨간불'};
 /* ── 목록: 모두 점수 순서. 거르면 그 안에서 순위를 다시 매긴다 ── */
-const FILT = [['all', '전체'], ['n', '나스닥100'], ['s', 'S&P500'], ['t', '시총 50위'], ['e', 'ETF']];
-const pass = z => filt === 'e' ? z.tag.includes('e') : !z.tag.includes('e') && (filt === 'all' || z.tag.includes(filt));
+const FILT = [['all', 'S&P500'], ['n', '나스닥100'], ['t', '시총 50위'], ['e', 'ETF']];
+// 순위에는 S&P 500 회사만 올린다(석스님 2026-12-22). 바깥 회사는 찾기와 보유 목록에서만 보인다.
+const pass = z => filt === 'e' ? z.tag.includes('e') : z.tag.includes('s') && (filt === 'all' || z.tag.includes(filt));
 const by = (k, on = () => 1) => IX.rows.map(rowOf).filter(z => z[k] != null && pass(z) && on(z)).sort((a, b) => b[k] - a[k] || (a.t < b.t ? -1 : 1));
 const why = z => { const gap = sgn((z.sell / z.close - 1) * 100).slice(1), up = (z.need / z.close - 1) * 100;
   return z.state === 'buy' ? `파는 선까지 ${gap}` : z.state === 'avoid' ? `${z.days === 1 ? '방금 깨짐' : `깨진 지 ${z.days}일째`}, 선보다 ${sgn((z.close / z.sell - 1) * 100).slice(1)} 아래` : up > .01 ? `${usd(z.need, z.t)} 위로 ${sgn(up)} 남음` : z.early ? `가격은 됐고 ${z.early}거래일 더` : '반년 안에는 안 됨' };
