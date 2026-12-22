@@ -230,14 +230,14 @@
    "f0": 0.5,
    "add": 2,
    "addk": 3,
-   "stop": 4,
+   "stop": 8,
    "exit": 1,
    "part": 1,
    "pfrac": 0.33,
    "rebuy": 1,
    "tstop": 0,
    "sw": 0,
-   "hold": 0,
+   "hold": 1,
    "pon": 1,
    "poff": 2,
    "key": 1
@@ -296,10 +296,10 @@
   ]
  ],
  "code": {
-  "PROTOCOL.md": "8e836b0bf7126cc3",
-  "sim.py": "f710dcba866166bb",
-  "land.py": "4534c3ddcc4dc9c1",
+  "PROTOCOL.md": "29a13587b91ad7bc",
+  "sim.py": "c408211fa4d37b0c",
+  "land.py": "720e3859842ae4d7",
   "ptab.py": "913884870c087ab1",
-  "confirm.py": "e07b3db1b0abed5c"
+  "confirm.py": "11fe3c88de307997"
  }
 }

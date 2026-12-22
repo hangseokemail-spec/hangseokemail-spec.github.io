@@ -54,7 +54,7 @@ def ptable(L,a,b,tab=None):
     np.add.at(n,(o,e),1);np.add.at(y,(o,e),X[:,2]);ev=np.zeros((2,10));f=np.unique(np.c_[X[:,0]*1e5+(t-X[:,4]),o*10+e],axis=0)[:,1].astype(int);np.add.at(ev,(f//10,f%10),1);return n,y,ev
 def market(a):
     k,start,end,seeds,killed,cost=a;L=land(k)
-    if killed:kill(L,7)
+    if killed:kill(L,7,killed)
     b=int(np.searchsorted(L.d,end));o,t=books(L,b,seeds,cost);i=max(first(L)+2,int(np.searchsorted(L.d,start)),262);return k,L.d[:b],i,o,t,None if killed or cost>1 else [x.tolist() for x in ptable(L,i,b)]
 def report(res,start='1900',end='2100',show=True):
     """시장들에 같은 돈: 날짜를 맞춰 평균한다"""
@@ -90,5 +90,5 @@ if __name__=='__main__':
     else:
         if os.path.exists(OPENED):sys.exit('이미 열었습니다: '+OPENED)
         J=lambda killed,cost:[(k,'1997-01-01','2027-01-01',200 if not killed and cost==1 else 60,killed,cost) for k in MK];base=run(J(False,1));out=dict(all=report(base),last5=report(base,'2022-01-01'),table=table(base,FZ['table']),trades={r[0]:r[4] for r in base})
-        print('참고: 미국 최근 5년(다른 시험에 쓴 기간)');u=run([('land_F','1997-01-01','2027-01-01',200,False,1)]);out['us5']=report(u,'2022-01-01');print('사라지는 종목을 넣으면');k=run(J(True,1));out['killed']=report(k);print('비용 두 배');k=run(J(False,2));out['cost2']=report(k)
+        print('참고: 미국 최근 5년(다른 시험에 쓴 기간)');u=run([('land_F','1997-01-01','2027-01-01',200,False,1)]);out['us5']=report(u,'2022-01-01');print('사라지는 종목을 넣으면');k=run(J(.01,1));out['killed']=report(k);print('참고: 해마다 2.5%');k=run(J(.025,1));out['killed25']=report(k);print('비용 두 배');k=run(J(False,2));out['cost2']=report(k)
         json.dump(out,open(OPENED,'w'),ensure_ascii=False,indent=1,default=float)

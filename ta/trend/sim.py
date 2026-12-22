@@ -109,8 +109,8 @@ def sim(O,C,P,E,vr,U,ok,S,park,g,fake,a,b,cost):
             if s<0:free+=1;continue
             c=C[s,t]
             if not np.isfinite(c):
-                if t+5<C.shape[1] and not np.isfinite(C[s,t:t+5]).any():  # 상장폐지: 마지막 값으로 정리
-                    cash+=sh[k]*lp[k];back[k]+=sh[k]*lp[k]
+                if t>=4 and not np.isfinite(C[s,t-4:t+1]).any():  # 5거래일을 기다려도 값이 없으면 마지막 값에서 비용을 내고 정리
+                    cash+=sh[k]*lp[k]*(1-cost);back[k]+=sh[k]*lp[k]*(1-cost)
                     if nt<20000:TR[nt]=np.array([ent[k],t,s,back[k]/inv[k]-1,inv[k],(back[k]-inv[k])/(inv[k]*3*a0[k]/px[k]),top[k]/px[k]-1]);nt+=1
                     held[s]=False;sid[k]=-1
                 continue
