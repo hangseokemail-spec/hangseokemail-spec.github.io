@@ -2,7 +2,7 @@
    Desk·Chart처럼 날마다 글 길이가 달라지는 칸: 넘치는 날에만 '모두 보기' 단추가 생기고, 누르면 그 칸이 통째로 큰 창으로 옮겨 갔다가 닫으면 제자리로 돌아온다.
    칸을 베끼지 않고 옮기므로 안에 걸린 단추·풀이말이 그대로 듣는다. 1100px보다 좁은 화면(세로 흐름)은 건드리지 않는다. */
 (() => {
-const SPOTS = [['.dk-reads', '오늘 숫자 읽기 모두 보기'], ['.dk1-r', '섹터와 심리 지표 모두 보기'], ['.ch-mv', '특이 사항 모두 보기'], ['.cp-ev', '근거 모두 보기']];
+const SPOTS = [['.dk-reads', '오늘 숫자 읽기 모두 보기'], ['.dk1-r', '섹터와 심리 지표 모두 보기']];
 let open = null;
 function shut() { if (!open) return; const {box, hold, ov, btn} = open; open = null; if (hold.isConnected) hold.replaceWith(box); ov.remove(); document.documentElement.classList.remove('hx-lock'); if (btn.isConnected) btn.focus({preventScroll: true}); scan(); }
 function show(box, name, btn) {
@@ -14,6 +14,7 @@ function show(box, name, btn) {
   ov.querySelector('.x').onclick = shut; ov.onclick = e => { if (e.target === ov) shut(); };
   ov.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); } };
 }
+window.BRIEF_FOLD = show;   // Chart의 특이 사항처럼 제 단추를 따로 둔 칸도 같은 큰 창을 쓴다
 function scan() {
   SPOTS.forEach(([sel, name]) => document.querySelectorAll(`.view.on ${sel}`).forEach(box => {
     if (box.closest('.fold-ov')) return; RO.observe(box);
