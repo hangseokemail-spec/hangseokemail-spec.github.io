@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T08:23:42+09:00",
+ "updated": "2026-12-23T08:28:05+09:00",
  "letters": {
   "core/signal/hq/inbox/20261222-1032-b-결과.md": {
    "app": "hq",
@@ -472,27 +472,6 @@
    "at": "2026-12-23T08:23:42+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5rMQzVmvCoP2ET8pe"
   },
-  "core/b/inbox/20261223-0825-b-디자인연구-I1.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T08:23:42+09:00",
-   "not_before": "2026-12-23T08:25:42+09:00",
-   "note": "2분 간격"
-  },
-  "core/b/inbox/20261223-0826-b-디자인연구-B3.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T08:23:42+09:00",
-   "not_before": "2026-12-23T08:25:42+09:00",
-   "note": "2분 간격"
-  },
-  "core/b/inbox/20261223-0828-b-디자인연구-A3.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T08:23:42+09:00",
-   "not_before": "2026-12-23T08:25:42+09:00",
-   "note": "2분 간격"
-  },
   "core/signal/hq/inbox/20261223-0825-a-takeover-디자인연구-나눈영역.md": {
    "app": "hq",
    "status": "deferred",
@@ -500,18 +479,38 @@
    "not_before": "2026-12-23T08:45:00+09:00",
    "note": "발행 창"
   },
+  "core/b/inbox/20261223-0825-b-디자인연구-I1.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T08:28:05+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6jFJPdQqtbKgMu7Su"
+  },
+  "core/b/inbox/20261223-0826-b-디자인연구-B3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:28:05+09:00",
+   "not_before": "2026-12-23T08:30:05+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261223-0828-b-디자인연구-A3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T08:28:05+09:00",
+   "not_before": "2026-12-23T08:30:05+09:00",
+   "note": "2분 간격"
+  },
   "core/b/inbox/20261223-0830-b-디자인연구-D3.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-23T08:23:42+09:00",
-   "not_before": "2026-12-23T08:25:42+09:00",
+   "at": "2026-12-23T08:28:05+09:00",
+   "not_before": "2026-12-23T08:30:05+09:00",
    "note": "2분 간격"
   },
   "core/b/inbox/20261223-0832-b-디자인연구-C3.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-23T08:23:42+09:00",
-   "not_before": "2026-12-23T08:25:42+09:00",
+   "at": "2026-12-23T08:28:05+09:00",
+   "not_before": "2026-12-23T08:30:05+09:00",
    "note": "2분 간격"
   }
  }
