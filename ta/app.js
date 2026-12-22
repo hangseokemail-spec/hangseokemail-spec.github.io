@@ -9,7 +9,7 @@ const usd = (v, t) => won(t) ? Math.round(v).toLocaleString('ko-KR') + '원' : '
 const sgn = (v, d = 1) => (Math.abs(v).toFixed(d) == 0 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(d) + '%';
 const day = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일` };
 const p0 = v => Math.round(v * 100) + '%';
-let chart, IX, EV, RC, TP, TM, SPY, S, held = new Set(keep.get('held', [])), own = false, light = '', filt = [keep.get('filt', 'all')].map(f => 'nte'.includes(f) ? f : 'all')[0], seq = 0;
+let chart, IX, EV, TP, TM, SPY, S, held = new Set(keep.get('held', [])), own = false, light = '', filt = [keep.get('filt', 'all')].map(f => 'nte'.includes(f) ? f : 'all')[0], seq = 0;
 const rowOf = r => Object.fromEntries(IX.cols.map((c, i) => [c, r[i]]));
 const json = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
 
@@ -199,8 +199,8 @@ addEventListener('claude:export', e => { if ($('.board .fill')) e.detail.setRows
 const view = () => {
   const h = decodeURIComponent(location.hash.slice(1)), v = h === 'record' || h === 'board' || !h ? h || 'board' : 'stock'; sweep(1); seq++;
   document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  v === 'board' ? board() : v === 'record' ? (document.title = '타점 성적표', main.innerHTML = '<section class="page"></section>', tabs($('.page'), 'record', [...record(S, {sgn, p0, esc}, IX), ...riskTab(IX.risk, p0), ...proofTabs(IX.proof, p0, wideNow.matches), ...trendProof(TP, {sgn}, wideNow.matches), ...recheckTab(RC, {esc}, wideNow.matches), ...evolveTabs(EV, {esc}, wideNow.matches)])) : stock(h);
+  v === 'board' ? board() : v === 'record' ? (document.title = '타점 성적표', main.innerHTML = '<section class="page"></section>', tabs($('.page'), 'record', [...record(S, {sgn, p0, esc}, wideNow.matches), ...riskTab(IX.risk, p0), ...proofTabs(IX.proof, p0, wideNow.matches, EV), ...trendProof(TP, {sgn}, wideNow.matches)])) : stock(h);
 };
-Promise.all([json('data/index.json'), json('evo/book.json').catch(() => null), json('evo/recheck.json').catch(() => null), json('evo/trend.json').catch(() => null), json('data/team.json').catch(() => null)]).then(([d, e, r, tp, tm]) => { TP = tp; TM = tm?.asof === d.asof ? tm : null; EV = e; RC = r; IX = d; S = d.stats; $('#asof').textContent = `기술적 분석, 차트만 보고 낸 답. ${day(d.asof)} 종가`; addEventListener('hashchange', view); wideNow.addEventListener('change', view); view() })
+Promise.all([json('data/index.json'), json('evo/book.json').catch(() => null), json('evo/trend.json').catch(() => null), json('data/team.json').catch(() => null)]).then(([d, e, tp, tm]) => { TP = tp; TM = tm?.asof === d.asof ? tm : null; EV = e; IX = d; S = d.stats; $('#asof').textContent = `기술적 분석, 차트만 보고 낸 답. ${day(d.asof)} 종가`; addEventListener('hashchange', view); wideNow.addEventListener('change', view); view() })
   .catch(e => { console.error(e); main.innerHTML = '<p class="load">판정 자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>' });
 }

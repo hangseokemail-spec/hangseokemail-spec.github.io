@@ -67,6 +67,7 @@ q{quotes:none;font-size:14px;color:var(--sub);font-style:italic;line-height:1.5}
 .key{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;color:var(--sub)}.key i{display:inline-block;width:18px;height:12px;margin-right:6px;vertical-align:-1px}
 .nums{display:grid;grid-template-columns:2fr 1fr 1fr;gap:4px 28px}.nums b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
 .tests li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:20px 0;border-bottom:1px solid var(--rule)}.tests b{font-size:28px;font-weight:800}.tests small{grid-column:2/-1}.half{position:relative;height:34px;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--ink) 0 calc(50% + 1px),transparent 0),var(--soft)}.half i{position:absolute;top:0;bottom:0;background:var(--c);opacity:.35}.half u{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--c)}
+.trust{gap:20px}@media(min-width:761px){.trust .cols{grid-template-columns:1.25fr 1fr 1fr;gap:0 36px}}.trust .tests{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr)}.trust .tests li{grid-template-columns:88px minmax(0,1fr) auto;align-content:center;padding:6px 0}.trust .pl:not([style*=overflow]){display:flex;flex-direction:column}.trust .pl li{flex:1 1 auto;align-content:center}.trust .pl li[hidden]{display:none}.use{padding-top:10px}
 .hr{display:flex;gap:8px 24px;align-items:center;justify-content:space-between}.hr h2{flex:1}.hr .seg{flex:none}h2 small{font-weight:400;letter-spacing:0}h3 small{margin-left:6px}
 .cw{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}.nums.n4{grid-template-columns:1.35fr 1.1fr .9fr 1.1fr}.w h3{color:#fff;background:var(--c);border-radius:6px;padding:7px 14px}.wl .now{background:var(--soft);padding-inline:14px;border-radius:6px;border:0}.wl .now span{font-weight:700;grid-column:1/-1}.wl .to{font-style:normal;font-weight:700;color:var(--ink)}.wl .to::after{content:" · ";font-weight:400;color:var(--sub)}
 .st{display:grid;place-items:center;width:62px;height:62px;border:3px double currentColor;border-radius:50%;font-size:17px;font-weight:800;transform:rotate(-9deg);line-height:1}.st.pass{color:var(--buyT)}.st.care{color:var(--waitT);border:2px dashed}.st.fail{color:var(--avoidT);border-width:6px;border-radius:8px;height:46px}.st.na{color:var(--sub);border:1.5px solid var(--rule);transform:none}
@@ -89,6 +90,7 @@ body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1
 .parts li{padding:4px 0}.parts span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.parts b{font-size:15px}.parts em{font-size:16px}.comp .mean{display:none}
 .nums b{font-size:20px}.nums{grid-template-columns:1.2fr 1fr 1.2fr;gap:0 12px}.nums.n4{grid-template-columns:1fr 1fr;gap:4px 12px}.nums.n4 b{font-size:18px}.ck li{grid-template-columns:50px minmax(0,1fr)}.nums small{font-size:13px;line-height:1.35}.tests li{grid-template-columns:80px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0}.tests b{font-size:20px}.half{height:26px}.tests small{grid-column:1/-1}
 .hero h1{white-space:nowrap}h2 small,.wl .now small{display:none}.wl .now{padding-block:6px}.hr{flex-wrap:wrap}.hr h2{flex:1 1 100%}.hr .seg{width:100%}.hr .seg button{flex:1}.st{width:50px;height:50px;font-size:15px}.st.fail{height:38px}.list li{padding:8px 0}.rl{padding:8px 12px}}
+@media(max-width:760px){.trust{gap:10px}.trust .col:first-child h3{display:block;font-size:15px}.trust .list li{font-size:15px;line-height:1.5}}
 @media(max-height:560px){body{height:auto;min-height:100dvh;overflow:auto}main{min-height:560px;height:560px}}
 @media(prefers-reduced-motion:no-preference){.seg button,.row{transition:background .16s}}
 </style></head><body data-v="rank"><i class="edge" aria-hidden="true"></i>
@@ -101,5 +103,5 @@ body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1
 <footer class="s" id="foot">SEC 공시와 어닝콜만 씁니다.</footer>
 <script src="textfit.js?v=84f20236d6" data-skip="#hits,.nums,header,footer,h1,h2,h3,.pl,.tb,.side,.parts"></script>
 <script src="band.js?v=490aefa594"></script>
-<script src="app.js?v=4fc54b41db"></script>
+<script src="app.js?v=6f2f6e160e"></script>
 </body></html>

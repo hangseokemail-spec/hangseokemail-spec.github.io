@@ -92,28 +92,16 @@
       + `<path d="M0 ${B}H${w}" stroke="var(--ink)" stroke-width="1.5"/>` + [.04, IX.AVOID, IX.BUY, .12, .15].map(v => T(X(v), B + 20, pc(v, v === .065 ? 1 : 0), 'text-anchor="middle"')).join('') + T(w / 2, B + 41, s ? '기대할 수 있는 연 수익률 (추정)' : '지금 값에 샀을 때 기대할 수 있는 연 수익률 (추정, 양 끝은 묶음)', 'text-anchor="middle" style="fill:var(--sub)"');
   }
 
-  // ── 얼마나 믿을까
-  let tt = 'test';
+  // ── 얼마나 믿을까: 성적, 판정 기준, 직접 확인할 것을 한 화면에
   function trust() {
-    document.title = '얼마나 믿을까 · 펀더멘털 저울'; const R = IX.rec, E = R.entry, TT = { test: '과거 성적', pass: '도움이 되는 것', score: '점수의 뜻', how: '계산 방법', evo: '자연선택', limit: '한계와 자료' };
-    main.innerHTML = `<div class="pane solo"><div class="seg full" id="tt">${Object.entries(TT).filter(([k]) => k !== 'evo' || IX.evo).map(([k, t]) => `<button data-k="${k}">${t}</button>`).join('')}</div><div class="body" id="tb2"></div></div>`;
-    const row = k => { const e = E[k], p = e.beat; return `<li class="${k}"><span class="tag">${KO[k]}</span><div class="half"><u style="left:${p * 100}%"></u></div><b>${pc(p, 1)}</b><small>3년 뒤 30% 넘게 잃은 비율 ${pc(e.big, 1)}</small></li>`; };
-    const H = {
-      test: () => `<h1>'사세요'는 오를 종목이라는 뜻이 아닙니다</h1><p class="lead">과거에 '사세요'였던 회사가 3년 뒤 다른 회사들의 중간보다 더 오른 비율은 ${pc(E.buy.beat, 1)}로 반반이었습니다. 버는 돈에 비해 가격이 싸다는 뜻으로만 보세요.</p><h3>3년 뒤 다른 회사들의 중간보다 더 오른 비율 <small>가운데 선이 50%</small></h3><ul class="tests pl">${row('buy')}${row('wait')}${row('avoid')}</ul>`,
-      pass: () => `<h1>너무 비싼 회사를 피하는 데는 도움이 됩니다</h1><ul class="list pl"><li><span>기대수익률이 연 ${pc(IX.RF)} 아래였던 회사가 3년 뒤 30% 넘게 잃은 비율</span><b>${pc(R.low.low.big, 1)}</b><small>나머지 회사는 ${pc(R.low.other.big, 1)}였습니다.</small></li>${R.forecast.map(f => `<li><span>${f.h}년 성장률 추정이 빗나간 폭</span><b>${f.model.toFixed(1)}%p</b><small>최근 성장이 그대로 이어진다고 보면 ${f.naive.toFixed(1)}%p였습니다.</small></li>`).join('')}</ul>`,
-      score: () => `<h1>점수는 순서일 뿐, 오를 확률이 아닙니다</h1><p class="lead">점수가 높은 회사가 더 오른다는 증거는 아직 없습니다.</p><ul class="list pl"><li><span>사세요 70점부터, 기다리세요 40점부터, 비쌉니다 0점부터</span><b>시작</b><small>점수와 판정은 어긋나지 않습니다. 같은 판정 안에서의 차이만 점수가 가릅니다.</small></li><li><span>값: 지금 값에서 기대되는 연 수익률</span><b>절반</b><small>시작 점수 위로 더할 수 있는 점수의 절반입니다.</small></li><li><span>성장, 이익률, 자기 과거 대비 값, 위험</span><b>절반</b><small>30%, 20%, 25%, 25%로 나눕니다.</small></li><li><span>자료가 이상하거나 값을 잴 수 없는 회사</span><b>점수 없음</b><small>순위에서도 뺍니다.</small></li></ul>`,
-      how: () => `<h1>실적과 어닝콜로만 계산합니다</h1><ul class="list pl one"><li><span><b>성장</b> 지금 이 회사와 성장률, 크기, 이익률이 비슷했던 과거 사례 100건이 그 뒤 5년 동안 실제로 얼마나 자랐는지 봅니다. 회사가 전망을 말했으면 앞쪽에 반영합니다.</span></li><li><span><b>이익률</b> 최근 4분기에서 출발해 자기 5년 평균 쪽으로 천천히 돌아온다고 봅니다. 한 번뿐인 큰 손익은 걷어 냅니다.</span></li><li><span><b>기대수익률</b> 10년 동안 주주 몫으로 남을 현금을 더한 값이 지금 시가총액과 같아지는 수익률입니다.</span></li><li><span><b>판정</b> 연 9% 이상이고 확인 항목을 통과하면 사세요, 6.5%에 못 미치면 비쌉니다, 그 사이거나 확인할 것이 남으면 기다리세요입니다. 이미 가진 경우 5% 아래면 줄이고, 실적까지 무너지면 팝니다.</span></li><li><span><b>은행</b> 자기자본이익률과 자기자본으로 같은 계산을 합니다. 리츠, 적자 회사, 막 사업을 떼어 낸 회사는 판정하지 않습니다.</span></li></ul>`,
-      evo: () => { const e = IX.evo, p = e.past, v = e.live; return `<h1>추정법 ${e.size}벌이 분기마다 겨룹니다</h1><p class="lead">새 실적을 잘 맞힌 추정법만 남아 다음 세대를 낳고, 조금씩 달라진 자손이 다시 겨룹니다. 아래는 ${p.scored}세대 동안 실적이 나오기 전에 뽑은 대표와, 최근 성장이 그대로 이어진다고 보는 단순한 법의 오차입니다. 낮을수록 잘 맞힌 것입니다.</p><div class="fit"><svg id="evo" role="img" aria-label="세대별 오차"></svg></div><ul class="list ev"><li><span>과거 실적으로 돌린 ${p.scored}세대에서 대표가 이긴 횟수</span><b>${p.win}번</b><small>${p.n.toLocaleString()}번 예측. 다음 분기 성장률이 빗나간 폭은 ${(p.growth_err.now * 100).toFixed(1)}%p에서 ${(p.growth_err.best * 100).toFixed(1)}%p로 조금 줄었습니다.</small></li><li><span>${ymd(e.start)}부터 새로 쌓는 기록</span><b>${(v?.n || 0).toLocaleString()}번 채점</b><small>${e.open}곳의 다음 분기를 미리 적어 두었습니다. ${e.need.n.toLocaleString()}번, 네 분기를 넘기고도 이기면 지금 계산법을 바꿀 후보가 됩니다. 그때까지 점수와 판정은 바뀌지 않습니다.</small></li></ul>`; },
-      limit: () => `<h1>알고 써야 할 것</h1><ul class="list pl one"><li><span><b>살아남은 회사만</b> 과거 성적에는 망하거나 사라진 회사가 빠져 있어, 실제로는 이보다 나쁠 수 있습니다.</span></li><li><span><b>빠진 자료</b> 부채, 현금, 주식 보상은 계산에 들어 있지 않습니다. 사기 전에 따로 확인하세요.</span></li><li><span><b>자료</b> S&amp;P500 회사의 SEC 공시와 어닝콜만 씁니다. 차트, 수급, 심리, 경기 전망, 증권사 의견은 점수와 판정에 넣지 않습니다. 과거 값 탭의 Fwd PER만 증권사 평균 추정이며 참고로 보여 드립니다. 주가는 ${ymd(IX.price_d)} 종가, 계산은 ${ymd(IX.built.slice(0, 10))}입니다.</span></li><li><span><b>책임</b> 추정은 틀릴 수 있고, 투자 결정과 책임은 본인에게 있습니다.</span></li></ul>`
-    };
-    const go = () => { $$('#tt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === tt)); $('#tb2').innerHTML = H[tt](); settle($('#tb2')); if ($('#evo')) fig($('#evo'), evoChart); };
-    $('#tt').onclick = e => { const b = e.target.closest('button'); if (b) { tt = b.dataset.k; go(); } }; go();
-  }
-
-  function evoChart(el, w, h) {
-    const L = IX.evo.log, V = L.flatMap(x => [x[1], x[2]]), hi = Math.max(...V) * 1.05, lo = Math.min(...V) * .92, R = 96, X = i => 4 + i / (L.length - 1) * (w - R - 8), Y = v => 10 + (hi - v) / (hi - lo) * (h - 40), P = k => L.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(x[k]).toFixed(1)}`).join(''), z = L.at(-1), st = Math.ceil(L.length / (w < 600 ? 4 : 10) / 4) * 4;
-    let a = Y(z[1]) + 5, b = Y(z[2]) + 5; if (b > a - 19) b = a - 19;
-    el.innerHTML = `<path d="${P(2)}" fill="none" stroke="var(--sub)" stroke-width="2" stroke-dasharray="5 4"/><path d="${P(1)}" fill="none" stroke="var(--buy)" stroke-width="2.6"/>` + T(w - R + 6, a, '뽑힌 대표', 'font-weight="700" style="fill:var(--buyT)"') + T(w - R + 6, b, '단순한 법', 'style="fill:var(--sub)"') + L.map((x, i) => x[0].endsWith('Q1') && (i % st < 4) ? T(X(i), h - 6, x[0].slice(0, 4), `text-anchor="${i < 2 ? 'start' : 'middle'}" style="fill:var(--sub)"`) : '').join('');
+    document.title = '얼마나 믿을까 · 펀더멘털 저울'; const R = IX.rec, E = R.entry, f3 = R.forecast.find(f => f.h === 3), p1 = v => pc(v, v * 100 % 1 ? 1 : 0);
+    const row = k => { const p = E[k].beat; return `<li class="${k}"><span class="tag">${KO[k]}</span><div class="half"><u style="left:${p * 100}%"></u></div><b>${pc(p, 1)}</b><small>30% 넘게 잃은 비율 ${pc(E[k].big, 1)}</small></li>`; };
+    const it = (a, b) => `<li><span><b>${a}</b>${b}</span></li>`;
+    main.innerHTML = `<div class="pane solo trust"><div><h1>'사세요'는 오를 종목이라는 뜻이 아닙니다</h1><p class="lead">과거에 '사세요'였던 회사가 3년 뒤 다른 회사들의 중간보다 더 오른 비율은 ${pc(E.buy.beat, 1)}로 반반이었습니다. 버는 돈에 비해 가격이 싸다는 뜻으로만 보세요.</p></div><div class="cols">
+      <div class="col" data-l="과거 성적"><h3>3년 뒤 중간보다 더 오른 비율 <small>가운데 선이 50%</small></h3><ul class="tests">${row('buy')}${row('wait')}${row('avoid')}</ul><p class="use"><b>너무 비싼 회사를 피하는 데는 도움이 됩니다.</b> 기대수익이 연 ${p1(IX.RF)} 아래였던 회사는 ${pc(R.low.low.big, 1)}가 30% 넘게 잃었고, 나머지는 ${pc(R.low.other.big, 1)}였습니다.</p></div>
+      <div class="col" data-l="판정 기준"><h3>판정 기준</h3><ul class="list pl one">${it('기대수익', '앞으로 10년 동안 주주 몫으로 남을 현금을 지금 가격과 견준 연 수익률입니다.')}${it('사세요', `기대수익이 연 ${p1(IX.BUY)} 이상이고 확인 항목을 통과했습니다.`)}${it('기다리세요', '그 사이이거나 아직 확인할 것이 남았습니다.')}${it('비쌉니다', `기대수익이 연 ${p1(IX.AVOID)}에 못 미칩니다.`)}${it('이미 갖고 있다면', `연 ${p1(IX.RF)} 아래면 일부 줄이고, 실적까지 무너지면 팝니다.`)}</ul></div>
+      <div class="col" data-l="직접 확인할 것"><h3>사기 전에 직접 확인할 것</h3><ul class="list pl one">${it('빚과 현금', '부채, 현금, 주식 보상은 계산에 들어 있지 않습니다.')}${it('차트와 시장 분위기', '실적과 어닝콜만 봅니다. 차트, 수급, 경기는 넣지 않습니다.')}${it('추정이 빗나가는 폭', `3년 성장률 추정은 보통 해마다 ${f3.model.toFixed(1)}%포인트쯤 빗나갔습니다.`)}${it('점수', '점수가 높다고 더 오르는 것은 아닙니다.')}${it('과거 성적', '망하거나 사라진 회사가 빠져 있어, 실제로는 이보다 나쁠 수 있습니다.')}</ul></div></div></div>`;
+    settle(main);
   }
 
   // ── 회사 화면
