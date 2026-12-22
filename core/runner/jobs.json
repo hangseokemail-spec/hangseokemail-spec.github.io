@@ -17064,7 +17064,7 @@
     "stock-data:changed"
    ],
    "cmd": [
-    "python3 core/criteria/engine/test_judge.py > /dev/null",
+    "python3 core/criteria/engine/test_judge.py > /dev/null || { python3 core/criteria/engine/judge.py --hold '경계 사례 시험 실패' || true; exit 1; }",
     "python3 core/criteria/engine/judge.py"
    ],
    "timeout_min": 8,
@@ -17076,7 +17076,13 @@
      "core/criteria/state.json",
      "core/notify/out"
     ],
-    "message": "기준판 판정 {kst_date} {kst_hm}(서버 criteria-judge)"
+    "message": "기준판 판정 {kst_date} {kst_hm}(서버 criteria-judge)",
+    "always": true
+   },
+   "retry": {
+    "times": 3,
+    "every_min": 15,
+    "until": "11:30"
    },
    "where": "server",
    "where_why": "허브 stock/data/px 종가만(원천 호출 0) — stock-data(06:40)가 시세를 올리면 바로 이어 돎. 06:55는 예비, 08:10은 그때까지 종가가 안 들어온 점검일이면 '확인 중'을 알리는 칸(12/22 06:05 칸 뺌 — 자료가 늘 전날이라 헛계산·여름엔 거짓 알림)",

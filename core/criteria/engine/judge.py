@@ -552,6 +552,29 @@ def apply_v2(out, cur, asof, px, closed):
     return o
 
 
+def write_json(path, obj):
+    """임시 파일에 쓴 뒤 바꿔치기 — 쓰다 끊긴 state.json이 올라가지 않게(12/22, 실패한 회차도 커밋하므로)."""
+    tmp = f'{path}.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def error_hold(a, now, exp, prev0, kind, why):
+    """판정을 못 한 날 — 주문 문구 없이 '확인 중' 한 장(같은 까닭은 하루 한 번). 기준 판·보낸 점검일·전환 대기·맞춤 대기는 그대로 둠."""
+    import port_v2 as V
+    nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
+    key = f'{exp}|{kind}'
+    if not nd or a.no_notify or prev0.get('판정 오류') == key:
+        return
+    os.makedirs(nd, exist_ok=True)
+    with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-주문표.md"), 'w', encoding='utf-8') as f:
+        f.write(V.hold_sheet(str(exp), [why + ' — 사람 확인 필요'], '확인 뒤') + '\n')
+    if prev0:   # 지난 state를 읽지 못했으면 덮어쓰지 않음
+        prev0['판정 오류'] = key
+        write_json(a.out, prev0)
+
+
 # ---------------------------------------------------------------- 주문표
 def order_sheet(s, prev=None):
     if s.get('v') == 2:
@@ -600,6 +623,7 @@ def main():
     ap.add_argument('--px', default=PX, help='종가 폴더(가상 회차 시험용)')
     ap.add_argument('--notify-dir', default=None, help='주문표 폴더(가상 회차 시험용)')
     ap.add_argument('--accept-board', action='store_true', help='사람이 확인한 뒤에만: 기준 판을 오늘 다시 돌린 마지막 점검일 판으로 바꿈(어긋남 막힘 풀기)')
+    ap.add_argument('--hold', metavar='까닭', help="판정하지 않고 '확인 중' 한 장만(서버에서 경계 사례 시험이 실패했을 때) — 끝 코드 1")
     a = ap.parse_args()
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(KST)
     if now.tzinfo is None:
@@ -616,20 +640,16 @@ def main():
             prev0 = json.load(open(a.out, encoding='utf-8'))
         except Exception:  # noqa: BLE001
             prev0 = {}
+        if a.hold:
+            error_hold(a, now, exp, prev0, 'hold', a.hold)
+            return 1
         try:
             s = judge(asof, px=a.px, cur_path=a.cur)
             s2 = judge(asof, px=a.px, cur_path=a.cur)
             if s2['sig'] != s['sig']:
                 raise RuntimeError('같은 입력에 다른 판')
         except Exception as e:  # noqa: BLE001 — 판정이 깨지면 주문 문구 없이 '확인 중'만(하루 한 번)
-            nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
-            key = f"{exp}|{type(e).__name__}"
-            if nd and not a.no_notify and prev0.get('판정 오류') != key:
-                os.makedirs(nd, exist_ok=True)
-                open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-주문표.md"), 'w', encoding='utf-8').write(
-                    V.hold_sheet(str(exp), [f"판정 코드 오류({type(e).__name__}: {str(e)[:120]}) — 사람 확인 필요"], '확인 뒤') + '\n')
-                prev0['판정 오류'] = key
-                json.dump(prev0, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            error_hold(a, now, exp, prev0, type(e).__name__, f'판정 코드 오류({type(e).__name__}: {str(e)[:120]})')
             raise
         if a.accept_board:
             boards0 = s['v2'].get('점검일 판') or {}
@@ -637,7 +657,7 @@ def main():
             prev0['기준 판'] = {'asof': W0, '판': boards0.get(W0), '바꾼 때': now.isoformat(), '까닭': '사람 확인(--accept-board)'}
             prev0.pop('확인 중', None)
             prev0['맞춤 대기'] = now.astimezone(KST).strftime('%m/%d %H:%M')
-            json.dump(prev0, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            write_json(a.out, prev0)
             print('기준 판 바꿈', prev0['기준 판'])
             return 0
         # 점검일인데 종가가 아직 안 들어옴 — 미국 동부 18:00(한국 겨울 08:00·여름 07:00) 전이면 알림 없이 기다림(시세 수집이 06:40이라 이른 회차마다 헛 '확인 중'이 나가던 것, 12/22)
@@ -696,7 +716,8 @@ def main():
         except Exception:
             prev = None
     changed = prev is None or prev.get('sig') != s['sig'] or prev.get('asof') != s['asof'] and bool(s['주문'])
-    same_day = prev is not None and prev.get('asof') == s['asof'] and prev.get('sig') == s['sig']
+    fixed = bool((prev or {}).get('판정 오류'))   # 앞 회차가 판정 오류로 '확인 중'을 보냈다 풀림 → 풀렸다는 한 줄
+    same_day = prev is not None and prev.get('asof') == s['asof'] and prev.get('sig') == s['sig'] and not fixed
     if same_day:
         s['made'] = prev.get('made', s['made'])   # 같은 날 같은 판이면 파일을 건드리지 않음(커밋 없음)
         print('같은 판 — 그대로', s['asof'], s['sig'])
@@ -741,9 +762,13 @@ def main():
     s['최근'] = hist[:20]
     if s.get('v2'):
         s['v2'].pop('점검일 판', None)   # 2006년부터 모든 점검일 판 — 대조에만 쓰고 공개 파일에는 싣지 않음
-    json.dump(s, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    write_json(a.out, s)
     print('판정', s['asof'], '바뀜' if changed else '그대로', '주문', [(o['asset'], o['act']) for o in s['주문']])
     nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
+    if fixed and not changed and not a.no_notify and nd:
+        os.makedirs(nd, exist_ok=True)
+        with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-오류풀림.md"), 'w', encoding='utf-8') as f:
+            f.write(f"[포트 v2] {s['asof']} 종가 판정 확인 끝 — 오류가 풀렸습니다. 새 주문 없음(주문표는 점검일에만).\n")
     if changed and not a.no_notify and nd:
         os.makedirs(nd, exist_ok=True)
         f = os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-주문표.md")
