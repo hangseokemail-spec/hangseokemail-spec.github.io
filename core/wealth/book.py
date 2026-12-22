@@ -1006,9 +1006,27 @@ def _px_file(hub, ticker):
         d = d + dt.timedelta(days=int(x))
         days.append(d)
     last = days[min(len(days), len(o['c'])) - 1]
-    yr = last - dt.timedelta(days=365)
-    div = sum(float(a) for dd, a in (o.get('dv') or []) if str(dd)[:10] >= yr.isoformat())
-    return last.isoformat(), float(o['c'][-1]), round(div, 6)
+    return last.isoformat(), float(o['c'][-1]), round(_div_1y(o.get('dv'), last), 6)
+
+
+def _ymd(s):
+    """20251219 · '2025-12-19' → date. 못 읽으면 None."""
+    s = re.sub(r'\D', '', str(s))[:8]
+    try:
+        return dt.date(int(s[:4]), int(s[4:6]), int(s[6:8]))
+    except ValueError:
+        return None
+
+
+def _div_1y(dv, last):
+    """배당락일이 (기준일−365일, 기준일] 안인 주당 배당 합. 날짜는 숫자·글자 모두 date로 바꿔 견준다(12/22 다13 — 글자 비교라 기준 해 1월부터 다 들어가 최대 두 배).
+    배당락일이 해마다 며칠씩 앞당겨지면 365일 안에 같은 차례가 두 번 든다(SPY 2025-12-19·2026-12-18 → 분기 배당 5번) — 가장 새 배당과 350일 넘게 떨어진 옛 차례는 뺀다.
+    주마다 주는 종목(1년 40번 넘음)은 옛 차례 폭이 좁아 360일로."""
+    win = sorted((d, float(a)) for d, a in ((_ymd(x[0]), x[1]) for x in dv or []) if d and last - dt.timedelta(days=365) < d <= last)
+    if not win:
+        return 0.0
+    cut = win[-1][0] - dt.timedelta(days=360 if len(win) > 40 else 350)
+    return sum(a for d, a in win if d > cut)
 
 
 def daily(L, hub, date=None):
