@@ -1197,9 +1197,14 @@ def est_twice():
                 f = E(f'{d}T12:00', d, cur or 10.0); f['stance'].update(direction=sd, valid_until='2027-01-31')
                 if cur is None:
                     f['est']['fail'] = ['BBB']
+                tmp = tmp or tempfile.mkdtemp()
+                p = os.path.join(tmp, 'H', 'core', 'stance'); os.makedirs(p, exist_ok=True)   # 실제 대세 문은 이 파일을 읽음
+                json.dump(f['stance'], open(os.path.join(p, 'current.json'), 'w', encoding='utf-8'), ensure_ascii=False)
                 y, s, L, tmp = play(x, f, L=L, tmp=tmp)
             return y, s, L, tmp
         XG = {**X, 'stance_gate': ['수비']}
+        y, s, *_ = days((('2026-12-22', 9.4), '공격'), (('2026-12-23', 9.4), '공격'), x=XG)
+        ok(y['state'] != '발동' and not s, f'대세 문이 실제로 막음 {y["state"]}')
         y, s, *_ = days((('2026-12-22', 9.4), '수비'), (('2026-12-23', 10.1), '공격'), (('2026-12-24', 9.3), '수비'), x=XG)
         ok(y['state'] != '발동' and '줄이자' not in s, f'쉬는 날 아님이었으면 이어진 것이 아님 {y.get("est_log")}')
         y, s, *_ = days((('2026-12-22', 10.1), '수비'), (('2026-12-23', 9.4), '공격'), (('2026-12-24', 9.3), '수비'), x=XG)
@@ -1237,6 +1242,30 @@ def est_twice():
         for cs, es, want in (((284, 282, 282, 282), (1, 0, 1, 1), False), ((282, 284, 282, 282), (1, 0, 1, 1), False), ((282, 284, 282, 282), (0, 1, 1, 1), True), ((284, 282, 282, 282), (1, 1, 0, 0), True), ((282, 282, 284, 282), (1, 1, 0, 1), True), ((282, 282, 282, 284), (1, 1, 0, 0), False)):
             y = rel(cs, es)
             ok((y['state'] == '해제') is want, f'{cs} {es} → {want} {y["state"]} {y.get("rel_log")} {y.get("est_log")}')
+        # 같은 날짜에 다시 수집해 고친 값 — 그사이 거래일이 넘어가도 고친 값으로 봄(12/22 페이블)
+        x = {**X, 'made': '2026-12-18T10:00+09:00', 'action': 'acc1 BBB 전부 줄이자', 'verify': [X['verify'][1]], 'cond': {'type': 'price_below', 'value': 900}, 'cond_role': 'screen',
+             'release_verify': [{'type': 'all', 'of': [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 283}, up_]}]}
+        for fix, want in ((10.0, False), (10.5, True)):
+            L = tmp = None
+            for t, d, cur, day, c in (('2026-12-22T12:00', '2026-12-22', 10.0, '2026-12-21', 284), ('2026-12-23T04:40', '2026-12-23', 10.5, '2026-12-21', 284), ('2026-12-23T09:05', '2026-12-23', fix, '2026-12-22', 282),
+                                      ('2026-12-24T12:00', '2026-12-24', 10.5, '2026-12-23', 282), ('2026-12-25T12:00', '2026-12-25', 10.0, '2026-12-24', 282)):
+                f = E(t, d, cur)
+                f['bars']['BBB'] = [(z, 284.0 if z == '2026-12-21' else 282.0, None) for z in dates(60, day)]
+                y, s_, L, tmp = play(x, f, live=282.0, L=L, tmp=tmp)
+            ok((y['state'] == '해제') is want, f'다시 수집 {fix} → {want} {y["state"]} {y.get("rel_log")} {y.get("est_log")}')
+        # 새로 건 첫날 풀림의 추정이 틀려 '아님'으로 들어와도 매도가 바로 나가지 않음(12/22 아스트라 14차)
+        x = {**X, 'made': '2026-12-22T10:00+09:00', 'action': 'acc1 BBB 전부 줄이자', 'verify': [X['verify'][1]], 'cond': {'type': 'price_below', 'value': 900}, 'cond_role': 'screen', 'release_verify': [up_]}
+        y, s_, L, tmp = days((('2026-12-23', 10.0), '중립'), x=x)
+        ok(y['state'] != '발동' and '줄이자' not in s_, f'첫날은 기다림 {y["state"]} {s_}')
+        y, s_, *_ = days((('2026-12-24', 10.5), '중립'), (('2026-12-25', 10.5), '중립'), x=x, L=L, tmp=tmp)
+        ok(y['state'] == '해제' and '줄이자' not in s_, f'맞음이 진짜였으면 글 없이 닫힘 {y["state"]}')
+        y, s_, L, tmp = days((('2026-12-23', 10.0), '중립'), (('2026-12-24', 10.0), '중립'), x=x)
+        ok(y['state'] == '발동' and '줄이자' in s_, f'이틀 아님이면 알림 {y["state"]}')
+        T_, F_ = True, False
+        for seq, want in (([T_, T_], T_), ([T_, F_], F_), ([F_, F_], F_), ([T_], None), ([F_], None), ([T_, None, T_], F_)):
+            log = {f'2026-12-{10 + n}': v for n, v in enumerate(seq)}
+            ok(CC._est_day(log, '2026-12-10') is want, f'{seq} → {want}')
+        ok(CC._est_day({'1': T_, '2': T_, '3': F_, '4': T_}, '3') is T_ and CC._est_day({'1': T_, '2': T_, '3': F_, '4': None}, '3') is T_, '하루 튄 아님은 앞의 값')
     finally:
         CC.EST_TWICE = False
 

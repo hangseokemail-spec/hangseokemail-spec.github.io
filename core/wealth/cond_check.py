@@ -543,10 +543,7 @@ def one(v, x, F, floor=None):
                 old = x['est_log'].get(_leaf_id(v)) if isinstance(x.get('est_log'), dict) else None
                 old = old if isinstance(old, dict) else {}
                 old = {d: o for d, o in old.items() if d < E['at'] and (dt.date.fromisoformat(E['at']) - dt.date.fromisoformat(d)).days <= EST_MAX_DAYS + 3}
-                seq, sure = [old[d] for d in sorted(old)] + [ok], False   # sure = 마지막으로 두 번 이어진 값(없으면 '아님'). 못 잰 수집(None)은 이어진 것을 끊음
-                for a, b in zip(seq, seq[1:]):
-                    sure = b if b is not None and a is b else sure
-                if sure is not ok:   # 한 번만 다름 — 다음 수집을 기다림. 튀었다 돌아온 값은 곧바로 앞의 그 값
+                if _sure([old[d] for d in sorted(old)] + [ok], None if F.get('_rel') else False) is not ok:   # 한 번만 다름 — 다음 수집을 기다림. 튀었다 돌아온 값은 곧바로 앞의 그 값
                     return out(text, None, f'{now} — {EST_WAIT}', E['at'])
                 return out(text, ok, now, E['at'])
             age = (F['t'].date() - dt.date.fromisoformat(E['at'])).days if E.get('at') else 999
@@ -757,8 +754,31 @@ def est_log(x, F):
         row = {d: o if o is None else bool(o) for d, o in was[k].items()} if isinstance(was.get(k), dict) else {}
         if at and at <= F['t'].date().isoformat() and (r['ok'] is not None or at not in row):
             row[at] = r['ok']
-        out_[k] = {d: row[d] for d in sorted(row)[-10:]}
+        out_[k] = {d: row[d] for d in sorted(row)[-30:]}
     return out_
+
+
+def _sure(seq, start):
+    """수집 차례대로 본 값에서 마지막으로 두 번 이어진 값. 없으면 start — 약속은 '아님'(안 울리는 쪽), 풀림은 None(첫 수집 하나로는 '아님'도 믿지 않음 — 매도를 보내는 쪽이라).
+    못 잰 수집(None)은 이어진 것을 끊음."""
+    for a, b in zip(seq, seq[1:]):
+        start = b if b is not None and a is b else start
+    return start
+
+
+def _est_day(log, d):
+    """그 수집 날짜의 확정된 값 — 앞에서 이어지던 값과 같으면 그 값, 다르면 바로 다음 수집도 같을 때만 그 값(아니면 하루 튄 것이라 앞의 값, 앞도 없으면 아님). 아직 모르면 None.
+    같은 날짜에 다시 수집했으면 고친 값으로 봄(12/22 페이블)."""
+    ds = sorted(log or {})
+    if d not in ds or log[d] is None:
+        return None
+    i = ds.index(d)
+    was = _sure([log[z] for z in ds[:i]], None)
+    if log[d] is was:
+        return was
+    if i + 1 == len(ds):
+        return None
+    return log[d] if log[ds[i + 1]] is log[d] else bool(was)
 
 
 def rel_log(x, F):
@@ -771,13 +791,14 @@ def rel_log(x, F):
         return None
     old = x.get('rel_log') if isinstance(x.get('rel_log'), dict) and x['rel_log'].get('sig') == rel_sig(x) else {}
     out = {'sig': rel_sig(x), 'days': {k: dict(v) for k, v in (old.get('days') or {}).items()}}
-    got = [(_leaf_id(v), one(v, {**x, 'verify': None}, F)) for v in ask]
-    wait = {k for k, r in got if r['ok'] is None and EST_WAIT in str(r['now'])}   # 추정이 이틀 이어지는지 기다리는 날 — 그 수집 날짜를 적어 두었다가 바로 다음에 잰 수집으로 가림(이어지면 그 값, 돌아오면 그날은 튄 값 — 둘 다 다음 수집의 값과 같음)
+    got = [(_leaf_id(v), one(v, {**x, 'verify': None}, {**F, '_rel': True})) for v in ask]
+    wait = {k for k, r in got if r['ok'] is None and EST_WAIT in str(r['now'])}   # 추정이 이틀 이어지는지 기다리는 날 — 그 수집 날짜를 적어 두었다가 _est_day로 가림
     got = [(k, r['ok']) for k, r in got]
     el, at = x.get('est_log') if isinstance(x.get('est_log'), dict) else {}, str((F.get('est') or {}).get('at') or '')[:10]
     for row in out['days'].values():
         for k in [k for k, z in row.items() if isinstance(z, str)]:
-            row[k] = next((z for d, z in sorted((el.get(k) or {}).items()) if d > row[k] and z is not None), row[k])
+            z = _est_day(el.get(k), row[k])
+            row[k] = row[k] if z is None else z
     for m in _px_markets(items, F):
         d, final = session(m, F['t'])
         if not final:   # 마감 직후 — 방금 끝난 날의 값인지 전날 값인지 애매하니 적지 않음(다음 회차에 적음)
@@ -799,7 +820,7 @@ def released(x, F):
         return None
     if not x.get('release_verify') and items[0].get('type') == 'human':
         return {'text': '풀림 조건', 'ok': None, 'now': '코드가 잴 수 없음', 'asof': None}
-    rel, y, G = {'type': 'any', 'of': items}, {**x, 'verify': None}, _rel_early(items, F)
+    rel, y, G = {'type': 'any', 'of': items}, {**x, 'verify': None}, {**_rel_early(items, F), '_rel': True}
     px = [v for v in leaves(items) if v.get('type') in PX]
     after = start_ts(y, G)
     log = (x['rel_log'].get('days') or {}) if isinstance(x.get('rel_log'), dict) and x['rel_log'].get('sig') == rel_sig(x) else {}
