@@ -4,7 +4,7 @@ import glob, math, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'engine'))
 import engine, pool, report
 
-L = engine.library(); T = sorted(pool.fund()['t']); bad = []; n = q = 0
+L = engine.library(); T = pool.names(); bad = []; n = q = 0
 plain = lambda s: re.sub(r'[^a-z0-9.%$]+', '', s.lower())
 
 def check(ok, *a):

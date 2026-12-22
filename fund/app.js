@@ -75,17 +75,20 @@
   }
 
   // ── 한눈에
+  let mset = 'ndx100';
+  const mrows = () => IX.rows.filter(r => r.entry && r.sb != null && (mset === 'all' || IX.sets[mset].includes(r.t)));
   function map() {
-    const J = IX.rows.filter(r => r.entry && r.sb != null), n = k => J.filter(r => r.entry === k).length; document.title = '한눈에 · 펀더멘털 저울';
-    main.innerHTML = `<div class="pane solo"><div><h1>${J.length}곳 가운데 지금 값이 맞는 곳은 ${n('buy')}곳입니다</h1><p class="lead">점 하나가 회사 하나입니다. 오른쪽일수록 지금 값에 사서 기대할 수 있는 수익이 큽니다. 누르면 까닭이 나옵니다.</p></div><div class="fit"><svg id="field" role="img" aria-label="회사별 기대수익률 분포"></svg></div></div>`;
-    fig($('#field'), field);
+    const S = IX.sets && Object.keys(SETS).filter(k => IX.sets[k]?.length); if (!S?.includes(mset)) mset = 'all';
+    const J = mrows(), n = k => J.filter(r => r.entry === k).length; document.title = '한눈에 · 펀더멘털 저울';
+    main.innerHTML = `<div class="pane solo"><div><h1>${mset === 'all' ? '' : SETS[mset] + ' '}${J.length}곳 가운데 지금 값이 맞는 곳은 ${n('buy')}곳입니다</h1><p class="lead">점 하나가 회사 하나입니다. 오른쪽일수록 지금 값에 사서 기대할 수 있는 수익이 큽니다. 누르면 까닭이 나옵니다.</p></div>${S?.length ? `<div class="seg" id="ms">${[...S, 'all'].map(k => `<button data-k="${k}" aria-pressed="${k === mset}">${SETS[k] || '전체'}</button>`).join('')}</div>` : ''}<div class="fit"><svg id="field" role="img" aria-label="회사별 기대수익률 분포"></svg></div></div>`;
+    if ($('#ms')) $('#ms').onclick = e => { const b = e.target.closest('button'); if (b) { mset = b.dataset.k; route(); } }; fig($('#field'), field);
   }
   function field(el, w, h) {
-    const J = IX.rows.filter(r => r.entry && r.er != null).sort((a, b) => a.er - b.er), x0 = .03, x1 = .165; let r = w < 600 ? 13 : 24, P, top, gap, X;
-    for (; r > 5; r -= .5) { gap = r * 2 + (r < 9 ? 1.5 : 3); X = v => r + 2 + (Math.min(x1, Math.max(x0, v)) - x0) / (x1 - x0) * (w - 2 * r - 4); const c = []; P = J.map(d => { const x = X(d.er); let k = 0; while (c.some(q => q[1] === k && Math.abs(q[0] - x) < gap)) k++; c.push([x, k]); return [d, x, k]; }); top = Math.max(...P.map(p => p[2])); if ((top + 1) * gap + 80 <= h) break; }
+    const J = mrows().sort((a, b) => a.er - b.er), x0 = .03, x1 = .165; let r = w < 600 ? 13 : 24, P, top, gap, X;
+    for (; r > 2; r -= r > 6 ? .5 : .25) { gap = r * 2 + (r < 9 ? 1.5 : 3); X = v => r + 2 + (Math.min(x1, Math.max(x0, v)) - x0) / (x1 - x0) * (w - 2 * r - 4); const c = []; P = J.map(d => { const x = X(d.er); let k = 0; while (c.some(q => q[1] === k && Math.abs(q[0] - x) < gap)) k++; c.push([x, k]); return [d, x, k]; }); top = Math.max(...P.map(p => p[2])); if ((top + 1) * gap + 80 <= h) break; }
     const B = h - 46, z = (a, b, c) => `<rect x="${a}" y="26" width="${b - a}" height="${B - 26}" fill="${c}" opacity=".09"/>`, A = X(IX.AVOID), Y = X(IX.BUY), s = w < 600;
     el.innerHTML = z(0, A, 'var(--avoid)') + z(A, Y, 'var(--wait)') + z(Y, w, 'var(--buy)') + T(2, 18, '비쌉니다', 'font-weight="700" style="fill:var(--avoidT)"') + T((A + Y) / 2, 18, '기다리세요', 'font-weight="700" text-anchor="middle" style="fill:var(--waitT)"') + T(w - 2, 18, s ? '값이 맞음' : '사도 되는 값', 'font-weight="700" text-anchor="end" style="fill:var(--buyT)"')
-      + P.map(([d, x, k]) => `<a href="#${d.t.toLowerCase()}" class="dot" aria-label="${esc(d.n)} 연 ${pc(d.er)} ${KO[d.entry]}"><title>${esc(d.n)} · 연 ${pc(d.er)} · ${KO[d.entry]}</title><circle cx="${x}" cy="${B - r - 3 - k * gap}" r="${r}" fill="var(--${d.entry})"/>${r > 12 ? `<text x="${x}" y="${B - r + 1 - k * gap}" text-anchor="middle" font-size="${Math.min(r * .72, r * 2.7 / d.t.length)}" font-weight="700" fill="#fff" style="pointer-events:none">${esc(d.t)}</text>` : ''}</a>`).join('')
+      + P.map(([d, x, k]) => `<a href="#${d.t.toLowerCase()}" class="dot" aria-label="${esc(d.n)} 연 ${pc(d.er)} ${KO[d.entry]}"><title>${esc(d.n)} · 연 ${pc(d.er)} · ${KO[d.entry]}</title><circle cx="${x}" cy="${B - r - 3 - k * gap}" r="${r}" fill="var(--${d.entry})"/>${r > 12 ? `<text x="${x}" y="${B - r + 1 - k * gap}" text-anchor="middle" font-size="${Math.min(r * .72, r * 2.35 / d.t.length)}" font-weight="700" fill="#fff" style="pointer-events:none">${esc(d.t)}</text>` : ''}</a>`).join('')
       + `<path d="M0 ${B}H${w}" stroke="var(--ink)" stroke-width="1.5"/>` + [.04, IX.AVOID, IX.BUY, .12, .15].map(v => T(X(v), B + 20, pc(v, v === .065 ? 1 : 0), 'text-anchor="middle"')).join('') + T(w / 2, B + 41, s ? '기대할 수 있는 연 수익률 (추정)' : '지금 값에 샀을 때 기대할 수 있는 연 수익률 (추정, 양 끝은 묶음)', 'text-anchor="middle" style="fill:var(--sub)"');
   }
 

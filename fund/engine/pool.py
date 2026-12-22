@@ -15,6 +15,15 @@ SPLITS = (2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50)
 
 @functools.lru_cache(None)
 def fund(): return json.load(open(HUB + '/stock/data/fund/US_STOCK.json'))
+EXTRA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'extra')   # 공동 풀에 없는 지수 구성 회사(extra.py가 SEC에서 모음)
+@functools.lru_cache(None)
+def extra():
+    """{티커: {sic, at, end}}. 공동 풀에 같은 회사가 들어오면 풀 것을 쓴다."""
+    try: return {t: x for t, x in json.load(open(EXTRA + '/_index.json'))['t'].items() if t not in fund()['t']}
+    except FileNotFoundError: return {}
+@functools.lru_cache(8)
+def _ex(t): return json.load(open(f'{EXTRA}/{t}.json')) if t in extra() else None
+def names(): return sorted([*fund()['t'], *extra()])
 @functools.lru_cache(None)
 def profile():
     p = json.load(open(HUB + '/core/data/companies/us_profile.json')); c = p['cols']; r = p['rows']
@@ -22,6 +31,7 @@ def profile():
     return {k: (dict(zip(c, v)) if isinstance(v, list) else v) for k, v in it}
 @functools.lru_cache(None)
 def px(t):
+    if t in extra(): x = _ex(t)['px']; return dict(d=x['d'], c=x['c'], sh=[tuple(k) for k in x['sh']], dv=[]) if x['d'] else None
     p = f'{HUB}/stock/data/px/{t}.json'
     if not os.path.exists(p): return None
     j = json.load(open(p)); d = D(iso(j['d0'])); ds = [d.isoformat()]
@@ -49,7 +59,7 @@ def basis():
 def _same(t, R, asof):
     """처음 낸 값과 다시 낸 값이 섞이지 않게: 최근 분기의 매출·영업이익·매출총이익을 같은 기준 값으로 바꾼다.
     old = 옛 기준만 있는 분기, mix = 같은 기준 값을 만들 수 없는 분기, seen = 원자료와 맞춰 본 분기."""
-    b = basis().get(t)
+    b = _ex(t)['b'] if t in extra() else basis().get(t)
     if not b or (asof and asof < b['at']): return
     E = sorted(b['q'])
     for r in R:
@@ -75,6 +85,12 @@ SPLIT = {'AAPL': [('2014-06-09', 7), ('2020-08-31', 4)], 'NVDA': [('2021-07-20',
 def rows(t, asof=None, fix=True):
     """그날까지 공시된 분기 줄. sh = 순이익÷희석 EPS로 되돌린 희석 주식 수(오늘 기준 분할 반영).
     빠진 분기는 빈 줄로 채워 '네 줄 앞 = 1년 전'이 언제나 맞게 한다."""
+    if t in extra():
+        j = _ex(t); R = [dict(zip(j['cols'], x)) for x in j['rows']]
+        if fix: _same(t, R, asof)
+        _annual_fix(R); R = [r for r in R if asof is None or r['filed'] <= asof]
+        while R and R[-1].get('gap'): R.pop()
+        _capex_fill(R); _oneoff(R); return R
     f = fund()['t'].get(t)
     if not f: return []
     R = []
@@ -184,8 +200,9 @@ def next_earn(t, today):
             if x.get('symbol') == t and x['date'] >= today: o.append(x['date'])
     return min(o) if o else None
 
+SAME = {'GOOG': 'GOOGL', 'BRK-A': 'BRK-B', 'FOX': 'FOXA', 'NWS': 'NWSA'}   # 같은 회사의 다른 주식은 하나로 센다
 def sets():
     """나스닥100, S&P500, 시총 50위 구성(타점이 날마다 만드는 공용 파일). 없으면 None이고 화면은 거르개를 숨긴다."""
     p = os.environ.get('MEMBERS') or HUB + '/ta/data/members.json'
     if not os.path.exists(p): return None
-    j = json.load(open(p)); return dict(asof=j['asof'], **{k: j[k] for k in ('ndx100', 'sp500', 'top50') if j.get(k)})
+    j = json.load(open(p)); return dict(asof=j['asof'], **{k: list(dict.fromkeys(SAME.get(t, t) for t in j[k])) for k in ('ndx100', 'sp500', 'top50') if j.get(k)})

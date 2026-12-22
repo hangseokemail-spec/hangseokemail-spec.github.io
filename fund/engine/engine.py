@@ -14,6 +14,13 @@ HOLD = {'BRK-B': '투자 평가이익이 순이익을 크게 흔들고 사업이
 STEADY = {'LIN', 'KMI', 'WMB', 'OKE'}     # 요금·장기 계약 중심이라 원자재 값에 덜 흔들린다
 # 사업을 떼어 낸 회사: 주가는 떼어 낸 만큼 고쳐져 있는데 옛 이익에는 그 사업이 들어 있어, 그 전 PER은 실제보다 낮게 보인다. 그 뒤만 비교한다
 SPIN = {'GE': '2024-04', 'MMM': '2024-04', 'WDC': '2025-02', 'DHR': '2023-10', 'JNJ': '2023-08', 'RTX': '2020-04', 'T': '2022-04', 'IBM': '2021-11', 'CMCSA': '2026-01', 'DELL': '2021-11', 'MRK': '2021-06', 'PFE': '2020-11', 'HON': '2026-06', 'ABT': '2013-01'}
+NAMES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'names.json')))   # 공동 명부에 한글 이름이 없는 회사
+INSURE = '보험사는 보험금 준비금과 투자 손익이 이익을 흔들어 아직 값을 재는 법이 없습니다'
+for _t, _x in pool.extra().items():   # 새로 넓힌 회사는 SEC 업종 번호로 나눈다(봉인 시험과 같은 규칙)
+    _s = int(_x.get('sic') or 0)
+    if _s in (6021, 6022, 6211) or _t == 'SYF': BANK.add(_t)
+    elif _s == 6798 or _t == 'INVH': REIT.add(_t)
+    elif 6300 <= _s < 6400 and _s != 6324: HOLD[_t] = INSURE
 BUY, AVOID, RF = .09, .065, .05     # 살 값: 연 9% / 비싼 값: 연 6.5% 아래 / 장기 국채 이자에 가까운 연 5%
 RULES = 'v1.1'
 JUMP = .15     # 원자료와 맞춰 보지 못한 새 분기: 성장률이 앞 분기와 이만큼 벌어지면 미룬다
@@ -134,8 +141,9 @@ def analyze(t, asof=None, price=None, lib=None):
 
 
 def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
-    t = t.upper().replace('.', '-'); today = asof or dt.date.today().isoformat(); pr = pool.profile().get(t) or {}; name = pr.get('name_ko') or pr.get('name') or t
-    o = dict(t=t, name=name, name_en=pr.get('name'), what=pr.get('what_ko') or pr.get('industry_ko') or pr.get('industry'), desc=pr.get('desc_ko'), sector=pr.get('sector'), asof=today, rules=RULES, model=model.VERSION)
+    t = t.upper().replace('.', '-'); today = asof or dt.date.today().isoformat(); pr = pool.profile().get(t) or {}; name = NAMES['name'].get(t) or pr.get('name_ko') or pr.get('name') or t; what = pr.get('what_ko') or pr.get('industry_ko') or pr.get('industry')
+    o = dict(t=t, name=name, name_en=pr.get('name'), what=NAMES['what'].get(what, what), desc=pr.get('desc_ko'), sector=pr.get('sector'), asof=today, rules=RULES, model=model.VERSION)
+    if asof and t in pool.extra(): return o | dict(status='unsupported', reason='이 회사는 지금 판정만 합니다. 지난 날짜의 자료는 따로 남기지 않았습니다')
     if pr.get('etf'): return o | dict(status='unsupported', reason='ETF는 회사가 아니라서 실적으로 값을 재지 않습니다')
     R = pool.rows(t, asof); P = pool.px(t)
     if cut: R = [r for r in R if not r.get('old')]
@@ -156,6 +164,9 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
     x = mixed(R, i)
     if x and t not in BANK: return o | dict(kind='hold', status='partial', reason=x)
     if t in HOLD: return o | dict(kind='hold', status='partial', reason=HOLD[t])
+    if t in pool.extra() and pr.get('mcap') and pr.get('asof'):   # 새로 넓힌 회사: 다른 원천의 시가총액과 크게 어긋나면 주식 수를 믿지 않는다
+        k = pool.close(t, pr['asof'])
+        if k and not .75 < pr['mcap'] * 1e6 / (sh * k[1]) < 1.33: return o | dict(kind='hold', status='partial', reason='시가총액이 다른 자료와 크게 어긋납니다. 합병이나 여러 종류의 주식 때문에 주식 수가 맞지 않는 것으로 보여 판정을 미룹니다')
     if t in BANK: return bank(o, R, i, mc, sh)
     if stop: return o
     cni, conv = model.core(R, i, f)
@@ -223,7 +234,7 @@ def bank(o, R, i, mc, sh):
 
 if __name__ == '__main__':
     L = library()
-    for t in (sys.argv[1:] or sorted(pool.fund()['t'])):
+    for t in (sys.argv[1:] or pool.names()):
         a = analyze(t, lib=L)
         if a['status'] == 'unsupported' or 'er' not in a: print(f"{t:6} {a['status']} {a.get('reason')}"); continue
         print(f"{t:6} {a['entry']:5} {a['holder']:4} {str(a['why']):7} 기대 {pc(a['er'], 1):>6} [{pc(a['er_lo'], 1)}~{pc(a['er_hi'], 1)}] 값 {a['price']:.0f} 살값 {a['buy_px']:.0f} " + (f"g5 {pc(a['g5'])} 과거 {pc(a['g5past'] or 0)} 필요 {pc(a['g_need'])} m {pc(a['m'])}→{pc(a['ms'][4])} PE {a['core_pe']:.0f}/{(a['core_pe_med'] or 0):.0f} 5년뒤자기PER {pc(a['er_own'] or 0)} pay {a['pay0']:.2f}" if a['kind'] == 'normal' else f"ROE {pc(a['roe'], 1)}/{pc(a['roe_avg'], 1)} PB {a['own']['pb']['now']:.2f}") + f" 걸림 {a['bad']}")

@@ -56,7 +56,7 @@ h1{font-size:clamp(25px,2.9vw,38px);line-height:1.2;letter-spacing:-.035em;font-
 .hero{background:var(--c);color:#fff;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:0 32px;align-items:center;padding:14px var(--px)}.hero h1{font-size:clamp(38px,4.4vw,58px);line-height:1.08;letter-spacing:-.045em}.hero .pt{text-align:center;border-left:1px solid #fff6;padding-left:32px}.hero .pt b{display:block;font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-.03em}.hero small{color:inherit;font-size:15px}.hero .ln{text-align:justify;line-height:1.5}
 .pn{display:flex;gap:6px}.pn a{width:46px;height:46px;border:1.5px solid #fff9;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none}.pn a:hover{background:#fff2}
 .rl{display:block;border-radius:8px;padding:12px 20px}.rl svg{width:100%}
-.sw{display:none}.cols{flex:1 1 0!important;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:0 44px}.c3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 32px}.col{min-height:0;display:flex;flex-direction:column;gap:8px}
+#ms{flex:none}.sw{display:none}.cols{flex:1 1 0!important;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:0 44px}.c3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 32px}.col{min-height:0;display:flex;flex-direction:column;gap:8px}
 .pl{flex:1 1 0!important;min-height:0;overflow:hidden;position:relative}
 .list li{padding:11px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px}.list li>b{text-align:right}.list li>small,.list li>q{grid-column:1/-1}.one li{grid-template-columns:minmax(0,1fr)}.one span>b{display:block}
 .chg li{grid-template-columns:2.6em minmax(0,1fr)}.ck li{grid-template-columns:3.2em minmax(0,1fr)}.chg li>b,.ck li>b{text-align:left}.up{color:var(--buyT)}.dn{color:var(--avoidT)}
@@ -78,7 +78,7 @@ q{quotes:none;font-size:14px;color:var(--sub);font-style:italic;line-height:1.5}
 @media(max-width:999px){.rank{grid-template-columns:minmax(0,1fr)}.side{display:none}.hero{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 20px}.hero .ln{grid-area:2/1/3/-1}}
 @media(max-width:760px){:root{--px:16px}header{gap:12px;padding-block:6px}header .logo{font-size:17px}.find{max-width:none}
 body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(3,1fr);gap:0}nav a{min-height:50px;border:0;border-top:3px solid transparent}body[data-v=co] nav,footer{display:none}
-.rank{padding:8px var(--px) 4px}.left{gap:6px}.bar1{gap:6px}.bar1 .seg{width:100%}.bar1 .seg button{flex:1;padding:0 4px}.seg button{min-height:40px;font-size:15px}.seg{gap:4px}.seg.full button{font-size:14px}.seg small{font-size:13px}#vf button{flex:1 1 auto;padding:0 5px}#vf{gap:3px}.lead.x{display:none}h2{font-size:19px}.hero .co{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm{overflow:hidden}
+.rank{padding:8px var(--px) 4px}.left{gap:6px}.bar1{gap:6px}.bar1 .seg{width:100%}.bar1 .seg button{flex:1;padding:0 4px}.seg button{min-height:40px;font-size:15px}.seg{gap:4px}.seg.full button{font-size:14px}.seg small{font-size:13px}#vf button{flex:1 1 auto;padding:0 2px;letter-spacing:-.02em}#vf{gap:3px}.lead.x{display:none}h2{font-size:19px}.hero .co{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm{overflow:hidden}
 .hd:not(.no){display:none}.hd.no{display:none}.row{grid-template-columns:32px minmax(0,1fr) 80px 78px;gap:0 8px}.row .o{display:none}.sc i{display:none}.sc b{width:100%;font-size:22px}.tag{min-width:76px}.row.no{grid-template-columns:0 100px minmax(0,1fr)}.why{font-size:14px}.sc::after{content:"점";font-size:14px;color:var(--sub);margin-left:-8px}
 .comp{gap:8px;padding-bottom:8px}.hero{padding-block:8px;gap:2px 12px}.hero h1{font-size:32px}.hero .pt{padding:0;border:0;text-align:right}.hero .pt b{font-size:30px}.hero .pt small{font-size:13px}.hero .co{font-size:15px}.hero .co i,.hero .ln{display:none}.pn a{width:40px;height:44px}
 .comp .tabs{display:grid;grid-template-columns:repeat(4,1fr)}.pane,.body{gap:8px}.solo{padding-block:12px 8px}#tt{display:grid;grid-template-columns:repeat(3,1fr)}.lead{font-size:15px;line-height:1.5}
@@ -97,5 +97,5 @@ body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1
 <footer class="s" id="foot">SEC 공시와 어닝콜만 씁니다.</footer>
 <script src="textfit.js?v=84f20236d6" data-skip="#hits,.nums,header,footer,h1,h2,h3,.pl,.tb,.side,.parts"></script>
 <script src="calc.js?v=d246477e37"></script>
-<script src="app.js?v=581e58ee8a"></script>
+<script src="app.js?v=8412b8409f"></script>
 </body></html>
