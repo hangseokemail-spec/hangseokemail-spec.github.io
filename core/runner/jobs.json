@@ -14,6 +14,89 @@
  ],
  "jobs": [
   {
+   "name": "share-board",
+   "lane": "quick",
+   "priority": 6,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "top100",
+     "link": "{tmp}/top100"
+    },
+    {
+     "repo": "guru13f",
+     "link": "{tmp}/guru13f"
+    }
+   ],
+   "where": "server",
+   "where_why": "키 없음·표준 라이브러리 · 공개된 앱 자료만 읽음",
+   "mem_mb": 70,
+   "mem_src": "잼 25MB(12/23 클라우드) + 시세 여유",
+   "timeout_min": 10,
+   "cron": [
+    "50 9 * * 2-6",
+    "0 19 * * *",
+    "0 11 * * 6",
+    "0 8 * * 0"
+   ],
+   "late_ok_min": 180,
+   "cmd": [
+    "python3 core/share/board.py build --guru \"$RUNNER_TMP/guru13f\" --top100 \"$RUNNER_TMP/top100\"",
+    "python3 core/share/board.py check --fix"
+   ],
+   "commit": {
+    "paths": [
+     "core/share/board.json",
+     "core/share/detail.json",
+     "core/share/log",
+     "core/share/status.json",
+     "core/signal/finance/inbox"
+    ],
+    "message": "금융 앱 정보 게시판 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "note": "금융 앱끼리 서로의 분석을 알게 하는 공용 게시판(core/share/README.md). 앱의 답은 바꾸지 않음. pb-board(09:25·18:40)와 regime-daily(18:25) 뒤. 토 11:00은 브리프 주말판, 일 08:00은 석코노미 앞. 손 실행 core/runner/kick/share-board.txt",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "09:50 회차는 06:40 시세가 굳은 뒤"
+   }
+  },
+  {
+   "name": "share-private",
+   "lane": "quick",
+   "priority": 6,
+   "nice": 10,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "비공개 장부",
+   "mem_mb": 70,
+   "mem_src": "share-board보다 작음",
+   "timeout_min": 5,
+   "cron": [
+    "15 19 * * *"
+   ],
+   "late_ok_min": 240,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/share/board.py\" build --hub \"$RUNNER_HUB\" --ledger .",
+    "python3 \"$RUNNER_HUB/core/share/board.py\" check --fix --hub \"$RUNNER_HUB\" --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "share",
+     "mail/finance/in"
+    ],
+    "message": "비공개 정보 게시판 {kst_date}(서버 share-private)",
+    "always": true
+   },
+   "note": "share-board와 같은 틀, 재배포할 수 없는 글로벌 리서치와 자산관리사의 읽은 표시만. 모두 비공개 장부에만. 손 실행 core/runner/kick/share-private.txt",
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   }
+  },
+  {
    "name": "bridge-model",
    "enabled": false,
    "off_note": "2026-12-02 10:00 선생님 결정으로 협의체 모델 둘(m1·m2) 은퇴 — 체결 엔진을 끔(기록은 core/model/에 남김). 모델 포트폴리오는 규칙 모델 셋(bridge-target)",

@@ -112,11 +112,15 @@ const stock = t => {
     const link = {f: ['/fund/#' + r.t, r.fl, r.say[0]], t: ['/ta/#' + r.t, FLOW[r.c] || r.tl, r.say[1]], m: ['/regime/', B.macro.label, B.macro.line]};
     const ul = a => `<ul class="list">${a.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`, flip = `<div class="tgs"><p class="th"><b>이렇게 되면</b><span>한 달 안에</span><span>이렇게 바뀝니다</span></p>${x.next?.length ? x.next.map(o => trig(o)).join('') : `<p class="sub">${x.next ? '답이 바뀌는 가격을 따로 정해 두지 않은 회사입니다.' : '새 순위를 만드는 중입니다. 저녁 7시 전에 채워집니다.'}</p>`}${x.next?.some(o => o.p != null) ? '<p class="sub ex">%는 한 달 안에 하루라도 그렇게 마감할 가능성입니다. 주가가 오를 확률이 아닙니다.</p>' : ''}</div>`;
     const apps = `<div class="apps">${K.map(k => `<a class="${k}" href="${esc(link[k][0])}"><span class="n"><span>${APP[k]}</span><b>${pt(x.s[k])}</b><small>${pc(w[k])} 반영</small></span><span><h3>${esc(link[k][1])}<small>${ASK[k]}${k === 't' ? ` · ${day(J?.asof > B.asof ? J.asof : B.asof)} 종가 기준` : ''}</small></h3><p class="sub">${esc(link[k][2])}</p></span><em aria-hidden="true">›</em></a>`).join('')}</div>`;
+    const other = ['다른 앱은', null, '<div class="oth"></div>', P => { P.className = 'panel'; Others.show($('.oth', P), 'pb', r.t) }];
     if (roomy.matches) {                                   // 한 장에 다 담는다. 아래 세 칸에 이미 있는 문장은 다시 쓰지 않는다
       const said = [...r.say, B.macro.line], own1 = [x.line, ...x.why].filter((s, i, a) => a.indexOf(s) === i && !said.includes(s));
-      $('.body').className = 'body one'; $('.body').innerHTML = `${own1.length ? `<section class="because"><h2 class="ah">왜 이 답인가</h2>${own1.map(s => `<p>${esc(s)}</p>`).join('')}</section>` : ''}<section><h2 class="ah">답이 바뀌는 때</h2>${flip}</section><section class="gr"><h2 class="ah">세 가지로 나눠 보면</h2>${apps}</section>`;
-      const b = $('.body'); for (const c of ['t1', 't2', 't3']) if (b.scrollHeight > b.clientHeight + 1) b.classList.add(c);   // 바뀌는 때가 많은 회사는 줄 사이부터 줄인다
-    } else tabs($('.body'), 'stock', [['답이 바뀌는 때', null, flip], ['이유', null, ul([x.line, ...x.why])], ['세 가지 근거', null, apps]]);
+      const one = `${own1.length ? `<section class="because"><h2 class="ah">왜 이 답인가</h2>${own1.map(s => `<p>${esc(s)}</p>`).join('')}</section>` : ''}<section><h2 class="ah">답이 바뀌는 때</h2>${flip}</section><section class="gr"><h2 class="ah">세 가지로 나눠 보면</h2>${apps}</section>`;
+      tabs($('.body'), 'stock1', [['한눈에', null, one, b => {
+        b.className = 'panel body one';
+        for (const c of ['t1', 't2', 't3']) if (b.scrollHeight > b.clientHeight + 1) b.classList.add(c);   // 바뀌는 때가 많은 회사는 줄 사이부터 줄인다
+      }], other]);
+    } else tabs($('.body'), 'stock', [['답이 바뀌는 때', null, flip], ['이유', null, ul([x.line, ...x.why])], ['세 가지 근거', null, apps], other]);
     main.querySelectorAll('.who button').forEach(b => b.onclick = () => { own = !!b.dataset.o; draw(); $(`[data-o="${own ? 1 : ''}"]`).focus() });
   };
   draw();

@@ -172,6 +172,12 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
    `python3 core/seokonomy/tools/cards.py add --date <판> --json <파일>` — 칸: `topic`(60자 안) · `point` · `line`([{fact, src, date}] 1개 이상) · `principle`(`core/seokonomy/principles.json`에 있으면 그 id로 시작) · `q`(열린 물음 하나) · `hyp`({text, check, by — 석 달 안}) · `route`(column|depth|cross|core|next 짐작) · `refs`(["brief:<판>#hot<n>"…]) · `by:"의장"`. 모양이 틀리거나 금지 말(보유·계좌·행동 권유·목표가 숫자)이면 코드가 막는다. 견본은 `core/seokonomy/cards/2026-12-15.json`.
 3. `core/seokonomy/cards/` 커밋·푸시(신원 `hangseokemail-spec`, `git pull --rebase` 먼저). 시험 모드 판은 카드를 쓰지 않는다.
 
+## 4-2. 다른 앱이 본 것 읽기 (08:20 잠금 뒤 → 08:40, 12/24 판부터 · 석스님 12/23 "무조건 수용은 아니고 일단 이런 정보가 있다는건 서로 알 수 있게")
+- 오늘 판을 잠근 **뒤에** 읽는다. 그날 판과 소식 순서는 이것 때문에 바뀌지 않는다(한 달 평가 기간의 잣대도 그대로). 규칙은 `core/share/README.md`.
+1. `python3 core/share/board.py read brief --of H/brief.json` (저장을 마친 총평 파일이 있어야 열린다. 그 자리에서 다시 모으므로 오늘 아침 것까지 보인다)
+2. 남길 말이 있을 때만 `python3 core/share/board.py answer brief …`(안 남겨도 된다). 사실이 틀린 곳을 찾았으면 원자료를 확인하고 5-2절(RUN-front 낮 개정판) 길로 고친다.
+3. `core/share/seen/`·`core/share/answers/`를 늦더라도 5절 커밋에 꼭 넣는다(안 올리면 '안 받음'으로 편지가 나간다).
+
 ## 5. 끝
 ```
 python3 core/tools/runlog.py add brief 판단 "<자리>|<모델>|<토큰>|<도구수>|<밀리초>" …   # 편집장·분석가·의장마다, 도구가 알려 준 값만
