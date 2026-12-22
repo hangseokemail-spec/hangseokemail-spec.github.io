@@ -8,6 +8,8 @@ import os
 import sys
 import tempfile
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import judge as J  # noqa: E402
 import port_v2 as P  # noqa: E402
@@ -348,6 +350,52 @@ def c40_v2_trip_line_on_every_sheet():
             assert '틀릴 조건 켜짐' not in P.order_sheet(t, trans)
             t['v2']['틀릴 조건'] = dict(s['v2']['틀릴 조건'], **{k: True})
             assert P.order_sheet(t, trans).count('틀릴 조건 켜짐: ②') == 1, (bool(orders), trans)
+
+
+@case
+def c41_v2_next_check_and_calendar_end():
+    c = {'2026-12-25', '2027-01-01', '2027-12-24'}
+    assert P.next_check(dt.date(2026, 12, 18), c) == (dt.date(2026, 12, 24), 4), '점검일이면 그다음 점검일'
+    assert P.next_check(dt.date(2026, 12, 22), c) == (dt.date(2026, 12, 24), 2)
+    assert P.next_check(dt.date(2027, 12, 31), c) == (None, None) and P.next_check(dt.date(2026, 12, 18), set()) == (None, None), '달력 밖은 지어내지 않음'
+    a = J.judge('2026-12-18', px=FPX, cur_path=V2)['v2']['축']
+    assert (a['SMH']['덜기선'], a['QQQ']['덜기선'], a['SMH']['덜기선 점검일']) == (376.59, 642.96, '2026-12-24'), a
+
+
+@case
+def c42_v2_live_drawdown_and_history():
+    m = P.Model.__new__(P.Model)
+    m.D = [dt.date(2026, 12, 18), dt.date(2026, 12, 21), dt.date(2026, 12, 22), dt.date(2026, 12, 23), dt.date(2026, 12, 24)]
+    m.N, m.rets = 5, np.array([0, -0.5, -0.31, 0.0, 0.0])
+    m.BEAR = np.array([False, False, False, True, True])
+    x = m.live()
+    assert abs(x['낙폭'] + 0.31) < 1e-9, '시작일(12/21)까지의 수익은 안 셈'
+    assert [h['날'] for h in x['이력']] == ['2026-12-22'], '대세 하락으로 바뀌어도 이력은 남음'
+    assert m.live('2027-01-04') == {'낙폭': None, '고점일': None, '이력': []}
+    v = J.judge('2026-12-18', px=FPX, cur_path=V2)['v2']
+    assert v['틀릴 조건']['실전 시작 뒤 모델 낙폭 %'] is None and P.trips_on(v) == [] and '미정' in P.dd_text(v)
+
+
+@case
+def c43_v2_dividend_edges():
+    v = J.judge('2026-12-18', px=FPX, cur_path=V2)['v2']
+    e = v['경계']
+    assert e['빈자리'] == 0 and e['신규'] is None and sorted(e['유지 확정']) == ['USMV', 'XLP', 'XLV'], e
+    keep = P.load
+    P.load = lambda t, px=None: ({}, {dt.date(2026, m, 1): 1 for m in (3, 6, 9)})   # 배당 3개 — 전엔 간격 0이라 늘 '늦음'
+    try:
+        assert P.div_overdue('X', dt.date(2026, 10, 1)) == (False, dt.date(2026, 12, 2))
+        assert P.div_overdue('X', dt.date(2026, 12, 6))[0] is True
+    finally:
+        P.load = keep
+
+
+@case
+def c44_v2_bil_line_only_over_cap():
+    v = J.judge('2026-12-18', px=FPX, cur_path=V2)['v2']
+    assert P.bil_line(v) == ''
+    v['모델 몫']['규칙'] = {'XLP': 1 / 3, 'BIL': 2 / 3}
+    assert '단기채 66.7%' in P.bil_line(v) and '석스님 확인 대기' in P.order_sheet({'v2': v}, True)
 
 
 def main():

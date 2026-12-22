@@ -529,7 +529,7 @@ def judge_v1(asof=None, px=PX, cur_path=CUR):
                'VIX': None if isnan(vix) else round(vix, 2), '단기채 상한': 0.3 if C1 else 0.2 if B2 else 0.0},
         '두 경보': {'반도체 상대강도 붕괴': alarms['반도체 상대강도 붕괴'], 'SMH÷SPY 10일%': None if isnan(smh_rs) else round(smh_rs * 100, 2),
                   '방어주 이동': alarms['방어주 이동'], '방어주÷SPY 10일%': None if isnan(dr) else round(dr * 100, 2),
-                  'p(추세 끝)': p_end, 'p 쓰임': '알림·설명만(300건 전까지 크기·거부권에 안 씀)'},
+                  'p(추세 끝)': p_end, 'p 쓰임': '숨김(BSS 문턱 전) — 과거 기준률일 뿐, 알림·설명만(300건 전까지 크기·거부권에 안 씀)'},
         'QQQ 3단': {'신호': S, '점수': scores[-1], '1단 경계(3단 점수)': stage1_q, '시장 폭(50일선 위 %)': None if isnan(br50) else round(br50, 1),
                    '1단 경계(전체)': stage1, '3단 잠금': lock, '투매 잠금': capitulation},
         'mood': mood,
@@ -781,6 +781,12 @@ def main():
         near = (dt.date.fromisoformat(s['asof']) - dt.timedelta(days=7)).isoformat()
         trip_new = [k for k in s['켜진 틀릴 조건'] if k not in ((prev or {}).get('켜진 틀릴 조건') or []) and told.get(k, '') <= near]
         told.update({k: s['asof'] for k in trip_new})
+        if a.out == STATE and prev:   # 새로 켜진 조건은 공개 기록에 한 줄 — 국면이 바뀌어 꺼져도 남게(12/22 D2)
+            fresh = [k for k in s['켜진 틀릴 조건'] if k not in (prev.get('켜진 틀릴 조건') or [])]
+            if fresh:
+                with open(os.path.join(HUB, 'core', 'criteria', 'log.jsonl'), 'a', encoding='utf-8') as f:
+                    f.write(json.dumps({'at': now.astimezone(KST).isoformat(timespec='minutes'), 'kind': '틀릴 조건 켜짐', 'by': 'judge.py', 'asof': s['asof'],
+                                        '조건': fresh, '대세 하락': s['v2']['국면']['대세 하락(사전 정의)'], 'note': V.dd_text(s['v2'])}, ensure_ascii=False) + '\n')
         s['틀릴 조건 알린 날'] = told
         if changed and not hold and not s.get('이미 보냄'):
             trip_new = []   # 주문표에 같은 줄이 들어감
@@ -796,7 +802,7 @@ def main():
     if trip_new and not a.no_notify and nd:
         os.makedirs(nd, exist_ok=True)
         with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-틀릴조건.md"), 'w', encoding='utf-8') as f:
-            f.write(f"[포트 v2] {s['asof']} 종가 — 틀릴 조건이 새로 켜짐: {' · '.join(trip_new)}\n주문 아님 — 주간 회의에서 다시 봅니다(모델 고점 대비 {s['v2']['틀릴 조건']['모델 고점 대비 %']}%).\n")
+            f.write(f"[포트 v2] {s['asof']} 종가 — 틀릴 조건이 새로 켜짐: {' · '.join(trip_new)}\n주문 아님 — 주간 회의에서 다시 봅니다({V.dd_text(s['v2'])}).\n")
     if fixed and not changed and not a.no_notify and nd:
         os.makedirs(nd, exist_ok=True)
         with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-오류풀림.md"), 'w', encoding='utf-8') as f:
