@@ -48,7 +48,7 @@ def table(cache):
         for i in range(1, m):
             d[i] = d[i - 1] + 1 if st[i] == 3 else 0
         k = (st >= 0) & (ix >= S) & (rk[s][ix] < 500) & (vol > .003) & np.isfinite(lo)
-        out.append(pd.DataFrame(dict(half=zlib.crc32(T[s].encode()) % 2, date=D[ix], st=[NAMES.get(x) for x in st], gap=c / (s2 * .97) - 1, vol=vol, days=d,
+        out.append(pd.DataFrame(dict(tick=T[s], half=zlib.crc32(T[s].encode()) % 2, date=D[ix], st=[NAMES.get(x) for x in st], gap=c / (s2 * .97) - 1, vol=vol, days=d,
                                      dd=lo / nxt - 1 < -.2, r60=np.r_[c[60:], np.full(60, np.nan)] / nxt - 1))[k])
     return pd.concat(out, ignore_index=True)
 

@@ -4,19 +4,21 @@ from numba import njit
 from land import mkt
 # 유전자: 이름, 가질 수 있는 값
 GENE=dict(door=list(range(1,18)),door2=[-1,-1]+list(range(1,18)),rs=[0,.5,.7,.8,.9],cl=[0,0,.7],vol=[1,.8,.5],slots=[12,20,30],f0=[1,.5,.33],add=[0,1,2,3,4],addk=[1,2,3,5],
- stop=[2,3,4,6,8,99],exit=list(range(11)),part=list(range(6)),pfrac=[.33,.5],rebuy=[0,1],tstop=[0,40,80],sw=list(range(8)),hold=[0,1,2],pon=[0,1],poff=[0,1,2,3],key=[0,1,2,3])
+ stop=[2,3,4,6,8,99],exit=list(range(11)),part=list(range(6)),pfrac=[.33,.5],rebuy=[0,1],tstop=[0,40,80],sw=list(range(8)),hold=[0,1,2],pon=[0,1],poff=[0,1,2,3,4],key=[0,1,2,3])
 NAMES=list(GENE);COST=.001
 class Land:
-    def __init__(s,p,half=None):
+    def __init__(s,p,half=None,index=None):
+        """index: 다른 나라에서는 그 나라 지수(날짜 색인의 종가). 미국은 비워 둔다."""
         L=lambda n:np.load(f'{p}/{n}.npy',mmap_mode='r');s.O,s.C,s.P,s.E,s.vr,s.U=[np.ascontiguousarray(L(n)) for n in('O','C','P','E','vr','U')]
         z=np.load(f'{p}/m.npz');s.d=z['d'].astype(str);s.ew=z['ew'];s.br=z['breadth'];N=len(s.C)
         s.ok=np.ones(N,bool) if half is None else (np.arange(N)*2654435761%2**32//2**16%2==half)
-        T=len(s.d);s.park=np.zeros((4,T))   # 현금(단기금리) SPY IEF GLD 의 하루 수익
+        T=len(s.d);s.park=np.zeros((5,T))   # 현금(단기금리) 지수 IEF GLD, 반등 국면에만 지수
         g=lambda n:mkt(n).reindex(s.d).ffill()
         irx=mkt('IRX').reindex(s.d).ffill().fillna(4).values;s.park[0]=irx/100/252
         for i,n in((1,'SPY'),(2,'IEF'),(3,'GLD')):
             r=g(n).pct_change(fill_method=None).values;s.park[i]=np.where(np.isfinite(r),r,s.park[0])
-        q=mkt('GSPC');m200=q.rolling(200).mean();m10=q.rolling(50).mean();mo=q/q.shift(252)-1;m1=q/q.shift(21)-1
+        if index is not None:s.park[1]=index.reindex(s.d).ffill().pct_change(fill_method=None).fillna(0).values;s.park[2:4]=s.park[0]
+        q=mkt('GSPC') if index is None else index;m200=q.rolling(200).mean();m10=q.rolling(50).mean();mo=q/q.shift(252)-1;m1=q/q.shift(21)-1
         S=np.ones((8,T),bool);f=lambda x:x.reindex(s.d).ffill().fillna(False).astype(bool).values
         S[1]=f(q>m200);S[2]=s.br>.5;S[3]=f((mo>0)|((mo<=0)&(m1>.03)))   # 느린 추세가 꺼져도 빠른 추세가 켜지면
         b=(q/m200-1).reindex(s.d).ffill().fillna(0).values;x=True
@@ -29,7 +31,7 @@ class Land:
             run=run+1 if raw[t]==raw[t-1] else 1
             if run>=5:cur=raw[t]
             st[t]=cur
-        s.state=st;S[6]=st!=2;S[7]=st<2;s.S=S;s.spy=s.park[1];s.gspc=q
+        s.state=st;s.park[4]=np.where(np.r_[0,0,st[:-2]]==3,s.park[1],s.park[0]);S[6]=st!=2;S[7]=st<2;s.S=S;s.spy=s.park[1];s.gspc=q
     def go(s,g,fake=-1,a=0,b=None,trades=False):
         return sim(s.O,s.C,s.P,s.E,s.vr,s.U,s.ok,s.S,s.park,np.array([g[n] for n in NAMES],float),fake,a,b or len(s.d),COST)
 @njit(cache=True)
