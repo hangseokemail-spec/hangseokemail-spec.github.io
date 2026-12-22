@@ -8098,8 +8098,8 @@
   },
   {
    "name": "disk-survey-1203",
-   "once": "2026-12-03T08:52",
-   "once_until": "2026-12-03T13:00",
+   "once": "2026-12-22T09:40",
+   "once_until": "2026-12-22T15:00",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
@@ -8124,8 +8124,8 @@
    "mem_mb": 40,
    "mem_src": "추정(du·파이썬)",
    "note": "O-hq-서버공간(12/3): /tmp·/srv/seoks 큰 것 상위 20·이름 갈래별 개수(정리 전·뒤) + 실행기 사용자 몫 48시간 넘은 /tmp·/srv/seoks/tmp 항목 정리(열린 파일 있는 항목 건너뜀). 다시 하려면 once 값을 바꿈",
-   "enabled": false,
-   "off_note": "2026-12-13 대행 H3(D-hq-2026-12-13-W50마무리) — 끝난 한 번짜리라 끔(지우지 않음, core/b/results/20261213/서버예약-겹침.md 3절)"
+   "enabled": true,
+   "off_note": "2026-12-13 대행 H3(D-hq-2026-12-13-W50마무리) — 끝난 한 번짜리라 끔(지우지 않음, core/b/results/20261213/서버예약-겹침.md 3절) · 12/22 09:35 다시 켬(디스크 87.2% — 무엇이 찼나 한 번 조사, 끝나면 once_until로 저절로 멈춤)"
   },
   {
    "name": "disk-watch",

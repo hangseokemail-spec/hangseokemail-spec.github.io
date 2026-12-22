@@ -12,7 +12,8 @@ import argparse, datetime as dt, json, os, pwd, re, shutil, subprocess, sys, tim
 
 KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = os.environ.get('RUNNER_ROOT', '/srv/seoks')
-HUB = os.environ.get('RUNNER_HUB') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 편지·조사·깨우기 파일은 '지금 도는 저장소 사본'(이 파일이 든 곳)에 쓴다. RUNNER_HUB는 조종 사본이라 거기 쓰면 커밋되지 않고 곧 지워진다(12/22)
+HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TMP_DIRS = ['/tmp', os.path.join(ROOT, 'tmp')]
 GB = 1024 ** 3
 
@@ -177,6 +178,19 @@ def clean(hours, dry=False, prefix=None):
     return {'n': n, 'gb': round(freed / GB, 2), 'skipped_open': skipped}
 
 
+def dead_bundles(hours=3):
+    """끊긴 backup-drive가 남긴 <뿌리>/backup/drive-<날짜>/ (저장소 묶음 — 거울에서 언제든 다시 만드는 임시물).
+    backup-drive 한도가 60분이라 3시간 넘게 안 바뀐 것은 죽은 회차의 것."""
+    base, gb = os.path.join(ROOT, 'backup'), 0
+    for n in (os.listdir(base) if os.path.isdir(base) else []):
+        p = os.path.join(base, n)
+        if re.fullmatch(r'drive-20\d\d-\d\d-\d\d', n) and (newest_mtime(p) or time.time()) < time.time() - hours * 3600:
+            gb += sum(k for k, _ in du_k(p, 0)[-1:]) / 1024 / 1024
+            shutil.rmtree(p, ignore_errors=True)
+            print(f'끊긴 백업 묶음 지움: {n}')
+    return round(gb, 2)
+
+
 def notify(text):
     sys.path.insert(0, os.path.join(HUB, 'core', 'notify'))
     try:
@@ -196,6 +210,7 @@ def write(path, obj):
 
 def watch(a):
     t = now()
+    gb = dead_bundles()
     d = df('/')
     state_p = os.path.join(ROOT, 'state', 'disk_watch.json')
     try:
@@ -204,6 +219,8 @@ def watch(a):
         state = {}
     today = t.strftime('%Y-%m-%d')
     rec = {'at': t.strftime('%Y-%m-%d %H:%M'), **d, 'level': 'ok'}
+    if gb:
+        rec['dead_bundles_gb'] = gb
     if d['pct'] >= 90:
         rec['level'] = 'high'
         rec['clean'] = clean(72)

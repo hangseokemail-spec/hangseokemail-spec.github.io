@@ -96,18 +96,25 @@ drive() {
   else [ -n "${GDRIVE_RCLONE_TOKEN:-}" ] || { echo "드라이브 연결 없음(seoks-drive 원격·GDRIVE_RCLONE_TOKEN 둘 다 없음)"; exit 1; }; fi
   [ -d "$M" ] || { echo "거울이 아직 없음 — backup-repos가 먼저 돌아야 함"; exit 1; }
   local W="$B/drive-$D" path="${GDRIVE_BACKUP_PATH:-AI/Seoks App/백업}"
-  rm -rf "$W"; mkdir -p "$W"
-  for g in "$M"/*.git; do
-    local r; r=$(basename "$g" .git)
-    "${G[@]}" -C "$g" bundle create "$W/$r.bundle" --all >/dev/null 2>&1 && git bundle verify -q "$W/$r.bundle" >/dev/null 2>&1 \
-      || { echo "묶음 실패: $r"; rm -f "$W/$r.bundle"; }
-  done
+  # 지난 회차가 시간 초과로 끊기면 묶음(수 GB)이 남는다 — 시작할 때 날짜와 상관없이 모두 지운다(12/22 디스크 87%)
+  rm -rf "$B"/drive-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]; mkdir -p "$W"
   # rclone 설정은 환경 변수로만(설정 파일에 토큰을 쓰지 않음). 범위 drive — 선생님이 만든 'AI' 폴더를 보려면 drive.file로는 안 됨
   [ "$RM" = "gdrive:" ] && export RCLONE_CONFIG_GDRIVE_TYPE=drive RCLONE_CONFIG_GDRIVE_SCOPE=drive RCLONE_CONFIG_GDRIVE_TOKEN="$GDRIVE_RCLONE_TOKEN"
   [ "$RM" = "gdrive:" ] && [ -n "${GDRIVE_CLIENT_ID:-}" ] && export RCLONE_CONFIG_GDRIVE_CLIENT_ID="$GDRIVE_CLIENT_ID" RCLONE_CONFIG_GDRIVE_CLIENT_SECRET="${GDRIVE_CLIENT_SECRET:-}"
-  rclone copy "$W" "${RM}$path/$D" --transfers 2 --drive-chunk-size 8M --low-level-retries 5 -q
-  echo "드라이브: $path/$D 에 $(ls "$W" | wc -l)개 · $(du -sm "$W" | cut -f1)MB"
+  # 저장소 하나씩 묶고 → 올리고 → 바로 지운다: 임시로 드는 디스크가 '전부 한 벌'에서 '가장 큰 것 하나'로
+  local up=0 mb=0 bad=0 g r
+  for g in "$M"/*.git; do
+    r=$(basename "$g" .git)
+    [ -n "$(git -C "$g" for-each-ref --count=1 2>/dev/null)" ] || { echo "빈 저장소 건너뜀: $r"; continue; }   # 빈 저장소는 묶음을 못 만든다
+    if "${G[@]}" -C "$g" bundle create "$W/$r.bundle" --all >/dev/null 2>&1 && git bundle verify -q "$W/$r.bundle" >/dev/null 2>&1; then
+      if rclone copy "$W/$r.bundle" "${RM}$path/$D" --drive-chunk-size 8M --low-level-retries 5 -q; then up=$((up+1)); mb=$((mb+$(du -sm "$W/$r.bundle" | cut -f1)))
+      else echo "올리기 실패: $r"; bad=$((bad+1)); fi
+    else echo "묶음 실패: $r"; bad=$((bad+1)); fi
+    rm -f "$W/$r.bundle"
+  done
   rm -rf "$W"
+  echo "드라이브: $path/$D 에 ${up}개 · ${mb}MB · 실패 $bad"
+  [ "$bad" -eq 0 ] || { echo "실패가 있어 옛 벌은 지우지 않음"; return 1; }
   # 드라이브에는 DRIVE_KEEP벌만
   local n=0
   for old in $(rclone lsf --dirs-only "${RM}$path" 2>/dev/null | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}/$' | sort -r); do
