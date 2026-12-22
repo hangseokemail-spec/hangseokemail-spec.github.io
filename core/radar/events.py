@@ -143,6 +143,7 @@ def handoff(new, path, at=None, days=30):
             # session: 발표가 장 전(bmo)·장중(dmh)·장 마감 뒤(amc) — None이면 발표 시각을 몰라 장 마감 뒤로 가정한 값(받는 쪽이 알 수 있게 늘 싣는다)
             'reaction': dict({k: rx.get(k) for k in ('d1', 'd1_excess', 'd5', 'd5_partial', 'base_date', 'd1_date') if rx.get(k) not in (None, False)
                               and not (k == 'd5' and rx.get('d5_partial'))}, **({'session': rx.get('session')} if rx.get('d1') is not None else {})),
+            'links': [{k: x.get(k) for k in ('ticker', 'rel', 'conf', 'line', 'at')} for x in co.get('links') or []][:10],   # 콜·10-K에서 나온 회사끼리 연결(12/23)
             'tenq': (co.get('tenq') or {}).get('line'),
             'next_date': co.get('next_date'),
             'api': bool(co.get('api_card')), 'made_at': (co.get('api_card') or {}).get('made_at'),

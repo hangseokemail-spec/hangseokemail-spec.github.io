@@ -655,7 +655,15 @@ function getJson(url) {
   const p = fetch(url, { cache: 'no-cache' }).then((x) => { if (!x.ok) throw new Error(`${url} ${x.status}`); return x.json(); });
   CACHE[url] = { at: Date.now(), p }; p.catch(() => { delete CACHE[url]; }); return p;
 }
-async function radarOf(k) { const all = (await getJson('/radar/briefs.json')).items || []; const x = all.filter((i) => i.ticker === k).sort((a, b) => String(b.call_date).localeCompare(String(a.call_date)))[0]; return x ? { period: x.period, call_date: x.call_date, tag: x.tag, lines: (x.lines || []).slice(0, 3) } : null; }
+async function radarOf(k) {
+  const newest = (l, f) => (l || []).filter((i) => i[f] === k).sort((a, b) => String(b.call_date).localeCompare(String(a.call_date)))[0];
+  const [brief, full] = await Promise.all(['/radar/briefs.json', '/radar/latest.json'].map((u) => getJson(u).catch(() => ({}))));
+  const x = newest(brief.items, 'ticker'), y = newest(full.items, 't'); /* 요지는 최근 12곳뿐이라, 나머지는 회사마다 최신 콜 묶음에서 */
+  if (!x && !y) return null;
+  const links = (y?.links || []).slice(0, 5).map((l) => l.line);
+  if (x && !(y && String(y.call_date) > String(x.call_date))) return { period: x.period, call_date: x.call_date, tag: x.tag, lines: (x.lines || []).slice(0, 3), links };
+  return { period: y.period, call_date: y.call_date, tag: null, lines: [y.verdict?.line, ...(y.changed || []).map((c) => c.text), ...(y.left || [])].filter(Boolean).slice(0, 3), links };
+}
 async function earnDate(k) { const rows = (await getJson('/core/data/earnings_cal.json')).rows || [], us = String(ymdIn(Date.now() / 1000, 'America/New_York')), t = `${us.slice(0, 4)}-${us.slice(4, 6)}-${us.slice(6)}`; const x = rows.filter((r) => r[1] === k && r[0] >= t).sort((a, b) => a[0].localeCompare(b[0]))[0]; return x ? `${x[0]}${x[2] === 'bmo' ? ' 장 전' : x[2] === 'amc' ? ' 장 뒤' : ''}(미국 날짜)` : null; }
 async function payloadOf(sc) {
   const { v, rows } = view(sc), M = await marketCtx(), { B, nums, _short, ...m } = M;
