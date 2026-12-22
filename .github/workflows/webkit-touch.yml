@@ -1,0 +1,20 @@
+name: WebKit 터치 시험(임시)
+on:
+  push:
+    branches: [claude/project-thread-8brw62]
+    paths: ['.github/pw/**', '.github/workflows/webkit-touch.yml']
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          (python3 -m http.server 8000 >/dev/null 2>&1 &)
+          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright && npx playwright install --with-deps webkit >/dev/null
+          cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/pw/node_modules node .github/pw/pw.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: shots-webkit, path: shots}
