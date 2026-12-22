@@ -8,6 +8,7 @@ python3 ta/engine.py signal --ticker NVDA [--asof 2026-12-10]   # 통합 PB 공�
 python3 ta/engine.py ask NVDA                                     # 사람이 읽는 글
 python3 ta/engine.py build --out ta/data                          # 화면 자료 전체(유니버스는 chart/db/universe.json)
 ```
+화면 자료 `ta/data`는 날마다 `build`가 새로 써서 커밋한다. 화면은 푸시 뒤 서버 `deploy-site`가 seoks.app/ta/에 올린다.
 시세는 공동 시세 풀(`core/data/prices.py`)만 읽는다. 서버 밖에서는 `chart/data/t`의 320일 일봉을 읽는다. 표준 라이브러리만 쓴다.
 
 ## 규칙 ta-2 (종가로 판정, 다음 장 시작에 실행)
