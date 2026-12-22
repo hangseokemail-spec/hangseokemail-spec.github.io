@@ -49,7 +49,13 @@ ok((x[1], x[3]) == (20240520, 40), '45일 안에 나온 항목은 쓰되 공시�
 ok(F.true_splits([('a', 1.324), ('b', 1.5), ('c', .1), ('d', 1.021), ('e', 2.0), ('f', 1.237)]) == [('b', 1.5), ('c', .1), ('e', 2.0)], '분사 보정 배수는 뺌')
 ok(F.split_adj([('2024-06-10', 10.0), ('2025-01-02', 2.0)])(6, '2024-05-01') == .3 and F.split_adj(SP)(6, '2024-06-10') == 6, '두 번 분할 · 효력일 당일 공시는 이미 반영')
 # 분할이 이미 반영된 채 공시됐는데 또 나눈 값은 주식 수로 걸러짐
-rows = [[0, 0, 0, 0, 100, 1.0] + [None] * 7 + [v] for v in (1, 1, 1, .1, 1, 1, 1)]
-ok([y[13] for y in F.eps_check(rows)] == [1, 1, 1, None, 1, 1, 1], '주식 수가 어긋나면 비움')
-ok(all(len(y) == 14 for y in F.merge_first(F.parse(f, SP), F.parse(f, SP))), '옛 회사 기록을 이어도 칸 유지')
+rows = [[0, 0, 0, 0, 100, 1.0] + [None] * 7 + [v] for v in (1, 1, 1, 1, 1, .1, 1)]
+ok([y[13] for y in F.eps_check(rows)] == [1, 1, 1, 1, 1, None, 1], '주식 수가 어긋나면 비움')
+mk = lambda ns: [[0, 0, 0, 0, k, 1.0] + [None] * 7 + [1.0] for k in ns]   # noqa: E731  순이익 = 주식 수(EPS 1)
+ok([y[13] for y in F.eps_check(mk([100] * 3 + [900] * 8))][:3] == [y[13] for y in F.eps_check(mk([100] * 3))], '뒤 분기가 붙어도 앞 분기 채택은 그대로(미래 값 안 봄)')
+ok([x[14] for x in F.parse(facts(), SP)] == [None, None, None, 1], '연간에서 뺀 4분기는 추정 표시')
+lo, hi = [20240331, 20240501, 1] + [None] * 10, [20240331, 20250220, 1, 40] + [None] * 9
+ok(F.merge_first([lo], [hi], late=True)[0][1:4] == [20250220, 1, 40] and F.merge_first([lo], [hi])[0][1] == 20240501, '판 2는 채운 값의 늦은 공시일, 공식은 그대로')
+ok(len(F.merge_first([lo], [hi + [None, None]], late=True)[0]) == 15, '칸 수가 섞여도 됨')
+ok(all(len(y) == 15 for y in F.merge_first(F.parse(f, SP), F.parse(f, SP))), '옛 회사 기록을 이어도 칸 유지')
 print(f'실적 판 2 시험 {n}개 통과')
