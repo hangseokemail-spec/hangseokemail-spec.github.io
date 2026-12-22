@@ -127,6 +127,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 | nova | `nova/editions/index.json`(`publishAt` 지나야 표시) | 호별 JSON의 `figs.cover` |
 | regime | 읽지 않음(static, 카드 문구는 projects.json) — 화면 `regime/index.html`, 자료 `regime/verdict.json`(서버 `regime-daily`) | `icons/regime-cover.svg`(다섯 빛깔 띠·지수 선) |
 | ta | 읽지 않음(static, 카드 문구는 projects.json) — 화면 `ta/index.html`, 자료 `ta/data`(서버 `ta-build`) | `icons/ta-cover.svg`(신호등·가격선, 종목 없음) |
+| pb | 읽지 않음(static, 카드 문구는 projects.json) — 화면 `pb/index.html`, 자료 `pb/board.json`(서버 `pb-board`) | `icons/pb-cover.svg`(세 빛깔 비중 막대, 종목 없음) |
 | radar | 읽지 않음(static, 카드 문구는 projects.json) — 화면 `radar/index.html`→새 틀 `radar/v3/`(12/17 하나로, 공개판, 어닝콜 해석은 `/api/radar/*` 잠금) | `icons/radar-cover.svg`(레이더·점·선·면, 회사·숫자 없음) |
 | wealth | 읽지 않음(static, `noAI` — 카드에 보유·숫자 없음) — 화면 `wealth/`는 Seok's Stock 계정 비밀번호로 잠김 | `icons/wealth-cover.svg`(금빛 자물쇠 + '비공개', `cover.style` 없음 = 그림 그대로) |
 | ~~question~~ (2026-11-29 폐간 — 호기심 탭·카드 뺌, /question/·/curious/ 302) | `question/data/index.json`(`stack: 6`), 링크 `/question/#/t/{id}` | 글자 표지 |
