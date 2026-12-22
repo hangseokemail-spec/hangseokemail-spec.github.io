@@ -8,7 +8,7 @@
 
 - 결과: core/ops/cycle_check/latest.{md,json} · 레이더 고리(core/ops/radar_flow.json의 끊김) radar_gaps.json · (--depth) core/ops/depth_check/latest.{md,json} — runs(연속 횟수)는 두 도구가 센다.
 - 일감: runs ≥ 2인 빈 곳 중 오늘 아직 일감에 안 적은 것만 core/b/inbox/<YYYYMMDD-HHMM>-a-takeover-금융순환-남은빈곳.md 한 장
-  (보낸 곳 a-takeover · 실행: API — 서버 기록이 필요한 몫이 대부분). 하루 최대 3장. 기억: core/ops/cycle_check/letters.json.
+  (보낸 곳 a-takeover · 실행: API — 서버 기록이 필요한 몫이 대부분). 하루 최대 3장(18시 뒤 새 빈 곳이 있으면 한 장 더). 기억: core/ops/cycle_check/letters.json.
 - 공개 저장소: 작업 이름·파일 이름·시각만 — 종목·비중·계좌·키는 쓰지 않는다(두 점검 도구가 이미 그렇게 씀).
 """
 import argparse, datetime as dt, json, os, re, shutil, subprocess, sys, tempfile, time
@@ -16,6 +16,7 @@ import argparse, datetime as dt, json, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = dt.timezone(dt.timedelta(hours=9))
 MAX_LETTERS = 3
+EVENING = 18   # 이 시각 뒤엔 한 장 더 — 새벽·오전에 석 장을 다 쓰면 저녁 새 빈 곳이 묻힘(12/21 순환 관리실 일감 2340). 일감 한 장이 새 빈 곳을 모두 묶음
 
 
 class Broken(Exception):
@@ -227,7 +228,7 @@ def run(A):
     print(f'빈 곳 {len(gaps)} · 연속 2회 넘은 새 것 {len(rows)} · 오늘 일감 {n_today}장' + (f' · 점검 실패 {failed}' if failed else ''))
     if tmp:
         shutil.rmtree(tmp, ignore_errors=True)
-    if not rows or n_today >= MAX_LETTERS or A.dry:
+    if not rows or n_today >= cap(now) or A.dry:
         return 1 if failed else 0
     name, body = letter(now, rows, src)
     last = {k: v for k, v in (sent.get('last') or {}).items() if (ts(v) and now - ts(v) < dt.timedelta(days=2))}
@@ -240,6 +241,10 @@ def run(A):
     open(p, 'w', encoding='utf-8').write(body)
     print('일감', name)
     return 1 if failed else 0
+
+
+def cap(now):
+    return MAX_LETTERS + (now.hour >= EVENING)
 
 
 def selftest():
@@ -260,7 +265,8 @@ def selftest():
     ny = dt.datetime(2027, 1, 1, 0, 30, tzinfo=KST)
     assert last_miss({'what': '(마지막 12-31 23:55)'}, ny).year == 2026
     assert ts('2026-12-20T10:00') and ts('2026-12-20T01:00Z').hour == 1 and ts('x') is None
-    print('통과 8')
+    assert [cap(t0.replace(hour=h)) for h in (0, 17, 18, 23)] == [3, 3, 4, 4]
+    print('통과 9')
 
 
 if __name__ == '__main__':
