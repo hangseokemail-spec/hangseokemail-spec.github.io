@@ -1,6 +1,7 @@
 {
  "ok": false,
  "errors": [
+  "[B] chart.dd: 낙폭 기준일 2026-12-21 ≠ 풀 일봉 2026-12-22 — drawdown 잡을 다시(kick/drawdown.txt)",
   "[B] fig.Front 숫자 칸·큰 차트 us10y: 기준일 2026-12-21 ≠ 판 2026-12-22",
   "[B] fig.Desk 시장 카드 us10y: 기준일 2026-12-21 ≠ 판 2026-12-22",
   "[B] fig.Desk 사건 확률 fomc_next: 그림 끝 2026-12-22 ≠ 목록 갱신 2026-12-23",
@@ -10,7 +11,7 @@
  ],
  "warns": [
   "독자 글에 '분석가' — 만든 과정 이야기면 빼기",
-  "글 기준(긴 문장): '87곳' @ front.hot[0].wrong_if → 70자 넘는 문장 87개 — 가장 긴 곳 front.hot[0].wrong_if(142자)",
+  "글 기준(긴 문장): '86곳' @ front.hot[0].wrong_if → 70자 넘는 문장 86개 — 가장 긴 곳 front.hot[0].wrong_if(142자)",
   "fred 지난 값 — DFF 2026-12-18 (기준일 2026-12-22 전날 2026-12-21까지 필요) · feed-macro 다시 깨움"
  ],
  "stats": {
@@ -18,7 +19,7 @@
   "off_axis": 1,
   "street": 0,
   "preds": 3,
-  "tokens": 247,
+  "tokens": 246,
   "checks_b": true,
   "numfill_b": true
  },
@@ -53,7 +54,7 @@
    "short_len": [
     574,
     530,
-    561,
+    563,
     540,
     524,
     527,
@@ -63,7 +64,7 @@
     546
    ],
    "level": "fail",
-   "why_len": 2487,
+   "why_len": 2642,
    "why_med5": 2323,
    "issues": 0
   },
@@ -78,7 +79,7 @@
   },
   "etf_late": 0,
   "lens_date": "ok",
-  "chart_bad": 0,
+  "chart_bad": 1,
   "figure_bad": 6,
   "write_lint": 0,
   "fred_late": [
@@ -86,8 +87,8 @@
   ]
  },
  "src": "core/brief/hold/2026-12-23",
- "fp": "12f60d213f3e69aa",
- "at": "2026-12-23T07:32+09:00",
+ "fp": "0af51871a296aac6",
+ "at": "2026-12-23T08:20+09:00",
  "edition": "2026-12-23",
  "mode": "pre",
  "rehearsal": false
