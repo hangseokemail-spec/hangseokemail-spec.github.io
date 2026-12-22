@@ -107,7 +107,7 @@ export function topLines(b, sc) {
   return `${nj ? `<p class="newj"><span class="pill new">새 판단 ${nj}건</span> <span class="sub">아래 판단 카드·계좌에서 보세요</span></p>` : ''}<section class="three" aria-label="오늘 요약">
     <div><span class="k">지금 할 일</span><b>${esc(doTxt || (j ? '할 일 없음' : '판단 대기 중'))}</b>${!doTxt && j?.headline ? `<span class="sub"> — ${esc(j.headline)}</span>` : ''}</div>
     <div><span class="k">다음 결정일</span><b>${next ? esc(typeof next === 'string' ? next : `${next.d || next.date || ''} ${next.what || ''}`) : '정해진 날 없음'}</b></div>
-    <div><span class="k">성적표</span><b>${esc(sb?.line || (sb?.n != null ? `판단 ${sb.n}건 채점${sb.hit != null ? ` · 맞음 ${pct(sb.hit, 0)}` : ''}` : '채점 전 — 판단이 쌓이면 1·3개월 뒤 코드가 채점'))}</b>${sb?.n != null && sb.n < 30 ? '<span class="sub"> (30건 전 — 참고)</span>' : ''}</div>
+    <div><span class="k">성적표</span><b>${esc(sb?.line || (sb?.n != null ? `판단 ${sb.n}건 채점${sb.hit != null ? ` · 맞음 ${pct(sb.hit, 0)}` : ''}` : '아직 결과 없음 — 1·3개월 뒤부터 나와요'))}</b>${sb?.n != null && sb.n < 30 ? '<span class="sub"> (30건 전 — 참고)</span>' : ''}</div>
   </section>`;
 }
 
@@ -190,7 +190,7 @@ function normJ(j0) {
 export function judgeCard(entry, { fpNow = '', nameOf = (k) => k, title = '판단', triggers = [], acks = {} } = {}) {
   const j = normJ(entry?.latest);
   const tg = trigHtml(triggers, acks);
-  if (!j) return `<section class="card judge"><h2>${esc(title)}</h2>${tg}<p class="sub">아직 장부 판단이 없어요. 보유가 바뀌면 서버가 판단 요청을 올리고, 판단이 나오면 여기에 떠요.</p></section>`;
+  if (!j) return `<section class="card judge"><h2>${esc(title)}</h2>${tg}<p class="sub">아직 판단이 없어요. 보유가 바뀌면 새 판단이 여기에 떠요.</p></section>`;
   const waiting = fpNow && j.fp && j.fp !== fpNow;
   const alts = arr(j.alternatives);
   const stocks = arr(j.stocks);

@@ -353,7 +353,7 @@
     const cutOf = x => { const m = x.line.match(/^\d+일\s*(?:변동\s*)?([+\-−]?[\d.]+%)(?:\D.{0,60}?)?52주 신[고저]가\.\s*/); return {...x, ch: m ? m[1].replace('-', '−') : '', say: m ? x.line.slice(m[0].length) : x.line}; };
     const L = [...(W.nh || []).filter(sure).map(x => ({...cutOf(x), k: 'up', w: '신고가'})), ...(W.nl || []).filter(sure).map(x => ({...cutOf(x), k: 'down', w: '신저가'}))];
     if (!L.length) return '';
-    return `<h2 class="sec">확인된 특이 사항 <small>${esc(sdate(W.asof))}, 까닭이 기사나 공시로 확인된 것</small><button type="button" class="ch-all" hidden>${L.length}건 모두 보기</button></h2><ul class="ch-odd" data-textfit="off">${L.map(x => `<li><a href="#chart/${encodeURIComponent(x.t)}"><b>${esc(x.t)}</b> <i class="${x.k}">${x.w}${x.ch ? ' ' + esc(x.ch) : ''}</i></a> ${esc(x.say)}</li>`).join('')}</ul>`;
+    return `<h2 class="sec">확인된 특이 사항 <small>${esc(sdate(W.asof))}, 이유가 기사나 공시로 확인된 것</small><button type="button" class="ch-all" hidden>${L.length}건 모두 보기</button></h2><ul class="ch-odd" data-textfit="off">${L.map(x => `<li><a href="#chart/${encodeURIComponent(x.t)}"><b>${esc(x.t)}</b> <i class="${x.k}">${x.w}${x.ch ? ' ' + esc(x.ch) : ''}</i></a> ${esc(x.say)}</li>`).join('')}</ul>`;
   }
   // 특이 사항은 온전히 들어가는 것까지만 보이고, 남으면 제목 옆 단추로 모두 연다(글을 중간에서 자르지 않음)
   function fitMoves(el) {

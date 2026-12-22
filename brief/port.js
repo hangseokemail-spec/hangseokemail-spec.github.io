@@ -378,7 +378,7 @@
       <div class="po-scroll"><table class="board num po-tt"><thead><tr><th></th><th>누적</th><th>지금 낙폭</th><th>최대 낙폭</th><th>변동성</th><th>베타</th><th>샤프</th><th>QQQ 대비</th><th>오른 날</th><th>교체</th></tr></thead><tbody>
       ${rows.map(([k, v]) => { const m = v.m || {}; return `<tr><td><b style="color:${PCOL[k] || 'inherit'}">${esc(k)}</b></td><td>${c(m.cum, 2)}</td><td>${c(m.dd)}</td><td>${c(m.mdd)}</td><td>${m.vol20 == null ? '–' : n(m.vol20) + '%'}</td><td>${n(m.beta, 2)}</td><td>${n(m.sharpe, 2)}</td><td>${m.vs_qqq == null ? '–' : c(m.vs_qqq)}</td><td>${m.up_ratio == null ? '–' : n(m.up_ratio, 0) + '%'}</td><td>${(T.bench || {})[k] || m.changes == null ? '–' : m.changes}</td></tr>`; }).join('')}
       </tbody></table></div>
-      <p class="note">변동성은 최근 20일을 1년으로 늘린 값, 베타·샤프는 20일이 쌓이면 나온다. 산 뒤에는 그대로 들고 가다가, 협의체가 바꾸면 다음 미국 종가에 갈아타고 분기 첫 거래일에만 5%p 넘게 벗어난 비중을 되돌린다.</p>`;
+      <p class="note">변동성은 최근 20일을 1년으로 늘린 값, 베타·샤프는 20일이 쌓이면 나온다. 산 뒤에는 그대로 들고 가다가, 구성이 바뀌면 다음 미국 종가에 갈아타고 분기 첫 거래일에만 5%p 넘게 벗어난 비중을 되돌린다.</p>`;
   }
 
   /* 변경 기록(12/22 19:58 석스님 "포트 변경을 기록하는 단추를 하나 수익률 옆에 … 언제 뭐가 뭐로 바뀌었는지 확인하게")
@@ -395,15 +395,15 @@
     if (!T || !T.ports) return '<p class="note">변경 기록을 받는 중입니다.</p>';
     const by = {}, put = (d, h) => (by[d] = by[d] || []).push(h), nm = k => `<b class="po-ln" style="color:${PCOL[k] || 'inherit'}">${esc(k)}</b>`, starts = [];
     Object.entries(T.ports).forEach(([k, v]) => arr(v.changes).forEach((c, i) => {
-      if (c.kind === 'change') put(c.d, `<article class="po-lg1"><h4>${nm(k)} 미국 ${esc(sdate(c.d))} 종가에 바꿈</h4>${moveRows(c)}${c.why ? `<p data-g>${esc(c.why)}</p>` : ''}${arr(c.moves).some(m => m.why) ? `<details><summary>종목마다 바꾼 까닭</summary>${c.moves.filter(m => m.why).map(m => `<p data-g><b>${esc(m.t)}</b> ${esc(m.why)}</p>`).join('')}</details>` : ''}</article>`);
+      if (c.kind === 'change') put(c.d, `<article class="po-lg1"><h4>${nm(k)} 미국 ${esc(sdate(c.d))} 종가에 바꿈</h4>${moveRows(c)}${c.why ? `<p data-g>${esc(c.why)}</p>` : ''}${arr(c.moves).some(m => m.why) ? `<details><summary>종목마다 바꾼 이유</summary>${c.moves.filter(m => m.why).map(m => `<p data-g><b>${esc(m.t)}</b> ${esc(m.why)}</p>`).join('')}</details>` : ''}</article>`);
       else if (c.kind === 'rebalance') put(c.d, `<article class="po-lg1"><h4>${nm(k)} 분기 비중 되돌리기</h4><p data-g>${esc(c.why || '')}</p></article>`);
       else starts.push({k, c, first: i === 0}); }));
     arr((COUNCIL || {}).weeks).forEach(w => { const keep = String(w.line || '').split(' · ').filter(x => / 유지$/.test(x)).map(x => x.replace(/ 유지$/, '')); if (!keep.length) return;
-      put(dayOf(w.at), `<article class="po-lg1"><h4>협의체가 그대로 두기로 정함: ${keep.map(nm).join(', ')}</h4><details><summary>그대로 둔 까닭</summary>${keep.filter(k => (w.why || {})[k]).map(k => `<p data-g>${nm(k)} ${esc(w.why[k])}</p>`).join('')}</details></article>`); });
+      put(dayOf(w.at), `<article class="po-lg1"><h4>그대로 두기로 함: ${keep.map(nm).join(', ')}</h4><details><summary>그대로 둔 이유</summary>${keep.filter(k => (w.why || {})[k]).map(k => `<p data-g>${nm(k)} ${esc(w.why[k])}</p>`).join('')}</details></article>`); });
     const st = starts.filter(x => x.first), d0 = st.length ? st[0].c.d : '';
     const days = Object.keys(by).sort().reverse().map(d => `<section class="po-day"><h3 class="num">${esc(sdate(d))}</h3><div>${by[d].join('')}</div></section>`).join('');
     const first = st.length ? `<section class="po-day"><h3 class="num">${esc(sdate(d0))}</h3><div><article class="po-lg1"><h4>네 포트를 처음 담음</h4><ul class="po-st">${st.map(({k, c}) => `<li>${nm(k)}<span class="num">${c.w ? Object.entries(c.w).sort((a, b) => b[1] - a[1]).map(([t, v]) => `${esc(t)} ${pn(v)}`).join(', ') : `${esc(c.n)}종목`}</span></li>`).join('')}</ul></article></div></section>` : '';
-    return `<p class="note po-tsub">날마다 서버가 앞뒤 구성을 견줘 적습니다. 협의체는 매주 토요일에 열리고, 바꾼 구성은 다음 미국 종가부터 씁니다.</p>${days}${first}`;
+    return `<p class="note po-tsub">구성은 매주 토요일에 다시 정하고, 바꾼 구성은 다음 미국 종가부터 씁니다.</p>${days}${first}`;
   }
 
   function draw(el, d, fresh) {
@@ -412,7 +412,7 @@
     if (!j) { el.innerHTML = '<div class="empty">아직 모아보기 판단이 없습니다. 판단이 나오면 추천 포트가 여기에 뜹니다.</div>'; return; }
     const P = picksOf(j), M = arr(j.model_ports);
     /* 12/12 16:56 3차 7번: 카드 아래 운용 기록(그래프·표·바뀐 기록)과 3년 비교 줄은 머리 [수익률] 단추의 겹창으로 옮김 — 카드 4장이 한 화면에 */
-    const tr = trackHtml(TRACK), trBody = `${recentTable(TRACK, P)}${tr || '<p class="note">운용 기록을 받는 중입니다(서버가 매일 아침 core/wealth/ports/track.json을 씀).</p>'}${P.length ? `<p class="lab po-lab2">과거 성적 비교 <small>포트 넷 · SPY · QQQ${j.benchmarks && j.benchmarks.RSP ? ' · RSP' : ''}</small></p>${btTable('all', P, j.benchmarks)}` : ''}`;   // 12/12 18:49: 옛 '과거 3년 비교' 한 줄 → 카드 [과거 성적 표]와 같은 열의 표
+    const tr = trackHtml(TRACK), trBody = `${recentTable(TRACK, P)}${tr || '<p class="note">운용 기록을 받는 중입니다.</p>'}${P.length ? `<p class="lab po-lab2">과거 성적 비교 <small>포트 넷 · SPY · QQQ${j.benchmarks && j.benchmarks.RSP ? ' · RSP' : ''}</small></p>${btTable('all', P, j.benchmarks)}` : ''}`;   // 12/12 18:49: 옛 '과거 3년 비교' 한 줄 → 카드 [과거 성적 표]와 같은 열의 표
     const openId = (el.querySelector('.po-sheet:not([hidden])') || {}).id || '';
     const rc = recentChanges(TRACK), new1 = rc[0];
     el.innerHTML = `${P.length ? `<div class="po-hrow"><h2 class="sec po-h" data-textfit="off">추천 포트 ${P.length}</h2><button type="button" class="po-rbtn" data-sheet="po-track">수익률 <span>›</span></button><button type="button" class="po-rbtn" data-sheet="po-log">변경 기록 <span>›</span></button>${new1 ? `<button type="button" class="po-new" data-sheet="po-log" data-textfit="off"><b>${esc(sdate(new1.c.d))} ${esc(new1.k)} 바뀜</b> ${new1.c.moves ? esc(new1.c.moves.slice(0, 3).map(mvWord).join(', ')) + (new1.c.moves.length > 3 ? ` 외 ${new1.c.moves.length - 3}` : '') : '비중 되돌리기'}</button>` : ''}<small class="po-at">${j.at ? when(j.at) + ' 판단' : ''}${fresh ? '' : ' <span class="po-old">저장된 판, 새 판 받는 중</span>'}</small></div><div class="po-cards">${P.map((p, i) => card(p, i, j, perf)).join('')}</div>` : `<p class="note">이번 판단엔 추천이 없습니다. <button type="button" class="po-rbtn" data-sheet="po-track">수익률 <span>›</span></button></p>`}

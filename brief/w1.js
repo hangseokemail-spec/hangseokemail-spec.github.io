@@ -281,8 +281,8 @@
       <p class="w1-cap">매수 조건 = 미너비니 추세 틀 8조건 모두 + 52주 고점에서 10% 안 + 50일선 위 10% 안 + 수축 0.40 이하. 수축 = 10일 종가 폭 ÷ 60일 종가 폭(작을수록 조용함).</p>
       <h3 class="w1-oq">석스 Fab 상위 <small>실적 가속 2 · 변동성 수축 1</small></h3>
       <table class="bf-tbl w1-ftb" data-textfit="off"><thead><tr><th>종목</th><th>석스 Fab</th><th>추세 틀</th></tr></thead><tbody>${T.map(x => `<tr><td>${nm(x)}</td><td class="num">${fmt(x.sf, 0)}</td><td><span class="w1-tt${x.tt ? ' on' : ''}">${x.tt ? '통과' : '밖'}</span></td></tr>`).join('')}</tbody></table>
-      <p data-g>석스 Fab은 실적 가속·변동성 수축 점수(2017~ 시험에서 약한 근거). 준비도 숫자는 지수 방향을 맞히지 못했고(시험), 급락 위험과는 같은 방향이지만 아직 통계 기준 미달이라 기록 중.</p>
-      <p class="w1-cap">리더 비율 = 추세 틀 8조건을 모두 통과한 종목 비율 · 50·200일선 모두 위 = 종가가 두 평균선 위에 함께 있는 종목 비율(Desk의 '200일선 위 비율'과 다른 숫자). 실적은 공시일 기준, 실적 자료가 없는 종목은 실적 칸을 가운데(50)로 둡니다. 근거 core/factors/fab/결과.md.</p>`;
+      <p data-g>석스 Fab은 실적이 빨라지고 주가 움직임이 잦아든 정도를 매긴 점수다. 앞으로 오를 종목을 가려내는 힘은 약했다. 준비도 숫자는 지수가 오를지 내릴지를 맞히지 못했고, 급락 위험도 뚜렷이 가려내지 못했다.</p>
+      <p class="w1-cap">리더 비율 = 추세 틀 8조건을 모두 통과한 종목 비율 · 50·200일선 모두 위 = 종가가 두 평균선 위에 함께 있는 종목 비율(Desk의 '200일선 위 비율'과 다른 숫자). 실적은 공시일 기준, 실적 자료가 없는 종목은 실적 칸을 가운데(50)로 둡니다.</p>`;
   }
 
 
@@ -388,9 +388,9 @@
   function sentNote(SM) {
     const B0 = (SM || {}).bt; if (!B0) return '';
     const o4 = B0.ic4_oos || {}, S = B0.states || {}, r = (k, nm) => S[k] ? `<tr><th>${nm}</th><td class="num">${fmt(S[k].n, 0)}주</td><td class="num ${cls(S[k].f4)}">${sgn(S[k].f4, 2, '%')}</td><td class="num ${cls(S[k].f13)}">${sgn(S[k].f13, 2, '%')}</td><td class="num">${fmt(S[k].dd5, 0)}%</td></tr>` : '';
-    return `<div class="w1-snote"><p data-g><b>왜 섞지 않고 각각 보나</b> — 2012~2026년 주 ${fmt(B0.weeks, 0)}개로 시험했다. 2020년 이후(표본 밖) 4주 뒤 S&amp;P 500 예측력(IC, 음수일수록 '공포면 오른다'가 맞음)은 공포탐욕만 ${n2(o4.fg, 2)}, 섞기 최적 비율 ${n2(o4.mix_train, 2)}, 반반 ${n2(o4.mix50, 2)}, AAII만 ${n2(o4.aaii, 2)}. 비율을 맞춰 섞으면 학습 구간에선 좋아 보이지만 표본 밖에서 떨어져(과적합) 공포탐욕을 큰 바늘, AAII를 작은 표식(금색 ▲ = AAII의 3년 위치)으로 따로 둔다. 예측력은 약해(통계 확신 t ≈ −1) 판단 보조로만 쓴다.</p>
+    return `<div class="w1-snote"><p data-g>공포탐욕은 큰 바늘, AAII는 작은 표식(금색 ▲ = AAII의 3년 위치)이다. 둘 다 앞으로의 지수를 맞히는 힘은 약해 참고로만 본다.</p>
       <table class="bf-tbl w1-ftb" data-textfit="off"><thead><tr><th>자리(3년 평균 ±1표준편차 밖)</th><th>주</th><th>4주 뒤</th><th>13주 뒤</th><th>한 달 안 −5%</th></tr></thead><tbody>${r('both_fear', '둘 다 공포')}${r('fg_only_fear', '공포탐욕만 공포')}${r('aaii_only_fear', 'AAII만 공포')}${r('both_greed', '둘 다 탐욕')}${r('all', '전체 평균')}</tbody></table>
-      <p class="w1-cap">S&amp;P 500 수익률 · 다음 거래일 종가부터 · 자료 CNN 공포탐욕·AAII 주간 설문·Yahoo ^GSPC · 계산 core/council/2026-12-20-sentiment-mix</p></div>`;
+      <p class="w1-cap">S&amp;P 500 수익률 · 다음 거래일 종가부터 · 자료 CNN 공포탐욕·AAII 주간 설문·Yahoo ^GSPC</p></div>`;
   }
 
   /* ---------- Brief 한 쪽 ---------- */

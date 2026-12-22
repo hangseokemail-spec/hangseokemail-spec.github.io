@@ -101,7 +101,7 @@ ul{margin:6px 0 0;padding-left:1.15em}li{margin:4px 0}
 </head>
 <body>
 <header class="hd"><a href="https://seoks.app/">‹ 가판대</a><b class="nm">시장 국면 · 미국 S&amp;P 500</b>
- <nav id="tabs" role="tablist" aria-label="화면 나누기"><button role="tab" id="t-now" data-t="now" aria-controls="now" aria-selected="true">지금</button><button role="tab" id="t-why" data-t="why" aria-controls="why" aria-selected="false">까닭</button><button role="tab" id="t-past" data-t="past" aria-controls="past" aria-selected="false">과거</button><button role="tab" id="t-score" data-t="score" aria-controls="score" aria-selected="false">성적</button><button role="tab" id="t-evo" data-t="evo" aria-controls="evo" aria-selected="false">겨루기</button><button role="tab" id="t-use" data-t="use" aria-controls="use" aria-selected="false">쓰는 법</button></nav>
+ <nav id="tabs" role="tablist" aria-label="화면 나누기"><button role="tab" id="t-now" data-t="now" aria-controls="now" aria-selected="true">지금</button><button role="tab" id="t-why" data-t="why" aria-controls="why" aria-selected="false">이유</button><button role="tab" id="t-past" data-t="past" aria-controls="past" aria-selected="false">과거</button><button role="tab" id="t-score" data-t="score" aria-controls="score" aria-selected="false">성적</button><button role="tab" id="t-evo" data-t="evo" aria-controls="evo" aria-selected="false">겨루기</button><button role="tab" id="t-use" data-t="use" aria-controls="use" aria-selected="false">쓰는 법</button></nav>
  <span id="when">자료를 읽는 중입니다</span></header>
 <div id="warn" role="alert" hidden></div>
 <main>
@@ -122,7 +122,7 @@ ul{margin:6px 0 0;padding-left:1.15em}li{margin:4px 0}
  <div class="grp" data-n="경보의 무게"><h2>1년 안에 20% 넘게 더 빠진 비율</h2><p class="sub small">켜진 경보 수에 따라 나눴습니다.</p><div id="storm"></div><p class="small" id="stormn" style="margin-top:10px"></p></div>
 </section>
 <section class="pane" id="past" role="tabpanel" aria-labelledby="t-past" hidden>
- <h2>1967년부터 같은 규칙으로 매겼다면</h2><p class="sub small">그날까지 알 수 있던 자료만 써서 다시 판정했습니다. 그래프를 짚으면 그 주의 판정이 나옵니다.</p>
+ <h2>1967년부터 같은 규칙으로 매겼다면</h2><p class="sub small">그래프를 짚으면 그 주의 판정이 나옵니다.</p>
  <div class="jump" id="jump"></div>
  <svg id="map" role="img" tabindex="0" aria-label="1967년 이후 S&P 500과 국면"></svg>
  <div class="key" id="key"></div><p id="mapsay" aria-live="polite"></p>
@@ -142,7 +142,7 @@ ul{margin:6px 0 0;padding-left:1.15em}li{margin:4px 0}
  <div class="chips"></div>
  <div class="grp" data-n="석 달 뒤"><h2>그날 뒤 석 달은 어땠나</h2><table><thead><tr><th>그날의 판정</th><th>오른<br>비율</th><th>평균</th><th>기다렸다<br>샀다면</th></tr></thead><tbody id="tb"></tbody></table><p class="small" style="margin-top:8px" id="tbn"></p></div>
  <div class="grp" data-n="따라 했다면"><h2>사고파는 데 써도 되나</h2><p>기다림이 뚜렷이 이득이었던 때는 하락 국면이면서 경보가 3개 이상일 때뿐입니다. 나머지 '기다리기'는 더 싸게 사는 방법이 아니라 큰 하락을 피하는 방법입니다.</p><p style="margin-top:10px" id="simn"></p></div>
- <div class="grp" data-n="한계"><h2>한계와 자료</h2><ul id="alt"></ul><p class="small" style="margin-top:8px" id="src"></p><p class="small" style="margin-top:8px">문턱과 경보 기준은 과거 전체를 보고 정해서, 성적은 앞으로보다 좋게 나왔을 수 있습니다. 1982년 이전 금리차와 2007년 이전 회사채는 비슷한 다른 자료로 대신했습니다.</p></div>
+ <div class="grp" data-n="한계"><h2>한계와 자료</h2><ul id="alt"></ul><p class="small" style="margin-top:8px" id="src"></p><p class="small" style="margin-top:8px">과거 자료에 맞춘 기준이라, 앞으로의 성적은 이보다 나쁠 수 있습니다.</p></div>
 </section>
 </main>
 <script>
@@ -267,7 +267,7 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
  $('key').innerHTML=order.map(q=>`<span><i style="background:var(--${q})"></i>${N[q]}</span>`).join('');
  // ── 성적
  const c=h.compare['1967'],e=h.rallies['1967'],c2=h.compare['1992'];
- $('trust').textContent=`1967년 이후 끝난 반등 ${c.n}번에서 처음 붙인 이름이 ${c.app}번 맞았습니다. 200일 평균 하나만 봐도 ${c.ma200}번이라, 이름은 자리를 알려 주는 표지로만 보세요. 표본이 적어 실제 실력은 ${pc(c.ci[0])}~${pc(c.ci[1])} 사이로 봅니다.`;
+ $('trust').textContent=`1967년 이후 끝난 반등 ${c.n}번에서 처음 붙인 이름이 ${c.app}번 맞았습니다. 200일 평균 하나만 봐도 ${c.ma200}번이라, 이름만 믿고 사고팔지는 마세요.`;
  $('cmp').innerHTML=[['이 앱',c.app,1],['200일 평균 위면 바닥',c.ma200],['하락 폭 절반을 되찾으면 바닥',c.half],['무조건 데드캣',c.deadcat]].map(a=>bar(`${a[0]}, ${a[1]}번`,a[1]/c.n,a[2])).join('');
  $('cal').innerHTML=h.calib['1967'].map(b=>bar(`${Math.round(b.said*100)}%라고 말한 ${b.n}일`,b.was,0,b.said)).join('');
  $('missn').textContent=`바닥이라고 부른 ${e.bottom_called}번 중 ${e.bottom_called-e.bottom_right}번 틀렸습니다. 맞은 때도 저점에서 보통 ${e.lag}거래일 뒤, ${pc(e.missed)} 오른 다음이었습니다.`;$('miss').innerHTML=h.wrong.slice(-4).reverse().map(l=>`<div><b>${l.call.replace(/-/g,'. ')}</b><span>${kd(l.trough)} 저점에서 ${pc(l.up,1)} 올랐지만 저점이 다시 깨졌습니다.</span></div>`).join('');
@@ -278,7 +278,7 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
  $('simn').textContent=`1967년 이후 줄이라는 때마다 절반만 줄였다면 연 ${pc(s7.trim_half.cagr,1)}, 최대 낙폭 ${pc(-s7.trim_half.mdd)}였습니다. 그냥 들고 있었으면 연 ${pc(s7.hold.cagr,1)}, 낙폭 ${pc(-s7.hold.mdd)}입니다. 사도 된다고 한 때만 들고 있었으면 연 ${pc(s7.only_buy.cagr,1)}, 낙폭 ${pc(-s7.only_buy.mdd)}로 덜 벌고 덜 잃었습니다. 배당과 이자는 뺐습니다.`;
  $('tbn').textContent=`석 달 평균이 높은 순서이고, 진한 줄이 지금입니다. 마지막 칸은 '사도 되는 장'으로 바뀐 날의 값이 그날보다 비쌌나(+) 쌌나(−)입니다. 경보 3~4개 줄은 하락 국면 9~10번에서 나온 값입니다.`;
  $('alt').innerHTML=v.alternatives.map(a=>`<li>${esc(a.text)} 바꾸면 ${a.id==(v.pending||k)?'지금과 같은 이름입니다.':`오늘 이름은 ${tag(a.id)}`}</li>`).join('');
- $('src').textContent=`자료: S&P 500·HYG·IEF 종가 ${kd(v.asof)}까지, `+v.alarms.filter(a=>a.id=='jobs'||a.id=='curve').map(a=>`${a.id=='jobs'?'주간 실업수당 청구(FRED)':'10년-3개월 금리차(FRED)'} ${a.asof?kd(a.asof)+'까지':'없음'}`).join(', ')+`. 판정 ${v.version}판, 이름은 1년에 평균 ${Math.round(h.changes_per_year)}번 바뀌었습니다.`;
+ $('src').textContent=`자료: S&P 500·HYG·IEF 종가 ${kd(v.asof)}까지, `+v.alarms.filter(a=>a.id=='jobs'||a.id=='curve').map(a=>`${a.id=='jobs'?'주간 실업수당 청구(FRED)':'10년-3개월 금리차(FRED)'} ${a.asof?kd(a.asof)+'까지':'없음'}`).join(', ')+`. 이름은 1년에 평균 ${Math.round(h.changes_per_year)}번 바뀌었습니다.`;
  const obs=new ResizeObserver(()=>{draw();dmap()});obs.observe($('chart'));obs.observe($('map'));say();msay();fit();setTimeout(fit,700);document.fonts?.ready.then(fit);
 }).catch(e=>{$('h').textContent='판정을 불러오지 못했습니다';$('lead').textContent='자료 파일을 읽지 못했습니다. 잠시 뒤 새로 고쳐 주세요. ('+e.message+')'});
 }
