@@ -54,16 +54,17 @@ hits.addEventListener('pointerdown', e => { const li = e.target.closest('li'); i
 $('#find').addEventListener('submit', e => { e.preventDefault(); const s = q.value.trim(); if (!B || !s) return; const r = found[sel] || search(s)[0]; go(r ? r.t : flat(s).replace(/[^A-Z0-9.\-]/g, '') || 'now') });
 
 /* ── 순위 ── */
+const two = (l, s) => `<span class="lg">${l}</span><span class="sh">${s}</span>`;   // 휴대폰에서는 짧은 이름
 const MARKET = {buy: ['시장 전체로는 사도 될 때', '값이 맞는 회사만 사세요로 답합니다.'], wait: ['시장 전체로는 기다릴 때', '그래도 값이 맞는 회사는 사세요로 답합니다. 과거 이런 장에서는 기다렸다 사도 값이 싸지지 않았습니다.'], avoid: ['시장 전체로는 사지 않을 때', '값이 맞는 회사도 지금은 사세요로 답하지 않습니다.']};
 const three = (s, side) => `<span class="three">${['f', 't'].map(k => `<span class="${side === 'sell' ? '' : k}"><em>${APP[k]}<s>${side === 'sell' ? ' 팔 점수' : ''}</s></em><b>${pt(s[k])}</b><u><i style="width:${s[k]}%"></i></u></span>`).join('')}</span>`;   // 매크로 점수는 모든 회사가 같아 줄마다 적지 않는다
 const risky = (r, side) => side === 'buy' && r.buy.a === 'buy' && r.c === 'avoid';
-const row = side => (r, i) => `<a class="row ${r[side].a}" href="#${esc(r.t)}"><i class="rk">${i + 1}</i><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${side === 'sell' ? ' · ' + SAY[r.sell.a] : risky(r, side) ? ' · 급락 위험 높은 편' : ''}</small></span>${three(r[side].s, side)}<span class="pr">${usd(r.px)}<small>${r.chg == null ? '' : sgn(r.chg * 100)}</small></span><b class="sc" aria-label="${pt(r[side].v)}점">${pt(r[side].v)}</b></a>`;
+const row = side => (r, i) => `<a class="row ${r[side].a}" href="#${esc(r.t)}"><i class="rk">${i + 1}</i><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${side !== 'sell' && !risky(r, side) ? `<span class="sh"> · ${usd(r.px)} ${r.chg == null ? '' : sgn(r.chg * 100)}</span>` : ''}${side === 'sell' ? ' · ' + SAY[r.sell.a] : risky(r, side) ? ' · 급락 위험 높은 편' : ''}</small></span>${three(r[side].s, side)}<span class="pr">${usd(r.px)}<small>${r.chg == null ? '' : sgn(r.chg * 100)}</small></span><b class="sc" aria-label="${pt(r[side].v)}점">${pt(r[side].v)}</b></a>`;
 const mix = () => `<div class="mix"><h2>점수에 반영하는 비중</h2><div class="bar">${K.map(k => `<i class="${k}" style="--w:${B.weights[k]}">${pc(B.weights[k])}</i>`).join('')}</div><p>${K.map(k => `<span class="${k}">${APP[k]}</span>`).join('')}</p><p class="sub wd">순서를 정하는 데만 씁니다. 시기에 따라 비중을 바꾸면 더 번다는 증거는 아직 없습니다.</p></div>`;
 const gauge = z => `<div class="gauge"><p><b>시장 긴장도</b><b>${pt(z.stress * 100)}<small> / 100</small></b></p><u><i style="left:${z.stress * 100}%"></i></u><p class="sub"><span>잔잔함</span><span>최근 3년 기준, 50이 보통</span><span>긴장</span></p></div>`;
 const now = () => {
   document.title = '사 말아'; const z = B.season;
-  main.innerHTML = `<section class="split"><div class="side"><div><p class="now">지금은</p><h1 class="big">${SEASON[z.name]}</h1></div>
-    ${gauge(z)}<div class="mk"><h2>${MARKET[B.macro.entry][0]}</h2><p>${MARKET[B.macro.entry][1]}</p></div>${mix()}</div><div class="body"></div></section>`;
+  main.innerHTML = `<section class="split"><div class="side"><div><p class="now">지금은<span class="sh">${day(B.asof)} 종가 · 긴장도 ${pt(z.stress * 100)}</span></p><h1 class="big">${SEASON[z.name]}</h1></div>
+    ${gauge(z)}<div class="mk"><p class="from">매크로 앱의 답 · ${pt(B.rows[0].buy.s.m)}점</p><h2>${MARKET[B.macro.entry][0]}</h2><p>${MARKET[B.macro.entry][1]}</p></div>${mix()}</div><div class="body"></div></section>`;
   const F = [['all', '전체'], ['ndx100', '나스닥100'], ['sp500', 'S&P500'], ['top50', '시총 50위']];
   const draw = () => {
     const f = keep.get('set', 'all'), ok = B.sets[f] && new Set(B.sets[f]), rows = B.rows.filter(r => !ok || ok.has(r.t));
@@ -71,8 +72,8 @@ const now = () => {
     const bar = note => `<div class="filt" role="group" aria-label="범위">${F.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === f}">${n}</button>`).join('')}<p>${note}</p></div><div class="fill"></div>`;
     const tab = (name, side, note, ...a) => { const L = pick(side, ...a); return [name, L.length, bar(note), P => { P.querySelectorAll('.filt button').forEach(b => b.onclick = () => { keep.set('set', b.dataset.f); draw(); $(`[data-f="${b.dataset.f}"]`)?.focus() });
       L.length ? pages($('.fill', P), L.map(row(side)), 66) : $('.fill', P).innerHTML = '<p class="sub">이 범위에는 해당하는 회사가 없습니다.</p>' }] };
-    tabs($('.body'), 'now', [tab('지금 사세요', 'buy', '사는 점수 높은 순서', 'buy'), tab('기다리세요', 'buy', '사는 점수 높은 순서', 'wait'), tab('사지 마세요', 'buy', '사는 점수 높은 순서', 'avoid'), tab('팔 때', 'sell', '갖고 있을 때, 파는 점수 높은 순서', 'sell', 'trim'),
-      ['답을 미룸', B.later.length, '<div class="fill"></div>', P => pages($('.fill', P), B.later.map(r => `<div class="late"><b>${esc(r.n)}</b> ${esc(r.t)}<p>${esc(r.later)}</p></div>`), 84, 340)]]);
+    tabs($('.body'), 'now', [tab('사세요', 'buy', '사는 점수 높은 순서', 'buy'), tab(two('기다리세요', '기다림'), 'buy', '사는 점수 높은 순서', 'wait'), tab(two('사지 마세요', '사지 마'), 'buy', '사는 점수 높은 순서', 'avoid'), tab('팔 때', 'sell', '갖고 있을 때, 파는 점수 높은 순서', 'sell', 'trim'),
+      [two('답을 미룸', '미룸'), B.later.length, '<div class="fill"></div>', P => pages($('.fill', P), B.later.map(r => `<div class="late"><b>${esc(r.n)}</b> ${esc(r.t)}<p>${esc(r.later)}</p></div>`), 84, 340)]]);
   };
   draw();
 };
@@ -85,7 +86,7 @@ const stock = t => {
   const draw = () => {
     const side = own ? 'sell' : 'buy', x = r[side], w = B.weights;
     main.innerHTML = `<section class="split"><div class="side ans ${x.a}"><div><h1>${esc(r.n)} ${esc(r.t)}</h1><p class="px"><b>${usd(r.px)}</b><span>${r.chg == null ? '' : sgn(r.chg * 100)}</span><span class="wd">${day(B.asof)} 종가</span></p></div>
-      <div class="who" role="group" aria-label="이 종목을 갖고 있나요"><button type="button" data-o="" aria-pressed="${!own}">없어요</button><button type="button" data-o="1" aria-pressed="${own}">있어요</button></div>
+      <div class="who" role="group" aria-label="이 종목을 갖고 있나요"><button type="button" data-o="" aria-pressed="${!own}">안 갖고 있어요</button><button type="button" data-o="1" aria-pressed="${own}">갖고 있어요</button></div>
       <p class="big">${SAY[x.a]}</p>${risky(r, side) ? '<p class="warn"><b>급락 위험 높은 편</b>값은 맞지만 주가 흐름이 꺾여 있습니다.</p>' : ''}
       <p class="tot"><b>${pt(x.v)}</b><span>${own ? '파는' : '사는'} 점수<br>"${SAY[x.a]}" ${B.rows.filter(q => q[side].a === x.a).length}곳 중 ${x.rank}위</span></p>
       ${x.a === 'wait' && x.re ? `<p class="say wd">늦어도 ${day(x.re)}에 다시 봅니다.</p>` : ''}</div><div class="body"></div></section>`;
@@ -104,23 +105,26 @@ const stock = t => {
 
 /* ── 비중과 성적 ── */
 const why = () => {
-  document.title = '시기 · 사 말아'; const z = B.season;
+  document.title = '시기 · 사 말아'; const z = B.season, w = B.weights;
+  const how = `<li><h3>매크로</h3>잔잔하면 25%, 보통이면 33%, 가장 긴장하면 40%로 봅니다. 지금은 ${pc(w.m)}입니다.</li><li><h3>펀더멘털과 차트</h3>과거 이런 시기에 석 달 안의 큰 하락을 더 잘 가려낸 쪽을 크게 봅니다. ${Math.abs(w.f - w.t) < .03 ? '지금은 차이가 거의 없어 비슷하게 봅니다.' : `지금은 ${w.t > w.f ? '차트' : '펀더멘털'} 쪽입니다.`}</li><li><h3>비중이 하는 일</h3>답이 같은 회사들의 순서를 정합니다. 사라는 답은 정해진 규칙이 내립니다. 비중으로 답까지 바꾸는 방법은 과거 시험을 통과하지 못했습니다.</li>`;
   main.innerHTML = '<section class="page"></section>';
   tabs($('.page'), 'why', [
-    ['지금 시기', null, `<div class="two"><div><h2>긴장도 ${pt(z.stress * 100)}: ${SEASON[z.name]}</h2><p class="lead">최근 3년의 날들과 견줘 지금이 얼마나 심한지를 세 가지로 재고 평균합니다. 50이 보통입니다.</p><ul class="meter">${z.parts.map(p => `<li><span>${esc(p.name)}</span><b>${p.value}</b><u><i style="width:${p.value}%"></i></u></li>`).join('')}</ul></div>${mix()}</div>`],
-    ['비중을 정하는 법', null, `<ul class="list cols"><li><h3>매크로</h3>잔잔하면 25%, 긴장이 커질수록 40%까지 늘립니다.</li><li><h3>펀더멘털과 차트</h3>과거 이런 시기에 어느 쪽이 석 달 안의 큰 하락을 더 잘 가려냈는지로 나눕니다. 차이가 뚜렷하지 않으면 반씩에 가깝게 둡니다.</li><li><h3>비중이 하는 일</h3>답이 같은 회사들의 순서를 정합니다. 사라는 답은 정해진 규칙이 내립니다. 비중으로 답까지 바꾸는 방법은 과거 시험을 통과하지 못했습니다.</li></ul>`],
-    ['진화', null, `<ul class="list cols"><li><h3>다양성</h3>시기를 나누는 법 여섯 가지와 배우는 목표 두 가지로 비중 후보 열두 벌을 만들었습니다.</li><li><h3>자연선택</h3>날마다 세 앱의 점수를 기록해 두고, 후보마다 태어난 뒤의 날로만 성적을 매깁니다.</li><li><h3>누적</h3>한 해에 한 번 갈래마다 못한 한 벌을 버리고, 남은 것을 섞고 조금 바꾼 새 후보로 채웁니다. 지금 쓰는 비중은 약 3년 넘는 기록에서 뚜렷이 진 때만 바꿉니다. 기록은 2026년 12월 21일 종가부터 쌓고 있습니다.</li></ul>`]]);
+    ['지금 시기', null, `<div class="two"><div><h2>긴장도 ${pt(z.stress * 100)}: ${SEASON[z.name]}</h2><p class="lead">최근 3년의 날들 가운데 지금보다 잔잔했던 날이 몇 퍼센트인지를 세 가지로 재고 평균합니다. 50이 보통입니다.</p><ul class="meter">${z.parts.map(p => `<li><span>${esc(p.name)}</span><b>${p.value}</b><u><i style="width:${p.value}%"></i></u></li>`).join('')}</ul></div>
+      <div>${mix()}${wide.matches ? `<ul class="list how">${how}</ul>` : ''}</div></div>`],
+    ...(wide.matches ? [] : [['비중을 정하는 법', null, `<ul class="list">${how}</ul>`]]),
+    ['비중의 진화', null, `<ul class="list cols"><li><h3>다양성</h3>시기를 나누는 법 여섯 가지와 배우는 목표 두 가지로 비중 후보 열두 벌을 만들었습니다.</li><li><h3>자연선택</h3>날마다 세 앱의 점수를 기록해 두고, 후보마다 태어난 뒤의 날로만 성적을 매깁니다.</li><li><h3>누적</h3>한 해에 한 번 갈래마다 못한 한 벌을 버리고, 남은 것을 섞고 조금 바꾼 새 후보로 채웁니다. 지금 쓰는 비중은 약 3년 넘는 기록에서 뚜렷이 진 때만 바꿉니다. 기록은 2026년 12월 21일 종가부터 쌓고 있습니다.</li></ul>`]]);
 };
 const test = async () => {
   document.title = '성적 · 사 말아';
   T ??= await fetch('test.json', {cache: 'no-cache'}).then(r => r.json()); if (location.hash !== '#test') return;
-  const a = T.accounts, v = T.versus.rule[T.gene].r252, g = a[T.gene], p1 = x => (x * 100).toFixed(1) + '%', line = (n, x, c = '') => `<tr class="${c}"><td>${n}</td><td>${p1(x.r252)}</td><td>${p1(x.crash60)}</td><td>${x.picks.toFixed(0)}곳</td></tr>`;
+  const a = T.accounts, v = T.versus.rule[T.gene].r252, g = a[T.gene], p1 = x => (x * 100).toFixed(1) + '%', line = (n, x, c = '', d = '') => `<tr class="${c}"><td>${n}${d && `<small>${d}</small>`}</td><td>${p1(x.r252)}</td><td>${p1(x.crash60)}</td><td>${x.picks.toFixed(0)}곳</td></tr>`;
+  const tried = `<li>비중 후보 열두 벌을 해마다 그때까지 나온 결과로만 배우게 하고, 다음 해에 써 봤습니다.</li><li>합격하려면 지금 규칙과 고정 비중 둘 다보다 뚜렷이 나아야 했습니다. 기준은 결과를 보기 전에 적었고, 합격한 후보는 없습니다.</li><li>지금 순위에 쓰는 비중은 지금 규칙보다 1년 수익이 ${p1(Math.abs(v[0]))}포인트 ${v[0] < 0 ? '낮았고' : '높았고'}, 오차 범위는 ${p1(v[1]).replace('-', '−')}에서 +${p1(v[2])}포인트입니다.</li>`;
   main.innerHTML = '<section class="page"></section>';
   tabs($('.page'), 'test', [
-    ['과거 성적', null, `<div class="two"><div><h2>더 버는 방법은 찾지 못했습니다</h2><p class="lead">${T.since.slice(0, 4)}년부터 ${T.until.slice(0, 4)}년까지 ${T.months}달, 달마다 "사세요" 회사를 똑같이 나눠 사서 1년 들고 갔을 때입니다. 네 방법의 차이는 모두 우연으로 나올 수 있는 크기입니다. "사세요"는 값이 맞다는 뜻이지, 다른 회사보다 더 오른다는 뜻이 아닙니다.</p></div>
-      <table class="cmp"><tr><th>방법</th><th>1년 수익</th><th>산 회사 중 석 달 안 <br>20% 넘게 빠진 비율</th><th>달마다 산 <br>회사 수</th></tr>${line('지금 답하는 규칙', a.rule, 'me')}${line('시기별 비중으로 답하기', g)}${line('늘 같은 비중으로 답하기', a.equal)}${line('모든 회사 사기', a.all)}</table></div>`],
-    ['시험한 방법', null, `<ul class="list cols"><li>비중 후보 열두 벌을 해마다 그때까지 나온 결과로만 배우게 하고, 다음 해에 써 봤습니다.</li><li>합격하려면 지금 규칙과 고정 비중 둘 다보다 뚜렷이 나아야 했습니다. 기준은 결과를 보기 전에 적었고, 합격한 후보는 없습니다.</li><li>지금 순위에 쓰는 비중은 지금 규칙보다 1년 수익이 ${p1(Math.abs(v[0]))}포인트 ${v[0] < 0 ? '낮았고' : '높았고'}, 오차 범위는 ${p1(v[1]).replace('-', '−')}에서 +${p1(v[2])}포인트입니다.</li></ul>`],
-    ['한계', null, `<ul class="list"><li>지금까지 살아남은 큰 회사만 담겨 있어 수익이 실제보다 높게 나옵니다. 방법끼리의 차이만 보세요.</li><li>차트 앱의 공식 점수는 과거 기록이 없어, 판정과 최고가까지의 거리로 만든 비슷한 점수로 시험했습니다. 펀더멘털도 기대수익률로 만든 비슷한 점수를 썼습니다.</li><li>파는 점수의 순서는 아직 과거로 시험하지 않았습니다.</li><li>이 화면은 가진 주식의 내용을 묻지도, 저장하지도 않습니다.</li></ul>`]]);
+    ['과거 성적', null, `<div class="two"><div><h2>더 버는 방법은 찾지 못했습니다</h2><p class="lead">${T.since.slice(0, 4)}년부터 ${T.until.slice(0, 4)}년까지 ${T.months}달, 달마다 "사세요" 회사를 똑같이 나눠 사서 1년 들고 갔을 때입니다. 네 방법의 차이는 모두 우연으로 나올 수 있는 크기입니다. "사세요"는 값이 맞다는 뜻이지, 다른 회사보다 더 오른다는 뜻이 아닙니다.</p>${wide.matches ? `<ul class="list how">${tried}</ul>` : ''}</div>
+      <table class="cmp"><tr><th>방법</th><th>1년 수익</th><th>산 회사 중 석 달 안 <br>20% 넘게 빠진 비율</th><th>달마다 산 <br>회사 수</th></tr>${line('지금 답하는 규칙', a.rule, 'me', '이 화면의 "사세요"')}${line('시기별 비중으로 답하기', g, '', '점수가 높으면 사라고 답할 때')}${line('늘 같은 비중으로 답하기', a.equal)}${line('모든 회사 사기', a.all)}</table></div>`],
+    ...(wide.matches ? [] : [['시험한 방법', null, `<ul class="list">${tried}</ul>`]]),
+    ['한계', null, `<ul class="list"><li>과거에는 값을 잴 수 있던 회사가 달마다 평균 ${a.all.picks.toFixed(0)}곳이라, 지금 순위에 있는 ${B.rows.length}곳보다 훨씬 적습니다.</li><li>지금까지 살아남은 큰 회사만 담겨 있어 수익이 실제보다 높게 나옵니다. 방법끼리의 차이만 보세요.</li><li>차트 앱의 공식 점수는 과거 기록이 없어, 판정과 최고가까지의 거리로 만든 비슷한 점수로 시험했습니다. 펀더멘털도 기대수익률로 만든 비슷한 점수를 썼습니다.</li><li>파는 점수의 순서는 아직 과거로 시험하지 않았습니다.</li><li>이 화면은 가진 주식의 내용을 묻지도, 저장하지도 않습니다.</li></ul>`]]);
 };
 
 const route = () => {
