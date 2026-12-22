@@ -5370,6 +5370,36 @@
    }
   },
   {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "where": "server",
+   "where_why": "토스 허용 IP가 서버 하나 · 재는 파일이 서버 공유 폴더에 있음",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 4,
+   "est_min": 2,
+   "name": "toss-live-probe",
+   "cmd": [
+    "python3 core/toss/live_probe.py"
+   ],
+   "commit": {
+    "paths": [
+     "core/toss/live_probe.json"
+    ],
+    "message": "장중 시세 지연 재기 {kst_date} {kst_hm}(서버)"
+   },
+   "priority": 10,
+   "note": "12/23 석스님 '최대한 땡겨.. 모든 금융앱 동일': 웹소켓·토스 현재가·야후·서버 창구가 몇 초 늦나 재기. 깨우기 core/runner/kick/toss-live-probe.txt로만 돎",
+   "need_1201": "아니오",
+   "settle": {
+    "skip": "장중 재기 — 굳는 시각 점검 밖"
+   }
+  },
+  {
    "name": "toss-ws-test-1202",
    "lane": "signal",
    "repo": "seoks-ledger",
