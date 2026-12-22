@@ -8,7 +8,7 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ.get('WEALTH_DATA', '/srv/seoks/state/radar-data')
 WORDS = {'buy': '사세요', 'wait': '기다리세요', 'avoid': '사지 마세요', 'hold': '들고 가세요', 'trim': '줄이세요', 'sell': '파세요'}
-APPS = (('total', '종합'), ('fund', '펀더멘털'), ('chart', '차트'), ('macro', '매크로'))
+APPS = (('total', '석스 콜'), ('fund', '펀더멘털'), ('chart', '차트'), ('macro', '매크로'))
 UNDO = re.compile(r'^(?:방금 ?(?:것|거|적은 ?(?:것|거))?(?:은|을)? ?)?(?:지워|지워 ?줘|취소|취소해 ?줘?)[.!]?$')
 MORE = re.compile(r'^(조건|까닭|이유)(?:은|는)?[ :,]+(.+)$')
 NO_ROOM = '지금은 매매 일기를 적을 수 없습니다. 잠시 뒤 다시 보내 주세요.'

@@ -4,7 +4,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const SIDE = {buy: '샀어요', sell: '팔았어요', skip: '안 샀어요', keep: '안 팔았어요'};
 const TAG = {earn: '실적', value: '값', chart: '차트', macro: '시장', news: '소식', size: '비중', gut: '느낌', heard: '남의 말'};
 const WORD = {buy: '사세요', wait: '기다리세요', avoid: '사지 마세요', hold: '들고 가세요', trim: '줄이세요', sell: '파세요'};
-const APPS = [['total', '종합'], ['fund', '펀더멘털'], ['chart', '차트'], ['macro', '매크로']];
+const APPS = [['total', '석스 콜'], ['fund', '펀더멘털'], ['chart', '차트'], ['macro', '매크로']];
 const DEMO = new URLSearchParams(location.search).has('demo'), wide = matchMedia('(min-width:900px)');
 const pp = (v, d = 1) => { const a = (Math.abs(v) * 100).toFixed(d); return (+a ? v > 0 ? '+' : '−' : '') + a + '%p' };
 const kst = s => new Date(Date.parse(s) + 324e5), day = s => { const d = s.length > 10 ? kst(s) : new Date(s + 'T00:00Z'); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일` };

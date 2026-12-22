@@ -384,7 +384,7 @@ ASKS = [
     ('soft', '느낌이나 남의 말로 하면?', '느낌으로 한 판단이 시장보다 나았습니다', '느낌으로 한 판단이 시장보다 못했습니다', lambda n, s: not set(n['tags']) - SOFT, None),
     ('early', '너무 일찍 파는가?', '팔고 난 뒤 시장보다 못했으니 잘 판 편입니다', '팔고 난 뒤 시장보다 더 올랐습니다. 일찍 파는 편입니다', lambda n, s: n['side'] == 'sell', None),
     ('skip', '참은 것이 더 올랐나?', '참기를 잘한 편입니다', '참은 종목이 시장보다 더 올랐습니다', lambda n, s: n['side'] == 'skip', None),
-    ('against', '종합 답과 거꾸로 가면?', '거꾸로 간 판단이 나았습니다', '거꾸로 간 판단이 못했습니다', lambda n, s: against(n), None),
+    ('against', '석스 콜과 거꾸로 가면?', '거꾸로 간 판단이 나았습니다', '거꾸로 간 판단이 못했습니다', lambda n, s: against(n), None),
     ('stop', '조건을 적으면 더 나은가?', '조건을 적은 판단이 더 나았습니다', '조건을 적은 판단이 더 못했습니다', lambda n, s: bool(n.get('stop')), lambda n, s: not n.get('stop'))]
 
 
