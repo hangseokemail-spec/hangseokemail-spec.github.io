@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T19:28:12+09:00",
+ "updated": "2026-12-22T19:33:10+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261222-0716-wealth-트리거자료빔-1222.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T07:18:01+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
   "core/signal/hq/inbox/20261222-0725-finance-cycle-인수인계.md": {
    "app": "hq",
    "status": "fired",
@@ -483,6 +477,13 @@
    "app": "finance",
    "status": "no-route",
    "at": "2026-12-22T19:28:12+09:00"
+  },
+  "core/signal/hq/inbox/20261222-1932-finance-apps-브리프-새-지면.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-22T19:33:10+09:00",
+   "not_before": "2026-12-23T00:05:00+09:00",
+   "note": "하루 상한 30"
   }
  }
 }
