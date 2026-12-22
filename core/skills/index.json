@@ -39,7 +39,7 @@
    "pan": "2026-12-22",
    "sha": "820fe5821451",
    "bytes": 15045,
-   "accounts": "A"
+   "accounts": "AB"
   },
   {
    "name": "seoks-cli-agents",
@@ -55,7 +55,7 @@
    "pan": "2026-12-22",
    "sha": "aebc73d25fc7",
    "bytes": 4879,
-   "accounts": "A"
+   "accounts": "AB"
   },
   {
    "name": "seoks-design",
@@ -79,7 +79,7 @@
    "pan": "2026-12-22",
    "sha": "a72b3f7e7195",
    "bytes": 2067,
-   "accounts": "A"
+   "accounts": "AB"
   },
   {
    "name": "seoks-growth-log",
@@ -103,7 +103,7 @@
    "pan": "2026-12-22",
    "sha": "c7681cbca6fa",
    "bytes": 8813,
-   "accounts": "A"
+   "accounts": "AB"
   },
   {
    "name": "seoks-schedule-attach",
