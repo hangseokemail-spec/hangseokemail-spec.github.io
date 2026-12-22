@@ -171,7 +171,7 @@ async function loadAEday(d) {
 const aeB = (e, b, k, bk = AE_ST.bench) => k === 'max' && e.ret && e.ret.bmax && e.ret.bmax[bk] != null ? e.ret.bmax[bk]
   : k === 'ytd' && e.ret && e.ret.bytd && e.ret.bytd[bk] != null ? e.ret.bytd[bk] : ((b.bench[bk] || {}).ret || {})[k];
 const aeBs = (e, b, k) => Object.keys(b.bench).map(bk => { const v = aeB(e, b, k, bk); return `${esc(b.bench[bk].name)} ${v == null ? '–' : (v > 0 ? '+' : '') + fmt(v, 1) + '%'}`; }).join('<br>');  // 12/2 선생님: ETF별 수익률에 S&P500·나스닥100 둘 다
-const aePct = (v, d = 1) => v == null ? '–' : `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${fmt(v, d)}%</span>`;
+const aePct = (v, d = 1) => v == null ? '–' : `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${fmt(v, d).replace('-', '−')}%</span>`;
 function aeAgg(etfs) {
   const m = {};
   etfs.forEach(e => e.top.forEach(([t, nm, w]) => { const r = m[t] = m[t] || {t, nm, c: 0, s: 0}; r.c++; r.s += w; }));
@@ -264,7 +264,7 @@ function aeWin(b) {
   const win = b.etfs.filter(e => e.ret && e.ret[k] != null && e.ret[k] > aeB(e, b, k)).sort((x, y) => (y.ret[k] - aeB(y, b, k)) - (x.ret[k] - aeB(x, b, k)));
   const rows = aeAgg(win).slice(0, 10);
   return `<p>${AE_P[k]} 동안 ${esc(bn.name)}(${aePct(bv)}${k === 'max' || k === 'ytd' ? ', 올해 상장했거나 200일이 안 된 ETF는 그 ETF 첫날부터 같은 기간으로 비교' : ''})을 이긴 상품 <b>${win.length}개</b> / ${b.etfs.filter(e => e.ret && e.ret[k] != null).length}개</p>
-    <div class="ae-win"><div><div class="ae-lab">이긴 상품 (차이 큰 순)</div><div class="ae-list">${win.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b></span><span class="num">${aePct(e.ret[k])}</span><span class="num">${aePct(e.ret[k] - aeB(e, b, k))}<small>차이</small></span></button>`).join('') || '<div class="empty" style="padding:12px">없음</div>'}</div></div>
+    <div class="ae-win"><div><div class="ae-lab">이긴 상품 (수익률, 시장과의 차이)</div><div class="ae-list${win.length > 12 ? ' many' : ''}">${win.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b></span><span class="num">${aePct(e.ret[k])}</span><span class="num">${aePct(e.ret[k] - aeB(e, b, k))}<small>차이</small></span></button>`).join('') || '<div class="empty" style="padding:12px">없음</div>'}</div></div>
     <div><div class="ae-lab">이긴 상품들이 공통으로 많이 든 것</div>${rows.length ? aeBars(rows, win.length, 'c') : ''}</div></div>`;
 }
 function aeHouse(b) {
@@ -274,7 +274,7 @@ function aeHouse(b) {
   const es = b.etfs.filter(e => h.etfs.includes(e.code));
   return `<div class="ae-hs">${b.houses.map(x => `<button data-h="${esc(x.house)}" aria-pressed="${x.house === h.house}">${esc(x.house)}<small>${x.etfs.length}개</small></button>`).join('')}</div>
     <div class="ae-win ae-win-r"><div><div class="ae-lab">${esc(h.house)}${h.company ? ' · ' + esc(h.company) : ''} — ETF ${es.length}개 전체 기준 많이 든 것(평균 비중)</div>${aeBars(h.top.slice(0, 10), es.length, 'w')}</div>
-    <div><div class="ae-lab">상품 ${es.length}개 · 수익률 ${AE_P[AE_ST.per]}</div><div class="ae-list">${es.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b><small>${e.n}종목</small></span><span class="num">${aePct((e.ret || {})[AE_ST.per])}</span><span class="num"><small>${AE_P[AE_ST.per]}</small></span></button>`).join('')}</div></div></div>`;
+    <div><div class="ae-lab">상품 ${es.length}개 · 수익률 ${AE_P[AE_ST.per]}</div><div class="ae-list">${es.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b><small>${e.n}종목</small></span><span class="num">${aePct((e.ret || {})[AE_ST.per])}</span></button>`).join('')}</div></div></div>`;
 }
 /* ---------- Active ETF 한 쪽 (12/12 석스님 "액티브 ETF도 한 페이지로 스크롤 내리지 않게" — 계획서 1·2절) ----------
    12/12 2차 수정: 2단 — 왼쪽 ① 오늘 늘고 준 것(늘어남|줄어듦 반반, 8+8) ③ NAV와 장 가격(비싸게|싸게 반반) · 새 ETF / 오른쪽 ② 공통 TOP10 · 시장을 이긴 상품 → 아래 [운용사별][ETF별] 단추(겹창에 지금 내용 그대로).
@@ -343,19 +343,25 @@ async function showEtf(day) {
   };
   const openOv = k => { if (k !== ov || ov === 'etf') keep(); ov = k; D.aeOvTop = 0; draw(); };
   const draw = () => {
-    el.innerHTML = `<div class="ae1">
-      <div class="ae1-hd"><h1 class="ae-h1">액티브 ETF ${b.n_etfs}개가 담고 있는 미국 주식</h1>
-        <p class="ae-sub">한국 상장 미국 주식 액티브 ETF ${b.etfs.length}개 · 운용사 ${b.n_houses}곳 · 브랜드 ${b.n_brands || b.houses.length}개</p></div>
-      ${past}<div class="ae-date"><span>자료 기준일</span><span>보유 <b>${aeHoldDay(b)}</b> 장 마감</span>${aeOk(b) ? `<span title="그날 보유가 반영된 ETF / 전체"><b>${aeOk(b)}</b></span>` : ''}<span>수익률(가격) <b>${aePriceDay(b)}</b> 종가</span><span>정리 <b>${AE_WD((b.updated || '').slice(0, 10))} ${(b.updated || '').slice(11, 16)}</b></span></div>
-      <div class="ae1-cols">
-        <div class="ae1-col">
-          <section class="ae1-c" aria-label="오늘 늘고 준 것"><h2 class="dk-h">오늘 늘고 준 것 <small>보유 ${aeHoldDay(b)} vs 바로 앞 보유일</small></h2>${aeFlowBars(b)}<button class="ae1-more" data-ov="flow">늘고 준 것 전체 ›</button></section>
-          <section class="ae1-c" aria-label="NAV와 장 가격, 새 ETF">${aeNavMini(b) || '<h2 class="dk-h">NAV와 장 가격</h2><p class="note">이 판에는 NAV 자료가 없다.</p>'}${aeNewMini(b)}</section>
-        </div>
-        <section class="ae1-c" aria-label="공통 TOP10과 시장을 이긴 상품"><h2 class="dk-h">공통 TOP10 <small>몇 개 ETF가 들고 있나</small></h2>${aeBars(b.common.slice(0, 10), b.n_etfs, 'c')}
-          <h2 class="dk-h ae1-h2">시장을 이긴 상품만</h2>${aeWinMini(b)}</section>
+    // 12/22 19:06 석스님: 새 디자인과 합침 — 결론 제목 · 많이 담은 순 막대 · 줄인|늘린 마주 막대 · 시장을 이긴 상품. 13F는 섞지 않는다. 겹창(운용사별·ETF별…)은 그대로
+    const F = window.BRIEF_FRONT, nmK = r => esc(String(r[1]).replace(/\((페이스북|ADR)\)|\s*(인터내셔널|홀딩스|테크놀로지스?|플랫폼스|닷컴)\s*/g, ' ').trim() || r[0]), cm = b.common.slice(0, 12), mx = cm.length ? cm[0][2] : 1;
+    const fl = b.flow.map(f => ({...f, up: f.new + f.buy, dn: f.sell + f.out})).filter(f => f.up + f.dn > 0), any = b.etfs.some(x => x.chg && x.chg.since), top = fl.slice().sort((x, y) => Math.max(y.up, y.dn) - Math.max(x.up, x.dn) || (y.up + y.dn) - (x.up + x.dn)).slice(0, 13).sort((x, y) => (y.up - y.dn) - (x.up - x.dn) || y.up - x.up), fm = Math.max(1, ...top.map(f => Math.max(f.up, f.dn)));
+    const best = fl.slice().sort((x, y) => (y.up - y.dn) - (x.up - x.dn))[0], worst = fl.slice().sort((x, y) => (y.dn - y.up) - (x.dn - x.up))[0], n1 = f => nmK([f.t, f.name]);
+    const ft = !any ? '늘고 준 것' : best && best.up > best.dn && worst && worst.dn > worst.up ? `${F.josa(n1(best), '은', '는')} 늘리고 ${F.josa(n1(worst), '은', '는')} 줄였습니다` : best && best.up > best.dn ? `${F.josa(n1(best), '을', '를')} 가장 많이 늘렸습니다` : fl.length ? '늘린 곳보다 줄인 곳이 많았습니다' : '크게 바뀐 보유가 없습니다';
+    const bn = b.bench[AE_ST.bench], k = AE_ST.per, bv = bn && bn.ret ? bn.ret[k] : null, has = b.etfs.filter(x => x.ret && x.ret[k] != null), win = bv == null ? [] : has.filter(x => x.ret[k] > aeB(x, b, k)).sort((x, y) => (y.ret[k] - aeB(y, b, k)) - (x.ret[k] - aeB(x, b, k))), wc = aeAgg(win).slice(0, 3);
+    const NV = AE_NAV && AE_NAV.etfs, nv = NV ? b.etfs.map(x => [x, NV[x.code]]).filter(([, n]) => n && n.disp != null).sort((x, y) => Math.abs(y[1].disp) - Math.abs(x[1].disp)).slice(0, 3) : [], nw = (b.newcomers || []).filter(r => r.status === '편입').slice(0, 3);
+    const more = (kk, t) => `<button type="button" class="ae1-more" data-ov="${kk}">${t}</button>`;
+    el.innerHTML = `<div class="ae1 nt">
+      <div class="nt-hd"><h1>${cm.length ? `한국 액티브 ETF ${b.n_etfs}개 가운데 ${cm[0][2]}개가 ${F.josa(nmK(cm[0]), '을', '를')} 담았습니다` : '한국 액티브 ETF가 담은 미국 주식'}</h1><p>보유 ${aeHoldDay(b)} 장 마감${aeOk(b) ? `(${aeOk(b)})` : ''}, 수익률 ${aePriceDay(b)} 종가</p></div>${past}
+      <div class="nt-g">
+        <section aria-label="많이 담은 회사"><h2>가장 많이 담은 회사</h2><p class="sb">담은 ETF의 수, 괄호는 평균 비중</p><ol class="nt-t" data-textfit="off">${cm.map((r, i) => `<li title="${esc(r[1])}"><i>${i + 1}</i><b>${nmK(r)}</b><span class="g"><u style="width:${(r[2] / mx * 100).toFixed(1)}%"></u></span><span class="v num">${r[2]} <small>(${fmt(r[3], 1)}%)</small></span></li>`).join('')}</ol></section>
+        <section aria-label="늘고 준 것"><h2 data-textfit="off">${ft}</h2><p class="sb">바로 앞 보유일보다 수량을 2% 넘게 바꾼 ETF의 수</p>${any && top.length ? `<ul class="nt-f" data-textfit="off"><li class="h"><span class="o">▼ 줄인 곳</span><b></b><span class="n">▲ 늘린 곳</span></li>${top.map(f => `<li title="${esc(f.name)}"><span class="o num">${f.dn ? `${f.dn}<u style="width:${(f.dn / fm * 72).toFixed(0)}%"></u>` : ''}</span><b>${n1(f)}</b><span class="n num">${f.up ? `<u style="width:${(f.up / fm * 72).toFixed(0)}%"></u>${f.up}` : ''}</span></li>`).join('')}</ul>${more('flow', '늘고 준 것 전체')}` : '<p class="note">견줄 앞 보유가 아직 없습니다. 다음 보유가 들어오는 평일 저녁부터 실립니다.</p>'}</section>
+        <div class="nt-r"><section aria-label="시장을 이긴 상품"><h2 data-textfit="off">${bv == null ? '시장을 이긴 상품' : `${AE_P[k]} 동안 시장을 이긴 상품은 ${has.length}개 중 ${win.length}개`}</h2><p class="sb">${bv == null ? '수익률 자료가 아직 없습니다.' : `${esc(bn.name)} ${aePct(bv)}보다 나은 순서`}</p>
+          <div class="ae-seg ae1-seg" data-k="bench">${Object.entries(b.bench).map(([kk, v]) => `<button data-v="${kk}" aria-pressed="${kk === AE_ST.bench}">${esc(v.name)}</button>`).join('')}</div><div class="ae-seg ae1-seg" data-k="per">${Object.entries(AE_P).map(([kk, v]) => `<button data-v="${kk}" aria-pressed="${kk === AE_ST.per}">${v}</button>`).join('')}</div>
+          <ul class="nt-n" data-textfit="off">${win.slice(0, innerHeight < 860 ? 3 : 5).map(x => `<li><button class="ae1-lk" data-c="${esc(x.code)}">${esc(x.name)}</button><b class="num">${aePct(x.ret[k])}</b></li>`).join('')}</ul>${wc.length ? `<p class="sb" style="margin-top:8px">이긴 상품이 함께 많이 담은 곳: ${wc.map(nmK).join(', ')}</p>` : ''}${more('win', '이긴 상품과 담은 회사 모두')}</section>
+          ${nv.length || nw.length ? `<section aria-label="값이 벌어진 ETF">${nv.length ? `<h2 data-textfit="off">제값과 가장 벌어진 ETF</h2><p class="sb">${AE_WD(AE_NAV.asof)} 종가가 순자산가치(NAV)보다 비싸면 +, 싸면 −</p><ul class="nt-n" data-textfit="off">${nv.map(([x, n]) => `<li><button class="ae1-lk" data-c="${esc(x.code)}">${esc(x.name)}</button><b class="num ${n.disp > 0 ? 'up' : 'down'}">${aeDisp(n.disp)}</b></li>`).join('')}</ul>` : ''}${nw.length ? `<p class="sb" style="margin-top:8px">새로 들어온 ETF: ${nw.map(r => esc(r.name)).join(', ')}</p>${more('new', '새 ETF 자세히')}` : ''}</section>` : ''}</div>
       </div>
-      <div class="ae1-btns"><button data-ov="house">운용사별 ›</button><button data-ov="etf">ETF별 ›</button><button class="sub" data-ov="note">자료 설명</button></div>
+      <div class="ae1-btns"><button data-ov="house">운용사별로 보기</button><button data-ov="etf">ETF 하나씩 보기</button><button class="sub" data-ov="note">자료 설명</button></div>
       ${ov ? `<div class="ae1-ov">${ovHtml()}</div>` : ''}</div>`;
     el.querySelectorAll('.ae-seg').forEach(s => s.onclick = ev => { const x = ev.target.closest('button'); if (!x) return; AE_ST[s.dataset.k] = x.dataset.v; draw(); });
     el.querySelectorAll('[data-ov]').forEach(x => x.onclick = ev => { ev.stopPropagation(); openOv(x.dataset.ov); });
