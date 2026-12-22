@@ -19,6 +19,7 @@ def first(L):
     n=np.isfinite(L.P[3]).sum(0);need=min(100,int(.5*n.max()));return max(int(np.argmax(n>=need)),1)
 def kill(L,seed,rate=.01,cut=.4):
     """해마다 1%의 종목이 하루에 -60%를 맞고 사라진다"""
+    L.O,L.C,L.E,L.U=[np.array(x) for x in(L.O,L.C,L.E,L.U)]                # 파일을 읽기만 하게 열어 두므로 베껴서 고친다
     r=np.random.default_rng(seed);T=L.C.shape[1]
     for s in range(len(L.C)):
         t=int(r.exponential(252/rate))+int(np.argmax(np.isfinite(L.C[s])))

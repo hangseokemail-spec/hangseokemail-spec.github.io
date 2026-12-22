@@ -16,7 +16,7 @@ const evolveTabs = (E, {esc}, wide) => {
   const exam = X.length ? [['졸업 시험', `<h2>떼어 둔 종목과 기간에서 한 번만 본 시험</h2><table class="exam"><thead><tr><th>살 때</th><th>전체 평균 대비 1년</th><th class="wd">그럴 법한 범위</th><th>크게 빠진 비율</th></tr></thead><tbody>${X.map(r => `<tr><td>${r.name}</td><td>${pc(r.ex[0])}</td><td class="wd">${pc(r.ex[1])} ~ ${pc(r.ex[2])}</td><td>${(r.crash * 100).toFixed(1)}%</td></tr>`).join('')}<tr><td>같은 날 전체</td><td>0%</td><td class="wd"></td><td>${(E.all * 100).toFixed(1)}%</td></tr></tbody></table>
   <p class="sub gap">2025년 4월부터 2026년 12월까지, 번식에 쓰지 않은 절반의 종목입니다. 크게 빠진 비율은 석 달 안에 20% 넘게 내린 비율입니다. 도전자는 지금 기준보다 덜 뒤졌지만 전체 평균을 넘지 못해 떨어졌습니다. 지금 점수 상위는 가장 덜 다쳤지만 수익은 가장 뒤졌습니다.</p>
   <p class="plain"><b>파는 규칙의 도전자도 떨어졌습니다.</b> 손실은 평균 ${(E.sell.depth[0] * 100).toFixed(1)}%포인트 얕았지만 여섯 달 수익이 ${(-E.sell.gain[0] * 100).toFixed(1)}%포인트 줄었습니다. 그래서 파는 선은 200일 평균의 97% 그대로입니다.</p>`]] : [];
-  const log = (E.changes || []).map(c => `<tr><td>${esc(c.d)}</td><td>${esc(c.what)}</td><td>${esc(c.why)}</td></tr>`).join('');
+  const log = (E.changes || []).slice(0, wide ? 9 : 3).map(c => `<tr><td>${esc(c.d)}</td><td>${esc(c.what)}</td><td>${esc(c.why)}</td></tr>`).join('');
   const hist = ['바뀐 기록', `<h2>기준이 언제 무엇 때문에 바뀌었나</h2><table class="hist"><thead><tr><th>날짜</th><th>바뀐 것</th><th>까닭</th></tr></thead><tbody>${log}</tbody></table>`];
   return wide ? [['진화', `<div class="two">${race}${tree}</div>${say}`], ...exam, hist] : [['진화', race + say], ['족보', tree], ...exam, hist];
 };

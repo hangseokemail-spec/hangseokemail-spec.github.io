@@ -59,3 +59,25 @@ const makeTrend = ({$, usd, sgn, day, esc, pages, line, by, filtName}) => {
   };
   return {list, board, NAME, TONE, PART};
 };
+/* 성적표의 추세 시험: 못 박은 말마다 맞았는지, 확률표가 다른 나라에서도 맞았는지 */
+const trendProof = (R, {sgn}, wide) => {
+  if (!R) return [];
+  const pp = v => sgn(v * 100).replace('%', '%p'), p0 = v => Math.round(Math.abs(v) * 100) + '%', T = R.team, S = R.table;
+  const row = (ok, a, b) => `<li class="${ok}"><i>${{go: '✓', slow: '△', stop: '✕'}[ok]}</i><b>${a}</b><span>${b}</span></li>`;
+  const list = `<ul class="vd">${[
+    ['go', '조정이 새 고점으로 끝날 확률', `미국에서 만든 표 ${S.cells}칸 가운데 ${S.within}칸이 다른 나라에서 5%p 안으로 맞음`],
+    ['go', '200일선 아래 3%까지 버티기', `50일선에서 파는 것보다 8개 시장 중 ${R.line.wins}곳에서 더 벌음`],
+    ['go', '시장이 꺼지면 줄이기', `가장 크게 빠진 폭 ${p0(R.switch.dd[0])}에서 ${p0(R.switch.dd[1])}로. 대신 수익이 해마다 ${pp(R.switch.cagr[1] - R.switch.cagr[0])}`],
+    ['go', '조정에 3분의 1 덜기', `가장 크게 빠진 폭 ${p0(R.trim.dd[0])}에서 ${p0(R.trim.dd[1])}로. 대신 해마다 ${pp(R.trim.cagr[1] - R.trim.cagr[0])}`],
+    ['slow', '열 규칙이 함께 고른 종목', `흔들림을 맞추면 아무 종목보다 해마다 ${pp(T.all[0])}. 최근 5년은 ${pp(T.last5[0])}로 우연일 수 있음`],
+    ['stop', '규칙 하나로 고른 종목', `흔들림을 맞추면 아무 종목보다 해마다 ${pp(R.one.all[0])}, 우연과 가르지 못함`],
+    ['stop', '변곡점을 남보다 먼저 알기', `가장 빠른 신호도 바닥에서 ${Math.round(R.early.late)}거래일 뒤, 오를 몫의 ${p0(R.early.gone)}가 지난 뒤`]].map(x => row(...x)).join('')}</ul>`;
+  const W = 520, H = 400, m = 46, X = v => (m + v * (W - m - 12)).toFixed(1), Y = v => (H - m - v * (H - m - 14)).toFixed(1), q = [0, .25, .5, .75, 1];
+  const cal = `<svg class="cal" viewBox="0 0 ${W} ${H}" role="img" aria-label="표가 말한 확률과 8개 시장에서 실제로 새 고점에 먼저 닿은 비율. 점이 사선에 가까울수록 맞음">${q.map(v => `<path class="g" d="M${X(0)} ${Y(v)}H${X(1)}"/><text x="${m - 8}" y="${+Y(v) + 5}" text-anchor="end">${v * 100}</text><text x="${X(v)}" y="${H - 22}" text-anchor="middle">${v * 100}</text>`).join('')}<path class="d" d="M${X(0)} ${Y(0)}L${X(1)} ${Y(1)}"/>${[1, 0].map(o => S.said[o].map((v, i) => `<circle class="${o ? 'go' : 'stop'}" cx="${X(v)}" cy="${Y(S.now[o][i])}" r="8"><title>표 ${Math.round(v * 100)}번, 실제 ${Math.round(S.now[o][i] * 100)}번</title></circle>`).join('')).join('')}<text x="${X(.5)}" y="${H - 2}" text-anchor="middle">표가 말한 횟수, 100번 중</text><text x="${X(.02)}" y="${+Y(1) + 6}">실제로 닿은 횟수</text></svg><p class="sub"><i class="dot go"></i> 시장이 켜진 때 <i class="dot stop"></i> 꺼진 때. 점이 사선 위에 있으면 표보다 자주 새 고점에 닿은 것입니다.</p>`;
+  const N = {JP: '일본', HK: '홍콩', TW: '대만', IN: '인도', UK: '영국', EU: '유럽', AU: '호주', CA: '캐나다'}, bars = (w, h) => { const mx = Math.max(...Object.values(R.markets).flatMap(x => Object.values(x[w]).map(v => v[0]))), u = (v, c, l) => `<u class="${c}" style="width:${Math.max(0, v / mx * 100)}%" title="${l}"></u><em>${sgn(v * 100)}</em>`;
+    return `<div><h2>${h}</h2><ul class="tri">${Object.entries(R.markets).map(([k, x]) => `<li><b>${N[k]}</b><div>${u(x[w].team[0], 'a', '열 규칙')}${u(x[w].any[0], 'b', '아무 종목')}${u(x[w].index[0], 'c', '지수')}</div></li>`).join('')}</ul></div>` };
+  const lg = `<p class="lg"><span><i class="a"></i>열 규칙이 고른 종목</span><span><i class="b"></i>같은 날 아무 종목</span><span><i class="c"></i>지수</span></p>`, note = `<p class="sub gap">해마다 번 비율입니다. 지금 살아남은 회사만 든 자료라 종목 계좌는 지수보다 좋게 나옵니다. 그래서 같은 날 아무 종목을 산 계좌와 견주어야 합니다.</p>`;
+  const h1 = '<h2>다른 나라 8개 시장에서 한 번만 연 시험</h2>', h2 = '<h2>확률표는 다른 나라에서도 맞았나</h2>';
+  return wide ? [['추세 시험', `<div class="two"><div>${h1}${list}</div><div>${h2}${cal}</div></div>`], ['여덟 시장', `${lg}<div class="two">${bars('all', '전체 기간')}${bars('last5', '최근 5년')}</div>${note}`]]
+    : [['추세 시험', `<h2>처음 연 8개 시장의 결과</h2>${list}`], ['확률표', h2 + cal], ['여덟 시장', lg + bars('all', '전체 기간')], ['최근 5년', lg + bars('last5', '최근 5년')]];
+};
