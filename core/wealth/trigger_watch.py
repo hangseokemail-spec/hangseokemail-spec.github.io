@@ -231,6 +231,7 @@ RULE_NOTE = '이 계좌는 주간 규칙을 주 마지막 거래일 종가로 �
 
 
 SAME_NOTE = '{}에 알린 것과 같은 할 일 — 이미 하셨으면 넘기세요'
+SAME_MAYBE = '{}에 나갔을 수 있는 같은 할 일 — 이미 하셨으면 넘기세요'
 
 
 def _md(d):
@@ -969,8 +970,9 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         tid = str(x.get('id') or '')
         if not tid:
             return
-        if x.get('fire_id') and x['fire_id'] in TOLD and x.get('fire_sig'):   # 이 할 일은 휴대폰에 나갔음 — 풀렸다 다시 맞아도 처음 듣는 말처럼 하지 않게
-            x['told'] = {'sig': x['fire_sig'], 'at': str(TOLD[x['fire_id']].get('at') or '')[:10]}
+        if x.get('fire_id') and x['fire_id'] in TOLD and x.get('fire_sig') and not x.get('fired_say'):   # '지나쳤으니 쉬자'로 나간 것은 할 일을 알린 것이 아님(12/22 아스트라 9차)
+              # 이 할 일은 휴대폰에 나갔음 — 풀렸다 다시 맞아도 처음 듣는 말처럼 하지 않게
+            x['told'] = {'sig': x['fire_sig'], 'at': str(TOLD[x['fire_id']].get('at') or '')[:10], **({} if x['fire_id'] in SENT else {'maybe': True})}
         if st in ('발동', AG.NEED) and CC.expired(x, F):   # 울린 뒤에도 기한이 지나면 닫음
             x.update(state='만료', closed_at=B.stamp(t))
             return
@@ -1116,7 +1118,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                     B.queue_alert(L, {**AG.neutral(rec), 'id': B.alert_id('trigger', tid, f'need:{today}')})   # 진짜 울림과 다른 번호
                 need.append(tid)
                 return
-            x['fire_n'] = fire_n
+            x['fire_n'], x['unsent'] = fire_n, False   # 나간 것이 보이면 지움 — 울린 직후 서버가 며칠 멈춰도 못 나간 것을 앎
             rec['sigs'] = {tid: CC.act_sig(x)}
             rec['verified'] = {'at': v['at'], 'rows': x['checks']}
             x.pop('fire_group', None)
@@ -1131,8 +1133,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 rec['push'] = T.text(f'{x.get("target")} {now_s} — 걸어 둔 선을 이미 지나침', '', '', '{do}', '')
             rec['push'] = rec['push'].replace('{do}', rec['do'])
             rec['tg'] = fire_tg(x, m, now_s, ma_rec(MAL, x))
-            if (x.get('told') or {}).get('sig') == x['fire_sig']:
-                same = SAME_NOTE.format(_md(x['told']['at']))
+            if (x.get('told') or {}).get('sig') == x['fire_sig'] and not x.get('fired_say'):
+                same = (SAME_MAYBE if x['told'].get('maybe') else SAME_NOTE).format(_md(x['told']['at']))
                 rec['push'], rec['tg'] = f"{same} · {rec['push']}", f"{same}\n{rec['tg']}"
             if x.get('port_stale'):
                 rec['push'] = PORT_NOTE + ' · ' + rec['push']
@@ -1163,7 +1165,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                     elif LOG_ is not None and x.get('fire_id') and str(x.get('fired_at') or '')[:16] > (t - dt.timedelta(days=3)).isoformat()[:16]:   # 보낸 기록이 정리되기 전에만 '못 나감'으로 봄
                         x['unsent'] = True if x['stage'] == 'back' and not x.get('fired_say') else x.get('unsent') or False
                     # 휴대폰에 나가기도 전에 선을 지나쳐 할 말이 달라졌거나, 되돌아와 못 나간 채로 다시 닿았거나, 못 나간 채 너무 오래됨(문이 묵은 글을 막음) — 옛 글은 거두고 다음 회차에 지금 말로 다시 울림
-                    if 'unsent' in x and (moved(x) or x['unsent'] and x['stage'] != 'back' or x.get('level') != 'low' and str(x.get('fired_ts') or '9')[:16] < (t - dt.timedelta(hours=AG.FRESH_H - 6)).isoformat()[:16]) and not B.acked(x, ack):
+                    if LOG_ is not None and 'unsent' in x and (moved(x) or x['unsent'] and x['stage'] != 'back' or x.get('level') != 'low' and str(x.get('fired_ts') or '9')[:16] < (t - dt.timedelta(hours=AG.FRESH_H - 6)).isoformat()[:16]) and not B.acked(x, ack):
                         x['state'] = '대기'
                         for k in ('fire_id', 'fire_group', 'fire_sig', 'hold_sig', 'repeated', 'verified', 'acked', 'unsent'):
                             x.pop(k, None)
@@ -1197,6 +1199,10 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 again.append((x, with_rule(rec, x, RULE_)))
     broken = []
     for x in trs:   # 한 장이 틀린 모양이어도 다른 장은 멈추지 않게 — 그 장만 손대기 전으로 되돌리고 '모름'(12/22 페이블)
+        if isinstance(x, dict):
+            x.pop('broken', None)
+            if not isinstance(x.get('repeated', {}), dict):
+                x.pop('repeated')
         snap = copy.deepcopy(x)
         try:
             step(x)
@@ -1205,6 +1211,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 zs[:] = [z for z in zs if z[0] is not x]
             x.clear()
             x.update(snap)
+            x['broken'] = B.stamp(t)   # 되돌린 옛 '발동·닿음'으로 옛 문구가 나가지 않게 — 보내는 문이 봄
             x['unmeasurable'] = f'조건을 읽다가 오류({type(e).__name__}) — 판단 쪽이 모양을 고침(JUDGE.md 9절)'
             x['checks'] = [{'text': '조건 읽기', 'ok': None, 'now': f'못 읽음({type(e).__name__})', 'asof': None}]
             broken.append(str(x.get('id') or '?'))

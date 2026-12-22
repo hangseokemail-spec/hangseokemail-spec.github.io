@@ -325,9 +325,9 @@ def live_of(L, hub, t, facts=None):
         for x in box['trs']:
             if str(x.get('id')) in ids:
                 same = bool(x.get('hold_sig')) and x['hold_sig'] == TW.hold_sig(box['F'], x)   # 지문이 없으면 계좌를 확인한 적이 없는 것
-                out[str(x['id'])] = {'state': x.get('state'), 'fires': {str(v) for v in (x.get('fire_id'), *(x.get('repeated') or {}).values()) if v},
+                out[str(x['id'])] = {'state': x.get('state'), 'fires': {str(v) for v in (x.get('fire_id'), *(x['repeated'] if isinstance(x.get('repeated'), dict) else {}).values()) if v},
                                      'ok': TW.look_at(x, box['F'], box['trs'], box['stale'])['ok'] if same else False, 'acked': x.get('acked'),
-                                     'moved': TW.moved(x), 'sig': TW.CC.act_sig(x), 'fire_id': x.get('fire_id'), 'x': x}
+                                     'moved': TW.moved(x) or bool(x.get('broken')), 'sig': TW.CC.act_sig(x), 'fire_id': x.get('fire_id'), 'x': x}
         return out
     live.bad = got is None and (os.path.exists(os.path.join(L, 'wealth', 'triggers.json'))   # 못 읽음은 '트리거 없음'이 아님 — 부르는 쪽이 이번 회차를 쉼
                                 or any(a.get('src') == 'trigger_watch' for a in B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))))
@@ -454,13 +454,14 @@ def _send(L, data, dry, opener, tg, t, hub, live):
             st['sent'][i] = {'at': z.get('at'), 'web': 0, 'tg': '서버 일지', 'said': ''}
     batch, st = due(L, tnow, live, hub, ack, st)
 
-    def note_try(a, done):   # 보내기 바로 앞(done=False)과 나간 바로 뒤(True)에 서버 폴더에 적음. 못 적으면 예외 — 적지 못하는 채로 보내지 않음
+    def note_try(a, done, twice=False):   # 보내기 바로 앞(done=False)과 나간 바로 뒤(True)에 서버 폴더에 적음. 못 적으면 예외 — 적지 못하는 채로 보내지 않음
         if dry or a.get('kind') != 'trigger':
             return
         cut_ = (tnow - __import__('datetime').timedelta(days=6)).isoformat(timespec='minutes')
         for k in [k for k, z in loc.items() if str(z.get('at')) < cut_]:
             loc.pop(k)
-        loc[a['id']] = {'at': B.stamp(tnow), 'done': bool(done or (loc.get(a['id']) or {}).get('done'))}
+        old = loc.get(a['id']) or {}
+        loc[a['id']] = {'at': twice and old.get('at') or B.stamp(tnow), 'done': bool(done or old.get('done')), **({'twice': True} if twice or old.get('twice') else {})}
         subs_path(data)   # 폴더
         B.write(os.path.join(data, 'wealth', 'push', 'sent_local.json'), loc)
 
@@ -493,10 +494,15 @@ def _send(L, data, dry, opener, tg, t, hub, live):
         for x in again:
             st['tg_again'] = [z for z in st['tg_again'] if z is not x]
             a = x.get('rec')
+            if isinstance(a, dict) and (loc.get(a.get('id')) or {}).get('twice') and not x.get('parts'):
+                a = None   # 5분 뒤 한 번 더까지 나갔는데 장부에 못 올라간 것 — 세 번째는 안 보냄
             if isinstance(a, dict) and str(x.get('first') or x['at']) >= late and a.get('id') not in (B.acks(data) or {}):
                 if still(a):
                     body = '자산관리사: 행동 알림 다시\n\n' + tg_body(a) + ('\n\n(조금 전 알림과 같은 할 일입니다 — 이미 하셨으면 넘기세요)' if a.get('kind') == 'trigger' and not a.get('note') else '')
-                    left = [c for p in x['parts'] for c in tg_parts(p, tg)[2]] if x.get('parts') else tg_parts(body, tg)[2]
+                    got_ = [tg_parts(p, tg) for p in x.get('parts') or [body]]
+                    left = [c for g in got_ for c in g[2]]
+                    if any(g[1] for g in got_):
+                        note_try(a, True, twice=True)
                     if left:
                         st['tg_again'].append({**x, 'parts': left, 'first': x.get('first') or x['at'], 'at': more})
                 elif a.get('kind') == 'trigger' and not a.get('note'):   # 새 종가를 기다리는 몇 분일 수 있음 — 30분 안에는 버리지 않고 다시 봄

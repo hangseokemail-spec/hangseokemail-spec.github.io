@@ -638,6 +638,63 @@ def third_review():
     gi['ind']['a50'] = ('2026-12-22', 39.5); gi['ind_hist']['a50']['2026-12-22'] = 39.5
     v = CC.verify(IH, gi, [IH])
     ok(v['ok'] is True and '39.5(12/22)' in str(v['rows']), '들어오면 날짜와 함께')
+    # ───── 아스트라 9차 ─────
+    # 1 '이번엔 쉬고'로 나간 뒤 처음 나가는 '줄이자'에 '앞서 알린 할 일'이라고 하지 않음
+    fp = copy.deepcopy(f); fp['bars']['BBB'][-2:] = [('2026-12-21', 281.0, None), ('2026-12-22', 281.0, None)]
+    fh = copy.deepcopy(f); fh['bars']['BBB'][-2:] = [('2026-12-21', 284.0, None), ('2026-12-22', 284.0, None)]
+    fq = copy.deepcopy(fh); fq['est']['data']['BBB']['eps_revisions']['+1y'] = {'upLast30days': 9, 'downLast30days': 5}
+    w = world([PS], fp); watch(w, fp, 281.0)
+    ok('쉬고' in push(w, fp), '지나침으로 먼저 나감')
+    watch(w, fq, 284.0); watch(w, fh, 284.0)
+    z = push(w, fh, mins=20)
+    ok('절반' in z and '같은 할 일' not in z, f'쉬라고 했던 것을 할 일로 알렸다고 하지 않음 {z}')
+    w = world([PS], fh); watch(w, fh, 284.0); push(w, fh); watch(w, fq, 284.0); watch(w, fp, 281.0)
+    z = push(w, fp, mins=20)
+    ok('쉬고' in z and '같은 할 일' not in z, f'할 일 뒤의 쉬라는 말도 같은 할 일이 아님 {z}')
+    # 모든 길이 실패한 것은 '알린 것'이 아니라 '나갔을 수 있는'
+    w = world([HALF], f); watch(w, f); push(w, f, tg=lambda m: '실패'); watch(w, fq, 284.0); watch(w, f)
+    z = push(w, f, mins=20)
+    ok('절반' in z and '알린 것과' not in z and '나갔을 수 있는' in z, f'실패한 것을 알렸다고 하지 않음 {z}')
+    # 2 마감 직후 지표
+    gj = copy.deepcopy(gi); gj['t'] = at('2026-12-24T06:10'); gj['bars']['BBB'].append(('2026-12-23', 280.0, None)); gj['est']['at'] = '2026-12-23'
+    r = CC.one({'type': 'ind', 'series': 'a50', 'op': '<', 'value': 40}, IH, gj)
+    ok(r['ok'] is None and any(z in r['now'] for z in CC.LATE), f'마감 직후 전날 지표로 정하지 않고 기다림 {r}')
+    # 3 연속으로 세는 첫날의 급변 / 하루만 튄 1년 고점
+    J = lambda *c: {**copy.deepcopy(f), 'bars': {'BBB': [(d, v, None) for d, v in zip(dates(len(c), '2026-12-22'), c)]}}
+    c2 = {'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 90, 'days': 2}
+    ok(CC.one(c2, HALF, J(100.0, 100.0, 69.0, 88.0))['ok'] is None, '첫날만 튄 값이면 이틀 연속이 아니라 모름')
+    ok(CC.one(c2, HALF, J(100.0, 100.0, 69.0, 70.0))['ok'] is True and CC.one(c2, HALF, J(100.0, 100.0, 89.0, 88.0))['ok'] is True, '이어지는 급락은 진짜')
+    ok(CC.one({**c2, 'days': 1}, HALF, J(100.0, 100.0, 69.0))['ok'] is None and CC.one({**c2, 'days': 1}, HALF, J(100.0, 69.0, 88.0, 87.0))['ok'] is True, '하루만 세면 그날만')
+    hh = {'type': 'from_high', 'ticker': 'BBB', 'pct': 20}
+    ok(CC.one(hh, HALF, J(*[100.0] * 100, 150.0, *[100.0] * 160))['ok'] is None and CC.one(hh, HALF, J(*[100.0] * 100, 150.0, 149.0, *[110.0] * 160))['ok'] is True, '하루만 튄 1년 고점은 모름')
+    # 4 풀림 기록은 계좌가 바뀌면 새로
+    ok(CC.rel_sig(HALF) != CC.rel_sig({**HALF, 'account': 'acc2'}) and CC.rel_sig(HALF) == CC.rel_sig({**HALF, 'action': 'x'}), '풀림 기록 지문에 계좌')
+    # 5 오류 난 장은 되돌린 옛 발동으로 나가지 않음
+    import judge_lint as JL_
+    w = world([HALF], f); watch(w, f)
+    p_ = os.path.join(w[0], 'wealth', 'triggers.json'); j_ = json.load(open(p_)); j_['triggers'][0].update(say={'hit': 5, 'past': ['x']}, past_pct=1); json.dump(j_, open(p_, 'w'))
+    watch(w, f, 270.0)
+    y = TW.load_triggers(w[0])[1][0]
+    ok(y.get('broken') and '절반' not in push(w, f, mins=3), f'이번 회차에 오류 난 장의 옛 글은 안 나감 {y.get("state")}')
+    ok(JL_.bad_conds([{**HALF, 'state': '발동', 'say': {'past': ['x']}}]) and JL_.bad_conds([{**HALF, 'say': '글'}]) and not JL_.bad_conds([PS, HALF]), '단계 말이 글이 아니면 막음')
+    j_['triggers'][0].update(say={}); json.dump(j_, open(p_, 'w')); watch(w, f)
+    ok(not TW.load_triggers(w[0])[1][0].get('broken'), '고치면 풀림')
+    w = world([{**HALF, 'repeated': '글'}, {**HALF, 'id': 'o2', 'target': 'BBB'}], f); watch(w, f)
+    ok('절반' in push(w, f), '다시 알림 칸이 틀린 모양이어도 발송이 안 멈춤')
+    # 6 5분 뒤 재발송까지 나간 다음 장부 올리기 실패
+    w = world([HALF], f); watch(w, f); push(w, f); raw = open(sp_(w)).read()
+    ok('절반' in push(w, f, mins=6), '5분 뒤 한 번 더')
+    open(sp_(w), 'w').write(raw)
+    ok('절반' not in push(w, f, mins=12), '장부가 되돌아가도 세 번째는 안 나감')
+    # 7 울린 직후 서버가 나흘 멈춤
+    w = world([HALF], f); B.write(sp_(w), {'sent': {}}); watch(w, f); id0 = TW.load_triggers(w[0])[1][0]['fire_id']
+    h4 = copy.deepcopy(f); h4['t'] = at('2026-12-29T07:00'); h4['est']['at'] = '2026-12-28'; h4['stance']['valid_until'] = '2027-01-09'
+    for d in ('2026-12-23', '2026-12-24', '2026-12-28'):
+        h4['bars']['BBB'].append((d, 279.0, None)); h4['bars']['^GSPC'].append((d, 7250.0, None))
+    for k in ('dgs10', 'hy'):
+        h4['ind'][k] = ('2026-12-24', h4['ind'][k][1])
+    watch(w, h4); watch(w, h4)
+    ok(TW.load_triggers(w[0])[1][0].get('fire_id') not in (None, id0) and '절반' in push(w, h4, mins=1), f"나흘 멈췄다 돌아와도 새로 울림 {TW.load_triggers(w[0])[1][0].get('checks')}")
     # 모양이 틀린 한 장이 다른 장을 멈추지 않음
     for bad_ in ({'release_verify': ['글']}, {'release_verify': '글'}, {'release_verify': {'type': 'close'}}, {'release_verify': [{'type': 'any', 'of': '글'}]}, {'stance_gate': 5}, {'fire_n': '글'}):
         w = world([{**HALF, 'id': 'bad', **bad_}, HALF], f); watch(w, f)

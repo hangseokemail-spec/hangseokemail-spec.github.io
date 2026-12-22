@@ -123,6 +123,10 @@ def bad_conds(j):
     """잴 수 없는 cond·release(글은 fix_trigger가 release_note로 옮긴 뒤) — id만."""
     out = []
     for x in trig_list(j):
+        say = x.get('say')
+        if say is not None and not (isinstance(say, dict) and all(isinstance(v, str) for v in say.values())):   # 글이 아닌 모양이면 단계 말을 만들다 멈춤
+            out.append(str(x.get('id') or '?') + '(say)')
+            continue
         if (x.get('state') or '대기') != '대기':
             continue
         tg = x.get('target')

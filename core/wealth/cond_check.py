@@ -293,8 +293,17 @@ def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=(), oldest=None)
     return F
 
 
-def closes(F, k, need=1, since_made=None):
-    """→ (확정 종가 [(날짜, 값)…], None) 또는 (None, 까닭). 마지막은 반드시 끝난 마지막 거래일, 뒤에서 need일은 빠진 날 없이."""
+def _spike(rows, i):
+    """i번째 종가가 하루에 크게 튀었다가 다음 날 튀기 전 값에 더 가깝게 돌아왔거나, 아직 다음 종가가 없어 가릴 수 없나 — 자료 오류 의심."""
+    a, b = rows[i - 1][1] if i > 0 else None, rows[i][1]
+    if not a or not b or abs(b / a - 1) <= JUMP:
+        return False
+    nxt = rows[i + 1][1] if i + 1 < len(rows) else None   # 다음 종가가 이어지면 오류가 아니라 진짜 움직임
+    return not (nxt and abs(nxt / b - 1) <= JUMP and abs(math.log(nxt / b)) < abs(math.log(nxt / a)))
+
+
+def closes(F, k, need=1, since_made=None, days=1):
+    """→ (확정 종가 [(날짜, 값)…], None) 또는 (None, 까닭). 마지막은 반드시 끝난 마지막 거래일, 뒤에서 need일은 빠진 날 없이. 셈에 쓰는 마지막 days일은 급변도 봄."""
     m = F['market'].get(k, 'us')
     if m == 'none':
         return None, f'{k}는 정규장 종가가 없는 대상'
@@ -318,9 +327,10 @@ def closes(F, k, need=1, since_made=None):
             d = prev_session(m, d)
         except ValueError:
             return None, '휴장일 표가 없는 해까지 거슬러 가야 함'
-    nxt = next((r[1] for r in F['bars'].get(k) or [] if r[0] > s.isoformat()), None)   # 지난 날을 다시 볼 때 — 다음 종가가 이어지면 오류가 아니라 진짜 움직임
-    if len(rows) >= 2 and rows[-2][1] and abs(rows[-1][1] / rows[-2][1] - 1) > JUMP and not (nxt and abs(nxt / rows[-1][1] - 1) <= JUMP and abs(math.log(nxt / rows[-1][1])) < abs(math.log(nxt / rows[-2][1]))):   # 다음 날 튀기 전 값에 더 가까우면 오류였던 것
-        return None, f'{k} 하루 {(rows[-1][1] / rows[-2][1] - 1) * 100:+.0f}% — 자료 오류인지 확인'
+    every = F['bars'].get(k) or []
+    for i in range(len(rows) - 1, max(len(rows) - 1 - days, 0), -1):   # 연속으로 세는 날마다 — 첫날만 튄 자료로 '이틀 연속'이 맞지 않게(12/22 아스트라 9차)
+        if _spike(every, i):
+            return None, f'{k} {_md(rows[i][0])} 하루 {(rows[i][1] / rows[i - 1][1] - 1) * 100:+.0f}% — 자료 오류인지 확인'
     if since_made and (k in F.get('_split', ()) or any(r[2] not in (None, 0, 1) for r in rows if r[0] >= since_made)):
         return None, f'{k} 판단 뒤 주식 분할 — 기준 가격 다시 정함'
     return [(r[0], r[1]) for r in rows], None
@@ -467,7 +477,7 @@ def one(v, x, F, floor=None):
             except ValueError:
                 pass
             e = span(k, n, v.get('since'))
-            c, why = closes(F, k, w + e - 1, made if ty == 'close' else None)
+            c, why = closes(F, k, w + e - 1, made if ty == 'close' else None, days=e)
             if why:
                 return out(text, None, why)
             if v.get('until') and c[-1][0] > v['until']:
@@ -485,9 +495,12 @@ def one(v, x, F, floor=None):
         if ty == 'from_high':
             text = f"{k} 1년 고점보다 {abs(float(v['pct'])):g}% 이상 아래"
             e = span(k, n)
-            c, why = closes(F, k, 252 + e - 1, made)   # 1년 고점은 빠진 날 없는 252거래일로만, 날마다 그날까지의 고점
+            c, why = closes(F, k, 252 + e - 1, made, days=e)   # 1년 고점은 빠진 날 없는 252거래일로만, 날마다 그날까지의 고점
             if why:
                 return out(text, None, why)
+            every = F['bars'].get(k) or []
+            if any(_spike(every, max(range(i - 251, i + 1), key=lambda z: c[z][1])) for i in range(len(c) - e, len(c))):   # 하루만 튄 값이 1년 고점이 되어 '많이 내렸다'가 되지 않게
+                return out(text, None, f'{k} 1년 고점이 하루만 튄 값 — 자료 오류인지 확인')
             vals = fresh(k, [(c[i][0], _pct(c[i][1], max(z for _, z in c[i - 251:i + 1]))) for i in range(len(c) - e, len(c))])
             if not vals:
                 return wait(text, c)
@@ -495,7 +508,7 @@ def one(v, x, F, floor=None):
             return out(text, ok, now, c[-1][0])
         if ty == 'roll_high':
             w = int(v['window'])
-            c, why = closes(F, k, w + n, made)
+            c, why = closes(F, k, w + n, made, days=n)
             text = f'{k} 종가가 그 전 {w}일 최고 종가 위' + (f' {n}일 연속' if n > 1 else '')
             if why:
                 return out(text, None, why)
@@ -538,7 +551,9 @@ def one(v, x, F, floor=None):
                 return out(text, None, '발표 뒤 값 — 첫 종가를 기다림', got[0])   # 발표를 함께 약속했으면 발표 뒤에 끝난 날의 지표만(이익 추정은 거시 발표와 무관해 그대로)
             if s in ('fg', 'a50') and x:   # 매 거래일 나오는 지표 — 전날 값으로 할 일을 말하지 않음(하루 늦게 나오는 금리와 월간 자료는 날짜를 적고 씀. 대세 무효선 {}도 그대로)
                 last, final = session('us', F['t'])
-                c = _ind_then(v, {**F, '_ind_day': last if final else prev_session('us', last)}, relf)
+                if not final:   # 마감 직후 — 전날 값으로 정하지 않고 오늘 값을 기다림
+                    return out(text, None, f'{last.month}/{last.day} 값 확정 전')
+                c = _ind_then(v, {**F, '_ind_day': last}, relf)
                 return {**c, 'now': f"{c['now']}({_md(c['asof'])})"} if c['ok'] is not None else c
             return out(text, OPS[v['op']](got[1], lim), f'{got[1]:g}({_md(got[0])})', got[0])
         if ty == 'released':
@@ -668,7 +683,7 @@ def _rel_early(items, F):
 
 
 def rel_sig(x):
-    return B.alert_id('rel', json.dumps([x.get('release'), x.get('release_verify'), x.get('made'), x.get('confirmed_at')], ensure_ascii=False, sort_keys=True), '')
+    return B.alert_id('rel', json.dumps([x.get('release'), x.get('release_verify'), x.get('made'), x.get('confirmed_at'), sorted(all_accounts(x))], ensure_ascii=False, sort_keys=True), '')
 
 
 def _mixed(items):
