@@ -384,6 +384,8 @@ def cmd_selftest():
     tick = [x["k"] for x in U if x.get("m") == "US" and x.get("t") == "stock" and os.path.exists(os.path.join(ROOT, "stock", "data", "px", x["k"] + ".json"))]
     spy = load_px("SPY"); cal = spy.index[spy.index >= "2003-01-01"]
     C = pd.DataFrame({t: load_px(t) for t in tick}).reindex(cal).ffill(limit=5)
+    td = json.load(open(os.path.join(FAB, "today.json")))
+    C = C.loc[:str(td.get("asof") or C.index[-1])[:10]]   # today.json을 만든 날까지만 — 그 뒤 시세와 견주면 늘 다르다고 나옴(12/22)
     C = C.loc[:, C.notna().sum() > 300]
     M, L = frames(C)
     T = pd.read_csv(os.path.join(FAB, "market_series.csv"), parse_dates=["date"]).set_index("date")
@@ -393,7 +395,6 @@ def cmd_selftest():
         print(k, "최대 차이", round(float(d.max()), 5), "날", len(d)); bad += d.max() > 1e-3
     c0 = c0_series(M)
     d = (c0 - T["C0"]).abs().dropna(); print("C0 최대 차이", round(float(d.max()), 3)); bad += d.max() > 0.05
-    td = json.load(open(os.path.join(FAB, "today.json")))
     a = sorted(L["setup"].index[L["setup"].values]); b = sorted(x["t"] for x in td["setup"])
     print("오늘 매수 조건", a, "== today.json" if a == b else f"≠ {b}"); bad += a != b
     s1 = sorted(L["SF1"].dropna().sort_values(ascending=False).index[:8]); s2 = sorted(x["t"] for x in td["sf_top"][:8])
