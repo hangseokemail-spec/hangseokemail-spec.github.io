@@ -1,5 +1,6 @@
 # 노란 조명의 반도체 공장 통로. 정비 문이 열린 장비 하나. 실행: python fab.py <나갈 jpg> [가로] [세로] [표본 수]
-import bpy,sys,math,random
+import bpy,os,sys,math,random,time
+T0=time.time()
 from mathutils import Vector
 out=sys.argv[1];W=int(sys.argv[2]) if len(sys.argv)>2 else 846;H=int(sys.argv[3]) if len(sys.argv)>3 else 470;S=int(sys.argv[4]) if len(sys.argv)>4 else 32
 random.seed(6088)
@@ -10,25 +11,31 @@ def mat(n,c,r=.4,m=0,e=0,alpha=1):
     if e:b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=e
     return x
 WHITE=mat('w',(.78,.77,.73),.35);GREY=mat('g',(.32,.33,.34),.45);DARK=mat('d',(.035,.04,.045),.3);STEEL=mat('s',(.62,.63,.64),.22,1)
-FLOOR=mat('f',(.55,.54,.5),.16);HOLE=mat('h',(.05,.05,.05),.8);AMB=mat('a',(1,.62,.13),.5,0,9);COOL=mat('c',(.72,.88,1),.5,0,16)
-GREEN=mat('gr',(.1,1,.35),.4,0,7);RED=mat('r',(1,.05,.03),.4,0,14);SCR=mat('sc',(.95,.72,.3),.3,0,1.6);COPPER=mat('cu',(.8,.36,.16),.25,1)
+FLOOR=mat('f',(.55,.54,.5),.16);HOLE=mat('h',(.05,.05,.05),.8);AMB=mat('a',(1,.5,.045),.5,0,7);COOL=mat('c',(.72,.88,1),.5,0,16)
+GREEN=mat('gr',(.1,1,.35),.4,0,7);RED=mat('r',(1,.05,.03),.4,0,14);SCR=mat('sc',(.9,.5,.12),.3,0,.55);COPPER=mat('cu',(.8,.36,.16),.25,1)
 BLUE=mat('b',(.05,.16,.42),.4);YEL=mat('y',(.9,.62,.04),.4);RSEAL=mat('rs',(.75,.03,.03),.5)
-def box(c,s,m,bev=0,rot=None):
-    bpy.ops.mesh.primitive_cube_add(size=1,location=c);o=bpy.context.object;o.scale=s
+CV=[(x,y,z) for x in(-.5,.5) for y in(-.5,.5) for z in(-.5,.5)];CF=[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]
+def put(vs,fs,loc,rot,m,smooth=False):
+    me=bpy.data.meshes.new('m');me.from_pydata(vs,[],fs);me.materials.append(m)
+    if smooth:
+        for p in me.polygons:p.use_smooth=len(p.vertices)<5
+    o=bpy.data.objects.new('o',me);o.location=loc
     if rot:o.rotation_euler=rot
-    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    sc.collection.objects.link(o);return o
+def box(c,s,m,bev=0,rot=None):
+    o=put([(x*s[0],y*s[1],z*s[2]) for x,y,z in CV],CF,c,rot,m)
     if bev:
         b=o.modifiers.new('b','BEVEL');b.width=bev;b.segments=2
-    o.data.materials.append(m);return o
+    return o
 def tube(pts,r,m):
     cu=bpy.data.curves.new('t','CURVE');cu.dimensions='3D';cu.bevel_depth=r;cu.bevel_resolution=4
     sp=cu.splines.new('POLY');sp.points.add(len(pts)-1)
     for p,q in zip(sp.points,pts):p.co=(*q,1)
     o=bpy.data.objects.new('t',cu);sc.collection.objects.link(o);cu.materials.append(m);return o
-def cyl(c,r,h,m,rot=(0,0,0)):
-    bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=h,location=c,rotation=rot,vertices=40);o=bpy.context.object;o.data.materials.append(m)
-    for p in o.data.polygons:p.use_smooth=len(p.vertices)<5
-    return o
+def cyl(c,r,h,m,rot=(0,0,0),n=40):
+    v=[(r*math.cos(2*math.pi*k/n),r*math.sin(2*math.pi*k/n),z) for z in(-h/2,h/2) for k in range(n)]
+    fs=[(k,(k+1)%n,n+(k+1)%n,n+k) for k in range(n)]+[tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]
+    return put(v,fs,c,rot,m,True)
 L=34
 # 바닥: 구멍 뚫린 판 (무늬는 재질로)
 fl=box((0,L/2,-.05),(9,L+8,.1),FLOOR);nt=FLOOR.node_tree;n=nt.nodes;tc=n.new('ShaderNodeTexCoord');br=n.new('ShaderNodeTexBrick')
@@ -74,6 +81,7 @@ def machine(side,y0,d,h,i,opened=False):
     # 창과 화면
     yc=y0+.1+pw*.5;box((f-side*.02,yc,1.68),(.02,pw*.62,.5),DARK,.02)
     ys=y0+d-pw*.5-.1;box((f-side*.09,ys,1.62),(.05,.46,.34),DARK,.015,(0,0,side*.18));box((f-side*.12,ys-.004,1.62),(.012,.4,.28),SCR,0,(0,0,side*.18))
+    for q in range(6):box((f-side*.13,ys-.03-.02*(q%3),1.72-q*.036),(.004,.3-.05*(q%3),.012),DARK,0,(0,0,side*.18))
     # 신호등 기둥
     cyl((fx+side*.12,y0+.22,h+.2),.022,.28,STEEL);cyl((fx+side*.12,y0+.22,h+.38),.04,.09,GREEN);cyl((fx+side*.12,y0+.22,h+.475),.04,.09,YEL);cyl((fx+side*.12,y0+.22,h+.57),.04,.09,GREY)
     for q in range(3):
@@ -130,12 +138,14 @@ box((0,L+1.5,2),(9,.1,4.4),WHITE);box((0,L+1.4,1.2),(1.8,.05,2.3),AMB)
 def area(loc,rot,sx,sy,c,p):
     l=bpy.data.lights.new('l','AREA');l.shape='RECTANGLE';l.size=sx;l.size_y=sy;l.color=c;l.energy=p;o=bpy.data.objects.new('l',l);o.location=loc;o.rotation_euler=rot;sc.collection.objects.link(o);o.visible_camera=False
 area((fx+.3,cy,2.38),(0,math.radians(20),0),1.0,2.2,(.72,.87,1),95)
-area((-.6,0,3.4),(math.radians(35),0,0),2.5,2,(1,.72,.32),60)
-w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(1,.6,.2,1);w.node_tree.nodes['Background'].inputs[1].default_value=.12
+area((-.6,0,3.4),(math.radians(35),0,0),2.5,2,(1,.6,.16),45)
+w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(1,.5,.1,1);w.node_tree.nodes['Background'].inputs[1].default_value=.12
 c=bpy.data.cameras.new('c');c.lens=25;c.sensor_width=36;co=bpy.data.objects.new('c',c);sc.collection.objects.link(co);sc.camera=co
-co.location=(-.95,-.6,1.62);t=Vector((.95,7,1.42));co.rotation_euler=(t-co.location).to_track_quat('-Z','Y').to_euler()
+CAM=os.environ.get('CAM','-1.35,1.1,1.6,1.25,6.4,1.36,24');q=[float(v) for v in CAM.split(',')];c.lens=q[6];co.location=q[:3];t=Vector(q[3:6]);co.rotation_euler=(t-co.location).to_track_quat('-Z','Y').to_euler()
 c.dof.use_dof=True;c.dof.focus_distance=(Vector((fx,cy,1.2))-co.location).length;c.dof.aperture_fstop=2.8
 r=sc.render;r.engine='CYCLES';r.resolution_x=W;r.resolution_y=H;sc.cycles.samples=S;sc.cycles.use_denoising=True;sc.cycles.max_bounces=7;sc.cycles.sample_clamp_indirect=6;r.threads_mode='FIXED';r.threads=3
 sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=float(sys.argv[5]) if len(sys.argv)>5 else 0
 r.image_settings.file_format='JPEG';r.image_settings.quality=88;r.filepath=out
+print('장면',round(time.time()-T0,1),'초, 물체',len(sc.objects),flush=True)
 bpy.ops.render.render(write_still=True)
+print('끝',round(time.time()-T0,1),'초')
