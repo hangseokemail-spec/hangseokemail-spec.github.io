@@ -7,7 +7,6 @@
 날마다의 세 점수와 시기는 evo/log에 쌓아, 가중치 후보들을 태어난 뒤의 날로만 채점하는 데 쓴다. 보유 내용은 다루지 않는다.
 """
 import argparse
-import concurrent.futures as cf
 import contextlib
 import datetime as dt
 import json
@@ -145,9 +144,7 @@ def build(o, cfg):
     w = blend.weights(gene, z)
     listed = {r['t']: r for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows']}
     subjects = [{'type': 'stock', 'ticker': t, 'name': r['n']} for t, r in listed.items()]
-    with cf.ThreadPoolExecutor(2) as ex:
-        jobs = {k: ex.submit(engines.run_many, k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}
-        got = {k: j.result() for k, j in jobs.items()}
+    got = {k: engines.run_many(k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}   # 서버 메모리가 작아 차례로 돌린다
     rows = [one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now) for s in subjects]
     ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]
     if len(ok) < o.least:
