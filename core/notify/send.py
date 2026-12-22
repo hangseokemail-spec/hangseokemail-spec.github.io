@@ -98,7 +98,7 @@ def main():
     sent = json.load(open(SENT, encoding='utf-8')) if os.path.exists(SENT) else {}
     for p in sorted(glob.glob(os.path.join(HERE, 'out', '*.md'))):
         k = os.path.basename(p)
-        if sent.get(k, {}).get('result') == 'ok':
+        if str(sent.get(k, {}).get('result') or '').startswith('ok'):   # 'ok (직접)'도 성공 — 같은 글을 세 번 보내던 것(12/22)
             continue
         if sent.get(k, {}).get('tries', 0) >= 3:
             continue
