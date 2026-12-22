@@ -103,10 +103,25 @@ def _universe_spx():
 
 def _universe_ndx():
     try:
-        d = json.loads(get('https://api.nasdaq.com/api/quote/list-type/nasdaq100', kind='nasdaq'))
-        return [r['symbol'].replace('.', '-') for r in d['data']['data']['rows']]
+        d = json.loads(get('https://api.nasdaq.com/api/quote/list-type/nasdaq100', tries=2, timeout=20, kind='nasdaq'))
+        v = [r['symbol'].replace('.', '-') for r in d['data']['data']['rows']]
+        if len(v) >= 90:
+            return v
+    except Exception:  # noqa: BLE001
+        pass
+    # 서버에서는 nasdaq.com이 시간 초과(12/22 확인) → stockanalysis 목록 표
+    try:
+        html = get('https://stockanalysis.com/list/nasdaq-100-stocks/', headers={'User-Agent': 'seoks-pool (https://seoks.app)'},
+                   tries=2, kind='stockanalysis').decode('utf-8', 'replace')
+        return _table_syms(html)
     except Exception:  # noqa: BLE001
         return []
+
+
+def _table_syms(html):
+    body = re.search(r'<tbody.*?</tbody>', html, re.S)
+    v = list(dict.fromkeys(x.upper().replace('.', '-') for x in re.findall(r'href="/stocks/([a-z0-9.\-]+)/"', body.group(0) if body else '')))
+    return v if 90 <= len(v) <= 110 else []
 
 
 def _bars(syms, since):
@@ -189,7 +204,7 @@ def save_members(hub, spx, ndx, spx_asof):
         out.update(sp500=sorted(spx), sp500_asof=spx_asof or today)
     if not (out.get('ndx100') or out.get('sp500')):
         return
-    out['asof'] = max(v for v in (out.get('ndx100_asof'), out.get('sp500_asof')) if v)
+    out['asof'] = min(v for v in (out.get('ndx100_asof'), out.get('sp500_asof')) if v)   # 둘 중 오래된 날(새것처럼 보이지 않게)
     jsave(path, out)
 
 
