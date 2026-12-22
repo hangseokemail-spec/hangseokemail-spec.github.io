@@ -12,7 +12,9 @@ const C = {ink: '#14232e', mute: '#5b6b75', up: '#c62f2f', dn: '#2456c8', rule: 
 const n0 = v => Math.round(v).toLocaleString('en-US'), sg = (v, d = 1) => pct(v, d);
 
 /* ---------- 그림 도우미(실적·ETF도 같이 씀) ---------- */
-const T = (x, y, t, o = {}) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${o.s || 14}" font-weight="${o.w || 600}" fill="${o.f || C.ink}" text-anchor="${o.a || 'start'}"${o.h ? ` stroke="${o.h === 1 ? '#fff' : o.h}" stroke-width="5" paint-order="stroke" stroke-linejoin="round"` : ''}>${esc(t)}</text>`;
+// 흰 테두리(o.h)는 같은 글을 한 번 더 깔아서 만든다 — paint-order는 아이패드 사파리에서 글자 획을 지우는 일이 있었다(12/22 석스님)
+const T = (x, y, t, o = {}) => { const a = `x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${o.s || 14}" font-weight="${o.w || 600}" text-anchor="${o.a || 'start'}"`, hc = o.h === 1 ? '#fff' : o.h;
+  return (o.h ? `<text ${a} fill="${hc}" stroke="${hc}" stroke-width="5" stroke-linejoin="round" aria-hidden="true">${esc(t)}</text>` : '') + `<text ${a} fill="${o.f || C.ink}">${esc(t)}</text>`; };
 const L = (x1, y1, x2, y2, c = C.ink, w = 1.5, x = '') => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${w}" ${x}/>`;
 // 칸 크기가 정해지는 순간마다 다시 그린다 — 처음 열 때도, 글꼴이 늦게 와도 빈 그림이 남지 않는다
 const RO = new ResizeObserver(es => es.forEach(x => { const f = x.target.__draw; if (f) f(); }));
@@ -233,7 +235,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
           return `<tr><th><a href="/${v ? 'pb' : 'ta'}/#${encodeURIComponent(r.t)}">${esc(r.n)}</a> <small>${esc(sub)}</small></th>${r.risk ? '<td colspan="2" class="rk">차트가 꺾임</td>' : p === 0 ? '<td colspan="2" class="rk">차트는 아직 기다림</td>' : `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="num sl">${x.line > 0 ? usd(x.line) : '–'}</td>`}</tr>`; };
         box.innerHTML = `<div class="hd"><h2 data-textfit="off">석스 콜</h2><div role="group">${[['val', '값이 맞는'], ['trd', '추세를 탄']].map(([x, n]) => `<button type="button" data-k="${x}" aria-pressed="${x === k}">${n}</button>`).join('')}</div></div>
           ${L4.length ? `<table data-textfit="off"><thead><tr><th>${v ? `사세요 ${all.length}곳` : `고른 ${all.length}곳`}${one ? `, 새로 살 몫 ${one}` : ''}</th><th>${esc(sdate(q.asof))} 종가</th><th>파는 선</th></tr></thead><tbody>${L4.map(line).join('')}</tbody></table>` : `<p>${all ? '오늘은 여기에 드는 회사가 없습니다.' : '추세 자료의 날짜가 아직 순위와 맞지 않습니다. 맞춰지면 보여 드립니다.'}</p>`}
-          <p class="ft" data-textfit="off">${q.cap ? `시총 ${q.cap}위 안에서 ` : ''}${v ? '골랐습니다. 100점 만점이고, 더 오른다는 증거는 아직 없습니다.' : '흐름만 보고 골라 값은 비쌀 수 있습니다. 최근 5년 성적은 확인 전입니다.'} <a href="/${v ? 'pb' : 'ta'}/">순위 모두 보기</a></p>`;
+          <p class="ft" data-textfit="off">${v ? `${q.cap ? `시총 ${q.cap}위 안 ` : ''}'사세요' 회사를 종합 점수(100점 만점) 높은 순으로 놓았습니다.` : `${q.cap ? `시총 ${q.cap}위 안에서 ` : ''}추세 규칙 10개에 많이 맞은 순서입니다. 값은 비쌀 수 있습니다.`} <a href="/${v ? 'pb' : 'ta'}/">순위 모두 보기</a></p>`;
         box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => draw(b.dataset.k, 1).catch(fail)); if (focus) box.querySelector(`[data-k="${k}"]`).focus({preventScroll: true}); };
       return draw('val'); }).catch(fail); }
   const side = el.querySelector('.nf-side'), main = el.querySelector('.nf-ch');
@@ -242,8 +244,15 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
       ${q.ex ? `<dl class="ex" data-textfit="off">${q.ex.map(([a, b]) => `<div><dt>${a}</dt><dd>${fillNums(b, N)}</dd></div>`).join('')}</dl>` : ''}
       ${od ? `<div class="od" data-textfit="off">${od.rows.map(([n, p]) => `<div${p === Math.max(...od.rows.map(x => x[1])) ? ' class="t"' : ''}><span>${esc(n)}</span><i><b style="width:${(p * 100).toFixed(0)}%"></b></i><em class="num">${p > 0 && p < .01 ? '1% 미만' : Math.round(p * 100) + '%'}</em></div>`).join('')}</div><p class="ft">예측 시장(칼시, 폴리마켓)의 값${od.rows.length > 3 ? '' : ' 평균'}</p>` : ''}
       ${q.br.length ? `<div class="br">${q.br.map(b => `<div><b>${fillNums(b.if, N)}</b><p>${fillNums(b.then, N)}</p></div>`).join('')}</div>` : ''}`; };
-  const paint = ask(() => { if (el.classList.contains('on')) { if (innerWidth >= 1100) { fit(side, 18); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
-  const go = i => { pick = i; el.querySelectorAll('.nf-ev button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); side.innerHTML = sideHtml(EV[i]); glue(side); if (typeof mvBind === 'function') mvBind(side, N, e.asof); if (main) { plot(main, mainChart(px, G, EV, i)); } paint(); };
+  const fill = i => { side.innerHTML = sideHtml(EV[i]); glue(side); if (typeof mvBind === 'function') mvBind(side, N, e.asof); };
+  // 12/22 석스님: 날짜를 눌러도 글씨 크기가 같게 — 일정 다섯을 모두 칸에 넣어 보고, 가장 긴 것이 들어가는 크기 하나로 모두 쓴다
+  let sz = {k: '', f: 18};
+  const sideSize = () => { const k = side.clientWidth + 'x' + side.clientHeight; if (k === sz.k) return sz.f; let f = 18;
+    // 덜 급한 풀이(.opt)는 숨긴 채로 잰다 — 풀이는 들어갈 때만 보이고, 글씨 크기는 본문(제목·갈림)으로 정한다
+    if (EV.length > 1) { for (let i = 0; i < EV.length && f > 14; i++) { fill(i); side.querySelectorAll('.opt').forEach(x => x.hidden = true); while (f > 14) { side.style.setProperty('--fs', f + 'px'); if (side.scrollHeight <= side.clientHeight + 1) break; f -= .5; } } fill(pick); }
+    sz = {k, f}; return f; };
+  const paint = ask(() => { if (el.classList.contains('on')) { if (innerWidth >= 1100) { const f = sideSize(); fit(side, f, f); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
+  const go = i => { pick = i; el.querySelectorAll('.nf-ev button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); fill(i); if (main) { plot(main, mainChart(px, G, EV, i)); } paint(); };
   go(pick); if (mv) plot(el.querySelector('.nf-bar'), bars(mv.rows, {name: 118}));
   el.querySelector('.nf-main').addEventListener('click', ev => { const b = ev.target.closest('[data-e]'); if (b) go(+b.dataset.e); });
   if (ST) ST.ros.forEach(x => x.disconnect()); ST = {ro: new ResizeObserver(paint)}; ST.ros = [ST.ro]; ST.ro.observe(side); ST.ro.observe(el.querySelector('.nf-key'));

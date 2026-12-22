@@ -27,7 +27,7 @@
 .nf-side p{margin:0}.nf-side .wh{font-size:15px;font-weight:700;color:var(--brass)}.nf-side h2{margin:-8px 0 0;font-size:calc(var(--fs) + 7px);line-height:1.3;font-weight:820}
 .nf-side .ld{color:var(--ink2)}.nf-side .ft{font-size:14px;color:var(--mute);margin-top:-4px}
 .nf-side .od{display:grid;gap:7px}.nf-side .od div{display:grid;grid-template-columns:78px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:15px;line-height:1.3}.nf-side .od i{height:16px;background:#eaeff1;border-radius:3px;overflow:hidden}.nf-side .od i b{display:block;height:100%;background:#8a9aa3}.nf-side .od em{font-style:normal;text-align:right;font-weight:700;white-space:nowrap}.nf-side .od .t{font-weight:800}.nf-side .od .t i b{background:var(--ink)}
-.nf-side .br{display:grid;gap:10px;margin-top:auto}.nf-side .br>div{background:#f1f5f6;border-radius:12px;padding:12px 15px}.nf-side .br b{font-weight:800}.nf-side .br>div>b{display:block;line-height:1.5;margin-bottom:3px}
+.nf-side .br{display:grid;gap:10px}.nf-side .br>div{background:#f1f5f6;border-radius:12px;padding:12px 15px}.nf-side .br b{font-weight:800}.nf-side .br>div>b{display:block;line-height:1.5;margin-bottom:3px}
 .nf-c{background:var(--card);border-radius:16px;padding:14px 18px 14px;display:flex;flex-direction:column;min-width:0;min-height:0}.nf-c h2{margin:0 0 8px;font-size:19px;line-height:1.35;font-weight:800;text-align:left!important}
 .nf-bar{min-height:176px}
 .nf-key ol{--fs:16px;list-style:none;margin:0;padding:0;display:grid;gap:9px;flex:1 1 auto;min-height:0;align-content:start;font-size:var(--fs);line-height:1.55}.nf-key li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;margin:0}.nf-key li>i{font-style:normal;font-weight:820;font-size:24px;line-height:1.05;color:var(--brass);font-variant-numeric:tabular-nums}.nf-key p{margin:0}.nf-key p>b{font-weight:780}.nf-key p>span{color:var(--ink2)}.nf-key .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-3px 0 10px}.nf-key .hd h2{margin:0}
@@ -211,3 +211,6 @@
 .term>br.tf-br:first-child{display:none}
 /* 폰의 총평 창: 총평이 먼저, 내일 갈림길은 그 아래 */
 @media (max-width:1099px){.nf-ov:not(.nf-cal) .bx{display:flex;flex-direction:column;gap:0}.nf-ov:not(.nf-cal) .bx>*{flex:none}.nf-ov:not(.nf-cal) .x{float:none;align-self:flex-end;margin-bottom:-44px}.nf-ov:not(.nf-cal) .fk{order:2;border-top:2px solid var(--ink);padding-top:12px}}
+/* 12/22 석스님: 실적 탭 기업명 옆 티커 */
+.ne .tk{font-size:.78em;font-weight:600;color:var(--mute);letter-spacing:0;margin-left:2px;font-variant-numeric:normal}.ne-p [aria-pressed=true] .tk{color:#c9d3d8}.ne-c h3 .tk{font-size:.62em;margin-left:6px}
+.ne-p button .tk{display:block;margin:1px 0 0;font-size:11px;line-height:1.1;letter-spacing:0}.ne-p button{line-height:1.15;padding-top:4px;padding-bottom:4px}
