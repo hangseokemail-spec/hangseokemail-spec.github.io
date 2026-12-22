@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T04:19:00+09:00",
+ "updated": "2026-12-23T06:55:07+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261222-0945-b-결과-오퍼스5.6-가.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T09:46:48+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvbq3uAjaoxdnuCRK3"
-  },
   "core/signal/hq/inbox/20261222-0954-ta-타점-등록과-매일갱신.md": {
    "app": "hq",
    "status": "fired",
@@ -483,6 +477,11 @@
    "status": "fired",
    "at": "2026-12-23T04:19:00+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8sBrYBcCaWuCjnVbZ"
+  },
+  "core/signal/a-takeover/inbox/20261223-0650-디자인PPT-깊은연구-시작.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-23T06:55:07+09:00"
   }
  }
 }
