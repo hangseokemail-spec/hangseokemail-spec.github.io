@@ -19,7 +19,7 @@
 import argparse, contextlib, csv, datetime as dt, json, math, os, sys
 from statistics import NormalDist
 
-VERSION = '2.1'
+VERSION = '2.2'
 DROP, REC, ARM, DISARM = 0.10, 0.20, 0.05, 0.025
 STORM = 3                         # 하락 국면에서 경보가 이만큼 켜지면 줄일 때
 CALL_LO, CALL_HI = 0.35, 0.65     # 이 밖에서만 이름을 붙인다
@@ -540,7 +540,9 @@ def compute(a):
         raise ValueError(bad)
     dates, px = [r[0] for r in spx], [r[1] for r in spx]
     now = dt.datetime.fromisoformat(a.asof + 'T07:00:00+09:00') + dt.timedelta(days=1) if a.asof else None
-    return build(dates, px, data, src, now)
+    out = build(dates, px, data, src, now)
+    out['_px'] = (px,)
+    return out
 
 
 def main():
@@ -565,6 +567,11 @@ def main():
     old = [v for v in T['vintages'] if v['made'] <= out['asof']]      # 과거로 돌려 볼 때는 그때까지 쌓인 성적표만
     if old:
         rank(out, old[-1])
+    try:                                       # 겨루기는 곁들임이다. 틀어져도 판정은 나간다
+        import arena
+        out['rivals'] = arena.today(*out.pop('_px'))
+    except Exception as e:
+        out['rivals'] = None; print(f'겨루기 건너뜀: {type(e).__name__} {e}', file=sys.stderr)
     if a.cmd == 'signal':
         if not old:
             r = dict(schema='pb.signal/1', engine='macro', engine_version=VERSION, status='unsupported', subject=dict(type='market', ticker='^GSPC', name='미국 주식시장(S&P 500)'),

@@ -8134,6 +8134,34 @@
    "where": "server",
    "need_1201": "아니오",
    "nice": 15,
+   "name": "regime-arena",
+   "where_why": "키 없음·표준 라이브러리 · 공동 시세 함수로 26개 나라 지수를 읽음",
+   "mem_mb": 120,
+   "mem_src": "12/22 한 나라씩 읽고 종가만 남김. 클라우드에서 잰 최고 38MB",
+   "timeout_min": 5,
+   "cron": [
+    "35 10 * * 6"
+   ],
+   "late_ok_min": 1440,
+   "late_why": "주 1회 채점이라 하루 안에만 돌면 됨",
+   "cmd": [
+    "python3 core/regime/arena.py run --hub . --out regime"
+   ],
+   "commit": {
+    "paths": [
+     "regime/arena.json"
+    ],
+    "message": "국면 규칙 겨루기 채점 {kst_date}(서버)",
+    "theirs": true
+   },
+   "note": "국면 규칙 겨루기(core/regime/evo/README.md, 화면 /regime/#evo). 새로 끝난 반등만 채점. 15개 나라보다 적게 읽히면 앞 결과를 그대로 두고 실패로 끝남"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
    "name": "macro-more-short",
    "where_why": "키 없음·표준 라이브러리",
    "mem_mb": 60,
