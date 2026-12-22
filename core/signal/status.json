@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T09:20:19+09:00",
+ "updated": "2026-12-22T09:24:15+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261221-2340-금융순환-저녁칸놓침-flow.md": {
-   "app": "a-takeover",
-   "status": "next-regular",
-   "at": "2026-12-21T23:43:53+09:00"
-  },
-  "core/signal/hq/inbox/20261222-0007-api-결과.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-22T00:11:59+09:00"
-  },
   "core/signal/hq/inbox/20261222-0007-wealth-모아보기-판단요청.md": {
    "app": "hq",
    "status": "next-regular",
@@ -384,27 +374,6 @@
    "at": "2026-12-22T09:19:05+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7CWtKiCmh1KTUwuBo"
   },
-  "core/b/inbox/20261222-0917-오퍼스5.6-마-스킬지침.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-22T09:19:05+09:00",
-   "not_before": "2026-12-22T09:21:05+09:00",
-   "note": "2분 간격"
-  },
-  "core/b/inbox/20261222-0918-오퍼스5.6-다-금융앱.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-22T09:19:05+09:00",
-   "not_before": "2026-12-22T09:21:05+09:00",
-   "note": "2분 간격"
-  },
-  "core/b/inbox/20261222-0919-오퍼스5.6-라-그밖앱.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-22T09:19:05+09:00",
-   "not_before": "2026-12-22T09:21:05+09:00",
-   "note": "2분 간격"
-  },
   "core/signal/hq/inbox/20261222-0918-api-결과.md": {
    "app": "hq",
    "status": "next-regular",
@@ -425,6 +394,35 @@
    "app": "a-takeover",
    "status": "next-regular",
    "at": "2026-12-22T09:20:19+09:00"
+  },
+  "core/b/inbox/20261222-0921-수신기판정-0607.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-22T09:21:24+09:00",
+   "note": "A 일감 — 「계정 A 업무 이어받기」로 넘김"
+  },
+  "core/b/inbox/20261222-0917-오퍼스5.6-마-스킬지침.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-22T09:24:15+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261222-0918-오퍼스5.6-다-금융앱.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-22T09:24:15+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261222-0919-오퍼스5.6-라-그밖앱.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-22T09:24:15+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8hQjE2NXnhhKvs7L2"
+  },
+  "core/signal/a-takeover/inbox/20261222-0921-수신기판정-0607.md": {
+   "app": "a-takeover",
+   "status": "next-regular",
+   "at": "2026-12-22T09:24:15+09:00"
   }
  }
 }
