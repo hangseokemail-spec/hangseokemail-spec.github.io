@@ -179,15 +179,17 @@ def signal_of(n, tone, node):
             'signal': m[state], 'num': {'label': label, 'value': val}, 'label': label, 'tight': tight, 'score': s}
 
 
-def verdict_of(n, tone, warns, changed):
+def verdict_of(n, tone, warns, changed, guide=None):
     """판정(코드 규칙 — DESIGN 판정 규칙). line은 근거 신호를 사람 말로 이어 붙임(숫자 포함), note는 Gemini 한 줄 정리."""
     good, bad = [], []
     ry, rp = n.get('rev_yoy'), n.get('rev_yoy_prev')
     gd = guide_dir_of(n, tone)
+    said = (gd in ('raise', 'lower') and not n.get('guide_dir')
+            and not any(g.get('vs_prev') == {'raise': '올림', 'lower': '내림'}[gd] for g in guide or []))   # 숫자 대조 없이 모델이 붙인 말투 딱지에서만 온 방향(12/22 — 근거 줄 없이 '전망을 내림'으로 단정하던 것). 점수·why는 그대로
     if gd == 'raise':
-        good.append(('전망 올림', '전망을 올림'))
+        good.append(('전망 올림', '말투는 전망 올림 쪽(숫자 대조 없음)' if said else '전망을 올림'))
     if gd == 'lower':
-        bad.append(('전망 내림', '전망을 내림'))
+        bad.append(('전망 내림', '말투는 전망 내림 쪽(숫자 대조 없음)' if said else '전망을 내림'))
     if ry is not None and rp is not None:
         if ry - rp > 2:
             good.append((f'성장 빨라짐({fmt_pct(rp)}→{fmt_pct(ry)})', f'매출 성장 {fmt_pct(rp)}→{fmt_pct(ry)}로 빨라짐'))
@@ -215,7 +217,7 @@ def verdict_of(n, tone, warns, changed):
         line = f'매출 {fmt_pct(ry)} · ' + line
     say = (tone or {}).get('say') or ''
     # 경영진 말투(say)를 판정 문장 뒤에 붙이던 것은 뺀다 — 회사 홍보 문장이 판정처럼 읽힘(12/12 B 감사 '말투 섞임' 11곳)
-    return {'tag': tag, 'label': label, 'line': line, 'why': [x[0] for x in good + bad], 'note': (tone or {}).get('note')}
+    return {'tag': tag, 'label': label, 'line': line, 'why': [x[0] for x in good + bad], 'note': (tone or {}).get('note'), **({'guide_src': 'tone'} if said else {})}
 
 
 def reaction_view(rx, session, session_src, read):
@@ -552,7 +554,7 @@ def judge_one(tk, co, advanced=None, tenq_cards=None):
     if tone is None:
         return None
     warns = warnings_from(n)
-    v = verdict_of(n, tone, warns, co.get('changed'))
+    v = verdict_of(n, tone, warns, co.get('changed'), co.get('guide'))
     if code:
         v['note'] = (co.get('verdict') or {}).get('note')
     if co.get('api_card'):
@@ -770,7 +772,7 @@ def main():
                    for x in (c.get('changed') or [])][:4]
         if not changed:
             changed = [{'kind': 'new', 'text': x.get('text'), 'quote': x.get('quote'), 'loc': x.get('loc')} for x in (c.get('claims') or [])[:3]]
-        v = verdict_of(n, tone, warns, changed)
+        v = verdict_of(n, tone, warns, changed, c.get('guide'))
         ses, ses_src = session_of(H, L, tk, c['call_date']) if c.get('call_date') else (None, None)
         rx = reaction(H, tk, c['call_date'], spy, ses) if c.get('call_date') else None
         rr = reaction_view(rx, ses, ses_src, reaction_read(v['tag'], (rx or {}).get('d1')))
