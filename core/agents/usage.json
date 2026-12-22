@@ -47,7 +47,7 @@
    "until": "2099-12-31",
    "channel": "core/agents/tasks/req/<id>.json (to: gpt)",
    "keeps": "C와 같은 몫 — agy 제미나이 주간 12% 아래면 깊은 조사·유튜브 아닌 일감은 GPT 먼저(run.py, 12/12)",
-   "goal": "주간 70%↑ 쓰기(COMPUTE_NOTICE 목표 — 구독은 이미 낸 돈)"
+   "goal": "주간 70%↑ 쓰기(COMPUTE_NOTICE 목표 — 구독은 이미 낸 돈). 12/22 석스님이 요금제를 올려 사용량이 대폭 늘음 — 아스트라를 횟수로 아끼지 않음"
   },
   "API": {
    "name": "서버 Claude API(울트라 두 계정 크레딧)",
