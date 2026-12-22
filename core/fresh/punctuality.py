@@ -70,7 +70,10 @@ def due_of(app, date):
 def deploys():
     """deploy-site 성공 실행 [(시작, 끝)] — 서버 그날 기록(있으면) + 허브 runner_log."""
     out = set()
-    files = [os.path.join(HERE, "..", "ops", "runner_log.jsonl")]
+    ops = os.path.join(HERE, "..", "ops")
+    old = os.path.join(ops, "runner_log")   # 9일 넘은 기록은 달 파일로(12/22) — 지난달 것까지만
+    files = [os.path.join(old, f) for f in sorted(os.listdir(old))[-2:] if f.endswith(".jsonl")] if os.path.isdir(old) else []
+    files.append(os.path.join(ops, "runner_log.jsonl"))
     rr = os.environ.get("RUNNER_ROOT")
     if rr:
         d = os.path.join(rr, "state", "log")
