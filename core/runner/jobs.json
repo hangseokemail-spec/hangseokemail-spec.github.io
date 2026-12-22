@@ -1205,6 +1205,8 @@
     "python stock/tools/fetch_data.py --workers 4 $FULL",
     "python stock/tools/fetch_fund.py --us-only"
    ],
+   "home_first": true,
+   "home_note": "12/22 석스님 PC가 켜져 있으면 집에서 먼저 — 비밀값 없음, 국내 ETF 공동 풀이 없으면 네이버 목록으로 받음(통합 전략팀)",
    "timeout_min": 30,
    "commit": {
     "paths": [

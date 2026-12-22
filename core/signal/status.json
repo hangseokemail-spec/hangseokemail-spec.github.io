@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T10:32:04+09:00",
+ "updated": "2026-12-22T10:48:57+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261220-2353-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T00:05:13+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5nWUaaYb8qYwtBXKr"
-  },
   "core/b/inbox/20261221-0435-A한도-grok.md": {
    "app": "b",
    "status": "fired",
@@ -479,10 +473,15 @@
   },
   "core/signal/hq/inbox/20261222-1036-b-다2-아스트라-호출.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-22T10:32:04+09:00",
-   "not_before": "2026-12-22T10:33:34+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2026-12-22T10:36:27+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNv91W6uwFmC4rp5kRV"
+  },
+  "core/signal/hq/inbox/20261222-1052-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-22T10:48:57+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNtCoQ991ab1pbAiPs6"
   }
  }
 }

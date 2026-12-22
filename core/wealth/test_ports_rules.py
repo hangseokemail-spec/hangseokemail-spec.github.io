@@ -87,6 +87,43 @@ def t_p9_two():
     shutil.rmtree(hub); shutil.rmtree(L)
 
 
+def t_p4_v2():
+    """12/22 다2 — 금요일·휴장 전날 발표가 다음 거래일에. 공식(v1)은 그대로, v2는 그림자 파일에만."""
+    hub, L = tempfile.mkdtemp(), tempfile.mkdtemp()
+    os.makedirs(os.path.join(hub, 'core', 'data'))
+    json.dump({'us': {'closed': {'2026-12-25': 'x', '2026-11-26': 'x'}}}, open(os.path.join(hub, 'core', 'calendar.json'), 'w'))
+    json.dump({'cols': ['date', 'symbol'], 'rows': [['2026-12-10', 'THU'], ['2026-12-11', 'FRI'], ['2026-12-14', 'MON'], ['2026-12-24', 'EVE'], ['2026-12-11', 'FRI'], ['2026-11-25', 'WED'], ['2026-11-27', 'HALF']]},
+              open(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), 'w'))
+    T = {'THU', 'FRI', 'MON', 'EVE', 'WED', 'HALF'}
+    D = dt.date.fromisoformat
+    us = ['2026-11-25', '2026-11-27', '2026-11-30', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-14', '2026-12-15', '2026-12-24', '2026-12-28']
+    v2 = lambda d, u=us: [t for t, _ in PW.earnings_hits_v2(hub, T, D(d), u)]   # noqa: E731
+    ok(v2('2026-12-11') == ['THU'] and v2('2026-12-15') == ['MON'], '화~금은 옛 규칙과 같음')
+    ok(v2('2026-12-14') == ['FRI'] and PW.earnings_hits(hub, T, D('2026-12-14')) == [], '금요일 발표는 월요일에(중복 줄도 하나)')
+    ok(v2('2026-12-28') == ['EVE'], '성탄절+주말 앞 발표는 월요일에')
+    ok(v2('2026-11-27') == ['WED'] and v2('2026-11-30') == ['HALF'], '휴장 다음 반일장도 거래일')
+    ok(v2('2026-12-15', [d for d in us if d != '2026-12-14']) == ['MON'], 'SPY 봉이 하루 비어도 이미 처리한 금요일이 다시 안 걸림')
+    ok(PW.P4_RULE == 'v1', '한 달 평가 동안 공식은 옛 규칙(1/22에 바꿈)')
+    shutil.rmtree(hub); shutil.rmtree(L)
+    # run: 그림자는 한 번만, 공식 방아쇠엔 없음
+    hub, L = make(bad_eps=False, bad_trend=False)
+    last = max(PW.series(hub, 'SPY'))
+    k = (D(last) - dt.timedelta(days=D(last).weekday())).isoformat()   # 마지막 봉을 월요일로 자름
+    n = (D(k) - dt.date(2025, 1, 2)).days + 1
+    for t in ('SPY', 'QQQ', 'SGOV', 'AAA', 'BBB'):
+        px_file(hub, t, json.load(open(os.path.join(hub, 'stock', 'data', 'px', f'{t}.json')))['c'][:n])
+        p = os.path.join(hub, 'stock', 'data', 'px', f'{t}.json'); o = json.load(open(p))
+        days = [dt.date(2025, 1, 2) + dt.timedelta(days=i) for i in range(n)]; keep = [i for i, d in enumerate(days) if d.weekday() < 5]
+        json.dump({'d0': int(days[keep[0]].strftime('%Y%m%d')), 'dd': [(days[b] - days[a]).days for a, b in zip(keep, keep[1:])], 'c': [o['c'][i] for i in keep]}, open(p, 'w'))
+    json.dump({'cols': ['date', 'symbol'], 'rows': [[(D(k) - dt.timedelta(days=3)).isoformat(), 'BBB']]}, open(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), 'w'))
+    for _ in range(3):
+        PW.run(L, hub, dry=False)
+    f = os.path.join(L, 'wealth', 'ports', 'shadow', 'p4_v2.jsonl')
+    ok(os.path.exists(f) and len(open(f).readlines()) == 1, '그림자는 발표마다 한 줄')
+    ok('P4' not in json.dumps(req_of(L) or {}), '공식 방아쇠에는 안 들어감')
+    shutil.rmtree(hub); shutil.rmtree(L)
+
+
 def t_p9_one():
     hub, L = make(bad_eps=True, bad_trend=False)
     PW.run(L, hub, dry=False)
@@ -190,7 +227,7 @@ def t_nav_start():
 
 
 if __name__ == '__main__':
-    for f in (t_fill, t_p9_two, t_p9_one, t_p9_none, t_guide, t_rebal, t_council, t_nav_start):
+    for f in (t_fill, t_p9_two, t_p4_v2, t_p9_one, t_p9_none, t_guide, t_rebal, t_council, t_nav_start):
         f()
     print('실패', len(FAIL)) if FAIL else print('시험 모두 통과')
     sys.exit(1 if FAIL else 0)

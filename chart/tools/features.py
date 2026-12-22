@@ -67,9 +67,18 @@ ANGLES = ["추세", "모멘텀", "되돌림", "보조지표", "거래량", "변�
 TARGETS = ["ex5", "ex20", "ex60", "up20", "bottom20", "top20"]
 
 
-def load_px(px_dir, t):
+def load_px(px_dir, t, raw=False):
     p = os.path.join(px_dir, t.replace("^", "") + ".csv")
-    return load_csv(p) if os.path.exists(p) else None
+    return load_csv(p, raw) if os.path.exists(p) else None
+
+
+def line_scale(raw, date, rec):
+    """그날 적어 둔 가격선(손절·매수·매도)을 지금 원시 봉의 분할 기준으로 옮기는 배수 = 지금 원시 종가 ÷ 기록 종가.
+    2% 안이면 분할이 없던 것(반올림·늦은 정정)이라 1. 기준일 봉이나 기록 종가가 없으면 None(판정 보류). 배당은 선을 옮기지 않는다(12/22 다4)."""
+    d = pd.Timestamp(date)
+    if raw is None or not rec or d not in raw.index: return None
+    k = float(raw.close.loc[d]) / float(rec)
+    return 1.0 if abs(k - 1) <= 0.02 else k
 
 
 def distribution_days(d):

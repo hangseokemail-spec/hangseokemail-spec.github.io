@@ -77,12 +77,13 @@ def _closes(px_dir, tks):
     return out
 
 
-def _after(s, d0, px0=None):
-    """기준일 종가(px0, 없으면 그날 종가)에 샀다면 5·20·60거래일 뒤 수익률, 지금까지 수익률·지난 거래일 수."""
-    if s is None: return None
+def _after(s, d0):
+    """기준일 조정 종가에 샀다면 5·20·60거래일 뒤 수익률, 지금까지 수익률·지난 거래일 수. 기준일 봉이 없으면 None.
+    12/22 다4 — 적어 둔 기록 종가를 매수가로 쓰면 그 뒤 배당·분할로 다시 조정된 시세와 섞여 종목만 손해로 잡혔다(SPY는 조정끼리)."""
+    if s is None or pd.Timestamp(d0) not in s.index: return None
     s = s[s.index >= pd.Timestamp(d0)]
     if not len(s): return None
-    p0 = px0 or float(s.iloc[0])
+    p0 = float(s.iloc[0])
     o = {"n": len(s) - 1, "now": round((float(s.iloc[-1]) / p0 - 1) * 100, 2)}
     for h in HZ:
         o[f"r{h}"] = round((float(s.iloc[h]) / p0 - 1) * 100, 2) if len(s) > h else None
@@ -112,7 +113,9 @@ def real_perf(px_dir):
     files = sorted(glob.glob(os.path.join(DB, "20*.json")))
     snaps = {os.path.basename(f)[:10]: _j(f) for f in files}
     tks = {t for s in snaps.values() for t in s.get("picks_close", [])}
+    import features as F
     C = _closes(px_dir, tks)
+    R = {t: F.load_px(px_dir, t, raw=True) for t in tks}
     days = {}
     for d, s in snaps.items():
         pool = {z["t"]: z for z in s["pool"]}
@@ -120,7 +123,7 @@ def real_perf(px_dir):
         picks = []
         for t in s.get("picks_close", []):
             z = pool.get(t, {})
-            a = _after(C.get(t), d, z.get("close"))
+            a = _after(C.get(t), d)
             row = {"t": t, "n": z.get("n"), "v": z.get("v"), "p": z.get("p"), "px": z.get("close"), "b1": (z.get("buy") or [None])[0], "stop": z.get("stop"),
                    "sv": (z.get("sepa") or {}).get("sv")}
             if a:
@@ -129,8 +132,10 @@ def real_perf(px_dir):
                     row[f"r{h}"] = a[f"r{h}"]
                     row[f"x{h}"] = round(a[f"r{h}"] - spy[f"r{h}"], 2) if (a[f"r{h}"] is not None and spy and spy[f"r{h}"] is not None) else None
                 # 손절선을 종가로 깬 적이 있나
-                ss = C.get(t); ss = ss[ss.index > pd.Timestamp(d)] if ss is not None else None
-                row["stop_hit"] = bool(z.get("stop") is not None and ss is not None and len(ss) and float(ss.min()) <= z["stop"])
+                k = F.line_scale(R.get(t), d, z.get("close"))
+                if z.get("stop") is not None and k:   # 선은 분할만 옮기고 원시 종가와 견줌(grade.py·sayo.py와 같게 '<')
+                    ss = R[t].close; ss = ss[ss.index > pd.Timestamp(d)]
+                    row["stop_hit"] = bool(len(ss) and float(ss.min()) < z["stop"] * k)
             picks.append(row)
         tn = s.get("turn") or {}
         days[d] = {"n": len(picks), "picks": picks, "spy": spy, "mkt": (s.get("market") or {}).get("state"),

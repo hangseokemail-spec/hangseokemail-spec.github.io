@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""실적 판 2 시험(12/22 다5·다6) — python3 stock/tests/fund_scheme2_check.py. 가짜 SEC 자료만 쓴다."""
+import copy
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+import fetch_fund as F  # noqa: E402
+
+n = 0
+
+
+def ok(c, what):
+    global n
+    assert c, what
+    n += 1
+
+
+def fact(s, e, v, filed, form='10-Q'):
+    return {'start': s, 'end': e, 'val': v, 'filed': filed, 'form': form}
+
+
+Q = [('2024-01-01', '2024-03-31', '2024-05-01'), ('2024-04-01', '2024-06-30', '2024-08-01'), ('2024-07-01', '2024-09-30', '2024-11-01')]
+SP = [('2024-06-10', 10.0)]
+
+
+def facts(rev='Revenues', eps=(5.0, .6, .7), year_eps=2.6):
+    q = lambda vs, y: [fact(*Q[i], v) if False else fact(Q[i][0], Q[i][1], v, Q[i][2]) for i, v in enumerate(vs)] + [fact('2024-01-01', '2024-12-31', y, '2025-02-20', '10-K')]   # noqa: E731
+    return {'facts': {'us-gaap': {rev: {'units': {'USD': q((100, 110, 120), 460)}}, 'NetIncomeLoss': {'units': {'USD': q((50, 60, 70), 260)}},
+                                  'EarningsPerShareDiluted': {'units': {'USD/shares': q(eps, year_eps)}}}}}
+
+
+r = F.parse(facts(), SP)
+ok([x[5] for x in r] == [5.0, .6, .7, -3.7], '원 EPS 칸은 옛 규칙 그대로(4분기 −3.7)')
+ok([x[13] for x in r] == [.5, .6, .7, .8], '분할 맞춘 EPS: 분할 앞 공시만 10으로 나누고 4분기는 0.8')
+ok([len(x) for x in F.parse(facts())] == [13] * 4, '공식(판 1)은 칸 수 그대로')
+# 늦게 붙은 태그: 이듬해 보고서가 우선 태그로 비교치를 처음 냄
+f = facts()
+late = copy.deepcopy(f)
+late['facts']['us-gaap']['RevenueFromContractWithCustomerExcludingAssessedTax'] = {'units': {'USD': [fact(Q[0][0], Q[0][1], 999, '2025-05-01')]}}
+late['facts']['us-gaap']['OperatingIncomeLoss'] = {'units': {'USD': [fact(Q[0][0], Q[0][1], 40, '2025-05-01')]}}
+ok(F.parse(late)[0][1] == 20250501, '옛 규칙은 한 항목 때문에 1년 늦은 공시로 봄')
+a, b = F.parse(f, SP), F.parse(late, SP)
+ok(a == b, '판 2는 나중 태그가 붙어도 지난 분기의 값·공시일이 그대로')
+near = copy.deepcopy(f)
+near['facts']['us-gaap']['OperatingIncomeLoss'] = {'units': {'USD': [fact(Q[0][0], Q[0][1], 40, '2024-05-20')]}}
+x = F.parse(near, SP)[0]
+ok((x[1], x[3]) == (20240520, 40), '45일 안에 나온 항목은 쓰되 공시일은 가장 늦은 날(미리 보지 않음)')
+ok(F.true_splits([('a', 1.324), ('b', 1.5), ('c', .1), ('d', 1.021), ('e', 2.0), ('f', 1.237)]) == [('b', 1.5), ('c', .1), ('e', 2.0)], '분사 보정 배수는 뺌')
+ok(F.split_adj([('2024-06-10', 10.0), ('2025-01-02', 2.0)])(6, '2024-05-01') == .3 and F.split_adj(SP)(6, '2024-06-10') == 6, '두 번 분할 · 효력일 당일 공시는 이미 반영')
+# 분할이 이미 반영된 채 공시됐는데 또 나눈 값은 주식 수로 걸러짐
+rows = [[0, 0, 0, 0, 100, 1.0] + [None] * 7 + [v] for v in (1, 1, 1, .1, 1, 1, 1)]
+ok([y[13] for y in F.eps_check(rows)] == [1, 1, 1, None, 1, 1, 1], '주식 수가 어긋나면 비움')
+ok(all(len(y) == 14 for y in F.merge_first(F.parse(f, SP), F.parse(f, SP))), '옛 회사 기록을 이어도 칸 유지')
+print(f'실적 판 2 시험 {n}개 통과')

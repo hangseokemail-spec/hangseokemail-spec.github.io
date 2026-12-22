@@ -192,22 +192,44 @@ def analyst_diverge():
     return {'at': A.get('at'), 'top_more_bull': bull[:10], 'top_more_bear': bear[:10]}, sig
 
 
+SURPRISE_SIG = 'v1'   # 깊이 주제 신호. 한 달 평가 동안 v1, v2(|추정 EPS| 0.10달러 미만은 뺌)는 depth_topics_shadow에 나란히 — 1/22에 'v2'로(12/22 다12)
+EPS_MIN, REV_MIN = 0.10, 1e8
+
+
+def _named():
+    """실적 레이더 명부의 티커(표에 싣는 회사). 명부를 못 읽으면 빈 집합 → top100 칸만."""
+    U = load(P('core', 'radar', 'universe.json'), {}) or {}
+    return {str(r.get('ticker') or '').upper() for r in U.get('entries') or [] if isinstance(r, dict)} - {''}
+
+
 def surprise_week(sat):
+    """→ (표, 신호 v1, 신호 v2). 표 = 명부(레이더·TOP100) 회사만 원값 순 10 + 명부 밖 큰 회사 3(12/22 — 추정 EPS 0.02달러짜리 초소형주가 다 차지하던 것)."""
     E = load(P('core', 'data', 'earnings_season.json'), {}) or {}
     cols = E.get('cols') or []
     if not E.get('rows'):
-        return {'missing': '실적 판 없음(core/data/earnings_season.json)'}, {}
+        return {'missing': '실적 판 없음(core/data/earnings_season.json)'}, {}, {}
     days = set(week_days(sat))
-    out, sig = [], {}
+    named, big, outside, sig, sig2, n = _named(), [], [], {}, {}, 0
     for r in E['rows']:
         x = dict(zip(cols, r))
         if x.get('date') not in days or x.get('epsEstimate') in (None, 0) or x.get('epsActual') is None:
             continue
         s = (x['epsActual'] - x['epsEstimate']) / abs(x['epsEstimate']) * 100
-        out.append({'t': x['symbol'], 'date': x['date'], 'surprise': round(s, 1)})
+        n += 1
+        row = {'t': x['symbol'], 'date': x['date'], 'surprise': round(s, 1), 'disp': f'{s:+.1f}%' if abs(s) <= 300 else f"{'+' if s > 0 else '-'}300% 초과", '_s': abs(s)}
+        if x.get('top100') or str(x['symbol']).upper() in named:
+            big.append(row)
+        elif abs(x['epsEstimate']) >= EPS_MIN and (x.get('revenueEstimate') or 0) >= REV_MIN:
+            outside.append(row)
         sig[x['symbol']] = 1 if s > 5 else -1 if s < -5 else 0
-    out.sort(key=lambda z: -abs(z['surprise']))
-    return {'n': len(out), 'big': out[:10]}, sig
+        if abs(x['epsEstimate']) >= EPS_MIN:
+            sig2[x['symbol']] = sig[x['symbol']]
+    for z in (big, outside):
+        z.sort(key=lambda r: (-r['_s'], r['t']))
+        for r in z:
+            del r['_s']
+    return {'n': n, 'rule': '명부(실적 레이더·TOP100) 회사만, 명부 밖은 매출 추정 1억 달러·추정 EPS 0.10달러 이상 3곳. ±300%를 넘으면 disp로 적음',
+            'big': big[:10], 'outside': outside[:3]}, sig, sig2
 
 
 def index_events(sat):
@@ -376,13 +398,16 @@ def main(A):
     pool['lead_vs_est'], sigs['추정'] = lead_vs_est(sat)
     pool['etf_week'], sigs['ETF'] = etf_week(sat)
     pool['analyst_diverge'], sigs['애널리스트'] = analyst_diverge()
-    pool['surprise_week'], sigs['서프라이즈'] = surprise_week(sat)
+    pool['surprise_week'], s1, s2 = surprise_week(sat)
+    sigs['서프라이즈'] = s1 if SURPRISE_SIG == 'v1' else s2
     pool['index_events'] = index_events(sat)
     pool['global_tags'] = global_tags(ledger, sat)
     unseen = unseen_cards(ledger, sat, btext)
     pool['unseen_cards'] = {'missing': unseen['missing']} if 'missing' in unseen else {'n_cards': unseen['n_cards'], 'n_unseen': len(unseen['unseen'])}
     ahead, cover = earn_ahead(sat)
     pool['depth_topics'] = depth_topics(sigs, btext, ahead, cover)
+    other = depth_topics({**sigs, '서프라이즈': s2 if SURPRISE_SIG == 'v1' else s1}, btext, ahead, cover)
+    pool['depth_topics_shadow'] = {'sig': 'v2' if SURPRISE_SIG == 'v1' else 'v1', 'note': '비교 기록 — 주제 고르는 데 쓰지 않음', 'topics': other}
     pool['depth_rule'] = 'v2.1 배점 초안(코드) — v21 칸마다 pt·why, 합 v21_total 순. 편집장이 칸마다 까닭을 붙여 최종 점수·질문 유형을 정한다(RUN-weekly 깊이 주제 고르기)'
     pool['missing'] = [k for k, v in pool.items() if isinstance(v, dict) and 'missing' in v]
     out = arg(A, '--out') or P('core', 'seokonomy', 'week', f'{sat}-pool.json')

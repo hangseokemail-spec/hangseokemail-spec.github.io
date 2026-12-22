@@ -32,5 +32,6 @@
 | 2026-12-22 08:44 | core/wealth cond_check·trigger_watch | 풀림을 되짚을 때 지난 종가와 지금 추정·보유를 섞지 않음 — 회차마다 잰 날을 적고(rel_seen), 못 잰 날만 모름. 문은 닫은 채 |
 | 2026-12-22 08:46 | core/wealth cond_check·trigger_watch | 풀림의 추정·보유를 거래일마다 따로 적어(rel_log) 늦게 온 종가와 그날 값으로 맞춰 봄 — 하루 늦은 종가 때문에 계속 막히던 길 고침. 문은 닫은 채 |
 | 2026-12-22 09:02 | core/wealth cond_check·trigger_watch | 네온 8차 — 풀림 기록(rel_log)이 항목 순서·화면용 release와 상관없이 남고, 지표는 그 값의 날짜 칸에, 미국 오후 발표 날짜 바로잡음, 판단한 날까지 52주 고점을 잴 만큼 읽음. 문은 닫은 채 |
+| 2026-12-22 10:50 | core/brief/tools/brief_select.py | 저녁 소화의 이웃 블로그 카드를 넣고 뽑았을 때의 결과를 slate shadow.pm_blog에 비교 기록으로만 남김. 공식 선정·얼림·지표는 그대로(1/22에 `PM_BLOG_FROM`으로 켬) |
 
 남긴 것(1/13 안건 표로 — 「새 로직 한 달 평가 맡기」 스레드): B-04(scan_cards·scan_scout·comove 매일 강화 — 기억 강도가 바뀜), D-01·D-02·D-04, 고리 8개 '자료 없음'·L-mem-4·L-kr-4 자연어 대상(채점 불가).
