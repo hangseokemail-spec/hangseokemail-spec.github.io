@@ -7,7 +7,6 @@
 날마다의 세 점수와 시기는 evo/log에 쌓아, 가중치 후보들을 태어난 뒤의 날로만 채점하는 데 쓴다. 보유 내용은 다루지 않는다.
 """
 import argparse
-import concurrent.futures as cf
 import contextlib
 import datetime as dt
 import json
@@ -90,13 +89,8 @@ def scores(d, signals, w):
     return {**blend.place(w, s), 's': s}
 
 
-def one(t, name, macro, cfg, w, now):
-    subject = {'type': 'stock', 'ticker': t, 'name': name}
-    sig = {'macro': macro}
-    for k in ('fundamental', 'technical'):
-        s, _ = engines.run_one(k, cfg['engines'][k], subject, None, cfg['engine_timeout'], cfg['cwd'])
-        sig[k] = engines.held_back(k, subject, cfg, s)
-    row = {'t': t, 'n': name}
+def one(subject, sig, w, now):
+    row = {'t': subject['ticker'], 'n': subject['name']}
     for kind, side in (('entry', 'buy'), ('holder', 'sell')):
         d = policy.decide(sig, kind, now)
         c = council.fallback(subject, sig, d)
@@ -136,9 +130,9 @@ def build(o, cfg):
     z, pool = season(macro, o.csv), read(GENES)
     gene = next(g for g in pool['genes'] if g['id'] == pool['champion'])
     w = blend.weights(gene, z)
-    names = [(r['t'], r['n']) for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows']]
-    with cf.ThreadPoolExecutor(o.workers) as ex:
-        rows = list(ex.map(lambda x: one(*x, macro, cfg, w, now), names))
+    subjects = [{'type': 'stock', 'ticker': r['t'], 'name': r['n']} for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows']]
+    got = {k: engines.run_many(k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}
+    rows = [one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now) for s in subjects]
     ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]
     if len(ok) < o.least:
         raise ValueError(f'점수를 매긴 회사가 {len(ok)}곳뿐입니다. 앞의 점수판을 그대로 둡니다')
@@ -197,7 +191,6 @@ def main():
     ap.add_argument('--csv', help='시험용 지수 자료 폴더')
     ap.add_argument('--out', default=os.path.join(HUB, 'pb'))
     ap.add_argument('--log', default=os.path.join(HERE, 'evo', 'log'))
-    ap.add_argument('--workers', type=int, default=2)
     ap.add_argument('--loose', action='store_true', help='시험용: 펀더멘털 답이 공개 목록과 달라도 만든다')
     ap.add_argument('--least', type=int, default=80, help='점수를 매긴 회사가 이보다 적으면 앞의 것을 그대로 둔다')
     o = ap.parse_args()

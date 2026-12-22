@@ -25,10 +25,15 @@ def run_one(name, cmd, subject, asof=None, timeout=60, cwd=None):
         return None, f'{timeout}초 안에 답하지 않음'
     except OSError as e:
         return None, f'실행하지 못함: {e.strerror}'
+    return accept(name, subject, p.stdout, f'끝 코드 {p.returncode}: {p.stderr.strip()[-300:]}')
+
+
+def accept(name, subject, text, note=''):
+    """앱이 낸 글을 검사한다. → (결과 또는 None, 오류 글 또는 None)"""
     try:
-        s = json.loads(p.stdout)
+        s = json.loads(text)
     except ValueError:
-        return None, f'JSON이 아님(끝 코드 {p.returncode}): {p.stderr.strip()[-300:]}'
+        return None, f'JSON이 아님({note})'
     errs = contract.check(s)
     if errs:
         return None, '형식이 맞지 않음: ' + '; '.join(errs[:3])
@@ -37,6 +42,22 @@ def run_one(name, cmd, subject, asof=None, timeout=60, cwd=None):
     if name != 'macro' and s['subject'].get('ticker') != subject['ticker']:
         return None, f'다른 종목({s["subject"].get("ticker")})의 결과가 옴'
     return s, None
+
+
+def run_many(name, cmd, subjects, cwd, timeout=600, chunk=40):
+    """종목 여럿을 한 앱에 잇달아 묻는다(batch.py). 답은 run_one과 같고, 앱을 켜는 시간이 한 번만 든다. → {티커: 결과}
+    chunk: 앱이 읽은 자료가 메모리에 쌓이지 않게 이만큼마다 새로 켠다"""
+    out = {}
+    for i in range(0, len(subjects), chunk):
+        part = {s['ticker']: s for s in subjects[i:i + chunk]}
+        args = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'batch.py'), *[x for x in cmd if x != '{python}']]
+        p = subprocess.run(args, input='\n'.join(part), cwd=cwd, capture_output=True, text=True, timeout=timeout, env={**os.environ, 'HUB': os.path.abspath(cwd)})
+        for line in p.stdout.splitlines():
+            x = json.loads(line)
+            out[x['ticker']], err = accept(name, part[x['ticker']], x['out'])
+            if err:
+                print(f'{name} {x["ticker"]}: {err}', file=sys.stderr)
+    return out
 
 
 def held_back(name, subject, cfg, s):

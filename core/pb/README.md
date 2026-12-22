@@ -6,7 +6,7 @@
 |---|---|
 | `CONTRACT.md` `contract.py` `examples/` | 세 앱이 지킬 결과 형식과 검사기 |
 | `resolve.py` `aliases.json` | 질문에서 종목, 살까/팔까, 한 앱만 묻는지를 읽는다 |
-| `engines.py` | 세 앱을 동시에 돌린다 |
+| `engines.py` `batch.py` | 세 앱을 동시에 돌린다. 여러 종목은 앱을 한 번만 켜서 잇달아 묻는다 |
 | `policy.py` | 한마디를 정하는 규칙. 모델을 부르지 않는다 |
 | `council.py` | GPT, 제미나이, Claude가 규칙의 답을 검토하고 문장을 쓴다. 답을 바꾸지는 못한다 |
 | `render.py` | 텔레그램에 보이는 글 |
