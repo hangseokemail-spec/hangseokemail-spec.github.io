@@ -216,7 +216,8 @@ def gwangjang(w, a, s):
 
 def dojang(w, a, s):
     """정부 원문에서 날짜를 확인해 둔 leads.json. 새 문서 찾기는 기자가 아니라 마감 전의 검색 일감이 맡고, 확인한 것만 더한다."""
-    return {'정부 원문에서 확인한 결정': [{'날짜': x['d'], '일': x['name'], '원문의 내용': x['swap' if s else 'fact']} for x in E.jload(os.path.join(HERE, 'leads.json'))['rows'] if x['d'] >= a]}
+    fake = E.jload(os.environ['SEATS_FAKE'])['swap'] if s else {}      # 바꿔치기는 지어낸 글이라 공개 저장소에 두지 않는다
+    return {'정부 원문에서 확인한 결정': [{'날짜': x['d'], '일': x['name'], '원문의 내용': fake[x['id']] if s else x['fact']} for x in E.jload(os.path.join(HERE, 'leads.json'))['rows'] if x['d'] >= a]}
 
 
 def rows_of(x):
@@ -301,7 +302,7 @@ def main():
         # 날짜로 바꿔치기할 때는 1년 전 앞뒤 석 달 가운데 S&P 500이 200일선에서 가장 멀리 있던 날을 쓴다(눈으로 고르지 않으려고)
         x = w.px['^GSPC']; m = np.array([np.nan] * 200 + [abs(x[i] / np.mean(x[i - 199:i + 1]) - 1) for i in range(200, len(x))]); lo, hi = (np.datetime64(asof) - np.timedelta64(n, 'D') for n in (456, 274))
         far = str(w.d[int(np.nanargmax(np.where((w.d >= lo) & (w.d <= hi), m, np.nan)))]); sw = {'date': far, 'mirror': True, 'far': True}.get(v[5])
-        for k, z in (('', None), ('-swap', sw))[:2 if sw else 1]:
+        for k, z in (('', None), ('-swap', sw))[:2 if sw and (s != 'dojang' or os.environ.get('SEATS_FAKE')) else 1]:
             open(os.path.join(a.out, f'{s}{k}.md'), 'w', encoding='utf-8').write(paper(s, build(s, w, asof, z), [q for q in qs if s not in FEW or q['id'] in FEW[s]] + OWN.get(s, [])))
     print(asof, '바꿔치기한 날', far, len(qs), '물음', len(SEATS), '자리')
 
