@@ -439,7 +439,7 @@ def order_sheet(s, transition=False):
         L.append('계좌별 수량은 비공개 장부 쪽에서(규칙 밖 종목은 석스님 판단). 과거 시험 숫자는 보장 아님.')
         return '\n'.join(L)
     if not v['주문']:
-        return f"{head}\n[유지] 변경 없음 · {dd_text(v)}" + ('\n' + trip_line(v) if trip_line(v) else '')
+        return '\n'.join([head, f"[유지] 변경 없음 · {dd_text(v)}"] + [x for x in (trip_line(v), bil_line(v)) if x])
     L = [head]
     for o in v['주문']:
         if o['kind'] == '바꿈' and o['act'] == '덜기':

@@ -447,6 +447,16 @@ def c46_v2_table_uses_judged_universe():
     assert set(v['관리 대상']) == set(pv['core']['assets']) | set(pv['rotation']['universe']) | {'BIL'}
 
 
+@case
+def c47_v2_bil_line_on_hold_week():
+    v = J.judge('2026-12-18', px=FPX, cur_path=V2)['v2']
+    v['주문'] = []
+    assert P.order_sheet({'v2': v}).count('\n') == 1, '단기채가 없으면 [유지] 한 줄'
+    v['모델 몫']['규칙'] = {'XLP': 1 / 3, 'BIL': 2 / 3}
+    s = P.order_sheet({'v2': v})
+    assert '[유지]' in s and s.count('단기채 66.7%') == 1, s
+
+
 def main():
     bad = 0
     for f in CASES:
