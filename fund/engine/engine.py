@@ -93,14 +93,15 @@ def own(H):
 def quality(R, i, f):
     """판정에 쓰는 네 가지 확인. ok=True 통과, False 걸림, None 자료 없음."""
     raw = f['use'][:2]; T = lambda c, k=i: ttm(R, k, c); ch = []; odd = raw in (R[i].get('odd') or {}); hist = f['mhist']; ni, cfo, cap = T('ni'), T('cfo'), T('capex'); fcf = cfo - abs(cap) if cfo is not None and cap is not None else None
+    ye, mo = R[i]['end'].split('-')[:2]; q1 = f'최근 분기({ye}년 {int(mo)}월까지)'; q4 = '지난 4분기'
     mu, sd = f['mb'], st.pstdev(hist) if len(hist) >= 8 else 0
     a, b = T(f['use'], i - 4) if i >= 7 else None, T('rev', i - 4) if i >= 7 else None; now = f['m'] if f['norm'] or T(raw) is None else T(raw) / f['rev']; dm = now - a / b if a is not None and b else None
-    ch.append(dict(id='growth', name='매출이 줄고 있지 않은가', ok=f['y0'] > -.03, text=f"최근 분기 매출 전년 대비 {f['y0'] * 100:+.0f}%"))
-    ch.append(dict(id='peak', name='이익률이 자기 평균보다 지나치게 높지 않은가', ok=None if len(hist) < 8 else not (f['m'] > mu + 1.5 * sd and f['m'] > mu * 1.35 or len(hist) < 14 and f['m'] > 2 * max(mu, .01)), text=f"지금 {pc(f['m'], 1)}, 최근 5년 평균 {pc(mu, 1)}"))
-    ch.append(dict(id='margin', name='이익률이 무너지고 있지 않은가', ok=None if dm is None else dm > -max(.03, .2 * abs(f['m'])), text=None if dm is None else f'1년 전보다 {dm * 100:+.1f}%p'))
+    ch.append(dict(id='growth', name='매출이 줄고 있지 않은가', ok=f['y0'] > -.03, v=f['y0'], lim=-.03, text=f"{q1} 매출이 1년 전 같은 분기보다 {f['y0'] * 100:+.0f}%"))
+    ch.append(dict(id='peak', name='이익률이 자기 평균보다 지나치게 높지 않은가', ok=None if len(hist) < 8 else not (f['m'] > mu + 1.5 * sd and f['m'] > mu * 1.35 or len(hist) < 14 and f['m'] > 2 * max(mu, .01)), v=f['m'], lim=max(mu + 1.5 * sd, mu * 1.35) if len(hist) >= 14 else min(max(mu + 1.5 * sd, mu * 1.35), 2 * max(mu, .01)), text=f"{q4} {pc(f['m'], 1)}, 최근 5년 평균 {pc(mu, 1)}"))
+    ch.append(dict(id='margin', name='이익률이 무너지고 있지 않은가', ok=None if dm is None else dm > -max(.03, .2 * abs(f['m'])), v=dm, lim=-max(.03, .2 * abs(f['m'])), text=None if dm is None else f'{q4}를 1년 전 4분기와 견주면 {dm * 100:+.1f}%p'))
     if odd or f['norm']: ch.append(dict(id='oneoff', name='이익이 평소 모습인가', ok=False, text='한 번뿐인 것으로 보이는 큰 손익이 섞여 있어 평소 이익률로 바꿔 계산했습니다'))
-    ch.append(dict(id='cash', name='장부상 이익이 현금으로 들어오는가', ok=None if cfo is None or not ni or ni <= 0 else cfo > .7 * ni, text=None if cfo is None or not ni or ni <= 0 else f'순이익 1달러당 영업현금 {cfo / ni:.2f}달러'))
-    ch.append(dict(id='fcf', name='투자하고도 현금이 남는가', ok=None if fcf is None else fcf > 0, text=None if fcf is None else f'최근 4분기 잉여현금 {won(fcf)}'))
+    ch.append(dict(id='cash', name='장부상 이익이 현금으로 들어오는가', ok=None if cfo is None or not ni or ni <= 0 else cfo > .7 * ni, v=cfo / ni if cfo is not None and ni else None, lim=.7, text=None if cfo is None or not ni or ni <= 0 else f'{q4} 순이익 1달러당 영업현금 {cfo / ni:.2f}달러'))
+    ch.append(dict(id='fcf', name='투자하고도 현금이 남는가', ok=None if fcf is None else fcf > 0, v=fcf, lim=0, text=None if fcf is None else f'{q4} 잉여현금 {won(fcf)}'))
     return ch, dm, fcf
 
 
@@ -156,7 +157,7 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
     sh = shares(t, R); px_ = price or c[1]; mc = px_ * sh; cs = pool.cards(t, asof); G = guide.summary(R, cs, today); ne = pool.next_earn(t, today)
     ch, dm, fcf = quality(R, i, f); late = (D(today) - D(r['end'])).days > 135
     o |= dict(newfrom=next((x['end'] for x in R if not x.get('old')), None), oldq=sum(bool(x.get('old')) for x in R[max(0, i - 22):]), status='ok', price=px_, price_d=c[0], sh=sh, mc=mc, end=r['end'], filed=r['filed'], late=late, next=ne, use=f['use'], rev=f['rev'], y0=f['y0'], g_ttm=f['g'], m=f['m'], mb=f['mb'], dm=dm, fcf=fcf,
-              ni=ttm(R, i, 'ni'), checks=ch, own=own(H), hist=[[h['d'][:7], *(round(h[k], 2) if h[k] else None for k in ('pe', 'pb', 'ps'))] for h in H[-121:]], q=series(R, f)[-44:], said=said(t, cs),
+              ni=ttm(R, i, 'ni'), checks=ch, own=own(H), _H=H, hist=[[h['d'][:7], *(round(h[k], 2) if h[k] else None for k in ('pe', 'pb', 'ps'))] for h in H[-121:]], q=series(R, f)[-44:], said=said(t, cs),
               track=[dict(end=x['end'], gap=x['gap'], guide=x['guide'], actual=x['actual'], said=x['said']) for x in (G or {}).get('track', [])], kind='normal')
     q1, yb = R[i - 1]['rev'], yago(R, i, 'rev')
     if q1 and yb and r['rev'] < .72 * q1 and r['rev'] < .72 * yb: return o | dict(kind='split', status='partial', reason='최근 분기 매출이 갑자기 3분의 1 가까이 줄었습니다. 사업을 떼어 낸 것으로 보여, 새 모습의 네 분기가 쌓일 때까지 값을 재지 않습니다')
@@ -167,6 +168,7 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
     if t in pool.extra() and pr.get('mcap') and pr.get('asof'):   # 새로 넓힌 회사: 다른 원천의 시가총액과 크게 어긋나면 주식 수를 믿지 않는다
         k = pool.close(t, pr['asof'])
         if k and not .75 < pr['mcap'] * 1e6 / (sh * k[1]) < 1.33: return o | dict(kind='hold', status='partial', reason='시가총액이 다른 자료와 크게 어긋납니다. 합병이나 여러 종류의 주식 때문에 주식 수가 맞지 않는 것으로 보여 판정을 미룹니다')
+    if t in pool.extra() and o['ni'] and 0 < mc < 3 * o['ni']: return o | dict(kind='hold', status='partial', reason='시가총액이 한 해 순이익의 세 배도 안 되게 나옵니다. 주식 수 자료가 맞지 않는 것으로 보여 판정을 미룹니다')
     if t in BANK: return bank(o, R, i, mc, sh)
     if stop: return o
     cni, conv = model.core(R, i, f)
@@ -206,7 +208,10 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
     _, path, tv = model.dcf(**{k: p[k] for k in ('rev', 'gs', 'ms', 'conv', 'pay0')})
     o |= dict(p=p, pl=pl, ph=ph, dmr=dmr, er=e, er_own=model.own_return(path, min(p['pe'], 40), mc) if p.get('pe') else None, er_lo=elo, er_hi=ehi, core_pe=mc / cni, core_pe_med=p['pe'], buy_px=at(p, BUY), avoid_px=at(p, AVOID), rf_px=at(p, RF), buy_lo=at(pl, BUY), buy_hi=at(ph, BUY),
               g_need=model.implied(p, mc, BUY), g_need65=model.implied(p, mc, AVOID), path=path, tv=tv)
-    return o | decide(o)
+    def er(k=1, dg=0, dm=0):
+        s = lambda w: dict(w, gs=[x + dg for x in w['gs']], ms=[max(.001, x + dm) for x in w['ms']])
+        return model.expected(s(p), mc * k), model.expected(s(pl), mc * k)
+    return o | decide(o) | dict(_er=er)
 
 
 def decide(o):
@@ -228,8 +233,8 @@ def bank(o, R, i, mc, sh):
     now, avg = ro[-1], st.mean(ro[-20:]); roe = .6 * now + .4 * avg; sd = clip(st.pstdev(ro[-20:]) * .8, .01, .03); g = clip(o['g_ttm'] * .3 + .035, .02, .07); eq = R[i]['eq']
     f = lambda x, m: model.bank_irr(eq, x, min(g, x * .8), m, (.11 + .5 * (avg - .11) if avg > .11 else min(.11, max(avg, now) + .01)) + .6 * (x - roe)); e = f(roe, mc); at = lambda x, tgt: model.price_for(lambda m: f(x, m), tgt, mc) / sh
     o |= dict(kind='bank', roe=now, roe_avg=avg, roe_used=roe, bg=g, eq=eq, roes=[[R[i - len(ro) + 1 + k]['end'], round(x, 4)] for k, x in enumerate(ro)], er=e, er_lo=f(roe - sd, mc), er_hi=f(roe + sd, mc), buy_px=at(roe, BUY), avoid_px=at(roe, AVOID), rf_px=at(roe, RF), buy_lo=at(roe - sd, BUY), buy_hi=at(roe + sd, BUY))
-    o['checks'] = [c for c in o['checks'] if c['id'] == 'growth'] + [dict(id='margin', name='자기자본이익률이 무너지고 있지 않은가', ok=now > avg - .025, text=f'지금 {pc(now, 1)}, 최근 5년 평균 {pc(avg, 1)}')]
-    return o | decide(o)
+    o['checks'] = [c for c in o['checks'] if c['id'] == 'growth'] + [dict(id='margin', name='자기자본이익률이 무너지고 있지 않은가', ok=now > avg - .025, v=now, lim=avg - .025, text=f'지난 4분기 {pc(now, 1)}, 최근 5년 평균 {pc(avg, 1)}')]
+    return o | decide(o) | dict(_er=lambda k=1, dg=0, dm=0: (f(roe + dm, mc * k), f(roe - sd + dm, mc * k)))
 
 
 if __name__ == '__main__':

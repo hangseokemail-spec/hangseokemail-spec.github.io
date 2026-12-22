@@ -141,6 +141,29 @@ def t_sync_lost(tmp):
     ok(qty() == 6, f'옮기다 죽은 줄도 넣음 ({qty()})')
     B._append(ops, {'op': 'apply', 'account': 'a1', 'kind': 'delta', 'trades': [{'side': 'buy', 'ticker': 'AAA', 'qty': 'x'}]}); B.sync(L, D)
     ok(len(B._jsonl(ops + '.bad')) == 1 and os.path.exists(os.path.join(L, 'wealth', 'turn', 'alarm_book.json')), '못 넣은 작업은 남기고 경보')
+    # 읽기가 한 번 실패 — 지우지 않고 다음 회차에 그대로 넣음(작업 줄·옮긴 줄·일지 셋 다)
+    was, real = qty(), B.open if hasattr(B, 'open') else open
+    for what in ('.take-', '.applied'):
+        shutil.rmtree(remote); shutil.copytree(L, remote)
+        B._append(ops, buy(1))
+        if what == '.applied':
+            B.sync(L, D); fetch()                                  # 일지에만 남은 상태(올리기 실패)
+        def boom(p, *a, _w=what, **k):
+            if _w in str(p) and (a[0] if a else k.get('mode', 'r')).startswith('r'):
+                raise OSError('시험')
+            return real(p, *a, **k)
+        B.open = boom
+        try:
+            n = B.sync(L, D)[0]
+        finally:
+            B.open = real
+        ok(n == 0 and qty() == was, '못 읽은 회차는 쉼')
+        B.sync(L, D); was += 1
+        ok(qty() == was, f'다음 회차에 그대로 넣음 {what} ({qty()} / {was})')
+    with open(ops, 'a') as f_:
+        f_.write('{깨진 줄\n')
+    B._append(ops, buy(1)); B.sync(L, D)
+    ok(qty() == was + 1 and any('깨진 줄' in str(z.get('raw')) for z in B._jsonl(ops + '.bad')), '깨진 줄은 남기고 멀쩡한 줄은 넣음')
     jobs = {j['name']: j for j in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'runner', 'jobs.json'), encoding='utf-8'))['jobs']}
     want = {'wealth/db', 'wealth/qa', 'wealth/acks.jsonl', 'wealth/actions.jsonl', 'wealth/alerts.jsonl', 'wealth/turn/alarm_book.json'}
     ok(want <= set(jobs['wealth-book']['commit']['paths']), '장부가 쓰는 파일이 모두 올리는 경로에 있음')

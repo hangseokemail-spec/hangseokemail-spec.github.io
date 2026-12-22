@@ -91,8 +91,9 @@ export function stageOf(t, m) {
   const d = +m.dist_pct, r = reached(t.cond, m), fired = /발동/.test(t.state || '');
   if (fired && t.fired_say) return ['past', r && m.level ? Math.round(Math.abs((m.now / m.level - 1) * 100) * 10) / 10 : 0];
   if (r) {
-    const over = t.cond?.type === 'price_range' || !m.level ? 0 : Math.abs((m.now / m.level - 1) * 100);
+    const over = t.cond?.type === 'price_range' || !m.level ? 0 : Math.round(Math.abs((m.now / m.level - 1) * 100) * 1e9) / 1e9;
     const pp = +(t.past_pct || PAST_PCT) || PAST_PCT;
+    if (!fired) return ['near', Math.round(over * 10) / 10];
     return [over >= pp ? 'past' : 'hit', Math.round(over * 10) / 10];
   }
   if (fired) return ['back', Math.abs(d)];
@@ -103,10 +104,16 @@ const fmt = (v) => {
   const x = +v;
   return Math.abs(x) >= 1000 ? x.toLocaleString('en-US', { maximumFractionDigits: 0 }) : x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
+/* 선에는 닿았지만 아직 발동이 아님 = 약속한 조건이 남음 — '지금 할 일'이라고 하지 않음(서버 trigger_watch.touch_say와 같게, 12/22) */
+const touchSay = (t, m) => {
+  const left = (Array.isArray(t.checks) ? t.checks : []).filter((c) => c && c.ok !== true).map((c) => String(c.text || ''));
+  return `선에는 닿음(${fmt(m?.now)}) — 아직 할 일 아님.${left.length ? ` 남은 확인: ${left.slice(0, 3).join(' / ')}` : ''}`;
+};
 export function sayOf(t, m, st, d) {
   if (t.state === '확인 필요') return t.check_why || '선에 닿았지만 약속한 조건을 모두 확인하지 못함 — 아직 사고팔지 마세요';
   if (t.fired_say && /발동/.test(t.state || '')) return t.fired_say;   // '지나침' 말로 울린 것은 값이 되돌아와도 그 말 그대로(서버와 같게)
   if (st == null) [st, d] = stageOf(t, m);
+  if (!/발동/.test(t.state || '') && m?.kind === 'price' && m.now != null && reached(t.cond, m)) return touchSay(t, m);
   if (/발동/.test(t.state || '') && st === 'watch') { st = 'hit'; d = 0; }
   let tpl = (t.say && typeof t.say === 'object' && t.say[st]) || SAY_DEFAULT[st] || '';
   if (st === 'hit') tpl = SAY_DEFAULT.hit;   // 닿았을 때의 할 일은 action 하나(서버 say_of와 같게)

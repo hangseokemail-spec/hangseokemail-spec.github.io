@@ -1,0 +1,97 @@
+{
+ "ed": "2026-12-23",
+ "at": "2026-12-23T07:46+09:00",
+ "ref": "2026-12-23T08:30+09:00",
+ "lo": "2026-12-21T20:30+09:00",
+ "prev_lock": "2026-12-22",
+ "bad_pub": [],
+ "prev_lock_at": "2026-12-22T08:24+09:00",
+ "seen": 16,
+ "now": 24,
+ "new": [
+  {
+   "index": "S&P MidCap 400",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:962aae713db5"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "SS&C Technologies Joins the S&P MidCap 400 Index",
+    "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE84QmFIY3NjYndtTlZacEpVSll2a3lrdXNET0Q3azhSS015eDFSM3FUcHA0S3pZbFh2YXQ0SVhYZUxpaEJGa1JhZ2ZhLUtDNkFHNmpLSWRPTThZRDF4QkhBNmJ0RTdoSHBCWENZU05xckw3bjRoZnU1OU1MSWhLVUk?oc=5",
+    "src": "Yahoo Finance Australia",
+    "pub": "2026-12-22T23:00+09:00",
+    "kind": "편입"
+   },
+   "covered": false
+  },
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:efca37935681",
+    "ix:d7bdd682b67d",
+    "ix:d54cbe985a43"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "A Carmaker, a Hotel Group and a Household Brands Giant Join the Nasdaq-100",
+    "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNQzZNYnZtMDlnMlBPWEF4Vm4tVGtTUUZsRGtsOUkyOVplZFkzbEhpUVUxbWR6SlN4aHlfeVhwcWZEbkpmNFNPcGRnbjY4LS1xeWhocUpHM2hvQk1NSV9sN0ZQamc4akcyVG1NOW1zdDhUZXU1NUIxZWxQeVR4bjFkMWoxMXFMQzJYS0JUcGNLYW9nenpIdDJpSFZpOW90TU5vR0ZxdEN6SXdqWFRCaFBJS0FocEJ2SHYxa1RWS3hKRXFlanFaNXJFOA?oc=5",
+    "src": "PR Newswire",
+    "pub": "2026-12-22T23:00+09:00",
+    "kind": "편입"
+   },
+   "covered": true
+  },
+  {
+   "index": "S&P 500",
+   "tier": "major",
+   "kinds": [
+    "정기 변경"
+   ],
+   "ids": [
+    "ix:cc0c134cf45e"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "Who Joined the Nasdaq-100 and S&P 500 as the Reshuffle Went Live, and Who Exited?",
+    "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQYXN2TzlIUnlGSzBaVUpTMS1DcW4xemFMU3JycXhPQy1ETjgzZ1JxUHI4NHY3N0U0clR1c042V3Q0WUVtVS14Z2hsLXp5aWozajl0YUtDY1FFdTVmRjVlZk8yZ3JZMUw5YnQ1RU9uTThWd2N6RkZRRno1THpNZEh2ME9iLXdCWFRpOUZYSjdaNzJLMk1rVnhCS2RXNDBNSDZMVXBQMERYcWxsTHJ2ZVNldUdkQ3hIMTFzWWdoTmo0RDVzUQ?oc=5",
+    "src": "kalkine.ca",
+    "pub": "2026-12-22T21:29+09:00",
+    "kind": "정기 변경"
+   },
+   "covered": true
+  },
+  {
+   "index": "Russell",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:9bdb3acc8503",
+    "ix:dd1127c53796",
+    "ix:3054b91ff5eb",
+    "ix:f2dcff587af5",
+    "ix:a2c72f75bf24"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "HIVE Digital Technologies Ltd. (HIVE) Joins Russell 2000 and Russell 3000 Indexes",
+    "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNcDl4bmE4Ui1OSkFCVFVxSGd5WU1ZazlrWkRjaWpZc0piR3p6R0FjbHd3SFNjcS1LT0F0Z2RSZkM4SFdraE9IVW9KTUtzMzdrVXMzbUZucDZ1WS13YTlWR0dMYjlUdmVtUnh6NnFzOUdTNTlIbFFQVnVadThNYi1qNC0teEJobl85a2hpVklWOXVGLWtUcE92OTZYWHNQWFU4YWg0eWJWdEtMbktwUXlOaDM0SmtTVmlLT3VFSGM3X0JfWEdyb1g2TjBfSzRBeUJwcHF0c1BYOA?oc=5",
+    "src": "TradingView",
+    "pub": "2026-12-22T15:00+09:00",
+    "kind": "편입"
+   },
+   "covered": true
+  }
+ ],
+ "todo": 1,
+ "_설명": "05:40 slate 뒤 새로 들어온 지수 발표 — covered=false만 편집 진행이 배정(기존 기사 갱신 또는 새 건). RUN-front 2·5절"
+}

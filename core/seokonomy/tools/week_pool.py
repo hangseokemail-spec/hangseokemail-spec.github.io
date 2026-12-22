@@ -210,9 +210,10 @@ def surprise_week(sat):
         return {'missing': '실적 판 없음(core/data/earnings_season.json)'}, {}, {}
     days = set(week_days(sat))
     named, big, outside, sig, sig2, n = _named(), [], [], {}, {}, 0
-    for r in E['rows']:
-        x = dict(zip(cols, r))
-        if x.get('date') not in days or x.get('epsEstimate') in (None, 0) or x.get('epsActual') is None:
+    # 같은 종목은 그 주 마지막 줄(정정)만 — 쓸 수 있는 줄인지는 줄인 뒤에 본다(먼저 거르면 정정 줄의 추정·실제가 비었을 때 앞 줄이 남는다, 12/22 다12)
+    last = {x['symbol']: x for x in (dict(zip(cols, r)) for r in E['rows']) if x.get('date') in days}
+    for x in last.values():
+        if x.get('epsEstimate') in (None, 0) or x.get('epsActual') is None:
             continue
         s = (x['epsActual'] - x['epsEstimate']) / abs(x['epsEstimate']) * 100
         n += 1
@@ -224,8 +225,6 @@ def surprise_week(sat):
         sig[x['symbol']] = 1 if s > 5 else -1 if s < -5 else 0
         if abs(x['epsEstimate']) >= EPS_MIN:
             sig2[x['symbol']] = sig[x['symbol']]
-        else:
-            sig2.pop(x['symbol'], None)   # 같은 종목의 뒤 줄(정정)이 문턱 아래면 앞 줄 신호를 남기지 않음 — v1과 같은 줄을 본다
     for z in (big, outside):
         z.sort(key=lambda r: (-r['_s'], r['t']))
         for r in z:
@@ -424,10 +423,13 @@ def main(A):
     if shadow is not None:
         try:   # 공식 폴더(week/) 밖 — week_pack은 week/<토>-pool.json만 읽는다
             sp = arg(A, '--shadow') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(out))), 'shadow', f'{sat}-depth.json')
+            if os.path.realpath(sp) == os.path.realpath(out):   # 같은 파일이면 공식 묶음을 덮어쓴다 — 비교 기록을 안 씀
+                raise ValueError('--shadow가 공식 묶음과 같은 파일')
+            txt = json.dumps(shadow, ensure_ascii=False, indent=1)   # 먼저 글로 — 직렬화가 깨져도 반쯤 쓴 파일이 안 남게
             os.makedirs(os.path.dirname(sp), exist_ok=True)
             with open(sp, 'w', encoding='utf-8') as f:
-                json.dump(shadow, f, ensure_ascii=False, indent=1)
-        except OSError as e:
+                f.write(txt)
+        except Exception as e:  # noqa: BLE001 — 뒤의 비공개 몫 저장까지 멈추지 않게
             print(f'깊이 주제 비교 기록 못 씀(공식 묶음은 그대로): {type(e).__name__}', file=sys.stderr)
     priv = arg(A, '--private') or (os.path.join(ledger, 'seokonomy', 'pool', f'{sat}.json') if ledger else '')
     if priv and 'missing' not in unseen:

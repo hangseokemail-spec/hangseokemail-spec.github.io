@@ -107,7 +107,7 @@ export function topLines(b, sc) {
   return `${nj ? `<p class="newj"><span class="pill new">새 판단 ${nj}건</span> <span class="sub">아래 판단 카드·계좌에서 보세요</span></p>` : ''}<section class="three" aria-label="오늘 요약">
     <div><span class="k">지금 할 일</span><b>${esc(doTxt || (j ? '할 일 없음' : '판단 대기 중'))}</b>${!doTxt && j?.headline ? `<span class="sub"> — ${esc(j.headline)}</span>` : ''}</div>
     <div><span class="k">다음 결정일</span><b>${next ? esc(typeof next === 'string' ? next : `${next.d || next.date || ''} ${next.what || ''}`) : '정해진 날 없음'}</b></div>
-    <div><span class="k">성적표</span><b>${esc(sb?.line || (sb?.n != null ? `판단 ${sb.n}건 채점${sb.hit != null ? ` · 맞음 ${pct(sb.hit, 0)}` : ''}` : '채점 전 — 판단이 쌓이면 1·3개월 뒤 코드가 채점'))}</b>${sb?.n != null && sb.n < 30 ? '<span class="sub"> (30건 전 — 참고)</span>' : ''}</div>
+    <div><span class="k">성적표</span><b>${esc(sb?.line || (sb?.n != null ? `판단 ${sb.n}건 채점${sb.hit != null ? ` · 맞음 ${pct(sb.hit, 0)}` : ''}` : '아직 결과 없음 — 1·3개월 뒤부터 나와요'))}</b>${sb?.n != null && sb.n < 30 ? '<span class="sub"> (30건 전 — 참고)</span>' : ''}</div>
   </section>`;
 }
 
@@ -146,7 +146,12 @@ function condTxt(c) {
 }
 const fired = (t) => /발동|fired/.test(t.state || t.status || '');
 /* 이번에 울린 뒤에 누른 '봤음'만 — 지난 울림의 봤음이 새 울림의 띠와 단추를 숨기지 않게(서버 wbase.acked와 같게) */
+/* '봤음'은 트리거 이름이 아니라 이번 울림에 — 옛 화면에서 눌러도 그 뒤에 새로 울린 할 일이 사라지지 않게 */
+const ackKey = (t) => (t.fire_id ? `${t.fire_id}:${t.id}` : t.id);
+/* 울린 카드의 할 일 — 지나쳤거나 되돌아왔으면 휴대폰과 같은 그 단계의 말 */
+const doTxt = (t) => (!fired(t) ? t.action : t.fired_say || (/^(past|back)$/.test(t.stage || '') && t.say_now) || t.action);
 export function ackedNow(t, acks) {
+  if (acks?.[ackKey(t)]) return true;
   const at = acks?.[t.id], since = t.fired_ts || t.fired_at;
   if (!at) return false;
   const a = Date.parse(at), s = Date.parse(since);
@@ -155,8 +160,8 @@ export function ackedNow(t, acks) {
 function trigHtml(trigs, acks) {
   const T = arr(trigs); if (!T.length) return '';
   const hot = T.filter((t) => fired(t) && !ackedNow(t, acks)), wait = T.filter((t) => !fired(t));
-  const one = (t) => `${esc(txt(t.target || t.ticker || ''))}${t.cond || t.condition ? ` — ${esc(maNote(condTxt(t.cond || t.condition), t.target || t.ticker))}` : ''}${t.action ? ` → <b>${esc(txt(t.action))}</b>` : ''}`;
-  return `${hot.map((t) => `<div class="fire" role="alert"><b>트리거 발동</b> ${one(t)}${t.now ? `<br><span>지금: ${esc(txt(t.now))}</span>` : ''}${t.if_not || t.risk ? `<br><span>안 하면: ${esc(txt(t.if_not || t.risk))}</span>` : ''}<br><button type="button" class="btn small" data-ack="${esc(t.id)}">봤음</button></div>`).join('')}
+  const one = (t) => `${esc(txt(t.target || t.ticker || ''))}${t.cond || t.condition ? ` — ${esc(maNote(condTxt(t.cond || t.condition), t.target || t.ticker))}` : ''}${doTxt(t) ? ` → <b>${esc(txt(doTxt(t)))}</b>` : ''}`;
+  return `${hot.map((t) => `<div class="fire" role="alert"><b>트리거 발동</b> ${one(t)}${t.now ? `<br><span>지금: ${esc(txt(t.now))}</span>` : ''}${t.if_not || t.risk ? `<br><span>안 하면: ${esc(txt(t.if_not || t.risk))}</span>` : ''}<br><button type="button" class="btn small" data-ack="${esc(ackKey(t))}">봤음</button></div>`).join('')}
     ${wait.length ? `<details class="trig"><summary>걸어 둔 트리거 ${wait.length}개 — 이 구간에 오면 이렇게</summary><ul class="list">${wait.map((t) => `<li>${one(t)}${t.until || t.expires ? ` <span class="cap">~${esc(t.until || t.expires)}</span>` : ''}${t.why || t.basis ? `<br><span class="sub">${esc(txt(t.why || t.basis))}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
 }
 /* 장부 판단 칸 이름 맞추기(12/10 — 판단 쪽이 쓴 칸: stocks[].me·fund·senti·beta_qqq·hold_vote{probs,avg,result}, alternatives[].dir·when·beta, risk·council 객체) */
@@ -185,7 +190,7 @@ function normJ(j0) {
 export function judgeCard(entry, { fpNow = '', nameOf = (k) => k, title = '판단', triggers = [], acks = {} } = {}) {
   const j = normJ(entry?.latest);
   const tg = trigHtml(triggers, acks);
-  if (!j) return `<section class="card judge"><h2>${esc(title)}</h2>${tg}<p class="sub">아직 장부 판단이 없어요. 보유가 바뀌면 서버가 판단 요청을 올리고, 판단이 나오면 여기에 떠요.</p></section>`;
+  if (!j) return `<section class="card judge"><h2>${esc(title)}</h2>${tg}<p class="sub">아직 판단이 없어요. 보유가 바뀌면 새 판단이 여기에 떠요.</p></section>`;
   const waiting = fpNow && j.fp && j.fp !== fpNow;
   const alts = arr(j.alternatives);
   const stocks = arr(j.stocks);

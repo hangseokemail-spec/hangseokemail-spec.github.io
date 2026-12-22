@@ -8,7 +8,7 @@
     {
       "id": "market",
       "name": "금융",
-      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 아침마다 그날 나온 글로벌 리서치를 한 장으로 쌓는 하루 1장 글로벌 리서치(비공개), 일요일 아침 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 지금 미국 시장이 어느 국면인지 가리는 시장 국면, 차트만 보고 살 때와 팔 때를 신호등으로 보는 타점, 지금 살 회사를 점수순으로 줄 세우는 사 말아, 분기마다 큰손 구루들이 무엇을 사고팔았는지 보는 구루들의 생각, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계.",
+      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 아침마다 그날 나온 글로벌 리서치를 한 장으로 쌓는 하루 1장 글로벌 리서치(비공개), 일요일 아침 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 지금 미국 시장이 어느 국면인지 가리는 시장 국면, 차트만 보고 살 때와 팔 때를 신호등으로 보는 타점, 회사가 버는 돈에 견줘 지금 값이 맞는지 재는 펀더멘털 저울, 지금 살 회사를 점수순으로 줄 세우는 석스 콜, 분기마다 큰손 구루들이 무엇을 사고팔았는지 보는 구루들의 생각, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계.",
       "order": [
         "brief",
         "globaldaily",
@@ -16,37 +16,21 @@
         "radar",
         "regime",
         "ta",
+        "fund",
         "pb",
         "guru13f",
         "lab",
         "wealth",
         "retire"
       ],
-      "subs": [
-        {
-          "id": "read",
-          "name": "읽기",
-          "ids": [
-            "brief",
-            "globaldaily",
-            "seokonomy",
-            "guru13f"
-          ]
-        },
-        {
-          "id": "tool",
-          "name": "도구",
-          "ids": [
-            "radar",
-            "regime",
-            "ta",
-            "pb",
-            "lab",
-            "wealth",
-            "retire"
-          ]
-        }
-      ]
+      "split": "shelf",
+      "start": "read",
+      "rank": true,
+      "notes": {
+        "all": "읽는 정보지와 써 보는 도구를 한자리에 모았어요. 새로 온 것부터, 그다음은 자주 연 순서예요.",
+        "read": "아침마다 석스 브리프와 글로벌 리서치, 일요일엔 석코노미, 분기마다 구루들의 생각. 펼쳐서 읽는 것만 모았어요.",
+        "tool": "시장이 어느 국면인지, 어느 회사를 언제 살지, 내 돈은 괜찮은지. 궁금할 때 직접 눌러 답을 얻는 것만 모았어요."
+      }
     },
     {
       "id": "play",
@@ -156,6 +140,7 @@
       "desc": "화~토 08:30 — 오늘의 의미·핫이슈 8·증권가, 의장 총평·조건판, 숫자판·풍향계·차트",
       "group": "daily",
       "tab": "market",
+      "shelf": "read",
       "url": "/brief/",
       "accent": "#c8962f",
       "added": "2026-12-08",
@@ -189,6 +174,7 @@
       "desc": "매일 아침 그날 나온 글로벌 리서치를 아이패드 가로 한 장으로 — 날짜 넘기기·지난 호 (비밀번호)",
       "group": "daily",
       "tab": "market",
+      "shelf": "read",
       "url": "https://research.seoks.app/",
       "accent": "#ff4a1c",
       "added": "2026-12-12",
@@ -227,6 +213,7 @@
       "desc": "일 07:00 — 이야기 지도·세 축 깊이·내 논리 판정·다음 주 후보",
       "group": "weekly",
       "tab": "market",
+      "shelf": "read",
       "url": "/seokonomy/",
       "accent": "#7A1426",
       "source": {
@@ -263,6 +250,7 @@
       "desc": "수익률로 고른 구루 30곳의 분기 매매",
       "group": "quarterly",
       "tab": "market",
+      "shelf": "read",
       "url": "/guru13f/",
       "accent": "#e34948",
       "added": "2026-12-10",
@@ -292,6 +280,7 @@
       "desc": "백테스트 · 전략 찾기 — 새 전략을 과거 시세로 먼저 시험",
       "group": "always",
       "tab": "market",
+      "shelf": "tool",
       "url": "/stock/?only=lab#backtest",
       "accent": "#c9a85a",
       "added": "2026-12-08",
@@ -313,6 +302,7 @@
       "desc": "비밀번호로 잠긴 내 자산 장부 — 잔고 캡처 한 장이면 그 계좌를 채우고 판단, 가격은 늘 최신",
       "group": "always",
       "tab": "market",
+      "shelf": "tool",
       "url": "/wealth/",
       "accent": "#e0b44c",
       "added": "2026-12-08",
@@ -332,6 +322,7 @@
       "desc": "목표 금액·노후 현금 흐름·리포트 — 아이디로 들어오면 지난 계획이 그대로",
       "group": "always",
       "tab": "market",
+      "shelf": "tool",
       "url": "/stock/?only=retire#plan",
       "accent": "#7fb3e6",
       "added": "2026-12-08",
@@ -351,6 +342,7 @@
       "desc": "회사를 검색하면 실적 판정·체인 속 자리·산업 온도가 한 장에 — 어닝콜 해석은 비밀번호",
       "group": "always",
       "tab": "market",
+      "shelf": "tool",
       "url": "/radar/v3/",
       "accent": "#3ee0a8",
       "source": {
@@ -372,6 +364,7 @@
       "desc": "미국 시장이 지금 어느 국면인지",
       "group": "always",
       "tab": "market",
+      "shelf": "tool",
       "url": "/regime/",
       "accent": "#f2994a",
       "source": {
@@ -393,6 +386,7 @@
       "desc": "차트만 보는 매매 신호등",
       "group": "always",
       "tab": "market",
+      "shelf": "tool",
       "url": "/ta/",
       "accent": "#2fbf71",
       "source": {
@@ -409,11 +403,12 @@
     },
     {
       "id": "pb",
-      "name": "사 말아",
+      "name": "석스 콜",
       "kind": "종합 판정 도구",
       "desc": "지금 사도 되는 회사 순위",
       "group": "always",
       "tab": "market",
+      "shelf": "tool",
       "url": "/pb/",
       "accent": "#5b4bd6",
       "source": {
@@ -435,6 +430,7 @@
       "desc": "서아가 기획한 주간 과학 교양지",
       "group": "weekly",
       "tab": "library",
+      "shelf": "read",
       "url": "/nova/",
       "schedule": {
         "days": [
@@ -469,6 +465,7 @@
       "desc": "과학고 생명과학 수업용. 웹브라우저로 따라 하는 바이오인포매틱스 탐구 20가지와 직접 조작하는 시뮬레이터",
       "group": "always",
       "tab": "bio",
+      "shelf": "read",
       "url": "/bioinfo-manual/",
       "accent": "#0b6e69",
       "source": {
@@ -493,6 +490,7 @@
       "desc": "처음 하는 사람도 번호대로 따라 하는 AI 활용 매뉴얼. 스킬 설치, PPT·한글 문서, 수업 웹앱, 논문·R&E, 학교 업무, AI 수업 영상, GitHub",
       "group": "always",
       "tab": "library",
+      "shelf": "read",
       "url": "/ai-manual/",
       "accent": "#3b5bdb",
       "source": {
@@ -517,6 +515,7 @@
       "desc": "구독 중인 AI 동료들이 캐릭터가 되어 한 건물에서 일하는 모습 — 프로젝트별 진행·남은 일 (비밀번호)",
       "group": "always",
       "tab": "library",
+      "shelf": "tool",
       "url": "/workroom/",
       "accent": "#e8775a",
       "added": "2026-12-18",
@@ -543,6 +542,7 @@
       "desc": "성격검사·16유형 성향·사주를 한 번에 읽어 나만의 결 무늬와 이름을 지어 주고, 아는 사람들과 서로의 결을 맞대 보는 곳",
       "group": "always",
       "tab": "people",
+      "shelf": "tool",
       "url": "/gyeol/",
       "accent": "#b9654a",
       "source": {
@@ -566,6 +566,7 @@
       "desc": "결의 학교판. 학생이 한 번 검사하면 선생님 명부에 남아, 과목·학기가 바뀌어도 활동마다 조를 짜는 도구",
       "group": "always",
       "tab": "people",
+      "shelf": "tool",
       "url": "/gyeol/modum/#/",
       "accent": "#2d4b3f",
       "source": {
@@ -590,6 +591,7 @@
       "desc": "아이들 사진·영상을 연도·나이·아이별로, 장소는 지도 핀, 여행은 저절로 묶어 보는 가족 앨범 (비밀번호)",
       "group": "always",
       "tab": "people",
+      "shelf": "tool",
       "url": "https://album.seoks.app/",
       "accent": "#c68568",
       "added": "2026-12-18",
@@ -616,6 +618,7 @@
       "desc": "가고 싶은 곳을 카카오맵에 꽂고, 며칠·누구와 가는지 넣어 코스·숙소·이동 시간표를 짜 보는 여행 계획 연습장",
       "group": "always",
       "tab": "people",
+      "shelf": "tool",
       "url": "https://travel.seoks.app/",
       "accent": "#C85A3F",
       "added": "2026-12-18",
@@ -641,6 +644,7 @@
       "desc": "책·웹툰·영화·드라마를 고르는 맞춤 서가. 로그인하면 내 취향으로, 아니면 석스님 서가로 칸마다 10개",
       "group": "always",
       "tab": "library",
+      "shelf": "tool",
       "url": "/dangol/",
       "accent": "#7a5134",
       "source": {
@@ -664,6 +668,7 @@
       "desc": "99층 탑을 함께 오르는 우리 가족 모험 이야기",
       "group": "always",
       "tab": "play",
+      "shelf": "play",
       "url": "https://gugutop.seoks.app/",
       "accent": "#8a5cf0",
       "source": {
@@ -707,6 +712,7 @@
       "desc": "동물 친구 팡팡! 가족 4명 대결",
       "group": "always",
       "tab": "play",
+      "shelf": "play",
       "url": "https://blockpang.seoks.app/",
       "accent": "#ff8fb8",
       "source": {
@@ -731,6 +737,7 @@
       "desc": "초등학생을 위한 오목 게임. 모험 100단계, 한 기기에서 둘이 하기, 가족 온라인 대전",
       "group": "always",
       "tab": "play",
+      "shelf": "play",
       "url": "/omok/",
       "accent": "#7b5cff",
       "source": {
@@ -755,6 +762,7 @@
       "desc": "일곱 조각으로 그림을 맞추는 아이용 칠교 놀이. 섬 아홉 곳·왕칠교 성, 난이도 5단계, 가족 대전",
       "group": "always",
       "tab": "play",
+      "shelf": "play",
       "url": "https://chilgyo.seoks.app/",
       "accent": "#ff6fae",
       "source": {
@@ -779,6 +787,7 @@
       "desc": "팔도 명소를 사고 짓는 가족 보드게임",
       "group": "always",
       "tab": "play",
+      "shelf": "play",
       "url": "https://paldomarble.seoks.app/",
       "accent": "#f07a1a",
       "source": {
@@ -803,6 +812,7 @@
       "desc": "진짜 명화 속 다른 곳을 찾아 겨루는 대전 순위·도감 게임",
       "group": "always",
       "tab": "play",
+      "shelf": "play",
       "url": "https://art.seoks.app/",
       "accent": "#a2384f",
       "source": {
@@ -827,6 +837,7 @@
       "desc": "가족이 함께 벌고 모으는 말랑한 도시",
       "group": "always",
       "tab": "play",
+      "shelf": "play",
       "url": "https://mongle.seoks.app/",
       "accent": "#c4577a",
       "source": {
@@ -849,6 +860,7 @@
       "desc": "집 안과 전장을 둘러보며 몸을 돌려 싸우는 몬스터 사냥",
       "group": "always",
       "tab": "play",
+      "shelf": "play",
       "url": "https://hunter.seoks.app/",
       "accent": "#e0a82e",
       "source": {
@@ -871,6 +883,7 @@
       "desc": "네 친구 밴드와 함께 치는 아이들 리듬게임",
       "group": "always",
       "tab": "play",
+      "shelf": "play",
       "url": "https://beat.seoks.app/",
       "accent": "#ff2fa6",
       "source": {
@@ -885,6 +898,28 @@
         "style": "plain"
       },
       "added": "2026-12-04"
+    },
+    {
+      "id": "fund",
+      "name": "펀더멘털 저울",
+      "kind": "기업 값 판정 도구",
+      "desc": "실적에 견준 주가의 값",
+      "group": "always",
+      "tab": "market",
+      "shelf": "tool",
+      "url": "/fund/",
+      "accent": "#c4261d",
+      "source": {
+        "type": "static",
+        "label": "평일 장이 끝나면 다시 계산",
+        "title": "공시와 어닝콜 · 성장·이익률·과거 값",
+        "summary": "회사가 낸 공시와 어닝콜만으로 앞으로 벌 돈을 셈해, 지금 주가가 그에 견줘 알맞은지 비싼지 답하고 얼마면 답이 바뀌는지 보여 준다.",
+        "cover": "icons/fund-cover.svg"
+      },
+      "cover": {
+        "style": "plain"
+      },
+      "added": "2026-12-22"
     }
   ],
   "allNote": "만든 것 전부, 자주 나오는 순서로."

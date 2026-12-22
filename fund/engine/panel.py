@@ -7,7 +7,7 @@
 - 주식 수는 공시일 뒤에 일어난 액면분할을 곱해 오늘 기준으로 맞춘다(주가도 오늘 기준 분할 반영).
 - 4분기는 연간에서 앞 세 분기를 뺀다. 만들 수 없으면 None — 0으로 채우지 않는다.
 """
-import gzip, json, datetime as dt, bisect, statistics as st
+import gzip, json, datetime as dt, bisect, statistics as st, functools
 
 D = dt.date.fromisoformat
 REV = ['RevenueFromContractWithCustomerExcludingAssessedTax', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'Revenues', 'SalesRevenueNet', 'SalesRevenueGoodsNet']
@@ -27,6 +27,7 @@ def load(p):
     with gzip.open(p, 'rt', encoding='utf-8') as f: return json.load(f)
 
 
+@functools.lru_cache(65536)   # 같은 분기 끝날끼리 수십만 번 되풀이해 묻는다
 def _days(a, b): return (D(b) - D(a)).days
 
 
@@ -89,6 +90,19 @@ def sf(splits, d):
     return r
 
 
+def _renew(F, rev, ni, asof, bank=False):
+    """매출 항목 이름을 바꿔 매출이 옛날에 멈춘 회사: 순이익은 새로 나오는데 매출이 200일 넘게 뒤졌을 때만 다른 항목에서 잇는다.
+    은행은 순이자이익 + 비이자이익으로 통째로 바꾼다(총매출과 섞지 않는다)."""
+    if not ni: return rev
+    new = max(ni); late = lambda R: not R or _days(max(R), new) > 200
+    if not late(rev) and not (bank and rev[max(rev)][0] < 1.4 * (ni.get(max(rev)) or (0,))[0]): return rev   # 은행 매출이 순이익만 하면 수수료 항목뿐인 것이다
+    a, b = quarters(F.get('InterestIncomeExpenseNet', []), asof), quarters(F.get('NoninterestIncome', []), asof)
+    net = {e: (a[e][0] + b[e][0], max(a[e][1], b[e][1])) for e in a if e in b}
+    if not late(net) and len(net) >= 8: return net
+    alt = _pick(F, REV + ['RegulatedAndUnregulatedOperatingRevenue', 'RevenuesExcludingInterestAndDividends', 'OperatingLeasesIncomeStatementLeaseRevenue'], asof, 'max')
+    return rev if late(alt) or not late(rev) else {**rev, **alt}
+
+
 def build(j, asof=None):
     """회사 파일 → {rows:[분기...], ...}. 돈은 달러, 주식 수는 오늘 기준."""
     asof = asof or '9999-12-31'; F = j['facts']; T = j['t']; sp = (j.get('px') or {}).get('splits') or []
@@ -96,6 +110,7 @@ def build(j, asof=None):
     rev = _pick(F, REV_FIX.get(T) or (BANK_REV if fin else REV), asof, 'max' if not fin else 'first')
     if fin and not rev: rev = _pick(F, REV, asof, 'max')
     S = {k: _pick(F, t, asof, 'first') for k, t in FLOW.items()}
+    rev = _renew(F, rev, S['ni'], asof, sic in (6021, 6022))
     I = {'eq': inst(F, ['StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest'], asof), 'ta': inst(F, ['Assets'], asof),
          'pref': inst(F, ['PreferredStockValue'], asof), 'nci': inst(F, ['MinorityInterest'], asof), 'gw': inst(F, ['Goodwill'], asof), 'intan': inst(F, ['IntangibleAssetsNetExcludingGoodwill'], asof),
          'cash': inst(F, ['CashAndCashEquivalentsAtCarryingValue'], asof), 'cashsti': inst(F, ['CashCashEquivalentsAndShortTermInvestments'], asof),

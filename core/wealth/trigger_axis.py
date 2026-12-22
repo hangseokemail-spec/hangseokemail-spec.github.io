@@ -32,7 +32,7 @@ def tick(s):
     """'KRX:390390' · 'MU 실적(한국 …)' → '390390' · 'MU'."""
     # 앞머리 거래소 표시(KRX:)만 떼고 맨 앞 종목만 — 설명 속 시각 'MU 실적(한국 07:00)'의 ':'에 속지 않게(두 번째 시각 044158)
     m = re.match(r'\s*(?:[A-Za-z]{2,8}:\s*)?([A-Za-z0-9.^-]+)', str(s or ''))
-    return m.group(1).upper() if m else ''
+    return re.sub(r'^(\d[0-9A-Z]{5})\.K[SQ]$', r'\1', m.group(1).upper()) if m else ''   # 390390.KS도 같은 종목(cond_check.norm과 같게)
 
 
 def axis_of(x):
@@ -287,6 +287,53 @@ def family_weights(L, ax='semi', hub=None):
     return {'unsure': unsure, 'family': None if gone else round(axv / tot * 100, 1), 'acct': acct, 'value': val, 'date': f[:-5], **axis_rules(L, ax)}
 
 
+def family_now(L, ax='semi'):
+    """울릴 때 보는 가족 축 비중 — 하루 한 장의 1주 값에 지금 장부 수량·현금을 곱해 다시 셈(아침 표 뒤에 다른 느린 계좌에서 산 것이 빠지지 않게, 12/22 아스트라 8차).
+    값 모르는 종목·원화가 아닌 줄·묵은 표·빠진 계좌가 있으면 'unsure'. 반올림하지 않음."""
+    base = os.path.join(L, 'wealth', 'db')
+    try:
+        f = max(n for n in os.listdir(os.path.join(base, 'daily')) if n.endswith('.json'))
+        with open(os.path.join(base, 'daily', f), encoding='utf-8') as fh:
+            day = json.load(fh)['accounts']
+        with open(os.path.join(base, 'holdings.json'), encoding='utf-8') as fh:
+            now = json.load(fh)['accounts']
+        old = (dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date() - dt.date.fromisoformat(f[:10])).days > 5
+        unit, lo = {}, {}
+        for a in day.values():
+            for r in a.get('holdings') or []:
+                v = _val(r, f[:10])
+                if v and str(r.get('cur') or 'KRW').upper() == 'KRW':
+                    k, u = tick(r.get('ticker')), v / float(r['qty'])
+                    lo[k], unit[k] = min(lo.get(k, u), u), max(unit.get(k, u), u)
+                    if unit[k] / lo[k] - 1 > .005:   # 같은 종목인데 1주 값이 다름 — 어느 쪽인지 모름
+                        return None
+        acct, val, tot, axv, unsure = {}, {}, 0.0, 0.0, [a for a in day if is_slow(a) and a not in now]
+        for aid, a in now.items():
+            if not is_slow(aid):
+                continue
+            v = s = 0.0
+            for r in a.get('holdings') or []:
+                k, q = tick(r.get('ticker')), float(r['qty'])
+                if q == 0:
+                    continue
+                if q < 0 or k not in unit or str(r.get('cur') or 'KRW').upper() != 'KRW':
+                    unsure.append(aid)
+                    continue
+                v += q * unit[k]
+                s += q * unit[k] if k in AXES[ax]['core'] else 0.0
+            for k, c in (a.get('cash') or {}).items():
+                if float(c or 0) and str(k).upper() not in ('KRW', 'KRW_CASH', 'CASH'):
+                    unsure.append(aid)
+                else:
+                    v += float(c or 0)
+            if v > 0:
+                acct[aid], val[aid] = s / v * 100, v
+                tot, axv = tot + v, axv + s
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ZeroDivisionError):
+        return None
+    return {'unsure': sorted(set(unsure)) or (['묵은 평가표'] if old else []), 'family': axv / tot * 100 if tot > 0 else None, 'acct': acct, 'value': val, 'date': f[:-5], **axis_rules(L, ax)}
+
+
 def axis_rules(L, ax='semi'):
     """비공개 장부 wealth/axis_rules.json {"semi": {"band_hi": 숫자, "acct_cap": 숫자}} — 있으면 이 파일의 첫 값 대신 쓴다(숫자는 장부에 두는 게 원칙, JUDGE.md 9절)."""
     try:
@@ -316,6 +363,22 @@ def rules_letter(hub, ax='semi'):
 ## 막힌 것
 없음
 """, t)
+
+
+def needs_band(x):
+    """가족 띠를 보고 울리는 사자인가 — 느린 계좌 전부의 비중에 달려 있음."""
+    return axis_of(x)[0] is not None and dir_of(x) == 1 and any(is_slow(a) for a in accounts_of(x))
+
+
+def band_gate(x, fw):
+    """울릴 때 보는 가족 띠·계좌 상한 문(JUDGE.md 9절 '사자를 막는 문', 린트 L8과 같은 기준) → 막는 까닭 또는 ''. 12/22 — 걸 때만 보고 울릴 때는 안 보던 것. 모르면 막음."""
+    if not needs_band(x):
+        return ''
+    if not has_rules(fw) or fw.get('unsure') or fw.get('family') is None:
+        return '가족 띠·계좌 상한 — 평가액이나 상한 값이 비어 확인 못 함'
+    if fw['family'] > fw['band_hi'] or any(_over_cap(x, a, fw) for a in accounts_of(x) if is_slow(a)):
+        return '가족 띠·계좌 상한을 넘어 지금은 쉼'
+    return ''
 
 
 def _over_cap(x, a, fw):

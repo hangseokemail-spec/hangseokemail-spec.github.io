@@ -206,10 +206,66 @@ def main():
     ok(not os.path.exists(os.path.join(T, 'leaked')), '시간 한도로 끊을 때 git 아래 프로세스도 끝남')
 
     # ⑦ 끊긴 git이 남긴 잠금 파일
+    d2 = json.load(open(os.path.join(R.HERE, 'jobs.json'), encoding='utf-8'))
     d = R.ensure_repo('main', R.HUB_REPO)
     open(os.path.join(d, '.git', 'index.lock'), 'w').close()
     R.ensure_repo('main', R.HUB_REPO)
     ok(not os.path.exists(os.path.join(d, '.git', 'index.lock')), '남은 index.lock을 치우고 이어 감')
+
+    # ⑧ tick 하드 한도(12/22)
+    gl = lambda: [json.loads(l) for l in open(os.path.join(root, 'state', 'tick_guard.jsonl'))]
+    free_ = lambda *ns: all(l.ok and (l.release() or True) for l in [R.Lock(n) for n in ns])
+    jl, R.job_limit = R.job_limit, lambda job: 2
+    table(J('hang', mem_mb=300, cron=['* * * * *'], cmd=[f'(sleep 6; touch {mark}/hang-leak) & sleep 40']), J('after2', cron=['* * * * *']))
+    reset('hang', 'after2')
+    R.queue('hang')
+    t = tick()
+    h = json.load(open(os.path.join(root, 'state', 'state-main.json')))['jobs']['hang']
+    ok(t < 15 and h['fail_streak'] == 1 and '하드 한도' in open(os.path.join(root, 'state', 'log', sorted(os.listdir(os.path.join(root, 'state', 'log')))[-1])).read(), f'멈춘 작업을 하드 한도로 끊고 실패로 적음({t:.0f}초)')
+    ok(gl()[-1]['what'] == '작업 hang' and 'server' in gl()[-1]['held'] and 'job-hang' in gl()[-1]['held'], '쥔 잠금 기록을 남김')
+    ok(free_('server', 'state', 'job-hang', f'repo-{R.HUB_REPO}@main') and not R.HELD, '끊긴 뒤 잠금이 모두 풀림')
+    time.sleep(6)
+    ok(not os.path.exists(os.path.join(mark, 'hang-leak')), '작업 아래 프로세스도 끝남')
+    R.job_limit = jl
+    table(J('after2', cron=['* * * * *']))
+    reset('after2')
+    tick()
+    ok(ran('after2') == 1, '다음 차례는 평소대로 돎')
+    ok(R.job_limit({'repo': 'none', 'timeout_min': 4}) == 39 * 60 and R.job_limit({'timeout_min': 4}) == 9 * 60 and R.job_limit({'timeout_min': 4, 'finally': ['x']}) == 19 * 60, '작업 한도 = timeout_min + 5분(처음 받기 30분·finally 10분 더)')
+    # 차례 보기 안에서 멈춰도(작업별 한도에 삼켜지지 않고) tick 전체가 끝남
+    due = R.due
+    R.due = lambda *a, **k: time.sleep(20)
+    pc, R.pull_control, fl, R.fast_loop, rh = R.pull_control, lambda: None, R.fast_loop, lambda *a: None, R.remote_heads
+    R.remote_heads = lambda w: {'_t': time.time()}
+    ph = R.TickGuard.phase
+    R.TickGuard.phase = lambda self, what, sec: ph(self, what, 2 if what == '차례 보기' else sec)
+    t = tick()
+    ok(t < 8 and gl()[-1]['what'] == '차례 보기' and free_('server', 'state'), f'차례 보기가 멈추면 tick을 접고 잠금을 놓음({t:.0f}초)')
+    R.due, R.pull_control, R.fast_loop, R.remote_heads, R.TickGuard.phase = due, pc, fl, rh, ph
+    # 정리까지 멈추면 프로세스를 바로 끝냄
+    code = ("import sys, time, argparse; sys.path.insert(0, %r); import runner as R; R.A = argparse.Namespace(root=%r, now=None); R.TickGuard.GRACE = 1\n"
+            "g = R.TickGuard('all'); l = R.Lock('stuck-lock'); g.phase('시험', 1)\n"
+            "while True:\n    try:\n        time.sleep(30)\n    except BaseException:\n        pass\n") % (R.HERE, root)
+    t0 = time.time()
+    r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, timeout=30)
+    ok(r.returncode == 75 and time.time() - t0 < 10 and free_('stuck-lock'), '정리도 안 되면 바로 끝내고 잠금은 풀림')
+    # 작은 자리는 5분 넘으면 잇지 않음
+    R.LIGHT_CHAIN_S = -1
+    table(J('l1', cron=['* * * * *']), J('l2', cron=['* * * * *']))
+    reset('l1', 'l2')
+    tick('light')
+    ok(ran('l1') + ran('l2') == 1, '작은 자리는 한도가 지나면 뒤 작업을 잇지 않음')
+    R.LIGHT_CHAIN_S = 300
+    # 중계 작업은 장부를 따로 한 벌 — 긴 수집이 장부 잠금을 쥐어도 돎
+    by = {j['name']: j for j in d2['jobs']}
+    relay = [by[n] for n in ('union-relay', 'union-listen', 'union-room-out', 'workroom-ask-in')]
+    ok(all(not set(x for x in R.repo_keys(j) if 'seoks-ledger' in x) & set(R.repo_keys(by['etf-us-changes'])) for j in relay), '중계 넷은 장부 수집과 다른 사본')
+    table(J('rel', repo='news', own_clone='relay', cron=['* * * * *']))
+    reset('rel')
+    hold = R.Lock('repo-news@main')
+    tick('light')
+    ok(hold.ok and ran('rel') == 1, '긴 작업이 저장소를 쥐어도 중계는 돎')
+    hold.release()
     rec = [json.loads(l) for f in os.listdir(os.path.join(root, 'state', 'log')) for l in open(os.path.join(root, 'state', 'log', f))]
     ok(any('cpu_s' in r for r in rec) and all(r['status'] == 'ok' for r in rec if r['job'] == 'deploy-site'), 'CPU 초 기록')
     shutil.rmtree(T, ignore_errors=True)

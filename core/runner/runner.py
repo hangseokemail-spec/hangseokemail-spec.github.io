@@ -75,9 +75,13 @@ def say(*a):
     print(now_kst().strftime('%m-%d %H:%M:%S'), *a, flush=True)
 
 
+PROCS = set()   # 지금 떠 있는 아래 프로세스(묶음 우두머리 pid) — 하드 한도로 끝낼 때 같이 끝냄
+
+
 def git(args, cwd, check=True, quiet=True, timeout=600):
     p = subprocess.Popen(['git'] + args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
                          env=dict(os.environ, GIT_TERMINAL_PROMPT='0'))
+    PROCS.add(p.pid)
     try:
         out, err = p.communicate(timeout=timeout)
     except BaseException:   # 시간 초과·TickTimeout — git이 띄운 전송 도우미까지 같이 끝낸다(남으면 다음 차례와 같은 사본을 만짐)
@@ -87,6 +91,8 @@ def git(args, cwd, check=True, quiet=True, timeout=600):
             pass
         p.wait()
         raise
+    finally:
+        PROCS.discard(p.pid)
     r = subprocess.CompletedProcess(['git'] + args, p.returncode, out, err)
     if check and r.returncode != 0:
         last = ((r.stderr or r.stdout).strip().splitlines() or [''])[-1]
@@ -116,16 +122,83 @@ def time_limit(sec, what=''):
         signal.signal(signal.SIGALRM, old)
 
 
+class TickHard(BaseException):
+    """tick 전체 하드 한도(TickGuard) — 작업별로 `except TickTimeout`에 삼켜지지 않게 따로 둔다."""
+
+
+HELD = {}   # 이 tick이 쥔 잠금 {이름: 잡은 때} — 하드 한도 기록에 남김
+
+
+class TickGuard:
+    """tick 하드 시간 한도(12/22 — 잠금을 쥔 채 멈춘 tick이 자리를 끝없이 막지 않게).
+    단계마다 phase(이름, 초)로 마감을 새로 적는다. 넘으면 ① 쥔 잠금을 기록하고 ② 큰 줄기에 TickHard를 던져 정리하며 끝내고
+    ③ 그래도 GRACE초 안에 단계가 안 바뀌면 아래 프로세스를 끊고 프로세스를 바로 끝낸다(flock은 운영체제가 풂)."""
+    GRACE = 60
+
+    def __init__(self, lane):
+        self.lane, self.n, self.fired, self.what, self.end = lane, 0, None, '', None
+        self.mu = threading.Lock()
+        self.stop = threading.Event()
+        self.old = signal.signal(signal.SIGUSR1, self._boom)
+        threading.Thread(target=self._watch, daemon=True).start()
+
+    def phase(self, what, sec):
+        with self.mu:
+            self.n, self.what, self.sec, self.end, self.t0 = self.n + 1, what, sec, time.monotonic() + sec, now_kst()
+
+    def close(self):
+        with self.mu:
+            self.n, self.end = self.n + 1, None
+        self.stop.set()
+        signal.signal(signal.SIGUSR1, self.old or signal.SIG_DFL)
+
+    def _boom(self, *_):
+        if self.fired == self.n:   # 신호가 오는 사이 다음 단계로 넘어갔으면 무시
+            raise TickHard(f'tick 하드 한도 — {self.what} {self.sec:.0f}초 넘음')
+
+    def _watch(self):
+        while not self.stop.wait(0.5):
+            with self.mu:
+                late = time.monotonic() - self.end if self.end else -1
+                if late < 0:
+                    continue
+                first = self.fired != self.n
+                self.fired = self.n
+            if first:
+                self._note()
+                os.kill(os.getpid(), signal.SIGUSR1)
+            elif late > self.GRACE:
+                say(f'tick 하드 한도 — {self.what}: 정리도 {self.GRACE}초 넘게 멈춰 바로 끝냄')
+                for pid in list(PROCS):
+                    try:
+                        os.killpg(pid, signal.SIGKILL)
+                    except OSError:
+                        pass
+                os._exit(75)
+
+    def _note(self):
+        try:
+            held = {k: v for k, v in list(HELD.items())}
+            say(f'tick 하드 한도 — {self.lane} · {self.what} {self.sec:.0f}초 넘음 · 쥔 잠금 {held}')
+            with open(root('state', 'tick_guard.jsonl'), 'a', encoding='utf-8') as f:
+                f.write(json.dumps({'at': now_kst().isoformat(timespec='seconds'), 'lane': self.lane, 'what': self.what, 'limit_s': self.sec,
+                                    'since': self.t0.isoformat(timespec='seconds'), 'held': held, 'pid': os.getpid()}, ensure_ascii=False) + '\n')
+        except Exception as e:  # noqa: BLE001 — 기록 실패가 한도를 막지 않게
+            say('하드 한도 기록 실패', type(e).__name__)
+
+
 class Lock:
     """flock 잠금. 못 잡으면 ok=False(기다리지 않음). wait=True면 끝까지, 숫자면 그 초만큼만 기다림."""
     def __init__(self, name, wait=False):
         os.makedirs(root('state', 'locks'), exist_ok=True)
+        self.name = name
         self.f = open(root('state', 'locks', name + '.lock'), 'w')
         end = time.time() + (wait if not isinstance(wait, bool) else 0)
         while True:
             try:
                 fcntl.flock(self.f, fcntl.LOCK_EX | (0 if wait is True else fcntl.LOCK_NB))
                 self.ok = True
+                HELD[name] = now_kst().strftime('%H:%M:%S')
             except BlockingIOError:
                 self.ok = False
                 if time.time() < end:
@@ -134,6 +207,8 @@ class Lock:
             break
 
     def release(self):
+        if self.ok:
+            HELD.pop(self.name, None)
         try:
             fcntl.flock(self.f, fcntl.LOCK_UN)
             self.f.close()
@@ -1047,20 +1122,43 @@ def _nicer(want):
     return f
 
 
+def _cpu_sample(pgid, seen):
+    """프로세스 묶음 pgid에 든 프로세스마다 utime+stime(틱)의 가장 큰 값을 seen에 둔다 — /proc만, 실패해도 조용히."""
+    try:
+        for d in os.listdir('/proc'):
+            if not d.isdigit():
+                continue
+            try:
+                with open(f'/proc/{d}/stat') as f:
+                    rest = f.read().rsplit(')', 1)[1].split()
+            except (OSError, IndexError):
+                continue
+            if len(rest) > 12 and rest[2] == str(pgid):
+                t = int(rest[11]) + int(rest[12])
+                if t > seen.get(d, 0):
+                    seen[d] = t
+    except Exception:  # noqa: BLE001 — 재기가 작업을 막지 않게
+        pass
+
+
 def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     """(끝 상태, 마지막 줄들). mem(dict)이 있으면 rss_mb(가장 큰 프로세스)·cg_mb(묶음 전체 최고치)를 채운다."""
     script = 'set -eo pipefail\n' + '\n'.join(lines) + '\n'
     p = subprocess.Popen(['bash', '-c', script], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          start_new_session=True, text=True, errors='replace', preexec_fn=_nicer(nice))
+    PROCS.add(p.pid)
     tail = []
     peak = [0]
     stop = threading.Event()
+
+    cpu_seen = {}   # pid → 본 가장 큰 utime+stime(틱) — 같은 프로세스 묶음(pgid = 작업 bash)만
 
     def sample():  # 묶음 전체 메모리(작업 + 실행기) 최고치 — 2초마다
         while not stop.is_set():
             v = cg_read('current')
             if v and v.strip().isdigit():
                 peak[0] = max(peak[0], int(v))
+            _cpu_sample(p.pid, cpu_seen)
             stop.wait(2)
     sm = threading.Thread(target=sample, daemon=True)
     sm.start()
@@ -1076,31 +1174,48 @@ def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     th = threading.Thread(target=pump, daemon=True)
     th.start()
     end, rc, ru = time.time() + timeout_min * 60, None, None
-    while rc is None:  # wait4: 끝난 작업과 그 아래 프로세스 중 가장 큰 RSS까지 받는다
-        pid, status, ru = os.wait4(p.pid, os.WNOHANG)
-        if pid:
-            rc = p.returncode = os.waitstatus_to_exitcode(status)
-            break
-        if time.time() > end:
-            os.killpg(p.pid, signal.SIGTERM)
-            time.sleep(10)
-            try:
-                os.killpg(p.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            pid, status, ru = os.wait4(p.pid, 0)
-            p.returncode = os.waitstatus_to_exitcode(status)
-            rc = 124
-            tail.append(f'시간 초과({timeout_min}분)')
-            break
-        time.sleep(0.5)
+    try:
+        while rc is None:  # wait4: 끝난 작업과 그 아래 프로세스 중 가장 큰 RSS까지 받는다
+            pid, status, ru = os.wait4(p.pid, os.WNOHANG)
+            if pid:
+                rc = p.returncode = os.waitstatus_to_exitcode(status)
+                break
+            if time.time() > end:
+                os.killpg(p.pid, signal.SIGTERM)
+                time.sleep(10)
+                try:
+                    os.killpg(p.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                pid, status, ru = os.wait4(p.pid, 0)
+                p.returncode = os.waitstatus_to_exitcode(status)
+                rc = 124
+                tail.append(f'시간 초과({timeout_min}분)')
+                break
+            time.sleep(0.5)
+    except BaseException:   # TickHard 등 — 작업이 뒤에 남아 다음 차례와 겹치지 않게 묶음째 끝냄
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        stop.set()
+        raise
+    finally:
+        PROCS.discard(p.pid)
     th.join(timeout=5)
     stop.set()
     sm.join(timeout=3)
     if mem is not None:
         if ru is not None:
             mem['rss_mb'] = max(mem.get('rss_mb', 0), int(ru.ru_maxrss / 1024))
-            mem['cpu_s'] = round(mem.get('cpu_s', 0) + ru.ru_utime + ru.ru_stime, 1)   # 서버 CPU 크레딧을 무엇이 쓰나(12/19)
+            got = ru.ru_utime + ru.ru_stime
+            # 12/22 A 신선도: 시간 초과로 끊으면 bash 아래 프로세스(python 등)는 우리가 거두지 않아 ru에 안 잡혀 0으로 적혔다
+            # (pb-board·chart-daily·etf-us-changes '계산 없이 기다림' 오판) — 2초마다 본 묶음 CPU 합이 더 크면 그 값
+            smp = sum(cpu_seen.values()) / (os.sysconf('SC_CLK_TCK') or 100)
+            if smp > got:
+                got = smp
+                mem['cpu_from'] = 'sampled'
+            mem['cpu_s'] = round(mem.get('cpu_s', 0) + got, 1)   # 서버 CPU 크레딧을 무엇이 쓰나(12/19)
         if peak[0]:
             mem['cg_mb'] = max(mem.get('cg_mb', 0), int(peak[0] / 1048576))
     return rc, tail
@@ -1676,14 +1791,41 @@ def eval_order(jobs, start):
     return names[k:] + names[:k]
 
 
+PHASE_S = 300        # 작업 밖 단계(당기기·원격 보기·차례 보기·끝 기록) 하나의 하드 한도
+PULL_S = 1500        # 허브 당기기 — 잠금 90초 + 받기 240초, 패키지 목록이 바뀐 날은 pip 설치까지(중간에 끊으면 venv가 깨짐)
+LIGHT_CHAIN_S = 300  # 작은 자리는 tick이 이만큼 지나면 뒤 작업을 잇지 않고 끝냄(다음 1분에 새 tick)
+
+
+def job_limit(job):
+    """작업 하나의 하드 한도(초): timeout_min + 5분. finally(최대 10분)가 있거나 저장소를 처음 받아야 하면(최대 30분) 그만큼 더."""
+    ks = [(job.get('repo', HUB_REPO), job.get('branch', 'main'), job.get('own_clone'))] + [(c['repo'], c.get('branch', 'main'), None) for c in job.get('checkouts', [])]
+    new = any(not os.path.isdir(os.path.join(repo_dir('', *k), '.git')) for k in ks)
+    return (job.get('timeout_min', 30) + 5 + (10 if job.get('finally') else 0) + (30 if new else 0)) * 60
+
+
 def tick(lane):
+    """하드 한도(TickGuard)를 걸고 한 차례."""
+    g = TickGuard(lane)
+    try:
+        return _tick(lane, g)
+    except TickHard as e:
+        say('이번 차례를 접음 —', e)
+    finally:
+        g.close()
+
+
+def _tick(lane, guard):
     """타이머가 1분마다 부른다. lane이 'light'면 작은 자리(가벼운 작업만), 그 밖은 큰 자리(무엇이든 하나).
     두 자리 모두 모든 줄의 차례를 본다 — 상태는 상태 잠금 안에서만 읽고 쓴다(2GB 모드)."""
     light = lane == 'light'
+    t_tick = time.monotonic()
+    guard.phase('허브 당기기', PULL_S)
     pull_control()
     _, jobs = load_jobs()
     if light and SERVER.get('light_slots', 1) < 1:
         return
+    # 정시 창에는 이 안에서 작업을 바로 돌리기도 한다(fast_once) — 그 작업 한도만큼(50초 안에 두 번까지) 더
+    guard.phase('빠른 감시', PHASE_S + 2 * sum(job_limit(j) for j in jobs.values() if runnable(j) and j.get('fast_watch')))
     fast_loop(jobs, 'light' if light else 'big')  # 정시 창이면 30초 감시(창 밖이면 바로 지나감)
     glk = Lock('light' if light else 'server')
     if not glk.ok:
@@ -1692,13 +1834,19 @@ def tick(lane):
     try:
         for n_loop in range(12):  # 한 번 부를 때 최대 12개(뒤 작업 잇기 포함)
             if n_loop:
+                if light and time.monotonic() - t_tick > LIGHT_CHAIN_S:
+                    break
+                guard.phase('허브 당기기', PULL_S)
                 pull_control()
             pick = None
+            guard.phase('원격 보기', PHASE_S)
             watched = [j for j in jobs.values() if runnable(j) and (not light or is_light(j) or light_wants(j))]
             if not n_loop or time.time() - heads['_t'] > 20:    # 짧은 작업이 이어질 때 같은 것을 되묻지 않게
                 heads = remote_heads(watched)
             if not n_loop:
+                guard.phase('처음 받기', 2100)   # 새 저장소를 처음 받을 때만 길다(보통 0초)
                 first_clones(watched)
+            guard.phase('차례 보기', PHASE_S + 60)   # 상태 잠금 90초 + EVAL_SOFT 120초 + 마지막 작업 하나
             sl = Lock('state', wait=90)
             if not sl.ok:
                 sl.release()
@@ -1836,6 +1984,7 @@ def tick(lane):
             finally:
                 sl.release()
                 heads.pop('_trees', None)   # 작업이 도는 동안 파일 목록을 메모리에 쥐고 있지 않게
+            guard.phase('집 PC 깨우기', PHASE_S)
             for a in asks:   # 잠금을 놓은 뒤에 — 못 올려도 HOME_ASK_S 뒤 서버가 그대로 돈다
                 try:
                     with time_limit(90, '집 PC 깨우기'):
@@ -1847,14 +1996,21 @@ def tick(lane):
             ln, job, why, slot, changed, lk, t0 = pick
             say(f'시작 {job["name"]} ({why}{" " + slot.strftime("%H:%M") if slot else ""}) — {"작은" if light else "큰"} 자리')
             big_in_light = light and not is_light(job)
+            hard = None
+            guard.phase(f'작업 {job["name"]}', job_limit(job))
             try:
                 res = run_job(ln, job, why, slot, changed, A.no_push)
+            except TickHard as e:
+                hard, res = e, {'ok': False, 'status': 'fail', 'rc': 124, 'note': str(e)[:160], 'pushed': False}
             finally:
                 drop_locks(lk)
                 if big_in_light:
                     jdump({}, root('state', 'light_pass.json'))
             res['seat'] = 'light' if light else 'big'
+            guard.phase('끝 기록', PHASE_S)
             rec_finish(ln, job, why, slot, changed, res, t0)
+            if hard:
+                break
     finally:
         glk.release()
 

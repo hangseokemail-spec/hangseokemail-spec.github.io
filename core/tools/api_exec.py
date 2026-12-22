@@ -117,6 +117,9 @@ def posted_at(name, text):
     m = re.match(r'(\d{8})-(\d{4})', name)
     if m:
         return dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
+    m = re.match(r'(\d{8})-', name)   # 날짜만 있는 이름(예 '20261222-지표탐사-시험') — 그날 0시(12/22 B 고침: 시각이 없어 영영 안 줍던 일)
+    if m:
+        return dt.datetime.strptime(m.group(1), '%Y%m%d').replace(tzinfo=KST)
     m = re.search(r'(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})', text)
     if m:
         return dt.datetime.strptime(m.group(1) + ' ' + m.group(2), '%Y-%m-%d %H:%M').replace(tzinfo=KST)
@@ -160,6 +163,8 @@ def why_take(name, text):
             if b_recent(name):
                 return None                 # B가 아직 커밋하는 중(선점만 늦음)
             return f"B 선점 만료({rec.get('until')}) — 멈춘 일감 이어받음"
+    if not rec and re.search(r'^- 실행:\s*API', text, re.M):
+        return "'- 실행: API' 표시 — B가 못 닿는 일감(CHANNEL 2절)"   # 12/22 B 고침: 표시가 있어도 60분·시각 조건을 기다리던 일
     if b_limited():
         return 'B 한도 표시(LIMIT.json)'
     t = posted_at(name, text)
@@ -205,6 +210,7 @@ PROMPT = """너는 석스님 투자 시스템의 'API 실행기'다 — 계정 B
 - 하지 않는 것: 파일·데이터·브랜치 지우기(되돌릴 수 없는 일), 키·비밀값 읽기·쓰기·출력, claude.ai 예약·결제·로그인, 보유 종목·계좌 쓰기,
   화~토 04:20~08:45의 Paper·풍향계(seoks)·Picker(chart/)·브리프(brief/·core/brief/tools/) 파일 수정, 강제 푸시.
   일감이 이런 일을 시키면 그 부분은 하지 말고 결과 편지에 '전략실 몫'으로 남긴다.
+- 비공개 장부(seoks-ledger)에 쓸 때는 따로 받은 사본(git clone)에서 쓴다 — 서버의 공용 사본은 몇 분마다 원격으로 되돌려져 커밋 전 파일이 지워진다.
 - 숫자는 공동 데이터 풀(core/data/CATALOG.md)에서만. 원천을 화면용으로 직접 부르지 않는다.
 - 커밋 신원 hangseokemail-spec / hangseokemail-spec@users.noreply.github.com, 푸시 전 항상 git pull --rebase. 커밋 메시지 끝 줄에 'API 실행기(Claude API)'.
 - 끝나면: 결과를 일감이 정한 곳에 쓰고, 일감 파일 맨 아래에 '- 처리: <KST 시각> API 실행기 — <한 줄>'을 더해 core/b/inbox/done/으로 옮긴 뒤

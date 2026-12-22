@@ -78,7 +78,7 @@ def pick(gaps, sent, today, now=None):
     out, seen = [], set()
     for g in gaps:
         k = g.get('key')
-        if not isinstance(k, str) or not k or k in seen or k in done:
+        if not isinstance(k, str) or not k or k in seen or k in done or g.get('ack'):   # ack = 고침 끝, 지난 기록만 남음(depth_check)
             continue
         try:
             runs = int(g.get('runs') or 0)
@@ -262,6 +262,7 @@ def selftest():
            {'key': 'slot:f', 'runs': 2, 'what': 'f (마지막 12-20 14:00)'}, {'key': 'slot:g', 'runs': 2, 'what': 'g (마지막 02-30 10:00)'}]
     assert [x['key'] for x in pick(bad, {}, '2026-12-20', t0)] == ['e']
     assert pick([{'key': 'e', 'runs': 2}], {'last': {'e': '2026-12-20T02:00+09:00'}}, '2026-12-20', t0) == []
+    assert pick([{'key': 'h', 'runs': 27, 'ack': '고침 끝'}], {}, '2026-12-20', t0) == []
     ny = dt.datetime(2027, 1, 1, 0, 30, tzinfo=KST)
     assert last_miss({'what': '(마지막 12-31 23:55)'}, ny).year == 2026
     assert ts('2026-12-20T10:00') and ts('2026-12-20T01:00Z').hour == 1 and ts('x') is None

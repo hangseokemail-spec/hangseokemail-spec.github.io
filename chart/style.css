@@ -8,7 +8,7 @@
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.55;letter-spacing:-.005em}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
 .top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line)}
 .top-in{display:flex;align-items:center;gap:16px;height:64px}
 .back{font-size:14px;color:var(--ink2);text-decoration:none;white-space:nowrap}
@@ -791,3 +791,10 @@ ul.sh-list{list-style:none;padding-left:0}ul.sh-list .sepa-chip{margin-right:6px
 /* 12/17 디자인 점검: 사다리는 이름만(값은 계획 칸) — 이름표 한 줄이라 높이를 줄임 */
 .ladder .lp.dn em{top:56px}
 .pc-p b{font-size:16px}
+
+/* 누르고 있으면 모든 칸을 꿰뚫는 세로선(app.js #xline) */
+#chart-card{position:relative}#chart,#chart-rsi,#chart-macd,.pane-label{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#xline{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}#xline[hidden]{display:none}#xline .skc-t{--ink:#212529;--soft:#5a6058;--bg:#fff;--line:#dfe2dc}#xline i{position:absolute;width:1.6px;background:#212529}#xline>b{position:absolute;background:rgba(33,37,41,.07)}
+
+/* 넓은 화면: 섹터 막대를 굵게(12/23) */
+@media(min-width:1000px){.sb-wrap{gap:8px}.sb-track{height:22px}.sb-row{grid-template-columns:150px 1fr 72px;font-size:15px}}

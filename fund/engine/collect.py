@@ -11,7 +11,7 @@
 """
 import argparse, csv, datetime as dt, gzip, json, os, sys, time, urllib.request, urllib.error
 UA = (os.environ.get('SEC_UA') or '').strip() or 'fundamental-research/1.0'
-TAGS = """RevenueFromContractWithCustomerExcludingAssessedTax RevenueFromContractWithCustomerIncludingAssessedTax Revenues SalesRevenueNet SalesRevenueGoodsNet RevenuesNetOfInterestExpense
+TAGS = """RevenueFromContractWithCustomerExcludingAssessedTax RevenueFromContractWithCustomerIncludingAssessedTax Revenues SalesRevenueNet SalesRevenueGoodsNet RevenuesNetOfInterestExpense InterestIncomeExpenseNet NoninterestIncome RegulatedAndUnregulatedOperatingRevenue RevenuesExcludingInterestAndDividends OperatingLeasesIncomeStatementLeaseRevenue
 GrossProfit CostOfRevenue CostOfGoodsAndServicesSold CostOfGoodsSold OperatingIncomeLoss NetIncomeLoss NetIncomeLossAvailableToCommonStockholdersBasic ProfitLoss
 IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments
 IncomeTaxExpenseBenefit InterestExpense InterestExpenseNonoperating ResearchAndDevelopmentExpense
@@ -26,7 +26,7 @@ InventoryNet AccountsReceivableNetCurrent RevenueRemainingPerformanceObligation 
 FRAMES_DUR = ['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'SalesRevenueNet',
               'OperatingIncomeLoss', 'NetIncomeLoss', 'GrossProfit', 'NetCashProvidedByUsedInOperatingActivities', 'PaymentsToAcquirePropertyPlantAndEquipment', 'ShareBasedCompensation']
 FRAMES_INST = ['Assets', 'StockholdersEquity']
-PRED = {'XOM': [34088], 'GOOGL': [1288776], 'DIS': [1001039], 'BLK': [1364742], 'ETN': [31277], 'LIN': [884905], 'MDT': [64670], 'MRVL': [1058057], 'AVGO': [1649338, 1441634]}
+PRED = {'SYY': [96021], 'APA': [6769], 'XOM': [34088], 'GOOGL': [1288776], 'DIS': [1001039], 'BLK': [1364742], 'ETN': [31277], 'LIN': [884905], 'MDT': [64670], 'MRVL': [1058057], 'AVGO': [1649338, 1441634]}
 _last = [0.0]
 
 
@@ -68,6 +68,17 @@ def facts(cik):
     d = (g.get('dei', {}).get('EntityCommonStockSharesOutstanding') or {}).get('units', {}).get('shares', [])
     out['dei:shares'] = [[None, r['end'], r['val'], r['filed'], r['form']] for r in d]
     return out, j.get('entityName')
+
+
+def tags(cik, since):
+    """매출로 쓸 항목을 찾지 못한 회사가 요즘 어떤 이름으로 적는지. {항목: [시작, 끝, 값]}"""
+    g = ((get(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json') or {}).get('facts') or {}); o = {}
+    for n, G in g.items():
+        for t, v in G.items():
+            if not any(w in t for w in ('Revenue', 'Sales', 'InterestIncome', 'InterestAndDividend', 'NoninterestIncome', 'NetIncomeLoss', 'ProfitLoss')): continue
+            r = [x for u, L in v.get('units', {}).items() if u != 'shares' for x in L if x.get('start') and x['end'] >= since]
+            if r: x = max(r, key=lambda x: (x['end'], x['start'])); o[f'{n}:{t}'] = [x['start'], x['end'], x['val'], x.get('form')]
+    return o
 
 
 def yahoo(sym):

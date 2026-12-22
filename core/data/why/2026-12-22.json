@@ -1,0 +1,108 @@
+{
+ "date": "2026-12-22",
+ "made": "2026-12-23 06:15",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "CDNS",
+   "chg": -13.86,
+   "why": "미 의회가 12/21 반도체 수출통제 현대화법을 통과시켜 칩 설계 소프트웨어까지 매도가 번졌고, 케이던스는 3분기 매출의 16%가 중국에서 나온다.",
+   "src": [
+    "Benzinga|https://www.benzinga.com/markets/tech/26/12/64385093/why-is-cadence-design-systems-stock-sinking-tuesday"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  },
+  {
+   "t": "COHR",
+   "chg": -12.62,
+   "why": "하원이 12/21 반도체 수출통제 법안을 331-0으로 통과시켜 대통령에게 넘기자 AI 광통신 부품주가 칩주와 함께 크게 밀렸다.",
+   "src": [
+    "Investing.com|https://www.investing.com/news/stock-market-news/why-is-coherent-stock-tumbling-today-93CH-5100670",
+    "Stocktwits|https://stocktwits.com/news-articles/markets/equity/cohr-stock-plunges-as-chip-export-curbs-rattle-ai-infrastructure-trade-lite-axti-aaoi-also-fall/cNdhNzMRaI3"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  },
+  {
+   "t": "SNPS",
+   "chg": -10.68,
+   "why": "중국으로 가는 첨단 칩 수출을 조이는 법안이 12/21 의회를 통과해 대통령 서명만 남기자 칩 설계 소프트웨어주가 함께 밀렸다.",
+   "src": [
+    "Unusual Whales|https://unusualwhales.com/news/synopsys-stock-falls-chip-export-curbs-2026-12-22",
+    "TheStreet Pro|https://pro.thestreet.com/stock-market-today/2026-12-22"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  },
+  {
+   "t": "NVDA",
+   "chg": -4.6,
+   "why": "AI 칩 중국 수출을 막는 법안이 의회를 통과한 데 이어, 신용평가사 S&P가 엔비디아 신용등급을 AA에서 AA-로 한 단계 내렸다.",
+   "src": [
+    "Reuters|https://gvwire.com/2026/12/22/wall-street-retreats-on-chip-export-curbs-nvidia-extends-losses-on-sp-move/",
+    "StockTitan|https://www.stocktitan.net/articles/stock-market-today-live-december-22-2026"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  },
+  {
+   "t": "EQT",
+   "chg": 4.42,
+   "why": "밤사이 날씨 예보가 더 추운 쪽으로 바뀌어 난방 수요 기대에 1월물 천연가스 선물이 올랐다.",
+   "src": [
+    "Kalkine|https://kalkine.com/news/energy/why-is-eqt-nyseeqt-up-333-as-colder-forecasts-lift-natural-gas"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  },
+  {
+   "t": "GILD",
+   "chg": 3.77,
+   "why": "미국 식품의약국(FDA)이 다발골수종 세포치료제 젠드마이아(Zenddmya)를 가속 승인했다 — 4월 77억 달러에 마친 아셀엑스 인수의 핵심 약이다.",
+   "src": [
+    "Proactive|https://finance.yahoo.com/healthcare/articles/gilead-sciences-shares-jump-3-154000511.html",
+    "Reuters|https://gvwire.com/2026/12/22/wall-street-retreats-on-chip-export-curbs-nvidia-extends-losses-on-sp-move/"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  },
+  {
+   "t": "TSM",
+   "chg": -3.05,
+   "why": "미 의회의 첨단 칩·장비 중국 수출통제 법안 통과로 반도체주가 한꺼번에 팔리면서 함께 내렸다.",
+   "src": [
+    "StockTitan|https://www.stocktitan.net/articles/stock-market-today-live-december-22-2026",
+    "TheStreet Pro|https://pro.thestreet.com/stock-market-today/2026-12-22"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  }
+ ],
+ "sectors": [
+  {
+   "s": "XLK",
+   "why": "AI 칩 수출통제 법안이 의회를 통과해 반도체·장비·칩 설계 소프트웨어주가 급락하며 기술 업종이 가장 약했다.",
+   "src": [
+    "Reuters|https://gvwire.com/2026/12/22/wall-street-retreats-on-chip-export-curbs-nvidia-extends-losses-on-sp-move/",
+    "TheStreet Pro|https://pro.thestreet.com/stock-market-today/2026-12-22"
+   ]
+  },
+  {
+   "s": "XLE",
+   "why": "호르무즈 해협 부근 유조선 공격으로 WTI가 3.3% 올라 배럴당 84.34달러에 정산되면서 에너지 업종이 가장 강했다.",
+   "src": [
+    "StockTitan|https://www.stocktitan.net/articles/stock-market-today-live-december-22-2026",
+    "TheStreet Pro|https://pro.thestreet.com/stock-market-today/2026-12-22"
+   ]
+  },
+  {
+   "s": "XLI",
+   "why": "데이터센터용 발전 장비를 파는 캐터필러가 칩주 약세와 함께 내려 산업재 업종을 끌어내렸다.",
+   "src": [
+    "Reuters|https://gvwire.com/2026/12/22/wall-street-retreats-on-chip-export-curbs-nvidia-extends-losses-on-sp-move/"
+   ]
+  }
+ ],
+ "note": "EXE·WELL·FTNT는 12/22 당일 개별 원인 기사를 찾지 못해 뺌. XLC·XLP는 브리프 Chart 탭 몫."
+}
