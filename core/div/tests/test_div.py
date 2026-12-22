@@ -1,0 +1,96 @@
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import numpy as np
+import newsroom as N
+import ruler as R
+
+
+def world(weeks, skill, seed, per=6, common=.0):
+    """skill: 기자마다의 실력(0이면 과거 비율에 잡음만 더함). 뒤로 갈수록 나쁜 기자는 음수(잡음이 큼)"""
+    r, out = np.random.default_rng(seed), []
+    for w in range(weeks):
+        for q in range(per):
+            x = r.normal(0, .8)
+            y = int(r.random() < 1 / (1 + np.exp(-(x))))
+            c = r.normal(0, common)
+            for i, s in enumerate(skill):
+                l = max(s, 0) * x + r.normal(0, .35 + max(-s, 0)) + c
+                out.append(dict(who=f'g{i:02d}', q=f'{w}-{q}', kind='급락', week=w, p=float(1 / (1 + np.exp(-l))), base=.5, y=y))
+    return out
+
+
+def test_ruler():
+    r = np.random.default_rng(0)
+    base = {i: .5 for i in range(200)}
+    a, b = r.normal(0, 1, 200), r.normal(0, 1, 200)
+    f = lambda v: {i: float(1 / (1 + np.exp(-x))) for i, x in enumerate(v)}
+    rows = {'가': R.forecast_row(f(a), base), '가2': R.forecast_row(f(a + r.normal(0, .1, 200)), base), '나': R.forecast_row(f(b), base)}
+    g = R.report(rows)
+    assert g['groups'] == [['가', '가2'], ['나']] and 1.5 < g['heads'] < 2.2, g
+    u = [f't{i}' for i in range(300)]
+    same = {f'c{i}': R.picks_row(u[:9] + [u[20 + i]], u) for i in range(12)}   # 위 10곳 가운데 9곳이 같은 후보 12벌
+    h = R.report(same)
+    assert h['heads'] < 1.4 and len(h['groups']) == 1, h
+    m = {i: x for i, x in enumerate(r.normal(0, .01, 300))}
+    q = R.returns_row({i: 1.3 * x for i, x in m.items()}, m)
+    assert max(abs(v) for v in q.values()) < 1e-9
+
+
+def test_same_answer():
+    s = {'가': {'1일': '오름', '2일': '오름'}, '나': {'1일': '내림', '2일': '오름'}, '다': {'1일': '내림', '2일': '오름'}}
+    assert R.same_answer(s) == {'1일': .333, '2일': 1.}
+
+
+def test_exam():
+    r = np.random.default_rng(1)
+    p = {i: float(x) for i, x in enumerate(r.uniform(.2, .8, 40))}
+    j = {i: v + .01 for i, v in p.items()}
+    s = {i: v + .12 * (-1) ** i for i, v in p.items()}
+    o = {i: float(x) for i, x in enumerate(r.uniform(.2, .8, 40))}
+    assert R.entry_exam(p, j, s, {'남': o})['ok']
+    assert not R.entry_exam(p, j, j, {'남': o})['ok']   # 자료를 바꿔도 안 움직이면 탈락
+    assert not R.entry_exam(p, j, s, {'쌍둥이': j})['distinct']
+    y = {i: int(r.random() < v) for i, v in p.items()}
+    assert R.blind_twin(p, o, y)['n'] == 40
+
+
+def test_review_catches_bad():
+    recs = world(80, [.4] * 7 + [-1.5] + [.4] * 3, 3)
+    t = N.table(recs)
+    team, bench = [f'g{i:02d}' for i in range(8)], [f'g{i:02d}' for i in range(8, 11)]
+    x = N.review(t, team, bench, 80)
+    assert x['weak'] == 'g07' and x['nominee'] in bench, x
+    assert N.review(t, team, bench, 80, last_fire=70)['weak'] is None      # 석 달이 안 됐으면 기다림
+    assert N.review(t, team, bench, 80, last_fire=70, cheats=['g01'])['rest'] == ['g01']
+    v = N.trial(t, [k for k in team if k != 'g07'], 'g07', 'g08', 60)
+    assert v['done'] and v['seat'] == 'g08', v
+    same = N.table(world(80, [.4] * 8, 9))
+    assert N.review(same, team, [], 80)['weak'] is None
+    assert N.fire_line(N.weekly(same, team)[1], runs=30) <= N.RULE['line']
+
+
+def test_shares():
+    t = N.table(world(80, [.8, .8, 0, 0, 0], 5))
+    team = [f'g{i:02d}' for i in range(5)]
+    seats = dict(zip(team, 'AABCD'))
+    s = N.shares(t, 10, team)
+    assert abs(sum(s.values()) - 1) < 1e-3
+    for w in range(28, 80, 4):
+        s = N.shares(t, w, team, s, seats)
+    assert s['g00'] > s['g02'] and s['g01'] > s['g03'] and abs(sum(s.values()) - 1) < 1e-3, s
+    assert min(s['g02'], s['g03'], s['g04']) >= .028, s
+
+
+def test_lone():
+    pr = {'가': .5, '나': .55, '다': .2}
+    s = {'가': .3, '나': .3, '다': .3, 'base': .1}
+    ok = dict(why='재고가 줄었다', flip='수출이 두 번 늘면', by='2027-02-11', then=.45)
+    assert [v['who'] for v in N.lone_voices(pr, .5, {'다': ok}, s, .1)] == ['다']
+    assert N.lone_voices(pr, .5, {}, s, .1) == []
+
+
+if __name__ == '__main__':
+    for k, f in list(globals().items()):
+        if k.startswith('test_'):
+            f()
+            print('통과', k)
