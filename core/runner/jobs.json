@@ -910,7 +910,9 @@
    "where": "server",
    "where_why": "가벼움(장중 한 번 몇 초)",
    "mem_mb": 40,
-   "mem_src": "추정(표준 라이브러리)"
+   "mem_src": "추정(표준 라이브러리)",
+   "starve_min": 60,
+   "starve_why": "12/22 오퍼스 5.6 개선(다): 12/21 밤 미국 장중에 거의 안 돎(prices-live·toss-us-live 0번) — priority는 올리지 않고 하룻밤 횟수를 본 뒤 정함"
   },
   {
    "name": "chart-intraday",
@@ -1261,7 +1263,16 @@
    "where": "server",
    "where_why": "OpenDART 키(서버 비밀값)",
    "mem_mb": 60,
-   "mem_src": "잼 19~38MB"
+   "mem_src": "잼 19~38MB",
+   "late_ok_min": 600,
+   "starve_min": 11000,
+   "late_why": "12/22 오퍼스 5.6 개선(다): 주 1회 칸이 자리 다툼에 밀려 통째로 빠짐(국내 실적 12/20~21 세 칸·주간 총평 12/19)",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "keys-work-auto",
@@ -4610,7 +4621,9 @@
    "note": "대행 H4(D-hq-2026-12-13-W50마무리 ⑥): 알파카 '보도 급증 종목' 카드 측정 견본 — 12/15~12/19 화~토 06:40 판마다 최대 5장(거르개 셋: 첫 주어·보도자료 한 뿌리·증권사는 등급·목표가만, 문턱은 importance.t_crowd 숫자 그대로) → core/data/alpaca/cards/<판>.json, 쓰임 세기 usage.json(12/20 10:00 마지막). 브리프 지면·순위·importance.py는 건드리지 않음. 12/20 일요 안건: 5판 동안 2번 미만이면 카드 끄고 시계 숫자만. 먼저 alpaca.py news로 밤사이 기사를 받음(같은 signal 줄이라 alpaca-news와 겹치지 않음).",
    "settle": {
     "skip": "발표형 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "off_note": "2026-12-22 — 12/15~12/20 측정 기간 끝. 실행 기록 0번이라 \"측정 0판 — 판정 못 함\"(안 쓰였다는 뜻이 아님). 다시 잴지 접을지는 전략실 물음"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -4981,7 +4994,9 @@
    "need_1201": "아니오(장중)",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "starve_min": 60,
+   "starve_why": "12/22 오퍼스 5.6 개선(다): 12/21 밤 미국 장중에 거의 안 돎(prices-live·toss-us-live 0번) — priority는 올리지 않고 하룻밤 횟수를 본 뒤 정함"
   },
   {
    "name": "toss-ws-probe-1202",
@@ -6886,7 +6901,7 @@
     "1-56/5 22,23 * * 1-5",
     "1-56/5 0-6 * * 2-6"
    ],
-   "late_ok_min": 4,
+   "late_ok_min": 15,
    "log_skip": false,
    "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-closed",
    "skip_on": [
@@ -6907,7 +6922,9 @@
    "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 장중 5분마다 130종목 spark 7번 → 서버 quote.json(허브 요약은 30분에 한 번만 커밋)",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "starve_min": 15,
+   "starve_why": "12/22 오퍼스 5.6 개선(다): 12/21 밤 미국 장중에 거의 안 돎(prices-live·toss-us-live 0번) — priority는 올리지 않고 하룻밤 횟수를 본 뒤 정함"
   },
   {
    "lane": "prices",
@@ -6920,7 +6937,7 @@
    "cron": [
     "50 8 * * 2-6"
    ],
-   "late_ok_min": 120,
+   "late_ok_min": 300,
    "checkouts": [
     {
      "repo": "top100",
@@ -6952,7 +6969,8 @@
    "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 앱이 직접 받은 가격 vs 풀(종가 0.05%·날짜). 이틀 연속 맞으면 그 앱 전환(PRICES.md 6절)",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "starve_min": 1500
   },
   {
    "lane": "prices",
@@ -9126,7 +9144,9 @@
    "where": "server",
    "mem_mb": 40,
    "mem_src": "추정(git 합치기)",
-   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): 12/8 한정. locked/2026-12-08.json이 있고 checks.ok면 wip/brief-switch(가판대 금융 3장·옛 주소 넘김·bridge-release 끔·지침)를 main에 --no-ff로 합쳐 올리고 합친 커밋을 core/brief/switch.json에. 08:22부터 2분마다·brief-lock·brief-lock-deadline 뒤 바로, 12:10까지(창간호 마감 12:00 — 석스님 12/7 21:05). 잠근 판이 없으면 아무것도 안 함. 옛 판으로 되돌리지 않는다(RUNBOOK 6절 R2·R3 폐지 — 깨지면 새 판 수정판)"
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): 12/8 한정. locked/2026-12-08.json이 있고 checks.ok면 wip/brief-switch(가판대 금융 3장·옛 주소 넘김·bridge-release 끔·지침)를 main에 --no-ff로 합쳐 올리고 합친 커밋을 core/brief/switch.json에. 08:22부터 2분마다·brief-lock·brief-lock-deadline 뒤 바로, 12:10까지(창간호 마감 12:00 — 석스님 12/7 21:05). 잠근 판이 없으면 아무것도 안 함. 옛 판으로 되돌리지 않는다(RUNBOOK 6절 R2·R3 폐지 — 깨지면 새 판 수정판)",
+   "enabled": false,
+   "off_note": "2026-12-22 — 12/8 전환 끝. 그 뒤에도 after로 발행일마다 11번 돌며 잠금과 공개 사이에 main을 다시 받아 합쳤다(12/19 5분 46초). 원격 갈래 wip/brief-switch는 지우지 않음"
   },
   {
    "name": "brief-release",
@@ -9140,8 +9160,7 @@
    "after": [
     "brief-lock",
     "brief-lock-deadline",
-    "brief-lock-early",
-    "brief-switch"
+    "brief-lock-early"
    ],
    "checkouts": [
     {
@@ -10169,7 +10188,8 @@
      "wealth/qa",
      "wealth/acks.jsonl",
      "wealth/alerts.jsonl",
-     "wealth/turn/book_state.json"
+     "wealth/turn/book_state.json",
+     "wealth/actions.jsonl"
     ],
     "message": "자산관리사 장부 {kst_date} {kst_hm}(서버 wealth-book — 화면 입력·물어보기 옮김, 새 판단·답 알림 줄)"
    },
@@ -11395,7 +11415,9 @@
    "mem_mb": 90,
    "mem_src": "추정(radar-watch와 같음 — 보도자료 한 장)",
    "need_1201": "아니오",
-   "note": "12/13 수신기 판정(B 일감 20261213-1116, 원편지 20261213-1035 제 안 A): MU FY2027 1분기(12/17 장 마감 뒤 실적, 12/18 KST 아침) Opus 그림자 한 번 — review_explain.py shadow-pr MU-FY2027Q1(8-K 보도자료 judge 배치 정독, 약 0.05달러, earnings 칸 안 — 한도 올리기 아님). 12/18 06:40·07:55·10:35 세 시각만. MU 8-K가 없으면(이번 분기 8-K 접수일 < announced) shadow-pr가 실패로 끝나 다음 시각에 다시, 결과 파일 core/radar/review/shadow/MU-FY2027Q1-s4pr.json(완료 표시)이 생기면 skip_if로 다시 안 돎. CA.batch owner(radar_review)도 같은 라벨 중복을 막음. 결과는 review/shadow/에만(화면 안 올림). 12/18 지나면 지워도 됨."
+   "note": "12/13 수신기 판정(B 일감 20261213-1116, 원편지 20261213-1035 제 안 A): MU FY2027 1분기(12/17 장 마감 뒤 실적, 12/18 KST 아침) Opus 그림자 한 번 — review_explain.py shadow-pr MU-FY2027Q1(8-K 보도자료 judge 배치 정독, 약 0.05달러, earnings 칸 안 — 한도 올리기 아님). 12/18 06:40·07:55·10:35 세 시각만. MU 8-K가 없으면(이번 분기 8-K 접수일 < announced) shadow-pr가 실패로 끝나 다음 시각에 다시, 결과 파일 core/radar/review/shadow/MU-FY2027Q1-s4pr.json(완료 표시)이 생기면 skip_if로 다시 안 돎. CA.batch owner(radar_review)도 같은 라벨 중복을 막음. 결과는 review/shadow/에만(화면 안 올림). 12/18 지나면 지워도 됨.",
+   "enabled": false,
+   "off_note": "2026-12-22 — 12/18 한 번짜리 시험(실패로 끝). cron에 해가 없어 내년 12월에 또 도는 것을 막음"
   },
   {
    "name": "probe-gemini-cli",
@@ -15470,7 +15492,16 @@
    "mem_src": "추정(표준 라이브러리 + API 1번)",
    "note": "석스님 12/12 16:06 '실적 레이더는 주간 총평으로 — 매주 새로 추가되는 걸 바탕으로 누적, 누적은 월별로 마무리(12월 첫째 주 → 둘째 주는 첫째 주와 합쳐 전체 맥락 … 1월은 다시 첫째 주만)'. 토 09:20 지난 금요일까지 그 달 1일부터 누적(judge 등급), 이번 주 새 발표·지난주 판단에서 바뀐 것 먼저. 이달 앞 주 총평이 빠져 있으면 첫째 주부터 차례로 먼저 채움(--week가 스스로). 말일 밤 마감은 radar-monthly(--month-final). 화면 /radar/#calls 주간 총평(2×2 카드).",
    "once": "2026-12-12T16:14",
-   "once_until": "2026-12-12T20:10"
+   "once_until": "2026-12-12T20:10",
+   "late_ok_min": 600,
+   "starve_min": 11000,
+   "late_why": "12/22 오퍼스 5.6 개선(다): 주 1회 칸이 자리 다툼에 밀려 통째로 빠짐(국내 실적 12/20~21 세 칸·주간 총평 12/19)",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "lane": "signal",
