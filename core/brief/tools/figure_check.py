@@ -421,7 +421,8 @@ def f_aux(ed, asof):
     out = []
     for c in mb.get('cards') or []:
         f, k = (str(c.get('id') or '') + '.').split('.')[:2]
-        if 'value' not in c and isinstance(c.get('lev_net_pct'), dict):   # COT 카드 — 화면 값·날짜는 lev_net_pct 칸
+        cot = 'value' not in c and isinstance(c.get('lev_net_pct'), dict)
+        if cot:   # COT 카드 — 화면 값·날짜는 lev_net_pct 칸
             c = dict(c, **{kk: c['lev_net_pct'].get(kk) for kk in ('date', 'value', 'chg_1w', 'chg_1w_kind')})
         d = J('core', 'series', f + '.json') or {}
         h = (d.get('hist') or {}).get('vix9d_vix3m' if k == 'vix_term' else k)
@@ -444,7 +445,13 @@ def f_aux(ed, asof):
         end = dt.date.fromisoformat(lt) - dt.timedelta(days=87)
         p = [x for x in h if str(x[0])[:10] >= end.isoformat()]
         if len(p) >= 2 and isinstance(c.get('chg_1w'), (int, float)):
-            wk = [x for x in h if str(x[0])[:10] <= (dt.date.fromisoformat(lt) - dt.timedelta(days=7)).isoformat()]
+            t1 = dt.date.fromisoformat(lt)
+            wk = [x for x in h if str(x[0])[:10] <= (t1 - dt.timedelta(days=7)).isoformat()]
+            if cot:   # 12/22 다8 — 주 2회 자료: 6~8일 앞 가운데 7일에 가장 가까운 줄(macro_us.week_prev와 같은 명세를 따로 적음)
+                near = [(abs((t1 - dt.date.fromisoformat(str(x[0])[:10])).days - 7), str(x[0]), x) for x in h if 6 <= (t1 - dt.date.fromisoformat(str(x[0])[:10])).days <= 8]
+                wk = [min(near)[2]] if near else []
+                if not near:
+                    bad.append(f'1주 변화 {c["chg_1w"]}인데 6~8일 앞 줄이 없음')
             if wk:
                 ch = lv - float(wk[-1][1])
                 if c.get('chg_1w_kind') == '차' and abs(ch - c['chg_1w']) > max(0.011, abs(lv) * TOL / 100):

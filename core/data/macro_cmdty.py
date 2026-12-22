@@ -23,6 +23,9 @@ import time
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from macro_us import week_prev  # noqa: E402  1주 전 보고 고르기(주 2회 COT, 12/22)
+
 UA = "Mozilla/5.0 (seoks macro_cmdty)"
 SYMS = [
     ("wti", "CL=F", "WTI 원유", "달러/배럴"),
@@ -219,9 +222,10 @@ def main():
             rows = cot(code)
             vals = [y for _, y in rows]
             i = len(vals) - 1
+            wp = week_prev(rows)
             cotd[key] = {"name": name, "date": rows[i][0], "mm_net_pct_oi": vals[i],
-                         "pct_3y": pct_rank(vals, i, win=156, minw=52),
-                         "chg_1w": round(vals[i] - vals[i - 1], 2) if i > 0 else None,
+                         "pct_3y": pct_rank(vals, i, win=sum(d > (dt.date.fromisoformat(rows[i][0]) - dt.timedelta(days=1096)).isoformat() for d, _ in rows), minw=52),   # 12/22 — 주 2회 공개라 줄 수가 아니라 날짜로 3년
+                         "chg_1w": round(vals[i] - wp[1], 2) if wp else None, "chg_from": wp[0] if wp else None,
                          "hist": [[d, y] for d, y in rows if d >= HIST_FROM]}
         except Exception as e:  # noqa: BLE001
             errs.append(f"COT {code}: {e}")

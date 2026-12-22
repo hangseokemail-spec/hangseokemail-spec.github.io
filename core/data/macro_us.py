@@ -153,6 +153,24 @@ def card(rows, win=WIN, back=5, lvl_digits=2, chg='abs'):
     return {'date': d, 'value': round(v, lvl_digits), 'chg_1w': c, 'chg_1w_kind': '%' if chg == 'pct' else '차', 'pos_3y': pct_rank([x for _, x in rows[-win:]], v)}
 
 
+def week_prev(rows, lo=6, hi=8):
+    """마지막 줄에서 lo~hi일 앞선 줄 가운데 7일에 가장 가까운 줄(같으면 더 앞선 줄). 없으면 None — 빠진 주를 1주 변화로 속이지 않게."""
+    d1 = dt.date.fromisoformat(rows[-1][0])
+    c = [(abs((d1 - dt.date.fromisoformat(d)).days - 7), d, v) for d, v in rows[:-1] if lo <= (d1 - dt.date.fromisoformat(d)).days <= hi]
+    return min(c)[1:] if c else None
+
+
+def cot_card(rows, years=3):
+    """COT 카드 — 날짜로 센다. CFTC가 2026년 12월부터 주 2회(월요일 기준 수요일·수요일 기준 금요일 공개)로 바꿔 '바로 앞 줄'은 이틀·닷새 전이다(12/22 다8)."""
+    if not rows:
+        return None
+    cut = (dt.date.fromisoformat(rows[-1][0]) - dt.timedelta(days=365 * years + 1)).isoformat()
+    c = card([r for r in rows if r[0] > cut], win=len(rows), back=len(rows))
+    p = week_prev(rows)
+    c.update(chg_1w=round(rows[-1][1] - p[1], 2) if p else None, chg_from=p[0] if p else None)
+    return c
+
+
 def ffill_join(a, b, fn):
     """두 시계열을 a 날짜에 맞춰(b는 직전 값) fn(a, b)."""
     out, j, last = [], 0, None
@@ -251,14 +269,14 @@ def b_cot(since):
             d = r['report_date_as_yyyy_mm_dd'][:10]
             lev.append((d, (fnum(r['lev_money_positions_long']) - fnum(r['lev_money_positions_short'])) / oi * 100))
             am.append((d, (fnum(r['asset_mgr_positions_long']) - fnum(r['asset_mgr_positions_short'])) / oi * 100))
-        cl, ca = card(lev, win=WIN_W, back=1), card(am, win=WIN_W, back=1)
+        cl, ca = cot_card(lev), cot_card(am)
         board[k] = {'name': f'COT {nm}', 'unit': '미결제약정 대비 %', 'report_date': cl and cl['date'],
                     'lev_net_pct': cl, 'am_net_pct': ca,
                     'read': '레버리지 펀드(헤지펀드)·자산운용사 순포지션. 3년 중 위치가 90 넘거나 10 밑이면 한쪽 쏠림 — 쏠림이 클수록 되돌림 위험(12/3 시험에서 S&P500 역발상 점수는 앞날 관계 약함)',
-                    'note': '화요일 기준, 금요일 15:30(미 동부) 공개'}
-        hist[k] = {'lev': tail(lev, WIN_W + 10), 'am': tail(am, WIN_W + 10)}
+                    'note': '주 2회 공개(미 동부 15:30) — 수요일에 월요일 기준, 금요일에 수요일 기준(2026-12부터, 전에는 화요일 기준 금요일). 1주 변화는 6~8일 앞 보고와 견줌'}
+        hist[k] = {'lev': tail(lev, 2 * WIN_W + 20), 'am': tail(am, 2 * WIN_W + 20)}
         time.sleep(0.5)
-    return {'about': 'CFTC 금융선물 포지션(TFF, 매주 금 공개) — 점수 밖', 'board': board, 'hist': hist}
+    return {'about': 'CFTC 금융선물 포지션(TFF, 수·금 공개) — 점수 밖', 'board': board, 'hist': hist}
 
 
 def b_liq(since):
