@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-22 06:32 KST",
+ "updated": "2026-12-23 05:55 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -418,6 +418,33 @@
    "home_why": "12/19 석스님 \"이 컴이 켜져 있으면 서버 대용으로\"(B 3단계): 켜지는 창이면 집 PC가 먼저, 안 잡거나 실패하면 서버 — core/home/README.md",
    "timeout_min_before": 40,
    "timeout_why": "12/22 19:20 hq 임시: 오늘 6번 40분 시간 초과(supertrend 반복에서 멈춤, finance 넘김 편지 20261222-1825)로 큰 자리를 붙잡아 아침 순서가 밀림. 평소 8분 → 15분 한도, 07:45 칸에서 다시. finance가 원인을 고치면 timeout_min_before로 되돌릴 것."
+  },
+  {
+   "name": "chart-st-diag",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "where": "server",
+   "where_why": "서버 캐시 chart_px와 서버 패키지에서만 생기는 멈춤이라 서버에서 잼",
+   "cron": [
+    "50 8 23 12 *",
+    "20 10 23 12 *"
+   ],
+   "late_ok_min": 60,
+   "timeout_min": 6,
+   "mem_mb": 90,
+   "mem_src": "추정(일봉 csv 하나씩)",
+   "cmd": [
+    "python core/runner/chart_st_diag.py core/ops/chart_st_diag.txt"
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/chart_st_diag.txt"
+    ],
+    "message": "chart-daily 슈퍼트렌드 진단 {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "12/23 금융 신선도: chart-daily가 12/22부터 슈퍼트렌드(pandas_ta_classic)에서 멈춰 시간 초과(hq 편지 core/signal/finance/inbox/20261222-1825). 읽기만 하는 한 번짜리 진단 — 끝나면 지움."
   },
   {
    "name": "chart-sectors",
@@ -1248,7 +1275,7 @@
     "55 7 * * 2-6"
    ],
    "late_ok_min": 300,
-   "timeout_min": 10,
+   "timeout_min": 30,
    "cmd": [
     "python3 ta/engine.py build"
    ],
@@ -1261,7 +1288,8 @@
    },
    "mem_mb": 260,
    "mem_src": "12/22 ta 편지 1345: 경쟁장(ta/evo/live.py) 포함 클라우드 최대 179MB, 서버 일봉 여유 — 이전: 잼(클라우드 564종목 28MB·4.6초) — 서버 풀 읽기 여유분 더함",
-   "note": "타점(ta/) 매일 갱신 — 석스님 12/22 09:53 결정 카드 'seoks.app에 올리기', ta 편지 20261222-0954. 아침 순서 chart-daily 바로 뒤. 손 실행 core/runner/kick/ta-build.txt"
+   "note": "타점(ta/) 매일 갱신 — 석스님 12/22 09:53 결정 카드 'seoks.app에 올리기', ta 편지 20261222-0954. 아침 순서 chart-daily 바로 뒤. 손 실행 core/runner/kick/ta-build.txt",
+   "timeout_why": "12/23 금융 신선도: 12/22 낮 80초였으나 그날 주봉·월봉·지표 18개·장중 재료(live.json)·도전자 두 개(evo·trend, 각 240초 한도, numba)가 붙어 12/23 04:07 큰 자리에서 10분 초과로 실패. 30분으로 늘림 — 브리프 잠금 창(08:20~08:35)엔 est 25분이라 시작 안 하고 그 뒤 돈다."
   },
   {
    "name": "pb-live",
@@ -9062,6 +9090,11 @@
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
    ],
    "timeout_min": 40,
+   "nice": 19,
+   "vars": {
+    "AGENT_TASKS_START_S": "600"
+   },
+   "cap_why": "12/22 서버 tick 일감: 한 회차가 16~20분씩 큰 자리를 쥐고 CPU를 써 다른 작업이 밀림 — 시작 10분 뒤에는 새 일감을 집지 않고 줄에 다시 세움(하던 일감은 끝까지), nice 19",
    "commit": [
     {
      "paths": [
@@ -9280,7 +9313,9 @@
      "link": "{tmp}/seoks"
     }
    ],
-   "late_why": "12/22 A 신선도: late_ok 5라 07:25(agent-tasks 큰 자리 9분)·07:45(prices-daily 9분) 칸이 사라지고 08:05에야 돎 — 12분(다음 칸 전)"
+   "late_why": "12/22 A 신선도: late_ok 5라 07:25(agent-tasks 큰 자리 9분)·07:45(prices-daily 9분) 칸이 사라지고 08:05에야 돎 — 12분(다음 칸 전)",
+   "own_clone": "watch",
+   "own_clone_why": "12/23 금융 신선도: 07:37~08:19 허브 저장소 잠금을 ta-build(10분 초과)·prices-daily(15분)·chart-daily(15분 초과)가 잇달아 쥐어 precheck 07:45·08:05·08:12 칸이 사라지고 fresh-gate 08:15 칸이 08:19에 돎. 따로 한 벌(watch, signal-watch·workroom-state와 같은 짧은 작업 몫)로 긴 허브 작업을 기다리지 않게. 올림은 theirs라 겹쳐도 안전."
   },
   {
    "name": "newhigh-keep",
@@ -11375,7 +11410,9 @@
   },
   {
    "name": "radar-api-card",
-   "late_ok_min": 150, "late_why": "12/23 금융 순환 남은 빈 곳(B 실행기): 밤 22:10·23:40 칸이 큰 자리 혼잡(pb-board 25~45분 시간 초과·etf-us-changes-kick 8분 실패 되풀이·backup-drive 48분)으로 기본 90분 안에 못 돌고 사라짐 — 150분이면 다음 칸 전까지 한 번은 돈다(칸 자체는 대개 '이미 됨' 건너뜀, 새 콜은 after로 바로)", "lane": "signal",
+   "late_ok_min": 150,
+   "late_why": "12/23 금융 순환 남은 빈 곳(B 실행기): 밤 22:10·23:40 칸이 큰 자리 혼잡(pb-board 25~45분 시간 초과·etf-us-changes-kick 8분 실패 되풀이·backup-drive 48분)으로 기본 90분 안에 못 돌고 사라짐 — 150분이면 다음 칸 전까지 한 번은 돈다(칸 자체는 대개 '이미 됨' 건너뜀, 새 콜은 after로 바로)",
+   "lane": "signal",
    "priority": 6,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
@@ -14042,7 +14079,9 @@
     "message": "브리프 수치 관문 {kst_date} {kst_hm}(서버 fresh-gate-brief)",
     "theirs": true
    },
-   "note": "core/data/FRESH.md '발행 전 수치 관문' — brief-lock(08:20) 앞 08:15. 계열마다 기대 관측일(오늘 전 마지막 미국 거래일)이 찼나 보고, 옛 값이면 둘째 원천을 바로 당김(지금은 재무부 일별 수익률). 한 줄 결과는 core/brief/check/<날짜>-fresh-gate.json(brief-precheck 결과 옆)."
+   "note": "core/data/FRESH.md '발행 전 수치 관문' — brief-lock(08:20) 앞 08:15. 계열마다 기대 관측일(오늘 전 마지막 미국 거래일)이 찼나 보고, 옛 값이면 둘째 원천을 바로 당김(지금은 재무부 일별 수익률). 한 줄 결과는 core/brief/check/<날짜>-fresh-gate.json(brief-precheck 결과 옆).",
+   "own_clone": "watch",
+   "own_clone_why": "12/23 금융 신선도: 07:37~08:19 허브 저장소 잠금을 ta-build(10분 초과)·prices-daily(15분)·chart-daily(15분 초과)가 잇달아 쥐어 precheck 07:45·08:05·08:12 칸이 사라지고 fresh-gate 08:15 칸이 08:19에 돎. 따로 한 벌(watch, signal-watch·workroom-state와 같은 짧은 작업 몫)로 긴 허브 작업을 기다리지 않게. 올림은 theirs라 겹쳐도 안전."
   },
   {
    "name": "seoks-shadow-free",
@@ -14895,7 +14934,7 @@
    "where": "server",
    "priority": 5,
    "cron": [
-    "0 9 * * 6"
+    "40 1 * * 6"
    ],
    "late_ok_min": 40,
    "nice": 10,
@@ -14912,8 +14951,75 @@
     "message": "이번 주 기억 일지 {kst_date}(서버)"
    },
    "where_why": "허브 파일만 읽음 — 코드만(토큰 0)",
-   "note": "보류(12/9 16:17 석스님 — 협의체 core/council/2026-12-09-brain 최종안 뒤 새 일감으로 켬, B 1620 보류 편지). D-hq-2026-12-09-3: 석코노미 Verdict '이번 주 기억 일지' 세 칸(새로 생긴 연결·접은 연결·고쳐 본 연결 + 지켜보는 흔적 상위 7) → core/thesis/memory/journal/<날짜>.json. 아침 창 순서표에 넣지 않아 09:00(seokonomy-lock 09:50 전). 첫 회 12/12(빈 일지), 내용이 차는 첫 회 12/19.",
-   "enabled": false
+   "note": "D-hq-2026-12-09-3: 석코노미 Verdict '이번 주 기억 일지' 세 칸(새로 생긴 연결·접은 연결·고쳐 본 연결 + 지켜보는 흔적 상위 7) → core/thesis/memory/journal/<날짜>.json. 아침 창 순서표에 넣지 않아 09:00(seokonomy-lock 09:50 전). 첫 회 12/12(빈 일지), 내용이 차는 첫 회 12/19.",
+   "enabled": true,
+   "on_why": "12/23 켬·토 09:00→01:40(점선면 차트·AI 뇌 이어받기, 석스님 12/23 \"장기기억 로직은 모든 정보지에 동일하게… 주기, 시스템 점검\"): 12/9부터 꺼진 채 한 번도 안 돌아 석코노미 '이번 주 기억 일지'가 늘 비어 있었고, 09:00은 집필(토 08:35)·재료 묶음(07:50) 뒤라 그 주 판에 못 들어감. 금 23:30 밤 재생 뒤 01:40 → 07:50 묶음(brain_read journal 칸)이 읽음."
+  },
+  {
+   "name": "brain-pack-research",
+   "lane": "quick",
+   "priority": 6,
+   "cron": [
+    "43 5 * * *"
+   ],
+   "late_ok_min": 4,
+   "mem_mb": 60,
+   "mem_src": "추정(brain_read 로컬 시험 — episodes·lines 파일만)",
+   "timeout_min": 3,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "nice": 10,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where_why": "허브 뇌 파일 + 비공개 장부 아침 카드(주제 줄로만 쓰고 공개 기록엔 글자 수만) — 코드만(토큰 0)",
+   "cmd": [
+    "D=$(TZ=Asia/Seoul date +%F); python3 core/thesis/brain_read.py pack --pub research --ed $D --from-am \"$RUNNER_TMP/ledger\" --out core/thesis/brain_pack/research/$D.md"
+   ],
+   "commit": {
+    "paths": [
+     "core/thesis/brain_pack",
+     "core/thesis/brain_use.jsonl"
+    ],
+    "message": "글로벌 리서치 기억 묶음 {kst_date}(서버 brain-pack-research)"
+   },
+   "note": "12/23 석스님 \"장기기억 로직은 모든 정보지에 동일하게\": 하루 1장 글로벌 리서치(예약 05:47) 집필 전에 브리프·석코노미와 같은 기억 읽기(유동성·닮은 사건 3·켜진 고리·잊지 않는 목록)를 core/thesis/brain_pack/research/<날>.md로. 주제는 그날 아침 소화 카드 앞 12장(없는 일·월은 주제 없이). 읽는 줄은 전략실 예약에 넣음(편지). 설명 core/thesis/BRAIN_READ.md"
+  },
+  {
+   "name": "brain-use-check",
+   "lane": "quick",
+   "priority": 4,
+   "cron": [
+    "30 10 * * *"
+   ],
+   "late_ok_min": 180,
+   "mem_mb": 40,
+   "mem_src": "추정",
+   "timeout_min": 3,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "nice": 10,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where_why": "허브 뇌 파일 + 비공개 장부 아침 카드(주제 줄로만 쓰고 공개 기록엔 글자 수만) — 코드만(토큰 0)",
+   "cmd": [
+    "python3 core/thesis/brain_read.py check --date $(TZ=Asia/Seoul date +%F) --letter --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": {
+    "paths": [
+     "core/thesis/brain_use_status.json",
+     "core/signal/hq/inbox"
+    ],
+    "message": "정보지 기억 쓰임 점검 {kst_date}(서버 brain-use-check)"
+   },
+   "note": "12/23 석스님 \"장기기억… 시스템 점검해서 제대로 적용\": 그날 나간 정보지(브리프 화~토·글로벌 리서치 매일·석코노미 토)가 기억을 읽었나·썼나 → core/thesis/brain_use_status.json, 빠지면 hq 편지 '-brain-기억빠짐'(같은 빠짐은 한 번). 브리프는 episodes recall_log·liquidity·predict 줄·slate imp_status로 잼. 10:30 = 모든 아침 판이 잠긴 뒤."
   },
   {
    "name": "memory-monthly",
@@ -14940,8 +15046,9 @@
     "message": "해석의 기억 월 전수 재생·외부 눈 요청 {kst_date}(서버)"
    },
    "where_why": "공동 풀을 읽음 — 코드만(토큰 0). 외부 눈은 agent-tasks 통로(GPT·제미나이 구독)",
-   "note": "보류(12/9 16:17 석스님 — 협의체 core/council/2026-12-09-brain 최종안 뒤 새 일감으로 켬, B 1620 보류 편지). D-hq-2026-12-09-3 MEMORY.md 5절 5·6: 매달 1일 보관함 전부 + 무작위 표본 20쌍을 최신 자료로 다시 시험(다시 맞으면 되살림, 문턱 절반) + GPT·제미나이 협의체 반론석 두 장(req/<날짜>-council-memory-blindspot-gpt|gem, 고리·판 목록만) — 답은 다음 memory-replay가 풀 이름 맞는 쌍만 흔적으로, 나머지는 monthly.json unmatched(전략실·의장 판정).",
-   "enabled": false
+   "note": "D-hq-2026-12-09-3 MEMORY.md 5절 5·6: 매달 1일 보관함 전부 + 무작위 표본 20쌍을 최신 자료로 다시 시험(다시 맞으면 되살림, 문턱 절반) + GPT·제미나이 협의체 반론석 두 장(req/<날짜>-council-memory-blindspot-gpt|gem, 고리·판 목록만) — 답은 다음 memory-replay가 풀 이름 맞는 쌍만 흔적으로, 나머지는 monthly.json unmatched(전략실·의장 판정).",
+   "enabled": true,
+   "on_why": "12/23 켬(점선면 차트·AI 뇌 이어받기, 석스님 12/23 \"장기기억… 주기, 시스템 점검해서 제대로 적용\"): 12/9부터 꺼져 보관함 다시 재기(잘못 잊은 것 되살리기)가 한 번도 안 돎. 첫 회 2027-01-01 22:10. memory.py selftest가 monthly·외부 눈 답 받기를 덮음."
   },
   {
    "name": "shadow-hk",
@@ -15980,6 +16087,7 @@
    "lane": "signal",
    "priority": 4,
    "repo": "seoks-ledger",
+   "own_clone": "relay",
    "cron": [
     "*/2 * * * *"
    ],
@@ -16014,6 +16122,7 @@
    "lane": "signal",
    "priority": 3,
    "repo": "seoks-ledger",
+   "own_clone": "relay",
    "cron": [
     "*/5 * * * *"
    ],
@@ -16054,6 +16163,7 @@
    "lane": "paper",
    "priority": 5,
    "repo": "seoks-ledger",
+   "own_clone": "relay",
    "cron": [
     "*/2 * * * *"
    ],
@@ -16155,6 +16265,7 @@
    "lane": "quick",
    "priority": 4,
    "repo": "seoks-ledger",
+   "own_clone": "relay",
    "cron": [
     "*/5 * * * *"
    ],
@@ -16482,7 +16593,8 @@
    "commit": [
     {
      "paths": [
-      "core/seokonomy/week"
+      "core/seokonomy/week",
+      "core/thesis/brain_use.jsonl"
      ],
      "message": "seokonomy-pack: 석코노미 재료 묶음 {kst_date} {kst_hm}(서버)",
      "theirs": true
@@ -16523,7 +16635,8 @@
    "commit": [
     {
      "paths": [
-      "core/seokonomy/week"
+      "core/seokonomy/week",
+      "core/thesis/brain_use.jsonl"
      ],
      "message": "seokonomy-pack-sat: 석코노미 재료 묶음 {kst_date} {kst_hm}(서버)",
      "theirs": true

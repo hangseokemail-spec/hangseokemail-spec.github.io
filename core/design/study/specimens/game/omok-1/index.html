@@ -5,7 +5,7 @@
 #board{grid-area:b;width:100%;aspect-ratio:1;align-self:center;display:block;overflow:visible;position:relative;z-index:2;touch-action:none;cursor:pointer;outline:0}
 #title{grid-area:t;padding:34px 26px 0;justify-self:center}#title svg{display:block;width:272px}#title b{display:block;font-size:35px;font-weight:800;letter-spacing:-.5px;color:#f0b65c;margin-top:6px;text-align:center;white-space:nowrap}
 #pal{grid-area:p;min-height:0;display:flex;align-items:flex-end;justify-content:center;padding:6px 16px 0}#pal svg{width:100%;height:100%;max-height:380px;overflow:visible}
-#say{grid-area:s;padding:16px 24px 0;font-size:33px;line-height:1.28;font-weight:800;letter-spacing:-.6px;word-break:keep-all;text-align:center;min-height:142px;margin:0}
+#say{grid-area:s;padding:16px 24px 0;font-size:33px;line-height:1.28;font-weight:800;letter-spacing:-.6px;word-break:keep-all;text-wrap:balance;text-align:center;min-height:142px;margin:0}
 #say small{display:block;font-size:21px;font-weight:600;letter-spacing:0;color:#a9cdc4;margin-top:8px}
 #act{grid-area:a;padding:0 24px;min-height:78px;display:flex;gap:10px;justify-content:center}
 button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;touch-action:manipulation}button:focus-visible,#board:focus-visible{outline:5px solid #fff;outline-offset:-5px}
@@ -14,7 +14,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;touch-
 @media(max-aspect-ratio:1/1){#app{grid-template-columns:47% 53%;grid-template-rows:minmax(0,1fr) auto auto auto auto;grid-template-areas:"t p" "b b" "s s" "a a" "u u"}
 #board{width:min(100vw,calc(100svh - 372px));justify-self:center}#title{align-self:center;padding:8px 0 0 14px}#title svg{width:min(150px,30vw + 40px)}#title b{font-size:23px;margin-top:2px}#pal{padding:10px 8px 0}#pal svg{max-height:none}
 #say{font-size:25px;min-height:88px;padding:13px 16px 0}#say small{font-size:17px;margin-top:3px}#act{min-height:62px;padding:0 16px}#act button{height:54px;font-size:22px}#act button.sub{font-size:18px}#tools{padding:4px 8px 10px;gap:12px}#tools button{height:62px;font-size:15px;gap:2px}#tools svg{width:28px;height:28px}}
-@media(max-aspect-ratio:1/1) and (min-width:700px){#title svg{width:240px}#title b{font-size:36px}#say{font-size:36px;min-height:112px}#say small{font-size:22px}}
+@media(max-aspect-ratio:1/1) and (min-width:700px){#board{width:min(100vw,calc(100svh - 480px))}#title svg{width:240px}#title b{font-size:36px}#say{font-size:36px;min-height:112px}#say small{font-size:22px}}
 @media(max-height:520px) and (min-aspect-ratio:1/1){#title{padding-top:6px}#title svg{width:90px}#title b{display:none}#say{font-size:20px;min-height:56px;padding-top:4px}#say small{display:none}#act{min-height:54px}#act button{height:46px;font-size:19px}#tools{padding:2px}#tools button{height:54px;font-size:14px}}
 .lid{animation:lid 4.6s infinite;transform-box:fill-box;transform-origin:50% 50%}@keyframes lid{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
 .pp{transition:transform .22s cubic-bezier(.2,.8,.3,1)}.ring{animation:ring 1.5s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.55);opacity:0}}
@@ -131,7 +131,7 @@ function puzzle(n,i=0){clear();mode='one';stop=n;qn=i;pal('chick');Q=makeQ(n*100
 function hop(z,h=44){if(!calm())an(z.s,[{transform:'none'},{transform:`translateY(-${h}px) scale(.94,1.08)`,offset:.4},{transform:'scale(1.12,.86)',offset:.8},{transform:'none'}],{duration:420,easing:'cubic-bezier(.3,.6,.4,1)'})}
 function no(c,r,f){const z=mkStone(c,r,1);mouth(z,'oh');lock=true;clack(1);land(z);later(300,()=>{tone(210,0,.22,'sine',.35,120);if(calm()){z.o.remove();return}an(z.s,[{transform:'none'},{transform:'translate(10px,-34px)',offset:.25},{transform:`translate(70px,${1100-X(r)}px) rotate(200deg)`}],{duration:520,easing:'cubic-bezier(.5,0,.9,.5)'}).onfinish=()=>z.o.remove()});later(560,()=>{lock=false;tools();f&&f()})}
 function marks(){$('over').querySelectorAll('.ban').forEach(e=>e.remove());if(mode!=='match'||lock)return;for(const[c,r]of cells())if(banned(c,r,1))el('path',{class:'ban',d:`M${X(c)-15} ${X(r)-15}l30 30M${X(c)+15} ${X(r)-15}l-30 30`,stroke:'#a3202c','stroke-width':9,'stroke-linecap':'round'},$('over'))}
-function why33(c,r){put(c,r,1);const ds=DIR.filter(d=>shape(c,r,1,d)===3.5);const hit=new Set;for(const d of ds)for(let i=-3;i<=3;i++){const z=live.find(z=>z.w===1&&z.c===c+d[0]*i&&z.r===r+d[1]*i);z&&hit.add(z)}put(c,r,0);for(const z of hit)hop(z,26);tone(230,0,.16,'triangle',.35,170);say('열린 세 개가 한꺼번에 둘!','오목에서는 여기에 못 둬요. 다른 자리를 찾아요')}
+function why33(c,r){put(c,r,1);const ds=DIR.filter(d=>shape(c,r,1,d)===3.5);const hit=new Set;for(const d of ds)for(let i=-3;i<=3;i++){const z=live.find(z=>z.w===1&&z.c===c+d[0]*i&&z.r===r+d[1]*i);z&&hit.add(z)}put(c,r,0);for(const z of hit)hop(z,26);tone(230,0,.16,'triangle',.35,170);say('열린 셋이 한꺼번에 둘!','오목에서는 여기에 못 둬요. 다른 자리를 찾아요')}
 function place(c,r){ // 내 수
  if(lock||at(c,r)!==0)return false;$('under').replaceChildren();
  if(mode==='one'){if(c!==Q.a[0]||r!==Q.a[1]){no(c,r,()=>{const q=mode==='one'&&stop===0&&!sv.done.includes(1);if(q)spot(Q.a);gaze(...Q.a);say('돌들이 어디를 볼까요?')});return true}

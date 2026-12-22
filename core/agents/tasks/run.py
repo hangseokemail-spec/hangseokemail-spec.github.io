@@ -32,6 +32,8 @@ REQ, OUT = os.path.join(HERE, 'req'), os.path.join(HERE, 'out')
 KST = dt.timezone(dt.timedelta(hours=9))
 GEM_BASE = 'https://generativelanguage.googleapis.com/v1beta'
 BUDGET_S = int(os.environ.get('AGENT_TASKS_BUDGET_S', str(36 * 60)))  # 실행기 한도 40분보다 조금 짧게
+START_S = int(os.environ.get('AGENT_TASKS_START_S', '0'))  # 이만큼 지나면 새 일감을 시작하지 않고 다음 회차로(하던 것은 끝까지, 0이면 끔) — 12/22 큰 자리 오래 쥐기 막기
+LATER = []  # 다음 회차로 넘긴 일감
 MAX_TRY = 2
 T0 = time.time()
 GIT_LOCK = threading.Lock()
@@ -849,8 +851,12 @@ def own_end(req, who, ok):
 def lane(who, jobs):
     fn = {'gpt': run_gpt, 'gemini': run_gemini, 'claude': run_claude, 'api': run_api,
           'grok': lambda p, w, t, _r=None: run_grok(p, w, t), 'muse': None}[who]
-    for req in jobs:
+    for i, req in enumerate(jobs):
         tmo = int(req.get('timeout_min', 20)) * 60
+        if START_S and time.time() - T0 > START_S:
+            LATER.extend(f"{r['id']}.{who}" for r in jobs[i:])
+            print(who, f'시작 {START_S // 60}분 지남 — 남은 {len(jobs) - i}건은 다음 회차로')
+            break
         if left() < min(tmo, 300):
             print(req['id'], who, '시간 예산이 모자라 다음 실행으로 미룸')
             continue
@@ -1342,6 +1348,23 @@ def main():
         t.start()
     for t in ths:
         t.join()
+    requeue()
+
+
+def requeue():
+    """다음 회차로 넘긴 일감이 있으면 실행기 줄에 다시 세운다(감시는 req가 바뀔 때만 깨우므로 안 세우면 다음 정시까지 멈춤)."""
+    root, job = os.environ.get('RUNNER_ROOT'), os.environ.get('RUNNER_JOB')
+    if not LATER or not root or not job:
+        return False
+    try:
+        os.makedirs(os.path.join(root, 'state', 'queue'), exist_ok=True)
+        with open(os.path.join(root, 'state', 'queue', job), 'w') as f:
+            f.write(now().isoformat())
+        print('줄에 다시 세움:', ', '.join(LATER))
+        return True
+    except OSError as e:
+        print('줄 세우기 실패(다음 정시에 이어서):', type(e).__name__)
+        return False
 
 
 if __name__ == '__main__':
