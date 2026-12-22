@@ -5,7 +5,7 @@
 2. 일감 본문을 읽기 전에 선점: `core/tools/claim.py take b-<파일> --by "<이름 HH:MM>"`. 1이면 읽지 않고 다음으로.
 3. 작업실 한 줄(시작·끝·막힘). curl이 403이면 `python3 core/workroom/beat.py cb … --push`.
 4. 30분마다 같은 `--by`로 다시 take, 큰 단계 앞마다 `claim.py mine`(3이면 멈춤).
-5. 닿는 곳이 다르다: 정기 = seoks.app·그림 주소 되고 add_repo 없음 / 즉시 = add_repo 되고 seoks.app 막힘. 못 닿으면 선점을 풀고 맞는 회차나 `- 실행: API`로 바꾼다.
+5. 닿는 곳이 다르다: 정기 = seoks.app·그림 주소 되고 add_repo 없음 / 즉시 = add_repo 되고 seoks.app은 때에 따라 다름(12/22 열림 — curl 한 번으로 확인). 못 닿으면 선점을 풀고 맞는 회차나 `- 실행: API`로 바꾼다.
 6. 결과는 일감이 정한 곳(없으면 `core/b/results/<날짜>/`), 일감 맨 위 `처리:`·`소모:` 줄 → `git mv`로 `done/` → release → `owner.py done b_inbox`.
 7. `a_forward.py late` — 마감이 1시간 안인데 안 잡힌 A 일감은 대신 한다.
 8. 큰 코드·서버·돈·키·발행 경로는 두 번째 시각 한 번(2-1절). GPT·제미나이는 CLI만(스킬 seoks-cli-agents) — CLI가 없으면 그 스킬의 다음 순서로.
@@ -32,7 +32,7 @@
   - 안전망: 회차마다 `python3 core/b/a_forward.py late` — 마감이 1시간 안인데 a-takeover가 안 잡은 것만 `claim.py take b-<파일> --by "B 실행기"` 뒤 대신 하고 파일을 `core/signal/a-takeover/inbox/done/`으로. 선점 이름은 양쪽 다 `b-<파일>`이라 겹치지 않는다.
 - **협업 노트(12/19 15:55 전략실 공지, 석스님 "동일한 실수 2번 하지 말고, 협업이 잘된건 기록으로 남겨서 … 발전시켜 나가자")**: ① 다른 AI에게 일을 맡기기 전에 `core/agents/PLAYBOOK.md`(누가 무엇을 잘하나·약한 것·시키는 법·잘된 협업 방식·다시 하지 않을 실수)를 보고, 일감에는 다섯 칸 — 할 일·쓸 자료(본문에 그대로)·지킬 원칙·결과 모양·마감. ② 일한 뒤 새로 배운 게 있으면(잘된 방식이든 실수든) 협업 노트 한 장 — `core/agents/collab/inbox/<YYYYMMDD-HHMM>-<이름>.md`, 틀은 `core/agents/collab/README.md`(깃허브가 없으면 드라이브 `AI/Seoks App/지시함`에 `[협업] <이름> <날짜>` 문서). 가족·건강·법률·돈 내용은 쓰지 않고 방식만. ③ 막히면 멈추거나 낮추지 말고 아스트라 6.3 → 제미나이 Neon → dot → 뮤즈 → 피클 순서로 일 자체를 넘기고, 석스님께는 "못 하는 부분 ○○ → △△에게 넘겨 처리" 한 줄(원문 `core/projects/hq.md` 공통 규칙 첫 줄).
 - **비공개 장부 일감(12/19 B)**: 정기 회차에 저장소를 붙이는 도구(add_repo)가 없을 때가 있다. 없으면 바로 선점을 풀고 일감을 `- 실행: API`로 바꿔 서버 API 실행기에 넘긴다.
-- **B 정기와 즉시는 닿는 곳이 다르다(12/19 21:00 실측)**: 정기 회차는 seoks.app·gugutop/mongle 등 *.seoks.app·힉스필드 그림 주소(d8j0ntlcm91z4.cloudfront.net)가 열리고 www.sec.gov는 403, 저장소 붙이기(add_repo)는 없음. 즉시 회차는 저장소를 붙일 수 있고 seoks.app·힉스필드 그림은 403. → 실제 화면·그림 받기 일감은 `- 실행: API`로 돌리지 말고 정기 회차 몫으로, 다른 저장소가 필요한 일감은 즉시 회차 몫으로 적는다(막히면 그때 바꿈).
+- **B 정기와 즉시는 닿는 곳이 다르다(12/19 21:00 실측)**: 정기 회차는 seoks.app·gugutop/mongle 등 *.seoks.app·힉스필드 그림 주소(d8j0ntlcm91z4.cloudfront.net)가 열리고 www.sec.gov는 403, 저장소 붙이기(add_repo)는 없음. 즉시 회차는 저장소를 붙일 수 있고 seoks.app·힉스필드 그림은 403. **12/22 09:33 다시 재 보니 즉시 회차에서도 seoks.app 읽기·작업실 보고가 열렸다(200) — 막혔다고 보기 전에 curl 한 번.** → 실제 화면·그림 받기 일감은 `- 실행: API`로 돌리지 말고 정기 회차 몫으로, 다른 저장소가 필요한 일감은 즉시 회차 몫으로 적는다(막히면 그때 바꿈).
 
 - **A 한도 중 hq 편지(12/20 석스님 "계정 a쪽에서 넘어오는 일 뿐 아니라 계정 a가 했던 일도 여기서 해야해")**: `core/a/LIMIT.json` until이 지나기 전에는 서버 signal-watch가 hq 즉시 편지·묵은 편지를 A 신호 수신기 대신 이 실행기로 깨운다(덧붙인 말 맨 앞 `[신호 편지] core/signal/hq/inbox/…` + `[A 한도 대행]`). 그때는 일감이 아니라 **신호 수신기처럼** 처리한다: `core/NOW.md` → `core/signal/README.md` 0절 → `python3 core/tools/claim.py take signal-<편지 파일 이름> --by "B 실행기(A 대행) <HH:MM>"`(1이면 건너뜀) → 편지의 할 일 → 편지에 `- 처리: <시각> B 실행기(A 대행) — <한 줄>` → `git mv`로 `inbox/done/` → 정상 처리는 `core/tools/replylog.py add` 한 줄, 막힘·석스님 할 일만 회신. 계정 A 예약을 고치라는 일은 하지 않고 처리 줄에 "계정 A 몫(복귀 뒤)"로. 위키·선생님 편 줄 고침은 해도 된다(전략실 대행). 사람 창구는 계정 B 프로젝트 「계정 A 업무 이어받기」(a-takeover).
 
