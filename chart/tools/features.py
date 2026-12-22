@@ -81,7 +81,7 @@ def line_scale(raw, date, rec):
     except (TypeError, ValueError): return None
     if not (c > 0 and r > 0 and c != float("inf") and r != float("inf")): return None   # 유한한 양수끼리만(NaN은 비교에서 거짓)
     k = c / r
-    return 1.0 if abs(k - 1) <= 0.02 else k
+    return 1.0 if abs(k - 1) <= 0.02 + 1e-9 else k   # 102/100 − 1 = 0.020000000000000018 — 딱 2%가 부동소수점 때문에 분할로 읽히던 것
 
 
 def distribution_days(d):

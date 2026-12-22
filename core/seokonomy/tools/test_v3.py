@@ -316,6 +316,49 @@ class WeekPoolShadowTest(unittest.TestCase):
         self.assertEqual(got[0], got[1])
         self.assertNotIn('depth_topics_shadow', got[0])
 
+    def test_guard(self):
+        """12/22 다4 재검증 — --shadow가 공식 묶음과 같은 파일이어도 안 덮어씀 · 비교 기록 직렬화가 깨져도 비공개 몫까지 씀 · 정정 줄은 표에서도 한 번."""
+        import contextlib
+        import io
+        import week_pool as WP
+        sat = '2026-12-19'
+        keep = {k: getattr(WP, k) for k in ('ROOT', 'calls_tone', 'lead_vs_est', 'etf_week', 'analyst_diverge', 'depth_topics', 'unseen_cards')}
+        rows = [['2026-12-14', 'DUP', .5, .6, 2e9, True], ['2026-12-17', 'DUP', .5, .4, 2e9, True], ['2026-12-15', 'ONE', .5, .6, 2e9, True],
+                ['2026-12-14', 'OUT', .5, .6, 2e9, False], ['2026-12-17', 'OUT', .05, .02, 2e9, False]]
+        r = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, r)
+        for d in ('core/data/companies', 'core/radar', 'core/seokonomy/week'):
+            os.makedirs(os.path.join(r, d))
+        w = lambda p, o: json.dump(o, open(os.path.join(r, p), 'w'))   # noqa: E731
+        w('core/data/earnings_season.json', {'cols': ['date', 'symbol', 'epsEstimate', 'epsActual', 'revenueEstimate', 'top100'], 'rows': rows})
+        w('core/radar/universe.json', {'entries': []})
+        w('core/data/companies/us_profile.json', {'cols': ['t', 'name', 'industry_ko'], 'rows': [['DUP', 'DUP', '은행']]})
+        out, priv = os.path.join(r, 'core/seokonomy/week', f'{sat}-pool.json'), os.path.join(r, 'priv.json')
+        try:
+            WP.ROOT = r
+            t, s1, _ = WP.surprise_week(sat)
+            self.assertEqual((t['n'], [(x['t'], x['date'], x['surprise']) for x in t['big']], t['outside'], s1['DUP']),
+                             (3, [('DUP', '2026-12-17', -20.0), ('ONE', '2026-12-15', 20.0)], [], -1))   # 표·건수·신호가 같은 줄(뒤 줄)을 봄
+            WP.calls_tone = WP.lead_vs_est = lambda *a: ({'missing': 'x'}, {'DUP': 1})
+            WP.etf_week = WP.analyst_diverge = lambda *a: ({'missing': 'x'}, {})
+            WP.unseen_cards = lambda *a: {'n_cards': 1, 'unseen': []}
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertFalse(WP.main(['--sat', sat, '--out', out, '--shadow', os.path.join(os.path.dirname(out), '.', f'{sat}-pool.json')]))
+            self.assertIn('depth_topics', json.load(open(out)))   # 공식 묶음이 그대로
+            n = [0]
+
+            def dtp(*a, **k):
+                n[0] += 1
+                return keep['depth_topics'](*a, **k) if n[0] == 1 else [{'industry': '은행', 'bad': {1}}]   # 두 번째(비교)만 json으로 못 쓰는 값
+            WP.depth_topics = dtp
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertFalse(WP.main(['--sat', sat, '--out', out, '--private', priv]))
+            self.assertTrue(os.path.exists(priv))   # 비교 기록이 깨져도 뒤 저장까지
+            self.assertFalse(os.path.exists(os.path.join(r, 'core/seokonomy/shadow', f'{sat}-depth.json')))   # 반쯤 쓴 파일 없음
+        finally:
+            for k, v in keep.items():
+                setattr(WP, k, v)
+
 
 class JudgeTest(unittest.TestCase):
     def test_ask_and_read(self):

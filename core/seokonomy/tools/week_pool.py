@@ -215,7 +215,10 @@ def surprise_week(sat):
         if x.get('date') not in days or x.get('epsEstimate') in (None, 0) or x.get('epsActual') is None:
             continue
         s = (x['epsActual'] - x['epsEstimate']) / abs(x['epsEstimate']) * 100
-        n += 1
+        if x['symbol'] in sig:   # 같은 종목의 뒤 줄(정정) — 표에서도 앞 줄을 빼고 한 번만 센다(신호와 같은 줄을 보게)
+            big, outside = [r for r in big if r['t'] != x['symbol']], [r for r in outside if r['t'] != x['symbol']]
+        else:
+            n += 1
         row = {'t': x['symbol'], 'date': x['date'], 'surprise': round(s, 1), 'disp': f'{s:+.1f}%' if abs(s) <= 300 else ('+300% 초과' if s > 0 else '-300% 미만'), '_s': abs(s)}
         if x.get('top100') or str(x['symbol']).upper() in named:
             big.append(row)
@@ -424,10 +427,13 @@ def main(A):
     if shadow is not None:
         try:   # 공식 폴더(week/) 밖 — week_pack은 week/<토>-pool.json만 읽는다
             sp = arg(A, '--shadow') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(out))), 'shadow', f'{sat}-depth.json')
+            if os.path.realpath(sp) == os.path.realpath(out):   # 같은 파일이면 공식 묶음을 덮어쓴다 — 비교 기록을 안 씀
+                raise ValueError('--shadow가 공식 묶음과 같은 파일')
+            txt = json.dumps(shadow, ensure_ascii=False, indent=1)   # 먼저 글로 — 직렬화가 깨져도 반쯤 쓴 파일이 안 남게
             os.makedirs(os.path.dirname(sp), exist_ok=True)
             with open(sp, 'w', encoding='utf-8') as f:
-                json.dump(shadow, f, ensure_ascii=False, indent=1)
-        except OSError as e:
+                f.write(txt)
+        except Exception as e:  # noqa: BLE001 — 뒤의 비공개 몫 저장까지 멈추지 않게
             print(f'깊이 주제 비교 기록 못 씀(공식 묶음은 그대로): {type(e).__name__}', file=sys.stderr)
     priv = arg(A, '--private') or (os.path.join(ledger, 'seokonomy', 'pool', f'{sat}.json') if ledger else '')
     if priv and 'missing' not in unseen:
