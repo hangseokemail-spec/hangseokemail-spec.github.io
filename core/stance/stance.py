@@ -603,14 +603,10 @@ def _kst(s):
     return x if x.tzinfo else x.replace(tzinfo=KST)
 
 
-def out_by(s, cut, seen=None):
-    """cut까지 나왔음이 확인되나. 날짜만 있으면 그날이 cut 전날까지거나, 같은 날이면 그 목록을 쓴 시각(seen)이 cut 전일 때만."""
+def out_by(s, cut):
+    """발행 시각이 적혀 있고 cut까지 나왔나 — 날짜만 있거나 없으면 확인 못 한 것."""
     try:
-        s = str(s or '')
-        if len(s) > 10:
-            return _kst(s) <= cut
-        d = dt.date.fromisoformat(s)
-        return d < cut.date() or (d == cut.date() and bool(seen) and _kst(seen) <= cut)
+        return len(str(s or '')) > 10 and _kst(str(s)) <= cut
     except ValueError:
         return False
 
@@ -629,10 +625,10 @@ def ours_of(hub, day, t=None):
     si = load(os.path.join(hub, 'core', 'seokonomy', 'issues', 'index.json'), {}) or {}
     iss = si.get('issues') if isinstance(si, dict) else si
     if isinstance(iss, list) and iss:
-        iss = [x for x in iss if out_by(x.get('pub'), cut, si.get('updated') if isinstance(si, dict) else None)]   # date는 다룬 주의 끝, pub이 나온 날
+        iss = [x for x in iss if out_by((load(os.path.join(hub, 'core', 'seokonomy', 'issues', f"{x.get('date')}.json")) or {}).get('published_at'), cut)]   # date는 다룬 주의 끝이라 호 파일의 발행 시각을 봄
     if isinstance(iss, list) and iss:
         x = iss[0] if str(iss[0].get('date', '')) >= str(iss[-1].get('date', '')) else iss[-1]
-        out['석코노미'] = {'호': x.get('label') or x.get('no'), 'date': x.get('date'), 'summary': x.get('summary')}
+        out['석코노미'] = {'호': x.get('label') or x.get('no') or x.get('issue'), 'date': x.get('date'), 'summary': x.get('summary')}
     ax = load(os.path.join(hub, 'core', 'thesis', 'axes.json'), {}) or {}
     if ax and not live:
         out['점선면 논리 카드'] = '미확인(만든 시각이 없어 그때 있던 것인지 모름)'
