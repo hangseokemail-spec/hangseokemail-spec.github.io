@@ -762,10 +762,29 @@ def load_json(p):
         return {}
 
 
+WHEN_PAT = re.compile(r'^\s*보낼\s*때\s*[:：]\s*(\d{4}-\d{2}-\d{2})[ T](\d{1,2}:\d{2})\s*$', re.M)
+
+
+def room_due(path):
+    """(12/22 석스님 "오후 7시에 알림 줘") 답 파일 머리 3줄 안에 '보낼 때: YYYY-MM-DD HH:MM'(한국 시각)이 있으면 그때까지 기다린다."""
+    try:
+        head = '\n'.join(open(path, encoding='utf-8').read().splitlines()[:3])
+    except OSError:
+        return True
+    g = WHEN_PAT.search(head)
+    if not g:
+        return True
+    try:
+        at = dt.datetime.fromisoformat(f'{g.group(1)}T{g.group(2).zfill(5)}:00+09:00')
+    except ValueError:
+        return True
+    return now() >= at
+
+
 def room_files(ledger):
     d = os.path.join(ledger, ROOM_DIR)
     try:
-        return sorted(f for f in os.listdir(d) if f.endswith('.md') and not f.startswith('.'))
+        return sorted(f for f in os.listdir(d) if f.endswith('.md') and not f.startswith('.') and room_due(os.path.join(d, f)))
     except OSError:
         return []
 
@@ -812,6 +831,7 @@ def cmd_room(a):
                     target = rm['chat_id']
                 else:
                     pre = f'[{rk} 방 답 — 그 방을 못 찾아 여기로]\n'
+        raw = WHEN_PAT.sub('', raw, count=1).lstrip('\n')
         txt = room_msg(raw)
         parts = [txt[i:i + MAX_MSG] for i in range(0, len(txt), MAX_MSG)] or ['(빈 답)']
         ok = True
