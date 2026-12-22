@@ -16512,7 +16512,8 @@
     {
      "paths": [
       "core/stance",
-      "core/b/inbox"
+      "core/b/inbox",
+      "core/signal/hq/inbox"
      ],
      "message": "대세 협의체 결정 일감(서버 stance-decide) {kst_date} {kst_hm}"
     }
@@ -16550,7 +16551,8 @@
     {
      "paths": [
       "core/stance",
-      "core/b/inbox"
+      "core/b/inbox",
+      "core/signal/hq/inbox"
      ],
      "message": "대세 반영 일감(서버 stance-apply) {kst_date} {kst_hm}"
     },
