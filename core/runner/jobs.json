@@ -1276,11 +1276,13 @@
    ],
    "late_ok_min": 180,
    "cmd": [
-    "python3 core/pb/board.py build"
+    "python3 core/pb/board.py build",
+    "python3 core/pb/evo/arena.py || echo '비중 후보 채점 실패(점수판은 그대로 올림)'"
    ],
    "commit": {
     "paths": [
      "pb/board.json",
+     "pb/evo.json",
      "core/pb/evo/log"
     ],
     "message": "종합 점수판 {kst_date} {kst_hm}(서버)",

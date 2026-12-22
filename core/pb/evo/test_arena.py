@@ -1,0 +1,100 @@
+"""python3 -m unittest core/pb/evo/test_arena.py — 가짜 시세로 채점 규칙을 확인한다."""
+import datetime as dt
+import os
+import random
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import arena  # noqa: E402
+
+COLS = ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v']
+NAMES = [f'S{i:02d}' for i in range(40)]
+
+
+def calendar(n):
+    d, out = dt.date(2027, 1, 4), []
+    while len(out) < n:
+        if d.weekday() < 5:
+            out.append(d.isoformat())
+        d += dt.timedelta(1)
+    return out
+
+
+def world(n, drift, seed=1):
+    """drift(회사의 펀더멘털 점수, 차트 점수) → 하루 수익. 점수는 스무 날마다 새로 뽑는다"""
+    rnd, cal = random.Random(seed), calendar(n)
+    px, log, s = {t: {} for t in NAMES}, [], {}
+    now = dict.fromkeys(NAMES, 100.0)
+    for i, d in enumerate(cal):
+        if i % 20 == 0:
+            s = {t: (rnd.uniform(0, 100), rnd.uniform(0, 100)) for t in NAMES}
+        for t in NAMES:
+            now[t] *= 1 + drift(*s[t]) + rnd.gauss(0, .01)
+            px[t][d] = now[t]
+        log.append({'date': d, 'above': True, 'rough': False, 'bear': False, 'stress': .1 if i // 60 % 2 else .9, 'cols': COLS,
+                    'rows': [[t, now[t], *s[t], 'buy', 'buy', 'buy', 0] for t in NAMES]})
+    return cal, px, log
+
+
+def pool(cal, **share):
+    g = [{'id': k, 'split': 'one', 'target': 'low60', 'share': {'all': v}, 'born': cal[0], 'parents': []} for k, v in share.items()]
+    return {'generation': 1, 'champion': g[0]['id'], 'champion_since': cal[0], 'genes': g}
+
+
+class Arena(unittest.TestCase):
+    def test_order(self):
+        day = {'above': True, 'rough': False, 'bear': False, 'stress': 0, 'cols': COLS, 'rows': [['A', 1, 90, 10, '', '', 'buy', 0], ['B', 1, 20, 95, '', '', 'buy', 0], ['C', 1, 99, 99, '', '', 'wait', 0]]}
+        self.assertEqual(arena.order(arena.CONTROLS[1], day)[1], ['A', 'B'])
+        self.assertEqual(arena.order(arena.CONTROLS[2], day)[1], ['B', 'A'])
+        q, _ = arena.order({'split': 'one', 'share': {'all': .3}}, day)
+        self.assertAlmostEqual(q, .3)                      # 매크로 몫을 빼고 난 펀더멘털의 몫
+
+    def test_outcome(self):
+        cal = ['d0', 'd1', 'd2', 'd3', 'd4']
+        r, low = arena.outcome({'d0': 50, 'd1': 100, 'd2': 70, 'd3': 110, 'd4': 120}, cal, 0, 2)
+        self.assertAlmostEqual(r, .1), self.assertAlmostEqual(low, -.3)     # 그날이 아니라 다음 날 값에 산다
+        self.assertAlmostEqual(arena.outcome({'d1': 100, 'd2': 40}, cal, 0, 3)[0], -.6)     # 시세가 끊기면 마지막 종가
+        self.assertIsNone(arena.outcome({'d0': 50}, cal, 0, 2))
+
+    def test_nothing_yet(self):
+        cal, px, log = world(5, lambda f, c: 0)
+        out = arena.run(pool(cal, a=.3, b=.7), log, px.get, cal)
+        self.assertEqual(out['graded'], {20: 0, 60: 0, 252: 0})
+        self.assertEqual({r['days'] for r in out['rows']}, {0})
+        self.assertEqual(next(r['same'] for r in out['rows'] if r['id'] == 'a'), 10)
+
+    def test_born_later(self):
+        cal, px, log = world(100, lambda f, c: 0)
+        p = pool(cal, a=.3, b=.7)
+        p['genes'][1]['born'] = cal[50]
+        d = arena.daily(p['genes'], log, px.get, cal)[0]
+        self.assertEqual(min(d['b']), cal[50])
+        self.assertEqual(max(d['b']), cal[100 - 22])        # 20거래일이 다 찬 마지막 날
+        self.assertNotIn('r60', d['b'][cal[60]])
+
+    def test_early_is_not_judged(self):
+        cal, px, log = world(300, lambda f, c: (f - 50) / 20000)
+        out = arena.run(pool(cal, chart=.1, value=.9), log, px.get, cal)
+        v = next(r for r in out['rows'] if r['id'] == 'value')
+        self.assertGreater(v['versus']['r60'], 0)
+        self.assertFalse(v['versus']['ready']), self.assertIsNone(v['versus']['better'])
+
+    def test_true_edge_is_found(self):
+        cal, px, log = world(900, lambda f, c: (f - 50) / 20000)
+        out = arena.run(pool(cal, chart=.1, value=.9), log, px.get, cal)
+        v = {r['id']: r for r in out['rows']}
+        self.assertTrue(v['value']['versus']['ready']), self.assertTrue(v['value']['versus']['better'])
+        self.assertEqual(out['rows'][0]['id'], 'value')
+
+    def test_luck_is_not_an_edge(self):
+        wins = 0
+        for seed in range(6):
+            cal, px, log = world(900, lambda f, c: 0, seed)
+            out = arena.run(pool(cal, a=.3, b=.1, c=.5, d=.9), log[::3], px.get, cal)
+            wins += any(r['versus']['better'] for r in out['rows'] if 'versus' in r)
+        self.assertLessEqual(wins, 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

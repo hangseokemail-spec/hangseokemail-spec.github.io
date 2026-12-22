@@ -160,8 +160,9 @@ def record(out, folder):
             old = [x for x in f if json.loads(x)['date'] != out['asof']]
     z = out['season']
     row = {'date': out['asof'], 'policy': out['policy'], 'gene': out['gene'], 'm': out['macro']['entry'], **{k: z[k] for k in ('above', 'rough', 'bear', 'stress')},
-           'cols': ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v'],
-           'rows': [[r['t'], r['px'], r['buy']['s']['f'], r['buy']['s']['t'], r['f'], r['c'], r['buy']['a'], r['buy']['v']] for r in out['rows']]}
+           'cols': ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v', 'sa', 'sf', 'sc'],
+           'rows': [[r['t'], r['px'], r['buy']['s']['f'], r['buy']['s']['t'], r['f'], r['c'], r['buy']['a'], r['buy']['v'],
+                     r['sell']['a'], r['sell']['s']['f'], r['sell']['s']['t']] for r in out['rows']]}
     write(path, ''.join(old) + json.dumps(row, ensure_ascii=False, separators=(',', ':')) + '\n')
 
 

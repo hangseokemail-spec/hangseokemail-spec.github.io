@@ -103,6 +103,18 @@ const stock = t => {
   draw();
 };
 
+/* ── 비중의 진화: 후보마다 오늘의 비중과 성적 ── */
+const SPLIT = {one: '시기를 나누지 않음', trend: '200일선 위와 아래', cycle: '상승장과 하락장', vol: '출렁임의 크기', trend_vol: '200일선과 출렁임', stress: '긴장도'}, GOAL = {low60: '덜 빠지기', r252: '1년 수익'};
+let V;
+const evolve = async box => {
+  try { V ??= await fetch('evo.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json() }) } catch { box.innerHTML = '<p class="sub">후보들의 기록을 아직 불러올 수 없습니다.</p>'; return }
+  if (!box.isConnected) return;
+  const g = V.graded, k = g[60] ? 'r60' : 'r20', on = g[20] > 0, p1 = x => x == null ? '·' : (x > 0 ? '+' : x < 0 ? '−' : '') + (Math.abs(x) * 100).toFixed(1) + '%p';
+  const line = (r, i) => `<tr class="${r.id === V.champion ? 'me' : ''}${r.control ? ' ctl' : ''}"><td>${r.control ? '견줌' : on ? i + 1 : ''}</td><td>${r.control ? r.name : SPLIT[r.split]}<small>${r.id === V.champion ? '지금 쓰는 비중' : r.control ? '' : GOAL[r.target]}</small></td><td><u class="ft"><i class="f" style="width:${r.share * 100}%"></i><i class="t" style="width:${100 - r.share * 100}%"></i></u></td><td>${pc(r.share)}</td><td>${r.same}곳</td><td>${on ? p1(r[k]) : '채점 전'}</td></tr>`;
+  const note = on ? `${k === 'r60' ? '석 달' : '한 달'} 성적으로 줄 세웠습니다. 채점한 날은 ${g[k.slice(1)]}일입니다. 순서를 아무렇게나 정하면 0%p가 나옵니다.` : '첫 성적은 기록한 날에서 20거래일이 지난 뒤에 나옵니다.';
+  box.innerHTML = `<div class="two"><div><h2>후보 ${V.rows.filter(r => !r.control).length}벌이 겨룹니다</h2><p class="lead">${V.logged ? `${day(V.asof)} 종가까지 ${V.logged}일을 기록했습니다.` : `기록은 ${day(V.since)} 종가부터 시작합니다.`} ${note}</p><ul class="list how wd"><li><h3>다양성</h3>시기를 나누는 법 여섯 가지와 배우는 목표 두 가지로 비중 후보 열두 벌을 만들었습니다.${Math.min(...V.rows.filter(r => !r.control).map(r => r.same)) >= 8 ? ' 하지만 고르는 회사가 서로 거의 같아, 더 다른 후보가 필요합니다.' : ''}</li><li><h3>자연선택</h3>날마다 세 앱의 점수를 기록해 두고, 후보마다 태어난 뒤의 날로만 성적을 매깁니다.</li><li><h3>누적</h3>한 해에 한 번 갈래마다 못한 한 벌을 버리고, 남은 것을 섞고 조금 바꾼 새 후보로 채웁니다. 지금 쓰는 비중은 약 3년 넘는 기록에서 뚜렷이 진 때만 바꿉니다.</li></ul></div>
+    <table class="cmp evt"><tr><th></th><th>시기를 나누는 법</th><th><span class="f">펀더멘털</span> · <span class="t">차트</span></th><th>펀더멘털 <br>몫</th><th>위 10곳 중 <br>지금과 같은 곳</th><th>"사세요" <br>전부와의 차이</th></tr>${V.rows.map(line).join('')}</table></div>`;
+};
 /* ── 비중과 성적 ── */
 const why = () => {
   document.title = '시기 · 사 말아'; const z = B.season, w = B.weights;
@@ -112,7 +124,7 @@ const why = () => {
     ['지금 시기', null, `<div class="two"><div><h2>긴장도 ${pt(z.stress * 100)}: ${SEASON[z.name]}</h2><p class="lead">최근 3년의 날들 가운데 지금보다 잔잔했던 날이 몇 퍼센트인지를 세 가지로 재고 평균합니다. 50이 보통입니다.</p><ul class="meter">${z.parts.map(p => `<li><span>${esc(p.name)}</span><b>${p.value}</b><u><i style="width:${p.value}%"></i></u></li>`).join('')}</ul></div>
       <div>${mix()}${wide.matches ? `<ul class="list how">${how}</ul>` : ''}</div></div>`],
     ...(wide.matches ? [] : [['비중을 정하는 법', null, `<ul class="list">${how}</ul>`]]),
-    ['비중의 진화', null, `<ul class="list cols"><li><h3>다양성</h3>시기를 나누는 법 여섯 가지와 배우는 목표 두 가지로 비중 후보 열두 벌을 만들었습니다.</li><li><h3>자연선택</h3>날마다 세 앱의 점수를 기록해 두고, 후보마다 태어난 뒤의 날로만 성적을 매깁니다.</li><li><h3>누적</h3>한 해에 한 번 갈래마다 못한 한 벌을 버리고, 남은 것을 섞고 조금 바꾼 새 후보로 채웁니다. 지금 쓰는 비중은 약 3년 넘는 기록에서 뚜렷이 진 때만 바꿉니다. 기록은 2026년 12월 21일 종가부터 쌓고 있습니다.</li></ul>`]]);
+    ['비중의 진화', null, '<div class="fill evo"><p class="sub">기록을 불러오는 중입니다.</p></div>', P => evolve($('.evo', P))]]);
 };
 const test = async () => {
   document.title = '성적 · 사 말아';
