@@ -9,6 +9,8 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 
 **관리 주체(2026-11-26 선생님 결정)**: 가판대는 이제 **Seoks 통합 지휘 본부**(claude.ai 프로젝트 「Seoks App(통합 전략팀)」)가 직접 관리한다. 옛 프로젝트 「석스 가판대」에서는 더 작업하지 않는다. 예약 「가판대 요약 쓰기」는 2026-12-02 껐다 — 요약은 각 앱이 직접 써서 넘긴다(5절 '요약').
 
+> **2026-12-22 13:36 석스님 "가판대를 정보지와 이걸 활용할 수 있는 도구로 나눠서 볼 수 있게" — 정보지·도구 스위치.** 프로그램마다 `shelf` 칸이 원본이다: `read` 정보지(펼쳐서 읽는 것) · `tool` 도구(직접 눌러 답을 얻는 것) · `play` 놀이. **새 카드는 `tab` 바로 아래에 `shelf`를 꼭 적는다**(안 적으면 일정이 있는 것은 정보지, 없는 것은 도구로 보여 카드가 사라지지는 않음). 한 앱이 둘 다면 주로 하는 일 쪽으로 넣고, 읽는 글과 도구의 주소가 다르면 카드를 둘로 나눈다. 스위치는 탭 설정 `split:"shelf"`인 탭(금융·서재)과 '전체'에만 뜬다 — 사람·생명·놀이는 한 종류뿐이라 없음. 금융은 `start:"read"`(정보지 먼저), 서재·전체는 '모두 보기' 먼저. 고른 쪽은 그 기기에만 기억(`seoks-hub-shelf-v1`). 바로 가는 주소: `/#market/read` `/#market/tool` `/market/#market/tool`. 갈래 안에서도 카드는 최대 6장, 나머지는 접힌 목록. 안내 줄은 탭 `notes`(`all`·`read`·`tool`). 금융의 옛 `subs`(읽기·도구 목록)는 없앴다. 놀이 탭의 `subs`는 그대로. `rank:true`인 탭과 `subs` 탭만 자주 쓴 순서로 줄 세운다.
+
 ## 0. 범위 — 이 지침은 맨 위 폴더의 가판대 파일에만 해당한다
 - 가판대 파일: `index.html` `market/` `magazine/` `play/` `people/` `bio/` `library/`(섹션 전용 주소 — index.html 복사본) `hub.js` `home.js` `projects.json` `summaries.json` `manifest.webmanifest` `icons/` `tools/` `README.md` `CLAUDE.md` `tools/GUIDE.md` `.nojekyll`
 - 같은 저장소의 `question/`(Seok's Question — 2026-11-29 폐간, 코드 창고로만 남김·seoks.app 배포에서 뺌) `stock/`(Seok's Stock) `chart/`(Seok's Picker — 예전 이름 Seok's Chart) `ai-guide/`(AI 잘 쓰는 법) `dangol/`(단골 책방)은 **다른 작업의 앱**이다. 가판대 작업은 그 폴더를 고치지 않고(단골 책방 단추 한 줄만 예외), 그 앱 작업은 각 폴더의 지침을 따른다(stock은 `stock/CLAUDE.md`, chart는 `chart/CLAUDE.md`).
@@ -42,7 +44,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | `tools/latest.py` | 프로그램마다 최신 호 키와 요약 유무(summaries.json 기준) — 앱이 요약을 빠뜨렸는지 볼 때만 |
 | `tools/check.py` | 기기 7가지 × 탭마다 오류·카드 높이·줄 맞춤·가로 넘침·한 화면 넘침 점검. 기본은 문제·넘침 줄과 합계만 출력(`--all`이면 전부), 탭 이름을 주면 그 탭만. 화면은 `/tmp/hub_check/` |
 
-브라우저 저장(기기마다 따로, 서버로 안 보냄): `seoks-hub-seen-v1`(어느 호까지 눌러 봤나) · `seoks-hub-tab-v1`(마지막 탭, sessionStorage에도) · `seoks-home-pos-v1`(단추 자리) · `seoks-home-hint-v1` · `seoks-hub-order-v1`(탭마다 보는 사람이 정한 앱 순서).
+브라우저 저장(기기마다 따로, 서버로 안 보냄): `seoks-hub-seen-v1`(어느 호까지 눌러 봤나) · `seoks-hub-tab-v1`(마지막 탭, sessionStorage에도) · `seoks-home-pos-v1`(단추 자리) · `seoks-home-hint-v1` · `seoks-hub-order-v1`(탭마다 보는 사람이 정한 앱 순서) · `seoks-hub-shelf-v1`(탭마다 마지막에 고른 정보지·도구).
 호 키: 목록형은 `날짜|라벨`(예 `2026-11-21|제7호`), 풍향계는 미국장 날짜, 13F는 분기 말 날짜, 도구·게임은 없음(읽음 표시 없음).
 
 ## 3. 지금 실린 것 (2026-11-26)
@@ -98,7 +100,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 ## 5. 할 일이 생겼을 때
 - **새 프로그램 넣기**(선생님이 주소만 주면 끝까지 알아서):
   1. 그 사이트의 목록 JSON·호별 파일 구조를 읽고, 일정은 그 작업의 지침에서 확인한다(추측하지 않는다).
-  2. `projects.json`에 한 덩어리: `id` `name` `kind` `desc` `group` `tab` `url` `schedule` `accent` `source` `cover` `read` `summaryTone`. 표지 그림이 없으면 그 프로그램다운 그림을 SVG로 그린다(풍향계 계기판, 13F 막대, Stock 곡선, 구구탑 탑, 블록팡 동물 젤리 친구 판, 칠교 무지개 일곱 조각, 팔도유람 마블 40칸 판과 더블 주사위, 명화 탐정 미술관 액자 둘과 돋보기 말랑이, 헌터 필드 성벽 전장과 보스·조준점(앱 그림 합성), 비트 팡팡 v2.0 키비주얼(앱 그림 3:4 자름), SEOKONOMY 지면, 결 물결선, 모둠결 칠판, 오목 밤하늘 오목판, 바이오인포 서열 정렬, AI 사용설명서 겹친 카드, Chart 오늘의 TOP10처럼). 새 분야면 `tabs`에 탭과 `note`를 더하고, 그 탭 `note`도 고친다.
+  2. `projects.json`에 한 덩어리: `id` `name` `kind` `desc` `group` `tab` `shelf`(정보지 read·도구 tool·놀이 play) `url` `schedule` `accent` `source` `cover` `read` `summaryTone`. 표지 그림이 없으면 그 프로그램다운 그림을 SVG로 그린다(풍향계 계기판, 13F 막대, Stock 곡선, 구구탑 탑, 블록팡 동물 젤리 친구 판, 칠교 무지개 일곱 조각, 팔도유람 마블 40칸 판과 더블 주사위, 명화 탐정 미술관 액자 둘과 돋보기 말랑이, 헌터 필드 성벽 전장과 보스·조준점(앱 그림 합성), 비트 팡팡 v2.0 키비주얼(앱 그림 3:4 자름), SEOKONOMY 지면, 결 물결선, 모둠결 칠판, 오목 밤하늘 오목판, 바이오인포 서열 정렬, AI 사용설명서 겹친 카드, Chart 오늘의 TOP10처럼). 새 분야면 `tabs`에 탭과 `note`를 더하고, 그 탭 `note`도 고친다.
   3. 요약은 **앱이 편지(등록 틀 '카드 요약')로 준 문장**을 `source.summary`(도구·게임) 또는 앱 자료의 `summary` 칸 연결로 그대로 싣는다. 직접 읽고 쓰지 않는다. 편지에 없으면 그 앱 받는 길로 "카드 요약 한 문장을 보내 달라" 답장하고 카드는 요약 칸을 비운 채(설명만) 먼저 올린다. 석스님이 대화에서 직접 설명을 주면 그 문장을 그대로 쓴다(글자 수만 맞춤).
   4. 그 사이트 index.html 끝에 단추 한 줄(아래). 그 사이트가 다른 저장소·다른 작업 것이면 한 줄만 넣고 그 작업 지침에 "지우지 말 것"을 적어 둔다.
   5. `tools/check.py <탭>` → 전체 한 번 → 커밋·푸시 → 실제 주소 확인 → 이 지침 3절 표·README '읽는 곳' 표에 한 줄씩, 인수인계서 결정 이력에 한 줄. 이 순서는 스킬 「가판대 등록」(seoks-hub-register)에도 있다.
