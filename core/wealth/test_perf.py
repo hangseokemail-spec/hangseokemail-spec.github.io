@@ -65,6 +65,47 @@ def test_period_same_window():
     assert P.period_table(sorted(rows), '2026-12-14', us)['1w'] == {'pct': 10.0, 'days': 6, 'short': False}   # 12/8부터 — 줄 수로 자르면 0%
 
 
+def test_mixed_currency_and_late():
+    """다1 두 번째(아스트라·dot) — 원화·달러가 섞인 계좌는 줄마다 환산, 봉이 통째로 빠진 날·이력 없는 종목도 미수신, 기간표 경계·잠정 표시."""
+    D = ['2026-12-28', '2026-12-29', '2026-12-30']
+    q = P.Px({'AAA': dict(zip(D, [100, 110, 110])), '005930': dict(zip(D, [1000, 1000, 1000])), 'KRW=X': dict.fromkeys(D, 1000)})
+    mix = {'rows': {'AAA': 1, '005930': 900}, 'cash': {}, 'cur': {'AAA': 'USD', '005930': 'KRW'}}   # 달러 10만 원어치(+10%) + 원화 90만 원어치
+    kr = {'rows': {'005930': 900}, 'cash': {}, 'cur': {'005930': 'KRW'}}
+    us = {'rows': {'AAA': 1}, 'cash': {}, 'cur': {'AAA': 'USD'}}
+    r, _ = P.account_returns([(D[0], {'m': mix})], q, 1000)
+    assert abs(dict(r['m'])[D[1]] - 0.01) < 1e-9 and abs(dict(r['all'])[D[1]] - 0.01) < 1e-9, r   # 전엔 0.0011%
+    r, _ = P.account_returns([(D[0], {'m': mix, 'kr': kr})], q, 1000)
+    assert abs(dict(r['all'])[D[1]] - 10000 / 1900000) < 1e-9, r
+    r, _ = P.account_returns([(D[0], {'c': {'rows': {'AAA': 1}, 'cash': {'KRW': 900000}, 'cur': {'AAA': 'USD'}}})], q, 1000)
+    assert abs(dict(r['c'])[D[1]] - 0.01) < 1e-9, r                                    # 달러 종목 + 원화 현금
+    r, _ = P.account_returns([(D[0], {'c': {'rows': {'AAA': 1}, 'cash': {'KRW': 450000, 'USD': 450}, 'cur': {'AAA': 'USD'}}})], q, 1000)
+    assert abs(dict(r['c'])[D[1]] - 0.01) < 1e-9, r                                    # 현금 두 통화
+    a1, _ = P.account_returns([(D[0], {'us': us})], q, 1000)
+    a2, _ = P.account_returns([(D[0], {'us': us})], q, 1400)
+    assert a1['us'] == a2['us']                                                        # 한 통화 계좌는 환율과 무관(옛 값 그대로)
+    cal = {'years': [2026, 2027], 'us': {'closed': {'2026-12-25': 'x'}}, 'kr': {'closed': {'2026-12-25': 'x'}}}
+    new = {'rows': {'NEW': 1}, 'cash': {}, 'cur': {'NEW': 'USD'}}
+    assert P.late_days([(D[0], {'us': us, 'n': new})], q, cal) == {d: ['n'] for d in D}      # 이력이 통째로 없는 종목
+    q2 = P.Px({'AAA': {D[0]: 100, D[2]: 110}, '005930': {D[0]: 1000, D[2]: 1000}, 'SPY': dict(zip(D, [1, 1, 1]))})
+    assert P.late_days([(D[0], {'us': us, 'kr': kr})], q2, cal) == {D[1]: ['us', 'kr']}      # 보유 종목 봉이 모두 빠진 날
+    assert D[1] not in dict(P.account_returns([(D[0], {'us': us, 'kr': kr})], q2, 1000)[0]['all'])   # 그날 수익률 줄은 없음
+    cal['us']['closed']['2026-01-01'] = 'x'
+    assert P.late_days([('2025-12-30', {'us': us})], P.Px({'AAA': {'2025-12-30': 1, '2026-01-02': 1}}), cal) == {}   # 달력에 없는 해(2025-12-31 봉 없음)는 휴장을 몰라 판정 안 함
+    # 기간표: SPY n일과 같은 구간 = (n+1번째 앞 미국 종가, 마지막 미국 종가]
+    U = ['2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-04']
+    z = [(d, 0.0) for d in U]
+    T = lambda rows, late=(): P.period_table(sorted(rows), '2027-01-05', U, late)['1w']   # noqa: E731
+    assert T(z + [('2026-12-25', 0.1)]) == {'pct': 10.0, 'days': 6, 'short': False}     # 창 첫 미국 거래일 직전 한국 단독일은 든다(전엔 빠짐)
+    assert T(z + [('2026-12-24', 0.1)][1:] + [('2026-12-23', 0.1)])['pct'] == 0.0        # 12/24 종가 이전은 안 든다
+    assert T([(d, 0.1 if d == U[0] else 0.0) for d in U])['pct'] == 0.0                  # 경계일(12/24) 자신의 수익률도 안 든다
+    assert T(z + [('2027-01-05', 0.1)]) == {'pct': 0.0, 'days': 5, 'short': False}      # 미국 마지막 거래일 뒤는 안 든다(전엔 듦)
+    assert T([(d, 0.01) for d in U[-3:]] + [('2027-01-02', 0.0), ('2027-01-03', 0.0)])['short'] is True   # 줄 5개여도 미국 거래일 3일치면 short
+    assert T(z[1:])['short'] is False and T(z[2:])['short'] is True
+    assert P.period_table(z, '2027-01-05', U[-5:])['1w']['short'] is True                # 미국 거래일이 n+1개가 안 되면 short
+    assert T(z, {'2026-12-29'}).get('late') is True and 'late' not in T(z, {'2026-12-24'})   # 잠정 날이 구간 안일 때만
+    assert P.period_table(z, '2027-01-05', U, {'2026-12-24'})['all'].get('late') is True
+
+
 def test_trade_day_after_close():
     us = DAYS
     assert P.trade_day('2026-12-10T18:05+09:00', us) == '2026-12-10'   # 한국 저녁 → 그날 밤 미국장 종가
