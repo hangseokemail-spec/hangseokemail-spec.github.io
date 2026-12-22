@@ -1,25 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T12:39:02+09:00",
+ "updated": "2026-12-22T12:48:03+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261221-0831-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T08:28:18+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8sXS6RMAfTpmdgUQV"
-  },
-  "core/signal/hq/inbox/20261221-0852-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T08:47:48+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6yUpb5KxSViaFqZJX"
-  },
-  "core/b/inbox/20261221-0937-A한도-command-pickup.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-21T09:43:18+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6br4d3qWu1AqLZBJr"
-  },
   "core/signal/hq/inbox/20261221-0945-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -483,6 +465,25 @@
    "at": "2026-12-22T12:39:02+09:00",
    "not_before": "2026-12-22T12:44:02+09:00",
    "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261222-1246-pb-사말아-카드등록.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-22T12:48:03+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNuETeXrAco8vebNTwi"
+  },
+  "core/b/inbox/20261222-1250-오퍼스5.6-가-멈춤확인.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-22T12:48:03+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7NKVZan7Pe9qPTG1z"
+  },
+  "core/b/inbox/20261222-1250-오퍼스5.6-라-멈춤확인.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-22T12:48:03+09:00",
+   "not_before": "2026-12-22T12:50:03+09:00",
+   "note": "2분 간격"
   }
  }
 }
