@@ -42,7 +42,7 @@ const makeAct = ({usd, sgn, esc}) => {
   const words = (z, half) => {
     const u = v => usd(v, z.t), cor = COR[z.stage], part = half ? '시장이 하락 추세라 계획한 돈의 절반만' : cor ? '계획한 돈의 3분의 2만' : '계획한 돈을 다 써도 됩니다';
     const wait = z.early == null ? '값이 올라도 반년 안에는 살 때가 오지 않습니다' : z.close > z.gate ? `마감값이 ${u(z.gate)} 위를 ${z.early}거래일 더 지키면 삽니다` : `마감값이 ${u(z.gate)}를 넘고 ${z.early}거래일 지키면 삽니다`, H = have(z), q = H.Z[H.at];
-    const a = z.state === 'buy' ? ['사도 됩니다', z.stage ? `${part}${part.endsWith('만') ? ' 삽니다' : ''}` : `${u(Math.max(z.gate, z.sell))} 위인 동안`] : z.state === 'avoid' ? ['사지 마세요', z.door ? `오늘 마감값이 ${u(z.gate)} 위면 다음 장에 삽니다` : wait] : ['기다리세요', z.door ? (z.gate > z.close ? `오늘 마감값이 ${u(z.gate)} 위면 다음 장에 삽니다` : '지금 값을 지키면 다음 마감에 살 때가 됩니다') : wait];
+    const a = z.state === 'buy' ? ['사도 됩니다', z.stage ? `${part}${part.endsWith('만') ? ' 삽니다' : ''}` : `${u(Math.max(z.gate, z.sell))} 위인 동안`] : z.state === 'avoid' ? ['사지 마세요', z.door ? `마감값이 ${u(z.gate)} 위면 다음 장에 삽니다` : wait] : ['기다리세요', z.door ? (z.gate > z.close ? `마감값이 ${u(z.gate)} 위면 다음 장에 삽니다` : '지금 값을 지키면 다음 마감에 살 때가 됩니다') : wait];
     const b = q.w === '모두 팔기' ? ['모두 파세요', `${u(z.sell)} 아래로 이미 내려왔습니다`] : q.w === '일부 팔기' ? ['일부 파세요', half ? '이익 중이면 계획한 돈의 절반만 남깁니다' : '이익 중이면 3분의 1만 팝니다'] : ['들고 계세요', H.Z.length === 3 && RUN[z.stage] ? `마감값이 ${u(z.cut)} 아래면 다음 장에 일부 팝니다` : `마감값이 ${u(z.sell)} 아래면 다음 장에 모두 팝니다`];
     /* 장중에 오늘 처음 바뀐 답은 마감까지 그 칸에 있어야 한다(규칙은 마감값으로 시험했다) */
     if (z.freshBuy) a.splice(0, 2, '마감 보고 사기', `오늘 장중에 ${u(z.gate)}를 넘었습니다. 이대로 마감하면 다음 장에 ${half ? '계획한 돈의 절반만 ' : cor ? '계획한 돈의 3분의 2만 ' : ''}삽니다`);
