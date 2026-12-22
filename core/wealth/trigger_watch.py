@@ -982,9 +982,9 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             return
         grp_ = x.get('fire_group') if st == '발동' else None
         young = str(x.get('fired_at') or '')[:16] > (t - dt.timedelta(days=2)).isoformat()[:16]   # 오래된 묶음은 보낸 기록이 정리됐을 뿐
-        if grp_ and LOG_ is not None and young and x.get('fire_id') not in SENT and not B.acked(x, ack) and \
-                {str(y.get('id')) for y in trs if isinstance(y, dict) and y.get('state') == '발동' and y.get('fire_id') == x['fire_id'] and not B.acked(y, ack)} != set(grp_):
-            x['state'] = st = '대기'   # 묶음이 나가기 전에 한 장이 풀리거나 빠지거나 '봤음'이 눌려 묶음 알림이 막힘 — 남은 장은 혼자 다시 울림
+        if grp_ and x.get('stage') != 'back' and LOG_ is not None and young and x.get('fire_id') not in SENT and not B.acked(x, ack) and \
+                {str(y.get('id')) for y in trs if isinstance(y, dict) and y.get('state') == '발동' and y.get('fire_id') == x['fire_id'] and y.get('stage') != 'back' and not B.acked(y, ack)} != set(grp_):
+            x['state'] = st = '대기'   # 묶음이 나가기 전에 한 장이 풀리거나 빠지거나 선 밖으로 되돌아오거나 '봤음'이 눌려 묶음 알림이 막힘 — 남은 장은 혼자 다시 울림
             for k in ('fire_id', 'fire_group', 'hold_sig', 'repeated', 'acked'):
                 x.pop(k, None)
         if st == '발동' and x.get('fire_sig') and x['fire_sig'] != CC.act_sig(x):   # 지문은 할 일만 — 봤음을 누른 뒤라도 다른 할 일이면 새 말
@@ -1165,7 +1165,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                     elif LOG_ is not None and x.get('fire_id') and str(x.get('fired_at') or '')[:16] > (t - dt.timedelta(days=3)).isoformat()[:16]:   # 보낸 기록이 정리되기 전에만 '못 나감'으로 봄
                         x['unsent'] = True if x['stage'] == 'back' and not x.get('fired_say') else x.get('unsent') or False
                     # 휴대폰에 나가기도 전에 선을 지나쳐 할 말이 달라졌거나, 되돌아와 못 나간 채로 다시 닿았거나, 못 나간 채 너무 오래됨(문이 묵은 글을 막음) — 옛 글은 거두고 다음 회차에 지금 말로 다시 울림
-                    if LOG_ is not None and 'unsent' in x and (moved(x) or x['unsent'] and x['stage'] != 'back' or x['stage'] != 'back' and x.get('level') != 'low' and str(x.get('fired_ts') or '9')[:16] < (t - dt.timedelta(hours=AG.FRESH_H - 6)).isoformat()[:16]) and not B.acked(x, ack):
+                    if LOG_ is not None and 'unsent' in x and (moved(x) or x['unsent'] and x['stage'] != 'back' or st2 != 'back' and x.get('level') != 'low' and str(x.get('fired_ts') or '9')[:16] < (t - dt.timedelta(hours=AG.FRESH_H - 6)).isoformat()[:16]) and not B.acked(x, ack):
                         x['state'] = '대기'
                         for k in ('fire_id', 'fire_group', 'fire_sig', 'hold_sig', 'repeated', 'verified', 'acked', 'unsent'):
                             x.pop(k, None)

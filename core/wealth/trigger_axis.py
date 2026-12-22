@@ -280,7 +280,10 @@ def family_now(L, ax='semi'):
             for r in a.get('holdings') or []:
                 v = _val(r, f[:10])
                 if v and str(r.get('cur') or 'KRW').upper() == 'KRW':
-                    unit[tick(r.get('ticker'))] = v / float(r['qty'])
+                    k, u = tick(r.get('ticker')), v / float(r['qty'])
+                    if abs(unit.get(k, u) / u - 1) > .005:   # 같은 종목인데 1주 값이 다름 — 어느 쪽인지 모름
+                        return None
+                    unit[k] = u
         acct, val, tot, axv, unsure = {}, {}, 0.0, 0.0, [a for a in day if is_slow(a) and a not in now]
         for aid, a in now.items():
             if not is_slow(aid):

@@ -706,8 +706,9 @@ def third_review():
     ok({TW.AX.tick(z) for z in ('390390.KS', 'KRX:390390', '390390', '390390.ks')} == {'390390'} and TW.AX.tick('0271B0.KS') == '0271B0' and TW.AX.tick('BRK.B') == 'BRK.B' and TW.AX.tick('^KS11') == '^KS11', '390390.KS도 같은 종목')
     # 3 이익 추정 %의 방향
     ev_ = lambda a_, op_, v_: any('추정' in b for b in CC.lint({**HALF, 'action': f'BBB 줄이자 이틀 연속 + {a_}', 'verify': [HALF['verify'][0], {'type': 'eps', 'ticker': 'BBB', 'days': 30, 'op': op_, 'value': v_}]}))
-    for a_, op_, v_ in (('EPS +5% 이상', '>=', 5), ('EPS 5% 이상', '>', 5), ('EPS -5% 이하', '<=', -5), ('추정 하향 5% 이상', '<=', -5), ('추정 상향 5% 이상', '>=', 5), ('EPS -5% 이상', '>=', -5), ('하향 -5% 이하', '<=', -5), ('EPS +5%', '>=', 5)):
+    for a_, op_, v_ in (('EPS +5% 이상', '>=', 5), ('EPS 5% 초과', '>', 5), ('EPS 변화율이 5%를 초과', '>', 5), ('EPS -5% 이하', '<=', -5), ('추정 하향 5% 이상', '<=', -5), ('추정 상향 5% 이상', '>=', 5), ('EPS -5% 이상', '>=', -5), ('하향 -5% 이하', '<=', -5), ('EPS +5%', '>=', 5)):
         ok(not ev_(a_, op_, v_) and ev_(a_, '<=' if op_[0] == '>' else '>=', v_) and ev_(a_, op_, -v_), f'{a_}: 맞으면 통과, 부등호나 부호가 반대면 막음')
+    ok(ev_('EPS 5% 이상', '>', 5) and ev_('EPS -5% 초과', '>=', -5) and ev_('하향 5% 초과', '<=', -5) and not ev_('EPS +5%', '>', 5), '초과·이상까지 견줌')
     ok(ev_('EPS 5% 바뀜', '>=', 5) and ev_('상향 5% 이하', '>=', 5) and ev_('하향 +5%', '<=', -5), '방향을 못 읽으면 막음')
     # 4 어느 계좌인지 모르는 깨진 입력은 다른 계좌의 변경으로 안 풀림
     w = world([HALF], f); bp_ = book._paths(w[1])['ops'] + '.bad'
@@ -718,7 +719,27 @@ def third_review():
     # 5 딱 30%는 급변이 아님, 사람이 확인한 날은 통과
     ok(CC.one(hh, HALF, J(*[100.0] * 100, 130.0, *[100.0] * 160))['ok'] is True, '상한가 고점은 진짜')
     jk = {**J(*[100.0] * 100, 150.0, *[100.0] * 160)}; d_ = next(z[0] for z in jk['bars']['BBB'] if z[1] == 150.0)
-    ok(CC.one(hh, HALF, {**jk, 'jump_ok': {'BBB': [d_]}})['ok'] is True and all(CC.one(hh, HALF, {**jk, 'jump_ok': z})['ok'] is None for z in ({'BBB': []}, {'BBB': d_}, ['BBB'], None)), '진짜라고 적은 날만 통과, 모양이 틀리면 모름')
+    ok(CC.one(hh, HALF, {**jk, 'jump_ok': {'BBB': {d_: 150.0}}})['ok'] is True and all(CC.one(hh, HALF, {**jk, 'jump_ok': z})['ok'] is None for z in ({'BBB': [d_]}, {'BBB': {d_: 140.0}}, {'BBB': d_}, ['BBB'], None)), '진짜라고 적은 날만 통과, 모양이 틀리면 모름')
+    # 묶음 두 장 가운데 한 장만 되돌아옴 — 남은 장은 혼자 나가고, 되돌아온 장은 쉼
+    gg = copy.deepcopy(f); gg['bars']['AAA'] = [(d, 100.0, None) for d in dates(60, '2026-12-20')] + [('2026-12-21', 80.0, None), ('2026-12-22', 80.0, None)]
+    A_ = {**HALF, 'axis': 'semi', 'axis_dir': -1}
+    B_ = {**A_, 'id': 't20261222-g2', 'target': 'AAA', 'action': 'acc1 AAA 줄이자', 'cond': {'type': 'price_below', 'value': 90}, 'verify': [{'type': 'close', 'ticker': 'AAA', 'op': '<', 'value': 90}]}
+    q_ = lambda b, a: {'px': {'BBB': b, 'AAA': a}, 'bars': {}, 'ind': {}, 'eps': {}}
+    go = lambda w, **k: TW.run(w[0], w[2], w[1], t=gg['t'], q=q_(**k), F=gg)
+    for ts in ([A_, B_], [B_, A_]):
+        w = world(ts, gg); go(w, b=280.0, a=80.0)
+        ok(all(y.get('fire_group') for y in TW.load_triggers(w[0])[1]), '두 장이 묶임')
+        go(w, b=280.0, a=95.0); go(w, b=280.0, a=95.0); go(w, b=280.0, a=95.0)
+        z = push(w, gg)
+        ok('BBB 절반 줄이자' in z and 'AAA 줄이자' not in z and z.count('자산관리사 (1건)') == 1, f'남은 장만 나감 {z}')
+        go(w, b=280.0, a=80.0); go(w, b=280.0, a=80.0)
+        z = push(w, gg, mins=20)
+        ok('AAA 줄이자' in z, f'되돌아왔던 장도 다시 닿으면 나감 {z}')
+    # '쉬자'로 울린 장도 되돌아온 동안엔 30시간 재발동 안 함
+    w = world([PS], fp); watch(w, fp, 281.0); push(w, fp, tg=lambda m: '실패'); id0 = TW.load_triggers(w[0])[1][0]['fire_id']
+    h1 = copy.deepcopy(fp); h1['t'] += dt.timedelta(hours=31); h1['bars']['BBB'].append(('2026-12-23', 279.0, None)); h1['bars']['^GSPC'].append(('2026-12-23', 7250.0, None)); h1['est']['at'] = '2026-12-23'
+    watch(w, h1, 300.0); watch(w, h1, 300.0)
+    ok(TW.load_triggers(w[0])[1][0].get('fire_id') == id0, '쉬자도 되돌아온 동안엔 새로 안 울림')
     # 6 오래 못 나갔어도 되돌아온 동안은 새로 울리지 않음
     w = world([HALF], f); watch(w, f); push(w, f, tg=lambda m: '실패')
     h1 = copy.deepcopy(f); h1['t'] += dt.timedelta(hours=31); h1['bars']['BBB'].append(('2026-12-23', 279.0, None)); h1['bars']['^GSPC'].append(('2026-12-23', 7250.0, None)); h1['est']['at'] = '2026-12-23'

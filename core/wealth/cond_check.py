@@ -304,10 +304,11 @@ def _spike(rows, i, real=()):
 
 
 def _real(F, k):
-    """장부 wealth/jump_ok.json {종목: [날짜]} — 하루 급변이 자료 오류가 아니라고 확인한 날."""
+    """장부 wealth/jump_ok.json {종목: {날짜: 확인한 종가}} — 하루 급변이 자료 오류가 아니라고 확인한 날. 그 뒤 종가가 달라졌으면 확인은 무효."""
     j = F.get('jump_ok')
-    v = j.get(k) if isinstance(j, dict) else None
-    return [str(z) for z in v] if isinstance(v, list) else []
+    v = next((v for z, v in j.items() if norm(z) == norm(k)), None) if isinstance(j, dict) else None
+    now = {r[0]: r[1] for r in F['bars'].get(k) or []}
+    return [d for d, c in v.items() if _num(c) and now.get(d) and abs(now[d] / _num(c) - 1) < .001] if isinstance(v, dict) else []
 
 
 def closes(F, k, need=1, since_made=None, days=1):
@@ -808,18 +809,21 @@ def act_sig(x):
 
 
 def _eps_way(m, after):
-    """'추정 하향 5% 이상'·'EPS +5% 이상'·'EPS −5% 이하' → (음수인가, 부등호 첫 글자). 못 읽으면 (…, None)."""
-    big, small = re.match(r'이상|넘|초과|보다위|위', after), re.match(r'이하|미만|밑|보다아래|아래', after)
+    """'추정 하향 5% 이상'·'EPS +5% 이상'·'EPS −5% 이하' → (음수인가, 맞는 부등호들). 못 읽으면 (…, None)."""
+    after = re.sub(r'^(를|을|보다)', '', after)
+    up = lambda flip=False: tuple(z.replace('>', '<') if flip else z for z in (('>=',) if after.startswith('이상') else ('>',) if re.match('넘|초과', after) else ('>', '>=')))
+    dn = ('<=',) if after.startswith('이하') else ('<',) if after.startswith('미만') else ('<', '<=')
+    big, small = re.match(r'이상|넘|초과|위|크', after), re.match(r'이하|미만|밑|아래|작', after)
     minus, plus = re.search('[-−–]', m[2]), '+' in m[2]
     if '하향' in m[0] or '상향' in m[0]:   # 크기로 말함 — '하향 5% 이상' = −5% 이하
         neg = '하향' in m[0]
         if neg and plus or not neg and minus or '하향' in m[0] and '상향' in m[0]:
             return neg, None
         if minus:   # '하향 −5% 이하' — 부호까지 적었으면 값으로 말한 것
-            return True, None if big else '<'
-        return neg, None if small else '<' if neg else '>'
+            return True, None if big else dn
+        return neg, None if small else up(neg)
     neg = bool(minus)
-    return neg, '>' if big else '<' if small else '<' if minus else '>' if plus else None
+    return neg, up() if big else dn if small else dn if minus else up() if plus else None
 
 
 def _clauses(s, own=()):
@@ -1097,7 +1101,7 @@ def lint(x):
                 if op_ is None:   # 부등호 하나만 잘못 적어도 반대로 울림 — 방향을 모르면 통과시키지 않음(12/22 아스트라 10차)
                     bad.append("글의 이익 추정 %가 오르는 쪽인지 내리는 쪽인지 읽지 못함 — '상향 5% 이상'·'하향 5% 이상'처럼 적음")
                     continue
-                same = lambda v: abs(abs(float(v.get('value') or 0)) - float(m_[3].rstrip('.'))) < 1e-9 and (float(v['value']) < 0) == neg and str(v.get('op'))[:1] == op_
+                same = lambda v: abs(abs(float(v.get('value') or 0)) - float(m_[3].rstrip('.'))) < 1e-9 and (float(v['value']) < 0) == neg and v.get('op') in op_
                 if not all(any(v.get('type') == 'eps' and norm(v.get('ticker')) == k and same(v) for v in E_) for k in who):
                     bad.append('글에는 이익 추정이 몇 % 바뀌는 조건이 있는데 같은 방향·숫자의 eps가 verify에 없음')
             if len(own) > 1 and not named and re.search(r'상향|하향|추정|EPS', c_):   # 어느 종목 이야기인지 코드는 모름 — 한 종목 것만 재고 지나가지 않게
