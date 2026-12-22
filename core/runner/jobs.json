@@ -4827,16 +4827,20 @@
    "need_1201": "아니오",
    "nice": 15,
    "name": "fund-daily",
-   "where_why": "키 없음·표준 라이브러리 · 비공개 원장의 어닝콜 카드를 서버 사본에서 읽음",
-   "mem_mb": 200,
-   "mem_src": "잼 170MB(12/22 클라우드, 약 18초)",
-   "timeout_min": 5,
+   "where_why": "키 없음(SEC_UA만)·표준 라이브러리 · 비공개 원장의 어닝콜 카드를 서버 사본에서 읽음",
+   "mem_mb": 400,
+   "mem_src": "잼 200MB·53초(12/22 클라우드, 499곳). SEC 원본 한 곳을 읽을 때 더 씀(추정)",
+   "timeout_min": 15,
+   "env_opt": [
+    "SEC_UA"
+   ],
    "cron": [
     "5 9 * * 2-6",
     "50 17 * * *"
    ],
    "late_ok_min": 60,
    "cmd": [
+    "python3 fund/engine/extra.py update --max 80 || true",
     "python3 fund/app.py build --public --out fund"
    ],
    "commit": {
@@ -4846,7 +4850,7 @@
     "message": "펀더멘털 판정 {kst_date} {kst_hm}(서버)",
     "theirs": true
    },
-   "note": "펀더멘털 저울(fund/README.md, 화면 /fund/). 시세·재무(stock-data 06:40)와 어닝콜 수집(07:40·17:10) 뒤에 한 번씩. 어닝콜 원문 인용은 빼고 만듦. 결과 약 1.6MB",
+   "note": "펀더멘털 저울(fund/README.md, 화면 /fund/). 시세·재무(stock-data 06:40)와 어닝콜 수집(07:40·17:10) 뒤에 한 번씩. 어닝콜 원문 인용은 빼고 만듦. S&P500·나스닥100 가운데 공동 풀에 없는 회사는 fund/engine/extra.py가 새 분기 때만 SEC에서 받아 fund/extra/에 둠(시세는 공동 풀). 결과 약 9MB",
    "settle": {
     "reads": [
      "us_equity"
