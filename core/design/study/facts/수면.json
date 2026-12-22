@@ -192,7 +192,7 @@
      "연 주소": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=23583623&rettype=abstract&retmode=text",
      "대상": "사람",
      "수": "초록에 수가 없음",
-     "원문 한 문장": "Stimulation out of phase with the ongoing slow oscillation rhythm remained ineffective."
+     "원문 한 문장": "auditory stimulation in phase with the ongoing rhythmic occurrence of slow oscillation up states profoundly enhances the slow oscillation rhythm, phase-coupled spindle activity, and, consequently, the consolidation of declarative memory."
     },
     {
      "논문": "Henin 외 2019, eNeuro(느린 물결은 커졌으나 기억은 그대로)",
