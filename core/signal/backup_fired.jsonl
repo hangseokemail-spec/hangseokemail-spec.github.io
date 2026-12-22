@@ -268,3 +268,11 @@
 {"rel": "core/signal/hq/inbox/20261222-1924-finance-apps-석스콜-이름.md", "at": "2026-12-22T22:49:21+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261222-1925-hq-문제-nova공용키1-400.md", "at": "2026-12-22T22:49:21+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261222-2250-b-결과.md", "at": "2026-12-22T22:54:53+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261223-0418-a-takeover-안전망.md", "at": "2026-12-23T05:24:01+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261223-0650-b-디자인연구-A1.md", "at": "2026-12-23T07:07:52+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261223-0650-b-디자인연구-B1.md", "at": "2026-12-23T07:07:52+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261223-0650-b-디자인연구-C1.md", "at": "2026-12-23T07:07:52+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261223-0650-b-디자인연구-D1.md", "at": "2026-12-23T07:07:52+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261223-0650-b-디자인연구-E1.md", "at": "2026-12-23T07:07:52+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261223-0650-b-디자인연구-F1.md", "at": "2026-12-23T07:07:52+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261223-0650-b-디자인연구-G1.md", "at": "2026-12-23T07:07:52+09:00", "app": "b", "status": "fired", "http": 200}

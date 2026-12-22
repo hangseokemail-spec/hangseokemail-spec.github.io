@@ -145,6 +145,12 @@ def load_cards():
     if led:
         if REH or 'rehearsal' in str(src or ''):  # 시험 모드 소화물은 digest/rehearsal/<판>/ (RUN-front 0절 — 없으면 day/). --date를 주면 REH가 꺼지므로 --src로도 판정
             paths += [os.path.join(led, 'digest', 'rehearsal', ED, f'{x}.json') for x in ('am', 'pm')]
+        # 12/23 의미 쓰기: slate가 지난 며칠 카드도 자리에 넣는다('선점 구제') — 지난 5일 카드를 앞에 둔다(같은 id면 뒤의 오늘 카드가 이긴다)
+        try:
+            d0 = dt.date.fromisoformat(str(ED)[:10])
+            paths[0:0] = [os.path.join(led, 'digest', 'day', (d0 - dt.timedelta(days=n)).isoformat(), f'{x}.json') for n in range(5, 0, -1) for x in ('am', 'pm')]
+        except ValueError:
+            pass
         paths += [os.path.join(led, 'digest', 'day', ED, f'{x}.json') for x in ('am', 'pm')]
     paths.append(os.path.join(ROOT, 'core', 'brief', 'asks', f'{ED}.json'))   # 석스님 지정 꼭지 카드(숫자 전부 — 소화 장부는 3개까지만 남김)라 맨 뒤(같은 id면 이긴다)
     out = []
@@ -154,38 +160,7 @@ def load_cards():
             d = d.get('cards') or []
         if isinstance(d, list):
             out += [c for c in d if isinstance(c, dict)]
-    if led and not (REH or src):
-        out = past_cards(led, ED, {k for c in out for k in (c.get('id'), c.get('event_id')) if k}) + out   # 그 판 카드가 뒤(같은 id면 이긴다)
     return out
-
-
-PAST_DAYS = 14   # 선정 창은 72시간이지만 재탕 살핌(recent)은 더 앞 카드도 봄
-
-
-def past_cards(led, ed, have, slate=None):
-    """12/23(편지 20261222-0745 ②): 선정(slate)이 후보로 본 지난 날짜 카드 — 그 판 am·pm에는 없어 ⟦card:…⟧가 '숫자 빠짐'이 되던 것.
-    얼린 slate의 cands·recent·picked에 든 id만, 최근 PAST_DAYS일 day/*/am·pm에서 새 날짜부터 찾는다."""
-    sl = slate if slate is not None else jload(os.path.join(ROOT, 'core', 'brief', 'vault', 'slate', f'{ed}.json'))
-    if not isinstance(sl, dict):
-        return []
-    want = {c.get(k) for part in ('cands', 'recent', 'picked') for c in sl.get(part) or [] if isinstance(c, dict) for k in ('event_id', 'card')}
-    want = {w for w in want if isinstance(w, str) and w} - set(have)
-    got = []
-    try:
-        d0 = dt.date.fromisoformat(ed)
-    except ValueError:
-        return []
-    for i in range(1, PAST_DAYS + 1):
-        for x in ('pm', 'am'):
-            if not want:
-                return got
-            d = jload(os.path.join(led, 'digest', 'day', (d0 - dt.timedelta(days=i)).isoformat(), f'{x}.json'))
-            for c in (d.get('cards') if isinstance(d, dict) else d) or []:
-                k = isinstance(c, dict) and next((v for v in (c.get('event_id'), c.get('id')) if v in want), None)
-                if k:
-                    got.append(c)
-                    want.discard(k)
-    return got
 
 
 CARDS = None

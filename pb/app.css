@@ -108,3 +108,8 @@ mark{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);fon
 .dot{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}.go .nm .dot{width:9px;height:9px;margin-right:4px}
 @media(min-width:601px) and (max-width:1240px){.tabs{gap:11px}.tabs button{font-size:15.5px}.tabs .dot{width:9px;height:9px;margin-right:4px}}
 @media(max-width:600px){mark{padding:1px 5px;border-radius:5px}.tabs{gap:7px}.tabs .dot{width:8px;height:8px;margin-right:3px}.tabs button{font-size:14px}}
+
+/* 장중 값으로 낸 답 */
+.prov{font-size:15px;line-height:1.45;border-top:1px solid color-mix(in srgb,var(--on) 28%,transparent);padding-top:10px}.prov b{display:block;font-size:16px;font-weight:700}
+.ix{display:block;font-variant-numeric:tabular-nums}#asof.on{color:var(--ink);font-weight:600}
+@media(max-width:600px){.ix{display:inline}.prov{font-size:13px;border:0;padding:0}.prov b{display:inline;font-size:13px;margin-right:6px}}
