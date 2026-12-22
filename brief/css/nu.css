@@ -148,3 +148,8 @@
 .ae1 .ae-ret{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .spill{overflow-y:auto!important}
 .nf-mv .sb{margin:-3px 0 4px;font-size:14px;color:var(--mute)}
+#v-front .bf-date .fr-hs{float:right;margin-left:auto;display:inline-flex;gap:22px}#v-front .bf-date .fr-hs .fr-hot{all:unset;box-sizing:border-box;cursor:pointer;float:none;font-size:14px;font-weight:700;color:var(--brass);display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}#v-front .fr-hs .fr-hot:focus-visible{outline:3px solid var(--brass);outline-offset:2px;border-radius:4px}
+.nf-cal .bx{display:block}.nf-cal h2.sec{margin:0 100px 16px 0;padding:0;border:0;font-family:var(--sans);font-size:23px;font-weight:820}.nf-cal h2.sec small{font-size:14.5px;color:var(--mute);font-weight:600}
+.nf-cal .bf-week .dh b{font-family:var(--sans);font-size:18px}.nf-cal .bf-week .dh span,.nf-cal .bf-week .dh em,.nf-cal .bf-week .wt .tm,.nf-cal .bf-week .no{font-size:14px}.nf-cal .bf-week .wt{font-size:15.5px}.nf-cal .bf-week .why{font-size:14.5px;line-height:1.65;word-break:keep-all}
+@media (min-width:1100px){.nf-cal{align-items:center}.nf-cal .bx{height:auto;max-height:100%}.nf-cal .bf-week .wt{font-size:16.5px}.nf-cal .bf-week>li{padding:14px 14px 18px}}
+.nf-cal .bf-week .no{white-space:nowrap;text-align:left!important;text-align-last:left!important;letter-spacing:-.05em!important;word-spacing:0!important}.nf-cal .bf-week>li.none{padding-inline:10px}
