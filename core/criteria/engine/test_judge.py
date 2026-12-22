@@ -458,20 +458,30 @@ def c47_v2_bil_line_on_hold_week():
 
 
 @case
-def c48_v2_near_assets_raw_and_200line():
+def c48_v2_near_assets_raw_and_div_moves():
     A = [(0.20, 'A'), (0.18, 'B'), (0.1006, 'C'), (0.0608, 'D'), (0.02, 'E')]
+    x = P.near_assets({'C': (0.3, 0.3), 'Z': (float('nan'), 0.019)}, A, [], ['A', 'C', 'D'], 2, 6)
+    assert x == {'Z': ['축 경계'], 'C': ['신규 경계'], 'D': ['신규 경계']}, ('10.06·6.08의 가운데 8.07에서 1.99%p — 반올림하면 2.03으로 빠지던 것, 축과 겹쳐도 봄', x)
     over = {'A': 0.1, 'B': -0.01, 'C': 0.1, 'D': 0.1, 'E': -0.01}
-    up = {'A', 'C', 'D'}
-    n = lambda **k: P.near_assets(**{**dict(axis={}, elig=A, up=up, over=over, held=[], kept=[], cands=['A', 'C', 'D'], free=2, keep_rank=6), **k})   # noqa: E731
-    x = n()
-    assert '신규 경계' in x['C'] and '신규 경계' in x['D'], ('10.06·6.08의 가운데 8.07에서 1.99%p — 반올림하면 2.03으로 빠지던 것', x)
-    assert x['B'] == ['200일선 자격'] and 'E' not in x, ('200일선 바로 아래 고득점은 보고, 점수가 모자란 것은 안 봄', x)
-    assert 'B' not in n(over={**over, 'B': -0.05}), '200일선에서 멀면 안 봄'
-    assert 'E' in n(cands=['A'], free=2), '후보가 모자라면 누구나 들어올 수 있음'
-    assert n(cands=['A', 'C', 'D'], free=0, kept=['A']) == {} and n(free=0, held=['B'])['B'] == ['200일선 자격'], '빈자리 없으면 점검 직전 자리만'
-    y = n(axis={'C': (0.3, 0.3)})
-    assert '신규 경계' in y['C'], '축과 회전에 다 있어도 회전 검사를 건너뛰지 않음'
-    assert n(axis={'Z': (float('nan'), 0.019)})['Z'] == ['축 경계']
+    sz = {**{t: 0.02 for t in 'ABCDE'}, 'BIL': 0.02, 'S': 0.02}
+    mv = lambda held=(), K=2, axis={}, **o: P.div_moves(axis, A, {**over, **o}, list(held), K, 6, sz)   # noqa: E731
+    assert mv() == {'B': ['배당 넣으면 자리 바뀜']}, '200일선 바로 아래 고득점만, 점수가 모자란 E는 안 봄'
+    assert mv(B=-0.05) == {} and mv(held=['A', 'C']) == {}, '200일선에서 멀거나 빈자리가 없으면 안 봄'
+    assert 'B' in mv(held=['B', 'A']) and 'E' in mv(K=4), '점검 직전 자리·후보가 모자랄 때'
+    sz['D'] = 0.06
+    assert 'D' in mv(), '배당이 큰 자산은 2%p보다 멀어도 봄'
+    assert mv(held=['A', 'C'], axis={'S': (99, 100, 0.06, 0.05)}) == {'S': ['배당 넣으면 축 바뀜'], 'BIL': ['배당 넣으면 S 축 바뀜']}
+    assert mv(held=['A', 'C'], axis={'S': (110, 100, 0.06, 0.05)}) == {}, '200일선 위면 단기채는 상관없음'
+    v = J.judge('2026-12-18', px=FPX, cur_path=V2)['v2']
+    keep = P.div_overdue
+    P.div_overdue = lambda t, a, px=None: (t == 'BIL', 'x')
+    try:
+        v['경계']['가까운 자산'] = {'BIL': ['배당 넣으면 SMH 축 바뀜']}
+        assert 'BIL' in P.div_check(None, v, dt.date(2026, 12, 18))[0][0]
+        v['경계']['가까운 자산'] = {}
+        assert P.div_check(None, v, dt.date(2026, 12, 18))[0] == []
+    finally:
+        P.div_overdue = keep
 
 
 @case
