@@ -1362,15 +1362,16 @@
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "where_why": "키 없음·표준 라이브러리 · 공개된 앱 자료와 서버 시세 풀만 읽음",
-   "mem_mb": 70,
-   "mem_src": "잼 28MB(12/22 클라우드) + 시세 여유",
-   "timeout_min": 15,
+   "mem_mb": 150,
+   "mem_src": "잼 28MB + 새 후보 재료 셈(시세 500곳) 여유",
+   "timeout_min": 20,
    "cron": [
     "0 10 * * 2-6",
     "10 19 * * *"
    ],
    "late_ok_min": 240,
    "cmd": [
+    "python3 core/evo/find/find.py late || true",
     "python3 core/evo/arena.py run"
    ],
    "commit": {
@@ -1378,12 +1379,13 @@
      "core/evo/log",
      "core/evo/genes.json",
      "core/evo/status.json",
-     "core/signal/finance/inbox"
+     "core/signal/finance/inbox",
+     "core/b/inbox"
     ],
     "message": "금융 앱 자연선택 기록 {kst_date} {kst_hm}(서버)",
     "always": true
    },
-   "note": "모든 금융 앱의 자연선택 공용 틀(core/evo/README.md). 적고 채점할 뿐 앱의 답은 바꾸지 않음. pb-board(09:25·18:40) 뒤. 멈춘 앱이 있으면 나머지는 올리고 실패로 끝남. 손 실행 core/runner/kick/evo-daily.txt",
+   "note": "모든 금융 앱의 자연선택 공용 틀(core/evo/README.md). 적고 채점하고, 새 기준 찾기(evo-find)가 밀렸으면 계정 B에게 고칠 일감을 씀. pb-board(09:25·18:40) 뒤. 멈춘 앱이 있으면 나머지는 올리고 실패로 끝남. 손 실행 core/runner/kick/evo-daily.txt",
    "settle": {
     "reads": [
      "us_equity"
@@ -1398,7 +1400,7 @@
    "repo": "seoks-ledger",
    "where": "server",
    "where_why": "공동 시세 풀·비공개 장부",
-   "mem_mb": 70,
+   "mem_mb": 120,
    "mem_src": "evo-daily와 같음",
    "timeout_min": 5,
    "cron": [
@@ -1420,6 +1422,81 @@
    "nice": 10,
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   }
+  },
+  {
+   "name": "evo-find",
+   "lane": "codex",
+   "priority": 5,
+   "nice": 15,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "GPT·제미나이 CLI 로그인과 시세 캐시가 서버에만",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(xcheck와 같음) · 과거 시험은 회사를 하나씩 읽어 180MB(12/23 클라우드에서 잼)",
+   "timeout_min": 75,
+   "cron": [
+    "10 12 * * *",
+    "10 14 * * 0"
+   ],
+   "late_ok_min": 600,
+   "late_why": "날짜 상태(state.json)를 보고 밀린 일만 하므로 늦게 돌아도 같음",
+   "skip_if": "python3 core/evo/find/find.py idle --ledger \"$RUNNER_TMP/ld\"",
+   "skip_on": [
+    "cron"
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ld"
+    },
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 몫은 다음 회차에\"",
+    "python3 core/evo/find/find.py tick --cache \"$RUNNER_CACHE/evo-find\" --ledger \"$RUNNER_TMP/ld\""
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/evo/find/book.json",
+      "core/evo/find/state.json",
+      "core/evo/find/ask",
+      "core/evo/change",
+      "core/b/inbox",
+      "core/agents/grokchat/board.md",
+      "core/signal/finance/inbox"
+     ],
+     "message": "새 판단 기준 찾기 {kst_date} {kst_hm}(서버)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/ld",
+     "paths": [
+      "wealth/evo/change",
+      "mail/finance/in"
+     ],
+     "message": "자산관리사 규칙 검증 {kst_date}(서버 evo-find)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(새 기준 찾기) {kst_date}"
+    }
+   ],
+   "note": "석스님 12/23 \"말안해도 잘 돌려\". 토 12:10 AI들에게 물음 · 일 14:10 섞기와 1차 시험 · 첫 일요일 14:10 마지막 시험과 아스트라 검증. 날마다 12:10에 밀린 것만 다시 함(할 일 없으면 skip_if). 규칙 core/evo/find/README.md. 손 실행 core/runner/kick/evo-find.txt",
+   "settle": {
+    "skip": "과거 시험 — 굳은 지난 시세만 봄"
    }
   },
   {

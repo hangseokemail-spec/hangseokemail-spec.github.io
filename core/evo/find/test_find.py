@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""python3 core/evo/find/test_find.py — 지어낸 자료로 식·시험·주기·검증을 확인한다. 바깥에 나가지 않는다"""
+import datetime as dt
+import json
+import os
+import random
+import sys
+import tempfile
+from array import array
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
+import back  # noqa: E402
+import change  # noqa: E402
+import data  # noqa: E402
+import expr as X  # noqa: E402
+import find  # noqa: E402
+
+KST = find.KST
+
+
+class World:
+    """회사 120곳, 14년. 거래량이 많은 회사가 그 뒤 skill만큼 더 오른다"""
+    hub = data.HUB
+
+    def __init__(self, skill, seed=1, n=120):
+        r, d = random.Random(seed), dt.date(2008, 1, 1)
+        self.days = []
+        while d.year < 2026:
+            if d.weekday() < 5:
+                self.days.append(d.isoformat())
+            d += dt.timedelta(days=1)
+        self.got, self.b = {}, {}
+        for t in ['spy'] + [f'T{i}' for i in range(n)]:
+            c, v, x, heat = array('d'), array('d'), 100.0, 0.0
+            for i in range(len(self.days)):
+                if i % 20 == 0:
+                    heat, old = r.gauss(0, 1), heat
+                x *= 1 + r.gauss(.0003, .015) + (skill * old if t != 'spy' else 0)
+                c.append(x)
+                v.append(1e6 * (2.7 ** (heat / 2)))
+            self.b[t] = (self.days, c, v)
+        self.names = [t for t in self.b if t != 'spy']
+
+    def bars(self, t):
+        return self.b.get(t)
+
+    fund = lambda self, t: None  # noqa: E731
+    day_maker = data.Data.day_maker
+
+
+def cand(e, track='stock', i=None):
+    return {'id': i or e, 'track': track, 'name': e, 'expr': e}
+
+
+def test_words():
+    for e, t in (("last(c,-1)", 'stock'), ("c", 'stock'), ("__import__('os')", 'stock'), ("last(vix,0)", 'stock'), ("ret(c,5000)", 'stock'), ("3", 'stock'), ("c.x", 'stock'), ("last(spy,0)", 'regime')):
+        try:
+            X.compile_(e, t)
+        except X.Bad:
+            continue
+        raise AssertionError(e)
+
+
+def test_no_future():
+    """앞날 시세를 바꿔도 그날의 값은 그대로"""
+    w = World(0, n=3)
+    f = [X.compile_(e, 'stock') for e in ('ret(c,250)-ret(c,20)', 'corr(c,spy,60)', 'ma(dv,20)/ma(dv,60)', 'since_hi(c,252)', 'path(rel(c,spy),60)')]
+    day = w.days[1500]
+    a = [g(w.day_maker('T0', ['c', 'v', 'spy'])(day)) for g in f]
+    for t in ('T0', 'spy'):
+        d, c, v = w.b[t]
+        w.b[t] = d, array('d', list(c[:1501]) + [x * 3 for x in c[1501:]]), array('d', list(v[:1501]) + [x * 9 for x in v[1501:]])
+    assert all(x is not None for x in a) and a == [g(w.day_maker('T0', ['c', 'v', 'spy'])(day)) for g in f]
+
+
+def test_exam():
+    """정말 맞히는 재료는 두 시험을 모두 넘고, 거꾸로 적은 것과 이미 쓰는 것은 떨어진다"""
+    w = World(.0012)
+    C = [cand('last(v,0)'), cand('-last(v,0)'), cand('ret(c,20)*-2')]
+    for stage in ('first', 'final'):
+        r = back.stock(w, 'stock', C, stage, w.names)
+        assert r['last(v,0)']['ok'] and r['last(v,0)']['t'] > 3 and not r['-last(v,0)']['ok'] and not r['ret(c,20)*-2']['ok'], (stage, r)
+
+
+def test_noise():
+    """아무것도 못 맞히는 재료가 두 시험을 모두 넘는 비율. '조금이라도'가 기준이라 0은 아니다"""
+    w = World(0, seed=5)
+    C = [cand(e) for e in ('last(v,0)', '-last(v,0)', 'last(v,20)', '-last(v,20)', 'last(v,40)', '-last(v,40)', 'last(v,60)', '-last(v,60)', 'last(v,80)', '-last(v,80)', 'last(v,100)', '-last(v,100)')]
+    a, b = back.stock(w, 'stock', C, 'first', w.names), back.stock(w, 'stock', C, 'final', w.names)
+    n = sum(a[c['id']]['ok'] and b[c['id']]['ok'] for c in C)
+    print('  못 맞히는 재료', len(C), '개 가운데 1차를 넘은 것', sum(x['ok'] for x in a.values()), '둘 다 넘은 것', n)
+    assert n <= 4
+
+
+def test_due():
+    at = lambda s: dt.datetime.fromisoformat(s).replace(tzinfo=KST)  # noqa: E731
+    assert find.due(at('2026-12-23T09:00')) == ('20261219', '202612') and find.due(at('2026-12-26T12:00'))[0] == '20261226' and find.due(at('2026-12-26T11:59'))[0] == '20261219'
+    assert find.due(at('2027-01-03T13:59'))[1] == '202612' and find.due(at('2027-01-03T14:00'))[1] == '202701'
+    book = {'cands': {}}
+    S = {'since': '20261226', 'since_month': '202701', 'weeks': {}, 'months': {}}
+    assert find.jobs(S, book, at('2026-12-23T09:00'))[2] == [] and 'ask' in find.jobs(S, book, at('2026-12-26T12:10'))[2]
+    assert 'first' not in find.jobs(S, book, at('2026-12-26T12:10'))[2] and 'first' in find.jobs(S, book, at('2026-12-27T14:10'))[2]
+    assert 'first' in find.jobs(S, book, at('2027-01-01T12:10'))[2]                       # 빠진 회차는 끝날 때까지 날마다 다시 나온다
+
+
+def test_take_and_breed():
+    book = {'cands': {}}
+    got = find.take(book, '말머리 {"cands": [{"track":"stock","name":"ㄱ","expr":"ret( c, 60 )"},{"track":"stock","expr":"ret(c,60)"},{"track":"stock","expr":"나쁜 식("},{"track":"market","name":"ㄴ","expr":"ret(spy,60)"}]} 꼬리', 'gpt', '20261226')
+    assert len(got) == 2 and len(book['takes'][0]['no']) == 2
+    for c in book['cands'].values():
+        c['first'] = {'ok': True, 'add': .01}
+    n = find.breed(book, '20261226')
+    mix = [c for c in book['cands'].values() if c['by'] == 'mix']
+    assert n == len(mix) >= 3 and all(X.compile_(c['expr'], c['track']) and c['parts'] and c['from'] for c in mix)
+    assert find.breed({'cands': {k: dict(v) for k, v in book['cands'].items() if v['by'] != 'mix'}}, '20261226') == n       # 같은 주는 같은 결과
+
+
+def test_change():
+    """아스트라가 답하지 않으면 바뀌지 않고, 막으면 끝나고, 맞다고 하면 다음 사람에게 간다. 지켜야 할 앱은 석스님께 여쭙는 편지까지만"""
+    hub, led, now = tempfile.mkdtemp(), tempfile.mkdtemp(), dt.datetime(2027, 1, 3, 14, tzinfo=KST)
+    row = {'id': 'x_a', 'w': {'x_a': 1}, 'versus': {'blocks': 3, 'diff': .1, 'every': .1}}
+    for home, key, g in ((hub + '/core/evo', 'etf', {}), (hub + '/core/evo', 'criteria', {'guard': 'ㄱ'}), (led + '/wealth/evo', 'wealth', {'guard': 'ㄱ'})):
+        s = change.load(home + '/status.json', {'apps': {}})
+        s['apps'][key] = {'name': key, 'what': '', 'ready': ['x_a'], 'rows': [row], **g}
+        change.save(home + '/status.json', s)
+    assert change.propose(hub, led, '202703', now).count('비공개') == 1 and len(change.waiting(hub, led)) == 3
+
+    def dead(*a):
+        raise RuntimeError('한도')
+    assert len(change.verify(hub, led, now, dead)) == 3 and len(change.waiting(hub, led)) == 3 and not os.path.exists(hub + '/core/b')
+    assert not change.verify(hub, led, now, lambda who, rid, p, t: {'ok': 'evo-change-criteria' not in rid, 'why': 'ㄱ'})
+    assert len(os.listdir(hub + '/core/b/inbox')) == 1 and not os.path.exists(hub + '/core/signal') and len(os.listdir(led + '/mail/finance/in')) == 1
+    assert '석스님께 한 번 여쭙는다' in open(led + '/mail/finance/in/' + os.listdir(led + '/mail/finance/in')[0], encoding='utf-8').read()
+    assert not change.waiting(hub, led) and change.propose(hub, led, '202703', now) == []                                    # 새 결과가 없으면 다시 묻지 않는다
+    s = change.load(hub + '/core/evo/status.json')
+    s['apps']['criteria']['rows'][0]['versus']['blocks'] = 4
+    change.save(hub + '/core/evo/status.json', s)
+    assert change.propose(hub, led, '202703', now) == ['criteria:x_a']
+
+
+def test_same_value():
+    """과거 시험과 날마다의 기록이 같은 값을 낸다"""
+    w = World(0, n=2)
+    e = 'ret(spy,60)'
+    v = X.compile_(e, 'market')
+    i = 2000
+    got = data.pct_now(v, w.day_maker('spy', v.used, stock=False), w.days, w.days[i])
+    raw = [v(w.day_maker('spy', v.used, stock=False)(w.days[j])) for j in range(i - 755, i + 1, 5)]
+    assert abs(got - (sum(x < raw[-1] for x in raw[:-1]) / len(raw[:-1]))) < .01
+
+
+if __name__ == '__main__':
+    for k, f in list(globals().items()):
+        if k.startswith('test_'):
+            f()
+            print('통과', k)

@@ -660,6 +660,22 @@
         4,
         5
       ]
+    },
+    {
+      "id": "fin-find",
+      "name": "금융: 새 판단 기준 물음 보내기·거두기",
+      "at": "11:40",
+      "model": "work",
+      "result": "요약 core/b/results/<날짜>/A한도-fin-find.md",
+      "todo": [
+        "계정 A가 오늘 이미 했는지 먼저 본다 — core/b/results/<날짜>/금융-find-A.md 가 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "core/evo/find/README.md 5절(메일로 묻는 AI)을 그대로 따른다. 작업실 한 줄 who는 cb.",
+        "지메일 연결이 없으면 웹 검색으로 직접 찾은 후보를 core/evo/find/in/claude2-<날짜>.json 으로 낸다. 그대로 비워 두지 않는다."
+      ],
+      "days": [
+        5,
+        6
+      ]
     }
   ]
 }
