@@ -944,7 +944,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             stuck[str(x.get('id'))] = False
         x['checks'] = [{k: r.get(k) for k in ('text', 'ok', 'now', 'asof')} for r in v['rows']]
         left = [r for r in v['rows'] if r.get('ok') is not True]
-        if left and all(r.get('est_ask') for r in left) and not x.get('fire_id'):
+        told = x.get('fire_id') and not x.get('told_hold') and (LOG_ is None or x['fire_id'] in TOLD)   # 이미 매매 글이 나갔고 거두지도 않은 장은 다시 물을 것 없음. 못 나갔거나 '확인되면 다시 알려 드립니다'라고 한 장은 물음(12/22 페이블)
+        if left and all(r.get('est_ask') for r in left) and not told:
             est_ask.add(str(x.get('id')))
             x['est_ask'] = str((F.get('est') or {}).get('at') or '')[:10]
         else:
@@ -1269,7 +1270,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         x.setdefault('repeated', {})[today] = rec['id']
     if est_ask and not dry:   # 공개 편지엔 수만. 하루 한 장
         at = str((F.get('est') or {}).get('at') or '')[:10]
-        B.task_file(hub, 'b', f"wealth-추정대조-{at}", f"""# 자산관리사 — 매매 글을 내기 전 이익 추정 대조 {len(est_ask)}개 ({t:%Y-%m-%d})
+        B.task_file(hub, 'b', f"wealth-추정대조-{at}-{B.alert_id('est', ','.join(sorted(est_ask)), at)[:6]}", f"""# 자산관리사 — 매매 글을 내기 전 이익 추정 대조 {len(est_ask)}개 ({t:%Y-%m-%d})
 - 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: 즉시 · 실행: B만
 - 할 때: 바로
 - 모델: judge

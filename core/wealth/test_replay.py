@@ -1296,6 +1296,24 @@ def est_other():
             ok(y['fire_id'] and '풀렸' not in s and '줄이자' not in s and '하지 마세요' not in s, f'{name}: 다음 수집은 다시 알림만 쉼 {y["state"]} {s}')
         y, s, *_ = play({**X, 'verify': [px]}, E('2026-12-24', 10.0, 280), live=280.0)
         ok(y['state'] == '발동' and '줄이자' in s, '이익 추정이 없는 장은 그대로 나감')
+        # 매매 글이 나간 뒤 그 종목 수집이 하루 빠져 거두었다가 돌아오면 다시 대조를 물음 — 조용히 멈추지 않음(12/22 페이블)
+        x, L, tmp = {**X, 'verify': [px, dn]}, None, None
+        for d, c in (('2026-12-22', 290), ('2026-12-23', 290), ('2026-12-24', 280)):
+            y, s, L, tmp = play(x, E(d, 9.4, c), live=float(c), L=L, tmp=tmp)
+        edit(L, est_ok='2026-12-24'); y, s, *_ = play(x, E('2026-12-24', 9.4, 280), live=280.0, L=L, tmp=tmp)
+        ok('줄이자' in s, '대조 뒤 매매 글')
+        f = E('2026-12-25', 9.4, 280); f['est']['fail'] = ['BBB']; f['est']['data'].pop('BBB')
+        y, s, *_ = play(x, f, live=280.0, L=L, tmp=tmp)
+        ok('다시 확인하는 중' in s and '줄이자' not in s, f'수집이 빠지면 거둠 {s}')
+        for d in ('2026-12-26', '2026-12-29'):
+            y, s, *_ = play(x, E(d, 9.4, 280), live=280.0, L=L, tmp=tmp)
+        ok(y.get('est_ask') == '2026-12-29' and any('추정대조-2026-12-29' in z for z in os.listdir(os.path.join(tmp, 'H', 'core', 'b', 'inbox'))), f'돌아오면 다시 대조 일감 {y["state"]}')
+        edit(L, est_ok='2026-12-29'); y, s, *_ = play(x, E('2026-12-29', 9.4, 280), live=280.0, L=L, tmp=tmp)
+        ok(y['state'] == '발동' and '줄이자' in s, f'대조하면 다시 나감 {s}')
+        # 화면용 선이 추정이면 verify에 없어도 대조
+        y, s, L, tmp = play({**X, 'cond': {'type': 'eps_cut', 'value': 5, 'period': '+1y'}, 'verify': [px]}, E('2026-12-23', 9.4, 280), live=280.0)
+        y, s, *_ = play(x, E('2026-12-24', 9.4, 280), live=280.0, L=L, tmp=tmp)
+        ok(y['state'] != '발동' and y.get('est_ask') == '2026-12-24' and '줄이자' not in s, f'화면용 선의 추정도 대조 {y["state"]}')
         for bad in (None, True, '', ['2026-12-24'], '2026-12-2'):
             ok(CC.verify({**X, 'verify': [px, dn], 'est_ok': bad, 'est_log': {CC._leaf_id(dn): {'2026-12-23': True}}}, E('2026-12-24', 9.4, 280))['ok'] is not True, f'모양이 틀린 대조는 안 통함 {bad}')
     finally:
