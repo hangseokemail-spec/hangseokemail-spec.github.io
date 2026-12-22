@@ -1,6 +1,6 @@
 """추세 시험장의 땅: 날마다 종가까지만 보고 만든 판, 변곡점 문 14가지."""
 import os,sys
-import numpy as np,pandas as pd
+import numpy as np
 from numba import njit,prange
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,os.path.join(HERE,'..','research'))
@@ -91,6 +91,7 @@ def uni(C,V,k,dollar=None):
     return U
 def mkt(name):
     """시장 자료 다섯(배당 반영 종가): SPY IEF GLD, 단기금리 IRX(연 %), 지수 GSPC"""
+    import pandas as pd
     return pd.read_csv(os.path.join(HERE,'market.csv.gz'),index_col=0)[name].dropna()
 def build(O,H,L,C,V,d,out,k=600,dollar=None):
     U=uni(C,V,k,dollar);keep=U.any(1);O,H,L,C,V,U=[x[keep] for x in(O,H,L,C,V,U)]

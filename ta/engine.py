@@ -328,7 +328,7 @@ def build(out, tickers):
         json.dump(dict(version=R.VERSION, score_version=P.VERSION, asof=asof, made=dt.datetime.now(KST).isoformat(timespec='minutes'), members=mem['source'], stats=STATS, proof=P.FIT['proof'],
                        cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof', 'buy', 'hold', 'tag', 'spark', 'stage', 'trend', 'tdays', 'p', 'back', 'cut', 'peak', 'more'], market=market(), rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
     keep_log(asof, idx)
-    challengers()
+    challengers(out)
     print(f'{len(idx)}종목 저장, {len(bad)}종목 제외, 기준일 {asof}', file=sys.stderr)
 
 
@@ -437,14 +437,15 @@ def keep_log(asof, idx):
         f.writelines(sorted(old + [json.dumps(row, separators=(',', ':')) + '\n'], key=lambda x: json.loads(x)['d']))
 
 
-def challengers():
+def challengers(out):
     """떨어진 도전자도 날마다 점수를 남겨 앞날의 기록으로 다시 겨룬다(evo/live.py). numpy가 필요해 따로 돌리고, 실패해도 본 판정은 그대로 나간다."""
-    try:
-        r = subprocess.run([sys.executable, os.path.join(HERE, 'evo', 'live.py')], capture_output=True, text=True, timeout=240)
-        if r.returncode:
-            print('도전자 기록 실패: ' + r.stderr.strip()[-300:], file=sys.stderr)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        print(f'도전자 기록 실패: {e!r}', file=sys.stderr)
+    for name, cmd in (('도전자', ['evo', 'live.py']), ('열 규칙', ['trend', 'live.py'])):
+        try:
+            r = subprocess.run([sys.executable, os.path.join(HERE, *cmd), *(['--out', out] if cmd[0] == 'trend' else [])], capture_output=True, text=True, timeout=240)
+            if r.returncode:
+                print(f'{name} 기록 실패: ' + r.stderr.strip()[-300:], file=sys.stderr)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            print(f'{name} 기록 실패: {e!r}', file=sys.stderr)
 
 
 def universe():
