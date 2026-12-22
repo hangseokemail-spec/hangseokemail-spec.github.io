@@ -1,10 +1,11 @@
 {
  "state": "work",
- "at": "2026-12-23T07:09:55+09:00",
+ "at": "2026-12-23T07:38:50+09:00",
  "ttl_h": 2,
  "task": "디자인 깊은 연구 A팀(앱 화면) 1회차",
+ "project": "B 실행기",
+ "doing": "디자인 연구: 1회차 A·B·C 끝, D·E·F·G 진행, 2회차 A·B·C 만드는 중",
  "who": "cb",
  "sid": "8edJkfh2",
- "step": "start",
- "project": "B 실행기"
+ "step": "doing"
 }
