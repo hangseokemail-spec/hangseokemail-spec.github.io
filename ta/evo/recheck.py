@@ -5,6 +5,7 @@
 import glob
 import json
 import os
+import shutil
 import sys
 
 import numpy as np
@@ -12,6 +13,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 TA = os.path.dirname(HERE)
 sys.path[:0] = [HERE, TA, os.path.join(TA, 'research')]
+
+
+ETF = set('SPY QQQ RSP IWM MDY DIA QQQM TQQQ EEM DBMF BTAL VOO VIG SOXX VTI SOXL EFA SCHD USO SLV USMV IEF GLD TLT SMH LQD IBIT XLY XLK XLU XLB XLC XLF XLE XLI XLV XLP XLRE'.split())
 
 
 def prep(src, old, out):
@@ -33,7 +37,7 @@ def prep(src, old, out):
         for k in P:
             P[k][s, ~ok] = np.nan
         P['H'][s], P['L'][s] = np.fmax(P['H'][s], np.fmax(P['O'][s], P['C'][s])), np.fmin(P['L'][s], np.fmin(P['O'][s], P['C'][s]))
-        if ok.sum() >= 500:
+        if ok.sum() >= 500 and T[s] not in ETF:
             keep.append(s)
     had = set(np.load(old)['tick'].astype(str))
     m = json.load(open(os.path.join(TA, 'data', 'members.json')))
@@ -91,6 +95,7 @@ def rules(d):
     z['half'] = np.array([int(t in new) for t in z['tick'].astype(str)])
     np.savez(os.path.join(sub, 'genes.npz'), **z)
     json.dump(json.load(open(os.environ['BT_EDGES'])), open(os.path.join(sub, 'edges.json'), 'w'))
+    shutil.copy(os.path.join(HERE, 'scale.json') if os.path.exists(os.path.join(HERE, 'scale.json')) else os.path.join(d, 'scale.json'), sub)      # 적합도의 자, 처음 정한 그대로
     del z
     years = [(f'{y}-01-01', f'{y}-12-31') for y in range(2022, 2027)]
     out = {}
