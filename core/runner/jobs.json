@@ -3143,7 +3143,7 @@
    "after": [
     "etf-gem-fill:changed"
    ],
-   "after_why": "12/22 금융 프로젝트: 제미나이 빈칸이 원장에 새로 쓰이면 바로 다시 수집(시각 칸이 줄 밀림으로 사라져도)",
+   "cron_why": "12/22 금융 프로젝트: 07:45 칸이 아침 밀림으로 08:2x에 돌아 08:20 브리프를 놓침 → 07:00 칸 더함(07:xx라 --if-late, 늦은 ETF 없으면 건너뜀)·아침 순서 목록에 etf 셋을 macro-cmdty 뒤로", "after_why": "12/22 금융 프로젝트: 제미나이 빈칸이 원장에 새로 쓰이면 바로 다시 수집(시각 칸이 줄 밀림으로 사라져도)",
    "checkouts": [
     {
      "repo": "etf-tracker",
@@ -3156,6 +3156,7 @@
     "10 20 * * 1-5",
     "40 21 * * 1-5",
     "30 3 * * 2-6",
+    "0 7 * * 2-6",
     "45 7 * * 2-6"
    ],
    "cmd": [
@@ -17486,6 +17487,9 @@
     "stock-data",
     "macro-us",
     "macro-cmdty",
+    "etf-gem-fill",
+    "etf-us-changes",
+    "etf-board",
     "agent-tasks",
     "stance-check",
     "stance-decide",
