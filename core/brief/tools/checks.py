@@ -27,6 +27,7 @@
 12/19 판까지 경고, 12/20 판부터 '고칠 것', balance.json index_at로 바꿈.
 """
 import argparse
+import datetime as dt
 import json
 import os
 import re
@@ -944,6 +945,98 @@ def index_check(front, ed, path=None):
     return issues, ch
 
 
+# ── 배당락·고점 낱말 경고(12/22 편지 0718 — 12/19 판이 HYG 배당락 하락을 '회사채가 안 믿었다'로, 5.1%를 '9월 고점권'으로 읽음) ──
+STOCK_PX = os.path.join(numfill.HUB, 'stock', 'data', 'px')
+EXDIV_MIN = 0.15    # 배당이 주가의 이만큼(%) 아래면 조용히
+PAIR = {'QQQ': 'ndx', 'QQQM': 'ndx', 'SPY': 'spx', 'VOO': 'spx', 'IVV': 'spx'}
+PAIR_GAP = 0.2      # 지수와 하루 등락이 이만큼(%p) 넘게 벌어지면 — 배당 칸이 당일 비는 경우
+
+
+def px_divs(t):
+    """허브 Stock 시세 파일 → ([(날짜, 종가)], {날짜: 배당}). 없으면 ([], {})."""
+    try:
+        f = json.load(open(os.path.join(STOCK_PX, t + '.json'), encoding='utf-8'))
+        d = dt.datetime.strptime(str(f['d0']), '%Y%m%d').date()
+        rows = [(d.isoformat(), f['c'][0])]
+        for g, c in zip(f['dd'], f['c'][1:]):
+            d += dt.timedelta(days=g)
+            rows.append((d.isoformat(), c))
+        iso = lambda x: f'{str(x)[:4]}-{str(x)[4:6]}-{str(x)[6:8]}'  # noqa: E731
+        return rows, {iso(a): float(b) for a, b in f.get('dv') or []}
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        return [], {}
+
+
+def exdiv_check(front, brief, asof=None, nums=None):
+    """하루·닷새 등락 토큰(px 계열)의 기간에 배당락이 끼면 → warn. 값은 바꾸지 않고 배당을 더한 등락을 알려 준다."""
+    seen, out = {}, []
+    for part, d in (('front', front), ('brief', brief)):
+        if isinstance(d, dict):
+            for path, s in _walk({k: v for k, v in d.items() if not k.startswith('_')}, part, []):
+                for t in TOK_RE.findall(s):
+                    seen.setdefault(t.strip(), (path, asof))
+    for k, n in (nums or {}).items():
+        if isinstance(n, dict) and n.get('tok'):
+            seen.setdefault(n['tok'].strip('⟦⟧ '), (f'nums.{k}', n.get('asof') or asof))
+    for t, (path, day) in seen.items():
+        p = [x.strip() for x in t.split('|')]
+        if len(p) < 2 or p[1] not in ('d1', 'd5') or not day:
+            continue
+        ser = (numfill.spec_of(p[0]) or {}).get('series') or ''
+        if not ser.startswith('px:'):
+            continue
+        tk, n = ser[3:], numfill.CHG[p[1]]
+        rows, dv = px_divs(tk)
+        rows = [r for r in rows if r[0] <= day and r[1]]
+        if len(rows) > n and (dt.date.fromisoformat(day) - dt.date.fromisoformat(rows[-1][0])).days <= 5:
+            base, last = rows[-1 - n], rows[-1]
+            amt = sum(v for d0, v in dv.items() if base[0] < d0 <= last[0])
+            if 100 * amt / base[1] >= EXDIV_MIN:
+                raw, tot = 100 * (last[1] / base[1] - 1), 100 * ((last[1] + amt) / base[1] - 1)
+                out.append(_f(path, f'{tk} {p[1]}에 배당락(주당 {amt:g}달러) — 값만 {raw:+.2f}%, 배당 더하면 {tot:+.2f}%. 방향을 해석할 때 배당을 뺀 하락으로 읽지 말 것', 'judge'))
+                continue
+        if p[1] == 'd1' and tk in PAIR:   # 배당 칸이 아직 빈 날
+            a, _, e1 = numfill.compute(numfill.spec_of(p[0]), 'd1', day)
+            b, _, e2 = numfill.compute(numfill.spec_of(PAIR[tk]), 'd1', day)
+            if not e1 and not e2 and abs(a - b) > PAIR_GAP:
+                out.append(_f(path, f'{tk} 하루 {a:+.2f}%와 지수 {b:+.2f}%가 {abs(a - b):.2f}%p 벌어짐 — 배당락일 수 있음, 지수 값을 쓸 것', 'judge'))
+    return out
+
+
+HI_RE = re.compile(r'고점|꼭대기|최고')
+LO_RE = re.compile(r'저점|바닥|최저')
+
+
+def peak_check(brief, asof=None, rows_of=None):
+    """조건판 if의 '고점·저점' 낱말을 1년 이력과 대조 → warn. 'N월'이 있으면 그 달, 없으면 한 해·석 달·이달 어느 것과도 안 맞을 때."""
+    out = []
+    day = asof or dt.date.today().isoformat()
+    for i, x in enumerate((brief or {}).get('ifthen') or []):
+        if not isinstance(x, dict) or x.get('series') not in IF_SERIES or _num(x.get('value')) is None:
+            continue
+        txt, v = x.get('if') or '', float(x['value'])
+        for rx, pick, name in ((HI_RE, max, '고점'), (LO_RE, min, '저점')):
+            m = rx.search(txt)
+            if not m:
+                continue
+            rows = rows_of(x['series']) if rows_of else numfill.load_rows((numfill.spec_of(x['series']) or {}).get('series') or x['series'], day)[0]
+            y0 = (dt.date.fromisoformat(day) - dt.timedelta(days=365)).isoformat()
+            rows = [(str(a)[:10], b) for a, b in rows if y0 <= str(a)[:10] <= day]
+            if len(rows) < 60:
+                continue
+            tol = 0.05 if x['series'] in ('us10y', 'hy') else abs(v) * 0.01
+            mon = re.search(r'(\d{1,2})월[^,.]{0,8}$', txt[:m.start()])
+            if mon and 1 <= int(mon.group(1)) <= 12:
+                box = {f'{int(mon.group(1))}월': [r for r in rows if int(r[0][5:7]) == int(mon.group(1))]}
+            else:
+                q0 = (dt.date.fromisoformat(day) - dt.timedelta(days=92)).isoformat()
+                box = {'한 해': rows, '석 달': [r for r in rows if r[0] >= q0], '이달': [r for r in rows if r[0][:7] == rows[-1][0][:7]]}
+            real = {k: pick(b, key=lambda r: r[1]) for k, b in box.items() if b}
+            if real and all(abs(r[1] - v) > tol for r in real.values()):
+                out.append(_f(f'brief.ifthen[{i}].if', f"'{m.group(0)}'이라 썼지만 문턱 {v:g}은 실제 {name}과 다름 — " + ' · '.join(f'{k} {name} {r[1]:g}({r[0][5:]})' for k, r in real.items()), 'judge'))
+    return out
+
+
 def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof=None, rehearsal=None, cards=None, nums=None):
     locked = mode == 'lock'
     fail, warn, fix = [], [], []
@@ -1025,6 +1118,13 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
     pl = preds_load(front, brief, None if locked else asof)
     ch['preds_n'] = sum(len((d or {}).get('preds') or []) for d in (front, brief))
     warn += pl
+    for nm, fn in (('exdiv', lambda: exdiv_check(front, brief, asof, nums)), ('peak', lambda: peak_check(brief, asof))):   # 경고만 — 잠금을 막지 않음
+        try:
+            got = fn()
+            ch[nm] = len(got)
+            warn += got
+        except Exception as e:  # noqa: BLE001
+            warn.append(_f(nm, f'검사 실패: {type(e).__name__}: {e}'[:200]))
     cr = card_repeat(front, brief)
     ch['card_repeat'] = len(cr)
     warn += cr
@@ -1090,6 +1190,7 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
 
 # ── 시험 ──
 def selftest():
+    money_selftest()
     global INDEX_FILE
     import tempfile
     keep_ix, INDEX_FILE = INDEX_FILE, os.path.join(tempfile.mkdtemp(), 'index_changes.json')   # 실제 지수 변경 파일이 시험에 섞이지 않게
@@ -1233,6 +1334,23 @@ def selftest():
     INDEX_FILE = keep_ix
     LOCKED_DIR = keep_ld
     print('checks selftest 통과 — 시험 판 pre:', json.dumps(r['checks'], ensure_ascii=False))
+
+
+def money_selftest():
+    """배당락·고점 낱말 — 편지 0718의 실제 두 건(허브 시세 파일이 있을 때)과 지어낸 이력."""
+    rows, dv = px_divs('HYG')
+    if '2026-12-18' in dv:
+        w = exdiv_check({'x': 'HYG ⟦hyg|d1|pct2⟧ · SPX ⟦spx|d1|pct2⟧'}, None, '2026-12-18')
+        assert len(w) == 1 and '배당락' in w[0]['what'] and '+0.2' in w[0]['what'], w
+        assert exdiv_check(None, None, None, {'n9': {'tok': 'hyg|d1|pct2', 'asof': '2026-12-18'}})[0]['where'] == 'nums.n9'
+        assert not exdiv_check({'x': '⟦hyg|d1|pct2⟧'}, None, '2026-12-17')
+    d0 = dt.date(2026, 1, 1)
+    hist = [((d0 + dt.timedelta(days=i)).isoformat(), 4.5) for i in range(350)]
+    hist = [(a, 5.29 if a == '2026-09-30' else 5.08 if a == '2026-12-02' else b) for a, b in hist]
+    one = lambda t, v: peak_check({'ifthen': [{'series': 'us10y', 'value': v, 'if': t}]}, '2026-12-18', lambda s: hist)  # noqa: E731
+    assert '9월 고점 5.29(09-30)' in one('미 10년물 금리가 9월 고점권을 넘어 이 값 위에서 마감하면', 5.1)[0]['what']
+    assert not one('9월 고점을 넘어', 5.3) and not one('이달 초 꼭대기를 넘어', 5.1) and not one('이 값 위로 마감하면', 5.1)
+    assert one('한 해 최고를 넘어', 5.0) and not peak_check({}) and not peak_check(None)
 
 
 def layout2_cli(argv):

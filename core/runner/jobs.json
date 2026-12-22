@@ -5557,6 +5557,9 @@
    "where_why": "네이버 리서치를 크롬으로 엶 · 서울 IP",
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
+   "late_ok_min": 240,
+   "starve_min": 780,
+   "starve_why": "12/23 a-takeover(편지 1406-3 reports 수집멈춤): 하루 네 칸이 12/19 00:23 뒤 나흘 동안 한 번도 안 돎 — 큰 자리에서 우선 없이 밀려 90분 한도를 넘김. 240분까지 줍고, 13시간 넘게 안 돌면 맨 앞",
    "timeout_min": 20,
    "cron": [
     "47 8 * * 1-5",
@@ -9062,7 +9065,6 @@
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
    ],
    "timeout_min": 40,
-   "nice": 19,
    "vars": {
     "AGENT_TASKS_START_S": "600"
    },
@@ -15985,7 +15987,6 @@
    "lane": "signal",
    "priority": 4,
    "repo": "seoks-ledger",
-   "own_clone": "relay",
    "cron": [
     "*/2 * * * *"
    ],
@@ -16020,7 +16021,6 @@
    "lane": "signal",
    "priority": 3,
    "repo": "seoks-ledger",
-   "own_clone": "relay",
    "cron": [
     "*/5 * * * *"
    ],
@@ -16061,7 +16061,6 @@
    "lane": "paper",
    "priority": 5,
    "repo": "seoks-ledger",
-   "own_clone": "relay",
    "cron": [
     "*/2 * * * *"
    ],
@@ -16163,7 +16162,6 @@
    "lane": "quick",
    "priority": 4,
    "repo": "seoks-ledger",
-   "own_clone": "relay",
    "cron": [
     "*/5 * * * *"
    ],
