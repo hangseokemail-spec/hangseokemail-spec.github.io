@@ -299,9 +299,9 @@ const exRow=x=>`<div><div><div class="nm">${esc(x.name)}${x.k==='eps'?' <span cl
 const kp2=k=>`<div class="c kp2"><div class="n">${esc(k.name)}</div><div class="v num">${esc(k.v)}<small>${esc(k.u||'')}</small></div><div class="cv"><svg data-kp="${k.id}"></svg></div><div class="s">${esc(ko(k.sub||''))}</div></div>`;
 const KP1=KP.filter(k=>!(k.id==='g'&&Q.length)).slice(0,4);
 pg_('p1',`auto minmax(0,1.5fr) ${KP1.length?'minmax(0,1fr)':''}`,`${voices()}
-<div class="row" style="grid-template-columns:${Q.length&&RES.length?'minmax(0,1.32fr) minmax(0,1fr)':'minmax(0,1fr)'}">
+<div class="row" style="grid-template-columns:${Q.length&&RES.length?'minmax(0,1.32fr) minmax(0,1fr)':RES.length?'minmax(0,1fr) minmax(0,3.6fr)':'minmax(0,1fr)'}">
 ${Q.length?`<div class="c"><h3>분기 매출과 성장률 <small>막대는 매출(${esc(U)}), 선은 1년 전 대비 성장률</small><button class="more" data-pop="tbl">분기 숫자 표 ›</button></h3><div class="cv"><svg id="c_rev"></svg></div></div>`:''}
-${RES.length?`<div class="c"><h3>시장 예상과 비교 <small>가운데 선이 예상치</small></h3><div class="ex">${RES.map(exRow).join('')}</div></div>`:Q.length?'':`<div class="c"><h3>회사가 이번 콜에서 말한 것</h3><ul class="nl">${CLM.slice(0,6).map(c=>`<li><span>${nb(c.text)}</span></li>`).join('')||'<li><span>이번 분기 숫자를 아직 받지 못했다.</span></li>'}</ul></div>`}
+${RES.length?`<div class="c"><h3>${RES.some(x=>(x.cmp||[]).some(c=>c.d!=null&&/예상|전망/.test(c.lab)))?'시장 예상과 비교 <small>가운데 선이 예상치</small>':'이번 분기 실적'}</h3><div class="ex">${RES.map(exRow).join('')}</div></div>`:''}${Q.length?'':`<div class="c"><h3>회사가 이번 콜에서 말한 것</h3><ul class="nl">${CLM.slice(0,6).map(c=>`<li><span>${nb(c.text)}</span></li>`).join('')||'<li><span>이번 분기 숫자를 아직 받지 못했다.</span></li>'}</ul></div>`}
 </div>
 ${KP1.length?`<div class="row" style="grid-template-columns:repeat(${KP1.length},minmax(0,1fr))">${KP1.map(kp2).join('')}</div>`:''}`,1.12);
 POP.tbl=()=>`<p class="pk">분기 숫자 · GAAP · ${esc(U)} · SEC XBRL(10-Q·10-K)·보도자료</p><div style="overflow:auto"><table class="kt2"><tr><th></th>${Q.map(q=>`<th>${q.lab}</th>`).join('')}</tr>
