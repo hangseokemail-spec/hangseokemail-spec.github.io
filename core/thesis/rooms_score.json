@@ -4,10 +4,10 @@
   {
    "room": "루팡",
    "pick": true,
-   "cards": 98,
-   "view_n": 94,
-   "logic": 39,
-   "logic_ratio": 0.415,
+   "cards": 104,
+   "view_n": 100,
+   "logic": 43,
+   "logic_ratio": 0.43,
    "view3_lead": 0,
    "scored": 0,
    "hit_rate": null,
@@ -28,6 +28,19 @@
    "lead_src_post": 0.667
   },
   {
+   "room": "이형수",
+   "pick": true,
+   "cards": 3,
+   "view_n": 3,
+   "logic": 3,
+   "logic_ratio": 1.0,
+   "view3_lead": 0,
+   "scored": 0,
+   "hit_rate": null,
+   "preempt": 0,
+   "lead_src_post": 0.667
+  },
+  {
    "room": "이그전",
    "pick": true,
    "cards": 2,
@@ -41,31 +54,18 @@
    "lead_src_post": 0.667
   },
   {
-   "room": "이형수",
-   "pick": true,
-   "cards": 1,
-   "view_n": 1,
-   "logic": 1,
-   "logic_ratio": 1.0,
-   "view3_lead": 0,
-   "scored": 0,
-   "hit_rate": null,
-   "preempt": 0,
-   "lead_src_post": 0.667
-  },
-  {
    "room": "private:나머지",
    "pick": false,
-   "cards": 692,
-   "view_n": 614,
-   "logic": 232,
-   "logic_ratio": 0.378,
-   "view3_lead": 4,
+   "cards": 756,
+   "view_n": 678,
+   "logic": 274,
+   "logic_ratio": 0.404,
+   "view3_lead": 6,
    "scored": 0,
    "hit_rate": null,
    "preempt": 0,
    "lead_src_post": null,
-   "rooms_n": 105,
+   "rooms_n": 107,
    "hit_avg": null
   }
  ],

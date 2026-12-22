@@ -33,6 +33,17 @@ def title(subject):
     return subject['name'] if subject['name'] == subject['ticker'] else f'{subject["name"]} {subject["ticker"]}'
 
 
+def others(kind, c):
+    """규칙과 다르게 본 AI가 있을 때의 한 줄. 모델 하나의 답은 다시 물으면 바뀌기도 해서, 모두 같을 때만 한목소리로 적는다."""
+    picks = [x['pick'] for x in c.get('seats', {}).values()] + [c['opinion']]
+    if set(picks) == {c['pick']}:
+        return []
+    if len(set(picks)) == 1:
+        return [f'검토한 AI는 다르게 봅니다: {council.WORDS[kind][picks[0]]}']
+    count = sorted(((picks.count(p), p) for p in set(picks)), reverse=True)
+    return ['검토한 AI의 의견은 갈렸습니다: ' + ', '.join(f'{council.WORDS[kind][p]} {n}' for n, p in count)]
+
+
 def meaning(signals, d, pick):
     """회사에 대한 '사세요'와 '사지 마세요'가 무슨 뜻이고 과거에 얼마나 맞았는지. 오를 종목을 고른 말로 읽히지 않게 늘 붙인다."""
     if d['kind'] != 'entry' or pick not in ('buy', 'avoid') or 'fundamental' not in d['used'] or d['engines']['fundamental'].get('entry') != pick:
@@ -47,10 +58,53 @@ def meaning(signals, d, pick):
     return s
 
 
-def answer(subject, signals, d, c):
+def mixed(w):
+    return ', '.join(f'{n} {w[k] * 100:.0f}%' for k, n in (('f', '펀더멘털'), ('t', '차트'), ('m', '매크로')))
+
+
+ONE = {'fundamental': ('f', '펀더멘털'), 'technical': ('t', '차트')}
+SETS = {'ndx100': '나스닥100', 'sp500': 'S&P500', 'top50': '시총 50위'}
+
+
+def ranking(b, side, group=None, only=None, top=10):
+    """"지금 뭐 사?"에 대한 글. 종합 점수(한 앱만 물었으면 그 앱의 점수) 높은 순서"""
+    if not b:
+        return '<b>순위를 보여 드릴 수 없습니다</b>\n오늘 점수판이 아직 만들어지지 않았습니다. 종목 이름을 주시면 그 종목은 바로 봐 드립니다.'
+    kind, yes = ('entry', ('buy',)) if side == 'buy' else ('holder', ('sell', 'trim'))
+    rows = [r for r in b['rows'] if not group or r['t'] in b['sets'][group]]
+    where = f'{SETS[group]} 가운데 ' if group else ''
+    if only:
+        k, name = ONE[only]
+        pick = sorted(rows, key=lambda r: -r[side]['s'][k])[:top]
+        head, score = f'{name}만 보고 {"살" if side == "buy" else "팔"} 점수가 높은 순서', lambda r: r[side]['s'][k]
+    else:
+        hit = [r for r in rows if r[side]['a'] in yes]
+        pick = sorted(hit or rows, key=lambda r: (yes.index(r[side]['a']) if hit else 0, r[side]['rank']))[:top]
+        say = '지금 사세요' if side == 'buy' else '갖고 있다면 파세요, 줄이세요'
+        head, score = f'{say}: {len(hit)}곳' if hit else f'지금 "{"사세요" if side == "buy" else "파세요"}"인 회사가 없습니다', lambda r: r[side]['v']
+    L = [f'<b>{esc(head)}</b>', f'{where}{len(rows)}곳을 점수순으로 세웠습니다.', '']
+    for i, r in enumerate(pick, 1):
+        x = r[side]
+        L.append(f'{i}. <b>{esc(r["n"])}</b> {r["t"]}  <b>{score(r):.0f}점</b>')
+        if not only:
+            tail = ' · 급락 위험 높은 편' if side == 'buy' and r['c'] == 'avoid' else ''
+            L.append(f'    {council.WORDS[kind][x["a"]]} · 펀더멘털 {x["s"]["f"]:.0f} · 차트 {x["s"]["t"]:.0f}{tail}')
+    if not only and hit and len(hit) > top:
+        L.append(f'나머지 {len(hit) - top}곳은 화면에서 볼 수 있습니다.')
+    if not only:
+        L += ['', f'지금 시장은 {b["season"]["name"]}(긴장도 {b["season"]["stress"] * 100:.0f}/100). 점수는 {mixed(b["weights"])}를 더한 값입니다.']
+        if side == 'buy':
+            L.append('"사세요"는 값이 실적에 견줘 맞다는 뜻입니다. 순위가 높을수록 더 오른다는 것은 과거로 확인되지 않았습니다.')
+    return _fit([*L, '', f'{day(b["asof"])} 미국 종가 기준 · <a href="https://seoks.app/pb/">전체 순위</a>'])
+
+
+def answer(subject, signals, d, c, stand=None):
     """한 질문(entry 또는 holder)에 대한 글."""
     ask = '지금 새로 산다면' if d['kind'] == 'entry' else '이미 갖고 있다면'
     L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"]))}</b>', esc(c['line'])]
+    if stand:
+        L += ['', f'{"사는" if d["kind"] == "entry" else "파는"} 점수 <b>{stand["value"]:.0f}점</b> ("{council.WORDS[d["kind"]][d["answer"]]}" {stand["of"]}곳 중 {stand["rank"]}위)',
+              f'펀더멘털 {stand["s"]["f"]:.0f} · 차트 {stand["s"]["t"]:.0f} · 매크로 {stand["s"]["m"]:.0f}, 지금 비중 {mixed(stand["weights"])}']
     if c['why']:
         L += ['', *[f'• {esc(x)}' for x in c['why']]]
     shown = [t['text'] for t in d['conditions'] if t['text'] not in c['line']][:4]
@@ -82,8 +136,9 @@ def answer(subject, signals, d, c):
     weak = [k for k in d['weak'] if not (said and k == 'fundamental')]
     if weak and c['pick'] != 'unknown':
         L += ['', f'{"과 ".join(policy.NAME[k] for k in weak)} 신호는 과거에 아무 때나 했을 때보다 뚜렷이 낫지 않았습니다.']
-    if c.get('opinion') not in (None, c['pick']):
-        L += ['', f'검토한 AI는 다르게 봅니다: {council.WORDS[d["kind"]][c["opinion"]]}']
+    if c.get('opinion'):
+        views = others(d['kind'], c)
+        L += ['', *views] if views else []
     if c.get('doubt') and c['doubt'] not in risks:
         L += ['', f'<i>틀릴 수 있는 까닭: {esc(c["doubt"])}</i>']
     seen = [contract.parse_time(signals[k]['data_as_of']) for k in d['used'] if d['engines'][k]['state'] != 'missing']
@@ -153,5 +208,5 @@ def progress(subject, state):
 
 
 HELP = ('종목이나 시장을 물어봐 주세요.\n\n'
-        '• 엔비디아 지금 사 말아?\n• TSLA 들고 있는데 팔까?\n• 지금 시장 들어가도 돼?\n• 엔비디아 차트만 봐줘\n• 애플 펀더멘털 어때?')
+        '• 지금 뭐 사?\n• 엔비디아 지금 사 말아?\n• TSLA 들고 있는데 팔까?\n• 지금 시장 들어가도 돼?\n• 엔비디아 차트만 봐줘\n• 애플 펀더멘털 어때?')
 UNKNOWN = '어느 종목인지 찾지 못했습니다. 종목 이름이나 티커로 다시 물어봐 주세요. 예: 엔비디아 사 말아?, $AI 살까?'

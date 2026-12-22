@@ -17,6 +17,7 @@
 """
 import argparse
 import datetime as dt
+import functools
 import glob
 import json
 import math
@@ -239,8 +240,7 @@ def server_ctx(date):
 
     def closes(sym):
         import prices
-        r = prices.get_daily([sym], allow_fetch=False)
-        return [(x['date'], float(x['close'])) for x in (r.get(sym) or []) if x.get('close') is not None]
+        return _pool_closes(prices, sym)
 
     def news(syms, since, until):
         # 12/21 고침(brain-preempt 시간 초과 원인 — 5분 스택이 t_crowd·t_crowd_before → ledger.get_events에서 멈춤):
@@ -251,10 +251,11 @@ def server_ctx(date):
         for day, f in _news_days(ledger.root()):
             if (since and day < since) or (until and day > until):
                 continue
-            for e in _news_file(f):
-                if want and not want & set(e.get('syms') or []):
-                    continue
-                out.append(e)
+            rows = _news_file(f)
+            if want:   # 종목 색인으로 바로(12/22) — 줄 순서는 파일 순서 그대로
+                idx = _NEWS_FILES[f][2] if rows else {}
+                rows = [rows[i] for i in sorted({i for s in want for i in idx.get(s, ())})]
+            out.extend(rows)
         return sorted(out, key=lambda e: str(e['known_at']))
 
     def series(sid):
@@ -285,6 +286,22 @@ def server_ctx(date):
 _NEWS_FILES = {}
 
 
+def _pool_closes(prices, sym):
+    """풀 일봉에서 날짜·종가만 — get_daily(allow_fetch=False)와 같은 값. 여섯 칸을 모두 dict로 풀던 것이 brain-preempt 시간의 큰 몫이었다(12/22, 5분 스택 두 번 모두 read_bars)."""
+    p = prices.pool_dir()
+    f = os.path.join(p, 'bars', prices.fname(sym) + '.csv') if p else None
+    if not f or not os.path.exists(f):
+        return []
+    import csv
+    with open(f, encoding='utf-8', newline='') as fh:
+        r = csv.reader(fh)
+        head = next(r, None) or []
+        if 'date' not in head or 'close' not in head:
+            return []
+        i, j = head.index('date'), head.index('close')
+        return [(x[i], float(x[j])) for x in r if len(x) > max(i, j) and x[j] != '']
+
+
 def _news_days(root):
     return [(os.path.basename(f)[:10], f) for f in sorted(glob.glob(os.path.join(root, 'events', '*.jsonl')))]
 
@@ -308,7 +325,11 @@ def _news_file(f):
                 continue
             if e.get('kind') in NEWS_KINDS:
                 rows.append(e)
-    _NEWS_FILES[f] = (key, rows)
+    idx = {}
+    for i, e in enumerate(rows):
+        for s in set(e.get('syms') or []):
+            idx.setdefault(s, []).append(i)
+    _NEWS_FILES[f] = (key, rows, idx)
     return rows
 
 
@@ -425,12 +446,18 @@ def _excess(ctx, c):
     sym = _lead_sym(c)
     if not sym or sym == BENCH:
         return None
-    a = dict(_ret_series(ctx.closes(sym)))
-    if not a:
-        return None
     bench = _bench(c)
     if sym in bench or sym in sum(AXIS_ETF.values(), []):   # 주인공이 축 ETF 자체면 시장(SPY) 대비
         bench = [BENCH]
+    return ctx._memo(('excess', sym, tuple(bench)), lambda: _excess_series(ctx, sym, bench), None)   # 카드·갈래마다 되풀이하지 않게(12/22). 받는 쪽은 읽기만
+
+
+def _excess_series(ctx, sym, bench):
+    a = dict(_ret_series(ctx.closes(sym)))
+    if sym != BENCH and sym not in sum(AXIS_ETF.values(), []):
+        ctx._cache.pop(sym, None)   # 주인공 종가는 초과수익만 남기고 놓아줌(메모리 — 서버 2GB)
+    if not a:
+        return None
     for b in bench:
         br = dict(_ret_series(ctx.closes(b)))
         if br:
@@ -475,10 +502,15 @@ def X_term(ctx, c, known):
 
 def _kday(e):
     """보도 한 건의 KST 날짜(YYYY-MM-DD) — known_at이 UTC 시각이면 앞 10글자가 하루 어긋남(12/11 검수 15). 시각 없으면 day 그대로."""
-    x = _dtm(e.get('known_at'))
-    if x is not None:
-        return x.astimezone(KST).date().isoformat()
-    return str(e.get('known_at') or e.get('day') or '')[:10]
+    k = e.get('known_at')
+    d = _kst_day(k) if isinstance(k, str) else None
+    return d or str(k or e.get('day') or '')[:10]
+
+
+@functools.lru_cache(maxsize=50000)
+def _kst_day(s):
+    x = _dtm(s)
+    return x.astimezone(KST).date().isoformat() if x is not None else None
 
 
 CROWD_START = '2026-12-08'   # 보도 수집(알파카) 시작 — 30일 기준선이 덜 찬 동안은 이 날 뒤 날만으로 중앙값(검수 2)

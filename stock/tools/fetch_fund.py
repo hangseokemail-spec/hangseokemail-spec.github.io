@@ -89,7 +89,7 @@ def lookup_cik(ticker):
     return None
 
 
-def tag_series(arr):
+def tag_series(arr, est=None):
     """한 태그의 분기 값(처음 공시 값). 4분기는 같은 태그의 연간 − 1~3분기."""
     q, a, allq = {}, {}, {}
     for x in arr:
@@ -115,6 +115,8 @@ def tag_series(arr):
         base = [max((z for z in allq[x["end"]] if z["filed"] <= y["filed"]), key=lambda z: z["filed"], default=x) for x in ins]
         q4[end] = {"end": end, "val": y["val"] - sum(x["val"] for x in base), "filed": max(y["filed"], *(x["filed"] for x in ins))}
     q.update(q4)
+    if est is not None:   # 연간 − 세 분기로 만든 4분기(독립 공시 값이 아님) — 판 2가 추정 표시에 씀
+        est.update(q4)
     return {e: (x["val"], x["filed"]) for e, x in q.items()}
 
 
@@ -138,7 +140,7 @@ def series(facts, tags, unit, pick="first"):
 LATE_DAYS = 45
 
 
-def series_cands(facts, tags, unit, adj=None):
+def series_cands(facts, tags, unit, adj=None, est=None):
     """태그를 고르기 전에 후보를 모두 남긴다: {분기말: [(값, 공시일, 태그 순위)]}. adj(값, 공시일)를 주면 태그 값마다 먼저 맞춘 뒤 4분기를 뺀다."""
     g = facts.get("facts", {}).get("us-gaap", {})
     out = {}
@@ -146,8 +148,11 @@ def series_cands(facts, tags, unit, adj=None):
         arr = g.get(tag, {}).get("units", {}).get(unit) or []
         if adj:
             arr = [{**x, "val": adj(x["val"], x["filed"])} for x in arr if x.get("val") is not None and x.get("filed")]
-        for e, (v, f) in tag_series(arr).items():
+        q4 = set()
+        for e, (v, f) in tag_series(arr, q4).items():
             out.setdefault(e, []).append((v, f, rank))
+        if est is not None:
+            est.update((e, rank) for e in q4)
     return out
 
 
@@ -188,11 +193,11 @@ def split_adj(sp):
 
 def eps_check(rows):
     """eps_adj 거르기: 순이익 ÷ eps_adj = 주식 수가 앞뒤 두 해 중앙값의 0.6~1.67배 밖이거나 부호가 다르면 비운다(분할 반영이 어긋난 공시·우선주 등)."""
-    sh = [r[4] / r[NCOL] if r[4] and r[NCOL] and abs(r[NCOL]) >= 0.005 else None for r in rows]
+    sh = [r[4] / r[NCOL] if r[4] and r[NCOL] else None for r in rows]   # 절대 문턱(0.005)은 뒤에 난 분할에 따라 달라져 뺌
     for i, r in enumerate(rows):
         if r[NCOL] is None or r[4] is None:
             continue
-        near = sorted(x for x in sh[max(0, i - 8):i + 9] if x and x > 0)
+        near = sorted(x for x in sh[max(0, i - 8):i] if x and x > 0)   # 그 분기보다 앞선 8분기만 — 뒤 분기·자기 값은 안 봄(다5: 미래 값이 과거 채택을 바꾸던 것)
         if (sh[i] is not None and sh[i] <= 0) or (len(near) >= 5 and sh[i] is not None and not 0.6 <= sh[i] / near[len(near) // 2] <= 1.67):
             r[NCOL] = None
     return rows
@@ -278,7 +283,10 @@ def parse(facts, sp=None):
     """sp(분할 목록)를 주면 판 2: 늦은 태그 거르기 + 14번째 칸 eps_adj."""
     adjd = {}
     if sp is not None:
-        cols = pick_early([series_cands(facts, REV_TAGS, "USD"), series_cands(facts, OI_TAGS, "USD"), series_cands(facts, NI_TAGS, "USD"), series_cands(facts, EPS_TAGS, "USD/shares")])
+        q4e = set()
+        cands = [series_cands(facts, REV_TAGS, "USD"), series_cands(facts, OI_TAGS, "USD"), series_cands(facts, NI_TAGS, "USD"), series_cands(facts, EPS_TAGS, "USD/shares", est=q4e)]
+        cols = pick_early(cands)
+        est = {e for e, (v, f) in cols[3].items() if any(x[:2] == (v, f) and (e, x[2]) in q4e for x in cands[3][e])}
         ac = series_cands(facts, EPS_TAGS, "USD/shares", split_adj(sp))
         for e, (v, f) in cols[3].items():   # 고른 EPS와 같은 태그·공시일의 맞춘 값
             same = [x for x in ac.get(e, []) if x[1] == f]
@@ -309,7 +317,7 @@ def parse(facts, sp=None):
         ex = [ok(near_end(c, e)) for c in extra]
         rows.append([d2i(e), d2i(filed), num(vals[0]), num(vals[1]), num(vals[2]), num(vals[3], True), num(g)] + [num(v) for v in ex])
         if sp is not None:
-            rows[-1].append(round(adjd[e], 6) if e in adjd else None)
+            rows[-1] += [round(adjd[e], 6) if e in adjd else None, 1 if e in est else None]   # eps_adj · eps_est(1 = 연간 − 세 분기 추정)
     if sp is not None:
         eps_check(rows)
     return [r for r in rows if r[0] >= 20070101]
@@ -350,9 +358,9 @@ def run_next(only=None):
             facts = get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{c:010d}.json")
             time.sleep(0.4)   # 네 줄 × 0.4초 = 초당 10회 아래(SEC 한도)
             if facts:
-                rows = merge_first(rows, parse(facts, true_splits(sp)))
-            elif c == ciks[t]:
-                return t, None, "SEC 못 받음"
+                rows = merge_first(rows, parse(facts, true_splits(sp)), late=True)
+            else:   # 이전 회사 기록을 못 받아도 만들지 않는다 — 앞쪽 분기가 조용히 비던 것
+                return t, None, "SEC 못 받음" if c == ciks[t] else "이전 회사 SEC 못 받음"
         return t, {"cik": ciks[t], "at": today, "sp": [list(x) for x in true_splits(sp)], "q": rows}, None
     bad = []
     with ThreadPoolExecutor(4) as ex:
@@ -361,7 +369,11 @@ def run_next(only=None):
                 db["t"][t] = v
             else:
                 bad.append(f"{t}({err or '분기 없음'})")
-    db.update({"updated": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "src": cur.get("src"), "scheme": 2, "eps_adj_asof": today, "fields": FIELDS + ["eps_adj"]})
+    if not only:   # 공식 명단에서 빠진 종목은 지움
+        db["t"] = {t: v for t, v in db["t"].items() if t in cur["t"]}
+    asof = min([str(v.get("at") or "") for v in db["t"].values()] or [today])   # 못 만든 종목은 옛 값이 남는다 — 전체 기준일은 가장 오래된 종목 날짜
+    db.update({"updated": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "src": cur.get("src"), "scheme": 2, "eps_adj_asof": asof,
+               "failed": sorted(bad), "stale": sorted(t for t, v in db["t"].items() if v.get("at") != today), "fields": FIELDS + ["eps_adj", "eps_est"]})
     with open(NEXT, "w") as f:
         json.dump(db, f, ensure_ascii=False, separators=(",", ":"))
     print(f"판 2: {len(todo) - len(bad)}종목 만듦 · 못 만듦 {len(bad)} {bad[:8]}")
@@ -371,20 +383,24 @@ def pad(r):
     return r + [None] * (NCOL - len(r)) if len(r) < NCOL else r
 
 
-def merge_first(a, b):
-    """두 회사(CIK) 기록 합치기: 같은 분기면 먼저 공시된 쪽, 빈 칸은 다른 쪽으로 채움."""
-    by = {r[0]: pad(r[:]) for r in a}
-    n = max([NCOL] + [len(r) for r in a + b])   # 판 2는 eps_adj까지 한 칸 더
+def merge_first(a, b, late=False):
+    """두 회사(CIK) 기록 합치기: 같은 분기면 먼저 공시된 쪽, 빈 칸은 다른 쪽으로 채움.
+    late=True(판 2)면 채운 줄의 공시일을 쓴 값 중 가장 늦은 날로 — 늦게 공시된 값이 이른 날짜를 달지 않게(다6)."""
+    n = max([NCOL] + [len(r) for r in a + b])   # 판 2는 eps_adj·eps_est까지
+    padn = lambda r: r + [None] * (n - len(r))   # noqa: E731 — 칸 수가 섞여도 n칸으로
+    by = {r[0]: padn(r[:]) for r in a}
     for r in b:
-        r = pad(r[:])
+        r = padn(r[:])
         o = by.get(r[0])
         if o is None:
             by[r[0]] = r
             continue
         first, other = (o, r) if o[1] <= r[1] else (r, o)
         for i in range(2, n):
-            if first[i] is None:
+            if first[i] is None and other[i] is not None:
                 first[i] = other[i]
+                if late:
+                    first[1] = max(first[1], other[1])
         by[r[0]] = first
     return [by[k] for k in sorted(by)]
 

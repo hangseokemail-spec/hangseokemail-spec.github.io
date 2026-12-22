@@ -123,6 +123,41 @@ class T(unittest.TestCase):
         self.assertFalse(E.missing_matters('hold', A(True, False, False, None)))
         self.assertTrue(E.missing_matters('hold', A(True, True, False, None)))
 
+    def test_scores_sum_and_order(self):
+        random.seed(7); t = {k: dict.fromkeys(E.LABEL, 1 / len(E.LABEL)) for k in E.LABEL}
+        for _ in range(25):
+            px = [100.0]
+            for _ in range(700):
+                px.append(px[-1] * (1 + random.gauss(0, .014)))
+            s = E.scores(E.build(days(len(px)), px, {}, now=dt.datetime(2026, 12, 22, 7, tzinfo=E.KST)), t)
+            v = [x['score'] for x in s]
+            self.assertEqual(sum(v), 100)
+            self.assertEqual(v, sorted(v, reverse=True))
+            self.assertEqual({x['id'] for x in s}, set(E.LABEL))
+            self.assertGreaterEqual(min(v), 0)
+
+    def test_danger_scale(self):
+        g = list(range(0, 21))
+        D = lambda x, g=g, bad='위': E.danger(dict(value=x, bad=bad), g)
+        self.assertEqual([D(x) for x in (-5, 0, 3, 10, 20, 99)], [0, 0, 15, 50, 100, 100])
+        self.assertEqual(D(3, bad='아래'), 85)      # 낮을수록 나쁜 경보는 뒤집는다
+        self.assertIsNone(D(None)); self.assertIsNone(D(3, None))
+
+    def test_arena(self):
+        import arena as A
+        random.seed(11); px = [100.0]
+        for _ in range(3000):
+            px.append(px[-1] * (1 + random.gauss(0, .013)))
+        d = days(len(px)); ma = E.sma(px, 200); st = E.machine(px, ma); G = A.rules()
+        on = [i for i in range(300, len(px)) if st[i][0] and st[i][5]]
+        for i in random.sample(on, 30):                 # 앞날을 봐도 답이 같다
+            p = A.votes(px, ma, st, i, G); q = px[:i + 1]; m2 = E.sma(q, 200)
+            self.assertEqual(p, A.votes(q, m2, E.machine(q, m2), i, G))
+            self.assertAlmostEqual(p['now'], 1 - E.position_prob(px[i], st[i][1], st[i][2], ma[i]))
+            self.assertTrue(all(0 <= v <= 1 for v in p.values()))
+        _, n, _ = A.score(d, px, G, d[300]); _, late, _ = A.score(d, px, G, '2999-01-01')
+        self.assertGreater(n, 3); self.assertEqual(late, 0)      # 태어나기 전 날짜는 채점하지 않는다
+
 
 if __name__ == '__main__':
     unittest.main()

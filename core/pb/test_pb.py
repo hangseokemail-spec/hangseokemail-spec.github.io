@@ -372,6 +372,12 @@ class Council(unittest.TestCase):
         self.assertIn('다르게 봅니다: 사세요', render.answer(STOCK, self.s, self.d, r))
         self.assertEqual(self.hold(fake('hold'))['by'], 'rule')      # 팔까의 답을 살까에 고르면 버린다
 
+    def test_split_opinions_are_said_as_split(self):
+        c = {'pick': 'wait', 'opinion': 'wait', 'seats': {'astra': {'pick': 'buy'}, 'neon': {'pick': 'wait'}}}
+        self.assertEqual(render.others('entry', c), ['검토한 AI의 의견은 갈렸습니다: 기다리세요 2, 사세요 1'])
+        c['seats']['astra']['pick'] = 'wait'
+        self.assertEqual(render.others('entry', c), [])
+
     def test_number_tricks(self):
         data = {'a': [{'text': '주가 150달러, 이익률 20%, 1년 새 -15%', 'value': -15, 'unit': '%'}], 'n': 60, 'confidence': {'p': .62}, 'd': '2030-01-08'}
         for text, bad in (('이익률이 20%입니다', []), ('150달러까지', []), ('150% 오릅니다', [150.0]), ('60%입니다', [60.0]), ('62%입니다', []),
@@ -591,6 +597,18 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(len(seen), 3)
         self.assertEqual(self.rows()[0]['pick'], 'wait')
 
+    def test_known_bad_data_is_held_back(self):
+        self.put(**trio())
+        self.assertIn('사세요', self.pb.handle('예시전자 살까?')[0])
+        self.cfg['hold'] = {'fundamental': {'TEST': '매출 자료를 고치는 중입니다'}}
+        out = self.pb.handle('예시전자 살까?')[0]
+        self.assertIn('답을 미룹니다', out)
+        self.assertIn('매출 자료를 고치는 중입니다', out)
+        self.assertNotIn('사도 됨 · ' + example('fundamental')['verdict']['label'], out)
+        only = self.pb.handle('예시전자 펀더멘털 어때?')[0]
+        self.assertIn('답을 미룹니다', only)
+        self.assertNotIn(example('fundamental')['verdict']['line'], only)
+
     def test_single_engine_is_complete(self):
         s = example('technical')
         s['detail'] = {'sections': [{'title': '지지와 저항', 'lines': ['92달러 <지지>']}], 'url': 'https://example.com/?a=1&b=2'}
@@ -706,6 +724,79 @@ class Telegram(unittest.TestCase):
             self.msg(5, f'guess{i}')
         self.msg(5, 'secret-code')
         self.assertIsNone(self.bot.st['owner'])
+
+
+
+class Blend(unittest.TestCase):
+    W = {'f': .2, 't': .4, 'm': .4}
+
+    def test_place_is_the_plain_weighted_sum(self):
+        import blend
+        x = blend.place(self.W, {'f': 80, 't': 90, 'm': 55})
+        self.assertEqual(x['value'], 74)
+        self.assertEqual([p['points'] for p in x['parts']], [16, 36, 22])
+
+    def test_weights_sum_to_one_and_follow_stress(self):
+        import blend
+        g = {'split': 'stress', 'share': {'calm': .7, 'tense': .3}}
+        day = {'above': True, 'rough': False, 'bear': False}
+        calm, tense = blend.weights(g, {**day, 'stress': 0}), blend.weights(g, {**day, 'stress': 1})
+        self.assertAlmostEqual(sum(calm.values()), 1)
+        self.assertAlmostEqual(calm['m'], .25)
+        self.assertAlmostEqual(tense['m'], .40)
+        self.assertGreater(calm['f'], tense['f'])
+
+    def test_learn_shrinks_when_unsure(self):
+        import blend
+        day = {'above': True, 'rough': False, 'bear': False, 'stress': .5}
+        sure = blend.learn('one', 'low60', [{'day': day, 'edge': .3 + .01 * (i % 2)} for i in range(60)])['all']
+        noisy = blend.learn('one', 'low60', [{'day': day, 'edge': .02 + (1 if i % 2 else -1)} for i in range(60)])['all']
+        self.assertGreater(sure, .79)
+        self.assertLess(abs(noisy - .5), .02)
+
+    def test_days_use_only_the_past(self):
+        import blend
+        px = [(f'd{i:05d}', 100 + i * .01 + (i * 7919 % 13)) for i in range(1100)]
+        credit = {d: 1 + (i * 31 % 17) / 100 for i, (d, _) in enumerate(px)}
+        self.assertEqual(blend.days(px, credit)['d01000'], blend.days(px[:1001], credit)['d01000'])
+
+
+class Ranking(unittest.TestCase):
+    def table(self):
+        def row(t, v, a='buy', c='buy'):
+            s = {'f': v, 't': 100 - v, 'm': 55}
+            return {'t': t, 'n': t, 'f': a, 'c': c, 'buy': {'a': a, 'v': v, 's': s}, 'sell': {'a': 'hold', 'v': 5, 's': s}}
+        import board
+        rows = board.rank([row('BBB', 80, c='avoid'), row('AAA', 90), row('CCC', 95, 'wait')])
+        return {'asof': '2026-12-21', 'rows': rows, 'sets': {'ndx100': ['CCC'], 'sp500': ['AAA', 'BBB'], 'top50': []}, 'weights': Blend.W, 'season': {'name': '긴장', 'stress': .9}}
+
+    def test_order_and_warning(self):
+        text = render.ranking(self.table(), 'buy')
+        self.assertLess(text.index('AAA'), text.index('BBB'))
+        self.assertNotIn('CCC', text)
+        self.assertIn('급락 위험 높은 편', text)
+        self.assertIn('확인되지 않았습니다', text)
+
+    def test_group_without_buys_says_so(self):
+        self.assertIn('인 회사가 없습니다', render.ranking(self.table(), 'buy', 'ndx100'))
+        self.assertIn('인 회사가 없습니다', render.ranking(self.table(), 'sell'))
+
+    def test_one_app_order(self):
+        text = render.ranking(self.table(), 'buy', only='technical')
+        self.assertLess(text.index('BBB'), text.index('AAA'))
+
+    def test_no_board(self):
+        import board
+        self.assertIsNone(board.load(NOW, '/없는/파일'))
+        self.assertIn('보여 드릴 수 없습니다', render.ranking(None, 'buy'))
+
+    def test_questions(self):
+        uni = resolve.Universe([('NVDA', ['엔비디아']), ('QQQ', ['나스닥', '나스닥100'])], {'QQQ'})
+        self.assertEqual(resolve.parse('지금 뭐 사?', uni)['list'], 'buy')
+        self.assertEqual(resolve.parse('뭐 팔까', uni)['list'], 'sell')
+        self.assertEqual(resolve.parse('나스닥100에서 살 만한 것 순서대로', uni)['set'], 'ndx100')
+        self.assertNotIn('list', resolve.parse('나스닥 지금 사도 돼?', uni))
+        self.assertNotIn('list', resolve.parse('엔비디아 점수 몇 점?', uni))
 
 
 if __name__ == '__main__':

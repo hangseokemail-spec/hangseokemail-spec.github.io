@@ -463,7 +463,9 @@ def _window_hold(job, now, bw):
     if name in bw.get('allow', []) or any(name.startswith(p) for p in bw.get('exempt_prefix', ['brief-'])):
         return None
     hub_key = f'{HUB_REPO}@main'
-    if hub_key not in repo_keys(job):  # 허브 저장소 잠금과 안 부딪히는 작업은 막지 않음(동료 검토 12/10)
+    # 허브 저장소 잠금과 안 부딪히는 작업은 막지 않음(동료 검토 12/10) — 단 큰 자리 작업은 저장소와 상관없이 막는다:
+    # 12/22 etf-us-changes-kick(news-data, 큰 자리 8분)이 08:15에 시작해 brief-lock(큰 자리)이 08:20 → 08:23으로 밀림(A 신선도)
+    if hub_key not in repo_keys(job) and (is_light(job) or bw.get('seat_hold') is False):
         return None
     est = job.get('est_min', min(job.get('timeout_min', 30), bw.get('est_cap', 25)))
     if est <= bw.get('short_min', 4):

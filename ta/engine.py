@@ -3,12 +3,15 @@
 
   python3 ta/engine.py signal --ticker NVDA [--asof 2025-04-08]   통합 PB 공통 형식(pb.signal/1) JSON 하나
   python3 ta/engine.py ask NVDA                                    사람이 읽는 글
+  python3 ta/engine.py list [--asof 2025-04-08]                    점수순 전체 목록(pb.list/1)
   python3 ta/engine.py build [--out ta/data] [--tickers A,B]       화면용 파일 만들기(매일)
 """
 import argparse
 import datetime as dt
 import json
 import os
+import re
+import subprocess
 import sys
 from zoneinfo import ZoneInfo
 
@@ -16,6 +19,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import data as D      # noqa: E402
 import rules as R     # noqa: E402
+import score as P     # noqa: E402
+from members import members  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 WAIT_DAYS = 20                                      # 다시 볼 기한(거래일)
@@ -187,6 +192,10 @@ def signal(ticker, asof=None, with_bars=False):
     counter = [dict(text=f'과거 같은 상태에서도 60거래일 뒤 100번 중 {lose * 100:.0f}번은 {"내렸습니다" if st == R.BUY else "올랐습니다"}.', value=round(lose * 100, 1), unit='%', source=src, as_of=end)]
     if st == R.BUY and not kr:
         counter.append(dict(text=f'같은 상태의 종목도 60거래일 안에 100번 중 {s["drop20"] * 100:.0f}번은 20% 넘게 빠졌습니다. 곧 오른다는 뜻이 아니라 크게 빠질 위험이 낮다는 뜻입니다.', value=round(s['drop20'] * 100, 1), unit='%', source=src, as_of=end))
+    if st == R.BUY and not kr:
+        sc, g = P.scores(a, R.vol60(b['close']))['buy']['value'], P.FIT['proof']
+        if sc < 80:
+            counter.append(dict(text=f'오름세지만 움직임이 거칠어 사는 점수가 {sc:.0f}점입니다. 이 점수대는 60거래일 안에 100번 중 {g["buy"][2]["drop"] * 100:.0f}번 20% 넘게 빠져 전체({g["base_drop"] * 100:.0f}번)보다 위험했습니다.', value=round(g['buy'][2]['drop'] * 100, 1), unit='%', source=f'점수 확인 {g["start"][:7]}~{g["end"][:7]}', as_of=g['end']))
     entry = 'wait' if kr else 'buy' if st == R.BUY else 'avoid' if st == R.AVOID else 'wait'
     out.update(
         data_as_of=D.prices.us_close_kst(dt.date.fromisoformat(date)).isoformat() if cur == '$' else f'{date}T15:30:00+09:00',
@@ -194,6 +203,10 @@ def signal(ticker, asof=None, with_bars=False):
         verdict=dict(entry=entry, holder='sell' if st == R.AVOID and not kr else 'hold', label=say, line=no_line),
         confidence=(confidence_kr if kr else confidence)(a), horizon_days=[5, 60], triggers=trig, next_checks=checks, evidence=evid, counter=counter,
         inputs=[dict(name=b['src'], as_of=date, stale=b['stale'])])
+    if not kr:
+        out['scores'] = P.scores(a, R.vol60(b['close']))
+        if not asof:
+            place(out)
     why = []
     if b['stale']:
         why.append(f'시세가 {day_ko(date)} 종가까지만 들어왔습니다.')
@@ -239,7 +252,8 @@ def text(o):
     return '\n'.join(t + ['', f'{day_ko(o["inputs"][0]["as_of"])} 종가 기준'])
 
 
-SHOW = 260
+SHOW = 340
+ETF = re.compile(r'\b(ETF|ETN|Fund|SPDR|iShares|ProShares|Direxion|Vanguard|Invesco|Index|Shares|Strategy)\b', re.I)
 
 
 def compact(o):
@@ -256,7 +270,7 @@ def compact(o):
 def build(out, tickers):
     os.makedirs(os.path.join(out, 't'), exist_ok=True)
     D.POOL_ONLY = True
-    idx, bad = [], {}
+    done, bad = {}, {}
     for t in tickers:
         try:
             o = signal(t, with_bars=True)
@@ -266,21 +280,112 @@ def build(out, tickers):
         if 'verdict' not in o:
             bad[t] = o['reason']
             continue
-        o = compact(o)
-        a = o['detail']['numbers']
-        en = D.names().get(o['subject']['ticker'], ('', ''))[1]
-        idx.append([o['subject']['ticker'], o['subject']['name'], en, a['state'], round(a['close'], 2), round(a['chg'] * 100, 2),
-                    round(a['need'], 2) if 'need' in a else None, a.get('earliest'), round(a['sell'], 2), a['since_days'], o['inputs'][0]['as_of']])
-        with open(os.path.join(out, 't', o['subject']['ticker'] + '.json'), 'w', encoding='utf-8') as f:
-            json.dump(o, f, ensure_ascii=False, separators=(',', ':'))
-    if not idx:
+        done[o['subject']['ticker']] = compact(o)
+    if not done:
         raise SystemExit('만든 종목이 없습니다: ' + str(list(bad.items())[:3]))
-    asof = max(r[-1] for r in idx)
+    asof, co, mem = max(o['inputs'][0]['as_of'] for o in done.values()), companies(), members()
+    rank(done, co, asof)
+    tag = lambda t: ('' if t in co else 'e') + ''.join(k for k, g in (('n', 'ndx100'), ('s', 'sp500'), ('t', 'top50')) if t in mem[g])
+    idx = []
+    for t, o in done.items():
+        a, s = o['detail']['numbers'], o.get('scores')
+        idx.append([t, o['subject']['name'], D.names().get(t, ('', ''))[1], a['state'], round(a['close'], 2), round(a['chg'] * 100, 2),
+                    round(a['need'], 2) if 'need' in a else None, a.get('earliest'), round(a['sell'], 2), a['since_days'], o['inputs'][0]['as_of'],
+                    *([s[k]['value'] for k in ('buy', 'sell')] if s else (None, None)), tag(t), spark(o['chart']['c'], a['sell'])])
+        with open(os.path.join(out, 't', t + '.json'), 'w', encoding='utf-8') as f:
+            json.dump(o, f, ensure_ascii=False, separators=(',', ':'))
+    with open(os.path.join(out, 'members.json'), 'w', encoding='utf-8') as f:
+        json.dump(mem, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as f:
-        json.dump(dict(version=R.VERSION, asof=asof, made=dt.datetime.now(KST).isoformat(timespec='minutes'), stats=STATS,
-                       cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof'], rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
+        json.dump(dict(version=R.VERSION, score_version=P.VERSION, asof=asof, made=dt.datetime.now(KST).isoformat(timespec='minutes'), members=mem['source'], stats=STATS, proof=P.FIT['proof'],
+                       cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof', 'buy', 'hold', 'tag', 'spark'], rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
     keep_log(asof, idx)
+    challengers()
     print(f'{len(idx)}종목 저장, {len(bad)}종목 제외, 기준일 {asof}', file=sys.stderr)
+
+
+def spark(c, sell):
+    """목록의 작은 선 그림: [파는 선, 최근 석 달 종가 22점]을 0~99로."""
+    c = c[-65:]
+    x = [sell] + [c[round(i * (len(c) - 1) / 21)] for i in range(22)]
+    lo, hi = min(x), max(x)
+    return [round((v - lo) / (hi - lo or 1) * 99) for v in x]
+
+
+def rank(done, co, asof):
+    """같은 날 시세가 있는 회사끼리 순위를 매긴다. ETF는 여러 회사를 묶어 덜 흔들리므로 ETF끼리 따로 센다."""
+    for group in (True, False):
+        for k in ('buy', 'sell'):
+            v = sorted((o for t, o in done.items() if 'scores' in o and (t in co) == group and o['inputs'][0]['as_of'] == asof), key=lambda o: (-o['scores'][k]['value'], o['subject']['ticker']))
+            for i, o in enumerate(v):
+                o['scores'][k].update(rank=i + 1, of=len(v))
+
+
+def place(o):
+    """한 종목만 물었을 때의 순위: 매일 만들어 둔 목록에 같은 날 것이 있으면 붙인다."""
+    try:
+        with open(os.path.join(HERE, 'data', 't', o['subject']['ticker'] + '.json'), encoding='utf-8') as f:
+            x = json.load(f)
+    except (OSError, ValueError):
+        return
+    if x.get('data_as_of') == o['data_as_of']:
+        for k, v in x.get('scores', {}).items():
+            o['scores'][k].update(rank=v['rank'], of=v['of'])
+
+
+def proof():
+    q = P.FIT['proof']
+    g, s, f = q['buy'], q['sell'], lambda x: f'{x * 100:.0f}%'
+    return dict(passed=q['passed'], text=f'{q["start"][:7]}~{q["end"][:7]} 미국 거래 상위 {q["univ"]}곳 중 점수표를 만들 때 쓰지 않은 절반에서, 60거래일 안에 20% 넘게 빠진 비율은 사는 점수 90점 이상 {f(g[0]["drop"])}, '
+                f'70점대 {f(g[2]["drop"])}, 전체 {f(q["base_drop"])}였습니다. 파는 점수는 90점 이상 {f(s[0]["drop"])}, 70점대 {f(s[2]["drop"])}입니다. 점수가 높다고 더 오르지는 않았습니다. 살아남은 종목만의 기록입니다.')
+
+
+def listing(asof=None):
+    """점수순 전체 목록. 기준일이 없으면 매일 만들어 둔 파일에서 바로 답한다."""
+    with open(os.path.join(HERE, 'data', 'index.json'), encoding='utf-8') as f:
+        ix = json.load(f)
+    if asof:
+        D.POOL_ONLY, done = True, {}
+        for r in ix['rows']:
+            o = signal(r[0], asof)
+            done[o['subject']['ticker']] = o
+        ok = {t: o for t, o in done.items() if 'scores' in o}
+        if ok:
+            rank(ok, companies(), max(o['inputs'][0]['as_of'] for o in ok.values()))
+        bad = {t: o.get('reason') or '점수를 매기지 않는 종목입니다.' for t, o in done.items() if t not in ok}
+    else:
+        ok, bad = {}, dict(ix['failed'])
+        for r in ix['rows']:
+            with open(os.path.join(HERE, 'data', 't', r[0] + '.json'), encoding='utf-8') as f:
+                o = json.load(f)
+            if 'scores' in o:
+                ok[r[0]] = o
+            else:
+                bad[r[0]] = o.get('reason') or '점수를 매기지 않는 종목입니다.'
+    if not ok:
+        raise SystemExit('그날의 목록을 만들 수 없습니다. 판정에는 그 전 1년치 일봉이 필요합니다(서버 밖에서는 최근 320일만 있습니다).')
+    top = max(ok.values(), key=lambda o: o['data_as_of'])
+    rows = [dict(ticker=t, name=o['subject']['name'], status='ok', entry=o['verdict']['entry'], holder=o['verdict']['holder'], label=o['verdict']['label'], line=o['verdict']['line'],
+                 price=round(o['detail']['numbers']['close'], 2), scores=o['scores']) for t, o in sorted(ok.items(), key=lambda x: -x[1]['scores']['buy']['value'])]
+    return dict(schema='pb.list/1', engine='technical', engine_version=R.VERSION, score_version=P.VERSION, computed_at=dt.datetime.now(KST).isoformat(timespec='seconds'),
+                data_as_of=top['data_as_of'], valid_until=top['valid_until'], proof=proof(), rows=rows + [dict(ticker=t, status='error', reason=v) for t, v in bad.items()])
+
+
+def companies():
+    """ETF를 뺀 회사 티커. 업종이 있으면 회사이고, 업종이 비어 있으면 이름으로 가린다."""
+    with open(os.path.join(D.HUB, 'chart', 'db', 'universe.json'), encoding='utf-8') as f:
+        rows = json.load(f)['list']
+    out = {r['t'] for r in rows if r.get('sector')}
+    for r in rows:
+        if not r.get('sector'):
+            try:
+                with open(os.path.join(D.HUB, 'chart', 'data', 't', r['t'] + '.json'), encoding='utf-8') as f:
+                    name = json.load(f).get('name') or ''
+            except (OSError, ValueError):
+                continue
+            if name and name != r['t'] and not ETF.search(name):
+                out.add(r['t'])
+    return out
 
 
 def keep_log(asof, idx):
@@ -288,9 +393,19 @@ def keep_log(asof, idx):
     p = os.path.join(HERE, 'log', asof[:4] + '.jsonl')
     os.makedirs(os.path.dirname(p), exist_ok=True)
     old = [x for x in open(p, encoding='utf-8') if json.loads(x)['d'] != asof] if os.path.exists(p) else []
-    row = dict(d=asof, v=R.VERSION, **{s: [r[0] for r in idx if r[3] == s and r[-1] == asof] for s in (R.BUY, R.WAIT, R.EDGE, R.AVOID)})
+    row = dict(d=asof, v=R.VERSION, score=dict(v=P.VERSION, buy={r[0]: r[11] for r in idx if r[11] is not None and r[10] == asof}), **{s: [r[0] for r in idx if r[3] == s and r[10] == asof] for s in (R.BUY, R.WAIT, R.EDGE, R.AVOID)})
     with open(p, 'w', encoding='utf-8') as f:
         f.writelines(sorted(old + [json.dumps(row, separators=(',', ':')) + '\n'], key=lambda x: json.loads(x)['d']))
+
+
+def challengers():
+    """떨어진 도전자도 날마다 점수를 남겨 앞날의 기록으로 다시 겨룬다(evo/live.py). numpy가 필요해 따로 돌리고, 실패해도 본 판정은 그대로 나간다."""
+    try:
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'evo', 'live.py')], capture_output=True, text=True, timeout=240)
+        if r.returncode:
+            print('도전자 기록 실패: ' + r.stderr.strip()[-300:], file=sys.stderr)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f'도전자 기록 실패: {e!r}', file=sys.stderr)
 
 
 def universe():
@@ -303,6 +418,7 @@ if __name__ == '__main__':
     s = p.add_subparsers(dest='cmd', required=True)
     q = s.add_parser('signal'); q.add_argument('--ticker', required=True); q.add_argument('--asof')
     q = s.add_parser('ask'); q.add_argument('ticker'); q.add_argument('--asof')
+    q = s.add_parser('list'); q.add_argument('--asof')
     q = s.add_parser('build'); q.add_argument('--out', default=os.path.join(HERE, 'data')); q.add_argument('--tickers')
     x = p.parse_args()
     if x.cmd == 'signal':
@@ -315,5 +431,7 @@ if __name__ == '__main__':
         print(json.dumps(o, ensure_ascii=False))
     elif x.cmd == 'ask':
         print(text(signal(x.ticker, x.asof)))
+    elif x.cmd == 'list':
+        print(json.dumps(listing(x.asof), ensure_ascii=False))
     else:
         build(x.out, x.tickers.split(',') if x.tickers else universe())

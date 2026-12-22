@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""종합 점수판: 펀더멘털 앱이 답하는 미국 회사 모두에 '사 말아'를 묻고, 시기별 가중치로 점수를 매겨 순서대로 세운다.
+
+    python3 core/pb/board.py build [--csv 폴더] [--out pb] [--log core/pb/evo/log]
+
+답은 텔레그램과 똑같이 policy.py가 정한다. 화면(pb/index.html)과 텔레그램의 "지금 뭐 사?"가 이 결과를 읽는다.
+날마다의 세 점수와 시기는 evo/log에 쌓아, 가중치 후보들을 태어난 뒤의 날로만 채점하는 데 쓴다. 보유 내용은 다루지 않는다.
+"""
+import argparse
+import contextlib
+import datetime as dt
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, HERE)
+import blend  # noqa: E402
+import council  # noqa: E402
+import engines  # noqa: E402
+import policy  # noqa: E402
+
+KST = dt.timezone(dt.timedelta(hours=9))
+BOARD = os.path.join(HUB, 'pb', 'board.json')
+GENES = os.path.join(HERE, 'evo', 'genes.json')
+ANSWERS = ('buy', 'wait', 'avoid')
+FRESH = 4                                                  # 점수판이 이 날수보다 묵었으면 점수를 말하지 않는다
+MARKET = {'type': 'market', 'ticker': '^GSPC', 'name': '미국 주식시장'}
+
+
+def read(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def write(path, text, mode='w'):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if mode == 'a':
+        with open(path, 'a', encoding='utf-8') as f:
+            f.write(text)
+        return
+    with open(path + '.tmp', 'w', encoding='utf-8') as f:
+        f.write(text)
+    os.replace(path + '.tmp', path)
+
+
+def stress_name(x):
+    return '긴장' if x >= .65 else '보통' if x >= .35 else '잔잔함'
+
+
+def history(csv=None):
+    """→ ([(날짜, 지수)], {날짜: 회사채 ÷ 국채}). 매크로 앱과 같은 길로 읽는다."""
+    sys.path.insert(0, os.path.join(HUB, 'core', 'regime'))
+    try:
+        import engine as E
+        with contextlib.redirect_stdout(sys.stderr):
+            spx, data, _ = E.from_csv(csv) if csv else E.from_pool(HUB)
+        spx, h, i = E.clean(spx), dict(E.clean(data['HYG'], True)), dict(E.clean(data['IEF'], True))
+    finally:
+        sys.modules.pop('engine', None)
+        sys.path.pop(0)
+    return spx, {d: h[d] / i[d] for d in h if d in i}
+
+
+def season(macro, csv=None):
+    """지금이 어떤 시기인가. macro: 매크로 앱의 결과(pb.signal/1)"""
+    spx, credit = history(csv)
+    got = blend.days(spx[-1300:], credit)
+    if not got or max(got) != spx[-1][0]:
+        raise ValueError('시기를 잴 자료가 모자랍니다')
+    day = got[spx[-1][0]]
+    key = (macro.get('detail') or {}).get('verdict') or read(os.path.join(HUB, 'regime', 'verdict.json'))['verdict']
+    names = ('200일선에서 아래로 떨어진 정도', '최근 20일 출렁임', '석 달 동안 회사채가 밀린 정도')
+    return {'date': spx[-1][0], 'above': day['above'], 'rough': day['rough'], 'bear': key not in ('up', 'top'), 'stress': round(day['stress'], 4),
+            'name': stress_name(day['stress']), 'parts': [{'name': n, 'value': round(v * 100)} for n, v in zip(names, day['parts'])]}
+
+
+def scores(d, signals, w):
+    """한 종목의 종합 점수(살 때 또는 팔 때). 답을 미뤘거나 앱의 점수가 없으면 None"""
+    side, key = ('buy', 'entry') if d['kind'] == 'entry' else ('sell', 'holder')
+    if d['answer'] == 'unknown':
+        return None
+    try:
+        s = {'f': signals['fundamental']['scores'][side]['value'], 't': signals['technical']['scores'][side]['value'],
+             'm': (blend.MACRO if side == 'buy' else blend.MACRO_SELL)[signals['macro']['verdict'][key]]}
+    except (KeyError, TypeError):
+        return None
+    return {**blend.place(w, s), 's': s}
+
+
+def one(subject, sig, w, now):
+    row = {'t': subject['ticker'], 'n': subject['name']}
+    for kind, side in (('entry', 'buy'), ('holder', 'sell')):
+        d = policy.decide(sig, kind, now)
+        c = council.fallback(subject, sig, d)
+        x = scores(d, sig, w)
+        if x is None:
+            why = d['why'].replace('펀더멘털 자료가 온전하지 않아 지금 행동을 권하지 않습니다. ', '').replace('회사의 값을 지금 판정할 수 없어 사라고도 기다리라고도 말할 수 없습니다. ', '')
+            row.setdefault('later', why if d['answer'] == 'unknown' else f'답은 "{council.WORDS[kind][d["answer"]]}"지만 세 앱의 점수가 다 모이지 않아 순위에서 뺐습니다.')
+            continue
+        row[side] = {'a': d['answer'], 'v': x['value'], 's': x['s'], 'p': [[p['points'], p['max']] for p in x['parts']],
+                     'line': c['line'], 'why': c['why'][:3], 're': d['recheck'], 'if': [q['text'] for q in d['conditions'][:3]]}
+    if 'buy' in row and 'sell' in row:
+        row.pop('later', None)
+        f, ta = sig['fundamental'], sig['technical']
+        n = ta.get('detail', {}).get('numbers', {})
+        row.update(px=n.get('close'), chg=n.get('chg'), fl=f['verdict']['label'], tl=ta['verdict']['label'],
+                   say=[f['verdict']['line'], ta['verdict']['line']], f=f['verdict']['entry'], c=ta['verdict']['entry'])
+    else:
+        row.pop('buy', None), row.pop('sell', None)
+    return row
+
+
+def rank(rows):
+    """답이 같은 회사끼리 종합 점수 높은 순서. 같으면 펀더멘털 점수, 그다음 티커. → 답, 순위 순으로 세운 목록"""
+    for side in ('buy', 'sell'):
+        n = {}
+        for r in sorted(rows, key=lambda r: (-r[side]['v'], -r[side]['s']['f'], r['t'])):
+            n[r[side]['a']] = r[side]['rank'] = n.get(r[side]['a'], 0) + 1
+    return sorted(rows, key=lambda r: (ANSWERS.index(r['buy']['a']), r['buy']['rank']))
+
+
+def build(o, cfg):
+    now = dt.datetime.now(KST)
+    cmd = cfg['engines']['macro'] + (['--csv', os.path.abspath(o.csv)] if o.csv else [])
+    macro, err = engines.run_one('macro', cmd, MARKET, None, cfg['engine_timeout'], cfg['cwd'])
+    if err or macro['status'] not in ('ok', 'partial'):
+        raise ValueError(f'매크로 답이 없습니다: {err or macro["reason"]}')
+    z, pool = season(macro, o.csv), read(GENES)
+    gene = next(g for g in pool['genes'] if g['id'] == pool['champion'])
+    w = blend.weights(gene, z)
+    subjects = [{'type': 'stock', 'ticker': r['t'], 'name': r['n']} for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows']]
+    got = {k: engines.run_many(k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}
+    rows = [one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now) for s in subjects]
+    ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]
+    if len(ok) < o.least:
+        raise ValueError(f'점수를 매긴 회사가 {len(ok)}곳뿐입니다. 앞의 점수판을 그대로 둡니다')
+    ok = rank(ok)
+    # 어닝콜 자료가 없는 곳에서 돌리면 펀더멘털 답이 공개 화면과 달라진다
+    shown = {r['ticker']: r['entry'] for r in read(os.path.join(HUB, 'fund', 'list.json'))['rows'] if r['status'] == 'ok'}
+    odd = [r['t'] for r in ok if shown.get(r['t'], r['f']) != r['f']]
+    if len(odd) > .03 * len(ok) and not o.loose:
+        raise ValueError(f'펀더멘털 답이 공개 목록과 다른 회사가 {len(odd)}곳입니다({", ".join(odd[:5])}). 원장의 어닝콜 카드를 읽는지 확인')
+    m = read(os.path.join(HUB, 'ta', 'data', 'members.json'))
+    sets = {k: [r['t'] for r in ok if r['t'] in set(m[k])] for k in ('ndx100', 'sp500', 'top50')}
+    out = {'schema': 'pb.board/1', 'made': now.isoformat(timespec='seconds'), 'asof': z['date'], 'policy': policy.VERSION, 'gene': gene['id'],
+           'season': z, 'weights': {k: round(v, 4) for k, v in w.items()},
+           'macro': {'entry': macro['verdict']['entry'], 'holder': macro['verdict']['holder'], 'label': macro['verdict']['label'], 'line': macro['verdict']['line']},
+           'sets': sets, 'rows': ok, 'later': later}
+    return out
+
+
+def record(out, folder):
+    """그날의 세 점수. 같은 날을 두 번 돌리면 나중 것으로 바꾼다."""
+    path = os.path.join(folder, out['asof'][:7] + '.jsonl')
+    old = []
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            old = [x for x in f if json.loads(x)['date'] != out['asof']]
+    z = out['season']
+    row = {'date': out['asof'], 'policy': out['policy'], 'gene': out['gene'], 'm': out['macro']['entry'], **{k: z[k] for k in ('above', 'rough', 'bear', 'stress')},
+           'cols': ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v', 'sa', 'sf', 'sc'],
+           'rows': [[r['t'], r['px'], r['buy']['s']['f'], r['buy']['s']['t'], r['f'], r['c'], r['buy']['a'], r['buy']['v'],
+                     r['sell']['a'], r['sell']['s']['f'], r['sell']['s']['t']] for r in out['rows']]}
+    write(path, ''.join(old) + json.dumps(row, ensure_ascii=False, separators=(',', ':')) + '\n')
+
+
+def load(now, path=BOARD):
+    """점수판. 없거나 묵었으면 None"""
+    try:
+        b = read(path)
+        return b if (now.date() - dt.date.fromisoformat(b['asof'])).days <= FRESH else None
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def standing(table, signals, d):
+    """지금 답한 종목의 종합 점수와, 점수판에서 답이 같은 회사들 가운데 몇 위인지. 점수판이 없거나 점수를 매길 수 없으면 None"""
+    x = scores(d, signals, table['weights']) if table and 'fundamental' in d['used'] else None
+    if x is None:
+        return None
+    side, t = 'buy' if d['kind'] == 'entry' else 'sell', signals['fundamental']['subject']['ticker']
+    rest = [r for r in table['rows'] if r['t'] != t and r[side]['a'] == d['answer']]
+    return {**x, 'rank': 1 + sum(r[side]['v'] > x['value'] for r in rest), 'of': len(rest) + 1,
+            'season': table['season']['name'], 'weights': table['weights']}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('cmd', choices=['build'])
+    ap.add_argument('--csv', help='시험용 지수 자료 폴더')
+    ap.add_argument('--out', default=os.path.join(HUB, 'pb'))
+    ap.add_argument('--log', default=os.path.join(HERE, 'evo', 'log'))
+    ap.add_argument('--loose', action='store_true', help='시험용: 펀더멘털 답이 공개 목록과 달라도 만든다')
+    ap.add_argument('--least', type=int, default=80, help='점수를 매긴 회사가 이보다 적으면 앞의 것을 그대로 둔다')
+    o = ap.parse_args()
+    import pb
+    try:
+        out = build(o, pb.load_config())
+    except ValueError as e:
+        sys.exit(f'점수판을 만들지 않음: {e}')
+    write(os.path.join(o.out, 'board.json'), json.dumps(out, ensure_ascii=False, separators=(',', ':')))
+    record(out, o.log)
+    n = {a: sum(r['buy']['a'] == a for r in out['rows']) for a in ('buy', 'wait', 'avoid')}
+    print(out['asof'], out['season']['name'], out['weights'], n, f'미룸 {len(out["later"])}', '앞 다섯:', ', '.join(f"{r['t']} {r['buy']['v']}" for r in out['rows'][:5]))
+
+
+if __name__ == '__main__':
+    main()

@@ -12,7 +12,9 @@ DIR = None
 def raw(t):
     p = f'{DIR}/{t}.json.gz'
     if not os.path.exists(p): return None
-    j = panel.load(p)
+    return clean(panel.load(p))
+
+def clean(j):
     for k, L in j['facts'].items():  # 1년 치 값은 연차보고서 것을 쓴다(분기보고서에 1년 기간으로 잘못 적힌 값이 있다)
         Y = {(x[0], x[1]) for x in L if x[0] and x[4].startswith('10-K') and 330 <= panel._days(x[0], x[1]) <= 380}
         if Y: j['facts'][k] = [x for x in L if (x[0], x[1]) not in Y or x[4].startswith('10-K')]
@@ -41,8 +43,8 @@ def px(t):
         if n and sh[e] < .85 * n: del sh[e]
     return dict(d=[(D(x[0]) + dt.timedelta(days=MARK)).isoformat() for x in w], c=[x[1] for x in w], adj=[x[2] for x in w], sh=sorted(sh.items()), dv=[])
 
-@functools.lru_cache(4096)
-def rows(t, asof=None):
+def base(t, asof=None):
+    """고침(연간 값, 일회성 등)을 하기 전의 분기 줄."""
     j = raw(t)
     if not j: return []
     R = []
@@ -60,7 +62,11 @@ def rows(t, asof=None):
     for i, r in enumerate(R):
         if r['sh'] is None:
             nb = [x['sh'] for x in R[max(0, i - 2):i + 1] if x['sh']]; r['sh'] = nb[-1] if nb else None
-    pool._annual_fix(R); pool._capex_fill(R); pool._oneoff(R)
+    return R
+
+@functools.lru_cache(4096)
+def rows(t, asof=None):
+    R = base(t, asof); pool._annual_fix(R); pool._capex_fill(R); pool._oneoff(R)
     return R
 
 def use(d, bank=(), reit=()):

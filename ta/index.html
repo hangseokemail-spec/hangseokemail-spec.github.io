@@ -6,25 +6,26 @@
 <meta name="claude:search" content="미국 주식 차트 신호등. 종목을 찾으면 지금 사도 되는지, 안 되면 얼마에 언제 사는지, 언제 파는지를 초록·노랑·빨강 큰 글자와 가격이 적힌 차트로 보여 준다. 주식 매매 타이밍, 기술적 분석, 매수 매도 신호, 성적표.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=76f15e52">
 </head>
 <body>
 <header>
+  <a class="home" href="/" aria-label="가판대로">‹<span>가판대</span></a>
   <a class="logo" href="#board" aria-label="타점, 오늘의 목록으로"><i></i><i></i><i></i><b>타점</b></a>
   <form id="find" role="search">
     <input id="q" type="search" placeholder="종목 이름이나 티커" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 찾기" role="combobox" aria-expanded="false" aria-controls="hits">
     <ul id="hits" role="listbox" hidden></ul>
   </form>
+  <span id="asof"></span>
   <nav>
-    <a href="#board" data-v="board">오늘의 목록</a>
+    <a href="#board" data-v="board">오늘</a>
     <a href="#record" data-v="record">성적표</a>
   </nav>
 </header>
 <main id="main"><p class="load">판정을 불러오는 중입니다.</p></main>
-<footer><p id="foot"></p><p>차트로만 판단합니다. 실적과 경기는 보지 않습니다. 투자 결정과 책임은 본인에게 있습니다.</p></footer>
-<script src="record.js"></script>
-<script src="app.js"></script>
-<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->
-<script src="https://hangseokemail-spec.github.io/home.js" defer></script>
+<script src="record.js?v=6772a28b"></script>
+<script src="evolve.js?v=0e784f9c"></script>
+<script src="chart.js?v=7d692ac7"></script>
+<script src="app.js?v=33cc8b01"></script>
 </body>
 </html>

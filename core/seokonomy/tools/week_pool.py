@@ -216,7 +216,7 @@ def surprise_week(sat):
             continue
         s = (x['epsActual'] - x['epsEstimate']) / abs(x['epsEstimate']) * 100
         n += 1
-        row = {'t': x['symbol'], 'date': x['date'], 'surprise': round(s, 1), 'disp': f'{s:+.1f}%' if abs(s) <= 300 else f"{'+' if s > 0 else '-'}300% 초과", '_s': abs(s)}
+        row = {'t': x['symbol'], 'date': x['date'], 'surprise': round(s, 1), 'disp': f'{s:+.1f}%' if abs(s) <= 300 else ('+300% 초과' if s > 0 else '-300% 미만'), '_s': abs(s)}
         if x.get('top100') or str(x['symbol']).upper() in named:
             big.append(row)
         elif abs(x['epsEstimate']) >= EPS_MIN and (x.get('revenueEstimate') or 0) >= REV_MIN:
@@ -224,11 +224,13 @@ def surprise_week(sat):
         sig[x['symbol']] = 1 if s > 5 else -1 if s < -5 else 0
         if abs(x['epsEstimate']) >= EPS_MIN:
             sig2[x['symbol']] = sig[x['symbol']]
+        else:
+            sig2.pop(x['symbol'], None)   # 같은 종목의 뒤 줄(정정)이 문턱 아래면 앞 줄 신호를 남기지 않음 — v1과 같은 줄을 본다
     for z in (big, outside):
         z.sort(key=lambda r: (-r['_s'], r['t']))
         for r in z:
             del r['_s']
-    return {'n': n, 'rule': '명부(실적 레이더·TOP100) 회사만, 명부 밖은 매출 추정 1억 달러·추정 EPS 0.10달러 이상 3곳. ±300%를 넘으면 disp로 적음',
+    return {'n': n, 'rule': '명부(실적 레이더·TOP100) 회사만, 명부 밖은 매출 추정 1억 달러·|추정 EPS| 0.10달러 이상 3곳. ±300%를 넘으면 disp로 적음',
             'big': big[:10], 'outside': outside[:3]}, sig, sig2
 
 
@@ -406,14 +408,27 @@ def main(A):
     pool['unseen_cards'] = {'missing': unseen['missing']} if 'missing' in unseen else {'n_cards': unseen['n_cards'], 'n_unseen': len(unseen['unseen'])}
     ahead, cover = earn_ahead(sat)
     pool['depth_topics'] = depth_topics(sigs, btext, ahead, cover)
-    other = depth_topics({**sigs, '서프라이즈': s2 if SURPRISE_SIG == 'v1' else s1}, btext, ahead, cover)
-    pool['depth_topics_shadow'] = {'sig': 'v2' if SURPRISE_SIG == 'v1' else 'v1', 'note': '비교 기록 — 주제 고르는 데 쓰지 않음', 'topics': other}
+    shadow = None
+    try:   # 다12 — 비교 기록은 공식 pool에 넣지 않는다(재료 묶음 tables.week_pool로 편집장이 통째로 읽음). 깨져도 공식은 그대로
+        other = depth_topics({**sigs, '서프라이즈': s2 if SURPRISE_SIG == 'v1' else s1}, btext, ahead, cover)
+        shadow = {'sat': sat, 'sig': 'v2' if SURPRISE_SIG == 'v1' else 'v1', 'note': '비교 기록 — 주제 고르는 데 쓰지 않음',
+                  'official': [r['industry'] for r in pool['depth_topics']], 'topics': other}
+    except Exception as e:  # noqa: BLE001
+        print(f'깊이 주제 비교 실패(공식 묶음은 그대로): {type(e).__name__}', file=sys.stderr)
     pool['depth_rule'] = 'v2.1 배점 초안(코드) — v21 칸마다 pt·why, 합 v21_total 순. 편집장이 칸마다 까닭을 붙여 최종 점수·질문 유형을 정한다(RUN-weekly 깊이 주제 고르기)'
     pool['missing'] = [k for k, v in pool.items() if isinstance(v, dict) and 'missing' in v]
     out = arg(A, '--out') or P('core', 'seokonomy', 'week', f'{sat}-pool.json')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(pool, f, ensure_ascii=False, indent=1)
+    if shadow is not None:
+        try:   # 공식 폴더(week/) 밖 — week_pack은 week/<토>-pool.json만 읽는다
+            sp = arg(A, '--shadow') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(out))), 'shadow', f'{sat}-depth.json')
+            os.makedirs(os.path.dirname(sp), exist_ok=True)
+            with open(sp, 'w', encoding='utf-8') as f:
+                json.dump(shadow, f, ensure_ascii=False, indent=1)
+        except OSError as e:
+            print(f'깊이 주제 비교 기록 못 씀(공식 묶음은 그대로): {type(e).__name__}', file=sys.stderr)
     priv = arg(A, '--private') or (os.path.join(ledger, 'seokonomy', 'pool', f'{sat}.json') if ledger else '')
     if priv and 'missing' not in unseen:
         os.makedirs(os.path.dirname(priv), exist_ok=True)

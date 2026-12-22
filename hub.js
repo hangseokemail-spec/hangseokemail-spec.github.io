@@ -1257,10 +1257,11 @@
   // 휴대폰 세로 목록은 원래 내려 읽으니 건드리지 않는다. 요약 길이가 매일 달라도 열 때마다 다시 잰다.
   const LIST_MODE = window.matchMedia ? matchMedia('(max-width:600px) and (orientation:portrait)') : { matches: false };
   const FIT_PAD = 10;
-  function fitsScreen() {
+  function fitsScreen(withFold) { // withFold: 접힌 목록 줄까지 한 화면에 드는가
     const main = $('#main'), grid = $('#grid'), bar = $('.tabsbar'), nav = $('.gnav');
     if (!main || !grid || !bar || !nav) return true;
-    const need = grid.getBoundingClientRect().bottom - main.getBoundingClientRect().top; // 스크롤과 상관없는 탭 막대 아래 높이
+    const fold = $('#fold'), end = withFold && fold && !fold.hidden ? fold : grid;
+    const need = end.getBoundingClientRect().bottom - main.getBoundingClientRect().top; // 스크롤과 상관없는 탭 막대 아래 높이
     const room = innerHeight - nav.getBoundingClientRect().height - bar.getBoundingClientRect().height - FIT_PAD;
     return need <= room;
   }
@@ -1291,17 +1292,17 @@
       board.classList.remove('tight');
     }
     sizeCards(cards);
-    if (!board || !cards.length || LIST_MODE.matches || fitsScreen()) return;
+    if (!board || !cards.length || LIST_MODE.matches || fitsScreen(true)) return;
     board.classList.add('tight');
     sizeCards(cards);
-    if (!fitsScreen()) { board.classList.remove('tight'); sizeCards(cards); }
+    if (!fitsScreen()) { board.classList.remove('tight'); sizeCards(cards); } // 접힌 줄이 조금 넘쳐도 카드가 다 들면 좁힌 채로 둔다
   }
   let eqTimer = 0;
   const equalizeSoon = () => { clearTimeout(eqTimer); eqTimer = setTimeout(equalize, 120); };
 
   /* ---------- 자주 쓴 순서 · 탭 안 갈래 · 접기 (2026-12-03 선생님 "최근에 많이 이용한 순으로 한 줄, 나머지는 접어두자 … 탭 안에 탭") ---------- */
   // 카드를 누른 시각을 기기에만 적는다(서버로 안 보냄). 순서는 월요일(KST)마다 한 번, 지난 7일 연 횟수로 정하고 주중엔 바꾸지 않는다.
-  // 새로 올라온 앱(projects.json added 날짜부터 7일)은 맨 앞. 탭 설정 subs(갈래)가 있는 탭만: 갈래 칩 + '전체'일 때 한 줄 넘는 카드는 접힌 목록으로.
+  // 새로 올라온 앱(projects.json added 날짜부터 7일)은 맨 앞. 갈래(탭 설정 subs, 또는 split:"shelf"의 정보지·도구)가 있는 탭만: 갈래 칩 + '전체'일 때 한 줄 넘는 카드는 접힌 목록으로.
   const USESTORE = 'seoks-hub-use-v1';
   function useLoad() { try { return JSON.parse(localStorage.getItem(USESTORE)) || {}; } catch (err) { return {}; } }
   function useSave(u) { try { localStorage.setItem(USESTORE, JSON.stringify(u)); } catch (err) { /* 저장 못 해도 그만 */ } }
@@ -1348,7 +1349,7 @@
   const sidsOf = (cards) => [...new Set(cards.map((c) => c.dataset.sid))];
   function defaultOrder(t, cards) {
     const ord = t && t.order;
-    if (t && Array.isArray(t.subs) && t.subs.length) return rankCards(cards, ord);
+    if (t && (t.rank || (Array.isArray(t.subs) && t.subs.length))) return rankCards(cards, ord);
     if (Array.isArray(ord)) { const ix = (c) => { const i = ord.indexOf(c.dataset.sid); return i < 0 ? 99 : i; }; return cards.map((c, i) => ({ c, i })).sort((x, y) => ix(x.c) - ix(y.c) || x.i - y.i).map((x) => x.c); }
     return cards.slice();
   }
@@ -1447,47 +1448,101 @@
     return Math.max(2, Math.floor((w + CW_GAP2) / (CW_MIN2 + CW_GAP2)));
   }
   state.sub = {}; state.open = {};
+  /* ---------- 정보지 · 도구 (2026-12-22 석스님 "가판대를 정보지와 활용할 수 있는 도구로 나눠서 볼 수 있게") ---------- */
+  // 프로그램의 shelf 값(read 정보지 · tool 도구 · play 놀이)이 원본. 안 적힌 새 카드도 사라지지 않게 일정이 있으면 정보지, 없으면 도구로 본다.
+  // 탭 설정 split:"shelf"인 탭('전체' 포함)만 스위치를 띄운다. 마지막에 고른 쪽은 이 기기에만 적는다.
+  const SHELFSTORE = 'seoks-hub-shelf-v1';
+  const SHELVES = [
+    { id: 'read', name: '정보지', hint: '읽는 것', icon: '<path d="M4 5.5h12.5v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M16.5 9H20v8.5a2 2 0 0 1-2 2"/><path d="M7 9h6.5M7 12.5h6.5M7 16h4"/>' },
+    { id: 'tool', name: '도구', hint: '써 보는 것', icon: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/>' },
+    { id: 'play', name: '놀이', hint: '노는 것', icon: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/>' },
+  ];
+  const shelfOf = (sid) => { const p = projOf(sid); return SHELVES.some((g) => g.id === p.shelf) ? p.shelf : p.tab === 'play' ? 'play' : p.schedule ? 'read' : 'tool'; };
+  const shelfLoad = () => { try { return JSON.parse(localStorage.getItem(SHELFSTORE)) || {}; } catch (err) { return {}; } };
+  const isShelf = (t) => !!t && t.split === 'shelf';
+  function subsOf(t, cards) {
+    if (!isShelf(t)) return t && Array.isArray(t.subs) ? t.subs : [];
+    const list = SHELVES.map((g) => ({ ...g, ids: sidsOf(cards).filter((sid) => shelfOf(sid) === g.id) })).filter((g) => g.ids.length);
+    return list.length > 1 ? list : [];
+  }
+  const curSub = (t, subs) => {
+    const want = state.sub[t.id] || (isShelf(t) ? shelfLoad()[t.id] || t.start : null);
+    return subs.some((g) => g.id === want) ? want : 'all';
+  };
+  function pickSub(t, id) {
+    state.sub[t.id] = id;
+    if (isShelf(t)) {
+      const o = shelfLoad(); o[t.id] = id;
+      try { localStorage.setItem(SHELFSTORE, JSON.stringify(o)); } catch (err) { /* 저장 못 해도 그만 */ }
+      try { history.replaceState(null, '', '#' + t.id + '/' + id); } catch (err) { /* 무시 */ }
+    }
+  }
+  // 주소 #market/tool 처럼 탭과 갈래를 함께 적을 수 있다. 탭 id를 돌려준다(모르는 탭이면 null).
+  function fromAddress() {
+    let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (err) { h = ''; }
+    const [tab, sub] = h.split('/');
+    const t = state.tabs.find((x) => x.id === tab);
+    if (!t) return null;
+    if (sub && (sub === 'all' || SHELVES.some((g) => g.id === sub))) state.sub[t.id] = sub;
+    return t.id;
+  }
   function paintSubs(t, cards, ord) {
     const box = $('#subs'), fold = $('#fold');
     if (!box || !fold) return;
     box.hidden = true; fold.hidden = true; box.innerHTML = ''; fold.innerHTML = '';
     if (!t) return false;
     const mine = t.id !== 'new' ? myOrder(t.id) : null; // 보는 사람이 정한 순서가 있으면 그 순서(자주 쓴 순서보다 먼저)
-    if (!Array.isArray(t.subs) || !t.subs.length) { // 갈래 없는 탭('전체'·'오늘' 포함)도 6장 넘으면 나머지는 접는다(2026-12-04 선생님 "가판대 전체에서 보여지는 건 6개까지만")
+    const subs = subsOf(t, cards);
+    if (!subs.length) { // 갈래 없는 탭('전체'·'오늘' 포함)도 6장 넘으면 나머지는 접는다(2026-12-04 선생님 "가판대 전체에서 보여지는 건 6개까지만")
       const vis = mine ? applyMine(mine, cards) : cards.slice().sort((a, b) => (+a.style.order || 0) - (+b.style.order || 0));
       return foldRest(t, vis, MAXSHOW);
     }
-    const cur = t.subs.some((g) => g.id === state.sub[t.id]) ? state.sub[t.id] : 'all';
-    box.innerHTML = [{ id: 'all', name: '전체' }, ...t.subs].map((g) => `<button type="button" class="sub" data-sub="${esc(g.id)}" aria-pressed="${g.id === cur}">${esc(g.name)}</button>`).join('');
+    const cur = curSub(t, subs);
+    const shelf = isShelf(t);
+    box.className = shelf ? `subs shelves${subs.length > 2 ? ' three' : ''}` : 'subs';
+    const btn = (g) => `<button type="button" class="sub" data-sub="${esc(g.id)}" aria-pressed="${g.id === cur}">${shelf && g.icon
+      ? `<svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><span class="sn">${esc(g.name)}</span><span class="sh">${esc(g.hint)}</span><span class="sc">${g.ids.length}</span><i class="sdot" aria-hidden="true"></i>` : esc(g.name)}</button>`;
+    box.innerHTML = shelf
+      ? `<div class="sw">${subs.map(btn).join('')}</div>${btn({ id: 'all', name: '모두 보기' })}`
+      : [{ id: 'all', name: '전체' }, ...subs].map(btn).join('');
     box.hidden = false;
-    box.querySelectorAll('.sub').forEach((b) => b.addEventListener('click', () => { state.sub[t.id] = b.dataset.sub; showTab(t.id); }));
-    const ranked = mine ? applyMine(mine, cards) : rankCards(cards, ord);
+    box.querySelectorAll('.sub').forEach((b) => b.addEventListener('click', () => { pickSub(t, b.dataset.sub); showTab(t.id); }));
+    const ranked = mine ? applyMine(mine, cards) : defaultOrder(t, cards); // 자주 쓴 순서는 subs가 있거나 rank:true인 탭만
     ranked.forEach((c, i) => { c.style.order = i; });
     if (cur !== 'all') {
-      const ids = (t.subs.find((g) => g.id === cur) || {}).ids || [];
+      const ids = (subs.find((g) => g.id === cur) || {}).ids || [];
       ranked.forEach((c) => { if (!ids.includes(c.dataset.sid)) c.hidden = true; });
+      if (shelf) { paintShelfDots(); return foldRest(t, ranked.filter((c) => !c.hidden), Math.min(rowCap(), MAXSHOW), t.id + '/' + cur); }
       return true;
     }
+    paintShelfDots();
     return foldRest(t, ranked, Math.min(rowCap(), MAXSHOW));
   }
+  // 정보지·도구 단추의 파란 점: 그쪽에 아직 안 본 새 호가 있을 때
+  function paintShelfDots() {
+    document.querySelectorAll('#subs.shelves .sw .sub').forEach((b) => {
+      const on = [...document.querySelectorAll('#grid .card.unread')].some((c) => (state.tab === 'all' || c.dataset.tab === state.tab) && shelfOf(c.dataset.sid) === b.dataset.sub);
+      b.classList.toggle('has-new', on);
+    });
+  }
   const MAXSHOW = 6; // 한 화면에 카드로 보이는 최대 장 수 — 나머지는 접힌 목록(2026-12-04 선생님)
-  function foldRest(t, ranked, cap) {
+  function foldRest(t, ranked, cap, key = t.id) {
     const fold = $('#fold');
     if (ranked.length <= cap) return true;
     const rest = ranked.slice(cap);
-    if (!state.open[t.id]) rest.forEach((c) => { c.hidden = true; });
+    if (!state.open[key]) rest.forEach((c) => { c.hidden = true; });
     const mini = rest.map((c) => {
       const cv = $('.cv', c);
       // 표지 SVG의 id를 바꿔 붙인다(같은 id가 숨은 카드 안에 있으면 그라데이션이 비어 보임)
       const art = cv ? cv.innerHTML.replace(/id="([^"]+)"/g, 'id="$1-mini"').replace(/url\(#([^)]+)\)/g, 'url(#$1-mini)').replace(/href="#([^"]+)"/g, 'href="#$1-mini"') : '';
       return `<a class="mini" href="${esc(c.getAttribute('href'))}" data-sid="${esc(c.dataset.sid)}" style="--ac:${esc(c.style.getPropertyValue('--ac'))}"><span class="mcv ${cv ? esc(cv.className) : ''}">${art}</span><span class="mn">${esc(($('.name', c) || {}).textContent || '')}</span></a>`;
     }).join('');
-    fold.innerHTML = state.open[t.id]
+    fold.innerHTML = state.open[key]
       ? `<button type="button" class="foldbtn" id="foldbtn">접기 ▴</button>`
       : `<span class="fl">나머지 ${rest.length}개</span><div class="minis">${mini}</div><button type="button" class="foldbtn" id="foldbtn">모두 펼치기 ▾</button>`;
     fold.hidden = false;
     fold.querySelectorAll('.mini').forEach((m) => m.addEventListener('click', () => { recordUse(m.dataset.sid); markSeen([m.dataset.sid]); }));
-    $('#foldbtn').addEventListener('click', () => { state.open[t.id] = !state.open[t.id]; showTab(t.id); });
+    $('#foldbtn').addEventListener('click', () => { state.open[key] = !state.open[key]; showTab(t.id); });
     return true;
   }
 
@@ -1501,7 +1556,7 @@
     const tabs = (cfg.tabs || []).filter((t) => ps.some((p) => p.tab === t.id));
     if (SCOPE) return tabs.filter((t) => t.id === SCOPE);
     if (ps.some((p) => tabOf(p) === 'etc')) tabs.push({ id: 'etc', name: '그 밖의 것', note: '' });
-    return [{ id: 'new', name: '오늘' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '' }]; // 설정 탭(브라우저 Claude 요약)은 2026-12-02 없앰
+    return [{ id: 'new', name: '오늘' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '', split: 'shelf' }]; // 설정 탭(브라우저 Claude 요약)은 2026-12-02 없앰
   }
 
   function layout(cfg) {
@@ -1529,6 +1584,7 @@
       $('.tn', b).textContent = t === 'new' && n ? n : '';
       b.classList.toggle('has-new', t !== 'new' && n > 0);
     });
+    paintShelfDots();
     paintTabNote();
   }
 
@@ -1550,7 +1606,8 @@
     } else {
       const t = (state.tabs || []).find((x) => x.id === state.tab) || {};
       const can = state.tab !== 'new' && sidsOf([...document.querySelectorAll('#grid .card')].filter((c) => c.dataset.absent !== '1' && (state.tab === 'all' || c.dataset.tab === state.tab))).length > 1;
-      el.innerHTML = esc(t.note || '') + (can ? '<button class="textbtn ordbtn" id="ordstart" type="button">순서 바꾸기 ›</button>' : '');
+      const cur = isShelf(t) ? curSub(t, subsOf(t, [...document.querySelectorAll('#grid .card')].filter((c) => state.tab === 'all' || c.dataset.tab === state.tab))) : '';
+      el.innerHTML = esc((t.notes || {})[cur] || t.note || '') + (can ? '<button class="textbtn ordbtn" id="ordstart" type="button">순서 바꾸기 ›</button>' : '');
       const b = $('#ordstart'); if (b) b.addEventListener('click', startEdit);
     }
     el.hidden = !el.textContent.trim();
@@ -1663,8 +1720,7 @@
       }
       if (q) history.replaceState(null, '', location.pathname + location.hash);
     } catch (err) { /* 무시 */ }
-    const fromHash = decodeURIComponent(location.hash.slice(1));
-    const asked = state.tabs.some((t) => t.id === fromHash) ? fromHash : null;
+    const asked = fromAddress();
     let saved = null; try { saved = localStorage.getItem(TABSTORE); } catch (err) { saved = null; }
     let comeback = null;
     try { const r = document.referrer ? new URL(document.referrer) : null; if (r && r.origin === location.origin && !/^\/(index\.html)?$/.test(r.pathname)) comeback = sessionStorage.getItem(TABSTORE); } catch (err) { comeback = null; }
@@ -1682,7 +1738,7 @@
     } catch (err) { back = null; }
     if (back && !state.tabs.some((t) => t.id === back)) back = null;
     showTab(asked || back || (state.unread ? 'new' : fallback));
-    window.addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (state.tabs.some((t) => t.id === h)) showTab(h); });
+    window.addEventListener('hashchange', () => { const h = fromAddress(); if (h) showTab(h); });
     setInterval(() => { if (!document.hidden) refresh(); }, REFRESH);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - state.last > 5 * 60e3) refresh(); });
     window.addEventListener('pageshow', (e) => { if (e.persisted) paintRead(); }); // 뒤로 가기로 돌아왔을 때

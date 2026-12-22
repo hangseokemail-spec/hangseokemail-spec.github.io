@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="펀더멘털 저울 표지: 실적과 주가를 견주는 저울">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#dde3ea"/></linearGradient></defs>
+<rect width="300" height="400" fill="url(#g)"/>
+<g stroke="#16181d" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M150 62v202" stroke-width="7"/><path d="M106 268h88" stroke-width="9"/>
+<path d="M62 100L238 76" stroke-width="7"/>
+<path d="M62 100L30 196M62 100L94 196M238 76L206 172M238 76L270 172" stroke-width="2.4"/>
+</g>
+<circle cx="150" cy="88" r="11" fill="#16181d"/><circle cx="150" cy="88" r="4.5" fill="#f4f6f8"/>
+<g fill="#c4261d"><rect x="37" y="172" width="11" height="22" rx="2"/><rect x="51" y="160" width="11" height="34" rx="2"/><rect x="65" y="146" width="11" height="48" rx="2"/><rect x="79" y="130" width="11" height="64" rx="2"/></g>
+<circle cx="238" cy="150" r="20" fill="#2b5fb8"/><path d="M238 138v24M244 143c-2-3-12-4-12 2s12 4 12 10-10 6-13 2" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M22 196h80c-4 20-20 28-40 28s-36-8-40-28z" fill="#16181d"/><path d="M198 172h80c-4 20-20 28-40 28s-36-8-40-28z" fill="#16181d"/>
+<text x="62" y="248" text-anchor="middle" font-family="Pretendard,'Noto Sans KR',sans-serif" font-weight="700" font-size="17" fill="#16181d">실적</text>
+<text x="238" y="224" text-anchor="middle" font-family="Pretendard,'Noto Sans KR',sans-serif" font-weight="700" font-size="17" fill="#16181d">주가</text>
+<text x="150" y="322" text-anchor="middle" font-family="'Noto Serif KR',serif" font-weight="900" font-size="38" fill="#16181d">펀더멘털</text>
+<text x="150" y="368" text-anchor="middle" font-family="'Noto Serif KR',serif" font-weight="900" font-size="38" fill="#16181d">저울</text>
+</svg>

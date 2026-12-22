@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""비중 후보들의 겨루기: 날마다 쌓인 점수(log/)로 후보마다 "내 비중대로 줄을 세웠다면"을 다시 만들어 채점한다.
+
+    python3 core/pb/evo/arena.py [--out pb/evo.json]
+
+채점 규칙 pb.evo/1은 채점할 수 있는 날이 하루도 없을 때(2026-12-22) 적었다. 고치면 이름을 올린다.
+- 후보의 힘은 순서뿐이므로 순서만 잰다. 그날 "사세요" 회사를 후보의 비중으로 줄 세워 위 10곳을 다음 거래일 종가에 똑같이 나눠 산다.
+  견주는 값은 그날 "사세요" 전부를 산 것과의 차이다. 아무렇게나 줄을 세우면 이 차이의 기댓값이 0이다. "사세요"가 20곳보다 적은 날은 고를 것이 없어 뺀다.
+- 재는 것: 20·60·252거래일 수익(배당 포함), 60거래일 안에 종가로 20% 넘게 빠진 회사의 비율. 판정에는 60거래일 것만 쓴다.
+- 후보는 태어난 날과 그 뒤의 기록으로만 채점하고, 챔피언과 견줄 때는 둘 다 살아 있던 날만 쓴다.
+- 시세가 끊긴 회사는 빼지 않고 마지막 종가로 끝낸다. 살 값이 없는 회사만 빼고 그 수를 적는다.
+- 챔피언을 바꿀 만한가: 겹치지 않는 60거래일 묶음 12개 이상, 잔잔한 날과 긴장한 날이 저마다 20일 이상일 때만 판정한다.
+  묶음을 다시 뽑은 95% 구간(후보 여럿 가운데 가장 좋은 것을 고르는 우연까지 보정)에서
+  ① 60일 수익 차이의 아래 끝이 0보다 크거나 ② 급락 비율 차이의 위 끝이 0보다 작고 수익 차이의 아래 끝이 -0.5%p보다 높으면 "바꿀 만함"이라고 적는다.
+  이 프로그램은 적기만 하고 스스로 바꾸지 않는다.
+- 견줌용 셋(늘 반반, 펀더멘털만, 차트만)은 함께 채점하지만 챔피언이 되지 않는다.
+"""
+import argparse
+import glob
+import json
+import os
+import random
+import statistics
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, os.path.dirname(HERE))
+import blend  # noqa: E402
+
+RULES = 'pb.evo/1'
+SPANS, JUDGE, TOP, LEAST = (20, 60, 252), 60, 10, 20
+BLOCKS, EACH, CRASH, SLACK = 12, 20, -.2, -.005
+CONTROLS = [{'id': 'c-half', 'name': '늘 반반', 'q': .5}, {'id': 'c-value', 'name': '펀더멘털만', 'q': 1.0}, {'id': 'c-chart', 'name': '차트만', 'q': 0.0}]
+
+
+def read_log(folder):
+    out = []
+    for p in sorted(glob.glob(os.path.join(folder, '*.jsonl'))):
+        with open(p, encoding='utf-8') as f:
+            out += [json.loads(x) for x in f if x.strip()]
+    return sorted(out, key=lambda d: d['date'])
+
+
+def order(gene, day):
+    """그날 "사세요" 회사를 이 후보의 비중으로 세운 차례. 매크로 점수는 모든 회사가 같아 차례를 바꾸지 않는다."""
+    q = gene['q'] if 'q' in gene else (lambda w: w['f'] / (w['f'] + w['t']))(blend.weights(gene, day))
+    at = {c: i for i, c in enumerate(day['cols'])}
+    rows = [(r[at['t']], r[at['f']], r[at['c']]) for r in day['rows'] if r[at['a']] == 'buy']
+    return q, [t for t, _, _ in sorted(rows, key=lambda r: (-(q * r[1] + (1 - q) * r[2]), -r[1], r[0]))]
+
+
+def outcome(bars, cal, i, span):
+    """i번째 거래일 다음 날 종가에 사서 span거래일 뒤까지 → (수익, 가장 깊이 빠진 폭). 살 값이 없으면 None"""
+    a = bars.get(cal[i + 1])
+    if not a:
+        return None
+    path = [bars[d] / a - 1 for d in cal[i + 1:i + 2 + span] if bars.get(d)]
+    return path[-1], min(path)
+
+
+def daily(genes, log, prices, cal):
+    """→ ({후보: {날짜: {r20, r60, r252, crash}}}, 살 값이 없던 회사 수). 값은 위 10곳에서 "사세요" 전부를 뺀 차이"""
+    at, out, lost, cache = {d: i for i, d in enumerate(cal)}, {g['id']: {} for g in genes}, 0, {}
+    for day in log:
+        i = at.get(day['date'])
+        ready = [h for h in SPANS if i is not None and i + 1 + h < len(cal)]
+        if not ready:
+            continue
+        got = {}
+        for t in order(CONTROLS[0], day)[1]:
+            if t not in cache:
+                cache[t] = prices(t) or {}
+            v = {h: outcome(cache[t], cal, i, h) for h in ready}
+            if v[ready[0]] is None:
+                lost += 1
+            else:
+                got[t] = v
+        if len(got) < LEAST:
+            continue
+        for g in genes:
+            if day['date'] < g.get('born', ''):
+                continue
+            top = [t for t in order(g, day)[1] if t in got][:TOP]
+            edge = lambda f: statistics.fmean(f(got[t]) for t in top) - statistics.fmean(f(v) for v in got.values())  # noqa: E731
+            s = {f'r{h}': edge(lambda v: v[h][0]) for h in ready}
+            if JUDGE in ready:
+                s['crash'] = edge(lambda v: v[JUDGE][1] <= CRASH)
+            out[g['id']][day['date']] = s
+    return out, lost
+
+
+def compare(score, ids, champ, cal, stress, seed=7, draws=4000):
+    """챔피언과의 차이 → {후보: {days, blocks, r60, crash, ready, better}}. 구간은 묶음 재추출, 여러 후보를 함께 본 최대 통계량"""
+    at, out, rnd = {d: i for i, d in enumerate(cal)}, {}, random.Random(seed)
+    for g in ids:
+        days = sorted(d for d in score[g] if 'r60' in score[g][d] and 'r60' in score[champ].get(d, {}))
+        block = {}
+        for d in days:
+            block.setdefault((at[d] - at[days[0]]) // JUDGE, []).append(d)
+        diff = {k: {b: statistics.fmean(score[g][d][k] - score[champ][d][k] for d in v) for b, v in block.items()} for k in ('r60', 'crash')}
+        calm, tense = sum(stress[d] < .35 for d in days), sum(stress[d] >= .65 for d in days)
+        out[g] = {'days': len(days), 'blocks': len(block), 'ready': len(block) >= BLOCKS and min(calm, tense) >= EACH, '_': diff,
+                  **{k: statistics.fmean(v.values()) if v else None for k, v in diff.items()}, 'better': None}
+    ready = [g for g in ids if out[g]['ready']]
+    for k in ('r60', 'crash'):
+        if not ready:
+            break
+        se, sims = {}, {g: [] for g in ready}
+        for _ in range(draws):
+            pick = [rnd.random() for _ in range(max(out[g]['blocks'] for g in ready))]      # 후보끼리 같은 묶음을 뽑아야 닮은 정도가 살아 있다
+            for g in ready:
+                v = [out[g]['_'][k][b] for b in sorted(out[g]['_'][k])]
+                sims[g].append(statistics.fmean(v[int(p * len(v))] for p in pick[:len(v)]) - out[g][k])
+        for g in ready:
+            se[g] = statistics.pstdev(sims[g]) or 1e-12
+        top = sorted(max(abs(sims[g][n]) / se[g] for g in ready) for n in range(draws))[int(.95 * draws)]
+        for g in ready:
+            out[g][k + '_ci'] = [out[g][k] - top * se[g], out[g][k] + top * se[g]]
+    for g in ready:
+        r, c = out[g]['r60_ci'], out[g]['crash_ci']
+        out[g]['better'] = r[0] > 0 or (c[1] < 0 and r[0] > SLACK)
+    for v in out.values():
+        v.pop('_')
+    return out
+
+
+def run(pool, log, prices, cal):
+    genes, champ, last = pool['genes'], pool['champion'], log[-1]
+    everyone = genes + [{**c, 'born': min(g['born'] for g in genes)} for c in CONTROLS]
+    score, lost = daily(everyone, log, prices, cal)
+    versus = compare(score, [g['id'] for g in everyone if g['id'] != champ], champ, cal, {d['date']: d['stress'] for d in log})
+    lead = order(next(g for g in genes if g['id'] == champ), last)[1][:TOP]
+    rows = []
+    for g in everyone:
+        q, names = order(g, last)
+        s = score[g['id']]
+        mean = {k: round(statistics.fmean(v), 4) for k in ('r20', 'r60', 'r252', 'crash') if (v := [x[k] for x in s.values() if k in x])}
+        rows.append({'id': g['id'], **({'name': g['name'], 'control': True} if 'q' in g else {'split': g['split'], 'target': g['target'], 'born': g['born']}),
+                     'share': round(q, 4), 'top': names[:3], 'same': len(set(names[:TOP]) & set(lead)), 'days': len(s), **mean,
+                     **({'versus': {k: [round(x, 4) for x in v] if isinstance(v, list) else round(v, 4) if isinstance(v, float) else v for k, v in versus[g['id']].items()}} if g['id'] != champ else {})})
+    rows.sort(key=lambda r: (bool(r.get('control')), -r.get('r60', r.get('r20', 0)), r['id'] != champ))
+    born = [d['date'] for d in log if d['date'] >= min(g['born'] for g in genes)]
+    done = {h: sum(1 for d in born if d in cal and cal.index(d) + 1 + h < len(cal)) for h in SPANS}
+    return {'schema': RULES, 'asof': last['date'], 'champion': champ, 'since': pool['champion_since'], 'generation': pool['generation'],
+            'logged': len(born), 'graded': done, 'lost': lost, 'rows': rows}
+
+
+def pool_prices(since):
+    """공동 시세 풀의 배당 반영 종가 {날짜: 값}. 새로 받아 오지 않는다."""
+    sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+    import prices
+    return lambda t: {r['date']: float(r['adjclose']) for r in prices.get_daily([t], since=since, app='pb', allow_fetch=False).get(t) or [] if r['adjclose']}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--out', default=os.path.join(HUB, 'pb', 'evo.json'))
+    ap.add_argument('--log', default=os.path.join(HERE, 'log'))
+    o = ap.parse_args()
+    with open(os.path.join(HERE, 'genes.json'), encoding='utf-8') as f:
+        pool = json.load(f)
+    log = read_log(o.log)
+    if not log:
+        sys.exit('쌓인 기록이 없습니다')
+    prices = pool_prices(log[0]['date'])
+    cal = sorted(prices('SPY'))
+    if not cal:
+        sys.exit('SPY 시세가 없어 거래일을 셀 수 없습니다')
+    out = run(pool, log, prices, cal)
+    with open(o.out + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(o.out + '.tmp', o.out)
+    print(out['asof'], f'기록 {out["logged"]}일, 채점', out['graded'], '앞선 후보', out['rows'][0]['id'], '바꿀 만함', [r['id'] for r in out['rows'] if r.get('versus', {}).get('better') and not r.get('control')])
+
+
+if __name__ == '__main__':
+    main()

@@ -122,6 +122,11 @@ def tail(text, n=4):
     return '\n'.join([l for l in text.splitlines() if l.strip() and not any(w in l.lower() for w in ('token', 'key', 'http', '@', 'account'))][-n:])[-300:]
 
 
+def effort(model):
+    """아스트라는 추론 강도 high로. 사용자 설정을 읽지 않고(--ignore-user-config) 불러 none으로 돌던 것(12/22 PC 실측: high가 받아들여짐, 83초 → 112초)."""
+    return ['-c', 'model_reasoning_effort="high"'] if 'astra' in (model or '') else []
+
+
 def gpt(run, req, timeout):
     """run.py run_gpt와 같은 모델 차례(직접 지정 → 난이도 자동 → Codex 기본), 지시문만 표준 입력으로."""
     import cli
@@ -145,7 +150,7 @@ def gpt(run, req, timeout):
             left = end - time.time()
             if left < 30:
                 return {'error': ' / '.join(notes) + ' / 남은 시간 없음'}
-            rc, o, e = call([exe, 'exec', *cli.CODEX_SAFE, *(['-m', m] if m else []), '--output-last-message', last, '-'], work, cli_env(run), left, prompt)
+            rc, o, e = call([exe, 'exec', *cli.CODEX_SAFE, *(['-m', m] if m else []), *effort(m), '--output-last-message', last, '-'], work, cli_env(run), left, prompt)
             txt = open(last, encoding='utf-8', errors='replace').read().strip() if os.path.exists(last) else ''
             if rc == 0 and not txt:
                 txt = o.strip()

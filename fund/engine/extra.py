@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""공동 풀에 없는 지수 구성 회사(S&P500·나스닥100·시총 50위)를 SEC에서 모아 fund/extra/<티커>.json에 둔다.
+  extra.py update [--max 80]    서버에서 날마다. 새 분기가 나올 때가 된 회사만 SEC에서 다시 받고, 시세는 공동 시세 풀에서 읽는다
+  extra.py seed <facts 폴더>    받아 둔 원자료로 처음 채우기
+회사가 공동 풀(US_STOCK.json)에 들어오면 pool.extra()가 저절로 풀 것을 쓴다. 분기 보고서를 SEC에 내지 않는 외국 회사는 넣지 못한다."""
+import datetime as dt, json, os, sys, time
+import basis, collect, panel, pool, sec
+D = dt.date.fromisoformat
+COLS = ['end', 'filed', 'filed_src', 'gap', 'rev', 'oi', 'ni', 'gp', 'cfo', 'capex', 'eq', 'ta', 'bb', 'div', 'sh']
+KEEP, MONTHS, DUE, AGAIN = 52, 150, 75, 3
+NO = {'ARM', 'ASML', 'AZN', 'CCEP', 'HSBC', 'NVS', 'PDD', 'RY', 'SHEL', 'SKHY', 'TSM', 'NBIS'}   # 20-F·6-K로 내는 외국 회사
+
+
+def want():
+    s = pool.sets() or {}; return sorted({t for k in ('ndx100', 'sp500', 'top50') for t in s.get(k, [])} - set(pool.fund()['t']) - NO)
+
+def months(W):
+    """[(날짜, 종가)] → 달마다 마지막 것 + 가장 최근 것"""
+    o = [x for i, x in enumerate(W) if i == len(W) - 1 or x[0][:7] != W[i + 1][0][:7]][-MONTHS:]; return [x[0] for x in o], [round(x[1], 4) for x in o]
+
+def pack(j, old=None):
+    """원자료 하나 → 저장할 모양. 분기가 하나도 없으면 None"""
+    t = j['t']; sec.raw = lambda _: j; sec.px.cache_clear(); R = sec.base(t); p = sec.px(t)
+    if not R or not p: return None
+    today = j['at'][:10]; last = max(D(today) - dt.timedelta(days=1), D(p['d'][-1]) - dt.timedelta(days=4))   # 이번 주 값은 받은 날 전날 종가로 본다
+    d, c = months([(min(a, last.isoformat()), b) for a, b in zip(p['d'], p['c'])]); b = basis.snap(j['facts'], today)
+    if len(R) < 5 or R[-1]['end'] < (D(today) - dt.timedelta(days=400)).isoformat(): return None
+    return dict(t=t, cik=j['cik'], sic=j.get('sic'), at=today, cols=COLS, rows=[[r.get(k) for k in COLS] for r in R[-KEEP:]], b=b and dict(b, at=today), px=dict(d=d, c=c, sh=[list(x) for x in p['sh']][-KEEP:]))
+
+def write(x):
+    os.makedirs(pool.EXTRA, exist_ok=True); json.dump(x, open(f"{pool.EXTRA}/{x['t']}.json", 'w'), separators=(',', ':'))
+
+def index(T):
+    o = {}
+    for t in T:
+        p = f'{pool.EXTRA}/{t}.json'
+        if os.path.exists(p): j = json.load(open(p)); o[t] = dict(sic=j['sic'], at=j['at'], end=j['rows'][-1][0])
+    json.dump(dict(updated=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), t=o), open(pool.EXTRA + '/_index.json', 'w'), separators=(',', ':')); return o
+
+def seed(d):
+    n = 0
+    for t in want():
+        p = f'{d}/{t}.json.gz'
+        if not os.path.exists(p): continue
+        j = sec.clean(panel.load(p))
+        x = pack(j)
+        if x: write(x); n += 1
+        else: print('비어 있음', t)
+    print(n, '곳 채움', len(index(want())))
+
+def prices(T):
+    """공동 시세 풀에서 일봉을 읽어 달마다 종가를 다시 만든다. 분할이 나도 통째로 새로 만들므로 어긋나지 않는다."""
+    sys.path.insert(0, pool.HUB + '/core/data'); import prices as P
+    return P.get_daily(T, since=(dt.date.today() - dt.timedelta(days=int(MONTHS * 30.5))).isoformat(), app='fund', allow_fetch=False)
+
+def update(limit):
+    have = {t: json.load(open(f'{pool.EXTRA}/{t}.json')) for t in want() if os.path.exists(f'{pool.EXTRA}/{t}.json')}; today = dt.date.today(); T = want(); err = []; got = 0
+    due = [t for t in T if t not in have or (today - D(have[t]['rows'][-1][0])).days >= DUE and (today - D(have[t].get('tried') or have[t]['at'])).days >= AGAIN]
+    due.sort(key=lambda t: have[t].get('tried') or have[t]['at'] if t in have else '0')
+    if due:
+        try: ciks = {v['ticker'].upper(): v['cik_str'] for v in collect.get('https://www.sec.gov/files/company_tickers.json').values()}
+        except Exception as e: ciks = {}; err.append(f'회사 번호표: {e}'[:120])
+        for t in due[:limit]:
+            cik = (have.get(t) or {}).get('cik') or ciks.get(t)
+            if not cik: err.append(f'{t}: CIK 없음'); continue
+            try:
+                f, name = collect.facts(cik); s = collect.get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json') or {}
+                x = pack(sec.clean(dict(t=t, cik=cik, name=name, sic=s.get('sic'), at=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), facts=f, px=collect.yahoo(t)))) if f else None
+                if x and (t not in have or x['rows'][-1][0] >= have[t]['rows'][-1][0]): have[t] = x; got += 1
+                elif t in have: have[t]['tried'] = today.isoformat()
+                else: err.append(f'{t}: 분기 자료 없음')
+            except Exception as e: err.append(f'{t}: {e}'[:120])
+    try: B = prices(list(have))
+    except Exception as e: B = {}; err.append(f'시세 풀: {e}'[:120])
+    miss = []
+    for t, x in have.items():
+        b = B.get(t)
+        if b: x['px']['d'], x['px']['c'] = months([(r['date'], r['close']) for r in b if r.get('close')])
+        else: miss.append(t)
+        write(x)
+    index(T); print(f'새로 받은 곳 {got}, 전체 {len(have)}, 아직 {len([t for t in T if t not in have])}, 시세 풀에 없음 {len(miss)} {miss[:8]}, 오류 {len(err)} {err[:5]}')
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'seed': seed(sys.argv[2])
+    else: update(int(sys.argv[3]) if len(sys.argv) > 3 else 80)

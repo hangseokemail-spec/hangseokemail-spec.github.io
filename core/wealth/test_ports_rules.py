@@ -193,6 +193,47 @@ def t_council():
     shutil.rmtree(hub); shutil.rmtree(L)
 
 
+def t_p4_shadow_isolated():
+    """12/22 다2 — P4 v2 비교를 끈 판·켠 판·쓰기 실패·계산 실패에서 공식 상태(seen·요청·안건·스냅)와 출력이 같고, 섞여 든 그림자 키는 옮겨진다."""
+    import contextlib, glob, io, re   # noqa: E401
+    real, keep_loop = PW.earnings_hits_v2, os.environ.get('SEOKS_NO_PUSH')
+    os.environ['SEOKS_NO_PUSH'] = '1'
+
+    def one(v2, block=False, pre=None):
+        hub, L = make(bad_eps=True, bad_trend=True)
+        P_ = lambda *a: os.path.join(L, 'wealth', 'ports', *a)   # noqa: E731
+        os.makedirs(P_(), exist_ok=True)
+        if block:
+            open(P_('shadow'), 'w').close()   # 폴더 자리에 파일 — 쓰기 실패
+        if pre:
+            json.dump(pre, open(P_('seen.json'), 'w'), ensure_ascii=False)
+        day = dt.date.fromisoformat(max(PW.series(hub, 'SPY'))) + dt.timedelta(days=1)
+        PW.earnings_hits_v2, buf = v2, io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+                PW.run(L, hub, dry=False, t=dt.datetime.combine(day, dt.time(7, 20), dt.timezone(dt.timedelta(hours=9))))
+        finally:
+            PW.earnings_hits_v2 = real
+        rd = lambda p: re.sub(r'"(id|req)": ?"[^"]+"', '', open(p, encoding='utf-8').read()) if os.path.isfile(p) else None   # noqa: E731
+        off = [rd(P_('seen.json')), rd(P_('est_snap.json')), [rd(p) for p in sorted(glob.glob(P_('req', '*')))],
+               [rd(p) for p in sorted(glob.glob(P_('council', '*', '*')))], buf.getvalue()]
+        got = off, rd(P_('shadow', 'p4_v2.jsonl')), json.loads(rd(P_('shadow', 'p4_v2_seen.json')) or '{}')
+        shutil.rmtree(hub), shutil.rmtree(L)
+        return got
+
+    def boom(*a):
+        raise ValueError('일부러')
+    hit = lambda *a: [('BBB', '2026-01-01')]   # noqa: E731
+    base, sh0, _ = one(lambda *a: [])
+    on, sh, sn = one(hit)
+    ok(base[0] and 'v2|' not in on[0], '공식 seen에 그림자 키 없음')
+    ok(sh0 is None and sh and 'BBB' in sh and sn, '비교는 그림자 파일에만')
+    ok(base == on == one(hit, block=True)[0] == one(boom)[0], '끔 = 켬 = 쓰기 실패 = 계산 실패')
+    mix, _, sn = one(lambda *a: [], pre={'v2|공격|BBB|2026-01-01': '2026-01-02'})
+    ok('v2|' not in mix[0] and sn == {'공격|BBB|2026-01-01': '2026-01-02'}, '섞여 든 키는 그림자 파일로 옮김')
+    os.environ.pop('SEOKS_NO_PUSH') if keep_loop is None else None
+
+
 def t_nav_start():
     """12/20 점검 2차: 묵은 시세 날 가짜 낙폭 없음 · 체결일 = trade_day(판단 시각 뒤 첫 미국 종가) · 선행 PER 음수는 PEG 점수 0."""
     S = {'AAA': {'2026-12-10': 10, '2026-12-11': 13, '2026-12-14': 13}, 'BBB': {'2026-12-10': 10, '2026-12-11': 13, '2026-12-14': 13, '2026-12-15': 13}}
@@ -227,7 +268,7 @@ def t_nav_start():
 
 
 if __name__ == '__main__':
-    for f in (t_fill, t_p9_two, t_p4_v2, t_p9_one, t_p9_none, t_guide, t_rebal, t_council, t_nav_start):
+    for f in (t_fill, t_p9_two, t_p4_v2, t_p4_shadow_isolated, t_p9_one, t_p9_none, t_guide, t_rebal, t_council, t_nav_start):
         f()
     print('실패', len(FAIL)) if FAIL else print('시험 모두 통과')
     sys.exit(1 if FAIL else 0)

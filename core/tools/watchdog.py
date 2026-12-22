@@ -9,6 +9,8 @@
   ④ 외부 자리 멈춤(12/15 B 일감 외부자리-통로-멈춤) — 요청이 30분 넘게 기다리는데 마지막 결과가 6시간 넘게 없음.
      공개 agent-tasks(core/agents/tasks/req→out)와 비공개 협의체(--ledger 장부 wealth/council-req→council-out) 둘.
      편지엔 건수·시간만(요청 id·종목·보유 0). 매시 23·53분(30분 안에 알림).
+  ⑤ 정시 칸 안 돔(12/22 알고리즘 일감) — 작업표에 miss_alert: true인 작업의 정시 칸이 늦음 한도(late_ok_min)까지 시작조차 안 했으면
+     서버 실행 기록(state/log)에 status 'missed' 한 줄 + 편지. 작업마다 하루 한 장. 실행기는 이런 칸을 기록 없이 버린다.
 
     python3 core/tools/watchdog.py run  [--state DIR] [--hub DIR] [--ledger DIR] [--now 2026-12-09T10:23+09:00] [--dry]
     python3 core/tools/watchdog.py selftest
@@ -197,6 +199,67 @@ def check_council(ledger, now):
     return check_seat('외부자리-협의체', rq, out, now, done)
 
 
+MISS_BACK_H = 3   # 이만큼 앞의 칸까지 봄(watchdog이 밀려도 놓치지 않게)
+
+
+def _log_rows(state, now):
+    rows = []
+    for d in (now - dt.timedelta(days=1), now):
+        try:
+            with open(os.path.join(state, 'log', f'{d.date().isoformat()}.jsonl'), encoding='utf-8') as f:
+                for line in f:
+                    try:
+                        r = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(r, dict):
+                        rows.append(r)
+        except OSError:
+            pass
+    return rows
+
+
+def check_slots(hub, state, now, dry=False):
+    """miss_alert 작업마다 하나 — 놓친 칸이 있으면 ok False. 새로 본 칸은 state/log에 'missed' 한 줄(같은 칸은 한 번만)."""
+    if not state or not os.path.isdir(os.path.join(state, 'log')):
+        return []
+    try:
+        jobs = [j for j in json.load(open(os.path.join(hub, 'core', 'runner', 'jobs.json'), encoding='utf-8'))['jobs']
+                if j.get('miss_alert') and j.get('cron') and j.get('enabled', True)]
+    except (OSError, ValueError, KeyError):
+        return []
+    sys.path.insert(0, os.path.join(HUB0, 'core', 'tools'))
+    import slot_audit
+    rows = _log_rows(state, now)
+    sts = {}
+    for p in glob.glob(os.path.join(state, 'state-*.json')):   # 지금 도는 중(기록은 끝나야 적힘)·log_skip 작업은 상태의 시작 시각으로
+        try:
+            for n, s in (json.load(open(p, encoding='utf-8')).get('jobs') or {}).items():
+                t = _ts((s or {}).get('last_start'))
+                if t:
+                    sts.setdefault(n, []).append(t)
+        except (OSError, ValueError, AttributeError):
+            continue
+    out = []
+    for j in jobs:
+        n, late = j['name'], dt.timedelta(minutes=j.get('late_ok_min', 90))
+        st = sts.get(n, []) + [t for t in (_ts(r.get('start')) for r in rows if r.get('job') == n and r.get('status') != 'missed') if t]
+        seen = {str(r.get('slot_at')) for r in rows if r.get('job') == n and r.get('status') == 'missed'}
+        # 칸 뒤 한 번이라도 시작했으면(늦었어도) 돈 것 — 뒤 칸이 메움
+        miss = [s for s in slot_audit.slots(j, now - late - dt.timedelta(hours=MISS_BACK_H), now - late - dt.timedelta(minutes=1)) if not any(t >= s for t in st)]
+        new = [s for s in miss if s.isoformat() not in seen]
+        if new and not dry:
+            with open(os.path.join(state, 'log', f'{now.date().isoformat()}.jsonl'), 'a', encoding='utf-8') as f:
+                for s in new:
+                    f.write(json.dumps({'job': n, 'lane': j.get('lane', 'main'), 'why': 'cron', 'slot': f'{s:%H:%M}', 'slot_at': s.isoformat(), 'start': now.isoformat(timespec='seconds'),
+                                        'end': now.isoformat(timespec='seconds'), 'sec': 0, 'status': 'missed', 'pushed': False, 'note': '안 돔 — 정시 칸이 늦음 한도까지 시작 못 함(watchdog)'}, ensure_ascii=False) + '\n')
+        out.append({'kind': f'안돔-{n}', 'ok': not miss,
+                    'why': f'{n} 정시 칸 ' + (', '.join(f'{s:%m-%d %H:%M}' for s in miss) + ' 시작 안 함(기록 없이 사라짐)' if miss else '이상 없음'),
+                    'fix': f'그 시각 core/ops/runner_log.jsonl에서 큰·작은 자리를 쥔 작업 확인 → 아직 쓸모 있으면 core/runner/kick/{n}.txt로 한 번 깨우기. '
+                           '줄(lane)은 자리와 상관없다 — mem_mb가 light_mb(100) 아래여야 작은 자리에서도 돈다'})
+    return out
+
+
 def letter(hub, now, r, dry=False):
     box = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
     os.makedirs(box, exist_ok=True)
@@ -220,6 +283,10 @@ def run(hub=HUB0, state=None, now=None, dry=False, cards_fn=None, ledger=None):
     today = now.date().isoformat()
     res = [check_cards(hub, now), check_digest(now, cards_fn), check_score(hub, now),
            check_agent_tasks(hub, now), check_council(ledger, now)]
+    try:
+        res += check_slots(hub, state, now, dry)
+    except Exception as e:  # noqa: BLE001 — 칸 점검이 깨져도 앞 감시 편지는 나가게
+        res.append({'kind': '안돔', 'ok': None, 'why': f'확인 못 함({type(e).__name__})'})
     sent = []
     for r in res:
         if r['ok'] is False:
@@ -300,6 +367,23 @@ def selftest():
     json.dump({'id': 'q1', 'at': '2026-12-15T00:00+09:00'}, open(os.path.join(hub2, 'core', 'agents', 'tasks', 'req', 'q1.json'), 'w'))
     assert check_agent_tasks(hub2, dt.datetime(2026, 12, 15, 7, 0, tzinfo=KST))['ok'] is None, '아침 창은 셈 안 함'
     assert check_agent_tasks(hub2, dt.datetime(2026, 12, 15, 9, 23, tzinfo=KST))['ok'] is False
+    # 12/22 ⑤ 정시 칸 안 돔 — 12/22 brain-imp 재현: 05:42·05:47이 시작조차 안 함 → 한 줄 + 편지 한 장, 되풀이 없음
+    hub3, st3 = tempfile.mkdtemp(), tempfile.mkdtemp()
+    os.makedirs(os.path.join(hub3, 'core', 'runner')); os.makedirs(os.path.join(st3, 'log'))
+    jb = {'name': 'b', 'cron': ['42 5 * * 2-6', '47 5 * * 2-6'], 'late_ok_min': 13, 'miss_alert': True}
+    json.dump({'jobs': [jb, {'name': 'c', 'cron': ['0 5 * * *']}]}, open(os.path.join(hub3, 'core', 'runner', 'jobs.json'), 'w'))
+    lg = os.path.join(st3, 'log', '2026-12-22.jsonl')
+    t6 = dt.datetime(2026, 12, 22, 6, 23, tzinfo=KST)
+    assert check_slots(hub3, st3, t6.replace(hour=5, minute=53))[0]['ok'] is True, '아직 늦음 한도 안'
+    r = check_slots(hub3, st3, t6)
+    assert len(r) == 1 and r[0]['ok'] is False and '05:42' in r[0]['why'] and '05:47' in r[0]['why'], r
+    assert len(open(lg, encoding='utf-8').readlines()) == 2
+    assert check_slots(hub3, st3, t6 + dt.timedelta(minutes=30))[0]['ok'] is False and len(open(lg, encoding='utf-8').readlines()) == 2, '같은 칸은 한 줄만'
+    open(lg, 'w').write(json.dumps({'job': 'b', 'start': '2026-12-22T05:48:00+09:00', 'status': 'ok'}) + '\n')
+    assert check_slots(hub3, st3, t6)[0]['ok'] is True, '뒤 칸이 메움'
+    os.remove(lg)
+    json.dump({'jobs': {'b': {'last_start': '2026-12-22T05:49:00+09:00'}}}, open(os.path.join(st3, 'state-quick.json'), 'w'))
+    assert check_slots(hub3, st3, t6)[0]['ok'] is True, '도는 중이면 상태로 봄'
     print('watchdog selftest 통과')
 
 
