@@ -32,6 +32,7 @@ PX = os.path.join(HUB, 'stock', 'data', 'px')
 CUR = os.path.join(HUB, 'core', 'criteria', 'current.json')
 STATE = os.path.join(HUB, 'core', 'criteria', 'state.json')
 NOTIFY = os.path.join(HUB, 'core', 'notify', 'out')
+HOLDF = os.path.join(HUB, 'core', 'criteria', 'hold.json')   # 어느 갈래든 '확인 중'이 나가 있으면 여기 한 곳에 — 계좌 표가 이것을 보고 거둠(아스트라 12/22 ③)
 RULES_V = 1
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -575,20 +576,52 @@ def write_json(path, obj):
     os.replace(tmp, path)
 
 
+def hold_path(a):
+    """공개 state.json을 쓰는 정식 회차만 hold.json을 씀(가상 회차는 상태 파일 옆)."""
+    return HOLDF if a.out == STATE else os.path.join(os.path.dirname(os.path.abspath(a.out)), 'hold.json')
+
+
+def read_hold(a):
+    try:
+        x = json.load(open(hold_path(a), encoding='utf-8'))
+        return x if isinstance(x, dict) and x.get('확인 중') else None
+    except (OSError, ValueError):
+        return None
+
+
+def set_hold(a, now, kind, why, day):
+    write_json(hold_path(a), {'확인 중': True, '갈래': kind, '까닭': why, '날': day, 'at': now.astimezone(KST).isoformat(timespec='minutes')})
+
+
+def clear_hold(a):
+    if read_hold(a):
+        write_json(hold_path(a), {'확인 중': False})
+
+
+def sheet_file(nd, now, key):
+    """표 파일 이름 = 시각 + 판정 열쇠(판정일·판 지문). 같은 열쇠의 표가 이미 있으면 None — 상태 저장 전에 멈췄다 다시 돌아도 두 번 안 나감(아스트라·페이블 12/22 ①)."""
+    import glob as G
+    os.makedirs(nd, exist_ok=True)
+    if G.glob(os.path.join(nd, f'*-{key}-기준판-*.md')):
+        return None
+    return os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-{key}-기준판-주문표.md")
+
+
 def early_hold(a, now, why):
     """상태·설정을 못 읽은 날 — 상태 파일은 건드리지 않고 '확인 중' 한 장(같은 까닭은 그날 한 번, 표시는 알림 폴더에)."""
     nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
     if not nd or a.no_notify:
         print('확인 중(알림 없음):', why)
         return
-    os.makedirs(nd, exist_ok=True)
     day = now.astimezone(KST).strftime('%Y%m%d')
-    mark = os.path.join(nd, f'.판정오류-{day}-{hashlib.sha1(why.encode()).hexdigest()[:8]}')
-    if os.path.exists(mark):
+    h0 = read_hold(a)
+    if h0 and h0.get('까닭') == why and h0.get('날') == day:
         return
-    with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-주문표.md"), 'w', encoding='utf-8') as f:
-        f.write(f"[포트 v2] 판정 확인 중 — 아직 사고팔지 마세요\n· {why} — 사람 확인 필요\n확인이 끝나면 주문표를 다시 보냅니다.\n")
-    open(mark, 'w').close()
+    f = sheet_file(nd, now, f"오류{day}-{hashlib.sha1(why.encode()).hexdigest()[:8]}")
+    if f:
+        with open(f, 'w', encoding='utf-8') as fh:
+            fh.write(f"[포트 v2] 판정 확인 중 — 아직 사고팔지 마세요\n· {why} — 사람 확인 필요\n확인이 끝나면 다시 알립니다.\n")
+    set_hold(a, now, 'early', why, day)
 
 
 def error_hold(a, now, exp, prev0, kind, why):
@@ -598,9 +631,11 @@ def error_hold(a, now, exp, prev0, kind, why):
     key = f'{exp}|{kind}'
     if not nd or a.no_notify or prev0.get('판정 오류') == key:
         return
-    os.makedirs(nd, exist_ok=True)
-    with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-주문표.md"), 'w', encoding='utf-8') as f:
-        f.write(V.hold_sheet(str(exp), [why + ' — 사람 확인 필요'], '확인 뒤') + '\n')
+    f = sheet_file(nd, now, f"오류{str(exp).replace('-', '')}-{hashlib.sha1(key.encode()).hexdigest()[:8]}")
+    if f:
+        with open(f, 'w', encoding='utf-8') as fh:
+            fh.write(V.hold_sheet(str(exp), [why + ' — 사람 확인 필요'], '확인 뒤') + '\n')
+    set_hold(a, now, kind, why, str(exp))
     if prev0:   # 지난 state를 읽지 못했으면 덮어쓰지 않음
         prev0['판정 오류'] = key
         write_json(a.out, prev0)
@@ -667,6 +702,8 @@ def main():
         if cur_doc.get('portfolio_v2'):
             import port_v2 as V
             closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
+            if not any(str(d).startswith(str(now.year)) for d in closed):
+                raise ValueError(f'projects.json usMarketClosed에 {now.year}년 휴장일이 없음')
             exp = V.last_confirmed_day(now.astimezone(dt.timezone.utc), closed)
             last = V.px_last(a.px)
     except Exception as e:  # noqa: BLE001
@@ -762,7 +799,8 @@ def main():
         except Exception:
             prev = None
     changed = prev is None or prev.get('sig') != s['sig'] or prev.get('asof') != s['asof'] and bool(s['주문'])
-    fixed = bool((prev or {}).get('판정 오류'))   # 앞 회차가 판정 오류로 '확인 중'을 보냈다 풀림 → 풀렸다는 한 줄
+    h_prev = read_hold(a)
+    fixed = bool((prev or {}).get('판정 오류') or (h_prev and h_prev.get('갈래') != 'judge'))   # 앞 회차가 판정 오류·파일 깨짐으로 '확인 중'을 보냈다 풀림 → 풀렸다는 한 줄
     same_day = prev is not None and prev.get('asof') == s['asof'] and prev.get('sig') == s['sig'] and not fixed
     if same_day:
         s['made'] = prev.get('made', s['made'])   # 같은 날 같은 판이면 파일을 건드리지 않음(커밋 없음)
@@ -839,12 +877,20 @@ def main():
             f.write(f"[포트 v2] {s['asof']} 종가 — 틀릴 조건이 새로 켜짐: {' · '.join(trip_new)}\n주문 아님 — 주간 회의에서 다시 봅니다({V.dd_text(s['v2'])}).\n")
     if fixed and not changed and not a.no_notify and nd:
         os.makedirs(nd, exist_ok=True)
+        snt = s.get('보낸 점검일') or {}
         with open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-오류풀림.md"), 'w', encoding='utf-8') as f:
-            f.write(f"[포트 v2] {s['asof']} 종가 판정 확인 끝 — 오류가 풀렸습니다. 새 주문 없음(주문표는 점검일에만).\n")
+            if snt.get('asof') and snt.get('asof') >= ((prev or {}).get('asof') or '') and snt.get('asof') == s['asof']:
+                f.write(f"[포트 v2] {s['asof']} 종가 판정 확인 끝 — 앞서 보낸 이 점검일 주문표 그대로입니다(다시 보내지 않음). 체결 예정 {s.get('체결일') or ''} 종가.\n")
+            else:
+                f.write(f"[포트 v2] {s['asof']} 종가 판정 확인 끝 — 오류가 풀렸습니다. 새 주문 없음(주문표는 점검일에만).\n")
     if changed and not a.no_notify and nd:
-        os.makedirs(nd, exist_ok=True)
-        f = os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-주문표.md")
-        if hold:
+        key = f"{s['asof'].replace('-', '')}-{s['sig'][:8]}"
+        if s.get('이미 보냄'):   # 같은 판의 '확인 끝' — 앞서 막힌 까닭마다 한 번
+            key += '-끝' + hashlib.sha1(json.dumps((prev or {}).get('확인 중'), ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:6]
+        f = sheet_file(nd, now, key)
+        if f is None:
+            print('같은 판정 열쇠의 표가 이미 있음 — 다시 쓰지 않음')
+        elif hold:
             import port_v2 as V
             hd = dt.date.fromisoformat(hold['날'])
             txt = V.hold_sheet(hold['날'], hold['까닭'], str(trading_days(hd + dt.timedelta(days=1), 0, closed)))
@@ -853,13 +899,19 @@ def main():
                    f"체결 예정 {s.get('체결일') or ''} 종가.")
         else:
             txt = order_sheet(s, prev)
-        open(f, 'w', encoding='utf-8').write(txt + '\n')
-        print('주문표', f)
+        if f:
+            open(f, 'w', encoding='utf-8').write(txt + '\n')
+            print('주문표', f)
     # 표를 먼저 쓰고 상태는 나중(①) — 그 사이 멈추면 다음 회차가 표를 다시 냄(한 장 더 갈 수는 있어도 안 나가지는 않음)
     if s.get('v') == 2 and changed and not can_send:
         print('알림을 보낼 수 없는 회차(--no-notify 등) — 보낼 표가 있어 상태 파일을 건드리지 않음')
         return 0
     write_json(a.out, s)
+    if s.get('v') == 2:
+        if hold:
+            set_hold(a, now, 'judge', hold['까닭'], hold['날'])
+        else:
+            clear_hold(a)
     print('판정', s['asof'], '바뀜' if changed else '그대로', '주문', [(o['asset'], o['act']) for o in s['주문']])
     return 0
 
