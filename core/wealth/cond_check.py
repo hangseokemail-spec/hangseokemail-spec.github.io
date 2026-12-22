@@ -159,10 +159,11 @@ def from_cond(c, target):
         if ty == 'all':
             sub = [from_cond(x, target) for x in c['conds']]
             return None if not sub or None in sub else {'type': 'all', 'of': sub}
-        if str(k) in ('fg', 'a50', 'margin_dd'):
-            return {'type': 'ind', 'series': k, 'op': c.get('op', '>='), 'value': c['value']}
-        if str(k) == 'vix':
-            return {'type': 'close', 'ticker': '^VIX', 'op': c.get('op', '>='), 'value': c['value']}
+        if str(k) in ('fg', 'a50', 'margin_dd', 'vix'):
+            op = c.get('op') or {'price_above': '>=', 'price_below': '<='}[ty]   # 방향이 없거나 다른 종류(이동평균 등)면 못 읽는 것
+            if ty in ('ma_gap', 'from_high', 'eps_cut', 'price_range'):
+                return None
+            return {'type': 'close', 'ticker': '^VIX', 'op': op, 'value': c['value']} if k == 'vix' else {'type': 'ind', 'series': k, 'op': op, 'value': c['value']}
         if ty == 'price_above':
             return {'type': 'close', 'ticker': k, 'op': '>=', 'value': c['value']}
         if ty == 'price_below':
@@ -353,8 +354,25 @@ def by_hand(v, F):
     코드가 직접 정하는 것은 미국 종목·ETF·^VIX의 확정 종가를 정한 가격과 견주는 것(두 원천 같은 답)과 보유 확인, 발표 확인, 발표 기관이 하나뿐인 지표, 대세뿐."""
     ty, k = v.get('type'), str(v.get('ticker') or '')
     if ty == 'close':
-        return F['market'].get(k, 'us') != 'us' or k.startswith('^') and k != '^VIX'
+        return (F.get('market') or {}).get(k, 'us') != 'us' or k.startswith('^') and k != '^VIX'
     return ty not in ('any', 'all', 'held', 'not_held', 'released', 'stance', 'ind') or ty == 'ind' and v.get('series') == 'a50'
+
+
+def hand_why(x, F):
+    """이 장을 협의체가 직접 확인해야 하는 이유(없으면 None) — 조건 하나하나(by_hand)와, 코드가 헷갈릴 수 있는 장의 모양."""
+    items, rel, cond = x.get('verify') if isinstance(x.get('verify'), list) else [], _rel_items(x), x.get('cond') or {}
+    line = from_cond(cond, x.get('target'))
+    if any(by_hand(v, F) for k in (items, rel, [line] if line else []) for v in leaves(k)):
+        return '코드가 두 원천으로 못 가리는 조건'
+    if cond and not line and cond.get('type') != 'manual':
+        return '화면용 선을 못 읽음'
+    if any(v.get('type') == 'all' and any(z.get('type') in NOW_ONLY for z in leaves(v.get('of'))) for v in leaves(rel)):   # 서로 다른 때의 보유가 한 묶음에서 섞일 수 있음(아스트라 22차)
+        return '풀림에서 종가와 보유·지표를 묶음'
+    if isinstance(x.get('say'), dict) and x['say'].get('past'):   # 울린 뒤 '다시 알림'의 말이 지금 값 하나로 바뀔 수 있음(페이블 22차)
+        return '지나친 때의 말이 따로 있음'
+    if any(v.get('until') and str(v['until'])[:10] != str(x.get('until'))[:10] for v in leaves(items)):   # 조건의 기한이 먼저 끝나면 풀리지 않았는데 '풀렸습니다'가 나감(페이블 22차)
+        return '조건의 기한과 장의 기한이 다름'
+    return None
 
 
 def _two(v, x, F, floor):
@@ -373,10 +391,10 @@ def _two(v, x, F, floor):
         miss = [d for d in day if d not in A]
         if miss:
             wait = miss == [s] and (F.get('_now_t') or F['t']) - close_ts(m, dt.date.fromisoformat(s)) <= dt.timedelta(hours=ALT_LATE_H)
-            return {**r, 'ok': None, 'now': f"{r['now']} — {k} {_md(miss[-1])} {ALT_WAIT if wait else ALT_MISS}"}
+            return {**r, 'ok': None, 'now': f"{r['now']} — {k} {_md(miss[-1])} {ALT_WAIT if wait else ALT_MISS}", 'seen': r['ok']}
         q = one(v, x, {**G, 'bars': {**F['bars'], k: [(d, A.get(d, c), sp) for d, c, sp in rows]}}, floor)
         if q['ok'] is not r['ok']:
-            return {**r, 'ok': None, 'now': f"{r['now']} · 둘째 원천 {q['now']} — {ALT_DIFF}"}
+            return {**r, 'ok': None, 'now': f"{r['now']} · 둘째 원천 {q['now']} — {ALT_DIFF}", 'seen': r['ok'] or q['ok']}   # seen = 한 원천으로라도 닿음 — 매매 글은 아니어도 '아직 사고팔지 마세요'는 보냄
     return r
 
 
@@ -552,7 +570,7 @@ def one(v, x, F, floor=None):
             else:
                 ok = True if True in oks else None if None in oks else False
             return {**out((' 또는 ' if ty == 'any' else ' 그리고 ').join(s['text'] for s in sub), ok,
-                          ' / '.join(str(s['now']) for s in sub if s['now'])), 'of': sub}
+                          ' / '.join(str(s['now']) for s in sub if s['now'])), 'of': sub, 'seen': (any if ty == 'any' else all)(s['ok'] or s.get('seen') for s in sub)}
         if ty == 'human':
             return {**out(str(v['text']), None, '코드가 잴 수 없어 사람이 확인'), 'free': True}
         k = str(v.get('ticker') or '')
@@ -889,7 +907,7 @@ def released(x, F, sure=False):
     sure = 협의체가 볼 조건(by_hand)이 든 항목을 빼고 봄 — 장을 닫는 것은 코드가 믿고 잴 수 있는 것으로만(12/23 페이블)."""
     items = _rel_items(x)
     if sure:
-        items = [v for v in items if not any(by_hand(z, F) for z in leaves([v]))]
+        items = [v for v in items if not any(by_hand(z, F) or z.get('type') == 'all' and any(q.get('type') in NOW_ONLY for q in leaves(z.get('of'))) for z in leaves([v]))]
     if not items:
         return None
     if not x.get('release_verify') and items[0].get('type') == 'human':
@@ -924,7 +942,7 @@ def released(x, F, sure=False):
                         return {**r, 'now': f"{d.month}/{d.day}에 이미 닿음 — {r['now']}"}
                     if r['ok'] is None and unk is None:
                         why = [str(z['now']) for z in _unk(r)]
-                        if not all('모자람' in z or '첫 종가를 기다림' in z or z == '조건 모양 틀림' for z in why):
+                        if not all('모자람' in z and px[0].get('type') != 'close' or '첫 종가를 기다림' in z or z == '조건 모양 틀림' for z in why):
                             unk = (d, why)
                 d = prev_session(m, d)
     except ValueError:
@@ -1137,11 +1155,10 @@ def verify(x, F, trs=(), stale_acc=()):
         rows.append({'text': '함께 약속한 조건', 'ok': None, 'now': '코드가 확인할 모양으로 적혀 있지 않음', 'asof': None})
     else:
         rows = [one(v, x, F) for v in items] + rows
-    line = from_cond(x.get('cond'), x.get('target'))   # 화면용 선이 추정인 것도(12/22 페이블)
-    if HAND and (any(by_hand(v, F) for k in (items, _rel_items(x), [line] if line else []) for v in leaves(k)) or not line and (x.get('cond') or {}).get('type') not in (None, 'manual')):
+    if HAND and hand_why(x, F):
         # 이익 추정은 원천이 하나고, 이동평균·고점·비중은 옛 일봉 하나나 여러 종목의 종가에 걸려 있어 틀린 자료 하나로 답이 바뀔 수 있음(12/22~23 아스트라 17~21차)
         # → 이런 장은 코드가 매매 글을 내지 않는다. 나머지가 다 맞으면 협의체에 넘기고, 협의체가 확인해 정한 가격의 새 장·새 판단으로 낸다. 장에 적힌 어떤 표시도 이 줄을 열지 못함
-        rows.append({'text': '협의체가 직접 확인', 'ok': None, 'now': EST_ASK, 'asof': None, 'hand': True})
+        rows.append({'text': '협의체가 직접 확인', 'why': hand_why(x, F), 'ok': None, 'now': EST_ASK, 'asof': None, 'hand': True})
     oks = [r['ok'] for r in rows]
     ok = False if False in oks else True if oks and all(o is True for o in oks) else None
     unk = [r for r in rows if r['ok'] is None]

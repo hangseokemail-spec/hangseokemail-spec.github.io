@@ -224,7 +224,7 @@ def fire_stage(x, m, F):
         two = CC._seen(F, k, rows).get(rows[-1][0])
         m3 = two and measure(x.get('cond'), k, {'px': {k: two}, 'bars': {k: [{'date': d, 'close': c, 'adjclose': c, 'volume': 1} for d, c, _ in rows[:-1]] + [{'date': rows[-1][0], 'close': two, 'adjclose': two, 'volume': 1}]}, 'ind': {}, 'eps': {}})
         side = {stage_of(x, z)[0] == 'past' for z in (m, m2, m3) if stage_of(x, z)[0] != 'watch'}
-        if not m3 or len(side) != 1:
+        if not m3 or len(side) != 1 or 'watch' in (stage_of(x, m2)[0], stage_of(x, m3)[0]):
             return None
     if past:
         return past[0]
@@ -722,8 +722,8 @@ def hold_sig(F, x):
 def closes_met(x, v):
     """종가 약속은 다 맞았는데 다른 자료를 몰라 못 울리는 경우 — 장중 값이 되돌아왔어도 '확인 필요'로 드러낸다."""
     items = x.get('verify') if isinstance(x.get('verify'), list) else []
-    oks = [r['ok'] for i, r in zip(items, v['rows']) if isinstance(i, dict) and i.get('type') in ('close', 'ma', 'from_high', 'roll_high', 'any', 'all')]
-    return bool(items) and all(o is True for o in (oks or [r['ok'] for r in v['rows'][:len(items)]]))
+    oks = [r['ok'] or r.get('seen') for i, r in zip(items, v['rows']) if isinstance(i, dict) and i.get('type') in ('close', 'ma', 'from_high', 'roll_high', 'any', 'all')]
+    return bool(items) and all(o is True for o in (oks or [r['ok'] or r.get('seen') for r in v['rows'][:len(items)]]))
 
 
 def sess_of(x, F):

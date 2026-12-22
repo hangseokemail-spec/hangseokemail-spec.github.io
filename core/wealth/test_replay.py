@@ -1382,12 +1382,20 @@ def two_closes():
         far = {'type': 'ma', 'ticker': 'BBB', 'ma': 50, 'op': '>=', 'pct': 50}
         for name, z in (('약속 이동평균', {'verify': [*X['verify'], {'type': 'ma', 'ticker': 'BBB', 'ma': 50, 'op': '<=', 'pct': -1}]}), ('풀림 이동평균', {'release_verify': [far]}),
                         ('묶음 속 비중', {'verify': [{'type': 'any', 'of': [*X['verify'], {'type': 'weight', 'ticker': 'BBB', 'op': '>=', 'value': 1}]}]}),
-                        ('화면용 선 이동평균', {'cond': {'type': 'ma_gap', 'ma': 50, 'op': '<=', 'value': -1}, 'cond_role': 'screen'}), ('못 읽는 화면용 선', {'cond': {'type': 'eps_cut', 'value': '5%'}, 'cond_role': 'screen'})):
+                        ('화면용 선 이동평균', {'cond': {'type': 'ma_gap', 'ma': 50, 'op': '<=', 'value': -1}, 'cond_role': 'screen'}), ('못 읽는 화면용 선', {'cond': {'type': 'eps_cut', 'value': '5%'}, 'cond_role': 'screen'}),
+                        ('종류 없는 화면용 선', {'cond': {'value': 285}, 'cond_role': 'screen'}), ('방향 없는 지표 선', {'cond': {'type': 'indicator', 'series': 'vix', 'value': 285}, 'cond_role': 'screen'}),
+                        ('지나친 때의 말', {'say': {'past': '이번엔 쉬세요'}}), ('조건만 먼저 끝나는 기한', {'verify': [{**X['verify'][0], 'until': '2026-12-24'}]})):
             y, s, L, tmp = play({**X, 'release_verify': [], **z}, E(m + '08:50', 281, 281), live=281.0)
             ok(y['state'] != '발동' and '줄이자' not in s, f'{name}: 코드가 매매 글을 내지 않음 {y["state"]} {s}')
             ok(y.get('hand_ask') == '2026-12-24' and any('협의체확인' in q for q in os.listdir(os.path.join(tmp, 'H', 'core', 'b', 'inbox'))), f'{name}: 협의체 일감 {y["state"]} {y.get("checks")}')
         y, s, L, tmp = play({**X, 'release_verify': [{'type': 'ma', 'ticker': 'BBB', 'ma': 50, 'op': '<=', 'pct': -1}]}, E(m + '08:50', 281, 281), live=281.0)
         ok(y['state'] == '대기' and y.get('hand_rel') == '2026-12-24' and '줄이자' not in s, f'이동평균 풀림만으로 닫지 않음 {y["state"]}')
+        bag = {'type': 'all', 'of': [{'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 285}, {'type': 'held', 'ticker': 'AAA'}, {'type': 'held', 'ticker': 'BBB'}]}
+        y, s, *_ = play({**X, 'release_verify': [bag]}, E(m + '08:50', 281, 281), live=281.0)
+        ok(y['state'] == '대기' and y.get('hand_rel') and '줄이자' not in s, f'보유와 묶은 풀림은 코드가 닫지 않음 {y["state"]}')
+        for a_, b_, name in ((284.9, 285.1, '둘째만 안 닿음'), (285.1, 284.9, '첫째만 안 닿음')):
+            y, s, *_ = play(X, E(m + '08:50', a_, b_), live=286.0)
+            ok(y['state'] == AG.NEED and '줄이자' not in s and '아직 사고팔지 마세요' in s, f'{name}: 매매 글은 아니어도 조용하지 않음 {y["state"]} {s}')
         f = E(m + '08:50', 281, 281); f['market']['KRW1'] = 'kr'
         ok([CC.by_hand({'type': 'close', 'ticker': k}, f) for k in ('BBB', '^VIX', '^GSPC', 'KRW1')] == [False, False, True, True], '코드가 정하는 종가는 미국 종목과 ^VIX뿐')
         y, s, *_ = play(X, E(m + '08:50', 281, 281), live=281.0)
