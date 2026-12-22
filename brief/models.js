@@ -258,9 +258,10 @@ function aeMoves(up, dn, since, none) {
   return `<div class="ae-mv" data-textfit="off">${col('up', '▲ 늘린 종목', up)}${col('down', '▼ 줄인 종목', dn)}</div>`;
 }
 const AE_NOCMP = '견줄 앞 보유가 없어 다음 자료부터 보입니다.';
+// 자금이 들고 나며 모든 종목이 같이 움직인 몫을 뺀 값(x[4])을 쓴다
 const aeMvs = ch => [
-  [...(ch.new || []).map(x => [aeNm(x[1], x[0]), x[0], '새로 담음']), ...(ch.buy || []).map(x => [aeNm(x[1], x[0]), x[0], '+' + fmt(x[2], 0) + '%'])],
-  [...(ch.out || []).map(x => [aeNm(x[1], x[0]), x[0], '모두 뺌']), ...(ch.sell || []).map(x => [aeNm(x[1], x[0]), x[0], '−' + fmt(Math.abs(x[2]), 0) + '%'])]];
+  [...(ch.new || []).map(x => [aeNm(x[1], x[0]), x[0], '새로 담음']), ...(ch.buy || []).map(x => [aeNm(x[1], x[0]), x[0], '+' + fmt(x[4] ?? x[2], 0) + '%'])],
+  [...(ch.out || []).map(x => [aeNm(x[1], x[0]), x[0], '모두 뺌']), ...(ch.sell || []).map(x => [aeNm(x[1], x[0]), x[0], '−' + fmt(Math.abs(x[4] ?? x[2]), 0) + '%'])]];
 function aeMvHouse(es) {
   const c = es.filter(e => e.chg && e.chg.since), sum = i => { const m = {};
     c.forEach(e => aeMvs(e.chg)[i].forEach(x => { const o = m[x[1]] = m[x[1]] || [x[0], x[1], 0]; o[2]++; }));
