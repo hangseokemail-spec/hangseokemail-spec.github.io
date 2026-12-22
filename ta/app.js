@@ -9,7 +9,7 @@ const usd = (v, t) => won(t) ? Math.round(v).toLocaleString('ko-KR') + '원' : '
 const sgn = (v, d = 1) => (Math.abs(v).toFixed(d) == 0 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(d) + '%';
 const day = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일` };
 const p0 = v => Math.round(v * 100) + '%';
-let IX, EV, RC, TP, SPY, S, early, held = new Set(keep.get('held', [])), own = false, light = '', filt = keep.get('filt', 'all'), seq = 0;
+let IX, EV, RC, TP, TM, SPY, S, early, held = new Set(keep.get('held', [])), own = false, light = '', filt = keep.get('filt', 'all'), seq = 0;
 const rowOf = r => Object.fromEntries(IX.cols.map((c, i) => [c, r[i]]));
 const json = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
 
@@ -152,7 +152,7 @@ const why = z => { const gap = sgn((z.sell / z.close - 1) * 100).slice(1), up = 
   return z.state === 'buy' ? `파는 선까지 ${gap}` : z.state === 'avoid' ? `${z.days === 1 ? '방금 깨짐' : `깨진 지 ${z.days}일째`}, 선보다 ${sgn((z.close / z.sell - 1) * 100).slice(1)} 아래` : up > .01 ? `${usd(z.need, z.t)} 위로 ${sgn(up)} 남음` : z.early ? `가격은 됐고 ${z.early}거래일 더` : '반년 안에는 안 됨' };
 const spark = ([line, ...a], c) => { const X = i => (i / (a.length - 1) * 92 + 1).toFixed(1), Y = v => (33 - v / 99 * 30).toFixed(1);
   return `<svg viewBox="0 0 96 36" aria-hidden="true"><path d="M1 ${Y(line)}H93" stroke="var(--stop)" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M${a.map((v, i) => X(i) + ' ' + Y(v)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(a.length - 1)}" cy="${Y(a[a.length - 1])}" r="3.4" fill="var(--${c})" stroke="var(--bg)" stroke-width="1.2"/></svg>` };
-const line = (z, i, k, sub, tone) => `<a class="pick" href="#${esc(z.t)}">${i == null ? '' : `<i class="rk">${i + 1}</i>`}<div class="nm"><b>${esc(z.name)}</b><small>${sub || why(z)}</small></div>${spark(z.spark, LIGHT[z.state])}<div class="r"><b>${usd(z.close, z.t)}</b><small>${z.chg > 0 ? '▲' : z.chg < 0 ? '▼' : ''} ${sgn(z.chg)}</small></div>${z[k] == null ? '<b class="sc">없음</b>' : `<b class="sc ${tone || (k === 'hold' ? OWN : LIGHT)[z.state]}">${z[k].toFixed(1)}</b>`}</a>`;
+const line = (z, i, k, sub, tone) => `<a class="pick" href="#${esc(z.t)}">${i == null ? '' : `<i class="rk">${i + 1}</i>`}<div class="nm"><b>${esc(z.name)}</b><small>${sub || why(z)}</small></div>${spark(z.spark, LIGHT[z.state])}<div class="r"><b>${usd(z.close, z.t)}</b><small>${z.chg > 0 ? '▲' : z.chg < 0 ? '▼' : ''} ${sgn(z.chg)}</small></div>${z[k] == null ? '<b class="sc">없음</b>' : `<b class="sc ${tone || (k === 'hold' ? OWN : LIGHT)[z.state]}">${k === 'votes' ? z[k] : z[k].toFixed(1)}</b>`}</a>`;
 const item = r => line(rowOf(r), null, 'buy');
 const TR = makeTrend({$, usd, sgn, day, esc, pages, line, by});
 const RH = 68, spots = k => {
@@ -166,6 +166,7 @@ const board = () => {
   const LT = COLOR, OL = {go: '계속 보유하세요', slow: '팔 준비를 하세요', stop: '파세요'}, L = [];
   const both = P => { const b = spots('buy'), s = spots('hold'); P.innerHTML = `<div class="spots">${b.html}${s.html}</div>`; b.run(P); s.run(P) }, one = k => P => { const x = spots(k); P.innerHTML = x.html; x.run(P) };
   if (IX.cols.includes('stage')) wideNow.matches ? L.push(['추세', '', P => TR.board(P, IX, true)]) : L.push(['추세', '', P => TR.board(P, IX, false, 'l')], ['곧 바뀔 종목', '', P => TR.board(P, IX, false, 'r')]);
+  if (TM && IX.cols.includes('stage')) { L.push(['열 규칙', '', P => TR.team(P, TM, TP, wideNow.matches)]); if (!wideNow.matches) L.push(['열 규칙의 증거', '', P => { P.innerHTML = TR.team(P, TM, TP, false) }]) }
   if (wideNow.matches) L.push(['위험이 낮은 자리', '', both]); else L.push(['살 자리', '', one('buy')], ['팔 자리', '', one('hold')]);
   L.push(['전체 순위', '', P => {
     const Z = by('buy'), n = k => Z.filter(z => LIGHT[z.state] === k).length;
@@ -188,6 +189,6 @@ const view = () => {
   document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   v === 'board' ? board() : v === 'record' ? (document.title = '타점 성적표', main.innerHTML = '<section class="page"></section>', tabs($('.page'), 'record', [...record(S, {sgn, p0, esc}, IX), ...trendProof(TP, {sgn}, wideNow.matches), ...recheckTab(RC, {esc}, wideNow.matches), ...evolveTabs(EV, {esc}, wideNow.matches)])) : stock(h);
 };
-Promise.all([json('data/index.json'), json('evo/book.json').catch(() => null), json('evo/recheck.json').catch(() => null), json('evo/trend.json').catch(() => null)]).then(([d, e, r, tp]) => { TP = tp; EV = e; RC = r; IX = d; S = d.stats; $('#asof').textContent = `${day(d.asof)} 종가`; addEventListener('hashchange', view); wideNow.addEventListener('change', view); view() })
+Promise.all([json('data/index.json'), json('evo/book.json').catch(() => null), json('evo/recheck.json').catch(() => null), json('evo/trend.json').catch(() => null), json('data/team.json').catch(() => null)]).then(([d, e, r, tp, tm]) => { TP = tp; TM = tm?.asof === d.asof ? tm : null; EV = e; RC = r; IX = d; S = d.stats; $('#asof').textContent = `${day(d.asof)} 종가`; addEventListener('hashchange', view); wideNow.addEventListener('change', view); view() })
   .catch(e => { console.error(e); main.innerHTML = '<p class="load">판정 자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>' });
 }

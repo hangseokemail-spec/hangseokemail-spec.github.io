@@ -40,3 +40,8 @@ python3 ta/engine.py build --out ta/data                          # 화면 자�
 - 점수(`score.py`, 배점과 증거는 `score.json`, 만든 법은 `research/score_check.py`): 사는 점수와 파는 점수 0~100. 높을수록 크게 다칠 위험이 낮다(사는)·높다(파는)는 뜻이고 더 오른다는 뜻이 아니다. 국내 종목은 점수가 없다.
 - 점수순 목록은 `python3 ta/engine.py list`(통합 PB 공통 형식 `pb.list/1`). 예전 순서의 근거는 `research/rank_check.py`.
 - 거르기용 구성 종목은 `ta/data/members.json`(나스닥100·S&P 500·시총 50위, 다른 앱도 함께 씀). `members.py`가 매일 만든다. 화면에서만 쓰고 과거 시험에는 쓰지 않는다.
+
+## 추세와 열 규칙
+- `stage.py`가 추세의 단계와 오늘 실을 몫을 정한다. 시험과 결과는 `trend/`(PROTOCOL.md, RESULT.md)에 있다.
+- `trend/live.py`는 확인 시험을 통과한 열 규칙이 오늘 고른 종목을 `data/team.json`(첫 화면 "열 규칙")과 `log/team-<해>.jsonl`에 남긴다. `build`가 날마다 부르고, 실패해도 나머지는 그대로 나온다.
+- 확인 시험의 자료는 한 번 열어 다 썼다. 규칙을 바꾸려면 앞날 기록으로만 채점한다.

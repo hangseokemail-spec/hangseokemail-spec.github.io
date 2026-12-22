@@ -57,7 +57,19 @@ const makeTrend = ({$, usd, sgn, day, esc, pages, line, by, filtName}) => {
     if (l && A.length) pages(l, A.map((z, i) => line(z, i, 'trend', sub(z), TONE[z.stage])), 68);
     if (r) pages(r, B.slice(0, 60).map(([z, [d, v, x]], i) => line(z, i, 'trend', `${usd(v, z.t)} ${sgn((v / z.close - 1) * 100)}, ${x}`, TONE[z.stage])), 68);
   };
-  return {list, board, NAME, TONE, PART};
+  /* 열 규칙: 처음 보는 8개 시장에서 아무 종목보다 나았던 연합이 오늘 사겠다는 종목 */
+  const team = (P, TM, TP, wide) => {
+    const M = new Map(TM.rows.map(r => [r[0], r])), Z = by('trend', z => M.has(z.t)).map(z => [z, M.get(z.t)]).sort((a, b) => b[1][1].length - a[1][1].length || b[1][2] - a[1][2]), n = {}; Z.forEach(([, r]) => r[3].forEach(x => n[x] = (n[x] || 0) + 1));
+    const dots = r => `<span class="ten" role="img" aria-label="열 규칙 가운데 ${r[1].length}개">${Array.from({length: TM.rules}, (_, k) => `<i class="${r[1].includes(k) ? 'y' : ''}"></i>`).join('')}</span>`;
+    const T = TP?.team, mx = .07, iv = (l, v) => `<li><b>${l}</b><div class="iv"><u style="left:${(50 + v[1] / mx * 50).toFixed(1)}%;width:${((v[2] - v[1]) / mx * 50).toFixed(1)}%"></u><i style="left:${(50 + v[0] / mx * 50).toFixed(1)}%"></i></div><em>${sgn(v[0] * 100)}p</em></li>`;
+    const proof = T ? `<section class="tc"><h3>아무 종목보다 해마다 더 번 몫</h3><ul class="ivs">${iv('전체 기간', T.all)}${iv('최근 5년', T.last5)}</ul><p class="sub">다른 나라 8개 시장에서 흔들림을 맞춰 잰 값입니다. 띠가 가운데 선에 걸치면 우연일 수 있습니다. 최근 5년은 걸쳐 있습니다.</p></section>` : '';
+    const top = Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 6), why = `<section class="tc"><h3>오늘 고른 까닭</h3><ul class="bars wy">${top.map(([k, v]) => `<li class="on go"><span>${k}</span><u style="width:${v / (top[0]?.[1] || 1) * 100}%"></u><em>${v}곳</em></li>`).join('')}</ul></section>`;
+    const list = `<div class="spot tn"><h2>열 규칙이 오늘 고른 종목<small>${Z.length}곳</small></h2><p class="sub">서로 다른 열 규칙 가운데 몇 개가 오늘 종가에서 사겠다고 했는지의 순서입니다. 같으면 여섯 달 힘이 센 쪽이 앞이고, 숫자의 색은 그 종목의 신호등입니다.</p><div class="fill">${Z.length ? '' : '<p class="sub">오늘은 없습니다.</p>'}</div></div>`;
+    P.innerHTML = wide ? `<div class="rail-none tw tm">${list}<aside>${proof}${why}</aside></div>` : list;
+    if (Z.length) pages($('.fill', P), Z.map(([z, r], i) => line({...z, votes: r[1].length}, i, 'votes', (wide ? dots(r) : '') + r[3].join(', '))), 68, wide ? 900 : 1e9);
+    return `<div class="tcs">${proof}${why}</div>`;
+  };
+  return {list, board, team, NAME, TONE, PART};
 };
 /* 성적표의 추세 시험: 못 박은 말마다 맞았는지, 확률표가 다른 나라에서도 맞았는지 */
 const trendProof = (R, {sgn}, wide) => {
