@@ -1459,13 +1459,14 @@
   state.sub = {}; state.open = {};
   /* ---------- 정보지 · 도구 (2026-12-22 석스님 "가판대를 정보지와 활용할 수 있는 도구로 나눠서 볼 수 있게") ---------- */
   // 프로그램의 shelf 값(read 정보지 · tool 도구 · play 놀이)이 원본. 안 적힌 새 카드도 사라지지 않게 일정이 있으면 정보지, 없으면 도구로 본다.
-  // 탭 설정 split:"shelf"인 탭('전체' 포함)만 스위치를 띄운다. 마지막에 고른 쪽은 이 기기에만 적는다.
+  // 탭 설정 split:"shelf"인 탭(금융)만 갈래 단추를 띄운다. 마지막에 고른 쪽은 이 기기에만 적는다.
   const SHELFSTORE = 'seoks-hub-shelf-v1';
   const SHELVES = [
-    { id: 'read', name: '정보지', hint: '읽는 것', icon: '<path d="M4 5.5h12.5v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M16.5 9H20v8.5a2 2 0 0 1-2 2"/><path d="M7 9h6.5M7 12.5h6.5M7 16h4"/>' },
-    { id: 'tool', name: '도구', hint: '써 보는 것', icon: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/>' },
-    { id: 'play', name: '놀이', hint: '노는 것', icon: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/>' },
+    { id: 'read', name: '정보지' },
+    { id: 'tool', name: '도구' },
+    { id: 'play', name: '놀이' },
   ];
+  // 안쪽 탭(갈래 단추)은 금융·놀이 두 탭에만 있고 모양은 하나다(2026-12-22 석스님 "탭을 넣는건 금융과 놀이만, 이 둘의 버튼을 통일시켜").
   const shelfOf = (sid) => { const p = projOf(sid); return SHELVES.some((g) => g.id === p.shelf) ? p.shelf : p.tab === 'play' ? 'play' : p.schedule ? 'read' : 'tool'; };
   const shelfLoad = () => { try { return JSON.parse(localStorage.getItem(SHELFSTORE)) || {}; } catch (err) { return {}; } };
   const isShelf = (t) => !!t && t.split === 'shelf';
@@ -1508,12 +1509,12 @@
     }
     const cur = curSub(t, subs);
     const shelf = isShelf(t);
-    box.className = shelf ? `subs shelves${subs.length > 2 ? ' three' : ''}` : 'subs';
-    const btn = (g) => `<button type="button" class="sub" data-sub="${esc(g.id)}" aria-pressed="${g.id === cur}">${shelf && g.icon
-      ? `<svg viewBox="0 0 24 24" aria-hidden="true">${g.icon}</svg><span class="sn">${esc(g.name)}</span><span class="sh">${esc(g.hint)}</span><span class="sc">${g.ids.length}</span><i class="sdot" aria-hidden="true"></i>` : esc(g.name)}</button>`;
-    box.innerHTML = shelf
-      ? `<div class="sw">${subs.map(btn).join('')}</div>${btn({ id: 'all', name: '모두 보기' })}`
-      : [{ id: 'all', name: '전체' }, ...subs].map(btn).join('');
+    const has = sidsOf(cards);
+    const btn = (g) => {
+      const n = g.id === 'all' ? has.length : g.ids.filter((sid) => has.includes(sid)).length;
+      return `<button type="button" class="sub" data-sub="${esc(g.id)}" aria-pressed="${g.id === cur}" aria-label="${esc(g.name)} ${n}개"><span class="sn">${esc(g.name)}</span><span class="sc">${n}</span><i class="sdot" aria-hidden="true"></i></button>`;
+    };
+    box.innerHTML = `<div class="sw">${[{ id: 'all', name: '모두' }, ...subs].map(btn).join('')}</div>`;
     box.hidden = false;
     box.querySelectorAll('.sub').forEach((b) => b.addEventListener('click', () => { pickSub(t, b.dataset.sub); showTab(t.id); }));
     const ranked = mine ? applyMine(mine, cards) : defaultOrder(t, cards); // 자주 쓴 순서는 subs가 있거나 rank:true인 탭만
@@ -1521,17 +1522,19 @@
     if (cur !== 'all') {
       const ids = (subs.find((g) => g.id === cur) || {}).ids || [];
       ranked.forEach((c) => { if (!ids.includes(c.dataset.sid)) c.hidden = true; });
-      if (shelf) { paintShelfDots(); return foldRest(t, ranked.filter((c) => !c.hidden), Math.min(rowCap(), MAXSHOW), t.id + '/' + cur); }
+      if (shelf) { paintSubDots(); return foldRest(t, ranked.filter((c) => !c.hidden), Math.min(rowCap(), MAXSHOW), t.id + '/' + cur); }
       return true;
     }
-    paintShelfDots();
+    paintSubDots();
     return foldRest(t, ranked, Math.min(rowCap(), MAXSHOW));
   }
-  // 정보지·도구 단추의 파란 점: 그쪽에 아직 안 본 새 호가 있을 때
-  function paintShelfDots() {
-    document.querySelectorAll('#subs.shelves .sw .sub').forEach((b) => {
-      const on = [...document.querySelectorAll('#grid .card.unread')].some((c) => (state.tab === 'all' || c.dataset.tab === state.tab) && shelfOf(c.dataset.sid) === b.dataset.sub);
-      b.classList.toggle('has-new', on);
+  // 갈래 단추의 파란 점: 그쪽에 아직 안 본 새 호가 있을 때
+  function paintSubDots() {
+    const t = (state.tabs || []).find((x) => x.id === state.tab);
+    const unread = [...document.querySelectorAll('#grid .card.unread')].filter((c) => c.dataset.tab === state.tab).map((c) => c.dataset.sid);
+    document.querySelectorAll('#subs .sub').forEach((b) => {
+      const g = !isShelf(t) && ((t && t.subs) || []).find((x) => x.id === b.dataset.sub);
+      b.classList.toggle('has-new', unread.some((sid) => (g ? g.ids.includes(sid) : shelfOf(sid) === b.dataset.sub)));
     });
   }
   const MAXSHOW = 6; // 한 화면에 카드로 보이는 최대 장 수 — 나머지는 접힌 목록(2026-12-04 선생님)
@@ -1565,7 +1568,7 @@
     const tabs = (cfg.tabs || []).filter((t) => ps.some((p) => p.tab === t.id));
     if (SCOPE) return tabs.filter((t) => t.id === SCOPE);
     if (ps.some((p) => tabOf(p) === 'etc')) tabs.push({ id: 'etc', name: '그 밖의 것', note: '' });
-    return [{ id: 'new', name: '오늘' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '', split: 'shelf' }]; // 설정 탭(브라우저 Claude 요약)은 2026-12-02 없앰
+    return [{ id: 'new', name: '오늘' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '' }]; // 설정 탭(브라우저 Claude 요약)은 2026-12-02 없앰
   }
 
   function layout(cfg) {
@@ -1593,7 +1596,7 @@
       $('.tn', b).textContent = t === 'new' && n ? n : '';
       b.classList.toggle('has-new', t !== 'new' && n > 0);
     });
-    paintShelfDots();
+    paintSubDots();
     paintTabNote();
   }
 

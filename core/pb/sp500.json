@@ -1,0 +1,10 @@
+{
+ "note": "공용 명단(core/data/index_members.json)의 날짜 뒤에 바뀐 S&P 500 구성. 공용 명단이 이 날짜보다 새것이면 저절로 쓰이지 않는다. 바뀌면 한 줄을 더한다",
+ "source": "https://stockmarketwatch.com/indices/sp500/changes, S&P Dow Jones Indices 보도 자료(press.spglobal.com 2026-12-01, 2026-12-04)",
+ "checked": "2026-12-22",
+ "changes": [
+  {"date": "2026-12-02", "in": ["SN"], "out": ["AES"]},
+  {"date": "2026-12-04", "in": ["RKT"], "out": ["TECH"]},
+  {"date": "2026-12-21", "in": ["LNG", "ROIV"], "out": ["ARE", "MOS"]}
+ ]
+}

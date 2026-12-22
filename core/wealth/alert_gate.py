@@ -65,7 +65,7 @@ def passed(rec, now=None, live=None):
     if not ids or not -0.1 <= age <= FRESH_H:
         return False
     got = live(ids)
-    return all(i in got and got[i]['state'] == '발동' and rec.get('id') in got[i]['fires'] and got[i]['ok'] is True and got[i].get('sig') == sigs[i] and not got[i].get('acked') for i in ids)
+    return all(i in got and got[i]['state'] == '발동' and rec.get('id') in got[i]['fires'] and got[i]['ok'] is True and got[i].get('sig') == sigs[i] and not got[i].get('moved') and not got[i].get('acked') for i in ids)
 
 
 def _name(rec):

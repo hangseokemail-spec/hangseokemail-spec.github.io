@@ -1,6 +1,6 @@
 """추세 시험장의 땅: 날마다 종가까지만 보고 만든 판, 변곡점 문 14가지."""
 import os,sys
-import numpy as np,pandas as pd
+import numpy as np
 from numba import njit,prange
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,os.path.join(HERE,'..','research'))
@@ -11,7 +11,7 @@ def feats(O,H,L,C,V,ew):
     N,T=C.shape;P=np.full((10,N,T),np.nan,np.float32);E=np.zeros((18,N,T),np.bool_)
     for s in prange(N):
         ix=np.where(np.isfinite(C[s]))[0];n=len(ix)
-        if n<300:continue
+        if n<254:continue
         o=O[s][ix].astype(np.float64);h=H[s][ix].astype(np.float64);l=L[s][ix].astype(np.float64);c=C[s][ix].astype(np.float64);v=V[s][ix].astype(np.float64);w=ew[ix]
         m50,m100,m150,m200=roll_mean(c,50),roll_mean(c,100),roll_mean(c,150),roll_mean(c,200);hh=roll_ext(c,252,True);h55=roll_ext(c,55,True);h60=roll_ext(c,60,True);h20=roll_ext(c,20,True);h10=roll_ext(c,10,True)
         l20=roll_ext(c,20,False);l50=roll_ext(c,50,False);v50=roll_mean(v,50);rl=c/w;rh=roll_ext(rl,252,True)
@@ -91,6 +91,7 @@ def uni(C,V,k,dollar=None):
     return U
 def mkt(name):
     """시장 자료 다섯(배당 반영 종가): SPY IEF GLD, 단기금리 IRX(연 %), 지수 GSPC"""
+    import pandas as pd
     return pd.read_csv(os.path.join(HERE,'market.csv.gz'),index_col=0)[name].dropna()
 def build(O,H,L,C,V,d,out,k=600,dollar=None):
     U=uni(C,V,k,dollar);keep=U.any(1);O,H,L,C,V,U=[x[keep] for x in(O,H,L,C,V,U)]

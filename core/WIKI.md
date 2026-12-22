@@ -32,6 +32,7 @@
 - **아이패드 프로 먼저**: 화면 기준은 아이패드 프로 13형·11형 가로·세로, PC·휴대폰은 반응형(부딪치면 태블릿이 이김) — `core/WRITING.md` 3절, 가판대 `tools/check.py` 네 화면.
 - **읽히는 글·화면**: `core/WRITING.md` 한 장 — 결론 → 근거 2~3(숫자마다 뜻·출처·관측일) → 반대 근거 → 다음에 볼 것, AI 티 금지표, 한 화면 한 메시지, 늘리면 접기.
 - **금융 판단 기준 = 상위법(12/19 석스님)**: 모든 금융 앱(브리프 기사 고르기·자산관리사 콜·대세/시장 분위기·레이더·TOP100)은 `core/criteria/current.json`(주간판) > 월간 대협의체판 > 기존 앱 로직 순으로 따른다. 주간 기준 회의(클로드·아스트라·제미나이 Neon·뮤즈, 토 재료→일 결정), 대협의체 월 1회, 독립 평가팀(클로드·피클·GPT·제미나이) 월 1회 → 대협의체 기초 자료. 역할: 브리프 = 시장을 빠르게 따라가기(감지기·발동·후보 소식), 석코노미 = 깊이·논리 공부와 다음 세대 주도주 찾기(구성 그대로, 새 후보를 주간 회의에 넘김). 목적: 큰 추세(3파)를 최대한 먹고 추세 안 조정은 더 사기, 판정은 모든 재료·여러 AI로. **새 모델이 나오면 이 체계 구조 점검이 첫 일**(헌장 6절, 예약 「새 모델 — 금융 판단 체계 구조 점검」 trig_01Pcym8ryEbhXc1VUpsxh2qc 월·목 10:23 — 12/21 매일에서 바꿈). 원본 `core/criteria/CHARTER.md`.
+- **누적적 자연선택 — 모든 로직(12/22 석스님)**: 다양성을 만들고(여러 벌) → 미리 적은 기준·새 결과로 고르고 → 살아남은 것에서 되풀이, 서로 다른 무리는 살려 둔다. 방법 `core/decisions/APP_DECIDE.md` '누적적 자연선택'. 투자 앱은 설명보다 **가까운 앞날·남보다 먼저 아는 방아쇠**에 초점(12/22 14:26).
 - **점·선·면**: 선·면·조언은 내 앱 안(브리프 Front 꼬리표·Brief 조건판·석코노미·자산관리사 결정판)에, 외부 거울(가격·컨센서스·반대 진영·실계좌 성적)도 앱 안으로. '기대 깨짐' 줄이 울리면 추가 매수 멈춤+부검 3문. 새 정기 비용 상한 API 월 10달러·A 판단 주 2건. 원본 `core/council/2026-12-08-dot-line-plane/final.md`.
 - **면 장부**: `core/thesis/FRAMES.md` 규칙 — 원본 seoks-ledger `frames/`(씨앗 ai·semi·cyber), 석코노미가 세우거나 고치고, 브리프 regime이 '오늘 기운 면'을 가리키고, 시나리오 확률은 fusion-score가 채점.
 - **12/14 석스님 원칙(듀엣 인계)**:
@@ -101,7 +102,7 @@
 | 실적 레이더 | /radar/ | 허브 `core/radar/`(비공개 원본 seoks-ledger `radar/`) | 서버 `radar-rebuild`(바뀌면 바로 + 11:05·23:55) → `radar/index.html`·`updates.json`·`handoff.json`(어닝콜 묶음 — 브리프·TOP100·석코노미가 읽음). 어닝콜 해석만 비밀번호, API 키는 서버 금고 하나. API `/api/radar/*` → 서버 `seoks-radar-api`(127.0.0.1:8830) |
 | 증시 풍향계 | 화면은 브리프 Brief 탭(/seoks/는 /brief/로 넘김) | seoks | 화~토 05:56 코멘트, 가중치 일 10:47 · 유동성 점수(`scripts/liq2.py` 6지표 3개월 변화 백분위, 11지표 판은 그림자로 표시) · Flow 숫자는 공동 풀 먼저(`scripts/flowpool.py`·`data/pool_map.json`, 서버 `seoks-flow-sync`, 신선도 `data/runs/flow_fresh.json`) |
 | Seok's Picker | 화면은 브리프 Chart 탭(/chart/는 넘김) | 허브 `chart/` + 서버 picker-api(`/calc`·`/quote`) | 판정 chart-daily 06:35·07:45, 주간 토 10:43 코드만(`chart-weekly`), 월간 2일 10:37, 장중 chart-live·intraday · 새 기술적 분석은 '검증된 보조 신호' 한 길(`chart/XSIG.md`, 등록부 `chart/data/xsig_registry.json`, 월 1회 관문·그림자·자동 올림/내림) · 변곡점(매수·매도 시점) 신호 12/13 회차 33개 통과 0 → 표시 0·그림자 1(`chart/TURNPTS.md`) |
-| 사 말아 | /pb/ · 가판대 금융 '도구'(`shelf:"tool"`) | 허브 `pb/`(화면)·`core/pb/`(계산, README·BLEND.md) | 서버 `pb-board` 화~토 09:25·매일 18:40 → `pb/board.json`, 날마다 기록 `core/pb/evo/log/`. 키 없음. 손 실행 `core/runner/kick/pb-board.txt` |
+| 석스 콜(옛 이름 사 말아) | /pb/ · 가판대 금융 '도구'(`shelf:"tool"`) | 허브 `pb/`(화면)·`core/pb/`(계산, README·BLEND.md) | 서버 `pb-board` 화~토 09:25·매일 18:40 → `pb/board.json`, 날마다 기록 `core/pb/evo/log/`. 키 없음. 손 실행 `core/runner/kick/pb-board.txt` |
 | Seok's Stock | /stock/ · 가판대 「전략 실험실」 `/stock/?only=lab#backtest`(백테스트·전략 찾기만, 로그인 창 없음) · 「노후 설계」 `/stock/?only=retire#plan`(목표·노후·리포트, 로그인, 입력은 Stock 계정 저장소에 암호화) | 허브 `stock/` | 시세 매일(서버) |
 | TOP100 | /top100/ | top100-work(비공개) → top100 | **순위 = Finviz 화면 순위 그대로(12/20 석스님 "핀비즈 기준 … 심플하게" — 주식마다 한 칸, 100위 안 주식만, 같은 회사 두 주식은 한 줄이라 98줄 안팎, 토 09:20 `top100-rank`·`scripts/rerank.py`)** · 보고서 갱신 월~토 10:23·22:53(상위 50) · 표 시세 `top100-px`(화~토 06:40, 공동 풀) · 실적 칸 `top100-fund`(07:35, Finviz·공동 풀) · 어닝콜은 레이더만 읽음(`data/radar_link.json`) |
 | 구루 13F | /guru13f/ | guru13f — 구루 30곳(1·4·12·20분기 상위 10곳씩 + 채움) | 2·5·8·11월 18일 10:23 — 순서 guru13f `doc/분기갱신_절차.md`(코드 `pipeline/`, 글은 분기 1회 `pipeline/copy/<분기말>.json`) |
@@ -123,6 +124,7 @@
 - **글로벌 리서치는 Lens에 넣지 않는다** — globaldaily 카드로 따로, 총평에 필요할 때만 우리 말 2문장 이하(증권사 이름만, 원문 문장·목표가 금지, RUN-judge 1-2절).
 - **윤문**: `core/brief/tools/polish.py req`가 일감 통로(`rules:"polish"`)로 agy 검토 → 클로드 판정(`apply`, 자리표·숫자 바뀐 칸은 코드가 막음). 핫이슈·반론 07:40~07:58(RUN-front 5-1) · 1면·Brief 08:00~08:14(RUN-judge 2-1) · 기록 `core/brief/polish/`. 늦으면 클로드 혼자 같은 기준(GUIDE)으로.
 - 가판대로 가는 길은 브리프 메뉴(떠 있는 단추 없음).
+- **12/22 저녁 새 지면(석스님 결정 — 초안 PR #67, 석스님 확인 뒤 합침·아직 공개 아님, finance 편지 20261222-1932)**: ① 화면을 새로 만들어도 추천은 정해 둔 답을 그대로 받아 온다("형식과 로직은 다른거야" 19:14) ② 아이패드 12.9 가로에 딱 맞게, 스크롤 없이 — 길면 팝업·탭(19:17) ③ '사 말아'의 새 이름은 **석스 콜**(주소 /pb/는 그대로, 19:22) ④ 앞날 예보는 석코노미와 합침(브리프 마친 뒤). 합치면 Front 옆칸 '대장 업종'은 첫 장에서 빠지고 Desk에 남는다(P-20261212-1 자리 바뀜).
 
 ### 3-2. 석코노미 — 일요일 주간지
 - **발행**: 일 07:00 — **제작한 쪽(계정 A ⑥ 통과 직후)이 공개 요청(`core/publish/req/`) → 전략실 승인기 허락(`publish/ok/`, 전략실만 씀) → 멈춤(`publish/stop/`)·내리기(`publish/down/`) 없으면 스스로 잠금·공개**(12/20 석스님, hq.md 공통 규칙). 서버 `seokonomy-lock` 일 06:50·`seokonomy-release` 06:57은 예비. 판 키·경로는 그 주 토요일(`core/seokonomy/hold/<토>/`·`issues/<토>.json`·`issues/index.json`). 제작은 **계정 B**(토 08:35 1차), 계정 A ⑥이 일 05:00~06:30 반론·윤문 반영. 주간 묶음은 서버 `seokonomy-week`·`seokonomy-pool`.

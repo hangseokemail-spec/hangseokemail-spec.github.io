@@ -5,6 +5,7 @@
 import glob
 import json
 import os
+import shutil
 import sys
 
 import numpy as np
@@ -12,6 +13,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 TA = os.path.dirname(HERE)
 sys.path[:0] = [HERE, TA, os.path.join(TA, 'research')]
+
+
+ETF = set('SPY QQQ RSP IWM MDY DIA QQQM TQQQ EEM DBMF BTAL VOO VIG SOXX VTI SOXL EFA SCHD USO SLV USMV IEF GLD TLT SMH LQD IBIT XLY XLK XLU XLB XLC XLF XLE XLI XLV XLP XLRE'.split())
 
 
 def prep(src, old, out):
@@ -33,7 +37,7 @@ def prep(src, old, out):
         for k in P:
             P[k][s, ~ok] = np.nan
         P['H'][s], P['L'][s] = np.fmax(P['H'][s], np.fmax(P['O'][s], P['C'][s])), np.fmin(P['L'][s], np.fmin(P['O'][s], P['C'][s]))
-        if ok.sum() >= 500:
+        if ok.sum() >= 500 and T[s] not in ETF:
             keep.append(s)
     had = set(np.load(old)['tick'].astype(str))
     m = json.load(open(os.path.join(TA, 'data', 'members.json')))
@@ -82,6 +86,34 @@ def score(d):
                 print('    위 20% − 아래 20%', y, round(v.mean(), 4), 't', round(v.mean() / (var / len(u)) ** .5, 1), flush=True)
 
 
+def publish(d):
+    """바로잡은 숫자를 화면이 읽는 파일에 넣고, 전과 후를 recheck.json에 남긴다. 점수의 눈금은 건드리지 않는다."""
+    import score as sc
+    import score_check as ck
+    new, load = set(json.load(open(os.path.join(d, 'new.json')))), lambda p: json.load(open(p))
+    old_s, old_p = load(os.path.join(HERE, 'before.stats.json')), load(os.path.join(HERE, 'before.score.json'))['proof']
+    x = ck.table(os.path.join(d, 'B.npz'))
+    p = [sc.parts(*r) for r in zip(x.st, x.gap, x.vol, x.days)]
+    x['buy'], x['sell'] = [sc.total(r[0]) for r in p], [sc.total(r[1]) for r in p]
+    x['x60'] = x.r60 - x.groupby('date').r60.transform('mean')
+    fix, fresh = ck.proof(x[(x.half == 1) & (x.date >= '2024-10-01')]), ck.proof(x[x.tick.isin(new)])
+    J = load(os.path.join(TA, 'score.json'))
+    J['proof'] = fix
+    json.dump(J, open(os.path.join(TA, 'score.json'), 'w'), indent=1)
+    st, nw, r = load(os.path.join(TA, 'stats.json')), load(os.path.join(d, 'result2_new_2018.json')), load(os.path.join(d, 'rules.json'))
+    dd = lambda s: {k: round(s['states'][k]['drop20'], 4) for k in ('buy', 'wait', 'edge', 'avoid')} | {'all': round(s['all']['drop20'], 4), 'win': round(s['states']['buy']['win60'], 4), 'win_all': round(s['all']['win60'], 4)}
+    row = lambda v: dict(ex=v['year_ex'], crash=v['crash'], all=v['crash_all'])
+    was = load(os.path.join(HERE, 'opened.json'))['result']
+    who = [k for k in was if k != '팔 때']
+    json.dump(dict(at='2026-12-22', missing=len(new), lights=dict(before=dd(old_s), after=dd(st)),
+                   score=dict(before={k: old_p[k] for k in ('base_drop', 'buy', 'sell')}, after={k: fix[k] for k in ('base_drop', 'buy', 'sell')}),
+                   fresh=dict(stocks=nw['stocks'], start=nw['start'], end=nw['end'], states={k: round(nw['states'][k]['dd20'], 4) for k in ('buy', 'wait', 'edge', 'avoid')}, all=round(nw['all']['dd20'], 4),
+                              wait=nw['dd20_buy_vs_wait'], rest=nw['dd20_buy_vs_rest'], win=round(nw['states']['buy']['60']['win'], 4), win_all=round(nw['all']['60']['win'], 4), score=fresh),
+                   rules=dict(before={k: row(was[k]) for k in who}, after={k: row(r['졸업 시험을 온전한 자료로'][k]) for k in who}, fresh={k: row(r['새 종목'][k]) for k in who},
+                              sell={k: v['팔 때']['gain'] for k, v in (('before', was), ('after', r['졸업 시험을 온전한 자료로']), ('fresh', r['새 종목']))})),
+              open(os.path.join(HERE, 'recheck.json'), 'w'), ensure_ascii=False, indent=1, default=float)
+
+
 def rules(d):
     import grad
     import world as W
@@ -91,6 +123,7 @@ def rules(d):
     z['half'] = np.array([int(t in new) for t in z['tick'].astype(str)])
     np.savez(os.path.join(sub, 'genes.npz'), **z)
     json.dump(json.load(open(os.environ['BT_EDGES'])), open(os.path.join(sub, 'edges.json'), 'w'))
+    shutil.copy(os.path.join(HERE, 'scale.json') if os.path.exists(os.path.join(HERE, 'scale.json')) else os.path.join(d, 'scale.json'), sub)      # 적합도의 자, 처음 정한 그대로
     del z
     years = [(f'{y}-01-01', f'{y}-12-31') for y in range(2022, 2027)]
     out = {}
@@ -102,4 +135,4 @@ def rules(d):
 
 
 if __name__ == '__main__':
-    dict(prep=prep, lights=lights, score=score, rules=rules)[sys.argv[1]](*sys.argv[2:])
+    dict(prep=prep, lights=lights, score=score, rules=rules, publish=publish)[sys.argv[1]](*sys.argv[2:])

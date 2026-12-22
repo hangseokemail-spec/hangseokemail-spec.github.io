@@ -9,7 +9,7 @@ const usd = (v, t) => won(t) ? Math.round(v).toLocaleString('ko-KR') + '원' : '
 const sgn = (v, d = 1) => (Math.abs(v).toFixed(d) == 0 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(d) + '%';
 const day = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일` };
 const p0 = v => Math.round(v * 100) + '%';
-let IX, EV, SPY, S, early, held = new Set(keep.get('held', [])), own = false, light = '', filt = keep.get('filt', 'all'), seq = 0;
+let IX, EV, RC, TP, TM, SPY, S, early, held = new Set(keep.get('held', [])), own = false, light = '', filt = [keep.get('filt', 'all')].map(f => 'nte'.includes(f) ? f : 'all')[0], seq = 0;
 const rowOf = r => Object.fromEntries(IX.cols.map((c, i) => [c, r[i]]));
 const json = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
 
@@ -88,9 +88,9 @@ const stock = async t => {
     main.innerHTML = `<section class="hero ${c}"><div class="say">
       <div class="top"><div><h1>${esc(o.subject.name)}${o.subject.name === t ? '' : ' ' + esc(t)}</h1><p class="px"><b>${usd(n.close, t)}</b><span>${n.chg > 0 ? '▲' : n.chg < 0 ? '▼' : ''} ${sgn(n.chg * 100, 2)}</span><span class="wd">${day(o.inputs[0].as_of)} 종가</span></p></div>
       <div class="who" role="group" aria-label="이 종목을 갖고 있나요"><button type="button" id="no" aria-pressed="${!own}">없어요</button><button type="button" id="yes" aria-pressed="${own}">있어요</button></div></div>
-      <div class="v"><p class="big">${esc(lab)}</p>${sc ? `<button type="button" class="chipsc">${own ? '파는' : '사는'} 점수 <b>${pt(sc.value)}</b><span>${sc.rank ? `${sc.of}곳 중 ${sc.rank}위` : ''}</span></button>` : ''}</div><dl class="do">${todo(n, t)}</dl><p class="fine wd">${note(o, n, t)}</p></div>
+      <div class="v"><p class="big">${esc(lab)}</p>${sc ? `<button type="button" class="chipsc">${own ? '파는' : '사는'} 점수 <b>${pt(sc.value)}</b><span>${sc.rank ? `${sc.of}곳 중 ${sc.rank}위` : ''}</span></button>` : ''}</div><dl class="do">${todo(n, t)}</dl>${o.detail.trend ? `<button type="button" class="chipsc tg">추세 <b>${TR.NAME[o.detail.trend.stage]}</b>${(x => x && x < 1 ? `<span>${own ? '' : '사더라도 '}${TR.PART(x)}만</span>` : '')(o.detail.trend.share[own ? 0 : 1])}</button>` : ''}<p class="fine wd">${note(o, n, t)}</p></div>
       <div class="side"></div></section>`;
-    const L = [['차트', TA.frame(o, t), P => { TA.bind(o, t); watch($('.plot', P), () => TA.draw(o, t)) }],
+    const g = o.detail.trend, L = [...(g ? TR.list(o, own, wideNow.matches, SPY, watch, CHECK(o.detail.numbers)) : []), ['차트', TA.frame(o, t), P => { TA.bind(o, t); watch($('.plot', P), () => TA.draw(o, t)) }],
       ...(sc ? [['점수', scored(o)]] : []),
       ['지표', `${TA.tally(o)}<div class="fill"></div>`, P => pages($('.fill', P), TA.rows(o), 78, 340)],
       ['이유', `<h2>${own ? '새로 산다면 ' : ''}왜 ${COLOR[LIGHT[n.state]]}인가</h2><ul class="chk">${CHECK(n).map(([ok, a, b]) => `<li class="${ok ? 'y' : 'n'}"><i aria-label="${ok ? '맞음' : '아님'}">${ok ? '✓' : '✕'}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ul><p class="sub gap wd">네 가지가 모두 맞으면 초록불입니다. 종가가 200일 평균보다 3% 넘게 낮으면 빨간불, 그 사이는 노란불입니다.</p><p class="sub gap nr">${note(o, n, t)}</p>`],
@@ -109,7 +109,7 @@ const stock = async t => {
       const byRisk = Math.floor(cash * lose / 100 / (at - sell)), byCash = Math.floor(cash / at), k = Math.min(byRisk, byCash);
       out.textContent = k < 1 ? (byCash < 1 ? '이 돈으로는 한 주도 살 수 없습니다.' : `한 주만 사도 파는 선까지 ${usd(at - sell, t)}를 잃어 정한 한도 ${usd(cash * lose / 100, t)}를 넘습니다.`) : `${k.toLocaleString()}주, ${usd(k * at, t)}어치입니다. 파는 선까지 내려가면 약 ${usd(k * (at - sell), t)}를 잃습니다.${byCash < byRisk ? ' 가진 돈이 한도입니다.' : ''}`;
     };
-    const T = tabs($('.side'), 'stock', L); $('.chipsc')?.addEventListener('click', () => T.to('점수'));
+    const T = tabs($('.side'), 'stock', L); $('.chipsc:not(.tg)')?.addEventListener('click', () => T.to('점수')); $('.tg')?.addEventListener('click', () => T.to('추세'));
   };
   draw();
 };
@@ -145,15 +145,17 @@ const past = n => {
 };
 const NAME = {buy: '초록불', wait: '노란불, 평균선 위', edge: '노란불, 평균선 아래', avoid: '빨간불'};
 /* ── 목록: 모두 점수 순서. 거르면 그 안에서 순위를 다시 매긴다 ── */
-const FILT = [['all', '전체'], ['n', '나스닥100'], ['s', 'S&P500'], ['t', '시총 50위'], ['e', 'ETF']];
-const pass = z => filt === 'e' ? z.tag.includes('e') : !z.tag.includes('e') && (filt === 'all' || z.tag.includes(filt));
+const FILT = [['all', 'S&P500'], ['n', '나스닥100'], ['t', '시총 50위'], ['e', 'ETF']];
+// 순위에는 S&P 500 회사만 올린다(석스님 2026-12-22). 바깥 회사는 찾기와 보유 목록에서만 보인다.
+const pass = z => filt === 'e' ? z.tag.includes('e') : z.tag.includes('s') && (filt === 'all' || z.tag.includes(filt));
 const by = (k, on = () => 1) => IX.rows.map(rowOf).filter(z => z[k] != null && pass(z) && on(z)).sort((a, b) => b[k] - a[k] || (a.t < b.t ? -1 : 1));
 const why = z => { const gap = sgn((z.sell / z.close - 1) * 100).slice(1), up = (z.need / z.close - 1) * 100;
   return z.state === 'buy' ? `파는 선까지 ${gap}` : z.state === 'avoid' ? `${z.days === 1 ? '방금 깨짐' : `깨진 지 ${z.days}일째`}, 선보다 ${sgn((z.close / z.sell - 1) * 100).slice(1)} 아래` : up > .01 ? `${usd(z.need, z.t)} 위로 ${sgn(up)} 남음` : z.early ? `가격은 됐고 ${z.early}거래일 더` : '반년 안에는 안 됨' };
 const spark = ([line, ...a], c) => { const X = i => (i / (a.length - 1) * 92 + 1).toFixed(1), Y = v => (33 - v / 99 * 30).toFixed(1);
   return `<svg viewBox="0 0 96 36" aria-hidden="true"><path d="M1 ${Y(line)}H93" stroke="var(--stop)" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M${a.map((v, i) => X(i) + ' ' + Y(v)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(a.length - 1)}" cy="${Y(a[a.length - 1])}" r="3.4" fill="var(--${c})" stroke="var(--bg)" stroke-width="1.2"/></svg>` };
-const line = (z, i, k, sub) => `<a class="pick" href="#${esc(z.t)}">${i == null ? '' : `<i class="rk">${i + 1}</i>`}<div class="nm"><b>${esc(z.name)}</b><small>${sub || why(z)}</small></div>${spark(z.spark, LIGHT[z.state])}<div class="r"><b>${usd(z.close, z.t)}</b><small>${z.chg > 0 ? '▲' : z.chg < 0 ? '▼' : ''} ${sgn(z.chg)}</small></div>${z[k] == null ? '<b class="sc">없음</b>' : `<b class="sc ${(k === 'hold' ? OWN : LIGHT)[z.state]}">${z[k].toFixed(1)}</b>`}</a>`;
+const line = (z, i, k, sub, tone) => `<a class="pick" href="#${esc(z.t)}">${i == null ? '' : `<i class="rk">${i + 1}</i>`}<div class="nm"><b>${esc(z.name)}</b><small>${sub || why(z)}</small></div>${spark(z.spark, LIGHT[z.state])}<div class="r"><b>${usd(z.close, z.t)}</b><small>${z.chg > 0 ? '▲' : z.chg < 0 ? '▼' : ''} ${sgn(z.chg)}</small></div>${z[k] == null ? '<b class="sc">없음</b>' : `<b class="sc ${tone || (k === 'hold' ? OWN : LIGHT)[z.state]}">${k === 'votes' ? z[k] : z[k].toFixed(1)}</b>`}</a>`;
 const item = r => line(rowOf(r), null, 'buy');
+const TR = makeTrend({$, usd, sgn, day, esc, pages, line, by});
 const RH = 68, spots = k => {
   const buy = k === 'buy', Z = by(k, z => z.state === (buy ? 'buy' : 'avoid')), P = IX.proof, g = P[buy ? 'buy' : 'sell'], n = i => Math.round(g[i].drop * 100);
   const say = buy ? `100점은 크게 다칠 위험이 가장 낮은 자리입니다. 석 달 안에 20% 넘게 빠진 일이 90점 이상은 100번 중 <b>${n(0)}번</b>, 70점대는 ${n(2)}번이었습니다. 더 많이 오르는 순서는 아닙니다.` : `갖고 있다면 다음 장에 팔 회사이고, 높을수록 위험합니다. 석 달 안에 20% 넘게 더 빠진 일이 90점 이상은 100번 중 <b>${n(0)}번</b>, 70점대는 ${n(2)}번이었습니다.`;
@@ -164,7 +166,9 @@ const board = () => {
   document.title = '타점 신호등';
   const LT = COLOR, OL = {go: '계속 보유하세요', slow: '팔 준비를 하세요', stop: '파세요'}, L = [];
   const both = P => { const b = spots('buy'), s = spots('hold'); P.innerHTML = `<div class="spots">${b.html}${s.html}</div>`; b.run(P); s.run(P) }, one = k => P => { const x = spots(k); P.innerHTML = x.html; x.run(P) };
-  if (wideNow.matches) L.push(['오늘의 자리', '', both]); else L.push(['살 자리', '', one('buy')], ['팔 자리', '', one('hold')]);
+  if (IX.cols.includes('stage')) wideNow.matches ? L.push(['추세', '', P => TR.board(P, IX, true)]) : L.push(['추세', '', P => TR.board(P, IX, false, 'l')], ['곧 바뀔 종목', '', P => TR.board(P, IX, false, 'r')]);
+  if (TM && IX.cols.includes('stage')) { L.push(['열 규칙', '', P => TR.team(P, TM, TP, wideNow.matches)]); if (!wideNow.matches) L.push(['열 규칙의 증거', '', P => { P.innerHTML = TR.team(P, TM, TP, false) }]) }
+  if (wideNow.matches) L.push(['위험이 낮은 자리', '', both]); else L.push(['살 자리', '', one('buy')], ['팔 자리', '', one('hold')]);
   L.push(['전체 순위', '', P => {
     const Z = by('buy'), n = k => Z.filter(z => LIGHT[z.state] === k).length;
     P.innerHTML = `<div class="lights">${Object.keys(LT).map(k => `<button type="button" class="${k}" data-k="${k}" aria-pressed="${light === k}"><b>${n(k)}</b><span>${LT[k]}</span></button>`).join('')}</div><div class="fill"></div>`;
@@ -184,8 +188,8 @@ addEventListener('claude:export', e => { if ($('.board .fill')) e.detail.setRows
 const view = () => {
   const h = decodeURIComponent(location.hash.slice(1)), v = h === 'record' || h === 'board' || !h ? h || 'board' : 'stock'; sweep(1); seq++;
   document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  v === 'board' ? board() : v === 'record' ? (document.title = '타점 성적표', main.innerHTML = '<section class="page"></section>', tabs($('.page'), 'record', [...record(S, {sgn, p0, esc}, IX), ...evolveTabs(EV, {esc}, wideNow.matches)])) : stock(h);
+  v === 'board' ? board() : v === 'record' ? (document.title = '타점 성적표', main.innerHTML = '<section class="page"></section>', tabs($('.page'), 'record', [...record(S, {sgn, p0, esc}, IX), ...trendProof(TP, {sgn}, wideNow.matches), ...recheckTab(RC, {esc}, wideNow.matches), ...evolveTabs(EV, {esc}, wideNow.matches)])) : stock(h);
 };
-Promise.all([json('data/index.json'), json('evo/book.json').catch(() => null)]).then(([d, e]) => { EV = e; IX = d; S = d.stats; $('#asof').textContent = `${day(d.asof)} 종가`; addEventListener('hashchange', view); wideNow.addEventListener('change', view); view() })
+Promise.all([json('data/index.json'), json('evo/book.json').catch(() => null), json('evo/recheck.json').catch(() => null), json('evo/trend.json').catch(() => null), json('data/team.json').catch(() => null)]).then(([d, e, r, tp, tm]) => { TP = tp; TM = tm?.asof === d.asof ? tm : null; EV = e; RC = r; IX = d; S = d.stats; $('#asof').textContent = `${day(d.asof)} 종가`; addEventListener('hashchange', view); wideNow.addEventListener('change', view); view() })
   .catch(e => { console.error(e); main.innerHTML = '<p class="load">판정 자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>' });
 }

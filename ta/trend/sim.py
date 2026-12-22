@@ -50,7 +50,7 @@ def quit_(x,c,P,s,t,top):
 @njit(cache=True)
 def sim(O,C,P,E,vr,U,ok,S,park,g,fake,a,b,cost):
     N=len(C);d1,d2,rs,cl,vm,slots,f0,add,addk,stop,ex,part,pf,reb,tst,sw,hold,pon,poff,key=g;d1=int(d1);d2=int(d2);sw=int(sw);slots=int(slots);ex=int(ex)
-    M=slots;sid=np.full(M,-1);sh=np.zeros(M);full=np.zeros(M);px=np.zeros(M);a0=np.zeros(M);top=np.zeros(M);last=np.zeros(M);unit=np.zeros(M);age=np.zeros(M);inv=np.zeros(M);back=np.zeros(M);pt=np.zeros(M,np.bool_);lp=np.zeros(M);ent=np.zeros(M)
+    M=slots;sid=np.full(M,-1);sh=np.zeros(M);full=np.zeros(M);px=np.zeros(M);a0=np.zeros(M);top=np.zeros(M);last=np.zeros(M);unit=np.zeros(M);age=np.zeros(M);inv=np.zeros(M);back=np.zeros(M);pt=np.zeros(M,np.bool_);lp=np.zeros(M);ent=np.zeros(M);ln=np.zeros(M)
     order=np.zeros(M)  # 내일 시가에 바꿀 몫: <0 이면 판 비율, >0 이면 살 비중
     pk2=0;new=np.zeros(64,np.int64);nn=0;cash=1.;eq=np.ones(b-a);expo=np.zeros(b-a);TR=np.zeros((20000,7));nt=0;held=np.zeros(N,np.bool_);pk=0
     if fake>=0:np.random.seed(fake)
@@ -87,7 +87,7 @@ def sim(O,C,P,E,vr,U,ok,S,park,g,fake,a,b,cost):
                 if sid[k]<0:
                     ap=P[0,s,t-1]/C[s,t-1];w=1./slots*min(1.6,max(.4,.025/ap));u=w*f0*E0;u=min(u,cash*.999)
                     if u<.004*E0:break
-                    sid[k]=s;held[s]=True;sh[k]=u/o/(1+cost);cash-=u;inv[k]=u;back[k]=0;px[k]=o;a0[k]=P[0,s,t-1];top[k]=o;last[k]=o;unit[k]=w*f0;full[k]=w;age[k]=0;pt[k]=False;ent[k]=t;order[k]=0;lp[k]=o
+                    sid[k]=s;held[s]=True;sh[k]=u/o/(1+cost);cash-=u;inv[k]=u;back[k]=0;px[k]=o;a0[k]=P[0,s,t-1];top[k]=o;last[k]=o;unit[k]=w*f0;full[k]=w;age[k]=0;pt[k]=False;ent[k]=t;order[k]=0;lp[k]=o;ln[k]=0
                     break
         nn=0
         # 2) 종가로 값 매기기. 남은 돈은 정한 곳에 둔다
@@ -109,8 +109,8 @@ def sim(O,C,P,E,vr,U,ok,S,park,g,fake,a,b,cost):
             if s<0:free+=1;continue
             c=C[s,t]
             if not np.isfinite(c):
-                if t+5<C.shape[1] and not np.isfinite(C[s,t:t+5]).any():  # 상장폐지: 마지막 값으로 정리
-                    cash+=sh[k]*lp[k];back[k]+=sh[k]*lp[k]
+                if t>=4 and not np.isfinite(C[s,t-4:t+1]).any():  # 5거래일을 기다려도 값이 없으면 마지막 값에서 비용을 내고 정리
+                    cash+=sh[k]*lp[k]*(1-cost);back[k]+=sh[k]*lp[k]*(1-cost)
                     if nt<20000:TR[nt]=np.array([ent[k],t,s,back[k]/inv[k]-1,inv[k],(back[k]-inv[k])/(inv[k]*3*a0[k]/px[k]),top[k]/px[k]-1]);nt+=1
                     held[s]=False;sid[k]=-1
                 continue
@@ -118,6 +118,8 @@ def sim(O,C,P,E,vr,U,ok,S,park,g,fake,a,b,cost):
             q=c<px[k]-stop*a0[k]
             if ex in(0,1,2,3):  # 평균선으로 파는 규칙은 산 자리가 선 아래면 첫 손절에 맡긴다
                 ml=P[(3,3,2,1)[ex],s,t];q=q or (quit_(ex,c,P,s,t,top[k]) and (top[k]>ml or age[k]>60))
+            elif ex==11:                                               # 8과 같되 선이 내려오지 않는다
+                q=q or c<ln[k];ln[k]=max(ln[k],top[k]-8*A)
             else:q=q or quit_(ex,c,P,s,t,top[k])
             if tst>0 and age[k]>=tst and age[k]<tst+3 and c<px[k]:q=True
             if hold==2 and not on:q=True

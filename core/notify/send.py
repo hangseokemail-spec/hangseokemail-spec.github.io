@@ -1,7 +1,7 @@
 """텔레그램 한 줄 보내기 중계(서버 작업 notify-relay, 2026-11-30 지휘 본부).
 클라우드 예약은 서버에 들어갈 수 없으니 core/notify/out/<이름>.md 를 올리면, 서버가 seoks-notify(텔레그램 봇,
 /usr/local/bin — 서버 봇 쪽에서 설치)로 그 글을 보낸다. 보낸 결과는 sent.json 에(성공·실패·없음). 키는 쓰지 않는다."""
-import glob, json, os, pwd, re, shutil, subprocess, urllib.parse, urllib.request, datetime as dt
+import glob, json, os, sys, pwd, re, shutil, subprocess, urllib.parse, urllib.request, datetime as dt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -110,7 +110,12 @@ def main():
         if not res.startswith('ok') and sent[k]['tries'] >= 3:
             fallback_letter(k, res, text)
     json.dump(sent, open(SENT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    left = [k for k, v in sent.items() if not str(v.get('result') or '').startswith('ok') and v.get('tries', 0) < 3]
+    if left:   # 못 보낸 글이 남음 — 실행기가 실패로 보고 다시 돌게(12/22 포트 v2 검증 5)
+        print('못 보낸 글', len(left), left[:5])
+        return 1
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
