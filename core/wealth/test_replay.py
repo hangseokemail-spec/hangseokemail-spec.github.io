@@ -1299,6 +1299,18 @@ def est_other():
         y, s, L, tmp = play({**X, 'cond': {'type': 'eps_cut', 'value': 5, 'period': '+1y'}, 'verify': [px]}, E('2026-12-23', 9.4, 280), live=280.0)
         y, s, *_ = play(x, E('2026-12-24', 9.4, 280), live=280.0, L=L, tmp=tmp)
         ok(y['state'] != '발동' and y.get('est_ask') == '2026-12-24' and '줄이자' not in s, f'화면용 선의 추정도 대조 {y["state"]}')
+        # 추정 때문에만 풀림에 닿으면 말없이 닫지 않고 협의체로 — 하루 틀린 값 + 진짜 첫날이 이틀로 보이는 장면(12/23 페이블)
+        R = {**X, 'verify': [px], 'release_verify': [up, {'type': 'close', 'ticker': 'BBB', 'op': '>=', 'value': 300}]}
+        L = tmp = None
+        for d, cur, c in (('2026-12-22', 10.0, 290), ('2026-12-23', 10.3, 290), ('2026-12-24', 10.3, 280)):
+            y, s, L, tmp = play(R, E(d, cur, c), live=float(c), L=L, tmp=tmp)
+        ask = [z for z in os.listdir(os.path.join(tmp, 'H', 'core', 'b', 'inbox')) if '추정대조' in z]
+        ok(y['state'] == '대기' and y.get('est_rel') == '2026-12-24' and '줄이자' not in s and ask, f'추정만의 풀림은 닫지 않고 일감 {y["state"]} {ask} {s}')
+        y, s, L, tmp = play(R, E('2026-12-25', 10.0, 280), live=280.0, L=L, tmp=tmp)
+        ok(y['state'] != '해제' and 'est_rel' not in y and '줄이자' not in s, f'되돌아가도 살아 있고 매매 글은 없음 {y["state"]} {s}')
+        y, s, *_ = play(R, E('2026-12-24', 10.3, 305), live=305.0)
+        ok(y['state'] == '해제', f'종가 풀림은 지금처럼 닫힘 {y["state"]}')
+        ok(any('모르는 칸' in z for z in CC.lint({**X, 'verify': [px, {'type': 'any', 'of': [px], 'items': [dn]}]})), 'any 안의 모르는 칸은 린트가 막음')
         for bad in (None, True, '', ['2026-12-24'], '2026-12-2'):
             ok(CC.verify({**X, 'verify': [px, dn], 'est_ok': bad, 'est_log': {CC._leaf_id(dn): {'2026-12-23': True}}}, E('2026-12-24', 9.4, 280))['ok'] is not True, f'모양이 틀린 대조는 안 통함 {bad}')
     finally:

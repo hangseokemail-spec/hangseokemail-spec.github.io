@@ -931,7 +931,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     blind, unsure = [], []   # 자료가 비어 못 잰 것 · 알린 뒤 모르게 된 것
     STANCE = stance_now(hub)
     pend, rearm, clash, again = [], [], [], []
-    est_ask = set()   # 나머지가 다 맞아 이익 추정의 다른 원천 대조만 남은 장
+    est_ask = set()   # 나머지가 다 맞아 이익 추정을 협의체가 확인할 일만 남은 장
+    est_rel = set()   # 이익 추정 때문에 풀림에 닿은 것으로 나온 장 — 틀린 추정으로 말없이 닫히지 않게 협의체가 정함
     stuck = {}   # 기다려도 '모름'이 안 풀리는 장 {id: 이번 회차에 선에 닿았나}
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
     STALE = stale_accounts(L)
@@ -1054,7 +1055,11 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                     for k in ('told_hold', 'fire_id', 'repeated', 'acked'):
                         x.pop(k, None)
         if st in ('대기', GATED):   # 대세로 쉬는 동안에도 풀림은 봄(12/22 네온 7차). 확정 자료로만 — 장중에 잠깐 닿은 것으로 손절 선이 사라지지 않게
-            if rl and rl['ok'] is True and not CC.expired(x, F):
+            x.pop('est_rel', None)
+            if rl and rl['ok'] is True and CC.EST_OTHER and not CC.expired(x, F) and (CC.released(x, F, no_est=True) or {}).get('ok') is not True:
+                x['est_rel'] = str((F.get('est') or {}).get('at') or '')[:10]   # 닫지 않고 기다림. verify의 풀림 줄이 '아님'이라 그 사이 매매 글은 나가지 않음
+                est_rel.add(tid)
+            elif rl and rl['ok'] is True and not CC.expired(x, F):
                 x.update(state='해제', closed_at=B.stamp(t), closed_why=str(rl.get('now') or '')[:200])
                 return
         if st in ('대기', GATED, '발동'):   # 12/18 JUDGE 17절 — 대세와 어긋난 트리거는 쉬게(알림 없음), 닿으면 재료 큐에만
@@ -1268,14 +1273,14 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         if not dry and B.queue_alert(L, rec):
             repeat.append(rec['id'])
         x.setdefault('repeated', {})[today] = rec['id']
-    if est_ask and not dry:   # 공개 편지엔 수만. 하루 한 장
+    if (est_ask or est_rel) and not dry:   # 공개 편지엔 수만. 하루 한 장
         at = str((F.get('est') or {}).get('at') or '')[:10]
-        B.task_file(hub, 'b', f"wealth-추정대조-{at}-{B.alert_id('est', ','.join(sorted(est_ask)), at)[:6]}", f"""# 자산관리사 — 이익 추정을 협의체가 확인할 트리거 {len(est_ask)}개 ({t:%Y-%m-%d})
+        B.task_file(hub, 'b', f"wealth-추정대조-{at}-{B.alert_id('est', ','.join(sorted(est_ask | est_rel)), at)[:6]}", f"""# 자산관리사 — 이익 추정을 협의체가 확인할 트리거 {len(est_ask | est_rel)}개 ({t:%Y-%m-%d})
 - 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: 즉시 · 실행: B만
 - 할 때: 바로
 - 모델: top
-- 이유: 약속한 조건 가운데 코드가 믿고 잴 수 있는 것은 모두 맞았다. 이익 추정이 든 트리거는 코드가 매매 글을 내지 않으므로 협의체가 정해야 한다.
-- 할 일: 비공개 장부 wealth/triggers.json의 `est_ask`가 {at}인 장마다 JUDGE.md 9절대로 협의체(Fable 최종, 아스트라 필수)로 다시 판단한다. 이익 추정 조건(약속과 풀림의 rev·eps)은 야후가 아닌 원천으로 같은 종목·같은 기간을 보고, 이어진 두 수집 날짜의 값과 판단한 뒤 풀림에 닿은 적이 있는지까지 확인한다. 맞으면 그 장을 '대체됨'으로 닫고, 추정을 뺀 새 장(종가 조건, 확인한 추정의 값·날짜·원천은 `basis`에)과 새 판단으로 낸다. 어긋나거나 못 찾으면 그대로 두고 `est_note`에 이유 한 줄.
+- 이유: 약속한 조건 가운데 코드가 믿고 잴 수 있는 것이 모두 맞은 장 {len(est_ask)}개, 이익 추정 때문에 풀림에 닿은 것으로 나온 장 {len(est_rel)}개. 이익 추정이 든 트리거는 코드가 매매 글을 내지도, 추정만으로 닫지도 않으므로 협의체가 정해야 한다.
+- 할 일: 비공개 장부 wealth/triggers.json의 `est_ask`나 `est_rel`이 {at}인 장마다 JUDGE.md 9절대로 협의체(Fable 최종, 아스트라 필수)로 다시 판단한다. 이익 추정 조건(약속·풀림의 rev·eps와 화면용 선 eps_cut)은 야후가 아닌 원천으로 같은 종목·같은 기간을 보고, 이어진 두 수집 날짜의 값과 판단한 뒤 풀림에 닿은 적이 있는지까지 확인한다. 풀림이 진짜면 그 장을 '해제'로 닫는다. 약속이 맞고 풀림에 안 닿았으면 그 장을 '대체됨'으로 닫고, 추정을 뺀 새 장(종가 조건, 확인한 추정의 값·날짜·원천은 `basis`에)과 새 판단으로 낸다. 어긋나거나 못 찾으면 그대로 두고 `est_note`에 이유 한 줄.
 
 ## 막힌 것
 없음

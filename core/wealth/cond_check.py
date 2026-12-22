@@ -799,10 +799,13 @@ def rel_log(x, F):
     return out
 
 
-def released(x, F):
+def released(x, F, no_est=False):
     """풀림 조건에 판단 뒤 한 번이라도 닿았나 → 줄(ok True = 풀림) 또는 None(풀림 조건 없음).
-    가장 최근 종가만 보면, 닿은 날 자료가 늦었거나 대세로 쉬는 사이 닿았다가 되돌아온 것을 잊고 나중에 울린다(12/22 네온 7차)."""
+    가장 최근 종가만 보면, 닿은 날 자료가 늦었거나 대세로 쉬는 사이 닿았다가 되돌아온 것을 잊고 나중에 울린다(12/22 네온 7차).
+    no_est = 이익 추정이 든 항목을 빼고 봄 — 장을 닫는 것은 코드가 믿고 잴 수 있는 것으로만(12/23 페이블)."""
     items = _rel_items(x)
+    if no_est:
+        items = [v for v in items if not any(z.get('type') in ('rev', 'eps') for z in leaves([v]))]
     if not items:
         return None
     if not x.get('release_verify') and items[0].get('type') == 'human':
@@ -1094,6 +1097,9 @@ def lint(x):
                 bad.append('released: due 날짜가 틀림')
         if ty == 'ind' and v.get('series') not in IND_KO:
             bad.append('ind: 모르는 지표')
+        odd = sorted(k for k in v if ty in ('any', 'all') and k not in ('type', 'of', 'text', 'note'))
+        if odd:   # 안에 든 조건을 다른 칸에 적으면 아무도 못 봄(12/23 페이블)
+            bad.append(f"{ty}: 모르는 칸 {'·'.join(odd)}")
         for s in v.get('of') or []:
             walk(s)
     items = x.get('verify')
