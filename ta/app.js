@@ -90,7 +90,7 @@ const stock = async t => {
     $('.say', el).innerHTML = `
       <div class="top"><div><h1>${esc(o.subject.name)}${o.subject.name === t ? '' : ' ' + esc(t)}</h1><p class="px"><b>${usd(px, t)}</b><span>${chg > 0 ? '▲' : chg < 0 ? '▼' : ''} ${sgn(chg * 100, 2)}</span><span${o.live ? '' : ' class="wd"'}>${o.live ? o.live.done ? day(o.today.t) + ' 마감값' : taLive.clock(o.live.at) + ' 시세' : day(o.inputs[0].as_of) + ' 종가'}</span></p></div>
       <div class="who" role="group" aria-label="이 종목을 갖고 있나요"><button type="button" id="no" aria-pressed="${!own}">없어요</button><button type="button" id="yes" aria-pressed="${own}">있어요</button></div></div>
-      <div class="v"><p class="big">${esc(lab)}</p>${sc ? `<button type="button" class="chipsc">${own ? '파는' : '사는'} 점수 <b>${pt(sc.value)}</b><span>${sc.rank ? `${sc.of}곳 중 ${sc.rank}위` : ''}</span></button>` : ''}</div>${turn ? `<p class="turn ${(own ? OWN : LIGHT)[o.live.state]}">${o.live.done ? '오늘 종가로는' : '이대로 마감하면'} "${turn}"로 바뀝니다${o.live.done ? '. 아침에 확정됩니다' : ''}.</p>` : ''}<dl class="do">${todo(o.live ? {...n, close: px, earliest: n.earliest && n.earliest - 1} : n, t)}</dl>${o.detail.trend ? `<button type="button" class="chipsc tg">추세 <b>${TR.NAME[o.detail.trend.stage]}</b>${(x => x && x < 1 ? `<span>${own ? '보유는 ' : '사더라도 '}${TR.PART(x)}만</span>` : '')(o.detail.trend.share[own ? 0 : 1])}</button>` : ''}<p class="fine">기술적 분석, 곧 차트만 보고 ${o.live ? day(o.inputs[0].as_of) + ' 종가로 ' : ''}낸 답입니다. <span class="wd">${note(o, n, t)}</span></p>`;
+      <div class="v"><p class="big">${esc(lab)}</p>${sc ? `<button type="button" class="chipsc">${own ? '파는' : '사는'} 점수 <b>${pt(sc.value)}</b><span>${sc.rank ? `${sc.of}곳 중 ${sc.rank}위` : ''}</span></button>` : ''}</div>${turn ? `<p class="turn ${(own ? OWN : LIGHT)[o.live.state]}">${o.live.done ? '오늘 종가로는' : '이대로 마감하면'} "${turn}"로 바뀝니다${o.live.done ? '. 아침에 확정됩니다' : ''}.</p>` : ''}<dl class="do">${todo(o.live ? {...n, turn, close: px, earliest: n.earliest && n.earliest - 1} : n, t)}</dl>${o.detail.trend ? `<button type="button" class="chipsc tg">추세 <b>${TR.NAME[o.detail.trend.stage]}</b>${(x => x && x < 1 ? `<span>${own ? '보유는 ' : '사더라도 '}${TR.PART(x)}만</span>` : '')(o.detail.trend.share[own ? 0 : 1])}</button>` : ''}<p class="fine">기술적 분석, 곧 차트만 보고 ${o.live ? day(o.inputs[0].as_of) + ' 종가로 ' : ''}낸 답입니다. <span class="wd">${note(o, n, t)}</span></p>`;
     $('#no').onclick = () => { own = false; held.delete(t); keep.set('held', [...held]); draw(); $('#no').focus() };
     $('#yes').onclick = () => { own = true; held.add(t); keep.set('held', [...held]); draw(); $('#yes').focus() };
     $('.chipsc:not(.tg)')?.addEventListener('click', () => T.to('점수')); $('.tg')?.addEventListener('click', () => T.to('추세'));
@@ -143,8 +143,8 @@ const COLOR = {go: '사도 됨', slow: '기다리기', stop: '팔 때'};
 const row = (k, v, x = '') => `<div><dt>${k}</dt><dd><b>${v}</b>${x ? `<span>${x}</span>` : ''}</dd></div>`;
 const todo = (n, t) => {
   const far = v => sgn((v / n.close - 1) * 100), up = n.need > n.close * 1.0001, line = row('파는 선', `${usd(n.sell, t)} 아래`, `지금보다 ${far(n.sell)}`);
-  if (own) return n.state === 'avoid' ? row('파는 때', '다음 장이 열릴 때', `파는 선 ${usd(n.sell, t)} 아래입니다`) : line + row('더 사는 것', n.state === 'buy' ? '괜찮습니다' : '기다리세요');
-  if (n.state === 'buy') return row('사는 때', '다음 장이 열릴 때') + line;
+  if (own) return n.state === 'avoid' ? row('파는 때', '다음 장이 열릴 때', `파는 선 ${usd(n.sell, t)} 아래입니다`) : line + row('더 사는 것', n.state === 'buy' ? n.turn ? '오늘 종가를 보고' : '괜찮습니다' : '기다리세요');
+  if (n.state === 'buy') return row('사는 때', n.turn ? '오늘 종가를 보고' : '다음 장이 열릴 때') + line;
   return row('살 가격', up ? `${usd(n.need, t)} 위` : `${usd(n.need, t)}를 지키면`, up ? `지금보다 ${far(n.need)}` : '지금 가격') + row('빠르면', n.earliest === 0 ? '오늘' : n.earliest === 1 ? '다음 거래일' : n.earliest ? `${n.earliest}거래일 뒤` : '반년 안에는 없음', n.earliest === 0 || n.earliest === 1 ? '그날 종가가 이 위면 다음 장에 삽니다' : n.earliest ? '그 가격을 지킬 때' : '1년 흐름이 바뀌려면 더 걸립니다');
 };
 const how = (n, t) => {
