@@ -236,6 +236,13 @@ def check(hub, site=None, now=None):
     add('briefs', '브리프 실적 탭 요지(최근 7일 콜)', 'warn' if nob else 'ok', f'최근 7일 {len(wk)}곳 중 요지 없음 {len(nob)}곳' + (f" ({', '.join(nob)})" if nob else ''),
         'radar-briefs(monthly.py --briefs)가 radar/index.html 바뀐 뒤 돌았는지 본다')
 
+    # v3 — 회사 화면이 넘김 묶음과 같은 콜을 보여 주나(12/22 — 3판 만들기가 실패하면 옛 판으로 남는데 아무 데도 안 보이던 것)
+    pg = (jl(os.path.join(hub, 'radar', 'v3', 'pages.json'), {}) or {}).get('pages') or {}
+    vb = [x['t'] for x in items if x['t'] in pg and str((pg[x['t']] or {}).get('call_date') or '')[:10] != str(x.get('call_date') or '')[:10]]
+    add('v3', '회사 화면(radar/v3)이 넘김 묶음과 같은 콜', 'warn' if (vb or not pg) else 'ok',
+        'radar/v3/pages.json 없음' if not pg else f'{len(items)}곳 중 다름 {len(vb)}곳' + (f" ({', '.join(vb[:12])})" if vb else ''),
+        'radar-rebuild의 3판 단계가 실패했는지(hq 편지 radar-rebuild-3판실패) 본다')
+
     worst = 'bad' if any(r['state'] == 'bad' for r in res) else ('warn' if any(r['state'] == 'warn' for r in res) else 'ok')
     return {'v': 2, 'at': now.isoformat(timespec='minutes'), 'radar_built': R.get('rebuilt_at') or R.get('built_at'), 'handoff_built': h.get('built'), 'state': worst,
             'about': 'core/radar/flow_check.py — 실적 레이더 → 브리프·석코노미·TOP100 고리와 12/20 P0 고침 다섯 가지 재발 점검(토큰 0)', 'checks': res}

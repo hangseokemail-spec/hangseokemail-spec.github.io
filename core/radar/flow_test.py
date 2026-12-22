@@ -264,15 +264,19 @@ class EarnDrift(unittest.TestCase):   # 12/20 결정 C — 집필 뒤 바뀐 어
 class Flow(unittest.TestCase):
     def test_flow_check_catches_regressions(self):
         hub = tempfile.mkdtemp()
-        os.makedirs(os.path.join(hub, 'radar'))
+        os.makedirs(os.path.join(hub, 'radar', 'v3'))
         c = co_call(verdict={'tag': None, 'label': None, 'line': '매출 +20%', 'why': []}, reaction={'d1': 1.0, 'session': 'bmo', 'base_date': '2026-10-27'})
         R = {'companies': {'AAA': c}, 'rebuilt_at': '2026-12-20T10:00+09:00', 'consistency': {'ok': True, 'bad': []}, 'stage0': '2026-12-15'}
         def write(R):
             open(os.path.join(hub, 'radar', 'index.html'), 'w', encoding='utf-8').write('<script>const R = ' + json.dumps(R, ensure_ascii=False) + ';</script>')
             events.handoff(R, os.path.join(hub, 'radar', 'handoff.json'), days=99999)
         write(R)
+        cd = json.load(open(os.path.join(hub, 'radar', 'handoff.json')))['items'][0]['call_date']
+        pages = lambda d: json.dump({'pages': {'AAA': {'call_date': d}}}, open(os.path.join(hub, 'radar', 'v3', 'pages.json'), 'w'))
+        pages(cd)
         st = lambda: {r['key']: r['state'] for r in flow_check.check(hub)['checks']}
         self.assertEqual({v for k, v in st().items() if k != 'briefs'}, {'ok'})
+        pages('2026-01-01'); self.assertEqual(st()['v3'], 'warn'); pages(cd)   # 회사 화면만 옛 콜에 멈춤
         bad = copy.deepcopy(R); bad['companies']['AAA']['verdict']['label'] = '좋아짐'; write(bad)
         self.assertEqual(st()['leak'], 'bad')
         bad = copy.deepcopy(R); bad['companies']['AAA']['numbers']['period_end'] = '2026-06-30'; write(bad)
