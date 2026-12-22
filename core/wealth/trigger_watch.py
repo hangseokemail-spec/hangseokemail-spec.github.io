@@ -1284,6 +1284,18 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         if not dry and B.queue_alert(L, rec):
             repeat.append(rec['id'])
         x.setdefault('repeated', {})[today] = rec['id']
+    new = sorted(str(x.get('id')) for x in trs if isinstance(x, dict) and x.get('state') not in ('해제', '만료', '대체됨', '닫음') and x.get('verify') and str(x.get('until') or '9') >= today and CC.hand_why(x, F) == CC.UNREAD)
+    if new and not dry:   # 걸어 둔 뒤 미리 맞춰 봄 — 닿은 뒤에 읽으면 늦음
+        B.task_file(hub, 'b', f"wealth-글맞춤-{today}-{B.alert_id('read', ','.join(CC.read_sig(x) for x in trs if isinstance(x, dict) and str(x.get('id')) in new), today)[:6]}", f"""# 자산관리사 — 할 일 글과 조건을 맞춰 볼 트리거 {len(new)}개 ({t:%Y-%m-%d})
+- 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: 즉시 · 실행: B만
+- 할 때: 바로
+- 모델: top
+- 이유: 글은 '사흘 연속'인데 조건은 이틀인 것처럼 둘이 어긋나면 틀린 매매 글이 나간다. 그래서 그 장을 쓴 쪽이 아닌 자리가 읽어 본 장만 서버가 매매 글을 낸다. 읽기 전에 조건에 닿으면 '아직 사고팔지 마세요'만 나간다.
+- 할 일: `python3 core/wealth/trigger_read.py list --ledger <비공개 장부>`로 안 읽은 장을 보고, 한 장씩 `show <id>`로 할 일 글과 조건을 읽는다. 계좌·종목·사고파는 방향·가격·방향(이상·이하)·며칠 연속·기한·대세·수량(지금 보유와 맞는지)이 모두 같은 뜻이면 `ok <id> --by <읽은 자리>`. 하나라도 다르면 `ok`를 하지 말고 협의체(Fable 최종)로 장을 고쳐 다시 건다. 한꺼번에 찍지 않는다. 끝나면 장부 main에 올린다.
+
+## 막힌 것
+없음
+""", t)
     if (hand_ask or hand_rel) and not dry:   # 공개 편지엔 수만. 하루 한 장
         B.task_file(hub, 'b', f"wealth-협의체확인-{today}-{B.alert_id('hand', ','.join(sorted(hand_ask | hand_rel)), today)[:6]}", f"""# 자산관리사 — 협의체가 확인할 트리거 {len(hand_ask | hand_rel)}개 ({t:%Y-%m-%d})
 - 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: 즉시 · 실행: B만

@@ -14,7 +14,7 @@ os.environ['WEALTH_GATE_FILE'] = _G
 import wbase as B  # noqa: E402
 import alert_gate as AG  # noqa: E402
 import cond_check as CC  # noqa: E402
-CC.EST_TWICE = CC.HAND = False   # 추정 이틀 확인은 est_twice(), 다른 원천 대조는 est_other()에서 따로 시험
+CC.EST_TWICE = CC.HAND = CC.SIGN = False   # 추정 이틀 확인은 est_twice(), 다른 원천 대조는 est_other()에서 따로 시험
 import push as PU  # noqa: E402
 import trigger_watch as TW  # noqa: E402
 
@@ -1374,6 +1374,34 @@ def two_closes():
     ok((sp(6900), sp(7200), sp(7068), sp(7072)) == (False, True, None, None), '지수는 선에서 떨어져 있을 때만')
     g['bars']['^GSPC'] = [('2026-12-22', 5000.0, None), ('2026-12-23', 4800.0, None)]; g['alt'] = {**a, 'SPY': {'2026-12-22': 500.0, '2026-12-23': 480.0}}; g['bars']['SPY'] = [('2026-12-22', 500.0, None), ('2026-12-23', 480.0, None)]
     ok(sp(4775.75) is None, 'SPY와 0.49%p 벌어진 날 틀린 지수 종가 하나로 무효선을 넘기지 않음')
+    g['bars']['^GSPC'] = [('2026-12-22', 7500.0, None), ('2026-12-23', 7100.0, None)]; g['alt'] = {**a, 'SPY': {'2026-12-22': 500.0, '2026-12-23': 480.5}}; g['bars']['SPY'] = [('2026-12-22', 500.0, None), ('2026-12-23', 480.5, None)]
+    ok(sp(7097) is None, '크게 내린 날에도 폭은 %포인트로(7,095까지 봄)')
+    g['bars']['^GSPC'][0] = ('2026-12-21', 7500.0, None); g['alt']['SPY']['2026-12-21'] = 500.0; g['bars']['SPY'].insert(0, ('2026-12-21', 500.0, None))
+    ok(sp(6000) is None, '중간 일봉이 빠지면 하루짜리 폭으로 견주지 않음')
+    ok(CC.from_cond({'type': 'price_above', 'op': '<=', 'value': 100}, 'BBB') is None and CC.from_cond({'type': 'price_below', 'op': '<', 'value': 100}, 'BBB')['op'] == '<', '가격 선도 종류와 방향이 어긋나면 못 읽음')
+    # 할 일 글과 조건을 다른 자리가 맞춰 본 장만 코드가 냄
+    CC.HAND = CC.SIGN = True
+    try:
+        import trigger_read as TR
+        T0 = m + '08:50'
+        y, t_, *_ = play(X, E(T0, 281, 281), live=281.0)
+        ok(y['state'] == AG.NEED and '줄이자' not in t_ and '아직 사고팔지 마세요' in t_, f'안 읽은 장은 매매 글 없음 {y["state"]}')
+        book_ = {'t-two': {'sig': CC.read_sig(X), 'by': '시험'}}
+        G_ = lambda *z: {**E(*z), 'read': book_}
+        y, t_, L, tmp = play(X, G_(T0, 281, 281), live=281.0)
+        ok(y['state'] == '발동' and '줄이자' in t_ and CC.read_sig(y) == CC.read_sig(X), f'읽은 장은 그대로 울리고 서버가 돌아도 도장이 남음 {y["state"]}')
+        for ch in ({'action': 'acc1 BBB 절반 줄이자'}, {'verify': [{**X['verify'][0], 'value': 285.5}]}, {'until': '2027-02-04'}):
+            y, t_, *_ = play({**X, **ch}, G_(T0, 281, 281), live=281.0)
+            ok(y['state'] != '발동' and '줄이자' not in t_, f'고친 장은 다시 읽어야 함 {list(ch)}')
+        y, t_, *_ = play(X, E(T0, 301, 301), live=301.0)
+        ok(y['state'] == '대기' and y.get('hand_rel'), f'안 읽은 장은 말없이 닫지도 않음 {y["state"]}')
+        ok(play(X, G_(T0, 301, 301), live=301.0)[0]['state'] == '해제', '읽은 장의 풀림은 닫힘')
+        with tempfile.TemporaryDirectory() as d_:
+            os.makedirs(os.path.join(d_, 'wealth')); json.dump({'triggers': [{**X, 'by': '쓴이', 'state': '대기'}]}, open(os.path.join(d_, 'wealth', 'triggers.json'), 'w'))
+            ok(TR.stamp(d_, 't-two', '쓴이') and TR.stamp(d_, 't-two', '') and TR.stamp(d_, 'zz', '다른 자리') and TR.stamp(d_, 't-two', '다른 자리') is None
+               and json.load(open(os.path.join(d_, 'wealth', 'trigger_read.json')))['t-two']['sig'] == CC.read_sig(X), '쓴 쪽은 스스로 도장을 못 찍음')
+    finally:
+        CC.HAND = CC.SIGN = False
     # 대세 무효선에 둘째 원천이 없는 지수 — 안 닿았다고 믿지 않음
     CC.HAND = True
     try:
@@ -1391,7 +1419,7 @@ def two_closes():
     V = lambda n: [{'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 285, 'days': n}]
     said = lambda txt, n: any('연속' in z for z in CC.lint({**X, 'label': '', 'action': txt, 'verify': V(n)}))
     ok(said('BBB 종가 285 아래 사흘 연속이면 전부 줄이자', 2) and not said('BBB 종가 285 아래 사흘 연속이면 전부 줄이자', 3) and said('BBB 종가 285 아래 세 거래일 유지면 전부 줄이자', 2)
-       and said('BBB 종가 285 아래 연속이면 전부 줄이자', 2) and not said('BBB 종가 285 아래 2일 연속 50일선 아래면 전부 줄이자', 2), '한글로 적은 날 수도 읽고, 며칠인지 모르는 연속은 막음')
+       and said('BBB 종가 285 아래 열이틀 연속이면 전부 줄이자', 2) and said('BBB 종가 285 아래 연속이면 전부 줄이자', 2) and not said('BBB 종가 285 아래 2일 연속 50일선 아래면 전부 줄이자', 2), '한글로 적은 날 수도 읽고, 며칠인지 모르는 연속은 막음')
     # 되짚는 날도 둘째가 있어야 — 국내·지수는 둘째가 원래 없어 코드가 닫지도 내지도 않음
     K = {**X, 'release_verify': [{'type': 'close', 'ticker': 'BBB', 'op': '>=', 'value': 300}]}
     f = E('2026-12-25T08:50', 290, 290); f['bars']['BBB'][-2] = ('2026-12-23', 300.1, None); f['alt']['BBB'].pop('2026-12-23')

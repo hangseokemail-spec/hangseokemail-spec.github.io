@@ -27,7 +27,7 @@
 12/22 06:04 오발동의 원인). 종가는 **판단한 뒤(발표 조건이 있으면 그 발표가 들어온 뒤)에 나온 것만** 센다 —
 '이틀 연속'이면 그 뒤 종가 둘. 장중 값은 절대 쓰지 않는다. 이틀 연속은 거래일 달력으로 빠진 날이 없어야 인정.
 """
-import datetime as dt, json, math, os, re, sys
+import datetime as dt, hashlib, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -41,6 +41,7 @@ SETTLE_MIN = 20       # 마감 뒤 이만큼 지나야 종가를 확정으로 �
 JUMP = 0.30           # 하루에 이보다 크게 움직인 종가는 자료 오류일 수 있어 사람이 확인
 EST_MAX_DAYS = 4      # 이익 추정 자료 나이
 EST_TWICE = True      # 이익 추정은 수집 두 번(다른 날) 이어서 같은 쪽일 때만 — 하루 틀린 값으로 울리지 않게(12/22 페이블)
+SIGN = True   # 할 일 글과 조건을 쓴 쪽이 아닌 자리가 맞춰 본 장(trigger_read.py)만 코드가 매매 글을 냄 — 시험만 끔
 HAND = True   # 믿고 잴 수 없는 조건(by_hand)이 든 장은 코드가 매매 글을 내지 않고 협의체로 넘김 — 시험만 끔
 IND_MAX_DAYS = {'fg': 2, 'a50': 2, 'dgs10': 3, 'hy': 3}   # 그 값 뒤로 지난 미국 거래일 수(연휴에 달력 날짜로 세면 멀쩡한 값이 막힘)
 MARGIN_MAX_DAYS = 70
@@ -162,13 +163,13 @@ def from_cond(c, target):
         if str(k) in ('fg', 'a50', 'margin_dd', 'vix'):
             way = {'price_above': '>', 'price_below': '<', 'indicator': ''}.get(ty)   # 종류가 없거나 모르는 종류면 못 읽는 것
             op = c.get('op') or {'>': '>=', '<': '<='}.get(way)
-            if way is None or not op or not str(op).startswith(way):   # 방향이 없거나 종류와 어긋남
+            if way is None or not op or op not in ('<', '<=', '>', '>=') or not op.startswith(way):   # 방향이 없거나 종류와 어긋남
                 return None
             return {'type': 'close', 'ticker': '^VIX', 'op': op, 'value': c['value']} if k == 'vix' else {'type': 'ind', 'series': k, 'op': op, 'value': c['value']}
-        if ty == 'price_above':
-            return {'type': 'close', 'ticker': k, 'op': '>=', 'value': c['value']}
-        if ty == 'price_below':
-            return {'type': 'close', 'ticker': k, 'op': '<=', 'value': c['value']}
+        if ty in ('price_above', 'price_below'):
+            way = '>' if ty == 'price_above' else '<'
+            op = c.get('op') or way + '='
+            return {'type': 'close', 'ticker': k, 'op': op, 'value': c['value']} if op in (way, way + '=') else None   # 종류와 방향이 어긋나면 못 읽는 것
         if ty == 'price_range':
             return {'type': 'all', 'of': [{'type': 'close', 'ticker': k, 'op': '>=', 'value': c['lo']}, {'type': 'close', 'ticker': k, 'op': '<=', 'value': c['hi']}]}
         if ty == 'ma_gap':
@@ -227,7 +228,7 @@ def known(LG, r):
 
 def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=(), oldest=None):
     """실제 자료. bars = {대상: [(날짜, 종가, 분할)]}, 풀에 있는 것만(바깥 호출 없음)."""
-    F = {'t': t, 'bars': {}, 'market': {}, 'est': {}, 'ind': {}, 'ind_hist': {}, 'hold': {}, 'cash': {}, 'stance': B.load(os.path.join(hub, 'core', 'stance', 'current.json'), None), 'rel': {}, 'rel_day': {}}
+    F = {'t': t, 'bars': {}, 'market': {}, 'est': {}, 'ind': {}, 'ind_hist': {}, 'hold': {}, 'cash': {}, 'stance': B.load(os.path.join(hub, 'core', 'stance', 'current.json'), None), 'rel': {}, 'rel_day': {}, 'read': B.load(os.path.join(L, 'wealth', 'trigger_read.json'), {}) or {}}
     F['jump_ok'] = B.load(os.path.join(L, 'wealth', 'jump_ok.json'), {})
     H = B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}
     F['hold'] = B.holdings(L, H)   # 한 번 읽은 것으로 유효성과 수량을 함께 — 두 번 읽다 한쪽만 실패하면 멀쩡한 계좌가 빈 계좌가 됨
@@ -337,11 +338,12 @@ SPY_GAP = .015   # SPY와 S&P500의 하루 등락 차이는 2009년 뒤 가장 �
 
 
 def _seen(F, k, rows, gap=0.0):
-    """둘째 원천의 종가를 첫 원천과 같은 기준으로 {날짜: 값} — 분할 전 날은 분할 비율로 나눔. ^GSPC는 앞날 종가 × SPY 등락 × (1+gap)."""
+    """둘째 원천의 종가를 첫 원천과 같은 기준으로 {날짜: 값} — 분할 전 날은 분할 비율로 나눔. ^GSPC는 앞날 종가 × (SPY 등락 + gap)."""
     A = F['alt'].get(k) or {}
     if k == '^GSPC' and not A:
         spy = _seen(F, 'SPY', F['bars'].get('SPY') or [(d, 1, None) for d in sorted(F['alt'].get('SPY') or {})])
-        return {b[0]: a[1] * spy[b[0]] / spy[a[0]] * (1 + gap) for a, b in zip(rows, rows[1:]) if a[1] and spy.get(a[0]) and spy.get(b[0])}
+        near = lambda a, b: prev_session('us', dt.date.fromisoformat(b)).isoformat() == a   # 중간 일봉이 빠진 날은 하루짜리 폭으로 못 견줌
+        return {b[0]: a[1] * (spy[b[0]] / spy[a[0]] + gap) for a, b in zip(rows, rows[1:]) if a[1] and spy.get(a[0]) and spy.get(b[0]) and near(a[0], b[0])}   # gap은 %포인트라 더함
     out, f = {}, 1.0
     for d, _, sp in reversed(rows):
         if A.get(d):
@@ -361,6 +363,9 @@ def by_hand(v, F):
     return ty not in ('any', 'all', 'held', 'not_held', 'released', 'stance', 'ind') or ty == 'ind' and v.get('series') not in IND_SURE
 
 
+UNREAD = '할 일 글과 조건을 아직 맞춰 보지 않음'
+
+
 def hand_why(x, F):
     """이 장을 협의체가 직접 확인해야 하는 이유(없으면 None) — 조건 하나하나(by_hand)와, 코드가 헷갈릴 수 있는 장의 모양."""
     items, rel, cond = x.get('verify') if isinstance(x.get('verify'), list) else [], _rel_items(x), x.get('cond') or {}
@@ -375,7 +380,22 @@ def hand_why(x, F):
         return '지나친 때의 말이 따로 있음'
     if any(v.get('until') and str(v['until'])[:10] != str(x.get('until'))[:10] for v in leaves(items)):   # 조건의 기한이 먼저 끝나면 풀리지 않았는데 '풀렸습니다'가 나감(페이블 22차)
         return '조건의 기한과 장의 기한이 다름'
-    return None
+    return UNREAD if unread(x, F) else None
+
+
+READ_KEYS = ('id', 'made', 'confirmed_at', 'account', 'accounts', 'target', 'side', 'action', 'label', 'from_pct', 'to_pct', 'legs', 'say',
+             'cond', 'cond_role', 'verify', 'release', 'release_verify', 'until', 'stance_gate', 'past_pct')
+
+
+def read_sig(x):
+    """글과 구조 전체의 지문 — 한 글자·숫자 하나만 바뀌어도 달라져 다시 맞춰 봐야 함."""
+    return hashlib.sha256(json.dumps({k: x.get(k) for k in READ_KEYS}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:20]
+
+
+def unread(x, F):
+    """할 일 글과 조건이 같은 뜻인지 다른 자리가 읽어 본 적이 없나. 글을 코드가 모두 읽을 수는 없어서(12/23 '사흘'·'열이틀') 읽은 장만 코드가 냄."""
+    r = (F.get('read') or {}).get(str(x.get('id'))) if isinstance(F.get('read') or {}, dict) else None
+    return SIGN and not (isinstance(r, dict) and r.get('sig') == read_sig(x))
 
 
 def _two(v, x, F, floor):
@@ -910,7 +930,7 @@ def released(x, F, sure=False):
     sure = 협의체가 볼 조건(by_hand)이 든 항목을 빼고 봄 — 장을 닫는 것은 코드가 믿고 잴 수 있는 것으로만(12/23 페이블)."""
     items = _rel_items(x)
     if sure:
-        items = [v for v in items if not any(by_hand(z, F) or z.get('type') == 'all' and any(q.get('type') in NOW_ONLY for q in leaves(z.get('of'))) for z in leaves([v]))]
+        items = [] if unread(x, F) else [v for v in items if not any(by_hand(z, F) or z.get('type') == 'all' and any(q.get('type') in NOW_ONLY for q in leaves(z.get('of'))) for z in leaves([v]))]
     if not items:
         return None
     if not x.get('release_verify') and items[0].get('type') == 'human':
@@ -1260,7 +1280,7 @@ def lint(x):
         days = min([int(v.get('days') or 1) for v in mine] or [1])
         said_n = [int(m[1]) for m in re.finditer(r'(\d+) ?(?:거래)?일 ?(?:간 |동안 )?(?:연속|연달아|유지|안착)', text)]
         said_n += [int(m[1]) for m in re.finditer(r'(?:연속|연달아) ?(\d+) ?(?:거래)?일(?!선| ?이동| ?평균| ?이평)', text)]
-        said_n += [n for w, n in DAYS_KO.items() if re.search(w, text)]
+        said_n += [n for w, n in DAYS_KO.items() if re.search('(?<![가-힣])' + w, text)]
         want = max(said_n + [2 if re.search(r'연속|연달아', text) else 1])
         if len([1 for _ in re.finditer(r'연속|연달아', text)]) and not said_n:   # 며칠인지 모르는 '연속'은 어림하지 않음
             bad.append("글에 '연속'이 있는데 며칠인지 읽지 못함 — '종가 3일 연속'처럼 숫자로 적음")
