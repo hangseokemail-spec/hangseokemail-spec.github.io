@@ -41,6 +41,8 @@ td.n{text-align:right;font-weight:700}tr.go{cursor:pointer}tr.go:hover td{backgr
 </style></head><body>
 <header class="top"><div class="r1"><span class="co">실적 레이더<small id="asof"></small></span><span class="brand">점 = 한 회사 · 선 = 회사끼리 이어짐 · 면 = 업종 전체 그물</span><div class="srch"><input id="q" placeholder="회사 찾기 — 이름·티커" autocomplete="off" aria-label="회사 찾기"><div class="sug" id="sug" hidden></div></div><button class="gear" id="gear" aria-label="설정" title="설정(풀이 모델)">⚙</button></div>
 <nav class="tabs" id="tabs"><button data-p="f1" class="on"><i>1</i>발표 일정</button><button data-p="f4"><i>2</i>새 분석 · 주간 총평</button><button data-p="f2"><i>3</i>선 목차 · 회사끼리 연결</button><button data-p="f3"><i>4</i>면 목차 · 업종 지도</button></nav></header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head-into=".top .r1"></script>
 <section class="pg on" id="f1" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)"></section>
 <section class="pg" id="f4" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)"></section>
 <section class="pg" id="f2" style="grid-template-rows:auto minmax(0,1fr)"></section>

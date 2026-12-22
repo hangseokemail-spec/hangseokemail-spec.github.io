@@ -40,7 +40,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | `hub.js` | 열 때마다 각 프로그램의 목록 JSON을 직접 읽어(캐시 없이) 최신 호 카드를 그린다. 20분마다·화면에 돌아올 때 다시 읽는다. 어댑터: `index`(목록 JSON) · `seoks-wind` · `guru13f` · `stock` · `chart`(Chart의 `data/top10.json`) · `hub`(hub.json 한 개) · `static`. `source.stack`(최대 8)이면 최근 호마다 카드(`id--2`…)를 늘린다 |
 | `index.html` | 디자인 전부(애플 홈페이지 느낌, Pretendard + Playfair Display, Noto Serif KR 900). 반응형 4가지: PC·태블릿 가로(세로 카드) / 태블릿 세로·휴대폰 가로(가로 카드 2줄) / 휴대폰 세로(1줄 목록) / 낮은 가로 화면(압축) |
 | `summaries.json` | `프로그램 id → 호 키 → 핵심 한 문장`. 호 키는 `python3 tools/latest.py`가 알려 준다 |
-| `home.js` | 각 프로그램 화면의 떠 있는 '가판대' 단추(끌어서 옮기기, 기기마다 자리 기억) |
+| `home.js` | 이전·가판대 단추. **금융 앱은 머리줄 모드**(12/22 석스님 "링크로 넘어가면 이전으로") — `data-head`·`data-head-into`, 링크로 넘어오면 '‹ 브리프'처럼 돌아갈 곳이 가판대 앞에 뜬다. 새 앱을 더하면 파일 안 `NAMES`에 이름 한 줄. 그 밖의 앱은 떠 있는 단추(끌어서 옮기기). 고치면 `?v=`를 모두 올리고 `node tools/test_home.mjs` |
 | `tools/latest.py` | 프로그램마다 최신 호 키와 요약 유무(summaries.json 기준) — 앱이 요약을 빠뜨렸는지 볼 때만 |
 | `tools/check.py` | 기기 7가지 × 탭마다 오류·카드 높이·줄 맞춤·가로 넘침·한 화면 넘침 점검. 기본은 문제·넘침 줄과 합계만 출력(`--all`이면 전부), 탭 이름을 주면 그 탭만. 화면은 `/tmp/hub_check/` |
 
