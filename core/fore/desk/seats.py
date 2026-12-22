@@ -321,6 +321,7 @@ JSON 하나만 적는다. 다른 글은 적지 않는다. 확률은 0.01~0.99의
 
 def grade(folder):
     """시험 셋을 공용 자(core/div ruler.entry_exam)로 본다: 되풀이 4%p 아래, 의견 가운데 자료에서 나온 몫(follows)이 다른 날 자료로는 .5, 뒤집은 자료로는 1 이상, 남과의 거리가 되풀이의 1.5배 이상.
+    월급날은 통과해도 기자로 들이지 않는다(RULES.md 6절: 표를 옮겨 적는 일은 코드가 한다).
     남과의 거리는 함께 받은 물음이 스물이 넘는 자리하고만 잰다. 물음 다섯을 함께 받은 자리는 둘 다 과거 비율 가까이 있어 언제나 가까워 보인다."""
     ruler = __import__('desk').shared('ruler')
     if not ruler:
@@ -335,6 +336,8 @@ def grade(folder):
     F = {s: read(s, 'flip') for s in SEATS}; A, out = {s: [read(s, 'a'), read(s, 'b'), F[s] or read(s, 'swap')] for s in SEATS}, {}; M = {s: {q['id']: x[0].get(q['id']) for q in Q['market']} for s, x in A.items() if x[0]}
     for s, (a, b, c) in A.items():
         if a and b and c:
+            if s == 'gwangjang':      # 글의 방향을 읽어야 답할 수 있는 물음만. 크게 움직이나(.jump)는 말이 늘었는지만 보는 규칙이라 뺀다
+                a, b, c = ({q: v for q, v in x.items() if not q.endswith('.jump')} for x in (a, b, c))
             base = {q['id']: q['base'] for q in Q['market'] + Q['own'].get(s, [])}; near = {t: x for t, x in M.items() if t != s and sum(M[s][q] is not None and x[q] is not None for q in x) >= ruler.MIN_SHARED}
             out[s] = {'이름': SEATS[s][0], **ruler.entry_exam(a, b, c, near, base, flipped=bool(F[s]) or SEATS[s][5] in ('fake', 'mirror'), days=1)}
     return out
