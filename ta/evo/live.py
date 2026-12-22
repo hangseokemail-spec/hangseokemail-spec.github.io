@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""도전자의 오늘. frozen.json에 못 박은 규칙들로 오늘 점수를 매겨 log/<연도>.jsonl에 한 줄씩 남긴다(서버에서 매일).
+"""도전자의 오늘. frozen.json에 못 박은 규칙들로 오늘 점수를 매겨 ../log/challenger-<연도>.jsonl에 한 줄씩 남긴다(서버에서 매일).
   python3 ta/evo/live.py [--asof 날짜] [--print]
 점수 = 규칙마다 그 규칙을 통과한 종목 안에서의 자리(0~100)를 평균한 값. 문에 걸리면 그 규칙에서는 0."""
 import argparse
@@ -135,11 +135,11 @@ def main(a):
     day, fz, T, P = today(a.asof)
     s = P.mean(0)
     o = np.argsort(-s)
-    row = dict(d=day, frozen=fz['at'], buy={T[i]: round(float(s[i]), 1) for i in o})
+    row = dict(d=day, frozen=fz['at'], buy={T[i]: round(float(s[i])) for i in o}, solo={T[i]: round(float(P[fz['solo']][i])) for i in np.argsort(-P[fz['solo']])[:40]})
     if a.print:
         print(day, len(T), [(T[i], round(float(s[i]), 1)) for i in o[:15]])
         return
-    p = os.path.join(HERE, 'log', day[:4] + '.jsonl')
+    p = os.path.join(HERE, '..', 'log', f'challenger-{day[:4]}.jsonl')
     os.makedirs(os.path.dirname(p), exist_ok=True)
     old = [x for x in open(p, encoding='utf-8') if json.loads(x)['d'] != day] if os.path.exists(p) else []
     with open(p, 'w', encoding='utf-8') as f:

@@ -49,6 +49,11 @@ def main():
         t = book['frozen']['team'][0]
         book['line'] = chain(t['id'])
         book['frozen'] = dict(at=book['frozen']['at'])
+    if 'opened' in book:
+        r = book['opened']['result']
+        book['exam'] = [dict(name=n, ex=r[k]['year_ex'], crash=r[k]['crash'], years=r[k]['ex_folds'], alpha=r[k]['alpha'][0]) for n, k in (('도전자: 열 규칙 연합', '열 규칙 연합'), ('도전자: 예심 1등', '예심 1등'), ('지금 초록불 전체', '초록불 전체'), ('지금 점수 상위', '지금 챔피언'))]
+        book['all'], book['sell'] = r['지금 챔피언']['crash_all'], {k: r['팔 때'][k] for k in ('gain', 'depth', 'gain_cash', 'depth_cash', 'trades')}
+        del book['opened']
     json.dump(book, open(os.path.join(HERE, 'book.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print({k: v for k, v in book.items() if k not in ('changes', 'line')})
 

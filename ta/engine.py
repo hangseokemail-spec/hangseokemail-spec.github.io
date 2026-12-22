@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import os
 import re
+import subprocess
 import sys
 from zoneinfo import ZoneInfo
 
@@ -299,6 +300,7 @@ def build(out, tickers):
         json.dump(dict(version=R.VERSION, score_version=P.VERSION, asof=asof, made=dt.datetime.now(KST).isoformat(timespec='minutes'), members=mem['source'], stats=STATS, proof=P.FIT['proof'],
                        cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof', 'buy', 'hold', 'tag', 'spark'], rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
     keep_log(asof, idx)
+    challengers()
     print(f'{len(idx)}종목 저장, {len(bad)}종목 제외, 기준일 {asof}', file=sys.stderr)
 
 
@@ -394,6 +396,16 @@ def keep_log(asof, idx):
     row = dict(d=asof, v=R.VERSION, score=dict(v=P.VERSION, buy={r[0]: r[11] for r in idx if r[11] is not None and r[10] == asof}), **{s: [r[0] for r in idx if r[3] == s and r[10] == asof] for s in (R.BUY, R.WAIT, R.EDGE, R.AVOID)})
     with open(p, 'w', encoding='utf-8') as f:
         f.writelines(sorted(old + [json.dumps(row, separators=(',', ':')) + '\n'], key=lambda x: json.loads(x)['d']))
+
+
+def challengers():
+    """떨어진 도전자도 날마다 점수를 남겨 앞날의 기록으로 다시 겨룬다(evo/live.py). numpy가 필요해 따로 돌리고, 실패해도 본 판정은 그대로 나간다."""
+    try:
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'evo', 'live.py')], capture_output=True, text=True, timeout=240)
+        if r.returncode:
+            print('도전자 기록 실패: ' + r.stderr.strip()[-300:], file=sys.stderr)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f'도전자 기록 실패: {e!r}', file=sys.stderr)
 
 
 def universe():
