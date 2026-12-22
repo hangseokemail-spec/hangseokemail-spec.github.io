@@ -314,5 +314,13 @@
   "routine_id": "trig_0172PScceNSe4zUyJdLqwYkc",
   "token_secret": "SIG_TOKEN_tg",
   "note": "2026-12-21 석스님 \"내가 텔레그램에 뭐라고 말하면 너가 받을 수 있게 … 적절한 애들 시켜서 답을 찾아오고 그걸 텔레그램에 잘 전달\" — union-listen이 「연합 작전 중계」 방의 석스님 글을 이 루틴(계정 A, 통합 전략팀 프로젝트에 새 스레드로 열림)으로 깨움. 토큰은 석스님이 claude.ai/code/routines에서 API 트리거를 붙여 서버 SIG_TOKEN_tg로. 토큰이 없으면 수신기로. 절차 core/notify/TELEGRAM_HQ.md"
+ },
+ "kkook": {
+  "name": "꼬옥(kkook, 어린이 블록 게임 — 계획 단계)",
+  "routine_id": "",
+  "token_secret": "",
+  "home_routine": "",
+  "via": "mailbox",
+  "note": "계정 B 앱 — 2026-12-22 07:01 등록 편지(드라이브 지시함). 프로젝트 「테트리스」, 저장소·서버·포트·키 아직 없음(제작 시작 때 만듦), 이름은 추천안(석스님 확정 전), 가판대 카드는 정식 주소가 생기면 따로 부탁. 받는 길 드라이브 AI/Seoks App/회신함/kkook/ 또는 core/signal/kkook/inbox/. 수신기를 깨우지 않음(via: mailbox)"
  }
 }
