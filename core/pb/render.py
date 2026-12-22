@@ -33,6 +33,20 @@ def title(subject):
     return subject['name'] if subject['name'] == subject['ticker'] else f'{subject["name"]} {subject["ticker"]}'
 
 
+def meaning(signals, d, pick):
+    """회사에 대한 '사세요'와 '사지 마세요'가 무슨 뜻이고 과거에 얼마나 맞았는지. 오를 종목을 고른 말로 읽히지 않게 늘 붙인다."""
+    if d['kind'] != 'entry' or pick not in ('buy', 'avoid') or 'fundamental' not in d['used'] or d['engines']['fundamental'].get('entry') != pick:
+        return None
+    c = signals['fundamental']['confidence']
+    if pick == 'buy':
+        s, than = '"사세요"는 지금 값이 실적에 견줘 맞다는 뜻이고, 다른 종목보다 더 오른다는 뜻이 아닙니다.', '나았던'
+    else:
+        s, than = '"사지 마세요"는 회사나 지금 값이 기준에 맞지 않는다는 뜻이고, 곧 떨어진다는 뜻이 아닙니다.', '못했던'
+    if c.get('n'):
+        s += f' 과거 같은 판정 {c["n"]:,}번에서 3년 뒤 중간 회사보다 {than} 비율은 {c["p"] * 100:.1f}%였습니다.'
+    return s
+
+
 def answer(subject, signals, d, c):
     """한 질문(entry 또는 holder)에 대한 글."""
     ask = '지금 새로 산다면' if d['kind'] == 'entry' else '이미 갖고 있다면'
@@ -62,8 +76,12 @@ def answer(subject, signals, d, c):
                 L.append(f'⚪️ {policy.NAME[k]}  {esc(v["label"])}')
                 continue
             L.append(f'{DOT[v[d["kind"]]]} {policy.NAME[k]}  {(CHART if k == "technical" and d["kind"] == "entry" else SAYS[d["kind"]])[v[d["kind"]]]} · {esc(v["label"])}' + (' (자료 늦음)' if r['state'] == 'old' else ''))
-    if d['weak'] and c['pick'] != 'unknown':
-        L += ['', f'{"과 ".join(policy.NAME[k] for k in d["weak"])} 신호는 과거에 아무 때나 했을 때보다 뚜렷이 낫지 않았습니다.']
+    said = meaning(signals, d, c['pick'])
+    if said:
+        L += ['', esc(said)]
+    weak = [k for k in d['weak'] if not (said and k == 'fundamental')]
+    if weak and c['pick'] != 'unknown':
+        L += ['', f'{"과 ".join(policy.NAME[k] for k in weak)} 신호는 과거에 아무 때나 했을 때보다 뚜렷이 낫지 않았습니다.']
     if c.get('opinion') not in (None, c['pick']):
         L += ['', f'검토한 AI는 다르게 봅니다: {council.WORDS[d["kind"]][c["opinion"]]}']
     if c.get('doubt') and c['doubt'] not in risks:
@@ -113,6 +131,8 @@ def single(subject, engine, s, r, kinds):
         p = []
     elif c['kind'] == 'backtest':   # 무엇의 비율인지 함께 적는다. 차트 앱의 숫자는 오를 확률이 아니다
         p = [f'과거 비율 {c["p"] * 100:.0f}% (아무 때나 했을 때 {c["base_rate"] * 100:.0f}%, {c["n"]:,}번)', c['basis']]
+    elif engine == 'fundamental' and c.get('n'):   # 처음 보는 회사로 잰 값. 살아남은 회사뿐이라 추정이라고 적는다
+        p = [f'과거 비율 {c["p"] * 100:.1f}% (기준 {c["base_rate"] * 100:.0f}%, {c["n"]:,}번, 추정)', c['basis']]
     else:   # 재지 않은 숫자를 백분율로 보이면 정확해 보이기만 한다
         p = ['새 기간에서 확인한 적중률은 아직 없습니다.']
     t = contract.parse_time(s['data_as_of']).astimezone(KST)
