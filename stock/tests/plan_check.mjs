@@ -1,5 +1,5 @@
 // 노후 계산 점검(2026-11-22): 연금 시작 연도(현행법), 해마다 매달 쓸 돈 표, 최대로 쓸 수 있는 생활비
-import { computePlan, defaultPensionYear, pensionStartAge, yearlySpend, thisYear, legacyNominal, eventReps } from '../js/core/plan.js';
+import { computePlan, defaultPensionYear, pensionStartAge, yearlySpend, thisYear, legacyNominal, eventReps, retirementSchedule } from '../js/core/plan.js';
 
 let ok = 0, bad = 0;
 const t = (name, cond, info = '') => { if (cond) ok++; else { bad++; console.log('실패', name, info); } };
@@ -75,6 +75,12 @@ t('끝 나이 당해는 안 들어감(89세까지)', cnt({ age: 88, years: 4 }) 
 t('지금 나이 당해 회차는 안 들어감(다음 해부터)', cnt({ age: 45, years: 1 }) === 0 && cnt({ age: 45, years: 2 }) === 1 && cnt({ age: 46, years: 1 }) === 1);
 const i3 = { inflation: 3 }, got3 = endOf(null, i3) - endOf({ age: 58 }, i3), want3 = [58, 59, 60, 61].reduce((a, g) => a + 2e7 * 1.03 ** (g - 45), 0);
 t('물가 3%에서 은퇴를 걸치는 네 번의 금액 합', Math.abs(got3 - want3) < 2, `${got3} ${want3}`);
+
+// 은퇴기 표를 바로 부를 때 나이가 글자여도 같은 값(12/22 다3 세 번째 — 아스트라: '65' + 1 = '651')
+const evOf = (age, o = {}) => retirementSchedule({ currentAge: 45, retireAge: 60, endAge: 90, monthlyExpenseToday: 0, inflation: 0.03, pensions: [], allowSurplus: true, events: [{ age, amount: 2e7, years: 2, dir: 'out', inflate: true, ...o }] }).rows.filter((x) => x.event).map((x) => [x.k, Math.round(x.event)]);
+t("글자 나이 '65' = 숫자 65(월 위치·물가)", JSON.stringify(evOf('65')) === JSON.stringify(evOf(65)) && evOf('65').length === 2 && evOf('65')[0][0] === 60 && evOf('65')[1][0] === 72, JSON.stringify(evOf('65')));
+t('글자 나이의 물가 = 지금 나이부터 20·21년', evOf('65')[0]?.[1] === Math.round(2e7 * 1.03 ** 20) && evOf('65')[1]?.[1] === Math.round(2e7 * 1.03 ** 21), JSON.stringify(evOf('65')));
+t('물가 안 붙이는 목돈도 글자 나이로 두 번', JSON.stringify(evOf('65', { inflate: false })) === JSON.stringify([[60, 2e7], [72, 2e7]]), JSON.stringify(evOf('65', { inflate: false })));
 
 console.log(`plan: 통과 ${ok} / 실패 ${bad}`);
 if (bad) process.exit(1);

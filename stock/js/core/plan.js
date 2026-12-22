@@ -129,8 +129,9 @@ export function retirementSchedule(inp) {
     for (const e of inp.events || []) {
       const reps = eventReps(e.years);
       for (let r = 0; r < reps; r++) {
-        if (Math.round((e.age + r - inp.retireAge) * 12) === k) {
-          const amt = e.inflate !== false ? e.amount * Math.pow(1 + i, (e.age + r - inp.currentAge)) : e.amount;
+        const a = +e.age + r; // 나이가 글자('65')로 와도 숫자로 — 글자 + 숫자는 '650'이 되어 목돈이 사라진다(12/22 다3 세 번째). 월 위치와 물가에 같은 수
+        if (Math.round((a - inp.retireAge) * 12) === k) {
+          const amt = e.inflate !== false ? e.amount * Math.pow(1 + i, (a - inp.currentAge)) : e.amount;
           ev += e.dir === 'in' ? -amt : amt;
         }
       }
