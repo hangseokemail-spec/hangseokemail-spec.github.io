@@ -239,20 +239,20 @@ def family_weights(L, ax='semi', hub=None):
         return None
     core = AXES[ax]['core']
     acct, val, tot, axv, unsure, gone = {}, {}, 0.0, 0.0, [], False
-    if not isinstance(j, dict) or not isinstance(j.get('accounts') or {}, dict):   # 파일은 있는데 모양이 깨짐 → 모름(막음). 파일이 아예 없으면 위에서 None(경고)
+    if not isinstance(j, dict) or not isinstance(j.get('accounts'), dict):   # 파일은 있는데 모양이 깨짐(accounts가 없거나 null·[]도 — 기본값 {}로 바꾸기 전에 자료형부터, 12/22 다10 세 번째) → 모름(막음). 파일이 아예 없으면 위에서 None(경고)
         return {'family': None, 'acct': {}, 'value': {}, 'date': f[:-5], 'unsure': ['?'], **axis_rules(L, ax)}
     day = f[:10]
-    for aid, a in (j.get('accounts') or {}).items():
+    for aid, a in j['accounts'].items():
         if not is_slow(aid):
             continue
-        rows, cash = (a.get('holdings') or [], a.get('cash')) if isinstance(a, dict) else (None, None)
-        cs = [_num(c or 0) for k, c in cash.items() if str(k).upper() in ('KRW', 'KRW_CASH', 'CASH')] if isinstance(cash, dict) else []
+        rows, cash = (a.get('holdings'), a.get('cash', {})) if isinstance(a, dict) else (None, None)   # 기본값을 넣지 않고 그대로 — holdings는 목록(빈 목록은 정상), cash는 칸이 아예 없거나 dict
+        cs = [_num(c) for k, c in cash.items() if str(k).upper() in ('KRW', 'KRW_CASH', 'CASH')] if isinstance(cash, dict) else [None]   # 0은 정상, null·False·빈 글자는 모름
         if not isinstance(rows, list) or None in cs:   # 계좌·보유·현금 모양이 깨짐 → 그 계좌를 빼고 모름
             unsure.append(aid)
             gone = True
             continue
         v = s = 0.0
-        lost = False
+        lost = held = False
         for r in rows:
             if not isinstance(r, dict):
                 lost = True
@@ -270,10 +270,11 @@ def family_weights(L, ax='semi', hub=None):
                     lost = True
                     continue
             v += x
+            held = held or x > 0
             if tick(r.get('ticker')) in core:
                 s += x
         v += sum(cs)
-        if lost or v < 0:   # v < 0 = 현금이 보유보다 크게 음수 — 비중을 못 냄
+        if lost or v < 0 or (v == 0 and held):   # v < 0 = 현금이 보유보다 크게 음수 — 비중을 못 냄. 보유가 있는데 음수 현금과 딱 상쇄된 0도 같은 모름(빈 계좌가 아님)
             if aid not in unsure:
                 unsure.append(aid)
             gone = True

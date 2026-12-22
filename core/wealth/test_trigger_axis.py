@@ -156,6 +156,30 @@ def t_blank(tmp):
         with open(os.path.join(D, '2026-12-18.json'), 'w') as f:
             json.dump(raw, f)
         ok(l8()[1], f'장부 모양 깨짐 {str(raw)[:30]} → 멈추지 않고 막음')
+    # 12/22 다10 세 번째(아스트라) — 기본값({}·[]·0)을 넣기 전에 자료형부터. 깨진 칸이 정상 빈칸으로 바뀌지 않게
+    good = [row('390390', 4, 10), row('ZZZ', 6, 10)]
+    buy2 = T('b2', 'a2', 'buy', {'type': 'price_below', 'value': 120}, funding='new_cash', regime='bottom')
+
+    def both(a5, want, what):   # a2는 멀쩡, a5만 바꿈 → (a2 사자 막음 여부, unsure)
+        with open(os.path.join(D, '2026-12-18.json'), 'w') as f:
+            json.dump({'accounts': {'a2': {'holdings': good, 'cash': {}}, 'a5': a5}}, f)
+        fw = A.family_weights(L)
+        got = bool([x for x in A.lint([buy2], REF, fw)[0] if x.startswith('L8')])
+        ok(got == want and (fw['unsure'] == ['a5']) == want, f'{what} → 다른 느린 계좌 사자 막음 {want} ({fw})')
+    for raw in ({'accounts': []}, {'accounts': None}, {'date': '2026-12-18'}):
+        with open(os.path.join(D, '2026-12-18.json'), 'w') as f:
+            json.dump(raw, f)
+        ok(l8()[1] and A.family_weights(L)['unsure'] == ['?'], f'accounts 칸이 dict가 아님 {raw} → 막음(전에는 경고)')
+    for h in ({}, None):
+        both({'holdings': h, 'cash': {}}, True, f'holdings {h!r}')
+    both({'cash': {}}, True, 'holdings 칸 없음')
+    for c in (None, [1], 'x', {'KRW': None}, {'KRW': False}, {'KRW': ''}):
+        both({'holdings': good, 'cash': c}, True, f'현금 {c!r}')
+    both({'holdings': good, 'cash': {'KRW': -100}}, True, '보유 100과 현금 -100이 딱 상쇄(순평가액 0)')
+    for a5, what in (({'holdings': [], 'cash': {}}, '정말 빈 계좌'), ({'holdings': [], 'cash': {'KRW': 0}}, '빈 계좌·현금 0원'),
+                     ({'holdings': [row('OLD', 0, None)], 'cash': {'KRW': 0}}, '다 판 계좌'), ({'holdings': good, 'cash': {'KRW': 0}}, '현금 0원'),
+                     ({'holdings': good}, '현금 칸 없음'), ({'holdings': [], 'cash': {'KRW': 500}}, '현금만')):
+        both(a5, False, what)   # 정상 입력은 새로 막히지 않음
     with open(os.path.join(D, '2026-12-17.json'), 'w') as f:
         json.dump([1], f)   # 이월을 찾는 앞 장이 깨짐
     put('2026-12-18', row('390390', 8, None), row('ZZZ', 6, 10))
