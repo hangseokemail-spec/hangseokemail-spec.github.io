@@ -42,18 +42,18 @@ const status = n => {
   if (s.why) return '채점 못 함';
   const k = s.days || 0; return `${k ? `${k}일째` : '채점 전'}<u><i style="width:${k * 5}%"></i></u>`;
 };
-const row = n => `<button type="button" class="row" data-id="${n.id}"><span class="sd ${n.side}">${SIDE[n.side]}</span><span><span class="nm">${esc(n.name)}<small>${day(n.on || n.at)}</small></span><span class="ln">${esc(n.line || '까닭 없음')}</span></span><span class="st">${status(n)}</span></button>`;
+const row = n => `<button type="button" class="row" data-id="${n.id}"><span class="sd ${n.side}">${SIDE[n.side]}</span><span><span class="nm">${esc(n.name)}<small>${day(n.on || n.at)}</small></span><span class="ln">${esc(n.line || '이유 없음')}</span></span><span class="st">${status(n)}</span></button>`;
 const drawWrite = () => {
   main.innerHTML = `<div class="two write ${list ? 'list' : ''}"><section class="side">${demoBar()}<form class="pen">
     <textarea id="line" maxlength="400" aria-label="무엇을 왜 했는지 한 줄" placeholder="엔비디아 샀어, 실적이 좋아서"></textarea>
     <div class="f"><label for="tk">종목</label><div class="pick"><input id="tk" autocomplete="off" spellcheck="false" placeholder="이름이나 티커" role="combobox" aria-expanded="false" aria-controls="hits"><ul id="hits" role="listbox" hidden></ul></div></div>
     <div class="f"><b>한 일</b><div class="seg">${Object.entries(SIDE).map(([k, l]) => `<button type="button" class="${k}" data-side="${k}">${l}</button>`).join('')}</div></div>
-    <div class="f"><b>까닭</b><div class="chips">${Object.entries(TAG).map(([k, l]) => `<button type="button" data-tag="${k}">${l}</button>`).join('')}</div></div>
+    <div class="f"><b>이유</b><div class="chips">${Object.entries(TAG).map(([k, l]) => `<button type="button" data-tag="${k}">${l}</button>`).join('')}</div></div>
     <div class="f"><label for="stop">조건</label><input id="stop" class="t" maxlength="160" autocomplete="off" placeholder="틀렸다고 볼 조건. 예: 매출이 꺾이면 판다"></div>
     <div class="f"><b>언제</b><div class="when chips"><button type="button" data-on="">지금</button><button type="button" data-on="last">지난 장</button><input type="date" id="on" aria-label="날짜 고르기"></div></div>
-    <button class="go" type="submit">일기에 적기</button><div class="phone"><button type="button" id="toList">적어 둔 판단 ${V.notes.length}건${V.fills.length ? `, 까닭 없는 거래 ${V.fills.length}건` : ''}</button></div></form></section>
+    <button class="go" type="submit">일기에 적기</button><div class="phone"><button type="button" id="toList">적어 둔 판단 ${V.notes.length}건${V.fills.length ? `, 이유 없는 거래 ${V.fills.length}건` : ''}</button></div></form></section>
   <section class="body"><div class="phone" style="margin-bottom:12px"><button type="button" id="toPen">새로 적기</button></div>
-    ${V.fills.length ? `<div class="wait"><h2>까닭을 기다리는 거래 ${V.fills.length}건</h2><ul>${V.fills.slice(0, wide.matches ? 4 : 2).map((f, i) => `<li class="${f.side}"><button type="button" data-fill="${i}"><b>${esc(nameOf(f.ticker))}</b><small>${day(f.on)}에 ${SIDE[f.side]}</small></button><button type="button" class="x" data-pass="${i}" aria-label="${esc(nameOf(f.ticker))} 거래는 적지 않기">×</button></li>`).join('')}</ul></div>` : ''}
+    ${V.fills.length ? `<div class="wait"><h2>이유를 기다리는 거래 ${V.fills.length}건</h2><ul>${V.fills.slice(0, wide.matches ? 4 : 2).map((f, i) => `<li class="${f.side}"><button type="button" data-fill="${i}"><b>${esc(nameOf(f.ticker))}</b><small>${day(f.on)}에 ${SIDE[f.side]}</small></button><button type="button" class="x" data-pass="${i}" aria-label="${esc(nameOf(f.ticker))} 거래는 적지 않기">×</button></li>`).join('')}</ul></div>` : ''}
     <div class="log"><h2>적어 둔 판단 ${V.notes.length}건</h2><div class="fill">${V.notes.length ? '' : `<p class="none"><b>첫 판단을 기다립니다</b>사고판 것도, 참고 넘긴 것도 한 줄이면 됩니다. 한 달쯤 뒤에 그 판단이 어땠는지 알려 드립니다. <a href="?demo#grade">쌓이면 이렇게 보입니다</a></p>`}</div></div></section></div>`;
   if (V.notes.length) pages($('.fill'), V.notes.map(row), wide.matches ? 76 : 66);
   const L = $('#line'), T = $('#tk'), S = $('#stop'), O = $('#on'), hits = $('#hits'); let found = [], at = 0;
@@ -87,7 +87,7 @@ const drawWrite = () => {
     e.preventDefault(); $('.go').disabled = true;
     const b = {act: D.id ? 'edit' : 'add', id: D.id || store.newId(), side: D.side, ticker: D.u.t, name: D.u.n, line: D.line, tags: D.tags || [], stop: D.stop, on: D.on || undefined, ref: D.ref || undefined}, who = D.u.n;
     try { if (!await send(b)) return paint() }
-    catch (x) { if (x instanceof Locked || x.said) { fail(x); return paint() } if (D.id) { toast('신호가 없어 고치지 못했습니다'); return paint() } store.later(b); toast('신호가 없어 이 기기에 두었습니다. 연결되면 보냅니다'); D = fresh(); own = {}; return drawWrite() }
+    catch (x) { if (x instanceof Locked || x.said) { fail(x); return paint() } if (D.id) { toast('통신이 안 돼 고치지 못했습니다'); return paint() } store.later(b); toast('통신이 안 돼 이 기기에 저장했습니다. 연결되면 보냅니다'); D = fresh(); own = {}; return drawWrite() }
     D = fresh(); own = {}; store.draft.set(D); drawWrite(); toast(`${who}, 적었습니다`);
   };
   if (D.id || D.ref) own = {u: true, side: true, ...own};
@@ -97,8 +97,8 @@ const drawWrite = () => {
 /* ── 한 건 ── */
 const verdict = n => {
   const s = n.s || {}, r = s[H] || s['20'];
-  if (!r) return s.why || (s.days ? `${s.days}거래일이 지났습니다. ${20 - s.days}거래일 뒤에 처음 채점합니다.` : '다음 장이 끝난 값부터 셉니다. 20거래일 뒤에 처음 채점합니다.');
-  if (Math.abs(r.z) < 1) return '결과가 이 종목이 흔히 움직이는 폭 안입니다. 잘했는지 못했는지 운과 가릴 수 없습니다.';
+  if (!r) return s.why || (s.days ? `${s.days}거래일이 지났습니다. ${20 - s.days}거래일 뒤에 처음 채점합니다.` : '다음 장 종가부터 계산합니다. 20거래일 뒤에 처음 채점합니다.');
+  if (Math.abs(r.z) < 1) return '결과가 이 종목이 흔히 움직이는 폭 안입니다. 잘했는지 못했는지, 운 때문인지 가려낼 수 없습니다.';
   return n.good ? r.z > 0 ? '갖춘 판단이었고 결과도 좋았습니다.' : '판단은 갖췄는데 결과가 나빴습니다. 운이 나빴을 수 있으니 이 한 번으로 방식을 바꾸지는 마세요.'
     : r.z > 0 ? '결과는 좋았지만 판단은 덜 갖춰졌습니다. 운이 도왔을 수 있습니다.' : '판단도 덜 갖춰졌고 결과도 나빴습니다. 배울 것이 가장 많은 기록입니다.';
 };
@@ -108,9 +108,9 @@ const bar = (s, h) => {
   return `<li><span>${h}거래일</span><span class="rule" role="img" aria-label="흔한 폭 ${pp(r.width).slice(1)}, 결과 ${pp(r.ex)}"><i style="left:${x(-1)}%;width:${x(1) - x(-1)}%"></i><u style="left:50%"></u><s style="left:${x(r.z)}%"></s></span><b>${pp(r.ex)}</b></li>`;
 };
 const one = n => `<div class="one"><div class="top"><span class="sd ${n.side}">${SIDE[n.side]}</span><h2>${esc(n.name)}</h2><span class="day">${day(n.on || n.at)}</span></div>
-  <div><p class="quote">${esc(n.line || '까닭을 적지 않았습니다.')}</p>${n.stop && !n.line.includes(n.stop) ? `<p class="cond">조건: ${esc(n.stop)}</p>` : ''}</div>
+  <div><p class="quote">${esc(n.line || '이유를 적지 않았습니다.')}</p>${n.stop && !n.line.includes(n.stop) ? `<p class="cond">조건: ${esc(n.stop)}</p>` : ''}</div>
   <p class="verd">${esc(verdict(n))}</p>
-  <div><ul class="res">${bar(n.s || {}, '20')}${bar(n.s || {}, '60')}</ul>${n.s?.['20'] ? `<p class="soft" style="margin-top:12px;font-size:14.5px">시장과의 차이입니다. ${n.side === 'sell' || n.side === 'skip' ? '이 종목이 시장보다 못했으면 플러스입니다. ' : ''}칠한 곳은 이 종목이 같은 기간에 흔히 벌어지는 폭입니다.</p>` : ''}</div>
+  <div><ul class="res">${bar(n.s || {}, '20')}${bar(n.s || {}, '60')}</ul>${n.s?.['20'] ? `<p class="soft" style="margin-top:12px;font-size:14.5px">시장과의 차이입니다. ${n.side === 'sell' || n.side === 'skip' ? '이 종목이 시장보다 못했으면 플러스입니다. ' : ''}색칠한 부분은 이 종목이 같은 기간에 흔히 벌어지는 폭입니다.</p>` : ''}</div>
   <div class="pair"><div><h3>적을 때 갖춘 것</h3><ul>${n.checks.map(c => `<li class="${c.ok === false ? 'no' : ''}"><span>${c.t}</span><b>${c.ok == null ? '확인 전' : c.ok ? '갖춤' : '빠짐'}</b></li>`).join('')}</ul></div>
   <div><h3>그때 앱의 답</h3><ul class="apps">${APPS.map(([k, l]) => `<li><span>${l}</span><b>${n.snap?.[k] ? WORD[n.snap[k].a] : '답 없음'}</b></li>`).join('')}</ul></div></div>
   <div class="act">${n.open ? '<button type="button" data-do="edit">고치기</button>' : ''}<button type="button" data-do="del">지우기</button></div></div>`;
@@ -133,15 +133,15 @@ const drawGrade = () => {
   }
   if (!done.some(n => n.id === sel)) sel = done[0].id;
   const dim = done.filter(n => Math.abs(n.s[H].z) < 1).length;
-  const c = (g, f) => done.filter(n => n.good === g && f(n.s[H].z)).length, part = g => `<div><b>${g ? '갖춘 판단' : '덜 갖춘 판단'} ${done.filter(n => n.good === g).length}건</b><ul>${[['좋음', z => z >= 1], ['가릴 수 없음', z => Math.abs(z) < 1], ['나쁨', z => z <= -1]].map(([t, f]) => `<li>${t} <strong>${c(g, f)}</strong></li>`).join('')}</ul></div>`;
-  main.innerHTML = `<div class="two grade"><section class="side">${demoBar()}<div class="head"><h2>${dim ? `${done.length}건 중 ${dim}건은 운과 못 가립니다` : `${done.length}건 모두 운의 폭을 벗어났습니다`}</h2><div class="tog" role="group" aria-label="기간">${['20', '60'].map(h => `<button type="button" data-h="${h}" aria-pressed="${h === H}">${h}거래일 뒤</button>`).join('')}</div></div><div class="plot"></div><div class="cnt">${part(false)}${part(true)}</div></section><section class="body"></section></div>`;
+  const c = (g, f) => done.filter(n => n.good === g && f(n.s[H].z)).length, part = g => `<div><b>${g ? '갖춘 판단' : '덜 갖춘 판단'} ${done.filter(n => n.good === g).length}건</b><ul>${[['좋음', z => z >= 1], ['구분 안 됨', z => Math.abs(z) < 1], ['나쁨', z => z <= -1]].map(([t, f]) => `<li>${t} <strong>${c(g, f)}</strong></li>`).join('')}</ul></div>`;
+  main.innerHTML = `<div class="two grade"><section class="side">${demoBar()}<div class="head"><h2>${dim ? `${done.length}건 중 ${dim}건은 운인지 아닌지 가릴 수 없습니다` : `${done.length}건 모두 운으로 볼 수 있는 범위를 벗어났습니다`}</h2><div class="tog" role="group" aria-label="기간">${['20', '60'].map(h => `<button type="button" data-h="${h}" aria-pressed="${h === H}">${h}거래일 뒤</button>`).join('')}</div></div><div class="plot"></div><div class="cnt">${part(false)}${part(true)}</div></section><section class="body"></section></div>`;
   $$('[data-h]').forEach(b => b.onclick = () => { H = b.dataset.h; drawGrade() });
   const box = $('.plot'), pane = $('.body');
   const pickOne = (id, tap) => { sel = id; $$('.dot', box).forEach(d => d.setAttribute('aria-pressed', d.dataset.id === id)); if (wide.matches) { const n = V.notes.find(n => n.id === id); pane.innerHTML = one(n); wire(pane, n); fit(pane) } else if (tap) openOne(id) };
   const lay = () => {
     const w = box.clientWidth, h = box.clientHeight, mid = h / 2, top = 30, M = 3, y = z => mid - Math.max(-M, Math.min(M, z)) / M * (mid - top - 6), taken = [], R = 7;
     const dots = done.map(n => { const cx0 = n.good ? w * .75 : w * .25, cy = y(n.s[H].z); let cx = cx0; for (let i = 1; taken.some(([a, b]) => Math.hypot(a - cx, b - cy) < R * 2 + 1) && i < 60; i++) cx = cx0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (R + 1); taken.push([cx, cy]); return `<g class="dot ${Math.abs(n.s[H].z) < 1 ? 'dim' : ''}" data-id="${n.id}" role="button" tabindex="0" aria-pressed="${n.id === sel}" aria-label="${esc(n.name)} ${SIDE[n.side]} ${pp(n.s[H].ex)}"><circle cx="${cx}" cy="${cy}" r="16" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${R}"/></g>` }).join('');
-    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}"><rect class="band" x="0" width="${w}" y="${y(1)}" height="${y(-1) - y(1)}" rx="10"/><line class="ax" x1="${w / 2}" x2="${w / 2}" y1="0" y2="${h}"/><text class="q" x="0" y="15">운이 도왔을 수 있음</text><text class="q" x="${w}" y="15" text-anchor="end">잘 짚음</text><text class="q" x="0" y="${h - 4}">배울 것이 많음</text><text class="q" x="${w}" y="${h - 4}" text-anchor="end">운이 나빴을 수 있음</text><text x="10" y="${y(1) + 21}">${w < 500 ? '운의 폭' : '운과 가릴 수 없는 폭'}</text>${dots}</svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}"><rect class="band" x="0" width="${w}" y="${y(1)}" height="${y(-1) - y(1)}" rx="10"/><line class="ax" x1="${w / 2}" x2="${w / 2}" y1="0" y2="${h}"/><text class="q" x="0" y="15">운이 도왔을 수 있음</text><text class="q" x="${w}" y="15" text-anchor="end">잘 짚음</text><text class="q" x="0" y="${h - 4}">배울 것이 많음</text><text class="q" x="${w}" y="${h - 4}" text-anchor="end">운이 나빴을 수 있음</text><text x="10" y="${y(1) + 21}">${w < 500 ? '운의 폭' : '운과 구분할 수 없는 범위'}</text>${dots}</svg>`;
     $$('.dot', box).forEach(d => { d.onclick = () => pickOne(d.dataset.id, true); d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickOne(d.dataset.id, true) } } });
   };
   eye?.disconnect(); eye = new ResizeObserver(lay); eye.observe(box); pickOne(sel);
@@ -153,19 +153,19 @@ const drawHabit = () => {
   const top = Math.max(.02, ...V.habits.filter(h => h.lo != null).flatMap(h => [-h.lo, h.hi])) * 1.12, x = v => 50 + v / top * 50;      // 여섯 줄이 같은 눈금을 쓴다
   const cell = h => {
     const more = Math.max(0, h.need - h.n), wk = Math.max(0, h.need_weeks - h.weeks), on = h.lo != null;
-    const say = h.say ? h.say + '.' : on ? '아직 습관이라고 할 만큼 뚜렷하지 않습니다.' : more ? `${h.pair ? '적은 쪽과 안 적은 쪽 저마다 ' : ''}${more}건 더 모이면 말씀드립니다.` : `${wk}주 더 지나면 말씀드립니다.`;
+    const say = h.say ? h.say + '.' : on ? '아직 습관이라고 할 만큼 뚜렷하지 않습니다.' : more ? `${h.pair ? '적은 쪽과 안 적은 쪽 각각 ' : ''}${more}건 더 모이면 말씀드립니다.` : `${wk}주 더 지나면 말씀드립니다.`;
     return `<li class="${h.say ? 'on' : ''}"><div><h2>${h.ask}</h2><p class="say">${say}</p></div>${on
       ? `<span class="iv" role="img" aria-label="있을 법한 범위 ${pp(h.lo)}에서 ${pp(h.hi)}"><i style="left:${x(h.lo)}%;width:${x(h.hi) - x(h.lo)}%"></i><s style="left:${x(h.mean)}%"></s></span><p class="big">${pp(h.mean, 0)}<small>${h.n}건</small></p>`
       : `<span class="pg"><i style="width:${Math.min(100, (more ? h.n / h.need : h.weeks / h.need_weeks) * 100)}%"></i></span><p class="big wait2">${more ? `${h.n} / ${h.need}건` : `${h.weeks} / ${h.need_weeks}주`}</p>`}</li>`;
   };
-  main.innerHTML = `<section class="habit">${demoBar()}<div><h2 class="t">${known.length > 1 ? `뚜렷한 습관이 ${['두', '세', '네', '다섯', '여섯'][known.length - 2]} 가지 보입니다` : known.length ? known[0].say.split('. ').pop() : ready ? '아직 뚜렷한 습관은 없습니다' : '습관을 말하기에는 아직 이릅니다'}</h2><p class="lead soft">물음마다 채점한 기록이 20건, 서로 다른 12주가 모여야 답합니다. 그 전에는 우연을 습관으로 착각하기 쉽습니다.</p></div><div class="key" aria-hidden="true" ${ready ? '' : 'hidden'}><span>결과가 나빴음</span><span>결과가 좋았음</span></div><ul class="six">${V.habits.map(cell).join('')}</ul></section>`;
+  main.innerHTML = `<section class="habit">${demoBar()}<div><h2 class="t">${known.length > 1 ? `뚜렷한 습관이 ${['두', '세', '네', '다섯', '여섯'][known.length - 2]} 가지 보입니다` : known.length ? known[0].say.split('. ').pop() : ready ? '아직 뚜렷한 습관은 없습니다' : '습관을 말하기에는 아직 이릅니다'}</h2><p class="lead soft">질문마다 채점한 기록이 20건, 서로 다른 12주가 모여야 답합니다. 그 전에는 우연을 습관으로 착각하기 쉽습니다.</p></div><div class="key" aria-hidden="true" ${ready ? '' : 'hidden'}><span>결과가 나빴음</span><span>결과가 좋았음</span></div><ul class="six">${V.habits.map(cell).join('')}</ul></section>`;
 };
 
 const demoBar = () => DEMO ? '<p class="demo"><span>모두 지어낸 표본입니다.</span><a href="/wealth/diary/">내 일기로</a></p>' : '';
 const HOW = `<h2>채점 방법</h2><ul class="rules">
-<li><h3>결과</h3><p>적은 뒤 처음 끝나는 장의 종가에서 시작해 20거래일과 60거래일 뒤를 시장과 견줍니다. 팔았거나 안 산 것은 그 종목이 시장보다 못했을 때 플러스입니다.</p></li>
-<li><h3>운</h3><p>종목마다 같은 기간에 시장과 흔히 벌어지는 폭이 있습니다. 결과가 그 폭 안이면 운과 가릴 수 없다고 적습니다. 폭 밖도 실력과 상관없이 셋 중 하나는 나옵니다.</p></li>
-<li><h3>판단</h3><p>결과를 보지 않고 적은 때의 사실로만 봅니다. 확인할 수 있는 까닭, 틀렸다고 볼 조건, 급히 따라가지 않음, 큰 경고가 없는 자리 가운데 해당하는 것의 4분의 3을 갖추면 갖춘 판단입니다.</p></li>
+<li><h3>결과</h3><p>적은 뒤 처음 끝나는 장의 종가에서 시작해 20거래일과 60거래일 뒤를 시장과 비교합니다. 팔았거나 안 산 것은 그 종목이 시장보다 못했을 때 플러스입니다.</p></li>
+<li><h3>운</h3><p>종목마다 같은 기간에 시장과 흔히 벌어지는 폭이 있습니다. 결과가 그 폭 안이면 운과 구분할 수 없다고 적습니다. 폭을 벗어난 결과도 실력과 상관없이 셋 중 하나는 나옵니다.</p></li>
+<li><h3>판단</h3><p>결과를 보지 않고 적은 때의 사실로만 봅니다. 확인할 수 있는 이유, 틀렸다고 볼 조건, 급히 따라가지 않음, 큰 경고가 없는 시점 가운데 해당하는 것의 4분의 3을 갖추면 갖춘 판단입니다.</p></li>
 <li><h3>고치기</h3><p>적고 하루 안에만 고칠 수 있습니다. 나흘 넘게 지나 적은 것은 습관을 볼 때 빼놓습니다.</p></li></ul>`;
 $('#how').onclick = () => show(HOW);
 

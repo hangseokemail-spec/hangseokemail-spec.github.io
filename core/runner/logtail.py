@@ -59,6 +59,18 @@ def main():
         out.append(f'- {os.path.basename(f)}: {mtime(f)}')
     out.append('')
     # 작업실·레이더 API가 새 코드로 다시 켜졌나(12/22 B — 잠금 밖에서 볼 길이 없어서). 시각만, 내용은 안 읽는다
+    # 지금 도는 작업 전부(12/23 금융 신선도 — 목록 밖 작업이 허브 잠금을 쥐어 ta-build·regime-daily가 밀린 것을 보려고)
+    run = []
+    for f in sorted(glob.glob(os.path.join(A.root, 'state', 'state-*.json'))):
+        try:
+            jobs = json.load(open(f, encoding='utf-8')).get('jobs') or {}
+        except (OSError, ValueError):
+            continue
+        for n, js in jobs.items():
+            st, en = str(js.get('last_start') or ''), str(js.get('last_end') or '')
+            if st and (not en or en < st):
+                run.append(f'- {n} ({os.path.basename(f)}) 시작 {st[:19]}')
+    out += ['## 지금 도는 작업(상태 파일 기준)', *(run or ['- 없음']), '']
     out += ['## 작업실 상태 서버(시각만, KST)', f'- seoks-radar-api 켜진 시각: {unit_since("seoks-radar-api")}',
             f'- 서버 order_api.py: {mtime(os.path.join(A.root, "hub/core/workroom/order_api.py"))}',
             f'- 작업실 state.json: {mtime(os.path.join(A.root, "state/radar-data/workroom/state.json"))}', '']

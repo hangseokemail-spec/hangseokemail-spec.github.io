@@ -322,7 +322,7 @@ def show(d, t):
 def quality(n, rush=None):
     """→ ([{k, t, ok}], 갖춘 판단인가). ok가 None이면 아직 모름. 결과는 보지 않는다. rush: 직전 5거래일 움직임 ÷ 평소 폭"""
     tags, side, out = set(n.get('tags') or []), n['side'], []
-    out.append({'k': 'why', 't': '확인할 수 있는 까닭', 'ok': bool(tags - SOFT)})
+    out.append({'k': 'why', 't': '확인할 수 있는 이유', 'ok': bool(tags - SOFT)})
     out.append({'k': 'stop', 't': '틀렸다고 볼 조건', 'ok': bool(n.get('stop'))})
     if side in ('buy', 'sell'):
         out.append({'k': 'rush', 't': '급히 따라가지 않음', 'ok': None if rush is None else rush < 1.5 if side == 'buy' else rush > -1.5})
@@ -330,7 +330,7 @@ def quality(n, rush=None):
         sn = n.get('snap') or {}
         seen = [sn[k]['a'] for k in ('chart', 'macro') if sn.get(k)]
         if seen:
-            out.append({'k': 'warn', 't': '큰 경고가 없는 자리', 'ok': not {'avoid', 'sell'} & set(seen)})
+            out.append({'k': 'warn', 't': '큰 경고가 없는 시점', 'ok': not {'avoid', 'sell'} & set(seen)})
     known = [c['ok'] for c in out if c['ok'] is not None]
     return out, sum(known) / len(known) >= .75
 
@@ -356,7 +356,7 @@ def grade(n, bars, base):
     i = next((i for i, x in enumerate(days) if (x[0] >= n['on'] if n.get('on') else closes_at(n['ticker'], x[0]) > at)), None)
     known = days[:i] if i is not None else days       # 판단할 때 이미 끝나 있던 장까지
     if len(known) < 61:
-        return {'why': '상장한 지 얼마 안 돼 평소 폭을 잴 수 없습니다.'} if days else None
+        return {'why': '상장한 지 얼마 안 돼 평소 변동 폭을 알 수 없습니다.'} if days else None
     own = [math.log(y[1] / x[1]) for x, y in zip(known[-251:], known[-250:])]
     gap = [a - math.log(y[2] / x[2]) for a, x, y in zip(own, known[-251:], known[-250:])]
     sd = statistics.stdev(gap)
@@ -380,12 +380,12 @@ def grade(n, bars, base):
 
 # (열쇠, 물음, 플러스일 때 한마디, 마이너스일 때 한마디, 고르는 규칙, 견줄 쪽)
 ASKS = [
-    ('rush', '급히 오른 뒤 따라 사면?', '따라 산 것이 시장보다 나았습니다', '따라 산 것이 시장보다 못했습니다', lambda n, s: n['side'] == 'buy' and s['rush'] >= 1.5, None),
+    ('rush', '급등한 뒤 따라 사면?', '따라 산 것이 시장보다 나았습니다', '따라 산 것이 시장보다 못했습니다', lambda n, s: n['side'] == 'buy' and s['rush'] >= 1.5, None),
     ('soft', '느낌이나 남의 말로 하면?', '느낌으로 한 판단이 시장보다 나았습니다', '느낌으로 한 판단이 시장보다 못했습니다', lambda n, s: not set(n['tags']) - SOFT, None),
     ('early', '너무 일찍 파는가?', '팔고 난 뒤 시장보다 못했으니 잘 판 편입니다', '팔고 난 뒤 시장보다 더 올랐습니다. 일찍 파는 편입니다', lambda n, s: n['side'] == 'sell', None),
     ('skip', '참은 것이 더 올랐나?', '참기를 잘한 편입니다', '참은 종목이 시장보다 더 올랐습니다', lambda n, s: n['side'] == 'skip', None),
-    ('against', '석스 콜과 거꾸로 가면?', '거꾸로 간 판단이 나았습니다', '거꾸로 간 판단이 못했습니다', lambda n, s: against(n), None),
-    ('stop', '조건을 적으면 더 나은가?', '조건을 적은 판단이 더 나았습니다', '조건을 적은 판단이 더 못했습니다', lambda n, s: bool(n.get('stop')), lambda n, s: not n.get('stop'))]
+    ('against', '석스 콜과 반대로 하면?', '반대로 한 판단이 나았습니다', '반대로 한 판단이 더 나빴습니다', lambda n, s: against(n), None),
+    ('stop', '조건을 적으면 더 나은가?', '조건을 적은 판단이 더 나았습니다', '조건을 적은 판단이 더 나빴습니다', lambda n, s: bool(n.get('stop')), lambda n, s: not n.get('stop'))]
 
 
 def against(n):

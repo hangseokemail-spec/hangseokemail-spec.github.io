@@ -52,6 +52,7 @@ ADHOC_H = 3
 BETA_FIT = {'공격': (1.2, 9.0), '방어': (0.6, 0.9), '노후': (0.0, 0.5), '올라운드': (0.7, 1.1)}
 RULER = {'공격': '5년 최대 낙폭 −45% 안', '방어': 'QQQ보다 덜 빠지고 덜 뒤처짐', '노후': '연 8~10%·낙폭 −10% 안',
          '올라운드': '시장만큼 벌고 덜 빠짐(베타 0.7~1.1)'}
+GPT_WAIT_H, GPT_AGAIN_H, STUCK_H = {'week': 30, 'adhoc': 6}, 4, 5   # 아스트라를 기다리는 시간 · 다시 묻는 간격 · 멈춤으로 보는 시간
 ETF_LIKE = {'SGOV', 'SHY', 'BIL', 'IEF', 'TIP', 'TLT', 'IAU', 'GLD', 'USMV', 'QQQ', 'SPY', 'SMH', 'XLE', 'XLV', 'XLP', 'RSP', 'SCHD',
             'DBMF', 'VIG', 'VTV', 'BND', 'AGG', 'JEPI', 'SPLV', 'QUAL', 'MTUM'}
 MACRO_LABELS = ('미 10년물', '미 2년물', '달러 지수', 'WTI', '하이일드 스프레드', '1월 인상 확률')
@@ -692,6 +693,8 @@ def collect(L, hub, key):
     try:
         end = dt.datetime.fromisoformat(str(a.get('deadline')))
         end = end if end.tzinfo else end.replace(tzinfo=B.KST)
+        if a.get('gpt_until'):   # 아스트라를 기다리는 동안 늦게 온 다른 자리 의견도 함께 받음
+            end = max(end, dt.datetime.fromisoformat(a['gpt_until']))
     except ValueError:
         end = None
     for who, name, role in SEATS:
@@ -740,6 +743,33 @@ def agenda(dos):
     return out
 
 
+def wait_gpt(L, hub, key, t):
+    """마감이 지났는데 아스트라 의견이 없으면 기다린다 → 아직 기다리는 중이면 True(12/23 — 12/20 회의가 세 자리 모두 21분 늦어 Fable 혼자 정한 일).
+    정기는 마감 뒤 30시간(월요일 종가 전), 임시는 6시간까지. 4시간마다 새 번호로 다시 묻는다."""
+    p = os.path.join(cdir(L, key), 'ask.json')
+    a = B.load(p, {}) or {}
+    if not a.get('gpt_until'):
+        end = dt.datetime.fromisoformat(a['deadline'])
+        a['gpt_until'] = (end + dt.timedelta(hours=GPT_WAIT_H['adhoc' if a.get('adhoc') else 'week'])).isoformat(timespec='minutes')
+        a['gpt_asked'] = a['deadline']
+        B.write(p, a, mode=0o644)
+    if collect(L, hub, key)['gpt']['state'] == '참석':
+        return False
+    if t >= dt.datetime.fromisoformat(a['gpt_until']):
+        return False
+    if t - dt.datetime.fromisoformat(a['gpt_asked']) >= dt.timedelta(hours=GPT_AGAIN_H):
+        old = a['ids']['gpt']
+        q = B.load(os.path.join(L, 'wealth', 'council-req', old + '.json'))
+        if q:
+            n = a.get('gpt_n', 0) + 1
+            new = re.sub(r'-r\d+$', '', old) + f'-r{n}'
+            B.write(os.path.join(L, 'wealth', 'council-req', new + '.json'), {**q, 'id': new}, mode=0o644)
+            a['ids']['gpt'], a['paths']['gpt'] = new, f'wealth/council-out/{new}.gpt.json'
+            a.update(gpt_n=n, gpt_asked=t.isoformat(timespec='minutes'))
+            B.write(p, a, mode=0o644)
+    return True
+
+
 def decide(L, hub, key, t=None, dry=False):
     t = t or B.now()
     d = cdir(L, key)
@@ -761,7 +791,9 @@ def decide(L, hub, key, t=None, dry=False):
             "\"out\":[{\"ticker\",\"why\"}],\"in\":[{\"ticker\",\"why\"}],\"weights\":{\"티커\":비중},\"why\":\"두세 문장 — 앞으로 2~3개월 기대 수익률을 안 할 때보다 높이나\","
             "\"risk\":\"틀릴 조건\",\"seats\":{\"muse\":\"한 줄\",\"gemini\":\"한 줄\",\"gpt\":\"한 줄\"},\"agree\":\"어느 자리와 같고 다른지\"}]}. "
             "자리 의견은 받되 독립으로 판단한다. 숫자 규칙(break_rule·한 번에 3종목·잣대)은 참고 조건 — 어긋나도 수익률이 낫다면 그렇게 쓴다. 현금 권고 금지·가격만으로 판다 금지. "
-            "Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2'로(다음 주 Fable이 다시 본다). 판단 파일·화면·알림은 건드리지 않는다 — 반영은 다음 일감(Opus).")
+            "새로 넣는 회사는 S&P 500에 든 회사만(ETF·국채는 그대로). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2'로 — 이때는 넷 다 유지만 쓴다(다음 주 Fable이 다시 본다). "
+            + ('' if seats['gpt']['state'] == '참석' else "**아스트라 의견이 끝내 오지 않았다 — 이번에는 넷 다 '유지'만 쓰고, 바꾸고 싶은 것은 why에 적어 다음 회의로 넘긴다.** ") +
+            "판단 파일·화면·알림은 건드리지 않는다 — 반영은 다음 일감(Opus).")
     title = f'추천 포트 협의체 결정 {key}'
     body = (f"# {title} (자동 — 서버 core/wealth/ports_council.py decide)\n- 보낸 곳: hq(서버 코드)\n- 받는 곳: b\n- 급함: 즉시\n- 할 때: 바로\n"
             f"- 모델: top\n- 상한: 웹 검색 0회 · 계정 B 사용량 약 5% 안 · API 0\n- 참조(비공개 장부): `{rel}/`\n"
@@ -817,6 +849,25 @@ def decision_errors(dec, cur):
             bad.append(f'{k}: 빼는 목록과 새 비중이 어긋남')
         if inn != after - before:
             bad.append(f'{k}: 넣는 목록과 새 비중이 어긋남')
+    return bad
+
+
+def council_errors(L, key, dec):
+    """구성을 바꾸는 결정이 협의체를 제대로 지났나 — Fable이 정하고 아스트라가 참석한 때만 바꾼다. 유지는 막지 않음(12/23)."""
+    rows = [x for x in dec.get('ports') or [] if isinstance(x, dict) and x.get('stance') in ('비중', '교체')]
+    if not rows:
+        return []
+    bad = []
+    if str(dec.get('by') or '').strip().lower() != 'fable':
+        bad.append('Fable이 정하지 않은 구성 변경')
+    if (B.load(os.path.join(cdir(L, key), 'seat_gpt.json'), {}) or {}).get('state') != '참석':
+        bad.append('아스트라 의견 없이 정한 구성 변경')
+    new = {i['ticker'] for x in rows for i in x.get('in') or [] if isinstance(i, dict) and isinstance(i.get('ticker'), str)} - ETF_LIKE
+    inside = sp500_now() if new else set()
+    if new and not inside:
+        bad.append('S&P 500 명단을 못 읽어 새 종목을 확인하지 못함')
+    elif {x for x in new if x.replace('.', '-') not in inside}:
+        bad.append('새로 넣는 종목에 S&P 500 밖의 회사가 있음')
     return bad
 
 
@@ -876,6 +927,7 @@ def apply(L, hub, key, t=None, dry=False, dec=None):
         print(f'{key}: 이미 반영됨')
         return None
     bad = decision_errors(dec, {p['port']: p for p in ports_of(L, hub)[0]})
+    bad = bad or council_errors(L, key, dec)
     if bad:
         print(f'{key}: 결정이 어긋나 반영·알림 멈춤 — ' + ' · '.join(bad))
         if not dry:
@@ -891,7 +943,7 @@ def apply(L, hub, key, t=None, dry=False, dec=None):
             "② 유지 포트는 `port_checks[]` 한 줄(why_keep — P9가 울렸으면 왜 넘기는지) ③ `port_councils[]`에 plan.port_council 한 줄(주마다, 유지여도 — "
             "화면 추천 탭 '바뀐 기록'의 '협의체 결정' 줄, 자리별 한 줄 요지) ④ `python3 core/wealth/judge_lint.py check <새 판> --prev <앞 판> --fix` "
             "⑤ 장부 wealth/alerts.jsonl에 kind 'port' 한 줄 ⑥ `python3 core/wealth/ports_council.py publish --ledger <장부> --hub . --week "
-            f"{key}`(공개 core/wealth/ports/council.json 결정 한 줄 — 석코노미 일요판 재료) ⑦ `{rel}/applied.json`에 {{at, judgment, changes, checks}}.")
+            f"{key}`(공개 core/wealth/ports/council.json 결정 한 줄 — 석코노미 일요판 재료) ⑦ 바뀐 포트의 소식 글을 공개 `core/wealth/ports/words.json`에(JUDGE 14절 '소식 화면의 글', 소넷 윤문은 문장만) ⑧ `{rel}/applied.json`에 {{at, judgment, changes, checks}}.")
     title = f'추천 포트 협의체 반영 {key}'
     body = (f"# {title} (자동 — 서버 core/wealth/ports_council.py apply)\n- 보낸 곳: hq(서버 코드)\n- 받는 곳: b\n- 급함: 즉시\n- 할 때: 바로\n"
             f"- 모델: judge\n- 상한: 웹 검색 0회 · 계정 B 사용량 약 6% 안 · API 0\n- 참조(비공개 장부): `{rel}/`\n"
@@ -945,21 +997,53 @@ def publish(L, hub, key, t=None):
     return rec
 
 
+def stuck(L, hub, key, t):
+    """결정이나 반영이 STUCK_H 시간 넘게 안 나오면 B에 다시 한 번 맡기고 hq에 알림 — 단계마다 한 번. 알렸으면 True."""
+    d = cdir(L, key)
+    at = lambda f: dt.datetime.fromisoformat((B.load(os.path.join(d, f), {}) or {}).get('at') or '')   # noqa: E731
+    for step, before, after in (('결정', 'agenda.json', 'decision.json'), ('반영', 'plan.json', 'applied.json')):
+        if not os.path.exists(os.path.join(d, before)) or os.path.exists(os.path.join(d, after)):
+            continue
+        try:
+            t0 = at(before) if step == '결정' else dt.datetime.fromisoformat(B.load(os.path.join(d, before))['port_council']['at'])
+        except (ValueError, KeyError, TypeError):
+            continue
+        t0 = t0 if t0.tzinfo else t0.replace(tzinfo=B.KST)
+        if not dt.timedelta(hours=STUCK_H) <= t - t0 <= dt.timedelta(days=5):
+            continue
+        body = (f'# 추천 포트 협의체 {step} 멈춤 {key} (자동 — 서버 core/wealth/ports_council.py)\n- 보낸 곳: hq(서버 코드)\n- 받는 곳: b · hq\n- 급함: 즉시\n- 할 때: 바로\n- 모델: {"top" if step == "결정" else "judge"}\n'
+                f'- 할 일: 장부 wealth/ports/council/{key}/ 에 {after}이 {STUCK_H}시간 넘게 없다. 앞 일감 「추천 포트 협의체 {step} {key}」의 할 일을 그대로 마친다.\n- 지킬 것: 티커·비중을 쓰지 않는다. 정본 core/wealth/JUDGE.md 14절.\n')
+        if B.task_file(hub, 'b', f'추천 포트 협의체 {step} 멈춤 {key}', body, t):
+            B.task_file(hub, 'hq', f'추천 포트 협의체 {step} 멈춤 {key}', body, t)
+            return True
+    return False
+
+
 def tick(L, hub, t=None, dry=False):
     """마감 지난 협의체 → decide(한 번), decision.json 생김 → apply(한 번)·publish(공개 결정 한 줄 — 반영을 안 기다림, 체결은 월요일 종가)."""
     t = t or B.now()
     did = []
+    if not dry and t.weekday() >= 5 and (t.weekday() == 6 or t.hour >= 9):   # 토요일 07:20 칸을 놓쳤으면 여기서 연다
+        sat = t.date() - dt.timedelta(days=t.weekday() - 5)
+        asked = str((B.load(os.path.join(cdir(L, week_key(sat)), 'ask.json'), {}) or {}).get('at') or '')[:10]
+        if asked < sat.isoformat() and ask(L, hub, week_key(sat), t):
+            did.append(('ask', week_key(sat)))
     for d in sorted(glob.glob(os.path.join(L, 'wealth', 'ports', 'council', '20*'))):
         key = os.path.basename(d)
         a = B.load(os.path.join(d, 'ask.json'))
         if not a:
             continue
         if not os.path.exists(os.path.join(d, 'agenda.json')) and t >= dt.datetime.fromisoformat(a['deadline']):
+            if not dry and wait_gpt(L, hub, key, t):
+                did.append(('아스트라 기다림', key))
+                continue
             decide(L, hub, key, t, dry)
             did.append(('decide', key))
         if os.path.exists(os.path.join(d, 'decision.json')) and not os.path.exists(os.path.join(d, 'plan.json')):
             apply(L, hub, key, t, dry)
             did.append(('apply', key))
+        if not dry and stuck(L, hub, key, t):
+            did.append(('멈춤 알림', key))
         if os.path.exists(os.path.join(d, 'decision.json')) and any(os.path.exists(os.path.join(d, f)) for f in ('plan.json', 'applied.json')) and not dry:   # 어긋난 결정은 공개 줄도 안 냄
             pub = B.load(os.path.join(hub, 'core', 'wealth', 'ports', 'council.json'), {}) or {}
             want = (B.load(os.path.join(d, 'plan.json'), {}) or {}).get('dec_sha')   # 검사를 지난 그 결정만 공개
@@ -1047,6 +1131,7 @@ def selftest():
     assert set(ri) == {'MU'} and ri['MU']['said_vs_done'] == 'beat 2' and len(radar_md(ri['MU'], True)) == 2
     assert radar_md(None, True) == ['  - 레이더 대기(콜 카드 아직 없음)'] and radar_md(None, False) == []
     selftest_guards()
+    selftest_must()
     print('selftest ok')
     return 0
 
@@ -1127,6 +1212,67 @@ def selftest_guards():
     f0 = {'t': 'AA', 'earn': None, 'est7': 0.0, 'est30': None, 'wk': 0.0, 'p9': 0, 'p9_line': ''}
     c = compact({'week': K, 'us_window': [], 'market': {}, 'ports': [{'port': '공격', 'perf': {'ruler': ''}, 'holdings': [], 'fund': [f0], 'links': [], 'triggers': [], 'cands': []}]})
     assert c['ports'][0]['fund'] == [{'t': 'AA', 'est7': 0.0, 'wk': 0.0}], '실제 0은 남기고 빈 칸만 뺌'
+
+
+def selftest_must():
+    """12/23 — 아스트라 필수·Fable 최종·놓친 토요일·멈춤(가짜 티커만)."""
+    import tempfile
+    L, hub, K = tempfile.mkdtemp(), tempfile.mkdtemp(), '2026-W50'
+    wj = lambda p, o: B.write(os.path.join(L, p), o, mode=0o644)   # noqa: E731
+    d, at = f'wealth/ports/council/{K}/', lambda day, h, m=0: dt.datetime(2026, 12, day, h, m, tzinfo=B.KST)
+    has = lambda f: os.path.exists(os.path.join(L, d, f))   # noqa: E731
+    wj(d + 'dossier.json', {'ports': []})
+    wj(d + 'ask.json', {'at': '2026-12-12T07:30+09:00', 'deadline': '2026-12-12T11:00+09:00', 'ids': {'gpt': 'a1', 'gemini': 'g1', 'muse': 'm1'},
+                        'paths': {'muse': 'core/agents/muse/out/m.md', 'gemini': 'wealth/council-out/g1.gemini.json', 'gpt': 'wealth/council-out/a1.gpt.json'}})
+    wj('wealth/ports/council/2026-W51/ask.json', {'at': '2026-12-12T07:30+09:00', 'deadline': '2027-01-01T11:00+09:00'})
+    wj('wealth/council-req/a1.json', {'id': 'a1', 'prompt': '물음'})
+    tick(L, hub, at(12, 11))
+    assert not has('agenda.json'), '아스트라가 없으면 결정으로 안 넘어감'
+    tick(L, hub, at(12, 15, 1))
+    a = B.load(os.path.join(L, d, 'ask.json'))
+    assert a['ids']['gpt'] == 'a1-r1' and B.load(os.path.join(L, 'wealth/council-req/a1-r1.json')) == {'id': 'a1-r1', 'prompt': '물음'}
+    tick(L, hub, at(12, 16))
+    assert B.load(os.path.join(L, d, 'ask.json'))['ids']['gpt'] == 'a1-r1', '4시간 안에는 다시 안 물음'
+    wj('wealth/council-out/a1-r1.gpt.json', {'id': 'a1-r1', 'at': '2026-12-12T16:30:00+09:00', 'data': {'ports': [{'port': '공격'}]}})
+    wj('wealth/council-out/g1.gemini.json', {'id': 'g1', 'at': '2026-12-12T11:20:00+09:00', 'data': {'ports': [{'port': '공격'}]}})
+    tick(L, hub, at(12, 17))
+    assert has('agenda.json') and all(B.load(os.path.join(L, d, f'seat_{w}.json'))['state'] == '참석' for w in ('gpt', 'gemini')), '기다린 만큼 늦은 의견도 받음'
+    box = os.path.join(hub, 'core', 'b', 'inbox')
+    n = len(os.listdir(box))
+    tick(L, hub, at(12, 20))
+    assert len(os.listdir(box)) == n
+    tick(L, hub, at(12, 23))
+    tick(L, hub, at(13, 1))
+    assert len(os.listdir(box)) == n + 1, '멈춤은 한 번만 다시 맡김'
+    chg = {'by': 'fable', 'ports': [{'port': '공격', 'stance': '비중'}]}
+    assert council_errors(L, K, chg) == [] and council_errors(L, K, {**chg, 'by': 'opus×2'})
+    assert council_errors(L, '없는주', chg) and council_errors(L, '없는주', {'by': 'opus×2', 'ports': [{'port': '공격', 'stance': '유지'}]}) == []
+    global sp500_now
+    keep = sp500_now
+    try:
+        for names, tk, n_bad in (({'AAA'}, 'AAA', 0), ({'AAA'}, 'BBB', 1), (set(), 'AAA', 1), (set(), 'SGOV', 0)):
+            sp500_now = lambda names=names: names
+            assert len(council_errors(L, K, {'by': 'fable', 'ports': [{'port': '공격', 'stance': '교체', 'in': [{'ticker': tk}]}]})) == n_bad, tk
+    finally:
+        sp500_now = keep
+    # 놓친 토요일 — 그날 묻지 않았을 때만 연다(며칠 앞서 물어 둔 것은 묻지 않은 것으로)
+    global ask
+    keep, got = ask, []
+    try:
+        ask = lambda L_, h_, k_, t_: got.append(k_) or True
+        for was, when, want in ((None, at(19, 9, 15), 1), ('2026-12-15T07:30+09:00', at(19, 9, 15), 1), ('2026-12-19T07:30+09:00', at(19, 9, 15), 0), ('2026-12-19T07:30+09:00', at(20, 9), 0), (None, at(19, 8), 0), (None, at(18, 12), 0), (None, at(20, 9), 1)):
+            L2 = tempfile.mkdtemp()
+            if was:
+                B.write(os.path.join(L2, 'wealth/ports/council/2026-W51/ask.json'), {'at': was, 'deadline': '2027-01-01T11:00+09:00'}, mode=0o644)
+            got.clear()
+            tick(L2, hub, when)
+            assert got == ['2026-W51'] * want, (was, when)
+    finally:
+        ask = keep
+    # 끝내 안 오면 유지만
+    wj('wealth/council-out/a1-r1.gpt.json', {'id': 'a1-r1', 'at': '2026-12-12T16:30:00+09:00', 'data': {}})
+    assert wait_gpt(L, hub, K, at(13, 16)) and not wait_gpt(L, hub, K, at(13, 17))
+    assert "넷 다 '유지'만" in decide(L, hub, K, at(13, 17), dry=True)['task']
 
 
 def main():

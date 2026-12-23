@@ -223,6 +223,14 @@ def _read_stream(resp):
 def build(model, system, blocks, max_tokens=16000, cache=None):
     """system: 문자열 목록(앞쪽이 공통 — 캐시), blocks: 사용자 글 목록. 캐시는 system 끝과 blocks 중 cache=True 표시까지."""
     cache = config().get("cache", True) if cache is None else cache
+    try:      # 말투 기준(12/23 석스님, core/polish/plain.py) — 못 읽어도 판정은 그대로
+        sys.path.insert(0, os.path.join(ROOT, "..", "core", "polish"))
+        import plain
+        if system and plain.wants(system):
+            system = list(system)
+            system[-1] = (system[-1] or "") + "\n\n" + plain.guide()
+    except Exception:
+        pass
     sys_b = [{"type": "text", "text": s} for s in system if s]
     if cache and sys_b: sys_b[-1]["cache_control"] = {"type": "ephemeral"}
     user = []

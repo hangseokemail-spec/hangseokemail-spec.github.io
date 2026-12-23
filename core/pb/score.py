@@ -158,23 +158,23 @@ def report(graded, cut=()):
         for who in [w for w in NAMES if any(g['who'] == w for g in gs)]:
             mine = [g for g in gs if g['who'] == who]
             acted, k = [g for g in mine if g['hit'] is not None], weeks(mine)
-            plain = '바로 샀을 때' if kind == 'entry' else '그대로 가져갔을 때'
+            plain = '바로 샀을 때' if kind == 'entry' else '그대로 보유했을 때'
             line = f'  {NAMES[who]}: {len(mine)}번(서로 다른 주 {k}번), 답대로 {statistics.mean(g["did"] for g in mine):+.1%}, {plain} {statistics.mean(g["gain"] for g in mine):+.1%}'
             if k < MIN_WEEKS:
-                line += ' (아직 적어 결론 내기 이릅니다)'
+                line += ' (아직 표본이 적어 결론을 내기 이릅니다)'
             elif acted:
                 always = statistics.mean(g['up'] for g in mine)
                 line += f', 맞은 비율 {statistics.mean(g["hit"] for g in acted):.0%}(늘 오른다고 했다면 {always:.0%})'
             out.append(line)
             for pick in [p for p in PICKS if any(g['pick'] == p for g in mine)]:
                 ps = [g['gain'] for g in mine if g['pick'] == pick]
-                out.append(f'    {PICKS[pick]} {len(ps)}번: 그 뒤 가운데값 {statistics.median(ps):+.1%}, 가장 나빴던 때 {min(ps):+.1%}')
+                out.append(f'    {PICKS[pick]} {len(ps)}번: 그 뒤 중간값 {statistics.median(ps):+.1%}, 가장 나빴던 때 {min(ps):+.1%}')
         rule = {g['id']: g for g in gs if g['who'] == 'rule'}
         diff = [g['did'] - rule[g['id']]['did'] for g in gs if g['who'] == 'council' and g['id'] in rule and g['pick'] != rule[g['id']]['pick']]
         if diff:
             out.append(f'  AI 의견이 달랐던 {len(diff)}번: 의견대로 했다면 {statistics.mean(diff) * 100:+.1f}%p')
     if cut:
-        out += ['', f'시세가 끊겨 채점하지 못한 물음 {len({c["id"] for c in cut})}개: ' + ', '.join(sorted({c['ticker'] for c in cut}))]
+        out += ['', f'시세가 끊겨 채점하지 못한 질문 {len({c["id"] for c in cut})}개: ' + ', '.join(sorted({c['ticker'] for c in cut}))]
     return '\n'.join(out).strip()
 
 

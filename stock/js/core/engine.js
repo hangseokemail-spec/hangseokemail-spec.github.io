@@ -166,15 +166,15 @@ async function runStatic(s, onProgress) {
     const li = assetInfo(late);
     // 국내 ETF는 시세 첫날 = 상장일(O-stock-국내ETF 12/3) — 상장이 짧으면 시작을 상장 다음 달로 자동으로 맞춘다
     notes.push(li && li.m === 'KR' && li.t === 'etf'
-      ? `${nameOf(late)}은(는) ${dayToIso(pxs[late].day[0])}에 상장한 국내 ETF라 시작을 상장 다음 달인 ${fmtYm(earliest)}로 맞췄습니다.`
-      : `${nameOf(late)} 데이터가 ${fmtYm(dayToYm(pxs[late].day[0]))}부터 있어서 시작을 ${fmtYm(earliest)}로 늦췄습니다.`);
+      ? `${nameOf(late)}은(는) ${dayToIso(pxs[late].day[0])}에 상장한 국내 ETF라 시작 시점을 상장 다음 달인 ${fmtYm(earliest)}로 맞췄습니다.`
+      : `${nameOf(late)} 데이터가 ${fmtYm(dayToYm(pxs[late].day[0]))}부터 있어서 시작 시점을 ${fmtYm(earliest)}로 늦췄습니다.`);
     startYm = earliest;
   }
   const lastFull = lastCompleteYm(commonLast, true);
   let endYm = s.end ? parseYm(s.end) : lastFull;
   if (Math.min(s.end ? endYm : Infinity, lastCompleteYm(commonLast)) > lastFull) {
     const k0 = [...keys, ...(needFx ? [FX_KEY] : [])].reduce((a, k) => (pxs[k].day[pxs[k].day.length - 1] < pxs[a].day[pxs[a].day.length - 1] ? k : a), keys[0]);
-    notes.push(`${nameOf(k0)} 시세가 ${dayToIso(commonLast)}까지라 ${fmtYm(dayToYm(commonLast))}은 아직 끝난 달로 보지 않고 ${fmtYm(lastFull)}까지 계산했습니다.`);
+    notes.push(`${nameOf(k0)} 시세가 ${dayToIso(commonLast)}까지만 있어 ${fmtYm(dayToYm(commonLast))}은 아직 끝나지 않은 달로 보고 ${fmtYm(lastFull)}까지 계산했습니다.`);
   }
   endYm = Math.min(endYm, lastFull);
   if (endYm < startYm) {
@@ -426,11 +426,11 @@ function rankDisclaimer(r) {
   const fx = FACTORS[r.metric];
   const fxNote = fx ? ` 팩터 '${fx.short}': ${fx.how} (근거 ${fx.paper})` : '';
   const fund = isFundMetric(r.metric) || fx?.fund || r.weighting === 'rev' || r.ff?.key
-    ? ` 실적은 ${kr ? '금감원 DART 공시(연결 우선, 없으면 별도)' : 'SEC 공시(XBRL)'}의 분기 값이고, 달말 이틀 전까지 공시된 분기만 그 달말에 썼습니다(그때 알 수 없던 값은 쓰지 않음). 성장률은 기준 분기가 적자·0이면 계산하지 않고, 이익률은 최근 4분기 합으로 셉니다.${kr ? ' 순이익은 지배주주 몫, 12월 결산 회사만 담았습니다.' : ' 미국 외 회사(TSMC·ASML 등)는 분기 공시가 없어 빠집니다.'}`
+    ? ` 실적은 ${kr ? '금감원 DART 공시(연결 우선, 없으면 별도)' : 'SEC 공시(XBRL)'}의 분기 값이고, 월말 이틀 전까지 공시된 분기만 그 월말 계산에 반영했습니다(당시 알 수 없던 값은 쓰지 않음). 성장률은 기준 분기가 적자·0이면 계산하지 않고, 이익률은 최근 4분기 합으로 계산합니다.${kr ? ' 순이익은 지배주주 지분 기준이고, 12월 결산 회사만 포함했습니다.' : ' 미국 외 회사(TSMC·ASML 등)는 분기 공시가 없어 빠집니다.'}`
     : '';
   if (fund) return `${base}${r.metric === 'mcap' ? '' : ` 그달 시가총액 상위 ${r.poolTop ?? 50}개 안에서 골랐습니다.`}${fxNote}${fund}`;
   if (r.metric === 'mcap') return `${base} 과거 시가총액은 종가×상장주식수로 추정하며, 과거 주식수가 없는 기간은 가장 오래된 주식수를 씁니다.`;
-  if (r.group.endsWith('STOCK')) return `${base} 그래서 모멘텀·저변동성·팩터는 그달 시가총액 상위 ${r.poolTop ?? 50}개 안에서만 골라, 지금 큰 종목을 과거에 미리 고르는 편향을 줄였습니다.${fxNote}`;
+  if (r.group.endsWith('STOCK')) return `${base} 그래서 모멘텀·저변동성·팩터는 그달 시가총액 상위 ${r.poolTop ?? 50}개 안에서만 골라, 지금 시가총액이 큰 종목을 과거에 미리 고르는 편향을 줄였습니다.${fxNote}`;
   return `${base}${fxNote}`;
 }
 

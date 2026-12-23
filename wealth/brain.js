@@ -33,7 +33,7 @@ async function viaServer(body, tries) {
   for (let n = 1; ; n++) {
     let r;
     try { r = await fetch('/api/wealth/claude', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
-    catch (e) { if (n < tries) { await sleep(2500 * n); continue; } throw new Error('Claude에 닿지 못했어요(인터넷·화면 꺼짐). 다시 눌러 주세요'); }
+    catch (e) { if (n < tries) { await sleep(2500 * n); continue; } throw new Error('Claude에 연결하지 못했어요(인터넷·화면 꺼짐). 다시 눌러 주세요'); }
     if (r.ok) return r.json();
     const j = await r.json().catch(() => ({}));
     if (r.status === 401 || r.status === 404 || (r.status === 503 && /공용 키|코드/.test(j.error || ''))) return null; /* 이 길을 못 씀 → 기기 키 */
@@ -45,7 +45,7 @@ async function post(body, tries = 3) {
   const srv = await viaServer(body, tries);
   if (srv) return srv;
   /* 12/22 석스님 "내가 만든 모든앱의 api키는 서버키 계정 a, 계정 b" — 기기에 남은 옛 키로 직접 부르는 길은 없앰(서버가 A→B로 넘김) */
-  throw new Error('이 기기는 자산관리사 잠금이 안 풀렸어요 — 비밀번호로 잠금을 풀면 서버 키로 불러요');
+  throw new Error('이 기기에서는 자산관리사 잠금이 안 풀렸어요 — 비밀번호로 잠금을 풀면 서버 키로 호출해요');
 }
 export async function callClaude({ model, system, content, maxTokens = 8000 }) {
   const ask = async (mt) => post({ model, max_tokens: mt, system: [{ type: 'text', text: `${system}\n\n답은 다른 말 없이 반드시 answer 도구를 한 번 불러, 위 스키마 칸 그대로 넣는다.`, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }],

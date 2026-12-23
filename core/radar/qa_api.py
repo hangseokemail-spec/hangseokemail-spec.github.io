@@ -248,9 +248,9 @@ def server_keys():
 
 
 def _switch_key(code, body):
-    """다음 키로 넘길 오류인가 — 401·403(키 거절)·429(한도)·잔액 부족(402, 400 credit/billing)."""
+    """다음 키로 넘길 오류인가 — 401·403(키 거절)·429(한도)·잔액 부족(402, 400 credit/billing)·달 사용 한도(400 usage limits — 12/23 이것이 빠져 앱 물어보기가 모두 막힘)."""
     b = (body or '').lower()
-    return code in (401, 402, 403, 429) or (code == 400 and ('credit' in b or 'billing' in b))
+    return code in (401, 402, 403, 429) or (code == 400 and ('credit' in b or 'billing' in b or 'usage limit' in b))
 
 
 def post_messages(body, timeout=300):
@@ -1207,7 +1207,8 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             if '/workroom/' in path + '/':
                 return self._workroom(path, 'GET')
             if path.endswith('/radar/qa/health') or path.endswith('/radar/health'):
-                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name()})
+                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name(),
+                                        'keys': [n for n, _ in server_keys()]})   # 이름(A·B)만 — 예비 키를 못 읽는 설치를 밖에서 알게(12/23)
             if path.endswith('/radar/me'):
                 # 12/8까지 받은 쿠키는 Path=/api/radar — 여기 오면 같은 값을 /api 전체로 다시 심어 /api/wealth에도 닿게(새 토큰 아님)
                 v = gate.valid(self.headers.get('Cookie')) if gate else None

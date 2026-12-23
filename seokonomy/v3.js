@@ -144,7 +144,7 @@ window.SKV3 = (() => {
   async function goRef(n) {
     let u = URLS || await unlockSaved();
     if (!u) { askPw(n); return; }
-    const url = u[`${CUR}:${n}`] || u[n]; if (url) window.open(url, '_blank', 'noopener'); else alert('이 원문은 아직 주소가 없습니다.');
+    const url = u[`${CUR}:${n}`] || u[n]; if (url) window.open(url, '_blank', 'noopener'); else alert('이 원문은 아직 링크가 없습니다.');
   }
   function askPw(n) {
     let m = document.getElementById('v3pw');
@@ -156,11 +156,11 @@ window.SKV3 = (() => {
   }
   /* 석스님 반응(12/13 15:06 "그리고 내 반응") — 한 번 누르면 메일 앱에 제목이 채워진 편지(보내기만). 토요일 편집장이 [석코노미반응] 메일을 읽어
      core/seokonomy/feedback.jsonl에 적고 다음 호 주제 가중치·기준서에 반영(FEEDBACK.md). 주소는 이미 공개된 privacy 페이지의 것. */
-  const REACT = [['좋았다', '남은 게 있었다'], ['보통', '그저 그랬다'], ['없었다', '남은 게 없었다']];
+  const REACT = [['좋았다', '남는 게 있었다'], ['보통', '그저 그랬다'], ['없었다', '남는 게 없었다']];
   function react(x) {
     const no = x.issue, d = x.date, to = 'hangseokemail' + '@' + 'gmail.com';
     const href = r => `mailto:${to}?subject=${encodeURIComponent(`[석코노미반응] 제${no}호(${d}) ${r}`)}&body=${encodeURIComponent('한 줄(선택): \n어느 탭(선택): ')}`;
-    return `<div class="v3-react"><p class="v3-rq">이번 호에서 남은 게 있었나요?</p><div class="v3-rb">${REACT.map(([k, t]) => `<a class="v3-rbtn" href="${href(t)}" data-r="${k}">${k}</a>`).join('')}</div></div>`;
+    return `<div class="v3-react"><p class="v3-rq">이번 호에서 남는 게 있었나요?</p><div class="v3-rb">${REACT.map(([k, t]) => `<a class="v3-rbtn" href="${href(t)}" data-r="${k}">${k}</a>`).join('')}</div></div>`;
   }
   let OV = {};
   const arr_ = v => Array.isArray(v) ? v : [v];

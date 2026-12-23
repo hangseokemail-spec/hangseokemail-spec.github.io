@@ -107,9 +107,9 @@
     const i = C.c.length - 1, [o, h, l, c] = [C.o[i], C.h[i], C.l[i], C.c[i]], [O, X] = [C.o[i - 1], C.c[i - 1]], b = Math.abs(c - o), r = h - l || 1, A = I.A[i] || r, up = h - Math.max(o, c), dn = Math.min(o, c) - l;
     if (X < O && c > o && c >= O && o <= X && b > A * .4) return [1, '상승 장악형', '전날 내린 봉을 오늘 오른 봉이 통째로 덮었습니다.'];
     if (X > O && c < o && c <= O && o >= X && b > A * .4) return [-1, '하락 장악형', '전날 오른 봉을 오늘 내린 봉이 통째로 덮었습니다.'];
-    if (b < r * .1) return [0, '도지', '사는 힘과 파는 힘이 비겼습니다.'];
-    if (dn > b * 2 && up < b * .6 && r > A * .7) return [1, '아래꼬리 긴 봉', '내렸다가 되사는 힘이 들어왔습니다.'];
-    if (up > b * 2 && dn < b * .6 && r > A * .7) return [-1, '위꼬리 긴 봉', '올랐다가 파는 힘에 밀렸습니다.'];
+    if (b < r * .1) return [0, '도지', '매수세와 매도세가 팽팽합니다.'];
+    if (dn > b * 2 && up < b * .6 && r > A * .7) return [1, '아래꼬리 긴 봉', '내렸다가 다시 매수세가 유입됐습니다.'];
+    if (up > b * 2 && dn < b * .6 && r > A * .7) return [-1, '위꼬리 긴 봉', '올랐다가 매도세에 밀렸습니다.'];
     if (b > A * 1.2) return c > o ? [1, '긴 양봉', '평소보다 크게 올랐습니다.'] : [-1, '긴 음봉', '평소보다 크게 내렸습니다.'];
     return c >= o ? [1, '양봉', '시가보다 높게 끝났습니다.'] : [-1, '음봉', '시가보다 낮게 끝났습니다.'];
   };
@@ -126,47 +126,47 @@
   // 아래 칸의 선은 지표마다 다른 색(--i이름)이다. 회색은 시그널, 빨강과 파랑은 오름과 내림에만 쓴다
   const IND = {
     ma: {n: '이동평균', over: 1, c: 'var(--k20)', say: (I, C, u) => { const c = last(C.c), a = MA.slice(1).map(m => last(I[m[0]])).filter(nz), k = a.filter(x => c > x).length;
-      return [k === a.length ? 1 : k ? 0 : -1, `${a.length}개 중 ${k}개 위`, k === a.length ? '모든 평균보다 비쌉니다. 오르는 흐름입니다.' : k ? '평균선 사이에 끼어 있습니다. 방향이 갈립니다.' : '모든 평균보다 쌉니다. 내리는 흐름입니다.'] }},
+      return [k === a.length ? 1 : k ? 0 : -1, `${a.length}개 중 ${k}개 위`, k === a.length ? '모든 평균보다 높습니다. 상승 흐름입니다.' : k ? '주가가 평균선 사이에 있습니다. 방향이 엇갈립니다.' : '모든 평균보다 낮습니다. 하락 흐름입니다.'] }},
     bb: {n: '볼린저 밴드', over: 1, c: 'var(--kt)', say: (I, C) => { const c = last(C.c), u = last(I.bu), l = last(I.bl), p = u > l ? (c - l) / (u - l) * 100 : 50, W = zip(I.bu, I.bl, (a, b) => a - b).map((x, i) => nz(x) ? x / I.m20[i] : null).filter(nz).slice(-120), tight = last(W) <= W.slice().sort((a, b) => a - b)[Math.floor(W.length * .1)];
-      return [p > 100 ? 1 : p < 0 ? -1 : 0, `아래에서 ${p0(p)}%`, tight ? '밴드가 바짝 좁아졌습니다. 곧 크게 움직일 수 있지만 방향은 알려 주지 않습니다.' : p > 100 ? '평소 움직이는 폭의 위쪽을 넘었습니다. 힘은 세지만 과열이기도 합니다.' : p < 0 ? '평소 움직이는 폭의 아래쪽을 벗어났습니다.' : p > 50 ? '평소 움직이는 폭 안에서 위쪽 절반에 있습니다.' : '평소 움직이는 폭 안에서 아래쪽 절반에 있습니다.'] }},
+      return [p > 100 ? 1 : p < 0 ? -1 : 0, `아래에서 ${p0(p)}%`, tight ? '밴드가 바짝 좁아졌습니다. 곧 크게 움직일 수 있지만 방향은 알 수 없습니다.' : p > 100 ? '평소 변동 범위의 위쪽을 넘었습니다. 상승세가 강하지만 과열이기도 합니다.' : p < 0 ? '평소 변동 범위의 아래쪽을 벗어났습니다.' : p > 50 ? '평소 변동 범위 안에서 위쪽 절반에 있습니다.' : '평소 변동 범위 안에서 아래쪽 절반에 있습니다.'] }},
     ich: {n: '일목 구름', over: 1, c: 'var(--kc)', say: (I, C) => { const i = C.c.length - 1, c = C.c[i], a = Math.max(I.sa[i], I.sb[i]), b = Math.min(I.sa[i], I.sb[i]), x = last(I.tk) > last(I.kj) ? '전환선이 기준선 위입니다.' : '전환선이 기준선 아래입니다.';
-      return !nz(I.sb[i]) ? [0, '없음', '봉이 모자라 그리지 못합니다.'] : c > a ? [1, '구름 위', '구름이 아래에서 받칩니다. ' + x] : c < b ? [-1, '구름 아래', '구름이 위에서 누릅니다. ' + x] : [0, '구름 속', '방향이 정해지지 않은 자리입니다. ' + x] }},
+      return !nz(I.sb[i]) ? [0, '없음', '봉이 부족해 그리지 못합니다.'] : c > a ? [1, '구름 위', '구름이 아래에서 받칩니다. ' + x] : c < b ? [-1, '구름 아래', '구름이 위에서 누릅니다. ' + x] : [0, '구름 속', '방향이 정해지지 않은 구간입니다. ' + x] }},
     sup: {n: '슈퍼트렌드', over: 1, c: 'var(--kgo)', say: (I, C, u, f) => { const s = last(I.sd), n = I.sd.length - 1; let k = 0; while (k < n && I.sd[n - k] === s) k++;
       return s ? [s, s > 0 ? '오름' : '내림', `${f(last(I.st))}${s > 0 ? ' 아래로 끝나면 내림으로' : ' 위로 끝나면 오름으로'} 바뀝니다. 지금 방향은 ${k}${u === '달' ? '개월' : u === '일' ? '거래일' : '주'}째입니다.`] : [0, '없음', '봉이 모자랍니다.'] }},
     sr: {n: '지지와 저항', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const c = last(C.c), a = I.lev.find(g => g.up), b = I.lev.find(g => !g.up), w = g => f(g.p) + (g.k > 1 ? `(${g.k}번)` : '');
       const x = a ? a.p / c - 1 : null, y = b ? 1 - b.p / c : null;
-      return [0, a && b ? x < y ? '저항이 가까움' : '지지가 가까움' : a ? '위에 저항만' : b ? '아래에 지지만' : '없음', `${a ? '위로 막힌 가격 ' + w(a) : '위로 막힌 가격이 없습니다'}, ${b ? '아래로 받친 가격 ' + w(b) : '아래로 받친 가격이 없습니다'}${b ? '입니다.' : '.'}`] }},
+      return [0, a && b ? x < y ? '저항이 가까움' : '지지가 가까움' : a ? '위에 저항만' : b ? '아래에 지지만' : '없음', `${a ? '위로 막힌 가격 ' + w(a) : '위로 막힌 가격이 없습니다'}, ${b ? '아래로 받친 가격 ' + w(b) : '아래쪽 지지 가격이 없습니다'}${b ? '입니다.' : '.'}`] }},
     vp: {n: '매물대', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const n = C.c.length, p = profile(C, Math.max(0, n - 250), n), c = last(C.c), d = c / p.peak - 1;
-      return [Math.abs(d) < .01 ? 0 : d > 0 ? 1 : -1, f(p.peak), Math.abs(d) < .01 ? '거래가 가장 많던 가격에 있습니다.' : d > 0 ? '거래가 가장 많던 가격보다 위입니다. 그때 산 사람 대부분이 벌고 있습니다.' : '거래가 가장 많던 가격보다 아래입니다. 본전에 팔려는 물량이 위에 있습니다.'] }},
+      return [Math.abs(d) < .01 ? 0 : d > 0 ? 1 : -1, f(p.peak), Math.abs(d) < .01 ? '거래가 가장 많았던 가격에 있습니다.' : d > 0 ? '거래가 가장 많았던 가격보다 높습니다. 그때 산 사람 대부분이 이익을 보고 있습니다.' : '거래가 가장 많았던 가격보다 낮습니다. 본전에 팔려는 물량이 위에 있습니다.'] }},
     fib: {n: '피보나치', over: 1, c: 'var(--k60)', say: (I, C, u, f) => { const n = C.c.length, a = Math.max(0, n - 130), H = C.h.slice(a), L = C.l.slice(a), hi = Math.max(...H), lo = Math.min(...L), r = H.indexOf(hi) > L.indexOf(lo) ? (hi - last(C.c)) / (hi - lo) : (last(C.c) - lo) / (hi - lo), up = H.indexOf(hi) > L.indexOf(lo);
-      return [0, p0(r * 100) + '% 되돌림', up ? `오른 폭의 ${p0(r * 100)}%를 내줬습니다. 38%와 62%가 흔히 보는 자리입니다.` : `내린 폭의 ${p0(r * 100)}%를 되찾았습니다. 38%와 62%가 흔히 보는 자리입니다.`] }},
+      return [0, p0(r * 100) + '% 되돌림', up ? `상승 폭의 ${p0(r * 100)}%를 반납했습니다. 흔히 38%와 62% 지점을 눈여겨봅니다.` : `하락 폭의 ${p0(r * 100)}%를 만회했습니다. 흔히 38%와 62% 지점을 눈여겨봅니다.`] }},
     mk: {n: '교차와 빈틈', over: 1, c: 'var(--ku)', say: (I, C, u) => { const x = crosses(I).pop(), g = gaps(C, I).length;
-      return [x ? x.u ? 1 : -1 : 0, x ? x.u ? '골든크로스' : '데드크로스' : '교차 없음', `${x ? `20${u} 평균이 60${u} 평균을 ${x.u ? '위로' : '아래로'} 지난 지 ${C.c.length - 1 - x.i}봉 됐습니다.` : '20과 60 평균이 엇갈린 적이 없습니다.'}${g ? ` 메워지지 않은 빈틈은 ${g}곳입니다.` : ''}`] }},
+      return [x ? x.u ? 1 : -1 : 0, x ? x.u ? '골든크로스' : '데드크로스' : '교차 없음', `${x ? `20${u} 평균이 60${u} 평균을 ${x.u ? '위로' : '아래로'} 지난 지 ${C.c.length - 1 - x.i}봉 됐습니다.` : '20과 60 평균이 엇갈린 적이 없습니다.'}${g ? ` 메워지지 않은 갭은 ${g}곳입니다.` : ''}`] }},
     vol: {n: '거래량', c: 'var(--ks)', say: (I, C, w) => { const old = w !== '일' || last(C.v) == null, n = C.c.length - (old ? 1 : 0), r = C.v[n - 1] / I.v20[n - 1], u = C.c[n - 1] >= C.c[n - 2];   // 주봉과 월봉의 마지막은 아직 끝나지 않은 봉이라 그 앞을 본다
-      return !nz(r) ? NO : [r > 1.5 ? u ? 1 : -1 : 0, `${{일: old ? '전날 ' : '', 주: '지난주 ', 달: '지난달 '}[w]}평소의 ${r.toFixed(1)}배`, r > 1.5 ? u ? '거래가 크게 늘며 올랐습니다.' : '거래가 크게 늘며 내렸습니다.' : r < .7 ? '거래가 평소보다 적습니다. 움직임을 덜 믿을 만합니다.' : '거래가 평소 수준입니다.'] }},
+      return !nz(r) ? NO : [r > 1.5 ? u ? 1 : -1 : 0, `${{일: old ? '전날 ' : '', 주: '지난주 ', 달: '지난달 '}[w]}평소의 ${r.toFixed(1)}배`, r > 1.5 ? u ? '거래가 크게 늘며 올랐습니다.' : '거래가 크게 늘며 내렸습니다.' : r < .7 ? '거래가 평소보다 적습니다. 이 움직임은 신뢰도가 떨어집니다.' : '거래가 평소 수준입니다.'] }},
     rsi: {n: 'RSI', c: 'var(--irsi)', say: (I, C, u) => { const r = last(I.rsi), d = diverge(C, I);
-      return !nz(r) ? NO : [d || (r > 50 ? 1 : -1), p0(r) + (d ? ', 엇갈림' : ''), d < 0 ? '가격은 더 높은 꼭지를 찍었는데 RSI는 낮아졌습니다. 오르는 힘이 줄고 있습니다.' : d > 0 ? '가격은 더 낮은 바닥을 찍었는데 RSI는 높아졌습니다. 내리는 힘이 줄고 있습니다.' : r > 70 ? '많이 올라 과열로 보는 자리입니다. 오르는 힘은 셉니다.' : r < 30 ? '많이 내려 과매도로 보는 자리입니다. 내리는 힘이 셉니다.' : r > 50 ? '오르는 힘이 더 셉니다.' : '내리는 힘이 더 셉니다.'] }},
+      return !nz(r) ? NO : [d || (r > 50 ? 1 : -1), p0(r) + (d ? ', 엇갈림' : ''), d < 0 ? '가격은 더 높은 고점을 찍었는데 RSI는 낮아졌습니다. 상승세가 약해지고 있습니다.' : d > 0 ? '가격은 더 낮은 저점을 찍었는데 RSI는 높아졌습니다. 하락세가 약해지고 있습니다.' : r > 70 ? '많이 올라 과열로 보는 구간입니다. 상승세는 강합니다.' : r < 30 ? '많이 내려 과매도로 보는 구간입니다. 하락세가 강합니다.' : r > 50 ? '오르는 힘이 더 셉니다.' : '내리는 힘이 더 셉니다.'] }},
     macd: {n: 'MACD', c: 'var(--imacd)', say: I => { const h = last(I.hist), m = last(I.macd);
-      return !nz(h) ? NO : [h > 0 && m > 0 ? 1 : h < 0 && m < 0 ? -1 : 0, h > 0 ? '시그널 위' : '시그널 아래', h > 0 ? m > 0 ? '오름세이고 속도도 붙고 있습니다.' : '내림세지만 내리는 속도가 줄고 있습니다.' : m > 0 ? '오름세지만 속도가 줄고 있습니다.' : '내림세이고 속도도 붙고 있습니다.'] }},
+      return !nz(h) ? NO : [h > 0 && m > 0 ? 1 : h < 0 && m < 0 ? -1 : 0, h > 0 ? '시그널 위' : '시그널 아래', h > 0 ? m > 0 ? '상승세이고 속도도 빨라지고 있습니다.' : '하락세지만 하락 속도는 느려지고 있습니다.' : m > 0 ? '상승세지만 속도는 느려지고 있습니다.' : '하락세이고 속도도 빨라지고 있습니다.'] }},
     sto: {n: '스토캐스틱', c: 'var(--isto)', say: (I, C, u) => { const k = last(I.k), d = last(I.d), w = `최근 14${u === '달' ? '개월' : u} 가격 범위의`;
-      return !nz(d) ? NO : [k > d ? 1 : -1, p0(k), k > 80 ? `${w} 꼭대기 근처입니다.` : k < 20 ? `${w} 바닥 근처입니다.` : k > d ? `${w} 중간에서 위로 향합니다.` : `${w} 중간에서 아래로 향합니다.`] }},
+      return !nz(d) ? NO : [k > d ? 1 : -1, p0(k), k > 80 ? `${w} 고점 근처입니다.` : k < 20 ? `${w} 저점 근처입니다.` : k > d ? `${w} 중간에서 위로 향합니다.` : `${w} 중간에서 아래로 향합니다.`] }},
     adx: {n: 'ADX', c: 'var(--iadx)', say: I => { const a = last(I.adx), u = last(I.pdi) > last(I.mdi);
-      return !nz(a) ? NO : [a > 20 ? u ? 1 : -1 : 0, p0(a), a > 20 ? u ? '오르는 쪽으로 추세가 뚜렷합니다.' : '내리는 쪽으로 추세가 뚜렷합니다.' : '뚜렷한 추세 없이 오르내립니다.'] }},
+      return !nz(a) ? NO : [a > 20 ? u ? 1 : -1 : 0, p0(a), a > 20 ? u ? '상승 추세가 뚜렷합니다.' : '하락 추세가 뚜렷합니다.' : '뚜렷한 추세 없이 오르내립니다.'] }},
     dis: {n: '이격도', c: 'var(--idis)', say: (I, C, u) => { const r = last(I.dis), q = I.dis.filter(nz), p = q.filter(x => x < r).length / q.length;
       return !nz(r) ? NO : [r > 100 ? 1 : -1, r.toFixed(1), `20${u} 평균보다 ${Math.abs(r - 100).toFixed(1)}% ${r > 100 ? '높습니다' : '낮습니다'}.${p > .95 ? ' 이 차트에서 가장 벌어진 편입니다.' : p < .05 ? ' 이 차트에서 가장 낮은 편입니다.' : ''}`] }},
     obv: {n: 'OBV', c: 'var(--iobv)', say: (I, C, w) => { const u = ok(I.obv) > ok(I.obvm);
       return [u ? 1 : -1, u ? '시그널 위' : '시그널 아래', u ? '오른 봉에 거래가 더 많이 몰렸습니다.' : '내린 봉에 거래가 더 많이 몰렸습니다.'] }},
     mfi: {n: 'MFI', c: 'var(--imfi)', say: I => { const r = ok(I.mfi);
-      return !nz(r) ? NO : [r > 50 ? 1 : -1, p0(r), r > 80 ? '돈이 한꺼번에 들어와 과열로 보는 자리입니다.' : r < 20 ? '돈이 한꺼번에 빠져 과매도로 보는 자리입니다.' : r > 50 ? '들어온 돈이 더 많습니다.' : '빠져나간 돈이 더 많습니다.'] }},
+      return !nz(r) ? NO : [r > 50 ? 1 : -1, p0(r), r > 80 ? '돈이 한꺼번에 들어와 과열로 보는 구간입니다.' : r < 20 ? '돈이 한꺼번에 빠져 과매도로 보는 구간입니다.' : r > 50 ? '들어온 돈이 더 많습니다.' : '빠져나간 돈이 더 많습니다.'] }},
     rs: {n: '시장 대비', c: 'var(--ki)', say: (I, C, u) => { const n = lastI(I.rs) + 1, k = {일: 63, 주: 13, 달: 3}[u], r = nz(I.rs[n - 1]) && nz(I.rs[n - 1 - k]) ? (I.rs[n - 1] / I.rs[n - 1 - k] - 1) * 100 : null;
       return r == null ? [0, '없음', '견줄 시장 자료가 없습니다.'] : [r > 0 ? 1 : -1, sg(r), r > 0 ? '석 달 동안 S&P 500보다 강했습니다.' : '석 달 동안 S&P 500보다 약했습니다.'] }},
     atr: {n: '변동폭', c: 'var(--iatr)', say: (I, C, u) => { const a = last(I.atr), q = I.atr.filter(nz), p = q.filter(x => x < a).length / q.length;
-      return !nz(a) ? NO : [0, a.toFixed(1) + '%', `${u === '일' ? '하루' : u === '주' ? '한 주' : '한 달'}에 보통 이만큼 움직입니다. ${p > .8 ? '이 차트에서 가장 출렁이는 때입니다.' : p < .2 ? '이 차트에서 가장 조용한 때입니다.' : '평소 수준입니다.'}`] }}};
+      return !nz(a) ? NO : [0, a.toFixed(1) + '%', `${u === '일' ? '하루' : u === '주' ? '한 주' : '한 달'}에 보통 이만큼 움직입니다. ${p > .8 ? '이 차트에서 변동성이 가장 큰 때입니다.' : p < .2 ? '이 차트에서 변동성이 가장 작은 때입니다.' : '평소 수준입니다.'}`] }}};
   // 시그널 선(본선을 한 번 더 평균한 선)은 어느 지표든 같은 회색 실선이고 이름표가 붙는다. 새 지표에 시그널 선이 생기면 여기에 한 줄 더한다
   const SIG = {macd: ['sig', 'MACD의 9'], sto: ['d', '스토캐스틱의 3'], obv: ['obvm', 'OBV의 20']}, sigSay = (k, u) => SIG[k] ? ` 회색 선은 시그널(${SIG[k][1]}${u === '달' ? '개월' : u} 평균)입니다.` : '';
   const ruleSay = k => RULE[k] ? ` ▲ ${RULE[k].up}, ▼ ${RULE[k].dn}.` : '';
   const key = (c, t) => `<tspan fill="${c}" font-weight="600">━ ${t}</tspan>`;
-  const NO = [0, '없음', '봉이 모자라 계산하지 못합니다.'], KEYS = Object.keys(IND);
+  const NO = [0, '없음', '봉이 부족해 계산하지 못합니다.'], KEYS = Object.keys(IND);
   /* ── 지표 하나만 본 매수·매도 신호(화살표) ── 판정이나 알림에는 쓰지 않는다.
      up은 매수, dn은 매도. 그 봉까지의 값만 보고, 끝나지 않은 봉(주봉과 월봉의 마지막)에는 찍지 않는다.
      MACD·RSI·ADX는 앞 값을 이어받는 계산이라, 첫 봉에서의 값(chart.z, carry.py)이 있어야 날이 지나도 지난 화살표가 그대로다.
@@ -247,7 +247,7 @@
       root.innerHTML = `<div class="skc-m">${wide && !opt.head ? '<div class="skc-h"></div>' : ''}<div class="skc-b"><div class="skc-g" role="group" aria-label="봉 하나의 기간">${[['d', '일봉'], ['w', '주봉'], ['m', '월봉']].filter(([k]) => frame(o.chart, k)).map(([k, t]) => btn(`data-t="${k}"`, tf === k, slim ? t[0] : t)).join('')}</div>
         <div class="skc-g" role="group" aria-label="보이는 기간">${SPAN[tf].map(([k, t]) => btn(`data-n="${k}"`, n === Math.min(k, C().c.length), t)).join('')}</div>
         <div class="skc-e">${slim ? '' : btn('data-log class="skc-x"', log, '로그 눈금')}${tuck ? '<button type="button" class="skc-x" data-k aria-expanded="false">지표 고르기</button>' : ''}${opt.inside ? '' : '<button type="button" class="skc-x" data-big>크게</button>'}</div></div>
-        <p class="skc-r" data-a></p><p class="skc-r" data-b></p><div class="skc-p"><svg tabindex="0" role="img" aria-label="${esc(o.subject.name)} 차트. ${day_(o).live ? '지금' : '종가'} ${f(last(day_(o).c))}"></svg><div class="skc-t" data-textfit="off" aria-live="polite" hidden></div></div><p class="skc-n" hidden>▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 타점의 답과 다를 수 있습니다.</p>
+        <p class="skc-r" data-a></p><p class="skc-r" data-b></p><div class="skc-p"><svg tabindex="0" role="img" aria-label="${esc(o.subject.name)} 차트. ${day_(o).live ? '지금' : '종가'} ${f(last(day_(o).c))}"></svg><div class="skc-t" data-textfit="off" aria-live="polite" hidden></div></div><p class="skc-n" hidden>▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 타점의 판단과 다를 수 있습니다.</p>
         ${wide ? '' : `<div class="skc-k"><div class="skc-c" role="group" aria-label="봉 위에 겹칠 지표"><span>봉 위</span>${KEYS.filter(k => IND[k].over).map(chip).join('')}</div><div class="skc-c" role="group" aria-label="아래 칸에 넣을 지표"><span>아래 칸</span>${KEYS.filter(k => !IND[k].over).map(chip).join('')}</div></div>`}</div>
         ${wide ? '<div class="skc-s"></div>' : ''}`; if (opt.head) opt.head.innerHTML = '';
       $$('[data-t]').forEach(b => b.onclick = () => { tf = b.dataset.t; size(FIRST[tf]); save(); shell(); draw() });

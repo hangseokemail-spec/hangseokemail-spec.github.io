@@ -472,7 +472,7 @@
     "(cd chart/tools && python top10_hist.py daily \"$RUNNER_CACHE/chart_px\") || echo \"TOP10 기록 실패\"",
     "(cd chart/tools && python sayo.py grade \"$RUNNER_CACHE/chart_px\") || echo \"사요 지난 판정 채점 실패\""
    ],
-   "timeout_min": 15,
+   "timeout_min": 35,
    "commit": {
     "paths": [
      "chart/data",
@@ -502,7 +502,7 @@
    "home_first": true,
    "home_why": "12/19 석스님 \"이 컴이 켜져 있으면 서버 대용으로\"(B 3단계): 켜지는 창이면 집 PC가 먼저, 안 잡거나 실패하면 서버 — core/home/README.md",
    "timeout_min_before": 40,
-   "timeout_why": "12/22 19:20 hq 임시: 오늘 6번 40분 시간 초과(supertrend 반복에서 멈춤, finance 넘김 편지 20261222-1825)로 큰 자리를 붙잡아 아침 순서가 밀림. 평소 8분 → 15분 한도, 07:45 칸에서 다시. finance가 원인을 고치면 timeout_min_before로 되돌릴 것."
+   "timeout_why": "12/23 09:00 신호 수신기: 15분 한도에 06:35·07:45 칸이 끊김(CPU 8분 쓰며 계산 중 — 12/22 성공 회차는 25분) → 35분. 아침 발행 창은 heavy_guard가 30분에 끊음. 12/22 19:20 hq 임시: 오늘 6번 40분 시간 초과(supertrend 반복에서 멈춤, finance 넘김 편지 20261222-1825)로 큰 자리를 붙잡아 아침 순서가 밀림. 평소 8분 → 15분 한도, 07:45 칸에서 다시. finance가 원인을 고치면 timeout_min_before로 되돌릴 것."
   },
   {
    "name": "chart-st-diag",
@@ -1385,6 +1385,34 @@
    }
   },
   {
+   "name": "app-fresh",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "where": "server",
+   "where_why": "서버 실행기 상태(state/)를 읽고 줄을 세움 — 서버에서만",
+   "cron": [
+    "45 7 * * 2-6",
+    "0,15,30,45 8-11 * * 2-6"
+   ],
+   "late_ok_min": 14,
+   "timeout_min": 2,
+   "mem_mb": 30,
+   "mem_src": "표준 라이브러리, JSON 일곱 개",
+   "cmd": [
+    "python3 core/tools/app_fresh.py run --hub . --root \"$RUNNER_ROOT\""
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/app_fresh.json",
+     "core/b/inbox"
+    ],
+    "message": "금융 앱 종가 마감 점검 {kst_hm}(서버 app-fresh)",
+    "theirs": true
+   },
+   "note": "12/23 금융 신선도(코디네이터 요청 '몇 시까지 새 종가로 바뀌어야 하는지와 늦으면 알리는 길'): 앱마다 마감(Stock 07:40·시장국면 08:00·차트 08:00·타점 08:15·펀더멘털 저울 09:30·석스 콜 09:55, 화~토) 뒤에도 시세 풀 기대 날짜보다 오래됐으면 서버 줄에 다시 세움(하루 두 번, 석스 콜은 타점·저울이 새로 된 뒤), 마감+60분에도 늦으면 core/b/inbox 일감 한 장. 표는 core/tools/app_fresh.py APPS."
+  },
+  {
    "name": "evo-daily",
    "lane": "quick",
    "priority": 6,
@@ -1422,6 +1450,37 @@
     ],
     "note": "10:00 회차는 06:40 시세가 굳은 뒤"
    }
+  },
+  {
+   "name": "polish-daily",
+   "lane": "quick",
+   "priority": 7,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키 없음·표준 라이브러리 · 공개된 화면 글과 브리프만 읽음",
+   "mem_mb": 120,
+   "mem_src": "화면 글 전체를 읽는 만큼 여유",
+   "timeout_min": 10,
+   "cron": [
+    "50 21 * * *"
+   ],
+   "late_ok_min": 240,
+   "cmd": [
+    "python3 core/polish/learn.py harvest",
+    "python3 core/polish/learn.py test",
+    "python3 core/polish/learn.py status"
+   ],
+   "commit": {
+    "paths": [
+     "core/polish/corpus",
+     "core/polish/plain_auto.json",
+     "core/polish/status.json"
+    ],
+    "message": "어색한 표현 목록·걸린 수 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "note": "그날 고친 문장을 목록에 더하고 어색한 표현이 얼마나 남았는지 잰다(core/polish/README.md). 글이나 화면은 바꾸지 않음. 손 실행 core/runner/kick/polish-daily.txt"
   },
   {
    "name": "evo-wealth",
@@ -9981,8 +10040,10 @@
    "need_1201": "아니오",
    "nice": 10,
    "after": [
-    "wealth-port-sync:changed"
+    "wealth-port-sync:changed",
+    "alpaca-daily"
    ],
+   "after_why": "12/23 매매 알림은 둘째 원천(알파카) 종가까지 같아야 나감 — 토요일은 08:10 회차가 알파카보다 먼저 돌아 그 뒤 한 번 더",
    "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(걸어 둔 트리거·행동 알림)",
    "watch": [
     {
@@ -13752,6 +13813,15 @@
    "cmd": [
     "python3 core/wealth/ports_council.py tick --ledger \"$RUNNER_TMP/ledger\" --hub ."
    ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/ports/council/**/decision.json"
+     ]
+    }
+   ],
+   "watch_why": "12/23 06:10 석스님 \"언제나 즉시성이 중요\" — 추천 포트 결정이 나오면 15분을 기다리지 않고 바로 반영",
    "timeout_min": 4,
    "nice": 10,
    "commit": [
@@ -16078,6 +16148,7 @@
     "brief-release",
     "key-health",
     "log-tail",
+    "app-fresh",
     "workroom-ask-in",
     "union-relay",
     "union-listen",

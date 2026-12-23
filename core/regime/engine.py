@@ -135,7 +135,7 @@ def alarms(d, x, ma, data):
     ok = len(r) > 63 and r[-1][0] >= ago(d, MAX_AGE['HYG']) and r[-64][0] >= ago(d, 110)      # 중간이 비어 석 달보다 훨씬 긴 변화가 되면 쓰지 않는다
     v = (r[-1][1] / r[-64][1] - 1) * 100 if ok else None
     A.append(dict(id='credit', name='회사채 시장', on=(v < -CRED_PCT) if ok else None, value=round(v, 2) if ok else None, unit='%',
-                  line=-CRED_PCT, asof=r[-1][0] if r else None, bad='아래', ask='위험한 회사채가 국채보다 석 달 새 3% 넘게 밀렸나'))
+                  line=-CRED_PCT, asof=r[-1][0] if r else None, bad='아래', ask='위험한 회사채가 국채보다 석 달 새 3% 넘게 떨어졌나'))
     # 청구건수는 토요일 끝난 주의 값이 다음 목요일에 나온다 → 6일 뒤부터 안다고 본다
     c = upto(data.get('ICSA') or [], ago(d, 6))[-60:]
     ok = len(c) >= 56 and c[-1][0] >= ago(d, MAX_AGE['ICSA'])
@@ -396,7 +396,7 @@ def from_pool(hub):
     num = lambda k: [(r['date'], r['value']) for r in s.get(k, [])]
     data = dict(HYG=adj('HYG'), IEF=adj('IEF'), T10Y3M=num('fred:T10Y3M'), ICSA=num('fred:ICSA'))
     spx = [(r['date'], r['close']) for r in b.get('^GSPC', []) if r.get('close')]
-    src = {'SPX': f"공동 시세 풀 ^GSPC({getattr(b.get('^GSPC'), 'src', '없음')})", 'HYG·IEF': '공동 시세 풀 수정종가', 'T10Y3M·ICSA': 'FRED(공동 지표 장부)'}
+    src = {'SPX': f"공동 시세 풀 ^GSPC({getattr(b.get('^GSPC'), 'src', '없음')})", 'HYG·IEF': '공용 시세 자료 수정종가', 'T10Y3M·ICSA': 'FRED(공동 지표 장부)'}
     return spx, data, src
 
 
@@ -410,7 +410,7 @@ def from_csv(folder):
 AL_TEXT = {'trend': 'S&P 500이 200일 평균선보다 {v}% {side} 있습니다.', 'credit': '위험한 회사채가 국채보다 석 달 새 {v}% {side}습니다(경보선 3% 하락).',
            'jobs': '실업수당 청구 4주 평균이 1년 최저보다 {v}% 많습니다(경보선 12%).', 'curve': '10년 금리가 3개월 금리보다 {v}%포인트 {side}습니다.'}
 SIDE = {'trend': ('위에', '아래에'), 'credit': ('더 올랐', '더 떨어졌'), 'jobs': ('', ''), 'curve': ('높', '낮')}
-ACTION = {'buy': '새로 사도 되는 장', 'wait': '새로 사는 것은 기다릴 장', 'avoid': '새로 사지 않을 장'}
+ACTION = {'buy': '새로 사도 되는 장', 'wait': '신규 매수는 기다릴 장', 'avoid': '새로 사지 않을 장'}
 KEEP = {'hold': '가진 주식은 그대로 둘 때', 'trim': '가진 주식은 줄일 때'}
 
 
@@ -425,8 +425,8 @@ def short(out):
     k, n, st = out['verdict'], out['n_alarm'], out['stance']
     lo = out['prob']['low_breaks_first']
     up = pct(1 - (lo or 0))
-    a = {'up': '상승 추세가 이어지고 있습니다.', 'top': '상승 추세지만 하락 국면 문턱에 가깝습니다.', 'down': '하락 추세이고 의미 있는 반등은 아직 없습니다.',
-         'deadcat': f'데드캣 반등 쪽입니다. 저점이 먼저 깨질 확률이 {pct(lo or 0)}입니다.', 'bottom': f'바닥을 지난 쪽입니다. 저점보다 회복선에 먼저 닿을 확률이 {up}입니다.',
+    a = {'up': '상승 추세가 이어지고 있습니다.', 'top': '상승 추세지만 하락 국면 기준에 가깝습니다.', 'down': '하락 추세이고 의미 있는 반등은 아직 없습니다.',
+         'deadcat': f'데드캣 반등 쪽입니다. 저점이 먼저 깨질 확률이 {pct(lo or 0)}입니다.', 'bottom': f'바닥을 지난 쪽입니다. 저점보다 회복선에 먼저 도달할 확률이 {up}입니다.',
          'hold': f'반등이 진짜인지 아직 가릴 수 없습니다(바닥 {up}, 데드캣 {pct(lo or 0)}).'}[k]
     if out['pending']:
         a = f"{LABEL[k]}입니다. 다만 오늘 같은 숫자{f'(바닥 {up}, 데드캣 {pct(lo)})' if lo is not None else ''}가 하루 더 이어지면 {ro(LABEL[out['pending']])} 바뀝니다."
@@ -477,7 +477,7 @@ def signal(out, track, url=None):
     base = track['after']['all'][key]
     conf = dict(p=base if thin else t[key], kind='estimate', n=t.get('events', 0), base_rate=base,
                 basis=('석 달 뒤 지금보다 높을 확률' if ent == 'buy' else '석 달 안에 지금보다 5% 넘게 싸게 살 기회가 올 확률') +
-                      ('. 같은 조합이 드물어 평소 비율을 그대로 씁니다.' if thin else f". 1967년부터 {track['made'][:4]}년까지 같은 이름·같은 경보 단계였던 {t['days']}일(서로 다른 하락 국면 {t['events']}번)의 실제 비율. 기준을 정할 때 본 기간이라 표본 밖 성적이 아닙니다."))
+                      ('. 같은 조합이 드물어 평소 비율을 그대로 씁니다.' if thin else f". 1967년부터 {track['made'][:4]}년까지 같은 이름·같은 경보 단계였던 {t['days']}일(서로 다른 하락 국면 {t['events']}번)의 실제 비율. 기준을 정할 때 이미 본 기간이라, 새 자료로 검증한 성적은 아닙니다."))
     tr = []
     for i, f in enumerate(out['flips']):
         e2, h2 = stance(f['id'], f['n_alarm'])
@@ -496,11 +496,11 @@ def signal(out, track, url=None):
         ev.append(P(f"하락 국면이 끝나는 선까지 {up:.1%}, 저점까지 {dn:.1%} 남았습니다.", round(up * 100, 1), '%'))
         if k != 'down':
             ct.append(P(f"저점이 먼저 깨질 확률도 {lo:.0%}입니다.", round(lo * 100), '%') if ent == 'buy' else
-                      P(f"이미 바닥을 지났을 확률도 {1 - lo:.0%}라, 기다리는 동안 더 올라 버릴 수 있습니다.", round((1 - lo) * 100), '%'))
+                      P(f"이미 바닥을 지났을 확률도 {1 - lo:.0%}라, 기다리는 동안 더 오를 수 있습니다.", round((1 - lo) * 100), '%'))
         else:
-            ct.append(P('급락의 바닥은 매크로 자료보다 먼저 옵니다. 저점에서 5% 오르기 전까지 이 앱은 바닥을 알아채지 못합니다.', 5, '%'))
+            ct.append(P('급락의 바닥은 매크로 지표보다 먼저 나타납니다. 저점에서 5% 오르기 전까지 이 앱은 바닥을 알아채지 못합니다.', 5, '%'))
     else:
-        ev.append(P(f"고점 {p['peak']:,.0f}에서 {abs(p['close'] / p['peak'] - 1):.1%} 아래입니다. 하락 국면은 10% 아래부터입니다.", round((p['close'] / p['peak'] - 1) * 100, 1), '%'))
+        ev.append(P(f"고점 {p['peak']:,.0f}보다 {abs(p['close'] / p['peak'] - 1):.1%} 낮습니다. 하락 국면은 10% 아래부터입니다.", round((p['close'] / p['peak'] - 1) * 100, 1), '%'))
         ct.append(P(f"과거 {'이런 자리' if k == 'top' else '상승 추세였던 날'}의 {track['top_hit'] if k == 'top' else track['up_hit']:.0%}가 석 달 안에 하락 국면으로 넘어갔습니다.", round((track['top_hit'] if k == 'top' else track['up_hit']) * 100), '%'))
     against = lambda a: a['on'] == (ent == 'buy')      # 살 장이면 켜진 경보가, 아니면 꺼진 경보가 반대 근거
     ev += [item(a) for a in known if not against(a)]
@@ -575,7 +575,7 @@ def main():
     if a.cmd == 'signal':
         if not old:
             r = dict(schema='pb.signal/1', engine='macro', engine_version=VERSION, status='unsupported', subject=dict(type='market', ticker='^GSPC', name='미국 주식시장(S&P 500)'),
-                     computed_at=out['made'], reason=f"성적표가 {T['vintages'][0]['made']}부터라 그 앞 날짜는 답하지 않습니다.")
+                     computed_at=out['made'], reason=f"성적표가 {T['vintages'][0]['made']}부터라 그 전 날짜는 답하지 않습니다.")
         else:
             r = signal(out, old[-1], T.get('url'))
         print(json.dumps(r, ensure_ascii=False))

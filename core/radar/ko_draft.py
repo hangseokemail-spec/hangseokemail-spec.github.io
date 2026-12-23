@@ -47,6 +47,12 @@ COMMON = """너는 미국 상장사 실적 발표 콜 녹취록을 한국 개인
 - 매수·매도 권유, 투자 의견, 원문에 없는 추측은 쓰지 않는다.
 - 마지막 답은 JSON 하나만(설명·코드 울타리 없이).
 """
+try:      # 말투 기준(12/23 석스님) — 못 읽어도 초안은 만든다
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'polish'))
+    import plain as _plain
+    COMMON += '\n' + _plain.guide() + '\n'
+except Exception:  # noqa: BLE001
+    pass
 
 QA_TASK = """[할 일 — 문답]
 입력 call.qa 배열의 덩어리(질문 하나와 그에 대한 경영진 답 전부, turns의 kind q=질문·a=답)마다 정확히 하나씩, 같은 순서로, 하나도 빠짐없이 만든다:

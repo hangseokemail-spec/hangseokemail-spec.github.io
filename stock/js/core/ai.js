@@ -27,7 +27,7 @@ async function call({ system, content, maxTokens = 1500, use = 'parse' }) {
     srvErr = o.err;
     throw new Error(srvErr);   // 12/22 석스님 "모든앱의 api키는 서버키 계정 a, 계정 b" — 기기 옛 키로 넘기지 않음
   }
-  throw new Error('서버 공용 키 길은 seoks.app에서만 열려요');
+  throw new Error('서버 공용 키는 seoks.app에서만 쓸 수 있어요');
   /* eslint-disable no-unreachable */
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
