@@ -9,8 +9,19 @@ H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VALUES = {
     '캐릭터': '머리몸비율 실루엣 눈의자리 색 표정', '사진': '구도 빛 색 초점 자르기 글자둘곳', '일러스트': '선 면 색 질감 빈자리',
     '글자': '글꼴 크기비 줄높이 자간 문단모양 짝', '움직임': '시간ms 곡선 거리 순서 멈춤', '영상': '화면비 구도 카메라 컷길이 색 소리',
-    '정보그림': '표현하는값 자 표시 색 이름표자리', '아름다움': '구도 비율 색짝 누가 얼마나'}
-LETTER = dict(zip('mnopqrst', VALUES))
+    '정보그림': '표현하는값 자 표시 색 이름표자리', '아름다움': '구도 비율 색짝 누가 얼마나',
+    '공간': '비율 빛 동선 겹침 재료 여백',
+    '물건': '모양 비율 재질 이음새 빛 색',
+    '한국미': '구조 비율 색짝 반복 빈자리 옮겨쓰기',
+    '자연': '구조 비율 색짝 반복 빈자리 옮겨쓰기 색의정체 근거',
+    '세계무늬': '구조 비율 색짝 반복 빈자리 옮겨쓰기',
+    '만화': '칸 시선 박자 글자 색 옮겨쓰기',
+    '인기': '구도 글자 색 초점 견준수 배수',
+    '잡지': '판형 단 크기비 글꼴 사진자리 색 빈자리'}
+LETTER = {}  # 팀 글자 → 그 팀이 쓰는 갈래(W만 셋)
+for k, v in zip('mnopqrstuvwwwxyz', VALUES):
+    LETTER.setdefault(k, []).append(v)
+LIKED = ('아름다움', '인기')  # 사람들이 좋아한다는 근거가 꼭 있어야 하는 갈래
 SIT = set('glance decide explore read report teach persuade stage play'.split())
 CON = set('one compare trend rank part process relation place range list text image'.split())
 NEED = 'id name date made site url saw why use avoid seen field first again sit con values measured by'.split()
@@ -28,7 +39,7 @@ def check(d):
     bad += [f'빈칸: {x}' for x in NEED if x not in c]
     if c.get('id') != k:
         bad.append('id가 폴더 이름과 다름')
-    if LETTER.get(k.split('-')[0]) != art:
+    if art not in LETTER.get(k.split('-')[0], []):
         bad.append('id 앞 글자와 art가 다름(ZONES.md)')
     if c.get('field') not in ('app', 'ppt', 'game', 'mag', 'all'):
         bad.append('field는 app, ppt, game, mag, all')
@@ -38,7 +49,7 @@ def check(d):
     bad += [f'values에 없음: {x}' for x in VALUES[art].split() if x not in have]
     if not isinstance(c.get('made'), dict) or not {'at', 'how'} <= set(c['made']):
         bad.append('made는 {"at","how"}')
-    if art == '아름다움' and not c.get('liked'):
+    if art in LIKED and not c.get('liked'):
         bad.append('liked(근거)가 없음')
     if c.get('liked') and [x for x in ('how', 'url', 'says') if not c['liked'].get(x)]:
         bad.append('liked에 how, url, says가 있어야 함')

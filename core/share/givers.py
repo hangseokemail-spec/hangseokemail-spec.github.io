@@ -259,6 +259,19 @@ def sheet(ledger, day):
     return [short(re.sub(r'<[^>]+>', ' ', s), 6000)]
 
 
+def future(hub, x):
+    """이미 와 있는 미래의 지도(core/future/map.json). 변화만 옮기고 회사 이름과 추천은 싣지 않는다."""
+    d = load(hub, 'core/future/map.json')
+    out = []
+    for p in (d or {}).get('pieces') or []:
+        now = f"{p['of']} 가운데 {p['now']:g}%" if p.get('now') is not None else f"{p['of']} 가운데 몇 %인지 모름"
+        out.append((f"변화:{p['name']}", None, p['verdict'], short(f"{p['name']}: {now}, 판정 {p['verdict']}", 120), lines(
+            f"1년 전 {p['prev']:g}%" if p.get('prev') is not None else '1년 전 값은 모름',
+            f"{p['by'].replace('-', '년 ')}월까지 20%를 넘을 확률 {p['p20']}%(협의체 판단)" if p.get('p20') else '',
+            f"{'틀렸다고 볼 조건' if p['kind'] == '조각' else '다시 볼 조건'}: {p['wrong']}, 확인일 {p['check']}")))
+    return (d['locked'], out) if out else None
+
+
 # way 그 앱만의 방식 · root 근거의 뿌리(뿌리가 같으면 근거 하나로 센다) · uses 이미 재료로 쓰는 앱 · mix 다른 앱의 답을 합친 답 · late 이보다 묵으면 '늦음'(날) · us 자료 날짜가 미국 종가 날짜(다음 장이 끝나면 '묵음')
 GIVERS = {
     'fund': dict(name='펀더멘털 저울', way='공시와 어닝콜로 회사의 값을 셈합니다', root='실적·공시', read=fund, late=5, us=True),
@@ -275,6 +288,7 @@ GIVERS = {
     'regime': dict(name='시장국면', way='지수의 오르내림과 경보로 시장을 여섯 국면으로 나눕니다', root='지수', read=regime, late=5, us=True),
     'wind': dict(name='증시 풍향계', way='유동성·심리·추세를 점수 하나로 모읍니다', root='유동성·심리', read=wind, late=6, us=True),
     'stance': dict(name='대세 협의체', way='여러 AI가 따로 판단한 뒤 시장 방향을 정합니다', root='합친 답', read=stance, late=10, uses=('radar', 'brief', 'seokonomy', 'criteria'), mix=True),
+    'future': dict(name='이미 와 있는 미래', way='침투율이 낮은 변화가 초기인지 관심이 없는 것인지 가릅니다', root='침투율', read=future, late=200),
     'criteria': dict(name='판단 기준', way='미리 정한 규칙으로 들고 있을 몫을 정합니다', root='지수', read=criteria, late=5, us=True),
 }
 
