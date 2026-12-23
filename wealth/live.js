@@ -59,7 +59,7 @@ export const SAY_DEFAULT = {
   hit: '선에 닿음({now}) — 지금 할 일: {action}',
   past: '선({lv})은 이미 지났고 지금 {now} — 안 했으면 지금: {action}. 했으면 더 하지 않음(더 하려면 새 판단)',   // 12/18 쉬운 말(선과 지금 값을 나란히)
   back: '발동 뒤 선 밖으로 {d}% 되돌아옴({now}) — 했으면 그대로, 안 했으면 다시 닿을 때: {action}',
-  watch: '코드가 못 재는 조건 — 숫자가 나오면 판단 쪽이 적음. 그때 할 일: {action}',
+  watch: '코드로 확인할 수 없는 조건 — 숫자가 나오면 판단 쪽에서 기록함. 그때 할 일: {action}',
 };
 const g = (v) => String(+(+v).toPrecision(12));
 export function planOf(t) {

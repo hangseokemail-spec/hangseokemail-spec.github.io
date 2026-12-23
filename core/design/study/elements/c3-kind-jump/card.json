@@ -2,6 +2,7 @@
  "id": "c3-kind-jump",
  "name": "늦어도 일러도 뛰게 해 주는 개구리",
  "date": "2026-12-23",
+ "made": {"at": null, "how": "모름"},
  "site": "셀레스테 개발자의 글과 공개 코드",
  "url": "https://maddymakesgames.com/articles/celeste_and_forgiveness/",
  "saw": "개발자가 봐주기 요령을 움직이는 그림과 한 문장씩으로 적는다. 1번 발판을 떠난 뒤에도 잠깐 뛰기, 2번 닿기 전에 미리 누르기, 3번 꼭대기에서 중력 절반.",

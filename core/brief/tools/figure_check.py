@@ -82,7 +82,8 @@ def seoks(name):
             except (OSError, ValueError):
                 pass
     try:
-        with urllib.request.urlopen(f'https://seoks.app/seoks/data/{name}.json', timeout=15) as r:
+        req = urllib.request.Request(f'https://seoks.app/seoks/data/{name}.json', headers={'User-Agent': 'Mozilla/5.0 (seoks-figure-check)'})   # 기본 머리는 Cloudflare가 403(1010)
+        with urllib.request.urlopen(req, timeout=15) as r:
             _SK[name] = json.loads(r.read().decode('utf-8'))
     except Exception:  # noqa: BLE001
         _SK[name] = None

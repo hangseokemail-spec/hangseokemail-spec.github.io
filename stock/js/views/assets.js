@@ -81,7 +81,7 @@ const accName = (a) => (a ? (owners().length > 1 ? `${a.owner || '나'} · ${ali
 
 function renderEmpty() {
   root.innerHTML = `<div class="surface empty"><h1 class="page-title">아직 등록한 자산이 없어요</h1>
-    <p>계좌 캡처를 올리면 종목을 읽어 확인 표로 보여주고, 직접 입력할 수도 있어요.</p>
+    <p>계좌 캡처를 올리면 종목을 읽어 확인 표로 보여 주고, 직접 입력할 수도 있어요.</p>
     <div class="row" style="justify-content:center"><button class="btn primary" type="button" id="e_cap">계좌 캡처 올리기</button><button class="btn" type="button" id="e_acc">계좌 먼저 만들기</button><button class="btn" type="button" id="e_add">종목 직접 입력</button><button class="btn ghost" type="button" id="e_demo">예시 자산으로 둘러보기</button></div>
     <p class="cap" style="margin-top:16px">자산은 계정마다 암호화해서 저장해요. 운영자도 내용을 볼 수 없어요.</p></div>`;
   $('#e_cap', root).onclick = openCapture;
@@ -116,8 +116,8 @@ async function renderSummary() {
         </div>
         <div class="as-split">${curSplit(v)}</div>
         <div class="as-sub"><span class="${dirClass(v.pl)}">수익률 ${fmtPct(v.plPct, 1, true)} ${arrow(v.pl)} <span class="faint">평가손익 ${hide() ? '•••' : fmtKRW(v.pl, { plus: true })}</span></span><span class="${dirClass(v.day)}">오늘 ${hide() ? '•••' : fmtKRW(v.day, { plus: true })} (${fmtPct(v.dayPct, 2, true)}) ${arrow(v.day)}</span></div>
-        ${v.plCoverage?.noAvg ? `<p class="cap" style="margin:4px 0 0">평균단가가 없는 종목 ${v.plCoverage.noAvg}개는 수익률에서 뺐어요. 종목 탭에서 평균단가를 넣으면 더해져요.</p>` : ''}
-        ${(() => { const pd = priceDates(v.rows); const parts = [pd.us && `미국 ${pd.us}`, pd.kr && `국내 ${pd.kr}`].filter(Boolean); return parts.length || pd.manual.length ? `<p class="cap px-date">잔액은 시세 DB의 매일 종가로 계산해요${parts.length ? ` · <b>${esc(parts.join(' · '))} 종가</b>` : ''}${pd.manual.length ? ` · 직접 넣은 값: ${esc(pd.manual.join(', '))}` : ''}</p>` : ''; })()}
+        ${v.plCoverage?.noAvg ? `<p class="cap" style="margin:4px 0 0">평균단가가 없는 종목 ${v.plCoverage.noAvg}개는 수익률에서 뺐어요. 종목 탭에서 평균단가를 넣으면 수익률에 반영돼요.</p>` : ''}
+        ${(() => { const pd = priceDates(v.rows); const parts = [pd.us && `미국 ${pd.us}`, pd.kr && `국내 ${pd.kr}`].filter(Boolean); return parts.length || pd.manual.length ? `<p class="cap px-date">잔액은 시세 DB의 일별 종가로 계산해요${parts.length ? ` · <b>${esc(parts.join(' · '))} 종가</b>` : ''}${pd.manual.length ? ` · 직접 넣은 값: ${esc(pd.manual.join(', '))}` : ''}</p>` : ''; })()}
         <div class="fx-line"><span>환율 <b>${v.fx.now.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원</b> · ${esc(fxWhen(v.fx))}</span><button class="btn small ghost" type="button" id="fxBtn">지금 환율로 다시 계산</button></div>
         <div class="facts" style="margin:16px 0 0" id="divFacts"><div class="fact"><div class="lb">연간 예상 배당금</div><div class="v">…</div></div></div>
       </div>
@@ -244,7 +244,7 @@ function renderComposition(box, rows, dv, tax) {
   if (chartMode === 'map' && compMode === 'asset') {
     const groups = new Map();
     for (const r of rows) { if (r.isCash) continue; const g = r.exp.sector; if (!groups.has(g)) groups.set(g, []); groups.get(g).push({ name: r.name.length > 14 ? r.name.slice(0, 13) + '…' : r.name, value: r.value, change: r.dayPct ?? null }); }
-    box.innerHTML = `<div class="chart" id="tmChart" style="height:${isMobile() ? 360 : 420}px"></div><p class="cap">크기 = 평가액, 색 = 오늘 등락(빨강 오름 · 파랑 내림).</p>`;
+    box.innerHTML = `<div class="chart" id="tmChart" style="height:${isMobile() ? 360 : 420}px"></div><p class="cap">크기 = 평가액, 색 = 오늘 등락(빨강 상승 · 파랑 하락).</p>`;
     treemap($('#tmChart', box), { groups: [...groups].map(([name, children]) => ({ name, children: isMobile() ? children.slice(0, 15) : children })), fmt: (x) => money(x) });
     return;
   }
@@ -325,8 +325,8 @@ async function renderRisk() {
   const B = $('#segBody', root);
   const cfg = settings();
   const key = JSON.stringify([filter, H.holdings.map((h) => [h.key, h.qty, h.account]), cfg.capSingle, cfg.capProduct, cfg.altStyle]);
-  B.innerHTML = `<div class="surface"><div class="section"><div class="section-title">내 포트폴리오 점검 <span class="cap">지금 비중 그대로 과거에 들고 있었다면 · 원화 기준 · 배당 재투자 · 해마다 비중 맞춤</span></div><div id="rPerf"><p class="cap">점검 중… (종목 시세를 불러와 1·3·5·10년을 계산해요)</p></div></div>
-    <div class="section" id="rMix"></div><div class="section"><div class="section-title">경고와 대안 <span class="cap">경고마다 같은 기간으로 다시 계산한 대안을 붙여요</span></div><div class="cards" id="rCards"></div></div>
+  B.innerHTML = `<div class="surface"><div class="section"><div class="section-title">내 포트폴리오 점검 <span class="cap">지금 비중대로 과거에 보유했다면 · 원화 기준 · 배당 재투자 · 매년 비중 맞춤</span></div><div id="rPerf"><p class="cap">점검 중… (종목 시세를 불러와 1·3·5·10년을 계산해요)</p></div></div>
+    <div class="section" id="rMix"></div><div class="section"><div class="section-title">경고와 대안 <span class="cap">경고마다 같은 기간으로 다시 계산한 대안을 보여 줘요</span></div><div class="cards" id="rCards"></div></div>
     <div class="section" id="rDetail"></div><div class="section" id="rOrders"></div></div>`;
   if (riskKey !== key || !risk) { risk = await riskCheck(view, cfg); riskKey = key; }
   if (seg !== 'risk') return;
@@ -347,7 +347,7 @@ async function renderRisk() {
         { label: '내 포트폴리오', cell: (P) => pctCell(now[P]?.mdd) },
         { label: `기준 ${esc(bName)}`, cell: (P) => pctCell(bench[P]?.mdd) },
       ] },
-      { title: '변동성(연)', sub: '값이 오르내린 크기, 클수록 출렁임', lines: [
+      { title: '변동성(연)', sub: '가격이 오르내린 폭, 클수록 변동성이 큼', lines: [
         { label: '내 포트폴리오', cell: (P) => plainPct(now[P]?.vol) },
         { label: `기준 ${esc(bName)}`, cell: (P) => plainPct(bench[P]?.vol) },
       ] },
@@ -367,14 +367,14 @@ async function renderRisk() {
     ['가장 큰 종목', top ? `${esc(top.name)} <b>${fmtPct(top.weight, 1)}</b>` : '–', `${top?.exp.cls === '개별주' ? '개별주' : '상품'} ${fmtPct(topCap, 0)} 이하(설정)`, top ? chk(top.weight <= topCap + 1e-9, true) : chk(null)],
     ['상위 3개 합', fmtPct(risk.top3, 1), '50% 이하', chk(risk.top3 <= 0.5)],
     ['유효 종목 수(1/HHI)', `${risk.effN.toFixed(1)}개 <span class="cap">(${stocks.length}개 보유)</span>`, '5개 이상', chk(risk.effN >= 5)],
-    ['평균 상관(상위 10)', risk.avgCorr == null ? '–' : risk.avgCorr.toFixed(2), '0.7 이하면 분산이 잘 됨', chk(risk.avgCorr == null ? null : risk.avgCorr <= 0.7)],
+    ['평균 상관계수(상위 10)', risk.avgCorr == null ? '–' : risk.avgCorr.toFixed(2), '0.7 이하면 분산이 잘 됨', chk(risk.avgCorr == null ? null : risk.avgCorr <= 0.7)],
     ['달러 노출', `${fmtPct(risk.usd, 0)} <span class="cap">환율 10% 하락 시 ${hide() ? '•••' : fmtKRWShort(-risk.usd * 0.1 * view.total)}</span>`, '85% 이하', chk(risk.usd <= 0.85)],
-    [`최대 낙폭(${P_LB[mddP]})`, mdd10 == null ? '–' : fmtPct(mdd10, 1, true), bm10 == null ? '기준 지수만큼' : `${esc(bName)} ${fmtPct(bm10, 1, true)}보다 얕게`, chk(mdd10 == null || bm10 == null ? null : mdd10 >= bm10 - 0.02)],
-    ['최악 위기 구간', worst?.ret == null ? '–' : `${esc(worst.name)} ${fmtPct(worst.ret, 1, true)}`, '−35%보다 얕게', chk(worst?.ret == null ? null : worst.ret >= -0.35)],
+    [`최대 낙폭(${P_LB[mddP]})`, mdd10 == null ? '–' : fmtPct(mdd10, 1, true), bm10 == null ? '기준 지수만큼' : `${esc(bName)} ${fmtPct(bm10, 1, true)}보다 작은 낙폭`, chk(mdd10 == null || bm10 == null ? null : mdd10 >= bm10 - 0.02)],
+    ['최악의 위기 구간', worst?.ret == null ? '–' : `${esc(worst.name)} ${fmtPct(worst.ret, 1, true)}`, '−35%보다 작은 낙폭', chk(worst?.ret == null ? null : worst.ret >= -0.35)],
   ];
   $('#rMix', B).innerHTML = `<div class="section-title">무엇을 담고 있나 <span class="cap">비중은 같은 종목을 합친 값</span></div>
     <div class="mix-grid">${mixTbl('업종·테마', breakdown(rows, 'theme'))}${mixTbl('자산 종류', breakdown(rows, 'cls'))}${mixTbl('나라', breakdown(rows, 'country'))}${mixTbl('통화', breakdown(rows, 'fx'))}</div>
-    <div class="section-title" style="margin-top:18px">집중도 점검 <span class="cap">보통 포트폴리오에서 보는 기준과 비교</span></div>
+    <div class="section-title" style="margin-top:18px">집중도 점검 <span class="cap">포트폴리오를 점검할 때 흔히 보는 기준과 비교</span></div>
     <div class="tbl-wrap"><table class="tbl chk-tbl"><thead><tr><th>항목</th><th class="num">지금</th><th>점검 기준</th><th>판정</th></tr></thead><tbody>${checks.map(([a, b, c, d]) => `<tr><td>${a}</td><td class="num">${b}</td><td class="cap">${c}</td><td>${d}</td></tr>`).join('')}</tbody></table></div>`;
   // 3) 경고와 대안: 기간별 표(지금 · 대안 · 기준)
   const fmtW = (x) => fmtPct(x, 1);
@@ -392,7 +392,7 @@ async function renderRisk() {
         { label: '<b>대안</b>', cls: 'hl-row', cell: (P) => pctCell(pf[P]?.mdd) },
       ] },
     ]) : '';
-    const stressLine = c.cmp ? `<p class="cap">최악 위기 구간 손실: 지금 ${fmtPct(c.cmp.before.stress, 1, true)} → 대안 ${fmtPct(c.cmp.after.stress, 1, true)}</p>` : '';
+    const stressLine = c.cmp ? `<p class="cap">최악의 위기 구간 손실: 지금 ${fmtPct(c.cmp.before.stress, 1, true)} → 대안 ${fmtPct(c.cmp.after.stress, 1, true)}</p>` : '';
     const fxd = c.fxOnly ? `<div class="tbl-wrap"><table class="tbl"><tbody><tr><td>달러 노출</td><td class="num">지금 ${fmtPct(c.fxOnly.before, 0)}</td><td class="num">대안 <b>${fmtPct(c.fxOnly.after, 0)}</b></td></tr></tbody></table></div>` : '';
     const diff = c.diff?.length ? `<details class="more"><summary>비중을 이렇게 바꿔요</summary><div class="tbl-wrap"><table class="tbl"><tbody>${c.diff.slice(0, 8).map((d) => `<tr><td>${esc(d.name)}</td><td class="num">${fmtW(d.from)} → <b>${fmtW(d.to)}</b></td><td class="num ${dirClass(d.to - d.from)}">${fmtPp(d.to - d.from)}</td></tr>`).join('')}</tbody></table></div></details>` : '';
     if (!pf && !c.fxOnly) return `<div class="rcard"><span class="st info">ⓘ 참고</span><h4>${esc(c.title)}</h4><p class="why">${esc(c.why)}</p><p class="cap">대안 수치를 계산하지 못했어요(시세 기간 부족). ${esc(c.altLabel || '')}</p></div>`;
@@ -404,7 +404,7 @@ async function renderRisk() {
   $$('[data-tgt]', B).forEach((b) => { b.onclick = () => { const after = visible[+b.dataset.tgt].after; applyTargets(after); }; });
   // 4) 과거 위기 · 상한
   const st = risk.stress;
-  $('#rDetail', B).innerHTML = `<div class="section-title">과거 위기 때라면 <span class="cap">지금 비중 그대로 넣어 본 손실률(원화 기준, 참고)</span></div>
+  $('#rDetail', B).innerHTML = `<div class="section-title">과거 위기 때라면 <span class="cap">지금 비중대로 보유했다고 가정하고 계산한 손실률(원화 기준, 참고)</span></div>
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>구간</th><th class="num">손실률</th><th class="num">${hide() ? '' : '금액(지금 자산 기준)'}</th><th>비고</th></tr></thead><tbody>${st.map((x) => `<tr><td>${esc(x.name)}<span class="sub">${x.from} ~ ${x.to}</span></td><td class="num ${dirClass(x.ret)}">${x.ret == null ? '–' : fmtPct(x.ret, 1, true)}</td><td class="num">${x.ret == null || hide() ? '' : fmtKRW(x.ret * view.total)}</td><td class="cap">${x.covered < 0.999 ? `비중 ${fmtPct(x.covered, 0)}만 계산(그때 없던 종목 제외)` : ''}${x.proxies.length ? ` 대신 계산: ${esc(x.proxies.join(', '))}` : ''}</td></tr>`).join('')}</tbody></table></div>
     <div class="section-title" style="margin-top:18px">종목별 상한 <span class="cap">개별주 ${cfg.capSingle}% · 상품 ${cfg.capProduct}% (설정에서 변경)</span></div>
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>종목</th><th>종류</th><th class="num">비중</th><th class="num">상한</th><th>판정</th></tr></thead><tbody>${stocks.slice(0, 15).map((r) => { const cap = r.exp.cls === '개별주' ? capS : capP; return `<tr><td>${esc(r.name)}</td><td class="cap">${esc(r.exp.cls)}</td><td class="num"><b>${fmtPct(r.weight, 1)}</b></td><td class="num">${fmtPct(cap, 0)}</td><td>${r.weight > cap + 1e-9 ? `<span class="status-pill bad">${fmtPp(r.weight - cap)} 넘음</span>` : '<span class="status-pill good">✓</span>'}</td></tr>`; }).join('')}</tbody></table></div>`;
@@ -412,7 +412,7 @@ async function renderRisk() {
   const orders = rebalanceOrders(view, H, cfg.bandAbs);
   const hasT = H.holdings.some((h) => h.target != null && h.target !== '');
   $('#rOrders', B).innerHTML = `<div class="section-title">리밸런싱 도우미 <span class="cap">목표 비중 ±${cfg.bandAbs}%p를 벗어난 종목만, 계좌 안에서</span></div>
-    ${!hasT ? '<p class="cap">종목 탭에서 종목을 눌러 ‘목표 비중’을 넣으면 주문 수량을 계산해요. 위 대안의 ‘목표 비중에 반영’으로도 채울 수 있어요.</p>' : !orders.length ? `<p><span class="status-pill good">✓ 모두 밴드 안</span></p>` : `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>계좌</th><th>종목</th><th class="num">지금</th><th class="num">목표</th><th class="num">주문</th></tr></thead><tbody>${orders.map((o) => `<tr><td>${esc(accName(o.account))}</td><td>${esc(o.row.name)}</td><td class="num">${fmtPct(o.w)}</td><td class="num">${fmtPct(o.t)}</td><td class="num ${o.qty > 0 ? 'up' : 'down'}"><b>${o.qty == null ? '가격 없음' : `${Math.abs(o.qty).toLocaleString('ko-KR')}주 ${o.qty > 0 ? '매수' : '매도'}`}</b></td></tr>`).join('')}</tbody></table></div>`}`;
+    ${!hasT ? '<p class="cap">종목 탭에서 종목을 눌러 ‘목표 비중’을 넣으면 주문 수량을 계산해요. 위 대안의 ‘목표 비중에 반영’으로도 채울 수 있어요.</p>' : !orders.length ? `<p><span class="status-pill good">✓ 모두 허용 범위 안</span></p>` : `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>계좌</th><th>종목</th><th class="num">지금</th><th class="num">목표</th><th class="num">주문</th></tr></thead><tbody>${orders.map((o) => `<tr><td>${esc(accName(o.account))}</td><td>${esc(o.row.name)}</td><td class="num">${fmtPct(o.w)}</td><td class="num">${fmtPct(o.t)}</td><td class="num ${o.qty > 0 ? 'up' : 'down'}"><b>${o.qty == null ? '가격 없음' : `${Math.abs(o.qty).toLocaleString('ko-KR')}주 ${o.qty > 0 ? '매수' : '매도'}`}</b></td></tr>`).join('')}</tbody></table></div>`}`;
 }
 function applyTargets(after) {
   const t = new Map(after.map((x) => [x.key, x.w]));
@@ -452,10 +452,10 @@ async function renderHistory() {
   const B = $('#segBody', root);
   const snaps = (store('ss.snapshots') || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1));
   const val = (s) => (filter.account ? s.byAccount?.[filter.account] : filter.owner !== 'all' ? s.byOwner?.[filter.owner] : s.total) || 0;
-  B.innerHTML = `<div class="surface"><div class="section"><div class="section-title">날마다 잔액 <span class="cap">시세 DB의 매일 종가 × 그날 보유 수량 × 그날 환율</span><span class="spacer"></span><label class="toggle small"><input type="checkbox" id="histEst" ${histEst ? 'checked' : ''}> 기록 전 1년도(지금 수량으로 추정)</label></div>
+  B.innerHTML = `<div class="surface"><div class="section"><div class="section-title">일별 잔액 <span class="cap">시세 DB의 일별 종가 × 그날 보유 수량 × 그날 환율</span><span class="spacer"></span><label class="toggle small"><input type="checkbox" id="histEst" ${histEst ? 'checked' : ''}> 기록 전 1년도(지금 수량으로 추정)</label></div>
     <div id="balBox"><p class="cap">종가를 불러와 계산 중…</p></div></div>
     <div class="section"><div class="section-title">직접 남긴 기록 <span class="cap">앱을 연 날 하루 한 번 자동 기록 · 노후 계획 점검에 쓰여요</span><span class="spacer"></span><button class="btn small" type="button" id="snapNow">오늘 기록</button><button class="btn small ghost" type="button" id="snapAdd">지난 기록 넣기</button></div>
-    ${snaps.length < 2 ? '<p class="cap">예전 자산 기록이 있으면 ‘지난 기록 넣기’로 넣으세요. 리포트 탭의 ‘계획대로 가고 있나요?’에 같이 쓰여요.</p>' : ''}
+    ${snaps.length < 2 ? '<p class="cap">예전 자산 기록이 있으면 ‘지난 기록 넣기’로 넣으세요. 리포트 탭의 ‘계획대로 가고 있나요?’에 함께 반영돼요.</p>' : ''}
     <div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>날짜</th><th class="num">총자산</th><th class="num">변화</th><th></th></tr></thead><tbody>${snaps.slice().reverse().slice(0, 60).map((s, i, arr) => { const prev = arr[i + 1]; const d = prev ? val(s) - val(prev) : null; return `<tr><td>${s.date}</td><td class="num">${money(val(s))}</td><td class="num ${dirClass(d)}">${d == null || hide() ? '' : fmtKRW(d, { plus: true })}</td><td><button class="x-btn" type="button" data-del="${s.date}" aria-label="기록 지우기">×</button></td></tr>`; }).join('')}</tbody></table></div></div></div>`;
   $('#histEst', B).onchange = (e) => { histEst = e.target.checked; renderHistory(); };
   $('#snapNow', B).onclick = () => { takeSnapshot(true); renderHistory(); };
@@ -473,14 +473,14 @@ async function renderHistory() {
   const rows = bal.rows.filter((r) => pick(r) > 0);
   const real = rows.filter((r) => !r.est), est = rows.filter((r) => r.est);
   const box = $('#balBox', B);
-  if (!rows.length) { box.innerHTML = '<p class="cap">시세 DB에 있는 종목이 없어서 날마다 잔액을 계산하지 못했어요.</p>'; return; }
+  if (!rows.length) { box.innerHTML = '<p class="cap">시세 DB에 있는 종목이 없어서 일별 잔액을 계산하지 못했어요.</p>'; return; }
   const last = rows[rows.length - 1];
   const at = (n) => { const d = Date.parse(last.date) - n * 864e5; let r = null; for (const x of rows) { if (Date.parse(x.date) <= d) r = x; else break; } return r; };
   const chg = [[1, '전날'], [7, '1주'], [30, '1달'], [91, '3달'], [365, '1년']].map(([n, l]) => { const r = n === 1 ? rows[rows.length - 2] : at(n); return r ? { l, d: pick(last) - pick(r), p: pick(last) / pick(r) - 1, est: r.est } : null; }).filter(Boolean);
   box.innerHTML = `<div class="facts bal-facts"><div class="fact"><div class="lb">${esc(last.date)} 종가 기준</div><div class="v">${money(pick(last))}</div><div class="cap">수량 기록 시작 ${esc(bal.firstLog || '')}</div></div>
       ${chg.map((c) => `<div class="fact"><div class="lb">${c.l} 전보다${c.est ? ' <span class="faint">(추정 포함)</span>' : ''}</div><div class="v ${dirClass(c.d)}">${hide() ? '•••' : fmtKRW(c.d, { plus: true })}</div><div class="cap ${dirClass(c.p)}">${fmtPct(c.p, 2, true)}</div></div>`).join('')}</div>
     <div class="readout" id="hReadout"></div><div class="chart short" id="hChart"></div>
-    <p class="cap">${est.length ? '점선은 수량을 기록하기 전이라 첫 기록의 수량을 그대로 들고 있었다고 보고 거꾸로 계산한 값이에요. ' : ''}잔액은 내 계정의 암호화 저장소에 날마다 한 줄씩 저장돼요(다른 기기에서도 같이 보여요).</p>`;
+    <p class="cap">${est.length ? '점선은 수량을 기록하기 전 기간이라, 첫 기록의 수량을 그대로 보유했다고 보고 거꾸로 계산한 값이에요. ' : ''}잔액은 내 계정의 암호화 저장소에 날마다 한 줄씩 저장돼요(다른 기기에서도 같이 보여요).</p>`;
   const series = [];
   if (est.length) series.push({ name: '추정(지금 수량 그대로)', color: css('--text-3'), dashed: true, width: 1.5, data: [...est, real[0]].filter(Boolean).map((r) => [Date.parse(r.date), pick(r)]) });
   if (real.length) series.push({ name: '잔액', color: css('--series-1'), area: true, data: real.map((r) => [Date.parse(r.date), pick(r)]) });
@@ -542,7 +542,7 @@ function openAddHolding(hold = null) {
     <label class="field">계좌<select class="input" id="h_acc">${accountOptions(h.account)}</select></label>
     ${newAccFields('h', h.account === '__new' || !H.accounts.length, H.accounts.length ? '' : '내 계좌')}
     <label class="field">종목<div class="search"><input class="input" id="h_search" placeholder="이름·티커·코드(예: 엔비디아, QQQM, 390390)" autocomplete="off" value="${esc(it?.n || h.name || '')}"><ul class="search-list" hidden></ul></div></label>
-    <p class="cap" id="h_pick">${h.key ? `${esc(h.key)} · ${it ? kindLabel(it) : 'DB에 없음'}${it?.p || it?.price ? ` · 최근 ${fmtPrice(it.p || it.price, it.cur)}` : ''}` : '검색해서 고르세요. DB에 없는 국내 종목도 이름이 있으면 시세가 잡혀요.'}</p>
+    <p class="cap" id="h_pick">${h.key ? `${esc(h.key)} · ${it ? kindLabel(it) : 'DB에 없음'}${it?.p || it?.price ? ` · 최근 ${fmtPrice(it.p || it.price, it.cur)}` : ''}` : '검색해서 고르세요. DB에 없는 국내 종목도 이름이 있으면 시세를 가져와요.'}</p>
     <div class="grid2"><label class="field">수량<input class="input num" id="h_qty" inputmode="decimal" value="${h.qty || ''}"></label><label class="field">평균단가(선택)<div class="input-unit"><input class="input num" id="h_avg" inputmode="decimal" value="${h.avg || ''}"><span id="h_cur">${h.cur === 'USD' ? '$' : '원'}</span></div></label></div>
     <div class="grid2"><label class="field">목표 비중(선택, 계좌 안)<div class="input-unit"><input class="input num" id="h_tgt" inputmode="decimal" value="${h.target ?? ''}"><span>%</span></div></label><label class="field">수동 가격(시세 없을 때)<input class="input num" id="h_mp" inputmode="decimal" value="${h.manualPrice || ''}"></label></div>
   </div><div class="actions">${hold ? '<button class="btn ghost" type="button" data-del>삭제</button>' : ''}<button class="btn" type="button" data-close>취소</button><button class="btn primary" type="button" data-ok>저장</button></div>`);

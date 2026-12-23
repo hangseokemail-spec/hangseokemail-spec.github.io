@@ -470,7 +470,8 @@ def _send(L, data, dry, opener, tg, t, hub, live):
     def maybe(a):   # 앞 회차에 보내다 멈췄거나 응답을 못 받음 — 나갔을 수도 있으니 처음 듣는 말처럼 하지 않음
         if a.get('kind') != 'trigger' or a.get('note') or a['id'] not in loc or TW_SAME in str(a.get('push')):
             return a
-        return {**a, 'push': f"{TW_SAME} · {a.get('push') or ''}", **({'tg': f"{TW_SAME}\n{a['tg']}"} if a.get('tg') else {})}
+        b = {**a, 'push': f"{TW_SAME} · {a.get('push') or ''}", **({'tg': f"{TW_SAME}\n{a['tg']}"} if a.get('tg') else {})}
+        return {**b, 'body': B.body_sig(b)} if a.get('body') == B.body_sig(a) else b   # 원래 글이 그대로일 때만 새 지문
     batch = [maybe(a) for a in batch]
     if not dry and any(a.get('kind') == 'trigger' and not a.get('note') for a in batch):   # 화면 입력이 걸려 할 일이 쉬는 것이 길어지면 조용히 두지 않음
         import book

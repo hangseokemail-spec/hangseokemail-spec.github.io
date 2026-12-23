@@ -151,9 +151,10 @@
   "first": "a5-moon-words",
   "also": [
    "a5-ghost-paths",
-   "b5-grow-one-map"
+   "b5-grow-one-map",
+   "a7-dot-week"
   ],
-  "never": "슬라이더를 그림 아래에 따로 달지 않는다. 그림을 직접 끌 수 있으면 그쪽이 먼저다"
+  "never": "슬라이더를 그림 아래에 따로 달지 않는다. 그림을 직접 끌 수 있으면 그쪽이 먼저다. 앱에서는: 요일과 시각을 막대 둘로 따로 그리지 않는다. 겹치는 버릇이 안 보인다"
  },
  "explore×image": {
   "first": "a4-wide-break",
@@ -259,7 +260,8 @@
    "c3-kind-jump",
    "d4-do-column",
    "d4-cut-comic",
-   "d2-ground-line-spread"
+   "d2-ground-line-spread",
+   "d8-words-break-line"
   ],
   "never": "만져야만 결론이 나오게 하지 않는다. 첫 장에 이미 결과 하나가 있어야 한다"
  },
@@ -640,15 +642,18 @@
  },
  "persuade×relation": {
   "first": "b1-held-frame",
-  "also": [],
-  "never": "바뀌는 윗줄이 답이 아니면 세 장을 넘기지 않는다"
+  "also": [
+   "b7-crossing-pills"
+  ],
+  "never": "바뀌는 윗줄이 답이 아니면 세 장을 넘기지 않는다. PPT에서는: 축 둘을 먼저 이해해야 하는 사분면으로 시작하지 않는다"
  },
  "persuade×rank": {
   "first": "b3-banded-rank",
   "also": [
-   "a2-axis-ledger"
+   "a2-axis-ledger",
+   "b7-lit-rank-tiles"
   ],
-  "never": "가장 큰 걱정을 회색으로 죽이지 않는다. 가장 큰 것 하나만 색"
+  "never": "가장 큰 걱정을 회색으로 죽이지 않는다. 가장 큰 것 하나만 색. PPT에서는: 순위를 막대 길이와 섞지 않는다"
  },
  "decide×part": {
   "first": "b3-bridge-with-units",
@@ -738,39 +743,29 @@
   "glance×place": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
   "glance×range": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
   "glance×image": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
-  "decide×relation": "근거 없음: 보고에서 구조 그림을 쓴 원본과 시안을 보지 못했다",
   "decide×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
   "explore×one": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
   "explore×compare": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
   "explore×rank": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
   "explore×process": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
   "explore×text": "눌러 가며 파고드는 것은 앱의 일이다. 발표 자료는 볼 순서가 정해져 있다",
-  "read×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
-  "read×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
-  "report×relation": "근거 없음: 보고에서 구조 그림을 쓴 원본과 시안을 보지 못했다",
-  "report×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
-  "report×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
-  "teach×rank": "근거 없음: 순위를 본 것은 보고와 읽는 자료, 설명회 한 장뿐이다",
-  "teach×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
-  "teach×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
-  "persuade×range": "근거 없음: 범위와 불확실성은 읽는 자료와 결정 자료에서만 다뤘다. 무대에서는 말로 했다",
-  "persuade×image": "근거 없음: 사진과 물건을 다룬 것은 무대 자료 하나(b4-sheet-object)뿐이고 2회차 시안에는 사진이 없다",
-  "stage×rank": "근거 없음: 순위를 본 것은 보고와 읽는 자료, 설명회 한 장뿐이다",
-  "stage×place": "근거 없음: 본 원본과 만든 시안에서 지도는 버스 제안(persuade, decide)뿐이었다",
-  "stage×range": "근거 없음: 범위와 불확실성은 읽는 자료와 결정 자료에서만 다뤘다. 무대에서는 말로 했다",
   "stage×list": "무대와 설득 자리에서 목록은 읽히지 않는다. 찾게 할 번호 아홉 개까지만 써 봤다(버스-persuade 9장)",
   "play×trend": "발표 자료는 놀면서 만지는 물건이 아니다. 청중에게 먼저 시켜 보는 한 장은 teach×text의 b5-try-first가 맡는다",
   "play×text": "발표 자료는 놀면서 만지는 물건이 아니다. 청중에게 먼저 시켜 보는 한 장은 teach×text의 b5-try-first가 맡는다"
  },
  "glance×place": {
   "first": "a6-my-stop",
-  "also": [],
-  "never": "아무 자리도 고르지 않은 빈 지도로 열지 않는다. 훑는 사람은 누르지 않는다"
+  "also": [
+   "a7-orbit-here"
+  ],
+  "never": "아무 자리도 고르지 않은 빈 지도로 열지 않는다. 훑는 사람은 누르지 않는다. 앱에서는: 내 자리가 한가운데에 없는 지도로 열지 않는다"
  },
  "glance×range": {
   "first": "a3-side-bell",
-  "also": [],
-  "never": "분포 막대에 값을 다 적지 않는다. 지금 값이 든 칸만 밝게 한다"
+  "also": [
+   "a7-usual-band"
+  ],
+  "never": "분포 막대에 값을 다 적지 않는다. 지금 값이 든 칸만 밝게 한다. 앱에서는: 평소 범위 없이 오늘 값만 적지 않는다"
  },
  "glance×image": {
   "first": "a4-wide-break",
@@ -782,9 +777,10 @@
  "decide×relation": {
   "first": "a5-ghost-paths",
   "also": [
-   "a6-breakeven-handle"
+   "a6-breakeven-handle",
+   "b7-crossing-pills"
   ],
-  "never": "원인을 바꿔도 결과가 안 바뀌는 그림을 두지 않는다. 끌면 결론 문장이 바뀌어야 한다"
+  "never": "원인을 바꿔도 결과가 안 바뀌는 그림을 두지 않는다. 끌면 결론 문장이 바뀌어야 한다. PPT에서는: 축 둘을 먼저 이해해야 하는 사분면으로 시작하지 않는다"
  },
  "decide×image": {
   "first": "a4-specimen-rows",
@@ -796,89 +792,107 @@
  "explore×one": {
   "first": "a3-period-strip",
   "also": [
-   "a1-device-face"
+   "a1-device-face",
+   "a8-next-to-it"
   ],
-  "never": "값 하나를 기간마다 다른 화면에 두지 않는다. 단추에 결과를 적어 한 줄에 둔다"
+  "never": "값 하나를 기간마다 다른 화면에 두지 않는다. 단추에 결과를 적어 한 줄에 둔다. 앱에서는: 크기를 모르는 물건 옆에 세우지 않는다"
  },
  "explore×compare": {
   "first": "a3-bar-rows",
   "also": [
    "a3-twelve-grid",
-   "a4-specimen-rows"
+   "a4-specimen-rows",
+   "a8-next-to-it",
+   "a8-taste-rerank"
   ],
-  "never": "고르는 목록과 그림을 다른 화면에 두지 않는다. 목록이 곧 조종판이다"
+  "never": "고르는 목록과 그림을 다른 화면에 두지 않는다. 목록이 곧 조종판이다. 앱에서는: 견줄 물건을 한 화면에 넷 넘게 두지 않는다"
  },
  "explore×rank": {
   "first": "a3-bar-rows",
   "also": [
    "a3-heat-map",
-   "a2-axis-ledger"
+   "a2-axis-ledger",
+   "a8-taste-rerank"
   ],
-  "never": "순위표만 두고 흐름을 감추지 않는다. 고른 줄은 선으로 따라갈 수 있어야 한다"
+  "never": "순위표만 두고 흐름을 감추지 않는다. 고른 줄은 선으로 따라갈 수 있어야 한다. 앱에서는: 점수 매기는 법을 숨기지 않는다. 1등이 광고로 읽힌다"
  },
  "explore×process": {
   "first": "a5-moon-words",
   "also": [
-   "a4-sleep-columns"
+   "a4-sleep-columns",
+   "a8-wave-score"
   ],
-  "never": "단계마다 넘기는 단추를 두지 않는다. 그림을 끌어 앞뒤로 간다"
+  "never": "단계마다 넘기는 단추를 두지 않는다. 그림을 끌어 앞뒤로 간다. 앱에서는: 겹쳐 일어나는 일을 1, 2, 3으로 끊지 않는다"
  },
  "explore×text": {
   "first": "a4-sleep-columns",
   "also": [
-   "a6-claim-evidence"
+   "a6-claim-evidence",
+   "a8-sentence-strip"
   ],
-  "never": "다섯 줄이 넘는 본문을 세로로 짜지 않는다. 읽는 속도가 크게 떨어진다"
+  "never": "다섯 줄이 넘는 본문을 세로로 짜지 않는다. 읽는 속도가 크게 떨어진다. 앱에서는: 문장이 마흔을 넘으면 막대로 줄이지 않는다. 손으로 못 고른다"
  },
  "read×place": {
   "first": "a4-syllable-spine",
   "also": [
-   "a6-my-stop"
+   "a6-my-stop",
+   "b8-map-meets-rows",
+   "b7-numbers-on-tile-map"
   ],
-  "never": "지도에 이름 없는 점을 두지 않는다. 물어볼 사람이 없다"
+  "never": "지도에 이름 없는 점을 두지 않는다. 물어볼 사람이 없다. PPT에서는: 값을 지도 둘레 상자에 흩어 놓지 않는다"
  },
  "report×place": {
   "first": "a6-my-stop",
-  "also": [],
-  "never": "지역 평균 하나만 보고하지 않는다. 나빠진 곳의 수를 함께 적는다"
+  "also": [
+   "b7-numbers-on-tile-map"
+  ],
+  "never": "지역 평균 하나만 보고하지 않는다. 나빠진 곳의 수를 함께 적는다. PPT에서는: 범례를 따로 두지 않는다. 숫자와 이름을 땅 위에 바로 적고 색은 두 갈래까지만 쓴다"
  },
  "teach×place": {
   "first": "a4-syllable-spine",
   "also": [
-   "a6-my-stop"
+   "a6-my-stop",
+   "b8-two-maps-one-question"
   ],
-  "never": "지도 전체를 같은 굵기로 그리지 않는다. 말하려는 길 하나만 굵게 한다"
+  "never": "지도 전체를 같은 굵기로 그리지 않는다. 말하려는 길 하나만 굵게 한다. PPT에서는: 절반도 겹치지 않는 두 지도로 묻지 않는다"
  },
  "teach×image": {
   "first": "a5-moon-words",
-  "also": [],
-  "never": "그림 옆에 긴 설명을 따로 두지 않는다. 글 속 낱말의 색을 그림 속 대상과 맞춘다"
+  "also": [
+   "b8-part-meets-part"
+  ],
+  "never": "그림 옆에 긴 설명을 따로 두지 않는다. 글 속 낱말의 색을 그림 속 대상과 맞춘다. PPT에서는: 사진과 선 그림을 섞어 견주지 않는다"
  },
  "persuade×range": {
   "first": "a6-breakeven-handle",
   "also": [
-   "a5-ghost-paths"
+   "a5-ghost-paths",
+   "b8-gap-in-sentence"
   ],
-  "never": "가장 좋은 경우만 보여 주지 않는다. 결론이 뒤집히는 문턱을 함께 긋는다"
+  "never": "가장 좋은 경우만 보여 주지 않는다. 결론이 뒤집히는 문턱을 함께 긋는다. PPT에서는: 가능성이 고르지 않은 범위를 한 칸으로 칠하지 않는다"
  },
  "persuade×image": {
   "first": "a4-cover-the-title",
   "also": [
-   "a4-solid-hangul"
+   "a4-solid-hangul",
+   "b8-lines-out-of-picture"
   ],
-  "never": "물건 여럿으로 말하지 않는다. 하나가 제목을 가리킬 때 힘이 난다"
+  "never": "물건 여럿으로 말하지 않는다. 하나가 제목을 가리킬 때 힘이 난다. PPT에서는: 지금과 계획의 눈높이를 바꾸지 않는다"
  },
  "stage×rank": {
   "first": "a2-share-band",
-  "also": [],
-  "never": "순위를 표로 올리지 않는다. 너비 순서가 곧 순위다"
+  "also": [
+   "b7-lit-rank-tiles"
+  ],
+  "never": "순위를 표로 올리지 않는다. 너비 순서가 곧 순위다. PPT에서는: 막대로 그리지 않는다. 무대에서는 1등과의 차이가 먼저 보여 몇 등인지가 묻힌다"
  },
  "stage×place": {
   "first": "a4-syllable-spine",
   "also": [
-   "a4-solid-hangul"
+   "a4-solid-hangul",
+   "b8-names-in-place"
   ],
-  "never": "지도에 정류장 이름을 다 적지 않는다. 길 하나와 끝 두 곳이면 된다(2회차 버스-stage)"
+  "never": "지도에 정류장 이름을 다 적지 않는다. 길 하나와 끝 두 곳이면 된다(2회차 버스-stage). PPT에서는: 청중이 모르는 땅은 이름만으로 보이지 않는다"
  },
  "stage×list": {
   "first": "a1-relief-tiles",
@@ -889,12 +903,59 @@
  },
  "play×trend": {
   "first": "a5-daylight-ruler",
-  "also": [],
-  "never": "넘길 때마다 같은 모양이 나오게 하지 않는다. 폭이 달라져야 다음 장이 궁금하다"
+  "also": [
+   "a8-year-record"
+  ],
+  "never": "넘길 때마다 같은 모양이 나오게 하지 않는다. 폭이 달라져야 다음 장이 궁금하다. 앱에서는: 되풀이되지 않는 값을 둥글게 말지 않는다"
  },
  "play×text": {
   "first": "a4-specimen-rows",
-  "also": [],
-  "never": "남이 써 둔 문장만 보여 주지 않는다. 자기 문장을 넣어 보게 한다"
+  "also": [
+   "a8-words-in-dots"
+  ],
+  "never": "남이 써 둔 문장만 보여 주지 않는다. 자기 문장을 넣어 보게 한다. 앱에서는: 긴 글을 점으로 찍지 않는다. 스물네 자까지"
+ },
+ "report×relation": {
+  "first": "b7-family-brackets",
+  "also": [
+   "b7-crossing-pills",
+   "d6-rule-and-escape"
+  ],
+  "never": "식구가 열을 넘으면 상자와 꺾인 선으로 잇지 않는다. 소속은 자리로 보이고 선은 갈라져 나온 곳에만 긋는다"
+ },
+ "report×image": {
+  "first": "b7-spine-name-on-photo",
+  "also": [
+   "d5-edge-ledger-object"
+  ],
+  "never": "사진 위에 글을 바로 얹지 않는다. 비치는 색 판을 깔고 숫자는 흰 칸으로 뗀다"
+ },
+ "teach×rank": {
+  "first": "b8-ends-only-rank",
+  "also": [
+   "d8-why-this-order"
+  ],
+  "never": "처음 듣는 사람에게 값을 열셋 다 보이지 않는다. 첫째와 끝만 견준다"
+ },
+ "read×image": {
+  "first": "b8-lines-out-of-picture",
+  "also": [
+   "d7-caption-column"
+  ],
+  "never": "지금과 계획의 눈높이를 바꾸지 않는다"
+ },
+ "stage×range": {
+  "first": "b8-gap-in-sentence",
+  "also": [
+   "d6-sharp-to-fog"
+  ],
+  "never": "가능성이 고르지 않은 범위를 한 칸으로 칠하지 않는다"
+ },
+ "glance×relation": {
+  "first": "a7-tug-band",
+  "also": [
+   "d7-two-fans"
+  ],
+  "never": "두 힘을 도넛으로 나누지 않는다. 언제 뒤집혔는지가 사라진다"
  }
 }

@@ -76,16 +76,16 @@
     const ref = cite([{card: d.id, src: d.src, date: d.date, url: d.url}]);
     const flow = (d.flow || []).length ? `<ol class="ln-dflow">${d.flow.map(f => `<li><b>${tx(f.head)}</b><p>${tx(f.body)}</p>${numl(f.nums)}</li>`).join('')}</ol>`
       : (d.chain || []).length ? `<ol class="ln-chain">${d.chain.map(x => `<li>${tx(x)}</li>`).join('')}</ol>` : '';
-    const ut = (d.us_take || []).length ? `<div class="ln-dsub"><b>미국 주식으로 옮기면</b><ul>${d.us_take.map(x => `<li><b>${tx(x.who)}</b> — ${tx(x.so)}${x.watch ? ` <span class="ln-thr">볼 것: ${tx(x.watch)}</span>` : ''}</li>`).join('')}</ul></div>` : '';
+    const ut = (d.us_take || []).length ? `<div class="ln-dsub"><b>미국 주식에 적용하면</b><ul>${d.us_take.map(x => `<li><b>${tx(x.who)}</b> — ${tx(x.so)}${x.watch ? ` <span class="ln-thr">볼 것: ${tx(x.watch)}</span>` : ''}</li>`).join('')}</ul></div>` : '';
     const nums = (d.nums || []).length ? `<details class="ln-dsub"><summary>확인한 숫자 ${d.nums.length}개</summary><ul>${d.nums.map(n => `<li>${esc(n.what)} <b class="num">${numv(n)}</b> ${n.period ? esc(n.period) : ''}${n.p ? ` · p.${esc(n.p)}` : ''}</li>`).join('')}</ul></details>` : '';
     const asm = (d.assumptions || []).length ? `<div class="ln-dsub"><b>깔고 있는 전제</b><ul>${d.assumptions.map(x => `<li>${tx(x)}</li>`).join('')}</ul></div>` : '';
     const head = `<header><span class="ln-name">${esc(String(d.src || '').split(' · ').slice(1).join(' · ') || d.src)}</span><span class="ln-st" style="background:none;color:var(--mute)">${esc(String(d.src || '').split(' · ')[0])} · ${esc(d.pages || '')}쪽 · ${esc(d.reader || '')}</span></header>
       <p class="ln-claim" data-g>${tx(d.thesis)}${ref}</p>`;
     const body = `${d.why_now ? `<p class="ln-about" style="font-size:14px;color:var(--mute);margin:4px 0 10px">왜 지금 — ${tx(d.why_now)}</p>` : ''}
       ${flow}
-      ${d.vs_consensus ? `<div class="ln-dsub"><b>시장 생각과 다른 점</b><p>${tx(d.vs_consensus)}</p></div>` : ''}
+      ${d.vs_consensus ? `<div class="ln-dsub"><b>시장의 시각과 다른 점</b><p>${tx(d.vs_consensus)}</p></div>` : ''}
       ${asm}${ut}
-      ${d.counter ? `<div class="ln-counter"><b>틀리려면</b><ul>${sents(d.counter).map(x => `<li>${tx(x)}</li>`).join('')}</ul></div>` : ''}
+      ${d.counter ? `<div class="ln-counter"><b>틀리는 경우</b><ul>${sents(d.counter).map(x => `<li>${tx(x)}</li>`).join('')}</ul></div>` : ''}
       ${nums}`;
     return fold('ln-t ln-deep lp-card', head, body.trim() ? `<div data-g>${body}</div>` : '', '논리 흐름·전제·반론');
   }
@@ -107,10 +107,10 @@
   function bundleOne(b, i) {
     const v = b.verdict || {};
     const lab = k => String(((b.sides || [])[k] || {}).label || (k ? '둘째' : '첫째')).split(' — ')[0];
-    const cross = (b.cross || []).length ? `<h4 class="bd-h">같은 숫자, 다른 읽기</h4>${b.cross.map(c => `<div class="bd-cross"><p class="bd-on">${tx(c.on)}</p>
+    const cross = (b.cross || []).length ? `<h4 class="bd-h">같은 숫자, 다른 해석</h4>${b.cross.map(c => `<div class="bd-cross"><p class="bd-on">${tx(c.on)}</p>
       <div class="bd-two"><div class="bd-rd bd-a"><span class="bd-tag">A</span><b>${esc(lab(0))}</b><p>${tx(c.a)}</p></div><div class="bd-rd bd-b"><span class="bd-tag">B</span><b>${esc(lab(1))}</b><p>${tx(c.b)}</p></div></div>${c.note ? `<div class="bd-note"><b>우리가 보기엔</b><p>${tx(c.note)}</p></div>` : ''}</div>`).join('')}` : '';
     const deeper = (b.deeper || []).length ? `<h4 class="bd-h">더 깊이 보기</h4>${b.deeper.map(d => `<div class="bd-deep"><p class="bd-q">${tx(d.q)}</p><p>${tx(d.body)}</p></div>`).join('')}` : '';
-    const dec = (b.decides || []).length ? `<h4 class="bd-h">판가름 날 숫자와 날짜</h4><ul class="bd-dec">${b.decides.map(d => `<li><span class="bd-when">${esc(d.when || '')}</span><b>${tx(d.what)}</b>
+    const dec = (b.decides || []).length ? `<h4 class="bd-h">결론을 가를 숫자와 날짜</h4><ul class="bd-dec">${b.decides.map(d => `<li><span class="bd-when">${esc(d.when || '')}</span><b>${tx(d.what)}</b>
       <span class="bd-ab">${d.a ? `<i>${tx(d.a)}</i>` : ''}${d.b ? `<i>${tx(d.b)}</i>` : ''}</span></li>`).join('')}</ul>` : '';
     const rep = (b.reports || []).length ? `<details class="bd-rep"><summary>원문 열기 · 리포트 ${b.reports.length}편</summary><ol>${b.reports.map(r =>
       `<li>${esc(r.broker)}, ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">「${esc(r.title)}」</a>` : `「${esc(r.title)}」`}, ${esc(r.date)}${r.pages ? ' · ' + esc(r.pages) : ''}${r.file ? `<br><small>선정 리포트 폴더: ${esc(r.file)}</small>` : ''}</li>`).join('')}</ol></details>` : '';
@@ -133,10 +133,10 @@
     const flow = (b.flow || []).filter(f => f && (f.head || f.body)).slice(0, 5);
     const fl = flow.length ? `<h4 class="rp-h">논리 흐름 <small>문장을 누르면 근거</small></h4><ol class="rp-flow">${flow.map(f => f.head && f.body ? `<li><details><summary><b>${tx(f.head)}</b></summary><p>${tx(f.body)}</p></details></li>` : `<li>${f.head ? `<b>${tx(f.head)}</b>` : ''}${f.body ? `<p>${tx(f.body)}</p>` : ''}</li>`).join('')}</ol>` : '';   // 줄기 문장만 먼저, 누르면 근거 문단
     const us = (b.us_take || []).map(x => typeof x === 'string' ? {so: x} : x).filter(x => x && (x.so || x.text || x.what)).slice(0, 3);
-    const ust = us.length ? `<h4 class="rp-h">미국 주식으로 옮기면</h4><ul class="rp-us">${us.map(x => `<li>${x.who ? `<b>${tx(x.who)}</b>` : ''}<p>${tx(x.so || x.text || x.what)}</p></li>`).join('')}</ul>` : '';
+    const ust = us.length ? `<h4 class="rp-h">미국 주식에 적용하면</h4><ul class="rp-us">${us.map(x => `<li>${x.who ? `<b>${tx(x.who)}</b>` : ''}<p>${tx(x.so || x.text || x.what)}</p></li>`).join('')}</ul>` : '';
     const rk = (b.risks || []).map(str).filter(Boolean).slice(0, 3);
     const ctr = str(b.counter);
-    const warn = rk.length || ctr ? `<div class="rp-warn">${rk.length ? `<h4 class="rp-h">걸리는 것</h4><ul>${rk.map(x => `<li>${tx(x)}</li>`).join('')}</ul>` : ''}${ctr ? `<p class="rp-ctr"><b>이 논리가 틀리려면</b>${tx(ctr)}</p>` : ''}</div>` : '';
+    const warn = rk.length || ctr ? `<div class="rp-warn">${rk.length ? `<h4 class="rp-h">우려되는 점</h4><ul>${rk.map(x => `<li>${tx(x)}</li>`).join('')}</ul>` : ''}${ctr ? `<p class="rp-ctr"><b>이 논리가 틀리는 경우</b>${tx(ctr)}</p>` : ''}</div>` : '';
     /* 12/12 15:54 석스님 2차 9번: 닫힌 카드는 더 짧게 — 핵심 주장은 thesis의 마지막 마디(결론)를 그대로 고른다(새 글 짓지 않음).
        펼치면 thesis 전문(그대로). 닫힌 카드엔 원문 숫자 앞 3개를 크게 — 펼치면 아래 '숫자로 보면'에 같은 숫자가 있으므로 숨긴다(같은 숫자 두 번 금지). */
     const th = String(b.thesis || '').trim(), cl = th.split(/,\s+/), last = cl.length > 1 ? cl[cl.length - 1].trim() : '';
@@ -202,7 +202,7 @@
     const today = today0;   // 지난 호면 그 판 날짜가 기준
     const stale = L.date && L.date < today, carried = L.carried_from && L.carried_from !== L.date;
     const ntc = stale ? `아직 오늘 Lens가 없어 ${md(L.date)} 장부를 보여 줍니다.`
-      : carried ? `새 리포트가 없어 논리는 ${md(L.carried_from)} 장부 그대로 — 오늘 판과 겹치지 않는 것만 골랐습니다.` : '';
+      : carried ? `새 리포트가 없어 ${md(L.carried_from)} 장부의 논리를 그대로 싣고, 오늘 판과 겹치지 않는 것만 골랐습니다.` : '';
     const bdOld = hasBd && BD.date && BD.date < today;
     const folder = BD && BD.folder ? `<p class="note lp-cap" style="font-size:12.5px">전문은 ${esc(BD.folder)}에.</p>` : '';
     const bd = hasBd && bdInd && !bdOld ? sec(BD.mode === 'reports' ? '오늘의 리포트' : '오늘의 산업 리포트', esc(md(BD.date)),
@@ -225,9 +225,9 @@
       hasBd && bdOld ? tile('lp-old', '지난 묶음 다시 보기', esc(md(BD.date)), `${esc(String((BD.items[0] || {}).title || ''))}${BD.items.length > 1 ? ` 외 ${BD.items.length - 1}편` : ''}`,
         `<div class="lp-cards" data-n="${BD.items.length}">${BD.items.map(BD.mode === 'industry' || BD.mode === 'reports' ? industryOne : bundleOne).join('')}</div>${folder}`) : '',
       th || head ? tile('lp-th1', '논리', sorted.length ? `${sorted.length}개` : '', thGist || (L.headline ? tx(one(String(L.headline).replace(/^\s*첫 장부다\.\s*/, ''))) : '오늘의 한 줄'), `${head}${th}`) : '',
-      cf ? tile('lp-cf', '갈리는 해석', `${(L.conflicts || []).length}개`, gl((L.conflicts || []).map(c => it(tx(c.phenomenon), c.phenomenon))) || tx(C0.phenomenon), cf) : '',
+      cf ? tile('lp-cf', '엇갈리는 해석', `${(L.conflicts || []).length}개`, gl((L.conflicts || []).map(c => it(tx(c.phenomenon), c.phenomenon))) || tx(C0.phenomenon), cf) : '',
       tl ? tile('lp-tl', '시기별로 확인할 것', `${tl.n}건`, gl(tl.rows.map(r => it(`<b>${esc(r.head)}${r.day ? ' ' + esc(r.day) : ''}</b> ${tx(r.w.what)}`, r.head + r.day + r.w.what))) || tl.gist, tl.body) : '',
-      sd ? tile('lp-sd', '한 편만 말하는 것', `${(L.seeds || []).length}개`, gl((L.seeds || []).map(x => it(tx(one(x.claim)), one(x.claim)))) || tx(S0.claim), `<ul data-g class="ln-seeds">${sd}</ul>`) : ''
+      sd ? tile('lp-sd', '한 편에만 나온 내용', `${(L.seeds || []).length}개`, gl((L.seeds || []).map(x => it(tx(one(x.claim)), one(x.claim)))) || tx(S0.claim), `<ul data-g class="ln-seeds">${sd}</ul>`) : ''
     ].filter(Boolean);
     el.innerHTML = `<div class="op-head lp-head"><p class="dateline"><b>${upd}</b></p>${bdToday || !ntc ? '' : `<p class="op-cap">${ntc}</p>`}</div>
       <div class="lp-wrap">${bd}${dp}

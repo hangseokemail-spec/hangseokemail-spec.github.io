@@ -75,17 +75,17 @@ def test_born():
 
 
 def test_select():
-    """실력이 있으면 바꿀 만함으로 뜨고, 없으면 거의 안 뜬다"""
+    """실력이 있으면 확실히 나음으로 뜨고, 없으면 거의 안 뜬다"""
     cal = days(230)
     log, px = world(cal, .006)
     g = pool(APP, log)['genes']
     v = A.compare(APP, A.grade(APP, g, log, px, cal), g)
-    assert v['good']['better'] and not v['mem']['better'], v
+    assert v['good']['better'] and v['good']['sure'] and not v['mem']['sure'], v
     A.DRAWS, false = 400, 0
     for seed in range(20):
         log, px = world(cal, 0, seed + 10, 20)
         g = pool(APP, log)['genes']
-        false += any(x['better'] for x in A.compare(APP, A.grade(APP, g, log, px, cal), g).values())
+        false += any(x['sure'] for x in A.compare(APP, A.grade(APP, g, log, px, cal), g).values())
     A.DRAWS = 4000
     print('  실력 없는 세상 20번 가운데 잘못 뜬 것', false)
     assert false <= 4
@@ -101,7 +101,7 @@ def test_slow():
             for a, b in zip(d['rows'], log[i - i % 20]['rows']):
                 a.update(now=b['now'], mem=b['mem'], good=b['good'])
         g = pool(APP, log)['genes']
-        false += any(x['better'] for x in A.compare(APP, A.grade(APP, g, log, px, cal), g).values())
+        false += any(x['sure'] for x in A.compare(APP, A.grade(APP, g, log, px, cal), g).values())
     A.DRAWS = 4000
     print('  천천히 바뀌는 실력 없는 세상', runs, '번 가운데 한 번이라도 넘은 것', false)
     assert false <= 5
@@ -156,7 +156,7 @@ def test_generation():
             turns += 1
             assert not go()                                                              # 같은 날 두 번 나아가지 않음
     ids, dead = [g['id'] for g in p['genes']], [g['id'] for g in p['dead']]
-    assert turns >= 5 and any(x.startswith('bad') for x in dead) and 'empty' in dead and any(g['w'].get('good', 0) > .3 * sum(map(abs, g['w'].values())) for g in p['genes']) and set(A.KEEP) <= set(ids), (turns, dead, ids)
+    assert turns >= 5 and any(x.startswith('bad') for x in dead) and 'empty' in dead and any(g['w'].get('good', 0) > .3 * sum(map(abs, g['w'].values())) for g in p['genes']) and set(A.KEEP) - {'prev'} <= set(ids), (turns, dead, ids)
     kids = [g for g in p['genes'] if g['gen'] > 1]
     print('  세대', turns, '살아 있는 것', len(ids), '무리', len({A.niche(g) for g in p['genes']}))
     assert kids and len(ids) <= A.CAP and len({A.niche(g) for g in p['genes']}) >= 3

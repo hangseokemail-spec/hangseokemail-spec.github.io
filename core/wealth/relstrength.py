@@ -35,7 +35,7 @@ DOWN_RATIO = 1.5    # 하락 구간 배수
 DOWN_EXCESS = 5.0   # 하락 구간 초과 하락 %p
 DAY_DOWN_X = 2.0    # 하루 사고: 지수의 몇 배
 DAY_DOWN_MIN = -6.0  # 하루 사고: 종목 하락 %
-BETA_FLOOR = 0.3    # 기대 움직임이 0에 가까워 배수가 튀지 않게(베타가 이보다 낮으면 이 값으로)
+BETA_FLOOR = 0.3    # 기대 움직임이 0에 가까워 배수가 튀지 않게(베타가 이보다 낮으면 이 값으로, 반등 쪽 안건에서는 뺌)
 NDX_ETF = {'QQQ', 'QQQM', 'TQQQ', 'SMH', 'SOXX', 'SOXL', 'XLK', 'VGT', 'IGV', 'CIBR', 'HACK', 'BUG', 'ARKK', 'FTEC'}
 SKIP_ETF = {'SHY', 'SGOV', 'BIL', 'VGSH', 'IEF', 'TLT', 'GLD', 'IAU', 'BND', 'AGG', 'TIP', 'SCHO', 'USFR'}
 KNOWN_ETF = NDX_ETF | SKIP_ETF | {'SPY', 'VOO', 'IVV', 'VTI', 'SCHD', 'VIG', 'USMV', 'SPLV', 'XLV', 'XLP', 'XLU', 'XLF', 'XLE',
@@ -44,6 +44,11 @@ AXIS_ETF = {'ai': 'XLK', 'semi': 'SMH', 'cyber': 'CIBR'}
 SECTOR_ETF = {'META': 'XLC', 'GOOGL': 'XLC', 'GOOG': 'XLC', 'NFLX': 'XLC', 'DIS': 'XLC', 'AMZN': 'XLY', 'TSLA': 'XLY',
               'LLY': 'XLV', 'UNH': 'XLV', 'JNJ': 'XLV', 'JPM': 'XLF', 'V': 'XLF', 'MA': 'XLF', 'BRK-B': 'XLF',
               'XOM': 'XLE', 'CVX': 'XLE', 'CEG': 'XLU', 'VST': 'XLU', 'GEV': 'XLI', 'ETN': 'XLI', 'APH': 'XLK'}
+# 필수소비·헬스케어는 표에 없으면 기술 ETF로 잡혀 업종 탓인지 회사 탓인지 거꾸로 읽혔다(12/22 B 결과 0607)
+SECTOR_ETF.update(dict.fromkeys(('WMT COST PG KO PEP PM MO MDLZ CL KMB KVUE KDP MNST KR TGT DG DLTR SYY GIS KHC HSY STZ ADM EL CHD CLX '
+                                 'MKC K CAG CPB HRL TSN SJM TAP BG LW CCEP').split(), 'XLP'))
+SECTOR_ETF.update(dict.fromkeys(('ABBV MRK PFE BMY AMGN GILD VRTX REGN BIIB MRNA ALNY ZTS TMO DHR ABT ISRG SYK BSX MDT BDX EW DXCM IDXX GEHC RMD '
+                                 'ELV CI CVS HUM CNC HCA MCK COR CAH IQV A WAT MTD ZBH STE PODD NVO AZN NVS').split(), 'XLV'))
 GV = ('VUG', 'VTV')  # 성장·가치 요인
 
 
@@ -114,6 +119,9 @@ def judge_one(a, m, beta, day, idx_day, earn_day=False):
     b = max(beta, BETA_FLOOR) if beta is not None else 1.0
     ds = sorted(a)
     r = {'beta': beta, 'beta_used': b, 'hits': [], 'temp': False}
+    low = beta is not None and beta < BETA_FLOOR   # 원래 지수를 안 따라가는 종목 — 기대치가 0.3으로 부풀려져 늘 '못 따라감'이 됨(12/22). 하락 쪽·강제 종목은 그대로
+    if low:
+        r['low_beta'] = f'1년 베타 {beta} — 반등 쪽 안건에서 뺌'
     if day not in a:
         r['skip'] = f'{day} 종가 없음'
         return r
@@ -124,7 +132,7 @@ def judge_one(a, m, beta, day, idx_day, earn_day=False):
         exp = round(b * idx_day, 2)
         r['expect_day'] = exp
         r['cap_day'] = round(sd / exp, 2) if exp else None
-        if idx_day >= BIG and ((r['cap_day'] is not None and r['cap_day'] < DAY_UP_CAP) or sd < 0):
+        if not low and idx_day >= BIG and ((r['cap_day'] is not None and r['cap_day'] < DAY_UP_CAP) or sd < 0):
             r['hits'].append(f'큰 날 못 따라감: 지수 {idx_day:+.2f}% · 기대 {exp:+.2f}% · 종목 {sd:+.2f}%')
         if not earn_day and idx_day < 0 and sd <= DAY_DOWN_X * idx_day and sd <= DAY_DOWN_MIN:
             r['hits'].append(f'하루 사고: 지수 {idx_day:+.2f}% · 종목 {sd:+.2f}%(실적 없는 날)')
@@ -140,7 +148,7 @@ def judge_one(a, m, beta, day, idx_day, earn_day=False):
         exp = round(b * seg['idx'], 2)
         x = dict(seg, stock=s, expect=exp, cap=round(s / exp, 2) if exp else None, gap=round(s - exp, 2))
         r[key] = x
-        if key == 'rally' and x['cap'] is not None and x['cap'] < UP_CAP:
+        if key == 'rally' and not low and x['cap'] is not None and x['cap'] < UP_CAP:
             r['hits'].append(f"반등 구간 못 따라감: {seg['start']}→{day} {seg['days']}일 지수 {seg['idx']:+.2f}% · 기대 {exp:+.2f}% · 종목 {s:+.2f}% · 포착률 {x['cap']}")
         if key == 'decline' and x['cap'] is not None and x['cap'] > DOWN_RATIO and (exp - s) >= DOWN_EXCESS:
             r['hits'].append(f"하락 구간 너무 빠짐: {seg['start']}→{day} {seg['days']}일 지수 {seg['idx']:+.2f}% · 기대 {exp:+.2f}% · 종목 {s:+.2f}% · {x['cap']}배")
@@ -418,6 +426,12 @@ def selftest():
     assert r3['temp'] and any('하루 사고' in h for h in r3['hits'])
     assert is_domestic('005930.KS') and is_domestic('0271B0') and not is_domestic('META')
     assert bench_of('SMH') == '^NDX' and bench_of('SCHD') == 'SPY' and bench_of('TLT') is None and bench_of('META') == '^NDX'
+    # 베타 0.3 아래: 반등 쪽만 빼고 하락 쪽은 그대로(12/22)
+    r4 = judge_one(a, m, 0.1, day, 3.0)
+    assert r4['rally'] and not r4['hits'] and r4['low_beta'], r4
+    assert any('반등 구간' in h for h in judge_one(a, m, 0.3, day, 3.0)['hits'])
+    assert judge_one(a3, m, 0.1, day, -1.0)['temp'], '하루 사고는 베타와 상관없이'
+    assert [SECTOR_ETF[t] for t in ('WMT', 'KO', 'ABBV', 'LLY', 'META')] == ['XLP', 'XLP', 'XLV', 'XLV', 'XLC']
     print('selftest 통과')
 
 

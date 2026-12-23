@@ -39,9 +39,9 @@
   function ddWord(x) {
     const avg = x.n_ep >= 2 ? x.avgdd3 : null;
     if (x.dd52 >= -3) return '52주 고점 근처 — 거의 빠지지 않았다';
-    if (x.mdd3 != null && x.mdd3 < -3 && x.dd52 <= x.mdd3 * 0.9) return '3년 최대 수준까지 빠져 있다';
-    if (avg != null && x.dd52 < avg) return '보통보다 깊게 빠져 있다';
-    if (avg != null) return '보통 빠지는 폭 안에 있다';
+    if (x.mdd3 != null && x.mdd3 < -3 && x.dd52 <= x.mdd3 * 0.9) return '3년 최대 낙폭 수준까지 빠져 있다';
+    if (avg != null && x.dd52 < avg) return '평소보다 낙폭이 크다';
+    if (avg != null) return '평소 낙폭 범위 안에 있다';
     return '';
   }
   // 물속 그래프 — 0선이 위, 아래로 갈수록 깊이. 연한 가로 점선 두 줄(3년 최대·평균 낙폭)은 Brief 맥박·Flow 보조판(.bf-msp b3)과 같은 색·굵기
@@ -60,23 +60,23 @@
       <circle cx="${X(w.length - 1)}" cy="${Y(w[w.length - 1])}" r="4"/></svg>`;
   }
   function ddPanel(t) {
-    const x = ddOf(t); if (!x) return C.dd ? `<p class="note ch-dd-none">${esc(t)} 낙폭 자료가 아직 없습니다(다음 아침 계산에 들어감).</p>` : '';
+    const x = ddOf(t); if (!x) return C.dd ? `<p class="note ch-dd-none">${esc(t)} 낙폭 자료가 아직 없습니다(다음 날 아침 계산에 반영).</p>` : '';
     const word = ddWord(x), avg = x.n_ep >= 2 ? x.avgdd3 : null, yrs = x.short ? `상장 ${fmt(x.yrs, 1)}년치` : '3년';
     return `<section class="ch-dd"><p class="h" data-g><b>${esc(t)}</b> 지금 52주 고점 대비 <b class="${x.dd52 < 0 ? 'down' : ''}">${pct(x.dd52, 1)}</b>${word ? ` — ${esc(word)}` : ''}</p>
       ${ddSvg(x)}
-      <p class="bf-msp-l" data-g>최근 1년 물속 그래프(위가 고점) · 점선 = ${esc(yrs)} 최대·평균 낙폭${avg != null ? `(5% 넘는 하락 ${x.n_ep}번의 평균)` : ' · 평균 낙폭은 표본 적음'} · ${esc(sdate(x.asof))} 종가</p></section>`;
+      <p class="bf-msp-l" data-g>최근 1년 고점 대비 하락 그래프(위가 고점) · 점선 = ${esc(yrs)} 최대·평균 낙폭${avg != null ? `(5% 넘는 하락 ${x.n_ep}번의 평균)` : ' · 평균 낙폭은 표본이 적음'} · ${esc(sdate(x.asof))} 종가</p></section>`;
   }
   // 내부자 점수(30일, 매수 4배 가중) 3 이상·시총 3억$ 이상만 꼬리표 — 숫자는 서버 코드가 계산, 화면은 읽기만
   const insOf = t => { const s = C.ins && C.ins.data && C.ins.data[t]; return s && s.score >= 3 && !s.small ? s : null; };
   const usd = v => v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : `$${Math.round(v / 1e3)}K`;
   const insLabel = s => s.cluster ? `내부자 ${s.buyers}명 매수` : s.top_buy ? '경영진 매수' : '내부자 매수';
-  const insTip = s => `${insLabel(s)} · 30일 ${usd(s.buy_usd)}${s.sell_usd ? ` · 매도 ${usd(s.sell_usd)}` : ''} · 점수 ${s.score} (참고 — 순위에 안 씀)`;
+  const insTip = s => `${insLabel(s)} · 30일 ${usd(s.buy_usd)}${s.sell_usd ? ` · 매도 ${usd(s.sell_usd)}` : ''} · 점수 ${s.score} (참고용 — 순위에 반영 안 함)`;
   const insBadge = t => { const s = insOf(t); return s ? `<i class="ins" title="${esc(insTip(s))}">${esc(insLabel(s))}</i>` : ''; };
   /* 12/22 19:58 석스님 "내부자 매수를 좀 붙여서 쓰고 오른쪽에 공간 만들어서 거기(확인된 특이 사항) 넣자": 아래 띠의 왼쪽에 여섯 곳을 촘촘히. 점수·업종은 줄에 대면(title) 보임 */
   function insList() {
     const I = C.ins; if (!I || !(I.picks || []).length) return '';
     const L = I.picks.slice(0, 6).map(t => [t, I.data[t]]).filter(x => x[1]);
-    return `<section class="ch-insb"><h2 class="sec">내부자 매수 상위 <small>최근 30일, SEC 공시, ${esc(sdate(String(I.at || '').slice(0, 10)))}</small></h2><ul class="ch-ins" data-textfit="off">${L.map(([t, s]) => `<li title="${esc(`${s.ind ? s.ind + ' · ' : ''}점수 ${fmt(s.score, 1)}(매수 4배 가중, 여럿이면 가점) · TOP10 순서에는 안 씀`)}"><a href="#chart/${encodeURIComponent(t)}"><b>${esc(t)}</b></a> <span>${s.cluster ? `${esc(s.buyers)}명` : s.top_buy ? '경영진' : '1명'} <b class="num">${esc(usd(s.buy_usd))}</b> <small class="num">${esc(sdate(s.last))}</small></span></li>`).join('')}</ul></section>`;
+    return `<section class="ch-insb"><h2 class="sec">내부자 매수 상위 <small>최근 30일, SEC 공시, ${esc(sdate(String(I.at || '').slice(0, 10)))}</small></h2><ul class="ch-ins" data-textfit="off">${L.map(([t, s]) => `<li title="${esc(`${s.ind ? s.ind + ' · ' : ''}점수 ${fmt(s.score, 1)}(매수 4배 가중, 여럿이면 가점) · TOP10 순위에는 반영 안 함`)}"><a href="#chart/${encodeURIComponent(t)}"><b>${esc(t)}</b></a> <span>${s.cluster ? `${esc(s.buyers)}명` : s.top_buy ? '경영진' : '1명'} <b class="num">${esc(usd(s.buy_usd))}</b> <small class="num">${esc(sdate(s.last))}</small></span></li>`).join('')}</ul></section>`;
   }
   const liveQ = t => C.live && C.live.q && C.live.q[t];
   function pxCell(t, close, d1) {
@@ -288,7 +288,7 @@
     const ap = apex && apex.k - (n0 - 1) <= AH ? `<circle cx="${f(X(apex.k - s0))}" cy="${f(Y(apex.p))}" r="4" fill="#fff" stroke="#212529" stroke-width="1.5"/>` : '';
     const svg = `<svg class="pk pkw" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(d.ticker)} 주봉 5년 로그 눈금 · 추세선 · 지지·저항">${fut}${g}${yr}${hzl}${m40 ? m40 + PK.ma200 + '"/>' : ''}${m10 ? m10 + PK.ma50 + '"/>' : ''}${cd}${tl(res, '#ff6b6b')}${tl(sup, '#38d9a9')}${ap}${dot}${labT}</svg>`;
     let note = '';
-    if (sup && res && apex) { const wk = Math.round(apex.k - (n0 - 1)); note = wk <= AH ? `지지선과 저항선이 좁혀지는 삼각형 — 꼭짓점이 약 ${wk}주 뒤 ${money(apex.p)} 부근, 그 전에 한쪽으로 빠져나올 가능성이 크다.` : `지지선과 저항선이 좁혀지는 중 — 꼭짓점은 3개월 넘게 남았다(약 ${wk}주 뒤).`; }
+    if (sup && res && apex) { const wk = Math.round(apex.k - (n0 - 1)); note = wk <= AH ? `지지선과 저항선이 좁혀지는 삼각형 — 두 선이 만나는 점은 약 ${wk}주 뒤 ${money(apex.p)} 부근이며, 그 전에 한쪽으로 벗어날 가능성이 크다.` : `지지선과 저항선이 좁혀지는 중 — 두 선이 만나기까지 3개월 넘게 남았다(약 ${wk}주 뒤).`; }
     else if (sup && res) note = '지지선과 저항선이 벌어지는 중 — 변동 폭이 커지는 모양.';
     return {svg, note, sup, res};
   }
@@ -296,12 +296,12 @@
      12/22 19:58 석스님 "왜 매수 후보인가 이거에 스크롤 없애줘. 한눈에 보이게": 이름과 내용 두 칸으로 줄여 접지 않고 다 보인다 */
   function pkWhy(d, kind, extra) {
     const v = d.view || {}, m = d.model || {}, t = d.trend || {}, S = d.sepa || {}, p = d.price, out = [];
-    if (m.dec_up != null) out.push(['판정', `<b>${esc(v.verdict || m.verdict || '')}</b>. 모델 점수 ${m.dec_up >= 6 ? `상위 ${11 - m.dec_up}0%` : `하위 ${m.dec_up}0%`}${m.hist && m.hist.hit != null ? `이고, 과거 같은 점수는 20거래일 뒤 ${fmt(m.hist.hit, 0)}%가 시장보다 나았습니다` : ''}`]);
+    if (m.dec_up != null) out.push(['판정', `<b>${esc(v.verdict || m.verdict || '')}</b>. 모델 점수 ${m.dec_up >= 6 ? `상위 ${11 - m.dec_up}0%` : `하위 ${m.dec_up}0%`}${m.hist && m.hist.hit != null ? `이고, 과거에 같은 점수였던 경우는 20거래일 뒤 ${fmt(m.hist.hit, 0)}%가 시장 수익률을 웃돌았습니다` : ''}`]);
     const rel = (x, nm) => x == null || !p ? null : `${nm} ${pct((p / x - 1) * 100, 1)}`;
     const mas = [rel(t.ma20, '20일선'), rel(t.ma50, '50일선'), rel(t.ma200, '200일선')].filter(Boolean);
     out.push(['추세', `<b>${esc(d.phase || '')}</b>${mas.length ? `. 가격은 ${mas.join(', ')}` : ''}`]);
     if (S.ok !== false && S.verdict) out.push(['SEPA', `<b>${esc(S.verdict)}</b>. ${S.stage != null ? `${S.stage}단계, ` : ''}추세 조건 8개 중 ${S.tt_pass ?? '–'}개${S.rs_rating != null ? `, 상대 강도 ${fmt(S.rs_rating, 0)}` : ''}`]);
-    if (t.rsi14 != null) out.push(['RSI', `<b>${fmt(t.rsi14, 0)}</b>. ${t.rsi14 >= 70 ? '과열 구간' : t.rsi14 <= 30 ? '과매도 구간' : t.rsi14 >= 55 ? '사는 힘이 조금 더 셉니다' : t.rsi14 <= 45 ? '파는 힘이 조금 더 셉니다' : '중립입니다'}`]);
+    if (t.rsi14 != null) out.push(['RSI', `<b>${fmt(t.rsi14, 0)}</b>. ${t.rsi14 >= 70 ? '과열 구간' : t.rsi14 <= 30 ? '과매도 구간' : t.rsi14 >= 55 ? '매수세가 조금 우세합니다' : t.rsi14 <= 45 ? '매도세가 조금 우세합니다' : '중립입니다'}`]);
     (extra || []).forEach(x => out.push(x));
     return `<dl class="cp-why">${out.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
   }
@@ -328,14 +328,14 @@
         <span class="cp-px num">${money(d.price)} <small>${esc(sdate(d.asof))} 종가</small></span><a class="ch-open" href="#chart/${encodeURIComponent(t)}">종목 화면 ›</a></header>
       ${v.headline ? `<p class="cp-hl" data-g>${esc(v.headline)}</p>` : ''}
       <div class="cp-chart"></div>
-      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span><span><i style="border-color:#12b886"></i>지지선(저점 이음)</span><span><i style="border-color:#f03e3e"></i>저항선(고점 이음)</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}${window.XSIG ? XSIG.refLegend(d.ref, t) : ''}</p>
+      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span><span><i style="border-color:#12b886"></i>지지선(저점 연결)</span><span><i style="border-color:#f03e3e"></i>저항선(고점 연결)</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}${window.XSIG ? XSIG.refLegend(d.ref, t) : ''}</p>
       <div class="cp-ev"><div><h4>왜 ${kind === 'buy' ? '매수' : '매도'} 후보인가</h4>${pkWhy(d, kind, extra)}</div><div><h4>각도별 힘 <small>빨강 유리, 파랑 불리</small></h4>${pkAng(d)}</div></div>`;
     const cv = box.querySelector('.cp-chart'), wn = {}, lg = box.querySelector('.cp-lg');   // 12/17 22:13 석스님 '추세선을 따로 그리지 말고 본 차트에' — 주봉 5년 단추·종목 화면 추세선 칸은 뺌(선은 본 차트에)
     const draw = async () => { if (!cv.isConnected) return; const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (w <= 50 || h <= 50) return;
       if (C.tf === 'w') { const B = weekly(await getH(t), d); if (!cv.isConnected || C.tf !== 'w') return;
         const R = B && B.length > 30 ? pkWSvg(d, B, w, h) : null;
         cv.innerHTML = R ? R.svg : '<p class="empty">주봉 자료가 없습니다.</p>'; wn.hidden = !(R && R.note); wn.textContent = R && R.note || '';
-        lg.innerHTML = '<span><i style="border-color:#ff6b6b"></i>저항 추세선</span><span><i style="border-color:#38d9a9"></i>지지 추세선</span><span><i class="st"></i>가로 지지·저항</span><span><i style="border-color:' + PK.ma50 + '"></i>10주선</span><span><i style="border-color:' + PK.ma200 + '"></i>40주선</span><span class="h">로그 눈금 · 오른쪽 회색 = 앞으로 3개월</span>'; }
+        lg.innerHTML = '<span><i style="border-color:#ff6b6b"></i>저항 추세선</span><span><i style="border-color:#38d9a9"></i>지지 추세선</span><span><i class="st"></i>수평 지지·저항</span><span><i style="border-color:' + PK.ma50 + '"></i>10주선</span><span><i style="border-color:' + PK.ma200 + '"></i>40주선</span><span class="h">로그 눈금 · 오른쪽 회색 = 앞으로 3개월</span>'; }
       else { cv.innerHTML = pkSvg(d, w, h); wn.hidden = true; lg.innerHTML = lg0; if (window.XSIG) XSIG.bind(cv); }
     };
     const lg0 = lg.innerHTML;
@@ -407,7 +407,7 @@
     const asof = (C.t10 || {}).asof || (C.idx || {}).asof;
     const lv = C.live && C.live.at ? `, 장중 ${new Date(C.live.at).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})}` : '';
     const mv = moves(), ins = insList();
-    el.innerHTML = `<div class="ch-bar">${form()}<p class="ch-date">${esc(sdate(asof))} 종가 판정${esc(lv)}. 추세와 상대 강도로 낸 신호이며 권유가 아닙니다.</p>${window.XSIG ? XSIG.link() : ''}</div>
+    el.innerHTML = `<div class="ch-bar">${form()}<p class="ch-date">${esc(sdate(asof))} 종가 판정${esc(lv)}. 추세와 상대 강도로 낸 신호이며 투자 권유가 아닙니다.</p>${window.XSIG ? XSIG.link() : ''}</div>
       <div class="ch-main">
         <section class="cr-side buy"><h2 class="sec">매수 TOP10</h2>${buyRows()}</section>
         <section class="cp" aria-live="polite"></section>

@@ -870,7 +870,10 @@ def snap_now(asof):
         pass
     try:   # 12/12 대장 업종 판 — 그날 판 숫자를 찍어 둠(없으면 지금 만듦)
         lp = os.path.join(ROOT, 'core', 'brief', 'lead', f'{ED}.json')
-        if not os.path.exists(lp) and not REH:
+        old = jload(lp) if os.path.exists(lp) else None
+        # 12/23: 편집장이 아침 차트 갱신 전에 만든 파일은 기준일이 하루 늦어 버려졌다(대장 업종 이름 빈 칸, 12/19·12/22 판) → 기준일이 판과 다르면 다시 만든다
+        stale = not isinstance(old, dict) or str(old.get('asof') or '')[:10] != str(asof or '')[:10]
+        if stale and not REH:
             import subprocess
             r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lead_sector.py'), '--date', ED],
                                timeout=120, check=False, capture_output=True, text=True)
@@ -879,6 +882,9 @@ def snap_now(asof):
         ld = jload(lp) if os.path.exists(lp) else None   # latest.json 대신 넣지 않음(12/12 GPT 검토 — 다른 날 숫자가 섞임)
         if isinstance(ld, dict) and ld.get('lead') and str(ld.get('asof') or '')[:10] == str(asof or '')[:10]:
             out['lead'] = ld
+            o1 = (old or {}).get('lead') or {} if isinstance(old, dict) else {}
+            if o1.get('id') and o1['id'] != ld['lead'].get('id'):   # 글(meaning.lead)은 옛 1위로 썼을 수 있음 — 막지 않고 알림만
+                print(f"대장 업종이 바뀜: 글을 쓸 때 {o1.get('name')}({old.get('asof')}) → 잠글 때 {ld['lead'].get('name')}({ld.get('asof')}) — meaning.lead 글 확인", file=sys.stderr)
         elif isinstance(ld, dict):
             print(f"대장 업종 판 기준일 {ld.get('asof')} ≠ 판 {asof} — 붙이지 않음", file=sys.stderr)
     except Exception:  # noqa: BLE001

@@ -2,6 +2,7 @@
  "id": "c4-pick-friend-gate",
  "name": "이름 대신 친구를 고른다",
  "date": "2026-12-23",
+ "made": {"at": null, "how": "우리가 만든 것"},
  "site": "팔도유람 마블, 헌터 필드, 명화 탐정, Alto's Odyssey, Sago Mini",
  "url": "https://paldomarble.seoks.app/",
  "saw": "팔도유람 마블은 한옥 마당 풍경이 화면을 채우는데, 그 한가운데를 이름과 방 번호를 쓰는 창이 가린다. 동물 열둘은 지름 46px 동그라미로 줄 서 있고 앞마당은 비었다. 헌터 필드와 명화 탐정도 첫 화면에서 글자를 치게 한다.",

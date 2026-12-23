@@ -76,7 +76,7 @@
     return '<div class="hx-orig">' +
       (paras.length ? '<p class="hx-ol">원문</p>' + paras.map(t => lines(t).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')).join('') : '') +
       (list.length ? '<p class="hx-ol">출처</p><ul class="hx-srcs">' + list.map(x => `<li>${linkOf(x)}</li>`).join('') + '</ul>' : '') +
-      (!paras.length && !list.length ? '<p class="hx-ol">원문 자리를 찾지 못했다</p>' : '') + '</div>';
+      (!paras.length && !list.length ? '<p class="hx-ol">원문 위치를 찾지 못했습니다</p>' : '') + '</div>';
   }
   const sentsOf = t => String(t || '').split(/(?<=[다요까][.?!])\s+/).map(x => x.trim()).filter(Boolean);
   // 고른 소식의 요약 — 넓은 화면 오른쪽 칸과 좁은 화면 겹창이 같이 쓴다
@@ -92,14 +92,14 @@
       ${nums.length ? `<div class="hn-f" style="--n:${nums.length}" data-textfit="off">${nums.map(x => { const v = fillNums(x.tok, N); return `<div><b class="num ${x.first ? dirOf(c, v) : dirOf({}, v)}">${v}</b><span class="l">${esc(x.label || '')}</span></div>`; }).join('')}</div>` : ''}
       <p class="core">${fillNums(txt(core), N)}${mark(core)}</p>
       <div class="hn-2"><div><h3>무슨 일인가</h3><ul>${left.map(x => `<li>${fillNums(txt(x), N)}${mark(x)}</li>`).join('')}</ul></div>${why.length ? `<div><h3>왜 중요한가</h3><p>${why.map((t, i) => `<span${i > 1 ? ' class="opt"' : ''}>${fillNums(t, N)} </span>`).join('')}</p></div>` : ''}</div>
-      <div class="hn-2 bx">${box(s.caution, '다르게 볼 이유') || box(h.wrong_if, '이 전망이 빗나가려면')}${box(s.next, '다음에 볼 것')}</div>`;
+      <div class="hn-2 bx">${box(s.caution, '다르게 볼 이유') || box(h.wrong_if, '이 전망이 빗나가는 경우')}${box(s.next, '다음에 볼 것')}</div>`;
     return {html, refs};
   }
   // 기사 전문 — 사실 | 이면의 의미, 아래 출처
   function fullHtml(c, N) {
     const h = c.h, P = t => lines(t).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('');
     // 긴 글은 굴리지 않고 안쪽 탭 둘로 나눠 한 화면에(12/22 19:17 석스님). 좁은 화면은 이어서 다 보인다
-    const S = [['사실', P(h.fact)], ['이면의 의미', P(meanStr(h.meaning)) + (h.link ? `<h3>이어지는 흐름</h3>${P(h.link)}` : '') + (h.wrong_if ? `<h3>이 해석이 틀리려면</h3>${P(h.wrong_if)}` : '')]].filter(x => x[1]);
+    const S = [['사실', P(h.fact)], ['이면의 의미', P(meanStr(h.meaning)) + (h.link ? `<h3>이어지는 흐름</h3>${P(h.link)}` : '') + (h.wrong_if ? `<h3>이 해석이 틀리는 경우</h3>${P(h.wrong_if)}` : '')]].filter(x => x[1]);
     return `<article class="ar"><h2 data-textfit="off">${esc(String(h.title || '').replace(/\s[—–]\s/, ', '))}</h2>
       <div class="tb" role="group" aria-label="나눠 읽기">${S.map(([n], i) => `<button type="button" data-s="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div>
       ${S.map(([n, t], i) => `<div class="sx${i ? '' : ' on'}" data-x="${i}"><h3 class="nm">${n}</h3>${t}</div>`).join('')}
@@ -126,7 +126,7 @@
   }
   const goBack = () => { const R = window.__bfReturn; if (!R) return; window.__bfReturn = null; window.__bfRestore = R; document.documentElement.classList.remove('hx-lock'); location.hash = R.hash; };   // 총평 근거에서 왔으면 읽던 자리로(14번)
   const refit = () => { if (!ST || !ST.el.classList.contains('on') || !wide() || !window.BRIEF_FRONT) return; const d = ST.el.querySelector('.hn-d'); if (d) window.BRIEF_FRONT.fit(d, 18, 15.5); };
-  function conHtml(c) { return `<p class="k">오늘 판의 반론${window.__bfReturn ? '<button type="button" class="hx-back">‹ 총평으로</button>' : ''}</p><h2 data-textfit="off">반대로 보면</h2><div class="hn-con">${lines(c.ct).map(l => `<p>${fillNums(l, ST.N)}</p>`).join('')}</div>${c.cw ? `<div class="hn-2 bx" style="grid-template-columns:minmax(0,1fr)"><div><h3>반론이 맞으려면</h3>${lines(c.cw).map(l => `<p>${fillNums(l, ST.N)}</p>`).join('')}</div></div>` : ''}`; }
+  function conHtml(c) { return `<p class="k">오늘 판의 반론${window.__bfReturn ? '<button type="button" class="hx-back">‹ 총평으로</button>' : ''}</p><h2 data-textfit="off">반대로 보면</h2><div class="hn-con">${lines(c.ct).map(l => `<p>${fillNums(l, ST.N)}</p>`).join('')}</div>${c.cw ? `<div class="hn-2 bx" style="grid-template-columns:minmax(0,1fr)"><div><h3>반론이 맞는 경우</h3>${lines(c.cw).map(l => `<p>${fillNums(l, ST.N)}</p>`).join('')}</div></div>` : ''}`; }
   // 고르기: i = 0부터의 순번, 'con' = 반대로 보면. quiet면 좁은 화면에서 겹창을 띄우지 않는다
   function open(i, quiet) {
     if (!ST || !ST.cells.length && i !== 'con') return;
