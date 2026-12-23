@@ -1,0 +1,135 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>기간을 바꿔도 어제는 어제 자리</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
+body{background:#fff;color:#14161a;font-family:Pretendard,"Apple SD Gothic Neo",system-ui;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+header{position:fixed;left:var(--p);top:calc(var(--p) - 2px);pointer-events:none;--p:22px}
+:root{--p:22px;--big:46px}
+@media(min-width:760px){:root{--p:44px;--big:84px}}@media(max-height:560px){:root{--big:44px}}
+h1{font-size:17px;font-weight:600;letter-spacing:-.02em}h1 small{font-weight:500;color:#858b94;font-size:14px;margin-left:6px}
+#price{font-size:var(--big);font-weight:700;letter-spacing:-.045em;line-height:1.12;font-variant-numeric:tabular-nums;margin-left:-.03em}
+#price i{font-style:normal;font-size:.42em;letter-spacing:0;font-weight:600;margin-left:.12em}
+#chg{display:flex;align-items:baseline;gap:8px;font-size:clamp(17px,2.4vw,24px);font-weight:600;font-variant-numeric:tabular-nums;height:1.35em}
+#chg span{color:#6b717a;font-weight:500}
+.reel{display:inline-flex;overflow:hidden;height:1.3em;line-height:1.3em;vertical-align:bottom;-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.reel b{font-weight:inherit;display:block;will-change:transform;height:1.3em;position:relative;width:.62em;text-align:center}.reel b.s{width:auto}
+.reel b em{font-style:normal;position:absolute;left:0;right:0;top:0}
+#rail{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));height:74px;touch-action:none;cursor:grab;outline:none}
+#rail:active{cursor:grabbing}#rail canvas{position:absolute;inset:0;width:100%;height:100%}
+#thumb{position:absolute;left:0;top:22px;width:62px;height:46px;margin-left:-31px;border-radius:11px;background:#14161a;color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;letter-spacing:-.02em;will-change:transform;font-variant-numeric:tabular-nums}
+</style>
+<body><canvas id="c"></canvas>
+<header><h1>새솔중공업<small>지어낸 종목</small></h1><div id="price"></div><div id="chg"><span id="when"></span><div class="reel" id="pct"></div></div></header>
+<div id="rail" tabindex="0" role="slider" aria-label="보는 기간"><canvas id="rc"></canvas><div id="thumb"></div></div>
+<script>/* 손맛 도우미(Q팀). demo.html 안에 그대로 붙여 넣는다.
+   SM.plain   참이면 '밋밋하게' 판. 바뀌면 SM.on('plain',f)
+   SM.speed   1 | .25  느리게 보기. 시간은 SM.now()와 SM.dt로만 잰다
+   SM.loop(f) 매 장면 f(dt초, 지금ms). SM.wait(ms), SM.ctx()=소리판(누른 뒤에만), SM.buzz(ms)
+   CSS와 WAAPI 움직임은 느리게 보기에 저절로 따라온다 */
+(()=>{const L={};let speed=1,plain=/[?&]plain/.test(location.search),mute=false,t0=performance.now(),v0=0,ac,out,sw;
+const SM=window.SM={get plain(){return plain},get speed(){return speed},get mute(){return mute},
+ calm:matchMedia('(prefers-reduced-motion: reduce)').matches,
+ on(k,f){(L[k]=L[k]||[]).push(f)},now(){return v0+(performance.now()-t0)*speed},
+ loop(f){let p=SM.now();const g=()=>{const n=SM.now();f(Math.min((n-p)/1000,.05),n);p=n;requestAnimationFrame(g)};requestAnimationFrame(g)},
+ wait(ms){const e=SM.now()+ms;return new Promise(r=>{const g=()=>SM.now()>=e?r():requestAnimationFrame(g);g()})},
+ ctx(){if(!ac){ac=new(window.AudioContext||webkitAudioContext)();const c=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=mute?0:.8;out.connect(c);c.connect(ac.destination)}if(ac.state!=='running')ac.resume();return ac},
+ get out(){SM.ctx();return out},
+ buzz(ms){if(plain)return;if(navigator.vibrate)return navigator.vibrate(ms||8);
+  if(!sw){sw=document.createElement('label');sw.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';sw.innerHTML='<input type=checkbox switch>';document.body.append(sw)}sw.click()}};
+const set=d=>{if('speed'in d){v0=SM.now();t0=performance.now();speed=d.speed}if('plain'in d)plain=!!d.plain;if('mute'in d){mute=!!d.mute;if(out)out.gain.value=mute?0:.8}
+ for(const k in d)(L[k]||[]).forEach(f=>f(d[k]))};SM.set=set;
+addEventListener('message',e=>{if(e.data&&e.data.sm)set(e.data.sm)});
+setInterval(()=>{if(speed!==1||SM._s)document.getAnimations().forEach(a=>{if(a.playbackRate!==speed)a.playbackRate=speed});SM._s=speed!==1},30);
+})();
+</script>
+<script>
+const $=s=>document.querySelector(s),L=Math.log,NOW=84300;
+const RANGE=[['1일',1],['1주',5],['1달',21],['3달',63],['1년',250],['5년',1250]];
+/* ---- 지어낸 시세. 나이(거래일)를 넣으면 값이 나온다. 어느 배율에서 물어도 같은 날은 같은 값 */
+const PIN=[[0,84300],[1,83100],[5,88900],[21,79200],[63,91500],[140,70200],[250,52400],[520,61800],[830,38500],[1250,31800],[1700,36000]];
+const rnd=(o,i)=>{let x=Math.imul(i^0x9e37,374761393)+Math.imul(o+31,668265263);x=Math.imul(x^x>>>13,1274126177);return((x^x>>>16)>>>0)/2147483648-1};
+const noise=a=>{let s=0;for(let o=-8;o<8;o++){const u=a/2**o,i=Math.floor(u),f=u-i;s+=(rnd(o,i)*(1-f)+rnd(o,i+1)*f)*.0105*2**(o*.46)}return s};
+const pinN=PIN.map(p=>noise(p[0]));
+const memo=new Map(),P=a=>{let v=memo.get(a);if(v!==undefined)return v;let k=0;while(k<PIN.length-2&&a>PIN[k+1][0])k++;
+ const[a0,p0]=PIN[k],[a1,p1]=PIN[k+1],f=Math.min(1,(a-a0)/(a1-a0));
+ v=Math.exp(L(p0)*(1-f)+L(p1)*f+noise(a)-pinN[k]*(1-f)-pinN[k+1]*f);if(memo.size>4e4)memo.clear();memo.set(a,v);return v};
+/* 배율마다 위아래 끝을 미리 재어 매끈하게 */
+const S0=-.35,S1=7.35,EN=180;let lo=[],hi=[];
+for(let i=0;i<=EN;i++){const sp=Math.exp(S0+(S1-S0)*i/EN);let a=1e9,b=0;for(let k=0;k<=360;k++){const v=P(sp*k/360);a=Math.min(a,v);b=Math.max(b,v)}lo.push(L(a));hi.push(L(b))}
+const soft=(A,f)=>{const d=A.map((_,i)=>f(...A.slice(Math.max(0,i-9),i+10)));return d.map((_,i)=>{let s=0,w=0;for(let k=-9;k<=9;k++){const q=d[Math.min(EN,Math.max(0,i+k))],g=Math.exp(-k*k/30);s+=q*g;w+=g}return s/w})};
+lo=soft(lo,Math.min);hi=soft(hi,Math.max);
+const env=(A,s)=>{const u=Math.max(0,Math.min(EN-.001,(s-S0)/(S1-S0)*EN)),i=u|0;return A[i]+(A[i+1]-A[i])*(u-i)};
+/* ---- 날짜 */
+const DAY=[];{const d=new Date(2026,11,23);while(DAY.length<1750){if(d.getDay()%6)DAY.push(new Date(d));d.setDate(d.getDate()-1)}}
+const TICKS=[[],[],[],[]]; // 해, 달, 날, 시
+DAY.forEach((d,i)=>{const n=DAY[i+1];if(!n)return;const a=i+1; // 그날 장이 열린 순간의 나이
+ if(d.getFullYear()!==n.getFullYear())TICKS[0].push([a,d.getFullYear()+'년',1]);
+ if(d.getMonth()!==n.getMonth())TICKS[1].push([a,d.getMonth()+1+'월',[0,6].includes(d.getMonth())?3:d.getMonth()%3==0?2:1]);
+ if(i<150)TICKS[2].push([a,`${d.getMonth()+1}.${d.getDate()}`,d.getDay()==1?2:1]);
+ if(i<6)for(let h=1;h<=6;h++)TICKS[3].push([a-h/6.5,`${9+h}시`,h%2?1:2])});
+/* ---- 움직이는 것은 s 하나뿐: 보는 기간의 로그 */
+let s=0,v=0,goal=L(21),drag=null,hold=null,band=null,W,H,D,g,cx=$('#c').getContext('2d'),rx=$('#rc').getContext('2d'),tone=1,fade=1,shown=s,idx=2;
+const fit=()=>{W=innerWidth;H=innerHeight;D=Math.min(3,devicePixelRatio||1);for(const[c,h]of[[$('#c'),H],[$('#rc'),74]]){c.width=W*D;c.height=h*D}
+ g={t:W<760?(H<560?128:166):(H<560?150:236),b:H-128,r:W<760?26:64}};addEventListener('resize',fit);fit();
+const big=n=>Math.round(n/100)*100, won=n=>big(n).toLocaleString('ko-KR');
+const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t)),UP=[214,40,40],DN=[28,86,214],MID=[92,98,110];
+const col=(t,al=1)=>{const c=t>0?mix(MID,UP,Math.min(1,t)):mix(MID,DN,Math.min(1,-t));return`rgba(${c},${al})`};
+const X=(a,sp)=>(W-g.r)*(1-a/sp), Y=(p,l,h)=>g.b-(L(p)-l)/(h-l)*(g.b-g.t);
+function chart(s,al){const sp=Math.exp(s),l=env(lo,s),h=env(hi,s),c=cx;c.globalAlpha=al;
+ /* 날짜 눈금: 제 날짜에 붙어 함께 밀린다. 붐비면 흐려진다 */
+ c.font='500 13px Pretendard,"Apple SD Gothic Neo",system-ui';c.textAlign='left';
+ const took=[];TICKS.forEach((T,k)=>{for(let rk=3;rk>0;rk--){const R=T.filter(t=>t[2]>=rk),q=(W-g.r)/sp*([250,21*[0,1,3,6][rk],rk>1?5:1,rk>1?2/6.5:1/6.5][k]),o=Math.max(0,Math.min(1,(q-(k==0?54:50))/26));if(!o)continue;
+  for(const t of T.filter(t=>t[2]==rk)){const x=X(t[0],sp);if(x<-60)break;if(x>W-g.r-26)continue;let near=1;for(const[u,uo]of took)near=Math.min(near,Math.max(1-uo,Math.min(1,(Math.abs(u-x)-40)/14)));if(near<=0)continue;took.push([x,o]);
+   c.globalAlpha=al*o*near;c.fillStyle='#e9ebee';c.fillRect(Math.round(x),g.t-6,1,g.b-g.t+24);c.fillStyle=k==0?'#14161a':'#7b818b';c.fillText(t[1],x+6,g.b+18)}}});
+ c.globalAlpha=al;
+ /* 방금 보던 기간 */
+ if(band&&!SM.plain){const bx=X(band.sp,sp),o=band.o;if(o>.01){c.fillStyle=col(tone,.10*o);c.fillRect(Math.max(0,bx),g.t-6,W-Math.max(0,bx),g.b-g.t+6);
+  if(bx>0){c.fillStyle=col(tone,.9*o);c.fillRect(bx-.75,g.t-6,1.5,g.b-g.t+6);const w=c.measureText(band.name).width;c.font='600 13px Pretendard,"Apple SD Gothic Neo",system-ui';c.textAlign=bx>w+20?'right':'left';c.fillText(band.name,bx+(bx>w+20?-8:8),g.t+8)}}}
+ /* 그 기간이 시작한 값 */
+ const y0=Y(P(sp),l,h);c.strokeStyle='#b9bec6';c.lineWidth=1;c.setLineDash([2,5]);c.beginPath();c.moveTo(0,y0);c.lineTo(W,y0);c.stroke();c.setLineDash([]);
+ /* 선: 점 간격은 두 배씩 바뀌고, 사라질 점은 옆 점들의 가운데로 미리 눕는다 */
+ const lv=Math.log2(sp/(W/3.4)),j=Math.floor(lv),f=lv-j,q=2**j,n=Math.ceil(sp/q)+3,pts=[];
+ const val=k=>P(k*q);for(let k=0;k<=n;k++){let p=val(k);if(k&1)p=p*(1-f)+(val(k-1)+val(k+1))/2*f;pts.push([X(k*q,sp),Y(p,l,h)])}
+ c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const p of pts)c.lineTo(p[0],p[1]);
+ c.lineJoin='round';c.lineWidth=W<760?2.2:2.8;c.strokeStyle=col(tone);c.stroke();
+ c.lineTo(pts.at(-1)[0],g.b);c.lineTo(pts[0][0],g.b);const gr=c.createLinearGradient(0,g.t,0,g.b);gr.addColorStop(0,col(tone,.17));gr.addColorStop(1,col(tone,0));c.fillStyle=gr;c.fill();
+ c.fillStyle='#fff';c.beginPath();c.arc(pts[0][0],pts[0][1],8,0,7);c.fill();c.fillStyle=col(tone);c.beginPath();c.arc(pts[0][0],pts[0][1],5,0,7);c.fill();
+ if(hold!=null){const a=Math.max(0,Math.min(sp,(1-hold/(W-g.r))*sp)),x=X(a,sp),k=a/q,i=Math.min(n-1,k|0),y=pts[i][1]+(pts[i+1][1]-pts[i][1])*(k-i);
+  c.fillStyle='rgba(255,255,255,.72)';c.fillRect(x,g.t-6,W-x,g.b-g.t+6);c.fillStyle='#14161a';c.fillRect(x-.75,g.t-6,1.5,g.b-g.t+6);c.beginPath();c.arc(x,y,6,0,7);c.fill();
+  const d=DAY[Math.min(DAY.length-1,a|0)],m=Math.round((1-a%1)*390/10)*10+540,hh=a<6?` ${m/60|0}:${String(m%60).padStart(2,0)}`:'';
+  const tx=(sp>250?d.getFullYear()+'. ':'')+`${d.getMonth()+1}월 ${d.getDate()}일${hh}`;c.font='600 14px Pretendard,"Apple SD Gothic Neo",system-ui';const w=c.measureText(tx).width+20,bx=Math.max(8,Math.min(W-w-8,x-w/2));c.beginPath();c.roundRect(bx,g.t-36,w,28,7);c.fill();c.fillStyle='#fff';c.textAlign='left';c.fillText(tx,bx+10,g.t-17);read=P(a)}
+ c.globalAlpha=1}
+/* 자리마다 구르는 숫자. 도중에 바꿔도 그때 자리에서 이어 구른다 */
+let read=null;const cols=[],pct=$('#pct');function roll(txt,dt){const ch=[...txt].reverse();while(cols.length<ch.length){const b=document.createElement('b');b.innerHTML='<em></em><em></em>';pct.prepend(b);cols.push({b,p:0,v:0,a:b.children[0],c:b.children[1]})}
+ cols.forEach((o,i)=>{const t=ch[i];o.b.style.display=t===undefined?'none':'';if(t===undefined)return;if(!/\d/.test(t)){o.b.className='s';if(o.a.textContent!==t){o.a.textContent=t;o.a.style.position='static';o.c.textContent=''}o.a.style.transform='';o.p=null;return}
+  o.b.className='';o.a.style.position='';if(o.p==null)o.p=+t;let d=((+t-o.p)%10+15)%10-5;if(SM.plain||SM.calm){o.p=+t;o.v=0}else for(let k=0;k<4;k++){d=((+t-o.p)%10+15)%10-5;o.v+=(240*d-28*o.v)*dt/4;o.p+=o.v*dt/4}
+  const m=((o.p%10)+10)%10,n=Math.floor(m),f=m-n;o.a.textContent=n;o.c.textContent=(n+1)%10;o.a.style.transform=`translateY(${-f*100}%)`;o.c.style.transform=`translateY(${(1-f)*100}%)`})}
+const name=sp=>{for(const[n,d]of RANGE)if(Math.abs(L(sp/d))<.05)return n;return sp<16?Math.round(sp)+'일':sp<240?(sp/21).toFixed(1)+'달':(sp/250).toFixed(1)+'년'};
+const rpad=()=>Math.max(44,W*.05+24),rX=s=>rpad()+(W-2*rpad())*s/L(1250);
+function rail(s){const c=rx;c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,74);c.fillStyle='#c9cdd3';
+ for(const n of[1,2,3,4,5,7,10,15,21,30,42,63,90,125,180,250,375,500,750,1000,1250]){const x=rX(L(n)),d=Math.abs(x-rX(s)),k=Math.max(0,1-d/70),m=RANGE.some(r=>r[1]==n);c.globalAlpha=.55+.45*k;c.fillStyle=k>.02?`rgb(${mix([201,205,211],[20,22,26],k)})`:'#c9cdd3';c.fillRect(x-.75,16-(m?9:5)-k*3,1.5,(m?9:5)+k*3)}
+ c.globalAlpha=1;c.font='600 16px Pretendard,"Apple SD Gothic Neo",system-ui';c.textAlign='center';for(const[n,d]of RANGE){const x=rX(L(d)),q=Math.abs(x-rX(s));c.globalAlpha=Math.max(0,Math.min(1,(q-26)/16));c.fillStyle='#5b616b';c.fillText(n,x,51)}c.globalAlpha=1;
+ $('#thumb').style.transform=`translateX(${rX(s)}px) scale(${1+(drag?.06:0)})`;const t=name(Math.exp(s));if($('#thumb').textContent!==t)$('#thumb').textContent=t}
+const go=(i,slow)=>{const from=Math.exp(goal),d=RANGE[i][1];if(Math.abs(L(from/d))>.02){band={sp:from,name:'방금 본 '+name(from),o:0,t:0,keep:d>from};}idx=i;goal=L(d);if(SM.plain){shown=s;s=goal;v=0;fade=0}if(slow)v=0};
+s=0;goal=0;let slow=1;setTimeout(()=>{if(goal===0&&!drag)go(4,1)},SM.calm?0:450);
+$('#price').innerHTML=`<b></b><i>원</i>`;const pr=$('#price b');
+SM.loop((dt)=>{
+ if(!drag){const w=slow?4.6:8.6;if(SM.calm){s=goal}else for(let k=0;k<4;k++){v+=(w*w*(goal-s)-2*w*v)*dt/4;s+=v*dt/4}if(Math.abs(goal-s)<.0008&&Math.abs(v)<.002){s=goal;v=0;if(goal)slow=0}}
+ if(fade<1)fade=Math.min(1,fade+dt/.3);
+ if(band){band.t+=dt;const moving=Math.abs(goal-s)>.01||drag,want=band.t<.1||moving||band.t<(band.keep?1.9:.5)?1:0;band.o+=(want-band.o)*Math.min(1,dt*(want?12:4));if(!want&&band.o<.01)band=null}
+ const at=drag?s:goal,base=P(Math.exp(at)),now=hold!=null&&read?read:NOW,r=(now/base-1)*100,tt=Math.max(-1,Math.min(1,r/.25));tone=SM.plain?tt:tone+(tt-tone)*Math.min(1,dt*9);
+ cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);read=null;if(fade<1){const e=fade*fade*(3-2*fade);chart(shown,1-e);chart(s,e)}else chart(s,1);
+ rail(s);const px=won(hold!=null&&read?read:NOW);if(pr.textContent!==px)pr.textContent=px;
+ $('#chg').style.color=col(tt);$('#when').textContent=name(Math.exp(at))+' 전보다';roll((r<0?'−':'+')+Math.abs(r).toFixed(Math.abs(r)>=100?0:1)+'%',dt)});
+/* 자를 밀면 그 사이 기간이 다 나온다. 누르면 그 기간으로 간다 */
+const R=$('#rail'),near=x=>RANGE.reduce((b,r,i)=>Math.abs(rX(L(r[1]))-x)<Math.abs(rX(L(RANGE[b][1]))-x)?i:b,0);
+R.onpointerdown=e=>{R.setPointerCapture(e.pointerId);slow=0;const on=Math.abs(e.clientX-rX(s))<34;drag=null;R._={x:e.clientX,on,off:rX(s)-e.clientX,lx:e.clientX,lt:SM.now(),vv:0,moved:0};if(!on){go(near(e.clientX));SM.buzz(6)}};
+R.onpointermove=e=>{const q=R._;if(!q)return;if(!q.moved&&Math.abs(e.clientX-q.x)<5)return;if(!q.moved){q.moved=1;q.off=rX(s)-e.clientX;q.from=Math.exp(goal);if(!SM.plain){drag=1;band={sp:Math.exp(s),name:'방금 본 '+name(Math.exp(s)),o:band?band.o:0,t:0,keep:1}}}
+ if(SM.plain){const i=near(e.clientX);if(i!==idx)go(i);return}
+ const x=Math.max(rX(0),Math.min(rX(L(1250)),e.clientX+q.off)),n=(x-rpad())/(W-2*rpad())*L(1250),t=SM.now();q.vv=q.vv*.6+.4*(n-s)/Math.max(.004,(t-q.lt)/1000);q.lt=t;const i=near(rX(n));if(i!==idx&&Math.abs(rX(n)-rX(L(RANGE[i][1])))<10){idx=i;SM.buzz(4)}s=n};
+const up=()=>{const q=R._;R._=null;if(!q||!q.moved||SM.plain){drag=null;return}drag=null;v=SM.now()-q.lt>80?0:Math.max(-9,Math.min(9,q.vv));idx=near(rX(Math.max(0,Math.min(L(1250),s+v*.12))));goal=L(RANGE[idx][1]);if(band)band.keep=goal>L(band.sp)};
+R.onpointerup=R.onpointercancel=up;
+R.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k)go(Math.max(0,Math.min(5,idx+k)))};
+const C=$('#c');C.onpointerdown=e=>{C.setPointerCapture(e.pointerId);hold=e.clientX};C.onpointermove=e=>{if(hold!=null)hold=e.clientX};C.onpointerup=C.onpointercancel=()=>hold=null;
+</script></body></html>
