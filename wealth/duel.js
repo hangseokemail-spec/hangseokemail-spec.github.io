@@ -58,7 +58,7 @@ export function build(doc, st, nameOf = (x) => x) {
 export function follow(v, p) {
   const win = p.pct > v.me.pct + v.unsure[1], close = !win && p.pct > v.me.pct, calm = p.dd >= v.me.dd - 0.05, long = v.n >= ENOUGH;
   return { win, calm, long, ok: win && calm && long, L: [
-    [win, close ? '앞서지만, 팔았던 가격을 몰라 확실하지 않습니다' : '내 계좌보다 더 벌었나', even(p.gap) ? '거의 같음' : `${pp(p.gap)} ${p.gap > 0 ? '더' : '덜'} 벌었음`],
+    [win, close ? '앞서지만, 매도 가격을 몰라 확실하지 않습니다' : '내 계좌보다 더 벌었나', even(p.gap) ? '거의 같음' : `${pp(p.gap)} ${p.gap > 0 ? '더' : '덜'} 벌었음`],
     [calm, '떨어질 때 내 계좌보다 덜 떨어졌나', `추천 ${pc(p.dd)}, 내 계좌 ${pc(v.me.dd)}`],
     [long, `기록이 ${ENOUGH}거래일(약 석 달) 쌓였나`, `${v.n}거래일`]] };
 }
@@ -108,7 +108,7 @@ const swatch = (r) => `<i class="du-sw${r.kind === 'bench' ? ' du-dash' : ''}" s
 function table(v) {
   const M = Math.max(1, ...v.rows.map((r) => Math.abs(r.pct))), neg = Math.min(0, ...v.rows.map((r) => r.pct)), Z = neg < 0 ? (-neg / (M - neg)) * 100 : 0, U = (100 - Z) / M;
   const w = (r) => (r.pct >= 0 ? `left:${Z}%;width:${r.pct * U}%` : `left:${Z + r.pct * U}%;width:${-r.pct * U}%`);
-  return `<ul class="du-tab" ${OFF}><li class="du-hd"><span></span><span></span><span class="td-r">수익률</span><span class="td-r">내 계좌와 차이</span><span class="td-r">가장 크게 떨어진 폭</span></li>${[...v.rows].sort((a, b) => b.pct - a.pct).map((r) => `<li class="du-${r.kind}"><span class="du-nm">${swatch(r)}${esc(r.name)}</span><span class="du-bar"><i style="${w(r)};background:${col(r)}"></i></span><b class="td-r ${cls(r.pct)}">${pc(r.pct)}</b><span class="td-r">${r.kind === 'me' ? '기준' : even(r.gap) ? '거의 같음' : `${r.gap > 0 ? '+' : '−'}${pp(r.gap)}`}</span><span class="td-r">${pc(r.dd)}</span></li>`).join('')}</ul>`;
+  return `<ul class="du-tab" ${OFF}><li class="du-hd"><span></span><span></span><span class="td-r">수익률</span><span class="td-r">내 계좌와 차이</span><span class="td-r">최대 낙폭</span></li>${[...v.rows].sort((a, b) => b.pct - a.pct).map((r) => `<li class="du-${r.kind}"><span class="du-nm">${swatch(r)}${esc(r.name)}</span><span class="du-bar"><i style="${w(r)};background:${col(r)}"></i></span><b class="td-r ${cls(r.pct)}">${pc(r.pct)}</b><span class="td-r">${r.kind === 'me' ? '기준' : even(r.gap) ? '거의 같음' : `${r.gap > 0 ? '+' : '−'}${pp(r.gap)}`}</span><span class="td-r">${pc(r.dd)}</span></li>`).join('')}</ul>`;
 }
 function whyHtml(v, p, nameK) {
   const top = (r) => { const L = Object.entries(r.by).filter(([k]) => k !== '비용').sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])); return [...L.slice(0, 5).map(([k, x]) => [nameK(k), x]), ['나머지 종목과 비용', r.pct - L.slice(0, 5).reduce((s, [, x]) => s + x, 0)]]; };
@@ -116,16 +116,16 @@ function whyHtml(v, p, nameK) {
   const box = (t, r, L) => `<div><h3 ${OFF}>${swatch(r)}${esc(t)} <span class="${cls(r.pct)}">${pc(r.pct)}</span></h3><ul class="du-why" ${OFF}>${L.map(([k, x]) => `<li><span>${esc(k)}</span><span class="du-bar"><i style="left:0;width:${(Math.abs(x) / M) * 100}%;background:${x >= 0 ? 'var(--up)' : 'var(--dn)'}"></i></span><b class="td-r ${cls(x)}">${pc(x)}</b></li>`).join('')}</ul></div>`;
   return `<div class="du-two du-same">${box(v.me.name, v.me, A)}${box(`추천 ${p.name}`, p, B)}</div>`;
 }
-/* 바뀐 추천 — 정해지는 순간 새 구성과 이유를 보이고, 수익률은 다음 미국장 종가부터 셈(거울 perf.duel.next) */
+/* 바뀐 추천 — 정해지는 순간 새 구성과 이유를 보이고, 수익률은 다음 미국 증시 종가부터 셈(거울 perf.duel.next) */
 const when = (s) => { const [, m, d, h, i] = /-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s) || []; return m ? `${+m}월 ${+d}일 ${h}:${i}` : ''; };
 export const waiting = (doc, c) => c.day > arr(doc.days).at(-1);
 export function changeHtml(doc, c, nameK, now = Date.now()) {
   const wait = waiting(doc, c), done = Date.parse(c.close) <= now, was = Object.fromEntries(arr(c.moves).map((m) => [m.t, m]));
   const rows = [...Object.entries(c.now || {}).map(([t, b]) => ({ t, a: was[t] ? was[t].a : b, b })), ...arr(c.moves).filter((m) => !m.b).map((m) => ({ t: m.t, a: m.a, b: 0 }))];
   const M = Math.max(1, ...rows.flatMap((r) => [r.a, r.b])), n = (x) => `${+(+x).toFixed(1)}%`;
-  const line = !wait ? `${when(c.close)} 미국장 종가에 갈아탄 것으로 보고, 그 뒤부터 새 구성으로 수익률을 계산합니다.`
-    : done ? `${when(c.close)} 미국장 종가가 나와 새 구성의 수익률을 계산하고 있습니다.`
-      : `수익률은 ${when(c.close)}에 나오는 미국장 종가부터 새 구성으로 계산합니다. 그때까지는 바꾸기 전 구성을 적용합니다.`;
+  const line = !wait ? `${when(c.close)} 미국 증시 종가에 교체한 것으로 보고, 그 뒤부터 새 구성으로 수익률을 계산합니다.`
+    : done ? `${when(c.close)} 미국 증시 종가가 나와 새 구성의 수익률을 계산하고 있습니다.`
+      : `수익률은 ${when(c.close)}에 나오는 미국 증시 종가부터 새 구성으로 계산합니다. 그때까지는 바꾸기 전 구성을 적용합니다.`;
   return `<div class="td-box du-full du-new${wait ? ' du-wait' : ''}"><h2>추천 ${esc(josa(c.port, '이', '가'))} 바뀌었습니다</h2><p class="td-cap" ${OFF}>${when(c.at)}에 정했습니다. ${line}</p>
     <div class="du-two du-chg"><div><ul class="du-mv" ${OFF}><li class="du-hd"><span></span><span>바꾸기 전</span><span>바꾼 뒤</span></li>${rows.map((r) => `<li${r.a === r.b ? '' : ' class="du-ch"'}><span>${esc(nameK(r.t)).replace(' (', ' <span class="du-tk">(').replace(/\)$/, ')</span>')}</span>${[[r.a, 0], [r.b, 1]].map(([x, af]) => `<span class="du-v${af ? ' du-af' : ''}"><span class="du-bar"><i style="left:0;width:${(x / M) * 100}%${af ? `;background:${COL[c.id]}` : ''}"></i></span><b class="td-r">${x ? n(x) : '없음'}</b></span>`).join('')}</li>`).join('')}</ul><p class="td-cap" ${OFF}>숫자는 추천 포트 안에서 차지하는 비중입니다. 바뀐 종목은 진하게 표시했습니다.</p></div>
     <div><h3>바꾼 이유</h3>${c.why ? `<p>${esc(c.why)}</p>` : '<p>이유를 정리하고 있습니다.</p>'}${c.check ? `<p class="du-warn">${esc(c.check)}</p>` : ''}</div></div></div>`;
@@ -146,16 +146,16 @@ export function duelHtml(doc, st, ctx) {
       <div class="du-g2 du-accs td-grow" ${OFF}>${ctx.accounts.map((a) => `<button type="button" data-da="${esc(a.id)}" ${press(st.accs.includes(a.id))}${known.includes(a.id) ? '' : ' disabled'}><span class="du-ck" aria-hidden="true"></span>${esc(a.name)}</button>`).join('')}</div>
       <div class="du-seg" role="group" aria-label="보는 방법" ${OFF}><button type="button" data-ds="0" ${press(!st.split)}>모아서 보기</button><button type="button" data-ds="1" ${press(st.split)}>계좌마다 보기</button></div></div></div>
     <div class="td-box du-main td-flex"><div class="du-top"><h1 ${OFF}>${esc(h)}</h1><div class="du-seg" role="group" aria-label="기간" ${OFF}>${PERIODS.map(([k, n]) => `<button type="button" data-dt="${k}" ${press(st.per === k)}${isReady(doc, k) ? '' : ' disabled'}>${n}</button>`).join('')}</div></div>
-      ${sub ? `<p>${esc(sub)}</p>` : ''}${v ? `<p class="td-cap" ${OFF}>${md(v.days[0])} ~ ${md(v.days.at(-1))} 종가 · 원화 기준${v.ports.some((p) => p.chg.some((d) => v.days.indexOf(d) > 0)) ? ' · ○ 추천 구성이 바뀐 날' : ''}${v.unsure[1] - v.unsure[0] > 0.05 ? ' · 옅은 띠는 팔았던 가격을 몰라 생기는 오차' : ''}${isReady(doc, '3m') ? '' : '<br>1달과 3달은 기록이 그만큼 쌓이면 열립니다.'}${late.length ? `<br>${esc(late.map((a) => ctx.nameOf(a.id)).join('·'))} 계좌의 시세가 덜 와서 ${md(v.days.at(-1))}까지만 비교했습니다.` : ''}</p><div class="du-chart td-grow" ${OFF}></div>` : ''}</div>
+      ${sub ? `<p>${esc(sub)}</p>` : ''}${v ? `<p class="td-cap" ${OFF}>${md(v.days[0])} ~ ${md(v.days.at(-1))} 종가 · 원화 기준${v.ports.some((p) => p.chg.some((d) => v.days.indexOf(d) > 0)) ? ' · ○ 추천 구성이 바뀐 날' : ''}${v.unsure[1] - v.unsure[0] > 0.05 ? ' · 옅은 띠는 매도 가격이 확인되지 않아 생기는 오차 범위' : ''}${isReady(doc, '3m') ? '' : '<br>1달과 3달은 기록이 그만큼 쌓이면 열립니다.'}${late.length ? `<br>${esc(late.map((a) => ctx.nameOf(a.id)).join('·'))} 계좌의 시세가 덜 와서 ${md(v.days.at(-1))}까지만 비교했습니다.` : ''}</p><div class="du-chart td-grow" ${OFF}></div>` : ''}</div>
     ${v ? `<div class="td-box du-full"><h2>누가 더 벌고, 덜 떨어졌나</h2>${table(v)}</div>` : ''}${old.map((c) => changeHtml(doc, c, ctx.nameK)).join('')}
     ${f ? `<div class="du-pair"><div class="td-box du-f"><h2>추천을 따를 만한가</h2>${v.ports.length > 1 ? `<div class="du-chips" ${OFF}>${v.ports.map((p) => `<button type="button" data-df="${p.id}" ${press(p.id === foc.id)}>${esc(p.name)}</button>`).join('')}</div>` : ''}
       <p class="du-verd${f.ok ? '' : ' du-no'}" ${OFF}>${f.ok ? `추천 ${esc(josa(foc.name, '은', '는'))} 따라 볼 근거가 갖춰졌습니다.` : `추천 ${esc(josa(foc.name, '은', '는'))} 아직 따를 근거가 부족합니다.`}</p>
-      <ul class="du-chk" ${OFF}>${f.L.map(([ok, t, x]) => `<li><span class="du-m${ok ? ' du-y' : ''}" role="img" aria-label="${ok ? '맞음' : '아직'}">${ok ? '●' : '○'}</span><span>${esc(t)}</span><b>${esc(x)}</b></li>`).join('')}</ul>
+      <ul class="du-chk" ${OFF}>${f.L.map(([ok, t, x]) => `<li><span class="du-m${ok ? ' du-y' : ''}" role="img" aria-label="${ok ? '맞음' : '아직'}">${ok ? '✓' : '✕'}</span><span>${esc(t)}</span><b>${esc(x)}</b></li>`).join('')}</ul>
       <div class="du-prog" role="img" aria-label="${v0.n}거래일, 필요한 ${ENOUGH}거래일"><i style="width:${Math.min(100, (v0.n / ENOUGH) * 100).toFixed(1)}%"></i></div>
       <p>셋이 모두 맞을 때 따라 볼 만합니다. 더 벌었어도 그만큼 크게 떨어졌거나 기록이 짧으면, 다음에도 그럴 것이라고 믿기 어렵기 때문입니다.</p></div>
-    <div class="td-box du-w"><h2>무엇이 차이를 만들었나</h2>${whyHtml(v, foc, ctx.nameK)}<p class="td-cap" ${OFF}>종목마다 전체 수익률에 기여한 정도입니다. 모두 더하면 위의 수익률이 됩니다.</p></div></div>` : ''}
-    <div class="td-box du-full"><h2>같은 조건으로 비교했습니다</h2><ul class="du-how"><li><b>입금과 출금</b><span>넣거나 뺀 돈, 계좌끼리 옮긴 돈은 수익에 넣지 않았습니다.</span></li><li><b>추천의 시작</b><span>추천이 나온 뒤 처음 마감한 미국장의 종가에 산 것으로 봅니다. 구성이 바뀌면 새 구성은 바뀐 날부터만 적용합니다.</span></li><li><b>비용</b><span>사고팔 때마다 금액의 ${(doc.cost * 100).toFixed(1)}%를 양쪽 모두에서 뺐습니다. 세금과 남은 현금은 계산하지 않았습니다.</span></li></ul>
-      ${ask.length ? `<details><summary>팔았던 가격을 알려 주시면 더 정확해집니다 (${ask.length}건)</summary><p>증권사 앱의 거래 내역에서 아래 매매가 보이도록 캡처해 대화창에 올려 주세요.</p><ul class="du-ask" ${OFF}>${ask.map((x) => `<li><b>${esc(ctx.nameOf(x.account))}</b><span>${esc(ctx.nameK(x.ticker))} ${x.qty}주 ${x.side === 'sell' ? '매도' : '매수'}</span><span>${x.from === x.to ? md(x.to) : `${md(x.from)} ~ ${md(x.to)}`}</span></li>`).join('')}</ul></details>` : ''}</div>
+    <div class="td-box du-w"><h2>무엇이 차이를 만들었나</h2>${whyHtml(v, foc, ctx.nameK)}<p class="td-cap" ${OFF}>종목마다 전체 수익률에 기여한 정도입니다. 모두 더하면 위의 수익률이 되고, 반올림 때문에 0.1%포인트쯤 다를 수 있습니다.</p></div></div>` : ''}
+    <div class="td-box du-full"><h2>같은 조건으로 비교했습니다</h2><ul class="du-how"><li><b>입금과 출금</b><span>넣거나 뺀 돈, 계좌끼리 옮긴 돈은 수익에 넣지 않았습니다.</span></li><li><b>추천의 시작</b><span>추천이 나온 뒤 처음 마감한 미국 증시 종가에 산 것으로 봅니다. 구성이 바뀌면 새 구성은 바뀐 날부터만 적용합니다.</span></li><li><b>비용</b><span>사고팔 때마다 금액의 ${(doc.cost * 100).toFixed(1)}%를 양쪽 모두에서 뺐습니다. 세금과 남은 현금은 계산하지 않았습니다.</span></li></ul>
+      ${ask.length ? `<details><summary>매도 가격을 알려 주시면 더 정확해집니다 (${ask.length}건)</summary><p>증권사 앱의 거래 내역에서 아래 매매가 보이도록 캡처해 대화창에 올려 주세요.</p><ul class="du-ask" ${OFF}>${ask.map((x) => `<li><b>${esc(ctx.nameOf(x.account))}</b><span>${esc(ctx.nameK(x.ticker))} ${x.qty}주 ${x.side === 'sell' ? '매도' : '매수'}</span><span>${x.from === x.to ? md(x.to) : `${md(x.from)} ~ ${md(x.to)}`}</span></li>`).join('')}</ul></details>` : ''}</div>
   </div></div>`;
 }
 

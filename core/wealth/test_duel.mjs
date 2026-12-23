@@ -38,7 +38,7 @@ ok(D.restore(doc, { accs: ['zz'], ports: [], per: '3m' }).accs.length === 2 && D
 const ch = { port: '공격', id: 'atk', at: '2026-01-05T14:28+09:00', close: '2026-01-06T06:00+09:00', day: '2026-01-06', moves: [{ t: 'A', a: 22, b: 16 }, { t: 'B', a: 5, b: 0 }], now: { A: 16, C: 84 }, why: '이유 글', check: '검증 중' };
 const nc = (at) => D.changeHtml(doc, ch, (k) => k, Date.parse(at));
 ok(/이유 글/.test(nc('2026-01-05T15:00+09:00')) && /바꾸기 전.*바꾼 뒤.*22%<.*16%</s.test(nc('2026-01-05T15:00+09:00')) && /5%<.*없음/s.test(nc('2026-01-05T15:00+09:00')) && /검증 중/.test(nc('2026-01-05T15:00+09:00')), '바뀐 추천의 전후 비중과 이유');
-ok(/1월 6일 06:00에 나오는 미국장 종가부터/.test(nc('2026-01-05T15:00+09:00')) && /계산하고 있습니다/.test(nc('2026-01-06T06:10+09:00')), '수익률을 세기 시작하는 종가를 알림');
+ok(/1월 6일 06:00에 나오는 미국 증시 종가부터/.test(nc('2026-01-05T15:00+09:00')) && /계산하고 있습니다/.test(nc('2026-01-06T06:10+09:00')), '수익률을 세기 시작하는 종가를 알림');
 ok(!D.waiting({ days: ['2026-01-06'] }, ch) && D.waiting(doc, ch), '그 종가가 계산에 들어가면 기다림이 끝남');
 const cx = { nameOf: (x) => x, nameK: (k) => k, groups: [], accounts: [] }, hw = D.duelHtml({ ...doc, next: [ch] }, st({}), cx);
 ok(hw.indexOf('du-wait') > 0 && hw.indexOf('du-wait') < hw.indexOf('du-side'), '기다리는 변경은 맨 위에');

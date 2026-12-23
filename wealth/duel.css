@@ -92,7 +92,7 @@
   .du .du-tab li>span:nth-child(5){text-align:right}
   .du .du-tab .du-me>span:nth-child(4){visibility:hidden}
   .du .du-tab li:not(.du-hd)>span:nth-child(4)::before{content:"내 계좌와 차이 "}
-  .du .du-tab li:not(.du-hd)>span:nth-child(5)::before{content:"최대 하락 "}
+  .du .du-tab li:not(.du-hd)>span:nth-child(5)::before{content:"최대 낙폭 "}
   .du .du-tab li:not(.du-hd){grid-template-columns:repeat(2,minmax(0,1fr))}
   .du .du-tab li>span:nth-child(4),.du .du-tab li>span:nth-child(5){white-space:nowrap}
   .du .du-how span,.du .du-ask{word-break:keep-all}
