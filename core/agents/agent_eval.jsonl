@@ -74,3 +74,18 @@
 {"at": "2026-12-22T18:47+09:00", "id": "cards-20261221-1d", "who": "dot", "minutes": null, "verdict": "늦음", "note": "리서치 카드 일감 결과 없음 — 재촉함"}
 {"at": "2026-12-22T18:47+09:00", "id": "cards-20261222-1d", "who": "dot", "minutes": null, "verdict": "늦음", "note": "리서치 카드 일감 결과 없음 — 재촉함"}
 {"at": "2026-12-23T08:44+09:00", "id": "grok-x-20261223", "who": "grok", "minutes": null, "verdict": "안 옴", "note": "[그록X] 20261223 없음 — 06:40까지 없음 · 넘김 grok→gpt(grok-x-20261223-gpt)"}
+{"at": "2026-12-23T14:41+09:00", "id": "m-20261221-nova-경제연재평", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
+{"at": "2026-12-23T14:41+09:00", "id": "m-20261221-nova-새코너", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
+{"at": "2026-12-23T14:41+09:00", "id": "m-grok-x-20261222", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
+{"at": "2026-12-23T17:03+09:00", "id": "m-20261221-nova-새코너", "who": "gemini", "minutes": 142, "verdict": null, "note": "뮤즈 보류 대신(공개 길) — 결과 core/agents/tasks/out/m-20261221-nova-새코너-sub.gemini.md"}
+{"at": "2026-12-23T17:03+09:00", "id": "m-grok-x-20261222", "who": "gemini", "minutes": 142, "verdict": null, "note": "뮤즈 보류 대신(공개 길) — 결과 core/agents/tasks/out/m-grok-x-20261222-sub.gemini.md"}
+{"at": "2026-12-23T17:03+09:00", "id": "m-20261221-nova-경제연재평", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-23T17:34+09:00", "id": "m-20261221-nova-경제연재평", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
+{"at": "2026-12-23T17:40+09:00", "id": "hk-hk_20261222_2221", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 21건, 그날 69건"}
+{"at": "2026-12-23T17:49+09:00", "id": "hk-hk_20261223_1744", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 22건, 그날 22건"}
+{"at": "2026-12-23T18:47+09:00", "id": "cards-20261223-1p", "who": "pickle", "minutes": 4, "verdict": "채택", "note": "리서치 카드 4장, 숫자 대조 2/2 통과. 고칠 것: 본문에 투자의견이 있는데 '의견 없음'이라 적음, 숫자의 대상(인프라 전체인지 에너지만인지)을 좁혀 적음"}
+{"at": "2026-12-23T18:47+09:00", "id": "cards-20261223-1m", "who": "muse", "minutes": 2, "verdict": "채택", "note": "리서치 카드 4장, 숫자 대조 2/2 통과"}
+{"at": "2026-12-23T18:47+09:00", "id": "cards-20261223-1d", "who": "dot", "minutes": null, "verdict": "늦음", "note": "리서치 카드 일감 결과 없음 — 재촉함"}
+{"at": "2026-12-24T08:27+09:00", "id": "m-20261222-etf-첫화면", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
+{"at": "2026-12-24T08:27+09:00", "id": "m-20261222-가판대-탭디자인", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
+{"at": "2026-12-24T08:29+09:00", "id": "grok-x-20261224", "who": "grok", "minutes": null, "verdict": "안 옴", "note": "[그록X] 20261224 없음 — 06:40까지 없음 · 넘김 grok→gpt(grok-x-20261224-gpt)"}

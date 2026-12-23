@@ -95,10 +95,14 @@ def main():
             now = time.time()
             g = get('http://127.0.0.1:8795/quote?t=' + ','.join(US + [k + '.KS' for k in KR]))['q']
             r['gate'] = summ([now - v[2] for k, v in g.items() if not k.endswith('.KS')])
+            r['gate_kr'] = {k: round(now - v[2]) for k, v in g.items() if k.endswith('.KS')}     # 화면이 받는 국내 값이 몇 초 전 체결인가
             r['gate_sec'] = round(time.time() - now, 2)
         except Exception as e:  # noqa
             g = {}
             r['gate_err'] = f'{type(e).__name__} {e}'[:160]
+        w = jload(os.path.join(live, 'sweep.json')) or {}
+        r['sweep'] = {'file_age': round(time.time() - w['at'], 1) if w.get('at') else None, 'st': w.get('st'),
+                      **{m: summ([time.time() - v[1] for k, v in (w.get('q') or {}).items() if k.endswith(('.KS', '.KQ')) == (m == 'kr')]) for m in ('us', 'kr')}}
         r['one'] = {}
         for s in US:
             w = (q.get('q') or {}).get(s) or (q.get('q') or {}).get(s.replace('-', '.')) or {}
@@ -111,6 +115,24 @@ def main():
         doc['kr'] = t.get('/api/v1/prices', {'symbols': ','.join(KR)})
     except Exception as e:  # noqa
         doc['kr'] = f'{type(e).__name__} {e}'[:160]
+    try:                                   # 한투 예비 길이 되는지와 야후 국내 지연(12/23)
+        sys.path.append(os.path.join(HERE, '..', 'kis'))
+        from kis import Kis
+        from sweep import kis_rows
+        prm = {}
+        for i, c in enumerate(KR, 1):
+            prm[f'FID_COND_MRKT_DIV_CODE_{i}'], prm[f'FID_INPUT_ISCD_{i}'] = 'J', c
+        b = time.time()
+        rows = Kis(os.path.join(ROOT, 'state', 'kis')).get('FHKST11300006', prm).get('output')
+        doc['kis_kr'] = {'sec': round(time.time() - b, 2), 'q': kis_rows(rows, {c: c for c in KR}, time.time()), 'keys': sorted((rows or [{}])[0])}
+    except BaseException as e:  # noqa
+        doc['kis_kr'] = f'{type(e).__name__} {e}'[:160]
+    try:
+        now = time.time()
+        d = get('https://query1.finance.yahoo.com/v8/finance/spark?range=1d&interval=1m&symbols=' + ','.join(k + '.KS' for k in KR))
+        doc['yahoo_kr_late_sec'] = {k: round(now - v['timestamp'][-1]) for k, v in d.items() if v.get('timestamp')}
+    except Exception as e:  # noqa
+        doc['yahoo_kr_late_sec'] = f'{type(e).__name__} {e}'[:160]
     json.dump(doc, open(A.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(json.dumps(doc, ensure_ascii=False)[:1500])
 

@@ -389,7 +389,8 @@
    "c3-merge-pop",
    "c3-goose-strings",
    "c1-scatter-props",
-   "d4-back-to-page"
+   "d4-back-to-page",
+   "c5-warm-pocket"
   ],
   "never": "타일에 색을 넣거나 재질을 섞지 않는다. 한 물건으로 보이던 것이 깨진다"
  },
@@ -405,7 +406,12 @@
    "c4-mouth-lanes",
    "c3-kind-jump",
    "c2-iso-faces",
-   "c4-gaze-lesson"
+   "c4-gaze-lesson",
+   "c7-dye-before-drop",
+   "c7-grab-flips-world",
+   "c7-eyes-to-friends",
+   "c6-body-first",
+   "c5-step-in"
   ],
   "never": "끄는 동안 따라오는 움직임에 시간을 넣지 않는다. 손보다 늦으면 고장처럼 느낀다"
  },
@@ -544,7 +550,8 @@
   "also": [
    "c1-back-to-goal",
    "b5-grow-one-map",
-   "a3-profit-bridge"
+   "a3-profit-bridge",
+   "c5-step-in"
   ],
   "never": "놀기 전에 설명 창 여러 장. 오목은 돌을 놓기까지 다섯 번 눌러야 했다(omok-p3-b)"
  },
@@ -557,7 +564,8 @@
    "d4-hunt-ledger",
    "d4-gaze-cover",
    "a4-cover-the-title",
-   "a1-relief-tiles"
+   "a1-relief-tiles",
+   "c6-three-color-name"
   ],
   "never": "윤곽이 같은 몸을 색만 바꿔 다른 인물로 내기. 61px로 줄이면 가려지지 않는다"
  },
@@ -566,35 +574,50 @@
   "also": [
    "c2-iso-faces",
    "c3-kind-jump",
-   "c2-white-mask"
+   "c2-white-mask",
+   "c5-warm-pocket",
+   "c5-step-in",
+   "c5-dry-to-green",
+   "c6-foot-mark",
+   "c7-eyes-to-friends"
   ],
-  "never": "주인공 바로 뒤에 명도 차 30 아래인 층. 시안에서 L26 층 앞의 L13 아이가 묻혔다"
+  "never": "주인공 바로 뒤에 명도 차가 30 아래이면서 색상까지 비슷한 층을 두지 않는다. 명도로 못 띄우면 반대 색상, 굵은 윤곽, 발밑 표시 가운데 둘로 띄운다"
  },
  "play×compare": {
   "first": "c3-door-flip",
   "also": [
    "c2-gray-lens",
-   "c4-mouth-lanes"
+   "c4-mouth-lanes",
+   "c6-three-color-name",
+   "c7-grab-flips-world"
   ],
   "never": "빨강과 초록을 같은 명도로 두고 색만으로 맞고 틀림을 알리기. 흑백으로 바꾸면 둘 다 #9c9c9c였다"
  },
  "play×rank": {
-  "first": "c3-merge-pop",
-  "also": [],
-  "never": "희귀도와 뽑기 확률로 단계를 나누기. 아이들이 하는 게임이다"
+  "first": "c8-lantern-rank",
+  "also": [
+   "c3-merge-pop"
+  ],
+  "never": "놀이 중에 순위표를 그림 위에 펴 두지 않는다. 희귀도와 뽑기 확률로 단계를 나누지 않는다"
  },
  "play×relation": {
   "first": "c4-gaze-lesson",
   "also": [
    "a5-ghost-paths",
-   "a5-moon-words"
+   "a5-moon-words",
+   "c6-foot-mark",
+   "c6-body-first"
   ],
   "never": "실제 대국에서 켜 두기. 돌이 답을 알려 주는 꼴이 된다"
  },
  "play×part": {
-  "first": "c4-tile-loader",
-  "also": [],
-  "never": "1초 안에 열리는 화면을 일부러 늦추기"
+  "first": "c8-see-through-can",
+  "also": [
+   "c4-tile-loader",
+   "c5-dry-to-green",
+   "c7-dye-before-drop"
+  ],
+  "never": "남은 양을 화면 구석의 막대와 숫자로만 알리지 않는다. 눈이 손에 든 것과 구석을 오간다"
  },
  "explore×list": {
   "first": "c1-scatter-props",
@@ -738,7 +761,7 @@
   "also": [],
   "never": "갈래가 셋 이하면 차례를 되풀이하지 않는다"
  },
- "_비움": {
+ "_발표에는_없음": {
   "glance×relation": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
   "glance×place": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
   "glance×range": "발표 자료는 매일 몇 초 훑는 물건이 아니다. 그 일은 앱 화면(A팀)의 칸이다",
@@ -890,7 +913,8 @@
   "first": "a4-syllable-spine",
   "also": [
    "a4-solid-hangul",
-   "b8-names-in-place"
+   "b8-names-in-place",
+   "c5-step-in"
   ],
   "never": "지도에 정류장 이름을 다 적지 않는다. 길 하나와 끝 두 곳이면 된다(2회차 버스-stage). PPT에서는: 청중이 모르는 땅은 이름만으로 보이지 않는다"
  },
@@ -904,7 +928,8 @@
  "play×trend": {
   "first": "a5-daylight-ruler",
   "also": [
-   "a8-year-record"
+   "a8-year-record",
+   "c8-ink-peaks"
   ],
   "never": "넘길 때마다 같은 모양이 나오게 하지 않는다. 폭이 달라져야 다음 장이 궁금하다. 앱에서는: 되풀이되지 않는 값을 둥글게 말지 않는다"
  },
@@ -954,7 +979,8 @@
  "glance×relation": {
   "first": "a7-tug-band",
   "also": [
-   "d7-two-fans"
+   "d7-two-fans",
+   "c6-foot-mark"
   ],
   "never": "두 힘을 도넛으로 나누지 않는다. 언제 뒤집혔는지가 사라진다"
  }

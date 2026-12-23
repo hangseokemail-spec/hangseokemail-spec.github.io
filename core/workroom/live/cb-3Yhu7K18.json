@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-23T11:26:57+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 디자인 연구 E·F팀 3회차 끝: 규칙 판정, 카드 147장 통과, 새 스킬이 덜 짚임",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "3Yhu7K18",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-6"
+}

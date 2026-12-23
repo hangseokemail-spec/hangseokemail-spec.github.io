@@ -1,0 +1,224 @@
+{
+ "rank": 5,
+ "title": "미·중 무역 휴전 6개월 연장…트럼프, 칩 수출통제법 서명은 미정",
+ "axis": [
+  "semi",
+  "ai"
+ ],
+ "off_axis": false,
+ "thr": "export-control",
+ "sector": "정책",
+ "lead": "ASML",
+ "follow": true,
+ "card": "cl:2026-12-24:trump-chip-bill-trade-war",
+ "cards": [
+  "cl:2026-12-24:trump-chip-bill-trade-war",
+  "cl:2026-12-24:china-rare-earth-ban-weighed",
+  "cl:2026-12-24:chip-bill-four-paths",
+  "cl:2026-12-24:gallium-fine-shinetsu",
+  "cl:2026-12-24:rare-earth-stocks-surge",
+  "cl:2026-12-24:match-asml-10pct-rbc",
+  "cl:2026-12-24:iran-drone-jetson",
+  "cl:2026-12-24:server-makers-diversion-probe",
+  "cl:2026-12-24:fringe-trump-sell-older-chips"
+ ],
+ "fact": [
+  "미국이 1/10 끝날 예정이던 중국과의 무역 휴전을 2027년 7월 10일까지 6개월 연장한다고 발표했다. 베선트 재무장관과 그리어 무역대표가 12/23 뉴욕 증시 마감 10분 전에 공동 성명을 냈다. 미국은 낮춘 관세를, 중국은 가장 강력한 희토류 수출 규제의 유예를 이어 간다. 유예 대상의 세부 범위는 공개되지 않았다. 중국 상무부는 12/17 휴전을 연장하겠다고 밝혔지만 기간은 말하지 않았고, 7월 10일이라는 시한을 확인했다는 보도는 아직 없다.",
+  "칩 수출통제법은 그대로 남아 있다. 상원이 만장일치로, 하원이 12/21 ⟦card:cl:2026-12-24:trump-chip-bill-trade-war#1⟧로 통과시킨 법이지만 트럼프 대통령은 서명할지 확답하지 않았다. 월스트리트저널에는 이 법이 대규모 무역전쟁을 부를 수 있다고 말했다. 로이터는 휴전 연장 발표에 앞서 중국이 이 법에 맞서 희토류 전면 수출 금지까지 검토한다고 소식통을 인용해 보도했다. 중국은 자석용 희토류 정제의 ⟦card:cl:2026-12-24:china-rare-earth-ban-weighed#1⟧를 차지한다.",
+  "중국 상무부는 12/23 갈륨을 허가 없이 수출했다며 일본 신에쓰화학의 창팅 법인에 벌금 ⟦card:cl:2026-12-24:gallium-fine-shinetsu#1⟧을 물렸다. 2020년 수출통제법을 시행한 뒤 공개된 처벌 가운데 가장 크다. 다른 일본계 희토류 회사도 약 ⟦card:cl:2026-12-24:gallium-fine-shinetsu#2⟧을 부과받았다.",
+  "12/23 미국 증시에서는 대통령의 유보적인 태도와 스페이스X의 대규모 칩 구매 보도에 힘입어 엔비디아가 반등했고(⟦px:NVDA|d1|pct1⟧) ASML도 올랐다(⟦px:ASML|d1|pct1⟧). 희토류주 MP머티리얼즈는 전날 급등한 데(⟦card:cl:2026-12-24:rare-earth-stocks-surge#1⟧) 이어 장중에도 크게 올랐지만, 마감 직전 휴전 연장이 발표되자 상승분을 모두 내주고 전날보다 낮게 마감했다."
+ ],
+ "numrow": [
+  {
+   "label": "신에쓰화학 중국 법인 벌금(12/23)",
+   "tok": "⟦card:cl:2026-12-24:gallium-fine-shinetsu#1⟧"
+  },
+  {
+   "label": "자석용 희토류 정제 중국 비중(2024년)",
+   "tok": "⟦card:cl:2026-12-24:china-rare-earth-ban-weighed#1⟧"
+  },
+  {
+   "label": "규제 최악 때 ASML 영향 매출(RBC, 약)",
+   "tok": "⟦card:cl:2026-12-24:match-asml-10pct-rbc#1⟧"
+  },
+  {
+   "label": "엔비디아(12/23)",
+   "tok": "⟦px:NVDA|d1|pct1⟧"
+  }
+ ],
+ "meaning": "미국 정부 발표대로라면 1월에 겹칠 뻔한 두 고비 가운데 하나는 반년 뒤로 밀렸다. 중국이 유예한 규제는 중국산 희토류가 제품 가치의 ⟦card:cl:2026-12-24:china-rare-earth-ban-weighed#3⟧만 넘어도 외국산 제품까지 허가 대상으로 삼는 내용을 담고 있다. 이 규제가 예정대로 1/10 되살아났다면 장비사와 자동차 회사의 부품 조달부터 막힐 수 있었다. 양국이 관세와 희토류를 맞바꾼 합의를 이어 가려는 것은 칩 법안을 둘러싼 갈등에도 협상이 이어지고 있다는 증거다. 다만 공동 성명에는 칩 법안에 대한 언급이 없었다고 외신은 전했다. 휴전이 7월까지 유지될지는 이 법이 발효되느냐에 크게 달려 있다. 발효되면 중국이 희토류 규제를 다시 꺼내거나 따로 보복에 나설 명분이 생긴다. 휴전을 막 연장한 대통령으로서는 서명을 미루거나 거부할 이유가 하나 더 늘었다.\n\n그렇다고 법안이 저절로 사라지는 것은 아니다. 대통령은 법안을 받은 다음 날부터 일요일을 빼고 열흘 안에 결정해야 하고, 의회 회기는 미국 동부시간 1/3 정오에 끝난다. 날짜를 세어 보면 12/22까지 법안이 백악관에 갔을 경우 열흘이 회기 안에 끝나, 서명하지 않아도 법이 된다. 12/23 이후에 갔다면 기한이 회기 종료를 넘겨, 서명하지 않을 경우 폐기된다. 어제 판을 낼 때까지 송부일은 공식 기록에 없었다. 어제 이 브리프가 1/3 정오까지 서명이 없으면 법안이 폐기된다고 본 대목은 바로잡는다. 남은 기한 안이라면 회기가 끝난 뒤에도 서명할 수 있다. 대통령이 거부해도 의회가 3분의 2 찬성으로 뒤집을 수 있지만, 회기 종료 전에 상·하원이 다시 표결해야 한다. 반대표가 없었다는 사실만으로 발효를 장담하기는 어렵다.\n\n휴전이 이어져도 수출통제 집행까지 느슨해지는 것은 아니다. 중국은 휴전 연장이 발표된 날 갈륨 규제를 어긴 외국계 회사에 수출통제법 시행 뒤 가장 큰 벌금을 물렸다. 미국도 델·기가바이트·에이수스가 판 AI 서버의 최종 도착지를 추적하고 있으며, 기가바이트가 동남아 출하를 멈췄다고 대만 언론은 전했다. 새 규제를 만들지 않아도 이미 있는 규제를 어긴 기업의 부담은 커진다. 휴전으로 가장 안도할 곳은 희토류 조달과 중국 판매가 함께 걸린 장비사다. RBC는 미국 규제가 최악의 경우로 가더라도 영향을 받는 매출이 ASML 전체의 약 ⟦card:cl:2026-12-24:match-asml-10pct-rbc#1⟧라고 추정했다. 엔비디아가 얻을 이익은 제한적이다. 트럼프 대통령도 블랙웰 이후 최첨단 칩은 막자는 입장이라, 법이 무산돼도 중국에 다시 팔 수 있는 제품은 이전 세대 칩에 그칠 가능성이 크다.",
+ "link": "어제는 법안 통과로 장비사의 중국 정비 매출이 줄어들 위험을 전했다. 오늘은 미·중 휴전 연장으로 희토류 조달 걱정이 줄었고, 장비사에 남은 큰 변수는 칩 수출통제법의 발효 여부다.",
+ "wrong_if": "칩 수출통제법이 발효되지 않았는데도 2월 중순까지 중국이 희토류 규제를 되살리거나 미국이 관세를 다시 올리면, 휴전의 가장 큰 변수가 이 법이라는 전망은 빗나간다. 법이 발효됐는데도 중국이 추가 규제를 내놓지 않는 경우도 마찬가지다. 두 나라가 서버 유통 조사와 벌금 부과를 함께 멈추면, 집행은 느슨해지지 않는다는 판단이 틀린 것이다.",
+ "src": [
+  {
+   "name": "벤징가(월스트리트저널 인터뷰 인용)",
+   "url": "https://www.benzinga.com/markets/tech/26/12/64400621/china-reportedly-weighs-sweeping-rare-earth-export-ban-in-retaliation-as-trump-warns-chip-bill-could-trigger-large-scale-trade-war",
+   "grade": "B"
+  },
+  {
+   "name": "로이터(WHBL 전재, 희토류 규제 검토)",
+   "url": "https://whbl.com/2026/12/23/exclusive-china-weighs-broader-rare-earth-export-curbs-in-showdown-over-us-chip-bill-sources-say/",
+   "grade": "B"
+  },
+  {
+   "name": "매뉴팩처링 다이브(의회 통과·법안 내용)",
+   "url": "https://www.manufacturingdive.com/news/congress-passes-bill-tightens-chip-export-controls-china-nvidia/886565/",
+   "grade": "B"
+  },
+  {
+   "name": "TNBfolio(표결·남은 절차)",
+   "url": "https://t.me/TNBfolio/72481",
+   "grade": "C"
+  },
+  {
+   "name": "레지스1(대통령 결정 기한과 회기 종료)",
+   "url": "https://legis1.com/news/pocket-veto-presidential-bill-clock-runs-past-a",
+   "grade": "C"
+  },
+  {
+   "name": "VLSI 코리아(서명 시한·송부 여부)",
+   "url": "https://www.vlsi.kr/en/will-trump-sign-chip-export-bill-s6088-en/",
+   "grade": "C"
+  },
+  {
+   "name": "투자의 빅 픽처를 위한 퍼즐 한 조각(갈륨 벌금)",
+   "url": "https://t.me/investment_puzzle/327959",
+   "grade": "C"
+  },
+  {
+   "name": "하나증권 김경환(갈륨 벌금)",
+   "url": "https://t.me/HANAchina/74474",
+   "grade": "C"
+  },
+  {
+   "name": "루팡(RBC — ASML 영향 추정)",
+   "url": "https://t.me/bornlupin/21733",
+   "grade": "C"
+  },
+  {
+   "name": "무무 커뮤니티(MP머티리얼즈 12/22 마감)",
+   "url": "https://www.moomoo.com/community/feed/the-capital-breakdown-wednesday-december-23-2026-117835397136389",
+   "grade": "C"
+  },
+  {
+   "name": "하나증권 김경환(AI 서버 유통 조사)",
+   "url": "https://t.me/HANAchina/74491",
+   "grade": "C"
+  },
+  {
+   "name": "미국 주식 인사이더(뉴욕타임스 — 이란 드론)",
+   "url": "https://t.me/insidertracking/72279",
+   "grade": "C"
+  },
+  {
+   "name": "하나증권 박승진(트럼프 입장 해석)",
+   "url": "https://t.me/globaletfi/23286",
+   "grade": "C"
+  },
+  {
+   "name": "인베즈(12/23 엔비디아 반등 이유)",
+   "url": "https://invezz.com/news/2026/12/23/why-nvidia-shares-are-rebounding-on-wednesday/",
+   "grade": "C"
+  },
+  {
+   "name": "베선트 재무장관 X(그리어 무역대표와 공동 성명, 12/23)",
+   "url": "https://x.com/SecScottBessent/status/2135840599979045340",
+   "grade": "A"
+  },
+  {
+   "name": "CNBC(미·중 무역 휴전 6개월 연장)",
+   "url": "https://www.cnbc.com/video/2026/12/23/bessent-and-greer-announce-six-month-extension-of-u-s-china-trade-truce.html",
+   "grade": "B"
+  },
+  {
+   "name": "스톡타이탄(12/23 마감 직전 발표와 희토류주 반응)",
+   "url": "https://www.stocktitan.net/articles/stock-market-today-live-december-23-2026",
+   "grade": "C"
+  }
+ ],
+ "conf": 70,
+ "by": "창문-2",
+ "research": 5,
+ "gloss": {
+  "수출통제": "나라 안보를 이유로 특정 물건이나 기술을 다른 나라에 팔 때 정부 허가를 받게 하거나 막는 제도.",
+  "희토류": "전기차 모터·미사일·반도체 장비에 쓰이는 금속 원소들. 중국이 정제를 대부분 맡고 있다.",
+  "갈륨": "전력 반도체와 통신·레이더용 칩에 쓰이는 희소 금속. 중국이 생산을 대부분 맡고 있다.",
+  "블랙웰": "엔비디아의 AI 칩 세대 이름. H200보다 뒤에 나온 제품이다.",
+  "송부": "의회를 통과한 법안을 대통령에게 정식으로 보내는 절차. 대통령의 결정 기한은 이날을 기준으로 센다.",
+  "무역 휴전": "2025년 10월 부산 정상회담에서 미국은 관세를 낮추고 중국은 희토류 수출 규제를 멈추기로 한 합의. 이번에 2027년 7월 10일까지 연장됐다."
+ },
+ "grid": {
+  "title": "미·중 휴전 연장, 칩 통제법 서명은 미정",
+  "big": "⟦card:cl:2026-12-24:gallium-fine-shinetsu#1⟧",
+  "big_label": "신에쓰화학 중국 법인 벌금(12/23)",
+  "one": "1월에 끝날 예정이던 휴전이 7월 10일까지 이어져 희토류 걱정은 줄었다. 칩 통제법 서명 여부가 휴전을 흔들 변수이고, 중국은 갈륨 위반에 역대 가장 큰 벌금을 물렸다.",
+  "dir": "mix"
+ },
+ "short": {
+  "core": "미·중 휴전이 7월까지 연장돼 희토류 규제 위험이 줄었다. 남은 변수는 칩 수출통제법의 발효 여부다.",
+  "lines": [
+   {
+    "t": "미국은 1/10 끝날 예정이던 중국과의 무역 휴전을 2027년 7월 10일까지 연장한다고 발표했다. 낮춘 관세와 희토류 규제 유예가 이어진다. 중국은 연장 뜻만 밝혔고 시한은 확인하지 않았다.",
+    "ref": {
+     "p": "fact:0",
+     "s": [
+      14,
+      15,
+      16
+     ]
+    }
+   },
+   {
+    "t": "트럼프 대통령은 하원이 ⟦card:cl:2026-12-24:trump-chip-bill-trade-war#1⟧로 가결한 칩 수출통제법이 무역전쟁을 부를 수 있다며 서명을 확답하지 않았다. 법이 발효되면 중국이 희토류 규제를 다시 꺼낼 명분이 생긴다.",
+    "ref": {
+     "p": [
+      "fact:1",
+      "meaning:0"
+     ],
+     "s": [
+      0,
+      1,
+      2,
+      3
+     ]
+    }
+   },
+   {
+    "t": "규제 집행은 느슨해지지 않았다. 중국은 갈륨을 허가 없이 수출했다며 신에쓰화학 법인에 벌금 ⟦card:cl:2026-12-24:gallium-fine-shinetsu#1⟧을 물렸고, 미국은 AI 서버의 우회 수출을 추적하는 것으로 전해졌다.",
+    "ref": {
+     "p": [
+      "fact:2",
+      "meaning:2"
+     ],
+     "s": [
+      6,
+      7,
+      10
+     ]
+    }
+   }
+  ],
+  "caution": {
+   "t": "의회에서 반대표가 없었어도 발효를 장담하기는 어렵다. 법안이 12/23 이후 백악관에 갔다면 대통령이 서명하지 않을 경우 폐기된다.",
+   "ref": {
+    "p": "meaning:1",
+    "s": [
+     4,
+     5
+    ]
+   }
+  },
+  "next": {
+   "t": "1/3 의회 회기 종료를 전후해 법이 발효되는지 봐야 한다. 발효되지 않았는데도 2월 중순까지 중국이 희토류 규제를 되살리면, 휴전의 가장 큰 변수가 이 법이라는 전망은 빗나간다.",
+   "ref": {
+    "p": [
+     "wrong_if",
+     "meaning:1"
+    ],
+    "s": [
+     4
+    ]
+   }
+  }
+ }
+}

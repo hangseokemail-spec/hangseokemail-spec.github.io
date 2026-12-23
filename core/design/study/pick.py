@@ -5,6 +5,7 @@
   pick.py --frames [--field ppt]         작품 한 벌의 틀(색의 짝, 도형, 유지되는 모양, 뼈대) 여섯. 최근 것부터
   pick.py --how [단계] [--field ppt]     전문가가 일하는 방법 여덟(단계: 처음 정하기, 뼈대, 글자, 색, 도형, 그림, 움직임, 고치기, 보여 주기)
   pick.py --color [--env …] [--image …] [--context …] [--field app]   환경·이미지·맥락에 맞는 색 한 벌 넷
+  pick.py --art 사진 [찾을 말] [--field app]   캐릭터·사진·일러스트·글자·움직임·영상·정보그림·아름다움 카드 여덟
 원본이 나온 때(made.at)가 최근일수록 앞선다: 여섯 달 안 +2, 한 해 안 +1, 그보다 오래됐거나 모르면 0(README 3-1절).
 """
 import argparse, collections, datetime as dt, glob, json, os, re
@@ -27,6 +28,12 @@ def cards(kind='elements'):
         c['dir'] = os.path.relpath(os.path.dirname(p), H)
         out.append(c)
     return out
+
+
+def redo(c):
+    """카드 글만으로 다시 만들어 본 시험(E팀): True 통과, False 떨어짐, None 안 해 봄. 8점을 넘고 0점 난 항목이 없어야 통과."""
+    r = c.get('rebuild')
+    return r.get('score', 0) >= 8 and not r.get('zero') if isinstance(r, dict) else r
 
 
 def rank(c, key, want):
@@ -68,7 +75,7 @@ def score(c, a, won, grid):
     if s + k == 0 or c.get('rebuild') is False:
         return None
     t = s + k + 3 * (c.get('id') == grid.get('first')) + (c.get('id') in grid.get('also', []))
-    t += min(won[c.get('id')], 3) + (c.get('rebuild') is True) + fresh(c)
+    t += min(won[c.get('id')], 3) + (redo(c) is True) + fresh(c)
     return t, ('' if s and k else '내용만' if k else '상황만')
 
 
@@ -90,9 +97,31 @@ def choose(got, n=6, loose=2):
     return out + rest[:min(loose, n - len(out))]
 
 
+ARTS = '캐릭터 사진 일러스트 글자 움직임 영상 정보그림 아름다움 공간 물건 한국미 자연 세계무늬 만화 인기 잡지'.split()
+
+
+def arts(a):
+    """갈래(art) 카드. 찾을 말이 있으면 이름·쓰임·값에 그 말이 든 것만."""
+    got = [c for c in cards() if c.get('art') == a.art and (not a.field or c.get('field') in (a.field, 'all'))
+           and c.get('rebuild') is not False and (not a.sit or a.sit in json.dumps(c, ensure_ascii=False))]
+    for c in sorted(got, key=lambda c: (-fresh(c), -newest(c), c['id']))[:8]:
+        vals = ', '.join(f'{k} {v}' for k, v in (c.get('values') or {}).items())
+        print(f"[{c['id']}]{when(c)} {c.get('name', '')[:50]} | {vals[:220]} | {str(c.get('use', ''))[:100]} | 피할 때: {str(c.get('avoid', ''))[:80]}")
+    print(f'{len(got)}장 가운데 {min(len(got), 8)}장. 자세히는 --get <id>' if got else '맞는 카드가 아직 없음')
+
+
+WORDS = {'env': ('환경', '밝은 방|어두운 화면|큰 무대|햇빛 아래|종이'), 'image': ('이미지', '사진|삽화|차트|글자만|캐릭터|물건'),
+         'context': ('맥락', '경고|축하|차분한 보고|설득|설명|놀이|추모와 기억|고급|계절')}
+
+
 def colors(a):
     """물은 조건에 많이 맞는 순서. 묻지 않은 조건은 따지지 않고, 하나도 안 맞으면 내지 않는다."""
     ask = {k: getattr(a, k) for k in ('env', 'image', 'context') if getattr(a, k)}
+    wrong = [k for k in WORDS if k in ask and ask[k] not in WORDS[k][1].split('|')]
+    if wrong:  # 없는 말로 부르면 늘 같은 카드가 나온다(E·F팀 3회차: 24번 가운데 24번). 고를 말을 보여 주고 멈춘다
+        for k in wrong:
+            print(f"--{k} \"{ask[k]}\"는 없는 말. {WORDS[k][0]}은 이 가운데 하나로: {WORDS[k][1].replace('|', ' / ')}")
+        raise SystemExit(2)
     p = os.path.join(H, 'color-grid.json')
     grid = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
     cell = grid.get(f'{a.env}×{a.image}×{a.context}') or {}
@@ -126,6 +155,7 @@ def main():
     ap.add_argument('--frames', action='store_true')
     ap.add_argument('--how', nargs='?', const='')
     ap.add_argument('--color', action='store_true')
+    ap.add_argument('--art', choices=ARTS)
     for k in ('env', 'image', 'context'):
         ap.add_argument('--' + k)
     a = ap.parse_args()
@@ -153,6 +183,9 @@ def main():
     if a.color:
         colors(a)
         return
+    if a.art:
+        arts(a)
+        return
     if not (a.sit and a.con):
         ap.error('상황과 내용을 적으세요(README 4절)')
     won = collections.Counter(e for r in rows('picks.jsonl') for e in r.get('els', []))
@@ -164,7 +197,8 @@ def main():
         f = (by.get(grid.get('first')) or {}).get('field')
         out.append(f"쓰지 말 것{f'({f} 요소 기준)' if a.field and f not in (a.field, 'all', None) else ''}: {grid['never'][:200]}")
     for (s, how), c in choose([(score(c, a, won, grid), c) for c in all_cards]):
-        out.append(f"[{c['id']}]{f' ※{how} 맞음' if how else ''} {c.get('name', '')[:60]}{when(c)} | {str(c.get('use', ''))[:110]} | 피할 때: {str(c.get('avoid', ''))[:90]}" + (f" | 석스님 선택 {won[c['id']]}" if won[c['id']] else ''))
+        out.append(f"[{c['id']}]{f' ※{how} 맞음' if how else ''} {c.get('name', '')[:60]}{when(c)} | {str(c.get('use', ''))[:110]} | 피할 때: {str(c.get('avoid', ''))[:90]}" + (f" | 석스님 선택 {won[c['id']]}" if won[c['id']] else '')
+                   + (' | 카드 글만으로는 똑같이 안 나옴: demo.html 코드까지 볼 것' if redo(c) is False else ''))
     far = [by[i] for i in [grid.get('first')] + grid.get('also', []) if i in by and a.field and by[i].get('field') not in (a.field, 'all', None)]
     if far:
         out.append('다른 갈래에서 짜임만 빌릴 것(실물 꼴은 다름): ' + ', '.join(f"[{c['id']}]({c.get('field')}) {c.get('name', '')[:24]}" for c in far[:3]))

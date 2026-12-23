@@ -17,6 +17,10 @@ const s = T.accState(a, S, old, now);
 ok(s.kind === 'ok' && s.next[0] === 'AAA 사기' && s.old === 8, '그대로');
 ok(T.accState(a, S, J('a1/20261223-0900.json'), now).kind === 'newer', '새 판단이 나오면 옛 글을 쓰지 않음');
 for (const [x, w] of [[{ id: 'a1', fp: 'G' }, '보유가 바뀜'], [{ id: 'a1', fp: '' }, '지문 없음']]) { const m = T.accState(x, S, old, now); ok(m.kind === 'moved' && !m.next.length, w); }
+const E = { ...S, accounts: { a1: { ...S.accounts.a1, fp: '', empty: true } } };
+ok(T.accState({ id: 'a1', fp: '', holdings: [] }, E, old, now).kind === 'ok', '모두 판 계좌');
+for (const x of [{ id: 'a1', fp: '', holdings: [{}] }, { id: 'a1', fp: '' }, { id: 'a1', fp: 'G', holdings: [{}] }]) ok(T.accState(x, E, old, now).kind === 'moved', '모두 판 정리인데 보유가 생김');
+ok(T.accState({ id: 'a1', fp: '', holdings: [] }, { ...S, accounts: { a1: { ...S.accounts.a1, fp: '' } } }, old, now).kind === 'moved', 'empty 표시 없음');
 ok(T.accState({ id: 'a9', fp: 'F' }, S, {}, now).kind === 'moved', '정리에 없는 계좌');
 const l = T.accState(a, S, old, late); ok(l.kind === 'late' && !l.next.length, '기한이 지나면 할 일을 숨김');
 ok(T.accState(a, { ...S, until: undefined }, old, now).kind === 'late', '기한이 없으면 지난 것');

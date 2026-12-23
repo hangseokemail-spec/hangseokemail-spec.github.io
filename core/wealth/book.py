@@ -1094,10 +1094,12 @@ def _pool_close(hub, ticker):
 
 
 def _px(hub, ticker):
-    """px 파일 값에, 풀 종가가 더 새것이면 그 날짜·종가로 → (날짜, 종가, 최근 1년 주당 배당 합) 또는 None. 배당은 px 파일 그대로."""
-    a, b = _px_file(hub, ticker), _pool_close(hub, ticker)
+    """px 파일 값에, 풀 종가가 더 새것이면 그 날짜·종가로 → (날짜, 종가, 최근 1년 주당 배당 합, 고른 한 해치) 또는 None.
+    배당 내역은 px 파일 것이지만 두 합계는 고른 종가 날짜를 기준일로 다시 센다(12/22 다13 세 번째 — 종가는 새 날짜인데 1년 창은 옛 날짜이던 것)."""
+    b = _pool_close(hub, ticker)
+    a = _px_file(hub, ticker, b[0] if b else None)   # 파일은 한 번만 읽는다 — 두 번째 읽기만 실패하면 배당이 0이 되던 것
     if b and (a is None or b[0] > a[0]):
-        return b[0], b[1], a[2] if a else 0
+        return (b[0], b[1], *(a[2:] if a else (0, 0)))
     return a
 
 
@@ -1110,8 +1112,9 @@ def _px_stale(d, cur):
         return False
 
 
-def _px_file(hub, ticker):
-    """허브 stock/data/px/<키>.json(Stock 시세 형식 d0·dd·c·dv) → (날짜, 종가, 최근 1년 주당 배당 합) 또는 None."""
+def _px_file(hub, ticker, asof=None):
+    """허브 stock/data/px/<키>.json(Stock 시세 형식 d0·dd·c·dv) → (날짜, 종가, 최근 1년 주당 배당 합, 고른 한 해치) 또는 None.
+    asof(날짜 글자)가 파일의 마지막 봉보다 뒤면 배당 두 합계만 그 날을 기준일로 센다 — 날짜·종가는 파일의 마지막 봉 그대로."""
     o = _load(os.path.join(hub, 'stock', 'data', 'px', f'{ticker}.json'))
     if not isinstance(o, dict) or not o.get('c'):
         return None
@@ -1121,27 +1124,29 @@ def _px_file(hub, ticker):
         d = d + dt.timedelta(days=int(x))
         days.append(d)
     last = days[min(len(days), len(o['c'])) - 1]
-    return last.isoformat(), float(o['c'][-1]), round(_div_1y(o.get('dv'), last), 6)
+    base = max(last, _ymd(asof) or last)
+    return last.isoformat(), float(o['c'][-1]), round(_div_1y(o.get('dv'), base), 6), round(_div_1y(o.get('dv'), base, even=True), 6)
 
 
 def _ymd(s):
-    """20251219 · '2025-12-19' → date. 못 읽으면 None."""
-    s = re.sub(r'\D', '', str(s))[:8]
+    """20251219 · '2025-12-19' · '2025/12/19' → date. 여덟 자리(연 넷·달 둘·날 둘)가 아니면 None — 숫자만 이어 붙이면 '2026-1-15'가 11월 5일로 읽힌다."""
+    m = re.match(r'\s*(\d{4})[-/.]?(\d{2})[-/.]?(\d{2})(?!\d)', str(s))
     try:
-        return dt.date(int(s[:4]), int(s[4:6]), int(s[6:8]))
+        return dt.date(*map(int, m.groups())) if m else None
     except ValueError:
         return None
 
 
-def _div_1y(dv, last):
-    """배당락일이 (기준일−365일, 기준일] 안인 주당 배당 합. 날짜는 숫자·글자 모두 date로 바꿔 견준다(12/22 다13 — 글자 비교라 기준 해 1월부터 다 들어가 최대 두 배).
-    배당락일이 해마다 며칠씩 앞당겨지면 365일 안에 같은 차례가 두 번 든다(SPY 2025-12-19·2026-12-18 → 분기 배당 5번) — 가장 새 배당과 350일 넘게 떨어진 옛 차례는 뺀다.
-    주마다 주는 종목(1년 40번 넘음)은 옛 차례 폭이 좁아 360일로."""
+def _div_1y(dv, last, even=False):
+    """배당락일이 (기준일−365일, 기준일] 안인 주당 배당 합 — 실제 지급건을 모두 더한다(12/22 다13 두 번째: 350일 컷이 특별배당·연 1회 배당의 실제 지급을 지웠다).
+    날짜는 숫자·글자 모두 date로 바꿔 견준다(글자 비교라 기준 해 1월부터 다 들어가 최대 두 배이던 것).
+    even=True = '고른 한 해치'(칸 이름 div_even_ps) — 배당락일이 해마다 며칠씩 앞당겨지면 365일 안에 같은 차례가 두 번 든다(연 1회 배당이면 두 해치).
+    가장 새 배당에서 350일(한 해 40번 넘게 주면 360일) 이상 떨어진 옛 차례를 뺀 어림값이고 특별배당·횟수가 바뀐 해에는 틀릴 수 있다."""
     win = sorted((d, float(a)) for d, a in ((_ymd(x[0]), x[1]) for x in dv or []) if d and last - dt.timedelta(days=365) < d <= last)
-    if not win:
-        return 0.0
-    cut = win[-1][0] - dt.timedelta(days=360 if len(win) > 40 else 350)
-    return sum(a for d, a in win if d > cut)
+    if even and win:
+        cut = win[-1][0] - dt.timedelta(days=360 if len(win) > 40 else 350)
+        win = [(d, a) for d, a in win if d > cut]
+    return sum(a for _, a in win)
 
 
 def daily(L, hub, date=None):
@@ -1159,7 +1164,7 @@ def daily(L, hub, date=None):
             r = {'ticker': h.get('ticker'), 'qty': h.get('qty'), 'avg': h.get('avg'), 'cur': h.get('cur')}
             if p:
                 r.update({'px_date': p[0], 'close': p[1], 'value': round(p[1] * float(h.get('qty') or 0), 2),
-                          'div_ttm_ps': p[2], 'div_ttm': round(p[2] * float(h.get('qty') or 0), 2),
+                          'div_ttm_ps': p[2], 'div_ttm': round(p[2] * float(h.get('qty') or 0), 2), 'div_even_ps': p[3],   # div_even_ps = 겹친 차례를 뺀 고른 한 해치(어림)
                           'yield_pct': round(p[2] / p[1] * 100, 2) if p[1] else None})
                 if _px_stale(p[0], h.get('cur')):
                     r['stale'] = True

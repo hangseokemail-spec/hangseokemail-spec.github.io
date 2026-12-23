@@ -1,26 +1,37 @@
 {
- "at": "2026-12-22T10:03:11+09:00",
+ "at": "2026-12-23T23:36:14+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-05-20-TJX",
+   "key": "2026-08-13-HTFL",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0225,
-   "sec": 102.7
+   "usd": 0.1107,
+   "sec": 77.0
+  },
+  {
+   "key": "2026-07-30-ALNY",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1057,
+   "sec": 51.7
   }
  ],
  "stop": "",
- "day_usd": 0.022,
- "month_usd": 15.741,
+ "day_usd": 1.792,
+ "month_usd": 17.533,
  "summary": {
-  "cards": 1,
+  "cards": 2,
   "quote_pass": 1.0,
-  "usd_per_card": 0.022,
-  "sec_per_card": 102.7
+  "usd_per_card": 0.108,
+  "sec_per_card": 64.3
  }
 }

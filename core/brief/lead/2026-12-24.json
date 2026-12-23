@@ -1,0 +1,656 @@
+{
+ "v": 2,
+ "asof": "2026-12-22",
+ "groups_n": 37,
+ "top_q": 9,
+ "base": {
+  "w1": 6.17,
+  "m1": 5.98,
+  "m3": -4.78,
+  "d1": -0.38
+ },
+ "big": [
+  {
+   "etf": "XLC",
+   "name": "커뮤니케이션",
+   "rel_m1": 10.6,
+   "rel_m3": 8.4
+  },
+  {
+   "etf": "XLY",
+   "name": "경기소비재",
+   "rel_m1": -0.7,
+   "rel_m3": 11.7
+  },
+  {
+   "etf": "XLRE",
+   "name": "부동산",
+   "rel_m1": -0.8,
+   "rel_m3": 11.6
+  }
+ ],
+ "lead": {
+  "id": "th:cyber",
+  "name": "사이버보안",
+  "kind": "theme",
+  "n": 6,
+  "rank": 1,
+  "score": 94.9,
+  "rel": {
+   "d1": 0.3,
+   "w1": 4.6,
+   "m1": 36.5,
+   "m3": 15.0
+  },
+  "rs80": 100,
+  "near_hi": 100,
+  "leaders": [
+   {
+    "t": "S",
+    "n": "SentinelOne Inc",
+    "rs": 99.0,
+    "d1": -0.09,
+    "w1": 6.88,
+    "m1": 48.49,
+    "h52": -0.1,
+    "stage": 2,
+    "act": "신고가 근처"
+   },
+   {
+    "t": "PANW",
+    "n": "Palo Alto Networks",
+    "rs": 99.0,
+    "d1": -0.08,
+    "w1": 12.11,
+    "m1": 43.56,
+    "h52": -0.1,
+    "stage": 2,
+    "act": "신고가 근처"
+   },
+   {
+    "t": "OKTA",
+    "n": "Okta, Inc.",
+    "rs": 99.0,
+    "d1": 0.77,
+    "w1": 9.4,
+    "m1": 18.01,
+    "h52": -2.7,
+    "stage": 2,
+    "act": "신고가 근처"
+   },
+   {
+    "t": "FTNT",
+    "n": "Fortinet",
+    "rs": 98.0,
+    "d1": 0.82,
+    "w1": 14.64,
+    "m1": 57.94,
+    "h52": 0.0,
+    "stage": 2,
+    "act": "신고가 근처"
+   }
+  ],
+  "leaders_held": 4,
+  "members": [
+   "PANW",
+   "CRWD",
+   "FTNT",
+   "NET",
+   "S",
+   "OKTA"
+  ]
+ },
+ "chase": [
+  {
+   "id": "sub:Communications Equipment",
+   "name": "통신 장비",
+   "kind": "gics",
+   "n": 6,
+   "rank": 1,
+   "score": 83.7,
+   "rel": {
+    "d1": -1.5,
+    "w1": 3.1,
+    "m1": 30.2,
+    "m3": 9.2
+   },
+   "rs80": 67,
+   "near_hi": 67,
+   "leaders": [
+    {
+     "t": "ANET",
+     "n": "Arista Networks",
+     "rs": 96.0,
+     "d1": -1.89,
+     "w1": 18.81,
+     "m1": 35.01,
+     "h52": -1.9,
+     "stage": 2,
+     "act": "신고가 근처"
+    },
+    {
+     "t": "CSCO",
+     "n": "Cisco",
+     "rs": 95.0,
+     "d1": -0.67,
+     "w1": 10.28,
+     "m1": 44.11,
+     "h52": -0.7,
+     "stage": 2,
+     "act": "신고가 근처"
+    },
+    {
+     "t": "MSI",
+     "n": "Motorola Solutions",
+     "rs": 94.0,
+     "d1": 1.1,
+     "w1": 4.47,
+     "m1": 9.13,
+     "h52": 0.0,
+     "stage": 2,
+     "act": "신고가 근처"
+    },
+    {
+     "t": "FFIV",
+     "n": "F5, Inc.",
+     "rs": 90.0,
+     "d1": -1.91,
+     "w1": 8.33,
+     "m1": 46.35,
+     "h52": -7.3,
+     "stage": 2,
+     "act": "버팀"
+    }
+   ],
+   "leaders_held": 4,
+   "members": [
+    "CSCO",
+    "ANET",
+    "CIEN",
+    "FFIV",
+    "LITE",
+    "MSI"
+   ]
+  },
+  {
+   "id": "sub:Life Sciences Tools & Services",
+   "name": "생명과학 장비·서비스",
+   "kind": "gics",
+   "n": 9,
+   "rank": 2,
+   "score": 83.3,
+   "rel": {
+    "d1": -0.1,
+    "w1": -0.0,
+    "m1": 2.2,
+    "m3": 12.7
+   },
+   "rs80": 89,
+   "near_hi": 89,
+   "leaders": [
+    {
+     "t": "CRL",
+     "n": "Charles River Laboratories",
+     "rs": 98.0,
+     "d1": -0.48,
+     "w1": 8.46,
+     "m1": 10.84,
+     "h52": -7.4,
+     "stage": 2,
+     "act": "버팀"
+    },
+    {
+     "t": "ILMN",
+     "n": "Illumina, Inc.",
+     "rs": 94.0,
+     "d1": -2.25,
+     "w1": 10.34,
+     "m1": 20.56,
+     "h52": -20.8,
+     "stage": 2,
+     "act": "버팀"
+    },
+    {
+     "t": "A",
+     "n": "Agilent Technologies",
+     "rs": 93.0,
+     "d1": -1.38,
+     "w1": 4.96,
+     "m1": 8.16,
+     "h52": -1.4,
+     "stage": 2,
+     "act": "신고가 근처"
+    },
+    {
+     "t": "WAT",
+     "n": "Waters Corporation",
+     "rs": 91.0,
+     "d1": -1.11,
+     "w1": 4.56,
+     "m1": 9.34,
+     "h52": -1.1,
+     "stage": 2,
+     "act": "신고가 근처"
+    }
+   ],
+   "leaders_held": 4,
+   "members": [
+    "TMO",
+    "DHR",
+    "A",
+    "CRL",
+    "ILMN",
+    "IQV",
+    "MTD",
+    "TECH",
+    "WAT"
+   ]
+  },
+  {
+   "id": "sub:Internet Services & Infrastructure",
+   "name": "인터넷 인프라",
+   "kind": "gics",
+   "n": 6,
+   "rank": 3,
+   "score": 82.6,
+   "rel": {
+    "d1": 0.7,
+    "w1": -1.6,
+    "m1": 21.5,
+    "m3": 14.4
+   },
+   "rs80": 67,
+   "near_hi": 50,
+   "leaders": [
+    {
+     "t": "NET",
+     "n": "Cloudflare Inc",
+     "rs": 98.0,
+     "d1": -2.36,
+     "w1": 13.11,
+     "m1": 41.33,
+     "h52": -2.4,
+     "stage": 2,
+     "act": "신고가 근처"
+    },
+    {
+     "t": "SHOP",
+     "n": "Shopify Inc.",
+     "rs": 92.0,
+     "d1": 1.36,
+     "w1": 4.44,
+     "m1": 42.26,
+     "h52": -1.8,
+     "stage": 2,
+     "act": "신고가 근처"
+    },
+    {
+     "t": "VRSN",
+     "n": "Verisign",
+     "rs": 91.0,
+     "d1": 1.57,
+     "w1": 4.2,
+     "m1": 10.12,
+     "h52": 0.0,
+     "stage": 2,
+     "act": "신고가 근처"
+    },
+    {
+     "t": "SNOW",
+     "n": "Snowflake Inc",
+     "rs": 87.0,
+     "d1": -0.78,
+     "w1": 4.49,
+     "m1": 15.61,
+     "h52": -20.1,
+     "stage": 2,
+     "act": "버팀"
+    }
+   ],
+   "leaders_held": 4,
+   "members": [
+    "SHOP",
+    "AKAM",
+    "GDDY",
+    "VRSN",
+    "NET",
+    "SNOW"
+   ]
+  },
+  {
+   "id": "sub:Financial Exchanges & Data",
+   "name": "거래소·금융 데이터",
+   "kind": "gics",
+   "n": 9,
+   "rank": 4,
+   "score": 77.0,
+   "rel": {
+    "d1": 1.2,
+    "w1": -1.5,
+    "m1": -1.7,
+    "m3": 19.8
+   },
+   "rs80": 56,
+   "near_hi": 78,
+   "leaders": [
+    {
+     "t": "CBOE",
+     "n": "Cboe Global Markets",
+     "rs": 97.0,
+     "d1": 1.05,
+     "w1": -0.47,
+     "m1": 4.24,
+     "h52": -4.3,
+     "stage": 2,
+     "act": "버팀"
+    },
+    {
+     "t": "NDAQ",
+     "n": "Nasdaq, Inc.",
+     "rs": 89.0,
+     "d1": 1.34,
+     "w1": 4.69,
+     "m1": 10.86,
+     "h52": -1.9,
+     "stage": 2,
+     "act": "신고가 근처"
+    },
+    {
+     "t": "FDS",
+     "n": "FactSet",
+     "rs": 88.0,
+     "d1": 1.09,
+     "w1": 5.08,
+     "m1": -1.51,
+     "h52": -10.6,
+     "stage": 2,
+     "act": "약해짐"
+    },
+    {
+     "t": "CME",
+     "n": "CME Group",
+     "rs": 83.0,
+     "d1": 1.1,
+     "w1": 1.35,
+     "m1": 3.57,
+     "h52": -1.6,
+     "stage": 2,
+     "act": "신고가 근처"
+    }
+   ],
+   "leaders_held": 3,
+   "members": [
+    "CBOE",
+    "CME",
+    "COIN",
+    "FDS",
+    "ICE",
+    "MCO",
+    "MSCI",
+    "NDAQ",
+    "SPGI"
+   ]
+  }
+ ],
+ "weak": [
+  {
+   "id": "sub:Regional Banks",
+   "name": "지방 은행",
+   "kind": "gics",
+   "n": 6,
+   "rank": 37,
+   "score": 14.4,
+   "rel": {
+    "d1": 0.1,
+    "w1": -2.5,
+    "m1": -12.9,
+    "m3": -6.9
+   },
+   "rs80": 0,
+   "near_hi": 0,
+   "leaders": [
+    {
+     "t": "FITB",
+     "n": "Fifth Third Bancorp",
+     "rs": 24.0,
+     "d1": -0.24,
+     "w1": 4.16,
+     "m1": -5.69,
+     "h52": -20.9,
+     "stage": 4,
+     "act": "약해짐"
+    },
+    {
+     "t": "RF",
+     "n": "Regions Financial Corporation",
+     "rs": 15.0,
+     "d1": 0.33,
+     "w1": 3.51,
+     "m1": -8.14,
+     "h52": -23.8,
+     "stage": 4,
+     "act": "약해짐"
+    },
+    {
+     "t": "MTB",
+     "n": "M&T Bank",
+     "rs": 15.0,
+     "d1": 0.61,
+     "w1": 2.67,
+     "m1": -8.4,
+     "h52": -24.4,
+     "stage": 4,
+     "act": "약해짐"
+    },
+    {
+     "t": "CFG",
+     "n": "Citizens Financial Group",
+     "rs": 13.0,
+     "d1": -0.36,
+     "w1": 3.77,
+     "m1": -6.75,
+     "h52": -26.2,
+     "stage": 4,
+     "act": "약해짐"
+    }
+   ],
+   "leaders_held": 0,
+   "members": [
+    "CFG",
+    "FITB",
+    "HBAN",
+    "KEY",
+    "MTB",
+    "RF"
+   ]
+  },
+  {
+   "id": "sub:Paper & Plastic Packaging Products & Materials",
+   "name": "종이·플라스틱 포장",
+   "kind": "gics",
+   "n": 5,
+   "rank": 36,
+   "score": 15.5,
+   "rel": {
+    "d1": 0.4,
+    "w1": -6.5,
+    "m1": -8.7,
+    "m3": -0.7
+   },
+   "rs80": 0,
+   "near_hi": 0,
+   "leaders": [
+    {
+     "t": "AVY",
+     "n": "Avery Dennison",
+     "rs": 40.0,
+     "d1": -0.13,
+     "w1": -0.34,
+     "m1": -4.4,
+     "h52": -10.8,
+     "stage": 1,
+     "act": "약해짐"
+    },
+    {
+     "t": "PKG",
+     "n": "Packaging Corporation of America",
+     "rs": 38.0,
+     "d1": 0.0,
+     "w1": -2.51,
+     "m1": -2.76,
+     "h52": -12.1,
+     "stage": 1,
+     "act": "약해짐"
+    },
+    {
+     "t": "AMCR",
+     "n": "Amcor",
+     "rs": 37.0,
+     "d1": 0.02,
+     "w1": 0.07,
+     "m1": -2.67,
+     "h52": -15.9,
+     "stage": 4,
+     "act": "약해짐"
+    },
+    {
+     "t": "SW",
+     "n": "Smurfit Westrock",
+     "rs": 17.0,
+     "d1": 0.03,
+     "w1": 1.36,
+     "m1": 1.14,
+     "h52": -24.1,
+     "stage": 4,
+     "act": "버팀"
+    }
+   ],
+   "leaders_held": 1,
+   "members": [
+    "AMCR",
+    "AVY",
+    "IP",
+    "PKG",
+    "SW"
+   ]
+  },
+  {
+   "id": "sub:Life & Health Insurance",
+   "name": "생명·건강보험",
+   "kind": "gics",
+   "n": 5,
+   "rank": 35,
+   "score": 18.4,
+   "rel": {
+    "d1": 0.7,
+    "w1": -1.6,
+    "m1": -12.1,
+    "m3": -1.7
+   },
+   "rs80": 0,
+   "near_hi": 0,
+   "leaders": [
+    {
+     "t": "MET",
+     "n": "MetLife",
+     "rs": 58.0,
+     "d1": -0.12,
+     "w1": 5.97,
+     "m1": -5.54,
+     "h52": -12.2,
+     "stage": 1,
+     "act": "약해짐"
+    },
+    {
+     "t": "AFL",
+     "n": "Aflac",
+     "rs": 43.0,
+     "d1": 1.02,
+     "w1": 3.18,
+     "m1": -7.44,
+     "h52": -10.3,
+     "stage": 1,
+     "act": "약해짐"
+    },
+    {
+     "t": "PRU",
+     "n": "Prudential Financial",
+     "rs": 40.0,
+     "d1": 0.28,
+     "w1": 5.6,
+     "m1": -6.09,
+     "h52": -12.7,
+     "stage": 1,
+     "act": "약해짐"
+    },
+    {
+     "t": "PFG",
+     "n": "Principal Financial Group",
+     "rs": 31.0,
+     "d1": 0.9,
+     "w1": 4.54,
+     "m1": -6.09,
+     "h52": -17.1,
+     "stage": 1,
+     "act": "약해짐"
+    }
+   ],
+   "leaders_held": 0,
+   "members": [
+    "AFL",
+    "GL",
+    "MET",
+    "PFG",
+    "PRU"
+   ]
+  }
+ ],
+ "axes": {
+  "ai": {
+   "label": "AI",
+   "group": "AI 클라우드·플랫폼",
+   "rank": 17,
+   "of": 37,
+   "in_top": false,
+   "rel_m1": 4.6,
+   "leaders_held": 3,
+   "leaders_n": 4,
+   "out_days": 8,
+   "review": false
+  },
+  "semi": {
+   "label": "반도체",
+   "group": "반도체",
+   "rank": 16,
+   "of": 37,
+   "in_top": false,
+   "rel_m1": 5.9,
+   "leaders_held": 4,
+   "leaders_n": 4,
+   "out_days": 8,
+   "review": false
+  },
+  "cyber": {
+   "label": "보안",
+   "group": "사이버보안",
+   "rank": 1,
+   "of": 37,
+   "in_top": true,
+   "rel_m1": 36.5,
+   "leaders_held": 4,
+   "leaders_n": 4,
+   "out_days": 0,
+   "review": false
+  }
+ },
+ "rule": "무리 점수 = S&P 대비 1달 0.30·3달 0.25·1주 0.10 초과 등락(중앙값) + RS 80↑ 비율 0.10 + 52주 고점 10% 안 비율 0.10 + RS 85↑ 종목 수 0.15, 무리 사이 백분위",
+ "streak": 5,
+ "prev_lead": null,
+ "new_in": [
+  "거래소·금융 데이터"
+ ],
+ "dropped": [
+  "바이오"
+ ],
+ "ed": "2026-12-24"
+}

@@ -10,7 +10,8 @@
 | 그 밖의 지휘 본부 일 | `core/NOW.md` → `core/WIKI.md`에서 필요한 절만 → `core/projects/hq.md` 해당 줄 |
 
 ## 꼭 지킬 것
-- **한국어로만** 쓴다 — 보고, 진행 설명, 작업 목록, 커밋 메시지, 하위 에이전트 지시까지. 호칭은 석스님(선생님).
+- **금융 앱의 기본 모토**(12/23 석스님 "이게 기본 모토야"): 금융 앱에서 판단하거나 의견을 쓰기 전에 `core/future/MOTTO.md`를 읽는다. 이미 와 있는 미래를 먼저 찾고, 해자와 실적으로 확인한다. 앱마다의 방식은 그대로 둔다.
+- **한국어로만** 쓴다 — 보고, 진행 설명, 작업 목록, 커밋 메시지. 호칭은 석스님(선생님). 석스님이 보시는 글(작업실·텔레그램 포함)은 구체적으로 쓰고, **AI끼리만 보는 글**(편지 본문·일감·하위 에이전트 지시)은 언어와 형식이 자유다(12/24 석스님 — `core/projects/hq.md` 공통 규칙 「석스님이 보는 글은 구체적으로, AI끼리는 자유롭게」).
 - **공개 저장소다.** 키·비밀번호·보유 종목·비중·계좌·가족·개인 정보는 어디에도 쓰지 않는다. 비공개 내용은 seoks-ledger.
 - **올리기 전에 반드시 `git pull --rebase`.** 서버와 여러 세션이 함께 고친다. 커밋 신원: `git -c user.name="hangseokemail-spec" -c user.email="hangseokemail-spec@users.noreply.github.com" commit …`
 - **겹치지 않게**: 일을 시작하기 전에 `python3 core/tools/claim.py take <작업키> --by "<누가>"`. 화면·설정을 바꾸기 전에는 `python3 core/tools/decision_guard.py check`.

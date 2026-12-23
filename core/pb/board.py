@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 import blend  # noqa: E402
+import contract  # noqa: E402
 import council  # noqa: E402
 import engines  # noqa: E402
 import policy  # noqa: E402
@@ -137,6 +138,20 @@ def rank(rows):
     return sorted(rows, key=lambda r: (ANSWERS.index(r['buy']['a']), r['buy']['rank']))
 
 
+def ready(subjects, now, folder=os.path.join(HUB, 'ta', 'data', 't')):
+    """타점 화면의 자료(ta-build가 만든 pb.signal/1)에서 아직 유효한 답만. 없거나 묵었거나 덜 된 것은 빼서 새로 계산하게 한다 → {티커: 결과}"""
+    out = {}
+    for s in subjects:
+        try:
+            with open(os.path.join(folder, s['ticker'] + '.json'), encoding='utf-8') as f:
+                x, err = engines.accept('technical', s, f.read())
+            if not err and x['status'] == 'ok' and contract.parse_time(x['valid_until']) > now:
+                out[s['ticker']] = {k: v for k, v in x.items() if k != 'chart'}      # 차트 자료는 크고 여기서는 쓰지 않는다
+        except OSError:
+            pass
+    return out
+
+
 def build(o, cfg):
     now = dt.datetime.now(KST)
     cmd = cfg['engines']['macro'] + (['--csv', os.path.abspath(o.csv)] if o.csv else [])
@@ -149,8 +164,25 @@ def build(o, cfg):
     inside, seen = sp500.members()
     listed = {r['t']: r for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows'] if r['t'] in inside}
     subjects = [{'type': 'stock', 'ticker': t, 'name': r['n']} for t, r in listed.items()]
-    got = {k: engines.run_many(k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}   # 서버 메모리가 작아 차례로 돌린다
-    rows = [one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now) for s in subjects]
+    done = ready(subjects, now)                             # 타점이 오늘 이미 계산해 둔 답은 다시 계산하지 않는다
+    got = {'fundamental': engines.run_many('fundamental', cfg['engines']['fundamental'], subjects, cfg['cwd'])}      # 서버 메모리가 작아 차례로 돌린다
+    got['technical'] = {**done, **engines.run_many('technical', cfg['engines']['technical'], [s for s in subjects if s['ticker'] not in done], cfg['cwd'])}
+    print(f'technical: 타점의 오늘 답 {len(done)}곳을 읽고 {len(subjects) - len(done)}곳을 새로 계산', file=sys.stderr)
+    rows, broken = [], []
+    for s in subjects:
+        try:
+            rows.append(one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now))
+        except Exception as e:                              # 한 회사의 계산이 틀어져도 나머지는 싣는다. 많이 틀어지면 코드가 잘못된 것이라 멈춘다
+            broken.append(s['ticker'])
+            print(f'{s["ticker"]}: 점수를 매기지 못함 {type(e).__name__} {e}', file=sys.stderr)
+            rows.append({'t': s['ticker'], 'n': s['name'], 'later': '계산하지 못해 답을 미룹니다.'})
+    if len(broken) > .02 * len(subjects):
+        raise ValueError(f'계산이 틀어진 회사가 {len(broken)}곳입니다({", ".join(broken[:5])})')
+    for r in rows:                                          # 가격은 맞지만 어닝콜 확인이 남은 회사(펀더멘털 why=moat, 12/24 석스님 결정). 화면이 따로 모아 보인다
+        x = listed[r['t']]
+        if 'buy' in r and r['buy']['a'] == 'wait' and r['f'] == 'wait' and x.get('why') == 'moat':
+            r['mt'] = x.get('rd') or '가격은 맞지만 어닝콜 확인이 아직 끝나지 않았습니다.'
+            r['ms'] = x.get('rd1')                         # 좁은 칸에 쓰는 짧은 말(브리프)
     ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]
     if len(ok) < o.least:
         raise ValueError(f'점수를 매긴 회사가 {len(ok)}곳뿐입니다. 앞의 점수판을 그대로 둡니다')
@@ -171,6 +203,7 @@ def build(o, cfg):
            'season': z, 'weights': {k: round(v, 4) for k, v in w.items()},
            'macro': {'entry': macro['verdict']['entry'], 'holder': macro['verdict']['holder'], 'label': macro['verdict']['label'], 'line': macro['verdict']['line']},
            'crash': next((x['detail']['risk']['base'] for x in got['technical'].values() if (x.get('detail') or {}).get('risk')), None),      # 같은 비율의 S&P 500 전체 값
+           'moat': any('rd' in x for x in listed.values()),      # 펀더멘털이 두 AI의 어닝콜 확인을 사세요의 조건으로 쓰는가
            'universe': {'name': 'S&P 500', 'n': len(inside), 'asof': seen}, 'sets': sets, 'rows': ok, 'later': later}
     return words.plain(out), {r['t']: made_of(listed[r['t']], (got['technical'][r['t']].get('detail') or {}).get('numbers', {})) for r in ok}
 

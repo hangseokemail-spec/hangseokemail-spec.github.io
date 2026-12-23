@@ -5,7 +5,9 @@
 import argparse
 import json
 import os
+import pickle
 import sys
+import types
 import warnings
 from types import SimpleNamespace as NS
 
@@ -15,21 +17,34 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, 'ind'), os.path.join(HERE, '..')]
 import importlib      # noqa: E402
 
+try:
+    import numba      # noqa: F401
+except ImportError:   # 서버에는 numba가 없다. 같은 코드를 느리게 돌린다
+    m = types.ModuleType('numba')
+    m.njit = lambda *a, **k: a[0] if a and callable(a[0]) else (lambda f: f)
+    m.prange = range
+    sys.modules['numba'] = m
+    import plain  # noqa: F401
+
 DAYS = 900                                                                         # 지표 계산에 쓰는 지난 거래일
 
 
 def load(tickers, asof):
     import data as D
     D.POOL_ONLY = True
-    B = {}
+    B, kept = {}, {}
+    if os.environ.get('TA_BARS') and not asof:                                       # engine.py build가 방금 읽은 일봉
+        with open(os.environ['TA_BARS'], 'rb') as f:
+            kept = pickle.load(f)
     for t in tickers:
         try:
-            b = D.bars(t, asof)
+            b = kept.get(t) or D.bars(t, asof)
         except Exception as e:
             print(t, repr(e), file=sys.stderr)
             continue
         if b and len(b['close']) >= 300:
             B[t] = {k: np.array(b[k][-DAYS:], float) if k != 'date' else b[k][-DAYS:] for k in ('date', 'open', 'high', 'low', 'close', 'volume')}
+            B[t]['top'] = b.get('top') or max(b['close'])                            # 가진 자료 전체의 최고 종가
     day = max(b['date'][-1] for b in B.values())
     return {t: b for t, b in B.items() if b['date'][-1] == day}, day
 

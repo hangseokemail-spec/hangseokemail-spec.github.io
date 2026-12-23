@@ -2,7 +2,10 @@
  "id": "b4-paper-above",
  "name": "위 절반은 기울인 논문, 아래 절반은 한 줄",
  "date": "2026-12-23",
- "made": {"at": "2016-09", "how": "스피커덱에 올린 날 2016년 9월 22일"},
+ "made": {
+  "at": "2016-09",
+  "how": "스피커덱에 올린 날 2016년 9월 22일"
+ },
  "site": "리처드 러터, 웹 타이포그래피 강연 15~17쪽",
  "url": "https://speakerdeck.com/clagnut/introductions-interruptions-and-seductions-makingweb-2-dot-16",
  "saw": "위 절반에 살짝 기울인 논문 첫 장이 잘려 보이고, 아래 검정에 큰 한 줄과 지은이가 있다. 16쪽은 논문은 그대로이고 줄만 바뀐다. 17쪽에서 논문이 사라지고 그 말을 큰 세 줄로 되받는다.",
@@ -35,5 +38,11 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 오퍼스2",
- "rebuild": null
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 1
+ }
 }

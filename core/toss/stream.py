@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.append(os.path.join(HERE, '..', 'kis'))       # 국내 예비(sweep.py)
 HUB = os.environ.get('RUNNER_HUB', os.path.normpath(os.path.join(HERE, '..', '..')))
 ROOT = os.environ.get('RUNNER_ROOT', '/srv/seoks')
 KST, NY = ZoneInfo('Asia/Seoul'), ZoneInfo('America/New_York')
@@ -57,12 +58,12 @@ def atomic(path, obj):
 
 
 def load_secrets():
-    """systemd로 돌 때: 비밀값 파일에서 TOSS_ 줄만 환경에 올린다(다른 비밀값은 읽지 않음, 값은 찍지 않음)."""
+    """systemd로 돌 때: 비밀값 파일에서 TOSS_ 두 줄과 KIS_ 두 줄(국내 예비)만 환경에 올린다(다른 비밀값은 읽지 않음, 값은 찍지 않음)."""
     if os.environ.get('TOSS_CLIENT_ID'):
         return
     for line in open(os.environ.get('SEOKS_SECRETS', '/etc/seoks/secrets.env'), encoding='utf-8'):
         k, _, v = line.strip().partition('=')
-        if k in ('TOSS_CLIENT_ID', 'TOSS_CLIENT_SECRET') and v:
+        if k in ('TOSS_CLIENT_ID', 'TOSS_CLIENT_SECRET', 'KIS_APP_KEY', 'KIS_APP_SECRET') and v:
             os.environ[k] = v.strip().strip('"\'')
 
 
@@ -81,7 +82,7 @@ def sd_notify(msg):
 
 
 WRITE_SEC = 2                    # 받은 값을 파일로 옮기는 간격(12/23 10초 → 2초)
-CODE = [os.path.join(HERE, x) for x in ('stream.py', 'sweep.py')]
+CODE = [os.path.join(HERE, x) for x in ('stream.py', 'sweep.py', 'toss.py', '../kis/kis.py')]
 
 
 def code_text():

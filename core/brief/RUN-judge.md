@@ -1,5 +1,7 @@
 # RUN-judge — 예약 ③ 「석스 브리프 판단·1면」 절차 (원본, 2026-12-07 B 공정)
 
+> **기본 모토(12/23 석스님)**: 판단하거나 고르거나 의견을 쓰기 전에 `core/future/MOTTO.md`를 읽는다. 시장이 지금 어디에 있는지 쓸 때 앞서 온 변화가 숫자로 이어지는지 함께 본다. 쓰는 칸은 이 파일을 따른다.
+
 > ## ★ 12/13 GPT 검토 반영(결정 6·13·14·15번, 12/15 판부터 — 이 상자가 아래 줄보다 우선)
 > 1. **판 날짜별 유효 규칙은 `core/brief/rules_by_date.json` 한 곳**(시험·실전·검사 공유, `edrules.py table --ed <판>`). 이 파일의 옛 줄과 다르면 표가 맞다 — 12/15 판부터 무효인 줄은 맨 끝 '이력'.
 > 2. **총평 첫 문단(결정 13번)** = 오늘 판단 + **어제 판에서 바뀐 점**(어제 `meaning.line`·`fork`와 견줘 유지면 '무엇이 그대로이고 어느 근거가 새로 받치나', 바뀌었으면 '무엇이 왜 바뀌었나'). 그다음 근거 → 반대 → 무엇을 보나, **마지막 줄은 내일 갈림길**(날짜 + 판가름할 관측값). 분량은 그대로(최근 5판 중앙값 90% 아래면 경고, 상한 없음). 어제 판은 `core/brief/editions/<앞 판>.json` `front.meaning`만 읽는다(보유·채점표 아님).
@@ -154,7 +156,7 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
 **판이 먼저다**: 08:12가 되면 된 것만 넣고, 하나도 안 됐으면 원래 원고 그대로 낸다. 08:18 마지막 푸시와 08:20 잠금은 늦추지 않는다.
 1. 편집장 칸(`summary`·`meaning.*`·`cal_look`·`desk_reads`)과 의장 칸(`regime`·`signals`·`noise`·`ifthen`의 if/then)이 다 쓰이면(늦어도 08:00) 둘을 **동시에** 시작한다.
    - 제미나이: `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-judge --src H/front.json H/brief.json --only summary,meaning,cal_look,desk_reads,regime,signals,noise,ifthen` → 커밋·푸시(시험 모드는 id 끝 `-rehearsal`). 핫이슈·반론은 RUN-front 5-1절에서 끝났으니 넣지 않는다.
-   - **윤문 기자**(judge 등급 새 자리 하나, 총평을 쓰지 않은 사람): 위 칸의 글, `core/polish/STYLE.md`, polish.py `GUIDE`만 읽고 다시 쓴다. 총평은 논지와 글쓴이의 목소리가 하나로 이어지는지를 먼저 본다. 순서는 `meaning.line`(첫 장 큰 제목)·`summary` → `meaning.keys` → `meaning.why` → `cal_look`·`fork`·`lead` → `regime`·`signals`·`ifthen` → `desk_reads`. 칸마다 바로 `D/polish-judge-decisions.json`에 덧붙인다.
+   - **윤문 기자**(judge 등급 새 자리 하나, 총평을 쓰지 않은 사람): 위 칸의 글, `core/polish/STYLE.md`, polish.py `GUIDE`만 읽고 다시 쓴다. 총평은 논지와 글쓴이의 목소리가 하나로 이어지는지를 먼저 본다. 순서는 `meaning.line`(첫 장 큰 제목)·`summary` → `meaning.keys` → `meaning.why` → `cal_look`·`fork`·`lead` → `regime`·`signals`·`ifthen` → `desk_reads`. 칸마다 바로 `D/polish-judge-decisions.json`에 덧붙인다. "자료는 12/21까지다" 같은 묵은 날짜 안내를 지운 칸에는 `"drop_date": true`를 붙인다(붙이지 않으면 막힌다).
 2. 제미나이 결과가 08:08 전에 오면(`polish.py wait --id … --until 08:08` → `show`) 아직 안 쓴 칸에 참고한다. 판정 기준은 RUN-front 5-1절 2와 같다.
 3. 08:10 의장이 뜻이 달라진 칸이 없는지, 지난 판의 정정·철회가 첫 화면(제목 또는 `meaning.keys`)에 남아 있는지 훑고(총평은 원문 길이의 90% 아래로 줄면 `reject` — 석스님 12/12 총평 길이 유지) `polish.py apply` → `predict.py check`·`numfill.py lint`·`checks.py --mode pre`를 다시 돌려 fail 0을 확인하고 08:18 전 푸시. 실패하면 그 칸만 원문으로.
 4. 윤문 기자가 실패하면 제미나이 제안을 판정해 넣고, 둘 다 없으면 `meaning.line`·`summary`만 GUIDE 기준으로 직접 다듬어 `self`로 기록한다.
