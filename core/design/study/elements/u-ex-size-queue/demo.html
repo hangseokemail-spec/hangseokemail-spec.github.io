@@ -4,20 +4,20 @@
 svg{position:absolute;inset:0}
 h1{position:absolute;left:64px;top:60px;font-size:68px;line-height:1.16;font-weight:800;letter-spacing:-.045em}
 p{position:absolute;left:66px;top:326px;width:380px;font-size:21px;line-height:1.62;color:#d5dee2;letter-spacing:-.01em;word-break:keep-all}
-small{position:absolute;left:66px;bottom:44px;width:350px;font-size:15px;line-height:1.55;color:#c3d0d6;word-break:keep-all}
+small{position:absolute;left:66px;bottom:40px;width:350px;font-size:15px;line-height:1.55;color:#c3d0d6;word-break:keep-all}
 text{font-family:Pretendard,"Noto Sans KR",sans-serif}
 </style>
 <svg id="s" viewBox="0 0 1366 1024"></svg>
 <h1>달걀 150개와<br>맞먹는<br>알 하나</h1>
 <p>마다가스카르에서 천 년쯤 전에 사라진 코끼리새의 알이다. 길이가 맨 앞에 놓인 벌새 알의 서른세 배다.</p>
-<small>다섯 알을 같은 자로 그렸다. 1cm가 23픽셀.<br>코끼리새와 벌새는 구글 아트 앤 컬처의 소장품(ROM2004_1063_6), 타조와 에뮤는 위키백과. 부피와 달걀 개수(150~180개)는 기네스 세계 기록. 달걀은 보통 크기로 어림했다.</small>
+<small>다섯 알을 같은 자로 그렸다.<br>코끼리새와 벌새는 구글 아트 앤 컬처의 소장품(ROM2004_1063_6), 타조와 에뮤는 위키백과. 부피와 달걀 개수(150~180개)는 기네스 세계 기록. 달걀은 보통 크기로 어림했다.</small>
 <script>
 const K=23,CX=812,E=[
  {n:'코끼리새',L:33,W:24,b:894,k:.02,c:['#fbf3df','#e6d6b4','#a48f66'],d:'33cm, 8.5리터'},
  {n:'타조',L:15,W:13,b:926,k:.03,c:['#fffdf6','#f3e7c9','#b7a27a'],d:'15cm'},
  {n:'에뮤',L:13,W:9,b:948,k:.05,c:['#3f8a78','#1b5a4d','#0b2f29'],d:'13cm'},
  {n:'닭',L:5.75,W:4.45,b:966,k:.1,c:['#f2b08a','#d98a5e','#8c4a2b'],d:'5.7cm'},
- {n:'벌새',L:1,W:.5,b:978,k:.02,c:['#fff','#fff','#dfe6ea'],d:'1cm'}];
+ {n:'벌새',L:1,W:.5,b:1006,k:.02,c:['#fff','#fff','#dfe6ea'],d:'1cm'}];
 // 알: 아래가 뭉툭하고 위가 갸름하다
 function pts(e){const a=[];for(let i=0;i<=120;i++){const t=i/120*2*Math.PI,y=Math.cos(t),x=Math.sin(t)*(1-e.k*3*y*.5-e.k*.4);a.push([CX+x*e.W*K/2,e.b-e.L*K/2-y*e.L*K/2])}return a}
 const path=e=>'M'+pts(e).map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
