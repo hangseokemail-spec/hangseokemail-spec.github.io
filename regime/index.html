@@ -251,7 +251,7 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
   S.push(step('매크로는 얼마나 위험한가',n==null?'?':n+'<small> / 4</small>',four,n==null?'자료가 부족해 집계하지 못했습니다.':n>=3?'켜진 경보가 3개 이상이라 새로 사지 않고, 가진 주식도 줄일 때로 봅니다.':'켜진 경보가 3개보다 적어 가진 주식은 그대로 둡니다.'))}
  else{S.push(step('하락 국면까지 남은 거리',pc(1-p.peak*.9/p.close,1),gz(1-p.peak*.9/p.close,.1,0,'0이 되면 하락 국면'),`종가가 ${f0(p.peak*.9)}까지 내려가면 그날 바로 하락 국면으로 바꿉니다.`));
   S.push(step('최근 변동성으로 도달할 만한가',pc(v.prob.enter_down_63d_formula),gz(v.prob.enter_down_63d_formula,1,.5,'50%부터 꺾일 위험'),'최근 20일의 변동성이 석 달 이어지면 하락 국면에 도달할 이론상 비율입니다. 실제 비율은 이보다 낮았습니다.'));
-  S.push(step('매크로는 얼마나 위험한가',n==null?'?':n+'<small> / 4</small>',four,'켜진 경보 수입니다. 상승 국면에서는 3개 이상이면 새로 사는 것만 미룹니다.'))}
+  S.push(step('매크로는 얼마나 위험한가',n==null?'?':n+'<small> / 4</small>',four,'켜진 경보 수입니다. 상승 국면에서는 3개 이상이면 신규 매수만 보류합니다.'))}
  $('steps').innerHTML=S.join('');
  // ── 경보
  const G={trend:[-12,12],credit:[-10,6],jobs:[0,40],curve:[-2,4]},E={trend:a=>`지수가 200일 평균보다 ${Math.abs(a.value)}% ${a.value<0?'아래':'위'}입니다. 아래로 내려가면 켜집니다.`,credit:a=>`위험한 회사채(HYG)가 국채(IEF)보다 석 달 새 ${Math.abs(a.value)}% ${a.value<0?'더 떨어졌습니다':'더 올랐습니다'}. 3% 넘게 떨어지면 켜집니다.`,jobs:a=>`4주 평균 ${a.level?.toLocaleString()}건으로 1년 최저${a.value<.5?' 수준입니다':`보다 ${a.value}% 많습니다`}. 12% 넘게 늘면 켜집니다.`,curve:a=>`10년 금리가 3개월 금리보다 ${Math.abs(a.value)}%포인트 ${a.value<0?'낮습니다':'높습니다'}. 역전되면 켜집니다.`};
