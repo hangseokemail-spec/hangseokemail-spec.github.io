@@ -30,7 +30,7 @@ HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 KST = dt.timezone(dt.timedelta(hours=9))
 ASK_TIMEOUT = 60          # 초. 글 한 통에 많아야 두 번 부른다(작업 시한 6분)
 ASK_PER_DAY = 30          # 하루에 부르는 횟수. 넘으면 틀로만(한 번에 1~2센트)
-OFF_MIN = 60              # AI가 안 되면 이만큼은 틀로만
+OFF_MIN = 20              # AI가 안 되면 이만큼은 틀로만
 SRC_CHARS = 1500
 
 # AI와 보낸 곳 이름 → 석스님께 보일 이름
@@ -73,6 +73,9 @@ SYSTEM = """당신은 석스님의 비서다. AI 여러 명이 석스님의 금�
 
 지킬 것
 - 재료에 있는 사실만 쓴다. 이유나 결과가 재료에 없으면 지어내지 말고 그 부분은 쓰지 않는다. 숫자, 시각, 이름은 재료 그대로.
+- 석스님께 뜻이 있는 것만 고른다. 몇 번째 화면을 고쳤는지, 어느 칸에 적었는지, 누구 의견을 몇 개 넣었는지 같은 작업 과정은 뺀다. 재료가 길수록 더 많이 버린다.
+- 처음 나오는 앱이나 일 이름에는 무엇인지 짧게 붙인다. 석스 브리프 = 매일 아침 나오는 금융 신문, 석코노미 = 일요일에 나오는 경제 잡지, 실적 레이더 = 기업 실적을 정리하는 앱, 금융 헌장 = 투자할 때 지키기로 한 원칙을 적은 글, 기준판 = 추천 포트폴리오를 정하는 기준표. 석스님이 쓰시는 낱말이 아니면 이름 대신 하는 일을 쓴다.
+- 'v3', '2판', 'R1' 같은 판 번호와 '확신의 세기' 같은 작업 용어는 쓰지 않는다.
 - 끝나지 않은 일을 끝났다고 쓰지 않는다. 늦었는지, 실패했는지, 안 했는지를 흐리지 않는다.
 - 파일 이름, 폴더 길, 작업 번호, 영어 약어는 쓰지 않고 무엇인지 말로 푼다. 회사는 한국말 이름 뒤에 티커를 괄호로 쓴다(재료의 회사 이름표를 따른다. 이름표에 없으면 티커만).
 - 쉬운 말로 바꾼다: 일감 → 맡은 일, 안전망 → 늦은 일을 찾아 주는 자동 점검, a-takeover → 계정 A가 한도에 걸렸을 때 계정 B가 이어받는 일, 듀엣·대장 → 클로드(계정 A 또는 B), 배포 → 홈페이지에 올리기, PR → 아직 적용하지 않은 수정안, 윤문 → 문장 다듬기, 카드 → 요약, 어닝콜 → 실적 발표 통화, 협의체 → 여러 AI가 함께 하는 회의, 장부 → 기록.
@@ -397,7 +400,7 @@ def write(items, clean, st=None, ask=None):
     mats = {i: material(it, clean) for i, it in enumerate(items) if it['kind'] not in ('deploy', 'raw')}
     left = list(mats)
     try:
-        off = bool(log.get('off_until')) and now() < dt.datetime.fromisoformat(log['off_until'])
+        off = bool(log.get('rest_until')) and now() < dt.datetime.fromisoformat(log['rest_until'])
     except ValueError:
         off = False
     day = f'{now():%Y-%m-%d}'
@@ -412,9 +415,9 @@ def write(items, clean, st=None, ask=None):
             f'[소식 {n}]\n{mats[i]}' + (f"\n(앞서 쓴 글이 걸린 이유: {'; '.join(why[i])}. 이 부분을 고쳐 다시 쓴다)" if i in why else '') for n, i in enumerate(left, 1))
         got, err = ask(q)
         if got is None:
-            log['err'], log['off_until'] = err, (now() + dt.timedelta(minutes=OFF_MIN)).isoformat(timespec='seconds')
+            log['err'], log['rest_until'] = err, (now() + dt.timedelta(minutes=OFF_MIN)).isoformat(timespec='seconds')
             break
-        log.pop('off_until', None)
+        log.pop('rest_until', None)
         log.pop('err', None)
         why, order = {}, list(left)
         by_n = {int(g['n']): g for g in got if isinstance(g, dict) and str(g.get('n', '')).isdigit()}
@@ -494,7 +497,7 @@ def selftest():
     if len(calls) != 2 or r[0]['how'] != 'ai' or '오전 4:05' not in r[1]['body']:
         bad.append(('고쳐 쓰기', r))
     r = write([late], same, st, lambda q: (None, '한도'))
-    if r[0]['how'] != '틀' or not st['say'].get('off_until'):
+    if r[0]['how'] != '틀' or not st['say'].get('rest_until'):
         bad.append(('틀로 넘기기', r))
     ask_row = {'kind': 'row', 'type': '끝남', 'by': 'B 듀엣', 'to': 'A 듀엣', 'text': '수정안 두 장은 석스님 허락이 필요함', 'project': 'x'}
     if any('없어요' in p for p in render(write([ask_row], same, {}, lambda q: (None, 'x')))):
