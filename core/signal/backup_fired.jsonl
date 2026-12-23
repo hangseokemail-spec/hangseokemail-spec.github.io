@@ -299,3 +299,4 @@
 {"rel": "core/signal/hq/inbox/20261223-0933-a-takeover-앨범-디스크-회신.md", "at": "2026-12-23T13:48:42+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261223-1348-b-결과.md", "at": "2026-12-23T13:53:49+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261223-1755-b-디자인연구-마지막정리.md", "at": "2026-12-23T19:12:29+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261223-2130-해석실-claim-20261223.md", "at": "2026-12-23T21:36:20+09:00", "app": "b", "status": "fired", "http": 200}
