@@ -302,6 +302,8 @@
      ]
     }
    ],
+   "late_ok_min": 300,
+   "late_ok_why": "12/24 B 실행기: 23:10 칸이 밤 줄 밀림으로 90분 한도를 넘겨 12/23 회차가 사라짐(12/22은 00:39에 간신히 돎) — 새벽 04:10까지 줍게",
    "cron": [
     "40 19 * * *",
     "10 23 * * 1-5"
@@ -16480,6 +16482,8 @@
     "union-room-out",
     "research-sync",
     "research-hub",
+    "gemchat-daily-late",
+    "gemchat-push",
     "gemini-sheet-sync",
     "seoks-fresh-merge",
     "toss-us-close",
@@ -16507,7 +16511,7 @@
     "bridge-model",
     "deploy-site"
    ],
-   "about": "12/23 편지 20261223-0638(풍향계): 창을 05:55부터, keys-work 둘을 브리프 다섯 바로 뒤로(06:30 알림 신호가 5분 밀림) · 아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825) · 같은 날 ④: agent-tasks(브리프 윤문·아스트라 검토 일감, 큰 자리)를 macro 뒤로 — 목록 밖이라 req 푸시 뒤 18~20분 밀려 편집 진행이 kick으로 두 번 깨우던 것(편지 20261216-0812). run.py가 아침 창엔 발행용 일감만 돌림 · 12/21 A 신선도: 석코노미 셋(seokonomy-refs 06:40·lock 06:50·release 06:57, 일요일만)을 맨 앞 — 12/20 일요일 lock 정시 칸이 목록 밖이라 밀려 08:22 손 줄세움·release 09:55(공개 3시간 늦음) · 12/22 06:30 A 신선도: research-sync·research-hub(각 몇 초·20MB 이하)를 브리프 다섯 바로 뒤 — 목록 밖이라 06:07 새 장이 올라와도 아침 창 내내 밀려 글로벌 리서치 카드가 어제 날짜로 1시간 남던 것(12/21 07:13, 12/22 06:30 넘어도 안 돎) · 12/22 06:47: log-tail(로그 끝 보기, 20MB)도 브리프 다섯 뒤 — 아침 창에 서버가 밀릴 때 원인을 볼 길이 막혀 있었음 · 12/22 07:25: key-health(키 건강, 40MB·몇 초)도 브리프 다섯 뒤 — 깨움(triggers/key-health 06:13)이 아침 창 내내 밀림. 브리프 다섯이 늘 먼저라 잠금·공개엔 영향 없음 · 12/22 09:50: stock-data를 prices-daily 바로 뒤(06:40 칸이 밀려 사라져 Stock px가 12/18에 멈춤)"
+   "about": "12/24 B 실행기: 제미나이 아침 일감 둘(gemchat-daily-late·gemchat-push)을 gemini-sheet-sync 앞에 — 목록 밖이라 06:20 칸이 사흘 연달아 08:20~08:42에 나가 브리프 재료로 못 씀 · 12/23 편지 20261223-0638(풍향계): 창을 05:55부터, keys-work 둘을 브리프 다섯 바로 뒤로(06:30 알림 신호가 5분 밀림) · 아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825) · 같은 날 ④: agent-tasks(브리프 윤문·아스트라 검토 일감, 큰 자리)를 macro 뒤로 — 목록 밖이라 req 푸시 뒤 18~20분 밀려 편집 진행이 kick으로 두 번 깨우던 것(편지 20261216-0812). run.py가 아침 창엔 발행용 일감만 돌림 · 12/21 A 신선도: 석코노미 셋(seokonomy-refs 06:40·lock 06:50·release 06:57, 일요일만)을 맨 앞 — 12/20 일요일 lock 정시 칸이 목록 밖이라 밀려 08:22 손 줄세움·release 09:55(공개 3시간 늦음) · 12/22 06:30 A 신선도: research-sync·research-hub(각 몇 초·20MB 이하)를 브리프 다섯 바로 뒤 — 목록 밖이라 06:07 새 장이 올라와도 아침 창 내내 밀려 글로벌 리서치 카드가 어제 날짜로 1시간 남던 것(12/21 07:13, 12/22 06:30 넘어도 안 돎) · 12/22 06:47: log-tail(로그 끝 보기, 20MB)도 브리프 다섯 뒤 — 아침 창에 서버가 밀릴 때 원인을 볼 길이 막혀 있었음 · 12/22 07:25: key-health(키 건강, 40MB·몇 초)도 브리프 다섯 뒤 — 깨움(triggers/key-health 06:13)이 아침 창 내내 밀림. 브리프 다섯이 늘 먼저라 잠금·공개엔 영향 없음 · 12/22 09:50: stock-data를 prices-daily 바로 뒤(06:40 칸이 밀려 사라져 Stock px가 12/18에 멈춤)"
   },
   "oom_retry": 1,
   "repos": {
