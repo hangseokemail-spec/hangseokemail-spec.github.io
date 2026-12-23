@@ -32,7 +32,8 @@ assert H.plan(d, t('2026-12-14T08:00')) == []; ok += 1
 # 3) 12/14 08:16 표시(until 20:00) → 새벽 세 몫 모두, '할 때: 바로'
 d = hub('2026-12-14T20:00+09:00')
 names = H.run(d, t('2026-12-14T08:16'), say=lambda *a: None)
-assert '20261214-0803-A한도-duet-check.md' in names; names = [n for n in names if 'duet-' not in n and 'cover-studio' not in n]  # 12/20 듀엣 점검·대행 몫, 12/21 그림실 안전망은 따로
+assert not any('duet-' in n for n in names); names  # 12/24 맥박 파일 없음 → 듀엣 몫 안 씀
+names = [n for n in names if 'duet-' not in n and 'cover-studio' not in n]  # 12/20 듀엣 점검·대행 몫, 12/21 그림실 안전망은 따로
 assert names == ['20261214-0435-A한도-grok.md', '20261214-0450-A한도-digest.md', '20261214-0547-A한도-research.md'], names; ok += 1
 txt = open(os.path.join(d, 'core', 'b', 'inbox', names[2]), encoding='utf-8').read()
 assert '- 할 때: 바로' in txt and '20261214.html' in txt and '- 급함: 즉시' in txt; ok += 1
@@ -143,4 +144,58 @@ d = whub()                                      # 토요일에 A가 먼저 막�
 json.dump({'at': '2026-12-26T07:30+09:00'}, open(os.path.join(d, 'core', 'a', 'pulse.json'), 'w'))
 H.auto(d, t('2026-12-26T10:00'), say=q)
 assert lj(d)['set_by'] == 'auto' and H.auto_check(d, t('2026-12-27T09:50')) is None and lj(d)['since'].startswith('2026-12-26T07:30'); ok += 1
+
+# 10) 창 끝 마무리(12/24 "서버 코드로") — until 지나면 한 번: 늦은 일감 취소·A가 받을 줄 편지·기록 줄·closed_for
+d = hub('2026-12-21T20:00+09:00')
+lp = os.path.join(d, 'core', 'a', 'LIMIT.json')
+json.dump({'until': '2026-12-21T20:00+09:00', 'since': '2026-12-20T09:45+09:00'}, open(lp, 'w'))
+ib = os.path.join(d, 'core', 'b', 'inbox')
+open(os.path.join(ib, '20261221-2253-A한도-radar-top50.md'), 'w').write('# 늦게 생긴 몫\n')
+open(os.path.join(ib, '20261221-1850-A한도-digest.md'), 'w').write('# 앞선 몫 — B가 끝내게 둠\n')
+open(os.path.join(ib, '20261221-2117-A한도-order-exec.md'), 'w').write('처리: 12/21 21:20 B — 끝\n')
+rd = os.path.join(d, 'core', 'b', 'results', '20261221'); os.makedirs(rd)
+open(os.path.join(rd, 'A한도-order-exec-1217.md'), 'w').write('- 제 안: A — 포트 승격 확인\n- 전략실 몫: 없음\n- 제 안: A 보유 종목 비중 조정\n- 전략실 몫: 키 ghp_abcdefghijklmnop 바꾸기\n- 그냥 줄\n')
+open(os.path.join(rd, '다른-결과.md'), 'w').write('- 제 안: A 이건 A한도 결과 아님\n')
+assert H.close_due(d, t('2026-12-21T19:59')) is None; ok += 1                      # 아직 창 안
+assert H.close_due(d, t('2026-12-25T20:01')) is None; ok += 1                      # 72시간 넘음
+cp = H.close_plan(d, t('2026-12-21T20:10'))
+assert cp[0] == ['20261221-2253-A한도-radar-top50.md'] and cp[3] == 1 and cp[2] == 2, cp; ok += 1
+assert [l for _, l in cp[1]][0].startswith('- 제 안: A — 포트') and sum('옮기지 않은' in l for _, l in cp[1]) == 2 and not any('ghp_' in l or '비중' in l for _, l in cp[1]); ok += 1
+w = H.run(d, t('2026-12-21T20:10'), say=lambda *a: None)
+assert w == [], w; ok += 1                                                          # 창이 끝났으니 새 일감은 없음
+assert os.path.exists(os.path.join(ib, 'done', '20261221-2253-A한도-radar-top50.md')) and not os.path.exists(os.path.join(ib, '20261221-2253-A한도-radar-top50.md')); ok += 1
+assert open(os.path.join(ib, 'done', '20261221-2253-A한도-radar-top50.md'), encoding='utf-8').read().startswith('처리: '); ok += 1
+assert os.path.exists(os.path.join(ib, '20261221-1850-A한도-digest.md')); ok += 1     # 앞선 몫은 그대로
+hq = os.listdir(os.path.join(d, 'core', 'signal', 'hq', 'inbox'))
+assert len(hq) == 1 and hq[0].endswith('-duet-A복귀-넘겨받을것.md'), hq; ok += 1
+lt = open(os.path.join(d, 'core', 'signal', 'hq', 'inbox', hq[0]), encoding='utf-8').read()
+assert '포트 승격' in lt and 'ghp_' not in lt and '비중' not in lt and '- 받는 곳: hq' in lt; ok += 1
+log = open(os.path.join(d, 'core', 'a', 'duet_log.md'), encoding='utf-8').read()
+assert 'A 복귀(서버)' in log and '취소한 일감 1' in log; ok += 1
+assert json.load(open(lp))['closed_for'] == '2026-12-21T20:00+09:00' and H.close_due(d, t('2026-12-21T20:20')) is None; ok += 1   # 한 번만
+# 모을 줄이 없으면 편지 없이 기록만
+d = hub('2026-12-21T20:00+09:00')
+H.close(d, t('2026-12-21T20:10'), say=lambda *a: None)
+assert not os.path.exists(os.path.join(d, 'core', 'signal', 'hq', 'inbox')) and '편지 없음' in open(os.path.join(d, 'core', 'a', 'duet_log.md'), encoding='utf-8').read(); ok += 1
+# 시험 모드는 아무것도 안 씀
+d = hub('2026-12-21T20:00+09:00')
+H.close(d, t('2026-12-21T20:10'), dry=True, say=lambda *a: None)
+assert not os.path.exists(os.path.join(d, 'core', 'a', 'duet_log.md')) and H.close_due(d, t('2026-12-21T20:10')); ok += 1
+
+# 11) 듀엣 A 멈춤 판정(12/24) — 듀엣 맥박이 살아 있거나 A 맥박이 살아 있으면 duet-share 안 씀, 둘 다 끊기면 씀
+d = hub('2026-12-28T20:00+09:00')
+pp = os.path.join(d, 'core', 'a', 'pulse.json'); dpp = os.path.join(d, 'core', 'a', 'duet_pulse.json')
+json.dump({'from': [0, '20:00'], 'to': [0, '20:00'], 'window': {'from': [0, '20:00'], 'to': [0, '20:00']}, 'stale_min': 250, 'duet_stale_h': 7}, open(os.path.join(d, 'core', 'a', 'WATCH.json'), 'w'))
+ds = lambda now: [n for n, _, _ in H.plan(d, t(now)) if 'duet-share' in n]
+assert H.duet_down(d, t('2026-12-27T12:00')) is False and ds('2026-12-27T12:00') == []; ok += 1          # A 맥박 파일 없음 → 모름 → 안 깨움
+json.dump({'at': '2026-12-27T11:30+09:00'}, open(pp, 'w'))
+assert H.duet_down(d, t('2026-12-27T12:00')) is False and ds('2026-12-27T12:00') == []; ok += 1          # A 맥박 살아 있음(정해진 넘김 창이라도)
+json.dump({'at': '2026-12-27T06:00+09:00'}, open(pp, 'w'))
+assert H.duet_down(d, t('2026-12-27T12:00')) is True; ok += 1                                               # A 맥박 6시간 끊김, 듀엣 맥박 없음
+assert ds('2026-12-27T12:00') == ['20261227-0837-A한도-duet-share.md', '20261227-1137-A한도-duet-share.md'], ds('2026-12-27T12:00'); ok += 1
+json.dump({'at': '2026-12-27T10:00+09:00'}, open(dpp, 'w'))
+assert H.duet_down(d, t('2026-12-27T12:00')) is False; ok += 1                                              # 듀엣 맥박이 7시간 안이면 살아 있음
+json.dump({'at': '2026-12-27T03:00+09:00'}, open(dpp, 'w'))
+assert H.duet_down(d, t('2026-12-27T12:00')) is True; ok += 1                                               # 듀엣 맥박도 오래됨
+assert not any(j['id'] == 'duet-check' for j in json.load(open(REAL, encoding='utf-8'))['jobs']); ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')

@@ -1,0 +1,106 @@
+{
+ "how": "meaning.basis",
+ "why_hash": "b3e06b1bc0da",
+ "basis": {
+  "cl:2026-12-24:us-intraday-1223-calm": {
+   "rank": 7,
+   "title": "근원 PCE 3년 만에 최고, S&P500은 유가 하락에 반등",
+   "tokens": [
+    "⟦card:cl:2026-12-24:core-pce-34-three-year-high#1⟧",
+    "⟦card:cl:2026-12-24:core-pce-34-three-year-high#2⟧",
+    "⟦card:cl:2026-12-24:core-pce-34-three-year-high#3⟧",
+    "⟦card:cl:2026-12-24:jan-hike-85-march-next#1⟧",
+    "⟦card:cl:2026-12-24:jan-hike-85-march-next#3⟧",
+    "⟦card:cl:2026-12-24:pce-services-took-over#1⟧",
+    "⟦card:cl:2026-12-24:pce-services-took-over#2⟧",
+    "⟦card:cl:2026-12-24:pce-services-took-over#3⟧",
+    "⟦card:cl:2026-12-24:yearend-funding-watch#1⟧",
+    "⟦card:cl:2026-12-24:yearend-funding-watch#2⟧",
+    "⟦px:NVDA|d1|pct1⟧",
+    "⟦spx|d1|pct1⟧",
+    "⟦spx|last|num0⟧",
+    "⟦us10y|last|num2⟧",
+    "⟦wti|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-24:core-pce-34-three-year-high#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-24:core-pce-34-three-year-high#1⟧",
+    "⟦card:cl:2026-12-24:jan-hike-85-march-next#1⟧",
+    "⟦spx|d1|pct1⟧",
+    "⟦wti|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "b89cc5218e3b",
+    "one": "5b2143616b53",
+    "dir": "up",
+    "stance": null
+   }
+  },
+  "cl:2026-12-24:trump-chip-bill-trade-war": {
+   "rank": 5,
+   "title": "미·중 무역 휴전 6개월 연장…트럼프, 칩 수출통제법 서명은 미정",
+   "tokens": [
+    "⟦card:cl:2026-12-24:china-rare-earth-ban-weighed#1⟧",
+    "⟦card:cl:2026-12-24:china-rare-earth-ban-weighed#3⟧",
+    "⟦card:cl:2026-12-24:gallium-fine-shinetsu#1⟧",
+    "⟦card:cl:2026-12-24:gallium-fine-shinetsu#2⟧",
+    "⟦card:cl:2026-12-24:match-asml-10pct-rbc#1⟧",
+    "⟦card:cl:2026-12-24:rare-earth-stocks-surge#1⟧",
+    "⟦card:cl:2026-12-24:trump-chip-bill-trade-war#1⟧",
+    "⟦px:ASML|d1|pct1⟧",
+    "⟦px:NVDA|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-24:gallium-fine-shinetsu#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-24:china-rare-earth-ban-weighed#1⟧",
+    "⟦card:cl:2026-12-24:gallium-fine-shinetsu#1⟧",
+    "⟦card:cl:2026-12-24:match-asml-10pct-rbc#1⟧",
+    "⟦px:NVDA|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "bc4d08083ea7",
+    "one": "7da2bf4ea142",
+    "dir": "mix",
+    "stance": null
+   }
+  },
+  "cl:2026-12-24:durable-goods-capex-cool": {
+   "rank": 9,
+   "title": "3분기 고성장 뒤 11월 기업 주문·신규주택 판매 동반 감소",
+   "tokens": [
+    "⟦card:cl:2026-12-24:durable-goods-capex-cool#1⟧",
+    "⟦card:cl:2026-12-24:durable-goods-capex-cool#2⟧",
+    "⟦card:cl:2026-12-24:durable-goods-capex-cool#3⟧",
+    "⟦card:cl:2026-12-24:fringe-car-home-plans-low#1⟧",
+    "⟦card:cl:2026-12-24:fringe-car-home-plans-low#2⟧",
+    "⟦card:cl:2026-12-24:jan-hike-85-march-next#2⟧",
+    "⟦card:cl:2026-12-24:new-home-sales-562k#1⟧",
+    "⟦card:cl:2026-12-24:new-home-sales-562k#2⟧",
+    "⟦card:cl:2026-12-24:new-home-sales-562k#3⟧",
+    "⟦card:cl:2026-12-24:spending-outruns-income#1⟧",
+    "⟦card:cl:2026-12-24:spending-outruns-income#2⟧",
+    "⟦card:cl:2026-12-24:spending-outruns-income#3⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-24:new-home-sales-562k#2⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-24:durable-goods-capex-cool#1⟧",
+    "⟦card:cl:2026-12-24:durable-goods-capex-cool#3⟧",
+    "⟦card:cl:2026-12-24:fringe-car-home-plans-low#1⟧",
+    "⟦card:cl:2026-12-24:new-home-sales-562k#2⟧"
+   ],
+   "concl": {
+    "last": "118bd58c7910",
+    "one": "4118645abeb4",
+    "dir": "down",
+    "stance": null
+   }
+  }
+ },
+ "missing_at_snap": []
+}
