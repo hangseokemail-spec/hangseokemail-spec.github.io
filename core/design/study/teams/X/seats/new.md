@@ -10,7 +10,7 @@
 | x-new-one-panel-one-screen | 네이버웹툰 새 연재 13편 | 다섯 해 사이 칸이 커진 것을 화소로 확인했다 |
 | x-new-ordinary-as-specimen | ヒトナー | 아는 것을 모르는 눈으로 적게 해 수업에 바로 쓴다 |
 | x-new-far-voice | さむわんへるつ | 한 목소리가 여러 곳에 닿는 것을 그릇 하나로 잇는다 |
-| x-new-ground-is-past | ウェイバーズ, 처음인척 하지마 | 서로 다른 두 나라의 작품이 바탕색으로 지난 일을 가른다 |
+| x-new-ground-is-past | ウェイバーズ, 처음인척 하지마 | 서로 다른 두 나라의 작품이 바탕색으로 지난 일을 가른다. 되짚기에서 뺌(seats/사.md) |
 | x-new-noise-fades | 저궤도인간 | 조용해지는 과정을 풍선의 크기와 밝기로 보인다 |
 | x-new-people-one-colour | 오사카 환상선 | 사람과 자리와 힘에 색을 나눠 맡긴다 |
 

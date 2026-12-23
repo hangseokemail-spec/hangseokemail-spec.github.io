@@ -47,8 +47,13 @@
   "class": "소라의 쏴아 소리를 컵에서 똑같이 들려주고 무슨 소리인지 묻는다"
  },
  "kids": "만화에 대한 어린이 반응은 모름. 견본의 소라와 컵은 교실에서 바로 해 볼 수 있다",
- "measured": "칸 배치와 차례는 직접 봄. 높이 비율은 어림이다. 소라와 컵이 둘 다 주변 소리를 키운다는 설명은 https://www.livescience.com/33041-why-do-seashells-sound-like-the-ocean.html 에서 옥스퍼드대와 샐퍼드대 연구자의 말로 확인",
+ "measured": "칸 배치와 차례는 직접 봄. 소리 글자는 두 칸 모두 칸 왼쪽에서 약 42화소, 위에서 약 45화소에 있고 높이는 칸의 약 29%다. 소라와 컵이 둘 다 주변 소리를 키운다는 설명은 https://www.livescience.com/33041-why-do-seashells-sound-like-the-ocean.html 에서 옥스퍼드대와 샐퍼드대 연구자의 말로 확인",
  "demo": "demo.html",
  "by": "X팀 short",
- "rebuild": null
+ "rebuild": {
+  "score": 8,
+  "by": "X팀 되짚기 사",
+  "at": "2026-12-24",
+  "missing": "한 작품에서만 봤다"
+ }
 }
