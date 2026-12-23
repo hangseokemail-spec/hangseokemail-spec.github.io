@@ -117,7 +117,8 @@ function draw(){g.setTransform(D,0,0,D,0,0);g.fillStyle='#1f8fe0';g.fillRect(0,0
  for(const r of rings){const u=r.a/.34,o=1-(1-u)**3;g.strokeStyle='#fff';g.globalAlpha=1-u;g.lineWidth=(1-u)*(7+r.l*4);circ(r.x,r.y,18+o*(38+r.l*34));g.stroke();if(u<.4){g.fillStyle='#fff';g.save();g.translate(r.x,r.y);g.beginPath();const q=(30+r.l*13)*(1-u*2);for(let i=0;i<12;i++){const a=i/12*TAU+r.x,l=i%2?q*.42:q*(i%4?1.25:.9);g.lineTo(Math.cos(a)*l,Math.sin(a)*l)}g.fill();g.restore()}g.globalAlpha=1}
  for(const s of spill)bag(g,s.x,s.y,s.s,s.r,s.c);
  for(const k of kids)kid(k);
- for(const c of conf){g.save();g.translate(c.x,c.y);g.rotate(c.r);g.scale(1,Math.cos(c.f));g.fillStyle=c.c;g.fillRect(-c.w/2,-c.h/2,c.w,c.h);g.restore()}
+ // 내려온 글 앞은 비운다. 색종이는 글 뒤로 지나간다
+ const cs=Math.cos(th),sn2=Math.sin(th);for(const c of conf){if(ban>.2){const dx=c.x-p.x,dy=c.y-p.y,u=dx*cs-dy*sn2,v=dx*sn2+dy*cs;if(Math.abs(u)<RR*.34&&v>-RR*.7&&v<-RR*.7+Math.min(GY-34-p.y+RR*.7,RR*3.7)*ban)continue}g.save();g.translate(c.x,c.y);g.rotate(c.r);g.scale(1,Math.cos(c.f));g.fillStyle=c.c;g.fillRect(-c.w/2,-c.h/2,c.w,c.h);g.restore()}
  g.restore();
  // 이은 수
  if(combo>0&&!burstAt){const s=(L?Math.min(H*.46,W*.3):Math.min(W*.4,H*.2))*(.62+.13*lvl)*(L&&combo>9?.86:1),x=L?W*.21:W*.5,y=L?H*.52:H*.605,dr=drop?cl((t-drop)/260):0;g.save();g.translate(x,y+dr*dr*H*.5);const z=SM.plain?1:1+pop*(.2+.07*lvl);g.rotate((SM.plain?0:pop*.05*(combo%2?1:-1))+dr*.5);g.scale(z,z);g.globalAlpha=1-dr;const c=['#ffffff','#ffffff','#ffe14a','#ffe14a'][SM.plain?0:lvl];g.lineJoin='round';g.font=`900 ${s}px ${FF}`;g.textAlign='center';g.lineWidth=s*.11;g.strokeStyle='#0c4f9e';g.strokeText(String(combo),s*.01,s*.35+s*.03);txt(String(combo),0,s*.35,s,900,c,'center');g.restore();g.globalAlpha=1}

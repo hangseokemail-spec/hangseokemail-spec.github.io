@@ -163,8 +163,8 @@ function ladder(){const now=SM.now();g.textAlign='center';g.textBaseline='middle
   }
  else{const y=B.y+B.h+12+(H-B.y-B.h-12)/2;let x=B.x;const w=B.w,rs=K.map((k,i)=>w*(.031+i*.0062));let s=0;rs.forEach(r=>s+=r*2);const gap=(w-s)/6;for(let i=0;i<7;i++){x+=rs[i];step1(i,x,y,rs[i]);x+=rs[i]+gap}}
  // 다음에 나올 친구: 들고 있는 친구가 지나가지 않는 자리
- const side=B.wide&&B.x>112,nx=side?B.x-62:B.x+52,ny=side?B.y+(next==2?78:64):30,nr=side?Math.min(30,K[next].r*U*.62):Math.min(next==2?12:14,K[next].r*U*.42);icon(next,nx,ny,nr,1);
- g.textAlign=side?'center':'left';g.font=`700 ${side?18:15}px Pretendard,"Apple SD Gothic Neo",system-ui`;g.fillStyle='#b9caff';g.fillText('다음',side?nx:B.x+2,side?B.y+8:30)}
+ const side=B.wide&&B.x>112,far=!side&&H<600&&aimX<B.x+B.w*.5?B.w-68:0,nx=side?B.x-62:B.x+52+far,ny=side?B.y+(next==2?78:64):30,nr=side?Math.min(30,K[next].r*U*.62):Math.min(next==2?12:14,K[next].r*U*.42);icon(next,nx,ny,nr,1);
+ g.textAlign=side?'center':'left';g.font=`700 ${side?18:15}px Pretendard,"Apple SD Gothic Neo",system-ui`;g.fillStyle='#b9caff';g.fillText('다음',side?nx:B.x+2+far,side?B.y+8:30)}
 function step1(i,x,y,r){const on=i<=best,t=(SM.now()-glow[i])/520;let s=1;if(glow[i]&&t<1&&!SM.plain)s=1+Math.sin(t*Math.PI*2.5)*.32*(1-t);icon(i,x,y,r*.86*s,on)}
 /* 손 */
 const pos=e=>({x:e.clientX,y:e.clientY});
