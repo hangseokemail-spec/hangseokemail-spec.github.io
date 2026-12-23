@@ -204,7 +204,7 @@ const ROW = {
   go: z => z.freshBuy ? ROW.up(z) : act(z, false, z.trend == null ? 'BUY' : `추세 ${pt(z.trend)}점`, z.stage === 'turn' ? `막 시작, ${z.tdays}일째` : z.stage === 'load' ? (z.back ? '쉬었다 다시 오름' : `오른 지 ${z.tdays}일${z.more ? ' 넘음' : '째'}`) : TR.NAME[z.stage] || ''),
   slow: z => z.freshBuy ? ROW.up(z) : z.freshSell ? ROW.down(z) : act(z, false, z.door ? (z.gate > z.close ? gapTo(z, z.gate) : '가격은 충족') : z.early == null ? '반년 넘게' : `${z.early}일 유지하면`, z.door ? `${usd(z.gate, z.t)} 위면` : z.early == null ? '주가가 올라도 아직' : `${usd(z.gate, z.t)} 위를`),
   stop: z => z.freshSell ? ROW.down(z) : z.state === 'avoid' ? act(z, true, 'SELL', `${z.days}일째`) : act(z, true, '일부 SELL', '막 내려옴'),
-  hold: z => act(z, true, z.stage === 'load' ? `추세 ${pt(z.trend)}점` : 'HOLD', z.stage === 'load' ? `오른 지 ${z.tdays}일${z.more ? ' 넘음' : '째'}` : z.p == null ? '' : `새 고점 먼저 100번 중 ${Math.round(z.p * 100)}번`),
+  hold: z => act(z, true, z.stage === 'load' ? `추세 ${pt(z.trend)}점` : 'HOLD', z.stage === 'load' ? `오른 지 ${z.tdays}일${z.more ? ' 넘음' : '째'}` : z.p == null ? '' : `과거 ${Math.round(z.p * 100)}% 회복`),
   up: z => z.freshBuy ? act(z, false, '장중에 넘음', '<span class="now">이대로 마감하면</span>') : act(z, false, gapTo(z, z.gate), `${usd(z.gate, z.t)} 위면`),
   down: z => { if (z.freshSell) return act(z, true, '장중에 이탈', '<span class="now">이대로 마감하면</span>'); const x = ACT.nearSell(z); return act(z, true, gapTo(z, x.v), `${usd(x.v, z.t)} 아래면`) }};
 let all = '';

@@ -23,6 +23,7 @@
 ## 2. 받는 쪽 — 서버 작업 하나가 합집합을 받는다
 - 종목 = `core/data/consumers.json` 앱별 universe의 합집합(12/1: 1,291개 — 미국·지수·환율·선물 655, 국내 636, 장중 130). 앱 목록 파일이 바뀌면 다음 회차에 저절로 따라간다(코드 그대로). 원천을 못 읽은 날은 지난 목록을 30일 유지.
 - 받는 곳: 야후 v8 chart(일봉 `interval=1d&events=div,split&includeAdjustedClose=true`, query2 → 막히면 query1, UA는 짧게 `Mozilla/5.0` — 긴 브라우저 UA는 429), 장중은 spark 20개 묶음. 처음은 앱이 요구한 깊이까지(미국 1985~·국내 2000~·Picker 2005~), 그 뒤는 마지막 날 −20일부터 증분. 겹친 날짜의 조정가가 0.2% 넘게 바뀌면(분할·배당 재조정) 그 종목만 처음부터.
+- **원천이 지난 거래일을 뒤늦게 비우면 받아 둔 줄을 남긴다**(12/23 — 야후가 코스피·코스닥 12/22 종가를 비워 풀 줄이 지워짐): 국내·미국 거래일이고 새로 받은 구간 안쪽일 때만. 메운 종목·날짜는 manifest 회차 `kept`. 시험 `core/data/test_pool_merge.py`.
 - 덜 끝난 봉은 넣지 않는다: 미국 종목·지수는 core/calendar.json 마감(반일장 13:00)+10분 전의 오늘 봉을 버리고, 국내는 16:00 KST 전 오늘 봉을 버림. 반일장처럼 마지막 봉 종가가 비면 regularMarketPrice로 채움.
 - 표준 모양(서버 `bars/<종목>.csv`): `date,open,high,low,close,adjclose,volume,div,split` — close·OHLC는 분할 반영(체결가), adjclose는 분할·배당 반영, div·split은 그날 사건. 출처·받은 시각은 `bars/_index.json`과 회차 일지 `journal/<날짜>.csv`(종목·날짜·OHLCV·조정가·출처·받은 시각)에.
 - 시각(서버 작업, KST):

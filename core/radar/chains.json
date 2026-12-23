@@ -1,8 +1,8 @@
 {
  "version": 2,
- "asof": "2026-12-08",
+ "asof": "2026-12-23",
  "owner": "radar-chain",
- "note": "실 정의. 마디 순서 = 수요 → 공급(화면 왼→오, 휴대폰 위→아래). steps 한 칸에 nodes가 둘 이상이면 갈래(같은 깊이에서 돈이 나뉘어 가는 곳). tickers 순서 = 대표 순서(마디 숫자·한마디는 앞에서부터 발표한 회사). home = 회사 한 장에서 보여 줄 기본 실/마디. private = 상장 안 된 회사(신호 없음, 이름만). home 값이 null = 실 밖(통신·리츠 — peers 동종 비교 묶음) — 회사 한 장에서 실 띠를 숨김. 한 회사가 여러 마디 tickers에 있으면 home 말고는 보조 자리. alias = 다른 이름으로 들어온 티커를 이 파일 티커로 바꿈. peers = 실 밖 동종 비교 묶음(실 띠 대신 같은 업종끼리 숫자 비교). 명부(100위·실 핵심·실 밖)는 universe.json.",
+ "note": "실 정의. 마디 순서 = 수요 → 공급(화면 왼→오, 휴대폰 위→아래). steps 한 칸에 nodes가 둘 이상이면 갈래(같은 깊이에서 돈이 나뉘어 가는 곳). tickers 순서 = 대표 순서(마디 숫자·한마디는 앞에서부터 발표한 회사). home = 회사 한 장에서 보여 줄 기본 실/마디. private = 상장 안 된 회사(신호 없음, 이름만). home 값이 null = 실 밖(통신·리츠 — peers 동종 비교 묶음) — 회사 한 장에서 실 띠를 숨김. 한 회사가 여러 마디 tickers에 있으면 home 말고는 보조 자리. alias = 다른 이름으로 들어온 티커를 이 파일 티커로 바꿈. peers = 실 밖 동종 비교 묶음(실 띠 대신 같은 업종끼리 숫자 비교). 명부(100위·실 핵심·실 밖)는 universe.json. scouts = 변화 관찰 기업(12/23 — 추천·보유와 무관하게 미래 변화의 흔적을 읽으려고 어닝콜을 보는 곳. 실 핵심 상한·마디 온도·판정 개수·실적 흐름 네 칸·주간 총평에서는 뺀다).",
  "chains": [
   {
    "id": "ai_infra",
@@ -457,7 +457,8 @@
         "AMGN",
         "PFE",
         "NVS",
-        "GILD"
+        "GILD",
+        "ALNY"
        ]
       },
       {
@@ -470,7 +471,10 @@
         "ABT",
         "BSX",
         "SYK",
-        "MDT"
+        "MDT",
+        "NTRA",
+        "HTFL",
+        "PODD"
        ]
       }
      ]
@@ -530,7 +534,8 @@
        "role": "산업용 아날로그 칩 — 재고가 먼저 움직임",
        "tickers": [
         "TXN",
-        "ADI"
+        "ADI",
+        "CGNX"
        ]
       }
      ]
@@ -716,7 +721,12 @@
   "TMUS": null,
   "VZ": null,
   "T": null,
-  "WELL": null
+  "WELL": null,
+  "NTRA": "health/device",
+  "HTFL": "health/device",
+  "PODD": "health/device",
+  "ALNY": "health/pharma",
+  "CGNX": "economy/parts"
  },
  "names": {
   "OPENAI": "OpenAI",
@@ -856,7 +866,12 @@
   "TMUS": "T모바일",
   "VZ": "버라이즌",
   "T": "AT&T",
-  "WELL": "웰타워"
+  "WELL": "웰타워",
+  "NTRA": "나테라",
+  "HTFL": "하트플로",
+  "PODD": "인슐렛",
+  "ALNY": "앨나일람",
+  "CGNX": "코그넥스"
  },
  "alias": {
   "ANTHROPIC": "ANT",
@@ -884,5 +899,27 @@
     "WELL"
    ]
   }
- ]
+ ],
+ "scouts": {
+  "NTRA": {
+   "why": "암이 다시 생기는지 피 검사로 먼저 찾기",
+   "since": "2026-12-23"
+  },
+  "HTFL": {
+   "why": "심장 CT로 혈관이 막혔는지 먼저 보기",
+   "since": "2026-12-23"
+  },
+  "PODD": {
+   "why": "당뇨 환자의 자동 인슐린 투여",
+   "since": "2026-12-23"
+  },
+  "ALNY": {
+   "why": "심장병을 RNA 약으로 치료하기",
+   "since": "2026-12-23"
+  },
+  "CGNX": {
+   "why": "공장의 AI 눈(기계 시각)",
+   "since": "2026-12-23"
+  }
+ }
 }

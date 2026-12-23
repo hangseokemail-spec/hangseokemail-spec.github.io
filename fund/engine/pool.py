@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """석스님 공동 풀(허브 저장소)에서 읽는 다리. 분기 재무·일별 종가·주식 수·어닝콜 카드·실적 일정.
 값을 고치지 않는다. 빈 값은 None 그대로. 저장소 위치: 환경변수 HUB, LEDGER."""
-import json, os, glob, math, datetime as dt, statistics as st, functools
+import json, os, sys, glob, math, datetime as dt, statistics as st, functools
 HOME = os.path.expanduser('~')
 UP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # 허브 안 fund/에 있을 때의 허브 뿌리
 SRV = (os.environ.get('RUNNER_ROOT') or '/srv/seoks') + '/repos/all/'
 def _first(has, *ps): return next((p for p in ps if p and os.path.exists(p + has)), ps[-1])
 HUB = _first('/stock/data/fund/US_STOCK.json', os.environ.get('HUB'), UP, HOME + '/hangseokemail-spec/hangseokemail-spec.github.io', SRV + 'hangseokemail-spec.github.io@main')
 LEDGER = _first('/radar/cards_api', os.environ.get('LEDGER'), HOME + '/seoks-ledger', SRV + 'seoks-ledger@main')
+if not os.path.exists(LEDGER + '/radar/cards_api'): print('경고: 어닝콜 카드 폴더(LEDGER)를 찾지 못했습니다. 회사 전망 없이 계산하므로 공개 화면과 숫자가 다릅니다.', file=sys.stderr)
 D = dt.date.fromisoformat
 iso = lambda n: f'{n // 10000}-{n // 100 % 100:02d}-{n % 100:02d}'
 COL = ['end', 'filed', 'rev', 'oi', 'ni', 'eps', 'gp', 'cfo', 'capex', 'ta', 'eq', 'bb', 'div']
@@ -90,7 +91,7 @@ def rows(t, asof=None, fix=True):
         if fix: _same(t, R, asof)
         _annual_fix(R); R = [r for r in R if asof is None or r['filed'] <= asof]
         while R and R[-1].get('gap'): R.pop()
-        _capex_fill(R); _oneoff(R); return R
+        _capex_real(t, R); _capex_fill(R); _oneoff(R); return R
     f = fund()['t'].get(t)
     if not f: return []
     R = []
@@ -128,10 +129,13 @@ def rows(t, asof=None, fix=True):
     if fix: _same(t, R, asof)
     _annual_fix(R); R = [r for r in R if asof is None or r['filed'] <= asof]
     while R and R[-1].get('gap'): R.pop()
-    _capex_fill(R); _oneoff(R)
+    _capex_real(t, R); _capex_fill(R); _oneoff(R)
     return R
 
 AUTO = (1 / 10, 1 / 8, 1 / 5, 1 / 4, 1 / 3, 1 / 2, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50)
+
+def _capex_real(t, R):
+    import capex; capex.fill(t, R)
 
 def _capex_fill(R):
     """설비투자 칸이 빈 회사: 마지막으로 알려진 1년의 '설비투자 ÷ 매출'로 어림하고 표시해 둔다."""

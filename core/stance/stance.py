@@ -781,7 +781,9 @@ def material(D):
 def seat_prompt(who, D):
     mode = ('어제 협의체 판단(재료의 prev_stance)을 유지할지 수정할지만 묻는다 — 수정하면 무엇이 달라졌는지.\n'
             if D.get('mode') == 'review' else '')
-    return (ROLE[who] + '\n' + mode +
+    sys.path.insert(0, os.path.join(HUB0, 'core', 'tools'))
+    import motto  # 12/23 석스님 기본 모토(core/future/MOTTO.md)
+    return (ROLE[who] + motto.guide('stance') + '\n\n' + mode +
             '시장 전체(미국 주식)의 대세만 본다 — 개별 종목 매매 권유·보유 언급 금지. 펀더(실적 레이더)·센티·매크로를 다 본다. '
             '다른 자리 의견은 보지 않는다. invalid_if는 코드로 잴 수 있는 숫자 2~4개(what은 틀의 값 가운데 하나).\n'
             '아래 JSON 틀 그대로 답한다(설명 글 없이 JSON만):\n' + json.dumps(FRAME, ensure_ascii=False) +
@@ -905,7 +907,7 @@ def decide(hub, day, t=None, force=False, dry=False):
 - 모델: top
 - 상한: 웹 검색 3회 · 계정 B 사용량 약 4% 안 · API 0
 - 자리: {', '.join(came) or '없음'} 참석 · {len(SEATS) - len(came)}자리 불참
-- 할 일: JUDGE.md 17절대로 Fable 자리가 시장 대세를 정한다. 허브 `{rel}/dossier/{day}.md`(재료 — 펀더는 실적 레이더 중심)·`{rel}/seats/{day}.json`(자리 의견, '불참'이면 그 자리 없이)·`{rel}/current.json`(지금 대세)을 읽고, 자리 의견은 받되 독립으로 판단한다. {note}
+- 할 일: 먼저 `core/future/MOTTO.md`(석스님의 기본 모토)를 읽는다. JUDGE.md 17절대로 Fable 자리가 시장 대세를 정한다. 허브 `{rel}/dossier/{day}.md`(재료 — 펀더는 실적 레이더 중심)·`{rel}/seats/{day}.json`(자리 의견, '불참'이면 그 자리 없이)·`{rel}/current.json`(지금 대세)을 읽고, 자리 의견은 받되 독립으로 판단한다. {note}
   **`{rel}/current.json`과 `{rel}/log/{day}.json` 두 파일만** 같은 내용으로 쓴다: {{"day":"{day}","at","by":"fable"|"opus×2","phase":"{'|'.join(PHASES)}","direction":"{'|'.join(DIRS)}","conf":정수,"changed":"바뀐 점 한 줄(유지면 '유지 — 까닭')","why":{{"fund","senti","macro","all"}},"valid_until":"YYYY-MM-DD","invalid_if":[{{"what":"SPY|QQQ|^GSPC|^NDX|vix|hy|fg|a50|dgs10","op":"<|>","value":숫자,"text":"쉬운 말"}}],"confirm_if":["…"],"alarm":"","seats":{{"gpt":"한 줄","gemini":"한 줄","muse":"한 줄"}},"next":"다음 협의체(토 07:00 정기 또는 조건)"}}.
   invalid_if는 코드가 재는 숫자 2~4개(stance.py measure_now가 읽는 what만). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2'. 행동 요령·트리거·알림·화면은 건드리지 않는다 — 반영은 서버 apply가 낸 다음 일감(Opus).
 - 지킬 것: 공개 허브라 보유·계좌·비중을 쓰지 않는다(시장 판단만). 시장 폭 숫자(상승·하락 종목 수·50일선 위 비율)를 글에 쓰면 그 줄의 기준일(dossier '시장 내부' asof)을 함께 적는다 — 판정일보다 앞선 날이면 'MM/DD 기준'으로(12/22 B 지적: 12/18 판정 글에 12/17 줄). 커밋 뒤 `python3 core/stance/stance.py lint --day {day}` 0.

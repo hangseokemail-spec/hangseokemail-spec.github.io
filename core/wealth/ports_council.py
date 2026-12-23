@@ -589,7 +589,9 @@ SEAT_ROLE = {
 
 def seat_prompt(who, d):
     body = compact(d, with_weight=(who != 'muse'))
-    return (SEAT_ROLE[who] + '\n\n잣대(JUDGE 16절): 이 변화가 지금부터 2~3개월 기대 수익률을 안 할 때보다 높이나 — 숫자 규칙은 참고 조건. '
+    sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
+    import motto  # 12/23 석스님 기본 모토(core/future/MOTTO.md)
+    return (SEAT_ROLE[who] + motto.guide('ports') + '\n\n잣대(JUDGE 16절): 이 변화가 지금부터 2~3개월 기대 수익률을 안 할 때보다 높이나 — 숫자 규칙은 참고 조건. '
             '현금 권고 금지·가격만으로 판다 금지. 다른 자리 의견은 보지 않고 네 렌즈로만.\n'
             '포트마다 하나씩, 아래 JSON 틀 그대로 답한다(설명 글 없이 JSON만):\n' + json.dumps(QFRAME, ensure_ascii=False)
             + '\n\n[안건]\n' + json.dumps(body, ensure_ascii=False))
@@ -786,7 +788,7 @@ def decide(L, hub, key, t=None, dry=False):
         B.write(os.path.join(d, 'agenda.json'), {'week': key, 'at': B.stamp(t), 'order': ag}, mode=0o644)
     rel = f'wealth/ports/council/{key}'
     came = [rec['name'] for rec in seats.values() if rec['state'] == '참석']
-    todo = (f"JUDGE.md 14절 '결정은 주 1회 포트 협의체'·16절대로 Fable 자리가 최종 결정한다. 장부 `{rel}/`의 dossier.md(안건 ①~⑦)·agenda.json(안건 순서 — "
+    todo = (f"먼저 `core/future/MOTTO.md`(석스님의 기본 모토)를 읽는다. JUDGE.md 14절 '결정은 주 1회 포트 협의체'·16절대로 Fable 자리가 최종 결정한다. 장부 `{rel}/`의 dossier.md(안건 ①~⑦)·agenda.json(안건 순서 — "
             "'교체 검토'가 맨 앞)·seat_muse/seat_gemini/seat_gpt.json(자리 의견, '불참'이면 그 자리 없이)을 읽고, 포트 넷마다 유지 / 비중 조정 / 교체를 정해 "
             f"`{rel}/decision.json` **한 파일만** 쓴다: {{\"week\":\"{key}\",\"at\",\"by\":\"fable\"|\"opus×2\",\"ports\":[{{\"port\",\"stance\":\"유지|비중|교체\","
             "\"out\":[{\"ticker\",\"why\"}],\"in\":[{\"ticker\",\"why\"}],\"weights\":{\"티커\":비중},\"why\":\"두세 문장 — 앞으로 2~3개월 기대 수익률을 안 할 때보다 높이나\","

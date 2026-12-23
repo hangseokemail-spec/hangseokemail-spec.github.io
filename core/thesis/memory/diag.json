@@ -1,6 +1,6 @@
 {
- "asof": "2026-12-23",
- "at": "2026-12-23 00:34",
+ "asof": "2026-12-24",
+ "at": "2026-12-24 00:54",
  "light": true,
  "ledger_root": "/srv/seoks/data",
  "universe": {
@@ -63,14 +63,17 @@
   }
  },
  "scan_comove_by_day": {
+  "2026-12-24": {
+   "comove": 6,
+   "surprise": 4
+  },
   "2026-12-23": {
-   "comove": 7
+   "comove": 6,
+   "surprise": 4
   },
   "2026-12-22": {
-   "comove": 7
-  },
-  "2026-12-21": {
-   "comove": 7
+   "comove": 6,
+   "surprise": 4
   }
  },
  "surprise_zmax_10obs": {
@@ -82,7 +85,7 @@
   "px:TSM": 2.37
  },
  "cards": {
-  "n7d": 298,
+  "n7d": 312,
   "with_lead": 6,
   "hits_from_to": 0,
   "scan_cards": 0
@@ -91,19 +94,14 @@
   "scan_scout": 0
  },
  "explore": {
-  "found": 1,
-  "pairs": [
-   [
-    "px:0067Y0.KS",
-    "px:0193W0.KS"
-   ]
-  ]
+  "found": 0,
+  "pairs": []
  },
  "miss_backsearch": [],
  "buffer_if_tested": [
   {
    "key": "px:MU~px:TSM",
-   "s": 3.859,
+   "s": 3.1595,
    "need_s": 2.25,
    "days": 7,
    "need_days": 3,
@@ -115,7 +113,7 @@
   },
   {
    "key": "px:MU~px:NVDA",
-   "s": 6.9158,
+   "s": 5.6622,
    "need_s": 2.25,
    "days": 10,
    "need_days": 3,
@@ -127,7 +125,7 @@
   },
   {
    "key": "px:MU~px:QQQ",
-   "s": 3.2486,
+   "s": 2.6597,
    "need_s": 2.25,
    "days": 6,
    "need_days": 3,
@@ -138,22 +136,23 @@
    "ready": false
   },
   {
-   "key": "px:NVDA~px:SMH",
-   "s": 8.416,
+   "key": "px:NVDA>px:SMH",
+   "s": 10.39,
    "need_s": 2.25,
-   "days": 11,
+   "days": 12,
    "need_days": 3,
    "srcs": [
-    "comove"
+    "comove",
+    "surprise"
    ],
    "need_src": 1,
    "ready": false
   },
   {
    "key": "px:NVDA~px:TSM",
-   "s": 8.416,
+   "s": 8.39,
    "need_s": 2.25,
-   "days": 11,
+   "days": 12,
    "need_days": 3,
    "srcs": [
     "comove"
@@ -163,7 +162,32 @@
   },
   {
    "key": "px:QQQ~px:TSM",
-   "s": 8.416,
+   "s": 8.39,
+   "need_s": 2.25,
+   "days": 12,
+   "need_days": 3,
+   "srcs": [
+    "comove"
+   ],
+   "need_src": 1,
+   "ready": false
+  },
+  {
+   "key": "px:TSM>px:SMH",
+   "s": 10.087,
+   "need_s": 2.25,
+   "days": 11,
+   "need_days": 3,
+   "srcs": [
+    "comove",
+    "surprise"
+   ],
+   "need_src": 1,
+   "ready": false
+  },
+  {
+   "key": "px:NVDA~px:QQQ",
+   "s": 8.087,
    "need_s": 2.25,
    "days": 11,
    "need_days": 3,
@@ -174,44 +198,21 @@
    "ready": false
   },
   {
-   "key": "px:SMH~px:TSM",
-   "s": 8.045,
+   "key": "px:QQQ>px:SMH",
+   "s": 8.587,
    "need_s": 2.25,
    "days": 10,
    "need_days": 3,
    "srcs": [
-    "comove"
-   ],
-   "need_src": 1,
-   "ready": false
-  },
-  {
-   "key": "px:NVDA~px:QQQ",
-   "s": 8.045,
-   "need_s": 2.25,
-   "days": 10,
-   "need_days": 3,
-   "srcs": [
-    "comove"
-   ],
-   "need_src": 1,
-   "ready": false
-  },
-  {
-   "key": "px:QQQ~px:SMH",
-   "s": 8.045,
-   "need_s": 2.25,
-   "days": 10,
-   "need_days": 3,
-   "srcs": [
-    "comove"
+    "comove",
+    "surprise"
    ],
    "need_src": 1,
    "ready": false
   },
   {
    "key": "px:0067Y0.KS~px:0193W0.KS",
-   "s": 1.0,
+   "s": 0.9055,
    "need_s": 3.0,
    "days": 1,
    "need_days": 3,
@@ -220,7 +221,19 @@
    ],
    "need_src": 1,
    "ready": false
+  },
+  {
+   "key": "px:SMH~px:TSM",
+   "s": 1.5,
+   "need_s": 2.25,
+   "days": 1,
+   "need_days": 3,
+   "srcs": [
+    "comove"
+   ],
+   "need_src": 1,
+   "ready": false
   }
  ],
- "done": "00:34:11"
+ "done": "00:54:40"
 }
