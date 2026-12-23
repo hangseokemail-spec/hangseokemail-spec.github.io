@@ -37,7 +37,7 @@ def main(out, public=False):
             f = f'{out}/band/{t}.json'; x = band.pack(o, est, json.load(open(f)) if os.path.exists(f) else None); v['band'] = bool(x)
             if x: json.dump(x, open(f, 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
             b['g'] = len(I) % 8; G[b['g']][t] = v
-            b |= {k: v.get(k) for k in ('entry', 'holder', 'why', 'label', 'er', 'price', 'buy_px', 'g5', 'g_need', 'm', 'next', 'next_guess', 'edge', 'end')} | dict(rd=(o.get('read') or {}).get('st'), pe=o['own']['pe'].get('now'), pp=o['own']['pe'].get('pct'), pd=o['price_d'])
+            b |= {k: v.get(k) for k in ('entry', 'holder', 'why', 'label', 'er', 'price', 'buy_px', 'g5', 'g_need', 'm', 'next', 'next_guess', 'edge', 'end')} | dict(rd=(o.get('read') or {}).get('say'), rs=(o.get('read') or {}).get('st'), pe=o['own']['pe'].get('now'), pp=o['own']['pe'].get('pct'), pd=o['price_d'])
             log[t] = {k: v.get(k) for k in ('entry', 'holder', 'er', 'er_lo', 'er_hi', 'price', 'price_d', 'end')}
             if o.get('bad'): b['ckf'] = next((c for c in o['bad'] if c != 'fcf'), o['bad'][0])   # 순위 줄에 적을 까닭 하나
             sig = report.signal(o); sc = score.scores(o)

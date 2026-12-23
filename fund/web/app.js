@@ -48,7 +48,7 @@
   const scored = () => IX.rows.filter(r => r.sb != null && inSet(r)).sort((a, b) => F.side === 'cheap' ? kx(a) - kx(b) : val(b) - val(a) || (sell() ? a.er - b.er : b.er - a.er)), held = () => IX.rows.filter(r => r.sb == null && inSet(r)).sort((a, b) => a.n.localeCompare(b.n, 'ko'));
   const list = () => F.v === 'none' ? held() : scored().filter(r => F.v === 'all' || ans(r) === F.v);
   const d$ = v => '$' + (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1)), p1 = v => v >= 10 ? Math.round(v) : Math.max(.1, v).toFixed(1), open = r => r.why && r.why !== 'price' && kx(r) <= 1;
-  const gap = r => { const x = kx(r); return sell() ? (r.holder === 'sell' && WHY[r.ckf]) || `기대수익 연 ${pc(r.er, 1)}` : r.why === 'moat' ? r.rd : r.why === 'quality' ? WHY[r.ckf] || '확인할 것이 남음' : r.why === 'range' ? '빗나갈 폭이 큼' : r.turn ? '종가로 다시 정함' : x <= 1 ? `${p1((1 - x) * 100)}% 쌈` : `${p1((1 - 1 / x) * 100)}% 더 내리면`; };
+  const gap = r => { const x = kx(r); return sell() ? (r.holder === 'sell' && WHY[r.ckf]) || `기대수익 연 ${pc(r.er, 1)}` : r.why === 'moat' ? r.rs : r.why === 'quality' ? WHY[r.ckf] || '확인할 것이 남음' : r.why === 'range' ? '빗나갈 폭이 큼' : r.turn ? '종가로 다시 정함' : x <= 1 ? `${p1((1 - x) * 100)}% 쌈` : `${p1((1 - 1 / x) * 100)}% 더 내리면`; };
   const lv = r => { const q = now(r); return q && r.buy_px ? { ...r, price: q.p, turn: (r.why === 'price' || r.why === 'moat' || r.entry === 'buy') && (q.p <= r.buy_px) !== (r.price <= r.buy_px) } : r; };
   const tone = a => a === 'hold' || a === 'moat' ? 'wait' : a === 'sell' ? 'avoid' : a;
   let nRow = 0, pack = null;
