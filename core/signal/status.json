@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T23:21:50+09:00",
+ "updated": "2026-12-24T00:00:19+09:00",
  "letters": {
   "core/b/inbox/20261223-1100-b-디자인연구-B2.md": {
    "app": "b",
@@ -322,6 +322,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-23T09:36:27+09:00",
+   "again": "2026-12-24T00:00:19+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNta9YCUgectTqWc8zx"
   },
   "core/signal/hq/inbox/20261223-0933-a-takeover-앨범-디스크-회신.md": {
