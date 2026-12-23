@@ -5,6 +5,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const OFF = 'data-textfit="off"';
 const pc = (x, d = 1) => { const r = +Math.abs(x).toFixed(d); return `${r === 0 ? '' : x > 0 ? '+' : '−'}${r.toFixed(d)}%`; };
 const pp = (x, d = 1) => `${Math.abs(x).toFixed(d)}%p`;
+/* 화면에 적힌 두 숫자를 그대로 뺀 차이 */
+const seen = (a, b) => +(+a.toFixed(1) - +b.toFixed(1)).toFixed(1);
 const even = (x) => Math.abs(x) < 0.05;
 const cls = (x) => (+x.toFixed(1) > 0 ? 'td-up' : +x.toFixed(1) < 0 ? 'td-dn' : '');
 const md = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
@@ -13,7 +15,7 @@ const josa = (w, a, b) => { const c = String(w).replace(/[^가-힣A-Za-z0-9]+$/,
 
 export const ENOUGH = 63;
 export const PERIODS = [['all', '처음부터', 0], ['1w', '1주', 5], ['1m', '1달', 21], ['3m', '3달', 63]];
-const KEY = 'wealth.duel.v1';
+const KEY = 'wealth.duel.v2';
 
 /** 계좌 여럿을 한 덩어리로 — 날마다 번 돈의 합 ÷ 들고 있던 값의 합 */
 export function merge(accs) {
@@ -49,72 +51,96 @@ export function build(doc, st, nameOf = (x) => x) {
   if (end <= start) return null;
   const m = run(me, start, end), lo = run(me, start, end, 'lo'), hi = run(me, start, end, 'hi');
   const rows = [{ id: 'me', kind: 'me', name: A.length === 1 ? nameOf(A[0].id) : A.length === doc.acc.length && !arr(doc.bad).length ? '내 계좌 전체' : `내 계좌 ${A.length}개`, ...m, lo: lo.line, hi: hi.line }];
-  if (st.split && A.length > 1) for (const a of A) rows.push({ id: a.id, kind: 'acc', name: nameOf(a.id), ...run(merge([a]), start, end) });
   for (const p of all) rows.push({ id: p.id, kind: doc.bench.some((b) => b.id === p.id) ? 'bench' : 'port', name: p.name, ...run(p.s, start, end), chg: arr(p.chg) });
-  for (const r of rows) r.gap = r.pct - m.pct;
+  for (const r of rows) r.gap = seen(r.pct, m.pct);
   return { days: doc.days.slice(start, end + 1), n: end - start, rows, me: rows[0], ports: rows.filter((r) => r.kind === 'port'), total: end - from0, unsure: [lo.pct - m.pct, hi.pct - m.pct] };
 }
 /** 추천을 따를 만한가 — 셋이 다 맞아야 근거가 된다. v는 늘 '처음부터'로 만든 것(짧은 기간 성적에 긴 기록 도장을 찍지 않게) */
 export function follow(v, p) {
   const win = p.pct > v.me.pct + v.unsure[1], close = !win && p.pct > v.me.pct, calm = p.dd >= v.me.dd - 0.05, long = v.n >= ENOUGH;
   return { win, calm, long, ok: win && calm && long, L: [
-    [win, close ? '앞서지만, 매도 가격을 몰라 확실하지 않습니다' : '내 계좌보다 더 벌었나', even(p.gap) ? '거의 같음' : `${pp(p.gap)} ${p.gap > 0 ? '더' : '덜'} 벌었음`],
-    [calm, '떨어질 때 내 계좌보다 덜 떨어졌나', `추천 ${pc(p.dd)}, 내 계좌 ${pc(v.me.dd)}`],
-    [long, `기록이 ${ENOUGH}거래일(약 석 달) 쌓였나`, `${v.n}거래일`]] };
+    [win, close ? '앞서지만 매도 가격을 몰라 불확실' : '내 계좌보다 더 벌었나', even(p.gap) ? '거의 같음' : `${pp(p.gap)} ${p.gap > 0 ? '더' : '덜'} 벌었음`],
+    [calm, '떨어질 때 덜 떨어졌나', `추천 ${pc(p.dd)}, 내 계좌 ${pc(v.me.dd)}`],
+    [long, '기록이 석 달 쌓였나', `${ENOUGH}거래일 가운데 ${Math.min(v.n, ENOUGH)}거래일`]] };
 }
-export function headline(v) {
-  if (!v.ports.length) return ['비교할 추천 포트를 골라 주세요.', ''];
-  const tie = v.ports.filter((p) => even(p.gap) || (p.gap > Math.min(0, v.unsure[0]) && p.gap < Math.max(0, v.unsure[1]))), up = v.ports.filter((p) => p.gap > 0 && !tie.includes(p)), one = v.ports.length === 1 ? v.ports[0] : null, who = v.me.name.replace('내 계좌', '내\u00a0계좌');
-  const h = one && tie.length ? `추천 ${josa(one.name, '과', '와')} ${josa(who, '은', '는')} ${even(one.gap) ? '거의 똑같이 벌었습니다.' : '어느 쪽이 더 벌었는지 아직 가릴 수 없습니다.'}` : tie.length && !up.length ? `${who.replace('내 계좌', '내\u00a0계좌')}보다 확실히 더 번 추천은 없습니다. ${josa(tie.map((p) => p.name).join(', '), '은', '는')} 거의 비슷합니다.`
-    : one ? `추천 ${josa(one.name, '이', '가')} ${who}보다 ${pp(one.gap)} ${one.gap >= 0 ? '더' : '덜'} 벌었습니다.`
-    : !up.length ? `추천 ${v.ports.length}개 모두 ${who}보다 덜 벌었습니다.` : up.length === v.ports.length ? `추천 ${v.ports.length}개 모두 ${who}보다 더 벌었습니다.`
-      : `추천 ${v.ports.length}개 가운데 ${up.map((p) => p.name).join(', ')}만 ${who}보다 더 벌었습니다.`;
-  return [h, v.n < ENOUGH ? `아직 ${v.n}거래일 기록이라 운이 크게 섞여 있습니다. 어느 쪽이 나은지는 ${ENOUGH}거래일(약\u00a0석\u00a0달)치 기록이 쌓인 뒤에 판단하는 것이 안전합니다.` : `${v.n}거래일 동안의 기록입니다. 한 번 크게 오른 종목 덕분인지, 꾸준히 앞선 덕분인지 선의 모양도 함께 보세요.`];
+/** 고른 추천 하나와 내 계좌 — 큰 답 한 줄과, 그래서 지금 바꿀지 한 줄. v0는 늘 '처음부터' */
+export function headline(v, p, v0 = v) {
+  if (!p) return ['비교할 추천 포트가 없습니다.', ''];
+  const who = v.me.name.replace('내 계좌', '내\u00a0계좌'), tie = even(p.gap) || (p.gap > Math.min(0, v.unsure[0]) && p.gap < Math.max(0, v.unsure[1]));
+  const q = v0.ports.find((x) => x.id === p.id) || p, f = follow(v0, q), days = `${ENOUGH}거래일(약\u00a0석\u00a0달)`, P = `추천 ${p.name}`;
+  const fact = tie ? `${josa(P, '과', '와')} ${josa(who, '은', '는')} ${even(p.gap) ? '거의 똑같이 벌었습니다.' : '어느 쪽이 더 벌었는지 아직 가릴 수 없습니다.'}`
+    : p.gap > 0 ? `${josa(P, '이', '가')} ${who}보다 ${pp(p.gap)} 더 벌었습니다.` : `${josa(who, '이', '가')} ${P}보다 ${pp(p.gap)} 더 벌었습니다.`;
+  if (f.ok) return ['추천을 따라 볼 근거가 있습니다.', fact];
+  if (!f.win) return ['지금 계좌를 추천대로 바꿀 이유는 없습니다.', `${fact}${v.n < v0.n ? ` 처음부터 보면 추천이 ${q.gap > 0 && !even(q.gap) ? '앞섰는지 확실하지 않습니다.' : '내 계좌를 앞서지 못했습니다.'}` : ''}`];
+  return ['아직 추천대로 바꿀 때는 아닙니다.', `${fact} ${f.long ? '하지만 떨어질 때 더 크게 떨어졌습니다.' : `하지만 ${v0.n}거래일 기록이라 운일 수 있습니다. ${days} 기록이 쌓이면 판단할 수 있습니다.`}`];
 }
-export function defaults(doc) { return { ports: doc.ports.map((p) => p.id), accs: doc.acc.filter((a) => a.pnl.length).map((a) => a.id), bench: true, per: 'all', split: false, focus: null }; }
+export function defaults(doc) { return { ports: doc.ports.map((p) => p.id), accs: doc.acc.filter((a) => a.pnl.length).map((a) => a.id), bench: true, per: 'all', focus: null }; }
 export function restore(doc, s) {
   const d = defaults(doc); if (!s || typeof s !== 'object') return d;
-  const keep = (a, b) => { const x = arr(a).filter((i) => b.includes(i)); return x.length ? x : b; };
-  return { ports: Array.isArray(s.ports) && !s.ports.length ? [] : keep(s.ports, d.ports), accs: keep(s.accs, d.accs), bench: s.bench !== false, per: isReady(doc, s.per) && s.per ? s.per : 'all', split: !!s.split, focus: s.focus || null };
+  const x = arr(s.accs).filter((i) => d.accs.includes(i));
+  return { ...d, accs: x.length ? x : d.accs, per: isReady(doc, s.per) && s.per ? s.per : 'all', focus: d.ports.includes(s.focus) ? s.focus : null };
+}
+/** 차이가 어디서 났나 — 종목마다 (추천에서 번 몫 − 내 계좌에서 번 몫). 다 더하면 두 수익률의 차이 */
+export function gapBy(me, p) {
+  const keys = [...new Set([...Object.keys(me.by), ...Object.keys(p.by)])].filter((k) => k !== '비용');
+  const L = keys.map((k) => ({ k, d: (p.by[k] || 0) - (me.by[k] || 0), me: k in me.by, port: k in p.by }));
+  const side = (g) => L.filter((x) => x.d * g >= 0.05).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 4);
+  const up = side(1), dn = side(-1);
+  return { up, dn, rest: p.pct - me.pct - [...up, ...dn].reduce((a, x) => a + x.d, 0) };
 }
 
 /* ------------------------------------------------------------------ 그리기 */
-const COL = { me: 'var(--gtext)', atk: 'var(--d-atk)', def: 'var(--d-def)', ret: 'var(--d-ret)', all: 'var(--d-all)', SPY: 'var(--d-b1)', QQQ: 'var(--d-b2)' };
-const col = (r) => (r.kind === 'acc' ? 'var(--d-acc)' : COL[r.id] || 'var(--sub)');
-function chart(v, W, H) {
-  const nar = W < 560, fs = nar ? 13 : 15, L = nar ? 44 : 54, R = nar ? 124 : 176, T = 14, Bm = 30, n = v.n;
-  const main = v.rows.filter((r) => r.kind !== 'acc'), vals = [...v.rows.flatMap((r) => r.line), ...v.me.lo, ...v.me.hi];
-  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); const span = Math.max(hi - lo, 1), st = [0.5, 1, 2, 5, 10, 20, 50].find((s) => span / s <= 6) || 100;
+const REC = 'var(--d-rec)', ME = 'var(--gtext)';
+/* 선은 둘만 — 고른 추천과 내 계좌. 사이를 칠해 벌어진 만큼이 보이게 */
+function chart(v, p, W, H) {
+  const nar = W < 560, fs = nar ? 14 : 16, L = nar ? 40 : 50, R = nar ? 92 : 112, T = 16, Bm = 30, n = v.n, me = v.me;
+  const vals = [...me.line, ...p.line, ...me.lo, ...me.hi];
+  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); const span = Math.max(hi - lo, 1), st = [0.5, 1, 2, 5, 10, 20, 50].find((s) => span / s <= 5) || 100;
   lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
-  const x = (i) => L + (i / n) * (W - L - R), y = (p) => T + (1 - (p - lo) / (hi - lo)) * (H - T - Bm);
-  const pt = (a) => a.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ');
+  const x = (i) => L + (i / n) * (W - L - R), y = (q) => T + (1 - (q - lo) / (hi - lo)) * (H - T - Bm);
+  const pts = (a) => a.map((q, i) => `${x(i).toFixed(1)},${y(q).toFixed(1)}`), poly = (a, b) => `${pts(a).join(' ')} ${pts(b).reverse().join(' ')}`;
   const grid = []; for (let g = lo; g <= hi + 1e-9; g += st) grid.push(+g.toFixed(2));
   const k = Math.max(1, Math.ceil(n / (nar ? 2 : 6))), xs = [...Array(n + 1).keys()].filter((i) => i === n || (i % k === 0 && n - i >= k * 0.7));
-  const end = main.map((r) => ({ r, y: y(r.pct) })).sort((a, b) => a.y - b.y), gapY = fs * 1.45;
-  for (let i = 1; i < end.length; i++) end[i].y = Math.max(end[i].y, end[i - 1].y + gapY);
-  const over = end.length ? end.at(-1).y - (H - Bm + 4) : 0; if (over > 0) { end.at(-1).y -= over; for (let i = end.length - 2; i >= 0; i--) end[i].y = Math.min(end[i].y, end[i + 1].y - gapY); }
-  const band = v.unsure[1] - v.unsure[0] > 0.05 ? `<polygon points="${pt(v.me.hi)} ${v.me.lo.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).reverse().join(' ')}" fill="var(--gtext)" opacity=".13"/>` : '';
-  const ln = (r) => `<polyline points="${pt(r.line)}" fill="none" stroke="${col(r)}" stroke-width="${r.kind === 'me' ? 4.5 : r.kind === 'port' ? 2.8 : r.kind === 'acc' ? 1.6 : 2}"${r.kind === 'bench' ? ' stroke-dasharray="5 5"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
-  const dots = v.ports.flatMap((r) => r.chg.map((d) => v.days.indexOf(d)).filter((i) => i > 0).map((i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(r.line[i]).toFixed(1)}" r="5" fill="var(--card)" stroke="${col(r)}" stroke-width="2.5"/>`)).join('');
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(main.map((r) => `${r.name} ${pc(r.pct)}`).join(', '))}" font-size="${fs}">
-    ${grid.map((g) => `<line x1="${L}" x2="${W - R}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" stroke="var(--line)"${g === 0 ? ' stroke-width="2"' : ''}/><text x="${L - 8}" y="${(y(g) + 5).toFixed(1)}" text-anchor="end" fill="var(--sub)">${g === 0 ? '0' : pc(g, st < 1 ? 1 : 0)}</text>`).join('')}
-    ${xs.map((i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : 'middle'}" fill="var(--sub)">${+v.days[i].slice(5, 7)}/${+v.days[i].slice(8)}</text>`).join('')}
-    ${band}${['acc', 'bench', 'port', 'me'].map((q) => v.rows.filter((r) => r.kind === q).map(ln).join('')).join('')}${dots}
-    <line class="du-x" y1="${T}" y2="${H - Bm}" stroke="var(--ink)" stroke-width="1" visibility="hidden"/>
-    ${end.map(({ r, y: q }) => `<line x1="${W - R + 2}" y1="${y(r.pct).toFixed(1)}" x2="${W - R + 12}" y2="${q.toFixed(1)}" stroke="${col(r)}"/><text x="${W - R + 16}" y="${(q + 5).toFixed(1)}" fill="${col(r)}" font-weight="${r.kind === 'me' ? 800 : 600}">${esc(r.kind === 'me' ? (nar ? '나' : '내 계좌') : nar && r.kind === 'bench' ? { SPY: 'S&P', QQQ: '나스닥' }[r.id] || r.name : r.name)} ${pc(r.pct)}</text>`).join('')}
+  const end = [{ r: me, c: ME, t: '내 계좌' }, { r: p, c: REC, t: p.name }].map((e) => ({ ...e, y: y(e.r.pct) })).sort((a, b) => a.y - b.y), need = fs * 2.7 - (end[1].y - end[0].y);
+  if (need > 0) { end[0].y -= need / 2; end[1].y += need / 2; }
+  const low = end[1].y + fs * 1.1 - (H - Bm); if (low > 0) { end[1].y -= low; end[0].y -= low; }
+  const ln = (r, c) => `<polyline points="${pts(r.line).join(' ')}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const dots = arr(p.chg).map((d) => v.days.indexOf(d)).filter((i) => i > 0).map((i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.line[i]).toFixed(1)}" r="5.5" fill="var(--card)" stroke="${REC}" stroke-width="3"/>`).join('');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`내 계좌 ${pc(me.pct)}, 추천 ${p.name} ${pc(p.pct)}`)}" font-size="${fs}">
+    ${grid.map((g) => `<line x1="${L}" x2="${W - R}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" stroke="var(--line)"${g === 0 ? ' stroke-width="2"' : ''}/><text x="${L - 8}" y="${(y(g) + 5).toFixed(1)}" text-anchor="end" font-size="14" fill="var(--sub)">${g === 0 ? '0' : pc(g, st < 1 ? 1 : 0)}</text>`).join('')}
+    ${xs.map((i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : 'middle'}" font-size="14" fill="var(--sub)">${+v.days[i].slice(5, 7)}/${+v.days[i].slice(8)}</text>`).join('')}
+    <polygon points="${poly(p.line, me.line)}" fill="${p.gap >= 0 ? REC : ME}" opacity=".12"/>${v.unsure[1] - v.unsure[0] > 0.05 ? `<polygon points="${poly(me.hi, me.lo)}" fill="${ME}" opacity=".16"/>` : ''}
+    ${ln(p, REC)}${ln(me, ME)}${dots}
+    ${end.map((e) => `<text x="${W - R + 12}" y="${(e.y - 3).toFixed(1)}" fill="${e.c}" font-weight="700">${esc(e.t)}</text><text x="${W - R + 12}" y="${(e.y + fs * 1.15).toFixed(1)}" fill="${e.c}" font-size="${fs + 4}" font-weight="800">${pc(e.r.pct)}</text>`).join('')}
   </svg>`;
 }
-const swatch = (r) => `<i class="du-sw${r.kind === 'bench' ? ' du-dash' : ''}" style="--c:${col(r)}"></i>`;
-function table(v) {
-  const M = Math.max(1, ...v.rows.map((r) => Math.abs(r.pct))), neg = Math.min(0, ...v.rows.map((r) => r.pct)), Z = neg < 0 ? (-neg / (M - neg)) * 100 : 0, U = (100 - Z) / M;
-  const w = (r) => (r.pct >= 0 ? `left:${Z}%;width:${r.pct * U}%` : `left:${Z + r.pct * U}%;width:${-r.pct * U}%`);
-  return `<ul class="du-tab" ${OFF}><li class="du-hd"><span></span><span></span><span class="td-r">수익률</span><span class="td-r">내 계좌와 차이</span><span class="td-r">최대 낙폭</span></li>${[...v.rows].sort((a, b) => b.pct - a.pct).map((r) => `<li class="du-${r.kind}"><span class="du-nm">${swatch(r)}${esc(r.name)}</span><span class="du-bar"><i style="${w(r)};background:${col(r)}"></i></span><b class="td-r ${cls(r.pct)}">${pc(r.pct)}</b><span class="td-r">${r.kind === 'me' ? '기준' : even(r.gap) ? '거의 같음' : `${r.gap > 0 ? '+' : '−'}${pp(r.gap)}`}</span><span class="td-r">${pc(r.dd)}</span></li>`).join('')}</ul>`;
+/* 가운데 선이 내 계좌. 오른쪽으로 뻗으면 그만큼 더 번 것 */
+const mid = (d, M, c) => `<span class="du-mid"><i style="${d >= 0 ? 'left:50%' : `right:50%`};width:${(Math.abs(d) / M) * 50}%;background:${c}"></i></span>`;
+const gapTitle = (v) => { const n = v.ports.length, up = v.ports.filter((p) => p.gap > 0 && p.gap >= v.unsure[1]).length; return up === n ? `추천 ${n}개 모두 내 계좌를 앞섰습니다` : up ? `추천 ${n}개 가운데 ${up}개가 내 계좌를 앞섰습니다` : '내 계좌를 확실히 앞선 추천은 없습니다'; };
+function gaps(v, foc) {
+  const L = v.rows.filter((r) => r.kind !== 'me'), M = Math.max(0.5, ...L.map((r) => Math.abs(r.gap)));
+  const cell = (r, on) => `<span class="du-nm"><b>${esc(r.name)}</b><small>${pc(r.pct)}</small></span>${mid(r.gap, M, r.kind === 'bench' ? 'var(--d-b1)' : on ? REC : 'var(--d-rec2)')}<span class="du-nm td-r"><b>${even(r.gap) ? '같음' : `${r.gap > 0 ? '+' : '−'}${pp(r.gap)}`}</b><small>낙폭 ${pc(r.dd)}</small></span>`;
+  return `<div class="du-gap" ${OFF}><p class="du-ax"><span>덜 벌었음</span><b>내 계좌 ${pc(v.me.pct)}</b><span class="td-r">더 벌었음</span></p>
+    ${L.filter((r) => r.kind === 'port').map((r) => `<button type="button" data-df="${r.id}" aria-pressed="${r.id === foc.id}">${cell(r, r.id === foc.id)}</button>`).join('')}
+    ${L.filter((r) => r.kind === 'bench').map((r) => `<div class="du-ix">${cell(r)}</div>`).join('')}</div>`;
 }
 function whyHtml(v, p, nameK) {
-  const top = (r) => { const L = Object.entries(r.by).filter(([k]) => k !== '비용').sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])); return [...L.slice(0, 5).map(([k, x]) => [nameK(k), x]), ['나머지 종목과 비용', r.pct - L.slice(0, 5).reduce((s, [, x]) => s + x, 0)]]; };
-  const A = top(v.me), B = top(p), M = Math.max(0.1, ...[...A, ...B].map(([, x]) => Math.abs(x)));
-  const box = (t, r, L) => `<div><h3 ${OFF}>${swatch(r)}${esc(t)} <span class="${cls(r.pct)}">${pc(r.pct)}</span></h3><ul class="du-why" ${OFF}>${L.map(([k, x]) => `<li><span>${esc(k)}</span><span class="du-bar"><i style="left:0;width:${(Math.abs(x) / M) * 100}%;background:${x >= 0 ? 'var(--up)' : 'var(--dn)'}"></i></span><b class="td-r ${cls(x)}">${pc(x)}</b></li>`).join('')}</ul></div>`;
-  return `<div class="du-two du-same">${box(v.me.name, v.me, A)}${box(`추천 ${p.name}`, p, B)}</div>`;
+  const g = gapBy(v.me, p), M = Math.max(0.1, ...[...g.up, ...g.dn].map((x) => Math.abs(x.d))), W = v.me.name;
+  const tag = (x) => (x.me && x.port ? '둘 다 보유' : x.port ? (x.d > 0 ? '추천에만 있음' : '추천에만 있고 손실') : x.d < 0 ? '내 계좌에만 있음' : '내 계좌에만 있고 손실');
+  const box = (t, L, c) => `<div><h3 ${OFF}>${t}</h3>${L.length ? `<ul class="du-why" ${OFF}>${L.map((x) => `<li><span>${esc(nameK(x.k))}<small>${tag(x)}</small></span><b class="td-r">${pp(x.d)}</b><span class="du-bar"><i style="left:0;width:${(Math.abs(x.d) / M) * 100}%;background:${c}"></i></span></li>`).join('')}</ul>` : `<p>두드러진 종목이 없습니다.</p>`}</div>`;
+  return `<div class="du-two">${box(`${esc(W)}에 유리했던 종목`, g.dn, ME)}${box(`추천 ${esc(p.name)}에 유리했던 종목`, g.up, REC)}</div>
+    <p class="td-cap" ${OFF}>막대는 그 종목이 두 수익률의 차이를 몇 %p 벌렸는지입니다. ${even(g.rest) ? '' : `나머지 종목을 모두 합치면 ${g.rest > 0 ? '추천' : '내 계좌'}에 ${pp(g.rest)} 유리했습니다.`}</p>`;
+}
+function whyTitle(v, p, nameK) {
+  const g = gapBy(v.me, p), L = (p.gap >= 0 ? g.up : g.dn).slice(0, 2).map((x) => nameK(x.k).replace(/ \([^)]*\)$/, ''));
+  return !L.length || even(p.gap) ? '어떤 종목에서 차이가 났나' : L.length === 2 ? `차이를 가장 크게 벌린 종목은 ${josa(L[0], '과', '와')} ${L[1]}` : `차이를 가장 크게 벌린 종목은 ${L[0]}`;
+}
+/* 계좌마다 — 세로선이 고른 추천의 수익률 */
+function accsHtml(doc, st, v, p, nameOf) {
+  const L = st.accs.map((i) => ({ i, v: build(doc, { ...st, accs: [i] }, nameOf) })).filter((x) => x.v).map((x) => ({ name: nameOf(x.i), pct: x.v.me.pct, gap: seen(x.v.me.pct, x.v.ports.find((q) => q.id === p.id)?.pct ?? p.pct) })).sort((a, b) => b.gap - a.gap);
+  const M = Math.max(0.5, ...L.map((x) => Math.abs(x.gap))), up = L.filter((x) => x.gap >= 0.05).length;
+  return `<div class="td-box du-full"><h2 ${OFF}>${up === L.length ? `계좌 ${L.length}개 모두 추천 ${esc(josa(p.name, '을', '를'))} 앞섰습니다` : up ? `계좌 ${L.length}개 가운데 ${up}개가 추천 ${esc(josa(p.name, '을', '를'))} 앞섰습니다` : `추천 ${esc(josa(p.name, '을', '를'))} 앞선 계좌는 없습니다`}</h2>
+    <div class="du-gap du-each" ${OFF}><p class="du-ax"><span>덜 벌었음</span><b>추천 ${esc(p.name)} ${pc(p.pct)}</b><span class="td-r">더 벌었음</span></p>${L.map((x) => `<div><span class="du-nm"><b>${esc(x.name)}</b><small>${pc(x.pct)}</small></span>${mid(x.gap, M, ME)}<b class="td-r">${even(x.gap) ? '같음' : `${x.gap > 0 ? '+' : '−'}${pp(x.gap)}`}</b></div>`).join('')}</div></div>`;
 }
 /* 바뀐 추천 — 정해지는 순간 새 구성과 이유를 보이고, 수익률은 다음 미국 증시 종가부터 셈(거울 perf.duel.next) */
 const when = (s) => { const [, m, d, h, i] = /-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s) || []; return m ? `${+m}월 ${+d}일 ${h}:${i}` : ''; };
@@ -126,41 +152,38 @@ export function changeHtml(doc, c, nameK, now = Date.now()) {
   const line = !wait ? `${when(c.close)} 미국 증시 종가에 교체한 것으로 보고, 그 뒤부터 새 구성으로 수익률을 계산합니다.`
     : done ? `${when(c.close)} 미국 증시 종가가 나와 새 구성의 수익률을 계산하고 있습니다.`
       : `수익률은 ${when(c.close)}에 나오는 미국 증시 종가부터 새 구성으로 계산합니다. 그때까지는 바꾸기 전 구성을 적용합니다.`;
+  const chg = rows.filter((r) => r.a !== r.b), keep = rows.filter((r) => r.a === r.b), whyOf = (t) => was[t]?.why;
   return `<div class="td-box du-full du-new${wait ? ' du-wait' : ''}"><h2>추천 ${esc(josa(c.port, '이', '가'))} 바뀌었습니다</h2><p class="td-cap" ${OFF}>${when(c.at)}에 정했습니다. ${line}</p>
-    <div class="du-two du-chg"><div><ul class="du-mv" ${OFF}><li class="du-hd"><span></span><span>바꾸기 전</span><span>바꾼 뒤</span></li>${rows.map((r) => `<li${r.a === r.b ? '' : ' class="du-ch"'}><span>${esc(nameK(r.t)).replace(' (', ' <span class="du-tk">(').replace(/\)$/, ')</span>')}</span>${[[r.a, 0], [r.b, 1]].map(([x, af]) => `<span class="du-v${af ? ' du-af' : ''}"><span class="du-bar"><i style="left:0;width:${(x / M) * 100}%${af ? `;background:${COL[c.id]}` : ''}"></i></span><b class="td-r">${x ? n(x) : '없음'}</b></span>`).join('')}</li>`).join('')}</ul><p class="td-cap" ${OFF}>숫자는 추천 포트 안에서 차지하는 비중입니다. 바뀐 종목은 진하게 표시했습니다.</p></div>
-    <div><h3>바꾼 이유</h3>${c.why ? `<p>${esc(c.why)}</p>` : '<p>이유를 정리하고 있습니다.</p>'}${c.check ? `<p class="du-warn">${esc(c.check)}</p>` : ''}</div></div></div>`;
+    <div class="du-two du-chg"><div><ul class="du-mv" ${OFF}><li class="du-hd"><span>바뀐 종목</span><span>바꾸기 전</span><span>바꾼 뒤</span></li>${chg.map((r) => `<li><span class="du-t">${esc(nameK(r.t)).replace(' (', ' <span class="du-tk">(').replace(/\)$/, ')</span>')}</span>${[[r.a, 0], [r.b, 1]].map(([x, af]) => `<span class="du-v${af ? ' du-af' : ''}"><b>${x ? n(x) : '없음'}</b><span class="du-bar"><i style="left:0;width:${(x / M) * 100}%"></i></span></span>`).join('')}${whyOf(r.t) ? `<small>${esc(whyOf(r.t))}</small>` : ''}</li>`).join('')}</ul>${keep.length ? `<p class="td-cap" ${OFF}><b>그대로인 종목</b> ${keep.map((r) => `${esc(nameK(r.t).replace(/ \([^)]*\)$/, ''))}\u00a0${n(r.b)}`).join(', ')}</p>` : ''}</div>
+    <div><h3>바꾼 이유</h3>${c.why ? `<p>${esc(c.why)}</p>` : '<p>이유를 정리하고 있습니다.</p>'}${c.check ? `<h3>다른 의견</h3><p>${esc(c.check)}</p>` : ''}</div></div></div>`;
 }
 const press = (on) => `aria-pressed="${!!on}"`;
 export function duelHtml(doc, st, ctx) {
   if (!doc || !arr(doc.days).length || !arr(doc.acc).length) return `<div class="td"><div class="td-box"><h2>비교할 기록을 만들고 있습니다</h2><p>계산이 끝나면 이 자리에 추천 포트와 내 계좌의 수익률이 나옵니다.</p></div></div>`;
-  const v = build(doc, st, ctx.nameOf), [h, sub] = v ? headline(v) : ['비교할 계좌를 골라 주세요.', ''];
-  const foc = v && (v.ports.find((p) => p.id === st.focus) || v.ports.find((p) => p.id === 'all') || v.ports[0]);
-  const v0 = foc && build(doc, { ...st, per: 'all' }, ctx.nameOf), f = foc && follow(v0, v0.ports.find((p) => p.id === foc.id));
+  const v = build(doc, st, ctx.nameOf), foc = v && (v.ports.find((p) => p.id === st.focus) || v.ports.find((p) => p.id === 'all') || v.ports[0]);
+  if (!foc) return '<div class="td"><div class="td-box"><h2>비교할 기록이 아직 없습니다</h2></div></div>';
+  const v0 = build(doc, { ...st, per: 'all' }, ctx.nameOf), f = follow(v0, v0.ports.find((p) => p.id === foc.id)), [h, sub] = headline(v, foc, v0);
   const known = doc.acc.filter((a) => a.pnl.length).map((a) => a.id), G = ctx.groups.map(([k, ids]) => [k, ids.filter((i) => known.includes(i))]).filter(([, ids]) => ids.length);
   const late = doc.acc.filter((a) => st.accs.includes(a.id) && doc.days.length - 1 - a.pnl.length > 1), same = (ids) => ids.length === st.accs.length && ids.every((i) => st.accs.includes(i)), ask = arr(doc.ask).filter((x) => st.accs.includes(x.account));
-  const next = arr(doc.next), hot = next.filter((c) => waiting(doc, c)), old = next.filter((c, i) => !waiting(doc, c) && st.ports.includes(c.id) && next.findIndex((x) => x.id === c.id && !waiting(doc, x)) === i);
+  const next = arr(doc.next), hot = next.filter((c) => waiting(doc, c)), old = next.filter((c, i) => !waiting(doc, c) && next.findIndex((x) => x.id === c.id && !waiting(doc, x)) === i);
+  const note = [`${md(v.days[0])}부터 ${md(v.days.at(-1))}까지 종가, 원화 기준, 비용 ${(doc.cost * 100).toFixed(1)}% 반영, 세금 제외`, arr(foc.chg).some((d) => v.days.indexOf(d) > 0) ? '○는 추천 구성이 바뀐 날' : '', v.unsure[1] - v.unsure[0] > 0.05 ? '내 계좌 둘레의 띠는 매도 가격을 몰라 생기는 오차' : ''].filter(Boolean).join(' · ');
   return `<div class="td"><div class="du">${hot.map((c) => changeHtml(doc, c, ctx.nameK)).join('')}
-    <div class="du-side"><div class="td-box"><h2>추천 포트</h2><div class="du-g2" ${OFF}>${doc.ports.map((p) => `<button type="button" data-dp="${p.id}" ${press(st.ports.includes(p.id))}><i class="du-sw" style="--c:${COL[p.id]}"></i>${esc(p.name)}</button>`).join('')}</div>
-      <button type="button" class="du-wide" data-db="1" ${press(st.bench)} ${OFF}><i class="du-sw du-dash" style="--c:var(--d-b1)"></i>S&amp;P500·나스닥100도 함께</button></div>
-      <div class="td-box td-grow td-flex"><h2>내 계좌</h2><div class="du-chips" ${OFF}>${G.map(([k, ids], i) => `<button type="button" data-dg="${i}" ${press(same(ids))}>${esc(k)}</button>`).join('')}</div>
-      <div class="du-g2 du-accs td-grow" ${OFF}>${ctx.accounts.map((a) => `<button type="button" data-da="${esc(a.id)}" ${press(st.accs.includes(a.id))}${known.includes(a.id) ? '' : ' disabled'}><span class="du-ck" aria-hidden="true"></span>${esc(a.name)}</button>`).join('')}</div>
-      <div class="du-seg" role="group" aria-label="보는 방법" ${OFF}><button type="button" data-ds="0" ${press(!st.split)}>모아서 보기</button><button type="button" data-ds="1" ${press(st.split)}>계좌마다 보기</button></div></div></div>
-    <div class="td-box du-main td-flex"><div class="du-top"><h1 ${OFF}>${esc(h)}</h1><div class="du-seg" role="group" aria-label="기간" ${OFF}>${PERIODS.map(([k, n]) => `<button type="button" data-dt="${k}" ${press(st.per === k)}${isReady(doc, k) ? '' : ' disabled'}>${n}</button>`).join('')}</div></div>
-      ${sub ? `<p>${esc(sub)}</p>` : ''}${v ? `<p class="td-cap" ${OFF}>${md(v.days[0])} ~ ${md(v.days.at(-1))} 종가 · 원화 기준${v.ports.some((p) => p.chg.some((d) => v.days.indexOf(d) > 0)) ? ' · ○ 추천 구성이 바뀐 날' : ''}${v.unsure[1] - v.unsure[0] > 0.05 ? ' · 옅은 띠는 매도 가격이 확인되지 않아 생기는 오차 범위' : ''}${isReady(doc, '3m') ? '' : '<br>1달과 3달은 기록이 그만큼 쌓이면 열립니다.'}${late.length ? `<br>${esc(late.map((a) => ctx.nameOf(a.id)).join(', '))} 계좌의 시세가 덜 와서 ${md(v.days.at(-1))}까지만 비교했습니다.` : ''}</p><div class="du-chart td-grow" ${OFF}></div>` : ''}</div>
-    ${v ? `<div class="td-box du-full"><h2>누가 더 벌고, 덜 떨어졌나</h2>${table(v)}</div>` : ''}${old.map((c) => changeHtml(doc, c, ctx.nameK)).join('')}
-    ${f ? `<div class="du-pair"><div class="td-box du-f"><h2>추천을 따를 만한가</h2>${v.ports.length > 1 ? `<div class="du-chips" ${OFF}>${v.ports.map((p) => `<button type="button" data-df="${p.id}" ${press(p.id === foc.id)}>${esc(p.name)}</button>`).join('')}</div>` : ''}
-      <p class="du-verd${f.ok ? '' : ' du-no'}" ${OFF}>${f.ok ? `추천 ${esc(josa(foc.name, '은', '는'))} 따라 볼 근거가 갖춰졌습니다.` : `추천 ${esc(josa(foc.name, '은', '는'))} 아직 따를 근거가 부족합니다.`}</p>
-      <ul class="du-chk" ${OFF}>${f.L.map(([ok, t, x]) => `<li><span class="du-m${ok ? ' du-y' : ''}" role="img" aria-label="${ok ? '맞음' : '아직'}">${ok ? '✓' : '✕'}</span><span>${esc(t)}</span><b>${esc(x)}</b></li>`).join('')}</ul>
-      <div class="du-prog" role="img" aria-label="${v0.n}거래일, 필요한 ${ENOUGH}거래일"><i style="width:${Math.min(100, (v0.n / ENOUGH) * 100).toFixed(1)}%"></i></div>
-      <p>셋이 모두 맞을 때 따라 볼 만합니다. 더 벌었어도 그만큼 크게 떨어졌거나 기록이 짧으면, 다음에도 그럴 것이라고 믿기 어렵기 때문입니다.</p></div>
-    <div class="td-box du-w"><h2>무엇이 차이를 만들었나</h2>${whyHtml(v, foc, ctx.nameK)}<p class="td-cap" ${OFF}>종목마다 전체 수익률에 기여한 정도입니다. 모두 더하면 위의 수익률이 되고, 반올림 때문에 0.1%포인트쯤 다를 수 있습니다.</p></div></div>` : ''}
-    <div class="td-box du-full"><h2>같은 조건으로 비교했습니다</h2><ul class="du-how"><li><b>입금과 출금</b><span>넣거나 뺀 돈, 계좌끼리 옮긴 돈은 수익에 넣지 않았습니다.</span></li><li><b>추천의 시작</b><span>추천이 나온 뒤 처음 마감한 미국 증시 종가에 산 것으로 봅니다. 구성이 바뀌면 새 구성은 바뀐 날부터만 적용합니다.</span></li><li><b>비용</b><span>사고팔 때마다 금액의 ${(doc.cost * 100).toFixed(1)}%를 양쪽 모두에서 뺐습니다. 세금과 남은 현금은 계산하지 않았습니다.</span></li></ul>
+    <div class="du-pick" ${OFF}><div class="du-chips" role="group" aria-label="비교할 내 계좌">${G.map(([k, ids], i) => `<button type="button" data-dg="${i}" ${press(same(ids))}>${i ? esc(k) : '내 계좌 전체'}</button>`).join('')}<button type="button" data-do="1" aria-expanded="${!!OPEN}">${G.some(([, ids]) => same(ids)) ? '계좌 고르기' : `고른 계좌 ${st.accs.length}개`}</button></div>
+      <div class="du-seg" role="group" aria-label="기간">${PERIODS.map(([k, n]) => `<button type="button" data-dt="${k}" ${press(st.per === k)}${isReady(doc, k) ? '' : ' disabled'}>${n}</button>`).join('')}</div>
+      ${OPEN ? `<div class="du-accs">${ctx.accounts.map((a) => `<button type="button" data-da="${esc(a.id)}" ${press(st.accs.includes(a.id))}${known.includes(a.id) ? '' : ' disabled'}><span class="du-ck" aria-hidden="true"></span>${esc(a.name)}</button>`).join('')}</div>` : ''}</div>
+    <div class="td-say du-say"><div><h1 ${OFF}>${esc(h)}</h1><p ${OFF}>${esc(sub)}</p></div>
+      <ul ${OFF}>${f.L.map(([ok, t, x]) => `<li><span class="du-m${ok ? ' du-y' : ''}" role="img" aria-label="${ok ? '채움' : '못 채움'}">${ok ? '✓' : '✕'}</span><span>${esc(t)}</span><b>${esc(x)}</b></li>`).join('')}</ul></div>
+    <div class="td-box du-l"><h2 ${OFF}>${gapTitle(v)}</h2><p class="td-cap du-tip" ${OFF}>추천을 누르면 그 추천과 비교합니다. 내 계좌의 가장 큰 낙폭은 ${pc(v.me.dd)}입니다.</p>${gaps(v, foc)}</div>
+    <div class="td-box du-main td-flex"><h2 ${OFF}>추천 ${esc(josa(foc.name, '과', '와'))} 내 계좌의 수익률</h2><div class="du-chart td-grow" ${OFF}></div><p class="td-cap" ${OFF}>${note}${late.length ? `<br>${esc(late.map((a) => ctx.nameOf(a.id)).join(', '))} 계좌의 시세가 덜 와서 ${md(v.days.at(-1))}까지만 비교했습니다.` : ''}</p></div>
+    <div class="td-box du-full"><h2 ${OFF}>${esc(whyTitle(v, foc, ctx.nameK))}</h2>${whyHtml(v, foc, ctx.nameK)}</div>
+    ${st.accs.length > 1 ? accsHtml(doc, st, v, foc, ctx.nameOf) : ''}${old.map((c) => changeHtml(doc, c, ctx.nameK)).join('')}
+    <div class="td-box du-full td-slim"><details><summary>계산 기준</summary><ul class="du-how"><li><b>입금과 출금</b><span>넣거나 뺀 돈, 계좌끼리 옮긴 돈은 수익에 넣지 않았습니다.</span></li><li><b>추천의 시작</b><span>추천이 나온 뒤 처음 마감한 미국 증시 종가에 산 것으로 봅니다. 구성이 바뀌면 새 구성은 바뀐 날부터만 적용합니다.</span></li><li><b>비용</b><span>사고팔 때마다 금액의 ${(doc.cost * 100).toFixed(1)}%를 양쪽 모두에서 뺐습니다. 세금과 남은 현금은 계산하지 않았습니다.</span></li></ul></details>
       ${ask.length ? `<details><summary>매도 가격을 알려 주시면 더 정확해집니다 (${ask.length}건)</summary><p>증권사 앱의 거래 내역에서 아래 매매가 보이도록 캡처해 대화창에 올려 주세요.</p><ul class="du-ask" ${OFF}>${ask.map((x) => `<li><b>${esc(ctx.nameOf(x.account))}</b><span>${esc(ctx.nameK(x.ticker))} ${x.qty}주 ${x.side === 'sell' ? '매도' : '매수'}</span><span>${x.from === x.to ? md(x.to) : `${md(x.from)} ~ ${md(x.to)}`}</span></li>`).join('')}</ul></details>` : ''}</div>
   </div></div>`;
 }
 
 /* ------------------------------------------------------------------ 누르기 */
-let ST = null, RO = null;
+let ST = null, RO = null, OPEN = false;
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
 export function duelScreen(box, doc, ctx) {
   const ok = doc && arr(doc.days).length && arr(doc.acc).length;
@@ -168,9 +191,9 @@ export function duelScreen(box, doc, ctx) {
   const paint = () => {
     const y = scrollY;
     box.innerHTML = duelHtml(doc, ST, ctx); RO?.disconnect(); if (!ok) return;
-    const el = box.querySelector('.du-chart'), v = el && build(doc, ST, ctx.nameOf);
+    const el = box.querySelector('.du-chart'), v = el && build(doc, ST, ctx.nameOf), foc = v && (v.ports.find((p) => p.id === ST.focus) || v.ports.find((p) => p.id === 'all') || v.ports[0]);
     if (el) {
-      const draw = () => { const w = Math.floor(el.clientWidth); if (!w || el.dataset.w === `${w}`) return; el.dataset.w = w; el.innerHTML = chart(v, w, w < 560 ? 300 : Math.max(380, Math.floor(el.clientHeight))); };
+      const draw = () => { const w = Math.floor(el.clientWidth); if (!w || el.dataset.w === `${w}`) return; el.dataset.w = w; el.innerHTML = chart(v, foc, w, w < 560 ? 280 : Math.max(320, Math.floor(el.clientHeight))); };
       draw(); RO = new ResizeObserver(draw); RO.observe(el);
     }
     scrollTo(0, y);
@@ -178,12 +201,10 @@ export function duelScreen(box, doc, ctx) {
   paint(); if (!ok) return;
   box.onclick = (e) => {
     const b = e.target.closest('.du button'); if (!b) return; const d = b.dataset, flip = (L, i) => (L.includes(i) ? L.filter((x) => x !== i) : [...L, i]);
-    const key = Object.keys(d).find((k) => /^d[pbagstf]$/.test(k)); if (!key) return;
-    if (key === 'dp') ST.ports = flip(ST.ports, d.dp);
-    else if (key === 'db') ST.bench = !ST.bench;
+    const key = Object.keys(d).find((k) => /^d[agotf]$/.test(k)); if (!key) return;
+    if (key === 'do') OPEN = !OPEN;
     else if (key === 'da') { const n = flip(ST.accs, d.da); if (n.length) ST.accs = n; }
     else if (key === 'dg') { const known = doc.acc.filter((a) => a.pnl.length).map((a) => a.id); ST.accs = ctx.groups.map(([, ids]) => ids.filter((i) => known.includes(i))).filter((x) => x.length)[+d.dg]; }
-    else if (key === 'ds') ST.split = d.ds === '1';
     else if (key === 'dt') ST.per = d.dt;
     else ST.focus = d.df;
     try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch { /* 저장 못 해도 이번 화면엔 적용 */ }
