@@ -80,3 +80,4 @@
 {"at": "2026-12-23T17:03+09:00", "id": "m-20261221-nova-새코너", "who": "gemini", "minutes": 142, "verdict": null, "note": "뮤즈 보류 대신(공개 길) — 결과 core/agents/tasks/out/m-20261221-nova-새코너-sub.gemini.md"}
 {"at": "2026-12-23T17:03+09:00", "id": "m-grok-x-20261222", "who": "gemini", "minutes": 142, "verdict": null, "note": "뮤즈 보류 대신(공개 길) — 결과 core/agents/tasks/out/m-grok-x-20261222-sub.gemini.md"}
 {"at": "2026-12-23T17:03+09:00", "id": "m-20261221-nova-경제연재평", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-23T17:34+09:00", "id": "m-20261221-nova-경제연재평", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
