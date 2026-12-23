@@ -4,6 +4,7 @@
      오늘 봉: 티커 json에 today {t: '2026-12-22', o, h, l, c, v, at, s, done}. 마지막 봉보다 새 날일 때만 붙는다.
        at은 시각(초 또는 '05:21'), s는 그 값으로 낸 판정(B W E A), done은 장이 끝난 값. o h l v s는 없어도 된다.
        끝나지 않은 봉에는 매수·매도 화살표를 찍지 않고, 거래량이 없으면 거래량 지표는 전날까지만 그린다. SPY의 chart에도 today를 붙이면 시장 대비가 이어진다.
+     tags: () => [[가격, 말, 바탕색, 글자색]]를 넘기면 가격표를 부르는 쪽이 정한다(브리프 종목 화면). 이때 타점의 선은 그리지 않는다.
      seoksChart.reads(티커 json, spy)   화면 없이 읽은 값만: [{key, name, dir −1·0·1, value, say}]
    상자 크기가 바뀌면 스스로 다시 그린다. 한 화면에 여럿 띄워도 된다(id와 전역 변수를 쓰지 않음).
    색은 화면의 --ink --soft --line --bg --up --down을 따르고 없으면 제 색을 쓴다.
@@ -215,7 +216,7 @@
     const o = q.o ?? q.c, h = Math.max(o, q.c, q.h ?? 0), l = Math.min(o, q.c, q.l ?? Infinity), v = q.v ?? null, live = !q.done, add = (a, x) => [...a, x], c = add(D.c, q.c);
     const roll_ = (F, key) => { if (!F) return F; const same = key(last(F.t)) === key(q.t), put = (a, x) => same ? [...a.slice(0, -1), x] : add(a, x);
       return {...F, live, t: put(F.t, q.t), o: put(F.o, same ? last(F.o) : o), h: put(F.h, same ? Math.max(last(F.h), h) : h), l: put(F.l, same ? Math.min(last(F.l), l) : l), c: put(F.c, q.c), v: put(F.v, same ? last(F.v) + (v || 0) : v)} };
-    const J = {...D, live, at: clock(q.at), t: add(D.t, q.t), o: add(D.o, o), h: add(D.h, h), l: add(D.l, l), c, v: add(D.v, v), w: roll_(D.w, monday), mo: roll_(D.mo, d => d.slice(0, 7))};
+    const J = {...D, live, part: q.o == null, at: clock(q.at), t: add(D.t, q.t), o: add(D.o, o), h: add(D.h, h), l: add(D.l, l), c, v: add(D.v, v), w: roll_(D.w, monday), mo: roll_(D.mo, d => d.slice(0, 7))};
     if (D.m) J.m = add(D.m, c.length >= 200 ? mean(c.slice(-200)) : null); if (D.q) J.q = add(D.q, null); if (D.s) J.s = D.s + (q.s || '-');
     kept.set(D, {id, J}); return J };
   const day_ = o => join(o.chart, o.today), spy_ = S => S ? join(S, S.today) : null;
@@ -247,7 +248,7 @@
       root.innerHTML = `<div class="skc-m">${wide && !opt.head ? '<div class="skc-h"></div>' : ''}<div class="skc-b"><div class="skc-g" role="group" aria-label="봉 하나의 기간">${[['d', '일봉'], ['w', '주봉'], ['m', '월봉']].filter(([k]) => frame(o.chart, k)).map(([k, t]) => btn(`data-t="${k}"`, tf === k, slim ? t[0] : t)).join('')}</div>
         <div class="skc-g" role="group" aria-label="보이는 기간">${SPAN[tf].map(([k, t]) => btn(`data-n="${k}"`, n === Math.min(k, C().c.length), t)).join('')}</div>
         <div class="skc-e">${slim ? '' : btn('data-log class="skc-x"', log, '로그 눈금')}${tuck ? '<button type="button" class="skc-x" data-k aria-expanded="false">지표 고르기</button>' : ''}${opt.inside ? '' : '<button type="button" class="skc-x" data-big>크게</button>'}</div></div>
-        <p class="skc-r" data-a></p><p class="skc-r" data-b></p><div class="skc-p"><svg tabindex="0" role="img" aria-label="${esc(o.subject.name)} 차트. ${day_(o).live ? '지금' : '종가'} ${f(last(day_(o).c))}"></svg><div class="skc-t" data-textfit="off" aria-live="polite" hidden></div></div><p class="skc-n" hidden>▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 타점의 판단과 다를 수 있습니다.</p>
+        <p class="skc-r" data-a></p><p class="skc-r" data-b></p><div class="skc-p"><svg tabindex="0" role="img" aria-label="${esc(o.subject.name)} 차트. ${day_(o).live ? '지금' : '종가'} ${f(last(day_(o).c))}"></svg><div class="skc-t" data-textfit="off" aria-live="polite" hidden></div></div><p class="skc-n" hidden>${opt.tags ? '▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 화면의 판단과 다를 수 있습니다.' : '▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 타점의 판단과 다를 수 있습니다.'}</p>
         ${wide ? '' : `<div class="skc-k"><div class="skc-c" role="group" aria-label="봉 위에 겹칠 지표"><span>봉 위</span>${KEYS.filter(k => IND[k].over).map(chip).join('')}</div><div class="skc-c" role="group" aria-label="아래 칸에 넣을 지표"><span>아래 칸</span>${KEYS.filter(k => !IND[k].over).map(chip).join('')}</div></div>`}</div>
         ${wide ? '<div class="skc-s"></div>' : ''}`; if (opt.head) opt.head.innerHTML = '';
       $$('[data-t]').forEach(b => b.onclick = () => { tf = b.dataset.t; size(FIRST[tf]); save(); shell(); draw() });
@@ -289,9 +290,9 @@
       const [O, Hh, Ll, X, V, D] = ['o', 'h', 'l', 'c', 'v', 't'].map(k => cut(c_[k])), P = Object.fromEntries(Object.entries(i_).filter(([, a]) => Array.isArray(a) && a.length >= L_).map(([k, a]) => [k, a.slice(k0, end + (k === 'sa' || k === 'sb' ? ahead : 0))]));
       const rise = i => X[i] >= O[i] ? 'var(--ku)' : 'var(--kd)', num = o.detail?.numbers || {}, now = last(c_.c);
       let lo = Math.min(...Ll), hi = Math.max(...Hh); const r0 = hi - lo;
-      const tags = [[now, c_.live ? '지금' : '종가', 'var(--ki)', 'var(--kb)']], up = opt.gate ? opt.gate() : null;    // 값표의 말은 값 자(act.js)와 같다
-      if (num.sell) tags.push([num.sell, '아래면 SELL', 'var(--kstop)', 'var(--kon)']); if (up?.cut && !mini) tags.push([up.cut, '아래면 일부', 'var(--ksome)', 'var(--kon)']);
-      if (up ? up.gate : num.need > now * 1.0001) tags.push((up ? up.door : num.earliest != null && num.earliest <= 1) ? [up ? up.gate : num.need, '위면 BUY', 'var(--kgo)', 'var(--kon)'] : [up ? up.gate : num.need, num.earliest == null ? '넘어도 아직' : `${num.earliest}일 더 HOLD`, 'var(--kslow)', 'var(--kon)']);
+      const tags = [[now, c_.live ? '지금' : '종가', 'var(--ki)', 'var(--kb)']], own_ = opt.tags ? opt.tags() : null, up = !own_ && opt.gate ? opt.gate() : null; if (own_) tags.push(...own_);    // 값표의 말은 값 자(act.js)와 같다
+      if (num.sell && !own_) tags.push([num.sell, '아래면 SELL', 'var(--kstop)', 'var(--kon)']); if (up?.cut && !mini) tags.push([up.cut, '아래면 일부', 'var(--ksome)', 'var(--kon)']);
+      if (!own_ && (up ? up.gate : num.need > now * 1.0001)) tags.push((up ? up.door : num.earliest != null && num.earliest <= 1) ? [up ? up.gate : num.need, '위면 BUY', 'var(--kgo)', 'var(--kon)'] : [up ? up.gate : num.need, num.earliest == null ? '넘어도 아직' : `${num.earliest}일 더 HOLD`, 'var(--kslow)', 'var(--kon)']);
       tags.forEach(([p]) => { if (p > hi && p < hi + r0 * .35) hi = p; if (p < lo && p > lo - r0 * .35) lo = p });
       const lg = log && lo > 0 && !mini, F = lg ? Math.log : v => v, U = lg ? Math.exp : v => v; { const a = F(lo), b = F(hi), p = (b - a || 1) * (mini ? .04 : .07); lo = U(a - p); hi = U(b + p) }
       const y = p => TT + (F(hi) - F(p)) / (F(hi) - F(lo)) * (B - TT), inv = Y => U(F(hi) - (Y - TT) / (B - TT) * (F(hi) - F(lo)));
@@ -370,7 +371,7 @@
     const date = d => tf === 'm' ? `${d.slice(0, 4)}년 ${+d.slice(5, 7)}월` : `${d.slice(0, 4)}.${+d.slice(5, 7)}.${+d.slice(8)}`;
     const tell = i => { const a = $('[data-a]'); if (!a || !G) return; const {D, O, Hh, Ll, X, k0, P, read, t} = G, pv = i + k0 ? C().c[i + k0 - 1] : null, ch = pv ? (X[i] / pv - 1) * 100 : 0, s = tf === 'd' && C().s ? WORD[C().s[k0 + i]] : null, k = ch > 0 ? 'u' : ch < 0 ? 'd' : '', slim = root.classList.contains('slim');
       const lv = C().live && k0 + i === C().c.length - 1, hm = day_(o).at;
-      a.innerHTML = `<b>${date(D[i])}</b>${lv ? `<span>장중${hm ? ' ' + hm : ''}</span>` : ''}${slim ? '' : `<span>시 <b>${money(O[i], t)}</b></span><span>고 <b>${money(Hh[i], t)}</b></span><span>저 <b>${money(Ll[i], t)}</b></span>`}<span class="${k}">${lv ? '지금' : '종'} <b>${money(X[i], t)}</b> ${ch > 0 ? '▲' : ch < 0 ? '▼' : ''} ${sg(ch, 2)}</span>${s && !slim && !lv ? `<span>${s[0]}</span>` : ''}`;
+      a.innerHTML = `<b>${date(D[i])}</b>${lv ? `<span>장중${hm ? ' ' + hm : ''}</span>` : ''}${slim || C().part && tf === 'd' && k0 + i === C().c.length - 1 ? '' : `<span>시 <b>${money(O[i], t)}</b></span><span>고 <b>${money(Hh[i], t)}</b></span><span>저 <b>${money(Ll[i], t)}</b></span>`}<span class="${k}">${lv ? '지금' : '종'} <b>${money(X[i], t)}</b> ${ch > 0 ? '▲' : ch < 0 ? '▼' : ''} ${sg(ch, 2)}</span>${s && !slim && !lv ? `<span>${s[0]}</span>` : ''}`;
       const u = UNIT[tf], L = on.has('ma') ? MA.map(([m, w]) => [maCol(m), w + u, P[m]]) : tf === 'd' ? [['var(--ki)', '200일', P.m200]] : [];
       if (on.has('ich') && !slim) L.push(['var(--ka)', '전환선', P.tk], ['var(--kj)', '기준선', P.kj]); if (on.has('bb') && !slim) L.push(['var(--kt)', '밴드 위', P.bu], ['var(--kt)', '밴드 아래', P.bl]); if (on.has('sup') && !slim) L.push([P.sd[i] > 0 ? 'var(--kgo)' : 'var(--kstop)', '슈퍼트렌드', P.st]);
       $('[data-b]').innerHTML = L.filter(q => nz(q[2][i])).map(([c, w, q]) => `<span><i style="border-color:${c}"></i>${w}${slim ? '' : ` <b>${money(q[i], t)}</b>`}</span>`).join('') || '&nbsp;';
