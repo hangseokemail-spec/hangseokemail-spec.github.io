@@ -91,7 +91,7 @@ def rows(t, asof=None, fix=True):
         if fix: _same(t, R, asof)
         _annual_fix(R); R = [r for r in R if asof is None or r['filed'] <= asof]
         while R and R[-1].get('gap'): R.pop()
-        _capex_fill(R); _oneoff(R); return R
+        _capex_real(t, R); _capex_fill(R); _oneoff(R); return R
     f = fund()['t'].get(t)
     if not f: return []
     R = []
@@ -129,10 +129,13 @@ def rows(t, asof=None, fix=True):
     if fix: _same(t, R, asof)
     _annual_fix(R); R = [r for r in R if asof is None or r['filed'] <= asof]
     while R and R[-1].get('gap'): R.pop()
-    _capex_fill(R); _oneoff(R)
+    _capex_real(t, R); _capex_fill(R); _oneoff(R)
     return R
 
 AUTO = (1 / 10, 1 / 8, 1 / 5, 1 / 4, 1 / 3, 1 / 2, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50)
+
+def _capex_real(t, R):
+    import capex; capex.fill(t, R)
 
 def _capex_fill(R):
     """설비투자 칸이 빈 회사: 마지막으로 알려진 1년의 '설비투자 ÷ 매출'로 어림하고 표시해 둔다."""
