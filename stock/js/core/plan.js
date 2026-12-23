@@ -127,10 +127,11 @@ export function retirementSchedule(inp) {
     });
     let ev = 0;
     for (const e of inp.events || []) {
-      const reps = e.years || 1;
+      const reps = eventReps(e.years);
       for (let r = 0; r < reps; r++) {
-        if (Math.round((e.age + r - inp.retireAge) * 12) === k) {
-          const amt = e.inflate !== false ? e.amount * Math.pow(1 + i, (e.age + r - inp.currentAge)) : e.amount;
+        const a = +e.age + r; // 나이가 글자('65')로 와도 숫자로 — 글자 + 숫자는 '650'이 되어 목돈이 사라진다(12/22 다3 세 번째). 월 위치와 물가에 같은 수
+        if (Math.round((a - inp.retireAge) * 12) === k) {
+          const amt = e.inflate !== false ? e.amount * Math.pow(1 + i, (a - inp.currentAge)) : e.amount;
           ev += e.dir === 'in' ? -amt : amt;
         }
       }
@@ -271,16 +272,23 @@ export function computePlan(st) {
   };
 }
 
+/** 해마다 반복 횟수 — 1 이상의 정수로(소수는 내림, 0·음수·글자·빈칸은 1, 100 넘으면 100). 적립기·은퇴기가 같은 수를 쓰게 한 곳에서(12/22 다3 두 번째:
+ *  3.8이 적립기 4번·은퇴기 3번으로 갈리고, 금액을 횟수 칸에 넣으면 화면이 멈추던 것). */
+export function eventReps(y) {
+  const n = Math.floor(+y);
+  return n >= 1 ? Math.min(n, 100) : 1;
+}
+
 /** 은퇴 뒤 목돈 — 해마다 반복을 한 해씩 펼친 다음 나이로 거른다(은퇴를 걸치는 반복의 은퇴 뒤 몫이 사라지던 것, 12/22). 은퇴 전 몫은 eventsToLumps(accOnly)가 같은 경계(a < 은퇴 나이)로 가져간다. */
 function retireEvents(events, retireAge) {
-  return (events || []).flatMap((e) => Array.from({ length: +e.years || 1 }, (_, r) => ({ age: +e.age + r, amount: +e.amount || 0, dir: e.dir, inflate: e.inflate !== false, years: 1 })))
+  return (events || []).flatMap((e) => Array.from({ length: eventReps(e.years) }, (_, r) => ({ age: +e.age + r, amount: +e.amount || 0, dir: e.dir, inflate: e.inflate !== false, years: 1 })))
     .filter((e) => e.age >= retireAge);
 }
 
 function eventsToLumps(events, age, retireAge, infl, accOnly) {
   const out = [];
   for (const e of events || []) {
-    const reps = +e.years || 1;
+    const reps = eventReps(e.years);
     for (let r = 0; r < reps; r++) {
       const a = +e.age + r;
       if (accOnly && a >= retireAge) continue;

@@ -4,7 +4,7 @@ import { $, $$, store, toast, sheet, debounce, popover } from '../ui/dom.js';
 import { fmtKRW, fmtKRWShort, fmtPct, esc } from '../ui/format.js';
 import { moneyHints } from '../ui/dom.js';
 import { lineChart, css, isMobile } from '../ui/charts.js';
-import { computePlan, defaultPensionYear, thisYear, yearlySpend, legacyNominal } from '../core/plan.js';
+import { computePlan, defaultPensionYear, thisYear, yearlySpend, legacyNominal, eventReps } from '../core/plan.js';
 import { goalSummary } from '../core/goalcalc.js';
 import { loadGoal, migratePlan } from './goalcards.js';
 import { requestAssetsTotal } from './goal.js';
@@ -660,7 +660,7 @@ function editEvent(i, dir = 'out', age = null) {
   $('[data-close]', s.root).onclick = s.close;
   $('#evDel', s.root)?.addEventListener('click', () => { plan.events.splice(i, 1); plan.example = false; save(); s.close(); compute(); });
   $('[data-ok]', s.root).onclick = () => {
-    const n = { name: $('#evName', s.root).value.trim() || '목돈', age: +$('#evAge', s.root).value || e.age, years: Math.max(1, +$('#evYears', s.root).value || 1), amount: +String($('#evAmt', s.root).value).replace(/[^\d]/g, '') || 0, dir: $('#evDir button[aria-pressed="true"]', s.root).dataset.v, inflate: $('#evInf', s.root).checked };
+    const n = { name: $('#evName', s.root).value.trim() || '목돈', age: +$('#evAge', s.root).value || e.age, years: eventReps($('#evYears', s.root).value), amount: +String($('#evAmt', s.root).value).replace(/[^\d]/g, '') || 0, dir: $('#evDir button[aria-pressed="true"]', s.root).dataset.v, inflate: $('#evInf', s.root).checked };
     if (i != null) plan.events[i] = n; else plan.events.push(n);
     plan.example = false; save(); s.close(); compute();
   };

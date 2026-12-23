@@ -1521,6 +1521,8 @@
   },
   {
    "name": "evo-find",
+   "starve_min": 180,
+   "starve_why": "12/23 금융: 09:02에 줄 세운 첫 회차가 우선 5·350MB라 12:45까지 시작 못 함. 할 일 없는 날은 skip_if로 몇 초, 할 일 있는 날만 자리를 씀. evo-daily(우선 8) 다음",
    "lane": "codex",
    "priority": 5,
    "nice": 15,
@@ -1592,7 +1594,9 @@
    "note": "석스님 12/23 \"말안해도 잘 돌려\". 토 12:10 AI들에게 물음 · 일 14:10 섞기와 1차 시험 · 첫 일요일 14:10 마지막 시험과 아스트라 검증. 날마다 12:10에 밀린 것만 다시 함(할 일 없으면 skip_if). 규칙 core/evo/find/README.md. 손 실행 core/runner/kick/evo-find.txt",
    "settle": {
     "skip": "과거 시험 — 굳은 지난 시세만 봄"
-   }
+   },
+   "own_clone": "evo",
+   "own_clone_why": "12/23 금융 신선도: 한도 75분 작업이 허브 기본 사본 잠금을 쥐어 12:55~ 허브를 쓰는 다른 작업(log-tail·runner-log 등)이 모두 멈춤(장부 쪽 서버 커밋 13:24는 있음 — 서버는 살아 있음). 따로 한 벌로"
   },
   {
    "name": "stock-fund",
@@ -6594,7 +6598,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
