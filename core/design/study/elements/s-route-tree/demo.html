@@ -10,7 +10,7 @@ nav{position:absolute;right:44px;top:84px;display:flex;gap:26px;align-items:base
 nav button{font:600 18px Pretendard,sans-serif;color:#33566a;background:none;border:0;border-bottom:3px solid transparent;padding:8px 0 5px;cursor:pointer}
 nav button[aria-pressed=true]{color:#d9331a;border-color:#d9331a}
 svg text{font-family:inherit;font-weight:600;font-size:15px;fill:#0f2f45;paint-order:stroke;stroke:#ccd9dd;stroke-width:4px;stroke-linejoin:round}
-svg .g{cursor:pointer}#t path{transition:none}
+svg .g{cursor:pointer}svg .g text{stroke-width:7px;font-size:16px;font-weight:700}#t path{transition:none}
 .ax{font-weight:500;font-size:14px;fill:#33566a}
 #src{position:absolute;left:46px;bottom:3px;font-size:13px;color:#4a6a7b}
 </style><div id="w"><svg id="m" width="1366" height="1024"></svg><canvas id="c" width="2732" height="2048" style="width:1366px;height:1024px;pointer-events:none"></canvas>
@@ -49,7 +49,7 @@ function go(k,first){from=first?pos.none:pos[cur];cur=k;to=pos[k];const[h,s]=hea
  [...$('n').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
  $('t0').innerHTML=k==='none'?'':path('none',1);$('t').innerHTML=path(k);
  let g=`<circle cx="${G.busan[0]}" cy="${G.busan[1]}" r="9" fill="#ccd9dd" stroke="#0f3a57" stroke-width="4"/>`+lab(G.busan[0]+16,G.busan[1]-9,'부산','start','style="font-size:20px;font-weight:800"');
- for(const[q,n,dx,dy,an]of[['suez','수에즈',-14,-12,'end'],['hormuz','호르무즈',12,-14,'start'],['malacca','말라카',-12,-14,'end'],['arctic','북극길',0,-14,'middle']]){const[x,y]=G[q],on=q===k;
+ for(const[q,n,dx,dy,an]of[['suez','수에즈',-18,30,'end'],['hormuz','호르무즈',12,-14,'start'],['malacca','말라카',-6,-46,'middle'],['arctic','북극길',0,-14,'middle']]){const[x,y]=G[q],on=q===k;
   g+=`<g class="g" data-k="${q}"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/>${on&&q!=='arctic'?`<path d="M${x-9},${y-9}L${x+9},${y+9}M${x+9},${y-9}L${x-9},${y+9}" stroke="#ccd9dd" stroke-width="9"/><path d="M${x-9},${y-9}L${x+9},${y+9}M${x+9},${y-9}L${x-9},${y+9}" stroke="#d9331a" stroke-width="4.5"/>`:`<circle cx="${x}" cy="${y}" r="6" fill="#ccd9dd" stroke="${on?'#d9331a':'#0f3a57'}" stroke-width="2.5"/>`}${lab(x+dx,y+dy,n,an,on?'style="fill:#d9331a;font-weight:800;font-size:17px"':'')}</g>`}
  if(k==='suez')g+=lab(G.cape[0]+4,G.cape[1]+34,'희망봉','middle','style="fill:#d9331a;font-weight:800;font-size:17px"');
  if(k==='malacca')g+=lab(G.lombok[0]+16,G.lombok[1]+22,'롬복','start','style="fill:#d9331a;font-weight:800;font-size:17px"');
