@@ -14457,6 +14457,10 @@
    "env": [
     "TELEGRAM_BOT_TOKEN"
    ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
    "cmd": [
     "python3 \"$RUNNER_HUB/core/notify/union_relay.py\" run --state \"$RUNNER_ROOT/state\" --out command/union/relay_status.json"
    ],
@@ -14470,9 +14474,9 @@
    },
    "where": "server",
    "where_why": "봇 토큰·드라이브 연결(rclone seoks-drive:)이 서버에만",
-   "mem_mb": 220,
-   "mem_src": "추정(표준 라이브러리 + rclone 토큰 새로 고침·시트 한 탭 + 작업실 track.build 한 번 + 보낼 것이 있을 때만 agy 한 번)",
-   "note": "2026-12-13 석스님 \"너희들끼리의 일처리 과정을 너가 텔레그램에 공유해줄 수도 있나? 이건 너가 무슨 역할을 맡든 상관없이?\" — 연합 모임 장부(드라이브 AI/연합 모임, 12/13 09:19 옮김) '대화' 탭의 새 줄을 텔레그램 「연합 작전 중계」 방으로. 2분마다 시트를 보고(보낼 것 없으면 기록 없이 건너뜀) 종류 막힘·끝남은 바로, 나머지는 30분마다 묶음. 보낸 줄은 서버 state/union_relay.json(줄 번호+내용 해시)에 표시. 키·비밀번호·계좌·보유 종목 꼴은 가림. 시트 읽기 Sheets API → 드라이브 API 파일 id 내보내기(xlsx, 석스님 계정 토큰 — 폴더를 옮겨도 안 끊김) → 마지막으로 폴더 경로 xlsx. 읽기 실패 시에도 상태 파일은 커밋하고 10분마다 다시 시도. 대장이 누구든 상관없이 돎. 방 번호는 union-relay-find가 찾음 · 12/20 08:13 석스님 \"이번 수정에 맞춰\": union_watch.py로 작업실 지시 흐름 빨간 표시(지시했는데 시작 없음·시한 넘김·결과물 없음·못 함)는 바로, 풀림·석스님 지시와 관리실 일의 결과·Actions 배포 끝은 30분 묶음, 서버·집 PC가 대신 배포하거나 배포 늦음 편지가 오면 바로. 처음 켤 때는 요약 한 줄만. · 12/24 05:58 석스님 \"나보라고 만든 거잖아 … 조금 더 친절하고 구체적으로\": 글은 core/notify/plain_say.py가 풀어 씀(제미나이 agy 구독, 안 되면 정해진 틀).",
+   "mem_mb": 80,
+   "mem_src": "추정(표준 라이브러리 + rclone 토큰 새로 고침·시트 한 탭 + 작업실 track.build 한 번 + 보낼 것이 있을 때만 API 한 번)",
+   "note": "2026-12-13 석스님 \"너희들끼리의 일처리 과정을 너가 텔레그램에 공유해줄 수도 있나? 이건 너가 무슨 역할을 맡든 상관없이?\" — 연합 모임 장부(드라이브 AI/연합 모임, 12/13 09:19 옮김) '대화' 탭의 새 줄을 텔레그램 「연합 작전 중계」 방으로. 2분마다 시트를 보고(보낼 것 없으면 기록 없이 건너뜀) 종류 막힘·끝남은 바로, 나머지는 30분마다 묶음. 보낸 줄은 서버 state/union_relay.json(줄 번호+내용 해시)에 표시. 키·비밀번호·계좌·보유 종목 꼴은 가림. 시트 읽기 Sheets API → 드라이브 API 파일 id 내보내기(xlsx, 석스님 계정 토큰 — 폴더를 옮겨도 안 끊김) → 마지막으로 폴더 경로 xlsx. 읽기 실패 시에도 상태 파일은 커밋하고 10분마다 다시 시도. 대장이 누구든 상관없이 돎. 방 번호는 union-relay-find가 찾음 · 12/20 08:13 석스님 \"이번 수정에 맞춰\": union_watch.py로 작업실 지시 흐름 빨간 표시(지시했는데 시작 없음·시한 넘김·결과물 없음·못 함)는 바로, 풀림·석스님 지시와 관리실 일의 결과·Actions 배포 끝은 30분 묶음, 서버·집 PC가 대신 배포하거나 배포 늦음 편지가 오면 바로. 처음 켤 때는 요약 한 줄만. · 12/24 05:58 석스님 \"나보라고 만든 거잖아 … 조금 더 친절하고 구체적으로\": 글은 core/notify/plain_say.py가 풀어 씀(Claude API work 등급·misc 칸·하루 30번까지, 안 되면 정해진 틀. agy는 큰 자리를 기다려야 해 승인 질문이 늦어지므로 안 씀).",
    "skip_if_pre": true,
    "own_clone": "relay",
    "own_clone_why": "12/22 hq: etf-us-changes(playwright 11~14분)가 장부 사본 잠금(repo-seoks-ledger@main)을 쥐어 08:32~08:44 승인실 질문 텔레그램 중계가 못 돎 → 짧은 중계 셋만 쓰는 장부 사본(relay). 디스크 장부 한 벌(약 1.5GB) 더 듦."
@@ -14497,6 +14501,12 @@
    ],
    "timeout_min": 12,
    "nice": 10,
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
    "commit": {
     "paths": [
      "command/union/plain_try_out.json"
@@ -14505,9 +14515,9 @@
     "message": "텔레그램 글 풀어 쓰기 시험 {kst_date} {kst_hm}(서버)"
    },
    "where": "server",
-   "where_why": "제미나이 agy 로그인이 서버에만",
-   "mem_mb": 220,
-   "mem_src": "추정(agy 한 번씩)",
+   "where_why": "API 키가 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리 + API)",
    "own_clone": "relay",
    "own_clone_why": "짧은 중계 작업들과 같은 장부 사본을 씀",
    "note": "12/24 석스님 \"조금 더 친절하고 구체적으로\" — core/notify/plain_say.py가 실제로 나갔던 글을 어떻게 풀어 쓰는지 시험. 텔레그램에는 보내지 않음. 다시: core/runner/kick/union-plain-try.txt 내용 바꿔 푸시"

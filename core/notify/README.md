@@ -44,7 +44,8 @@
 ### 글은 석스님이 알아보시게 — `plain_say.py` (12/24)
 석스님 12/24 05:58 "ai들끼리의 말이 내가 이해하기 어려운데.. 이거 나보라고 만든 거잖아? 그럼 조금 더 친절하고 구체적으로 뭘 하는지 얘기하게 만들어줘".
 - union-relay가 보내는 소식은 모두 이 파일을 거친다. `union_watch.plan()`은 글이 아니라 소식(사전)을 넘기고, AI들이 장부에 쓴 줄도 그대로 올리지 않는다.
-- 일감 원문과 결과 글까지 읽어 제미나이(서버 agy 구독)가 '누가, 무슨 일을, 왜, 어떻게 됐는지, 석스님이 하실 일'로 풀어 쓴다. 지시문은 `SYSTEM`, 이름표는 `WHO`.
-- 재료에 없는 숫자, 파일 이름, 내부 용어(`JARGON`), 어색한 말이 있으면 한 번 고쳐 쓰게 하고, 그래도 걸리거나 제미나이가 안 되면 정해진 틀(`fallback`)로 보낸다.
+- 일감 원문과 결과 글까지 읽어 Claude(work 등급, 예산판 misc 칸, 하루 30번까지)가 '누가, 무슨 일을, 왜, 어떻게 됐는지, 석스님이 하실 일'로 풀어 쓴다. 지시문은 `SYSTEM`, 이름표는 `WHO`.
+- 재료에 없는 숫자, 파일 이름, 내부 용어(`JARGON`), 어색한 말이 있으면 한 번 고쳐 쓰게 하고, 그래도 걸리거나 AI가 안 되면 정해진 틀(`fallback`)로 보낸다.
+- 제미나이 구독(agy)은 쓰지 않는다. 메모리를 300MB 써서 서버의 큰 자리 차례를 기다려야 하고, 같은 작업이 보내는 승인 질문까지 늦어진다.
 - 새 소식 갈래를 더할 때는 글을 직접 쓰지 말고 소식 사전을 만들고 `fallback`에 틀을 더한다. 석스님이 못 알아들으신 말은 `JARGON`과 `SYSTEM`의 쉬운 말 줄에 더한다.
-- 상태: 장부 `command/union/relay_status.json`의 `say` 칸(gemini·틀 수, 마지막으로 걸린 이유). 시험 `python3 core/notify/plain_say.py selftest`, 실제 글로 시험은 서버 작업 `union-plain-try`(장부 `command/union/plain_try_in.json` → `plain_try_out.json`, 텔레그램에는 안 보냄).
+- 상태: 장부 `command/union/relay_status.json`의 `say` 칸(ai·틀 수, 마지막으로 걸린 이유). 시험 `python3 core/notify/plain_say.py selftest`, 실제 글로 시험은 서버 작업 `union-plain-try`(장부 `command/union/plain_try_in.json` → `plain_try_out.json`, 텔레그램에는 안 보냄).

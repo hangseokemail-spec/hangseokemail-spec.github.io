@@ -9,13 +9,14 @@
 
 만드는 순서
   ① union_watch·union_relay가 소식을 사전(item)으로 넘긴다. 일감 원문과 결과 파일도 읽어 '왜'와 '결과'의 재료로 쓴다.
-  ② 제미나이(서버 agy, 구독)가 SYSTEM대로 풀어 쓴다. 배포 소식처럼 정해진 말로 충분한 것은 부르지 않는다.
+  ② Claude(work 등급, core/tools/claude_api.py 통로)가 SYSTEM대로 풀어 쓴다. 배포 소식처럼 정해진 말로 충분한 것은 부르지 않는다.
+     제미나이 구독(agy)은 메모리를 300MB 써서 서버의 큰 자리 차례를 기다려야 한다. 승인 질문까지 함께 늦어지므로 쓰지 않는다.
   ③ check()가 거른다: 재료에 없는 숫자, 파일 이름·작업 번호, 내부 용어, 어색한 말(core/polish/plain.py 막음).
   ④ 걸리거나 답이 없으면 fallback()의 정해진 틀로 보낸다. 소식이 막히는 일은 없다.
 
   python3 plain_say.py selftest
   python3 plain_say.py show <items.json>        틀로만 만든 글 보기
-  python3 plain_say.py try <in.json> <out.json>  서버에서 제미나이까지 불러 써 보기(보내지 않음)
+  python3 plain_say.py try <in.json> <out.json>  서버에서 AI까지 불러 써 보기(보내지 않음)
 """
 import datetime as dt
 import json
@@ -27,8 +28,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 KST = dt.timezone(dt.timedelta(hours=9))
-AGY_TIMEOUT = 75          # 초. 한 번 돌 때 많아야 두 번 부른다(작업 시한 6분)
-OFF_MIN = 60              # 제미나이가 안 되면 이만큼은 틀로만
+ASK_TIMEOUT = 60          # 초. 글 한 통에 많아야 두 번 부른다(작업 시한 6분)
+ASK_PER_DAY = 30          # 하루에 부르는 횟수. 넘으면 틀로만(한 번에 1~2센트)
+OFF_MIN = 60              # AI가 안 되면 이만큼은 틀로만
 SRC_CHARS = 1500
 
 # AI와 보낸 곳 이름 → 석스님께 보일 이름
@@ -187,7 +189,7 @@ def flow_item(kind, o, flag=None):
 
 
 def material(it, clean):
-    """제미나이에게 줄 재료 글. clean은 union_relay.clean(키·계좌·보유 종목 가림)."""
+    """AI에게 줄 재료 글. clean은 union_relay.clean(키·계좌·보유 종목 가림)."""
     k = it['kind']
     L = []
     if k == 'row':
@@ -348,22 +350,48 @@ def check(say, mat):
     return bad
 
 
-def ask_gemini(prompt):
-    """서버 agy(제미나이 구독). (답 배열 또는 None, 오류)"""
+def _own_ledger(CA):
+    """서버의 허브 사본은 몇 분마다 새로 덮인다. 쓴 돈은 상태 폴더에 적고, 한도를 셀 때는 허브 장부와 합친다(core/pb/council.py와 같은 방식)."""
+    root = os.environ.get('RUNNER_ROOT')
+    if not root:
+        return
+    shared, mine, read = CA.LEDGER, os.path.join(root, 'state', 'say_spend'), CA.rows
+    CA.LEDGER, CA.INBOX = mine, os.path.join(mine, 'letters')
+
+    def rows(month=None):
+        out = []
+        for d in (shared, mine):
+            CA.LEDGER = d
+            out += read(month)
+        return out
+    CA.rows = rows
+
+
+_CA = None
+
+
+def ask_ai(prompt):
+    """(답 배열 또는 None, 오류)"""
+    global _CA
     try:
-        sys.path.insert(0, os.path.join(HUB, 'core', 'agents', 'tasks'))
-        import run as R   # noqa: E402
-        r = R.run_gemini_cli(prompt, 'json', AGY_TIMEOUT, model='gemini-4-neon-medium', clean_env=True)
-    except Exception as e:  # noqa: BLE001
-        return None, type(e).__name__
-    d = r.get('data')
+        if _CA is None:
+            os.environ['PLAIN_OFF'] = '1'   # 말투는 SYSTEM과 check()가 본다
+            sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+            import claude_api
+            _own_ledger(claude_api)
+            _CA = claude_api
+        m = _CA.Meter('telegram', 'plain-say', bucket='misc')
+        d = _CA.parse_json(_CA.call(m, '풀어쓰기', 'work', [SYSTEM], [prompt], max_tokens=4000, tries=1, timeout=ASK_TIMEOUT))
+    except Exception as e:  # noqa: BLE001 — 키·한도·연결 어느 것이든 틀로 넘어간다
+        return None, f'{type(e).__name__}: {str(e)[:80]}'
     if isinstance(d, dict):
         d = d.get('items') or [d]
-    return (d, '') if isinstance(d, list) else (None, str(r.get('error') or '답 모양이 다름')[:120])
+    return (d, '') if isinstance(d, list) else (None, '답 모양이 다름')
 
 
-def write(items, clean, st=None, ask=ask_gemini):
+def write(items, clean, st=None, ask=None):
     """소식마다 {head, body, todo, how}. st는 서버 상태 사전(say 칸에 성적과 쉬는 시각)."""
+    ask = ask or ask_ai
     log = (st if st is not None else {}).setdefault('say', {})
     out = [None] * len(items)
     mats = {i: material(it, clean) for i, it in enumerate(items) if it['kind'] not in ('deploy', 'raw')}
@@ -372,11 +400,15 @@ def write(items, clean, st=None, ask=ask_gemini):
         off = bool(log.get('off_until')) and now() < dt.datetime.fromisoformat(log['off_until'])
     except ValueError:
         off = False
+    day = f'{now():%Y-%m-%d}'
+    if log.get('day') != day:
+        log.update({'day': day, 'asked': 0})
     why = {}
     for turn in range(2):
-        if not left or off or (turn and not why):
+        if not left or off or (turn and not why) or log['asked'] >= ASK_PER_DAY:
             break
-        q = SYSTEM + '\n\n' + '\n\n'.join(
+        log['asked'] += 1
+        q = '\n\n'.join(
             f'[소식 {n}]\n{mats[i]}' + (f"\n(앞서 쓴 글이 걸린 이유: {'; '.join(why[i])}. 이 부분을 고쳐 다시 쓴다)" if i in why else '') for n, i in enumerate(left, 1))
         got, err = ask(q)
         if got is None:
@@ -393,7 +425,7 @@ def write(items, clean, st=None, ask=ask_gemini):
                 why[i] = bad
             else:
                 out[i] = {k: str(say.get(k) or '').strip() for k in ('head', 'body', 'todo')}
-                out[i]['how'] = 'gemini'
+                out[i]['how'] = 'ai'
                 left.remove(i)
     if why:
         log['last_bad'] = [x for v in why.values() for x in v][:5]
@@ -459,7 +491,7 @@ def selftest():
     dep = {'kind': 'deploy', 'by': 'actions', 'at': '2026-12-24T04:05:00+09:00', 'apps': ['차트']}
     st = {}
     r = write([late, dep], same, st, fake)
-    if len(calls) != 2 or r[0]['how'] != 'gemini' or '오전 4:05' not in r[1]['body']:
+    if len(calls) != 2 or r[0]['how'] != 'ai' or '오전 4:05' not in r[1]['body']:
         bad.append(('고쳐 쓰기', r))
     r = write([late], same, st, lambda q: (None, '한도'))
     if r[0]['how'] != '틀' or not st['say'].get('off_until'):
