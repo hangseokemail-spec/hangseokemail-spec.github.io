@@ -1,4 +1,4 @@
-/* 종목 화면 미리보기. 자료는 읽기만 한다: 판단 chart/data/t, 차트 ta/data/t, 낙폭 core/data/drawdown.json, 지금 시세 chart/data/live.json */
+/* 브리프 종목 화면(#chart/티커). 석스님 2026-12-23 08:09 "수정한걸로"로 정한 판. 자료는 읽기만 한다: 판단 chart/data/t, 차트 ta/data/t, 낙폭 core/data/drawdown.json, 지금 시세 chart/data/live.json */
 (() => {
 const $ = (q, r = document) => r.querySelector(q), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const get = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json() });
@@ -12,21 +12,30 @@ const ANG = {추세: '추세', 모멘텀: '최근 상승세', 되돌림: '단기
 const spark = (a, {col = 'var(--ink2)', base = null, fill = false} = {}) => { const q = a.filter(v => v != null && isFinite(v)); let lo = Math.min(...q, base ?? Infinity), hi = Math.max(...q, base ?? -Infinity); const W = 300, H = 60, y = v => 3 + (hi - v) / (hi - lo || 1) * (H - 6), x = i => i / (q.length - 1) * W, p = q.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L');
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${base != null ? `<line x1="0" x2="${W}" y1="${y(base)}" y2="${y(base)}" stroke="#9fb0b8" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` : ''}${fill ? `<path d="M0 ${y(base ?? lo)}L${p}L${W} ${y(base ?? lo)}Z" fill="${col}" opacity=".12"/>` : ''}<path d="M${p}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` };
 
-let SPY, DD, LIVE, TOP, PAGES, chart, seq = 0;
-async function show() {
-  const t = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[^A-Z0-9.\-]/g, '') || 'NVDA', my = ++seq, S = $('#s');
-  const none = () => null;
-  const fast = location.origin === 'https://seoks.app' ? await get(`https://picker-api.3-34-169-45.sslip.io/quote?t=${encodeURIComponent(t)}`).then(x => x.q?.[t]).catch(none) : null;
-  [SPY, DD, LIVE, TOP, PAGES] = await Promise.all([SPY || get('/ta/data/t/SPY.json').then(x => x.chart).catch(none), DD || get('/core/data/drawdown.json').catch(none), get('/chart/data/live.json').catch(none), TOP || get('/chart/data/index.json').catch(none), PAGES || get('/radar/v3/pages.json').then(x => x.pages).catch(none)]);
-  let d, k; try { [d, k] = await Promise.all([get(`/chart/data/t/${t}.json`), get(`/ta/data/t/${t}.json`).catch(none)]) } catch (e) { S.innerHTML = `<p class="say">${esc(t)} 자료가 없습니다. 다른 티커를 넣어 주세요.</p>`; return }
-  if (my !== seq) return;
-  const ko = k?.subject?.name || d.name, v = d.view, q = fast || LIVE?.q?.[t], ny = q && new Date(q[2] * 1000).toLocaleDateString('en-CA', {timeZone: 'America/New_York'}), live = q && ny > d.asof ? {p: q[0], c: q[1], day: ny} : null, now = live ? live.p : d.price, chg = live ? live.c : d.chg1d;
+let SPY, DD, PAGES, TA, seq = 0, stop = null;
+const none = () => null, usOpen = () => { const n = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'})), m = n.getHours() * 60 + n.getMinutes(); return n.getDay() > 0 && n.getDay() < 6 && m >= 570 && m <= 980 };
+const taLib = () => window.seoksChart ? Promise.resolve() : TA = TA || new Promise((ok, no) => { const x = document.createElement('script'); x.src = '/ta/chart.js?v=' + Date.now().toString(36).slice(0, -4); x.onload = ok; x.onerror = () => { TA = null; no(new Error('ta/chart.js')) }; document.head.append(x) });
+const css = () => { if (!document.getElementById('bs-css')) { const x = document.createElement('link'); x.id = 'bs-css'; x.rel = 'stylesheet'; x.href = '/brief/css/stock.css?v=1'; document.head.append(x) } };
+/* 시세: 서버의 1분 묶음, 안 되면 30분마다 쓰는 live.json */
+const quote = async t => { const q = location.origin === 'https://seoks.app' ? await get(`https://picker-api.3-34-169-45.sslip.io/quote?t=${encodeURIComponent(t)}`).then(x => x.q?.[t]).catch(none) : null; return q || await get('/chart/data/live.json').then(x => x.q?.[t]).catch(none) };
+const FIND = `<form class="find"><input name="q" placeholder="다른 티커" aria-label="다른 티커" autocapitalize="characters" autocomplete="off" spellcheck="false"></form>`;
+const bind = S => S.querySelector('.find').onsubmit = e => { e.preventDefault(); const v = e.target.q.value.trim(); if (v) location.hash = 'chart/' + encodeURIComponent(v.toUpperCase()) };
+async function show(el, t) {
+  const my = ++seq; if (stop) stop(); css();
+  el.innerHTML = '<div class="bs"><p class="say">자료를 불러오는 중입니다.</p></div>';
+  const S = el.firstElementChild, on = () => my === seq && S.isConnected;
+  let d, k, q; const kit = Promise.all([SPY || get('/ta/data/t/SPY.json').then(x => x.chart).catch(none), DD || get('/core/data/drawdown.json').catch(none), PAGES || get('/radar/v3/pages.json').then(x => x.pages).catch(none), taLib(), quote(t)]);
+  try { [d, k] = await Promise.all([get(`/chart/data/t/${t}.json`), get(`/ta/data/t/${t}.json`).catch(none)]) } catch (e) { if (on()) S.innerHTML = `<p class="say"><a href="#chart">‹ Chart</a> ${esc(t)} 자료가 없습니다. 다른 티커를 넣어 주세요.</p>${FIND}`; bind(S); return }
+  [SPY, DD, PAGES, , q] = await kit; if (!on()) return;
+  let chart = null, tags = () => [];
+  const draw = q => {
+  const ko = k?.subject?.name || d.name, v = d.view, ny = q && new Date(q[2] * 1000).toLocaleDateString('en-CA', {timeZone: 'America/New_York'}), live = q && ny > d.asof ? {p: q[0], c: q[1], day: ny} : null, now = live ? live.p : d.price, chg = live ? live.c : d.chg1d;
   const day = s => `${+s.slice(5, 7)}월 ${+s.slice(8)}일`, [phase, body] = v.headline.includes(' — ') ? v.headline.split(' — ') : [d.phase, v.headline], money = s => esc(s).replace(/(\d[\d,]*\.\d{2})/g, '$$$1').replace(/·\$/g, ', $');
   const say = money(body).replace('버티면 분할매수, ', '버티면 나눠 사고, ').replace('분할매수', '나눠 사기').replace('매수를 검토', '사는 것을 검토').replace('반등 때', '올라갈 때'), [word, wc, who] = WORD[v.verdict] || [v.verdict, '', '지금은'];
   /* 같은 가격의 할 일은 한 줄로 모은다. 위에서부터 비싼 순서, 지금 가격이 제자리에 낀다 */
   const by = new Map(); v.plan.filter(p => STEP[p.do] && p.do !== '일부 매수').forEach(p => { const s = STEP[p.do]; by.set(p.price, [...(by.get(p.price) || []), s]) });
   const rows = [...by].sort((a, b) => b[0] - a[0]), gap = p => pct((p / now - 1) * 100);
-  const tags = () => rows.map(([p, s]) => { const c = s.length > 1 ? 'k' : s[0][4]; return [p, s.length > 1 ? '갈림길' : s[0][3], {u: 'var(--up)', d: 'var(--down)', k: '#5b6b75'}[c], '#fff'] });
+  tags = () => rows.map(([p, s]) => { const c = s.length > 1 ? 'k' : s[0][4]; return [p, s.length > 1 ? '갈림길' : s[0][3], {u: 'var(--up)', d: 'var(--down)', k: '#5b6b75'}[c], '#fff'] });
   /* 살 돈을 나누는 비율은 chart/app.js shares()와 같다 */
   const buys = v.plan.filter(p => /^(일부|\d차) 매수$/.test(p.do)), W = buys.some(p => p.do === '일부 매수') ? [30, 30, 40] : buys.length === 1 ? [100] : buys.length === 2 ? [40, 60] : [30, 30, 40];
   const li = p => { const x = STEP[p.do], n = buys.indexOf(p), here = p.do === '일부 매수'; return `<li><span class="p">${usd(here ? now : p.price)}<small>${here ? '지금' : gap(p.price)}</small></span><span><span class="w">${here ? '바로' : x[1]}</span><b class="${x[4] === 'k' ? '' : x[4]}">${x[2].replace('$', () => `준비한 돈의 ${W[n]}%`)}</b></span></li>` };
@@ -36,18 +45,22 @@ async function show() {
   const F = [dd && ['1년 최고가에서', `<span class="${cl(dd.dd52)}">${pct(dd.dd52)}</span>`, `3년 중 가장 컸을 때 ${pct(dd.mdd3)}`, spark(dd.dd_w, {col: 'var(--down)', base: 0, fill: true})], ['200일 평균 가격보다', `<span class="${cl(dist)}">${pct(dist)}</span>`, dist < 0 ? '긴 흐름의 아래에 있습니다' : '긴 흐름의 위에 있습니다', spark(ds, {col: dist < 0 ? 'var(--down)' : 'var(--up)', base: 0, fill: true})], ['하루에 움직이는 폭', sw.toFixed(1) + '%', `${usd(now * sw / 100)} 정도는 하루에도 오르내립니다`, spark(atr)]].filter(Boolean);
   const facts = `<div class="fx">${F.map(([a, b, c, s]) => `<section class="card"><h2>${a}</h2><p class="v" style="color:var(--ink)">${b}</p><p>${c}</p>${s}</section>`).join('')}</div>`;
   const hit = d.model.hist, trust = `비슷한 점수였던 과거 ${Math.round(hit.n / 1000) / 10}만 번 가운데 20거래일 뒤 시장보다 더 오른 비율은 ${Math.round(hit.hit)}%입니다.`;
-  const links = `<nav class="go">${d.top100 ? `<a href="/top100/#co-${t}">기업 한눈에</a>` : ''}${PAGES?.[t] ? `<a href="${PAGES[t].url}">실적 콜</a>` : ''}<form class="find"><input name="q" placeholder="다른 티커" aria-label="다른 티커" autocapitalize="characters" autocomplete="off" spellcheck="false"></form></nav>`;
-  const head = `<header class="hd"><h1>${esc(ko)}<small>${t}</small></h1><p class="px"><b>${usd(now)}</b><span class="${cl(chg)}">${arrow(chg)} ${pct(chg, 2)}</span><small>${live ? `가격 ${day(live.day)} · 판단 ${day(d.asof)} 종가` : `가격과 판단 ${day(d.asof)} 종가`}</small></p>${links}</header>`;
+  const links = `<nav class="go"><a href="/chart/view.html#${encodeURIComponent(t)}">지표 자세히</a>${d.top100 ? `<a href="/top100/#co-${t}">기업 한눈에</a>` : ''}${PAGES?.[t] ? `<a href="${PAGES[t].url}">실적 콜</a>` : ''}${FIND}</nav>`;
+  const head = `<header class="hd"><a class="bk" href="#chart">‹ Chart</a><h1>${esc(ko)}<small>${t}</small></h1><p class="px"><b>${usd(now)}</b><span class="${cl(chg)}">${arrow(chg)} ${pct(chg, 2)}</span><small>${live ? `가격 ${day(live.day)} · 판단 ${day(d.asof)} 종가` : `가격과 판단 ${day(d.asof)} 종가`}</small></p>${links}</header>`;
   const box = '<section class="card cc"><div class="ck"></div></section>', whyBox = `<section class="card"><h2>이렇게 본 이유<small><span class="d">◀ 파는 쪽</span> · <span class="u">사는 쪽 ▶</span></small></h2>${why}<p class="trust">막대가 길수록 판단에 크게 작용했습니다. ${trust}</p></section>`;
-  S.className = 'v1';
-  S.innerHTML = `${head}<div class="mid">${box}<section class="card ans"><p class="ph">${esc(phase)} · ${who}</p><p class="big ${wc}">${word}</p><p class="say">${say}</p>${plan}</section></div><div class="bot">${whyBox}${facts}</div>`;
-  $('.find').onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); if (q) location.hash = q.toUpperCase() };
-  document.title = `${ko} ${t} 종목 화면`;
-  chart?.destroy(); chart = null;
+  const ans = `<p class="ph">${esc(phase)} · ${who}</p><p class="big ${wc}">${word}</p><p class="say">${say}</p>${plan}`, low = `${whyBox}${facts}`;
+  if (!chart) { S.classList.add('v1'); S.innerHTML = `<div class="tp">${head}</div><div class="mid">${box}<section class="card ans">${ans}</section></div><div class="bot">${low}</div>` }
+  else { if (!S.querySelector('.find input').value && document.activeElement !== S.querySelector('.find input')) S.querySelector('.tp').innerHTML = head; S.querySelector('.ans').innerHTML = ans; S.querySelector('.bot').innerHTML = low }
+  bind(S);
   const src = k?.chart || C, ch = {...src}; delete ch.s;                       // 타점의 날마다 답은 이 화면의 판단이 아니라서 뺀다
-  const today = live && {t: live.day, c: live.p, done: true};
-  chart = seoksChart($('.ck'), {subject: {ticker: t, name: ko}, detail: {numbers: {}}, chart: ch, ...(today ? {today} : {})}, {size: 'full', spy: SPY, tags});
-  window.TextFit?.run?.(S);
+  const today = live && {t: live.day, c: live.p, done: !usOpen()};
+  const data = {subject: {ticker: t, name: ko}, detail: {numbers: {}}, chart: ch, ...(today ? {today} : {})};
+  if (chart) chart.set(data); else chart = seoksChart($('.ck', S), data, {size: 'full', spy: SPY, tags: () => tags()});
+  };
+  draw(q);
+  /* 장중에는 1분마다 새 시세로 다시 쓴다. 보던 차트 자리는 그대로 둔다 */
+  const tm = setInterval(async () => { if (!on()) return stop && stop(); if (document.hidden || !el.classList.contains('on') || !usOpen()) return; const n = await quote(t); if (on() && n) draw(n) }, 60e3);
+  stop = () => { clearInterval(tm); chart?.destroy(); chart = null; stop = null };
 }
-addEventListener('hashchange', show); show().catch(e => { console.error(e); $('#s').innerHTML = '<p class="say">자료를 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>' });
+window.BRIEF_STOCK = {show};
 })();
