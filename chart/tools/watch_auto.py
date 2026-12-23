@@ -90,7 +90,10 @@ def _from_port(p):
         if isinstance(h, dict):
             out.append(h.get("ticker"))
     for k in ("in", "add"):
-        for z in p.get(k) or []:
+        v = p.get(k) or []
+        if isinstance(v, str):   # 12/24: 'in'이 글자 하나짜리 문자열이면 글자마다 티커로 읽혀 E·G·R 같은 가짜가 들어갔음
+            v = [v]
+        for z in v:
             if isinstance(z, dict):
                 out.append(z.get("ticker") or z.get("key"))
             elif isinstance(z, str):

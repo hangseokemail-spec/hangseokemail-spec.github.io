@@ -20,6 +20,13 @@ const css = () => { if (!document.getElementById('bs-css')) { const x = document
 const quote = async t => { const q = location.origin === 'https://seoks.app' ? await get(`https://picker-api.3-34-169-45.sslip.io/quote?t=${encodeURIComponent(t)}`).then(x => x.q?.[t]).catch(none) : null; return q || await get('/chart/data/live.json').then(x => x.q?.[t]).catch(none) };
 const FIND = `<form class="find"><input name="q" placeholder="다른 티커" aria-label="다른 티커" autocapitalize="characters" autocomplete="off" spellcheck="false"></form>`;
 const bind = S => S.querySelector('.find').onsubmit = e => { e.preventDefault(); const v = e.target.q.value.trim(); if (v) location.hash = 'chart/' + encodeURIComponent(v.toUpperCase()) };
+/* 타점 일봉에 빠진 날(12/24 아침: 12/22 봉이 361종목에서 빠져 하루 등락률이 이틀 치로 나옴)은 Chart 엔진의 봉으로 채운다. 빠진 날이 없으면 그대로 */
+const fill = (a, b) => {
+  const miss = b.t.map((d, i) => i).filter(i => b.t[i] > a.t[0] && b.t[i] < a.t[a.t.length - 1] && !a.t.includes(b.t[i])); if (!miss.length) return a;
+  const r = {...a}; for (const k of ['t', 'o', 'h', 'l', 'c', 'v', 'm', 'q']) r[k] = [...a[k]];
+  for (const i of miss) { const at = r.t.findIndex(d => d > b.t[i]); for (const k of ['t', 'o', 'h', 'l', 'c', 'v']) r[k].splice(at, 0, b[k][i]); r.m.splice(at, 0, b.ma200[i]); r.q.splice(at, 0, null) }
+  const from = r.q.indexOf(null, 119); if (from > 0) for (let i = from; i < r.c.length; i++) r.q[i] = r.c.slice(i - 119, i + 1).reduce((s, x) => s + x, 0) / 120;
+  return r };
 async function show(el, t) {
   const my = ++seq; if (stop) stop(); css();
   el.innerHTML = '<div class="bs"><p class="say">자료를 불러오는 중입니다.</p></div>';
@@ -52,7 +59,7 @@ async function show(el, t) {
   if (!chart) { S.classList.add('v1'); S.innerHTML = `<div class="tp">${head}</div><div class="mid">${box}<section class="card ans">${ans}</section></div><div class="bot">${low}</div>` }
   else { if (!S.querySelector('.find input').value && document.activeElement !== S.querySelector('.find input')) S.querySelector('.tp').innerHTML = head; S.querySelector('.ans').innerHTML = ans; S.querySelector('.bot').innerHTML = low }
   bind(S);
-  const src = k?.chart || C, ch = {...src}; delete ch.s;                       // 타점의 날마다 답은 이 화면의 판단이 아니라서 뺀다
+  const src = k?.chart ? fill(k.chart, C) : C, ch = {...src}; delete ch.s;                       // 타점의 날마다 답은 이 화면의 판단이 아니라서 뺀다
   const today = live && {t: live.day, c: live.p, done: !usOpen()};
   const data = {subject: {ticker: t, name: ko}, detail: {numbers: {}}, chart: ch, ...(today ? {today} : {})};
   if (chart) chart.set(data); else chart = seoksChart($('.ck', S), data, {size: 'full', spy: SPY, tags: () => tags()});
