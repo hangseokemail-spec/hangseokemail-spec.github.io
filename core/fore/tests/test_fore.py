@@ -88,12 +88,16 @@ def main():
     seats.HERE = keep
     # 9. 설득하는 글: 낸 확률과 같고, 빈 자리표시가 없고, 근거마다 약한 곳과 출처와 그림이 있다
     hub = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
-    for n in sorted(os.listdir(os.path.join(hub, 'outlook', 'case'))):
+    for n in sorted(f for f in os.listdir(os.path.join(hub, 'outlook', 'case')) if not f.startswith('deep-')):  # 깊은 글은 아래에서 따로
         raw = open(os.path.join(hub, 'outlook', 'case', n), encoding='utf-8').read(); C = json.loads(raw); L = {x['id']: x for x in json.load(open(os.path.join(hub, 'core', 'fore', 'log', n), encoding='utf-8'))['items']}
         assert not re.search(r'\{\w+\}', raw) and '—' not in raw
         for c in C['cases']:
             assert c['stance']['p'] == L[c['stance']['id']]['p'] and 3 <= len(c['reasons']) <= 5 and c['other']['why_not'] and c['wrong_if'] and c['turn']
             assert all(x['src'] and x['fig'].get('title') and x['weak'] and x['so'] and all(1 <= s <= len(c['sources']) for s in x['src']) for x in c['reasons'])
+    for n in sorted(f for f in os.listdir(os.path.join(hub, 'outlook', 'case')) if f.startswith('deep-')):
+        raw = open(os.path.join(hub, 'outlook', 'case', n), encoding='utf-8').read(); c = json.loads(raw)['cases'][0]
+        assert not re.search(r'\{\w+\}', raw) and '—' not in raw and 0 < c['stance']['p'] < 1 and c['stance']['due'] and c['plan'] and c['stop'] and len(c['eyes']) == 5
+        assert all(x['so'] and x['weak'] and x['fig'].get('title') and (x['fig'].get('items') or x['fig'].get('series')) and x['src'] and all(1 <= s <= len(c['sources']) for s in x['src']) for x in [*c['steps'], c['against']])
     sys.path.insert(0, os.path.join(hub, 'core', 'fore', 'case')); from case import josa
     assert josa('36에서 17으로, 7,819을 8,400를') == '36에서 17로, 7,819를 8,400을'
     print('모두 통과')
