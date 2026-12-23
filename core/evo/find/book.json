@@ -1818,6 +1818,72 @@
    "source": "직접 만듦. 차트에서 흔히 쓰는 '높아진 저점'을 식으로 옮김",
    "by": "claude",
    "week": "20261219"
+  },
+  "480ced": {
+   "id": "480ced",
+   "track": "stock",
+   "name": "거래량 주목도",
+   "expr": "rank(v, 60)",
+   "parts": "오늘 주식 거래량의 60거래일 내 순위로 비정상 거래량 프리미엄을 구현했다. 원 논문의 극단 구간 분류는 연속 점수로 바꿨다.",
+   "why": "평소보다 거래가 활발해진 기업은 새 투자자의 관심을 끌고, 그 관심이 후속 매수 수요로 이어지면 다음 한 달의 상대수익률이 높아질 수 있다.",
+   "source": "Gervais·Kaniel·Mingelgrin, The High-Volume Return Premium (2001), https://doi.org/10.1111/0022-1082.00349 | Kaniel·Ozoguz·Starks, The High Volume Return Premium: Cross-Country Evidence (2012), https://www.sciencedirect.com/science/article/pii/S0304405X11001954",
+   "by": "gpt",
+   "week": "20261219"
+  },
+  "970155": {
+   "id": "970155",
+   "track": "stock",
+   "name": "조용한 역행 강세",
+   "expr": "max(0, ret(rel(c, spy), 60)) * max(0, -ret(spy, 5)) * (1 - rank(ma(v, 5), 60)) if ret(rel(c, spy), 5) > 0 else 0",
+   "parts": "60일 시장 대비 강세에 최근 5일 시장 하락, 같은 기간 종목의 시장 대비 방어, 낮은 주간 거래량을 결합했다.",
+   "why": "중기 강세를 보인 종목이 시장 하락 주간에도 적은 거래로 상대강세를 유지했다면 매도 압력이 약해 이후에도 상대강세가 이어질 수 있다.",
+   "source": "직접 만듦",
+   "by": "gpt",
+   "week": "20261219"
+  },
+  "4f8cd2": {
+   "id": "4f8cd2",
+   "track": "move",
+   "name": "겹시계 변동성",
+   "expr": "(rank(sd(c, 5), 120) + rank(sd(c, 20), 120)) / 2",
+   "parts": "HAR의 여러 기간을 합치는 구조를 가져와 일봉 5일·20일 변동성의 자기 과거 순위에 같은 가중치를 부여했다. 원 모형은 장중 실현변동성과 추정 계수를 쓴다.",
+   "why": "주간 변동이 한 달 변동과 함께 자기 평소 수준보다 높으면 가격 재평가가 진행 중일 수 있어 앞으로 닷새도 크게 움직일 가능성이 높아진다.",
+   "source": "Corsi, A Simple Approximate Long-Memory Model of Realized Volatility (2009), https://doi.org/10.1093/jjfinec/nbp001 | Clements·Preve, A Practical Guide to Harnessing the HAR Volatility Model (2019 작업논문), https://www.ncer.edu.au/papers/documents/WP120.pdf | highfrequency HAR 구현 참고, GPL-2 이상, https://",
+   "by": "gpt",
+   "week": "20261219"
+  },
+  "c4cda9": {
+   "id": "c4cda9",
+   "track": "move",
+   "name": "거래 동반 하방충격",
+   "expr": "rank(max(0, -ret(rel(c, spy), 5)), 120) * rank(ma(dv, 5), 120)",
+   "parts": "5일 시장 대비 하락폭의 자기 과거 순위와 5일 평균 거래대금의 자기 과거 순위를 곱했다. 시장 대비 하락이 없으면 0으로 처리한다.",
+   "why": "시장보다 크게 밀린 종목에 평소보다 많은 거래대금이 몰렸다면 해당 기업의 가격 재평가가 이어져 추가 하락이나 반발 상승의 폭이 커질 수 있다.",
+   "source": "직접 만듦",
+   "by": "gpt",
+   "week": "20261219"
+  },
+  "60816c": {
+   "id": "60816c",
+   "track": "market",
+   "name": "실현변동 위험점수",
+   "expr": "-sd(spy, 20)",
+   "parts": "변동성 관리 연구에서 실현변동성에 반비례하는 위험 조절 방향을 가져와 20일 표준편차의 음수 점수로 단순화했다. 재검증에서는 실시간 표본외 성과가 대체로 약했으므로 10일 적용의 확신은 낮다.",
+   "why": "최근 변동성이 높을 때 다음 열흘의 위험도 높게 유지되고 기대수익이 그만큼 늘지 않는다면 높은 점수 구간에서 시장 위험을 더 부담하는 편이 유리할 수 있다.",
+   "source": "Moreira·Muir, Volatility-Managed Portfolios (2017), https://doi.org/10.1111/jofi.12513 | Cederburg·O’Doherty·Wang·Yan, On the Performance of Volatility-Managed Portfolios (2020), https://ideas.repec.org/a/eee/jfinec/v138y2020i1p95-117.html",
+   "by": "gpt",
+   "week": "20261219"
+  },
+  "458a09": {
+   "id": "458a09",
+   "track": "market",
+   "name": "해외 동행 안전선호",
+   "expr": "min(ret(efa, 10), ret(eem, 10)) - max(0, ret(rel(tlt, shy), 10))",
+   "parts": "미국 외 선진국과 신흥국 중 약한 쪽의 10일 달러 수익률에서 장기 국채가 단기 국채보다 오른 폭만큼 감점한다.",
+   "why": "두 해외 주식군에 상승이 함께 나타나고 장기 국채 상대강세가 작으면 위험선호가 널리 퍼져 미국 증시에도 이어질 수 있지만 금리나 환율이 주도하는 구간에 대한 확신은 낮다.",
+   "source": "직접 만듦",
+   "by": "gpt",
+   "week": "20261219"
   }
  },
  "takes": [
@@ -1891,6 +1957,22 @@
     "5d79f9"
    ],
    "no": []
+  },
+  {
+   "who": "gpt",
+   "week": "20261219",
+   "at": "2026-12-23T14:33+09:00",
+   "got": [
+    "480ced",
+    "970155",
+    "4f8cd2",
+    "c4cda9",
+    "60816c",
+    "458a09"
+   ],
+   "no": [
+    "(ma(c, 5) - lo(c, 5)) / (hi(c, 5) - lo(c, 5)) if days_lo >= 4 and hi(c, 5) > lo(c, 5) else 0.5: 쓸 수 없는 말: days_lo >= 4 and hi(c, 5) > lo(c, 5)"
+   ]
   }
  ],
  "files": [
