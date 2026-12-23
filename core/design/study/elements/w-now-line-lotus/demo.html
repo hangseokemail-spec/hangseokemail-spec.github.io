@@ -1,0 +1,44 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>봉인</title>
+<style>*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:#060d18;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#eaf4ff;position:relative}
+canvas{position:absolute;inset:0}.t{position:absolute;white-space:nowrap}</style><body><canvas id="c" width="1366" height="1024"></canvas>
+<script>
+const g=document.getElementById('c').getContext('2d'),CX=878,CY=470,TAU=Math.PI*2;
+let G=g.createRadialGradient(CX,CY,20,CX,CY,980);G.addColorStop(0,'#1d4a63');G.addColorStop(.35,'#143149');G.addColorStop(.75,'#0a1828');G.addColorStop(1,'#060d18');g.fillStyle=G;g.fillRect(0,0,1366,1024);
+// 자개빛: 각도와 반지름에 따라 분홍, 하늘, 민트 사이만 오간다
+const hue=(a,r)=>{const t=(Math.sin(a*2+r*.012)+Math.sin(a*3-r*.02+1.3))*.25+.5;const st=[[255,158,226],[170,176,255],[120,222,255],[136,255,214]],x=t*2.999,i=Math.floor(x),f=x-i;return st[i].map((v,k)=>Math.round(v+(st[i+1][k]-v)*f))};
+// 연꽃 겹: r0~r1, 꽃잎 n장, 어깨 너비, 뾰족함
+const rings=[[34,104,8,.98,.62],[78,168,8,1.0,.7],[140,232,16,1.0,.7],[206,306,16,1.04,.66],[276,392,16,1.04,.7],[356,486,24,1.0,.72],[446,596,24,1.04,.7],[548,720,32,1.0,.72]];
+const petal=(r0,r1,n,sh,pt,k,ins)=>{const w=TAU/n/2*sh,m=r0+(r1-r0)*.60,P=[];const f=1-ins;
+ const q=(r,a)=>[r,a*f];const c=(r0+r1)/2;const rr=r=>c+(r-c)*(1-ins*.9);
+ return[[q(rr(r0),-w*.45)],[q(rr(r0+(r1-r0)*.25),-w*1.05),q(rr(m),-w*1.12),q(rr(r0+(r1-r0)*.80),-w*.62)],[q(rr(r1-(r1-r0)*.10),-w*.30),q(rr(r1-(r1-r0)*.04),-w*.10),q(rr(r1),0)]]};
+function draw(R,n,off,i,al,lw,ins,glow){const [r0,r1,,sh,pt]=R,a0=(i+off)/n*TAU-Math.PI/2,sg=petal(r0,r1,n,sh,pt,0,ins);
+ const xy=([r,a],s=1)=>[CX+Math.cos(a0+a*s)*r,CY+Math.sin(a0+a*s)*r];const c=hue(a0,r1);
+ g.beginPath();g.moveTo(...xy(sg[0][0]));g.bezierCurveTo(...xy(sg[1][0]),...xy(sg[1][1]),...xy(sg[1][2]));g.bezierCurveTo(...xy(sg[2][0]),...xy(sg[2][1]),...xy(sg[2][2]));
+ g.bezierCurveTo(...xy(sg[2][1],-1),...xy(sg[2][0],-1),...xy(sg[1][2],-1));g.bezierCurveTo(...xy(sg[1][1],-1),...xy(sg[1][0],-1),...xy(sg[0][0],-1));
+ g.lineWidth=lw;g.strokeStyle=`rgba(${c},${al})`;if(glow){g.shadowColor=`rgba(${c},.95)`;g.shadowBlur=glow}g.stroke();g.shadowBlur=0}
+const DONE=5,PART=9;
+g.globalCompositeOperation='lighter';
+rings.forEach((R,k)=>{const n=R[2],off=k%2?.5:0;for(let i=0;i<n;i++){const lit=k<DONE||(k==DONE&&i<PART);
+ if(lit){draw(R,n,off,i,.95,2.1,0,15);draw(R,n,off,i,.55,1.2,.20,6);draw(R,n,off,i,.34,1,.42,0);
+  // 꽃잎 끝 구슬
+  const a=(i+off)/n*TAU-Math.PI/2,c=hue(a,R[1]);g.fillStyle=`rgba(${c},.95)`;g.shadowColor=`rgba(${c},1)`;g.shadowBlur=12;g.beginPath();g.arc(CX+Math.cos(a)*(R[1]-(R[1]-R[0])*.30),CY+Math.sin(a)*(R[1]-(R[1]-R[0])*.30),2.6,0,TAU);g.fill();g.shadowBlur=0}
+ else{draw(R,n,off,i,.17,1.2,0,0);draw(R,n,off,i,.07,1,.22,0)}}});
+// 씨방
+for(let i=0;i<3;i++){g.beginPath();g.arc(CX,CY,10+i*10,0,TAU);g.strokeStyle=`rgba(214,244,255,${.95-i*.2})`;g.lineWidth=2;g.shadowColor='#bff0ff';g.shadowBlur=14;g.stroke()}g.shadowBlur=0;
+g.globalCompositeOperation='source-over';
+// 앞의 사람과 문턱: 빛을 등진 그림자
+g.fillStyle='#04080f';g.beginPath();g.moveTo(0,1024);g.lineTo(0,936);g.bezierCurveTo(300,914,620,930,878,926);g.bezierCurveTo(1120,922,1260,934,1366,928);g.lineTo(1366,1024);g.fill();
+g.beginPath();g.moveTo(836,936);g.bezierCurveTo(842,880,846,846,858,826);g.lineTo(870,818);g.lineTo(886,818);g.lineTo(898,826);g.bezierCurveTo(910,846,914,880,920,936);g.fill();
+g.beginPath();g.arc(878,801,14,0,TAU);g.fill();g.beginPath();g.ellipse(878,793,38,5,0,0,TAU);g.fill();g.fillRect(865,771,26,22);
+// 두 팔과 북채
+g.strokeStyle='#04080f';g.lineCap='round';g.lineWidth=11;g.beginPath();g.moveTo(862,832);g.quadraticCurveTo(832,828,822,792);g.moveTo(894,832);g.quadraticCurveTo(926,824,934,786);g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(822,794);g.lineTo(808,752);g.moveTo(934,788);g.lineTo(950,746);g.stroke();
+// 왼쪽 글자리: 어둠을 짙게
+G=g.createLinearGradient(0,0,560,0);G.addColorStop(0,'rgba(5,11,20,.94)');G.addColorStop(.62,'rgba(5,11,20,.62)');G.addColorStop(1,'rgba(5,11,20,0)');g.fillStyle=G;g.fillRect(0,0,560,1024);
+const T=(x,y,h,c='')=>document.body.insertAdjacentHTML('beforeend',`<div class="t" style="left:${x}px;top:${y}px;${c}">${h}</div>`);
+T(64,60,'북문의 봉인','font-size:26px;font-weight:600');
+T(60,96,'여섯째 겹','font-size:76px;font-weight:800;letter-spacing:-3.4px;line-height:1.15');
+T(64,196,'꽃잎 스물넷 가운데 아홉','font-size:22px;font-weight:500');
+T(64,826,'장단에 맞춰 북을 치면<br>꽃잎이 하나씩 이어진다','font-size:22px;font-weight:500;line-height:1.5');
+T(64,912,'<span style="display:inline-block;width:52px;height:52px;border-radius:50%;border:2px solid #9ae9ff;text-align:center;line-height:48px;font-weight:800;margin-right:14px">A</span>덩','font-size:24px;font-weight:700');
+T(214,912,'<span style="display:inline-block;width:52px;height:52px;border-radius:50%;border:2px solid #ff9ee2;text-align:center;line-height:48px;font-weight:800;margin-right:14px">B</span>쿵','font-size:24px;font-weight:700');
+</script></body></html>

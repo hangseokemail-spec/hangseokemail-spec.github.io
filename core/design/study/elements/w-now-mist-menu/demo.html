@@ -1,0 +1,72 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>보따리</title>
+<style>*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#14302b;position:relative;background:#a9c4ad}
+canvas,svg{position:absolute;inset:0}.t{position:absolute}.i{position:absolute;width:150px;text-align:center;font-size:19px;font-weight:600;letter-spacing:-.3px}
+h1{position:absolute;left:386px;width:380px;top:566px;text-align:center;font-size:52px;font-weight:700;letter-spacing:-1.8px}
+.p{position:absolute;left:386px;width:380px;top:640px;text-align:center;font-size:20px;line-height:1.6;font-weight:500;word-break:keep-all}</style>
+<body><canvas id="c" width="1366" height="1024"></canvas><svg id="s" width="1366" height="1024"></svg>
+<h1>물 담는 호리병</h1><p class="p">마른 샘에 기울이면 밤새 물이 찬다.<br>세 번 쓰면 금이 가고,<br>보름달 아래 두면 다시 붙는다.</p>
+<script>
+const g=document.getElementById('c').getContext('2d');let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const noise=(n)=>{const a=[...Array(n+2)].map(R);return t=>{const x=t*n,i=Math.floor(x),f=x-i,s=f*f*(3-2*f);return a[i]+(a[i+1]-a[i])*s}};
+// 바탕: 녹청에서 연두로
+let G=g.createLinearGradient(0,0,0,1024);G.addColorStop(0,'#b9d2bf');G.addColorStop(.45,'#a7c6b0');G.addColorStop(1,'#7fa68f');g.fillStyle=G;g.fillRect(0,0,1366,1024);
+// 봉우리 하나: 위는 석청, 허리는 석록, 발치는 황토로 물들고 안개로 사라진다. 먹선으로 겹겹의 주름
+function peak(cx,top,w,base,cols,al=1){const n1=noise(7),n2=noise(19),n3=noise(44),P=[],N=120;
+ for(let i=0;i<=N;i++){const u=i/N,v=u*2-1,b=Math.pow(Math.max(0,1-Math.abs(v)**1.55),1.12);P.push([cx+v*w/2+(n2(u)-.5)*16,base-(base-top)*b*(.86+.14*n1(u))-(n3(u)-.5)*9*b])}
+ const path=()=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]))};
+ g.save();g.globalAlpha=al;path();g.closePath();const q=g.createLinearGradient(0,top,0,base);q.addColorStop(0,cols[0]);q.addColorStop(.34,cols[1]);q.addColorStop(.66,cols[2]);q.addColorStop(1,'rgba(169,196,173,0)');g.fillStyle=q;g.fill();
+ g.clip();g.lineCap='round';
+ // 주름: 능선을 안으로 들여 가며 되풀이
+ for(let k=1;k<8;k++){g.beginPath();const f=1-k*.105,o=noise(12);P.forEach((p,i)=>{const u=i/N,x=cx+(p[0]-cx)*f+(o(u)-.5)*26,y=p[1]+k*(base-top)*.062+(o(u)-.5)*20;i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=`rgba(24,56,58,${.30-k*.03})`;g.lineWidth=1.3;g.stroke()}
+ // 붓 자국 결
+ for(let k=0;k<w*1.1;k++){const x=cx+(R()-.5)*w,y=top+R()*(base-top)*.7;g.strokeStyle=R()<.5?'rgba(255,240,190,.10)':'rgba(16,52,66,.10)';g.lineWidth=1+R()*2;g.beginPath();g.moveTo(x,y);g.lineTo(x+(x-cx)*.10+(R()-.5)*8,y+14+R()*34);g.stroke()}
+ g.restore();g.save();g.globalAlpha=al*.75;path();g.strokeStyle='#23474a';g.lineWidth=1.7;g.stroke();g.restore()}
+const mist=(x,y,rx,ry,a,c='176,204,184')=>{g.save();g.translate(x,y);g.scale(1,ry/rx);const q=g.createRadialGradient(0,0,0,0,0,rx);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(.55,`rgba(${c},${a*.78})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore()};
+const far=['#6fa3a6','#8db8a4','#b3c79f'],mid=['#2c6d93','#4b9384','#b3a75f'],near=['#1f5c86','#3b8a78','#b8954a'];
+[[120,210,360],[420,150,330],[690,240,380],[1010,170,420],[1290,230,360]].forEach(([x,t,w])=>peak(x,t,w,620,far,.55));mist(683,560,900,170,.8);
+peak(300,160,430,800,mid,.95);peak(560,330,360,800,mid,.8);peak(1330,300,420,820,mid,.85);mist(500,760,760,130,.75);
+peak(60,250,520,960,near);peak(250,520,420,1010,near);
+// 앞 언덕과 길
+g.save();g.beginPath();g.moveTo(0,860);g.bezierCurveTo(240,800,460,905,760,880);g.bezierCurveTo(980,862,1180,900,1366,850);g.lineTo(1366,1024);g.lineTo(0,1024);g.closePath();G=g.createLinearGradient(0,840,0,1024);G.addColorStop(0,'#7f9c55');G.addColorStop(1,'#3f7a5b');g.fillStyle=G;g.fill();g.strokeStyle='#2b5145';g.lineWidth=1.6;g.stroke();g.clip();
+g.beginPath();g.moveTo(-10,985);g.bezierCurveTo(200,900,330,1010,560,950);g.bezierCurveTo(700,912,800,910,900,880);g.strokeStyle='#d8b468';g.lineWidth=20;g.stroke();g.strokeStyle='rgba(120,84,30,.5)';g.lineWidth=1.4;g.stroke();
+for(let i=0;i<900;i++){const x=R()*1366,y=850+R()*174;g.strokeStyle='rgba(28,70,50,.22)';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+2,y-6-R()*5);g.stroke()}g.restore();
+// 소나무
+const pine=(x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);g.strokeStyle='#4a3a28';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-8,-34,16,-60,2,-104);g.stroke();g.lineWidth=3.5;[[4,-58,38,-76],[6,-72,-34,-92],[2,-100,24,-124]].forEach(a=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[2],a[3]);g.stroke()});
+[[42,-82,36],[-38,-98,34],[22,-130,38],[-6,-116,26]].forEach(([a,b,r])=>{g.fillStyle='#24564a';g.beginPath();g.ellipse(a,b,r,r*.42,0,0,7);g.fill();g.strokeStyle='#7fae7a';g.lineWidth=1.1;for(let k=0;k<26;k++){const u=(R()*2-1)*r*.9;g.beginPath();g.moveTo(a+u,b+r*.2);g.lineTo(a+u*1.08,b-r*.36*Math.sqrt(1-(u/r)**2)-2);g.stroke()}});g.restore()};
+pine(112,912,1.25);pine(214,936,.86);pine(330,900,.6);
+// 길 가는 이
+g.fillStyle='#f2efe2';g.beginPath();g.moveTo(420,958);g.quadraticCurveTo(424,926,434,922);g.quadraticCurveTo(446,926,450,960);g.fill();g.fillStyle='#1c2624';g.beginPath();g.ellipse(434,914,17,3.6,0,0,7);g.fill();g.fillRect(428,903,12,10);
+// 비단 올
+for(let y=0;y<1024;y+=3){g.fillStyle='rgba(255,255,240,.035)';g.fillRect(0,y,1366,1)}for(let x=0;x<1366;x+=3){g.fillStyle='rgba(20,50,40,.03)';g.fillRect(x,0,1,1024)}
+// 안개: 판 대신 이것이 글자 자리를 비운다
+mist(576,470,330,390,.97,'184,211,190');mist(1064,500,470,560,.96,'172,202,182');mist(1190,470,330,560,.6,'172,202,182');
+// ── 물건 ──
+const s=document.getElementById('s');let d=`<defs>
+<linearGradient id="au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#d79a35"/><stop offset="1" stop-color="#7c4713"/></linearGradient>
+<radialGradient id="go" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#ffdf9a"/><stop offset=".4" stop-color="#d98d34"/><stop offset="1" stop-color="#7a3a12"/></radialGradient>
+<radialGradient id="re" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#ffb58a"/><stop offset=".45" stop-color="#d9482b"/><stop offset="1" stop-color="#7c1d17"/></radialGradient>
+<radialGradient id="ce" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="#f3fff2"/><stop offset=".45" stop-color="#8fc0a4"/><stop offset="1" stop-color="#2f6655"/></radialGradient>
+<radialGradient id="iv" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="#fffdf0"/><stop offset=".6" stop-color="#e2d3a6"/><stop offset="1" stop-color="#94794a"/></radialGradient>
+<radialGradient id="bl"><stop offset="0" stop-color="#22463e" stop-opacity=".62"/><stop offset=".62" stop-color="#2b554a" stop-opacity=".42"/><stop offset="1" stop-color="#2b554a" stop-opacity="0"/></radialGradient>
+<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".022 .07" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter>
+<g id="gourd"><path d="M50 14 C47 7 52 3 59 2" fill="none" stroke="#5d3a17" stroke-width="4" stroke-linecap="round"/><path d="M50 12 C36 12 31 23 34 32 C36 39 40 41 38 46 C22 52 17 66 21 78 C26 92 38 97 50 97 C62 97 74 92 79 78 C83 66 78 52 62 46 C60 41 64 39 66 32 C69 23 64 12 50 12Z" fill="url(#go)" stroke="#5a2c0e" stroke-width="1.2"/><path d="M36 45 Q50 51 64 45 L64 49 Q50 55 36 49Z" fill="#b3261e"/><path d="M62 49 C70 58 66 68 72 78 M66 50 C76 56 75 66 80 72" fill="none" stroke="#b3261e" stroke-width="2.4" stroke-linecap="round"/><path d="M33 62 C29 72 32 82 38 88" fill="none" stroke="#fff3cf" stroke-width="3.4" stroke-linecap="round" opacity=".75"/><path d="M41 19 C38 23 38 28 40 32" fill="none" stroke="#fff3cf" stroke-width="2.6" stroke-linecap="round" opacity=".75"/></g>
+<g id="mush"><path d="M46 52 C45 70 40 82 36 92 L58 92 C56 80 56 68 57 52Z" fill="url(#iv)"/><path d="M8 52 C12 26 34 14 54 16 C78 18 94 36 92 54 C78 62 24 62 8 52Z" fill="url(#re)"/><path d="M20 46 C28 32 44 26 58 28 M30 50 C40 42 60 40 74 44" fill="none" stroke="#ffd2a6" stroke-width="2.6" opacity=".7"/></g>
+<g id="key"><circle cx="50" cy="24" r="16" fill="none" stroke="url(#au)" stroke-width="8"/><path d="M46 40 H54 V92 H46Z M54 70 H70 V78 H54Z M54 82 H66 V90 H54Z" fill="url(#au)"/><circle cx="50" cy="24" r="4" fill="#b3261e"/></g>
+<g id="bell"><path d="M44 12 a6 6 0 1 1 12 0" fill="none" stroke="#7c4713" stroke-width="4"/><path d="M50 14 C30 16 28 38 26 62 C25 72 20 76 16 80 H84 C80 76 75 72 74 62 C72 38 70 16 50 14Z" fill="url(#au)"/><path d="M27 58 H73 M29 46 H71" stroke="#7c4713" stroke-width="1.6"/><circle cx="50" cy="87" r="7" fill="url(#go)"/></g>
+<g id="persim"><circle cx="50" cy="56" r="35" fill="url(#re)"/><path d="M50 28 C40 20 30 24 26 32 C36 36 44 34 50 30 C56 34 64 36 74 32 C70 24 60 20 50 28Z" fill="#3c6b3d"/><path d="M50 28 V14" stroke="#4a3a28" stroke-width="4" stroke-linecap="round"/></g>
+<g id="jar"><path d="M38 14 H62 L60 26 C82 34 88 52 82 68 C78 80 68 88 64 92 H36 C32 88 22 80 18 68 C12 52 18 34 40 26Z" fill="url(#ce)"/><path d="M30 60 q8 -14 20 -8 q10 5 18 -6 M34 70 q10 -6 16 2" fill="none" stroke="#fbfff4" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g>
+<g id="fan"><path d="M50 88 L10 40 A62 62 0 0 1 90 40Z" fill="url(#iv)"/><path d="M10 40 A62 62 0 0 1 90 40 L84 47 A52 52 0 0 0 16 47Z" fill="#c23a2a"/>${[-32,-20,-8,8,20,32].map(a=>`<path d="M50 88 L${50+Math.sin(a*Math.PI/145)*62} ${88-Math.cos(a*Math.PI/145)*66}" stroke="#94794a" stroke-width="1.4"/>`).join('')}<circle cx="50" cy="87" r="4.5" fill="#7c4713"/></g>
+<g id="lamp"><path d="M50 6 V18" stroke="#7c4713" stroke-width="3"/><path d="M32 18 H68 L72 26 H28Z M30 78 H70 L66 86 H34Z" fill="#6b2a18"/><rect x="29" y="26" width="42" height="52" rx="9" fill="url(#re)"/><path d="M43 26 V78 M57 26 V78" stroke="#6b2a18" stroke-width="1.8"/><circle cx="50" cy="52" r="13" fill="#ffe9a8" opacity=".75"/><path d="M50 86 V97" stroke="#b3261e" stroke-width="5"/></g>
+<g id="flute"><g transform="rotate(38 50 50)"><rect x="44" y="0" width="12" height="100" rx="4" fill="url(#au)"/><path d="M44 20 H56 M44 50 H56 M44 80 H56" stroke="#7c4713" stroke-width="2.4"/><circle cx="50" cy="32" r="2.4" fill="#40200a"/><circle cx="50" cy="60" r="2.4" fill="#40200a"/><circle cx="50" cy="68" r="2.4" fill="#40200a"/></g></g></defs>`;
+d+=`<ellipse cx="576" cy="520" rx="96" ry="13" fill="#1c3d35" opacity=".28"/><use href="#gourd" transform="translate(426 218) scale(3)"/>`;
+const it=[['gourd','호리병'],['mush','붉은 버섯'],['key','곳간 열쇠'],['bell','놋방울'],['persim','까치밥 감'],['jar','청자 단지'],['fan','쥘부채'],['lamp','초롱'],['flute','대금']];
+it.forEach(([k,n],i)=>{const x=916+(i%3)*158,y=262+Math.floor(i/3)*184;
+ if(i==0)d+=`<circle cx="${x}" cy="${y}" r="66" fill="none" stroke="#fff6cf" stroke-width="9" filter="url(#gl)"/><circle cx="${x}" cy="${y}" r="66" fill="none" stroke="#fffbe6" stroke-width="2.6"/>`;
+ d+=`<circle cx="${x}" cy="${y}" r="64" fill="url(#bl)"/><use href="#${k}" transform="translate(${x-45} ${y-45}) scale(.9)"/>`;
+ document.body.insertAdjacentHTML('beforeend',`<div class="i" style="left:${x-75}px;top:${y+72}px;${i==0?'font-weight:800':''}">${n}</div>`)});
+d+=`<g filter="url(#wob)"><rect x="948" y="836" width="252" height="66" rx="10" fill="#173f39"/></g><path d="M66 74 L46 92 L66 110" fill="none" stroke="#f5f4e4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+s.innerHTML=d;
+document.body.insertAdjacentHTML('beforeend',`<div class="t" style="left:1000px;width:150px;text-align:center;top:94px;font-size:34px;font-weight:700;letter-spacing:-1px">보따리</div><div class="t" style="left:974px;width:200px;text-align:center;top:142px;font-size:18px;font-weight:600">물건 9개, 빈 자리 3</div>
+<div class="t" style="left:948px;width:252px;text-align:center;top:851px;font-size:24px;font-weight:700;color:#f8f5e2">샘에 기울이기</div>`);
+</script></body></html>
