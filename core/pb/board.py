@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 import blend  # noqa: E402
+import contract  # noqa: E402
 import council  # noqa: E402
 import engines  # noqa: E402
 import policy  # noqa: E402
@@ -137,6 +138,20 @@ def rank(rows):
     return sorted(rows, key=lambda r: (ANSWERS.index(r['buy']['a']), r['buy']['rank']))
 
 
+def ready(subjects, now, folder=os.path.join(HUB, 'ta', 'data', 't')):
+    """타점 화면의 자료(ta-build가 만든 pb.signal/1)에서 아직 유효한 답만. 없거나 묵었거나 덜 된 것은 빼서 새로 계산하게 한다 → {티커: 결과}"""
+    out = {}
+    for s in subjects:
+        try:
+            with open(os.path.join(folder, s['ticker'] + '.json'), encoding='utf-8') as f:
+                x, err = engines.accept('technical', s, f.read())
+            if not err and x['status'] == 'ok' and contract.parse_time(x['valid_until']) > now:
+                out[s['ticker']] = {k: v for k, v in x.items() if k != 'chart'}      # 차트 자료는 크고 여기서는 쓰지 않는다
+        except OSError:
+            pass
+    return out
+
+
 def build(o, cfg):
     now = dt.datetime.now(KST)
     cmd = cfg['engines']['macro'] + (['--csv', os.path.abspath(o.csv)] if o.csv else [])
@@ -149,7 +164,10 @@ def build(o, cfg):
     inside, seen = sp500.members()
     listed = {r['t']: r for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows'] if r['t'] in inside}
     subjects = [{'type': 'stock', 'ticker': t, 'name': r['n']} for t, r in listed.items()]
-    got = {k: engines.run_many(k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}   # 서버 메모리가 작아 차례로 돌린다
+    done = ready(subjects, now)                             # 타점이 오늘 이미 계산해 둔 답은 다시 계산하지 않는다
+    got = {'fundamental': engines.run_many('fundamental', cfg['engines']['fundamental'], subjects, cfg['cwd'])}      # 서버 메모리가 작아 차례로 돌린다
+    got['technical'] = {**done, **engines.run_many('technical', cfg['engines']['technical'], [s for s in subjects if s['ticker'] not in done], cfg['cwd'])}
+    print(f'technical: 타점의 오늘 답 {len(done)}곳을 읽고 {len(subjects) - len(done)}곳을 새로 계산', file=sys.stderr)
     rows, broken = [], []
     for s in subjects:
         try:
