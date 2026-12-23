@@ -8,7 +8,7 @@ const X=t=>(t-1962)/65*1150,Y=v=>976-v*55,XN=X(T[T.length-1][0]),W=1366;
 let h='',p='M'+XN+' '+Y(V[0][2]);
 // 빛이 든 하늘: 높이마다 마지막으로 그 값이던 날에서 오른쪽 끝까지
 let q='M'+W+' '+Y(V[0][2]);V.forEach((v,i)=>{q+='H'+X(v[1]).toFixed(1)+'V'+(i<V.length-1?Y(v[2]):Y(v[2])).toFixed(1)});
-const top=V[V.length-1];let sk='M'+W+' '+Y(V[0][2])+'H'+XN;for(let i=1;i<V.length;i++)sk+='V'+Y(V[i-1][2]).toFixed(1)+'H'+X(V[i][1]).toFixed(1);sk+='V'+Y(top[2])+'H'+W+'Z';
+const tp=V[V.length-1];let sk='M'+W+' '+Y(V[0][2])+'H'+XN;for(let i=1;i<V.length;i++)sk+='V'+Y(V[i-1][2]).toFixed(1)+'H'+X(V[i][1]).toFixed(1);sk+='V'+Y(tp[2])+'H'+W+'Z';
 h+='<path d="'+sk+'" fill="url(#lg)"/>';
 const land=y=>V.find(v=>v[2]>=y-1e-9);
 for(let v=5.25;v<15.8;v+=.25){const a=land(v);h+='<path d="M'+X(a[1])+' '+Y(v)+'H'+W+'" stroke="#c9ad2e" stroke-width="'+(v%1?.5:1)+'" opacity=".55"/>'}

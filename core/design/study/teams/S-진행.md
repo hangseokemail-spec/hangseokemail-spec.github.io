@@ -1,7 +1,12 @@
-- 끝: 창고 규칙과 이미 있는 차트 카드 확인, 자리 열여덟 나눔 (12/23 17:55)
-- 하는 중: S1~S18이 한꺼번에 찾고 그리는 중. 자리마다 `teams/S/<자리>-진행.md`
-- 다음: 반론과 상 받은 작품 견주기로 거르고, 진열장 한 장(`teams/S/진열장.html`)
+- 끝: 작품 보기(목록 `teams/S/본것.md`), 짜임 48개 고름(`teams/S/짜임.md`), 초안 그림 15개, 아스트라와 그록의 답(`teams/S/바깥AI.md`) (12/24 07:15)
+- 멈춤: 12/23 18:10에 주간 한도로 열여덟 자리가 모두 끊김. 새 주 몫을 쓸지 석스님 답을 기다림. 그 전에는 새 팀을 띄우지 않음
+- 다음: ① 초안 15개 손보고 카드 붙이기(지금 카드 0장이라 check_art.py를 통과하지 못함) ② 남은 짜임 33개 가운데 고른 것만 그리기 ③ 상 받은 작품과 견주기 ④ 진열장 한 장
 PR: #127 (갈래 claude/project-thread-bsxvff)
+
+초안의 상태(12/24 07:15에 찍어 봄)
+- 거의 다 됨: s-dark-panel, s-height-is-place, s-rank-ring, s-reed-needles, s-turn-order, s-seed-heads(글 줄바꿈), s-route-tree(제목과 단추 겹침), s-won-nomogram(축 이름 겹침), s-number-weather(큰 숫자 겹침)
+- 설명과 이름표가 모자람: s-lit-from-now, s-rate-ribbon, s-value-speed-loop, s-walked-distance, s-money-rings, s-time-to-rank
+- 값은 다시 대조하지 않았다. 특히 s-rate-ribbon의 제목 '뒷면이 보이면 침체가 왔다'는 뒤집힐 때마다 침체가 왔는지 확인한 뒤에 쓴다.
 
 | 자리 | 보는 것 |
 |---|---|
