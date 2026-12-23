@@ -90,6 +90,27 @@ def test_lint_old_names_and_copy():
     assert ok == [], ok
 
 
+def test_lint_split():
+    row = {'who': '아스트라', 'on': '가짜회사 (AAA)', 'ours': '유지', 'say': '갖지 않겠다', 'why': '실적 전망이 꺾이고 있다고 봤습니다.', 'not_taken': '다른 위원 셋이 모두 보유 의견이었습니다.'}
+    vote = lambda res, *vs: {'result': res, 'council': [{'vote': v} for v in vs]}   # noqa: E731
+    base = {'at': '2026-12-24T09:00+09:00', 'council': [{'seat': 1}, {'seat': '아스트라', 'p_not_hold': {'AAA': 80, 'BBB': 30}}],
+            'stocks': [{'ticker': 'AAA', 'hold_vote': vote('보유(안 갖는다 0/3)', '보유', '보유', '보유')}, {'ticker': 'BBB', 'hold_vote': vote('보유', '보유', '보유', '보유')}]}
+    c = lambda **k: J.split_check({**base, **k})   # noqa: E731
+    assert c() and 'split 칸이 없음' in c()[0]
+    assert c(split=[]) == ['AAA: 아스트라가 반대했는데 split에 없음']
+    assert c(split=[row]) == [], c(split=[row])
+    assert c(split=[{**row, 'who': '오퍼스 1'}]) and c(split=[{**row, 'on': '가짜 (AAAB)'}])
+    for k in J.SPLIT_KEYS:
+        assert c(split=[{**row, k: ' '}]), k
+    assert c(split=[{**row, 'not_taken': '계좌 모름'}]) and c(split='없음')
+    st = [{'ticker': 'BBB', 'hold_vote': vote('안 갖는다 2/3', '안 갖는다', '보유', '보유 안 함')}]
+    assert c(split=[row], stocks=st) == ['BBB: 표결이 갈렸는데 split에 없음']
+    assert c(split=[], council=[{'seat': 1}, {'seat': '마지막 판단', 'not_taken': 'AAA 팔기(이르다)'}])
+    assert c(split=[], council=[{'seat': 1}]) == [] and c(split=[row], council=[{'seat': '아스트라'}])
+    assert J.split_check({**base, 'at': '2026-12-23T08:57+09:00'}) == [], '앞 판은 막지 않음'
+    assert any('split' in b for b in J.check(dict(base), 'a1')[1]) and not any('split' in b for b in J.check(dict(base), 'all')[1])
+
+
 if __name__ == '__main__':
     n = 0
     for k, f in list(globals().items()):
