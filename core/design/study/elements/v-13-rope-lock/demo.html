@@ -3,61 +3,60 @@
 *{box-sizing:border-box;margin:0}html,body{width:1366px;height:1024px;overflow:hidden}
 body{font-family:Pretendard,sans-serif;background:#e9c79f;color:#33120b;position:relative;word-break:keep-all}
 canvas{position:absolute;inset:0}
-.tk{position:absolute;left:92px;top:70px;width:520px}
-.tk h1{font-size:46px;line-height:1.16;letter-spacing:-.035em;font-weight:800}
-.tk p{font-size:18px;line-height:1.6;margin-top:12px;color:#4f2417}
-dl{position:absolute;left:92px;top:292px;width:400px;font-size:18px}
-dl div{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1.5px solid #a8683f}
+h1{position:absolute;left:92px;top:78px;font-size:66px;line-height:1.14;letter-spacing:-.04em;font-weight:800}
+dl{position:absolute;right:92px;top:86px;width:470px;font-size:20px}
+dl div{display:flex;justify-content:space-between;padding:0 0 12px;margin-bottom:12px;border-bottom:1.5px solid #a8683f}dl div:last-child{border:0}
 dt{color:#5b2d1c}dd{font-weight:700;font-variant-numeric:tabular-nums}
-#msg{position:absolute;left:92px;top:612px;width:420px;font-size:18px;line-height:1.6;color:#4f2417;height:60px}
-#grip{position:absolute;width:150px;height:92px;cursor:grab;background:none;border:0;touch-action:none;border-radius:46px}
+#grip{position:absolute;width:196px;height:132px;cursor:grab;background:none;border:0;touch-action:none;border-radius:60px}#grip:active{cursor:grabbing}
 #grip:focus-visible{outline:3px solid #0d5b45;outline-offset:4px}
-#lab{position:absolute;left:0;top:760px;width:1366px;text-align:center;font-size:30px;font-weight:700;letter-spacing:-.02em;color:#ffe9cf;pointer-events:none}
-#again{position:absolute;left:92px;top:690px;font:600 17px Pretendard;border:0;background:none;color:#0b4f3c;padding:8px 0;text-decoration:underline;text-underline-offset:5px;cursor:pointer;visibility:hidden}
-.n{position:absolute;right:92px;bottom:34px;font-size:16px;color:#4f2417}
-.m{position:absolute;left:92px;bottom:34px;font-size:16px;color:#4f2417}
+#say{position:absolute;right:92px;top:752px;width:620px;text-align:right}
+#lab{font-size:36px;font-weight:700;letter-spacing:-.03em;color:#4f1c0e}
+#msg{font-size:19px;line-height:1.6;color:#4f2417;margin-top:8px}
+#again{font:600 19px Pretendard;border:0;background:none;color:#0b4f3c;padding:12px 0;text-decoration:underline;text-underline-offset:5px;cursor:pointer;visibility:hidden}
+.n,.m{position:absolute;bottom:36px;font-size:16px;color:#4f2417}.n{right:92px}.m{left:92px}
 </style><body><canvas id="c" width="1366" height="1024"></canvas>
-<div class="tk"><h1>내일 아침 배,<br>이대로 묶을까요?</h1><p>묶고 나면 출발 두 시간 전까지만 풀 수 있습니다.</p></div>
+<h1>내일 아침 배,<br>이대로 묶을까요?</h1>
 <dl><div><dt>배편</dt><dd>목포에서 제주</dd></div><div><dt>떠나는 때</dt><dd>12월 24일 09:00</dd></div><div><dt>타는 사람</dt><dd>어른 2, 아이 1</dd></div><div><dt>치를 돈</dt><dd>112,500원</dd></div></dl>
-<p id="msg" aria-live="polite"></p><button id="again">다시 풀기</button>
-<div id="lab"></div><button id="grip" aria-label="줄을 오른쪽으로 당겨 예약 확정"></button>
-<p class="m">나사와 접착제 없이, 나무를 끼우고 줄을 당겨 세우는 의자에서 배웠다</p><p class="n">배편과 값은 지어낸 예</p>
+<div id="say"><div id="lab"></div><p id="msg" aria-live="polite"></p><button id="again">다시 풀기</button></div>
+<button id="grip" aria-label="손잡이를 오른쪽 홈까지 당겨 예약 확정"></button>
+<p class="m">나무를 끼우고 줄을 당겨 세우는 의자에서 배웠다</p><p class="n">배편과 값은 지어낸 예</p>
 <script>
-const x=c.getContext('2d');let p=.34,done=0,v=0;const X0=250,X1=1020;
-function noiseWood(){const w=document.createElement('canvas');w.width=900;w.height=300;const g=w.getContext('2d');g.fillStyle='#8f321a';g.fillRect(0,0,900,300);let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
- for(let i=0;i<420;i++){const y=R()*300,h=.5+R()*2.2,a=R();g.strokeStyle=a>.5?`rgba(58,14,5,${.08+R()*.2})`:`rgba(214,104,58,${.06+R()*.16})`;g.lineWidth=h;g.beginPath();g.moveTo(0,y);const d=R()*16-8;g.bezierCurveTo(300,y+d,600,y-d*.7,900,y+d*.4);g.stroke()}return w}
-const W=noiseWood();
-function wood(path,b,dir=0,sh=1){x.save();if(sh){x.shadowColor='rgba(70,24,8,.42)';x.shadowBlur=22;x.shadowOffsetX=8;x.shadowOffsetY=14}x.fillStyle='#8f321a';x.fill(path);x.restore();x.save();x.clip(path);x.translate(b[0]+b[2]/2,b[1]+b[3]/2);x.rotate(dir);const D=Math.hypot(b[2],b[3])+20;x.drawImage(W,-D/2,-D/2*.6,D,D*1.2*.6);x.restore();
- const g=x.createLinearGradient(b[0],b[1],b[0],b[1]+b[3]);g.addColorStop(0,'rgba(255,190,140,.42)');g.addColorStop(.12,'rgba(255,170,110,.12)');g.addColorStop(.6,'rgba(40,6,0,0)');g.addColorStop(1,'rgba(40,6,0,.42)');x.save();x.clip(path);x.fillStyle=g;x.fillRect(...b);x.restore()}
-function rope(pts,w,ten){ // 두 가닥 꼰 줄
- x.save();x.lineCap='round';x.lineJoin='round';x.shadowColor='rgba(60,20,5,.4)';x.shadowBlur=8;x.shadowOffsetX=4;x.shadowOffsetY=9;x.strokeStyle='#0f5f49';x.lineWidth=w;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke();x.restore();
- let L=0;const pitch=w*(1.05+ten*.55);let next=0;for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]],d=Math.hypot(b[0]-a[0],b[1]-a[1]);while(next<L+d){const t=(next-L)/d,px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t,an=Math.atan2(b[1]-a[1],b[0]-a[0]);x.save();x.translate(px,py);x.rotate(an);x.beginPath();x.ellipse(0,0,w*.78,w*.27,-.72+ten*.2,0,7);const g=x.createLinearGradient(0,-w/2,0,w/2);g.addColorStop(0,'#58c79c');g.addColorStop(.45,'#1f8f6c');g.addColorStop(1,'#0c5440');x.fillStyle=g;x.fill();x.strokeStyle="rgba(5,48,35,.6)";x.lineWidth=1.1;x.stroke();x.restore();next+=pitch*.52}L+=d}}
-function sag(a,b,s,n=60){return Array.from({length:n+1},(_,i)=>{const t=i/n;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+s*4*t*(1-t)]})}
-function leg(cx,top,bot,tilt,w){x.save();x.translate(cx,top);x.rotate(tilt);const h=bot-top,P=new Path2D(`M${-w*.36} -14Q0 -22 ${w*.36} -14L${w/2} ${h*.36}L${w/2} ${h*.55}L${w*.27} ${h}Q0 ${h+8} ${-w*.27} ${h}L${-w/2} ${h*.55}L${-w/2} ${h*.36}Z`);wood(P,[-w/2,-20,w,h+30],Math.PI/2-.02);x.restore()}
-function stool(){const sp=.2-.075*p,wob=(1-p)*7,cx=960,sy=196+wob*.4,by=624;
- const g=x.createRadialGradient(cx,by+8,20,cx,by+8,330);x.save();x.translate(0,(by+8)*.84);x.scale(1,.16);g.addColorStop(0,'rgba(80,30,10,.42)');g.addColorStop(1,'rgba(80,30,10,0)');x.restore();x.save();x.translate(cx,by+6);x.scale(1,.13);const q=x.createRadialGradient(0,0,30,0,0,330);q.addColorStop(0,'rgba(80,30,10,.5)');q.addColorStop(1,'rgba(80,30,10,0)');x.fillStyle=q;x.fillRect(-340,-340,680,680);x.restore();
- leg(cx-128,sy+30,by-12,sp*.8,50);leg(cx+128,sy+30,by-12,-sp*.8,50);
- const y1=sy+250,dx=Math.sin(sp)*250;
- const bar=new Path2D(`M${cx-250} ${y1-9}Q${cx} ${y1-25} ${cx+250} ${y1-9}L${cx+250} ${y1+9}Q${cx} ${y1+25} ${cx-250} ${y1+9}Z`);
- rope(sag([cx-268,sy+26],[cx-196-dx*.3,y1+4],(1-p)*46),15,p);rope(sag([cx+268,sy+26],[cx+196+dx*.3,y1+4],(1-p)*46),15,p);wood(bar,[cx-250,y1-26,500,52]);
- leg(cx-172,sy+30,by+14,sp,58);leg(cx+172,sy+30,by+14,-sp,58);
- for(const s of[-1,1]){x.fillStyle='#4a1408';x.beginPath();x.arc(cx+s*(172+dx*1),y1-4,11,0,7);x.fill();x.fillStyle='#d39a3a';x.beginPath();x.arc(cx+s*(172+dx),y1-6,8,0,7);x.fill();x.fillStyle='#ffe6a4';x.beginPath();x.arc(cx+s*(172+dx)-2,y1-9,2.6,0,7);x.fill()}
- const seat=new Path2D(`M${cx-300} ${sy-12}Q${cx} ${sy-46} ${cx+300} ${sy-12}L${cx+292} ${sy+22}Q${cx} ${sy+98} ${cx-292} ${sy+22}Z`);wood(seat,[cx-300,sy-40,600,112]);
- x.strokeStyle='rgba(255,206,158,.65)';x.lineWidth=2;x.beginPath();x.moveTo(cx-298,sy-11);x.quadraticCurveTo(cx,sy-45,cx+298,sy-11);x.stroke();
- for(const s of[-1,1]){rope([[cx+s*286,sy-24],[cx+s*276,sy+4],[cx+s*268,sy+36]],15,p)}}
-function deck(){const gap=26*(1-p),y=712;const plank=(yy,h,up)=>{const P=new Path2D(up?`M92 ${yy+26}Q683 ${yy-26} 1274 ${yy+26}L1274 ${yy+h}L92 ${yy+h}Z`:`M92 ${yy}L1274 ${yy}L1274 ${yy+h-26}Q683 ${yy+h+26} 92 ${yy+h-26}Z`);wood(P,[92,yy-26,1182,h+52]);};
- plank(y-gap/2,84,1);plank(y+88+gap/2,84,0);
- const yy=y+86,hx=X0+(X1-X0)*p+0;x.fillStyle='#3a0f06';for(const q of[150,1216]){x.beginPath();x.ellipse(q,yy,21,17,0,0,7);x.fill()}
- rope(sag([150,yy],[hx+60,yy],(1-p)*64),24,p);rope(sag([hx+90,yy],[1216,yy],(1-p)*26),24,p);
- // 쐐기
- const P=new Path2D(`M${hx} ${yy-20}Q${hx+75} ${yy-54} ${hx+150} ${yy-20}Q${hx+162} ${yy} ${hx+150} ${yy+20}Q${hx+75} ${yy+54} ${hx} ${yy+20}Q${hx-12} ${yy} ${hx} ${yy-20}Z`);x.save();x.shadowColor='rgba(40,10,0,.6)';x.shadowBlur=16;x.shadowOffsetX=5;x.shadowOffsetY=11;const g=x.createLinearGradient(0,yy-40,0,yy+40);g.addColorStop(0,'#ffe7a8');g.addColorStop(.22,'#e0ab4b');g.addColorStop(.7,'#a86d1e');g.addColorStop(1,'#6f420d');x.fillStyle=g;x.fill(P);x.restore();x.strokeStyle='rgba(255,246,210,.75)';x.lineWidth=2;x.beginPath();x.moveTo(hx+8,yy-20);x.quadraticCurveTo(hx+75,yy-48,hx+142,yy-20);x.stroke();
- grip.style.left=hx+'px';grip.style.top=yy-46+'px';rope([[hx+44,yy-40],[hx+54,yy],[hx+44,yy+40]],15,1);rope([[hx+96,yy-40],[hx+106,yy],[hx+96,yy+40]],15,1)}
-function draw(){x.clearRect(0,0,1366,1024);const g=x.createLinearGradient(0,0,1366,1024);g.addColorStop(0,'#f3d9b6');g.addColorStop(1,'#deb283');x.fillStyle=g;x.fillRect(0,0,1366,1024);stool();deck();
- lab.style.top=905+'px';lab.style.color='#4f1c0e';lab.textContent=done?'단단히 묶었습니다':p>.72?'조금만 더 당기세요':'황동 고리를 오른쪽으로 당겨 묶기';
- msg.innerHTML=done?'예약을 확정했습니다. 표는 문자로 보냈습니다.':'줄이 처져 있는 동안은 아직 아무것도 정해지지 않았습니다.';again.style.visibility=done?'visible':'hidden'}
-function fin(){done=1;const a=p,t0=performance.now();(function f(n){const t=Math.min(1,(n-t0)/420),e=1+Math.exp(-6*t)*Math.cos(t*19)*(-1)*(1-t);p=a+(1-a)*Math.min(1.012,e);if(t==1)p=1;draw();t<1&&requestAnimationFrame(f)})(t0)}
-function back(to=.0){const a=p,t0=performance.now();(function f(n){const t=Math.min(1,(n-t0)/380),e=1-(1-t)**3;p=a+(to-a)*e;draw();t<1&&requestAnimationFrame(f)})(t0)}
-grip.onpointerdown=e=>{if(done)return;grip.setPointerCapture(e.pointerId);const sx=e.clientX,p0=p;grip.onpointermove=q=>{const r=p0+(q.clientX-sx)/(X1-X0);p=Math.max(0,Math.min(1,r));draw()};grip.onpointerup=()=>{grip.onpointermove=grip.onpointerup=null;p>.93?fin():back()}};
+const x=c.getContext('2d');let p=.3,done=0;const X0=236,X1=1040,Y=548,HW=196,HOLE=158;
+function N(s){const P=new Uint8Array(512);let r=s;for(let i=0;i<256;i++)P[i]=i;for(let i=255;i>0;i--){r=(r*16807)%2147483647;const j=r%(i+1);[P[i],P[j]]=[P[j],P[i]]}for(let i=0;i<256;i++)P[i+256]=P[i];return(x,y)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);const A=a&255,B=b&255,g=(i,j)=>P[P[(A+i)&255]+((B+j)&255)]/255;return(g(0,0)*(1-u)+g(1,0)*u)*(1-v)+(g(0,1)*(1-u)+g(1,1)*u)*v}}
+// 붉은 나무 한 판. 결은 길이를 따라 흐르고, 위아래 모서리는 둥글게 깎였다. up=1이면 위로 볼록하다
+function board(up,seed){const w=1182,h=158,e=document.createElement('canvas');e.width=w;e.height=h;const g=e.getContext('2d'),d=g.createImageData(w,h),D=d.data,n=N(seed);
+ for(let i=0;i<w;i++){const t=(i/w)*2-1,bow=30*t*t,top=up?bow:0,bot=up?h:h-bow;for(let j=0;j<h;j++){const a=j-top+.5,b=bot-j-.5,cov=Math.max(0,Math.min(1,Math.min(a,b,i+.5,w-i-.5)+.5));if(!cov)continue;
+  const yy=up?j-bow*.6:j+bow*.6,u=yy-(up?205:-60)+(n(i*.004,j*.02)-.5)*42,R=Math.sqrt(u*u+Math.pow((i-(up?380:820))*.05,2)*9)/11,f=R-Math.floor(R),band=Math.pow(f,2)*(.35+.65*n(R*.6,i*.002)),pore=Math.max(0,n(i*.05,j*1.2)-.52)*1.6,fl=(n(i*.012,j*2.1)-.5)*.2,m=Math.max(0,Math.min(1,band*.6+pore*.5+fl+.08));
+  let L=1.04-.16*(j/h)+(n(i*.006+9,j*.03)-.5)*.16;const E=16,ea=Math.max(0,1-a/E),eb=Math.max(0,1-b/E);L+=ea*ea*(up?.62:.42)-eb*eb*.62;const s=a<2?.25:0,q=(j*w+i)*4;
+  D[q]=(158*(1-m)+70*m)*L+s*120;D[q+1]=(63*(1-m)+20*m)*L+s*90;D[q+2]=(34*(1-m)+9*m)*L+s*60;D[q+3]=255*cov}}g.putImageData(d,0,0);return e}
+const TOP=board(1,7),BOT=board(0,23);
+const shade=(col,b,dx,dy,f)=>{x.save();x.shadowColor=col;x.shadowBlur=b;x.shadowOffsetX=dx;x.shadowOffsetY=dy;f();x.restore()};
+function rope(pts,w){shade('rgba(40,12,2,.5)',13,7,15,()=>{x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0a4433';x.lineWidth=w*.96;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke()});
+ // 세 가닥을 꼰 줄: 가닥마다 가는 실이 비스듬히 눕는다
+ let L=0,next=0;const st=w*.42;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),an=Math.atan2(b[1]-a[1],b[0]-a[0]);while(next<L+d){const t=(next-L)/d;x.save();x.translate(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);x.rotate(an);
+  const la=-Math.PI*.25-an,gx=Math.cos(la)*w*.5,gy=Math.sin(la)*w*.5,g=x.createLinearGradient(gx,gy,-gx,-gy);g.addColorStop(0,'#74dbb0');g.addColorStop(.35,'#2fa57e');g.addColorStop(.7,'#14694f');g.addColorStop(1,'#083a2b');
+  x.beginPath();x.moveTo(-w*.46,w*.5);x.bezierCurveTo(-w*.42,w*.1,-w*.06,-w*.42,w*.3,-w*.5);x.bezierCurveTo(w*.62,-w*.5,w*.62,-w*.2,w*.42,0);x.bezierCurveTo(w*.22,w*.24,w*.08,w*.46,-w*.1,w*.52);x.closePath();x.fillStyle=g;x.fill();x.strokeStyle='rgba(3,34,24,.75)';x.lineWidth=1.2;x.stroke();
+  x.strokeStyle='rgba(190,255,226,.2)';x.lineWidth=.9;for(const k of[-.12,.06,.22]){x.beginPath();x.moveTo(-w*(.3-k),w*.4);x.quadraticCurveTo(w*(.0+k),-w*.06,w*(.28+k),-w*.4);x.stroke()}x.restore();next+=st}L+=d}}
+const hp=(hx,k=0)=>new Path2D(`M${hx+14-k} ${Y-34-k}Q${hx+HW/2} ${Y-82-k} ${hx+HW-14+k} ${Y-34-k}Q${hx+HW+6+k} ${Y} ${hx+HW-14+k} ${Y+34+k}Q${hx+HW/2} ${Y+82+k} ${hx+14-k} ${Y+34+k}Q${hx-6-k} ${Y} ${hx+14-k} ${Y-34-k}Z`);
+function socket(){const P=hp(X1,7);x.save();x.clip(P);x.fillStyle='#35100a';x.fillRect(X1-20,Y-90,HW+40,180);x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.shadowOffsetX=8;x.shadowOffsetY=15;const O=new Path2D();O.rect(X1-200,Y-300,HW+400,600);O.addPath(P);x.fillStyle='#35100a';x.fill(O,'evenodd');x.restore();x.save();x.lineWidth=3.5;const g=x.createLinearGradient(0,Y-60,0,Y+62);g.addColorStop(0,'rgba(40,8,2,.9)');g.addColorStop(.5,'rgba(150,72,36,.5)');g.addColorStop(1,'rgba(255,196,146,.95)');x.strokeStyle=g;x.stroke(P);x.restore()}
+function brass(hx,seat){const P=hp(hx);shade(`rgba(30,8,0,${.72-.2*seat})`,22-14*seat,9-6*seat,18-13*seat,()=>{x.fillStyle='#8a5a18';x.fill(P)});x.save();x.clip(P);
+ // 깎은 놋쇠: 굵은 데와 가는 데를 따라 빛줄이 휜다
+ for(let i=0;i<HW+12;i++){const t=(i-6)/HW*2-1,r=Math.max(6,58-26*t*t),g=x.createLinearGradient(0,Y-r,0,Y+r);[[0,'#7a4c12'],[.07,'#e9bf62'],[.2,'#fff4c8'],[.28,'#f0cd78'],[.46,'#c98f35'],[.68,'#8c5717'],[.86,'#5a340a'],[.95,'#b27a30'],[1,'#6b400f']].forEach(q=>g.addColorStop(...q));x.fillStyle=g;x.fillRect(hx-6+i,Y-r-3,1.6,2*r+6)}
+ for(const gx of[26,34,HW-34,HW-26]){x.strokeStyle='rgba(60,30,4,.65)';x.lineWidth=2;x.beginPath();x.ellipse(hx+gx,Y,7,60,0,Math.PI/2,Math.PI*1.5,gx>90);x.stroke();x.strokeStyle='rgba(255,244,200,.5)';x.lineWidth=1;x.beginPath();x.ellipse(hx+gx+2,Y,7,60,0,Math.PI/2,Math.PI*1.5,gx>90);x.stroke()}x.restore();
+ rope([[hx+78,Y-54],[hx+90,Y-28],[hx+94,Y],[hx+90,Y+28],[hx+78,Y+54]],20);rope([[hx+106,Y-54],[hx+118,Y-28],[hx+122,Y],[hx+118,Y+28],[hx+106,Y+54]],20)}
+function draw(){x.clearRect(0,0,1366,1024);const g=x.createLinearGradient(0,0,1366,1024);g.addColorStop(0,'#f1d6b2');g.addColorStop(1,'#dcae7e');x.fillStyle=g;x.fillRect(0,0,1366,1024);
+ const gap=30*(1-p),hx=X0+(X1-X0)*p;shade('rgba(70,24,8,.5)',34,14,28,()=>{x.drawImage(TOP,92,Y-158-gap/2);x.drawImage(BOT,92,Y+gap/2)});
+ if(gap>1){x.fillStyle='#4a1c0d';x.globalAlpha=.55;x.fillRect(92,Y-gap/2,1182,Math.min(gap,9));x.globalAlpha=1}
+ socket();
+ x.fillStyle='#6b400f';x.beginPath();x.ellipse(HOLE,Y,33,33,0,0,7);x.fill();const r=x.createLinearGradient(HOLE-24,Y-28,HOLE+20,Y+30);r.addColorStop(0,'#fff0bd');r.addColorStop(.45,'#cf9a40');r.addColorStop(1,'#6b400f');x.strokeStyle=r;x.lineWidth=8;x.beginPath();x.arc(HOLE,Y,28,0,7);x.stroke();x.fillStyle='#1d0703';x.beginPath();x.arc(HOLE,Y,24,0,7);x.fill();
+ // 줄의 길이는 그대로다. 가까우면 늘어지고 멀어지면 팽팽하다
+ const a=[HOLE,Y+2],b=[hx+18,Y],d=b[0]-a[0],s=Math.min(d*1.3,Math.sqrt(Math.max(0,.375*d*(X1+18-HOLE-d)))*.96),n=150;rope(Array.from({length:n+1},(_,i)=>{const t=i/n;return[a[0]+d*t,a[1]+(b[1]-a[1])*t+s*4*t*(1-t)]}),30);brass(hx,Math.max(0,p*12-11));
+ grip.style.left=hx+'px';grip.style.top=Y-66+'px';
+ lab.textContent=done?'단단히 묶었습니다':p>.72?'조금만 더 당기세요':'손잡이를 홈까지 당겨 묶기';
+ msg.textContent=done?'예약을 확정했습니다. 출발 두 시간 전까지 풀 수 있습니다.':'줄이 처져 있는 동안은 아직 아무것도 정해지지 않았습니다.';again.style.visibility=done?'visible':'hidden'}
+function fin(){done=1;const a=p,t0=performance.now();(function f(n){const t=Math.min(1,Math.max(0,(n-t0)/420)),e=1-Math.exp(-6*t)*Math.cos(t*19)*(1-t);p=t==1?1:Math.min(1,a+(1-a)*e);draw();t<1&&requestAnimationFrame(f)})(t0)}
+function back(){const a=p,t0=performance.now();(function f(n){const t=Math.min(1,Math.max(0,(n-t0)/380)),e=1-(1-t)**3;p=a*(1-e);draw();t<1&&requestAnimationFrame(f)})(t0)}
+grip.onpointerdown=e=>{if(done)return;grip.setPointerCapture(e.pointerId);const sx=e.clientX,p0=p;grip.onpointermove=q=>{p=Math.max(0,Math.min(1,p0+(q.clientX-sx)/(X1-X0)));draw()};grip.onpointerup=grip.onpointercancel=()=>{grip.onpointermove=grip.onpointerup=grip.onpointercancel=null;p>.93?fin():back()}};
 grip.onkeydown=e=>{if(done)return;if(e.key=='ArrowRight'){p=Math.min(1,p+.12);p>.97?fin():draw()}if(e.key=='ArrowLeft'){p=Math.max(0,p-.12);draw()}};
 again.onclick=()=>{done=0;back()};draw();
 </script></body></html>
