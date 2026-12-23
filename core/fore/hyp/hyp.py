@@ -3,7 +3,8 @@
   python3 core/fore/hyp/hyp.py add 카드.json      가설 카드나 확인할 일을 잠근다(한 번 적은 줄은 고치지 않는다)
                                                   {"hyp": "가설 id", "traces": [...]}만 넣으면 나중에 찾은 흔적을 더한다
   python3 core/fore/hyp/hyp.py settle [손.json]   기한이 된 것을 가른다. 주가는 저절로, 나머지는 손.json {"id": {"hit":0/1,"at":"날짜","value":..,"src":"주소"}}
-  python3 core/fore/hyp/hyp.py show               가설마다 처음 확률, 지금 확률, 남은 확인 날짜와 성적
+                                                  확인할 자료가 없으면 {"hit": null, "why": "이유", ...}로 닫는다. 안 일어난 것과 섞지 않는다
+  python3 core/fore/hyp/hyp.py show               가설마다 처음 확률, 고친 확률, 남은 확인 날짜와 성적표 셋
 """
 import datetime as dt
 import hashlib
@@ -16,9 +17,13 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.environ.get('HYP_LOG') or os.path.join(HERE, 'log.jsonl')
 PX = os.environ.get('HYP_PX') or os.path.join(HERE, '..', '..', '..', 'stock', 'data', 'px')
-CARD = ('id', 'by', 'claim', 'until', 'true_if', 'p', 'past', 'traces', 'habit', 'ai_shift', 'money', 'moat', 'first', 'fund', 'losers', 'unseen', 'counter', 'wrong_if', 'sources')
+CARD = ('id', 'by', 'follows', 'claim', 'until', 'true_if', 'true_src', 'p', 'base', 'base_src', 'past', 'traces', 'habit', 'ai_shift',
+        'denominator', 'retention', 'replacement', 'money', 'moat', 'per_share', 'first', 'fund', 'losers', 'unseen', 'counter', 'wrong_if', 'sources')
 TRACE = ('when', 'where', 'what', 'url', 'other')
-CHECK = ('id', 'hyp', 'q', 'due', 'src', 'resolve', 'if_true', 'if_false', 'base', 'group', 'by')
+CHECK = ('id', 'hyp', 'q', 'due', 'src', 'resolve', 'if_true', 'if_false', 'basis', 'base', 'group', 'shares', 'by')
+SOLID, HUNCH = ('빈도', '사례'), '판단'      # 확률을 어디서 얻었나. 판단만으로 적은 것은 시험 확률만 움직인다
+MIN_N = {'빈도': 10, '사례': 3}
+RATIO = 1.5
 KINDS = ('beat', 'end_up', 'touch_up', 'touch_dn')
 
 
@@ -51,44 +56,71 @@ def traces(x, now):
         assert re.fullmatch(r'\d{4}-\d\d-\d\d', t['when']) and t['when'] <= now[:10] and t['url'].startswith('http'), '흔적은 이미 나온 것만. 날짜와 원문 주소가 있어야 한다'
 
 
+def grounds(x):
+    """두 확률이 어디서 나왔는지. 센 것(빈도)과 비슷한 사례는 비교한 집단과 수를 적고, 판단이면 판단이라고 적는다."""
+    for k in ('if_true', 'if_false'):
+        b, v = x['basis'].get(k) or {}, x[k]; kind = b.get('kind')
+        assert kind in (*SOLID, HUNCH), f'{x["id"]} {k}: 근거의 종류는 빈도, 사례, 판단 가운데 하나'
+        need({'id': f'{x["id"]} {k}', **b}, ('ref', 'range'))
+        lo, hi = b['range']; edge = .05 if kind == HUNCH else .001
+        assert edge <= lo <= v <= hi <= 1 - edge, f'{x["id"]} {k}: 확률이 범위 안에 있어야 하고, 범위는 {edge}에서 {1 - edge} 사이'
+        if kind in SOLID:
+            assert b.get('n', 0) >= MIN_N[kind] and 0 <= b.get('k', -1) <= b['n'], f'{x["id"]} {k}: {kind}는 표본 {MIN_N[kind]}개 이상과 그 가운데 일어난 수가 있어야 한다'
+    a, b = x['if_true'], x['if_false']
+    assert max(abs(math.log(a / b)), abs(math.log((1 - a) / (1 - b)))) >= math.log(RATIO) - 1e-9, f'가설이 맞든 틀리든 비슷하게 일어날 일은 증거가 아니다(두 확률의 비가 {RATIO}배 이상)'
+
+
 def add(x, now=None):
     now = now or dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    L, _ = lines(); ids = {r['id'] for r in L if r['t'] in ('card', 'check')}
+    L, _ = lines(); cards = {r['id'] for r in L if r['t'] == 'card'}; ids = cards | {r['id'] for r in L if r['t'] == 'check'}
     if 'traces' in x and 'claim' not in x:
-        assert x['hyp'] in {r['id'] for r in L if r['t'] == 'card'} and x['traces'], '없는 가설이거나 흔적이 없다'
+        assert x['hyp'] in cards and x['traces'], '없는 가설이거나 흔적이 없다'
         traces(x['traces'], now); write({'t': 'trace', 'at': now, 'hyp': x['hyp'], 'traces': x['traces']}); return
     if x.get('id') in ids:
-        raise SystemExit(f'{x["id"]}: 이미 있다. 생각이 바뀌면 새 이름으로 적는다')
+        raise SystemExit(f'{x["id"]}: 이미 있다. 생각이 바뀌면 새 이름으로 적고 follows에 옛 이름을 적는다')
     if 'claim' in x:
-        need(x, CARD); assert .02 <= x['p'] <= .98, '확률은 0.02에서 0.98'
+        need(x, CARD); assert .02 <= x['p'] <= .98 and 0 < x['base'] < 1, '확률은 0.02에서 0.98'
+        assert x['follows'] == '없음' or x['follows'] in cards, 'follows에는 이어받은 옛 가설의 이름이나 "없음"'
         traces(x['traces'], now); assert len({t['where'] for t in x['traces']}) >= 2, '흔적은 서로 다른 두 곳 이상에서'
         assert dt.date.fromisoformat(x['until']).isoformat() > now[:10], '기한이 지났다'
         write({'t': 'card', 'at': now, **x}); return
-    need(x, CHECK); P = state(L)
-    assert x['hyp'] in P, '없는 가설'
-    assert P[x['hyp']]['done'] is None, '이미 끝난 가설'
+    need(x, CHECK); H = state(L)
+    assert x['hyp'] in H, '없는 가설'
+    h = H[x['hyp']]; assert h['done'] is None, '이미 끝난 가설'
     assert dt.date.fromisoformat(x['due']).isoformat() > now[:10], '기한이 지났다'
-    a, b = x['if_true'], x['if_false']
-    assert all(.05 <= v <= .95 for v in (a, b)) and 0 < x['base'] < 1, '두 확률은 0.05에서 0.95'
-    assert abs(a - b) >= .1, '가설이 맞든 틀리든 비슷하게 일어날 일은 증거가 아니다(차이 10%포인트 이상)'
+    assert 0 < x['base'] < 1; grounds(x)
     r = x['resolve']
     assert r['type'] == 'hand' and r.get('how') or r['type'] == 'px' and r['kind'] in KINDS and re.fullmatch(r'[A-Z.\-]+', r['s']) and (r.get('b') if r['kind'] == 'beat' else r.get('pct') is not None), '가르는 법이 모자란다'
-    p = P[x['hyp']]['p']
-    write({'t': 'check', 'at': now, 'p_hyp': round(p, 4), 'p': round(p * a + (1 - p) * b, 4), **{k: v for k, v in x.items() if k not in ('p', 'p_hyp')}})
+    assert isinstance(x.get('lead'), bool), 'lead(묶음의 대표인가)를 참이나 거짓으로 적는다'
+    if x['lead']:
+        assert r['type'] == 'hand', '주가는 세상이 바뀌었다는 증거가 아니다. 대표가 될 수 없다'
+        assert not any(c['t'] == 'check' and c['hyp'] == x['hyp'] and c['group'] == x['group'] and (c['lead'] or c['id'] in {o['id'] for o in L if o['t'] == 'out'}) for c in L), '이 묶음에는 이미 대표가 있거나, 결과가 나온 일이 있다'
+    q = lambda p: round(p * x['if_true'] + (1 - p) * x['if_false'], 4)
+    write({**{k: v for k, v in x.items() if k not in ('p', 'p_first', 'p_hyp')}, 't': 'check', 'at': now, 'p_hyp': round(h['p'], 4), 'p': q(h['p']), 'p_first': q(h['first'])})
+
+
+def odds(p, r):
+    z = p / (1 - p) * r; return min(max(z / (1 + z), .001), .999)
 
 
 def state(L):
-    """가설마다 지금 확률. 확인이 끝날 때마다 미리 적은 두 확률로 고친다. 같은 묶음(group)의 두 번째부터는 증거의 무게를 반씩 줄인다."""
-    H = {r['id']: {'card': r, 'p': r['p'], 'path': [(r['at'][:10], r['p'], '처음')], 'seen': {}, 'done': None} for r in L if r['t'] == 'card'}
+    """가설마다 확률 셋. first는 처음 확률(고치지 않는다), firm은 근거를 센 증거로만 고친 것, p는 판단까지 넣어 고친 시험 확률.
+    묶음마다 미리 정한 대표 하나만 확률을 움직인다. span은 두 확률의 범위 양 끝으로 셈한 시험 확률의 범위."""
+    H = {r['id']: {'card': r, 'first': r['p'], 'firm': r['p'], 'p': r['p'], 'span': [r['p']] * 2, 'path': [(r['at'][:10], r['p'], r['p'])], 'done': None} for r in L if r['t'] == 'card'}
     C = {r['id']: r for r in L if r['t'] == 'check'}
     for o in (r for r in L if r['t'] == 'out'):
         if o['id'] in H:
             H[o['id']]['done'] = o; continue
         c = C[o['id']]; h = H[c['hyp']]
-        a, b = (c['if_true'], c['if_false']) if o['hit'] else (1 - c['if_true'], 1 - c['if_false'])
-        k = h['seen'][c['group']] = h['seen'].get(c['group'], 0) + 1
-        z = math.log(h['p'] / (1 - h['p'])) + math.log(a / b) * .5 ** (k - 1)
-        h['p'] = min(max(1 / (1 + math.exp(-z)), .02), .98); h['path'].append((o['when'], round(h['p'], 4), c['id']))
+        if o['hit'] is None or not c['lead']:
+            continue
+        f = (lambda v: v) if o['hit'] else (lambda v: 1 - v); g = c['basis']
+        r = f(c['if_true']) / f(c['if_false'])
+        (a0, a1), (b0, b1) = (sorted(map(f, g[k]['range'])) for k in ('if_true', 'if_false'))
+        h['p'] = odds(h['p'], r); h['span'] = [odds(h['span'][0], a0 / b1), odds(h['span'][1], a1 / b0)]
+        if all(g[k]['kind'] in SOLID for k in g):
+            h['firm'] = odds(h['firm'], r)
+        h['path'].append((o['at'], round(h['firm'], 4), round(h['p'], 4)))      # 결과를 장부에 적은 날부터 고친 확률이다
     return H
 
 
@@ -127,6 +159,9 @@ def settle(hand, today):
     for c in sorted((r for r in L if r['t'] in ('card', 'check') and r['id'] not in done), key=lambda r: r.get('due') or r['until']):
         if c['id'] in hand:
             h = hand[c['id']]
+            if h['hit'] is None:
+                assert h.get('why') and today > (c.get('due') or c['until']), f'{c["id"]}: 확인할 자료가 없다고 닫으려면 기한이 지나고 이유가 있어야 한다'
+                write({'t': 'out', 'id': c['id'], 'at': today, 'when': today, 'hit': None, 'why': h['why']}); new.append((c['id'], h)); continue
             assert h.get('src') and h['hit'] in (0, 1), f'{c["id"]}: 출처가 있어야 한다'
             assert c['at'][:10] <= h['at'] <= today and (h['hit'] or today > (c.get('due') or c['until'])), f'{c["id"]}: 기한 전에 안 일어났다고 적을 수 없다'
             o = {'hit': h['hit'], 'when': h['at'], 'value': h.get('value'), 'src': h['src']}
@@ -139,23 +174,51 @@ def settle(hand, today):
     return new
 
 
+def duel(rows):
+    """rows: (묶음 이름, 우리 벌점, 상대 벌점). 같은 묶음은 함께 맞고 함께 틀리므로 묶음마다 평균한 뒤 차이와 그 오차를 낸다. 양수면 우리가 낫다."""
+    G = {}
+    for g, ours, other in rows:
+        G.setdefault(g, []).append(other - ours)
+    d = [sum(v) / len(v) for v in G.values()]; n = len(d); m = sum(d) / n if n else None
+    se = (sum((v - m) ** 2 for v in d) / (n - 1) / n) ** .5 if n > 2 else None
+    return {'묶음': n, '차이': m if m is None else round(m, 1), '오차': se if se is None else round(se, 1)}
+
+
 def score(L, today):
-    """벌점 = (확률 - 결과)의 제곱 × 100. 0이 가장 좋다. 일찍 일어난 일만 먼저 세지 않도록 기한이 지난 것만 센다."""
-    C = {r['id']: r for r in L if r['t'] == 'check'}
-    R = [(C[o['id']], o['hit']) for o in L if o['t'] == 'out' and o['id'] in C and C[o['id']]['due'] < today]
-    br = lambda k: round(100 * sum((c[k] - h) ** 2 for c, h in R) / len(R), 1) if R else None
-    return {'n': len(R), 'days': len({c['due'] for c, _ in R}), 'ours': br('p'), 'base': br('base')}
+    """성적표 셋. 벌점 = (확률 - 결과)의 제곱 × 100, 0이 가장 좋다. 일찍 일어난 일만 먼저 세지 않도록 기한이 지난 것만 센다."""
+    C = {r['id']: r for r in L if r['t'] == 'check'}; H = state(L); b = lambda p, h: 100 * (p - h) ** 2; mean = lambda v: round(sum(v) / len(v), 1) if v else None
+    O = [(C[o['id']], o) for o in L if o['t'] == 'out' and o['id'] in C and C[o['id']]['due'] < today]
+    S = [(c, o['hit']) for c, o in O if o['hit'] is not None and c['resolve']['type'] == 'hand']; g = lambda c: (c['hyp'], c['group'])
+    short = {'수': len(S), '미확인': sum(o['hit'] is None for _, o in O), **{k: mean([b(c[v], h) for c, h in S]) for k, v in (('우리', 'p'), ('고치지 않은 가설', 'p_first'), ('평범한 예상', 'base'))},
+             '평범한 예상과': duel([(g(c), b(c['p'], h), b(c['base'], h)) for c, h in S]), '고치지 않은 가설과': duel([(g(c), b(c['p'], h), b(c['p_first'], h)) for c, h in S])}
+    T = []
+    for h in H.values():
+        o = h['done']
+        if o and o['hit'] is not None and h['card']['until'] < today:        # 카드를 낸 날부터 끝난 날까지 하루하루의 벌점을 평균한다. 일찍 옳게 고칠수록 좋다
+            end = dt.date.fromisoformat(o['when']); P = [(dt.date.fromisoformat(d), f, t) for d, f, t in h['path'] if d <= o['when']]; days = max((end - P[0][0]).days, 1)
+            w = [((P[i + 1][0] if i + 1 < len(P) else end) - P[i][0]).days or (len(P) == 1) for i in range(len(P))]
+            T.append((h['card'], b(h['first'], o['hit']), sum(k * b(v[1], o['hit']) for k, v in zip(w, P)) / days, sum(k * b(v[2], o['hit']) for k, v in zip(w, P)) / days, b(h['card']['base'], o['hit'])))
+    root = {}
+    for i, h in H.items():        # 이름을 바꿔 다시 낸 가설은 한 묶음
+        f = h['card']['follows']; root[i] = root.get(f, i)
+    long = {'수': len(T), '처음 확률': mean([t[1] for t in T]), '근거를 센 증거로 고침': mean([t[2] for t in T]), '시험(판단까지 넣어 고침)': mean([t[3] for t in T]), '평범한 예상': mean([t[4] for t in T]),
+            '고친 것이 처음보다': duel([(root[t[0]['id']], t[2], t[1]) for t in T]), '시험이 처음보다': duel([(root[t[0]['id']], t[3], t[1]) for t in T])}
+    B = [(c, o['value']) for c, o in O if o['hit'] is not None and c['resolve']['type'] == 'px' and c['resolve']['kind'] == 'beat']
+    return {'단기 예측': short, '장기 가설': long, '투자': {'수': len(B), '이긴 비율': mean([100 * (v > 0) for _, v in B]), '견준 것보다 더 번 %포인트': mean([v for _, v in B])}}
 
 
 def show(today):
     L, _ = lines(); H = state(L); done = {r['id'] for r in L if r['t'] == 'out'}
     for i, h in sorted(H.items(), key=lambda v: -v[1]['p']):
-        print(f'{h["p"]:.0%} (처음 {h["card"]["p"]:.0%})  {h["card"]["claim"]}  ~{h["card"]["until"]}' + (f'  끝남: {"맞음" if h["done"]["hit"] else "틀림"}' if h['done'] else ''))
-        T = [t for r in L if r['t'] == 'trace' and r['hyp'] == i for t in r['traces']] + h['card']['traces']
+        c = h['card']; end = h['done']
+        print(f'{c["claim"]}  ~{c["until"]}' + (f'  (앞선 가설 {c["follows"]})' if c['follows'] != '없음' else '') + (f'  끝남: {"미확인" if end["hit"] is None else "맞음" if end["hit"] else "틀림"}' if end else ''))
+        print(f'    처음 {h["first"]:.0%}, 근거를 센 증거로 고친 확률 {h["firm"]:.0%}, 시험 {h["p"]:.0%}(범위 {h["span"][0]:.0%}~{h["span"][1]:.0%}), 평범한 예상 {c["base"]:.0%}')
+        T = [t for r in L if r['t'] == 'trace' and r['hyp'] == i for t in r['traces']] + c['traces']
         print(f'    흔적 {len(T)}개({len({t["where"] for t in T})}곳), 가장 최근 {max(t["when"] for t in T)}')
-        for c in sorted((r for r in L if r['t'] == 'check' and r['hyp'] == i and r['id'] not in done), key=lambda r: r['due']):
-            print(f'    {c["due"]}  {c["p"]:.0%}  {c["q"]}' + ('  ← 기한 지남, 갈라야 함' if c['due'] < today else ''))
-    print('성적', score(L, today))
+        for k in sorted((r for r in L if r['t'] == 'check' and r['hyp'] == i and r['id'] not in done), key=lambda r: r['due']):
+            print(f'    {k["due"]}  {k["p"]:.0%}  {k["q"]}' + ('  [대표]' if k['lead'] else '') + ('  ← 기한 지남, 갈라야 함' if k['due'] < today else ''))
+    for k, v in score(L, today).items():
+        print(k, json.dumps(v, ensure_ascii=False))
 
 
 def main():
