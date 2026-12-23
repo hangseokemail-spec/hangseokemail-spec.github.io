@@ -262,6 +262,13 @@ def apply(out, hub, cov_path=None):
                 fill['revenue'] = '보도자료(확인)'
             if fill and vf.get('url'):
                 n['fill_url'] = vf['url']
+        # 12/23 디자인팀이 찾음: 달러로 발표하지 않는 회사의 성장률이 달러로 환산한 표 값이라 틀렸음(소니 +2.1% → 엔화 +10.3%, TD은행 −1.8% → 캐나다 달러 +8.1%).
+        # 우리가 회사 발표에서 받은 현지 통화 매출과 Yahoo 같은 분기 매출이 1% 안에서 같으면, 같은 통화의 1년 전 분기로 다시 셈
+        ql = (q or {}).get('revenue')
+        if ('rev_yoy' not in na and 'rev_yoy' not in prev_fill and ql and n.get('rev_local') and (yf or {}).get('ccy') not in (None, 'USD')
+                and abs(n['rev_local'] / (ql / 1e6) - 1) <= 0.01 and ym.get('rev_yoy') is not None):
+            n['rev_yoy'] = ym['rev_yoy']
+            fill['rev_yoy'] = '현지 통화 1년 전 같은 분기(Yahoo 재무)'
         if fill or prev_fill:
             n['fill'] = {**prev_fill, **fill}
             k['filled'] += len(fill)
@@ -390,6 +397,12 @@ def selftest():
     apply(out3, hub)
     mu = out3['companies']['MU']['numbers']
     assert mu['rev_yoy'] == 57.6 and mu['fill']['rev_yoy'].startswith('우리 매출'), mu
+    # 12/23: 엔화로 발표하는 회사 — 달러 환산 성장률(2.15) 대신 엔화 1년 전 분기와 견준 값
+    yf4 = {'ccy': 'JPY', 'q': [{'end': '2026-09-30', 'revenue': 3429446e6}, {'end': '2025-09-30', 'revenue': 3107907e6}]}
+    out4 = {'companies': {'SONY': {'status': 'reported', 'call_date': '2026-11-05', 'numbers': {'rev_local': 3429446.0, 'rev_ccy': 'JPY', 'rev_yoy': 2.15}}}}
+    json.dump({'by': {'SONY': yf4}}, open(os.path.join(hub, 'core', 'radar', 'yf_fin.json'), 'w'))
+    apply(out4, hub)
+    assert out4['companies']['SONY']['numbers']['rev_yoy'] == 10.3, out4
     print('selftest ok')
 
 

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T09:14:20+09:00",
+ "at": "2026-12-23T11:21:44+09:00",
  "stream": {
   "at": null,
   "connected": null,
@@ -27,97 +27,97 @@
     "n": 0
    },
    "pool_at": "2026-12-23T05:49:51+09:00",
-   "rest_sec": 0.59,
+   "rest_sec": 0.71,
    "rest": {
-    "n": 608,
-    "mid": 2181.5,
-    "p95": 11419.0,
-    "max": 11662.0
+    "n": 340,
+    "mid": 504.7,
+    "p95": 3775.7,
+    "max": 4905.7
    },
    "rest_asked": 614,
    "yahoo": {
     "n": 12,
-    "mid": 11661.0,
-    "p95": 11661.0,
-    "max": 11661.0
+    "mid": 19305.7,
+    "p95": 19305.7,
+    "max": 19305.7
    },
    "gate": {
     "n": 12,
-    "mid": 11661.3,
-    "p95": 11661.3,
-    "max": 11661.3
+    "mid": 19306.0,
+    "p95": 19306.0,
+    "max": 19306.0
    },
-   "gate_sec": 0.72,
+   "gate_sec": 0.65,
    "one": {
     "NVDA": {
      "ws": null,
-     "rest": 136.09,
+     "rest": 133.37,
      "yahoo": 134.93,
      "gate": 134.93
     },
     "AAPL": {
      "ws": null,
-     "rest": 341.14,
+     "rest": 340.62,
      "yahoo": 341.54,
      "gate": 341.54
     },
     "MSFT": {
      "ws": null,
-     "rest": 458.39,
+     "rest": 456.71,
      "yahoo": 458.91,
      "gate": 458.91
     },
     "AMZN": {
      "ws": null,
-     "rest": 273.01,
+     "rest": 272.32,
      "yahoo": 272.83,
      "gate": 272.83
     },
     "TSLA": {
      "ws": null,
-     "rest": 392.75,
+     "rest": 390.06,
      "yahoo": 392.16,
      "gate": 392.16
     },
     "AVGO": {
      "ws": null,
-     "rest": 389.8,
+     "rest": 382.0,
      "yahoo": 388.94,
      "gate": 388.94
     },
     "SPY": {
      "ws": null,
-     "rest": 728.97,
+     "rest": 726.42,
      "yahoo": 728.7,
      "gate": 728.7
     },
     "QQQ": {
      "ws": null,
-     "rest": 669.99,
+     "rest": 664.78,
      "yahoo": 669.19,
      "gate": 669.19
     },
     "BRK-B": {
      "ws": null,
-     "rest": 583.97,
+     "rest": 584.4,
      "yahoo": 584.17,
      "gate": 584.17
     },
     "LLY": {
      "ws": null,
-     "rest": 1320.93,
+     "rest": 1320.24,
      "yahoo": 1321.72,
      "gate": 1321.72
     },
     "KO": {
      "ws": null,
-     "rest": 93.11,
+     "rest": 93.26,
      "yahoo": 93.28,
      "gate": 93.28
     },
     "TLT": {
      "ws": null,
-     "rest": 79.84,
+     "rest": 79.76,
      "yahoo": 79.88,
      "gate": 79.88
     }
@@ -129,97 +129,97 @@
     "n": 0
    },
    "pool_at": "2026-12-23T05:49:51+09:00",
-   "rest_sec": 0.74,
+   "rest_sec": 0.71,
    "rest": {
-    "n": 608,
-    "mid": 2198.2,
-    "p95": 11435.7,
-    "max": 11678.7
+    "n": 341,
+    "mid": 521.4,
+    "p95": 3746.4,
+    "max": 4922.4
    },
    "rest_asked": 614,
    "yahoo": {
     "n": 12,
-    "mid": 11677.7,
-    "p95": 11677.7,
-    "max": 11677.7
+    "mid": 19322.4,
+    "p95": 19322.4,
+    "max": 19322.4
    },
    "gate": {
     "n": 12,
-    "mid": 11678.0,
-    "p95": 11678.0,
-    "max": 11678.0
+    "mid": 19322.7,
+    "p95": 19322.7,
+    "max": 19322.7
    },
-   "gate_sec": 0.25,
+   "gate_sec": 0.0,
    "one": {
     "NVDA": {
      "ws": null,
-     "rest": 136.0,
+     "rest": 133.36,
      "yahoo": 134.93,
      "gate": 134.93
     },
     "AAPL": {
      "ws": null,
-     "rest": 341.14,
+     "rest": 340.62,
      "yahoo": 341.54,
      "gate": 341.54
     },
     "MSFT": {
      "ws": null,
-     "rest": 458.39,
+     "rest": 456.71,
      "yahoo": 458.91,
      "gate": 458.91
     },
     "AMZN": {
      "ws": null,
-     "rest": 273.01,
+     "rest": 272.17,
      "yahoo": 272.83,
      "gate": 272.83
     },
     "TSLA": {
      "ws": null,
-     "rest": 392.8,
+     "rest": 390.02,
      "yahoo": 392.16,
      "gate": 392.16
     },
     "AVGO": {
      "ws": null,
-     "rest": 389.8,
+     "rest": 381.91,
      "yahoo": 388.94,
      "gate": 388.94
     },
     "SPY": {
      "ws": null,
-     "rest": 728.97,
+     "rest": 726.45,
      "yahoo": 728.7,
      "gate": 728.7
     },
     "QQQ": {
      "ws": null,
-     "rest": 670.04,
+     "rest": 664.82,
      "yahoo": 669.19,
      "gate": 669.19
     },
     "BRK-B": {
      "ws": null,
-     "rest": 583.97,
+     "rest": 584.4,
      "yahoo": 584.17,
      "gate": 584.17
     },
     "LLY": {
      "ws": null,
-     "rest": 1320.93,
+     "rest": 1320.24,
      "yahoo": 1321.72,
      "gate": 1321.72
     },
     "KO": {
      "ws": null,
-     "rest": 93.11,
+     "rest": 93.28,
      "yahoo": 93.28,
      "gate": 93.28
     },
     "TLT": {
      "ws": null,
-     "rest": 79.84,
+     "rest": 79.76,
      "yahoo": 79.88,
      "gate": 79.88
     }
@@ -231,97 +231,97 @@
     "n": 0
    },
    "pool_at": "2026-12-23T05:49:51+09:00",
-   "rest_sec": 0.68,
+   "rest_sec": 1.04,
    "rest": {
-    "n": 608,
-    "mid": 2178.0,
-    "p95": 11452.0,
-    "max": 11695.0
+    "n": 341,
+    "mid": 533.7,
+    "p95": 3762.7,
+    "max": 4938.7
    },
    "rest_asked": 614,
    "yahoo": {
     "n": 12,
-    "mid": 11694.0,
-    "p95": 11694.0,
-    "max": 11694.0
+    "mid": 19338.7,
+    "p95": 19338.7,
+    "max": 19338.7
    },
    "gate": {
     "n": 12,
-    "mid": 11694.3,
-    "p95": 11694.3,
-    "max": 11694.3
+    "mid": 19339.1,
+    "p95": 19339.1,
+    "max": 19339.1
    },
    "gate_sec": 0.24,
    "one": {
     "NVDA": {
      "ws": null,
-     "rest": 135.95,
+     "rest": 133.36,
      "yahoo": 134.93,
      "gate": 134.93
     },
     "AAPL": {
      "ws": null,
-     "rest": 341.14,
+     "rest": 340.62,
      "yahoo": 341.54,
      "gate": 341.54
     },
     "MSFT": {
      "ws": null,
-     "rest": 458.39,
+     "rest": 456.66,
      "yahoo": 458.91,
      "gate": 458.91
     },
     "AMZN": {
      "ws": null,
-     "rest": 273.01,
+     "rest": 272.17,
      "yahoo": 272.83,
      "gate": 272.83
     },
     "TSLA": {
      "ws": null,
-     "rest": 392.73,
+     "rest": 390.02,
      "yahoo": 392.16,
      "gate": 392.16
     },
     "AVGO": {
      "ws": null,
-     "rest": 389.8,
+     "rest": 382.2,
      "yahoo": 388.94,
      "gate": 388.94
     },
     "SPY": {
      "ws": null,
-     "rest": 728.97,
+     "rest": 726.45,
      "yahoo": 728.7,
      "gate": 728.7
     },
     "QQQ": {
      "ws": null,
-     "rest": 669.9,
+     "rest": 664.92,
      "yahoo": 669.19,
      "gate": 669.19
     },
     "BRK-B": {
      "ws": null,
-     "rest": 583.97,
+     "rest": 584.4,
      "yahoo": 584.17,
      "gate": 584.17
     },
     "LLY": {
      "ws": null,
-     "rest": 1320.93,
+     "rest": 1320.24,
      "yahoo": 1321.72,
      "gate": 1321.72
     },
     "KO": {
      "ws": null,
-     "rest": 93.11,
+     "rest": 93.28,
      "yahoo": 93.28,
      "gate": 93.28
     },
     "TLT": {
      "ws": null,
-     "rest": 79.84,
+     "rest": 79.76,
      "yahoo": 79.88,
      "gate": 79.88
     }
@@ -333,97 +333,97 @@
     "n": 0
    },
    "pool_at": "2026-12-23T05:49:51+09:00",
-   "rest_sec": 0.67,
+   "rest_sec": 0.65,
    "rest": {
-    "n": 608,
-    "mid": 2194.2,
-    "p95": 11468.2,
-    "max": 11711.2
+    "n": 341,
+    "mid": 543.0,
+    "p95": 3779.0,
+    "max": 4955.0
    },
    "rest_asked": 614,
    "yahoo": {
     "n": 12,
-    "mid": 11710.2,
-    "p95": 11710.2,
-    "max": 11710.2
+    "mid": 19355.0,
+    "p95": 19355.0,
+    "max": 19355.0
    },
    "gate": {
     "n": 12,
-    "mid": 11710.5,
-    "p95": 11710.5,
-    "max": 11710.5
+    "mid": 19355.4,
+    "p95": 19355.4,
+    "max": 19355.4
    },
-   "gate_sec": 0.25,
+   "gate_sec": 0.01,
    "one": {
     "NVDA": {
      "ws": null,
-     "rest": 135.95,
+     "rest": 133.22,
      "yahoo": 134.93,
      "gate": 134.93
     },
     "AAPL": {
      "ws": null,
-     "rest": 341.14,
+     "rest": 340.63,
      "yahoo": 341.54,
      "gate": 341.54
     },
     "MSFT": {
      "ws": null,
-     "rest": 458.4,
+     "rest": 456.66,
      "yahoo": 458.91,
      "gate": 458.91
     },
     "AMZN": {
      "ws": null,
-     "rest": 273.01,
+     "rest": 272.17,
      "yahoo": 272.83,
      "gate": 272.83
     },
     "TSLA": {
      "ws": null,
-     "rest": 392.78,
+     "rest": 390.08,
      "yahoo": 392.16,
      "gate": 392.16
     },
     "AVGO": {
      "ws": null,
-     "rest": 389.8,
+     "rest": 382.06,
      "yahoo": 388.94,
      "gate": 388.94
     },
     "SPY": {
      "ws": null,
-     "rest": 728.97,
+     "rest": 726.46,
      "yahoo": 728.7,
      "gate": 728.7
     },
     "QQQ": {
      "ws": null,
-     "rest": 669.88,
+     "rest": 664.9,
      "yahoo": 669.19,
      "gate": 669.19
     },
     "BRK-B": {
      "ws": null,
-     "rest": 584.325,
+     "rest": 584.4,
      "yahoo": 584.17,
      "gate": 584.17
     },
     "LLY": {
      "ws": null,
-     "rest": 1320.92,
+     "rest": 1320.24,
      "yahoo": 1321.72,
      "gate": 1321.72
     },
     "KO": {
      "ws": null,
-     "rest": 93.11,
+     "rest": 93.28,
      "yahoo": 93.28,
      "gate": 93.28
     },
     "TLT": {
      "ws": null,
-     "rest": 79.84,
+     "rest": 79.76,
      "yahoo": 79.88,
      "gate": 79.88
     }
@@ -433,33 +433,96 @@
  "kr": [
   {
    "symbol": "005930",
-   "timestamp": "2026-12-23T09:15:10.000+09:00",
-   "lastPrice": "183900",
+   "timestamp": "2026-12-23T11:22:35.000+09:00",
+   "lastPrice": "179600",
    "currency": "KRW"
   },
   {
    "symbol": "000660",
-   "timestamp": "2026-12-23T09:15:10.000+09:00",
-   "lastPrice": "1206000",
+   "timestamp": "2026-12-23T11:22:34.000+09:00",
+   "lastPrice": "1180000",
    "currency": "KRW"
   },
   {
    "symbol": "005380",
-   "timestamp": "2026-12-23T09:15:10.000+09:00",
-   "lastPrice": "325000",
+   "timestamp": "2026-12-23T11:22:34.000+09:00",
+   "lastPrice": "308500",
    "currency": "KRW"
   },
   {
    "symbol": "035420",
-   "timestamp": "2026-12-23T09:15:09.000+09:00",
-   "lastPrice": "157300",
+   "timestamp": "2026-12-23T11:22:35.000+09:00",
+   "lastPrice": "156400",
    "currency": "KRW"
   },
   {
    "symbol": "069500",
-   "timestamp": "2026-12-23T09:15:10.000+09:00",
-   "lastPrice": "81840",
+   "timestamp": "2026-12-23T11:22:35.000+09:00",
+   "lastPrice": "80575",
    "currency": "KRW"
   }
- ]
+ ],
+ "kis_kr": {
+  "sec": 0.15,
+  "q": {
+   "005930": [
+    179600.0,
+    1797992556
+   ],
+   "000660": [
+    1181000.0,
+    1797992556
+   ],
+   "069500": [
+    80580.0,
+    1797992556
+   ],
+   "005380": [
+    308500.0,
+    1797992556
+   ],
+   "035420": [
+    156400.0,
+    1797992556
+   ]
+  },
+  "keys": [
+   "acml_tr_pbmn",
+   "acml_vol",
+   "hour_cls_code",
+   "inter2_askp",
+   "inter2_bidp",
+   "inter2_hgpr",
+   "inter2_llam",
+   "inter2_lwpr",
+   "inter2_mxpr",
+   "inter2_oprc",
+   "inter2_prdy_clpr",
+   "inter2_prdy_vrss",
+   "inter2_prpr",
+   "inter2_sdpr",
+   "inter_kor_isnm",
+   "inter_shrn_iscd",
+   "intr_antc_cntg_prdy_ctrt",
+   "intr_antc_cntg_vrss",
+   "intr_antc_cntg_vrss_sign",
+   "intr_antc_vol",
+   "kospi_kosdaq_cls_name",
+   "mrkt_trtm_cls_name",
+   "oprc_vrss_hgpr_rate",
+   "prdy_ctrt",
+   "prdy_vrss_sign",
+   "seln_rsqn",
+   "shnu_rsqn",
+   "total_askp_rsqn",
+   "total_bidp_rsqn"
+  ]
+ },
+ "yahoo_kr_late_sec": {
+  "005930.KS": 1201,
+  "069500.KS": 1201,
+  "035420.KS": 1201,
+  "005380.KS": 1201,
+  "000660.KS": 1202
+ }
 }

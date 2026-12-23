@@ -4,8 +4,8 @@
 #app{height:100vh;height:100svh;display:grid;grid-template-columns:100vh 1fr;grid-template-columns:min(100svh,calc(100vw - 320px)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"b t" "b p" "b s" "b a" "b u"}
 #board{grid-area:b;width:100%;aspect-ratio:1;align-self:center;display:block;overflow:visible;position:relative;z-index:2;touch-action:none;cursor:pointer;outline:0}
 #title{grid-area:t;padding:34px 26px 0;justify-self:center}#title svg{display:block;width:272px}#title b{display:block;font-size:35px;font-weight:800;letter-spacing:-.5px;color:#f0b65c;margin-top:6px;text-align:center;white-space:nowrap}
-#pal{grid-area:p;min-height:0;display:flex;align-items:flex-end;justify-content:center;padding:6px 16px 0}#pal svg{width:100%;height:100%;max-height:380px;overflow:visible}
-#say{grid-area:s;padding:16px 24px 0;font-size:33px;line-height:1.28;font-weight:800;letter-spacing:-.6px;word-break:keep-all;text-wrap:balance;text-align:center;min-height:142px;margin:0}
+#pal{grid-area:p;min-height:0;display:flex;align-items:flex-end;justify-content:center;padding:6px 16px 0}#pal svg{width:100%;height:100%;max-height:323px;overflow:visible}
+#say{grid-area:s;padding:16px 24px 0;font-size:32px;line-height:1.34;font-weight:800;letter-spacing:-.6px;word-break:keep-all;text-wrap:balance;text-align:center;min-height:177px;margin:0}
 #say small{display:block;font-size:21px;font-weight:600;letter-spacing:0;color:#a9cdc4;margin-top:8px}
 #act{grid-area:a;padding:0 24px;min-height:78px;display:flex;gap:10px;justify-content:center}
 button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;touch-action:manipulation}button:focus-visible,#board:focus-visible{outline:5px solid #fff;outline-offset:-5px}
@@ -115,11 +115,11 @@ function say(t,s){$('say').textContent=t;if(s)el2('small',s,$('say'))}function e
 function act(...a){$('act').replaceChildren();for(const[t,f,sub]of a){const b=el2('button',t,$('act'));if(sub)b.className='sub';b.onclick=()=>{wake();tone(520,0,.08,'triangle',.3);f()}}}
 function tools(){$('uBack').disabled=!(mode==='match'&&!lock&&hist.length>1);$('uMap').disabled=mode==='map';$('uSnd').className=sv.snd?'':'off';$('uMov').className=calm()?'off':'';document.body.classList.toggle('calm',calm());$('uSnd').setAttribute('aria-pressed',sv.snd);$('uMov').setAttribute('aria-pressed',!calm())}
 let ghost=null;
-function spot(p){const g=el('g',{class:'spot'},$('under'));el('circle',{cx:X(p[0]),cy:X(p[1]),r:46,fill:'#fff6d6','fill-opacity':.85},g);el('circle',{cx:X(p[0]),cy:X(p[1]),r:46,fill:'none',stroke:'#1d1b22','stroke-width':6,'stroke-dasharray':'15 9.1'},g)}
+function spot(p){const g=el('g',{class:'spot'},$('under'));el('circle',{cx:X(p[0]),cy:X(p[1]),r:46,fill:'#fff6d6','fill-opacity':.85},g);el('circle',{cx:X(p[0]),cy:X(p[1]),r:46,fill:'none',stroke:'#1d1b22','stroke-width':6,'stroke-dasharray':'15 9.1'},g);el('circle',{cx:X(p[0]),cy:X(p[1]),r:32,fill:'#1d1b22','fill-opacity':.42},g)}
 function show(p){ // 본보기: 비치는 까만 돌이 빈자리로 내려왔다 사라진다
  if(calm())return;later(1900,function go(){if(lock||pick)return later(1500,go);const z=mkStone(...p,1,$('over'));an(z.s,[{opacity:0,transform:'translateY(-150px)'},{opacity:.72,transform:'translateY(-90px)',offset:.3},{opacity:.72,transform:'none',offset:.6},{opacity:.72,transform:'none',offset:.78},{opacity:0,transform:'none'}],{duration:1500,easing:'ease-in-out'}).onfinish=()=>z.o.remove();later(3600,go)})}
 /* 첫 화면: 오늘의 한 수 */
-function home(){clear();mode='one';stop=0;const d=today(),seed=d.getFullYear()*372+d.getMonth()*31+d.getDate(),easy=!sv.done.includes(1);pal('chick');Q=makeQ(seed,easy);const t=deal2(Q);say('까만 돌 다섯 개를 이어요',`${d.getMonth()+1}월 ${d.getDate()}일 오늘의 한 수`);
+function home(){clear();mode='one';stop=0;const d=today(),seed=d.getFullYear()*372+d.getMonth()*31+d.getDate(),easy=!sv.done.includes(1);pal('chick');Q=makeQ(seed,easy);const t=deal2(Q);say('까만 돌을 다섯\u00a0개\u00a0이어요',`${d.getMonth()+1}월 ${d.getDate()}일 오늘의 한 수`);
  later(Math.max(0,t-250),()=>{lock=false;if(easy){spot(Q.a);gaze(...Q.a);show(Q.a)}else later(6000,()=>gaze(...Q.a))});tools()}
 const deal2=q=>{B=Array(N*N).fill(0);return deal(q.b,q.w)};
 /* 첫 판: 위험한 한 수에서 시작해 그대로 겨루기로 이어진다 */
@@ -135,7 +135,7 @@ function why33(c,r){put(c,r,1);const ds=DIR.filter(d=>shape(c,r,1,d)===3.5);cons
 function place(c,r){ // 내 수
  if(lock||at(c,r)!==0)return false;$('under').replaceChildren();
  if(mode==='one'){if(c!==Q.a[0]||r!==Q.a[1]){no(c,r,()=>{const q=mode==='one'&&stop===0&&!sv.done.includes(1);if(q)spot(Q.a);gaze(...Q.a);say('돌들이 어디를 볼까요?')});return true}
-  lock=true;add(c,r,1,true);win(five(c,r,1),c,r,()=>{if(stop===0){sv.day=today().toDateString();save();say('다섯 개! 돌이 별이 됐어요');later(2500,()=>sv.done.includes(1)?map():match(1))}else if(qn<2){say('찾았다!');later(2000,()=>puzzle(stop,qn+1))}else{finish('세 문제를 다 풀었어요')}});return true}
+  lock=true;add(c,r,1,true);win(five(c,r,1),c,r,()=>{if(stop===0){sv.day=today().toDateString();save();say('다섯 개! 돌이\u00a0별이\u00a0됐어요');later(2500,()=>sv.done.includes(1)?map():match(1))}else if(qn<2){say('찾았다!');later(2000,()=>puzzle(stop,qn+1))}else{finish('세 문제를 다 풀었어요')}});return true}
  if(firstGame&&!hist.length&&Q&&(c!==6||r!==6)){no(c,r,()=>{spot(Q.a);gaze(...Q.a);live.filter(z=>z.w===2).forEach((z,i)=>later(i*70,()=>hop(z,30)));say('거기 두면 하얀 돌이 이겨요','까만 돌이 보는 곳을 막아요')});return true}
  if(banned(c,r,1)){why33(c,r);return true}
  const danger=wins(2).some(p=>p[0]===c&&p[1]===r),w=five(c,r,1);lock=true;moves++;add(c,r,1,!!w||danger);marks();

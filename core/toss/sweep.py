@@ -7,6 +7,8 @@ stream.py 데몬 안의 스레드 하나로 돈다(서비스를 새로 설치하
 - 화면이 보고 있으면(창구 picker_api가 want.json에 적음) 4초마다, 아무도 안 보면 30초마다.
 - 쓰는 곳: $RUNNER_ROOT/share/toss/live/sweep.json = {"at": 초, "q": {야후 기호: [가격, 마지막 체결 시각(초)]}}
 - 이 값은 화면 표시용이다. 매수·매도 판단, 트리거, 점수는 확정 종가로 하고 이 파일을 읽지 않는다.
+- 국내 예비: 토스가 두 번 잇따라 실패하거나 값이 2분 넘게 멈추면 그동안 한투(core/kis, 한 번에 30종목)로 받는다(12/23 석스님 "지금 한투 api도 돌텐데").
+  토스는 쉬는 간격을 늘려 가며 계속 두드리고, 돌아오면 바로 토스로 간다. 미국은 야후가 예비(picker_api).
 - 호출 한도(초당 15회)는 다른 수집기와 함께 쓰므로 초당 4회를 넘기지 않고, 429면 쉬었다 간다.
 """
 import datetime as dt, http.client, json, os, ssl, threading, time, urllib.parse
@@ -14,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 KST, NY = ZoneInfo('Asia/Seoul'), ZoneInfo('America/New_York')
 BATCH, FAST, IDLE, GAP = 200, 4, 30, 0.25
+KIS_BATCH, KIS_GAP, KIS_WAIT = 30, 0.2, 10     # 한투 예비: 묶음·호출 사이·한 바퀴 사이(초)
 WANT_SEC = 90                     # 이 안에 화면이 물은 종목이 있으면 '보고 있음'
 
 
@@ -79,6 +82,20 @@ def pick(rows, back, ses, now):
     return out
 
 
+def kis_rows(rows, back, now):
+    """한투 여러 종목 현재가 → {야후 기호: [가격, 초]}. 체결 시각이 없어 물어본 시각을 쓴다. 오늘 거래가 없는 종목은 뺀다."""
+    out = {}
+    for r in rows or []:
+        try:
+            p, v = float(r['inter2_prpr']), float(r['acml_vol'])
+        except (KeyError, TypeError, ValueError):
+            continue
+        s = back.get(str(r.get('inter_shrn_iscd') or '').strip())
+        if s and p > 0 and v > 0:
+            out[s] = [p, int(now)]
+    return out
+
+
 class Limited(Exception):
     pass
 
@@ -90,7 +107,8 @@ class Sweep(threading.Thread):
         self.want = os.path.join(root, 'state', 'picker', 'want.json')
         self.state_dir, self.toss, self.conn, self.tok = state_dir, toss, None, None
         self.q, self.day, self.uni, self.bad = {}, {}, ([], 0), {}
-        self.st = {'rounds': 0, 'calls': 0, 'limited': 0, 'last_err': None}
+        self.kis, self.fails = None, 0       # 한투 손잡이(필요할 때 만듦, 키가 없으면 False)·토스 잇단 실패
+        self.st = {'rounds': 0, 'calls': 0, 'limited': 0, 'last_err': None, 'kis': 0, 'kis_err': None, 'src': 'toss'}
 
     # ── 부르기(연결 하나를 이어 쓴다) ──
     def call(self, codes):
@@ -153,6 +171,57 @@ class Sweep(threading.Thread):
             time.sleep(GAP)
             return {**a, **self.ask(syms[h:], ses, now)}
 
+    def kis_ask(self, syms):
+        """한투로 국내 한 묶음. 모르는 종목이 섞여 거절되면 나눠서 그 종목만 뺀다."""
+        from kis import KisError
+        back = {to_toss(s): s for s in syms}
+        prm = {}
+        for i, c in enumerate(back, 1):
+            prm[f'FID_COND_MRKT_DIV_CODE_{i}'], prm[f'FID_INPUT_ISCD_{i}'] = 'J', c
+        time.sleep(KIS_GAP)
+        try:
+            rows = self.kis.get('FHKST11300006', prm, tries=2).get('output')
+            return kis_rows(rows if isinstance(rows, list) else [rows], back, time.time())
+        except KisError as e:
+            if e.status != 200 or e.code in ('EGW00201', 'EGW00123', 'EGW00121'):    # 연결·한도·토큰 문제는 나눠도 같다
+                raise
+            if len(syms) == 1:
+                return {}
+            h = len(syms) // 2
+            return {**self.kis_ask(syms[:h]), **self.kis_ask(syms[h:])}
+
+    def spare(self, now=None):
+        """토스가 쉬는 동안 국내만 한투로 한 바퀴. → 받았으면 True."""
+        now = now or time.time()
+        ses = session(jload(os.path.join(self.hub, 'core', 'calendar.json'), {}), 'kr', now)
+        if self.fails < 2 or self.kis is False or not ses or not ses[0] <= now <= ses[1] + 90:
+            return False
+        try:
+            if self.kis is None:
+                from kis import Kis
+                self.kis = Kis(os.path.join(self.root, 'state', 'kis'))
+            if self.day.get('kr') != ses[0]:
+                self.day['kr'] = ses[0]
+                self.q = {s: v for s, v in self.q.items() if market(s) != 'kr'}
+            syms, _ = self.symbols('kr', now)                  # 화면이 보는 종목이 맨 앞
+            for i in range(0, len(syms), KIS_BATCH):
+                self.q.update(self.kis_ask(syms[i:i + KIS_BATCH]))
+                self.write()
+            self.st['kis'] += 1
+            self.st['src'], self.st['kis_err'] = 'kis', None
+            return True
+        except SystemExit:                                     # 키가 없음
+            self.kis = False
+            self.st['kis_err'] = '한투 키 없음'
+        except Exception as e:  # noqa — 예비가 안 되면 야후가 남는다
+            self.st['kis_err'] = f'{type(e).__name__} {e}'[:160]
+        return False
+
+    @staticmethod
+    def frozen(last, ses, now):
+        """국내 장이 한창인데 토스가 방금 준 것 가운데 가장 새 체결(last)도 2분 넘게 묵었나."""
+        return ses[0] + 300 <= now <= ses[1] - 660 and now - last > 120
+
     def round(self, now=None):
         """→ 다음까지 쉴 초."""
         now = now or time.time()
@@ -165,12 +234,18 @@ class Sweep(threading.Thread):
                 self.day[mk] = ses[0]
                 self.q = {s: v for s, v in self.q.items() if market(s) != mk}
             syms, seen = self.symbols(mk, now)
+            last = 0
             for i in range(0, len(syms), BATCH):
-                self.q.update(self.ask(syms[i:i + BATCH], ses, time.time()))
+                got = self.ask(syms[i:i + BATCH], ses, time.time())
+                last = max([last] + [v[1] for v in got.values()])
+                self.q.update((s, v) for s, v in got.items() if s not in self.q or v[1] >= self.q[s][1])   # 한투로 받은 더 새 값은 둔다
                 self.write()
                 time.sleep(GAP)
+            if mk == 'kr' and self.frozen(last, ses, time.time()):
+                raise RuntimeError('토스 국내 값이 멈춤')
             wait = min(wait, FAST if seen else IDLE)
         self.st['rounds'] += 1
+        self.st['src'], self.fails = 'toss', 0
         return wait
 
     def write(self):
@@ -199,6 +274,7 @@ class Sweep(threading.Thread):
                 slow = 5
             except Limited as e:
                 self.st['limited'] += 1
+                self.fails += 1
                 try:
                     wait = max(2.0, min(30.0, float(str(e))))
                 except ValueError:
@@ -207,8 +283,11 @@ class Sweep(threading.Thread):
                 self.st['last_err'] = f'{type(e).__name__} {e}'[:160]
                 self.close()
                 self.tok = None
+                self.fails += 1
                 wait, slow = slow, min(300, slow * 2)
             end = time.time() + wait
+            while self.fails >= 2 and end - time.time() > 1 and self.spare():
+                time.sleep(max(0, min(KIS_WAIT, end - time.time())))
             while time.time() < end:
                 time.sleep(min(1, max(0.05, end - time.time())))
                 if wait == IDLE and self.seen():

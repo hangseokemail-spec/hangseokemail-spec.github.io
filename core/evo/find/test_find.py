@@ -106,6 +106,26 @@ def test_noise():
     assert n <= 4
 
 
+def test_cli():
+    """답은 일감 통로 결과의 result 칸에 있고, 쓸 후보가 없으면 받은 것으로 치지 않는다"""
+    import types
+    d, keep = tempfile.mkdtemp(), (sys.modules.get('cli_now'), find.HUB, os.environ.pop('RUNNER_JOB', None))
+
+    def run(req, who):
+        with open(os.path.join(d, f"{req['id']}.{who[0]}.json"), 'w', encoding='utf-8') as f:
+            json.dump({'id': req['id'], 'model': 'm', 'result': {'ok': True}}, f)
+        return {who[0]: '끝'}
+    sys.modules['cli_now'] = types.SimpleNamespace(run=run, OUT=d)
+    try:
+        assert find.cli('gpt', 'x', '물음', '제목') == {'ok': True}
+    finally:
+        sys.modules.pop('cli_now')
+        if keep[0]:
+            sys.modules['cli_now'] = keep[0]
+        if keep[2]:
+            os.environ['RUNNER_JOB'] = keep[2]
+
+
 def test_due():
     find.BOX = tempfile.mkdtemp()                       # 실제 받은 답 폴더를 보지 않는다
     at = lambda s: dt.datetime.fromisoformat(s).replace(tzinfo=KST)  # noqa: E731
