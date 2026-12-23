@@ -65,7 +65,7 @@ const bx=b=>{const a=wide?W*.4:W*.465,e=wide?W*.8:W*.7;return a+(b-lo)/(hi-lo)*(
 /* 끝을 넘겨 당긴 거리 → 벌어진 정도(0~1). 처음엔 손을 따라오다 끝으로 갈수록 무거워진다 */
 const heavy=x=>{x=Math.min(1,x);return 3*(x-x*x+x*x*x/3)};
 function pullTo(d,end,row,sm){const k=Math.max(2,Math.min(3.2,end>0?row+1:N-row)),o=heavy(d/(3*G*k));
- if(SM.plain){shift=end*H*heavy(d/H)/3;armed=o>.6;return}
+ if(SM.plain){anc=end>0?{i:-1}:{i:N};shift=end*H*heavy(d/H)/3;armed=o>.6;return}
  let mx=0;gp.forEach((q,i)=>{const base=q.o?LT:GR,t=base+(G-base)*o*(q.o?.8:1),far=end>0?i-row:row-i-1,old=q.g;q.to=t;q.wait=0;if(far<=0&&!sm){q.v=0;q.g=t}mx=Math.max(mx,t)});
  anc=end>0?{i:-1}:{i:N};fr=row;bend=SM.calm?0:end*13*Math.min(1,d/260);bv=0;
  const t=Math.floor(mx/8);if(t!==pullTo.t){if(pullTo.t!==undefined&&d>4){pluck(o,.1+.12*o);hp.tick(4)}pullTo.t=t}
@@ -99,8 +99,8 @@ function draw(){g.setTransform(D,0,0,D,0,0);g.fillStyle='#15181d';g.fillRect(0,0
   if(gg>5){const n=q.p.length-1,cy=x=>curve(x,i),line=new Path2D;q.p.forEach((b,k)=>{const x=bx(b),yy=y1-(k/n)*(y1-y0)+cy(x);if(!k)line.moveTo(x,yy+20);line.lineTo(x,yy);if(k<n)line.lineTo(x,y1-((k+1)/n)*(y1-y0)+cy(x));else line.lineTo(x,yy-20)});
    const ar=new Path2D(line);ar.lineTo(W+20,y0-20);ar.lineTo(W+20,y1+20);ar.closePath();g.fillStyle=up?'#b3170f':'#143fae';g.fill(ar);
    g.strokeStyle='#fff';g.lineWidth=2;g.lineJoin='miter';g.stroke(line);
-   const c=(y0+y1)/2,fs=wide?34:28;txt(won(q.net),PX,c+(wide?6:4),`800 ${fs}px ${FF}`,'#fff','left',i);{const mw=g.measureText(won(q.net)).width;txt(q.m+'월',PX+mw+7,c+(wide?6:4),`600 ${wide?17:14}px ${FF}`,'#fff','left',i)}txt(`번 돈 ${PAY}만, 쓴 돈 ${q.out}만`,PX,c+(wide?31:25),`500 ${wide?15:12.5}px ${FF}`,'rgba(255,255,255,.92)','left',i);
-   txt('가장 큰 지출',W-PX,c-(wide?6:4),`500 ${wide?14:11.5}px ${FF}`,'rgba(255,255,255,.85)','right',i);txt(q.w+' '+q.a+'만',W-PX,c+(wide?17:15),`700 ${wide?18:14}px ${FF}`,'#fff','right',i);
+   const c=(y0+y1)/2,fs=wide?34:28;txt(won(q.net),PX,c+(wide?6:4),`800 ${fs}px ${FF}`,'#fff','left',i);{const mw=g.measureText(won(q.net)).width;txt(q.m+'월',PX+mw+7,c+(wide?6:4)+curve(PX+30,i),`600 ${wide?17:14}px ${FF}`,'#fff')}txt(`번 돈 ${PAY}만, 쓴 돈 ${q.out}만`,PX,c+(wide?31:25),`500 ${wide?15:13}px ${FF}`,'rgba(255,255,255,.92)','left',i);
+   txt('가장 큰 지출',W-PX,c-(wide?6:4),`500 ${wide?14:12}px ${FF}`,'rgba(255,255,255,.85)','right',i);txt(q.w+' '+q.a+'만',W-PX,c+(wide?17:15),`700 ${wide?18:14}px ${FF}`,'#fff','right',i);
    const s=Math.min(16,gg*.3);for(const[a,b]of[[y0,y0+s],[y1,y1-s*.6]]){const G2=g.createLinearGradient(0,a,0,b);G2.addColorStop(0,a===y0?'rgba(10,4,14,.5)':'rgba(10,4,14,.28)');G2.addColorStop(1,'rgba(10,4,14,0)');g.fillStyle=G2;g.fillRect(0,y0-20,W,gg+40)}}
   if(gg<=5){g.fillStyle='#fff';const a=bx(q.b0),b=i?bx(q.b1):a;g.fillRect(Math.min(a,b)-1,y0-20,Math.abs(a-b)+2,gg+40)}
   if(flash){g.fillStyle=`rgba(255,255,255,${.22*flash})`;g.fillRect(0,y0-20,W,gg+40)}
@@ -114,7 +114,7 @@ function draw(){g.setTransform(D,0,0,D,0,0);g.fillStyle='#15181d';g.fillRect(0,0
  const hp0=new Path2D;hp0.moveTo(0,0);hp0.lineTo(W,0);for(let k=0;k<=22;k++){const x=W-W*k/22;hp0.lineTo(x,HD+curve(x,-.5)*(sc>2?0:1))}hp0.closePath();g.fillStyle='#15181d';g.fill(hp0);
  g.globalAlpha=Math.min(1,sc/20);const sg=g.createLinearGradient(0,HD,0,HD+12);sg.addColorStop(0,'rgba(0,0,0,.5)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(0,HD,W,12);g.globalAlpha=1;
  txt('생활비 통장, 12월 23일',PX,wide?52:40,`600 ${wide?19:17}px ${FF}`,'#c9ced6');txt(Q[0].b1,PX-2,wide?110:91,`800 ${wide?56:48}px ${FF}`,'#fff');const nw=g.measureText(Q[0].b1).width;txt('만 원',PX+nw+4,wide?110:91,`700 ${wide?24:21}px ${FF}`,'#fff');
- txt(all?'한 번 더 당기면 접혀요':'목록을 아래로 쭉 당겨 보세요',PX,wide?136:115,`500 ${wide?15:13}px ${FF}`,'#9aa2ae');}
+ txt(armed?all?'손을 놓으면 접혀요':'손을 놓으면 열려요':all?'한 번 더 당기면 접혀요':'목록을 아래로 쭉 당겨 보세요',PX,wide?136:115,`500 ${wide?15:13}px ${FF}`,'#9aa2ae');}
 /* 손 */
 const hit=$('hit'),hp=HT(hit);let ph=[];
 const rowAt=y=>{for(let i=0;i<N;i++)if(y<topOf(i)+R)return i;return N-1};
