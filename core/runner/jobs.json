@@ -510,33 +510,6 @@
    "priority_why": "12/23 금융 신선도(실행기 순서 한곳 관리): 묵은 종가 작업 순서 — 타점 10 > 석스 콜·차트·저울·국면 9 > 레이더 8"
   },
   {
-   "name": "chart-st-diag",
-   "lane": "quick",
-   "repo": "hangseokemail-spec.github.io",
-   "own_clone": "watch",
-   "where": "server",
-   "where_why": "서버 캐시 chart_px와 서버 패키지에서만 생기는 멈춤이라 서버에서 잼",
-   "cron": [
-    "50 8 23 12 *",
-    "20 10 23 12 *"
-   ],
-   "late_ok_min": 60,
-   "timeout_min": 6,
-   "mem_mb": 90,
-   "mem_src": "추정(일봉 csv 하나씩)",
-   "cmd": [
-    "python core/runner/chart_st_diag.py core/ops/chart_st_diag.txt"
-   ],
-   "commit": {
-    "paths": [
-     "core/ops/chart_st_diag.txt"
-    ],
-    "message": "chart-daily 슈퍼트렌드 진단 {kst_hm}(서버)",
-    "theirs": true
-   },
-   "note": "12/23 금융 신선도: chart-daily가 12/22부터 슈퍼트렌드(pandas_ta_classic)에서 멈춰 시간 초과(hq 편지 core/signal/finance/inbox/20261222-1825). 읽기만 하는 한 번짜리 진단 — 끝나면 지움."
-  },
-  {
    "name": "chart-sectors",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
@@ -6612,7 +6585,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
