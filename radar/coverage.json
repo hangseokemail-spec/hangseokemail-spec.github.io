@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T14:52+09:00",
+ "at": "2026-12-23T15:09+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -138,7 +138,8 @@
     "capex"
    ],
    "filled": [
-    "eps"
+    "eps",
+    "rev_yoy"
    ],
    "na": [],
    "src": "보도자료(6-K 2026-10-14)",
@@ -339,6 +340,7 @@
    "missing": [],
    "filled": [
     "eps",
+    "rev_yoy",
     "revenue"
    ],
    "na": [
@@ -357,7 +359,9 @@
     "eps",
     "capex"
    ],
-   "filled": [],
+   "filled": [
+    "rev_yoy"
+   ],
    "na": [],
    "src": "보도자료(6-K 2026-11-05)",
    "yf": true,
@@ -385,6 +389,7 @@
    ],
    "filled": [
     "eps",
+    "rev_yoy",
     "revenue"
    ],
    "na": [],
@@ -443,7 +448,9 @@
     "eps",
     "capex"
    ],
-   "filled": [],
+   "filled": [
+    "rev_yoy"
+   ],
    "na": [],
    "src": "보도자료(6-K 2026-11-19)",
    "yf": true,
@@ -562,6 +569,7 @@
    "missing": [],
    "filled": [
     "eps",
+    "rev_yoy",
     "revenue"
    ],
    "na": [
@@ -668,7 +676,8 @@
     "capex"
    ],
    "filled": [
-    "eps"
+    "eps",
+    "rev_yoy"
    ],
    "na": [],
    "src": "보도자료(6-K 2026-11-05)",
@@ -857,7 +866,8 @@
    ],
    "filled": [
     "gm",
-    "op_margin"
+    "op_margin",
+    "rev_yoy"
    ],
    "na": [],
    "src": "보도자료(6-K 2026-11-04)",
@@ -1021,7 +1031,7 @@
   }
  ],
  "counts": {
-  "filled": 73,
+  "filled": 81,
   "missing": 19,
   "na": 113,
   "diff": 1,

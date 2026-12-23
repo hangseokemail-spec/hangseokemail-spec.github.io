@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-23T14:54+09:00",
+ "built": "2026-12-23T15:09+09:00",
  "days": 400,
  "n": 131,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -701,7 +701,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +4.3% · 전망을 올림",
+    "line": "매출 +6.0% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -749,7 +749,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 4.29,
+    "rev_yoy": 6.0,
     "op_margin": 19.6,
     "eps": 4.08
    },
@@ -788,7 +788,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 −1.8% · 전망을 올림",
+    "line": "매출 +8.1% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -846,7 +846,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": -1.84,
+    "rev_yoy": 8.1,
     "op_margin": 19.08,
     "eps": 2.43
    },
@@ -2302,7 +2302,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +10%, 뚜렷하게 달라진 신호 없음",
+    "line": "매출 +9.6%, 뚜렷하게 달라진 신호 없음",
     "why": []
    },
    "left": [],
@@ -2360,7 +2360,7 @@
    "bneck": {},
    "warnings": [],
    "numbers": {
-    "rev_yoy": 10,
+    "rev_yoy": 9.6,
     "gm": 37.46,
     "op_margin": 10.7
    },
@@ -2800,7 +2800,22 @@
     "period_end": "2026-11-01"
    },
    "reaction": {},
-   "links": [],
+   "links": [
+    {
+     "ticker": "MSFT",
+     "rel": "partner",
+     "conf": "said",
+     "line": "퓨어스토리지 콜(11/18): 클라우드 스토리지를 애저 쿠버네티스 서비스와 연동",
+     "at": "2026-11-18"
+    },
+    {
+     "ticker": "IBM",
+     "rel": "partner",
+     "conf": "said",
+     "line": "퓨어스토리지 콜(11/18): 클라우드 스토리지가 레드햇 오픈시프트를 지원",
+     "at": "2026-11-18"
+    }
+   ],
    "tenq": null,
    "next_date": null,
    "api": true,
@@ -3955,7 +3970,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +0.5% · 전망을 올림 · 전망을 내림(FY2027 연간 관세 영향 1조 1,000억 엔)",
+    "line": "매출 +8.6% · 전망을 올림 · 전망을 내림(FY2027 연간 관세 영향 1조 1,000억 엔)",
     "why": [
      "전망 올림",
      "전망 내림 1"
@@ -4014,7 +4029,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 0.5,
+    "rev_yoy": 8.6,
     "gm": 16.92,
     "op_margin": 7.45
    },
@@ -4136,7 +4151,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +2.1% · 전망을 올림",
+    "line": "매출 +10% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -4185,7 +4200,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 2.15,
+    "rev_yoy": 10.3,
     "gm": 37.0,
     "op_margin": 18.1,
     "eps": 76.49
@@ -4992,7 +5007,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +4.0% · 전망을 올림",
+    "line": "매출 +5.6% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -5040,7 +5055,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 4,
+    "rev_yoy": 5.6,
     "gm": 77.0,
     "op_margin": 29.1
    },
@@ -10946,6 +10961,13 @@
      "conf": "said",
      "line": "아마존 콜(10/29): AWS 개발 도구 사용",
      "at": "2026-10-29"
+    },
+    {
+     "ticker": "PSTG",
+     "rel": "partner",
+     "conf": "said",
+     "line": "퓨어스토리지 콜(11/18): 클라우드 스토리지가 레드햇 오픈시프트를 지원",
+     "at": "2026-11-18"
     }
    ],
    "tenq": null,
@@ -10966,7 +10988,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +11% · 전망을 올림",
+    "line": "매출 +13% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -11009,7 +11031,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 11.4,
+    "rev_yoy": 13.2,
     "gm": 75.69,
     "op_margin": 28.8,
     "eps": 1.94
@@ -12448,7 +12470,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +53% · 말투는 전망 올림 쪽(숫자 대조 없음)",
+    "line": "매출 +55% · 말투는 전망 올림 쪽(숫자 대조 없음)",
     "why": [
      "전망 올림"
     ]
@@ -12506,7 +12528,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 52.76,
+    "rev_yoy": 55.2,
     "gm": 57.5,
     "op_margin": 44.4,
     "eps": 12.93
