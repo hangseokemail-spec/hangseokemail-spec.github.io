@@ -40,7 +40,7 @@
   "hot": 9,
   "off_axis": 2,
   "street": 0,
-  "preds": 3,
+  "preds": 1,
   "tokens": 237,
   "checks_b": true,
   "numfill_b": true
@@ -57,7 +57,7 @@
   "predict": "ok",
   "contra": "ok",
   "ifthen": "ok",
-  "preds_n": 3,
+  "preds_n": 1,
   "exdiv": 1,
   "peak": 0,
   "card_repeat": 0,
@@ -109,7 +109,7 @@
   ]
  },
  "src": "core/brief/hold/2026-12-24",
- "fp": "a849cb056dbfb5c9",
+ "fp": "f9c1531c5c9b83e3",
  "at": "2026-12-24T07:30+09:00",
  "edition": "2026-12-24",
  "mode": "pre",

@@ -1745,48 +1745,6 @@
  "preds": [
   {
    "kind": "predict",
-   "id": "P-brief-2026-12-24-11",
-   "ed": "2026-12-24",
-   "area": "brief-front",
-   "seat": "축-ai",
-   "claim": "AI 투자의 제약이 서버에서 전기로 옮겨 가 발전 설비 회사의 상대적 강세가 이어지므로, 12/23 종가를 기준으로 1/22까지 GE버노바의 등락률이 델보다 높을 것이다",
-   "axis": "ai",
-   "thread": "power-grid",
-   "horizon": "4w",
-   "confidence": 0.54,
-   "check": {
-    "series": "px:GEV",
-    "op": ">",
-    "value": 0,
-    "by": "2027-01-22",
-    "measure": "rel",
-    "ref": "2026-12-23",
-    "vs": "px:DELL"
-   }
-  },
-  {
-   "kind": "predict",
-   "id": "P-brief-2026-12-24-12",
-   "ed": "2026-12-24",
-   "area": "brief-front",
-   "seat": "축-semi",
-   "claim": "중국 고객이 없고 최저 가격이 공시로 확인된 마이크론의 장기계약이 재협상 요구를 받는 SK하이닉스의 계약보다 이익을 잘 지켜, 12/23 종가를 기준으로 2/5까지 마이크론(MU)의 등락률이 SK하이닉스보다 높을 것이다",
-   "axis": "semi",
-   "thread": "memory-cycle",
-   "horizon": "8w",
-   "confidence": 0.54,
-   "check": {
-    "series": "px:MU",
-    "op": ">",
-    "value": 0,
-    "by": "2027-02-05",
-    "measure": "rel",
-    "ref": "2026-12-23",
-    "vs": "px:000660.KS"
-   }
-  },
-  {
-   "kind": "predict",
    "id": "P-brief-2026-12-24-1",
    "ed": "2026-12-24",
    "area": "brief-front",
