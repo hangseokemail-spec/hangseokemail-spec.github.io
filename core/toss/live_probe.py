@@ -95,10 +95,14 @@ def main():
             now = time.time()
             g = get('http://127.0.0.1:8795/quote?t=' + ','.join(US + [k + '.KS' for k in KR]))['q']
             r['gate'] = summ([now - v[2] for k, v in g.items() if not k.endswith('.KS')])
+            r['gate_kr'] = {k: round(now - v[2]) for k, v in g.items() if k.endswith('.KS')}     # 화면이 받는 국내 값이 몇 초 전 체결인가
             r['gate_sec'] = round(time.time() - now, 2)
         except Exception as e:  # noqa
             g = {}
             r['gate_err'] = f'{type(e).__name__} {e}'[:160]
+        w = jload(os.path.join(live, 'sweep.json')) or {}
+        r['sweep'] = {'file_age': round(time.time() - w['at'], 1) if w.get('at') else None, 'st': w.get('st'),
+                      **{m: summ([time.time() - v[1] for k, v in (w.get('q') or {}).items() if k.endswith(('.KS', '.KQ')) == (m == 'kr')]) for m in ('us', 'kr')}}
         r['one'] = {}
         for s in US:
             w = (q.get('q') or {}).get(s) or (q.get('q') or {}).get(s.replace('-', '.')) or {}
