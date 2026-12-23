@@ -35,7 +35,7 @@ setInterval(()=>{if(speed!==1||SM._s)document.getAnimations().forEach(a=>{if(a.p
 </script>
 <script>
 const L=[['소장 안쪽 벽','2~4일'],['호중구','1~5일'],['위 안쪽 벽','2~9일'],['허파꽈리','8일'],['맛봉오리','10일'],['혈소판','10일'],['뼈를 녹이는 세포','2주'],['파네트 세포','20일'],['피부 겉층','10~30일'],['기관 안쪽 벽','1~2달'],['조혈모세포','2달'],['정자','2달'],['뼈를 만드는 세포','3달'],['적혈구','4달'],['간세포','6달~1년'],['지방세포','8년'],['심장 근육 세포','해마다 0.5~10%'],['뇌의 신경세포','평생'],['눈의 수정체','평생'],['난자','평생']];
-const ST=[[-3],[0,'2~4','일','같은 벽이 다음 주에는 새 세포다'],[13,'4','달','핵이 없어 스스로 고치지 못한다'],[15,'8','년','빠져나간 만큼 새로 들어온다'],[17,'평생','','태어날 무렵의 세포와 끝까지 간다']];
+const ST=[[9],[0,'2~4','일','같은 벽이 다음 주에는 새 세포다'],[13,'4','달','핵이 없어 스스로 고치지 못한다'],[15,'8','년','빠져나간 만큼 새로 들어온다'],[17,'평생','','태어날 무렵의 세포와 끝까지 간다']];
 const rnd=s=>()=>((s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61),(s^s>>>14)>>>0)/4294967296);
 let PIC=[],lastRow=0;
 /* 형광 현미경 사진처럼: 까만 바탕에 빛을 더해(lighter) 그린다 */
@@ -61,17 +61,17 @@ function pic(k){const c=document.createElement('canvas');c.width=900;c.height=72
  const b=document.createElement('canvas');b.width=60;b.height=48;const bq=b.getContext('2d');bq.imageSmoothingQuality='high';bq.drawImage(c,0,0,60,48);const m=document.createElement('canvas');m.width=300;m.height=240;const mq=m.getContext('2d');mq.filter='blur(6px)';mq.drawImage(b,0,0,300,240);return{c,b:m}}
 const tk=()=>{if(SM.mute||!document.body.classList.contains('used')||SM.plain)return;const a=SM.ctx(),t=a.currentTime,o=a.createOscillator(),h=a.createGain();o.type='triangle';o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(420,t+.018);h.gain.setValueAtTime(.09,t);h.gain.exponentialRampToValueAtTime(.0001,t+.03);o.connect(h).connect(SM.out);o.start(t);o.stop(t+.04)};
 const DECK={n:5,page:()=>'#07080D',ink:()=>'#F2F4FA',
- init(){for(let k=1;k<5;k++)PIC[k]=pic(k);set('pos',-9);for(let k=0;k<5;k++){set('num'+k,0);set('im'+k,0);set('fo'+k,0)}set('ti',0)},
- say:n=>['여러분 몸에서 가장 늙은 세포는 어디에 있을까요?','소장 안쪽 벽은 음식에 쓸려 이삼 일이면 떨어져 나갑니다.','적혈구는 넉 달을 돌아다니다가 비장에서 사라져요.','지방세포는 8년. 살이 빠져도 세포 수는 거의 그대로예요.','뇌의 신경세포는 여러분과 나이가 같습니다.'][n],
- go(n){go('pos',ST[n][0],{w:4.6,lag:6.5});go('ti',n?0:1,{w:n?16:6,d:n?0:300});
-  for(let k=1;k<5;k++){const on=k===n;go('num'+k,on?1:0,{w:on?9:24,d:on?1250:0});go('im'+k,on?1:0,{w:on?6:13,d:on?650:0});go('fo'+k,on?1:0,{w:on?4.6:12,lag:on?9:0,d:on?900:0})}},
+ init(){for(let k=1;k<5;k++)PIC[k]=pic(k);set('pos',-6);set('sel',0);for(let k=0;k<5;k++){set('num'+k,0);set('im'+k,0);set('fo'+k,0)}set('ti',0)},
+ say:n=>['여러분 몸에서 가장 늙은 세포는 어디에 있을까요?','소장 안쪽 벽은 음식에 쓸려 이삼 일이면 떨어져 나갑니다.','적혈구는 넉 달을 돌아다니다가 비장과 간에서 사라져요.','지방세포는 8년. 살이 빠져도 세포 수는 거의 그대로예요.','뇌의 신경세포는 여러분과 나이가 같습니다.'][n],
+ go(n){go('pos',ST[n][0],{w:4.6,lag:6.5});go('sel',n?1:0,{w:6,d:n?500:0});go('ti',n?0:1,{w:n?16:6,d:n?0:300});
+  for(let k=1;k<5;k++){const on=k===n;go('num'+k,on?1:0,{w:on?9:24,d:on?1250:0});go('im'+k,on?1:0,{w:on?6:5.5,d:on?480:0});go('fo'+k,on?1:0,{w:on?4.6:14,lag:on?9:0,d:on?850:0})}},
  draw(n){g.fillStyle='#07080D';g.fillRect(0,0,W,H);const p=v('pos'),sp=V.pos.v;
   for(let k=1;k<5;k++){const a=v('im'+k),f=cl(v('fo'+k));if(a<.01)continue;const z=mix(1.10,1,f)+.012*Math.sin(n/4000);g.save();g.translate(400,360);g.scale(z,z);g.globalAlpha=cl(a);g.drawImage(PIC[k].b,-470,-380,940,760);g.globalAlpha=cl(a)*f;g.drawImage(PIC[k].c,-450,-360,900,720);g.restore()}
   g.globalAlpha=1;let h=g.createLinearGradient(430,0,850,0);h.addColorStop(0,'rgba(7,8,13,0)');h.addColorStop(1,'rgba(7,8,13,1)');g.fillStyle=h;g.fillRect(430,0,850,H);
   h=g.createLinearGradient(0,380,0,H);h.addColorStop(0,'rgba(7,8,13,0)');h.addColorStop(1,'rgba(7,8,13,.86)');g.fillStyle=h;g.fillRect(0,380,860,340);
   // 목록 바퀴: 줄마다 각도를 주어 위아래가 뒤로 감긴다
   const r=Math.round(p);if(r!==lastRow){if(Math.abs(sp)>.4)tk();lastRow=r}
-  for(let i=0;i<L.length;i++){const d=i-p,a=d*.205;if(Math.abs(a)>1.45)continue;const y=360+Math.sin(a)*345,c=Math.cos(a),near=cl(1-Math.abs(d)*1.15);
+  for(let i=0;i<L.length;i++){const d=i-p,a=d*.205;if(Math.abs(a)>1.45)continue;const y=360+Math.sin(a)*345,c=Math.cos(a),near=cl(1-Math.abs(d)*1.15)*v('sel');
    g.save();g.translate(800,y);g.scale(.74+.26*c,c);const slow=cl(1-Math.abs(sp)/3.2)*near;g.globalAlpha=cl(Math.pow(c,2.4)*(.42+.58*near));T(L[i][0],0,17,48+8*near,near>.5?800:500,'#F2F4FA');g.restore()}
   // 숫자
   for(let k=1;k<5;k++){const a=v('num'+k);if(a<.01)continue;const s=ST[k],y=(1-a)*(a<1&&V['num'+k].to?26:0);g.globalAlpha=cl(a);T(s[1],54,612+y,k===4?216:250,800,'#fff','left',-.05);const w=g.measureText(s[1]).width;if(s[2])T(s[2],62+w,612+y,92,700,'#fff');T(s[3],62,668+y,31,600,'#D5DAEA')}g.globalAlpha=1;

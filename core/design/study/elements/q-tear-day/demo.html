@@ -106,7 +106,7 @@ const VS=`attribute vec3 p;attribute vec3 n;attribute vec2 t;uniform vec2 r;unif
 void main(){vec3 q=p;q.xy+=sd*vec2(.42,.62)*q.z;float k=1500./(1500.-(1.-sd)*q.z);vec2 s=c+(q.xy-c)*k;gl_Position=vec4(s.x/r.x*2.-1.,1.-s.y/r.y*2.,-q.z/3000.,1.);N=n;T=t;Z=q.z;}`;
 const pg=sh(VS,`precision highp float;varying vec3 N;varying vec2 T;varying float Z;uniform sampler2D m;uniform float a;uniform float sd;
 void main(){vec4 c=texture2D(m,T);if(c.a<.4)discard;if(sd>.5){gl_FragColor=vec4(0,0,0,1);return;}
-vec3 n=normalize(N);bool back=!gl_FrontFacing;if(back)n=-n;vec3 L=normalize(vec3(-.42,-.55,.78));float d=max(dot(n,L),0.);float l=.42+.66*pow(d,.9);
+vec3 n=normalize(N);bool back=!gl_FrontFacing;if(back)n=-n;vec3 L=normalize(vec3(-.42,-.55,.78));float d=max(dot(n,L),0.);float l=.44+.6*pow(d,.9);
 vec3 col=c.rgb;if(back){vec3 g=mix(vec3(.93,.935,.9),c.rgb,.13);col=g;l+=.07;}
 float sp=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),40.);col*=l*vec3(1.03,1.02,.985)+(1.-d)*vec3(-.01,.0,.012);col+=sp*.035;
 gl_FragColor=vec4(min(col,1.),1.)*a;}`);
@@ -134,8 +134,8 @@ function norm(s){const p=s.p,n=s.n;for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){
  const ax=p[r]-p[l],ay=p[r+1]-p[l+1],az=p[r+2]-p[l+2],bx=p[d]-p[u],by=p[d+1]-p[u+1],bz=p[d+2]-p[u+2];let x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx;const m=Math.hypot(x,y,z)||1;n[k*3]=x/m;n[k*3+1]=y/m;n[k*3+2]=z/m}}
 let grab=null,falling=[],cur,nxt;
 function step(s,h,g){const {p,q,v,n,len}=s,free=!s.left;if(g||free||s.fail)s.zz=0;else{let m=0;for(let i=0;i<N*3;i+=5)m=Math.max(m,Math.abs(v[i]));s.zz=m<2?(s.zz||0)+h:0;if(s.zz>.4)return}norm(s);
- for(let i=0;i<N;i++){const a=i*3;const vn=v[a]*n[a]+v[a+1]*n[a+1]+v[a+2]*n[a+2],k=Math.min(1,(free?5.5:7)*h);for(let c=0;c<3;c++)v[a+c]-=n[a+c]*vn*k;
-  const dr=1-(free?.35:3.2)*h;v[a]*=dr;v[a+1]=v[a+1]*dr+(free?2500:900)*h;v[a+2]=v[a+2]*dr-(free?0:240)*h;
+ for(let i=0;i<N;i++){const a=i*3;const vn=v[a]*n[a]+v[a+1]*n[a+1]+v[a+2]*n[a+2],k=Math.min(1,(free?8:7)*h);for(let c=0;c<3;c++)v[a+c]-=n[a+c]*vn*k;
+  const dr=1-(free?.35:3.2)*h;v[a]*=dr;v[a+1]=v[a+1]*dr+(free?2050:900)*h;v[a+2]=v[a+2]*dr-(free?0:240)*h;
   q[a]=p[a];q[a+1]=p[a+1];q[a+2]=p[a+2];p[a]+=v[a]*h;p[a+1]+=v[a+1]*h;p[a+2]+=v[a+2]*h}
  for(let it=0;it<13;it++){for(let e=0;e<E;e++){const a=LA[e],b=LB[e];let x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];const d=Math.sqrt(x*x+y*y+z*z)||1e-4,L=len[e];const f=(d-L)/d*LK[e];x*=f;y*=f;z*=f;p[a]+=x;p[a+1]+=y;p[a+2]+=z;p[b]-=x;p[b+1]-=y;p[b+2]-=z}
   for(let i=0;i<=NX;i++)if(s.pin[i]){p[i*3]=s.r[i*2];p[i*3+1]=s.r[i*2+1];p[i*3+2]=0}
