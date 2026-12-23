@@ -1,0 +1,9 @@
+{
+ "job": "radar-yf",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/runner/kick/radar-yf.txt"
+ ],
+ "at": "2026-12-23T19:16:33+09:00"
+}
