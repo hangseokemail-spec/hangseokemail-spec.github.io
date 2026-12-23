@@ -1,0 +1,76 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>산호초의 밤 교대</title><style>*{margin:0;box-sizing:border-box}html,body{width:1366px;height:1024px;overflow:hidden}canvas{position:absolute;left:0;top:0}.t{position:absolute;left:84px;top:96px;color:#fbf5e8;font-family:"Noto Serif KR",serif}.t h1{font:700 92px/1.14 Pretendard,"Noto Sans KR",sans-serif;letter-spacing:-.045em}.t p{margin-top:26px;font:500 26px/1.5 Pretendard,sans-serif;letter-spacing:-.01em}
+.d{position:absolute;right:64px;bottom:50px;font:600 19px/1.5 Pretendard,sans-serif;color:#fbf5e8;text-align:right}</style><body><canvas id="c" width="1366" height="1024"></canvas><div class="t"><h1>산호초의<br>밤 교대</h1><p>해가 지면 바다의 주인이 바뀐다</p></div>
+<script>
+let _s=7;const seed=n=>{_s=n>>>0};const R=()=>{_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rr=(a,b)=>a+(b-a)*R(),TAU=Math.PI*2,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,lp=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const _h=(x,y)=>{let n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
+const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return lp(lp(_h(i,j),_h(i+1,j),u),lp(_h(i,j+1),_h(i+1,j+1),u),v)};
+const fbm=(x,y,o=4)=>{let s=0,a=.5,t=0;for(let k=0;k<o;k++){s+=a*vn(x,y);t+=a;a*=.5;x=x*2.03+17;y=y*2.03+31}return s/t};
+const W=1366,H=1024;const mk=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})};
+// 손으로 찍은 점을 지나는 매끈한 곡선
+const crv=(p,closed=false,k=.5)=>{const q=new Path2D(),n=p.length,g=i=>closed?p[(i+n)%n]:p[cl(i,0,n-1)];q.moveTo(...p[0]);for(let i=0;i<(closed?n:n-1);i++){const a=g(i-1),b=g(i),c=g(i+1),d=g(i+2),t=k/3*1.0*2;q.bezierCurveTo(b[0]+(c[0]-a[0])*t/2,b[1]+(c[1]-a[1])*t/2,c[0]-(d[0]-b[0])*t/2,c[1]-(d[1]-b[1])*t/2,c[0],c[1])}if(closed)q.closePath();return q};
+const pts=(p,n=12)=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t;o.push([0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(3*b[k]-a[k]-3*c[k]+d[k])*t3)))}}o.push(p[p.length-1]);return o};
+// 굵기가 변하는 붓 선. w(t)는 굵기
+const brush=(c,p,w,col,rough=0)=>{const q=p.length>2?pts(p,10):pts([p[0],[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],p[1]],8),L=[],M=[],n=q.length;for(let i=0;i<n;i++){const a=q[Math.max(0,i-1)],b=q[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,h=(typeof w=='function'?w(i/(n-1)):w)/2*(1+(R()-.5)*rough);L.push([q[i][0]-dy/l*h,q[i][1]+dx/l*h]);M.push([q[i][0]+dy/l*h,q[i][1]-dx/l*h])}c.fillStyle=col;c.beginPath();c.moveTo(...L[0]);L.forEach(v=>c.lineTo(...v));M.reverse().forEach(v=>c.lineTo(...v));c.closePath();c.fill()};
+const px=(c,f)=>{const d=c.getImageData(0,0,c.canvas.width,c.canvas.height),a=d.data,w=c.canvas.width;for(let i=0;i<a.length;i+=4)f(a,i,(i>>2)%w,((i>>2)/w)|0);c.putImageData(d,0,0)};
+const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+seed(11);const C=document.getElementById('c').getContext('2d');
+const noise=new Float32Array(W*H);for(let i=0;i<noise.length;i++)noise[i]=R();
+// 뿌리기: 오려 낸 틀(shape)에 농도(alpha)를 담아 알갱이로 바꾼다
+const spray=(draw,col,{soft=.35,k=1}={})=>{const L=mk();draw(L);const [r,g,b]=hx(col);px(L,(a,i,x,y)=>{const v=a[i+3]/255;if(!v)return;const n=noise[(i>>2)];a[i]=r;a[i+1]=g;a[i+2]=b;a[i+3]=255*k*(v*soft+(1-soft)*sm(-.18,.18,v-n))});C.drawImage(L.canvas,0,0)};
+C.fillStyle='#f6efe2';C.fillRect(0,0,W,H);
+// 밤의 농도: 왼쪽 아래에서 올라온다
+const dk=(x,y)=>{const e=(x*.93-(y-512)*.42)/W;return e+(fbm(x/260,y/260,3)-.5)*.20};
+const dust=(col,a,b,soft)=>{const [r,g,bb]=hx(col),L=mk();px(L,(q,i,x,y)=>{const v=1-sm(a,b,dk(x,y));if(v<=0)return;const n=noise[i>>2];q[i]=r;q[i+1]=g;q[i+2]=bb;q[i+3]=255*(v*soft+(1-soft)*sm(-.14,.14,v-n))});C.drawImage(L.canvas,0,0)};
+const lg=(c,x0,y0,x1,y1,s)=>{const g=c.createLinearGradient(x0,y0,x1,y1);s.forEach(([t,a])=>g.addColorStop(t,`rgba(0,0,0,${a})`));return g};
+const at=(c,x,y,s,r,f=1)=>{c.setTransform(s*Math.cos(r)*f,s*Math.sin(r)*f,-s*Math.sin(r),s*Math.cos(r),x,y)};
+// 비늘돔: 머리는 왼쪽(-.5), 길이 1
+const body=[[-.5,.02],[-.47,-.07],[-.38,-.15],[-.22,-.205],[-.02,-.215],[.16,-.16],[.3,-.075],[.37,-.045],[.37,.055],[.28,.09],[.12,.165],[-.06,.2],[-.24,.185],[-.38,.125],[-.465,.07]];
+const tail=[[.35,-.04],[.42,-.1],[.5,-.17],[.565,-.215],[.535,-.1],[.52,0],[.54,.11],[.575,.21],[.5,.175],[.42,.105],[.35,.05]];
+const dors=[[-.24,-.2],[-.16,-.275],[-.02,-.3],[.12,-.265],[.24,-.18],[.3,-.09],[.1,-.13],[-.1,-.17]];
+const anal=[[.0,.185],[.08,.255],[.18,.24],[.28,.15],[.31,.075],[.14,.11]];
+const pec=[[-.17,.03],[-.05,-.02],[.09,.03],[.11,.09],[.0,.1],[-.12,.085]];
+const day=(x,y,s,r,f,col,o=1)=>{
+ spray(c=>{at(c,x,y,s,r,f);c.fillStyle=lg(c,0,-.24,0,.24,[[0,.95*o],[.45,.62*o],[1,.16*o]]);c.fill(crv(body,true));
+  c.globalCompositeOperation='destination-out';c.lineCap='round';c.lineWidth=.011;c.stroke(crv([[-.27,-.15],[-.215,-.05],[-.22,.06],[-.275,.14]]));
+  c.beginPath();c.arc(-.36,-.045,.026,0,TAU);c.fill();c.lineWidth=.009;c.stroke(crv([[-.49,.035],[-.44,.045],[-.4,.035]]));
+  c.lineWidth=.0065;for(let i=0;i<9;i++)for(let j=-3;j<4;j++){const X=-.13+i*.05,Y=j*.048+(i%2)*.024;if(Math.abs(Y)<.16-Math.max(0,X)*.34){c.globalAlpha=.75;c.beginPath();c.arc(X,Y,.03,-1.05,1.05);c.stroke()}}c.globalAlpha=1},col);
+ spray(c=>{at(c,x,y,s,r,f);c.fillStyle=lg(c,.34,0,.58,0,[[0,.35*o],[.5,.75*o],[1,.9*o]]);c.fill(crv(tail,true));c.globalCompositeOperation='destination-out';c.lineWidth=.006;for(let i=-3;i<4;i++)c.stroke(crv([[.41,i*.018],[.47,i*.032],[.55,i*.056]]))},col);
+ spray(c=>{at(c,x,y,s,r,f);c.fillStyle=lg(c,0,-.3,0,-.14,[[0,.9*o],[1,.2*o]]);c.fill(crv(dors,true));c.fillStyle=lg(c,0,.26,0,.1,[[0,.75*o],[1,.1*o]]);c.fill(crv(anal,true))},col);
+ spray(c=>{at(c,x,y,s,r,f);c.fillStyle=lg(c,-.17,0,.12,0,[[0,.95*o],[1,.25*o]]);c.fill(crv(pec,true))},'#c8421f');
+ C.save();at(C,x,y,s,r,f);C.fillStyle='#2a1d14';C.beginPath();C.arc(-.357,-.045,.0125,0,TAU);C.fill();C.restore()};
+// 얼게돔: 눈이 큰 밤의 물고기
+const nb=[[-.5,.03],[-.44,-.09],[-.3,-.175],[-.08,-.19],[.14,-.12],[.3,-.045],[.39,-.03],[.39,.035],[.28,.06],[.1,.135],[-.12,.17],[-.32,.15],[-.45,.1]];
+const nt=[[.37,-.025],[.46,-.12],[.57,-.19],[.5,-.06],[.475,0],[.505,.07],[.575,.19],[.46,.12],[.37,.03]];
+const nd=[[-.26,-.17],[-.2,-.29],[-.15,-.2],[-.1,-.31],[-.05,-.205],[.01,-.29],[.05,-.17],[.12,-.24],[.16,-.12],[.02,-.13]];
+const night=(x,y,s,r,f,col='#f8f1e4',o=1)=>{
+ spray(c=>{at(c,x,y,s,r,f);c.fillStyle=lg(c,-.5,-.1,.4,.1,[[0,.98*o],[.45,.6*o],[1,.4*o]]);c.fill(crv(nb,true));c.globalCompositeOperation='destination-out';
+  c.lineWidth=.017;for(let j=-3;j<4;j++)c.stroke(crv([[-.16,j*.042],[.05,j*.036+.0],[.34,j*.011]]));
+  c.beginPath();c.arc(-.335,-.035,.082,0,TAU);c.fill();c.lineWidth=.012;c.stroke(crv([[-.24,-.16],[-.19,-.05],[-.2,.06],[-.25,.14]]));c.lineWidth=.01;c.stroke(crv([[-.5,.045],[-.43,.075],[-.39,.07]]));
+  c.globalCompositeOperation='source-over';c.fillStyle=lg(c,.37,0,.58,0,[[0,.4*o],[1,.95*o]]);c.fill(crv(nt,true));c.fillStyle=lg(c,0,-.3,0,-.15,[[0,.95*o],[1,.2*o]]);c.fill(crv(nd,true,.2));},col,{soft:.3});
+ C.save();at(C,x,y,s,r,f);C.fillStyle='#f0b429';C.beginPath();C.arc(-.335,-.035,.06,0,TAU);C.fill();C.fillStyle='#0c211b';C.beginPath();C.arc(-.342,-.035,.04,0,TAU);C.fill();C.fillStyle='#fff';C.beginPath();C.arc(-.357,-.053,.011,0,TAU);C.fill();C.restore()};
+// 산호: 가지, 부채, 넓은 잎
+const branch=(c,x,y,a,l,w,d)=>{if(d<0||l<8)return;const b=a+rr(-.22,.22),X=x+Math.cos(b)*l,Y=y+Math.sin(b)*l;brush(c,[[x,y],[(x+X)/2+rr(-4,4),(y+Y)/2+rr(-4,4)],[X,Y]],t=>w*(1-.22*t),'#000');c.beginPath();c.arc(X,Y,w*.39+(d==0?w*.18:0),0,TAU);c.fill();const n=d>2?2:R()<.6?2:3;for(let i=0;i<n;i++)branch(c,X,Y,b+(i-(n-1)/2)*rr(.6,.95),l*rr(.7,.86),w*.76,d-1)};
+const cor=(x,y,l,w,d,col,o,a=-1.57)=>spray(c=>{branch(c,x,y,a,l,w,d);c.globalCompositeOperation='source-in';c.fillStyle=lg(c,0,y-l*3.6,0,y,[[0,o],[1,o*.35]]);c.fillRect(0,0,W,H)},col);
+const blob=(p,col,g,cut)=>spray(c=>{c.fillStyle=lg(c,...g);c.fill(crv(p,true));if(cut){c.globalCompositeOperation='destination-out';cut(c)}},col);
+// 1 빛이 드는 쪽의 옅은 노랑
+{const L=mk(),[r,g,b]=hx('#f3c04a');px(L,(q,i,x,y)=>{const v=.62*sm(620,0,Math.hypot((x-1290)*.8,(y+40)));if(v<=0)return;q[i]=r;q[i+1]=g;q[i+2]=b;q[i+3]=255*(v*.5+.5*sm(-.15,.15,v-noise[i>>2]))});C.drawImage(L.canvas,0,0)}
+// 2 뒤쪽 산호와 낮의 물고기. 겹친 곳은 아래가 비쳐 보인다
+const tube=(p,col,g,o)=>blob(p,col,g,o);
+blob([[700,1050],[690,900],[650,800],[700,712],[800,690],[850,742],[930,700],[1040,716],[1072,800],[1030,900],[1040,1050]],'#efc37c',[0,690,0,1030,[[0,.85],[.5,.45],[1,.15]]],c=>{c.lineWidth=5;for(let i=0;i<9;i++)c.stroke(crv([[740+i*34,1040],[738+i*34,930],[690+i*44,820],[676+i*46,760]]))});
+day(1000,610,520,-.17,-1,'#eda12f',.92);
+day(1088,292,610,-.13,-1,'#e0592f');
+[[600,150,92],[704,104,110],[664,206,80],[548,226,66],[770,164,74]].forEach(([x,y,l],i)=>day(x,y,l,-.12,-1,i%2?'#e0592f':'#eda12f',.95));
+blob([[1120,1050],[1150,930],[1105,850],[1140,770],[1230,740],[1300,772],[1400,730],[1420,1050]],'#e0592f',[0,740,0,1040,[[0,.75],[1,.2]]],c=>{c.lineWidth=5;for(let i=0;i<7;i++)c.stroke(crv([[1180+i*34,1040],[1176+i*36,930],[1140+i*44,810]]))});
+dust('#5f9a6a',.24,.74,.5);dust('#1d5a45',.14,.60,.42);dust('#0b2b24',-.02,.48,.5);
+// 3 앞쪽 산호와 밤의 물고기
+blob([[330,1050],[350,930],[300,850],[340,762],[440,742],[500,790],[580,752],[676,790],[690,880],[650,960],[668,1050]],'#5f9a6a',[0,740,0,1030,[[0,.62],[1,.08]]],c=>{c.lineWidth=5;for(let i=0;i<9;i++)c.stroke(crv([[380+i*32,1040],[380+i*32,940],[335+i*42,850],[322+i*44,800]]))});
+cor(860,1060,74,24,6,'#1d5a45',.92,-1.7);
+night(395,640,470,-.07,-1);
+night(640,846,235,-.12,-1,'#f8f1e4',.92);
+blob([[-40,1060],[-30,900],[30,800],[120,770],[210,812],[232,900],[200,980],[215,1060]],'#f8f1e4',[0,770,0,1030,[[0,.55],[1,.1]]],c=>{c.lineWidth=6;for(let i=0;i<7;i++)c.stroke(crv([[10+i*28,1040],[10+i*28,940],[-10+i*36,830]]))});
+cor(300,1070,74,20,6,'#f3c04a',.95,-1.62);
+// 4 굵은 알갱이는 조금만, 제 자리 색으로
+for(let i=0;i<520;i++){const x=R()*W,y=R()*H,e=dk(x,y);if(e<.34&&R()<.55)continue;C.fillStyle=e<.34?'rgba(248,241,228,.6)':e<.72?(R()<.5?'rgba(248,241,228,.7)':'rgba(29,90,69,.55)'):'rgba(224,89,47,.38)';C.beginPath();C.arc(x,y,Math.pow(R(),4)*1.9+.4,0,TAU);C.fill()}
+
+</script></body></html>

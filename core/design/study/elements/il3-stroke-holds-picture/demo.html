@@ -1,0 +1,79 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>그네 타는 날</title>
+<style>html,body{margin:0}#s{position:relative;width:1366px;height:1024px;overflow:hidden;background:#f3e3b8;font-family:Pretendard,sans-serif;color:#1d1a17}canvas{position:absolute;inset:0}
+.t{position:absolute;font:600 21px/1.55 Pretendard;letter-spacing:-.015em}.t b{display:block;font:800 40px/1.2 Pretendard;letter-spacing:-.035em;margin-bottom:8px}</style>
+<div id="s"><canvas id="c" width="1366" height="1024"></canvas>
+<div class="t" style="left:66px;top:640px;width:330px"><b>단오 마당</b>운동장 느티나무 아래<br>오전 열 시부터. 줄은 넷,<br> 한 사람에 스무 번</div></div>
+<script>// 공통 손 그림 도구: 씨앗 난수, 부드러운 곡선, 붓처럼 굵기가 바뀌는 획
+let _s=7;const R=()=>{_s|=0;_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=n=>{_s=n},rr=(a,b)=>a+(b-a)*R(),L=(a,b,t)=>a+(b-a)*t;
+const f1=n=>n.toFixed(1);
+// 점들을 지나는 캣멀롬 곡선을 잘게 나눈 점으로
+function sp(p,closed,n=14){const o=[],m=p.length,g=i=>closed?p[(i+m)%m]:p[Math.max(0,Math.min(m-1,i))];for(let i=0;i<(closed?m:m-1);i++){const[a,b,c,d]=[g(i-1),g(i),g(i+1),g(i+2)];for(let k=0;k<n;k++){const t=k/n,q=t*t,r=q*t;o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*q+(3*b[j]-a[j]-3*c[j]+d[j])*r)))}}if(!closed)o.push(p[m-1]);return o}
+const D=(p,z)=>'M'+p.map(q=>f1(q[0])+' '+f1(q[1])).join('L')+(z?'Z':'');
+// 굵기 함수 w(0..1)를 따라 살이 붙는 획
+function ta(p,w){const a=[],b=[],n=p.length;for(let i=0;i<n;i++){const u=p[Math.max(0,i-1)],v=p[Math.min(n-1,i+1)];let x=v[0]-u[0],y=v[1]-u[1],l=Math.hypot(x,y)||1,h=w(i/(n-1))/2;a.push([p[i][0]-y/l*h,p[i][1]+x/l*h]);b.unshift([p[i][0]+y/l*h,p[i][1]-x/l*h])}return D(a.concat(b),1)}
+const P=(d,at='')=>`<path d="${d}" ${at}/>`;
+const cut=(p,a,b)=>p.slice(Math.floor(a*(p.length-1)),Math.ceil(b*(p.length-1))+1);
+// 길이가 같도록 다시 나눈 점
+function re(p,n){const s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const o=[];let j=0;for(let i=0;i<=n;i++){const t=s.at(-1)*i/n;while(j<s.length-2&&s[j+1]<t)j++;const k=(t-s[j])/((s[j+1]-s[j])||1);o.push([L(p[j][0],p[j+1][0],k),L(p[j][1],p[j+1][1],k)])}return o}
+
+const c=document.getElementById('c'),g=c.getContext('2d');seed(5);
+const INK='#1d1a17';
+// 붓: 먹이 꽉 찬 몸을 먼저 찍고, 끝으로 갈수록 털 자국을 긁어낸다
+function brush(p,w,o={}){const l=document.createElement('canvas');l.width=1366;l.height=1024;const h=l.getContext('2d');
+ const q=re(p,260),W=o.w||(t=>1),n1=[],n2=[];let a1=0,a2=0;for(let i=0;i<=260;i++){a1=a1*.82+rr(-1,1)*.9;a2=a2*.82+rr(-1,1)*.9;n1.push(a1);n2.push(a2)}
+ const nm=i=>{const a=q[Math.max(0,i-2)],b=q[Math.min(260,i+2)];const x=b[0]-a[0],y=b[1]-a[1],m=Math.hypot(x,y)||1;return[-y/m,x/m]};
+ const press=t=>W(t)*(1+.13*Math.exp(-t*14)-.05*Math.sin(t*5))*Math.min(1,.72+t*9);
+ const L1=[],R1=[];for(let i=0;i<=260;i++){const t=i/260,v=nm(i),r=w/2*press(t),k=Math.min(1,w*W(t)/30);L1.push([q[i][0]+v[0]*(r+n1[i]*k),q[i][1]+v[1]*(r+n1[i]*k)]);R1.unshift([q[i][0]-v[0]*(r+n2[i]*k),q[i][1]-v[1]*(r+n2[i]*k)])}
+ h.fillStyle=o.c||INK;h.lineJoin='round';h.beginPath();[...L1,...R1].forEach((z,i)=>i?h.lineTo(...z):h.moveTo(...z));h.closePath();h.fill();h.strokeStyle=h.fillStyle;h.lineWidth=3;h.stroke();
+ h.globalCompositeOperation='destination-out';h.lineCap='round';
+ const N=Math.round((o.dry??.5)*w*2.2);for(let j=0;j<N;j++){const u=rr(-1.04,1.04),st=1-Math.pow(R(),.75)*(o.len??.5);let i=Math.max(3,st*260|0);const end=o.w?Math.min(118,i+rr(14,60)|0):R()<.55?260:Math.min(260,i+rr(14,60)|0);if(o.w&&i>112)continue;h.lineWidth=rr(.7,2.6);h.globalAlpha=rr(.5,1);h.beginPath();
+  for(let k=i;k<=end;k+=2){const v=nm(k),r=w/2*press(k/260)*u+Math.sin(k*.05+j)*.8;h[k==i?'moveTo':'lineTo'](q[k][0]+v[0]*r,q[k][1]+v[1]*r)}h.stroke()}
+ if(!o.w)for(let u=-1.05;u<=1.05;u+=2/w){const i=260*(1-Math.pow(R(),1.6)*.13-.012)|0;h.globalAlpha=1;h.lineWidth=2.6;h.beginPath();for(let k=i;k<=262;k++){const z=Math.min(k,260),v=nm(z),r=(w/2+3)*u*press(z/260),e=k>260?5:0;h[k==i?'moveTo':'lineTo'](q[z][0]+v[0]*r+v[1]*e,q[z][1]+v[1]*r-v[0]*e)}h.stroke()}
+ h.globalAlpha=1;g.drawImage(l,0,0)}
+const poly=(p,f)=>{g.fillStyle=f;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fill()};
+// 땅: 비탈진 풀밭
+const gy=x=>968-Math.sin((x+80)/1366*2.6)*34+Math.sin(x*.013)*5;
+let e=[[-10,1034]];for(let x=-10;x<=1376;x+=8)e.push([x,gy(x)+rr(-3,3)]);e.push([1376,1034]);poly(e,'#5f8f3e');
+for(let i=0;i<1500;i++){const x=rr(0,1366),y=gy(x)+Math.pow(R(),.8)*150-4,h=rr(8,26),s=rr(-7,9);g.strokeStyle=['#4b7a30','#78a64c','#3d6829','#8db95a'][R()*4|0];g.lineWidth=rr(1.4,3.4);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+s*.2,y-h*.6,x+s,y-h);g.stroke()}
+// 글자 '그네'
+const G=[118,60];
+brush(sp([[96,152],[210,136],[330,132],[384,140],[396,166],[384,250],[346,352]]),56,{dry:.8,len:.42});
+brush(sp([[60,452],[210,436],[380,428],[520,436]]),50,{dry:1,len:.6});
+brush(sp([[668,136],[662,240],[668,330],[688,352],[752,342],[838,312]]),54,{dry:.8,len:.4});
+brush(sp([[806,236],[870,226],[950,224]]),44,{dry:.6,len:.5});
+// ㅔ의 두 세로획이 그넷줄이 된다: 굵기 1에서 1/9로
+const A=[566,790],B=[690,832];
+const rope=(x,k,e)=>[...sp([[x,92],[x+5,200],[x+3,300],[x-8,384],[L(x,e[0],.14),L(430,e[1],.12)],[L(x,e[0],.3),L(430,e[1],.29)]]),e];
+const w=t=>{const k=Math.max(0,Math.min(1,(t-.24)/.24));return L(1,.135,k*k*(3-2*k))};
+brush(rope(966,0,A),54,{dry:.25,len:.8,w});brush(rope(1118,0,B),54,{dry:.25,len:.8,w});
+// 그네 타는 사람: 뒷모습, 치마와 댕기가 바람에 뒤로 흐른다
+const M=[(A[0]+B[0])/2,(A[1]+B[1])/2],th=Math.atan2(B[1]-A[1],B[0]-A[0]);
+const rd=[966-A[0],430-A[1]],rl=Math.hypot(...rd),AB=Math.hypot(B[0]-A[0],B[1]-A[1]);g.save();g.transform((B[0]-A[0])/AB,(B[1]-A[1])/AB,-rd[0]/rl,-rd[1]/rl,...M);
+poly(sp([[-80,-5],[-40,-6],[40,-6],[80,-5],[82,4],[40,7],[-40,7],[-82,5]],1),INK);
+// 버선발
+poly(sp([[-26,-4],[-24,-30],[-10,-30],[-8,-5]],1),'#fbf3df');poly(sp([[8,-4],[10,-30],[24,-30],[27,-5]],1),'#fbf3df');
+// 치마
+const sk=sp([[-17,-132],[-34,-104],[-50,-62],[-62,-22],[-40,-16],[-18,-24],[4,-14],[30,-22],[62,-20],[104,-40],[128,-66],[96,-70],[62,-86],[32,-112],[17,-132]],1);
+poly(sk,'#d8432b');
+g.save();g.beginPath();sk.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.clip();
+for(const[x,y,k,d]of[[-44,-18,-10,5],[-20,-20,-5,6],[4,-14,0,6],[34,-20,5,7],[70,-28,9,8],[106,-48,12,8]]){g.fillStyle='#a82b1c';g.fill(new Path2D(ta(sp([[k,-130],[L(k,x,.45),-88],[x,y+4]]),t=>d*t+.6)))}
+g.fillStyle='#ec6a49';for(const[x,y,k]of[[-32,-20,-8],[18,-18,3],[52,-24,7]])g.fill(new Path2D(ta(sp([[k,-120],[L(k,x,.5),-80],[x,y]]),t=>7*t*t+.4)));g.restore();
+// 저고리: 두 팔이 줄을 잡는다
+poly(sp([[-20,-130],[-24,-158],[-22,-174],[-8,-182],[8,-182],[22,-174],[24,-158],[20,-130],[0,-126]],1),'#fbf3df');
+const arm=(sx)=>g.fill(new Path2D(ta(sp([[sx*16,-172],[sx*36,-168],[sx*52,-186],[sx*63,-206]]),t=>17-6*t)));g.fillStyle='#fbf3df';arm(-1);arm(1);
+g.fillStyle='#d8432b';for(const k of[-1,1]){g.fill(new Path2D(ta([[k*56,-196],[k*61,-206]],t=>12)))}
+g.fillStyle='#e9b98d';for(const k of[-1,1]){g.beginPath();g.arc(k*65,-212,6.5,0,7);g.fill()}
+g.fillStyle='#e9b98d';g.fillRect(-6,-192,12,12);
+// 댕기
+g.fillStyle=INK;g.fill(new Path2D(ta(sp([[4,-196],[18,-176],[40,-158],[70,-150]]),t=>12-5*t)));
+g.fillStyle='#d8432b';g.fill(new Path2D(ta(sp([[66,-151],[92,-150],[114,-162],[138,-158]]),t=>6+9*t)));
+g.restore();
+// 머리는 기울이기만 하고 눕히지 않는다
+g.save();g.translate(M[0]+206*rd[0]/rl,M[1]+206*rd[1]/rl);g.rotate(.5);poly(sp([[-18,4],[-20,-12],[-10,-25],[6,-26],[19,-14],[19,4],[10,17],[-9,17]],1),INK);
+g.strokeStyle='#f3e3b8';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-24);g.quadraticCurveTo(3,-6,1,14);g.stroke();g.restore();
+g.save();g.globalAlpha=.42;g.fillStyle='#24451b';for(let i=0;i<70;i++){const x=640+(R()+R()-1)*150,y=962+rr(-9,12);g.fill(new Path2D(ta([[x-16,y],[x,y-2],[x+20,y+1]],t=>6*Math.sin(Math.PI*t)+.5)))}g.restore();
+// 풀 앞자락
+for(let i=0;i<420;i++){const x=rr(0,1366),y=1030,h=rr(20,74);g.fillStyle=['#3d6829','#4b7a30','#2f5421'][R()*3|0];g.fill(new Path2D(ta(sp([[x,y],[x+rr(-3,5),y-h*.6],[x+rr(-10,22),y-h]]),t=>6*(1-t)+.6)))}
+document.title;
+</script></html>

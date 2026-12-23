@@ -1,0 +1,87 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>갯벌은 하루에 두 번 숨을 쉰다</title>
+<style>*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:#fbf9f2;position:relative;color:#24221f;font-family:Pretendard,"Noto Sans KR",sans-serif}
+canvas{position:absolute;inset:0}h1{position:absolute;left:84px;top:694px;font-weight:800;font-size:80px;line-height:1.14;letter-spacing:-.055em}
+.x{position:absolute;right:84px;top:760px;width:430px;font-size:19px;line-height:1.72;color:#3b3833;letter-spacing:-.015em;word-break:keep-all;text-wrap:balance}
+.k{position:absolute;left:88px;top:904px;font:600 17px/1.5 Pretendard,"Noto Sans KR",sans-serif;color:#6a2b34}.f{position:absolute;right:84px;top:958px;font:500 15px Pretendard,"Noto Sans KR",sans-serif;color:#6d6a62}</style>
+<canvas id="c" width="1366" height="1024"></canvas>
+<h1>갯벌은 하루에<br>두 번 숨을 쉰다</h1><p class="k">가을 특집, 바다와 땅 사이</p>
+<p class="x">물이 빠지면 갯골이 드러난다. 깊이 두 뼘의 진흙 속에서 게와 갯지렁이가 굴을 파고, 그 굴로 공기가 들어간다. 칠면초가 붉어지는 시월, 우리는 물때표를 들고 갯벌로 걸어 들어갔다.</p><p class="f">12</p>
+<script>const W=1366,H=1024;let _s=7;const R=()=>{_s|=0;_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=n=>{_s=n},rr=(a,b)=>a+(b-a)*R(),cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const P=new Uint8Array(65536);(()=>{seed(11);for(let i=0;i<65536;i++)P[i]=R()*256})();
+const vn=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y,a=u*u*(3-2*u),b=v*v*(3-2*v),h=(i,j)=>P[((i&255)+(j&255)*256)]/255;return mix(mix(h(X,Y),h(X+1,Y),a),mix(h(X,Y+1),h(X+1,Y+1),a),b)};
+const fb=(x,y,o=4)=>{let s=0,a=.5,n=0;for(let i=0;i<o;i++){s+=a*vn(x,y);n+=a;a*=.5;x=x*2.03+17;y=y*2.03+31}return s/n};
+const ok=(L,C,h)=>{h*=Math.PI/180;const a=C*Math.cos(h),b=C*Math.sin(h),l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3,g=v=>{v=cl(v);return 255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)};
+return[g(4.0767416621*l-3.3077115913*m+.2309699292*s),g(-1.2684380046*l+2.6097574011*m-.3413193965*s),g(-.0041960863*l-.7034186147*m+1.707614701*s)]};
+const css=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,okc=(L,C,h,a=1)=>css(ok(L,C,h),a);
+const cv=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.lineCap='round';x.lineJoin='round';return x};
+// 점들을 매끈한 곡선으로
+const curve=(x,p,close)=>{x.moveTo(p[0][0],p[0][1]);for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];x.bezierCurveTo(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1])}};
+const yAt=(p,x)=>{for(let i=0;i<p.length-1;i++)if(x<=p[i+1][0]){const t=cl((x-p[i][0])/(p[i+1][0]-p[i][0]));return mix(p[i][1],p[i+1][1],t*t*(3-2*t))}return p[p.length-1][1]};
+// 붓 한 번: 털 여러 가닥이 조금씩 다른 색으로 지나간다
+function stroke(x,px,py,ang,len,w,c,a=.9,o={}){const n=Math.max(2,Math.min(o.n||9,w/1.3|0)),cs=Math.cos(ang),sn=Math.sin(ang),bend=o.bend||0,v=o.v??14;
+ for(let i=0;i<n;i++){const u=(i+.5)/n-.5,off=u*w,d=rr(-v,v),e=rr(.0,.22),f=rr(.0,.3),s0=-len/2+len*e*Math.abs(u)*2,s1=len/2-len*f*(.4+Math.abs(u));
+ x.strokeStyle=css([c[0]+d,c[1]+d,c[2]+d*.9],a*rr(.65,1));x.lineWidth=w/n*rr(1.1,1.9);x.beginPath();x.moveTo(px+cs*s0-sn*off,py+sn*s0+cs*off);x.quadraticCurveTo(px-sn*(off+bend*len),py+cs*(off+bend*len),px+cs*s1-sn*off,py+sn*s1+cs*off);x.stroke()}}
+// 밑그림(src)의 색을 집어 붓으로 다시 칠한다. size, ang, keep은 자리마다 다르게 정한다
+function repaint(x,src,o){const d=src.getImageData(0,0,W,H).data;const st=o.step,pts=[];for(let j=-st;j<H+st;j+=st)for(let i=-st;i<W+st;i+=st)pts.push([i+rr(-st,st)*.8,j+rr(-st,st)*.8]);
+ for(let i=pts.length-1;i>0;i--){const k=R()*(i+1)|0;[pts[i],pts[k]]=[pts[k],pts[i]]}
+ for(const[p,q]of pts){if(o.keep&&!o.keep(p,q))continue;const k=(cl(q|0,0,H-1)*W+cl(p|0,0,W-1))*4;if(d[k+3]<40)continue;const j=o.jit??10,t=rr(-j,j),z=rr(-j,j)*.6;const w=o.size(p,q)*rr(.6,1.25);
+ stroke(x,p,q,o.ang(p,q)+rr(-1,1)*(o.wob??.25),w*(o.asp||3.4)*rr(.7,1.3),w,[d[k]+t+z,d[k+1]+t,d[k+2]+t-z],o.a||.85,{n:o.n||8,bend:rr(-.12,.12),v:o.v??9})}}
+// 물감 두께: 왼쪽 위 빛으로 붓 자국의 높낮이를 세운다. 종이 결과 낟알도 함께
+function relief(x,k=.55,grain=5,paper=4,m){const im=x.getImageData(0,0,W,H),d=im.data,L=new Float32Array(W*H);for(let i=0;i<W*H;i++)L[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+ for(let y=1;y<H-1;y++)for(let q=1;q<W-1;q++){const i=y*W+q,e=cl((L[i]-L[i+W+1])*.5+(L[i-W-1]*-.5+L[i]*.5),-26,26)*k,g=(R()-.5)*2*grain+(vn(q*.42,y*.42)+vn(q*.9+50,y*.9)-1)*paper*2,s=m?m(q,y):1;for(let c=0;c<3;c++)d[i*4+c]=d[i*4+c]+(e+g)*s}x.putImageData(im,0,0)}
+
+const g=cv();const HZ=232;
+const fillC=(p,q,c)=>{g.fillStyle=c;g.beginPath();curve(g,p);const r=[...q].reverse();g.lineTo(...r[0]);for(let i=0;i<1;i++){}curveCont(r);g.closePath();g.fill()};
+const curveCont=p=>{for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];g.bezierCurveTo(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1])}};
+// 하늘: 흐린 가을 오후, 오른쪽 위가 밝다
+for(let y=0;y<HZ+30;y+=2)for(let x=0;x<W;x+=6){const n=fb(x*.0032+20,y*.014,5),t=y/HZ,s=Math.exp(-(((x-1010)/420)**2+((y-150)/150)**2));const l=.70+.13*t+.12*s+.13*(n-.5)*2*(1-t*.5);g.fillStyle=okc(l,mix(.03,.045,s),mix(232,84,cl(s*1.1+.25*t)));g.fillRect(x,y,6,2)}
+const land=(p,c)=>{g.fillStyle=c;g.beginPath();curve(g,p);g.lineTo(W+40,H);g.lineTo(-40,H);g.fill()};
+land([[-20,214],[90,196],[210,204],[330,176],[450,190],[590,206],[760,216],[900,222],[1100,214],[1230,190],[1390,178]],okc(.63,.035,238));
+land([[-20,224],[160,214],[300,206],[430,214],[560,224],[800,229],[1060,227],[1180,214],[1390,206]],okc(.53,.035,215));
+land([[-20,HZ],[500,HZ-1],[1390,HZ+1]],okc(.50,.075,24));
+// 칠면초 밭: 붉은 바탕에 자주, 주황, 황토가 섞인다
+{const m=g.getImageData(0,0,W,H),d=m.data;for(let y=HZ;y<760;y++){const t=(y-HZ)/520;for(let x=0;x<W;x++){const n=fb(x*.006/(.2+t),y*.02/(.2+t)+5,4),b=fb(x*.0028+40,y*.011,3);const c=ok(mix(.58,.36,t)+.13*(n-.5)*2+.05*Math.exp(-(((x-1000)/380)**2)),mix(.08,.112,b),mix(14,46,cl((b-.3)*2.2))),i=(y*W+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]}}g.putImageData(m,0,0)}
+// 갯골: 뱀처럼 굽는다. 가운데 줄과 너비를 손으로 정함
+const S=[[1012,236,2],[930,241,4],[860,247,6],[905,256,9],[1010,264,12],[1098,276,16],[1060,294,22],[900,308,28],[720,322,33],[640,344,40],[742,372,50],[930,396,60],[1030,434,74],[944,484,92],[760,532,112],[640,592,140],[700,660,180],[800,760,230]];
+const spine=[];for(let i=0;i<S.length-1;i++){const a=S[Math.max(0,i-1)],b=S[i],c=S[i+1],d=S[Math.min(S.length-1,i+2)];for(let k=0;k<26;k++){const t=k/26,f=j=>.5*((2*b[j])+(-a[j]+c[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(-a[j]+3*b[j]-3*c[j]+d[j])*t*t*t);spine.push([f(0),f(1),f(2)])}}
+const ribbon=(k,dy,c)=>{g.fillStyle=c;for(const[x,y,w]of spine){g.beginPath();g.ellipse(x,y+dy*w,w*k,Math.max(1,w*k*.27),0,0,7);g.fill()}};
+ribbon(1.22,.02,okc(.40,.045,30));ribbon(1.12,.05,okc(.50,.03,62));ribbon(1.0,.075,okc(.36,.025,40));ribbon(.84,.10,okc(.62,.022,75));
+{const inside=cv();for(const[x,y,w]of spine){inside.fillStyle='#fff';inside.beginPath();inside.ellipse(x,y+.12*w,w*.70,Math.max(1,w*.19),0,0,7);inside.fill()}
+const a=inside.getImageData(0,0,W,H).data,m=g.getImageData(0,0,W,H),d=m.data;for(let y=HZ;y<800;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(a[i+3]<128)continue;const t=(y-HZ)/500,n=fb(x*.008,y*.045,3),s=Math.exp(-(((x-960)/260)**2));const c=ok(mix(.90,.70,cl(t*1.05))+.07*s+.10*(n-.5)*2,.028,mix(226,80,cl(s*.9)));d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]}g.putImageData(m,0,0)}
+// 칠이 놓인 자리: 붓이 멈춘 곳이 곧 가장자리다
+const c=document.getElementById('c').getContext('2d');c.lineCap='butt';
+const botm=[[0,560],[120,600],[260,628],[420,606],[560,640],[700,668],[860,664],[980,690],[1100,664],[1240,640],[1366,600]];
+const inP=(x,y)=>x>78+14*vn(y*.03,3)&&x<1292+20*vn(y*.03,9)&&y>66+16*vn(x*.02,1)&&y<yAt(botm,x)-14+30*vn(x*.03,7);
+const A=(x,y)=>y<HZ?-.06+(fb(x*.003,y*.008)-.5)*.9:(()=>{let b=1e9,k=0;for(let i=0;i<spine.length;i+=5){const e=spine[i],D=(x-e[0])**2+((y-e[1])*3)**2;if(D<b){b=D;k=i}}const p=spine[Math.max(0,k-3)],q=spine[Math.min(spine.length-1,k+3)],n=Math.atan2(q[1]-p[1],q[0]-p[0]),w=spine[k][2];return b<(w*1.5)**2?(Math.abs(n)>1.57?n+Math.PI:n)*.55:-.08+(vn(x*.01,y*.02)-.5)*.6})();
+// 갯골까지의 거리(너비로 나눈 값)
+const near=(x,y)=>{let b=9;for(let i=0;i<spine.length;i+=3){const e=spine[i],D=Math.hypot((x-e[0])/e[2],(y-e[1]-e[2]*.05)/(e[2]*.29+1.5));if(D<b)b=D}return b};
+// 옅은 물 먼저, 그 위에 진한 물감. 붓은 셋: 하늘은 넓고 조용하게, 밭은 중간, 물길 둘레는 잘게
+seed(3);repaint(c,g,{step:30,size:(x,y)=>y<HZ?46:36,ang:(x,y)=>-.04,keep:(x,y)=>inP(x,y),jit:6,asp:4.4,a:.34,n:16});
+seed(4);repaint(c,g,{step:17,size:(x,y)=>38,ang:(x,y)=>-.10+(fb(x*.002,y*.006)-.5)*.7,keep:(x,y)=>y<yAt([[0,190],[210,176],[330,150],[460,164],[700,192],[1100,196],[1230,168],[1366,150]],x)&&inP(x-10,y)&&inP(x+10,y),jit:4,asp:4.6,a:.6,n:16,v:4,wob:.12});
+seed(6);repaint(c,g,{step:12,size:(x,y)=>mix(8,26,(y-HZ)/400),ang:A,keep:(x,y)=>y>HZ+2&&inP(x,y),jit:9,asp:3.8,a:.8,n:10,v:9,wob:.14});
+seed(7);repaint(c,g,{step:3.6,size:(x,y)=>mix(2.4,7,(y-HZ)/400),ang:(x,y)=>A(x,y)*.8,keep:(x,y)=>y>HZ&&y<700&&inP(x-6,y+8)&&inP(x+6,y+8)&&near(x,y)<1.5,jit:7,asp:4.2,a:.9,n:5,v:6,wob:.1});
+// 먼 산과 갈대선
+seed(8);repaint(c,g,{step:4,size:()=>5,ang:(x,y)=>-.03,keep:(x,y)=>y>176&&y<HZ+5&&inP(x-6,y)&&inP(x+6,y),jit:6,asp:4,a:.85,n:4,v:5,wob:.12});
+// 볕: 물길 오른쪽 위에서 비춘다. 젖은 진흙의 왼쪽 둑이 빛을 받고 오른쪽 둑은 그늘
+for(let n=0;n<900;n++){const e=spine[rr(3,spine.length)|0],L=R()<.5,a=L?rr(2.3,3.9):rr(-.8,.8),x=e[0]+Math.cos(a)*e[2]*rr(.94,1.16),y=e[1]+e[2]*.06+Math.sin(a)*e[2]*.25;if(near(x,y)<.98||!inP(x,y+6)||y<HZ+4)continue;stroke(c,x,y,rr(-.35,.35),rr(.16,.4)*e[2]+3,rr(.03,.07)*e[2]+1,L?ok(rr(.60,.76),.045,rr(55,82)):ok(rr(.24,.34),.03,rr(20,50)),.8,{n:3,v:5})}
+// 물에 비친 하늘빛 몇 줄
+seed(18);for(let n=0;n<260;n++){const e=spine[rr(60,spine.length)|0],x=e[0]+rr(-.5,.5)*e[2],y=e[1]+e[2]*(.12+rr(-.12,.12));if(!inP(x,y+8))continue;stroke(c,x,y,rr(-.05,.05),rr(.3,.8)*e[2],rr(1,2.6+e[2]*.012),R()<.7?ok(rr(.93,.97),.03,86):ok(rr(.62,.72),.035,235),.75,{n:3,v:3})}
+// 칠면초 포기: 먼 데는 점, 가까운 데는 가지가 보인다. 맨 앞 포기는 칠 밖 종이로 넘어온다
+seed(29);const T=[];for(let i=0;i<5200;i++){const u=Math.pow(R(),1.25),y=HZ+6+u*440,x=rr(80,1296);T.push([x,y])}T.sort((a,b)=>a[1]-b[1]);
+for(const[x,y]of T){const t=(y-HZ)/440;if(!inP(x,y+4)&&!(y>540&&y<yAt(botm,x)+26&&x>90&&x<1280&&R()<.5))continue;if(near(x,y)<1.22)continue;if(fb(x*.012,y*.03,3)<.44)continue;const h=2+t*t*46+t*8,k=fb(x*.004+7,y*.008,2),hu=mix(12,50,cl((k-.22)*1.5+rr(-.12,.12)));
+ if(t<.12+R()*.12){stroke(c,x,y,rr(-.3,.3),rr(2,6),rr(1.2,2.6),ok(rr(.42,.68),.11,hu),.8,{n:2,v:8});continue}
+ const n=3+t*5|0;for(let j=0;j<n;j++){const a=-1.57+(j-(n-1)/2)*.24+rr(-.14,.14),l=h*rr(.6,1.05),lit=j>n*.55;c.strokeStyle=okc(lit?rr(.58,.71):rr(.27,.44),lit?.118:.09,hu+rr(-8,8),.92);c.lineWidth=rr(.8,1.5)+t*2.1;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a)*l*.3,y+Math.sin(a)*l*.7,x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke()}}
+// 얹힌 배 한 척
+{c.save();c.translate(424,392);c.rotate(-.07);const K=okc(.24,.03,240);c.fillStyle='rgba(60,18,24,.45)';c.beginPath();c.ellipse(-6,26,86,8,0,0,7);c.fill();c.fillStyle=okc(.36,.045,238);c.beginPath();c.moveTo(-84,-12);c.bezierCurveTo(-66,14,-50,24,-30,26);c.lineTo(48,24);c.bezierCurveTo(60,18,68,4,72,-8);c.bezierCurveTo(30,2,-40,2,-84,-12);c.fill();c.fillStyle=okc(.55,.05,232);c.beginPath();c.moveTo(20,3);c.lineTo(72,-8);c.bezierCurveTo(68,4,60,18,48,24);c.lineTo(24,25);c.fill();c.strokeStyle=okc(.90,.03,86);c.lineWidth=4;c.beginPath();c.moveTo(-86,-13);c.bezierCurveTo(-40,2,30,2,74,-9);c.stroke();
+c.fillStyle=okc(.80,.03,86);c.beginPath();c.moveTo(6,-1);c.lineTo(8,-32);c.lineTo(46,-34);c.lineTo(46,-5);c.fill();c.fillStyle=okc(.55,.03,240);c.beginPath();c.moveTo(6,-1);c.lineTo(8,-32);c.lineTo(20,-33);c.lineTo(19,-1);c.fill();c.fillStyle=K;c.fillRect(25,-26,15,11);c.beginPath();c.moveTo(1,-31);c.lineTo(52,-35);c.lineTo(51,-41);c.lineTo(3,-37);c.fill();c.strokeStyle=K;c.lineWidth=2.6;c.beginPath();c.moveTo(-28,0);c.lineTo(-31,-62);c.moveTo(-31,-60);c.quadraticCurveTo(-56,-36,-82,-14);c.stroke();c.restore()}
+// 백로: 하나는 물가에, 셋은 칠 밖 종이 위로 날아오른다
+const bird=(x,y,s,rot,up)=>{c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);const D=okc(.50,.045,245),L='#fffdf6';
+c.fillStyle=okc(.66,.04,242);c.beginPath();c.moveTo(2,-2);c.bezierCurveTo(-2,-14*up,-14,-30*up,-34,-40*up);c.bezierCurveTo(-22,-20*up,-18,-8*up,-12,0);c.fill();
+c.fillStyle=L;c.beginPath();c.moveTo(-24,3);c.bezierCurveTo(-12,-3,0,-5,10,-3);c.bezierCurveTo(16,-8,22,-7,25,-3);c.bezierCurveTo(22,1,16,1,10,3);c.bezierCurveTo(-2,7,-14,6,-24,3);c.fill();c.fillStyle=D;c.beginPath();c.moveTo(-24,3);c.bezierCurveTo(-12,4,0,3,11,1);c.bezierCurveTo(-2,8,-14,6,-24,3);c.fill();
+c.fillStyle=L;c.beginPath();c.moveTo(6,-3);c.bezierCurveTo(6,-18*up,-2,-36*up,-14,-52*up);c.bezierCurveTo(-16,-34*up,-16,-16*up,-10,-1);c.fill();c.fillStyle=D;c.beginPath();c.moveTo(-14,-52*up);c.bezierCurveTo(-16,-34*up,-16,-16*up,-10,-1);c.lineTo(-5,-2);c.bezierCurveTo(-11,-20*up,-13,-36*up,-14,-52*up);c.fill();
+c.fillStyle=okc(.66,.12,70);c.beginPath();c.moveTo(24,-5);c.lineTo(37,-3.4);c.lineTo(24,-1.6);c.fill();c.strokeStyle=okc(.32,.02,240);c.lineWidth=1.6;c.beginPath();c.moveTo(-22,3);c.quadraticCurveTo(-32,5,-42,5);c.stroke();c.restore()};
+bird(1064,158,.7,-.12,1);bird(1142,122,.78,-.2,-.62);bird(1236,74,1.0,-.24,1);
+{c.save();c.translate(838,474);c.scale(.66,.66);c.strokeStyle=okc(.25,.02,240);c.lineWidth=2;c.beginPath();c.moveTo(-3,-18);c.lineTo(-5,8);c.moveTo(5,-18);c.lineTo(5,9);c.stroke();c.fillStyle='#fffdf4';c.beginPath();c.moveTo(-26,-12);c.bezierCurveTo(-14,-34,4,-40,14,-34);c.bezierCurveTo(26,-40,18,-52,12,-60);c.bezierCurveTo(8,-70,20,-76,26,-68);c.lineTo(44,-64);c.lineTo(26,-62);c.bezierCurveTo(20,-60,30,-48,28,-38);c.bezierCurveTo(26,-22,8,-14,-26,-12);c.fill();c.fillStyle=okc(.78,.03,240);c.beginPath();c.moveTo(-26,-12);c.bezierCurveTo(-8,-22,6,-20,18,-24);c.bezierCurveTo(8,-14,-8,-12,-26,-12);c.fill();c.fillStyle=okc(.70,.13,75);c.beginPath();c.moveTo(26,-68);c.lineTo(45,-64);c.lineTo(26,-62);c.fill();c.restore()}
+relief(c,.5,2,3);
+</script></html>
