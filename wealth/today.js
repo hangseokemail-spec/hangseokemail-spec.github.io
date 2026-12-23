@@ -75,17 +75,22 @@ export function recScreen({ accounts, rowsOf }) {
 
 let cur = null;
 export const pickAcc = (id) => { cur = id; };
-export function mineScreen({ accounts, rowsOf }) {
+/** 계좌별 판단 — 틀(고르는 줄, 결론, 상자 둘)과 세로 길이는 duel.js의 비교 화면들과 같다. id를 주면 고른 계좌를 바꾸지 않고 그 계좌를 그린다(길이 재기용) */
+export function mineScreen({ accounts, rowsOf }, id = null) {
   const S = BOOK.data?.screen; if (!S) return none('아직 정리된 판단이 없습니다.');
-  const a = accounts.find((x) => x.id === cur) || accounts[0]; if (!a) return none('아직 계좌가 없습니다.');
-  cur = a.id;
+  const a = accounts.find((x) => x.id === (id || cur)) || accounts[0]; if (!a) return none('아직 계좌가 없습니다.');
+  if (!id) cur = a.id;
   const s = accState(a), rows = rowsOf(a.id), m = mixOf(S, rows), M = Math.max(40, Math.ceil(Math.max(0, ...rows.map((r) => r.weight * 100)) / 10) * 10);
   const nm = (x) => S.accounts?.[x.id]?.name || x.name, sp = splitsOf(BOOK.data?.judgments?.[a.id]?.latest);
-  return `<div class="td"><div class="td-acc"><div class="td-pick">${accounts.map((x) => `<button type="button" data-acc="${esc(x.id)}" aria-pressed="${x.id === cur}"><span ${OFF}><b>${esc(nm(x))}</b><small>${esc(S.accounts?.[x.id]?.who || '')}</small></span>${tagc(accState(x).tag)}</button>`).join('')}</div>
-    <article class="td-box" id="tdOne"><p class="td-cap" ${OFF}>${esc(nm(a))} · ${dateTag(s)}</p><p class="td-nowl" ${OFF}>${esc(s.now)}</p>
-    <ul class="td-own" ${OFF}><li class="td-hd"><span>보유 종목</span><span></span><span class="td-r">비중</span><span class="td-r">수익률</span></li>${rows.map((r) => `<li><span>${esc(S.names?.[r.key] || r.name)}</span><span class="td-tr"><i style="width:${Math.min(100, r.weight * 1e4 / M).toFixed(1)}%;background:var(--x${axisOf(S, r)})"></i></span><b class="td-r">${(r.weight * 100).toFixed(1)}%</b><span class="td-r ${r.plPct > 0 ? 'td-up' : r.plPct < 0 ? 'td-dn' : ''}">${r.plPct == null ? '–' : `${r.plPct > 0 ? '+' : r.plPct < 0 ? '−' : ''}${Math.abs(r.plPct * 100).toFixed(1)}%`}</span></li>`).join('')}</ul>
-    ${leg(S, [...Array(8).keys()].filter((i) => m[i] >= 0.05))}<div class="td-two"><div><h3>다음에 할 일</h3>${s.next.length ? `<ul class="td-dot">${s.next.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>'}</div><div><h3>하지 않을 일</h3>${s.no.length ? `<ul class="td-dot">${s.no.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>'}</div></div>
-    ${cap(`다음에 할 일은 조건이 채워지고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다. 막대가 꽉 차면 ${M}%입니다.`)}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></article></div>${sp.length ? `<div class="td-box"><h2>의견이 갈린 곳</h2><ul class="sps">${splitHtml(sp)}</ul></div>` : ''}</div>`;
+  const todo = (L) => (L.length ? `<ul class="td-dot">${L.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>');
+  return `<div class="td"><div class="du"><div class="td-pick" role="group" aria-label="계좌">${accounts.map((x) => `<button type="button" data-acc="${esc(x.id)}" aria-pressed="${x.id === a.id}" ${OFF}><b>${esc(nm(x))}</b>${tagc(accState(x).tag)}</button>`).join('')}</div>
+    <div class="td-say du-say"><div><small ${OFF}>${[nm(a), s.who].filter(Boolean).map(esc).join(' · ')} · ${dateTag(s)}</small><h1 ${OFF}>${esc(s.now)}</h1></div></div>
+    <div class="du-body du-chg"><div class="td-box"><h2>보유 종목</h2>
+    <ul class="td-own" ${OFF}><li class="td-hd"><span>종목</span><span class="td-tr"></span><span class="td-r">비중</span><span class="td-r">수익률</span></li>${rows.map((r) => `<li><span>${esc(S.names?.[r.key] || r.name)}</span><span class="td-tr"><i style="width:${Math.min(100, r.weight * 1e4 / M).toFixed(1)}%;background:var(--x${axisOf(S, r)})"></i></span><b class="td-r">${(r.weight * 100).toFixed(1)}%</b><span class="td-r ${r.plPct > 0 ? 'td-up' : r.plPct < 0 ? 'td-dn' : ''}">${r.plPct == null ? '–' : `${r.plPct > 0 ? '+' : r.plPct < 0 ? '−' : ''}${Math.abs(r.plPct * 100).toFixed(1)}%`}</span></li>`).join('')}</ul>${cap(`막대가 꽉 차면 ${M}%입니다.<span id="pxAt"></span>`)}</div>
+    <div class="td-box"><h2>나눠 담은 곳</h2><div class="td-mix" ${OFF}>${bar(S, m)}<ul>${m.map((v, i) => [v, i]).filter(([v]) => v >= 0.05).sort((x, y) => y[0] - x[0]).map(([v, i]) => `<li style="--c:var(--x${i})"><span>${esc(axName(S, i))}</span><b class="td-r">${v.toFixed(1)}%</b></li>`).join('')}</ul></div>
+    <div class="td-do"><div><h3>다음에 할 일</h3>${todo(s.next)}</div><div><h3>하지 않을 일</h3>${todo(s.no)}</div></div>
+    ${cap('다음에 할 일은 조건이 채워지고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다.')}</div></div>
+    <div class="td-box du-foot${sp.length ? '' : ' du-one'}">${sp.length ? `<details name="du-foot"><summary>의견이 갈린 곳 ${sp.length}건 · ${esc([...new Set(sp.map((x) => x.who))].join(', '))}</summary><ul class="sps" ${OFF}>${splitHtml(sp)}</ul></details>` : ''}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></div></div></div>`;
 }
 
 /* ------------------------------------------------------------------ 물어보기 */
