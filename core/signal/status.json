@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T09:36:27+09:00",
+ "updated": "2026-12-23T09:42:18+09:00",
  "letters": {
   "core/signal/hq/inbox/20261222-2000-finance-가판대안쪽탭.md": {
    "app": "hq",
@@ -503,16 +503,15 @@
   "core/b/inbox/20261223-app-fresh-ta-build.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-23T09:36:27+09:00",
-   "not_before": "2026-12-23T09:38:27+09:00",
+   "at": "2026-12-23T09:42:18+09:00",
+   "not_before": "2026-12-23T09:44:18+09:00",
    "note": "2분 간격"
   },
   "core/b/inbox/20261223-0940-b-디자인연구-E3F3.md": {
    "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T09:36:27+09:00",
-   "not_before": "2026-12-23T09:40:00+09:00",
-   "note": "일감 '할 때'"
+   "status": "fired",
+   "at": "2026-12-23T09:42:18+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8sLmjniy3Yhu7K18R"
   }
  }
 }
