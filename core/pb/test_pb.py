@@ -903,6 +903,15 @@ class Ahead(unittest.TestCase):
         s['fundamental'] = None
         self.assertEqual(self.see(s, entry(s)), [])
 
+    def test_line_whose_answer_is_unknown_is_left_out(self):
+        """2026-12-23 03:54: 차트 자료가 빈 회사 하나에서 멈춰 점수판 전체가 만들어지지 않았다"""
+        s = self.world(('fundamental', 'entry_buy', '<', 90), f='wait')
+        s['fundamental']['detail'] = {'when': [{'to': 'buy', 'ans': '사세요', 'id': 'price', 'what': '값', 'now': '1', 'line': '2', 'gap': '', 'near': .4, 'when': 'price', 'x': 90}]}
+        s['technical'] = None
+        d = entry(s)
+        self.assertEqual(d['answer'], 'wait')
+        self.assertEqual(self.see(s, d), [])
+
     def test_earnings_date_is_last(self):
         s = self.world(('technical', 'entry_avoid', '<', 98))
         s['fundamental']['next_checks'] = [{'date': '2030-02-20', 'what': '실적 발표(어림)'}]

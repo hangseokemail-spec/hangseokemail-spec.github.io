@@ -150,7 +150,16 @@ def build(o, cfg):
     listed = {r['t']: r for r in read(os.path.join(HUB, 'fund', 'index.json'))['rows'] if r['t'] in inside}
     subjects = [{'type': 'stock', 'ticker': t, 'name': r['n']} for t, r in listed.items()]
     got = {k: engines.run_many(k, cfg['engines'][k], subjects, cfg['cwd']) for k in ('fundamental', 'technical')}   # 서버 메모리가 작아 차례로 돌린다
-    rows = [one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now) for s in subjects]
+    rows, broken = [], []
+    for s in subjects:
+        try:
+            rows.append(one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now))
+        except Exception as e:                              # 한 회사의 계산이 틀어져도 나머지는 싣는다. 많이 틀어지면 코드가 잘못된 것이라 멈춘다
+            broken.append(s['ticker'])
+            print(f'{s["ticker"]}: 점수를 매기지 못함 {type(e).__name__} {e}', file=sys.stderr)
+            rows.append({'t': s['ticker'], 'n': s['name'], 'later': '계산하지 못해 답을 미룹니다.'})
+    if len(broken) > .02 * len(subjects):
+        raise ValueError(f'계산이 틀어진 회사가 {len(broken)}곳입니다({", ".join(broken[:5])})')
     ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]
     if len(ok) < o.least:
         raise ValueError(f'점수를 매긴 회사가 {len(ok)}곳뿐입니다. 앞의 점수판을 그대로 둡니다')
