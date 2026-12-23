@@ -5,9 +5,14 @@
   const pc = (x, n = 0) => x == null ? '없음' : (x * 100).toFixed(n) + '%', sg = (x, n = 0) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(n) + '%';
   const px = x => x == null ? '없음' : x >= 100 ? Math.round(x).toLocaleString() + '달러' : x.toFixed(1) + '달러';
   const usd = x => Math.abs(x) >= 1e12 ? (x / 1e12).toFixed(2) + '조 달러' : Math.round(x / 1e8).toLocaleString() + '억 달러';
-  const KO = { buy: '사세요', wait: '기다리세요', avoid: '비쌉니다', none: '판정 보류' }, HO = { hold: '그대로 두세요', trim: '일부 줄이세요', sell: '파세요' }, HC = { hold: 'none', trim: 'wait', sell: 'avoid' };
+  const KO = { buy: '사세요', wait: '기다리세요', avoid: '비쌉니다', none: '판정 보류' }, HO = { hold: '그대로 두세요', trim: '일부 줄이세요', sell: '파세요' };
   const ymd = d => { const [y, m, n] = d.split('-').map(Number); return `${y}년 ${m}월 ${n}일`; }, ym = d => { const [y, m] = d.split('-').map(Number); return `${y}년 ${m}월`; };
   let IX, obs = []; const packs = {}, main = $('#main'), wide = matchMedia('(min-width:1000px)'), slim = matchMedia('(max-width:760px)');
+  // 지금 시세(표시만). 판정과 점수는 종가로 낸 그대로다
+  const LQ = window.LiveQuote; let Q = {}, lw = null;
+  const now = r => { const q = Q[r.t]; return q && q.open && r.price && Math.abs(q.p / r.price - 1) < .5 ? q : null; };
+  const quotes = (syms, f, s) => { lw?.stop(); lw = LQ ? LQ.watch(syms, q => { Object.assign(Q, q); f(); }, s) : null; };
+  const foot = () => { const L = Object.values(Q).filter(q => q.open), t = Math.max(0, ...L.map(q => q.at)); $('#foot').textContent = `${t ? `주가 ${LQ.clock(t)} 시세, 판정은 ` : '주가 '}${ymd(IX.price_d)} 종가. SEC 공시와 어닝콜만 씁니다.`; if ($('#hpt')) $('#hpt').textContent = t ? ` · 주가 ${LQ.clock(t)} 시세` : ''; };
   const T = (x, y, s, o = '') => `<text x="${x}" y="${y}" fill="var(--ink)" font-size="14" ${o}>${esc(s)}</text>`;
   function clear() { obs.forEach(o => o.disconnect()); obs = []; }
   const watch = (el, f) => { const r = new ResizeObserver(f); r.observe(el); obs.push(r); };
@@ -24,7 +29,6 @@
   // 좁은 화면에서는 나란한 두 칸을 단추로 바꿔 본다
   function cols(root) { $$('.cols', root).forEach(c => { const K = [...c.children]; const n = document.createElement('div'); n.className = 'sw'; n.innerHTML = K.map((k, i) => `<button aria-pressed="${!i}">${k.dataset.l}</button>`).join(''); c.before(n); K[0].classList.add('on'); n.onclick = e => { const i = $$('button', n).indexOf(e.target.closest('button')); if (i < 0) return; $$('button', n).forEach((b, j) => b.setAttribute('aria-pressed', i === j)); K.forEach((k, j) => k.classList.toggle('on', i === j)); }; }); }
   const settle = root => { cols(root); $$('ul.pl,ol.pl', root).forEach(paged); };
-  const tag = v => `<span class="tag ${v || 'none'}">${KO[v || 'none']}</span>`;
 
   // ── 점수 풀이: 판정이 정한 시작 점수 + 다섯 항목
   const PN = ['값', '성장', '이익률', '자기 과거 대비 값', '위험'], LO = { buy: 70, wait: 40, avoid: 0, sell: 70, trim: 40, hold: 0 };
@@ -34,44 +38,70 @@
       <ul class="parts">${lo ? `<li><b>판정</b><span>${side === 'buy' ? KO[v] : HO[v]}면 ${lo}점에서 시작</span><em>${lo}</em></li>` : ''}${seg.map((s, i) => `<li><b>${PN[i]}</b><span>${esc(r.tx[i])}</span><em>${s[0] < 0 ? '−' : '+'}${Math.abs(s[0]).toFixed(1)}<small> / ${s[1].toFixed(1)}</small></em></li>`).join('')}</ul>`;
   }
 
-  // ── 순위
+  // ── 순위: 점 하나가 회사 하나인 그림과, 모든 줄이 같은 '살 값' 선에 맞춰 선 목록
   const F = { side: 'buy', v: 'all', set: 'all', p: 0, sel: null };
-  const SETS = { ndx100: '나스닥100', top50: '시총 50위' };
-  const inSet = r => F.set === 'all' || IX.sets[F.set].includes(r.t);
-  const val = r => F.side === 'buy' ? r.sb : r.ss, scored = () => IX.rows.filter(r => r.sb != null && inSet(r)).sort((a, b) => val(b) - val(a) || (F.side === 'buy' ? b.er - a.er : a.er - b.er));
-  const list = () => F.v === 'none' ? IX.rows.filter(r => r.sb == null && inSet(r)).sort((a, b) => a.n.localeCompare(b.n, 'ko')) : scored().filter(r => F.v === 'all' || (F.side === 'buy' ? r.entry : r.holder) === F.v);
+  const SETS = { ndx100: '나스닥100', top50: '시총 50위' }, SHORT = { ...KO, sell: '파세요', trim: '일부 줄이세요', hold: '그대로' };
+  const WHY = { growth: '매출이 줄고 있음', peak: '이익률이 평소보다 높음', margin: '이익률이 떨어지는 중', cash: '현금이 덜 들어옴', fcf: '남는 현금이 없음', oneoff: '이익이 평소와 다름', short: '흑자 기간이 짧음', late: '새 실적이 늦어짐' };
+  const inSet = r => F.set === 'all' || IX.sets[F.set].includes(r.t), sell = () => F.side === 'sell', ans = r => sell() ? r.holder : r.entry, val = r => sell() ? r.ss : r.sb, kx = r => r.price / r.buy_px;
+  const scored = () => IX.rows.filter(r => r.sb != null && inSet(r)).sort((a, b) => F.side === 'cheap' ? kx(a) - kx(b) : val(b) - val(a) || (sell() ? a.er - b.er : b.er - a.er)), held = () => IX.rows.filter(r => r.sb == null && inSet(r)).sort((a, b) => a.n.localeCompare(b.n, 'ko'));
+  const list = () => F.v === 'none' ? held() : scored().filter(r => F.v === 'all' || ans(r) === F.v);
+  const d$ = v => '$' + (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1)), p1 = v => v >= 10 ? Math.round(v) : Math.max(.1, v).toFixed(1), open = r => r.why && r.why !== 'price' && kx(r) <= 1;
+  const gap = r => { const x = kx(r); return sell() ? (r.holder === 'sell' && WHY[r.ckf]) || `기대수익 연 ${pc(r.er, 1)}` : r.why === 'quality' ? WHY[r.ckf] || '확인할 것이 남음' : r.why === 'range' ? '빗나갈 폭이 큼' : r.turn ? '종가로 다시 정함' : x <= 1 ? `${p1((1 - x) * 100)}% 쌈` : `${p1((1 - 1 / x) * 100)}% 더 내리면`; };
+  const lv = r => { const q = now(r); return q && r.buy_px ? { ...r, price: q.p, turn: (r.why === 'price' || r.entry === 'buy') && (q.p <= r.buy_px) !== (r.price <= r.buy_px) } : r; };
+  const tone = a => a === 'hold' ? 'wait' : a === 'sell' ? 'avoid' : a;
+  let nRow = 0, pack = null;
   function rank() {
     document.title = '펀더멘털 저울'; const S = IX.sets && Object.keys(SETS).filter(k => IX.sets[k]?.length);
-    main.innerHTML = `<div class="rank"><section class="left"><div class="bar1"><div class="seg" id="side"><button data-k="buy">살 점수 순</button><button data-k="sell">팔 점수 순</button></div>${S?.length ? `<div class="seg" id="set"><button data-k="all">S&amp;P500</button>${S.map(k => `<button data-k="${k}">${SETS[k]}</button>`).join('')}</div>` : ''}</div><div class="seg full" id="vf"></div>
-      <div class="tb" id="tb"></div><div class="pgr" id="pgr"></div></section><aside class="side" id="sd"></aside></div>`;
-    const press = () => { $$('#side button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === F.side)); $$('#set button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === F.set)); };
-    $('#side').onclick = e => { const b = e.target.closest('button'); if (b) { F.side = b.dataset.k; F.v = 'all'; F.p = 0; F.sel = null; press(); draw(); } };
-    if ($('#set')) $('#set').onclick = e => { const b = e.target.closest('button'); if (b) { F.set = b.dataset.k; F.p = 0; F.sel = null; press(); draw(); } };
-    $('#vf').onclick = e => { const b = e.target.closest('button'); if (b) { F.v = b.dataset.k; F.p = 0; F.sel = null; draw(); } };
-    $('#pgr').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { F.p = +b.dataset.p; F.sel = null; draw(); } };
-    $('#tb').onclick = e => { const a = e.target.closest('.row'); if (!a) return; const t = a.dataset.t, r = IX.rows.find(x => x.t === t); if (!wide.matches || F.sel === t && !e.target.closest('.sc')) { if (r.st !== 'unsupported') location.hash = t.toLowerCase(); return; } F.sel = t; $$('#tb .row').forEach(x => x.setAttribute('aria-current', x === a)); side(r); };
-    press(); watch($('#tb'), () => draw(1)); draw();
+    main.innerHTML = `<div class="rk"><div class="rtop"><div><h1 id="h"></h1><p id="hp"></p></div><div class="sg"><div id="side"><button data-k="buy">살 점수<s> 순</s></button><button data-k="cheap">싼 순</button><button data-k="sell">팔 점수<s> 순</s></button></div>${S?.length ? `<div id="set"><button data-k="all">S&amp;P500</button>${S.map(k => `<button data-k="${k}">${k === 'top50' ? '시총 50<s>위</s>' : '나스닥<s>100</s>'}</button>`).join('')}</div>` : ''}</div></div>
+      <svg id="swm" role="img" aria-label="점 하나가 회사 하나. 검은 선이 살 값이고, 왼쪽일수록 싸고 오른쪽일수록 비쌉니다"></svg>
+      <div class="rm"><section class="rl0"><div class="rtab" id="vf"></div><div id="rows"></div></section><aside id="sd"></aside></div></div>`;
+    $('.sg').onclick = e => { const b = e.target.closest('button'); if (!b) return; F[b.parentNode.id] = b.dataset.k; if (b.parentNode.id === 'side') F.v = 'all'; F.p = 0; F.sel = null; draw(); };
+    $('#vf').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) { F.v = b.dataset.k; F.p = 0; } else F.p += +b.dataset.p; F.sel = null; draw(); };
+    $('#rows').onclick = e => { const b = e.target.closest('.row'); if (!b) return; const r = IX.rows.find(x => x.t === b.dataset.t); if (!wide.matches || F.sel === r.t) { if (r.st !== 'unsupported') location.hash = r.t.toLowerCase(); return; } F.sel = r.t; draw(); };
+    $('#swm').onclick = e => { const t = e.target.dataset?.t; if (!t) return; const r = IX.rows.find(x => x.t === t); F.sel = t; if (F.v !== 'all' && ans(r) !== F.v) F.v = 'all'; F.p = Math.floor(list().indexOf(r) / nRow); draw(); };
+    let k = ''; const fit = () => { const a = $('#rows'), n = a.clientWidth + 'x' + a.clientHeight; if (n !== k) { k = n; draw(); } }; watch($('#rows'), fit); fit();
+    // 장중에는 보이는 줄의 가격 자와 거리, 옆 카드만 지금 값으로 바꾼다. 순위와 답은 종가 그대로
+    quotes(() => $$('#rows .row').map(e => e.dataset.t), () => { $$('#rows .row').forEach(e => { const r = IX.rows.find(x => x.t === e.dataset.t); if (r.sb == null || !now(r)) return; const h = lane(lv(r)); if (e.dataset.l !== h) { e.dataset.l = h; $('.ln', e).outerHTML = h; $('.vd', e).innerHTML = `<b>${SHORT[ans(r)]}</b>${gap(lv(r))}`; } }); side(IX.rows.find(r => r.t === F.sel)); foot(); }, 5);
   }
-  let rowN = 0;
-  function draw(re) {
-    const tb = $('#tb'); if (!tb) return; const h = tb.clientHeight - (slim.matches ? 0 : 32), n = Math.max(3, Math.floor(h / (slim.matches ? 54 : 50))); const rh = () => tb.style.setProperty('--rh', `${Math.min(slim.matches ? 72 : 66, Math.floor(h / n))}px`); if (re && n === rowN) return rh(); rowN = n;
-    const A = scored(), sell = F.side === 'sell', cnt = k => A.filter(r => (sell ? r.holder : r.entry) === k).length, non = IX.rows.filter(r => r.sb == null && inSet(r)).length;
-    $('#vf').innerHTML = [['all', '순위', A.length], ...(sell ? [['sell', '파세요', cnt('sell')], ['trim', '일부 줄이세요', cnt('trim')], ['hold', '그대로', cnt('hold')]] : [['buy', '사세요', cnt('buy')], ['wait', '기다리세요', cnt('wait')], ['avoid', '비쌉니다', cnt('avoid')]]), ['none', '보류', non]].map(([k, t, c]) => `<button data-k="${k}" aria-pressed="${F.v === k}">${t} <small>${c}</small></button>`).join('');
-    const L = list(), P = Math.max(1, Math.ceil(L.length / n)); F.p = Math.min(F.p, P - 1); const pg = L.slice(F.p * n, F.p * n + n), non1 = F.v === 'none', all = scored();
-    if (!pg.some(r => r.t === F.sel)) F.sel = pg[0]?.t;
-    rh();
-    tb.innerHTML = (non1 ? '<div class="hd no"><span></span><span>회사</span><span>점수를 내지 않는 이유</span></div>' : `<div class="hd"><span>순위</span><span>회사</span><span>판정</span><span>${sell ? '팔 점수' : '살 점수'}</span><span class="o r">기대 연수익</span><span class="o r">지금 값</span><span class="o r">살 값</span></div>`)
-      + pg.map(r => non1 ? `<button class="row no none" data-t="${esc(r.t)}" aria-current="${r.t === F.sel}"><span></span><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}</small></span><span class="why">${esc(r.r || '')}</span></button>`
-        : `<button class="row ${sell ? HC[r.holder] : r.entry}" data-t="${esc(r.t)}" aria-current="${r.t === F.sel}"><span class="no1">${1 + all.filter(x => val(x) > val(r)).length}</span><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${r.w ? ' · ' + esc(r.w) : ''}</small></span><span class="tag">${sell ? HO[r.holder].replace('그대로 두세요', '그대로').replace('일부 ', '') : KO[r.entry]}</span><span class="sc"><i><u style="width:${val(r)}%"></u></i><b>${val(r).toFixed(0)}</b></span><span class="o r">${pc(r.er, 1)}</span><span class="o r">${px(r.price)}</span><span class="o r">${px(r.buy_px)}</span></button>`).join('') || '<p class="none0">여기에 해당하는 회사가 없습니다.</p>';
-    const all5 = IX.sets.sp500.length, miss = all5 - IX.rows.length;
-    $('#pgr').innerHTML = `<span class="s">${non1 ? `값을 잴 수 없어 뺀 회사입니다${F.set === 'all' && miss ? `. ${miss}곳은 자료가 비어 여기에도 없습니다` : ''}` : F.set !== 'all' ? `${SETS[F.set]} 회사 가운데 S&amp;P500에 든 ${IX.rows.filter(inSet).length}곳입니다` : '점수를 누르면 항목별 점수가 나옵니다'}</span>${P > 1 ? `<span class="nav"><button data-p="${Math.max(0, F.p - 1)}" ${F.p ? '' : 'disabled'} aria-label="이전 쪽">‹</button><b>${F.p + 1} / ${P}</b><button data-p="${Math.min(P - 1, F.p + 1)}" ${F.p < P - 1 ? '' : 'disabled'} aria-label="다음 쪽">›</button></span>` : ''}`;
-    side(IX.rows.find(r => r.t === F.sel));
+  // 살 값에 견준 지금 값을 로그 눈금에 놓고, 점이 겹치지 않게 위아래로 쌓는다
+  const A0 = Math.log(.3), A1 = Math.log(5.6), ax = x => (Math.max(A0, Math.min(A1, Math.log(x))) - A0) / (A1 - A0);
+  function swarm(L) {
+    const el = $('#swm'), W = el.clientWidth, H = el.clientHeight, ph = W < 700, pad = 8, top = ph ? 26 : 44, bot = 24, cy = (top + H - bot) / 2, X = x => pad + ax(x) * (W - 2 * pad), key = [W, H, F.set, L.length].join(); el.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    if (pack?.key !== key) {
+      const S = [...L].sort((a, b) => kx(a) - kx(b)); let R = ph ? 4.2 : 8, P;
+      for (; ; R -= .3) {
+        P = []; let out = 0; const d = 2 * R + 1.4;
+        for (const r of S) { const x = X(kx(r)), near = P.filter(o => Math.abs(o.x - x) < d), c = [0]; near.forEach(o => { const h = Math.sqrt(d * d - (o.x - x) ** 2); c.push(o.y + h, o.y - h); }); const M = (H - bot - top) / 2 - R; let y = c.sort((a, b) => Math.abs(a) - Math.abs(b)).find(y => near.every(o => (o.x - x) ** 2 + (o.y - y) ** 2 >= d * d - .01)); if (Math.abs(y) > M) { out++; y = Math.sign(y) * M; } P.push({ r, x, y }); }
+        if (out <= (ph ? S.length * .02 : 0) || R < (ph ? 1.4 : 2.6)) break;
+      }
+      pack = { key, R, P };
+    }
+    const { R, P } = pack, x1 = X(1), txt = (x, t, c = '', a = 'middle') => `<text x="${x}" y="${H - 5}" text-anchor="${a}" class="${c}">${t}</text>`; let lb = ''; const used = [[], []];
+    if (!ph) [F.sel, ...['TSLA', 'NVDA', 'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'NFLX', 'COST', 'JPM', 'WMT', 'LLY', 'V', 'ADBE', 'KO'].filter(t => t !== F.sel)].map(t => P.find(o => o.r.t === t)).filter(Boolean).slice(0, 13).forEach(o => {
+      const w = o.r.n.length * 13 + 14, me = o.r.t === F.sel, x = Math.max(w / 2, Math.min(W - w / 2, o.x));
+      for (let j = 0; j < 2; j++) { if (!me && Math.abs(o.x - x1) < 14 || used[j].some(([a, b]) => x - w / 2 < b && x + w / 2 > a) || (j ? used[0].some(q => q[2] > x - w / 2 && q[2] < x + w / 2) : used[1].some(([a, b]) => o.x > a && o.x < b))) continue; used[j].push([x - w / 2, x + w / 2, o.x]); const y = 13 + j * 17; lb += `<path d="M${o.x} ${y + 4}V${cy + o.y - R - 1}" stroke="var(--sub)" opacity=".45"/><text x="${x}" y="${y}" text-anchor="middle" class="${me ? 'big' : ''}">${esc(o.r.n)}</text>`; break; }
+    });
+    el.innerHTML = `<path d="M${x1} ${ph ? 20 : 36}V${H - (ph ? 28 : 23)}" stroke="var(--ink)" stroke-width="2"/>` + lb + P.map(o => { const me = o.r.t === F.sel, h = !sell() && open(o.r), c = `var(--${tone(ans(o.r))})`; return `<circle data-t="${esc(o.r.t)}" class="${F.v === 'all' || ans(o.r) === F.v || me ? '' : 'off'}" cx="${o.x.toFixed(1)}" cy="${(cy + o.y).toFixed(1)}" r="${h ? R - 1.2 : R}" fill="${h ? 'var(--bg)' : c}" stroke="${me ? 'var(--ink)' : h ? c : 'none'}" stroke-width="${me ? 3 : 2.4}"><title>${esc(o.r.n)}</title></circle>`; }).join('')
+      + txt(pad, ph ? '쌈' : '← 살 값보다 쌈', '', 'start') + txt(X(.5), '절반') + txt(x1, '살 값', 'big') + txt(X(2), '2배') + txt(X(3), '3배') + txt(W - pad, ph ? '비쌈' : '5배 넘게 비쌈 →', '', 'end');
+  }
+  const B0 = Math.log(.3), B1 = Math.log(2.6), bx = x => (Math.max(B0, Math.min(B1, Math.log(x))) - B0) / (B1 - B0) * 62 + 19, ONE = bx(1);
+  const lane = r => { const x = bx(kx(r)), lo = x <= ONE; return `<span class="ln" style="--one:${ONE}%"><u style="left:${Math.min(x, ONE)}%;width:${Math.abs(x - ONE)}%"></u><i class="${!sell() && open(r) ? 'h' : ''}" style="left:${x}%"></i><em style="${lo ? `right:calc(${100 - x}% + 14px)` : `left:calc(${x}% + 14px)`}">${d$(r.price)}</em><em class="b" style="${lo ? `left:calc(${ONE}% + 10px)` : `right:calc(${100 - ONE}% + 10px)`}">${d$(r.buy_px)}</em></span>`; };
+  function draw() {
+    const box = $('#rows'); if (!box) return; const A = scored(), N = held(), cnt = v => A.filter(r => ans(r) === v).length, h = box.clientHeight; nRow = Math.max(3, Math.floor(h / 48)); box.style.setProperty('--h', Math.min(58, Math.floor(h / nRow)) + 'px');
+    const L = list(), P = Math.max(1, Math.ceil(L.length / nRow)); F.p = Math.max(0, Math.min(F.p, P - 1)); const pg = L.slice(F.p * nRow, F.p * nRow + nRow); if (!pg.some(r => r.t === F.sel)) F.sel = pg[0]?.t;
+    $$('.sg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === F[b.parentNode.id]));
+    $('#h').innerHTML = sell() ? `줄이거나 팔 값은 <em class="dn">${cnt('sell') + cnt('trim')}곳</em>` : `지금 사도 되는 값은 <em>${cnt('buy')}곳</em>`; $('#hp').textContent = `${F.set === 'all' ? 'S&P 500' : SETS[F.set]}에서 값을 잴 수 있는 ${A.length}곳 가운데`; $('#hp').insertAdjacentHTML('beforeend', '<span id="hpt"></span>'); foot();
+    $('#vf').innerHTML = [['all', '모두', A.length], ...(sell() ? ['sell', 'trim', 'hold'] : ['buy', 'wait', 'avoid']).map(v => [v, SHORT[v], cnt(v), tone(v)]), ['none', '보류', N.length, 'none']].map(([v, t, z, d]) => `<button data-k="${v}" aria-pressed="${F.v === v}">${d ? `<i style="--d:var(--${d})"></i>` : ''}${t}<small>${z}</small></button>`).join('') + `<div class="rpg"><button data-p="-1" ${F.p ? '' : 'disabled'} aria-label="이전 쪽">‹</button><span>${F.p + 1} / ${P}</span><button data-p="1" ${F.p < P - 1 ? '' : 'disabled'} aria-label="다음 쪽">›</button></div>`;
+    box.innerHTML = pg.map(r => r.sb == null ? `<button class="row no" data-t="${esc(r.t)}" aria-current="${r.t === F.sel}"><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}</small></span><span class="vd">${esc(r.r || '')}</span></button>` : `<button class="row ${ans(r)}" data-t="${esc(r.t)}" aria-current="${r.t === F.sel}"><span class="n1">${F.side === 'cheap' ? 1 + A.indexOf(r) : 1 + A.filter(x => val(x) > val(r)).length}</span><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${r.w ? ' · ' + esc(r.w) : ''}</small></span>${lane(lv(r))}<span class="vd"><b>${SHORT[ans(r)]}</b>${gap(lv(r))}</span><span class="pt">${val(r).toFixed(0)}</span></button>`).join('') || '<p class="none0">여기에 해당하는 회사가 없습니다.</p>';
+    swarm(A); side(IX.rows.find(r => r.t === F.sel)); lw?.now();
   }
   function side(r) {
-    const el = $('#sd'); if (!el || !wide.matches) { if (el) el.innerHTML = ''; return; } if (!r) { el.innerHTML = ''; return; }
-    if (r.sb == null) { el.innerHTML = `<div class="card none"><p class="co">${esc(r.n)} <span>${esc(r.t)}</span></p><p class="vd">판정 보류</p></div><p class="why2">${esc(r.r || '')}. 새 자료가 들어오면 다시 계산합니다.</p>${r.st === 'unsupported' ? '' : `<a class="go" href="#${r.t.toLowerCase()}">공시된 숫자 보기</a>`}`; return; }
-    const sell = F.side === 'sell', v = sell ? HC[r.holder] : r.entry;
-    el.innerHTML = `<div class="card ${v}"><p class="co">${esc(r.n)} <span>${esc(r.t)}</span></p><p class="vd">${sell ? HO[r.holder] : KO[r.entry]}</p><p class="big">${(sell ? r.ss : r.sb).toFixed(1)}<small>점 · ${IX.of}곳 중 ${sell ? r.rs : r.rb}위</small></p></div>${parts(r, F.side)}<p class="s mean">점수가 높다고 더 오르는 것은 아닙니다. <a href="#/trust">과거 성적</a></p><a class="go" href="#${r.t.toLowerCase()}">${esc(r.n)} 자세히 보기</a>`;
+    if (r) r = lv(r);
+    const el = $('#sd'); if (!r || !wide.matches) { el.innerHTML = ''; return; } const go = t => `<a class="rgo" href="#${r.t.toLowerCase()}">${t}</a>`; el.className = r.sb == null ? '' : ans(r);
+    if (r.sb == null) { el.innerHTML = `<p class="co">${esc(r.n)} ${esc(r.t)}</p><h2>판정 보류</h2><p class="hr0">${esc(r.r || '')}. 새 자료가 들어오면 다시 계산합니다.</p>${r.st === 'unsupported' ? '' : go('공시된 숫자 보기')}`; return; }
+    const v = ans(r), P = sell() ? r.ps : r.pb, lo = LO[v], seg = P.map((p, i) => i ? p : [p[0] - lo, p[1] - lo]), x = Math.max(3, Math.min(97, 50 + 50 * Math.log(kx(r)) / Math.log(3.2)));
+    el.innerHTML = `<div class="a"><div><p class="co">${esc(r.n)} ${esc(r.t)}</p><h2>${SHORT[v]}</h2><p class="ry">${sell() || r.why && r.why !== 'price' ? gap(r) : r.turn ? '답은 오늘 종가로 다시 정합니다' : kx(r) <= 1 ? '살 값보다 ' + gap(r) : gap(r) + ' 살 값'}</p></div><p class="scr"><b>${val(r).toFixed(0)}</b>${sell() ? '팔' : '살'} 점수 ${sell() ? r.rs : r.rb}위</p></div><div class="g"><u></u><s></s><i style="left:${x}%"></i><em class="n" style="left:${Math.max(14, Math.min(86, x))}%">지금 ${d$(r.price)}</em><em class="p">살 값 ${d$(r.buy_px)}</em></div>
+      <ul>${lo ? `<li class="st0"><b>${SHORT[v]}에서 시작</b><em><b>${lo}</b>점</em></li>` : ''}${seg.map((s, i) => `<li><b>${PN[i]}</b><em><b>${s[0] < 0 ? '−' : '+'}${Math.abs(s[0]).toFixed(1)}</b> / ${s[1].toFixed(1)}</em><u><i style="width:${Math.max(0, s[0] / s[1] * 100)}%"></i></u><p>${esc(r.tx[i])}</p></li>`).join('')}</ul>${go(esc(r.n) + ' 자세히 보기')}`;
   }
 
   // ── 한눈에
@@ -118,14 +148,16 @@
     if (key() !== t) return; const v = row.sb == null ? 'none' : o.entry; document.title = `${o.name} ${KO[v]}`;
     const L = list(), at = L.findIndex(r => r.t === t), pv = at > 0 ? L[at - 1] : null, nx = at >= 0 && at < L.length - 1 ? L[at + 1] : null, can = r => r && r.st !== 'unsupported', bank = o.kind === 'bank', K = Object.keys(TAB).filter(k => ({ score: row.sb != null, price: !!o.buy_px, grow: !!o.gs || bank && !!o.roes, margin: o.years.length > 2 && !bank, own: ['pe', 'pb', 'ps'].some(x => o.own[x].now), said: 1, check: o.checks.length || o.counter.length, when: !!o.when?.length })[k]);
     if (!K.includes(tab)) tab = K[0];
-    main.innerHTML = `<div class="comp"><div class="hero ${v}"><div class="nm"><p class="co">${esc(o.name)} <span>${esc(t)}<i> · ${esc(o.what || '')}</i></span></p><h1>${KO[v]}</h1></div>${row.sb != null ? `<div class="pt"><b>${row.sb.toFixed(1)}</b><small>점 · ${IX.of}곳 중 ${row.rb}위</small></div>` : ''}<p class="ln">${esc(o.line)}${row.sb != null ? ` <b>이미 갖고 있다면 ${HO[o.holder]}.</b>` : ''}</p><div class="pn">${can(pv) ? `<a href="#${pv.t.toLowerCase()}" aria-label="앞 순위 ${esc(pv.n)}">‹</a>` : '<span></span>'}${can(nx) ? `<a href="#${nx.t.toLowerCase()}" aria-label="다음 순위 ${esc(nx.n)}">›</a>` : '<span></span>'}</div></div>
+    main.innerHTML = `<div class="comp"><div class="hero ${v}"><div class="nm"><p class="co">${esc(o.name)} <span>${esc(t)}<i> · ${esc(o.what || '')}</i></span></p><p class="nowq" id="nowq" hidden></p><h1>${KO[v]}</h1></div>${row.sb != null ? `<div class="pt"><b>${row.sb.toFixed(1)}</b><small>점 · ${IX.of}곳 중 ${row.rb}위</small></div>` : ''}<p class="ln"><span id="ln">${esc(o.line)}</span>${row.sb != null ? ` <b>이미 갖고 있다면 ${HO[o.holder]}.</b>` : ''}</p><div class="pn">${can(pv) ? `<a href="#${pv.t.toLowerCase()}" aria-label="앞 순위 ${esc(pv.n)}">‹</a>` : '<span></span>'}${can(nx) ? `<a href="#${nx.t.toLowerCase()}" aria-label="다음 순위 ${esc(nx.n)}">›</a>` : '<span></span>'}</div></div>
       <div class="seg full tabs" id="ct" style="--n:${K.length}">${K.map(k => `<button data-k="${k}">${TAB[k]}</button>`).join('')}</div><div class="pane body" id="cb"></div></div>`;
     const cb = $('#cb'), top = [...obs]; const go = () => { obs.filter(x => !top.includes(x)).forEach(x => x.disconnect()); obs = [...top]; $$('#ct button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === tab)); cb.innerHTML = VIEW[tab](o, row); settle(cb); AFTER[tab]?.(o, row); const p = $('#per'); if (p) { $$('button', p).forEach(b => b.setAttribute('aria-pressed', b.dataset.k === per)); p.onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.k !== per) { per = b.dataset.k; go(); } }; } };
     $('#ct').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.k; go(); } }; go();
+    const live = () => { const q = now({ t, price: o.price }), was = o.live; if (!q || !$('#nowq')) return; const e = $('#nowq'); e.hidden = false; e.innerHTML = `지금 <b>${px(q.p)}</b> ${sg(q.chg / 100, 1)} <span>${LQ.stamp(q)}</span>`; $('#ln').textContent = o.line.replace(/^지금 값/, `${ymd(o.price_d).slice(6)} 종가`); o.live = q; foot(); if (tab === 'price' && (!was || px(was.p) !== px(q.p))) go(); };
+    o.live = null; quotes(() => [t], live, 5); live();
   }
   const VIEW = {
     score: (o, r) => `<div class="cols"><div class="col" data-l="살 점수"><h3>살 점수 ${r.sb.toFixed(1)}점 <small>${IX.of}곳 중 ${r.rb}위</small></h3>${parts(r, 'buy')}</div><div class="col" data-l="팔 점수"><h3>팔 점수 ${r.ss.toFixed(1)}점 <small>${IX.of}곳 중 ${r.rs}위 · ${HO[r.holder]}</small></h3>${parts(r, 'sell')}</div></div><p class="s mean">점수가 높다고 더 오르는 것은 아닙니다. 과거에 '사세요'였던 회사가 3년 뒤 다른 회사들의 중간보다 더 오른 비율은 ${pc(IX.rec.entry.buy.beat, 1)}로 반반이었습니다. <a href="#/trust">과거 성적</a></p>`,
-    price: (o, r) => { const risk = o.said?.changed.find(c => c.kind === 'risk'); return `<h2>${o.price <= o.buy_px ? `지금 값은 살 값보다 ${pc(1 - o.price / o.buy_px)} 아래에 있습니다` : `${pc(1 - o.buy_px / o.price)} 내려오면 살 값입니다`}</h2><div class="hero ${o.entry} rl"><svg id="ruler" role="img" aria-label="살 값과 지금 값"></svg></div><ul class="list pl"><li><span>${px(o.buy_px)} 아래면 연 9%를 기대할 수 있습니다</span><b>살 값</b><small>추정이 빗나갈 폭까지 넣으면 ${px(o.buy_lo)}~${px(o.buy_hi)}입니다.</small></li><li><span>${px(o.rf_px)} 위면 국채 이자 수준이라 일부 줄일 값입니다</span><b>줄일 값</b></li><li><span>성장과 이익률을 낮게 잡으면 연 ${pc(o.er_lo, 1)}, 높게 잡으면 연 ${pc(o.er_hi, 1)}입니다</span><b>연 ${pc(o.er, 1)}</b></li><li><span>${ymd(o.price_d)} 종가, ${ymd(o.end)} 분기까지 반영했습니다</span><b>${o.next_guess ? ym(o.next) + '쯤' : ymd(o.next).slice(6)}</b><small>오른쪽은 다음 실적일입니다${o.next_guess ? ' (날짜 미정)' : ''}. 나오면 다시 계산합니다.</small></li>${risk ? `<li><span>계산에 넣지 않은 위험: ${esc(risk.text)}</span><b class="dn">위험</b></li>` : ''}</ul>`; },
+    price: (o, r) => { const risk = o.said?.changed.find(c => c.kind === 'risk'); const P = o.live?.p ?? o.price, turn = o.live && (P <= o.buy_px) !== (o.price <= o.buy_px); return `<h2>${P <= o.buy_px ? `지금 값은 살 값보다 ${pc(1 - P / o.buy_px)} 아래에 있습니다` : `${pc(1 - o.buy_px / P)} 내려오면 살 값입니다`}${turn ? ' <small>답은 오늘 종가로 다시 정합니다</small>' : ''}</h2><div class="hero ${o.entry} rl"><svg id="ruler" role="img" aria-label="살 값과 지금 값"></svg></div><ul class="list pl"><li><span>${px(o.buy_px)} 아래면 연 9%를 기대할 수 있습니다</span><b>살 값</b><small>추정이 빗나갈 폭까지 넣으면 ${px(o.buy_lo)}~${px(o.buy_hi)}입니다.</small></li><li><span>${px(o.rf_px)} 위면 국채 이자 수준이라 일부 줄일 값입니다</span><b>줄일 값</b></li><li><span>성장과 이익률을 낮게 잡으면 연 ${pc(o.er_lo, 1)}, 높게 잡으면 연 ${pc(o.er_hi, 1)}입니다</span><b>연 ${pc(o.er, 1)}</b></li><li><span>${ymd(o.price_d)} 종가, ${ymd(o.end)} 분기까지 반영했습니다</span><b>${o.next_guess ? ym(o.next) + '쯤' : ymd(o.next).slice(6)}</b><small>오른쪽은 다음 실적일입니다${o.next_guess ? ' (날짜 미정)' : ''}. 나오면 다시 계산합니다.</small></li>${risk ? `<li><span>계산에 넣지 않은 위험: ${esc(risk.text)}</span><b class="dn">위험</b></li>` : ''}</ul>`; },
     grow: o => {
       const Y = per === 'y', bank = o.kind === 'bank', need = o.g_need, chart = `<div class="col" data-l="${Y ? '해마다' : '분기마다'}"><h3>매출 성장률 <small>${Y ? `${ym(o.end).slice(6)} 분기까지 4분기 합계, 1년 전과 견줌` : '분기 매출, 1년 전 같은 분기와 견줌'}</small></h3><div class="fit"><svg id="gb" role="img" aria-label="${Y ? '해마다' : '분기마다'} 매출 성장률"></svg></div>${bank ? '' : `<div class="key"><span><i class="fact"></i>공시된 값</span>${Y ? '<span><i class="est"></i>추정, 붉은 선은 빗나갈 수 있는 범위</span>' : ''}</div>`}</div>`;
       if (bank) return `<div class="hr"><h2>자기자본 100달러로 한 해 ${(o.roe * 100).toFixed(1)}달러를 벌었습니다 <small>${q4(o)}</small></h2>${PER}</div><div class="cols"><div class="col" data-l="ROE"><h3>자기자본이익률(ROE) <small>4분기 합계, 5년 평균 ${pc(o.roe_avg, 1)}</small></h3><div class="fit"><svg id="roe" role="img" aria-label="자기자본이익률 추이"></svg></div></div>${chart}</div>`;
@@ -144,9 +176,10 @@
     when: o => {
       const W = o.when, at = { buy: 'buy', wait: 'careful', avoid: 'careful' }[o.entry], day = `${ymd(o.next).slice(6)}${o.next_guess ? '쯤' : ''} 실적`, first = W.filter(x => !x.both).sort((a, b) => a.near - b.near)[0] || W[0];
       const now = { buy: o.entry === 'buy' && ['지금 답: 사세요', `주가가 ${px(o.buy_px)} 아래에 있고 탈락 도장이 없는 동안 이어집니다.`], careful: at === 'careful' && [`지금 답: ${KO[o.entry]}`, o.entry === 'avoid' ? `주가가 ${px(o.avoid_px)} 위라 연 6.5%도 어렵습니다.` : o.why === 'price' ? `주가가 ${px(o.buy_px)}과 ${px(o.avoid_px)} 사이에 있습니다.` : o.why === 'quality' ? '값보다 확인 항목이 먼저 풀려야 합니다.' : '추정이 빗나갈 폭이 커서 여유가 모자랍니다.'], sell: o.holder !== 'hold' && [`지금 답: ${HO[o.holder]}`, `주가가 ${px(o.rf_px)} 아래로 내려오면 그대로 두세요로 돌아옵니다.`] };
-      const li = x => `<li><span>${esc(x.what)}</span><b>${esc(x.gap)}</b><small><i class="to">${esc(x.ans)}</i>지금 ${esc(x.now)} · ${x.when === 'price' ? '날마다 종가로 확인' : day + '에서 확인'}</small></li>`;
-      const col = (k, t, c) => { const L = W.filter(x => x.to === k), near = L.filter(x => x.near <= 6), S = near.length ? near : L.slice(0, 1), n = now[k]; return `<div class="col w ${c}" data-l="${t.slice(7)}"><h3>${t}</h3><ul class="list wl pl">${n ? `<li class="now"><span>${n[0]}</span><small>${n[1]}</small></li>` : ''}${S.map(li).join('') || (n ? '' : '<li><span>지금 자료에서 닿을 만한 조건이 없습니다.</span></li>')}</ul></div>`; };
-      return `<h2>${esc(first.what)} ${esc(first.ans)}로 바뀝니다 <small>가장 가까운 조건, 지금 ${esc(first.now)}</small></h2><p class="lead x">다른 조건이 그대로일 때 답이 바뀌는 값입니다. 굵은 숫자는 남은 거리입니다.</p><div class="cols cw">${col('buy', '이렇게 되면 사자', 'buy')}${col('careful', '이렇게 되면 조심하자', 'wait')}${col('sell', '이렇게 되면 팔자', 'avoid')}</div>`;
+      const li = x => `<li><span>${esc(x.what)}</span><b>${esc(x.gap)}</b><small><i class="to">${esc(x.ans)}</i>지금 ${esc(x.now)}<i class="dt"> · </i><span class="nb">${x.when === 'price' ? '날마다 종가로 확인' : day + '에서 확인'}</span></small></li>`;
+      const col = (k, t, c) => { const L = W.filter(x => x.to === k), near = L.filter(x => x.near <= 6), S = near.length ? near : L.slice(0, 1), n = now[k]; return `<div class="col w ${c}${S.length + (n ? 1 : 0) > 4 ? ' big' : ''}" data-l="${t.slice(7)}"><h3>${t}</h3><ul class="list wl pl">${n ? `<li class="now"><span>${n[0]}</span><small>${n[1]}</small></li>` : ''}${S.map(li).join('') || (n ? '' : '<li><span>지금 자료에서 닿을 만한 조건이 없습니다.</span></li>')}</ul></div>`; };
+      const size = ['buy', 'careful', 'sell'].map(k => { const L = W.filter(x => x.to === k), n = L.filter(x => x.near <= 6).length || Math.min(1, L.length); return n + (now[k] ? 1 : 0); }), big = size.map(n => n > 4);   // 줄이 많은 칸은 두 배로 넓혀 두 줄로 편다
+      return `<h2>${esc(first.what)} "${esc(first.ans)}"로 바뀝니다 <small>가장 가까운 조건, 지금 ${esc(first.now)}</small></h2><p class="lead x">다른 조건이 그대로일 때 답이 바뀌는 값입니다. 굵은 숫자는 남은 거리입니다.</p><div class="cols cw" style="--g:${big.map(b => b ? '2.6fr' : '1fr').join(' ')}">${col('buy', '이렇게 되면 사자', 'buy')}${col('careful', '이렇게 되면 조심하자', 'wait')}${col('sell', '이렇게 되면 팔자', 'avoid')}</div>`;
     }
   };
   const AFTER = {
@@ -162,11 +195,11 @@
     }
   };
   function ruler(el, w, o) {
-    const a = Math.min(o.price, o.buy_px, o.buy_lo) * .8, b = Math.max(o.price, o.avoid_px) * 1.22, X = v => 2 + (Math.log(v) - Math.log(a)) / (Math.log(b) - Math.log(a)) * (w - 4), B = X(o.buy_px), A = X(o.avoid_px), N = X(o.price), y = 62, h = 34, an = x => x < 90 ? 'start' : x > w - 90 ? 'end' : 'middle', W = 'style="fill:#fff"';
+    const P = o.live?.p ?? o.price, a = Math.min(P, o.buy_px, o.buy_lo) * .8, b = Math.max(P, o.avoid_px) * 1.22, X = v => 2 + (Math.log(v) - Math.log(a)) / (Math.log(b) - Math.log(a)) * (w - 4), B = X(o.buy_px), A = X(o.avoid_px), N = X(P), y = 62, h = 34, an = x => x < 90 ? 'start' : x > w - 90 ? 'end' : 'middle', W = 'style="fill:#fff"';
     const near = w < 600 || Math.abs(A - B) < 160; el.setAttribute('height', near ? 158 : 138);
     el.innerHTML = `<rect x="0" y="${y}" width="${B}" height="${h}" fill="#fff" opacity=".96"/><rect x="${B}" y="${y}" width="${A - B}" height="${h}" fill="#fff" opacity=".45"/><rect x="${A}" y="${y}" width="${w - A}" height="${h}" fill="#fff" opacity=".18"/>
       <path d="M${X(o.buy_lo)} ${y + h + 7}H${X(Math.min(b, o.buy_hi))}" stroke="#fff" stroke-width="3" opacity=".75"/>
-      <path d="M${N} ${y + h + 2}V34" stroke="#fff" stroke-width="3"/><path d="M${N} ${y}V${y + h}" stroke="var(--c)" stroke-width="3"/><circle cx="${N}" cy="34" r="6" fill="#fff"/>` + `<text x="${N}" y="20" font-size="19" font-weight="800" text-anchor="${an(N)}" ${W}>지금 ${px(o.price)}</text>`
+      <path d="M${N} ${y + h + 2}V34" stroke="#fff" stroke-width="3"/><path d="M${N} ${y}V${y + h}" stroke="var(--c)" stroke-width="3"/><circle cx="${N}" cy="34" r="6" fill="#fff"/>` + `<text x="${N}" y="20" font-size="19" font-weight="800" text-anchor="${an(N)}" ${W}>지금 ${px(P)}</text>`
       + (B > 130 ? `<text x="${12}" y="${y + 22}" font-size="15" font-weight="700" style="fill:var(--c)">살 만한 값</text>` : '') + (w - A > 90 ? `<text x="${w - 10}" y="${y + 22}" font-size="15" font-weight="700" text-anchor="end" ${W}>비싼 값</text>` : '')
       + `<text x="${B}" y="${y + h + 30}" font-size="15" font-weight="700" text-anchor="${an(B)}" ${W}>${px(o.buy_px)} (연 9%)</text><text x="${A}" y="${y + h + (near ? 52 : 30)}" font-size="15" font-weight="700" text-anchor="${an(A)}" ${W}>${px(o.avoid_px)} (연 6.5%)</text>`;
   }
@@ -205,9 +238,9 @@
   inp.onkeydown = e => { const B = $$('button', hits); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, Math.min(B.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); search(); $('[aria-selected=true]', hits)?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter' && B[sel]) pick(B[sel].dataset.t); else if (e.key === 'Escape') hits.innerHTML = ''; };
   hits.onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.t); }; document.addEventListener('pointerdown', e => { if (!e.target.closest('.find')) hits.innerHTML = ''; });
   const key = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')).toUpperCase().replace('.', '-');
-  const route = () => { clear(); const k = key(), v = !k || k === 'ALL' ? 'rank' : k === 'MAP' ? 'map' : k === 'TRUST' ? 'trust' : 'co'; document.body.dataset.v = v; $$('nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === v)); ({ rank, map, trust, co: () => company(k) })[v](); };
-  addEventListener('hashchange', route); wide.addEventListener('change', () => { if (document.body.dataset.v === 'rank') draw(); }); slim.addEventListener('change', () => IX && route());
+  const route = () => { clear(); lw?.stop(); lw = null; const k = key(), v = !k || k === 'ALL' ? 'rank' : k === 'MAP' ? 'map' : k === 'TRUST' ? 'trust' : 'co'; document.body.dataset.v = v; $$('nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === v)); $('#foot').textContent = v === 'rank' ? `${ymd(IX.price_d)} 종가. 점 하나가 회사 하나. 속이 빈 점은 살 값 아래지만 확인할 것이 남은 회사. 살 값은 해마다 9%를 기대할 수 있는 가장 높은 값. 점수가 높다고 더 오르는 것은 아닙니다.` : `주가 ${ymd(IX.price_d)} 종가. 추정은 틀릴 수 있고 투자 결정과 책임은 본인에게 있습니다.`; ({ rank, map, trust, co: () => company(k) })[v](); };
+  addEventListener('hashchange', route); wide.addEventListener('change', () => { if (document.body.dataset.v === 'rank') draw(); }); slim.addEventListener('change', () => IX && route()); document.fonts?.ready.then(() => { pack = null; if (IX && document.body.dataset.v === 'rank') draw(); });
   addEventListener('keydown', e => { if (e.target.closest('input') || document.body.dataset.v !== 'co') return; const a = $$('.pn > *')[e.key === 'ArrowLeft' ? 0 : e.key === 'ArrowRight' ? 1 : 9]; if (a?.href) location.hash = a.hash; });
   addEventListener('claude:export', e => { if ($('#tb')) e.detail.setRows('#tb', list().map(r => ({ 순위: r.rb ?? '', 회사: r.n, 티커: r.t, 판정: KO[r.entry || 'none'], '살 점수': r.sb ?? '', '팔 점수': r.ss ?? '', 기대수익률: r.er == null ? '' : pc(r.er, 1), '지금 값': r.price || '', '살 값': r.buy_px || '' }))); });
-  fetch('index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { IX = j; $('#foot').textContent = `주가 ${ymd(j.price_d)} 종가. 추정은 틀릴 수 있고 투자 결정과 책임은 본인에게 있습니다.`; route(); }).catch(() => { main.innerHTML = '<div class="pane solo"><div><h1>자료를 불러오지 못했습니다</h1><p class="lead">잠시 뒤 새로 고쳐 주세요.</p></div></div>'; });
+  fetch('index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { IX = j; foot(); route(); }).catch(() => { main.innerHTML = '<div class="pane solo"><div><h1>자료를 불러오지 못했습니다</h1><p class="lead">잠시 뒤 새로 고쳐 주세요.</p></div></div>'; });
 }

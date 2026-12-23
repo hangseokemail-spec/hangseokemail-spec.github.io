@@ -145,7 +145,7 @@ def ahead(signals, d, now, subject_type='stock', stock_market=True, prices=close
                 if q['answer'] != d['answer']:
                     sort, then = 'answer', f'{pricey(k, x, d["answer"], q["answer"])}"{words[q["answer"]]}"로 바뀝니다'
                 elif risky(q) != risky(d):
-                    sort, then = 'risk', '답은 그대로지만, 주가가 내려가는 흐름으로 봅니다' if risky(q) else '답은 그대로지만, 주가 흐름이 나쁘다는 경고는 사라집니다'
+                    sort, then = 'risk', '답은 그대로지만, 주가 흐름은 하락세로 봅니다' if risky(q) else '답은 그대로지만, 주가 흐름이 나쁘다는 경고는 사라집니다'
                 elif len(d['shut']) > 1 and k in d['shut']:
                     then = f'{policy.NAME[k]} 쪽은 좋아진 것으로 봅니다. {", ".join(policy.NAME[z] for z in d["shut"] if z != k)}도 함께 좋아져야 답이 바뀝니다'
             elif k in d['shut']:

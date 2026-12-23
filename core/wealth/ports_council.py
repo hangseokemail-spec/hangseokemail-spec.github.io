@@ -177,6 +177,8 @@ class Pool:
         self.axes = B.load(os.path.join(hub, 'core', 'thesis', 'axes.json'), {}) or {}
         # 레이더 넘김 묶음(radar/handoff.json) — 가이던스·콜 요지·약속 대비가 ① 펀더까지 가게(12/20 깊이 점검).
         # 창: 콜 날짜가 그 주 us_window 안 또는 그 앞 7일 안(늦게 나온 카드 포함).
+        full = B.load(os.path.join(hub, 'radar', 'latest.json'), {}) or {}
+        self.said = {it.get('t'): it.get('links') or [] for it in full.get('items') or []}   # 콜에서 실제로 말한 관계(12/23)
         self.radar = radar_index(B.load(os.path.join(hub, 'radar', 'handoff.json'), {}) or {}, self.w0, self.w1)
 
     def px(self, t):
@@ -239,13 +241,16 @@ class Pool:
         return c[-1] > sum(c[-50:]) / 50, c[-1] > sum(c[-200:]) / 200
 
     def links(self, t, n=6):
-        """점선면 — 이어진 기업: 공급망 앞뒤 마디(공급사·고객사) → 같은 마디(경쟁사) → 논리 카드 같은 축 → 같은 업종 시총 상위."""
+        """점선면 — 이어진 기업: 콜에서 말한 상대(레이더 latest.json) → 공급망 앞뒤 마디(공급사·고객사) → 같은 마디(경쟁사) → 논리 카드 같은 축 → 같은 업종 시총 상위."""
         got, seen = [], {t}
 
         def add(x, why):
             if x and x not in seen and len(got) < n and (x in self.prof or self.px(x)):
                 seen.add(x)
                 got.append((x, why))
+        rel = {'customer': '사 주는 고객', 'supplier': '사 오는 곳', 'partner': '협력사', 'rival': '경쟁사', 'stake': '지분 관계'}
+        for k in [k for k in (getattr(self, 'said', None) or {}).get(t) or [] if k.get('rel') in rel][:4]:   # 콜·10-K 근거가 있는 상대 먼저, 나머지는 아래 업종 지도로
+            add(k.get('ticker'), f"{rel[k['rel']]} — {k.get('line') or ''}"[:110])
         for ch in self.chains.get('chains') or []:
             steps = ch.get('steps') or []
             for i, st in enumerate(steps):
