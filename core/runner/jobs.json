@@ -974,7 +974,7 @@
    "cmd": [
     "(cd chart/tools && python intraday.py \"$RUNNER_CACHE/chart_px\")"
    ],
-   "timeout_min": 10,
+   "timeout_min": 15,
    "commit": {
     "paths": [
      "chart/data/intraday.json"
@@ -992,7 +992,9 @@
    "note": "2026-12-01 선생님 지시(신호 편지 picker 20261201-0510) — 장중 30분마다 지금 가격을 오늘 봉으로 넣어 종가 판정과 같은 계산, data/intraday.json만 씀. 캐시는 읽기만(임시 폴더에 복사). 토큰 없음. 시각은 chart-live(:02·:32)와 겹치지 않게 :17·:47",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "starve_min": 120,
+   "starve_why": "12/23 서버점검(API 실행기): 12/19 뒤 미국 장중 칸이 거의 다 밀림 — 장중 두 시간에 한 번은 맨 앞(30분마다는 큰 자리가 모자람) · 시간 한도 10→15분(12/19부터 507~535초로 늘어 넘침, 시세 받기 155초)"
   },
   {
    "name": "core-decisions",
@@ -1315,6 +1317,37 @@
     "big_busy_min": 5
    },
    "light_if_why": "12/22 13:14 작은 자리에서 80초·RSS 106MB로 끝난 적 있음(클라우드 최대 179MB) — 큰 자리가 긴 작업으로 차 있고 마지막 성공이 한 시간 넘게 묵었으면 작은 자리에서"
+  },
+  {
+   "name": "pb-future-log",
+   "lane": "signal",
+   "priority": 3,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "비공개 시험 기록이라 원장에만 씀 · 키 없음 · 공개 점수판과 원장의 어닝콜 카드를 읽음",
+   "mem_mb": 250,
+   "mem_src": "잼 173MB·51초(12/23 클라우드 341곳)",
+   "timeout_min": 10,
+   "cron": [
+    "50 10 * * 2-6",
+    "20 20 * * *"
+   ],
+   "late_ok_min": 300,
+   "after": [
+    "pb-board"
+   ],
+   "cmd": [
+    "LEDGER=\"$PWD\" python3 pb/future/log.py \"$RUNNER_HUB\""
+   ],
+   "commit": {
+    "paths": [
+     "pb/future/log",
+     "pb/future/dist"
+    ],
+    "message": "석스 콜 두 답 기록 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "지금 규칙의 답과 나쁜 경우의 모자람까지 본 답을 나란히 적음(비공개 시험, AI 부르지 않음, 공개 화면은 그대로). 같은 점수판 날짜는 한 번만. 1년 뒤 채점할 영업이익 예상 분포(dist)는 바뀐 회사만. 채점 2027-12-30·2028-12-29·2031-12-30(원장 pb/future/README.md)"
   },
   {
    "name": "pb-live",
@@ -1841,7 +1874,9 @@
    "where_why": "비공개 사본(top100-work·guru13f·seoks-ledger)과 시세 풀·장부를 읽음",
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리, prices·ledger 읽기)",
-   "need_1201": "-"
+   "need_1201": "-",
+   "starve_min": 1500,
+   "starve_why": "12/23 서버점검(API 실행기): 12/17 뒤 엿새 동안 밀려 사라짐 — 하루 넘게 안 돌면 맨 앞"
   },
   {
    "name": "gaps-fill-top100",
@@ -3680,7 +3715,8 @@
      "core/signal/hq/inbox",
      "core/signal/status.json",
      "core/b/inbox",
-     "core/a/LIMIT.json"
+     "core/a/LIMIT.json",
+     "core/a/duet_log.md"
     ],
     "message": "신호줄: 편지 상태 {kst_date} {kst_hm}(서버 signal-watch)"
    },
@@ -3796,7 +3832,9 @@
    "mem_mb": 25,
    "mem_src": "추정(표준 라이브러리)",
    "need_1201": "아니오",
-   "note": "12/22 금융 일감 20261221-2040: core/b/results/<날짜>/금융-<이름>-A.md 가 마감+10분까지 없으면 넘김표 fin-* 몫을 B 일감으로(A 한도 표시와 무관). 화면 점검이 정상이면 fin-brief·fin-cards는 안 씀"
+   "note": "12/22 금융 일감 20261221-2040: core/b/results/<날짜>/금융-<이름>-A.md 가 마감+10분까지 없으면 넘김표 fin-* 몫을 B 일감으로(A 한도 표시와 무관). 화면 점검이 정상이면 fin-brief·fin-cards는 안 씀",
+   "starve_min": 60,
+   "starve_why": "12/23 서버점검(API 실행기): 만든 뒤(12/22) 한 번도 안 돎 — 아침 창에 밀려 60분 한도를 넘기고 칸이 사라짐. 몇 초짜리라 08:45 뒤 맨 앞으로"
   },
   {
    "name": "a-late",
@@ -3995,7 +4033,9 @@
    "where_why": "기계적인 일",
    "mem_mb": 25,
    "mem_src": "추정",
-   "need_1201": "-"
+   "need_1201": "-",
+   "starve_min": 780,
+   "starve_why": "12/23 서버점검(API 실행기): 12/20 23:47 뒤 사흘 동안 칸 여섯이 밀려 사라짐"
   },
   {
    "name": "drive-inbox",
@@ -4195,7 +4235,9 @@
    "mem_src": "추정",
    "note": "12/14 금융고리 2차: 계정 A 받기 예약(04:35)이 한도로 실패하면 본판이 inbox에 남아 아침 소화에 X가 빠짐 → 04:45부터 서버가 합침(x_evening 같은 주소 하나)·inbox→done·score 수치(평가 글은 A 몫, evaluated false). A가 먼저 옮겼으면 skip_if로 아무것도 안 함. 마감판(-close)은 grok-close-digest. · 마지막 회차 05:40 = 아침 소화 digest-build(05:50) 앞(Dot 5: 늦게 합치면 소화에 안 들어감).",
    "need_1201": "아니오",
-   "where_why": "그록 본판 합침"
+   "where_why": "그록 본판 합침",
+   "starve_min": 1200,
+   "starve_why": "12/23 서버점검(API 실행기): 12/21 뒤 04:45~05:40 칸이 밀려 사라짐 — 05:50 소화 앞에 한 번은"
   },
   {
    "name": "grok-close-digest",
@@ -4909,7 +4951,9 @@
    "need_1201": "아니오",
    "settle": {
     "skip": "장중·뉴스 — 굳는 시각 점검 밖"
-   }
+   },
+   "starve_min": 780,
+   "starve_why": "12/23 서버점검(API 실행기): 12/19 뒤 밀려 사라짐(한도 30분) — 하루 두 칸 가운데 하나는 돌게"
   },
   {
    "lane": "signal",
@@ -4927,6 +4971,10 @@
    "timeout_min": 4,
    "est_min": 2,
    "name": "toss-live-probe",
+   "cron": [
+    "12 9 24 12 *",
+    "50 23 24 12 *"
+   ],
    "cmd": [
     "python3 core/toss/live_probe.py --out core/toss/live_probe.json"
    ],
@@ -4937,7 +4985,7 @@
     "message": "장중 시세 지연 재기 {kst_date} {kst_hm}(서버)"
    },
    "priority": 10,
-   "note": "12/23 석스님 '최대한 땡겨.. 모든 금융앱 동일': 웹소켓·토스 현재가·야후·서버 창구가 몇 초 늦나 재기. 깨우기 core/runner/kick/toss-live-probe.txt로만 돎",
+   "note": "12/23 석스님 '최대한 땡겨.. 모든 금융앱 동일': 웹소켓·토스 현재가·야후·서버 창구가 몇 초 늦나 재기. 깨우기 core/runner/kick/toss-live-probe.txt, 토스 프로그램을 켠 첫날(12/24 국내·미국 장)만 정시 — 결과 본 뒤 cron 지울 것",
    "need_1201": "아니오",
    "settle": {
     "skip": "장중 재기 — 굳는 시각 점검 밖"
@@ -5714,7 +5762,9 @@
    "where_why": "링크된 네이버 리서치 원문을 크롬으로 받음",
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
-   "note": "한 번에 40건까지. 링크마다 쪽수·미국 여부를 재서 미국이면 쪽수와 상관없이 원문 보관(seoks-ledger reports/<YYYY-MM>/ — 15쪽 이상 deep_queue.jsonl, 미만 brief_queue.jsonl), 모델 포트는 mp_queue.jsonl — 선생님 11/29 18:01·18:20. 12/1 O-hq-리포트함일원화(선생님 20:27 \"텔레그램이나 네이버 증권 리서치에서 리포트 찾으면 구글 드라이브에 넣어주고\"): 연 원문은 미국 아님·국내 종목(사흘 안)까지 모두 드라이브 AI/경제 리포트함 바로 아래에 YYYYMMDD_증권사_제목.pdf로 올림(core/reports/drive.py, rclone seoks-drive: 먼저·없으면 GDRIVE_RCLONE_TOKEN, 같은 md5면 안 올림, 장부 reports/drive/tg.jsonl). 원장 원문·큐는 예전 규칙(미국만) · 12/2 실행기: 드라이브 올리기가 붙은 뒤 12/1 22:37·12/2 10:37 두 번 15분 한도로 끊김(rc=124, 크롬 EPIPE) → 한도 40분 · 12/8 하루 10편 규칙: 20쪽 이상·미국만 후보로 남기고(daily10이 고름) 나머지는 버림, 리포트함 올리기 안 함(모델 포트는 Street MP용으로 남김)"
+   "note": "한 번에 40건까지. 링크마다 쪽수·미국 여부를 재서 미국이면 쪽수와 상관없이 원문 보관(seoks-ledger reports/<YYYY-MM>/ — 15쪽 이상 deep_queue.jsonl, 미만 brief_queue.jsonl), 모델 포트는 mp_queue.jsonl — 선생님 11/29 18:01·18:20. 12/1 O-hq-리포트함일원화(선생님 20:27 \"텔레그램이나 네이버 증권 리서치에서 리포트 찾으면 구글 드라이브에 넣어주고\"): 연 원문은 미국 아님·국내 종목(사흘 안)까지 모두 드라이브 AI/경제 리포트함 바로 아래에 YYYYMMDD_증권사_제목.pdf로 올림(core/reports/drive.py, rclone seoks-drive: 먼저·없으면 GDRIVE_RCLONE_TOKEN, 같은 md5면 안 올림, 장부 reports/drive/tg.jsonl). 원장 원문·큐는 예전 규칙(미국만) · 12/2 실행기: 드라이브 올리기가 붙은 뒤 12/1 22:37·12/2 10:37 두 번 15분 한도로 끊김(rc=124, 크롬 EPIPE) → 한도 40분 · 12/8 하루 10편 규칙: 20쪽 이상·미국만 후보로 남기고(daily10이 고름) 나머지는 버림, 리포트함 올리기 안 함(모델 포트는 Street MP용으로 남김)",
+   "starve_min": 1500,
+   "starve_why": "12/23 서버점검(API 실행기): 12/17 뒤 엿새 동안 큰 자리(350MB)를 못 얻어 사라짐 — 하루에 한 번은 맨 앞"
   },
   {
    "name": "stock-toss-check",
@@ -6144,7 +6194,9 @@
     "times": 3,
     "every_min": 20,
     "until": "23:30"
-   }
+   },
+   "starve_min": 1200,
+   "starve_why": "12/23 서버점검(API 실행기): 밤에 미룬 알림을 보내는 05시 칸이 넣은 뒤(12/22) 한 번도 안 돎"
   },
   {
    "name": "rehearsal-1202",
@@ -9222,6 +9274,46 @@
     }
    ],
    "note": "12/19 earnings 편지 ①(석스님 20:06 \"부족한거 다 채우고 있어?\"): 레이더에만 있고 TOP100 밖인 24곳(BRK-A 제외)의 최근 콜+직전 콜 녹취를 Equibles로 메움(Alpha Vantage·드라이브 안 씀). 같은 수집기를 --tickers로만 부름. 끝나면 radar-api-card가 after로 이어받음. 다시 하려면 kick 파일을 고침"
+  },
+  {
+   "name": "earnings-collect-fund",
+   "lane": "signal",
+   "priority": 2,
+   "repo": "seoks-ledger",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/fund/engine/calls.py\" . \"$RUNNER_ROOT/state/earnings\""
+   ],
+   "timeout_min": 40,
+   "nice": 15,
+   "env_opt": [
+    "EQUIBLES_KEY",
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "fund/digest"
+    ],
+    "message": "펀더멘털 어닝콜 전문 {kst_date} {kst_hm}(서버 earnings-collect-fund)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "EQUIBLES_KEY가 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "cron": [
+    "20 22 * * *"
+   ],
+   "late_ok_min": 180,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/earnings-collect-fund.txt"
+     ]
+    }
+   ],
+   "note": "전략실 12/23 21:45 답(core/signal/finance-apps/inbox/20261223-2145): 펀더멘털이 읽을 99곳(fund/calls_watch.json)의 최근 어닝콜 전문. 매일 도는 earnings-collect(21:40) 뒤에 남은 몫만, 하루 60회 가운데 10회는 남김. Alpha Vantage·드라이브 안 씀. 공용 digest/calls가 아니라 seoks-ledger fund/digest/calls/에 두어 카드 만들기(돈)가 따라붙지 않게 함. 손 실행 core/runner/kick/earnings-collect-fund.txt"
   },
   {
    "name": "radar-qa-api-test",
@@ -14370,10 +14462,14 @@
    "env": [
     "TELEGRAM_BOT_TOKEN"
    ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
    "cmd": [
     "python3 \"$RUNNER_HUB/core/notify/union_relay.py\" run --state \"$RUNNER_ROOT/state\" --out command/union/relay_status.json"
    ],
-   "timeout_min": 4,
+   "timeout_min": 6,
    "commit": {
     "paths": [
      "command/union"
@@ -14384,11 +14480,52 @@
    "where": "server",
    "where_why": "봇 토큰·드라이브 연결(rclone seoks-drive:)이 서버에만",
    "mem_mb": 80,
-   "mem_src": "추정(표준 라이브러리 + rclone 토큰 새로 고침·시트 한 탭 + 작업실 track.build 한 번)",
-   "note": "2026-12-13 석스님 \"너희들끼리의 일처리 과정을 너가 텔레그램에 공유해줄 수도 있나? 이건 너가 무슨 역할을 맡든 상관없이?\" — 연합 모임 장부(드라이브 AI/연합 모임, 12/13 09:19 옮김) '대화' 탭의 새 줄을 텔레그램 「연합 작전 중계」 방으로. 2분마다 시트를 보고(보낼 것 없으면 기록 없이 건너뜀) 종류 막힘·끝남은 바로, 나머지는 30분마다 묶음. 보낸 줄은 서버 state/union_relay.json(줄 번호+내용 해시)에 표시. 키·비밀번호·계좌·보유 종목 꼴은 가림. 시트 읽기 Sheets API → 드라이브 API 파일 id 내보내기(xlsx, 석스님 계정 토큰 — 폴더를 옮겨도 안 끊김) → 마지막으로 폴더 경로 xlsx. 읽기 실패 시에도 상태 파일은 커밋하고 10분마다 다시 시도. 대장이 누구든 상관없이 돎. 방 번호는 union-relay-find가 찾음 · 12/20 08:13 석스님 \"이번 수정에 맞춰\": union_watch.py로 작업실 지시 흐름 빨간 표시(지시했는데 시작 없음·시한 넘김·결과물 없음·못 함)는 바로, 풀림·석스님 지시와 관리실 일의 결과·Actions 배포 끝은 30분 묶음, 서버·집 PC가 대신 배포하거나 배포 늦음 편지가 오면 바로. 처음 켤 때는 요약 한 줄만.",
+   "mem_src": "추정(표준 라이브러리 + rclone 토큰 새로 고침·시트 한 탭 + 작업실 track.build 한 번 + 보낼 것이 있을 때만 API 한 번)",
+   "note": "2026-12-13 석스님 \"너희들끼리의 일처리 과정을 너가 텔레그램에 공유해줄 수도 있나? 이건 너가 무슨 역할을 맡든 상관없이?\" — 연합 모임 장부(드라이브 AI/연합 모임, 12/13 09:19 옮김) '대화' 탭의 새 줄을 텔레그램 「연합 작전 중계」 방으로. 2분마다 시트를 보고(보낼 것 없으면 기록 없이 건너뜀) 종류 막힘·끝남은 바로, 나머지는 30분마다 묶음. 보낸 줄은 서버 state/union_relay.json(줄 번호+내용 해시)에 표시. 키·비밀번호·계좌·보유 종목 꼴은 가림. 시트 읽기 Sheets API → 드라이브 API 파일 id 내보내기(xlsx, 석스님 계정 토큰 — 폴더를 옮겨도 안 끊김) → 마지막으로 폴더 경로 xlsx. 읽기 실패 시에도 상태 파일은 커밋하고 10분마다 다시 시도. 대장이 누구든 상관없이 돎. 방 번호는 union-relay-find가 찾음 · 12/20 08:13 석스님 \"이번 수정에 맞춰\": union_watch.py로 작업실 지시 흐름 빨간 표시(지시했는데 시작 없음·시한 넘김·결과물 없음·못 함)는 바로, 풀림·석스님 지시와 관리실 일의 결과·Actions 배포 끝은 30분 묶음, 서버·집 PC가 대신 배포하거나 배포 늦음 편지가 오면 바로. 처음 켤 때는 요약 한 줄만. · 12/24 05:58 석스님 \"나보라고 만든 거잖아 … 조금 더 친절하고 구체적으로\": 글은 core/notify/plain_say.py가 풀어 씀(Claude API work 등급·misc 칸·하루 30번까지, 안 되면 정해진 틀. agy는 큰 자리를 기다려야 해 승인 질문이 늦어지므로 안 씀).",
    "skip_if_pre": true,
    "own_clone": "relay",
    "own_clone_why": "12/22 hq: etf-us-changes(playwright 11~14분)가 장부 사본 잠금(repo-seoks-ledger@main)을 쥐어 08:32~08:44 승인실 질문 텔레그램 중계가 못 돎 → 짧은 중계 셋만 쓰는 장부 사본(relay). 디스크 장부 한 벌(약 1.5GB) 더 듦."
+  },
+  {
+   "name": "union-plain-try",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "once": "2026-12-24T06:11",
+   "once_until": "2026-12-24T12:00",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/union-plain-try.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/notify/plain_say.py\" try command/union/plain_try_in.json command/union/plain_try_out.json"
+   ],
+   "timeout_min": 12,
+   "nice": 10,
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "commit": {
+    "paths": [
+     "command/union/plain_try_out.json"
+    ],
+    "always": true,
+    "message": "텔레그램 글 풀어 쓰기 시험 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "API 키가 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리 + API)",
+   "own_clone": "relay",
+   "own_clone_why": "짧은 중계 작업들과 같은 장부 사본을 씀",
+   "note": "12/24 석스님 \"조금 더 친절하고 구체적으로\" — core/notify/plain_say.py가 실제로 나갔던 글을 어떻게 풀어 쓰는지 시험. 텔레그램에는 보내지 않음. 다시: core/runner/kick/union-plain-try.txt 내용 바꿔 푸시"
   },
   {
    "name": "union-room-out",
@@ -16212,6 +16349,74 @@
    ],
    "skip_if_pre": true,
    "log_skip": false
+  },
+  {
+   "name": "future-trace",
+   "cron": [
+    "5 20 * * *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/future/trace_future.py\" collect --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "future"
+    ],
+    "message": "미래 언급 모으기 {kst_date}(서버 future-trace)",
+    "theirs": true
+   },
+   "note": "12/23 요청 스레드: 매일 20:05(소화 pm 뒤). 사흘치를 다시 읽고 겹치면 건너뜀 — 하루 빠져도 다음 날 채움. 시험 core/future/test_trace.py. 순서: 아침 발행·시세 작업 뒤(우선 4)",
+   "lane": "quick",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "비공개 장부(seoks-ledger)의 소화 기록을 읽고 씀 — 서버 사본에서만",
+   "timeout_min": 5,
+   "late_ok_min": 240,
+   "priority": 4,
+   "mem_mb": 40,
+   "mem_src": "표준 라이브러리, 몇 초(요청 스레드 실측)"
+  },
+  {
+   "name": "future-week",
+   "cron": [
+    "10 21 * * 6"
+   ],
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/future/trace_future.py\" week --ledger . --hub \"$RUNNER_TMP/hub\" --task"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "future"
+     ],
+     "message": "미래 언급 주간 {kst_date}(서버 future-week)",
+     "theirs": true
+    },
+    {
+     "checkout": "{tmp}/hub",
+     "paths": [
+      "core/b/inbox"
+     ],
+     "message": "미래 언급 주간 일감 {kst_date}(서버 future-week)",
+     "theirs": true
+    }
+   ],
+   "note": "12/23 요청 스레드: 토 21:10(future-trace 뒤). 장부 future와 허브 core/b/inbox 두 곳 — 허브는 사본({tmp}/hub)으로 받아 커밋(drive-inbox와 같은 꼴). 여러 번 돌아도 일감은 한 번",
+   "lane": "quick",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "비공개 장부(seoks-ledger)의 소화 기록을 읽고 씀 — 서버 사본에서만",
+   "timeout_min": 5,
+   "late_ok_min": 240,
+   "priority": 4,
+   "mem_mb": 40,
+   "mem_src": "표준 라이브러리, 몇 초(요청 스레드 실측)"
   }
  ],
  "server": {
