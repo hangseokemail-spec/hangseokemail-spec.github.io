@@ -107,7 +107,7 @@ function chart(s,al){const sp=Math.exp(s),l=env(lo,s),h=env(hi,s),c=cx;c.globalA
  if(band&&!SM.plain){const bx=X(band.sp,sp),o=band.o*Math.max(0,Math.min(1,bx/90));if(o>.01){c.fillStyle=col(tone,.10*o);c.fillRect(Math.max(0,bx),g.t-6,W-g.r-Math.max(0,bx),g.b-g.t+6);
   if(bx>0){c.fillStyle=col(tone,.9*o);c.fillRect(bx-.75,g.t-24,1.5,g.b-g.t+24);c.font='600 14px Pretendard,"Apple SD Gothic Neo",system-ui';const w=c.measureText(band.name).width;c.textAlign=bx>w+20?'right':'left';c.fillText(band.name,bx+(bx>w+20?-8:8),g.t-13)}}}
  /* 그 기간이 시작한 값 */
- const y0=Y(P(sp),l,h);c.strokeStyle='#b9bec6';c.lineWidth=1;c.setLineDash([2,5]);c.beginPath();c.moveTo(0,y0);c.lineTo(W,y0);c.stroke();c.setLineDash([]);const vs=name(sp)+' 전 '+won(P(sp))+'원',up=P(sp)<=NOW,yt=up&&y0+19<g.b?y0+17:y0-8;baseTag=[vs,yt];
+ const y0=Y(P(sp),l,h);c.strokeStyle='#b9bec6';c.lineWidth=1;c.setLineDash([2,5]);c.beginPath();c.moveTo(0,y0);c.lineTo(W,y0);c.stroke();c.setLineDash([]);const se=Math.exp(Math.abs(s-goal)<.02?goal:s),vs=name(se)+' 전 '+won(P(se))+'원',up=P(sp)<=NOW,yt=up&&y0+19<g.b?y0+17:y0-8;baseTag=[vs,yt];
  /* 선: 점 간격은 두 배씩 바뀌고, 사라질 점은 옆 점들의 가운데로 미리 눕는다 */
  const lv=Math.log2(sp/(W/3.4)),j=Math.floor(lv),f=lv-j,q=2**j,n=Math.ceil(sp/q)+3,pts=[];
  const val=k=>P(k*q);for(let k=0;k<=n;k++){let p=val(k);if(k&1)p=p*(1-f)+(val(k-1)+val(k+1))/2*f;pts.push([X(k*q,sp),Y(p,l,h)])}
@@ -123,6 +123,8 @@ function chart(s,al){const sp=Math.exp(s),l=env(lo,s),h=env(hi,s),c=cx;c.globalA
   const tx=(sp>250?d.getFullYear()+'. ':'')+`${d.getMonth()+1}월 ${d.getDate()}일${hh}`;c.font='600 14px Pretendard,"Apple SD Gothic Neo",system-ui';const w=c.measureText(tx).width+20,bx=Math.max(8,Math.min(W-w-8,x-w/2));c.beginPath();c.roundRect(bx,g.t-36,w,28,7);c.fill();c.fillStyle='#fff';c.textAlign='left';c.fillText(tx,bx+10,g.t-17);read=P(a)}
  c.globalAlpha=1}
 /* 자리마다 구르는 숫자. 도중에 바꿔도 그때 자리에서 이어 구른다 */
+/* '이만큼' 세로선이 시작 가격 글자를 지나는 동안은 글자를 숨긴다 */
+const lineHits=()=>{if(!band||SM.plain)return false;const x=W-g.r-X(band.sp,Math.exp(s));return x>8&&x<128};
 let read=null,baseTag,tagO=0;const cols=[],pct=$('#pct');function roll(txt,dt){const ch=[...txt].reverse();while(cols.length<ch.length){const b=document.createElement('b');b.innerHTML='<em></em><em></em>';pct.prepend(b);cols.push({b,p:0,v:0,a:b.children[0],c:b.children[1]})}
  cols.forEach((o,i)=>{const t=ch[i];o.b.style.display=t===undefined?'none':'';if(t===undefined)return;if(!/\d/.test(t)){o.b.className='s';if(o.a.textContent!==t){o.a.textContent=t;o.a.style.position='static';o.c.textContent=''}o.a.style.transform='';o.p=null;return}
   o.b.className='';o.a.style.position='';if(o.p==null)o.p=+t;let d=((+t-o.p)%10+15)%10-5;if(SM.plain||SM.calm){o.p=+t;o.v=0}else for(let k=0;k<4;k++){d=((+t-o.p)%10+15)%10-5;o.v+=(240*d-28*o.v)*dt/4;o.p+=o.v*dt/4}
@@ -141,7 +143,7 @@ $('#price').innerHTML=`<b></b><i>원</i>`;const pr=$('#price b');
 SM.loop((dt)=>{
  if(!drag){const w=slow?4.6:8.6;if(SM.calm){s=goal}else for(let k=0;k<4;k++){v+=(w*w*(goal-s)-2*w*v)*dt/4;s+=v*dt/4}if(Math.abs(goal-s)<.0008&&Math.abs(v)<.002){s=goal;v=0;if(goal)slow=0}}
  if(fade<1)fade=Math.min(1,fade+dt/.3);
- tagO+=((!drag&&Math.abs(goal-s)<.006?1:0)-tagO)*Math.min(1,dt*(drag||Math.abs(goal-s)>.006?30:10));
+ tagO+=((!drag&&Math.abs(goal-s)<.006&&!lineHits()?1:0)-tagO)*Math.min(1,dt*(drag||Math.abs(goal-s)>.006?30:10));
  if(band){band.t+=dt;const moving=Math.abs(goal-s)>.01||drag,want=band.t<.1||moving||band.t<(band.keep?1.9:.5)?1:0;band.o+=(want-band.o)*Math.min(1,dt*(want?12:4));if(!want&&band.o<.01)band=null}
  const at=drag?s:goal,base=P(Math.exp(at)),now=hold!=null&&read?read:NOW,r=(now/base-1)*100,tt=Math.max(-1,Math.min(1,r/.25));tone=SM.plain?tt:tone+(tt-tone)*Math.min(1,dt*9);
  cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);read=null;if(fade<1){const e=fade*fade*(3-2*fade);chart(shown,1-e);chart(s,e)}else chart(s,1);

@@ -106,7 +106,8 @@ SM.loop((dt,now)=>{g.setTransform(R,0,0,R,0,0);
  let h=dt;if(stop>0){stop-=dt*1000;h=0}
  if(sw&&h){sw.t+=h;if(!sw.a0){sw.a0=ma.x;sw.up=ma.x<200?.04:0}const up=sw.up,n=clamp((sw.t-up)/.075,0,1),top=up?208:sw.a0;ma.x=sw.t<up?sw.a0+(208-sw.a0)*Math.sin(sw.t/up*1.571):top+(163-top)*n*n;ma.v=0;bod.t=-.5;if(n>=1){sw=null;hit();ma.x=163;ma.v=0;ma.t=163;ear.v=60;bod.x=1.1;SM.wait(LV[lv(ch)].stop+130).then(()=>{if(!held&&!sw)ma.t=222;bod.t=0});if(held==2)press();else if(tapQ){press();release()}tapQ=0;h=0}}
  if(h){if(!sw)ma.step(h);tk.step(h);bod.step(h);ear.step(h);const n=Math.max(1,Math.round(h*240));if(!SM.plain)for(let i=0;i<n;i++)phys(1/240)}
- gh.step(dt);pop.t=1;pop.step(dt);vow.step(dt);shake*=Math.exp(-dt*(stop>0?3:9));shx=SM.calm||SM.plain?0:(Math.sin(now*.11)*shake)*u;shy=SM.calm||SM.plain?0:(Math.sin(now*.137+1)*shake)*u*.8;
+ gh.step(dt);pop.t=1;pop.step(dt);vow.step(dt);shake*=Math.exp(-dt*(stop>0?3:14));const sa=Math.min(8,shake*u*.32); // 아이 화면이라 8px을 넘기지 않는다
+ shx=SM.calm||SM.plain?0:Math.sin(now*.11)*sa;shy=SM.calm||SM.plain?0:Math.sin(now*.137+1)*sa*.8;
  for(const b of B)if(b.dead)b.dead+=dt;B=B.filter(b=>b.dead<.2);
  g.fillStyle='#ffd02e';g.fillRect(0,0,W,H);g.save();g.translate(shx,shy);g.fillStyle='#ffe58a';g.beginPath();g.arc(cx+6*u,gy-34*u,41*u,0,7);g.fill();
  if(flash>0){g.fillStyle='#fff';g.globalAlpha=1;g.beginPath();const n=18;for(let i=0;i<n*2;i++){const a=i/n*Math.PI,r=(i%2?26:i%4?70:88)*u*(1.15-flash*.15);g.lineTo(cx+Math.cos(a)*r,gy-14*u+Math.sin(a)*r)}g.fill();g.globalAlpha=1;if(stop<=0)flash-=dt*7}
