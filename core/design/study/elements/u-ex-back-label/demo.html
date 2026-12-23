@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>낙엽 여섯 장</title>
+<style>
+*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;position:relative;font-family:Pretendard,"Noto Sans KR",sans-serif;color:#10202a;background:#cfe2ea;user-select:none}
+#bg{position:absolute;inset:0}
+.e{position:absolute;perspective:1500px;cursor:pointer;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:0}
+.p{position:absolute;inset:0 0 40px;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.3,.8,.25,1)}
+.on .p{transform:rotateY(180deg)}
+.f{position:absolute;inset:0;backface-visibility:hidden;background:linear-gradient(115deg,#ffffff66 0 18%,#ffffff24 18% 42%,#ffffff4a 42% 50%,#ffffff1f 50%);border:1.5px solid #ffffffcc;border-right:5px solid #8fc0b8}
+.b{transform:rotateY(180deg);border-right:1.5px solid #ffffffcc;border-left:5px solid #8fc0b8}
+.f svg{position:absolute;left:6%;top:4%;width:88%}
+.b svg{transform:scaleX(-1);opacity:.78;filter:saturate(.62) brightness(1.16);top:4%;width:88%}
+.l{position:absolute;left:9%;right:9%;background:#fff;color:#10202a}
+.c{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
+h1{position:absolute;left:52px;top:44px;font-size:76px;line-height:1.1;font-weight:800;letter-spacing:-.05em}
+.t{position:absolute;left:54px;top:232px;font-size:22px;line-height:1.55;width:340px;word-break:keep-all}
+small{position:absolute;left:54px;bottom:26px;font-size:15px;color:#d8e4e8}
+</style>
+<svg id="bg" viewBox="0 0 1366 1024"></svg>
+<h1>이름표는<br>뒤에 있다</h1><p class="t" id="t"></p>
+<div id="r"></div><small>지어낸 예. 잎의 생김새는 특징만 살려 그렸다.</small>
+<script>
+// 바탕: 푸른 낮빛이 드는 벽과 젖은 듯한 검은 바닥
+{let o='<defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#10191e"/><stop offset="1" stop-color="#26343b"/></linearGradient><linearGradient id="v" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#bfe0ee" stop-opacity=".5"/><stop offset="1" stop-color="#bfe0ee" stop-opacity="0"/></linearGradient></defs><rect width="1366" height="612" fill="#bcd9e5"/>';
+for(let i=0;i<24;i++)o+=`<rect x="${i*58}" width="57" height="612" fill="${i%2?'#c6e0ea':'#d3e8ef'}"/>`;
+o+='<rect y="612" width="1366" height="412" fill="url(#g)"/>';for(let i=0;i<24;i+=2)o+=`<rect x="${i*58-6}" y="612" width="44" height="${120+(i*37)%90}" fill="url(#v)"/>`;bg.innerHTML=o}
+// 잎 여섯. 200×230 안에 그린다
+const pol=(f,cx,cy,n=360)=>{let d='';for(let i=0;i<=n;i++){const a=i/n*2*Math.PI,r=f(a);d+=(i?'L':'M')+(cx+r*Math.sin(a)).toFixed(1)+' '+(cy-r*Math.cos(a)).toFixed(1)}return d+'Z'};
+const ray=(L,cx,cy,c,w)=>L.map(([a,r])=>`M${cx} ${cy}L${(cx+r*Math.sin(a*Math.PI/180)).toFixed(1)} ${(cy-r*Math.cos(a*Math.PI/180)).toFixed(1)}`).join('');
+function lobes(L,w,base,q=.82,j=.05){return a=>{let d=a*180/Math.PI;if(d>180)d-=360;let r=base;for(const[c,h]of L){const t=Math.abs(d-c)/w;if(t<1)r=Math.max(r,base+(h-base)*(1-t)**q*(1+j*Math.sin(t*26)))}return r}}
+let cn=0;const wrap=(p,v,c,k,st)=>`<svg viewBox="0 0 200 230"><clipPath id="c${++cn}"><path d="${p}"/></clipPath><path d="${st}" stroke="${k}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="${p}" fill="${c}" stroke="${k}" stroke-width="1.2" stroke-linejoin="round"/><path clip-path="url(#c${cn})" d="${v}" stroke="${k}" stroke-width="1.7" fill="none" opacity=".75" stroke-linecap="round"/></svg>`;
+const oval=(w,h,s)=>{let L=[],R=[];for(let i=0;i<=44;i++){const t=i/44,y=22+h*t,x=w*Math.sin(Math.PI*t**.8)**.85+(i%2?s:0);L.push(`${(100-x).toFixed(1)} ${y.toFixed(1)}`);R.unshift(`${(100+x).toFixed(1)} ${y.toFixed(1)}`)}return'M'+L.join('L')+'L'+R.join('L')+'Z'};
+const pin=(h,n,w)=>{let d=`M100 26V${22+h}`;for(let i=1;i<=n;i++){const y=22+h*(.12+.78*i/n),q=w*Math.sin(Math.PI*(.1+.8*i/n)**.8);d+=`M100 ${y.toFixed(0)}Q${100-q*.5} ${(y-12).toFixed(0)} ${(100-q).toFixed(0)} ${(y-28).toFixed(0)}M100 ${y.toFixed(0)}Q${100+q*.5} ${(y-12).toFixed(0)} ${(100+q).toFixed(0)} ${(y-28).toFixed(0)}`}return d};
+const ML=[[0,112],[40,106],[-40,106],[82,92],[-82,92],[124,62],[-124,62]],PL=[[0,104],[56,98],[-56,98],[112,64],[-112,64]];
+const gv=(()=>{let d='';for(let a=-58;a<=58;a+=5.8){const s=Math.sin(a*Math.PI/180),c=Math.cos(a*Math.PI/180);d+=`M100 158L${(100+s*60).toFixed(0)} ${(158-c*60).toFixed(0)}L${(100+Math.sin((a-1.6)*Math.PI/180)*108).toFixed(0)} ${(158-Math.cos((a-1.6)*Math.PI/180)*108).toFixed(0)}M${(100+s*60).toFixed(0)} ${(158-c*60).toFixed(0)}L${(100+Math.sin((a+1.8)*Math.PI/180)*108).toFixed(0)} ${(158-Math.cos((a+1.8)*Math.PI/180)*108).toFixed(0)}`}return d})();
+const oak=(()=>{const L=[],R=[];for(let i=0;i<=120;i++){const t=i/120,y=20+168*t,w=62*Math.sin(Math.PI*t**1.25*.96+.06)**.8*(1-.55*t*t*0)+0,x=Math.max(3,w*(.84+.2*Math.sin(t*Math.PI*2*6.5-1.2)));L.push(`${(100-x).toFixed(1)} ${y.toFixed(1)}`);R.unshift(`${(100+x).toFixed(1)} ${y.toFixed(1)}`)}return'M'+L.join('L')+'L'+R.join('L')+'Z'})();
+const Z={
+ 은행나무:[wrap('M100 160C84 150 50 140 6 104 0 98 4 90 10 86 14 66 34 50 52 48 66 38 84 38 96 46L99 74 104 46C116 38 136 38 148 48 166 50 186 66 190 86 196 90 200 98 194 104 150 140 116 150 100 160Z',gv,'#f2bd1d','#8f6500','M100 158C101 184 96 204 88 224'),'부채꼴이다. 잎맥이 끝까지 둘씩 갈라진다.'],
+ 단풍나무:[wrap(pol(lobes(ML,25,38,1.12,.035),100,118),ray(ML.map(([a,r])=>[a,r*.86]),100,118),'#d8351c','#6e0f05','M100 126C101 160 106 190 112 222'),'손바닥처럼 일곱 갈래. 끝이 뾰족하다.'],
+ 신갈나무:[wrap(oak,pin(158,8,54),'#b8752e','#5a3007','M100 184V206'),'물결치는 가장자리. 잎자루가 아주 짧다.'],
+ 벚나무:[wrap(oval(48,166,1.8),pin(160,8,42),'#e8783a','#7a2f0a','M100 186C100 204 104 216 110 226'),'둥근 달걀꼴. 가장자리가 잔톱니다.'],
+ 버즘나무:[wrap(pol(lobes(PL,44,46),100,122),ray(PL.map(([a,r])=>[a,r*.85]),100,122),'#c9a04c','#5f4310','M100 130C100 170 98 200 94 224'),'어른 손보다 크다. 다섯 갈래가 얕다.'],
+ 감나무:[wrap(oval(64,164,0),pin(158,6,54),'#c94a2a','#5e1a08','M100 184V212'),'두껍고 매끈하다. 톱니가 없다.']};
+// [이름, 왼쪽, 위, 폭, 높이, 뒤로 돌았나] 먼 것부터
+const E=[['버즘나무',342,352,132,304,0],['감나무',1222,344,138,314,0],['신갈나무',212,404,160,356,1],['벚나무',52,476,190,430,0],['단풍나무',900,140,352,760,1],['은행나무',474,60,410,888,0]];
+const st=Object.fromEntries(E.map(e=>[e[0],e[5]]));
+E.forEach(([n,x,y,w,h],i)=>{const k=w/410,d=document.createElement('button');d.className='e'+(st[n]?' on':'');d.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;d.setAttribute('aria-label',n);
+ const big=k>.8;
+ d.innerHTML=`<div class="p"><div class="f">${Z[n][0]}</div><div class="f b">${Z[n][0]}<div class="l" style="top:${big?54:52}%;padding:${big?'18px 20px 20px':'7px 6px'};${big?'':'left:4%;right:4%;text-align:center'}"><b style="display:block;font-size:${big?42:21}px;letter-spacing:-.045em;font-weight:800">${n}</b>${big?`<span style="display:block;margin-top:8px;font-size:20px;line-height:1.5;word-break:keep-all">${Z[n][1]}</span>`:''}</div></div></div>
+ <svg class="c" width="${176*k}" height="${132*k}" viewBox="0 0 176 132"><path d="M0 22L20 0H176V108L156 132H0Z" fill="#7f8a8c"/><path d="M0 22H156V132H0Z" fill="#b9c0bf"/><path d="M0 22L20 0H176L156 22Z" fill="#d9dedc"/><path d="M62 22h34l-7 40H69z" fill="#7a5a38"/><circle cx="24" cy="60" r="2.5" fill="#8d9695"/><circle cx="128" cy="96" r="3" fill="#8d9695"/><circle cx="112" cy="50" r="2" fill="#8d9695"/></svg>`;
+ d.onclick=()=>{st[n]^=1;d.classList.toggle('on');say()};r.append(d)});
+function say(){const k=Object.values(st).filter(Boolean).length;t.innerHTML=k==6?'여섯 장을 모두 돌아봤다. 내일은 차례를 바꿔 다시 건다.':`오늘 낙엽 여섯 장 가운데 <b>${k}장</b>을 돌아봤다. 잎만 보고 이름을 떠올린 뒤 눌러서 뒤로 간다.`}
+say();
+</script></html>
