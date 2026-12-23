@@ -92,7 +92,7 @@ def fallback(subject, signals, d):
         if d['answer'] == 'wait' and len(d['shut']) > 1:
             line = ', '.join(policy.NAME[k] for k in d['shut']) + ' 양쪽이 모두 좋아질 때까지 기다립니다.' if len(d['shut']) == 2 else '세 가지가 모두 좋아질 때까지 기다립니다.'
         elif d['answer'] == 'wait':
-            line = first[0] if first else d['why']
+            line = first[0] if first and not d['engines'][d['lead']].get('moat') else d['why']
         elif lead['verdict'].get(d['kind']) != d['answer']:   # 따른 앱의 말과 답의 세기가 다르면 그 앱의 문장을 앞세우지 않는다
             line = d['why']
         else:
