@@ -9,7 +9,7 @@ CASH = ('Payment', 'Purchase', 'Expenditure', 'Addition', 'Acquisition', 'Acquir
 NOT = ('Repurchase', 'Accrued', 'Incurred', 'NotYetPaid', 'Noncash', 'Depreciation', 'Proceeds', 'StockIssued', 'ProForma', 'Tax', 'Lease', 'Percent')
 
 
-def short(): return [t for t in sorted(pool.screen()) if (pool.rows(t) or [{}])[-1].get('capex_est')]
+def short(): return [t for t in sorted(pool.sets()['sp500']) if (pool.rows(t) or [{}])[-1].get('capex_est')]
 
 def probe():
     if os.path.exists(OUT) and json.load(open(OUT)).get('at', '') > (dt.date.today() - dt.timedelta(days=30)).isoformat(): return
