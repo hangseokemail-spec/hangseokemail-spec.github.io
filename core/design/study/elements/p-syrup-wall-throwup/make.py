@@ -44,7 +44,7 @@ def hi(g):
     r=g.buffer(-13);e=r.difference(A.translate(r,7,9)).buffer(-1.6).buffer(1.6);return U([p for p in polys(e) if p.area>170])
 low=both.difference(A.translate(both,-12,-15))
 svg+=path(low.difference(cut.difference(A1)).buffer(-.6),'#c4234f',.25,opacity='.55')
-svg+=path(hi(A1).union(hi(A2.difference(cut))),'#fffdf2',.2)
+svg+=path(hi(A1).union(hi(A2).difference(cut.buffer(4))),'#fffdf2',.2)
 # 물방울 무늬 몇 개
 dots=[(300,880,14),(336,890,7),(1150,700,16),(1146,744,9),(1158,650,8),(560,560,11),(530,566,6),(905,240,9),(930,236,5)]
 svg+=''.join(f'<circle cx="{x-(14 if x>690 else 0)}" cy="{y}" r="{r}" fill="#fffdf2"/>' for x,y,r in dots)

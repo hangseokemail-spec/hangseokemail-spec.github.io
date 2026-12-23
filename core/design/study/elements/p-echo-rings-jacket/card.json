@@ -1,0 +1,44 @@
+{
+ "id": "p-echo-rings-jacket",
+ "name": "제목이 메아리로 번져 책을 감싼 덧싸개",
+ "date": "2026-12-23",
+ "made": {
+  "at": "2026-10",
+  "how": "릿허브 목록에 적힌 달"
+ },
+ "site": "Barbi Marković, tr. Jen Calleja, Minihorror (cover design by Henry Petrides, illustration by Ivana Klickovic (Faber & Faber [UK], October))",
+ "url": "https://lithub.com/the-135-best-book-covers-of-2026/",
+ "saw": "제목과 지은이 글자를 네댓 겹 테로 밀어 올려 떨림을 만든다. 견본은 테를 끝까지 넓혀 책등을 넘어 뒤표지까지 보냈다.",
+ "why": "그림을 따로 그리지 않아도 글자가 그림을 낳는다. 테가 멀어질수록 넓어져 소리가 퍼지는 것으로 읽힌다.",
+ "use": "음악 앱 표지, 과학 수업 첫 장, 게임 제목의 울림, 포장지",
+ "avoid": "작은 글을 테 위에 바로 얹을 때(꼭 색 딱지를 깐다). 움직이면 눈이 어지러우니 멈춘 그림으로만.",
+ "sk": "echo-rings-jacket",
+ "seen": true,
+ "field": "all",
+ "art": "글자",
+ "first": "분홍 물결 속 크림색 ‘메아리’",
+ "again": "책등에서 같은 제목을 다시 만나고 뒤표지까지 물결을 따라간다",
+ "sit": [
+  "stage",
+  "persuade",
+  "glance"
+ ],
+ "con": [
+  "text",
+  "image"
+ ],
+ "values": {
+  "글꼴": "가속원 400(제목, 가로 112%로 넓힘), IBM 플렉스 산스 KR 600·400",
+  "크기비": "제목 한 자 높이 약 26%, 지은이 2.6%. 10:1. 책등 제목 58px은 책등 너비의 78%",
+  "줄높이": "제목 212/232(0.91), 뒤 글 25/37",
+  "자간": "0",
+  "문단모양": "제목 세로 석 자, 작은 글은 색 딱지 안 왼끝 맞춤",
+  "짝": "속이 거의 없는 뚱뚱한 고딕과 보통 고딕",
+  "색": "분홍 #ff5fa2와 짙은 초록 #0a4a36을 번갈아, 글자와 딱지 #fff0b8",
+  "테": "첫 겹 22에서 시작해 겹마다 1.9씩 넓힌다. 이음새는 둥글게"
+ },
+ "measured": "우리 견본의 값은 demo.html 코드의 값이다. 원작 치수는 500px 안팎 표지 그림에서 눈으로 어림했다.",
+ "demo": "demo.html",
+ "by": "P팀 15자리 오퍼스",
+ "rebuild": null
+}

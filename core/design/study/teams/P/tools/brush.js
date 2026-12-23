@@ -1,6 +1,6 @@
 /* 붓 흉내: 뼈대 점과 눌림(굵기)만 적으면 털 가닥으로 긋는다. 바깥 파일 없음, 우리가 만든 것(마음대로 씀).
    한 획 = "x,y,굵기 x,y,굵기 …"  또는 {p:"…", dry:[처음,끝], fray:끝이 갈라지는 길이, head:들머리 갈라짐, side:한쪽만 마름(-1..1), ink:먹 0..1, fade:끝으로 옅어짐}
-   Brush.write(ctx, 획들, {x,y,k:배율, rot:도, slant, fat:굵기배, color, dpr, seed, nib:붓 자리 납작함(1 둥근 붓), ang:붓 잡은 각, hair:털 굵기,
+   Brush.write(ctx, 획들, {x,y,k:배율, rot:도, slant, fat:굵기배, press:굵고 가는 차이 키우기(1 그대로, 1.5 크게), color, dpr, seed, nib:붓 자리 납작함(1 둥근 붓), ang:붓 잡은 각, pow:붓 자리 모남(2 둥긂, 5 네모남. 옛 글씨·새김), hair:털 굵기,
      rough:가장자리 떨림, wave:떨림의 길이px, wet:번짐px, grain:종이결, tone:먹의 짙고 옅음, soft:옅은 먹 그대로, wash:겹칠수록 짙어지는 묽은 먹 0..1})
    dry 0 흠뻑 / .3 줄무늬 조금 / .5 갈필 / .65 거의 마름 */
 (function(G){
@@ -23,18 +23,18 @@ function spline(P,step){var o=[],i,n=P.length;
 /* 점마다 붓 자리(타원)를 찍으며, 그 자리가 붓의 몇째 털(c)이 몇 걸음째(s) 지난 곳인지 적는다. 마름은 털마다 결정된다. */
 function stroke(B,cw,ch,st,o,seed,M){
  if(typeof st==='string'||Array.isArray(st))st={p:st};
- var D=o.dpr,k=o.K,P=parse(st.p).map(function(q){var x=q[0]-(o.slant||0)*q[1],y=q[1];return[M[4]+(M[0]*x-M[1]*y)*k,M[5]+(M[1]*x+M[0]*y)*k,q[2]*k*(o.fat||1)]});
+ var D=o.dpr,k=o.K,P=parse(st.p).map(function(q){var x=q[0]-(o.slant||0)*q[1],y=q[1];return[M[4]+(M[0]*x-M[1]*y)*k,M[5]+(M[1]*x+M[0]*y)*k,(o.press?Math.max(2.6,14*Math.pow(q[2]/14,o.press)):q[2])*k*(o.fat||1)]});
  var S=spline(P,1.3*D),n=S.length,i,W=0,s=[0],x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(i=0;i<n;i++){var w=S[i][2]=Math.max(.6*D,S[i][2]);W=Math.max(W,w);if(i)s[i]=s[i-1]+Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]);
-  x0=Math.min(x0,S[i][0]-w*.6);x1=Math.max(x1,S[i][0]+w*.6);y0=Math.min(y0,S[i][1]-w*.6);y1=Math.max(y1,S[i][1]+w*.6)}
+  x0=Math.min(x0,S[i][0]-w*.75);x1=Math.max(x1,S[i][0]+w*.75);y0=Math.min(y0,S[i][1]-w*.75);y1=Math.max(y1,S[i][1]+w*.75)}
  x0=Math.max(0,Math.floor(x0)-2);y0=Math.max(0,Math.floor(y0)-2);x1=Math.min(cw,Math.ceil(x1)+2);y1=Math.min(ch,Math.ceil(y1)+2);var bw=x1-x0,bh=y1-y0;if(bw<1||bh<1)return;
  var A=new Float32Array(bw*bh),E=new Float32Array(bw*bh),L=s[n-1]||1,g=function(a,b){return st[a]!=null?st[a]:o[a]!=null?o[a]:b};
  var d=g('dry',0);if(typeof d==='number')d=[d*.3,d];
- var fr=g('fray',0)*k,hd=g('head',0)*k,side=g('side',0),sq=g('nib',.72),an=g('ang',-42)*Math.PI/180,ro=g('rough',.06),wv=g('wave',24),ca=Math.cos(an),sa=Math.sin(an),ink=g('ink',1),fade=g('fade',0),edge=g('edge',0),hs=g('hair',3.2)*D;
+ var fr=g('fray',0)*k,hd=g('head',0)*k,side=g('side',0),sq=g('nib',.72),an=g('ang',-42)*Math.PI/180,ro=g('rough',.06),wv=g('wave',24),pw=g('pow',2),ca=Math.cos(an),sa=Math.sin(an),ink=g('ink',1),fade=g('fade',0),edge=g('edge',0),hs=g('hair',3.2)*D;
  for(i=0;i<n;i++){var a=S[Math.max(0,i-4)],b=S[Math.min(n-1,i+4)],q=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/q,ty=(b[1]-a[1])/q,X=S[i][0],Y=S[i][1],h=S[i][2]/2;
-  var ed1=1+ro*2*(noise(s[i]/(wv*D),3,seed)-.5)+ro*.8*(noise(s[i]/(5*D),4,seed)-.5),ed2=1+ro*2*(noise(s[i]/(wv*D),9,seed)-.5)+ro*.8*(noise(s[i]/(5*D),8,seed)-.5),hm=h*(1+ro*1.5);
+  var ed1=1+ro*2*(noise(s[i]/(wv*D),3,seed)-.5)+ro*.8*(noise(s[i]/(5*D),4,seed)-.5),ed2=1+ro*2*(noise(s[i]/(wv*D),9,seed)-.5)+ro*.8*(noise(s[i]/(5*D),8,seed)-.5),hm=h*(1+ro*1.5)*(pw>2?1.42:1);
   var ya=Math.max(y0,Math.floor(Y-hm)),yb=Math.min(y1-1,Math.ceil(Y+hm)),xa=Math.max(x0,Math.floor(X-hm)),xb=Math.min(x1-1,Math.ceil(X+hm));
-  for(var y=ya;y<=yb;y++)for(var x=xa;x<=xb;x++){var ex=x-X,ey=y-Y,u=ex*ca+ey*sa,v=(-ex*sa+ey*ca)/sq,cr=(-ex*ty+ey*tx),rr=Math.sqrt(u*u+v*v)/(h*(cr>0?ed1:ed2));
+  for(var y=ya;y<=yb;y++)for(var x=xa;x<=xb;x++){var ex=x-X,ey=y-Y,u=ex*ca+ey*sa,v=(-ex*sa+ey*ca)/sq,cr=(-ex*ty+ey*tx),rr=(pw===2?Math.sqrt(u*u+v*v):Math.pow(Math.pow(Math.abs(u),pw)+Math.pow(Math.abs(v),pw),1/pw))/(h*(cr>0?ed1:ed2));
    if(rr>=1)continue;var al=s[i]+ex*tx+ey*ty,c=cr/h,r=al<0?0:al>L?1:al/L,dd=d[0]+(d[1]-d[0])*r,z=1,e=Math.min(1,(1-rr)*h/(1.1*D));
    if(dd>.02){dd+=.16*c*c*c*c+side*c*.4;var hc=c*W*.5,no=.55*noise(hc/(hs*2.6)+50,al/(230*D),seed+5)+.3*noise(hc/hs+90,al/(120*D),seed+6)+.15*noise(x/(1.8*D),y/(1.8*D),77),t=(no-dd*.92)/.07+.5;if(t<=0)z=0;else if(t<1)z*=t}
    if(fr&&al>L-fr*(noise(c*W*.5/(hs*1.7),2,seed+8)*1.1))z=0;if(hd&&al<hd*noise(c*W*.5/(hs*1.7),5,seed+9)-h*.5)z=0;
