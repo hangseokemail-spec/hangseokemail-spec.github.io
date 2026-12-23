@@ -2461,13 +2461,13 @@
     "TG_API_ID",
     "TG_API_HASH"
    ],
-   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\"",
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'",
    "skip_on": [
     "cron"
    ],
    "cmd": [
     "D=$(TZ=Asia/Seoul date +%F)",
-    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && [ ! -s \"../data/raw/$D/telegram.json\" ]; then echo \"03:40 텔레그램이 없어 대비로 받음\"; timeout 300 python collect_telegram.py || echo \"텔레그램 실패\"; fi"
+    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && ! { test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'; }; then echo \"03:40 텔레그램이 없거나 덜 받아 대비로 받음\"; TEXT_SEC=200 TOTAL_SEC=270 timeout -s INT -k 20 330 python -u collect_telegram.py || echo \"텔레그램 실패(끝 상태 $?)\"; fi"
    ],
    "timeout_min": 8,
    "commit": {
@@ -2507,22 +2507,23 @@
     "TG_API_ID",
     "TG_API_HASH"
    ],
-   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\"",
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'",
    "cmd": [
     "test -f ../config/tg_session.enc || { echo \"텔레그램 세션 파일(config/tg_session.enc) 없음\"; exit 1; }",
-    "rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; if [ $rc -eq 124 ] || [ $rc -eq 137 ]; then echo \"텔레그램 수집 9분 넘게 멈춤 — 한 번 더\"; rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; fi; [ $rc -eq 0 ] || exit $rc",
-    "python egzion.py build --max-fetch 30 || echo \"이그전 서재 갱신 실패(수집은 그대로)\""
+    "ok() { test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'; }; rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; if [ $rc -ne 0 ] && ! ok; then echo \"글을 다 못 받음(끝 상태 $rc) — 한 번 더\"; rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; fi; if [ $rc -ne 0 ] && ok; then echo \"글은 다 받음, 본문 채우기만 끊김(끝 상태 $rc)\"; rc=0; fi; [ $rc -eq 0 ] || exit $rc",
+    "timeout -k 10 240 python egzion.py build --max-fetch 30 || echo \"이그전 서재 갱신 실패(수집은 그대로)\""
    ],
-   "timeout_min": 20,
+   "timeout_min": 24,
    "nice": 15,
    "commit": {
     "paths": [
      "data/raw",
      "data/archive/egzion"
     ],
-    "message": "텔레그램 수집 {kst_date} {kst_hm}"
+    "message": "텔레그램 수집 {kst_date} {kst_hm}",
+    "always": true
    },
-   "note": "12/22 수신기: 12/21·12/22 새벽 15분 시간 초과(멈춤) → 9분에 끊고(SIGINT — 로그에 멈춘 자리가 남음) 한 번 더, 전체 20분. 정상 회차는 4~7.5분 · O-hq-13(11/29): collect.yml의 텔레그램 단계만(사용자 세션 Telethon, 잠긴 세션 config/tg_session.enc). 매일(일·월 것도 화요일 호 prep_digest가 최대 4일 합쳐 읽음). 04:26 편집국 시작·04:28 nd-collect(finviz_quotes가 텔레그램 종목을 씀)보다 먼저. 같은 세션을 두 곳에서 동시에 쓰지 않는다(깃허브 Actions 끈 뒤에만) · 12/17 석스님 \"이그전 자료 잘 받아와야 함\": 수집 뒤 tools/egzion.py build로 이그전 서재(data/archive/egzion — 텔레그램 글·블로그 본문·글 속 링크·KB 리포트 PDF) 갱신, 못 연 링크는 link_fail.json → egzion-pickle이 피클에 넘김",
+   "note": "12/23 a-takeover(편지 20261223-1300): 글 먼저 저장·PDF와 링크는 둘째 바퀴(한 건 45초, 전체 8분, PDF 글자 뽑기는 따로 띄운 프로세스 400MB 상한). 중간에 죽어도 받은 글이 올라가게 commit always, 덜 받은 판(\"partial\")만 다시 받음. 정상 6~9분 · 12/22 수신기: 12/21·12/22 새벽 15분 시간 초과(멈춤) → 9분에 끊고(SIGINT — 로그에 멈춘 자리가 남음) 한 번 더, 전체 20분. 정상 회차는 4~7.5분 · O-hq-13(11/29): collect.yml의 텔레그램 단계만(사용자 세션 Telethon, 잠긴 세션 config/tg_session.enc). 매일(일·월 것도 화요일 호 prep_digest가 최대 4일 합쳐 읽음). 04:26 편집국 시작·04:28 nd-collect(finviz_quotes가 텔레그램 종목을 씀)보다 먼저. 같은 세션을 두 곳에서 동시에 쓰지 않는다(깃허브 Actions 끈 뒤에만) · 12/17 석스님 \"이그전 자료 잘 받아와야 함\": 수집 뒤 tools/egzion.py build로 이그전 서재(data/archive/egzion — 텔레그램 글·블로그 본문·글 속 링크·KB 리포트 PDF) 갱신, 못 연 링크는 link_fail.json → egzion-pickle이 피클에 넘김",
    "need_1201": "꼭(Paper 04:48 prep_digest 재료)",
    "mem_measured": "추정 120~250MB(Telethon 60MB + PDF를 한 개씩 메모리에서 읽음, 최대 15MB·리포트방 40MB) — 서버 첫날 rss_mb·cg_mb로 채움",
    "where": "server",
@@ -8071,7 +8072,7 @@
     "20 4 * * 2-6"
    ],
    "late_ok_min": 40,
-   "skip_if": "test -f \"digest/clean/$(TZ=Asia/Seoul date +%F)-am/clean.done\"",
+   "skip_if": "test -f \"digest/clean/$(TZ=Asia/Seoul date +%F)-am/clean.done\" && ! grep -q '\"stale\": true' \"digest/clean/$(TZ=Asia/Seoul date +%F)-am/clean.done\"",
    "cmd": [
     "python3 \"$RUNNER_TMP/hub/core/runner/brief_clean.py\" --nd \"$RUNNER_TMP/nd\" --ledger \"$PWD\""
    ],
