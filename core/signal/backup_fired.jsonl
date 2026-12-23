@@ -292,3 +292,4 @@
 {"rel": "core/signal/hq/inbox/20261223-0953-b-결과-타점지연.md", "at": "2026-12-23T10:00:12+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261223-0928-b-결과.md", "at": "2026-12-23T10:05:25+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261223-0935-a-takeover-명화탐정-v1.9.1-서버올리기.md", "at": "2026-12-23T10:05:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261223-1020-finance-apps-해석실-deep-빠졌으면-A가-쓰기.md", "at": "2026-12-23T10:25:25+09:00", "app": "hq", "status": "fired", "http": 200}
