@@ -44,7 +44,16 @@ HEADERS = """/*
   Cache-Control: no-cache
 /
   Cache-Control: no-cache
+/gyeol/js/*
+  Cache-Control: no-cache
+/gyeol/css/*
+  Cache-Control: no-cache
+/gyeol/modum/js/*
+  Cache-Control: no-cache
+/gyeol/modum/css/*
+  Cache-Control: no-cache
 """
+# 결 js·css(2026-12-23): 배포가 퍼지는 1~2분 사이 새 주소(?h=)로 옛 파일이 와서 기기에 4시간 남던 것을 막는다. 열 때마다 바뀌었는지만 묻고, 그대로면 다시 받지 않는다.
 
 # 내린 앱(폐간): 지난 호 주소까지 닫는다. 404.html이 없으면 Pages가 없는 주소에 홈 화면을 200으로 주므로 홈으로 넘긴다(302 — 되살릴 때 브라우저에 남지 않게).
 # 바이오스 2026-11-29 선생님 "지난호 주소도 다 없애줘"(O-hq-바이오스폐간-2). 저장소 hangseokemail-spec/bios는 지우지 않음.
