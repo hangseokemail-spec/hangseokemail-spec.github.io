@@ -12,15 +12,21 @@
 - 작업키 예: order-O-hq-군살빼기 · signal-<편지 파일 이름> · paper-evening-2026-12-03 · bridge-brief-2026-12-04
   (주문은 order-<번호>, 편지는 signal-<파일 이름>, 정해진 매일 일은 <앱>-<일>-<날짜>)
 - 허브 저장소 뿌리(core/ 위)에서 돈다. 커밋 신원은 hangseokemail-spec. 푸시가 밀리면 원격을 다시 보고,
-  남이 먼저 잡았으면 내 선점 커밋만 되돌리고 1로 끝낸다(다른 바뀐 파일은 건드리지 않음).
+  남이 먼저 잡았으면 1로 끝낸다.
+- 올리는 것은 선점 파일뿐이다(12/24). 커밋을 원격 main 바로 위에 따로 지어 올리므로, 작업 갈래에서 돌려도
+  그 갈래의 커밋·고치던 파일은 올라가지도 바뀌지도 않는다. 예전에는 HEAD를 통째로 main에 올려
+  승인 전 커밋이 딸려 들어갔다. 내 커밋이 없는 폴더와 main 갈래는 예전처럼 원격 최신을 받아 둔다.
 - --no-git: 파일만 쓰고 커밋·푸시하지 않음(시험용).
 """
 import datetime as dt
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
+import tempfile
 
 KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -48,8 +54,8 @@ def flag(args, name):
     return False
 
 
-def git(*a, check=True):
-    r = subprocess.run(["git", *a], cwd=HUB, capture_output=True, text=True)
+def git(*a, check=True, env=None, stdin=None):
+    r = subprocess.run(["git", *a], cwd=HUB, capture_output=True, text=True, input=stdin, env=dict(os.environ, **env) if env else None)
     if check and r.returncode:
         raise RuntimeError(f"git {' '.join(a)}: {r.stderr.strip()[:300]}")
     return r
@@ -68,7 +74,7 @@ def path(k):
 
 
 def rel(k):
-    return os.path.relpath(path(k), HUB)
+    return "core/claims/" + os.path.basename(path(k))
 
 
 def load(k, text=None):
@@ -87,107 +93,119 @@ def alive(c):
         return False
 
 
+def fetch():
+    git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main", check=False)
+
+
+def seen_claim(k):
+    """지금 받아 둔 원격 main의 선점. 옛 '.md' 붙은 이름도 본다."""
+    found = [load(k, r.stdout) for name in (rel(k), rel(k)[:-5] + ".md.json")
+             if (r := git("show", f"origin/main:{name}", check=False)).returncode == 0]
+    return next((c for c in found if alive(c)), found[0] if found else None)
+
+
 def remote_claim(k):
-    git("fetch", "-q", "origin", "main", check=False)
-    r = git("show", f"origin/main:{rel(k)}", check=False)
-    return load(k, r.stdout) if r.returncode == 0 else None
+    fetch()
+    return seen_claim(k)
 
 
-def push_with_retry(msg_paths, k, me):
-    for _ in range(3):
-        if git("push", "-q", "origin", "HEAD:main", check=False).returncode == 0:
-            return True
-        rc = remote_claim(k)
-        if rc and alive(rc) and rc.get("by") != me:
-            return False
+def sync():
+    """이 폴더에 원격 main을 받는다. 내 커밋이 있는 작업 갈래는 건드리지 않는다(리베이스하면 갈래가 다시 써진다)."""
+    if git("rev-list", "--count", "origin/main..HEAD", check=False).stdout.strip() == "0":
+        git("merge", "-q", "--ff-only", "origin/main", check=False)
+    elif git("symbolic-ref", "-q", "--short", "HEAD", check=False).stdout.strip() == "main":
         if git("pull", "-q", "--rebase", "origin", "main", check=False).returncode:
             git("rebase", "--abort", check=False)
-            return False
-    return False
 
 
-def sweep(k, days=2, most=50):
-    """만료된 지 이틀 넘은 남은 선점 파일을 내 선점과 같은 커밋에서 치운다(12/22 — 310개 중 303개가 죽은 선점)."""
+def dead_claims(k, days=2, most=50):
+    """만료된 지 이틀 넘은 남은 선점 파일. 내 선점과 같은 커밋에서 치운다(12/22 — 310개 중 303개가 죽은 선점)."""
+    r = subprocess.run(["git", "archive", "--format=tar", "origin/main", "core/claims"], cwd=HUB, capture_output=True)
+    if r.returncode:
+        return []
     out = []
-    for f in sorted(os.listdir(DIR)):
-        p = os.path.join(DIR, f)
-        if len(out) >= most or not f.endswith(".json") or p == path(k):
-            continue
-        try:
-            if dt.datetime.fromisoformat(json.load(open(p, encoding="utf-8"))["until"]) > now() - dt.timedelta(days=days):
+    with tarfile.open(fileobj=io.BytesIO(r.stdout)) as t:
+        for m in sorted(t.getmembers(), key=lambda m: m.name):
+            if len(out) >= most or not m.isfile() or not m.name.endswith(".json") or m.name == rel(k):
                 continue
-        except (OSError, ValueError, KeyError, TypeError):
-            continue
-        if git("rm", "-q", "--", os.path.relpath(p, HUB), check=False).returncode == 0:
-            out.append(os.path.relpath(p, HUB))
+            try:
+                if dt.datetime.fromisoformat(json.loads(t.extractfile(m).read())["until"]) > now() - dt.timedelta(days=days):
+                    continue
+            except (ValueError, KeyError, TypeError):
+                continue
+            out.append(m.name)
     return out
 
 
+def push_on_main(msg, put=None, drop=()):
+    """원격 main 바로 위에 put(경로→글)과 drop(지울 경로)만 담은 커밋을 지어 올린다. HEAD·스테이징·작업 파일은 쓰지 않는다."""
+    with tempfile.TemporaryDirectory() as d:
+        env = {"GIT_INDEX_FILE": os.path.join(d, "index")}
+        git("read-tree", "origin/main", env=env)
+        for name, text in (put or {}).items():
+            blob = git("hash-object", "-w", "--stdin", stdin=text).stdout.strip()
+            git("update-index", "--add", "--cacheinfo", f"100644,{blob},{name}", env=env)
+        if drop:
+            git("update-index", "--force-remove", "--", *drop, env=env)
+        tree = git("write-tree", env=env).stdout.strip()
+    c = git(*IDENT, "commit-tree", tree, "-p", "origin/main", "-m", msg).stdout.strip()
+    return git("push", "-q", "origin", f"{c}:refs/heads/main", check=False).returncode == 0
+
+
 def take(k, me, ttl, nogit):
-    if not nogit:
-        git("pull", "-q", "--rebase", "origin", "main", check=False)
-    c = load(k)
-    legacy = os.path.join(DIR, safe_key(k) + ".md.json")   # 옛 '.md' 붙은 선점도 본다
-    if not alive(c) and os.path.exists(legacy):
-        c = load(k, open(legacy, encoding="utf-8").read())
+    if nogit:
+        c = load(k)
+    else:
+        c = remote_claim(k)
+        sync()
     if alive(c) and c.get("by") != me:
         print(f"잡혀 있음: {c.get('by')} · {c.get('at')} ~ {c.get('until')}")
         return 1
     t = now()
     rec = {"key": safe_key(k), "by": me, "at": t.isoformat(timespec="minutes"),
            "until": (t + dt.timedelta(minutes=ttl)).isoformat(timespec="minutes")}
-    os.makedirs(DIR, exist_ok=True)
-    json.dump(rec, open(path(k), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    text = json.dumps(rec, ensure_ascii=False, indent=1)
     if nogit:
+        os.makedirs(DIR, exist_ok=True)
+        with open(path(k), "w", encoding="utf-8") as f:
+            f.write(text)
         print("선점(파일만):", json.dumps(rec, ensure_ascii=False))
         return 0
-    git("add", rel(k))
-    dead = sweep(k)
-    git(*IDENT, "commit", "-q", "-m", f"선점: {rec['key']} ({me})", "--", rel(k), *dead)
-    if push_with_retry(None, k, me):
-        print("선점:", json.dumps(rec, ensure_ascii=False))
-        return 0
-    # 남이 먼저 잡음 — 내 선점 커밋만 되돌린다(다른 파일·커밋은 그대로)
-    head_msg = git("log", "-1", "--format=%s").stdout.strip()
-    if head_msg.startswith(f"선점: {rec['key']}"):
-        git("reset", "-q", "--soft", "HEAD~1", check=False)
-        git("restore", "-q", "--staged", rel(k), check=False)
-        if dead:
-            git("restore", "-q", "--staged", "--worktree", "--source=HEAD", "--", *dead, check=False)
-    git("checkout", "-q", "origin/main", "--", rel(k), check=False)
-    rc = remote_claim(k)
-    if not (alive(rc) and rc.get("by") != me):   # 아무도 안 잡았는데 푸시만 안 된 것 — '잡혀 있음'으로 답하면 일감이 조용히 건너뛰어진다(12/22)
-        if git("ls-files", "--error-unmatch", rel(k), check=False).returncode and os.path.exists(path(k)):
-            os.remove(path(k))   # 올라가지 않은 내 선점 파일 — 남겨 두면 다음에 '내 것'처럼 보인다
-        print("푸시 실패(남의 선점 아님) — 작업 폴더를 커밋하거나 정리하고 다시 take")
-        return 5
-    print(f"잡혀 있음(먼저 푸시한 세션): {rc.get('by')}")
-    return 1
+    for _ in range(5):
+        if push_on_main(f"선점: {rec['key']} ({me})", {rel(k): text}, dead_claims(k)):
+            sync()
+            print("선점:", json.dumps(rec, ensure_ascii=False))
+            return 0
+        rc = remote_claim(k)
+        if alive(rc) and rc.get("by") != me:
+            print(f"잡혀 있음(먼저 푸시한 세션): {rc.get('by')}")
+            return 1
+    print("푸시 실패(남의 선점 아님) — 다시 take")   # '잡혀 있음'으로 답하면 일감이 조용히 건너뛰어진다(12/22)
+    return 5
 
 
 def release(k, me, force, nogit):
-    if not nogit:
-        git("pull", "-q", "--rebase", "origin", "main", check=False)
-    c = load(k)
-    if not c:
-        print("선점 없음")
-        return 0
-    if c.get("by") != me and not force and alive(c):
-        print(f"남의 선점이라 풀지 않음: {c.get('by')}")
-        return 1
-    os.remove(path(k))
     if nogit:
-        print("풀림(파일만)")
-        return 0
-    git("rm", "-q", "--cached", "--ignore-unmatch", rel(k), check=False)
-    git(*IDENT, "commit", "-q", "-m", f"선점 풀기: {safe_key(k)} ({me})", "--", rel(k), check=False)
-    for _ in range(3):
-        if git("push", "-q", "origin", "HEAD:main", check=False).returncode == 0:
+        c = load(k)
+    else:
+        c = remote_claim(k)
+        sync()
+    for _ in range(5):
+        if not c:
+            print("선점 없음")
+            return 0
+        if c.get("by") != me and not force and alive(c):
+            print(f"남의 선점이라 풀지 않음: {c.get('by')}")
+            return 1
+        if nogit:
+            os.remove(path(k))
+            print("풀림(파일만)")
+            return 0
+        if push_on_main(f"선점 풀기: {safe_key(k)} ({me})", drop=[rel(k)]):
+            sync()
             print("풀림")
             return 0
-        if git("pull", "-q", "--rebase", "origin", "main", check=False).returncode:
-            git("rebase", "--abort", check=False)
-            break
+        c = remote_claim(k)
     print("풀기 푸시 실패 — ttl이 지나면 저절로 만료")
     return 0
 
@@ -228,6 +246,8 @@ def main(argv):
         return 4
     if cmd == "check":
         c = load(k)
+        if not alive(c):   # 작업 갈래의 사본은 묵을 수 있어 원격도 본다
+            c = remote_claim(k)
         if alive(c):
             print(f"잡혀 있음: {c.get('by')} ~ {c.get('until')}")
             return 1
