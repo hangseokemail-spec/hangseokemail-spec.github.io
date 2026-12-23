@@ -1,15 +1,11 @@
 {
- "made": "2026-12-23T20:24+09:00",
- "mode": "daily",
+ "made": "2026-12-23T21:48+09:00",
+ "mode": "fill",
  "ok": true,
  "list": "오늘 이미 받음",
- "calls": 2932,
- "token": {
-  "ok": true,
-  "cached": true,
-  "exp": "2026-12-24T17:21:11+09:00"
- },
- "minutes": 14.4,
+ "calls": 0,
+ "token": {},
+ "minutes": 4.7,
  "universe": {
   "live": 2774,
   "ready": 2774,
@@ -18,23 +14,18 @@
   "pref": 111
  },
  "stats": {
-  "daily": 2772,
-  "daily_new": 2772,
-  "adjusted": 1,
-  "filled": 1,
-  "fill_rows": 5905,
-  "pages": 2784,
-  "fails": 1,
+  "daily": 0,
+  "daily_new": 0,
+  "adjusted": 0,
+  "filled": 0,
+  "fill_rows": 0,
+  "pages": 0,
+  "fails": 0,
   "skipped_time": 0
  },
- "fails": [
-  {
-   "k": "080420",
-   "err": "빈 응답"
-  }
- ],
+ "fails": [],
  "fill_eta": null,
- "rows_per_page": 2.1,
+ "rows_per_page": null,
  "shadow": {
   "today": {
    "day": "2026-12-23",
@@ -120,5 +111,5 @@
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },
- "publish": "올림 75673f45"
+ "publish": "바뀐 것 없음"
 }
