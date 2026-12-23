@@ -58,6 +58,11 @@ def build(asof):
         for w, v in i['by'].items():
             N[f'{w}_' + k.replace('.', '_')] = half(v); N[f'hit_{w}_' + k.replace('.', '_')], N[f'miss_{w}_' + k.replace('.', '_')] = f(100 * (1 - v) ** 2), f(100 * v ** 2)
 
+    F = src['trust']['first']; done = [json.loads(x) for x in open(os.path.join(HUB, 'core', 'fore', 'settled.jsonl'), encoding='utf-8')] if src['trust']['scored'] else []; r = next((x for x in done if x['id'] == f"{asof}/{F['id'].split('/')[-1]}"), None)
+    if src['trust']['scored']:      # 첫 채점: 벌점은 채점 기록에서만 센다
+        name = {'desk': '데스크', 'avg': '여덟 명의 평균', **{x['id']: x['name'] for x in log['staff']}}; P = {'desk': r['p'], **r['by']}
+        F.update(hit=r['hit'], value=r['value'], scores=sorted(({'by': k, 'name': name[k], 'p': v, 'score': round(100 * (v - r['hit']) ** 2, 1)} for k, v in P.items() if k in name), key=lambda x: x['score'])); N.update({'first_' + x['by']: f(x['score'], 1) for x in F['scores']})
+
     def fill(o):
         if isinstance(o, dict):
             if 'fig' in o and isinstance(o['fig'], dict) and 'use' in o['fig']:
