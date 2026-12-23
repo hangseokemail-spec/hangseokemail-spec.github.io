@@ -131,6 +131,11 @@ def test_port_missing_price_stops():
     assert len(p['v']) == 2, p                                # 빈 날을 0%로 메우지 않는다
 
 
+def test_ahead():
+    a = D.ahead('2026-12-22', 57)
+    assert a[:4] == ['2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29'] and a[-1] == '2027-03-19', a[-1]      # 성탄절·연말·설·삼일절은 세지 않는다
+
+
 def test_new_account():
     L = ledger([('2026-12-16T05:00:00+09:00', 'a2', {'AAA': (0, 50)}, {'AAA': 12})], first={'a1': {'AAA': (100, 10)}, 'a2': {}})
     d = run(L)

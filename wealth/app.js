@@ -15,7 +15,7 @@ import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } fro
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261223q';
 import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261223q';
-import { duelScreen } from './duel.js?v=20261223s';
+import { duelScreen } from './duel.js?v=20261224a';
 import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261223r';
 import { pull as pullLive, live, hm } from './live.js?v=20261223q';
 import { watchCos } from './colink.js?v=20261211b';
@@ -907,18 +907,20 @@ function drawFront(html) {
   $$('[data-full]', main).forEach((b) => b.onclick = () => { setScope(b.dataset.full); go('account'); scrollTo(0, 0); });
 }
 const renderToday = () => drawFront(() => recScreen(frontCtx()));
-/* 내 계좌 탭 안의 두 화면 — 계좌별 판단 · 추천과 비교(12/23 석스님, 그리기는 duel.js) */
+/* 내 계좌 탭 안의 세 화면 — 계좌별 판단 · 추천과 비교 · 바뀐 추천(12/23 석스님, 그리기는 duel.js) */
 let mineView = 'judge';
 const duelName = (k) => { const s = BOOK.data?.screen?.names?.[k]; if (s) return s; const n = nameOfK(k); return n === k || /^\d/.test(k) ? n : `${n} (${k})`; };
 function duelCtx() {
   const A = D.accounts.filter(hasAny).map((a) => ({ id: a.id, owner: a.owner || '나', name: BOOK.data?.screen?.accounts?.[a.id]?.name || a.name })), own = [...new Set(A.map((a) => a.owner))];
-  return { accounts: A, groups: [['전체', A.map((a) => a.id)], ...(own.length > 1 ? own.map((o) => [o, A.filter((a) => a.owner === o).map((a) => a.id)]) : [])], nameOf: (id) => A.find((a) => a.id === id)?.name || id, nameK: duelName };
+  const VW = Object.fromEntries(A.map((a) => [a.id, view(a.id)]));
+  const weightOf = (t, ids) => { const L = ids.map((i) => VW[i]).filter(Boolean), all = L.reduce((s, x) => s + x.v.total, 0); return all > 0 ? (L.reduce((s, x) => s + x.rows.filter((r) => r.key === t).reduce((q, r) => q + r.value, 0), 0) / all) * 100 : 0; };
+  return { accounts: A, weightOf, groups: [['전체', A.map((a) => a.id)], ...(own.length > 1 ? own.map((o) => [o, A.filter((a) => a.owner === o).map((a) => a.id)]) : [])], nameOf: (id) => A.find((a) => a.id === id)?.name || id, nameK: duelName };
 }
 function renderMine() {
-  const nav = `<div class="du-nav du-seg" role="group" aria-label="내 계좌 보기" data-textfit="off">${[['judge', '계좌별 판단'], ['duel', '추천과 비교']].map(([k, n]) => `<button type="button" data-mv="${k}" aria-pressed="${mineView === k}">${n}</button>`).join('')}</div>`;
-  drawFront(() => nav + (mineView === 'duel' ? '<div id="duelBox"></div>' : mineScreen(frontCtx())));
+  const nav = `<div class="du-nav du-seg" role="group" aria-label="내 계좌 보기" data-textfit="off">${[['judge', '계좌별 판단'], ['duel', '추천과 비교'], ['chg', '바뀐 추천']].map(([k, n]) => `<button type="button" data-mv="${k}" aria-pressed="${mineView === k}">${n}</button>`).join('')}</div>`;
+  drawFront(() => nav + (mineView !== 'judge' ? '<div id="duelBox"></div>' : mineScreen(frontCtx())));
   $$('[data-mv]', main).forEach((b) => { b.onclick = () => { mineView = b.dataset.mv; renderMine(); }; });
-  if ($('#duelBox')) duelScreen($('#duelBox'), BOOK.data?.perf?.duel, duelCtx());
+  if ($('#duelBox')) duelScreen($('#duelBox'), BOOK.data?.perf?.duel, { ...duelCtx(), go: (k) => { mineView = k; renderMine(); scrollTo(0, 0); } }, mineView);
 }
 function renderJudge() {
   fixScope();

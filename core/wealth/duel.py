@@ -28,6 +28,7 @@ import ports_track as PT  # noqa: E402
 import prices as PR  # noqa: E402
 
 COST = 0.001
+ENOUGH = 63   # 추천을 따를지 판단하는 데 필요한 거래일(화면 wealth/duel.js의 ENOUGH와 같게)
 BENCH = (('SPY', 'S&P500'), ('QQQ', '나스닥100'))
 ID = {'공격': 'atk', '방어': 'def', '노후': 'ret', '올라운드': 'all'}
 EPS = 1e-9
@@ -96,6 +97,16 @@ def clock(d0, now):
 
 
 # ───────────── 계좌 ─────────────
+def ahead(last, n):
+    """마지막 칸 다음에 열리는 한국 거래일 n개 — 화면이 기록이 다 쌓이는 날을 이 표에서 고른다."""
+    closed, out, d = PR.calendar().get('kr', {}).get('closed', {}), [], dt.date.fromisoformat(last)
+    while len(out) < n:
+        d += dt.timedelta(days=1)
+        if d.weekday() < 5 and d.isoformat() not in closed:
+            out.append(d.isoformat())
+    return out
+
+
 def load_books(L):
     """→ {계좌: {'first': (시각, {티커: 수량}), 'steps': [(시각, 앞 확인 시각, {티커: (전, 후)}, 줄 ts)]}}, 맞지 않는 계좌 목록.
     첫 장부(db/daily 첫 장)에서 changes.jsonl을 차례로 더해 지금 holdings.json과 같아야 쓴다."""
@@ -266,7 +277,7 @@ def port_events(L, us_days):
 
 def changes(L, hub, now=None, days=14):
     """요즘 바뀐 추천, 새것 먼저 — [{port, id, from 판단 파일, at 정한 시각, d 새 구성으로 갈아타는 미국 거래일, close 그 마감(KST), day 그 종가가 들어가는 칸,
-    moves[{t, a 전 %, b 후 %, why}], now{바뀐 뒤 전체 %}, why, check}]. 시세를 쓰지 않아 거울(book.py)이 판단 파일을 받자마자 부른다.
+    moves[{t, a 전 %, b 후 %, why}], now{바뀐 뒤 전체 %}, why, check 다른 의견, check_at 그 글을 더한 날}]. 시세를 쓰지 않아 거울(book.py)이 판단 파일을 받자마자 부른다.
     「추천」 탭의 새 소식(wealth/portnews.js)도 이 모양을 읽는다. 쉬운 글은 허브 core/wealth/ports/words.json의 say["<포트>|<판단 파일 이름>"]."""
     now = now or B.now()
     d0 = now.date() - dt.timedelta(days=60)
@@ -291,7 +302,7 @@ def changes(L, hub, now=None, days=14):
             mv = [{'t': t, 'a': pct(w0, t), 'b': pct(w1, t), 'why': why.get(t) or ''} for t in {**w0, **w1} if pct(w0, t) != pct(w1, t)]
             out.append({'port': p, 'id': ID[p], 'from': f, 'at': at.isoformat(timespec='minutes'), 'd': d, 'close': end.isoformat(timespec='minutes'), 'day': k.isoformat(),
                         'moves': sorted(mv, key=lambda m: m['a'] - m['b']), 'now': {t: pct(w1, t) for t in sorted(w1, key=lambda t: -w1[t])},
-                        'why': w.get('why') or c.get('summary') or '', **({'check': w['check']} if w.get('check') else {})})
+                        'why': w.get('why') or c.get('summary') or '', **{k: w[k] for k in ('check', 'check_at') if w.get(k)}})
     return sorted(out, key=lambda x: x['at'], reverse=True)
 
 
@@ -415,7 +426,7 @@ def build(L, hub, now=None, fetch=True, bars=None):
         return {'i0': i0, 'v': [round(x / v[0] * 100, 4) for x in v]}
     ports = [{'id': ID[p], 'name': p, **s} for p, es in ev.items() for s in [port_on_clock(es, bars, us_days, clk, fxs)] if s]
     bench = [{'id': b, 'name': n, **s} for b, n in BENCH for s in [on_clock({d: x['a'] for d, x in (bars.get(b) or {}).items()})] if s]
-    return {'v': 1, 'made': B.stamp(now), 'days': [k for k, _, _ in clk], 'acc': acc, 'ports': ports, 'bench': bench,
+    return {'v': 1, 'made': B.stamp(now), 'days': [k for k, _, _ in clk], 'ahead': ahead(clk[-1][0], ENOUGH), 'acc': acc, 'ports': ports, 'bench': bench,
             'ask': ask, 'bad': bad, 'cost': COST}
 
 
