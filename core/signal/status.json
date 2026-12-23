@@ -1,25 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T18:05:20+09:00",
+ "updated": "2026-12-23T21:38:57+09:00",
  "letters": {
-  "core/b/inbox/20261223-0650-b-디자인연구-D1.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T07:09:04+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261223-0650-b-디자인연구-E1.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T07:09:04+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261223-0650-b-디자인연구-F1.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T07:09:04+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/b/inbox/20261223-0650-b-디자인연구-G1.md": {
    "app": "b",
    "status": "fired",
@@ -509,6 +491,25 @@
    "status": "fired",
    "at": "2026-12-23T18:05:20+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk95FPqubkMcc5wFwCy"
+  },
+  "core/b/inbox/20261223-2130-해석실-claim-20261223.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T21:38:57+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261223-2145-모아보기-판단요청.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T21:38:57+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7SqbyEmaFXjrY2aBU"
+  },
+  "core/b/inbox/20261223-2146-서버점검-멈춘작업-시세풀-ETF원천.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T21:38:57+09:00",
+   "not_before": "2026-12-23T21:40:57+09:00",
+   "note": "2분 간격"
   }
  }
 }
