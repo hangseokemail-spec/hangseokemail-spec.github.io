@@ -13,6 +13,6 @@ for (const t in D.q) {
 }
 const O = o => Object.fromEntries(IX.cols.map((c, i) => [c, o[i]])), WORD = {buy: ['BUY'], avoid: ['SELL'], wait: ['HOLD', '반년'], edge: ['HOLD', '반년']};
 for (const k of [0, .96, .99, 1.01, 1.04]) { const Q = {}; if (k) for (const t in D.q) Q[t] = q(D.q[t][ci.close], D.q[t][ci.close] * k); const B = k ? T.board(IX, Q) : IX;
-  for (const r of B.rows) { if (/\.K[SQ]$/.test(r[0])) continue; const z = O(r), a = A.zones(z, false), b = A.zones(z, true), x = a.Z[a.at], y = b.Z[b.at], hit = v => !((v.lo && z.close < v.lo * .9999) || (v.hi && z.close > v.hi * 1.0001));
+  for (const r of B.rows) { if (/\.K[SQ]$/.test(r[0])) continue; const z = O(r), a = A.zones(z, false), b = A.zones(z, true), x = a.Z[a.at], y = b.Z[b.at], e = k ? 1e-4 : 2e-3, /* 종가의 답은 그날의 선으로 냈고, 화면의 선은 하루 옮겨 간 다음 날 것이다 */ hit = v => !((v.lo && z.close < v.lo * (1 - e)) || (v.hi && z.close > v.hi * (1 + e)));
     ok(WORD[z.state].some(w => x.w.startsWith(w) || /^\d+일 더 HOLD/.test(x.w)), z.t, k, z.state, x.w); ok((y.w === 'SELL') === (z.state === 'avoid'), z.t, k, z.state, y.w); ok(hit(x), z.t, k, '없는 사람 바늘', z.close, x); ok(hit(y), z.t, k, '가진 사람 바늘', z.close, y, z.stage) } }
 console.log(`${n}번 견줌, 틀림 ${bad}`); process.exit(bad ? 1 : 0);

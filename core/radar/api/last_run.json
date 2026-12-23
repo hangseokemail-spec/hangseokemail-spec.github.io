@@ -1,92 +1,37 @@
 {
- "at": "2026-12-23T12:13:21+09:00",
+ "at": "2026-12-23T23:36:14+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-11-18-PSTG",
+   "key": "2026-08-13-HTFL",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.111,
-   "sec": 42.1
+   "usd": 0.1107,
+   "sec": 77.0
   },
   {
-   "key": "2026-08-26-PSTG",
+   "key": "2026-07-30-ALNY",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.114,
-   "sec": 43.3
-  },
-  {
-   "key": "2026-07-31-ETN",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.1011,
-   "sec": 36.5
-  },
-  {
-   "key": "2026-08-06-CEG",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0911,
-   "sec": 31.3
-  },
-  {
-   "key": "2026-07-15-PGR",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0998,
-   "sec": 31.7
-  },
-  {
-   "key": "2026-12-02-CRM",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.1323,
-   "sec": 43.3
-  },
-  {
-   "key": "2026-09-10-ADBE",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.1015,
-   "sec": 35.9
+   "usd": 0.1057,
+   "sec": 51.7
   }
  ],
  "stop": "",
- "day_usd": 0.751,
- "month_usd": 16.492,
+ "day_usd": 1.792,
+ "month_usd": 17.533,
  "summary": {
-  "cards": 7,
+  "cards": 2,
   "quote_pass": 1.0,
-  "usd_per_card": 0.107,
-  "sec_per_card": 37.7
+  "usd_per_card": 0.108,
+  "sec_per_card": 64.3
  }
 }

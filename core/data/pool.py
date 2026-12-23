@@ -196,7 +196,21 @@ def universe(pool=None, save=True):
 
 
 # ───────────── 일봉 ─────────────
-def _merge(old, new):
+def _lost(old, new, mk):
+    """원천이 뒤늦게 비운 거래일(12/23 야후가 코스피·코스닥 12/22 종가를 null로 줌 → 있던 줄이 지워져 12/21이 '전날'로 읽힘) — 받아 둔 옛 줄을 살린다.
+    새로 받은 구간 안쪽이고, 그 시장 거래일이며, 종가가 있는 줄만. 거래일이 뚜렷한 국내·미국만(환율·선물·해외 지수는 예전대로)."""
+    if mk not in ('kr', 'us') or not new:
+        return []
+    have, a, z = {r['date'] for r in new}, new[0]['date'], new[-1]['date']
+    kr = P.calendar().get('kr', {}).get('closed', {})
+
+    def is_open(ds):
+        d = dt.date.fromisoformat(ds)
+        return P.us_open(d) if mk == 'us' else d.weekday() < 5 and ds not in kr
+    return [o for o in old if a < o['date'] < z and o['date'] not in have and o.get('close') and is_open(o['date'])]
+
+
+def _merge(old, new, mk=None):
     """겹친 날짜의 조정가가 0.2% 넘게 바뀌면(분할·배당 재조정) None → 처음부터 다시."""
     om = {r['date']: r for r in old}
     for r in new:
@@ -204,7 +218,8 @@ def _merge(old, new):
         if o and o.get('adjclose') and r.get('adjclose') and abs(r['adjclose'] / o['adjclose'] - 1) > 0.002 and r['date'] < new[-1]['date']:
             return None
     # 새로 받은 구간이 기준: 그 앞의 옛 줄 + 새 줄(옛 파일에 남은 덜 끝난 봉·사라진 날짜는 버림)
-    return [o for o in old if o['date'] < new[0]['date']] + list(new)
+    # 다만 원천이 비운 거래일은 옛 줄로 메운다(_lost)
+    return [o for o in old if o['date'] < new[0]['date']] + sorted(list(new) + _lost(old, new, mk), key=lambda r: r['date'])
 
 
 def _changed(a, b):
@@ -250,7 +265,7 @@ def daily(group='us', only_stale=False, max_new=150, deadline=None, workers=6, o
     jw = csv.writer(jf)
     if jnew:
         jw.writerow(['sym', 'date', 'open', 'high', 'low', 'close', 'adjclose', 'volume', 'div', 'split', 'src', 'fetched_at'])
-    stats = {'n': len(todo), 'ok': 0, 'fail': [], 'full': 0, 'rows_new': 0, 'calls': 0}
+    stats = {'n': len(todo), 'ok': 0, 'fail': [], 'full': 0, 'rows_new': 0, 'calls': 0, 'kept': {}}
     stop_at = None
     if deadline:
         h, m = map(int, deadline.split(':'))
@@ -268,14 +283,16 @@ def daily(group='us', only_stale=False, max_new=150, deadline=None, workers=6, o
             new, _ = P.yahoo_daily(s, start)
             if not new:
                 return s, None, '빈 응답', calls
-            merged = _merge(old, new) if old else new
+            merged = _merge(old, new, P.market_of(s)) if old else new
             if merged is None:  # 재조정 → 처음부터
                 new, _ = P.yahoo_daily(s, frm); calls += 1
                 merged, old = new, []
             om = {r['date']: r for r in old}
             changed = [r for r in new if _changed(om.get(r['date']), r)]
             P.write_bars(path, merged)
-            return s, (merged, changed, full or not old), None, calls
+            got = {r['date'] for r in new}
+            kept = [r['date'] for r in merged if r['date'] > new[0]['date'] and r['date'] not in got]
+            return s, (merged, changed, full or not old, kept), None, calls
         except Exception as e:
             return s, None, str(e)[:120], calls
 
@@ -289,7 +306,9 @@ def daily(group='us', only_stale=False, max_new=150, deadline=None, workers=6, o
                     stats['fail'].append(s)
                     e = idx.setdefault(s, {}); e['fail'] = e.get('fail', 0) + 1; e['err'] = err
                 continue
-            merged, changed, was_full = res
+            merged, changed, was_full, kept = res
+            if kept:
+                stats['kept'][s] = kept
             stats['ok'] += 1; stats['full'] += int(was_full); stats['rows_new'] += len(changed)
             ff = (idx.get(s) or {}).get('full_from')
             if was_full:
@@ -306,7 +325,8 @@ def daily(group='us', only_stale=False, max_new=150, deadline=None, workers=6, o
     asof = P.last_us_session(now).isoformat() if group == 'us' else P.expected_date('005930.KS', now).isoformat()
     rnd = {'at': stamp, 'expected': asof, 'universe': len(syms), 'fetched': stats['n'], 'ok': stats['ok'], 'full': stats['full'],
            'rows_new': stats['rows_new'], 'calls': stats['calls'], 'fail': stats['fail'][:50], 'fail_n': len(stats['fail']),
-           'stale_n': len(stale), 'stale': stale[:50], 'only_stale': only_stale, 'source_errors': errs}
+           'stale_n': len(stale), 'stale': stale[:50], 'only_stale': only_stale, 'source_errors': errs,
+           'kept_n': len(stats['kept']), 'kept': dict(sorted(stats['kept'].items())[:20])}   # 원천이 비워 옛 줄로 메운 날
     # asof = 거의 모두(98%)가 기대 날짜에 닿았으면 그 날짜
     rnd['asof'] = asof if len(stale) <= max(2, 0.02 * len(syms)) else None
     man.setdefault('daily', {})[group] = rnd
@@ -314,7 +334,7 @@ def daily(group='us', only_stale=False, max_new=150, deadline=None, workers=6, o
     hist.append({'kind': 'daily-' + group, **{k: rnd[k] for k in ('at', 'expected', 'asof', 'fetched', 'ok', 'fail_n', 'stale_n', 'calls')}})
     man['rounds'] = hist[-60:]
     jsave(man_p, man, indent=1)
-    print(f'일봉 {group}: 대상 {len(syms)} · 받음 {stats["ok"]}/{stats["n"]}(처음부터 {stats["full"]}) · 새 봉 {stats["rows_new"]} · 호출 {stats["calls"]} · 실패 {len(stats["fail"])} · 묵음 {len(stale)} · asof {rnd["asof"] or "아직(" + asof + " 기대)"}')
+    print(f'일봉 {group}: 대상 {len(syms)} · 받음 {stats["ok"]}/{stats["n"]}(처음부터 {stats["full"]}) · 새 봉 {stats["rows_new"]} · 호출 {stats["calls"]} · 실패 {len(stats["fail"])} · 묵음 {len(stale)} · 옛 줄로 메움 {len(stats["kept"])} · asof {rnd["asof"] or "아직(" + asof + " 기대)"}')
     if errs:
         print('원천 못 읽음(지난 목록 씀):', '; '.join(errs))
     return rnd

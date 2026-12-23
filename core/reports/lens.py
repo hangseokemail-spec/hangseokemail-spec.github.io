@@ -256,13 +256,13 @@ def write_bundle(ledger, hub, force=False):
     if not cards or not (set(cards) - set(used)):
         write_alt(ledger, hub, cards, hist, '새 카드로 묶을 것 없음'); return
     sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))   # 12/21 B: 공용 claude_api(401·한도면 B 키로 넘김) — chart 사본은 A 키만이라 A 키 거절에 멈췄음
-    import claude_api as CA
+    import claude_api as CA, motto
     if not C.budget_ok(1.5):
         write_alt(ledger, hub, cards, hist, '묶음 API 몫 상한'); return
     t0 = time.time()
     m = CA.Meter('reports', 'report-lens-bundle', TODAY)
     payload = {'today': TODAY, 'used_cards': used, 'cards': [bundle_cards(c) for c in sorted(cards.values(), key=lambda c: c['id'], reverse=True)]}
-    raw = CA.call(m, 'Lens 묶음', C.tier(os.environ.get('LENS_TIER', 'top')), [SYS_BUNDLE],
+    raw = CA.call(m, 'Lens 묶음', C.tier(os.environ.get('LENS_TIER', 'top')), [SYS_BUNDLE + motto.guide('reports')],
                   [json.dumps(payload, ensure_ascii=False), '오늘 묶음 JSON 하나.'], max_tokens=24000, think_budget=8000)
     C.save_cost(m, 'lens-bundle-' + TODAY.replace('-', ''), time.time() - t0)
     try:
@@ -503,7 +503,7 @@ def main():
     gem, gem_how = gemini_view(payload)
     print(f'제미나이 의견: {gem_how}')
     sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))   # 12/21 B: 공용 claude_api(401·한도면 B 키로 넘김) — chart 사본은 A 키만이라 A 키 거절에 멈췄음
-    import claude_api as CA
+    import claude_api as CA, motto
     if not C.budget_ok(1.5):
         print('리포트 API 몫 상한 — 오늘 장부는 쉼(대안: 내일 몫으로 이어서, 카드는 그대로 쌓임)'); return
     m = CA.Meter('reports', 'report-lens', TODAY)
@@ -513,7 +513,7 @@ def main():
     model = C.tier(os.environ.get('LENS_TIER', 'top'))
     res = None
     for k, (mx, extra) in enumerate(((32000, ''), (24000, '\n\n[다시] 앞 답이 길어 끊겼다. 논리 최대 6개·충돌 최대 3개·사슬 단계 최대 4개·싹 최대 5개로 줄여 JSON 하나만.'))):
-        raw = CA.call(m, f'Lens 장부{" 다시" if k else ""}', model, [SYS_LENS], blocks[:-1] + [blocks[-1] + extra], max_tokens=mx, think_budget=6000)
+        raw = CA.call(m, f'Lens 장부{" 다시" if k else ""}', model, [SYS_LENS + motto.guide('reports')], blocks[:-1] + [blocks[-1] + extra], max_tokens=mx, think_budget=6000)
         try:
             res = CA.parse_json(raw)
             break
