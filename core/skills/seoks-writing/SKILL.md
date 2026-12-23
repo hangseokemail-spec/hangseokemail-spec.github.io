@@ -16,7 +16,7 @@ description: "앱, 화면, 기사, 리포트, 보고서, 슬라이드, 카드 �
 ## 1. 쓰기 전에
 1. **전하려는 한 문장**을 적는다. "누가 무엇을 알게 되고 무엇을 하면 되나." 못 적으면 아직 쓸 때가 아니다.
 2. 그 문장을 제목이나 화면에서 가장 큰 글로 쓴다. 근거는 그 아래, 자세한 것은 접는다.
-3. [고친 짝](https://seoks.app/core/skills/seoks-writing/PAIRS.md)을 읽는다. 허브에서는 `core/skills/seoks-writing/PAIRS.md`.
+3. [고친 짝](https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoks-writing/PAIRS.md)을 읽는다. 허브에서는 `core/skills/seoks-writing/PAIRS.md`.
 
 ## 2. 쓸 때
 **한국 경제지 기자가 동료에게 설명하듯 쓴다.** 우리 글에서 나는 AI 티는 두 가지고, 하나를 피하다 다른 하나에 빠진다.
@@ -39,7 +39,7 @@ description: "앱, 화면, 기사, 리포트, 보고서, 슬라이드, 카드 �
 화면이라면: 답이 가장 크고 먼저 보인다. 그림만 보아도 할 일이 보인다. 색 하나에 뜻 하나이고 바탕은 차분하게. 두 가지로 읽히는 말과 숫자는 설명을 붙이지 말고 말을 바꾼다.
 
 ## 3. 내보내기 전에 거른다
-검사기는 허브 `core/skills/seoks-writing/check.py`. 다른 곳에서는 `curl -so check.py https://seoks.app/core/skills/seoks-writing/check.py`.
+검사기는 허브 `core/skills/seoks-writing/check.py`. 다른 곳에서는 `curl -fsSo check.py https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoks-writing/check.py`.
 
 1. `python3 check.py scan 글.md` (html, json, js도 된다, 한 편씩). '막음'은 모두 고치고 '잦음'과 '봄'은 읽고 정한다. 낱말만 바꾸지 말고 문장을 다시 쓴다.
 2. **처음 보는 눈.** `python3 check.py ask 글.md`가 찍는 물음지를 이 대화를 모르는 AI에게 준다. 되도록 다른 회사 모델(seoks-cli-agents), 안 되면 새 하위 에이전트. 배경을 설명하지 않는다. 화면은 캡처도 함께 준다.
