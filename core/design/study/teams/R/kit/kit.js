@@ -36,7 +36,7 @@ window.FILM=async function(o){
    if(s.type==='noise'){n=ac.createBufferSource();const bf=ac.createBuffer(1,ac.sampleRate*(s.d||.3),ac.sampleRate),z=bf.getChannelData(0);for(let i=0;i<z.length;i++)z[i]=Math.random()*2-1;n.buffer=bf;const F=ac.createBiquadFilter();F.type='bandpass';F.frequency.value=s.f||1200;n.connect(F);F.connect(G)}
    else{n=ac.createOscillator();n.type=s.type==='pad'?'triangle':'sine';n.frequency.setValueAtTime(s.type==='kick'?120:s.type==='tick'?1800:s.f||440,at);if(s.type==='kick')n.frequency.exponentialRampToValueAtTime(42,at+.12);n.connect(G)}
    const d=s.d||{kick:.28,tick:.05,tone:.4,pad:2,noise:.3,chime:1.6}[s.type]||.3,at0=s.type==='pad'?Math.min(.6,d/3):.005;G.gain.setValueAtTime(.0001,at);G.gain.linearRampToValueAtTime(v,at+at0);if(s.type==='pad')G.gain.setValueAtTime(v,at+d*.6);G.gain.exponentialRampToValueAtTime(.0001,at+d);n.start(at);n.stop(at+d+.05);ev.push(n)}};
- const loop=n=>{if(!on)return;t+=Math.min(.1,(n-last)/1e3);last=n;if(t>=D){t=0;play()}draw();requestAnimationFrame(loop)};
+ const loop=n=>{if(!on)return;t+=cl((n-last)/1e3,0,.1);last=n;if(t>=D){t=0;play()}draw();requestAnimationFrame(loop)};
  const go=v=>{on=v;q('#pl').textContent=v?'멈춤':'재생';if(v){last=performance.now();play();requestAnimationFrame(loop)}else stop()};
  q('#pl').onclick=()=>go(!on);if(q('#so'))q('#so').onclick=()=>{ac=ac||new AudioContext();ac.resume();snd=!snd;q('#so').textContent=snd?'소리 끄기':'소리 켜기';snd?(on?play():go(true)):stop()};
  const seek=e=>{const r=q('#tr').getBoundingClientRect();t=cl((e.clientX-r.left)/r.width)*D*.9999;draw();if(on)play()};q('#tr').onpointerdown=e=>{seek(e);q('#tr').setPointerCapture(e.pointerId);q('#tr').onpointermove=seek};q('#tr').onpointerup=()=>q('#tr').onpointermove=null;
