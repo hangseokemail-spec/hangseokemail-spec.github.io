@@ -175,3 +175,30 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:12px 10p
 }
 .nb{display:inline-block}
 @media(min-width:1000px) and (max-height:950px){.stock .curve svg{height:74px}}
+
+/* ── 넓은 화면의 공통 틀(석스님 2026-12-24 "탭마다 세로 길이 통일"): 제목 줄 84px, 본문은 224px에서 시작해 화면 끝 14px 앞에서 끝난다. 두 단의 경계는 모든 탭에서 같다 ── */
+@media(min-width:1000px){
+.panel:has(>.hdr){display:grid;grid-template-rows:84px minmax(0,1fr);gap:12px;padding-top:15px;overflow:hidden}
+.hdr{display:flex;justify-content:space-between;gap:48px;min-height:0}.hdr>div:first-child{flex:1}.hdr h2{font-size:27px;line-height:34px;display:flex;align-items:center;gap:12px;white-space:nowrap}.hdr h2 small{font-size:17px;font-weight:500;color:var(--soft);letter-spacing:0}.hdr h2 .dot{width:14px;height:14px}.hdr .sub{font-size:15px;line-height:22px;margin-top:5px;max-width:none}
+.hdx{flex:none;display:flex;align-items:flex-start}.hdx:empty{display:none}.hdx:has(.dist){width:calc(50% - 24px)}.hdx .dist{width:100%;margin-top:14px}.hdx .lg{margin:8px 0 0}.pn[data-pn]{height:34px;gap:0;margin-left:auto}.pn[data-pn] button{width:44px;height:44px;margin-block:-5px}.pn[data-pn] span{min-width:60px;font-size:15px;font-weight:500}
+.bd{min-height:0;display:flex;flex-direction:column}.bd.c2,.bd.q4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;grid-template-rows:minmax(0,1fr)}.bd.q4{grid-template-rows:repeat(2,minmax(0,1fr))}
+.bd section,.bd aside,.bd>div{min-height:0}.bd :is(.qd,section),.bd.c2>div:not(.fill),.bd>.bars,.bd>.vd{border-top:2px solid var(--ink);padding-top:8px}
+.bd>.qd{flex:1}.bd .qd{align-content:start}.bd .qd h2{line-height:34px;height:34px;flex-wrap:nowrap}.bd .qd .pn{position:static}.bd .fill{min-height:0;overflow:hidden}.bd .back{font-size:15px;letter-spacing:0}
+.gd{flex:1;min-height:0;grid-auto-rows:0}.gd>*{min-height:0!important}.bd>.fill .gd>:nth-child(1){border-top:2px solid var(--ink)}.bd>.fill .gd[style*="--cols:2"]>:nth-child(2){border-top:2px solid var(--ink)}
+.bd aside{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:20px}.bd>.tc{flex:1}.bd .tc{display:flex;flex-direction:column}.bd .tc h3{font-size:19px;color:var(--ink)}.bd .tc :is(.ivs,.wy){flex:1;align-content:space-evenly}
+.bd>.bars,.bd .bars{margin-top:0;align-content:space-evenly}.bd section{display:flex;flex-direction:column}.bd section>h2,.bd.c2>div>h2{font-size:21px;line-height:30px;margin:0}.bd section>.bars,.bd.c2>div>:is(.bars,.tri){flex:1;margin-top:0}.bd>.bars{flex:1;max-width:none}.bd .bars u{height:clamp(14px,46%,34px)}.bd>.div li{grid-template-columns:12em minmax(0,1fr) 4.6em}.bd .ax{height:clamp(16px,50%,40px)}
+.bd .lim{flex:1;display:grid;margin:6px 0 0;max-width:none}.bd .lim li{padding:4px 0;font-size:16px;line-height:1.45;display:grid;align-content:center}.bd .lim li:first-child{border-top:0}
+.bd.c2>div{display:flex;flex-direction:column}.bd>.vd{flex:1;column-gap:48px;margin:0;max-height:none}.bd .vd li:nth-child(-n+2){border-top:0}
+.bd.trd table{flex:1;height:1px;margin-top:4px}.bd.trd td{font-size:18px}.bd.trd td+td{font-size:24px;font-weight:700;letter-spacing:-.02em}.bd.trd .bars u{height:52px}.bd.trd .bars li{grid-template-columns:minmax(0,15em) minmax(0,1fr) 3em}
+.stg{gap:14px}.stg .curve{margin-top:0}.stg>.fill{flex:1}.bd>.near{flex:none}.bd>.near>h2{margin-bottom:8px}.near .fill{flex:none!important;height:calc(var(--n,1)*58px)}.near .say1{font-size:14px;font-weight:400;color:var(--soft);letter-spacing:0;overflow:hidden;text-overflow:clip}.near .gd>:nth-child(-n+2){border-top:0}
+.rkb .ten10,.rkb .ends{flex:none;margin-top:0}.rkb .say10{margin:8px 0 12px;padding:0;border:0;font-size:16px;white-space:nowrap}
+}
+@media(min-width:1000px) and (max-width:1240px){.hdr h2{font-size:23px}.hdr .sub{font-size:14px;line-height:20px}.near .say1{display:none}.rkb .say10{white-space:normal;font-size:15px}}
+/* 휴대폰: 성적표의 짧은 탭도 화면 끝까지 고르게 편다. 목록의 작은 글은 자르지 않고 두 줄로 */
+@media(max-width:999px){
+body:has(.rec){display:flex;flex-direction:column}body:has(.rec) main{flex:1;display:flex;flex-direction:column}.rec{flex:1}
+.rec .panel>:is(.bars,.lim,.vd,.two){flex:1 0 auto;align-content:space-evenly;max-height:none}.rec .panel>:is(.lim,.vd){display:grid;align-content:stretch}.rec .panel>.lim li{display:grid;align-content:center;font-size:17px}.rec .vd li{align-content:center}
+.rec .two{display:flex;flex-direction:column}.rec :is(.two,.panel)>div:not(.two){flex:1 0 auto;display:flex;flex-direction:column}.rec :is(.two,.panel)>div>:is(.bars,.tri,table){flex:1 0 auto;align-content:space-evenly}.rec .sumup>div{justify-content:space-evenly}.rec .sumup .lead{font-size:18px}
+.pick .nm small{white-space:normal;line-height:1.25}
+}
+@media(max-width:999px) and (max-height:700px){.rec .panel{padding-top:8px;padding-bottom:12px!important}.rec .panel h2{font-size:18px;line-height:1.25}.rec .bars{gap:4px}.rec .bars u{height:13px}.rec .panel .plain{font-size:14px;line-height:1.45;margin-top:8px;padding-top:8px}.rec .panel .sub{font-size:13px;line-height:1.4}.rec .vd li{padding-block:5px}}

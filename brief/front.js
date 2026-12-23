@@ -230,11 +230,11 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   let cal = ''; try { cal = latest && BB && BB.cal ? BB.cal(F.cal_look) : ''; } catch (err) { console.warn('[첫 장] 일정 달력', err); }   // 이번 주 큰 지표와 실적 전부는 창으로
   const hx = (okPx ? '<button type="button" class="fr-hot" data-ta>S&amp;P 500 봉 차트 ›</button>' : '') + (cal ? '<button type="button" class="fr-hot" data-cal>이번 주 일정 전체 ›</button>' : '') + (o.earnN ? `<a class="fr-hot" href="#earn${day}">최근 7일 어닝콜 ${o.earnN}건 ›</a>` : ''), hd = hx ? o.head.replace(/<\/p>\s*$/, `<span class="fr-hs">${hx}</span></p>`) : o.head;
   el.innerHTML = `${hd}<div class="nf">
-    <header class="nf-lead"><h1 class="nf-h" data-textfit="off">${h1 || '총평 빠짐'}</h1><dl class="nf-do">${todo.map(([a, b, c]) => `<div><dt>${a}</dt><dd${c ? ' data-call' : ''}>${b}</dd></div>`).join('')}</dl></header>
+    <header class="nf-lead"><h1 class="nf-h" data-textfit="off">${String(h1 || '총평 빠짐').replace(/<br>/g, ' <br>')}</h1></header>
     <div class="nf-mid">
       <section class="nf-main" aria-label="S&amp;P 500과 다가오는 일정">${okPx ? ch('nf-ch', 'S&P 500 석 달 흐름과 판단이 바뀌는 선') : '<div class="empty">지수 흐름을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'}
         ${EV.length ? `<ol class="nf-ev" style="--n:${EV.length}">${EV.map((q, i) => `<li><button type="button" data-e="${i}" aria-pressed="false"${q.gone ? ' class="gone"' : ''} data-textfit="off"><span class="a"><i>${i + 1}</i><b class="num">${+q.d.slice(5, 7)}/${+q.d.slice(8)}</b><em>${wkd(q.d)}</em><u>${q.gone ? '지남' : ['오늘', '내일', '모레'][dn(q.d) - dn(now)] || `${dn(q.d) - dn(now)}일 뒤`}</u></span><span class="w">${esc(short(q.what))}</span></button></li>`).join('')}</ol>` : ''}</section>
-      <aside class="nf-side" aria-live="polite"></aside>
+      <div class="nf-r"><aside class="nf-side" aria-live="polite"></aside><dl class="nf-do">${todo.map(([a, b, c]) => `<div><dt>${a}</dt><dd${c ? ' data-call' : ''}>${b}</dd></div>`).join('')}</dl></div>
     </div>
     <div class="nf-low">
       <section class="nf-c nf-mv"><h2 data-textfit="off">${mv ? esc(mv.t) : '어제 움직인 것'}</h2>${mv ? `<p class="sb">${esc(sdate(asof))} 하루 등락률</p>` + ch('nf-bar', '하루 등락률') : '<p class="note">이 판에는 하루 등락률 자료가 부족합니다.</p>'}</section>
@@ -277,7 +277,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
     // 덜 급한 풀이(.opt)는 숨긴 채로 잰다 — 풀이는 들어갈 때만 보이고, 글씨 크기는 본문(제목·갈림)으로 정한다
     if (EV.length > 1) { for (let i = 0; i < EV.length && f > 14; i++) { fill(i); side.querySelectorAll('.opt').forEach(x => x.hidden = true); while (f > 14) { side.style.setProperty('--fs', f + 'px'); if (side.scrollHeight <= side.clientHeight + 1) break; f -= .5; } } fill(pick); }
     sz = {k, f}; return f; };
-  const paint = ask(() => { if (el.classList.contains('on')) { if (innerWidth >= 1100) { const f = sideSize(); fit(side, f, f); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
+  const paint = ask(() => { if (el.classList.contains('on')) { const hh = el.querySelector('.nf-h'); hh.style.fontSize = ''; if (innerWidth >= 1100) { for (let f = 33; f > 22 && hh.scrollWidth > hh.clientWidth + 1; f--) hh.style.fontSize = f - 1 + 'px'; const f = sideSize(); fit(side, f, f); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
   const go = i => { pick = i; el.querySelectorAll('.nf-ev button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); fill(i); if (main) { plot(main, mainChart(px, G, EV, i)); } paint(); };
   go(pick); if (mv) plot(el.querySelector('.nf-bar'), bars(mv.rows, {name: 118}));
   el.querySelector('.nf-main').addEventListener('click', ev => { const b = ev.target.closest('[data-e]'); if (b) return go(+b.dataset.e); if (ev.target.closest('.nf-ch')) taOpen(asof); });
