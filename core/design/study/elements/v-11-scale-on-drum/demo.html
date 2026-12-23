@@ -67,10 +67,10 @@ vec3 plate(vec2 p){float t=heat(p);vec3 c=temper(t);
  // 길든 기름막: 창빛이 넓게 눕는다
  float oil=smoothstep(.46,.62,fb(p*vec2(.006,.012)+2.));float gl=exp(-pow((p.y-62.-14.*sin(p.x*.006)-(fb(p*.03)-.5)*34.)/(26.+18.*oil),2.));c+=vec3(.55,.55,.52)*gl*(.12+.34*oil)*(.7+.5*br);
  // 눌은 자리: 뜨거운 곳 둘레에만 앉는다
- float so=smoothstep(.56,.74,fb(p*.026+11.))*smoothstep(120.,190.,t);c*=1.-.42*so;return c;}
+ float so=smoothstep(.42,.8,fb(p*vec2(.011,.02)+11.+.6*fb(p*.05)))*smoothstep(90.,170.,t);c*=1.-.34*so;return c*mix(vec3(.60),vec3(1.),smoothstep(120.,215.,t));}
 void main(){vec2 p=vec2(gl_FragCoord.x,632.-gl_FragCoord.y)*.5;vec3 c=plate(p);
- for(int i=0;i<22;i++){vec4 b=B[i];float R=b.z,s=b.w;if(R<.5)continue;vec2 d=p-b.xy;d.y*=mix(1.55,1.12,s);if(abs(d.x)>R*2.2||abs(d.y)>R*2.4)continue;
-  float a=atan(d.y,d.x),wob=(1.-s)*(.26*sin(a*3.+float(i)*2.1)+.14*sin(a*5.+float(i)*4.+T*1.3)+.05*sin(a*9.+T*7.))+s*.03*sin(a*2.+T*9.);float rr=R*(1.+wob),q=length(d)/rr;
+ for(int i=0;i<22;i++){vec4 b=B[i];float R=b.z,s=b.w;if(R<.5)continue;vec2 d=p-b.xy;d.y*=mix(1.30,1.10,s);if(abs(d.x)>R*2.2||abs(d.y)>R*2.4)continue;
+  float a=atan(d.y,d.x),wob=(1.-s)*(.17*sin(a*2.+float(i)*2.4)+.09*sin(a*3.+float(i)*4.1)+.05*sin(a*5.+float(i)*4.+T*1.3)+.022*sin(a*9.+T*7.))+s*.03*sin(a*2.+T*9.);float rr=R*(1.+wob),q=length(d)/rr;
   // 닿는 그림자. 구슬은 증기 위에 떠서 조금 떨어진 곳에 진다
   vec2 o=d-vec2(R*.22,R*mix(.10,.52,s));float sh=length(o/vec2(1.,mix(1.,.62,s)))/rr;c*=1.-.62*smoothstep(1.16,.55,sh)*step(1.,q);
   // 물이 모은 빛이 그림자 안에 맺힌다
@@ -78,7 +78,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,632.-gl_FragCoord.y)*.5;vec3 c=plate(p);
   if(q<1.){float z=sqrt(max(1.-q*q,0.));z=mix(pow(z,.42)*.35,z,s);vec2 n=d/rr*mix(smoothstep(.62,1.,q)*.95,1.,s);
    vec3 w=plate(b.xy+d*mix(1.,-.75,s)*(1.-.2*q))*mix(.92,.78,s);w=mix(w,w*w*1.3,.35);
    // 끓는 거품
-   if(s<.7){vec2 bp=p*.16+vec2(float(i)*3.,-floor(T*7.)*.37);vec2 bi=floor(bp),bf=fract(bp)-.5;float bz=.16+.28*h1(bi+floor(T*7.));float bb=length(bf-(vec2(h1(bi),h1(bi+5.))-.5)*.3);float on=smoothstep(.98,.7,q)*(1.-s)*smoothstep(95.,125.,heat(b.xy));w+=on*(vec3(.52)*smoothstep(.07,.0,abs(bb-bz))+vec3(.8)*smoothstep(.09,.0,length(bf+vec2(bz*.3))));}
+   if(s<.7){vec2 bp=p*.125+vec2(float(i)*3.,-floor(T*7.)*.37);vec2 bi=floor(bp),bf=fract(bp)-.5;float bz=.16+.28*h1(bi+floor(T*7.));float bb=length(bf-(vec2(h1(bi),h1(bi+5.))-.5)*.3);float on=smoothstep(.98,.7,q)*(1.-s)*smoothstep(95.,125.,heat(b.xy));w+=on*(vec3(.52)*smoothstep(.07,.0,abs(bb-bz))+vec3(.8)*smoothstep(.09,.0,length(bf+vec2(bz*.3))));}
    float fr=pow(1.-z,3.);w=mix(w,vec3(.78,.77,.74)*(n.y<0.?1.:.35),fr*.55);
    w*=1.-.55*smoothstep(.80,1.,q)*smoothstep(-.4,.8,-n.y+.2);
    vec2 hl=d/rr-vec2(-.34,-.42);w+=vec3(1.05)*smoothstep(.20,.13,max(abs(hl.x+hl.y*.2)*1.0,abs(hl.y)*1.5))*mix(.45,1.,s);

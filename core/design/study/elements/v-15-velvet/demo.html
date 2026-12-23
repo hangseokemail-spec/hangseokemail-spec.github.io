@@ -6,17 +6,15 @@ body{font-family:Pretendard,sans-serif;color:#dff5e9;background:#04140f;user-sel
 .w{position:absolute;left:0;top:0;width:1366px;height:1024px;pointer-events:none}.w>*{pointer-events:auto}
 .s{position:absolute;left:63px;top:556px;display:grid;grid-template-columns:repeat(8,155px)}
 .s button{height:190px;border:0;background:none;cursor:pointer;color:#0000;font-size:16px;border-radius:40px}.s button:focus-visible{outline:3px solid #dff5e9;outline-offset:-12px}
-.b{position:absolute;left:0;right:0;top:800px;height:224px;background:#04140f;padding:36px 63px;display:flex;gap:30px;align-items:flex-start}
-h1{font-size:38px;font-weight:700;letter-spacing:-.035em;line-height:1.2;width:330px;flex:none}h1 small{display:block;font-size:17px;font-weight:500;letter-spacing:0;line-height:1.5;margin-top:12px;color:#a9cdbc}
-.b u{width:150px;height:150px;flex:none;border-radius:4px;display:block;text-decoration:none}.b div{width:196px;font-size:16px;line-height:1.5;color:#a9cdbc}.b b{display:block;font-size:19px;color:#dff5e9;margin-bottom:4px}
-.cs{position:relative;overflow:hidden;background:
- url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1 .5' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 .1 0 0 0 0 .07 0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E"),
- radial-gradient(62% 26% at 48% calc(50% + var(--y)*4%),#022018 40%,#02201800 100%),
- linear-gradient(calc(180deg + var(--x)*30deg),#7fd9b2 0,#1d7a5c 26%,#0b4a37 60%,#4fb890 100%);box-shadow:inset 0 0 16px 4px #a6f0cf70}
-#sw{width:150px;height:150px;flex:none}
+.b{position:absolute;left:0;right:0;top:800px;height:224px;background:#04140f;padding:36px 63px;display:flex;gap:40px;align-items:center;padding-top:20px;padding-bottom:36px}
+h1{font-size:38px;font-weight:700;letter-spacing:-.035em;line-height:1.2;width:430px;flex:none}h1 small{display:block;font-size:17px;font-weight:500;letter-spacing:0;line-height:1.5;margin-top:12px;color:#a9cdbc}
+.g{width:350px;font-size:17px;line-height:1.6;color:#b9d9ca}
+.r{margin-left:auto;display:flex;align-items:center;gap:28px}.r b{font-size:34px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+.r button{width:220px;height:72px;border:0;border-radius:12px;background:#7fdcb4;color:#04140f;font:800 21px Pretendard;letter-spacing:-.02em;cursor:pointer}.r button:disabled{background:#1c3a30;color:#b9d9ca}.r button:active{background:#66c49c}.r button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.s button:disabled{cursor:default}
 </style><canvas id="c"></canvas><div class="w"><div class="s" id="s"></div>
-<div class="b"><h1><span id="n"></span><small>누른 자리는 털이 반대로 눕습니다. 위쪽 천은 손가락으로 쓸어 보세요.</small></h1>
-<u class="cs"></u><div><b>가벼운 방법</b>가장자리를 밝히고 쓸린 자국은 어두운 띠로 흉내 낸다. 빛을 옮겨도 뒤집히지 않는다.</div><canvas id="sw"></canvas><div><b>좋은 방법</b>색은 하나뿐이다. 털이 누운 쪽만 바꿔 밝고 어두움을 낸다.<br>좌석은 지어낸 예.</div></div></div>
+<div class="b"><h1><span id="n"></span><small>누른 자리는 털이 반대로 눕습니다.</small></h1>
+<p class="g">번호가 밝으면 빈자리, 자리가 밝으면 고른 자리입니다. 번호가 없는 자리는 이미 팔렸습니다.<br>좌석과 값은 지어낸 예.</p><div class="r"><b id="pr"></b><button id="ok"></button></div></div></div>
 <script>// 재질 그리기 도우미: 필요할 때만 한 번씩 그린다(움직일 때만 돈다)
 function M(cv,frag,opt={}){const g=cv.getContext('webgl',{antialias:false,alpha:!!opt.alpha,premultipliedAlpha:true,preserveDrawingBuffer:true});
  if(!g){cv.dataset.no=1;return{set(){},tex(){},draw(){}}}
@@ -44,7 +42,7 @@ float box(vec3 d,vec3 o,vec3 u,vec3 v,vec2 s,float r){float k=dot(d,o);if(k<=.02
 function light(el,fn,x=-.35,y=.55){fn(x,y);const f=e=>{if(!e.clientX&&!e.clientY)return;const r=el.getBoundingClientRect();fn(Math.max(-1.2,Math.min(1.2,(e.clientX-r.left)/r.width*2-1)),Math.max(-1.2,Math.min(1.2,1-(e.clientY-r.top)/r.height*2)))};el.addEventListener('pointermove',f);el.addEventListener('pointerdown',f)}
 
 const $=i=>document.getElementById(i);
-const FR=`uniform sampler2D T;uniform float K;
+const FR=`uniform sampler2D T;uniform float K;uniform float O;
 vec3 pile(vec2 p,vec2 dir,vec3 N,vec2 view){
  float n1=ns(p*.9),n2=ns(p*2.3+9.),cl=fb(p*vec2(.055,.022)+dir*3.);
  vec2 jit=vec2(n1-.5,n2-.5)*.30+vec2(cl-.48)*.55;
@@ -62,28 +60,31 @@ vec3 pile(vec2 p,vec2 dir,vec3 N,vec2 view){
 void main(){vec2 S=K>.5?vec2(150.):vec2(1366.,800.);vec2 p=gl_FragCoord.xy/R*S;p.y=S.y-p.y;vec3 c;
  if(K>.5){vec2 q=p-75.;float s=q.y+14.*sin(q.x*.035)+4.;float m=smoothstep(-24.,-17.,s)*smoothstep(26.,19.,s)*smoothstep(-66.,-56.,q.x)*smoothstep(66.,58.,q.x);
   c=pile(p,mix(vec2(-.15,1.),vec2(.35,-1.),m),vec3(0,0,1),q/520.*vec2(1,-1)+vec2(0.,-.42));gl_FragColor=vec4(tone(c),1.);return;}
- vec2 pj=p+(vec2(ns(p*.30),ns(p*.30+70.))-.5)*1.6+(vec2(ns(p*.05+3.),ns(p*.05+20.))-.5)*9.;vec4 t=texture2D(T,vec2(pj.x/1366.,1.-pj.y/800.));vec2 d=(t.rg*2.-1.);d.y=-d.y;d/=max(length(d),.02);vec2 view=(p-vec2(683.,400.))/1900.*vec2(1,-1)+vec2(0.,-.42);
+ vec2 pj=p+vec2((ns(p*vec2(1.3,.9)+30.)-.5)*1.8,(ns(p*vec2(1.3,.45))-.5)*3.2);vec4 t=texture2D(T,vec2(pj.x/1366.,1.-pj.y/800.));vec2 d=(t.rg*2.-1.);d.y=-d.y;d/=.96;vec2 view=(p-vec2(683.,400.))/1900.*vec2(1,-1)+vec2(0.,-.42);
  vec2 fo=vec2(fb(p*vec2(.0030,.0016)+2.)-.5,fb(p*vec2(.0018,.003)+7.)-.5);vec3 N=normalize(vec3(fo*2.1,1.));
  float sh=1.;vec2 q=p-vec2(63.,556.);float i=clamp(floor(q.x/155.),0.,7.);q-=vec2(i*155.+77.5,95.);
  float bd=rb(q,vec2(70.,86.),34.);
  // 등받이 단추 방석: 가운데가 눌리고 주름이 모인다
  sh*=1.-.72*smoothstep(26.,-8.,rb(q-vec2(-L.x*9.,L.y*9.+7.),vec2(70.,86.),34.));
  if(bd<0.){float k=clamp(-bd/34.,0.,1.);vec2 e=vec2(1.,0.);vec2 g=normalize(vec2(rb(q+e,vec2(70.,86.),34.)-rb(q-e,vec2(70.,86.),34.),rb(q+e.yx,vec2(70.,86.),34.)-rb(q-e.yx,vec2(70.,86.),34.))+1e-4);
-  float r=length(q-vec2(0.,-4.)),a=atan(q.y+4.,q.x);vec2 rn=(q-vec2(0.,-4.))/max(r,1.);
-  float fold=sin(a*6.+i*1.7)*exp(-r*.038);vec2 tg=vec2(-rn.y,rn.x);
-  vec2 s=g*pow(1.-k,1.7)*1.8-rn*exp(-pow(r/19.,2.))*1.6+tg*cos(a*6.+i*1.7)*exp(-r*.036)*.75;
+  float r=length(q-vec2(0.,46.)),a=atan(q.y-46.,q.x);vec2 rn=(q-vec2(0.,46.))/max(r,1.);
+  float fold=sin(a*6.+i*1.7)*exp(-r*.060);vec2 tg=vec2(-rn.y,rn.x);
+  vec2 s=g*pow(1.-k,1.7)*1.8-rn*exp(-pow(r/19.,2.))*1.6+tg*cos(a*6.+i*1.7)*exp(-r*.058)*.75;
   N=normalize(vec3(s*vec2(1,-1),1.));sh=mix(.45,1.,smoothstep(0.,.22,k))*(1.-.65*exp(-pow(r/8.5,2.)))*(1.-.25*fold*step(8.,r));
-  if(r<8.){vec2 b=(q-vec2(0.,-4.))/8.;N=normalize(vec3(b.x,-b.y,.8));sh=.9;}}
- c=pile(p,d,N,view)*sh;c*=1.-.35*smoothstep(.55,1.15,length((p-vec2(683,380))/vec2(1366.,800.)*1.45-vec2(L.x,-L.y)*.25));
+  if(r<8.){vec2 b=(q-vec2(0.,46.))/8.;N=normalize(vec3(b.x,-b.y,.8));sh=.9;}}
+ float so=mod(floor(O/pow(2.,i)),2.)*step(bd,0.);c=pile(p,d,N,view)*sh;c*=1.-.45*so;c*=1.-.35*smoothstep(.55,1.15,length((p-vec2(683,380))/vec2(1366.,800.)*1.45-vec2(L.x,-L.y)*.25));
  gl_FragColor=vec4(tone(c),1.);}`;
-const g=M($('c'),FR,{dpr:1.5}),h=M($('sw'),FR,{dpr:2});g.set('K',0);h.set('K',1);
+const g=M($('c'),FR,{dpr:1.5});g.set('K',0);
 const k=document.createElement('canvas');k.width=1366;k.height=800;const X=k.getContext('2d');
 const col=(x,y)=>{const l=Math.hypot(x,y)||1;return`rgb(${127+x/l*122|0},${127+y/l*122|0},0)`};
-const on=new Set([3,4]);const seat=i=>{X.save();X.filter='blur(5px)';X.fillStyle=on.has(i)?col(.28,-1):col(-.15,1);const x=63+i*155+77.5,y=651;X.beginPath();X.roundRect(x-58,y-74,116,148,26);X.fill();X.restore()};
-const base=()=>{X.fillStyle=col(-.15,1);X.fillRect(0,0,1366,800);X.save();X.filter='blur(4px)';X.fillStyle=col(.3,-1);X.font='900 330px Pretendard';X.textAlign='center';X.letterSpacing='-14px';X.fillText('셋째 줄',676,396);X.restore();for(let i=0;i<8;i++)seat(i);g.tex('T',k)};
-base();document.fonts.load('900 330px Pretendard').then(base);
-const nm=()=>{const a=[...on].sort((a,b)=>a-b).map(i=>i+1);$('n').textContent=a.length?`셋째 줄 ${a.join(', ')}번`:'자리를 고르세요'};nm();
-for(let i=0;i<8;i++){const b=document.createElement('button');b.setAttribute('aria-label',`셋째 줄 ${i+1}번`);b.setAttribute('aria-pressed',on.has(i));b.onclick=()=>{on.has(i)?on.delete(i):on.add(i);b.setAttribute('aria-pressed',on.has(i));seat(i);g.tex('T',k);nm()};$('s').append(b)}
+const on=new Set([3,4]),sold=[0,6];g.set('O',sold.reduce((a,i)=>a+2**i,0));
+const seat=i=>{const x=63+i*155+77.5,y=651,up=on.has(i);X.save();X.beginPath();X.rect(x-77,y-95,154,190);X.clip();X.fillStyle=col(-.15,1);X.fillRect(x-77,y-95,154,190);X.filter='blur(5px)';if(up){X.fillStyle=col(.28,-1);X.beginPath();X.roundRect(x-60,y-76,120,152,28);X.fill()}
+ if(!sold.includes(i)){X.filter='blur(2.4px)';X.fillStyle=up?col(-.15,1):col(.28,-1);X.font='800 92px Pretendard';X.textAlign='center';X.fillText(i+1,x,y+12)}X.restore()};
+const base=()=>{X.fillStyle=col(-.15,1);X.fillRect(0,0,1366,800);X.save();X.filter='blur(4.5px)';X.fillStyle=col(.3,-1);X.font='900 330px Pretendard';X.textAlign='center';X.letterSpacing='-14px';X.fillText('셋째 줄',676,396);X.restore();for(let i=0;i<8;i++)seat(i);g.tex('T',k)};
+base();Promise.all(['900 330px','800 92px'].map(f=>document.fonts.load(f+' Pretendard'))).then(base);
+const nm=()=>{const a=[...on].sort((a,b)=>a-b).map(i=>i+1);$('n').textContent=a.length?`셋째 줄 ${a.join(', ')}번`:'자리를 고르세요';$('pr').textContent=(a.length*18000).toLocaleString('ko')+'원';$('ok').disabled=!a.length;$('ok').textContent=a.length?['한','두','세','네','다섯','여섯'][a.length-1]+' 자리 예매하기':'고른 자리 없음'};nm();
+for(let i=0;i<8;i++){const b=document.createElement('button');b.setAttribute('aria-label',`셋째 줄 ${i+1}번${sold.includes(i)?' 팔린 자리':''}`);b.disabled=sold.includes(i);b.setAttribute('aria-pressed',on.has(i));b.onclick=()=>{on.has(i)?on.delete(i):on.add(i);b.setAttribute('aria-pressed',on.has(i));seat(i);g.tex('T',k);nm()};$('s').append(b)}
 let l=null;$('c').onpointerdown=e=>l=[e.offsetX,e.offsetY];addEventListener('pointerup',()=>l=null);$('c').onpointermove=e=>{if(!l)return;const x=e.offsetX,y=e.offsetY,dx=x-l[0],dy=y-l[1];if(Math.hypot(dx,dy)<7)return;X.save();X.filter='blur(3px)';X.strokeStyle=col(dx,dy);X.lineWidth=38;X.lineCap='round';X.beginPath();X.moveTo(...l);X.lineTo(x,y);X.stroke();X.restore();l=[x,y];g.tex('T',k)};
-light(document.body,(x,y)=>{g.set('L',x,y);h.set('L',x,y);document.body.style.setProperty('--x',x);document.body.style.setProperty('--y',y)},-.35,.9);
+$('ok').onclick=()=>$('ok').textContent='예매했습니다';
+light(document.body,(x,y)=>{g.set('L',x,y);document.body.style.setProperty('--x',x);document.body.style.setProperty('--y',y)},-.35,.9);
 </script></html>
