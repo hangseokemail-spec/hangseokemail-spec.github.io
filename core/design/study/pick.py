@@ -30,6 +30,12 @@ def cards(kind='elements'):
     return out
 
 
+def redo(c):
+    """카드 글만으로 다시 만들어 본 시험(E팀): True 통과, False 떨어짐, None 안 해 봄. 8점을 넘고 0점 난 항목이 없어야 통과."""
+    r = c.get('rebuild')
+    return r.get('score', 0) >= 8 and not r.get('zero') if isinstance(r, dict) else r
+
+
 def rank(c, key, want):
     """맨 앞에 적힌 상황·내용이 그 요소의 본업이다: 첫째 3, 둘째 2, 그 뒤 1, 없으면 0."""
     v = c.get(key) or []
@@ -69,7 +75,7 @@ def score(c, a, won, grid):
     if s + k == 0 or c.get('rebuild') is False:
         return None
     t = s + k + 3 * (c.get('id') == grid.get('first')) + (c.get('id') in grid.get('also', []))
-    t += min(won[c.get('id')], 3) + (c.get('rebuild') is True) + fresh(c)
+    t += min(won[c.get('id')], 3) + (redo(c) is True) + fresh(c)
     return t, ('' if s and k else '내용만' if k else '상황만')
 
 
@@ -191,7 +197,8 @@ def main():
         f = (by.get(grid.get('first')) or {}).get('field')
         out.append(f"쓰지 말 것{f'({f} 요소 기준)' if a.field and f not in (a.field, 'all', None) else ''}: {grid['never'][:200]}")
     for (s, how), c in choose([(score(c, a, won, grid), c) for c in all_cards]):
-        out.append(f"[{c['id']}]{f' ※{how} 맞음' if how else ''} {c.get('name', '')[:60]}{when(c)} | {str(c.get('use', ''))[:110]} | 피할 때: {str(c.get('avoid', ''))[:90]}" + (f" | 석스님 선택 {won[c['id']]}" if won[c['id']] else ''))
+        out.append(f"[{c['id']}]{f' ※{how} 맞음' if how else ''} {c.get('name', '')[:60]}{when(c)} | {str(c.get('use', ''))[:110]} | 피할 때: {str(c.get('avoid', ''))[:90]}" + (f" | 석스님 선택 {won[c['id']]}" if won[c['id']] else '')
+                   + (' | 카드 글만으로는 똑같이 안 나옴: demo.html 코드까지 볼 것' if redo(c) is False else ''))
     far = [by[i] for i in [grid.get('first')] + grid.get('also', []) if i in by and a.field and by[i].get('field') not in (a.field, 'all', None)]
     if far:
         out.append('다른 갈래에서 짜임만 빌릴 것(실물 꼴은 다름): ' + ', '.join(f"[{c['id']}]({c.get('field')}) {c.get('name', '')[:24]}" for c in far[:3]))
