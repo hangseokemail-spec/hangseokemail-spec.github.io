@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-23T12:14+09:00",
+ "built": "2026-12-23T16:42+09:00",
  "days": 30,
  "n": 18,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -701,7 +701,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +4.3% · 전망을 올림",
+    "line": "전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -749,8 +749,6 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 4.29,
-    "op_margin": 19.6,
     "eps": 4.08
    },
    "reaction": {
@@ -788,7 +786,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 −1.8% · 전망을 올림",
+    "line": "전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -846,8 +844,6 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": -1.84,
-    "op_margin": 19.08,
     "eps": 2.43
    },
    "reaction": {

@@ -1552,6 +1552,10 @@
      "link": "{tmp}/nd"
     }
    ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
    "cmd": [
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 몫은 다음 회차에\"",
@@ -2457,13 +2461,13 @@
     "TG_API_ID",
     "TG_API_HASH"
    ],
-   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\"",
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'",
    "skip_on": [
     "cron"
    ],
    "cmd": [
     "D=$(TZ=Asia/Seoul date +%F)",
-    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && [ ! -s \"../data/raw/$D/telegram.json\" ]; then echo \"03:40 텔레그램이 없어 대비로 받음\"; timeout 300 python collect_telegram.py || echo \"텔레그램 실패\"; fi"
+    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && ! { test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'; }; then echo \"03:40 텔레그램이 없거나 덜 받아 대비로 받음\"; TEXT_SEC=200 TOTAL_SEC=270 timeout -s INT -k 20 330 python -u collect_telegram.py || echo \"텔레그램 실패(끝 상태 $?)\"; fi"
    ],
    "timeout_min": 8,
    "commit": {
@@ -2503,22 +2507,23 @@
     "TG_API_ID",
     "TG_API_HASH"
    ],
-   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\"",
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'",
    "cmd": [
     "test -f ../config/tg_session.enc || { echo \"텔레그램 세션 파일(config/tg_session.enc) 없음\"; exit 1; }",
-    "rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; if [ $rc -eq 124 ] || [ $rc -eq 137 ]; then echo \"텔레그램 수집 9분 넘게 멈춤 — 한 번 더\"; rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; fi; [ $rc -eq 0 ] || exit $rc",
-    "python egzion.py build --max-fetch 30 || echo \"이그전 서재 갱신 실패(수집은 그대로)\""
+    "ok() { test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'; }; rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; if [ $rc -ne 0 ] && ! ok; then echo \"글을 다 못 받음(끝 상태 $rc) — 한 번 더\"; rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; fi; if [ $rc -ne 0 ] && ok; then echo \"글은 다 받음, 본문 채우기만 끊김(끝 상태 $rc)\"; rc=0; fi; [ $rc -eq 0 ] || exit $rc",
+    "timeout -k 10 240 python egzion.py build --max-fetch 30 || echo \"이그전 서재 갱신 실패(수집은 그대로)\""
    ],
-   "timeout_min": 20,
+   "timeout_min": 24,
    "nice": 15,
    "commit": {
     "paths": [
      "data/raw",
      "data/archive/egzion"
     ],
-    "message": "텔레그램 수집 {kst_date} {kst_hm}"
+    "message": "텔레그램 수집 {kst_date} {kst_hm}",
+    "always": true
    },
-   "note": "12/22 수신기: 12/21·12/22 새벽 15분 시간 초과(멈춤) → 9분에 끊고(SIGINT — 로그에 멈춘 자리가 남음) 한 번 더, 전체 20분. 정상 회차는 4~7.5분 · O-hq-13(11/29): collect.yml의 텔레그램 단계만(사용자 세션 Telethon, 잠긴 세션 config/tg_session.enc). 매일(일·월 것도 화요일 호 prep_digest가 최대 4일 합쳐 읽음). 04:26 편집국 시작·04:28 nd-collect(finviz_quotes가 텔레그램 종목을 씀)보다 먼저. 같은 세션을 두 곳에서 동시에 쓰지 않는다(깃허브 Actions 끈 뒤에만) · 12/17 석스님 \"이그전 자료 잘 받아와야 함\": 수집 뒤 tools/egzion.py build로 이그전 서재(data/archive/egzion — 텔레그램 글·블로그 본문·글 속 링크·KB 리포트 PDF) 갱신, 못 연 링크는 link_fail.json → egzion-pickle이 피클에 넘김",
+   "note": "12/23 a-takeover(편지 20261223-1300): 글 먼저 저장·PDF와 링크는 둘째 바퀴(한 건 45초, 전체 8분, PDF 글자 뽑기는 따로 띄운 프로세스 400MB 상한). 중간에 죽어도 받은 글이 올라가게 commit always, 덜 받은 판(\"partial\")만 다시 받음. 정상 6~9분 · 12/22 수신기: 12/21·12/22 새벽 15분 시간 초과(멈춤) → 9분에 끊고(SIGINT — 로그에 멈춘 자리가 남음) 한 번 더, 전체 20분. 정상 회차는 4~7.5분 · O-hq-13(11/29): collect.yml의 텔레그램 단계만(사용자 세션 Telethon, 잠긴 세션 config/tg_session.enc). 매일(일·월 것도 화요일 호 prep_digest가 최대 4일 합쳐 읽음). 04:26 편집국 시작·04:28 nd-collect(finviz_quotes가 텔레그램 종목을 씀)보다 먼저. 같은 세션을 두 곳에서 동시에 쓰지 않는다(깃허브 Actions 끈 뒤에만) · 12/17 석스님 \"이그전 자료 잘 받아와야 함\": 수집 뒤 tools/egzion.py build로 이그전 서재(data/archive/egzion — 텔레그램 글·블로그 본문·글 속 링크·KB 리포트 PDF) 갱신, 못 연 링크는 link_fail.json → egzion-pickle이 피클에 넘김",
    "need_1201": "꼭(Paper 04:48 prep_digest 재료)",
    "mem_measured": "추정 120~250MB(Telethon 60MB + PDF를 한 개씩 메모리에서 읽음, 최대 15MB·리포트방 40MB) — 서버 첫날 rss_mb·cg_mb로 채움",
    "where": "server",
@@ -3168,7 +3173,8 @@
    "repo": "seoks-ledger",
    "after": [
     "rise-relay:changed",
-    "etf-gem-fill:changed"
+    "etf-gem-fill:changed",
+    "etf-funetf-rise:changed"
    ],
    "cron_why": "12/22 금융 프로젝트: 07:45 칸이 아침 밀림으로 08:2x에 돌아 08:20 브리프를 놓침 → 07:00 칸 더함(07:xx라 --if-late, 늦은 ETF 없으면 건너뜀)·아침 순서 목록에 etf 셋을 macro-cmdty 뒤로",
    "after_why": "12/22 금융 프로젝트: 제미나이 빈칸이 원장에 새로 쓰이면 바로 다시 수집(시각 칸이 줄 밀림으로 사라져도)",
@@ -6683,6 +6689,7 @@
     "50 12 * * 1-6"
    ],
    "late_ok_min": 180,
+   "starve_min": 600,
    "checkouts": [
     {
      "repo": "top100",
@@ -6888,7 +6895,9 @@
      "link": "{tmp}/hub"
     }
    ],
-   "priority": 5,
+   "priority": 8,
+   "starve_min": 780,
+   "starve_why": "12/23 편지 20261223-1321: 몇 초짜리인데 우선 5라 아침마다 2~8시간 밀림 — 우선 8, 13시간 넘게 안 돌았으면 맨 앞(제 시각에 바로)",
    "mem_mb": 60,
    "mem_src": "추정",
    "timeout_min": 5,
@@ -6922,7 +6931,9 @@
      "link": "{tmp}/ledger"
     }
    ],
-   "priority": 5,
+   "priority": 8,
+   "starve_min": 780,
+   "starve_why": "12/23 편지 20261223-1321: 몇 초짜리인데 우선 5라 아침마다 2~8시간 밀림 — 우선 8, 13시간 넘게 안 돌았으면 맨 앞(제 시각에 바로)",
    "mem_mb": 20,
    "mem_src": "추정",
    "timeout_min": 3,
@@ -7589,11 +7600,13 @@
   },
   {
    "name": "disk-survey-1203",
-   "once": "2026-12-22T10:03",
-   "once_until": "2026-12-22T15:00",
+   "once": "2026-12-23T15:05",
+   "once_until": "2026-12-23T22:00",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
+    "python3 core/runner/disk.py survey --out core/ops/disk_survey_before.json",
+    "python3 core/runner/disk.py clean --hours 24 --prefix a1job --prefix a7job --prefix apix-a",
     "python3 core/runner/disk.py survey --out core/ops/disk_survey.json"
    ],
    "timeout_min": 20,
@@ -7613,8 +7626,36 @@
    "mem_src": "추정(du·파이썬)",
    "note": "O-hq-서버공간(12/3): /tmp·/srv/seoks 큰 것 상위 20·이름 갈래별 개수(정리 전·뒤) + 실행기 사용자 몫 48시간 넘은 /tmp·/srv/seoks/tmp 항목 정리(열린 파일 있는 항목 건너뜀). 다시 하려면 once 값을 바꿈",
    "enabled": true,
-   "off_note": "2026-12-13 대행 H3(D-hq-2026-12-13-W50마무리) — 끝난 한 번짜리라 끔(지우지 않음, core/b/results/20261213/서버예약-겹침.md 3절) · 12/22 09:35 다시 켬(디스크 87.2% — 무엇이 찼나 한 번 조사, 끝나면 once_until로 저절로 멈춤)",
+   "off_note": "12/23 15:05 다시 돌림(91.5% 즉시 편지 — 끝난 API 일감 작업 사본 a1job·a7job·apix-a만 24시간 기준으로 비우고 앞뒤 조사) · 2026-12-13 대행 H3(D-hq-2026-12-13-W50마무리) — 끝난 한 번짜리라 끔(지우지 않음, core/b/results/20261213/서버예약-겹침.md 3절) · 12/22 09:35 다시 켬(디스크 87.2% — 무엇이 찼나 한 번 조사, 끝나면 once_until로 저절로 멈춤)",
    "priority": 9
+  },
+  {
+   "name": "server-tidy-1223",
+   "once": "2026-12-23T15:46",
+   "once_until": "2026-12-23T23:30",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cmd": [
+    "rm -rf /srv/seoks/home/.npm/_cacache",
+    "rm -rf /var/lib/seoks-travel-inbox/.zip-*",
+    "G=/srv/seoks/home/.gemini/antigravity-cli/conversations; { echo \"== $(TZ=Asia/Seoul date '+%F %T')\"; du -sh $G; rclone move $G 'seoks-drive:AI/원장 보관/서버/2026/12/agy-conversations' --min-age 2d --transfers 2 --stats-one-line -v 2>&1 | tail -3; echo -n '남은 것 '; du -sh $G; echo '== 여행 받은함'; du -sh /var/lib/seoks-travel-inbox/* /var/lib/seoks-travel-inbox/.[a-z]* 2>/dev/null; cat /var/lib/seoks-travel-inbox/status.json 2>/dev/null; echo; df -h / | tail -1; } > core/ops/server_tidy.txt"
+   ],
+   "timeout_min": 30,
+   "nice": 15,
+   "mem_mb": 150,
+   "mem_src": "추정(rclone)",
+   "where": "server",
+   "where_why": "서버 디스크",
+   "priority": 9,
+   "enabled": true,
+   "commit": {
+    "paths": [
+     "core/ops/server_tidy.txt"
+    ],
+    "message": "서버 정리 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "note": "12/23 석스님 \"서버에 불필요한거 정리해 … 장기 보관은 구글 드라이브로\" — npm 캐시 비움, agy 대화 기록(2일 지난 것)은 드라이브로 옮김(rclone move=올라간 것 확인 뒤 지움), 여행 받은함 크기 보기. 한 번짜리"
   },
   {
    "name": "disk-watch",
@@ -8036,7 +8077,7 @@
     "20 4 * * 2-6"
    ],
    "late_ok_min": 40,
-   "skip_if": "test -f \"digest/clean/$(TZ=Asia/Seoul date +%F)-am/clean.done\"",
+   "skip_if": "test -f \"digest/clean/$(TZ=Asia/Seoul date +%F)-am/clean.done\" && ! grep -q '\"stale\": true' \"digest/clean/$(TZ=Asia/Seoul date +%F)-am/clean.done\"",
    "cmd": [
     "python3 \"$RUNNER_TMP/hub/core/runner/brief_clean.py\" --nd \"$RUNNER_TMP/nd\" --ledger \"$PWD\""
    ],
@@ -8098,6 +8139,122 @@
    "note": "12/19 O-hq-편지묶음-1219 8(흐름 깃발 'x 소화누락' 12/16·12/18): 12/12 그록 전담 뒤 X가 04:35~05:40에 news-data에 들어오는데 정리층(brief-clean 03:4x)은 이미 끝나 X가 덩이에 0줄(12/13~12/19 am 카드 x 0장). X 원자료가 바뀌면·04:38·04:46에 --x-late: 정리층 X 0줄이고 X 원자료가 있으면 다시 만듦(아니면 아무것도 안 함). 04:49~12:00엔 덩이를 갈지 않음(소화가 읽는 중) — 그 뒤 들어온 X는 소화 세션이 RUN-digest 1번에서 --any-time으로 직접.",
    "audit_daily": true,
    "audit_daily_why": "12/23 B 실행기(금융 순환 남은 빈 곳 0740, slot_audit만 읽음 — 실행기 동작은 그대로): 04:38·04:46 칸과 X 원자료 감시(watch)가 같은 일 — 셋 중 하나만 돌면 됨(12/23 04:38 칸은 nd-telegram 실패 회차가 큰 자리를 쥐어 사라졌으나 04:52 감시·04:53 04:46 칸이 함)"
+  },
+  {
+   "name": "fore-press",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "Codex 인증·agy 로그인·Anthropic 키가 서버에만",
+   "need_1201": "아니오",
+   "nice": 15,
+   "mem_mb": 350,
+   "mem_src": "추정(role-trial과 같은 세 회사 동시)",
+   "timeout_min": 100,
+   "cron": [
+    "10 10 * * 6"
+   ],
+   "late_ok_min": 1200,
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 기자는 이번 호를 거름\"",
+    "python3 core/fore/desk/desk.py weekly"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "fore/data.json",
+      "fore/list.json",
+      "outlook/index.json",
+      "outlook/hub.json",
+      "outlook/issue",
+      "core/fore/log",
+      "core/fore/desk/filed",
+      "core/fore/settled.jsonl",
+      "core/fore/manual.json",
+      "core/ops/ask",
+      "core/signal/hq/inbox"
+     ],
+     "message": "앞날 전망 기자단 마감 {kst_date} {kst_hm}(서버)",
+     "theirs": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(예보 기자단) {kst_date}"
+    }
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "note": "토요일마다 기자 여덟(클로드·GPT·제미나이)이 예보와 글을 내고 데스크가 골라 실음(core/fore/desk/RULES.md, 화면 /outlook/·/fore/). 같은 기준일의 호는 두 번 내지 않고, 이미 낸 기자는 다시 돌릴 때 건너뜀. 다섯보다 적게 내면 숫자 예보만 나감. 손 실행 core/runner/kick/fore-press.txt",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "금요일 종가가 굳은 뒤"
+   }
+  },
+  {
+   "name": "fore-daily",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
+   "where_why": "키 없음 · 서버 시세 풀과 지표 장부를 읽음",
+   "mem_mb": 95,
+   "mem_src": "잼 39MB(12/22 클라우드, 예보 한 벌 낼 때) + 시세 읽기 여유 — 작은 자리에서 돎",
+   "timeout_min": 8,
+   "cron": [
+    "55 9 * * 2-6"
+   ],
+   "late_ok_min": 600,
+   "cmd": [
+    "python3 core/fore/engine.py daily"
+   ],
+   "commit": {
+    "paths": [
+     "fore/data.json",
+     "fore/list.json",
+     "outlook/index.json",
+     "outlook/hub.json",
+     "outlook/issue",
+     "core/fore/log",
+     "core/fore/settled.jsonl"
+    ],
+    "message": "앞날 예보 채점 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "1·3·6개월 예보(core/fore/README.md, 화면 /fore/). 날마다 기한이 된 예보를 채점하고, 기자단 호가 7일 넘게 없을 때만 숫자 예보를 대신 냄. 낸 예보 파일은 고치지 않음. 손 실행 core/runner/kick/fore-daily.txt",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "아침 일봉이 굳은 뒤"
+   }
   },
   {
    "name": "brief-fringe-src",
@@ -15439,6 +15596,41 @@
    "note": "12/19 전략실 — rise 편지 12/15·12/18 ×2(석스님 12/15 \"저장소 없어서 못했다는 말좀 안하면 안되\"): RISE 예약(석스님 컴퓨터)이 원장에 못 쓰면 드라이브 AI/원장 보관/ETF-RISE-중계/에 jsonl로 올림 → 이 작업이 원장 snap/etf/home/RISE-<날짜>.json으로. 예약이 08:10·19:10에 돌고 늦게 끝나는 날(12/18 11:58)도 있어 09:40·13:05·20:35(20:10 us_changes 뒤 한 번 더). 12/20 석스님 \"빠진 4개 채울 방법\" — 12/18 19:10 파일이 드라이브엔 19:11에 왔는데 중계가 다음 날 10:28이라 그날 판(49/53)에 못 들어감 → 평일 19:50 한 번 더(20:10 판 앞). 드라이브 파일은 지우지 않음."
   },
   {
+   "name": "etf-funetf-rise",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cron": [
+    "25 19 * * 1-5",
+    "20 21 * * 1-5"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/etf-funetf-rise.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/etf/funetf_rise.py\" --ledger . $( [ \"$RUNNER_WHY\" = watch ] && grep '^args:' \"$RUNNER_HUB/core/kick/etf-funetf-rise.txt\" | tail -1 | cut -d: -f2- | tr -cd 'A-Za-z0-9 ,_-')"
+   ],
+   "timeout_min": 4,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "snap/etf/home",
+     "snap/etf/src_probe"
+    ],
+    "message": "RISE 그날 보유 FunETF → 원장 {kst_date} {kst_hm}(서버 etf-funetf-rise)"
+   },
+   "where": "server",
+   "where_why": "FunETF 공개 주소(api/public/product/view/etfpdf)는 서울 서버에서 닿음(12/23 src_probe) — 키 없음",
+   "mem_mb": 20,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "12/22 석스님 \"매일 애들한테 시켜서 채워..방법을 찾아\": 석스님 컴퓨터 RISE 파일이 없는 저녁의 대체 길. 컴퓨터 파일이 있으면 건드리지 않음, 전 거래일과 수량까지 같으면 안 씀. 19:25(20:10 수집 앞)·21:20(21:40 앞). 주소는 dot 12/23 찾음. HANARO는 FunETF 날짜가 하루 어긋나 제외."
+  },
+  {
    "name": "etf-src-probe",
    "lane": "signal",
    "priority": 6,
@@ -16138,120 +16330,72 @@
    "log_skip": false
   },
   {
-   "name": "fore-press",
-   "lane": "codex",
-   "repo": "hangseokemail-spec.github.io",
-   "where": "server",
-   "where_why": "Codex 인증·agy 로그인·Anthropic 키가 서버에만",
-   "need_1201": "아니오",
-   "nice": 15,
-   "mem_mb": 350,
-   "mem_src": "추정(role-trial과 같은 세 회사 동시)",
-   "timeout_min": 100,
+   "name": "future-trace",
    "cron": [
-    "10 10 * * 6"
-   ],
-   "late_ok_min": 1200,
-   "checkouts": [
-    {
-     "repo": "news-data",
-     "link": "{tmp}/nd"
-    }
-   ],
-   "env": [
-    "TG_API_ID",
-    "TG_API_HASH"
-   ],
-   "env_opt": [
-    "ANTHROPIC_API_KEY",
-    "ANTHROPIC_API_KEY_B"
+    "5 20 * * *"
    ],
    "cmd": [
-    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
-    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 기자는 이번 호를 거름\"",
-    "python3 core/fore/desk/desk.py weekly"
+    "python3 \"$RUNNER_HUB/core/future/trace_future.py\" collect --ledger ."
    ],
-   "finally": [
-    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   "commit": {
+    "paths": [
+     "future"
+    ],
+    "message": "미래 언급 모으기 {kst_date}(서버 future-trace)",
+    "theirs": true
+   },
+   "note": "12/23 요청 스레드: 매일 20:05(소화 pm 뒤). 사흘치를 다시 읽고 겹치면 건너뜀 — 하루 빠져도 다음 날 채움. 시험 core/future/test_trace.py. 순서: 아침 발행·시세 작업 뒤(우선 4)",
+   "lane": "quick",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "비공개 장부(seoks-ledger)의 소화 기록을 읽고 씀 — 서버 사본에서만",
+   "timeout_min": 5,
+   "late_ok_min": 240,
+   "priority": 4,
+   "mem_mb": 40,
+   "mem_src": "표준 라이브러리, 몇 초(요청 스레드 실측)"
+  },
+  {
+   "name": "future-week",
+   "cron": [
+    "10 21 * * 6"
+   ],
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/future/trace_future.py\" week --ledger . --hub \"$RUNNER_TMP/hub\" --task"
    ],
    "commit": [
     {
      "paths": [
-      "fore/data.json",
-      "fore/list.json",
-      "outlook/index.json",
-      "outlook/hub.json",
-      "outlook/issue",
-      "core/fore/log",
-      "core/fore/desk/filed",
-      "core/fore/settled.jsonl",
-      "core/fore/manual.json",
-      "core/ops/ask",
-      "core/signal/hq/inbox"
+      "future"
      ],
-     "message": "앞날 전망 기자단 마감 {kst_date} {kst_hm}(서버)",
+     "message": "미래 언급 주간 {kst_date}(서버 future-week)",
      "theirs": true
     },
     {
-     "checkout": "{tmp}/nd",
+     "checkout": "{tmp}/hub",
      "paths": [
-      "config/codex_auth.enc"
+      "core/b/inbox"
      ],
-     "message": "Codex 인증 갱신(예보 기자단) {kst_date}"
+     "message": "미래 언급 주간 일감 {kst_date}(서버 future-week)",
+     "theirs": true
     }
    ],
-   "not_during": [
-    [
-     "04:20",
-     "08:45"
-    ]
-   ],
-   "note": "토요일마다 기자 여덟(클로드·GPT·제미나이)이 예보와 글을 내고 데스크가 골라 실음(core/fore/desk/RULES.md, 화면 /outlook/·/fore/). 같은 기준일의 호는 두 번 내지 않고, 이미 낸 기자는 다시 돌릴 때 건너뜀. 다섯보다 적게 내면 숫자 예보만 나감. 손 실행 core/runner/kick/fore-press.txt",
-   "settle": {
-    "reads": [
-     "us_equity"
-    ],
-    "note": "금요일 종가가 굳은 뒤"
-   }
-  },
-  {
-   "name": "fore-daily",
-   "lane": "signal",
-   "repo": "hangseokemail-spec.github.io",
+   "note": "12/23 요청 스레드: 토 21:10(future-trace 뒤). 장부 future와 허브 core/b/inbox 두 곳 — 허브는 사본({tmp}/hub)으로 받아 커밋(drive-inbox와 같은 꼴). 여러 번 돌아도 일감은 한 번",
+   "lane": "quick",
+   "repo": "seoks-ledger",
    "where": "server",
-   "need_1201": "아니오",
-   "nice": 15,
-   "where_why": "키 없음 · 서버 시세 풀과 지표 장부를 읽음",
-   "mem_mb": 95,
-   "mem_src": "잼 39MB(12/22 클라우드, 예보 한 벌 낼 때) + 시세 읽기 여유 — 작은 자리에서 돎",
-   "timeout_min": 8,
-   "cron": [
-    "55 9 * * 2-6"
-   ],
-   "late_ok_min": 600,
-   "cmd": [
-    "python3 core/fore/engine.py daily"
-   ],
-   "commit": {
-    "paths": [
-     "fore/data.json",
-     "fore/list.json",
-     "outlook/index.json",
-     "outlook/hub.json",
-     "outlook/issue",
-     "core/fore/log",
-     "core/fore/settled.jsonl"
-    ],
-    "message": "앞날 예보 채점 {kst_date} {kst_hm}(서버)",
-    "theirs": true
-   },
-   "note": "1·3·6개월 예보(core/fore/README.md, 화면 /fore/). 날마다 기한이 된 예보를 채점하고, 기자단 호가 7일 넘게 없을 때만 숫자 예보를 대신 냄. 낸 예보 파일은 고치지 않음. 손 실행 core/runner/kick/fore-daily.txt",
-   "settle": {
-    "reads": [
-     "us_equity"
-    ],
-    "note": "아침 일봉이 굳은 뒤"
-   }
+   "where_why": "비공개 장부(seoks-ledger)의 소화 기록을 읽고 씀 — 서버 사본에서만",
+   "timeout_min": 5,
+   "late_ok_min": 240,
+   "priority": 4,
+   "mem_mb": 40,
+   "mem_src": "표준 라이브러리, 몇 초(요청 스레드 실측)"
   }
  ],
  "server": {
@@ -16293,7 +16437,7 @@
    "about": "늘 약 1.4GB(12/11 석스님 — 게임 시간 묶음 끔). game 값은 game_hours를 되살릴 때만 씀"
   },
   "morning": {
-   "from": "06:00",
+   "from": "05:55",
    "to": "08:45",
    "order": [
     "seokonomy-refs",
@@ -16304,6 +16448,8 @@
     "brief-lock",
     "brief-switch",
     "brief-release",
+    "keys-work-signal",
+    "keys-work-auto",
     "key-health",
     "log-tail",
     "app-fresh",
@@ -16313,8 +16459,6 @@
     "union-room-out",
     "research-sync",
     "research-hub",
-    "keys-work-signal",
-    "keys-work-auto",
     "gemini-sheet-sync",
     "seoks-fresh-merge",
     "toss-us-close",
@@ -16342,7 +16486,7 @@
     "bridge-model",
     "deploy-site"
    ],
-   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825) · 같은 날 ④: agent-tasks(브리프 윤문·아스트라 검토 일감, 큰 자리)를 macro 뒤로 — 목록 밖이라 req 푸시 뒤 18~20분 밀려 편집 진행이 kick으로 두 번 깨우던 것(편지 20261216-0812). run.py가 아침 창엔 발행용 일감만 돌림 · 12/21 A 신선도: 석코노미 셋(seokonomy-refs 06:40·lock 06:50·release 06:57, 일요일만)을 맨 앞 — 12/20 일요일 lock 정시 칸이 목록 밖이라 밀려 08:22 손 줄세움·release 09:55(공개 3시간 늦음) · 12/22 06:30 A 신선도: research-sync·research-hub(각 몇 초·20MB 이하)를 브리프 다섯 바로 뒤 — 목록 밖이라 06:07 새 장이 올라와도 아침 창 내내 밀려 글로벌 리서치 카드가 어제 날짜로 1시간 남던 것(12/21 07:13, 12/22 06:30 넘어도 안 돎) · 12/22 06:47: log-tail(로그 끝 보기, 20MB)도 브리프 다섯 뒤 — 아침 창에 서버가 밀릴 때 원인을 볼 길이 막혀 있었음 · 12/22 07:25: key-health(키 건강, 40MB·몇 초)도 브리프 다섯 뒤 — 깨움(triggers/key-health 06:13)이 아침 창 내내 밀림. 브리프 다섯이 늘 먼저라 잠금·공개엔 영향 없음 · 12/22 09:50: stock-data를 prices-daily 바로 뒤(06:40 칸이 밀려 사라져 Stock px가 12/18에 멈춤)"
+   "about": "12/23 편지 20261223-0638(풍향계): 창을 05:55부터, keys-work 둘을 브리프 다섯 바로 뒤로(06:30 알림 신호가 5분 밀림) · 아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825) · 같은 날 ④: agent-tasks(브리프 윤문·아스트라 검토 일감, 큰 자리)를 macro 뒤로 — 목록 밖이라 req 푸시 뒤 18~20분 밀려 편집 진행이 kick으로 두 번 깨우던 것(편지 20261216-0812). run.py가 아침 창엔 발행용 일감만 돌림 · 12/21 A 신선도: 석코노미 셋(seokonomy-refs 06:40·lock 06:50·release 06:57, 일요일만)을 맨 앞 — 12/20 일요일 lock 정시 칸이 목록 밖이라 밀려 08:22 손 줄세움·release 09:55(공개 3시간 늦음) · 12/22 06:30 A 신선도: research-sync·research-hub(각 몇 초·20MB 이하)를 브리프 다섯 바로 뒤 — 목록 밖이라 06:07 새 장이 올라와도 아침 창 내내 밀려 글로벌 리서치 카드가 어제 날짜로 1시간 남던 것(12/21 07:13, 12/22 06:30 넘어도 안 돎) · 12/22 06:47: log-tail(로그 끝 보기, 20MB)도 브리프 다섯 뒤 — 아침 창에 서버가 밀릴 때 원인을 볼 길이 막혀 있었음 · 12/22 07:25: key-health(키 건강, 40MB·몇 초)도 브리프 다섯 뒤 — 깨움(triggers/key-health 06:13)이 아침 창 내내 밀림. 브리프 다섯이 늘 먼저라 잠금·공개엔 영향 없음 · 12/22 09:50: stock-data를 prices-daily 바로 뒤(06:40 칸이 밀려 사라져 Stock px가 12/18에 멈춤)"
   },
   "oom_retry": 1,
   "repos": {

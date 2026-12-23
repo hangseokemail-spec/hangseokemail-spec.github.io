@@ -2,7 +2,10 @@
  "id": "b2-rising-steps",
  "name": "목표 숫자를 이고 오르는 계단",
  "date": "2026-12-23",
- "made": {"at": "2026-11", "how": "자료 표지에 적힌 날짜 2026년 11월 3일"},
+ "made": {
+  "at": "2026-11",
+  "how": "자료 표지에 적힌 날짜 2026년 11월 3일"
+ },
  "site": "DigitalOcean Q3 2026 Earnings Presentation 8쪽",
  "url": "https://s206.q4cdn.com/265192696/files/content_files/Earnings-Presentation-2026-Q3-_FINAL_.pdf",
  "saw": "8쪽: 왼쪽 아래 'Today' 칸에서 오른쪽 위로 높이가 다른 칸 넷이 올라간다. 칸마다 작은 번호, 청록 제목, 두세 줄 글. 칸은 윗줄만 밝고 나머지 테두리는 없다. 계단 위 빈 왼쪽에 '↑ $/MW'가 장에서 가장 크게 놓였다.",
@@ -35,5 +38,11 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 페이블2",
- "rebuild": null
+ "rebuild": {
+  "score": 9,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "움직임: 카드에 '움직임 없음'이라는 말이 없음(다시 만든 쪽이 지어 넣지는 않아 0점은 아님) / 색(감점 없음): 원본 계단 칸 아래의 옅은 그림자가 카드에 없음",
+  "runs": 1
+ }
 }

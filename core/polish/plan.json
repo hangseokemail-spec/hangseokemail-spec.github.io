@@ -125,20 +125,7 @@
    "extra": "1/5에는 2주 결과를 석스님께 보고하고 예약을 끈다"
   }
  },
- "hold": [
-  {
-   "app": "gyeol",
-   "files": [
-    "js/copy/futureText.js",
-    "js/copy/yearText.js",
-    "js/futureDay.js",
-    "js/year2027.js",
-    "js/app.js",
-    "모둠결(gyeol/modum)의 공통 사본"
-   ],
-   "by": "「결 점괘와 해설 더 재밌게」 스레드",
-   "at": "2026-12-23",
-   "note": "그 스레드가 끝났다고 알려 줄 때까지 손대지 않는다. 결은 지금의 해요체를 지킨다"
-  }
- ]
+ "notes": {
+  "gyeol": "3.13(12/23) 새 글: js/copy/jeomText.js, js/copy/futureFit.js, js/copy/yearText.js, js/hourWave.js. 다정한 해요체를 지킨다(경제지 말투 아님). 고친 뒤 저장소 맨 위에서 python3 modum/tools/sync_from_gyeol.py 와 python3 tools/stamp.py를 꼭 돌린다(stamp를 빼면 브라우저가 옛 글을 보여 준다)."
+ }
 }

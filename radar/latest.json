@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-23T12:14+09:00",
+ "built": "2026-12-23T16:42+09:00",
  "days": 400,
  "n": 131,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -701,7 +701,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +4.3% · 전망을 올림",
+    "line": "전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -749,8 +749,6 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 4.29,
-    "op_margin": 19.6,
     "eps": 4.08
    },
    "reaction": {
@@ -788,7 +786,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 −1.8% · 전망을 올림",
+    "line": "전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -846,8 +844,6 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": -1.84,
-    "op_margin": 19.08,
     "eps": 2.43
    },
    "reaction": {
@@ -2302,7 +2298,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +10%, 뚜렷하게 달라진 신호 없음",
+    "line": "매출 +9.6%, 뚜렷하게 달라진 신호 없음",
     "why": []
    },
    "left": [],
@@ -2360,7 +2356,7 @@
    "bneck": {},
    "warnings": [],
    "numbers": {
-    "rev_yoy": 10,
+    "rev_yoy": 9.6,
     "gm": 37.46,
     "op_margin": 10.7
    },
@@ -2727,10 +2723,10 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 성장 +38%→+51%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚 · 전망을 올림(FY2027 매출 52억~52억1000만달러 외 1개)",
+    "line": "전망을 올림, 매출 성장 +38%→+51%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚",
     "why": [
+     "전망 올림",
      "성장 빨라짐(+38%→+51%)",
-     "전망 올림 2",
      "재고·채권 경고"
     ]
    },
@@ -2800,7 +2796,22 @@
     "period_end": "2026-11-01"
    },
    "reaction": {},
-   "links": [],
+   "links": [
+    {
+     "ticker": "MSFT",
+     "rel": "partner",
+     "conf": "said",
+     "line": "퓨어스토리지 콜(11/18): 클라우드 스토리지를 애저 쿠버네티스 서비스와 연동",
+     "at": "2026-11-18"
+    },
+    {
+     "ticker": "IBM",
+     "rel": "partner",
+     "conf": "said",
+     "line": "퓨어스토리지 콜(11/18): 클라우드 스토리지가 레드햇 오픈시프트를 지원",
+     "at": "2026-11-18"
+    }
+   ],
    "tenq": null,
    "next_date": null,
    "api": true,
@@ -3492,8 +3503,7 @@
     "revenue": 980.8,
     "rev_yoy": 571.0,
     "gm": 77.6,
-    "op_margin": 5.1,
-    "eps": -0.13
+    "op_margin": 5.1
    },
    "reaction": {},
    "links": [
@@ -3908,7 +3918,7 @@
     "revenue": 6347.0,
     "rev_yoy": 27.7,
     "rev_yoy_prev": -5.5,
-    "gm": 49.4,
+    "gm": 52.3,
     "op_margin": 26.9,
     "eps": 3.23,
     "period_end": "2026-09-30"
@@ -3955,7 +3965,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +0.5% · 전망을 올림 · 전망을 내림(FY2027 연간 관세 영향 1조 1,000억 엔)",
+    "line": "매출 +8.6% · 전망을 올림 · 전망을 내림(FY2027 연간 관세 영향 1조 1,000억 엔)",
     "why": [
      "전망 올림",
      "전망 내림 1"
@@ -4014,7 +4024,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 0.5,
+    "rev_yoy": 8.6,
     "gm": 16.92,
     "op_margin": 7.45
    },
@@ -4136,7 +4146,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +2.1% · 전망을 올림",
+    "line": "매출 +10% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -4185,7 +4195,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 2.15,
+    "rev_yoy": 10.3,
     "gm": 37.0,
     "op_margin": 18.1,
     "eps": 76.49
@@ -4992,7 +5002,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +4.0% · 전망을 올림",
+    "line": "매출 +5.6% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -5040,7 +5050,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 4,
+    "rev_yoy": 5.6,
     "gm": 77.0,
     "op_margin": 29.1
    },
@@ -6665,8 +6675,8 @@
    "numbers": {
     "revenue": 16209.0,
     "rev_yoy": 6.7,
-    "gm": 74.11,
-    "op_margin": 23.31,
+    "gm": 81.8,
+    "op_margin": 27.1,
     "eps": 2.0
    },
    "reaction": {
@@ -7353,9 +7363,9 @@
    "numbers": {
     "revenue": 92848.0,
     "rev_yoy": 36.2,
-    "gm": 19.46,
-    "op_margin": 15.65,
-    "eps": 4.26
+    "gm": 22.5,
+    "op_margin": 18.8,
+    "eps": 2.13
    },
    "reaction": {
     "d1": 0.9,
@@ -8473,7 +8483,7 @@
     "revenue": 23584.0,
     "rev_yoy": 7.4,
     "rev_yoy_prev": 7.9,
-    "gm": 64.2,
+    "gm": 64.9,
     "op_margin": 24.0,
     "eps": 3.22,
     "period_end": "2026-09-30"
@@ -9027,8 +9037,8 @@
    "warnings": [],
    "numbers": {
     "rev_yoy": 327.9,
-    "gm": 81.38,
-    "op_margin": 74.52
+    "gm": 85.7,
+    "op_margin": 79.7
    },
    "reaction": {
     "d1": 13.3,
@@ -9691,7 +9701,7 @@
     "rev_yoy": 38.4,
     "rev_yoy_prev": 39.1,
     "gm": 39.6,
-    "op_margin": 18.1,
+    "op_margin": 18.2,
     "eps": 0.54,
     "period_end": "2026-09-30"
    },
@@ -10071,7 +10081,7 @@
     "revenue": 7197.0,
     "rev_yoy": 15.3,
     "rev_yoy_prev": 11.5,
-    "gm": 45.8,
+    "gm": 48.4,
     "op_margin": 40.9,
     "eps": 3.49,
     "period_end": "2026-09-30"
@@ -10946,6 +10956,13 @@
      "conf": "said",
      "line": "아마존 콜(10/29): AWS 개발 도구 사용",
      "at": "2026-10-29"
+    },
+    {
+     "ticker": "PSTG",
+     "rel": "partner",
+     "conf": "said",
+     "line": "퓨어스토리지 콜(11/18): 클라우드 스토리지가 레드햇 오픈시프트를 지원",
+     "at": "2026-11-18"
     }
    ],
    "tenq": null,
@@ -10966,7 +10983,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +11% · 전망을 올림",
+    "line": "매출 +13% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -11009,9 +11026,9 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 11.4,
-    "gm": 75.69,
-    "op_margin": 28.8,
+    "rev_yoy": 13.2,
+    "gm": 73.1,
+    "op_margin": 28.5,
     "eps": 1.94
    },
    "reaction": {
@@ -11278,8 +11295,8 @@
    "numbers": {
     "revenue": 8090.0,
     "rev_yoy": 1.6,
-    "gm": 38.83,
-    "op_margin": 29.94,
+    "gm": 61.3,
+    "op_margin": 32.1,
     "eps": 2.28
    },
    "reaction": {
@@ -12448,7 +12465,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +53% · 말투는 전망 올림 쪽(숫자 대조 없음)",
+    "line": "매출 +55% · 말투는 전망 올림 쪽(숫자 대조 없음)",
     "why": [
      "전망 올림"
     ]
@@ -12506,7 +12523,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 52.76,
+    "rev_yoy": 55.2,
     "gm": 57.5,
     "op_margin": 44.4,
     "eps": 12.93
@@ -13557,7 +13574,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +19% · 구리 부문이 사상 처음으로 연간 EBITDA의 절반 이상을 차지했다.",
+    "line": "구리 부문이 사상 처음으로 연간 EBITDA의 절반 이상을 차지했다.",
     "why": []
    },
    "left": [
@@ -13608,11 +13625,7 @@
     "price": "구리 가격이 35% 올라 판매 가격이 크게 상승했다."
    },
    "warnings": [],
-   "numbers": {
-    "rev_yoy": 18.65,
-    "gm": 39.13,
-    "op_margin": 39.13
-   },
+   "numbers": {},
    "reaction": {
     "d1": 0.8,
     "d1_excess": 1.5,
@@ -13742,7 +13755,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +2.9% · 전망을 올림",
+    "line": "전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -13798,10 +13811,7 @@
     "price": "2026회계연도에 엔화 금리 상승으로 세후 1,700억 엔의 이익 증가를 전망해, 돈의 가격인 금리가 오르는 방향이다."
    },
    "warnings": [],
-   "numbers": {
-    "rev_yoy": 2.86,
-    "op_margin": 21.36
-   },
+   "numbers": {},
    "reaction": {
     "d1": 0.8,
     "d1_excess": -0.3,

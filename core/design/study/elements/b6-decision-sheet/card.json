@@ -35,7 +35,13 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 2회차",
- "rebuild": null,
+ "rebuild": {
+  "score": 9,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "움직임: card.json에 '움직임 없음'이 적혀 있지 않음(spec.json은 이 폴더에 없어 확인하지 못함) / 색(감점 없음): 표시 칸 네모의 옅은 그림자가 카드에 없어 다시 만든 쪽에는 그림자가 없음",
+  "runs": 1
+ },
  "made": {
   "at": null,
   "how": "우리가 만든 것"
