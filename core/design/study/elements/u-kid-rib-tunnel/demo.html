@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>해마다 좁아진 문</title>
+<style>*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:#123a43;font-family:Pretendard,"Noto Sans KR",sans-serif}svg{position:absolute;inset:0;width:1366px;height:1024px}text{fill:#f4efe2;font-variant-numeric:tabular-nums}</style>
+<svg id="s" viewBox="0 0 1366 1024"></svg>
+<script>
+const Y=[438420,406243,357771,326822,302676,272337,260562,249186,230028,238343,254457],CX=683,W=1180,B=846,TOP=212,K=W/Y[0],$=document.getElementById('s');
+// 구아스탈라의 갈비처럼 물결진 문틀. 높이는 모두 같고 너비만 그해 태어난 아이 수
+function hole(v,l=0){const w=v*K/2,t=TOP+l*0,h=B-t,x=a=>(CX+a*w).toFixed(1),y=a=>(t+a*h).toFixed(1);return`M${x(-.86)} ${B}C${x(-.98)} ${y(.93)} ${x(-1)} ${y(.72)} ${x(-1)} ${y(.52)}C${x(-1)} ${y(.2)} ${x(-.88)} ${y(0)} ${x(-.6)} ${y(0)}C${x(-.36)} ${y(0)} ${x(-.26)} ${y(.085)} ${x(0)} ${y(.085)}C${x(.26)} ${y(.085)} ${x(.36)} ${y(0)} ${x(.6)} ${y(0)}C${x(.88)} ${y(0)} ${x(1)} ${y(.2)} ${x(1)} ${y(.52)}C${x(1)} ${y(.72)} ${x(.98)} ${y(.93)} ${x(.86)} ${B}Z`}
+const mix=(a,b,t)=>'#'+[0,1,2].map(i=>Math.round(parseInt(a.substr(1+i*2,2),16)*(1-t)+parseInt(b.substr(1+i*2,2),16)*t).toString(16).padStart(2,'0')).join('');
+let s=`<defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fffbe9"/><stop offset="1" stop-color="#ffe9a8"/></linearGradient><filter id="f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs><path d="M0 ${B}H1366V1024H0Z" fill="#0c2a31"/>`;
+for(let i=1;i<=8;i++){const f=mix('#e0a052','#5a2b0a',(i-1)/7);s+=`<path d="${hole(Y[i-1])}" fill="${f}"/>`; s+=`<clipPath id="c${i}"><path d="${hole(Y[i-1])}"/></clipPath><g clip-path="url(#c${i})"><path d="${hole(Y[i-1])}" fill="none" stroke="#1b0c02" stroke-width="16" opacity=".38" filter="url(#f)"/></g>`}
+s+=`<path d="${hole(Y[8])}" fill="url(#g)"/>`;
+// 아이 하나가 1만 명: 2025년 25명
+const cap=['#d9421e','#1f6b62','#e59a12','#8c3b1a'],kid=(x,y,c,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-6 0v-22M6 0v-22" stroke="#24150a" stroke-width="7"/><path d="M-13-20q0-36 13-36t13 36z" fill="${c}"/><circle cy="-66" r="12.5" fill="#24150a"/></g>`;
+const rows=[[7,708,.98],[9,772,1.14],[9,840,1.34]];let q=0;for(const[n,y,k]of rows)for(let i=0;i<n;i++)s+=kid(CX+(i-(n-1)/2)*(n==7?62:n==9&&y==772?56:54),y,cap[(q++*3+i*2+(y==772?1:0))%4],k);
+s+=`<path d="${hole(Y[10])}" fill="none" stroke="#fff6d8" stroke-width="5" stroke-dasharray="2 11" stroke-linecap="round"/>`;
+// 이름표: 그해 줄어든 만큼이 띠 하나다. 띠 가운데에 연도를 세운다
+for(let i=1;i<=8;i++){const a=Y[i-1]*K/2,b=Y[i]*K/2,m=CX+(a+b)/2,w=a-b,z=Math.min(23,Math.max(14,w*.72));if(i==7)s+=`<rect x="${m-7.4}" y="514" width="14.6" height="54" fill="${mix('#e0a052','#5a2b0a',6/7)}"/>`;s+=`<text transform="translate(${m} 540) rotate(-90)" text-anchor="middle" y="${z*.36}" font-size="${z}" font-weight="700" style="fill:${i<3?'#24150a':'#ffe9c9'}">${2015+i}</text>`}
+const dim=(v,y,a,o)=>{const w=v*K/2;return`<path d="M${CX-w} ${y}H${CX-150}M${CX+150} ${y}H${CX+w}M${CX-w} ${y-9}v18M${CX+w} ${y-9}v18" stroke="${o?'#ffd98a':'#9dbcbf'}" stroke-width="${o?5:2.5}" fill="none"/><text x="${CX}" y="${y+9}" text-anchor="middle" font-size="${o?30:23}" font-weight="${o?800:600}" style="fill:${o?'#ffd98a':'#d5e4e4'}">${a}</text>`};
+s+=dim(Y[8],886,'2023년 23만 명')+dim(Y[10],933,'2025년 25만 명',1)+dim(Y[0],980,'2015년 44만 명');
+s+=`<text x="60" y="98" font-size="66" font-weight="800" letter-spacing="-3">여덟 해 동안 좁아진 문이 조금 열렸다</text><text x="60" y="150" font-size="25" font-weight="500">문 너비가 그해 태어난 아이 수다. 안에 선 아이 하나가 1만 명</text>`;
+s+=`<text x="1306" y="1008" text-anchor="end" font-size="16" style="fill:#9dbcbf">자료 통계청 인구동향조사</text>`;$.innerHTML=s;
+</script></html>

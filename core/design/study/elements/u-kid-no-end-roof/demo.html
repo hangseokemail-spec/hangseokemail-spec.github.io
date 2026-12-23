@@ -1,0 +1,55 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>끝이 없는 지붕 달리기</title>
+<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#7fb56b;user-select:none;-webkit-user-select:none}canvas{position:absolute;inset:0;width:1366px;height:1024px;touch-action:none}</style><canvas id="c" width="2732" height="2048"></canvas>
+<script>
+const x=c.getContext('2d');x.scale(2,2);let rs=77;const R=()=>(rs=(rs*48271)%2147483647)/2147483647,P=Math.PI*2;
+// 찌그러진 타원. 자로 그은 타원이 아니라 손으로 그린 듯 폭이 넓어졌다 좁아진다
+const CX=683,CY=560,TI=.6,WALL=52,out=a=>[CX+Math.cos(a)*(612+14*Math.sin(2*a+.6)),CY+Math.sin(a)*(612*TI+10*Math.cos(3*a))],inn=a=>[CX-12+Math.cos(a)*(352+22*Math.sin(2*a+1)),CY-8+Math.sin(a)*(352*TI+10*Math.sin(3*a))],at=(a,l)=>{const o=out(a),i=inn(a);return[i[0]+(o[0]-i[0])*l,i[1]+(o[1]-i[1])*l]};
+const ring=(f,dy=0)=>{for(let i=0;i<=120;i++){const p=f(i/120*P);i?x.lineTo(p[0],p[1]+dy):x.moveTo(p[0],p[1]+dy)}x.closePath()};
+const trees=[[-1.98,.5,1.15],[-1.45,.56,1.4],[.42,.62,1.05]];
+const blob=(X,Y,r,col,n=9)=>{x.fillStyle=col;x.beginPath();for(let i=0;i<n;i++){const a=i/n*P;x.moveTo(X,Y);x.arc(X+Math.cos(a)*r*.62,Y+Math.sin(a)*r*.5,r*.52,0,P)}x.fill()};
+const bg=document.createElement('canvas');bg.width=2732;bg.height=2048;const tp=document.createElement('canvas');tp.width=2732;tp.height=2048;
+function kid(g,X,Y,k,cap,body,t,run,al=1){g.save();g.globalAlpha=al;g.translate(X,Y);g.fillStyle='#16301f55';g.beginPath();g.ellipse(9,2,19*k,7*k,0,0,P);g.fill();const s=run?Math.sin(t):0;g.translate(0,run?-Math.abs(Math.cos(t))*5*k:0);g.lineCap='round';g.strokeStyle='#2a2320';g.lineWidth=7*k;for(const d of[-1,1]){g.beginPath();g.moveTo(d*5*k,-18*k);g.lineTo(d*5*k+s*d*11*k,-1*k-(run&&s*d<0?5*k:0));g.stroke()}g.fillStyle=body;g.beginPath();g.moveTo(-14*k,-14*k);g.quadraticCurveTo(-14*k,-46*k,0,-46*k);g.quadraticCurveTo(14*k,-46*k,14*k,-14*k);g.fill();g.strokeStyle='#f3c39c';g.lineWidth=6*k;for(const d of[-1,1]){g.beginPath();g.moveTo(d*11*k,-37*k);g.lineTo(d*19*k,-27*k-s*d*9*k);g.stroke()}g.fillStyle='#f3c39c';g.beginPath();g.arc(0,-57*k,13*k,0,P);g.fill();g.fillStyle=cap;g.beginPath();g.arc(0,-59*k,14*k,Math.PI*.98,P*1.01);g.fill();g.fillRect(-1*k,-61*k,22*k,5*k);g.restore()}
+function still(){const m=x;let g=bg.getContext('2d');g.scale(2,2);const q=x;/* 같은 붓으로 다른 종이에 */const D=(ctx,fn)=>fn(ctx);
+ D(g,g=>{const rg=(f,dy=0)=>{for(let i=0;i<=120;i++){const p=f(i/120*P);i?g.lineTo(p[0],p[1]+dy):g.moveTo(p[0],p[1]+dy)}g.closePath()};
+  g.fillStyle='#86bb70';g.fillRect(0,0,1366,1024);for(let i=0;i<60;i++){g.fillStyle='#7bb065';g.beginPath();{const X=R()*1366,Y=R()*1024;if(!((X<420&&(Y<190||Y>940))||(X>900&&(Y<140||Y>940))))g.ellipse(X,Y,20+R()*50,7+R()*14,0,0,P)}g.fill()}
+  // 지붕이 땅에 떨어뜨린 그림자
+  g.save();g.translate(26,WALL+16);g.fillStyle='#3f7a4c';g.beginPath();rg(out);g.fill();g.restore();
+  // 바깥 벽: 유리와 안쪽 불빛
+  g.fillStyle='#ffd27a';g.beginPath();rg(out,WALL);g.fill();g.fillStyle='#ffd27a';g.fillRect(CX-600,CY,1200,WALL*.4);
+  for(let i=0;i<=74;i++){const a=.02+i/74*(Math.PI-.04),p=out(a);g.strokeStyle='#8a5a2c';g.lineWidth=i%4?1.6:4;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0],p[1]+WALL);g.stroke()}
+  for(let i=0;i<22;i++){const p=out(.2+R()*(Math.PI-.4));g.fillStyle=['#c85a2a','#3e7f86','#8a5a2c'][i%3];g.beginPath();g.arc(p[0],p[1]+26,6,0,P);g.fill();g.fillRect(p[0]-7,p[1]+32,14,16)}
+  g.strokeStyle='#5c4a35';g.lineWidth=4;g.beginPath();for(let i=0;i<=60;i++){const p=out(i/60*Math.PI);i?g.lineTo(p[0],p[1]+WALL):g.moveTo(p[0],p[1]+WALL)}g.stroke();
+  // 지붕 널. 널은 가운데로 모이지 않고 한쪽으로만 깔린다
+  g.save();g.beginPath();rg(out);g.clip();g.fillStyle='#d8c6ae';g.fillRect(0,0,1366,1024);for(let i=-20;i<150;i++){g.fillStyle=['#dccbb5','#d2bfa5','#e2d3bf','#cdb99e'][Math.floor(R()*4)];g.beginPath();const X=i*13;g.moveTo(X-150,1024);g.lineTo(X-137,1024);g.lineTo(X+97,100);g.lineTo(X+84,100);g.fill()}g.restore();
+  g.strokeStyle='#f6efe4';g.lineWidth=7;g.beginPath();rg(out);g.stroke();
+  // 마당
+  g.save();g.beginPath();rg(inn);g.clip();g.fillStyle='#e8b45a';g.fillRect(0,0,1366,1024);g.fillStyle='#ffd27a';g.beginPath();g.rect(0,0,1366,1024);rg(inn,WALL);g.fill('evenodd');for(let i=0;i<=54;i++){const p=inn(Math.PI+i/54*Math.PI);g.strokeStyle='#8a5a2c';g.lineWidth=i%4?1.5:4;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0],p[1]+WALL);g.stroke()}g.fillStyle='#b9722e55';g.beginPath();rg(inn,WALL);g.save();g.clip();g.beginPath();g.rect(0,0,1366,1024);const sh=a=>{const p=inn(a);return[p[0]+30,p[1]+WALL+30]};for(let i=0;i<=120;i++){const p=sh(i/120*P);i?g.lineTo(...p):g.moveTo(...p)}g.fill('evenodd');g.restore();
+  g.strokeStyle='#fff8';g.lineWidth=5;g.beginPath();g.ellipse(CX+10,CY+50,150,74,0,0,P);g.stroke();g.restore();
+  g.strokeStyle='#f6efe4';g.lineWidth=7;g.beginPath();rg(inn);g.stroke();
+  // 나무 구멍과 그물
+  for(const[a,l,k]of trees){const[X,Y]=at(a,l);g.fillStyle='#4a3a2a';g.beginPath();g.ellipse(X,Y,48*k,27*k,0,0,P);g.fill();g.strokeStyle='#f6efe4';g.lineWidth=2;for(let i=-4;i<5;i++){g.beginPath();g.moveTo(X+i*10*k-14,Y-24*k*Math.sqrt(1-i*i/26));g.lineTo(X+i*10*k+14,Y+24*k*Math.sqrt(1-i*i/26));g.stroke();g.beginPath();g.moveTo(X+i*10*k+14,Y-24*k*Math.sqrt(1-i*i/26));g.lineTo(X+i*10*k-14,Y+24*k*Math.sqrt(1-i*i/26));g.stroke()}g.lineWidth=5;g.beginPath();g.ellipse(X,Y,48*k,27*k,0,0,P);g.stroke();g.strokeStyle='#5b4330';g.lineCap='round';for(const d of[-1,0,1]){g.lineWidth=13*k;g.beginPath();g.moveTo(X+d*7,Y+4);g.quadraticCurveTo(X+d*12,Y-46*k,X+d*34*k,Y-104*k);g.stroke()}
+   g.fillStyle='#3a5a2f3d';for(let i=0;i<26;i++){g.beginPath();g.ellipse(X+74*k+R()*110*k-30,Y+44*k+R()*56*k-26,8+R()*16,5+R()*7,0,0,P);g.fill()}}
+  // 천창
+  for(const[a,l]of[[2.5,.45],[1.75,.6],[1.1,.35],[3.6,.5],[-.45,.55],[-2.75,.32]]){const[X,Y]=at(a,l);g.fillStyle='#8f7a5e';g.fillRect(X-15,Y-6,34,24);g.fillStyle='#f6efe4';g.fillRect(X-17,Y-17,34,24);g.fillStyle='#9fd0dc';g.fillRect(X-12,Y-13,24,16)}});
+ const h=tp.getContext('2d');h.scale(2,2);for(const[a,l,k]of trees){const[X,Y]=at(a,l);const b=(dx,dy,r,c)=>{h.fillStyle=c;h.beginPath();for(let i=0;i<11;i++){const a=i/11*P;h.moveTo(X+dx,Y+dy);h.arc(X+dx+Math.cos(a)*r*.7,Y+dy+Math.sin(a)*r*.46,r*.42,0,P)}h.fill();h.beginPath();h.ellipse(X+dx,Y+dy,r*.5,r*.34,0,0,P);h.fill()};b(0,-128*k,92*k,'#2f6b3c');b(-12*k,-146*k,76*k,'#3f8148');b(-24*k,-164*k,52*k,'#5c9d55')}
+}
+still();
+// 달리기: 나는 늘 달린다. 손가락은 안쪽과 바깥쪽만 고른다. 안쪽 길은 짧고, 도토리는 바깥쪽에 있다
+const N=[];for(let i=0;i<34;i++)N.push({a:R()*P,l:.14+R()*.72,v:(R()<.5?.05:.11)*(.7+R()*.6),c:['#f7f7f2','#e2523a','#f7f7f2','#4f9bc0'][i%4],b:['#f1a0b0','#6fb7c9','#f6e3b0','#e98b4b'][Math.floor(R()*4)],r:R()<.62,p:R()*6});
+const sit=[];for(let i=0;i<13;i++)sit.push({a:Math.PI*1.13+i*.057,c:'#ffd21f'});
+let nuts=[.05,.5,.98,1.5,2.05,2.6,3.2,3.9,4.7,5.4].map((a,i)=>({a,l:i%3?.86:.3,t:0}));
+let me={a:1.32,l:.72,to:.72,d:2*P+1.02,n:7},gh={a:1.94,l:.44,d:0},pt=0,hold=false;
+const len=l=>{let s=0,p=at(0,l);for(let i=1;i<=60;i++){const q=at(i/60*P,l);s+=Math.hypot(q[0]-p[0],(q[1]-p[1])/TI);p=q}return s};const L0=len(0),L1=len(1);
+function step(d){me.l+=(me.to-me.l)*Math.min(1,d*5);const w=300*P/(L0+(L1-L0)*me.l);me.a-=w*d;me.d+=w*d;gh.a-=300*P/(L0+(L1-L0)*.44)*d*.985;for(const n of N)if(n.r)n.a-=n.v*d*3;for(const n of nuts){n.t=Math.max(0,n.t-d);let q=((n.a-me.a)%P+P)%P;if(q>Math.PI)q-=P;if(!n.t&&Math.abs(q)<.06&&Math.abs(n.l-me.l)<.14){n.t=9;me.n++}}}
+function draw(t){x.drawImage(bg,0,0,1366,1024);const L=[];for(const s of sit){const p=inn(s.a);L.push([p[1]+4,()=>kid(x,p[0],p[1]-2,.62,s.c,'#f1a0b0',0,0)])}for(const n of N){const p=at(n.a,n.l);if(trees.some(q=>{const w=at(q[0],q[1]);return Math.hypot(w[0]-p[0],(w[1]-p[1])*1.7)<62*q[2]}))continue;L.push([p[1],()=>kid(x,p[0],p[1],.68,n.c,n.b,t/90+n.p,n.r)])}
+ for(const n of nuts)if(!n.t){const p=at(n.a,n.l);L.push([p[1],()=>{x.fillStyle='#16301f44';x.beginPath();x.ellipse(p[0]+4,p[1]+2,10,4,0,0,P);x.fill();x.fillStyle='#a9581c';x.beginPath();x.ellipse(p[0],p[1]-9,8,11,0,0,P);x.fill();x.fillStyle='#5c3413';x.beginPath();x.ellipse(p[0],p[1]-16,10,6,0,0,P);x.fill()}])}
+ const g=at(gh.a,gh.l);L.push([g[1],()=>kid(x,g[0],g[1],1.15,'#fff','#fff',t/90,1,.62)]);const m=at(me.a,me.l);
+ // 지나온 길 한 바퀴
+ x.lineCap='round';for(let i=0;i<46;i++){const p=at(me.a+.03+i*.028,me.l),q=at(me.a+.03+(i+.55)*.028,me.l);x.strokeStyle=`rgba(226,82,58,${.85*(1-i/46)})`;x.lineWidth=9*(1-i/60);x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke()}
+ L.push([m[1],()=>kid(x,m[0],m[1],1.3,'#ffd21f','#e2523a',t/80,1)]);L.sort((a,b)=>a[0]-b[0]).forEach(f=>f[1]());x.drawImage(tp,0,0,1366,1024);
+ // 글
+ const F=(s,X,Y,f,al='left',c='#17301d')=>{x.font=f+' Pretendard';x.textAlign=al;x.fillStyle=c;x.fillText(s,X,Y)};const lap=Math.floor(me.d/P)+1;F(lap+'바퀴째',52,106,'800 78px');let e=((gh.a-me.a)%P+P)%P;if(e>Math.PI)e-=P;const st=Math.round(Math.abs(e)*(e>0?1:1)*24);F(e>0?`어제의 나보다 ${st}걸음 앞`:`어제의 나보다 ${st}걸음 뒤`,54,146,'600 24px');F('도토리 '+me.n,1314,106,'800 46px','right');F('안쪽은 빠르고, 바깥쪽엔 도토리가 있다',1314,1000,'600 20px','right');F('누르고 있으면 안쪽으로 붙는다',52,1000,'600 20px')}
+c.onpointerdown=()=>{me.to=.1};c.onpointerup=c.onpointercancel=()=>{me.to=.84};
+let l=0;function loop(t){const d=Math.min(.05,(t-l)/1000);l=t;step(d);draw(t);requestAnimationFrame(loop)}
+draw(130);setTimeout(()=>{l=performance.now();requestAnimationFrame(loop)},2600);document.fonts&&document.fonts.ready.then(()=>draw(130));
+</script></html>
