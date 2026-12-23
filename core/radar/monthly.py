@@ -113,6 +113,65 @@ SYS_WEEK = ('너는 실적 레이더의 주간 총평을 쓰는 수석 애널리
             '"watch": ["다음 주 확인할 것"]} — this_week·changed는 2~4개, 나머지 목록은 3~5개, 각 60~110자.')
 
 
+SYS_ONE = ('너는 신문사 논설위원이다. 아래 주간 총평을 읽고 독자가 이번 주에 기억할 것 하나를 골라 쓴다. 한 사람의 의견이며 여러 의견을 늘어놓지 않는다. '
+           '비즈니스 경제지 사설의 말투(한다체, 단정문)로 쓰고 직역체·비유·줄표를 쓰지 않는다. 총평에 없는 사실·숫자·판단을 넣지 않고 매수·매도를 권하지 않는다. '
+           '그림(chart)은 그 한 문장을 증명하는 것 하나만 고른다. 값은 코드가 회사 실적에서 넣으니 종류와 티커만 적는다: '
+           '{"kind":"fcf","t":[견줄 두 곳]}=분기 잉여현금흐름 다섯 분기, {"kind":"d1x","t":[3~5곳]}=발표 다음 날 주가(S&P500 대비), {"kind":"yoy","t":[3~6곳]}=분기 매출 성장률. title은 그림이 보여 주는 결론을 38자 이내 문장으로. '
+           'title은 그림에 나온 기업만 말하고 업종 전체로 넓히지 않는다. d1x는 S&P500과의 차이이므로 주가가 내렸다고 쓰지 않고 시장에 뒤졌다고 쓴다. 이익률은 매출총이익률인지 영업이익률인지 적고, 주가가 움직인 이유를 사실처럼 단정하지 않는다. '
+           'JSON만: {"line":"완결된 한 문장, 40자 안팎","lead":"왜 그렇게 보는지 110~140자","counter":"반대 근거 60~110자",'
+           '"three":[{"k":"강해진 것","n":"대표 숫자와 단위(예 146%)","u":"무엇의 값인지 20자 이내","s":"45자 이내 한 문장"},{"k":"약해진 것","n":"","u":"","s":""},{"k":"다음 주 확인할 것","n":"","u":"","s":""}],"chart":{"kind":"","t":[],"title":""}}')
+
+
+def one_chart(c, frm, through):
+    """주간 총평의 그림 — 모델은 종류와 티커만 고르고 값은 기업 화면(radar/v3)에서 코드가 넣는다. 자료가 모자라면 None(화면이 매출 성장률로 대신)."""
+    c = c or {}
+    ts = [str(x) for x in c.get('t') or []]
+    page = lambda p: open(os.path.join(HUB, 'radar', 'v3', p), encoding='utf-8').read()
+    if c.get('kind') == 'fcf':
+        out = []
+        for t in ts[:2]:
+            try:
+                Q = json.loads(re.search(r'^const D=(.*);$', page(f'c/{t}.html'), re.M)[1])
+            except (OSError, TypeError, ValueError):
+                return None
+            q = (Q.get('Q') or [])[-5:]
+            if Q.get('U') != '억 달러' or len(q) < 5 or any(x.get('fcf') is None or not x.get('end') for x in q):
+                return None   # 단위가 다른 돈을 한 눈금에 놓지 않는다
+            out.append({'t': t, 'q': [{'e': x['end'][:7], 'v': x['fcf']} for x in q]})
+        return {'title': c.get('title') or '분기 잉여현금흐름', 'sub': '분기 잉여현금흐름, 억 달러. 날짜는 분기 마감 연월', 'unit': '억 달러', 'series': out,
+                'src': '각 사 분기 실적(기업 화면과 같은 값)'} if len(out) == 2 else None
+    if c.get('kind') not in ('d1x', 'yoy'):
+        return None
+    F = json.loads(re.search(r'^const F=(.*);$', page('index.html'), re.M)[1])
+    it = [{'t': r['t'], 'v': r[c['kind']]} for r in F['rows'] if r['t'] in ts and r.get(c['kind']) is not None and frm <= (r.get('call_date') or '') <= through]
+    if len(it) < 3:
+        return None
+    sub, u = ('발표 다음 날 주가, S&P500 등락률과의 차이', '%p') if c['kind'] == 'd1x' else ('분기 매출 성장률, 1년 전 대비', '%')
+    return {'title': c.get('title') or sub, 'sub': sub, 'unit': u, 'items': sorted(it, key=lambda x: -x['v']), 'src': '기업 화면과 같은 값'}
+
+
+def make_one(j, user):
+    """기억할 한 문장·짧은 사설·반대 근거·세 칸·그림(12/23 석스님 "핵심 메세지가 확 오지 않아"). 원문에 없는 숫자가 있으면 쓰지 않는다. 실패해도 총평은 그대로 나간다."""
+    src = json.dumps({k: j.get(k) for k in ('title', 'summary', 'this_week', 'changed', 'good', 'bad', 'risk', 'bottleneck', 'watch')}, ensure_ascii=False)
+    ok = lambda x: bool(x) and not keep_sourced([x], src + user)[1]
+    try:
+        o = jfrom(ask(tier('judge'), SYS_ONE, src, 4000))
+        T = [x for x in o.get('three') or [] if x.get('k') and ok(x.get('s')) and (not x.get('n') or ok(x['n'])) and (not x.get('u') or ok(x['u']))]
+        if not ok(o.get('line')) or not ok(o.get('lead')) or len(T) < 3:
+            print('  주간 한 문장: 근거 없는 숫자나 빈 글 — 뺌')
+            return None
+        out = {'line': o['line'], 'lead': o['lead'], 'three': T[:3]}
+        if ok(o.get('counter')):
+            out['counter'] = o['counter']
+        c = one_chart(o.get('chart'), j['month'] + '-01', j['through'])
+        if c and ok(c['title']):
+            out['chart'] = c
+        return out
+    except Exception as e:  # noqa: BLE001
+        print('  주간 한 문장 실패:', type(e).__name__, str(e)[:120])
+        return None
+
+
 def week_span(friday):
     """그 주(월~금)와 그 달 안 몇째 주 — 달이 바뀌면 1일부터, 주가 달을 걸치면 그 달 몫만."""
     mon = friday - dt.timedelta(days=friday.weekday())
@@ -161,6 +220,9 @@ def do_week(R, friday, final=False):
     j.update({'month': month, 'week': no, 'label': f"{m0.month}월 {wk} 주" + (' · 월 마감' if final else ''), 'from': start.isoformat(), 'to': friday.isoformat(),
               'n_calls': len(allm), 'n_new': len(new), 'new': [c['ticker'] for c in new], 'final': final,
               'through': max(c['call_date'][:10] for c in allm), 'model': tier('judge'), 'made_at': now().isoformat(timespec='seconds')})
+    one = make_one(j, user)
+    if one:
+        j['one'] = one
     doc['weeks'] = [w for w in doc['weeks'] if not (w.get('month') == month and w.get('week') == no)] + [j]
     doc['weeks'].sort(key=lambda w: w['to'], reverse=True)
     doc['weeks'] = doc['weeks'][:30]
