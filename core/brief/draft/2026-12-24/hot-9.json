@@ -13,8 +13,7 @@
   "cl:2026-12-24:durable-goods-capex-cool",
   "cl:2026-12-24:new-home-sales-562k",
   "cl:2026-12-24:spending-outruns-income",
-  "cl:2026-12-24:fringe-car-home-plans-low",
-  "cl:2026-12-24:caterpillar-worst-since-2018"
+  "cl:2026-12-24:fringe-car-home-plans-low"
  ],
  "fact": [
   "미국의 3분기 성장률은 연율 ⟦card:cl:2026-12-24:jan-hike-85-march-next#2⟧로 확정됐지만, 11월 기업 주문은 줄었다. 내구재 주문은 전월보다 감소했고(⟦card:cl:2026-12-24:durable-goods-capex-cool#1⟧) 감소 폭도 시장 예상보다 컸다. 운송장비를 뺀 주문 역시 늘 것이라던 예상과 달리 줄었다(⟦card:cl:2026-12-24:durable-goods-capex-cool#2⟧). 설비투자를 가늠하는 핵심 자본재 주문도 감소했다는 집계가 나왔다(⟦card:cl:2026-12-24:durable-goods-capex-cool#3⟧).",

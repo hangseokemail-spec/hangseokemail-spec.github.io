@@ -9,7 +9,7 @@
  "thr": "memory-cycle",
  "sector": "반도체",
  "lead": "MU",
- "follow": false,
+ "follow": true,
  "card": "cl:2026-12-24:dram-spot-no-buyers",
  "cards": [
   "cl:2026-12-24:dram-spot-no-buyers",
