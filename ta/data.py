@@ -10,6 +10,7 @@ HUB = os.environ.get('RUNNER_HUB') or os.path.join(os.path.dirname(os.path.abspa
 sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
 import prices  # noqa: E402
 
+KEEP = None                                      # build가 {}로 켠다: 읽은 일봉의 끝부분을 남겨, 뒤따르는 기록 둘이 시세 풀을 다시 읽지 않게 한다
 POOL_ONLY = False                                # build가 켠다: 서버 밖에서 수백 종목을 하나씩 받으러 나가지 않는다
 
 
@@ -65,6 +66,13 @@ def valid(t):
 
 
 def bars(t, asof=None):
+    b = _bars(t, asof)
+    if KEEP is not None and b and not asof:
+        KEEP[t] = dict({k: b[k][-900:] for k in ('date', 'open', 'high', 'low', 'close', 'volume')}, n=len(b['close']), top=max(b['close']))
+    return b
+
+
+def _bars(t, asof=None):
     if not prices.pool_dir():                    # 서버 밖(클라우드 대화): 허브에 올라온 일봉이 먼저, 없는 종목만 받는다
         return _from_hub(t, asof) or (None if POOL_ONLY else _from_pool(t, asof))
     b = _from_pool(t, asof)
