@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T08:41:33+09:00",
+ "updated": "2026-12-24T08:47:19+09:00",
  "letters": {
   "core/b/inbox/20261224-0010-b-디자인연구-B3.md": {
    "app": "b",
@@ -475,39 +475,38 @@
    "at": "2026-12-24T04:29:26+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
-  "core/signal/hq/inbox/20261224-0731-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-24T07:24:53+09:00",
-   "not_before": "2026-12-24T08:45:00+09:00",
-   "note": "발행 창"
-  },
-  "core/signal/hq/inbox/20261224-0825-공개보류-brief-2026-12-24-d95a16a5.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-24T08:25:46+09:00",
-   "not_before": "2026-12-24T08:45:00+09:00",
-   "note": "발행 창"
-  },
   "core/b/inbox/20261224-0810-A한도-fin-etf.md": {
    "app": "b",
    "status": "fired",
    "at": "2026-12-24T08:30:22+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5trUZ1AkLgPz2dWHq"
   },
+  "core/signal/hq/inbox/20261224-0731-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-24T08:47:19+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNwmCe5yqv5QmVDKaED"
+  },
+  "core/signal/hq/inbox/20261224-0825-공개보류-brief-2026-12-24-d95a16a5.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-24T08:47:19+09:00",
+   "not_before": "2026-12-24T08:52:19+09:00",
+   "note": "5분 간격"
+  },
   "core/signal/hq/inbox/20261224-0832-감시-안돔-brain-recall.md": {
    "app": "hq",
    "status": "deferred",
-   "at": "2026-12-24T08:33:33+09:00",
-   "not_before": "2026-12-24T08:45:00+09:00",
-   "note": "발행 창"
+   "at": "2026-12-24T08:47:19+09:00",
+   "not_before": "2026-12-24T08:52:19+09:00",
+   "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261224-0837-b-결과.md": {
    "app": "hq",
    "status": "deferred",
-   "at": "2026-12-24T08:41:33+09:00",
-   "not_before": "2026-12-24T08:45:00+09:00",
-   "note": "발행 창"
+   "at": "2026-12-24T08:47:19+09:00",
+   "not_before": "2026-12-24T08:52:19+09:00",
+   "note": "5분 간격"
   }
  }
 }
