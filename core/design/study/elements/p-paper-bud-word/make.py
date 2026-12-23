@@ -45,11 +45,11 @@ def bundle(P,cols,ends=(0,0),g=.078,h=.46,k=.02,seed=0,L=.78,closed=False):
         sm=lambda v:v
         if not closed:sm=lambda v:nd.gaussian_filter1d(v,2.2,mode='nearest')
         strip(np.c_[sm(Q[:,0]),sm(Q[:,1])],C[c],h*[1,.86,.94,.80,.97][j%5],lean=r.normal(0,.025))
-bundle([(-1.0,2.15),(-1.0,.98),(1.0,.98),(1.0,2.15)],(2,0,1,3,2),(1,1),k=.026,seed=1,L=.74,h=.62)
+bundle([(-1.0,2.15),(-1.0,.98),(1.0,.98),(1.0,2.15)],(2,0,1,3,2),(1,1),k=.040,seed=1,L=.74,h=.62)
 bundle([(-.79,1.70),(.79,1.70)],(1,3,0),k=.01,seed=2,h=.56)
 bundle([(0,.775),(0,.095)],(3,1,0,2,3),k=.01,seed=3,h=.60)
 bundle([(-1.75,-.10),(1.75,-.10)],(1,0,2,3,1),(1,1),k=.01,seed=4,L=.68,h=.62)
 q=[(0,-.55),(-1.1,-.55),(-1.1,-2.25),(1.1,-2.25),(1.1,-.55),(0,-.55)]
-bundle(q,(3,2,0,1,2),k=.022,seed=5,closed=True,h=.62)
+bundle(q,(3,2,0,1,2),k=.036,seed=5,closed=True,h=.62)
 s.set(light=(-6.4,6.4,8.4),lto=(0,0,0),lr=.42,lrad=np.array([1,.93,.80])*640,top=(1.15,1.22,1.35),hor=(1.25,1.25,1.25),bot=(.3,.3,.3),eye=(0,-3.4,13),to=(0,.13,.1),fov=.318,clamp=10)
 s.render('paper',sc,spp);save(tone(np.load(HERE+'paper.npy'),.66,.74,1.03),HERE+'paper.jpg',90)
