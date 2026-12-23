@@ -1,0 +1,45 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>책 한 권이 돌아오는 길</title>
+<style>html,body{margin:0;background:#F3EADB}svg{display:block;font-family:Pretendard,"Apple SD Gothic Neo",sans-serif}</style>
+<svg id="s" width="1366" height="1024" viewBox="0 0 1366 1024"></svg>
+<script>
+const N='#16324A',G='#1D5B57',O='#E8622C',Y='#E9AE3C',K='#F3EADB',S='#D9C6A5',P='#D98F7A',B='#BCD3CC';
+const book=(x,y,a=0,k=1)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path d="M-17 -23H15Q19 -23 19 -19V23H-13Q-19 23 -19 17V-17Q-19 -23 -17 -23Z" fill="${O}"/><path d="M-13 14H19V20H-13Q-16 17 -13 14Z" fill="#FFFDF7"/><path d="M-9 -12H10" stroke="${K}" stroke-width="4"/></g>`;
+// 사람: 옆모습, 키는 모두 92
+const man=(x,y,c,h,f=1,arm='M4 -56 L34 -48')=>`<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M-10 -34 L-14 0 H-3 L0 -26 L6 0 H17 L11 -36Z" fill="${N}"/><path d="M-13 -62 Q-12 -72 0 -72 Q13 -71 14 -60 L15 -28 H-15Z" fill="${c}"/><path d="${arm}" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="2" cy="-82" r="11" fill="#E7B48E"/><path d="${h}" fill="${N}"/></g>`;
+const h1='M-11 -80 Q-12 -96 4 -95 Q14 -94 14 -85 Q4 -90 -2 -84 Q-2 -76 -8 -74Z',h2='M-13 -62 Q-14 -96 3 -95 Q14 -94 14 -85 Q4 -90 -1 -82 Q0 -70 -2 -62Z';
+const shelf=(x,y,w,n,seed)=>{let o='',X=x,i=0;const c=[N,Y,P,G,S];while(X<x+w-10){const q=(seed*7+i*13)%11,b=9+q%8,h=34+(q*5)%17;o+=`<rect x="${X}" y="${y-h}" width="${b}" height="${h}" fill="${c[(q+i)%5]}"/>`;X+=b+2;i++}return o+`<rect x="${x-6}" y="${y}" width="${w+12}" height="7" fill="${N}"/>`};
+let o=`<rect width="1366" height="1024" fill="${K}"/><path d="M0 846H1366V1024H0Z" fill="${S}"/>`;
+// 건물 벽: 한 색판, 계단처럼 오르는 지붕
+o+=`<path d="M286 930 V652 Q286 548 380 548 Q470 548 470 640 V372 H690 V252 L884 146 L1078 252 V340 H1290 V930Z" fill="${G}"/><path d="M1078 340 H1306 V322 H1078Z M462 372 H690 V354 H462Z" fill="${N}"/><path d="M676 262 L884 146 L1092 262 L1092 240 L884 122 L676 240Z" fill="${N}"/><path d="M274 660 Q270 532 380 532 Q440 532 470 566 V592 Q440 552 380 552 Q294 552 294 660Z" fill="${N}"/>`;
+// 방: 벽을 오려 낸 구멍
+o+=`<path d="M318 906 V668 Q318 594 382 594 Q446 594 446 668 V906Z" fill="${P}"/>`; // 1 반납
+o+=`<path d="M502 906 V560 H700 V906Z" fill="${Y}"/>`; // 2 분류
+o+=`<path d="M502 526 V404 H700 V526Z" fill="${K}"/>`; // 창고
+o+=`<path d="M734 906 V300 L884 214 L1034 300 V906Z" fill="${B}"/>`; // 3 서가
+o+=`<path d="M1068 906 V640 Q1068 586 1164 584 Q1258 586 1258 640 V906Z" fill="${P}"/>`; // 4 대출
+o+=`<path d="M1068 552 V376 H1258 V552Z" fill="${Y}"/>`; // 열람
+// 책이 지나는 흰 길: 문과 벽을 뚫고 이어진다
+o+=`<path d="M-20 884 H470 Q600 884 600 800 V690 Q600 620 700 620 H760 Q820 620 820 700 V760 Q820 846 900 846 H1080 C1150 846 1150 884 1220 884 H1390" fill="none" stroke="#FFFDF7" stroke-width="40" stroke-linejoin="round"/>`;
+s.innerHTML=o+`<g/>`;
+// 서가
+o+=shelf(752,404,264,0,3)+shelf(752,474,264,0,5)+shelf(752,544,264,0,8);
+o+=`<path d="M934 846 L972 556 M976 846 L1000 556 M944 780H982 M951 724H987 M959 668H991 M966 612H996" stroke="${N}" stroke-width="8" stroke-linecap="round"/>`;
+o+=man(962,668,Y,h2,-1,'M4 -58 L40 -96');
+o+=`<rect x="889" y="486" width="57" height="56" fill="${B}"/>`+book(917,521,0,.96);
+// 창고 상자
+o+=`<path d="M520 526V470H580V526ZM588 526V446H640V526Z" fill="${N}"/><path d="M520 488H580M588 468H640" stroke="${Y}" stroke-width="6"/>`;
+// 반납함과 사람
+o+=`<path d="M352 864 V748 Q352 726 374 726 H424 V864Z" fill="${N}"/>`;
+o+=man(178,884,P,h1,1,'M4 -56 L36 -62')+book(222,816,-12)+book(388,744,0,.8)+`<path d="M352 762H424V800H352Z" fill="${N}"/><path d="M362 763H412" stroke="${K}" stroke-width="7" stroke-linecap="round"/>`;
+// 분류대(위에서 본 책상)와 사서
+o+=man(548,884,G,h2,1,'M4 -58 L40 -72')+`<path d="M524 834 H684 V852 H524Z" fill="${N}"/><path d="M534 852V894M674 852V894" stroke="${N}" stroke-width="9"/>`+book(612,811,0);
+// 대출과 새 독자
+o+=man(1106,850,N,h1,1,'M4 -56 L36 -58')+book(1166,784,8)+man(1322,884,Y,h2,-1,'M4 -56 L30 -40');
+// 열람실: 창가
+o+=`<path d="M1090 552V516H1236V552" fill="none" stroke="${N}" stroke-width="10"/>`+man(1120,552,G,h2,1,'M4 -52 L30 -44')+`<path d="M1146 508 l22 -14 l22 14 l-22 6z" fill="#FFFDF7"/>`;
+// 이름표
+const n=(x,y,k,t)=>`<text x="${x}" y="${y}" font-size="22" font-weight="700" fill="${N}"><tspan fill="${O}">${k}</tspan> ${t}</text>`;
+o+=n(332,966,'1','반납')+n(556,966,'2','살펴보기')+n(838,966,'3','제자리에')+n(1112,966,'4','다시 빌리기');
+o+=`<g fill="${N}"><text x="64" y="138" font-size="78" font-weight="800" letter-spacing="-3">책 한 권이</text><text x="64" y="230" font-size="78" font-weight="800" letter-spacing="-3">돌아오는 길</text><text x="68" y="288" font-size="25" font-weight="600">반납함에 넣은 책은 이틀 뒤 다시 빌릴 수 있어요</text></g>`;
+s.innerHTML=o;
+</script></html>
