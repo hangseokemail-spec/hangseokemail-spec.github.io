@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-23T15:25+09:00",
+ "made": "2026-12-23T21:47+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -190,8 +190,8 @@
    ],
    "tier": "minor",
    "kind": "편입",
-   "title": "HIVE Digital Technologies Joins Russell 2000 and Russell 3000 Indexes",
-   "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQeG84c0dFU1Ixb1JpZm53TDMzUXBXWlRxYlk2c1ViX3dBNHBDSFAyT25FUHoxcWFQbEZjRzgzWHVMbF9MTnZnVzRvdzNLWW14Yk5PbmR1WjFQaW9ualZVUFJrX09OZFNXUGlkR2drcS1sWUlwY0dSQXVNS3lmS1JyemE5endzdkFncVpkbS1IR3pMOF9QRWNYSG1HeFpiTXZoOF90TnJReTJ5WjhrNlhQVF80VDhRMFktN0tGMkJ4aXRScFdPR3dVcjFlRQ?oc=5",
+   "title": "HIVE Digital Technologies joins Russell 2000 and Russell 3000 indexes",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPMXhGc1pfamVJQThSZUEwUkRUYng3ZTlVOUpPWUpDSFNZVW8tcTNOUC10bnp3MFJZcHkwQUZuXzREaFhUVFhVZU93U0ZYSi15eFozb1BEdDNsM2JjWmdrUUdPRFVaUEhicTlva01QUlZpeHRLa1pwN0lqREZvdHFRdnZTVmw1aXNZU1ZYQUtrYUdnaUhjQzRfX21xbjdJLWpQb2JsbTNkaHFrY211WkphVkUyejNqbkJhOVZfNzJBZE5TOE5lUk1ORDRUdFI?oc=5",
    "src": "TradingView",
    "pub": "2026-12-22T17:39+09:00",
    "tickers": []
@@ -222,20 +222,6 @@
    "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNcDl4bmE4Ui1OSkFCVFVxSGd5WU1ZazlrWkRjaWpZc0piR3p6R0FjbHd3SFNjcS1LT0F0Z2RSZkM4SFdraE9IVW9KTUtzMzdrVXMzbUZucDZ1WS13YTlWR0dMYjlUdmVtUnh6NnFzOUdTNTlIbFFQVnVadThNYi1qNC0teEJobl85a2hpVklWOXVGLWtUcE92OTZYWHNQWFU4YWg0eWJWdEtMbktwUXlOaDM0SmtTVmlLT3VFSGM3X0JfWEdyb1g2TjBfSzRBeUJwcHF0c1BYOA?oc=5",
    "src": "TradingView",
    "pub": "2026-12-22T15:00+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:29663ef9fd58",
-   "index": "Russell",
-   "indexes": [
-    "Russell"
-   ],
-   "tier": "minor",
-   "kind": "정기 변경",
-   "title": "How Russell Index Changes Will Impact Life Time Stock Investors",
-   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOZkhFNXJ6NW0xUk9NTlo3VUVjSFlLbnhDX3EzTVJwWG5fbFUxbjBVNjRTOHdkQzVlV2lxQWtHajBKaW84cllYMzlJVVBzWDNFZklMWVlQY3k5b3VHRjlRWFRxTUdhZWcyOG5oM2k2UEZFV0V0S0lGN2xLOUl2S3hRTFFTRTRrWUp1bV9rUmJtd3JkU2w1TWR0bEQ3UF8xTEk?oc=5",
-   "src": "Yahoo Finance",
-   "pub": "2026-12-22T09:12+09:00",
    "tickers": []
   },
   {
@@ -627,6 +613,22 @@
    "src": "Yahoo Finance",
    "pub": "2026-12-21T20:44+09:00",
    "tickers": []
+  },
+  {
+   "id": "ix:8252fa206a86",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic Shares Fall More Than 2% in Premarket Trading Following Nasdaq-100 Inclusion",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQOEk3SEVDOXRmTmotZGQ0T3VqX2M1TWN0YmM2dGFmTlAycG8tX0RTcWlwaHUzOUdjLTExa2NvZ1ZoVHdnN3B6SE9xNUxxNmlnNnRmanQwc2JQVWpER0xTR3BUOHZKQ2RXY1NDQmdnSm5FTTF0UHUwSHdRNHVoRFNSYjBhRXh6eWJwYXFHUTlzMEs5bEZrbWVMZQ?oc=5",
+   "src": "Yahoo Finance",
+   "pub": "2026-12-17T00:02+09:00",
+   "tickers": [],
+   "rerun_of": "ix:bd940cb3824a",
+   "pub_seen": "2026-12-21T20:40+09:00"
   },
   {
    "id": "ix:7d31206e9b50",
@@ -1906,9 +1908,9 @@
   }
  ],
  "status": {
-  "at": "2026-12-23T15:25+09:00",
+  "at": "2026-12-23T21:47+09:00",
   "ok": true,
-  "raw": 360,
+  "raw": 348,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -1916,14 +1918,14 @@
   },
   "src": {
    "gn:\"set to join S&P 500\"": 9,
-   "gn:\"S&P 500\" index changes": 38,
-   "gn:\"join the S&P 500\"": 7,
-   "gn:\"Nasdaq-100\" annual reconstitution": 28,
-   "gn:\"added to the Nasdaq-100\"": 59,
-   "gn:\"join the Nasdaq-100\"": 63,
+   "gn:\"S&P 500\" index changes": 37,
+   "gn:\"join the S&P 500\"": 6,
+   "gn:\"Nasdaq-100\" annual reconstitution": 27,
+   "gn:\"added to the Nasdaq-100\"": 56,
+   "gn:\"join the Nasdaq-100\"": 58,
    "gn:\"Dow Jones Industrial Average\" change join replace": 1,
    "gn:Russell reconstitution": 9,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 6,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 5,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
