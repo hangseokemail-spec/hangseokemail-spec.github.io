@@ -52,7 +52,54 @@ HEADERS = """/*
   Cache-Control: no-cache
 /gyeol/modum/css/*
   Cache-Control: no-cache
+/wealth/*.js
+  Cache-Control: no-cache
+/wealth/*.css
+  Cache-Control: no-cache
+/pb/*.js
+  Cache-Control: no-cache
+/pb/*.css
+  Cache-Control: no-cache
+/ta/*.js
+  Cache-Control: no-cache
+/ta/*.css
+  Cache-Control: no-cache
+/fund/*.js
+  Cache-Control: no-cache
+/fund/*.css
+  Cache-Control: no-cache
+/regime/*.js
+  Cache-Control: no-cache
+/regime/*.css
+  Cache-Control: no-cache
+/chart/*.js
+  Cache-Control: no-cache
+/chart/*.css
+  Cache-Control: no-cache
+/stock/*.js
+  Cache-Control: no-cache
+/stock/*.css
+  Cache-Control: no-cache
+/brief/*.js
+  Cache-Control: no-cache
+/brief/*.css
+  Cache-Control: no-cache
+/radar/*.js
+  Cache-Control: no-cache
+/radar/*.css
+  Cache-Control: no-cache
+/core/ui/*.js
+  Cache-Control: no-cache
+/core/ui/*.css
+  Cache-Control: no-cache
+/core/share/*.js
+  Cache-Control: no-cache
+/core/share/*.css
+  Cache-Control: no-cache
+/home.js
+  Cache-Control: no-cache
 """
+# 금융 앱 js·css(2026-12-23 금융 신선도, 코디네이터 요청): 결과 같은 까닭 — 옛 가격·옛 판단 화면이 남으면 매수·매도에 바로 걸린다. 자산관리사·석스 콜·타점·저울·국면·차트·Stock·브리프·레이더와 공용 core/ui·core/share·home.js만(놀이 앱 등 다른 곳 몫은 그대로).
 # 결 js·css(2026-12-23): 배포가 퍼지는 1~2분 사이 새 주소(?h=)로 옛 파일이 와서 기기에 4시간 남던 것을 막는다. 열 때마다 바뀌었는지만 묻고, 그대로면 다시 받지 않는다.
 
 # 내린 앱(폐간): 지난 호 주소까지 닫는다. 404.html이 없으면 Pages가 없는 주소에 홈 화면을 200으로 주므로 홈으로 넘긴다(302 — 되살릴 때 브라우저에 남지 않게).
