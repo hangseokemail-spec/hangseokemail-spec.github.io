@@ -23,4 +23,4 @@ while len(modes)<60:
         k+=2
     else: modes.append((val[k],vec[:,k],False));k+=1
 # 실물에 쓴 열둘. 계수표(24×24)마다 가장 큰 값을 32000으로 맞춰 int16으로 넣었다
-for i in (2,7,12,17,18,21,31,35,41,48,50,57):print(i,round(modes[i][0],2),round(34.67*modes[i][0]**.5),'Hz')
+for i in (2,7,12,17,18,21,31,35,41,48,50,57):print(i,round(modes[i][0],2),round(34.654*modes[i][0]**.5),'Hz')

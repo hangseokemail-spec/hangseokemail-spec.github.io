@@ -16,7 +16,7 @@ const sat=t=>{const w=6.112*Math.exp(17.62*t/(243.12+t)),i=6.112*Math.exp(22.46*
 x.beginPath();for(let t=0;t>=-35;t-=.25)x.lineTo(X(t),Y(sat(t)));x.strokeStyle='#ffd27a';x.lineWidth=2.5;x.stroke();
 // 축
 x.textAlign='center';x.fillStyle='#d5e5f1';x.font=F(20,600);for(let t=0;t>=-35;t-=5){x.fillText(t+'°',X(t),916);x.fillStyle='#4f7391';x.fillRect(X(t)-1,880,2,10);x.fillStyle='#d5e5f1'}
-x.font=F(24,800);x.fillStyle='#fff';[[-2,'판'],[-7,'기둥'],[-16,'판'],[-28.5,'기둥과 판']].forEach(([t,s])=>x.fillText(s,X(t),968));
+x.font=F(24,800);x.fillStyle='#fff';[[-2,'판'],[-7,'기둥'],[-16,'판'],[-28.5,'판과 기둥']].forEach(([t,s])=>x.fillText(s,X(t),968));
 x.fillStyle='#3d6686';[-4,-10,-22].forEach(t=>x.fillRect(X(t)-1,942,2,36));
 x.textAlign='right';x.font=F(17,600);x.fillStyle='#b9cede';[.1,.2].forEach(s=>x.fillText(s.toFixed(1),80,Y(s)+6));x.fillText('0',80,Y(0)-4);x.textAlign='left';x.fillText('얼음보다 많은 수증기 g/m³',98,Y(.2)-2);
 x.fillStyle='rgba(150,190,220,.16)';[.1,.2].forEach(s=>x.fillRect(96,Y(s)-.5,1270,1));
