@@ -22,7 +22,7 @@ for _t, _x in pool.extra().items():   # 새로 넓힌 회사는 SEC 업종 번�
     elif _s == 6798 or _t == 'INVH': REIT.add(_t)
     elif 6300 <= _s < 6400 and _s != 6324: HOLD[_t] = INSURE
 BUY, AVOID, RF = .09, .065, .05     # 살 값: 연 9% / 비싼 값: 연 6.5% 아래 / 장기 국채 이자에 가까운 연 5%
-RULES = 'v1.1'
+RULES = 'v1.2'
 JUMP = .15     # 원자료와 맞춰 보지 못한 새 분기: 성장률이 앞 분기와 이만큼 벌어지면 미룬다
 D = dt.date.fromisoformat
 CACHE = os.environ.get('FUND_CACHE', os.path.expanduser('~/.cache/fund'))
@@ -120,6 +120,7 @@ def series(R, f):
                  ttm=ttm(R, k, 'rev'), ttmm=(ttm(R, k, f['use']) / ttm(R, k, 'rev')) if ttm(R, k, f['use']) is not None and ttm(R, k, 'rev') else None) for k, r in enumerate(R)]
 
 
+MOAT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'moat.json')))['t']
 AFTER = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'after.json')))
 
 
@@ -179,6 +180,7 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
         k = pool.close(t, pr['asof'])
         if k and not .75 < pr['mcap'] * 1e6 / (sh * k[1]) < 1.33: return o | dict(kind='hold', status='partial', reason='시가총액이 다른 자료와 크게 어긋납니다. 합병이나 여러 종류의 주식 때문에 주식 수가 맞지 않는 것으로 보여 판정을 보류합니다')
     if t in pool.extra() and o['ni'] and 0 < mc < 3 * o['ni']: return o | dict(kind='hold', status='partial', reason='시가총액이 한 해 순이익의 세 배에도 못 미치는 것으로 나옵니다. 주식 수 자료가 맞지 않는 것으로 보여 판정을 보류합니다')
+    o |= moat(t, r['end'], cs, asof)
     if t in BANK: return bank(o, R, i, mc, sh)
     if stop: return o
     cni, conv = model.core(R, i, f)
@@ -224,11 +226,20 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
     return o | decide(o) | dict(_er=er)
 
 
+def moat(t, end, cs, asof):
+    """두 AI가 어닝콜을 읽은 결과(석스님 결정 2026-12-24). 읽은 어닝콜 뒤에 끝난 분기가 공시되거나 새 어닝콜이 들어오면 다시 읽을 때까지 쓰지 않는다. 지난 날짜의 재생에는 없다(None)."""
+    if asof: return dict(moat=None, read=None)
+    r = MOAT.get(t); old = bool(r) and (end > r['call'] or any((D(c['call_date']) - D(r['call'])).days > 20 for c in cs)); a = 'old' if old else r['a'] if r else 'none'
+    Q = ('버틸 돈', '고객이 남을 이유', '주주에게 남는 몫'); bad = [Q[i] for i, q in enumerate(r['q']) if q['a'] == 'check'] if r else []
+    st = dict(none='아직 어닝콜을 읽지 않음', old='새 분기 어닝콜을 읽기 전', split='두 AI의 답이 갈림', solid='두 AI가 모두 탄탄하다고 봄').get(a) or ((bad[0] + ' 더 확인') if bad else '두 AI 모두 더 확인')
+    return dict(moat=a == 'solid', read=dict(a=a, st=st) | ({} if not r or old else {k: r[k] for k in ('call', 'who', 'line', 'q', 'against', 'signal', 'up')}))
+
+
 def decide(o):
     """고정된 규칙. 같은 숫자면 언제나 같은 답."""
     bad = [c for c in o['checks'] if c['ok'] is False]; e = o['er']; ids = {c['id'] for c in bad}; hard = ids & {'growth', 'peak', 'margin', 'cash', 'oneoff'}; short = any(c['id'] == 'peak' and c['ok'] is None for c in o['checks'])
     if o['late'] or short: hard = hard | {'late' if o['late'] else 'short'}
-    if e >= BUY and not hard and len(bad) <= 1 and o['er_lo'] >= RF: v, why = 'buy', None
+    if e >= BUY and not hard and len(bad) <= 1 and o['er_lo'] >= RF: v, why = ('wait', 'moat') if o.get('moat') is False else ('buy', None)   # moat: 가격과 확인 항목은 맞지만 두 AI가 아직 탄탄하다고 보지 않음
     elif e >= AVOID: v, why = 'wait', ('quality' if hard or len(bad) > 1 else 'range' if e >= BUY else 'price')
     else: v, why = 'avoid', 'price'
     if e < RF and 'oneoff' not in ids and (hard & {'growth', 'margin'}): h = 'sell'
