@@ -6,13 +6,13 @@ svg,canvas{position:absolute;left:0;top:0}
 h1{position:absolute;left:44px;top:30px;font-size:46px;line-height:1.14;font-weight:800;letter-spacing:-.035em}
 h1 b{color:#d9331a;font-weight:800}
 #s{position:absolute;left:46px;top:92px;font-size:18px;font-weight:500;color:#33566a}
-nav{position:absolute;right:44px;top:36px;display:flex;gap:26px;align-items:baseline}
+nav{position:absolute;right:44px;top:84px;display:flex;gap:26px;align-items:baseline}
 nav button{font:600 18px Pretendard,sans-serif;color:#33566a;background:none;border:0;border-bottom:3px solid transparent;padding:8px 0 5px;cursor:pointer}
 nav button[aria-pressed=true]{color:#d9331a;border-color:#d9331a}
 svg text{font-family:inherit;font-weight:600;font-size:15px;fill:#0f2f45;paint-order:stroke;stroke:#ccd9dd;stroke-width:4px;stroke-linejoin:round}
 svg .g{cursor:pointer}#t path{transition:none}
 .ax{font-weight:500;font-size:14px;fill:#33566a}
-#src{position:absolute;left:46px;bottom:12px;font-size:13px;color:#4a6a7b}
+#src{position:absolute;left:46px;bottom:3px;font-size:13px;color:#4a6a7b}
 </style><div id="w"><svg id="m" width="1366" height="1024"></svg><canvas id="c" width="2732" height="2048" style="width:1366px;height:1024px;pointer-events:none"></canvas>
 <h1 id="h"></h1><p id="s"></p><nav id="n"></nav>
 <p id="src">항구 1,902곳은 IMF 포트워치 자료에서 바다로 이어지는 곳. 길은 경위도 0.25° 바다 칸으로 직접 셈했다. 파나마와 순다 해협을 못 지나는 큰 배 기준이고 바람, 통행료, 위험은 넣지 않았다. 땅은 Natural Earth.</p></div>
@@ -41,7 +41,7 @@ const c=$('c').getContext('2d');c.scale(2,2);const BW=5.2,R=2.05;
 function stack(k){const n={};return D.km[k].map((v,i)=>{if(v===null)return null;const b=Math.round(X(v)/BW);n[b]=(n[b]||0)+1;return[b*BW,BY-6-(n[b]-1)*4.5]})}
 const pos={};for(const k in S)pos[k]=stack(k);
 let from=pos.none,to=pos.suez;
-function dots(t){c.clearRect(0,780,1366,244);c.fillStyle='#aebfc8';for(const i in base){if(moved(i)){const p=pos.none[i];c.beginPath();c.arc(p[0],p[1],R,0,7);c.fill()}}
+function dots(t){c.clearRect(0,0,1366,1024);c.fillStyle='#aebfc8';for(const i in base){if(moved(i)){const p=pos.none[i];c.beginPath();c.arc(p[0],p[1],R,0,7);c.fill()}}
  for(const i in base){const a=from[i],b=to[i];if(!b){if(a&&t<1){c.globalAlpha=1-t;c.fillStyle='#d9331a';c.beginPath();c.arc(a[0],a[1],R,0,7);c.fill();c.globalAlpha=1}continue}const p=a||b,x=p[0]+(b[0]-p[0])*t,y=p[1]+(b[1]-p[1])*t;c.fillStyle=moved(i)?'#d9331a':'#0f3a57';c.beginPath();c.arc(x,y,R,0,7);c.fill()}}
 const moved=i=>D.km[cur][i]===null||Math.abs(D.km[cur][i]-base[i])>100;
 let raf;
@@ -56,9 +56,9 @@ function go(k,first){from=first?pos.none:pos[cur];cur=k;to=pos[k];const[h,s]=hea
  $('l').innerHTML=g;
  let a=`<path d="M${Z[0]},${BY}H${Z[1]}" stroke="#0f3a57" stroke-width="1.5"/>`;
  for(let q=0;q<=30000;q+=5000)a+=`<path d="M${X(q)},${BY}v6" stroke="#0f3a57" stroke-width="1.5"/><text class="ax" x="${X(q)+(q?0:0)}" y="${BY+21}" text-anchor="${q?'middle':'start'}">${q?N(q):'부산에서 0km'}</text>`;
- PL.forEach(([i,n],j)=>{const v=D.km[k][i],o=base[i];if(v===null)return;const m=Math.abs(v-o)>100,y=[846,846,846,818,846][j],q=pos[k][i];
+ PL.forEach(([i,n],j)=>{const v=D.km[k][i],o=base[i];if(v===null)return;const m=Math.abs(v-o)>100,y=[846,846,846,826,846][j],q=pos[k][i];
   if(m){const p=pos.none[i];a+=`<path d="M${X(o)},${y+7}H${X(v)}" stroke="#d9331a" stroke-width="2"/><path d="M${X(o)},${y+2}v10" stroke="#d9331a" stroke-width="2"/>`}
-  a+=`<path d="M${X(v)},${y+7}V${q[1]-4}" stroke="${m?'#d9331a':'#0f3a57'}" stroke-width="1"/>`+lab(X(v)+(m&&v>o?6:0),y+(m&&v>o?12:0),`${n} ${N(v)}km`,m&&v>o?'start':'middle',m?'style="fill:#d9331a"':'')});
+  a+=`<path d="M${X(v)},${y+7}V${q[1]-4}" stroke="${m?'#d9331a':'#0f3a57'}" stroke-width="1"/>`+lab(m&&v>o?(j==0?X(o)-8:j==3?X(o)+4:X(v)+6):X(v)+(j==0?5:j==4?-1:0),y+(m&&v>o?(j==3?1:12):0),`${n} ${N(v)}km`,m&&v>o?(j==0?'end':'start'):j==0?'end':j==4?'start':'middle',m?'style="fill:#d9331a"':'')});
  $('a').innerHTML=a;
  cancelAnimationFrame(raf);if(first||still){dots(1);return}
  const t0=performance.now();$('t').animate([{opacity:0},{opacity:1}],{duration:500});(function f(n){const u=Math.min(1,(n-t0)/800),e=1-Math.pow(1-u,3);dots(e);if(u<1)raf=requestAnimationFrame(f)})(t0)}

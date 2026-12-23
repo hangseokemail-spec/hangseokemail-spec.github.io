@@ -17,7 +17,16 @@ for(let i=0;i<R.length;i++){const r=R[i],sp=r[2]-r[1],x=X(r[0]),y=Y(r[1]),x2=x+D
 c.lineWidth=2.2;c.strokeStyle='#1a2126';c.beginPath();R.forEach((r,i)=>c[i?'lineTo':'moveTo'](X(r[0]),Y(r[1])));c.stroke();
 c.lineWidth=1.2;c.beginPath();R.forEach((r,i)=>c[i?'lineTo':'moveTo'](X(r[0])+DX,Y(r[2])+DY));c.stroke();
 let h='';const L=R[R.length-1];
-h+='<text x="40" y="76" style="font-size:44px;font-weight:800;letter-spacing:-.03em">뒷면이 보이면 침체가 왔다</text><text x="40" y="112" style="font-size:19px">앞 모서리는 석 달 금리, 뒤 모서리는 10년 금리. 석 달 금리가 더 높으면 리본이 뒤집혀 파란 뒷면이 나온다.</text>';
+h+='<text x="40" y="76" style="font-size:44px;font-weight:800;letter-spacing:-.03em">금리가 여덟 번 뒤집혔고, 여섯 번은 1년 반 안에 침체가 왔다</text><text x="40" y="112" style="font-size:19px">앞 모서리는 석 달 금리, 뒤 모서리는 10년 금리. 석 달 금리가 더 높으면 리본이 뒤집혀 파란 뒷면이 나온다.</text>';
 for(let y=1960;y<=2020;y+=10)h+='<text x="'+X(y)+'" y="960" text-anchor="middle">'+y+'</text>';
+const tx=(x,y,t,o='')=>h+='<text x="'+x+'" y="'+y+'" '+o+'>'+t+'</text>',sm='style="font-size:15px"';
+for(const v of [5,10,15]){h+='<path d="M30 '+Y(v)+'h26" stroke="#1a2126"/>';tx(62,Y(v)+5,v+'%'+(v==15?' (앞 모서리)':''),sm)}
+INV.forEach(r=>h+='<rect x="'+X(r[0])+'" y="914" width="'+Math.max(2.5,X(r[1])-X(r[0]))+'" height="12" fill="#183ca0"/>');
+tx(1190,892,'회색 그림자: 침체',sm);tx(1190,925,'파란 토막: 뒤집힌 때',sm);
+tx(X(1980.9)-24,176,'1980년대 초, 석 달 금리가 10년 금리를','text-anchor="end" '+sm);tx(X(1980.9)-24,197,'가장 크게 앞질렀다','text-anchor="end" '+sm);
+tx(116,520,'1966년은 침체까지',sm);tx(116,541,'세 해가 걸렸다',sm);tx(1190,950,'여섯 달 안에 다시',sm);tx(1190,971,'뒤집히면 한 번으로 셈',sm);
+tx(1336,470,'2022년 가을부터 2024년까지','text-anchor="end" '+sm);tx(1336,491,'뒤집혔지만 침체는 아직 없다','text-anchor="end" '+sm);
+h+='<path d="M'+X(L[0])+' '+Y(L[1])+'L1140 794" stroke="#1a2126" stroke-width="1.5"/><circle cx="'+X(L[0])+'" cy="'+Y(L[1])+'" r="4.5" fill="#1a2126"/>';tx(1146,808,'석 달 '+L[1].toFixed(2)+'%','style="font-size:19px;font-weight:800"');tx(1346,Y(L[2])+DY-14,'10년 '+L[2].toFixed(2)+'%','text-anchor="end" style="font-size:19px;font-weight:800"');
+tx(1336,1004,'자료: FRED 월평균(TB3MS, GS10, USREC), 2026년 11월까지','text-anchor="end" style="font-size:13px"');
 document.getElementById('s').innerHTML=h;
 </script></html>

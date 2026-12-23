@@ -8,6 +8,11 @@ const L=[[1973,3.22,1],[1974,24.3,0.80448],[1975,25.25,0.6423],[1976,15.33,0.556
 const W0=1286,H0=W0/2.1,AX=40,AY=984;let h='';
 L.forEach((l,i)=>{const k=Math.sqrt(l[2]),w=W0*k,hh=H0*k,x=AX+(W0-w)*.62,y=AY-H0+(H0-hh)*.55,v=l[1],t=Math.min(1,v/26);
  h+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hh.toFixed(1)+'" fill="'+(i==L.length-1?'#f4ffe6':'hsl('+(150-t*8)+' '+(38+t*22)+'% '+(74-t*50)+'%)')+'" stroke="#0f2a1c" stroke-width=".6"/>'});
-h+='<text x="40" y="80" style="font-size:44px;font-weight:800;letter-spacing:-.03em">만 원은 이만큼 줄었다</text>';
+h+='<text x="40" y="80" style="font-size:44px;font-weight:800;letter-spacing:-.03em">1973년의 만 원은 지금 522원어치다</text>';
+h+='<text x="41" y="112" style="font-size:18px">네모 넓이가 만 원으로 살 수 있는 양이다. 한 겹이 한 해이고, 물가가 많이 오른 해일수록 테가 두껍고 짙다.</text>';
+[[1973,58],[1974,190],[1980,430],[1990,600],[2000,740],[2025,880]].forEach(([y,x])=>{const l=L.find(q=>q[0]==y),k=Math.sqrt(l[2]),hh=H0*k,ty=AY-H0+(H0-hh)*.55,z=y==2025;
+ h+='<path d="M'+x+' 268V'+(ty+(z?16:0)).toFixed(1)+'" stroke="#0f2a1c" stroke-width="'+(z?2.4:1.2)+'"/><circle cx="'+x+'" cy="'+(ty+(z?16:0)).toFixed(1)+'" r="'+(z?5:3.5)+'" fill="#0f2a1c"/>'
+ +'<text x="'+x+'" y="'+(z?220:232)+'" style="font-size:16px">'+y+'년 말</text><text x="'+x+'" y="258" style="font-weight:800;font-size:'+(z?38:21)+'px">'+Math.round(1e4*l[2]).toLocaleString('ko')+'원</text>'});
+h+='<text x="1326" y="1010" text-anchor="end" style="font-size:13px">자료: 세계은행, 한국 소비자물가 상승률 1973~2025년</text>';
 document.getElementById('s').innerHTML=h;
 </script></html>

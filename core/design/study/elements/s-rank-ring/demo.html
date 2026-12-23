@@ -27,7 +27,7 @@ all.forEach((o,i)=>{const a0=GAP*(o.gi+.5)+ST*i+ST*.07,a1=a0+ST*.86,A=y=>a0+(y-Y
 });
 q+=`<circle cx="${CX}" cy="${CY}" r="${MR}" fill="none" stroke="#17163f" stroke-width="2.4"/>`;
 T(CX,CY-20,'안쪽 끝이','text-anchor="middle" font-size="15"');T(CX,CY+2,'세계 꼴찌','text-anchor="middle" font-size="20" font-weight="800" style="fill:'+DN+'"');T(CX,CY+28,'바깥 끝이 1위','text-anchor="middle" font-size="15" font-weight="700" style="fill:'+UP+'"');
-['가장 많이 배우고','가장 적게 낳는','나라'].forEach((t,i)=>T(28,68+i*52,t,'font-size="46" font-weight="800" style="letter-spacing:-.045em"'));
+['많이 배우고','아주 적게 낳는','나라'].forEach((t,i)=>T(28,68+i*52,t,'font-size="46" font-weight="800" style="letter-spacing:-.045em"'));
 ['한국의 지표 서른여섯이 세계 나라들','가운데 몇 번째인지 그렸다.','굵은 원이 세계 한가운데다.','한 칸 안에서 왼쪽 끝이 1990년,','오른쪽 끝 점이 가장 최근이다.'].forEach((t,i)=>T(29,212+i*25,t,'font-size="16.5"'));
 q+=`<rect x="29" y="892" width="20" height="14" fill="${UP}"/><rect x="29" y="918" width="20" height="14" fill="${DN}"/>`;T(57,905,'값이 세계 한가운데보다 큼','font-size="15"');T(57,931,'한가운데보다 작음','font-size="15"');
 T(29,968,'순위는 값이 큰 차례다. 좋고 나쁨이 아니다.','font-size="14"');T(29,1000,'자료: 세계은행 WDI. 지표마다 최근 해는 2019~2025년','font-size="13"');

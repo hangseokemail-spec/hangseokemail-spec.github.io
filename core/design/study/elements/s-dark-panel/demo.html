@@ -27,10 +27,10 @@ q+=`<g filter="url(#g)" opacity=".6">${L}</g><g shape-rendering="crispEdges">${L
 T(X(mi/10)+4,B-mx*K-8,`한꺼번에 ${mx}개`,'font-size="22" font-weight="800"');T(X1+54,B-cnt[480]*K+6,cnt[480],'text-anchor="end" font-size="22" font-weight="800"');
 T(X0-12,B-22,'켜진 등','text-anchor="end" font-size="17" font-weight="800"');
 [0,6,12,18,24,30,36,42,48].forEach(h=>{q+=`<path d="M${X(h)} ${B}v7" stroke="${DIM}"/>`;T(X(h)+(h?0:0),1012-0,h?h+'시간':'입실','text-anchor="'+(h==48?'end':h?'middle':'start')+'" font-size="14" style="fill:#aab4b8"')});
-T(28,56,'의식은 하루 만에 돌아왔고, 피는 아직 모자라다','font-size="42" font-weight="800" style="letter-spacing:-.04em"');
+T(28,56,'의식은 하루 남짓 만에 돌아왔고, 피는 아직 모자라다','font-size="42" font-weight="800" style="letter-spacing:-.04em"');
 T(29,88,'중환자실에 든 예순일곱 살 환자의 첫 48시간. 스물여덟 가지 가운데 정상인 것은 캄캄하게 두고, 벗어난 때만 켰다. 이 환자는 살아서 나갔다.','font-size="16.5" style="fill:#c6ced1"');
-T(X1+54,B+22,'지금','text-anchor="end" font-size="13" style="fill:'+DIM+'"');T(X1+66,B+22,'정상 범위','font-size="13" style="fill:'+DIM+'"');
+T(X1+54,B+15,'지금','text-anchor="end" font-size="13" style="fill:'+DIM+'"');T(X1+66,B+15,'정상 범위','font-size="13" style="fill:'+DIM+'"');
 q+=`<rect x="1062" y="40" width="20" height="17" fill="${HI}"/><rect x="1196" y="40" width="20" height="17" fill="${LO}"/>`;T(1089,54,'정상보다 높음','font-size="15"');T(1223,54,'정상보다 낮음','font-size="15"');
-T(1338,1012,'PhysioNet 2012 공개 기록','text-anchor="end" font-size="13" style="fill:'+DIM+'"');
+T(1338,88,'자료: PhysioNet 2012 공개 기록','text-anchor="end" font-size="13" style="fill:'+DIM+'"');
 s.innerHTML=q;
 </script>

@@ -9,5 +9,13 @@ const c=document.getElementById('c').getContext('2d');c.scale(2,2);const T=v=>(v
 const col=i=>{const y=+K[i][0].slice(0,4);return y>=2022?'#d3261f':y==1997&&+K[i][0].slice(5)>10||y==1998?'#1d1420':(y==2008&&+K[i][0].slice(5)>8||y==2009)?'#7a5a86':'#b9a6bf'};
 K.forEach((k,i)=>{c.fillStyle=col(i);c.fillRect(X(i)-bw/2,A-T(k[1]),bw*.9,T(k[1]));c.fillRect(X(R[i])-bw/2,Z,bw*.9,T(k[1]));
  c.strokeStyle=col(i);c.globalAlpha=col(i)=='#b9a6bf'?.35:.7;c.lineWidth=1;c.beginPath();c.moveTo(X(i),A);c.bezierCurveTo(X(i),A+200,X(R[i]),Z-200,X(R[i]),Z);c.stroke();c.globalAlpha=1});
-document.getElementById('s').innerHTML='<text x="40" y="76" style="font-size:44px;font-weight:800;letter-spacing:-.03em">1,329원은 549달 가운데 56번째로 높다</text>';
+document.getElementById('s').innerHTML='<text x="40" y="76" style="font-size:44px;font-weight:800;letter-spacing:-.03em">1,329원은 549달 가운데 56번째로 높다</text>'+(()=>{let h='';const ha='paint-order:stroke;stroke:#efe6f0;stroke-width:5px;stroke-linejoin:round;',tx=(x,y,t,o='')=>h+='<text x="'+x+'" y="'+y+'" '+o+'>'+t+'</text>',won=i=>Math.round(K[i][1]).toLocaleString('ko')+'원',at=s=>K.findIndex(k=>k[0]==s);
+tx(41,110,'위는 달마다의 원/달러 환율을 시간 순서로, 아래는 같은 막대를 낮은 달부터 높은 달까지 다시 세운 것. 2026년 12월은 18일까지 평균이다.','style="font-size:17px"');
+for(let y=1985;y<=2025;y+=5)tx(X(at(y+'-01')),382,y,'text-anchor="middle" style="font-size:15px;font-weight:600;'+ha+'"');
+const pk=(a,b)=>{let m=at(a);for(let i=m;i<=at(b);i++)if(K[i][1]>K[m][1])m=i;return m};
+for(const [a,b,dx,dy] of [['1997-11','1998-12',10,8],['2008-09','2009-12',10,2]]){const i=pk(a,b);tx(X(i)+dx,A-T(K[i][1])+dy,(K[i][0].slice(0,4))+'년 '+(+K[i][0].slice(5))+'월 '+won(i),'style="font-size:17px;font-weight:700"')}
+tx(1326,176,'2022년부터','text-anchor="end" style="font-size:17px;font-weight:700;fill:#b81d17"');
+const r=X(R[n-1]),b=Z+T(K[n-1][1]);h+='<path d="M'+r+' '+(b+3)+'V934" stroke="#1d1420" stroke-width="2"/>';tx(r,956,'지금 '+won(n-1),'text-anchor="middle" style="font-size:22px;font-weight:800"');
+tx(1326,982,'가장 높은 달 '+won(S[n-1]),'text-anchor="end" style="font-size:15px"');tx(40,806,'가장 낮은 달 '+won(S[0]),'style="font-size:15px"');
+tx(40,1008,'색: 검정 외환위기, 보라 금융위기, 빨강 2022년부터','style="font-size:14px"');tx(1326,1008,'자료: FRED 월평균(EXKOUS), 2026년 12월은 일별 값(DEXKOUS)의 평균','text-anchor="end" style="font-size:13px"');return h})();
 </script></html>

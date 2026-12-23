@@ -11,12 +11,12 @@ const NY=22,xc=c=>X0+CW*(c+.5);const cells=[];
 J.forEach((o,i)=>{const y=Y0+i*RH;T(X0-14,y+5,o.n,'text-anchor="end" font-size="15" font-weight="600" style="letter-spacing:-.02em"');
  T(1352,y+5,o.x+'배','text-anchor="end" font-size="15" font-weight="700"');
  o.r.forEach((v,c)=>cells.push([Math.abs(v),v,xc(c),y]))});
-cells.sort((a,b)=>a[0]-b[0]).forEach(([a,v,x,y])=>{const fs=Math.min(50,13+Math.max(0,a-6)*.235),w=a<10?400:a<20?500:a<35?600:a<60?700:a<90?800:900,op=a<6?.42:a<12?.62:a<20?.8:1;
+cells.sort((a,b)=>a[0]-b[0]).forEach(([a,v,x,y])=>{const fs=Math.min(a>=100?26:44,13+Math.max(0,a-6)*.235),w=a<10?400:a<20?500:a<35?600:a<60?700:a<90?800:900,op=a<6?.42:a<12?.62:a<20?.8:1;
  T(x,y+fs*.36,a,`text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="${w}" style="letter-spacing:${a>40?-.06:-.02}em;fill:${v===0?'#6f6e7c':v>0?UP:DN};fill-opacity:${op}"`)});
 for(let c=0;c<NY;c++){const up=J.filter(o=>o.r[c]>0).length,dn=J.filter(o=>o.r[c]<0).length,b=up>=24||dn>=24;T(xc(c),Y0-27,"’"+String(2005+c).slice(2),`text-anchor="middle" font-size="${b?20:15}" font-weight="${b?800:500}" style="fill:${b?(up>dn?UP:DN):'#1b1a26'}"`);
  const y=Y0-22;q+=''}
 q+=`<path d="M0 ${Y0-17}H1366" stroke="#1b1a26" stroke-width="1.6"/>`;
-T(28,58,'2008년은 통째로 파랗고, 2021년은 통째로 붉다','font-size="42" font-weight="800" style="letter-spacing:-.04em"');
+T(28,58,'2015년은 거의 다 파랗고, 2021년은 거의 다 붉다','font-size="42" font-weight="800" style="letter-spacing:-.04em"');
 T(29,90,'원자재 서른 가지가 한 해 동안 몇 퍼센트 오르고 내렸나. 많이 움직인 해일수록 숫자를 크게 찍었다.','font-size="16.5"');
 T(1118,56,'오름','font-size="22" font-weight="800" style="fill:'+UP+'"');T(1176,56,'내림','font-size="22" font-weight="800" style="fill:'+DN+'"');
 T(1352,Y0-27,'22년','text-anchor="end" font-size="14"');

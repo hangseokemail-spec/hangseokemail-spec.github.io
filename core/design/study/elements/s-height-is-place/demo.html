@@ -20,7 +20,7 @@ const cx=c.getContext('2d');cx.scale(2,2);const S=1;
 function lay(L,ya,yb){for(let y=ya;y<yb;y+=.5){let k=0;while(k<L.length-2&&L[k+1].y<y)k++;const a=L[k],b=L[k+1],f=Math.max(0,Math.min(1,(y-a.y)/(b.y-a.y)));let px=X0,pc=null;for(let x=X0;x<=X1;x+=.5){const d=(x-X0)/(X1-X0)*(N-1),v=at(a.u,d)*(1-f)+at(b.u,d)*f,q=Math.max(0,Math.min(10,Math.round(v*5+5)));if(q!==pc){if(pc!==null){cx.fillStyle=C[pc];cx.fillRect(px,y,x-px+.3,.6)}pc=q;px=x}}cx.fillStyle=C[pc];cx.fillRect(px,y,X1-px,.6)}}
 const air=R.filter(r=>r.h>=0),soil=R.filter(r=>r.h<0),TOP=Y(31.8),BOT=962;
 lay(air,TOP,G);lay(soil,G+8,BOT);
-cx.fillStyle='#141c26';cx.fillRect(0,G,1366,8);
+cx.fillStyle='#141c26';cx.fillRect(0,G,X1,8);
 let q='';const T=(x,y,t,o='')=>q+=`<text x="${x}" y="${y}" ${o}>${t}</text>`;
 // 층마다 실제 도수 선: 1°C = 0.95px
 R.forEach(r=>{q+=`<path fill="none" stroke="#0b1220" stroke-width="1.1" stroke-opacity=".62" d="${r.v.map((v,i)=>(i?'L':'M')+X(Math.min(N-1,i*5)).toFixed(1)+' '+(r.y-(v-r.a)*.95).toFixed(1)).join('')}"/>`});

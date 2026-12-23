@@ -17,11 +17,11 @@ h+='<path d="M0 1024V'+Y(T[0][1])+T.map(t=>'L'+X(t[0]).toFixed(1)+' '+Y(t[1]).to
 let li='';for(let i=1;i<V.length;i++){li+='M'+X(V[i][1]).toFixed(1)+' '+Y(V[i-1][2]).toFixed(1)+'V'+Y(V[i][2]).toFixed(1)}
 h+='<path d="'+li+'" stroke="#fff6b0" stroke-width="5" fill="none"/>';
 [1970,1980,1990,2000,2010,2020].forEach(y=>h+='<text x="'+X(y)+'" y="1004" text-anchor="middle" style="font-size:15px;fill:#8fa9ba">'+y+'</text>');
-[['5.31',5.31,'2026년 10월'],['5.5',5.5],['6',6],['7',7],['8',8],['9',9],['10',10],['12',12],['14',14],['15.84',15.84]].forEach(a=>{const l=land(a[1]),d=l[0].split('-');h+='<text x="1346" y="'+(Y(a[1])+(a[0]=='5.31'?14:5))+'" text-anchor="end" style="font-size:16px;fill:#2b2a12"><tspan style="font-weight:800">'+a[0]+'%</tspan>  '+d[0]+'년 '+(+d[1])+'월</text>'});
-h+='<circle cx="'+XN+'" cy="'+Y(5.02)+'" r="9" fill="#e5322d" stroke="#fff" stroke-width="2.5"/><text x="1346" y="'+(Y(5.02)+30)+'" text-anchor="end" style="font-size:34px;font-weight:800">5.02%</text><text x="1346" y="'+(Y(5.02)+54)+'" text-anchor="end" style="font-size:16px;fill:#b9ccd8">2026년 12월 21일</text>';
+[['5.31',5.31,'2026년 10월'],['5.5',5.5],['6',6],['7',7],['8',8],['9',9],['10',10],['12',12],['14',14],['15.84',15.84]].forEach(a=>{const l=land(a[1]),d=l[0].split('-');h+='<text x="1346" y="'+(Y(a[1])+(a[0]=='5.31'?14:a[0]=='15.84'?19:5))+'" text-anchor="end" style="font-size:16px;fill:#2b2a12"><tspan style="font-weight:800">'+a[0]+'%</tspan>  '+d[0]+'년 '+(+d[1])+'월</text>'});
+h+='<circle cx="'+XN+'" cy="'+Y(5.02)+'" r="9" fill="#e5322d" stroke="#fff" stroke-width="2.5"/><text x="1346" y="'+(Y(5.02)+30)+'" text-anchor="end" style="font-size:34px;font-weight:800">5.02%</text><text x="1346" y="'+(Y(5.02)+54)+'" text-anchor="end" style="font-size:16px;fill:#b9ccd8">2026년 12월 22일</text>';
 h+='<text x="40" y="78" style="font-size:44px;font-weight:800;letter-spacing:-.03em">금리가 이만큼 오르면</text><text x="40" y="130" style="font-size:44px;font-weight:800;letter-spacing:-.03em">몇 년 만인가</text><text x="40" y="172" style="font-size:18px;fill:#c3d5df">미국 10년 국채 금리, 1962년부터</text>';
 
 document.getElementById('g').innerHTML=h;
 function beam(v){v=Math.max(5.1,Math.min(15.84,v));const a=land(v),d=a[0].split('-'),x=X(a[1]);document.getElementById('b').innerHTML='<path d="M'+x+' '+Y(v)+'H1190" stroke="#e5322d" stroke-width="3"/><circle cx="'+x+'" cy="'+Y(v)+'" r="8" fill="#e5322d"/><text x="'+(x+18)+'" y="'+(Y(v)-14)+'" style="font-size:26px;font-weight:800;fill:#1c1b0a">'+v.toFixed(2)+'%면 '+d[0]+'년 '+(+d[1])+'월 뒤 처음</text>'}
-beam(6);const s=document.getElementById('s');s.onpointerdown=s.onpointermove=e=>{if(e.type=='pointermove'&&!e.buttons&&e.pointerType!='mouse')return;beam((976-e.clientY)/55)};
+beam(6);const s=document.getElementById('s');s.onpointerdown=s.onpointermove=e=>{if(e.type=='pointermove'&&!e.buttons&&e.pointerType!='mouse')return;const v=(976-e.clientY)/55;if(!e.buttons&&(v>15.9||v<5))return;beam(v)};
 </script></html>
