@@ -43,7 +43,10 @@
     "0 11 * * 6",
     "0 8 * * 0"
    ],
-   "after": ["pb-board", "chart-daily"],
+   "after": [
+    "pb-board",
+    "chart-daily"
+   ],
    "after_why": "12/23: 09:50 회차가 정시 칸이라 밀려 묵은 표시가 낮까지 남음 — 석스 콜이나 차트가 새 종가로 바뀌면 바로 다시 모음(20초)",
    "late_ok_min": 180,
    "cmd": [
@@ -1416,7 +1419,7 @@
   {
    "name": "evo-daily",
    "lane": "quick",
-   "priority": 6,
+   "priority": 8,
    "nice": 10,
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
@@ -1450,7 +1453,9 @@
      "us_equity"
     ],
     "note": "10:00 회차는 06:40 시세가 굳은 뒤"
-   }
+   },
+   "starve_min": 240,
+   "priority_why": "12/23 금융 신선도(실행기 순서 한곳 관리): 10:00 칸이 우선 6이라 우선 7~9 작업(레이더·yf-est·석스 콜 등)에 계속 져서 12:34까지 못 돎(12:22엔 큰 자리가 비었는데도 다른 작업이 먼저). 굶음 240·우선 8 — 묵은 종가 작업(타점 10, 석스 콜·차트·저울·국면 9) 다음, 레이더(8)와 같은 줄"
   },
   {
    "name": "polish-daily",
@@ -6589,7 +6594,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -13708,8 +13713,12 @@
     "python3 core/wealth/ports_watch.py run --ledger \"$RUNNER_TMP/ledger\" --hub ."
    ],
    "note": "12/11 20:29 석스님 \"일간지·주간지 만들면서 변화가 오거나 자체 트리거에 변화가 오면 자동으로 적절한 순간에 잘 바꿔 … 빼고 넣을 때는 최대한 자세하게\" — core/wealth/ports_watch.py 방아쇠 P1~P7(포트·종목 낙폭, 상대 약세, 실적 다음 날, 논리 카드, 잣대 이탈, 국면 바뀜은 참고) → 장부 wealth/ports/req + B 판단 일감(JUDGE 13절 '포트 운용'). 화~토 07:20(미국 마감 뒤)·08:40(브리프 08:30 뒤)·월~금 22:20(미국장 중간) · 12/16 석스님 01:53(JUDGE 14절 '결정은 주 1회 포트 협의체'): 방아쇠는 결정 일감을 내지 않고 장부 wealth/ports/council/<다음 토요일 주>/queue.jsonl에 쌓음. 임시 협의체 예외(P1·하루 −15%↑ X1·내년 매출 추정 −10%↑ X2)만 그날 ports_council ask(마감 3시간) → wealth-ports-council tick. 토요일 07:20·08:40은 wealth-ports-weekly가 대신(요일 2-5로).",
-   "starve_min": 780,
-   "starve_why": "12/22 금융 순환 남은 빈 곳 0349(API 실행기): 12/21 22:20 칸이 작은 자리 줄에서 밀려 창을 넘김 — 13시간 넘게 안 돌았으면 맨 앞"
+   "starve_min": 480,
+   "starve_why": "12/23 B 실행기(A 일감 0955 안전망): 예전 780분(13시간, 12/22 API 실행기)은 22:20 회차 뒤 다음 날 아침 칸이 사라진 뒤에야 닿아 쓸모가 없었다(굶음은 칸이 살아 있을 때만 앞당긴다). 8시간이면 밤 회차 뒤 07:20 칸, 아침 회차 뒤 22:20 칸이 처음부터 맨 앞이다(3~80초짜리 작은 작업)",
+   "late_ok_min": 150,
+   "late_why": "12/23 B 실행기: 아침 칸은 늘 40~60분 늦게 돈다(12/15 08:16, 12/22 08:25·09:27). 기본 90분이면 07:20·08:40 칸이 아침 발행 창(06:00~08:45 morning 순서 뒤)에 밀려 기록 없이 사라진다 — 10일 19칸 중 8칸(12/15 08:40, 12/17·18 아침 둘씩, 12/21 22:20, 12/23 아침 둘). 08:40 칸을 11:10까지 줍게 150분",
+   "miss_alert": true,
+   "miss_alert_why": "12/23 B 실행기: 늦음 한도까지 못 돌면 watchdog이 state/log에 missed 한 줄과 편지를 남긴다(brain-imp 방식)"
   },
   {
    "name": "wealth-port-evidence",
