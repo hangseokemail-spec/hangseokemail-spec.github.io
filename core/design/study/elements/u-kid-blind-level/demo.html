@@ -27,7 +27,7 @@ function draw(){let s='';const k=Math.round(T);M.forEach((m,i)=>{const f=F[i<5?0
  // 가리개: 찬 자리만큼 내려온다
  s+=`<rect x="${x}" y="${f.y+bh}" width="${W}" height="${Math.max(0,Math.min(14,f.h-bh))}" fill="#2a0c0c" opacity=".35"/><rect x="${x-3}" y="${f.y-3}" width="${W+6}" height="${bh+3}" fill="#e3261c"/><rect x="${x-3}" y="${f.y+bh-9}" width="${W+6}" height="9" fill="#b3130c"/>`;
  const ty=i<5?f.y+f.h+38:f.y+f.h+48,c=full?'#7b2a20':'#4a1712';
- s+=`<text x="${x}" y="${ty}" font-size="25" font-weight="700" letter-spacing="-.6" fill="${c}">${m[0]}</text><text x="${x+W}" y="${ty}" text-anchor="end" font-size="25" font-weight="${full?500:800}">${full?'꽉 찼다':'빈자리 '+left}</text></g>`});
+ s+=`<text x="${x}" y="${ty}" font-size="25" font-weight="700" letter-spacing="-.6" fill="${c}">${m[0]}</text><text x="${x+W}" y="${ty}" text-anchor="end" font-size="25" font-weight="${full?500:800}">${full?'꽉 찼다':`<tspan font-size="30">${left}</tspan><tspan font-size="21" font-weight="600"> / ${m[1]}석</tspan>`}</text></g>`});
  $('r').innerHTML=s;const n=M.filter(m=>m[1]-m[2][k]>0).length;$('h').textContent=`${['한','두','세','네','다섯','여섯'][k]} 시에 들어갈 수 있는 방 ${n}곳`;
  let c='';const x0=430,dx=150;c+=`<path d="M${x0} 978H${x0+dx*5}" stroke="#4a1712" stroke-width="3"/>`;for(let i=0;i<6;i++)c+=`<path d="M${x0+i*dx} 970v16" stroke="#4a1712" stroke-width="3"/><text x="${x0+i*dx}" y="1012" text-anchor="middle" font-size="19" font-weight="${i==k?800:500}">${i+1}시</text>`;
  c+=`<circle cx="${x0+T*dx}" cy="978" r="17" fill="#e3261c" stroke="#fff4ec" stroke-width="4"/>`;$('cl').innerHTML=c}
@@ -37,7 +37,7 @@ let dn=false;const s=$('s');s.onpointerdown=e=>{if(e.clientY>900){dn=true;s.setP
 // 앞마당 나무 그림자와 아이들. 가리개보다 앞에 서서 벽을 진짜 벽으로 보이게 한다
 {let l='',a=7;const rn=()=>(a=(a*16807)%2147483647)/2147483647;for(let i=0;i<150;i++){const t=rn(),q=rn();l+=`<ellipse cx="${(1366-t*620).toFixed()}" cy="${(q*230*(1-t*.55)-14).toFixed()}" rx="${(13+rn()*17).toFixed()}" ry="${(8+rn()*9).toFixed()}" transform="rotate(${(rn()*70-35).toFixed()} ${(1366-t*620).toFixed()} ${(q*230*(1-t*.55)-14).toFixed()})"/>`}
 $('tree').innerHTML=`<g fill="#a8433a" opacity=".17">${l}<path d="M1366 60Q1160 40 960 84Q1150 66 1366 108Z"/></g><g transform="translate(796 868) scale(1.25)">${kid(0,'#ffcf33','#f7f3ea')}</g><g transform="translate(1046 868) scale(1.38)">${kid(0,'#2f7d6b','#ffcf33')}</g><g transform="translate(294 868) scale(1.2)">${kid(0,'#f7f3ea','#2f7d6b')}</g>`}
-$('d').textContent='붉은 가리개가 내려온 만큼 사람이 찼다';
+$('d').textContent='가리개가 내려온 만큼 찼다. 숫자는 빈자리 / 전체';
 document.querySelector('svg').insertAdjacentHTML('beforeend','<text x="72" y="1000" font-size="17" font-weight="500">지어낸 예</text>');
 draw();
 </script></html>
