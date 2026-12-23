@@ -2498,13 +2498,13 @@
     "TG_API_ID",
     "TG_API_HASH"
    ],
-   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'",
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true' && tail -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"left\": 0,'",
    "skip_on": [
     "cron"
    ],
    "cmd": [
     "D=$(TZ=Asia/Seoul date +%F)",
-    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && ! { test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'; }; then echo \"03:40 텔레그램이 없거나 덜 받아 대비로 받음\"; TEXT_SEC=200 TOTAL_SEC=270 timeout -s INT -k 20 330 python -u collect_telegram.py || echo \"텔레그램 실패(끝 상태 $?)\"; fi"
+    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && ! { test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true' && tail -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"left\": 0,'; }; then echo \"03:40 텔레그램이 없거나 덜 받아(글 또는 PDF) 이어 받음\"; TEXT_SEC=200 TOTAL_SEC=270 timeout -s INT -k 20 330 python -u collect_telegram.py || echo \"텔레그램 실패(끝 상태 $?)\"; fi"
    ],
    "timeout_min": 8,
    "commit": {
@@ -2544,7 +2544,7 @@
     "TG_API_ID",
     "TG_API_HASH"
    ],
-   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'",
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true' && tail -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"left\": 0,'",
    "cmd": [
     "test -f ../config/tg_session.enc || { echo \"텔레그램 세션 파일(config/tg_session.enc) 없음\"; exit 1; }",
     "ok() { test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'; }; rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; if [ $rc -ne 0 ] && ! ok; then echo \"글을 다 못 받음(끝 상태 $rc) — 한 번 더\"; rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; fi; if [ $rc -ne 0 ] && ok; then echo \"글은 다 받음, 본문 채우기만 끊김(끝 상태 $rc)\"; rc=0; fi; [ $rc -eq 0 ] || exit $rc",
@@ -6938,25 +6938,20 @@
    "name": "thesis-cards",
    "lane": "main",
    "repo": "seoks-ledger",
+   "own_clone": "relay",
    "where": "server",
    "cron": [
     "45 6 * * *"
    ],
    "late_ok_min": 180,
-   "checkouts": [
-    {
-     "repo": "hangseokemail-spec.github.io",
-     "link": "{tmp}/hub"
-    }
-   ],
    "priority": 8,
    "starve_min": 780,
-   "starve_why": "12/23 편지 20261223-1321: 몇 초짜리인데 우선 5라 아침마다 2~8시간 밀림 — 우선 8, 13시간 넘게 안 돌았으면 맨 앞(제 시각에 바로)",
+   "starve_why": "12/23 편지 20261223-1321: 몇 초짜리인데 우선 5라 아침마다 2~8시간 밀림 — 우선 8, 13시간 넘게 안 돌았으면 맨 앞(제 시각에 바로) · 12/24: 그래도 06:45 칸이 08시까지 못 돎 — 허브·장부 잠금을 한꺼번에 쥐어야 해서. 따로 한 벌(own_clone)을 쓰고 아침 순서에 넣음",
    "mem_mb": 60,
    "mem_src": "추정",
    "timeout_min": 5,
    "cmd": [
-    "python3 \"$RUNNER_TMP/hub/core/thesis/cards.py\" --out thesis"
+    "python3 \"$RUNNER_HUB/core/thesis/cards.py\" --out thesis"
    ],
    "commit": {
     "paths": [
@@ -6971,6 +6966,7 @@
    "name": "thesis-status",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
    "where": "server",
    "after": [
     "thesis-cards"
@@ -6987,7 +6983,7 @@
    ],
    "priority": 8,
    "starve_min": 780,
-   "starve_why": "12/23 편지 20261223-1321: 몇 초짜리인데 우선 5라 아침마다 2~8시간 밀림 — 우선 8, 13시간 넘게 안 돌았으면 맨 앞(제 시각에 바로)",
+   "starve_why": "12/23 편지 20261223-1321: 몇 초짜리인데 우선 5라 아침마다 2~8시간 밀림 — 우선 8, 13시간 넘게 안 돌았으면 맨 앞(제 시각에 바로) · 12/24: 그래도 06:45 칸이 08시까지 못 돎 — 허브·장부 잠금을 한꺼번에 쥐어야 해서. 따로 한 벌(own_clone)을 쓰고 아침 순서에 넣음",
    "mem_mb": 20,
    "mem_src": "추정",
    "timeout_min": 3,
@@ -16536,6 +16532,8 @@
     "union-room-out",
     "research-sync",
     "research-hub",
+    "thesis-cards",
+    "thesis-status",
     "gemchat-daily-late",
     "gemchat-push",
     "gemini-sheet-sync",
