@@ -1,8 +1,8 @@
 {
  "v": 1,
- "built": "2026-12-23T10:01+09:00",
+ "built": "2026-12-23T12:14+09:00",
  "days": 400,
- "n": 130,
+ "n": 131,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
  "items": [
   {
@@ -13,7 +13,7 @@
    "period": "FY2027 1분기",
    "chain": "ai_infra",
    "node": "memory",
-   "rank": 16,
+   "rank": 17,
    "verdict": {
     "tag": null,
     "label": null,
@@ -264,17 +264,17 @@
      "at": "2026-12-14"
     },
     {
-     "ticker": "AVGO",
-     "rel": "supplier",
-     "conf": "said",
-     "line": "오라클 콜(12/14): 가속기를 오라클 클라우드에 도입",
-     "at": "2026-12-14"
-    },
-    {
      "ticker": "META",
      "rel": "customer",
      "conf": "said",
      "line": "오라클 콜(12/14): GPU 10만 개 이상 공급",
+     "at": "2026-12-14"
+    },
+    {
+     "ticker": "AVGO",
+     "rel": "supplier",
+     "conf": "said",
+     "line": "오라클 콜(12/14): 가속기를 오라클 클라우드에 도입",
      "at": "2026-12-14"
     },
     {
@@ -697,11 +697,11 @@
    "period": "FY2026 4분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 58,
+   "rank": 57,
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +6.0% · 전망을 올림",
+    "line": "매출 +4.3% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -749,7 +749,8 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 6.0,
+    "rev_yoy": 4.29,
+    "op_margin": 19.6,
     "eps": 4.08
    },
    "reaction": {
@@ -783,11 +784,11 @@
    "period": "FY2026 4분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 87,
+   "rank": 86,
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +8.1% · 전망을 올림",
+    "line": "매출 −1.8% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -845,7 +846,8 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 8.1,
+    "rev_yoy": -1.84,
+    "op_margin": 19.08,
     "eps": 2.43
    },
    "reaction": {
@@ -875,56 +877,72 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "전망을 올림, 매출 성장 +11%→+13%로 빨라짐, 이익률 1.1%p 오름",
+    "line": "전망을 올림, 매출 성장 +11%→+13%로 빨라짐, 이익률 1.1%p 오름 · 지난 전망을 넘김(3분기 매출)",
     "why": [
      "전망 올림",
      "성장 빨라짐(+11%→+13%)",
-     "이익률 오름(+1.1%p)"
+     "이익률 오름(+1.1%p)",
+     "약속보다 잘함 1"
     ]
    },
-   "left": [],
+   "left": [
+    "AI 제품 수주액이 1년 전보다 180% 늘어, 업무용 AI를 도입하려는 기업 수요가 강해진 것으로 풀이된다.",
+    "단기 계약 잔액(CRPO) 증가율이 14%에서 15%로 높아져, 앞으로 매출로 잡힐 계약 기반이 더 탄탄해졌다."
+   ],
    "changed": [
     {
      "kind": "up",
-     "text": "지난 분기 대형 거래가 두 배 증가했다고 했으나, 이번 분기에는 1,000만 달러 이상 거래가 167% 증가했다고 강조했다."
-    },
-    {
-     "kind": "new",
-     "text": "이번 분기에는 챗GPT포스(ChatGPTforce) 출시와 오픈AI와의 파트너십을 새롭게 발표했다."
-    },
-    {
-     "kind": "risk",
-     "text": "지난 분기 1억 달러였던 연간 환율 역풍이 내년(FY28)에는 2억 5,000만~3억 달러로 확대될 것이라고 경고했다."
+     "text": "플렉스 크레딧 소비가 한 분기 만에 150% 가까이 늘면서 AI 사용량 증가세가 확인됐다."
     },
     {
      "kind": "up",
-     "text": "지난 분기 슬랙봇 사용자가 100만 명이었으나, 이번 분기에는 200만 명으로 증가했다."
+     "text": "상위 요금제로 올린 고객 비중이 한 분기 사이 4.4%에서 5.7%로 높아졌다."
+    },
+    {
+     "kind": "new",
+     "text": "세일즈포스는 조직 단위 AI 에이전트에 작업량에 따라 요금을 받는 가격 체계를 새로 내놨다."
     }
    ],
    "guide": [
     {
      "item": "FY2027 연간 매출",
-     "value": "462억 5,000만 ~ 464억 달러",
+     "value": "462억5000만~464억 달러",
      "vs_prev": "올림"
     },
     {
-     "item": "FY2027 비GAAP 영업 이익률",
-     "value": "34.3%",
+     "item": "FY2027 연간 비GAAP 영업이익률",
+     "value": "약 34.3%",
      "vs_prev": "유지"
     },
     {
-     "item": "FY2027 GAAP 영업 이익률",
-     "value": "20%",
-     "vs_prev": "내림"
+     "item": "FY2027 연간 현금흐름 증가율",
+     "value": "약 4~5%",
+     "vs_prev": "유지"
     },
     {
-     "item": "FY2027 4분기 cRPO 성장률 (고정 환율)",
-     "value": "10%",
+     "item": "FY2027 4분기 CRPO 증가율(고정환율)",
+     "value": "약 10%",
+     "vs_prev": "처음"
+    },
+    {
+     "item": "FY2028 추가 환율 부담",
+     "value": "2억5000만~3억 달러",
      "vs_prev": "처음"
     }
    ],
-   "said_vs_done": [],
-   "bneck": {},
+   "said_vs_done": [
+    {
+     "item": "3분기 매출",
+     "guided": "11.42~11.5",
+     "actual": 11.6,
+     "unit": "USD_B",
+     "verdict": "beat"
+    }
+   ],
+   "bneck": {
+    "volume": "3분기 AI 사용료 결제 단위인 플렉스 크레딧의 소비량은 전 분기보다 150% 가까이 늘었다.",
+    "lta": "계약으로 잡힌 단기 잔여이행의무(CRPO)는 336억 달러로, 고정환율 기준 15% 늘었다."
+   },
    "warnings": [],
    "numbers": {
     "revenue": 11630.0,
@@ -1017,8 +1035,8 @@
    ],
    "tenq": null,
    "next_date": null,
-   "api": false,
-   "made_at": null,
+   "api": true,
+   "made_at": "2026-12-23T12:12:35+09:00",
    "url": "https://seoks.app/radar/v3/c/CRM.html"
   },
   {
@@ -1566,17 +1584,17 @@
    },
    "links": [
     {
-     "ticker": "NVDA",
-     "rel": "partner",
-     "conf": "confirmed",
-     "line": "넷앱 콜(12/1): AI 인프라 공동 검증 · 10-K에도 적힘",
-     "at": "2026-12-01"
-    },
-    {
      "ticker": "MSFT",
      "rel": "partner",
      "conf": "confirmed",
      "line": "넷앱 콜(12/1): 애저 넷앱 파일 · 10-K에도 적힘",
+     "at": "2026-12-01"
+    },
+    {
+     "ticker": "NVDA",
+     "rel": "partner",
+     "conf": "confirmed",
+     "line": "넷앱 콜(12/1): AI 인프라 공동 검증 · 10-K에도 적힘",
      "at": "2026-12-01"
     },
     {
@@ -1629,7 +1647,7 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "machine",
-   "rank": 89,
+   "rank": 90,
    "verdict": {
     "tag": null,
     "label": null,
@@ -1863,7 +1881,7 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "parts",
-   "rank": 85,
+   "rank": 89,
    "verdict": {
     "tag": null,
     "label": null,
@@ -2046,7 +2064,7 @@
    "period": "FY2027 3분기",
    "chain": "ai_use",
    "node": "data",
-   "rank": 51,
+   "rank": 53,
    "verdict": {
     "tag": null,
     "label": null,
@@ -2118,17 +2136,17 @@
    },
    "links": [
     {
-     "ticker": "NVDA",
-     "rel": "partner",
-     "conf": "said",
-     "line": "크라우드스트라이크 콜(11/23): AI 보안 모델 세이프마인드 공동 개발",
-     "at": "2026-11-23"
-    },
-    {
      "ticker": "MSFT",
      "rel": "partner",
      "conf": "said",
      "line": "크라우드스트라이크 콜(11/23): MS 마켓플레이스에서 판매",
+     "at": "2026-11-23"
+    },
+    {
+     "ticker": "NVDA",
+     "rel": "partner",
+     "conf": "said",
+     "line": "크라우드스트라이크 콜(11/23): AI 보안 모델 세이프마인드 공동 개발",
      "at": "2026-11-23"
     },
     {
@@ -2167,7 +2185,7 @@
    "period": "FY2027 3분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 17,
+   "rank": 16,
    "verdict": {
     "tag": null,
     "label": null,
@@ -2280,7 +2298,7 @@
    "period": "FY2027 2분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 70,
+   "rank": 69,
    "verdict": {
     "tag": null,
     "label": null,
@@ -2343,7 +2361,7 @@
    "warnings": [],
    "numbers": {
     "rev_yoy": 10,
-    "gm": 38.0,
+    "gm": 37.46,
     "op_margin": 10.7
    },
    "reaction": {
@@ -2513,7 +2531,7 @@
    "period": "FY2027 1분기",
    "chain": "ai_use",
    "node": "data",
-   "rank": 30,
+   "rank": 31,
    "verdict": {
     "tag": null,
     "label": null,
@@ -2696,6 +2714,98 @@
    "api": true,
    "made_at": "2026-12-19T22:55:49+09:00",
    "url": "https://seoks.app/radar/v3/c/TJX.html"
+  },
+  {
+   "t": "PSTG",
+   "ko": "퓨어스토리지",
+   "call_date": "2026-11-18",
+   "fq": "FY2027Q3",
+   "period": "FY2027 3분기",
+   "chain": "ai_infra",
+   "node": "storage",
+   "rank": null,
+   "verdict": {
+    "tag": null,
+    "label": null,
+    "line": "매출 성장 +38%→+51%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚 · 전망을 올림(FY2027 매출 52억~52억1000만달러 외 1개)",
+    "why": [
+     "성장 빨라짐(+38%→+51%)",
+     "전망 올림 2",
+     "재고·채권 경고"
+    ]
+   },
+   "left": [
+    "제품 매출총이익률이 67.3%로 직전 분기보다 1.1%포인트 올라, 부품 가격 부담 속에서도 저장장치의 수익성이 개선됐다."
+   ],
+   "changed": [
+    {
+     "kind": "down",
+     "text": "에버퓨어는 2분기 가격을 3분기까지 유지했으나 4분기부터는 대부분의 제품 가격을 평균적으로 인하했다."
+    },
+    {
+     "kind": "gone",
+     "text": "올해 초 컸던 부품 배정과 출하 차질 우려는 현재 줄어들었다."
+    },
+    {
+     "kind": "new",
+     "text": "부품 가격 상승으로 고객 수요가 고성능 작업 쪽으로 옮겨 가는 흐름이 나타났다."
+    }
+   ],
+   "guide": [
+    {
+     "item": "대형 클라우드용 솔루션 매출",
+     "value": "4분기와 다음 회계연도에도 증가",
+     "vs_prev": "유지"
+    },
+    {
+     "item": "부품 가격",
+     "value": "연말께 안정, 내년까지 높은 수준",
+     "vs_prev": null
+    },
+    {
+     "item": "FY2027 4분기 매출",
+     "value": "15억500만~15억1500만달러",
+     "vs_prev": null
+    },
+    {
+     "item": "FY2027 매출",
+     "value": "52억~52억1000만달러",
+     "vs_prev": "올림"
+    },
+    {
+     "item": "FY2027 영업이익",
+     "value": "10억8000만~10억9000만달러",
+     "vs_prev": "올림"
+    },
+    {
+     "item": "두 번째 대형 클라우드 고객 공급",
+     "value": "내년 중반께 시작 예상",
+     "vs_prev": null
+    }
+   ],
+   "said_vs_done": [],
+   "bneck": {
+    "price": "에버퓨어는 설계 개선과 데이터 절감 효과에 힘입어 4분기부터 대부분의 제품 가격을 평균적으로 내렸다."
+   },
+   "warnings": [
+    "재고가 매출보다 309%p 빨리 늘어남(전년 대비 재고 +360%, 매출 +51%)"
+   ],
+   "numbers": {
+    "revenue": 1459.8,
+    "rev_yoy": 51.4,
+    "rev_yoy_prev": 37.7,
+    "gm": 68.0,
+    "op_margin": 10.3,
+    "eps": 0.29,
+    "period_end": "2026-11-01"
+   },
+   "reaction": {},
+   "links": [],
+   "tenq": null,
+   "next_date": null,
+   "api": true,
+   "made_at": "2026-12-23T12:09:35+09:00",
+   "url": "https://seoks.app/radar/v3/c/PSTG.html"
   },
   {
    "t": "NVDA",
@@ -2968,7 +3078,7 @@
    "period": "FY2026 4분기",
    "chain": "consumer",
    "node": "leisure",
-   "rank": 65,
+   "rank": 64,
    "verdict": {
     "tag": null,
     "label": null,
@@ -3211,7 +3321,7 @@
    "period": "FY2026 4분기",
    "chain": "ai_infra",
    "node": "equip",
-   "rank": 57,
+   "rank": 58,
    "verdict": {
     "tag": null,
     "label": null,
@@ -3841,11 +3951,11 @@
    "period": "FY2027 2분기",
    "chain": "consumer",
    "node": "gadget",
-   "rank": 55,
+   "rank": 54,
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +8.6% · 전망을 올림 · 전망을 내림(FY2027 연간 관세 영향 1조 1,000억 엔)",
+    "line": "매출 +0.5% · 전망을 올림 · 전망을 내림(FY2027 연간 관세 영향 1조 1,000억 엔)",
     "why": [
      "전망 올림",
      "전망 내림 1"
@@ -3904,9 +4014,9 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 8.6,
-    "gm": 16.6,
-    "op_margin": 8.4
+    "rev_yoy": 0.5,
+    "gm": 16.92,
+    "op_margin": 7.45
    },
    "reaction": {
     "d1": -0.9,
@@ -3939,7 +4049,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "energy",
-   "rank": 96,
+   "rank": 97,
    "verdict": {
     "tag": null,
     "label": null,
@@ -4026,7 +4136,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +10% · 전망을 올림",
+    "line": "매출 +2.1% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -4075,7 +4185,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 10.3,
+    "rev_yoy": 2.15,
     "gm": 37.0,
     "op_margin": 18.1,
     "eps": 76.49
@@ -4203,142 +4313,6 @@
    "url": "https://seoks.app/radar/v3/c/CI.html"
   },
   {
-   "t": "ARM",
-   "ko": "Arm",
-   "call_date": "2026-11-04",
-   "fq": "FY2027Q2",
-   "period": "FY2027 2분기",
-   "chain": "ai_infra",
-   "node": "chip",
-   "rank": 69,
-   "verdict": {
-    "tag": null,
-    "label": null,
-    "line": "전망을 올림(ARM AGI CPU 매출(FY2027~2028 합계) 최대 20억 달러)",
-    "why": [
-     "전망 올림 1"
-    ]
-   },
-   "left": [
-    "CEO가 업계 전반의 공급이 빠듯할 것이라고 말해, AI 칩 마디의 공급 병목이 더 조여지고 있다.",
-    "ARM이 자체 AGI CPU를 FY2027 4분기에 처음 상업 출하할 예정이어서, 설계 라이선스 회사가 칩 물량 공급자로 실에 새로 들어온다.",
-    "메모리 가격 상승이 스마트폰 판매량을 계속 압박하고 있어, AI발 메모리 병목이 모바일 쪽 로열티 물량을 갉아먹는 위험 신호다."
-   ],
-   "changed": [
-    {
-     "kind": "up",
-     "text": "ARM AGI CPU 수요가 3월 ARM Everywhere 행사 때 언급한 수준보다 강해졌다."
-    }
-   ],
-   "guide": [
-    {
-     "item": "ARM AGI CPU 매출(FY2027~2028 합계)",
-     "value": "최대 20억 달러",
-     "vs_prev": "올림"
-    },
-    {
-     "item": "FY2027 3분기 매출",
-     "value": "15억 4천만 달러 ±5천만 달러",
-     "vs_prev": null
-    },
-    {
-     "item": "FY2027 3분기 비GAAP 주당순이익",
-     "value": "0.56달러 ±0.04달러",
-     "vs_prev": null
-    }
-   ],
-   "said_vs_done": [],
-   "bneck": {
-    "volume": "칩 출하량을 따라 움직이는 로열티 매출은 6억 7,000만 달러로 전년보다 8% 늘었다."
-   },
-   "warnings": [],
-   "numbers": {
-    "revenue": 1440.0,
-    "rev_yoy": 27.0,
-    "gm": 97.1,
-    "op_margin": 13.9,
-    "eps": 0.12
-   },
-   "reaction": {
-    "d1": -13.1,
-    "d1_excess": -8.7,
-    "d5": 6.0,
-    "base_date": "2026-11-04",
-    "d1_date": "2026-11-05",
-    "session": null
-   },
-   "links": [
-    {
-     "ticker": "GOOGL",
-     "rel": "customer",
-     "conf": "said",
-     "line": "Arm 콜(11/4): 자체 CPU 악시온에 Arm 설계 사용",
-     "at": "2026-11-04"
-    },
-    {
-     "ticker": "NVDA",
-     "rel": "customer",
-     "conf": "said",
-     "line": "Arm 콜(11/4): Arm 기반 베라 CPU·PC 칩",
-     "at": "2026-11-04"
-    },
-    {
-     "ticker": "MSFT",
-     "rel": "customer",
-     "conf": "said",
-     "line": "Arm 콜(11/4): 자체 CPU 코발트에 Arm 설계 사용",
-     "at": "2026-11-04"
-    },
-    {
-     "ticker": "AMZN",
-     "rel": "customer",
-     "conf": "said",
-     "line": "Arm 콜(11/4): 자체 CPU 그래비톤에 Arm 설계 사용",
-     "at": "2026-11-04"
-    },
-    {
-     "ticker": "META",
-     "rel": "customer",
-     "conf": "said",
-     "line": "Arm 콜(11/4): 주요 고객, 수요가 예상보다 많음",
-     "at": "2026-11-04"
-    },
-    {
-     "ticker": "MU",
-     "rel": "supplier",
-     "conf": "said",
-     "line": "Arm 콜(11/4): 메모리 조달",
-     "at": "2026-11-04"
-    },
-    {
-     "ticker": "AMD",
-     "rel": "rival",
-     "conf": "said",
-     "line": "Arm 콜(11/4): 데이터센터 CPU 경쟁",
-     "at": "2026-11-04"
-    },
-    {
-     "ticker": "SMCI",
-     "rel": "partner",
-     "conf": "said",
-     "line": "Arm 콜(11/4): 함께 일하는 협력사로 언급",
-     "at": "2026-11-04"
-    },
-    {
-     "ticker": "005930.KS",
-     "rel": "supplier",
-     "conf": "said",
-     "line": "Arm 콜(11/4): 메모리 조달",
-     "at": "2026-11-04"
-    }
-   ],
-   "tenq": null,
-   "next_date": null,
-   "api": true,
-   "made_at": "2026-12-09T10:33:13+09:00",
-   "url": "https://seoks.app/radar/v3/c/ARM.html"
-  },
-  {
    "t": "MCD",
    "ko": "맥도날드",
    "call_date": "2026-11-04",
@@ -4346,7 +4320,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "leisure",
-   "rank": 73,
+   "rank": 72,
    "verdict": {
     "tag": null,
     "label": null,
@@ -4423,6 +4397,142 @@
    "url": "https://seoks.app/radar/v3/c/MCD.html"
   },
   {
+   "t": "ARM",
+   "ko": "Arm",
+   "call_date": "2026-11-04",
+   "fq": "FY2027Q2",
+   "period": "FY2027 2분기",
+   "chain": "ai_infra",
+   "node": "chip",
+   "rank": 74,
+   "verdict": {
+    "tag": null,
+    "label": null,
+    "line": "전망을 올림(ARM AGI CPU 매출(FY2027~2028 합계) 최대 20억 달러)",
+    "why": [
+     "전망 올림 1"
+    ]
+   },
+   "left": [
+    "CEO가 업계 전반의 공급이 빠듯할 것이라고 말해, AI 칩 마디의 공급 병목이 더 조여지고 있다.",
+    "ARM이 자체 AGI CPU를 FY2027 4분기에 처음 상업 출하할 예정이어서, 설계 라이선스 회사가 칩 물량 공급자로 실에 새로 들어온다.",
+    "메모리 가격 상승이 스마트폰 판매량을 계속 압박하고 있어, AI발 메모리 병목이 모바일 쪽 로열티 물량을 갉아먹는 위험 신호다."
+   ],
+   "changed": [
+    {
+     "kind": "up",
+     "text": "ARM AGI CPU 수요가 3월 ARM Everywhere 행사 때 언급한 수준보다 강해졌다."
+    }
+   ],
+   "guide": [
+    {
+     "item": "ARM AGI CPU 매출(FY2027~2028 합계)",
+     "value": "최대 20억 달러",
+     "vs_prev": "올림"
+    },
+    {
+     "item": "FY2027 3분기 매출",
+     "value": "15억 4천만 달러 ±5천만 달러",
+     "vs_prev": null
+    },
+    {
+     "item": "FY2027 3분기 비GAAP 주당순이익",
+     "value": "0.56달러 ±0.04달러",
+     "vs_prev": null
+    }
+   ],
+   "said_vs_done": [],
+   "bneck": {
+    "volume": "칩 출하량을 따라 움직이는 로열티 매출은 6억 7,000만 달러로 전년보다 8% 늘었다."
+   },
+   "warnings": [],
+   "numbers": {
+    "revenue": 1440.0,
+    "rev_yoy": 27.0,
+    "gm": 97.1,
+    "op_margin": 13.9,
+    "eps": 0.12
+   },
+   "reaction": {
+    "d1": -13.1,
+    "d1_excess": -8.7,
+    "d5": 6.0,
+    "base_date": "2026-11-04",
+    "d1_date": "2026-11-05",
+    "session": null
+   },
+   "links": [
+    {
+     "ticker": "GOOGL",
+     "rel": "customer",
+     "conf": "said",
+     "line": "Arm 콜(11/4): 자체 CPU 악시온에 Arm 설계 사용",
+     "at": "2026-11-04"
+    },
+    {
+     "ticker": "MSFT",
+     "rel": "customer",
+     "conf": "said",
+     "line": "Arm 콜(11/4): 자체 CPU 코발트에 Arm 설계 사용",
+     "at": "2026-11-04"
+    },
+    {
+     "ticker": "NVDA",
+     "rel": "customer",
+     "conf": "said",
+     "line": "Arm 콜(11/4): Arm 기반 베라 CPU·PC 칩",
+     "at": "2026-11-04"
+    },
+    {
+     "ticker": "AMZN",
+     "rel": "customer",
+     "conf": "said",
+     "line": "Arm 콜(11/4): 자체 CPU 그래비톤에 Arm 설계 사용",
+     "at": "2026-11-04"
+    },
+    {
+     "ticker": "META",
+     "rel": "customer",
+     "conf": "said",
+     "line": "Arm 콜(11/4): 주요 고객, 수요가 예상보다 많음",
+     "at": "2026-11-04"
+    },
+    {
+     "ticker": "MU",
+     "rel": "supplier",
+     "conf": "said",
+     "line": "Arm 콜(11/4): 메모리 조달",
+     "at": "2026-11-04"
+    },
+    {
+     "ticker": "AMD",
+     "rel": "rival",
+     "conf": "said",
+     "line": "Arm 콜(11/4): 데이터센터 CPU 경쟁",
+     "at": "2026-11-04"
+    },
+    {
+     "ticker": "SMCI",
+     "rel": "partner",
+     "conf": "said",
+     "line": "Arm 콜(11/4): 함께 일하는 협력사로 언급",
+     "at": "2026-11-04"
+    },
+    {
+     "ticker": "005930.KS",
+     "rel": "supplier",
+     "conf": "said",
+     "line": "Arm 콜(11/4): 메모리 조달",
+     "at": "2026-11-04"
+    }
+   ],
+   "tenq": null,
+   "next_date": null,
+   "api": true,
+   "made_at": "2026-12-09T10:33:13+09:00",
+   "url": "https://seoks.app/radar/v3/c/ARM.html"
+  },
+  {
    "t": "QCOM",
    "ko": "퀄컴",
    "call_date": "2026-11-04",
@@ -4430,7 +4540,7 @@
    "period": "FY2026 4분기",
    "chain": "ai_use",
    "node": "device",
-   "rank": 86,
+   "rank": 88,
    "verdict": {
     "tag": null,
     "label": null,
@@ -4956,7 +5066,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "chip",
-   "rank": 19,
+   "rank": 21,
    "verdict": {
     "tag": null,
     "label": null,
@@ -5056,14 +5166,14 @@
      "at": "2026-11-03"
     },
     {
-     "ticker": "ANT",
+     "ticker": "META",
      "rel": "customer",
      "conf": "said",
      "line": "AMD 콜(11/3): MI455X 랙 가동",
      "at": "2026-11-03"
     },
     {
-     "ticker": "META",
+     "ticker": "ANT",
      "rel": "customer",
      "conf": "said",
      "line": "AMD 콜(11/3): MI455X 랙 가동",
@@ -5343,7 +5453,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 64,
+   "rank": 63,
    "verdict": {
     "tag": null,
     "label": null,
@@ -5468,7 +5578,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": null,
+   "rank": 100,
    "verdict": {
     "tag": null,
     "label": null,
@@ -5867,17 +5977,17 @@
      "at": "2026-11-03"
     },
     {
-     "ticker": "ANT",
-     "rel": "partner",
-     "conf": "said",
-     "line": "부킹 콜(11/3): AI 기술 협력 회사로 언급",
-     "at": "2026-11-03"
-    },
-    {
      "ticker": "META",
      "rel": "partner",
      "conf": "said",
      "line": "부킹 콜(11/3): 메타 뮤즈에 오픈테이블·아고다 입점",
+     "at": "2026-11-03"
+    },
+    {
+     "ticker": "ANT",
+     "rel": "partner",
+     "conf": "said",
+     "line": "부킹 콜(11/3): AI 기술 협력 회사로 언급",
      "at": "2026-11-03"
     },
     {
@@ -6400,7 +6510,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "energy",
-   "rank": 31,
+   "rank": 30,
    "verdict": {
     "tag": null,
     "label": null,
@@ -6503,7 +6613,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": 45,
+   "rank": 46,
    "verdict": {
     "tag": null,
     "label": null,
@@ -6555,8 +6665,8 @@
    "numbers": {
     "revenue": 16209.0,
     "rev_yoy": 6.7,
-    "gm": 81.8,
-    "op_margin": 27.1,
+    "gm": 74.11,
+    "op_margin": 23.31,
     "eps": 2.0
    },
    "reaction": {
@@ -6737,11 +6847,11 @@
      "at": "2026-11-23"
     },
     {
-     "ticker": "ARM",
+     "ticker": "VZ",
      "rel": "supplier",
      "conf": "said",
-     "line": "Arm 콜(11/4): 자체 CPU 그래비톤에 Arm 설계 사용",
-     "at": "2026-11-04"
+     "line": "버라이즌 콜(10/26): 20억 달러 넘는 광섬유망 계약",
+     "at": "2026-10-26"
     }
    ],
    "tenq": null,
@@ -7034,7 +7144,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "chip",
-   "rank": 39,
+   "rank": 40,
    "verdict": {
     "tag": null,
     "label": null,
@@ -7192,7 +7302,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "energy",
-   "rank": 47,
+   "rank": 44,
    "verdict": {
     "tag": null,
     "label": null,
@@ -7243,8 +7353,8 @@
    "numbers": {
     "revenue": 92848.0,
     "rev_yoy": 36.2,
-    "gm": 22.5,
-    "op_margin": 18.8,
+    "gm": 19.46,
+    "op_margin": 15.65,
     "eps": 4.26
    },
    "reaction": {
@@ -7270,7 +7380,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "machine",
-   "rank": 49,
+   "rank": 51,
    "verdict": {
     "tag": null,
     "label": null,
@@ -7361,7 +7471,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "materials",
-   "rank": 62,
+   "rank": 61,
    "verdict": {
     "tag": null,
     "label": null,
@@ -7451,7 +7561,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": 75,
+   "rank": 73,
    "verdict": {
     "tag": null,
     "label": null,
@@ -7541,7 +7651,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "energy",
-   "rank": 80,
+   "rank": 79,
    "verdict": {
     "tag": null,
     "label": null,
@@ -7604,7 +7714,7 @@
    "warnings": [],
    "numbers": {
     "revenue": 61859.0,
-    "rev_yoy": 41.1,
+    "rev_yoy": 41.09,
     "op_margin": 22.0,
     "eps": 3.66,
     "period_end": "2026-09-30"
@@ -7837,10 +7947,10 @@
      "at": "2026-10-28"
     },
     {
-     "ticker": "ANT",
+     "ticker": "META",
      "rel": "partner",
      "conf": "said",
-     "line": "구글 콜(10/28): 직접, 그리고 브로드컴을 통해 함께 일함",
+     "line": "구글 콜(10/28): 파이토치를 TPU에서 돌리게 함께 개발",
      "at": "2026-10-28"
     },
     {
@@ -7851,10 +7961,10 @@
      "at": "2026-10-28"
     },
     {
-     "ticker": "META",
+     "ticker": "ANT",
      "rel": "partner",
      "conf": "said",
-     "line": "구글 콜(10/28): 파이토치를 TPU에서 돌리게 함께 개발",
+     "line": "구글 콜(10/28): 직접, 그리고 브로드컴을 통해 함께 일함",
      "at": "2026-10-28"
     },
     {
@@ -7973,17 +8083,17 @@
      "at": "2026-12-01"
     },
     {
-     "ticker": "ANT",
-     "rel": "partner",
-     "conf": "said",
-     "line": "마이크로소프트 콜(10/28): 코딩 에이전트가 MS 표준 채택",
-     "at": "2026-10-28"
-    },
-    {
      "ticker": "META",
      "rel": "customer",
      "conf": "said",
      "line": "마이크로소프트 콜(10/28): MS 에이전트 표준을 회사 안에 도입",
+     "at": "2026-10-28"
+    },
+    {
+     "ticker": "ANT",
+     "rel": "partner",
+     "conf": "said",
+     "line": "마이크로소프트 콜(10/28): 코딩 에이전트가 MS 표준 채택",
      "at": "2026-10-28"
     },
     {
@@ -7994,17 +8104,17 @@
      "at": "2026-10-28"
     },
     {
-     "ticker": "QCOM",
-     "rel": "partner",
-     "conf": "said",
-     "line": "마이크로소프트 콜(10/28): 윈도 PC 새 기능을 퀄컴 칩에 맞춰 협력",
-     "at": "2026-10-28"
-    },
-    {
      "ticker": "BLK",
      "rel": "customer",
      "conf": "said",
      "line": "마이크로소프트 콜(10/28): 제품 묶음 구매",
+     "at": "2026-10-28"
+    },
+    {
+     "ticker": "QCOM",
+     "rel": "partner",
+     "conf": "said",
+     "line": "마이크로소프트 콜(10/28): 윈도 PC 새 기능을 퀄컴 칩에 맞춰 협력",
      "at": "2026-10-28"
     },
     {
@@ -8036,7 +8146,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "power",
-   "rank": 67,
+   "rank": 68,
    "verdict": {
     "tag": null,
     "label": null,
@@ -8120,6 +8230,87 @@
    "url": "https://seoks.app/radar/v3/c/GEV.html"
   },
   {
+   "t": "APH",
+   "ko": "암페놀",
+   "call_date": "2026-10-28",
+   "fq": "FY2026Q3",
+   "period": "FY2026 3분기",
+   "chain": "ai_infra",
+   "node": "network",
+   "rank": 75,
+   "verdict": {
+    "tag": null,
+    "label": null,
+    "line": "전망을 올림, 매출 성장 +55%→+65%로 빨라짐. 그러나 이익률 1.2%p 깎임",
+    "why": [
+     "전망 올림",
+     "성장 빨라짐(+55%→+65%)",
+     "이익률 내림(−1.2%p)"
+    ]
+   },
+   "left": [
+    "수주가 매출보다 약 1.19배 많이 쌓여 연결 부품 수요가 출하를 앞지르고 있다.",
+    "IT 데이터통신 매출의 약 4분의 3이 AI에서 나와 연결 마디의 수요가 AI 서버 증설에 직접 묶였다.",
+    "컴스코프가 공급처를 다변화해 유리까지 확보했다는 것은 광 연결의 유리 자재가 빠듯하다는 신호다."
+   ],
+   "changed": [
+    {
+     "kind": "up",
+     "text": "모바일 기기 시장의 4분기 전망을 3분기 대비 약 35% 증가로 새로 제시했다."
+    },
+    {
+     "kind": "risk",
+     "text": "통신망 시장은 광대역 부진 때문에 4분기에 매출이 더 줄 전망이다."
+    }
+   ],
+   "guide": [
+    {
+     "item": "FY2026 4분기 매출",
+     "value": "103억~105억 달러",
+     "vs_prev": null
+    },
+    {
+     "item": "FY2026 4분기 조정 주당순이익",
+     "value": "0.81~0.83달러",
+     "vs_prev": null
+    },
+    {
+     "item": "컴스코프 2026년 매출",
+     "value": "51억 달러",
+     "vs_prev": "올림"
+    }
+   ],
+   "said_vs_done": [],
+   "bneck": {
+    "volume": "IT 데이터통신 매출이 직전 분기보다 30% 늘어 예상했던 중반 10%대 증가를 크게 넘었다.",
+    "lta": "3분기 수주가 사상 최대인 121억 7천만 달러로 같은 분기 매출 102억 달러를 웃돌았다. 장기계약 비중은 밝히지 않았다."
+   },
+   "warnings": [],
+   "numbers": {
+    "revenue": 10229.7,
+    "rev_yoy": 65.1,
+    "rev_yoy_prev": 55.0,
+    "gm": 39.3,
+    "op_margin": 29.5,
+    "eps": 0.79,
+    "period_end": "2026-09-30"
+   },
+   "reaction": {
+    "d1": 1.4,
+    "d1_excess": 1.8,
+    "d5": -2.4,
+    "base_date": "2026-10-28",
+    "d1_date": "2026-10-29",
+    "session": null
+   },
+   "links": [],
+   "tenq": null,
+   "next_date": null,
+   "api": true,
+   "made_at": "2026-12-09T01:15:28+09:00",
+   "url": "https://seoks.app/radar/v3/c/APH.html"
+  },
+  {
    "t": "KLAC",
    "ko": "KLA",
    "call_date": "2026-10-28",
@@ -8127,7 +8318,7 @@
    "period": "FY2027 1분기",
    "chain": "ai_infra",
    "node": "equip",
-   "rank": 77,
+   "rank": 83,
    "verdict": {
     "tag": null,
     "label": null,
@@ -8205,87 +8396,6 @@
    "api": true,
    "made_at": "2026-12-09T09:59:33+09:00",
    "url": "https://seoks.app/radar/v3/c/KLAC.html"
-  },
-  {
-   "t": "APH",
-   "ko": "암페놀",
-   "call_date": "2026-10-28",
-   "fq": "FY2026Q3",
-   "period": "FY2026 3분기",
-   "chain": "ai_infra",
-   "node": "network",
-   "rank": 74,
-   "verdict": {
-    "tag": null,
-    "label": null,
-    "line": "전망을 올림, 매출 성장 +55%→+65%로 빨라짐. 그러나 이익률 1.2%p 깎임",
-    "why": [
-     "전망 올림",
-     "성장 빨라짐(+55%→+65%)",
-     "이익률 내림(−1.2%p)"
-    ]
-   },
-   "left": [
-    "수주가 매출보다 약 1.19배 많이 쌓여 연결 부품 수요가 출하를 앞지르고 있다.",
-    "IT 데이터통신 매출의 약 4분의 3이 AI에서 나와 연결 마디의 수요가 AI 서버 증설에 직접 묶였다.",
-    "컴스코프가 공급처를 다변화해 유리까지 확보했다는 것은 광 연결의 유리 자재가 빠듯하다는 신호다."
-   ],
-   "changed": [
-    {
-     "kind": "up",
-     "text": "모바일 기기 시장의 4분기 전망을 3분기 대비 약 35% 증가로 새로 제시했다."
-    },
-    {
-     "kind": "risk",
-     "text": "통신망 시장은 광대역 부진 때문에 4분기에 매출이 더 줄 전망이다."
-    }
-   ],
-   "guide": [
-    {
-     "item": "FY2026 4분기 매출",
-     "value": "103억~105억 달러",
-     "vs_prev": null
-    },
-    {
-     "item": "FY2026 4분기 조정 주당순이익",
-     "value": "0.81~0.83달러",
-     "vs_prev": null
-    },
-    {
-     "item": "컴스코프 2026년 매출",
-     "value": "51억 달러",
-     "vs_prev": "올림"
-    }
-   ],
-   "said_vs_done": [],
-   "bneck": {
-    "volume": "IT 데이터통신 매출이 직전 분기보다 30% 늘어 예상했던 중반 10%대 증가를 크게 넘었다.",
-    "lta": "3분기 수주가 사상 최대인 121억 7천만 달러로 같은 분기 매출 102억 달러를 웃돌았다. 장기계약 비중은 밝히지 않았다."
-   },
-   "warnings": [],
-   "numbers": {
-    "revenue": 10229.7,
-    "rev_yoy": 65.1,
-    "rev_yoy_prev": 55.0,
-    "gm": 39.3,
-    "op_margin": 29.5,
-    "eps": 0.79,
-    "period_end": "2026-09-30"
-   },
-   "reaction": {
-    "d1": 1.4,
-    "d1_excess": 1.8,
-    "d5": -2.4,
-    "base_date": "2026-10-28",
-    "d1_date": "2026-10-29",
-    "session": null
-   },
-   "links": [],
-   "tenq": null,
-   "next_date": null,
-   "api": true,
-   "made_at": "2026-12-09T01:15:28+09:00",
-   "url": "https://seoks.app/radar/v3/c/APH.html"
   },
   {
    "t": "TMUS",
@@ -8399,7 +8509,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 94,
+   "rank": 95,
    "verdict": {
     "tag": null,
     "label": null,
@@ -8449,7 +8559,8 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 12
+    "rev_yoy": 12,
+    "op_margin": 15.13
    },
    "reaction": {
     "d1": 0.5,
@@ -8599,14 +8710,14 @@
      "at": "2026-10-28"
     },
     {
-     "ticker": "NVDA",
+     "ticker": "MSFT",
      "rel": "partner",
      "conf": "said",
      "line": "서비스나우 콜(10/28): AI 에이전트 통제 연동",
      "at": "2026-10-28"
     },
     {
-     "ticker": "MSFT",
+     "ticker": "NVDA",
      "rel": "partner",
      "conf": "said",
      "line": "서비스나우 콜(10/28): AI 에이전트 통제 연동",
@@ -8916,8 +9027,8 @@
    "warnings": [],
    "numbers": {
     "rev_yoy": 327.9,
-    "gm": 85.7,
-    "op_margin": 79.7
+    "gm": 81.38,
+    "op_margin": 74.52
    },
    "reaction": {
     "d1": 13.3,
@@ -8942,7 +9053,7 @@
    "period": "FY2026 4분기",
    "chain": "consumer",
    "node": "pay",
-   "rank": 21,
+   "rank": 20,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9155,7 +9266,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": 46,
+   "rank": 45,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9232,7 +9343,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 52,
+   "rank": 50,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9403,7 +9514,7 @@
    "period": "FY2026 3분기",
    "chain": null,
    "node": null,
-   "rank": 71,
+   "rank": 70,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9523,7 +9634,7 @@
    "period": "FY2026 3분기",
    "chain": null,
    "node": null,
-   "rank": 78,
+   "rank": 77,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9703,7 +9814,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "pay",
-   "rank": 72,
+   "rank": 71,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9904,7 +10015,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "freight",
-   "rank": 90,
+   "rank": 91,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10071,17 +10182,17 @@
      "at": "2026-10-22"
     },
     {
-     "ticker": "ANT",
-     "rel": "partner",
-     "conf": "said",
-     "line": "블랙스톤 콜(10/22): 기업용 AI 합작사 오드",
-     "at": "2026-10-22"
-    },
-    {
      "ticker": "AVGO",
      "rel": "customer",
      "conf": "said",
      "line": "블랙스톤 콜(10/22): 사모대출 거래",
+     "at": "2026-10-22"
+    },
+    {
+     "ticker": "ANT",
+     "rel": "partner",
+     "conf": "said",
+     "line": "블랙스톤 콜(10/22): 기업용 AI 합작사 오드",
      "at": "2026-10-22"
     },
     {
@@ -10199,7 +10310,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "cloud",
-   "rank": 11,
+   "rank": 8,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10294,18 +10405,18 @@
      "at": "2026-10-28"
     },
     {
-     "ticker": "NVDA",
-     "rel": "supplier",
-     "conf": "said",
-     "line": "엔비디아 콜(11/17): 베라 루빈 도입 확대 계획",
-     "at": "2026-11-17"
-    },
-    {
      "ticker": "MSFT",
      "rel": "supplier",
      "conf": "said",
      "line": "마이크로소프트 콜(10/28): MS 에이전트 표준을 회사 안에 도입",
      "at": "2026-10-28"
+    },
+    {
+     "ticker": "NVDA",
+     "rel": "supplier",
+     "conf": "said",
+     "line": "엔비디아 콜(11/17): 베라 루빈 도입 확대 계획",
+     "at": "2026-11-17"
     },
     {
      "ticker": "AMD",
@@ -10329,11 +10440,11 @@
      "at": "2026-11-04"
     },
     {
-     "ticker": "QCOM",
-     "rel": "supplier",
+     "ticker": "BLK",
+     "rel": "partner",
      "conf": "said",
-     "line": "퀄컴 콜(11/4): 드래곤플라이 C1000 CPU 공급 예정",
-     "at": "2026-11-04"
+     "line": "블랙록 콜(10/14): 텍사스 140억 달러 데이터센터 자금 조달 협력",
+     "at": "2026-10-14"
     }
    ],
    "tenq": null,
@@ -10538,7 +10649,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "parts",
-   "rank": 44,
+   "rank": 47,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10726,7 +10837,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_use",
    "node": "apps",
-   "rank": 50,
+   "rank": 49,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10844,6 +10955,103 @@
    "url": "https://seoks.app/radar/v3/c/IBM.html"
   },
   {
+   "t": "SAP",
+   "ko": "SAP",
+   "call_date": "2026-10-21",
+   "fq": "FY2026Q3",
+   "period": "FY2026 3분기",
+   "chain": "ai_use",
+   "node": "apps",
+   "rank": 62,
+   "verdict": {
+    "tag": null,
+    "label": null,
+    "line": "매출 +11% · 전망을 올림",
+    "why": [
+     "전망 올림"
+    ]
+   },
+   "left": [
+    "상위 50대 대형 계약 10건 중 9건에 AI가 들어갔다. AI는 이제 기업 업무 앱 구매의 기본 구성 요소가 되었고, 그만큼 아래 단 연산 수요로 이어지는 통로가 생겼다.",
+    "백로그가 26% 늘어 클라우드 매출 증가율 25%를 앞질렀다. 앞으로 소화해야 할 클라우드 물량이 계속 쌓이고 있다는 뜻이다.",
+    "하드웨어 가격 상승이 클라우드 마진을 누르고 있다. 위쪽 단의 칩·서버 병목 비용이 업무 앱 회사까지 내려오고 있다는 신호다."
+   ],
+   "changed": [
+    {
+     "kind": "down",
+     "text": "AI 채택 지원으로 서비스 전략을 전환하면서 서비스 매출이 하락세를 보였고 내년에도 하방 압력이 이어질 전망이다."
+    },
+    {
+     "kind": "up",
+     "text": "장기간 정체와 소폭 역성장을 겪던 트랜잭션 사업이 플러스 성장 영역으로 복귀해 역풍이 줄어들었다."
+    },
+    {
+     "kind": "risk",
+     "text": "유가 급등과 금리 상승 등 거시 불확실성이 연간 수주의 절반이 집중된 4분기 수주에 부담을 줄 위험이 있다."
+    }
+   ],
+   "guide": [
+    {
+     "item": "FY2026 4분기 클라우드 매출 성장률",
+     "value": "약 23%",
+     "vs_prev": "올림"
+    },
+    {
+     "item": "매출 대비 총 영업비용 증가율",
+     "value": "매출 성장률의 80~90%",
+     "vs_prev": "유지"
+    }
+   ],
+   "said_vs_done": [],
+   "bneck": {
+    "volume": "3분기 클라우드 매출은 67억 유로로, 고정환율 기준 전년보다 25% 늘었다.",
+    "lta": "현재 클라우드 백로그는 241억 유로로 전년보다 26% 늘어, 이미 계약된 미래 매출이 매출 증가율보다 빠르게 쌓이고 있다."
+   },
+   "warnings": [],
+   "numbers": {
+    "rev_yoy": 11.4,
+    "gm": 75.69,
+    "op_margin": 28.8,
+    "eps": 1.94
+   },
+   "reaction": {
+    "d1": 3.4,
+    "d1_excess": 4.6,
+    "d5": 1.8,
+    "base_date": "2026-10-21",
+    "d1_date": "2026-10-22",
+    "session": null
+   },
+   "links": [
+    {
+     "ticker": "AZN",
+     "rel": "customer",
+     "conf": "said",
+     "line": "SAP 콜(10/21): 생명과학 AI 공동 개발",
+     "at": "2026-10-21"
+    },
+    {
+     "ticker": "CRM",
+     "rel": "rival",
+     "conf": "said",
+     "line": "세일즈포스 콜(12/2): 고객 이전 도구 대상",
+     "at": "2026-12-02"
+    },
+    {
+     "ticker": "NTAP",
+     "rel": "partner",
+     "conf": "said",
+     "line": "넷앱 콜(12/1): SAP 클라우드 연동 협의",
+     "at": "2026-12-01"
+    }
+   ],
+   "tenq": null,
+   "next_date": null,
+   "api": true,
+   "made_at": "2026-12-11T11:58:59+09:00",
+   "url": "https://seoks.app/radar/v3/c/SAP.html"
+  },
+  {
    "t": "LRCX",
    "ko": "램리서치",
    "call_date": "2026-10-21",
@@ -10851,7 +11059,7 @@
    "period": "FY2027 1분기",
    "chain": "ai_infra",
    "node": "equip",
-   "rank": 59,
+   "rank": 65,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10929,103 +11137,6 @@
    "url": "https://seoks.app/radar/v3/c/LRCX.html"
   },
   {
-   "t": "SAP",
-   "ko": "SAP",
-   "call_date": "2026-10-21",
-   "fq": "FY2026Q3",
-   "period": "FY2026 3분기",
-   "chain": "ai_use",
-   "node": "apps",
-   "rank": 63,
-   "verdict": {
-    "tag": null,
-    "label": null,
-    "line": "매출 +13% · 전망을 올림",
-    "why": [
-     "전망 올림"
-    ]
-   },
-   "left": [
-    "상위 50대 대형 계약 10건 중 9건에 AI가 들어갔다. AI는 이제 기업 업무 앱 구매의 기본 구성 요소가 되었고, 그만큼 아래 단 연산 수요로 이어지는 통로가 생겼다.",
-    "백로그가 26% 늘어 클라우드 매출 증가율 25%를 앞질렀다. 앞으로 소화해야 할 클라우드 물량이 계속 쌓이고 있다는 뜻이다.",
-    "하드웨어 가격 상승이 클라우드 마진을 누르고 있다. 위쪽 단의 칩·서버 병목 비용이 업무 앱 회사까지 내려오고 있다는 신호다."
-   ],
-   "changed": [
-    {
-     "kind": "down",
-     "text": "AI 채택 지원으로 서비스 전략을 전환하면서 서비스 매출이 하락세를 보였고 내년에도 하방 압력이 이어질 전망이다."
-    },
-    {
-     "kind": "up",
-     "text": "장기간 정체와 소폭 역성장을 겪던 트랜잭션 사업이 플러스 성장 영역으로 복귀해 역풍이 줄어들었다."
-    },
-    {
-     "kind": "risk",
-     "text": "유가 급등과 금리 상승 등 거시 불확실성이 연간 수주의 절반이 집중된 4분기 수주에 부담을 줄 위험이 있다."
-    }
-   ],
-   "guide": [
-    {
-     "item": "FY2026 4분기 클라우드 매출 성장률",
-     "value": "약 23%",
-     "vs_prev": "올림"
-    },
-    {
-     "item": "매출 대비 총 영업비용 증가율",
-     "value": "매출 성장률의 80~90%",
-     "vs_prev": "유지"
-    }
-   ],
-   "said_vs_done": [],
-   "bneck": {
-    "volume": "3분기 클라우드 매출은 67억 유로로, 고정환율 기준 전년보다 25% 늘었다.",
-    "lta": "현재 클라우드 백로그는 241억 유로로 전년보다 26% 늘어, 이미 계약된 미래 매출이 매출 증가율보다 빠르게 쌓이고 있다."
-   },
-   "warnings": [],
-   "numbers": {
-    "rev_yoy": 13.2,
-    "gm": 73.1,
-    "op_margin": 28.5,
-    "eps": 1.94
-   },
-   "reaction": {
-    "d1": 3.4,
-    "d1_excess": 4.6,
-    "d5": 1.8,
-    "base_date": "2026-10-21",
-    "d1_date": "2026-10-22",
-    "session": null
-   },
-   "links": [
-    {
-     "ticker": "AZN",
-     "rel": "customer",
-     "conf": "said",
-     "line": "SAP 콜(10/21): 생명과학 AI 공동 개발",
-     "at": "2026-10-21"
-    },
-    {
-     "ticker": "CRM",
-     "rel": "rival",
-     "conf": "said",
-     "line": "세일즈포스 콜(12/2): 고객 이전 도구 대상",
-     "at": "2026-12-02"
-    },
-    {
-     "ticker": "NTAP",
-     "rel": "partner",
-     "conf": "said",
-     "line": "넷앱 콜(12/1): SAP 클라우드 연동 협의",
-     "at": "2026-12-01"
-    }
-   ],
-   "tenq": null,
-   "next_date": null,
-   "api": true,
-   "made_at": "2026-12-11T11:58:59+09:00",
-   "url": "https://seoks.app/radar/v3/c/SAP.html"
-  },
-  {
    "t": "ABT",
    "ko": "애보트",
    "call_date": "2026-10-21",
@@ -11033,7 +11144,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "device",
-   "rank": 82,
+   "rank": 80,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11117,7 +11228,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "power",
-   "rank": 88,
+   "rank": 87,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11167,8 +11278,8 @@
    "numbers": {
     "revenue": 8090.0,
     "rev_yoy": 1.6,
-    "gm": 61.3,
-    "op_margin": 32.1,
+    "gm": 38.83,
+    "op_margin": 29.94,
     "eps": 2.28
    },
    "reaction": {
@@ -11194,7 +11305,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "tools",
-   "rank": 91,
+   "rank": 92,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11293,7 +11404,7 @@
    "period": "FY2026 3분기",
    "chain": null,
    "node": null,
-   "rank": 95,
+   "rank": 96,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11834,7 +11945,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "leisure",
-   "rank": 54,
+   "rank": 55,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12017,7 +12128,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "device",
-   "rank": 100,
+   "rank": null,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12110,7 +12221,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "foundry",
-   "rank": 10,
+   "rank": 11,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12237,7 +12348,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 93,
+   "rank": 94,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12337,7 +12448,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +55% · 말투는 전망 올림 쪽(숫자 대조 없음)",
+    "line": "매출 +53% · 말투는 전망 올림 쪽(숫자 대조 없음)",
     "why": [
      "전망 올림"
     ]
@@ -12395,7 +12506,7 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 55.2,
+    "rev_yoy": 52.76,
     "gm": 57.5,
     "op_margin": 44.4,
     "eps": 12.93
@@ -12533,7 +12644,7 @@
    },
    "links": [],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-15",
    "api": true,
    "made_at": "2026-12-12T21:43:15+09:00",
    "url": "https://seoks.app/radar/v3/c/BAC.html"
@@ -12546,7 +12657,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 53,
+   "rank": 52,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12622,7 +12733,7 @@
     }
    ],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-14",
    "api": true,
    "made_at": "2026-12-11T11:54:28+09:00",
    "url": "https://seoks.app/radar/v3/c/MS.html"
@@ -12635,7 +12746,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 61,
+   "rank": 59,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12727,7 +12838,7 @@
     }
    ],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-14",
    "api": true,
    "made_at": "2026-12-12T23:57:33+09:00",
    "url": "https://seoks.app/radar/v3/c/WFC.html"
@@ -12740,7 +12851,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 83,
+   "rank": 82,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12927,7 +13038,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 20,
+   "rank": 19,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13012,7 +13123,7 @@
     }
    ],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-14",
    "api": true,
    "made_at": "2026-12-19T22:48:36+09:00",
    "url": "https://seoks.app/radar/v3/c/JPM.html"
@@ -13103,7 +13214,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "payer",
-   "rank": 40,
+   "rank": 39,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13352,7 +13463,7 @@
    },
    "links": [],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-14",
    "api": true,
    "made_at": "2026-12-11T02:51:19+09:00",
    "url": "https://seoks.app/radar/v3/c/C.html"
@@ -13365,7 +13476,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "brand",
-   "rank": 79,
+   "rank": 78,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13446,7 +13557,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "구리 부문이 사상 처음으로 연간 EBITDA의 절반 이상을 차지했다.",
+    "line": "매출 +19% · 구리 부문이 사상 처음으로 연간 EBITDA의 절반 이상을 차지했다.",
     "why": []
    },
    "left": [
@@ -13497,7 +13608,11 @@
     "price": "구리 가격이 35% 올라 판매 가격이 크게 상승했다."
    },
    "warnings": [],
-   "numbers": {},
+   "numbers": {
+    "rev_yoy": 18.65,
+    "gm": 39.13,
+    "op_margin": 39.13
+   },
    "reaction": {
     "d1": 0.8,
     "d1_excess": 1.5,
@@ -13623,11 +13738,11 @@
    "period": "FY2026 4분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 68,
+   "rank": 67,
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "전망을 올림",
+    "line": "매출 +2.9% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -13683,7 +13798,10 @@
     "price": "2026회계연도에 엔화 금리 상승으로 세후 1,700억 엔의 이익 증가를 전망해, 돈의 가격인 금리가 오르는 방향이다."
    },
    "warnings": [],
-   "numbers": {},
+   "numbers": {
+    "rev_yoy": 2.86,
+    "op_margin": 21.36
+   },
    "reaction": {
     "d1": 0.8,
     "d1_excess": -0.3,
