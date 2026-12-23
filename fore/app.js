@@ -99,7 +99,7 @@ function detail(x) {
   <div class="big"><b>${pct(i.p)}</b><span>${base}<br>중요도 ${Math.round(i.score)}점 = ${i.parts.map((x, k) => `${['영향', '확률', i.base == null ? '견줄 평소가 없어' : '평소와 다른 정도'][k]} ${Math.round(x[1])}/${x[2]}`).join(' + ')}</span></div>
   ${i.done ? `<p class="done">${i.done.hit ? '일어남' : '일어나지 않음'} · ${md(i.done.at)}</p>` : ''}
   ${seats(i)}
-  <dl><div class="do"><dt>준비할 것</dt><dd>${esc(i.prepare)}</dd></div><div><dt>이렇게 보는 까닭</dt><dd>${esc(i.why)}</dd></div><div><dt>예보를 바꿀 신호</dt><dd>${esc(i.flip)}</dd></div>
+  <dl><div class="do"><dt>준비할 것</dt><dd>${esc(i.prepare)}</dd></div><div><dt>이렇게 보는 이유</dt><dd>${esc(i.why)}</dd></div><div><dt>예보를 바꿀 신호</dt><dd>${esc(i.flip)}</dd></div>
   <div><dt>채점</dt><dd>${md(i.due)}. ${esc(way)}${st?.gap != null ? `. 지금 ${num(st.now)}, ${Math.abs(st.gap)}${r.s === '^TNX' ? '%p' : '%'} 남음` : ''}</dd></div></dl></aside>`;
 }
 /* 누가 몇 %라고 했나. 기자 여덟은 한 줄에 점으로, 나머지는 한 줄에 하나씩 */
