@@ -1,42 +1,31 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><title>땅속 45억 년</title>
-<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#140b14;font-family:Pretendard,sans-serif;position:relative}
-canvas{position:absolute;left:0;top:0;width:1366px;height:1024px}p{position:absolute;white-space:nowrap;letter-spacing:-.03em;color:#fff}
-#t{left:56px;top:36px;font-size:52px;font-weight:800;line-height:1.16;letter-spacing:-.045em}
-#n{left:683px;top:512px;transform:translate(-50%,-50%);text-align:center;font-size:58px;font-weight:800;color:#3a1410;letter-spacing:-.05em;line-height:1.1}#n span{display:block;font-size:21px;font-weight:600;letter-spacing:-.03em;margin-top:8px}
-.l{font-size:21px;font-weight:700;line-height:1.36}.l b{display:block;font-size:30px;font-weight:800}</style>
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>한 칸이 1억 년</title>
+<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#dfe4e1;font-family:Pretendard,"Noto Sans KR",sans-serif;position:relative;cursor:pointer}
+canvas{position:absolute;left:0;top:0;width:1366px;height:1024px}p{position:absolute;white-space:nowrap;letter-spacing:-.03em;color:#1d211f}</style>
 <canvas id="c" width="2732" height="2048"></canvas>
-<p id="t">지구가 태어난 날에서 오늘을 올려다본다</p>
-<p id="n">오늘<span>사람이 산 건<br>끝 칸의 300분의 1</span></p>
-<p class="l" style="left:1106px;top:466px">미생물의 화석<b>35억 년 전</b></p>
-<p class="l" style="left:56px;top:792px;color:#ffc44d">노란 테 하나가<br>공룡이 산 때다</p>
-<p style="left:56px;top:926px;font-size:18px;font-weight:500">살 하나가 1억 년, 바닥까지 45억 4천만 년</p>
-<p style="left:56px;top:968px;font-size:15px">자료 미국지질조사국, 스미스소니언 자연사박물관</p>
+<p style="left:52px;top:56px;font-size:60px;font-weight:800;line-height:1.14;letter-spacing:-.05em">공룡은 앞의<br>세 칸 안,<br>지구의 시작은<br>마흔여섯째 칸</p>
+<p style="left:54px;top:360px;font-size:24px;font-weight:600;line-height:1.5">나무 한 칸이 1억 년이다.<br>안으로 갈수록 옛날이다.</p>
+<p style="left:54px;top:962px;font-size:16px;font-weight:500">자료 미국지질조사국, 스미스소니언 자연사박물관</p>
 <script>
-// 우물: 깊이가 고른 살을 바닥에서 올려다본다. 화면에서의 반 변 = 790/(1+깊이*(Z-1))
-const x=document.getElementById('c').getContext('2d');x.scale(2,2);const W=1366,H=1024,CX=683,CY=512,S=138,Z=790/S,AGE=45.4,R=9;
-const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),rgb=c=>`rgb(${c})`;
-const K=[[38,16,30],[92,32,38],[176,66,34],[255,214,150]];const hue=t=>{t=Math.min(1,Math.max(0,t));const u=Math.pow(t,1.5)*3,i=Math.min(2,u|0);return mix(K[i],K[i+1],u-i)};
-const at=age=>790/(1+(1-age/AGE)*(Z-1)); // 몇 억 년 전이 화면 어디인가
-const F=[.7,.92,1.14,.82];
-function quad(f,a,b){const P=[[-1,-1],[1,-1],[1,1],[-1,1]],p=P[f],q=P[(f+1)%4];return[[CX+p[0]*a,CY+p[1]*a],[CX+q[0]*a,CY+q[1]*a],[CX+q[0]*b,CY+q[1]*b],[CX+p[0]*b,CY+p[1]*b]]}
-function poly(p,c){x.fillStyle=c;x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.fill()}
-function ring(a,b,c){for(let f=0;f<4;f++)poly(quad(f,at(a),at(b)),rgb(c.map(v=>Math.min(255,v*(.86+F[f]*.14)))))}
-function draw(k=1){x.fillStyle='#140b14';x.fillRect(0,0,W,H);
- for(let f=0;f<4;f++){for(let n=46;n>0;n--){const t=(1-n/AGE)*k,g=hue(t+.02).map(v=>Math.min(255,v*F[f]));poly(quad(f,at(n),at(n-1)),rgb(g.map(v=>v*.36)));poly(quad(f,at(n-.0),at(n-.56)),rgb(g))}
-  for(let r=0;r<=R;r++){const u=r/R*2-1,w=.011,e=(h,d)=>{const v=(u+d)*h;return f==0?[CX+v,CY-h]:f==1?[CX+h,CY+v]:f==2?[CX+v,CY+h]:[CX-h,CY+v]};
-   const s0=f==1||f==2?1:-1,G=f%2?x.createLinearGradient(CX+s0*790,0,CX+s0*S,0):x.createLinearGradient(0,CY+s0*790,0,CY+s0*S);
-   for(let s=0;s<=10;s++){const h=790+(S-790)*s/10,t=(790/h-1)/(Z-1);G.addColorStop(s/10,rgb(mix(hue(t*k+.12),K[3],.1).map(v=>Math.min(255,v*F[f]))))}
-   poly([e(790,-w),e(790,w),e(S,w),e(S,-w)],G)}}
- // 글 자리는 벽을 가라앉힌다
- for(const[a,b,r,q]of[[110,826,190,96],[190,950,330,74],[1190,502,190,120]]){x.save();x.translate(a,b);x.scale(1,q/r);const d=x.createRadialGradient(0,0,0,0,0,r);d.addColorStop(0,'rgba(20,11,20,.92)');d.addColorStop(.62,'rgba(20,11,20,.84)');d.addColorStop(1,'rgba(20,11,20,0)');x.fillStyle=d;x.fillRect(-r,-r,2*r,2*r);x.restore()}
- {const d=x.createLinearGradient(0,0,0,150);d.addColorStop(0,'rgba(20,11,20,.94)');d.addColorStop(.62,'rgba(20,11,20,.86)');d.addColorStop(.84,'rgba(20,11,20,0)');x.fillStyle=d;x.fillRect(0,0,W,150)}
- // 표시한 때 둘
- ring(35.25,34.75,[255,255,255]);
- x.fillStyle='#fff4dc';x.fillRect(CX-S,CY-S,2*S,2*S);
- x.save();x.shadowColor='rgba(255,226,170,.8)';x.shadowBlur=60;x.fillRect(CX-S,CY-S,2*S,2*S);x.restore();
- ring(4,2.3,[60,20,16]);ring(2.3,.65,[255,196,77]);ring(.65,0,[60,20,16]);
- // 이음줄: 흰 테에서 글로
- x.fillStyle='#fff';x.fillRect(CX+at(35),501,1098-CX-at(35),2.5);x.fillStyle='#ffc44d';x.beginPath();x.moveTo(232,824);x.lineTo(CX-at(1.5),CY+at(1.5));x.lineWidth=2.5;x.strokeStyle='#ffc44d';x.stroke()}
-draw();
-let q=0;addEventListener('pointerdown',()=>{cancelAnimationFrame(q);const t0=performance.now();(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/1400));draw(.15+.85*(1-Math.pow(1-p,3)));if(p<1)q=requestAnimationFrame(f)})(t0)});
+// 네모난 우물을 오늘에서 들여다본다. 깊이가 고른 칸: 반 변 = 480/(1+나이/45.4*(Z-1))
+const x=document.getElementById('c').getContext('2d');x.scale(2,2);const CX=868,CY=512,A=480,E=84,Z=A/E,AGE=45.4,at=n=>A/(1+n/AGE*(Z-1));
+const F=[.72,.9,1.06,.84]; // 위 오른쪽 아래 왼쪽 벽의 밝기
+const poly=(p,c)=>{x.fillStyle=c;x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.fill()};
+const side=(f,a,b)=>{const P=[[-1,-1],[1,-1],[1,1],[-1,1]],p=P[f],q=P[(f+1)%4];return[[CX+p[0]*a,CY+p[1]*a],[CX+q[0]*a,CY+q[1]*a],[CX+q[0]*b,CY+q[1]*b],[CX+p[0]*b,CY+p[1]*b]]};
+const band=(n,m,c)=>{for(let f=0;f<4;f++)poly(side(f,at(n)+.4,at(m)),`rgb(${c.map(v=>Math.min(255,v*F[f])|0)})`)};
+const T=(s,X,Y,z,w,c,al='center')=>{x.fillStyle=c;x.font=`${w} ${z}px Pretendard,"Noto Sans KR",sans-serif`;x.textAlign=al;x.fillText(s,X,Y)};
+function draw(k=1){x.fillStyle='#dfe4e1';x.fillRect(0,0,1366,1024);
+ for(let n=0;n<46;n++){const t=n/45.4,on=t<=k,m=Math.min(AGE,n+1),c=[176-46*t,124-52*t,78-38*t].map(v=>on?v:v*.45);band(n,m,c); // 삼나무 한 칸
+  const g=Math.min(.2,.2);band(m-g*(1-t*.35),m,c.map(v=>v*(.5+.24*t)))} // 칸 사이 틈: 멀수록 옅어 눈이 떨리지 않는다
+ if(k>.02)band(.65,2.3,[255,205,56]);
+ if(k>.75)band(34.7,35.3,[255,255,255]);
+ x.fillStyle=k>=1?'#ff6a2b':'#5a2a1a';x.fillRect(CX-E,CY-E,2*E,2*E);
+ // 벽을 뚫은 모서리
+ x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(CX-A,CY-A,2*A,2*A);
+ T('공룡이 산 때',CX,CY-at(1.5)+1,28,800,'#241a02');T('2억 3천만 년 전부터 6천5백만 년 전까지',CX,CY+at(1.5)+9,22,700,'#241a02');
+ T('오늘',CX-A+16,CY-A+30,22,800,'#fff','left');
+ T('지구가',CX,CY-22,27,800,'#1f0a02');T('태어남',CX,CY+10,27,800,'#1f0a02');T('45억 4천만 년',CX,CY+42,20,700,'#1f0a02');
+ // 미생물: 흰 테에서 왼쪽 벽 밖으로
+ const y=CY+at(35)*.72,X=CX-at(35);x.fillStyle='#fff';x.fillRect(CX-A,y-1.5,X-CX+A,3);x.fillStyle='#1d211f';x.fillRect(300,y-1.5,CX-A-300,3);
+ T('첫 미생물 화석',54,y-4,25,800,'#1d211f','left');T('35억 년 전, 흰 테',54,y+27,21,600,'#1d211f','left')}
+draw();let q=0;onclick=()=>{cancelAnimationFrame(q);const t0=performance.now();(function f(t){const p=Math.max(0,Math.min(1,(t-t0)/2400));draw(p);if(p<1)q=requestAnimationFrame(f)})(t0)};
 </script></html>

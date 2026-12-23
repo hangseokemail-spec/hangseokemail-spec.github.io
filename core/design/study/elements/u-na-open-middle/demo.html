@@ -1,32 +1,39 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><title>여는 날까지</title>
-<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;font-family:Pretendard,sans-serif}svg{display:block}text{letter-spacing:-.03em}</style>
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>책방 여는 날까지</title>
+<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;font-family:Pretendard,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}svg{display:block}text{letter-spacing:-.03em}</style>
 <svg id="s" width="1366" height="1024" viewBox="0 0 1366 1024"></svg>
 <script>
-const o=[],CX=683,HZ=604,IN=[430,322,245,187,145],BK=[414,311,237,181,141],k=i=>i/430,tp=i=>HZ-566*k(i),bot=i=>HZ+312*k(i);
-const pl=(p,f,a='')=>o.push(`<path d="M${p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="${f}" ${a}/>`);
-const tx=(x,y,s,w,t,f='#fff',a='start')=>o.push(`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" fill="${f}" text-anchor="${a}">${t}</text>`);
-o.push(`<defs><linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#1f6594"/><stop offset=".2" stop-color="#2a71a0"/><stop offset=".6" stop-color="#9ccbd6"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient><linearGradient id="fl" x2="0" y2="1"><stop offset="0" stop-color="#e9c39a"/><stop offset=".35" stop-color="#c3b2a2"/><stop offset="1" stop-color="#8f8f90"/></linearGradient><linearGradient id="wa" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset=".3" stop-color="#ffd48c"/><stop offset="1" stop-color="#5fb0cd"/></linearGradient><radialGradient id="su"><stop offset="0" stop-color="#fff8e2"/><stop offset=".25" stop-color="#ffe9b4" stop-opacity=".85"/><stop offset="1" stop-color="#ffd48c" stop-opacity="0"/></radialGradient></defs>`);
-o.push(`<rect width="1366" height="${HZ}" fill="url(#sky)"/><circle cx="${CX}" cy="${HZ-6}" r="230" fill="url(#su)"/><rect y="${HZ-13}" width="1366" height="13" fill="#1f5f7c"/><rect x="${CX-46}" y="${HZ-13}" width="92" height="13" fill="#ffe3a6"/><rect y="${HZ}" width="1366" height="420" fill="url(#fl)"/>`);
-// 바닥 줄눈
-for(let z=0;z<9;z++){const i=145*Math.pow(1.31,z),y=HZ+312*k(i);if(y<1024)o.push(`<path d="M0 ${y}H1366" stroke="#6d6660" stroke-opacity=".32" stroke-width="${(.6+z*.18).toFixed(1)}"/>`)}
-for(const u of[-.8,-.45,.45,.8])o.push(`<path d="M${CX} ${HZ}L${CX+u*430*1.35} 1024" stroke="#6d6660" stroke-opacity=".3" stroke-width="1.3"/>`);
-// 벽 그늘이 바닥에 눕는다
-for(const s of[-1,1])for(let n=4;n>=0;n--){const i=IN[n],b=BK[n];pl([[CX+s*i,bot(i)],[CX+s*b,bot(b)],[CX+s*b*.72,bot(b)+46*k(b)],[CX+s*i*.66,bot(i)+78*k(i)],[CX+s*i*1.6,bot(i)+78*k(i)]],'#2e3b48','opacity=".42"')}
-// 물길
-pl([[CX-1.6,HZ],[CX+1.6,HZ],[CX+27,1024],[CX-27,1024]],'url(#wa)');
-// 벽: 먼 것부터
-const F=['#2f3f4c','#3d5060','#4f6573','#586e79','#5f7681'],SI=['#e58a45','#ea9850','#f0a861','#f3b673','#f6c386'];
-for(let n=4;n>=0;n--)for(const s of[-1,1]){const i=IN[n],b=BK[n],X=s<0?0:1366;pl([[X,tp(i)],[CX+s*i,tp(i)],[CX+s*i,bot(i)],[X,bot(i)]],F[n]);
- pl([[CX+s*i,tp(i)],[CX+s*b,tp(b)],[CX+s*b,bot(b)],[CX+s*i,bot(i)]],SI[n]);
- for(let j=1;j<4;j++){const y=q=>tp(q)+(bot(q)-tp(q))*(j*.25+.06);o.push(`<path d="M${X} ${y(i)}H${CX+s*i}L${CX+s*b} ${y(b)}" stroke="#101a22" stroke-opacity=".28" stroke-width="1.4" fill="none"/>`)}
- for(let j=0;j<4;j++)for(const e of[.12,.88]){const y=tp(i)+(bot(i)-tp(i))*(j+e)/4;o.push(`<circle cx="${CX+s*(i+14*k(i)+3)}" cy="${y}" r="${(3*k(i)).toFixed(1)}" fill="#101a22" opacity=".4"/>`)}}
-// 글: 가까운 벽일수록 크고 자세하다
-const L=[['1월',['계약','벽 헐기','전기 새로']],['2월',['바닥','칠']],['3월',['책장']],['4월',['간판']],['5월',['청소']]],Q=[['1월',['이름 짓기','사업자 등록','첫 300권']],['2월',['서가','짜기']],['3월',['입고']],['4월',['시험']],['5월',['초대']]];
-const S=[46,33,24,19,15],T=[31,23,19,16,14];
-for(const[s,A]of[[-1,L],[1,Q]])A.forEach(([m,l],n)=>{const x0=n?CX+s*(BK[n-1]-10*k(IN[n])-2):s<0?56:1310,an=s<0?'start':'end',y=tp(IN[n])+(n?S[n]*1.65:80);tx(x0,y,S[n],800,m,'#fff',an);l.forEach((w,j)=>tx(x0,y+T[n]*1.55*(j+1)+6,T[n],500,w,'#fff',an))});
-tx(CX,112,60,800,'다섯 달이면 책방이 된다','#fff','middle');
-tx(CX,HZ-104,46,800,'6월 5일','#0d2f42','middle');tx(CX,HZ-58,31,700,'문을 연다','#0d2f42','middle');
-o.push(`<g transform="translate(610 838)" fill="#16232d"><ellipse cx="-34" cy="3" rx="44" ry="5" opacity=".35"/><circle cx="0" cy="-86" r="9.5"/><path d="M-12 -72q12 -7 24 0l3 38h-5l-2 36h-6l-2 -30l-2 30h-6l-2 -36h-5z"/><path d="M12 -44h17v13h-17z" fill="#c8452d"/></g>`);
-tx(56,884,17,500,'공간 만들기','#fff');tx(1310,884,17,500,'책 채우기','#fff','end');tx(1310,1000,16,600,'지어낸 예','#101a22','end');
+// 위에서 내려다본 마당. 아래가 1월, 위가 바다(여는 날). 같은 크기 건물 다섯 채가 양쪽에 마주 선다
+const o=[],CX=683,HALF=182,SEA=226,H=94,GAP=54,LIFT=32,Y=n=>1024-34-H-n*(H+GAP); // 건물 40, 사이 20
+const pl=(p,f,a='')=>o.push(`<path d="M${p.map(q=>q.join(' ')).join('L')}Z" fill="${f}" ${a}/>`),tx=(x,y,s,w,t,f,a='start')=>o.push(`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" fill="${f}" text-anchor="${a}">${t}</text>`);
+o.push(`<rect width="1366" height="1024" fill="#e9e7e1"/>`);
+// 바닥 돌: 물길과 나란한 긴 줄눈과 엇갈린 짧은 줄눈
+for(let i=-4;i<=4;i++)o.push(`<path d="M${CX+i*44} ${SEA}V1024" stroke="#cfccc3" stroke-width="1.4"/>`);
+for(let i=-5;i<5;i++)for(let y=SEA+((i&1)?34:0);y<1024;y+=68)o.push(`<path d="M${CX+i*44} ${y}h44" stroke="#cfccc3" stroke-width="1.4"/>`);
+// 바다
+o.push(`<rect width="1366" height="${SEA}" fill="#0f4c81"/><path d="M0 ${SEA}H1366" stroke="#fff" stroke-width="5"/>`);
+// 잔물결: 물길이 닿는 가운데로 올수록 밝고 촘촘하다
+let rs=7;const R=()=>(rs=(rs*48271)%2147483647)/2147483647;
+for(let i=0;i<330;i++){const y=6+R()*(SEA-14),w=14+R()*46,u=(R()+R()+R())/1.5-1,x=CX+u*760,near=Math.max(0,1-Math.abs(x-CX)/420);o.push(`<path d="M${x.toFixed(0)} ${y.toFixed(0)}h${w.toFixed(0)}" stroke="${near>.45?'#5fa4cf':'#2f73a8'}" stroke-width="${(1.5+near*1.5).toFixed(1)}" opacity="${(.35+near*.3).toFixed(2)}" stroke-linecap="round"/>`)}
+o.push(`<path d="M${CX-7} ${SEA+2}L${CX-54} ${SEA-34}H${CX+54}L${CX+7} ${SEA+2}Z" fill="#5fa4cf" opacity=".55"/>`);
+const L=['계약, 벽 헐기, 전기','바닥, 칠','책장 들이기','간판','청소'],Q=['이름 짓기, 사업자 등록','첫 300권 고르기','입고','시험 영업','초대장'];
+const DONE=1;// 1월은 끝났다
+for(let n=4;n>=0;n--)for(const s of[-1,1]){const y=Y(n),e=CX+s*HALF,X=s<0?0:1366,done=n<DONE,c=s*34; // 마당 쪽 끝은 45도로 꺾여 바다를 본다
+ // 그림자: 해가 서쪽(위 왼쪽)에 있다
+ const S=[[X,y],[e+c,y],[e,y+34],[e,y+H],[X,y+H]];
+ pl(S.map(([a,b])=>[a+26,b+30]),'#8f97a0','opacity=".75"');
+ pl([[X,y+H],[e,y+H],[e,y+H-LIFT],[X,y+H-LIFT]],done?'#6d7880':'#1c2b36');
+ if(s<0)pl([[e,y+H],[e,y+34],[e,y+34-LIFT],[e,y+H-LIFT]],'#1c2b36');
+ pl(S.map(([a,b])=>[a,b-LIFT]),done?'#a9b2b8':'#33485a');
+ pl([[e+c,y-LIFT],[e,y+34-LIFT],[e,y+44-LIFT],[e+c*1.3,y-LIFT]],done?'#dfe5e8':'#ffb259'); // 바다를 보는 창
+ o.push(`<path d="M${e-s*92} ${y-LIFT}v${H}" stroke="${done?'#7d888f':'#1c2b36'}" stroke-width="9"/>`);[.33,.66].forEach(k=>o.push(`<path d="M${X} ${y-LIFT+H*k+(k<.5?-22:22)}H${e-s*97}" stroke="#fff" opacity=".1" stroke-width="2"/>`)); // 마당 쪽 연구실 탑은 떨어져 선다
+ const f=done?'#17242e':'#fff',m=`${n+1}월`,yy=y+H/2-LIFT+11,w=(s<0?L:Q)[n];
+ if(s<0){tx(44,yy,38,800,m,f);tx(128,yy-2,28,600,w,f)}else{tx(1322,yy,38,800,m,f,'end');tx(1238,yy-2,28,600,w,f,'end')}}
+// 물길: 지나온 데까지만 물이 찼다
+const NOW=Y(1)+H/2+4;o.push(`<path d="M${CX-7} ${SEA}h14V1024h-14z" fill="#fff"/><path d="M${CX-7} ${SEA}h14V1024h-14z" fill="none" stroke="#9aa3a8" stroke-width="1.6"/><path d="M${CX-7} ${NOW}h14V1024h-14z" fill="#0f6fb5"/>`);
+o.push(`<path d="M${CX+9} ${NOW+4}l30 34h-14z" fill="#8f97a0" opacity=".8"/><circle cx="${CX}" cy="${NOW}" r="17" fill="#e5401c"/><circle cx="${CX}" cy="${NOW}" r="17" fill="none" stroke="#fff" stroke-width="4"/>`);
+tx(CX+32,NOW+9,25,800,'오늘','#b32b0c');
+tx(CX,116,96,800,'6월 5일 책방 여는 날','#fff','middle');tx(CX,172,27,600,'오늘 2월 10일, 115일 남았다','#fff','middle');
+tx(44,SEA-22,26,700,'공간 만들기','#fff');tx(1322,SEA-22,26,700,'책 채우기','#fff','end');
+tx(1322,1012,16,600,'지어낸 예','#17242e','end');
 document.getElementById('s').innerHTML=o.join('');
 </script></html>
