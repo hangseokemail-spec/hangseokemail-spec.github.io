@@ -150,6 +150,7 @@
 ## 7. 일하는 길 (계정 B)
 - **자리**: 페이블은 Agent 도구의 fable. 오퍼스는 셸에서 `claude -p --model claude-opus-5-6 --output-format json`(12/22 실측: Agent의 opus는 5.5가 나옴). 답 JSON의 `modelUsage`로 확인하고 팀 파일에 적는다. 안 되면 되는 쪽으로 하되 실제 모델 이름을 적는다.
 - **원본 화면**: 비공개 갈래를 받는다. `git clone --depth 1 -b design-refs --single-branch https://github.com/hangseokemail-spec/seoks-ledger refs`(add_repo로 seoks-ledger 먼저). README대로 `lists/<팀>-<HHMM>.json`을 올리면 5~10분 뒤 찍혀 온다. 주소는 웹 검색으로 찾는다. 그림은 Read로 **직접 열어서** 본다. seoks-ledger의 main은 이 일에 필요 없으니 열지 않는다.
+- **글꼴**: 찍거나 재기 전에 `fc-match Pretendard`가 Pretendard를 내는지 본다. 새 컴퓨터에는 없어서 글자가 가늘게 찍힌다(12/23 C팀 3회차). `npm pack pretendard`로 받아 `~/.fonts`에 넣고 `fc-cache -f`.
 - **저장**: 요소 하나를 끝낼 때마다 커밋하고, 30분마다 묶어 올린다(`git pull --rebase` 뒤). 팀 진행은 `teams/<팀>-진행.md` 맨 위 세 줄(끝난 것, 하는 중, 다음). 끊기면 다음 회차가 이것부터 읽는다.
 - **차례를 끝내고 기다리지 않는다**: 하위 에이전트나 `claude -p`를 뒤로 돌려 놓고 차례를 끝내면 몇 분 뒤 컴퓨터가 멈춰 그것들도 함께 멈춘다. 앞에서 끝날 때까지 기다리고, 기다리기 전에 다 된 것을 올린다.
 - **시계**: 12/24 **06:30 KST에 멈춘다.** 07:00에 새로 채워지는 몫은 쓰지 않는다. 06:00부터는 새로 벌이지 않고 정리만.

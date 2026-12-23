@@ -90,9 +90,18 @@ def choose(got, n=6, loose=2):
     return out + rest[:min(loose, n - len(out))]
 
 
+WORDS = {'env': ('환경', '밝은 방|어두운 화면|큰 무대|햇빛 아래|종이'), 'image': ('이미지', '사진|삽화|차트|글자만|캐릭터|물건'),
+         'context': ('맥락', '경고|축하|차분한 보고|설득|설명|놀이|추모와 기억|고급|계절')}
+
+
 def colors(a):
     """물은 조건에 많이 맞는 순서. 묻지 않은 조건은 따지지 않고, 하나도 안 맞으면 내지 않는다."""
     ask = {k: getattr(a, k) for k in ('env', 'image', 'context') if getattr(a, k)}
+    wrong = [k for k in WORDS if k in ask and ask[k] not in WORDS[k][1].split('|')]
+    if wrong:  # 없는 말로 부르면 늘 같은 카드가 나온다(E·F팀 3회차: 24번 가운데 24번). 고를 말을 보여 주고 멈춘다
+        for k in wrong:
+            print(f"--{k} \"{ask[k]}\"는 없는 말. {WORDS[k][0]}은 이 가운데 하나로: {WORDS[k][1].replace('|', ' / ')}")
+        raise SystemExit(2)
     p = os.path.join(H, 'color-grid.json')
     grid = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
     cell = grid.get(f'{a.env}×{a.image}×{a.context}') or {}
