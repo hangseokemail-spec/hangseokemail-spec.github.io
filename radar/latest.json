@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-23T22:55+09:00",
+ "built": "2026-12-23T23:16+09:00",
  "days": 400,
  "n": 136,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -3631,7 +3631,22 @@
     "period_end": "2026-09-30"
    },
    "reaction": {},
-   "links": [],
+   "links": [
+    {
+     "ticker": "AMGN",
+     "rel": "partner",
+     "conf": "said",
+     "line": "하트플로 콜(11/12): 혈관 플라크 추적 임상연구를 함께 진행",
+     "at": "2026-11-12"
+    },
+    {
+     "ticker": "BSX",
+     "rel": "partner",
+     "conf": "said",
+     "line": "하트플로 콜(11/12): CT 기반 심장 시술 계획 분야에서 협력",
+     "at": "2026-11-12"
+    }
+   ],
    "tenq": null,
    "next_date": null,
    "api": true,
@@ -5811,7 +5826,15 @@
     "d1_date": "2026-11-04",
     "session": null
    },
-   "links": [],
+   "links": [
+    {
+     "ticker": "HTFL",
+     "rel": "partner",
+     "conf": "said",
+     "line": "하트플로 콜(11/12): 혈관 플라크 추적 임상연구를 함께 진행",
+     "at": "2026-11-12"
+    }
+   ],
    "tenq": null,
    "next_date": null,
    "api": true,
@@ -8200,7 +8223,15 @@
     "d1_date": "2026-10-29",
     "session": "bmo"
    },
-   "links": [],
+   "links": [
+    {
+     "ticker": "UNH",
+     "rel": "customer",
+     "conf": "said",
+     "line": "앨나일람 콜(10/29): 메디케어 보험에서 약의 1차 처방 기준을 강화",
+     "at": "2026-10-29"
+    }
+   ],
    "tenq": null,
    "next_date": null,
    "api": true,
@@ -9416,6 +9447,13 @@
      "conf": "said",
      "line": "보스턴사이언티픽 콜(10/28): 심장 보조 장치 개발비 공동 부담",
      "at": "2026-10-28"
+    },
+    {
+     "ticker": "HTFL",
+     "rel": "partner",
+     "conf": "said",
+     "line": "하트플로 콜(11/12): CT 기반 심장 시술 계획 분야에서 협력",
+     "at": "2026-11-12"
     }
    ],
    "tenq": null,
@@ -13775,6 +13813,13 @@
      "conf": "said",
      "line": "유나이티드헬스 콜(10/13): 앤트로픽 파트너 네트워크 합류",
      "at": "2026-10-13"
+    },
+    {
+     "ticker": "ALNY",
+     "rel": "supplier",
+     "conf": "said",
+     "line": "앨나일람 콜(10/29): 메디케어 보험에서 약의 1차 처방 기준을 강화",
+     "at": "2026-10-29"
     }
    ],
    "tenq": null,
