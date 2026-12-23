@@ -24,6 +24,7 @@ except ImportError:   # 서버에는 numba가 없다. 같은 코드를 느리게
     m.njit = lambda *a, **k: a[0] if a and callable(a[0]) else (lambda f: f)
     m.prange = range
     sys.modules['numba'] = m
+    import plain  # noqa: F401
 
 DAYS = 900                                                                         # 지표 계산에 쓰는 지난 거래일
 
