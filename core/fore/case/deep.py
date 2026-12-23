@@ -135,10 +135,10 @@ def against(t, since='2025-09-12', line=-.04):
 
 
 def same(rows, need):
-    """같은 자: 최근 1년에 남긴 현금(주식 보상을 비용으로 뺌)이 그대로 이어질 때의 적정 주가가 지금 주가의 몇 %인가. 단위 10억 달러."""
+    """같은 자: 최근 1년에 남긴 현금(주식 보상과 주파수 구입도 비용으로 뺌, 빚보다 많은 현금은 더함)이 그대로 이어질 때의 적정 주가가 지금 주가의 몇 %인가. 단위 10억 달러."""
     out = []
     for r in rows:
-        w = ((r['ocf'] - r['capex'] - r['sbc']) / need + r.get('net', 0)) / r['shares']; out.append({'t': r['t'], 'name': r['name'], 'worth': w, 'pct': w / r['price'] * 100})
+        w = ((r['ocf'] - r['capex'] - r.get('sbc', 0)) / need + r.get('net', 0)) / r['shares']; out.append({'t': r['t'], 'name': r['name'], 'worth': w, 'pct': w / r['price'] * 100})
     return out
 
 
@@ -146,7 +146,7 @@ def value(v):
     """회사가 밝힌 숫자로 내년 이익을 내고, 그 가운데 현금으로 남는 몫(cash)만으로 한 주의 값을 셈한다. 단위 10억 달러."""
     rev, k, r, sh = v['rev_next'], v['cash'], v['need'], v['shares']; ni = lambda g, gm, o=None: (rev * (1 + g) * gm - (o or v['opex'])) * (1 - v['tax']); w = lambda n, then=1.0: k * (n + n * then / r) / (1 + r) / sh; cap = v['price'] * sh; full = ni(v['guide'], v['gm'])  # noqa: E731
     out = {'cap': cap, 'ni': full, 'eps': full / sh, 'pe': cap / full, 'cases': [{'name': c[0], 'worth': w(ni(c[1], c[2], c[4]), c[3])} for c in v['cases']], 'paper': w(full) / k}
-    out['by_cash'] = [(c, out['paper'] * c) for c in (.62, .72, .82, .92)]; return out
+    out['by_cash'] = [(c, out['paper'] * c) for c in (.59, .68, .76, .84, .92)]; return out
 
 
 def numbers(asof, v):
