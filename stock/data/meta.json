@@ -1,1 +1,48 @@
-{"updated":"2026-12-22T22:11:48Z","fetched":1619,"incremental":1618,"full":1,"failed":[],"files_changed":258,"tr_check_worst":[["FX_USDKRW",0.0]],"kr_etf":{"src":"datago","pool":1199,"naver":1198,"all":1199},"us_expect":20261222,"us_stale":[],"us_stale_n":0,"us_stale_fund":[]}
+{
+ "updated": "2026-12-23T06:05:09Z",
+ "fetched": 1627,
+ "incremental": 1614,
+ "full": 13,
+ "failed": [],
+ "files_changed": 14,
+ "tr_check_worst": [
+  [
+   "VTSMX",
+   0.0
+  ],
+  [
+   "VGSIX",
+   0.0
+  ],
+  [
+   "VGTSX",
+   0.0
+  ],
+  [
+   "VFINX",
+   0.0
+  ],
+  [
+   "FX_USDKRW",
+   0.0
+  ]
+ ],
+ "kr_etf": {
+  "src": "datago",
+  "pool": 1199,
+  "naver": 1206,
+  "all": 1207
+ },
+ "us_expect": 20261222,
+ "us_stale": [],
+ "us_stale_n": 0,
+ "us_stale_fund": [],
+ "fund": {
+  "US_STOCK": {
+   "updated": "2026-12-23T06:05:09Z",
+   "tickers": 159,
+   "nodata": 6,
+   "late": {}
+  }
+ }
+}
