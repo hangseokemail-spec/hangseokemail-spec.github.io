@@ -3,7 +3,7 @@ import os, sys, math, random
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H+'/../../teams/P/tools')
 from logolib import *
 random.seed(21)
-W = 52
+W = 60
 def wool(s, r=21, step=27):
     """윤곽을 따라 크고 작은 털 뭉치를 붙인다"""
     o = [s]
@@ -16,13 +16,13 @@ def wool(s, r=21, step=27):
 # 뼈대(획)만 먼저. 자모마다 따로 두어 앞뒤로 겹친다
 mong = [rs([(72, 4), (326, -2), (324, 132), (76, 136), (72, 4)], W, False), U([rs([(200, 190), (200, 240)], W), rs([(6, 250), (200, 240), (392, 252)], W)])]
 sil = [U([rs([(134, -18), (112, 66), (22, 146)], W+4), rs([(120, 60), (160, 108), (222, 142)], W)]), rs([(332, -46), (334, 152)], W+6),
-       rs([(66, 226), (328, 218), (330, 304), (72, 312), (72, 396), (352, 392)], W-8, False)]
+       rs([(66, 226), (328, 218), (330, 304), (72, 312), (72, 396), (352, 392)], W-12, False)]
 mok = [rs([(76, -2), (330, 4), (326, 124), (80, 122), (76, -2)], W, False), U([rs([(200, 176), (200, 222)], W), rs([(4, 232), (200, 222), (396, 234)], W)]), rs([(72, 322), (326, 314), (322, 428)], W+2, False)]
-jang = [U([rs([(18, 2), (232, -2)], W), rs([(132, 10), (108, 92), (20, 166)], W), rs([(118, 84), (156, 130), (226, 158)], W)]), U([rs([(318, -46), (318, 190)], W+6), rs([(330, 70), (396, 70)], W)])]
+jang = [U([rs([(18, 2), (232, -2)], W), rs([(132, 10), (108, 92), (20, 166)], W), rs([(118, 84), (156, 130), (226, 158)], W)]), U([rs([(318, -14), (318, 196)], W+6), rs([(330, 70), (396, 70)], W)])]
 def tf(g, x, y, r, k): return translate(rotate(scale(g, k, k, origin=(200, 200)), r, origin=(200, 200)), x, y)
-P = [(222, 62, -4, .97), (716, 78, 3, .97), (222, 528, 3, .93), (722, 530, -3, .97)]
-G = [[wool(tf(l, *p), *((16, 21) if l is sil[2] else (21, 27))) for l in ls] for ls, p in zip((mong, sil, mok, jang), P)]
-F = [((lambda q: (q.x, q.y))(tf(Point(200, 354), *P[0])), 80), ((lambda q: (q.x, q.y))(tf(Point(206, 318), *P[3])), 90)]
+P = [(262, 78, -4, 1.06), (752, 102, 3, 1.06), (300, 600, 3, .82), (690, 610, -3, .82)]   # 첫 줄이 둘째 줄의 1.3배: 네 글자가 가로 두 줄로 읽힌다
+G = [[wool(tf(l, *p), *((19, 31) if l is sil[2] else (28, 43))) for l in ls] for ls, p in zip((mong, sil, mok, jang), P)]
+F = [((lambda q: (q.x, q.y))(tf(Point(200, 354), *P[0])), 92), ((lambda q: (q.x, q.y))(tf(Point(206, 318), *P[3])), 80)]
 F = [(*c, r) for c, r in F]
 R = [wool(scale(Point(x, y).buffer(r*.94, 32), 1.12, .92), 20, 30) for x, y, r in F]
 full = U(sum(G, [])+R)
@@ -36,6 +36,8 @@ def face(x, y, r, look, mood):
     o = '<g transform="translate(%.0f %.0f) scale(%.3f)">' % (x, y+4, r/80)
     o += '<path d="M-58-16C-96-34-116-8-102 10C-90 24-66 12-54 0Z M58-16C96-34 116-8 102 10C90 24 66 12 54 0Z" fill="#7b4358" stroke="%s" stroke-width="7" stroke-linejoin="round"/>' % coc
     o += '<ellipse rx="60" ry="52" cy="4" fill="%s"/><ellipse rx="60" ry="50" cy="2" fill="#7b4358"/><ellipse cx="-14" cy="-22" rx="30" ry="12" fill="#97596f" opacity=".7"/>' % coc
+    if mood == 2:   # 아이콘: 눈만 크게
+        return o+''.join('<ellipse cx="%d" cy="4" rx="22" ry="25" fill="#fff"/><circle cx="%d" cy="8" r="14" fill="#2b1220"/>' % (s*28, s*28+3) for s in (-1, 1))+'</g>'
     if mood: o += '<path d="M-38 2q12-15 24 0M14 2q12-15 24 0" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/>'
     else:
         for s in (-1, 1): o += '<ellipse cx="%d" cy="-2" rx="14" ry="16" fill="#fff"/><circle cx="%.0f" cy="%.0f" r="9" fill="#2b1220"/><circle cx="%.0f" cy="%.0f" r="3.4" fill="#fff"/>' % (s*26, s*26+look[0], look[1], s*26+look[0]+3, look[1]-4)
@@ -60,8 +62,8 @@ bg += '<path d="M0 560C200 440 420 470 640 560S1160 470 1366 540V1024H0Z" fill="
 bg += ''.join('<g transform="translate(%d %d)"><rect x="-9" y="-88" width="22" height="108" rx="8" fill="#fff6e2" stroke="%s" stroke-width="7"/></g>' % (x, y, coc) for x, y in [(40, 842), (150, 826), (1220, 812), (1330, 818)])
 bg += '<g fill="#fff6e2" stroke="%s" stroke-width="7"><path d="M-20 782L200 756v22L-20 804zM-20 818L200 792v22L-20 840zM1180 752L1390 762v22L1180 774zM1180 788L1390 798v22L1180 810z"/></g>' % coc
 fl = ''.join('<g transform="translate(%d %d) scale(%s)"><path d="M0 0v34" stroke="#3c8230" stroke-width="7" stroke-linecap="round"/><g fill="%s">%s</g><circle r="8" fill="#ffd23e"/></g>' % (x, y, k, c, ''.join('<circle cx="%.0f" cy="%.0f" r="10"/>' % (13*math.cos(t*1.257), 13*math.sin(t*1.257)) for t in range(5))) for x, y, k, c in [(96, 920, 1.1, '#fff'), (210, 962, .9, '#ff9fb5'), (1130, 948, 1, '#fff'), (1262, 906, 1.2, '#ff9fb5'), (1060, 990, .8, '#ffd9e1'), (320, 1000, .8, '#fff')])
-open(H+'/demo.html', 'w').write(page('몽실목장', defs, bg+'<g transform="translate(48 34) scale(.935)">'+logo(G, R, F, [((4, 3), 0), ((0, 0), 1)])+'</g>'+fl, bg='#4c9d3b'))
+open(H+'/demo.html', 'w').write(page('몽실목장', defs, bg+'<g transform="translate(48 14) scale(.935)">'+logo(G, R, F, [((4, 3), 0), ((0, 0), 1)])+'</g>'+fl, bg='#4c9d3b'))
 # 아이콘: '몽' 한 글자
 full = U(G[0]+[R[0]]); r1 = solid(out(full, 20)); r1e = ext(r1, 0, 14); r2 = out(r1e, 20); used = []
 x0, y0, x1, y1 = r2.bounds; z = max(x1-x0, y1-y0)+16
-open(H+'/icon.svg', 'w').write(icon(defs, '<rect x="0" y="-100" width="1366" height="1100" fill="#6cc24a"/><path d="M0-100H1366V300Q500 160 0 330Z" fill="#7fd3f0"/>'+logo([G[0]], [R[0]], [F[0]], [((4, 3), 0)]), '%.0f %.0f %.0f %.0f' % ((x0+x1-z)/2, (y0+y1-z)/2, z, z)))
+open(H+'/icon.svg', 'w').write(icon(defs, '<rect x="0" y="-100" width="1366" height="1100" fill="#6cc24a"/><path d="M0-100H1366V300Q500 160 0 330Z" fill="#7fd3f0"/>'+logo([G[0]], [R[0]], [F[0]], [((4, 3), 2)]), '%.0f %.0f %.0f %.0f' % ((x0+x1-z)/2, (y0+y1-z)/2, z, z)))
