@@ -114,7 +114,7 @@ function whyHtml(v, p, nameK) {
   const top = (r) => { const L = Object.entries(r.by).filter(([k]) => k !== '비용').sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])); return [...L.slice(0, 5).map(([k, x]) => [nameK(k), x]), ['나머지 종목과 비용', r.pct - L.slice(0, 5).reduce((s, [, x]) => s + x, 0)]]; };
   const A = top(v.me), B = top(p), M = Math.max(0.1, ...[...A, ...B].map(([, x]) => Math.abs(x)));
   const box = (t, r, L) => `<div><h3 ${OFF}>${swatch(r)}${esc(t)} <span class="${cls(r.pct)}">${pc(r.pct)}</span></h3><ul class="du-why" ${OFF}>${L.map(([k, x]) => `<li><span>${esc(k)}</span><span class="du-bar"><i style="left:0;width:${(Math.abs(x) / M) * 100}%;background:${x >= 0 ? 'var(--up)' : 'var(--dn)'}"></i></span><b class="td-r ${cls(x)}">${pc(x)}</b></li>`).join('')}</ul></div>`;
-  return `<div class="du-two">${box(v.me.name, v.me, A)}${box(`추천 ${p.name}`, p, B)}</div>`;
+  return `<div class="du-two du-same">${box(v.me.name, v.me, A)}${box(`추천 ${p.name}`, p, B)}</div>`;
 }
 /* 바뀐 추천 — 정해지는 순간 새 구성과 이유를 보이고, 수익률은 다음 미국장 종가부터 셈(거울 perf.duel.next) */
 const when = (s) => { const [, m, d, h, i] = /-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s) || []; return m ? `${+m}월 ${+d}일 ${h}:${i}` : ''; };
@@ -122,13 +122,13 @@ export const waiting = (doc, c) => c.day > arr(doc.days).at(-1);
 export function changeHtml(doc, c, nameK, now = Date.now()) {
   const wait = waiting(doc, c), done = Date.parse(c.close) <= now, was = Object.fromEntries(arr(c.moves).map((m) => [m.t, m]));
   const rows = [...Object.entries(c.now || {}).map(([t, b]) => ({ t, a: was[t] ? was[t].a : b, b })), ...arr(c.moves).filter((m) => !m.b).map((m) => ({ t: m.t, a: m.a, b: 0 }))];
-  const M = Math.max(1, ...rows.flatMap((r) => [r.a, r.b])) * 1.04, n = (x) => `${+(+x).toFixed(1)}%`;
+  const M = Math.max(1, ...rows.flatMap((r) => [r.a, r.b])), n = (x) => `${+(+x).toFixed(1)}%`;
   const line = !wait ? `${when(c.close)} 미국장 종가에 갈아탄 것으로 보고, 그 뒤부터 새 구성으로 수익률을 계산합니다.`
     : done ? `${when(c.close)} 미국장 종가가 나와 새 구성의 수익률을 계산하고 있습니다.`
       : `수익률은 ${when(c.close)}에 나오는 미국장 종가부터 새 구성으로 계산합니다. 그때까지는 바꾸기 전 구성을 적용합니다.`;
   return `<div class="td-box du-full du-new${wait ? ' du-wait' : ''}"><h2>추천 ${esc(josa(c.port, '이', '가'))} 바뀌었습니다</h2><p class="td-cap" ${OFF}>${when(c.at)}에 정했습니다. ${line}</p>
-    <div class="du-two"><ul class="du-mv" ${OFF}>${rows.map((r) => `<li${r.a === r.b ? '' : ' class="du-ch"'}><span>${esc(nameK(r.t))}</span><span class="du-bar"><i style="left:0;width:${(r.b / M) * 100}%;background:${COL[c.id]}"></i>${r.a === r.b ? '' : `<u style="left:${(r.a / M) * 100}%"></u>`}</span><b class="td-r">${r.a === r.b ? n(r.b) : !r.a ? `새로 ${n(r.b)}` : !r.b ? `${n(r.a)} → 뺌` : `${n(r.a)} → ${n(r.b)}`}</b></li>`).join('')}</ul>
-    <div><h3>바꾼 이유</h3>${c.why ? `<p>${esc(c.why)}</p>` : '<p>이유를 정리하고 있습니다.</p>'}${c.check ? `<p class="du-warn">${esc(c.check)}</p>` : ''}<p class="td-cap" ${OFF}>막대는 바꾼 뒤 비중, 세로줄은 바꾸기 전 비중입니다.</p></div></div></div>`;
+    <div class="du-two du-chg"><div><ul class="du-mv" ${OFF}><li class="du-hd"><span></span><span>바꾸기 전</span><span>바꾼 뒤</span></li>${rows.map((r) => `<li${r.a === r.b ? '' : ' class="du-ch"'}><span>${esc(nameK(r.t)).replace(' (', ' <span class="du-tk">(').replace(/\)$/, ')</span>')}</span>${[[r.a, 0], [r.b, 1]].map(([x, af]) => `<span class="du-v${af ? ' du-af' : ''}"><span class="du-bar"><i style="left:0;width:${(x / M) * 100}%${af ? `;background:${COL[c.id]}` : ''}"></i></span><b class="td-r">${x ? n(x) : '없음'}</b></span>`).join('')}</li>`).join('')}</ul><p class="td-cap" ${OFF}>숫자는 추천 포트 안에서 차지하는 비중입니다. 바뀐 종목은 진하게 표시했습니다.</p></div>
+    <div><h3>바꾼 이유</h3>${c.why ? `<p>${esc(c.why)}</p>` : '<p>이유를 정리하고 있습니다.</p>'}${c.check ? `<p class="du-warn">${esc(c.check)}</p>` : ''}</div></div></div>`;
 }
 const press = (on) => `aria-pressed="${!!on}"`;
 export function duelHtml(doc, st, ctx) {
