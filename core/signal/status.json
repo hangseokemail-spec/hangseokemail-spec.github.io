@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T21:38:57+09:00",
+ "updated": "2026-12-23T21:43:16+09:00",
  "letters": {
   "core/b/inbox/20261223-0650-b-디자인연구-G1.md": {
    "app": "b",
@@ -506,10 +506,9 @@
   },
   "core/b/inbox/20261223-2146-서버점검-멈춘작업-시세풀-ETF원천.md": {
    "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T21:38:57+09:00",
-   "not_before": "2026-12-23T21:40:57+09:00",
-   "note": "2분 간격"
+   "status": "fired",
+   "at": "2026-12-23T21:43:16+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7bAf3QTVyb4AumgoS"
   }
  }
 }
