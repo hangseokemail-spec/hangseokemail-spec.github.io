@@ -182,6 +182,7 @@ def build(o, cfg):
         x = listed[r['t']]
         if 'buy' in r and r['buy']['a'] == 'wait' and r['f'] == 'wait' and x.get('why') == 'moat':
             r['mt'] = x.get('rd') or '가격은 맞지만 어닝콜 확인이 아직 끝나지 않았습니다.'
+            r['ms'] = x.get('rd1')                         # 좁은 칸에 쓰는 짧은 말(브리프)
     ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]
     if len(ok) < o.least:
         raise ValueError(f'점수를 매긴 회사가 {len(ok)}곳뿐입니다. 앞의 점수판을 그대로 둡니다')
