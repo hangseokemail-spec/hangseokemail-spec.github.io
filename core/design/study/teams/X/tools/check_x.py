@@ -5,7 +5,7 @@ H = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.absp
 SIT = set('glance decide explore read report teach persuade stage play'.split())
 CON = set('one compare trend rank part process relation place range list text image'.split())
 NEED = 'id name date art made site url saw why use avoid seen field first again sit con liked values to kids measured by'.split()
-VAL = '칸 시선 말풍선 선 색 넘김 옮겨쓰기'.split()
+VAL = '칸 시선 박자 글자 색 옮겨쓰기'.split()
 seat = sys.argv[1] if len(sys.argv) > 1 else ''
 n = bad = 0
 for d in sorted(glob.glob(os.path.join(H, 'elements', f'x-{seat}{"-" if seat else ""}*'))):
