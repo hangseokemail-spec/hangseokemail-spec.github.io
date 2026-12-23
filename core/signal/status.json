@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T09:43:58+09:00",
+ "updated": "2026-12-23T09:45:55+09:00",
  "letters": {
   "core/b/inbox/20261222-2010-스킬여섯-계정B-저장카드.md": {
    "app": "b",
@@ -494,13 +494,6 @@
    "at": "2026-12-23T09:36:27+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNta9YCUgectTqWc8zx"
   },
-  "core/b/inbox/20261223-app-fresh-ta-build.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T09:42:18+09:00",
-   "not_before": "2026-12-23T09:44:18+09:00",
-   "note": "2분 간격"
-  },
   "core/b/inbox/20261223-0940-b-디자인연구-E3F3.md": {
    "app": "b",
    "status": "fired",
@@ -512,6 +505,12 @@
    "status": "fired",
    "at": "2026-12-23T09:43:58+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNwFfsx1cCR2eeh7b8K"
+  },
+  "core/b/inbox/20261223-app-fresh-ta-build.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T09:45:55+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7H4yqGmmiow6BSbuW"
   }
  }
 }
