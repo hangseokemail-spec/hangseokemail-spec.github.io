@@ -18,7 +18,7 @@ const B=[{x:214,w:1100,h:752},{x:398,w:521,h:479},{x:491,w:306,h:304}];
 // 창: [겹, 면, 시작, 끝, 열림]  면 L 왼벽 R 오른벽 T 지붕. 벽은 바닥에서 잰 높이, 지붕은 왼쪽에서 잰 거리
 const O=[[0,'L',60,250,1],[0,'L',470,640,1],[0,'R',150,360,1],[0,'R',470,680,1],[0,'T',90,330,1],[0,'T',460,640,1],[0,'T',800,1010,1],
  [1,'L',78,205,1],[1,'L',262,410,1],[1,'R',190,420,1],[1,'T',300,455,1],[2,'L',118,236,1],[2,'T',110,262,1],[2,'R',36,150,1]];
-const I=[['이름',300,G-46],['얼굴 사진',306,G-300],['좋아하는 노래',640,G-560],['올해 간 곳',1130,G-420],['반려견',1080,G-60],['생일',446,G-150],['다니는 곳',636,G-392],['동네',850,G-62],['전화번호',645,G-220],['일기',610,G-52]];
+const I=[['이름',300,G-46],['얼굴 사진',306,G-410],['좋아하는 노래',640,G-560],['올해 간 곳',1130,G-420],['반려견',1080,G-60],['생일',446,G-150],['다니는 곳',636,G-392],['동네',850,G-28],['전화번호',645,G-196],['일기',610,G-52]];
 let P={x:96,y:G};const EY=150;
 const rect=(i,f,a,b)=>{const q=B[i];return f=='L'?[q.x,G-b,T,b-a]:f=='R'?[q.x+q.w-T,G-b,T,b-a]:[q.x+a,G-q.h,b-a,T]};
 function solids(){const R=[];B.forEach((q,i)=>{for(const f of'LRT'){const len=f=='T'?q.w:q.h;let c=0;O.filter(o=>o[0]==i&&o[1]==f&&o[4]).sort((a,b)=>a[2]-b[2]).forEach(o=>{if(o[2]>c)R.push(rect(i,f,c,o[2]));c=o[3]});if(c<len)R.push(rect(i,f,c,len))}});return R}
@@ -29,7 +29,7 @@ function see(R){const e=[P.x,G-EY],S=[[0,G,1366,G],[0,-400,1366,-400],[1366,-400
 const inside=(p,Q)=>{let r=0;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const a=Q[i],b=Q[j];if((a[1]>p[1])!=(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
 const who=()=>P.x<B[0].x?'길에서':P.x<B[1].x?'대문 안에서':P.x<B[2].x?'거실에서':P.x<797?'방에서':P.x<919?'거실에서':'마당에서';
 function draw(){const R=solids(),Q=see(R);let n=0;const seen=[];
- const it=I.map(([t,x,y])=>{const on=inside([x,y-9],Q);if(on){n++;seen.push(t)}return`<text class="it${on?' on':''}" x="${x}" y="${y}" text-anchor="middle">${t}</text>`}).join('');
+ const it=I.map(([t,x,y])=>{const hw=t.length*12.5,on=[-1,-.5,0,.5,1].some(u=>[-22,-11,3].some(v=>inside([x+u*hw,y+v],Q)));if(on){n++;seen.push(t)}return`<text class="it${on?' on':''}" x="${x}" y="${y}" text-anchor="middle">${t}</text>`}).join('');
  const wall=R.map(r=>`<rect class="wall" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`).join('');
  const gap=O.map((o,i)=>{const[x,y,w,h]=rect(...o.slice(0,4));return`<g class="gap" data-i="${i}"><rect x="${x-14}" y="${y-(o[1]=='T'?14:0)}" width="${w+28}" height="${h+(o[1]=='T'?28:0)}" fill="transparent"/>${o[4]?`<path d="${o[1]=='T'?`M${x} ${y+8}h${w}`:`M${x+8} ${y}v${h}`}" stroke="#10211d" stroke-width="1.5" stroke-dasharray="3 6"/>`:`<rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" fill="#4d665e"/>`}</g>`}).join('');
  const cone=P.x<214?O.filter(o=>o[0]==0&&o[1]=='L'&&o[4]).map(o=>`<path d="M${P.x} ${G-EY}L214 ${G-o[3]}V${G-o[2]}Z" fill="#ffef6b"/>`).join(''):'';
