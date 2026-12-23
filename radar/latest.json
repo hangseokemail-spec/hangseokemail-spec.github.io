@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-23T15:55+09:00",
+ "built": "2026-12-23T16:06+09:00",
  "days": 400,
  "n": 131,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -750,7 +750,6 @@
    "warnings": [],
    "numbers": {
     "rev_yoy": 6.0,
-    "op_margin": 19.6,
     "eps": 4.08
    },
    "reaction": {
@@ -847,7 +846,6 @@
    "warnings": [],
    "numbers": {
     "rev_yoy": 8.1,
-    "op_margin": 19.08,
     "eps": 2.43
    },
    "reaction": {
@@ -6680,8 +6678,8 @@
    "numbers": {
     "revenue": 16209.0,
     "rev_yoy": 6.7,
-    "gm": 74.11,
-    "op_margin": 23.31,
+    "gm": 81.8,
+    "op_margin": 27.1,
     "eps": 2.0
    },
    "reaction": {
@@ -7368,8 +7366,8 @@
    "numbers": {
     "revenue": 92848.0,
     "rev_yoy": 36.2,
-    "gm": 19.46,
-    "op_margin": 15.65,
+    "gm": 22.5,
+    "op_margin": 18.8,
     "eps": 4.26
    },
    "reaction": {
@@ -9042,8 +9040,8 @@
    "warnings": [],
    "numbers": {
     "rev_yoy": 327.9,
-    "gm": 81.38,
-    "op_margin": 74.52
+    "gm": 85.7,
+    "op_margin": 79.7
    },
    "reaction": {
     "d1": 13.3,
@@ -11032,8 +11030,8 @@
    "warnings": [],
    "numbers": {
     "rev_yoy": 13.2,
-    "gm": 75.69,
-    "op_margin": 28.8,
+    "gm": 73.1,
+    "op_margin": 28.5,
     "eps": 1.94
    },
    "reaction": {
@@ -11300,8 +11298,8 @@
    "numbers": {
     "revenue": 8090.0,
     "rev_yoy": 1.6,
-    "gm": 38.83,
-    "op_margin": 29.94,
+    "gm": 61.3,
+    "op_margin": 32.1,
     "eps": 2.28
    },
    "reaction": {
@@ -13579,7 +13577,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +19% · 구리 부문이 사상 처음으로 연간 EBITDA의 절반 이상을 차지했다.",
+    "line": "구리 부문이 사상 처음으로 연간 EBITDA의 절반 이상을 차지했다.",
     "why": []
    },
    "left": [
@@ -13630,11 +13628,7 @@
     "price": "구리 가격이 35% 올라 판매 가격이 크게 상승했다."
    },
    "warnings": [],
-   "numbers": {
-    "rev_yoy": 18.65,
-    "gm": 39.13,
-    "op_margin": 39.13
-   },
+   "numbers": {},
    "reaction": {
     "d1": 0.8,
     "d1_excess": 1.5,
@@ -13764,7 +13758,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "매출 +8.8% · 전망을 올림",
+    "line": "전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -13820,10 +13814,7 @@
     "price": "2026회계연도에 엔화 금리 상승으로 세후 1,700억 엔의 이익 증가를 전망해, 돈의 가격인 금리가 오르는 방향이다."
    },
    "warnings": [],
-   "numbers": {
-    "rev_yoy": 8.81,
-    "op_margin": 21.36
-   },
+   "numbers": {},
    "reaction": {
     "d1": 0.8,
     "d1_excess": -0.3,

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T15:53+09:00",
+ "at": "2026-12-23T16:05+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -82,6 +82,8 @@
     "capex"
    ],
    "filled": [
+    "gm",
+    "op_margin",
     "revenue"
    ],
    "na": [],
@@ -258,6 +260,8 @@
    "filled": [
     "capex",
     "eps",
+    "gm",
+    "op_margin",
     "rev_yoy",
     "revenue"
    ],
@@ -281,6 +285,8 @@
    "filled": [
     "capex",
     "eps",
+    "gm",
+    "op_margin",
     "rev_yoy",
     "revenue"
    ],
@@ -389,6 +395,8 @@
    ],
    "filled": [
     "eps",
+    "gm",
+    "op_margin",
     "rev_yoy",
     "revenue"
    ],
@@ -419,6 +427,7 @@
   "MUFG": {
    "missing": [
     "revenue",
+    "rev_yoy",
     "eps"
    ],
    "filled": [],
@@ -587,6 +596,8 @@
    "missing": [],
    "filled": [
     "capex",
+    "gm",
+    "op_margin",
     "rev_yoy",
     "revenue"
    ],
@@ -1031,8 +1042,8 @@
   }
  ],
  "counts": {
-  "filled": 81,
-  "missing": 19,
+  "filled": 91,
+  "missing": 20,
   "na": 113,
   "diff": 1,
   "sanity": 2,

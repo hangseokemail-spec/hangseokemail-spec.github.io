@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-23T15:55+09:00",
+ "built": "2026-12-23T16:06+09:00",
  "days": 30,
  "n": 18,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -750,7 +750,6 @@
    "warnings": [],
    "numbers": {
     "rev_yoy": 6.0,
-    "op_margin": 19.6,
     "eps": 4.08
    },
    "reaction": {
@@ -847,7 +846,6 @@
    "warnings": [],
    "numbers": {
     "rev_yoy": 8.1,
-    "op_margin": 19.08,
     "eps": 2.43
    },
    "reaction": {
