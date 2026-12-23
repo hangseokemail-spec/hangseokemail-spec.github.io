@@ -69,7 +69,7 @@ function bun(o,t){const q=SC[sc],s=sz(o.y)*1.02,w=o.wet,col=mc('#8d8560','#fffaf
  c.lineWidth=5;c.strokeStyle='#2a2030';c.lineCap='round';c.beginPath();if(o.clean){c.fillStyle='#8f2f3c';c.arc(0,-42,9,0,Math.PI);c.closePath();c.fill()}else{c.moveTo(-8,-34);c.quadraticCurveTo(0,-39,8,-34);c.stroke()}
  if(!o.clean){c.lineWidth=7;c.strokeStyle='#5e5a34';c.beginPath();c.moveTo(0,-104);c.quadraticCurveTo(2,-116,8,-122);c.stroke();orb(8,-140+(calm?0:Math.sin(t/420+o.ph)*5),20)}c.restore()}
 function hero(t){const q=SC[sc],P=q.p,s=sz(me.y)*1.0,w=me.v>10,st=w&&!calm?Math.sin(me.ph):0,b=w&&!calm?Math.abs(Math.cos(me.ph))*8:calm?0:Math.sin(t/560)*2;fe(me.x+20*s,me.y+3,64*s,15*s,dk(P,.62)+'88');c.save();c.translate(me.x,me.y);c.scale(s*me.f,s);
- const PP=k=>new Path2D(k),SK='#f0b98f',BT='#e4572e';
+ const PP=k=>new Path2D(k),SK='#f0b98f',BT='#fbf3e0';
  for(const k of[-1,1]){const dx=k*22+st*k*22,dy=-Math.max(0,st*k)*16;limb([k*16,-66,k*20+st*k*8,-40,dx,-18+dy],17,SK);vol(PP(`M${dx-17},${-34+dy}L${dx+15},${-34+dy}L${dx+17},${-14+dy}Q${dx+34},${-12+dy} ${dx+32},${2+dy}L${dx-18},${2+dy}Z`),BT,{x:6,y:4,h:0})}
  c.translate(0,-b);c.rotate(w?.07:0);
  // 뒤 붓: 자루는 몸 뒤, 털은 땅 물감에 닿는다
