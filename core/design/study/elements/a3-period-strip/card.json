@@ -2,7 +2,10 @@
  "id": "a3-period-strip",
  "name": "기간 단추가 곧 성적표",
  "date": "2026-12-23",
- "made": {"at": null, "how": "모름"},
+ "made": {
+  "at": null,
+  "how": "모름"
+ },
  "site": "트레이딩뷰 종목 화면",
  "url": "https://www.tradingview.com/symbols/NASDAQ-NVDA/",
  "saw": "그래프 아래 기간 단추 열 개에 '1 day −4.60%', '3 months −40.83%', '5 years 367.03%'처럼 결과가 함께 적혀 있다. 그래프에는 전날 종가가 점선으로 가로지르고 오른쪽 끝에 회색 꼬리표 'Prev close 141.44'가 붙는다.",
@@ -37,5 +40,11 @@
  "demo": "demo.html",
  "make": "",
  "by": "A팀 오퍼스1",
- "rebuild": null
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 1
+ }
 }

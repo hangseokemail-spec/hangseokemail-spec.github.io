@@ -2,7 +2,10 @@
  "id": "a4-wide-break",
  "name": "세 칸 격자를 한 번만 깨고 옆을 비우기",
  "date": "2026-12-23",
- "made": {"at": null, "how": "모름"},
+ "made": {
+  "at": null,
+  "how": "모름"
+ },
  "site": "펜타그램 작업 모음",
  "url": "https://www.pentagram.com/work",
  "saw": "세 칸 격자에서 한 작품만 두 칸을 차지한다. 옆 칸 작품은 원래 높이 그대로라 그 아래가 넓게 비어 있는데 채우지 않았다. 다음 줄은 다시 세 칸으로 돌아온다. 모서리는 직각이고, 설명은 그림 밖 아래에 두 줄뿐이다.",
@@ -37,5 +40,11 @@
  "demo": "demo.html",
  "make": null,
  "by": "A팀 오퍼스2",
- "rebuild": null
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 1
+ }
 }
