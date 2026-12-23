@@ -3172,7 +3172,8 @@
    "repo": "seoks-ledger",
    "after": [
     "rise-relay:changed",
-    "etf-gem-fill:changed"
+    "etf-gem-fill:changed",
+    "etf-funetf-rise:changed"
    ],
    "cron_why": "12/22 금융 프로젝트: 07:45 칸이 아침 밀림으로 08:2x에 돌아 08:20 브리프를 놓침 → 07:00 칸 더함(07:xx라 --if-late, 늦은 ETF 없으면 건너뜀)·아침 순서 목록에 etf 셋을 macro-cmdty 뒤로",
    "after_why": "12/22 금융 프로젝트: 제미나이 빈칸이 원장에 새로 쓰이면 바로 다시 수집(시각 칸이 줄 밀림으로 사라져도)",
@@ -15471,6 +15472,41 @@
    "mem_mb": 25,
    "mem_src": "추정",
    "note": "12/19 전략실 — rise 편지 12/15·12/18 ×2(석스님 12/15 \"저장소 없어서 못했다는 말좀 안하면 안되\"): RISE 예약(석스님 컴퓨터)이 원장에 못 쓰면 드라이브 AI/원장 보관/ETF-RISE-중계/에 jsonl로 올림 → 이 작업이 원장 snap/etf/home/RISE-<날짜>.json으로. 예약이 08:10·19:10에 돌고 늦게 끝나는 날(12/18 11:58)도 있어 09:40·13:05·20:35(20:10 us_changes 뒤 한 번 더). 12/20 석스님 \"빠진 4개 채울 방법\" — 12/18 19:10 파일이 드라이브엔 19:11에 왔는데 중계가 다음 날 10:28이라 그날 판(49/53)에 못 들어감 → 평일 19:50 한 번 더(20:10 판 앞). 드라이브 파일은 지우지 않음."
+  },
+  {
+   "name": "etf-funetf-rise",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cron": [
+    "25 19 * * 1-5",
+    "20 21 * * 1-5"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/etf-funetf-rise.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/etf/funetf_rise.py\" --ledger . $( [ \"$RUNNER_WHY\" = watch ] && grep '^args:' \"$RUNNER_HUB/core/kick/etf-funetf-rise.txt\" | tail -1 | cut -d: -f2- | tr -cd 'A-Za-z0-9 ,_-')"
+   ],
+   "timeout_min": 4,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "snap/etf/home",
+     "snap/etf/src_probe"
+    ],
+    "message": "RISE 그날 보유 FunETF → 원장 {kst_date} {kst_hm}(서버 etf-funetf-rise)"
+   },
+   "where": "server",
+   "where_why": "FunETF 공개 주소(api/public/product/view/etfpdf)는 서울 서버에서 닿음(12/23 src_probe) — 키 없음",
+   "mem_mb": 20,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "12/22 석스님 \"매일 애들한테 시켜서 채워..방법을 찾아\": 석스님 컴퓨터 RISE 파일이 없는 저녁의 대체 길. 컴퓨터 파일이 있으면 건드리지 않음, 전 거래일과 수량까지 같으면 안 씀. 19:25(20:10 수집 앞)·21:20(21:40 앞). 주소는 dot 12/23 찾음. HANARO는 FunETF 날짜가 하루 어긋나 제외."
   },
   {
    "name": "etf-src-probe",
