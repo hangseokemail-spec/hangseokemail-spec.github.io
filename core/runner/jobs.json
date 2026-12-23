@@ -7623,6 +7623,33 @@
    "priority": 9
   },
   {
+   "name": "server-tidy-1223",
+   "once": "2026-12-23T15:20",
+   "once_until": "2026-12-23T23:30",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cmd": [
+    "rm -rf /srv/seoks/home/.npm/_cacache",
+    "G=/srv/seoks/home/.gemini/antigravity-cli/conversations; { echo \"== $(TZ=Asia/Seoul date '+%F %T')\"; du -sh $G; rclone move $G 'seoks-drive:AI/원장 보관/서버/2026/12/agy-conversations' --min-age 2d --transfers 2 --stats-one-line -v 2>&1 | tail -3; echo -n '남은 것 '; du -sh $G; echo '== 여행 받은함'; du -sh /var/lib/seoks-travel-inbox/* /var/lib/seoks-travel-inbox/.[a-z]* 2>/dev/null; cat /var/lib/seoks-travel-inbox/status.json 2>/dev/null; echo; df -h / | tail -1; } > core/ops/server_tidy.txt"
+   ],
+   "timeout_min": 30,
+   "nice": 15,
+   "mem_mb": 150,
+   "mem_src": "추정(rclone)",
+   "where": "server",
+   "where_why": "서버 디스크",
+   "priority": 9,
+   "enabled": true,
+   "commit": {
+    "paths": [
+     "core/ops/server_tidy.txt"
+    ],
+    "message": "서버 정리 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "note": "12/23 석스님 \"서버에 불필요한거 정리해 … 장기 보관은 구글 드라이브로\" — npm 캐시 비움, agy 대화 기록(2일 지난 것)은 드라이브로 옮김(rclone move=올라간 것 확인 뒤 지움), 여행 받은함 크기 보기. 한 번짜리"
+  },
+  {
    "name": "disk-watch",
    "cron": [
     "13 * * * *"
