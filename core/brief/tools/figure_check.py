@@ -82,7 +82,8 @@ def seoks(name):
             except (OSError, ValueError):
                 pass
     try:
-        with urllib.request.urlopen(f'https://seoks.app/seoks/data/{name}.json', timeout=15) as r:
+        req = urllib.request.Request(f'https://seoks.app/seoks/data/{name}.json', headers={'User-Agent': 'Mozilla/5.0 (seoks-figure-check)'})   # 기본 머리는 Cloudflare가 403(1010)
+        with urllib.request.urlopen(req, timeout=15) as r:
             _SK[name] = json.loads(r.read().decode('utf-8'))
     except Exception:  # noqa: BLE001
         _SK[name] = None
@@ -423,7 +424,7 @@ def f_aux(ed, asof):
         f, k = (str(c.get('id') or '') + '.').split('.')[:2]
         cot = 'value' not in c and isinstance(c.get('lev_net_pct'), dict)
         if cot:   # COT 카드 — 화면 값·날짜는 lev_net_pct 칸
-            c = dict(c, **{kk: c['lev_net_pct'].get(kk) for kk in ('date', 'value', 'chg_1w', 'chg_1w_kind')})
+            c = dict(c, **{kk: c['lev_net_pct'].get(kk) for kk in ('date', 'value', 'chg_1w', 'chg_1w_kind', 'chg_from')})
         d = J('core', 'series', f + '.json') or {}
         h = (d.get('hist') or {}).get('vix9d_vix3m' if k == 'vix_term' else k)
         if isinstance(h, dict):
@@ -456,6 +457,14 @@ def f_aux(ed, asof):
                 ch = lv - float(wk[-1][1])
                 if c.get('chg_1w_kind') == '차' and abs(ch - c['chg_1w']) > max(0.011, abs(lv) * TOL / 100):
                     bad.append(f'1주 변화 {c["chg_1w"]} ≠ 그림 {ch:+.3f}')
+        if cot:   # 12/22 다8 두 번째 — 비교일(chg_from)도 따로 고른 줄과 같아야 하고, 6~8일 앞 줄이 있으면 1주 변화가 비면 안 됨
+            t1 = dt.date.fromisoformat(lt)
+            near = [(abs((t1 - dt.date.fromisoformat(str(x[0])[:10])).days - 7), str(x[0])[:10]) for x in h if 6 <= (t1 - dt.date.fromisoformat(str(x[0])[:10])).days <= 8]
+            want = min(near)[1] if near else None
+            if want and not isinstance(c.get('chg_1w'), (int, float)):
+                bad.append(f'6~8일 앞 줄({want})이 있는데 1주 변화가 빔')
+            if str(c.get('chg_from') or '')[:10] != (want or ''):
+                bad.append(f'1주 변화 비교일 {c.get("chg_from")} ≠ {want}')
         hz = sum(1 for x in p if float(x[1]) == 0)
         if hz and k not in ('srf', 'rrp'):
             bad.append(f'그림 0점 {hz}개')

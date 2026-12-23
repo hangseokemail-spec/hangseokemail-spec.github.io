@@ -380,6 +380,7 @@ def build(model, system, blocks, max_tokens=16000, cache=True):
         system = []
     if isinstance(system, str):
         system = [system]
+    system = _plain_guide(system)
     if isinstance(blocks, tuple) and len(blocks) == 2 and isinstance(blocks[1], bool):
         blocks = [blocks]
     sys_b = [{'type': 'text', 'text': s} for s in system if s]
@@ -498,6 +499,68 @@ def own_end(meter, job, key, ok):
         pass
 
 
+# ── 말투(12/23 석스님 "첨부터 이렇게 안쓰면 되는데") — 한국어 글을 쓰는 호출이면 지시문 끝에 말투 기준을 붙이고,
+#    답에 '막음' 표현이 있으면 같은 모델이 그 문장만 한 번 고친다. 기준·규칙 core/polish/plain.py.
+#    무엇이 잘못돼도 원래 답을 그대로 돌려준다. 끄기: 환경 변수 PLAIN_OFF=1.
+_PLAIN = None
+
+
+def _plain():
+    global _PLAIN
+    if _PLAIN is None:
+        _PLAIN = False
+        if not os.environ.get('PLAIN_OFF'):
+            try:
+                import importlib.util
+                sp = importlib.util.spec_from_file_location('seoks_plain', os.path.join(HUB, 'core', 'polish', 'plain.py'))
+                m = importlib.util.module_from_spec(sp)
+                sp.loader.exec_module(m)
+                _PLAIN = m
+            except Exception as e:  # noqa: BLE001
+                print(f'  말투 기준 못 읽음(건너뜀): {type(e).__name__}', file=sys.stderr)
+    return _PLAIN
+
+
+def _plain_guide(system):
+    m = _plain()
+    try:
+        if m and m.wants(system):
+            system = list(system)
+            i = max(i for i, x in enumerate(system) if x)
+            system[i] = system[i] + '\n\n' + m.guide()
+    except Exception as e:  # noqa: BLE001
+        print(f'  말투 기준 못 붙임(건너뜀): {type(e).__name__}', file=sys.stderr)
+    return system
+
+
+def _plain_fix(text, system, again):
+    """again(지시문) → 같은 모델의 답. 급한 호출(질문하기 등)은 부르는 쪽에서 거른다."""
+    m = _plain()
+    try:
+        if not (m and text and system and m.wants(system)):
+            return text, []
+        ask_ = m.fix_prompt(text)
+        return m.apply_fix(text, ask_[1], again(ask_[0])) if ask_ else (text, [])
+    except Exception as e:  # noqa: BLE001
+        print(f'  말투 고침 건너뜀: {type(e).__name__}', file=sys.stderr)
+        return text, []
+
+
+def _plain_log(app, done):
+    """고친 문장은 하루 한 번 learn.py harvest가 목록에 더한다. 비공개 앱은 남기지 않는다."""
+    m = _plain()
+    if not done or not m or app in m.PRIVATE:
+        return
+    try:
+        d = os.path.join(LEDGER, 'plain')
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, now().strftime('%Y-%m') + '.jsonl'), 'a', encoding='utf-8') as f:
+            for b, a in done:
+                f.write(json.dumps({'app': app, 'before': b, 'after': a, 'kind': '', 'src': '쓴 모델이 스스로', 'at': now().strftime('%Y-%m-%d')}, ensure_ascii=False) + '\n')
+    except OSError:
+        pass
+
+
 def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_budget=None, urgent=False, cache=True, timeout=900, bucket=None,
          job=None, key=None, own=True, redo=False):
     """바로 부르기(스트리밍). 답 글을 돌려준다. model은 등급 이름('work') 또는 모델 id.
@@ -549,6 +612,10 @@ def _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, 
                 meter.add(model, usage, label, key=kname)
                 if stop == 'max_tokens':
                     print(f'  주의: {label} 답이 길이 한도에서 끊김', file=sys.stderr)
+                elif not urgent and not str(label).endswith('·말투') and _plain() and meter.app not in _plain().PRIVATE:
+                    text, done = _plain_fix(text, system, lambda q: _call(
+                        meter, f'{label}·말투', model, None, [q], 3000, 2, None, False, False, 120, meter.bucket, None, None))
+                    _plain_log(meter.app, done)
                 return text
             except urllib.error.HTTPError as e:
                 msg = e.read().decode('utf-8', 'replace')[:600]

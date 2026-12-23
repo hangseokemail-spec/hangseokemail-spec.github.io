@@ -26,7 +26,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 SITE = 'https://seoks.app'
 KEEP_DAYS = 14
-BAD = re.compile(r'NaN|undefined|불러오기 실패|불러오는 중|못 불러|못 받|준비 중입니다|여는 중입니다|\{\{|⟦')
+BAD = re.compile(r'NaN|undefined|불러오기 실패|불러오는 중|못 불러|못 받|불러오지 못|받지 못|준비 중입니다|여는 중입니다|\{\{|⟦')
 # 이름표만 있고 값이 빈 칸(화면마다 정한 것) — (탭, 셀렉터, 말)
 HOLES = [('desk', '.dk-lead:not(:has(.nm))', "'대장 업종' 칸에 업종 이름이 없음"),
          ('*', '.n.miss', '판에 없는 숫자 칸')]
@@ -43,7 +43,7 @@ MEASURE = r"""(root) => {
     const s = getComputedStyle(e), dy = e.scrollHeight - e.clientHeight, dx = e.scrollWidth - e.clientWidth, t = (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 30);
     if (s.display !== 'inline' && e.clientHeight) {
       if (dy > 3 && /auto|scroll/.test(s.overflowY)) scroll.push([nm(e), dy, t]);
-      else if (t && ((dy > 3 && /hidden|clip/.test(s.overflowY)) || (dx > 3 && /hidden|clip/.test(s.overflowX)))) clip.push([nm(e), Math.max(dy, dx), t]);
+      else if (t && !e.classList.contains('folded') && ((dy > 3 && /hidden|clip/.test(s.overflowY)) || (dx > 3 && /hidden|clip/.test(s.overflowX)))) clip.push([nm(e), Math.max(dy, dx), t]);
     }
     for (const n of e.childNodes) {
       if (n.nodeType !== 3 || !n.data.trim()) continue;
@@ -151,6 +151,14 @@ def shot(pg, out, day, name):
     return f
 
 
+def settle(pg, root, ms):
+    """'불러오는 중'이 사라질 때까지 기다린다(서버가 바쁘면 8초로 모자라 헛경보 — 12/23). 안 사라지면 그대로 재서 알린다."""
+    try:
+        pg.wait_for_function("r => { const v = document.querySelector(r); return !!v && !v.innerText.includes('불러오는 중'); }", arg=root, timeout=ms)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def judge_tab(name, m, errs, holes):
     hard, soft = [], []
     if m['sw'] > m['iw'] + 1:
@@ -178,6 +186,7 @@ def run_brief(pw, day, out):
         watch(pg, errs)
         pg.goto(SITE + '/brief/', wait_until='load', timeout=45000)
         pg.wait_for_timeout(5000)
+        settle(pg, '#v-front', 40000)
         head = pg.evaluate("() => document.body.innerText.slice(0, 600)")
         names = pg.evaluate("() => [...document.querySelectorAll('[role=tab][data-v]')].map(e => e.dataset.v)")
         names = list(dict.fromkeys(names))
@@ -193,6 +202,7 @@ def run_brief(pw, day, out):
         for n in names:
             pg.evaluate('t => { location.hash = t; }', n)
             pg.wait_for_timeout(3500)
+            settle(pg, '#v-' + n, 20000)
             m = pg.evaluate(MEASURE, '#v-' + n)
             holes = [w for t, s, w in HOLES if t in ('*', n) and pg.evaluate('([r, s]) => !!(document.querySelector(r) || document).querySelector(s)', ['#v-' + n, s])]
             h, s = judge_tab(n, m, errs, holes)

@@ -8,8 +8,8 @@
   const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '목적 잣대'], ['counter', '반론'], ['break', '깨지는 조건']];
   const DIRK = {'공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '편집장 포트': 'editor', '바벨': 'barbell', '공격': 'atk2', '방어': 'def2', '노후': 'ret', '올라운드': 'allround'};
   /* 포트 목적 — 자료 칸(purpose·goal·rule)이 있으면 그것, 없으면 core/wealth/ports/20261211.json의 rule(= JUDGE.md 14절 넷)을 그 뜻 그대로 */
-  const PURPOSE = {'공격': '수익률에 올인 — 최대 낙폭 -45%까지 받아들임. 흑자·성장·펀더멘털 좋은 기업만', '방어': 'QQQ 이상 수익 + 시장이 빠질 때 덜 빠지고 버티는 힘. 흑자 기업만',
-    '노후': '연 8~10%, 최대 낙폭 -10% 안쪽, 가장 불안하지 않게', '올라운드': '적당한 수익(QQQ 이상)과 방어력, 낙폭 -20% 안쪽'};
+  const PURPOSE = {'공격': '수익률 최우선 — 최대 낙폭 -45%까지 감수. 흑자·성장·펀더멘털 좋은 기업만', '방어': 'QQQ 이상 수익 + 시장이 하락할 때 덜 빠지는 방어력. 흑자 기업만',
+    '노후': '연 8~10%, 최대 낙폭 -10% 안쪽, 가장 안정적으로', '올라운드': '적당한 수익(QQQ 이상)과 방어력, 낙폭 -20% 안쪽'};
   const purposeOf = p => txt(p.purpose || p.goal || p.rule) || PURPOSE[String(p.direction || p.title || '').trim()] || PURPOSE[Object.keys(PURPOSE).find(k => String(p.title || '').includes(k)) || ''] || '';
   const ETF_RE = /^(DBMF|BTAL|GLD|IAU|USMV|QQQ|QQQM|SPY|VOO|IVV|RSP|TLT|IEF|SHY|BIL|SGOV|SCHD|VIG|SMH|SOXX|XL[BCEFIKPUVY]|XLRE|XLC|KMLM|CTA|TAIL)$/;
   const arr = x => Array.isArray(x) ? x : x ? [x] : [];
@@ -151,7 +151,7 @@
     return `<div class="po-eb"><p class="po-ebh"><b>${esc(t)}</b> ${esc(e.name && e.name !== t ? e.name : '')}${e.kind === '대용' ? ' <span class="bf-chip">어림</span>' : ''}</p>
       ${e.about || e.desc ? `<p class="po-ebd" data-g>${esc(e.desc || e.about)}</p>` : e.idx ? `<p class="po-ebd">${esc(e.idx)} 따라감</p>` : ''}
       ${rows.length ? `<table class="board num po-ebt"><thead><tr><th>담은 것</th><th>비중</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${tk(r.k)}</b> <small>${esc(r.n || '')}</small></td><td>${fmt(r.w, 1)}%</td></tr>`).join('')}${(e.rows || []).length > 10 || rest ? `<tr><td class="note">그 밖${e.total ? ` (모두 ${fmt(e.total, 0)}종목)` : ''}</td><td>${fmt(Math.max(0, 100 - rows.reduce((a, r) => a + (+r.w || 0), 0)), 1)}%</td></tr>` : ''}</tbody></table>` : ''}
-      <p class="note">${esc(e.note || e.from || '')}${e.asof ? ` · 기준 ${esc(e.asof)}` : ''}${e.stale ? ' · 지난주 것' : ''}</p></div>`;
+      <p class="note">${esc(e.note || e.from || '')}${e.asof ? ` · 기준 ${esc(e.asof)}` : ''}${e.stale ? ' · 지난주 자료' : ''}</p></div>`;
   }
   /* 근거 9칸 — 칸 이름 + 좋음·보통·나쁨 배지만(12/12 석스님 "좋음 나쁨 이렇게만 직관적으로 … 자세한건 거기서 보라고").
      누르면 아래 '근거 순서대로 읽기'를 펴고 그 줄로 */
@@ -263,7 +263,7 @@
     const asof = res && res.asof ? `${esc(sdate(res.asof))} 종가` : res && res.err ? '시세 없음' : '받는 중';
     return `<div class="po-scroll"><table class="board num po-bt"><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody></table></div>
       <p class="note po-cap" data-g><b>기준일</b> 1일·1주·1개월·YTD·베타 ${asof} · 1년·3년·5년·최대 MDD ${bta ? `${esc(sdate(bta))} 종가` : '판단 백테스트'}까지.</p>
-      <p class="note po-cap" data-g>1일·1주(5거래일)·1개월(20거래일)·YTD는 같은 비중 묶음을 허브 시세로 계산한 기간 수익률, 3년·5년은 연 수익률(CAGR), 1년은 1년 수익률이다. 모두 월초 재조정·배당 재투자. 최대 MDD는 백테스트 기간 안에서 가장 깊은 낙폭, 베타는 최근 1년 일간 수익률을 SPY에 견준 값이다. 오늘 고른 종목으로 과거를 돌린 값이라 수익은 부풀려진다 — 낙폭 비교용.</p>`;
+      <p class="note po-cap" data-g>1일·1주(5거래일)·1개월(20거래일)·YTD는 같은 비중 구성을 공용 시세로 계산한 기간 수익률, 3년·5년은 연 수익률(CAGR), 1년은 1년 수익률이다. 모두 월초 재조정·배당 재투자. 최대 MDD는 백테스트 기간 안에서 가장 깊은 낙폭, 베타는 최근 1년 일간 수익률을 SPY와 비교한 값이다. 오늘 고른 종목을 과거에 적용해 계산한 값이라 수익은 실제보다 크게 나온다 — 낙폭 비교용.</p>`;
   }
   function btTable(tid, P, bm) {
     const rows = btRows(P, bm), old = BTS[tid];
@@ -292,11 +292,11 @@
     const m = perf && perf.model; if (!m || !t) return '';
     const l = arr(m.lines).filter(x => x.ticker === t).slice(-1)[0];
     if (l) return `<li>${esc(l.line)}${l.sold ? ' · 판 것으로 기록' : ''}</li>`;
-    return arr(m.pending).some(x => x.ticker === t) ? `<li><b>${esc(t)}</b> 추천만 — 아직 담지 않음(트리거가 울리면 그날 종가로 기록)</li>` : '';
+    return arr(m.pending).some(x => x.ticker === t) ? `<li><b>${esc(t)}</b> 추천만 — 아직 담지 않음(트리거가 발동하면 그날 종가로 기록)</li>` : '';
   }
   function holds(p, id) {
     const H = arr(p.holdings); if (!H.length) return '';
-    return `<table class="board po-ht"><thead><tr><th>종목</th><th>비중</th><th>고른 이유</th></tr></thead><tbody>${H.map((h, k) => `<tr><td><b>${tk(h.ticker)}</b>${ch(h.ticker)}<small><br>${esc(h.kind || kindOf(p, h.ticker))}</small></td><td class="num">${esc(h.weight)}%</td><td class="po-why"><span data-g>${esc(txt(h.why) || '')}</span>${h.break_rule && h.break_rule.line ? `<br><small>빼는 조건: ${esc(h.break_rule.line)}</small>` : ''}${h.evidence ? `<details class="po-hev"><summary>근거 9칸</summary>${nine(h.evidence, `${id}h${k}`)}${evList(h.evidence, `${id}h${k}`)}</details>` : ''}</td></tr>`).join('')}</tbody></table><details class="po-hev"><summary>교체 규칙</summary><p data-g>매주 토요일 협의체가 유지, 비중 조정, 교체 가운데 하나를 정합니다. 서버는 종목마다 '빼는 조건'(내년 이익 추정 60일 −5%, 실적 뒤 내년 매출 추정 −3%, 200일선 밑 20거래일이면서 S&amp;P 500보다 63일 15%p 넘게 뒤처짐)을 매일 재서 안건에 올리지만, 조건에 닿았다고 저절로 빼지는 않습니다. 새 회사는 S&amp;P 500 안의 흑자 기업 가운데서 찾고, 후보 점수는 참고로만 씁니다. 분기 첫 거래일에 목표 비중에서 5%p 넘게 벗어난 종목은 되돌립니다.</p></details>`;
+    return `<table class="board po-ht"><thead><tr><th>종목</th><th>비중</th><th>고른 이유</th></tr></thead><tbody>${H.map((h, k) => `<tr><td><b>${tk(h.ticker)}</b>${ch(h.ticker)}<small><br>${esc(h.kind || kindOf(p, h.ticker))}</small></td><td class="num">${esc(h.weight)}%</td><td class="po-why"><span data-g>${esc(txt(h.why) || '')}</span>${h.break_rule && h.break_rule.line ? `<br><small>빼는 조건: ${esc(h.break_rule.line)}</small>` : ''}${h.evidence ? `<details class="po-hev"><summary>근거 9칸</summary>${nine(h.evidence, `${id}h${k}`)}${evList(h.evidence, `${id}h${k}`)}</details>` : ''}</td></tr>`).join('')}</tbody></table><details class="po-hev"><summary>교체 규칙</summary><p data-g>매주 토요일 협의체가 유지, 비중 조정, 교체 가운데 하나를 정합니다. 서버는 종목마다 '빼는 조건'(내년 이익 추정 60일 −5%, 실적 뒤 내년 매출 추정 −3%, 200일선 밑 20거래일이면서 S&amp;P 500보다 63일 15%p 넘게 뒤처짐)을 매일 확인해 안건에 올리지만, 조건에 걸렸다고 자동으로 빼지는 않습니다. 새 회사는 S&amp;P 500 안의 흑자 기업 가운데서 찾고, 후보 점수는 참고로만 씁니다. 분기 첫 거래일에 목표 비중에서 5%p 넘게 벗어난 종목은 되돌립니다.</p></details>`;
   }
   /* 12/12 14:50 석스님 "모델 포트도 그대로 가는데 한 줄에 2개" — 카드: 이름·논지 한 문장 → 비중 막대 | 근거 9칸(3×3 칩) → 성적 한 줄 → 단추(근거 9줄 다 보기·담은 것 고른 이유·과거 성적 표).
      단추는 시트로 열어 카드 높이가 그대로(지금 9칸·9줄·표 내용은 시트 안에 그대로). */
@@ -307,7 +307,7 @@
     const pl = ins.map(t => pickLine(perf, t)).filter(Boolean).join('');
     const ed = /편집장/.test(p.title || p.direction || '');
     const H = arr(p.holdings), pur = purposeOf(p);
-    const nineBody = `<p class="lab">근거 9칸 <small>좋음 · 보통 · 나쁨 — 칸을 누르면 아래 그 줄로</small></p>${nine(p.ev, id)}${empty ? '<p class="note">근거 9칸은 판단 담당이 채우는 중(새 판).</p>' : watch ? `<p class="note">근거 숫자 ${filled}/9칸 — 3칸 넘게 비어 '추천' 대신 '관찰'.</p>` : ''}
+    const nineBody = `<p class="lab">근거 9칸 <small>좋음 · 보통 · 나쁨 — 칸을 누르면 아래 해당 줄로 이동</small></p>${nine(p.ev, id)}${empty ? '<p class="note">근거 9칸은 판단 담당이 채우는 중(새 판).</p>' : watch ? `<p class="note">근거 숫자 ${filled}/9칸 — 3칸 넘게 비어 '추천' 대신 '관찰'.</p>` : ''}
       <p class="lab po-lab2">근거 순서대로 읽기</p>${evList(p.ev, id)}${ed && j.editor && j.editor.method ? `<p class="note">고른 방법: ${esc(j.editor.method)}</p>` : ''}`;
     return `<article class="po-card${watch ? ' watch' : ''}">
       <header><span class="rk">${i + 1}</span><h3 data-textfit="off">${pur ? `<button type="button" class="po-pb" aria-expanded="false" aria-controls="${id}-pur">${esc(p.title || '')} <span>목적 ›</span></button>` : esc(p.title || '')}</h3><span class="bf-chip ${watch ? 'po-w' : 'po-ok'}">${watch ? '관찰' : '추천'}</span></header>
@@ -372,13 +372,13 @@
     const one = Math.max(...rows.map(([, v]) => (v.series || []).length)) <= 1;
     const c = (v, d = 1) => v == null ? '–' : `<span class="${cls(v)}">${v > 0 ? '+' : ''}${fmt(v, d)}%</span>`;
     const n = (v, d = 1) => v == null ? '–' : fmt(v, d);
-    return `<p class="note po-tsub">${esc(sdate(T.start))} 미국 종가에 산 것으로 시작 · ${esc(sdate(T.asof))}까지 · 매일 아침 갱신</p>
+    return `<p class="note po-tsub">${esc(sdate(T.start))} 미국 종가에 매수한 것으로 시작 · ${esc(sdate(T.asof))}까지 · 매일 아침 갱신</p>
       ${trackSvg(T)}
-      ${one ? '<p class="note">아직 첫날이라 점 하나씩 — 날이 쌓이면 선이 된다.</p>' : ''}
+      ${one ? '<p class="note">아직 첫날이라 점으로만 보인다 — 날이 쌓이면 선으로 이어진다.</p>' : ''}
       <div class="po-scroll"><table class="board num po-tt"><thead><tr><th></th><th>누적</th><th>지금 낙폭</th><th>최대 낙폭</th><th>변동성</th><th>베타</th><th>샤프</th><th>QQQ 대비</th><th>오른 날</th><th>교체</th></tr></thead><tbody>
       ${rows.map(([k, v]) => { const m = v.m || {}; return `<tr><td><b style="color:${PCOL[k] || 'inherit'}">${esc(k)}</b></td><td>${c(m.cum, 2)}</td><td>${c(m.dd)}</td><td>${c(m.mdd)}</td><td>${m.vol20 == null ? '–' : n(m.vol20) + '%'}</td><td>${n(m.beta, 2)}</td><td>${n(m.sharpe, 2)}</td><td>${m.vs_qqq == null ? '–' : c(m.vs_qqq)}</td><td>${m.up_ratio == null ? '–' : n(m.up_ratio, 0) + '%'}</td><td>${(T.bench || {})[k] || m.changes == null ? '–' : m.changes}</td></tr>`; }).join('')}
       </tbody></table></div>
-      <p class="note">변동성은 최근 20일을 1년으로 늘린 값, 베타·샤프는 20일이 쌓이면 나온다. 산 뒤에는 그대로 들고 가다가, 구성이 바뀌면 다음 미국 종가에 갈아타고 분기 첫 거래일에만 5%p 넘게 벗어난 비중을 되돌린다.</p>`;
+      <p class="note">변동성은 최근 20일 값을 1년 기준으로 환산한 것이고, 베타·샤프는 20일치가 쌓이면 나온다. 매수 뒤에는 그대로 보유하다가, 구성이 바뀌면 다음 미국 종가에 교체하고 분기 첫 거래일에만 5%p 넘게 벗어난 비중을 되돌린다.</p>`;
   }
 
   /* 변경 기록(12/22 19:58 석스님 "포트 변경을 기록하는 단추를 하나 수익률 옆에 … 언제 뭐가 뭐로 바뀌었는지 확인하게")
@@ -403,7 +403,7 @@
     const st = starts.filter(x => x.first), d0 = st.length ? st[0].c.d : '';
     const days = Object.keys(by).sort().reverse().map(d => `<section class="po-day"><h3 class="num">${esc(sdate(d))}</h3><div>${by[d].join('')}</div></section>`).join('');
     const first = st.length ? `<section class="po-day"><h3 class="num">${esc(sdate(d0))}</h3><div><article class="po-lg1"><h4>네 포트를 처음 담음</h4><ul class="po-st">${st.map(({k, c}) => `<li>${nm(k)}<span class="num">${c.w ? Object.entries(c.w).sort((a, b) => b[1] - a[1]).map(([t, v]) => `${esc(t)} ${pn(v)}`).join(', ') : `${esc(c.n)}종목`}</span></li>`).join('')}</ul></article></div></section>` : '';
-    return `<p class="note po-tsub">구성은 매주 토요일에 다시 정하고, 바꾼 구성은 다음 미국 종가부터 씁니다.</p>${days}${first}`;
+    return `<p class="note po-tsub">구성은 매주 토요일에 다시 정하고, 바꾼 구성은 다음 미국 종가부터 적용합니다.</p>${days}${first}`;
   }
 
   function draw(el, d, fresh) {

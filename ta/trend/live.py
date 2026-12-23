@@ -66,7 +66,7 @@ def today(asof=None, tickers=None):
     r = np.clip(C[:, 1:] / C[:, :-1] - 1, -.5, 1)
     P, E = L.feats(*X, np.cumprod(np.r_[1, 1 + np.nan_to_num(np.nanmean(r, 0))]).astype('f8'))
     E, P = E[:, :, -1], P[:, :, -1]
-    E[17] = [B[t]['close'][-1] >= B[t]['close'].max() for t in T]                     # 역사상 최고가는 가진 자료 전체로
+    E[17] = [B[t]['close'][-1] >= B[t]['top'] for t in T]                     # 역사상 최고가는 가진 자료 전체로
     rank = lambda v: np.where(np.isfinite(v), np.argsort(np.argsort(np.where(np.isfinite(v), v, -np.inf))) - (~np.isfinite(v)).sum(), np.nan) / max(np.isfinite(v).sum() - 1, 1)
     rs, cl, vr = rank(P[8]), rank(P[9]), rank(P[0] / C[:, -1])
     m = next(b for b in (D.bars(t, asof) for t in ('^GSPC', 'SPY')) if b and len(b['close']) >= 300)['close']

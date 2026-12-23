@@ -1,0 +1,30 @@
+{
+ "since": "20261219",
+ "since_month": "202612",
+ "weeks": {
+  "20261219": {
+   "who": {
+    "gpt": "받음 0",
+    "gemini": "실패: RuntimeError no-cli",
+    "claude": "맡김"
+   },
+   "bred": 9,
+   "done": "2026-12-23T12:55+09:00",
+   "tested": 33,
+   "passed": 11
+  }
+ },
+ "months": {
+  "202612": {
+   "done": "2026-12-23T12:55+09:00",
+   "tested": 11,
+   "passed": 5,
+   "asked": []
+  }
+ },
+ "at": "2026-12-23T12:55+09:00",
+ "bad": [
+  "ask: FileNotFoundError [Errno 2] No such file or directory: '/srv/seoks/repos/all/hangseokemail-spec.github.io@main/core/evo/find/ask/muse.txt'",
+  "시장 국면 아스트라 검증을 받지 못함(RuntimeError 답 모양이 다름)"
+ ]
+}

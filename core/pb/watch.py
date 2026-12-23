@@ -6,6 +6,7 @@
 import json
 import math
 import os
+import re
 import statistics
 
 import contract
@@ -142,18 +143,20 @@ def ahead(signals, d, now, subject_type='stock', stock_market=True, prices=close
             change = x.get('change') or CHANGE.get(x['effect'])
             if change:
                 q = supposed(signals, k, change, d, now, subject_type, stock_market)
+                if q['answer'] == 'unknown':               # 다른 앱의 자료가 비어 바뀐 뒤의 답을 말할 수 없는 선은 싣지 않는다
+                    continue
                 if q['answer'] != d['answer']:
                     sort, then = 'answer', f'{pricey(k, x, d["answer"], q["answer"])}"{words[q["answer"]]}"로 바뀝니다'
                 elif risky(q) != risky(d):
-                    sort, then = 'risk', '답은 그대로지만, 주가가 내려가는 흐름으로 봅니다' if risky(q) else '답은 그대로지만, 주가 흐름이 나쁘다는 경고는 사라집니다'
+                    sort, then = 'risk', '답은 그대로지만, 주가 흐름은 하락세로 봅니다' if risky(q) else '답은 그대로지만, 주가 흐름이 나쁘다는 경고는 사라집니다'
                 elif len(d['shut']) > 1 and k in d['shut']:
                     then = f'{policy.NAME[k]} 쪽은 좋아진 것으로 봅니다. {", ".join(policy.NAME[z] for z in d["shut"] if z != k)}도 함께 좋아져야 답이 바뀝니다'
             elif k in d['shut']:
                 then = '기다릴 이유가 사라졌는지 다시 봅니다'
             elif k == 'technical' and risky(d):
-                then = '주가 흐름이 나쁘다는 경고를 거둘지 다시 봅니다'
+                then = '주가 흐름이 나쁘다는 경고를 해제할지 다시 봅니다'
             elif k == 'macro' and 'fundamental' not in d['used']:
-                then = '시장을 보는 판단이 바뀝니다'
+                then = '시장에 대한 판단이 바뀝니다'
             if not then:
                 continue
             up = x['op'].startswith('>')
@@ -173,7 +176,7 @@ def ahead(signals, d, now, subject_type='stock', stock_market=True, prices=close
             if contract.parse_date(n['date']) >= today:
                 m = next((x for x in s.get('triggers', []) if x['metric'].endswith(':op_margin')), None)
                 limit = f'. 최근 1년 이익률이 {m["value"]:g}%보다 낮으면 평가가 나빠질 수 있습니다' if m and m['op'] == '<' else ''
-                out.append({'what': '다음 실적 발표' + ('(예상 날짜)' if '어림' in n['what'] else ''), 'gap': None, 'p': None, 'by': n['date'],
+                out.append({'what': '다음 실적 발표' + ('(예상 날짜)' if re.search('어림|추정|예상', n['what']) else ''), 'gap': None, 'p': None, 'by': n['date'],
                             'then': '새 실적으로 적정 가격을 다시 계산합니다' + limit, 'k': 'date', '_': None})
     # 닿기 쉬운 것 먼저. 날짜가 정해진 일은 맨 뒤
     out.sort(key=lambda o: (o['by'] is not None, -(o['p'] if o['p'] is not None else 0), abs(o['gap'] or 9)))

@@ -26,6 +26,7 @@
 | 브리프 새 화면 | 넘침 고침 판단(미리보기 먼저) | precheck·lock·release·numcheck · **ui-probe-brief 08:33·08:41**(실제 화면, 문제면 편지 '금융-화면') | **실제 화면 확인 fin-brief 08:35**(12/22 첫 판은 교차 일감 별도) | 화면·글 고침에 polish·디자인 검토 |
 | 메모리·ETF 원천 | 빈칸 원인 판단 | rise-relay·etf-gem-fill·us_changes·board | A 한도면 fin-etf 08:10 | 제미나이 ETF 빈칸 채우기(이미 06:20 gemchat) |
 | 점선면·AI 뇌 | 버그 고침·1/22 종합 | chart-xsig·memory-replay | 큰 재생·백테스트 일감 | 뇌 코드 고침마다 GPT·제미나이 코드 검토 |
+| 새 기준 찾아 겨루기 | 토·일 11:40 메일 물음·거두기(fin-find) | evo-daily·evo-wealth(날마다 채점) · **evo-find**(토 12:10 찾기, 일 14:10 1차 시험, 첫 일요일 마지막 시험) | 매주 후보 찾기 · 규칙 바꾸기(페이블 판단) · 밀리면 고치기 · A 한도면 fin-find | 매주 후보 4~8개 · **바꾸기 전 아스트라 검증** |
 | 금융 탭 카드 | 틀린 상태 글 고침 | card-sync·card-check · **ui-probe-market 09:05** | **실제 화면 확인 fin-cards 09:10**(A 한도면) | — |
 
 - 여섯 몫 공통(서버 **fin-watch** 06:51·08:20·08:45·09:00·09:20·11:15): A 결과 한 장이 마감+10분까지 없으면 A 한도가 아니어도 B 일감으로. 화면이 정상으로 찍힌 날은 fin-brief·fin-cards를 안 넘김(12/22).

@@ -73,3 +73,4 @@
 {"at": "2026-12-22T18:47+09:00", "id": "cards-20261222-1m", "who": "muse", "minutes": 10, "verdict": "채택", "note": "리서치 카드 4장, 숫자 대조 2/2 통과"}
 {"at": "2026-12-22T18:47+09:00", "id": "cards-20261221-1d", "who": "dot", "minutes": null, "verdict": "늦음", "note": "리서치 카드 일감 결과 없음 — 재촉함"}
 {"at": "2026-12-22T18:47+09:00", "id": "cards-20261222-1d", "who": "dot", "minutes": null, "verdict": "늦음", "note": "리서치 카드 일감 결과 없음 — 재촉함"}
+{"at": "2026-12-23T08:44+09:00", "id": "grok-x-20261223", "who": "grok", "minutes": null, "verdict": "안 옴", "note": "[그록X] 20261223 없음 — 06:40까지 없음 · 넘김 grok→gpt(grok-x-20261223-gpt)"}

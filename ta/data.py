@@ -10,6 +10,7 @@ HUB = os.environ.get('RUNNER_HUB') or os.path.join(os.path.dirname(os.path.abspa
 sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
 import prices  # noqa: E402
 
+KEEP = None                                      # build가 {}로 켠다: 읽은 일봉의 끝부분을 남겨, 뒤따르는 기록 둘이 시세 풀을 다시 읽지 않게 한다
 POOL_ONLY = False                                # build가 켠다: 서버 밖에서 수백 종목을 하나씩 받으러 나가지 않는다
 
 
@@ -65,6 +66,13 @@ def valid(t):
 
 
 def bars(t, asof=None):
+    b = _bars(t, asof)
+    if KEEP is not None and b and not asof:
+        KEEP[t] = dict({k: b[k][-900:] for k in ('date', 'open', 'high', 'low', 'close', 'volume')}, n=len(b['close']), top=max(b['close']))
+    return b
+
+
+def _bars(t, asof=None):
     if not prices.pool_dir():                    # 서버 밖(클라우드 대화): 허브에 올라온 일봉이 먼저, 없는 종목만 받는다
         return _from_hub(t, asof) or (None if POOL_ONLY else _from_pool(t, asof))
     b = _from_pool(t, asof)
@@ -86,6 +94,17 @@ def names():
                 _names[r[0]] = (r[2] or r[1], r[1])
         except (OSError, ValueError, IndexError):
             pass
+        # 한글 이름이 빈 회사는 펀더멘털 저울이 쓰는 이름으로 채운다. 두 앱에서 이름이 같아야 한다.
+        for p, key in ((('fund', 'engine', 'names.json'), 'name'), (('ta', 'names.json'), None)):
+            try:
+                with open(os.path.join(HUB, *p), encoding='utf-8') as f:
+                    d = json.load(f)
+            except (OSError, ValueError):
+                continue
+            for t, ko in (d.get(key, {}) if key else d).items():
+                now, en = _names.get(t, ('', ''))
+                if not re.search('[가-힣]', now):
+                    _names[t] = (ko, en)
     return _names
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""이평선 가격표 시험(12/14 석스님 — 값·부호·반올림·오래된 종가·거래일 모자람·이상값·두 번 끼우기·화면 JS와 같은 글).
+"""이평선 가격표 시험(12/14 석스님 — 값·부호·반올림·오래된 종가·거래일 부족·이상값·두 번 끼우기·화면 JS와 같은 글).
   python3 core/wealth/test_ma.py   → 실패가 있으면 끝 코드 1"""
 import datetime as dt, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -34,7 +34,7 @@ def t_values():
     ok(r['ma']['200'] is None and r['ma']['20'] is not None, '거래일 모자라면 그 선만 계산 불가')
     p = M.phrase(50, r)
     ok(p == '50일선(126.68달러, 2/20 종가보다 −33.32달러 · −20.8%)', f'문구 틀·부호·반올림 ({p})')
-    ok(M.phrase(200, r) == '200일선(계산 불가 — 거래일 모자람)', '계산 불가 문구')
+    ok(M.phrase(200, r) == '200일선(계산 불가 — 거래일 부족)', '계산 불가 문구')
     up = M.compute('BBB', bars([100.0] * 49 + [90.0]), False)
     ok(up['ma']['50']['diff'] > 0 and '종가보다 +' in M.phrase(50, up), '선이 위면 + 부호')
 

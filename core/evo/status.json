@@ -1,19 +1,19 @@
 {
- "rules": "evo/1",
- "made": "2026-12-22T23:02:57+09:00",
+ "rules": "evo/2",
+ "made": "2026-12-23T12:51:29+09:00",
  "apps": {
   "brief": {
    "name": "석스 브리프",
    "what": "소식 고르기와 순서",
-   "today": "이미 적음",
-   "asof": "2026-12-22",
-   "logged": 1,
+   "today": "적음",
+   "asof": "2026-12-23",
+   "logged": 2,
    "graded": 0,
    "generation": 1,
    "alive": 11,
    "dead": 0,
-   "memory": 0.0,
-   "priced": 0.88,
+   "memory": 1.0,
+   "priced": 0.82,
    "answer": "지금 방법 그대로",
    "ready": [],
    "rows": [
@@ -34,16 +34,19 @@
       "mem": 0.3
      },
      "gen": 1,
-     "same": 1.0,
+     "same": 0.94,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "mem",
@@ -51,16 +54,19 @@
       "mem": 1.0
      },
      "gen": 1,
-     "same": null,
+     "same": 0.88,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "score",
@@ -68,16 +74,19 @@
       "score": 1.0
      },
      "gen": 1,
-     "same": 0.5,
+     "same": 0.44,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "lead",
@@ -85,16 +94,19 @@
       "lead": 1.0
      },
      "gen": 1,
-     "same": null,
+     "same": 0.45,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "quiet",
@@ -102,16 +114,19 @@
       "quiet": 1.0
      },
      "gen": 1,
-     "same": null,
+     "same": 0.17,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "fresh",
@@ -119,16 +134,19 @@
       "fresh": 1.0
      },
      "gen": 1,
-     "same": null,
+     "same": 0.12,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "source",
@@ -136,38 +154,24 @@
       "source": 1.0
      },
      "gen": 1,
-     "same": null,
+     "same": 0.31,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "logic",
      "w": {
       "logic": 1.0
-     },
-     "gen": 1,
-     "same": null,
-     "days": 0,
-     "score": null,
-     "versus": {
-      "days": 0,
-      "blocks": 0,
-      "diff": null,
-      "better": false
-     },
-     "wins": 0
-    },
-    {
-     "id": "many",
-     "w": {
-      "many": 1.0
      },
      "gen": 1,
      "same": 0.19,
@@ -177,9 +181,32 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
+     }
+    },
+    {
+     "id": "many",
+     "w": {
+      "many": 1.0
      },
-     "wins": 0
+     "gen": 1,
+     "same": 0.17,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
     },
     {
      "id": "all",
@@ -195,16 +222,19 @@
       "many": 1.0
      },
      "gen": 1,
-     "same": 0.5,
+     "same": 0.56,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     }
    ]
   },
@@ -247,9 +277,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "mem",
@@ -264,9 +297,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "price",
@@ -281,9 +317,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "earn",
@@ -298,9 +337,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "spread",
@@ -315,9 +357,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "early",
@@ -332,9 +377,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "volume",
@@ -349,9 +397,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "all",
@@ -372,18 +423,21 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     }
    ]
   },
   "radar": {
    "name": "실적 레이더",
    "what": "발표한 회사의 판정",
-   "today": "이미 적음",
-   "asof": "2026-12-22",
-   "logged": 1,
+   "today": "적음",
+   "asof": "2026-12-23",
+   "logged": 2,
    "graded": 0,
    "generation": 1,
    "alive": 10,
@@ -417,9 +471,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "mem",
@@ -434,9 +491,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "promise",
@@ -444,16 +504,19 @@
       "promise": 1.0
      },
      "gen": 1,
-     "same": 0.31,
+     "same": 0.37,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "change",
@@ -468,9 +531,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "guide",
@@ -485,9 +551,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "speed",
@@ -502,9 +571,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "clean",
@@ -512,16 +584,19 @@
       "clean": 1.0
      },
      "gen": 1,
-     "same": 0.33,
+     "same": 0.32,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "react",
@@ -536,9 +611,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "all",
@@ -560,9 +638,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     }
    ]
   },
@@ -605,9 +686,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "mem",
@@ -622,9 +706,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "weight",
@@ -639,9 +726,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "buying",
@@ -656,9 +746,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "rare",
@@ -673,9 +766,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "all",
@@ -694,18 +790,21 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     }
    ]
   },
   "ports": {
    "name": "추천 포트",
    "what": "담은 회사의 비중",
-   "today": "이미 적음",
-   "asof": "2026-12-22",
-   "logged": 1,
+   "today": "적음",
+   "asof": "2026-12-23",
+   "logged": 2,
    "graded": 0,
    "generation": 1,
    "alive": 13,
@@ -739,9 +838,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "mem",
@@ -756,9 +858,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "flow",
@@ -773,9 +878,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "growth",
@@ -790,9 +898,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "est",
@@ -807,9 +918,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "val",
@@ -824,9 +938,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "trend",
@@ -841,9 +958,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "money",
@@ -858,9 +978,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "fit",
@@ -875,9 +998,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "counter",
@@ -892,9 +1018,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "break",
@@ -909,9 +1038,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "all",
@@ -936,18 +1068,21 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     }
    ]
   },
   "chart": {
    "name": "차트",
    "what": "매수·매도 판정",
-   "today": "이미 적음",
-   "asof": "2026-12-21",
-   "logged": 1,
+   "today": "적음",
+   "asof": "2026-12-22",
+   "logged": 2,
    "graded": 0,
    "generation": 1,
    "alive": 9,
@@ -974,16 +1109,19 @@
       "mem": 0.3
      },
      "gen": 1,
-     "same": 0.73,
+     "same": 0.74,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "mem",
@@ -991,16 +1129,19 @@
       "mem": 1.0
      },
      "gen": 1,
-     "same": 0.33,
+     "same": 0.32,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "strong",
@@ -1008,72 +1149,24 @@
       "strong": 1.0
      },
      "gen": 1,
-     "same": 0.27,
+     "same": 0.26,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "template",
      "w": {
       "template": 1.0
-     },
-     "gen": 1,
-     "same": 0.07,
-     "days": 0,
-     "score": null,
-     "versus": {
-      "days": 0,
-      "blocks": 0,
-      "diff": null,
-      "better": false
-     },
-     "wins": 0
-    },
-    {
-     "id": "high",
-     "w": {
-      "high": 1.0
-     },
-     "gen": 1,
-     "same": 0.0,
-     "days": 0,
-     "score": null,
-     "versus": {
-      "days": 0,
-      "blocks": 0,
-      "diff": null,
-      "better": false
-     },
-     "wins": 0
-    },
-    {
-     "id": "dip",
-     "w": {
-      "dip": 1.0
-     },
-     "gen": 1,
-     "same": 0.13,
-     "days": 0,
-     "score": null,
-     "versus": {
-      "days": 0,
-      "blocks": 0,
-      "diff": null,
-      "better": false
-     },
-     "wins": 0
-    },
-    {
-     "id": "far200",
-     "w": {
-      "far200": 1.0
      },
      "gen": 1,
      "same": 0.1,
@@ -1083,9 +1176,72 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
+     }
+    },
+    {
+     "id": "high",
+     "w": {
+      "high": 1.0
      },
-     "wins": 0
+     "gen": 1,
+     "same": 0.03,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "dip",
+     "w": {
+      "dip": 1.0
+     },
+     "gen": 1,
+     "same": 0.1,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "far200",
+     "w": {
+      "far200": 1.0
+     },
+     "gen": 1,
+     "same": 0.11,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
     },
     {
      "id": "all",
@@ -1106,18 +1262,21 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     }
    ]
   },
   "pb": {
    "name": "석스 콜·타점·펀더멘털 저울",
    "what": "뇌 기억을 더한 순서",
-   "today": "이미 적음",
-   "asof": "2026-12-21",
-   "logged": 1,
+   "today": "적음",
+   "asof": "2026-12-22",
+   "logged": 2,
    "graded": 0,
    "generation": 1,
    "alive": 6,
@@ -1151,9 +1310,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "fund",
@@ -1168,9 +1330,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "ta",
@@ -1178,16 +1343,19 @@
       "ta": 1.0
      },
      "gen": 1,
-     "same": 0.9,
+     "same": 0.95,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "mem",
@@ -1202,9 +1370,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "all",
@@ -1222,18 +1393,21 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     }
    ]
   },
   "stance": {
    "name": "대세 협의체",
    "what": "시장 방향",
-   "today": "이미 적음",
-   "asof": "2026-12-21",
-   "logged": 1,
+   "today": "적음",
+   "asof": "2026-12-22",
+   "logged": 2,
    "graded": 0,
    "generation": 1,
    "alive": 11,
@@ -1267,9 +1441,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "gpt",
@@ -1284,9 +1461,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "gemini",
@@ -1301,9 +1481,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "muse",
@@ -1318,9 +1501,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "regime",
@@ -1335,9 +1521,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "trend",
@@ -1352,9 +1541,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "calm",
@@ -1362,16 +1554,19 @@
       "calm": 1.0
      },
      "gen": 1,
-     "same": 0.63,
+     "same": 0.65,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "wide",
@@ -1379,16 +1574,19 @@
       "wide": 1.0
      },
      "gen": 1,
-     "same": 0.95,
+     "same": 0.93,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "mem",
@@ -1403,9 +1601,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "all",
@@ -1428,18 +1629,21 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     }
    ]
   },
   "criteria": {
    "name": "판단 기준",
    "what": "안전층에서 나오고 들어가는 때",
-   "today": "이미 적음",
-   "asof": "2026-12-21",
-   "logged": 1,
+   "today": "적음",
+   "asof": "2026-12-22",
+   "logged": 2,
    "graded": 0,
    "generation": 1,
    "alive": 12,
@@ -1474,9 +1678,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "exit3",
@@ -1491,9 +1698,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "exit5",
@@ -1508,9 +1718,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "exit8",
@@ -1525,9 +1738,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "slow",
@@ -1542,9 +1758,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "regime",
@@ -1559,9 +1778,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "trend",
@@ -1576,9 +1798,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "calm",
@@ -1586,16 +1811,19 @@
       "calm": 1.0
      },
      "gen": 1,
-     "same": 0.87,
+     "same": 0.85,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "wide",
@@ -1603,16 +1831,19 @@
       "wide": 1.0
      },
      "gen": 1,
-     "same": 0.45,
+     "same": 0.43,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "mem",
@@ -1627,9 +1858,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "all",
@@ -1653,18 +1887,21 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     }
    ]
   },
   "wind": {
    "name": "증시 풍향계",
    "what": "시장 점수",
-   "today": "이미 적음",
-   "asof": "2026-12-21",
-   "logged": 1,
+   "today": "적음",
+   "asof": "2026-12-22",
+   "logged": 2,
    "graded": 0,
    "generation": 1,
    "alive": 9,
@@ -1698,9 +1935,12 @@
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "turn",
@@ -1708,16 +1948,19 @@
       "turn": 1.0
      },
      "gen": 1,
-     "same": 0.88,
+     "same": 0.9,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "regime",
@@ -1725,16 +1968,19 @@
       "regime": 1.0
      },
      "gen": 1,
-     "same": 0.93,
+     "same": 0.95,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "trend",
@@ -1742,16 +1988,19 @@
       "trend": 1.0
      },
      "gen": 1,
-     "same": 0.57,
+     "same": 0.55,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "calm",
@@ -1759,16 +2008,19 @@
       "calm": 1.0
      },
      "gen": 1,
-     "same": 0.56,
+     "same": 0.59,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "wide",
@@ -1776,16 +2028,19 @@
       "wide": 1.0
      },
      "gen": 1,
-     "same": 0.98,
+     "same": 0.96,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "mem",
@@ -1793,16 +2048,19 @@
       "mem": 1.0
      },
      "gen": 1,
-     "same": 0.57,
+     "same": 0.55,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     },
     {
      "id": "all",
@@ -1816,16 +2074,19 @@
       "mem": 1.0
      },
      "gen": 1,
-     "same": 0.97,
+     "same": 0.95,
      "days": 0,
      "score": null,
      "versus": {
       "days": 0,
       "blocks": 0,
       "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 6,
       "better": false
-     },
-     "wins": 0
+     }
     }
    ]
   }
@@ -1835,7 +2096,7 @@
    "name": "석스 콜",
    "where": "core/pb/evo",
    "alive": 20,
-   "logged": 0,
+   "logged": 1,
    "graded": 0
   },
   "regime": {

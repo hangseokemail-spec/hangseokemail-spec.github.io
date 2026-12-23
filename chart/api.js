@@ -308,7 +308,7 @@
     const { chart, ...rest } = d;
     const H = P.sy && P.sy.history && P.sy.history[0];
     const sy = H ? (({ snap, panel, ...h }) => ({ ...h, '담당 의견 한 줄': (panel || []).map((o) => `${o.role}: ${o.verdict} — ${o.oneline}`) }))(H) : '아직 판정 없음';
-    return { '종목 분석(Seok\'s Picker, 차트만 — 코드 계산)': rest, '최근 20거래일 [날짜,시가,고가,저가,종가,거래량]': last, '지금 가격(15~30분 지연)': P.live || null,
+    return { '종목 분석(Seok\'s Picker, 차트만 — 코드 계산)': rest, '최근 20거래일 [날짜,시가,고가,저가,종가,거래량]': last, '지금 가격(장중 시세, 판정에는 쓰지 않음)': P.live || null,
       '사요? 마요? 최신 판정': sy, '재평가 표시': P.flag || null, '시장(시총 상위 100 보드)': P.market || null, '오늘(한국 시각)': new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') };
   }
   const SYS = '너는 Seok\'s Picker 앱 안에서 선생님 한 사람의 질문에 답하는 도우미다. 아래 붙인 이 종목 자료(차트 분석·사요? 마요? 판정·지금 가격)만 근거로 쉬운 한국어 해요체로 답한다. '
