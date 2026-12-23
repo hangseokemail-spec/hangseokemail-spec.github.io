@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>채운 다음에만 눌리는 주황 단추</title>
+<style>*{box-sizing:border-box;margin:0}body{background:#cfd6dc;overflow:hidden;font-family:Pretendard,'Noto Sans KR',sans-serif;word-break:keep-all;color:#fff}
+.s{position:relative;width:1366px;height:1024px;margin:auto;background:radial-gradient(60% 50% at 50% 30%,#e6ebee,#c3cbd2);overflow:hidden}
+.handle{position:absolute;left:330px;top:14px;width:706px;height:150px;border-radius:110px 110px 0 0;border:34px solid #eef2f5;border-bottom:0;box-shadow:inset 0 8px 10px #7c8b9866,0 -1px 0 #fff,0 6px 12px #5b6b7833}
+.case{position:absolute;left:40px;top:88px;width:1286px;height:852px;border-radius:74px 74px 92px 92px;background:linear-gradient(#fbfcfd,#e3e9ee 60%,#b9c5cf);box-shadow:0 34px 44px -18px #22384a80,inset 0 2px 0 #fff,inset 0 -10px 16px #8397a866}
+.blue{position:absolute;inset:26px 28px 34px;border-radius:52px 52px 68px 68px;background:linear-gradient(168deg,#1b66ad,#0d4b8c 38%,#0a3f79);box-shadow:inset 0 3px 5px #06284c,inset 0 -2px 0 #3f86c6}
+.scr{position:absolute;left:44px;top:44px;width:912px;height:704px;background:#050708;border-radius:12px;box-shadow:0 0 0 12px #12181d,0 0 0 14px #2f6ea9,inset 0 0 0 1px #2b3339;padding:26px 30px;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;justify-content:space-between;align-items:end}h1{font-size:34px;font-weight:750;letter-spacing:-.035em;line-height:1.2}.top p{font-size:17px;color:#c4ced4}
+#g{width:852px;height:474px;margin-top:20px;display:block}
+.bar{display:grid;grid-template-columns:1fr 268px;gap:22px;align-items:center}
+#msg{font-size:19px;line-height:1.45;color:#dbe3e7;font-weight:500}
+.amt{position:relative;height:88px;background:#2a1a08;overflow:hidden;color:#ffb35c;font-weight:800;font-size:46px;letter-spacing:-.045em;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.amt i{position:absolute;left:0;top:0;bottom:0;width:0;background:#ff8a1c}.amt b,.amt em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800}.amt em{color:#1c0f02;clip-path:inset(0 100% 0 0)}
+.keys{position:absolute;left:1000px;top:34px;width:196px;height:720px;text-align:center}
+.keys label{display:block;font-size:21px;font-weight:750;letter-spacing:-.01em;margin-bottom:26px}
+.k{border:0;border-radius:50%;padding:0;display:block;margin:0 auto;cursor:pointer;touch-action:none;position:relative}
+#fire{width:172px;height:172px;background:radial-gradient(circle at 50% 30%,#99785a,#70543c 60%,#573e2a);box-shadow:0 0 0 9px #c9d2d9,0 0 0 11px #7d8f9e,0 8px 0 10px #072e58,inset 0 -8px 12px #2a190c80,inset 0 5px 6px #c7a78888;transition:background .3s;cursor:not-allowed}
+#fire svg{width:74px;height:104px;display:block;margin:auto;opacity:.65}
+#fire.ok{background:radial-gradient(circle at 50% 30%,#ffb45e,#ff7f14 58%,#e25f00);box-shadow:0 0 0 9px #eef2f5,0 0 0 11px #7d8f9e,0 8px 0 10px #072e58,0 0 70px 14px #ff8a1c99,inset 0 -8px 12px #a83c0080,inset 0 5px 6px #ffe0b8;cursor:pointer}#fire.ok svg{opacity:1}
+#fire.ok:active,#chg:active{transform:translateY(5px)}
+#chg{width:118px;height:118px;background:radial-gradient(circle at 50% 28%,#c3ccd3,#8d99a3 62%,#707d88);box-shadow:0 0 0 8px #59809f,0 7px 0 8px #072e58,inset 0 -7px 10px #3f4d5880,inset 0 4px 5px #fff9}
+#ring{position:absolute;inset:-15px;width:148px;height:148px;transform:rotate(-90deg)}
+#dial{width:132px;height:132px;background:radial-gradient(circle at 50% 30%,#3a4045,#15181b 70%);box-shadow:0 8px 0 2px #072e58,inset 0 3px 4px #7c868d;cursor:grab}
+#dial::after{content:"";position:absolute;left:50%;top:8px;width:7px;height:52px;margin-left:-3.5px;border-radius:3px;background:#fff}
+.sp{height:42px}.k:focus-visible{outline:4px solid #fff;outline-offset:14px}
+.f{position:absolute;left:92px;right:92px;top:966px;display:flex;justify-content:space-between;font-size:16px;color:#1f2f3c;font-weight:500}</style>
+<div class="s"><div class="handle"></div><div class="case"><div class="blue">
+<div class="scr"><div class="top"><h1 id="h"></h1><p>묶음 앨범, 모두 240장</p></div><canvas id="g" width="852" height="474"></canvas>
+<div class="bar"><p id="msg" aria-live="polite"></p><div class="amt"><b id="n1"></b><i id="fill"></i><em id="n2"></em></div></div></div>
+<div class="keys"><label for="fire">지우기</label><button class="k" id="fire" aria-disabled="true"><svg viewBox="0 0 74 104"><path d="M8 26h58M28 26V12h18v14M15 26l5 70h34l5-70M29 42l2 40M45 42l-2 40" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="sp"></div>
+<label for="chg" id="cl">누르고 있어 채우기</label><button class="k" id="chg"><svg id="ring" viewBox="0 0 148 148"><circle id="arc" cx="74" cy="74" r="67" fill="none" stroke="#ff9a3c" stroke-width="8" stroke-dasharray="421" stroke-dashoffset="421"/></svg></button><div class="sp"></div>
+<label for="dial" id="dl">어디까지</label><button class="k" id="dial" role="slider" aria-valuemin="1" aria-valuemax="10"></button></div>
+</div></div><div class="f"><span>주황은 지우는 일에만 쓴다. 채운 뒤 8초가 지나면 저절로 풀린다.</span><span>사진과 수는 지어낸 예</span></div></div>
+<script>
+const $=i=>document.getElementById(i),x=$('g').getContext('2d');let row=5,ch=0,hold=0,armed=0,left=0,gone=0,last=0;
+let s=17;const R=()=>(s=s*16807%2147483647)/2147483647;
+// 작은 사진 240장: 스물네 칸 열 줄. 칸마다 하늘, 땅, 사람이나 건물
+const P=[['#9cc4d8','#4f7f5a'],['#f0c68a','#7a4a34'],['#c7d6d0','#5e6f66'],['#5b7f9e','#22394a'],['#e6b4a2','#8b5a55'],['#d9dde0','#8f9aa2'],['#7fa7a0','#2f5450'],['#efe0b8','#b98a45']],T=Array.from({length:240},()=>({p:P[R()*8|0],h:.45+R()*.3,k:R()*4|0,a:R(),b:R(),d:1}));
+function one(t,X,Y,w,h){x.fillStyle=t.p[0];x.fillRect(X,Y,w,h);x.fillStyle=t.p[1];const y=Y+h*t.h;if(t.k==0){x.beginPath();x.moveTo(X,Y+h);x.lineTo(X,y);x.quadraticCurveTo(X+w*t.a,y-h*.35,X+w,y+3);x.lineTo(X+w,Y+h);x.fill()}else x.fillRect(X,y,w,Y+h-y);
+ if(t.k==1){x.fillStyle='#f6efe2';x.beginPath();x.arc(X+w*(.25+.5*t.a),Y+h*.25,4,0,7);x.fill()}if(t.k==2){x.fillStyle='#22262a';for(let i=0;i<3;i++){const q=X+6+i*8+t.a*3;x.beginPath();x.arc(q,y-7,2.6,0,7);x.fill();x.fillRect(q-2.6,y-4,5.2,10)}}if(t.k==3){x.fillStyle='#f3ede0';x.fillRect(X+w*.2,y-12,w*.5*(.6+t.b*.5),12);x.fillStyle=t.p[1];x.fillRect(X+w*.28,y-9,4,5);x.fillRect(X+w*.46,y-9,4,5)}}
+function draw(){x.clearRect(0,0,852,474);const w=32.5,h=43.4;T.forEach((t,i)=>{const r=i/24|0,X=i%24*35.6,Y=r*47.6;if(t.d<=0){x.strokeStyle='#2a3238';x.strokeRect(X+.5,Y+.5,w-1,h-1);return}const sel=r<row&&!gone;x.save();x.globalAlpha=t.d;one(t,X,Y,w,h);if(!sel){x.fillStyle='#050708b0';x.fillRect(X,Y,w,h)}x.restore()});
+ if(!gone){const Y=row*47.6-2;x.fillStyle='#ff8a1c';x.fillRect(0,Y-.5,852,3);x.beginPath();x.moveTo(852,Y+1);x.lineTo(838,Y-8);x.lineTo(838,Y+10);x.fill()}}
+const M=['3월','3월','4월','4월','5월','5월','6월','6월','7월','7월'];
+function ui(){const n=row*24;$('h').textContent=gone?'지웠다':`3월부터 ${M[row-1]}까지, ${n}장을 지운다`;$('n1').textContent=$('n2').textContent=(gone?0:n)+'장';$('fill').style.width=ch*100+'%';$('n2').style.clipPath=`inset(0 ${100-ch*100}% 0 0)`;$('arc').style.strokeDashoffset=421*(1-ch);$('fire').classList.toggle('ok',!!armed);$('fire').setAttribute('aria-disabled',!armed);$('dial').style.transform=`rotate(${-135+row*27}deg)`;$('dial').setAttribute('aria-valuenow',row);
+ $('msg').innerHTML=gone?'손잡이를 돌리면 처음으로 돌아간다.':armed?`되돌릴 수 없다. <b style="color:#ffb35c">${Math.ceil(left)}초</b> 안에 주황 단추를 눌러야 지워진다.`:hold?'채우는 동안 손을 떼면 멈춘다.':'아래 손잡이로 범위를 정하고, 회색 단추를 끝까지 눌러 채운다.'}
+function tick(t){const d=Math.min(.05,(t-last)/1000||0);last=t;if(!gone){if(hold&&!armed){ch=Math.min(1,ch+d/1.5);if(ch>=1){armed=1;left=8}}else if(!hold&&!armed)ch=Math.max(0,ch-d*1.6);if(armed){left-=d;if(left<=0){armed=0;ch=0;hold=0}}}else{let k=0;T.forEach((v,i)=>{if(i<row*24&&v.d>0){v.d-=d*(2.4+(i%24)/8);k=1}});draw()}ui();requestAnimationFrame(tick)}
+const H=v=>e=>{e.preventDefault();if(gone)return;hold=v};$('chg').onpointerdown=H(1);['pointerup','pointerleave','pointercancel'].forEach(n=>$('chg').addEventListener(n,H(0)));$('chg').onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(!gone)hold=1}};$('chg').onkeyup=()=>hold=0;
+$('fire').onclick=()=>{if(armed){gone=1;armed=0;ch=0}};
+let y=null;const set=v=>{if(gone){gone=0;T.forEach(t=>t.d=1)}armed=0;ch=0;row=Math.max(1,Math.min(10,v));draw()};$('dial').onpointerdown=e=>{y=[e.clientY-e.clientX,row];$('dial').setPointerCapture(e.pointerId)};$('dial').onpointermove=e=>{if(y){const v=y[1]+Math.round((y[0]-(e.clientY-e.clientX))/26);v!=row&&set(v)}};$('dial').onpointerup=()=>y=null;$('dial').onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();set(row+d)}};
+draw();ch=1;armed=1;left=8;requestAnimationFrame(tick);
+</script></html>

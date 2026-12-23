@@ -1,0 +1,63 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>테는 소리, 띠는 빛, 얼굴은 고르기</title>
+<style>*{box-sizing:border-box;margin:0}body{background:#0d1013;overflow:hidden;font-family:Pretendard,'Noto Sans KR',sans-serif;color:#f3e6d6;word-break:keep-all}
+.s{position:relative;width:1366px;height:1024px;margin:auto}canvas{position:absolute;inset:0;touch-action:none}
+.r{position:absolute;left:842px;width:440px;display:grid;grid-template-columns:104px 1fr;font-size:17px;line-height:1.55;color:#e8d8c6;pointer-events:none}
+.r b{font-size:26px;line-height:1.2;font-weight:750;letter-spacing:-.03em;color:#fff3e2}
+.n{position:absolute;left:842px;top:958px;font-size:16px;color:#cfbfae}
+.sr{position:absolute;width:2px;height:2px;opacity:.01}</style>
+<div class="s"><canvas id="c" width="1366" height="1024" aria-hidden="true"></canvas>
+<div class="r" style="top:590px"><b>테</b><span>돌리면 소리만 커지고 작아진다.</span></div>
+<div class="r" style="top:648px"><b>띠</b><span>문지르면 불빛만 밝아지고 어두워진다.</span></div>
+<div class="r" style="top:706px"><b>얼굴</b><span>누르면 다음 단계로 넘어간다. 둥근 얼굴은 위아래가 좁아서 글이 세 줄을 넘지 못한다.</span></div>
+<p class="n">두 그림은 한 몸처럼 움직인다. 시각과 단계는 지어낸 예</p>
+<input class="sr" id="iv" type="range" min="0" max="20" aria-label="소리"><input class="sr" id="il" type="range" min="0" max="100" aria-label="불빛"><button class="sr" id="ib" aria-label="다음 단계"></button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1366,H=1024;let vol=8,lum=.8,st=0,hover='';
+const S=[['10:30','저녁 신호','벽난로 소리','#ffab5c'],['10:52','잠들 준비','빗소리','#ff8b4a'],['11:20','소리 덮기','낮은 바람','#e8653c'],['02:14','다시 재우기','먼 파도','#b8452f'],['06:50','해 뜨는 중','참새 두 마리','#ffd592']];
+// 비스듬한 얼굴: 축 방향 36도, 짧은 반지름 202, 긴 반지름 246
+const P=[318,408],T=36*Math.PI/180,a=202,b=246,A=[Math.cos(T),Math.sin(T)],BL=150;
+const co=Math.cos(T),si=Math.sin(T),m11=a*co*co+b*si*si,m12=(a-b)*si*co,m22=a*si*si+b*co*co;
+function mix(h,k,l=[0,0,0]){const n=parseInt(h.slice(1),16);return`rgb(${[n>>16,n>>8&255,n&255].map((v,i)=>v*k+l[i]*(1-k)|0)})`}
+function el(cx,cy,k=1){x.ellipse(cx,cy,a*k,b*k,T,0,7)}
+function hull(p,q,k1,k2){ // 두 타원을 잇는 옆면
+ x.beginPath();x.ellipse(p[0],p[1],a*k1,b*k1,T,Math.PI/2,-Math.PI/2);x.lineTo(q[0]+b*k2*si,q[1]-b*k2*co);x.ellipse(q[0],q[1],a*k2,b*k2,T,-Math.PI/2,Math.PI/2);x.closePath()}
+const at=d=>[P[0]+A[0]*d,P[1]+A[1]*d];
+let sd=3;const R=()=>(sd=sd*16807%2147483647)/2147483647;
+const wood=document.createElement('canvas');wood.width=W;wood.height=300;{const w=wood.getContext('2d');w.fillStyle='#2a1a12';w.fillRect(0,0,W,300);for(let i=0;i<150;i++){w.strokeStyle=R()>.5?`rgba(150,88,48,${R()*.22})`:`rgba(10,4,2,${R()*.4})`;w.lineWidth=.6+R()*2.4;w.beginPath();const y=Math.pow(R(),1.5)*300,f=R()*6;for(let X=0;X<=W+30;X+=30)w.lineTo(X,y+Math.sin(X/260+f)*(2+y/40)+Math.sin(X/90+f)*1.2);w.stroke()}}
+function face(col){ // 반지름 1인 원 안에 그린다
+ const g=x.createRadialGradient(-.3,-.5,.1,0,0,1.02);g.addColorStop(0,'#22201f');g.addColorStop(.5,'#0b0a0a');g.addColorStop(1,'#050404');x.fillStyle=g;x.beginPath();x.arc(0,0,.9,0,7);x.fill();
+ const o=S[st];x.textAlign='center';x.textBaseline='alphabetic';const t=(s,y,z,w,f)=>{x.save();x.translate(0,y);x.scale(.01,.01);x.font=`${w} ${z}px Pretendard`;x.fillStyle=f;x.fillText(s,0,0);x.restore()};
+ t(o[1],-.42,14,650,mix(col,.75,[255,240,220]));t(o[0],.1,49,700,'#fff6ea');t(o[2],.41,14.5,550,'#eadccd');
+ for(let i=0;i<5;i++){x.fillStyle=i==st?col:'#6a5e54';x.beginPath();x.arc((i-2)*.085,.66,.021,0,7);x.fill()}
+ // 테: 소리 스무 눈금
+ for(let i=0;i<20;i++){const q=(-225+i*270/19)*Math.PI/180;x.strokeStyle=i<vol?mix(col,1):'#5d4b41';x.lineWidth=i<vol?.026:.014;x.beginPath();x.moveTo(Math.cos(q)*.925,Math.sin(q)*.925);x.lineTo(Math.cos(q)*.975,Math.sin(q)*.975);x.stroke()}}
+function body(q){const u=[q[0]+b*si,q[1]-b*co],d=[q[0]-b*si,q[1]+b*co];x.beginPath();x.ellipse(q[0],q[1],a,b,T,Math.PI/2,-Math.PI/2);x.lineTo(...u);x.bezierCurveTo(u[0]+128,u[1]+93,818,540,818,742);x.lineTo(816,836);x.bezierCurveTo(814,858,740,872,622,872);x.bezierCurveTo(520,872,448,862,434,838);x.bezierCurveTo(420,806,380,757,d[0],d[1]);x.closePath()}
+function draw(){const col=S[st][3],k=lum;
+ x.fillStyle='#14181c';x.fillRect(0,0,W,H);let g=x.createRadialGradient(420,470,60,470,430,980);g.addColorStop(0,mix(col,.62*k+.02,[20,24,28]));g.addColorStop(.35,mix(col,.3*k+.01,[20,24,28]));g.addColorStop(1,'#0e1114');x.fillStyle=g;x.fillRect(0,0,W,800);
+ // 탁자
+ const Y=800;x.drawImage(wood,0,Y,W,H-Y);g=x.createRadialGradient(360,Y+10,20,360,Y+10,760);g.addColorStop(0,mix(col,1).replace('rgb','rgba').replace(')',`,${.7*k})`));g.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=g;x.fillRect(0,Y,W,H-Y);x.fillStyle='#0008';x.fillRect(0,Y,W,2);
+ // 몸통 그림자와 반사
+ x.save();x.filter='blur(16px)';x.fillStyle='#000c';x.beginPath();x.ellipse(632,872,250,22,0,0,7);x.fill();x.restore();
+ // 흰 몸통: 띠 뒤로 이어지다 바닥에서 납작하게 잘린다
+ const q=at(BL),e=at(360);x.save();x.beginPath();x.rect(0,0,W,880);x.clip();body(q);g=x.createLinearGradient(740,330,470,880);[[0,'#cfc7c1'],[.2,'#b4aca7'],[.5,'#8a8380'],[.8,'#575252'],[1,'#393536']].forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fill();
+ g=x.createLinearGradient(...q,...at(BL+300));g.addColorStop(0,mix(col,1).replace('rgb','rgba').replace(')',`,${.75*k})`));g.addColorStop(.45,mix(col,1).replace('rgb','rgba').replace(')',`,${.12*k})`));g.addColorStop(1,'#0000');x.fillStyle=g;x.fill();
+ // 바닥의 소리 틈
+ x.restore();for(let i=0;i<46;i++){const t=i/45*2-1,X=626+Math.sin(t*1.5)*184,w=7*Math.cos(t*1.42);x.fillStyle='#0c0a0a';x.fillRect(X-w/2,836+Math.cos(t*1.5)*12,w,17)}
+ // 빛 띠
+ hull(P,q,1,1);x.save();if(k>.03){x.shadowColor=col;x.shadowBlur=110*k}g=x.createLinearGradient(...P,...q);const hot=(z)=>mix(z,k,[52,42,38]);[[0,hot('#7c1f10')],[.12,hot(col)],[.4,hot('#fff0d2')],[.72,hot('#fff6e4')],[.93,hot(col)],[1,hot('#8a2a14')]].forEach(s=>g.addColorStop(...s));
+ // 띠는 앞 타원에서 뒤 타원까지 축을 따라 밝아졌다 어두워진다
+ x.fillStyle=hot(col);x.fill();x.restore();for(let i=60;i>=0;i--){const d=i/60*BL,u=i/60,z=u<.12?mix('#8a2410',k,[40,30,28]):u>.95?mix('#7a2412',k,[30,24,22]):null;const w=Math.sin(Math.min(1,Math.max(0,(u-.1)/.85))*Math.PI);x.beginPath();const p=at(d);el(p[0],p[1]);x.fillStyle=z||mix(col,1-.86*w*k-(1-k)*.0,[255,246,226]);if(!z)x.globalAlpha=1;x.fillStyle=z||(()=>{const n=parseInt(col.slice(1),16),q=[n>>16,n>>8&255,n&255].map((v,j)=>(v*(1-.88*w)+[255,247,228][j]*.88*w)*k+[54,44,40][j]*(1-k)|0);return`rgb(${q})`})();x.fill()}
+ // 얼굴 유리와 테
+ x.beginPath();el(P[0],P[1]);g=x.createLinearGradient(P[0]-180,P[1]-200,P[0]+180,P[1]+220);g.addColorStop(0,'#5b3a30');g.addColorStop(.3,'#24130f');g.addColorStop(.75,mix(col,.4*k,[36,20,16]));g.addColorStop(1,mix(col,.75*k,[40,22,18]));x.fillStyle=g;x.fill();x.lineWidth=2;x.strokeStyle='#ffd9b066';x.stroke();
+ x.save();x.transform(m11,m12,m12,m22,P[0],P[1]);face(col);x.restore();
+ // 정면: 화면에서 쓰는 부품
+ const C=[1056,318],r=214;x.save();x.shadowColor=col;x.shadowBlur=70*k;x.fillStyle=mix(col,k,[54,44,40]);x.beginPath();x.arc(...C,r+18,0,7);x.fill();x.restore();g=x.createRadialGradient(...C,r,...C,r+18);g.addColorStop(0,mix('#7a2412',k,[30,24,22]));g.addColorStop(.35,mix(col,k,[54,44,40]));g.addColorStop(.75,mix('#fff2d8',k,[64,54,50]));g.addColorStop(1,mix(col,k,[50,40,36]));x.fillStyle=g;x.beginPath();x.arc(...C,r+18,0,7);x.fill();x.fillStyle='#1b100c';x.beginPath();x.arc(...C,r,0,7);x.fill();x.save();x.transform(r,0,0,r,...C);face(col);x.restore();
+ iv.value=vol;il.value=lum*100}
+// 손: 두 그림 모두에서 테, 띠, 얼굴을 가린다
+let D=null;function hit(X,Y){let d=Math.hypot(X-1056,Y-318)/214;if(d<1.16)return{z:d<.8?'f':d<1.01?'r':'b',t:Math.atan2(Y-318,X-1056)};const det=m11*m22-m12*m12,u=X-P[0],v=Y-P[1],i=(m22*u-m12*v)/det,j=(m11*v-m12*u)/det;d=Math.hypot(i,j);if(d<1.02)return{z:d<.8?'f':'r',t:Math.atan2(j,i)};const s=u*A[0]+v*A[1];if(s>0&&s<BL+a&&Math.abs(-u*A[1]+v*A[0])<b)return{z:'b',t:0};return{z:''}}
+const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+c.onpointerdown=e=>{const p=pt(e),h=hit(...p);if(!h.z)return;c.setPointerCapture(e.pointerId);D={...h,p};if(h.z=='f'){st=(st+1)%5;draw()}};
+c.onpointermove=e=>{const p=pt(e),h=hit(...p);if(!D){c.style.cursor=h.z=='f'?'pointer':h.z?'grab':'default';return}if(D.z=='r'){let q=h.t-D.t;q=Math.atan2(Math.sin(q),Math.cos(q));D.s=(D.s||0)+q;D.t=h.t;while(Math.abs(D.s)>.24){vol=Math.max(0,Math.min(20,vol+Math.sign(D.s)));D.s-=.24*Math.sign(D.s)}draw()}if(D.z=='b'){lum=Math.max(0,Math.min(1,lum+(p[0]-D.p[0]-(p[1]-D.p[1]))*.004));D.p=p;draw()}};
+c.onpointerup=()=>D=null;iv.oninput=()=>{vol=+iv.value;draw()};il.oninput=()=>{lum=il.value/100;draw()};ib.onclick=()=>{st=(st+1)%5;draw()};
+draw();document.fonts.ready.then(draw);
+</script></html>

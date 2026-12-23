@@ -1,0 +1,67 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>뚜껑에서 펴지는 등</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{width:1366px;height:1024px;overflow:hidden;font-family:Pretendard,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+body{--t:#1d2c4c;--s:#44536f;background:#e9edf8;color:var(--t);transition:background .8s,color .8s}
+body.on{--t:#eef0fa;--s:#b9c3dc;background:#1a2440}
+.bg{position:absolute;inset:0;background:radial-gradient(900px 700px at 78% 40%,#f8f9fe,transparent 70%);transition:opacity .8s}.on .bg{background:radial-gradient(620px 560px at 69% 46%,rgba(255,190,104,.42),transparent 72%)}
+canvas{position:absolute;left:520px;top:0;width:846px;height:1024px;cursor:ns-resize;touch-action:none}
+.l{position:absolute;left:64px;top:86px;width:420px}h1{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.24}
+.l p{margin-top:16px;font-size:17px;line-height:1.7;color:var(--s)}
+.sec{position:absolute;left:64px;top:372px;width:400px}.sec svg{display:block;overflow:visible}.sec h2{font-size:17px;font-weight:600;margin-bottom:22px}
+.sec text{font-size:16px;fill:var(--s)}
+.bt{position:absolute;left:64px;top:822px;display:flex;gap:10px}
+.bt button{all:unset;cursor:pointer;height:52px;padding:0 24px;font-size:18px;font-weight:600;background:#97d3cf;color:#12343a;box-shadow:inset 0 1px 0 #d6f3f0,inset 0 -3px 0 #6fb2af,0 8px 16px -8px rgba(30,60,90,.5);border-radius:5px}
+.bt button:active{box-shadow:inset 0 2px 3px #5b9c9a;transform:translateY(1px)}.bt button:focus-visible{outline:3px solid #c98a2b;outline-offset:3px}
+.no{position:absolute;left:64px;top:902px;width:400px;font-size:16px;line-height:1.6;color:var(--s)}
+</style><div class="bg"></div>
+<div class="l"><h1>얇은 뚜껑을 들면<br>이레가 펴진다</h1><p>주름 하나가 하루다. 접어 두어도 모서리는 모두 보여서 며칠이 들었는지 셀 수 있다. 그림은 주름을 가로질러 이어지고, 다 펴야 온전해진다.</p></div>
+<div class="sec"><h2>옆에서 본 주름</h2><svg width="400" height="370" id="sv"></svg></div>
+<div class="bt"><button id="op">접기</button><button id="li">불 켜기</button></div>
+<p class="no">등을 잡고 위아래로 끌거나 화살표 단추를 누른다. <br>일기 내용은 지어낸 예.</p>
+<canvas id="c" tabindex="0" role="img" aria-label="이레 일기. 월 첫눈, 화 병원, 수 도서관, 목 김장, 금 동창, 토 산책, 일 늦잠"></canvas>
+<script>
+const c=document.getElementById('c'),q=Math.max(1,devicePixelRatio||1);c.width=846*q;c.height=1024*q;const x=c.getContext('2d');x.scale(q,q);
+const D=[['월','첫눈이 와서 천천히 걸었다'],['화','치과. 생각보다 안 아팠다'],['수','도서관에서 빌린 책 세 권'],['목','어머니와 김장 스무 포기'],['금','동창 셋과 국밥'],['토','강가를 두 바퀴 돌았다'],['일','열 시까지 잤다']];
+const CX=430,R=258,V=22,UP=58,DN=32,TOP=150;let o=0,to=1,n=0,tn=0;
+// 주름을 가로지르는 그림: 달과 산과 가지
+const PW=516,PH=630,pic=document.createElement('canvas');pic.width=PW*2;pic.height=PH*2;const p=pic.getContext('2d');p.scale(2,2);
+p.fillStyle='#fff3cf';p.beginPath();p.arc(388,142,84,0,7);p.fill();
+[[446,.16,'#4f6fa6'],[506,.17,'#46639a'],[562,.20,'#34508a']].forEach(([y,a,k],i)=>{p.globalAlpha=a;p.fillStyle=k;p.beginPath();p.moveTo(0,PH);for(let u=0;u<=PW;u+=4)p.lineTo(u,y-34*Math.sin(u/61+i*2.1)-16*Math.sin(u/23+i)-(u>PW*.62?(u-PW*.62)*.34:0));p.lineTo(PW,PH);p.fill()});p.globalAlpha=1;
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=a=>`rgb(${a.map(v=>v|0)})`;
+function facet(y0,y1,w0,w1,col,sy,sh,dark){const h=y1-y0;if(h<.4)return;const bow=9;
+ x.save();x.beginPath();x.moveTo(CX-w0,y0);x.quadraticCurveTo(CX,y0+bow*2,CX+w0,y0);x.lineTo(CX+w1,y1);x.quadraticCurveTo(CX,y1+bow*2,CX-w1,y1);x.closePath();x.fillStyle=rgb(col);x.fill();x.clip();
+ x.globalAlpha=.9;x.drawImage(pic,0,sy*2,PW*2,sh*2,CX-R,y0,R*2,h+bow);x.globalAlpha=1;
+ // 세로 잔주름: 둥근 통이라 가장자리로 갈수록 촘촘하다
+ const N=58;for(let i=0;i<=N;i++){const s=-Math.cos(Math.PI*i/N),b=bow*(1-s*s);x.strokeStyle=i%2?`rgba(255,255,255,${.30-.1*n})`:`rgba(40,60,110,${.13+.05*dark})`;x.lineWidth=1.2;x.beginPath();x.moveTo(CX+s*w0,y0+b);x.lineTo(CX+s*w1,y1+b);x.stroke()}
+ // 둥근 통의 그늘
+ let g=x.createLinearGradient(CX-R,0,CX+R,0);const e=n>.5?'120,50,10':'34,52,104';g.addColorStop(0,`rgba(${e},.38)`);g.addColorStop(.2,`rgba(${e},.05)`);g.addColorStop(.36,'rgba(255,255,255,.22)');g.addColorStop(.72,`rgba(${e},.04)`);g.addColorStop(1,`rgba(${e},.46)`);x.fillStyle=g;x.fillRect(CX-R-4,y0-4,R*2+8,h+30);
+ x.restore()}
+function disc(y,h,w,top){ // 양철 테
+ const g=x.createLinearGradient(CX-w,0,CX+w,0);['#5fa3a2','#a9dedb','#d3f1ee','#93cdca','#77b8b6','#4f8f90'].forEach((k,i)=>g.addColorStop(i/5,k));
+ x.fillStyle=g;x.beginPath();x.moveTo(CX-w,y);x.quadraticCurveTo(CX,y+20,CX+w,y);x.lineTo(CX+w,y+h);x.quadraticCurveTo(CX,y+h+22,CX-w,y+h);x.closePath();x.fill();
+ x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=1.5;x.beginPath();x.moveTo(CX-w,y+1);x.quadraticCurveTo(CX,y+21,CX+w,y+1);x.stroke();if(n>.02){x.fillStyle=`rgba(20,30,60,${.42*n})`;x.fill()}}
+function tin(){ // 바닥에 남은 아랫상자: 안쪽은 금빛 양철
+ const y=884,w=236,h=66,b=20;x.fillStyle='#4c3f1c';x.beginPath();x.ellipse(CX,y,w,b,0,0,7);x.fill();let g=x.createLinearGradient(CX-w,0,CX+w,0);['#1f1a0c','#8d7634','#e3cb78','#5d4d22','#a98f45','#2a2310'].forEach((k,i)=>g.addColorStop(i/5,k));x.save();x.clip();x.fillStyle=g;x.fillRect(CX-w,y-b,w*2,b*1.35);x.restore();
+ g=x.createLinearGradient(CX-w,0,CX+w,0);['#5fa3a2','#a9dedb','#cdeeeb','#93cdca','#77b8b6','#4f8f90'].forEach((k,i)=>g.addColorStop(i/5,k));x.fillStyle=g;x.beginPath();x.moveTo(CX-w,y);x.lineTo(CX-w,y+h);x.ellipse(CX,y+h,w,b,0,Math.PI,0,true);x.lineTo(CX+w,y);x.ellipse(CX,y,w,b,0,0,Math.PI);x.closePath();x.fill();if(n>.02){x.fillStyle=`rgba(20,30,60,${.5*n})`;x.fill()}
+ x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.beginPath();x.ellipse(CX,y,w,b,0,0,Math.PI);x.stroke();x.strokeStyle='rgba(30,80,84,.3)';x.lineWidth=1.5;x.beginPath();x.ellipse(CX,y+11,w,b,0,0,Math.PI);x.stroke()}
+function rows(){const e=.09+.91*o;return{u:UP*e,d:DN*e}}
+function draw(){x.clearRect(0,0,846,1024);const{u,d}=rows(),H=(u+d)*7,y=TOP;
+ // 막대와 끈
+ x.strokeStyle='#b99467';x.lineCap='round';x.lineWidth=9;x.beginPath();x.moveTo(CX,34);x.lineTo(860,8);x.stroke();x.strokeStyle='rgba(255,240,214,.55)';x.lineWidth=2;x.beginPath();x.moveTo(CX,31);x.lineTo(860,5);x.stroke();
+ [-1,1].forEach(s=>{x.strokeStyle='#1f4a3c';x.lineWidth=6;x.beginPath();x.moveTo(CX,34);x.quadraticCurveTo(CX+s*50,74,CX+s*70,TOP);x.stroke();x.setLineDash([3,6]);x.strokeStyle='#4d8a73';x.lineWidth=3;x.stroke();x.setLineDash([])});
+ // 바닥 그림자
+ const sy=966,ga=x.createRadialGradient(CX+10,sy,10,CX+10,sy,330);ga.addColorStop(0,n>.5?'rgba(255,180,90,.34)':'rgba(60,76,130,.32)');ga.addColorStop(1,'rgba(60,76,130,0)');x.save();x.translate(0,sy);x.scale(1,.13);x.translate(0,-sy);x.fillStyle=ga;x.fillRect(0,sy-340,846,680);x.restore();
+ tin();disc(TOP-9,12,R-V+6);
+ for(let i=0;i<7;i++){const k=i/6,y0=y+i*(u+d);let a=mix([226,232,247],[176,193,226],k),b=mix([174,188,222],[92,121,170],k);const m=1-Math.abs(i-3.4)/5;a=mix(a,mix([255,196,116],[255,226,164],m),n);b=mix(b,mix([212,124,52],[240,164,82],m),n);
+  facet(y0,y0+u,R-V,R,a,i*90,58,0);facet(y0+u,y0+u+d,R,R-V,b,i*90+58,32,1);
+  x.save();x.strokeStyle=n>.5?'rgba(255,238,200,.8)':'rgba(255,255,255,.85)';x.lineWidth=1.4;x.beginPath();x.moveTo(CX-R,y0+u);x.quadraticCurveTo(CX,y0+u+18,CX+R,y0+u);x.stroke();
+  if(o>.35){x.globalAlpha=Math.min(1,(o-.35)*2.2);x.translate(CX-196,y0+u*.5+9);x.scale(1,Math.max(.1,o));x.fillStyle=n>.5?'#43200a':'#15233f';x.textBaseline='middle';x.font='700 21px Pretendard';x.fillText(D[i][0],0,0);x.font='600 20px Pretendard';x.fillText(D[i][1],40,3)}x.restore()}
+ disc(y+H-3,20,R+4);
+ const bx=op;const w=o>.5?'접기':'펴기';if(bx.textContent!=w)bx.textContent=w}
+function side(){const{u,d}=rows();const s=.55;let P='',yy=6;const a=Math.round(2*Math.atan((UP*(.09+.91*o)+DN*(.09+.91*o))/2/52)*180/Math.PI);P=`M40 ${yy}`;for(let i=0;i<7;i++){yy+=u*s;P+=`L104 ${yy}`;yy+=d*s;P+=`L40 ${yy}`}
+ const ym=6+u*s;sv.innerHTML=`<path d="${P}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 6H40M24 ${yy}H40" stroke="#6fb2af" stroke-width="7"/><path d="M112 ${ym}H168" stroke="#c98a2b" stroke-width="1.5"/><text x="178" y="${ym+6}" style="fill:var(--t);font-weight:600">바깥 모서리</text><text x="178" y="${ym+32}">접어도 보이는 곳</text><path d="M48 ${yy}H168" stroke="#c98a2b" stroke-width="1.5"/><text x="178" y="${Math.max(ym+66,yy+6)}" style="fill:var(--t);font-weight:600">안쪽 골</text><text x="178" y="${Math.max(ym+92,yy+32)}">지금 펴진 정도 ${Math.round(o*100)}%</text>`}
+let need=true;function tick(){const a=to-o,b=tn-n;if(Math.abs(a)>.001||Math.abs(b)>.001||need){o+=a*.11;n+=b*.09;if(Math.abs(a)<=.001)o=to;if(Math.abs(b)<=.001)n=tn;draw();side();need=false}requestAnimationFrame(tick)}
+op.onclick=()=>to=to>.5?0:1;li.onclick=()=>{tn=tn?0:1;document.body.classList.toggle('on',!!tn);li.textContent=tn?'불 끄기':'불 켜기'};
+let g0=null;c.onpointerdown=e=>{g0=[e.clientY,o];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(g0)to=Math.max(0,Math.min(1,g0[1]+(e.clientY-g0[0])/520))};c.onpointerup=()=>g0=null;c.onkeydown=e=>{if(e.key=='ArrowDown')to=Math.min(1,to+.15);if(e.key=='ArrowUp')to=Math.max(0,to-.15)};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)o=1;document.fonts.ready.then(()=>{need=true;tick()});
+</script></html>
