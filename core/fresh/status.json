@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-23 08:41 KST",
- "ok": false,
+ "checked_at": "2026-12-23 18:22 KST",
+ "ok": true,
  "items": [
   {
    "id": "wind",
@@ -28,9 +28,10 @@
    "owner": "이 저장소 · chart-daily 액션",
    "retry": "chart-daily.yml",
    "expected": "2026-12-22",
-   "actual": "2026-12-21",
-   "state": "late",
-   "msg": "1거래일 늦음"
+   "actual": "2026-12-22",
+   "state": "ok",
+   "msg": "",
+   "made": "12-23 11:03"
   },
   {
    "id": "picker_live",
@@ -128,11 +129,11 @@
    "id": "content:wind:vix",
    "app": "증시 풍향계 · VIX",
    "kind": "content",
-   "state": "ok",
+   "state": "skip",
    "sev": "high",
-   "actual": "17.34",
+   "actual": "17.35",
    "expected": "2026-12-22",
-   "msg": "",
+   "msg": "기준 시세(^VIX 2026-12-22) 없음 — 확인 못 함",
    "owner": "wind",
    "pub": "2026-12-22"
   },
@@ -140,11 +141,11 @@
    "id": "content:wind:us10y",
    "app": "증시 풍향계 · 미 10년물",
    "kind": "content",
-   "state": "ok",
+   "state": "skip",
    "sev": "high",
    "actual": "5.01",
    "expected": "2026-12-22",
-   "msg": "",
+   "msg": "기준 시세(^TNX 2026-12-22) 없음 — 확인 못 함",
    "owner": "wind",
    "pub": "2026-12-22"
   },
@@ -152,11 +153,11 @@
    "id": "content:wind:kospi",
    "app": "증시 풍향계 · 코스피",
    "kind": "content",
-   "state": "ok",
+   "state": "skip",
    "sev": "high",
    "actual": "5,173.41",
    "expected": "2026-12-22",
-   "msg": "",
+   "msg": "기준 시세(^KS11 2026-12-22) 없음 — 확인 못 함",
    "owner": "wind",
    "pub": "2026-12-22"
   },
@@ -176,16 +177,14 @@
  "prices": [
   {
    "ticker": "NVDA",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-22",
-   "behind": [
-    "Picker"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-21",
-     "close": 141.44
+     "date": "2026-12-22",
+     "close": 134.93
     },
     "Stock": {
      "date": "2026-12-22",
@@ -199,16 +198,14 @@
   },
   {
    "ticker": "AAPL",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-22",
-   "behind": [
-    "Picker"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-21",
-     "close": 342.01
+     "date": "2026-12-22",
+     "close": 341.54
     },
     "Stock": {
      "date": "2026-12-22",
@@ -222,16 +219,14 @@
   },
   {
    "ticker": "MSFT",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-22",
-   "behind": [
-    "Picker"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-21",
-     "close": 458.76
+     "date": "2026-12-22",
+     "close": 458.91
     },
     "Stock": {
      "date": "2026-12-22",
@@ -245,16 +240,14 @@
   },
   {
    "ticker": "TSM",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-22",
-   "behind": [
-    "Picker"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-21",
-     "close": 358.04
+     "date": "2026-12-22",
+     "close": 347.09
     },
     "Stock": {
      "date": "2026-12-22",
@@ -268,16 +261,14 @@
   },
   {
    "ticker": "AVGO",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-22",
-   "behind": [
-    "Picker"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-21",
-     "close": 399.79
+     "date": "2026-12-22",
+     "close": 388.94
     },
     "Stock": {
      "date": "2026-12-22",
@@ -291,16 +282,14 @@
   },
   {
    "ticker": "LLY",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-22",
-   "behind": [
-    "Picker"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-21",
-     "close": 1314.47
+     "date": "2026-12-22",
+     "close": 1321.72
     },
     "Stock": {
      "date": "2026-12-22",
@@ -313,9 +302,7 @@
    }
   }
  ],
- "retry": [
-  "chart-daily.yml"
- ],
+ "retry": [],
  "content_warn": [],
- "summary": "늦음 1 · 주의 6"
+ "summary": "모두 최신"
 }
