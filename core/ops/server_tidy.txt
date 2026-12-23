@@ -1,0 +1,14 @@
+== 2026-12-23 15:25:51
+906M	/srv/seoks/home/.gemini/antigravity-cli/conversations
+2026/12/23 06:45:20 INFO  : fffeab2b-b16f-45bc-ad0d-6ae86082322d.db: Copied (new)
+2026/12/23 06:45:20 INFO  : fffeab2b-b16f-45bc-ad0d-6ae86082322d.db: Deleted
+2026/12/23 06:45:20 INFO  :   873.219 MiB / 873.219 MiB, 100%, 824.374 KiB/s, ETA 0s
+남은 것 33M	/srv/seoks/home/.gemini/antigravity-cli/conversations
+== 여행 받은함
+72K	/var/lib/seoks-travel-inbox/auto_trips.json
+4.0K	/var/lib/seoks-travel-inbox/photos
+4.0K	/var/lib/seoks-travel-inbox/status.json
+64K	/var/lib/seoks-travel-inbox/trips_from_album.json
+2.1G	/var/lib/seoks-travel-inbox/.zip-m8r6t80u
+{"album_index": "ok", "album_index_geo": 7900, "built": 84, "share_write": "fail:PermissionError", "written": "local", "mode": "album", "trips": 84, "at": 1797751964}
+/dev/root        58G   44G   14G  76% /
