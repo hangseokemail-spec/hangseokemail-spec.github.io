@@ -22,9 +22,9 @@
    "asked": []
   }
  },
- "at": "2026-12-23T12:55+09:00",
+ "at": "2026-12-23T14:20+09:00",
  "bad": [
-  "ask: FileNotFoundError [Errno 2] No such file or directory: '/srv/seoks/repos/all/hangseokemail-spec.github.io@main/core/evo/find/ask/muse.txt'",
+  "ask: FileNotFoundError [Errno 2] No such file or directory: '/srv/seoks/repos/all/hangseokemail-spec.github.io@main+evo/core/evo/find/ask/muse.txt'",
   "시장 국면 아스트라 검증을 받지 못함(RuntimeError 답 모양이 다름)"
  ]
 }
