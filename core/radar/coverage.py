@@ -141,6 +141,11 @@ def yf_quarter(yf, period_end, call_date):
     return None
 
 
+# Yahoo '매출'이 회사가 발표하는 매출과 다른 정의인 회사 — 매출·성장률 빈칸을 Yahoo로 메우지 않는다.
+# MUFG 2026년 7~9월: 회사 발표 업무조이익 1조 5,774억 엔 → 1조 7,163억 엔(+8.8%, 재무 요약 highlights2609·2606), Yahoo는 2조 3,027억 엔(+24.5%)
+YF_REV_OTHER = {'MUFG'}
+
+
 def yf_metrics(yf, q):
     """Yahoo 한 분기 → 레이더 칸 값(마진 %, 금액 백만 달러, 성장률 %)."""
     if not q:
@@ -205,6 +210,9 @@ def apply(out, hub, cov_path=None):
         yf = yfb.get(tk)
         q = yf_quarter(yf, n.get('period_end'), co.get('call_date'))
         ym = yf_metrics(yf, q)
+        if tk in YF_REV_OTHER:
+            ym.pop('revenue', None)
+            ym.pop('rev_yoy', None)
         fill = {}
         if tk in GM_COST_YF:
             n.pop('gm_chg_bp', None)
