@@ -8,7 +8,7 @@ const X=i=>29+i*187,PW=15,S=document.getElementById('s'),Y=t=>478-(t+0)*17.5;
 let sel=2;
 const pts=[];for(let h=0;h<=168;h+=1){const d=Math.min(6,h/24|0),f=(h%24)/24;const hi=D[d][1],lo=D[d][2],nx=D[Math.min(6,d+1)][2],pv=d?D[d-1][1]:4;
  let t; if(f<.27){const k=(1-Math.cos(Math.PI*(f/.27+1)))/2; const mid=(pv+lo)/2; t=lo+(mid-lo)*(1-Math.sin(f/.27*Math.PI/2))}else if(f<.62){t=lo+(hi-lo)*(1-Math.cos(Math.PI*(f-.27)/.35))/2}else{const e=(hi+nx)/2;t=hi+(e-hi)*(1-Math.cos(Math.PI*(f-.62)/.38*.5))}
- if(h==168)t=3.5; pts.push([X(0)+PW/2+h/24*187,Y(t+Math.sin(h*2.1)*.28)])}
+ if(h==168)t=3.5; pts.push([X(0)+PW/2+h/24*187,Y(t+Math.sin(h*2.1)*.12)])}
 const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),area=line+`L1366 ${pts[168][1]}V700H0V${pts[0][1]}Z`;
 const mid=line.replace(/([ML])([\d.]+) ([\d.]+)/g,(m,a,x,y)=>a+x+' '+(+y*.62+232+Math.sin(x/61)*16).toFixed(1))+'V700H0Z';
 let snow='';let r=7;const R=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<150;i++){const x=X(4)+100+R()*250,y=185+R()*420;snow+=`<circle cx="${x}" cy="${y}" r="${2+R()*3.4}"/>`}
@@ -16,9 +16,9 @@ function draw(){let o=`<defs><clipPath id="m"><path d="${area}"/></clipPath><cli
 <rect width="1366" height="1024" fill="#141d1f"/><rect y="120" width="1366" height="620" fill="#a9d3e2"/>
 <path d="${area}" fill="#2f7b62"/><g clip-path="url(#m)">`;
  // 하루 최고가 영하인 날의 산은 희다
- o+=pts.slice(0,168).map((p,i)=>p[1]>Y(0)?`<rect x="${p[0]-.5}" y="150" width="9" height="560" fill="#f4f8f8"/>`:'').join('')+`</g>
+ o+=pts.slice(0,168).map((p,i)=>p[1]>Y(-.4)?`<rect x="${p[0]-.5}" y="150" width="9" height="560" fill="#f4f8f8"/>`:'').join('')+`</g>
 <path d="${mid}" fill="#1f5a4b"/>
-<rect y="612" width="1366" height="140" fill="#3f8fae"/><path d="M0 640H420M560 640H1366M180 668H900M1010 668H1366" stroke="#8cc4d8" stroke-width="2.5"/>
+<rect y="612" width="1366" height="140" fill="#3f8fae"/><path d="M0 640H420M560 640H1366M180 688H900M1010 688H1366" stroke="#8cc4d8" stroke-width="2.5"/>
 <path d="M0 ${Y(0)}H1366" stroke="#141d1f" stroke-width="1.5" stroke-dasharray="2 7"/>
 <g fill="#fff">${snow}</g>`;
  // 고르지 않은 칸은 그늘
@@ -26,7 +26,7 @@ function draw(){let o=`<defs><clipPath id="m"><path d="${area}"/></clipPath><cli
  const x0=X(sel)+PW/2,hi=D[sel][1],lo=D[sel][2],ph=pts[sel*24+15],pl=pts[sel*24+6];
  const t=n=>(n<0?'영하 '+-n:n)+'도';
  o+=`<circle cx="${ph[0]}" cy="${ph[1]}" r="8" fill="#e0301e" stroke="#fff" stroke-width="3"/><circle cx="${pl[0]}" cy="${pl[1]}" r="8" fill="#141d1f" stroke="#fff" stroke-width="3"/>
-<text x="${ph[0]}" y="${ph[1]-22}" text-anchor="middle" font-size="24" font-weight="800" fill="#141d1f">낮 3시</text><text x="${pl[0]+4}" y="${pl[1]+40}" text-anchor="middle" font-size="22" font-weight="700" fill="#141d1f" ${lo>0?'':''}>아침 6시</text>`;
+<text x="${ph[0]}" y="${ph[1]-22}" text-anchor="middle" font-size="24" font-weight="800" fill="#141d1f" stroke="#cfe6ee" stroke-width="6" stroke-linejoin="round" paint-order="stroke">낮 3시</text><text x="${pl[0]+14}" y="${pl[1]-18}" text-anchor="middle" font-size="22" font-weight="700" fill="#141d1f" stroke="#cfe6ee" stroke-width="6" stroke-linejoin="round" paint-order="stroke">아침 6시</text>`;
  // 난간과 마루
  o+=`<rect y="700" width="1366" height="12" fill="#141d1f"/><rect y="752" width="1366" height="272" fill="#141d1f"/>`;
  for(let i=0;i<49;i++)o+=`<path d="M${X(0)+PW/2+i*26.71} 706v50" stroke="#141d1f" stroke-width="5"/>`;

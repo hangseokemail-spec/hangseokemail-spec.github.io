@@ -16,7 +16,7 @@ o+=`<rect x="${X0+48*W-2.2}" y="${T}" width="4.4" height="${B-T}" fill="#f7faf9"
 o+=`<path d="M70 ${T+6}L96 484H1270L1296 ${T+6}Z" fill="#1a2423"/>`;for(let i=1;i<116;i++)o+=`<path d="M${96+i*10.12} 488L${70+i*10.57} ${T+2}" stroke="#2f3d3b" stroke-width="2"/>`;
 o+=`<path d="M92 480H1274" stroke="#f7faf9" stroke-width="12"/><path d="M70 ${T+7}H1296" stroke="#0d1615" stroke-width="7"/>`;
 // 해와 자리 수: 그해 마지막 칸의 기둥에 맞춘다
-E.forEach(([n,y],e)=>{const x=X0+n*W;o+=`<path d="M${x} 740V${e==4?800:800}" stroke="#0d1615" stroke-width="2"/><text x="${x+(e==4?2:4)}" y="862" text-anchor="end" font-size="58" font-weight="800" letter-spacing="-3" fill="#0d1615">${n}</text><text x="${x}" y="894" text-anchor="end" font-size="23" font-weight="500" fill="#24312f">${y}</text>`});
+E.forEach(([n,y],e)=>{const x=X0+n*W;o+=`<path d="M${x} 740V800" stroke="#0d1615" stroke-width="2"/><text x="${x+(e==4?2:4)}" y="${e==4?874:850}" text-anchor="end" font-size="${e==4?84:46}" font-weight="800" letter-spacing="${e==4?-4:-2}" fill="#0d1615">${n}</text><text x="${x}" y="${e==4?908:884}" text-anchor="end" font-size="23" font-weight="500" fill="#24312f">${y}</text>`});
 o+=`<text x="80" y="150" font-size="76" font-weight="800" letter-spacing="-3" fill="#0d1615">월드컵은 같은 자리를</text><text x="80" y="242" font-size="76" font-weight="800" letter-spacing="-3" fill="#0d1615">옆으로 이어 붙여 왔다</text><text x="82" y="300" font-size="26" fill="#33413f">한 칸이 본선에 나가는 나라 하나. 2026년에 열여섯 칸을 한꺼번에 늘렸다</text>
-<text x="80" y="976" font-size="17" fill="#33413f">남자 월드컵 본선 참가국 수. 1938년 15개국, 1950년 13개국은 기권 탓에 줄어 뺐다</text><text x="1286" y="976" text-anchor="end" font-size="17" fill="#33413f">자료 위키백과 FIFA 월드컵 문서</text>`;S.innerHTML=o;
+<text x="80" y="976" font-size="17" fill="#33413f">남자 월드컵 본선 참가국 수. 1938년 15개국, 1950년 13개국은 빠진 나라가 있어 줄었고 여기서는 뺐다</text><text x="1286" y="976" text-anchor="end" font-size="17" fill="#33413f">자료 위키백과 FIFA 월드컵 문서</text>`;S.innerHTML=o;
 </script></html>
