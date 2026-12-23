@@ -7,7 +7,7 @@ body{background:#000;color:#f2f5ee}
 <script>
 const cv=document.getElementById('c'),c=cv.getContext('2d');let s=61;const R=()=>(s=(s*16807)%2147483647)/2147483647;
 const N=2000,Q=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,a=i*2.399963,r=Math.sqrt(1-y*y);Q.push([r*Math.cos(a),y,r*Math.sin(a),.6+R()*.9])}
-// 방 여덟: 아래쪽 반구에 몰린다(알은 뒤쪽 반구에 든다)
+// 방 여덟: 읽기 좋게 고루 돌려 놓았다(실물의 생식세포는 뒤쪽 반구에 몰린다)
 const V=[['비 오는 창가',412,38,-30],['야간 버스 기사들',287,20,14],['느린 피아노',164,-24,40],['시험 전날',231,100,-6],['고양이와 둘이',98,150,24],['새벽 빵집',143,196,-20],['먼바다 소식',77,238,34],['첫차 기다리기',120,290,-34]].map(v=>{const a=v[2]*Math.PI/180,b=v[3]*Math.PI/180,k=.8;return{n:v[0],m:v[1],p:[k*Math.cos(b)*Math.sin(a),k*Math.sin(b),k*Math.cos(b)*Math.cos(a)]}});
 const CX=896,CY=512,S=446,sp=p=>Math.random;
 function draw(t){c.setTransform(2,0,0,2,0,0);c.fillStyle='#000';c.fillRect(0,0,1366,1024);const A=t*2*Math.PI/180000,co=Math.cos(A),si=Math.sin(A),rot=p=>[p[0]*co+p[2]*si,p[1],-p[0]*si+p[2]*co];

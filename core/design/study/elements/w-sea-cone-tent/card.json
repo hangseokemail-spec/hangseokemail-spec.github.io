@@ -38,10 +38,11 @@
    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3277106",
    "https://pmc.ncbi.nlm.nih.gov/articles/PMC2672551",
    "https://www.bio.mpg.de/268545/pigmentation-patterns",
-   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4930200/"
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4930200/",
+   "https://pubmed.ncbi.nlm.nih.gov/27285461/"
   ]
  },
- "measured": "본 것: 산 개체와 껍데기 사진 여섯 장. 두 장을 키워 꼭지의 방향을 보았다(사진의 주소와 허락을 적어 두지 못해 그림은 두지 않는다). 읽은 것: 고둥은 대개 하루 한 번 자라는 끝에 껍데기와 색소를 보탠다. 양옆의 물결이 빈 곳으로 다가와 닫히면 흰 세모가 남고, 물결 둘이 만나 꺼진 자리가 꼭지다. 2012년 논문은 비단청자고둥의 무늬를 내려면 때와 자리에 따라 바뀌는 밑그림이 더 필요하다고 적는다. 고친 것: 처음 화면은 세모가 거꾸로 서서 꼭지가 옛쪽을 보았다. 사진과 논문에 맞춰 뒤집었다. 실물과 다른 것: 세모 크기의 몫과 분홍 바탕은 디자인이 정한 값이다. 뱃길 기록은 지어낸 예다.",
+ "measured": "본 것: 산 개체와 껍데기 사진 여섯 장. 두 장을 키워 꼭지의 방향을 보았다(사진의 주소와 허락을 적어 두지 못해 그림은 두지 않는다). 읽은 것: 고둥은 대개 하루 한 번 자라는 끝에 껍데기와 색소를 보탠다(2009년 논문). 같은 논문의 모형에서는 색소가 넓게 멎으면 세모꼴 빈자리가 남고, 색소의 물결 둘이 만나면 함께 꺼지기도 한다. 양옆의 물결이 빈 곳으로 다가와 만난 자리가 꼭지라는 풀이는 이 둘을 이어 짐작한 것이다. 꼭지가 자라는 쪽을 보는 것은 다른 껍데기 사진(iNaturalist 124698343)에서 다시 보았다. 2012년 논문은 비단청자고둥의 무늬를 내려면 때와 자리에 따라 바뀌는 밑그림이 더 필요하다고 적는다. 고친 것: 처음 화면은 세모가 거꾸로 서서 꼭지가 옛쪽을 보았다. 사진과 논문에 맞춰 뒤집었다. 우리말 이름은 정식 국명인지 확인하지 못했다. 실물과 다른 것: 세모 크기의 몫과 분홍 바탕은 디자인이 정한 값이다. 뱃길 기록은 지어낸 예다.",
  "shot": "",
  "demo": "demo.html",
  "make": null,
@@ -51,6 +52,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC3277106",
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC2672551",
   "https://www.bio.mpg.de/268545/pigmentation-patterns",
-  "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4930200/"
+  "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4930200/",
+  "https://pubmed.ncbi.nlm.nih.gov/27285461/"
  ]
 }

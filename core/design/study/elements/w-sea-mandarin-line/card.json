@@ -32,13 +32,14 @@
   "반복": "띠의 폭은 어디나 비슷하고 갈래와 끊긴 자리가 저마다 다르다. 되풀이되는 조각은 없다.",
   "빈자리": "바다에는 빈자리가 없다. 대신 왼쪽 남색 판 23%가 쉬는 자리다.",
   "옮겨쓰기": "PPT: 진한 두 색 면이 맞닿는 곳에 남색 6pt 선. 앱: 지하철이나 등산 지도의 길 테두리. 게임: 길과 벽 사이에 남색 테 8~12px, 줍는 것은 노랑에 같은 남색 테.",
-  "색의정체": "파란빛은 푸른 색소다. 1995년에 이 종과 사촌 S. picturatus의 살갗에서 푸른 색소 알갱이를 담은 세포를 찾아 시아노포어라 이름 지었다. 물고기의 파랑이 흔히 구아닌 판의 구조색인 것과 갈린다. 색소의 성분은 아직 확정되지 않았고 2022년 일본 연구가 후보 분자 셋을 냈다. 주황과 노랑의 색소는 모름. 스스로 빛나지 않는다.",
+  "색의정체": "파란빛은 푸른 색소다. 1995년에 이 종과 사촌 S. picturatus의 살갗에서 푸른 색소 알갱이를 담은 세포를 찾아 시아노포어라 이름 지었다. 이 세포는 빛을 삼켜 파랑을 낸다. 물고기의 파랑이 흔히 구아닌 판의 구조색인 것과 갈린다. 색소의 성분은 아직 확정되지 않았고 2022년 일본 연구가 후보 분자 셋을 냈다. 주황과 노랑의 색소는 모름. 스스로 빛나지 않는다.",
   "근거": [
    "https://bioone.org/journals/zoological-science/volume-12/issue-6/zsj.12.811/Blue-Chromatophores-in-Two-Species-of-Callionymid-Fish/10.2108/zsj.12.811.short",
-   "https://kaken.nii.ac.jp/report/KAKENHI-PROJECT-19K06228/19K06228seika"
+   "https://kaken.nii.ac.jp/report/KAKENHI-PROJECT-19K06228/19K06228seika",
+   "https://www.frontiersin.org/journals/endocrinology/articles/10.3389/fendo.2022.984081/pdf"
   ]
  },
- "measured": "본 것: 산 물고기 사진 여섯 장, 두 장을 키워 테와 뺨의 점을 보았다(주소와 허락을 적어 두지 못함). 읽은 것: 1995년 논문은 초록만 읽었고 본문은 못 열어 봄. 색소의 후보는 일본 과학연구비 보고서의 요약에서 읽었다. 학명은 Pterosynchiropus splendidus로 적는 글도 있다. 짐작: 청록 띠와 남색 테가 저마다 어느 세포에서 오는지는 확인하지 못했다. 미로를 만드는 셈은 우리가 고른 것이며 이 물고기에서 밝혀진 방식이 아니다. 실물보다 색을 밝고 진하게 올렸다. 게임 숫자는 지어낸 예다.",
+ "measured": "본 것: 산 물고기 사진 여섯 장, 두 장을 키워 테와 뺨의 점을 보았다(주소와 허락을 적어 두지 못함). 읽은 것: 1995년 논문은 초록만 읽었고 본문은 못 열어 봄. 두 종과 푸른 색소 알갱이는 2022년 다른 물고기 논문의 머리말(Frontiers in Endocrinology)로 다시 확인했다. 색소의 후보는 일본 과학연구비 보고서의 요약에서 읽었다. 학명은 Pterosynchiropus splendidus로 적는 글도 있다. 짐작: 청록 띠와 남색 테가 저마다 어느 세포에서 오는지는 확인하지 못했다. 미로를 만드는 셈은 우리가 고른 것이며 이 물고기에서 밝혀진 방식이 아니다. 실물보다 색을 밝고 진하게 올렸다. 게임 숫자는 지어낸 예다.",
  "shot": "",
  "demo": "demo.html",
  "make": null,
@@ -46,6 +47,7 @@
  "rebuild": null,
  "근거": [
   "https://bioone.org/journals/zoological-science/volume-12/issue-6/zsj.12.811/Blue-Chromatophores-in-Two-Species-of-Callionymid-Fish/10.2108/zsj.12.811.short",
-  "https://kaken.nii.ac.jp/report/KAKENHI-PROJECT-19K06228/19K06228seika"
+  "https://kaken.nii.ac.jp/report/KAKENHI-PROJECT-19K06228/19K06228seika",
+  "https://www.frontiersin.org/journals/endocrinology/articles/10.3389/fendo.2022.984081/pdf"
  ]
 }
