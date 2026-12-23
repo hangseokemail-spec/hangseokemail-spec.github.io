@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T08:33:33+09:00",
+ "updated": "2026-12-24T08:41:33+09:00",
  "letters": {
-  "core/b/inbox/20261224-0010-b-디자인연구-A3.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T07:09:04+09:00",
-   "not_before": "2026-12-24T00:10:00+09:00",
-   "note": "일감 '할 때'"
-  },
   "core/b/inbox/20261224-0010-b-디자인연구-B3.md": {
    "app": "b",
    "status": "deferred",
@@ -506,6 +499,13 @@
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-24T08:33:33+09:00",
+   "not_before": "2026-12-24T08:45:00+09:00",
+   "note": "발행 창"
+  },
+  "core/signal/hq/inbox/20261224-0837-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-24T08:41:33+09:00",
    "not_before": "2026-12-24T08:45:00+09:00",
    "note": "발행 창"
   }
