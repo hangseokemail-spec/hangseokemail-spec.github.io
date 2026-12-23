@@ -48,7 +48,7 @@
 .du .du-bar i{position:absolute;top:0;height:100%}
 .du .du-wait{border:2px solid var(--d-rec)}
 .du .du-new>.td-cap{margin-bottom:12px}
-.du .du-chg{grid-template-columns:minmax(0,56fr) minmax(0,44fr)}
+.du .du-chg{grid-template-columns:minmax(0,64fr) minmax(0,36fr)}
 .du .du-chg h3+p+h3{margin-top:14px}
 .du .du-mv li{display:grid;grid-template-columns:minmax(0,28fr) minmax(0,29fr) minmax(0,29fr) 80px;gap:4px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .du .du-mv .du-hd{border:0;padding:0 0 6px;font-size:14px;color:var(--sub)}
@@ -60,7 +60,10 @@
 .du .du-mv .du-af b{color:var(--d-rec);font-weight:800}
 .du .du-mv .du-af i{background:var(--d-rec)}
 .du .du-mv small{grid-column:1/-1;font-size:15px;line-height:1.5;color:var(--sub);word-break:keep-all}
-.du .du-chg .td-cap{margin:6px 0 0}
+.du .du-mv .du-kh{margin-top:4px;padding-top:14px;border-top:1px solid var(--line)}
+.du .du-mv .du-kp{padding:7px 0}
+.du .du-mv .du-kp .du-v b{font-size:17px}
+.du .du-mv .du-kp .du-d{font-weight:500;color:var(--sub)}
 .du .du-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .du .du-how b{display:block}
 .du details summary::after{white-space:nowrap;padding-left:12px}
@@ -123,11 +126,15 @@
   .du .du-stk>div{grid-template-columns:112px minmax(0,1fr) 52px}
   .du .du-ac>div,.du .du-axp{grid-template-columns:96px minmax(0,1fr) 52px;gap:8px}
   .du .du-mv li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px}
-  .du .du-mv .du-hd{display:none}
+  .du .du-mv .du-hd:not(.du-kh){display:none}
   .du .du-mv .du-d{order:1;text-align:right}
   .du .du-mv .du-v{order:2}
   .du .du-mv small{order:3}
   .du .du-mv .du-v::before{content:"바꾸기 전";font-size:14px;color:var(--sub)}
   .du .du-mv .du-af::before{content:"바꾼 뒤"}
+  .du .du-mv .du-kp .du-v:not(.du-af),.du .du-mv .du-kp .du-d{display:none}
+  .du .du-mv .du-kp .du-af{grid-template-columns:44px minmax(0,1fr);align-items:center}
+  .du .du-mv .du-kp .du-af::before{content:none}
   .du-nav{max-width:none}
 }
+@media(min-width:901px){.du .du-chg>div:last-child p{font-size:17px;line-height:1.75}.du .du-chg h3+p+h3{margin-top:22px}}

@@ -11,7 +11,8 @@ const even = (x) => Math.abs(x) < 0.05;
 const cls = (x) => (+x.toFixed(1) > 0 ? 'td-up' : +x.toFixed(1) < 0 ? 'td-dn' : '');
 const md = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
 /* 받침에 따라 토씨 고르기 — 영문·숫자로 끝나면 받침 없음으로 */
-const josa = (w, a, b) => { const c = String(w).replace(/[^가-힣A-Za-z0-9]+$/, '').slice(-1).charCodeAt(0); return `${w}${c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b}`; };
+/** 받침이 있으면 a, 없으면 b — 숫자(영·일·삼·육·칠·팔)와 영문 약자(엘·엠·엔·알)도 읽는 소리대로 */
+export const josa = (w, a, b) => { const t = String(w).replace(/[^가-힣A-Za-z0-9]+$/, '').slice(-1), c = t.charCodeAt(0); return `${w}${(c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : /[013678LMNR]/.test(t)) ? a : b}`; };
 
 export const ENOUGH = 63;
 export const PERIODS = [['all', '처음부터', 0], ['1w', '1주', 5], ['1m', '1달', 21], ['3m', '3달', 63]];
@@ -138,10 +139,16 @@ function gaps(v, foc) {
   return `<div class="du-gap" ${OFF}><p class="du-ax2"><b>내 계좌 ${pc(v.me.pct)}</b><span>← 덜 벌었음</span><span>더 벌었음 →</span></p>
     ${L.map((r) => r.kind === 'bench' ? `<div class="du-ix">${cell(r)}</div>` : `<button type="button" data-df="${r.id}" aria-pressed="${r.id === foc.id}">${cell(r, r.id === foc.id)}</button>`).join('')}</div>`;
 }
-function whyHtml(v, p, nameK) {
+/** 종목 옆 표시 — 지금 내 계좌에 있는지는 「바뀐 추천」의 비중과 같은 보유 자료(weightOf)에서. 없으면 비교 기간의 손익 기록으로 */
+export function holdTag(x, of) {
+  const own = of ? of(x.k) >= 0.05 : x.me;
+  if (x.port) return own ? '둘 다' : x.me ? '내 계좌는 팔았음' : x.d > 0 ? '추천에만' : '추천 손실';
+  return !own ? '지금은 팔았음' : x.d < 0 ? '내 계좌에만' : '내 계좌 손실';
+}
+function whyHtml(v, p, nameK, of) {
   const g = gapBy(v.me, p), L = [...g.up.slice(0, 3), ...g.dn.slice(0, 2).reverse()], rest = p.pct - v.me.pct - L.reduce((a, x) => a + x.d, 0);
   const nm = (k) => { const m = /^(.*) \(([^)]*)\)$/.exec(nameK(k)); return m ? { n: m[1], c: m[2] } : { n: nameK(k) }; };
-  const R = [...L.map((x) => ({ ...nm(x.k), d: x.d, t: x.me && x.port ? '둘 다' : x.port ? (x.d > 0 ? '추천에만' : '추천 손실') : x.d < 0 ? '내 계좌에만' : '내 계좌 손실' })), { n: '나머지 모두', d: rest, t: '비용 포함' }], M = Math.max(0.1, ...R.map((x) => Math.abs(x.d)));
+  const R = [...L.map((x) => ({ ...nm(x.k), d: x.d, t: holdTag(x, of) })), { n: '나머지 모두', d: rest, t: '비용 포함' }], M = Math.max(0.1, ...R.map((x) => Math.abs(x.d)));
   return `<div class="du-gap du-stk" ${OFF}><p class="du-ax2"><b></b><span>← 내 계좌가 더</span><span>추천이 더 →</span></p>${R.map((x) => `<div><span class="du-nm"><b>${esc(x.n)}</b><small>${x.c ? `${esc(x.c)} · ` : ''}${x.t}</small></span>${mid(x.d, M, x.d >= 0 ? REC : ME)}<b class="td-r">${pp(x.d)}</b></div>`).join('')}</div>`;
 }
 function whyTitle(v, p, nameK) {
@@ -166,8 +173,10 @@ export function changeHtml(doc, c, nameK, now = Date.now(), mine = null) {
     : done ? `${when(c.close)} 미국 증시 종가가 나와 새 구성의 수익률을 계산하고 있습니다.`
       : `수익률은 ${when(c.close)}에 나오는 미국 증시 종가부터 새 구성으로 계산합니다. 그때까지는 바꾸기 전 구성을 적용합니다.`;
   const chg = rows.filter((r) => r.a !== r.b), keep = rows.filter((r) => r.a === r.b), whyOf = (t) => was[t]?.why;
+  const tk = (t) => esc(nameK(t)).replace(' (', ' <span class="du-tk">(').replace(/\)$/, ')</span>');
+  const bar = (x, af) => `<span class="du-v${af ? ' du-af' : ''}"><b>${x ? n(x) : '없음'}</b><span class="du-bar"><i style="left:0;width:${(x / M) * 100}%"></i></span></span>`;
   return `<div class="td-box du-full du-new${wait ? ' du-wait' : ''}"><h2 class="du-big" ${OFF}>${esc(moved(c, chg, nameK))}</h2><p class="td-cap" ${OFF}>${when(c.at)}에 정했습니다. ${line}</p>
-    <div class="du-two du-chg"><div><ul class="du-mv" ${OFF}><li class="du-hd"><span>바뀐 종목</span><span>바꾸기 전</span><span>바꾼 뒤</span><span></span></li>${chg.map((r) => `<li><span class="du-t">${esc(nameK(r.t)).replace(' (', ' <span class="du-tk">(').replace(/\)$/, ')</span>')}</span>${[[r.a, 0], [r.b, 1]].map(([x, af]) => `<span class="du-v${af ? ' du-af' : ''}"><b>${x ? n(x) : '없음'}</b><span class="du-bar"><i style="left:0;width:${(x / M) * 100}%"></i></span></span>`).join('')}<em class="du-d">${+Math.abs(r.b - r.a).toFixed(1)}%p ${r.b > r.a ? '늘림' : '줄임'}</em>${whyOf(r.t) ? `<small>${esc(whyOf(r.t))}</small>` : ''}${mine ? `<small class="du-own">${esc(mine.name)} 비중 <b>${mine.of(r.t) >= 0.05 ? n(mine.of(r.t)) : '없음'}</b></small>` : ''}</li>`).join('')}</ul>${keep.length ? `<p class="td-cap" ${OFF}><b>그대로인 종목</b> ${keep.map((r) => `${esc(nameK(r.t).replace(/ \([^)]*\)$/, ''))}\u00a0${n(r.b)}`).join(', ')}</p>` : ''}</div>
+    <div class="du-two du-chg"><div><ul class="du-mv" ${OFF}><li class="du-hd"><span>바뀐 종목</span><span>바꾸기 전</span><span>바꾼 뒤</span><span></span></li>${chg.map((r) => `<li><span class="du-t">${tk(r.t)}</span>${bar(r.a, 0)}${bar(r.b, 1)}<em class="du-d">${+Math.abs(r.b - r.a).toFixed(1)}%p ${r.b > r.a ? '늘림' : '줄임'}</em>${whyOf(r.t) ? `<small>${esc(whyOf(r.t))}</small>` : ''}${mine ? `<small class="du-own">${mine.of(r.t) >= 0.05 ? `${esc(mine.name)}에서 <b>${n(mine.of(r.t))}</b>` : `${esc(mine.name)}에는 <b>없음</b>`}</small>` : ''}</li>`).join('')}${keep.length ? `<li class="du-hd du-kh"><span>그대로인 종목</span></li>${keep.map((r) => `<li class="du-kp"><span class="du-t">${tk(r.t)}</span>${bar(r.a, 0)}${bar(r.b, 1)}<em class="du-d">그대로</em></li>`).join('')}` : ''}</ul></div>
     <div><h3>바꾼 이유</h3>${c.why ? `<p ${OFF}>${esc(c.why)}</p>` : '<p>이유를 정리하고 있습니다.</p>'}${c.check && !(Date.parse(c.check_at) > now) ? `<h3>다른 의견${c.check_at ? ` <small>${md(c.check_at)}에 더함</small>` : ''}</h3><p ${OFF}>${esc(c.check)}</p>` : ''}</div></div></div>`;
 }
 /* 바뀐 것을 제목으로 — "추천 공격이 엔비디아를 6%p 줄이고, TSMC와 아리스타를 3%p씩 늘렸습니다" */
@@ -202,7 +211,7 @@ export function duelHtml(doc, st, ctx) {
       <ul ${OFF}>${f.L.map(([ok, t, x]) => `<li><span class="du-m${ok ? ' du-y' : ''}" role="img" aria-label="${ok ? '채움' : '못 채움'}">${ok ? '✓' : '✕'}</span><span>${esc(t)}</span><b>${esc(x)}</b></li>`).join('')}</ul></div>
     <div class="td-box du-main td-flex"><h2 ${OFF}>추천 ${esc(josa(foc.name, '과', '와'))} 내 계좌의 수익률</h2><div class="du-chart td-grow" ${OFF}></div><p class="td-cap" ${OFF}>${note}${late.length ? `<br>${esc(late.map((a) => ctx.nameOf(a.id)).join(', '))} 계좌의 시세가 덜 와서 ${md(v.days.at(-1))}까지만 비교했습니다.` : ''}</p></div>
     <div class="td-box du-l"><h2 ${OFF}>${gapTitle(v)}</h2><p class="td-cap du-tip" ${OFF}>낙폭은 가장 크게 떨어진 폭입니다. 내 계좌의 가장 큰 낙폭은 ${pc(v.me.dd)}입니다.</p>${gaps(v, foc)}</div>
-    <div class="td-box${st.accs.length > 1 ? '' : ' du-full'}"><h2 ${OFF}>${esc(whyTitle(v, foc, ctx.nameK))}</h2>${whyHtml(v, foc, ctx.nameK)}</div>
+    <div class="td-box${st.accs.length > 1 ? '' : ' du-full'}"><h2 ${OFF}>${esc(whyTitle(v, foc, ctx.nameK))}</h2>${whyHtml(v, foc, ctx.nameK, ctx.weightOf && ((t) => ctx.weightOf(t, st.accs)))}</div>
     ${st.accs.length > 1 ? accsHtml(doc, st, v, foc, ctx.nameOf) : ''}
     <div class="td-box du-full td-slim"><details><summary>계산 기준</summary><ul class="du-how"><li><b>입금과 출금</b><span>넣거나 뺀 돈, 계좌끼리 옮긴 돈은 수익에 넣지 않았습니다.</span></li><li><b>추천의 시작</b><span>추천이 나온 뒤 처음 마감한 미국 증시 종가에 산 것으로 봅니다. 구성이 바뀌면 새 구성은 바뀐 날부터만 적용합니다.</span></li><li><b>비용</b><span>사고팔 때마다 금액의 ${(doc.cost * 100).toFixed(1)}%를 양쪽 모두에서 뺐습니다. 세금과 남은 현금은 계산하지 않았습니다.</span></li></ul></details>
       ${ask.length ? `<details><summary>매도 가격을 알려 주시면 더 정확해집니다 (${ask.length}건)</summary><p>증권사 앱의 거래 내역에서 아래 매매가 보이도록 캡처해 대화창에 올려 주세요.</p><ul class="du-ask" ${OFF}>${ask.map((x) => `<li><b>${esc(ctx.nameOf(x.account))}</b><span>${esc(ctx.nameK(x.ticker))} ${x.qty}주 ${x.side === 'sell' ? '매도' : '매수'}</span><span>${x.from === x.to ? md(x.to) : `${md(x.from)} ~ ${md(x.to)}`}</span></li>`).join('')}</ul></details>` : ''}</div>
