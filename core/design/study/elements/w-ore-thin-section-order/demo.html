@@ -8,7 +8,7 @@ h1{font-size:50px;line-height:1.12;font-weight:800;letter-spacing:-1.8px}
 .g p{font-size:19px;font-weight:500;color:#c9c9c4;margin-top:8px}
 .a{position:absolute;right:52px;top:52px;text-align:right;font-size:19px;font-weight:600;color:#c9c9c4}.a b{display:block;font-size:34px;color:#fff;font-weight:800;margin-top:2px}
 </style><canvas id="c" width="1366" height="1024"></canvas>
-<div class="p"><h1>색을 읽으면<br>이름이 나온다</h1><div class="d">직교 편광으로 본 반려암<br>두께 30µm</div></div>
+<div class="p"><h1>색을 읽으면<br>이름이 나온다</h1><div class="d">직교 편광으로 본 조립현무암<br>두께 30µm</div></div>
 <div class="g" id="g"></div><div class="a">재물대<b id="a"></b></div>
 <script>
 const {rgb,ml,film,hex}=(()=>{const G=(x,m,a,b)=>{const t=(x-m)*(x<m?a:b);return Math.exp(-.5*t*t)};
@@ -30,24 +30,24 @@ const hsh=(i,j)=>{let t=Math.imul(i*374761393+j*668265263,1274126177);t=Math.imu
 const c=document.getElementById('c'),x=c.getContext('2d'),W=1366;
 // 빛길 차(nm) → 색. 차례표와 알갱이가 같은 표를 쓴다
 const LUT=[];for(let g=0;g<=1800;g+=4)LUT.push(ml(g,1.12));const at=g=>LUT[Math.max(0,Math.min(450,Math.round(g/4)))];
-const CX=846,CY=404,RR=420;
+const CX=846,CY=392,RR=412;
 const K={o:['감람석',.052,.033],a:['보통휘석',.025,.021],p:['사장석',.013,.007],m:['자철석',0,0]};
 sd=77;const G=[];for(let i=0;i<54;i++){const u=R();G.push({x:CX-460+R()*920,y:CY-460+R()*920,k:u<.4?'o':u<.93?'a':'m',s:.42+R()*.58,t:R()*Math.PI,w:.8+R()*.5,q:R()})}
 for(let r=0;r<3;r++)G.forEach((a,i)=>G.forEach((b,j)=>{if(i!=j){const dx=a.x-b.x,dy=a.y-b.y,l=Math.hypot(dx,dy);if(l<105){a.x+=dx/l*(105-l)*.4;a.y+=dy/l*(105-l)*.4}}}));
 // 감람석은 마그네슘 많은 쪽(.036) 기준, 휘석 .025, 사장석 .010. 자른 방향에 따라 그보다 작아진다
 G.forEach(g=>g.r=(g.k=='o'?.0365*(.5+.5*g.s):g.k=='a'?.025*(.42+.58*g.s):0)*30000);
-const L=[];for(let i=0;i<58;i++)L.push({x:CX-440+R()*880,y:CY-440+R()*880,l:52+R()*92,w:13+R()*25,a:R()*Math.PI,r:.0105*(.55+.45*R())*30000,t:R()*Math.PI,d:.35+R()*.7,s:R()*99,n:3+R()*7});
+const L=[];for(let i=0;i<31;i++)L.push({x:CX-440+R()*880,y:CY-440+R()*880,l:58+R()*96,w:15+R()*26,a:R()*Math.PI,r:.0105*(.55+.45*R())*30000,t:R()*Math.PI,d:.28+R()*.5,s:R()*99,n:6+R()*11});
 // 화소마다 어느 알갱이인지 한 번만 정해 둔다
-const N=840,id=new Int16Array(N*N),RET=new Float32Array(N*N),TH=new Float32Array(N*N),SH=new Float32Array(N*N);
+const N=824,id=new Int16Array(N*N),RET=new Float32Array(N*N),TH=new Float32Array(N*N),SH=new Float32Array(N*N);
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=CX-RR+i,Y=CY-RR+j,o=j*N+i;if(Math.hypot(X-CX,Y-CY)>RR){id[o]=-1;continue}
  const wx=X+26*(nz(X*.018,Y*.018)-.5)+7*(nz(X*.08,Y*.08)-.5),wy=Y+26*(nz(X*.018+50,Y*.018)-.5)+7*(nz(X*.08,Y*.08+50)-.5);
  let m=1e9,m2=1e9,b=0;G.forEach((g,k)=>{const q=Math.hypot(wx-g.x,wy-g.y)/g.w;if(q<m){m2=m;m=q;b=k}else if(q<m2)m2=q});const g=G[b];let e=(m2-m),ret=g.r,th=g.t+(nz(X*.01+b,Y*.01)-.5)*.1,sh=1;
  // 가장자리에서 얇아져 색이 차례대로 내려간다
- if(g.k!='m'){const ed=Math.min(1,e/11);ret*=.45+.55*Math.sqrt(ed);if(e<1.6)sh=.25;
+ if(g.k!='m'){const ed=Math.min(1,e/7);ret*=.45+.55*Math.sqrt(ed);if(e<1.6)sh=.25;
   if(g.k=='o'){const f=Math.abs(nz(wx*.028+b*7,wy*.028)-.5),f2=Math.abs(nz(wx*.05,wy*.05+b*5)-.5);if(f<.013||f2<.011)sh=.22;ret*=1+(nz(X*.02,Y*.02+b)-.5)*.05}
   else{const u=wx*Math.cos(g.t)+wy*Math.sin(g.t),v=((u/8.5)%1+1)%1;if(v<.12&&nz(u*.3,(wx*Math.sin(g.t)-wy*Math.cos(g.t))*.02)>.42)sh=.5;ret*=1+(nz(X*.012+9,Y*.012+b)-.5)*.12}}
  let q=b;
- for(let k=0;k<L.length;k++){const l=L[k],dx=wx*.25+X*.75-l.x,dy=wy*.25+Y*.75-l.y,u=dx*Math.cos(l.a)+dy*Math.sin(l.a),v=-dx*Math.sin(l.a)+dy*Math.cos(l.a);if(Math.abs(u)<l.l&&Math.abs(v)<l.w){q=100+k;const ed=Math.min(l.l-Math.abs(u),l.w-Math.abs(v));
+ for(let k=0;k<L.length;k++){const l=L[k],dx=wx*.05+X*.95-l.x,dy=wy*.05+Y*.95-l.y,u=dx*Math.cos(l.a)+dy*Math.sin(l.a),v=-dx*Math.sin(l.a)+dy*Math.cos(l.a);if(Math.abs(u)<l.l&&Math.abs(v)<l.w){q=100+k;const ed=Math.min(l.l-Math.abs(u),l.w-Math.abs(v));
    // 쌍정: 긴 쪽과 나란한 띠가 번갈아 어두워진다
    const s=v/l.n+l.s,tw=Math.floor(s+.35*Math.sin(Math.floor(s)*2.3))&1;ret=l.r;th=l.t+(tw?l.d:0);sh=ed<1.3?.35:1;}}
  id[o]=q;RET[o]=ret;TH[o]=th;SH[o]=sh}
@@ -58,19 +58,19 @@ function draw(){x.fillStyle='#0b0b0d';x.fillRect(0,0,W,1024);const im=x.createIm
  x.putImageData(im,CX-RR,CY-RR);
  x.lineWidth=5;x.strokeStyle='#0b0b0d';x.beginPath();x.arc(CX,CY,RR-1,0,7);x.stroke();
  // 재물대 눈금
- for(let i=0;i<72;i++){const a=i*Math.PI/36-ang,l=i%9?7:16;if(CY+Math.sin(a)*(RR+20)>826)continue;x.strokeStyle=i%9?'#6d6d6a':'#f1f1ee';x.lineWidth=2;x.beginPath();x.moveTo(CX+Math.cos(a)*(RR+5),CY+Math.sin(a)*(RR+5));x.lineTo(CX+Math.cos(a)*(RR+5+l),CY+Math.sin(a)*(RR+5+l));x.stroke()}
+ for(let i=0;i<72;i++){const a=i*Math.PI/36-ang,l=i%9?7:16;if(CY+Math.sin(a)*(RR+20)>818)continue;x.strokeStyle=i%9?'#6d6d6a':'#f1f1ee';x.lineWidth=2;x.beginPath();x.moveTo(CX+Math.cos(a)*(RR+5),CY+Math.sin(a)*(RR+5));x.lineTo(CX+Math.cos(a)*(RR+5+l),CY+Math.sin(a)*(RR+5+l));x.stroke()}
  // 색 차례표
- const x0=52,x1=1314,gx=g=>x0+(x1-x0)*g/1600,y0=868;for(let i=x0;i<x1;i++){const v=at((i-x0)/(x1-x0)*1600);x.fillStyle='rgb('+v+')';x.fillRect(i,y0,1.5,68)}
- x.textAlign='center';x.font='600 17px Pretendard,sans-serif';x.fillStyle='#c9c9c4';for(let g=0;g<=1600;g+=200)x.fillText(g+(g==1600?'nm':''),Math.min(1294,Math.max(60,gx(g))),1000);
- // 광물마다 나올 수 있는 가장 높은 색의 폭
- x.font='700 18px Pretendard,sans-serif';[['p',210,390],['a',630,750],['o',990,1560]].forEach(([k,a,b])=>{x.fillStyle='#f1f1ee';x.fillRect(gx(a),y0+74,gx(b)-gx(a),4);x.textAlign='left';x.fillText(K[k][0],gx(a),y0+100)});
+ const x0=52,x1=1314,gx=g=>x0+(x1-x0)*g/1600,y0=872;for(let i=x0;i<x1;i++){const v=at((i-x0)/(x1-x0)*1600);x.fillStyle='rgb('+v+')';x.fillRect(i,y0,1.5,68)}
+ x.textAlign='center';x.font='600 17px Pretendard,sans-serif';x.fillStyle='#c9c9c4';for(let g=0;g<=1600;g+=200)x.fillText(g+(g==1600?'nm':''),Math.min(1290,Math.max(57,gx(g))),966);
+ // 광물마다 색이 올라갈 수 있는 끝(가장 큰 복굴절 × 30µm)
+ x.font='700 18px Pretendard,sans-serif';[['p',390],['a',900],['o',1560]].forEach(([k,b])=>{x.fillStyle='#f1f1ee';x.fillRect(gx(b)-2,y0-8,4,84);x.textAlign='right';x.fillText(K[k][0]+' 여기까지',gx(b)+2,y0-16)});
  if(sel){const r=sel.r,X=gx(r);x.fillStyle='#0b0b0d';x.fillRect(X-3,y0-14,6,82);x.fillStyle='#fff';x.fillRect(X-1.5,y0-14,3,82);x.beginPath();x.moveTo(X-10,y0-24);x.lineTo(X+10,y0-24);x.lineTo(X,y0-8);x.fill();
   x.strokeStyle='#0b0b0d';x.lineWidth=7;x.beginPath();x.arc(sel.x,sel.y,19,0,7);x.stroke();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();
-  document.getElementById('g').innerHTML=K[sel.k][0]+'<b>'+Math.round(r)+'nm</b><p>두께 30µm로 나누면<br>복굴절 '+(r/30000).toFixed(3)+'</p>'}
+  document.getElementById('g').innerHTML=K[sel.k][0]+'<b>'+Math.round(r)+'nm</b><p>보통휘석은 못 닿는 자리<br>복굴절 '+(r/30000).toFixed(3)+'</p>'}
  document.getElementById('a').textContent=Math.round(((ang*180/Math.PI)%360+360)%360)+'°'}
 // 처음에는 가장 밝게 켜진 감람석 하나를 고른다
-ang=.42;sel=G.map((g,k)=>({...g,i:k})).filter(g=>g.k=='o'&&Math.hypot(g.x-CX,g.y-CY)<250&&g.r>780).sort((a,b)=>Math.sin(2*(b.t+ang))**2-Math.sin(2*(a.t+ang))**2)[0];
-if(sel){let bx=0,by=0,n=0;for(let o=0;o<N*N;o++)if(id[o]==sel.i){bx+=o%N;by+=o/N|0;n++}sel.x=CX-RR+bx/n;sel.y=CY-RR+by/n;window.SEL=[sel.r,n]}
+ang=.42;let cand=G.map((g,k)=>({...g,i:k})).filter(g=>g.k=='o'&&Math.hypot(g.x-CX,g.y-CY)<330&&g.r>930&&Math.sin(2*(g.t+ang))**2>.5),bs=-1,fin=null;
+for(sel of cand){const ok=(a,b)=>a>=0&&b>=0&&a<N&&b<N&&id[b*N+a]==sel.i;for(let j=30;j<N-30;j+=5)for(let i=30;i<N-30;i+=5){if(!ok(i,j))continue;let q=6;while(q<60&&[0,1,2,3,4,5,6,7].every(k=>ok(Math.round(i+q*Math.cos(k*.785)),Math.round(j+q*Math.sin(k*.785)))))q+=3;if(q>bs){bs=q;fin={k:'o',x:CX-RR+i,y:CY-RR+j,r:RET[j*N+i]}}}}sel=fin;window.SEL=[sel.r,bs];
 draw();
 let dn=null;addEventListener('pointerdown',e=>dn=[e.clientX,ang]);addEventListener('pointerup',()=>dn=null);addEventListener('pointermove',e=>{if(dn){ang=dn[1]+(e.clientX-dn[0])*.006;requestAnimationFrame(draw)}});
 </script></html>

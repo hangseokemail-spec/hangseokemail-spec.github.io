@@ -45,15 +45,19 @@
    "https://doi.org/10.5194/angeo-41-1-2023",
    "https://www.swpc.noaa.gov/content/aurora-tutorial",
    "https://doi.org/10.1029/93JA00811",
-   "https://science.nasa.gov/sun/auroras/"
+   "https://science.nasa.gov/sun/auroras/",
+   "https://egusphere.copernicus.org/preprints/2025/egusphere-2025-5536/egusphere-2025-5536-manuscript-version5.pdf",
+   "https://www.osti.gov/biblio/86368"
   ]
  },
- "measured": "잰 것: 사진 1280×851의 가로 40~44%를 32칸으로 나눈 세로 줄, 실물의 화소 넓이. 읽은 것: 초록 봉우리 114.84±0.06km, 파랑 116.55±0.07km(2000~2007년 일곱 겨울, 핀란드·스웨덴 북부). 갈리는 것: 빨강이 나오는 높이를 미국 해양대기청은 300km 위, 1993년 논문은 250~550km로 적는다. 실물은 봉우리를 238km로 낮춰 잡고 \"200km 위\"라고 썼다. 빛나기까지의 시간도 해양대기청은 150초 넘게, 다른 자료는 110초 안팎이라 \"100초 넘게\"로 적었다. 커튼의 폭과 모양은 어림이다.",
+ "measured": "잰 것: 사진 1280×851의 가로 40~44%를 32칸으로 나눈 세로 줄, 실물의 화소 넓이. 읽은 것: 봉우리 높이의 평균은 초록 114.84±0.06km, 파랑 116.55±0.07km이고 가운데값은 114.0km와 115.0km다. 화면의 114km는 가운데값이다(2000~2007년 일곱 겨울, 핀란드·스웨덴 북부). 갈리는 것: 빨강이 나오는 높이를 미국 해양대기청은 300km 위, 미국 항공우주국은 200km 위, 1993년 논문은 낮 쪽 오로라를 두고 이론으로 250~550km라고 적는다. 실물은 봉우리를 238km로 낮춰 잡고 \"200km 위\"라고 썼다. 빛나기까지의 시간도 해양대기청은 150초 넘게, 다른 논문은 약 110초(초록은 약 0.74초)라 \"100초 넘게\"로 적었다. 커튼의 폭과 모양은 어림이다.",
  "근거": [
   "https://doi.org/10.5194/angeo-41-1-2023",
   "https://www.swpc.noaa.gov/content/aurora-tutorial",
   "https://doi.org/10.1029/93JA00811",
-  "https://science.nasa.gov/sun/auroras/"
+  "https://science.nasa.gov/sun/auroras/",
+  "https://egusphere.copernicus.org/preprints/2025/egusphere-2025-5536/egusphere-2025-5536-manuscript-version5.pdf",
+  "https://www.osti.gov/biblio/86368"
  ],
  "src": {
   "who": "NASA / Expedition 30",

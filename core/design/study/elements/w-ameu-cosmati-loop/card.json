@@ -4,7 +4,7 @@
  "date": "2026-12-24",
  "made": {
   "at": "12세기",
-  "how": "찍은 사람이 위키미디어에 적은 설명(로마 산타마리아마조레 신랑 바닥)"
+  "how": "찍은 사람이 위키미디어에 적은 설명(로마 산타마리아마조레 신랑 바닥). 코스마티 총람은 12세기 말로 보고, 18세기 중반에 건축가 푸가가 바닥을 다시 깔았다고 적었다. 사진 속 돌이 얼마나 12세기 것인지는 모른다"
  },
  "site": "코스마티 바닥, 로마 산타마리아마조레 성당",
  "url": "https://commons.wikimedia.org/wiki/File:Cosmatesque_SM_Maggiore_n1.jpg",
@@ -42,7 +42,8 @@
  "근거": [
   "https://commons.wikimedia.org/wiki/File:Cosmatesque_SM_Maggiore_n1.jpg",
   "https://commons.wikimedia.org/wiki/File:TerracinaDuomoInternoPavimentoCosmatesco1.jpg",
-  "https://en.wikipedia.org/wiki/Cosmatesque (흰 엮음 띠에 둥근 돌을 채운 바닥이라는 설명)"
+  "https://en.wikipedia.org/wiki/Cosmatesque (흰 엮음 띠에 둥근 돌을 채운 바닥이라는 설명)",
+  "https://corpuscosmatorum.arc.usi.ch/en/churches/s.-maria-maggiore (12세기 말 바닥, 18세기 푸가가 다시 깖)"
  ],
  "shot": "",
  "demo": "demo.html",

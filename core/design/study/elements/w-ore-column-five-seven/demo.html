@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><title>돌기둥 판: 다섯 모, 여섯 모, 일곱 모가 섞인 게임판</title><style>*{box-sizing:border-box;margin:0}html,body{width:1366px;height:1024px;overflow:hidden}body{font-family:Pretendard,"Noto Sans KR",sans-serif;word-break:keep-all;position:relative}canvas{position:absolute;inset:0;width:1366px;height:1024px}
 body{background:#0d3038;color:#f4f6f2}
 h1{position:absolute;left:52px;top:44px;font-size:52px;line-height:1.1;font-weight:800;letter-spacing:-1.9px}
-.d{position:absolute;left:54px;top:170px;font-size:20px;font-weight:500;line-height:1.5;color:#d3e2e2}
+.d{position:absolute;left:54px;top:116px;font-size:20px;font-weight:500;line-height:1.5;color:#d3e2e2}
 .k{position:absolute;right:52px;bottom:44px;display:flex;gap:30px;font-size:20px;font-weight:600;color:#e6eeec;background:#0b262d;padding:18px 26px}
 .k b{font-size:30px;font-weight:800;margin-right:8px}.k span{display:flex;align-items:center}
 </style><canvas id="c" width="1366" height="1024"></canvas><h1>주상절리 건너기</h1><div class="d">선 돌의 모 수만큼 길이 난다</div><div class="k" id="k"></div>
@@ -17,11 +17,11 @@ const stat=C=>{const I=C.filter(c=>c.in),N=I.map(c=>c.g.length),a=N.reduce((s,v)
 let C;for(let t=0;t<9;t++){C=cells();const s=stat(C);(window.LOG=window.LOG||[]).push(s);if(s.sN<=.78)break;P=C.map(c=>c.m)}
 window.ST=stat(C);
 // 높이: 오른쪽 뒤가 절벽, 왼쪽 앞이 바다. 이웃끼리 한두 칸 차이
-const hgt=p=>{const u=(p[0]/W),v=1-p[1]/H;let h=Math.pow(Math.max(0,u*.72+v*.62-.42),1.35)*620+nz(p[0]*.006,p[1]*.006)*70-30;h+=hsh(Math.round(p[0]),5)*34;const cl=u*.8+v*.75;if(cl>1.18)h+=230;return Math.round(h/17)*17};
+const hgt=p=>{const u=(p[0]/W),v=1-p[1]/H;const co=.05+.42*Math.pow(v,2.2)+.24*Math.pow(1-v,3);let h=(u-co)*230+nz(p[0]*.006,p[1]*.006)*70-34;h+=hsh(Math.round(p[0]),5)*30;const cl=u*.95+v*.5;if(h>0&&cl>1.1)h+=250;return Math.round(h/17)*17};
 C.forEach(c=>c.h=hgt(P[c.i]));
 const px=(p,h)=>[p[0]*1.02-92,p[1]*.545+148-h];
 // 바다
-let g=x.createLinearGradient(0,0,0,1024);g.addColorStop(0,'#8fb3b4');g.addColorStop(.22,'#4b8187');g.addColorStop(.5,'#1b525c');g.addColorStop(1,'#0c3038');x.fillStyle=g;x.fillRect(0,0,1366,1024);
+let g=x.createLinearGradient(0,0,0,1024);g.addColorStop(0,'#1d4f5a');g.addColorStop(.3,'#17454f');g.addColorStop(.6,'#123c46');g.addColorStop(1,'#0c3038');x.fillStyle=g;x.fillRect(0,0,1366,1024);
 for(let i=0;i<900;i++){const y=90+Math.pow(R(),.8)*934,w=(12+R()*60)*(.3+y/900);x.fillStyle=R()<.5?'rgba(190,225,225,'+(.03+R()*.09)+')':'rgba(4,28,34,'+(.05+R()*.12)+')';x.beginPath();x.ellipse(R()*1366,y,w,1+y/520,0,0,7);x.fill()}
 const path=p=>{x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath()};
 const D=C.filter(c=>c.in&&c.h>0).sort((a,b)=>a.m[1]-b.m[1]);
@@ -30,6 +30,7 @@ const me=D.filter(c=>c.g.length==7&&c.g.every(v=>v[2]>=0&&C[v[2]].h>0)).sort((a,
 const nb=new Set(me?me.g.map(v=>v[2]):[]);
 // 길이 막히지 않게 이웃의 높이를 가까이 맞춘다
 nb.forEach(j=>{C[j].h=me.h+Math.max(-17,Math.min(17,C[j].h-me.h))});
+D.forEach(c=>{if(c!==me&&!nb.has(c.i)&&c.m[1]>me.m[1]&&c.g.some(v=>nb.has(v[2])))c.h=Math.min(c.h,me.h-17)});
 // 물거품
 D.forEach(c=>{if(c.g.some(v=>v[2]<0||C[v[2]].h<=0)){path(c.g.map(v=>px([c.m[0]+(v[0]-c.m[0])*1.32,c.m[1]+(v[1]-c.m[1])*1.32],-4)));x.fillStyle='rgba(214,236,234,.34)';x.fill();path(c.g.map(v=>px([c.m[0]+(v[0]-c.m[0])*1.14,c.m[1]+(v[1]-c.m[1])*1.14],-2)));x.fillStyle='rgba(232,245,243,.5)';x.fill()}});
 const LG=[-.55,-.83];
@@ -43,9 +44,9 @@ D.forEach(c=>{const s=.965,G=c.g.map(v=>[c.m[0]+(v[0]-c.m[0])*s,c.m[1]+(v[1]-c.m
  const base=is?[255,214,92]:ne?[226,232,150]:[148,143,132],k1=is||ne?1:tn;e.addColorStop(0,'rgb('+base.map(z=>Math.min(255,z*k1*1.1)|0)+')');e.addColorStop(1,'rgb('+base.map(z=>z*k1*(is||ne?.93:.78)|0)+')');x.fillStyle=e;x.fill();
  x.save();path(T);x.clip();for(let i=0;i<16;i++){const u=hsh(c.i,i*3+20),w=hsh(c.i,i*3+21);x.fillStyle=w<.5?'rgba(20,20,18,.2)':'rgba(255,255,250,.13)';x.beginPath();x.ellipse(m[0]+(u-.5)*96,m[1]+(w-.5)*50,1.4+u*4,.8+w*2,0,0,7);x.fill()}x.restore();
  x.strokeStyle=is?'#fff6d8':'rgba(238,236,226,.42)';x.lineWidth=is?2.4:1.2;path(T);x.stroke();
- if(ne){x.fillStyle='#1c2412';x.font='800 24px Pretendard,sans-serif';x.textAlign='center';x.fillText(c.g.length,m[0],m[1]+9)}
  if(is){// 말: 등불 든 돌하르방 대신 단순한 말 하나
   x.fillStyle='rgba(60,40,0,.35)';x.beginPath();x.ellipse(m[0]+7,m[1]+3,25,10,0,0,7);x.fill();const q=x.createLinearGradient(m[0]-18,0,m[0]+18,0);q.addColorStop(0,'#fffdf6');q.addColorStop(1,'#b9b2a0');x.fillStyle=q;x.beginPath();x.moveTo(m[0]-17,m[1]);x.quadraticCurveTo(m[0]-8,m[1]-18,m[0]-8,m[1]-42);x.lineTo(m[0]+8,m[1]-42);x.quadraticCurveTo(m[0]+8,m[1]-18,m[0]+17,m[1]);x.ellipse(m[0],m[1],17,7,0,0,Math.PI);x.fill();x.beginPath();x.arc(m[0],m[1]-52,14,0,7);x.fill();me.done=m}});
+nb.forEach(j=>{const c=C[j],m=px(c.m,c.h),q=px(me.m,me.h),hid=Math.abs(m[0]-q[0])<26&&m[1]<q[1];x.fillStyle='#1c2412';x.font='800 24px Pretendard,sans-serif';x.textAlign='center';x.fillText(c.g.length,m[0]+(hid?-34:0),m[1]+(hid?6:9))});
 const h=ST.h,o=(h[3]||0)+(h[4]||0),o2=(h[8]||0)+(h[9]||0),pc=v=>Math.round(v/ST.n*100);
 document.getElementById('k').innerHTML='<span><b>'+pc(h[5])+'%</b>오각</span><span><b>'+pc(h[6])+'%</b>육각</span><span><b>'+pc(h[7])+'%</b>칠각</span><span><b>'+pc(o+o2)+'%</b>그 밖</span>';
 </script></html>
