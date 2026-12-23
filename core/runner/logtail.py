@@ -71,6 +71,25 @@ def main():
             if st and (not en or en < st):
                 run.append(f'- {n} ({os.path.basename(f)}) 시작 {st[:19]}')
     out += ['## 지금 도는 작업(상태 파일 기준)', *(run or ['- 없음']), '']
+    # 쥐인 잠금(flock을 잠깐 시험만 — 잡히면 바로 놓음)과 자리별 마지막 차례(12/23 금융 신선도 — 08:35 뒤 큰 작업이 하나도 안 돈 까닭 보기)
+    import fcntl
+    held = []
+    for f in sorted(glob.glob(os.path.join(A.root, 'state', 'locks', '*.lock'))):
+        try:
+            with open(f, 'a') as fh:
+                try:
+                    fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(fh, fcntl.LOCK_UN)
+                except BlockingIOError:
+                    held.append(f'- {os.path.basename(f)[:-5]} (파일 시각 {mtime(f)})')
+        except OSError:
+            pass
+    out += ['## 지금 쥐인 잠금', *(held or ['- 없음']), '']
+    for n in ('sched.json', 'light_pass.json'):
+        try:
+            out += [f'## {n} (파일 시각 {mtime(os.path.join(A.root, "state", n))})', clean(open(os.path.join(A.root, 'state', n), encoding='utf-8').read()[:600]), '']
+        except OSError:
+            out += [f'## {n}: 없음', '']
     out += ['## 작업실 상태 서버(시각만, KST)', f'- seoks-radar-api 켜진 시각: {unit_since("seoks-radar-api")}',
             f'- 서버 order_api.py: {mtime(os.path.join(A.root, "hub/core/workroom/order_api.py"))}',
             f'- 작업실 state.json: {mtime(os.path.join(A.root, "state/radar-data/workroom/state.json"))}', '']
