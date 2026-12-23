@@ -3,13 +3,13 @@
 canvas{position:absolute;inset:0}p{position:absolute;white-space:nowrap}
 .t{left:56px;top:52px;font-size:92px;line-height:1.08;font-weight:800;letter-spacing:-5px;color:#f1efe4}
 .s{left:60px;bottom:52px;font-size:23px;line-height:1.55;color:#c3cad9;font-weight:500;letter-spacing:-.3px}
-.k{font-size:32px;font-weight:700;color:#3a3f3d;letter-spacing:-.8px}.n{font-size:104px;font-weight:800;color:#1f2524;letter-spacing:-5px;line-height:1}
+.k{font-size:32px;font-weight:700;color:#262b2a;letter-spacing:-.8px}.n{font-size:104px;font-weight:800;color:#1f2524;letter-spacing:-5px;line-height:1}
 .j{font-size:32px;font-weight:700;color:#7a3410;letter-spacing:-.8px}.jn{font-size:64px;font-weight:800;color:#7a3410;letter-spacing:-2.5px;line-height:1}
 </style><body><canvas id="c" width="1366" height="1024"></canvas>
 <p class="t">일은<br>이음매에서<br>쉰다</p>
 <p class="k" style="left:772px;top:252px">설계</p><p class="n" style="left:766px;top:292px">4일</p>
 <p class="k" style="left:792px;top:668px">제작</p><p class="n" style="left:786px;top:708px">5일</p>
-<p class="j" style="left:912px;top:450px">넘겨주고 기다리기</p><p class="jn" style="left:1158px;top:424px">3일</p>
+<p class="j" style="left:640px;top:450px">넘겨주고 기다리기</p><p class="jn" style="left:886px;top:424px">3일</p>
 <p class="s">주문 하나가 나가는 데 열이틀.<br>사람을 늘려도 가운데 사흘은<br>그대로입니다. 지어낸 예</p>
 <script>
 const c=document.getElementById('c').getContext('2d'),W=1366,H=1024,I=c.createImageData(W,H),D=I.data;
@@ -44,8 +44,8 @@ c.putImageData(I,0,0);
 // 입: 안쪽 어둠
 const yR=Y0+.03*HH;c.save();c.beginPath();c.ellipse(CX-7,yR,208,21,0,0,7);c.fillStyle='#e6e4d6';c.fill();c.beginPath();c.ellipse(CX-7,yR+1,194,16,0,0,7);const g=c.createLinearGradient(0,yR-16,0,yR+16);g.addColorStop(0,'#2b2a26');g.addColorStop(.55,'#7d7a6d');g.addColorStop(1,'#c9c6b5');c.fillStyle=g;c.fill();c.restore();
 // 빙렬: 아랫몸에만
-c.lineWidth=.9;for(let i=0;i<150;i++){let x=CX-300+rn()*620,y=Y0+HH*(.56+rn()*.32),a=rn()*6.3;const t=(y-Y0)/HH,b=x<CX?-at(t,1):at(t,2);if((x-CX)/b>.86)continue;c.strokeStyle=`rgba(148,104,66,${.12+rn()*.3})`;c.beginPath();c.moveTo(x,y);for(let k=0;k<3+rn()*4;k++){a+=(rn()-.5)*.5+(rn()>.8?1.1:0);x+=Math.cos(a)*13;y+=Math.sin(a)*12;c.lineTo(x,y)}c.stroke()}
-for(let i=0;i<34;i++){const a=rn()*6.3,q=Math.sqrt(rn())*.8;c.fillStyle=`rgba(96,62,30,${.3+rn()*.5})`;c.beginPath();c.arc(CX+Math.cos(a)*q*400,Y0+440+Math.sin(a)*q*380,.8+rn()*1.8,0,7);c.fill()}
-// 이음매에 스민 철빛 한 줄: 값이 있는 오른쪽으로 갈수록 짙다
-const yS=Y0+SEAM*HH;for(let x=CX-428;x<CX+440;x+=1){const k=(x-CX+428)/868;c.fillStyle=`rgba(142,62,20,${.35+.6*k})`;const h=3+5*ns(x/34,2)+4*k;c.fillRect(x,yS+(ns(x/60,9)-.5)*7-h*.4,1.4,h)}
+c.lineWidth=.9;for(let i=0;i<150;i++){let x=CX-300+rn()*620,y=Y0+HH*(.56+rn()*.32),a=rn()*6.3;const t=(y-Y0)/HH,b=x<CX?-at(t,1):at(t,2);if((x-CX)/b>.74)continue;c.strokeStyle=`rgba(148,104,66,${.12+rn()*.3})`;c.beginPath();c.moveTo(x,y);for(let k=0;k<3+rn()*4;k++){a+=(rn()-.5)*.5+(rn()>.8?1.1:0);x+=Math.cos(a)*13;y+=Math.sin(a)*12;if(Math.abs(x-CX)>at((y-Y0)/HH,1)*.9)break;c.lineTo(x,y)}c.stroke()}
+for(let i=0;i<34;i++){const a=rn()*6.3,q=Math.sqrt(rn())*.8;const px=CX+Math.cos(a)*q*400,py=Y0+440+Math.sin(a)*q*380;if((px>620&&px<1000&&py>415&&py<500)||(px>750&&px<950&&(py>240&&py<400||py>655&&py<815)))continue;c.fillStyle=`rgba(96,62,30,${.3+rn()*.5})`;c.beginPath();c.arc(px,py,.8+rn()*1.8,0,7);c.fill()}
+// 이음매에 스민 철빛 한 줄: 숫자가 있는 왼쪽이 짙다
+const yS=Y0+SEAM*HH;for(let x=CX-428;x<CX+440;x+=1){const k=(x-CX+428)/868;c.fillStyle=`rgba(142,62,20,${.95-.5*k})`;const h=3+5*ns(x/34,2)+4*(1-k);c.fillRect(x,yS+(ns(x/60,9)-.5)*7-h*.4,1.4,h)}
 </script></body></html>

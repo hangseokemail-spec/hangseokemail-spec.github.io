@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><title>서까래 아래 걷기</title>
 <style>*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:#4f6a4d;font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;position:relative}
 canvas{position:absolute;inset:0;width:1366px;height:1024px}
-h1{position:absolute;left:60px;top:52px;font-size:128px;line-height:1.02;font-weight:800;letter-spacing:-.05em;color:#fff}
+h1{position:absolute;left:60px;top:52px;font-size:122px;line-height:1.02;font-weight:800;letter-spacing:-.05em;color:#fff}
 .d{position:absolute;left:66px;top:930px;width:1240px;display:flex;justify-content:space-between;align-items:baseline;color:#fff;font-size:30px;line-height:1.45;font-weight:700;letter-spacing:-.02em}
 .d small{display:block;font-size:20px;font-weight:500;letter-spacing:0;}</style>
 <canvas id="c" width="2732" height="2048"></canvas>
@@ -12,7 +12,7 @@ const g=c.getContext('2d');g.scale(2,2);g.lineJoin='round';g.lineCap='round';
 const INK='#14130f',W='#fbf6ea',P={green:['#6fc9ab','#33531b'],blue:['#929ad6','#2c369b'],red:['#f6ab8d','#b22c25'],gold:['#f0b32e','#c9581f'],flesh:['#f9d3a6','#c2332a'],wine:['#dd6a4e','#6d1f1c']};
 // 빛넣기: 어두운 빛으로 채우고, 안쪽으로 밝은 빛 띠, 흰 분선, 바깥에 먹선
 function bit(path,[lt,dk],band,ink=6,wt=3.2){g.save();g.clip(path);g.fillStyle=dk;g.fill(path);g.strokeStyle=lt;g.lineWidth=band*2;g.stroke(path);g.strokeStyle=W;g.lineWidth=ink+wt*2;g.stroke(path);g.restore();g.strokeStyle=INK;g.lineWidth=ink;g.stroke(path)}
-const cx=1050,cy=690;
+const cx=1128,cy=704;
 function lobed(R,n,off,depth=.085){const p=new Path2D();for(let i=0;i<=1440;i++){const t=i/1440*Math.PI*2,u=Math.abs(Math.sin(n*(t+off)/2)),r=R*(1-depth+depth*Math.pow(u,.62));p[i?'lineTo':'moveTo'](cx+r*Math.cos(t),cy+r*Math.sin(t))}p.closePath();return p}
 // 휘: 바깥에서 안으로
 const N=18,h=Math.PI/N; let R=905;
