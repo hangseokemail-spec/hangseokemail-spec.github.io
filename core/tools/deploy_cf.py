@@ -305,9 +305,10 @@ def build_and_deploy(a, site, tmpdirs):
     for kp, b in keep.items():
         os.makedirs(os.path.dirname(kp), exist_ok=True)
         open(kp, 'wb').write(b)
+    design = os.path.join(site, 'core', 'design', 'study')   # 연구 카드·기록 글은 화면이 읽지 않음(12/24 파일 2만 개 한도)
     for root, _, files in os.walk(site):
         for f in files:
-            if os.path.splitext(f)[1].lower() in NO_SERVE_EXT:
+            if os.path.splitext(f)[1].lower() in NO_SERVE_EXT or (root.startswith(design) and (f == 'card.json' or f.endswith(('.md', '.jsonl')))):
                 os.remove(os.path.join(root, f))
     for n in NOT_SERVED:
         q = os.path.join(site, *n.split('/'))
