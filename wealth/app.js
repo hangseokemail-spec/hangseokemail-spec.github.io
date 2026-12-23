@@ -15,8 +15,8 @@ import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } fro
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261223q';
 import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261223q';
-import { duelScreen, VIEWS } from './duel.js?v=20261224c';
-import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261223r';
+import { duelScreen, VIEWS } from './duel.js?v=20261224d';
+import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261224d';
 import { pull as pullLive, live, hm } from './live.js?v=20261223q';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261223q';
@@ -157,12 +157,10 @@ function marketOpen() {
 /* 12/23 내 계좌의 비중과 수익률 줄만 지금 값으로 바꾼다. 다음 할 일과 조건은 확정 종가로 낸 판단 그대로 */
 function refreshMine() {
   const old = $('.td-own', main); if (!old) return;
-  const box = document.createElement('div'); box.innerHTML = mineScreen(frontCtx()); const fresh = $('.td-own', box); if (!fresh) return;
+  const box = document.createElement('div'); box.innerHTML = mineScreen(frontCtx()); if (!$('.td-own', box)) return;
   const at = marketOpen() ? Math.max(0, ...D.accounts.flatMap((a) => (a.holdings || []).map((h) => live(h.key)?.at || 0))) : 0;
-  if (old.innerHTML !== fresh.innerHTML) old.innerHTML = fresh.innerHTML;
-  let t = $('#pxAt', main);
-  if (at && !t) { t = document.createElement('p'); t.id = 'pxAt'; t.className = 'td-cap'; old.after(t); }
-  if (t) t.textContent = at ? `비중과 수익률은 ${hm(at)} 시세입니다.` : '';
+  for (const k of ['.td-own', '.td-mix']) { const o = $(k, main), n = $(k, box); if (o && n && o.innerHTML !== n.innerHTML) o.innerHTML = n.innerHTML; }
+  const t = $('#pxAt', main); if (t) t.textContent = at ? ` 비중과 수익률은 ${hm(at)} 시세입니다.` : '';
 }
 async function tickPrices() {
   if (document.hidden || !currentUser()) return;
@@ -902,8 +900,10 @@ function earnOfSync(k) { if (!(k in EARN)) { EARN[k] = ''; earnDate(k).then((d) 
 const frontCtx = () => ({ accounts: D.accounts.filter(hasAny), rowsOf: (id) => view(id).rows });
 function drawFront(html) {
   main.innerHTML = BOOK.data ? html() : BOOK.err ? `${pendingNote()}${noBook()}` : '<p class="loading">장부를 여는 중…</p>';
-  bindPending();
-  $$('[data-acc]', main).forEach((b) => b.onclick = () => { const y = scrollY, same = tab === 'mine'; pickAcc(b.dataset.acc); mineView = 'judge'; go('mine'); if (!same) scrollTo(0, 0); else if (innerWidth <= 900) $('#tdOne')?.scrollIntoView({ behavior: 'smooth' }); else scrollTo(0, y); });
+  bindPending(); bindFront();
+}
+function bindFront() {
+  $$('[data-acc]', main).forEach((b) => b.onclick = () => { const y = scrollY, same = tab === 'mine'; pickAcc(b.dataset.acc); mineView = 'judge'; go('mine'); scrollTo(0, same ? y : 0); });
   $$('[data-full]', main).forEach((b) => b.onclick = () => { setScope(b.dataset.full); go('account'); scrollTo(0, 0); });
 }
 const renderToday = () => drawFront(() => recScreen(frontCtx()));
@@ -918,9 +918,11 @@ function duelCtx() {
 }
 function renderMine() {
   const nav = `<div class="du-nav du-seg" role="group" aria-label="내 계좌 보기" data-textfit="off">${[['judge', '계좌별 판단'], ...VIEWS].map(([k, n]) => `<button type="button" data-mv="${k}" aria-pressed="${mineView === k}">${n}</button>`).join('')}</div>`;
-  drawFront(() => nav + (mineView !== 'judge' ? '<div id="duelBox"></div>' : mineScreen(frontCtx())));
+  drawFront(() => `${nav}<div id="duelBox"></div>`);
   $$('[data-mv]', main).forEach((b) => { b.onclick = () => { mineView = b.dataset.mv; renderMine(); }; });
-  if ($('#duelBox')) duelScreen($('#duelBox'), BOOK.data?.perf?.duel, { ...duelCtx(), go: (k) => { mineView = k; renderMine(); scrollTo(0, 0); } }, mineView);
+  const F = frontCtx(); /* 네 화면의 세로 길이를 맞추려고 계좌마다의 판단 화면(judges)도 넘긴다 */
+  if ($('#duelBox')) duelScreen($('#duelBox'), BOOK.data?.perf?.duel, { ...duelCtx(), judge: () => mineScreen(F), judges: () => F.accounts.map((x) => mineScreen(F, x.id)), go: (k) => { mineView = k; renderMine(); scrollTo(0, 0); } }, mineView);
+  bindFront();
 }
 function renderJudge() {
   fixScope();

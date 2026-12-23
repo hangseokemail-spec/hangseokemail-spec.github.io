@@ -35,5 +35,13 @@ const B = { screen: { ...S, split: [X('아스트라'), X('오퍼스 1'), { ...X(
 const F = T.frontSplits([a], B); ok(F.top.length === 2 && F.rest === 1 && /공격/.test(F.top[1].on), '첫 화면엔 아스트라와 추천 포트의 반대, 지난 판단의 의견은 빼고');
 ok(!T.frontSplits([a], { ...B, judgments: J('a1/20261223-0900.json') }).top.some((x) => /AAA/.test(x.on)), '새 판단이 나오면 옛 반대 의견을 쓰지 않음');
 ok(T.frontSplits([a], { ...B, judgments: { a1: { latest: { id: 'z', split: [X('아스트라', 'CCC')] } } } }).top[0].on.includes('CCC'), '판단 파일의 split이 먼저');
+{ /* 내 계좌: 비교 화면과 같은 틀, 판단 글과 의견이 갈린 곳을 빠뜨리지 않는다 */
+  const fs = await import('node:fs'), W = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'wealth'), q = /book\.js\?v=[^']+/.exec(fs.readFileSync(path.join(W, 'today.js'), 'utf8'))[0];
+  const { BOOK } = await import(`${path.join(W, q)}`), was = BOOK.data;
+  BOOK.data = { screen: { until: '2099-01-01', axes: Array(7).fill('묶음'), axis: { A: 1 }, accounts: { x: { who: '일반', tag: '조심', now: '결론 글', next: ['할 일'], no: ['안 할 일'], fp: 'f' } } }, judgments: { x: { latest: { split: [{ on: '갈린 것', ours: '결정', who: '위원', say: '의견', why: '근거', not_taken: '이유' }] } } } };
+  const h = T.mineScreen({ accounts: [{ id: 'x', name: '계좌', fp: 'f', holdings: [{}] }], rowsOf: () => [{ key: 'A', name: '가', weight: 1, plPct: 0.1 }] }), at = ['td-pick', 'du-say', '결론 글', 'du-body', '100.0%', '할 일', '안 할 일', 'du-foot', '의견이 갈린 곳 1건', '근거', '이유', 'data-full="x"'].map((s) => h.indexOf(s));
+  ok(at.every((v, i) => v > 0 && (!i || v > at[i - 1])), `내 계좌 화면의 순서 ${at}`);
+  BOOK.data = was;
+}
 console.log(`첫 화면 시험 ${n}개 통과`);
 process.exit(0);

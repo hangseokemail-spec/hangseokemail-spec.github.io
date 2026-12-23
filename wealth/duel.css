@@ -80,6 +80,9 @@
 /* 맨 아래 한 줄 — 펼친 글은 위로 떠서 화면 길이가 달라지지 않는다 */
 .du .du-foot{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 32px;margin:0;padding:0 24px}
 .du .du-foot summary{min-height:48px}
+.du .du-one{grid-template-columns:minmax(0,1fr)}
+.du .du-foot .td-more{min-height:48px;margin:0;padding:0;border:0;background:none;text-align:left;font-size:15px}
+.du .du-foot .sps{max-height:65vh;overflow:auto}
 .du .du-foot details[open]>:not(summary){position:absolute;z-index:4;left:0;right:0;bottom:calc(100% + 6px);margin:0;padding:18px 24px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 0 0 200vmax rgb(12 24 20/.45)}
 .du .du-rec{align-items:center}
 .du .du-rec span{font-size:15px;color:var(--sub);margin-right:4px}
@@ -109,6 +112,27 @@
 .du .du-mv .du-own{display:block;color:var(--gtext);font-weight:400}
 .du .du-mv .du-own b{font-weight:700}
 .du .du-txt h3 small{font-size:14px;font-weight:400;color:var(--sub);margin-left:6px}
+/* 계좌별 판단 */
+.du .td-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.du .td-pick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:68px;box-sizing:border-box;padding:0 4px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:15px}
+.du .td-pick [aria-pressed=true]{border-color:var(--gtext);background:var(--soft);box-shadow:inset 0 0 0 1px var(--gtext)}
+.du .td-pick [aria-pressed=true] .td-tagc{background:var(--card)}
+.du .td-pick~.du-say{min-height:140px}
+.du .du-say small{display:block;padding:0;background:none;font-size:16px;font-weight:400;margin-bottom:4px}
+.du .du-say small span{padding:0;background:none;color:inherit;font-size:inherit}
+.du .du-say small .td-w{color:#F3B48F;font-weight:700}
+.du .td-own{flex:1;display:flex;flex-direction:column;list-style:none;margin:0 0 6px;padding:0}
+.du .td-own li{flex:1 0 44px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 64px 76px;gap:14px;align-items:center;border-top:1px solid var(--line)}
+.du .td-own .td-tr{height:14px;background:var(--bg);overflow:hidden}
+.du .td-own .td-tr i{display:block;height:100%}
+.du .td-own .td-hd{flex:none;padding-bottom:6px;border:0;font-size:14px;color:var(--sub)}
+.du .td-own .td-hd .td-tr{background:none}
+.du .td-mix ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
+.du .td-mix li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.du .td-mix li>span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;background:var(--c)}
+.du .td-do{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;margin:8px 0;padding:8px 0;border-block:1px solid var(--line)}
+.du .td-do h3{font-size:17px;margin-bottom:4px}
+.du .td-do li,.du .td-do p{font-size:16px;line-height:1.55}
 @media(max-width:900px){
   .du .du-body{grid-template-columns:minmax(0,1fr);gap:14px}
   .du .du-l{order:3}
@@ -126,6 +150,14 @@
   .du .du-gap>button,.du .du-gap>div{grid-template-columns:80px minmax(0,1fr) 78px;gap:8px}
   .du .du-ask li{grid-template-columns:minmax(0,1fr);gap:0}
   .du .du-rec span{flex:0 0 100%}
+  .du .td-pick{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .du .td-pick:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .du .td-pick~.du-say{min-height:0}
+  .du .td-pick~.du-body{grid-template-rows:1fr auto}
+  .du .td-mix ul{grid-template-columns:minmax(0,1fr);gap:8px}
+  .du .td-own li{flex-basis:62px;grid-template-columns:minmax(0,1fr) 58px 66px;grid-template-rows:auto 12px;gap:4px 10px;align-content:center}
+  .du .td-own .td-tr{grid-row:2;grid-column:1/-1;height:12px}
+  .du .td-own .td-hd{display:none}
   .du .du-say li{grid-template-columns:22px minmax(0,1fr);padding:5px 0}
   .du .du-say li b{grid-column:2;text-align:left}
   .du .du-say p{margin-top:10px}

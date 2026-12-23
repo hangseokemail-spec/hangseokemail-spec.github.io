@@ -229,14 +229,15 @@ function whyView(doc, st, ctx, v, foc, of) {
 
 /* ------------------------------------------------------------------ 누르기 */
 let ST = null, RO = null, OPEN = false, TALL = {};
-/** 세 화면·추천·계좌 선택 가운데 가장 긴 것의 자연 높이 — 모든 화면을 이 길이에 맞춘다. 화면(창)이 더 크면 창에 맞춘다 */
+/** 네 화면·추천·계좌 선택 가운데 가장 긴 것의 자연 높이 — 모든 화면을 이 길이에 맞춘다. 화면(창)이 더 크면 창에 맞춘다 */
 function tallest(box, doc, ctx) {
-  const w = box.clientWidth, all = restore(doc, null).accs, k = [w, innerWidth, doc.days.at(-1), arr(doc.next).map((c) => c.from + c.id).join(), ST.accs.join(), ST.per].join('|');
+  const w = box.clientWidth, J = ctx.judges?.() || [], k = [w, innerWidth, J.map((x) => x.length).join(), doc && [doc.days.at(-1), arr(doc.next).map((c) => c.from + c.id).join(), ST.accs.join(), ST.per].join('|')].join('|');
   if (TALL.k === k) return TALL.h;
   const t = document.createElement('div'), was = OPEN; let h = 0; OPEN = false;
   t.setAttribute('data-textfit', 'off'); t.setAttribute('aria-hidden', 'true'); t.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${w}px`; box.append(t);
-  const see = (st, view) => { t.innerHTML = duelHtml(doc, st, ctx, view); h = Math.max(h, t.querySelector('.du')?.scrollHeight || 0); };
-  for (const accs of [all, ST.accs]) { for (const p of doc.ports) for (const view of ['duel', 'why']) see({ ...ST, accs, focus: p.id, seen: hotKey(doc) }, view); (arr(doc.next).length ? doc.next : [0]).forEach((_, i) => see({ ...ST, accs, chg: i }, 'chg')); }
+  const put = (html) => { t.innerHTML = html; h = Math.max(h, t.querySelector('.du')?.scrollHeight || 0); }, see = (st, view) => put(duelHtml(doc, st, ctx, view));
+  J.forEach(put);
+  if (doc) for (const accs of [restore(doc, null).accs, ST.accs]) { for (const p of doc.ports) for (const view of ['duel', 'why']) see({ ...ST, accs, focus: p.id, seen: hotKey(doc) }, view); (arr(doc.next).length ? doc.next : [0]).forEach((_, i) => see({ ...ST, accs, chg: i }, 'chg')); }
   t.remove(); OPEN = was; TALL = { k, h: Math.ceil(h) }; return TALL.h;
 }
 function fit(box, doc, ctx) {
@@ -251,10 +252,10 @@ export function duelScreen(box, doc, ctx, view = 'duel') {
   if (ok) ST = restore(doc, ST || load());
   const paint = () => {
     const y = scrollY;
-    box.innerHTML = duelHtml(doc, ST, ctx, view); RO?.disconnect(); if (!ok) return;
-    const el = box.querySelector('.du-chart'), v = el && build(doc, ST, ctx.nameOf), foc = pick(doc, ST, v); let was = '';
+    box.innerHTML = view === 'judge' ? ctx.judge() : duelHtml(doc, ST, ctx, view); RO?.disconnect();
+    const el = box.querySelector('.du-chart'), v = el && build(doc, ST, ctx.nameOf), foc = el && pick(doc, ST, v); let was = '';
     const draw = () => {
-      if (!box.isConnected) return; const now = `${box.clientWidth}x${innerHeight}`; if (now !== was) { was = now; fit(box, doc, ctx); }
+      if (!box.isConnected) return; const now = `${box.clientWidth}x${innerHeight}`; if (now !== was) { was = now; fit(box, ok ? doc : null, ctx); }
       const w = el && Math.floor(el.clientWidth), h = el && Math.floor(el.clientHeight); if (!w || el.dataset.size === `${w}x${h}`) return; el.dataset.size = `${w}x${h}`; el.innerHTML = chart(v, foc, w, h);
     };
     draw(); RO = new ResizeObserver(draw); RO.observe(document.documentElement); RO.observe(box); if (el) RO.observe(el);
