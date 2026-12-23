@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>손맛 창고</title>
+<meta name="claude:search" content="손으로 눌러 보는 움직임과 손맛 견본 모음. 그림을 누르면 견본이 화면 가득 열리고, 손맛을 뺀 판과 넣은 판을 바꿔 보거나 느리게 볼 수 있다. 앨범, 금융 화면, 아이 게임, 소리, 움직이는 한글, 발표로 나뉜다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f4f4f2);--sub:light-dark(#5c5c5a,#a5a5a1);--line:light-dark(#111,#f4f4f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
+main{max-width:1240px;margin:auto;padding:20px 16px 56px}
+h1{font-size:44px;line-height:1.05;letter-spacing:-.03em;margin:0 0 8px;font-weight:800}
+header p{margin:0 0 28px;color:var(--sub);max-width:34em}
+h2{font-size:22px;letter-spacing:-.02em;margin:32px 0 0;padding:10px 0 12px;border-top:3px solid var(--line)}
+.r{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px}
+.r button{all:unset;cursor:pointer;display:block}
+.r img{display:block;width:100%;aspect-ratio:390/560;object-fit:cover;object-position:50% 20%;transition:transform .15s cubic-bezier(.2,.9,.25,1);background:#8883}
+.r button:active img{transform:scale(.96)}
+.r button:focus-visible{outline:3px solid #e4002b;outline-offset:3px}
+.r b{display:block;margin-top:8px;font-size:15px;line-height:1.35;font-weight:600}
+#v{position:fixed;inset:0;height:100dvh;background:#0e0e0e;display:none;grid-template-rows:1fr auto;z-index:2}
+#v.on{display:grid}
+iframe{border:0;width:100%;height:100%;display:block;background:#0e0e0e}
+nav{display:flex;gap:6px;align-items:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));color:#f4f4f2;background:#0e0e0e;justify-content:center}
+nav button{font:600 15px/1 inherit;font-family:inherit;color:inherit;background:#2a2a29;border:0;border-radius:4px;min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap}
+nav button[aria-pressed=true]{background:#ffe600;color:#111}
+nav button:focus-visible{outline:2px solid #fff}
+nav svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){.r img{transition:none}}
+</style></head><body>
+<main><header><h1>손맛 창고</h1><p>그림을 누르면 화면 가득 열려요. 아래 「손맛 빼기」로 같은 화면의 흔한 방식과 견줘 보세요. 소리가 나는 것도 있어요.</p></header><div id="list"></div></main>
+<div id="v" role="dialog" aria-modal="true" aria-label="견본"><iframe id="f" title="견본" allow="autoplay; fullscreen"></iframe>
+<nav><button id="x" aria-label="닫기"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></button><button id="p" aria-label="앞 견본"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6"/></svg></button><button id="n" aria-label="다음 견본"><svg viewBox="0 0 20 20"><path d="M8 4l6 6-6 6"/></svg></button><button id="plain" aria-pressed="false">손맛 빼기</button><button id="slow" aria-pressed="false">느리게</button></nav></div>
+<script>{
+/*DATA*/
+const $=i=>document.getElementById(i),f=$('f');let at=-1,plain=false,slow=false,keep=0;
+for(const[g,row]of G){const h=document.createElement('h2');h.textContent=g;const r=document.createElement('div');r.className='r';
+ for(const i of row){const b=document.createElement('button'),m=new Image,t=document.createElement('b');m.src='t/'+S[i].id+'.jpg';m.alt='';m.loading='lazy';t.textContent=S[i].name;b.append(m,t);b.onclick=()=>{location.hash=S[i].id};r.append(b)}
+ $('list').append(h,r)}
+const send=()=>f.contentWindow&&f.contentWindow.postMessage({sm:{plain,speed:slow?.25:1}},'*');
+const paint=()=>{$('plain').setAttribute('aria-pressed',plain);$('slow').setAttribute('aria-pressed',slow)};
+const show=()=>{const i=S.findIndex(s=>'#'+s.id===location.hash);if(i===at)return;
+ if(i<0){at=-1;$('v').classList.remove('on');f.contentWindow.location.replace('about:blank');document.body.style.overflow='';scrollTo(0,keep);return}
+ if(at<0)keep=scrollY;at=i;plain=slow=false;paint();f.contentWindow.location.replace(new URL(S[i].src,location.href));f.title=S[i].name;$('v').classList.add('on');document.body.style.overflow='hidden'};
+f.onload=()=>{if(at>=0)send()};
+const go=d=>{location.replace('#'+S[(at+d+S.length)%S.length].id)};
+$('x').onclick=()=>{location.hash=''};$('p').onclick=()=>go(-1);$('n').onclick=()=>go(1);
+$('plain').onclick=()=>{plain=!plain;paint();send()};$('slow').onclick=()=>{slow=!slow;paint();send()};
+addEventListener('keydown',e=>{if(at>=0&&e.key==='Escape')location.hash=''});
+addEventListener('hashchange',show);show();
+}</script></body></html>
