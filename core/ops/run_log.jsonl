@@ -563,3 +563,5 @@
 {"kind": "agent", "date": "2026-12-24", "at": "05:12:08", "app": "brief", "task": "소화-am", "role": "기사 확인 PCE", "model": "web-fetch", "tokens": 55161, "tools": 4, "ms": 29997, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-24", "at": "05:12:08", "app": "brief", "task": "소화-am", "role": "기사 확인 유가·PNC", "model": "web-fetch", "tokens": 44561, "tools": 4, "ms": 319527, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-24", "at": "05:12:08", "app": "brief", "task": "소화-am", "start": "04:51", "end": "05:12", "edition": null, "late_min": null, "missing": null, "note": "사건 60·변방 5·블로그 3·메움 리포트 2·요지 8줄, X 늦은 도착분 포함해 덩이 다시 만듦"}
+{"kind": "agent", "date": "2026-12-24", "at": "06:24:35", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 202232, "tools": 16, "ms": 179428, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-24", "at": "06:24:35", "app": "seoks", "task": "아침코멘트", "start": "05:56", "end": "06:26", "edition": "정식", "late_min": null, "missing": 0, "note": "Fable 고침 2회 사용량 없음"}
