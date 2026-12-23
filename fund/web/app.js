@@ -54,7 +54,7 @@
   let nRow = 0, pack = null;
   function rank() {
     document.title = '펀더멘털 저울'; const S = IX.sets && Object.keys(SETS).filter(k => IX.sets[k]?.length);
-    main.innerHTML = `<div class="rk"><div class="rtop"><div><h1 id="h"></h1><p id="hp"></p></div><div class="sg"><div id="side"><button data-k="buy">살 점수<s> 순</s></button><button data-k="cheap">싼 순</button><button data-k="sell">팔 점수<s> 순</s></button></div>${S?.length ? `<div id="set" class="seg"><button data-k="all">S&amp;P500</button>${S.map(k => `<button data-k="${k}">${k === 'top50' ? '시총 50위' : '나스닥100'}</button>`).join('')}</div>` : ''}</div></div>
+    main.innerHTML = `<div class="rk"><div class="rtop"><div><h1 id="h"></h1><p id="hp"></p></div><div class="sg"><div id="side"><button data-k="buy">살 점수<s> 순</s></button><button data-k="cheap">싼 순</button><button data-k="sell">팔 점수<s> 순</s></button></div>${S?.length ? `<div id="set" class="seg"><button data-k="all">S&amp;P500</button>${S.map(k => `<button data-k="${k}">${k === 'top50' ? '시총 50<s>위</s>' : '나스닥<s>100</s>'}</button>`).join('')}</div>` : ''}</div></div>
       <svg id="swm" role="img" aria-label="점 하나가 회사 하나. 검은 선이 살 가격이고, 왼쪽일수록 싸고 오른쪽일수록 비쌉니다"></svg>
       <div class="rm"><section class="rl0"><div class="rtab" id="vf"></div><div id="rows"></div></section><aside id="sd"></aside></div></div>`;
     $('.sg').onclick = e => { const b = e.target.closest('button'); if (!b) return; F[b.parentNode.id] = b.dataset.k; if (b.parentNode.id === 'side') F.v = 'all'; F.p = 0; F.sel = null; draw(); };
