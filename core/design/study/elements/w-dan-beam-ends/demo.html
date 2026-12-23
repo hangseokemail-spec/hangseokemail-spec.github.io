@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>마을 도서관 공사 일정</title>
+<style>*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:#4a1a18;font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;position:relative;color:#fff}
+canvas{position:absolute;inset:0;width:1366px;height:1024px}
+h1{position:absolute;left:56px;top:44px;font-size:62px;font-weight:800;letter-spacing:-.045em;line-height:1.1}
+.m{position:absolute;top:172px;font-size:24px;font-weight:700;color:#f3c9b4;transform:translateX(12px)}
+.b{position:absolute;height:112px;display:flex;flex-direction:column;justify-content:center;color:#fff;white-space:nowrap}
+.b b{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.2}.b span{font-size:19px;font-weight:600;margin-top:3px}
+.f{position:absolute;right:56px;top:66px;font-size:20px;color:#f3d6c6;text-align:right;line-height:1.5}</style>
+<canvas id="c" width="2732" height="2048"></canvas><h1>마을 도서관, 일곱 달이면 문을 엽니다</h1><div class="f">겨울 추위에 콘크리트를 붓지 않는 일정<br>(지어낸 예)</div><div id="t"></div>
+<script>
+const g=c.getContext('2d');g.scale(2,2);const INK='#16130f',W='#fbf3e6',G='#4d6a50';
+const L=56,MW=179,Y0=226,H=112,GAP=34,ms=['3월','4월','5월','6월','7월','8월','9월'];
+let html='';
+ms.forEach((m,i)=>{const x=L+i*MW;html+=`<div class="m" style="left:${x-12}px">${m}</div>`;g.fillStyle='#6d2925';g.fillRect(x,212,2,812)});g.fillStyle='#6d2925';g.fillRect(L+7*MW,212,2,812);
+// 한쪽 머리초. x=부재 끝, d=안쪽 방향(1/-1), y, 폭 고정
+function wave(x,y,d,k){const p=[];for(let i=0;i<=80;i++){const t=i/80,u=Math.abs(Math.sin(t*Math.PI*2+Math.PI/2*0));p.push([x+d*k*Math.pow(u,.6),y+t*H])}return p}
+function band(x,y,d,w,col,k){// 물결 띠 한 줄: 부재 끝에서 x까지 모두 칠하고 덮어 간다
+ const p=new Path2D(),a=wave(x+d*w,y,d,k);p.moveTo(x-d*200,y);a.forEach(q=>p.lineTo(...q));p.lineTo(x-d*200,y+H);p.closePath();g.fillStyle=col;g.fill(p);return a}
+function line(a,col,w,dx=0){g.beginPath();a.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0]+dx,q[1]));g.strokeStyle=col;g.lineWidth=w;g.stroke()}
+function swirl(x,y,r){[['#74c9ae',r],['#33531b',r*.66],['#74c9ae',r*.4],['#33531b',r*.16]].forEach(([k,q],i)=>{g.beginPath();g.arc(x,y,q,0,7);g.fillStyle=k;g.fill();if(!i){g.strokeStyle=INK;g.lineWidth=2.6;g.stroke()}})}
+function dot(x,y){g.beginPath();g.arc(x,y,3.6,0,7);g.fillStyle=W;g.fill()}
+function head(x,y,d,bx,bw){g.save();g.beginPath();g.rect(bx,y,bw,H);g.clip();const E=70;
+ // 휘: 바깥 띠부터 안으로 덮기
+ const k=9;let s=E+72;const seq=[[INK,s],['#efb32f',s-9],['#74c9ae',s-19],['#33531b',s-29],['#7c2623',s-45,1],['#2a1a1c',s-62],['#f3b9a6',s-70,1],['#cc2b27',s-86]];
+ seq.forEach(([col,w,ln])=>{const a=band(x,y,d,w,col,k);if(ln){line(a,INK,2.6);line(a,W,2.4,-d*2.6)}});
+ let a=band(x,y,d,E-22,'#eea07f',k);line(a,INK,2.4);
+ // 반머리초 연꽃
+ const ex=x+d*24;
+ g.save();g.beginPath();d>0?g.rect(ex,y,400,H):g.rect(ex-400,y,400,H);g.clip();
+ [[0],[H]].forEach(([dy])=>{g.beginPath();g.arc(ex,y+dy,24,0,7);g.fillStyle='#3b44b4';g.fill();g.lineWidth=7;g.strokeStyle='#98a0dc';g.stroke()});
+ g.beginPath();g.ellipse(ex,y+H/2,43,42,0,0,7);g.fillStyle='#33531b';g.fill();g.save();g.clip();g.strokeStyle='#74c9ae';g.lineWidth=16;g.stroke();g.restore();g.strokeStyle=INK;g.lineWidth=2.6;g.stroke();
+ swirl(ex+d*24,y+H/2,12);swirl(ex+d*14,y+H/2-22,12);swirl(ex+d*14,y+H/2+22,12);
+ for(let i=-2;i<=2;i++){const an=i*.62;g.save();g.translate(ex,y+H/2);g.scale(d,1);g.rotate(an);g.beginPath();g.ellipse(13,0,12,7.5,0,0,7);g.fillStyle='#f9d3c4';g.fill();g.strokeStyle='#fff';g.lineWidth=1.4;g.stroke();g.beginPath();g.ellipse(12,0,5,3,0,0,7);g.fillStyle='#cc2b27';g.fill();g.restore()}
+ g.beginPath();g.arc(ex,y+H/2,9,0,7);g.fillStyle='#efb32f';g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke();
+ g.restore();dot(x+d*(E-13),y+7);dot(x+d*(E-13),y+H-7);
+ // 직휘: 곧은 줄
+ let q=0;[[INK,3],['#efb32f',4],['#74c9ae',3],['#cc2b27',3],['#f0a184',8],['#cc2b27',3]].forEach(([k,w])=>{g.fillStyle=k;d>0?g.fillRect(x+q,y,w,H):g.fillRect(x-q-w,y,w,H);q+=w});g.fillStyle=INK;d>0?g.fillRect(x+q,y,2,H):g.fillRect(x-q-2,y,2,H);
+ g.restore()}
+const R=[['터 닦기','3월 2일부터 4월 17일',0.05,1.55],['뼈대 세우기','4월 6일부터 6월 26일',1.18,3.86],['지붕과 창','6월 8일부터 7월 24일',3.25,4.78],['책장과 전기','7월 1일부터 9월 4일',4,6.13],['책 옮기고 시험 운영','8월 3일부터 9월 28일',5.07,6.93]];
+R.forEach(([n,d,a,b],i)=>{const x=L+a*MW,w=(b-a)*MW,y=Y0+i*(H+GAP);
+ g.fillStyle='rgba(20,5,4,.5)';g.fillRect(x+4,y+H,w-2,9);
+ g.fillStyle=G;g.fillRect(x,y,w,H);[[0,'#74c9ae',8],[8,W,2.5],[10.5,INK,5]].forEach(([o,k,h])=>{g.fillStyle=k;g.fillRect(x,y+o,w,h);g.fillRect(x,y+H-o-h,w,h)});
+ head(x,y,1,x,w/2);head(x+w,y,-1,x+w/2,w/2);
+ html+=`<div class="b" style="left:${x+166}px;top:${y}px"><b>${n}</b><span>${d}</span></div>`});
+t.innerHTML=html;
+</script></html>
