@@ -16,6 +16,7 @@ import argparse, glob, json, math, os, re, sys, datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
+sys.path.insert(1, os.path.dirname(HERE))   # y1.py
 import company as old  # noqa: E402  (브로드컴 손질판 — 8-K·답 요지·번역)
 
 SINCE = '2026-11-15'
@@ -881,64 +882,6 @@ def set_trend(o, tr):
             set_trend(v, tr)
 
 
-def rule40(DS, R, hub, top100=None):
-    """첫 화면 Rule of 40(12/23 석스님): 최근 4개 분기 매출 증가율(직전 4개 분기 대비) + 잉여현금흐름률, 그리고 시가총액 ÷ 매출.
-    은행·증권·보험·카드 대출·건강보험·에너지는 이익 구조가 달라 x=1(비교에서 뺌). 시총은 TOP100(매일) → 없으면 종목 표의 시총을 공동 시세 풀 종가로 오늘까지 옮긴 값."""
-    mc = {}
-    try:
-        d = json.load(open(os.path.join(hub, 'core', 'data', 'companies', 'us_profile.json'), encoding='utf-8'))
-        for r in d['rows']:
-            r = r if isinstance(r, dict) else dict(zip(d['cols'], r))
-            if r.get('mcap'):
-                mc[r['t']] = (r['mcap'] / 100, r.get('asof'))   # 백만 달러 → 억 달러
-        u = json.load(open(os.path.join(hub, 'chart', 'db', 'universe.json'), encoding='utf-8'))
-        for r in u['list']:
-            if r.get('mcap') and (u.get('asof') or '') > (mc.get(r['t'], (0, ''))[1] or ''):
-                mc[r['t']] = (r['mcap'] * 10, u['asof'])
-    except (OSError, ValueError, KeyError):
-        pass
-    day = {}
-    try:
-        for r in json.load(open(top100, encoding='utf-8'))['rows'] if top100 else []:
-            if r.get('mc'):
-                day[r['t']] = r['mc'] / 100
-    except (OSError, ValueError, KeyError):
-        pass
-    old = [t for t in DS if t in mc and t not in day]
-    try:
-        sys.path.insert(0, os.path.join(hub, 'core', 'data'))
-        import prices
-        since = min((mc[t][1] for t in old if mc[t][1]), default=None)
-        for t, b in (prices.get_daily(old, since=since, app='radar', allow_fetch=False) if old and prices.pool_dir() else {}).items():
-            px = [(r['date'], r['close']) for r in b if r.get('close')]
-            p0 = [c for d_, c in px if d_ <= mc[t][1]]
-            base = p0[-1] if p0 else (px[0][1] if px else None)
-            q = (DS[t].get('Q') or [{}])[-1]
-            if not base:
-                continue
-            day[t] = mc[t][0] * px[-1][1] / base
-            # 자사주 매입으로 주식 수가 줄면 옛 시총은 크게 어긋난다(12/22 세일즈포스 3.5배 → 2.7배). 최근 분기 순이익 ÷ 주당순이익 = 주식 수
-            if q.get('ni') and abs(q.get('eps') or 0) >= .2 and q['ni'] / q['eps'] > 0 and DS[t].get('U') == '억 달러':
-                v = q['ni'] / q['eps'] * px[-1][1]
-                if .6 < v / day[t] < 1.6:   # 액면분할 전후가 섞이면 쓰지 않는다
-                    day[t] = v
-    except Exception as e:  # noqa: BLE001 — 시세가 없어도 지난 시총으로 그린다
-        print('rule40 시세:', type(e).__name__, e)
-    out = {}
-    for t, D in DS.items():
-        Q = D.get('Q') or []
-        if len(Q) < 8 or any(not q.get('rev') for q in Q[-8:]) or any(q.get('fcf') is None for q in Q[-4:]):
-            continue
-        c = R['companies'].get(t) or {}
-        r1, r0 = sum(q['rev'] for q in Q[-4:]), sum(q['rev'] for q in Q[-8:-4])
-        m = (day.get(t) or (mc.get(t) or (None,))[0]) if D.get('U') == '억 달러' else None
-        o = {'f': round(sum(q['fcf'] for q in Q[-4:])), 'g': round(r1 / r0 * 100 - 100, 1), 'm': round(sum(q['fcf'] for q in Q[-4:]) / r1 * 100, 1), 'ps': round(m / r1, 1) if m else None}
-        if c.get('chain') in (None, 'finance') or c.get('node') in ('energy', 'payer') or t == 'AXP':
-            o['x'] = 1
-        out[t] = o
-    return out
-
-
 def edges_of(DS):
     """첫 화면 '기업 간 연결' 그림의 선 — buy는 a가 b에게 공급, partner·rival은 방향 없음. 업종 지도로 자동 채운 회사는 뺀다."""
     E = {}
@@ -1198,7 +1141,6 @@ def main():
     ap.add_argument('--since', default='', help='이 날짜 이후 발표만(기본: 레이더에 있는 발표한 회사 전부 — 12/17 석스님 "전체 기업 다")')
     ap.add_argument('--json', help='회사 자료 json을 이 폴더에(점검용)')
     ap.add_argument('--pool', help='데이터풀: 회사·분기마다 자료 json을 <pool>/<T>/<fq>.json에 쌓는다(같은 분기는 새것으로)')
-    ap.add_argument('--top100', help='TOP100 data/top100.json — 첫 화면 Rule of 40의 시가총액(매일 새 값)')
     ap.add_argument('--private', help='비공개 자료 폴더(답 요지·번역) — 허브 밖 --out에만 쓴다')
     a = ap.parse_args()
     if a.private:   # 비공개판은 어떤 출력도 허브 안에 쓰지 않는다(심볼릭 링크까지 실제 경로로)
@@ -1309,15 +1251,16 @@ def main():
             bad[t] = f'쓰기 {type(e).__name__} {e}'
             ok.discard(t)
     F = front(R, chains, web, ok, pyoy, {t: D.get('next') for t, D in DS.items() if D.get('next')})
+    try:   # 첫 화면 '실적 흐름' 네 칸의 세로축 — 지난 1년 주가의 S&P 500 대비(12/23)
+        import y1
+        yv, F['y1'] = y1.excess([r['t'] for r in F['rows']], HUB)
+        for r in F['rows']:
+            r['y1'] = yv.get(r['t'])
+        print(f"1년 주가 {len(yv)}곳 · 기준 {F['y1'].get('asof')}")
+    except Exception as e:  # noqa: BLE001 — 주가를 못 읽어도 나머지 화면은 만든다
+        print('1년 주가 못 넣음:', type(e).__name__, e, file=sys.stderr)
     set_trend(F, TR)
     F['edges'] = edges_of(ALLD)
-    R4 = rule40(ALLD, R, HUB, a.top100)
-    for row in F['rows']:
-        if row['t'] in R4:
-            row['r4'] = R4[row['t']]
-        q = ((ALLD.get(row['t']) or {}).get('Q') or [{}])[-1]
-        if q.get('om') is not None and row.get('yoy') is not None and q.get('fq') == row.get('fq'):
-            row['om'] = q['om']   # 최근 분기 영업이익률(성장과 이익 그림)
     ftpl = open(os.path.join(HERE, 'front.html'), encoding='utf-8').read()
     open(os.path.join(a.out, 'index.html'), 'w', encoding='utf-8').write(ftpl.replace('/*__F__*/{}', json.dumps(F, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
     if not a.private:  # 다른 앱(브리프·TOP100·석코노미)이 새 틀 주소를 찾는 목록 — 숫자 없이 주소·분기만

@@ -46,7 +46,7 @@ def v3_swap(H, L, pub_html, work):
     dst = os.path.join(H, 'radar', 'v3')
     tmp = os.path.join(work, 'v3new')
     print(run(os.path.join(HERE, 'v3', 'gen.py'), '--radar', pub_html, '--ledger', L, '--out', tmp,
-              '--pool', os.path.join(L, 'radar', 'v3', 'pool'), '--top100', os.path.join(work, 'top100.json'), timeout=600).strip().splitlines()[-1])
+              '--pool', os.path.join(L, 'radar', 'v3', 'pool'), timeout=600).strip().splitlines()[-1])
     cdir = os.path.join(tmp, 'c')
     n_new = len([f for f in os.listdir(cdir) if f.endswith('.html')]) if os.path.isdir(cdir) else 0
     n_old = len([f for f in os.listdir(os.path.join(dst, 'c')) if f.endswith('.html')]) if os.path.isdir(os.path.join(dst, 'c')) else 0
