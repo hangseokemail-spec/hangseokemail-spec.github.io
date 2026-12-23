@@ -11,7 +11,7 @@ const day = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일` };
 const word = s => esc(s).replace(/파는 선/g, '파는 가격');
 const p0 = v => Math.round(v * 100) + '%';
 let chart, IX0, Q = {}, IX, EV, TP, TM, SPY, S, held = new Set(keep.get('held', [])), own = false, wake = () => {}, light = '', filt = [keep.get('filt', 'all')].map(f => 'nte'.includes(f) ? f : 'all')[0], seq = 0;
-const NM = {SPY: 'S&P500 ETF', VOO: '뱅가드 S&P500', VTI: '뱅가드 미국 전체', IBIT: '비트코인 ETF', SOXX: '아이셰어즈 반도체', XLI: '산업재 ETF', XLP: '필수소비재 ETF', XLU: '유틸리티 ETF'};   // 영어 이름이 길어 잘리던 ETF
+const NM = {SPY: 'S&P500 ETF', VOO: '뱅가드 S&P500', VTI: '뱅가드 미국 전체', IBIT: '비트코인 ETF', SOXX: '아이셰어즈 반도체', XLI: '산업재 ETF', XLP: '필수소비재 ETF', XLU: '유틸리티 ETF', TM: '도요타자동차', BHP: 'BHP', HPE: 'HP 엔터프라이즈', FOX: '폭스 B', NWS: '뉴스코프 B', H: '하얏트 호텔', S: '센티넬원', FIS: '피델리티 내셔널 정보'};   // 영어 이름이 길어 잘리던 ETF와 한국 이름이 없던 회사
 const rowOf = r => { const z = Object.fromEntries(IX.cols.map((c, i) => [c, r[i]])); if (NM[z.t]) z.name = NM[z.t];      // 반올림하면 지금 값과 같아 보이는 경계는 1센트 떨어뜨려 적는다
   const side = {gate: z.state === 'buy' ? -1 : 1, sell: z.state === 'avoid' ? 1 : -1, cut: -1, peak: 1}; if (!won(z.t)) for (const k in side) if (z[k] && usd(z[k], z.t) === usd(z.close, z.t) && !(k === 'gate' && !z.door && z.close >= z.gate)) z[k] = z.close + side[k] * .01;
   const b = IX.live && !IX.live.done && base(z.t); return b ? ACT.mark(z, b) : z };
@@ -209,7 +209,7 @@ const why = z => { const gap = sgn((z.sell / z.close - 1) * 100).slice(1), up = 
 const spark = ([line, ...a], c) => { const X = i => (i / (a.length - 1) * 92 + 1).toFixed(1), Y = v => (33 - v / 99 * 30).toFixed(1);
   return `<svg viewBox="0 0 96 36" aria-hidden="true"><path d="M1 ${Y(line)}H93" stroke="var(--soft)" stroke-width="1.2" stroke-dasharray="4 3"/><path d="M${a.map((v, i) => X(i) + ' ' + Y(v)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${X(a.length - 1)}" cy="${Y(a[a.length - 1])}" r="3.4" fill="var(--${c})" stroke="var(--bg)" stroke-width="1.2"/></svg>` };
 /* 이름 옆에는 늘 티커(석스님 2026-12-23 07:11) */
-const who = z => { const n = z.name === z.t ? z.en || '' : z.name; return `<b class="wn">${n ? `<span>${esc(n)}</span>` : ''}<i>${esc(z.t)}</i></b>` };
+const who = z => { const n = z.name; if (n === z.t) return `<b class="wn"><span>${esc(n)}</span></b>`; return `<b class="wn">${n ? `<span>${esc(n)}</span>` : ''}<i>${esc(z.t)}</i></b>` };
 const line = (z, i, k, sub, tone) => `<a class="pick" href="#${esc(z.t)}">${i == null ? '' : `<i class="rk">${i + 1}</i>`}<div class="nm">${who(z)}<small>${sub || why(z)}</small></div>${spark(z.spark, LIGHT[z.state])}<div class="r"><b>${usd(z.close, z.t)}</b><small>${z.chg > 0 ? '▲' : z.chg < 0 ? '▼' : ''} ${sgn(z.chg)}</small></div>${z[k] == null ? '<b class="sc">없음</b>' : `<b class="sc ${typeof z[k] === 'string' ? 'tx ' : ''}${tone || (k === 'hold' ? OWN : LIGHT)[z.state]}">${typeof z[k] === 'string' ? z[k] : z[k].toFixed(1)}</b>`}</a>`;
 const item = r => line(rowOf(r), null, 'buy');
 const RH = 68, ACT = makeAct({usd, sgn, esc}), TR = makeTrend({$, usd, sgn, day, esc, pages, line, by, ACT, frame, pager, grid, tint: h => tint(h), row: (k, z) => ROW[k](z)});

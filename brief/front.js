@@ -250,7 +250,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
     const fail = err => { if (err) console.warn('[석스 콜]', err); RP = null; if (live()) box.innerHTML = '<h2>석스 콜</h2><p>답을 읽지 못했습니다. <a href="/pb/">석스 콜에서 직접 보기</a></p>'; };
     recLoad().then(a => { if (!live()) return; const q = recOf(...a); if (!q) return fail(); let turn = 0;
       const dd = el.querySelector('[data-call]'); if (dd && !q.val.length) dd.textContent = q.out ? `'사세요' ${q.out}곳 외에는 기다립니다` : '아직 사지 않고 기다립니다'; else if (dd && q.near.length) dd.textContent = "아래 '사세요'만 비중대로";
-      const draw = async (k, focus) => { const me = ++turn, v = k === 'val', all = q[k], near = v ? q.near : [], room = innerWidth >= 1100 && innerHeight < 860 ? 3 : 4, L4 = (all || []).slice(0, near.length ? room - 1 : room), N4 = near.slice(0, L4.length ? room - 1 - L4.length : room), X = await Promise.all(L4.map(r => trendOf(r.t, q.asof))); if (!live() || me !== turn) return;
+      const draw = async (k, focus) => { const me = ++turn, v = k === 'val', all = q[k], near = v ? q.near : [], room = innerWidth >= 1100 && innerHeight < 860 ? 3 : innerWidth >= 1100 && innerHeight >= 950 ? 5 : 4, L4 = (all || []).slice(0, near.length ? room - 1 : room), N4 = near.slice(0, L4.length ? room - 1 - L4.length : room), X = await Promise.all(L4.map(r => trendOf(r.t, q.asof))); if (!live() || me !== turn) return;
         const pt = X.map(x => x && Array.isArray(x.share) && isFinite(x.share[1]) ? +x.share[1] : null), one = pt.length && !L4.some(r => r.mt) && pt[0] > 0 && pt.every(p => p === pt[0]) ? partWord(pt[0]) : '';
         const line = (r, i) => { const p = pt[i], x = X[i] || {}, px = x.close || r.px, sub = [r.sub, one || r.risk || r.mt ? '' : p == null ? '몫 미확인' : p > 0 ? partWord(p) : ''].filter(Boolean).join(', ');
           return `<tr><th><a href="/${v ? 'pb' : 'ta'}/#${encodeURIComponent(r.t)}">${esc(r.n)}</a> <small>${esc(sub)}</small></th>${r.risk ? '<td colspan="2" class="rk">차트 하락 전환</td>' : p === 0 ? '<td colspan="2" class="rk">차트는 아직 대기</td>' : `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="num sl">${x.line > 0 ? usd(x.line) : '–'}</td>`}</tr>`; };
@@ -273,7 +273,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   const fill = i => { side.innerHTML = sideHtml(EV[i]); glue(side); if (typeof mvBind === 'function') mvBind(side, N, e.asof); };
   // 12/22 석스님: 날짜를 눌러도 글씨 크기가 같게 — 일정 다섯을 모두 칸에 넣어 보고, 가장 긴 것이 들어가는 크기 하나로 모두 쓴다
   let sz = {k: '', f: 18};
-  const sideSize = () => { const k = side.clientWidth + 'x' + side.clientHeight; if (k === sz.k) return sz.f; let f = 18;
+  const sideSize = () => { const k = side.clientWidth + 'x' + side.parentElement.clientHeight; if (k === sz.k) return sz.f; let f = 18;
     // 덜 급한 풀이(.opt)는 숨긴 채로 잰다 — 풀이는 들어갈 때만 보이고, 글씨 크기는 본문(제목·갈림)으로 정한다
     if (EV.length > 1) { for (let i = 0; i < EV.length && f > 14; i++) { fill(i); side.querySelectorAll('.opt').forEach(x => x.hidden = true); while (f > 14) { side.style.setProperty('--fs', f + 'px'); if (side.scrollHeight <= side.clientHeight + 1) break; f -= .5; } } fill(pick); }
     sz = {k, f}; return f; };
