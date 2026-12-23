@@ -28,7 +28,7 @@ const sweep = all => { eyes = eyes.filter(([el, o]) => all || !el.isConnected ? 
 const tabs = (root, name, list) => {                       // list: [이름, HTML, 그린 뒤 할 일]
   root.innerHTML = `<div class="tabs" role="tablist">${list.map(([l], i) => `<button type="button" role="tab" id="tab${i}" aria-controls="panel">${l}</button>`).join('')}</div><div class="panel" id="panel" role="tabpanel"></div>`;
   const B = [...root.querySelectorAll('.tabs button')], P = $('.panel', root);
-  const open = i => { B.forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1 }); P.setAttribute('aria-labelledby', 'tab' + i); keep.set('tab.' + name, list[i][0]); P.innerHTML = list[i][1]; P.scrollTop = 0; sweep(); list[i][2]?.(P) };
+  const open = i => { B.forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1 }); P.setAttribute('aria-labelledby', 'tab' + i); keep.set('tab.' + name, list[i][0]); const tb = B[i].parentNode; tb.scrollLeft = B[i].offsetLeft - tb.offsetLeft - (tb.clientWidth - B[i].offsetWidth) / 2; P.innerHTML = list[i][1]; P.scrollTop = 0; sweep(); list[i][2]?.(P) };
   B.forEach((b, i) => { b.onclick = () => open(i); b.onkeydown = e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { const j = (i + d + B.length) % B.length; open(j); B[j].focus() } } });
   const at = l => list.findIndex(x => x[0] === l), again = () => open(Math.max(0, at(keep.get('tab.' + name, ''))));
   again(); return {again, to: l => open(at(l))};
@@ -39,8 +39,8 @@ const pages = (box, items, h, colw = 1e9, memo = '', bar = 52) => {   // 들어�
   const lay = () => {
     const gap = 48, cols = Math.max(1, Math.floor((box.clientWidth + gap) / (colw + gap))), fit = H => Math.max(1, Math.floor(H / h)) * cols, H = box.clientHeight;
     const per = fit(H) >= items.length ? fit(H) : fit(H - bar), n = Math.ceil(items.length / per); p = Math.max(0, Math.min(p, n - 1)); if (memo) paged[memo] = p;
-    const key = [cols, per, p].join(); if (key === was) return; was = key;
-    box.innerHTML = `<div class="pg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:${h}px">${items.slice(p * per, (p + 1) * per).join('')}</div>${n > 1 ? `<div class="pn"><button type="button" data-g="-1" aria-label="앞 쪽" ${p ? '' : 'disabled'}>‹</button><span aria-live="polite">${p + 1} / ${n}</span><button type="button" data-g="1" aria-label="다음 쪽" ${p < n - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
+    const key = [cols, per, p, n > 1 ? H : 0].join(); if (key === was) return; was = key;
+    box.innerHTML = `<div class="pg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:${n > 1 ? Math.max(h, Math.min(h * 1.5, Math.floor((H - bar) / (per / cols)))) : h}px">${items.slice(p * per, (p + 1) * per).join('')}</div>${n > 1 ? `<div class="pn"><button type="button" data-g="-1" aria-label="앞 쪽" ${p ? '' : 'disabled'}>‹</button><span aria-live="polite">${p + 1} / ${n}</span><button type="button" data-g="1" aria-label="다음 쪽" ${p < n - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
     box.querySelectorAll('.pn button').forEach(b => b.onclick = () => { p += +b.dataset.g; lay(); ($(`[data-g="${b.dataset.g}"]:not([disabled])`, box) || $('.pn button:not([disabled])', box))?.focus() });
   };
   watch(box, lay);

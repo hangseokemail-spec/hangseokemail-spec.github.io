@@ -134,27 +134,29 @@ function mainChart(px, G, EV, pick) {
     let mo = ''; all.forEach((p, i) => { const m = p[0].slice(5, 7); if (m !== mo) { if (mo && X(i) < nx - 40) g += L(X(i), yb, X(i), yb + 5, '#9aa7ae', 1) + T(X(i) + 4, yb + 19, +m + '월', {f: C.mute}); mo = m; } });
     // 일정 자리: 오늘 뒤는 날짜 간격이 아니라 차례대로 같은 간격, 아래 카드와 같은 번호
     const cw = (W - nx) / Math.max(1, EV.length), x0 = nx + Math.max(cw / 2, sm ? 0 : 94), ex = i => EV.length > 1 ? x0 + (W - Math.min(cw / 2, 40) - x0) * i / (EV.length - 1) : x0;   // 첫 줄이 지금 값의 글을 가르지 않게
-    EV.forEach((q, i) => { const x = ex(i), on = i === pick; g += L(x, 0, x, yb, on ? C.ink : '#b9c5ca', on ? 1.5 : 1, on ? '' : 'stroke-dasharray="2 5"'); });
+    const box = [], TB = (x, y, t, o) => { const s = o.s || 14, w = [...String(t)].reduce((a, c) => a + (/[가-힣]/.test(c) ? .9 : c === ' ' ? .28 : .6), 0) * s; box.push([o.a === 'end' ? x - w : x, o.a === 'end' ? x : x + w, y - s, y + s * .35]); return T(x, y, t, o); };   // 일정의 세로선은 글이 있는 자리에서 끊는다
+    g += '<!--ev-->';
     g += L(0, yb, W, yb, '#9aa7ae', 1) + L(nx, 0, nx, yb, C.ink, 1);
     // 답이 바뀌는 선은 지난 흐름 위로도 끝까지 그어 어디쯤이었는지 보인다
     const gate = (q, up, top) => { if (!q) return; const [c, tint] = up ? cu : cl, dir = up ? C.up : C.dn; const y = Y(q.p), r = (q.p / close - 1) * 100; g += L(GL, y, nx, y, c, 1.4, 'stroke-dasharray="6 5"') + L(nx, y, W, y, c, 2.6);
       const t1 = q.a ? `${q.h}. ${q.a}` : q.h, t2 = `${n0(q.p)} ${q.n}`, s1 = sm ? 14.5 : 18, bg = up === top ? tint : 1, a = top ? [y - 34, y - 12] : [y + 25, y + 47];
       // 지금 값에서 그 선까지 남은 거리: 점에서 선까지 굵은 막대와 값
-      if (Math.abs(y - ny) > 12) g += L(nx, ny, nx, y, dir, 5, 'stroke-opacity=".85"'); g += T(nx + 12, top ? y - 12 : y + 25, sg(r), {s: sm ? 15 : 18, w: 820, f: dir, h: bg});
-      if (sm && q.a) { g += T(W - 8, a[0] - (top ? 18 : 0), q.h, {a: 'end', s: s1, w: 800, f: c}) + T(W - 8, a[0] + (top ? 0 : 18), q.a, {a: 'end', s: 14, w: 700, f: c}) + T(W - 8, a[1] + (top ? 0 : 18), n0(q.p), {a: 'end', s: 14, f: c}); return; }
-      g += T(W - 12, a[0], t1, {a: 'end', s: s1, w: 800, f: c, h: bg}) + T(W - 12, a[1], t2, {a: 'end', s: 15, f: c, h: bg}); };
+      if (Math.abs(y - ny) > 12) g += L(nx, ny, nx, y, dir, 5, 'stroke-opacity=".85"'); g += TB(nx + 12, top ? y - 12 : y + 25, sg(r), {s: sm ? 15 : 18, w: 820, f: dir, h: bg});
+      if (sm && q.a) { g += TB(W - 8, a[0] - (top ? 18 : 0), q.h, {a: 'end', s: s1, w: 800, f: c}) + TB(W - 8, a[0] + (top ? 0 : 18), q.a, {a: 'end', s: 14, w: 700, f: c}) + TB(W - 8, a[1] + (top ? 0 : 18), n0(q.p), {a: 'end', s: 14, f: c}); return; }
+      g += TB(W - 12, a[0], t1, {a: 'end', s: s1, w: 800, f: c, h: bg}) + TB(W - 12, a[1], t2, {a: 'end', s: 15, f: c, h: bg}); };
     const roomUp = G.up && Y(G.up.p) > (sm ? 58 : 46), hp = `<path d="M${all.map((p, i) => X(i).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="${C.ink}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
     gate(G.up, true, roomUp || !G.up); gate(G.lo, false, !!G.lo && yb - Y(G.lo.p) < (sm ? 78 : 64));   // 바닥에 붙은 선은 글을 선 위에
-    if (G.mid && G.up && G.lo && Y(G.lo.p) - Y(G.up.p) > 40) g += T(W - (sm ? 8 : 12), sm ? ny + 20 : (Y(G.up.p) + Y(G.lo.p)) / 2 + 5, G.mid, {a: 'end', s: sm ? 14 : 15.5, w: 650, f: '#2c3d48', h: 1});
+    if (G.mid && G.up && G.lo && Y(G.lo.p) - Y(G.up.p) > 40) g += TB(W - (sm ? 8 : 12), sm ? ny + 20 : (Y(G.up.p) + Y(G.lo.p)) / 2 + 5, G.mid, {a: 'end', s: sm ? 14 : 15.5, w: 650, f: '#2c3d48', h: 1});
     g += hp;
     const val = all.map(p => p[1]), ih = val.indexOf(Math.max(...val)), il = val.indexOf(Math.min(...val)), lab = i => `${+all[i][0].slice(5, 7)}월 ${+all[i][0].slice(8, 10)}일 ${n0(val[i])}`, an = i => X(i) < 70 ? 'start' : X(i) > nx - 70 ? 'end' : 'middle';
     if (ih < all.length - 3) g += `<circle cx="${X(ih)}" cy="${Y(val[ih])}" r="3.5" fill="${C.ink}"/>` + T(X(ih), Y(val[ih]) - 10, lab(ih), {a: an(ih), h: 1, f: '#2c3d48'});
     if (il < all.length - 1) g += `<circle cx="${X(il)}" cy="${Y(val[il])}" r="3.5" fill="${C.ink}"/>` + T(X(il), Y(val[il]) + 21, lab(il), {a: an(il), h: 1, f: '#2c3d48'});
     const up2 = G.lo && Y(G.lo.p) > ny ? Math.max(0, Math.min(25 - (Y(G.lo.p) - ny), G.up ? ny - Y(G.up.p) - 18 : 99)) : 0;   // 아래 선에 바짝 붙은 날은 값과 날짜를 위로 올린다
-    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? T(nx + 12, ny - 3, n0(close), {s: 15, w: 800, h: 1}) : T(nx + 14, ny + 2 - up2, n0(close), {s: 17, w: 800, h: 1}) + T(nx + 14, ny + 19 - up2, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
+    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? TB(nx + 12, ny - 3, n0(close), {s: 15, w: 800, h: 1}) : TB(nx + 14, ny + 2 - up2, n0(close), {s: 17, w: 800, h: 1}) + TB(nx + 14, ny + 19 - up2, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
     if (!sm && EV[pick]) { const a = ex(pick), b = W / EV.length * (pick + .5), m = H + 6; g += `<path d="M${a.toFixed(1)} ${yb}V${m}H${b.toFixed(1)}V${H + 22}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>`; }   // 고른 번호와 아래 카드를 한 줄로 잇는다
     EV.forEach((q, i) => { const x = ex(i), on = i === pick; g += `<g data-e="${i}" style="cursor:pointer"><circle cx="${x.toFixed(1)}" cy="${yb}" r="${on ? 13 : 11}" fill="${on ? C.ink : '#fff'}" stroke="${on ? C.ink : '#7a8992'}" stroke-width="1.5"/>` + T(x, yb + 5, i + 1, {a: 'middle', w: 800, f: on ? '#fff' : C.ink}) + '</g>'; });
-    return g;
+    let ev = ''; EV.forEach((q, i) => { const x = ex(i), on = i === pick; let y = 0; box.filter(b => b[0] - 5 < x && x < b[1] + 5).map(b => [b[2] - 3, b[3] + 3]).concat([[yb, yb]]).sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { if (a > y + 2) ev += L(x, y, x, a, on ? C.ink : '#b9c5ca', on ? 1.5 : 1, on ? '' : 'stroke-dasharray="2 5"'); y = Math.max(y, b); }); });
+    return g.replace('<!--ev-->', ev);
   };
 }
 
