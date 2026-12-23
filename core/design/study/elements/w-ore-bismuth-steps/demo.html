@@ -67,8 +67,8 @@ function well(ox,oy,s,R,H,dep,ds,o={}){OX=ox;OY=oy;S=s;const n=ds.length,w=(R*(o
 const bg=x.createRadialGradient(900,520,60,900,520,900);bg.addColorStop(0,'#24272d');bg.addColorStop(.55,'#121418');bg.addColorStop(1,'#0c0d10');x.fillStyle=bg;x.fillRect(0,0,1366,1024);
 const step=(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
 // 뒤와 옆에 붙어 자란 작은 우물
-well(1180,150,120,1,1,.62,step(60,100,12),{dim:.8,wall:1.6});
-well(1330,330,92,1,1,.7,step(128,100,10),{dim:.75,wall:2});
+
+well(1300,300,92,1,1,.7,step(128,100,10),{dim:.75,wall:2});
 well(640,212,84,1,1,.66,step(146,120,10),{dim:.8,wall:2.2});
 // 큰 우물
 const ds=[];for(let i=0;i<N;i++){const f=Math.floor(i/MS),m=i%MS;ds.push(f>NOW?-50:D[f]+(f==NOW?0:-m*2.6))}

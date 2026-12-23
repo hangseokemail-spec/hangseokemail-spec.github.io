@@ -2,13 +2,13 @@
 body{background:#fff;color:#12222e}
 </style><title>앵무조개는 황금나선이 아니다</title></head><body><svg id="s" viewBox="0 0 1366 1024"></svg>
 <h1 class="a" style="left:804px;top:66px;width:520px;font-size:66px;line-height:1.08;letter-spacing:-3px;font-weight:800">앵무조개는<br>황금나선보다<br>훨씬 촘촘하다</h1>
-<div class="a" style="left:804px;bottom:48px;width:510px;font-size:16px;line-height:1.55;color:#4c5e6b">껍데기 여든 개를 잰 값의 평균: 4분의 1바퀴마다 1.310배(바틀릿, 2019년). 네 번 곱하면 2.94배다. 황금나선은 4분의 1바퀴마다 1.618배로 그린 것. 두 나선은 이 값으로 계산해 그렸고, 짙은 토막은 한 바퀴 전의 길이다.</div>
+<div class="a" style="left:804px;bottom:48px;width:510px;font-size:16px;line-height:1.55;color:#4c5e6b">앵무조개속 껍데기 예순다섯 개를 잰 평균은 4분의 1바퀴마다 1.310배다(바틀릿, 2019년). 네 번 곱하면 약 2.94배다. 황금나선은 4분의 1바퀴마다 1.618배로 그린 것. 두 나선은 이 값으로 계산해 그렸고, 짙은 토막은 한 바퀴 전의 길이다.</div>
 <script>
 const g=2.94,G=1.618034**4,cx=318,cy=622,Ro=540,b=Math.log(g)/(2*Math.PI),bg=Math.log(G)/(2*Math.PI),t0=Math.PI/2;
 const P=(r,t)=>[cx+r*Math.cos(t),cy-r*Math.sin(t)],r=t=>Ro*Math.exp(b*(t-t0-0)),f=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
 // t가 줄수록 안쪽: 끝(입)은 t0
 let o='';const pts=(a,c,fn=r,n=240)=>[...Array(n+1)].map((_,i)=>{const t=a+(c-a)*i/n;return P(fn(t),t)});
-const T=2*Math.PI,out=pts(t0-T*4,t0,r,900);
+const T=2*Math.PI,out=pts(t0-T*3.35,t0,r,900);
 o+=`<path d="M${f(pts(t0-T,t0))}Q${f([P(r(t0)*.72,t0-.2)])} ${f([P(r(t0-T),t0)])}Z" fill="#f3e9df"/>`;
 // 방: 살던 방(입에서 약 130도)은 비우고 그 안쪽만 칸막이
 const body=2.3;let k=0;for(let t=t0-body;t>t0-T*3.2;t-=T/17){const a=P(r(t),t),c=P(r(t-T),t),m=(r(t)+r(t-T))/2,q=P(m,t-.33),t2=t-T/17;
