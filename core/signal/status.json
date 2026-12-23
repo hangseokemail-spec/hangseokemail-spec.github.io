@@ -1,19 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T09:09:06+09:00",
+ "updated": "2026-12-23T09:14:10+09:00",
  "letters": {
-  "core/b/inbox/20261222-1643-a-takeover-안전망.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T16:44:24+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8sWhF9RnsqWnDEdSC"
-  },
-  "core/signal/hq/inbox/20261222-1655-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T16:56:13+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtHYQM6ieDLE7bQMDj"
-  },
   "core/b/inbox/20261222-1709-a-takeover-안전망.md": {
    "app": "b",
    "status": "fired",
@@ -502,17 +490,28 @@
   },
   "core/signal/hq/inbox/20261223-2220-finance-apps-해석실-claim-빠졌으면-A가-쓰기.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T09:09:06+09:00",
-   "not_before": "2026-12-23T09:14:06+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2026-12-23T09:14:10+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNtUhst9r5bAqssUncw"
   },
   "core/signal/hq/inbox/20261223-2330-finance-apps-해석실-night-빠졌으면-A가-쓰기.md": {
    "app": "hq",
    "status": "deferred",
-   "at": "2026-12-23T09:09:06+09:00",
-   "not_before": "2026-12-23T09:14:06+09:00",
+   "at": "2026-12-23T09:14:10+09:00",
+   "not_before": "2026-12-23T09:19:10+09:00",
    "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261223-0909-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-23T09:14:10+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261223-0913-wealth-글맞춤-2026-12-23-6f0c26.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T09:14:10+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk9HHwVsF3YemapU93P"
   }
  }
 }
