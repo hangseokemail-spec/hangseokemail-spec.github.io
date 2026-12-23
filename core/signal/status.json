@@ -1,50 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T09:45:55+09:00",
+ "updated": "2026-12-23T10:06:16+09:00",
  "letters": {
-  "core/b/inbox/20261222-2010-스킬여섯-계정B-저장카드.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T20:06:58+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8Rv51XhstSp2hJfz9"
-  },
-  "core/signal/a-takeover/inbox/20261222-2008-b-스킬카드.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-22T20:09:34+09:00"
-  },
-  "core/signal/hq/inbox/20261222-2008-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-22T20:09:34+09:00",
-   "not_before": "2026-12-23T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
-  "core/signal/hq/inbox/20261222-2012-api-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T20:13:10+09:00",
-   "again": "2026-12-22T22:53:21+09:00"
-  },
-  "core/signal/hq/inbox/20261222-2025-finance-apps-브리프-공개.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T20:14:56+09:00",
-   "again": "2026-12-22T22:53:21+09:00"
-  },
-  "core/b/inbox/20261222-0920-오퍼스5.6-종합-아스트라-보고.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T21:01:47+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261222-2125-b-결과-오퍼스5.6-3단계.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-22T21:15:12+09:00",
-   "not_before": "2026-12-23T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
   "core/signal/hq/inbox/20261222-2116-finance-브리프-말투.md": {
    "app": "hq",
    "status": "fired",
@@ -511,6 +468,50 @@
    "status": "fired",
    "at": "2026-12-23T09:45:55+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7H4yqGmmiow6BSbuW"
+  },
+  "core/signal/hq/inbox/20261223-0950-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-23T09:52:28+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNt6RBPbECPj31eMov7"
+  },
+  "core/b/inbox/20261223-0950-자산관리사-의견갈림-화면확인.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T09:52:28+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8pGyXL1NAzo7x7kjF"
+  },
+  "core/signal/hq/inbox/20261223-0953-b-결과-타점지연.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-23T10:02:54+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261223-0859-b-K팀색-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-23T10:02:54+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNwM9Y56uuQHVgeKnc3"
+  },
+  "core/signal/hq/inbox/20261223-0928-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-23T10:02:54+09:00",
+   "not_before": "2026-12-23T10:07:54+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261223-0935-a-takeover-명화탐정-v1.9.1-서버올리기.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-23T10:02:54+09:00",
+   "not_before": "2026-12-23T10:07:54+09:00",
+   "note": "5분 간격"
+  },
+  "core/b/inbox/20261223-1005-b-디자인연구-L1.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T10:06:16+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk9Brko1HeZHU6fRyHu"
   }
  }
 }

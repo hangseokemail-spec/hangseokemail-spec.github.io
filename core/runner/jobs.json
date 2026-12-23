@@ -36,6 +36,7 @@
    "timeout_min": 10,
    "cron": [
     "50 9 * * 2-6",
+    "20 11 * * 2-5",
     "0 19 * * *",
     "0 11 * * 6",
     "0 8 * * 0"
@@ -461,7 +462,7 @@
    ],
    "watch_after_ok": "21:00",
    "watch_after_why": "12/22 신호 수신기: 그날 이미 성공했으면 코드 푸시로는 낮에 다시 돌지 않고 밤에만(12/22 10:16~10:57 다시 돌아 큰 자리를 쥐고 다른 작업 50분 밀림)",
-   "priority": 5,
+   "priority": 9,
    "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" chart-asof",
    "author": [
     "seoks-chart-bot",
@@ -504,7 +505,9 @@
    "home_first": true,
    "home_why": "12/19 석스님 \"이 컴이 켜져 있으면 서버 대용으로\"(B 3단계): 켜지는 창이면 집 PC가 먼저, 안 잡거나 실패하면 서버 — core/home/README.md",
    "timeout_min_before": 40,
-   "timeout_why": "12/23 09:00 신호 수신기: 15분 한도에 06:35·07:45 칸이 끊김(CPU 8분 쓰며 계산 중 — 12/22 성공 회차는 25분) → 35분. 아침 발행 창은 heavy_guard가 30분에 끊음. 12/22 19:20 hq 임시: 오늘 6번 40분 시간 초과(supertrend 반복에서 멈춤, finance 넘김 편지 20261222-1825)로 큰 자리를 붙잡아 아침 순서가 밀림. 평소 8분 → 15분 한도, 07:45 칸에서 다시. finance가 원인을 고치면 timeout_min_before로 되돌릴 것."
+   "timeout_why": "12/23 09:00 신호 수신기: 15분 한도에 06:35·07:45 칸이 끊김(CPU 8분 쓰며 계산 중 — 12/22 성공 회차는 25분) → 35분. 아침 발행 창은 heavy_guard가 30분에 끊음. 12/22 19:20 hq 임시: 오늘 6번 40분 시간 초과(supertrend 반복에서 멈춤, finance 넘김 편지 20261222-1825)로 큰 자리를 붙잡아 아침 순서가 밀림. 평소 8분 → 15분 한도, 07:45 칸에서 다시. finance가 원인을 고치면 timeout_min_before로 되돌릴 것.",
+   "starve_min": 120,
+   "priority_why": "12/23 금융 신선도(실행기 순서 한곳 관리): 묵은 종가 작업 순서 — 타점 10 > 석스 콜·차트·저울·국면 9 > 레이더 8"
   },
   {
    "name": "chart-st-diag",
@@ -1324,8 +1327,14 @@
    "timeout_why": "12/23 금융 신선도: 12/22 낮 80초였으나 그날 주봉·월봉·지표 18개·장중 재료(live.json)·도전자 두 개(evo·trend, 각 240초 한도, numba)가 붙어 12/23 04:07 큰 자리에서 10분 초과로 실패. 30분으로 늘림 — 브리프 잠금 창(08:20~08:35)엔 est 25분이라 시작 안 하고 그 뒤 돈다.",
    "starve_min": 120,
    "starve_why": "12/23 금융 신선도: 08:35 브리프 창이 풀린 뒤에도 정시 칸(우선 1)이라 잦은 감시·줄세움·밀린 작은 작업(우선 0)에 계속 져서 09:20까지 시작 못 함 — 묵은 종가를 푸는 작업이라 돌 차례가 오면 맨 앞(starve -1)",
-   "priority": 9,
-   "priority_why": "12/23 금융 신선도: 굶은 작업(starve)끼리는 우선으로 겨룸 — 레이더 다시 만들기·share-board(6)보다 먼저"
+   "priority": 10,
+   "priority_why": "12/23 금융 신선도: 석스 콜(9)이 타점을 읽으므로 타점이 먼저 — 09:5x 이름 순으로 pb-board가 먼저 큰 자리를 잡아 타점이 또 밀림",
+   "light_if": {
+    "stale_min": 60,
+    "free_mb": 450,
+    "big_busy_min": 5
+   },
+   "light_if_why": "12/22 13:14 작은 자리에서 80초·RSS 106MB로 끝난 적 있음(클라우드 최대 179MB) — 큰 자리가 긴 작업으로 차 있고 마지막 성공이 한 시간 넘게 묵었으면 작은 자리에서"
   },
   {
    "name": "pb-live",
@@ -4915,7 +4924,9 @@
    "repo": "hangseokemail-spec.github.io",
    "env": [
     "TOSS_CLIENT_ID",
-    "TOSS_CLIENT_SECRET"
+    "TOSS_CLIENT_SECRET",
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
    ],
    "where": "server",
    "where_why": "토스 허용 IP가 서버 하나 · 재는 파일이 서버 공유 폴더에 있음",
@@ -6601,7 +6612,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -10331,7 +10342,7 @@
    "late_ok_min": 150,
    "late_why": "12/23 금융 순환 남은 빈 곳(B 실행기): 밤 22:10·23:40 칸이 큰 자리 혼잡(pb-board 25~45분 시간 초과·etf-us-changes-kick 8분 실패 되풀이·backup-drive 48분)으로 기본 90분 안에 못 돌고 사라짐 — 150분이면 다음 칸 전까지 한 번은 돈다(칸 자체는 대개 '이미 됨' 건너뜀, 새 콜은 after로 바로)",
    "lane": "signal",
-   "priority": 6,
+   "priority": 8,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {
@@ -10400,12 +10411,13 @@
    "mem_mb": 330,
    "mem_src": "실측 최고(runner_log 12/12~22, 12/22 오퍼스 5.6 점검 — 옛 추정이 실제의 1/4 아래)",
    "need_1201": "아니오",
-   "note": "O-hq-실적레이더-2판 4번(12/8 계정 B 일감 20261208-1345): core/radar/api_card.py — 녹취 정리본(digest/calls)·당일 보도자료·IR 준비 원고 → 사실 장부 카드(facts·left·bneck·changed·guide·said_vs_done, 사실마다 주인 한 칸, 인용 원문 대조는 코드·틀리면 그 사실만 1회 다시 묻고 그래도 틀리면 비움) → 비공개 seoks-ledger radar/cards_api/<발표일>-<티커>.json. 추출 = roles.json work, left·bneck = judge, 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보, 프롬프트 캐시 — 12/8 O-hq-API이관). 새 콜(발표 14일 안 정리본·당일 보도자료, 입력이 늘면 다시)은 언제든 — 정리본 수집·당일 감시가 올리면 after로 바로(12/18 MU 06:0x 보도자료 → 1차 카드). 메우기 --backfill 4(빈 마디순, AI 인프라 먼저, 회사마다 최근 4분기)는 13~21시·05:40~09:05엔 시작 안 함(코드가 막음), 밤·오전 cron 6번. 레이더 몫 하루 15달러·월 150달러(core/radar/api/runs 합계)를 넘으면 새 카드 시작 안 함 — 비용은 core/tools/ask_usage.py가 'radar|api-card' 줄로 core/ops/ask/에, 마지막 실행 요약 core/radar/api/last_run.json(인용 없음). --new-from 2026-12-15(리허설 전엔 화면에 안 섞이게)·--backfill-from 2026-12-16(리허설 통과 뒤) — 리허설 결과에 따라 날짜만 고침. 다시 돌리려면 kick 파일을 고침 · 12/8 15:19 석스님 API 적극 사용 → 메우기 12/9부터·회당 8곳(하루 약 48곳, 100곳 이틀) · 12/11 20:4x 전략실(석스님 20:33 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트\"): --new-from 2026-12-15 → 2026-12-09 — 새 콜(AVGO·COST·ORCL…)도 리허설을 기다리지 않고 바로 카드로(검사 check.ok 통과분만 화면에). 카드가 생기면 radar-rebuild가 after로 공개 화면·updates·handoff를 다시 그림"
+   "note": "O-hq-실적레이더-2판 4번(12/8 계정 B 일감 20261208-1345): core/radar/api_card.py — 녹취 정리본(digest/calls)·당일 보도자료·IR 준비 원고 → 사실 장부 카드(facts·left·bneck·changed·guide·said_vs_done, 사실마다 주인 한 칸, 인용 원문 대조는 코드·틀리면 그 사실만 1회 다시 묻고 그래도 틀리면 비움) → 비공개 seoks-ledger radar/cards_api/<발표일>-<티커>.json. 추출 = roles.json work, left·bneck = judge, 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보, 프롬프트 캐시 — 12/8 O-hq-API이관). 새 콜(발표 14일 안 정리본·당일 보도자료, 입력이 늘면 다시)은 언제든 — 정리본 수집·당일 감시가 올리면 after로 바로(12/18 MU 06:0x 보도자료 → 1차 카드). 메우기 --backfill 4(빈 마디순, AI 인프라 먼저, 회사마다 최근 4분기)는 13~21시·05:40~09:05엔 시작 안 함(코드가 막음), 밤·오전 cron 6번. 레이더 몫 하루 15달러·월 150달러(core/radar/api/runs 합계)를 넘으면 새 카드 시작 안 함 — 비용은 core/tools/ask_usage.py가 'radar|api-card' 줄로 core/ops/ask/에, 마지막 실행 요약 core/radar/api/last_run.json(인용 없음). --new-from 2026-12-15(리허설 전엔 화면에 안 섞이게)·--backfill-from 2026-12-16(리허설 통과 뒤) — 리허설 결과에 따라 날짜만 고침. 다시 돌리려면 kick 파일을 고침 · 12/8 15:19 석스님 API 적극 사용 → 메우기 12/9부터·회당 8곳(하루 약 48곳, 100곳 이틀) · 12/11 20:4x 전략실(석스님 20:33 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트\"): --new-from 2026-12-15 → 2026-12-09 — 새 콜(AVGO·COST·ORCL…)도 리허설을 기다리지 않고 바로 카드로(검사 check.ok 통과분만 화면에). 카드가 생기면 radar-rebuild가 after로 공개 화면·updates·handoff를 다시 그림",
+   "priority_why": "12/23 금융 신선도(실행기 순서 한곳 관리): 레이더 스레드가 6→9로 올린 것을 8로 — 묵은 종가 작업(타점 10, 석스 콜·차트·저울·국면 9) 바로 다음. 굶음(starve)·작은 자리(light_if)는 그대로"
   },
   {
    "name": "radar-rebuild",
    "lane": "signal",
-   "priority": 6,
+   "priority": 8,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {
@@ -10475,11 +10487,18 @@
    "where": "server",
    "where_why": "비공개 카드(seoks-ledger radar/cards_api·calls_ko)를 읽어 공개판만 허브에 — 키 없음, AI 0",
    "mem_mb": 150,
+   "light_if": {
+    "stale_min": 60,
+    "free_mb": 450,
+    "big_busy_min": 5
+   },
+   "light_if_why": "12/23: 08:52에 깨운 것이 큰 자리가 차서 한 시간 넘게 못 돔 — 지난 회차 실측 RSS 최대 71MB. ta-build와 같은 조건으로 작은 자리에서도",
    "mem_src": "추정(JSON 1~2MB 몇 개)",
    "need_1201": "아니오",
    "note": "석스님 12/11 20:33·20:35 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 … top100도 자연스럽게 … 일간지 쪽에도\" — core/radar/rebuild.py: v2_build(어닝콜 카드·코드 카드·10-Q 정독·공시 숫자) → 지키기(발표함이 3곳 넘게 줄거나 어닝콜 카드가 빠지면 올리지 않고 hq 편지) → radar/index.html 다시 그림 → radar/updates.json(첫 화면 '새로 들어온 분석' 달력)·radar/handoff.json(브리프 Front earn·TOP100·석코노미가 읽는 어닝콜 묶음, 인용 없음). 12/8 09:37 뒤 정식 빌드가 없어 카드 143장이 화면에 못 올라가던 구멍을 막음. TOP100은 top100-fund가 radar/index.html watch로 따라옴. 다시 돌리려면 kick 파일을 고침 · 12/11 20:52 석스님(석코노미 어닝콜 검증대): radar/crosscheck.json도 — core/radar/crosscheck.py(콜에서 한 말마다 체인 위·아래·같은 마디·10-K 거래선 회사의 판정·다음 발표일, AI 0) · 12/12 석스님 \"발표 뒤 주가는 왜 표기 안되지??\": 일봉(chart-daily 06:35·07:45)이 바뀌면 다시 그려 발표 다음 날 주가를 바로 채움 · 12/20 석스님 결정 C: 토 07:15 한 번 더(석코노미 집필 08:35 전 최신화 — 토 07:50 seokonomy-pack이 이 결과로 묶음을 다시 만듦)",
    "starve_min": 180,
-   "starve_why": "12/23 코디네이터: 묵은 종가 작업(타점·저울·국면·석스 콜) 다음으로 먼저 — 08:52 줄 세운 것이 09:13까지 시작 못 함"
+   "starve_why": "12/23 코디네이터: 묵은 종가 작업(타점·저울·국면·석스 콜) 다음으로 먼저 — 08:52 줄 세운 것이 09:13까지 시작 못 함",
+   "priority_why": "12/23 금융 신선도(실행기 순서 한곳 관리): 레이더 스레드가 6→9로 올린 것을 8로 — 묵은 종가 작업(타점 10, 석스 콜·차트·저울·국면 9) 바로 다음. 굶음(starve)·작은 자리(light_if)는 그대로"
   },
   {
    "name": "radar-flow-check",

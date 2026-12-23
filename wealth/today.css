@@ -192,3 +192,22 @@ main:has(>.td){max-width:1302px;padding:16px 32px 24px}
 .td .td-two+.td-cap{margin-top:14px}
 .td .td-ans .td-th:first-of-type{margin-top:12px}
 .td .status{padding:10px 14px}
+/* 의견이 갈린 곳(12/23 석스님) — 첫 화면·내 계좌·추천·판단 전문이 같은 모양을 쓴다 */
+.sps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px}
+.sps .sp{flex:1 1 360px;min-width:0;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.sps p{margin:0}
+.sps .sp-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+.sps .sp-h b{font-size:16px}
+.sps .sp-h span,.sps small,.sps dt{font-size:14px;color:var(--sub)}
+.sps .sp-w{margin:8px 0 10px;padding:8px 12px;border-radius:10px;background:light-dark(#FBEBD9,#33261A)}
+.sps .sp-w b{color:light-dark(#8F400A,#F0B37A);margin-right:4px}
+.sps small{display:block}
+.sps~.td-cap{margin-top:10px}
+.sps dl{margin:0}
+.sps dl>div~div{margin-top:8px}
+.sps dt{font-weight:600}
+.sps dd{margin:2px 0 0;word-break:keep-all!important}
+.sps .sp-w{word-break:keep-all!important}
+.sps>tf-j,.sps dl>tf-j,.sps .sp-h tf-j{display:none}
+.td .td-acc+.td-box{margin:0 0 24px}
+@media(max-width:600px){.sps .sp{flex-basis:100%}}
