@@ -117,8 +117,9 @@ SYS_ONE = ('너는 신문사 논설위원이다. 아래 주간 총평을 읽고 
            '비즈니스 경제지 사설의 말투(한다체, 단정문)로 쓰고 직역체·비유·줄표를 쓰지 않는다. 총평에 없는 사실·숫자·판단을 넣지 않고 매수·매도를 권하지 않는다. '
            '그림(chart)은 그 한 문장을 증명하는 것 하나만 고른다. 값은 코드가 회사 실적에서 넣으니 종류와 티커만 적는다: '
            '{"kind":"fcf","t":[견줄 두 곳]}=분기 잉여현금흐름 다섯 분기, {"kind":"d1x","t":[3~5곳]}=발표 다음 날 주가(S&P500 대비), {"kind":"yoy","t":[3~6곳]}=분기 매출 성장률. title은 그림이 보여 주는 결론을 38자 이내 문장으로. '
+           'title은 그림에 나온 기업만 말하고 업종 전체로 넓히지 않는다. d1x는 S&P500과의 차이이므로 주가가 내렸다고 쓰지 않고 시장에 뒤졌다고 쓴다. 이익률은 매출총이익률인지 영업이익률인지 적고, 주가가 움직인 이유를 사실처럼 단정하지 않는다. '
            'JSON만: {"line":"완결된 한 문장, 40자 안팎","lead":"왜 그렇게 보는지 110~140자","counter":"반대 근거 60~110자",'
-           '"three":[{"k":"강해진 것","n":"대표 숫자와 단위(예 146%)","s":"45자 이내 한 문장"},{"k":"약해진 것","n":"","s":""},{"k":"다음 주 확인할 것","n":"","s":""}],"chart":{"kind":"","t":[],"title":""}}')
+           '"three":[{"k":"강해진 것","n":"대표 숫자와 단위(예 146%)","u":"무엇의 값인지 20자 이내","s":"45자 이내 한 문장"},{"k":"약해진 것","n":"","u":"","s":""},{"k":"다음 주 확인할 것","n":"","u":"","s":""}],"chart":{"kind":"","t":[],"title":""}}')
 
 
 def one_chart(c, frm, through):
@@ -155,7 +156,7 @@ def make_one(j, user):
     ok = lambda x: bool(x) and not keep_sourced([x], src + user)[1]
     try:
         o = jfrom(ask(tier('judge'), SYS_ONE, src, 4000))
-        T = [x for x in o.get('three') or [] if x.get('k') and ok(x.get('s')) and (not x.get('n') or ok(x['n']))]
+        T = [x for x in o.get('three') or [] if x.get('k') and ok(x.get('s')) and (not x.get('n') or ok(x['n'])) and (not x.get('u') or ok(x['u']))]
         if not ok(o.get('line')) or not ok(o.get('lead')) or len(T) < 3:
             print('  주간 한 문장: 근거 없는 숫자나 빈 글 — 뺌')
             return None
