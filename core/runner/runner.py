@@ -2226,7 +2226,8 @@ def cmd_list():
 def main():
     global A
     ap = argparse.ArgumentParser(description='Seoks 서버 실행기')
-    ap.add_argument('what', nargs='?', default='tick', help='tick | list | queue | flush-log')
+    ap.add_argument('what', nargs='?', default='tick', choices=['tick', 'list', 'queue', 'flush-log'],
+                    help='tick | list | queue | flush-log (12/23: 모르는 낱말이면 tick으로 돌지 않고 멈춤 — 시험 컨테이너에서 lint를 줬다가 한 차례 돈 일)')
     ap.add_argument('arg', nargs='?')
     ap.add_argument('--lane', default='main')
     ap.add_argument('--dry', action='store_true')
