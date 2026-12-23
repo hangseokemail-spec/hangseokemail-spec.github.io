@@ -3715,7 +3715,8 @@
      "core/signal/hq/inbox",
      "core/signal/status.json",
      "core/b/inbox",
-     "core/a/LIMIT.json"
+     "core/a/LIMIT.json",
+     "core/a/duet_log.md"
     ],
     "message": "신호줄: 편지 상태 {kst_date} {kst_hm}(서버 signal-watch)"
    },

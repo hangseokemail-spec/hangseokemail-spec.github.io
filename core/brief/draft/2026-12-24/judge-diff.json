@@ -1,0 +1,61 @@
+{
+ "changed": [
+  {
+   "card": "cl:2026-12-24:us-intraday-1223-calm",
+   "title": "근원 PCE 3년 만에 최고, S&P500은 유가 하락에 반등",
+   "was_rank": 7,
+   "now_rank": 7,
+   "changes": [
+    "결론 바뀜 — meaning 결론 문단"
+   ],
+   "sentences": [
+    {
+     "i": 6,
+     "t": "그러나 10년물 금리는 ⟦us10y|last|num2⟧로 조금 올랐다."
+    },
+    {
+     "i": 14,
+     "t": "필라델피아 반도체지수가 올랐고(⟦px:^SOX|d1|pct1⟧) 전날 급락한 엔비디아도 반등했다(⟦px:NVDA|d1|pct1⟧)."
+    },
+    {
+     "i": 22,
+     "t": "⟦card:cl:2026-12-24:core-pce-34-three-year-high#1⟧ 올라 3년 만에 가장 높았고 상승률은 넉 달 연속 높아졌다."
+    },
+    {
+     "i": 24,
+     "t": "주거비를 뺀 서비스 물가는 최근 석 달 동안 연율 ⟦card:cl:2026-12-24:pce-services-took-over#2⟧의 속도로 올랐다."
+    },
+    {
+     "i": 34,
+     "t": "시장은 1/27 FOMC의 금리 인상 확률을 이미 ⟦card:cl:2026-12-24:jan-hike-85-march-next#1⟧로 본다."
+    },
+    {
+     "i": 45,
+     "t": "S&P500은 ⟦spx|last|num0⟧로 200일 이동평균선 바로 아래에서 멈췄다."
+    },
+    {
+     "i": 49,
+     "t": "10년물 금리가 12/23 종가인 ⟦us10y|last|num2⟧보다"
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-24:trump-chip-bill-trade-war",
+   "title": "미·중 무역 휴전 6개월 연장…트럼프, 칩 수출통제법 서명은 미정",
+   "was_rank": 5,
+   "now_rank": 5,
+   "changes": [
+    "결론 바뀜 — meaning 결론 문단",
+    "결론 바뀜 — 격자 한 문장"
+   ],
+   "sentences": [
+    {
+     "i": 14,
+     "t": "필라델피아 반도체지수가 올랐고(⟦px:^SOX|d1|pct1⟧) 전날 급락한 엔비디아도 반등했다(⟦px:NVDA|d1|pct1⟧)."
+    }
+   ]
+  }
+ ],
+ "n": 2,
+ "_설명": "바뀐 것만 편집장이 07:50 안에 그 문장(sentences i — meaning.why를 문장으로 나눈 번호)만 고침. 발행 08:30 그대로"
+}
