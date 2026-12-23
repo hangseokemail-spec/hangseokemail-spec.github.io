@@ -175,19 +175,19 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-23T00:42:49+09:00",
+  "at": "2026-12-23T14:21:16+09:00",
   "customs": "ok",
-  "customs_nation": "ok",
+  "customs_nation": "오늘 받음",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
-  "dram_rows_added": 0,
+  "dram_rows_added": 7,
   "error_sample": [
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403"
   ],
   "errors": 2,
   "fail_streak": 0,
-  "last_ok": "2026-12-23T00:42:49+09:00",
+  "last_ok": "2026-12-23T14:21:16+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-22",
    "cxmt": [
@@ -208,11 +208,11 @@
      8.98
     ]
    ],
-   "date": "2026-12-22",
-   "ddr5_16g_7d": 1.1,
-   "filled": 0,
-   "items": 269,
-   "rows_added": 3
+   "date": "2026-12-23",
+   "ddr5_16g_7d": 2.81,
+   "filled": 16,
+   "items": 268,
+   "rows_added": 73
   },
   "mem_lead_points": 424,
   "mem_public_points": 800,
@@ -221,21 +221,17 @@
     "ddr5": {
      "back_src": "TrendForce(신한투자증권 리포트 그림에서 읽은 값, ±0.2달러)",
      "back_to": "2026-11-27",
-     "date": "2026-12-22",
+     "date": "2026-12-23",
      "from": "2026-12-02",
      "id": "dram:ddr5_16gb_2gx8_4800_5600",
-     "n": 13,
+     "n": 14,
      "name": "DDR5 16Gb(2Gx8) 4800/5600 현물 평균",
      "unit": "달러",
-     "value": 50.167
+     "value": 49.833
     }
    },
    "hist": {
     "ddr5": [
-     [
-      "2023-10-16",
-      4.2
-     ],
      [
       "2023-10-17",
       4.19
@@ -3431,13 +3427,17 @@
      [
       "2026-12-22",
       50.167
+     ],
+     [
+      "2026-12-23",
+      49.833
      ]
     ]
    }
   },
   "ok": true,
   "taiwan_rows_added": 0,
-  "vast_rows_added": 8
+  "vast_rows_added": 7
  },
  "feed-macro": {
   "at": "2026-12-23T08:39:12+09:00",
