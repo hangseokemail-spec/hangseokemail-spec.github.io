@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><title>갯마을 네 철</title>
-<style>html,body{margin:0}#s{position:relative;width:1366px;height:1024px;overflow:hidden;background:#cfccbd;font-family:Pretendard,sans-serif;color:#211f22}canvas{position:absolute;inset:0}
+<style>html,body{margin:0}#s{position:relative;width:1366px;height:1024px;overflow:hidden;background:#d8cbc3;font-family:Pretendard,sans-serif;color:#1b2b55}canvas{position:absolute;inset:0}
 .k{position:absolute;top:74px;width:260px}.k b{display:block;font:800 60px/1 Pretendard;letter-spacing:-.05em}.k span{display:block;margin-top:14px;font:600 19px/1.45 Pretendard;letter-spacing:-.015em}</style>
 <div id="s"><canvas id="c" width="2732" height="2048" style="width:1366px;height:1024px"></canvas>
 <div class="k" style="left:64px"><b>봄</b><span>주꾸미가 알을 품는다</span></div><div class="k" style="left:394px"><b>여름</b><span>해파리가 물살을 탄다</span></div><div class="k" style="left:724px"><b>가을</b><span>고등어가 떼로 내려온다</span></div><div class="k" style="left:1053px"><b>겨울</b><span>덕장에 명태가 걸린다</span></div></div>
@@ -18,7 +18,7 @@ const cut=(p,a,b)=>p.slice(Math.floor(a*(p.length-1)),Math.ceil(b*(p.length-1))+
 function re(p,n){const s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const o=[];let j=0;for(let i=0;i<=n;i++){const t=s.at(-1)*i/n;while(j<s.length-2&&s[j+1]<t)j++;const k=(t-s[j])/((s[j+1]-s[j])||1);o.push([L(p[j][0],p[j+1][0],k),L(p[j][1],p[j+1][1],k)])}return o}
 
 const cv=document.getElementById('c'),g=cv.getContext('2d');g.scale(2,2);seed(9);
-const K='#211f22',C='#f0ecdc',Rd='#e2432b',Y='#f6c63c',G='#3f8f52';
+const K='#1b2b55',C='#f8e9dd',Rd='#f2694b',Y='#f3a9b8',G='#58b0a2';
 const T=(p,x,y,s=1,r=0,m=1)=>p.map(([a,b])=>{a*=m;return[x+(a*Math.cos(r)-b*Math.sin(r))*s,y+(a*Math.sin(r)+b*Math.cos(r))*s]});
 // 손칼 떨림
 const wob=p=>p.map(q=>[q[0]+rr(-.55,.55),q[1]+rr(-.55,.55)]);
