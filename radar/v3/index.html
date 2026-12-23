@@ -250,7 +250,7 @@ const wrapT=(t,z,w,f=600)=>{const o=[];let l='';String(t||'').split(' ').forEach
 const TRW={accel:'지난 분기보다 빨라졌다',hold:'지난 분기와 비슷하다',slow:'지난 분기보다 둔화됐다'};
 /* 연결이 적을 때(아이패드 여섯 곳, 폰 네 곳까지): 큰 칸에 관계와 성장세를 문장으로 적는다. 공급사·협력사가 앞, 고객사·경쟁사가 뒤 */
 function drawFew(el,A,c,W,H,ph,fz){const P=A.filter(x=>x.k==='sup'||x.k==='par'),Q=A.filter(x=>x.k==='cus'||x.k==='riv');if(!ph&&!Q.length&&P.length>3)Q.push(...P.splice(3));
- const zn=ph?17:24*fz,zd=ph?14:17*fz,pd=ph?14:22*fz;let s='',ar='',g='',ok=true;
+ const zn=ph?17:24*fz,zd=ph?14:Math.max(14,17*fz),pd=ph?14:22*fz;let s='',ar='',g='',ok=true;
  const box=(x,b,main)=>{const r=main?c:x.r,k=main?null:C3[r.trend],f=k?k[1]:'#fff',t=k?k[2]:'#14213a',iw=b.w-pd*2,L=[];
   if(!main)L.push([`${GN[x.k]}`,zd-1,700]);const z0=main?(ph?20:32):zn;L.push([r.ko,Math.min(z0,z0*iw/TW(r.ko,z0)),800]);
   if(!main)wrapT(x.d[0]||'',zd,iw).forEach(q=>L.push([q,zd,600]));
