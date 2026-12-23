@@ -573,3 +573,4 @@
 {"kind": "agent", "date": "2026-12-24", "at": "07:34:07", "app": "brief", "task": "의미쓰기", "role": "반론", "model": "claude-opus-5-6", "tokens": 183127, "tools": 19, "ms": 489454, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-24", "at": "07:34:07", "app": "brief", "task": "의미쓰기", "role": "윤문", "model": "claude-opus-5-6", "tokens": 204311, "tools": 15, "ms": 258987, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-24", "at": "07:34:07", "app": "brief", "task": "의미쓰기", "role": "마감소식확인", "model": "claude-opus-5-6", "tokens": 52587, "tools": 5, "ms": 38605, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-24", "at": "07:38:39", "app": "brief", "task": "의미쓰기", "role": "사실검수", "model": "claude-opus-5-6", "tokens": 300174, "tools": 25, "ms": 234703, "service": "claude_sub"}
