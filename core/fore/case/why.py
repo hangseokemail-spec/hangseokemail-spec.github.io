@@ -26,9 +26,10 @@ def drops(d, x, days, level):
         vol[i] = r[i - 59:i + 1].std() * 252 ** .5 * 100; gap[i] = x[i] / x[i - 199:i + 1].mean() - 1
     I = [i for i in range(260, len(x) - days) if d[i] >= START]; hit = {i: x[i + 1:i + days + 1].min() / x[i] - 1 <= level for i in I}
     p = lambda S: 100 * np.mean([hit[i] for i in S]); a, b = np.quantile([vol[i] for i in I], [1 / 3, 2 / 3])  # noqa: E731
+    hold = [i for i in I if (gap[i - 4:i + 1] >= .01).all()]   # 닷새 내리 200일 평균보다 1% 넘게 위(하루 이틀의 등락에 흔들리지 않게)
     near = [i for i in I if abs(vol[i] / vol[-1] - 1) < .2]
     return {'all': p(I), 'calm': p([i for i in I if vol[i] < a]), 'mid': p([i for i in I if a <= vol[i] < b]), 'rough': p([i for i in I if vol[i] >= b]), 'above': p([i for i in I if gap[i] >= 0]), 'below': p([i for i in I if gap[i] < 0]),
-            'near': p(near), 'near_n': times(d, near), 'top': 100 * np.mean([vol[i] >= vol[-1] for i in I]), 'ma': x[-200:].mean(), 'is_rough': bool(vol[-1] >= b), 'is_below': bool(gap[-1] < 0), 'near_years': sorted({str(d[i])[:4] for i in near})}
+            'hold': p(hold), 'near': p(near), 'near_n': times(d, near), 'top': 100 * np.mean([vol[i] >= vol[-1] for i in I]), 'ma': x[-200:].mean(), 'is_rough': bool(vol[-1] >= b), 'is_below': bool(gap[-1] < 0), 'near_years': sorted({str(d[i])[:4] for i in near})}
 
 
 def count(asof, L):
