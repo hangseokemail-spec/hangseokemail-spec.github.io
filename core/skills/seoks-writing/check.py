@@ -9,12 +9,17 @@
   python3 check.py pair 고치기전 고친뒤          어느 쪽이 빨리 읽히는지 가리고 물을 물음지. 진 쪽은 버린다
   python3 check.py selftest
 
+낱말 목록은 허브 core/polish/plain.json을 함께 쓴다(허브 밖에서는 내려받는다). 새 낱말은 거기에 더한다.
+금융 글이 아니면(게임, 아이들 글) --other 1을 붙인다. 그 목록의 막음이 '봄'으로 바뀐다.
 한 편씩 넣는다. 여러 편을 합치면 '잦음'이 틀린다.
 파일: .md .txt .html .json .js (json은 글 칸만, js와 html은 화면에 나오는 한글만 어림으로 뽑는다)
 막음 = 고치기 전에는 내보내지 않는다. 봄 = 문맥을 보고 정한다. 잦음 = 한두 번은 괜찮고 몰리면 고친다.
 여기서 0이 나와도 좋은 글이라는 뜻은 아니다. 뻔한 흠만 없다는 뜻이다. 좋은지는 gate의 '처음 보는 눈'이 정한다.
 """
-import hashlib, json, os, re, sys
+import hashlib, json, os, re, sys, urllib.request
+
+PLAIN = 'core/polish/plain.json'
+RAW = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/' + PLAIN
 
 # (정규식, 이렇게 고친다)
 BLOCK = {
@@ -96,10 +101,22 @@ def read(path):
     return raw
 
 
+def plain():
+    """윤문이 모으는 낱말 목록. 허브 안이면 그 파일, 밖이면 내려받고, 둘 다 안 되면 None"""
+    if not hasattr(plain, 'rows'):
+        plain.rows = None
+        try:
+            f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', PLAIN)
+            raw = open(f, encoding='utf-8').read() if os.path.exists(f) else urllib.request.urlopen(RAW, timeout=10).read().decode()
+            plain.rows = [(re.compile(x['rx']), x) for x in json.loads(raw)['rows']]
+        except (OSError, ValueError, KeyError, re.error): pass
+    return plain.rows
+
+
 def digest(t): return hashlib.sha256(re.sub(r'\s+', '', t).encode()).hexdigest()[:10]
 
 
-def scan(t):
+def scan(t, other=False):
     """[(수준, 갈래, 걸린 곳, 고치는 법)]"""
     out = []
     for lv, group in (('막음', BLOCK), ('봄', LOOK)):
@@ -118,6 +135,13 @@ def scan(t):
         for w, need in STRONG.items():
             if len(ps) == 1 and w in s and max(ps[0], 100 - ps[0]) < need: out.append(('봄', '확률보다 센 말', f"{ps[0]:g}%인데 '{w}': {s[:40]}", '핵심 확률에 맞춰 낮춘다(core/WRITING.md 5절)'))
         if len(s) > 120: out.append(('봄', '긴 문장', f'{len(s)}자: {s[:40]}…', '두 번 읽어야 하면 나눈다'))
+    seen = {re.search('【(.*?)】', x[2])[1] for x in out if '【' in x[2]}
+    for rx, x in plain() or []:
+        for s in [t] if x.get('whole') else S:
+            m = rx.search(re.sub(r'[“"][^”"\n]{12,}[”"]', '“…”', s))
+            if not m or (x['type'] == '토막') or any(w in m[0] or m[0] in w for w in seen): continue
+            i = s.find(m[0]); hit = s[max(0, i - 22):i] + '【' + m[0] + '】' + s[i + len(m[0]):i + len(m[0]) + 18] if i >= 0 else m[0]
+            out.append(('막음' if x['lv'] == '막음' and not other else '봄', x['type'], hit, x['good']))
     run = 0
     for i, s in enumerate(S):
         run = run + 1 if len(s) < 26 and re.search(r'[다요]\.$', s) else 0
@@ -164,7 +188,8 @@ def main(a):
     t = '\n\n'.join(read(f) for f in files); sha = digest(t)
     if not re.search('[가-힣]', t): print('멈춤: 읽을 한글이 없습니다'); return 2
     if a[0] == 'ask': print(ASK % (sha, t)); return 0
-    r = scan(t); r.sort(key=lambda x: ('막음', '잦음', '봄').index(x[0])); block = [x for x in r if x[0] == '막음']
+    r = scan(t, bool(opt.get('other'))); r.sort(key=lambda x: ('막음', '잦음', '봄').index(x[0])); block = [x for x in r if x[0] == '막음']
+    if plain() is None: print('알림: 낱말 목록(core/polish/plain.json)을 못 읽어 기본 목록으로만 봄')
     if a[0] == 'scan':
         for lv, name, hit, how in r: print(f'{lv} · {name} · {hit} → {how}')
         print(f"막음 {len(block)} · 잦음 {sum(x[0] == '잦음' for x in r)} · 봄 {sum(x[0] == '봄' for x in r)} · 지문 {sha}")
@@ -193,6 +218,8 @@ def selftest():
     bad = scan('이 방법은 효과적이라고 보여지며 중요한 의미를 가진다. 까닭은 값에 이미 들어 있다는 데 있다.')
     assert {x[1] for x in bad if x[0] == '막음'} >= {'낯선 말', '영어 직역'}, bad
     assert any(x[1] == '확률보다 센 말' for x in scan('오를 확률은 58%로 상승이 유력합니다.'))
+    if plain():
+        assert any(x[0] == '막음' for x in scan('사는 힘이 약하다.')) and not any(x[0] == '막음' for x in scan('사는 힘이 약하다.', True))
     good = '10년물 국채 금리가 다시 5%를 넘었다. 유가보다 연준의 추가 인상 전망이 더 크게 작용했다. 값싼 전기와 자릿수, 잠자리 이야기도 괜찮다.'
     assert not scan(good), scan(good)
     with tempfile.TemporaryDirectory() as d:
