@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T08:25:46+09:00",
+ "updated": "2026-12-24T08:30:22+09:00",
  "letters": {
-  "core/b/inbox/20261223-1200-b-디자인연구-E2F2.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T07:09:04+09:00",
-   "not_before": "2026-12-23T12:00:00+09:00",
-   "note": "일감 '할 때'"
-  },
   "core/b/inbox/20261223-1630-b-디자인연구-중간본.md": {
    "app": "b",
    "status": "deferred",
@@ -509,6 +502,12 @@
    "at": "2026-12-24T08:25:46+09:00",
    "not_before": "2026-12-24T08:45:00+09:00",
    "note": "발행 창"
+  },
+  "core/b/inbox/20261224-0810-A한도-fin-etf.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-24T08:30:22+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5trUZ1AkLgPz2dWHq"
   }
  }
 }
