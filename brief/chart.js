@@ -7,7 +7,7 @@
    읽는 곳(처음 누를 때만): ../chart/data/top10.json · index.json · why.json · sectors.json · live.json(장중 15분) — 옛 Seok's Picker 엔진 자료, chart/ 파일은 고치지 않음.
    12/9 05:37 석스님 "정량 데이터 적용이라 코드화해서 빠르게": 내부자 매수 꼬리표·'내부자 매수 상위' — 허브 core/data/insider_signal.json
    (서버 fv-insider, 매수 4배 가중 점수). 참고 표시만 — TOP10 순서·판정은 바꾸지 않음(팩터 I1 시험 2027-01-03 뒤 편입).
-   종목 화면은 다시 만들지 않는다 — iframe으로 ../chart/view.html#티커를 열고 Picker 머리를 숨긴다. */
+   종목 화면은 stock.js(2026-12-23). */
 (() => {
   const C = {};
   const DIR = '../chart/data/';
@@ -35,37 +35,6 @@
   const ddOf = t => { const x = C.dd && C.dd[t]; return x && x.dd52 != null ? x : null; };
   const ddCell = t => { const x = ddOf(t); if (!x) return '';
     return `<i class="ddv${x.dd52 >= -3 ? ' nh' : ''}" title="52주 고점 대비${x.mdd3 != null ? ` · 3년 최대 낙폭 ${pct(x.mdd3, 0)}` : ''}${x.avgdd3 != null && x.n_ep >= 2 ? ` · 보통 ${pct(x.avgdd3, 0)}` : ''}">${x.dd52 >= -3 ? '신고가 근처' : `고점 ${pct(x.dd52, 0)}`}</i>`; };
-  // 지금 값을 뜻으로 — 백분위 같은 말은 쓰지 않음(12/10 석스님 '3년 중 87%가 무슨 말?')
-  function ddWord(x) {
-    const avg = x.n_ep >= 2 ? x.avgdd3 : null;
-    if (x.dd52 >= -3) return '52주 고점 근처 — 거의 빠지지 않았다';
-    if (x.mdd3 != null && x.mdd3 < -3 && x.dd52 <= x.mdd3 * 0.9) return '3년 최대 낙폭 수준까지 빠져 있다';
-    if (avg != null && x.dd52 < avg) return '평소보다 낙폭이 크다';
-    if (avg != null) return '평소 낙폭 범위 안에 있다';
-    return '';
-  }
-  // 물속 그래프 — 0선이 위, 아래로 갈수록 깊이. 연한 가로 점선 두 줄(3년 최대·평균 낙폭)은 Brief 맥박·Flow 보조판(.bf-msp b3)과 같은 색·굵기
-  function ddSvg(x) {
-    const w = (x.dd_w || []).filter(v => v != null); if (w.length < 2) return '';
-    const avg = x.n_ep >= 2 ? x.avgdd3 : null, W = 600, H = 150, L = 6, R = 92, T = 10, B = 12;
-    const lo = Math.min(-5, ...w, x.mdd3 != null ? x.mdd3 : 0) * 1.08;
-    const X = i => (L + i / (w.length - 1) * (W - L - R)).toFixed(1), Y = v => (T + (v / lo) * (H - T - B)).toFixed(1);
-    const pts = w.map((v, i) => `${X(i)},${Y(v)}`).join(' ');
-    const ln = (v, k, cl) => v == null ? '' : `<line x1="${L}" x2="${W - R + 4}" y1="${Y(v)}" y2="${Y(v)}" class="b3"/><text x="${W - R + 8}" y="${(+Y(v) + 4).toFixed(1)}" class="${cl}">${k} ${pct(v, 0)}</text>`;
-    const near = x.mdd3 != null && avg != null && Math.abs(+Y(x.mdd3) - +Y(avg)) < 14;   // 두 글이 겹치면 '보통'을 위로 조금
-    return `<svg data-fig="dd" data-v="${w[w.length - 1]}" class="bf-msp ch-ddg" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 1년 52주 고점 대비 하락률">
-      <line x1="${L}" x2="${W - R + 4}" y1="${Y(0)}" y2="${Y(0)}" class="z0"/><text x="${W - R + 8}" y="${(+Y(0) + 4).toFixed(1)}" class="t0">고점 0%</text>
-      ${ln(x.mdd3, '최대', 'tm')}${near ? ln(avg, '보통', 'ta').replace(/y="([\d.]+)" class="ta"/, (m, y) => `y="${(+y - 9).toFixed(1)}" class="ta"`) : ln(avg, '보통', 'ta')}
-      <polygon points="${X(0)},${Y(0)} ${pts} ${X(w.length - 1)},${Y(0)}" class="ar"/><polyline points="${pts}"/>
-      <circle cx="${X(w.length - 1)}" cy="${Y(w[w.length - 1])}" r="4"/></svg>`;
-  }
-  function ddPanel(t) {
-    const x = ddOf(t); if (!x) return C.dd ? `<p class="note ch-dd-none">${esc(t)} 낙폭 자료가 아직 없습니다(다음 날 아침 계산에 반영).</p>` : '';
-    const word = ddWord(x), avg = x.n_ep >= 2 ? x.avgdd3 : null, yrs = x.short ? `상장 ${fmt(x.yrs, 1)}년치` : '3년';
-    return `<section class="ch-dd"><p class="h" data-g><b>${esc(t)}</b> 지금 52주 고점 대비 <b class="${x.dd52 < 0 ? 'down' : ''}">${pct(x.dd52, 1)}</b>${word ? ` — ${esc(word)}` : ''}</p>
-      ${ddSvg(x)}
-      <p class="bf-msp-l" data-g>최근 1년 고점 대비 하락 그래프(위가 고점) · 점선 = ${esc(yrs)} 최대·평균 낙폭${avg != null ? `(5% 넘는 하락 ${x.n_ep}번의 평균)` : ' · 평균 낙폭은 표본이 적음'} · ${esc(sdate(x.asof))} 종가</p></section>`;
-  }
   // 내부자 점수(30일, 매수 4배 가중) 3 이상·시총 3억$ 이상만 꼬리표 — 숫자는 서버 코드가 계산, 화면은 읽기만
   const insOf = t => { const s = C.ins && C.ins.data && C.ins.data[t]; return s && s.score >= 3 && !s.small ? s : null; };
   const usd = v => v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : `$${Math.round(v / 1e3)}K`;
@@ -365,42 +334,12 @@
   function form() {
     return `<form class="ch-find" autocomplete="off"><label for="ch-q">종목 화면 열기</label><input id="ch-q" name="q" placeholder="티커 (예: NVDA)" maxlength="12" autocapitalize="characters" spellcheck="false"><button type="submit">열기</button></form>`;
   }
-  /* 12/17 20:25 석스님 "개별 종목을 치면 mdd가 위에 보이는데 그걸 아래쪽 어딘가에 넣어주고 … 아래쪽에 물어보기 없애주고":
-     낙폭(물속 그래프) 칸을 종목 화면 위에서 빼서 Picker 화면 안 차트 칸 바로 아래(근거 접는 칸 위)에 넣는다(같은 출처 iframe).
-     '물어보기'는 브리프 안에서만 숨긴다(Picker 단독 화면은 그대로). 숫자는 그대로 core/data/drawdown.json을 읽기만. */
-  const DD_CSS = `header.top{display:none!important}#ask-card{display:none!important}
-    .ch-ddc{padding:16px 20px 12px}.ch-ddc h2{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}.ch-ddc h2 small{font-size:12.5px;color:#8a929c;font-weight:500}
-    .ch-ddc .ch-dd{border:0;padding:0;margin:0;background:none}.ch-ddc .h{margin:0 0 4px;font-size:15px;text-align:left}.ch-ddc .h b.down{color:#2456c8}.ch-ddc .note{margin:0;font-size:13px;color:#8a929c}
-    .ch-ddc .bf-msp{display:block;width:100%;height:auto;max-height:170px}.ch-dd .b3{stroke:#a3b1b8;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-    .ch-dd polyline{fill:none;stroke:#2456c8;stroke-width:1.6;vector-effect:non-scaling-stroke}.ch-dd .z0{stroke:#a3b1b8;stroke-width:1;vector-effect:non-scaling-stroke}
-    .ch-dd .ar{fill:rgba(36,86,200,.08);stroke:none}.ch-dd circle{fill:#9a7420}.ch-dd text{font-size:13px;fill:#6b7b85}
-    .ch-ddc .bf-msp-l{display:block;font-size:12px;color:#52616d;margin:2px 0 0}
-    .ch-tlc .pk{display:block;width:100%;height:auto}.ch-tlc .pk-g{stroke:#eef0f2;stroke-width:1}.ch-tlc .pk-ax{font-size:11px;fill:#6b7280}.ch-tlc .pk-ax.c{text-anchor:middle}
-    .ch-tlc .pk-fut{fill:#f1f3f5}.ch-tlc .pk-wl{font-size:12px;font-weight:800}.ch-tlc .h{margin:6px 0 0;font-size:14px;font-weight:700}
-    @media (max-width:640px){.ch-dd text{font-size:17px}}`;
-  function ddInto(f, t) {
-    let d; try { d = f.contentDocument; } catch (e) { return; }
-    if (!d || !d.body) return;
-    if (!d.getElementById('brief-embed-css')) { const s = d.createElement('style'); s.id = 'brief-embed-css'; s.textContent = DD_CSS; (d.head || d.body).appendChild(s); }
-    const html = ddPanel(t); if (!html) return;
-    let box = d.getElementById('brief-dd');
-    if (!box) { box = d.createElement('section'); box.id = 'brief-dd'; box.className = 'card ch-ddc';
-      const at = d.getElementById('more') || d.getElementById('ask-card'), host = (at && at.parentNode) || d.getElementById('app') || d.body;
-      host.insertBefore(box, at && at.parentNode === host ? at : null); }
-    box.innerHTML = `<h2>고점 대비 하락(MDD) <small>최근 1년 · 3년 최대·평균 낙폭</small></h2>${html}`;
-
-    if (d.defaultView && d.defaultView.TextFit && d.defaultView.TextFit.run) d.defaultView.TextFit.run(box);
-  }
-  function stock(el, t) {
-    t = String(t).toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '');
-    el.innerHTML = `<p class="dateline ch-back"><a href="#chart">‹ Chart</a> · <b>${esc(t)}</b> 종목 화면 <a class="ch-new" href="../chart/view.html#${encodeURIComponent(t)}" target="_blank" rel="noopener">새 창으로</a></p>
-      <iframe class="ch-frame" title="${esc(t)} 종목 화면" src="../chart/view.html#${encodeURIComponent(t)}" loading="eager"></iframe>`;
-    const f = el.querySelector('iframe');
-    const put = () => loadDD().then(() => { if (f.isConnected) ddInto(f, t); });
-    f.addEventListener('load', put);  // 같은 출처라 Picker 머리·물어보기를 숨기고 낙폭 칸을 차트 아래에 넣는다(S1 2-4)
-  }
+  /* 종목 화면: 석스님 2026-12-23 08:09 "수정한걸로"로 새로 짠 stock.js. 전에는 chart/view.html을 iframe으로 띄웠다(지금은 '지표 자세히'로 연다) */
+  let SJ = null;
+  const stockJs = () => window.BRIEF_STOCK ? Promise.resolve() : SJ = SJ || new Promise((ok, no) => { const x = document.createElement('script'); x.src = '/brief/stock.js?v=2'; x.onload = ok; x.onerror = () => { SJ = null; no(new Error('stock.js')); }; document.head.append(x); });
+  async function stock(el, t) { await stockJs(); return window.BRIEF_STOCK.show(el, String(t).toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '')); }
   async function show(el, t) {
-    if (t) { stock(el, t); return; }
+    if (t) return stock(el, t);
     if (!C.t10 && !C.idx) el.innerHTML = '<div class="empty">차트 자료를 불러오는 중입니다.</div>';
     await load();
     if (!C.t10 && !C.idx) { el.innerHTML = '<div class="empty">차트 자료를 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'; return; }
