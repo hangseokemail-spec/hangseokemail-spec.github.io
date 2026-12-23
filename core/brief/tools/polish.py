@@ -23,6 +23,7 @@
          끝에 검사본 지문(fp)을 찍는다. 08:20 잠금이 이 지문과 잠금 대상 지문을 대조해 check 결과 fp_match에 남김)
 
 판정 파일 모양: [{"path": "hot-3.meaning", "verdict": "accept|adapt|reject", "final": "최종 문장(accept·adapt)", "note": "짧은 까닭"}]
+  묵은 날짜 안내("자료는 12/21까지다")를 지우는 칸은 "drop_date": true를 붙인다. 날짜가 줄어드는 것만 허용하고, 다른 숫자가 바뀌거나 새 날짜가 생기면 그대로 막는다.
   path는 req가 매긴 것 그대로(<파일 이름>.<칸>.<번호>…). final을 비우면 제미나이 제안(after)을 그대로 쓴다.
 기록: core/brief/polish/<id>.json (제안·판정·막힌 칸 — 주간 효율화 보고에 수용률을 씀). 표준 라이브러리만.
 """
@@ -53,6 +54,8 @@ SHORT_KEYS = {'title', 'one', 'core', 't'}
 CAPS = {'grid.title': 30, 'grid.one': 130, 'short.core': 90, 'short.lines': 150, 'short.caution': 120, 'short.next': 150}   # checks.GRID_MAX·SHORT_MAX와 같은 값
 TOK = re.compile(r'⟦[^⟧]*⟧|\{\{n\d+\}\}')
 NUM = re.compile(r'[-+−]?\d+(?:[.,]\d+)*')  # 부호까지(등락 방향이 바뀌면 막음 — 제미나이 검토 12/8)
+_MD = r'(?:0?[1-9]|1[0-2])', r'(?:0?[1-9]|[12]\d|3[01])'
+DATE = re.compile(rf'(?<![\d/.\-])(?:20\d\d-{_MD[0]}-{_MD[1]}|{_MD[0]}/{_MD[1]})(?![\d/%]|[.\-]\d)|(?<!\d)(?:20\d\d년 ?)?{_MD[0]}월 ?{_MD[1]}일')  # drop_date가 뺄 수 있는 날짜
 
 GUIDE = """너는 한국어 경제 아침 신문의 윤문 기자다. 아래는 오늘 아침 '석스 브리프'(미국 증시 아침 신문)에 실릴 글이다.
 내용·판단은 다른 기자가 이미 정했다. 너는 **말투와 표현만** 고친다. 단어 몇 개를 바꾸는 일이 아니라, 사람이 쓴 신문 기사처럼 읽히게 문장을 다시 쓰는 일이다.
@@ -205,12 +208,16 @@ def set_at(doc, parts, val):
         doc[last] = val
 
 
-def guard(before, after):
-    """토큰·숫자가 그대로인가 → (ok, 까닭)."""
+def guard(before, after, drop_date=False):
+    """토큰·숫자가 그대로인가 → (ok, 까닭). drop_date면 날짜가 줄어드는 것만 봐준다."""
     if Counter(TOK.findall(before)) != Counter(TOK.findall(after)):
         return False, '자리표(⟦⟧·{{n}}) 달라짐'
-    nb = Counter(NUM.findall(TOK.sub(' ', before)))
-    na = Counter(NUM.findall(TOK.sub(' ', after)))
+    before, after_n = TOK.sub(' ', before), TOK.sub(' ', after)
+    if drop_date:
+        if Counter(DATE.findall(after_n)) - Counter(DATE.findall(before)):
+            return False, '없던 날짜가 생김'
+        before, after_n = DATE.sub(' ', before), DATE.sub(' ', after_n)
+    nb, na = Counter(NUM.findall(before)), Counter(NUM.findall(after_n))
     if nb != na:
         return False, '숫자 달라짐'
     if not after.strip():
@@ -364,7 +371,7 @@ def cmd_apply():
         final = d.get('final') or (sugg.get(path) or {}).get('after') or ''
         if not isinstance(cur, str) or not isinstance(final, str):
             blocked.append({'path': path, 'why': '글 칸이 아님'}); continue
-        ok, why = guard(cur, final)
+        ok, why = guard(cur, final, d.get('drop_date') is True)
         if ok and cap_over(path, final):
             ok, why = False, cap_over(path, final)
         if ok and cur.count('\n\n') != final.count('\n\n'):
@@ -373,7 +380,8 @@ def cmd_apply():
             blocked.append({'path': path, 'why': why}); continue
         set_at(docs[key][1], parts, final)
         dirty.add(key)
-        done.append({'path': path, 'verdict': verdict, 'before': cur, 'final': final, 'note': d.get('note', '')})
+        done.append({'path': path, 'verdict': verdict, 'before': cur, 'final': final, 'note': d.get('note', ''),
+                     **({'drop_date': True} if d.get('drop_date') is True else {})})
     if '--dry' not in A:
         for key in dirty:
             jsave(docs[key][0], docs[key][1])
