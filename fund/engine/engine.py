@@ -120,14 +120,24 @@ def series(R, f):
                  ttm=ttm(R, k, 'rev'), ttmm=(ttm(R, k, f['use']) / ttm(R, k, 'rev')) if ttm(R, k, f['use']) is not None and ttm(R, k, 'rev') else None) for k, r in enumerate(R)]
 
 
+AFTER = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'after.json')))
+
+
 def said(t, cs):
     """가장 최근 어닝콜에서 회사가 한 말. 인용은 원문 대조를 마친 것만 들어 있다."""
     if not cs: return None
     c = cs[-1]; F = {f['id']: f for f in c['facts']}
     g = lambda i: (F[i]['quote'], F[i].get('loc')) if i in F else (None, None)
-    return dict(date=c['call_date'], fq=c['fiscal_q'], guide=[dict(item=x.get('item'), value=x.get('value'), prev=x.get('vs_prev'), quote=g(x.get('fact'))[0]) for x in c.get('guide') or []],
+    o = dict(date=c['call_date'], fq=c['fiscal_q'], guide=[dict(item=x.get('item'), value=x.get('value'), prev=x.get('vs_prev'), quote=g(x.get('fact'))[0]) for x in c.get('guide') or []],
                 changed=[dict(kind=x['kind'], text=x['text'], quote=g(x.get('fact'))[0]) for x in c.get('changed') or []],
                 facts=[dict(kind=f['kind'], text=f['ko'], quote=f['quote'], metric=f.get('metric')) for f in c['facts']], done=c.get('said_vs_done') or [], n=len(cs))
+    for x in AFTER.get(t, []):  # 어닝콜 뒤 공시로 뒤집힌 말은 지금 사실로 바꾸고, 원래 말은 was에 남긴다
+        if x['call'] != o['date']: continue
+        for c in o['changed']:
+            if x['match'] in c['text']: c['was'], c['text'], c['after'] = c['text'], x['text'], x['date']
+        for f in o['facts']:
+            if x['match'] in f['text']: f['was'], f['text'], f['after'] = f['text'], f"{f['text']} {x['note']}", x['date']
+    return o
 
 
 def analyze(t, asof=None, price=None, lib=None):

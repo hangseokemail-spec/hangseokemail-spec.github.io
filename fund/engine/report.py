@@ -55,7 +55,7 @@ def reasons(o):
         cheap = p < .5; a(E if (cheap == good) else C, t, w['now'], '배', '공시 실적과 종가로 계산', o['price_d'])
     if 'er' in o:
         if good:
-            for c in [c for c in (o.get('said') or {}).get('changed', []) if c['kind'] == 'risk'][:2]: a(C, f"계산에 넣지 않은 위험: {c['text']}", None, '', f"{o['said']['date']} 어닝콜", o['said']['date'])
+            for c in [c for c in (o.get('said') or {}).get('changed', []) if c['kind'] == 'risk'][:2]: a(C, f"계산에 넣지 않은 위험: {c['text']}", None, '', f"{c['after']} 공시" if c.get('after') else f"{o['said']['date']} 어닝콜", c.get('after') or o['said']['date'])
             for x in o['bad']: a(C, WHY[x] + '.', None, '')
             if pc(o['er_lo']) != pc(o['er']): a(C, f"성장률과 이익률이 낮게 나오면 기대수익률은 연 {pc(o['er_lo'])}로 내려갑니다.", o['er_lo'] * 100, '%', est)
             if o['kind'] == 'normal' and o['g_need'] < .02: a(C, '주가가 이렇게 낮다는 것은 시장이 매출이 거의 늘지 않거나 줄 것으로 본다는 뜻이기도 합니다.', o['g_need'] * 100, '%', '지금 주가를 거꾸로 계산')

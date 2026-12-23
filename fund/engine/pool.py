@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """석스님 공동 풀(허브 저장소)에서 읽는 다리. 분기 재무·일별 종가·주식 수·어닝콜 카드·실적 일정.
 값을 고치지 않는다. 빈 값은 None 그대로. 저장소 위치: 환경변수 HUB, LEDGER."""
-import json, os, glob, math, datetime as dt, statistics as st, functools
+import json, os, sys, glob, math, datetime as dt, statistics as st, functools
 HOME = os.path.expanduser('~')
 UP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # 허브 안 fund/에 있을 때의 허브 뿌리
 SRV = (os.environ.get('RUNNER_ROOT') or '/srv/seoks') + '/repos/all/'
 def _first(has, *ps): return next((p for p in ps if p and os.path.exists(p + has)), ps[-1])
 HUB = _first('/stock/data/fund/US_STOCK.json', os.environ.get('HUB'), UP, HOME + '/hangseokemail-spec/hangseokemail-spec.github.io', SRV + 'hangseokemail-spec.github.io@main')
 LEDGER = _first('/radar/cards_api', os.environ.get('LEDGER'), HOME + '/seoks-ledger', SRV + 'seoks-ledger@main')
+if not os.path.exists(LEDGER + '/radar/cards_api'): print('경고: 어닝콜 카드 폴더(LEDGER)를 찾지 못했습니다. 회사 전망 없이 계산하므로 공개 화면과 숫자가 다릅니다.', file=sys.stderr)
 D = dt.date.fromisoformat
 iso = lambda n: f'{n // 10000}-{n // 100 % 100:02d}-{n % 100:02d}'
 COL = ['end', 'filed', 'rev', 'oi', 'ni', 'eps', 'gp', 'cfo', 'capex', 'ta', 'eq', 'bb', 'div']
