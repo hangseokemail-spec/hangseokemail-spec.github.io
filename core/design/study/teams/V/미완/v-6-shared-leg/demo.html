@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko" style="overflow:hidden"><meta charset="utf-8"><title>둘이 붙으면 다리가 하나가 된다</title>
+<style>
+*{box-sizing:border-box;margin:0}body{width:1366px;height:1024px;overflow:hidden;position:relative;font-family:Pretendard,sans-serif;color:#231f1c;background:linear-gradient(#ececea 0 68%,#dddcd9 68%,#e9e8e6);word-break:keep-all}
+h1{position:absolute;left:67px;top:56px;font-size:42px;font-weight:700;letter-spacing:-.035em}
+.sum{position:absolute;right:67px;top:56px;text-align:right;font-size:42px;font-weight:700;letter-spacing:-.035em;color:#1c37b4;font-variant-numeric:tabular-nums}
+.lead{position:absolute;left:67px;top:122px;font-size:18px;color:#5a514a}
+.sub{position:absolute;right:67px;top:122px;font-size:18px;color:#5a514a}
+#row{position:absolute;left:0;top:200px;width:1366px;height:530px}
+.ch{position:absolute;top:0;width:138px;height:530px;border:0;background:none;padding:0;cursor:pointer;transition:transform .42s cubic-bezier(.3,1.5,.5,1);font:inherit}
+.ch svg{position:absolute;left:-9.5px;top:0;overflow:visible;transform:scaleX(.945);transform-origin:0 0}
+.ch .w{transition:opacity .25s}.ch .bl{opacity:0;transition:opacity .25s}.ch.on .bl{opacity:1}.ch.on .w{opacity:0}
+.ch em{position:absolute;left:0;right:0;top:102px;font-style:normal;font-size:30px;font-weight:600;letter-spacing:-.02em;color:#4a3224;transition:color .25s}
+.ch.on em{color:#fff}
+.gone{position:absolute;top:0;width:138px;height:530px;text-align:center;font-size:17px;color:#6a615a}.gone span{position:absolute;left:0;right:0;top:420px}.gone b{display:block;font-size:20px;font-weight:600}
+#plan{position:absolute;left:0;top:744px}
+.k{position:absolute;left:67px;top:940px;font-size:16px;color:#5a514a}
+.bt{position:absolute;right:67px;bottom:40px;display:flex;gap:3px}.go{height:64px;padding:0 38px;border:0;border-radius:0 32px 32px 0;background:#1c37b4;color:#fff;font:600 20px Pretendard;cursor:pointer}
+.no{height:64px;width:120px;border:0;border-radius:32px 0 0 32px;background:#d9bfa9;color:#3b281d;font:600 20px Pretendard;cursor:pointer}
+.go:active,.no:active{filter:brightness(.93)}button:focus-visible{outline:3px solid #231f1c;outline-offset:3px}
+</style>
+<h1>가족 독서실, 토요일</h1><div class="sum" id="sum"></div>
+<p class="lead">의자를 누르면 그 시간이 우리 것이 됩니다. 이어진 시간은 의자가 붙습니다.</p><p class="sub" id="sub"></p>
+<div id="row"></div><svg id="plan" width="1366" height="190"></svg>
+<p class="k">위에서 본 다리. 반쪽 둘이 만나 동그라미 하나가 된다. 예약 내용은 지어낸 예.</p>
+<div class="bt"><button class="no" id="no">비우기</button><button class="go" id="go">이대로 예약</button></div>
+<script>
+const S=[10,11,12,13,14,15,16,17],gone={12:'한솔이네',16:'민준이네'},st=S.map(h=>h==13||h==14);const W=138,G=18,X0=68;
+const D=`<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="gr" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".011 .16" numOctaves="4" seed="4"/><feColorMatrix values="0 0 0 0 .42 0 0 0 0 .26 0 0 0 0 .17 .9 0 0 0 -.33"/><feComposite in2="SourceGraphic" operator="in"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode/></feMerge></filter>
+<filter id="gv" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".5 .008" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .4 0 0 0 0 .24 0 0 0 0 .16 .7 0 0 0 -.22"/><feComposite in2="SourceGraphic" operator="in"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode/></feMerge></filter>
+<linearGradient id="bk"><stop offset="0" stop-color="#c9a992"/><stop offset=".5" stop-color="#e6cfbd"/><stop offset="1" stop-color="#cfb09a"/></linearGradient>
+<linearGradient id="bb"><stop offset="0" stop-color="#1a32a8"/><stop offset=".5" stop-color="#2f50e0"/><stop offset="1" stop-color="#1c36b2"/></linearGradient>
+<linearGradient id="L"><stop offset="0" stop-color="#e6cdb9"/><stop offset=".45" stop-color="#d3b39b"/><stop offset="1" stop-color="#96735d"/></linearGradient><linearGradient id="R"><stop offset="0" stop-color="#96735d"/><stop offset=".55" stop-color="#d3b39b"/><stop offset="1" stop-color="#e6cdb9"/></linearGradient>
+<linearGradient id="Lb"><stop offset="0" stop-color="#5c7bff"/><stop offset=".45" stop-color="#2f4fdc"/><stop offset="1" stop-color="#0f2076"/></linearGradient><linearGradient id="Rb"><stop offset="0" stop-color="#0f2076"/><stop offset=".55" stop-color="#2f4fdc"/><stop offset="1" stop-color="#5c7bff"/></linearGradient>
+<radialGradient id="sh"><stop offset="0" stop-color="#6b625b" stop-opacity=".5"/><stop offset="1" stop-color="#6b625b" stop-opacity="0"/></radialGradient></defs></svg>`;
+document.body.insertAdjacentHTML('afterbegin',D);
+// 의자 하나를 앞에서 본 그림. 다리는 반쪽 원기둥이라 바깥은 납작하다
+const chair=b=>{const g=b?['bb','Lb','Rb']:['bk','L','R'],f=b?'':'filter="url(#gr)"',v=b?'':'filter="url(#gv)"',e=b?'#142a94':'#a98169',u=b?'#1a30a0':'#b08a70';
+ return `<path d="M30 372H136V404H30Z" fill="${u}" ${f}/><path d="M25 38Q83 52 141 38V196Q83 226 25 196Z" fill="url(#${g[0]})" ${f}/><path d="M25 196Q83 226 141 196" fill="none" stroke="${e}" stroke-width="2.5"/>
+ <path d="M10 28Q10 24 27 22V392H10Z" fill="url(#${g[1]})" ${v} transform="translate(0 0)"/><path d="M156 28Q156 24 139 22V392H156Z" fill="url(#${g[2]})" ${v}/>
+ <path d="M30 340Q83 352 136 340L138 366Q136 376 124 376H42Q30 376 28 366Z" fill="url(#${g[0]})" ${f}/><path d="M30 371Q34 377 42 377H124Q132 377 136 371" fill="none" stroke="${e}" stroke-width="2"/>
+ <path d="M7 352Q8 347 27 346V516H7Z" fill="url(#${g[1]})" ${v}/><path d="M159 352Q158 347 139 346V516H159Z" fill="url(#${g[2]})" ${v}/>`};
+const els=S.map((h,i)=>{const x=X0+i*(W+G);if(gone[h]){row.insertAdjacentHTML('beforeend',`<div class="gone" style="left:${x}px"><svg width="138" height="530" style="position:absolute;left:0;top:0"><ellipse cx="69" cy="512" rx="70" ry="9" fill="url(#sh)" opacity=".55"/></svg><span><b>${h}시</b>${gone[h]}</span></div>`);return null}
+ const b=document.createElement('button');b.className='ch';b.style.left=x+'px';b.innerHTML=`<svg width="166" height="530"><ellipse cx="83" cy="514" rx="88" ry="13" fill="url(#sh)"/><g class="w">${chair(0)}</g><g class="bl">${chair(1)}</g></svg><em>${h}시</em>`;b.setAttribute('aria-label',h+'시부터 한 시간');b.onclick=()=>{st[i]=!st[i];draw()};row.append(b);return b});
+const off=S.map(_=>0);
+function draw(){let i=0;off.fill(0);while(i<S.length){if(!st[i]){i++;continue}let j=i;while(st[j+1])j++;const m=(i+j)/2;for(let k=i;k<=j;k++)off[k]=(m-k)*(G-5.8);i=j+1}
+ els.forEach((e,i)=>{if(!e)return;e.classList.toggle('on',st[i]);e.style.transform=`translateX(${off[i]}px)`});
+ const on=S.filter((_,i)=>st[i]);let runs=[];on.forEach(h=>{const l=runs.at(-1);l&&l[1]==h?l[1]=h+1:runs.push([h,h+1])});
+ sum.textContent=runs.length?runs.map(r=>r[0]+'시부터 '+r[1]+'시').join(', '):'아직 고르지 않음';sum.style.fontSize=runs.length>1?'30px':'42px';sub.textContent=on.length?`모두 ${on.length}시간, 자리 넷`:'빈 의자를 눌러 보세요';
+ let h='';S.forEach((t,i)=>{const x=X0+i*(W+G)+off[i];if(gone[t]){h+=`<rect x="${x+8}" y="24" width="122" height="118" rx="10" fill="none" stroke="#a89f97" stroke-dasharray="3 7" stroke-width="1.5"/>`;return}
+  const c=st[i]?'#2746d2':'#d9bfa9',d=st[i]?'#172c9c':'#b08a70';const p=(X,sg,y,R)=>`<path d="M${X} ${y-R}A${R} ${R} 0 0 ${sg>0?1:0} ${X} ${y+R}Z" fill="${d}"/>`;h+=`<path d="M${x+14} 36Q${x+69} 10 ${x+124} 36V48Q${x+69} 23 ${x+14} 48Z" fill="${d}"/><rect x="${x+18}" y="52" width="102" height="92" rx="9" fill="${c}"/>${p(x-2.4,1,40,18)}${p(x+140.4,-1,40,18)}${p(x-2.4,1,130,14)}${p(x+140.4,-1,130,14)}`});plan.innerHTML=h}
+no.onclick=()=>{st.fill(false);draw()};go.onclick=()=>{go.textContent='예약했습니다';setTimeout(()=>go.textContent='이대로 예약',1400)};draw();
+</script></html>
