@@ -34,7 +34,13 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 2회차",
- "rebuild": null,
+ "rebuild": {
+  "score": 9,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "움직임: 카드에 '움직임 없음'이 적혀 있지 않음(다시 만든 것은 멈춰 있어 0점은 아니나, 2점 조건인 카드의 명시가 없음)",
+  "runs": 1
+ },
  "made": {
   "at": null,
   "how": "우리가 만든 것"

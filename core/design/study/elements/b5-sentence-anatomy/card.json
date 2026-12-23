@@ -45,6 +45,12 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 오퍼스3",
- "rebuild": null,
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 2
+ },
  "facts_fix": "2026-12-23 facts/대조.md대로 고침: 깊은 잠의 빠르기를 '1초에 두 번이 안 되는'에서 '0.5~4번'으로(Purcell 2017), 출처 줄에 USC 위키와 Lee·Wilson 2002를 더함"
 }

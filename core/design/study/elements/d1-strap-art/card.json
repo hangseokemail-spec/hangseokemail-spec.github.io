@@ -43,5 +43,11 @@
  "shot": "shots/d-0655/newyorker-covers-1.jpg, -2.jpg / 일터 refs-local/D1/r2/cj-ny17-1.jpg, r3/c-newyork16-1.jpg",
  "demo": "demo.html",
  "by": "D팀 페이블1",
- "rebuild": null
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 2
+ }
 }

@@ -38,5 +38,11 @@
  "shot": "refs-local/C1/goose-1.jpg",
  "demo": "demo.html",
  "by": "C팀 페이블1",
- "rebuild": null
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 2
+ }
 }

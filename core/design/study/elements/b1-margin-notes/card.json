@@ -2,7 +2,10 @@
  "id": "b1-margin-notes",
  "name": "장 하나를 가운데 놓고 둘레에서 짚는다",
  "date": "2026-12-23",
- "made": {"at": "2005", "how": "카드에 적힌 글의 해. 이번에 원문을 다시 여니 막혀 다시 확인하지 못함"},
+ "made": {
+  "at": "2005",
+  "how": "카드에 적힌 글의 해. 이번에 원문을 다시 여니 막혀 다시 확인하지 못함"
+ },
  "site": "Edward Tufte, 'PowerPoint Does Rocket Science'(2005)와 컬럼비아호 사고 조사 보고서 191쪽",
  "url": "https://www.edwardtufte.com/notebook/powerpoint-does-rocket-science-and-better-techniques-for-technical-reports/",
  "saw": "보잉이 NASA에 낸 장 하나가 쪽의 오른쪽에 통째로 놓여 있다. 둘레에 작은 세리프 글 일곱 덩이가 있고, 덩이마다 가는 선이 장 속의 바로 그 낱말까지 간다. 장 속 'significant'와 'significantly' 다섯 곳에 노란 형광펜이 칠해져 있다. 왼쪽 위에는 이 장의 들여쓰기 여섯 단계를 그대로 본뜬 작은 표가 있다. 주석의 내용은 제목이 안심시키는 말('Conservatism')인데 맨 아래 넷째 단계 줄에 가장 무거운 사실(시험보다 640배 큰 조각)이 있다는 것이다.",
@@ -37,5 +40,11 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 페이블1",
- "rebuild": null
+ "rebuild": {
+  "score": 8,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "글자: 대상 속 첫 단계 글머리표 세 줄과 '다만…' 줄이 줄 전체로 굵다는 값이 카드에 없음. 형광펜 항목에 '그 낱말은 굵게'만 있어 낱말만 굵어짐 / 움직임: 카드에 '움직임 없음'이 적혀 있지 않음 / 감점 없음: 제목 밑줄 색(#555555)과 대상·선의 옅은 그림자가 카드에 없음. 넷째 선이 '다만…' 줄을 짚는다는 값도 없어 한 줄 아래 '07~09시' 줄을 짚음",
+  "runs": 2
+ }
 }

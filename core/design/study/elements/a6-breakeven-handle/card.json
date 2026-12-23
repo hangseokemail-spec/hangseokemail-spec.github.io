@@ -40,7 +40,13 @@
  "demo": "demo.html",
  "make": null,
  "by": "A팀 2회차",
- "rebuild": null,
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 2
+ },
  "made": {
   "at": null,
   "how": "우리가 만든 것"

@@ -2,7 +2,10 @@
  "id": "b4-two-voices",
  "name": "두 낱말을 같은 폭에 맞추고 목소리만 다르게",
  "date": "2026-12-23",
- "made": {"at": "2016-09", "how": "스피커덱에 올린 날 2016년 9월 22일"},
+ "made": {
+  "at": "2016-09",
+  "how": "스피커덱에 올린 날 2016년 9월 22일"
+ },
  "site": "리처드 러터, 웹 타이포그래피 강연(2016 오슬로) 12쪽",
  "url": "https://speakerdeck.com/clagnut/introductions-interruptions-and-seductions-makingweb-2-dot-16",
  "saw": "검은 바탕에 '방해'라는 낱말은 붉고 굵고 기울었고 두 줄로 끊겼다. 아래 '몰입'은 옅은 회색 가는 명조다. 세 줄이 모두 같은 폭이다.",
@@ -34,5 +37,11 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 오퍼스2",
- "rebuild": null
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 1
+ }
 }

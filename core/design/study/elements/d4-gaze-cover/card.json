@@ -39,5 +39,11 @@
  "shot": "refs-local/D4/kodomo-pgda-1.jpg",
  "demo": "demo.html",
  "by": "D팀 오퍼스3",
- "rebuild": null
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 2
+ }
 }

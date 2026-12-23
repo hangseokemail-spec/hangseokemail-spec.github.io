@@ -47,5 +47,11 @@
  "shot": "refs-local/D-op2/img/ahnche/ahnche-00.jpg (비공개)",
  "demo": "demo.html",
  "by": "D팀 오퍼스2",
- "rebuild": null
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 2
+ }
 }

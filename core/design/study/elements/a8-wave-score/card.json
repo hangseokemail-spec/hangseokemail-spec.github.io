@@ -45,5 +45,11 @@
  "make": null,
  "new": true,
  "by": "A팀 3회차 A3b",
- "rebuild": null
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 2
+ }
 }

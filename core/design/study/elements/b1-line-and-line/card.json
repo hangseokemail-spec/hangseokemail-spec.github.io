@@ -48,6 +48,12 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 페이블1",
- "rebuild": null,
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 2
+ },
  "facts_fix": "2026-12-23 facts/대조.md대로 고침: '여덟 시간 뒤 갈라진다'를 '자고 난 쪽이 덜 잊는다'로, 선의 폭은 잰 값이 아니라는 밝힘과 Berres·Erdfelder 2021(g = 0.44, 바로잡으면 0.28)을 화면에 넣음"
 }

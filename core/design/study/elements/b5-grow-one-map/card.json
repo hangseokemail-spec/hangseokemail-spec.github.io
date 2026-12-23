@@ -42,6 +42,12 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 오퍼스3",
- "rebuild": null,
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 2
+ },
  "facts_fix": "2026-12-23 facts/대조.md대로 고침: '겉질을 열어 둔다'는 해석을 빼고 '오를 때에 맞춰 방추파를 보낸다'로, 옮겨 적는다는 말은 '고 본다'로, 출처에 Mölle 2011, Staresina 2015, Purcell 2017을 더함"
 }
