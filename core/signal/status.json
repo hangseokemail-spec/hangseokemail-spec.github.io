@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T09:30:16+09:00",
+ "updated": "2026-12-23T09:30:48+09:00",
  "letters": {
   "core/signal/hq/inbox/20261222-1954-radar-rebuild-기본지표.md": {
    "app": "hq",
@@ -501,19 +501,19 @@
    "at": "2026-12-23T09:28:17+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8M6rJMTYrL6npAGvz"
   },
-  "core/b/inbox/20261223-app-fresh-ta-build.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T09:28:17+09:00",
-   "not_before": "2026-12-23T09:30:17+09:00",
-   "note": "2분 간격"
-  },
   "core/b/inbox/20261223-0930-해석실-deep-20261223.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-23T09:30:16+09:00",
-   "not_before": "2026-12-23T09:30:17+09:00",
-   "note": "2분 간격"
+   "at": "2026-12-23T09:30:48+09:00",
+   "not_before": "2026-12-23T09:31:17+09:00",
+   "note": "수신기 3분 간격"
+  },
+  "core/b/inbox/20261223-app-fresh-ta-build.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T09:30:48+09:00",
+   "not_before": "2026-12-23T09:31:17+09:00",
+   "note": "수신기 3분 간격"
   }
  }
 }
