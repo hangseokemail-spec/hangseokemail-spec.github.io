@@ -308,7 +308,7 @@ def ask_all(S, book, week, now):
         w['who']['mail'] = '물음 적음'
     ok = [k for k, v in w['who'].items() if v.startswith('받음')]
     w['tries'] = w.get('tries', 0) + 1
-    if ok or w['tries'] >= 3:                                # 둘 다 막혔으면 사흘까지 다시
+    if len(ok) == 2 or w['tries'] >= 3:                      # 하나라도 막혔으면 세 번까지 다시(받은 쪽에는 다시 묻지 않는다)
         w['asked'] = now.isoformat(timespec='minutes')
     return bool(ok)
 

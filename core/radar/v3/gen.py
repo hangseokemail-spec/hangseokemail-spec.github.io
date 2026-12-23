@@ -794,7 +794,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
          'call_line': fx(C.get('call_line')), 'prep': prep, 'qs': qs, 'qa_call': C.get('qa_call'), 'next_date': C.get('next_date'),
          'links': links, 'line1': line1, 'reads': reads[:4], 'after': [L['ko'] for L in after],
          'chain': {'id': (ch or {}).get('id'), 'name': (ch or {}).get('name'), 'q': (ch or {}).get('question')}, 'web': webd,
-         'tenq': C.get('tenq'), 'top100': C.get('group') == 'top100', 'built': R.get('built_at'),
+         'tenq': C.get('tenq'), **({'scout': C['scout']} if C.get('scout') else {}), 'top100': C.get('group') == 'top100', 'built': R.get('built_at'),
          'src': {'xbrl': bool(xq), 'cards': [c['call_date'] for c in cs]}}
     return D
 
@@ -921,7 +921,7 @@ def front(R, chains, web, out_list, pyoy=None, nxt=None):
                      'fq': c.get('fq'), 'yoy': pyoy[t] if pyoy.get(t) is not None else (((c.get('history') or [{}])[-1].get('yoy') if n.get('rev_yoy') is None else n.get('rev_yoy')) if c.get('status') == 'reported' else None), 'verdict': (c.get('verdict') or {}).get('label'),
                      'vtag': (c.get('verdict') or {}).get('tag'), 'd1x': (c.get('reaction') or {}).get('d1_excess'), 'state': (c.get('signal') or {}).get('state'),
                      'page': t in out_list, 'nlinks': len(c.get('links') or []),
-                     'al': [x for x in [c.get('en')] + list(c.get('alias') or []) if x], 'top': c.get('group') == 'top100'})
+                     **({'sc': 1} if c.get('scout') else {}), 'al': [x for x in [c.get('en')] + list(c.get('alias') or []) if x], 'top': c.get('group') == 'top100'})
     nt = R.get('node_temp') or {}
     chs = []
     for ch in chains['chains']:
@@ -931,7 +931,7 @@ def front(R, chains, web, out_list, pyoy=None, nxt=None):
             for nd in st['nodes']:
                 cos = [{'t': tk, 'ko': R['companies'][tk].get('ko'), 'yoy': pyoy.get(tk) if pyoy.get(tk) is not None else (R['companies'][tk].get('numbers') or {}).get('rev_yoy'),
                         'state': (R['companies'][tk].get('signal') or {}).get('state'), 'tight': (R['companies'][tk].get('signal') or {}).get('short_supply'),
-                        'page': tk in out_list}
+                        'page': tk in out_list, **({'sc': 1} if R['companies'][tk].get('scout') else {})}
                        for tk in nd.get('tickers', []) if tk in R['companies'] and R['companies'][tk].get('status') == 'reported']
                 row.append({'id': nd['id'], 'name': nd['name'], 'role': nd.get('role'), 'temp': nt.get(f"{ch['id']}/{nd['id']}"), 'cos': cos, 'me': False})
             steps.append(row)
@@ -1218,6 +1218,10 @@ def main():
     if a.only and not a.private:   # 일부만 다시 만들 때는 이미 있는 쪽도 링크 대상으로
         ok |= {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(a.out, 'c', '*.html'))}
     pyoy = {t: (D['Q'][-1].get('yoy') if D['Q'] and D.get('cur_fq') else None) for t, D in DS.items()}   # 첫 화면·선·면이 회사 쪽과 같은 성장률을 쓰게
+    import coverage
+    REL = {t: coverage.newer_release(t, R['companies'][t].get('call_date'), dt.date.today().isoformat(), HUB) for t in DS}
+    REL = {t: v for t, v in REL.items() if v}   # 콜은 아직 없지만 회사가 새 분기를 발표한 곳 — 첫 화면은 그 분기 성장률로
+    pyoy.update({t: v[0] for t, v in REL.items()})
     ALLD = dict(DS)
     if a.only and not a.private:
         for t in ok - set(DS):
@@ -1252,14 +1256,13 @@ def main():
             ok.discard(t)
     F = front(R, chains, web, ok, pyoy, {t: D.get('next') for t, D in DS.items() if D.get('next')})
     try:   # 첫 화면 '실적 흐름' 네 칸의 세로축 — 지난 1년 주가의 S&P 500 대비(12/23)
-        import coverage
         import y1
         yv, F['y1'] = y1.excess([r['t'] for r in F['rows']], HUB)
         for r in F['rows']:
             r['y1'] = yv.get(r['t'])
             # 가로축은 '최근 분기' 매출이라 반기만 발표하는 회사(BHP)와 마지막 콜이 150일 넘게 지난 회사는 그림에서 뺀다
             cd = R['companies'][r['t']].get('call_date')
-            if 'rev_yoy' in coverage.NA.get(r['t'], ()) or (cd and y1.gap(cd, F['y1']['asof']) > 150):
+            if 'rev_yoy' in coverage.NA.get(r['t'], ()) or (cd and r['t'] not in REL and y1.gap(cd, F['y1']['asof']) > 150):
                 r['yx'] = 1
         print(f"1년 주가 {len(yv)}곳(지난 값 {len(F['y1'].get('kept') or {})}) · 기준 {F['y1'].get('asof')}")
     except Exception as e:  # noqa: BLE001 — 주가를 못 읽어도 나머지 화면은 만든다

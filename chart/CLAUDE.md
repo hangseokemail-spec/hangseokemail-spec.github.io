@@ -10,6 +10,8 @@
 
 # Seok's Picker(예전 이름 Seok's Chart) — 이 폴더를 고치는 Claude에게
 
+> **기본 모토(12/23 석스님)**: 판단하거나 고르거나 의견을 쓰기 전에 `core/future/MOTTO.md`를 읽는다. 차트는 작은 참고다. 신호 계산은 코드가 하므로 모토로 답이 바뀌지 않는다.
+
 이 앱은 Seoks 통합 계획(https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/blob/main/core/PLAN.md)을 따른다. 원천 수집·휴장일·종목 이름표는 core/에서 읽고, 계약(5절)을 바꿀 때는 STATUS.md에 먼저 적는다.
 
 > 2026-11-26 선생님 결정으로 앱 이름을 Seok's Chart → **Seok's Picker**(부제 "살 종목과 살 자리를 골라 드려요")로 바꿈. 주소 /chart/, 폴더 chart/, 묶음 키 `기술적 분석(Seok's Chart)`는 저장된 링크·예약·기록과 맞추려고 그대로 둔다. 화면·글에는 새 이름만 쓴다.

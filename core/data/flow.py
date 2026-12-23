@@ -123,6 +123,15 @@ def match_card(src, c):
     return not names or any(n in s for n in names)
 
 
+def made_cards(src, ledger_dir, days):
+    """서버가 먼저 만들어 두고 저녁 소화가 옮겨 적는 카드(card.made_dir) — 파일 이름 앞 날짜로 센다.
+    12/23 reports: 밤 23:10에 고르고 00:36에 카드가 됐는데, 옮겨 적기 전인 아침 09:01 점검이 '카드 0'으로 알렸다."""
+    d = (src.get('card') or {}).get('made_dir')
+    if not d or not ledger_dir:
+        return 0
+    return sum(len(glob.glob(os.path.join(ledger_dir, d, x[:7], x.replace('-', '') + '-*.json'))) for x in days)
+
+
 # ── ③ 쓰임 ──
 def used_ids(date):
     ed = jl(os.path.join(HUB, 'core', 'brief', 'editions', f'{date}.json'), {}) or {}
@@ -200,7 +209,7 @@ def evaluate(flow, date, nd, ledger_dir, lc):
         recent2 = sum((got.get(d) or 0) for d in days[:2])
         # 12/21 B 대행: 브리프 소화는 화~토만(일·월 발행 없음) — 최근 2일이 둘 다 일·월이면 카드 0이 정상
         digest_day = any(dt.date.fromisoformat(d).weekday() in (1, 2, 3, 4, 5) for d in days[:2])
-        if digest_day and src.get('card') and (src.get('expect_cards_per_day') or 0) > 0 and recent2 >= 3 and sum(ncard[d] for d in days[:2]) == 0 and ledger_dir:
+        if digest_day and src.get('card') and (src.get('expect_cards_per_day') or 0) > 0 and recent2 >= 3 and sum(ncard[d] for d in days[:2]) + made_cards(src, ledger_dir, days[:2]) == 0 and ledger_dir:
             flags.append({'src': src['id'], 'kind': '소화누락', 'why': f'최근 2일 {recent2}건 모았는데 카드 0 — {src["card"].get("where")}'})
         ok = src.get('unused_ok') or {}   # 까닭과 끝 날짜가 있는 '미사용'은 그날까지 알리지 않음(12/23) — 지나면 다시 깃발
         if ok.get('why') and date < str(ok.get('until') or ''):

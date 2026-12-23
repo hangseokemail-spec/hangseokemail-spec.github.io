@@ -73,7 +73,7 @@
   "m-20261223-결-점괘화면",
   "m-ta-design-20261223"
  ],
- "checked": "2026-12-23T14:41:44+09:00",
+ "checked": "2026-12-23T17:34:17+09:00",
  "seen": {
   "20261212-muse-polish-weekly": "2026-12-19T15:49:40+09:00",
   "m-20261212-gem-polish-judge": "2026-12-19T15:49:40+09:00",
@@ -183,20 +183,28 @@
   },
   "m-20261221-nova-경제연재평": {
    "path": "private",
-   "to": "pickle",
-   "at": "2026-12-23T14:41:46+09:00"
+   "to": "dot",
+   "at": "2026-12-23T17:03:54+09:00",
+   "done": true,
+   "why": "비공개 사슬(pickle→dot) 끝 — 답 없음"
   },
   "m-20261221-nova-새코너": {
    "path": "public",
    "to": "gemini",
    "req": "m-20261221-nova-새코너-sub",
-   "at": "2026-12-23T14:41:46+09:00"
+   "at": "2026-12-23T14:41:46+09:00",
+   "done": true,
+   "by": "gemini",
+   "got": "2026-12-23T17:03:54+09:00"
   },
   "m-grok-x-20261222": {
    "path": "public",
    "to": "gemini",
    "req": "m-grok-x-20261222-sub",
-   "at": "2026-12-23T14:41:46+09:00"
+   "at": "2026-12-23T14:41:46+09:00",
+   "done": true,
+   "by": "gemini",
+   "got": "2026-12-23T17:03:54+09:00"
   }
  },
  "cmd_wake": [
@@ -265,6 +273,12 @@
    "id": "m-20261221-nova-경제연재평",
    "subject": "[지휘:pickle] m-20261221-nova-경제연재평",
    "file": "command/pickle/substitute/m-20261221-nova-경제연재평.json"
+  },
+  {
+   "to": "dot",
+   "id": "m-20261221-nova-경제연재평",
+   "subject": "[지휘:dot] m-20261221-nova-경제연재평",
+   "file": "command/dot/substitute/m-20261221-nova-경제연재평.json"
   }
  ],
  "post_head": "e6d3699ccfefc6bc9b997b08c290830964b48451"

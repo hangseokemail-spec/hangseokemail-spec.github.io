@@ -1,0 +1,7 @@
+{
+ "_": "어닝콜 뒤에 나온 공시로 바뀐 사실. call이 그 회사의 가장 최근 어닝콜 날짜와 같을 때만 쓴다. match가 든 문장에 text를 붙이거나(kind facts) 바꾼다(kind changed). 원래 말은 was에 남긴다.",
+ "NVDA": [{"call": "2026-11-17", "match": "사임", "date": "2026-12-04",
+  "text": "젠슨 황 CEO는 사임 11일 만인 11월 22일 복귀했다. 회사는 내부통제에 중대한 약점이 있었다고 밝혔고, 수출통제 위반 여부도 조사하고 있다.",
+  "note": "어닝콜 뒤인 11월 22일 CEO로 복귀했다.",
+  "src": ["https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000090/nvda-20261122.htm", "https://www.stocktitan.net/articles/nvidia-late-10-q-material-weaknesses-december-2026"]}]
+}
