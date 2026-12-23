@@ -196,7 +196,7 @@ def do_week(R, friday, final=False):
     month = m0.strftime('%Y-%m')
     end = friday + dt.timedelta(days=1)   # 금요일 장 뒤 발표까지(한국 토요일 아침)
     C = R.get('companies') or {}
-    allm = [c for c in C.values() if c.get('status') == 'reported' and c.get('call_date') and m0.isoformat() <= c['call_date'][:10] < end.isoformat()]
+    allm = [c for c in C.values() if not c.get('scout') and c.get('status') == 'reported' and c.get('call_date') and m0.isoformat() <= c['call_date'][:10] < end.isoformat()]
     new = [c for c in allm if c['call_date'][:10] >= start.isoformat()]
     if not allm:
         print(f'week {friday}: 이달 발표 없음 — 건너뜀')
@@ -299,7 +299,7 @@ def do_month(R, month):
             pass
     C = R.get('companies') or {}
     end = (dt.date.fromisoformat(month + '-01') + dt.timedelta(days=32)).replace(day=1)
-    rep = [c for c in C.values() if c.get('status') == 'reported' and c.get('call_date') and c['call_date'] < end.isoformat()]
+    rep = [c for c in C.values() if not c.get('scout') and c.get('status') == 'reported' and c.get('call_date') and c['call_date'] < end.isoformat()]
     rep.sort(key=lambda c: (c.get('chain') or '', c.get('node') or '', c.get('mcap_rank') or 999))
     user = json.dumps({'기준 달': month, '회사 수': len(rep), '회사 카드': [dict(card_digest(c, short=True), 마디=chain_of(c)) for c in rep]}, ensure_ascii=False)
     j = jfrom(ask(tier('judge'), motto.guide('radar').strip() + '\n\n' + SYS_MONTH, user, 12000))
