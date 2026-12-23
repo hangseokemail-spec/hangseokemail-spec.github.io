@@ -184,7 +184,7 @@ function recOf(PB, TM) {
   const S = PB.sets || {}, cap = Array.isArray(S.top200) && S.top200.length > 60 ? 200 : Array.isArray(S.top50) && S.top50.length ? 50 : 0, big = new Set(cap ? S['top' + cap] : []), inB = t => !cap || big.has(t);
   // 12/24 석스님: "사세요"는 두 AI가 어닝콜을 읽고 모두 탄탄하다고 본 회사에만. mt는 가격은 맞고 그 확인이 남은 회사(나누는 법은 pb/app.js의 near와 같다)
   const by = f => PB.rows.filter(r => r.buy && inB(r.t) && f(r)).sort((a, b) => a.buy.rank - b.buy.rank), buy = by(r => r.buy.a === 'buy' && !r.mt), near = by(r => r.mt && r.buy.a !== 'avoid'), okT = TM && Array.isArray(TM.rows) && TM.asof === PB.asof;
-  return {asof: PB.asof, cap, val: buy.map(r => row(r.t, Math.round(r.buy.v) + '점')), near: near.map(r => row(r.t, '')), trd: okT ? TM.rows.filter(r => (A[r[0]] || K[r[0]]) && inB(r[0])).map(r => row(r[0], A[r[0]] ? A[r[0]].mt ? '가격은 맞음, 확인 중' : FV[A[r[0]].f] || '' : '주가 판단 보류')) : null};
+  return {asof: PB.asof, cap, val: buy.map(r => row(r.t, Math.round(r.buy.v) + '점')), near: near.map(r => row(r.t, '')), out: PB.rows.filter(r => r.buy && r.buy.a === 'buy' && !r.mt && !inB(r.t)).length, trd: okT ? TM.rows.filter(r => (A[r[0]] || K[r[0]]) && inB(r[0])).map(r => row(r[0], A[r[0]] ? A[r[0]].mt ? '가격은 맞음, 확인 중' : FV[A[r[0]].f] || '' : '주가 판단 보류')) : null};
 }
 const partWord = v => v === 1 ? '전부' : v === .5 ? '절반' : Math.abs(v - 2 / 3) < .01 ? '3분의 2' : Math.abs(v - 1 / 3) < .01 ? '3분의 1' : Math.round(v * 100) + '%';
 
@@ -246,7 +246,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   if (latest) { const box = el.querySelector('.nf-buy'), live = () => my === seq && box.isConnected;
     const fail = err => { if (err) console.warn('[석스 콜]', err); RP = null; if (live()) box.innerHTML = '<h2>석스 콜</h2><p>답을 읽지 못했습니다. <a href="/pb/">석스 콜에서 직접 보기</a></p>'; };
     recLoad().then(a => { if (!live()) return; const q = recOf(...a); if (!q) return fail(); let turn = 0;
-      const dd = el.querySelector('[data-call]'); if (dd && !q.val.length) dd.textContent = '아직 사지 않고 기다립니다'; else if (dd && q.near.length) dd.textContent = "아래 '사세요'만 비중대로";
+      const dd = el.querySelector('[data-call]'); if (dd && !q.val.length) dd.textContent = q.out ? `'사세요' ${q.out}곳 외에는 기다립니다` : '아직 사지 않고 기다립니다'; else if (dd && q.near.length) dd.textContent = "아래 '사세요'만 비중대로";
       const draw = async (k, focus) => { const me = ++turn, v = k === 'val', all = q[k], near = v ? q.near : [], room = innerWidth >= 1100 && innerHeight < 860 ? 3 : 4, L4 = (all || []).slice(0, near.length ? room - 1 : room), N4 = near.slice(0, L4.length ? room - 1 - L4.length : room), X = await Promise.all(L4.map(r => trendOf(r.t, q.asof))); if (!live() || me !== turn) return;
         const pt = X.map(x => x && Array.isArray(x.share) && isFinite(x.share[1]) ? +x.share[1] : null), one = pt.length && !L4.some(r => r.mt) && pt[0] > 0 && pt.every(p => p === pt[0]) ? partWord(pt[0]) : '';
         const line = (r, i) => { const p = pt[i], x = X[i] || {}, px = x.close || r.px, sub = [r.sub, one || r.risk || r.mt ? '' : p == null ? '몫 미확인' : p > 0 ? partWord(p) : ''].filter(Boolean).join(', ');
@@ -257,7 +257,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
           : `<p>${all ? '오늘은 조건에 맞는 회사가 없습니다.' : '추세 자료의 날짜가 아직 순위와 맞지 않습니다. 맞춰지면 보여 드립니다.'}</p>`;
         box.innerHTML = `<div class="hd"><h2 data-textfit="off">석스 콜</h2><div role="group">${[['val', '주가가 적정한'], ['trd', '추세를 탄']].map(([x, n]) => `<button type="button" data-k="${x}" aria-pressed="${x === k}">${n}</button>`).join('')}</div></div>
           ${table}
-          <p class="ft" data-textfit="off">${near.length ? `${L4.length ? '' : "지금 '사세요'는 없습니다. "}두 AI가 어닝콜을 읽고 모두 탄탄하다고 보면 '사세요'로 바뀝니다.` : v ? `${q.cap ? `시총 ${q.cap}위 안 ` : ''}'사세요' 회사를 종합 점수(100점 만점)가 높은 순으로 정리했습니다.` : `${q.cap ? `시총 ${q.cap}위 안에서 ` : ''}추세 규칙을 많이 충족한 순서입니다. 주가는 비쌀 수 있습니다.`} <a href="/${v ? 'pb' : 'ta'}/">순위 모두 보기</a></p>`;
+          <p class="ft" data-textfit="off">${near.length && !L4.length && q.out ? `확인을 통과하면 '사세요'로 바뀝니다. 지금 '사세요' ${q.out}곳은 시총 ${q.cap}위 밖입니다.` : near.length ? `${L4.length ? '' : "지금 '사세요'는 없습니다. "}두 AI가 어닝콜을 읽고 모두 탄탄하다고 보면 '사세요'로 바뀝니다.` : v ? `${q.cap ? `시총 ${q.cap}위 안 ` : ''}'사세요' 회사를 종합 점수(100점 만점)가 높은 순으로 정리했습니다.` : `${q.cap ? `시총 ${q.cap}위 안에서 ` : ''}추세 규칙을 많이 충족한 순서입니다. 주가는 비쌀 수 있습니다.`} <a href="/${v ? 'pb' : 'ta'}/">순위 모두 보기</a></p>`;
         if (innerWidth >= 1100) for (let m = box.querySelectorAll('tr.mt'), i = m.length - 1; i >= (L4.length ? 0 : 1) && box.scrollHeight > box.clientHeight + 1; i--) m[i].remove();   // 확인 상태가 긴 문장이면 줄 수를 줄인다
         box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => draw(b.dataset.k, 1).catch(fail)); if (focus) box.querySelector(`[data-k="${k}"]`).focus({preventScroll: true}); };
       return draw('val'); }).catch(fail); }
