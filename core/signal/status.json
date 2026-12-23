@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T09:52:28+09:00",
+ "updated": "2026-12-23T09:53:34+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261222-2008-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-22T20:09:34+09:00",
-   "not_before": "2026-12-23T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
   "core/signal/hq/inbox/20261222-2012-api-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -512,6 +505,13 @@
    "status": "fired",
    "at": "2026-12-23T09:52:28+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8pGyXL1NAzo7x7kjF"
+  },
+  "core/signal/hq/inbox/20261223-0953-b-결과-타점지연.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-23T09:53:34+09:00",
+   "not_before": "2026-12-23T09:57:28+09:00",
+   "note": "5분 간격"
   }
  }
 }
