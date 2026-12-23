@@ -126,17 +126,18 @@ function draw(s,sd,a){norm(s);gl.useProgram(pg);gl.uniform2f(U.ur,W,H);gl.unifor
 /* ---------- 종이의 힘 ---------- */
 const links=[];{const L=(i,j,a,b,k)=>{if(a<0||a>NX||b>NY)return;links.push([j*(NX+1)+i,b*(NX+1)+a,k])};
 for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){L(i,j,i+1,j,1);L(i,j,i,j+1,1);L(i,j,i+1,j+1,.7);L(i,j,i-1,j+1,.7);L(i,j,i+2,j,.55);L(i,j,i,j+2,.55);L(i,j,i+5,j,.34);L(i,j,i,j+5,.34);L(i,j,i+4,j+4,.2);L(i,j,i-4,j+4,.2)}}
+const E=links.length,LA=Int32Array.from(links,l=>l[0]*3),LB=Int32Array.from(links,l=>l[1]*3),LK=Float32Array.from(links,l=>l[2]*.5);
 function sheet(k){const s={k,p:new Float32Array(N*3),q:new Float32Array(N*3),v:new Float32Array(N*3),n:new Float32Array(N*3),r:new Float32Array(N*2),pin:new Uint8Array(NX+1).fill(1),left:NX+1,off:0,a:1};
  for(let i=0;i<N;i++){s.r[i*2]=s.p[i*3]=P.x+uv[i*2]*P.w;s.r[i*2+1]=s.p[i*3+1]=P.y+uv[i*2+1]*P.h;s.n[i*3+2]=1}
- s.len=links.map(([a,b])=>Math.hypot((uv[a*2]-uv[b*2])*P.w,(uv[a*2+1]-uv[b*2+1])*P.h));s.t=tex(paper(k));return s}
+ s.len=Float32Array.from(links,([a,b])=>Math.hypot((uv[a*2]-uv[b*2])*P.w,(uv[a*2+1]-uv[b*2+1])*P.h));s.t=tex(paper(k));return s}
 function norm(s){const p=s.p,n=s.n;for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const k=j*(NX+1)+i,l=(i?k-1:k)*3,r=(i<NX?k+1:k)*3,u=(j?k-NX-1:k)*3,d=(j<NY?k+NX+1:k)*3;
  const ax=p[r]-p[l],ay=p[r+1]-p[l+1],az=p[r+2]-p[l+2],bx=p[d]-p[u],by=p[d+1]-p[u+1],bz=p[d+2]-p[u+2];let x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx;const m=Math.hypot(x,y,z)||1;n[k*3]=x/m;n[k*3+1]=y/m;n[k*3+2]=z/m}}
 let grab=null,falling=[],cur,nxt;
-function step(s,h,g){const {p,q,v,n}=s,free=!s.left;norm(s);
+function step(s,h,g){const {p,q,v,n,len}=s,free=!s.left;if(g||free||s.fail)s.zz=0;else{let m=0;for(let i=0;i<N*3;i+=5)m=Math.max(m,Math.abs(v[i]));s.zz=m<2?(s.zz||0)+h:0;if(s.zz>.4)return}norm(s);
  for(let i=0;i<N;i++){const a=i*3;const vn=v[a]*n[a]+v[a+1]*n[a+1]+v[a+2]*n[a+2],k=Math.min(1,(free?5.5:7)*h);for(let c=0;c<3;c++)v[a+c]-=n[a+c]*vn*k;
   const dr=1-(free?.35:3.2)*h;v[a]*=dr;v[a+1]=v[a+1]*dr+(free?2500:900)*h;v[a+2]=v[a+2]*dr-(free?0:240)*h;
   q[a]=p[a];q[a+1]=p[a+1];q[a+2]=p[a+2];p[a]+=v[a]*h;p[a+1]+=v[a+1]*h;p[a+2]+=v[a+2]*h}
- for(let it=0;it<16;it++){for(let e=0;e<links.length;e++){const l=links[e],a=l[0]*3,b=l[1]*3;let x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];const d=Math.sqrt(x*x+y*y+z*z)||1e-4,L=s.len[e];const f=(d-L)/d*.5*l[2];x*=f;y*=f;z*=f;p[a]+=x;p[a+1]+=y;p[a+2]+=z;p[b]-=x;p[b+1]-=y;p[b+2]-=z}
+ for(let it=0;it<13;it++){for(let e=0;e<E;e++){const a=LA[e],b=LB[e];let x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];const d=Math.sqrt(x*x+y*y+z*z)||1e-4,L=len[e];const f=(d-L)/d*LK[e];x*=f;y*=f;z*=f;p[a]+=x;p[a+1]+=y;p[a+2]+=z;p[b]-=x;p[b+1]-=y;p[b+2]-=z}
   for(let i=0;i<=NX;i++)if(s.pin[i]){p[i*3]=s.r[i*2];p[i*3+1]=s.r[i*2+1];p[i*3+2]=0}
   if(g)for(const [i,ox,oy,w] of g.set){const a=i*3;p[a]+=(g.tx+ox-p[a])*w;p[a+1]+=(g.ty+oy-p[a+1])*w;p[a+2]+=(g.z-p[a+2])*w}
   if(!free)for(let i=0;i<N;i++)if(p[i*3+2]<0)p[i*3+2]=0}
@@ -197,7 +198,7 @@ SM.loop((dtm,now)=>{if(!cur)return;
  if(auto&&!SM.plain&&!SM.calm){auto.t+=dtm;const t=auto.t;if(t>.35&&!auto.g){const b=N-2;take(b,cur.p[b*3],cur.p[b*3+1],-1);auto.g=grab;auto.x=grab.x;auto.y=grab.y}
   if(auto.g){const k=Math.min(1,(t-.35)/.75),e=Math.sin(k*Math.PI)**1.2;grab.x=auto.x-P.w*.2*e;grab.y=auto.y-P.h*.15*e;grab.zt=8+90*e;if(k>=1){grab=null;auto=null}}}
  const n=Math.max(1,Math.ceil(dtm/(1/110))),hh=dtm/n;
- if(!SM.plain&&dtm>0)for(let k=0;k<n;k++){const g=grab;if(g){if(g.fv){g.x+=g.fv[0]*hh*1000;g.y+=g.fv[1]*hh*1000;g.fv[1]+=hh*1.5;if(!g.s.left||now>g.end){grab=null;if(!g.s.left){SND.fall();for(let i=0;i<N;i++){g.s.v[i*3]*=.5}}else if(g.s.left<=4)g.s.fail=now+60;continue}}g.z+=(g.zt-g.z)*Math.min(1,hh*14);const s=g.s;if(s.left){const T=pull(s,g),th=s.left===NX+1?15:s.left>NX-3?7:3.5;if(g.id!==-1&&T>th){g.t=now;snap(s,g.side);h.tick(5)}}if(!s.left){g.tx=g.x;g.ty=g.y;g.zt=70}}
+ if(!SM.plain&&dtm>0)for(let k=0;k<n;k++){const g=grab;if(g){if(g.fv){g.x+=g.fv[0]*hh*1000;g.y+=g.fv[1]*hh*1000;g.fv[1]+=hh*1.5;if(!g.s.left||now>g.end){grab=null;if(!g.s.left){SND.fall();for(let i=0;i<N;i++){g.s.v[i*3]*=.5}}else if(g.s.left<=4)g.s.fail=now+60;continue}}g.z+=(g.zt-g.z)*Math.min(1,hh*14);const s=g.s;if(s.left){const T=pull(s,g),th=s.left===NX+1?15:s.left>NX-3?7:3.5;if(g.id!==-1&&T>th){g.t=now;snap(s,g.side);if(T>60&&s.left)snap(s,g.side);h.tick(5)}}if(!s.left){g.tx=g.x;g.ty=g.y;g.zt=70}}
   if(cur.fail&&!grab&&now>cur.fail&&cur.left){cur.fail=now+70;const s=cur;snap(s,s.pin[0]?1:-1);if(!s.left)SND.fall()}
   if(cur)step(cur,hh,g&&g.s===cur?g:null);for(const s of falling)if(!s.pl)step(s,hh,g&&g.s===s?g:null)}
  falling=falling.filter(s=>{if(grab&&grab.s===s)return true;let m=1e9;if(s.pl){const k=(now-s.f0)/300;if(k>=1){gl.deleteTexture(s.t);return false}return true}for(let i=0;i<N;i+=7)m=Math.min(m,s.p[i*3+1]);if(m>H+60){gl.deleteTexture(s.t);return false}return true});
