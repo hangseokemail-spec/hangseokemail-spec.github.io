@@ -1,0 +1,27 @@
+{
+ "date": "2026-12-23",
+ "at": "2026-12-23T21:41+09:00",
+ "flow_at": "2026-12-23T09:01+09:00",
+ "n": 3,
+ "issues": [
+  {
+   "src": "reports",
+   "kind": "소화누락",
+   "why": "최근 2일 10건 모았는데 카드 0 — 서버 report-card(하루 1~3편 — report-pick --n 3, 20쪽↑·미국) → pm 소화가 옮겨 적음",
+   "repeat": true
+  },
+  {
+   "src": "numbers",
+   "kind": "미사용",
+   "why": "모으는데 지면에 안 쓰는 숫자 29개: ecos:m2, fred:BAMLC0A0CM, fred:CPIAUCSL, fred:DTWEXBGS, fred:GACDFSA066MSFRBPHI, fred:PCEPILFE, fred:RSAFS, fred:UNRATE, fred:VXVCLS, fred:ppi_semi",
+   "repeat": true
+  },
+  {
+   "src": "job:chart-weekly",
+   "kind": "연달아 실패",
+   "why": "2번 연속 · 마지막 성공 없음",
+   "repeat": true
+  }
+ ],
+ "freq": "주 2회(토·수)"
+}

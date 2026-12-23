@@ -634,6 +634,7 @@ def todo_backfill(L, n):
     """메우기: 빈 마디순(AI 인프라 마디마다 카드 수가 적은 곳 먼저) → 회사마다 최근 콜부터 4분기."""
     ch = jl(os.path.join(HERE, 'chains.json'), {}) or {}
     home = ch.get('home') or {}
+    scouts = ch.get('scouts') or {}   # 변화 관찰 기업은 가장 새 콜 한 장을 먼저(12/23)
     have = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json'))}
     by_tk = {}
     for b in digests(L):
@@ -648,7 +649,7 @@ def todo_backfill(L, n):
         for i, k in enumerate(sorted(ks, reverse=True)[:4]):
             if k not in have:
                 h = home.get(tk)
-                cand.append({'k': k, 'i': i, 'h': h, 'grp': 0 if (h or '').startswith('ai_infra/') else (1 if h else 2)})
+                cand.append({'k': k, 'i': i, 'h': h, 'grp': -1 if tk in scouts and i == 0 else 0 if (h or '').startswith('ai_infra/') else (1 if h else 2)})
     out = []
     while cand and len(out) < n:   # 고를 때마다 마디 카드 수를 늘려 다음 장은 더 빈 마디에서
         c = min(cand, key=lambda x: (x['grp'], node_n.get(x['h'], 0) if x['h'] else 0, x['i'], x['k']))

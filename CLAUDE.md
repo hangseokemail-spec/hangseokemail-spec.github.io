@@ -10,6 +10,7 @@
 | 그 밖의 지휘 본부 일 | `core/NOW.md` → `core/WIKI.md`에서 필요한 절만 → `core/projects/hq.md` 해당 줄 |
 
 ## 꼭 지킬 것
+- **금융 앱의 기본 모토**(12/23 석스님 "이게 기본 모토야"): 금융 앱에서 판단하거나 의견을 쓰기 전에 `core/future/MOTTO.md`를 읽는다. 이미 와 있는 미래를 먼저 찾고, 해자와 실적으로 확인한다. 앱마다의 방식은 그대로 둔다.
 - **한국어로만** 쓴다 — 보고, 진행 설명, 작업 목록, 커밋 메시지, 하위 에이전트 지시까지. 호칭은 석스님(선생님).
 - **공개 저장소다.** 키·비밀번호·보유 종목·비중·계좌·가족·개인 정보는 어디에도 쓰지 않는다. 비공개 내용은 seoks-ledger.
 - **올리기 전에 반드시 `git pull --rebase`.** 서버와 여러 세션이 함께 고친다. 커밋 신원: `git -c user.name="hangseokemail-spec" -c user.email="hangseokemail-spec@users.noreply.github.com" commit …`
