@@ -36,6 +36,7 @@
    "timeout_min": 10,
    "cron": [
     "50 9 * * 2-6",
+    "20 11 * * 2-5",
     "0 19 * * *",
     "0 11 * * 6",
     "0 8 * * 0"
@@ -1324,8 +1325,14 @@
    "timeout_why": "12/23 금융 신선도: 12/22 낮 80초였으나 그날 주봉·월봉·지표 18개·장중 재료(live.json)·도전자 두 개(evo·trend, 각 240초 한도, numba)가 붙어 12/23 04:07 큰 자리에서 10분 초과로 실패. 30분으로 늘림 — 브리프 잠금 창(08:20~08:35)엔 est 25분이라 시작 안 하고 그 뒤 돈다.",
    "starve_min": 120,
    "starve_why": "12/23 금융 신선도: 08:35 브리프 창이 풀린 뒤에도 정시 칸(우선 1)이라 잦은 감시·줄세움·밀린 작은 작업(우선 0)에 계속 져서 09:20까지 시작 못 함 — 묵은 종가를 푸는 작업이라 돌 차례가 오면 맨 앞(starve -1)",
-   "priority": 9,
-   "priority_why": "12/23 금융 신선도: 굶은 작업(starve)끼리는 우선으로 겨룸 — 레이더 다시 만들기·share-board(6)보다 먼저"
+   "priority": 10,
+   "priority_why": "12/23 금융 신선도: 석스 콜(9)이 타점을 읽으므로 타점이 먼저 — 09:5x 이름 순으로 pb-board가 먼저 큰 자리를 잡아 타점이 또 밀림",
+   "light_if": {
+    "stale_min": 60,
+    "free_mb": 450,
+    "big_busy_min": 5
+   },
+   "light_if_why": "12/22 13:14 작은 자리에서 80초·RSS 106MB로 끝난 적 있음(클라우드 최대 179MB) — 큰 자리가 긴 작업으로 차 있고 마지막 성공이 한 시간 넘게 묵었으면 작은 자리에서"
   },
   {
    "name": "pb-live",
@@ -1392,7 +1399,12 @@
    "starve_min": 120,
    "starve_why": "12/23 금융 신선도: 08:35 브리프 창이 풀린 뒤에도 정시 칸(우선 1)이라 잦은 감시·줄세움·밀린 작은 작업(우선 0)에 계속 져서 09:20까지 시작 못 함 — 묵은 종가를 푸는 작업이라 돌 차례가 오면 맨 앞(starve -1)",
    "priority": 9,
-   "priority_why": "12/23 금융 신선도: 굶은 작업(starve)끼리는 우선으로 겨룸 — 레이더 다시 만들기·share-board(6)보다 먼저"
+   "priority_why": "12/23 금융 신선도: 굶은 작업(starve)끼리는 우선으로 겨룸 — 레이더 다시 만들기·share-board(6)보다 먼저",
+   "after": [
+    "fund-daily",
+    "ta-build"
+   ],
+   "after_why": "12/23 금융 신선도: 석스 콜 순위표는 타점·펀더멘털 저울의 답을 읽음 — 09:25 정시 칸이 묵은 타점으로 돌던 것. 둘 중 하나가 새로 되면 바로 다시"
   },
   {
    "name": "app-fresh",
@@ -6596,7 +6608,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -10326,7 +10338,7 @@
    "late_ok_min": 150,
    "late_why": "12/23 금융 순환 남은 빈 곳(B 실행기): 밤 22:10·23:40 칸이 큰 자리 혼잡(pb-board 25~45분 시간 초과·etf-us-changes-kick 8분 실패 되풀이·backup-drive 48분)으로 기본 90분 안에 못 돌고 사라짐 — 150분이면 다음 칸 전까지 한 번은 돈다(칸 자체는 대개 '이미 됨' 건너뜀, 새 콜은 after로 바로)",
    "lane": "signal",
-   "priority": 6,
+   "priority": 9,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {
@@ -10400,7 +10412,7 @@
   {
    "name": "radar-rebuild",
    "lane": "signal",
-   "priority": 6,
+   "priority": 9,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {

@@ -127,25 +127,34 @@ def ind_vacci(d):
 
 # ───────────── 2 Kalman innovation ─────────────
 def ind_kalman(d, smooth=20, look=50, thr=2.05, damp=0.05):
+    # F=[[1,1],[0,1]]·H=[1,0]인 2×2 행렬 계산을 실수로 풀어 씀(12/23 chart-daily 시간 초과 — 봉마다 작은 넘파이 행렬을 만들어 전체의 1/4을 씀).
+    # 곱하고 더하는 차례를 행렬식과 같게 둬 값이 같다 — tests/speed_same.py가 옛 행렬판과 견준다.
     z = np.log(d['c'].to_numpy())
-    n = len(z); x = np.array([z[0], 0.0]); P = np.eye(2)
-    F = np.array([[1, 1], [0, 1]]); H = np.array([1.0, 0.0])
+    n = len(z); zl = z.tolist(); x0, x1 = zl[0], 0.0
+    p00, p01, p10, p11 = 1.0, 0.0, 0.0, 1.0
     q = 1.0 / (smooth ** 2)
-    innov = np.zeros(n); flag = np.zeros(n); lvl = np.zeros(n); slope = np.zeros(n)
-    hist = []
-    r0 = np.var(np.diff(z[:look + 1])) if n > look + 1 else 1e-4
+    innov = np.zeros(n); flag = np.zeros(n); slope = np.zeros(n)
+    r0 = float(np.var(np.diff(z[:look + 1]))) if n > look + 1 else 1e-4
     R = r0
     for i in range(n):
-        x = F @ x; P = F @ P @ F.T + q * R * np.array([[0.25, 0.5], [0.5, 1.0]])
-        e = z[i] - H @ x
-        base = np.var(hist[-look:]) if len(hist) >= 10 else r0
-        cen = np.mean(hist[-look:]) if len(hist) >= 10 else 0.0   # 추세 중심 맞추기
+        x0 = x0 + x1                                              # x = F x
+        t00, t01 = p00 + p10, p01 + p11                           # P = F P F' + q R [[¼,½],[½,1]]
+        p00, p01, p10, p11 = (t00 + t01) + q * R * 0.25, t01 + q * R * 0.5, (p10 + p11) + q * R * 0.5, p11 + q * R
+        e = zl[i] - x0
+        if i >= 10:
+            w = innov[max(0, i - look):i]                         # 지난 e(최대 look개)의 평균·분산
+            cen = np.add.reduce(w) / len(w); y = w - cen          # 추세 중심 맞추기
+            base = float(np.add.reduce(y * y) / len(w)); cen = float(cen)
+        else:
+            base, cen = r0, 0.0
         unusual = abs(e - cen) > thr * math.sqrt(max(base, 1e-12))
         Rt = base + (damp * e * e if unusual else 0.0)
-        S = max(float(H @ P @ H + Rt), 1e-12); K = P @ H / S
-        x = x + K * e; P = (np.eye(2) - np.outer(K, H)) @ P
-        innov[i] = e; flag[i] = np.sign(e) if unusual else 0; lvl[i] = x[0]; slope[i] = x[1]
-        hist.append(e); R = base
+        S = max(p00 + Rt, 1e-12); k0, k1 = p00 / S, p10 / S
+        x0 = x0 + k0 * e; x1 = x1 + k1 * e
+        g = 1.0 - k0                                              # P = (I − K H) P
+        p00, p01, p10, p11 = g * p00, g * p01, -k1 * p00 + p10, -k1 * p01 + p11
+        innov[i] = e; flag[i] = np.sign(e) if unusual else 0; slope[i] = x1
+        R = base
     idx = d.index
     fl = pd.Series(flag, index=idx)
     return {'state': (pd.Series(slope, index=idx) > 0).astype(float),

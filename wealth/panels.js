@@ -5,10 +5,10 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261223p';
-import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261223p';
-import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261223p';
-import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261223p';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote, splitHtml } from './book.js?v=20261223q';
+import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261223q';
+import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261223q';
+import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261223q';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -448,6 +448,7 @@ export function pickTab() {
   return `${j.thesis ? `<section class="card"><p class="head">${esc(j.thesis)}</p></section>` : ''}
     ${compareHtml(cmp, compareState(cmp))}
     ${P.length ? `<div class="picks">${P.map((p, i) => pickCard(p, i, j, sc)).join('')}</div>` : '<p class="sub">이번 판단엔 추천이 없어요.</p>'}
+    ${arr(BOOK.data?.port_split).length ? `<section class="card"><h2>의견이 갈린 곳</h2><ul class="sps">${splitHtml(BOOK.data.port_split.map((x) => ({ ...x, on: `${x.port} 포트 · ${x.on}` })))}</ul></section>` : ''}
     ${j.benchmarks ? `<p class="cap">비교 3년 CAGR·MDD — ${Object.entries(j.benchmarks).map(([k, v]) => `${esc(k)} ${esc(v['3y']?.cagr ?? '–')}%·${esc(v['3y']?.mdd ?? '–')}%`).join(' · ')} · 오늘 고른 종목으로 과거를 계산한 값이라 수익은 실제보다 크게 나와요(낙폭 비교용)${j.at ? ` · 판단 ${esc(fmtFull(j.at).slice(0, 10))}` : ''}</p>` : ''}
     ${M.length && !hasPicks ? `<details class="card"><summary><b>백지 협의체 포트(예전 표)</b></summary>
       <div class="scroll"><table class="stack"><thead><tr><th>방향</th><th>담는 것</th><th class="r">3년 CAGR</th><th class="r">3년 MDD</th><th class="r">2022 MDD</th><th class="r">베타</th><th class="r">추천 뒤</th><th></th></tr></thead><tbody>

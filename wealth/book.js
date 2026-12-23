@@ -132,6 +132,12 @@ function altHtml(alts, i) {
     ${bt && (bt.mdd != null || bt.alt_mdd != null) ? `<table class="mini"><thead><tr><th></th><th class="r">MDD</th><th class="r">CAGR</th></tr></thead><tbody>${row('지금', bt.mdd, bt.cagr)}${row('대안', bt.alt_mdd, bt.alt_cagr)}${row('위기 구간', bt.crisis, bt.alt_crisis)}</tbody></table>` : ''}
     <div class="row">${q ? `<button type="button" class="btn small gold" data-btw="${esc(q)}" data-btn="${esc(a.direction || a.name || '대안')}">백테스트로 보기 ›</button>` : ''}${arr(a.in || a.add).slice(0, 2).map((t) => { const k = typeof t === 'string' ? t.split(/[\s(]/)[0] : t.key || t.ticker; return k ? `<a class="btn small" href="/chart/view.html#${encodeURIComponent(k)}" target="_blank" rel="noopener">${esc(k)} 차트</a>` : ''; }).join('')}</div></div>`;
 }
+/* 12/23 석스님 "아스트라가 뭘 반대하면 그 근거도 같이 알려줘" — 의견이 갈린 곳: 누가·무엇을·근거·채택하지 않은 이유(JUDGE.md 5-1절). 판단 파일의 split이 먼저, 없으면 첫 화면 정리(screen.split)의 같은 판단 것 */
+export function splitsOf(latest, S = BOOK.data?.screen) {
+  if (!latest) return [];
+  return Array.isArray(latest.split) ? latest.split : arr(S?.split).filter((x) => x.jid && x.jid === latest.id);
+}
+export const splitHtml = (L) => arr(L).map((x) => `<li class="sp"><p class="sp-h"><b>${esc(x.on)}</b><span>결정: ${esc(x.ours)}</span></p><p class="sp-w"><b>${esc(x.who)}</b> ${esc(x.say)}${x.blind ? '<small>계좌를 모르고 종목만 본 의견</small>' : ''}</p><dl><div><dt>반대한 근거</dt><dd>${esc(x.why)}</dd></div><div><dt>채택하지 않은 이유</dt><dd>${esc(x.not_taken)}</dd></div></dl></li>`).join('');
 function councilHtml(c) {
   const a = arr(c); if (!a.length) return '';
   return `<details class="council"><summary>위원별 의견 ${a.length}명</summary>${a.map((m) => `<div class="member"><div class="spread"><b>${esc(m.lens || m.member || m.name || '위원')}</b><span class="pill ${vCls(m.conclusion || m.verdict)}">${esc(m.conclusion || m.verdict || '')}${m.prob != null ? ` · ${esc(m.prob)}%` : ''}</span></div>
@@ -212,6 +218,7 @@ export function judgeCard(entry, { fpNow = '', nameOf = (k) => k, title = '판�
     ${stocks.length ? `<h3>종목마다</h3><div class="stks">${stocks.map((s) => stockHtml(s, nameOf)).join('')}</div>` : ''}
     ${arr(j.model_ports).length ? `<h3>협의체 추천 포트(백지 상태 — 석스님 포트와 상관없이)</h3><div class="stks">${arr(j.model_ports).map((m) => { const b = m.backtest || {}; const w = arr(m.holdings).map((h) => `${h.ticker}:${h.weight}`).join(','); return `<details class="stk"><summary><b>${esc(m.direction)}</b> <span class="sub">3년 MDD ${esc(b['3y']?.mdd ?? '–')}% · CAGR ${esc(b['3y']?.cagr ?? '–')}% · 2022 ${esc(b['2022_mdd'] ?? '–')}% · 베타 ${esc(b.beta ?? '–')}</span></summary><p class="sub">${esc(m.note || '')}</p><table class="rt zebra"><tbody>${arr(m.holdings).map((h) => `<tr><td><b>${esc(h.ticker)}</b></td><td class="r num">${esc(h.weight)}%</td><td class="sub">${esc(h.why || '')}</td></tr>`).join('')}</tbody></table><button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(m.direction)}">백테스트로 보기</button></details>`; }).join('')}</div>${j.benchmarks ? `<p class="cap">비교 3년 MDD·CAGR — ${Object.entries(j.benchmarks).map(([k, v]) => `${esc(k)} ${esc(v['3y']?.mdd ?? '–')}%·${esc(v['3y']?.cagr ?? '–')}%`).join(' · ')} (오늘 고른 종목으로 과거 시세에 대입한 값이라 수익은 실제보다 크게 나옴 — 낙폭 비교용)</p>` : ''}` : ''}
     ${alts.length ? `<h3>대안 방향</h3><div class="alttabs" role="tablist">${alts.map((a, i) => `<button type="button" role="tab" class="chip" data-alt="${i}" aria-selected="${i === 0}">${esc(a.direction || a.name || `대안 ${i + 1}`)}</button>`).join('')}</div><div class="altbox">${altHtml(alts, 0)}</div>` : ''}
+    ${splitsOf(j).length ? `<h3>의견이 갈린 곳</h3><ul class="sps">${splitHtml(splitsOf(j))}</ul>` : ''}
     ${councilHtml(j.council)}
     ${arr(entry.history).length ? `<details class="hist dim"><summary>이전 판단 ${entry.history.length}개(${esc(fmtFull(entry.history[0].at).slice(0, 10))}부터)</summary><ul class="list">${entry.history.map((h) => `<li>이전 판단(<b class="num">${esc(fmtFull(h.at))}</b>) <span class="pill ${vCls(h.verdict)}">${esc(h.verdict || '')}</span> ${esc(h.headline || '')}</li>`).join('')}</ul></details>` : ''}
     <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님이 하시면 돼요.</p></section>`;

@@ -251,7 +251,7 @@ def test_same_slots():
         m, h, _, _, w = c.split()
         a, _, b = w.partition('-')
         got |= {((x - 1) % 7, int(h), int(m)) for x in (range(7) if w == '*' else range(int(a), int(b or a) + 1))}
-    assert got == {(d, h, m) for dow, h, m in B.SLOTS for d in dow}, got
+    assert got == {(d, h, m) for dow, h, m in B.SLOTS + B.SPARE for d in dow}, got
 
 
 def test_letter(tmp):
