@@ -294,3 +294,7 @@
 {"rel": "core/signal/hq/inbox/20261223-0935-a-takeover-명화탐정-v1.9.1-서버올리기.md", "at": "2026-12-23T10:05:25+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261223-1020-finance-apps-해석실-deep-빠졌으면-A가-쓰기.md", "at": "2026-12-23T10:25:25+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261223-1310-b-디자인연구-L3.md", "at": "2026-12-23T13:14:34+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261223-1325-오퍼스5.6-남은PR둘-서프라이즈표.md", "at": "2026-12-23T13:43:32+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261222-2139-hq-요약-회신-오퍼스5.6-3단계.md", "at": "2026-12-23T13:48:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261223-0933-a-takeover-앨범-디스크-회신.md", "at": "2026-12-23T13:48:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261223-1348-b-결과.md", "at": "2026-12-23T13:53:49+09:00", "app": "hq", "status": "fired", "http": 200}
