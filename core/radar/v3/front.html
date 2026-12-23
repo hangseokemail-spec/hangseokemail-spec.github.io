@@ -164,7 +164,7 @@ function f0(){
  if(!$('#q4p'))$('#f0').innerHTML=`<section class="qh"><h1 id="qhl"></h1><p id="qhp"></p></section>
 <section class="qm"><div class="qc" id="qch"></div><div class="qp" id="q4p"><svg id="sct" role="img" aria-label="매출 성장률과 1년 주가로 나눈 기업 산점도"></svg></div></section>
 <section class="qs"><div class="qa"><h2 id="qlt"></h2><div class="qth"><span>기업</span><span>매출 성장률</span><span>지난 1년 주가<br>S&amp;P500 대비</span></div><div class="ql" id="qls"></div><button id="qmo"></button></div>
-<div class="qy"><h2 id="qyt"></h2><svg id="qyr" role="img" aria-label="2011년부터 2025년까지 연도별로 1년 뒤 영업이익이 늘어난 비율"></svg><p class="qnt">2011~2025년 미국 대형주 기록이며 전망치가 아니다. 지금 S&amp;P500에 남은 기업만 집계해 실제보다 높을 수 있다. 업종을 골라도 큰 숫자는 전체 업종 기록이며 금융만 따로 셌다. 주가는 배당을 포함해 ${qday((F.y1||{}).asof)}까지 1년간 계산했다.</p></div></section>`;
+<div class="qy"><h2 id="qyt"></h2><svg id="qyr" role="img" aria-label="2011년부터 2025년까지 연도별로 1년 뒤 영업이익이 늘어난 비율"></svg><p class="qnt">2011~2025년 미국 대형주 기록이며 전망치가 아니다. 지금 S&amp;P500에 남은 기업만 집계해 비율과 주가 모두 실제보다 좋게 나왔을 수 있다. 업종을 골라도 큰 숫자는 전체 업종 기록이며 금융만 따로 셌다. 주가는 배당을 포함해 ${qday((F.y1||{}).asof)}까지 1년간 계산했다.</p></div></section>`;
  const V=qv(),n=V.filter(r=>qk(r)===QK).length,hi=QK<2,st=QK%2===0,N0=V.filter(r=>(r.yoy>=10)===hi).length,nm=QS?esc(QC.find(c=>c[0]===QS)[1]):'';
  const head=`매출${hi?'이 10% 이상 늘어난':' 성장이 10%에 못 미친'}`,pre=nm?nm+'에서 ':'';
  $('#qhl').innerHTML=!QA.length?'1년 주가 자료를 불러오지 못했다':!N0?`${pre}${head} 기업은 없다`:`${pre}${head} ${N0}곳 가운데<br><b class="${st?'qu':'qd'}">${n?`${n}곳은 주가${hi===st?'도':'가'} S&amp;P500${st?'을 앞섰다':'에 뒤처졌다'}`:`주가가 S&amp;P500${st?'을 앞선':'에 뒤처진'} 곳은 없다`}</b>`;
@@ -172,11 +172,11 @@ function f0(){
  $('#qhp').innerHTML=`<b>과거 15년 기록에서 1년 뒤 ${qfin()?'순이익':'영업이익'}을 늘린 비율은 강세 기업 ${G0(Q4[hi?0:2])}%, 약세 기업 ${G0(Q4[hi?1:3])}%였다.</b> 그 뒤 1년 주가는 차이가 작았다. S&amp;P500 대비 강세 기업 ${R(Q4[hi?0:2])}, 약세 기업 <span class="nw">${R(Q4[hi?1:3])}였다.</span>`;
  $('#qch').innerHTML=QC.map(c=>`<button data-qc="${esc(c[0])}" class="${c[0]===QS?'on':''}">${esc(c[1])}</button>`).join('');
  const G=V.filter(r=>qk(r)===QK).sort((a,b)=>b.yoy-a.yoy);
- $('#qlt').innerHTML=`${Q4[QK].n} <small>${nm?nm+' ':''}${G.length}곳</small>`;
- $('#qls').innerHTML=G.map(r=>`<div class="${QT===r.t?'sel':''}"><button data-qt="${esc(r.t)}"><span><b>${esc(r.ko)}</b>${tk(r.t,r.ko)}</span><span class="n">${qs(r.yoy,Math.abs(r.yoy)<10?1:0)}%</span><span class="n ${r.y1>=0?'qu':'qd'}">${qs(r.y1,Math.abs(r.y1)<1?1:0)}%p</span></button>${QT===r.t&&r.page?`<a href="c/${esc(r.t)}.html">${esc(r.ko)} 실적과 어닝콜 보기 ›</a>`:''}</div>`).join('')||'<p class="qnt">이 업종에는 해당하는 기업이 없다.</p>';
+ $('#qlt').innerHTML=`${Q4[QK].n} <small>${nm?nm+' ':''}${G.length}곳<span id="qsc"></span></small>`;
+ $('#qls').innerHTML=G.map(r=>`<div class="${QT===r.t?'sel':''}"><button data-qt="${esc(r.t)}"><span><b>${esc(r.ko)}</b>${tk(r.t,r.ko)}</span><span class="n">${qs(r.yoy,Math.abs(r.yoy)<10?1:0)}%</span><span class="n ${r.y1>=0?'qu':'qd'}">${qs(r.y1,Math.abs(r.y1)<1?1:0)}%p</span></button>${QT===r.t&&r.page?`<a href="c/${esc(r.t)}.html">${esc(r.ko)} 실적과 어닝콜 보기 ›</a>`:''}</div>`).join('')||'<p class="qnt">해당하는 기업이 없다.</p>';
  $('#qls').classList.toggle('few',!QM);qrow();$('#qmo').textContent=QM?'접기':`${G.length}곳 모두 보기`;$('#qmo').hidden=G.length<=8;drawSc()}
 /* 목록 맨 아래 줄이 반만 보이지 않게 줄 높이를 칸에 맞춘다 */
-function qrow(){const l=$('#qls');if(!l)return;l.style.setProperty('--rh','45px');const H=l.clientHeight;l.style.setProperty('--rh',wideV()&&H>90?Math.floor(H/Math.floor(H/45)*100)/100+'px':'45px')}
+function qrow(){const l=$('#qls');if(!l)return;l.style.setProperty('--rh','45px');const H=l.clientHeight;l.style.setProperty('--rh',wideV()&&H>90?Math.floor(H/Math.floor(H/45)*100)/100+'px':'45px');const q=$('#qsc');if(q)q.textContent=wideV()&&l.scrollHeight>l.clientHeight+4?', 밀어서 모두 보기':''}
 function drawSc(){qrow();qplot();qyear()}
 function qplot(){const el=$('#sct'),w=el?el.clientWidth:0,H=el?el.clientHeight:0;if(!w)return;el.setAttribute('viewBox',`0 0 ${w} ${H}`);
  const V=qv(),sm=w<560,bd=sm?98:86,l=sm?36:46,t=20,b=38,z=sm?13:14,f=v=>Math.sign(v)*Math.log10(1+Math.abs(v)/8),h=v=>Math.sign(v)*Math.log10(1+Math.abs(v)/25);
@@ -191,13 +191,13 @@ function qplot(){const el=$('#sct'),w=el?el.clientWidth:0,H=el?el.clientHeight:0
  const R=sm?4.5:5.5,P=V.map(r=>({r,x:X(r.yoy),y:Y(r.y1),R:QT===r.t?R+3:R})),B=P.map(p=>[p.x-p.R-1.5,p.y-p.R-1.5,p.x+p.R+1.5,p.y+p.R+1.5]),L=[],segs=[],lim=QS?99:sm?18:34;
  const hit=(a,c)=>a[0]<c[2]&&a[2]>c[0]&&a[1]<c[3]&&a[3]>c[1],near=p=>(p.r.t===QT?-99:0)+(qk(p.r)===QK?-9:0)+(p.r.top?0:.6)-Math.abs(h(p.r.y1))*1.4-Math.abs(f(p.r.yoy)-f(10))*.8;
  const cross=(a,q)=>{for(let i=0;i<=16;i++){const x=q[0]+(q[2]-q[0])*i/16,y=q[1]+(q[3]-q[1])*i/16;if(x>a[0]-2&&x<a[2]+2&&y>a[1]-2&&y<a[3]+2)return true}return false};
- const D8=[[1,0],[-1,0],[0,-1],[0,1],[.8,-.8],[-.8,-.8],[.8,.8],[-.8,.8]];let ln='',tx='',d='',c=0,miss=0;
+ const D8=[[1,0],[-1,0],[0,-1],[0,1],[.8,-.8],[-.8,-.8],[.8,.8],[-.8,.8]],D16=D8.concat([[.95,-.35],[.95,.35],[-.95,-.35],[-.95,.35],[.4,-.92],[.4,.92],[-.4,-.92],[-.4,.92]]);let ln='',tx='',d='',c=0,miss=0;
  const put=p=>{const W=TW(p.r.ko,z,p.r.t===QT?800:600),HH=z+1;
-  for(const g of p.r.t===QT?[5,14,24,36,50,66,84,104,130,160,200]:QS?[5,14,24,36,50,66,84,104]:[5,12])for(const [ax,ay] of D8){
+  for(const far of QS&&!sm||p.r.t===QT?[0,1]:[0])for(const g of p.r.t===QT?[5,14,24,36,50,66,84,104,130,160,200]:QS?[5,14,24,36,50,66,84,104,130]:[5,12])for(const [ax,ay] of QS?D16:D8){
    const q=p.R+g,mx=p.x+ax*(q+(Math.abs(ax)>.1?W/2:0)),my=p.y+ay*(q+HH/2),a=[mx-W/2-1,my-HH/2,mx+W/2+1,my+HH/2];
-   if(a[0]<l+2||a[2]>w-2||a[1]<t+bd-8||a[3]>H-b-bd+4||Math.abs(cy-my)<HH/2+2||(a[0]<cx+2&&a[2]>cx-2)||(!QS&&p.r.t!==QT&&((mx>cx)!==(p.x>cx)||(my>cy)!==(p.y>cy))))continue;
+   if(a[0]<l+2||a[2]>w-2||a[1]<t+bd-8||a[3]>H-b-bd+4||Math.abs(cy-my)<HH/2+2||(a[0]<cx+2&&a[2]>cx-2)||(!far&&((mx>cx)!==(p.r.yoy>=10)||(my<cy)!==(p.r.y1>=0))))continue;
    if(B.some(o=>hit(a,o))||L.some(o=>hit(a,o))||segs.some(o=>cross(a,o)))continue;
-   if(g>5){const ex=Math.max(a[0],Math.min(a[2],p.x)),ey=Math.max(a[1],Math.min(a[3],p.y)),m=Math.hypot(ex-p.x,ey-p.y)||1,u=[p.x+(ex-p.x)/m*(p.R+1),p.y+(ey-p.y)/m*(p.R+1),ex-(ex-p.x)/m*2,ey-(ey-p.y)/m*2];if(L.some(o=>cross(o,u)))continue;segs.push(u);ln+=`<line class="ld" x1="${u[0]}" y1="${u[1]}" x2="${u[2]}" y2="${u[3]}" stroke="#7b8798" stroke-width="1"/>`}
+   if(g>5){const ex=Math.max(a[0],Math.min(a[2],p.x)),ey=Math.max(a[1],Math.min(a[3],p.y)),m=Math.hypot(ex-p.x,ey-p.y)||1,u=[p.x+(ex-p.x)/m*(p.R+1),p.y+(ey-p.y)/m*(p.R+1),ex-(ex-p.x)/m*2,ey-(ey-p.y)/m*2];if(L.some(o=>cross(o,u))||(!far&&P.some((o,i)=>o!==p&&cross(B[i],u))))continue;segs.push(u);ln+=`<line class="ld" x1="${u[0]}" y1="${u[1]}" x2="${u[2]}" y2="${u[3]}" stroke="#7b8798" stroke-width="1"/>`}
    L.push(a);tx+=`<text class="lb" x="${mx}" y="${my+z*.36}" font-size="${z}" font-weight="${p.r.t===QT?800:qk(p.r)===QK?600:400}" text-anchor="middle" fill="${qk(p.r)===QK?'#14213a':'#566176'}" pointer-events="none">${esc(p.r.ko)}</text>`;return true}
   return false};
  for(const p of P.slice().sort((a,b)=>near(a)-near(b))){if(c>=lim&&p.r.t!==QT&&qk(p.r)!==QK)break;put(p)?c++:miss++}
