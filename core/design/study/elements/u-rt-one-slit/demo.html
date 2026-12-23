@@ -3,14 +3,16 @@
 *{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:#0c0d0e;font-family:Pretendard,"Noto Sans KR",sans-serif;position:relative;user-select:none}
 svg{position:absolute;inset:0}
 .w{position:absolute;left:196px;width:974px;background-color:#131415;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.42'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E");transition:transform 900ms cubic-bezier(.7,0,.2,1)}
-#t{top:0;height:462px;border-bottom:3px solid #050505}#t:after{content:'';position:absolute;left:0;right:0;top:462px;height:34px;background:linear-gradient(rgba(20,8,0,.5),rgba(20,8,0,0))}
-#b{top:554px;height:470px;border-top:5px solid #2e2a25}
+#t{top:0;height:432px;border-bottom:3px solid #050505}#t:after{content:'';position:absolute;left:0;right:0;top:432px;height:26px;background:linear-gradient(rgba(20,8,0,.5),rgba(20,8,0,0))}
+#b{top:576px;height:448px;border-top:5px solid #2e2a25}
 .open #t{transform:translateY(-520px)}.open #b{transform:translateY(480px)}
 button{position:absolute;top:0;width:196px;height:1024px;border:0;background:linear-gradient(#1b1d1e,#101112);color:#f2efe9;font:800 66px/1 Pretendard,"Noto Sans KR",sans-serif;letter-spacing:-.04em;cursor:pointer;transition:transform 900ms cubic-bezier(.7,0,.2,1),color .2s}
 button span{position:absolute;left:0;right:0;top:478px}
 body.mv button:hover,button:focus-visible{color:#ffb347;outline:0}
-#l{left:0;background:linear-gradient(90deg,#141617 30%,#2b2117 78%,#6b4823)}#r{right:0;background:linear-gradient(270deg,#141617 30%,#2b2117 78%,#6b4823)}
+#l{left:0;background:linear-gradient(90deg,#141617 30%,#33251a 76%,#c07f36)}#r{right:0;background:linear-gradient(270deg,#141617 30%,#33251a 76%,#c07f36)}
 .open #l{transform:translateX(-200px)}.open #r{transform:translateX(200px)}
+#q{position:absolute;left:0;right:0;top:208px;text-align:center;font-size:76px;font-weight:800;letter-spacing:-.045em;line-height:1.2;color:#f7f2e8}#g{position:absolute;left:0;right:0;top:64px;text-align:center;font-size:25px;font-weight:500;color:#e2dccf}
+#c{position:absolute;left:0;right:0;top:232px;text-align:center;font-size:24px;font-weight:600;color:#3a1408;opacity:0;transition:opacity .4s .7s;pointer-events:none}.open #c{opacity:1}
 #a{position:absolute;left:0;right:0;top:88px;text-align:center;font-size:120px;font-weight:800;letter-spacing:-.05em;color:#3a1408;opacity:0;transition:opacity .4s .7s;pointer-events:none}
 .open #a{opacity:1}
 </style><body>
@@ -34,11 +36,11 @@ body.mv button:hover,button:focus-visible{color:#ffb347;outline:0}
 <g stroke="#fff0c4" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M0 533H372M842 533H1366"/><path d="M780 545h250M830 556h150M868 567h80" opacity=".7"/></g>
 <g fill="#26343a"><path d="M1086 470q16-16 30-2 14-14 30 2-18-6-30 8-12-14-30-8zM1150 494q12-12 22-2 10-10 22 2-13-4-22 6-9-10-22-6z"/></g>
 </svg>
-<div class="w" id="t"></div><div class="w" id="b"></div>
-<button id="l"><span>섬</span></button><button id="r"><span>고래</span></button><div id="a"></div>
+<div class="w" id="t"><p id="q">물 위로 솟은 것,<br>무엇일까?</p></div><div class="w" id="b"><p id="g">섬과 고래 가운데 하나를 누르면 벽이 열린다</p></div>
+<button id="l"><span>섬</span></button><button id="r"><span>고래</span></button><div id="a"></div><div id="c">아무 데나 누르면 벽이 다시 닫힌다</div>
 <script>
 const B=document.body,A=document.getElementById('a');let o=0;addEventListener('pointermove',e=>{if(e.clientX>1)B.classList.add('mv')});
-const go=w=>e=>{e.stopPropagation();o=1;A.textContent=w?'고래였다':'섬이 아니었다';B.classList.add('open')};
+const go=w=>e=>{e.stopPropagation();o=1;A.textContent=w?'맞다, 고래다':'아니, 고래다';B.classList.add('open')};
 l.onclick=go(0);r.onclick=go(1);
 B.onclick=()=>{if(o){o=0;B.classList.remove('open')}};
 if(location.hash=='#open')r.click();
