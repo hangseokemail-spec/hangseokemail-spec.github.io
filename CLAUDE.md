@@ -16,6 +16,7 @@
 - **겹치지 않게**: 일을 시작하기 전에 `python3 core/tools/claim.py take <작업키> --by "<누가>"`. 화면·설정을 바꾸기 전에는 `python3 core/tools/decision_guard.py check`.
 - **아침 발행 창**(화~토 04:20~08:45)에는 허브 `chart/`·`desk/`·`core/bridge`와 금융 앱 저장소에 쓰지 않는다(급한 고침만).
 - **선생님께 일을 넘기지 않는다.** 설정·예약·지침은 알아서 고치고, 보고는 한 일과 결과만. 선생님만 할 수 있는 일(로그인 등)만 한 번 짧게. 문제를 말할 때는 구체적인 대안을 함께 낸다.
+- **사람이 읽을 글과 화면 문구는 스킬 「석스 글 거르기」로 거른 뒤 내보낸다**(12/23 석스님, 번역체 금지): `core/skills/seoks-writing/SKILL.md`. 적어도 `python3 core/skills/seoks-writing/check.py scan <파일>`의 막음 0.
 - **자료·그림을 새로 만들기 전에** `core/data/CATALOG.md`(자료 지도)와 `core/assets/README.md`(공용 자료실)를 먼저 본다.
 - **글은 처음부터 경제지 말투로**(12/23 석스님) — 쓰기 전에 `core/polish/STYLE.md`(기사체·총평은 사설체·금융 아닌 앱은 제 말투), 올리기 전에 `python3 core/polish/plain.py --diff`에 걸린 문장을 쓴 사람이 고친다.
 - **화면의 글**은 공용 `core/ui/textfit.js`로 짠다(양쪽 정렬 + 글자 사이 고르게, 12/10 석스님 "앞으로 모든글 적용"). 화면 맨 아래 스크립트 줄을 지우지 않는다. 쓰는 법 `core/ui/README.md`.

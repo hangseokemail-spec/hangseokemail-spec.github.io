@@ -121,7 +121,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
  <div class="grp" data-n="국면 점수" id="ga"><div id="split" role="img"></div>
  <p class="small" id="mean"></p></div>
  <div class="grp" data-n="바뀌는 가격" id="gb">
- <div class="charthd"><h2>내일 종가가 얼마면 바뀌나</h2><p class="sub small">오른쪽 눈금자의 동그라미를 위아래로 끌어 보세요. 매크로 자료는 지금 수치 그대로 둡니다.</p></div>
+ <div class="charthd"><h2 id="fh">종가가 얼마면 바뀌나</h2><p class="sub small"><b id="f1"></b>오른쪽 눈금자의 동그라미를 위아래로 끌어 보세요. 매크로 자료는 지금 수치 그대로 둡니다.</p></div>
  <svg id="chart" role="slider" tabindex="0" aria-label="내일 종가 가정. 위아래 화살표로 바꿉니다"></svg>
  <div id="sayrow"><div id="say" aria-live="polite"></div><button id="reset" hidden>지금 가격</button></div></div>
 </section>
@@ -203,6 +203,10 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
  const Q=W.filter(w=>w[0]>=y0&&w[0]<=y1),near=x=>Q.reduce((a,b)=>Math.abs(b[0]-x)<Math.abs(a[0]-x)?b:a);
  // 경계 가격은 엔진이 좁혀 둔 값을 쓴다
  const nameAt=x=>{let c=v.pending||k;for(const s of['위','아래']){for(const f of v.flips.filter(f=>f.side==s))if(s=='위'?x>=f.price:x<=f.price)c=f.id}return c};
+ // 이틀이 걸리는 선과 하루면 되는 선을 글로 나눠 적는다(days는 엔진이 정한다)
+ const lim=f=>`${f0(f.price)} ${f.side=='위'?'이상':'이하'}`,nr=[['위',1],['아래',-1]].flatMap(([d,g])=>[2,1].map(q=>v.flips.filter(f=>f.side==d&&f.days==q).sort((a,b)=>g*(a.price-b.price))[0])).filter(Boolean),two=nr.filter(f=>f.days==2),one=nr.filter(f=>f.days==1),join=a=>a.map(lim).join('이나 '),up=a=>a.at(-1).side=='위';
+ $('fh').textContent=two.length?`이틀 연속 ${join(two)}${up(two)?'으로':'로'} 마감해야 바뀝니다`:one.length?`하루라도 ${join(one)}${up(one)?'으로':'로'} 마감하면 바뀝니다`:'종가가 얼마면 바뀌나';
+ $('f1').textContent=two.length&&one.length?`${join(one)}${up(one)?'은':'는'} 하루만 마감해도 바뀝니다. `:'';
  let sim=p.close,Y,X0;
  const pr=$('chart');pr.setAttribute('aria-valuemin',Math.ceil(y0));pr.setAttribute('aria-valuemax',Math.floor(y1));
  function draw(){const s=$('chart'),w=s.clientWidth,ht=s.clientHeight;if(!w)return;const rw=Math.min(190,Math.max(122,w*.2)),L=0,T=10,B=ht-26,gw=w-rw-26;X0=gw;
@@ -214,7 +218,7 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
    if(hh>19)o+=`<text x="${rx+20}" y="${Math.min(yt+hh/2+5,yt+hh-5)}" font-size="${w<500?13:15}" font-weight="700" style="fill:${dark?'#fff':'#171513'}">${N[id].replace('변곡점 · ','')}</text>`}
   // 경계선과 가격
   const labs=marks.filter(m=>m>y0&&m<y1).map(m=>({m,y:Y(m)})).sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<17)labs[i].y=labs[i-1].y+17;
-  for(const l of labs)o+=`<line x1="0" x2="${rx}" y1="${Y(l.m)}" y2="${Y(l.m)}" stroke="var(--rule)" stroke-dasharray="3 4"/><text x="${w-8}" y="${l.y+4}" font-size="13" font-weight="600" text-anchor="end" style="fill:#171513;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round">${f0(l.m)}</text>`;
+  for(const l of labs)o+=`<line x1="0" x2="${rx}" y1="${Y(l.m)}" y2="${Y(l.m)}" stroke="var(--rule)" stroke-dasharray="3 4"/><text x="${w-8}" y="${l.y+4}" font-size="13" font-weight="600" text-anchor="end" style="fill:#171513;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round">${f0(l.m)}${rw>180&&v.flips.find(f=>f.price==l.m).days==2?' 이틀':''}</text>`;
   // 200일선, 종가
   let ml='',pen='M';R.forEach((c,i)=>{if(c[2]>y0&&c[2]<y1){ml+=pen+x(i).toFixed(1)+' '+Y(c[2]).toFixed(1);pen='L'}else pen='M'});
   o+=`<path d="${ml}" fill="none" stroke="var(--hold)" stroke-width="1.5"/>`;
@@ -229,7 +233,7 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
  const prob=x=>{let i=W.findIndex(q=>q[0]>=x);if(i<1)i=i<0?W.length-1:1;const[a,b]=[W[i-1],W[i]],t=Math.min(1,Math.max(0,(x-a[0])/(b[0]-a[0])));return a[2]+(b[2]-a[2])*t};
  function say(){pr.setAttribute('aria-valuenow',Math.round(sim));const same=Math.abs(sim-p.close)<1,id=nameAt(sim),f=v.flips.filter(f=>f.id==id&&(f.side=='위'?sim>=f.price:sim<=f.price)).at(-1),d=sim/p.close-1,q=Math.round(prob(sim)*100);
   const pb=['hold','bottom','deadcat'].includes(id)?` 저점을 0, 회복선을 100으로 놓으면 ${100-q}입니다.`:'';
-  $('say').innerHTML=`내일 종가가 <b>${f0(sim)}</b>${same?' 그대로라면':`(${d>0?'+':'−'}${Math.abs(d*100).toFixed(1)}%)이라면`} ${tag(id)}.${pb}${id!=k?((f?f.days==1:v.pending)?' 그날 바로 바뀝니다.':' 이틀 연속이어야 확정합니다.'):''}`}
+  $('say').innerHTML=`내일 종가가 <b>${f0(sim)}</b>${same?' 그대로라면':`(${d>0?'+':'−'}${Math.abs(d*100).toFixed(1)}%)이라면`} ${tag(id)}.${pb}${id!=k?((f?f.days==1:v.pending)?' 그날 바로 바뀝니다.':` 다음 날도 ${f?lim(f)+(f.side=='위'?'이라야':'라야'):'이 자리라야'} 바뀝니다.`):''}`}
  const set=a=>{sim=Math.min(Math.floor(y1),Math.max(Math.ceil(y0),a));$('reset').hidden=Math.abs(sim-p.close)<1;draw();say()};
  pr.addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowDown:-1}[e.key];if(d){e.preventDefault();set(sim+d*p.close*.0025)}});$('reset').onclick=()=>set(p.close);
  let drag=0;const mv=e=>{const r=$('chart').getBoundingClientRect(),B=$('chart').clientHeight-26;set(y0+(B-(e.clientY-r.top))/(B-10)*(y1-y0))};
