@@ -43,7 +43,10 @@
     "0 11 * * 6",
     "0 8 * * 0"
    ],
-   "after": ["pb-board", "chart-daily"],
+   "after": [
+    "pb-board",
+    "chart-daily"
+   ],
    "after_why": "12/23: 09:50 회차가 정시 칸이라 밀려 묵은 표시가 낮까지 남음 — 석스 콜이나 차트가 새 종가로 바뀌면 바로 다시 모음(20초)",
    "late_ok_min": 180,
    "cmd": [
@@ -1416,7 +1419,7 @@
   {
    "name": "evo-daily",
    "lane": "quick",
-   "priority": 6,
+   "priority": 8,
    "nice": 10,
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
@@ -1450,7 +1453,9 @@
      "us_equity"
     ],
     "note": "10:00 회차는 06:40 시세가 굳은 뒤"
-   }
+   },
+   "starve_min": 240,
+   "priority_why": "12/23 금융 신선도(실행기 순서 한곳 관리): 10:00 칸이 우선 6이라 우선 7~9 작업(레이더·yf-est·석스 콜 등)에 계속 져서 12:34까지 못 돎(12:22엔 큰 자리가 비었는데도 다른 작업이 먼저). 굶음 240·우선 8 — 묵은 종가 작업(타점 10, 석스 콜·차트·저울·국면 9) 다음, 레이더(8)와 같은 줄"
   },
   {
    "name": "polish-daily",
