@@ -149,10 +149,18 @@ def guru(hub, x):
     b = next((s for s in d or [] if s.get('sec') == 'brief'), None)
     if not b:
         return None
-    word = {'inflow': '늘린 곳이 더 많음', 'outflow': '줄인 곳이 더 많음', 'split': '늘린 곳과 줄인 곳이 갈림'}
     q = f"{b['p'][:4]}년 {(int(b['p'][5:7]) + 2) // 3}분기"
-    return b['filed'], [(c['k'].replace('.', '-'), None, f"{b['p']} {k}", f"구루 30곳 {q}: 늘림 {c.get('nb')}곳, 줄임 {c.get('ns')}곳", lines(
-        '늘린 곳: ' + ', '.join(b_[0] for b_ in c.get('buy') or []) if c.get('buy') else '', '줄인 곳: ' + ', '.join(b_[0] for b_ in c.get('sell') or []) if c.get('sell') else '')) for k in word for c in b['cards'].get(k) or [] if c.get('k')]
+    out, seen = [], set()
+    for kind in ('inflow', 'outflow', 'split'):                                 # 비중 변화 상위 · 산 곳과 판 곳이 갈린 종목. 한 종목이 두 묶음에 들면 한 번만
+        for c in b['cards'].get(kind) or []:
+            if not c.get('k') or c['k'] in seen:
+                continue
+            seen.add(c['k'])
+            out.append((c['k'].replace('.', '-'), None, f"{b['p']} {kind}", f"구루 30곳 {q}: 산 곳 {c.get('nb')}, 판 곳 {c.get('ns')}", lines(
+                '산 곳: ' + ', '.join(r[0] for r in c['buy']) if c.get('buy') else '',
+                '판 곳: ' + ', '.join(r[0] for r in c['sell']) if c.get('sell') else '',
+                f"포트폴리오 비중 변화 합계 {c['score']:+.1f}%p(주가 변화 포함)" if c.get('score') is not None else '')))
+    return b['filed'], out
 
 
 def top100(hub, x):
