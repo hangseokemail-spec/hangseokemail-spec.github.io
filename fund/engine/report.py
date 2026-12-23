@@ -26,7 +26,8 @@ def label(o):
 def line(o):
     if o['status'] == 'partial': return f"{o['reason'].rstrip('.')}. 그래서 사라거나 팔라는 판정을 하지 않습니다." if 'reason' in o else ''
     e = f"지금 주가 {px(o['price'])}에 사면 매년 약 {pc(o['er'])}의 수익을 기대할 수 있다고 추정합니다."
-    if o['edge'] and o['why'] != 'quality': e += ' 기준선에 바짝 붙어 있어 작은 변화에도 판정이 바뀔 수 있습니다.'
+    if o['edge'] and o['entry'] == 'buy': e += f" 기준인 연 9%를 겨우 넘어, 종가가 {o['buy_px']:,.2f}달러를 넘으면 답이 '기다리세요'로 바뀝니다."
+    elif o['edge'] and o['why'] != 'quality': e += ' 기준선에 바짝 붙어 있어 작은 변화에도 판정이 바뀔 수 있습니다.'
     if o['entry'] == 'buy': return e + (' 기준인 연 9%를 넘고, ' if not o['edge'] else ' ') + ('두 AI가 어닝콜을 따로 읽고 모두 탄탄하다고 봤습니다.' if o.get('moat') else '확인 항목에서 크게 걸리는 것이 없습니다.')
     if o['why'] == 'moat':
         r = o['read']; return e + ' 가격은 맞지만 ' + (dict(none='아직 두 AI가 어닝콜을 읽지 않아, 해자를 확인할 때까지 사라고 하지 않습니다.', old='새 분기 어닝콜을 다시 읽을 때까지 사라고 하지 않습니다.').get(r['a']) or ('클로드와 아스트라의 답이 갈렸습니다. ' if r['a'] == 'split' else '두 AI 모두 더 확인해야 한다고 봅니다. ') + r['line'])
@@ -58,6 +59,7 @@ def reasons(o):
         cheap = p < .5; a(E if (cheap == good) else C, t, w['now'], '배', '공시 실적과 종가로 계산', o['price_d'])
     if 'er' in o:
         if good:
+            if o.get('moat'): a(C, '가장 센 반대: ' + (o['read'].get('brief') or o['read']['against']), None, '', f"{o['read']['call']} 어닝콜과 그 뒤의 소식", o['read']['call']); C.insert(0, C.pop())   # 맨 앞에
             for c in [c for c in (o.get('said') or {}).get('changed', []) if c['kind'] == 'risk'][:2]: a(C, f"계산에 넣지 않은 위험: {c['text']}", None, '', f"{c['after']} 공시" if c.get('after') else f"{o['said']['date']} 어닝콜", c.get('after') or o['said']['date'])
             for x in o['bad']: a(C, WHY[x] + '.', None, '')
             if pc(o['er_lo']) != pc(o['er']): a(C, f"성장률과 이익률이 낮게 나오면 기대수익률은 연 {pc(o['er_lo'])}로 내려갑니다.", o['er_lo'] * 100, '%', est)
@@ -116,7 +118,7 @@ def signal(o, url=None, L=None):
     else:
         p = r['beat'] if o['entry'] == 'buy' else 1 - r['beat']
         out |= dict(verdict=dict(entry=o['entry'], holder=o['holder'], label=label(o), line=line(o)), confidence=dict(p=round(p, 3), kind='estimate', n=r['n'], base_rate=.5,
-                    basis=f"맞을 확률은 같은 기간의 3년 수익이 이 앱이 보는 회사들의 중간값보다 {'나을' if o['entry'] == 'buy' else '못할'} 확률입니다. {REC['since']}~{REC['until']} 공시일 기준으로, 규칙을 만들 때 보지 않은 회사 {REC['cos']}곳의 {r['n']:,}건에서 계산한 수치입니다. 살아남은 회사만 포함돼 있어 추정치로 적습니다. 종목을 고르는 능력은 이 시험을 통과하지 못했습니다."))
+                    basis=f"맞을 확률은 같은 기간의 3년 수익이 이 앱이 보는 회사들의 중간값보다 {'나을' if o['entry'] == 'buy' else '못할'} 확률입니다. {REC['since']}~{REC['until']} 공시일 기준으로, 규칙을 만들 때 보지 않은 회사 {REC['cos']}곳의 {r['n']:,}건에서 계산한 수치입니다. 살아남은 회사만 포함돼 있어 추정치로 적습니다. 종목을 고르는 능력은 이 시험을 통과하지 못했습니다." + (' 두 AI가 모두 탄탄하다고 본 회사만 고르는 지금 규칙의 성적은 아직 없습니다.' if o.get('moat') else '')))
         if o['entry'] != 'buy' and o['why'] == 'price': T.append(dict(id='f-buy', effect='recheck' if o.get('moat') is False else 'entry_buy', metric=f'price:{t}', op='<=', value=round(o['buy_px'], 2), basis='close', days=1, expires=nc['date'], text=f"{px(o['buy_px'])} 아래로 내려오면 연 9%를 기대할 수 있는 가격입니다." + (' 두 AI가 어닝콜을 읽고 모두 탄탄하다고 봐야 사라고 합니다.' if o.get('moat') is False else '')))
         if o['entry'] != 'avoid': T.append(dict(id='f-avoid', effect='entry_avoid', metric=f'price:{t}', op='>', value=round(o['avoid_px'], 2), basis='close', days=1, expires=nc['date'], text=f"{px(o['avoid_px'])} 위로 올라가면 연 6.5% 수익도 기대하기 어려운 가격입니다."))
         if o['holder'] == 'hold': T.append(dict(id='f-trim', effect='holder_trim', metric=f'price:{t}', op='>', value=round(o['rf_px'], 2), basis='close', days=1, expires=nc['date'], text=f"{px(o['rf_px'])} 위면 기대수익률이 국채 이자 수준이라 일부 줄일 가격입니다."))
