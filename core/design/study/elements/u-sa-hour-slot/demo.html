@@ -1,44 +1,31 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>그 시각의 자리에만 빛이 든다</title>
 <style>
-*{margin:0}body{width:1366px;height:1024px;overflow:hidden;position:relative;background:#4a1d12;font-family:Pretendard,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
-svg{position:absolute;inset:0;touch-action:none;cursor:pointer}text{font-family:inherit}
+*{margin:0}body{width:1366px;height:1024px;overflow:hidden;position:relative;background:#c4603c;font-family:Pretendard,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+svg{position:absolute;inset:0;touch-action:none;cursor:pointer}text{font-family:inherit;letter-spacing:-.03em}
 </style>
-<svg id="s" width="1366" height="1024" viewBox="0 0 1366 1024">
-<defs>
-<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d2a19"/><stop offset="1" stop-color="#8d3a22"/></linearGradient>
-<linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b6c62"/><stop offset="1" stop-color="#5d5049"/></linearGradient>
-<linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fff1cf"/></linearGradient>
-<linearGradient id="ce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f625a"/><stop offset="1" stop-color="#b3a498"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffb27a" stop-opacity=".62"/><stop offset="1" stop-color="#ffb27a" stop-opacity="0"/></radialGradient>
-<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
-<pattern id="br" width="46" height="24" patternUnits="userSpaceOnUse"><path d="M0 .5H46M0 12.5H46M12 0V12M35 12V24" stroke="#3f150b" stroke-width="1.1" opacity=".5"/></pattern>
-</defs>
-<rect width="1366" height="1024" fill="url(#wall)"/><rect y="150" width="1366" height="480" fill="url(#br)"/>
-<path d="M0 0H1366V205Q683 110 0 205Z" fill="url(#ce)"/><path d="M0 205Q683 110 1366 205" fill="none" stroke="#3a140b" stroke-width="3"/>
-<path d="M0 600Q683 700 1366 600V1024H0Z" fill="url(#fl)"/>
-<g id="ray"></g><g id="g"></g><g id="p"></g></svg>
+<svg id="s" width="1366" height="1024" viewBox="0 0 1366 1024"><defs><pattern id="br" width="46" height="24" patternUnits="userSpaceOnUse"><path d="M0 .5H46M0 12.5H46M12 0V12M35 12V24" stroke="#8f3b20" stroke-width="1.1" opacity=".45"/></pattern></defs><g id="g"></g></svg>
 <script>
-const J=[['문 열기','환기하고 어제 반납함 비우기'],['택배 받기','새 책 두 상자, 뒷문'],['새 책 진열','창가 낮은 단부터'],['손님맞이','계산대 한 사람'],['점심','교대로 30분씩'],['반품 정리','노란 쪽지 붙은 책만'],['차 끓이기','주전자 두 개'],['주문 넣기','어제 다 팔린 책부터'],['낭독회','2층 창가, 의자 열두 개'],['편지 쓰기','단골에게 보낼 두 통'],['저녁 모임','여덟 명, 큰 탁자'],['계산 맞추기','현금과 카드 따로'],['문 닫기','창문 다섯 개 확인']];
-const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),n=13,H=i=>9+i,nm=h=>(h<12?'오전 ':'오후 ')+(h>12?h-12:h)+'시';
-const S=[];for(let i=0;i<n;i++){const a=(i-6)*11.6*Math.PI/180,c=Math.cos(a),u=Math.sin(a)/Math.sin(69.6*Math.PI/180);const x=683+u*612;S.push({x,c,wt:4+7*c,wb:13+31*c,top:205-95*2*.25*(1-u*u)*1,bot:566+48*(1-u*u),lean:-u*13})}
-let cur=8;
-function draw(){let q='',o=S[cur];
- S.forEach((s,i)=>{const on=i==cur,past=i<cur,sl=46*s.c+14,f=on?'url(#lit)':past?'#76675d':'#a39388',f2=on?'#fffaf0':past?'#66574e':'#8f7f75',f3=on?'#f4dcae':past?'#4b3f38':'#6d5f56';
-  const y0=s.top,yb=s.bot;
-  q+=`<g data-i="${i}">`;
-  // 천장 틈
-  q+=`<path d="M${s.x-s.wt} ${y0+2}L${s.x-s.wt+s.lean*2} ${y0-44-14*s.c}H${s.x+s.wt+s.lean*2}L${s.x+s.wt} ${y0+2}Z" fill="${on?'#fff':'#8a7c71'}"/>`;
-  q+=`<path d="M${s.x-s.wt} ${y0}H${s.x+s.wt}L${s.x+s.wb} ${yb}H${s.x-s.wb}Z" fill="${f}"/>`;
-  q+=`<path d="M${s.x-s.wb} ${yb}H${s.x+s.wb}L${s.x+s.wb*1.12-s.lean*1.4} ${yb+sl}H${s.x-s.wb*1.12-s.lean*1.4}Z" fill="${f2}"/>`;
-  q+=`<path d="M${s.x-s.wb*1.12-s.lean*1.4} ${yb+sl}H${s.x+s.wb*1.12-s.lean*1.4}V${yb+sl+26}H${s.x-s.wb*1.12-s.lean*1.4}Z" fill="${f3}"/>`;
-  q+=`<text x="${s.x-s.lean*.8}" y="${yb+sl*.5+9}" text-anchor="middle" font-size="${Math.round(17+9*s.c)}" font-weight="800" fill="${on?'#3a140b':past?'#e6dbd1':'#1f1410'}">${H(i)}</text>`;
-  const w=[...J[i][0]],gap=c=>c==' '?9:21;let yy=yb-22-w.slice(1).reduce((a,c)=>a+gap(c),0);w.forEach((ch,k)=>{if(k)yy+=gap(ch);if(ch!=' ')q+=`<text x="${s.x}" y="${yy}" text-anchor="middle" font-size="18" font-weight="600" fill="${on?'#3a140b':past?'#fff6ec':'#1f1410'}">${ch}</text>`});
-  q+='</g>'});
- $('g').innerHTML=q;
+const J=[['문','열기','환기하고 어제 반납함 비우기'],['택배','받기','새 책 두 상자, 뒷문'],['새 책','진열','창가 낮은 단부터'],['손님','맞이','계산대 한 사람'],['점심','','교대로 30분씩'],['반품','정리','노란 쪽지 붙은 책만'],['차','끓이기','주전자 두 개'],['주문','넣기','어제 다 팔린 책부터'],['낭독회','','2층 창가, 의자 열두 개'],['편지','쓰기','단골에게 보낼 두 통'],['저녁','모임','여덟 명, 큰 탁자'],['계산','맞추기','현금과 카드 따로'],['문','닫기','창문 다섯 개 확인']];
+const $=i=>document.getElementById(i),n=13,H=i=>9+i,nm=h=>(h<12?'오전 ':'오후 ')+(h>12?h-12:h)+'시';
+const TX=i=>71+i*102,TOP=118,BOT=560;let cur=8; // 돌판 열셋: 위 26, 아래 88
+function draw(){const X=TX(cur);
+ // 천장, 벽, 바닥
+ let q=`<rect width="1366" height="${TOP}" fill="#8a3a22"/><rect y="${TOP}" width="1366" height="500" fill="#c4603c"/><rect y="${TOP}" width="1366" height="500" fill="url(#br)"/><rect y="618" width="1366" height="406" fill="#7a3421"/>`;
+ // 벽에 눕는 그늘: 빛이 드는 자리에서 멀어지는 쪽으로
+ for(let i=0;i<n;i++)if(i!=cur){const x=TX(i),k=i<cur?-1:1;q+=`<path d="M${x-13} ${TOP}H${x+13}L${x+44+k*24} 618H${x-44+k*24}Z" fill="#84351d" opacity=".55"/>`}
  // 바닥에 떨어진 빛: 답이 적히는 자리
- const y=o.bot+46*o.c+40,xb=o.x-o.lean*1.4,cx=683+(o.x-683)*.5,tx=xb+(cx-xb)*(890-y)/(1024-y),a=[[xb-o.wb*1.1,y],[xb+o.wb*1.1,y],[cx+560,1024],[cx-560,1024]];
- $('ray').innerHTML=`<ellipse cx="${o.x}" cy="420" rx="330" ry="420" fill="url(#glow)"/>`;
- const d='M'+a.map(p=>p.join(' ')).join('L')+'Z';
- $('p').innerHTML=`<path d="${d}" fill="#ffe9bd" opacity=".5" filter="url(#soft)"/><path d="${d}" fill="#fff3d6"/><text x="${tx}" y="894" text-anchor="middle" font-size="96" font-weight="800" letter-spacing="-5" fill="#3a140b">${J[cur][0]}</text><text x="${tx}" y="946" text-anchor="middle" font-size="27" font-weight="600" fill="#5c2b1a">${nm(H(cur))}, ${J[cur][1]}</text><text x="1342" y="32" text-anchor="end" font-size="15" fill="#fff6ee">지어낸 예</text>`}
-const pick=e=>{const r=$('s').getBoundingClientRect(),x=e.clientX-r.left;let b=0;S.forEach((s,i)=>{if(Math.abs(s.x-x)<Math.abs(S[b].x-x))b=i});if(b!=cur){cur=b;draw()}};
+ const b=Math.max(500,Math.min(866,X)),c=X+(b-X)*.48;
+ q+=`<path d="M${X-44} 640H${X+44}L${b+580} 1024H${b-580}Z" fill="#fff4da"/>`;
+ for(let i=0;i<n;i++){const x=TX(i),on=i==cur,past=i<cur,f=on?'#fffdf6':past?'#9b4a31':'#f0c9ae',t=on?'#3a140b':past?'#fff3ea':'#3a140b',e=on?'#ffe2a0':past?'#7d3620':'#cf9a7b';
+  q+=`<path d="M${x-13} 0H${x+13}V${TOP}H${x-13}Z" fill="${on?'#fffdf6':'#6c2a17'}"/><path d="M${x-13} ${TOP}H${x+13}L${x+44} ${BOT}V640H${x-44}V${BOT}Z" fill="${f}"/><path d="M${x-44} 640h88v14h-88z" fill="${e}"/>`;
+  const l=J[i].slice(0,2).filter(Boolean),y0=l.length>1?516:542;l.forEach((w,k)=>q+=`<text x="${x}" y="${y0+k*26}" text-anchor="middle" font-size="22" font-weight="${on?800:600}" fill="${t}">${w}</text>`);
+  q+=`<text x="${x}" y="606" text-anchor="middle" font-size="38" font-weight="800" fill="${t}">${H(i)}</text>`}
+ // 끝난 일과 남은 일의 수
+ if(cur>1)q+=`<text x="${27}" y="694" font-size="22" font-weight="700" fill="#fff3ea">끝난 일 ${cur}</text>`;if(cur<11)q+=`<text x="1339" y="694" text-anchor="end" font-size="22" font-weight="700" fill="#fff3ea">남은 일 ${12-cur}</text>`;
+ const w=J[cur].slice(0,2).filter(Boolean).join(' ').replace('손님 맞이','손님맞이');
+ q+=`<text x="${c}" y="770" text-anchor="middle" font-size="34" font-weight="700" fill="#a53a14">지금 ${nm(H(cur))}</text><text x="${c}" y="876" text-anchor="middle" font-size="102" font-weight="800" style="letter-spacing:-.05em" fill="#3a140b">${w}</text><text x="${c}" y="934" text-anchor="middle" font-size="29" font-weight="600" fill="#5c2b1a">${J[cur][2]}</text>`;
+ const L=c>683?[27,'start']:[1339,'end'];q+=`<text x="${L[0]}" y="966" text-anchor="${L[1]}" font-size="30" font-weight="800" fill="#fff3ea">책방의 하루</text><text x="${L[0]}" y="996" text-anchor="${L[1]}" font-size="17" fill="#fff3ea">지어낸 예</text>`;
+ $('g').innerHTML=q}
+const pick=e=>{const x=e.clientX-$('s').getBoundingClientRect().left,b=Math.max(0,Math.min(12,Math.round((x-71)/102)));if(b!=cur){cur=b;draw()}};
 $('s').onpointerdown=e=>{$('s').setPointerCapture(e.pointerId);pick(e);$('s').onpointermove=pick};$('s').onpointerup=()=>$('s').onpointermove=null;draw();
 </script></html>
