@@ -21,8 +21,10 @@ const bed=grain(1366,BOT-TOP,'#e2b981','#8a4f1d',420),rail=grain(1366,30,'#9a5a2
 // 패의 나뭇결은 저마다 다르다
 const tex=[...Array(12)].map(()=>{const q=document.createElement('canvas');q.width=q.height=R*2;const g=q.getContext('2d');g.beginPath();g.arc(R,R,R,0,7);g.clip();g.drawImage(grain(R*2,R*2,'#f3dcb4','#a9753c',46),0,0);return q});
 const TH=13;
+// 그림자는 한 번만 그려 두고 찍는다: 놓인 것, 든 것
+const SH=[0,.7].map(l=>{const q=document.createElement('canvas');q.width=q.height=200;const g=q.getContext('2d');g.fillStyle='rgba(44,18,2,.42)';g.filter=`blur(${7+l*8}px)`;g.beginPath();g.arc(91+l*12,87+TH+l*16,R,0,7);g.fill();g.filter='blur(2px)';g.fillStyle=`rgba(36,12,0,${.6-l*.5})`;g.beginPath();g.arc(82,82+TH,R,0,7);g.fill();return q});
 function disc(p,on,lift=0){const Z=TH,side=new Path2D();side.arc(p.x,p.y,R,Math.PI,0,true);side.lineTo(p.x+R,p.y);side.lineTo(p.x+R,p.y+Z);side.arc(p.x,p.y+Z,R,0,Math.PI);side.closePath();
-x.save();x.fillStyle='rgba(44,18,2,.42)';x.filter=`blur(${7+lift*8}px)`;x.beginPath();x.ellipse(p.x+11+lift*12,p.y+Z+7+lift*16,R,R*.96,0,0,7);x.fill();x.filter='blur(2px)';x.fillStyle=`rgba(36,12,0,${.6-lift*.5})`;x.beginPath();x.arc(p.x+2,p.y+Z+2,R,0,7);x.fill();x.restore();
+x.drawImage(lift?SH[1]:SH[0],p.x-80,p.y-80);
 // 옆면: 왼쪽이 밝고 오른쪽이 어둡다
 {const q=x.createLinearGradient(p.x-R,0,p.x+R,0),A=on>.5?['#c9550f','#e8731f','#a33d08','#6e2503']:['#c99a5e','#e6c38a','#a9743c','#6d431c'];[0,.28,.7,1].forEach((v,i)=>q.addColorStop(v,A[i]));x.fillStyle=q;x.fill(side);x.save();x.clip(side);x.strokeStyle='rgba(60,24,4,.5)';x.lineWidth=3.5;x.beginPath();x.arc(p.x,p.y+Z,R,.1,Math.PI-.1);x.stroke();x.restore()}
 x.save();x.translate(p.x,p.y);x.rotate(p.a);x.drawImage(tex[p.t],-R,-R);x.restore();if(on){x.save();x.globalCompositeOperation='multiply';x.globalAlpha=on;x.fillStyle='#ff8426';x.beginPath();x.arc(p.x,p.y,R,0,7);x.fill();x.restore();x.save();x.globalAlpha=on*.5;x.fillStyle='#f4690e';x.beginPath();x.arc(p.x,p.y,R,0,7);x.fill();x.restore()}
