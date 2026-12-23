@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>갈 때와 올 때</title>
+<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#cfd4d2;touch-action:none;cursor:ew-resize;position:relative;font-family:Pretendard,"Noto Sans KR",sans-serif}canvas{position:absolute;inset:0;width:1366px;height:1024px}</style>
+<canvas id="c" width="2732" height="2048"></canvas>
+<script>
+const W=1500,H=980,N=8,F=font=>font+' Pretendard,"Noto Sans KR",sans-serif';
+function face(f){const c=document.createElement('canvas');c.width=W;c.height=H;f(c.getContext('2d'));return c}
+let A,B;
+// 글자를 주름에 맞춘다: 한 주름에 한 마디. 접힌 금이 글자를 자르지 않는다
+const row=(g,a,i0,y,font,col)=>{g.fillStyle=col;g.textAlign='center';g.font=F(font);a.forEach((t,k)=>g.fillText(t,(i0+k+.5)*W/N,y))};
+function make(){
+A=face(g=>{ // 갈 때: 아침
+ g.fillStyle='#ffc928';g.fillRect(0,0,W,H);g.fillStyle='#ff7a2f';g.beginPath();g.arc(1190,H,430,Math.PI,0);g.fill();g.fillStyle='#ffe58a';g.beginPath();g.arc(1190,H,300,Math.PI,0);g.fill();
+ const k='#1c1a14';row(g,['갈 때'],0,170,'800 74px',k);row(g,['0','8',':','1','2'],0,500,'800 290px',k);row(g,['강릉','까지','두','시간'],0,690,'800 92px',k);row(g,['4번','타는 곳','5호차','7A'],0,810,'600 52px',k);row(g,['지어낸 예'],0,905,'500 32px',k)});
+B=face(g=>{ // 올 때: 밤
+ g.fillStyle='#12305c';g.fillRect(0,0,W,H);g.fillStyle='#0a1f40';g.beginPath();g.moveTo(0,H);g.lineTo(0,760);g.lineTo(260,600);g.lineTo(520,800);g.lineTo(820,640);g.lineTo(1100,830);g.lineTo(1500,690);g.lineTo(1500,H);g.fill();g.fillStyle='#fff3c9';g.beginPath();g.arc(281,190,74,0,7);g.fill();
+ const k='#fff';row(g,['올 때'],7,170,'800 74px',k);row(g,['1','9',':','4','0'],3,500,'800 290px',k);row(g,['서울','까지','두','시간'],4,690,'800 92px',k);row(g,['1번','타는 곳','3호차','2D'],4,810,'600 52px',k)})}
+const g=c.getContext('2d');let v=-.86,to=v;
+// 주름벽: 여덟 주름. v=-1이면 왼쪽을 보는 면만, +1이면 오른쪽을 보는 면만 보인다. 두 면의 폭을 더하면 늘 한 주름
+const X0=48,WW=1270,YT=66,YB=930,FD=34;
+function side(img,xa,ya0,xb,yb0,i,sh){const w=xb-xa;if(w<.3)return;const sw=W/N;g.save();g.beginPath();g.moveTo(xa,YT+ya0);g.lineTo(xb+.4,YT+yb0);g.lineTo(xb+.4,YB-yb0);g.lineTo(xa,YB-ya0);g.closePath();g.clip();
+ g.transform(w/sw,(yb0-ya0)/sw,0,(YB-YT)/H,xa,YT+ya0);g.drawImage(img,i*sw,0,sw,H,0,0,sw,H);const m=g.createLinearGradient(0,0,sw,0);sh.forEach((k,j)=>m.addColorStop(j,`rgba(8,14,26,${k})`));g.fillStyle=m;g.fillRect(0,-60,sw,H+120);g.restore()}
+function draw(){g.setTransform(2,0,0,2,0,0);g.fillStyle='#cfd4d2';g.fillRect(0,0,1366,1024);
+ const w=WW/N,u=Math.max(-1,Math.min(1,v)),l=w*(1-u)/2;
+ // 바닥에 눕는 그림자
+ const f=g.createLinearGradient(0,930,0,1010);f.addColorStop(0,'rgba(20,30,40,.34)');f.addColorStop(1,'rgba(20,30,40,0)');g.fillStyle=f;g.fillRect(X0,YB-FD,WW,110);
+ for(let i=0;i<N;i++){const x=X0+i*w;side(A,x,FD,x+l,0,i,[.17,0]);side(B,x+l,0,x+w,FD,i,[0,.22])}}
+let mv=0;const step=()=>{v+=(to-v)*.16;draw();if(Math.abs(to-v)>.002)requestAnimationFrame(step);else mv=0};
+addEventListener('pointermove',e=>{if(e.clientX<2&&e.clientY<2)return;to=Math.max(-1,Math.min(1,(e.clientX/1366-.5)*2.5));if(!mv){mv=1;step()}});
+make();draw();document.fonts.ready.then(()=>{make();draw()});
+</script></html>
