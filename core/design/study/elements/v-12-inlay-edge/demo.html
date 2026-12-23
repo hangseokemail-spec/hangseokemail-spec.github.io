@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>가장자리 홈에 박은 하루</title><style>
+*{box-sizing:border-box;margin:0}body{width:1366px;height:1024px;overflow:hidden;font-family:Pretendard,sans-serif;background:#2c0f0d;color:#f3e4d2;position:relative;word-break:keep-all}
+#wall{position:absolute;left:0;top:0;width:1366px;height:800px}#floor{position:absolute;left:0;right:0;top:874px;bottom:0;background:linear-gradient(#3d3935,#56514a 60%,#5f5a52)}
+#wall+i{position:absolute;inset:0 0 224px;background:radial-gradient(900px 620px at 36% 30%,rgba(255,170,120,.13),transparent 70%),linear-gradient(transparent 60%,rgba(10,2,2,.55))}
+header{position:absolute;left:64px;top:58px;width:600px}h1{font-size:76px;font-weight:800;letter-spacing:-.045em;line-height:1}header p{font-size:21px;line-height:1.6;margin-top:22px;color:#ecd6c0}
+#sec{position:absolute;left:748px;top:48px}
+#sec text{font:500 18px Pretendard;fill:#f0dcc6}#sec .n{font-weight:700;fill:#fff}
+#cab{position:absolute;left:44px;top:404px;width:1278px;height:476px}
+.band{position:absolute;left:0;width:1278px;height:78px;overflow:hidden;box-shadow:0 10px 16px -4px rgba(20,6,0,.6);z-index:3}
+.band canvas,.f canvas,.bd canvas{position:absolute;inset:0;width:100%;height:100%}
+.ch{position:absolute;left:14px;right:14px;top:14px;height:50px;background:#130b06;display:flex;gap:3px;padding:2px 3px;box-shadow:inset 0 2px 3px #000}
+.t{position:relative;border:0;font:600 18px Pretendard;height:46px;border-radius:2px;cursor:pointer;text-align:left;padding:0 0 0 12px;white-space:nowrap;letter-spacing:-.02em;overflow:hidden;transition:transform .28s cubic-bezier(.2,1.3,.4,1),filter .25s;min-width:0;
+box-shadow:inset 0 1.5px 0 rgba(255,255,255,.34),inset 1px 0 0 rgba(255,255,255,.12),inset 0 -2px 2px rgba(0,0,0,.35),inset -1px 0 1px rgba(0,0,0,.3)}
+.t:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 90% at 30% 0,rgba(255,255,255,.2),transparent 70%);pointer-events:none}
+.t:focus-visible{outline:3px solid #ffd98a;outline-offset:-3px}
+.k0{background:linear-gradient(94deg,#2b2b30,#34343a 40%,#242427);color:#f2f0ec}.k1{background:linear-gradient(94deg,#6b2c24,#7a372c 50%,#5a251e);color:#fff0e6}.k2{background:linear-gradient(94deg,#3f5a30,#4a6a39 50%,#385029);color:#f3f7e6}.k3{background:linear-gradient(94deg,#9cc6d2,#b2d8e0 45%,#8bb8c6);color:#10262d}.k4{background:linear-gradient(94deg,#6d4a24,#7b572c 40%,#573a1b);color:#fff2dc}
+.dim .t:not(.on){filter:brightness(.8) saturate(.35)}.dim .t.on{transform:translateY(-1px)}
+.bd{position:absolute;left:16px;top:76px;width:1246px;height:324px;background:#140a05;display:flex;gap:4px;padding:6px 6px 0;z-index:4}
+.d{position:relative;flex:1;height:314px}
+.in{position:absolute;inset:0;background:linear-gradient(#0f0703,#2a1a0e 70%);opacity:0;transition:opacity .2s;padding:16px 14px;overflow:hidden}
+.slip{background:#f4ecdd;color:#2b1a10;padding:13px 15px 14px;font-size:18px;line-height:1.5;box-shadow:0 5px 12px rgba(0,0,0,.6)}.slip b{display:block;font-size:21px;letter-spacing:-.02em;margin-bottom:3px}.slip+.slip{margin-top:7px}.slip span{font-variant-numeric:tabular-nums;color:#6a4327;font-weight:600}
+.f{position:absolute;inset:0;border:0;cursor:pointer;width:100%;color:#fff;font:700 22px Pretendard;transition:transform .5s cubic-bezier(.2,.9,.25,1),box-shadow .5s;box-shadow:inset 0 0 0 1px rgba(255,220,170,.22);overflow:hidden;transform-origin:50% 0}
+.f:focus-visible{outline:3px solid #ffd98a}
+.f .lb{position:absolute;left:14px;right:14px;top:14px;height:78px;background:#f6eedf;box-shadow:0 2px 4px rgba(50,20,4,.5);text-align:left}
+.f u{position:absolute;left:14px;top:17px;width:34px;height:44px;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.f em{position:absolute;left:62px;top:10px;font-size:24px;font-style:normal;letter-spacing:-.03em;color:#2a1303}.f small{position:absolute;left:62px;top:43px;font:600 18px Pretendard;color:#5c3719}
+.f svg{position:absolute;left:50%;top:158px;margin-left:-44px;filter:drop-shadow(9px 12px 7px rgba(40,16,2,.65))}
+.d.open{z-index:5}.d.open .in{opacity:1}.d.open .f{transform:translateY(206px) scale(1.055,.72);box-shadow:0 26px 34px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,220,170,.3)}
+.d.open .f .lb{transform:scale(1,1.39);transform-origin:0 0}
+#hours{position:absolute;left:58px;top:374px;width:1250px;height:26px;font-size:18px;font-weight:600;color:#f0d9c2;font-variant-numeric:tabular-nums}#hours i{position:absolute;font-style:normal;transform:translateX(-50%)}#hours i:first-child{transform:none}#hours i:last-child{transform:translateX(-100%)}
+.ft{position:absolute;top:872px;width:92px;height:34px;background:linear-gradient(#5a3a1e,#38210f)}
+#sh{position:absolute;left:20px;right:20px;top:884px;height:46px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.72),transparent)}
+footer{position:absolute;left:64px;right:64px;top:966px;font-size:17px;color:#fff6ea;display:flex;justify-content:space-between;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+</style></head><body><canvas id="wall" width="683" height="400"></canvas><i></i><div id="floor"></div>
+<header><h1>통영 하루</h1><p>아침 7시에 서울에서 떠나 저녁 7시 10분에 끝나는 일정이다.<br>타일의 길이가 머무는 시간이고, 빛깔이 하는 일이다.<br>타일이나 서랍을 누르면 그 빛깔만 밝게 남는다.</p></header>
+<svg id="sec" width="560" height="300" viewBox="0 0 560 300"><defs><linearGradient id="oak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a55"/><stop offset="1" stop-color="#8d5b30"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8bb8c6"/><stop offset=".25" stop-color="#d4eef3"/><stop offset="1" stop-color="#7fa9b6"/></linearGradient></defs>
+<g transform="translate(34,28)"><path d="M0 0H190V210H0V160H54V50H0Z" fill="url(#oak)"/><g fill="none" stroke="#5f3819" stroke-opacity=".55" stroke-width="1.4"><path d="M60 0Q120 60 110 210M90 0Q150 70 140 210M120 0Q176 80 166 210M150 0Q190 60 188 170M36 0Q56 24 60 50M12 0Q24 20 28 50M8 160Q24 184 26 210M40 160Q62 182 68 210"/></g><path d="M4 54H54V156H4Q-3 156-3 148V62Q-3 54 4 54Z" fill="#b98d6c"/><path d="M-3 62Q-3 54 4 54H11V156H4Q-3 156-3 148Z" fill="url(#gl)"/><path d="M54 50V160" stroke="#1a0d05" stroke-width="3"/>
+<g stroke="#f0dcc6" stroke-width="1.3" fill="none"><path d="M-14 0V50M-14 54V156M-14 160V210M-19 0h10M-19 52h10M-19 158h10M-19 210h10"/></g></g>
+<text class="n" x="244" y="58">참나무 턱 1</text><text x="244" y="80">모서리 충격을 나무가 받는다.</text><text class="n" x="244" y="132">흙타일 3</text><text x="244" y="154">나무와 높이가 같아 손에 걸리지 않는다.</text><text class="n" x="244" y="206">타일 길이 1 : 1.5 : 2</text><text x="244" y="228">높이는 하나로 묶고 길이만 셋으로 나눴다.</text><path d="M228 53h-22M228 127H52M228 201h-22" stroke="#f0dcc6" stroke-width="1.3" opacity=".7"/></svg>
+<div id="hours"></div><div id="sh"></div><div class="ft" style="left:190px"></div><div class="ft" style="left:1084px"></div>
+<div id="cab"><div class="band" style="top:0"><canvas width="640" height="40"></canvas><div class="ch" id="top"></div></div><div class="bd" id="bd"></div><div class="band" style="top:398px"><canvas width="640" height="40"></canvas><div class="ch" id="bot"></div></div></div>
+<footer><span>지어낸 일정이다. 시각은 실제 차편과 다르다.</span><span>본 것: 델프 투 연작의 가장자리 (뉴욕, 2026년 11월)</span></footer>
+<script>function N(s){const P=new Uint8Array(512);let r=s;for(let i=0;i<256;i++)P[i]=i;for(let i=255;i>0;i--){r=(r*16807)%2147483647;const j=r%(i+1);[P[i],P[j]]=[P[j],P[i]]}for(let i=0;i<256;i++)P[i+256]=P[i];return(x,y)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);const A=a&255,B=b&255,g=(i,j)=>P[P[(A+i)&255]+((B+j)&255)]/255;return(g(0,0)*(1-u)+g(1,0)*u)*(1-v)+(g(0,1)*(1-u)+g(1,1)*u)*v}}
+/* 나무: 켠 판의 나이테. 원뿔을 비스듬히 자른 거리로 결을 만든다 */
+function wood(c,o){const w=c.width,h=c.height,x=c.getContext('2d'),d=x.createImageData(w,h),n=N(o.s||7),D=d.data;for(let j=0;j<h;j++)for(let i=0;i<w;i++){let X=o.flat?j:i,Y=o.flat?i:j;const u=(X-o.cx)+(n(X*.012,Y*.006)-.5)*46,k=o.dep+Y*o.sl+(n(X*.02,Y*.01+9)-.5)*26,R=Math.sqrt(u*u*.55+k*k);let t=R/o.p;t-=Math.floor(t);let g=Math.pow(t,3)*.8*(.35+.65*n(R*.09,Y*.004+3));const pore=n(X*1.1,Y*.045);g+=Math.max(0,pore-.66)*1.1*(.4+t);const l=(n(X*.5,Y*.012)-.5)*.13;const m=Math.min(1,Math.max(0,g+l)),q=(j*w+i)*4;for(let e=0;e<3;e++)D[q+e]=o.a[e]*(1-m)+o.b[e]*m;D[q+3]=255}x.putImageData(d,0,0)}
+
+const K=['탈것','먹는 곳','걷는 곳','보는 곳','쉬는 곳'],E=[['기차, 서울에서 진주',0,210,'창가 자리는 왼쪽이 낫다.'],['버스, 통영',0,85,'터미널에서 강구안까지 간다.'],['굴국밥',1,55,'중앙시장 안쪽 골목이다.'],['미륵산',3,110,'케이블카로 올라 섬을 본다.'],['동피랑',2,80,'담벼락 그림을 따라 걷는다.'],['찻집',4,60,'바다 쪽 자리를 부탁해 둔다.'],['솔숲 길',2,60,'길 끝에 바다가 있다.'],['저녁 시장',1,70,'회와 충무김밥을 나눠 먹는다.']];
+const $=s=>document.querySelector(s),hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+wood($('#wall'),{cx:200,dep:20,sl:.2,p:15,a:[84,28,22],b:[64,19,15],s:11});
+document.querySelectorAll('.band canvas').forEach((c,i)=>wood(c,{cx:-14,dep:20,sl:.09,p:7,a:[186,131,80],b:[146,97,54],s:21+i,flat:1}));
+let at=420;E.forEach(e=>{e.s=at;at+=e[2]});
+const mk=(b,l)=>E.forEach((e,i)=>{const t=document.createElement('button');t.className='t k'+e[1];t.style.flex=e[2]+' 1 0';t.dataset.k=e[1];if(l)t.textContent=e[0];else{t.tabIndex=-1;t.setAttribute('aria-hidden',1);t.style.order=(i*3)%8}t.onclick=()=>pick(e[1]);b.append(t)});mk($('#top'),1);mk($('#bot'),0);
+[420,630,715,770,880,960,1020,1080,1150].forEach(m=>{const i=document.createElement('i');i.textContent=hm(m);i.style.left=(m-420)/730*1250+'px';$('#hours').append(i)});
+K.forEach((k,i)=>{const L=E.filter(e=>e[1]==i),m=L.reduce((a,e)=>a+e[2],0),d=document.createElement('div');d.className='d';d.innerHTML=`<div class="in">${L.map(e=>`<div class="slip"><b>${e[0]}</b><span>${hm(e.s)} ~ ${hm(e.s+e[2])}</span><br>${L.length>1?'':e[3]}</div>`).join('')}</div><button class="f" aria-expanded="false"><canvas width="164" height="210"></canvas><span class="lb"><u class="k${i}"></u><em>${k}</em><small>${Math.floor(m/60)?Math.floor(m/60)+'시간 ':''}${m%60?m%60+'분':''}</small></span><svg width="88" height="56" viewBox="0 0 88 56"><defs><filter id="h${i}"><feTurbulence baseFrequency=".13" numOctaves="2" seed="${i+3}"/><feDiffuseLighting surfaceScale="7" lighting-color="#e2c78a"><feDistantLight azimuth="225" elevation="48"/></feDiffuseLighting><feComposite in2="SourceGraphic" operator="in"/></filter></defs><path d="M2 3Q44 0 86 3L63 53Q44 56 25 53Z" fill="#c9a765" filter="url(#h${i})"/></svg></button>`;$('#bd').append(d);wood(d.querySelector('canvas'),{cx:60+i*17%50,dep:8,sl:.3,p:9,a:[190,135,83],b:[164,112,66],s:31+i*5});d.querySelector('.f').onclick=()=>pick(i)});
+let cur=-1;function pick(k){cur=cur==k?-1:k;document.querySelectorAll('.ch').forEach(c=>c.classList.toggle('dim',cur>=0));document.querySelectorAll('.t').forEach(t=>t.classList.toggle('on',t.dataset.k==cur));document.querySelectorAll('.d').forEach((d,i)=>{d.classList.toggle('open',i==cur);d.querySelector('.f').setAttribute('aria-expanded',i==cur)})}pick(2);
+</script></body></html>

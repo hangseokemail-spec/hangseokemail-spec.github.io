@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>휘는 자리에서만 결이 벌어진다</title>
+<style>
+*{box-sizing:border-box;margin:0}html{overflow:hidden}body{width:1366px;height:1024px;overflow:hidden;position:relative;font-family:Pretendard,sans-serif;color:#1d2a38;background:linear-gradient(200deg,#d3e0ec,#bccddf);word-break:keep-all}
+h1{position:absolute;left:72px;top:66px;font-size:46px;line-height:1.22;font-weight:700;letter-spacing:-.035em}
+.lead{position:absolute;left:72px;top:202px;width:318px;font-size:17px;line-height:1.65;color:#33465a}
+svg{position:absolute;inset:0}
+button{position:absolute;border:0;background:none;font:inherit;color:inherit;cursor:pointer;left:436px;width:930px;height:104px;text-align:left}
+button b{position:absolute;right:618px;top:50%;transform:translateY(-50%);font-size:23px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+button i{position:absolute;left:618px;top:50%;transform:translateY(-50%);font-style:normal;font-size:23px;font-weight:500;font-variant-numeric:tabular-nums;color:#33465a}
+.in{position:absolute;width:352px;left:721px;text-align:center;pointer-events:none}
+.in time{font-size:19px;font-weight:600;color:#8a3d14}.in h2{font-size:34px;letter-spacing:-.03em;line-height:1.25;margin:4px 0 12px}.in p{font-size:17px;line-height:1.6;color:#26384a}
+.pr{position:absolute;left:72px;bottom:60px;width:318px;height:250px}.pr text{font:500 16px Pretendard;fill:#33465a}
+.fic{position:absolute;right:48px;bottom:30px;font-size:15px;color:#3c5064}
+button:focus-visible{outline:3px solid #8a3d14;outline-offset:-8px}
+</style>
+<h1>누르면 결이<br>벌어집니다</h1><p class="lead">줄기는 접힌 곳에서 곧고, 펼친 자리에서만 갈라집니다. 어디가 열려 있는지 화살표 없이도 보입니다.</p>
+<svg id="s" width="1366" height="1024"></svg><div id="r"></div>
+<svg class="pr" viewBox="0 0 318 250" id="pr" style="inset:auto auto 56px 72px"></svg>
+<p class="fic">여행 일정은 지어낸 예</p>
+<script>
+const T=[['기차 타고 부산으로','08:12','서울역 9번 승강장','7호차 3A부터 3D까지 네 자리. 도시락은 타기 전에 역 안에서 산다.'],['해운대에서 점심','11:40','복국 두 그릇과 비빔밥','아이 몫은 맵지 않게. 바다까지 걸어서 4분이라 먹고 바로 나선다.'],['바닷가 모래 놀이','13:00','파도는 낮고 바람은 약함','삽 둘, 양동이 하나, 갈아입을 옷. 오후 세 시부터 그늘이 진다.'],['해변열차','15:30','미포에서 송정까지 30분','창 쪽 자리는 바다를 보고 앉는다. 표는 어제 끊어 두었다.'],['숙소에 짐 풀기','17:20','문 여는 번호는 가족 방에','열 시 전에 불을 끈다. 내일은 일곱 시에 일어난다.']];
+const X=897,N=6,B=19,C=104,OP=484,Y0=62;let open=2,o=T.map((_,i)=>i==2?1:0),btn=[],inn=[];
+T.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=`<b>${t[0]}</b><i>${t[1]}</i>`;b.onclick=()=>{open=open==i?-1:i;go()};r.append(b);btn.push(b);const d=document.createElement('div');d.className='in';d.innerHTML=`<time>${t[1]} ${t[0]}</time><h2>${t[2]}</h2><p>${t[3]}</p>`;r.append(d);inn.push(d)});
+const sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*v*(v*(v*6-15)+10)};
+function draw(){let y=Y0,seg=[];T.forEach((t,i)=>{const h=C+(OP-C)*o[i];seg.push([y,h,o[i]]);btn[i].style.top=y+'px';btn[i].style.height=h+'px';btn[i].firstChild.style.opacity=btn[i].lastChild.style.opacity=Math.max(0,1-o[i]*2.4);inn[i].style.top=y+h/2-inn[i].offsetHeight/2+4+'px';inn[i].style.opacity=Math.max(0,o[i]*2.4-1.4);y+=h});
+ const f=yy=>{for(const[a,h,k]of seg)if(yy>=a&&yy<a+h&&k>0){const m=6,e=Math.min(212,h/2-m),d=Math.min(yy-a-m,a+h-m-yy)/e;return[k*sm(d),k*sm(d*1.35)*(1-.38*sm(d*1.2-.2))]}return[0,0]};
+ const pts=[];for(let yy=-10;yy<=1034;yy+=6){const[a,g]=f(yy);pts.push([yy,a*186,g*25])}
+ const x=(sg,k)=>pts.map(([yy,a,g])=>[X+sg*(a+(k)*(B+g)),yy]),P=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1]).join('L');
+ let h='<defs><linearGradient id="fo" x1="0" x2="1"><stop offset="0" stop-color="#d9b9b8"/><stop offset=".5" stop-color="#f6e6e4"/><stop offset="1" stop-color="#dcbdbb"/></linearGradient></defs>';
+ for(const sg of[-1,1]){const a=x(sg,0),b=pts.map(([yy,q,g])=>[X+sg*(q+(N-1)*(B+g)+B),yy]);h+=`<path d="${P(a)}L${P(b.slice().reverse()).slice(1)}Z" fill="#f1dedc"/>`;
+  for(let k=0;k<N-1;k++)for(let j=1;j<5;j++){const p=pts.map(([yy,q,g])=>[X+sg*(q+k*(B+g)+B+g*j/5),yy]);h+=`<path d="${P(p)}" fill="none" stroke="#c99f9d" stroke-opacity=".55" stroke-width=".9"/>`}
+  for(let k=0;k<N;k++){const c=pts.map(([yy,q,g])=>[X+sg*(q+k*(B+g)+B/2),yy]),l=c.map(q=>[q[0]-4.5,q[1]]),d=c.map(q=>[q[0]+6.5,q[1]]);
+   h+=`<path d="${P(c)}" fill="none" stroke="#6b3015" stroke-width="${B+.6}"/><path d="${P(c)}" fill="none" stroke="#b4602f" stroke-width="${B-2.4}"/><path d="${P(d)}" fill="none" stroke="#8f4620" stroke-width="4" stroke-opacity=".75"/><path d="${P(l)}" fill="none" stroke="#e29a68" stroke-width="3.4" stroke-opacity=".85"/><path d="${P(l)}" fill="none" stroke="#ffe3cc" stroke-width="1" stroke-opacity=".7"/>`}}
+ s.innerHTML=h}
+let raf;function go(){cancelAnimationFrame(raf);const a=o.slice(),t0=performance.now(),D=620;(function t(n){const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,4);o=a.map((v,i)=>v+((i==open?1:0)-v)*e);draw();if(p<1)raf=requestAnimationFrame(t)})(t0)}
+draw();
+// 판일 때와 휘었을 때
+(()=>{let h='';for(let k=-3;k<=3;k++){h+=`<path d="M${64+k*11} 10V190" stroke="#a9562a" stroke-width="8" stroke-linecap="round"/>`;h+=`<path d="M${222+k*11} 190V120C${222+k*11} 78 ${222+k*25} 66 ${222+k*25} 10" stroke="#a9562a" stroke-width="8" fill="none" stroke-linecap="round"/>`}
+ pr.innerHTML=h+'<text x="64" y="228" text-anchor="middle">판일 때</text><text x="222" y="228" text-anchor="middle">휜 다음</text>'})();
+</script></html>

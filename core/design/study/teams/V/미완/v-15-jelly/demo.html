@@ -19,7 +19,7 @@ h1{position:absolute;left:0;right:0;top:50px;text-align:center;font-size:54px;fo
 .t{position:absolute;left:73px;right:73px;bottom:44px;font-size:17px;line-height:1.5;font-weight:500;border-top:1px solid #23211f40;padding-top:16px;display:flex;justify-content:space-between}
 </style><div class="w"><canvas id="c"></canvas><h1>오늘은 무슨 맛이었나요?</h1>
 <div class="o" id="o"><button aria-pressed="false">시큼했다</button><button aria-pressed="false">상큼했다</button><button aria-pressed="true">달콤했다</button><button aria-pressed="false">말랑했다</button><button aria-pressed="false">쌉쌀했다</button></div>
-<div class="z"><button class="j">기록하기</button><div><b>CSS만</b><p>빛 반대쪽을 더 밝게 하고 그림자에 색을 준다.</p></div><canvas id="s"></canvas><div><b>WebGL</b><p>얇은 데는 환하고 두꺼운 데는 짙어진다.</p></div></div>
+<div class="z"><button class="j">기록하기</button><div><b>가벼운 방법</b><p>빛 반대쪽을 더 밝게 하고 그림자에 색을 준다.</p></div><canvas id="s"></canvas><div><b>좋은 방법</b><p>얇은 데는 환하고 두꺼운 데는 짙어진다.</p></div></div>
 <div class="t"><span>검은 그림자를 깔면 젤리가 아니라 색칠한 돌이 된다. 빛이 지나갔으니 그림자에도 색이 남아야 한다.</span><span>기록 앱은 지어낸 예</span></div></div>
 <script>// 재질 그리기 도우미: 필요할 때만 한 번씩 그린다(움직일 때만 돈다)
 function M(cv,frag,opt={}){const g=cv.getContext('webgl',{antialias:false,alpha:!!opt.alpha,premultipliedAlpha:true,preserveDrawingBuffer:true});

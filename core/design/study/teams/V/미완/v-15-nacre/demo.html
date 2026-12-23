@@ -14,7 +14,7 @@ body{font-family:Pretendard,sans-serif;color:#e9ece9;background:#0b0b0d;user-sel
  conic-gradient(from calc(var(--x)*110deg + var(--y)*70deg) at 30% 60%,#e8f0ea,#f3c9d6,#bfe6dc,#d7e3a9,#f0d4c0,#a9d3e8,#e6d9ee,#c4eccf,#e8f0ea);background-blend-mode:overlay,screen,normal;box-shadow:inset 0 0 0 1px #0007,inset 0 0 14px #5a6a7060}
 </style><canvas id="c"></canvas><div class="w"><div class="t"><h1>기울이면<br>색이 자란다</h1><p>손가락을 움직여 빛을 옮기고, 패를 눌러 뒤집어 보세요.</p><p class="r" id="r"></p></div>
 <div class="g" id="g"></div>
-<div class="q" style="top:610px"><i class="cs"></i><div><b>CSS만</b>무지개를 원뿔로 돌린다. 결과 색이 따로 논다.</div></div><div class="q" style="top:796px"><i></i><div><b>WebGL</b>조각마다 두께와 기울기가 달라 색이 어긋난다. 패는 지어낸 예.</div></div></div>
+<div class="q" style="top:610px"><i class="cs"></i><div><b>가벼운 방법</b>무지개색을 한 바퀴 두른다. 무늬와 색이 따로 논다.</div></div><div class="q" style="top:796px"><i></i><div><b>좋은 방법</b>조각마다 두께와 기울기가 달라 색이 어긋난다. 패는 지어낸 예.</div></div></div>
 <script>// 재질 그리기 도우미: 필요할 때만 한 번씩 그린다(움직일 때만 돈다)
 function M(cv,frag,opt={}){const g=cv.getContext('webgl',{antialias:false,alpha:!!opt.alpha,premultipliedAlpha:true,preserveDrawingBuffer:true});
  if(!g){cv.dataset.no=1;return{set(){},tex(){},draw(){}}}
@@ -91,7 +91,7 @@ const D=[['달',()=>{for(let i=0;i<9;i++){const y=-64+i*14.4;X.save();X.beginPat
 const C=[[566,300],[870,300],[1174,300],[718,724],[1022,724]];
 const art=()=>{X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,2732,2048);sn=0;C.forEach(([x,y],i)=>{X.setTransform(2.5,0,0,2.5,2*x,2*y-40);D[i][1]();X.setTransform(2,0,0,2,2*x,2*y);X.fillStyle='rgb(68,0,0)';X.font='700 32px Pretendard';X.textAlign='center';X.fillText(D[i][0],0,152);X.strokeStyle='rgb(119,0,0)';X.lineWidth=2.2;X.beginPath();X.roundRect(-124,-178,248,356,7);X.stroke()});g.tex('T',T)};
 art();document.fonts.load('700 32px Pretendard').then(art);
-const F=[1,1,-1,1,1,1],say=()=>$('r').textContent='펼친 패  '+(D.filter((d,i)=>F[i]>0).map(d=>d[0]).join(', ')||'없음');say();
+const F=[1,1,-1,1,1,1],say=()=>$('r').textContent='펼친 패: '+(D.filter((d,i)=>F[i]>0).map(d=>d[0]).join(', ')||'없음');say();
 const gl=$('c').getContext('webgl'),pr=gl.getParameter(gl.CURRENT_PROGRAM),d0=g.draw;g.draw=()=>{gl.uniform1fv(gl.getUniformLocation(pr,'P'),new Float32Array(F));d0()};
 D.forEach((d,i)=>{const b=document.createElement('button');b.style.left=C[i][0]-136+'px';b.style.top=C[i][1]-190+'px';b.setAttribute('aria-label',d[0]+' 패 뒤집기');b.onclick=()=>{const a=F[i]>0?1:-1,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/520);F[i]=a*Math.cos(k*Math.PI);g.ask();if(k<1)requestAnimationFrame(f);else{F[i]=-a;say()}})(t0)};$('g').append(b)});
 light(document.body,(x,y)=>{g.set('L',x,y);document.body.style.setProperty('--x',x);document.body.style.setProperty('--y',y)},-.45,.5);

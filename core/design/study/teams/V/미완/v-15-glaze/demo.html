@@ -18,7 +18,7 @@ h1{position:absolute;left:56px;top:88px;font-size:50px;font-weight:800;letter-sp
 </style><canvas id="c"></canvas><div class="w"><h1>물 준 날에만<br>유약이 돈다</h1><p class="s">날짜를 누르면 마른 흙판에 청자 유약이 입혀집니다. 움푹한 숫자에 유약이 고여 더 짙어집니다.</p>
 <div class="k"><span id="n"></span><small>이번 달 물 준 날</small></div>
 <div class="d"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="g" id="g"></div>
-<div class="b"><i class="cs">7</i><div><b>CSS만</b><p>숫자 둘레를 짙게 번지게 하고 창문 빛 하나를 얹는다.</p></div><i id="q"></i><div><b>WebGL</b><p>두께를 재서 색을 정한다. 창문이 판마다 다르게 휜다.</p></div></div></div>
+<div class="b"><i class="cs">7</i><div><b>가벼운 방법</b><p>숫자 둘레를 짙게 번지게 하고 창문 빛 하나를 얹는다.</p></div><i id="q"></i><div><b>좋은 방법</b><p>두께를 재서 색을 정한다. 창문이 판마다 다르게 휜다.</p></div></div></div>
 <script>// 재질 그리기 도우미: 필요할 때만 한 번씩 그린다(움직일 때만 돈다)
 function M(cv,frag,opt={}){const g=cv.getContext('webgl',{antialias:false,alpha:!!opt.alpha,premultipliedAlpha:true,preserveDrawingBuffer:true});
  if(!g){cv.dataset.no=1;return{set(){},tex(){},draw(){}}}
@@ -65,9 +65,9 @@ void main(){vec2 p=gl_FragCoord.xy/R*vec2(1366,1024);p.y=1024.-p.y;vec2 o=p-vec2
   vec3 nb=normalize(vec3(g1*2.6+ed*.8+(vec2(ns(p*.8),ns(p*.8+50.))-.5)*.10,1.));
   vec3 ng=normalize(vec3(g2*.62+ed*.9+a*vec2(1,-1)*.16+wv*.085+tilt,1.));
   float sp=step(.986,ns(p*.55+id*31.))*.5;float gr=ns(p*1.7);
-  vec3 body=lin(vec3(.83,.79,.73))*(.88+.16*gr-.25*sp)*(1.-.10*t.r);
+  vec3 body=lin(vec3(.83,.79,.73))*(.88+.16*gr-.25*sp)*(1.-.42*t.r);
   float dfb=max(dot(nb,l),0.);vec3 bis=body*(dfb*.92+.16)*(1.-.32*t.r*(1.-dfb));
-  float th=.34+.30*(1.-smoothstep(.55,1.,max(abs(a.x),abs(a.y))))+t.r*.95+t.g*.55+.26*(fb(q*vec2(.05,.018)+id*5.)-.45)+.10*a.y;
+  float th=.34+.30*(1.-smoothstep(.55,1.,max(abs(a.x),abs(a.y))))+t.r*1.75+t.g*.55+.26*(fb(q*vec2(.05,.018)+id*5.)-.45)+.10*a.y;
   th*=1.-.80*smoothstep(-7.,-1.,d);th=max(th,.03);
   vec3 ab=exp(-vec3(1.62,.76,1.02)*th);float df=max(dot(ng,l),0.);
   vec3 ce=vec3(.86,.86,.82)*ab*(df*.92+.22);ce*=1.+.05*step(.93,ns(p*.35+7.));

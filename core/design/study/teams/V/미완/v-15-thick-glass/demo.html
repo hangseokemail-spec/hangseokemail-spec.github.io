@@ -20,7 +20,7 @@ h1{position:absolute;left:60px;top:54px;font-size:52px;font-weight:800;letter-sp
 <div class="w"><h1>여울섬 둘레길</h1><p class="s">유리를 끌어 옮겨 보세요. 가운데는 또렷하게 커지고, 길은 가장자리에서만 꺾입니다.</p>
 <div id="g" tabindex="0" role="img" aria-label="두꺼운 유리 돋보기. 화살표 글쇠로 옮긴다"></div>
 <div class="n" id="n"><button aria-label="크게">+</button><button aria-label="작게">−</button><button aria-label="내 자리"><svg width="34" height="34" fill="none" stroke="#fff" stroke-width="3.4"><circle cx="17" cy="17" r="9"/><path d="M17 1v8M17 25v8M1 17h8M25 17h8"/></svg></button></div>
-<div class="cmp"><div><i class="blur"></i><b>흔한 흐림 카드</b>뒤가 뿌옇기만 하고 꺾이지 않아 비닐로 보인다.</div><div><i class="sv"></i><b>CSS와 SVG</b>가장자리만 밀어낸다. 크롬에서만 된다.</div><div><i id="q"></i><b>WebGL</b>꺾임, 색 갈라짐, 밝은 그림자까지 있다.</div></div>
+<div class="cmp"><div><i class="blur"></i><b>흔한 흐림 카드</b>뒤가 뿌옇기만 하고 꺾이지 않아 비닐로 보인다.</div><div><i class="sv"></i><b>가벼운 방법</b>가장자리만 밀어낸다. 안 보이는 브라우저도 있다.</div><div><i id="q"></i><b>좋은 방법</b>꺾임, 색 갈라짐, 밝은 그림자까지 있다.</div></div>
 <p class="f">여울섬은 지어낸 예</p></div>
 <script>// 재질 그리기 도우미: 필요할 때만 한 번씩 그린다(움직일 때만 돈다)
 function M(cv,frag,opt={}){const g=cv.getContext('webgl',{antialias:false,alpha:!!opt.alpha,premultipliedAlpha:true,preserveDrawingBuffer:true});
@@ -81,7 +81,7 @@ const tx=document.createElement('canvas');tx.width=2732;tx.height=2048;const C=t
 const lab=()=>{C.setTransform(2,0,0,2,0,0);C.clearRect(0,0,1366,1024);C.lineJoin='round';
  C.lineWidth=2.5;for(let i=0;i<5;i++){C.strokeStyle=i==2?'#ffb27a':'#8fd0d2';C.beginPath();C.moveTo(-10,796+i*13);C.bezierCurveTo(150,740+i*13,260,900+i*13,400,825+i*13);C.bezierCurveTo(520,765+i*13,600,870+i*13,720,800+i*9);C.stroke()}
  C.strokeStyle='#fff';C.lineWidth=7;C.beginPath();C.moveTo(520,610);C.bezierCurveTo(610,690,700,560,790,640);C.bezierCurveTo(880,720,980,640,960,520);C.bezierCurveTo(945,430,850,400,800,330);C.stroke();C.strokeStyle='#15151a';C.lineWidth=3;C.setLineDash([9,7]);C.stroke();C.setLineDash([]);
- for(const[x,y,t,a]of[[520,610,'나루터','right'],[790,640,'솔숲 쉼터','left'],[960,520,'등대','left'],[800,330,'바람 언덕','left']]){C.fillStyle='#15151a';C.beginPath();C.arc(x,y,9,0,7);C.fill();C.fillStyle='#fff';C.beginPath();C.arc(x,y,4,0,7);C.fill();C.font='800 25px Pretendard';C.textAlign=a;C.strokeStyle='#fffffff0';C.lineWidth=6;const X=x+(a=='left'?18:-18);C.strokeText(t,X,y+34);C.fillStyle='#15151a';C.fillText(t,X,y+34)}g.tex('T',tx)};
+ for(const[x,y,t,a,e]of[[520,610,'나루터','right',34],[790,640,'솔숲 쉼터','left',56],[960,520,'등대','left',34],[800,330,'바람 언덕','left',4]]){C.fillStyle='#15151a';C.beginPath();C.arc(x,y,9,0,7);C.fill();C.fillStyle='#fff';C.beginPath();C.arc(x,y,4,0,7);C.fill();C.font='800 25px Pretendard';C.textAlign=a;C.strokeStyle='#fffffff0';C.lineWidth=6;const X=x+(a=='left'?18:-18);C.strokeText(t,X,y+e);C.fillStyle='#15151a';C.fillText(t,X,y+e)}g.tex('T',tx)};
 lab();document.fonts.ready.then(lab);document.fonts.load('800 25px Pretendard').then(lab,()=>0);
 let P=[872,592],Z=1;const put=()=>{const h=innerHeight,G=[],Q=[];const el=$('g');P[0]=Math.max(240,Math.min(innerWidth-190,P[0]));P[1]=Math.max(160,Math.min(h-170,P[1]));el.style.left=P[0]-230+'px';el.style.top=P[1]-150+'px';
  const add=(x,y,w,hh,r)=>{G.push(x,y,w/2,hh/2);Q.push(r)};add(P[0],P[1],460,300,92);for(const e of $('n').children){const r=e.getBoundingClientRect();add(r.x+r.width/2,r.y+r.height/2,88,88,44)}const r=$('q').getBoundingClientRect();add(r.x+88,r.y+56,176,112,36);add(-900,-900,1,1,1);
