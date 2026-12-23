@@ -1,7 +1,8 @@
 {
 "_": "펀더멘털 스레드가 관리한다. 어닝콜 전문을 받을 회사와 순서(engine/calls.py가 읽음)",
-"updated": "2026-12-23",
+"updated": "2026-12-24",
 "tickers": [
+"GEHC",
 "IT",
 "CTSH",
 "FICO",
@@ -62,7 +63,6 @@
 "TER",
 "FDS",
 "OTIS",
-"GEHC",
 "ZBRA",
 "LOW",
 "CDW",
