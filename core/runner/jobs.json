@@ -7624,12 +7624,13 @@
   },
   {
    "name": "server-tidy-1223",
-   "once": "2026-12-23T15:20",
+   "once": "2026-12-23T15:46",
    "once_until": "2026-12-23T23:30",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
     "rm -rf /srv/seoks/home/.npm/_cacache",
+    "rm -rf /var/lib/seoks-travel-inbox/.zip-*",
     "G=/srv/seoks/home/.gemini/antigravity-cli/conversations; { echo \"== $(TZ=Asia/Seoul date '+%F %T')\"; du -sh $G; rclone move $G 'seoks-drive:AI/원장 보관/서버/2026/12/agy-conversations' --min-age 2d --transfers 2 --stats-one-line -v 2>&1 | tail -3; echo -n '남은 것 '; du -sh $G; echo '== 여행 받은함'; du -sh /var/lib/seoks-travel-inbox/* /var/lib/seoks-travel-inbox/.[a-z]* 2>/dev/null; cat /var/lib/seoks-travel-inbox/status.json 2>/dev/null; echo; df -h / | tail -1; } > core/ops/server_tidy.txt"
    ],
    "timeout_min": 30,
