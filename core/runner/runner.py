@@ -1024,6 +1024,11 @@ def cron_due(job, js, now, since=None):
             start = now - dt.timedelta(minutes=job.get('late_ok_min', 90))
             if since:  # 다른 작업이 서버를 쓰는 동안 지나간 시각도 한 번 줍는다(최대 12시간)
                 start = max(min(start, since), now - dt.timedelta(hours=12))
+        if starved(job, js, now):  # 12/23 O-hq-실행기밀림-1223 2: 줍는 창(late_ok_min)이 지나 칸이 사라지면 굶은 작업(starve_min)이 후보조차 되지 않던 빈틈 — 마지막으로 돈 뒤의 칸을 이틀까지 되짚어 한 번 줍는다
+            try:
+                start = min(start, max(dt.datetime.fromisoformat(js.get('last_end') or js.get('init')), now - dt.timedelta(hours=48)))
+            except (TypeError, ValueError):
+                pass
         s = last_slot(job, start, now)
         if s and s.isoformat() > js.get('last_slot', js.get('init', '')):
             if job.get('daily') and js.get('last_ok_date') == now.date().isoformat() and not job.get('daily_recheck'):
