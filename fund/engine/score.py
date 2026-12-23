@@ -12,7 +12,7 @@ W = dict(growth=.30, margin=.20, own=.25, risk=.25)
 NAME = dict(value='값', growth='성장', margin='이익률', own='자기 과거 대비 값', risk='위험')
 BAND = dict(buy=dict(buy=(70, 100), wait=(40, 70), avoid=(0, 40)), sell=dict(sell=(70, 100), trim=(40, 70), hold=(0, 40)))
 SPAN = dict(buy=(BUY, .15), wait=(AVOID, BUY), avoid=(.02, AVOID)), dict(hold=(.12, RF), trim=(RF, .02), sell=(RF, .02))  # 구간 안에서 0점과 만점이 되는 기대수익률
-PROOF = '이 점수로 줄 세운 성적은 아직 시험하지 않았습니다. 바탕이 되는 판정은 처음 보는 회사 286곳에서 오를 종목을 고르지 못했고(사세요가 중간 회사보다 나은 비율 50.5%, 오차 범위 45.7~55.3%), 크게 잃기 쉬운 값을 가려내는 데만 통과했습니다.'
+PROOF = '이 점수로 순위를 매긴 성적은 아직 시험하지 않았습니다. 바탕이 되는 판정은 처음 보는 회사 286곳에서 오를 종목을 고르지 못했고(\'사세요\'가 중간 회사보다 나은 비율 50.5%, 오차 범위 45.7~55.3%), 크게 손실 보기 쉬운 가격대를 가려내는 시험만 통과했습니다.'
 
 clip = lambda x: max(0., min(1., x))
 pc = lambda x, n=0: f'{x * 100:.{n}f}%'
@@ -21,13 +21,13 @@ pc = lambda x, n=0: f'{x * 100:.{n}f}%'
 def areas(o):
     """네 영역을 100점 만점으로. {이름: (점수, 까닭)}"""
     bank = o['kind'] == 'bank'; g = o['bg'] if bank else o['g5']; A = {}
-    A['growth'] = (100 * clip((g + .02) / .20), f"{'자기자본이' if bank else '매출이'} 앞으로 5년 해마다 {pc(g)}쯤 늘 것으로 추정" if g >= 0 else f'매출이 앞으로 5년 해마다 {pc(-g)}쯤 줄 것으로 추정')
+    A['growth'] = (100 * clip((g + .02) / .20), f"{'자기자본이' if bank else '매출이'} 앞으로 5년 매년 {pc(g)}쯤 늘 것으로 추정" if g >= 0 else f'매출이 앞으로 5년 매년 {pc(-g)}쯤 줄 것으로 추정')
     if bank: A['margin'] = (60 * clip(o['roe'] / .18) + 40 * clip((o['roe'] - o['roe_avg'] + .03) / .06), f"지난 4분기 자기자본이익률 {pc(o['roe'], 1)}, 5년 평균 {pc(o['roe_avg'], 1)}")
     else:
         d = o.get('dm'); A['margin'] = (60 * clip(o['m'] / .30) + 40 * (clip((d + .03) / .06) if d is not None else .5), f"지난 4분기 이익률 {pc(o['m'], 1)}" + (f", 1년 전보다 {d * 100:+.1f}%p".replace('-', '−') if d is not None else ''))
     k = next((k for k in (('pb',) if bank else ('pe', 'pb', 'ps')) if o['own'][k].get('pct') is not None and o['own'][k].get('now')), None)
-    if k: x = o['own'][k]; A['own'] = (100 * (1 - x['pct']), f"{dict(pe='PER', pb='PBR', ps='PSR')[k]} {x['now']:.1f}배({dict(pe='지난 4분기 이익', pb='지난 분기 말 자본', ps='지난 4분기 매출')[k]} 기준), 자기 과거에서 {'싼 쪽 ' + pc(max(x['pct'], .01)) if x['pct'] < .5 else '비싼 쪽 ' + pc(max(1 - x['pct'], .01))}")
-    else: A['own'] = (50., '견줄 과거가 3년보다 짧아 가운데 점수로 둠')
+    if k: x = o['own'][k]; A['own'] = (100 * (1 - x['pct']), f"{dict(pe='PER', pb='PBR', ps='PSR')[k]} {x['now']:.1f}배({dict(pe='지난 4분기 이익', pb='지난 분기 말 자본', ps='지난 4분기 매출')[k]} 기준), 이 회사의 과거에서 {'싼 쪽 ' + pc(max(x['pct'], .01)) if x['pct'] < .5 else '비싼 쪽 ' + pc(max(1 - x['pct'], .01))}")
+    else: A['own'] = (50., '비교할 과거 기록이 3년보다 짧아 중간 점수를 줌')
     bad = [c for c in o['checks'] if c['ok'] is False]; un = [c for c in o['checks'] if c['ok'] is None]; w = max(0, o['er'] - o['er_lo'])
     A['risk'] = (max(0., 100 - 25 * len(bad) - 8 * len(un) - (15 if o.get('late') else 0) - 30 * clip((w - .01) / .04)), (f"확인 항목 {len(o['checks'])}개 중 {len(bad)}개 탈락" if bad else '확인 항목에서 탈락 없음') + (f", {len(un)}개는 자료 없음" if un else '') + f", 추정이 빗나가면 연 {pc(o['er_lo'], 1)}")
     return A
@@ -38,7 +38,7 @@ def scores(o):
     if 'er' not in o or not o.get('entry') or o['status'] == 'unsupported': return None
     A = areas(o); out = {}; e = o['er']
     for side, v, sp in (('buy', o['entry'], SPAN[0]), ('sell', o['holder'], SPAN[1])):
-        lo, hi = BAND[side][v]; half = (hi - lo) / 2; a, b = sp[v]; P = [('value', lo + half * clip((e - a) / (b - a)), lo + half, f'지금 값에 사면 해마다 {pc(e, 1)}를 기대할 수 있음')]
+        lo, hi = BAND[side][v]; half = (hi - lo) / 2; a, b = sp[v]; P = [('value', lo + half * clip((e - a) / (b - a)), lo + half, f'지금 주가에 사면 매년 {pc(e, 1)}를 기대할 수 있음')]
         P += [(k, half * w * (A[k][0] if side == 'buy' else 100 - A[k][0]) / 100, half * w, A[k][1]) for k, w in W.items()]
         P = [dict(name=NAME[k], points=round(p, 1), max=round(m, 1), text=t) for k, p, m, t in P]; tot = round(sum(p['points'] for p in P), 1)
         if v in ('wait', 'trim', 'avoid', 'hold') and tot >= hi: P[0]['points'] = round(P[0]['points'] - (tot - hi + .1), 1); tot = round(hi - .1, 1)

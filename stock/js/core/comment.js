@@ -18,7 +18,7 @@ export function diagnose(run, bench, ctx) {
 
   // B10 고갈
   if (run.res.depletedDay != null && strat.kind === 'static' && strat.flow?.amount < 0) {
-    cards.push({ id: 'B10', level: 'warning', title: `${new Date(run.res.depletedDay * 864e5).getFullYear()}년에 돈이 바닥났어요`, why: '인출액이 수익보다 커서 원금이 계속 줄었어요.', alts: [{ kind: 'solveWithdraw', label: '끝까지 버티는 최대 인출액 찾기' }] });
+    cards.push({ id: 'B10', level: 'warning', title: `${new Date(run.res.depletedDay * 864e5).getFullYear()}년에 돈이 바닥났어요`, why: '인출액이 수익보다 커서 원금이 계속 줄었어요.', alts: [{ kind: 'solveWithdraw', label: '자금이 끝까지 유지되는 최대 인출액 찾기' }] });
   }
   // B1 큰 낙폭
   if (m.mdd <= -0.35) {
@@ -28,13 +28,13 @@ export function diagnose(run, bench, ctx) {
       if (maxW(strat) > 0.2 && strat.assets.length >= 5) alts.push({ kind: 'cap', cap: 20, label: '한 종목 최대 20%로 묶기' });
     } else {
       alts.push({ kind: 'widen', top: Math.max(strat.rank.top * 2, 5), label: `종목 수 ${Math.max(strat.rank.top * 2, 5)}개로 늘리기` });
-      alts.push({ kind: 'rankMix', key: defensive[0].key, pct: 30, label: `${defensive[0].label} 30% 함께 들고 가기` });
+      alts.push({ kind: 'rankMix', key: defensive[0].key, pct: 30, label: `${defensive[0].label} 30% 함께 담기` });
     }
-    cards.push({ id: 'B1', level: m.mdd <= -0.5 ? 'warning' : 'caution', title: `가장 크게는 ${pctAbs(m.mdd)} 떨어졌어요`, why: `${moneyText(ctx, m.initial)}이 한때 ${moneyText(ctx, m.initial * (1 + m.mdd))}까지 줄었다는 뜻이에요(시간가중 기준).`, alts, target: 'mdd' });
+    cards.push({ id: 'B1', level: m.mdd <= -0.5 ? 'warning' : 'caution', title: `최대 ${pctAbs(m.mdd)} 하락했어요`, why: `${moneyText(ctx, m.initial)}이 한때 ${moneyText(ctx, m.initial * (1 + m.mdd))}까지 줄었다는 뜻이에요(시간가중 기준).`, alts, target: 'mdd' });
   }
   // B2 벤치마크보다 덜 벌고 더 흔들림
   if (bench && m.cagr < m.benchCagr && m.vol > bench.m.vol) {
-    cards.push({ id: 'B2', level: 'caution', title: `${nm(bench.key)}보다 덜 벌고 더 흔들렸어요`, why: `연 ${pctAbs(m.cagr)} vs ${pctAbs(m.benchCagr)}, 변동성 ${pctAbs(m.vol)} vs ${pctAbs(bench.m.vol)}.`, alts: [{ kind: 'bench', label: `${nm(bench.key)} 100%` }, { kind: 'halfBench', label: `지금 전략 50 + ${nm(bench.key)} 50` }], target: 'sharpe' });
+    cards.push({ id: 'B2', level: 'caution', title: `${nm(bench.key)}보다 수익은 낮고 변동성은 컸어요`, why: `연 ${pctAbs(m.cagr)} vs ${pctAbs(m.benchCagr)}, 변동성 ${pctAbs(m.vol)} vs ${pctAbs(bench.m.vol)}.`, alts: [{ kind: 'bench', label: `${nm(bench.key)} 100%` }, { kind: 'halfBench', label: `지금 전략 50 + ${nm(bench.key)} 50` }], target: 'sharpe' });
   }
   // B6 집중: 개별 종목(ETF·펀드 제외)이 25%를 넘을 때
   const tot = strat.kind === 'static' ? strat.assets.reduce((t, a) => t + +a.w, 0) || 1 : 1;
@@ -44,7 +44,7 @@ export function diagnose(run, bench, ctx) {
     cards.push({ id: 'B6', level: 'caution', title: `개별 종목 ${nm(bigStock.key)}이 ${(+bigStock.w / tot * 100).toFixed(0)}%예요`, why: '한 회사의 실적이나 사건 하나에 전체가 크게 흔들릴 수 있어요.', alts, target: 'mdd' });
   }
   if (strat.kind === 'rank' && strat.rank.top - (strat.rank.from || 1) + 1 <= 3 && !cards.some((c) => c.id === 'B1')) {
-    cards.push({ id: 'B6', level: 'caution', title: `${strat.rank.top - (strat.rank.from || 1) + 1}종목에 다 걸었어요`, why: '순위가 바뀔 때마다 결과가 크게 달라질 수 있어요.', alts: [{ kind: 'widen', top: 5, label: '상위 5개로 늘리기' }, { kind: 'widen', top: 10, label: '상위 10개로 늘리기' }], target: 'mdd' });
+    cards.push({ id: 'B6', level: 'caution', title: `${strat.rank.top - (strat.rank.from || 1) + 1}종목에 전액을 투자했어요`, why: '순위가 바뀔 때마다 결과가 크게 달라질 수 있어요.', alts: [{ kind: 'widen', top: 5, label: '상위 5개로 늘리기' }, { kind: 'widen', top: 10, label: '상위 10개로 늘리기' }], target: 'mdd' });
   }
   // B3 짧은 기간
   if (m.months < 60) {
@@ -52,7 +52,7 @@ export function diagnose(run, bench, ctx) {
   }
   // B5 회전율
   if (strat.kind === 'rank' && run.res.turnover / Math.max(1, m.months / 12) > 2 && strat.rebalance === 'M') {
-    cards.push({ id: 'B5', level: 'info', title: `1년에 포트폴리오를 ${(run.res.turnover / (m.months / 12) * 100).toFixed(0)}% 갈아치웠어요`, why: '실제로는 수수료·세금·호가 차이가 수익을 깎아요.', alts: [{ kind: 'freq', freq: 'Q', label: '분기마다 바꾸기' }, { kind: 'fee', bp: 30, label: '거래비용 0.3%를 넣으면?' }], target: 'cagr' });
+    cards.push({ id: 'B5', level: 'info', title: `1년에 포트폴리오를 ${(run.res.turnover / (m.months / 12) * 100).toFixed(0)}% 교체했어요`, why: '실제로는 수수료·세금·호가 차이만큼 수익이 줄어요.', alts: [{ kind: 'freq', freq: 'Q', label: '분기마다 바꾸기' }, { kind: 'fee', bp: 30, label: '거래비용 0.3%를 넣으면?' }], target: 'cagr' });
   }
   return cards.slice(0, 3);
 }
@@ -131,7 +131,7 @@ const ETF_SETS = {
 const REB_NAME = { none: '안 함', M: '매월', Q: '분기마다', S: '반기마다', A: '매년', band: '밴드' };
 // 하락장 쉬기: 지수가 N개월 평균 아래면 월말에 단기채로(6·10·12개월은 결과가 비슷한 범주라 셋 다 시험)
 const TM_MONTHS = [6, 10, 12];
-const tmLabel = (mkt, n) => `${mkt === 'KR' ? '코스피200' : 'S&P 500'}이 ${n}개월 평균 아래면 단기채로 쉬기`;
+const tmLabel = (mkt, n) => `${mkt === 'KR' ? '코스피200' : 'S&P 500'}이 ${n}개월 평균 아래면 단기채로 대기`;
 const tmRule = (mkt, n) => ({ kind: 'switch', signal: mkt === 'KR' ? '069500' : 'SPY', sell: { type: 'ma', n, unit: 'm', op: 'below' }, buy: null, to: mkt === 'KR' ? '153130' : 'BIL', check: 'M' });
 
 /** 지금 전략에서 한 가지씩 바꾼 후보들(비중·리밸런싱·ETF 섞기·타이밍·순위 조건) */
@@ -155,10 +155,10 @@ export function altCandidates(run) {
         if (st.assets.every((a) => vols.get(a.key) > 0)) {
           const inv = st.assets.map((a) => 1 / vols.get(a.key)), t = inv.reduce((x, y) => x + y, 0);
           const w = st.assets.map((a, i) => ({ ...a, w: Math.round(inv[i] / t * 1000) / 10 }));
-          if (w.some((a, i) => Math.abs(a.w - +st.assets[i].w / tot * 100) > 2)) add('w-iv', '덜 흔들리는 종목에 더 싣기(변동성 반비례 비중)', 'strat', { strat: { ...st, assets: w } });
+          if (w.some((a, i) => Math.abs(a.w - +st.assets[i].w / tot * 100) > 2)) add('w-iv', '변동성이 작은 종목 비중 늘리기(변동성 반비례 비중)', 'strat', { strat: { ...st, assets: w } });
         }
       } catch { /* 자산별 통계가 없으면 건너뜀 */ }
-      if (st.assets.length >= 4 && st.assets.some((a) => +a.w / tot > 0.3)) add('w-cap', '한 종목 최대 25%로 묶기', 'alt', { alt: { kind: 'cap', cap: 25 } });
+      if (st.assets.length >= 4 && st.assets.some((a) => +a.w / tot > 0.3)) add('w-cap', '한 종목 최대 25%로 제한', 'alt', { alt: { kind: 'cap', cap: 25 } });
     }
     // ETF 섞기
     for (const [k, n] of [...ETF_SETS[mkt].def, ...ETF_SETS[mkt].grow]) {
@@ -183,7 +183,7 @@ export function altCandidates(run) {
       for (const [m, l] of [['x:rmom', '위험 조정 모멘텀'], ['x:lowbeta', '낮은 베타'], ...(fundOk ? [['x:vm', '가치+모멘텀'], ['x:multi4', '네 팩터 평균']] : [])]) if (m !== r.metric) add(`rk-m-${m}`, `순위 기준을 ${l}(팩터)로`, 'strat', { strat: { ...st, rank: { ...r, metric: m } } });
     }
     if (!st.timing?.kind) for (const n of TM_MONTHS) add(`tm-ma${n}`, tmLabel(mkt, n), 'strat', { strat: { ...st, timing: tmRule(mkt, n) } });
-    for (const [k, nm2] of [...ETF_SETS[mkt].def.slice(0, 3), ...ETF_SETS[mkt].grow.slice(0, 1)]) if (okFrom(k)) for (const pct of [20, 40]) add(`bl-${k}-${pct}`, `${nm2}(${k}) ${pct}% 함께 들고 가기`, 'blend', { key: k, pct });
+    for (const [k, nm2] of [...ETF_SETS[mkt].def.slice(0, 3), ...ETF_SETS[mkt].grow.slice(0, 1)]) if (okFrom(k)) for (const pct of [20, 40]) add(`bl-${k}-${pct}`, `${nm2}(${k}) ${pct}% 함께 담기`, 'blend', { key: k, pct });
   }
   return out;
 }
@@ -263,8 +263,8 @@ export function story(run, bench, fmtMoney, label) {
   const ymTxt = (ym) => `${Math.floor(ym / 100)}년 ${ym % 100}월`;
   const out = [];
   const flowTxt = run.strat.flow?.amount ? (run.strat.flow.amount > 0 ? `(투자 원금 합계 ${fmtMoney(m.invested)})` : '') : '';
-  out.push(`${ymTxt(run.res.startYm)}에 <strong>${fmtMoney(m.initial)}</strong>을 넣었다면 ${ymTxt(m.end)}에 <strong>${fmtMoney(m.final)}</strong>이 됐어요${flowTxt}. 연 ${(m.cagr * 100).toFixed(1)}%예요.` + (bench ? ` 같은 기간 ${label(bench.key)}는 ${fmtMoney(bench.m.final)}.` : ''));
-  out.push(`${m.monthlyR.length}개월 중 ${m.posMonths}개월(${(m.posRatio * 100).toFixed(0)}%)이 올랐어요.` + (m.best && m.worst && m.best.year !== m.worst.year ? ` 가장 좋았던 해는 ${m.best.year}년(${(m.best.r * 100).toFixed(1)}%), 가장 나빴던 해는 ${m.worst.year}년(${(m.worst.r * 100).toFixed(1)}%).` : ''));
+  out.push(`${ymTxt(run.res.startYm)}에 <strong>${fmtMoney(m.initial)}</strong>을 투자했다면 ${ymTxt(m.end)}에 <strong>${fmtMoney(m.final)}</strong>이 됐어요${flowTxt}. 연 ${(m.cagr * 100).toFixed(1)}%예요.` + (bench ? ` 같은 기간 ${label(bench.key)}는 ${fmtMoney(bench.m.final)}.` : ''));
+  out.push(`${m.monthlyR.length}개월 중 ${m.posMonths}개월(${(m.posRatio * 100).toFixed(0)}%)에 올랐어요.` + (m.best && m.worst && m.best.year !== m.worst.year ? ` 가장 좋았던 해는 ${m.best.year}년(${(m.best.r * 100).toFixed(1)}%), 가장 나빴던 해는 ${m.worst.year}년(${(m.worst.r * 100).toFixed(1)}%).` : ''));
   if (run.res.rankHistory?.length) {
     const h = run.res.rankHistory;
     let changes = 0; const held = {};
@@ -273,7 +273,7 @@ export function story(run, bench, fmtMoney, label) {
       if (i && h[i].picks.map((p) => p.key).sort().join() !== h[i - 1].picks.map((p) => p.key).sort().join()) changes++;
     }
     const longest = Object.entries(held).sort((a, b) => b[1] - a[1])[0];
-    out.push(`${h.length}번 다시 고르는 동안 종목이 ${changes}번 바뀌었고, 가장 오래 들고 있던 종목은 ${label(longest[0])}(${longest[1]}번)이에요.`);
+    out.push(`${h.length}번 다시 고르는 동안 ${changes}번 교체했고, 가장 오래 보유한 종목은 ${label(longest[0])}(${longest[1]}번)이에요.`);
   }
   return out;
 }

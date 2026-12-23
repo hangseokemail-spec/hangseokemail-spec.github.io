@@ -108,7 +108,7 @@ function f4(){const W=(MON&&(MON.weeks&&MON.weeks.length?MON.weeks:(MON.months||
  const R=readSet(),E=((UPD&&UPD.events)||[]).slice().reverse().slice(0,60),nU=E.filter(e=>!R[evKey(e)]).length;
  $('#f4').innerHTML=`<div class="c"><h3>주간 총평 <small>매주 토요일</small></h3>${W.length?`<div class="wk">${W.slice(0,8).map((x,i)=>`<button data-wi="${i}" class="${i===WI?'on':''}">${esc(x.label||x.month)}</button>`).join('')}</div>
 <div style="font-size:15px;font-weight:800;line-height:1.45;margin-bottom:4px">${esc(w.title||'')}</div><div class="note" style="color:#374151;font-size:13px;margin-bottom:8px">${esc(w.summary||'')}</div>
-<div class="mg">${card('this_week','이번 주 새로 본 것','')}${card('changed','지난주 판단에서 바뀐 것','a')}${card('good','좋은 곳','g')}${card('bad','문제','r')}${card('risk','위험','a')}${card('bottleneck','병목은 어디로','')}</div>`:`<div class="note">${MON?'첫 주간 총평을 서버가 쓰는 중입니다.':'불러오는 중…'}</div>`}</div>
+<div class="mg">${card('this_week','이번 주 새로 본 것','')}${card('changed','지난주 판단에서 바뀐 것','a')}${card('good','좋은 곳','g')}${card('bad','문제','r')}${card('risk','위험','a')}${card('bottleneck','병목은 어디로','')}</div>`:`<div class="note">${MON?'첫 주간 총평을 작성하는 중입니다.':'불러오는 중…'}</div>`}</div>
 <div class="c"><h3>새로 들어온 분석 <small>최근 ${E.length}건 · 파란 점 = 이 기기에서 아직 안 봄 ${nU}건</small></h3><div class="scr">${E.map(e=>`<div class="ev ${R[evKey(e)]?'rd':''}" data-href="c/${esc(e.t)}.html${e.kind==='call'?'#p4':''}" data-ek="${esc(evKey(e))}"><span class="dot"></span><span class="dim">${esc(md(e.d))}<br>${esc(KN[e.kind]||e.kind)}</span><span><b>${esc(KO[e.t]||e.t)}</b>${KO[e.t]?tk(e.t,KO[e.t]):''} ${esc(e.line||'')}</span></div>`).join('')||`<div class="note">${UPD?'아직 없음':'불러오는 중…'}</div>`}</div></div>`;fitMg();snapAll()}
 /* 12/22 석스님 "위아래 잘리지 않게": 주간 총평 여섯 칸은 글이 다 보일 때까지 왼쪽 단을 넓히고, 모자라면 글자를 반 단계씩 줄인다 */
 const wideV=()=>innerWidth>900&&innerHeight>560;
@@ -140,9 +140,9 @@ function openSettings(){let m=$('#optm');if(m)m.remove();m=document.createElemen
   if(status===401){ob.innerHTML='<div>석스님 기기에서 비밀번호를 한 번 넣으면 1년 기억합니다.</div><input type="password" id="o-pw" placeholder="비밀번호" autocomplete="current-password"><div class="bt"><button id="o-x">닫기</button><button class="b1" id="o-l">열기</button></div><div id="o-e" class="neg"></div>';
    ob.querySelector('#o-x').onclick=close;ob.querySelector('#o-l').onclick=()=>api('/radar/login',{pw:$('#o-pw').value}).then(({status})=>{if(status===200)show();else $('#o-e').textContent='비밀번호가 맞지 않아요'}).catch(()=>{$('#o-e').textContent='서버에 닿지 못했어요'});return}
   if(!j.ok)throw new Error(j.error||'실패');const cur=j.model||'claude-sonnet-5-6';
-  ob.innerHTML=`<label>질문 풀이 모델<select id="o-m">${MODELS.map(([v,n])=>`<option value="${v}"${v===cur?' selected':''}>${n}</option>`).join('')}</select></label><div>풀이·번역은 서버가 가진 Claude 키로 만들고, 한 번 만든 풀이는 저장해 다시 부르지 않습니다.</div><div class="bt" style="margin-top:10px"><button id="o-x">닫기</button><button class="b1" id="o-s">저장</button></div><div id="o-e" class="neg"></div>`;
+  ob.innerHTML=`<label>질문 풀이 모델<select id="o-m">${MODELS.map(([v,n])=>`<option value="${v}"${v===cur?' selected':''}>${n}</option>`).join('')}</select></label><div>풀이·번역은 서버에 있는 Claude 키로 만들고, 한 번 만든 풀이는 저장해 다시 부르지 않습니다.</div><div class="bt" style="margin-top:10px"><button id="o-x">닫기</button><button class="b1" id="o-s">저장</button></div><div id="o-e" class="neg"></div>`;
   ob.querySelector('#o-x').onclick=close;ob.querySelector('#o-s').onclick=()=>api('/radar/opt',{model:$('#o-m').value}).then(({j})=>{if(j.ok)close();else $('#o-e').textContent=j.error||'저장하지 못했어요'}).catch(()=>{$('#o-e').textContent='서버에 닿지 못했어요'})
- }).catch(err=>{ob.innerHTML=`설정을 못 불러왔어요 — ${esc(err.message)}`});show()}
+ }).catch(err=>{ob.innerHTML=`설정을 불러오지 못했습니다 — ${esc(err.message)}`});show()}
 $('#gear').onclick=openSettings;
 /* ══ 1. 실적 흐름 — 135곳을 점 하나씩: 가로는 매출 성장, 세로는 발표 다음 날 주가 ══ */
 const C3={accel:['빨라짐','#c92a3a'],hold:['비슷함','#8a99b3'],slow:['둔화','#1f5fbf']},WD=s=>[...s].reduce((q,z)=>q+(/[\x00-\x7f]/.test(z)?6.8:12.2),0);

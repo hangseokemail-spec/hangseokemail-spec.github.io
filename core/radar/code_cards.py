@@ -22,7 +22,7 @@ CIK_FIX = {'PSTG': 1474432, 'BRK-A': 1067983}  # 퓨어스토리지 → SEC 이�
 KEEP = ('end', 'form', 'filed', 'fy', 'fp', 'revenue', 'gross_profit', 'op_income', 'net_income', 'eps_diluted', 'capex', 'op_cash', 'inventory',
         'receivables', 'rpo', 'gross_margin_pct', 'op_margin_pct', 'revenue_yoy_pct', 'revenue_qoq_pct', 'capex_yoy_pct', 'capex_qoq_pct',
         'op_income_yoy_pct', 'inventory_yoy_pct', 'receivables_yoy_pct', 'rpo_yoy_pct', 'gross_margin_qoq_bp')
-FOREIGN_WHY = '분기 숫자 없음 — 외국 상장(20-F·6-K)이라 SEC에는 반기·연간 숫자만 있다'
+FOREIGN_WHY = '분기 실적 없음 — 외국 상장(20-F·6-K)이라 SEC에는 반기·연간 실적만 있다'
 
 
 def jl(p, d=None):
@@ -240,9 +240,9 @@ def apply(out, hub=None, cc=None, add_missing=True, ledger=None):
         n['src'] = 'SEC XBRL(코드 카드)'
         warns = V.warnings_from(n)
         v = V.verdict_of(n, {}, warns, [])
-        v['note'] = 'AI 0 — 경영진 말·질의응답 요지는 아직 없다'
+        v['note'] = 'AI 0 — 경영진 발언·질의응답 요지는 아직 없다'
         if late:
-            v['note'] += f' · {late[5:7].lstrip("0")}/{late[8:].lstrip("0")} 발표한 분기 숫자는 SEC 표에 아직 없다(10-Q 반영 전이거나 태그가 다름)'
+            v['note'] += f' · {late[5:7].lstrip("0")}/{late[8:].lstrip("0")} 발표한 분기 실적은 SEC 표에 아직 없다(10-Q 반영 전이거나 태그가 다름)'
         rx = None
         try:
             prx = co.get('reaction') or {}

@@ -106,10 +106,24 @@ RULES_WORK = """
 - 특정 종목의 매수·매도를 권하지 않는다. 석스님의 보유 종목·비중은 언급하거나 추측하지 않는다."""
 
 
+def say_guide():
+    """말투 기준(core/polish/plain.py, 12/23 석스님 "첨부터 이렇게 안쓰면 되는데") — 못 읽으면 빈 글."""
+    try:
+        import importlib.util
+        sp = importlib.util.spec_from_file_location('seoks_plain', os.path.join(ROOT, 'core', 'polish', 'plain.py'))
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        return '\n\n' + m.guide()
+    except Exception:  # noqa: BLE001
+        return ''
+
+
 def full_prompt(req, extra=''):
-    """일감 지시문 + (extra: D줄이 붙이는 파일 본문) + 공통 규칙 — 규칙이 맨 끝에 오게."""
+    """일감 지시문 + (extra: D줄이 붙이는 파일 본문) + 말투 기준 + 공통 규칙 — 규칙이 맨 끝에 오게."""
     want = req.get('want', 'json')
     body = req['prompt'].rstrip() + (('\n\n' + extra.strip()) if extra else '')
+    if req.get('rules') != 'review':
+        body += say_guide()
     if req.get('rules') == 'review':  # 두 번째 시각(2026-12-08 석스님) — core/tools/second_opinion.py
         return body + RULES_REVIEW
     if req.get('rules') == 'polish':  # 석스 브리프 윤문(2026-12-08 석스님) — 조사 규칙(출처 칸 채우기) 대신

@@ -10,12 +10,12 @@ from panel import ttm, yago
 
 BANK = {'JPM', 'BAC', 'WFC', 'C', 'GS', 'MS', 'SCHW', 'AXP', 'SOFI'}
 REIT = {'AMT', 'PLD', 'DLR', 'EQIX', 'O'}
-HOLD = {'BRK-B': '투자 평가이익이 순이익을 크게 흔들고 사업이 여럿이라 한 가지 식으로 값을 재지 않습니다', 'MSTR': '비트코인 보유가 값의 대부분이라 사업 실적으로 값을 잴 수 없습니다'}
+HOLD = {'BRK-B': '투자 평가이익에 따라 순이익 변동이 크고 사업도 여러 가지라 한 가지 방식으로 가치를 평가하지 않습니다', 'MSTR': '기업가치의 대부분이 보유한 비트코인이라 사업 실적으로는 가치를 평가할 수 없습니다'}
 STEADY = {'LIN', 'KMI', 'WMB', 'OKE'}     # 요금·장기 계약 중심이라 원자재 값에 덜 흔들린다
 # 사업을 떼어 낸 회사: 주가는 떼어 낸 만큼 고쳐져 있는데 옛 이익에는 그 사업이 들어 있어, 그 전 PER은 실제보다 낮게 보인다. 그 뒤만 비교한다
 SPIN = {'GE': '2024-04', 'MMM': '2024-04', 'WDC': '2025-02', 'DHR': '2023-10', 'JNJ': '2023-08', 'RTX': '2020-04', 'T': '2022-04', 'IBM': '2021-11', 'CMCSA': '2026-01', 'DELL': '2021-11', 'MRK': '2021-06', 'PFE': '2020-11', 'HON': '2026-06', 'ABT': '2013-01'}
 NAMES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'names.json')))   # 공동 명부에 한글 이름이 없는 회사
-INSURE = '보험사는 보험금 준비금과 투자 손익이 이익을 흔들어 아직 값을 재는 법이 없습니다'
+INSURE = '보험사는 보험금 준비금과 투자 손익에 따라 이익 변동이 커 아직 가치를 평가할 방법이 없습니다'
 for _t, _x in pool.extra().items():   # 새로 넓힌 회사는 SEC 업종 번호로 나눈다(봉인 시험과 같은 규칙)
     _s = int(_x.get('sic') or 0)
     if _s in (6021, 6022, 6211) or _t == 'SYF': BANK.add(_t)
@@ -97,9 +97,9 @@ def quality(R, i, f):
     mu, sd = f['mb'], st.pstdev(hist) if len(hist) >= 8 else 0
     a, b = T(f['use'], i - 4) if i >= 7 else None, T('rev', i - 4) if i >= 7 else None; now = f['m'] if f['norm'] or T(raw) is None else T(raw) / f['rev']; dm = now - a / b if a is not None and b else None
     ch.append(dict(id='growth', name='매출이 줄고 있지 않은가', ok=f['y0'] > -.03, v=f['y0'], lim=-.03, text=f"{q1} 매출이 1년 전 같은 분기보다 {f['y0'] * 100:+.0f}%"))
-    ch.append(dict(id='peak', name='이익률이 자기 평균보다 지나치게 높지 않은가', ok=None if len(hist) < 8 else not (f['m'] > mu + 1.5 * sd and f['m'] > mu * 1.35 or len(hist) < 14 and f['m'] > 2 * max(mu, .01)), v=f['m'], lim=max(mu + 1.5 * sd, mu * 1.35) if len(hist) >= 14 else min(max(mu + 1.5 * sd, mu * 1.35), 2 * max(mu, .01)), text=f"{q4} {pc(f['m'], 1)}, 최근 5년 평균 {pc(mu, 1)}"))
-    ch.append(dict(id='margin', name='이익률이 무너지고 있지 않은가', ok=None if dm is None else dm > -max(.03, .2 * abs(f['m'])), v=dm, lim=-max(.03, .2 * abs(f['m'])), text=None if dm is None else f'{q4}를 1년 전 4분기와 견주면 {dm * 100:+.1f}%p'))
-    if odd or f['norm']: ch.append(dict(id='oneoff', name='이익이 평소 모습인가', ok=False, text='한 번뿐인 것으로 보이는 큰 손익이 섞여 있어 평소 이익률로 바꿔 계산했습니다'))
+    ch.append(dict(id='peak', name='이익률이 이 회사 평균보다 지나치게 높지 않은가', ok=None if len(hist) < 8 else not (f['m'] > mu + 1.5 * sd and f['m'] > mu * 1.35 or len(hist) < 14 and f['m'] > 2 * max(mu, .01)), v=f['m'], lim=max(mu + 1.5 * sd, mu * 1.35) if len(hist) >= 14 else min(max(mu + 1.5 * sd, mu * 1.35), 2 * max(mu, .01)), text=f"{q4} {pc(f['m'], 1)}, 최근 5년 평균 {pc(mu, 1)}"))
+    ch.append(dict(id='margin', name='이익률이 크게 떨어지고 있지 않은가', ok=None if dm is None else dm > -max(.03, .2 * abs(f['m'])), v=dm, lim=-max(.03, .2 * abs(f['m'])), text=None if dm is None else f'{q4}를 1년 전 4분기와 비교하면 {dm * 100:+.1f}%p'))
+    if odd or f['norm']: ch.append(dict(id='oneoff', name='이익이 평소 수준인가', ok=False, text='일회성으로 보이는 큰 손익이 섞여 있어 평소 이익률로 바꿔 계산했습니다'))
     ch.append(dict(id='cash', name='장부상 이익이 현금으로 들어오는가', ok=None if cfo is None or not ni or ni <= 0 else cfo > .7 * ni, v=cfo / ni if cfo is not None and ni else None, lim=.7, text=None if cfo is None or not ni or ni <= 0 else f'{q4} 순이익 1달러당 영업현금 {cfo / ni:.2f}달러'))
     ch.append(dict(id='fcf', name='투자하고도 현금이 남는가', ok=None if fcf is None else fcf > 0, v=fcf, lim=0, text=None if fcf is None else f'{q4} 잉여현금 {won(fcf)}'))
     return ch, dm, fcf
@@ -108,10 +108,10 @@ def quality(R, i, f):
 def mixed(R, i):
     """매출 기준이 섞여 성장률을 견줄 수 없으면 그 까닭. 최근 여덟 분기(올해 넷 + 작년 넷)가 모두 같은 기준이어야 한다."""
     W = R[max(0, i - 7):i + 1]; new = sum(not r.get('old') for r in W)
-    if any(r.get('mix') for r in W): return '다시 낸 연간 매출과 처음 낸 분기 매출의 기준이 달라 분기 매출을 만들 수 없습니다. 같은 기준의 숫자가 나올 때까지 판정을 미룹니다'
-    if new < len(W): return f'사업을 떼어 내는 등으로 매출 기준이 바뀌었는데, 새 기준으로 나온 분기가 최근 여덟 분기 가운데 {new}개뿐입니다. 여덟 분기가 모두 같은 기준이 될 때까지 판정을 미룹니다'
+    if any(r.get('mix') for r in W): return '다시 공시한 연간 매출과 처음 공시한 분기 매출의 기준이 달라 분기 매출을 계산할 수 없습니다. 같은 기준의 숫자가 나올 때까지 판정을 보류합니다'
+    if new < len(W): return f'사업 분리 등으로 매출 기준이 바뀌었는데, 새 기준으로 나온 분기가 최근 여덟 분기 가운데 {new}개뿐입니다. 여덟 분기가 모두 같은 기준이 될 때까지 판정을 보류합니다'
     a, b = yago(R, i, 'rev'), yago(R, i - 1, 'rev')
-    if not R[i].get('seen') and a and b and R[i]['rev'] and R[i - 1]['rev'] and abs(R[i]['rev'] / a - R[i - 1]['rev'] / b) > JUMP: return '새 분기의 매출 성장률이 앞 분기와 크게 달라, 매출 기준이 바뀐 것인지 원자료와 맞춰 볼 때까지 판정을 미룹니다'
+    if not R[i].get('seen') and a and b and R[i]['rev'] and R[i - 1]['rev'] and abs(R[i]['rev'] / a - R[i - 1]['rev'] / b) > JUMP: return '새 분기의 매출 성장률이 앞 분기와 크게 달라, 매출 기준이 바뀐 것인지 원자료와 대조할 때까지 판정을 보류합니다'
 
 
 def series(R, f):
@@ -137,38 +137,38 @@ def analyze(t, asof=None, price=None, lib=None):
         c = _analyze(t, asof, price, lib, True)
         if c.get('entry') != o['entry']:
             o = _analyze(t, asof, price, lib, stop=True)
-            return o | dict(kind='hold', status='partial', reason='사업을 떼어 내는 등으로 매출 기준이 바뀌었습니다. 옛 기준의 이익률을 넣느냐 빼느냐에 따라 답이 달라져 판정을 미룹니다')
+            return o | dict(kind='hold', status='partial', reason='사업 분리 등으로 매출 기준이 바뀌었습니다. 이전 기준의 이익률을 포함하느냐 제외하느냐에 따라 판정이 달라져 판정을 보류합니다')
     return o
 
 
 def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
     t = t.upper().replace('.', '-'); today = asof or dt.date.today().isoformat(); pr = pool.profile().get(t) or {}; name = NAMES['name'].get(t) or pr.get('name_ko') or pr.get('name') or t; what = pr.get('what_ko') or pr.get('industry_ko') or pr.get('industry')
     o = dict(t=t, name=name, name_en=pr.get('name'), what=NAMES['what'].get(what, what), desc=pr.get('desc_ko'), sector=pr.get('sector'), asof=today, rules=RULES, model=model.VERSION)
-    if asof and t in pool.extra(): return o | dict(status='unsupported', reason='이 회사는 지금 판정만 합니다. 지난 날짜의 자료는 따로 남기지 않았습니다')
-    if pr.get('etf'): return o | dict(status='unsupported', reason='ETF는 회사가 아니라서 실적으로 값을 재지 않습니다')
+    if asof and t in pool.extra(): return o | dict(status='unsupported', reason='이 회사는 지금 시점의 판정만 합니다. 지난 날짜의 자료는 따로 남기지 않았습니다')
+    if pr.get('etf'): return o | dict(status='unsupported', reason='ETF는 회사가 아니라서 실적으로 가치를 평가하지 않습니다')
     R = pool.rows(t, asof); P = pool.px(t)
     if cut: R = [r for r in R if not r.get('old')]
-    if not R or not P: return o | dict(status='unsupported', reason='공식 분기 재무 자료가 풀에 없는 종목입니다')
+    if not R or not P: return o | dict(status='unsupported', reason='공식 분기 재무 자료를 확보하지 못한 종목입니다')
     c = pool.close(t, today)
-    if not c or len(R) < 9: return o | dict(status='unsupported', reason='분기 실적이 2년치보다 짧아 추정할 수 없습니다')
+    if not c or len(R) < 9: return o | dict(status='unsupported', reason='분기 실적 기록이 2년보다 짧아 추정할 수 없습니다')
     i = len(R) - 1; r = R[i]; f = model.feat(R, i); H = history(t, R, today)
     if not f or not H: return o | dict(status='unsupported', reason='최근 매출이나 주식 수 자료가 비어 있습니다')
-    if (D(today) - D(r['end'])).days > 200 or H[-1]['i'] != i: return o | dict(status='unsupported', reason=f"가장 최근 재무 자료가 {r['end']} 분기로 오래됐습니다")
+    if (D(today) - D(r['end'])).days > 200 or H[-1]['i'] != i: return o | dict(status='unsupported', reason=f"가장 최근 재무 자료가 {r['end']} 분기 것이라 오래됐습니다")
     sh = shares(t, R); px_ = price or c[1]; mc = px_ * sh; cs = pool.cards(t, asof); G = guide.summary(R, cs, today); ne = pool.next_earn(t, today)
     ch, dm, fcf = quality(R, i, f); late = (D(today) - D(r['end'])).days > 135
     o |= dict(newfrom=next((x['end'] for x in R if not x.get('old')), None), oldq=sum(bool(x.get('old')) for x in R[max(0, i - 22):]), status='ok', price=px_, price_d=c[0], sh=sh, mc=mc, end=r['end'], filed=r['filed'], late=late, next=ne, use=f['use'], rev=f['rev'], y0=f['y0'], g_ttm=f['g'], m=f['m'], mb=f['mb'], dm=dm, fcf=fcf,
               ni=ttm(R, i, 'ni'), checks=ch, own=own(H), _H=H, hist=[[h['d'][:7], *(round(h[k], 2) if h[k] else None for k in ('pe', 'pb', 'ps'))] for h in H[-121:]], q=series(R, f)[-44:], said=said(t, cs),
               track=[dict(end=x['end'], gap=x['gap'], guide=x['guide'], actual=x['actual'], said=x['said']) for x in (G or {}).get('track', [])], kind='normal')
     q1, yb = R[i - 1]['rev'], yago(R, i, 'rev')
-    if q1 and yb and r['rev'] < .72 * q1 and r['rev'] < .72 * yb: return o | dict(kind='split', status='partial', reason='최근 분기 매출이 갑자기 3분의 1 가까이 줄었습니다. 사업을 떼어 낸 것으로 보여, 새 모습의 네 분기가 쌓일 때까지 값을 재지 않습니다')
-    if t in REIT: return o | dict(kind='reit', status='partial', reason='리츠는 감가상각이 커서 순이익으로 값을 재면 틀립니다')
+    if q1 and yb and r['rev'] < .72 * q1 and r['rev'] < .72 * yb: return o | dict(kind='split', status='partial', reason='최근 분기 매출이 갑자기 3분의 1 가까이 줄었습니다. 사업을 분리한 것으로 보여, 바뀐 사업 기준으로 네 분기가 쌓일 때까지 가치를 평가하지 않습니다')
+    if t in REIT: return o | dict(kind='reit', status='partial', reason='리츠는 감가상각이 커서 순이익으로는 가치를 제대로 평가할 수 없습니다')
     x = mixed(R, i)
     if x and t not in BANK: return o | dict(kind='hold', status='partial', reason=x)
     if t in HOLD: return o | dict(kind='hold', status='partial', reason=HOLD[t])
     if t in pool.extra() and pr.get('mcap') and pr.get('asof'):   # 새로 넓힌 회사: 다른 원천의 시가총액과 크게 어긋나면 주식 수를 믿지 않는다
         k = pool.close(t, pr['asof'])
-        if k and not .75 < pr['mcap'] * 1e6 / (sh * k[1]) < 1.33: return o | dict(kind='hold', status='partial', reason='시가총액이 다른 자료와 크게 어긋납니다. 합병이나 여러 종류의 주식 때문에 주식 수가 맞지 않는 것으로 보여 판정을 미룹니다')
-    if t in pool.extra() and o['ni'] and 0 < mc < 3 * o['ni']: return o | dict(kind='hold', status='partial', reason='시가총액이 한 해 순이익의 세 배도 안 되게 나옵니다. 주식 수 자료가 맞지 않는 것으로 보여 판정을 미룹니다')
+        if k and not .75 < pr['mcap'] * 1e6 / (sh * k[1]) < 1.33: return o | dict(kind='hold', status='partial', reason='시가총액이 다른 자료와 크게 어긋납니다. 합병이나 여러 종류의 주식 때문에 주식 수가 맞지 않는 것으로 보여 판정을 보류합니다')
+    if t in pool.extra() and o['ni'] and 0 < mc < 3 * o['ni']: return o | dict(kind='hold', status='partial', reason='시가총액이 한 해 순이익의 세 배에도 못 미치는 것으로 나옵니다. 주식 수 자료가 맞지 않는 것으로 보여 판정을 보류합니다')
     if t in BANK: return bank(o, R, i, mc, sh)
     if stop: return o
     cni, conv = model.core(R, i, f)
@@ -192,7 +192,7 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
               gsrc=None if not G or (G['y0'] is None and G['g'] is None) else dict(call=G['call'], y0=G['y0'], g=G['g'], beat=G['beat'], item=(G.get('src') or G['gsrc'])['g'].get('item'), value=(G.get('src') or G['gsrc'])['g'].get('value'), item2=G['gsrc']['g'].get('item') if G.get('gsrc') else None, value2=G['gsrc']['g'].get('value') if G.get('gsrc') else None))
     g5 = math.prod(1 + x[1] for x in gs) ** .2 - 1; j = max(3, i - 20); y = (i - j) / 4; past = ttm(R, j, 'rev'); o['g5'] = g5; o['g5past'] = (f['rev'] / past) ** (1 / y) - 1 if past and past > 0 and y >= 3 and not R[j - 3].get('old') else None
     o['g5lo'] = math.prod(1 + x[0] for x in gs) ** .2 - 1; o['g5hi'] = math.prod(1 + x[2] for x in gs) ** .2 - 1
-    if cni <= 0 or f['m'] <= .02 or min(ms) <= 0: return o | dict(kind='loss', status='partial', reason='아직 이익이 없거나 너무 얇아서 이익으로 값을 잴 수 없습니다')
+    if cni <= 0 or f['m'] <= .02 or min(ms) <= 0: return o | dict(kind='loss', status='partial', reason='아직 이익이 없거나 너무 적어서 이익으로 가치를 평가할 수 없습니다')
     # 자기 과거 중간 PER(일회성을 걷어 낸 이익 기준)
     cp = []
     for h in H[-121:]:
@@ -229,11 +229,11 @@ def decide(o):
 
 def bank(o, R, i, mc, sh):
     ro = [ttm(R, k, 'ni') / st.mean([R[m]['eq'] for m in range(k - 3, k + 1)]) for k in range(max(3, i - 27), i + 1) if ttm(R, k, 'ni') is not None and all(R[m]['eq'] for m in range(k - 3, k + 1))]
-    if len(ro) < 8 or not R[i]['eq']: return o | dict(kind='bank', status='partial', reason='자기자본 자료가 짧아 값을 재지 않습니다')
+    if len(ro) < 8 or not R[i]['eq']: return o | dict(kind='bank', status='partial', reason='자기자본 자료 기간이 짧아 가치를 평가하지 않습니다')
     now, avg = ro[-1], st.mean(ro[-20:]); roe = .6 * now + .4 * avg; sd = clip(st.pstdev(ro[-20:]) * .8, .01, .03); g = clip(o['g_ttm'] * .3 + .035, .02, .07); eq = R[i]['eq']
     f = lambda x, m: model.bank_irr(eq, x, min(g, x * .8), m, (.11 + .5 * (avg - .11) if avg > .11 else min(.11, max(avg, now) + .01)) + .6 * (x - roe)); e = f(roe, mc); at = lambda x, tgt: model.price_for(lambda m: f(x, m), tgt, mc) / sh
     o |= dict(kind='bank', roe=now, roe_avg=avg, roe_used=roe, bg=g, eq=eq, roes=[[R[i - len(ro) + 1 + k]['end'], round(x, 4)] for k, x in enumerate(ro)], er=e, er_lo=f(roe - sd, mc), er_hi=f(roe + sd, mc), buy_px=at(roe, BUY), avoid_px=at(roe, AVOID), rf_px=at(roe, RF), buy_lo=at(roe - sd, BUY), buy_hi=at(roe + sd, BUY))
-    o['checks'] = [c for c in o['checks'] if c['id'] == 'growth'] + [dict(id='margin', name='자기자본이익률이 무너지고 있지 않은가', ok=now > avg - .025, v=now, lim=avg - .025, text=f'지난 4분기 {pc(now, 1)}, 최근 5년 평균 {pc(avg, 1)}')]
+    o['checks'] = [c for c in o['checks'] if c['id'] == 'growth'] + [dict(id='margin', name='자기자본이익률이 크게 떨어지고 있지 않은가', ok=now > avg - .025, v=now, lim=avg - .025, text=f'지난 4분기 {pc(now, 1)}, 최근 5년 평균 {pc(avg, 1)}')]
     return o | decide(o) | dict(_er=lambda k=1, dg=0, dm=0: (f(roe + dm, mc * k), f(roe - sd + dm, mc * k)))
 
 
