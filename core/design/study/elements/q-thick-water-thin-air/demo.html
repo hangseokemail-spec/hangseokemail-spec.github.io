@@ -41,7 +41,7 @@ const F={x:0,y:0,on:false};let auto=true,ap=0,at=0,used=0,drops=[],bub=[],rip=[]
 const ball={x:120,y:-10,vx:0,vy:0,a:0,w:0,r:31,hit:0};
 const buoy={x:-190,a:0,w:0};const fish=[...Array(15)].map((_,i)=>({x:R()*500-250,y:180+R()*180,a:0,v:50,p:R()*9,s:.8+R()*.5}));
 const cam={y:0,z:1};
-const K={thrust:2750,drag:2.55,side:7.5,g:1500,turn:8.5}; // 물속 한계 빠르기 = 2750 / 2.55 = 1078
+const K={thrust:2750,drag:2.55,side:7.5,g:1350,turn:8.5}; // 물속 한계 빠르기 = 2750 / 2.55 = 1078
 function step(dt){const wl=surf(P.x);
  if(SM.plain){const k=ease(7,dt),ox=P.x,oy=P.y;if(F.on||auto){P.x+=(F.x-P.x)*k;P.y+=(F.y-P.y)*k}P.vx=(P.x-ox)/dt;P.vy=(P.y-oy)/dt;const v=Math.hypot(P.vx,P.vy);if(v>30)P.h+=wrap(Math.atan2(P.vy,P.vx)-P.h)*ease(14,dt);P.ph+=dt*8;P.sm+=(cl(v/500,0,1)-P.sm)*ease(8,dt);P.inw=P.y>wl}
  else{const dx=F.x-P.x,dy=F.y-P.y,d=Math.hypot(dx,dy),act=F.on||auto,under=P.y>wl;
@@ -60,11 +60,11 @@ function step(dt){const wl=surf(P.x);
  B[0].x=P.x;B[0].y=P.y;for(let i=1;i<N;i++){const a=B[i-1],b=B[i],q=Math.atan2(b.y-a.y,b.x-a.x),pr=i===1?P.h+PI:Math.atan2(a.y-B[i-2].y,a.x-B[i-2].x),k=pr+cl(wrap(q-pr),-.42,.42);b.x=a.x+Math.cos(k)*L;b.y=a.y+Math.sin(k)*L}
  // 공
  const bs=surf(ball.x),dep=ball.y+ball.r*.45-bs;if(dep>0){ball.vy-=(dep*70+0)*dt;ball.vy*=1-3.2*dt;ball.vx*=1-1.1*dt;ball.w+=(ball.vx/ball.r-ball.w)*ease(3,dt);if(!ball.wet&&ball.vy>160){hitW(ball.x,ball.vy*.5,2.4);spray(ball.x,bs,ball.vy/1600,0,1)}ball.wet=true}else{ball.vy+=820*dt;ball.wet=false}
- ball.vy=cl(ball.vy,-1250,900);ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.a+=ball.w*dt;ball.vx-=ball.x*.12*dt;if(Math.abs(ball.x)>VW/2-ball.r){ball.x=Math.sign(ball.x)*(VW/2-ball.r);ball.vx*=-.7}ball.hit=Math.max(0,ball.hit-dt*5);
+ ball.vy=cl(ball.vy,-960,900);ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.a+=ball.w*dt;ball.vx-=ball.x*.12*dt;if(Math.abs(ball.x)>VW/2-ball.r){ball.x=Math.sign(ball.x)*(VW/2-ball.r);ball.vx*=-.7}ball.hit=Math.max(0,ball.hit-dt*5);
  if(!SM.plain)for(let i=0;i<7;i++){const b=B[i],r=ball.r+[17,22,23,21,18,14,9][i],dx=ball.x-b.x,dy=ball.y-b.y,q=Math.hypot(dx,dy);if(q<r&&q>1){const nx=dx/q,ny=dy/q,rv=(ball.vx-P.vx)*nx+(ball.vy-P.vy)*ny;ball.x+=nx*(r-q);ball.y+=ny*(r-q);if(rv<0){ball.vx-=nx*rv*1.45;ball.vy-=ny*rv*1.45+60;ball.w=(ball.vx)/ball.r*.6+R()*4-2;if(rv<-150){ball.hit=1;boing(-rv);if(!auto)SM.buzz(8)}}}}
  // 물낯
  for(let i=1;i<GN-1;i++)wv[i]+=((wh[i-1]+wh[i+1]-2*wh[i])*560-wh[i]*16-wv[i]*1.5)*dt;for(let i=1;i<GN-1;i++)wh[i]=cl(wh[i]+wv[i]*dt,-90,90)}
-function spray(x,y,k,vx,dn){const n=(SM.calm?14:64)*k;for(let i=0;i<n;i++){const a=(R()-.5)*(dn?1.5:1),s=(160+R()*620)*Math.sqrt(k+.05);drops.push({x:x+(R()-.5)*44,y:y-4,vx:Math.sin(a)*s+vx*.22,vy:-Math.cos(a)*s,r:2+R()*R()*9,t:0})}if(k>.2)rip.push({x,t:0,k})}
+function spray(x,y,k,vx,dn){const n=(SM.calm?14:84)*k;for(let i=0;i<n;i++){const a=(R()-.5)*(dn?1.5:1),s=(160+R()*620)*Math.sqrt(k+.05);drops.push({x:x+(R()-.5)*44,y:y-4,vx:Math.sin(a)*s+vx*.22,vy:-Math.cos(a)*s,r:1.6+R()*R()*R()*13,t:0})}if(k>.2)rip.push({x,t:0,k})}
 // 소리: 물 밖에서는 트이고 물속에서는 먹먹하다
 let A=null;function audio(){if(A)return;const c=SM.ctx(),b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=300;const g=c.createGain();g.gain.value=0;s.connect(f).connect(g).connect(SM.out);s.start();A={b,f,g}}
 function snd(k,dn){if(!A||k<.12)return;const c=SM.ctx(),t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),d=dn?.55:.28;s.buffer=A.b;f.type='bandpass';f.Q.value=.6;f.frequency.setValueAtTime(dn?2600:900,t);f.frequency.exponentialRampToValueAtTime(dn?380:2800,t+d);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.5*k,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(SM.out);s.start(t,R());s.stop(t+d+.05);if(dn)note(120,.22,.24*k,52);else if(k>.6){note(1150,.13,.05,2100);setTimeout(()=>note(1500,.16,.05,2500),110)}}
@@ -88,7 +88,7 @@ function draw(){X.setTransform(D,0,0,D,0,0);const z=S*cam.z;X.fillStyle='#fdf08c
  X.setTransform(D*z,0,0,D*z,D*W/2,D*sy);const hw=W/2/z,top=-sy/z,bot=(H-sy)/z,x0=Math.max(X0,-hw-GX*2);
  // 구름과 섬, 등대
  X.fillStyle='#fff';for(const[a,b,k]of[[-.05,-.36,1],[.36,-.24,.72],[-.44,-.13,.55]]){const cx=((a+now*.004+.7)%1.4-.7)*VW,cy=b*VH;X.beginPath();X.roundRect(cx-60*k,cy,130*k,20*k,10*k);X.roundRect(cx-28*k,cy-15*k,70*k,30*k,15*k);X.fill()}
- const ix=Math.min(VW*.33,330);X.fillStyle='#f2b63f';X.beginPath();X.moveTo(ix-210,14);X.quadraticCurveTo(ix-120,-30,ix-70,-34);X.quadraticCurveTo(ix,-66,ix+60,-40);X.quadraticCurveTo(ix+150,-34,ix+230,14);X.fill();
+ const ix=Math.min(VW*.33,330);X.fillStyle='#f2b63f';X.beginPath();X.moveTo(ix-210,14);X.quadraticCurveTo(ix-120,-30,ix-70,-34);X.quadraticCurveTo(ix,-66,ix+60,-40);X.quadraticCurveTo(ix+150,-34,ix+230,14);X.lineTo(ix+230,130);X.lineTo(ix-210,130);X.fill();
  X.fillStyle='#fff';X.beginPath();X.moveTo(ix-14,-48);X.lineTo(ix-9,-146);X.lineTo(ix+13,-146);X.lineTo(ix+18,-48);X.fill();X.fillStyle='#ef3b2d';for(const[a,b]of[[-126,-104],[-82,-60]]){const l=k=>mix(-9,-14,(k+146)/98),r=k=>mix(13,18,(k+146)/98);X.beginPath();X.moveTo(ix+l(a),a);X.lineTo(ix+r(a),a);X.lineTo(ix+r(b),b);X.lineTo(ix+l(b),b);X.fill()}X.beginPath();X.roundRect(ix-13,-151,30,6,2);X.fill();X.fillStyle='#16224f';X.fillRect(ix-5,-165,14,14);X.fillStyle='#ef3b2d';X.beginPath();X.moveTo(ix-10,-165);X.lineTo(ix+2,-178);X.lineTo(ix+14,-165);X.fill();
  // 바다
  surfPath(x0,hw,0);X.lineTo(hw+30,bot+30);X.lineTo(x0,bot+30);X.closePath();const g=X.createLinearGradient(0,-10,0,Math.max(bot,300));g.addColorStop(0,'#3a7bff');g.addColorStop(.22,'#1c4ff0');g.addColorStop(.7,'#1130b4');g.addColorStop(1,'#0a1d78');X.fillStyle=g;X.fill();X.save();X.clip();
@@ -104,8 +104,8 @@ function draw(){X.setTransform(D,0,0,D,0,0);const z=S*cam.z;X.fillStyle='#fdf08c
  // 물놀이 공
  X.save();X.translate(ball.x,ball.y);X.rotate(ball.a);const k=1+ball.hit*.14;X.scale(k,2-k);for(let i=0;i<6;i++){X.fillStyle=['#ef3b2d','#fff','#1c4ff0','#fff','#ffc21a','#fff'][i];X.beginPath();X.moveTo(0,0);X.arc(0,0,ball.r,i*TAU/6,(i+1)*TAU/6+.02);X.fill()}X.fillStyle='#fff';X.beginPath();X.arc(0,0,6,0,TAU);X.fill();X.restore();X.fillStyle='rgba(255,255,255,.55)';X.beginPath();X.ellipse(ball.x-10,ball.y-14,8,5,-.6,0,TAU);X.fill();
  // 앞물
- surfPath(x0,hw,1);X.lineTo(hw+30,bot+30);X.lineTo(x0,bot+30);X.closePath();X.fillStyle='rgba(28,84,245,.24)';X.fill();surfPath(x0,hw,0);X.strokeStyle='#fff';X.lineWidth=6;X.lineJoin='round';X.stroke();surfPath(x0,hw,13);X.strokeStyle='rgba(255,255,255,.22)';X.lineWidth=3;X.stroke();
- X.fillStyle='#fff';for(const d of drops){const r=d.r*cl(1.25-d.t*.5,.2,1);X.beginPath();const a=Math.atan2(d.vy,d.vx),st=1+Math.min(1,Math.hypot(d.vx,d.vy)/900);X.ellipse(d.x,d.y,r*st,r/st,a,0,TAU);X.fill()}
+ surfPath(x0,hw,1);X.lineTo(hw+30,bot+30);X.lineTo(x0,bot+30);X.closePath();X.fillStyle='rgba(28,84,245,.17)';X.fill();surfPath(x0,hw,0);X.strokeStyle='#fff';X.lineWidth=6;X.lineJoin='round';X.stroke();surfPath(x0,hw,13);X.strokeStyle='rgba(255,255,255,.22)';X.lineWidth=3;X.stroke();
+ X.fillStyle='#fff';for(const d of drops){const r=d.r*cl(1.25-d.t*.5,.2,1);X.beginPath();const a=Math.atan2(d.vy,d.vx),st=1+Math.min(.3,Math.hypot(d.vx,d.vy)/2600);X.ellipse(d.x,d.y,r*st,r/st,a,0,TAU);X.fill()}
  // 엄지 자리
  if(auto||F.on){const g2=auto?.95:.5;X.globalAlpha=g2;X.strokeStyle=F.y<0?'#1c4ff0':'#fff6a8';X.lineWidth=5;X.beginPath();X.arc(F.x,F.y,auto?25:34,0,TAU);X.stroke();if(auto){X.fillStyle=X.strokeStyle;X.beginPath();X.arc(F.x,F.y,13,0,TAU);X.fill()}X.globalAlpha=1}}
 let sx=0,syy=0;
@@ -117,10 +117,10 @@ SM.loop((dt,ms)=>{now=ms/1000;
  for(const d of drops){d.t+=dt;d.vy+=1300*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.vy>0&&d.y>surf(d.x)){d.t=9;if(d.r>4)hitW(d.x,26,1)}}drops=drops.filter(d=>d.t<3);
  for(const b of bub){b.t+=dt;b.vx*=1-3*dt;b.vy+=(-110-b.r*9-b.vy)*ease(3,dt);b.x+=b.vx*dt+Math.sin(now*9+b.r)*.4;b.y+=b.vy*dt;if(b.y<surf(b.x))b.t=99}bub=bub.filter(b=>b.t<b.l);
  if(P.inw&&!SM.plain&&P.sm>.5&&R()<dt*16)bub.push({x:B[8].x,y:B[8].y,vx:0,vy:0,r:1.5+R()*3.5,t:0,l:1.2});
- for(const b of fish){const dx=b.x-P.x,dy=b.y-P.y,d=Math.hypot(dx,dy),sc=d<120&&P.inw?1:0;let q=Math.sin(now*.5+b.p)*.4+(b.p%2<1?0:PI);if(sc)q=Math.atan2(dy,dx);if(b.y<90)q=Math.cos(b.a)<0?PI-.6:.6;if(b.y>VH-SEA-90)q=Math.cos(b.a)<0?PI+.6:-.6;if(Math.abs(b.x)>VW/2-20)q=b.x>0?PI:0;b.a+=wrap(q-b.a)*ease(sc?14:2.4,dt);b.v+=((sc?420:52)-b.v)*ease(sc?16:2.2,dt);b.x+=Math.cos(b.a)*b.v*dt;b.y+=Math.sin(b.a)*b.v*dt}
+ for(const b of fish){const dx=b.x-P.x,dy=b.y-P.y,d=Math.hypot(dx,dy),sc=d<120&&P.inw?1:0;let q=Math.sin(now*.5+b.p)*.4+(b.p%2<1?0:PI);if(sc)q=Math.atan2(dy,dx);if(b.y<90)q=Math.cos(b.a)<0?PI-.6:.6;if(b.y>VH-SEA-90)q=Math.cos(b.a)<0?PI+.6:-.6;if(Math.abs(b.x)>VW/2-30-b.p*9)q=b.x>0?PI:0;b.a+=wrap(q-b.a)*ease(sc?14:Math.abs(b.x)>VW/2-110?4:2.4,dt);b.v+=((sc?420:52)-b.v)*ease(sc?16:2.2,dt);b.x+=Math.cos(b.a)*b.v*dt;b.y+=Math.sin(b.a)*b.v*dt}
  buoy.x=-Math.min(VW*.36,330);const sl=(surf(buoy.x+16)-surf(buoy.x-16))/32;buoy.w+=((sl*1.5-buoy.a)*60-buoy.w*3.4)*dt;buoy.a=cl(buoy.a+buoy.w*dt,-1,1);
  // 높이 뛰면 하늘 쪽으로 물러난다. 돌아올 때는 천천히
- const hi=Math.max(0,-Math.min(P.y,ball.y*.8)-SEA*.62),tz=SM.plain?1:cl(SEA*.72/(SEA*.72+hi*.75),.55,1);cam.z+=(tz-cam.z)*ease(tz<cam.z?7:1.6,dt);const ty=SM.plain?0:-hi*.42;cam.y+=(ty-cam.y)*ease(ty<cam.y?7:2,dt);
+ const hi=Math.max(0,-P.y-SEA*.62),tz=SM.plain?1:cl(SEA*.72/(SEA*.72+hi*.75),.55,1);cam.z+=(tz-cam.z)*ease(tz<cam.z?7:1.6,dt);const ty=SM.plain?0:-hi*.42;cam.y+=(ty-cam.y)*ease(ty<cam.y?7:2,dt);
  draw();if(A){const c=SM.ctx().currentTime,v=Math.hypot(P.vx,P.vy)/1000;A.g.gain.setTargetAtTime(P.inw?.05+v*.12:.025+v*.05,c,.04);A.f.frequency.setTargetAtTime(P.inw?190+v*260:1700+v*1200,c,.03)}});
 let pid=null;C.addEventListener('pointerdown',e=>{if(e.cancelable)e.preventDefault();if(pid!==null)return;pid=e.pointerId;auto=false;F.on=true;sx=e.clientX;syy=e.clientY;place();audio()});
 addEventListener('pointermove',e=>{if(e.pointerId===pid){sx=e.clientX;syy=e.clientY}});const pu=e=>{if(e.pointerId===pid){pid=null;F.on=false}};addEventListener('pointerup',pu);addEventListener('pointercancel',pu);addEventListener('blur',()=>{pid=null;if(!auto)F.on=false});addEventListener('contextmenu',e=>e.preventDefault());

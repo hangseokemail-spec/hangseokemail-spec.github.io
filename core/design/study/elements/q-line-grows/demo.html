@@ -100,7 +100,7 @@ function grip(a){g.globalAlpha=a*.9;g.fillStyle='#c3cad1';const w=44+12*Math.min
 const tick=(f,v)=>{const c=SM.ctx(),t=c.currentTime,o=c.createOscillator(),q=c.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+.06);q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0008,t+.09);o.connect(q);q.connect(SM.out);o.start(t);o.stop(t+.1)};
 let touched=false,landed=true;
 function open(i){if(i!==cur){cur=i;per=1;mt=1;from=null;p=0;vp=0;ox=oy=0}goal=1;landed=false;nud=false;document.querySelector('#live').textContent=S[i].name+' '+won(S[i].p[249])+'원';if(SM.plain){p=1;ease={f:slide,t:1,s:SM.now()}}else vp=Math.max(vp,1.2)}
-function close(v=0){goal=0;landed=false;scrub=null;if(SM.plain)ease={f:slide,t:0,s:SM.now()};else vp=v||Math.min(vp,-.6)}
+function close(v=0){goal=0;landed=false;scrub=null;if(per!==1&&cur>=0)setPer(1);if(SM.plain)ease={f:slide,t:0,s:SM.now()};else vp=v||Math.min(vp,-.6)}
 const setPer=j=>{if(j===per)return;from=ys(S[cur]).slice();pcol=tone(S[cur],per);per=j;mt=SM.plain||SM.calm?1:0;mv=0;if(touched)tick(420,.10)};let mv=0;
 /* ---- 손 ---- */
 const isOpen=()=>SM.plain?slide>.5||goal===1:p>.35;

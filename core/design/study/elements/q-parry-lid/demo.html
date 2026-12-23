@@ -32,6 +32,7 @@ const tone=(f0,f1,dur,vol,type='sine',at=0)=>au((a,t)=>{t+=at;const o=a.createOs
 let nb;const hiss=(freq,q,dur,vol,type='bandpass',at=0,f1)=>au((a,t)=>{t+=at;if(!nb){nb=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=a.createBufferSource(),b=a.createBiquadFilter(),v=a.createGain();s.buffer=nb;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(freq,t);if(f1)b.frequency.exponentialRampToValueAtTime(f1,t+dur);v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(b).connect(v).connect(SM.out);s.start(t,Math.random()*.5);s.stop(t+dur+.02)});
 const FF='Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif';
 const txt=(s,x,y,size,w,c,al='left',k=g)=>{k.font=`${w} ${size}px ${FF}`;k.textAlign=al;k.fillStyle=c;k.fillText(s,x,y)};
+const buzz=ms=>{if(heard)SM.buzz(ms)};
 
 // 길이 단위 u. 아이 키가 200u. 땅은 y=0, 위가 음수. 시간은 ms
 const FLY=720,EARLY=110,LATE=60,HOLD=170; // 닿기 110ms 전부터 60ms 뒤까지 누르면 딱 맞게
@@ -46,13 +47,13 @@ function burst(x,y,n,sp,dir,c){for(let i=0;i<n;i++){const a=dir+R(-1.25,1.25),v=
 function parry(){combo++;best=Math.max(best,combo);pop=1;const b=ball,p=Math.min(1,(combo-1)/7);miss=0;parA=0;kid.sw=0;
  b.dir=1;b.a=0;b.bx=b.x;b.by=b.y;const tg=man.lumps.length%8,T=[[-70,-150],[-58,-262],[-96,-92],[-30,-196],[-78,-210],[-44,-300],[-104,-140],[-20,-120]][tg];b.tx=dist()+T[0];b.ty=T[1];b.arc=20+R(26);b.len=SM.plain?FLY:FLY*.36;b.r0=b.r;
  // 소리: 무쇠 뚜껑이 우는 소리. 이을수록 한 음씩 높아진다
- const f=330*Math.pow(2,[0,2,4,7,9,12,14,16][Math.min(7,combo-1)]/12);for(const[m,v,l]of[[1,.34,.9],[2.76,.2,.55],[5.4,.11,.28]])tone(f*m,f*m*.995,l,v,'sine');hiss(2600,.7,.05,.5);tone(120,52,.16,.7);SM.buzz(22);
+ const f=330*Math.pow(2,[0,2,4,7,9,12,14,16][Math.min(7,combo-1)]/12);for(const[m,v,l]of[[1,.34,.9],[2.76,.2,.55],[5.4,.11,.28]])tone(f*m,f*m*.995,l,v,'sine');hiss(2600,.7,.05,.5);tone(120,52,.16,.7);buzz(22);
  if(SM.plain){return}
  freeze=frLen=130+50*p;slow=260;inv=1;invAt=t;b.sq=1;if(!SM.calm)kick.x=-13-8*p;stars=[];for(let i=0;i<14;i++)stars.push({a:R(TAU),l:R(.5,1),w:R(.6,1.4)});
  burst(b.x-b.r*.6,b.y,18+10*p,560,-Math.PI/2,9);tone(1500,3200,.22,.05,'triangle',.02)}
-function block(){combo=0;const b=ball;burst(b.x-10,b.y,24,300,-.3,16);ball=null;man.wait=620;tone(150,70,.13,.6);hiss(900,.7,.13,.55);SM.buzz(10);kid.snow=Math.min(1,kid.snow+.35);if(SM.plain){kid.x-=26;return}kid.vx=-430;freeze=frLen=45;kick.x=-6}
+function block(){combo=0;const b=ball;burst(b.x-10,b.y,24,300,-.3,16);ball=null;man.wait=620;tone(150,70,.13,.6);hiss(900,.7,.13,.55);buzz(10);kid.snow=Math.min(1,kid.snow+.35);if(SM.plain){kid.x-=26;return}kid.vx=-430;freeze=frLen=45;kick.x=-6}
 function face(){combo=0;const b=ball;burst(b.x-30,b.y-10,34,340,-.4,18);ball=null;man.wait=900;kid.hitA=0;kid.snow=1;tone(210,90,.12,.5);hiss(700,.6,.2,.6);man.wv+=3;if(!SM.plain){kid.vx=-260;freeze=frLen=60;kick.x=-7}}
-function manHit(){const b=ball,d=dist();man.lumps.push({x:b.x-d,y:b.y,r:b.r*R(.95,1.2),s:R(9)});ball=null;man.wait=Math.max(430,820-combo*45);tone(170,60,.14,.7);hiss(600,.6,.14,.55);tone(420,250,.09,.16,'triangle',.03);SM.buzz(14);
+function manHit(){const b=ball,d=dist();man.lumps.push({x:b.x-d,y:b.y,r:b.r*R(.95,1.2),s:R(9)});ball=null;man.wait=Math.max(430,820-combo*45);tone(170,60,.14,.7);hiss(600,.6,.14,.55);tone(420,250,.09,.16,'triangle',.03);buzz(14);
  if(!SM.plain){man.wv-=5.2;man.sq=1;freeze=frLen=70;burst(b.x-16,b.y,22,380,Math.PI*1.05,15);if(!SM.calm){kick.x=9;kick.y=-3}}
  if(man.lumps.length>=8){man.fall=1;man.fa=0;man.wait=2600;fallN++;tone(300,90,.7,.22,'triangle',.1)}}
 function press(){kid.want=1;kid.at=hero;kid.sw=9e3;if(!ball||ball.dir>0||ball.a<FLY-HOLD*2.6)hiss(1200,.8,.05,.08);tone(520,430,.03,.07);
@@ -69,7 +70,7 @@ SM.loop((dt,now)=>{t=now;let ms=dt*1000,wk=1;parA+=ms;
  kid.hitA+=h;kid.snow=Math.max(0,kid.snow-hd*.25);
  // 눈사람
  man.wv+=(-90*man.wob-7*man.wv)*wd;man.wob+=man.wv*wd;man.sq=(man.sq||0)*Math.exp(-wd*8);man.th+=w;
- if(man.fall){man.fa+=w;if(man.fall===1&&man.fa>620){man.fall=2;burst(dist(),-60,46,560,-Math.PI/2,24);tone(90,38,.4,.9);hiss(420,.5,.5,.8);if(!SM.calm&&!SM.plain)kick.y=16;if(!SM.plain)freeze=frLen=90;SM.buzz(30)}if(man.fa>1900){man.fall=0;man.lumps=[];man.rise=0}}
+ if(man.fall){man.fa+=w;if(man.fall===1&&man.fa>620){man.fall=2;burst(dist(),-60,46,560,-Math.PI/2,24);tone(90,38,.4,.9);hiss(420,.5,.5,.8);if(!SM.calm&&!SM.plain)kick.y=16;if(!SM.plain)freeze=frLen=90;buzz(30)}if(man.fa>1900){man.fall=0;man.lumps=[];man.rise=0}}
  if(man.rise!==undefined){man.rise+=w;if(man.rise>500)man.rise=undefined}
  if(!ball&&!man.fall){man.wait-=w;if(man.wait<=0&&man.th>420){man.th=0;man.threw=0}}
  if(man.th<420&&!man.threw&&man.th>=300){man.threw=1;throwBall()}
@@ -84,7 +85,7 @@ SM.loop((dt,now)=>{t=now;let ms=dt*1000,wk=1;parA+=ms;
  for(const f of fl){f.y+=wd*.055*f.z;f.p+=wd;if(f.y>1)f.y-=1}
  const kd=Math.exp(-dt*(freeze>0?6:15));kick.x*=kd;kick.y*=kd;pop*=Math.exp(-dt*8);draw()});
 let held=false;
-const blob=(x,y,r,s,c)=>{g.beginPath();for(let i=0;i<=14;i++){const a=i/14*TAU,q=r*(1+.07*Math.sin(a*3+s)+.04*Math.sin(a*5+s*2));g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fillStyle=c;g.fill()};
+const blob=(x,y,r,s,c)=>{g.beginPath();for(let i=0;i<=36;i++){const a=i/36*TAU,q=r*(1+.07*Math.sin(a*3+s)+.04*Math.sin(a*5+s*2));g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fillStyle=c;g.fill()};
 // 눈덩이: 그늘 위에 왼쪽 위로 비낀 밝은 면을 얹는다
 function snowb(x,y,R0,C,wb,sd,ang=0){g.save();if(wb)blob(x,y,R0,sd,C.shade);else{g.fillStyle=C.shade;circ(x,y,R0);g.fill()}g.clip();g.fillStyle=C.snow;circ(x-R0*.24*Math.cos(ang+.75)*1.1,y-R0*.24*Math.sin(ang+.75)*1.1,R0*1.02);g.fill();g.restore()}
 function pal(){return inv?{sky:'#0d2440',hill:'#17375c',hill2:'#12304f',gr:'#1d4470',grs:'#163759',snow:'#ffd34a',shade:'#e9a21f',ink:'#ffffff',coat:'#ffffff',coat2:'#dfe9f2',skin:'#0d2440',dark:'#ffffff',big:'#17375c',wood:'#ffd34a',line:'#0d2440',tr:'#0d2440',acc:'#ffffff'}
