@@ -4,7 +4,7 @@
 <svg id="s" width="1366" height="1024" viewBox="0 0 1366 1024"></svg>
 <script>
 // 단면 비율: 한 채의 폭 26, 처마 25, 용마루 31.3 (둘이 같다)
-const s=document.getElementById('s'),U=21.6,W=26*U,E=24*U,R=31.3*U,G=916,XA=683-W-6,XB=683+6;
+const s=document.getElementById('s'),U=21.6,W=26*U,E=24.7*U,R=31.3*U,G=916,XA=683-W-6,XB=683+6;
 const T=(x,y,t,z,w,c,an='start',ex='')=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="${w}" fill="${c}" text-anchor="${an}" ${ex}>${t}</text>`;
 const hall=(x,q=0)=>`M${x+q} ${G}V${G-E+q*.4}L${x+W/2} ${G-R+q*1.35}L${x+W-q} ${G-E+q*.4}V${G}Z`;
 let o=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9b6"/><stop offset=".62" stop-color="#c9d3d1"/><stop offset="1" stop-color="#f1d9ae"/></linearGradient><clipPath id="ca"><path d="${hall(XA,20)}"/></clipPath><clipPath id="cb"><path d="${hall(XB,20)}"/></clipPath></defs><rect width="1366" height="${G}" fill="url(#sk)"/><rect y="${G}" width="1366" height="108" fill="#2a2f31"/>`;
@@ -24,8 +24,8 @@ o+=`<path d="${hall(XB,2)}" fill="none" stroke="#fff" stroke-width="5"/>`;
 const man=(x,c)=>`<g fill="${c}"><circle cx="${x}" cy="${G-33}" r="4.6"/><path d="M${x-6} ${G-26}h12l-1 14h-2l-1 12h-4l-1-12h-2z"/></g>`;
 o+=`<g id="ppl">${man(XB+W*.42,'#20272a')}${man(XB+W*.47,'#20272a')}</g>`;
 o+=T(60,112,'<tspan id="t1"></tspan>',78,800,'#141a1c','start','letter-spacing="-3.9"');
-o+=`<g id="num">`+T(XB+W/2,G-236,'0',210,800,'#fff','middle','letter-spacing="-8"')+`</g>`;
-o+=T(XA+4,972,'늘 쓰는 채',26,700,'#fff')+T(XA+W-4,972,A[1]+'묶음',26,700,'#fff','end')+T(XB+4,972,'비워 둔 채',26,700,'#fff')+T(XB+W-4,972,'<tspan id="t2"></tspan>',26,700,'#fff','end')+T(1306,60,'지어낸 예',15,500,'#25323a','end');
+o+=`<g id="num">`+T(XB+W/2,G-236,'0',210,800,'#141a1c','middle','letter-spacing="-8"')+`</g>`;
+o+=T(XA+4,972,'늘 쓰는 채',26,700,'#fff')+T(XA+142,972,A[1]+'묶음',26,500,'#d5dcdd')+T(XB+4,972,'비워 둔 채',26,700,'#fff')+T(XB+160,972,'<tspan id="t2"></tspan>',26,500,'#d5dcdd')+T(1306,60,'지어낸 예',15,500,'#25323a','end');
 s.innerHTML=o;const L=[...document.querySelectorAll('.bx')];let full=false;
 function set(q){full=q;L.forEach((e,i)=>{e.style.transitionDelay=(q?i*14:(L.length-i)*6)+'ms';e.style.opacity=q?1:0;e.style.transform=q?'none':'translateY(-60px)'});
  document.getElementById('num').style.opacity=q?0:1;document.getElementById('num').setAttribute('class','n');document.getElementById('ppl').style.opacity=q?0:1;

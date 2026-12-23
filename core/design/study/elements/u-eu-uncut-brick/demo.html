@@ -43,7 +43,7 @@ function draw(){rows.forEach((r,i)=>{const e=els[i],n=r.p.length,g=gap(n);
    b.style.left=(n>1?j*(B+g):0)+'px'})});
  const r=rows[sel],n=r.p.length;
  document.getElementById('h').textContent=(r.h<12?'오전 ':r.h==12?'낮 ':'오후 ')+(r.h>12?r.h-12:r.h)+'시, '+(n>=FULL?'빈자리가 없다':word[n]+' 명이 열두 명 몫을 한다');
- document.getElementById('sub').textContent='벽돌은 사람, 노란 줄눈은 한 사람이 더 맡는 몫';
+ document.getElementById('sub').textContent='벽돌은 사람, 노란 줄눈은 한 사람이 더 맡는 일';
  const bn=document.getElementById('bench');bn.innerHTML='';bench.forEach((k,j)=>{const b=document.createElement('button');b.className='b';b.textContent=k;b.style.left=j*(B+8)+'px';b.onclick=()=>{if(rows[sel].p.length>=FULL)return;bench=bench.filter(x=>x!=k);rows[sel].p.push(k);draw()};bn.append(b)});
  document.getElementById('hint').textContent=n<FULL?'누르면 '+r.h+'시 줄에 들어간다':'이 줄은 다 찼다'}
 draw();

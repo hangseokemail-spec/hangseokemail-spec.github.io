@@ -19,9 +19,9 @@ for(const d of day){let m=A,t=[m];while(m<Z){m+=Math.max(d.min,Math.round(d.g(m)
   if(g>=17){const fs=Math.min(20,14+(g-17)*.4);o+=`<text transform="translate(${X+4+fs*.86} ${d.y+d.h-14}) rotate(-90)" font-size="${fs.toFixed(1)}" font-weight="600" fill="${K}">${hm(v)}</text>`}});
  o+=`<path d="M${X0-4} ${d.y}H${X1+4}M${X0-4} ${d.y+d.h}H${X1+4}" stroke="${K}" stroke-width="8"/>`}
 // 촘촘한 자리는 시각 대신 간격을 적는다
-const w=day[0].t,pk=(lo,hi)=>{const r=w.filter((v,i)=>v>=lo&&v<=hi&&w[i+1]-v<=8);return[r[0],w[w.indexOf(r[r.length-1])+1]]};
+const w=day[0].t,pk=(lo,hi)=>{const r=w.filter((v,i)=>v>=lo&&v<=hi&&w[i+1]-v<=9);return[r[0],w[w.indexOf(r[r.length-1])+1]]};
 for(const [a0,b0] of [pk(360,600),pk(960,1200)]){const a=x(a0),b=x(b0),Y=318;
- o+=`<rect x="${a}" y="${Y}" width="${b-a}" height="90" fill="#f3bf26" stroke="${K}" stroke-width="4"/>`+T((a+b)/2,Y+49,'6분',44,800,'middle','letter-spacing="-2"')+T((a+b)/2,Y+75,'마다 온다',18,600,'middle')}
+ o+=`<rect x="${a}" y="${Y}" width="${b-a}" height="90" fill="#f3bf26" stroke="${K}" stroke-width="4"/>`+T((a+b)/2,Y+46,'6~9분',33,800,'middle','letter-spacing="-1.6"')+T((a+b)/2,Y+75,'마다 온다',18,600,'middle')}
 {const a=x(day[1].t.find((v,i,t)=>t[i+1]-v<=14)),r=day[1].t.filter((v,i,t)=>t[i+1]-v<=14),b=x(day[1].t[day[1].t.indexOf(r[r.length-1])+1]);o+=`<rect x="${a}" y="636" width="${b-a}" height="62" fill="#f3bf26" stroke="${K}" stroke-width="4"/>`+T((a+b)/2,680,'13분쯤',34,800,'middle','letter-spacing="-1.6"')}
 o+=T(X0-4,994,'세로줄 하나가 버스 한 대다. 시각이 없는 줄에서는 16분 안에 다음 차가 온다.',17,500)+T(X1+4,994,'지어낸 예',15,500,'end');
 s.innerHTML=o;

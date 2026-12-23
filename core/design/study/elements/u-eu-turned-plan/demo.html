@@ -50,7 +50,7 @@ function draw(){g.drawImage(bg,0,0);const p=H.map((h,i)=>pts(h,show[i])),w=H.map
   g.fillStyle='#2b1814';g.beginPath();g.arc(H[i].x,H[i].y,11,0,TAU);g.fill();
   w[i].forEach((q,k)=>{g.strokeStyle=isBad(i,k)?'#ff7a2e':'#ffe9ae';g.lineWidth=8;g.beginPath();const f=(u)=>[q.A[0]+(q.B[0]-q.A[0])*u,q.A[1]+(q.B[1]-q.A[1])*u];g.moveTo(...f(.12));g.lineTo(...f(.88));g.stroke()})});
  return bad.length}
-function say(n){document.getElementById('a').innerHTML=n?(n==1?'한 쌍이 아직<br>마주 본다':`${n}쌍이 아직<br>마주 본다`):'이제 아무도<br>마주 보지 않는다';document.getElementById('b').textContent=n?'집을 누르면 15도씩 돈다. 다섯 채는 모두 같은 모양이다.':'빛이 모두 숲으로 빠졌다'}
+function say(n){document.getElementById('a').innerHTML=n?(n==1?'한 쌍이 아직<br>마주 본다':`${n}쌍이 아직<br>마주 본다`):'이제 아무도<br>마주 보지 않는다';document.getElementById('b').textContent=n?'집을 누르면 15도씩 돈다. 다섯 채는 모두 같은 모양이다.':'창끼리 마주 보는 곳이 없다'}
 ground();say(draw());
 cv.onclick=e=>{const i=H.findIndex(h=>Math.hypot(h.x-e.offsetX,h.y-e.offsetY)<105);if(i<0)return;const a=rot[i];rot[i]+=S;const t0=performance.now();(function f(t){const u=Math.min(1,(t-t0)/260),k=1-(1-u)**3;show[i]=a+(rot[i]-a)*k;draw();if(u<1)requestAnimationFrame(f);else{show[i]=rot[i];say(draw())}})(t0)};
 </script></html>
