@@ -41,5 +41,5 @@ const [,,name,src,S='0',L='90',R='2']=process.argv;const s0=+S,len=+L,rate=+R;
  fs.writeFileSync(D+'/data.json',JSON.stringify(data));
  r.T.sort((a,b)=>a[0]-b[0]);
  for(let i=0;i*30<r.T.length;i++){const g=r.T.slice(i*30,i*30+30);await p.setViewportSize({width:1470,height:Math.ceil(g.length/5)*184+4});await p.setContent('<body style="margin:2px;background:#111;font:12px sans-serif;color:#ddd;display:grid;grid-template-columns:repeat(5,288px);gap:4px">'+g.map(q=>`<div style="height:180px"><img src="data:image/jpeg;base64,${q[1]}"><br>${q[0].toFixed(1)}초</div>`).join(''));await p.waitForTimeout(150);await p.screenshot({path:`${D}/sheet-${i+1}.jpg`,type:'jpeg',quality:74})}
- console.log(title,'| 길이',Math.round(r.dur),'| 본 곳',data.from,'~',data.to,'| 프레임',F.length,'| 컷',cuts.length,'| 컷 길이 가운데값',data.len_median,'최소',data.len_min,'최대',data.len_max);
+ console.log(title,'| 길이',Math.round(r.dur),'| 본 곳',data.from,'~',data.to,'| 프레임',F.length,'| 컷',cuts.length,'| 컷 길이 중간값',data.len_median,'최소',data.len_min,'최대',data.len_max);
  await b.close()})().catch(e=>{console.log('막힘',e.message.slice(0,300));process.exit(1)})

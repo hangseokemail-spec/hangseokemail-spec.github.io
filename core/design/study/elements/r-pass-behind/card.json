@@ -37,7 +37,7 @@
   "기둥": "너비 620px, 가장자리 22%씩 흐림, 색 #140e0a",
   "바꾸는 자리": "기둥 한가운데 선을 따라"
  },
- "measured": "watch.js로 잰 것(2~60초 구간): 컷 5번, 가운데값 6.16초, 가장 긴 컷 32.00초. 60초에 컷이 다섯 번만 잡힘. motionographer는 카메라 움직임과 현장 눈속임으로 찍었다고 적었다. 사진으로 옮긴 것은 우리다.",
+ "measured": "watch.js로 잰 것(2~60초 구간): 컷 5번, 중간값 6.16초, 가장 긴 컷 32.00초. 60초에 컷이 다섯 번만 잡힘. motionographer는 카메라 움직임과 현장 눈속임으로 찍었다고 적었다. 사진으로 옮긴 것은 우리다.",
  "from": [
   "https://www.youtube.com/watch?v=ULq3ErexZWQ",
   "https://motionographer.com/2010/04/26/a-womans-life-through-dougals-eyes/",
