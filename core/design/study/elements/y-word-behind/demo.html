@@ -1,0 +1,121 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>숨바꼭질</title>
+<style>
+*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:#03102b;position:relative;font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;color:#fff}
+canvas{position:absolute;inset:0;width:1366px;height:1024px}
+h1{position:absolute;left:40px;right:40px;top:268px;display:flex;justify-content:space-between;font-weight:900;font-size:352px;line-height:1;letter-spacing:0;color:#ffc42e}
+h1 b{font-weight:900;display:block;margin:0 -10px}
+.who{position:absolute;left:64px;top:56px;font-size:30px;font-weight:700;letter-spacing:-.01em}
+.go{position:absolute;right:64px;top:42px;font:800 30px/1 Pretendard,"Apple SD Gothic Neo",sans-serif;color:#04163c;background:#ffc42e;border:0;padding:19px 30px 20px;border-radius:14px}
+h1 b:nth-child(2){transform:translateX(-26px)}h1 b:nth-child(3){transform:translateX(30px)}
+</style>
+<canvas id="a"></canvas><h1><b>숨</b><b>바</b><b>꼭</b><b>질</b></h1><canvas id="b"></canvas>
+<p class="who">문어가 네 방에 숨었어</p><button class="go">찾으러 가기</button>
+<script id="f" type="x">#version 300 es
+precision highp float;precision highp int;
+out vec4 O;uniform vec2 R;uniform vec2 F;uniform int M;uniform int AA;
+#define PI 3.14159265
+#define S(a,b,x) smoothstep(a,b,x)
+float h1(float n){return fract(sin(n*127.1)*43758.5453);}
+float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float n2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float n3(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec2 e=vec2(0,1);
+return mix(mix(mix(h3(i),h3(i+e.yxx),f.x),mix(h3(i+e.xyx),h3(i+e.yyx),f.x),f.y),mix(mix(h3(i+e.xxy),h3(i+e.yxy),f.x),mix(h3(i+e.xyy),h3(i+e.yyy),f.x),f.y),f.z);}
+float f2(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
+float f3(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p=p*2.03+7.7;a*=.5;}return s;}
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float smax(float a,float b,float k){return -smin(-a,-b,k);}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+float ell(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/k1;}
+float cap(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-mix(r1,r2,h);}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+// 문어. 팔은 2차 곡선 셋을 이어 만들고, 안쪽에만 빨판을 돋운다.
+vec3 bA[18],bB[18],bC[18];float gid;vec2 suv;float bel;
+void arm(int k,vec3 a,vec3 b,vec3 c,vec3 d,vec3 e){int i=k*3;vec3 m1=mix(b,c,.5),m2=mix(c,d,.5);
+bA[i]=a;bB[i]=b;bC[i]=m1;bA[i+1]=m1;bB[i+1]=c;bC[i+1]=m2;bA[i+2]=m2;bB[i+2]=d;bC[i+2]=e;}
+void setup(){
+arm(0,vec3(-.35,-.62,.2),vec3(-1.05,-1.25,.75),vec3(-1.95,-1.0,.75),vec3(-2.35,-.1,.45),vec3(-1.72,.12,.5));
+arm(1,vec3(.35,-.62,.2),vec3(1.0,-1.35,.8),vec3(1.95,-1.35,.8),vec3(2.55,-.35,.6),vec3(2.02,.42,.45));
+arm(2,vec3(-.2,-.7,.35),vec3(-.6,-1.5,1.1),vec3(-1.25,-1.95,1.1),vec3(-1.75,-1.55,1.0),vec3(-1.35,-1.25,1.05));
+arm(3,vec3(.2,-.7,.35),vec3(.35,-1.5,1.2),vec3(1.05,-2.0,1.25),vec3(1.62,-1.62,1.1),vec3(1.22,-1.3,1.15));
+arm(4,vec3(-.4,-.55,-.1),vec3(-1.4,-.95,-.3),vec3(-2.5,-1.7,-.2),vec3(-3.3,-1.35,.1),vec3(-3.05,-.72,.2));
+arm(5,vec3(.4,-.55,-.1),vec3(1.5,-1.0,-.3),vec3(2.6,-1.9,-.2),vec3(3.45,-1.5,.1),vec3(3.15,-.85,.2));}
+vec2 bez(vec3 p,vec3 A,vec3 B,vec3 C){vec3 a=B-A,b=A-2.*B+C,c=a*2.,d=A-p;float kk=1./dot(b,b),kx=kk*dot(a,b),ky=kk*(2.*dot(a,a)+dot(d,b))/3.,kz=kk*dot(d,a);
+float P=ky-kx*kx,P3=P*P*P,q=kx*(2.*kx*kx-3.*ky)+kz,h=q*q+4.*P3;
+if(h>=0.){h=sqrt(h);vec2 x=(vec2(h,-h)-q)/2.,uv=sign(x)*pow(abs(x),vec2(1./3.));float t=clamp(uv.x+uv.y-kx,0.,1.);vec3 r=d+(c+b*t)*t;return vec2(dot(r,r),t);}
+float z=sqrt(-P),v=acos(clamp(q/(P*z*2.),-1.,1.))/3.,m=cos(v),n=sin(v)*1.732050808;vec2 t=clamp(vec2(m+m,-n-m)*z-kx,0.,1.);vec3 r1=d+(c+b*t.x)*t.x,r2=d+(c+b*t.y)*t.y;float a1=dot(r1,r1),a2=dot(r2,r2);return a1<a2?vec2(a1,t.x):vec2(a2,t.y);}
+float arms(vec3 p){float best=1e3;bel=0.;suv=vec2(0);
+for(int k=0;k<6;k++){float bd=1e3,bt=0.;int bi=0;
+ for(int j=0;j<3;j++){int i=k*3+j;vec3 mid=(bA[i]+bB[i]+bC[i])/3.;float rr=max(max(distance(mid,bA[i]),distance(mid,bB[i])),distance(mid,bC[i]));float lb=distance(p,mid)-rr;if(lb*abs(lb)>bd)continue;vec2 b=bez(p,bA[i],bB[i],bC[i]);if(b.x<bd){bd=b.x;bt=b.y;bi=i;}}
+ float t=bt,u=(float(bi-k*3)+t)/3.;vec3 c=mix(mix(bA[bi],bB[bi],t),mix(bB[bi],bC[bi],t),t),tg=normalize(mix(bB[bi]-bA[bi],bC[bi]-bB[bi],t));
+ float r=mix(.30,.045,pow(u,.8));float d=sqrt(bd)-r;
+ if(d<.12){vec3 v=normalize(p-c);float sg=(k%2==0)?1.:-1.;
+  // 안쪽 면: 팔이 감기는 쪽 + 조금 앞
+  vec3 sd=cross(tg,vec3(0,0,1));sd=normalize(sd*sg*-1.+vec3(0,-.0,.75));sd=normalize(sd-tg*dot(sd,tg));vec3 up=cross(tg,sd);
+  float ca=dot(v,sd),sa=dot(v,up);float be=S(.35,.62,ca);
+  float L=11.*pow(u,.72)*1.6;float q=fract(L)-.5;vec2 w=vec2(q*.5*(1.15-u)*.42/r*.5,abs(sa)-.34);float rr=length(vec2(q*.72,w.y*1.45));
+  float ring=S(.40,.30,rr)*(1.-.75*S(.22,.08,rr));d-=be*ring*r*.26;
+  if(d<best){bel=be;suv=vec2(rr,u);}}
+ best=smin(best,d,.12);}
+return best;}
+float head(vec3 p){vec3 q=p-vec3(.06,.72,-.1);q.xy=rot(-.10)*q.xy;q.x/=1.+.13*S(-.5,1.1,q.y);float d=ell(q,vec3(.93,1.18,.98));
+d=smin(d,ell(p-vec3(0,-.32,.05),vec3(.72,.55,.66)),.55);
+vec3 e=vec3(abs(p.x)-.53,p.y+.12,p.z-.56);d=smin(d,length(e)-.31,.18);
+return d;}
+float eye(vec3 p){vec3 e=vec3(abs(p.x)-.55,p.y+.10,p.z-.63);return length(e)-.29;}
+float map(vec3 p){float a=arms(p);float h=head(p);float d=smin(a,h,.30);
+if(d<.15){float w=S(.2,-.25,a-h);float hd=1.-w;float n=n3(p*9.)*.6+n3(p*21.)*.4;d-=(.022*n+.03*pow(max(n3(p*6.+3.)-.55,0.)*2.2,2.))*(1.-bel*w);
+ // 눈두덩
+ vec3 e=vec3(abs(p.x)-.55,p.y+.10,p.z-.63);d=smax(d,-(length(e)-.265),.05);float ld=smax(length(e-vec3(0,.012,.0))-.318,-(e.y-.135+.17*e.x+.06*e.z),.03);d=smin(d,ld,.05);d=smin(d,smax(length(e)-.308,e.y+.165-.05*e.x,.03),.04);}
+float ey=eye(p);gid=ey<d?1.:0.;return min(d,ey);}
+vec3 bg(vec2 u){float y=u.y*.5+.5;vec3 c=mix(vec3(.004,.020,.075),vec3(.012,.115,.33),S(-.1,1.,y));
+c+=vec3(.02,.30,.55)*exp(-2.2*length((u-vec2(-.35,1.25))*vec2(.75,1.)))*1.2;
+vec2 q=u-vec2(-.55,1.9);float a=atan(q.x,-q.y);float r=0.;r+=pow(n2(vec2(a*9.,1.3)),3.);r+=.6*pow(n2(vec2(a*23.,7.3)),3.);c+=vec3(.05,.32,.52)*r*S(-1.0,1.2,u.y)*.62;
+// 뒤쪽 산호숲, 멀수록 푸르게
+for(int k=0;k<3;k++){float f=float(k);float x=u.x*(2.6-f*.6)+f*13.7;float hh=-1.02+.18*f*-.55+.34*f2(vec2(x*1.1,f))+.16*pow(n2(vec2(x*5.,f*3.)),2.)+.10*(n2(vec2(x*17.,f))-.4);c=mix(c,mix(vec3(.012,.10,.24),vec3(.003,.018,.055),f/2.),S(hh+.05-.018*f,hh-.02,u.y)*.9);}
+for(int k=0;k<46;k++){float f=float(k);vec2 p=vec2(h1(f+1.)*2.8-1.4,h1(f+51.)*2.1-1.);float s=mix(.0025,.02,pow(h1(f+9.),5.));float d=length(u-p);c+=vec3(.25,.6,.8)*S(s,s*.35,d)*mix(.55,.09,s/.02)*h1(f+3.);}
+return c;}
+vec4 img(vec2 fc){setup();vec2 u=(2.*fc-R)/R.y;
+if(M==0){vec3 c=bg(u);c*=1.-.35*dot(u*.6,u*.6);return vec4(aces(c*1.5),1);}
+vec3 ro=vec3(0,.05,8.6),rd=normalize(vec3((u-vec2(0.02,-.17))*.284,-1.));float t=6.2,mn=1e3;bool hit=false;
+for(int i=0;i<110;i++){float d=map(ro+rd*t);mn=min(mn,d);if(d<.0015*t*.2){hit=true;break;}t+=d*.72;if(t>10.6)break;}
+if(!hit){ // 글자 위로 드리운 그늘
+ vec2 sh=(u-vec2(.02,-.17))*.284*8.6;vec3 ps=vec3(sh.x-.10,sh.y+.22+.05,0.);float d=map(vec3(ps.xy,.35));d=min(d,map(vec3(ps.xy,-.1)));return vec4(vec3(0,.01,.05)*.0,1.)*.6*S(.34,-.1,d);}
+vec3 p=ro+rd*t;float g=gid;map(p);float be=bel;vec2 sv=suv;float ar=arms(p),hd=head(p);float aw=S(.12,-.12,ar-hd);be*=aw;map(p);g=gid;
+vec2 e=vec2(.0022,0);vec3 n=normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));
+float ao=1.;for(int i=1;i<6;i++){float h=.07*float(i);ao-=(h-map(p+n*h))*.62/float(i);}ao=clamp(ao,0.,1.);
+vec3 L=normalize(vec3(-.55,.95,.62)),V=-rd,H=normalize(L+V);float sh=1.,tt=.05;for(int i=0;i<26;i++){float d=map(p+L*tt);sh=min(sh,9.*d/tt);tt+=clamp(d,.03,.2);if(sh<.01||tt>3.)break;}sh=S(0.,1.,clamp(sh,0.,1.));
+float df=max(dot(n,L),0.),fr=pow(1.-max(dot(n,V),0.),3.);
+if(g>.5){vec3 c=vec3(sign(p.x)*.55,-.10,.63);vec3 q=normalize(p-c);q.x-=-sign(p.x)*.10;q.y-=.03;
+ float r=length(q.xy);vec3 col=mix(vec3(1.,.72,.16),vec3(.95,.34,.03),S(.05,.75,r));col*=.75+.5*n2(vec2(atan(q.y,q.x)*14.,r*5.));
+ col=mix(col,vec3(.06,.02,.03),S(.70,.80,r));
+ float pu=max(abs(q.x)*.92-.42,abs(q.y+.05*cos(q.x*7.))-.165);pu=length(max(vec2(abs(q.x)-.30,abs(q.y+.05-.18*q.x*q.x*2.)-.06),0.))-.13;col=mix(col,vec3(.004,.004,.012),S(.02,-.02,pu));
+ vec3 o=col*(.32+1.25*df*sh)*mix(.45,1.,ao);o*=mix(.35,1.,S(.62,.15,q.y));vec2 hp=q.xy-vec2(-.26,.30);o+=vec3(1.)*S(.17,.12,length(hp))*1.3;o+=vec3(.6,.8,1.)*S(.07,.03,length(q.xy-vec2(.28,-.30)))*.5;o+=vec3(.1,.5,.9)*fr*.5;return vec4(aces(o*1.15),1);}
+float m=f3(p*2.6+4.),sp=S(.46,.80,n3(p*7.+f3(p*6.)*2.6));
+vec3 al=mix(vec3(.62,.035,.03),vec3(.95,.17,.045),S(.3,.65,m));al=mix(al,vec3(1.,.42,.16),sp*.42*(1.-aw*.4));al=mix(al,vec3(.36,.008,.035),S(.1,-1.5,p.y)*.35);
+vec3 bl=mix(vec3(1.,.72,.58),vec3(.70,.16,.15),S(.26,.02,sv.x));bl=mix(bl,vec3(.93,.38,.30),S(.33,.46,sv.x));al=mix(al,bl,be*.95);
+vec3 o=al*(vec3(1.9,1.75,1.5)*df*sh+vec3(.05,.17,.34)*(.65+.5*n.y)*ao*1.25+vec3(.20,.05,.05)*ao);
+o+=al*vec3(1.,.25,.12)*pow(clamp(1.-abs(dot(n,V)),0.,1.),1.6)*.30*ao;
+float gl=pow(max(dot(n,H),0.),70.);o+=vec3(1.,.95,.88)*gl*.85*sh;o+=vec3(1.,.9,.8)*pow(max(dot(n,H),0.),12.)*.10*sh;
+o+=vec3(.05,.45,.95)*fr*(.55+.45*n.x*sign(p.x))*ao*.95; // 물빛 테두리
+o=mix(o,vec3(.01,.07,.2),S(-.2,-1.,p.z)*.35+S(-1.1,-2.2,p.y)*.45);
+return vec4(aces(o*1.12),1);}
+void main(){vec4 s=vec4(0);vec2 fc=vec2(gl_FragCoord.x,gl_FragCoord.y)+F;
+for(int i=0;i<AA*AA;i++){vec2 o=(vec2(i%AA,i/AA)+.5)/float(AA);vec4 c=img(floor(fc)+o);s+=c;}
+s/=float(AA*AA);s.rgb+=(h2(fc)-.5)/255.*s.a;O=s;}
+</script><script>// 그림은 한 번만 그린다. 조각으로 나눠 그려 화면이 멈추지 않는다.
+function paint(jobs,frag,end){
+ const D=Math.min(window.devicePixelRatio||1,2),T=128,g=document.createElement('canvas');g.width=g.height=T;
+ const gl=g.getContext('webgl2',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
+ if(!gl){document.body.innerHTML='<img src="demo.jpg" style="width:100%">';window.done=true;return}
+ const P=gl.createProgram();[[gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,frag]].forEach(([t,s])=>{const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(h));gl.attachShader(P,h)});
+ gl.linkProgram(P);gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(gl.getAttribLocation(P,'a'),2,gl.FLOAT,false,0,0);
+ const u=n=>gl.getUniformLocation(P,n),q=[];
+ jobs.forEach(j=>{const c=document.getElementById(j.id),w=c.width=Math.round(c.clientWidth*D),h=c.height=Math.round(c.clientHeight*D),x=c.getContext('2d');for(let y=0;y<h;y+=T)for(let X=0;X<w;X+=T)q.push([j,x,w,h,X,y])});
+ gl.viewport(0,0,T,T);
+ (function step(){const t=performance.now();while(q.length&&performance.now()-t<60){const[j,x,w,h,X,y]=q.shift();gl.uniform2f(u('R'),w,h);gl.uniform2f(u('F'),X,h-y-T);gl.uniform1i(u('M'),j.mode);gl.uniform1i(u('AA'),window.AA||2);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);gl.finish();x.drawImage(g,X,y)}
+ if(q.length)setTimeout(step,0);else{if(end)end();window.done=true}})();
+}
+
+paint([{id:'a',mode:0},{id:'b',mode:1}],document.getElementById('f').textContent.trim())</script>
+</html>
