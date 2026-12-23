@@ -8,8 +8,8 @@ ENTRY, HOLD = ('buy', 'wait', 'avoid'), ('hold', 'trim', 'sell')
 pc = lambda x, n=1: f'{x * 100:.{n}f}%'.replace('-', '−')
 sg = lambda x, n=0: ('+' if x > 0 else '') + pc(x, n)
 won = lambda x: f'{x:,.0f}달러' if x >= 100 else f'{x:.1f}달러'
-CURED = dict(growth=('매출이 다시 늘고', '매출이 다시 늘면'), peak=('이익률이 평소 가까이 내려오고', '이익률이 평소 가까이 내려오면'), margin=('이익률이 더 떨어지지 않고', '이익률이 더 떨어지지 않으면'),
-             cash=('이익이 현금으로 들어오고', '이익이 현금으로 들어오면'), fcf=('투자하고도 현금이 남고', '투자하고도 현금이 남으면'), oneoff=('한 번뿐인 손익이 빠지고', '한 번뿐인 손익이 빠지면'))
+CURED = dict(growth=('매출이 다시 늘고', '매출이 다시 늘면'), peak=('이익률이 평소 수준 가까이 내려오고', '이익률이 평소 수준 가까이 내려오면'), margin=('이익률이 더 떨어지지 않고', '이익률이 더 떨어지지 않으면'),
+             cash=('이익이 현금으로 들어오고', '이익이 현금으로 들어오면'), fcf=('투자하고도 현금이 남고', '투자하고도 현금이 남으면'), oneoff=('일회성 손익이 빠지고', '일회성 손익이 빠지면'))
 two = lambda f, a, b: (f(a, 1), f(b, 1)) if f(a, 1) != f(b, 1) else (f(a, 2), f(b, 2))   # 반올림해서 같아 보이면 한 자리 더 적는다
 
 
@@ -45,7 +45,7 @@ def conditions(o):
             x = P * math.exp(z); add(to, ans, 'price', f"주가가 {won(x)} {'아래로 내려오면' if up else '위로 오르면'}", won(P), won(x), f'지금보다 {sg(x / P - 1, 1 if abs(x / P - 1) < .01 else 0)}', z / .3, 'price', x=round(x, 2))
         if not bank:
             z = edge(lambda d: ok(verdict(o, dg=d)), 0, span if up else -span)
-            if z is not None and hit(dg=z): add(to, ans, 'g5', (f"앞으로 5년 매출이 해마다 {two(pc, g5(0), g5(z))[1]} {'넘게 늘 것으로 보이면' if up else '밑으로 늘 것으로 보이면'}" if g5(z) >= 0 else f"앞으로 5년 매출이 해마다 {pc(-g5(z))} {'보다 덜' if up else '넘게'} 줄 것으로 보이면"), *two(pc, g5(0), g5(z)), f'{(g5(z) - g5(0)) * 100:+.1f}%p'.replace('-', '−'), z / (span / 2), 'report')
+            if z is not None and hit(dg=z): add(to, ans, 'g5', (f"앞으로 5년 매출이 매년 {two(pc, g5(0), g5(z))[1]} {'넘게 늘 것으로 보이면' if up else '미만으로 늘 것으로 보이면'}" if g5(z) >= 0 else f"앞으로 5년 매출이 매년 {pc(-g5(z))} {'보다 덜' if up else '넘게'} 줄 것으로 보이면"), *two(pc, g5(0), g5(z)), f'{(g5(z) - g5(0)) * 100:+.1f}%p'.replace('-', '−'), z / (span / 2), 'report')
         z = edge(lambda d: ok(verdict(o, dm=d)), 0, dspan if up else -min(dspan, m0 * .95))
         if z is not None and hit(dm=z): add(to, ans, 'm5', f"{'값 계산에 쓰는' if bank else '5년 뒤'} {mn} 추정이 {two(pc, m0, m0 + z)[1]} {'위로 올라가면' if up else '아래로 내려가면'}", *two(pc, m0, m0 + z), f'{z * 100:+.1f}%p'.replace('-', '−'), z / (dspan / 2), 'report')
         for c in o['checks']:
@@ -54,7 +54,7 @@ def conditions(o):
     # 한 가지로는 사세요가 되지 않으면: 걸린 항목이 모두 풀리고 값도 내려와야 하는 자리
     if e0 != 'buy' and not any(x['to'] == 'buy' for x in out):
         bad = [c['id'] for c in o['checks'] if c['ok'] is False]; f = lambda u: verdict(o, k=math.exp(u), flip=bad)[0] == 'buy'; z = 0 if f(0) else edge(f, 0, math.log(.02)); un = o['late'] or any(c['id'] == 'peak' and c['ok'] is None for c in o['checks'])
-        if un: add('buy', 'buy', 'data', '새 분기 실적이 나와 확인할 자료가 채워지면' if o['late'] else '이익률을 견줄 기록이 2년 넘게 쌓이면', '자료 부족', '자료 채움', '그때 다시 계산', 9, 'report')
+        if un: add('buy', 'buy', 'data', '새 분기 실적이 나와 확인할 자료가 채워지면' if o['late'] else '이익률을 비교할 기록이 2년 넘게 쌓이면', '자료 부족', '자료 채움', '그때 다시 계산', 9, 'report')
         elif bad and z is not None:
             x = P * math.exp(z); add('buy', 'buy', 'both', (f'탈락한 확인 항목 {len(bad)}개가 모두 통과로 바뀌' + ('고' if z else '면') if len(bad) > 1 else CURED[bad[0]][0 if z else 1]) + (f', 주가도 {won(x)} 아래로 내려오면' if z else ''), f'탈락 {len(bad)}개, {won(P)}', f'탈락 0개, {won(x)}' if z else '탈락 0개', f'주가 {sg(x / P - 1)}' if z else '값은 이미 맞음', 3 + abs(z) / .3, 'report', both=True)
     if h0 != 'sell' and not any(x['to'] == 'sell' and x['ans'] == ANS['sell'] for x in out):   # 파세요는 값과 실적이 함께 나빠야 나온다
@@ -84,4 +84,4 @@ def check(o, c):
     if i == 'peak': return (f"지난 4분기 이익률이 {pc(l)} {'아래로 내려와 평소에 가까워지면' if bad else '위로 치솟으면(평소보다 지나치게 높음)'}"), *two(pc, v, l), pp(l - v), (v - l) / .05
     if i == 'cash': return (f"지난 4분기 순이익 1달러당 영업현금이 0.70달러 {'위로 돌아오면' if bad else '아래로 떨어지면'}"), f'{v:.{3 if abs(v - l) < .01 else 2}f}달러', '0.70달러', f'{l - v:+.{3 if abs(v - l) < .01 else 2}f}달러'.replace('-', '−'), (v - l) / .3
     if i == 'fcf': return ('지난 4분기 잉여현금이 다시 남으면' if bad else '지난 4분기 잉여현금이 마이너스가 되면'), f'{v / 1e8:,.0f}억 달러'.replace('-', '−'), '0', '흑자와 적자의 경계', v / o['rev'] / .1
-    return '한 번뿐인 손익이 지난 4분기에서 빠지면', '섞여 있음', '없음', '보통 1년이면 빠짐', 2
+    return '일회성 손익이 지난 4분기에서 빠지면', '섞여 있음', '없음', '보통 1년이면 빠짐', 2

@@ -1,0 +1,128 @@
+{
+ "about": "12/23~1/5 매일 윤문 일정(석스님 12/23 06:13). 하루 끝나면 done에 결과를 적는다. 순서는 core/polish/DAILY.md",
+ "week1": {
+  "from": "2026-12-23",
+  "to": "2026-12-29",
+  "model": "opus",
+  "seats": 3
+ },
+ "week2": {
+  "from": "2026-12-30",
+  "to": "2027-01-05",
+  "model": "sonnet",
+  "seats": 2
+ },
+ "days": {
+  "2026-12-23": {
+   "what": [
+    [
+     "금융 앱 12개 화면 글 전체"
+    ]
+   ],
+   "done": "1,838문장(소넷 1,040 · 경제지 기준 오퍼스 3명 798) + 아침에 바뀐 타점·펀더멘털 저울 48칸. 실적 레이더 98문장은 새 화면이 올라간 뒤 넣음"
+  },
+  "2026-12-24": {
+   "what": [
+    [
+     "12/24 브리프 판(발행된 글, 걸린 수를 재고 다음 판 기자에게 줄 예 뽑기)",
+     "returns.jsonl의 brief·seoks·guru13f·top100·regime"
+    ],
+    [
+     "실적 레이더가 날마다 만드는 카드 글(core/radar, radar 자료)과 그 지시문",
+     "returns.jsonl의 radar"
+    ],
+    [
+     "chart·desk·허브 홈·market·library 화면 글",
+     "returns.jsonl의 stock·fund·pb·ta(B/M 이름, PEAD 뜻, VIX 30 조건, 피신을 한꺼번에)"
+    ]
+   ]
+  },
+  "2026-12-25": {
+   "what": [
+    [
+     "bioinfo-manual"
+    ],
+    [
+     "ai-manual"
+    ],
+    [
+     "workroom",
+     "travel"
+    ]
+   ]
+  },
+  "2026-12-26": {
+   "what": [
+    [
+     "gyeol",
+     "모둠결(gyeol/modum)"
+    ],
+    [
+     "album",
+     "dangol"
+    ],
+    [
+     "석코노미 이번 호 원고(토요일 제작 뒤)",
+     "seokonomy 지시문"
+    ]
+   ]
+  },
+  "2026-12-27": {
+   "what": [
+    [
+     "gugutop",
+     "omok"
+    ],
+    [
+     "chilgyo",
+     "paldomarble",
+     "blockpang"
+    ],
+    [
+     "beat",
+     "hunter"
+    ]
+   ]
+  },
+  "2026-12-28": {
+   "what": [
+    [
+     "nova(어린이 잡지 — 서아가 쓴 글은 고치지 않음)"
+    ],
+    [
+     "art",
+     "mongle"
+    ],
+    [
+     "globaldaily(비공개 — 장부 research/www, 결과도 장부에만)",
+     "석코노미 발행 호 걸린 수"
+    ]
+   ]
+  },
+  "2026-12-29": {
+   "what": [
+    [
+     "금융 앱 실제 화면 사진(1366×1024·세로·폰)으로 글 놓임과 남은 걸린 문장: brief·seoks·regime·seokonomy·guru13f·top100"
+    ],
+    [
+     "같은 일: stock·fund·pb·ta"
+    ],
+    [
+     "같은 일: wealth(비공개)·radar·chart"
+    ]
+   ],
+   "extra": "1주 결과: 날마다 걸린 수, 규칙 수, 많이 나온 실수 5개와 지시문 고친 곳"
+  },
+  "week2_daily": {
+   "what": [
+    [
+     "그날 나온 글(브리프 판·레이더 카드·석코노미)에서 걸린 문장과, 규칙은 못 잡았지만 어색한 문장을 표시. 고치는 것은 쓴 자리"
+    ],
+    [
+     "어제 하루 바뀐 화면 글(git log --since)과 앱 하나 표본 50칸"
+    ]
+   ],
+   "extra": "1/5에는 2주 결과를 석스님께 보고하고 예약을 끈다"
+  }
+ }
+}

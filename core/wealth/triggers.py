@@ -162,11 +162,11 @@ def run(L, hub, dry=False, t=None):
             cd = str(j.get('confirmed') or '')
             md = f'{int(cd[5:7])}월 {int(cd[8:10])}일' if len(cd) >= 10 else '전에'
             alert({'id': B.alert_id('pledge', tk, f'{c.get("id")}:{today}'), 'send_at': B.stamp(t), 'src': 'trigger', 'kind': 'pledge',
-                   'target': f'pledge:{tk}', 'level': 'strong', 'title': f'{tk} — {md}에 적으신 조건이 왔습니다',
+                   'target': f'pledge:{tk}', 'level': 'strong', 'title': f'{tk} — {md}에 적으신 조건에 닿았습니다',
                    'push': f'{md}에 적으신 조건이 왔습니다 — “{j.get("sentence") or ""}” · 닿은 조건: {cond_text(c)} · '
                            f'할 일: 종목 표결(3명)을 바로 엽니다 — \'보유 안 함\' 2표면 대안과 함께 다시 알림',
                    'url': '/wealth/#alerts'})
-            mk('자산관리사-약정표결', '약정 조건 닿음 — 종목 표결', 'vote', tk, {'key': f'pledge:{c.get("id")}:{today}', 'why': '약정 조건 닿음'}, VOTE_TODO)
+            mk('자산관리사-약정표결', '약정 조건에 닿음 — 종목 표결', 'vote', tk, {'key': f'pledge:{c.get("id")}:{today}', 'why': '약정 조건 닿음'}, VOTE_TODO)
         rb = str(j.get('review_by') or '')
         if rb and rb <= today.isoformat() and once(f'pledge_review:{tk}:{rb}'):
             mk('자산관리사-약정기한', '약정 재검토 기한', 'judge', tk, {'key': f'review:{rb}', 'why': '약정 재검토 기한 지남'},

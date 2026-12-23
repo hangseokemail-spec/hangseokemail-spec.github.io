@@ -1452,6 +1452,37 @@
    }
   },
   {
+   "name": "polish-daily",
+   "lane": "quick",
+   "priority": 7,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키 없음·표준 라이브러리 · 공개된 화면 글과 브리프만 읽음",
+   "mem_mb": 120,
+   "mem_src": "화면 글 전체를 읽는 만큼 여유",
+   "timeout_min": 10,
+   "cron": [
+    "50 21 * * *"
+   ],
+   "late_ok_min": 240,
+   "cmd": [
+    "python3 core/polish/learn.py harvest",
+    "python3 core/polish/learn.py test",
+    "python3 core/polish/learn.py status"
+   ],
+   "commit": {
+    "paths": [
+     "core/polish/corpus",
+     "core/polish/plain_auto.json",
+     "core/polish/status.json"
+    ],
+    "message": "어색한 표현 목록·걸린 수 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "note": "그날 고친 문장을 목록에 더하고 어색한 표현이 얼마나 남았는지 잰다(core/polish/README.md). 글이나 화면은 바꾸지 않음. 손 실행 core/runner/kick/polish-daily.txt"
+  },
+  {
    "name": "evo-wealth",
    "lane": "quick",
    "priority": 6,

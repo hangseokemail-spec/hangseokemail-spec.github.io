@@ -40,14 +40,14 @@
     o = { size: 'full', kind: 'pe', ...o }; const B = J[o.kind], svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), tip = document.createElement('div'); let G = null, key = '';
     svg.style.cssText = 'display:block;position:absolute;inset:0;' + VARS;
     tip.style.cssText = 'position:absolute;top:0;pointer-events:none;display:none;padding:4px 8px;border-radius:6px;font-size:13px;line-height:1.4;white-space:nowrap;background:light-dark(#15171a,#f0f1f2);color:light-dark(#fff,#111315)';
-    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${J.n} ${NM[o.kind]} 밴드 차트.${B && B.now ? ` 지금 ${mul(B.now)}` : ''}${B && B.med ? `, 과거 중간 ${mul(B.med)}` : ''}${o.kind === 'pe' && J.fwd ? `, 다음 회계연도 추정 이익으로 ${mul(J.fwd.pe)}` : ''}`);
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${J.n} ${NM[o.kind]} 밴드 차트.${B && B.now ? ` 지금 ${mul(B.now)}` : ''}${B && B.med ? `, 과거 중간값 ${mul(B.med)}` : ''}${o.kind === 'pe' && J.fwd ? `, 다음 회계연도 추정 이익으로 ${mul(J.fwd.pe)}` : ''}`);
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.replaceChildren(svg, tip);
     const go = () => { const w = el.clientWidth, h = el.clientHeight, k = w + 'x' + h; if (w < 120 || h < 80 || k === key) return; key = k; svg.setAttribute('width', w); svg.setAttribute('height', h); G = draw(svg, J, w, h, o); };
     const off = () => { tip.style.display = 'none'; svg.querySelector('.bc-x')?.remove(); };
     if (o.size !== 'mini') { svg.onpointermove = svg.onpointerdown = e => { if (!G) return; const x = e.clientX - svg.getBoundingClientRect().left, i = Math.round((x - G.lw) / (G.x1 - G.lw) * (G.n - 1)); if (i < 0 || i >= G.n) return off(); off(); const l = document.createElementNS(svg.namespaceURI, 'path'); l.setAttribute('class', 'bc-x'); l.setAttribute('d', `M${G.X(i)} ${G.pad}V${G.H}`); l.setAttribute('stroke', 'var(--bc-sub)'); svg.append(l); const [y, m] = J.d[i].split('-'); tip.textContent = `${y}년 ${+m}월 · ${usd(G.P[i])}달러 · ${G.B.x[i] ? NM[o.kind] + ' ' + mul(G.B.x[i]) : (o.kind === 'pb' ? '자기자본이 너무 작음' : '적자이거나 이익이 너무 작음')}`; tip.style.display = 'block'; tip.style.left = Math.max(0, Math.min(el.clientWidth - tip.offsetWidth, G.X(i) - tip.offsetWidth / 2)) + 'px'; }; svg.onpointerleave = off; }
     const r = new ResizeObserver(go); r.observe(el); go(); return () => r.disconnect();
   }
-  bandChart.note = (J, k = 'pe') => (k === 'pb' ? '띠는 그때그때 마지막으로 공시된 분기 말 자기자본의 몇 배인지를 나타냅니다.' : `띠는 그때그때 공시된 지난 4분기 ${k === 'pe' ? '순이익' : '매출'}의 몇 배인지를 나타냅니다.`) + (k === 'pe' && J.fwd ? ` 점선은 증권사 ${J.fwd.n}곳이 본 다음 회계연도 이익이며, 일회성 비용을 뺀 값이라 지난 이익과 기준이 다릅니다.` : '');
+  bandChart.note = (J, k = 'pe') => (k === 'pb' ? '띠는 각 시점에 마지막으로 공시된 분기 말 자기자본의 몇 배인지를 나타냅니다.' : `띠는 각 시점에 공시된 지난 4분기 ${k === 'pe' ? '순이익' : '매출'}의 몇 배인지를 나타냅니다.`) + (k === 'pe' && J.fwd ? ` 점선은 증권사 ${J.fwd.n}곳이 추정한 다음 회계연도 이익이며, 일회성 비용을 뺀 수치라 지난 이익과 기준이 다릅니다.` : '');
   window.bandChart = bandChart;
   // 자리를 스스로 다루는 앱(석스 콜)은 svg 하나에 바로 그린다: Band.draw(svg, 너비, 높이, 자료, 'pe')
   window.Band = { draw(svg, w, h, J, k = 'pe') { svg.style.cssText += ';' + VARS; svg.setAttribute('width', w); svg.setAttribute('height', h); return draw(svg, J, w, h, { kind: k, size: w < 330 ? 'mini' : 'full' }); }, note: bandChart.note };

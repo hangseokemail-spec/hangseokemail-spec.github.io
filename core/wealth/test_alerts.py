@@ -109,7 +109,7 @@ def t_signals(hub):
     drop = up + [up[-1] * (1 - 0.02 * k) for k in range(1, 26)]
     h = {'AAA': {'axes': ['semi'], 'accts': ['acc1'], 'cls': 'stock', 'style': 'comp', 'bars': bars(drop), 'eps_chg': None}}
     R, _ = T.evaluate({}, h, {}, th, today, hub)
-    ok(len(R) == 1 and R[0]['level'] == 'mid' and '부검' in R[0]['push'] and not R[0]['vote'], '내 종목 가격만 → 중(추가 매수 멈춤 + 부검 3문)')
+    ok(len(R) == 1 and R[0]['level'] == 'mid' and '점검 질문' in R[0]['push'] and not R[0]['vote'], '내 종목 가격만 → 중(추가 매수 멈춤 + 부검 3문)')
     h['AAA']['eps_chg'] = -6.0
     R, _ = T.evaluate({}, h, {}, th, today, hub)
     ok(len(R) == 1 and R[0]['level'] == 'strong' and R[0]['vote'], '가격 + EPS 하향(P+F2) → 강 + 표결')

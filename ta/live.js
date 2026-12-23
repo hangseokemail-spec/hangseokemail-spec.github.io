@@ -62,23 +62,23 @@ const taLive = (() => {
   /* ── 종목 화면: 글까지 ── score.py scores, stage.py share·plan·say와 같은 말 */
   const scores = (s, vol) => {
     const S = D.ta, bad = s.state === 'avoid', wait = s.state === 'wait' || s.state === 'edge', gap = s.p / s.line - 1, v = place(vol, S.vol), g = place(gap, bad ? S.under : S.over), calm = wait ? 19 : 20;
-    const move = `하루에 보통 ${(vol * 100).toFixed(1)}% 움직입니다.`, far = `지금 값이 파는 선보다 ${Math.abs(gap * 100).toFixed(1)}% ${gap >= 0 ? '위' : '아래'}입니다.`, one = (value, X) => ({value, parts: X.map(([name, pts, max, text]) => ({name, points: r1(pts), max, text}))});
-    return {buy: one(s.buy, [['오름세 조건', s.state === 'buy' ? 70 : wait ? 40 : 0, 70, `네 조건 가운데 ${s.checks.filter(Boolean).length}가지가 맞습니다.`], ['조용한 움직임', calm * (1 - v), calm, move], [bad ? '선 바로 아래' : '파는 선까지 가까움', 10 * (bad ? g : 1 - g), 10, far]]),
+    const move = `하루에 보통 ${(vol * 100).toFixed(1)}% 움직입니다.`, far = `지금 주가가 파는 선보다 ${Math.abs(gap * 100).toFixed(1)}% ${gap >= 0 ? '위' : '아래'}입니다.`, one = (value, X) => ({value, parts: X.map(([name, pts, max, text]) => ({name, points: r1(pts), max, text}))});
+    return {buy: one(s.buy, [['상승세 조건', s.state === 'buy' ? 70 : wait ? 40 : 0, 70, `네 조건 가운데 ${s.checks.filter(Boolean).length}가지가 맞습니다.`], ['조용한 움직임', calm * (1 - v), calm, move], [bad ? '선 바로 아래' : '파는 선까지 가까움', 10 * (bad ? g : 1 - g), 10, far]]),
       sell: one(s.hold, [['파는 선 이탈', bad ? 70 : 0, 70, far], ['거친 움직임', 20 * v, 20, move], bad ? ['선 아래에 머문 기간', 10 * Math.min(s.bad, 60) / 60, 10, `선 아래로 내려온 지 ${s.bad}거래일째입니다.`] : ['파는 선까지 가까움', 19 * (1 - g), 19, far]])};
   };
   const PART = x => x === 1 ? '전부' : x === .5 ? '절반' : '3분의 2';
   const share = (g, on, buy) => { if (g.stage === 'seed' || g.stage === 'end') return [0, 0]; const x = Math.min(on ? 1 : .5, g.stage === 'trim' || g.stage === 'hold' ? 2 / 3 : 1); return [x, buy ? x : 0] };
   const say = (g, [h, n]) => {
-    if (g.stage === 'seed') return ['추세가 아직 시작하지 않았습니다. 기다립니다.', '추세가 시작하기 전입니다. 더 사지 않습니다.']; if (g.stage === 'end') return ['추세가 끝나 있습니다. 사지 않습니다.', '추세가 끝났습니다. 팝니다.'];
+    if (g.stage === 'seed') return ['추세가 아직 시작되지 않았습니다. 기다립니다.', '추세가 시작되기 전입니다. 더 사지 않습니다.']; if (g.stage === 'end') return ['추세가 끝난 상태입니다. 사지 않습니다.', '추세가 끝났습니다. 팝니다.'];
     const cor = g.stage === 'trim' || g.stage === 'hold', a = {turn: '막 시작한 추세입니다', load: '추세가 이어지고 있습니다', trim: '조정에 막 들어섰습니다', hold: '조정 중이고, 추세는 아직 살아 있습니다'}[g.stage];
-    return [`${a}. ` + (!n ? '오름세 조건이 빠져 새로 사지는 않습니다.' : n === 1 ? '계획한 금액을 다 사도 됩니다.' : `사더라도 계획한 금액의 ${PART(n)}만 삽니다.`), `${a}. ` + (h === 1 ? '들고 갑니다.' : `${PART(h)}${h === .5 ? '은' : '는'} 들고 ${cor ? '버팁니다' : '갑니다'}.`)] };
+    return [`${a}. ` + (!n ? '채우지 못한 상승세 조건이 있어 새로 사지는 않습니다.' : n === 1 ? '계획한 금액을 다 사도 됩니다.' : `사더라도 계획한 금액의 ${PART(n)}만 삽니다.`), `${a}. ` + (h === 1 ? '들고 갑니다.' : `${PART(h)}${h === .5 ? '은' : '는'} 들고 ${cor ? '버팁니다' : '갑니다'}.`)] };
   /* 값은 모두 오늘 종가가 넘거나 깨면 일이 바뀌는 값이다 */
   const plan = (s, on) => {
     const g = s.g, full = on ? '계획한 금액을 모두' : '계획한 금액의 절반만', sell = ['down', s.sell, '추세가 끝난 것입니다. 남은 것을 모두 팝니다.'], gone = ['down', s.sell, '오름세가 깨진 것입니다. 살 생각을 접고 다시 기다립니다.'];
-    if (g.stage === 'end') return s.need > s.p ? [['up', s.need, `살 조건이 다시 채워지기 시작합니다. "사도 됨"으로 바뀌면 ${full} 삽니다.`]] : [];
+    if (g.stage === 'end') return s.need > s.p ? [['up', s.need, `매수 조건이 다시 채워지기 시작합니다. "사도 됨"으로 바뀌면 ${full} 삽니다.`]] : [];
     if (g.stage === 'seed') return [s.need > s.p * 1.0005 ? ['up', s.need, `나머지 조건까지 채워 "사도 됨"으로 바뀌면 다음 장에 ${full} 삽니다.`] : ['up', s.p, `가격 조건은 채웠습니다. 평균선까지 따라와 "사도 됨"으로 바뀌면 다음 장에 ${full} 삽니다.`], gone];
-    if (g.stage === 'trim' || g.stage === 'hold') return [['up', g.peak, '조정이 끝난 것입니다. ' + (on ? '팔았던 3분의 1을 다시 삽니다.' : '팔았던 것은 시장이 상승 추세로 돌아선 뒤에 다시 삽니다.')], sell];
-    return [...(!g.back && g.ten < g.peak && g.ten > s.p ? [['up', g.ten, '쉬었다가 다시 오르는 자리입니다. 계획보다 덜 샀다면 이때 더 삽니다.']] : []), ['down', g.cut, '조정에 들어선 것입니다. 이익 중이면 3분의 1을 팔고 나머지는 들고 갑니다.'], sell] };
+    if (g.stage === 'trim' || g.stage === 'hold') return [['up', g.peak, '조정이 끝난 것입니다. ' + (on ? '팔았던 3분의 1을 다시 삽니다.' : '팔았던 물량은 시장이 상승 추세로 돌아선 뒤에 다시 삽니다.')], sell];
+    return [...(!g.back && g.ten < g.peak && g.ten > s.p ? [['up', g.ten, '쉬었다가 다시 오르는 구간입니다. 계획보다 덜 샀다면 이때 더 삽니다.']] : []), ['down', g.cut, '조정에 들어선 것입니다. 이익 중이면 3분의 1을 팔고 나머지는 계속 보유합니다.'], sell] };
   const SAY = {buy: ['BUY', 'HOLD'], wait: ['HOLD', 'HOLD'], edge: ['HOLD', 'HOLD'], avoid: ['SELL', 'SELL']}, LET = {buy: 'B', wait: 'W', edge: 'E', avoid: 'A'};
   const bar = (v, s) => ({t: L.ny(v[2] * 1000).day, o: v[4] ?? v[3], h: v[5], l: v[6], c: v[0], at: v[2], done: done(), s});
   /* 티커 파일 o(종가)를 지금 값으로 다시 낸 자료. 목록에 없는 새 종목은 차트와 값만 */

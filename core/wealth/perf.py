@@ -444,7 +444,7 @@ def run_port(events, px, us_days, last_day, state_out=None):
         ln['spy'] = round((s1 / ln['spy0'] - 1) * 100, 2) if ln.get('spy0') and s1 else None
         ln['line'] = (f"이 추천 뒤 {ln['ret']:+.1f}% (S&P {ln['spy']:+.1f}%)" if ln['ret'] is not None and ln['spy'] is not None else '시세 기다림')
     if missing:
-        trades.append({'date': days[-1] if days else last_day, 'kind': 'note', 'missing': sorted(missing), 'text': '시세 없는 종목 몫은 현금(0%)'})
+        trades.append({'date': days[-1] if days else last_day, 'kind': 'note', 'missing': sorted(missing), 'text': '시세 없는 종목의 비중은 현금(0%)'})
     return rows, trades, lines, pend
 
 
@@ -574,7 +574,7 @@ def calendar(L, hub, today=None, days=30):
                        'title': '트리거 다시 볼 날', 'action': g.get('action')})
     ev.sort(key=lambda e: (e['date'], {'earn': 0, 'macro': 1, 'trigger': 2}.get(e['kind'], 3)))
     return {'v': 1, 'made': B.stamp(), 'today': t0.isoformat(), 'days': days, 'events': ev,
-            'note': '실적일은 미국 날짜(장 뒤 발표는 한국 다음 날 아침). ETF 분배 기준일은 원천이 없어 아직 빠짐'}
+            'note': '실적일은 미국 날짜(장 뒤 발표는 한국 다음 날 아침). ETF 분배 기준일은 자료 출처가 없어 아직 빠짐'}
 
 
 def cal_run(L, hub, dry=False, today=None):
@@ -669,7 +669,7 @@ def compare_doc(L, ports, trades_all, port_lines, px, us_days, last_us, today, n
         pid = f'blank-all-{DIR_KEY[d]}'
         rows = ports.get(pid) or []
         if not rows:
-            missing.append({'id': pid, 'name': d, 'kind': 'port', 'why': '미국장 종가 기다림(아직 안 삼)'})
+            missing.append({'id': pid, 'name': d, 'kind': 'port', 'why': '미국장 종가 기다림(아직 매수 안 함)'})
             continue
         sw = [t for t in trades_all.get(pid) or [] if t.get('kind') == 'switch']
         last = set((sw[-1].get('weights') or {}) if sw else {})
@@ -692,7 +692,7 @@ def compare_doc(L, ports, trades_all, port_lines, px, us_days, last_us, today, n
                 want(t, jd)
     for t, d in sorted(stock_start.items()):
         if d is None:
-            missing.append({'id': t, 'name': t, 'kind': 'stock', 'why': '미국장 종가 기다림(아직 안 삼)'})
+            missing.append({'id': t, 'name': t, 'kind': 'stock', 'why': '미국장 종가 기다림(아직 매수 안 함)'})
             continue
         if not px.sorted.get(t):
             missing.append({'id': t, 'name': t, 'kind': 'stock', 'why': '시세 없음(공동 풀·허브 px 둘 다 없음)'})
@@ -840,7 +840,7 @@ def run(L, hub, dry=False, fetch=True, today=None):
                       for pid, rows in ports.items()},
             'lines': port_lines, 'pending': pend_all,
             'compare': _safe_compare(L, ports, trades_all, port_lines, px, us_days, last_us, today, None, None, states),
-            'how': '추천 뒤 처음 끝나는 미국장 종가 체결, 수수료 0, 배당 재투자, 새 판이면 그날 종가로 갈아탐'}
+            'how': '추천 뒤 처음 끝나는 미국장 종가 체결, 수수료 0, 배당 재투자, 새 버전이 나오면 그날 종가로 갈아탐'}
     if not dry:
         sd = os.path.join(L, 'wealth', 'score')
         os.makedirs(sd, exist_ok=True)
