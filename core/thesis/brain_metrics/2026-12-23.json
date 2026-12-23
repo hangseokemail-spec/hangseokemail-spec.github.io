@@ -2,13 +2,13 @@
  "date": "2026-12-23",
  "brief": {
   "M1": {
-   "new": 0.125,
+   "new": 0.118,
    "old": 0.1,
    "spread": 0.095,
    "random": 0.0,
    "blend": 0.15,
-   "rescued": 0.111,
-   "n": 16,
+   "rescued": 0.105,
+   "n": 17,
    "n_old": 20,
    "today": {
     "new": 0.0,
@@ -33,16 +33,16 @@
    "spread": 0.0,
    "blend": 0.0,
    "rescued": 0.0,
-   "n": 2,
-   "n_old": 3,
+   "n": 5,
+   "n_old": 6,
    "ref": true,
    "pass": false
   },
   "M4": {
-   "new": 0.5,
+   "new": 0.2,
    "old": 0.0,
-   "n_new": 2,
-   "n_old": 3,
+   "n_new": 5,
+   "n_old": 6,
    "pass": true
   },
   "M5": {
@@ -63,7 +63,7 @@
   "M8": {
    "low_k": 0.0,
    "high_k": 0.0,
-   "n_each": 8,
+   "n_each": 14,
    "ref": true
   },
   "M9": {
@@ -73,7 +73,7 @@
    "len_base_n": 11,
    "cost_day": 0.0,
    "cost_month": 0.0,
-   "success": 0.75,
+   "success": 0.769,
    "pass": false
   },
   "apply": {
@@ -93,7 +93,6 @@
     "applied": true
    }
   },
-  "no_arm": 1,
   "why": {
    "M7": "라벨 익은 구제 글 없음",
    "M6": "옛 순서의 같은 사건·같은 기간 놓침 기준선이 없음 — 새 방식 놓침 수만(순증 판정 안 함)"
@@ -150,7 +149,7 @@
   ]
  },
  "ver": "brain-metrics-2026-12-09.1",
- "made": "2026-12-24T00:55+09:00",
+ "made": "2026-12-24T01:09+09:00",
  "applied": true,
  "fallback": false,
  "guard": {
