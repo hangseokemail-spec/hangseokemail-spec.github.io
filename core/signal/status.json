@@ -1,31 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T12:13:36+09:00",
+ "updated": "2026-12-23T12:28:38+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261222-2205-이전단추-실제화면확인.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-22T22:08:00+09:00"
-  },
-  "core/b/inbox/20261222-2210-wealth-다시판단-2026-52주.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T22:13:38+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6HQo17WxF1z1C9Gvc"
-  },
-  "core/b/inbox/20261222-2240-해석실-night-20261222.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T22:45:52+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261222-2250-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-22T22:53:21+09:00",
-   "not_before": "2026-12-23T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
   "core/signal/hq/inbox/20261222-2315-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -513,6 +489,27 @@
    "status": "fired",
    "at": "2026-12-23T12:13:36+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNvev6PgkWJf6d7KbYM"
+  },
+  "core/signal/hq/inbox/20261223-1236-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-23T12:22:07+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNxERkg2PyXHUZNZAsJ"
+  },
+  "core/signal/a-takeover/inbox/20261223-1300-텔레그램-받기-뿌리고침.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-23T12:28:38+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261223-1301-브리프-종목화면-적용과-아침고침.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-23T12:28:38+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261223-1302-자산관리사-모아보기-판단.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-23T12:28:38+09:00"
   }
  }
 }

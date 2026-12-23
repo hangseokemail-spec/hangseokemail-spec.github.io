@@ -10,9 +10,11 @@ import argparse
 import datetime as dt
 import json
 import os
+import pickle
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from zoneinfo import ZoneInfo
 
@@ -336,7 +338,7 @@ def compact(o):
 
 def build(out, tickers):
     os.makedirs(os.path.join(out, 't'), exist_ok=True)
-    D.POOL_ONLY, t0 = True, time.time()
+    D.POOL_ONLY, D.KEEP, t0 = True, {}, time.time()
     done, bad = {}, {}
     for t in tickers:
         try:
@@ -505,6 +507,10 @@ def keep_log(asof, idx):
 
 def challengers(out, asof):
     """떨어진 도전자도 날마다 점수를 남겨 앞날의 기록으로 다시 겨룬다(evo/live.py). numpy가 필요해 따로 돌리고, 실패해도 본 판정은 그대로 나간다."""
+    kept = tempfile.NamedTemporaryFile(suffix='.pickle')
+    pickle.dump(D.KEEP, kept, protocol=5)
+    kept.flush()
+    D.KEEP = None
     end = START + 27 * 60                                    # 서버 작업 한도 30분 안에서 끝나야 판정까지 올라간다
     for name, cmd, log in (('열 규칙', ['trend', 'live.py'], 'team'), ('도전자', ['evo', 'live.py'], 'challenger')):   # 화면에 나오는 것 먼저
         try:
@@ -519,7 +525,7 @@ def challengers(out, asof):
             print(f'{name} 건너뜀: 남은 시간 {left:.0f}초', file=sys.stderr)
             continue
         try:
-            r = subprocess.run([sys.executable, os.path.join(HERE, *cmd), *(['--out', out] if cmd[0] == 'trend' else [])], capture_output=True, text=True, timeout=left)
+            r = subprocess.run([sys.executable, os.path.join(HERE, *cmd), *(['--out', out] if cmd[0] == 'trend' else [])], capture_output=True, text=True, timeout=left, env={**os.environ, 'TA_BARS': kept.name})
             if r.returncode:
                 print(f'{name} 기록 실패: ' + r.stderr.strip()[-300:], file=sys.stderr)
         except (OSError, subprocess.TimeoutExpired) as e:
