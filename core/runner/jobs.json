@@ -10448,6 +10448,7 @@
       "radar/index.html",
       "radar/updates.json",
       "radar/handoff.json",
+      "radar/latest.json",
       "radar/crosscheck.json",
       "core/signal/hq/inbox",
       "radar/coverage.json",
