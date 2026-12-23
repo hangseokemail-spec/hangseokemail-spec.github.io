@@ -36,8 +36,8 @@ const buzz=ms=>{if(heard)SM.buzz(ms)};
 
 const FLYT=.15,GAP=850,NEED=30,PENT=[0,2,4,7,9]; // 던져 닿기까지 .15초, 850ms 안에 또 맞으면 이어진다, 서른 대에 터진다
 const BAG=['#ff4b3e','#ffd21f','#22b573','#ff8ac2'],CONF=['#ff4b3e','#ffd21f','#22b573','#ffffff','#ff8ac2','#0c4f9e'],MSG=['참잘했어요','오늘도신나게','다같이해냈다'];
-let L,cx,py,len,RR,GY,bags=[],conf=[],marks=[],kids=[],th=0,tv=0,sq=0,sn=0,hp=0,open=0,ov=0,combo=0,lastHit=-9e3,lvl=0,pop=0,drop=0,t=0,stopT=0,stopLen=1,slow=0,logS=[],kick={x:0,y:0},burstAt=0,ban=0,bv=0,round=0,auto=true,autoN=0,autoAt=350,heat=0,ray=0,intro=1,spill=[],rings=[],lvlUp=0,hold='',ground,wait=0,FB,hint=1;
-function layout(){L=W>H*1.12;RR=L?Math.min(H*.2,W*.16):Math.min(W*.27,H*.185);cx=L?W*.62:W*.5;py=-RR*.6;FB=H-cl(H*.07,40,56);GY=FB-(L?H*.1:H*.125);len=(L?H*.35:H*.345)-py;kids=[];const n=Math.max(6,Math.round(W/(L?94:66))),rn=seeded(5);for(let i=0;i<n;i++)kids.push({x:(i+.5)/n*W+(rn()-.5)*14,s:.86+rn()*.3,c:i%2,k:rn()*6,j:0,jv:0,sk:['#f6c9a2','#eab98d','#f9d6b5'][i%3],arm:0,hair:rn()>.5});
+let L,cx,py,len,RR,GY,bags=[],conf=[],marks=[],kids=[],th=0,tv=0,sq=0,sn=0,hp=0,open=0,ov=0,combo=0,lastHit=-9e3,lvl=0,pop=0,drop=0,t=0,stopT=0,stopLen=1,slow=0,logS=[],kick={x:0,y:0},burstAt=0,ban=0,bv=0,round=0,auto=true,autoN=0,autoAt=350,heat=0,ray=0,intro=1,spill=[],rings=[],lvlUp=0,hold='',ground,wait=0,lim=.3,FB,hint=1;
+function layout(){L=W>H*1.12;RR=L?Math.min(H*.2,W*.16):Math.min(W*.27,H*.185);cx=L?W*.62:W*.5;py=-RR*.6;FB=H-cl(H*.07,40,56);GY=FB-(L?H*.1:H*.125);len=(L?H*.35:H*.345)-py;lim=cl(((L?W-cx:W/2)-RR*1.02)/len,.1,.24);kids=[];const n=Math.max(6,Math.round(W/(L?94:66))),rn=seeded(5);for(let i=0;i<n;i++)kids.push({x:(i+.5)/n*W+(rn()-.5)*14,s:.86+rn()*.3,c:i%2,k:rn()*6,j:0,jv:0,sk:['#f6c9a2','#eab98d','#f9d6b5'][i%3],arm:0,hair:rn()>.5});
  ground=document.createElement('canvas');ground.width=W*D;ground.height=H*D;ground.x=ground.getContext('2d');ground.x.scale(D,D)}
 const pos=()=>({x:cx+Math.sin(th)*len,y:py+Math.cos(th)*len-intro*(len+RR)});
 function toss(x,y){if(burstAt||intro>.5)return;const k=kids.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a);k.jv=-(300+lvl*70);k.arm=1;const p=pos(),d=cl((x-p.x)/(RR*2.6),-1,1),n=-Math.PI/2+Math.PI-d*1.25+R(-.22,.22);// 아래쪽에서 옆으로
@@ -70,7 +70,7 @@ SM.loop((dt,now)=>{t=now;let q=dt;if(stopT>0){stopT-=dt*1000;q=0}else if(slow>0)
  if(intro>0){intro=Math.max(0,intro-dt*3.4);if(intro===0&&!SM.plain){sq=.5;sn=Math.PI/2}}
  if(combo&&t-lastHit>GAP&&!burstAt){if(combo>1&&!drop)drop=t;if(t-lastHit>GAP+260){combo=0;lvl=0;drop=0}}else drop=0;
  for(const b of bags){b.a+=q;const u=cl(b.a/FLYT),p=pos(),tx=p.x+Math.cos(b.n)*RR,ty=p.y+Math.sin(b.n)*RR;b.x=mix(b.sx,tx,u);b.y=mix(b.sy,ty,u)-Math.sin(u*Math.PI)*H*.045;b.r+=b.vr*q;b.u=u;if(u>=1){b.dead=1;hit(b)}}bags=bags.filter(b=>!b.dead);
- const n=Math.ceil(q/.008)||1;for(let i=0;i<n;i++){const h=q/n;tv+=(-24*Math.sin(th)-(1.5+.5*Math.abs(tv))*tv)*h;th+=tv*h}
+ const n=Math.ceil(q/.008)||1;for(let i=0;i<n;i++){const h=q/n;/* 한쪽만 쳐도 화면 밖으로 나가지 않게 끝에서 줄이 뻣뻣해진다 */const ex=Math.abs(th)>lim?th-Math.sign(th)*lim:0;tv+=(-24*(burstAt?2.6:1)*Math.sin(th)-300*ex-(1.5+.5*Math.abs(tv)+(ex?9:0)+(burstAt?5:0))*tv)*h;th+=tv*h}
  sq+=(-0)*q;sq*=Math.exp(-q*11);
  const want=burstAt?1:cl((hp-NEED*.22)/NEED)*.2;if(burstAt){if(SM.plain)open=cl((t-burstAt)/300);else{ov+=(150*(1-open)-9*ov)*q;open+=ov*q}}else open+=(want-open)*(1-Math.exp(-q*(SM.plain?99:20)));
  if(burstAt){if(SM.plain)ban=cl((t-burstAt-150)/300);else if(open>.5){bv+=(120*(1-ban)-11*bv)*q;ban+=bv*q}}

@@ -51,6 +51,8 @@ const DECK={n:4,page:()=>SK,ink:()=>NV,
   go('ln',n===3?1:0,{w:n===3?3.4:14,lag:n===3?6:0,d:n===3?250:0});[0,1,2,3].forEach(i=>go('t'+i,i===n?1:0,{w:i===n?8:22,d:i===n?(n?420:200):0}))},
  draw(n){g.fillStyle=SK;g.fillRect(-900,-900,W+1800,H+1800);const x0=v('x0'),x1=v('x1'),y0=v('y0'),y1=v('y1'),L=P?168:248,RW=W-L-(P?24:40),TY=P?266:226,TH=P?630:436,X=d=>L+(d-x0)/(x1-x0)*RW,ux=RW/(x1-x0),Y=r=>TY+(r-y0)/(y1-y0)*TH,uy=TH/(y1-y0),NX=P?28:56;
   // 날짜 눈금
+  // 흩날리는 꽃잎은 글과 꽃가지 뒤로
+  const ln=v('ln');if(ln>.5)for(const f of PT){const t2=n/1000*(26+f[2]*34),yy=(f[1]*H+t2)%(H+40)-20,xx=(f[0]*W+t2*.55+Math.sin(n/700+f[3])*26)%(W+40)-20;al(cl(ln*2-1)*.95,()=>{g.save();g.translate(xx,yy);g.rotate(n/600*(f[2]-.5)*3+f[3]);g.scale(1,.55+.4*Math.sin(n/400+f[3]));g.fillStyle=f[2]>.5?'#fff':'#FF9EC2';g.beginPath();g.ellipse(0,0,9,6,0,0,7);g.fill();g.restore()})}
   // 눈금 글은 눈금 줄 한가운데에. 달 이름은 윗줄에 따로 둔다
   const st=ux>60?1:ux>36?2:5,a4=X(8),m3=Math.max(X(-4),L+26);
   for(let d=-6;d<=36;d++){const x=X(d);if(x<L-1||x>W)continue;const day=d+24>31?d-7:d+24,on=st<5?((d%st)+st)%st===0:day===1||day%5===0;
@@ -67,11 +69,10 @@ const DECK={n:4,page:()=>SK,ink:()=>NV,
   C.forEach((c,i)=>{const y=Y(i),r=v('r'+i);if(y>H+40)return;const z=mix(P?38:40,P?50:64,cl((uy-(P?100:70))/200));al(cl(r*4)*cl((H+10-y)/40),()=>{T(c[0],NX,y+z*.36,z,800,NV,'left',-.04);})});
   al(v('t0'),()=>{const y=Y(0)+(P?214:196);T('절정',X(7),y,56,800,NV,'center',-.03);T('3월 31일',X(7),y+40,28,600,NV,'center');T('개화',X(0),y,56,800,NV,P?'left':'center',-.03);T('3월 24일',X(0),y+40,28,600,NV,P?'left':'center')});
   // 걷는 길: 3월 30일 서귀포에서 사흘에 한 도시
-  const ln=v('ln');if(ln>.002){const t=cl(ln)*6,P=k=>[X(-1+3*k+(-0)),Y(k)];g.strokeStyle=NV;g.lineWidth=9;g.lineCap='round';const a=[X(6),Y(0)],e=[X(6+t*3-t*0),Y(t)];
+  if(ln>.002){const t=cl(ln)*6,P=k=>[X(-1+3*k+(-0)),Y(k)];g.strokeStyle=NV;g.lineWidth=9;g.lineCap='round';const a=[X(6),Y(0)],e=[X(6+t*3-t*0),Y(t)];
    const q=k=>[X(6+3*k),Y(k)];g.beginPath();g.moveTo(...q(0));g.lineTo(...q(t));g.stroke();for(let k=0;k<=6;k++){const o=cl((t-k)*4+(k===6?1.1:k===0?1:0));if(o<=0)continue;const p=q(k),s=(o<1?o*(1.9-.9*o):1);g.fillStyle='#fff';g.strokeStyle=NV;g.lineWidth=7;g.beginPath();g.arc(p[0],p[1],13*s,0,7);g.fill();g.stroke();
      al(o,()=>{const right=k<5||1;g.font=`800 27px ${F}`;const s2=DN(6+3*k),w=g.measureText(s2).width;const tx=X(C[k][1]+8.3)+8,lf=k>2;T(s2,lf?X(C[k][1]-.6)-12:tx,p[1]+10,29,800,NV,lf?'right':'left',-.03)})}
-   const h=q(t);g.save();g.translate(h[0],h[1]-15);{g.fillStyle=NV;const st=t<5.97?Math.sin(n/70)*.6:.35;g.lineWidth=7;g.strokeStyle=NV;g.beginPath();g.moveTo(0,-26);g.lineTo(Math.sin(st)*13,0);g.moveTo(0,-26);g.lineTo(-Math.sin(st)*13,0);g.moveTo(0,-26);g.lineTo(0,-48);g.stroke();g.beginPath();g.arc(1,-60,10,0,7);g.fill();g.fillStyle='#FF4B3A';g.beginPath();g.roundRect(-17,-50,13,23,5);g.fill()}g.restore();
-   for(const f of PT){const t2=n/1000*(26+f[2]*34),yy=(f[1]*H+t2)%(H+40)-20,xx=(f[0]*W+t2*.55+Math.sin(n/700+f[3])*26)%(W+40)-20;if(xx<L-10&&yy>TY-30)continue;al(cl(ln*2-1)*.95,()=>{g.save();g.translate(xx,yy);g.rotate(n/600*(f[2]-.5)*3+f[3]);g.scale(1,.55+.4*Math.sin(n/400+f[3]));g.fillStyle=f[2]>.5?'#fff':'#FF9EC2';g.beginPath();g.ellipse(0,0,9,6,0,0,7);g.fill();g.restore()})}}
+   const h=q(t);g.save();g.translate(h[0],h[1]-15);{g.fillStyle=NV;const st=t<5.97?Math.sin(n/70)*.6:.35;g.lineWidth=7;g.strokeStyle=NV;g.beginPath();g.moveTo(0,-26);g.lineTo(Math.sin(st)*13,0);g.moveTo(0,-26);g.lineTo(-Math.sin(st)*13,0);g.moveTo(0,-26);g.lineTo(0,-48);g.stroke();g.beginPath();g.arc(1,-60,10,0,7);g.fill();g.fillStyle='#FF4B3A';g.beginPath();g.roundRect(-17,-50,13,23,5);g.fill()}g.restore();}
   const TT=['서귀포에 꽃이 피면','나흘 뒤 부산, 이레 뒤 대구','스무날에 걸쳐 북쪽 끝까지','사흘에 한 도시, 3월 30일에 떠난다'];TT.forEach((s,i)=>al(v('t'+i),()=>{const y=(1-v('t'+i))*14;if(P)(i===3?['사흘에 한 도시,','3월 30일에 떠난다']:[s]).forEach((q,j)=>T(q,NX,88+j*70+y,i===3?60:58,800,NV,'left',-.045));else T(s,56,112+y,66,800,NV,'left',-.045)}));
   if(P){T('개화 평년값: 2021년 발표(1981~2010년 평균)',NX,936,23,500,'#35517A','left',0);T('절정은 개화 이레 뒤',NX,968,23,500,'#35517A','left',0)}else T('개화 평년값: 2021년 발표 자료(1981~2010년 평균). 절정은 개화 이레 뒤',1236,704,17,500,'#35517A','right',0)}};
 
@@ -98,7 +99,7 @@ function fit(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
   R={s,x:(vw-W*s)/2,y:por?Math.max(0,(vh-H*s-strip)*.3):0};
   if(!por&&H*s+strip<vh)R.y=Math.max(0,(vh-H*s-strip)*.4);
   const b=document.getElementById('bar');b.style.top=(R.y+H*s)+'px';b.style.height=(por?Math.min(vh-R.y-H*s,250):vh-R.y-H*s)+'px';b.className=por?'por':'';
-  b.style.left=Math.max(0,R.x)+'px';b.style.right=b.style.left;b.style.setProperty('--f',(por?(vh-R.y-H*s>185?24:18):cl(vh*.031,17,30))+'px')}
+  b.style.left=Math.max(0,R.x)+'px';b.style.right=b.style.left;b.style.setProperty('--f',(por?(vh-R.y-H*s>185?24:cl(s*27,18,24)):cl(vh*.031,17,30))+'px')}
 addEventListener('resize',fit);
 function to(n){n=(n+DECK.n)%DECK.n;if(SM.plain||SM.calm){const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;o.getContext('2d').drawImage(cv,0,0);snap=o;snapT=SM.now()}
   const was=step;step=n;stepAt=SM.now();DECK.go(n,was);if(SM.plain||SM.calm){settle();DECK.plain&&DECK.plain(n)}words(n)}

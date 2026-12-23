@@ -69,7 +69,7 @@ const DECK={n:5,page:()=>'#07080D',ink:()=>'#F2F4FA',
   // 자리: 가로는 그림 왼쪽과 바퀴 오른쪽, 세로는 그림 위와 바퀴 아래
   const IX=P?360:400,IY=P?330:360,IZ=P?.95:1,WX=P?54:800,WY=P?806:360,WR=P?172:345,ST1=P?.37:.205,NY=P?556:612,NX=P?46:54;
   for(let k=1;k<5;k++){const a=v('im'+k),f=cl(v('fo'+k));if(a<.01)continue;const z=mix(1.10,1,f)+.012*Math.sin(n/4000);g.save();g.translate(IX,IY);g.scale(z*IZ,z*IZ);g.globalAlpha=cl(a);g.drawImage(PIC[k].b,-470,-380,940,760);g.globalAlpha=cl(a)*f;g.drawImage(PIC[k].c,-450,-360,900,720);g.restore()}
-  g.globalAlpha=1;let h=g.createLinearGradient(430,0,850,0);h.addColorStop(0,'rgba(7,8,13,0)');h.addColorStop(1,'rgba(7,8,13,1)');g.fillStyle=h;if(!P)g.fillRect(430,-300,1500,H+300);
+  g.globalAlpha=1;let h=g.createLinearGradient(430,0,810,0);h.addColorStop(0,'rgba(7,8,13,0)');h.addColorStop(1,'rgba(7,8,13,1)');g.fillStyle=h;if(!P)g.fillRect(430,-300,1500,H+300);
   h=g.createLinearGradient(0,P?330:380,0,P?640:H);h.addColorStop(0,'rgba(7,8,13,0)');if(P)h.addColorStop(.7,'rgba(7,8,13,.72)');h.addColorStop(1,P?'#07080D':'rgba(7,8,13,.86)');g.fillStyle=h;g.fillRect(P?-300:0,P?330:380,P?W+600:860,P?500:340);
   // 목록 바퀴: 줄마다 각도를 주어 위아래가 뒤로 감긴다
   const r=Math.round(p);if(r!==lastRow){if(Math.abs(sp)>.4)tk();lastRow=r}
@@ -103,7 +103,7 @@ function fit(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
   R={s,x:(vw-W*s)/2,y:por?Math.max(0,(vh-H*s-strip)*.3):0};
   if(!por&&H*s+strip<vh)R.y=Math.max(0,(vh-H*s-strip)*.4);
   const b=document.getElementById('bar');b.style.top=(R.y+H*s)+'px';b.style.height=(por?Math.min(vh-R.y-H*s,250):vh-R.y-H*s)+'px';b.className=por?'por':'';
-  b.style.left=Math.max(0,R.x)+'px';b.style.right=b.style.left;b.style.setProperty('--f',(por?(vh-R.y-H*s>185?24:18):cl(vh*.031,17,30))+'px')}
+  b.style.left=Math.max(0,R.x)+'px';b.style.right=b.style.left;b.style.setProperty('--f',(por?(vh-R.y-H*s>185?24:cl(s*27,18,24)):cl(vh*.031,17,30))+'px')}
 addEventListener('resize',fit);
 function to(n){n=(n+DECK.n)%DECK.n;if(SM.plain||SM.calm){const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;o.getContext('2d').drawImage(cv,0,0);snap=o;snapT=SM.now()}
   const was=step;step=n;stepAt=SM.now();DECK.go(n,was);if(SM.plain||SM.calm){settle();DECK.plain&&DECK.plain(n)}words(n)}
