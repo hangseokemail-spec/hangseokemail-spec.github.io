@@ -4,14 +4,14 @@
  "weeks": {
   "20261219": {
    "who": {
-    "gpt": "받음 0",
-    "gemini": "실패: RuntimeError no-cli",
-    "claude": "맡김"
+    "claude": "맡김",
+    "mail": "메일로 묻고 받음(12/23)"
    },
    "bred": 9,
    "done": "2026-12-23T12:55+09:00",
    "tested": 33,
-   "passed": 11
+   "passed": 11,
+   "tries": 0
   }
  },
  "months": {

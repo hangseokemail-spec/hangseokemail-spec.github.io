@@ -1552,6 +1552,10 @@
      "link": "{tmp}/nd"
     }
    ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
    "cmd": [
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 몫은 다음 회차에\"",

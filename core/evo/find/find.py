@@ -16,6 +16,7 @@ import os
 import random
 import re
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -238,12 +239,18 @@ def cli(who, rid, prompt, title, minutes=15):
     sys.path.insert(0, os.path.join(HUB, 'core', 'agents'))
     import cli_now
     req = {'id': rid, 'to': [who], 'rules': 'review', 'want': 'json', 'timeout_min': minutes, 'title': title, 'prompt': prompt, 'job': 'evo-find', **({'gmodel': 'neon'} if who == 'gemini' else {})}
+    if who == 'gemini' and os.environ.get('RUNNER_JOB'):    # 서버의 agy는 로그인 열쇠를 풀어 주는 일감 통로의 길로 부른다(API로는 넘기지 않는다)
+        R = cli_now._mods()[2]
+        r = R.run_gemini(R.full_prompt(req), 'json', minutes * 60, model=R.gemini_model({'model': 'neon'}), api_ok=False)
+        if r.get('error'):
+            raise RuntimeError(str(r['error'])[:200])
+        return r['data']
     msg = cli_now.run(req, [who]).get(who)
     d = load(os.path.join(cli_now.OUT, f'{rid}.{who}.json'), None)
     if not d:
         err = load(os.path.join(cli_now.OUT, f'{rid}.{who}.err.json'), {})
         raise RuntimeError(str(err.get('error') or msg)[:200])
-    return d.get('data', d)
+    return d['result']
 
 
 def ask_all(S, book, week, now):
@@ -255,7 +262,10 @@ def ask_all(S, book, week, now):
         if str(w['who'].get(who, '')).startswith('받음'):
             continue
         try:
-            w['who'][who] = f"받음 {len(take(book, cli(who, f'{week}-evo-find', ask.text(who), '새 판단 기준 후보'), who, week))}"
+            t = take(book, cli(who, f'{week}-evo-find', ask.text(who), '새 판단 기준 후보'), who, week)
+            if not t:
+                raise RuntimeError('쓸 수 있는 후보가 없음')
+            w['who'][who] = f'받음 {len(t)}'
         except Exception as e:                               # 한 AI가 막혀도 나머지로 간다
             w['who'][who] = f'실패: {type(e).__name__} {str(e)[:160]}'
     f = os.path.join(HUB, 'core/b/inbox', f"{now:%Y%m%d-%H%M}-금융-새기준찾기.md")
@@ -279,6 +289,7 @@ def ask_all(S, book, week, now):
 """)
         w['who']['claude'] = '맡김'
     if 'mail' not in w['who']:                                # 메일과 질문판으로 묻는 AI들의 물음. 보내고 거두는 것은 예약 fin-find
+        os.makedirs(os.path.join(HERE, 'ask'), exist_ok=True)
         for who in ('muse', 'pickle', 'dot', 'grok'):
             with open(os.path.join(HERE, 'ask', who + '.txt'), 'w', encoding='utf-8') as h:
                 h.write(f'일감 번호: {week}-새기준찾기\n\n' + ask.text(who) + '\n')
@@ -326,6 +337,7 @@ def tick(cache, ledger, now, fetch=True):
             raise RuntimeError(f'시험하지 못한 후보 {len(left)}개')
         return r
     for job in todo:
+        t0 = time.time()
         try:
             if job == 'ask' and not ask_all(S, book, week, now):
                 bad.append('GPT와 제미나이가 모두 답하지 못함')
@@ -348,6 +360,7 @@ def tick(cache, ledger, now, fetch=True):
         except Exception as e:
             bad.append(f'{job}: {type(e).__name__} {str(e)[:160]}')
         keep()
+        print(f'{job} {(time.time() - t0) / 60:.1f}분', flush=True)
     try:
         import change
         bad += change.verify(HUB, ledger, now, cli)
