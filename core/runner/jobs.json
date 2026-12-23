@@ -16212,6 +16212,74 @@
    ],
    "skip_if_pre": true,
    "log_skip": false
+  },
+  {
+   "name": "future-trace",
+   "cron": [
+    "5 20 * * *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/future/trace_future.py\" collect --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "future"
+    ],
+    "message": "미래 언급 모으기 {kst_date}(서버 future-trace)",
+    "theirs": true
+   },
+   "note": "12/23 요청 스레드: 매일 20:05(소화 pm 뒤). 사흘치를 다시 읽고 겹치면 건너뜀 — 하루 빠져도 다음 날 채움. 시험 core/future/test_trace.py. 순서: 아침 발행·시세 작업 뒤(우선 4)",
+   "lane": "quick",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "비공개 장부(seoks-ledger)의 소화 기록을 읽고 씀 — 서버 사본에서만",
+   "timeout_min": 5,
+   "late_ok_min": 240,
+   "priority": 4,
+   "mem_mb": 40,
+   "mem_src": "표준 라이브러리, 몇 초(요청 스레드 실측)"
+  },
+  {
+   "name": "future-week",
+   "cron": [
+    "10 21 * * 6"
+   ],
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/future/trace_future.py\" week --ledger . --hub \"$RUNNER_TMP/hub\" --task"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "future"
+     ],
+     "message": "미래 언급 주간 {kst_date}(서버 future-week)",
+     "theirs": true
+    },
+    {
+     "checkout": "{tmp}/hub",
+     "paths": [
+      "core/b/inbox"
+     ],
+     "message": "미래 언급 주간 일감 {kst_date}(서버 future-week)",
+     "theirs": true
+    }
+   ],
+   "note": "12/23 요청 스레드: 토 21:10(future-trace 뒤). 장부 future와 허브 core/b/inbox 두 곳 — 허브는 사본({tmp}/hub)으로 받아 커밋(drive-inbox와 같은 꼴). 여러 번 돌아도 일감은 한 번",
+   "lane": "quick",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "비공개 장부(seoks-ledger)의 소화 기록을 읽고 씀 — 서버 사본에서만",
+   "timeout_min": 5,
+   "late_ok_min": 240,
+   "priority": 4,
+   "mem_mb": 40,
+   "mem_src": "표준 라이브러리, 몇 초(요청 스레드 실측)"
   }
  ],
  "server": {
