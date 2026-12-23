@@ -4924,7 +4924,9 @@
    "repo": "hangseokemail-spec.github.io",
    "env": [
     "TOSS_CLIENT_ID",
-    "TOSS_CLIENT_SECRET"
+    "TOSS_CLIENT_SECRET",
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
    ],
    "where": "server",
    "where_why": "토스 허용 IP가 서버 하나 · 재는 파일이 서버 공유 폴더에 있음",
