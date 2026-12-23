@@ -56,5 +56,10 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7920776/",
   "https://americanornithology.org/distinctive-egg-color-variations-in-common-murres/",
   "https://sib.illinois.edu/news/2019-05-01t000000/which-egg-which-cliff-dwelling-murres-use-egg-size-coloration-identify"
- ]
+ ],
+ "src": {
+  "who": "iNaturalist 관찰자(권리 포기)",
+  "license": "CC0",
+  "url": "https://www.inaturalist.org/observations/295091132"
+ }
 }
