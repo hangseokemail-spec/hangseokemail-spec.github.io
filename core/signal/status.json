@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T09:20:46+09:00",
+ "updated": "2026-12-23T09:26:42+09:00",
  "letters": {
   "core/signal/hq/inbox/20261222-1928-받는길없음.md": {
    "app": "hq",
@@ -488,13 +488,6 @@
    "at": "2026-12-23T09:14:10+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk9HHwVsF3YemapU93P"
   },
-  "core/signal/hq/inbox/20261223-2330-finance-apps-해석실-night-빠졌으면-A가-쓰기.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T09:19:18+09:00",
-   "not_before": "2026-12-23T09:24:18+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261223-0922-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -508,12 +501,18 @@
    "not_before": "2026-12-23T09:24:18+09:00",
    "note": "5분 간격"
   },
-  "core/signal/hq/inbox/20261223-0920-금융-화면-브리프-2026-12-23.md": {
+  "core/signal/hq/inbox/20261223-2330-finance-apps-해석실-night-빠졌으면-A가-쓰기.md": {
    "app": "hq",
    "status": "deferred",
-   "at": "2026-12-23T09:20:46+09:00",
-   "not_before": "2026-12-23T09:24:18+09:00",
+   "at": "2026-12-23T09:26:42+09:00",
+   "not_before": "2026-12-23T09:31:42+09:00",
    "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261223-0920-금융-화면-브리프-2026-12-23.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-23T09:26:42+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNvQMypSpi44MrEccmi"
   }
  }
 }

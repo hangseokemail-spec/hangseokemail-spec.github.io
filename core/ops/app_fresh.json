@@ -1,0 +1,75 @@
+{
+ "_설명": "금융 앱 종가 마감 지킴이 — core/tools/app_fresh.py",
+ "day": "2026-12-23",
+ "at": "2026-12-23T09:27+09:00",
+ "expected": "2026-12-22",
+ "pool": {
+  "asof": "2026-12-22",
+  "at": "2026-12-23T07:48:42+09:00"
+ },
+ "apps": [
+  {
+   "app": "Stock 시세",
+   "job": "stock-data",
+   "got": "2026-12-22",
+   "ok": true
+  },
+  {
+   "app": "시장국면",
+   "job": "regime-daily",
+   "got": "2026-12-22",
+   "ok": true
+  },
+  {
+   "app": "차트 시그널",
+   "job": "chart-daily",
+   "got": "2026-12-21",
+   "ok": false,
+   "due": "08:00",
+   "late": true,
+   "why": "줄 서 있음",
+   "b": "core/b/inbox/20261223-app-fresh-chart-daily.md"
+  },
+  {
+   "app": "타점",
+   "job": "ta-build",
+   "got": "2026-12-21",
+   "ok": false,
+   "due": "08:15",
+   "late": true,
+   "why": "줄 서 있음",
+   "b": "core/b/inbox/20261223-app-fresh-ta-build.md"
+  },
+  {
+   "app": "펀더멘털 저울",
+   "job": "fund-daily",
+   "got": "2026-12-21",
+   "ok": false,
+   "due": "09:30",
+   "late": false
+  },
+  {
+   "app": "석스 콜",
+   "job": "pb-board",
+   "got": "2026-12-21",
+   "ok": false,
+   "due": "09:55",
+   "late": false
+  }
+ ],
+ "late": [
+  "차트 시그널",
+  "타점"
+ ],
+ "line": "늦음: 차트 시그널(2026-12-21), 타점(2026-12-21)",
+ "mem": {
+  "chart-daily": {
+   "queued": 0,
+   "b": true
+  },
+  "ta-build": {
+   "queued": 0,
+   "b": true
+  }
+ }
+}
