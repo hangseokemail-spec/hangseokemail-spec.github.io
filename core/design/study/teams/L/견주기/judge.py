@@ -6,7 +6,7 @@ import json,os,random,re,subprocess,sys,time,datetime as dt
 from concurrent.futures import ThreadPoolExecutor as T
 from PIL import Image,ImageDraw,ImageFont
 S=os.environ['S'];J=S+'/judge';MODEL='claude-opus-5-6'
-POOL={'1':['pum_cov','ed2_6','cas_a'],'2':['adi_res','ed1_4','cas_b'],'3':['iib16','cas_b','iib7483'],'4':['cas_c','ed2_4','pum_list']}
+POOL={'1':['pum_cov','ed2_6','cas_a'],'2':['adi_res','ed1_4','cas_b'],'3':['iib16','cas_b','ed1_10'],'4':['cas_c','ed2_4','pum_list']}
 KIND={'1':'표지','2':'가장 센 사실을 보이는 장','3':'근거나 차트를 보이는 장','4':'정할 것이나 까닭을 정리한 장'}
 ASK='''이 폴더의 그림 %s을 차례로 열어 봐라(Read). 그림마다 같은 종류의 발표 화면 둘이 왼쪽과 오른쪽에 있다. 만든 사람과 회사는 서로 다르고 내용도 다르다. 언어가 한국어인지 영어인지, 회사가 유명한지, 내용이 마음에 드는지는 따지지 않는다. 디자인만 본다: 첫눈에 붙잡는가, 전하려는 것이 바로 읽히는가, 짜임과 글자와 색과 그림의 솜씨가 높은가. 어느 쪽이 디자인상을 받을 만한지 엄하게 고른다. 가려진 자국이나 회색 테두리, 화질은 무시한다.
 그림의 종류: %s

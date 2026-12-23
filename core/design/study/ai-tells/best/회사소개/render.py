@@ -226,25 +226,26 @@ if what=='3':   # 매출 탑 넷. 상자 하나가 10억 원, 맨 위 상자는 
     light((-15,-9,9.5),1.5,6200,(1,0,2.6),(1,.90,.76)); shoot('bg-3','over3','T',.10,phi,-(6.72-3.75))
 if what=='4':   # 모서리에서 본 거대한 상자 하나. 맞닿은 두 면에 3과 일이 찍혀 있다
     from PIL import ImageFont
-    NIGHT=os.environ.get('NIGHT')   # 견줘 본 다른 색: 먹갈색 벽에 오른쪽 면만 흰 종이색
+    NIGHT=not os.environ.get('DAY')   # 먹갈색 벽에 오른쪽 면만 흰 종이색. DAY=1이면 견줘 본 흰 벽 판
     from mathutils import Vector
-    WL,WR,HB=2.75,2.8,2.95; aL,aR=math.radians(47),math.radians(43)   # 왼쪽 면과 오른쪽 면의 폭, 높이, 화면과 이루는 각
+    WL,WR,HB=3.3,3.4,3.1; aL,aR=math.radians(47),math.radians(43)   # 왼쪽 면과 오른쪽 면의 폭, 높이, 화면과 이루는 각
     dL=Vector((-math.cos(aL),math.sin(aL),0)); dR=Vector((math.cos(aR),math.sin(aR),0)); nL=Vector((-math.sin(aL),-math.cos(aL),0)); nR=Vector((math.sin(aR),-math.cos(aR),0)); Z=Vector((0,0,1))
     paper('k',KR,7,fib=.8); paper('w',WH,33,flute=0,fib=.6); paper('d',(.27,.165,.10),41,flute=0,fib=.8)
     im=Image.open(TMP+'kc.png').convert('RGB'); iw,ih=im.size; px=iw/(WL+WR); pz=ih/HB; ss=2; mk=Image.new('L',(iw*ss,ih*ss),0)
     F=ImageFont.truetype('/root/.fonts/BlackHanSans.ttf',1600)
-    for ch,x0,x1 in(('3',.30,WL-.22),('일',WL+.24,WL+WR-.24)):
+    for ch,x0,x1 in(('3',.30,WL-.13),('일',WL+.16,WL+WR-.22)):
         b=F.getbbox(ch); g=Image.new('L',(b[2]-b[0],b[3]-b[1]),0); ImageDraw.Draw(g).text((-b[0],-b[1]),ch,font=F,fill=255)
-        z0,z1=.35,HB-.17; g=g.resize((round((x1-x0)*px*ss),round((z1-z0)*pz*ss)),3); mk.paste(g,(round(x0*px*ss),round(z0*pz*ss)))
+        z0,z1=HB-2.5,HB-.17; g=g.resize((round((x1-x0)*px*ss),round((z1-z0)*pz*ss)),3); mk.paste(g,(round(x0*px*ss),round(z0*pz*ss)))
     # 오른쪽 면은 온통 칠하고 글자만 판지색으로 남긴다
     e=round((WL+.03)*px*ss); half=mk.crop((e,0,iw*ss,ih*ss))
     if NIGHT: im.paste(Image.open(TMP+'wc.png').convert('RGB').crop((e//ss,0,iw,ih)),(e//ss,0))
     else: mk.paste(half.point(lambda v:255-v),(e,0))
     mk=mk.resize((iw,ih),1); rg=np.random.default_rng(4)
     no=lambda k:np.asarray(Image.fromarray((rg.random((ih//k,iw//k))*255).astype('uint8')).resize((iw,ih),3),float)/255
-    wear=1-.07*no(3)*no(40)-.30*(no(2)>.985)*(no(60)>.45); A=(np.asarray(mk,float)/255*np.clip(wear,0,1))[:,:,None]   # 찍은 잉크가 군데군데 옅다
-    Image.fromarray(((np.asarray(im,float)*(1-A)+np.array([33,17,9.])*A)*.87).astype('uint8')).save(TMP+'printc.png'); os.replace(TMP+'kh.png',TMP+'printh.png'); Image.open(TMP+'printh.png').save(TMP+'kh.png')
-    pr=mat('print',rough=.8,bump=.010,spec=.15); k=pmat('kr','k',bump=.008,scale=.16,tint=.74); wh=pmat('wt','w',bump=.003,scale=.2); dark=pmat('dark','d',bump=.02)
+    wear=1-.02*no(3)*no(40); A=(np.asarray(mk,float)/255*np.clip(wear,0,1))[:,:,None]   # 찍은 잉크가 군데군데 옅다
+    tone=np.ones((1,iw,3)); tone[:,:e//ss]=(1,.93,.81)   # 왼쪽 면은 더 진한 판지색 색면으로
+    Image.fromarray(((np.asarray(im,float)*tone*(1-A)+np.array([33,17,9.])*A)*.87).astype('uint8')).save(TMP+'printc.png'); os.replace(TMP+'kh.png',TMP+'printh.png'); Image.open(TMP+'printh.png').save(TMP+'kh.png')
+    pr=mat('print',rough=.85,bump=.005,spec=.15); k=pmat('kr','k',bump=.008,scale=.16,tint=.74); wh=pmat('wt','w',bump=.003,scale=.2); dark=pmat('dark','d',bump=.02,tint=.74)
     dn=wob(4,.012); RC=.055
     def skin(s,z):   # 모서리를 둥글게 돌아가는 겉면. 살짝 배가 부르다
         t=s-WL; q=abs(t); d,n,w=(dL,nL,WL) if t<0 else (dR,nR,WR); a=q/RC
@@ -268,25 +269,25 @@ if what=='4':   # 모서리에서 본 거대한 상자 하나. 맞닿은 두 면
     slab(.02,WR-.02,.10,WL,.0,TH-.02,dark)   # 심 안쪽은 어둡다
     # 이음선을 덮고 오른쪽 면으로 넘어 내려오는 종이테이프
     tw=.27; c=WR/2
-    path=[(WL,TH+.006),(.03,TH+.006),(-.012,TH-.006),(-.028,TH-.03),(-.034,.0),(-.030,-.06),(-.03,-.27)]
+    path=[(WL,TH+.006),(.03,TH+.006),(-.012,TH-.006),(-.028,TH-.03),(-.034,.0),(-.030,-.06),(-.03,-.22)]
     vv=[];nn=28; rj=random.Random(3); jag=[rj.uniform(-.02,.02) for _ in range(nn+1)]
     for j,(l,z) in enumerate(path):
         for i in range(nn+1):
             r=c-tw+2*tw*i/nn; q=skin(WL+r,HB-.1)-dR*r-Z*(HB-.1); off=q.dot(nR) if j>=5 else 0
             vv.append(tuple(dR*r+dL*l+nR*(off+.004)+Z*(HB+z+(jag[i] if j==len(path)-1 else 0))))
-    obj('tape',vv,[(j*(nn+1)+i,j*(nn+1)+i+1,(j+1)*(nn+1)+i+1,(j+1)*(nn+1)+i) for j in range(len(path)-1) for i in range(nn)],wh,0,None,.008)
+    obj('tape',vv,[(j*(nn+1)+i,j*(nn+1)+i+1,(j+1)*(nn+1)+i+1,(j+1)*(nn+1)+i) for j in range(len(path)-1) for i in range(nn)],k if NIGHT else wh,0,None,.008)
     # 바닥에서 벽으로 이어지는 흰 종이 한 장
     pf=[(-9,0),(7,0)]+[(7+3*math.sin(a),3-3*math.cos(a)) for a in [math.pi/2*q/24 for q in range(1,25)]]+[(10,16)]; paper('c',(.965,.945,.905),51,flute=0,fib=.4); cy=dark if NIGHT else pmat('cyc','c',bump=.004,scale=.1)
     o=obj('wall',[(x,y,z) for y,z in pf for x in(-30,30)],[(2*q,2*q+1,2*q+3,2*q+2) for q in range(len(pf)-1)],cy)
     for q in o.data.polygons:q.use_smooth=True
-    cd=bpy.data.cameras.new('c'); cd.sensor_width=36; cd.lens=49.5; cd.shift_x,cd.shift_y=.211,.116; co=bpy.data.objects.new('c',cd); S.collection.objects.link(co); S.camera=co; co.location=(.08,-7,.5); co.rotation_euler=(math.radians(90),0,0)
+    cd=bpy.data.cameras.new('c'); cd.sensor_width=36; cd.lens=41; cd.shift_x,cd.shift_y=.177,.105; co=bpy.data.objects.new('c',cd); S.collection.objects.link(co); S.camera=co; co.location=(.08,-5.5,.5); co.rotation_euler=(math.radians(90),0,0)
     S.render.resolution_x=1920; S.render.resolution_y=1080; bpy.context.view_layer.update()
     from bpy_extras.object_utils import world_to_camera_view as wc
     for n,q in(('모서리 위',Z*HB),('모서리 아래',Z*0),('왼끝 위',dL*WL+Z*HB),('왼끝 아래',dL*WL),('오른끝 위',dR*WR+Z*HB),('오른끝 아래',dR*WR),('글자 위',Z*(HB-.2)),('글자 아래',Z*(HB-2.52)),('뒤',dL*WL+dR*WR+Z*(HB+TH))):
         a=wc(S,co,q); print('자리',n,round(a.x*W,2),round((1-a.y)*H,2))
     if os.environ.get('DRY'): sys.exit()
-    light((-15,-10.5,12.5),1.1,6700,(0,0,1.5),(1,.95,.87)); light((10,-15,5),6,2050,(1,0,1.5),(1,.86,.70))   # 해와, 칠한 면에 도는 반사광
+    light((-15,-10.5,12.5),1.1,6700,(0,0,1.5),(1,.95,.87)); light((10,-15,5),6,4600 if NIGHT else 2050,(1,0,1.5),(1,.86,.70))   # 해와, 칠한 면에 도는 반사광
     w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; n=w.node_tree.nodes['Background']; e=w.node_tree.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(P('../../bl/studio_small_09.hdr')); w.node_tree.links.new(e.outputs[0],n.inputs[0]); n.inputs[1].default_value=.19
     S.render.engine='CYCLES'; S.cycles.samples=Q; S.cycles.use_denoising=True; S.cycles.use_adaptive_sampling=True; S.cycles.adaptive_threshold=.03; S.cycles.max_bounces=4; S.render.resolution_percentage=int(os.environ.get('R','100')); S.render.threads_mode='FIXED'; S.render.threads=int(os.environ.get('TH','4'))
     S.view_settings.view_transform='Standard'; S.render.image_settings.file_format='PNG'; S.render.filepath=TMP+'bg-4.png'; bpy.ops.render.render(write_still=True)
-    Image.open(TMP+'bg-4.png').convert('RGB').resize((1920,1080),3).save(P('bg-4.jpg') if not NIGHT else '/tmp/hk-night.jpg',quality=93)
+    Image.open(TMP+'bg-4.png').convert('RGB').resize((1920,1080),3).save(P('bg-4.jpg') if NIGHT else TMP+'day.jpg',quality=93)

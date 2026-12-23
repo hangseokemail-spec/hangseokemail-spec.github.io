@@ -1,10 +1,10 @@
-"""배경 네 장을 뜬다. python3 render.py [미리보기 배율] [장…]  1단위 = 슬라이드의 1인치.
+"""1~3장의 배경을 뜬다(4장은 make.py의 도형). python3 render.py [미리보기 배율] [장…]  1단위 = 슬라이드의 1인치.
 상판 앞 모서리가 슬라이드 y4.40에 온다. 모형: Poly Haven croissant (CC0)"""
 import bpy,math,sys,os
 from mathutils import Vector,Matrix
 H=os.path.dirname(os.path.abspath(__file__));BL=os.path.join(H,'../../bl')
 q=float(sys.argv[1]) if len(sys.argv)>1 else 1
-want=[int(a) for a in sys.argv[2:]] or [1,2,3,4]
+want=[int(a) for a in sys.argv[2:]] or [1,2,3]
 def lin(h):
     f=lambda c:c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4
     return tuple(f(int(h[i:i+2],16)/255) for i in(0,2,4))+(1,)
@@ -146,55 +146,10 @@ def table():
     s.render.resolution_x=int(2400*q);s.render.resolution_y=int(1350*q)
     s.render.image_settings.file_format='JPEG';s.render.image_settings.quality=94
     s.render.filepath=os.path.join(H,'bg-3.jpg');bpy.ops.render.render(write_still=True)
-def rise():
-    """4장: 두꺼운 종이로 세운 숫자 2,000. 앞면은 금색, 옆면은 살구색. 밑동은 남색에, 앞면은 경계 y4.40을 넘어 크림색에.
-    위에서 곧게 내려다보고 덩어리를 아래 왼쪽으로 기울여 옆면이 보인다"""
-    bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene
-    def grain(m,sc,st,dist):
-        t=m.node_tree;n=t.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=sc;n.inputs['Detail'].default_value=6;g=t.nodes.new('ShaderNodeBump');g.inputs['Strength'].default_value=st;g.inputs['Distance'].default_value=dist
-        c=t.nodes.new('ShaderNodeTexCoord');t.links.new(c.outputs['Object'],n.inputs['Vector']);t.links.new(n.outputs[0],g.inputs['Height']);t.links.new(g.outputs[0],t.nodes['Principled BSDF'].inputs['Normal']);return m
-    pap=grain(mat('paper','F6DDB4',.85),1.2,.3,.12);nav=mat('navy','161E48',.8)
-    gold=grain(mat('gold','F7AE35',.8),20,.25,.02);left=grain(mat('left','FF7350',.8),20,.2,.02);low=grain(mat('low','C2413A',.8),20,.2,.02)
-    box('tab',-6,20,-14,6,-.3,-.03,nav);box('cloth',-6,20,-4.40,6,-.03,0,pap)
-    H_,V,T,CH,HT=3.70,.88,.84,.42,1.7;SX,SY=.62,1.02      # 글자 높이, 세로획, 가로획, 모따기, 두께 / 밑동이 밀린 거리
-    a,b=(H_-T)/2,(H_+T)/2;W=2.78;GAP=.24;CM=.62
-    two=[[(0,0),(W-CH,0),(W,CH),(W,b-CH),(W-CH,b),(V,b),(V,H_-T),(W,H_-T),(W,H_),(0,H_),(0,a+CH),(CH,a),(W-V,a),(W-V,T),(0,T)]]
-    c2=.2;zero=[[(CH,0),(W-CH,0),(W,CH),(W,H_-CH),(W-CH,H_),(CH,H_),(0,H_-CH),(0,CH)],[(V+c2,T),(V,T+c2),(V,H_-T-c2),(V+c2,H_-T),(W-V-c2,H_-T),(W-V,H_-T-c2),(W-V,T+c2),(W-V-c2,T)]]
-    comma=[[(0,H_-T),(CM,H_-T),(CM,H_+.12),(CM-.36,H_+.50),(0,H_+.50)]]
-    x=6.6667+SX/2-(4*W+4*GAP+CM)/2;Y0=1.22
-    for q_,w in((two,W),(comma,CM),(zero,W),(zero,W),(zero,W)):
-        c=bpy.data.curves.new('g','CURVE');c.dimensions='2D';c.fill_mode='BOTH';c.extrude=HT/2
-        for pts in q_:
-            sp=c.splines.new('POLY');sp.points.add(len(pts)-1);sp.use_cyclic_u=True
-            for p_,(px,py) in zip(sp.points,pts):p_.co=(px,-py,0,1)
-        o=bpy.data.objects.new('g',c);s.collection.objects.link(o);bpy.context.view_layer.update()
-        me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));bpy.data.objects.remove(o)
-        me.materials.clear()
-        for m in(gold,left,low):me.materials.append(m)
-        for f in me.polygons:
-            n=f.normal;f.use_smooth=False;f.material_index=0 if abs(n.z)>.5 else (1 if abs(n.x)>abs(n.y) else 2)
-        for v_ in me.vertices:
-            z=v_.co.z+HT/2;v_.co=(v_.co.x+(z-HT)/HT*SX,v_.co.y+(z-HT)/HT*SY,z)
-        o=bpy.data.objects.new('g',me);o.location=(x,-Y0,0);s.collection.objects.link(o)
-        x+=w+GAP
-    def L(kind,loc,to,en,co,sz):
-        l=bpy.data.lights.new('l',kind);l.energy=en;l.color=co
-        if kind=='SUN':l.angle=math.radians(sz)
-        else:l.size=sz
-        o=bpy.data.objects.new('l',l);o.location=loc;o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler();s.collection.objects.link(o)
-    L('SUN',(-8,-2.2,6.2),(0,0,0),3.6,(1,.84,.62),1.2);L('AREA',(6,8,8),(6.7,-2,0),240,(1,.9,.78),5)
-    w=bpy.data.worlds.new('w');s.world=w;b=w.node_tree.nodes['Background'];b.inputs[0].default_value=(.90,.90,1,1);b.inputs[1].default_value=.45
-    c=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',c);s.collection.objects.link(co);s.camera=co
-    c.type='ORTHO';c.ortho_scale=13.333;co.location=(6.6667,-3.75,20)
-    s.render.engine='CYCLES';s.cycles.samples=24;s.cycles.use_denoising=True;s.view_settings.view_transform='Standard'
-    s.render.resolution_x=int(2400*q);s.render.resolution_y=int(1350*q)
-    s.render.image_settings.file_format='JPEG';s.render.image_settings.quality=94
-    s.render.filepath=os.path.join(H,'bg-4.jpg');bpy.ops.render.render(write_still=True)
 LINE={2:1.90}                               # 2장만 수평선을 끌어올린다
 for p in want:
     if p==1:tray();continue
     if p==3:table();continue
-    if p==4:rise();continue
     bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene
     wall=mat('wall','FBEBD0',.95);navy=mat('navy','161E48',.9);gob=mat('g','000000',1)
     box('wall',-30,45,5,5.2,-10,30,wall);box('table',-30,45,0,5,-10,0,navy,.02)

@@ -112,18 +112,59 @@ text(s,.6,3.44,5,.4,'떠난 손님 46명',24,SB,ls=1.0)
 text(s,.54,3.62,6,2.0,'4.6%',120,BLK,ls=1.0)
 text(s,.6,5.5,3.6,.9,'한 달 해지율\n구독자 1,000명 기준',20,MED,ls=1.2)
 text(s,.6,6.72,3,.4,'더 남은 손님 12명',24,SB,ls=1.0)
-# ── 4 정할 것: 가격표 하나가 화면이다. 글상자는 render.py의 TAG와 같은 각도
-import math
-TAG={'new':(8.10,3.62,12.8,4.9,3),'old':(8.75,1.90,11.2,2.9,-3)}
-def ontag(s,k,dx,dy,w,h,t,sz,c,al='l'):
-    """가격표 가운데에서 (dx,dy)만큼 떨어진 곳에 글상자의 가운데가 온다"""
-    cx,cy,_,_,ro=TAG[k];a=math.radians(-ro);x=cx+dx*math.cos(a)-dy*math.sin(a);y=cy+dx*math.sin(a)+dy*math.cos(a)
-    o=text(s,x-w/2,y-h/2,w,h,t,sz,BLK,c,al,'m',ls=1.0);o.rotation=-ro;return o
-s=slide(4,'화면을 채운 금색 가격표. 뒤에 옛 가격표가 있고 끈이 왼쪽 위 크루아상으로 이어진다')
-ontag(s,'old',-1.6,-.93,6,.8,'2만 9천 원',44,NAVY)
-ontag(s,'new',.65,-1.33,9.6,1.5,'3만 1천 원으로',86,NAVY)
-ontag(s,'new',.6,.68,9.6,2.7,'올릴까요?',158,NAVY)
-text(s,.6,6.62,4,.6,'올린다면 언제',32,BLK,CREAM,ls=1.0)
-text(s,4.2,6.52,9,.8,'해지가 늘지 않으면 석 달에 2억 3천만 원, 3분기 적자 2억 1천만 원을 메웁니다\n2,477명이 더 떠나면 효과가 사라집니다',20,SB,CREAM,ls=1.2)
+# ── 4 정할 것: 종이를 오려 접은 2000. 경계 y4.40에서 꺾여 위는 서고 아래는 눕는다. 평평한 색면만 쓴다
+import shapely.affinity
+from shapely.geometry import Polygon,box as Box
+from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
+def shape(s,rings,c,name):
+    f=None
+    for r_ in rings:
+        pts=[(round(x*914400),round(y*914400)) for x,y in r_]
+        if f is None:f=s.shapes.build_freeform(*pts[0],scale=1.0)
+        else:f.move_to(*pts[0])
+        f.add_line_segments(pts[1:],close=True)
+    o=f.convert_to_shape();o.fill.solid();o.fill.fore_color.rgb=C.from_string(c);o.line.fill.background();o._element.remove(o._element.find(qn('p:style')));o.name=name;return o
+def polys(g):return [q for q in getattr(g,'geoms',[g]) if q.geom_type=='Polygon' and q.area>1e-6]
+def rings(q):q=orient(q);return [list(q.exterior.coords)[:-1]]+[list(h.coords)[:-1] for h in q.interiors]
+def sweep(g,dx,dy):
+    """면을 (dx,dy)로 밀 때 보이는 옆면을 가로 모서리와 세로 모서리 둘로 나눠 돌려준다"""
+    flat,up=[],[]
+    for q in polys(g):
+        for r_ in rings(q):
+            for (x1,y1),(x2,y2) in zip(r_,r_[1:]+r_[:1]):
+                if (y2-y1)*dx-(x2-x1)*dy>1e-9:(flat if abs(x2-x1)>abs(y2-y1) else up).append(Polygon([(x1,y1),(x2,y2),(x2+dx,y2+dy),(x1+dx,y1+dy)]))
+    f,u=unary_union(flat).difference(g),unary_union(up).difference(g) if up else Polygon()
+    return f.difference(u),u
+def fold(s):
+    V,TT,CH,W,GAP=.86,.80,.42,2.72,.30;UP,LOW=3.14,1.82;SK=.50      # 선 부분 높이, 누운 부분 길이, 눕는 기울기
+    X0=1.13;top=Z-UP;bot=Z+LOW;up,low=[],[]
+    for i in range(4):
+        x=X0+i*(W+GAP);P=lambda *p:Polygon([(x+px,py) for px,py in p])
+        if i==0:
+            m2=Z-.36;m1=m2-TT                                      # 2의 가운데 획은 접는 선 위에
+            g=P((0,top),(W-CH,top),(W,top+CH),(W,m2-CH),(W-CH,m2),(V,m2),(V,bot-TT),(W,bot-TT),(W,bot),(0,bot),(0,m1+CH),(CH,m1),(W-V,m1),(W-V,top+TT),(0,top+TT))
+        else:
+            g=P((CH,top),(W-CH,top),(W,top+CH),(W,bot-CH),(W-CH,bot),(CH,bot),(0,bot-CH),(0,top+CH)).difference(P((V,top+TT),(W-V,top+TT),(W-V,bot-TT),(V,bot-TT)))
+        up.append(g.intersection(Box(-9,-9,30,Z)));low.append(g.intersection(Box(-9,Z,30,30)))
+    lie=unary_union(low);lie=shapely.affinity.affine_transform(lie,[1,-SK,0,1,SK*Z,0])
+    f,u=sweep(lie,0,.22);o=[]
+    for q in polys(unary_union([f,u]).buffer(.0005,join_style=2)):o.append(shape(s,rings(q),DEEP,'누운 옆면'))
+    for q in polys(lie):o.append(shape(s,rings(q),HOT,'누운 면'))
+    for g in up:
+        f,u=sweep(g,.16,-.30)
+        for q in polys(f):o.append(shape(s,rings(q),HOT,'선 윗면'))
+        for q in polys(u):o.append(shape(s,rings(q),DEEP,'선 옆면'))
+    for g in up:
+        for q in polys(g):o.append(shape(s,rings(q),GOLD,'선 앞면'))
+    k=s.shapes.add_group_shape(o);k.name='접힌 2000';k._element.nvGrpSpPr.cNvPr.set('descr','구독료를 2000원 올릴까요? 종이를 오려 접은 숫자 2000. 위는 크림색 아침에 서고 아래는 남색 바닥에 눕는다')
+DEEP='A8323A'
+s=P.slides.add_slide(P.slide_layouts[6])
+for y0,y1,c,n in((0,Z,'FBE3B8','아침'),(Z,7.5,NAVY,'새벽')):shape(s,[[(0,y0),(13.3334,y0),(13.3334,y1),(0,y1)]],c,n)
+fold(s)
+text(s,.6,.24,6,.7,'구독료를',36,BLK,ls=1.0)
+text(s,7.73,.24,5,.7,'올린다면 언제',36,BLK,al='r',ls=1.0)
+text(s,.6,6.5,6,.9,'원 올릴까요?',54,BLK,CREAM,ls=1.0)
+text(s,5.2,6.78,7.53,.4,'해지가 늘지 않으면 석 달에 2.3억, 3분기 적자 2.1억을 메웁니다',20,SB,CREAM,al='r',ls=1.0)
 P.core_properties.title='아침빵 2026년 3분기 사업 보고';P.core_properties.author='아침빵(지어낸 회사)'
 P.save(f'{H}/deck.pptx')

@@ -77,10 +77,10 @@ pa=ch._chartSpace.chart.plotArea; lo=pa.find(qn('c:layout'))
 if lo is None: lo=etree.Element(qn('c:layout')); pa.insert(0,lo)
 ml=etree.SubElement(lo,qn('c:manualLayout'))
 for k,q in(('layoutTarget','inner'),('xMode','edge'),('yMode','edge'),('x',0),('y',(PT-G[1])/G[3]),('w',1),('h',(PB-PT)/G[3])): etree.SubElement(ml,qn('c:'+k)).set('val',str(q))
-# 4 견본. 상자의 "3일"에 이어 읽는다
-s=slide(4,'흰 벽 앞의 거대한 골판지 상자. 왼쪽 면에 3, 먹갈색으로 칠한 오른쪽 면에 일이 찍혀 있다')
-T(s,9.97,3.35,'이면 견본이 나옵니다',26,BH,w=3.3)
-T(s,.46,6.93,'상담, 견본, 시험 납품, 정기 납품',24,SB,w=6)
-T(s,5.9,6.92,[[('영업팀 031-000-0000   ',BH,26,INK),('sales@example.com',SB,24,INK)]],26,BH,w=7,al='r')
-T(s,10.9,.46,'지어낸 예',12,w=1.97,al='r')
+# 4 견본. 상자의 "3일"에 이어 읽는다. 덩어리는 상자와 글 둘
+s=slide(4,'왼쪽을 가득 채운 거대한 골판지 상자. 왼쪽 면에 3, 오른쪽 면에 일이 찍혀 있다')
+C4=CREAM; X4,B4,E4=9.27,5.83,50     # 글의 왼쪽 선, "일" 받침의 밑선, 크기
+for i,t in enumerate(('이면 견본이','나옵니다')): T(s,X4-.03,B4-.76*E4/72-(1-i)*.76,t,E4,BH,C4,w=4.3)
+for i,t in enumerate(('상담, 견본, 시험 납품, 정기 납품','031-000-0000','sales@example.com')): T(s,X4,6.22+i*.39,t,20,SB,C4,w=4.3)
+T(s,11.9,7.07,'지어낸 예',11,SB,C4,w=.97,al='r')
 p.save(P('deck.pptx'))
