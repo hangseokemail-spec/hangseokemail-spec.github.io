@@ -62,7 +62,9 @@
      "us_equity"
     ],
     "note": "09:50 회차는 06:40 시세가 굳은 뒤"
-   }
+   },
+   "starve_min": 180,
+   "starve_why": "12/23 코디네이터: 묵은 종가 작업(타점·저울·국면·석스 콜) 다음으로 먼저 — 08:52 줄 세운 것이 09:13까지 시작 못 함"
   },
   {
    "name": "share-private",
@@ -1319,7 +1321,11 @@
    "mem_mb": 260,
    "mem_src": "12/22 ta 편지 1345: 경쟁장(ta/evo/live.py) 포함 클라우드 최대 179MB, 서버 일봉 여유 — 이전: 잼(클라우드 564종목 28MB·4.6초) — 서버 풀 읽기 여유분 더함",
    "note": "타점(ta/) 매일 갱신 — 석스님 12/22 09:53 결정 카드 'seoks.app에 올리기', ta 편지 20261222-0954. 아침 순서 chart-daily 바로 뒤. 손 실행 core/runner/kick/ta-build.txt",
-   "timeout_why": "12/23 금융 신선도: 12/22 낮 80초였으나 그날 주봉·월봉·지표 18개·장중 재료(live.json)·도전자 두 개(evo·trend, 각 240초 한도, numba)가 붙어 12/23 04:07 큰 자리에서 10분 초과로 실패. 30분으로 늘림 — 브리프 잠금 창(08:20~08:35)엔 est 25분이라 시작 안 하고 그 뒤 돈다."
+   "timeout_why": "12/23 금융 신선도: 12/22 낮 80초였으나 그날 주봉·월봉·지표 18개·장중 재료(live.json)·도전자 두 개(evo·trend, 각 240초 한도, numba)가 붙어 12/23 04:07 큰 자리에서 10분 초과로 실패. 30분으로 늘림 — 브리프 잠금 창(08:20~08:35)엔 est 25분이라 시작 안 하고 그 뒤 돈다.",
+   "starve_min": 120,
+   "starve_why": "12/23 금융 신선도: 08:35 브리프 창이 풀린 뒤에도 정시 칸(우선 1)이라 잦은 감시·줄세움·밀린 작은 작업(우선 0)에 계속 져서 09:20까지 시작 못 함 — 묵은 종가를 푸는 작업이라 돌 차례가 오면 맨 앞(starve -1)",
+   "priority": 9,
+   "priority_why": "12/23 금융 신선도: 굶은 작업(starve)끼리는 우선으로 겨룸 — 레이더 다시 만들기·share-board(6)보다 먼저"
   },
   {
    "name": "pb-live",
@@ -1382,7 +1388,11 @@
      "us_equity"
     ],
     "note": "09:25 회차는 06:40 시세가 굳은 뒤"
-   }
+   },
+   "starve_min": 120,
+   "starve_why": "12/23 금융 신선도: 08:35 브리프 창이 풀린 뒤에도 정시 칸(우선 1)이라 잦은 감시·줄세움·밀린 작은 작업(우선 0)에 계속 져서 09:20까지 시작 못 함 — 묵은 종가를 푸는 작업이라 돌 차례가 오면 맨 앞(starve -1)",
+   "priority": 9,
+   "priority_why": "12/23 금융 신선도: 굶은 작업(starve)끼리는 우선으로 겨룸 — 레이더 다시 만들기·share-board(6)보다 먼저"
   },
   {
    "name": "app-fresh",
@@ -4541,7 +4551,11 @@
      "us_equity"
     ],
     "note": "09:05 회차는 06:40 시세가 굳은 뒤"
-   }
+   },
+   "starve_min": 120,
+   "starve_why": "12/23 금융 신선도: 08:35 브리프 창이 풀린 뒤에도 정시 칸(우선 1)이라 잦은 감시·줄세움·밀린 작은 작업(우선 0)에 계속 져서 09:20까지 시작 못 함 — 묵은 종가를 푸는 작업이라 돌 차례가 오면 맨 앞(starve -1)",
+   "priority": 9,
+   "priority_why": "12/23 금융 신선도: 굶은 작업(starve)끼리는 우선으로 겨룸 — 레이더 다시 만들기·share-board(6)보다 먼저"
   },
   {
    "lane": "signal",
@@ -6599,6 +6613,28 @@
    "priority": 10
   },
   {
+   "name": "runner-journal",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "where": "server",
+   "where_why": "서버 실행기 두 자리의 자체 기록(journal)은 서버에서만 보임",
+   "timeout_min": 2,
+   "mem_mb": 30,
+   "mem_src": "journalctl 끝 몇백 줄",
+   "cmd": [
+    "mkdir -p core/ops && { TZ=Asia/Seoul date '+# %F %T KST'; for u in seoks-runner@all seoks-runner@light; do echo \"## $u\"; journalctl -u \"$u\" --since '-25 min' --no-pager -o cat 2>&1 | grep -v '^$' | tail -120; done; } | python3 -c \"import re,sys; [sys.stdout.write(re.sub(r'(?i)(key|token|secret|pass|auth)[^\\s]*[=:]\\s*\\S+', r'\\1=‹가림›', re.sub(r'[A-Za-z0-9_\\-]{32,}', '‹가림›', l))) for l in sys.stdin]\" > core/ops/runner_journal.txt"
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/runner_journal.txt"
+    ],
+    "message": "실행기 자체 기록 {kst_hm}(서버 runner-journal)",
+    "theirs": true
+   },
+   "note": "12/23 금융 신선도: 08:35 뒤 허브 쪽 작업(타점·시장국면·저울·레이더)이 차례에 안 오르는 까닭을 실행기 자체 기록으로 봄. 깨울 때만(core/runner/kick/runner-journal.txt). 긴 글자(키 꼴)·key=값은 가림."
+  },
+  {
    "name": "seoks-fg",
    "lane": "seoks",
    "repo": "seoks",
@@ -7329,7 +7365,11 @@
      "us_equity"
     ],
     "note": "풀 일봉을 읽음 — 07:54 회차가 07:40 풀 뒤"
-   }
+   },
+   "starve_min": 120,
+   "starve_why": "12/23 금융 신선도: 08:35 브리프 창이 풀린 뒤에도 정시 칸(우선 1)이라 잦은 감시·줄세움·밀린 작은 작업(우선 0)에 계속 져서 09:20까지 시작 못 함 — 묵은 종가를 푸는 작업이라 돌 차례가 오면 맨 앞(starve -1)",
+   "priority": 9,
+   "priority_why": "12/23 금융 신선도: 굶은 작업(starve)끼리는 우선으로 겨룸 — 레이더 다시 만들기·share-board(6)보다 먼저"
   },
   {
    "lane": "signal",
@@ -8053,7 +8093,9 @@
    "where_why": "news-data 원자료와 비공개 seoks-ledger",
    "mem_mb": 90,
    "mem_src": "brief-clean과 같음",
-   "note": "12/19 O-hq-편지묶음-1219 8(흐름 깃발 'x 소화누락' 12/16·12/18): 12/12 그록 전담 뒤 X가 04:35~05:40에 news-data에 들어오는데 정리층(brief-clean 03:4x)은 이미 끝나 X가 덩이에 0줄(12/13~12/19 am 카드 x 0장). X 원자료가 바뀌면·04:38·04:46에 --x-late: 정리층 X 0줄이고 X 원자료가 있으면 다시 만듦(아니면 아무것도 안 함). 04:49~12:00엔 덩이를 갈지 않음(소화가 읽는 중) — 그 뒤 들어온 X는 소화 세션이 RUN-digest 1번에서 --any-time으로 직접."
+   "note": "12/19 O-hq-편지묶음-1219 8(흐름 깃발 'x 소화누락' 12/16·12/18): 12/12 그록 전담 뒤 X가 04:35~05:40에 news-data에 들어오는데 정리층(brief-clean 03:4x)은 이미 끝나 X가 덩이에 0줄(12/13~12/19 am 카드 x 0장). X 원자료가 바뀌면·04:38·04:46에 --x-late: 정리층 X 0줄이고 X 원자료가 있으면 다시 만듦(아니면 아무것도 안 함). 04:49~12:00엔 덩이를 갈지 않음(소화가 읽는 중) — 그 뒤 들어온 X는 소화 세션이 RUN-digest 1번에서 --any-time으로 직접.",
+   "audit_daily": true,
+   "audit_daily_why": "12/23 B 실행기(금융 순환 남은 빈 곳 0740, slot_audit만 읽음 — 실행기 동작은 그대로): 04:38·04:46 칸과 X 원자료 감시(watch)가 같은 일 — 셋 중 하나만 돌면 됨(12/23 04:38 칸은 nd-telegram 실패 회차가 큰 자리를 쥐어 사라졌으나 04:52 감시·04:53 04:46 칸이 함)"
   },
   {
    "name": "brief-fringe-src",
@@ -8087,7 +8129,9 @@
    "where_why": "비공개 seoks-ledger + 예약 세션 WebFetch 승인 대기 우회(서버에서 공개 글 받기)",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리, 글 5개)",
-   "note": "브리프 모델 폐지 일감 덧붙임 2(12/8 B 실행기): 아침 소화(04:50)가 고른 변방 5건(digest/day/<판>/triage/fringe.json)의 원문을 받아 digest/day/<판>/fringe-src/<n>.txt·index.json — 분석가 C(06:57)가 원글을 직접 읽음. brief-clean은 변방을 고르기 전이라 거기 넣지 않고 소화 뒤 05:35·예비 06:15·06:45(done 있으면 건너뜀). 손 실행 core/runner/kick/brief-fringe-src.txt"
+   "note": "브리프 모델 폐지 일감 덧붙임 2(12/8 B 실행기): 아침 소화(04:50)가 고른 변방 5건(digest/day/<판>/triage/fringe.json)의 원문을 받아 digest/day/<판>/fringe-src/<n>.txt·index.json — 분석가 C(06:57)가 원글을 직접 읽음. brief-clean은 변방을 고르기 전이라 거기 넣지 않고 소화 뒤 05:35·예비 06:15·06:45(done 있으면 건너뜀). 손 실행 core/runner/kick/brief-fringe-src.txt",
+   "audit_daily": true,
+   "audit_daily_why": "12/23 B 실행기(금융 순환 남은 빈 곳 0740, slot_audit만 읽음 — 실행기 동작은 그대로): 05:35가 돌아 fringe-src/done이 생기면 06:15·06:45는 skip_if로 건너뛰는 예비 칸 — 아침 창(06:00~)에는 morning.order 밖이라 늘 밀려 사라져도 그날 한 번 돌았으면 놓침 아님(12/22·12/23 05:35 회차 정상)"
   },
   {
    "name": "drawdown",
@@ -10482,7 +10526,9 @@
    "mem_mb": 150,
    "mem_src": "추정(JSON 1~2MB 몇 개)",
    "need_1201": "아니오",
-   "note": "석스님 12/11 20:33·20:35 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 … top100도 자연스럽게 … 일간지 쪽에도\" — core/radar/rebuild.py: v2_build(어닝콜 카드·코드 카드·10-Q 정독·공시 숫자) → 지키기(발표함이 3곳 넘게 줄거나 어닝콜 카드가 빠지면 올리지 않고 hq 편지) → radar/index.html 다시 그림 → radar/updates.json(첫 화면 '새로 들어온 분석' 달력)·radar/handoff.json(브리프 Front earn·TOP100·석코노미가 읽는 어닝콜 묶음, 인용 없음). 12/8 09:37 뒤 정식 빌드가 없어 카드 143장이 화면에 못 올라가던 구멍을 막음. TOP100은 top100-fund가 radar/index.html watch로 따라옴. 다시 돌리려면 kick 파일을 고침 · 12/11 20:52 석스님(석코노미 어닝콜 검증대): radar/crosscheck.json도 — core/radar/crosscheck.py(콜에서 한 말마다 체인 위·아래·같은 마디·10-K 거래선 회사의 판정·다음 발표일, AI 0) · 12/12 석스님 \"발표 뒤 주가는 왜 표기 안되지??\": 일봉(chart-daily 06:35·07:45)이 바뀌면 다시 그려 발표 다음 날 주가를 바로 채움 · 12/20 석스님 결정 C: 토 07:15 한 번 더(석코노미 집필 08:35 전 최신화 — 토 07:50 seokonomy-pack이 이 결과로 묶음을 다시 만듦)"
+   "note": "석스님 12/11 20:33·20:35 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 … top100도 자연스럽게 … 일간지 쪽에도\" — core/radar/rebuild.py: v2_build(어닝콜 카드·코드 카드·10-Q 정독·공시 숫자) → 지키기(발표함이 3곳 넘게 줄거나 어닝콜 카드가 빠지면 올리지 않고 hq 편지) → radar/index.html 다시 그림 → radar/updates.json(첫 화면 '새로 들어온 분석' 달력)·radar/handoff.json(브리프 Front earn·TOP100·석코노미가 읽는 어닝콜 묶음, 인용 없음). 12/8 09:37 뒤 정식 빌드가 없어 카드 143장이 화면에 못 올라가던 구멍을 막음. TOP100은 top100-fund가 radar/index.html watch로 따라옴. 다시 돌리려면 kick 파일을 고침 · 12/11 20:52 석스님(석코노미 어닝콜 검증대): radar/crosscheck.json도 — core/radar/crosscheck.py(콜에서 한 말마다 체인 위·아래·같은 마디·10-K 거래선 회사의 판정·다음 발표일, AI 0) · 12/12 석스님 \"발표 뒤 주가는 왜 표기 안되지??\": 일봉(chart-daily 06:35·07:45)이 바뀌면 다시 그려 발표 다음 날 주가를 바로 채움 · 12/20 석스님 결정 C: 토 07:15 한 번 더(석코노미 집필 08:35 전 최신화 — 토 07:50 seokonomy-pack이 이 결과로 묶음을 다시 만듦)",
+   "starve_min": 180,
+   "starve_why": "12/23 코디네이터: 묵은 종가 작업(타점·저울·국면·석스 콜) 다음으로 먼저 — 08:52 줄 세운 것이 09:13까지 시작 못 함"
   },
   {
    "name": "radar-flow-check",
@@ -13027,7 +13073,9 @@
    "note": "12/10 뇌 로직 검수 1차 2번(일감 20261210-1945, API 실행기): 의미 쓰기 세션이 05:38까지 올린 day/<날짜>/am.json을 받아 importance.py compute(판 날짜 06:00에서 자른 sel_ctx)로 day/<날짜>/imp.json을 씀 → 05:4x slate(brief_select attach_imp)가 붙임. 05:47은 am.json이 늦거나 바뀌었을 때 한 번 더(같은 카드로 이미 다 쟀으면 바로 끝 — 검수 2차). slate는 지금 am.json으로 잰 imp.json이 없으면 05:55까지 장부를 당겨 기다리고, 그래도 없거나 클라우드면 계산하지 않고 그날 I 중앙값으로 섞음. · Astra 최종 검토 ⑤(12/13 B): skip_if는 엄격(0 생략·1 실행·그 밖·10초 초과는 실패로 남기고 계산 안 함). slate는 wait_imp 결과·실측 I 수·입력 지문을 imp_status로 남기고, 실측 0장·지문 불일치면 그 판을 '적용 실패'로 셈(brain-metrics apply·hq 편지).",
    "skip_if_strict": true,
    "skip_if_timeout": 10,
-   "lane_why": "12/22 판 실측 I 0장 — main 줄이 새벽에 밀려(04:30 feed-blogs가 05:15 시작, brain-recall 04:35 기록 없음) 05:42 칸이 사라진 것으로 봄. 5초짜리 작업이라 quick 줄로, 칸 늦음 10분까지(05:55 slate 전). 12/22 점선면 차트·AI 뇌 이어받기"
+   "lane_why": "12/22 판 실측 I 0장 — main 줄이 새벽에 밀려(04:30 feed-blogs가 05:15 시작, brain-recall 04:35 기록 없음) 05:42 칸이 사라진 것으로 봄. 5초짜리 작업이라 quick 줄로, 칸 늦음 10분까지(05:55 slate 전). 12/22 점선면 차트·AI 뇌 이어받기",
+   "audit_daily": true,
+   "audit_daily_why": "12/23 B 실행기(금융 순환 남은 빈 곳 0740, slot_audit만 읽음 — 실행기 동작은 그대로): 05:47·05:50은 am.json이 늦거나 바뀌었을 때 다시 재는 예비 칸(같은 카드면 바로 끝). 판에 붙었는지는 slate imp_status·brain-metrics apply가 따로 본다 — 12/23 05:42 정상, 05:47·05:50은 nd-telegram 실패 회차(05:49~06:08)가 큰 자리를 쥔 사이 사라짐"
   },
   {
    "name": "brain-recall",

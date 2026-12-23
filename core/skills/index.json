@@ -146,6 +146,14 @@
    "accounts": "AB"
   },
   {
+   "name": "seoks-writing",
+   "src": "core/skills/seoks-writing/SKILL.md",
+   "pan": "2026-12-23",
+   "sha": "807e23c8970d",
+   "bytes": 6133,
+   "accounts": "AB"
+  },
+  {
    "name": "shared-asset-library",
    "src": "core/skills/shared-asset-library/SKILL.md",
    "pan": "2026-12-22",
