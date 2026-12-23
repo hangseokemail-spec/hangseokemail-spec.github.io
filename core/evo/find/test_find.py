@@ -83,6 +83,7 @@ def test_rank_of():
         v = [g(at(d)) for d in w.days[i - 119:i + 1]]
         assert abs(f(at(w.days[i])) - (sum(x < v[-1] for x in v) + .5) / 120) < 1e-9
     assert f(at(w.days[60])) is None
+    assert X.compile_('1 if last(c,0) > 0 and last(c,0) < 0 else 2', 'move')(at(w.days[900])) == 2
     a, b = X.compile_('dv/ma(dv,60)', 'move'), X.compile_('last(dv,0)/ma(dv,60)', 'move')
     assert a(at(w.days[900])) == b(at(w.days[900]))
 
