@@ -1,7 +1,7 @@
 - 끝: 창고 규칙과 이미 있는 차트 카드 확인, 자리 열여덟 나눔 (12/23 17:55)
 - 하는 중: S1~S18이 한꺼번에 찾고 그리는 중. 자리마다 `teams/S/<자리>-진행.md`
 - 다음: 반론과 상 받은 작품 견주기로 거르고, 진열장 한 장(`teams/S/진열장.html`)
-PR: 곧 냄 (갈래 claude/project-thread-bsxvff)
+PR: #127 (갈래 claude/project-thread-bsxvff)
 
 | 자리 | 보는 것 |
 |---|---|
