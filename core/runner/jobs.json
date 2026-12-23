@@ -1521,6 +1521,8 @@
   },
   {
    "name": "evo-find",
+   "starve_min": 180,
+   "starve_why": "12/23 금융: 09:02에 줄 세운 첫 회차가 우선 5·350MB라 12:45까지 시작 못 함. 할 일 없는 날은 skip_if로 몇 초, 할 일 있는 날만 자리를 씀. evo-daily(우선 8) 다음",
    "lane": "codex",
    "priority": 5,
    "nice": 15,
