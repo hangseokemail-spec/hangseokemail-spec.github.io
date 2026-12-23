@@ -1,0 +1,83 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>볕마당</title>
+<style>
+html,body{margin:0;background:#16302f;overflow:hidden;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+#s{position:relative;width:1366px;height:1024px;overflow:hidden;touch-action:none;cursor:grab}
+canvas{position:absolute;inset:0;width:1366px;height:1024px}
+#n{position:absolute;left:44px;top:346px;color:#ffe7b0;font-weight:800;font-size:80px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#n i{font-style:normal;font-size:24px;font-weight:600;letter-spacing:-.01em;margin-left:12px;color:#f3ead2}
+#h{position:absolute;right:44px;top:364px;color:#f3ead2;font-size:20px;font-weight:500}
+#w{position:absolute;right:44px;top:394px;color:#b9cbbf;font-size:16px}
+</style>
+<div id="s"><canvas id="g" width="1366" height="1024"></canvas><canvas id="o" width="1366" height="1024"></canvas>
+<div id="n"></div><div id="h">해를 끌어 씨앗에 볕을 옮긴다</div><div id="w">지어낸 놀이</div></div>
+<script>
+const W=1366,H=1024,$=i=>document.getElementById(i),gl=$('g').getContext('webgl',{preserveDrawingBuffer:true,antialias:true}),c=$('o').getContext('2d');
+// 방 44×40m, 높이 3.4m. 바닥과 천장이 함께 휜다
+const RX=22,RZ=20,HT=4.2,CAM=[-1.5,3.5,-19.4],PIT=-.17,FOC=1.0;
+const flo=(x,z)=>1.9*(Math.pow(Math.abs(x/RX),3)+Math.pow(Math.abs(z/RZ),3));
+let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const holes=[];for(let r=0;r<6;r++)for(let k=0;k<6;k++){if((r*6+k)%7==4)continue;
+ holes.push([-17.5+k*7+(r%2?2.6:-.6)+(rnd()-.5)*2.4,-14.5+r*6+(rnd()-.5)*2.2,1.05+rnd()*.55,1.05+rnd()*.5])}
+const N=holes.length;
+const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}';
+const fs=`precision highp float;uniform vec4 hh[${N}];uniform vec3 S;const float RX=${RX}.,RZ=${RZ}.,HT=${HT};
+float flo(vec2 q){vec2 a=abs(q/vec2(RX,RZ));return 1.9*(a.x*a.x*a.x+a.y*a.y*a.y);}
+float hole(vec2 q){float d=9.;for(int i=0;i<${N};i++){vec2 e=abs(q-hh[i].xy)-hh[i].zw;d=min(d,max(e.x,e.y));}return d;}
+void main(){vec2 u=(gl_FragCoord.xy-vec2(683.,512.))/683./${FOC.toFixed(2)};float cp=cos(${PIT}),sp=sin(${PIT});
+ vec3 d=normalize(vec3(u.x,u.y*cp+sp,cp-u.y*sp)),p=vec3(${CAM.map(v=>v.toFixed(3)).join(',')});float t=0.;int hit=0;
+ for(int i=0;i<150;i++){float f=flo(p.xz),a=p.y-f,b=f+HT-p.y;
+  if(abs(p.x)>RX||p.z>RZ){hit=3;break;}
+  if(a<.004){hit=1;break;}if(b<.004){hit=2;break;}
+  float s=clamp(min(a,b)*.75,.006,.8);p+=d*s;t+=s;}
+ vec3 deep=vec3(.075,.18,.18),mid=vec3(.17,.33,.315),col=deep*.6;
+ vec3 sun=vec3(1.,.885,.60),sky=mix(vec3(1.,.80,.56),vec3(.98,.62,.42),clamp(d.y*2.6,0.,1.));
+ // 되비친 빛: 볕 자리마다 둘레가 조금 밝다
+ float g=0.;vec2 sh=-S.xz/S.y*HT;for(int i=0;i<${N};i++){vec2 e=p.xz-(hh[i].xy+(hit==1?sh*.75:sh*.6));g+=exp(-dot(e,e)/(hit==1?7.:9.))*hh[i].z*hh[i].w;}
+ float fog=exp(-t*.018);
+ if(hit==2){float e=hole(p.xz);float px=t*.0022+.004;col=mix(deep*.95,vec3(.52,.55,.42),clamp(g*.33+.05,0.,1.));
+   col*=.72+.28*fog;float m=smoothstep(px,-px,e);
+   vec3 rim=vec3(.98,.93,.76);col=mix(col,rim,smoothstep(.10+px,.02,e)*.55*(1.-m));col=mix(col,sky,m);}
+ if(hit==1){col=mix(deep*.62,mid,clamp(.22+g*.36,0.,1.));float k=(HT)/S.y;vec2 q;
+   for(int i=0;i<6;i++){q=p.xz+S.xz*k;k=(flo(q)+HT-p.y)/S.y;}q=p.xz+S.xz*k;
+   float e=hole(q),px=.05+t*.006;float m=smoothstep(px,-px,e);if(abs(q.x)>RX||abs(q.y)>RZ)m=0.;
+   float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5);
+   col*=.975+.05*n;col=mix(col,sun*(.95+.05*n),m*(.72*fog+.27));}
+ if(hit==3)col=mix(deep*.62,mid,.10+.22*smoothstep(0.,HT,p.y-flo(p.xz)));
+ gl_FragColor=vec4(col,1.);}`;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,vs));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(P);gl.useProgram(P);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(P,0,'p');gl.vertexAttribPointer(gl.getAttribLocation(P,'p'),2,gl.FLOAT,false,0,0);
+gl.uniform4fv(gl.getUniformLocation(P,'hh'),new Float32Array(holes.flat()));const uS=gl.getUniformLocation(P,'S');
+let sx=.62,sz=.34; // 해의 기울기(천장 구멍에서 볕까지 옆으로 간 거리 ÷ 높이)
+const patch=h=>{const y=flo(h[0],h[1])+HT;let x=h[0],z=h[1];for(let i=0;i<8;i++){const k=y-flo(x,z);x=h[0]-sx*k;z=h[1]-sz*k}return[x,flo(x,z),z]};
+const proj=(x,y,z)=>{const dx=x-CAM[0],dy=y-CAM[1],dz=z-CAM[2],cp=Math.cos(PIT),sp=Math.sin(PIT),Z=dz*cp+dy*sp,Y=dy*cp-dz*sp;return[683+dx/Z*683*FOC,512-Y/Z*683*FOC,683*FOC/Z]};
+const lit=(x,z)=>{let q=[x,z];const y=flo(x,z);for(let i=0;i<6;i++){const k=flo(q[0],q[1])+HT-y;q=[x+sx*k,z+sz*k]}return holes.some(h=>Math.abs(q[0]-h[0])<h[2]&&Math.abs(q[1]-h[1])<h[3])};
+// 씨앗: 처음 볕에서 여섯은 핀 자리, 여섯은 그늘
+const seeds=[];(()=>{const near=holes.map((h,i)=>[i,patch(h)]).filter(a=>{const p=proj(...a[1]);return p[0]>110&&p[0]<1270&&p[1]<1010&&a[1][2]>-17.5&&a[1][2]<6});
+ near.forEach(([i,p],k)=>{const on=k%2==0;const x=p[0]+(on?.35:2.55),z=p[2]+(on?.1:.5);seeds.push({x,z,b:0})})})();seeds.length=Math.min(seeds.length,12);
+let rider=null;
+function flower(s){const y=flo(s.x,s.z),[X,Y,k]=proj(s.x,y,s.z),b=s.b;if(X<-40||X>1410)return;
+ const h=k*(.12+.62*b);c.lineCap='round';
+ if(b>.05){c.strokeStyle='rgba(40,66,48,.35)';c.lineWidth=k*.05;const e=proj(s.x-sx*.7*b,y,s.z-sz*.7*b);c.beginPath();c.moveTo(X,Y);c.lineTo(e[0],e[1]);c.stroke();
+ c.strokeStyle='#2f6b45';c.lineWidth=Math.max(1.4,k*.045);c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+k*.1,Y-h*.5,X,Y-h);c.stroke();
+ c.fillStyle='#3d7f51';for(const m of[-1,1]){c.beginPath();c.ellipse(X+m*k*.11*b,Y-h*.35,k*.13*b,k*.045*b,m*-.5,0,7);c.fill()}
+ c.fillStyle='#e2472b';for(let i=0;i<6;i++){const a=i/6*6.283+.3;c.beginPath();c.ellipse(X+Math.cos(a)*k*.12*b,Y-h+Math.sin(a)*k*.10*b,k*.095*b,k*.075*b,a,0,7);c.fill()}
+ c.fillStyle='#ffd76a';c.beginPath();c.arc(X,Y-h,k*.065*b,0,7);c.fill()}
+ else{c.fillStyle='#e6f0df';c.beginPath();c.ellipse(X,Y-k*.05,k*.12,k*.085,0,0,7);c.fill();c.strokeStyle='rgba(230,240,223,.7)';c.lineWidth=Math.max(1,k*.014);c.beginPath();c.ellipse(X,Y,k*.3,k*.11,0,0,7);c.stroke()}}
+function person(x,z){const y=flo(x,z),[X,Y,k]=proj(x,y,z);c.save();c.translate(X,Y);c.scale(k,k);
+ const e=proj(x-sx*1.0,flo(x-sx,z-sz),z-sz*1.0);c.restore();c.strokeStyle='rgba(66,58,40,.42)';c.lineCap='round';c.lineWidth=k*.2;c.beginPath();c.moveTo(X,Y-k*.02);c.lineTo(X+(e[0]-X)*.8,Y+(e[1]-Y)*.8);c.stroke();
+ c.save();c.translate(X,Y);c.scale(k,k);c.fillStyle='#14302f';c.beginPath();c.moveTo(-.2,0);c.quadraticCurveTo(-.24,-.62,-.06,-.8);c.lineTo(.08,-.8);c.quadraticCurveTo(.26,-.6,.22,0);c.closePath();c.fill();
+ c.fillStyle='#e8b48c';c.beginPath();c.arc(.02,-.95,.145,0,7);c.fill();c.fillStyle='#2b2320';c.beginPath();c.arc(.0,-.99,.155,2.6,6.6);c.fill();
+ c.fillStyle='#e2472b';c.beginPath();c.roundRect(-.13,-.84,.3,.1,.05);c.fill();c.restore()}
+function draw(){const L=Math.hypot(sx,1,sz);gl.uniform3f(uS,sx/L,1/L,sz/L);gl.drawArrays(gl.TRIANGLES,0,3);
+ c.clearRect(0,0,W,H);const all=seeds.map(s=>({z:s.z,f:()=>flower(s)}));
+ if(rider==null){let best=1e9;holes.forEach((h,i)=>{const p=patch(h),q=proj(...p),d=Math.hypot(q[0]-820,q[1]-640);if(p[2]>-15&&d<best){best=d;rider=i}})}
+ const r=patch(holes[rider]);all.push({z:r[2],f:()=>person(r[0]-.2,r[2]+.1)});all.sort((a,b)=>b.z-a.z).forEach(a=>a.f());
+ const n=seeds.filter(s=>s.on).length;$('n').innerHTML=n+'<i>/ '+seeds.length+' 송이</i>'}
+seeds.forEach(s=>{s.on=lit(s.x,s.z);s.b=s.on?1:0});draw();
+let down=null,run=false;function tick(){let mv=false;for(const s of seeds){s.on=s.on||lit(s.x,s.z);const t=s.on?1:0;if(Math.abs(t-s.b)>.01){s.b+=(t-s.b)*.14;mv=true}else s.b=t}draw();if(mv||down)requestAnimationFrame(tick);else run=false}
+const go=()=>{if(!run){run=true;requestAnimationFrame(tick)}};
+$('s').onpointerdown=e=>{down=[e.clientX,e.clientY,sx,sz];$('s').setPointerCapture(e.pointerId);go()};
+$('s').onpointermove=e=>{if(!down)return;sx=Math.max(-1.3,Math.min(1.3,down[2]-(e.clientX-down[0])/420));sz=Math.max(-.8,Math.min(.8,down[3]+(e.clientY-down[1])/420))};
+$('s').onpointerup=()=>{down=null};
+</script></html>
