@@ -160,12 +160,36 @@ def week_prev(rows, lo=6, hi=8):
     return min(c)[1:] if c else None
 
 
+def cot_weeks(rows, years=3):
+    """3년 위치 표본 — 달력 3년(2월 29일의 대응일은 2월 28일) 하한을 넘는 날부터 끝 줄까지, ISO 주마다 마지막 보고 하나.
+    주 2회 공개(2026-12~) 구간이 주 1회 구간보다 두 배로 세어지지 않게(12/22 다8 두 번째). 끝 줄은 그 주의 마지막 보고라 늘 들어간다."""
+    d1 = dt.date.fromisoformat(rows[-1][0])
+    try:
+        lo = d1.replace(year=d1.year - years).isoformat()
+    except ValueError:
+        lo = d1.replace(year=d1.year - years, day=28).isoformat()
+    wk = {}
+    for d, v in rows:
+        if lo < d <= rows[-1][0]:
+            wk[dt.date.fromisoformat(d).isocalendar()[:2]] = v
+    return list(wk.values())
+
+
+COT_3Y = 'v1'   # 3년 위치: v1 = 보고 건마다(1096일), v2 = 주마다 한 표본(cot_weeks). 아침 묶음 글에 들어가는 값이라 한 달 평가(12/22~1/21) 동안 v1, 1/22에 'v2'로. 둘 다 core/series로 언제든 다시 계산된다(12/22 다8)
+COT_MIN_WEEKS = 52   # 이보다 짧으면 '3년 중 위치'를 비움
+
+
 def cot_card(rows, years=3):
     """COT 카드 — 날짜로 센다. CFTC가 2026년 12월부터 주 2회(월요일 기준 수요일·수요일 기준 금요일 공개)로 바꿔 '바로 앞 줄'은 이틀·닷새 전이다(12/22 다8)."""
     if not rows:
         return None
-    cut = (dt.date.fromisoformat(rows[-1][0]) - dt.timedelta(days=365 * years + 1)).isoformat()
-    c = card([r for r in rows if r[0] > cut], win=len(rows), back=len(rows))
+    if COT_3Y == 'v1':
+        cut = (dt.date.fromisoformat(rows[-1][0]) - dt.timedelta(days=365 * years + 1)).isoformat()
+        c = card([r for r in rows if r[0] > cut], win=len(rows), back=len(rows))
+    else:
+        w = cot_weeks(rows, years)
+        c = card(rows, back=len(rows))
+        c['pos_3y'] = pct_rank(w, rows[-1][1]) if len(w) >= COT_MIN_WEEKS else None
     p = week_prev(rows)
     c.update(chg_1w=round(rows[-1][1] - p[1], 2) if p else None, chg_from=p[0] if p else None)
     return c
