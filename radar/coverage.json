@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T19:22+09:00",
+ "at": "2026-12-23T19:27+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -898,14 +898,14 @@
    "ok": true
   },
   "NTRA": {
-   "missing": [
+   "missing": [],
+   "filled": [
     "gm"
    ],
-   "filled": [],
    "na": [],
    "src": "SEC XBRL(코드 카드)",
-   "yf": false,
-   "reason": "Yahoo 재무 아직 안 받음"
+   "yf": true,
+   "reason": ""
   },
   "HTFL": {
    "ok": true
@@ -1064,12 +1064,12 @@
   }
  ],
  "counts": {
-  "filled": 91,
-  "missing": 21,
+  "filled": 92,
+  "missing": 20,
   "na": 113,
   "diff": 1,
   "sanity": 2,
-  "checked": 118,
+  "checked": 123,
   "known": 15
  }
 }
