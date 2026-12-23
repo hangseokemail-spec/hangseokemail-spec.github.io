@@ -119,7 +119,7 @@ function paint(W,H,night,tall){
 const VS='attribute vec2 p;varying vec2 q;void main(){q=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 const BL='precision highp float;varying vec2 q;uniform sampler2D t;uniform vec2 d;void main(){vec4 c=vec4(0.);float w=0.;for(int i=-7;i<=7;i++){float x=float(i),k=exp(-x*x/18.);c+=texture2D(t,q+d*x)*k;w+=k;}gl_FragColor=c/w;}';
 const FS=`precision highp float;
-uniform vec2 R;uniform vec4 G;uniform float th,D,px,plain,tall,mixN;uniform vec2 cen;uniform vec3 bg;
+uniform vec2 R;uniform vec4 G;uniform float th,D,px,plain,tall,grip;uniform vec2 cen;uniform vec3 bg;
 uniform sampler2D a0,a1,a2,a3,a4,a5;
 // G: 판의 접는쪽 길이 W, 경첩 길이 반 H, 두께 T, 모서리 r
 float rr(vec2 p,float r){ // 경첩 쪽(x=0)은 각지게, 바깥 끝만 둥글게
@@ -145,10 +145,10 @@ void main(){
  vec2 iuv=toUv(f);
  // 바탕과 그림자
  float vg=length(f)/max(G.x,G.y);vec3 col=bg*(1.06-.10*vg);
- {vec2 p=Q.xy-vec2(0.,0.);vec2 b1=abs(p-vec2(G.x*.5+3.,4.))-vec2(G.x*.5,G.y)+24.;float d1=length(max(b1,0.))-24.;float ex=-G.x*cs,lift=sn*G.x;
+ {vec2 p=Q.xy+(tall>.5?vec2(-16.,0.):vec2(0.,16.));vec2 b1=abs(p-vec2(G.x*.5+3.,4.))-vec2(G.x*.5,G.y)+24.;float d1=length(max(b1,0.))-24.;float ex=-G.x*cs,lift=sn*G.x;
   float x=ex<0.?-p.x:p.x;float w=max(abs(ex),2.);vec2 e=vec2(abs(x-w*.5),abs(p.y));vec2 k=max(e-vec2(w*.5,G.y)+20.,0.);float d2=length(k)-20.;
-  float s1=1.-smoothstep(-14.,46.,d1),s2=1.-smoothstep(-10.-lift*.1,40.+lift*.28,d2);
-  col*=1.-.34*max(s1*step(0.,1.),s2*(1.-.45*sn));}
+  float s1=1.-smoothstep(-22.,66.,d1),s2=1.-smoothstep(-18.-lift*.1,60.+lift*.28,d2);
+  col*=1.-.22*max(s1*step(0.,1.),s2*(1.-.45*sn));}
  // 두 판을 빛줄기로 만난다
  vec3 dd=vec3(-cs,0.,sn),nn=vec3(-sn,0.,-cs);float best=1e9;
  for(int i=0;i<2;i++){
@@ -177,6 +177,8 @@ void main(){
     else{gain=cs>0.?.5+.5*cs:.5+.2*cs;}
    }else{ if(i==0)uv=toUv(vec2(p.x,p.y));else if(back)uv=toUv(vec2(p.x-G.x*.5,p.y));else uv=toUv(vec2(-p.x,p.y)); }
    im=pic(uv,sig)*gain;c=mix(c,im,msk);
+   // 잡는 손잡이: 움직이는 판의 바깥 끝 가운데 36×4
+   if(i==1&&plain<.5){vec2 k=vec2(p.x-(G.x-inset-11.),max(abs(p.y)-16.-8.*grip,0.));float d=length(k);c=mix(c,c*.72,.8*(1.-smoothstep(1.,7.,d)));c=mix(c,vec3(1.,.99,.95),(.86+.14*grip)*clamp((2.+.6*grip-d)*px+.5,0.,1.));}
    // 유리에 스치는 빛 한 줄
    if(plain<.5&&i==1){float k=dS-(1.15-1.3*S01(sn));c+=vec3(.9,1.,.97)*.10*exp(-k*k*26.)*sn*msk;}
    if(!(back&&i==1))c*=1.-.20*exp(-p.x/(G.x*.012))*(.35+sn);c=mix(c,vec3(.55,.63,.60),smoothstep(-1.6,-.4,edge)*.7);
@@ -186,7 +188,7 @@ void main(){
  gl_FragColor=vec4(col,1.);}`.replace('uniform vec2 R;','uniform vec2 R;float S01(float x){return clamp(x,0.,1.);}');
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
 const prog=f=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);return p};
-const pb=prog(BL),pf=prog(FS),L=n=>gl.getUniformLocation(pf,n),loc={};['R','G','th','D','px','plain','tall','cen','bg'].forEach(n=>loc[n]=L(n));
+const pb=prog(BL),pf=prog(FS),L=n=>gl.getUniformLocation(pf,n),loc={};['R','G','th','D','px','plain','tall','cen','bg','grip'].forEach(n=>loc[n]=L(n));
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 const tex=(w,h,src)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);if(src){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)}else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
 /* 흐림 여섯 단계: 번짐(그림 화소) 0, 1, 2.8, 8, 22.6, 64. 단계마다 작은 판에 그려 메모리를 아낀다 */
@@ -218,15 +220,15 @@ cv.onpointerup=up;cv.onpointercancel=up;cv.onkeydown=e=>{if(e.key==='Enter'||e.k
 document.querySelectorAll('#sw button').forEach((b,i)=>b.onclick=()=>{gest=true;document.querySelectorAll('#sw button').forEach(z=>z.setAttribute('aria-pressed',z===b));if(night!==i){night=i;ready();if(goal)go(goal,v)}});
 const t0=SM.now();let hinted=false;
 SM.loop((dt,n)=>{
- if(idle&&!SM.calm&&!SM.plain){const t=(n-t0-700)/1500;if(t>0&&t<1){a=.62*Math.pow(Math.sin(PI*Math.pow(t,.72)),2)}else if(t>=1){a=0;idle=false}}
+ if(idle&&!SM.calm&&!SM.plain){const t=(n-t0-700)/1500;if(t>0&&t<1){a=.62*Math.pow(Math.sin(PI*Math.pow(t,.72)),2)}else if(t>=1){const u=((n-t0-2200)%2000)/520;a=n-t0<14200&&u<1?.105*Math.pow(Math.sin(PI*u),2):0}else a=0}
  else if(hold){if(hold.want!==undefined){const p=a;a+=(hold.want-a)*(1-Math.exp(-dt*60));hold.h.push([n,a]);if(hold.h.length>12)hold.h.shift()}else if(!SM.plain){v+=(-K[0]*(a-(goal?PI-.16:.16))-K[1]*v)*dt;a=Math.max(0,Math.min(PI,a+v*dt))}}
  else if(ease){const t=Math.min(1,(n-ease.s)/300),e=t<.5?2*t*t:1-2*(1-t)*(1-t);a=ease.f+(ease.t-ease.f)*e;if(t>=1)ease=null}
  else if(SM.calm){a=goal;v=0}
  else{const N=Math.max(1,Math.ceil(dt/.004));for(let i=0;i<N;i++){const h=dt/N;v+=(-K[0]*(a-goal)-K[1]*v)*h;a+=v*h;if((a>PI&&v>0)||(a<0&&v<0)){a=a<0?0:PI;if(Math.abs(v)>1.2)land(goal>0);v*=-.18}}
   if(Math.abs(a-goal)<.0008&&Math.abs(v)<.01){a=goal;v=0}}
- const key=[a.toFixed(5),night,W,H,dpr,SM.plain].join();if(key===drawn)return;drawn=key;
+ const key=[a.toFixed(5),night,W,H,dpr,SM.plain,!!hold].join();if(key===drawn)return;drawn=key;
  const T=ready();gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pf);T.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(L('a'+i),i)});
- gl.uniform2f(loc.R,cv.width,cv.height);gl.uniform4f(loc.G,...G);gl.uniform1f(loc.th,PI-a);gl.uniform1f(loc.D,G[0]*(tall?6.2:6));gl.uniform1f(loc.px,dpr);gl.uniform1f(loc.plain,SM.plain?1:0);gl.uniform1f(loc.tall,tall?1:0);gl.uniform2f(loc.cen,0,-cy);gl.uniform3f(loc.bg,.835,.871,.859);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
+ gl.uniform2f(loc.R,cv.width,cv.height);gl.uniform4f(loc.G,...G);gl.uniform1f(loc.th,PI-a);gl.uniform1f(loc.D,G[0]*(tall?6.2:6));gl.uniform1f(loc.px,dpr);gl.uniform1f(loc.plain,SM.plain?1:0);gl.uniform1f(loc.tall,tall?1:0);gl.uniform1f(loc.grip,hold?1:0);gl.uniform2f(loc.cen,0,-cy);gl.uniform3f(loc.bg,.835,.871,.859);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
 });
 window.__a=x=>{idle=false;if(x!==undefined){hold={h:[],want:x*PI};a=x*PI}return a/PI};
 </script></body></html>

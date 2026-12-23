@@ -12,12 +12,12 @@ body{font-family:Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;backgroun
 .tin b{font-weight:700;letter-spacing:.02em}
 #week{position:absolute;display:flex;color:#12403b}
 #week div{position:relative;flex:1;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
-#week small{display:block;font-weight:600;opacity:.75;margin-bottom:7px}
+#week small{display:block;font-weight:600;opacity:.9;margin-bottom:7px}
 #week .r{color:#b3261b}#week .b{color:#1c4697}
 #week svg{position:absolute;overflow:visible;fill:none;stroke:#23302e;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:60;stroke-dashoffset:60}
 #week .x svg{stroke-dashoffset:0;transition:stroke-dashoffset .26s cubic-bezier(.3,.7,.3,1) .1s}
 #fr{position:absolute;height:7px;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 100%,transparent 2.4px,#eef0e6 2.9px) 0 0/7px 7px repeat-x;filter:drop-shadow(0 1px 1px #1c3b3977)}
-#hint{position:absolute;font-weight:600;transition:opacity .3s}
+#hint{position:absolute;font-weight:600;transition:opacity .2s}
 </style></head><body>
 <div id="light"></div><div id="win"></div><div class="stack" id="stack"></div>
 <div id="week"></div><div id="hint">아래쪽을 잡고 죽 당겨 보세요</div>
@@ -69,7 +69,7 @@ window.HT=el=>{if(navigator.vibrate)return{tick:ms=>SM.buzz(ms||8)};
 let wkb=-3;const $=i=>document.getElementById(i),cv=$('gl'),gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});
 const NX=18,NY=22,N=(NX+1)*(NY+1),F=1500;
 let W,H,D,P={x:0,y:0,w:300,h:400},day=0;const BASE=new Date(2026,11,23);
-const PLAN={'12-23':['우유 두 개 들어오는 날','저녁 7시 김장 김치 나누기'],'12-24':['낮 2시 케이크 찾기','트리 불 켜기'],'12-25':['늦잠 자도 되는 날','눈 오면 뒷산 썰매'],'12-26':['사진 정리해서 앨범에','도서관 책 돌려주기'],'12-27':['할머니 댁에서 만두 빚기','목욕탕'],'12-28':['치과 오전 10시','분리수거'],'12-29':['달력 새로 걸 못 사기','한 해 가계부 맞추기'],'12-30':['방학 숙제 반 남음','세차'],'12-31':['종소리 듣고 자기','새해 편지 봉하기'],'1-1':['떡국 네 그릇','해돋이 7시 47분']};
+const PLAN={'12-23':['우유 두 개 들어오는 날','저녁 7시 김장 김치 나누기'],'12-24':['낮 2시 케이크 찾기','트리 불 켜기'],'12-25':['늦잠 자도 되는 날','눈 오면 뒷산 썰매'],'12-26':['사진 정리해서 앨범에','도서관 책 돌려주기'],'12-27':['할머니 댁에서 만두 빚기','목욕탕'],'12-28':['치과 오전 10시','분리수거'],'12-29':['새 달력 걸 못 사기','한 해 가계부 맞추기'],'12-30':['방학 숙제 반 남음','세차'],'12-31':['종소리 듣고 자기','새해 편지 봉하기'],'1-1':['떡국 네 그릇','해돋이 7시 47분']};
 const MORE=[['운동장 두 바퀴','읽던 책 끝내기'],['화분에 물 주기','이불 빨래'],['장 보기, 귤 한 상자','저녁은 카레']];
 const dt=k=>{const d=new Date(BASE);d.setDate(d.getDate()+k);return d};
 const hol=d=>({'12-25':'성탄절','1-1':'새해 첫날'})[(d.getMonth()+1)+'-'+d.getDate()];
@@ -110,7 +110,7 @@ vec3 n=normalize(N);bool back=!gl_FrontFacing;if(back)n=-n;vec3 L=normalize(vec3
 vec3 col=c.rgb;if(back){vec3 g=mix(vec3(.93,.935,.9),c.rgb,.13);col=g;l+=.07;}
 float sp=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),40.);col*=l*vec3(1.03,1.02,.985)+(1.-d)*vec3(-.01,.0,.012);col+=sp*.035;
 gl_FragColor=vec4(min(col,1.),1.)*a;}`);
-const qs=sh(`attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}`,`precision mediump float;varying vec2 u;uniform sampler2D m;uniform vec2 px;void main(){float s=0.;for(int i=0;i<28;i++){float f=float(i);float r=sqrt(f/28.)*6.5;float a=f*2.4;s+=texture2D(m,u+vec2(cos(a),sin(a))*r*px).a;}gl_FragColor=vec4(.02,.09,.08,1.)*s/28.*.42;}`);
+const qs=sh(`attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}`,`precision mediump float;varying vec2 u;uniform sampler2D m;uniform vec2 px;void main(){float s=0.;for(int i=0;i<40;i++){float f=float(i);float r=sqrt(f/40.)*11.;float a=f*2.4;s+=texture2D(m,u+vec2(cos(a),sin(a))*r*px).a;}gl_FragColor=vec4(.02,.09,.08,1.)*s/40.*.27;}`);
 const loc=(p,L)=>L.reduce((o,n)=>(o[n]=n.length<2&&'pnt'.includes(n)?gl.getAttribLocation(p,n):gl.getUniformLocation(p,n),o),{});
 const U={p:gl.getAttribLocation(pg,'p'),n:gl.getAttribLocation(pg,'n'),t:gl.getAttribLocation(pg,'t')};['r','c','sd','m','a'].forEach(k=>U['u'+k]=gl.getUniformLocation(pg,k));
 const Q={p:gl.getAttribLocation(qs,'p'),m:gl.getUniformLocation(qs,'m'),px:gl.getUniformLocation(qs,'px')};
@@ -175,27 +175,27 @@ const SND=(()=>{let nb,rg,rf;const nz=()=>{const c=SM.ctx();if(!nb){nb=c.createB
   const n=c.currentTime;rg.gain.cancelScheduledValues(n);rg.gain.setTargetAtTime(Math.min(.035,d*.0016),n,.02);rg.gain.setTargetAtTime(0,n+.05,.06)}}})();
 /* ---------- 자리 ---------- */
 function lay(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;const wide=W>H*1.12;
- let h=wide?Math.min(H*.88,800):Math.min(H-(H<600?118:150),W*.86*1.36),w=h/1.36;if(!wide&&w>W*.86){w=W*.86;h=w*1.36}
- P={w,h,x:wide?W*.93-w:(W-w)/2,y:wide?(H-h)/2+14:Math.max(44,(H-h-84)/2+22)};
+ let h=wide?Math.min(H*.88,800):Math.min(H-150,W*.86*1.36),w=h/1.36;if(!wide&&w>W*.86){w=W*.86;h=w*1.36}
+ P={w,h,x:wide?W*.93-w:(W-w)/2,y:wide?(H-h)/2+14:Math.max(44,(H-h-122)/2+22)};
  if(wide&&W>1200)P.x=W*.9-w;
  const S=(e,o)=>{for(const k in o)e.style[k]=typeof o[k]==='number'?o[k]+'px':o[k]},th=Math.max(26,h*.072);
  S($('tin'),{left:P.x-5,top:P.y-th*.72,width:w+10,height:th,padding:'0 '+w*.05+'px'});$('mon').style.fontSize=th*.42+'px';
  S($('fr'),{left:P.x+2,top:P.y+th*.26,width:w-4});S($('stack'),{left:P.x+1,top:P.y,width:w-2,height:h+7});S(hit,{left:P.x,top:P.y+th*.3,width:w,height:h-th*.3+20});
  strip();const wk=$('week'),big=wkBig();
  const hs=$('hint');if(wide){S(wk,{left:W*.055,width:P.x-W*.105,top:H*.5-big});S(hs,{left:W*.06,top:H*.5+big*1.5,fontSize:'17px',width:P.x-W*.1+'px',textAlign:'left'})}
- else{S(wk,{left:P.x,width:w,top:P.y+h+26});S(hs,{left:0,width:'100%',top:P.y+h+26+big*1.9,fontSize:'14px',textAlign:'center'})}
+ else{S(wk,{left:P.x,width:w,top:P.y+h+24});S(hs,{left:0,width:'100%',top:P.y+h+24+21+big+17,fontSize:'14px',textAlign:'center'})}
  fw=Math.round(W/3);fh=Math.round(H/3);gl.bindTexture(gl.TEXTURE_2D,ft);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,fw,fh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [a,b] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ft,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  grab=null;falling=[];cur=sheet(day);nxt=sheet(day+1);mark()}
 const wkBig=()=>W>H*1.12?Math.min(40,(P.x-W*.07)/12.5):Math.min(21,W*.052);
 function strip(){const wk=$('week');wk.innerHTML='';const big=wkBig();
- wkb=Math.floor((day+3)/7)*7-3;for(let i=0;i<7;i++){const k=i+wkb,d=dt(k),e=document.createElement('div');e.dataset.k=k;e.className=(hol(d)||!d.getDay()?'r':d.getDay()===6?'b':'');e.innerHTML='<small>'+'일월화수목금토'[d.getDay()]+'</small><span>'+d.getDate()+'</span><svg viewBox="0 0 40 30"><path d="M3 24 C12 17 24 11 37 5"/></svg>';e.style.fontSize=big+'px';e.querySelector('small').style.fontSize=Math.max(12,big*.42)+'px';const v=e.querySelector('svg');v.style.cssText='width:'+big*1.6+'px;height:'+big*1.2+'px;left:calc(50% - '+big*.8+'px);bottom:'+(-big*.12)+'px';wk.append(e)}}
-function mark(){const d=dt(day),ny=new Date(2027,0,1),sl=new Date(2027,1,7),L=(a,n)=>{const q=Math.round((a-d)/864e5);return q?n+'까지 '+q+'일':'오늘은 '+n};$('mon').textContent=d<=ny?L(ny,'새해'):d<=sl?L(sl,'설날'):d.getFullYear()+'년';if(day>wkb+6)strip();$('fr').style.opacity=day?1:0;document.querySelectorAll('#week div').forEach(e=>{const k=+e.dataset.k;e.classList.toggle('x',k<day);e.style.opacity=k===day?1:.62});
+ wkb=Math.floor((day+3)/7)*7-3;for(let i=0;i<7;i++){const k=i+wkb,d=dt(k),e=document.createElement('div');e.dataset.k=k;e.className=(hol(d)||!d.getDay()?'r':d.getDay()===6?'b':'');e.innerHTML='<small>'+'일월화수목금토'[d.getDay()]+'</small><span>'+d.getDate()+'</span><svg viewBox="0 0 40 30"><path d="M3 24 C12 17 24 11 37 5"/></svg>';e.style.fontSize=big+'px';e.querySelector('small').style.fontSize=Math.max(14,big*.46)+'px';const v=e.querySelector('svg');v.style.cssText='width:'+big*1.6+'px;height:'+big*1.2+'px;left:calc(50% - '+big*.8+'px);bottom:'+(-big*.12)+'px';wk.append(e)}}
+function mark(){const d=dt(day),ny=new Date(2027,0,1),sl=new Date(2027,1,7),L=(a,n)=>{const q=Math.round((a-d)/864e5);return q?n+'까지 '+q+'일':'오늘은 '+n};$('mon').textContent=d<=ny?L(ny,'새해'):d<=sl?L(sl,'설날'):d.getFullYear()+'년';if(day>wkb+6)strip();$('fr').style.opacity=day?1:0;document.querySelectorAll('#week div').forEach(e=>{const k=+e.dataset.k;e.classList.toggle('x',k<day);e.style.opacity=k===day?1:.8});
 }
 /* ---------- 매 장면 ---------- */
 let auto={t:0};
 SM.loop((dtm,now)=>{if(!cur)return;
- if(auto&&!SM.plain&&!SM.calm){auto.t+=dtm;const t=auto.t;if(t>.35&&!auto.g){const b=N-2;take(b,cur.p[b*3],cur.p[b*3+1],-1);auto.g=grab;auto.x=grab.x;auto.y=grab.y}
+ if(auto&&!SM.plain&&!SM.calm){auto.t+=dtm;const t=auto.t;if(t>.35&&!auto.g){const b=N-1;take(b,cur.p[b*3],cur.p[b*3+1],-1);grab.set=[[b,0,0,.8]];auto.g=grab;auto.x=grab.x;auto.y=grab.y}
   if(auto.g){const k=Math.min(1,(t-.35)/.75),e=Math.sin(k*Math.PI)**1.2;grab.x=auto.x-P.w*.2*e;grab.y=auto.y-P.h*.15*e;grab.zt=8+90*e;if(k>=1){grab=null;auto=null}}}
  const n=Math.max(1,Math.ceil(dtm/(1/110))),hh=dtm/n;
  if(!SM.plain&&dtm>0)for(let k=0;k<n;k++){const g=grab;if(g){if(g.fv){g.x+=g.fv[0]*hh*1000;g.y+=g.fv[1]*hh*1000;g.fv[1]+=hh*1.5;if(!g.s.left||now>g.end){grab=null;if(!g.s.left){SND.fall();for(let i=0;i<N;i++){g.s.v[i*3]*=.5}}else if(g.s.left<=4)g.s.fail=now+60;continue}}g.z+=(g.zt-g.z)*Math.min(1,hh*14);const s=g.s;if(s.left){const T=pull(s,g),th=s.left===NX+1?15:s.left>NX-3?7:3.5;if(g.id!==-1&&T>th){g.t=now;snap(s,g.side);if(T>60&&s.left)snap(s,g.side);h.tick(5)}}if(!s.left){g.tx=g.x;g.ty=g.y;g.zt=70}}
