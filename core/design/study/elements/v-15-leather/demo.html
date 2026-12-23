@@ -5,7 +5,7 @@ body{font-family:Pretendard,sans-serif;color:#1b1d1c;background:#d5d8d6;user-sel
 #c{position:fixed;left:0;top:0;width:1366px;height:1024px;pointer-events:none}
 .w{position:absolute;left:0;top:0;width:1366px;height:1024px}
 .k{position:absolute;left:112px;width:584px;height:360px;border:0;border-radius:20px;text-align:left;font-family:inherit;padding:24px 30px;display:block;cursor:pointer;transition:transform .45s cubic-bezier(.2,.9,.25,1);box-shadow:0 -1px 0 #fff8 inset,0 3px 10px #0004;color:#fff}
-.k>div{position:absolute;left:30px;right:30px;top:24px}.k b{font-size:25px;font-weight:700;letter-spacing:-.02em}.k span{float:right;font-size:18px;font-weight:600;line-height:32px}.k p{font-size:62px;font-weight:300;letter-spacing:-.04em;margin-top:26px;line-height:1.1}.k:last-child p{margin-top:12px}.k p small{font-size:20px;letter-spacing:0;font-weight:500;margin-left:8px}
+.k>div{position:absolute;left:30px;right:30px;top:24px}.k b{font-size:25px;font-weight:700;letter-spacing:-.02em}.k span{float:right;font-size:18px;font-weight:600;line-height:32px}.k p{font-size:62px;font-weight:300;letter-spacing:-.04em;margin-top:12px;line-height:1.1;opacity:0;transition:opacity .3s}.k:last-child p,.k.o p{opacity:1}.k p small{font-size:20px;letter-spacing:0;font-weight:500;margin-left:8px}
 .k:focus-visible{outline:4px solid #1b1d1c;outline-offset:3px}
 h1{position:absolute;left:816px;top:92px;font-size:50px;font-weight:800;letter-spacing:-.04em;line-height:1.16}
 .p{position:absolute;left:816px;top:226px;width:440px;font-size:18px;line-height:1.6;font-weight:500}
@@ -81,7 +81,7 @@ void main(){vec2 p=gl_FragCoord.xy/R*vec2(1366,1024);p.y=1024.-p.y;vec3 c=vec3(0
  gl_FragColor=vec4(tone(c*1.05)*al,al);if(al<.004)gl_FragColor=vec4(0.);}`,{dpr:1.5,alpha:1});
 const T=document.createElement('canvas');T.width=1366;T.height=1024;const X=T.getContext('2d');const tx=()=>{X.fillStyle='#000';X.fillRect(0,0,1366,1024);X.filter='blur(1.1px)';X.fillStyle='#f00';X.font='800 40px Pretendard';X.textAlign='center';X.letterSpacing='6px';X.fillText('나루가방',404,846);X.filter='none';g.tex('T',T)};tx();document.fonts.load('800 40px Pretendard').then(tx);
 const D=[['교통 카드','월 정액','31,200','원 남음','#0f5b52'],['동네 책방','단골 도장','7','번 더 오면 한 권','#c9432b'],['시립 수영장','자유 이용','12월 31일','까지','#20478a']];let out=-1;
-D.forEach((d,i)=>{const b=document.createElement('button');b.className='k';b.style.background=d[4];b.style.top=[88,176,264][i]+'px';b.innerHTML=`<div><b>${d[0]}</b><span>${d[1]}</span><p>${d[2]}<small>${d[3]}</small></p></div>`;b.onclick=()=>{out=out==i?-1:i;[...$('ks').children].forEach((x,j)=>x.style.transform=out==j?`translateY(${j?-40-j*30:-24}px)`:'')};$('ks').append(b)});
+D.forEach((d,i)=>{const b=document.createElement('button');b.className='k';b.style.background=d[4];b.style.top=[88,176,264][i]+'px';b.innerHTML=`<div><b>${d[0]}</b><span>${d[1]}</span><p>${d[2]}<small>${d[3]}</small></p></div>`;b.onclick=()=>{out=out==i?-1:i;[...$('ks').children].forEach((x,j)=>{x.classList.toggle('o',out==j);x.style.transform=j<=out?'translateY(-54px)':''})};$('ks').append(b)});
 const age=()=>{const v=+$('a').value;$('o').textContent=v<1?'새 가죽':v<12?v+'달':(v/12|0)+'년'+(v%12?' '+v%12+'달':'');g.set('A',Math.pow(v/60,.7))};$('a').oninput=age;age();
 light(document.body,(x,y)=>{g.set('L',x,y);document.body.style.setProperty('--x',x);document.body.style.setProperty('--y',y)},-.6,.75);
 </script></html>
