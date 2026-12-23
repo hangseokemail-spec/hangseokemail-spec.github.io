@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>둘 위에 하나씩 얹은 천장</title>
+<style>
+*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#07222f;font-family:Pretendard,"Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none;position:relative}
+svg{position:absolute;left:0;top:0}.t{position:absolute;color:#f3ead2;white-space:nowrap}
+#h{left:48px;top:44px;font-size:76px;font-weight:800;letter-spacing:-.04em;line-height:1.06}
+#d{left:50px;bottom:84px;font-size:22px;font-weight:600;line-height:1.6;font-variant-numeric:tabular-nums}#d i{font-style:normal;font-weight:400;color:#a9c3c6;display:inline-block;width:86px}
+#s{left:50px;bottom:36px;font-size:15px;color:#9db7bb}
+.k{cursor:pointer}text{pointer-events:none;text-anchor:middle;font-family:Pretendard,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+</style>
+<svg id="v" width="1366" height="1024"><defs id="df"></defs><g id="g"></g><g id="tx"></g></svg>
+<div class="t" id="h"></div><div class="t" id="d"></div><div class="t" id="s">2026 월드컵 결선 32팀. 자료 위키백과, 승부차기는 괄호</div>
+<script>
+// 대진 차례 그대로 [팀, 점수]. 이웃한 둘이 위 단의 한 칸으로 모인다
+const R=[["독일1(3) 파라과이1(4) 프랑스3 스웨덴0 남아공0 캐나다1 네덜란드1(2) 모로코1(3) 포르투갈2 크로아티아1 스페인3 오스트리아0 미국2 보스니아0 벨기에3 세네갈2 브라질2 일본1 코트디부아르1 노르웨이2 멕시코2 에콰도르0 잉글랜드2 콩고1 아르헨티나3 카보베르데2 호주1(2) 이집트1(4) 스위스2 알제리0 콜롬비아1 가나0"],
+["파라과이0 프랑스1 캐나다0 모로코3 포르투갈0 스페인1 미국1 벨기에4 브라질1 노르웨이2 멕시코2 잉글랜드3 아르헨티나3 이집트2 스위스0(4) 콜롬비아0(3)"],
+["프랑스2 모로코0 스페인2 벨기에1 노르웨이1 잉글랜드2 아르헨티나3 스위스1"],["프랑스0 스페인2 잉글랜드1 아르헨티나2"],["스페인1 아르헨티나0"]].map(a=>a[0].split(' ').map(s=>{const m=s.match(/^(\D+)(\d.*)$/);return[m[1],m[2]]}));
+const RN=['32강','16강','8강','4강','결승'],CX=846,CY=512,rad=[508,386,292,204,128,64];
+const NS='http://www.w3.org/2000/svg',el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const P=(r,a)=>[CX+r*Math.sin(a),CY-r*Math.cos(a)],f=p=>p.map(v=>v.toFixed(1)).join(' ');
+const g=document.getElementById('g'),tx=document.getElementById('tx'),df=document.getElementById('df');let pick='스페인';
+const START=-Math.PI*.5; // 첫 칸이 왼쪽에서 시작
+// 벽감 하나: 바깥은 활꼴, 안쪽 끝은 위 단의 이음매를 가리키는 뾰족머리. 큰 칸은 작은 벽감 셋이나 다섯을 묶는다
+const SUB=[1,1,3,3,5];
+function cell(k,i,s){const m=SUB[k],n=(32>>k)*m,A=2*Math.PI/n,a0=START+(i*m+s)*A,a1=a0+A,am=(a0+a1)/2,ro=rad[k],ri=rad[k+1],T=ro-ri,sh=P(ri+T*.42,a1),sl=P(ri+T*.42,a0),tip=P(ri-T*.1,am);
+ const c1=P(ri+T*.12,a1-A*.06),c0=P(ri+T*.12,a0+A*.06);
+ return{d:`M${f(P(ro,a0))}A${ro} ${ro} 0 0 1 ${f(P(ro,a1))}L${f(sh)}Q${f(c1)} ${f(tip)}Q${f(c0)} ${f(sl)}Z`,half:`M${f(P(ro,am))}A${ro} ${ro} 0 0 0 ${f(P(ro,a0))}L${f(sl)}Q${f(c0)} ${f(tip)}Z`,
+  kite:[`M${f(sl)}Q${f(c0)} ${f(P(ri+T*.0,a0+A*.36))}L${f(P(ri-2,a0))}Z`,`M${f(sl)}Q${f(P(ri+T*.12,a0-A*.06))} ${f(P(ri,a0-A*.36))}L${f(P(ri-2,a0))}Z`],am,A,a0,a1,ro,ri}}
+const pal=[[.40,.085,232],[.47,.09,222],[.55,.095,210],[.63,.09,198],[.72,.08,190]];
+function gr(id,hi,lo){const e=el('radialGradient',{id,gradientUnits:'userSpaceOnUse',cx:CX,cy:CY,r:hi[1]},df);return e}
+function draw(){g.innerHTML='';tx.innerHTML='';df.innerHTML='';
+ el('circle',{cx:CX,cy:CY,r:512,fill:'#0b3140'},g);
+ const all=[];for(let k=0;k<5;k++){const n=32>>k;for(let i=0;i<n;i++)all.push([k,i])}
+ for(const[k,i]of all){const m=SUB[k],[nm,sc]=R[k][i],on=nm==pick,win=k==4?i==0:R[k+1].some(a=>a[0]==nm);
+  const [L,C,H]=pal[k],id=`q${k}_${i}`,ro=rad[k],ri=rad[k+1];const G=el('radialGradient',{id,gradientUnits:'userSpaceOnUse',cx:CX,cy:CY,r:ro},df);
+  const h=on?70:H,l=on?.66+k*.035:L+(win?0:-.12-.055*k),ch=on?.15:C*(win?1:.45),o0=ri/ro;
+  [[o0-.03,-.2],[o0+(1-o0)*.35,-.03],[o0+(1-o0)*.75,.03],[1,.1]].forEach(([o,dl])=>el('stop',{offset:o,'stop-color':`oklch(${l+dl} ${ch} ${h+(on?dl*60:0)})`},G));
+  const w=el('g',{class:'k'},g);w.onpointerdown=()=>{pick=nm;draw()};
+  for(let s=0;s<m;s++){const c=cell(k,i,s);c.kite.forEach((d,z)=>el('path',{d,fill:`oklch(${(k<4?pal[k+1][0]:.6)-(z?.2:.05)} .05 215)`},w));
+   el('path',{d:c.d,fill:`url(#${id})`,stroke:'#07222f','stroke-width':1.2},w);el('path',{d:c.half,fill:'#03141c',opacity:.17},w)}
+  const A=2*Math.PI/(32>>k),c={am:START+(i+.5)*A,ro,ri};[0,1].forEach(z=>{const a=START+(i+z)*A;el('path',{d:`M${f(P(ro,a))}L${f(P(ri+(ro-ri)*.42,a))}`,stroke:'#07222f','stroke-width':3.4},w)});
+  const fg=on?'#1c1204':(win?'#f8fdf8':'#dbe8e8');
+  let deg=c.am*180/Math.PI;
+  if(k==0){let r=deg-90,flip=0;const s=((deg%360)+360)%360;if(s>180){r+=180}const p=P((c.ro+c.ri)/2+16,c.am);const len=nm.length;
+   el('text',{x:0,y:0,transform:`translate(${f(p)}) rotate(${r.toFixed(2)})`,'font-size':(nm+sc).length>7?14:(nm+sc).length>5?15:17,'font-weight':on?800:600,fill:fg,dy:'.36em'},tx).textContent=nm+' '+sc}
+  else{const s=((deg%360)+360)%360,low=s>90&&s<270,r=low?deg+180:deg,p=P((c.ro*[0,.6,.58,.56,.56][k]+c.ri*[0,.4,.42,.44,.44][k]),c.am);const F=[0,17,20,22,20][k];
+   const t=el('g',{transform:`translate(${f(p)}) rotate(${r.toFixed(2)})`},tx);el('text',{y:-3,'font-size':F,'font-weight':on?800:600,fill:fg},t).textContent=nm;el('text',{y:F+1,'font-size':F-1,'font-weight':400,fill:fg},t).textContent=sc}}
+ el('circle',{cx:CX,cy:CY,r:66,fill:pick=='스페인'?'#fff3cf':'#dfe9e4'},g);el('text',{x:CX,y:CY+10,'font-size':28,'font-weight':800,fill:'#1c1204'},tx).textContent='스페인';
+ const row=[];let k=0,last='';for(;k<5;k++){const i=R[k].findIndex(a=>a[0]==pick);if(i<0)break;const o=R[k][i^1];row.push(`<i>${RN[k]}</i>${o[0]} ${R[k][i][1]} 대 ${o[1]}`)}
+ document.getElementById('h').innerHTML=pick+'<br>'+(pick=='스페인'?'우승':(RN[k-1]+(k==5?' 준우승'.slice(0,0)+'까지':'까지')));document.getElementById('d').innerHTML=row.join('<br>')}
+draw();
+</script></html>

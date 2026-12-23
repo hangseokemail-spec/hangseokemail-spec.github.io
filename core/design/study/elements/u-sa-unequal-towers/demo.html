@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>층 높이가 다른 두 탑과 다리</title>
+<style>
+*{margin:0}body{width:1366px;height:1024px;overflow:hidden;position:relative;background:#cfdde4;font-family:Pretendard,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+svg{position:absolute;inset:0}text{font-family:inherit}.h{cursor:pointer}.br,.wn,.tx{transition:fill .22s cubic-bezier(.22,1,.36,1),opacity .22s}
+</style>
+<svg id="s" width="1366" height="1024" viewBox="0 0 1366 1024"></svg>
+<script>
+// 왼쪽: 큰 일 넷(한 층 197px). 오른쪽: 열한 주(한 층 71.6px). 다리 아홉이 어느 주가 어느 일에 닿는지 잇는다
+const A=[{n:'공연',d:'11월 28일, 두 번'},{n:'연습',d:'끊지 않고 한 바퀴'},{n:'무대',d:'문 두 개와 계단'},{n:'대본',d:'50분으로 줄이기'}];
+const B=[['9월 2주','희곡 고르기',2,2],['9월 3주','줄이고 고치기',3,3],['9월 4주','배역 정하기',2,2],['10월 1주','대본 읽기',2,2],['10월 2주','무대 그림',2,2],['10월 3주','문틀 짜기',3,1],['10월 4주','움직임 맞추기',3,0],['11월 1주','계단 칠하기',2,0],['11월 2주','조명 걸기',2,0],['11월 3주','통째로 연습',3,0],['11월 4주','공연',2,0]];
+// [왼쪽 층(위에서), 왼쪽 안 높이 0~1, 오른쪽 주(아래에서)]
+const K=[[3,.62,0],[3,.3,1],[1,.8,3],[2,.72,4],[2,.42,5],[1,.45,6],[2,.16,7],[1,.2,9],[0,.45,10]];
+const X1=64,X2=520,X3=826,X4=1302,Y0=112,Y1=900,HA=(Y1-Y0)/4,HB=(Y1-Y0)/11,NOW=5;let sel=2;
+const by=j=>Y1-(j+1)*HB,blob=[[-1,-.55,-.35,-1.05,.35,-.8],[1.05,-.75,1,.1,.7,.45],[1.05,1,.2,.75,-.1,.85],[-.55,1.1,-1.15,.75,-.85,.2]];
+const hole=(x,y,r,k)=>{const f=p=>p.map((v,i)=>((i%2?y:x)+v*r*(k%2&&!(i%2)?-1:1)).toFixed(1)).join(' ');return `M${f([-.85,.2])}`+`C${f([-1.2,-.2,-.9,-.9,-.4,-.72])}C${f([0,-.55,.2,-1.15,.75,-.8])}C${f([1.25,-.4,.75,0,1.02,.4])}C${f([1.15,1.05,.4,.75,.1,.72])}C${f([-.3,.7,-.6,1.15,-.9,.75])}C${f([-1.05,.5,-.75,.4,-.85,.2])}Z`};
+function draw(){let q=`<defs><pattern id="b" width="900" height="17.9" patternUnits="userSpaceOnUse" y="${Y0}"><path d="M0 .5H900" stroke="#2a2a26" opacity=".10"/></pattern><pattern id="lt" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H9M0 0V9" stroke="#6d0f0a" stroke-width="3"/></pattern></defs>`;
+ q+=`<text x="64" y="70" font-size="34" font-weight="800" letter-spacing="-1.2" fill="#14171a">가을 연극 올리기</text><text x="1302" y="70" text-anchor="end" font-size="22" font-weight="600" fill="#14171a">이번 주는 문틀 짜기, 공연까지 5주</text>`;
+ // 다리
+ const wk=new Set(K.filter(k=>k[0]==sel).map(k=>k[2]));
+ K.map((k,i)=>({k,i,on:k[0]==sel})).sort((a,b)=>a.on-b.on).forEach(({k,on})=>{const y1=Y0+(k[0]+k[1])*HA,y2=by(k[2])+HB*.5,t=13;
+  q+=`<g class="br"><path d="M${X2-8} ${y1-t}L${X3+8} ${y2-t}V${y2+t}L${X2-8} ${y1+t}Z" fill="${on?'#c7281c':'#8f938f'}"/><path d="M${X2-8} ${y1-t}L${X3+8} ${y2-t}V${y2-t+5}L${X2-8} ${y1-t+5}Z" fill="${on?'#e8574a':'#a9ada8'}"/></g>`});
+ // 왼쪽 탑
+ q+=`<rect x="${X1}" y="${Y0}" width="${X2-X1}" height="${Y1-Y0}" fill="#b4b5ae"/><rect x="${X1}" y="${Y0}" width="${X2-X1}" height="${Y1-Y0}" fill="url(#b)"/>`;
+ A.forEach((a,i)=>{const y=Y0+i*HA,on=i==sel;q+=`<g class="h" data-a="${i}"><rect x="${X1}" y="${y}" width="${X2-X1}" height="${HA}" fill="${on?'#f4f3ec':'#fff'}" opacity="${on?1:0}"/>`;
+  q+=`<text x="${X1+30}" y="${y+92}" font-size="66" font-weight="800" letter-spacing="-3" fill="#14171a">${a.n}</text><text x="${X1+32}" y="${y+130}" font-size="20" font-weight="500" fill="#14171a">${a.d}</text>`;
+  // 구멍 창: 그 일에 닿는 다리 하나에 창 하나. 끝난 주는 붉은 살창이 열린다
+  K.filter(k=>k[0]==i).forEach((k,j)=>{const x=X2-150+(j%2)*78,yy=y+56+Math.floor(j/2)*82+(j%2)*12,dn=k[2]<NOW;const d=hole(x,yy,25,i+j);q+=`<path d="${d}" fill="${dn?'#c7281c':'#3b3f3d'}"/>${dn?`<path d="${d}" fill="url(#lt)" opacity=".55"/>`:''}`});q+='</g>'});
+ // 오른쪽 탑
+ q+=`<rect x="${X3}" y="${Y0}" width="${X4-X3}" height="${Y1-Y0}" fill="#a5a7a1"/><rect x="${X3}" y="${Y0}" width="${X4-X3}" height="${Y1-Y0}" fill="url(#b)"/>`;
+ B.forEach((b,j)=>{const y=by(j),on=wk.has(j),now=j==NOW;q+=`<g class="h" data-b="${j}"><rect x="${X3}" y="${y}" width="${X4-X3}" height="${HB}" fill="${on?'#f4f3ec':'#fff'}" opacity="${on?1:0}"/>`;
+  q+=`<text x="${X3+26}" y="${y+HB/2+7}" font-size="19" font-weight="${now?800:500}" fill="#14171a">${b[0]}</text><text x="${X3+124}" y="${y+HB/2+9}" font-size="${now?28:24}" font-weight="${now?800:600}" letter-spacing="-.6" fill="#14171a">${b[1]}</text>`;
+  for(let w=0;w<b[2];w++)q+=`<rect x="${X4-34-(b[2]-w)*32+10}" y="${y+HB/2-11}" width="22" height="22" fill="${w<b[3]?'#c7281c':'#3b3f3d'}"/>`;q+='</g>'});
+ // 이번 주
+ q+=`<rect x="${X4}" y="${by(NOW)}" width="${1366-X4}" height="${HB}" fill="#c7281c"/><text x="${X4+32}" y="${by(NOW)+HB/2+7}" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">지금</text>`;
+ q+=`<rect y="${Y1}" width="1366" height="${1024-Y1}" fill="#6e4a3b"/><text x="64" y="${Y1+52}" font-size="19" font-weight="500" fill="#fff">큰 일을 누르면 거기 닿는 주가 밝아진다. 붉은 창은 끝낸 일</text><text x="1302" y="${Y1+52}" text-anchor="end" font-size="16" fill="#fff">지어낸 예</text>`;
+ document.getElementById('s').innerHTML=q}
+document.getElementById('s').onclick=e=>{const g=e.target.closest('.h');if(!g)return;if(g.dataset.a!=null)sel=+g.dataset.a;else{const k=K.find(k=>k[2]==g.dataset.b);if(k)sel=k[0]}draw()};draw();
+</script></html>

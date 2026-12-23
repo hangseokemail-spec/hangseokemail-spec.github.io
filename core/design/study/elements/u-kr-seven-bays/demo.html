@@ -1,0 +1,42 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>이번 주 날씨</title>
+<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#141d1f;font-family:Pretendard,"Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none}svg{display:block;cursor:pointer}text{font-variant-numeric:tabular-nums}</style>
+<svg id="s" width="1366" height="1024" viewBox="0 0 1366 1024"></svg>
+<script>
+// 일곱 칸 = 이레. 산줄기는 시간마다 잰 기온 하나로 이어지고 기둥은 하루마다 선다
+const D=[['월',5,-3],['화',3,-4],['수',-4,-11],['목',-1,-9],['금',2,-5],['토',4,-1],['일',7,0]];
+const X=i=>29+i*187,PW=15,S=document.getElementById('s'),Y=t=>478-(t+0)*17.5;
+let sel=2;
+const pts=[];for(let h=0;h<=168;h+=1){const d=Math.min(6,h/24|0),f=(h%24)/24;const hi=D[d][1],lo=D[d][2],nx=D[Math.min(6,d+1)][2],pv=d?D[d-1][1]:4;
+ let t; if(f<.27){const k=(1-Math.cos(Math.PI*(f/.27+1)))/2; const mid=(pv+lo)/2; t=lo+(mid-lo)*(1-Math.sin(f/.27*Math.PI/2))}else if(f<.62){t=lo+(hi-lo)*(1-Math.cos(Math.PI*(f-.27)/.35))/2}else{const e=(hi+nx)/2;t=hi+(e-hi)*(1-Math.cos(Math.PI*(f-.62)/.38*.5))}
+ if(h==168)t=3.5; pts.push([X(0)+PW/2+h/24*187,Y(t+Math.sin(h*2.1)*.28)])}
+const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),area=line+`L1366 ${pts[168][1]}V700H0V${pts[0][1]}Z`;
+const mid=line.replace(/([ML])([\d.]+) ([\d.]+)/g,(m,a,x,y)=>a+x+' '+(+y*.62+232+Math.sin(x/61)*16).toFixed(1))+'V700H0Z';
+let snow='';let r=7;const R=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<150;i++){const x=X(4)+100+R()*250,y=185+R()*420;snow+=`<circle cx="${x}" cy="${y}" r="${2+R()*3.4}"/>`}
+function draw(){let o=`<defs><clipPath id="m"><path d="${area}"/></clipPath><clipPath id="z"><rect y="${Y(0)}" width="1366" height="300"/></clipPath></defs>
+<rect width="1366" height="1024" fill="#141d1f"/><rect y="120" width="1366" height="620" fill="#a9d3e2"/>
+<path d="${area}" fill="#2f7b62"/><g clip-path="url(#m)">`;
+ // 하루 최고가 영하인 날의 산은 희다
+ o+=pts.slice(0,168).map((p,i)=>p[1]>Y(0)?`<rect x="${p[0]-.5}" y="150" width="9" height="560" fill="#f4f8f8"/>`:'').join('')+`</g>
+<path d="${mid}" fill="#1f5a4b"/>
+<rect y="612" width="1366" height="140" fill="#3f8fae"/><path d="M0 640H420M560 640H1366M180 668H900M1010 668H1366" stroke="#8cc4d8" stroke-width="2.5"/>
+<path d="M0 ${Y(0)}H1366" stroke="#141d1f" stroke-width="1.5" stroke-dasharray="2 7"/>
+<g fill="#fff">${snow}</g>`;
+ // 고르지 않은 칸은 그늘
+ for(let i=0;i<7;i++)if(i!=sel)o+=`<rect x="${X(i)}" y="120" width="187" height="640" fill="#0f2229" opacity=".36"/>`;
+ const x0=X(sel)+PW/2,hi=D[sel][1],lo=D[sel][2],ph=pts[sel*24+15],pl=pts[sel*24+6];
+ const t=n=>(n<0?'영하 '+-n:n)+'도';
+ o+=`<circle cx="${ph[0]}" cy="${ph[1]}" r="8" fill="#e0301e" stroke="#fff" stroke-width="3"/><circle cx="${pl[0]}" cy="${pl[1]}" r="8" fill="#141d1f" stroke="#fff" stroke-width="3"/>
+<text x="${ph[0]}" y="${ph[1]-22}" text-anchor="middle" font-size="24" font-weight="800" fill="#141d1f">낮 3시</text><text x="${pl[0]+4}" y="${pl[1]+40}" text-anchor="middle" font-size="22" font-weight="700" fill="#141d1f" ${lo>0?'':''}>아침 6시</text>`;
+ // 난간과 마루
+ o+=`<rect y="700" width="1366" height="12" fill="#141d1f"/><rect y="752" width="1366" height="272" fill="#141d1f"/>`;
+ for(let i=0;i<49;i++)o+=`<path d="M${X(0)+PW/2+i*26.71} 706v50" stroke="#141d1f" stroke-width="5"/>`;
+ // 기둥: 고른 칸 양쪽만 굵다
+ for(let i=0;i<8;i++){const w=(i==sel||i==sel+1)?30:PW,cx=X(i)+PW/2;o+=`<rect x="${cx-w/2}" y="110" width="${w}" height="660" fill="#141d1f"/>`}
+ // 처마
+ o+=`<path d="M0 0H1366V150Q683 186 0 150Z" fill="#141d1f"/>`;for(let i=0;i<52;i++){const x=i*27-4,y=150+34*(1-Math.pow((x-683)/683,2))/2;o+=`<circle cx="${x+10}" cy="${y+4}" r="9" fill="#141d1f"/>`}
+ const nm=['월','화','수','목','금','토','일'][sel]+'요일',cold=hi<0;
+ o+=`<text x="44" y="98" font-size="62" font-weight="800" letter-spacing="-2.2" fill="#fff">${nm}, ${cold?`낮에도 ${t(hi)}`:`낮에 ${t(hi)}`}</text><text x="1322" y="70" text-anchor="end" font-size="20" fill="#c6d6d8">흰 산은 영하, 점선은 0도</text><text x="1322" y="100" text-anchor="end" font-size="20" fill="#c6d6d8">금요일 낮부터 토요일 아침까지 눈</text>`;
+ D.forEach((d,i)=>{const c=X(i)+PW/2+93.5,on=i==sel;o+=`<text x="${c}" y="826" text-anchor="middle" font-size="28" font-weight="${on?800:500}" fill="${on?'#fff':'#a9bbbd'}">${d[0]}</text><text x="${c}" y="${on?912:896}" text-anchor="middle" font-size="${on?82:50}" font-weight="${on?800:500}" letter-spacing="-2" fill="${on?'#fff':'#c6d6d8'}">${String(d[1]).replace('-','−')}</text><text x="${c}" y="${on?958:940}" text-anchor="middle" font-size="${on?28:24}" fill="${on?'#fff':'#a9bbbd'}">${String(d[2]).replace('-','−')}</text>`});
+ o+=`<text x="1322" y="1004" text-anchor="end" font-size="16" fill="#92a6a9">지어낸 예</text><text x="44" y="1004" font-size="16" fill="#92a6a9">칸을 누르면 그날을 본다</text>`;S.innerHTML=o}
+S.onpointerdown=S.onpointermove=e=>{if(e.type=='pointermove'&&!e.buttons)return;const i=Math.max(0,Math.min(6,Math.floor((e.offsetX-36)/187)));if(i!=sel){sel=i;draw()}};draw();
+</script></html>

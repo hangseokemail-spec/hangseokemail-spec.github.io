@@ -1,0 +1,39 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>아래는 촘촘, 위는 성글게</title>
+<style>
+*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#120b08;font-family:Pretendard,"Noto Sans KR",sans-serif;color:#fff6e6;position:relative;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;left:0;top:0;touch-action:none;cursor:ns-resize}
+.t{position:absolute;pointer-events:none}
+h1{position:absolute;pointer-events:none;left:62px;font-size:96px;font-weight:800;letter-spacing:-.045em;line-height:1.06;white-space:nowrap}
+#p{left:66px;width:1234px;columns:3;column-gap:44px;font-size:20px;line-height:1.64;word-break:keep-all;text-align:justify}
+#q{right:66px;bottom:22px;font-size:14px;color:#b99d84}
+</style>
+<canvas id="c" width="1366" height="1024"></canvas><h1 id="h">바람은 남으로<br>물은 북으로</h1>
+<div class="t" id="p">나일강은 남쪽 산에서 북쪽 바다로 흐른다. 바람은 거꾸로 북쪽에서 자주 분다. 그래서 돛을 접으면 강이 배를 북으로 데려가고, 돛을 펴면 바람이 배를 남으로 밀어 올린다. 증기선이 오기 전부터 사람과 짐은 이 두 힘으로 오르내렸다. 세모난 돛을 단 펠루카는 지금도 아스완과 룩소르에서 강을 건넌다.</div><div class="t" id="q">자료 위키백과 Nile, Felucca</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1366,H=1024,rnd=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};let T1=352;
+// 창밖: 강과 배
+const o=document.createElement('canvas');o.width=W;o.height=H;(()=>{const q=o.getContext('2d');let g=q.createLinearGradient(0,0,0,360);g.addColorStop(0,'#2f9fc4');g.addColorStop(.7,'#a9dcd9');g.addColorStop(1,'#ffe9b8');q.fillStyle=g;q.fillRect(0,0,W,360);
+ q.fillStyle='#e0a45e';q.beginPath();q.moveTo(0,352);for(let i=0;i<=W+8;i+=8)q.lineTo(i,300-34*Math.sin(i/210+.6)-18*Math.sin(i/83)-9*Math.sin(i/31));q.lineTo(W,360);q.lineTo(0,360);q.fill();
+ q.fillStyle='#c47f3d';q.beginPath();q.moveTo(0,360);for(let i=0;i<=W+8;i+=8)q.lineTo(i,326-14*Math.sin(i/140+2)-9*Math.sin(i/52));q.lineTo(W,360);q.fill();
+ q.fillStyle='#1f6a3f';for(let i=0;i<W;i+=3){const h=8+18*rnd(i)*Math.abs(Math.sin(i/97+1));q.fillRect(i,360-h,4,h)}
+ for(let i=0;i<16;i++){const X=rnd(i,2)*W,h=34+rnd(i,3)*44;q.strokeStyle='#22452c';q.lineWidth=3;q.beginPath();q.moveTo(X,360);q.quadraticCurveTo(X+4,350-h*.5,X+7,356-h);q.stroke();for(let k=0;k<9;k++){const a=Math.PI*(1.02+k/8*.96);q.lineWidth=2.6;q.beginPath();q.moveTo(X+7,356-h);q.quadraticCurveTo(X+7+Math.cos(a)*14,350-h+Math.sin(a)*13,X+7+Math.cos(a)*22,362-h+Math.sin(a)*9);q.stroke()}}
+ g=q.createLinearGradient(0,360,0,H);g.addColorStop(0,'#8fd3cf');g.addColorStop(.25,'#2f9fae');g.addColorStop(1,'#0f5d78');q.fillStyle=g;q.fillRect(0,360,W,H-360);
+ for(let i=0;i<900;i++){const y=362+Math.pow(rnd(i),1.6)*660,k=(y-360)/660;q.fillStyle=`rgba(${rnd(i,4)>.45?'235,255,250':'6,60,84'},${.10+.22*rnd(i,5)})`;q.fillRect(rnd(i,6)*W,y,20+k*130*rnd(i,7),1+k*5)}
+ const boat=(X,Y,s,f)=>{q.save();q.translate(X,Y);q.scale(f*s,s);q.fillStyle='rgba(255,250,235,.45)';q.beginPath();q.moveTo(-50,8);q.lineTo(60,8);q.lineTo(14,120);q.fill();
+  q.fillStyle='#fffaf0';q.beginPath();q.moveTo(-64,-22);q.quadraticCurveTo(10,-150,62,-262);q.quadraticCurveTo(86,-120,58,-20);q.quadraticCurveTo(0,-6,-64,-22);q.fill();q.fillStyle='rgba(214,150,80,.38)';q.beginPath();q.moveTo(20,-150);q.quadraticCurveTo(48,-210,62,-262);q.quadraticCurveTo(86,-120,58,-20);q.quadraticCurveTo(46,-90,20,-150);q.fill();
+  q.strokeStyle='#5a2f17';q.lineWidth=5;q.beginPath();q.moveTo(-72,-14);q.quadraticCurveTo(6,-142,66,-276);q.stroke();q.lineWidth=6;q.beginPath();q.moveTo(2,4);q.lineTo(2,-128);q.stroke();
+  q.fillStyle='#f4f1e6';q.beginPath();q.moveTo(-96,-16);q.quadraticCurveTo(0,12,104,-20);q.quadraticCurveTo(84,20,40,22);q.lineTo(-52,22);q.quadraticCurveTo(-86,14,-96,-16);q.fill();q.fillStyle='#b8321f';q.beginPath();q.moveTo(-92,-6);q.quadraticCurveTo(0,20,98,-9);q.lineTo(94,-1);q.quadraticCurveTo(0,28,-88,3);q.fill();q.restore()};
+ boat(250,374,.36,-1);boat(520,392,.56,1);boat(1000,470,1.5,1)})();
+// 살창 하나: 칸 크기는 그대로 두고 구슬과 살만 아래로 갈수록 굵어진다
+const PX=25.2,PY=25.2,N=53,OF=(W-N*PX)/2;
+const kk=y=>{let k=(y-T1)/(SOL-T1);k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};let SOL=800;
+function draw(){SOL=T1+470;x.drawImage(o,0,0);
+ let g=x.createLinearGradient(0,T1,0,SOL);g.addColorStop(0,'rgba(22,11,6,0)');g.addColorStop(.6,'rgba(22,11,6,.42)');g.addColorStop(1,'rgba(22,11,6,.7)');x.fillStyle=g;x.fillRect(0,T1,W,H);
+ const J0=Math.ceil((T1+10)/PY),J1=Math.floor(SOL/PY);
+ for(let j=J0;j<=J1;j++){const y=j*PY,k=kk(y),r=2.2+k*11.6,s=1.2+k*7.5;
+  x.fillStyle='#1c0f09';x.fillRect(0,y-s/2,W,s);for(let i=0;i<=N;i++){const X=OF+i*PX,k2=kk(y+PY);x.beginPath();x.moveTo(X-s/2,y);x.lineTo(X+s/2,y);const s2=1.2+k2*7.5;x.lineTo(X+s2/2,y+PY+.5);x.lineTo(X-s2/2,y+PY+.5);x.fill();if(j==J0)x.fillRect(X-.6,y-PY*.5,1.2,PY*.5)}
+  for(let i=0;i<=N;i++){const X=OF+i*PX;x.fillStyle='#1c0f09';x.beginPath();x.arc(X,y,r,0,7);x.fill();x.fillStyle=`rgba(150,86,48,${.62-.30*k})`;x.beginPath();x.arc(X-r*.28,y-r*.32,r*.38,0,7);x.fill()}}
+ const yb=(J1+.5)*PY;x.fillStyle='#1c0f09';x.fillRect(0,yb,W,H-yb);x.fillStyle='#5e3821';x.fillRect(0,yb+1,W,1.6);
+ document.getElementById('h').style.top=(yb-232)+'px';document.getElementById('p').style.top=(yb+34)+'px'}
+let dn=0,rq=0;c.onpointerdown=e=>{dn=e.offsetY-T1;c.setPointerCapture(e.pointerId);c.onpointermove=v=>{T1=Math.max(150,Math.min(372,v.offsetY-dn));if(!rq)rq=requestAnimationFrame(()=>{rq=0;draw()})}};c.onpointerup=()=>c.onpointermove=null;draw();
+</script></html>

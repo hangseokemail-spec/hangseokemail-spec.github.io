@@ -1,0 +1,35 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>민물은 2.5%</title>
+<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#04141d;font-family:Pretendard,sans-serif;position:relative}
+canvas{position:absolute;left:0;top:0;width:1366px;height:1024px}p{position:absolute;white-space:nowrap;letter-spacing:-.02em}
+#t{left:56px;top:44px;font-size:54px;font-weight:800;line-height:1.16;color:#fff;letter-spacing:-.04em;text-shadow:0 0 26px #04141d,0 0 12px #04141d}
+#n{left:683px;top:512px;transform:translate(-50%,-50%);font-size:66px;font-weight:800;color:#07303f;letter-spacing:-.05em}
+.l{font-size:21px;font-weight:600;color:#fff;line-height:1.42;text-shadow:0 0 14px #04141d,0 0 6px #04141d}#s{left:56px;top:968px;font-size:15px;color:#b9d3da;text-shadow:0 0 8px #04141d,0 0 4px #04141d}</style>
+<canvas id="c" width="2732" height="2048"></canvas>
+<p id="t">지구의 물에서<br>민물은 이만큼이다</p><p id="n">2.5%</p>
+<p class="l" style="left:606px;top:676px;background:#04141d;padding:9px 14px 10px">호수와 강은 그 안의 점 하나</p>
+<p id="s">화면 전체가 지구의 물 100%. 네모는 넓이로 맞췄다. 자료 미국지질조사국</p>
+<script>
+const x=document.getElementById('c').getContext('2d');x.scale(2,2);const W=1366,H=1024,CX=683,CY=512,S=Math.sqrt(W*H*.025)/2; // 빛 네모의 반 변 93.5
+const Z=790/S; // 바깥 반 변 790에서 안쪽 93.5까지
+const N=58,R=9;const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));const rgb=(c,a=1)=>`rgba(${c},${a})`;
+const D=[6,32,45],M=[22,98,119],L=[214,243,240];const hue=v=>{const t=Math.pow(Math.max(0,v),.62);return t<.55?mix(D,M,t/.55):mix(M,L,Math.pow((t-.55)/.45,1.5))};
+const half=t=>790/(1+t*(Z-1));
+function quad(f,a,b,inset=0){ // f 0위 1오른 2아래 3왼
+ const P=[[-1,-1],[1,-1],[1,1],[-1,1]],p=P[f],q=P[(f+1)%4];return[[CX+p[0]*a,CY+p[1]*a],[CX+q[0]*a,CY+q[1]*a],[CX+q[0]*b,CY+q[1]*b],[CX+p[0]*b,CY+p[1]*b]]}
+function poly(p,c){x.fillStyle=c;x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.fill()}
+const F=[.62,.86,1.12,.78];
+function draw(k=1){x.fillStyle='#04141d';x.fillRect(0,0,W,H);
+ for(let f=0;f<4;f++){for(let i=0;i<N;i++){const a=half(i/N),b=half((i+.56)/N),c=half((i+1)/N),t=i/N*k,g=hue(Math.min(1,t)).map(v=>Math.min(255,v*F[f]));
+   poly(quad(f,a,c),rgb(g.map(v=>v*.34)));poly(quad(f,a,b),rgb(g));}
+  for(let r=0;r<=R;r++){const u=r/R*2-1,w=.012;const e=(h,d)=>{const v=(u+d)*h;return f==0?[CX+v,CY-h]:f==1?[CX+h,CY+v]:f==2?[CX+v,CY+h]:[CX-h,CY+v]};
+   const G=f%2?x.createLinearGradient(CX+(f==1?790:-790),0,CX+(f==1?S:-S),0):x.createLinearGradient(0,CY+(f==2?790:-790),0,CY+(f==2?S:-S));
+   for(let s=0;s<=10;s++){const h=790+(S-790)*s/10,t=(790/h-1)/(Z-1);G.addColorStop(s/10,rgb(mix(hue(Math.min(1,t*k+.16)),L,.12).map(v=>Math.min(255,v*F[f]))))}
+   poly([e(790,-w),e(790,w),e(S,w),e(S,-w)],G)}}
+ const g=x.createRadialGradient(CX,CY,S*.9,CX,CY,S*3.3);g.addColorStop(0,'rgba(226,250,246,.5)');g.addColorStop(1,'rgba(226,250,246,0)');x.globalCompositeOperation='screen';x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';
+ x.fillStyle='#effcf8';x.fillRect(CX-S,CY-S,2*S,2*S);
+ const m=2*S*Math.sqrt(.00266);x.fillStyle='#e2521b';x.fillRect(CX-S+12,CY+S-12-m,m,m);
+ x.fillStyle='#fff';x.fillRect(CX-S+12+m/2-1,CY+S,2,76);x.fillStyle='#e2521b';x.fillRect(CX-S+12+m/2-1,CY+S-12,2,12);
+ for(const[a,b,r,q]of[[230,96,430,190],[260,985,430,90]]){x.save();x.translate(a,b);x.scale(1,q/r);const d=x.createRadialGradient(0,0,0,0,0,r);d.addColorStop(0,'rgba(4,20,29,.93)');d.addColorStop(.6,'rgba(4,20,29,.82)');d.addColorStop(1,'rgba(4,20,29,0)');x.fillStyle=d;x.fillRect(-r,-r,2*r,2*r);x.restore()}}
+draw(1);
+let q=0;addEventListener('pointerdown',()=>{cancelAnimationFrame(q);const t0=performance.now();(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/1400)),e=1-Math.pow(1-p,3);draw(.15+.85*e);if(p<1)q=requestAnimationFrame(f)})(t0)});
+</script></html>

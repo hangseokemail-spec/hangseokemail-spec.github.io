@@ -1,0 +1,56 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>등 돌린 마을</title>
+<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#0f2a26;font-family:Pretendard,"Noto Sans KR",sans-serif;color:#f1ead6;user-select:none}canvas{display:block;touch-action:none;cursor:pointer}
+#a{position:absolute;left:56px;top:44px;font-size:62px;font-weight:800;letter-spacing:-.045em;line-height:1.12}#b{position:absolute;left:58px;bottom:48px;font-size:21px;font-weight:500;color:#c9d4c3}
+#c{position:absolute;right:56px;bottom:48px;font-size:21px;font-weight:500;color:#c9d4c3}</style>
+<canvas id="c0" width="1366" height="1024"></canvas><div id="a"></div><div id="b"></div><div id="c">넷째 언덕</div>
+<script>
+const cv=document.getElementById('c0'),g=cv.getContext('2d'),R=Math.PI/180,TAU=Math.PI*2;
+// 열세 변 평면: 같은 조각을 다섯 번 쓴다 (거리, 각도)
+const P=[[96,8],[104,42],[70,58],[100,84],[92,116],[66,128],[98,150],[100,186],[68,202],[102,232],[96,264],[64,282],[100,322]].map(([r,a])=>[r*Math.cos(a*R),r*Math.sin(a*R)]);
+const WIN=[0,3,6,9,11]; // 창이 난 변 (변 번호)
+const H=[{x:352,y:408,f:0},{x:646,y:268,f:1},{x:704,y:580,f:0},{x:1010,y:400,f:1},{x:1058,y:744,f:0}];
+const C=['#a4523c','#7c4437','#b96a48','#8d4d3d','#9b5b45'];
+const S=15,LEN=430,HALF=9;
+const pts=(h,a)=>P.map(([x,y])=>{if(h.f)x=-x;const c=Math.cos(a*R),s=Math.sin(a*R);return[h.x+x*c-y*s,h.y+x*s+y*c]});
+const wins=(h,a)=>{const p=pts(h,a);return WIN.map(i=>{const A=p[i],B=p[(i+1)%13],m=[(A[0]+B[0])/2,(A[1]+B[1])/2];let n=[B[1]-A[1],A[0]-B[0]];if((m[0]-h.x)*n[0]+(m[1]-h.y)*n[1]<0)n=[-n[0],-n[1]];return{m,A,B,t:Math.atan2(n[1],n[0])}})};
+function hit(m,t,p){let best=1e9;const d=[Math.cos(t),Math.sin(t)];for(let i=0;i<13;i++){const A=p[i],B=p[(i+1)%13],e=[B[0]-A[0],B[1]-A[1]],k=d[0]*e[1]-d[1]*e[0];if(Math.abs(k)<1e-6)continue;const q=[A[0]-m[0],A[1]-m[1]],u=(q[0]*e[1]-q[1]*e[0])/k,v=(q[0]*d[1]-q[1]*d[0])/k;if(u>1&&v>=0&&v<=1&&u<best)best=u}return best}
+const near=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return Math.abs(d)};
+function clash(rot){const w=H.map((h,i)=>wins(h,rot[i])),p=H.map((h,i)=>pts(h,rot[i])),out=[];
+ for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)w[i].forEach((a,ai)=>w[j].forEach((b,bj)=>{const dx=b.m[0]-a.m[0],dy=b.m[1]-a.m[1],L=Math.hypot(dx,dy),t=Math.atan2(dy,dx);
+  if(L>LEN||near(a.t,t)>20*R||near(b.t,t+Math.PI)>20*R)return;
+  for(let k=0;k<5;k++)if(k!=i&&k!=j&&hit(a.m,t,p[k])<L)return;out.push([i,ai,j,bj])}));return out}
+// 답이 있는지 미리 센다: 답 하나에서 한 집만 돌려 놓은 판
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+let sol,rot,tries=0;for(;;){sol=H.map(()=>Math.floor(rnd()*24)*S);tries++;if(!clash(sol).length)break}
+for(;;){rot=[...sol];rot[2]=Math.floor(rnd()*24)*S;const c=clash(rot);if(c.length==1&&rot[2]!=sol[2])break}
+window.TEST={tries,sol,rot,left:clash(rot).length};
+let show=[...rot],bg;
+function ground(){bg=document.createElement('canvas');bg.width=1366;bg.height=1024;const c=bg.getContext('2d');
+ const z=(x,y)=>x*.00045+y*-.00062+.16*Math.sin(x*.0043+y*.0021)+.10*Math.sin(y*.0072-x*.0026)+.05*Math.sin(x*.011+y*.006);
+ const im=c.createImageData(1366,1024);for(let y=0;y<1024;y++)for(let x=0;x<1366;x++){const v=z(x,y)*11+20,q=Math.floor(v),f=v-q,i=(y*1366+x)*4,b=q*3.4-44,e=f<.045?15:f>.86?-(f-.86)*75:0;im.data[i]=12+b*.35+e;im.data[i+1]=41+b*.9+e;im.data[i+2]=38+b*.55+e;im.data[i+3]=255}c.putImageData(im,0,0);
+ seed=19;for(let i=0;i<250;i++){const x=rnd()*1366,y=rnd()*1024,r=7+rnd()*13;if(H.some(h=>Math.hypot(h.x-x,h.y-y)<150)||(x<700&&y<200)||y>940)continue;
+  c.fillStyle='rgba(4,16,15,.5)';c.beginPath();c.ellipse(x+r*.7,y+r*.8,r*1.1,r*.9,.7,0,TAU);c.fill();
+  c.fillStyle=['#1d4a3c','#235545','#184034'][i%3];c.beginPath();for(let k=0;k<9;k++){const a=k/9*TAU,q=r*(.85+.25*rnd());c.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}c.fill()}}
+function draw(){g.drawImage(bg,0,0);const p=H.map((h,i)=>pts(h,show[i])),w=H.map((h,i)=>wins(h,show[i])),bad=clash(show);
+ const isBad=(i,k)=>bad.some(b=>(b[0]==i&&b[1]==k)||(b[2]==i&&b[3]==k));
+ g.globalCompositeOperation='lighter';
+ w.forEach((ws,i)=>ws.forEach((q,k)=>{const hot=isBad(i,k),N=26,poly=[];
+  for(let n=0;n<=N;n++){const u=n/N,m=[q.A[0]+(q.B[0]-q.A[0])*(.12+.76*u),q.A[1]+(q.B[1]-q.A[1])*(.12+.76*u)];
+   const dir=((q.B[0]-q.A[0])*-Math.sin(q.t)+(q.B[1]-q.A[1])*Math.cos(q.t))>0?1:-1,t=q.t+(u-.5)*2*HALF*R*dir;let L=LEN;p.forEach((pp,j)=>{if(j!=i)L=Math.min(L,hit(m,t,pp))});poly.push([m,[m[0]+Math.cos(t)*L,m[1]+Math.sin(t)*L]])}
+  const gr=g.createRadialGradient(q.m[0],q.m[1],4,q.m[0],q.m[1],LEN),c=hot?'255,112,40':'238,214,140';
+  gr.addColorStop(0,`rgba(${c},${hot?.95:.62})`);gr.addColorStop(hot?.7:.35,`rgba(${c},${hot?.6:.22})`);gr.addColorStop(1,`rgba(${c},0)`);
+  g.globalCompositeOperation=hot?'source-over':'lighter';g.fillStyle=gr;g.beginPath();poly.forEach((z,n)=>n?g.lineTo(...z[0]):g.moveTo(...z[0]));poly.reverse().forEach(z=>g.lineTo(...z[1]));g.fill()}));
+ g.globalCompositeOperation='source-over';const sh=g.createRadialGradient(120,90,40,120,90,520);sh.addColorStop(0,'rgba(9,32,29,.82)');sh.addColorStop(.55,'rgba(9,32,29,.5)');sh.addColorStop(1,'rgba(9,32,29,0)');g.fillStyle=sh;g.fillRect(0,0,700,640);
+ p.forEach((pp,i)=>{const path=(dx,dy,k=1)=>{g.beginPath();pp.forEach(([x,y],n)=>{const X=H[i].x+(x-H[i].x)*k+dx,Y=H[i].y+(y-H[i].y)*k+dy;n?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath()};
+  g.fillStyle='rgba(3,12,12,.55)';path(12,15);g.fill();g.fillStyle='#3a211c';path(0,0);g.fill();
+  // 지붕: 변마다 밝기가 다르다
+  for(let n=0;n<13;n++){const A=pp[n],B=pp[(n+1)%13],t=Math.atan2((A[1]+B[1])/2-H[i].y,(A[0]+B[0])/2-H[i].x),l=.5+.5*Math.cos(t+2.3);
+   g.fillStyle=C[i];g.beginPath();const k=.95;g.moveTo(H[i].x,H[i].y);[A,B].forEach(z=>g.lineTo(H[i].x+(z[0]-H[i].x)*k,H[i].y+(z[1]-H[i].y)*k));g.fill();
+   g.fillStyle=l>.5?`rgba(255,225,190,${(l-.5)*.5})`:`rgba(20,5,5,${(.5-l)*.85})`;g.fill()}
+  g.fillStyle='#2b1814';g.beginPath();g.arc(H[i].x,H[i].y,11,0,TAU);g.fill();
+  w[i].forEach((q,k)=>{g.strokeStyle=isBad(i,k)?'#ff7a2e':'#ffe9ae';g.lineWidth=8;g.beginPath();const f=(u)=>[q.A[0]+(q.B[0]-q.A[0])*u,q.A[1]+(q.B[1]-q.A[1])*u];g.moveTo(...f(.12));g.lineTo(...f(.88));g.stroke()})});
+ return bad.length}
+function say(n){document.getElementById('a').innerHTML=n?(n==1?'한 쌍이 아직<br>마주 본다':`${n}쌍이 아직<br>마주 본다`):'이제 아무도<br>마주 보지 않는다';document.getElementById('b').textContent=n?'집을 누르면 15도씩 돈다. 다섯 채는 모두 같은 모양이다.':'빛이 모두 숲으로 빠졌다'}
+ground();say(draw());
+cv.onclick=e=>{const i=H.findIndex(h=>Math.hypot(h.x-e.offsetX,h.y-e.offsetY)<105);if(i<0)return;const a=rot[i];rot[i]+=S;const t0=performance.now();(function f(t){const u=Math.min(1,(t-t0)/260),k=1-(1-u)**3;show[i]=a+(rot[i]-a)*k;draw();if(u<1)requestAnimationFrame(f);else{show[i]=rot[i];say(draw())}})(t0)};
+</script></html>

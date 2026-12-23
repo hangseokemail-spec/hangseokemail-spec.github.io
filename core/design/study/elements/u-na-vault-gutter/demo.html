@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>올겨울 볼 전시 셋</title>
+<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;font-family:Pretendard,sans-serif;background:#15181b}svg{display:block}text{letter-spacing:-.03em}</style>
+<svg id="s" width="1366" height="1024" viewBox="0 0 1366 1024"></svg>
+<script>
+const o=[],tx=(x,y,s,w,t,f,a='start')=>o.push(`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" fill="${f}" text-anchor="${a}">${t}</text>`);
+// 넓은 칸 342, 좁은 칸 88 (3.9 : 1). 좁은 칸 넷이 바깥과 사이를 받친다
+const V=334,G=86,X=i=>G/2-32+i*(V+G)+22,FL=640,SP=292; // SP 천장이 벽과 만나는 높이
+const r=V/(2*Math.PI),cy=(x0,k=1)=>{let d='';for(let i=0;i<=40;i++){const t=i/40*2*Math.PI;d+=(i?'L':'M')+(x0+V/2+(r*(t-Math.sin(t))-V/2)*k).toFixed(1)+' '+(SP-r*(1-Math.cos(t))*k).toFixed(1)}return d};
+o.push(`<defs><radialGradient id="va" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fbfbf4"/><stop offset=".22" stop-color="#cfd6d8"/><stop offset=".6" stop-color="#8f9a9f"/><stop offset="1" stop-color="#626d74"/></radialGradient><linearGradient id="wl" x2="0" y2="1"><stop offset="0" stop-color="#d7dcda"/><stop offset="1" stop-color="#b4bbba"/></linearGradient><linearGradient id="ch" x2="0" y2="1"><stop offset="0" stop-color="#23292e"/><stop offset="1" stop-color="#1a1e22"/></linearGradient><filter id="b" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter><filter id="b2" x="-60%" y="-200%" width="220%" height="500%"><feGaussianBlur stdDeviation="7"/></filter><linearGradient id="moon" x1=".5" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e8e9e2"/><stop offset="1" stop-color="#a9b0ae"/></linearGradient></defs>`);
+o.push(`<rect width="1366" height="1024" fill="#15181b"/>`);
+const T=[['달항아리','둥근 것 하나를 한 방에서','조선 백자 일곱 점이 한 방에 하나씩 놓인다.','가운데가 살짝 어긋난 배를','한 바퀴 돌며 본다.'],['눈 쌓인 지붕','서른 해 동안 찍은 한 마을','같은 골목을 해마다 첫눈 온 아침에 찍었다.','사진 서른 장을 걸으면','아이가 어른이 된다.'],['종이 새','접었다 편 종이의 금','종이를 접고 다시 편 다음 금만 남겼다.','벽에 뜬 금을 따라','손으로 새를 접어 볼 수 있다.']];
+const S=[['1월','9일','부터','3월','까지'],['1월','23일','부터','4월','까지'],['2월','6일','부터','2월','말까지']];
+for(let i=0;i<3;i++){const x=X(i),c=x+V/2;
+ o.push(`<path d="${cy(x)}V${FL}H${x}Z" fill="url(#wl)"/><path d="${cy(x)}Z" fill="url(#va)"/>`);
+ // 꼭대기 틈과 되비침판
+ o.push(`<rect x="${c-15}" y="${SP-2*r-7}" width="30" height="12" fill="#fffef6"/><path d="M${c-74} ${SP-2*r+48}Q${c-22} ${SP-2*r+40} ${c} ${SP-2*r+17}Q${c+22} ${SP-2*r+40} ${c+74} ${SP-2*r+48}Q${c} ${SP-2*r+56} ${c-74} ${SP-2*r+48}Z" fill="#59646b"/><path d="M${c-74} ${SP-2*r+48}Q${c-22} ${SP-2*r+40} ${c} ${SP-2*r+17}Q${c+22} ${SP-2*r+40} ${c+74} ${SP-2*r+48}" fill="none" stroke="#fffef6" stroke-width="2.5"/>`);
+ o.push(`<path d="M${x} ${SP}H${x+V}" stroke="#4b565d" stroke-width="2"/><path d="${cy(x)}" fill="none" stroke="#e6eae8" stroke-width="5"/>`);
+ for(let k=1;k<3;k++)o.push(`<path d="M${x} ${SP+k*116}H${x+V}" stroke="#98a1a1" stroke-width="1"/>`);
+ o.push(`<rect x="${x}" y="${FL}" width="${V}" height="9" fill="#8a5a33"/>`)}
+// 달항아리
+{const c=X(0)+V/2;o.push(`<ellipse cx="${c}" cy="604" rx="96" ry="9" fill="#39434a" opacity=".55" filter="url(#b2)"/><rect x="${c-84}" y="604" width="168" height="36" fill="#9aa3a3"/><path d="M${c-33} 404C${c-112} 418 ${c-118} 474 ${c-112} 508C${c-104} 560 ${c-66} 592 ${c-42} 603H${c+44}C${c+72} 590 ${c+110} 556 ${c+116} 502C${c+120} 456 ${c+100} 416 ${c+33} 404L${c+37} 388H${c-37}Z" fill="url(#moon)"/><ellipse cx="${c}" cy="388" rx="37" ry="5.5" fill="#8f9896"/><path d="M${c-113} 500Q${c} 520 ${c+116} 497" stroke="#b9bfbb" stroke-width="2.4" fill="none"/><ellipse cx="${c-34}" cy="446" rx="38" ry="17" fill="#fff" opacity=".85" filter="url(#b2)"/>`)}
+// 지붕 사진
+{const x=X(1)+43,y=352;o.push(`<rect x="${x+4}" y="${y+10}" width="248" height="204" fill="#2a3339" opacity=".5" filter="url(#b)"/><rect x="${x}" y="${y}" width="248" height="204" fill="#fff"/><g transform="translate(${x+13} ${y+13})"><svg width="222" height="178" viewBox="0 0 222 178"><rect width="222" height="178" fill="#2f5877"/><path d="M0 84L40 58L84 80L130 44L222 88V178H0Z" fill="#6f93aa"/><path d="M-10 128L40 88L96 128Z" fill="#fff"/><rect x="0" y="126" width="86" height="52" fill="#274052"/><path d="M70 146L140 92L214 146Z" fill="#fff"/><path d="M82 144H204V178H82Z" fill="#1c303e"/><rect x="128" y="150" width="22" height="22" fill="#ffc861"/><rect x="24" y="138" width="16" height="17" fill="#ffc861"/><path d="M178 112v-26h13v36z" fill="#1c303e"/><path d="M176 84h17v7h-17z" fill="#fff"/><path d="M0 168Q60 156 112 170T222 164V178H0Z" fill="#dfeaf0"/>${[...Array(34)].map((_,k)=>`<circle cx="${(k*67)%222}" cy="${(k*41)%150}" r="${1.2+k%3*.7}" fill="#fff"/>`).join('')}</svg></g>`)}
+// 종이 새
+{const c=X(2)+V/2,y=470;const P=(p,f)=>o.push(`<path d="M${p.map(q=>(c+q[0])+' '+(y+q[1])).join('L')}Z" fill="${f}"/>`);o.push(`<path d="M${c-110} ${y+4}L${c-22} ${y+76}L${c+104} ${y-6}L${c+40} ${y+92}L${c-40} ${y+92}Z" fill="#39434a" opacity=".42" filter="url(#b)"/>`);
+ P([[-8,36],[-128,-62],[-34,58]],'#f7604a');P([[-8,36],[-128,-62],[-20,-4]],'#ff8c74');P([[-8,36],[96,-92],[30,40]],'#d8402c');P([[-8,36],[96,-92],[4,-8]],'#ff7a62');P([[-34,58],[-8,36],[30,40],[8,86]],'#b72f1f');P([[30,40],[118,18],[8,86]],'#f7604a');P([[118,18],[146,34],[104,22]],'#d8402c');P([[-34,58],[-104,92],[8,86]],'#d8402c')}
+// 아래: 넓은 칸은 글, 좁은 칸은 쓸 것만
+for(let i=0;i<3;i++){const x=X(i),t=T[i];tx(x,712,43,800,t[0],'#fff');tx(x,750,22,600,t[1],'#fff');t.slice(2).forEach((l,k)=>tx(x,796+k*29,18,400,l,'#cfd6d8'));
+ const g=x+V+13;S[i].forEach((l,k)=>tx(g,k<3?356+k*27:462+(k-3)*27,k==1?24:18,k==1?800:500,l,k==1?'#ffcf6b':'#e9edec'))}
+tx(X(0),958,58,800,'올겨울 볼 전시 셋','#fff');tx(X(2)+V,958,16,400,'지어낸 예','#cfd6d8','end');
+document.getElementById('s').innerHTML=o.join('');
+</script></html>
