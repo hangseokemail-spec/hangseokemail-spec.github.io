@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>붐비면 좁아지는 짜임</title>
+<style>
+*{box-sizing:border-box;margin:0;word-break:keep-all}html,body{width:1366px;height:1024px;overflow:hidden}
+body{font-family:Pretendard,sans-serif;color:#f6e9e4;background:#1d1312;position:relative}
+canvas{position:absolute;inset:0;cursor:pointer}
+h1{position:absolute;left:112px;top:46px;font-size:46px;letter-spacing:-1.7px;font-weight:700;line-height:1.15}
+#say{position:absolute;right:56px;top:50px;width:430px;font-size:19px;line-height:1.55;color:#eed9d2}
+#say b{color:#fff;font-weight:700}
+.h,.d{position:absolute;font-size:16px;font-weight:600;color:#d9bfb6;transform:translate(-50%,-50%);white-space:nowrap;transition:color .2s}
+.d{font-size:21px;font-weight:700}.h.on,.d.on{color:#fff}
+#in{position:absolute;transform:translate(-50%,-50%);pointer-events:none;text-align:center;color:#2a0d0c;font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap}
+#in b{display:block;font-size:34px;letter-spacing:-1px}
+.s{position:absolute;left:112px;bottom:30px;font-size:15px;color:#c9aea5}
+</style><canvas id="c" width="1366" height="1024"></canvas>
+<h1>붐비는 시간은 촘촘하다</h1><p id="say"></p><div id="in"></div><p class="s">천을 누르면 그 시간이 벌어진다. 동네 수영장, 지어낸 예</p>
+<script>
+const Q=['월','화','수','목','금','토','일'],H0=6,H=16;
+// 한 레인에 있는 사람 수
+const A=[[5,7,8,5,3,2,3,3,2,1,2,4,8,10,9,5],[4,6,7,4,3,2,3,2,2,1,2,4,8,11,10,5],[5,7,8,5,3,2,2,2,1,1,2,5,9,12,11,6],[4,6,7,4,2,2,3,2,2,1,2,4,8,11,9,5],[4,5,6,4,2,2,2,2,1,1,2,3,5,7,6,3],[2,3,5,8,10,11,9,7,6,5,4,3,3,2,2,1],[1,2,4,7,9,10,9,8,7,5,4,3,2,2,1,1]];
+const SX=3,SY=4,NX=H*SX,NY=7*SY,L=112,TT=170,PW=1198,PH=764,g=c.getContext('2d');
+let sel=[3,9],an=1,raf;
+const free=v=>Math.pow(1/(1.2+v),.95);
+const PART=[{a0:0,n:5,y:204,h:486},{a0:5,n:2,y:752,h:206}];
+const smooth=(P,i,j)=>{const y=(i+.5)/SY-.5+P.a0,x=(j+.5)/SX-.5;let s=0,w=0;for(let a=P.a0;a<P.a0+P.n;a++)for(let b=0;b<H;b++){const q=Math.exp(-((y-a)**2*2.4+(x-b)**2*2.2));s+=q*free(A[a][b]);w+=q}return s/w};
+PART.forEach(P=>{P.NY=P.n*SY;P.base=[...Array(P.NY)].map((_,i)=>[...Array(NX)].map((_,j)=>smooth(P,i,j)))});
+function lay(P){const NY=P.NY,here=sel[0]>=P.a0&&sel[0]<P.a0+P.n,k=here?an:0,cy=(sel[0]-P.a0+.5)*SY,cx=(sel[1]+.5)*SX,mx=[],my=[];
+ for(let i=0;i<NY;i++){mx.push([]);my.push([]);for(let j=0;j<NX;j++){const gx=Math.exp(-(((i+.5-cy)/4)**2+((j+.5-cx)/1.9)**2))*k,gy=Math.exp(-(((i+.5-cy)/2.3)**2+((j+.5-cx)/4)**2))*k;mx[i].push(P.base[i][j]+gx*.62);my[i].push(P.base[i][j]*.5+.3+gy*.3)}}
+ P.X=[...Array(NY+1)].map(()=>[]);P.Y=[...Array(NY+1)].map(()=>[]);
+ const RX=mx.map(r=>{const t=r.reduce((x,y)=>x+y);let s=0;return [0,...r.map(v=>s+=v/t)]});
+ const CY=[...Array(NX)].map((_,j)=>{let t=0,s=0;for(let i=0;i<NY;i++)t+=my[i][j];const o=[0];for(let i=0;i<NY;i++)o.push(s+=my[i][j]/t);return o});
+ for(let i=0;i<=NY;i++)for(let j=0;j<=NX;j++){const u=RX[Math.max(0,i-1)],v=RX[Math.min(NY-1,i)],p=CY[Math.max(0,j-1)],q=CY[Math.min(NX-1,j)];P.X[i][j]=L+PW*(u[j]+v[j])/2;P.Y[i][j]=P.y+P.h*(p[i]+q[i])/2}}
+const WARP=[[238,136,132],[232,120,120],[241,150,143],[178,34,52]],WEFT=[[176,30,48],[104,54,40],[190,42,56],[74,38,30]];
+const ran=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5;return s-Math.floor(s)};
+function draw(){g.clearRect(0,0,1366,1024);PART.forEach(cloth);open()}
+function cloth(P){lay(P);const PX=P.X,PY=P.Y,NY=P.NY;g.fillStyle='#120908';g.fillRect(L-3,P.y-3,PW+6,P.h+6);
+ for(let i=0;i<NY;i++)for(let j=0;j<NX;j++){const up=(i+j)%2==0,x0=PX[i][j],x1=PX[i][j+1],x2=PX[i+1][j+1],x3=PX[i+1][j],y0=PY[i][j],y1=PY[i][j+1],y2=PY[i+1][j+1],y3=PY[i+1][j],w=(x1+x2-x0-x3)/2,h=(y2+y3-y0-y1)/2;
+  let C=up?WARP[[0,1,0,2,0,3][j%6]]:WEFT[[0,1,2,1,0,3,2][i%7]];const n=(ran(i,j)-.5)*13,open=Math.min(1,Math.sqrt(w*h)/33),k=.5+.55*open;C=C.map(v=>Math.max(0,Math.min(255,v*k+n)));
+  const p=.7,m=(x0+x1+x2+x3)/4,q=(y0+y1+y2+y3)/4;g.beginPath();g.moveTo(x0+p,y0+p);g.lineTo(x1-p,y1+p);g.lineTo(x2-p,y2-p);g.lineTo(x3+p,y3-p);g.closePath();
+  // 위로 올라온 띠는 가운데가 밝고, 밑으로 들어가는 두 끝이 어둡다
+  const G=up?g.createLinearGradient(m,y0,m,y3):g.createLinearGradient(x0,q,x1,q);const f=(z)=>`rgb(${C.map(v=>Math.min(255,v*z)|0)})`;G.addColorStop(0,f(.5));G.addColorStop(.16,f(.88));G.addColorStop(.4,f(1.12));G.addColorStop(.62,f(1.02));G.addColorStop(.86,f(.8));G.addColorStop(1,f(.4));g.fillStyle=G;g.fill()}
+}
+function open(){const [a,b]=sel,P=PART[a<5?0:1],PX=P.X,PY=P.Y,i0=(a-P.a0)*SY,i1=i0+SY,j0=b*SX,j1=j0+SX;g.beginPath();for(let j=j0;j<=j1;j++)g.lineTo(PX[i0][j],PY[i0][j]);for(let i=i0;i<=i1;i++)g.lineTo(PX[i][j1],PY[i][j1]);for(let j=j1;j>=j0;j--)g.lineTo(PX[i1][j],PY[i1][j]);for(let i=i1;i>=i0;i--)g.lineTo(PX[i][j0],PY[i][j0]);g.closePath();
+ g.save();g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=20*an;g.shadowOffsetY=8;const G=g.createLinearGradient(0,PY[i0][j0],0,PY[i1][j0]);G.addColorStop(0,'#f3aaa2');G.addColorStop(.45,'#ffd0c8');G.addColorStop(1,'#eb948d');g.fillStyle=G;g.fill();g.restore();
+ const cx=(PX[i0][j0]+PX[i1][j1]+PX[i0][j1]+PX[i1][j0])/4,cy=(PY[i0][j0]+PY[i1][j1]+PY[i0][j1]+PY[i1][j0])/4,I=document.getElementById('in');I.style.left=cx+'px';I.style.top=cy+'px';I.style.opacity=an>.75?1:0;I.innerHTML=`<b>${A[a][b]}명</b>${Q[a]} ${H0+b}시`;
+ PART.forEach((P,k)=>{P.hs.forEach((e,j)=>{e.style.left=(P.X[0][j*SX]+P.X[0][j*SX+SX])/2+'px';e.style.top=P.y-19+'px';e.classList.toggle('on',j==b&&P==PART[a<5?0:1])});for(let i=0;i<P.n;i++){const e=ds[P.a0+i];e.style.left='82px';e.style.top=(P.Y[i*SY][0]+P.Y[i*SY+SY][0])/2+'px';e.classList.toggle('on',P.a0+i==a)}})}
+const mk=(k,t)=>{const e=document.createElement('div');e.className=k;e.textContent=t;document.body.append(e);return e};PART.forEach(P=>P.hs=[...Array(H)].map((_,i)=>mk('h',H0+i+(i?'':'시'))));const ds=Q.map(q=>mk('d',q));
+function pick(a,b){sel=[a,b];const v=A[a][b],w=v<4?'레인을 거의 혼자 쓴다.':v<8?'앞사람과 간격을 두고 돌 만하다.':'차례를 기다려야 한다.';say.innerHTML=`<b>${Q[a]}요일 ${H0+b}시</b>에는 한 레인에 ${v}명이 있다. ${w} 가장 빽빽한 때는 수요일 19시의 12명이다.`;cancelAnimationFrame(raf);const t0=performance.now();(function f(t){an=Math.min(1,Math.max(0,(t-t0)/420));an=1-(1-an)**3;draw();if(an<1)raf=requestAnimationFrame(f)})(t0)}
+c.onclick=e=>{let B=1e9,r;for(let a=0;a<7;a++)for(let b=0;b<H;b++){const P=PART[a<5?0:1],i=(a-P.a0)*SY+2,j=b*SX+1,x=(P.X[i][j]+P.X[i][j+1])/2,y=P.Y[i][j],d=((e.offsetX-x))**2+((e.offsetY-y))**2;if(d<B)B=d,r=[a,b]}pick(...r)};
+document.onkeydown=e=>{const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(d)pick(Math.max(0,Math.min(6,sel[0]+d[0])),Math.max(0,Math.min(H-1,sel[1]+d[1])))};
+pick(3,9);
+</script></html>
