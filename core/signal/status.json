@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T12:13:36+09:00",
+ "updated": "2026-12-23T12:22:07+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261222-2205-이전단추-실제화면확인.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-22T22:08:00+09:00"
-  },
   "core/b/inbox/20261222-2210-wealth-다시판단-2026-52주.md": {
    "app": "b",
    "status": "fired",
@@ -513,6 +508,12 @@
    "status": "fired",
    "at": "2026-12-23T12:13:36+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNvev6PgkWJf6d7KbYM"
+  },
+  "core/signal/hq/inbox/20261223-1236-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-23T12:22:07+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNxERkg2PyXHUZNZAsJ"
   }
  }
 }
