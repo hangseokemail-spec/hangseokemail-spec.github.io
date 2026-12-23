@@ -88,7 +88,7 @@
     for (const s of ['F', 'B']) {
       const sg = s === 'F' ? -1 : 1, A = p['arm' + s], S = side(sh, a2, sg * sd), t1 = A[0] - a2, t2 = t1 + A[1];
       /* 머리가 큰 캐릭터는 팔을 들면 손이 얼굴에 묻힌다. 들수록 팔을 늘여 손을 머리 위로 뺀다 */
-      const rise = max(0, min(1, (A[0] + A[1] * .35 - 128) / 26)) * (A[0] > 200 ? max(0, (235 - A[0]) / 35) : 1), need = (ch.headH * .98 + ch.hand * .6 + .2) / ch.arm, st = lerp(1, max(1, min(2.1, need)), p['reach' + s] ? 0 : rise);
+      const rise = max(0, min(1, (A[0] + A[1] * .35 - 128) / 26)) * (A[0] > 200 ? max(0, (235 - A[0]) / 35) : 1), need = (ch.headH * .98 + ch.hand * .6 + .2) / ch.arm, st = lerp(1, max(1, min(ch.headW > ch.arm * 3 ? 4 : 2.1, need)), p['reach' + s] ? 0 : rise);
       const E = add(S, down(t1), ch.arm * .48 * st), H = add(E, down(t2), ch.arm * .52 * st); J['rise' + s] = rise;
       J['sh' + s] = S; J['el' + s] = E; J['hand' + s] = H; J['fa' + s] = t2;
       const G = side(hip, a1, sg * hd), F = p['foot' + s], an = .09;

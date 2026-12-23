@@ -55,6 +55,8 @@
 - `ease` 이 키에서 다음 키까지: `io` 천천히-빨리-천천히, `in` 점점 빨리, `out` 점점 느리게, `lin` 일정, `hold` 멈춤, `over` 지나쳤다 돌아오기.
 - 첫 키 t=0, 반복 동작은 t=1에 첫 키와 같은 키를 다시 적는다. 키마다 모든 칸을 채운다. `n`은 그 순간의 이름(준비, 뻗기, 정점, 착지, 여운).
 - `prop`: null, `ball`, `basketball`, `baseball`, `bat`, `racket`, `sword`, `bow`, `staff`, `rope`, `box`, `cup`, `book`, `phone`. 공은 `"propPath":[{"t":0,"at":"handF"},{"t":0.5,"xy":[2,1.4]}]`(at: handF, handB, footF, head 또는 xy). `fx`: `dust`, `hit`, `slash`, `spark`, `sweat`, `note`, `zzz`, `heart`, `star`, `splash`.
+- 견본을 그리며 더한 칸(없어도 된다): 키의 `reachF`/`reachB`는 손을 얼굴에 대는 자리(`mouth`, `eye`, `brow`, `cheek`), `blade`는 긴 물건의 각도(0이 아래, 90이 앞, 180이 위), `wrist`는 앞팔에 대해 손목이 꺾인 각도. 자료 맨 위의 `"roll":true`는 구르는 동안 몸을 땅에 붙인다. `propPath` 점의 `arc`는 공이 그리는 포물선 높이. 물건에 `volleyball`, `bread`, `barbell`을 더했다.
+- 머리가 몸보다 큰 캐릭터(몽토)는 팔을 들 때 틀이 팔을 늘여 손을 머리 밖으로 뺀다. 그래도 공이 날아드는 동작(헤딩, 스파이크)은 공이 얼굴 앞을 지난다. 이런 캐릭터를 실제로 쓸 때는 공의 길을 따로 잡는다.
 - 그려 보기: `node core/design/study/teams/M/rig/strip.js <motions 파일…> --out /tmp/…png` 이 키마다의 자세를 한 줄로 그린다. **반드시 그림을 열어 눈으로 보고 고친다.**
 
 ## 표정 자료 `faces/faces.json`
