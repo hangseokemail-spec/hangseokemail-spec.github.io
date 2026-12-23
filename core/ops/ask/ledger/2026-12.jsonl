@@ -1162,3 +1162,4 @@
 {"at": "2026-12-23T17:41+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-6", "key": "B", "batch": false, "usd": 0.0959, "turns": 7, "ok": true, "min": 0.5, "bucket": "agent_exec"}
 {"at": "2026-12-23T18:26:03+09:00", "app": "reports", "job": "report-lens-bundle", "label": "Lens 묶음", "model": "claude-opus-5-6", "key": "B", "bucket": null, "batch": false, "in": 4569, "out": 105, "cw": 3418, "cr": 0, "usd": 0.037466}
 {"at": "2026-12-23T20:39:30+09:00", "app": "reports", "job": "report-lens-bundle", "label": "Lens 묶음", "model": "claude-opus-5-6", "key": "B", "bucket": null, "batch": false, "in": 4569, "out": 88, "cw": 4096, "cr": 0, "usd": 0.040516}
+{"at": "2026-12-23T21:32:30+09:00", "app": "hq", "job": "doc-watch", "label": "지침·공지 점검", "model": "claude-sonnet-5-6", "key": "B", "bucket": "misc", "batch": false, "in": 55071, "out": 5316, "cw": 2034, "cr": 0, "usd": 0.168387, "rjob": "doc_watch", "slot": "fixed"}
