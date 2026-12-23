@@ -125,7 +125,8 @@ def radar(hub, x):
         say = next((c['text'] for c in r.get('changed') or [] if c.get('text')), None)
         if say:
             out.append((r['t'], None, str(r['call_date']), short(f"{r['call_date'][5:].replace('-', '/')} 실적: {say}", 130), lines(
-                *(c.get('text') for c in r['changed']), *(f"회사 전망 {g.get('item')}: {g.get('value')}(지난번과 비교: {g.get('vs_prev') or '모름'})" for g in r.get('guide') or [] if g.get('item')))))
+                *(c.get('text') for c in r['changed']), *(f"회사 전망 {g.get('item')}: {g.get('value')}(지난번과 비교: {g.get('vs_prev') or '모름'})" for g in r.get('guide') or [] if g.get('item')),
+                *(r.get('warnings') or []), *(f"{c['ticker']}와의 관계(두 회사 콜에서 모두 확인): {c['line']}" for c in [c for c in r.get('links') or [] if c.get('conf') == 'confirmed' and c.get('line')][:4]))))
     return d['built'][:10], out
 
 

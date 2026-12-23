@@ -143,6 +143,8 @@ def ahead(signals, d, now, subject_type='stock', stock_market=True, prices=close
             change = x.get('change') or CHANGE.get(x['effect'])
             if change:
                 q = supposed(signals, k, change, d, now, subject_type, stock_market)
+                if q['answer'] == 'unknown':               # 다른 앱의 자료가 비어 바뀐 뒤의 답을 말할 수 없는 선은 싣지 않는다
+                    continue
                 if q['answer'] != d['answer']:
                     sort, then = 'answer', f'{pricey(k, x, d["answer"], q["answer"])}"{words[q["answer"]]}"로 바뀝니다'
                 elif risky(q) != risky(d):

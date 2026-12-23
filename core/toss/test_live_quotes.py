@@ -86,6 +86,67 @@ finally:
 pub = json.load(open(w.out))
 ok('파일 모양', set(pub) == {'at', 'n', 'st', 'q'})
 
+# 3-2. 국내 예비(한투) — 토스가 두 번 실패해야 쓰고, 멈춘 값도 알아챈다
+sys.path.append(os.path.join(HUB, 'core', 'kis'))
+import kis as K  # noqa: E402
+S.KIS_GAP = 0
+kn = ts(2026, 12, 23, 10, 0, KST)
+kr = S.session(CAL, 'kr', kn)
+asked = []
+
+
+class FakeKis:
+    def get(self, tr, prm, tries=4):
+        cs = [prm[f'FID_INPUT_ISCD_{i}'] for i in range(1, len(prm) // 2 + 1)]
+        asked.append(cs)
+        if '247540' in cs:
+            raise K.KisError(200, 'OPSQ2001', '모르는 종목')
+        return {'output': [{'inter_shrn_iscd': c, 'inter2_prpr': '70000', 'acml_vol': '0' if c == '000660' else '5'} for c in cs]}
+
+
+w = S.Sweep(HUB, tmp, os.path.join(tmp, 'live'), tmp, toss=object())
+w.kis = FakeKis()
+ok('한 번 실패로는 안 씀', (setattr(w, 'fails', 1), w.spare(kn))[1] is False and not asked)
+w.fails = 2
+ok('두 번이면 한투', w.spare(kn) is True and w.q['005930.KS'][0] == 70000 and w.st['src'] == 'kis', w.st)
+ok('거래 없는 종목은 뺌', '000660.KS' not in w.q)
+ok('모르는 종목만 빠짐(한투)', '247540.KQ' not in w.q and len(w.q) > 100 and max(map(len, asked)) <= 30, len(w.q))
+ok('미국 장엔 한투 안 씀', w.spare(ts(2026, 12, 22, 12, 0, NY)) is False)
+ok('멈춘 값', w.frozen(kn - 200, kr, kn) and not w.frozen(0, kr, kr[0] + 60) and not w.frozen(0, kr, kr[1] - 300) and not w.frozen(kn - 20, kr, kn))
+
+# 3-3. 실제 순서대로 — 토스가 옛 값만 주면 한투로 넘어가고, 토스가 살아나면 돌아온다(시계는 흉내)
+clk, mode, log = [kn], ['멈춤'], []
+
+
+class Stop(BaseException):
+    pass
+
+
+def tick(x):
+    clk[0] += x
+    if not log or log[-1] != w.st['src']:
+        log.append(w.st['src'])
+    if clk[0] > kn + 400:
+        mode[0] = '삶'
+    if clk[0] > kn + 1000:
+        raise Stop
+
+
+w = S.Sweep(HUB, tmp, os.path.join(tmp, 'live'), tmp, toss=object())
+w.kis = FakeKis()
+w.call = lambda codes: [{'symbol': c, 'timestamp': iso(clk[0] - (900 if mode[0] == '멈춤' else 2)), 'lastPrice': '50'} for c in codes]
+rt, rs = S.time.time, S.time.sleep
+S.time.time, S.time.sleep = lambda: clk[0], tick
+try:
+    w.run()
+except Stop:
+    pass
+finally:
+    S.time.time, S.time.sleep = rt, rs
+ok('토스 → 한투 → 토스', log == ['toss', 'kis', 'toss'] and w.q['005930.KS'][0] == 50 and w.fails == 0, (log, w.st))
+ok('한투는 주문 주소가 없다', not any(d in p for p in K.TR.values() for d in K.DENY))
+
+
 # 4. 창구가 합치는 규칙
 q = P.Quotes()
 T = ts(2026, 12, 22, 11, 0, NY)

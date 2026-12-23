@@ -57,6 +57,7 @@ ETF_LIKE = {'SGOV', 'SHY', 'BIL', 'IEF', 'TIP', 'TLT', 'IAU', 'GLD', 'USMV', 'QQ
             'DBMF', 'VIG', 'VTV', 'BND', 'AGG', 'JEPI', 'SPLV', 'QUAL', 'MTUM'}
 MACRO_LABELS = ('미 10년물', '미 2년물', '달러 지수', 'WTI', '하이일드 스프레드', '1월 인상 확률')
 STANCE = ('유지', '비중', '교체')
+SPLIT_WHO = {'muse': '뮤즈', 'gemini': '제미나이', 'gpt': '아스트라'}   # split[].who에 쓰는 이름
 QFRAME = {'ports': [{'port': '공격|방어|노후|올라운드', 'stance': '유지|비중|교체', 'out': ['뺄 종목'], 'in': ['넣을 종목'],
                      'weights': {'종목': '비중 %(합 100, 유지면 빈칸)'}, 'why': '이유 두세 문장', 'risk': '이 의견이 틀릴 조건 한 문장'}]}
 
@@ -789,7 +790,8 @@ def decide(L, hub, key, t=None, dry=False):
             "'교체 검토'가 맨 앞)·seat_muse/seat_gemini/seat_gpt.json(자리 의견, '불참'이면 그 자리 없이)을 읽고, 포트 넷마다 유지 / 비중 조정 / 교체를 정해 "
             f"`{rel}/decision.json` **한 파일만** 쓴다: {{\"week\":\"{key}\",\"at\",\"by\":\"fable\"|\"opus×2\",\"ports\":[{{\"port\",\"stance\":\"유지|비중|교체\","
             "\"out\":[{\"ticker\",\"why\"}],\"in\":[{\"ticker\",\"why\"}],\"weights\":{\"티커\":비중},\"why\":\"두세 문장 — 앞으로 2~3개월 기대 수익률을 안 할 때보다 높이나\","
-            "\"risk\":\"틀릴 조건\",\"seats\":{\"muse\":\"한 줄\",\"gemini\":\"한 줄\",\"gpt\":\"한 줄\"},\"agree\":\"어느 자리와 같고 다른지\"}]}. "
+            "\"risk\":\"틀릴 조건\",\"seats\":{\"muse\":\"한 줄\",\"gemini\":\"한 줄\",\"gpt\":\"한 줄\"},\"agree\":\"어느 자리와 같고 다른지\",\"split\":[{\"who\":\"아스트라|제미나이|뮤즈\",\"on\":\"무엇을(기업 이름 옆 티커)\",\"ours\":\"우리 결정\",\"say\":\"그 자리의 의견\",\"why\":\"그 자리가 댄 근거\",\"not_taken\":\"채택하지 않은 이유\"}]}]}. "
+            "split은 자리 의견이 결정과 다르면 유지여도 꼭 쓴다(앱 화면에 그대로 나옴 — 쉬운 존댓말, JUDGE 5-1절, 비면 반영이 멈춤). "
             "자리 의견은 받되 독립으로 판단한다. 숫자 규칙(break_rule·한 번에 3종목·잣대)은 참고 조건 — 어긋나도 수익률이 낫다면 그렇게 쓴다. 현금 권고 금지·가격만으로 판다 금지. "
             "새로 넣는 회사는 S&P 500에 든 회사만(ETF·국채는 그대로). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2'로 — 이때는 넷 다 유지만 쓴다(다음 주 Fable이 다시 본다). "
             + ('' if seats['gpt']['state'] == '참석' else "**아스트라 의견이 끝내 오지 않았다 — 이번에는 넷 다 '유지'만 쓰고, 바꾸고 싶은 것은 why에 적어 다음 회의로 넘긴다.** ") +
@@ -852,12 +854,35 @@ def decision_errors(dec, cur):
     return bad
 
 
+def split_errors(L, key, dec):
+    """참석한 자리의 의견이 결정과 다른데 split(반대한 자리·근거·채택하지 않은 이유)이 비면 막는다 — 유지여도(12/23 석스님, JUDGE 5-1절)."""
+    from judge_lint import split_shape
+    bad = []
+    for who, name, _ in SEATS:
+        rec = B.load(os.path.join(cdir(L, key), f'seat_{who}.json'), {}) or {}
+        if rec.get('state') != '참석':
+            continue
+        said = {o['port']: o for o in rec.get('ports') or [] if isinstance(o, dict) and isinstance(o.get('port'), str)}
+        for x in dec.get('ports') or []:
+            o = said.get(x.get('port')) if isinstance(x, dict) else None
+            if not o or o.get('stance') not in STANCE:
+                continue
+            diff = o['stance'] != x.get('stance') or (x.get('stance') != '유지' and o.get('weights') != x.get('weights'))
+            rows = x.get('split') if isinstance(x.get('split'), list) else []
+            if diff and not any(isinstance(r, dict) and SPLIT_WHO[who] in str(r.get('who')) for r in rows):
+                bad.append(f"{x['port']}: {SPLIT_WHO[who]} 의견이 결정과 다른데 split에 없음")
+    for x in dec.get('ports') or []:
+        if isinstance(x, dict) and x.get('split') and split_shape(x['split']):
+            bad.append(f"{x.get('port') if x.get('port') in PORTS else '포트'}: split 칸이 덜 채워짐")
+    return bad
+
+
 def council_errors(L, key, dec):
     """구성을 바꾸는 결정이 협의체를 제대로 지났나 — Fable이 정하고 아스트라가 참석한 때만 바꾼다. 유지는 막지 않음(12/23)."""
+    bad = split_errors(L, key, dec)
     rows = [x for x in dec.get('ports') or [] if isinstance(x, dict) and x.get('stance') in ('비중', '교체')]
     if not rows:
-        return []
-    bad = []
+        return bad
     if str(dec.get('by') or '').strip().lower() != 'fable':
         bad.append('Fable이 정하지 않은 구성 변경')
     if (B.load(os.path.join(cdir(L, key), 'seat_gpt.json'), {}) or {}).get('state') != '참석':
@@ -987,6 +1012,7 @@ def publish(L, hub, key, t=None):
            'why': {x.get('port'): x.get('why', '') for x in dec.get('ports') or []}}
     doc['weeks'] = [w for w in doc.get('weeks') or [] if w.get('week') != key] + [rec]
     doc['weeks'] = doc['weeks'][-26:]
+    doc['split'] = [{'port': x.get('port'), 'at': rec['at'], **s} for x in dec.get('ports') or [] for s in x.get('split') or []]   # 자산관리사 첫 화면 '의견이 갈린 곳'
     doc['made'] = B.stamp(t)
     B.write(p, doc, mode=0o644)
     if '-adhoc' not in key:   # 석코노미 일요판 재료(SPEC 9절 시각표 — 일 05:00 2차가 한 주 탭에 한 줄)
@@ -1247,6 +1273,11 @@ def selftest_must():
     chg = {'by': 'fable', 'ports': [{'port': '공격', 'stance': '비중'}]}
     assert council_errors(L, K, chg) == [] and council_errors(L, K, {**chg, 'by': 'opus×2'})
     assert council_errors(L, '없는주', chg) and council_errors(L, '없는주', {'by': 'opus×2', 'ports': [{'port': '공격', 'stance': '유지'}]}) == []
+    wj(d + 'seat_gpt.json', {'state': '참석', 'ports': [{'port': '공격', 'stance': '비중', 'weights': {'AAA': 100}}]})
+    row = {'who': '아스트라', 'on': '가짜회사 (AAA)', 'ours': '유지', 'say': '늘리자', 'why': '실적 전망이 오르고 있다고 봤습니다.', 'not_taken': '이익 전망이 확인된 뒤에 늘리기로 했습니다.'}
+    stay = lambda **k: council_errors(L, K, {'by': 'fable', 'ports': [{'port': '공격', 'stance': '유지', **k}]})   # noqa: E731
+    assert stay() and stay(split=[{**row, 'why': ''}]) and stay(split=[{**row, 'who': '뮤즈'}]) and stay(split=[row]) == [], '의견이 갈리면 유지여도 이유를 적음'
+    wj(d + 'seat_gpt.json', {'state': '참석', 'ports': []})
     global sp500_now
     keep = sp500_now
     try:

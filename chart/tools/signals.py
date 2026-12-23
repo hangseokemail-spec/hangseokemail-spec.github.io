@@ -24,12 +24,11 @@ CANDLES = {  # TA-Lib 함수: 이름
 
 def pivots(h, l, k):
     """스윙 고점·저점 위치. 확정일 = 위치 + k."""
-    n = len(h); ph, pl = [], []
-    for i in range(k, n - k):
-        w_h = h[i - k:i + k + 1]; w_l = l[i - k:i + k + 1]
-        if h[i] == w_h.max(): ph.append(i)
-        if l[i] == w_l.min(): pl.append(i)
-    return np.array(ph), np.array(pl)
+    n = len(h)
+    if n < 2 * k + 1: return np.array([], dtype=int), np.array([], dtype=int)
+    win = np.lib.stride_tricks.sliding_window_view   # 봉마다 max/min을 부르던 것을 한 번에(값 같음, 12/23)
+    return (np.flatnonzero(h[k:n - k] == win(h, 2 * k + 1).max(axis=1)) + k,
+            np.flatnonzero(l[k:n - k] == win(l, 2 * k + 1).min(axis=1)) + k)
 
 def chart_patterns(df, k=5):
     """확정된 스윙만 써서 패턴 완성(넥라인 돌파) 시점을 찾는다."""
@@ -37,8 +36,6 @@ def chart_patterns(df, k=5):
     n = len(c)
     ph, pl = pivots(h, l, k)
     out = []  # (index, name, dir)
-    def confirmed(arr, t):
-        return arr[arr + k <= t]
     # 각 날짜마다 계산하면 느리므로, 스윙 조합별로 돌파일을 찾는다.
     # 이중바닥: 저점 L1, 고점 P, 저점 L2 (|L1-L2|<3%, P가 저점보다 5%↑, 간격 10~120일) → L2 확정 후 60일 안에 종가가 P 위로
     seq = sorted([(i, "H") for i in ph] + [(i, "L") for i in pl])
@@ -77,24 +74,35 @@ def chart_patterns(df, k=5):
                     if c[t] < hd: break
                     if c[t] > neck: out.append((t, "역헤드앤숄더 돌파", 1)); break
     # 삼각형·박스: 최근 고점 3개·저점 3개(모두 확정) 기준
+    # 확정된 스윙은 새 스윙이 확정되는 날에만 바뀐다 → 그날만 조건을 다시 계산하고 나머지 날은 종가만 견준다
+    # (예전엔 날마다 스윙 배열을 통째로 걸러 chart-daily 계산의 40%를 씀 — 12/23 시간 초과, 값은 같음)
     last = -999
+    days = np.arange(n)
+    nh = np.searchsorted(ph, days - k, side="right").tolist(); nl = np.searchsorted(pl, days - k, side="right").tolist()
+    cl = c.tolist(); seen = None
     for t in range(260, n):
         if t - last < GAP: continue
-        H3 = confirmed(ph, t)[-3:]; L3 = confirmed(pl, t)[-3:]
-        if len(H3) < 3 or len(L3) < 3: continue
-        if min(H3[0], L3[0]) < t - 120: continue
-        hv, lv = h[H3], l[L3]
-        flat_h = (hv.max() - hv.min()) / hv.mean() < 0.02
-        flat_l = (lv.max() - lv.min()) / lv.mean() < 0.02
-        rising_l = lv[0] < lv[1] < lv[2]
-        falling_h = hv[0] > hv[1] > hv[2]
-        if flat_h and rising_l and c[t] > hv.max() and c[t - 1] <= hv.max():
+        a, b = nh[t], nl[t]
+        if a < 3 or b < 3: continue
+        if (a, b) != seen:
+            seen = (a, b)
+            H3, L3 = ph[a - 3:a], pl[b - 3:b]
+            first = int(min(H3[0], L3[0]))
+            hv, lv = h[H3], l[L3]
+            top, bot = float(hv.max()), float(lv.min())
+            flat_h = (hv.max() - hv.min()) / hv.mean() < 0.02
+            flat_l = (lv.max() - lv.min()) / lv.mean() < 0.02
+            rising_l = lv[0] < lv[1] < lv[2]
+            falling_h = hv[0] > hv[1] > hv[2]
+        if first < t - 120 or not (flat_h or flat_l): continue
+        up_, dn_ = cl[t] > top and cl[t - 1] <= top, cl[t] < bot and cl[t - 1] >= bot
+        if flat_h and rising_l and up_:
             out.append((t, "상승삼각형 돌파", 1)); last = t
-        elif flat_l and falling_h and c[t] < lv.min() and c[t - 1] >= lv.min():
+        elif flat_l and falling_h and dn_:
             out.append((t, "하락삼각형 이탈", -1)); last = t
-        elif flat_h and flat_l and c[t] > hv.max() and c[t - 1] <= hv.max():
+        elif flat_h and flat_l and up_:
             out.append((t, "박스권 상단 돌파", 1)); last = t
-        elif flat_h and flat_l and c[t] < lv.min() and c[t - 1] >= lv.min():
+        elif flat_h and flat_l and dn_:
             out.append((t, "박스권 하단 이탈", -1)); last = t
     # 상승 깃발: 20일 +15% 이상 깃대 후 5~15일 조정(되돌림 50% 이하) → 깃대 고점 돌파
     r20 = c / np.r_[np.full(20, np.nan), c[:-20]] - 1

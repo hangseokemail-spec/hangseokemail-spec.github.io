@@ -13,6 +13,40 @@ import minervini as MV   # 미너비니 SEPA·시장 꼭지/바닥(2026-11-26 �
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+
+def _supertrend_loop_py(c_arr, ub_arr, lb_arr, m):
+    """pandas-ta-classic 0.9.0 슈퍼트렌드 반복과 같은 계산(한 줄씩 대응). 다른 점은 넘파이 칸 대신 파이썬 실수를 쓰는 것뿐.
+    서버엔 numba가 없어 패키지 반복이 순수 파이썬으로 돌아 종목당 0.4~1.4초가 걸렸다(12/23 진단 core/ops/chart_st_diag.txt)."""
+    nan = float("nan")
+    c, ub, lb = c_arr.tolist(), ub_arr.tolist(), lb_arr.tolist()
+    dir_, trend, long, short = [nan] * m, [nan] * m, [nan] * m, [nan] * m
+    fu = fl = nan
+    for i in range(1, m):
+        if fu != fu or fl != fl:
+            nu, nl, d = ub[i], lb[i], 1.0
+        else:
+            nu = ub[i] if ub[i] < fu or c[i - 1] > fu else fu
+            nl = lb[i] if lb[i] > fl or c[i - 1] < fl else fl
+            d = 1.0 if c[i] > fu else -1.0 if c[i] < fl else dir_[i - 1]
+        fu, fl = nu, nl
+        if fu != fu or fl != fl: continue
+        dir_[i] = d
+        if d > 0: trend[i] = long[i] = fl
+        else: trend[i] = short[i] = fu
+    return tuple(np.array(x, dtype=float) for x in (dir_, trend, long, short))
+
+
+def _fast_supertrend():
+    """numba가 없고 패키지가 위에서 옮긴 판(0.9.0)일 때만 반복을 바꿔 끼운다. 판이 바뀌면 패키지 것을 그대로 쓴다(느려도 값이 먼저)."""
+    import importlib, importlib.util
+    try: mod = importlib.import_module("pandas_ta_classic.overlap.supertrend")   # 패키지가 늦게 불러오므로 먼저 부른다
+    except ImportError: return
+    if importlib.util.find_spec("numba") is None and getattr(pta, "__version__", "") == "0.9.0" and hasattr(mod, "_supertrend_loop"):
+        mod._supertrend_loop = _supertrend_loop_py
+
+
+_fast_supertrend()
+
 # 특징 이름 → (각도, 화면 이름)
 FEATURES = {
     "d200": ("추세", "200일선 괴리"), "d50": ("추세", "50일선 괴리"), "slope200": ("추세", "200일선 기울기"),

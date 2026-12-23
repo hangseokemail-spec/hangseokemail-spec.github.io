@@ -12,6 +12,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import board  # noqa: E402
 import contract  # noqa: E402
 import council  # noqa: E402
 import pb as core  # noqa: E402
@@ -858,6 +859,21 @@ class Words(unittest.TestCase):
         self.assertEqual(watch.pricey('technical', up, 'wait', 'buy'), '')
 
 
+class Ready(unittest.TestCase):
+    """점수판은 타점이 이미 계산한 답을 읽는다. 묵었거나 덜 된 것은 읽지 않는다"""
+
+    def test_only_fresh_and_whole(self):
+        with tempfile.TemporaryDirectory() as d:
+            for t, over in (('AAA', {}), ('OLD', {'valid_until': NOW - dt.timedelta(hours=1)}), ('BAD', {'schema': 'x'})):
+                x = {**sig('technical'), 'chart': {'c': [1]}, 'subject': {'type': 'stock', 'ticker': t, 'name': t}}
+                x.update({k: v.isoformat() if hasattr(v, 'isoformat') else v for k, v in over.items()})
+                with open(f'{d}/{t}.json', 'w', encoding='utf-8') as f:
+                    json.dump(x, f)
+            got = board.ready([{'ticker': t} for t in ('AAA', 'OLD', 'BAD', 'NONE')], NOW, d)
+        self.assertEqual(list(got), ['AAA'])
+        self.assertNotIn('chart', got['AAA'])
+
+
 class Ahead(unittest.TestCase):
     """무엇이 일어나면 답이 바뀌나"""
     CALM = [100 + (i % 2) for i in range(61)]
@@ -902,6 +918,15 @@ class Ahead(unittest.TestCase):
         self.assertEqual(self.see(s, entry(s)), [])
         s['fundamental'] = None
         self.assertEqual(self.see(s, entry(s)), [])
+
+    def test_line_whose_answer_is_unknown_is_left_out(self):
+        """2026-12-23 03:54: 차트 자료가 빈 회사 하나에서 멈춰 점수판 전체가 만들어지지 않았다"""
+        s = self.world(('fundamental', 'entry_buy', '<', 90), f='wait')
+        s['fundamental']['detail'] = {'when': [{'to': 'buy', 'ans': '사세요', 'id': 'price', 'what': '값', 'now': '1', 'line': '2', 'gap': '', 'near': .4, 'when': 'price', 'x': 90}]}
+        s['technical'] = None
+        d = entry(s)
+        self.assertEqual(d['answer'], 'wait')
+        self.assertEqual(self.see(s, d), [])
 
     def test_earnings_date_is_last(self):
         s = self.world(('technical', 'entry_avoid', '<', 98))
