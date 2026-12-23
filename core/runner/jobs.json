@@ -6613,6 +6613,28 @@
    "priority": 10
   },
   {
+   "name": "runner-journal",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "where": "server",
+   "where_why": "서버 실행기 두 자리의 자체 기록(journal)은 서버에서만 보임",
+   "timeout_min": 2,
+   "mem_mb": 30,
+   "mem_src": "journalctl 끝 몇백 줄",
+   "cmd": [
+    "mkdir -p core/ops && { TZ=Asia/Seoul date '+# %F %T KST'; for u in seoks-runner@all seoks-runner@light; do echo \"## $u\"; journalctl -u \"$u\" --since '-25 min' --no-pager -o cat 2>&1 | grep -v '^$' | tail -120; done; } | python3 -c \"import re,sys; [sys.stdout.write(re.sub(r'(?i)(key|token|secret|pass|auth)[^\\s]*[=:]\\s*\\S+', r'\\1=‹가림›', re.sub(r'[A-Za-z0-9_\\-]{32,}', '‹가림›', l))) for l in sys.stdin]\" > core/ops/runner_journal.txt"
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/runner_journal.txt"
+    ],
+    "message": "실행기 자체 기록 {kst_hm}(서버 runner-journal)",
+    "theirs": true
+   },
+   "note": "12/23 금융 신선도: 08:35 뒤 허브 쪽 작업(타점·시장국면·저울·레이더)이 차례에 안 오르는 까닭을 실행기 자체 기록으로 봄. 깨울 때만(core/runner/kick/runner-journal.txt). 긴 글자(키 꼴)·key=값은 가림."
+  },
+  {
    "name": "seoks-fg",
    "lane": "seoks",
    "repo": "seoks",
