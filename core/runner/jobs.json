@@ -41,6 +41,8 @@
     "0 11 * * 6",
     "0 8 * * 0"
    ],
+   "after": ["pb-board", "chart-daily"],
+   "after_why": "12/23: 09:50 회차가 정시 칸이라 밀려 묵은 표시가 낮까지 남음 — 석스 콜이나 차트가 새 종가로 바뀌면 바로 다시 모음(20초)",
    "late_ok_min": 180,
    "cmd": [
     "python3 core/share/board.py build --guru \"$RUNNER_TMP/guru13f\" --top100 \"$RUNNER_TMP/top100\"",
@@ -10315,7 +10317,7 @@
    "late_ok_min": 150,
    "late_why": "12/23 금융 순환 남은 빈 곳(B 실행기): 밤 22:10·23:40 칸이 큰 자리 혼잡(pb-board 25~45분 시간 초과·etf-us-changes-kick 8분 실패 되풀이·backup-drive 48분)으로 기본 90분 안에 못 돌고 사라짐 — 150분이면 다음 칸 전까지 한 번은 돈다(칸 자체는 대개 '이미 됨' 건너뜀, 새 콜은 after로 바로)",
    "lane": "signal",
-   "priority": 8,
+   "priority": 9,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {
@@ -10385,7 +10387,8 @@
    "mem_src": "실측 최고(runner_log 12/12~22, 12/22 오퍼스 5.6 점검 — 옛 추정이 실제의 1/4 아래)",
    "need_1201": "아니오",
    "note": "O-hq-실적레이더-2판 4번(12/8 계정 B 일감 20261208-1345): core/radar/api_card.py — 녹취 정리본(digest/calls)·당일 보도자료·IR 준비 원고 → 사실 장부 카드(facts·left·bneck·changed·guide·said_vs_done, 사실마다 주인 한 칸, 인용 원문 대조는 코드·틀리면 그 사실만 1회 다시 묻고 그래도 틀리면 비움) → 비공개 seoks-ledger radar/cards_api/<발표일>-<티커>.json. 추출 = roles.json work, left·bneck = judge, 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보, 프롬프트 캐시 — 12/8 O-hq-API이관). 새 콜(발표 14일 안 정리본·당일 보도자료, 입력이 늘면 다시)은 언제든 — 정리본 수집·당일 감시가 올리면 after로 바로(12/18 MU 06:0x 보도자료 → 1차 카드). 메우기 --backfill 4(빈 마디순, AI 인프라 먼저, 회사마다 최근 4분기)는 13~21시·05:40~09:05엔 시작 안 함(코드가 막음), 밤·오전 cron 6번. 레이더 몫 하루 15달러·월 150달러(core/radar/api/runs 합계)를 넘으면 새 카드 시작 안 함 — 비용은 core/tools/ask_usage.py가 'radar|api-card' 줄로 core/ops/ask/에, 마지막 실행 요약 core/radar/api/last_run.json(인용 없음). --new-from 2026-12-15(리허설 전엔 화면에 안 섞이게)·--backfill-from 2026-12-16(리허설 통과 뒤) — 리허설 결과에 따라 날짜만 고침. 다시 돌리려면 kick 파일을 고침 · 12/8 15:19 석스님 API 적극 사용 → 메우기 12/9부터·회당 8곳(하루 약 48곳, 100곳 이틀) · 12/11 20:4x 전략실(석스님 20:33 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트\"): --new-from 2026-12-15 → 2026-12-09 — 새 콜(AVGO·COST·ORCL…)도 리허설을 기다리지 않고 바로 카드로(검사 check.ok 통과분만 화면에). 카드가 생기면 radar-rebuild가 after로 공개 화면·updates·handoff를 다시 그림",
-   "priority_why": "12/23 금융 신선도(실행기 순서 한곳 관리): 레이더 스레드가 6→9로 올린 것을 8로 — 묵은 종가 작업(타점 10, 석스 콜·차트·저울·국면 9) 바로 다음. 굶음(starve)·작은 자리(light_if)는 그대로"
+   "priority_why": "12/23 금융 신선도(실행기 순서 한곳 관리): 묵은 종가 작업이 모두 끝난 뒤(11:10) 레이더 스레드 요청 — 14일 넘은 콜 두 개는 13~21시에 못 만들어 13시 전에 한 번 돌게 우선 9·굶음 120",
+   "starve_min": 120
   },
   {
    "name": "radar-rebuild",
@@ -10448,6 +10451,7 @@
       "radar/index.html",
       "radar/updates.json",
       "radar/handoff.json",
+      "radar/latest.json",
       "radar/crosscheck.json",
       "core/signal/hq/inbox",
       "radar/coverage.json",
