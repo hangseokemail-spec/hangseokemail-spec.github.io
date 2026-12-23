@@ -1149,3 +1149,4 @@
 {"at": "2026-12-23T12:13:16+09:00", "app": "radar", "job": "api-card", "label": "ADBE 추출", "model": "claude-sonnet-5-6", "key": "B", "bucket": "report_card", "batch": false, "in": 117, "out": 3974, "cw": 17599, "cr": 2507, "usd": 0.084222}
 {"at": "2026-12-23T12:13:21+09:00", "app": "radar", "job": "api-card", "label": "ADBE 병목 판정", "model": "claude-opus-5-6", "key": "B", "bucket": "earnings", "batch": false, "in": 1443, "out": 557, "cw": 0, "cr": 2144, "usd": 0.017341}
 {"at": "2026-12-23T13:59+09:00", "app": "api-exec", "job": "20261223-1255-금융-새기준찾기", "label": "일감", "model": "claude-opus-5-6", "key": "B", "batch": false, "usd": 1.34, "turns": 30, "ok": true, "why": "올라온 지 60분 넘도록 B가 안 잡음", "min": 11.0, "bucket": "agent_exec"}
+{"at": "2026-12-23T14:25:34+09:00", "app": "reports", "job": "report-lens-bundle", "label": "Lens 묶음", "model": "claude-opus-5-6", "key": "B", "bucket": null, "batch": false, "in": 4569, "out": 93, "cw": 3418, "cr": 0, "usd": 0.037226}
