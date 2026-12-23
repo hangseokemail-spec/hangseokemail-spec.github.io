@@ -7593,11 +7593,13 @@
   },
   {
    "name": "disk-survey-1203",
-   "once": "2026-12-22T10:03",
-   "once_until": "2026-12-22T15:00",
+   "once": "2026-12-23T15:05",
+   "once_until": "2026-12-23T22:00",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
+    "python3 core/runner/disk.py survey --out core/ops/disk_survey_before.json",
+    "python3 core/runner/disk.py clean --hours 24 --prefix a1job --prefix a7job --prefix apix-a",
     "python3 core/runner/disk.py survey --out core/ops/disk_survey.json"
    ],
    "timeout_min": 20,
@@ -7617,7 +7619,7 @@
    "mem_src": "추정(du·파이썬)",
    "note": "O-hq-서버공간(12/3): /tmp·/srv/seoks 큰 것 상위 20·이름 갈래별 개수(정리 전·뒤) + 실행기 사용자 몫 48시간 넘은 /tmp·/srv/seoks/tmp 항목 정리(열린 파일 있는 항목 건너뜀). 다시 하려면 once 값을 바꿈",
    "enabled": true,
-   "off_note": "2026-12-13 대행 H3(D-hq-2026-12-13-W50마무리) — 끝난 한 번짜리라 끔(지우지 않음, core/b/results/20261213/서버예약-겹침.md 3절) · 12/22 09:35 다시 켬(디스크 87.2% — 무엇이 찼나 한 번 조사, 끝나면 once_until로 저절로 멈춤)",
+   "off_note": "12/23 15:05 다시 돌림(91.5% 즉시 편지 — 끝난 API 일감 작업 사본 a1job·a7job·apix-a만 24시간 기준으로 비우고 앞뒤 조사) · 2026-12-13 대행 H3(D-hq-2026-12-13-W50마무리) — 끝난 한 번짜리라 끔(지우지 않음, core/b/results/20261213/서버예약-겹침.md 3절) · 12/22 09:35 다시 켬(디스크 87.2% — 무엇이 찼나 한 번 조사, 끝나면 once_until로 저절로 멈춤)",
    "priority": 9
   },
   {

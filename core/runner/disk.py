@@ -128,9 +128,9 @@ def survey(a):
             c[1] += k
     rep['tmp_groups'] = sorted(({'dir': b, 'name': mask(n), 'owner': o, 'count': c, 'gb': round(kb / 1024 / 1024, 2)}
                                 for (b, n, o), (c, kb) in groups.items()), key=lambda x: -x['gb'])[:20]
-    srv = [(k, p) for k, p in du_k(ROOT, 2) if p != ROOT]
+    srv = [(k, p) for k, p in du_k(ROOT, 4) if p != ROOT]   # 깊이 4 — 저장소 사본·집 폴더 어느 것이 큰지까지(12/23)
     srv.sort(reverse=True)
-    rep['srv_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in srv[:20]]
+    rep['srv_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in srv[:60]]
     # 디스크 전체에서 큰 것(12/22 — 82%인데 /srv/seoks·/tmp를 다 더해도 절반이 안 됐음). 못 읽는 폴더는 빠지니 합이 used_gb보다 작다
     whole = sorted(((k, p) for k, p in du_k('/', 3) if p != '/' and k > 300 * 1024), reverse=True)
     rep['root_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in whole[:40]]
