@@ -1317,6 +1317,36 @@
    "light_if_why": "12/22 13:14 작은 자리에서 80초·RSS 106MB로 끝난 적 있음(클라우드 최대 179MB) — 큰 자리가 긴 작업으로 차 있고 마지막 성공이 한 시간 넘게 묵었으면 작은 자리에서"
   },
   {
+   "name": "pb-future-log",
+   "lane": "signal",
+   "priority": 3,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "비공개 시험 기록이라 원장에만 씀 · 키 없음 · 공개 점수판과 원장의 어닝콜 카드를 읽음",
+   "mem_mb": 250,
+   "mem_src": "잼 173MB·51초(12/23 클라우드 341곳)",
+   "timeout_min": 10,
+   "cron": [
+    "50 10 * * 2-6",
+    "20 20 * * *"
+   ],
+   "late_ok_min": 300,
+   "after": [
+    "pb-board"
+   ],
+   "cmd": [
+    "LEDGER=\"$PWD\" python3 pb/future/log.py \"$RUNNER_HUB\""
+   ],
+   "commit": {
+    "paths": [
+     "pb/future/log"
+    ],
+    "message": "석스 콜 두 답 기록 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "지금 규칙의 답과 나쁜 경우의 모자람까지 본 답을 나란히 적음(비공개 시험, AI 부르지 않음, 공개 화면은 그대로). 같은 점수판 날짜는 한 번만. 채점 2027-06-30·2027-12-30·2028-12-29(원장 pb/future/README.md)"
+  },
+  {
    "name": "pb-live",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
