@@ -87,8 +87,10 @@ def main():
     out += ['## 지금 쥐인 잠금', *(held or ['- 없음']), '']
     for n in ('sched.json', 'light_pass.json'):
         try:
-            out += [f'## {n} (파일 시각 {mtime(os.path.join(A.root, "state", n))})', clean(open(os.path.join(A.root, 'state', n), encoding='utf-8').read()[:600]), '']
-        except OSError:
+            js = json.load(open(os.path.join(A.root, 'state', n), encoding='utf-8'))
+            js = {k: v for k, v in js.items() if not isinstance(v, (dict, list))} if isinstance(js, dict) else js
+            out += [f'## {n} (파일 시각 {mtime(os.path.join(A.root, "state", n))}, 글자·숫자 칸만)', clean(json.dumps(js, ensure_ascii=False))[:1200], '']
+        except (OSError, ValueError):
             out += [f'## {n}: 없음', '']
     out += ['## 작업실 상태 서버(시각만, KST)', f'- seoks-radar-api 켜진 시각: {unit_since("seoks-radar-api")}',
             f'- 서버 order_api.py: {mtime(os.path.join(A.root, "hub/core/workroom/order_api.py"))}',
