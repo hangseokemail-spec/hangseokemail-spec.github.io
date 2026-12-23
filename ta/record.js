@@ -33,6 +33,6 @@ const record = (S, {sgn, p0, esc}, wide) => {
     ...(wide ? [] : [['신호', sig]]),
     ['다른 신호', `<h2>널리 쓰는 신호와 비교하면</h2><ul class="bars div">${list.map(dv).join('')}</ul><p class="sub gap">신호 다음 날 사서 20거래일 뒤, 같은 날 전체 종목의 평균보다 얼마나 더 벌었는지입니다. "BUY"의 차이는 ${chance(B.t20)}.</p>`],
     ['매매', `<div class="two trd"><div><h2>사서 파는 가격까지 들고 가면</h2><table><tbody><tr><td>거래 수</td><td>${T.n.toLocaleString()}번</td></tr><tr><td>이익으로 끝난 거래</td><td>${p0(T.win)}</td></tr><tr><td>이익일 때 평균</td><td>${pc(T.avg_win)}</td></tr><tr><td>손실일 때 평균</td><td>${pc(T.avg_loss)}</td></tr><tr><td>한 번 평균</td><td>${pc(T.mean)}</td></tr><tr><td>보유 기간 평균</td><td>${Math.round(T.hold_days)}거래일</td></tr></tbody></table></div>
-      <div><h2>파는 가격이 하는 일</h2><ul class="bars">${bar('규칙대로 했을 때 최대 하락', -H.rule[1], 1, 'go')}${bar('계속 보유했을 때', -H.hold[1], 1, '')}</ul><p class="sub gap">종목 하나씩 비교한 가운데 값입니다. 수익을 늘리는 장치가 아니라 손실의 크기를 정하는 장치입니다. 연 수익이 그냥 보유했을 때보다 높았던 종목은 ${p0(H.better_cagr)}뿐입니다.</p></div></div>`]
+      <div><h2>파는 가격이 하는 일</h2><ul class="bars">${bar('규칙대로 했을 때 최대 하락', -H.rule[1], 1, 'k2')}${bar('계속 보유했을 때', -H.hold[1], 1, '')}</ul><p class="sub gap">종목 하나씩 비교한 가운데 값입니다. 수익을 늘리는 장치가 아니라 손실의 크기를 정하는 장치입니다. 연 수익이 그냥 보유했을 때보다 높았던 종목은 ${p0(H.better_cagr)}뿐입니다.</p></div></div>`]
   ];
 };

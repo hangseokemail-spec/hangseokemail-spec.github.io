@@ -13,7 +13,7 @@
   const CSS = `
 .skc,.skc-t{--ku:var(--up,light-dark(#d23b2f,#ff7467));--kd:var(--down,light-dark(#2f62cf,#7da5ff));--ki:var(--ink,light-dark(#10130f,#f1f3ee));--ks:var(--soft,light-dark(#5a6058,#a5ada1));--kl:var(--line,light-dark(#dfe2dc,#30352e));--kb:var(--bg,light-dark(#fff,#121411));
 --kp:color-mix(in oklab,var(--ki) 6%,var(--kb));--kg:color-mix(in oklab,var(--ki) 7%,var(--kb));--k5:light-dark(#c3c8cf,#5d646d);--k20:light-dark(#b8925a,#cfae7a);--k60:light-dark(#8b7aa8,#b3a3cf);--k120:light-dark(#8b929c,#8d95a0);--kt:light-dark(#7f93a8,#93a7bc);--ka:light-dark(#a5748b,#cc9db2);--kj:light-dark(#858b5c,#b5bb8a);--kc:light-dark(#8388b0,#a3a8cc);--imacd:light-dark(#a2754f,#d1a57f);--isto:light-dark(#5a8aa3,#8bb8cf);--iobv:light-dark(#96709a,#c4a0c8);--irsi:light-dark(#558a7e,#87b9ae);--imfi:light-dark(#858b5c,#b5bb8a);--idis:light-dark(#6a6796,#a9a6d0);--iatr:light-dark(#7d6552,#b89f8a);--iadx:light-dark(#587560,#92b09a);--ksig:light-dark(#9aa0a8,#8d949c);
---kgo:light-dark(#d23b2f,#ff7467);--kslow:light-dark(#757d88,#959da8);--kstop:light-dark(#2f62cf,#7da5ff);--ksome:light-dark(#6d8fdc,#6f93e6);--kon:light-dark(#fff,#121411)}
+--kgo:light-dark(#0b8a4b,#5fcf95);--kslow:light-dark(#d49500,#e3b81f);--kslowt:light-dark(#8a5f00,#f0c04a);--kstop:light-dark(#d6332a,#ff7467);--ksome:light-dark(#eba69f,#b5564d);--kon:light-dark(#fff,#121411)}
 .skc{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;height:100%;min-height:0;min-width:0;color:var(--ki);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;word-break:keep-all;text-align:left;letter-spacing:0}
 .skc *{box-sizing:border-box;min-width:0}.skc p{margin:0}.skc button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin:0}
 .skc :focus-visible{outline:3px solid var(--ki);outline-offset:-3px}
@@ -132,7 +132,7 @@
       return [p > 100 ? 1 : p < 0 ? -1 : 0, `아래에서 ${p0(p)}%`, tight ? '밴드가 바짝 좁아졌습니다. 곧 크게 움직일 수 있지만 방향은 알 수 없습니다.' : p > 100 ? '평소 변동 범위의 위쪽을 넘었습니다. 상승세가 강하지만 과열이기도 합니다.' : p < 0 ? '평소 변동 범위의 아래쪽을 벗어났습니다.' : p > 50 ? '평소 변동 범위 안에서 위쪽 절반에 있습니다.' : '평소 변동 범위 안에서 아래쪽 절반에 있습니다.'] }},
     ich: {n: '일목 구름', over: 1, c: 'var(--kc)', say: (I, C) => { const i = C.c.length - 1, c = C.c[i], a = Math.max(I.sa[i], I.sb[i]), b = Math.min(I.sa[i], I.sb[i]), x = last(I.tk) > last(I.kj) ? '전환선이 기준선 위입니다.' : '전환선이 기준선 아래입니다.';
       return !nz(I.sb[i]) ? [0, '없음', '봉이 부족해 그리지 못합니다.'] : c > a ? [1, '구름 위', '구름이 아래에서 받칩니다. ' + x] : c < b ? [-1, '구름 아래', '구름이 위에서 누릅니다. ' + x] : [0, '구름 속', '방향이 정해지지 않은 구간입니다. ' + x] }},
-    sup: {n: '슈퍼트렌드', over: 1, c: 'var(--kgo)', say: (I, C, u, f) => { const s = last(I.sd), n = I.sd.length - 1; let k = 0; while (k < n && I.sd[n - k] === s) k++;
+    sup: {n: '슈퍼트렌드', over: 1, c: 'var(--ku)', say: (I, C, u, f) => { const s = last(I.sd), n = I.sd.length - 1; let k = 0; while (k < n && I.sd[n - k] === s) k++;
       return s ? [s, s > 0 ? '오름' : '내림', `${f(last(I.st))}${s > 0 ? ' 아래로 끝나면 내림으로' : ' 위로 끝나면 오름으로'} 바뀝니다. 지금 방향은 ${k}${u === '달' ? '개월' : u === '일' ? '거래일' : '주'}째입니다.`] : [0, '없음', '봉이 모자랍니다.'] }},
     sr: {n: '지지와 저항', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const c = last(C.c), a = I.lev.find(g => g.up), b = I.lev.find(g => !g.up), w = g => f(g.p) + (g.k > 1 ? `(${g.k}번)` : '');
       const x = a ? a.p / c - 1 : null, y = b ? 1 - b.p / c : null;
@@ -323,7 +323,7 @@
       for (let i = 0; i < N; i++) { const q = X[i] >= O[i] ? 'u' : 'd', a = y(Math.max(O[i], X[i])), b = Math.max(1.2, y(Math.min(O[i], X[i])) - a); wick[q] += `M${f1(x(i))} ${f1(y(Hh[i]))}V${f1(y(Ll[i]))}`; body[q] += `M${f1(x(i) - bw / 2)} ${f1(a)}h${f1(bw)}v${f1(b)}h-${f1(bw)}z` }
       for (const q of 'ud') b_ += `<path d="${wick[q]}" stroke="var(--k${q})" stroke-width="${thin}"/><path d="${body[q]}" fill="var(--k${q})"/>`;
       const mas = MA.filter(m => mini ? ['m20', 'm60', 'm200'].includes(m[0]) : true); if (on.has('ma')) mas.forEach(([k, , w]) => b_ += ln(P[k], maCol(k), mini ? Math.min(w, 2) : w)); else if (tf === 'd') b_ += ln(P.m200, 'var(--ki)', 2.6);
-      if (on.has('sup')) [1, -1].forEach(d => b_ += ln(P.st.map((p, i) => P.sd[i] === d ? p : null), `var(--${d > 0 ? 'kgo' : 'kstop'})`, 2.4));
+      if (on.has('sup')) [1, -1].forEach(d => b_ += ln(P.st.map((p, i) => P.sd[i] === d ? p : null), `var(--${d > 0 ? 'ku' : 'kd'})`, 2.4));
       const ends = mini ? [] : [[Hh.indexOf(Math.max(...Hh)), Hh, '최고', -7], [Ll.indexOf(Math.min(...Ll)), Ll, '최저', 17]].map(([i, a, w, dy]) => ({x: x(i), y: Math.min(y(a[i]) + dy, B - 1), s: `${w} ${money(a[i], t)}`}));
       let ly = -99; if (on.has('sr')) i_.lev.forEach((q, j) => { if (q.p > hi || q.p < lo || small && j && i_.lev[j - 1].up === q.up) return; b_ += `<line x1="0" x2="${PW}" y1="${f1(y(q.p))}" y2="${f1(y(q.p))}" stroke="var(--ks)" stroke-width="1.4" stroke-dasharray="10 5"/>`; const Y = y(q.p) + (q.up ? -5 : 15), far = ends.some(e => e.x < 210 && Math.abs(e.y - Y) < 16); if (Math.abs(Y - ly) < 15) return; ly = Y; lab += tx(far ? PW - 6 : 4, Y, `${q.up ? '저항' : '지지'} ${short(q.p)}${q.k > 1 ? `, ${q.k}번` : ''}`, `class="h" font-weight="600"${far ? ' text-anchor="end"' : ''}`) });
       if (on.has('mk')) { crosses(i_).forEach(q => { const i = q.i - k0; if (i < 0 || i >= N) return; const Y = q.u ? Math.min(y(Ll[i]) + 12, B - 24) : Math.max(y(Hh[i]) - 12, TT + 24), e = x(i) < 40 ? 'start' : x(i) > PW - 40 ? 'end' : 'middle'; lab += `<path d="M${f1(x(i))} ${f1(Y)}l-6 ${q.u ? 10 : -10}h12z" fill="var(--${q.u ? 'ku' : 'kd'})"/>` + tx(x(i), Y + (q.u ? 23 : -14), q.u ? '골든' : '데드', `class="h" font-weight="700" text-anchor="${e}"`) }) }
@@ -331,7 +331,7 @@
       Z.forEach(z => { if (!z.off) b_ += `<path d="M0 ${f1(z.y0)}H${PW}" fill="none" stroke="${z.col}" stroke-width="${z.p === now ? 1 : 2}" stroke-dasharray="${z.p === now ? '2 4' : '8 4'}"/>` });
       g += `<g clip-path="url(#${cid})">${b_}</g>${lab}`;
       /* 지금 값만 꽉 찬 딱지, 사고파는 값은 옅은 바탕에 색 글자 */
-      const soft = z => z.p === now ? z.col : `color-mix(in oklab,${z.col} 13%,var(--kb))`, tone = z => z.p === now ? z.ink : z.col === 'var(--ksome)' ? 'var(--kstop)' : z.col;
+      const soft = z => z.p === now ? z.col : `color-mix(in oklab,${z.col} 13%,var(--kb))`, tone = z => z.p === now ? z.ink : z.col === 'var(--ksome)' ? 'var(--kstop)' : z.col === 'var(--kslow)' ? 'var(--kslowt)' : z.col;
       Z.forEach(z => { const X_ = PW + (mini ? 3 : 6); if (!z.off && Math.abs(z.y - z.y0) > 1) g += `<path d="M${PW} ${f1(z.y0)}L${X_} ${f1(z.y)}" stroke="${z.col}" stroke-width="1.5"/>`;
         g += mini ? `<rect x="${X_}" y="${f1(z.y - 9)}" width="${R - 3}" height="18" rx="3" fill="${soft(z)}"/><text x="${X_ + 4}" y="${f1(z.y + 4)}" font-size="12" font-weight="700" fill="${tone(z)}" style="stroke:none">${Math.abs(z.p) >= 1000 ? money(z.p, t) : z.p.toFixed(1)}${z.off.trim()}</text>`
           : `<rect x="${X_}" y="${f1(z.y - 18)}" width="${R - 6}" height="36" rx="4" fill="${soft(z)}"/><text x="${X_ + (small ? 4 : 8)}" y="${f1(z.y - 4)}" font-size="${small ? 11 : 12}" fill="${tone(z)}">${z.a}${z.off}</text><text x="${X_ + 8}" y="${f1(z.y + 12)}" font-size="${money(z.p, t).length > 8 ? 13 : 15}" font-weight="700" fill="${tone(z)}">${money(z.p, t)}</text>` });
@@ -373,7 +373,7 @@
       const lv = C().live && k0 + i === C().c.length - 1, hm = day_(o).at;
       a.innerHTML = `<b>${date(D[i])}</b>${lv ? `<span>장중${hm ? ' ' + hm : ''}</span>` : ''}${slim || C().part && tf === 'd' && k0 + i === C().c.length - 1 ? '' : `<span>시 <b>${money(O[i], t)}</b></span><span>고 <b>${money(Hh[i], t)}</b></span><span>저 <b>${money(Ll[i], t)}</b></span>`}<span class="${k}">${lv ? '지금' : '종'} <b>${money(X[i], t)}</b> ${ch > 0 ? '▲' : ch < 0 ? '▼' : ''} ${sg(ch, 2)}</span>${s && !slim && !lv ? `<span>${s[0]}</span>` : ''}`;
       const u = UNIT[tf], L = on.has('ma') ? MA.map(([m, w]) => [maCol(m), w + u, P[m]]) : tf === 'd' ? [['var(--ki)', '200일', P.m200]] : [];
-      if (on.has('ich') && !slim) L.push(['var(--ka)', '전환선', P.tk], ['var(--kj)', '기준선', P.kj]); if (on.has('bb') && !slim) L.push(['var(--kt)', '밴드 위', P.bu], ['var(--kt)', '밴드 아래', P.bl]); if (on.has('sup') && !slim) L.push([P.sd[i] > 0 ? 'var(--kgo)' : 'var(--kstop)', '슈퍼트렌드', P.st]);
+      if (on.has('ich') && !slim) L.push(['var(--ka)', '전환선', P.tk], ['var(--kj)', '기준선', P.kj]); if (on.has('bb') && !slim) L.push(['var(--kt)', '밴드 위', P.bu], ['var(--kt)', '밴드 아래', P.bl]); if (on.has('sup') && !slim) L.push([P.sd[i] > 0 ? 'var(--ku)' : 'var(--kd)', '슈퍼트렌드', P.st]);
       $('[data-b]').innerHTML = L.filter(q => nz(q[2][i])).map(([c, w, q]) => `<span><i style="border-color:${c}"></i>${w}${slim ? '' : ` <b>${money(q[i], t)}</b>`}</span>`).join('') || '&nbsp;';
       ['a', 'b'].forEach(k => { const e = $(`[data-${k}]`), h = e.offsetHeight; if (h > (+e.dataset.h || 0)) { e.dataset.h = h; e.style.minHeight = h + 'px' } });   // 십자선을 옮길 때 줄이 늘었다 줄며 차트가 흔들리지 않게
       $$('[data-v]').forEach(e => { if (read[e.dataset.v]) e.innerHTML = G.told_(e.dataset.v, i) }) };
