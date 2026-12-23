@@ -17,16 +17,16 @@
 
 
 body{background:#5b0d22;color:#ffc2c9;font-family:HM;font-weight:500}
-.w{position:absolute;font-size:158px;line-height:1;letter-spacing:-.055em;white-space:nowrap}
-.c{left:508px}.x{color:#8e2b43}
-.s{position:absolute;font-size:25px;line-height:1.5;letter-spacing:-.02em;font-weight:400}
+.w{position:absolute;font-size:150px;line-height:1;letter-spacing:-.022em;white-space:nowrap}
+.c{left:505px}.x{color:#8e2b43}
+.s{position:absolute;font-size:27px;line-height:1.5;letter-spacing:-.02em;font-weight:400}
 </style><div id="C" style="position:absolute;inset:0;touch-action:none;cursor:grab"></div>
-<div class="w" style="left:36px;top:431px">오늘은</div><div class="w" style="left:978px;top:431px">어때?</div>
+<div class="w" style="left:38px;top:431px">오늘은</div><div class="w" style="left:972px;top:431px">어때?</div>
 <div class="s" style="left:44px;top:40px;white-space:nowrap">손가락으로 가운데 낱말을 굴리면<br>문장이 바뀝니다.</div>
-<div class="s" id="P" style="left:982px;bottom:40px;white-space:nowrap"></div>
+<div class="s" id="P" style="right:44px;text-align:right;bottom:40px;white-space:nowrap"></div>
 <script>
 const N=[['순두부','언덕 위 두붓집, 걸어서 열한 분.','지금 두 자리 비었습니다.'],['떡만두','시장 끝 만둣집, 걸어서 여덟 분.','지금 일곱 자리 비었습니다.'],['김치찜','다리 건너 밥집, 걸어서 열네 분.','십 분 기다립니다.'],['칼국수','골목 안 칼국숫집, 걸어서 여섯 분.','지금 네 자리 비었습니다.'],['메밀면','우체국 옆 국숫집, 걸어서 아홉 분.','지금 세 자리 비었습니다.'],['굴국밥','역 앞 국밥집, 걸어서 네 분.','오 분 기다립니다.'],['비빔밥','학교 앞 밥집, 걸어서 일곱 분.','지금 다섯 자리 비었습니다.']];
-const C=document.getElementById('C'),P=document.getElementById('P'),H=170,Q=['#fff','#a43a55','#7c2239','#661329'];let at=3,y0=null,a0;
+const C=document.getElementById('C'),P=document.getElementById('P'),H=170,Q=['#fff','#a43a55','#842a42','#701c33'];let at=3,y0=null,a0;
 C.innerHTML=N.map(n=>`<div class="w c">${n[0]}</div>`).join('');const E=[...C.children];
 function draw(){const m=Math.round(at);E.forEach((e,i)=>{let d=((i-at)%7+10.5)%7-3.5;e.style.top=433+d*H+'px';e.style.color=Q[Math.min(3,Math.abs(Math.round(d)))]});const n=N[(m%7+7)%7];P.innerHTML=n[1]+'<br>'+n[2]}
 onpointerdown=e=>{y0=e.clientY;a0=at};onpointermove=e=>{if(y0!==null){at=a0-(e.clientY-y0)/H;draw()}};onpointerup=onpointercancel=()=>{y0=null;at=Math.round(at);draw()};

@@ -45,8 +45,18 @@ def rose(x,y,r,c1,c2,c3):
     cir(x,y,r*.16,Y)
 for y,r in((168,50),(866,38)):rose(683,y,r,'#c4162c','#ff4f6d','#ffb3c4')
 # 5. 글자: 두 줄. 붉은 얼굴, 흰 테, 검은 테, 노란 옆면, 파란 그늘
+# 기둥(ㅣ ㅏ)이 닿소리와 붙지 않게 벌리고, 눌린 속공간은 세로로 키운다
+def loose(c,q):
+    ps=polys(q);o=[]
+    x0,_,x1,_=q.bounds
+    for p in ps:
+        a,b,e,d=p.bounds
+        if c in '사히' and a>x0+(x1-x0)*.45 and d-b>(q.bounds[3]-q.bounds[1])*.8:p=A.translate(p,{'사':22,'히':18}[c],0)
+        if p.interiors:p=Polygon(p.exterior,[A.scale(Polygon(h),1,{'무':1.9,'오':1.5}.get(c,1)).exterior for h in p.interiors])
+        o.append(p)
+    return U(o)
 def word(t,size,y,top,bot,tr=0):
-    f=font('Black Han Sans','400',t,size,tr);wd=f[-1][2]+f[-1][3];g=U([A.translate(q,683-wd/2,y) for c,q,x,a in f])
+    f=font('Black Han Sans','400',t,size,tr);wd=f[-1][2]+f[-1][3];g=U([A.translate(loose(c,q),683-wd/2+({'무':-24,'사':-22,'히':8}.get(c,0)),y) for c,q,x,a in f])
     s=sweep(g.buffer(9),0,30)
     o=path(sweep(g.buffer(9),0,52).buffer(5),K,.15)+path(sweep(g.buffer(9),0,48),B,.15)+path(s.buffer(3.5),K,.15)+path(s,Y,.15)+path(g.buffer(12.5),K,.15)+path(g.buffer(9),W_,.15)+path(g.buffer(1.5),K,.12)
     x0,y0,x1,y1=g.bounds;mid=(y0+y1)/2
@@ -54,7 +64,7 @@ def word(t,size,y,top,bot,tr=0):
     o+=path(g,bot,.12)+path(up,top,.12)
     e=g.buffer(-5);e=e.difference(A.translate(e,5,5)).buffer(-.7).buffer(.7);o+=path(U([p for p in polys(e) if p.area>60]),W_,.1)
     return o
-ad(word('오늘도',256,462,'#ff4a3a','#c9122a',22));ad(word('무사히',256,746,'#ff4a3a','#c9122a',22))
+ad(word('오늘도',256,462,'#ff4a3a','#c9122a',22));ad(word('무사히',256,746,'#ff4a3a','#c9122a',14))
 # 양옆 새: 붓 세 번으로 꺾은 제비
 def bird(s):
     X=lambda x:683+s*(218+(x-215)*1.22-683);f=lambda p,w:ln([(X(x),512+(y-512)*1.22,k) for x,y,k in p],w*1.22)

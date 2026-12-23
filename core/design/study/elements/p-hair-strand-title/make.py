@@ -27,7 +27,7 @@ def hair(pts,w,nc,per,fall=0,fallp=0,prof=None,floor=None,late=.35):
         uc=np.clip(rng.normal(0,.5),-1,1);a=int(rng.beta(1,6)*m*.5);b=max(a+5,m-int(rng.beta(1,5)*m*late))
         ph=rng.uniform(0,6.3);am=rng.uniform(.02,.13)
         N=np.c_[-T[:,1],T[:,0]];off=(uc+am*np.sin(ph+5*s))*W
-        P=list((C+N*off[:,None])[a:b]);bk=rng.exponential(17);P=[P[0]-T[a]*bk+rng.normal(0,3,2)]+P;D=[w*.42*min(1,.12+.22*v) for v in range(len(P))]
+        P=list((C+N*off[:,None])[a:b]);bk=min(38,rng.exponential(17));P=[P[0]-T[a]*bk+rng.normal(0,3,2)]+P;D=[w*.42*min(1,.12+.22*v) for v in range(len(P))]
         d=T[min(b-1,m-1)].copy();x,y=P[-1];falls=rng.random()<fallp
         L_=(fall*rng.uniform(.12,1) if falls else rng.uniform(8,60));k=rng.uniform(.14,.34) if falls else .05
         wv=rng.uniform(0,6.3);sw=rng.uniform(.03,.16);dr=rng.normal(0,.03);st=17;ns=max(2,int(L_/st));side=None
@@ -54,15 +54,15 @@ L['d']=[]
 P1=([0,.15,.5,1],[.35,1,.8,.4])
 H=([0,.06,.5,.92,1],[.4,1.05,.7,1.1,.6])
 hair([(418,84),(402,190),(346,290),(234,384)],26,17,17,190,.5,prof=P1)
-hair([(406,176),(462,262),(526,322),(604,350)],25,15,16,300,.6,prof=P1)
-hair([(162,470),(306,452),(486,458),(642,444)],23,30,17,470,.34,prof=H,late=.75)
+hair([(406,176),(462,262),(516,316),(576,340)],25,15,16,70,.4,prof=P1)
+hair([(162,470),(306,452),(486,458),(622,446)],23,30,17,170,.22,prof=H,late=.75)
 hair([(412,450),(419,520),(411,590),(416,640)],33,46,14,560,1,prof=([0,.3,1],[.7,1.05,.95]),floor=962,late=.7)
-hair([(884,92),(906,112),(926,142)],16,9,15,prof=P1)
-hair([(772,206),(880,190),(1036,190)],17,16,16,230,.3,prof=H,late=.6)
-hair([(912,196),(890,276),(836,338),(742,394)],24,16,16,300,.55,prof=P1)
-hair([(906,246),(968,310),(1024,350),(1100,378)],22,14,16,430,.6,prof=P1)
-hair([(908,416),(914,470),(908,534)],24,14,15,prof=P1)
-hair([(676,556),(820,538),(990,544),(1150,530)],25,52,17,640,.6,prof=H,floor=966,late=.85)
+hair([(872,58),(898,84),(920,122)],18,12,15,prof=P1)
+hair([(772,206),(880,190),(1036,190)],18,20,16,40,.2,prof=H,late=.6)
+hair([(912,196),(890,276),(836,338),(752,392)],24,16,16,60,.4,prof=P1)
+hair([(906,246),(968,310),(1024,350),(1096,376)],22,14,16,60,.4,prof=P1)
+hair([(912,424),(918,520),(914,640)],27,24,15,prof=P1)
+hair([(690,668),(830,650),(1000,656),(1180,640)],30,52,17,150,.3,prof=H,floor=966,late=.6)
 svg='<svg class="art" viewBox="0 0 1366 1024"><defs><radialGradient id="g" cx=".52" cy=".34" r=".85"><stop offset="0" stop-color="#dfe5d3"/><stop offset=".5" stop-color="#b9c4b1"/><stop offset="1" stop-color="#6f8078"/></radialGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#31423d" stop-opacity="0"/><stop offset="1" stop-color="#22312d" stop-opacity=".72"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="9"/></filter></defs><rect width="1366" height="1024" fill="url(#g)"/><rect y="800" width="1366" height="224" fill="url(#w)"/>'
 al=''.join(L['a'][::4])
 svg+=f'<path d="{al}" fill="none" stroke="#2d3b35" stroke-width="5" opacity=".10" filter="url(#b)" transform="translate(16 12)"/>'
@@ -71,7 +71,8 @@ for k,c,w in(('d','#14201b',.8),('a','#070d0b',1.25),('b','#15211d',1),('c','#54
 svg+='</svg>'
 t1='저수지에 물을 뺀 지 사흘, 풀이 아직 자란다';t2='11월 6일 전국 극장';t3='열두 살 아래는 보호자와 함께도 볼 수 없습니다'
 css='''.t{position:absolute;font-family:"Gowun Batang";color:#16211d}
-.t1{left:74px;top:560px;font-size:25px;line-height:1.75;letter-spacing:.02em;writing-mode:vertical-rl;height:300px}
-.t2{left:74px;bottom:62px;font-size:22px;color:#eef2e6}.t3{right:74px;bottom:62px;font-size:16px;color:#dfe6d8}'''
+.t1{right:74px;top:92px;font-size:31px;line-height:1.6;letter-spacing:.02em;writing-mode:vertical-rl;height:380px}
+.t2{right:74px;bottom:54px;font-size:32px;color:#eef2e6}.t3{right:74px;bottom:62px;font-size:16px;color:#dfe6d8}'''
 body=svg+f'<p class="t t1">저수지에 물을 뺀 지 사흘,<br>풀이 아직 자란다</p><p class="t t2">{t2}</p>'
 write('p-hair-strand-title',css,body,[face('Gowun Batang',400,t1+t2)])
+p=S+'/elements/p-hair-strand-title/demo.html';h=open(p).read().replace('<title>견본','<title>수초');open(p,'w').write(h)

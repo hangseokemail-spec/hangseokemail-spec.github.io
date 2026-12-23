@@ -16,9 +16,9 @@ def put(txt,x0,y1,wid,h,gap=22):
             dr.polygon([(a*2,b*2) for a,b in q.exterior.coords],fill=255)
             for r in q.interiors: dr.polygon([(a*2,b*2) for a,b in r.coords],fill=0)
         x+=w+gap
-put('막이',62,432,[330,256],374);put('오르면',402,846,[290,284,300],372)
+put('막이',62,436,[372,270],384,26);put('오르면',402,846,[290,284,300],366)
 M=np.asarray(m.resize((WW,HH)),float)/255
-D=gaussian_filter(M,5)
+D=gaussian_filter(M,3.2)
 P=11.0;ys=np.arange(-6,955,6)
 hem=lambda x:905+58*np.cos((x/WW-.5)*2*np.pi*3)*0-0
 def col(x0,w0,w1,color):
@@ -31,12 +31,13 @@ def col(x0,w0,w1,color):
     return 'M'+'L'.join(f'{a:.1f} {b:.0f}' for a,b in np.vstack([simp(L),simp(R)]))+'Z'
 dk=lt=''
 for i in range(-1,int(WW/P)+2):
-    x=i*P;dk+=col(x,3.0,7.4,'');lt+=col(x+P*.5,1.0,2.6,'')
+    x=i*P;dk+=col(x,1.7,9.0,'');lt+=col(x+P*.5,1.7,1.7,'')
 hem='M0 1024V912'
 for i in range(0,int(WW/P)+2):
     x=i*P;y=912+7*math.sin(x/WW*math.pi*4);hem+=f'Q{x+P/2:.1f} {y+13:.1f} {x+P:.1f} {y:.1f}'
 hem+='V1024Z'
-svg=f'''<svg class="art" viewBox="0 0 {WW} {HH}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3123f"/><stop offset=".6" stop-color="#d81e4f"/><stop offset="1" stop-color="#ff6a4a"/></linearGradient><filter id="bb"><feGaussianBlur stdDeviation="8"/></filter><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity="0"/><stop offset="1" stop-color="#ffd27a" stop-opacity=".55"/></linearGradient><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#ffd98a"/></linearGradient><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c0320"/><stop offset="1" stop-color="#5c0630"/></linearGradient><linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f7a"/><stop offset="1" stop-color="#ffe3a0"/></linearGradient></defs><rect width="{WW}" height="{HH}" fill="url(#g)"/><path d="{dk}" fill="url(#d)"/><path d="{lt}" fill="url(#l)"/><rect y="700" width="1366" height="240" fill="url(#gl)"/><path d="{hem}" fill="#2c0320" opacity=".35" filter="url(#bb)" transform="translate(0 0)"/><path d="{hem}" fill="url(#st)"/></svg>'''
+svg=f'''<svg class="art" viewBox="0 0 {WW} {HH}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0244f"/><stop offset=".6" stop-color="#ea3352"/><stop offset="1" stop-color="#ff6a4a"/></linearGradient><filter id="bb"><feGaussianBlur stdDeviation="8"/></filter><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity="0"/><stop offset="1" stop-color="#ffd27a" stop-opacity=".55"/></linearGradient><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#ffd98a"/></linearGradient><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c0320"/><stop offset="1" stop-color="#3c0426"/></linearGradient><linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f7a"/><stop offset="1" stop-color="#ffe3a0"/></linearGradient></defs><rect width="{WW}" height="{HH}" fill="url(#g)"/><path d="{dk}" fill="url(#d)"/><path d="{lt}" fill="url(#l)"/><rect y="700" width="1366" height="240" fill="url(#gl)"/><path d="{hem}" fill="#2c0320" opacity=".35" filter="url(#bb)" transform="translate(0 0)"/><path d="{hem}" fill="url(#st)"/></svg>'''
 t='무대 뒤에서만 스무 해를 노래한 사람';t2='창작 음악극, 3월 14일 첫 공연'
-css='.a{position:absolute;font-family:"Gothic A1";font-weight:800;color:#3a0428;bottom:28px;font-size:27px;letter-spacing:-.02em}.t1{left:62px}.t2{right:62px}'
+css='.a{position:absolute;font-family:"Gothic A1";font-weight:800;color:#3a0428;bottom:24px;font-size:33px;letter-spacing:-.02em}.t1{left:62px}.t2{right:62px}'
 write('p-curtain-pleat-title',css,svg+f'<p class="a t1">{t}</p><p class="a t2">{t2}</p>',[face('Gothic A1',800,t+t2)])
+p=S+'/elements/p-curtain-pleat-title/demo.html';h=open(p).read().replace('<title>견본','<title>막이 오르면');open(p,'w').write(h)

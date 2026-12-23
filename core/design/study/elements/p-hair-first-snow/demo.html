@@ -15,7 +15,7 @@
 }
 
 
-*{margin:0;box-sizing:border-box}html{background:#ddd}.pg{position:relative;width:1366px;height:1024px;overflow:hidden;word-break:keep-all;margin:auto}canvas{position:absolute;left:0;top:0;width:1366px;height:1024px}.a{position:absolute}.pg{background:linear-gradient(#cfd9e2,#e9eef2 70%);color:#33425f}.m{left:92px;top:78px;font:400 23px/1.5 'Gowun Batang'}.w{right:92px;top:78px;width:250px;font:400 18px/1.95 'Gowun Batang'}.r{left:92px;right:92px;bottom:66px;display:grid;grid-template-columns:repeat(31,1fr);font:400 17px/1.9 'Gowun Batang';text-align:center}.r i{font-style:normal;display:block;font-size:12.5px;opacity:.72}.r b{font-weight:700}.r .h{color:#a8433f}.r span{display:block}.r u{text-decoration:none;display:block;font-size:12.5px;white-space:nowrap;margin:0 -8px}</style>
+*{margin:0;box-sizing:border-box}html{background:#ddd}.pg{position:relative;width:1366px;height:1024px;overflow:hidden;word-break:keep-all;margin:auto}canvas{position:absolute;left:0;top:0;width:1366px;height:1024px}.a{position:absolute}.pg{background:linear-gradient(#cfd9e2,#e9eef2 70%);color:#33425f}.m{left:92px;top:74px;font:400 28px/1.5 'Gowun Batang'}.w{right:92px;top:78px;width:290px;font:400 20px/1.9 'Gowun Batang'}.r{left:92px;right:92px;bottom:66px;display:grid;grid-template-columns:repeat(31,1fr);font:400 17px/1.9 'Gowun Batang';text-align:center}.r i{font-style:normal;display:block;font-size:14.5px;opacity:.82}.r b{font-weight:700}.r .h{color:#a8433f}.r span{display:block}.r u{text-decoration:none;display:block;font-size:14.5px;white-space:nowrap;margin:0 -8px}</style>
 <div class="pg"><canvas id="s"></canvas><canvas id="c"></canvas><div class="a m">2027년 십이월</div><div class="a w">밤새 아무 소리도 나지 않더니 마당이 먼저 알고 하얘졌다.</div><div class="a r"><span class=""><i>수</i>1<u></u></span><span class=""><i>목</i>2<u></u></span><span class=""><i>금</i>3<u></u></span><span class=""><i>토</i>4<u></u></span><span class="h"><i>일</i>5<u></u></span><span class=""><i>월</i>6<u></u></span><span class=""><i>화</i>7<u>대설</u></span><span class=""><i>수</i>8<u></u></span><span class=""><i>목</i>9<u></u></span><span class=""><i>금</i>10<u></u></span><span class=""><i>토</i>11<u></u></span><span class="h"><i>일</i>12<u></u></span><span class=""><i>월</i>13<u></u></span><span class=""><i>화</i>14<u></u></span><span class=""><i>수</i>15<u></u></span><span class=""><i>목</i>16<u></u></span><span class=""><i>금</i>17<u></u></span><span class=""><i>토</i>18<u></u></span><span class="h"><i>일</i>19<u></u></span><span class=""><i>월</i>20<u></u></span><span class=""><i>화</i>21<u></u></span><span class=""><i>수</i>22<u>동지</u></span><span class=""><i>목</i>23<u></u></span><span class=""><i>금</i>24<u></u></span><span class="h"><i>토</i>25<u></u></span><span class="h"><i>일</i>26<u></u></span><span class=""><i>월</i>27<u></u></span><span class=""><i>화</i>28<u></u></span><span class=""><i>수</i>29<u></u></span><span class=""><i>목</i>30<u></u></span><span class=""><i>금</i>31<u></u></span></div></div><script>
 /* 붓 흉내: 뼈대 점과 눌림(굵기)만 적으면 털 가닥으로 긋는다. 바깥 파일 없음, 우리가 만든 것(마음대로 씀).
    한 획 = "x,y,굵기 x,y,굵기 …"  또는 {p:"…", dry:[처음,끝], fray:끝이 갈라지는 길이, head:들머리 갈라짐, side:한쪽만 마름(-1..1), ink:먹 0..1, fade:끝으로 옅어짐}
@@ -92,9 +92,12 @@ G.nun=[
  {p:"160,-10,8 170,14,20 166,80,12 176,108,12 260,96,10 370,70,14 392,58,4"},
  {p:"30,206,12 60,196,20 260,180,12 440,166,10 560,150,12 590,142,3",dry:[0,.45]},
  {p:"286,186,14 282,230,11 270,280,5"},
- {p:"168,330,8 176,350,18 160,430,12 158,474,14 200,486,12 330,470,9 470,430,7 640,350,5 760,250,2",dry:[0,.4]},
+ {p:"168,330,8 176,350,18 160,430,12 158,474,14 200,486,12 330,470,9 470,430,8 620,356,6.5 704,292,5",dry:[0,.05],fade:.55},
 ];
 
-var s=Q('s'),q=Brush.rnd(11);for(var i=0;i<46;i++){var a=q()*1366,b=q()*820,z=1.2+Math.pow(q(),5)*15,f=q();if(b<175&&(a<330||a>980))continue;s.fillStyle='rgba(255,255,255,'+(.55+.45*f)+')';s.beginPath();s.arc(a*D,b*D,z*D,0,7);s.fill()}
+var s=Q('s'),q=Brush.rnd(11),dot=function(a,b,z,f){s.fillStyle='rgba(255,255,255,'+f+')';s.beginPath();s.arc(a*D,b*D,z*D,0,7);s.fill()};
+for(var i=0;i<120;i++){var a=q()*1366,b=q()*840,z=1+Math.pow(q(),4)*3.4,f=q();if(b<175&&(a<330||a>980))continue;dot(a,b,z,.5+.5*f)}
+// 꼬리가 끝난 자리에서 눈발이 이어 오른다
+for(i=0;i<150;i++){var t=Math.pow(q(),1.25),w=6+t*120,n=(q()+q()+q()-1.5)*w,px=960+t*330,py=690-t*430-90*t*t;if(py+n*.55>176)dot(px+n,py+n*.55,1.1+q()*2.6*(1-t*.35),.6+.4*q())}
 var x=Q('c'),o={color:'#22314f',dpr:D,tone:.3,rough:.07,wave:50,hair:2,wet:.6,grain:.16,press:1.55,fade:.12};Brush.write(x,G.cheot,Object.assign({x:452,y:104,k:.66,rot:-2,fat:1.25},o));Brush.write(x,G.nun,Object.assign({x:372,y:436,k:.86,seed:3,rot:-2,fat:1.12},o));
 </script></html>

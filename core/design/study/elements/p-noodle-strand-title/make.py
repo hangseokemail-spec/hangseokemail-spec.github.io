@@ -3,6 +3,7 @@ import os, sys, math, random
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H+'/../../teams/P/tools')
 from logolib import *
 from shapely.ops import substring
+from shapely.geometry import Polygon
 random.seed(7)
 N, S = 4, 15.5          # 가닥 수, 가닥 사이
 def fil(ps, r=46):
@@ -45,7 +46,7 @@ st(fil([(938, 168), (1180, 158), (1184, 246), (948, 254), (946, 342), (1204, 332
 st([(1068, 366), (1068, 424)], loose=4); st(wave(900, 440, 1238, 426))
 st(fil([(930, 526), (1184, 516), (1192, 690), (1150, 880)], 60), loose=10)
 allb = U([b for _, b in K])
-r1 = out(allb, 9); r2 = out(r1, 13); r3 = ext(r2, 12, 20)
+r1 = out(allb, 9); r2 = out(r1, 13); r2 = U([Polygon(p.exterior, [h for h in p.interiors if Polygon(h).area > 700]) for p in getattr(r2, 'geoms', [r2])]); r3 = ext(r2, 12, 20)
 s = '<clipPath id="wet"><path d="M0 0H1366V812Q1160 880 1000 830L0 830Z"/></clipPath><g clip-path="url(#wet)">'+path(r3, '#8e0f1c')+path(r2, '#fff')+path(r1, ink)
 for L, b in K:
     s += path(out(b, 5), ink)

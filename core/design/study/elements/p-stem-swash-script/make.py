@@ -16,13 +16,13 @@ G=[
  # 기
  silk([(868,440,40),(926,430,38),(976,384,20),(1022,322,44),(1090,306,66),(1172,300,70),(1190,350,K),(1160,470,K),(1084,580,54),(980,640,8)],13),
  # ㅣ와 꼬리
- C(silk([(1318,150,K),(1318,320,K),(1306,480,K),(1282,630,K),(1200,752,66),(1050,800,42),(860,772,38),(640,728,62),(420,752,84),(250,832,66),(196,900,30),(240,934,12),(284,912,6)],24),1318,196),
+ C(silk([(1318,150,K),(1318,320,K),(1306,480,K),(1282,620,K-8),(1204,746,50),(1056,800,26),(870,784,26),(660,744,44),(450,748,58),(270,806,40),(120,900,6)],24),1318,196),
 ]
 g=U(G);g=g.buffer(6).buffer(-11).buffer(5)      # 획이 만나는 구석에 먹이 고이게
 g=A.affine_transform(g,[.84,-.18,0,.93,136,2])
 paper,ink,sh='#f2a7b5','#0d4a3c','#fff3dc'
 svg=f'<rect width="1366" height="1024" fill="{paper}"/>'
 svg+=path(sweep(g,13,15).buffer(.5),sh,.2)+path(g,ink,.2)
-fnt=subprocess.run([sys.executable,T+'/gf.py','Do Hyeon','400','레몬 소다 여름 한정 355'],capture_output=True,text=True).stdout
-svg+=f'<text x="1176" y="884" text-anchor="end" font-family="DH" font-size="78" letter-spacing="3" fill="{ink}">레몬 소다</text>'
-open(H+'/demo.html','w').write(page(svg,fnt.replace('Do Hyeon','DH'),title='소나기 소다',bg=paper))
+fnt=subprocess.run([sys.executable,T+'/gf.py','Jua','400','레몬 소다 여름 한정 355'],capture_output=True,text=True).stdout
+svg+=f'<text x="1176" y="884" text-anchor="end" font-family="DH" font-size="84" letter-spacing="-2" fill="{ink}">레몬 소다</text>'
+open(H+'/demo.html','w').write(page(svg,fnt.replace('Jua','DH'),title='소나기 소다',bg=paper))

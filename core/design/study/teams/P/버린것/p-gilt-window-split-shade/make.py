@@ -36,21 +36,13 @@ svg+=path(A.translate(g,30,66),'#000',.4,filter='url(#b9)',opacity='.4')
 # 떨어진 옆면: 글자와 5만큼 유리를 비워 두고 옆면만 띄운다(틈으로 가게 안이 보인다)
 gap=g.buffer(4.6);side=sweep(gap,-15,15).difference(gap)
 lo=side.intersection(sweep(gap,-.01,15).union(A.translate(gap,-15,15)))
-svg+=path(side,'#e8573a',.12)+path(side.difference(sweep(gap,-15,0)).buffer(-.2),'#a92f22',.12)
+svg+=path(side,'#7c2a1f',.12)+path(side.difference(sweep(gap,-15,0)).buffer(-.2),'#431410',.12)
 for x in top:svg+=path(x,'url(#gold)',.1)+path(x.buffer(-3),'#5a3410',.1)+path(x.buffer(-3.9),'url(#matte)',.1)
 svg+=path(g.buffer(-3.9),'url(#sheen)',.12)
-# 활 모양 겹줄 테와 모서리 장식
-def ln(p,w):return silk([(x,y,w*k) for x,y,k in p],10)
-o=[]
-for s in(1,-1):
-    X=lambda x:683+s*x;Y=26
-    o+=[ln([(X(x),y+Y,k) for x,y,k in q],7) for q in(
-      [(92,560,.4),(200,566,1),(330,540,1.6),(430,560,1.1),(470,606,.9),(436,640,1.2),(396,622,1.2),(410,594,.5)],
-      [(330,540,.4),(400,512,1.2),(480,520,1.7),(540,560,1.2),(556,612,.7),(530,640,.5)],
-      [(200,566,.4),(250,590,1.2),(300,588,1.2),(322,566,.4)])]
-    o+=[Point(X(74),585).buffer(6),Point(X(536),678).buffer(6)]
-o.append(Polygon([(683-46,585),(683,570),(683+46,585),(683,600)]))
-orn=U(o);svg+=path(A.translate(orn,-4,5),'#12090a',.15)+path(orn,'#e9bd57',.12)
+# 제목과 같은 반지름으로 휜 겹줄 하나. 가운데를 비워 마름모를 놓는다
+def bow(y,w,x0,x1):return U([arc(Polygon([(x,y-w/2),(x+8,y-w/2),(x+8,y+w/2),(x,y+w/2)]),683,2300,y) for x in range(x0,x1,7)])
+orn=U([bow(590,7,150,632),bow(590,7,734,1216),bow(604,2,150,632),bow(604,2,734,1216),Polygon([(683-26,596),(683,582),(683+26,596),(683,610)])])
+svg+=path(A.translate(orn,-4,5),'#12090a',.15)+path(orn,'#e9bd57',.12)
 # 아랫줄: 흰 붓글씨 한 줄, 양옆 작은 말
 b=put('Song Myung','400','태엽 시계 고칩니다',84,683,808,10,.7);b=U(b)
 svg+=path(A.translate(b,-5,6),'#0b1116',.15)+path(b,'#eef3ee',.1)

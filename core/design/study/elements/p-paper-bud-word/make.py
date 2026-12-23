@@ -38,7 +38,7 @@ def bundle(P,cols,ends=(0,0),g=.078,h=.46,k=.02,seed=0,L=.78,closed=False):
     t=np.gradient(B,axis=0);t/=np.linalg.norm(t,axis=1)[:,None];N=np.c_[-t[:,1],t[:,0]];m=len(cols)
     F0=fan(None,math.atan2(-t[0,1],-t[0,0]),m,L,seed=seed) if ends[0] else None;F1=fan(None,math.atan2(t[-1,1],t[-1,0]),m,L,seed=seed+1) if ends[1] else None
     for j,c in enumerate(cols):
-        Q=B+N*((j-(m-1)/2)*g+.006*np.sin(np.linspace(0,9,len(B))+j*1.7))[:,None]
+        Q=B+N*((j-(m-1)/2)*g+.006*np.sin(np.linspace(0,4*math.pi if closed else 9,len(B))+j*1.7))[:,None]
         if ends[1]:Q=np.r_[Q,Q[-1]+F1[m-1-j]]
         if ends[0]:Q=np.r_[(Q[0]+F0[j])[::-1],Q]
         if closed:Q[-2:]=Q[:2]
@@ -47,7 +47,7 @@ def bundle(P,cols,ends=(0,0),g=.078,h=.46,k=.02,seed=0,L=.78,closed=False):
         strip(np.c_[sm(Q[:,0]),sm(Q[:,1])],C[c],h*[1,.86,.94,.80,.97][j%5],lean=r.normal(0,.025))
 bundle([(-1.0,2.15),(-1.0,.98),(1.0,.98),(1.0,2.15)],(2,0,1,3,2),(1,1),k=.040,seed=1,L=.74,h=.62)
 bundle([(-.79,1.70),(.79,1.70)],(1,3,0),k=.01,seed=2,h=.56)
-bundle([(0,.775),(0,.095)],(3,1,0,2,3),k=.01,seed=3,h=.60)
+bundle([(0,.80),(0,.085)],(1,3,0,2,1,3,0),g=.062,k=.01,seed=3,h=.50)
 bundle([(-1.75,-.10),(1.75,-.10)],(1,0,2,3,1),(1,1),k=.01,seed=4,L=.68,h=.62)
 q=[(0,-.55),(-1.1,-.55),(-1.1,-2.25),(1.1,-2.25),(1.1,-.55),(0,-.55)]
 bundle(q,(3,2,0,1,2),k=.036,seed=5,closed=True,h=.62)

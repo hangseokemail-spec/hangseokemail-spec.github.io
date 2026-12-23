@@ -13,14 +13,18 @@
 *{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:linear-gradient(90deg,#d8a018 0 512px,#fff 512px);color:#1b1408}
 .r{position:absolute;left:0;width:1366px;display:grid;grid-template-columns:424px 716px;column-gap:114px;padding-left:50px;align-items:first baseline}
 .q{font:800 31px/38px 'Pretendard';letter-spacing:-.025em;text-align:right;word-break:keep-all;text-wrap:balance}
-.a{font:400 23px/38px 'Song Myung';text-align:justify;text-justify:inter-character;word-break:normal;line-break:strict}
+.a{font:400 23px/38px 'Song Myung';text-align:justify;text-wrap:pretty;word-break:keep-all;line-break:strict}
 .a+.a{grid-column:2;text-indent:1em}
-.s .a{font-size:112px;line-height:114px;letter-spacing:-.04em;text-align:left}
-small{font:500 17px/24px 'Pretendard';position:absolute;left:50px;bottom:46px;width:300px;word-break:keep-all}
+.s .a{font-size:112px;line-height:114px;letter-spacing:.03em;text-align:left}
+small{font:500 19px/28px 'Pretendard';position:absolute;left:50px;bottom:46px;width:400px;word-break:keep-all}
 </style>
 <div class="r" style="top:48px"><div class="q">왜 하필 네 시입니까?</div><div class="a">콩이 그때 깹니다. 전날 저녁 여덟 시에 물에 담그면 겨울에는 여덟 시간, 여름에는 다섯 시간이면 붇습니다. 저는 그냥 콩 시간에 맞춰 나오는 거예요. 여름에 두 시에 나오는 걸 보고 부지런하다고들 하는데, 부지런한 건 콩이죠.</div></div>
-<div class="r" style="top:238px"><div class="q">그만두고 싶은 날도 있었을 텐데요.</div><div class="a">있죠. 스물여덟에 한 번, 마흔에 한 번 문을 닫았어요. 스물여덟에는 석 달 만에 돌아왔고 마흔에는 나흘 만에 돌아왔습니다. 두 번째는 쉬는 줄도 모르게 쉬었네요.</div><div class="a">돌아온 이유는 별것 없습니다. 아침에 남의 두부를 먹었는데 간수가 셌어요. 그게 하루 종일 신경 쓰였습니다.</div></div>
+<div class="r" style="top:238px"><div class="q">그만두고 싶은 날도 있었을 텐데요.</div><div class="a">있죠. 스물여덟에 한 번, 마흔에 한 번 문을 닫았어요. 스물여덟에는 석 달, 마흔에는 나흘 만에 돌아왔습니다. 두 번째는 쉬는 줄도 모르게 쉬었네요.</div><div class="a">돌아온 이유는 별것 없습니다. 아침에 남의 두부를 먹었는데 간수가 셌어요. 그게 하루 종일 신경 쓰였습니다.</div></div>
 <div class="r s" style="top:490px"><div class="q">좋은 두부는 무엇이 다릅니까?</div><div class="a">안 다릅니다.</div></div>
 <div class="r" style="top:640px"><div class="q">안 다르다고요?</div><div class="a">어제 것하고 안 달라야 좋은 두부예요. 손님이 오늘 두부 맛있네요, 하면 저는 속으로 뜨끔합니다. 어제는 어땠다는 얘기지, 하고요. 아무 말 없이 두 모 가져가시는 날이 제일 잘된 날입니다.</div></div>
 <div class="r" style="top:830px"><div class="q">가게는 누가 이어받습니까?</div><div class="a">딸이 하겠대요. 저는 말렸습니다. 그런데 지난달에 보니까 애가 콩을 손으로 한 번 쥐었다 놓더라고요. 붇는 걸 그렇게 보거든요. 가르친 적이 없는데 그러고 있어서, 그날부터 안 말립니다.</div></div>
-<small>두부 만드는 사람, 예순넷.<br>시장 뒷골목 두 평 반 가게에서.</small></html>
+<small>두부 만드는 사람, 예순넷.<br>시장 뒷골목 두 평 반 가게에서.</small><script>
+// 낱말은 자르지 않고, 줄마다 남는 폭을 글자 사이에 고르게 나눠 양쪽을 맞춘다. 마지막 줄은 그대로
+document.fonts.ready.then(()=>document.querySelectorAll('.r:not(.s) .a').forEach(e=>{const c=document.createElement('canvas').getContext('2d');c.font='400 23px "Song Myung"';const W=e.clientWidth,ind=parseFloat(getComputedStyle(e).textIndent)||0,L=[];let l='';
+for(const w of e.textContent.split(' ')){const t=l?l+' '+w:w;if(c.measureText(t).width>W+6-(L.length?0:ind)&&l){L.push(l);l=w}else l=t}L.push(l);
+e.style.textIndent=0;e.innerHTML=L.map((t,k)=>{const r=W-(k?0:ind)-c.measureText(t).width,s=k<L.length-1?r/(t.length-1):0;return '<span style="display:block;white-space:nowrap;padding-left:'+(k?0:ind)+'px;letter-spacing:'+s.toFixed(3)+'px">'+t+'</span>'}).join('')}))</script></html>

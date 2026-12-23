@@ -32,15 +32,15 @@ def draw(gs, ox, oy, k=1, r=0, lift={}):
         q = s.difference(translate(s, 3.5, 4.5))
         c += path(s, col)+path(q, tint(col, .55), 'opacity=".9"')
     return a, b, c
-CW = 6*u; gap = 58; X = (1366-2*CW-gap)/2-8; Y = (1024-2*CW-gap)/2-14
+CW = 6*u; gap = 90; GX = 112; X = (1366-2*CW-GX)/2-10; Y = (1024-2*CW-gap)/2-14
 defs = grad('fl', (0, '#dff1ea'), (1, '#c3e3da'))
 A = B_ = C_ = ''
 for gs, cx, cy, lf in ((do, 0, 0, {}), (hy, 1, 0, {}), (ma, 0, 1, {}), (eul, 1, 1, {})):
-    a, b, c = draw(gs, X+cx*(CW+gap), Y+cy*(CW+gap), lift=lf); A += a; B_ += b; C_ += c
+    a, b, c = draw(gs, X+cx*(CW+GX), Y+cy*(CW+gap), lift=lf); A += a; B_ += b; C_ += c
 bg = '<rect width="1366" height="1024" fill="url(#fl)"/>'
 # 바닥: 마을 지도. 길은 글자 사이 틈과 같은 폭
 road = '#f7fbf5'
-bg += '<path d="M%d 0V1024M0 %dH1366" stroke="%s" stroke-width="%d" fill="none"/>' % (683, 512, road, gap+22)
+bg += '<path d="M%d 0V1024M0 %dH1366" stroke="%s" stroke-width="%d" fill="none"/>' % (683, 512, road, 62)
 bg += '<path d="M683 0V1024M0 512H1366" stroke="#b9d8cf" stroke-width="4" stroke-dasharray="20 18" fill="none"/>'
 def mini(x, y, k, *it):
     o = ''
@@ -53,4 +53,4 @@ tr2 = lambda a: [(box(18, 82, 14, 34), '#a8703c'), (pl((-14, 84), (25, 0), (64, 
 bg += mini(66, 96, 1, *hs(PNK, NAVY))+mini(48, 300, .9, *tr(GRN))+mini(124, 330, .8, *tr2(GRN))+mini(1220, 110, 1, *tr2(GRN))+mini(1200, 300, 1, *hs(YEL, RED))+mini(60, 640, 1, *hs('#ffffff', BLU))+mini(110, 850, .95, *tr(GRN))+mini(1216, 640, .95, *tr(GRN))+mini(1280, 676, .7, *tr2(GRN))+mini(1204, 830, 1, *hs(PNK, GRN))
 open(H+'/demo.html', 'w').write(page('도형마을', defs, bg+A+B_+C_, bg='#c3e3da'))
 W2 = 2*CW+gap; pad = 34
-open(H+'/icon.svg', 'w').write(icon(defs, '<rect width="1366" height="1024" fill="#d5ece4"/>'+A+B_+C_, '%.0f %.0f %.0f %.0f' % (X-pad+6, Y-pad+12, W2+2*pad, W2+2*pad)))
+open(H+'/icon.svg', 'w').write(icon(defs, '<rect x="-200" y="-200" width="1800" height="1500" fill="#d5ece4"/>'+A+B_+C_, '%.0f %.0f %.0f %.0f' % (X-pad+6, Y-pad+12-(GX-gap)/2, W2+GX-gap+2*pad, W2+GX-gap+2*pad)))

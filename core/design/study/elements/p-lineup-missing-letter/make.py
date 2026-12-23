@@ -9,7 +9,7 @@ G=[]
 for (h,c),w in zip(H,W):
     P,a=polys(f,c);g=unary_union(P);b=g.bounds
     g=scale(translate(g,-b[0],-b[3]),w/(b[2]-b[0]),h/(b[3]-b[1]),origin=(0,0));G.append((translate(g,x,floor),x,w,h));x+=w+32
-svg='<svg class="art" viewBox="0 0 1366 1024"><defs><radialGradient id="g" cx=".30" cy=".30" r="1.05"><stop offset="0" stop-color="#f3f1e6"/><stop offset=".45" stop-color="#d9d8ca"/><stop offset="1" stop-color="#8b8f86"/></radialGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f635c"/><stop offset="1" stop-color="#3a3d39"/></linearGradient><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><filter id="b2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter><clipPath id="wl"><rect width="1366" height="905"/></clipPath><clipPath id="fc"><rect y="905" width="1366" height="119"/></clipPath></defs><rect width="1366" height="1024" fill="url(#g)"/>'
+svg='<svg class="art" viewBox="0 0 1366 1024"><defs><radialGradient id="g" cx=".30" cy=".30" r="1.05"><stop offset="0" stop-color="#f3f1e6"/><stop offset=".45" stop-color="#d9d8ca"/><stop offset="1" stop-color="#8b8f86"/></radialGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f635c"/><stop offset="1" stop-color="#3a3d39"/></linearGradient><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><filter id="b2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter><filter id="b3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.5"/></filter><clipPath id="wl"><rect width="1366" height="905"/></clipPath><clipPath id="fc"><rect y="905" width="1366" height="119"/></clipPath></defs><rect width="1366" height="1024" fill="url(#g)"/>'
 # 키 재는 눈금: 5cm마다
 y0=floor;ppc=5.0
 for i,cm in enumerate(range(0,185,5)):
@@ -23,7 +23,8 @@ svg+=f'<rect y="{floor}" width="1366" height="{1024-floor}" fill="url(#fl)"/>'
 for k,(g,x,w,h) in enumerate(G):
     s=translate(scale(g,1.05,1.05,origin=(x,floor)),58,0)
     last=k==3
-    svg+=f'<g clip-path="url(#wl)"><path d="{path(s if not last else translate(g,22,0))}" fill="#14160f" opacity="{.40 if not last else .60}" filter="url(#{"b" if not last else "b2"})"/></g>'
+    if k==2:s=s.difference(translate(G[3][0],22,0).buffer(16))
+    svg+=f'<g clip-path="url(#wl)"><path d="{path(s if not last else translate(g,22,0))}" fill="#14160f" opacity="{.40 if not last else .38}" filter="url(#{"b" if not last else "b3"})"/></g>'
     fs=skew(scale(g,1,-.28,origin=(x,floor)),-52,0,origin=(x,floor))
     if not last: svg+=f'<g clip-path="url(#fc)"><path d="{path(translate(fs,0,0))}" fill="#0c0d0a" opacity=".5" filter="url(#b2)"/></g>'
 for k,(g,x,w,h) in enumerate(G[:3]): svg+=f'<path d="{path(g)}" fill="#11120e"/>'

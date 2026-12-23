@@ -1,6 +1,6 @@
 # 북위체 칼맛: 돌에 새긴 획을 각진 다각형으로
 from lib import *
-import random,math
+import random,math,sys
 U=unary_union
 def sm(p,r=1.2):return Polygon(p).buffer(0).buffer(-r).buffer(2*r,quad_segs=3).buffer(-r)
 def q(p0,m,p1,n=9):
@@ -48,11 +48,24 @@ t=54
 def tuk(x0,x1,y,h):
     '''짧은 곁줄기: 돌을 쪼듯 세모로 튀어나온 쐐기'''
     return sm([(x0-9,y-h*.30),(x0+(x1-x0)*.45,y-h*.40),(x1-h*.30,y-h*.86),(x1+h*.12,y-h*.02),(x1-h*.22,y+h*.46),(x0-9,y+h*.42)])
-hae=U([dot(92,8,t*.86,4),heng(8,184,86,t*.80),loop(94,196,146,150,t*.88), shu(216,40,262,t*.86),shu(288,-14,326,t),tuk(226,276,146,38)])
-nam=U([shu(42,8,112,t*.96),heng(30,206,130,t*.92,.13), shu(236,-18,186,t),tuk(256,322,76,50),
-       shu(74,216,316,t*.90,.03),heng(60,256,226,t*.80,.05),shu(246,212,320,t*.96,-.03),heng(72,254,316,t*.82,.05)])
-bae=U([shu(30,14,236,t*.92,.04),shu(154,0,236,t*.92,-.04),heng(42,146,120,t*.74,.07),heng(34,152,234,t*.84,.05), shu(220,34,264,t*.86),shu(292,-14,326,t),tuk(232,280,146,38)])
-chu=U([dot(150,-22,t*.84,6),heng(36,266,44,t*.84,.06),pie(150,52,24,178,t*.86),na(150,66,262,168,t*.86), heng(-14,316,244,t*.98,.04,1.05,1.12),shu(154,250,336,t*.98)])
+
+def fr(x0,y0,x1,y1,t,k=.05,top=0):
+    """ㅁ: 네 획을 따로 얹지 않고 한 덩어리로 끊는다. 바깥은 여덟 칼, 속은 네 칼"""
+    w=x1-x0;f=lambda x:-(x-x0)*k
+    o=[(x0-3,y0+8),(x0+t*.30,y0-t*.24),(x0+w*.5,y0+f(x0+w*.5)+2),(x1-t*.5,y0+f(x1)-t*.10),(x1-t*.2,y0+f(x1)-t*.42),(x1+t*.30,y0+f(x1)+t*.20),(x1+2,(y0+y1)/2),(x1+t*.16,y1-t*.18),(x1-t*.30,y1+t*.34),(x1-t*.72,y1),(x0+t*.8,y1+1),(x0+t*.28,y1+t*.34),(x0-t*.14,y1-t*.10),(x0+4,(y0+y1)/2)]
+    i=[(x0+t*.92,y0+t*.56),(x1-t*.92,y0+t*.56+f(x1)*.8),(x1-t*.98,y1-t*.60),(x0+t*.98,y1-t*.56)]
+    return sm(o).difference(Polygon(i).buffer(2))
+def bi(x0,y0,x1,y1,t):
+    """ㅂ: 두 기둥과 두 가로를 이은 한 덩어리"""
+    m=y0+(y1-y0)*.47;v=t*.92
+    o=[(x0-t*.06,y0+4),(x0+t*.34,y0-t*.32),(x0+v+4,y0+t*.12),(x0+v-3,m-t*.30),(x1-v+3,m-t*.38),(x1-v-3,y0-6),(x1-v+t*.36,y0-12-t*.32),(x1+t*.10,y0-12+t*.12),(x1-3,(y0+y1)/2),(x1+t*.12,y1-t*.16),(x1-t*.30,y1+t*.36),(x1-t*.70,y1),(x0+t*.76,y1+2),(x0+t*.28,y1+t*.36),(x0-t*.12,y1-t*.10),(x0+4,(y0+y1)/2)]
+    i=[(x0+v-2,m+t*.34),(x1-v+2,m+t*.28),(x1-v,y1-t*.56),(x0+v,y1-t*.52)]
+    return sm(o).difference(Polygon(i).buffer(2))
+hae=U([dot(92,8,t*.86,4),heng(8,164,86,t*.80),loop(90,198,140,150,t*.88), shu(216,40,262,t*.86),shu(288,-14,326,t),tuk(226,276,146,38)])
+nam=U([shu(42,8,112,t*.96),heng(30,184,128,t*.88,.10), shu(240,-18,166,t),tuk(260,322,76,46),
+       fr(52,226,272,318,t)])
+bae=U([bi(6,14,170,240,t), shu(224,34,264,t*.86),shu(296,-14,326,t),tuk(236,284,146,38)])
+chu=U([dot(150,-22,t*.84,6),heng(36,266,44,t*.84,.06),pie(150,52,24,160,t*.84),na(150,64,256,148,t*.82), heng(-10,312,248,t*.92,.03,1.0,.80),sm([(128,246),(182,246),(178,286),(183,318),(158,344),(127,326),(131,286)])])
 if __name__=='__main__':
     W,H=1366,1024;S=[];R=random.Random(4)
     teal='#0f7f86'
@@ -63,10 +76,10 @@ if __name__=='__main__':
     for a in (hae,nam,bae,chu):
         a=affinity.scale(a,s,s*1.72,origin=(0,0));b=a.bounds;g.append(affinity.translate(a,x-b[0],132));x+=b[2]-b[0]+13
     big=U(g);b=big.bounds;print(b);k=(W-92)/(b[2]-b[0]);big=affinity.scale(big,k,k,origin=(46,132))
-    S.append(P(affinity.translate(big,10,12),'#b81f1a'));S.append(P(big,'#ffd21f'))
+    S.append(P(affinity.translate(big,10,12),'#083c44'));S.append(P(big,'#ffd21f'))
     import subprocess
     T='/home/user/hangseokemail-spec.github.io/core/design/study/teams/P/tools'
     line='밭에서 새벽 도매시장까지 하룻밤에 달립니다'
     f=subprocess.run(['python3',T+'/gf.py','Black Han Sans','400',line],capture_output=True,text=True).stdout
     S.append(f'<rect y="852" width="{W}" height="104" fill="#ffd21f"/><text x="46" y="927" font-family="Black Han Sans" font-size="67" textLength="{W-92}" fill="#b81f1a">{line}</text>')
-    open('c3.html','w').write(S and f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>해남배추</title><style>{f}html,body{{margin:0;background:{teal}}}svg{{display:block;width:100vw;height:100vh}}</style><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">'+''.join(S)+f'<rect width="{W}" height="{H}" fill="url(#sh)"/><rect width="{W}" height="{H}" fill="url(#v)"/></svg></html>')
+    open(sys.argv[1],'w').write(S and f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>해남배추</title><style>{f}html,body{{margin:0;background:{teal}}}svg{{display:block;width:100vw;height:100vh}}</style><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">'+''.join(S)+f'<rect width="{W}" height="{H}" fill="url(#sh)"/><rect width="{W}" height="{H}" fill="url(#v)"/></svg></html>')

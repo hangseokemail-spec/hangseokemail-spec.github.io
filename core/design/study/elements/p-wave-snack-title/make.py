@@ -24,10 +24,10 @@ def bend(s, amp=64, tilt=-60, k=1.0):
         return np.c_[183+x*k, top+(bot-top)*(y+0)/340]
     return shapely.transform(s, f)
 W = translate(bend(word), 0, 92)
-gap, sh = 13, 26
-drop = translate(out(W, 2), 20, 24).difference(out(W, gap)).buffer(-3.5).buffer(3.5)
-drop = U([g for g in polys(drop) if g.area > 900])      # 떨어진 그림자: 틈 13(획의 20%)
-mul = '<linearGradient id="mu" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#c98a3a"/><stop offset=".1" stop-color="#fff"/><stop offset=".84" stop-color="#fff"/><stop offset="1" stop-color="#d09040"/></linearGradient>'
+gap, sh = 9, 26
+drop = translate(out(W, 3), 25, 29).difference(out(W, gap)).buffer(-5).buffer(5)
+drop = U([g for g in polys(drop) if g.area > 1500])      # 떨어진 그림자: 틈 13(획의 20%)
+mul = '<linearGradient id="mu" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e8b26a"/><stop offset=".1" stop-color="#fff"/><stop offset=".84" stop-color="#fff"/><stop offset="1" stop-color="#e6ae62"/></linearGradient>'
 defs = mul+grad('bag', (0, '#ffd21f'), (1, '#ffb800'))+'<linearGradient id="lt" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".08" stop-color="#fff" stop-opacity=".3"/><stop offset=".2" stop-color="#fff" stop-opacity="0"/></linearGradient>'
 bagp = 'M96-30C120 90 84 260 92 470C100 700 82 860 104 1060H1262C1286 860 1264 700 1274 470C1282 260 1246 90 1270-30Z'
 bg = '<rect width="1366" height="1024" fill="#ff8fa8"/><path d="%s" fill="#c9506e" transform="translate(26 14)" opacity=".5"/><clipPath id="bc"><path d="%s"/></clipPath><path d="%s" fill="url(#bag)"/>' % (bagp, bagp, bagp)
@@ -49,7 +49,10 @@ seal = '<g fill="none" stroke="%s" stroke-width="5" opacity=".55">%s</g>' % ('#d
 over = '<g clip-path="url(#bc)" style="isolation:isolate"><rect width="1366" height="1024" fill="url(#bag)"/>%s%s<path d="%s" fill="url(#mu)" style="mix-blend-mode:multiply"/><path d="%s" fill="url(#lt)"/></g>' % (low, seal, bagp, bagp)
 crease = ''.join('<path d="%s" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".45"/>' % p for p in ('M150 96C162 150 154 210 142 270', 'M150 640C160 690 156 730 146 770'))
 logo = path(drop, red)+path(W, blue)
-open(H+'/demo.html', 'w').write(page('파도칩', defs, bg+over+crease+logo, bg='#ff8fa8'))
+import subprocess
+FF = subprocess.run(['python3', H+'/../../teams/P/tools/gf.py', 'Do Hyeon', '400', '바람에 말린 감자, 72그램'], capture_output=True, text=True, check=True).stdout
+foot = '<text x="683" y="1002" text-anchor="middle" font-family="Do Hyeon" font-size="46" fill="#fff">바람에 말린 감자, 72그램</text>'
+open(H+'/demo.html', 'w').write(page('파도칩', defs, bg+over+logo+foot, css=FF, bg='#ff8fa8'))
 # 아이콘: '파' 한 글자를 같은 물결에서
 w1 = shapely.segmentize(rnd(U(pa), 7), 7); w1 = shapely.transform(w1, lambda c: np.c_[c[:, 0], c[:, 1]*1.02+26*np.sin(c[:, 0]/372*math.pi*1.7)])
 dr = translate(out(w1, 2), 20, 22).difference(out(w1, 13)); x0, y0, x1, y1 = U([w1, dr]).bounds; z = max(x1-x0, y1-y0)+60; X, Y = (x0+x1-z)/2, (y0+y1-z)/2

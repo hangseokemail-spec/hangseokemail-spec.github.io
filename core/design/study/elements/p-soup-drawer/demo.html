@@ -36,6 +36,6 @@ const D=[['바닷가','오늘 세 집',[['매생이굴국',66],['물메기탕',5
 const g=document.createElement('canvas').getContext('2d');let y=426,o='';
 document.fonts.load('600 43px NS','매').then(()=>{D.forEach(([n,c,t,b,f],k)=>{let p='M0 92',k2='',tx='';g.font='600 43px NS';
 // 냄비 뚜껑: 테두리는 곧고 등은 둥글다. 가운데에 꼭지
-t.forEach(([w,x])=>{const W=g.measureText(w).width-w.length*1.5,l=x-40,r=x+W+40,m=(l+r)/2;p+=` H${l} V80 C${l+8} 36 ${l+62} 20 ${m} 20 C${r-62} 20 ${r-8} 36 ${r} 80 V92`;k2+=`<rect x="${m-19}" y="4" width="38" height="22" rx="9" fill="${b}"/>`;tx+=`<b style="left:${x}px">${w}</b>`});p+=' H1366 V492 H0 Z';
+t.forEach(([w,x])=>{const W=g.measureText(w).width-w.length*1.5,l=x-40,r=x+W+40,m=(l+r)/2;p+=` H${l-7} V84 H${l} C${l} 44 ${l+56} 21 ${m} 21 C${r-56} 21 ${r} 44 ${r} 84 H${r+7} V92`;k2+=`<path d="M${m-9} 24V12H${m+9}V24Z" fill="${b}"/><rect x="${m-24}" y="1" width="48" height="14" rx="7" fill="${b}"/>`;tx+=`<b style="left:${x}px">${w}</b>`});p+=' H1366 V492 H0 Z';
 o+=`<div class="r" style="top:${y}px;color:${f}"><svg width="1366" height="492"><path d="${p}" fill="${b}"/>${k2}</svg><i>${n}</i><u>${c}</u>${tx}</div>`;y+=134});document.getElementById('R').innerHTML=o});
 </script></html>

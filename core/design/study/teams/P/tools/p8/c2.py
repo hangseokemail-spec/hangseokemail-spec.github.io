@@ -1,5 +1,5 @@
 # 근정류처럼 굵은 붓을 안으로 말아 네모를 채운 글자, 등롱 셋
-import numpy as np,math,subprocess,random
+import sys,numpy as np,math,subprocess,random
 from PIL import Image,ImageDraw,ImageFilter
 from lib import *
 U=unary_union
@@ -18,15 +18,15 @@ def br(p,w):
 
 # 낱자마다 따로 두고(목록), 뒤에서 낱자 사이 틈을 고르게 벌린다. 300×400 칸
 UT=[U([br([(150,16),(66,28),(36,82),(82,132),(150,140),(222,128),(260,76),(230,26),(150,16)],[34,52,58,54,34,54,60,50,34])]),
-    U([br([(6,204),(80,190),(206,188),(290,206),(282,236)],[46,60,48,64,12]),br([(152,200),(155,228),(147,244)],[50,46,12])]),
-    U([br([(140,262),(112,318),(60,366),(16,370),(14,336)],[30,62,58,38,8]),br([(158,282),(196,330),(244,368),(288,362),(286,324)],[24,60,66,48,8])])]
-NEUN=[br([(44,10),(34,66),(50,112),(150,120),(240,114),(270,84)],[44,66,66,44,56,10]),
-    br([(6,204),(90,186),(210,186),(292,208),(284,238)],[46,62,50,66,12]),
-    br([(40,262),(32,310),(50,364),(150,374),(250,366),(290,338),(284,302)],[44,66,68,48,60,46,8])]
+    U([br([(6,204),(80,190),(206,188),(286,204),(284,230)],[46,60,48,58,26]),br([(150,200),(150,214),(150,222)],[50,48,42])]),
+    U([br([(134,276),(110,320),(62,362),(24,362),(18,332)],[34,60,60,44,24]),br([(162,296),(196,332),(240,362),(280,356),(284,326)],[30,58,62,48,24])])]
+NEUN=[br([(44,10),(34,66),(50,112),(150,120),(240,112),(274,82)],[44,66,66,44,56,26]),
+    br([(6,204),(90,186),(210,186),(288,206),(286,232)],[46,62,50,60,26]),
+    br([(40,262),(32,310),(50,364),(150,374),(250,366),(288,340),(286,304)],[44,66,68,48,60,48,26])]
 BAM=[U([br([(34,6),(26,80),(40,166)],[36,58,50]),br([(150,2),(158,80),(146,166)],[36,58,50]),br([(36,82),(96,76),(152,80)],[30,34,30]),br([(38,172),(96,166),(148,170)],[48,50,48])]),
-    U([br([(226,-4),(234,80),(224,170),(206,204)],[36,66,58,10]),br([(236,92),(282,80),(300,104),(284,124)],[36,48,38,8])]),
+    U([br([(226,-4),(234,80),(230,160),(218,196)],[36,64,58,30]),br([(236,94),(272,90),(296,96),(298,112)],[38,44,40,26])]),
     U([br([(40,254),(30,304),(46,372)],[38,62,52]),br([(40,250),(140,238),(250,246),(270,304),(250,374)],[42,50,60,64,52]),br([(44,378),(140,370),(252,376)],[50,48,50])])]
-def raster(js,S=2.4,G=9,gap=9,pad=34):
+def raster(js,S=2.4,G=9,gap=13,pad=34):
     from scipy.ndimage import distance_transform_edt as edt,gaussian_filter as gf
     w,h=int((300+2*pad)*S),int((400+2*pad)*S);D=[]
     for g in js:
@@ -82,10 +82,10 @@ if __name__=='__main__':
             img=np.where(b[...,None],k,img)
         b=(np.abs(xx-c)<2.2)&(yy<cy-LH-30);img=np.where(b[...,None],np.array([12,8,14]),img)
     im=Image.fromarray(np.clip(img,0,255).astype(np.uint8)).resize((W,H),Image.LANCZOS)
-    im.save('c2bg.jpg',quality=88)
+    im.save('/tmp/fix1/c2bg.jpg',quality=88)
     import base64
     TT='/home/user/hangseokemail-spec.github.io/core/design/study/teams/P/tools'
     a,b='그믐마다 여는 이야기판','저녁 여덟 시, 우물집 마당'
     f=subprocess.run(['python3',TT+'/gf.py','Hahmlet','600',a+b],capture_output=True,text=True).stdout
-    open('c2.html','w').write(f"""<!doctype html><html lang="ko"><meta charset="utf-8"><title>웃는밤</title><style>{f}html,body{{margin:0;background:#13102c}}.p{{position:relative;width:1366px;height:1024px;background:url(data:image/jpeg;base64,{base64.b64encode(open('c2bg.jpg','rb').read()).decode()}) 0 0/100% 100%}}
+    open(sys.argv[1],'w').write(f"""<!doctype html><html lang="ko"><meta charset="utf-8"><title>웃는밤</title><style>{f}html,body{{margin:0;background:#13102c}}.p{{position:relative;width:1366px;height:1024px;background:url(data:image/jpeg;base64,{base64.b64encode(open('/tmp/fix1/c2bg.jpg','rb').read()).decode()}) 0 0/100% 100%}}
 p{{position:absolute;margin:0;top:936px;font:600 33px/1 Hahmlet,serif;letter-spacing:.02em;color:#ffdf9f;word-break:keep-all;white-space:nowrap}}.a{{left:59px}}.b{{right:59px}}</style><div class="p" role="img" aria-label="웃는밤"><p class="a">{a}</p><p class="b">{b}</p></div></html>""")

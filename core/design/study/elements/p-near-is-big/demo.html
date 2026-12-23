@@ -46,6 +46,8 @@ body{background:#ffcf1f;color:#3a1150;font-family:GA}
 </style><div id="L"></div><script>
 // 가까운 날일수록 크고 굵다. 크기비 약 1.6. 날수는 두 단계 가늘게
 const D=[['열 달 뒤','단풍 여행'],['일곱 달 뒤','여름 휴가'],['석 달 뒤','벚꽃 자리 맡기'],['쉰하루 뒤','졸업식'],['스무 날 뒤','설 기차표'],['아흐레 뒤','치과'],['이레 뒤','송년회'],['내일','김장']];
-const Z=[24,30,39,54,80,122,194,337],W=[600,600,700,700,800,800,900,900];let b=26,h='';
+const Z=[24,30,39,54,80,122,194,330],W=[600,600,700,700,800,800,900,900];let b=30,h='';
 for(let k=7;k>=0;k--){const z=Z[k];h+=`<div class="i" style="bottom:${b}px;font-size:${z}px;font-weight:${W[k]};left:${40-z*.085}px;letter-spacing:${z>60?-.06:z>30?-.04:-.015}em"><em style="font-weight:500">${D[k][0]}</em> ${D[k][1]}</div>`;b+=z*1.03+8}
-document.getElementById('L').innerHTML=h</script></html>
+document.getElementById('L').innerHTML=h;
+// 글자마다 다른 왼쪽 빈틈을 재서 잉크의 왼끝을 44px에 맞춘다. 맨 아랫줄은 오른끝도 1322px에
+document.fonts.ready.then(()=>{const c=document.createElement('canvas').getContext('2d');document.querySelectorAll('.i').forEach((e,k)=>{const z=parseFloat(e.style.fontSize);c.font='500 '+z+'px GA';const b=c.measureText(e.textContent[0]).actualBoundingBoxLeft;e.style.left=44+b+'px'})})</script></html>

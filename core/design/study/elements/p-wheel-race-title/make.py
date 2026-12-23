@@ -58,7 +58,7 @@ def small():
     for ps, x in ((gol, 0), (mok, 88), (geu, 206), (rang, 296), (peu, 392), (ri, 484)): add(ps, x)
     q.append(translate(ring(40, 77, 24, 15), 296, 0))
     return U(q)
-sm = translate(skew(scale(small(), 1.0, .95, origin=(0, 0)), xs=-17, origin=(0, 50)), 560, 728)
+sm = translate(skew(scale(small(), 1.0, .86, origin=(0, 0)), xs=-17, origin=(0, 50)), 560, 726)
 pb = skew(box(500, 702, 660, 142), xs=-17, origin=(800, 770))
 pb = scale(pb, 1.16, 1.16, origin=(830, 702)); sm = scale(sm, 1.16, 1.16, origin=(830, 702))
 plate = path(ext(out(pb, 10, 'mitre'), 6, 14), '#0d0f2b') + path(pb, '#fff') + path(pb.intersection(box(300, 841, 1000, 60)), '#ffd91c') + path(sm, '#1b1e4b')

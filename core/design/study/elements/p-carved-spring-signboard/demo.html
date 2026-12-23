@@ -7,7 +7,7 @@
 }
 
 
-*{margin:0;box-sizing:border-box}html{background:#ddd}.pg{position:relative;width:1366px;height:1024px;overflow:hidden;word-break:keep-all;margin:auto}canvas{position:absolute;left:0;top:0;width:1366px;height:1024px}.a{position:absolute}.pg{background:#8d978c;color:#26201a}.k{left:986px;top:742px;width:236px;height:196px;font:400 25px/1.62 'Song Myung';color:#2b2118;padding:24px 0 0 30px}</style>
+*{margin:0;box-sizing:border-box}html{background:#ddd}.pg{position:relative;width:1366px;height:1024px;overflow:hidden;word-break:keep-all;margin:auto}canvas{position:absolute;left:0;top:0;width:1366px;height:1024px}.a{position:absolute}.pg{background:#8d978c;color:#26201a}.k{left:986px;top:742px;width:236px;height:196px;font:400 25px/1.62 'Song Myung';color:#2b2118;padding:36px 0 0 30px}</style>
 <div class="pg"><canvas id="b"></canvas><canvas id="c"></canvas><div class="a k">두부, 순두부, 비지<br>아침 여섯 시부터<br>떨어질 때까지</div></div><script>
 /* 붓 흉내: 뼈대 점과 눌림(굵기)만 적으면 털 가닥으로 긋는다. 바깥 파일 없음, 우리가 만든 것(마음대로 씀).
    한 획 = "x,y,굵기 x,y,굵기 …"  또는 {p:"…", dry:[처음,끝], fray:끝이 갈라지는 길이, head:들머리 갈라짐, side:한쪽만 마름(-1..1), ink:먹 0..1, fade:끝으로 옅어짐}
@@ -73,7 +73,7 @@ G.Brush={ring:ring,write:write,spatter:spatter,noise:noise,rnd:rnd};
 var D=Math.min(1.2,Math.max(1,window.devicePixelRatio||1)),Q=function(id){var c=document.getElementById(id);c.width=1366*D;c.height=1024*D;return c.getContext('2d')},G={},R=Brush.ring;
 G.malg=[
  "40,30,58 42,110,46 48,186,52","40,30,58 130,32,42 232,26,58","232,26,58 230,110,48 226,186,56","48,186,50 140,186,42 226,186,56",
- "340,-20,64 342,90,50 342,216,62","342,92,44 390,90,46 446,88,62",
+ "340,-20,64 342,84,50 342,190,62","342,92,44 390,90,46 446,88,62",
  "40,274,56 110,274,42 196,270,52","196,270,52 196,306,46 194,336,48","194,340,46 120,342,40 48,342,48","46,342,46 46,380,46 46,428,54","46,428,54 120,430,44 214,424,62",
  "268,276,56 340,274,44 432,268,60","432,268,60 432,350,48 424,452,66",
 ];
@@ -84,8 +84,8 @@ G.eun2=[
 ];
 G.saem=[
  "166,0,58 146,80,48 104,150,48 30,226,62","152,92,44 190,150,50 236,212,64",
- "310,0,60 312,110,46 310,234,58","312,116,40 350,116,40 420,114,44","430,-22,64 432,110,50 430,244,62",
- "78,306,58 78,370,48 80,440,54","78,306,58 230,308,42 412,302,60","412,302,60 410,370,50 408,440,58","80,440,52 230,442,42 408,440,58",
+ "310,0,60 312,106,46 310,212,58","312,116,40 350,116,40 420,114,44","430,-22,64 432,104,50 430,218,62",
+ "78,328,58 78,380,48 80,446,54","78,328,58 230,330,42 412,326,60","412,326,60 410,384,50 408,446,58","80,446,52 230,448,42 408,446,58",
 ];
 
 var b=Q('b'),n=Brush.noise,W=b.canvas.width,H=b.canvas.height,im=b.createImageData(W,H),a=im.data;
@@ -95,7 +95,20 @@ for(var y=0,k=0;y<H;y++)for(var x=0;x<W;x++,k+=4){var X=x/D,Y=y/D,v=n(X/160,Y/16
  sh(110,118,1256,618,20,46);sh(986,742,1236,930,10,24);
  wood(110,118,1256,618,20,[38,25,17],[92,62,38]);wood(986,742,1236,930,40,[176,138,92],[222,188,136]);
  a[k]=r;a[k+1]=g;a[k+2]=q;a[k+3]=255}b.putImageData(im,0,0);
-/* 새긴 글자: 안쪽 그늘, 금칠, 아래 모서리 빛 */
-function put(ctx,c,dx,dy,k,dry){[['malg',180,222,.71],['eun2',545,226,.66],['saem',856,222,.71]].forEach(function(g,i){Brush.write(ctx,G[g[0]],{x:g[1]+dx,y:g[2]+dy,k:g[3],nib:1,pow:4.5,ang:0,rough:.045,wave:38,seed:i+3,color:c,dpr:D,hair:2.4,grain:.35,tone:k||0,wet:.8,dry:dry||0})})}
-var c=Q('c');put(c,'#a27a4c',2.4,2.8);put(c,'#0c0704',-2.6,-3.2);put(c,'#e0b65c',0,0,.3,[.2,.24]);
+/* 새긴 글자: 획의 가운데로 갈수록 깊은 V자 골을 파고 금을 입힌다. 깊이는 가장자리까지의 거리(정확한 거리 변환), 빛은 왼쪽 위에서 */
+var Z=2,m=document.createElement('canvas');m.width=1366*Z;m.height=640*Z;var mc=m.getContext('2d',{willReadFrequently:true});
+[['malg',180,226,.71],['eun2',545,230,.66],['saem',856,226,.71]].forEach(function(g,i){Brush.write(mc,G[g[0]],{x:g[1],y:g[2],k:g[3],nib:1,pow:4.5,ang:0,rough:.03,wave:60,seed:i+3,color:'#ffffff',dpr:Z,grain:0,tone:0,wet:1.6,dry:0})});
+var w=m.width,h=m.height,im2=mc.getImageData(0,0,w,h),p=im2.data,I=1e9,f=new Float32Array(w*h),i,x,y;
+for(i=0;i<w*h;i++)f[i]=p[i*4+3]>127?I:0;
+function dt(n,get,set){var v=new Int32Array(n),z=new Float32Array(n+1),a=new Float32Array(n),q,k=0;for(q=0;q<n;q++)a[q]=get(q);v[0]=0;z[0]=-I;z[1]=I;for(q=1;q<n;q++){var t;do{var r=v[k];t=(a[q]+q*q-a[r]-r*r)/(2*q-2*r)}while(t<=z[k]&&--k>-1);k++;v[k]=q;z[k]=t;z[k+1]=I}k=0;for(q=0;q<n;q++){while(z[k+1]<q)k++;set(q,(q-v[k])*(q-v[k])+a[v[k]])}}
+for(x=0;x<w;x++)dt(h,function(q){return f[q*w+x]},function(q,v){f[q*w+x]=v});
+for(y=0;y<h;y++)dt(w,function(q){return f[y*w+q]},function(q,v){f[y*w+q]=v});
+for(i=0;i<w*h;i++)f[i]=Math.sqrt(f[i]);
+function bl(r){var t=new Float32Array(w*h);for(var s=0;s<2;s++){for(y=0;y<h;y++)for(x=r;x<w-r;x++){var a=0;for(var k=-r;k<=r;k++)a+=f[y*w+x+k];t[y*w+x]=a/(2*r+1)}for(y=r;y<h-r;y++)for(x=r;x<w-r;x++){var a=0;for(var k=-r;k<=r;k++)a+=t[(y+k)*w+x];f[y*w+x]=a/(2*r+1)}}}
+var al=new Uint8ClampedArray(w*h);for(i=0;i<w*h;i++)al[i]=p[i*4+3];bl(2);
+var lx=-.52,ly=-.62,lz=.59;
+for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){i=y*w+x;if(!al[i])continue;var gx=(f[i+1]-f[i-1])/2,gy=(f[i+w]-f[i-w])/2,gr=(n(x/2.2,y/2.2,8)-.5)*.10+(n(x/46,y/46,6)-.5)*.16;gx=gx*.86+gr;gy=gy*.86+gr;var N=Math.hypot(gx,gy,1),df=Math.max(0,(gx*lx+gy*ly+lz)/N),hz=2*df/N-lz,sp=Math.pow(Math.max(0,hz),9);
+ var e=Math.min(1,f[i]/7),am=.30+.12*e,l=am+df*.86;p[i*4]=Math.min(255,222*l+84*sp);p[i*4+1]=Math.min(255,176*l*(.94+.06*l)+84*sp);p[i*4+2]=Math.min(255,92*l*l+62*sp);p[i*4+3]=al[i]}
+mc.putImageData(im2,0,0);var c=Q('c');c.save();c.scale(D,D);
+c.filter='blur(1.2px)';c.globalAlpha=.55;c.filter='brightness(0) blur(1.4px)';c.drawImage(m,-1.4,-1.8,1366,640);c.globalAlpha=.35;c.filter='brightness(3) sepia(1) blur(.8px)';c.drawImage(m,1.4,1.6,1366,640);c.filter='none';c.globalAlpha=1;c.drawImage(m,0,0,1366,640);c.restore();
 </script></html>

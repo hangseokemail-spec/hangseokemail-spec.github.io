@@ -17,10 +17,15 @@ def stroke(s,g,touch=0):
         elif q[0]<p[0]:o.append(n([(p[0]-3,p[1]-3),(p[0]+1,p[1]+3),(p[0]-1,p[1]+(q[1]-p[1])*.45),(q[0],q[1]-3),(q[0]+5,q[1])]))
         else:o.append(n([p,(q[0]-6,q[1]-6),(q[0]+3,q[1]-1)]))
     return U(o)
+def tie(g,s):
+    '''회: ㅎ을 아래로 늘이고 ㅗ를 끌어올려 한 덩어리로 묶는다'''
+    if g=='c':return ('o',s[1],s[2]*1.055,s[3]*1.04,s[4]*1.30) if s[0]=='o' else [(x,y*1.05) for x,y in s]
+    return s if s[0][0]==s[1][0]>60 else [(x,y-(7 if s[0][0]==s[1][0] and i==0 else 1.5)) for i,(x,y) in enumerate(s)]
 def word(t,sx,sy,adv,w=11):
     G=[]
     for i,c in enumerate(t):
         sk=[];Q=syl(c,w,128,74);V=[(s[0][0],min(s[0][1],s[1][1]),max(s[0][1],s[1][1])) for g,s in Q if s[0]!='o' and len(s)==2 and s[0][0]==s[1][0]]
+        if c=='회':Q=[(g,tie(g,s)) for g,s in Q]
         for g,s in Q:
             tc=sum(b for k,b in((0,1),(1,2)) if s[0]!='o' and any(abs(s[k][0]-x)<1 and a-1<=s[k][1]<=z+1 for x,a,z in V)) if len(s)==2 else 0
             f=lambda p:(p[0]*sx+i*adv,p[1]*sy)
