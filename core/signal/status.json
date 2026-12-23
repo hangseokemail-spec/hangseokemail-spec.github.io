@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T13:59:14+09:00",
+ "updated": "2026-12-23T14:59:41+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261223-0056-brain-I빠짐-2026-12-22.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T00:58:50+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvjShigxMpv4EFTD2M"
-  },
   "core/signal/hq/inbox/20261223-0056-brain-적용실패-2026-12-22.md": {
    "app": "hq",
    "status": "deferred",
@@ -507,6 +501,12 @@
    "status": "fired",
    "at": "2026-12-23T13:59:14+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261223-1458-서버-디스크-91.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-23T14:59:41+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNtbdqV3NeRBJBsVedJ"
   }
  }
 }
