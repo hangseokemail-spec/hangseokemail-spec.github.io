@@ -1256,7 +1256,7 @@ def main():
         yv, F['y1'] = y1.excess([r['t'] for r in F['rows']], HUB)
         for r in F['rows']:
             r['y1'] = yv.get(r['t'])
-        print(f"1년 주가 {len(yv)}곳 · 기준 {F['y1'].get('asof')}")
+        print(f"1년 주가 {len(yv)}곳(지난 값 {len(F['y1'].get('kept') or {})}) · 기준 {F['y1'].get('asof')}")
     except Exception as e:  # noqa: BLE001 — 주가를 못 읽어도 나머지 화면은 만든다
         print('1년 주가 못 넣음:', type(e).__name__, e, file=sys.stderr)
     set_trend(F, TR)
