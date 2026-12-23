@@ -1,6 +1,6 @@
 {
 "asof": "2026-12-23",
-"built_at": "2026-12-23T19:06+09:00",
+"built_at": "2026-12-23T19:17+09:00",
 "note": "SEC companyfacts·submissions 공개 숫자만(AI 0) — core/radar/code_cards.py",
 "by": {
 "ABT": {
@@ -951,7 +951,7 @@
 "gross_margin_qoq_bp": -170
 }
 ],
-"fetched_at": "2026-12-23T10:05:59+00:00"
+"fetched_at": "2026-12-23T10:16:57+00:00"
 },
 "AMGN": {
 "cik": 318154,
@@ -2584,7 +2584,7 @@
 "inventory_yoy_pct": 38.6
 }
 ],
-"fetched_at": "2026-12-23T10:05:58+00:00"
+"fetched_at": "2026-12-23T10:16:56+00:00"
 },
 "BSX": {
 "cik": 885725,
@@ -3926,7 +3926,7 @@
 "gross_margin_qoq_bp": 20
 }
 ],
-"fetched_at": "2026-12-23T10:06:07+00:00"
+"fetched_at": "2026-12-23T10:17:01+00:00"
 },
 "CI": {
 "cik": 1739940,
@@ -7579,7 +7579,7 @@
 "gross_margin_qoq_bp": 60
 }
 ],
-"fetched_at": "2026-12-23T10:06:03+00:00"
+"fetched_at": "2026-12-23T10:16:59+00:00"
 },
 "IBM": {
 "cik": 51143,
@@ -10353,7 +10353,7 @@
 "receivables_yoy_pct": 64.6
 }
 ],
-"fetched_at": "2026-12-23T10:06:02+00:00"
+"fetched_at": "2026-12-23T10:16:58+00:00"
 },
 "NVO": {
 "cik": 353278,
@@ -11171,7 +11171,7 @@
 "gross_margin_qoq_bp": 490
 }
 ],
-"fetched_at": "2026-12-23T10:06:06+00:00"
+"fetched_at": "2026-12-23T10:17:00+00:00"
 },
 "PSTG": {
 "cik": 1474432,
