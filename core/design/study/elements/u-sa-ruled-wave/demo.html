@@ -15,8 +15,8 @@ h1{position:absolute;left:64px;top:46px;font-size:54px;font-weight:800;letter-sp
 <script>
 const g=document.getElementById('c').getContext('2d');g.scale(2,2);
 const R=Math.PI/180,L=(lat,d)=>{const e=Math.asin(Math.sin(23.44*R)*Math.sin(2*Math.PI*(d-80)/365.25));const v=(Math.sin(-.833*R)-Math.sin(lat*R)*Math.sin(e))/(Math.cos(lat*R)*Math.cos(e));return 24/Math.PI*Math.acos(Math.max(-1,Math.min(1,v)))};
-const X0=64,PX=1.36,DAYS=728,W=[{lat:1.35,base:352,h:112},{lat:37.57,base:578,h:112},{lat:64.15,base:900,h:150}],K=12.6,SK=5.2; // 1시간 = 위로 12.6, 옆으로 5.2
-const pt=(w,d,t)=>{const v=(L(w.lat,d)-12)*t;return[X0+d*PX-v*SK*.0+v*SK,w.base-w.h*t-v*K]};
+const X0=64,PX=1.36,DAYS=728,W=[{lat:1.35,base:352,h:112},{lat:37.57,base:578,h:112},{lat:64.15,base:900,h:150}],K=12.6; // 1시간 = 위로 12.6. 옆으로는 밀지 않는다(날짜 자리가 어긋난다)
+const pt=(w,d,t)=>{const v=(L(w.lat,d)-12)*t;return[X0+d*PX,w.base-w.h*t-v*K]};
 const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));
 W.forEach((w,k)=>{
  const N=14;g.fillStyle='#4a190f';g.beginPath();g.moveTo(X0,w.base);g.lineTo(X0+DAYS*PX,w.base);for(let d=DAYS;d>=0;d-=2)g.lineTo(...pt(w,d,1));g.fill();

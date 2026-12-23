@@ -27,7 +27,7 @@ for(let i=0;i<6;i++)q+=`<text x="${M(i)+W/2}" y="${i>l?Z-16:Z+34}" text-anchor="
 // 남은 돈을 재는 줄
 const dim=(x,a,b,t,al,c='#161816')=>q+=`<path d="M${x} ${a+4}V${b-4}M${x-7} ${a+4}h14M${x-7} ${b-4}h14" stroke="${c}" stroke-width="2" fill="none"/><text x="${x+(al=='end'?-14:14)}" y="${(a+b)/2+9}" text-anchor="${al}" font-size="27" font-weight="800" letter-spacing="-.6">${t}</text>`;
 dim(M(0)+26,T,y(cum[0])-0,'','start');q+=`<text x="${M(0)+44}" y="${T+52}" font-size="27" font-weight="800" letter-spacing="-.6">4억 9천만 원 남음</text>`;
-q+=`<text x="${M(n)+16}" y="${T+42}" font-size="27" font-weight="800" letter-spacing="-.6" fill="#b3160e">6500만 원</text><text x="${M(n)+16}" y="${T+70}" font-size="19" font-weight="600" fill="#b3160e">지금 남은 돈</text>`;
+q+=`<text x="${M(n)+16}" y="${T+42}" font-size="27" font-weight="800" letter-spacing="-.6" fill="#b3160e">6500만 원</text><text x="${M(n)+16}" y="${T+70}" font-size="19" font-weight="600" fill="#b3160e">지금 남은 돈</text><text x="${M(n)+16}" y="${T+122}" font-size="19" font-weight="600">12월에 낼 돈보다</text><text x="${M(n)+16}" y="${T+150}" font-size="19" font-weight="600">3000만 원 적다</text>`;
 q+=`<text x="64" y="992" font-size="18" font-weight="500">사람 키가 한 달 고정비 9500만 원이다. 땅은 7월부터 쌓인 지출</text><text x="1302" y="992" text-anchor="end" font-size="16" fill="#161816">지어낸 예</text>`;
 document.getElementById('s').innerHTML=q;
 </script></html>

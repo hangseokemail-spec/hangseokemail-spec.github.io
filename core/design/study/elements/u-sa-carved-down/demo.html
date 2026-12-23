@@ -3,13 +3,13 @@
 *{margin:0}body{width:1366px;height:1024px;overflow:hidden;position:relative;background:#0c7f86;color:#fff;font-family:Pretendard,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
 svg{position:absolute;inset:0}
 h1{position:absolute;left:60px;top:52px;font-size:76px;font-weight:800;letter-spacing:-.045em;line-height:1.12}
-.b{position:absolute;left:60px;top:796px;width:320px;font-size:18px;line-height:1.72;font-weight:500;text-wrap:pretty}
-.f{position:absolute;left:60px;top:984px;font-size:14px}
+.b{position:absolute;left:60px;top:796px;width:350px;font-size:18px;line-height:1.72;font-weight:500;word-break:keep-all;text-wrap:pretty}
+.f{position:absolute;left:60px;top:980px;font-size:15px}
 </style>
 <svg id="s" width="1366" height="1024" viewBox="0 0 1366 1024"></svg>
 <h1>지구의 물에서<br>소금물을 파내면</h1>
-<div class="b">구덩이 전체가 지구의 물이다. 97.5%가 소금물이라 파내고 나면 2.5%만 남는다. 그 가운데 우리가 쉽게 쓰는 강과 호수의 물은 주황색 점만큼이다.</div>
-<div class="f">미국 지질조사국(USGS), Gleick 1993</div>
+<div class="b">구덩이 전체가 지구의 물이다. 97.5%가 소금물이라 파내고 나면 2.5%만 남는다. 그 가운데 강과 호수에 있는 물은 가운데 주황색 점만큼이다.</div>
+<div class="f">미국 지질조사국(USGS), Shiklomanov 1993. 위 네 값은 민물을 100으로 본 몫</div>
 <script>
 const CX=768,CY=168,U=65,A=.866,B=.52,D=262;// 구덩이 한 변 10, 깊이는 한 변의 약 절반
 const P=(x,y,z=0)=>[CX+(x-y)*A*U,CY+(x+y)*B*U+z*D],d=a=>'M'+a.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
@@ -29,13 +29,13 @@ const F=[];for(let i=0;i<12;i++){const a=C[i],b=C[(i+1)%12],nx=b[1]-a[1],ny=-(b[
 F.sort((m,n)=>m[3]-n[3]).forEach(([a,b,k])=>{poly([P(...a),P(...b),P(...b,1),P(...a,1)],k?'url(#t2)':'url(#t1)');for(let z=1;z<12;z++)q+=`<path d="M${P(...a,z/12)}L${P(...b,z/12)}" stroke="#04323a" stroke-width="1" opacity=".22"/>`});
 q+='</g>';
 const roof=k=>cr(k).map(([x,y])=>P(x,y));
-poly(roof(1),'#fbfdf4');poly(roof(Math.sqrt(.313)),'#a9dbe0');poly(roof(Math.sqrt(.012)*1),'#ff5a1f');
+poly(roof(1),'#fbfdf4');poly(roof(Math.sqrt(.313)),'#a9dbe0');poly(roof(Math.sqrt(.012)),'#0c7f86');poly(roof(Math.sqrt(.0027)),'#ff5a1f');
 // 땅의 모서리
 q+=`<path d="${d([P(0,0),P(10,0),P(10,10),P(0,10)])}" fill="none" stroke="#5fc0c3" stroke-width="2.5"/>`;
 // 이름표는 땅 위에 적는다
 const lead=(p,x,y,a,b)=>{q+=`<path d="M${p[0]} ${p[1]}L${x-12} ${y-9}" stroke="#fff" stroke-width="1.6" fill="none"/><circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${b}"/>`;a.forEach((t,i)=>q+=`<text x="${x}" y="${y+i*0}" fill="#fff" font-size="21" font-weight="600">${t}</text>`)};
 const o=P(5,5);
-lead(o,1010,150,['강, 호수 등 땅 위의 물 1.2%'],'#ff5a1f');lead(P(5.42,5.02),1010,196,['지하수 30.1%'],'#0c7f86');lead(P(5.86,5.1),1010,242,['빙하와 만년설 68.7%'],'#0c7f86');
+lead(o,1010,150,['강과 호수 0.27%'],'#ff5a1f');lead(P(5.075,4.985),1010,196,['언 땅, 흙, 공기 등 0.9%'],'#0c7f86');lead(P(5.42,5.02),1010,242,['지하수 30.1%'],'#0c7f86');lead(P(5.86,5.1),1010,288,['빙하와 만년설 68.7%'],'#0c7f86');
 q+=`<text x="${o[0]-124}" y="${o[1]+18}" text-anchor="end" fill="#fff" font-size="116" font-weight="800" letter-spacing="-6">2.5%</text><text x="${o[0]-130}" y="${o[1]+58}" text-anchor="end" fill="#fff" font-size="21" font-weight="600">남은 민물</text>`;
 document.getElementById('s').innerHTML=q;
 </script></html>

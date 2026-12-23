@@ -31,7 +31,7 @@ function draw(){let q='',o=S[cur];
   q+=`<path d="M${s.x-s.wb} ${yb}H${s.x+s.wb}L${s.x+s.wb*1.12-s.lean*1.4} ${yb+sl}H${s.x-s.wb*1.12-s.lean*1.4}Z" fill="${f2}"/>`;
   q+=`<path d="M${s.x-s.wb*1.12-s.lean*1.4} ${yb+sl}H${s.x+s.wb*1.12-s.lean*1.4}V${yb+sl+26}H${s.x-s.wb*1.12-s.lean*1.4}Z" fill="${f3}"/>`;
   q+=`<text x="${s.x-s.lean*.8}" y="${yb+sl*.5+9}" text-anchor="middle" font-size="${Math.round(17+9*s.c)}" font-weight="800" fill="${on?'#3a140b':past?'#e6dbd1':'#1f1410'}">${H(i)}</text>`;
-  const w=[...J[i][0]],gap=c=>c==' '?9:21;let yy=yb-22-w.slice(1).reduce((a,c)=>a+gap(c),0);w.forEach((ch,k)=>{if(k)yy+=gap(ch);if(ch!=' ')q+=`<text x="${s.x}" y="${yy}" text-anchor="middle" font-size="18" font-weight="600" fill="${on?'#3a140b':past?'#efe6de':'#1f1410'}">${ch}</text>`});
+  const w=[...J[i][0]],gap=c=>c==' '?9:21;let yy=yb-22-w.slice(1).reduce((a,c)=>a+gap(c),0);w.forEach((ch,k)=>{if(k)yy+=gap(ch);if(ch!=' ')q+=`<text x="${s.x}" y="${yy}" text-anchor="middle" font-size="18" font-weight="600" fill="${on?'#3a140b':past?'#fff6ec':'#1f1410'}">${ch}</text>`});
   q+='</g>'});
  $('g').innerHTML=q;
  // 바닥에 떨어진 빛: 답이 적히는 자리
