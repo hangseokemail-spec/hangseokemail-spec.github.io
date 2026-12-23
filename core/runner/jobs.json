@@ -19,6 +19,8 @@
    "priority": 6,
    "nice": 10,
    "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "own_clone_why": "12/23: 허브 기본 사본의 잠금을 긴 작업(radar-api-card 등)이 쥐면 09:50·11:20이 못 돎 — 20초짜리라 짧은 작업들이 쓰는 사본으로",
    "checkouts": [
     {
      "repo": "top100",
