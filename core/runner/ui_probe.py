@@ -26,7 +26,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 SITE = 'https://seoks.app'
 KEEP_DAYS = 14
-BAD = re.compile(r'NaN|undefined|불러오기 실패|불러오는 중|못 불러|못 받|준비 중입니다|여는 중입니다|\{\{|⟦')
+BAD = re.compile(r'NaN|undefined|불러오기 실패|불러오는 중|못 불러|못 받|불러오지 못|받지 못|준비 중입니다|여는 중입니다|\{\{|⟦')
 # 이름표만 있고 값이 빈 칸(화면마다 정한 것) — (탭, 셀렉터, 말)
 HOLES = [('desk', '.dk-lead:not(:has(.nm))', "'대장 업종' 칸에 업종 이름이 없음"),
          ('*', '.n.miss', '판에 없는 숫자 칸')]

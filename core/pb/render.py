@@ -10,8 +10,8 @@ import watch
 KST = dt.timezone(dt.timedelta(hours=9))
 DOT = {'buy': '🟢', 'hold': '🟢', 'wait': '🟡', 'trim': '🟡', 'avoid': '🔴', 'sell': '🔴'}
 SAYS = {'entry': {'buy': '사도 됨', 'wait': '기다림', 'avoid': '사지 않음'}, 'holder': {'hold': '유지', 'trim': '일부 줄임', 'sell': '팔기'}}
-# 차트의 판정은 오름세가 살아 있나만 말한다. 급락 위험은 출렁임으로 잰 비율(ta detail.risk)이 전체보다 높을 때만 말한다(README '차트를 읽는 법')
-CHART = {'buy': '오름세가 살아 있음', 'wait': '흐름을 기다림', 'avoid': '오름세가 깨짐'}
+# 차트의 판정은 상승세가 살아 있나만 말한다. 급락 위험은 출렁임으로 잰 비율(ta detail.risk)이 전체보다 높을 때만 말한다(README '차트를 읽는 법')
+CHART = {'buy': '상승세 유지', 'wait': '흐름을 기다림', 'avoid': '상승세 꺾임'}
 LEVEL = {'보통': '확신 보통', '낮음': '확신 낮음', '없음': '판단 보류'}
 
 
@@ -53,9 +53,9 @@ def meaning(signals, d, pick):
     if pick == 'buy':
         s, than = '"사세요"는 지금 실적에 비해 가격이 적당하다는 뜻이고, 다른 종목보다 더 오른다는 뜻이 아닙니다.', '나았던'
     else:
-        s, than = '"사지 마세요"는 회사나 지금 값이 기준에 맞지 않는다는 뜻이고, 곧 떨어진다는 뜻이 아닙니다.', '못했던'
+        s, than = '"사지 마세요"는 회사나 지금 가격이 기준에 맞지 않는다는 뜻이고, 곧 떨어진다는 뜻이 아닙니다.', '못했던'
     if c.get('n'):
-        s += f' 과거 같은 판정 {c["n"]:,}번에서 3년 뒤 중간 회사보다 {than} 비율은 {c["p"] * 100:.1f}%였습니다.'
+        s += f' 과거에 같은 판정이 나온 {c["n"]:,}번 중에서 3년 뒤 중간 회사보다 {than} 비율은 {c["p"] * 100:.1f}%였습니다.'
     return s
 
 
@@ -84,7 +84,7 @@ def ranking(b, side, group=None, only=None, top=10):
         pick = sorted(hit or rows, key=lambda r: (yes.index(r[side]['a']) if hit else 0, r[side]['rank']))[:top]
         say = '지금 사세요' if side == 'buy' else '갖고 있다면 파세요, 줄이세요'
         head, score = f'{say}: {len(hit)}곳' if hit else f'지금 "{"사세요" if side == "buy" else "파세요"}"인 회사가 없습니다', lambda r: r[side]['v']
-    L = [f'<b>{esc(head)}</b>', f'{where}{len(rows)}곳을 점수순으로 세웠습니다.', '']
+    L = [f'<b>{esc(head)}</b>', f'{where}{len(rows)}곳의 순위를 점수순으로 매겼습니다.', '']
     for i, r in enumerate(pick, 1):
         x = r[side]
         L.append(f'{i}. <b>{esc(r["n"])}</b> {r["t"]}  <b>{score(r):.0f}점</b>')
@@ -94,9 +94,9 @@ def ranking(b, side, group=None, only=None, top=10):
     if not only and hit and len(hit) > top:
         L.append(f'나머지 {len(hit) - top}곳은 화면에서 볼 수 있습니다.')
     if not only:
-        L += ['', f'지금 시장의 불안 정도는 100 가운데 {b["season"]["stress"] * 100:.0f}입니다(보통이 50). 점수는 {mixed(b["weights"])}로 봐서 더한 값입니다.']
+        L += ['', f'지금 시장의 불안 정도는 100 가운데 {b["season"]["stress"] * 100:.0f}입니다(보통이 50). 점수는 {mixed(b["weights"])} 비중으로 더한 값입니다.']
         if side == 'buy':
-            L.append('"사세요"는 실적에 비해 가격이 적당하다는 뜻입니다. 순위가 높을수록 더 오른다는 것은 과거로 확인되지 않았습니다.')
+            L.append('"사세요"는 실적에 비해 가격이 적당하다는 뜻입니다. 순위가 높을수록 더 오른다는 것은 과거 자료로 확인되지 않았습니다.')
     return _fit([*L, '', f'{day(b["asof"])} 미국 종가 기준 · <a href="https://seoks.app/pb/">전체 순위</a>'])
 
 
@@ -110,7 +110,7 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
         L += ['', f'<b>{"모두 확인돼야 합니다" if len(d["shut"]) > 1 else "답이 바뀌는 때"}</b>', *[f'• {esc(watch.say(o, day))}' for o in ahead[:4]]]
     if stand:
         L += ['', f'{"살" if d["kind"] == "entry" else "팔"} 이유 100점 만점에 <b>{stand["value"]:.0f}점</b> ("{council.WORDS[d["kind"]][d["answer"]]}" {stand["of"]}곳 중 {stand["rank"]}위)',
-              f'회사 가치 {stand["s"]["f"]:.0f} · 주가 흐름 {stand["s"]["t"]:.0f} · 시장 상황 {stand["s"]["m"]:.0f}. 보는 비율은 {mixed(stand["weights"])}']
+              f'회사 가치 {stand["s"]["f"]:.0f} · 주가 흐름 {stand["s"]["t"]:.0f} · 시장 상황 {stand["s"]["m"]:.0f}. 반영 비중은 {mixed(stand["weights"])}']
     if c['why']:
         L += ['', *[f'• {esc(x)}' for x in c['why']]]
     r = ((signals.get('technical') or {}).get('detail') or {}).get('risk') if 'technical' in d['used'] and d['engines']['technical']['state'] != 'missing' else None
@@ -144,7 +144,7 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
         L += ['', esc(said)]
     weak = [k for k in d['weak'] if not (said and k == 'fundamental')]
     if weak and c['pick'] != 'unknown':
-        L += ['', f'{"과 ".join(policy.NAME[k] for k in weak)} 신호는 과거에 아무 때나 했을 때보다 뚜렷이 낫지 않았습니다.']
+        L += ['', f'{"과 ".join(policy.NAME[k] for k in weak)} 신호는 과거에 아무 때나 매매했을 때보다 뚜렷이 낫지 않았습니다.']
     if c.get('opinion'):
         views = others(d['kind'], c)
         L += ['', *views] if views else []
@@ -182,7 +182,7 @@ def single(subject, engine, s, r, kinds):
         ask = '새로 산다면' if k == 'entry' else '갖고 있다면'
         L.append(f'{DOT[v[k]]} {ask}: {council.WORDS[k][v[k]]}')
     if r['state'] == 'old':
-        L += ['', f'⚠️ {esc(r["reason"])}. 지금 행동의 근거로 쓰지 마세요.']
+        L += ['', f'⚠️ {esc(r["reason"])}. 지금 어떻게 할지 정하는 근거로 쓰지 마세요.']
     blocks = [('근거', [x['text'] for x in s['evidence']]), ('반대 근거', [x['text'] for x in s['counter']]),
               ('답이 바뀌는 때', [t['text'] for t in s.get('triggers', [])] + [f'{day(x["date"])} {x["what"]}' for x in s.get('next_checks', [])])]
     blocks += [(x['title'], x['lines']) for x in detail.get('sections', [])]
@@ -194,7 +194,7 @@ def single(subject, engine, s, r, kinds):
     if r.get('shape'):
         p = []
     elif c['kind'] == 'backtest':   # 무엇의 비율인지 함께 적는다. 차트 앱의 숫자는 오를 확률이 아니다
-        p = [f'과거 비율 {c["p"] * 100:.0f}% (아무 때나 했을 때 {c["base_rate"] * 100:.0f}%, {c["n"]:,}번)', c['basis']]
+        p = [f'과거 비율 {c["p"] * 100:.0f}% (아무 때나 매매했을 때 {c["base_rate"] * 100:.0f}%, {c["n"]:,}번)', c['basis']]
     elif engine == 'fundamental' and c.get('n'):   # 처음 보는 회사로 잰 값. 살아남은 회사뿐이라 추정이라고 적는다
         p = [f'과거 비율 {c["p"] * 100:.1f}% (기준 {c["base_rate"] * 100:.0f}%, {c["n"]:,}번, 추정)', c['basis']]
     else:   # 재지 않은 숫자를 백분율로 보이면 정확해 보이기만 한다
@@ -218,5 +218,5 @@ def progress(subject, state):
 
 HELP = ('<b>석스 콜</b>입니다. 종목이나 시장을 물어봐 주세요.\n\n'
         '• 지금 뭐 사?\n• 엔비디아 지금 사 말아?\n• TSLA 들고 있는데 팔까?\n• 지금 시장 들어가도 돼?\n• 엔비디아 차트만 봐줘\n• 애플 펀더멘털 어때?\n\n'
-        '사고판 뒤에는 까닭을 한 줄로 남겨 두세요. 나중에 채점합니다.\n• 엔비디아 샀어, 실적이 좋아서\n• TSLA 안 샀어, 값이 비싸서')
+        '사고판 뒤에는 이유를 한 줄로 남겨 두세요. 나중에 채점합니다.\n• 엔비디아 샀어, 실적이 좋아서\n• TSLA 안 샀어, 주가가 비싸서')
 UNKNOWN = '어느 종목인지 찾지 못했습니다. 종목 이름이나 티커로 다시 물어봐 주세요. 예: 엔비디아 사 말아?, $AI 살까?'

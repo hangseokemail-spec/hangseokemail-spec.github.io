@@ -98,7 +98,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
  #now.subs{padding-bottom:10px}@media(max-height:660px){.pane{padding-top:10px;padding-bottom:6px}.chips{margin-bottom:6px}.al{padding:3px 0!important}.al p{line-height:1.33!important}}#ga{flex:1;min-height:0;display:flex;flex-direction:column}#split{flex:1;height:auto;min-height:0;flex-direction:column;margin-top:12px}#split>div,#split>div:first-child{container-type:normal;flex-direction:row;align-items:center;padding:0 var(--px);min-height:29px}#split span{font-size:17px}#split strong{font-size:clamp(22px,4.6vh,36px)}
  .dt{display:none}.do b{font-size:18px}#lead{line-height:1.4;margin-top:5px}
  .grp .fill,.cols{min-height:0}
- .steps{flex:1;grid-template-columns:minmax(0,1fr);gap:6px}.steps>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding-top:4px;font-size:15px;align-items:center;align-content:space-evenly}.steps>div>:last-child{grid-column:1/-1}.steps h3{margin:0}#why.subs .steps{margin-top:6px}.steps p{line-height:1.4}.steps .big{font-size:27px;margin:0}@media(max-height:660px){#why.subs .grp:nth-of-type(2)>h2{display:none}.steps{gap:3px}.steps>div{padding-top:2px}.steps p{line-height:1.33}.gl{height:16px;line-height:16px}}.gz{height:14px;margin-top:4px}.gz>em{width:16px;height:16px}.gl{height:18px;line-height:18px;margin-bottom:2px}
+ .steps{flex:1;grid-template-columns:minmax(0,1fr);gap:6px}.steps>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding-top:4px;font-size:15px;align-items:center;align-content:space-evenly}.steps>div>:last-child{grid-column:1/-1}.steps h3{margin:0}#why.subs .steps{margin-top:6px}.steps p{line-height:1.4}.steps .big{font-size:27px;margin:0}@media(max-height:660px){#why.subs .grp:nth-of-type(2)>h2{display:none}.steps{gap:1px}.steps>div{padding-top:1px}.steps p{line-height:1.33}.gz{height:12px}.gl{height:15px;line-height:15px;margin-bottom:0}}.gz{height:14px;margin-top:4px}.gz>em{width:16px;height:16px}.gl{height:18px;line-height:18px;margin-bottom:2px}
  .al{grid-template-columns:minmax(0,1fr) auto;padding:5px 0}.al .tr{grid-column:1/-1;grid-row:2;height:18px}.al p{grid-column:1/-1;font-size:14px;line-height:1.4}.al h3,.al .st{font-size:15px;margin:0}#miss>div{grid-template-columns:104px minmax(0,1fr);font-size:15px;line-height:1.4}
  .tb{font-size:15px}.tb>div{gap:0 8px;padding:1px 4px}.tb .now{padding-left:10px}#tb>div{grid-template-columns:minmax(0,1fr) 40px 56px 62px}#tb .dv{display:block}#tb .dv>i{display:none}#sim .dv{grid-template-columns:minmax(0,1fr) 48px}#why .sub,#use .small{line-height:1.4}
  .ph{display:inline}.jump{overflow-x:auto;flex:none;margin-right:calc(var(--px)*-1);scrollbar-width:none}.jump button{flex:none}.pasthd{flex-wrap:nowrap;flex-direction:column;align-items:stretch}.pasthd h2{margin:0}#mapsay{min-height:3.5em}.key{grid-template-columns:repeat(3,minmax(0,1fr))}.key>div{border-top-width:6px;padding-top:3px}
@@ -121,7 +121,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
  <div class="grp" data-n="국면 점수" id="ga"><div id="split" role="img"></div>
  <p class="small" id="mean"></p></div>
  <div class="grp" data-n="바뀌는 가격" id="gb">
- <div class="charthd"><h2>내일 종가가 얼마면 바뀌나</h2><p class="sub small">오른쪽 자의 동그라미를 위아래로 끌어 보세요. 매크로 자료는 지금 값 그대로 둡니다.</p></div>
+ <div class="charthd"><h2>내일 종가가 얼마면 바뀌나</h2><p class="sub small">오른쪽 눈금자의 동그라미를 위아래로 끌어 보세요. 매크로 자료는 지금 수치 그대로 둡니다.</p></div>
  <svg id="chart" role="slider" tabindex="0" aria-label="내일 종가 가정. 위아래 화살표로 바꿉니다"></svg>
  <div id="sayrow"><div id="say" aria-live="polite"></div><button id="reset" hidden>지금 가격</button></div></div>
 </section>
@@ -132,7 +132,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
  <div class="grp" data-n="경보의 무게"><h2>1년 안에 20% 넘게 더 빠진 비율</h2><p class="sub small">그날 켜져 있던 경보 수에 따라 나눴습니다.</p><div id="storm" class="cols"></div><p class="small" id="stormn" style="margin-top:10px"></p></div>
 </section>
 <section class="pane" id="past" role="tabpanel" aria-labelledby="t-past" hidden>
- <div class="pasthd"><h2>1967년부터 같은 규칙으로 매겼다면</h2><div class="jump" id="jump"></div></div>
+ <div class="pasthd"><h2>1967년부터 같은 규칙으로 판정했다면</h2><div class="jump" id="jump"></div></div>
  <p id="mapsay" aria-live="polite"></p>
  <svg id="map" role="img" tabindex="0" aria-label="1967년 이후 S&P 500과 국면"></svg>
  <div class="key" id="key"></div>
@@ -140,13 +140,13 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 <section class="pane" id="score" role="tabpanel" aria-labelledby="t-score" hidden>
  <div class="chips"></div>
  <div class="grp" data-n="맞힌 비율"><h2>처음 붙인 이름이 맞은 비율</h2><p class="small" id="trust"></p><div id="cmp" class="fill"></div></div>
- <div class="grp" data-n="확률"><h2>말한 확률과 실제 비율</h2><p class="small">저점이 다시 깨질 확률로 말한 값이 검은 선, 실제로 깨진 비율이 막대입니다. 막대가 선보다 낮으면 실제보다 높게 말한 것입니다. 맨 아래는 그렇게 말한 날의 수입니다.</p><div id="cal" class="cols"></div></div>
+ <div class="grp" data-n="확률"><h2>제시한 확률과 실제 비율</h2><p class="small">검은 선은 제시한 '저점이 깨질 확률'이고, 막대는 실제 비율입니다. 막대가 선보다 낮으면 확률을 실제보다 높게 제시한 것입니다. 맨 아래는 그 확률을 제시한 날의 수입니다.</p><div id="cal" class="cols"></div></div>
  <div class="grp" data-n="틀린 때"><h2>바닥이라고 했다가 틀린 때</h2><p class="small" id="missn"></p><div id="miss" class="fill"></div></div>
 </section>
 <section class="pane" id="use" role="tabpanel" aria-labelledby="t-use" hidden>
  <div class="chips"></div>
- <div class="grp" data-n="석 달 뒤"><h2>그날 뒤 석 달은 어땠나</h2><div class="tb fill" id="tb" role="table"></div><p class="small" style="margin-top:8px" id="tbn"></p></div>
- <div class="grp" data-n="따라 했다면"><h2>사고파는 데 써도 되나</h2><p>기다림이 뚜렷이 이득이었던 때는 하락 국면이면서 경보가 3개 이상일 때뿐입니다. 나머지 '기다리기'는 더 싸게 사는 방법이 아니라 큰 하락을 피하는 방법입니다.</p><div class="tb fill" id="sim" role="table"></div><p class="small" style="margin-top:8px">1967년 이후 값이고, 배당과 이자는 뺐습니다.</p></div>
+ <div class="grp" data-n="석 달 뒤"><h2>그날 이후 석 달은 어땠나</h2><div class="tb fill" id="tb" role="table"></div><p class="small" style="margin-top:8px" id="tbn"></p></div>
+ <div class="grp" data-n="따라 했다면"><h2>사고파는 데 써도 되나</h2><p>기다려서 뚜렷하게 이득을 본 때는 하락 국면이면서 경보가 3개 이상일 때뿐입니다. 나머지 '기다리기'는 더 싸게 사는 방법이 아니라 큰 하락을 피하는 방법입니다.</p><div class="tb fill" id="sim" role="table"></div><p class="small" style="margin-top:8px">1967년 이후 수치이고, 배당과 이자는 뺐습니다.</p></div>
  <div class="grp" data-n="한계"><h2>기준을 조금 바꾸면 오늘 이름은</h2><div class="tb fill" id="alt"></div><p class="small" style="margin-top:8px" id="src"></p></div>
 </section>
 </main>
@@ -154,7 +154,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N={up:'추세 상승',top:'변곡점 · 꺾일 위험',bottom:'변곡점 · 바닥',hold:'판단 보류',deadcat:'데드캣 반등',down:'추세 하락'};
-const H1={up:'추세 상승',top:'추세 상승 끝자락, 꺾일 위험',bottom:'변곡점, 바닥을 지난 쪽',hold:'반등 중, 아직 판단 보류',deadcat:'데드캣 반등',down:'추세 하락'};
+const H1={up:'추세 상승',top:'상승 추세 끝자락, 꺾일 위험',bottom:'변곡점, 바닥을 지난 쪽',hold:'반등 중, 아직 판단 보류',deadcat:'데드캣 반등',down:'추세 하락'};
 const f0=x=>Math.round(x).toLocaleString('ko-KR'),pc=(x,d=0)=>(x*100).toFixed(d)+'%',kd=s=>{const[y,m,d]=s.split('-');return `${+m}월 ${+d}일`},kyd=s=>s.slice(0,4)+'년 '+kd(s);
 const ro=w=>{const c=(w.charCodeAt(w.length-1)-0xAC00)%28;return w+(c==0||c==8?'로':'으로')};
 const tag=k=>`<span class="tag ${k}" style="background:var(--${k})">${N[k]}</span>`;
@@ -171,30 +171,30 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,1
 $('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const b=TB[(TB.indexOf(document.activeElement)+d+TB.length)%TB.length];show(b.dataset.t,1);b.focus()}};
 addEventListener('hashchange',()=>show(location.hash.slice(1)));addEventListener('resize',fit);show(location.hash.slice(1));
 // ── 다른 나라 성적: 못 읽어도 나머지 화면은 그대로 뜬다
-const ABROAD=()=>get('arena.json').then(a=>{const me=a.rows.find(r=>r.id=='now').exam.score,[c,n]=a.study.exam;if(me<77)$('trust').textContent+=` 미국 밖 ${c}개 나라의 반등 ${n}번에서는 늘 반반이라고 답한 것과 거의 같은 점수였습니다.`;fit()}).catch(()=>{});
+const ABROAD=()=>get('arena.json').then(a=>{const me=a.rows.find(r=>r.id=='now').exam.score,[c,n]=a.study.exam;if(me<77)$('trust').textContent+=` 미국 밖 ${c}개 나라의 반등 ${n}번에서는 매번 반반이라고 답했을 때와 점수가 거의 같았습니다.`;fit()}).catch(()=>{});
 Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
  const p=v.price,k=v.verdict,n=v.n_alarm,lo=v.prob.low_breaks_first,bear='trough' in p;
  // ── 맨 위 한마디
  const age=Math.floor((Date.now()-Date.parse(v.asof+'T21:00:00Z'))/864e5);
- if(age>5){$('warn').hidden=false;$('warn').textContent=`${age}일 전 자료라 지금 판정으로 읽으면 안 됩니다.`}
+ if(age>5){$('warn').hidden=false;$('warn').textContent=`${age}일 전 자료라 지금 판정으로 보면 안 됩니다.`}
  else if(v.stale.length){$('warn').hidden=false;$('warn').textContent=`빠진 자료: ${v.stale.join(', ')}. 그 항목은 빼고 판정했습니다.`}
  const conf=`${kd(v.asof)} 종가 ${f0(p.close)}`;$('when').innerHTML=`<span>${conf}</span>`;
  // 지금 지수는 보여 주기만 한다. 판정은 확정 종가 그대로
  window.LiveQuote?.watch(()=>['^GSPC'],q=>{const x=q['^GSPC'];if(!x)return;const t=LiveQuote.stamp(x);if(!x.open&&x.at*1000<Date.parse(v.asof+'T23:59:00Z'))return;
   $('when').innerHTML=`<span>판정 ${conf}</span><span class="lv"><b>${f0(x.p)}</b> ${x.chg==null?'':`<b class="${x.chg<0?'dn':'ri'}">${x.chg<0?'▼ −':'▲ +'}${Math.abs(x.chg).toFixed(1)}%</b> `}${esc(t)}</span>`},5);
  $('h').textContent=H1[k];
- const lead={hold:`저점에서 ${pc(p.rebound,1)} 올라왔지만 바닥인지 데드캣인지 한쪽으로 기울지 않았습니다.`,
+ const lead={hold:`저점에서 ${pc(p.rebound,1)} 올라왔지만 바닥인지 데드캣인지 어느 쪽으로도 기울지 않았습니다.`,
   bottom:`저점에서 ${pc(p.rebound,1)} 올라왔고, 저점보다 회복선이 훨씬 가깝습니다.`,deadcat:`저점에서 ${pc(p.rebound,1)} 올라왔지만, 회복선보다 저점이 훨씬 가깝습니다.`,
-  down:`고점에서 ${pc(1-p.close/p.peak,1)} 빠졌고, 의미 있는 반등은 아직 없습니다.`,up:`고점에서 ${pc(1-p.close/p.peak,1)} 아래로, 하락 국면의 문턱인 10%와는 거리가 있습니다.`,
-  top:`고점에서 ${pc(1-p.close/p.peak,1)} 빠져 하락 국면의 문턱에 가깝습니다. 과거 이런 자리의 ${pc(h.top['1967'].hit)}가 석 달 안에 넘어갔습니다.`}[k];
- const pend=v.pending?`${{down:'하락 추세',deadcat:`저점에서 ${pc(p.rebound,1)} 올라온 데드캣 반등`,bottom:`저점에서 ${pc(p.rebound,1)} 올라온 바닥 쪽`,hold:`저점에서 ${pc(p.rebound,1)} 올라와 판단을 미룬 상태`,up:'상승 추세',top:'하락 국면 문턱에 가까운 상태'}[k]}입니다. 다만 오늘 같은 자리가 하루 더 이어지면 이름이 '${N[v.pending]}'${v.pending=='hold'?'로':'으로'} 바뀝니다.`:'';
+  down:`고점에서 ${pc(1-p.close/p.peak,1)} 빠졌고, 의미 있는 반등은 아직 없습니다.`,up:`고점보다 ${pc(1-p.close/p.peak,1)} 낮은 수준으로, 하락 국면 기준인 10%까지는 거리가 있습니다.`,
+  top:`고점에서 ${pc(1-p.close/p.peak,1)} 빠져 하락 국면 기준에 가깝습니다. 과거 이런 경우의 ${pc(h.top['1967'].hit)}가 석 달 안에 기준을 넘었습니다.`}[k];
+ const pend=v.pending?`${{down:'하락 추세',deadcat:`저점에서 ${pc(p.rebound,1)} 올라온 데드캣 반등`,bottom:`저점에서 ${pc(p.rebound,1)} 올라온 바닥 쪽`,hold:`저점에서 ${pc(p.rebound,1)} 올라와 판단을 미룬 상태`,up:'상승 추세',top:'하락 국면 기준에 가까운 상태'}[k]}입니다. 다만 오늘 같은 상황이 하루 더 이어지면 이름이 '${N[v.pending]}'${v.pending=='hold'?'로':'으로'} 바뀝니다.`:'';
  const last=h.wrong.at(-1);
  const now2=last&&bear&&last.trough>=p.peak_date&&last.call<=v.asof;$('lead').textContent=(pend||lead)+(now2?` 이번 하락에서는 ${kd(last.call)}에도 바닥이라고 봤다가 틀렸습니다.`:'');
  // ── 확률 띠
  const SN={up:'상승',top:'꺾임',bottom:'바닥',hold:'보류',deadcat:'데드캣',down:'하락'},sc=(v.scores||[]).filter(x=>x.score>0);
  $('split').innerHTML=sc.map((x,i)=>`<div class="s-${x.id}" style="flex:${x.score} 0 0;background:var(--${x.id})"><span><small>${i+1}위 </small>${SN[x.id]}</span><strong>${x.score}</strong></div>`).join('');
  $('split').setAttribute('aria-label','한 달 뒤 국면 점수: '+sc.map(x=>N[x.id]+' '+x.score).join(', '));
- const few=sc.filter(x=>x.score&&x.score<5);$('mean').innerHTML=`한 달 뒤 어느 국면일지 100점을 나눠 높은 순서로 세웠습니다. ${few.length?`<span class="dt">좁은 칸은 ${few.map(x=>SN[x.id]+' '+x.score).join(', ')}입니다. </span>`:''}과거에 1위가 맞은 비율은 ${pc(h.score['1967'].all.hit)}, 하락 국면에서는 ${pc(h.score['1967'].bear.hit)}입니다.`;
+ const few=sc.filter(x=>x.score&&x.score<5);$('mean').innerHTML=`한 달 뒤 어느 국면일지 100점을 나눠 매기고 높은 순서로 늘어놓았습니다. ${few.length?`<span class="dt">좁은 칸은 ${few.map(x=>SN[x.id]+' '+x.score).join(', ')}입니다. </span>`:''}과거에 1위가 맞은 비율은 ${pc(h.score['1967'].all.hit)}, 하락 국면에서는 ${pc(h.score['1967'].bear.hit)}입니다.`;
  // ── 행동
  $('do').innerHTML=[['새로 살 돈',ENTRY[v.stance.entry]],['이미 가진 주식',HOLD[v.stance.holder]],['매크로 경보',n==null?'자료 부족':`4개 중 ${n}개`]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
  // ── 가격 지도와 자
@@ -228,7 +228,7 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
   s.innerHTML=o}
  const prob=x=>{let i=W.findIndex(q=>q[0]>=x);if(i<1)i=i<0?W.length-1:1;const[a,b]=[W[i-1],W[i]],t=Math.min(1,Math.max(0,(x-a[0])/(b[0]-a[0])));return a[2]+(b[2]-a[2])*t};
  function say(){pr.setAttribute('aria-valuenow',Math.round(sim));const same=Math.abs(sim-p.close)<1,id=nameAt(sim),f=v.flips.filter(f=>f.id==id&&(f.side=='위'?sim>=f.price:sim<=f.price)).at(-1),d=sim/p.close-1,q=Math.round(prob(sim)*100);
-  const pb=['hold','bottom','deadcat'].includes(id)?` 저점 0, 회복선 100인 자에서 ${100-q}입니다.`:'';
+  const pb=['hold','bottom','deadcat'].includes(id)?` 저점을 0, 회복선을 100으로 놓으면 ${100-q}입니다.`:'';
   $('say').innerHTML=`내일 종가가 <b>${f0(sim)}</b>${same?' 그대로라면':`(${d>0?'+':'−'}${Math.abs(d*100).toFixed(1)}%)이라면`} ${tag(id)}.${pb}${id!=k?((f?f.days==1:v.pending)?' 그날 바로 바뀝니다.':' 이틀 연속이어야 확정합니다.'):''}`}
  const set=a=>{sim=Math.min(Math.floor(y1),Math.max(Math.ceil(y0),a));$('reset').hidden=Math.abs(sim-p.close)<1;draw();say()};
  pr.addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowDown:-1}[e.key];if(d){e.preventDefault();set(sim+d*p.close*.0025)}});$('reset').onclick=()=>set(p.close);
@@ -238,22 +238,22 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
  const step=(t,b,g,x)=>`<div><h3>${t}</h3><div class="big">${b}</div><div>${g}<p>${x}</p></div></div>`,S=[];
  // 자: 검은 칸이 지금 값, 파란 선이 기준
  const gz=(x,max,at,t)=>{const q=a=>Math.min(100,Math.max(0,a/max*100));return `<div class="gz"><i style="width:${q(x)}%"></i><u style="left:${q(at)}%"></u></div><div class="gl"><span ${at?`class="m" style="left:${q(at)}%"`:''}>${t}</span></div>`};
- const four=`<div class="gz four">${[0,1,2,3].map(i=>`<i class="${n!=null&&i<n?'on':''}"></i>`).join('')}<u style="left:calc(75% - 1px)"></u></div><div class="gl"><span class="m" style="left:75%">${bear?'3개부터 줄이기':'3개부터 새로 사기 미룸'}</span></div>`;
- const fall=bear?1-p.trough/p.peak:1-p.close/p.peak;S.push(step('얼마나 빠졌나','−'+pc(fall,1),gz(fall,.2,.1,'10%부터 하락 국면'),bear?`고점 ${f0(p.peak)}에서 저점 ${f0(p.trough)}까지 내려 하락 국면입니다.`:`고점 ${f0(p.peak)}에서 10%까지는 빠지지 않아 상승 국면입니다.`));
+ const four=`<div class="gz four">${[0,1,2,3].map(i=>`<i class="${n!=null&&i<n?'on':''}"></i>`).join('')}<u style="left:calc(75% - 1px)"></u></div><div class="gl"><span class="m" style="left:75%">${bear?'3개부터 줄이기':'3개부터 신규 매수 보류'}</span></div>`;
+ const fall=bear?1-p.trough/p.peak:1-p.close/p.peak;S.push(step('얼마나 빠졌나','−'+pc(fall,1),gz(fall,.2,.1,'10%부터 하락 국면'),bear?`고점 ${f0(p.peak)}에서 저점 ${f0(p.trough)}까지 떨어져 하락 국면입니다.`:`고점 ${f0(p.peak)}에서 10%까지는 빠지지 않아 상승 국면입니다.`));
  if(bear){
-  S.push(step('반등이 있나','+'+pc(p.rebound,1),gz(p.rebound,.2,.05,'5%부터 반등'),k=='down'?'저점에서 아직 5%를 못 올라왔습니다.':`${kd(p.trough_date)} 저점에서 올라온 폭입니다. 하락 폭의 ${pc(p.retraced)}를 되찾았습니다.`));
+  S.push(step('반등이 있나','+'+pc(p.rebound,1),gz(p.rebound,.2,.05,'5%부터 반등'),k=='down'?'저점에서 아직 5%를 오르지 못했습니다.':`${kd(p.trough_date)} 저점에서 올라온 폭입니다. 하락 폭의 ${pc(p.retraced)}를 되찾았습니다.`));
   const pos=Math.round((1-lo)*100);if(k!='down'||v.pending)
   S.push(step('저점과 회복선 사이 어디인가',pos+'<small> / 100</small>',`<div class="gz"><i style="flex:35;background:var(--deadcat)"></i><i style="flex:30;background:var(--hold)"></i><i style="flex:35;background:var(--bottom)"></i><em style="left:${Math.min(97,Math.max(3,pos))}%"></em></div><div class="gl"><span>데드캣</span><span class="m" style="left:35%">35</span><span class="m" style="left:65%">65</span><span class="e">바닥</span></div>`,`저점 ${f0(p.trough)}을 0, 회복선 ${f0(p.recovery_line)}을 100으로 봅니다. ${lo>=.65?'35 이하라 데드캣 쪽입니다.':lo<=.35?'65 이상이라 바닥 쪽입니다.':'35와 65 사이라 이름을 붙이지 않습니다.'}`));
-  S.push(step('매크로는 얼마나 위험한가',n==null?'?':n+'<small> / 4</small>',four,n==null?'자료가 모자라 세지 못했습니다.':n>=3?'켜진 경보가 3개 이상이라 새로 사지 않고, 가진 주식도 줄일 때로 봅니다.':'켜진 경보가 3개보다 적어 가진 주식은 그대로 둡니다.'))}
+  S.push(step('매크로는 얼마나 위험한가',n==null?'?':n+'<small> / 4</small>',four,n==null?'자료가 부족해 집계하지 못했습니다.':n>=3?'켜진 경보가 3개 이상이라 새로 사지 않고, 가진 주식도 줄일 때로 봅니다.':'켜진 경보가 3개보다 적어 가진 주식은 그대로 둡니다.'))}
  else{S.push(step('하락 국면까지 남은 거리',pc(1-p.peak*.9/p.close,1),gz(1-p.peak*.9/p.close,.1,0,'0이 되면 하락 국면'),`종가가 ${f0(p.peak*.9)}까지 내려가면 그날 바로 하락 국면으로 바꿉니다.`));
-  S.push(step('요즘 출렁임으로 닿을 만한가',pc(v.prob.enter_down_63d_formula),gz(v.prob.enter_down_63d_formula,1,.5,'50%부터 꺾일 위험'),'최근 20일 변동이 석 달 이어질 때 하락 국면에 닿을 이론값입니다. 실제 비율은 이보다 낮았습니다.'));
+  S.push(step('최근 변동성으로 도달할 만한가',pc(v.prob.enter_down_63d_formula),gz(v.prob.enter_down_63d_formula,1,.5,'50%부터 꺾일 위험'),'최근 20일의 변동성이 석 달 이어지면 하락 국면에 도달할 이론상 비율입니다. 실제 비율은 이보다 낮았습니다.'));
   S.push(step('매크로는 얼마나 위험한가',n==null?'?':n+'<small> / 4</small>',four,'켜진 경보 수입니다. 상승 국면에서는 3개 이상이면 새로 사는 것만 미룹니다.'))}
  $('steps').innerHTML=S.join('');
  // ── 경보
- const G={trend:[-12,12],credit:[-10,6],jobs:[0,40],curve:[-2,4]},E={trend:a=>`지수가 200일 평균보다 ${Math.abs(a.value)}% ${a.value<0?'아래':'위'}입니다. 아래로 내려가면 켜집니다.`,credit:a=>`위험한 회사채(HYG)가 국채(IEF)보다 석 달 새 ${Math.abs(a.value)}% ${a.value<0?'더 떨어졌습니다':'더 올랐습니다'}. 3% 넘게 떨어지면 켜집니다.`,jobs:a=>`4주 평균 ${a.level?.toLocaleString()}건으로 1년 최저${a.value<.5?' 수준입니다':`보다 ${a.value}% 많습니다`}. 12% 넘게 늘면 켜집니다.`,curve:a=>`10년 금리가 3개월 금리보다 ${Math.abs(a.value)}%포인트 ${a.value<0?'낮습니다':'높습니다'}. 뒤집히면 켜집니다.`};
- $('alh').textContent=n==null?'매크로 경보, 자료가 모자랍니다':n==0?'매크로 경보는 모두 꺼져 있습니다':`매크로 경보는 4개 중 ${n}개가 켜져 있습니다`;
+ const G={trend:[-12,12],credit:[-10,6],jobs:[0,40],curve:[-2,4]},E={trend:a=>`지수가 200일 평균보다 ${Math.abs(a.value)}% ${a.value<0?'아래':'위'}입니다. 아래로 내려가면 켜집니다.`,credit:a=>`위험한 회사채(HYG)가 국채(IEF)보다 석 달 새 ${Math.abs(a.value)}% ${a.value<0?'더 떨어졌습니다':'더 올랐습니다'}. 3% 넘게 떨어지면 켜집니다.`,jobs:a=>`4주 평균 ${a.level?.toLocaleString()}건으로 1년 최저${a.value<.5?' 수준입니다':`보다 ${a.value}% 많습니다`}. 12% 넘게 늘면 켜집니다.`,curve:a=>`10년 금리가 3개월 금리보다 ${Math.abs(a.value)}%포인트 ${a.value<0?'낮습니다':'높습니다'}. 역전되면 켜집니다.`};
+ $('alh').textContent=n==null?'매크로 경보, 자료가 부족합니다':n==0?'매크로 경보는 모두 꺼져 있습니다':`매크로 경보는 4개 중 ${n}개가 켜져 있습니다`;
  $('al').innerHTML=v.alarms.map(a=>{const[g0,g1]=G[a.id],q=x=>Math.min(98,Math.max(2,(x-g0)/(g1-g0)*100));
-  return `<div class="al"><h3>${esc(a.name)}</h3><div class="tr">${a.on==null?'':`<i style="${a.bad=='아래'?`left:0;width:${q(a.line)}%`:`left:${q(a.line)}%;right:0`}"></i><u style="left:${q(a.line)}%"></u><em style="left:${q(a.value)}%"></em>`}</div><div class="st ${a.on?'on':''}">${a.on==null?'자료 없음':(a.danger==null?'':a.danger+'점 ')+(a.on?'켜짐':'꺼짐')}</div><p>${a.on==null?'최신 값이 없어 셈에서 뺐습니다.':E[a.id](a)}${a.asof?`<span class="dt"> (${kd(a.asof)} 자료)</span>`:''}</p></div>`}).join('');
+  return `<div class="al"><h3>${esc(a.name)}</h3><div class="tr">${a.on==null?'':`<i style="${a.bad=='아래'?`left:0;width:${q(a.line)}%`:`left:${q(a.line)}%;right:0`}"></i><u style="left:${q(a.line)}%"></u><em style="left:${q(a.value)}%"></em>`}</div><div class="st ${a.on?'on':''}">${a.on==null?'자료 없음':(a.danger==null?'':a.danger+'점 ')+(a.on?'켜짐':'꺼짐')}</div><p>${a.on==null?'최신 수치가 없어 계산에서 뺐습니다.':E[a.id](a)}${a.asof?`<span class="dt"> (${kd(a.asof)} 자료)</span>`:''}</p></div>`}).join('');
  const bar=(t,x,me)=>`<div class="bar ${me?'me':''}"><span>${t}</span><b>${pc(x)}</b><div><i style="width:${x*100}%"></i></div></div>`,col=(x,t,d,me,u)=>`<div class="${me?'me':''}"><div class="box"><i style="height:${x*100}%"></i>${u!=null?`<u style="bottom:${u*100}%"></u>`:''}${u!=null?`<em style="bottom:${u*100}%">${pc(u)}</em><b>`:`<b style="bottom:${x*100}%">`}${pc(x)}</b></div>${t?`<strong>${t}</strong>`:''}<span>${d}</span></div>`;
  const st=h.storm,mine=n==null?-1:n<=1?0:n==2?1:2;$('storm').innerHTML=st.map((x,i)=>col(x.bear,['0~1개','2개','3개 이상'][i]+(mine==i?', 지금':''),x.days.toLocaleString()+'일',mine==i)).join('');
  $('stormn').textContent=`1967년 이후 그 상태였던 날을 모두 센 비율이라, 길게 이어진 하락장 몇 번이 크게 반영됩니다. 경보가 새로 3개가 된 때만 세면 ${st[2].starts}번 중 ${st[2].starts_hit}번이었습니다.`;
@@ -266,7 +266,7 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
   for(let i=0;i<V.length;){let j=i;while(j<V.length&&V[j][2]==V[i][2])j++;const a=x(i),b=x(Math.min(j,V.length-1));let d=`M${a.toFixed(1)} ${B}`;for(let q=i;q<=Math.min(j,V.length-1);q++)d+=`L${x(q).toFixed(1)} ${y(V[q][1]).toFixed(1)}`;o+=`<path d="${d}L${b.toFixed(1)} ${B}Z" style="fill:var(--${V[i][2]})" ${V[i][2]=='up'?'opacity=".88"':''}/>`;i=j}
   let py='',lx=-99;const span=+V.at(-1)[0].slice(0,4)-+V[0][0].slice(0,4),every=span>30?10:1;V.forEach((m,i)=>{const yy=m[0].slice(0,4);if(yy!=py&&i&&+yy%every==0&&x(i)-lx>52&&x(i)<w-34){o+=`<text x="${x(i)}" y="${ht-3}" font-size="13" style="fill:var(--sub)">${yy}</text><line x1="${x(i)}" x2="${x(i)}" y1="${B}" y2="${B+5}" stroke="var(--sub)"/>`;lx=x(i)}py=yy});
   if(cur>=0)o+=`<line x1="${x(cur)}" x2="${x(cur)}" y1="0" y2="${B}" stroke="var(--ink)" stroke-width="2"/><circle cx="${x(cur)}" cy="${y(V[cur][1])}" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;s.innerHTML=o}
- function msay(){if(cur<0){const cnt={};V.forEach(m=>cnt[m[2]]=(cnt[m[2]]||0)+1);const dn=order.slice(2).reduce((a,q)=>a+(cnt[q]||0),0);$('mapsay').innerHTML=`이 기간의 ${pc(dn/V.length)}가 하락 국면이었습니다. <br class="ph">그래프를 짚으면 그 주의 판정이 나옵니다.`;$('key').innerHTML=order.map(q=>`<div style="border-color:var(--${q})"><span>${N[q]}</span><b>${pc((cnt[q]||0)/V.length)}</b></div>`).join('');return}
+ function msay(){if(cur<0){const cnt={};V.forEach(m=>cnt[m[2]]=(cnt[m[2]]||0)+1);const dn=order.slice(2).reduce((a,q)=>a+(cnt[q]||0),0);$('mapsay').innerHTML=`이 기간의 ${pc(dn/V.length)}가 하락 국면이었습니다. <br class="ph">그래프를 누르면 그 주의 판정이 나옵니다.`;$('key').innerHTML=order.map(q=>`<div style="border-color:var(--${q})"><span>${N[q]}</span><b>${pc((cnt[q]||0)/V.length)}</b></div>`).join('');return}
   const m=V[cur],f=M.find(q=>Date.parse(q[0])>=Date.parse(m[0])+91*864e5);$('mapsay').innerHTML=`${kyd(m[0])}, 종가 ${f0(m[1])}: ${tag(m[2]).replace('변곡점 · ','')} <br class="ph">매크로 경보 ${m[3]==null?'자료 부족':m[3]+'개'}. ${f?`석 달 뒤 ${f[1]>m[1]?'+':'−'}${Math.abs((f[1]/m[1]-1)*100).toFixed(1)}%.`:'석 달 뒤는 아직 모릅니다.'}`}
  const pick=e=>{const r=$('map').getBoundingClientRect();cur=Math.max(0,Math.min(V.length-1,Math.round((e.clientX-r.left)/r.width*(V.length-1))));dmap();msay()};
  $('map').addEventListener('pointermove',pick);$('map').addEventListener('pointerdown',pick);$('map').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();cur=Math.max(0,Math.min(V.length-1,(cur<0?V.length-1:cur)+d));dmap();msay()}});
@@ -275,14 +275,14 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
  $('trust').textContent=`1967년 이후 끝난 반등 ${c.n}번에서 처음 붙인 이름이 ${c.app}번 맞았습니다. 200일 평균 하나만 봐도 ${c.ma200}번이라, 이름만 믿고 사고팔지는 마세요.`;
  $('cmp').innerHTML=[['이 앱',c.app,1],['200일 평균 위면 바닥',c.ma200],['하락 폭 절반을 되찾으면 바닥',c.half],['무조건 데드캣',c.deadcat]].map(a=>bar(`${a[0]}, ${a[1]}번`,a[1]/c.n,a[2])).join('');
  $('cal').innerHTML=h.calib['1967'].map(b=>col(b.was,'',b.n+'일',0,b.said)).join('');
- $('missn').textContent=`바닥이라고 부른 ${e.bottom_called}번 중 ${e.bottom_called-e.bottom_right}번 틀렸습니다. 맞은 때도 저점에서 보통 ${e.lag}거래일 뒤, ${pc(e.missed)} 오른 다음이었습니다.`;$('miss').innerHTML=h.wrong.slice(-6).reverse().map(l=>`<div><b>${l.call.replace(/-/g,'. ')}</b><span>${kd(l.trough)} 저점에서 ${pc(l.up,1)} 올랐지만 저점이 다시 깨졌습니다.</span></div>`).join('');
+ $('missn').textContent=`바닥이라고 부른 ${e.bottom_called}번 중 ${e.bottom_called-e.bottom_right}번 틀렸습니다. 맞았을 때도 보통 저점에서 ${e.lag}거래일이 지나 ${pc(e.missed)} 오른 뒤였습니다.`;$('miss').innerHTML=h.wrong.slice(-6).reverse().map(l=>`<div><b>${l.call.replace(/-/g,'. ')}</b><span>${kd(l.trough)} 저점에서 ${pc(l.up,1)} 올랐지만 저점이 다시 깨졌습니다.</span></div>`).join('');
  ABROAD();
  // ── 석 달 뒤
  const tb=h.table,big=n>=3,sg=x=>x==null?'–':(x<0?'−':'+')+pc(Math.abs(x),1);const TR=[['all'],...order.flatMap(q=>['<3','3+'].map(z=>[q,z]))].filter(([q,z])=>q=='all'||tb[q+'|'+z]?.days>=100).sort((a,b)=>(b[0]=='all'?tb.all:tb[b.join('|')]).ret63-(a[0]=='all'?tb.all:tb[a.join('|')]).ret63).map(([q,z])=>[q,z,q=='all'?tb.all:tb[q+'|'+z]]),mx3=Math.max(0,...TR.map(r=>r[2].ret63)),mn3=Math.min(0,...TR.map(r=>r[2].ret63)),w3=mx3-mn3,z3=-mn3/w3*100;
  $('tb').innerHTML=`<div class="th" role="row"><span role="columnheader">그날의 판정</span><span role="columnheader">오른<br>비율</span><span role="columnheader">석 달<br>평균</span><span role="columnheader">기다렸다<br>샀다면</span></div>`+TR.map(([q,z,r])=>{const now=q==k&&n!=null&&(z=='3+')==big,a=Math.abs(r.ret63)/w3*100;return `<div role="row" class="${now?'now':''}"><span role="cell">${q=='all'?'모든 날':`${N[q].replace('변곡점 · ','')}, 경보 ${z=='3+'?'3~4':'0~2'}`}</span><span role="cell">${pc(r.up63)}</span><span role="cell" class="dv" style="--z:${z3}%"><i><i class="${r.ret63<0?'m':'p'}" style="width:${a}%;left:${r.ret63<0?z3-a:z3}%"></i></i>${sg(r.ret63)}</span><span role="cell">${q=='all'?'–':sg(r.wait)}</span></div>`}).join('');
  const s7=h.sim['1967'];
- $('sim').innerHTML=`<div class="th" role="row"><span role="columnheader">이렇게 했다면</span><span role="columnheader">1년 수익</span><span role="columnheader">가장 크게 잃은 폭</span></div>`+[['줄이라 할 때 절반 줄임',s7.trim_half],['계속 들고 있음',s7.hold],['사도 된다 할 때만 보유',s7.only_buy]].map(([t,x])=>`<div role="row"><span role="cell">${t}</span><span role="cell" class="dv"><i><i class="p" style="left:0;width:${x.cagr*1000}%"></i></i>${sg(x.cagr)}</span><span role="cell" class="dv"><i><i class="m" style="left:0;width:${-x.mdd/.6*100}%"></i></i>−${pc(-x.mdd)}</span></div>`).join('');
- $('tbn').textContent=`석 달 평균이 높은 순서이고, 진한 줄이 지금입니다. 마지막 칸은 '사도 되는 장'으로 바뀐 날의 값이 그날보다 비쌌나(+) 쌌나(−)입니다. 경보 3~4개 줄은 하락 국면 9~10번에서 나온 값입니다.`;
+ $('sim').innerHTML=`<div class="th" role="row"><span role="columnheader">이렇게 했다면</span><span role="columnheader">1년 수익</span><span role="columnheader">가장 크게 잃은 폭</span></div>`+[['줄이라 할 때 절반 줄임',s7.trim_half],['계속 보유',s7.hold],['사도 된다 할 때만 보유',s7.only_buy]].map(([t,x])=>`<div role="row"><span role="cell">${t}</span><span role="cell" class="dv"><i><i class="p" style="left:0;width:${x.cagr*1000}%"></i></i>${sg(x.cagr)}</span><span role="cell" class="dv"><i><i class="m" style="left:0;width:${-x.mdd/.6*100}%"></i></i>−${pc(-x.mdd)}</span></div>`).join('');
+ $('tbn').textContent=`석 달 평균이 높은 순서이고, 진한 줄이 지금입니다. 마지막 칸은 '사도 되는 장'으로 바뀐 날의 가격이 그날보다 비쌌는지(+) 쌌는지(−)를 보여 줍니다. 경보 3~4개 줄은 하락 국면 9~10번에서 나온 수치입니다.`;
  $('alt').innerHTML=v.alternatives.map(a=>`<div><span>${esc(a.text.replace('-','−'))} 바꾸면</span>${tag(a.id)}</div>`).join('');
  $('src').textContent=`자료: S&P 500·HYG·IEF 종가 ${kd(v.asof)}까지, `+v.alarms.filter(a=>a.id=='jobs'||a.id=='curve').map(a=>`${a.id=='jobs'?'주간 실업수당 청구(FRED)':'10년-3개월 금리차(FRED)'} ${a.asof?kd(a.asof)+'까지':'없음'}`).join(', ')+`. 이름은 1년에 평균 ${Math.round(h.changes_per_year)}번 바뀌었고, 과거에 맞춘 기준이라 앞으로의 성적은 과거보다 나쁠 수 있습니다.`;
  const obs=new ResizeObserver(()=>{draw();dmap()});obs.observe($('chart'));obs.observe($('map'));say();msay();fit();setTimeout(fit,700);document.fonts?.ready.then(fit);

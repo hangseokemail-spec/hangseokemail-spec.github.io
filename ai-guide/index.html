@@ -153,6 +153,42 @@ mark{background:color-mix(in srgb,var(--iodine) 28%,transparent);color:inherit;b
 .manual h3{font-size:19px;margin:28px 0 8px}
 .mnote{font-size:15px;color:var(--muted);background:var(--paper);border-radius:10px;padding:12px 16px;margin:0 0 18px}
 
+/* 넓은 화면(아이패드 가로·PC): 오른쪽 빈자리를 내용으로 채운다. 이어 읽는 글은 줄 길이를 지킨다 */
+@media (min-width: 1200px){
+  .top-in,.wrap{max-width:1320px}
+  .wrap{padding-top:22px}
+  .col{max-width:none}
+  .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:40px;align-items:end;padding-top:12px}
+  .hero h1{margin:0 0 20px}
+  .hero p.sub{margin:0 0 24px}
+  .hero .agree{grid-column:1/-1;margin-bottom:8px}
+  h2.h{margin-top:30px}
+  .doors{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .shead p{max-width:52em}
+  .items{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;align-items:start}
+  details.item{border-bottom:0;border-top:1px solid var(--rule);margin-top:-1px}
+  details.item[open]{grid-column:1/-1}
+  .items .ib p,.items .ib ul,.items .ib ol{max-width:52em}
+  .checks{columns:2;column-gap:20px}
+  .cgroup{break-inside:avoid}
+  .plist{columns:2;column-gap:28px}
+  .plist section{break-inside:avoid}
+  .plist section:first-child h2.h{margin-top:0!important}
+  .src{columns:2;column-gap:36px;margin-top:0}
+  .src li{break-inside:avoid}
+  .src li:first-child{margin-top:0}
+  .col:has(>.gtoc){display:grid;grid-template-columns:minmax(0,1fr) 236px;column-gap:32px;align-content:start}
+  .col:has(>.gtoc)>*{grid-column:1;min-width:0}
+  .col:has(>.gtoc)>.shead,.col:has(>.gtoc)>.mcrumb{grid-column:1/-1}
+  .col:has(>.gtoc)>.mcrumb{grid-row:1}
+  .col:has(>.gtoc)>.shead{grid-row:2}
+  .col:has(>.gtoc)>.guide{grid-row:3}
+  .col:has(>.gtoc)>.mpager{grid-row:4}
+  .col:has(>.gtoc)>.gtoc{grid-column:2;grid-row:3/span 2;position:sticky;top:84px;align-self:start;max-height:calc(100dvh - 104px);overflow:auto;font-size:15px;line-height:1.6;padding:14px 16px}
+  .col>.gtoc li{margin:5px 0}
+  .col:has(>.gtoc)>.guide>:first-child{margin-top:0}
+}
+
 /* mobile */
 .mnav{display:none}
 @media (max-width: 880px){
@@ -26599,7 +26635,7 @@ function section(s, openIdx){
   const dev = devBox.checked;
   let h = `<div class="shead" data-c="${s.color}"><h1>${s.title}</h1><p>${s.lead}</p></div>
 <div class="tools"><button class="btn" type="button" id="expand">모두 펼치기</button><span>${s.items.filter(i=>dev||!i.dev).length}개 항목</span></div><div class="items">`;
-  s.items.forEach((it,i) => { if (!dev && it.dev) return; h += itemHTML(it, i, i===openIdx || (openIdx<0 && !!it.open)); });
+  s.items.forEach((it,i) => { if (!dev && it.dev) return; h += itemHTML(it, i, i===openIdx || (openIdx<0 && (!!it.open || (i===0 && matchMedia("(min-width:1200px)").matches)))); });
   h += `</div>`;
   if (!dev && s.items.every(i=>i.dev)) h += `<p class="hlead" style="margin-top:16px">이 항목은 모두 개발자 내용이다. 위쪽의 "개발자 내용 보기"를 켜면 보인다.</p>`;
   return h;
@@ -26607,23 +26643,23 @@ function section(s, openIdx){
 
 function checklist(){
   let h = `<div class="shead" data-c="teal"><h1>체크리스트</h1><p>세 장은 일이 흘러가는 순서대로 놓았다. 혼자 쓰는 초안은 앞의 두 장이면 충분하고, 밖으로 나가거나 기록에 남는 일은 세 장을 모두 본다. 체크한 내용은 이 브라우저에만 저장된다.</p></div>
-<div class="tools"><button class="btn" type="button" id="reset">체크 모두 지우기</button></div>`;
+<div class="tools"><button class="btn" type="button" id="reset">체크 모두 지우기</button></div><div class="checks">`;
   CHECKS.forEach(g => {
     h += `<div class="cgroup"><h2>${g.title}</h2>`;
     g.items.forEach((x,i) => { const k=`aiguide-${g.id}-${i}`; h += `<label><input type="checkbox" data-k="${k}"${get(k)==="1"?" checked":""}><span>${x}</span></label>`; });
     h += `</div>`;
   });
-  h += `<div class="cgroup dont"><h2>하지 않을 일</h2><ol>${DONTS.map(x=>`<li>${x}</li>`).join("")}</ol></div>`;
+  h += `<div class="cgroup dont"><h2>하지 않을 일</h2><ol>${DONTS.map(x=>`<li>${x}</li>`).join("")}</ol></div></div>`;
   return h;
 }
 
 function prompts(){
-  let h = `<div class="shead" data-c="iodine"><h1>프롬프트 모음</h1><p>각 항목에 흩어져 있는 복사용 프롬프트를 한곳에 모았다. 괄호 안만 바꿔 쓰고, 학생 이름과 성적은 넣지 않는다.</p></div>`;
+  let h = `<div class="shead" data-c="iodine"><h1>프롬프트 모음</h1><p>각 항목에 흩어져 있는 복사용 프롬프트를 한곳에 모았다. 괄호 안만 바꿔 쓰고, 학생 이름과 성적은 넣지 않는다.</p></div><div class="plist">`;
   SECTIONS.forEach(s => s.items.forEach((it,i) => {
     if (!it.p) return;
-    h += `<h2 class="h" style="font-size:19px;margin-top:30px">${esc(it.pl||it.t)} <a href="#/${s.id}/${i}" style="font-size:14px;font-weight:400">${s.nav}에서 설명 보기</a></h2>${promptBlock(it.pl||it.t, it.p)}`;
+    h += `<section><h2 class="h" style="font-size:19px;margin-top:30px">${esc(it.pl||it.t)} <a href="#/${s.id}/${i}" style="font-size:14px;font-weight:400">${s.nav}에서 설명 보기</a></h2>${promptBlock(it.pl||it.t, it.p)}</section>`;
   }));
-  return h;
+  return h + `</div>`;
 }
 
 function sources(){

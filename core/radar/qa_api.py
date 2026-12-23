@@ -18,7 +18,7 @@
   (12/10 자산관리사 알림) GET /wealth/push/key → VAPID 공개 키 · POST /wealth/push/subscribe {PushSubscription.toJSON()} · POST /wealth/push/unsubscribe {endpoint} · POST /wealth/ack {id}('봤음')
   (12/11 브리프 Port 탭) GET /wealth/pick → 모아보기 최신 판단·성적·ETF 속만(가벼운 판)
   (12/17 공용 키) POST /wealth/claude — 자산관리사 화면의 Claude 부르기를 서버 공용 키로(화면에 키 안 넣음)
-  (12/17 공용 키) POST /ai/claude {app: stock|chart|dangol, …} — 누구나 여는 앱의 Claude 부르기(앱·IP 하루 상한, work 등급)
+  (12/17 공용 키) POST /ai/claude {app: stock|chart|dangol|bioinfo, …} — 누구나 여는 앱의 Claude 부르기(앱·IP 하루 상한, work 등급)
   (12/11 물어보기 API) POST /wealth/ask {q, scope} → {id, status:'생각 중'} · GET /wealth/ask/<id> → 상태·위원 진행·답(core/wealth/ask_api.py)
   (12/10 자산관리사 2판) GET /wealth/book → 장부 거울(계좌·보유·바뀐 기록·판단·알림·성적표·물어보기) · POST /wealth/book → core/wealth/book.py 규칙으로 적용 · GET·POST /wealth/qa {text} → 물어보기
   (12/9 자산관리사, 같은 쿠키) POST /wealth/weights {"scopes":{"us"|"family":{"weights":{종목:%},"meta":{종목:{axis,cls}},"asof"}}}
@@ -248,9 +248,9 @@ def server_keys():
 
 
 def _switch_key(code, body):
-    """다음 키로 넘길 오류인가 — 401·403(키 거절)·429(한도)·잔액 부족(402, 400 credit/billing)."""
+    """다음 키로 넘길 오류인가 — 401·403(키 거절)·429(한도)·잔액 부족(402, 400 credit/billing)·달 사용 한도(400 usage limits — 12/23 이것이 빠져 앱 물어보기가 모두 막힘)."""
     b = (body or '').lower()
-    return code in (401, 402, 403, 429) or (code == 400 and ('credit' in b or 'billing' in b))
+    return code in (401, 402, 403, 429) or (code == 400 and ('credit' in b or 'billing' in b or 'usage limit' in b))
 
 
 def post_messages(body, timeout=300):
@@ -276,8 +276,10 @@ def post_messages(body, timeout=300):
 
 
 # 누구나 여는 앱의 서버 길(POST /api/ai/claude) — 앱마다 하루 상한, 주소(IP)마다 하루 상한(KST). 12/17 B 일감 공용키 옮기기.
-OPEN_APPS = {'stock': 200, 'chart': 100, 'dangol': 100}
+OPEN_APPS = {'stock': 200, 'chart': 100, 'dangol': 100, 'bioinfo': 100}
 OPEN_IP_CAP = 30
+# 바이오인포는 수업에서 씀 — 학교는 한 반이 주소(IP) 하나라 30회면 한 시간에 막힘. 주소 몫은 앱 하루 몫과 같게, 다른 앱 몫과 따로 셈(12/23)
+OPEN_IP_CAPS = {'bioinfo': 100}
 
 
 class OpenMeter:
@@ -297,13 +299,15 @@ class OpenMeter:
                 d = {}
             if d.get('date') != today:
                 d = {'date': today, 'app': {}, 'ip': {}}
-            na, ni = d['app'].get(app, 0), d['ip'].get(ip, 0)
+            cap = OPEN_IP_CAPS.get(app, OPEN_IP_CAP)
+            ipk = f'{app}|{ip}' if app in OPEN_IP_CAPS else ip
+            na, ni = d['app'].get(app, 0), d['ip'].get(ipk, 0)
             if na >= OPEN_APPS.get(app, 0):
                 return f'오늘 이 앱 공용 몫({OPEN_APPS.get(app, 0)}회)을 다 씀 — 내일 다시'
-            if ni >= OPEN_IP_CAP:
-                return f'오늘 이 기기 몫({OPEN_IP_CAP}회)을 다 씀 — 내일 다시'
+            if ni >= cap:
+                return f'오늘 이 기기 몫({cap}회)을 다 씀 — 내일 다시'
             d['app'][app] = na + 1
-            d['ip'][ip] = ni + 1
+            d['ip'][ipk] = ni + 1
             if self.p:
                 try:
                     tmp = self.p + '.tmp'
@@ -1064,7 +1068,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
         def _claude_post(self, open_app=None):
             """POST /api/wealth/claude — 자산관리사 화면의 Claude 부르기(캡처·글 읽기, 화면 판단)를 서버 공용 키로 대신 보냄.
             석스님 12/17 20:19 "AI 키 공용 방식은 앞으로 만드는 모든 곳에 적용" — 화면에 키를 넣지 않아도 되게. 잠금 쿠키 필수.
-            POST /api/ai/claude {"app": "stock|chart|dangol", …messages 몸통} — 누구나 여는 앱(12/17 B 일감 공용키 옮기기):
+            POST /api/ai/claude {"app": "stock|chart|dangol|bioinfo", …messages 몸통} — 누구나 여는 앱(12/17 B 일감 공용키 옮기기):
             쿠키 없이도 받되 앱마다·주소(IP)마다 하루 상한(OPEN_APPS·OPEN_IP_CAP), 모델은 work 등급·답 길이 4000까지(잠금 풀린 기기는 자산관리사와 같게).
             몸통은 Anthropic messages 모양 그대로(model은 roles.json 등급의 모델만, stream 없음). 키 값·내용은 어디에도 찍지 않음.
             키는 A(ANTHROPIC_API_KEY) → 401·403·429·잔액 부족이면 B(ANTHROPIC_API_KEY_B) — post_messages()."""
@@ -1203,7 +1207,8 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             if '/workroom/' in path + '/':
                 return self._workroom(path, 'GET')
             if path.endswith('/radar/qa/health') or path.endswith('/radar/health'):
-                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name()})
+                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name(),
+                                        'keys': [n for n, _ in server_keys()]})   # 이름(A·B)만 — 예비 키를 못 읽는 설치를 밖에서 알게(12/23)
             if path.endswith('/radar/me'):
                 # 12/8까지 받은 쿠키는 Path=/api/radar — 여기 오면 같은 값을 /api 전체로 다시 심어 /api/wealth에도 닿게(새 토큰 아님)
                 v = gate.valid(self.headers.get('Cookie')) if gate else None

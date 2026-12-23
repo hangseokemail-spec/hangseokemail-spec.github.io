@@ -18,6 +18,7 @@ import argparse, datetime as dt, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, os.path.join(HUB, 'core', 'runner'))
+sys.path.insert(0, HERE)
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
@@ -120,9 +121,9 @@ def main():
     st = json.load(open(os.path.join(A.hub, 'core/ops/runner_status.json')))
     upto = dt.datetime.fromisoformat(st['checked_at'])
     runs = {}
-    for line in open(os.path.join(A.hub, 'core/ops/runner_log.jsonl'), encoding='utf-8'):
+    import runner_log
+    for r in runner_log.rows(A.hub, (upto - dt.timedelta(days=A.days + 2)).date().isoformat()):
         try:
-            r = json.loads(line)
             if r.get('status') == 'missed':   # watchdog이 적은 '안 돔' 줄은 실행이 아님
                 continue
             runs.setdefault(r['job'], []).append((dt.datetime.fromisoformat(r['start']), r.get('status')))

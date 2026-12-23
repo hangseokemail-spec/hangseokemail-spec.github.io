@@ -33,7 +33,7 @@ def parts(state, gap, vol, days):
     under = state == R.AVOID
     g = place(gap, FIT['under' if under else 'over'])
     calm, near = (20, 10) if state in (R.BUY, R.AVOID) else (19, 10)          # 노란불은 70점에 닿지 않는다
-    buy = [['오름세 조건', BASE[state], 70], ['조용한 움직임', calm * (1 - v), calm], ['선 바로 아래' if under else '파는 선까지 가까움', near * (g if under else 1 - g), near]]
+    buy = [['상승세 조건', BASE[state], 70], ['조용한 움직임', calm * (1 - v), calm], ['선 바로 아래' if under else '파는 선까지 가까움', near * (g if under else 1 - g), near]]
     sell = [['파는 선 이탈', 70, 70], ['거친 움직임', 20 * v, 20], ['선 아래에 머문 기간', 10 * min(days, 60) / 60, 10]] if under else \
            [['파는 선 이탈', 0, 70], ['거친 움직임', 20 * v, 20], ['파는 선까지 가까움', 19 * (1 - g), 19]]
     return [[n, round(p, 1), m] for n, p, m in buy], [[n, round(p, 1), m] for n, p, m in sell]
@@ -49,7 +49,7 @@ def scores(a, vol):
     b, s = parts(a['state'], gap, vol, days)
     k, move = sum(a['checks']), f'하루에 보통 {vol * 100:.1f}% 움직입니다.'
     far = f'종가가 파는 선보다 {abs(gap) * 100:.1f}% {"위" if gap >= 0 else "아래"}입니다.'
-    tx = {'오름세 조건': f'네 조건 가운데 {k}가지가 맞습니다.', '조용한 움직임': move, '거친 움직임': move, '파는 선까지 가까움': far, '선 바로 아래': far,
+    tx = {'상승세 조건': f'네 조건 가운데 {k}가지가 맞습니다.', '조용한 움직임': move, '거친 움직임': move, '파는 선까지 가까움': far, '선 바로 아래': far,
           '파는 선 이탈': far, '선 아래에 머문 기간': f'선 아래로 내려온 지 {days}거래일째입니다.'}
     f = lambda p: dict(value=total(p), rank=None, of=None, parts=[dict(name=n, points=v, max=m, text=tx[n]) for n, v, m in p])
     return dict(buy=f(b), sell=f(s))

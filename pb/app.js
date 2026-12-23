@@ -7,7 +7,7 @@ const sgn = v => (Math.abs(v).toFixed(1) == 0 ? '' : v > 0 ? '+' : '−') + Math
 const pc = v => Math.round(v * 100) + '%', pt = v => Math.round(v), day = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일` };
 const SAY = {buy: '사세요', wait: '기다리세요', avoid: '사지 마세요', sell: '파세요', trim: '일부만 파세요', hold: '계속 가져가세요'};
 const APP = {f: '회사 가치', t: '주가 흐름', m: '시장 상황'}, ASK = {f: '실적에 비해 지금 주가가 적당한가', t: '주가가 오르고 있나', m: '지금 새로 사도 되는 시장인가'}, K = ['f', 't', 'm'];
-const FLOW = {buy: '오르는 흐름', wait: '아직 확인이 필요한 흐름', avoid: '내려가는 흐름'};   // 차트 앱의 '사지 마세요'가 종합한 답과 헷갈리지 않게 흐름으로만 말한다
+const FLOW = {buy: '상승 흐름', wait: '아직 확인이 필요한 흐름', avoid: '하락 흐름'};   // 차트 앱의 '사지 마세요'가 종합한 답과 헷갈리지 않게 흐름으로만 말한다
 const SEASON = {긴장: '불안합니다', 보통: '보통입니다', 잔잔함: '차분합니다'};
 const wide = matchMedia('(min-width:1000px)'), roomy = matchMedia('(min-width:1000px) and (min-height:850px)');
 let B, by, own = false;
@@ -70,7 +70,7 @@ const three = (s, side) => `<span class="three">${['f', 't'].map(k => `<span cla
 const risky = (r, side) => side === 'buy' && r.buy.a === 'buy' && r.c === 'avoid';
 /* 급락 위험은 출렁임으로 잰 비율이 S&P 500 전체보다 높을 때만, 차트가 꺾인 것은 꺾였다고만 말한다(ta/risk.json) */
 const wild = r => B.crash && r.cr > B.crash, flag = (r, side) => side !== 'buy' || r.buy.a !== 'buy' ? '' : wild(r) ? '급락 위험 높은 편' : risky(r, side) ? '주가 흐름 나쁨' : '';
-const row = side => (r, i) => `<a class="row ${r[side].a}" href="#${esc(r.t)}"><i class="rk">${i + 1}</i><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${side !== 'sell' && !flag(r, side) && !r[side].was ? `<span class="sh"> · ${usd(r.px)} ${r.chg == null ? '' : sgn(r.chg * 100)}</span>` : ''}${r[side].was ? ` · 종가로는 ${SAY[r[side].was]}` : side === 'sell' ? ' · ' + SAY[r.sell.a] : flag(r, side) ? ' · ' + flag(r, side) : ''}</small></span>${three(r[side].s, side)}<span class="pr">${usd(r.px)}<small>${r.chg == null ? '' : sgn(r.chg * 100)}</small></span><b class="sc" aria-label="${pt(r[side].v)}점">${pt(r[side].v)}</b></a>`;
+const row = side => (r, i) => `<a class="row ${r[side].a}" href="#${esc(r.t)}"><i class="rk">${i + 1}</i><span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)}${side !== 'sell' && !flag(r, side) && !r[side].soon ? `<span class="sh"> · ${usd(r.px)} ${r.chg == null ? '' : sgn(r.chg * 100)}</span>` : ''}${r[side].soon ? ` · 이대로면 ${SAY[r[side].soon]}` : side === 'sell' ? ' · ' + SAY[r.sell.a] : flag(r, side) ? ' · ' + flag(r, side) : ''}</small></span>${three(r[side].s, side)}<span class="pr">${usd(r.px)}<small>${r.chg == null ? '' : sgn(r.chg * 100)}</small></span><b class="sc" aria-label="${pt(r[side].v)}점">${pt(r[side].v)}</b></a>`;
 const gauge = z => `<div class="gauge"><p><b>시장 불안 정도</b><b>${pt(z.stress * 100)}<small> / 100</small></b></p><u><i style="left:${z.stress * 100}%"></i></u><p class="sub"><span>차분함</span><span>최근 3년과 비교, 보통이 50</span><span>불안함</span></p></div>`;
 const parts = z => `<ul class="meter">${z.parts.map(p => `<li><span>${esc(p.name)}</span><b>${p.value}</b><u><i style="width:${p.value}%"></i></u></li>`).join('')}</ul>`;
 const market = () => `<div class="mk"><h2>${MARKET[B.macro.entry][0]}</h2><p data-textfit="off">${MARKET[B.macro.entry][1]}</p></div>`;
@@ -88,10 +88,10 @@ const now = () => {
       L.length ? pages($('.fill', P), L.map(row(side)), 66) : $('.fill', P).innerHTML = '<p class="sub">이 범위에는 해당하는 회사가 없습니다.</p>' }] };
     const soon = rs => {                                    // 가능성 큰 순서
       const L = rs.flatMap(r => { const o = flips(r); return o ? [[o, r]] : [] }).sort((a, b) => !!b[0].hit - !!a[0].hit || b[0].p - a[0].p);
-      return [two('답이 바뀔 수도', '바뀔 수도'), L.length, bar('%는 <b>한 달 안에 하루라도 그렇게 마감할 가능성</b>입니다. 주가가 오를 확률이 아닙니다.'), P => { P.querySelectorAll('.filt button').forEach(b => b.onclick = () => { keep.set('set', b.dataset.f); draw(); $(`[data-f="${b.dataset.f}"]`)?.focus() });
+      return [two('답이 바뀔 수 있음', '바뀔 수 있음'), L.length, bar('%는 <b>한 달 안에 하루라도 그렇게 마감할 가능성</b>입니다. 주가가 오를 확률이 아닙니다.'), P => { P.querySelectorAll('.filt button').forEach(b => b.onclick = () => { keep.set('set', b.dataset.f); draw(); $(`[data-f="${b.dataset.f}"]`)?.focus() });
         L.length ? pages($('.fill', P), L.map(([o, r]) => `<a class="go" href="#${esc(r.t)}">${trig(o, `<span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)} · <i class="dot ${r.buy.a}"></i>${SAY[r.buy.a]}</small></span>`)}</a>`), 74) : $('.fill', P).innerHTML = `<p class="sub">${B.rows[0].buy.next ? '이 범위에는 해당하는 회사가 없습니다.' : '새 순위를 만드는 중입니다. 저녁 7시 전에 채워집니다.'}</p>` }];
     };
-    tabs($('.body'), 'now', [tab(lamp('buy', '사세요'), 'buy', '실적에 비해 주가가 적당한 회사입니다. 순위가 높다고 더 오른다는 뜻은 아닙니다.', 'buy'), soon(rows), tab(lamp('wait', two('기다리세요', '기다려요')), 'buy', '아직 조금 비싸거나 더 확인할 것이 있는 회사입니다.', 'wait'), tab(lamp('avoid', two('사지 마세요', '사지 마요')), 'buy', '실적에 비해 너무 비싸거나 실적이 기준에 못 미치는 회사입니다.', 'avoid'), tab(lamp('sell', '파세요'), 'sell', '이미 갖고 있다면 모두 또는 일부를 팔 회사입니다.', 'sell', 'trim'),
+    tabs($('.body'), 'now', [tab(lamp('buy', '사세요'), 'buy', '실적에 비해 주가가 적당한 회사입니다. 순위가 높다고 더 오른다는 뜻은 아닙니다.', 'buy'), soon(rows), tab(lamp('wait', two('기다리세요', '기다려요')), 'buy', '아직 조금 비싸거나 더 확인할 것이 있는 회사입니다.', 'wait'), tab(lamp('avoid', two('사지 마세요', '사지 마요')), 'buy', '실적에 비해 너무 비싸거나 실적이 기준에 못 미치는 회사입니다.', 'avoid'), tab(lamp('sell', '파세요'), 'sell', '이미 갖고 있다면 전부 또는 일부를 팔 회사입니다.', 'sell', 'trim'),
       [two('판단 보류', '보류'), B.later.length, '<p class="ex">자료가 부족하거나 계산이 맞지 않아 답하지 않은 회사입니다.</p><div class="fill"></div>', P => pages($('.fill', P), B.later.map(r => `<div class="late"><b>${esc(r.n)}</b> ${esc(r.t)}<p>${esc(r.later)}</p></div>`), 104, 340)]]);
   };
   draw();
@@ -106,15 +106,21 @@ const stock = t => {
     const side = own ? 'sell' : 'buy', x = r[side], w = B.weights;
     main.innerHTML = `<section class="split"><div class="side ans ${x.a}"><div><h1>${esc(r.n)} ${esc(r.t)}</h1><p class="px"><b>${usd(r.px)}</b><span>${r.chg == null ? '' : sgn(r.chg * 100)}</span><span class="wd">${r.wd || day(B.asof) + ' 종가'}</span></p></div>
       <div class="who" role="group" aria-label="이 종목을 갖고 있나요"><button type="button" data-o="" aria-pressed="${!own}">안 갖고 있어요</button><button type="button" data-o="1" aria-pressed="${own}">갖고 있어요</button></div>
-      <p class="big">${SAY[x.a]}</p>${r.note ? `<p class="prov${x.was ? '' : ' same'}" data-textfit="off"><b>${r.wd}로 낸 답</b>${two(x.was ? `${day(J.asof)} 종가로 낸 답은 "${SAY[x.was]}"였습니다. ${r.note}` : `${day(J.asof)} 종가로 낸 답과 같습니다.`, x.was ? `${day(J.asof)} 종가로는 "${SAY[x.was]}"` : '종가로도 같은 답')}</p>` : ''}${flag(r, side) ? `<p class="warn"><b>${flag(r, side)}</b>${risky(r, side) ? '가격은 적당하지만 주가가 내려가는 흐름입니다. ' : ''}${B.crash && r.cr ? `주가가 이만큼 출렁이는 회사는 과거 100번 중 ${pt(r.cr * 100)}번꼴로 석 달 안에 20% 넘게 떨어졌습니다. 큰 회사 전체로는 ${pt(B.crash * 100)}번입니다.` : ''}</p>` : ''}
+      <p class="big">${SAY[x.a]}</p>${x.soon ? `<p class="prov" data-textfit="off"><b>${r.live} "${SAY[x.soon]}"로 바뀝니다</b>${two(`위의 답은 ${day(J.asof)} 종가 기준입니다.`, '')}</p>` : ''}${flag(r, side) ? `<p class="warn"><b>${flag(r, side)}</b>${risky(r, side) ? '가격은 적당하지만 주가는 하락 흐름입니다. ' : ''}${B.crash && r.cr ? `주가 변동성이 이 정도인 회사는 과거 100번 중 ${pt(r.cr * 100)}번꼴로 석 달 안에 20% 넘게 떨어졌습니다. 큰 회사 전체로는 ${pt(B.crash * 100)}번입니다.` : ''}</p>` : ''}
       <p class="tot"><b>${pt(x.v)}</b><span data-textfit="off">${own ? '팔' : '살'} 이유 점수(100점 만점)<br>"${SAY[x.a]}" ${B.rows.filter(q => q[side].a === x.a).length}곳 중 ${x.rank}위</span></p>
       ${x.a === 'wait' && x.re ? `<p class="say wd" data-textfit="off">늦어도 ${day(x.re)}에는 다시 판단합니다.</p>` : ''}</div><div class="body"></div></section>`;
     const link = {f: ['/fund/#' + r.t, r.fl, r.say[0]], t: ['/ta/#' + r.t, FLOW[r.c] || r.tl, r.say[1]], m: ['/regime/', B.macro.label, B.macro.line]};
     const ul = a => `<ul class="list">${a.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`, flip = `<div class="tgs"><p class="th"><b>이렇게 되면</b><span>한 달 안에</span><span>이렇게 바뀝니다</span></p>${x.next?.length ? x.next.map(o => trig(o)).join('') : `<p class="sub">${x.next ? '답이 바뀌는 가격을 따로 정해 두지 않은 회사입니다.' : '새 순위를 만드는 중입니다. 저녁 7시 전에 채워집니다.'}</p>`}${x.next?.some(o => o.p != null) ? '<p class="sub ex">%는 한 달 안에 하루라도 그렇게 마감할 가능성입니다. 주가가 오를 확률이 아닙니다.</p>' : ''}</div>`;
-    const apps = `<div class="apps">${K.map(k => `<a class="${k}" href="${esc(link[k][0])}"><span class="n"><span>${APP[k]}</span><b>${pt(x.s[k])}</b><small>${pc(w[k])} 반영</small></span><span><h3>${esc(link[k][1])}<small>${ASK[k]}</small></h3><p class="sub">${esc(link[k][2])}</p></span><em aria-hidden="true">›</em></a>`).join('')}</div>`;
-    tabs($('.body'), 'stock', roomy.matches
-      ? [['한눈에', null, `<h2 class="ah">답이 바뀌는 때</h2>${flip}<h2 class="ah">세 가지로 나눠 보면</h2>${apps}`], ['왜 이 답인가', null, `${ul([x.line, ...x.why])}`]]
-      : [['답이 바뀌는 때', null, flip], ['이유', null, ul([x.line, ...x.why])], ['세 가지 근거', null, apps]]);
+    const apps = `<div class="apps">${K.map(k => `<a class="${k}" href="${esc(link[k][0])}"><span class="n"><span>${APP[k]}</span><b>${pt(x.s[k])}</b><small>${pc(w[k])} 반영</small></span><span><h3>${esc(link[k][1])}<small>${ASK[k]}${k === 't' ? ` · ${day(J?.asof > B.asof ? J.asof : B.asof)} 종가 기준` : ''}</small></h3><p class="sub">${esc(link[k][2])}</p></span><em aria-hidden="true">›</em></a>`).join('')}</div>`;
+    const other = ['다른 앱은', null, '<div class="oth"></div>', P => { P.className = 'panel'; Others.show($('.oth', P), 'pb', r.t) }];
+    if (roomy.matches) {                                   // 한 장에 다 담는다. 아래 세 칸에 이미 있는 문장은 다시 쓰지 않는다
+      const said = [...r.say, B.macro.line], own1 = [x.line, ...x.why].filter((s, i, a) => a.indexOf(s) === i && !said.includes(s));
+      const one = `${own1.length ? `<section class="because"><h2 class="ah">왜 이 답인가</h2>${own1.map(s => `<p>${esc(s)}</p>`).join('')}</section>` : ''}<section><h2 class="ah">답이 바뀌는 때</h2>${flip}</section><section class="gr"><h2 class="ah">세 가지로 나눠 보면</h2>${apps}</section>`;
+      tabs($('.body'), 'stock1', [['한눈에', null, one, b => {
+        b.className = 'panel body one';
+        for (const c of ['t1', 't2', 't3']) if (b.scrollHeight > b.clientHeight + 1) b.classList.add(c);   // 바뀌는 때가 많은 회사는 줄 사이부터 줄인다
+      }], other]);
+    } else tabs($('.body'), 'stock', [['답이 바뀌는 때', null, flip], ['이유', null, ul([x.line, ...x.why])], ['세 가지 근거', null, apps], other]);
     main.querySelectorAll('.who button').forEach(b => b.onclick = () => { own = !!b.dataset.o; draw(); $(`[data-o="${own ? 1 : ''}"]`).focus() });
   };
   draw();
@@ -129,30 +135,29 @@ const why = () => {
 /* ── 장중 값: 지금 주가로 답과 점수와 순위를 다시 낸다 ── */
 const L = window.PBLive, clock = s => { const [h, m] = new Date(s * 1000).toLocaleTimeString('en-GB', {timeZone: 'Asia/Seoul'}).split(':'); return `${+h}:${m}` };
 const kst = () => new Date(Date.now() + 324e5).toISOString().slice(0, 10), num = v => (v < 1000 ? v.toFixed(v < 100 ? 1 : 0) : Math.round(v).toLocaleString('en-US'));
-const priced = (s, p, er) => String(s).replace(/지금 주가 [\d.,]+달러에 사면 해마다 약 -?[\d.]+%/, `지금 주가 ${num(p)}달러에 사면 해마다 약 ${(er * 100).toFixed(er < .1 ? 1 : 0)}%`);
-const PRICE = {buy: ['가격이 적당함', '기준인 연 9%를 넘습니다'], wait: ['조금 비쌈', '사려면 필요한 여유에 못 미칩니다'], avoid: ['비쌈', '최소로 보는 연 6.5%에도 못 미칩니다']};
+const PRICE = {buy: ['가격이 적당함', '기준인 연 9%를 넘습니다'], wait: ['조금 비쌈', '사는 데 필요한 여유에 못 미칩니다'], avoid: ['비쌈', '최소 기준인 연 6.5%에도 못 미칩니다']};
+const lines = (o, p, vol) => o.next?.map(n => { const m = n.what.match(/(S&P 500이 |\$)([\d,.]*\d)\S* (위|아래)/); if (!m) return n; const ix = m[1] !== '$', now = ix ? Q['^GSPC']?.[0] : p; if (!now) return n;
+  const gap = +m[2].replace(/,/g, '') / now - 1, hit = m[3] === '위' ? gap < 0 : gap > 0; return {...n, gap, hit: hit && !/이틀/.test(n.what) && m[3], p: n.p == null || ix ? n.p : L.reach(J, gap, vol)} });
+/* 답, 점수, 순위는 확정된 종가로만 낸다(12/23 05:22 석스님 "매수매도 판단은 미리 해둔게 좋으니"). 지금 값으로는 가격과 선까지의 거리, 그리고 이대로 마감하면 바뀔 답(soon)만 낸다 */
 const today = () => {
-  const done = L.ny(Date.now()).min >= 960 || !L.open(), T = kst(); at = 0;
+  const done = !L.open() || L.ny(Date.now()).min >= 960, T = kst(), w = B.weights, newer = J.asof > B.asof; at = 0;
   for (const r of B.rows) {
-    const q = J.q[r.t], b = r.base; if (!q) continue;
-    const v = Q[r.t], k = L.kind(J, q[0], v), live = k === 'today' || k === 'stale', p = live ? v[0] : q[0][0];
-    if (!live && J.asof <= B.asof) { Object.assign(r, JSON.parse(JSON.stringify(b)), {wd: null, note: null}); continue }   // 새 값이 없으면 점수판 그대로
-    const fix = L.settled(q[0]), t = k === 'today' ? L.tech(q[0], p, J.ta) : fix, f = L.fund(q[1], p), a = L.decide(J, f, t, q[1][6], T), a0 = L.decide(J, L.fund(q[1], q[0][0]), fix, q[1][6], T);
-    if (live) at = Math.max(at, v[2]);
-    const sf = f.entry === b.f, st = t.state === b.c, ff = sf ? priced(b.say[0], p, f.er) : `지금 주가 ${num(p)}달러에 사면 해마다 약 ${(f.er * 100).toFixed(1)}%의 수익을 기대할 수 있다고 추정합니다. ${PRICE[f.entry][1]}.`,
-      tt = st ? b.say[1] : `지금 값으로 마감하면 ${FLOW[t.state]}${t.state === 'buy' ? '이 됩니다' : '으로 봅니다'}.`;
-    Object.assign(r, {px: p, chg: live ? p / (v[3] || q[0][0]) - 1 : b.asof === J.asof ? b.chg : null, f: f.entry, c: t.state, say: [ff, tt], fl: sf ? b.fl : PRICE[f.entry][0],
-      wd: live ? (done ? `${day(L.ny(v[2] * 1000).day)} 마감값` : `${clock(v[2])} 시세`) : `${day(J.asof)} 종가`, note: live ? (done ? '아침에 종가 자료를 받으면 확정됩니다.' : '이대로 마감하면 바뀐 답으로 확정됩니다.') : null});
-    for (const [side, key] of [['buy', 'entry'], ['sell', 'holder']]) {
-      const o = b[side], s = {f: f[side], t: t[side], m: o.s.m}, w = B.weights;
-      r[side] = {...o, a: a[key], s, v: Math.round((w.f * s.f + w.t * s.t + w.m * s.m) * 10) / 10, was: live && a0[key] !== a[key] ? a0[key] : null,
-        line: sf ? priced(o.line, p, f.er) : ff, why: sf && st && a[key] === o.a ? o.why : [tt, B.macro.line],
-        next: o.next?.map(n => { const m = n.what.match(/(S&P 500이 |\$)([\d,.]*\d)\S* (위|아래)/); if (!m) return n; const ix = m[1] !== '$', now = ix ? Q['^GSPC']?.[0] : p; if (!now) return n;
-          const gap = +m[2].replace(/,/g, '') / now - 1, hit = m[3] === '위' ? gap < 0 : gap > 0; return {...n, gap, hit: hit && !/이틀/.test(n.what) && m[3], p: n.p == null || ix ? n.p : L.reach(J, gap, q[0][12])} })};
+    const q = J.q[r.t], b = r.base; Object.assign(r, JSON.parse(JSON.stringify(b)), {wd: null}); if (!q) continue;
+    if (newer) {                                           // 점수판보다 새 종가가 확정돼 있으면 그 종가로 답을 다시 낸다
+      const t = L.settled(q[0]), p = q[0][0], f = L.fund(q[1], p), a = L.decide(J, f, t, q[1][6], T), same = f.entry === b.f && t.state === b.c;
+      Object.assign(r, {px: p, chg: p / b.px - 1, f: f.entry, c: t.state, fl: f.entry === b.f ? b.fl : PRICE[f.entry][0], wd: `${day(J.asof)} 종가`,
+        say: [`주가 ${num(p)}달러에 사면 매년 약 ${(f.er * 100).toFixed(1)}%의 수익을 기대할 수 있다고 추정합니다. ${PRICE[f.entry][1]}.`, t.state === b.c ? b.say[1] : `${day(J.asof)} 종가로 ${FLOW[t.state]}${t.state === 'buy' ? '이 됐습니다' : '으로 바뀌었습니다'}.`]});
+      for (const [side, key] of [['buy', 'entry'], ['sell', 'holder']]) { const o = b[side], s = {f: f[side], t: t[side], m: o.s.m};
+        r[side] = {...o, a: a[key], s, v: Math.round((w.f * s.f + w.t * s.t + w.m * s.m) * 10) / 10, line: r.say[0], why: same && a[key] === o.a ? o.why : [r.say[1], B.macro.line], next: lines(o, p, q[0][12])} }
     }
+    const v = Q[r.t], k = L.kind(J, q[0], v); if (k !== 'today' && k !== 'stale') continue;
+    const p = v[0], t = k === 'today' ? L.tech(q[0], p, J.ta) : null, a = t && L.decide(J, L.fund(q[1], p), t, q[1][6], T); at = Math.max(at, v[2]);
+    Object.assign(r, {px: p, chg: p / (v[3] || q[0][0]) - 1, wd: done ? `${day(L.ny(v[2] * 1000).day)} 종가` : `${clock(v[2])} 시세`, live: done ? '확정되면' : '이대로 마감하면',
+      say: r.say.map(x => x.replace(/^지금 주가/, '종가')), buy: {...r.buy, line: r.buy.line.replace(/^지금 주가/, '종가')}, sell: {...r.sell, line: r.sell.line.replace(/^지금 주가/, '종가')}});
+    for (const [side, key] of [['buy', 'entry'], ['sell', 'holder']]) { const o = r[side]; o.next = lines(o, p, q[0][12]); o.soon = a && a[key] !== o.a ? a[key] : null }
   }
-  for (const side of ['buy', 'sell']) { const n = {}; [...B.rows].sort((x, y) => y[side].v - x[side].v || y[side].s.f - x[side].s.f || (x.t < y.t ? -1 : 1)).forEach(r => { r[side].rank = n[r[side].a] = (n[r[side].a] || 0) + 1 }) }
-  if (at) { const d = L.ny(at * 1000).day; $('#asof').textContent = done ? `${day(d)} 마감값으로 계산` : `${clock(at)} 시세로 계산 · 장중 답`; $('#asof').classList.toggle('on', !done) }
+  if (newer) for (const side of ['buy', 'sell']) { const n = {}; [...B.rows].sort((x, y) => y[side].v - x[side].v || y[side].s.f - x[side].s.f || (x.t < y.t ? -1 : 1)).forEach(r => { r[side].rank = n[r[side].a] = (n[r[side].a] || 0) + 1 }) }
+  const base = `답은 ${day(newer ? J.asof : B.asof)} 종가`; $('#asof').textContent = at ? `${base} · 가격은 ${done ? `${day(L.ny(at * 1000).day)} 종가` : clock(at)}` : base;
 };
 let full = 0, busy = false;
 const tick = async first => {                              // 열어 둔 회사는 15초, 모든 회사는 1분마다

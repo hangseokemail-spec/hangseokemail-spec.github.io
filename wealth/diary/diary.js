@@ -8,7 +8,7 @@ window.Diary = ({demo} = {}) => {
     const r = await fetch(url, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
     const j = await r.json().catch(() => ({}));
     if (r.status === 401) throw new Locked(j.error);
-    if (!r.ok) throw Object.assign(new Error(j.error || '서버가 답하지 않습니다'), {said: r.status === 400});      // said: 서버가 까닭을 대고 받지 않음
+    if (!r.ok) throw Object.assign(new Error(j.error || '서버가 응답하지 않습니다'), {said: r.status === 400});      // said: 서버가 까닭을 대고 받지 않음
     return j;
   };
   let U = [], names = new Map();

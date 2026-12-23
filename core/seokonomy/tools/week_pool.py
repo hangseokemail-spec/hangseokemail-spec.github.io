@@ -238,7 +238,7 @@ def index_events(sat):
     if not I.get('items'):
         return {'missing': '지수 변경 없음(core/data/index_changes.json)'}
     return {'made': I.get('made'), 'major': [{'index': x.get('index'), 'kind': x.get('kind'), 'title': x.get('title')}
-                                              for x in I['items'] if x.get('tier') == 'major'][:10]}
+                                              for x in I['items'] if x.get('tier') == 'major' and x.get('kind') != '전망'][:10]}
 
 
 def global_tags(ledger, sat):

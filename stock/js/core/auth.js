@@ -65,7 +65,7 @@ const vaultKey = () => `ss.vault.${user.h.slice(0, 16)}`;
 async function openVault(remoteBox = null) {
   const raw = localStorage.getItem(vaultKey());
   vault = {};
-  if (raw) { try { vault = await decryptObj(JSON.parse(raw)); } catch { vault = {}; throw new Error('저장된 데이터를 풀지 못했어요(비밀번호가 바뀌었을 수 있어요).'); } }
+  if (raw) { try { vault = await decryptObj(JSON.parse(raw)); } catch { vault = {}; throw new Error('저장된 데이터를 열지 못했어요(비밀번호가 바뀌었을 수 있어요).'); } }
   if (remoteBox) { // 다른 기기에서 더 최근에 고친 데이터면 그걸 씀
     try { const rv = await decryptObj(remoteBox); if ((rv._at || 0) > (vault._at || 0)) vault = rv; } catch { /* 무시 */ }
   }
@@ -102,7 +102,7 @@ function startSession(acc, d, remember) {
 /** 로그인 → {ok, error} */
 export async function login(id, pw, remember = true) {
   id = String(id || '').trim(); pw = String(pw || '');
-  if (!id || !pw) return { ok: false, error: '아이디와 비밀번호를 넣어 주세요.' };
+  if (!id || !pw) return { ok: false, error: '아이디와 비밀번호를 입력해 주세요.' };
   const h = await idHash(id);
   const bad = async () => { await new Promise((r) => setTimeout(r, 400)); return { ok: false, error: '아이디나 비밀번호가 맞지 않아요.' }; };
   // 1) 마스터 → 2) 이 기기에 저장된 계정 → 3) 계정 저장소
@@ -151,7 +151,7 @@ export async function changeCredentials({ id, pw, pw2 }) {
   const d = await derive(id, pw, salt, ITER);
   try {
     const r = await call('register', { h, id, email: '', name: user.name || id, salt, iter: ITER, ver: d.ver });
-    if (!r?.ok) return { ok: false, error: r?.error === 'dup' ? '이미 있는 아이디예요(같은 아이디로 다시 바꾸려면 다른 아이디를 쓰거나 운영자에게 옛 줄 정리를 부탁하세요).' : `바꾸지 못했어요(${r?.error || '알 수 없음'}).` };
+    if (!r?.ok) return { ok: false, error: r?.error === 'dup' ? '이미 있는 아이디예요(같은 아이디로 다시 바꾸려면 다른 아이디를 쓰거나 운영자에게 예전 기록 정리를 부탁하세요).' : `바꾸지 못했어요(${r?.error || '알 수 없음'}).` };
   } catch (e) { return { ok: false, error: `계정 저장소에 연결하지 못했어요. ${e.message}` }; }
   const oldKey = vaultKey(), role = user.role, name = user.name;
   clearTimeout(saveTimer); clearTimeout(pushTimer);
@@ -161,7 +161,7 @@ export async function changeCredentials({ id, pw, pw2 }) {
   const box = await encryptObj(vault);
   localStorage.setItem(vaultKey(), JSON.stringify(box));
   try { const r = await call('push', { h, ver, box, at: new Date(vault._at).toISOString() }); if (!r?.ok) throw new Error(r?.error || 'push'); }
-  catch (e) { return { ok: false, error: `새 아이디로 데이터를 올리지 못했어요(이 기기에는 옮겨 둠). ${e.message}` }; }
+  catch (e) { return { ok: false, error: `새 아이디로 데이터를 올리지 못했어요(이 기기에는 옮겨 뒀어요). ${e.message}` }; }
   if (oldKey !== vaultKey()) localStorage.removeItem(oldKey);
   saveLocalAccount({ h, salt, iter: ITER, ver: d.ver, name, role });
   startSession(user, d, !!localStorage.getItem(SESS));

@@ -33,14 +33,14 @@ def said(n, D):
     checks, _ = D.quality(n)
     e = html.escape
     who = e(n['name']) + ('' if n['name'] == n['ticker'] else f' ({e(n["ticker"])})')
-    L = [f'<b>{who} · {D.SIDES[n["side"]]}</b>', '매매 일기에 적었습니다.' + (f' {int(n["on"][5:7])}월 {int(n["on"][8:])}일 장에서 한 것으로 봅니다.' if n.get('on') else '')]
+    L = [f'<b>{who} · {D.SIDES[n["side"]]}</b>', '매매 일기에 적었습니다.' + (f' {int(n["on"][5:7])}월 {int(n["on"][8:])}일 장에서 매매한 것으로 봅니다.' if n.get('on') else '')]
     got = [f'{label} {WORDS[n["snap"][k]["a"]]}' for k, label in APPS if (n.get('snap') or {}).get(k)]
     L += ['', '그때 앱의 답: ' + ', '.join(got)] if got else []
     miss = {c['k'] for c in checks if c['ok'] is False}
     if 'warn' in miss:
-        L += ['', '⚠️ 차트나 매크로 앱이 큰 위험을 알리는 자리입니다.']
+        L += ['', '⚠️ 차트나 매크로 앱이 큰 위험을 알리는 상황입니다.']
     if 'why' in miss:
-        L += ['', '나중에 확인할 수 있는 까닭이 아직 없습니다. "까닭 실적이 늘어서"처럼 보내면 붙입니다.']
+        L += ['', '나중에 확인할 수 있는 이유가 아직 없습니다. "이유 실적이 늘어서"처럼 보내면 기록에 덧붙입니다.']
     if 'stop' in miss:
         L += ['', '틀렸다고 볼 조건도 있으면 "조건 매출이 꺾이면 판다"처럼 보내 주세요.']
     return '\n'.join([*L, '', '잘못 적었으면 "지워"라고 보내 주세요.'])

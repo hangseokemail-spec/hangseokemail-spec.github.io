@@ -82,7 +82,7 @@ def _entry(r, used):
         if f['entry'] == 'wait' and f['state'] == 'old':   # 판정하지 못한 것이다. 기다린다고 답이 나오는 것이 아니다
             return 'unknown', 'fundamental', f'회사의 적정 가격을 지금 계산할 수 없어 사라고도 기다리라고도 말할 수 없습니다. {f["reason"]}.'
         if f['entry'] == 'wait':
-            return 'wait', 'fundamental', '이 회사를 지금 가격에 살 이유가 아직 부족합니다. 주가 흐름이 어떻든 이것부터 봅니다.'
+            return 'wait', 'fundamental', '이 회사를 지금 가격에 살 이유가 아직 부족합니다. 주가 흐름과 상관없이 회사부터 봅니다.'
     gone = [k for k in used if r[k]['state'] == 'missing']
     if gone:
         return 'unknown', gone[0], f'{NAME[gone[0]]} 자료가 없어 사라고 말할 수 없습니다.'
@@ -92,18 +92,18 @@ def _entry(r, used):
     if mshut and tshut:
         return 'wait', 'macro', f'{good}시장과 주가 흐름이 모두 불안해 둘 다 좋아지기를 기다립니다.'
     if mshut:
-        return 'wait', 'macro', ('좋은 회사도 ' if company else '') + '시장이 크게 내려가는 동안에는 함께 빠지기 쉬워 시장을 먼저 봅니다.'
+        return 'wait', 'macro', ('좋은 회사도 ' if company else '') + '시장이 크게 하락하는 동안에는 함께 떨어지기 쉬워 시장을 먼저 봅니다.'
     if tshut:
-        return 'wait', 'technical', good + ('주가가 내려가는 흐름이라' if t['entry'] == 'avoid' else '주가가 오르는 흐름이 아직 아니어서') + \
+        return 'wait', 'technical', good + ('주가가 내려가는 흐름이라' if t['entry'] == 'avoid' else '주가가 아직 상승 흐름이 아니어서') + \
             ' 기다립니다. 더 싸게 사려는 것이 아니라 크게 떨어질 위험을 피하려는 것입니다.'
     if company and t['entry'] != 'buy':
-        flow = '주가가 내려가는 흐름이라' if t['entry'] == 'avoid' else '주가가 오르는 흐름은 아직 아니어서'
-        return 'buy', 'fundamental', f'실적에 비해 지금 주가가 적당합니다. {flow} 더 떨어질 수 있지만, 과거에는 흐름이 좋아지기를 기다리면 대체로 더 비싸게 사거나 아예 사지 못했습니다.'
+        flow = '주가가 내려가는 흐름이라' if t['entry'] == 'avoid' else '주가가 아직 상승 흐름은 아니어서'
+        return 'buy', 'fundamental', f'실적에 비해 지금 주가가 적당합니다. {flow} 더 떨어질 수 있지만, 과거를 보면 상승세로 돌아서길 기다렸다가는 대체로 더 비싸게 사거나 아예 못 샀습니다.'
     if 'macro' in used and m['entry'] == 'wait':
-        return 'buy', 'fundamental' if company else 'technical', '시장만 보면 기다릴 때지만, 과거 이런 때 기다렸다가 사도 더 싸게 사지는 못했습니다.'
+        return 'buy', 'fundamental' if company else 'technical', '시장만 보면 기다릴 때지만, 과거에는 이럴 때 기다렸다가 사도 더 싸게 사지는 못했습니다.'
     if company:
-        return 'buy', 'fundamental', '실적에 비해 지금 주가가 적당하고, 시장과 주가 흐름에도 말릴 이유가 없습니다.'
-    return 'buy', 'technical', ('시장과 ' if 'macro' in used else '') + '주가 흐름에 말릴 이유가 없습니다. 더 오른다는 뜻은 아닙니다.'
+        return 'buy', 'fundamental', '실적에 비해 지금 주가가 적당하고, 시장과 주가 흐름을 봐도 말릴 이유가 없습니다.'
+    return 'buy', 'technical', ('시장과 ' if 'macro' in used else '') + '주가 흐름에는 말릴 이유가 없습니다. 더 오른다는 뜻은 아닙니다.'
 
 
 def _holder(r, used, short):
@@ -111,27 +111,27 @@ def _holder(r, used, short):
     f, m, t = r['fundamental'], r['macro'], r['technical']
     if 'fundamental' in used and f['state'] != 'missing' and f['holder'] in ('sell', 'trim'):
         if f['holder'] == 'sell' and f['weak']:
-            return 'trim', 'fundamental', '이 회사를 갖고 있을 이유가 약해졌다는 신호가 나왔습니다. 아직 뚜렷하지 않아 모두가 아니라 일부만 팝니다.', ['fundamental']
+            return 'trim', 'fundamental', '이 회사를 갖고 있을 이유가 약해졌다는 신호가 나왔습니다. 아직 뚜렷하지 않아 전부가 아니라 일부만 팝니다.', ['fundamental']
         return f['holder'], 'fundamental', '이 회사를 갖고 있을 이유가 약해졌습니다. 주가가 버티고 있어도 이것을 먼저 봅니다.', ['fundamental']
     # 매크로는 시장 이야기만 하므로 '줄일 때'가 낼 수 있는 가장 센 말일 수 있다
     out = {k: k in used and r[k]['state'] != 'missing' and r[k]['holder'] in ('sell', 'trim') for k in ('technical', 'macro')}
     strong = [k for k in out if out[k] and not r[k]['weak']]
     company = 'fundamental' in used
     if strong == ['technical'] and company and not CHART_BLOCKS and f['state'] != 'missing':
-        return 'hold', 'fundamental', '주가는 내려가는 흐름이지만 회사와 시장에는 팔 이유가 없습니다. 주가가 더 떨어질 수는 있습니다.', used
+        return 'hold', 'fundamental', '주가는 하락 흐름이지만 회사와 시장에는 팔 이유가 없습니다. 주가가 더 떨어질 수는 있습니다.', used
     if len(strong) == 2 and t['holder'] == 'sell' and not short and (CHART_BLOCKS or not company):
-        return 'sell', 'technical', '주가 흐름과 시장이 함께 꺾였습니다.', strong
+        return 'sell', 'technical', '주가 흐름과 시장이 함께 하락세로 바뀌었습니다.', strong
     if len(strong) == 2:
-        return 'trim', 'technical', '주가 흐름과 시장이 모두 줄이라고 합니다.', strong
+        return 'trim', 'technical', '주가 흐름과 시장 모두 비중을 줄이라는 신호입니다.', strong
     if strong:
-        why = '주가 흐름만 꺾였습니다. 더 크게 떨어질 위험을 줄이려고 모두가 아니라 일부만 줄입니다.' if strong[0] == 'technical' else '주가는 버티지만 시장이 내려가는 쪽이라 일부만 줄입니다.'
+        why = '주가 흐름만 하락세로 바뀌었습니다. 더 크게 떨어질 위험을 줄이려고 전부가 아니라 일부만 줄입니다.' if strong[0] == 'technical' else '주가는 버티지만 시장이 하락세라 일부만 줄입니다.'
         return 'trim', strong[0], why, strong
     gone = [k for k in used if r[k]['state'] == 'missing']
     if gone:
-        return 'unknown', gone[0], f'{NAME[gone[0]]} 자료가 없어 계속 가져가도 된다고 말할 수 없습니다.', gone
+        return 'unknown', gone[0], f'{NAME[gone[0]]} 자료가 없어 계속 보유해도 된다고 말할 수 없습니다.', gone
     if any(out.values()):
         k = 'technical' if out['technical'] else 'macro'
-        return 'hold', k, f'{NAME[k]} 쪽에서 일부를 팔라는 신호가 나왔지만 과거에 뚜렷이 맞던 신호가 아니라 아직 따르지 않습니다.', used
+        return 'hold', k, f'{NAME[k]} 쪽에서 일부를 팔라는 신호가 나왔지만 과거에 뚜렷하게 맞았던 신호가 아니어서 아직 따르지 않습니다.', used
     return 'hold', used[0], '팔아야 할 신호가 없습니다.', used
 
 
@@ -203,7 +203,7 @@ def decide(signals, kind, now, subject_type='stock', stock_market=True):
     held = ans if ans in ('buy', 'hold', 'trim', 'sell') and old else None
     if held:
         ans, lead = 'unknown', old[0]
-        why = f'{NAME[lead]} 자료가 온전하지 않아 지금 행동을 권하지 않습니다. {r[lead]["reason"]}.'
+        why = f'{NAME[lead]} 자료가 온전하지 않아 지금은 어떻게 하라고 권하지 않습니다. {r[lead]["reason"]}.'
 
     conds, date, shut = flips(signals, kind, held or ans, lead, used, today)
     if date:

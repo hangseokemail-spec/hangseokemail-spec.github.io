@@ -3,8 +3,8 @@
    안전 규칙: 정리한 뒤 새 판단이 나왔거나(newer) 보유가 바뀌었거나(moved) 정리의 기한이 지났으면(late) '할 일 없음'이라고 말하지 않는다.
    줄 중간 주석은 쓰지 않는다(블록 주석만). */
 import { esc } from '../stock/js/ui/format.js';
-import { BOOK } from './book.js?v=20261222m';
-import { answerCard } from './panels.js?v=20261222m';
+import { BOOK } from './book.js?v=20261223p';
+import { answerCard } from './panels.js?v=20261223p';
 
 const $ = (s, r = document) => r.querySelector(s);
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
@@ -27,14 +27,14 @@ export function accState(a, S = BOOK.data?.screen, J = BOOK.data?.judgments, now
   if (same && !(now < new Date(S?.until || 0))) return { ...base, kind: 'late', tag: '정리 전', line: '새 정리가 나올 때까지 기다려 주세요.', now: '새 정리를 기다리고 있습니다. 그때까지 사고팔지 마세요.', next: [], no: arr(s.no) };
   if (same) return { ...base, kind: 'ok', tag: s.tag, line: s.line, now: s.now, next: arr(s.next), no: arr(s.no) };
   if (latest?.fp && latest.fp === a.fp) return { ...base, kind: 'newer', tag: '새 판단', line: '새 판단이 나왔습니다. 눌러서 보세요.', now: latest.headline || '새 판단이 나왔습니다.', next: arr(latest.do_now).map(txt).filter(Boolean), no: arr(latest.dont).map(txt).filter(Boolean) };
-  return { ...base, kind: 'moved', tag: '다시 판단', line: '가진 것이 바뀌었습니다. 새 판단을 기다려 주세요.', now: '가진 것이 바뀌어 새 판단을 기다리고 있습니다.', next: [], no: ['새 판단이 나오기 전에는 지난 판단대로 사고팔지 않습니다.'] };
+  return { ...base, kind: 'moved', tag: '다시 판단', line: '보유 내역이 바뀌었습니다. 새 판단을 기다려 주세요.', now: '보유 내역이 바뀌어 새 판단을 기다리고 있습니다.', next: [], no: ['새 판단이 나오기 전에는 지난 판단대로 사고팔지 않습니다.'] };
 }
 /** 맨 위 결론 — 조건이 찬 것(확인 중) > 기한 지난 정리 > 새로 정리할 계좌 > 할 일 없음 */
 export function sayOfScreen(states, S = BOOK.data?.screen, trigs = BOOK.data?.triggers, now = Date.now()) {
-  if (arr(trigs).some((t) => !QUIET.test(String(t.state || t.status || '대기')))) return { cls: 'check', k: '확인 중', h: ['조건이 찬 것이 있어', '확인하고 있습니다.'], p: '확인이 끝나기 전에는 사고팔지 마세요.' };
+  if (arr(trigs).some((t) => !QUIET.test(String(t.state || t.status || '대기')))) return { cls: 'check', k: '확인 중', h: ['조건을 채운 것이 있어', '확인하고 있습니다.'], p: '확인이 끝나기 전에는 사고팔지 마세요.' };
   if (!(now < new Date(S?.until || 0))) return { cls: 'check', k: '다시 정리하는 중', h: ['새 정리가 나올 때까지', '사고팔지 마세요.'], p: `${S?.after || ''} 아래는 ${md(S?.at)}에 정리한 내용입니다.`.trim() };
   if (states.some((s) => s.kind !== 'ok')) return { cls: 'check', k: '확인할 계좌가 있음', h: ['판단이 바뀌는 계좌가', '있습니다.'], p: '아래에서 표시가 붙은 계좌를 먼저 봐 주세요.' };
-  return { cls: '', k: '매매할 일 없음', h: ['지금 사거나 팔', '조건이 찬 것은 없습니다.'], p: S.next || '' };
+  return { cls: '', k: '매매할 일 없음', h: ['지금 사거나 팔', '조건을 채운 것은 없습니다.'], p: S.next || '' };
 }
 function datesLine(states) {
   const m = {}; for (const s of states) if (s.date) m[s.date] = (m[s.date] || 0) + 1;
@@ -76,9 +76,9 @@ export function mineScreen({ accounts, rowsOf }) {
   const nm = (x) => S.accounts?.[x.id]?.name || x.name;
   return `<div class="td"><div class="td-acc"><div class="td-pick">${accounts.map((x) => `<button type="button" data-acc="${esc(x.id)}" aria-pressed="${x.id === cur}"><span ${OFF}><b>${esc(nm(x))}</b><small>${esc(S.accounts?.[x.id]?.who || '')}</small></span>${tagc(accState(x).tag)}</button>`).join('')}</div>
     <article class="td-box" id="tdOne"><p class="td-cap" ${OFF}>${esc(nm(a))} · ${dateTag(s)}</p><p class="td-nowl" ${OFF}>${esc(s.now)}</p>
-    <ul class="td-own" ${OFF}><li class="td-hd"><span>가진 것</span><span></span><span class="td-r">비중</span><span class="td-r">수익률</span></li>${rows.map((r) => `<li><span>${esc(S.names?.[r.key] || r.name)}</span><span class="td-tr"><i style="width:${Math.min(100, r.weight * 1e4 / M).toFixed(1)}%;background:var(--x${axisOf(S, r)})"></i></span><b class="td-r">${(r.weight * 100).toFixed(1)}%</b><span class="td-r ${r.plPct > 0 ? 'td-up' : r.plPct < 0 ? 'td-dn' : ''}">${r.plPct == null ? '–' : `${r.plPct > 0 ? '+' : r.plPct < 0 ? '−' : ''}${Math.abs(r.plPct * 100).toFixed(1)}%`}</span></li>`).join('')}</ul>
+    <ul class="td-own" ${OFF}><li class="td-hd"><span>보유 종목</span><span></span><span class="td-r">비중</span><span class="td-r">수익률</span></li>${rows.map((r) => `<li><span>${esc(S.names?.[r.key] || r.name)}</span><span class="td-tr"><i style="width:${Math.min(100, r.weight * 1e4 / M).toFixed(1)}%;background:var(--x${axisOf(S, r)})"></i></span><b class="td-r">${(r.weight * 100).toFixed(1)}%</b><span class="td-r ${r.plPct > 0 ? 'td-up' : r.plPct < 0 ? 'td-dn' : ''}">${r.plPct == null ? '–' : `${r.plPct > 0 ? '+' : r.plPct < 0 ? '−' : ''}${Math.abs(r.plPct * 100).toFixed(1)}%`}</span></li>`).join('')}</ul>
     ${leg(S, [...Array(8).keys()].filter((i) => m[i] >= 0.05))}<div class="td-two"><div><h3>다음에 할 일</h3>${s.next.length ? `<ul class="td-dot">${s.next.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>'}</div><div><h3>하지 않을 일</h3>${s.no.length ? `<ul class="td-dot">${s.no.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>'}</div></div>
-    ${cap(`다음에 할 일은 조건이 차고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다. 막대가 꽉 차면 ${M}%입니다.`)}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></article></div></div>`;
+    ${cap(`다음에 할 일은 조건이 채워지고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다. 막대가 꽉 차면 ${M}%입니다.`)}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></article></div></div>`;
 }
 
 /* ------------------------------------------------------------------ 물어보기 */
@@ -101,7 +101,7 @@ function ansHtml(q) {
   if (!q) return '<p>질문을 고르면 답이 여기에 나옵니다.</p>';
   const tags = `<p class="td-tags" ${OFF}>${[G[q.g], ...arr(q.s).map((x) => SEC[x])].filter((x, i) => i === 0 || !q.fresh).map((x) => `<span class="td-tag">${esc(x)}</span>`).join('')}</p>`;
   if (q.fresh) return `${tags}<h2>${esc(q.q)}</h2><div class="td-raw">${answerCard(q.raw)}</div>`;
-  return `${tags}<h2>${esc(q.q)}</h2>${cap(`${q.d.replace('/', '월 ')}일에 드린 답입니다.`)}${q.old ? `<p class="td-band">지난 답입니다. ${esc(q.old)}</p>` : ''}<p class="td-verd" ${OFF}>${esc(q.a)}</p><h3>왜냐하면</h3><ul class="td-dot">${arr(q.r).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h3>${q.old ? '지금은' : '답이 바뀌는 때'}</h3><p>${esc(q.n)}</p>${q.th ? `<h3>이어서 물으신 것</h3>${q.th.map(([x, y]) => `<details class="td-th"><summary>${esc(x)}</summary><p>${esc(y)}</p></details>`).join('')}` : ''}${q.raws.length ? `<details class="td-th"><summary>그때 답 전부 보기</summary><div class="td-raw">${q.raws.map((r) => `<p><b>${esc(r.q)}</b></p>${answerCard(r)}`).join('')}</div></details>` : ''}${cap('지금 할 일은 추천 화면이 기준입니다.')}`;
+  return `${tags}<h2>${esc(q.q)}</h2>${cap(`${q.d.replace('/', '월 ')}일에 드린 답입니다.`)}${q.old ? `<p class="td-band">지난 답입니다. ${esc(q.old)}</p>` : ''}<p class="td-verd" ${OFF}>${esc(q.a)}</p><h3>이유</h3><ul class="td-dot">${arr(q.r).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h3>${q.old ? '지금은' : '답이 바뀌는 때'}</h3><p>${esc(q.n)}</p>${q.th ? `<h3>이어서 물으신 것</h3>${q.th.map(([x, y]) => `<details class="td-th"><summary>${esc(x)}</summary><p>${esc(y)}</p></details>`).join('')}` : ''}${q.raws.length ? `<details class="td-th"><summary>그때 답 전부 보기</summary><div class="td-raw">${q.raws.map((r) => `<p><b>${esc(r.q)}</b></p>${answerCard(r)}`).join('')}</div></details>` : ''}${cap('지금 할 일은 추천 화면이 기준입니다.')}`;
 }
 export function askScreen(qa) {
   const Q = askItems(qa), wide = innerWidth > 900;

@@ -71,7 +71,8 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `commit` | `{paths, message, always, theirs, checkout, post, message_cmd}` — 바뀐 것만 커밋·올림. message 안 `{kst_date} {kst_hm} {utc} {utc_date} {out:이름|기본}` |
 | `min_gap_min` `max_per_day` | 감시·뒤 잇기로 도는 횟수 조절(배포: 5분 간격·하루 30번 + 정시 6번 — 12/1 10→30) |
 | watch 칸의 `gap_min` | 그 감시만 바뀌었을 때의 간격(분). 배포: 화면·코드 5분, 자료만 바뀐 것 30분(12/19). 여러 칸이 밀렸으면 가장 짧은 것 |
-| `own_clone` | 그 작업만 쓰는 저장소 사본을 따로 둠(값은 이름) — 긴 작업이 저장소 잠금을 쥐어도 안 기다림(배포, 12/19) |
+| `own_clone` | 그 작업만 쓰는 저장소 사본을 따로 둠(값은 이름) — 긴 작업이 저장소 잠금을 쥐어도 안 기다림(배포 12/19 · 장부를 쓰는 짧은 중계 넷은 `relay` 한 벌을 함께, 12/22) |
+| (tick 하드 한도) | 작업표 칸이 아니라 실행기 기본 동작(12/22 `TickGuard`) — 작업은 `timeout_min`+5분, 작업 밖 단계는 5분(허브 당기기 25분). 넘으면 쥔 잠금을 `state/tick_guard.jsonl`에 적고 정리하며 끝냄, 정리도 60초 멈추면 프로세스를 바로 끝냄 |
 | `light_if` | 큰 작업을 작은 자리에서도: `{big_busy_min, stale_min, free_mb}` — 큰 자리가 그만큼 막혔거나 마지막 성공이 그만큼 지났고 남은 메모리가 그 이상일 때. 도는 동안 큰 자리는 `heavy_mb` 이상 작업을 새로 시작 안 함 |
 | `skip_if_pre` | `skip_if`를 저장소 맞추기 전에 봄(허브 조종 사본에서, 비밀값 없이) — 자주 도는 작업의 git 호출을 아낌 |
 | watch 칸의 `bypass_cap: true` | 그 감시가 바꾼 것이면 정시 창 밖이어도 `min_gap_min`·`max_per_day` 없이 바로 돈다(배포: news 전체·허브 `desk/**`·`core/bridge/editions/**` — 수정판·발행 푸시, 12/1 O-hq-12월1일판단). 한도로 밀린 감시 몫은 다음 감시 변화와 합쳐 둔다 |

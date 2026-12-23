@@ -181,6 +181,11 @@ def opaque_id():
     return os.urandom(6).hex()
 
 
+def body_sig(rec):
+    """휴대폰에 나갈 글의 지문 — 적을 때 글과 보낼 때 글이 한 글자라도 다르면 alert_gate.passed가 막음(12/23 아스트라)."""
+    return alert_id('body', json.dumps([rec.get(k) for k in ('title', 'push', 'tg', 'do')], ensure_ascii=False), '')
+
+
 def queue_alert(L, rec):
     """알림 한 줄을 장부 wealth/alerts.jsonl에 쌓는다(보내기는 push.py). 같은 id가 이미 있으면 안 쌓음 → False."""
     p = os.path.join(L, 'wealth', 'alerts.jsonl')
@@ -188,6 +193,8 @@ def queue_alert(L, rec):
     if rid and any(a.get('id') == rid for a in read_jsonl(p)):
         return False
     rec.setdefault('at', stamp())
+    if rec.get('kind') == 'trigger':
+        rec['body'] = body_sig(rec)
     append_jsonl(p, rec)
     return True
 
