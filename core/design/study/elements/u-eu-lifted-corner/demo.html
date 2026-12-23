@@ -2,8 +2,8 @@
 <style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#e4e6e3;cursor:pointer}svg{display:block;font-family:Pretendard,"Noto Sans KR",sans-serif}</style>
 <svg id="s" width="1366" height="1024" viewBox="0 0 1366 1024"></svg>
 <script>
-const s=document.getElementById('s'),NX=41,NY=15,D={4:['00010','00110','01010','10010','11111','00010','00010'],5:['11111','10000','11110','00001','00001','10001','01110'],0:['01110','10001','10001','10001','10001','10001','01110'],',':['0','0','0','0','0','1','1']};
-const on=new Set();let cx=9;for(const ch of '4,500'){D[ch].forEach((r,j)=>[...r].forEach((c,i)=>c=='1'&&on.add((cx+i)+'_'+(NY-4-j))));cx+=D[ch][0].length+1}
+const s=document.getElementById('s'),NX=41,NY=15,D={4:['00010','00110','01010','10010','11111','00010','00010'],5:['11111','10000','11110','00001','00001','10001','01110'],0:['01110','10001','10001','10001','10001','10001','01110'],',':['00','00','00','00','00','11','11','01','10']};
+const on=new Set();let cx=5;for(const ch of '4,500'){D[ch].forEach((r,j)=>[...r].forEach((c,i)=>c=='1'&&on.add((cx+i)+'_'+(NY-4-j))));cx+=D[ch][0].length+1}
 // 바닥판: x 오른쪽, y 뒤쪽, z 위. 오른쪽 앞 모서리가 들린다
 const X0=-40,FY=690,TX=34.6,DX=7.5,DY=19.5;let H=0;
 const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
@@ -23,7 +23,7 @@ function draw(){let o='';
   o+=`<path d="M${pt(t)}L${x1-4} ${base}L${x+4} ${base}Z" fill="${last?'#f6c12f':'#2b3235'}"/>`;
   const c=last?'#1a1406':'#e9ece9',sz=last?52:w>250?40:w>150?32:27;
   o+=`<text x="${x+18}" y="${base-52}" font-size="${sz}" font-weight="800" letter-spacing="${-sz*.04}" fill="${c}">${v.toLocaleString()}</text><text x="${x+19}" y="${base-21}" font-size="19" font-weight="500" fill="${last?'#3d2f06':'#c3c9c6'}">${n}</text>`;x=x1});
- o+=`<text x="60" y="118" font-size="76" font-weight="800" letter-spacing="-3.8" fill="#14181a">커피 한 잔 값의 모서리를 들면</text><text x="62" y="166" font-size="23" font-weight="500" fill="#474e50">가게에 남는 돈은 550원이다. 칸의 너비가 금액이다.</text><text x="1310" y="1000" font-size="15" font-weight="500" text-anchor="end" fill="#a9b0ad">지어낸 예</text>`;
+ o+=`<text x="60" y="118" font-size="76" font-weight="800" letter-spacing="-3.8" fill="#14181a">커피 4,500원의 모서리를 들면</text><text x="62" y="166" font-size="23" font-weight="500" fill="#474e50">가게에 남는 돈은 550원이다. 칸의 너비가 금액이다.</text><text x="1310" y="1000" font-size="15" font-weight="500" text-anchor="end" fill="#a9b0ad">지어낸 예</text>`;
  s.innerHTML=o}
 H=250;draw();
 let up=true;onclick=()=>{const a=H,b=up?0:250;up=!up;const t0=performance.now();(function f(t){const u=Math.min(1,(t-t0)/900),k=u<.5?4*u*u*u:1-(-2*u+2)**3/2;H=a+(b-a)*k;draw();if(u<1)requestAnimationFrame(f)})(t0)};
