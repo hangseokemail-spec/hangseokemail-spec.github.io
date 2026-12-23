@@ -1,0 +1,465 @@
+{
+ "at": "2026-12-23T09:14:20+09:00",
+ "stream": {
+  "at": null,
+  "connected": null,
+  "subs": null,
+  "declared": null,
+  "last_msg": null,
+  "msgs": null,
+  "reconnects": null,
+  "last_err": null,
+  "started": null,
+  "connected_at": null,
+  "n_quotes": null,
+  "sleeping": null
+ },
+ "perm": {
+  "/share": "0o755",
+  "/share/toss": "0o755",
+  "/share/toss/live": "FileNotFoundError",
+  "/share/toss/live/quotes.json": "FileNotFoundError"
+ },
+ "rounds": [
+  {
+   "ws_file_age": null,
+   "ws": {
+    "n": 0
+   },
+   "pool_at": "2026-12-23T05:49:51+09:00",
+   "rest_sec": 0.59,
+   "rest": {
+    "n": 608,
+    "mid": 2181.5,
+    "p95": 11419.0,
+    "max": 11662.0
+   },
+   "rest_asked": 614,
+   "yahoo": {
+    "n": 12,
+    "mid": 11661.0,
+    "p95": 11661.0,
+    "max": 11661.0
+   },
+   "gate": {
+    "n": 12,
+    "mid": 11661.3,
+    "p95": 11661.3,
+    "max": 11661.3
+   },
+   "gate_sec": 0.72,
+   "one": {
+    "NVDA": {
+     "ws": null,
+     "rest": 136.09,
+     "yahoo": 134.93,
+     "gate": 134.93
+    },
+    "AAPL": {
+     "ws": null,
+     "rest": 341.14,
+     "yahoo": 341.54,
+     "gate": 341.54
+    },
+    "MSFT": {
+     "ws": null,
+     "rest": 458.39,
+     "yahoo": 458.91,
+     "gate": 458.91
+    },
+    "AMZN": {
+     "ws": null,
+     "rest": 273.01,
+     "yahoo": 272.83,
+     "gate": 272.83
+    },
+    "TSLA": {
+     "ws": null,
+     "rest": 392.75,
+     "yahoo": 392.16,
+     "gate": 392.16
+    },
+    "AVGO": {
+     "ws": null,
+     "rest": 389.8,
+     "yahoo": 388.94,
+     "gate": 388.94
+    },
+    "SPY": {
+     "ws": null,
+     "rest": 728.97,
+     "yahoo": 728.7,
+     "gate": 728.7
+    },
+    "QQQ": {
+     "ws": null,
+     "rest": 669.99,
+     "yahoo": 669.19,
+     "gate": 669.19
+    },
+    "BRK-B": {
+     "ws": null,
+     "rest": 583.97,
+     "yahoo": 584.17,
+     "gate": 584.17
+    },
+    "LLY": {
+     "ws": null,
+     "rest": 1320.93,
+     "yahoo": 1321.72,
+     "gate": 1321.72
+    },
+    "KO": {
+     "ws": null,
+     "rest": 93.11,
+     "yahoo": 93.28,
+     "gate": 93.28
+    },
+    "TLT": {
+     "ws": null,
+     "rest": 79.84,
+     "yahoo": 79.88,
+     "gate": 79.88
+    }
+   }
+  },
+  {
+   "ws_file_age": null,
+   "ws": {
+    "n": 0
+   },
+   "pool_at": "2026-12-23T05:49:51+09:00",
+   "rest_sec": 0.74,
+   "rest": {
+    "n": 608,
+    "mid": 2198.2,
+    "p95": 11435.7,
+    "max": 11678.7
+   },
+   "rest_asked": 614,
+   "yahoo": {
+    "n": 12,
+    "mid": 11677.7,
+    "p95": 11677.7,
+    "max": 11677.7
+   },
+   "gate": {
+    "n": 12,
+    "mid": 11678.0,
+    "p95": 11678.0,
+    "max": 11678.0
+   },
+   "gate_sec": 0.25,
+   "one": {
+    "NVDA": {
+     "ws": null,
+     "rest": 136.0,
+     "yahoo": 134.93,
+     "gate": 134.93
+    },
+    "AAPL": {
+     "ws": null,
+     "rest": 341.14,
+     "yahoo": 341.54,
+     "gate": 341.54
+    },
+    "MSFT": {
+     "ws": null,
+     "rest": 458.39,
+     "yahoo": 458.91,
+     "gate": 458.91
+    },
+    "AMZN": {
+     "ws": null,
+     "rest": 273.01,
+     "yahoo": 272.83,
+     "gate": 272.83
+    },
+    "TSLA": {
+     "ws": null,
+     "rest": 392.8,
+     "yahoo": 392.16,
+     "gate": 392.16
+    },
+    "AVGO": {
+     "ws": null,
+     "rest": 389.8,
+     "yahoo": 388.94,
+     "gate": 388.94
+    },
+    "SPY": {
+     "ws": null,
+     "rest": 728.97,
+     "yahoo": 728.7,
+     "gate": 728.7
+    },
+    "QQQ": {
+     "ws": null,
+     "rest": 670.04,
+     "yahoo": 669.19,
+     "gate": 669.19
+    },
+    "BRK-B": {
+     "ws": null,
+     "rest": 583.97,
+     "yahoo": 584.17,
+     "gate": 584.17
+    },
+    "LLY": {
+     "ws": null,
+     "rest": 1320.93,
+     "yahoo": 1321.72,
+     "gate": 1321.72
+    },
+    "KO": {
+     "ws": null,
+     "rest": 93.11,
+     "yahoo": 93.28,
+     "gate": 93.28
+    },
+    "TLT": {
+     "ws": null,
+     "rest": 79.84,
+     "yahoo": 79.88,
+     "gate": 79.88
+    }
+   }
+  },
+  {
+   "ws_file_age": null,
+   "ws": {
+    "n": 0
+   },
+   "pool_at": "2026-12-23T05:49:51+09:00",
+   "rest_sec": 0.68,
+   "rest": {
+    "n": 608,
+    "mid": 2178.0,
+    "p95": 11452.0,
+    "max": 11695.0
+   },
+   "rest_asked": 614,
+   "yahoo": {
+    "n": 12,
+    "mid": 11694.0,
+    "p95": 11694.0,
+    "max": 11694.0
+   },
+   "gate": {
+    "n": 12,
+    "mid": 11694.3,
+    "p95": 11694.3,
+    "max": 11694.3
+   },
+   "gate_sec": 0.24,
+   "one": {
+    "NVDA": {
+     "ws": null,
+     "rest": 135.95,
+     "yahoo": 134.93,
+     "gate": 134.93
+    },
+    "AAPL": {
+     "ws": null,
+     "rest": 341.14,
+     "yahoo": 341.54,
+     "gate": 341.54
+    },
+    "MSFT": {
+     "ws": null,
+     "rest": 458.39,
+     "yahoo": 458.91,
+     "gate": 458.91
+    },
+    "AMZN": {
+     "ws": null,
+     "rest": 273.01,
+     "yahoo": 272.83,
+     "gate": 272.83
+    },
+    "TSLA": {
+     "ws": null,
+     "rest": 392.73,
+     "yahoo": 392.16,
+     "gate": 392.16
+    },
+    "AVGO": {
+     "ws": null,
+     "rest": 389.8,
+     "yahoo": 388.94,
+     "gate": 388.94
+    },
+    "SPY": {
+     "ws": null,
+     "rest": 728.97,
+     "yahoo": 728.7,
+     "gate": 728.7
+    },
+    "QQQ": {
+     "ws": null,
+     "rest": 669.9,
+     "yahoo": 669.19,
+     "gate": 669.19
+    },
+    "BRK-B": {
+     "ws": null,
+     "rest": 583.97,
+     "yahoo": 584.17,
+     "gate": 584.17
+    },
+    "LLY": {
+     "ws": null,
+     "rest": 1320.93,
+     "yahoo": 1321.72,
+     "gate": 1321.72
+    },
+    "KO": {
+     "ws": null,
+     "rest": 93.11,
+     "yahoo": 93.28,
+     "gate": 93.28
+    },
+    "TLT": {
+     "ws": null,
+     "rest": 79.84,
+     "yahoo": 79.88,
+     "gate": 79.88
+    }
+   }
+  },
+  {
+   "ws_file_age": null,
+   "ws": {
+    "n": 0
+   },
+   "pool_at": "2026-12-23T05:49:51+09:00",
+   "rest_sec": 0.67,
+   "rest": {
+    "n": 608,
+    "mid": 2194.2,
+    "p95": 11468.2,
+    "max": 11711.2
+   },
+   "rest_asked": 614,
+   "yahoo": {
+    "n": 12,
+    "mid": 11710.2,
+    "p95": 11710.2,
+    "max": 11710.2
+   },
+   "gate": {
+    "n": 12,
+    "mid": 11710.5,
+    "p95": 11710.5,
+    "max": 11710.5
+   },
+   "gate_sec": 0.25,
+   "one": {
+    "NVDA": {
+     "ws": null,
+     "rest": 135.95,
+     "yahoo": 134.93,
+     "gate": 134.93
+    },
+    "AAPL": {
+     "ws": null,
+     "rest": 341.14,
+     "yahoo": 341.54,
+     "gate": 341.54
+    },
+    "MSFT": {
+     "ws": null,
+     "rest": 458.4,
+     "yahoo": 458.91,
+     "gate": 458.91
+    },
+    "AMZN": {
+     "ws": null,
+     "rest": 273.01,
+     "yahoo": 272.83,
+     "gate": 272.83
+    },
+    "TSLA": {
+     "ws": null,
+     "rest": 392.78,
+     "yahoo": 392.16,
+     "gate": 392.16
+    },
+    "AVGO": {
+     "ws": null,
+     "rest": 389.8,
+     "yahoo": 388.94,
+     "gate": 388.94
+    },
+    "SPY": {
+     "ws": null,
+     "rest": 728.97,
+     "yahoo": 728.7,
+     "gate": 728.7
+    },
+    "QQQ": {
+     "ws": null,
+     "rest": 669.88,
+     "yahoo": 669.19,
+     "gate": 669.19
+    },
+    "BRK-B": {
+     "ws": null,
+     "rest": 584.325,
+     "yahoo": 584.17,
+     "gate": 584.17
+    },
+    "LLY": {
+     "ws": null,
+     "rest": 1320.92,
+     "yahoo": 1321.72,
+     "gate": 1321.72
+    },
+    "KO": {
+     "ws": null,
+     "rest": 93.11,
+     "yahoo": 93.28,
+     "gate": 93.28
+    },
+    "TLT": {
+     "ws": null,
+     "rest": 79.84,
+     "yahoo": 79.88,
+     "gate": 79.88
+    }
+   }
+  }
+ ],
+ "kr": [
+  {
+   "symbol": "005930",
+   "timestamp": "2026-12-23T09:15:10.000+09:00",
+   "lastPrice": "183900",
+   "currency": "KRW"
+  },
+  {
+   "symbol": "000660",
+   "timestamp": "2026-12-23T09:15:10.000+09:00",
+   "lastPrice": "1206000",
+   "currency": "KRW"
+  },
+  {
+   "symbol": "005380",
+   "timestamp": "2026-12-23T09:15:10.000+09:00",
+   "lastPrice": "325000",
+   "currency": "KRW"
+  },
+  {
+   "symbol": "035420",
+   "timestamp": "2026-12-23T09:15:09.000+09:00",
+   "lastPrice": "157300",
+   "currency": "KRW"
+  },
+  {
+   "symbol": "069500",
+   "timestamp": "2026-12-23T09:15:10.000+09:00",
+   "lastPrice": "81840",
+   "currency": "KRW"
+  }
+ ]
+}
