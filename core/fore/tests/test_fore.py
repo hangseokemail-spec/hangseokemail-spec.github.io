@@ -88,7 +88,7 @@ def main():
     seats.HERE = keep
     # 9. 설득하는 글: 낸 확률과 같고, 빈 자리표시가 없고, 근거마다 약한 곳과 출처와 그림이 있다
     hub = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
-    for n in sorted(f for f in os.listdir(os.path.join(hub, 'outlook', 'case')) if not f.startswith('deep-')):  # 깊은 글은 아래에서 따로
+    for n in sorted(f for f in os.listdir(os.path.join(hub, 'outlook', 'case')) if f[0] == '2'):  # 깊은 글과 확률의 이유는 아래에서 따로
         raw = open(os.path.join(hub, 'outlook', 'case', n), encoding='utf-8').read(); C = json.loads(raw); L = {x['id']: x for x in json.load(open(os.path.join(hub, 'core', 'fore', 'log', n), encoding='utf-8'))['items']}
         assert not re.search(r'\{\w+\}', raw) and '—' not in raw
         for c in C['cases']:
@@ -98,6 +98,13 @@ def main():
         raw = open(os.path.join(hub, 'outlook', 'case', n), encoding='utf-8').read(); c = json.loads(raw)['cases'][0]
         assert not re.search(r'\{\w+\}', raw) and '—' not in raw and 0 < c['stance']['p'] < 1 and c['stance']['due'] and c['plan'] and c['stop'] and len(c['eyes']) == 5
         assert all(x['so'] and x['weak'] and x['fig'].get('title') and (x['fig'].get('items') or x['fig'].get('series')) and x['src'] and all(1 <= s <= len(c['sources']) for s in x['src']) for x in [*c['steps'], c['against']])
+    for n in sorted(f for f in os.listdir(os.path.join(hub, 'outlook', 'case')) if f.startswith('why-')):   # 확률의 이유, 갈린 물음, 채점
+        raw = open(os.path.join(hub, 'outlook', 'case', n), encoding='utf-8').read(); c = json.loads(raw); L = {x['id'].split('/')[-1]: x for x in json.load(open(os.path.join(hub, 'core', 'fore', 'log', n[4:]), encoding='utf-8'))['items']}; ok = {s['n'] for s in c['src']}
+        assert not re.search(r'\{\w+\}', raw) and '—' not in raw and len(c['odds']) == 5 and len(c['split']) == 3 and sum(d['n'] for d in c['trust']['due']) == len(L)
+        for x in c['odds']:
+            h, q = x['id'].split('/'); i = L[f'{q}.{h}']
+            assert x['why'] and x['against'] and x['act'] and x['flip']['line'] and x['same'] == (abs(i['p'] - i['base']) < .05) and set(x['against_src']).union(*(w['src'] for w in x['why'])) <= ok and f'{int(i["p"] * 100 + .5)}%' in x['h']
+        assert all(s['lo']['p'] < s['p'] < s['hi']['p'] and s['due'] and s['tell'] for s in c['split'])
     sys.path.insert(0, os.path.join(hub, 'core', 'fore', 'case')); from case import josa
     assert josa('36에서 17으로, 7,819을 8,400를') == '36에서 17로, 7,819를 8,400을'
     print('모두 통과')

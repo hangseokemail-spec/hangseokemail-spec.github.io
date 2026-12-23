@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""전망 탭의 「확률」「기자단과 채점」에 들어갈 글(석스님, 2026-12-23 "이해가 되고 설득이 되어야 의미를 가진다").
+
+  FORE_ZIP=시세.zip python3 core/fore/case/why.py 2026-12-21     why-<기준일>.json(원고) → outlook/case/why-<기준일>.json
+
+낸 확률과 평소 비율은 로그에서만 읽고, 과거 비율은 여기서 센다. 원고의 {이름}이 모르는 이름이면 멈춘다.
+과거 비율은 이유를 보여 주려고 센 것이지 확률을 만든 식이 아니다. "이 근거가 몇 %포인트 올렸다"고 쓰지 않는다.
+"""
+import json, os, re, sys
+import numpy as np
+from case import HUB, josa, px, rebounds
+
+START = np.datetime64('1985-01-01')
+f = lambda v, k=0: f'{v:,.{k}f}'  # noqa: E731
+
+
+def times(d, S, gap=90):
+    """가까운 날끼리 묶어 서로 다른 때가 몇 번인지."""
+    return sum(1 for j, i in enumerate(S) if j == 0 or d[i] - d[S[j - 1]] > np.timedelta64(gap, 'D'))
+
+
+def drops(d, x, days, level):
+    """아무 날에나 출발해 days 거래일 안에 level(-.062 같은 비율)까지 내려간 비율. 변동성과 200일 평균으로 나눠 센다."""
+    r = np.diff(np.log(x), prepend=np.nan); vol = np.full(len(x), np.nan); gap = np.full(len(x), np.nan)
+    for i in range(199, len(x)):
+        vol[i] = r[i - 59:i + 1].std() * 252 ** .5 * 100; gap[i] = x[i] / x[i - 199:i + 1].mean() - 1
+    I = [i for i in range(260, len(x) - days) if d[i] >= START]; hit = {i: x[i + 1:i + days + 1].min() / x[i] - 1 <= level for i in I}
+    p = lambda S: 100 * np.mean([hit[i] for i in S]); a, b = np.quantile([vol[i] for i in I], [1 / 3, 2 / 3])  # noqa: E731
+    near = [i for i in I if abs(vol[i] / vol[-1] - 1) < .2]
+    return {'all': p(I), 'calm': p([i for i in I if vol[i] < a]), 'mid': p([i for i in I if a <= vol[i] < b]), 'rough': p([i for i in I if vol[i] >= b]), 'above': p([i for i in I if gap[i] >= 0]), 'below': p([i for i in I if gap[i] < 0]),
+            'near': p(near), 'near_n': times(d, near), 'top': 100 * np.mean([vol[i] >= vol[-1] for i in I]), 'ma': x[-200:].mean(), 'is_rough': bool(vol[-1] >= b), 'is_below': bool(gap[-1] < 0), 'near_years': sorted({str(d[i])[:4] for i in near})}
+
+
+def count(asof, L):
+    N = {}; d, x = px('_GSPC', asof); s = L['spx_newlow.6m']; A = drops(d, x, 126, s['resolve']['level'] / x[-1] - 1); ds, xs = px('SMH', asof); B = drops(ds, xs, 63, -.2)
+    if not (A['is_rough'] and A['is_below'] and B['is_below']):
+        raise SystemExit('변동성이 높고 200일 평균 아래라는 문장을 고칠 것')
+    for n, S in (('nl', A), ('sd', B)):
+        N.update({f'{n}_{k}': f(v) for k, v in S.items() if isinstance(v, (int, float, np.floating))})
+    E = [(i, l) for i, _, l in rebounds(d, x) if i + 126 < len(x)]; k = sum(x[i + 1:i + 127].min() < l for i, l in E); N['reb_n'], N['reb_broke'], N['reb_pct'] = f(len(E)), f(k), f(100 * k / len(E))
+    # 석 달 동안 시장보다 10% 넘게 뒤진 뒤의 석 달(배당 포함)
+    a, xa = px('SMH', asof, 'adjclose'); b, xb = px('SPY', asof, 'adjclose'); m = dict(zip(b, xb)); r = np.array([v / m[t] for t, v in zip(a, xa)]); I = [i for i in range(63, len(r) - 63) if r[i] / r[i - 63] - 1 < -.10]
+    if r[-1] / r[-64] - 1 >= -.10:
+        raise SystemExit('반도체가 석 달 동안 크게 뒤졌다는 문장을 고칠 것')
+    F = np.array([r[i + 63] / r[i] - 1 for i in I]); N['lag_win'], N['lag_n'], N['lag_lo'], N['lag_hi'] = f(100 * np.mean(F > 0)), f(times(a, I)), f(-100 * np.quantile(F, .1)), f(100 * np.quantile(F, .9))
+    G = {'rough': [('변동성이 낮은 때', A['calm'], 0), ('중간', A['mid'], 0), ('높은 때(지금)', A['rough'], 1)], 'semi200': [('200일 평균 위', B['above'], 0), ('200일 평균 아래(지금)', B['below'], 1)]}
+    return N, {k: {'kind': 'bars', 'unit': '%', 'asof': asof, 'items': [{'name': n, 'v': round(float(v)), **({'hot': True} if h else {})} for n, v, h in S]} for k, S in G.items()}, B['near_years']
+
+
+def build(asof):
+    here = os.path.dirname(os.path.abspath(__file__)); src = json.load(open(os.path.join(here, f'why-{asof}.json'), encoding='utf-8')); log = json.load(open(os.path.join(HUB, 'core', 'fore', 'log', asof + '.json'), encoding='utf-8'))
+    L = {i['id'].split('/')[-1]: i for i in log['items']}; N, G, years = count(asof, L); half = lambda v: f(int(v * 100 + .5))  # noqa: E731
+    for k, i in L.items():
+        N['p_' + k.replace('.', '_')] = half(i['p'])
+        if i.get('base') is not None:
+            N['b_' + k.replace('.', '_')] = half(i['base'])
+        for w, v in i['by'].items():
+            N[f'{w}_' + k.replace('.', '_')] = half(v); N[f'hit_{w}_' + k.replace('.', '_')], N[f'miss_{w}_' + k.replace('.', '_')] = f(100 * (1 - v) ** 2), f(100 * v ** 2)
+
+    def fill(o):
+        if isinstance(o, dict):
+            if 'fig' in o and isinstance(o['fig'], dict) and 'use' in o['fig']:
+                g = o['fig']; o = {**o, 'fig': {**G[g['use']], **{k: v for k, v in g.items() if k != 'use'}}}
+            return {k: fill(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [fill(v) for v in o]
+        if isinstance(o, str) and '{' in o:
+            return josa(re.sub(r'\{(\w+)\}', lambda m: N[m[1]], o))
+        return o
+    out = fill(src); ids = [s['id'] for s in out['split']]
+    for s in out['split']:
+        i = L[s.pop('key')]; w = {k: v for k, v in i['by'].items() if k in {r['id'] for r in log['staff']}}; s['p'] = i['p']; s['all'] = [{'by': k, 'p': v} for k, v in sorted(w.items(), key=lambda t: t[1])]
+        for side in ('lo', 'hi'):
+            s[side]['p'] = w[s[side]['by']]
+    due = {}
+    for i in log['items']:
+        due[i['due']] = due.get(i['due'], 0) + 1
+    out['trust']['due'] = [{'d': k, 'n': v} for k, v in sorted(due.items())]; assert len(set(ids)) == len(ids)
+    p = os.path.join(HUB, 'outlook', 'case', f'why-{asof}.json'); json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return out, N, years
+
+
+if __name__ == '__main__':
+    o, N, y = build(sys.argv[1])
+    print('만듦', len(o['odds']), len(o['split']))
+    if '-v' in sys.argv:
+        print({k: v for k, v in N.items() if k[:3] in ('nl_', 'sd_', 'reb', 'lag')}, y)
