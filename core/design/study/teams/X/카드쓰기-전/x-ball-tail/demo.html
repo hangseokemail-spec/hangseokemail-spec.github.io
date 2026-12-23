@@ -6,7 +6,7 @@ h1{position:absolute;left:36px;top:24px;font-size:46px;font-weight:900;letter-sp
 p.s{position:absolute;left:36px;top:88px;font-size:20px;font-weight:500}
 #l{position:absolute;left:36px;top:138px}#r{position:absolute;left:520px;top:0}
 </style>
-<h1>꼬리는 절반만 간다</h1><p class="s">끝은 입을 향하되 거리의 50~60%에서 멈춘다.</p>
+<h1>꼬리는 절반만 간다</h1><p class="s">입을 향하되, 머리까지 거리의 절반쯤에서 멈춘다.</p>
 <svg id="l" width="470" height="860"></svg><svg id="r" width="846" height="1024"></svg>
 <script>const F='Pretendard,"Noto Sans KR",sans-serif',INK='#141414';
 const cx=document.createElement('canvas').getContext('2d');
@@ -77,10 +77,10 @@ let s=`<defs>${dots('t1','#e9a13b',2.3,12)}</defs>`;
 const tent=`<path d="M250 380L350 210L466 380Z" fill="#e8452c" stroke="#141414" stroke-width="5"/><path d="M322 380L350 260L382 380Z" fill="#7a1c12" stroke="#141414" stroke-width="4"/>`;
 s+=panel(3,3,464,410,'#2a3f63',`<circle cx="404" cy="62" r="26" fill="#ffe08a" stroke="#141414" stroke-width="4"/><path d="M0 300Q120 210 230 280T480 260V420H0Z" fill="#1c2b46" stroke="#141414" stroke-width="4"/><path d="M0 350H480V420H0Z" fill="#3e5a3a" stroke="#141414" stroke-width="5"/>`+
  M(112,322,40,{hair:'curly',hc:'#5a3018',sh:'#f4c430',lk:1,m:'o',brow:-1,eye:'big'})+M(352,322,40,{hair:'tail',sh:'#e8452c',lk:-1,m:'smile'})+
- B(130,84,['방금 무슨','소리 못 들었어?'],{f:26,w:800,to:[116,344],frac:.56,air:.9})+B(338,174,['네 배에서','난 소리야.'],{f:26,w:800,to:[350,344],frac:.5,air:.85}),{sw:5});
+ B(130,84,['방금 무슨','소리 못 들었어?'],{f:26,w:800,to:[113,268],frac:.55,air:.9})+B(338,166,['네 배에서','난 소리야.'],{f:26,w:800,to:[351,270],frac:.55,air:.85}),{sw:5});
 s+=panel(3,429,464,428,'#f7bd62',`<rect y="420" width="470" height="440" fill="url(#t1)"/><path d="M0 800H480V860H0Z" fill="#8a5a33" stroke="#141414" stroke-width="5"/>`+
  M(116,716,42,{hair:'curly',hc:'#5a3018',sh:'#f4c430',lk:1,m:'sad',eye:'shut'})+M(236,736,38,{hair:'bald',hc:'#ddd',sh:'#55a868',lk:-1,m:'big'})+M(364,716,42,{hair:'tail',sh:'#e8452c',lk:-1,m:'open'})+
- B(112,510,['라면','두 개만.'],{f:26,w:800,to:[114,738],frac:.55,air:.9})+B(240,606,['난 안 먹어.'],{f:23,w:800,to:[238,758],frac:.5,air:.85})+B(358,506,['세 개','끓일게.'],{f:26,w:800,to:[362,738],frac:.55,air:.9}),{sw:5});
+ B(112,510,['라면','두 개만.'],{f:26,w:800,to:[115,660],frac:.55,air:.9})+B(240,606,['난 안 먹어.'],{f:23,w:800,to:[237,694],frac:.55,air:.85})+B(358,506,['세 개','끓일게.'],{f:26,w:800,to:[363,662],frac:.55,air:.9}),{sw:5});
 document.getElementById('l').innerHTML=s;
 // 오른쪽: 서울 월강수량 평년값(1991~2020, 기상청)
 const d=[16.8,28.2,36.9,72.9,103.6,129.5,414.4,348.2,141.5,52.2,51.1,22.6],X=i=>66+i*62,Y=v=>900-v*1.5;
@@ -91,8 +91,8 @@ d.forEach((v,i)=>{const big=v>300;g+=`<rect x="${X(i)-25}" y="${Y(v)}" width="50
 g+=T(66,55,['서울에 내리는 비'],{f:42,w:900,a:'start'})+T(66,98,['달마다 내린 양, 1991~2020년 평균, mm'],{f:20,w:600,a:'start'})+T(48,984,['자료 기상청 기후평년값'],{f:18,w:500,c:'#fff',a:'start'});
 const face=(x,y,m)=>`<ellipse cx="${x-8}" cy="${y}" rx="3.4" ry="5" fill="#fff"/><ellipse cx="${x+8}" cy="${y}" rx="3.4" ry="5" fill="#fff"/>`+(m?`<path d="M${x-9} ${y+13}h18q-2 13 -9 13t-9 -13Z" fill="#fff"/>`:`<path d="M${x-8} ${y+16}q8 7 16 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
 g+=face(X(6),Y(414.4)+32,1)+face(X(7),Y(348.2)+32,0);
-g+=B(262,218,['나는 7월, 414mm.','봄 석 달을 다 더해도','내 절반쯤이야.'],{f:28,w:800,air:.9,to:[X(6)-4,Y(414.4)+44],frac:.56,sw:4});
-g+=B(668,232,['8월까지 둘이서','한 해 비의 54%.'],{f:28,w:800,air:.9,to:[X(7)+6,Y(348.2)+44],frac:.56,sw:4});
+g+=B(226,218,['나는 7월, 414mm.','봄 석 달을 다 더해도','내 절반쯤이야.'],{f:28,w:800,air:.9,to:[X(6)-24,Y(414.4)+48],frac:.55,sw:4});
+g+=B(668,232,['8월까지 둘이서','한 해 비의 54%.'],{f:28,w:800,air:.9,to:[X(7)+26,Y(348.2)+30],frac:.55,sw:4});
 g+=B(156,694,['1월은 17mm.','일 년 중 꼴찌.'],{f:23,w:700,air:.9,to:[X(0),Y(16.8)-4],frac:.56,sw:4});
 document.getElementById('r').innerHTML=g;
 </script>
