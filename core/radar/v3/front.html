@@ -193,9 +193,9 @@ function qplot(){const el=$('#sct'),w=el?el.clientWidth:0,H=el?el.clientHeight:0
  const cross=(a,q)=>{for(let i=0;i<=16;i++){const x=q[0]+(q[2]-q[0])*i/16,y=q[1]+(q[3]-q[1])*i/16;if(x>a[0]-2&&x<a[2]+2&&y>a[1]-2&&y<a[3]+2)return true}return false};
  const D8=[[1,0],[-1,0],[0,-1],[0,1],[.8,-.8],[-.8,-.8],[.8,.8],[-.8,.8]],D16=D8.concat([[.95,-.35],[.95,.35],[-.95,-.35],[-.95,.35],[.4,-.92],[.4,.92],[-.4,-.92],[-.4,.92]]);let ln='',tx='',d='',c=0,miss=0;
  const put=p=>{const W=TW(p.r.ko,z,p.r.t===QT?800:600),HH=z+1;
-  for(const far of QS&&!sm||p.r.t===QT?[0,1]:[0])for(const g of p.r.t===QT?[5,14,24,36,50,66,84,104,130,160,200]:QS?[5,14,24,36,50,66,84,104,130]:[5,12])for(const [ax,ay] of QS?D16:D8){
+  for(const far of QS&&!sm||p.r.t===QT?[0,1,2]:[0])for(const g of p.r.t===QT?[5,14,24,36,50,66,84,104,130,160,200]:QS?[5,14,24,36,50,66,84,104,130]:[5,12])for(const [ax,ay] of QS?D16:D8){
    const q=p.R+g,mx=p.x+ax*(q+(Math.abs(ax)>.1?W/2:0)),my=p.y+ay*(q+HH/2),a=[mx-W/2-1,my-HH/2,mx+W/2+1,my+HH/2];
-   if(a[0]<l+2||a[2]>w-2||a[1]<t+bd-8||a[3]>H-b-bd+4||Math.abs(cy-my)<HH/2+2||(a[0]<cx+2&&a[2]>cx-2)||(!far&&((mx>cx)!==(p.r.yoy>=10)||(my<cy)!==(p.r.y1>=0))))continue;
+   if(a[0]<l+2||a[2]>w-2||a[1]<t+bd-8||a[3]>H-b-bd+4||Math.abs(cy-my)<HH/2+2||(a[0]<cx+2&&a[2]>cx-2)||(far<2&&((mx>cx)!==(p.r.yoy>=10)||(my<cy)!==(p.r.y1>=0))))continue;
    if(B.some(o=>hit(a,o))||L.some(o=>hit(a,o))||segs.some(o=>cross(a,o)))continue;
    if(g>5){const ex=Math.max(a[0],Math.min(a[2],p.x)),ey=Math.max(a[1],Math.min(a[3],p.y)),m=Math.hypot(ex-p.x,ey-p.y)||1,u=[p.x+(ex-p.x)/m*(p.R+1),p.y+(ey-p.y)/m*(p.R+1),ex-(ex-p.x)/m*2,ey-(ey-p.y)/m*2];if(L.some(o=>cross(o,u))||(!far&&P.some((o,i)=>o!==p&&cross(B[i],u))))continue;segs.push(u);ln+=`<line class="ld" x1="${u[0]}" y1="${u[1]}" x2="${u[2]}" y2="${u[3]}" stroke="#7b8798" stroke-width="1"/>`}
    L.push(a);tx+=`<text class="lb" x="${mx}" y="${my+z*.36}" font-size="${z}" font-weight="${p.r.t===QT?800:qk(p.r)===QK?600:400}" text-anchor="middle" fill="${qk(p.r)===QK?'#14213a':'#566176'}" pointer-events="none">${esc(p.r.ko)}</text>`;return true}
