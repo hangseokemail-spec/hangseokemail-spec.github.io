@@ -3,7 +3,7 @@
 *{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#171019;font-family:Pretendard,"Noto Sans KR",sans-serif;color:#fff1dc;position:relative}
 canvas,svg{position:absolute;left:0;top:0}.t{position:absolute}
 h1{position:absolute;left:52px;top:806px;font-size:84px;font-weight:800;letter-spacing:-.045em;line-height:1.04;white-space:nowrap}
-#p{left:742px;width:556px;top:816px;font-size:19px;line-height:1.66;word-break:keep-all;text-align:justify}
+#p{left:742px;width:556px;top:816px;font-size:19px;line-height:1.66;text-align:justify}
 #s{right:68px;bottom:22px;font-size:14px;color:#c3a99e}
 </style>
 <canvas id="c" width="1366" height="1024"></canvas>
@@ -40,7 +40,6 @@ x.fillStyle='#171019';x.fillRect(0,B,1366,1024-B);
 const v=document.getElementById('v'),R=170,ex=HX-Math.cos(TH)*R,ey=HY-Math.sin(TH)*R;
 v.innerHTML=`<path d="M${HX} ${HY}L${ex} ${ey}A${R} ${R} 0 0 0 ${HX-R} ${HY}Z" fill="#ffe3a0"/><text x="${HX-R+22}" y="${HY-20}" font-size="38" font-weight="800" fill="#2a1016" letter-spacing="-1">29°</text>
 <path d="M0 ${B}H1366" stroke="#ffe3a0" stroke-width="3"/>
-<g transform="translate(${HX} ${HY}) rotate(29)" fill="#2a1016" font-weight="700" font-size="17"><text x="-470" y="6">42번가</text></g>
-<g font-size="17" font-weight="600" fill="#ffe3a0"><text x="52" y="${B-14}" paint-order="stroke" stroke="#171019" stroke-width="6">서</text></g>
-<g transform="translate(1290 66)"><path d="M0 34V-26M-9 -12L0 -28L9 -12" fill="none" stroke="#fff1dc" stroke-width="2.5"/><text x="0" y="58" text-anchor="middle" font-size="17" font-weight="600" fill="#fff1dc" paint-order="stroke" stroke="#171019" stroke-width="5">북</text></g>`;
+<g transform="translate(${HX} ${HY}) rotate(29)" fill="#2a1016" font-weight="800" font-size="22"><text x="-480" y="8">42번가</text></g>
+<path d="M1204 0H1366V152H1204Z" fill="#171019"/><g transform="translate(1318 104)" fill="none" stroke="#ffe3a0" stroke-width="3"><path d="M0 0V-52M-8 -42L0 -53L8 -42M0 0H-62M-52 -8L-63 0L-52 8"/></g><g font-size="21" font-weight="700" fill="#fff1dc" text-anchor="middle"><text x="1318" y="38">북</text><text x="1236" y="111">서</text></g>`;
 </script></html>
