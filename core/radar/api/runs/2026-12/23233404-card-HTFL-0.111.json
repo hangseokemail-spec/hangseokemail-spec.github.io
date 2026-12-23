@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-23T23:34:04+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-08-13-HTFL",
+ "usd": 0.1107,
+ "sec": 77.0,
+ "tokens_in": 22306,
+ "tokens_out": 4336,
+ "tokens": {
+  "in": 1637,
+  "out": 4336,
+  "cache_write": 20669,
+  "cache_read": 0
+ },
+ "models": [
+  "claude-opus-5-6",
+  "claude-sonnet-5-6"
+ ],
+ "calls": [
+  {
+   "label": "HTFL 추출",
+   "model": "claude-sonnet-5-6",
+   "in": 109,
+   "out": 3942,
+   "cache_write": 18525,
+   "cache_read": 0,
+   "usd": 0.086
+  },
+  {
+   "label": "HTFL 병목 판정",
+   "model": "claude-opus-5-6",
+   "in": 1528,
+   "out": 394,
+   "cache_write": 2144,
+   "cache_read": 0,
+   "usd": 0.0247
+  }
+ ]
+}

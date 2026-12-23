@@ -121,6 +121,12 @@ def sign(x):
     return (x > 0) - (x < 0)
 
 
+def older(new, old):
+    """새 값의 기준일이 판에 실린 것보다 앞서면 True(YYYY-MM-DD 둘 다 있을 때만)."""
+    a, b = str(new or '')[:10], str(old or '')[:10]
+    return len(a) == 10 and len(b) == 10 and a < b
+
+
 # ── 석스 브리프 ──
 def brief(date, dry):
     sys.path.insert(0, os.path.join(HUB, 'core', 'brief', 'tools'))
@@ -144,6 +150,10 @@ def brief(date, dry):
             continue
         row = {'key': k, 'tok': tok, 'label': n.get('label'), 'from': n.get('d'), 'to': new.get('d'),
                'asof_from': n.get('asof'), 'asof_to': new.get('asof')}
+        # 풀에서 새 날짜 줄이 빠지면 더 옛날 값이 '바뀐 값'으로 온다 — 덮어쓰지도, 수정판을 부르지도 않는다
+        if older(new.get('asof'), n.get('asof')):
+            print(f"  {k} {n.get('label') or tok}: 풀 값이 더 옛날({n.get('asof')} → {new.get('asof')}) — 그대로 둠")
+            continue
         if sign(n.get('v')) and sign(new.get('v')) and sign(n.get('v')) != sign(new.get('v')):
             flips.append(row)              # 부호가 뒤집힘 — 글이 '올랐다/내렸다'로 어긋날 수 있음
             continue

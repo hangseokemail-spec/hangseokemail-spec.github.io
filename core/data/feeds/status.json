@@ -87,14 +87,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2026-12-22T20:16:58+09:00",
-  "calls": 6,
+  "at": "2026-12-23T20:24:36+09:00",
+  "calls": 27,
   "error_sample": [],
   "errors": 0,
-  "events_added": 269,
+  "events_added": 1311,
   "fail_streak": 0,
-  "got": 270,
-  "last_ok": "2026-12-22T20:16:58+09:00",
+  "got": 1312,
+  "last_ok": "2026-12-23T20:24:36+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -102,15 +102,15 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-23T04:32:00+09:00",
+  "at": "2026-12-24T05:15:58+09:00",
   "blogs": {
    "doctordk": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "군포금융치료센터",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-22T15:51:44+09:00",
-    "new": 0,
+    "last_post": "2026-12-23T22:41:42+09:00",
+    "new": 1,
     "nick": "의교창(추정)",
     "stale": false
    },
@@ -139,18 +139,18 @@
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-23T00:10:00+09:00",
+    "last_post": "2026-12-24T00:10:00+09:00",
     "new": 1,
     "nick": "메르",
     "stale": false
    },
    "ssh_fedinsight": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "매크로 비욘드(성상현)",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-21T21:52:56+09:00",
-    "new": 0,
+    "last_post": "2026-12-23T23:33:15+09:00",
+    "new": 1,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
@@ -166,28 +166,28 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 1,
+  "events_added": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-23T04:32:00+09:00",
+  "last_ok": "2026-12-24T05:15:58+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-23T14:21:16+09:00",
+  "at": "2026-12-23T19:55:59+09:00",
   "customs": "ok",
   "customs_nation": "오늘 받음",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
-  "dram_rows_added": 7,
+  "dram_rows_added": 2,
   "error_sample": [
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403"
   ],
   "errors": 2,
   "fail_streak": 0,
-  "last_ok": "2026-12-23T14:21:16+09:00",
+  "last_ok": "2026-12-23T19:55:59+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-22",
    "cxmt": [
@@ -210,9 +210,9 @@
    ],
    "date": "2026-12-23",
    "ddr5_16g_7d": 2.81,
-   "filled": 16,
+   "filled": 0,
    "items": 268,
-   "rows_added": 73
+   "rows_added": 0
   },
   "mem_lead_points": 424,
   "mem_public_points": 800,
@@ -227,7 +227,7 @@
      "n": 14,
      "name": "DDR5 16Gb(2Gx8) 4800/5600 현물 평균",
      "unit": "달러",
-     "value": 49.833
+     "value": 49.5
     }
    },
    "hist": {
@@ -3430,7 +3430,7 @@
      ],
      [
       "2026-12-23",
-      49.833
+      49.5
      ]
     ]
    }
@@ -3440,7 +3440,7 @@
   "vast_rows_added": 7
  },
  "feed-macro": {
-  "at": "2026-12-23T08:39:12+09:00",
+  "at": "2026-12-23T18:15:40+09:00",
   "earnings_dates": 0,
   "eps_snapshots": 0,
   "error_sample": [
@@ -3448,32 +3448,32 @@
   ],
   "errors": 1,
   "fail_streak": 0,
-  "fred_rows_added": 11,
-  "last_ok": "2026-12-23T08:39:12+09:00",
+  "fred_rows_added": 0,
+  "last_ok": "2026-12-23T18:15:40+09:00",
   "macro_dates": 13,
   "nasdaq_failed_days": 11,
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-23T16:59:29+09:00",
+  "at": "2026-12-24T05:24:21+09:00",
   "events_added": 0,
   "fail_streak": 0,
-  "files": 490,
-  "grade_a": 106,
-  "last_ok": "2026-12-23T16:59:29+09:00",
+  "files": 430,
+  "grade_a": 97,
+  "last_ok": "2026-12-24T05:24:21+09:00",
   "ok": true,
   "with_symbols": 9
  },
  "feed-sec": {
-  "at": "2026-12-23T14:41:34+09:00",
+  "at": "2026-12-23T23:47:21+09:00",
   "cik_added": 0,
   "error_sample": [],
   "errors": 0,
-  "events_added": 47,
+  "events_added": 2,
   "facts_refetched": 0,
   "facts_ver": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-23T14:41:34+09:00",
+  "last_ok": "2026-12-23T23:47:21+09:00",
   "ok": true,
   "q4_fixed": 0,
   "series_rows_added": 0

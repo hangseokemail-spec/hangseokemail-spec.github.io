@@ -11,26 +11,15 @@ def _cup(h, l, c):
     s, r = np.zeros(n), np.full(n, np.nan)
     for i in range(80, n):
         a = max(0, i - 325)
-        left = a
-        for k in range(a, i - 35):
-            if h[k] >= h[left]:
-                left = k
-        bot = left
-        for k in range(left, i + 1):
-            if l[k] < l[bot]:
-                bot = k
+        left = i - 36 - np.argmax(h[a:i - 35][::-1])           # 같은 높이면 가장 나중
+        bot = left + np.argmin(l[left:i + 1])
         deep = 1 - l[bot] / h[left]
         if deep < .12 or deep > .5 or bot >= i - 5:
             continue
-        right = bot
-        for k in range(bot, i + 1):
-            if h[k] > h[right]:
-                right = k
+        right = bot + np.argmax(h[bot:i + 1])
         if h[right] < .9 * h[left] or right == i:
             continue
-        lo = l[right]
-        for k in range(right, i + 1):
-            lo = min(lo, l[k])
+        lo = l[right:i + 1].min()
         hand = 1 - lo / h[right]
         if hand > .15 or i - right > 40:
             continue

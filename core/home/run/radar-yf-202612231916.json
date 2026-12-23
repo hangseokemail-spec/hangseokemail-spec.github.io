@@ -1,0 +1,15 @@
+{
+ "job": "radar-yf",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/runner/kick/radar-yf.txt"
+ ],
+ "at": "2026-12-23T19:16:33+09:00",
+ "done": "2026-12-23T19:24:31+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-23T19:16:44+09:00",
+ "sec": 467
+}

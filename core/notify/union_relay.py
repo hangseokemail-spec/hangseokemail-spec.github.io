@@ -15,6 +15,7 @@
       키·비밀번호·계좌·보유 종목으로 보이는 내용은 가린다.
 
 작업실 지시 흐름·배포 결과도 같은 방으로: union_watch.py(12/20).
+글은 plain_say.py가 석스님이 알아보시게 풀어 쓴다(12/24 석스님 "나보라고 만든 거잖아 … 조금 더 친절하고 구체적으로"). AI끼리 쓴 줄을 그대로 올리지 않는다.
 
   python3 union_relay.py room-idle --ledger .   보낼 답이 없으면 0
   python3 union_relay.py room --state <state> --ledger . --out command/union/room_status.json
@@ -97,10 +98,10 @@ HOLD_PAT = re.compile(r'보유\s*(종목|주식|수량|비중|현황)|평단|평
 SAFE_URL = re.compile(r'https://(?:docs\.google\.com|drive\.google\.com|github\.com/hangseokemail-spec|[a-z0-9-]+\.seoks\.app)/[^\s?#]*')
 
 
-def clean(text):
+def clean(text, limit=MAX_ROW_CHARS):
     t = str(text or '')
     if HOLD_PAT.search(t):
-        return '[보유 종목·비중 내용이라 중계에서 가림 — 장부에서 확인]'
+        return '보유 종목이나 비중이 들어 있어 이 방에는 적지 않았어요.'
     keep = []
 
     def hold(m):
@@ -112,7 +113,7 @@ def clean(text):
         t = re.sub(p, '[가림]', t)
     t = re.sub(r'\x00(\d+)\x00', lambda m: keep[int(m.group(1))], t)
     t = t.strip()
-    return t if len(t) <= MAX_ROW_CHARS else t[:MAX_ROW_CHARS - 1] + '…'
+    return t if len(t) <= limit else t[:limit - 1] + '…'
 
 
 # ── 시트 읽기 ─────────────────────────────────────────────────────────
@@ -266,13 +267,29 @@ def plan(st, rows):
     return urgent, (rest if due else []), len(rest)
 
 
-def fmt_row(r):
-    head = ' · '.join(x for x in (f"[{r['op']}]" if r['op'] else '', f"{r['frm'] or '?'} → {r['to'] or '전체'}", r['kind']) if x)
-    t = r['at'].split(' ')[-1] if r['at'] else ''
-    lines = [f'{t} {head}'.strip(), clean(r['text'])]
-    if r['link'] and re.match(r'https://(docs|drive)\.google\.com/|https://github\.com/hangseokemail-spec/', r['link']):
-        lines.append(r['link'])
-    return '\n'.join(l for l in lines if l)
+def say():
+    sys.path.insert(0, HERE)
+    import plain_say as S   # noqa: E402
+    return S
+
+
+def row_item(r):
+    """장부 한 줄 → plain_say 소식."""
+    ok = r['link'] and re.match(r'https://(docs|drive)\.google\.com/|https://github\.com/hangseokemail-spec/', r['link'])
+    return {'kind': 'row', 'type': r['kind'], 'by': r['frm'], 'to': r['to'] or '전체', 'project': r['op'], 'text': r['text'], 'link': r['link'] if ok else ''}
+
+
+def tell(st, items, urgent=False):
+    """소식들을 풀어 써서 한 통으로 보낸다. 실패면 이유, 다 보냈으면 ''."""
+    S = say()
+    items = S.merge([x if isinstance(x, dict) else {'kind': 'raw', 'text': x} for x in items])   # 글로 쌓여 있던 옛 묶음도 받음
+    says = S.write(items, clean, st)
+    parts = [clean(p, 1500) for p in S.render(says, [i.get('link') for i in items])]
+    for msg in chunks(S.title(urgent), parts):
+        res = send(st['chat_id'], msg, st)
+        if not res.get('ok'):
+            return mask(res.get('description', '')) or '보내기 실패'
+    return ''
 
 
 def chunks(header, parts):
@@ -339,8 +356,8 @@ def cmd_find(a):
         rep['result'] = '채널인데 봇이 관리자가 아님 — 석스님: 채널 설정 → 관리자 → 봇 추가(글 올리기 권한)'
         save_state(a.state, st)
         return finish_find(a, rep, 1)
-    r = send(st['chat_id'], f"{TEST_LINE}\n{now():%m/%d %H:%M} 서버에서 보냄. 이제 연합 모임 장부 '대화' 탭에 쓰는 글이 여기로 올라와요"
-                            f"(막힘·끝남은 바로, 나머지는 {BATCH_MIN}분마다 묶어서).", st)
+    r = send(st['chat_id'], f"{TEST_LINE}\n{now():%m/%d %H:%M} 서버에서 보낸 시험 글이에요. 이제 AI들이 무슨 일을 하는지 이 방에서 알려 드려요. "
+                            f"일이 막히거나 끝나면 바로, 나머지는 {BATCH_MIN}분마다 모아서 보내요.", st)
     rep['test'] = 'ok' if r.get('ok') else '실패 — ' + mask(r.get('description', ''))
     if r.get('ok'):
         st['test_ok_at'] = rep['at']
@@ -464,8 +481,6 @@ def watch_look(a, st):
 # order_api.answer()로 바로 적용·'✓ 적용' 한 줄. 이 글에 답장으로 A~D만 써도 되고, 열린 질문이 하나면 A~D 한 글자도 됨.
 # 콜백 단추는 getUpdates가 필요해 서버 봇(seoks-agent)과 부딪히므로 쓰지 않는다.
 ASK_URL = 'https://seoks.app/workroom/'
-ASK_WHO = {'ca': '클로드 A', 'cb': '클로드 B', 'astra': '아스트라', 'gem': '네온', 'grok': '그록', 'muse': '뮤즈', 'pickle': '피클',
-           'dot': 'Dot', 'vooy': 'Vooy', 'bd': 'B 듀엣', 'bird': '버드'}
 
 
 def _asks(sd):
@@ -484,21 +499,27 @@ def _asks(sd):
 
 
 def _ask_text(r, done=False, kb=True):
-    who = ASK_WHO.get(r.get('who'), r.get('who') or '')
-    lines = [f"[승인실] {who}{(' · ' + r['project']) if r.get('project') else ''}", clean(r.get('q') or '')]
+    S = say()
+    who = S.who(r.get('who')) or 'AI'
+    lines = ['[승인실] ' + ('답을 받았어요' if done else '석스님이 골라 주실 일이 있어요'),
+             f"{S.josa(who, '이', '가')} {('「' + r['project'] + '」 ') if r.get('project') else ''}일을 하다가 {'여쭤본' if done else '여쭤보는'} 내용이에요.", '', clean(r.get('q') or '')]
     if r.get('why'):
-        lines.append(clean(r['why']))
+        lines.append('이유: ' + clean(r['why']))
+    lines.append('')
     for o in r.get('options') or []:
         lines.append(f"{o['k']}. {o['t']}" + (' (추천)' if o.get('rec') else ''))
     if done:
         pick = (r.get('choice') or '') + ('. ' + r['choice_text'] if r.get('choice_text') else '')
-        lines.append(f"✓ 석스님 선택: {pick or '직접 적음'}" + (f" / 메모: {clean(r['note'])}" if r.get('note') else '') + ' — 물은 친구에게 전함')
+        lines.append(f"✓ 석스님 선택: {pick or '직접 적음'}" + (f" / 메모: {clean(r['note'])}" if r.get('note') else '') + f'\n{who}에게 전했어요.')
     elif r.get('state') == 'stale':
-        lines.append('사흘 넘게 답이 없어 내려감')
+        lines.append('사흘 넘게 답이 없어 이 질문은 닫았어요.')
     else:
-        lines.append('아래 답 단추를 누르면 바로 적용돼요(2분 안, 앱에서 골라도 같음, 먼저 고른 것 하나만). 이 글에 답장으로 A~D만 써도 돼요.' if kb else
-                     f'이 글에 답장으로 A~D 한 글자만 쓰면 바로 적용돼요(2분 안, 앱에서 골라도 같음). 답장 없이 쓰려면 "A 승인 {ask_short(r.get("id"))}"')
-    return mask('\n'.join(lines))[:MAX_MSG]
+        lines.append('아래 단추를 누르시면 2분 안에 적용돼요. 이 글에 답장으로 A, B처럼 한 글자만 쓰셔도 돼요.' if kb else
+                     f'이 글에 답장으로 A, B처럼 한 글자만 쓰시면 2분 안에 적용돼요. 답장이 아닌 새 글로 쓰실 때는 "A 승인 {ask_short(r.get("id"))}"라고 써 주세요.')
+    t = '\n'.join(lines)
+    for p in SECRET_PATS[:6]:   # mask()는 300자에서 잘라 보기가 빠졌음(12/24) — 키 꼴만 가림
+        t = re.sub(p, '[가림]', t)
+    return t[:MAX_MSG]
 
 
 def ask_short(aid):
@@ -576,7 +597,7 @@ def asks_tick(sd, st):
         if left:
             r = left[0]
             res = ({'ok': False, 'description': ''} if st.get('no_kb') else
-                   bot('sendMessage', chat_id=st['chat_id'], text=f"남은 승인 {len(left)}건 — 먼저 이것: " + clean(r.get('q') or '')[:300],
+                   bot('sendMessage', chat_id=st['chat_id'], text=f"남은 승인 {len(left)}건이 있어요. 먼저 골라 주실 것: " + clean(r.get('q') or '')[:300],
                        reply_markup=_ask_kb(r), reply_to_message_id=seen[r['id']]['msg'], disable_web_page_preview='true'))
             if res.get('ok'):
                 st['kb_for'] = r['id']
@@ -686,16 +707,11 @@ def cmd_run(a):
             st['w'] = {}
             werrs.append(mask(res.get('description', '')))
     elif W and wm is not None:
-        ok_u = True
-        for t in wu:
-            res = send(st['chat_id'], clean(t), st)
-            if res.get('ok'):
-                wsent += 1
-            else:
-                werrs.append(mask(res.get('description', '')))
-                ok_u = False
-                break
-        if ok_u:   # 바로 글을 다 보냈을 때만 '본 것'으로(실패면 다음 차례에 다시) — 묶음 글은 pend에 쌓아 30분 묶음 때
+        err = tell(st, wu, urgent=True) if wu else ''
+        if err:
+            werrs.append(err)
+        else:
+            wsent += len(wu)   # 바로 글을 다 보냈을 때만 '본 것'으로(실패면 다음 차례에 다시) — 묶음 글은 pend에 쌓아 30분 묶음 때
             w = W.apply(st.setdefault('w', {}), wm)
             w['pend'] = (w.get('pend', []) + [x for x in wb if x not in w.get('pend', [])])[-60:]
     wpend = list((st.get('w') or {}).get('pend', []))
@@ -706,7 +722,7 @@ def cmd_run(a):
         st['read_err'] = status['at']
         status['result'] = '시트 읽기 실패: ' + mask(str(e))
         if wpend and batch_due(st):
-            if all(send(st['chat_id'], m, st).get('ok') for m in chunks(f'작업실·배포 · {now():%m/%d %H:%M} 묶음 {len(wpend)}건', [clean(x) for x in wpend])):
+            if not tell(st, wpend):
                 st['last_batch_at'] = status['at']
                 st['w']['pend'] = []
                 wsent += len(wpend)
@@ -720,29 +736,25 @@ def cmd_run(a):
     urgent, batch, waiting = plan(st, rows)
     sent = set(st.get('sent', []))
     errs, n = [], 0
-    for r in urgent:
-        res = send(st['chat_id'], f"[{r['kind'].strip() or '막힘'}] 연합 작전 중계\n" + fmt_row(r), st)
-        if res.get('ok'):
-            sent.add(r['key']); n += 1
+    if urgent:
+        err = tell(st, [row_item(r) for r in urgent], urgent=True)
+        if err:
+            errs.append(err)
         else:
-            errs.append(mask(res.get('description', '')))
-    wbatch = [clean(x) for x in wpend] if (wpend and (batch or batch_due(st))) else []   # 장부 묶음이 나가는 때면 작업실 묶음도 같이
+            sent |= {r['key'] for r in urgent}; n += len(urgent)
+    wbatch = wpend if (wpend and (batch or batch_due(st))) else []   # 장부 묶음이 나가는 때면 작업실 묶음도 같이
     if batch or wbatch:
-        parts = [fmt_row(r) for r in batch] + wbatch
-        ok = True
-        for msg in chunks(f'연합 작전 중계 · {now():%m/%d %H:%M} 묶음 {len(parts)}건', parts):
-            res = send(st['chat_id'], msg, st)
-            if not res.get('ok'):
-                ok = False
-                errs.append(mask(res.get('description', '')))
-                break
-        if ok:
+        err = tell(st, [row_item(r) for r in batch] + wbatch)
+        if err:
+            errs.append(err)
+        else:
             sent |= {r['key'] for r in batch}; n += len(batch)
             st['last_batch_at'] = status['at']
             if wbatch:
                 wsent += len(wbatch)
                 st['w']['pend'] = []
     st['sent'] = sorted(sent)[-5000:] if len(sent) > 5000 else sorted(sent)
+    status['say'] = st.get('say') or {}   # 풀어 쓴 수(gemini·틀)와 마지막으로 걸린 이유
     status['watch'] = {'sent': wsent, 'errs': werrs[:5], 'primed': (st.get('w') or {}).get('primed')}
     status.update({'read': how, 'rows': len(rows), 'sent_now': n, 'waiting_batch': waiting - (len(batch) if batch and not errs else 0),
                    'result': 'ok' if not errs else '보내기 실패: ' + ' | '.join(errs)[:300]})
