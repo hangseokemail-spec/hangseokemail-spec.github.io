@@ -70,7 +70,7 @@ function C(x,y,w,h,L,o={}){const dip=o.dip??h*.16,t=o.to,tw=o.tw||22,bx=o.bx??(t
  d+=`Q${N((X0+X1)/2)} ${N(y+h+dip)} ${X0} ${y+h-dip}Z`;const tip=t&&[bx+(t[0]-bx)*(o.frac??.6),by+(t[1]-by)*(o.frac??.6)];
  return `<path d="${d}" fill="#fff" stroke="${INK}" stroke-width="4"/>`+(t?`<path d="M${N(bx-tw/2)} ${N(by-6)}V${N(by)}L${N(tip[0])} ${N(tip[1])}L${N(bx+tw/2)} ${N(by)}V${N(by-6)}Z" fill="#fff"/><path d="M${N(bx-tw/2)} ${N(by-1)}L${N(tip[0])} ${N(tip[1])}L${N(bx+tw/2)} ${N(by-1)}" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`:'')+T(o.tx||(X0+X1)/2,y+(h-dip*.25)/2+(o.dy||0),L,{f,w:o.w||700,lh:1.28})}
 // 풍선 없는 곁말: 글 양옆에 말한 사람 쪽으로 모이는 두 줄
-function V(x,y,L,to,o={}){L=[].concat(L);const f=o.f||19,w=o.w||500,lh=f*1.3,W=Math.max(...L.map(s=>tw(s,f,w)))/2+f*.5,H=L.length*lh/2,q=o.q||.42;const y1=y+H*(to[1]>y?.35:-.35);
+function V(x,y,L,to,o={}){L=[].concat(L);const f=o.f||19,w=o.w||500,lh=f*1.3,W=Math.max(...L.map(s=>tw(s,f,w)))/2+f*.5,H=L.length*lh/2,q=o.q||.42;const y1=y+(H+3)*(to[1]>y?1:-1);
  const ln=s=>{const X=x+s*W,ex=X+(to[0]-X)*q,ey=y1+(to[1]-y1)*q;return `M${N(X)} ${N(y1)}L${N(ex)} ${N(ey)}`};
  return T(x,y,L,{f,w,c:o.c,out:o.out,ow:o.ow})+`<path d="${ln(-1)}${ln(1)}" stroke="${o.st||INK}" stroke-width="${o.sw||3}" stroke-linecap="round" fill="none"/>`}
 
