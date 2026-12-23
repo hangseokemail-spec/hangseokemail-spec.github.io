@@ -20,7 +20,7 @@
 - 색 한 벌이 특히 뛰어나면 `teams/W/colors/k-w-<이름>.json`에 README 3-4 꼴로 하나(자리마다 둘까지). `python3 tools/color.py check`는 `colors/`만 보니 꼴만 맞춘다.
 
 ## 도구
-`python3 teams/W/tools/get.py`(메트·클리블랜드·시카고·위키미디어 찾기와 받기), `python3 tools/color.py area 그림.jpg`(색 넓이), `python3 tools/color.py contrast A B`, `python3 tools/seen.py 말`(이미 본 것), `python3 teams/W/check_w.py w-<자리>`(거르기, 문제 0이어야 끝), WebSearch와 WebFetch. 먼저 `colors/`의 이름과 `says`를 훑어 이미 있는 색 답과 겹치지 않게 한다.
+`python3 teams/W/tools/get.py`(메트·클리블랜드·시카고·위키미디어 찾기와 받기), `python3 tools/color.py area 그림.jpg`(색 넓이), `python3 tools/color.py contrast A B`, `python3 tools/seen.py 말`(이미 본 것), `python3 tools/check_art.py w`(거르기, 문제 0이어야 끝), WebSearch와 WebFetch. 먼저 `colors/`의 이름과 `says`를 훑어 이미 있는 색 답과 겹치지 않게 한다.
 
 ## 지킬 것
 - 공개 저장소다. 석스님의 이름, 직업, 가족, 보유 종목은 쓰지 않는다. 글은 한국어로만, 번역 투 없이.
