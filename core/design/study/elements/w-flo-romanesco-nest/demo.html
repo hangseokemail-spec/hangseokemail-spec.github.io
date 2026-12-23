@@ -1,0 +1,45 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>같은 모양 세 번</title>
+<style>
+*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:linear-gradient(170deg,#4c5a5e,#6d7b80 52%,#aebbc1);color:#fff;font-family:Pretendard,system-ui,sans-serif;position:relative}
+canvas{position:absolute;left:0;top:0}svg{position:absolute;inset:0}
+h1{position:absolute;left:56px;top:52px;font-size:54px;line-height:1.16;letter-spacing:-1.8px;font-weight:800}
+.t{position:absolute;left:56px;font-size:19px;line-height:1.5;font-weight:500;width:250px}.t b{display:block;font-size:32px;font-weight:800;letter-spacing:-.8px;line-height:1.3}
+.n{position:absolute;left:56px;bottom:28px;font-size:15px;color:#13200a;font-weight:600}
+</style><canvas id="c" width="1366" height="1024"></canvas><svg width="1366" height="1024" id="s" fill="none" stroke="#fff" stroke-width="2"></svg>
+<h1>가게 하나의 모양이<br>온 회사의 모양</h1>
+<div class="t" style="top:318px"><b>본사</b>지역 34곳을 묶는다</div>
+<div class="t" style="top:498px"><b>지역</b>가게 34곳을 묶는다</div>
+<div class="t" style="top:678px"><b>가게 1,156곳</b>자리 34개를 묶는다</div>
+<div class="n">지어낸 회사</div>
+<script>
+const W=1366,H=1024,x=c.getContext('2d'),G=Math.PI*(3-Math.sqrt(5)),CX=850,CY=520,RR=505;
+// 아이 33개는 로그 나선(황금각)을 따라 안으로 갈수록 작아지고, 가운데 한 개가 끝눈이다 → 34
+const K=[],lq=.0585;for(let i=0;i<33;i++){const r=.80*Math.exp(-lq*i);K.push([r*Math.cos(i*G),r*Math.sin(i*G),r*.375,i*G])}K.push([0,0,.115,0]);
+function hgt(a,b,lv,o){ // 높이와 어느 아이인지
+ const rr=Math.hypot(a,b);let base=.95*(1-rr);if(lv==3)return Math.sqrt(Math.max(0,1-rr*rr))*.9;
+ let m=1e9,k=-1;for(let i=0;i<34;i++){const q=K[i],d=Math.hypot(a-q[0],b-q[1])/q[2];if(d<m){m=d;k=i}}const q=K[k];if(o){o.k=k;o.m=m}
+ const cb=.95*(1-Math.hypot(q[0],q[1])),dx=(a-q[0])/q[2],dy=(b-q[1])/q[2],co=Math.cos(q[3]),si=Math.sin(q[3]);
+ if(m>1.25)return cb-q[2]*.5;return cb+q[2]*hgt(dx*co+dy*si,-dx*si+dy*co,lv+1)*1.05}
+const Z=new Float32Array(W*H).fill(-9),ID=new Int16Array(W*H).fill(-1);
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=(i-CX)/RR,b=(j-CY)/RR;if(a*a+b*b>1.35)continue;const o={};const z=hgt(a,b,1,o);if(o.m<1.02){Z[j*W+i]=z*RR;ID[j*W+i]=o.k}}
+// 멀리 있는 낮은 자리 어둡게: 둘레 평균 높이와의 차
+const S=(r)=>{const t=new Float32Array(W*H),n=new Float32Array(W*H),A=new Float32Array((W+1)*(H+1)),B=new Float32Array((W+1)*(H+1));const AA=new Float64Array((W+1)*(H+1)),BB=new Float64Array((W+1)*(H+1));
+ for(let j=0;j<H;j++){let p=0,q=0;for(let i=0;i<W;i++){const v=Z[j*W+i];if(v>-9){p+=v;q++}AA[(j+1)*(W+1)+i+1]=AA[j*(W+1)+i+1]+p;BB[(j+1)*(W+1)+i+1]=BB[j*(W+1)+i+1]+q}}
+ return(i,j)=>{const a=Math.max(0,i-r),b=Math.min(W,i+r+1),c=Math.max(0,j-r),d=Math.min(H,j+r+1),f=(M)=>M[d*(W+1)+b]-M[c*(W+1)+b]-M[d*(W+1)+a]+M[c*(W+1)+a];return f(AA)/Math.max(1,f(BB))}};
+const s1=S(5),s2=S(16),s3=S(48);const im=x.createImageData(W,H);
+const ST=[[0,[22,38,4]],[.24,[84,108,12]],[.5,[140,164,30]],[.72,[180,200,62]],[.9,[214,230,104]],[1.15,[246,252,186]]];
+const mix=v=>{v=Math.max(0,Math.min(1.14,v));for(let i=1;i<ST.length;i++)if(v<=ST[i][0]){const a=ST[i-1],b=ST[i],t=(v-a[0])/(b[0]-a[0]);return a[1].map((q,k)=>q+(b[1][k]-q)*t)}};
+const Lx=-.52,Ly=-.58,Lz=.63;
+for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const n=j*W+i,z=Z[n];if(z<=-9)continue;const g=q=>Z[q]>-9?Z[q]:z-2;let nx=(g(n-1)-g(n+1))*.5,ny=(g(n-W)-g(n+W))*.5;const l=Math.hypot(nx,ny,1.25);const d=Math.max(0,(nx*Lx+ny*Ly+1.25*Lz)/l);
+ const ao=(z-s1(i,j))*.030+(z-s2(i,j))*.016+(z-s3(i,j))*.0052;let v=.20+.60*d+Math.max(-.34,Math.min(.34,ao));const rr=Math.hypot(i-CX,j-CY)/RR;v+=.10*(1-rr)-.02;
+ const q=mix(v);const k=n*4;im.data[k]=q[0];im.data[k+1]=q[1];im.data[k+2]=q[2];im.data[k+3]=255}
+const o=document.createElement('canvas');o.width=W;o.height=H;o.getContext('2d').putImageData(im,0,0);
+x.save();x.filter='blur(26px)';x.globalAlpha=.55;x.fillStyle='#141c1e';x.beginPath();x.ellipse(CX+26,CY+34,RR*.97,RR*.95,0,0,7);x.fill();x.restore();x.imageSmoothingQuality='high';x.drawImage(o,0,0);
+// 세 겹을 짚는 고리: 전체, 지역 하나, 그 안의 가게 하나
+let b=0,bd=9;K.forEach((q,i)=>{const d=Math.hypot(q[0]+.62,q[1]-.10);if(d<bd){bd=d;b=i}});const q=K[b],ax=CX+q[0]*RR,ay=CY+q[1]*RR,ar=q[2]*RR;
+let k2=K.map((w,i)=>{const co=Math.cos(q[3]),si=Math.sin(q[3]);return[ax+(w[0]*co-w[1]*si)*ar,ay+(w[0]*si+w[1]*co)*ar,w[2]*ar]}).slice(0,12).sort((a,b)=>(b[1]-b[0]*.6)-(a[1]-a[0]*.6))[0];
+const arc=(a0,a1)=>{const p=a=>[CX+Math.cos(a)*(RR+12),CY+Math.sin(a)*(RR+12)];return`M${p(a0)}A${RR+12} ${RR+12} 0 0 1 ${p(a1)}`};
+s.innerHTML=`<path d="${arc(Math.PI*1.03,Math.PI*1.22)}" stroke-width="3"/><path d="M200 340H${CX+Math.cos(Math.PI*1.112)*(RR+12)}"/>
+<circle cx="${ax}" cy="${ay}" r="${ar+3}" stroke-width="3"/><path d="M200 520H${ax-Math.sqrt((ar+3)**2-(520-ay)**2)}"/>
+<circle cx="${k2[0]}" cy="${k2[1]}" r="${k2[2]+3}" stroke-width="3"/><path d="M268 700H${k2[0]-60}L${k2[0]-(k2[2]+3)*.8} ${k2[1]+(k2[2]+3)*.6}"/>`;
+</script></html>
