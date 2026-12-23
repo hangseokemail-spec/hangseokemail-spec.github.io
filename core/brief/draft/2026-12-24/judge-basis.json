@@ -1,6 +1,6 @@
 {
  "how": "meaning.basis",
- "why_hash": "9bb47adba23f",
+ "why_hash": "b3e06b1bc0da",
  "basis": {
   "cl:2026-12-24:us-intraday-1223-calm": {
    "rank": 7,
@@ -32,7 +32,7 @@
     "⟦wti|d1|pct1⟧"
    ],
    "concl": {
-    "last": "2a9c2a7a6a21",
+    "last": "b89cc5218e3b",
     "one": "5b2143616b53",
     "dir": "up",
     "stance": null
