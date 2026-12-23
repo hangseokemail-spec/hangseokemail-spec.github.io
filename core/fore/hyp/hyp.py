@@ -1,6 +1,7 @@
 """큰 변화의 가설을 날짜와 확률로 잠그고, 증거가 나올 때마다 확률을 고치고, 채점한다. 쓰는 법은 README.md.
 
   python3 core/fore/hyp/hyp.py add 카드.json      가설 카드나 확인할 일을 잠근다(한 번 적은 줄은 고치지 않는다)
+                                                  {"hyp": "가설 id", "traces": [...]}만 넣으면 나중에 찾은 흔적을 더한다
   python3 core/fore/hyp/hyp.py settle [손.json]   기한이 된 것을 가른다. 주가는 저절로, 나머지는 손.json {"id": {"hit":0/1,"at":"날짜","value":..,"src":"주소"}}
   python3 core/fore/hyp/hyp.py show               가설마다 처음 확률, 지금 확률, 남은 확인 날짜와 성적
 """
@@ -15,7 +16,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.environ.get('HYP_LOG') or os.path.join(HERE, 'log.jsonl')
 PX = os.environ.get('HYP_PX') or os.path.join(HERE, '..', '..', '..', 'stock', 'data', 'px')
-CARD = ('id', 'by', 'claim', 'until', 'true_if', 'p', 'past', 'habit', 'sources', 'money', 'moat', 'first', 'losers', 'unseen', 'counter', 'wrong_if')
+CARD = ('id', 'by', 'claim', 'until', 'true_if', 'p', 'past', 'traces', 'habit', 'ai_shift', 'money', 'moat', 'first', 'fund', 'losers', 'unseen', 'counter', 'wrong_if', 'sources')
+TRACE = ('when', 'where', 'what', 'url', 'other')
 CHECK = ('id', 'hyp', 'q', 'due', 'src', 'resolve', 'if_true', 'if_false', 'base', 'group', 'by')
 KINDS = ('beat', 'end_up', 'touch_up', 'touch_dn')
 
@@ -43,13 +45,23 @@ def need(x, keys):
         raise SystemExit(f'{x.get("id")}: 빈칸 {", ".join(miss)}')
 
 
+def traces(x, now):
+    for t in x:
+        need({'id': t.get('what'), **t}, TRACE)
+        assert re.fullmatch(r'\d{4}-\d\d-\d\d', t['when']) and t['when'] <= now[:10] and t['url'].startswith('http'), '흔적은 이미 나온 것만. 날짜와 원문 주소가 있어야 한다'
+
+
 def add(x, now=None):
     now = now or dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     L, _ = lines(); ids = {r['id'] for r in L if r['t'] in ('card', 'check')}
+    if 'traces' in x and 'claim' not in x:
+        assert x['hyp'] in {r['id'] for r in L if r['t'] == 'card'} and x['traces'], '없는 가설이거나 흔적이 없다'
+        traces(x['traces'], now); write({'t': 'trace', 'at': now, 'hyp': x['hyp'], 'traces': x['traces']}); return
     if x.get('id') in ids:
         raise SystemExit(f'{x["id"]}: 이미 있다. 생각이 바뀌면 새 이름으로 적는다')
     if 'claim' in x:
         need(x, CARD); assert .02 <= x['p'] <= .98, '확률은 0.02에서 0.98'
+        traces(x['traces'], now); assert len({t['where'] for t in x['traces']}) >= 2, '흔적은 서로 다른 두 곳 이상에서'
         assert dt.date.fromisoformat(x['until']).isoformat() > now[:10], '기한이 지났다'
         write({'t': 'card', 'at': now, **x}); return
     need(x, CHECK); P = state(L)
@@ -139,6 +151,8 @@ def show(today):
     L, _ = lines(); H = state(L); done = {r['id'] for r in L if r['t'] == 'out'}
     for i, h in sorted(H.items(), key=lambda v: -v[1]['p']):
         print(f'{h["p"]:.0%} (처음 {h["card"]["p"]:.0%})  {h["card"]["claim"]}  ~{h["card"]["until"]}' + (f'  끝남: {"맞음" if h["done"]["hit"] else "틀림"}' if h['done'] else ''))
+        T = [t for r in L if r['t'] == 'trace' and r['hyp'] == i for t in r['traces']] + h['card']['traces']
+        print(f'    흔적 {len(T)}개({len({t["where"] for t in T})}곳), 가장 최근 {max(t["when"] for t in T)}')
         for c in sorted((r for r in L if r['t'] == 'check' and r['hyp'] == i and r['id'] not in done), key=lambda r: r['due']):
             print(f'    {c["due"]}  {c["p"]:.0%}  {c["q"]}' + ('  ← 기한 지남, 갈라야 함' if c['due'] < today else ''))
     print('성적', score(L, today))
