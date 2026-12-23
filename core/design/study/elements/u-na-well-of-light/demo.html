@@ -1,35 +1,42 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><title>민물은 2.5%</title>
-<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#04141d;font-family:Pretendard,sans-serif;position:relative}
-canvas{position:absolute;left:0;top:0;width:1366px;height:1024px}p{position:absolute;white-space:nowrap;letter-spacing:-.02em}
-#t{left:56px;top:44px;font-size:54px;font-weight:800;line-height:1.16;color:#fff;letter-spacing:-.04em;text-shadow:0 0 26px #04141d,0 0 12px #04141d}
-#n{left:683px;top:512px;transform:translate(-50%,-50%);font-size:66px;font-weight:800;color:#07303f;letter-spacing:-.05em}
-.l{font-size:21px;font-weight:600;color:#fff;line-height:1.42;text-shadow:0 0 14px #04141d,0 0 6px #04141d}#s{left:56px;top:968px;font-size:15px;color:#b9d3da;text-shadow:0 0 8px #04141d,0 0 4px #04141d}</style>
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>땅속 45억 년</title>
+<style>*{margin:0}body{width:1366px;height:1024px;overflow:hidden;background:#140b14;font-family:Pretendard,sans-serif;position:relative}
+canvas{position:absolute;left:0;top:0;width:1366px;height:1024px}p{position:absolute;white-space:nowrap;letter-spacing:-.03em;color:#fff}
+#t{left:56px;top:36px;font-size:52px;font-weight:800;line-height:1.16;letter-spacing:-.045em}
+#n{left:683px;top:512px;transform:translate(-50%,-50%);text-align:center;font-size:58px;font-weight:800;color:#3a1410;letter-spacing:-.05em;line-height:1.1}#n span{display:block;font-size:21px;font-weight:600;letter-spacing:-.03em;margin-top:8px}
+.l{font-size:21px;font-weight:700;line-height:1.36}.l b{display:block;font-size:30px;font-weight:800}</style>
 <canvas id="c" width="2732" height="2048"></canvas>
-<p id="t">지구의 물에서<br>민물은 이만큼이다</p><p id="n">2.5%</p>
-<p class="l" style="left:606px;top:676px;background:#04141d;padding:9px 14px 10px">호수와 강은 그 안의 점 하나</p>
-<p id="s">화면 전체가 지구의 물 100%. 네모는 넓이로 맞췄다. 자료 미국지질조사국</p>
+<p id="t">지구가 태어난 날에서 오늘을 올려다본다</p>
+<p id="n">오늘<span>사람이 산 건<br>끝 칸의 300분의 1</span></p>
+<p class="l" style="left:1106px;top:466px">미생물의 화석<b>35억 년 전</b></p>
+<p class="l" style="left:56px;top:792px;color:#ffc44d">노란 테 하나가<br>공룡이 산 때다</p>
+<p style="left:56px;top:926px;font-size:18px;font-weight:500">살 하나가 1억 년, 바닥까지 45억 4천만 년</p>
+<p style="left:56px;top:968px;font-size:15px">자료 미국지질조사국, 스미스소니언 자연사박물관</p>
 <script>
-const x=document.getElementById('c').getContext('2d');x.scale(2,2);const W=1366,H=1024,CX=683,CY=512,S=Math.sqrt(W*H*.025)/2; // 빛 네모의 반 변 93.5
-const Z=790/S; // 바깥 반 변 790에서 안쪽 93.5까지
-const N=58,R=9;const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));const rgb=(c,a=1)=>`rgba(${c},${a})`;
-const D=[6,32,45],M=[22,98,119],L=[214,243,240];const hue=v=>{const t=Math.pow(Math.max(0,v),.62);return t<.55?mix(D,M,t/.55):mix(M,L,Math.pow((t-.55)/.45,1.5))};
-const half=t=>790/(1+t*(Z-1));
-function quad(f,a,b,inset=0){ // f 0위 1오른 2아래 3왼
- const P=[[-1,-1],[1,-1],[1,1],[-1,1]],p=P[f],q=P[(f+1)%4];return[[CX+p[0]*a,CY+p[1]*a],[CX+q[0]*a,CY+q[1]*a],[CX+q[0]*b,CY+q[1]*b],[CX+p[0]*b,CY+p[1]*b]]}
+// 우물: 깊이가 고른 살을 바닥에서 올려다본다. 화면에서의 반 변 = 790/(1+깊이*(Z-1))
+const x=document.getElementById('c').getContext('2d');x.scale(2,2);const W=1366,H=1024,CX=683,CY=512,S=138,Z=790/S,AGE=45.4,R=9;
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),rgb=c=>`rgb(${c})`;
+const K=[[38,16,30],[92,32,38],[176,66,34],[255,214,150]];const hue=t=>{t=Math.min(1,Math.max(0,t));const u=Math.pow(t,1.5)*3,i=Math.min(2,u|0);return mix(K[i],K[i+1],u-i)};
+const at=age=>790/(1+(1-age/AGE)*(Z-1)); // 몇 억 년 전이 화면 어디인가
+const F=[.7,.92,1.14,.82];
+function quad(f,a,b){const P=[[-1,-1],[1,-1],[1,1],[-1,1]],p=P[f],q=P[(f+1)%4];return[[CX+p[0]*a,CY+p[1]*a],[CX+q[0]*a,CY+q[1]*a],[CX+q[0]*b,CY+q[1]*b],[CX+p[0]*b,CY+p[1]*b]]}
 function poly(p,c){x.fillStyle=c;x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.fill()}
-const F=[.62,.86,1.12,.78];
-function draw(k=1){x.fillStyle='#04141d';x.fillRect(0,0,W,H);
- for(let f=0;f<4;f++){for(let i=0;i<N;i++){const a=half(i/N),b=half((i+.56)/N),c=half((i+1)/N),t=i/N*k,g=hue(Math.min(1,t)).map(v=>Math.min(255,v*F[f]));
-   poly(quad(f,a,c),rgb(g.map(v=>v*.34)));poly(quad(f,a,b),rgb(g));}
-  for(let r=0;r<=R;r++){const u=r/R*2-1,w=.012;const e=(h,d)=>{const v=(u+d)*h;return f==0?[CX+v,CY-h]:f==1?[CX+h,CY+v]:f==2?[CX+v,CY+h]:[CX-h,CY+v]};
-   const G=f%2?x.createLinearGradient(CX+(f==1?790:-790),0,CX+(f==1?S:-S),0):x.createLinearGradient(0,CY+(f==2?790:-790),0,CY+(f==2?S:-S));
-   for(let s=0;s<=10;s++){const h=790+(S-790)*s/10,t=(790/h-1)/(Z-1);G.addColorStop(s/10,rgb(mix(hue(Math.min(1,t*k+.16)),L,.12).map(v=>Math.min(255,v*F[f]))))}
+function ring(a,b,c){for(let f=0;f<4;f++)poly(quad(f,at(a),at(b)),rgb(c.map(v=>Math.min(255,v*(.86+F[f]*.14)))))}
+function draw(k=1){x.fillStyle='#140b14';x.fillRect(0,0,W,H);
+ for(let f=0;f<4;f++){for(let n=46;n>0;n--){const t=(1-n/AGE)*k,g=hue(t+.02).map(v=>Math.min(255,v*F[f]));poly(quad(f,at(n),at(n-1)),rgb(g.map(v=>v*.36)));poly(quad(f,at(n-.0),at(n-.56)),rgb(g))}
+  for(let r=0;r<=R;r++){const u=r/R*2-1,w=.011,e=(h,d)=>{const v=(u+d)*h;return f==0?[CX+v,CY-h]:f==1?[CX+h,CY+v]:f==2?[CX+v,CY+h]:[CX-h,CY+v]};
+   const s0=f==1||f==2?1:-1,G=f%2?x.createLinearGradient(CX+s0*790,0,CX+s0*S,0):x.createLinearGradient(0,CY+s0*790,0,CY+s0*S);
+   for(let s=0;s<=10;s++){const h=790+(S-790)*s/10,t=(790/h-1)/(Z-1);G.addColorStop(s/10,rgb(mix(hue(t*k+.12),K[3],.1).map(v=>Math.min(255,v*F[f]))))}
    poly([e(790,-w),e(790,w),e(S,w),e(S,-w)],G)}}
- const g=x.createRadialGradient(CX,CY,S*.9,CX,CY,S*3.3);g.addColorStop(0,'rgba(226,250,246,.5)');g.addColorStop(1,'rgba(226,250,246,0)');x.globalCompositeOperation='screen';x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';
- x.fillStyle='#effcf8';x.fillRect(CX-S,CY-S,2*S,2*S);
- const m=2*S*Math.sqrt(.00266);x.fillStyle='#e2521b';x.fillRect(CX-S+12,CY+S-12-m,m,m);
- x.fillStyle='#fff';x.fillRect(CX-S+12+m/2-1,CY+S,2,76);x.fillStyle='#e2521b';x.fillRect(CX-S+12+m/2-1,CY+S-12,2,12);
- for(const[a,b,r,q]of[[230,96,430,190],[260,985,430,90]]){x.save();x.translate(a,b);x.scale(1,q/r);const d=x.createRadialGradient(0,0,0,0,0,r);d.addColorStop(0,'rgba(4,20,29,.93)');d.addColorStop(.6,'rgba(4,20,29,.82)');d.addColorStop(1,'rgba(4,20,29,0)');x.fillStyle=d;x.fillRect(-r,-r,2*r,2*r);x.restore()}}
-draw(1);
-let q=0;addEventListener('pointerdown',()=>{cancelAnimationFrame(q);const t0=performance.now();(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/1400)),e=1-Math.pow(1-p,3);draw(.15+.85*e);if(p<1)q=requestAnimationFrame(f)})(t0)});
+ // 글 자리는 벽을 가라앉힌다
+ for(const[a,b,r,q]of[[110,826,190,96],[190,950,330,74],[1190,502,190,120]]){x.save();x.translate(a,b);x.scale(1,q/r);const d=x.createRadialGradient(0,0,0,0,0,r);d.addColorStop(0,'rgba(20,11,20,.92)');d.addColorStop(.62,'rgba(20,11,20,.84)');d.addColorStop(1,'rgba(20,11,20,0)');x.fillStyle=d;x.fillRect(-r,-r,2*r,2*r);x.restore()}
+ {const d=x.createLinearGradient(0,0,0,150);d.addColorStop(0,'rgba(20,11,20,.94)');d.addColorStop(.62,'rgba(20,11,20,.86)');d.addColorStop(.84,'rgba(20,11,20,0)');x.fillStyle=d;x.fillRect(0,0,W,150)}
+ // 표시한 때 둘
+ ring(35.25,34.75,[255,255,255]);
+ x.fillStyle='#fff4dc';x.fillRect(CX-S,CY-S,2*S,2*S);
+ x.save();x.shadowColor='rgba(255,226,170,.8)';x.shadowBlur=60;x.fillRect(CX-S,CY-S,2*S,2*S);x.restore();
+ ring(4,2.3,[60,20,16]);ring(2.3,.65,[255,196,77]);ring(.65,0,[60,20,16]);
+ // 이음줄: 흰 테에서 글로
+ x.fillStyle='#fff';x.fillRect(CX+at(35),501,1098-CX-at(35),2.5);x.fillStyle='#ffc44d';x.beginPath();x.moveTo(232,824);x.lineTo(CX-at(1.5),CY+at(1.5));x.lineWidth=2.5;x.strokeStyle='#ffc44d';x.stroke()}
+draw();
+let q=0;addEventListener('pointerdown',()=>{cancelAnimationFrame(q);const t0=performance.now();(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/1400));draw(.15+.85*(1-Math.pow(1-p,3)));if(p<1)q=requestAnimationFrame(f)})(t0)});
 </script></html>
