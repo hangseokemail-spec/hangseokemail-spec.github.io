@@ -10,3 +10,4 @@
 {"day": "2026-12-17", "target": "px:SPY", "dir": "+", "covered_lines": true, "covered": true, "leaders": [], "wrong_forget": false}
 {"day": "2026-12-17", "target": "px:QQQ", "dir": "+", "covered_lines": false, "covered": true, "leaders": [], "wrong_forget": false}
 {"day": "2026-12-17", "target": "px:SMH", "dir": "+", "covered_lines": true, "covered": true, "leaders": [], "wrong_forget": false}
+{"day": "2026-12-22", "target": "px:QQQ", "dir": "-", "covered_lines": false, "covered": true, "leaders": [], "wrong_forget": false, "kind": "slow60"}

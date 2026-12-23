@@ -71,6 +71,7 @@ def build(t100, chains, prev, asof, closed, force=False):
     where, nnames, private = places(chains)
     peer_of = {t: p['id'] for p in chains.get('peers') or [] for t in p.get('tickers', [])}
     ko = chains.get('names') or {}
+    scouts = chains.get('scouts') or {}
     rows = t100.get('rows') or []
     rank = {alias.get(r['t'], r['t']): r['rank'] for r in rows}
     en = {alias.get(r['t'], r['t']): r.get('n') for r in rows}
@@ -138,6 +139,8 @@ def build(t100, chains, prev, asof, closed, force=False):
             e['peer'] = peer_of.get(t)
         if t in private:
             e['private'] = True
+        if t in scouts:   # 변화 관찰 기업 — 어닝콜은 받되 상한 셈·온도·개수에서는 뺀다(12/23)
+            e['scout'] = scouts[t].get('why') or True
         if out_m.get(t):
             e['out_months'] = out_m[t]
         if r is None and group in ('top100', 'outside'):
@@ -157,11 +160,11 @@ def build(t100, chains, prev, asof, closed, force=False):
         if t in seen:
             continue
         hn = home.get(t) if t in home else where[t][0]
-        why = '비상장 — 이름만, 온도 계산에서 뺌' if t in private else f'{nnames.get(hn, hn)} 마디 — 100위 밖 실 회사'
+        why = '비상장 — 이름만, 온도 계산에서 뺌' if t in private else f"변화 관찰 — {scouts[t].get('why')}" if t in scouts else f'{nnames.get(hn, hn)} 마디 — 100위 밖 실 회사'
         ent(t, 'core', why)
 
     # 2) 실 핵심 상한 셈(정하지 않고 적기만)
-    core = [e for e in entries if e['group'] == 'core' and not e.get('private')]
+    core = [e for e in entries if e['group'] == 'core' and not e.get('private') and not e.get('scout')]
     per = {}
     for e in core:
         per.setdefault(e['home'], []).append(e['ticker'])
@@ -177,7 +180,7 @@ def build(t100, chains, prev, asof, closed, force=False):
            'applied_month': month if rule_day else (prev or {}).get('applied_month'),
            'next_rule_day': first_trading_day(y + (m == 12), m % 12 + 1, closed).isoformat(),
            'counts': {'top100': sum(1 for e in entries if e['group'] == 'top100'), 'outside': len(outside),
-                      'core': len(core), 'core_private': sum(1 for e in entries if e['group'] == 'core' and e.get('private'))},
+                      'core': len(core), 'scout': sum(1 for e in entries if e.get('scout')), 'core_private': sum(1 for e in entries if e['group'] == 'core' and e.get('private'))},
            'outside': outside, 'cap': cap, 'log': log, 'entries': entries}
     return out
 

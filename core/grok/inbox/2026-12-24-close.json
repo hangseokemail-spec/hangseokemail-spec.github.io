@@ -1,0 +1,166 @@
+{
+  "edition": "close",
+  "trigger": [
+    "다"
+  ],
+  "run": "2026-12-24 06:12 KST",
+  "orders_seen": "2026-12-24 04:40",
+  "note": "(가) 못 미침: S&P 500 종가 7,378.44(+0.82%), 마감 전 1시간(ET 15:00 7,361.94→16:00 7,378.44) +0.22%(변동폭 0.23%). 나스닥100 종가 27,865.04(+1.22%), 마감 전 1시간(ET 15:00 27,784.25→16:00 27,865.04) +0.29%(변동폭 0.30%). 둘 다 1.5% 기준 미달. | (나) 못 미침: 12/23 장 마감 후 실적 발표 예정 기업 0곳(Earnings Whispers 기준; 장전 소형주 MFCO 1곳만). 시총 상위 100 기업 실적 발표 및 시간외 ±7% 초과 변동 없음. | (다) 맞음: 마감 10분 전(UTC 20:50 / KST 05:50) 스콧 베선트 미 재무장관과 제이미슨 그리어 USTR 대표가 공동 성명을 내어 미·중 부산 합의(무역 휴전)를 2027년 7월 10일까지 6개월 연장하기로 합의했다고 발표(미국 관세 인하 및 중국의 고강도 희토류 수출 통제 유예 유지). | (라) 못 미침: 엔비디아·마이크로소프트·구글·아마존·메타·애플·브로드컴·TSMC 경영진의 본판(03:53 KST) 이후 시장을 흔들 만한 신규 공식 발언 없음(오픈AI 샘 올트먼이 마감 무렵 연방 AI 규제기구 신설을 제안했으나 8대 상장 빅테크 경영진 범주 밖).",
+  "selfcheck": {
+    "posts": 7,
+    "view2_ratio": 0.14,
+    "view3": 0,
+    "lowreach": 0,
+    "ko": 0
+  },
+  "items": [
+    {
+      "lane": 3,
+      "url": "https://x.com/SecScottBessent/status/2135840599979045340",
+      "author": "@SecScottBessent",
+      "posted": "2026-12-23T20:50:55.000Z",
+      "lang": "en",
+      "text": "Joint statement with @USTradeRep Greer:\n\nThanks to the leadership of @POTUS, including his four historic meetings with President Xi, the US-China relationship is the strongest it has ever been. President Trump and President Xi have navigated a dynamic environment through mutual",
+      "cut": true,
+      "ko": "스콧 베선트 미 재무장관과 제이미슨 그리어 USTR 대표가 공동 성명을 내고, 미국과 중국이 부산 합의(무역 휴전)를 2027년 7월 10일까지 6개월 연장하기로 합의했다고 공식 발표했다. 경제 충격을 피하면서 핵심 산업 복원과 공급망 회복력을 추진한다는 입장이다.",
+      "tickers": [
+        "FXI",
+        "KWEB",
+        "NVDA",
+        "SMH"
+      ],
+      "likes": 592,
+      "reposts": 127,
+      "views": 27921,
+      "view": 1,
+      "rumor": false,
+      "dup": 0,
+      "watch": false
+    },
+    {
+      "lane": 4,
+      "url": "https://x.com/StockSavvyShay/status/2135843618187551232",
+      "author": "@StockSavvyShay",
+      "posted": "2026-12-23T21:02:55.000Z",
+      "lang": "en",
+      "text": "The U.S.and China just extended their trade truce by another 6 months keeping tariffs lower and China’s toughest rare earth restrictions on hold.\n\nNow imagine what happens to semis if Trump also pushes back on the AI chip export bill Congress just unanimously passed.",
+      "ko": "미·중 무역 휴전 6개월 연장으로 낮은 관세와 중국의 고강도 희토류 규제 유예가 이어지게 된 가운데, 트럼프 대통령이 의회를 만장일치로 통과한 대중 AI 칩 수출통제 법안에까지 제동을 걸 경우 반도체주에 강한 호재가 될 수 있다는 해석이다.",
+      "tickers": [
+        "SMH",
+        "NVDA",
+        "AVGO",
+        "AMD"
+      ],
+      "likes": 51,
+      "reposts": 5,
+      "views": 7602,
+      "view": 2,
+      "rumor": false,
+      "dup": 0,
+      "watch": false
+    },
+    {
+      "lane": 3,
+      "url": "https://x.com/wallstengine/status/2135841347328451045",
+      "author": "@wallstengine",
+      "posted": "2026-12-23T20:53:53.000Z",
+      "lang": "en",
+      "text": "THE US 🇺🇸 & CHINA 🇨🇳 AGREED TO EXTEND THEIR TRADE TRUCE BY SIX MONTHS, TO JULY 10, 2027.\n\nUNDER THE TRUCE, THE US CUT TARIFFS & CHINA PAUSED ITS TOUGHEST RARE EARTH LIMITS",
+      "ko": "미국과 중국이 무역 휴전을 2027년 7월 10일까지 6개월 연장하기로 합의했으며, 이에 따라 미국 관세 인하와 중국의 고강도 희토류 수출 제한 유예가 유지된다는 속보다.",
+      "tickers": [
+        "MP",
+        "SMH",
+        "FXI"
+      ],
+      "likes": 174,
+      "reposts": 30,
+      "views": 19381,
+      "view": 0,
+      "rumor": false,
+      "dup": 6,
+      "watch": false
+    },
+    {
+      "lane": 3,
+      "url": "https://x.com/business/status/2135844409816097249",
+      "author": "@business",
+      "posted": "2026-12-23T21:06:04.000Z",
+      "lang": "en",
+      "text": "The US and China will extend a trade truce that had been set to expire in January by six months, Treasury Secretary Scott Bessent said.",
+      "ko": "블룸버그 보도: 스콧 베선트 미 재무장관은 내년 1월 만료 예정이던 미·중 무역 휴전을 6개월 연장하기로 했다고 밝혔다.",
+      "tickers": [
+        "SPY",
+        "FXI"
+      ],
+      "likes": 5,
+      "reposts": 3,
+      "views": 7616,
+      "view": 0,
+      "rumor": false,
+      "dup": 0,
+      "watch": false
+    },
+    {
+      "lane": 2,
+      "url": "https://x.com/KobeissiLetter/status/2135844027501056008",
+      "author": "@KobeissiLetter",
+      "posted": "2026-12-23T21:04:32.000Z",
+      "lang": "en",
+      "text": "BREAKING: The Nasdaq 100 rises +1.1% and the S&P 500 posts its highest close since December 3rd as AI stocks rally.\n\nUS stocks added +$700 billion worth of market cap today.",
+      "ko": "[기준 (가) 참고] AI주 반등에 힘입어 나스닥100이 1% 넘게 오르고(실제 종가 +1.22%), S&P 500이 12월 3일 이후 최고 종가(7,378.44, +0.82%)를 기록하며 하루 만에 미 증시 시가총액이 7,000억 달러 늘었다.",
+      "tickers": [
+        "SPY",
+        "QQQ",
+        "NVDA"
+      ],
+      "likes": 191,
+      "reposts": 23,
+      "views": 27622,
+      "view": 1,
+      "rumor": false,
+      "dup": 0,
+      "watch": false
+    },
+    {
+      "lane": 2,
+      "url": "https://x.com/financialjuice/status/2135840456173105306",
+      "author": "@financialjuice",
+      "posted": "2026-12-23T20:50:21.000Z",
+      "lang": "en",
+      "text": "MOC Imbalance\n\nS&P 500: +153 mln\nNasdaq 100: -38 mln\nDow 30: +178 mln\nMag 7: +262 mln",
+      "ko": "[기준 (가) 참고] 장 마감 10분 전 기준 마감 동시호가(MOC) 불균형은 S&P 500 +1.53억 달러, 다우 +1.78억 달러, 매그니피센트7 +2.62억 달러로 매수 우위였고 나스닥100은 -3,800만 달러로 소폭 매도 우위였다.",
+      "tickers": [
+        "SPY",
+        "QQQ",
+        "MAGS"
+      ],
+      "likes": 23,
+      "reposts": 3,
+      "views": 19159,
+      "view": 1,
+      "rumor": false,
+      "dup": 0,
+      "watch": false
+    },
+    {
+      "lane": 4,
+      "url": "https://x.com/wallstengine/status/2135842755725406583",
+      "author": "@wallstengine",
+      "posted": "2026-12-23T20:59:29.000Z",
+      "lang": "en",
+      "text": "Sam Altman wants a new U.S. agency that could limit how smart AI is allowed to get so people “stay in control of the future.”\n\nHe says AI is already smarter than people “in some important ways.”\n\nOpenAI says it has “substantially slowed” its own progress to focus on safety.",
+      "ko": "[기준 (라) 참고] 8대 빅테크 경영진의 신규 발언은 없었으나, 오픈AI 샘 올트먼 CEO가 마감 무렵 AI 역량 상한을 설정할 신규 연방 AI 규제기구 신설을 제안하며 안전 집중을 위해 자체 진전을 상당히 늦췄다고 밝혔다.",
+      "tickers": [
+        "MSFT",
+        "NVDA"
+      ],
+      "likes": 15,
+      "reposts": 2,
+      "views": 6499,
+      "view": 1,
+      "rumor": false,
+      "dup": 0,
+      "watch": false
+    }
+  ]
+}

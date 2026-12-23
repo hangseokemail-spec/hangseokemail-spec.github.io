@@ -237,7 +237,7 @@ def cmd_run(a):
             rel = private_letter(a, o, lead_name, [x for _, x in priv])
             log.append(f'일감 통로 몫 {len(priv)}건 → 비공개 지시서 {rel}')
         if tg_lines and not a.dry:
-            ok = tg(a, f"[작업실 배정] {o.get('project') or '새 일'} · 대장 {lead_name}\n" + '\n'.join(tg_lines))
+            ok = tg(a, f"AI들이 하는 일 · 나눠 맡기기\n{lead_name}가 석스님이 시키신 「{o.get('project') or '새 일'}」을 이렇게 나눠 맡겼어요.\n" + '\n'.join(tg_lines))
             log.append(f"텔레그램 배정 {len(tg_lines)}줄 {'보냄' if ok else '못 보냄'}")
         read.add(src)
     st['read'] = sorted(read)[-2000:]
