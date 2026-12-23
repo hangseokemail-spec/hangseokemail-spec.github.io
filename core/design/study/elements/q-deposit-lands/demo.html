@@ -91,20 +91,21 @@ function layers(h){let s=new Float32Array(N),hard=SM.plain;const K=5;
   if(!first&&!hard)for(let i=0;i<N;i++){y[i]+=v[i]*h;if(y[i]<s[i]-2){y[i]=s[i]-2;if(v[i]<0)v[i]=0}}
   const o=s.slice();for(let i=0;i<N;i++){const e=rnd(l,(i-1)*C,T);if(e>=0)o[i]=y[i]+T-e}s=o}
  return s}
-function step(h){for(const l of L){if(drag&&drag.l===l&&drag.mv){const nx=l.x;l.x=Math.max(0,drag.x);l.v=(l.x-nx)/h;continue}
-  if(SM.plain){const s=(l.to-l.x),d=3400*h;l.x+=Math.abs(s)<d?s:Math.sign(s)*d;l.v=0;continue}
+function step(h){for(const l of L){if(drag&&drag.l===l&&!SM.plain){const nx=l.x;l.x=Math.max(0,drag.x);l.v=(l.x-nx)/h;continue}
+  if(SM.plain){const s=(l.to-l.x),d=(off()/.3)*h;l.x+=Math.abs(s)<d?s:Math.sign(s)*d;l.v=0;continue}
   const k=l.to===0?210:150,c=2*Math.sqrt(k)*(l.to===0?.95:.78);l.v+=(k*(l.to-l.x)-c*l.v)*h;l.x+=l.v*h}
  const o=S;S=layers(h);
  digs.forEach((d,i)=>{const a=at(S,d.x+d.w*.22),b=at(S,d.x+d.w*.78),y=Math.max((a+b)/2,Math.max(a,b)-F*.05),sl=Math.atan2(a-b,d.w*.56);
   d.x+=(d.tx-d.x)*Math.min(1,h*16);if(d.pop<1)d.pop=Math.min(1,d.pop+h*6);if(d.f<1){d.f=Math.min(1,d.f+h*7);if(d.f>.5&&d.nx){d.c=d.nx;d.nx=null}}
-  if(d.y===null||SM.plain){d.y=y;d.py=y;d.vy=0;d.r=SM.plain?0:sl;d.air=0;return}
+  if(SM.plain){const q=shown*U;d.y=d.y===null?q:d.y+(q-d.y)*Math.min(1,h*11);d.x=d.tx;d.f=1;if(d.nx){d.c=d.nx;d.nx=null}d.py=d.y;d.vy=d.r=d.air=d.sq=0;return}
+  if(d.y===null){d.y=y;d.py=y;d.vy=0;d.r=sl;d.air=0;return}
   const sv=Math.max(-900,Math.min(SM.calm?120:600,(y-d.py)/h));d.py=y;d.vy-=2900*h;d.y+=d.vy*h;
   if(d.y<=y){if(d.air>.09){const p=Math.min(1,-d.vy/700);knock(i,.12+.3*p);if(drag)hp.tick(6);else SM.buzz(6);d.sq=p}
    d.y=y;d.vy=Math.max(sv*.92,d.air>.09?-d.vy*.16:0);d.air=0;d.vr+=(sl-d.r)*900*h-d.vr*34*h}
   else{d.air+=h;if(d.y-y>3)d.vr+=(-d.r)*60*h;else d.vr+=(sl-d.r)*900*h-d.vr*34*h}
   d.r+=d.vr*h;{const m=d.u?.5:.27;if(Math.abs(d.r)>m){d.r=Math.sign(d.r)*m;d.vr*=.5}}d.sq=(d.sq||0)*Math.exp(-h*15)})}
 /* 넣은 층이 숫자 가운데를 지나면 잔액이 바뀐다. 보이는 것이 곧 결과 */
-function count(){const a=digs[0],b=digs[digs.length-1],mid=(a.tx+b.tx)/2;let n=0;for(const l of L)if(front(l)<mid)n+=l.m;setNum(n)}
+function count(){const a=digs[0],b=digs[digs.length-1],mid=(a.tx+b.tx)/2;let n=0;for(const l of L)if(SM.plain?l.home:front(l)<mid)n+=l.m;setNum(n)}
 function shade(c,k){const n=parseInt(c.slice(1),16),f=v=>Math.max(0,Math.min(255,k>0?v+(255-v)*k:v*(1+k)))|0;return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
 const Y=y=>H-y;
 function draw(){g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
@@ -144,10 +145,10 @@ addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.x
 function up(e){if(!drag||e.pointerId!==drag.id)return;hit.style.cursor='';const l=drag.l,z=ph[ph.length-1],a=ph.find(q=>z[0]-q[0]<80)||z,v=performance.now()-z[0]>70?0:(z[1]-a[1])/Math.max(12,z[0]-a[0])*1000,far=drag.far;drag=null;l.v=Math.max(-3600,Math.min(3600,v));
  if(l.home){l.to=0;if(!far)l.v=520;return}
  const mid=(digs[0].tx+digs[digs.length-1].tx)/2;
- if(e.type!=='pointercancel'&&(!far||v<-320||front(l)<mid||l.x<off()*.66)){l.to=0;l.home=true;if(!far)l.v=-1100;landT=SM.now()+(SM.plain?320:620)}else l.to=off()}
+ if(e.type!=='pointercancel'&&(SM.plain||!far||v<-320||front(l)<mid||l.x<off()*.66)){l.to=0;l.home=true;if(!far)l.v=-1100;landT=SM.now()+(SM.plain?320:620)}else l.to=off()}
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 $('re').onclick=()=>{used=true;reset()};
-function land(){landT=0;pad(.35,260);SM.buzz(12);if(shown>=GOAL&&next>=COME.length){done=true;$('re').classList.add('on');if(!SM.plain&&!SM.calm)digs.forEach((d,i)=>setTimeout(()=>{d.vy=520;d.air=.1},i*70/SM.speed))}else come()}
+function land(){landT=0;pad(.35,260);SM.buzz(12);if(sum()>=GOAL&&next>=COME.length){done=true;$('re').classList.add('on');if(!SM.plain&&!SM.calm)digs.forEach((d,i)=>setTimeout(()=>{d.vy=520;d.air=.1},i*70/SM.speed))}else come()}
 let acc=0;addEventListener('resize',()=>{const s=shown;size();shown=-1;setNum(s,true)});
 size();reset();introT=SM.now()+700;
 SM.loop((dt,n)=>{if(introT&&n>introT){introT=0;const l=L[L.length-1];if(!SM.calm&&!SM.plain&&!drag&&!l.home)l.v=-1050}

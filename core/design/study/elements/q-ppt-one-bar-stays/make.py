@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""막대 하나만 남아 커지고 그 속이 갈라져 까닭을 보여 주는 넘김. python3 make.py → demo.pptx"""
+"""막대 하나만 남아 커지고 그 속이 갈라져 이유를 보여 주는 넘김. python3 make.py → demo.pptx"""
 import copy, math, os, sys
 from lxml import etree
 from pptx import Presentation
@@ -201,7 +201,7 @@ def 넘김(s, 모핑=None):
 
 
 def 나타남(s, 차례):
-    """차례 = [(도형, '누르면'|'이어서', 'fade'|'왼쪽부터'|'아래부터', ms)]. 이어서는 앞의 것이 끝난 뒤 저절로."""
+    """차례 = [(도형, '누르면'|'이어서'|'함께', 'fade'|'왼쪽부터'|'아래부터', ms)]. 이어서는 앞의 것이 끝난 뒤 저절로, 함께는 앞의 것과 같이."""
     n = [2]
 
     def 새():
@@ -217,20 +217,22 @@ def 나타남(s, 차례):
     겉, 지음 = '', []
     for 무리 in 묶음:
         a = 새()
-        속, 때 = '', 0
+        속, 때, 앞 = '', 0, 0
         for 도형, 언제, 방식, ms in 무리:
             pid, sub, 거름 = 꼴[방식]
             b, c, e, f = 새(), 새(), 새(), 새()
-            마디 = 'clickEffect' if 언제 == '누르면' else 'afterEffect'
+            마디 = {'누르면': 'clickEffect', '이어서': 'afterEffect', '함께': 'withEffect'}[언제]
+            if 언제 != '함께':
+                때, 앞 = 때 + 앞, 0
             속 += (f'<p:par><p:cTn id="{b}" fill="hold"><p:stCondLst><p:cond delay="{때}"/></p:stCondLst><p:childTnLst>'
-                  f'<p:par><p:cTn id="{c}" presetID="{pid}" presetClass="entr" presetSubtype="{sub}" fill="hold" {"grpId=" + chr(34) + "0" + chr(34)} nodeType="{마디}">'
+                  f'<p:par><p:cTn id="{c}" presetID="{pid}" presetClass="entr" presetSubtype="{sub}" fill="hold" grpId="0" nodeType="{마디}">'
                   f'<p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
                   f'<p:set><p:cBhvr><p:cTn id="{e}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn>'
                   f'<p:tgtEl><p:spTgt spid="{도형.shape_id}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>'
                   f'<p:to><p:strVal val="visible"/></p:to></p:set>'
                   f'<p:animEffect transition="in" filter="{거름}"><p:cBhvr><p:cTn id="{f}" dur="{ms}"/><p:tgtEl><p:spTgt spid="{도형.shape_id}"/></p:tgtEl></p:cBhvr></p:animEffect>'
                   f'</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>')
-            때 += ms
+            앞 = max(앞, ms)
             지음.append(도형)
         저절로 = '<p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond>' if 무리[0][1] == '이어서' else ''
         겉 += (f'<p:par><p:cTn id="{a}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/>{저절로}</p:stCondLst>'
@@ -300,7 +302,7 @@ def 검사(길, 폭넘침=True):
                     for r in p.runs:
                         if r.font.size and r.font.size.pt < 24:
                             탈.append(f'{n}장 24pt보다 작은 글: {r.text}')
-            if x.left < -9 or x.top < -9 or x.left + x.width > d.slide_width + 9 or x.top + x.height > d.slide_height + 9:
+            if not x.name.startswith('!!그림') and (x.left < -9 or x.top < -9 or x.left + x.width > d.slide_width + 9 or x.top + x.height > d.slide_height + 9):
                 탈.append(f'{n}장 밖으로 나감: {x.name}')
     print('검사:', '문제 0' if not 탈 else 탈, f'({len(d.slides)}장)')
     return 탈
@@ -309,7 +311,7 @@ def 검사(길, 폭넘침=True):
 # ── 내용. 여기만 고치면 다른 자료가 된다. 값은 큰 것부터, 고른 것이 맨 앞 ──
 묶음들 = [
     dict(그림='컵', 바탕='#3A1D14', 글='#FFE9DE', 옅은='#7A4A3A', 막대='#FFB3C7', 먹='#3A1D14', 속색=['#FFC9D7', '#FF96B1', '#F2648A'],
-         단위='도', 값=[('유리컵', 36), ('종이컵', 25), ('머그컵', 20), ('보온병', 5)],
+         단위='도', 값=[('유리컵', 36), ('종이컵', 25), ('머그컵', 18), ('보온병', 5)],
          하나='유리컵이 가장 많이 식었다', 풀이='뜨거운 코코아를 20분 둔 뒤\n떨어진 온도 (지어낸 값)',
          둘='36도는\n어디로\n갔을까?', 둘풀이='80도로 따른 코코아가\n44도가 됐다',
          속=[(20, '절반 넘게\n김으로 날아갔다', '뚜껑을 덮은 컵은 16도만 식었다.\n막은 김이 20도를 지킨 셈이다.'),
@@ -328,11 +330,11 @@ def 검사(길, 폭넘침=True):
             (14, '물속에는 올챙이', '뒷다리가 나오기 전이다.'), (8, '바닥에는 물달팽이', '돌을 하나씩 뒤집어 찾았다.')]),
 ]
 # 짜임(인치): 차트의 바닥줄, 가장 큰 막대의 키, 한 칸의 폭
-바닥, 키, 왼쪽, 칸, 막대폭 = 6.62, 5.1, .62, 3.2, 2.5
+바닥, 키, 왼쪽, 칸, 막대폭 = 6.62, 5.9, .62, 3.2, 2.5
 큰판, 속판, 틈 = 7.3, 6.1, .09
 
 
-# ── 그림: 까닭 셋이 그대로 그림의 세 부분이다. [(부분, 색, 꼴들)] ──
+# ── 그림: 이유 셋이 그대로 그림의 세 부분이다. [(부분, 색, 꼴들)] ──
 def 그림들(이름):
     굽이 = lambda x, y0, y1, a, w: 붓([(x + a * math.sin((y0 - y) / (y0 - y1) * 6.6), y) for y in [y0 + (y1 - y0) * i / 40 for i in range(41)]], lambda t: w * (1 - .55 * abs(2 * t - 1) ** 2))
     if 이름 == '컵':
@@ -394,7 +396,7 @@ def 전체(d, b):
     cd.categories = [k for k, _ in 값]
     cd.add_series(b['풀이'].replace('\n', ' '), [v for _, v in 값])
     위 = 바닥 - 키
-    fx, fy, fw, fh = 왼쪽 - (칸 - 막대폭) / 2, .9, 칸 * n, H - .95
+    fx, fy, fw, fh = 왼쪽 - (칸 - 막대폭) / 2, .4, 칸 * n, H - .45
     gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, I(fx), I(fy), I(fw), I(fh), cd)
     gf.name = '막대 차트'
     ch = gf.chart
@@ -438,7 +440,7 @@ def 전체(d, b):
         네모(s, f'!!속{i + 1}', x, 바닥 - 키 * 남은 / 최대, 폭, 키 * 남은 / 최대, b['막대'])
         남은 -= v
     그림놓기(s, b['그림'], (x + .3, 바닥 - 2.75, 폭 - .6, 2.4))
-    큰수(s, b, x, 위 - 1.12, 3.4, 1.1, 66, b['글'])
+    큰수(s, b, x + .22, 위 + .12, 폭 - .25, 1.05, 64, b['먹'])
     제목(s, '제목', 6.7, .62, 6.3, .8, [[(b['하나'], 40, b['글'], True)]])
     글상자(s, '풀이', 6.7, 1.5, 6.1, 1.0, [[(z, 24, b['글'], False)] for z in b['풀이'].split('\n')], 줄높이=1.2)
     넘김(s)
@@ -453,9 +455,10 @@ def 하나(d, b):
         남은 -= v
     그림놓기(s, b['그림'], (1.6, 3.0, 큰판 - 3.2, 4.2))
     큰수(s, b, .62, .2, 큰판 - .7, 2.75, 190, b['먹'])
-    제목(s, '제목', 큰판 + .6, .75, W - 큰판 - 1.0, 3.2, [[(z, 54, b['글'], True)] for z in b['둘'].split('\n')], 줄높이=1.08)
-    글상자(s, '풀이', 큰판 + .6, 5.55, W - 큰판 - 1.0, 1.2, [[(z, 28, b['글'], False)] for z in b['둘풀이'].split('\n')], 줄높이=1.2, 자리='b')
+    말 = 제목(s, '제목', 큰판 + .6, .75, W - 큰판 - 1.0, 3.2, [[(z, 54, b['글'], True)] for z in b['둘'].split('\n')], 줄높이=1.08)
+    풀 = 글상자(s, '풀이', 큰판 + .6, 5.55, W - 큰판 - 1.0, 1.2, [[(z, 28, b['글'], False)] for z in b['둘풀이'].split('\n')], 줄높이=1.2, 자리='b')
     넘김(s, 1200)
+    나타남(s, [(말, '이어서', 'fade', 300), (풀, '이어서', 'fade', 300)])   # 글은 막대가 다 큰 뒤에 나와 앞 장 글과 겹치지 않는다
 
 
 def 갈라짐(d, b):
@@ -471,20 +474,22 @@ def 갈라짐(d, b):
         자리.append((2.75, y + 여, 속판 - 3.1, h - 여 * 2) if i else (3.35, y + .55, 속판 - 3.85, h - 1.1))
         y += h + 틈
     그림놓기(s, b['그림'], 자리)
-    풀이 = []
+    차례 = []
     for i, (v, 말, 근거) in enumerate(b['속']):
         y, h = 칸들[i]
         크 = (120, 72, 54)[i]
         밝 = '#FFFFFF' if b['먹'] == '#FFFFFF' else b['먹']
-        글상자(s, f'값{i + 1}', .62, y, 2.6, h, [[(str(v), 크, 밝, True)]], 자리='m', 줄높이=.95)
+        수 = 글상자(s, f'값{i + 1}', .62, y, 2.6, h, [[(str(v), 크, 밝, True)]], 자리='m', 줄높이=.95)
         tx, tw = 속판 + .6, W - 속판 - .95
         if i == 0:
-            제목(s, '제목', tx, .55, tw, 1.75, [[(z, 48, b['글'], True)] for z in 말.split('\n')], 줄높이=1.05)
-            글상자(s, '근거1', tx, 2.45, tw, 1.0, [[(z, 26, b['글'], False)] for z in 근거.split('\n')], 줄높이=1.15)
+            말 = 제목(s, '제목', tx, .55, tw, 1.75, [[(z, 48, b['글'], True)] for z in 말.split('\n')], 줄높이=1.05)
+            근 = 글상자(s, '근거1', tx, 2.45, tw, 1.0, [[(z, 26, b['글'], False)] for z in 근거.split('\n')], 줄높이=1.15)
+            차례 += [(수, '이어서', 'fade', 250), (말, '이어서', 'fade', 300), (근, '이어서', 'fade', 300)]
         else:
-            풀이.append(글상자(s, f'까닭{i + 1}', tx, y - .06, tw, h, [[(말, 32, b['글'], True)], [(근거, 25, b['글'], False)]], 자리='m', 줄높이=1.0))
+            까 = 글상자(s, f'이유{i + 1}', tx, y - .06, tw, h, [[(말, 32, b['글'], True)], [(근거, 25, b['글'], False)]], 자리='m', 줄높이=1.0)
+            차례 += [(수, '누르면', 'fade', 200), (까, '이어서', 'fade', 300)]
     넘김(s, 1000)
-    나타남(s, [(p, '누르면', 'fade', 400) for p in 풀이])
+    나타남(s, 차례)
 
 
 def 만들기(길):

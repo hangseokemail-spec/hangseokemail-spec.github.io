@@ -89,7 +89,7 @@ function mid(k,W,){const cx=W/2,L=-90,Rr=W+90,wt=612,wb=772;
  /* 담 위 고양이는 해마다 자리를 옮긴다 */
  const qx=cx+[-205,-150,-300,-250][k];cat(qx,wt-60-(k==3?14:0),k);
  E(cx+TX+(k?24:6),832,[46,120,150,130][k],[9,17,20,16][k],k==3?'rgba(110,130,165,.32)':'rgba(80,45,20,.3)');
- tree(k,cx+TX,832);if(k==3){P(`M${cx+TX-104} 846Q${cx+TX-46} 806 ${cx+TX+2} 812T${cx+TX+110} 846Q${cx+TX} 862 ${cx+TX-104} 846Z`,'#fbfdff');magpie(cx+TX-150,392)}
+ c.save();c.beginPath();c.rect(L,-200,W+180,1038);c.clip();tree(k,cx+TX,832);c.restore();if(k==3){P(`M${cx+TX-104} 846Q${cx+TX-46} 806 ${cx+TX+2} 812T${cx+TX+110} 846Q${cx+TX} 862 ${cx+TX-104} 846Z`,'#fbfdff');magpie(cx+TX-150,392)}
  if(k==0)P(`M${cx+TX-52} 838Q${cx+TX} 806 ${cx+TX+54} 838Z`,'#8f6338');
 }
 function cat(x,y,k){const f='#f0a04b',w='#fff6e6',d='#cf7a2c';c.save();c.translate(x,y);
@@ -152,7 +152,7 @@ function sol(x,y,k){const h=[205,292,372,384][k],r=[41,43,44,43][k];c.save();c.t
 function front(k,W){const cx=W/2;grandma(cx-168,900,[338,330,312,296][k]*1.04,k);sol(cx+12,908,k);
  if(k==0){ /* 물뿌리개 */const x=cx+112,y=908;E(x+6,y+2,44,8,'rgba(80,45,20,.3)');P(`M${x-28} ${y-52}L${x+28} ${y-52}L${x+32} ${y}L${x-32} ${y}Z`,'#4aa3a0');P(`M${x+8} ${y-52}L${x+28} ${y-52}L${x+32} ${y}L${x+12} ${y}Z`,'rgba(0,40,60,.18)');S(`M${x+28} ${y-18}L${x+62} ${y-58}`,9,'#4aa3a0');E(x+65,y-61,13,6,'#3a8784',.75);S(`M${x-26} ${y-44}Q${x-62} ${y-40} ${x-32} ${y-8}`,7,'#3a8784');E(x,y-52,28,6,'#2f6f6d')}
  sd=19+k;if(k==1){const x=cx-300;for(let i=0;i<3;i++){const a=x+i*0,b=930;}}
- if(k==2){for(let i=0;i<46;i++){leaf(cx+rr(-640,640),rr(850,1010),rr(12,19),['#b23a1f','#dc6a26','#f2a53a'][i%3],R()*6)}kam(cx+118,914,19);kam(cx+290,884,17)}
+ if(k==2){for(let i=0;i<46;i++){const x=cx+rr(-640,640),y=rr(850,1010),z=rr(12,19),q=R()*6;if(y>925||Math.abs(x-cx-12)>70&&Math.abs(x-cx+168)>95)leaf(x,y,z,['#b23a1f','#dc6a26','#f2a53a'][i%3],q)}kam(cx+118,914,19);kam(cx+290,884,17)}
  if(k==3){sd=5;for(let i=0;i<120;i++){const q=R();E(cx+rr(-690,690),rr(-60,1050),2.5+q*q*9,2.5+q*q*9,`rgba(255,255,255,${.95-q*.35})`)}for(const[x,y]of[[-90,955],[-40,975],[20,960],[72,982]])E(cx+x*1.6,y,13,6,'rgba(150,170,205,.5)')}
  if(k==0){for(let i=0;i<26;i++){const x=cx+rr(-600,600),y=rr(945,1030);S(`M${x} ${y+30}L${x} ${y}`,4,'#7fb04e');for(let j=0;j<6;j++)E(x+Math.cos(j*1.05)*8,y+Math.sin(j*1.05)*8,6,6,'#fff');E(x,y,5,5,'#ffce3a')}}
  if(k==1)for(let i=0;i<70;i++){const x=cx+rr(-640,640),h=rr(24,62);S(`M${x} 1060Q${x+4} ${1040-h} ${x+rr(-22,22)} ${1030-h}`,7,['#2f8c4a','#3f9f4c','#1f6b3f'][i%3])}
