@@ -41,6 +41,8 @@
     "0 11 * * 6",
     "0 8 * * 0"
    ],
+   "after": ["pb-board", "chart-daily"],
+   "after_why": "12/23: 09:50 회차가 정시 칸이라 밀려 묵은 표시가 낮까지 남음 — 석스 콜이나 차트가 새 종가로 바뀌면 바로 다시 모음(20초)",
    "late_ok_min": 180,
    "cmd": [
     "python3 core/share/board.py build --guru \"$RUNNER_TMP/guru13f\" --top100 \"$RUNNER_TMP/top100\"",
