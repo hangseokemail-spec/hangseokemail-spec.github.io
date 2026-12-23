@@ -1385,6 +1385,34 @@
    }
   },
   {
+   "name": "app-fresh",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "where": "server",
+   "where_why": "서버 실행기 상태(state/)를 읽고 줄을 세움 — 서버에서만",
+   "cron": [
+    "45 7 * * 2-6",
+    "0,15,30,45 8-11 * * 2-6"
+   ],
+   "late_ok_min": 14,
+   "timeout_min": 2,
+   "mem_mb": 30,
+   "mem_src": "표준 라이브러리, JSON 일곱 개",
+   "cmd": [
+    "python3 core/tools/app_fresh.py run --hub . --root \"$RUNNER_ROOT\""
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/app_fresh.json",
+     "core/b/inbox"
+    ],
+    "message": "금융 앱 종가 마감 점검 {kst_hm}(서버 app-fresh)",
+    "theirs": true
+   },
+   "note": "12/23 금융 신선도(코디네이터 요청 '몇 시까지 새 종가로 바뀌어야 하는지와 늦으면 알리는 길'): 앱마다 마감(Stock 07:40·시장국면 08:00·차트 08:00·타점 08:15·펀더멘털 저울 09:30·석스 콜 09:55, 화~토) 뒤에도 시세 풀 기대 날짜보다 오래됐으면 서버 줄에 다시 세움(하루 두 번, 석스 콜은 타점·저울이 새로 된 뒤), 마감+60분에도 늦으면 core/b/inbox 일감 한 장. 표는 core/tools/app_fresh.py APPS."
+  },
+  {
    "name": "evo-daily",
    "lane": "quick",
    "priority": 6,
@@ -9927,8 +9955,10 @@
    "need_1201": "아니오",
    "nice": 10,
    "after": [
-    "wealth-port-sync:changed"
+    "wealth-port-sync:changed",
+    "alpaca-daily"
    ],
+   "after_why": "12/23 매매 알림은 둘째 원천(알파카) 종가까지 같아야 나감 — 토요일은 08:10 회차가 알파카보다 먼저 돌아 그 뒤 한 번 더",
    "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(걸어 둔 트리거·행동 알림)",
    "watch": [
     {
@@ -13698,6 +13728,15 @@
    "cmd": [
     "python3 core/wealth/ports_council.py tick --ledger \"$RUNNER_TMP/ledger\" --hub ."
    ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/ports/council/**/decision.json"
+     ]
+    }
+   ],
+   "watch_why": "12/23 06:10 석스님 \"언제나 즉시성이 중요\" — 추천 포트 결정이 나오면 15분을 기다리지 않고 바로 반영",
    "timeout_min": 4,
    "nice": 10,
    "commit": [
@@ -16024,6 +16063,7 @@
     "brief-release",
     "key-health",
     "log-tail",
+    "app-fresh",
     "workroom-ask-in",
     "union-relay",
     "union-listen",
