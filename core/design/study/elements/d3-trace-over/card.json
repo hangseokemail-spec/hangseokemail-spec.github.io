@@ -2,7 +2,10 @@
  "id": "d3-trace-over",
  "name": "굵은 글자 위에 한 번 더 그은 선",
  "date": "2026-12-23",
- "made": {"at": "2017", "how": "실린 기사에 2017년 음악 특집이라고 적혀 있음"},
+ "made": {
+  "at": "2017",
+  "how": "실린 기사에 2017년 음악 특집이라고 적혀 있음"
+ },
  "site": "뉴욕타임스 매거진 음악 특집 여는 면(It’s Nice That 기사)",
  "url": "https://www.itsnicethat.com/articles/gail-bichler-the-new-york-times-magazine-graphic-design-100717",
  "saw": "노란 바탕에 흰 굵은 글자 세 줄이 양쪽 끝까지 차 있고, 그 위에 가는 검은 선이 같은 글자를 제멋대로 다시 그렸다. U는 세 겹이고 E는 고리로 풀린다. 오른쪽 끝에 본문 한 단이 좁고 길게 섰다",
@@ -34,5 +37,11 @@
  "shot": "refs-local/D-op2/img/bichler/bichler-07.jpg (비공개)",
  "demo": "demo.html",
  "by": "D팀 오퍼스2",
- "rebuild": null
+ "rebuild": {
+  "score": 9,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "짜임: 검은 선의 흘림을 획의 끝에만 두고 시작점은 곧게 둔다는 말이 없음(다시 만든 쪽은 열 획의 시작점에도 흘림을 붙임). 검은 선 뼈대가 따로 쓰는 간격 값(낱자 사이 34, 글자 사이 58, 받침 27%)이 없어 이웃 글자의 선과 떨어지는 여유가 빠짐 / 글자: 본문 둘째 문단부터 1em 들여쓰기가 없음(점수에는 넣지 않음)",
+  "runs": 1
+ }
 }

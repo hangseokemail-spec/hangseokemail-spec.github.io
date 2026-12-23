@@ -380,6 +380,21 @@ def c42_v2_live_drawdown_and_history():
 
 
 @case
+def c42b_v2_trip1_uses_live_peak():
+    """12/24 석스님 — ①은 실전 시작 뒤 고점부터. 전체 고점 −30%로는 안 켜지고, 실전 값이 없으면 전체 고점으로."""
+    keep, stats = P.Model.live, P.Model.stats
+    k = '① 대세 하락 아닌데 −30% 이하'
+    try:
+        P.Model.stats = lambda m: (-0.44, *stats(m)[1:])
+        for lv, on in ((-0.29, False), (-0.30, True), (None, True)):
+            P.Model.live = lambda m, lv=lv: {'낙폭': lv, '고점일': None, '이력': []}
+            x = J.judge('2026-12-18', px=FPX, cur_path=V2)['v2']['틀릴 조건']
+            assert x[k] is on and x['모델 고점 대비 %'] == -44.0, (lv, x)
+    finally:
+        P.Model.live, P.Model.stats = keep, stats
+
+
+@case
 def c43_v2_dividend_edges():
     v = J.judge('2026-12-18', px=FPX, cur_path=V2)['v2']
     e = v['경계']
@@ -398,7 +413,7 @@ def c44_v2_bil_line_only_over_cap():
     v = J.judge('2026-12-18', px=FPX, cur_path=V2)['v2']
     assert P.bil_line(v) == ''
     v['모델 몫']['규칙'] = {'XLP': 1 / 3, 'BIL': 2 / 3}
-    assert '단기채 66.7%' in P.bil_line(v) and '석스님 확인 대기' in P.order_sheet({'v2': v}, True)
+    assert '단기채 66.7%' in P.bil_line(v) and '적용하지 않음' in P.order_sheet({'v2': v}, True)
 
 
 def _table(st, hold, versions=None):

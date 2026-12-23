@@ -2,7 +2,10 @@
  "id": "b1-equals-chain",
  "name": "등식 제목을 말줄임표로 잇고 갈피 장으로 끊는다",
  "date": "2026-12-23",
- "made": {"at": "2025-05", "how": "자료 표지와 첫 장에 적힌 날짜 2025년 5월 30일"},
+ "made": {
+  "at": "2025-05",
+  "how": "자료 표지와 첫 장에 적힌 날짜 2025년 5월 30일"
+ },
  "site": "BOND 'Trends – Artificial Intelligence' 2025, 10~15쪽·20~23쪽",
  "url": "https://www.bondcap.com/report/pdf/Trends_Artificial_Intelligence.pdf",
  "saw": "갈피 장(10, 13, 22쪽)은 파란 머리띠를 비워 두고 가운데에 회색 두 줄만 둔다. 윗줄은 '=' 로 끝나고 한 줄 띄운 뒤 답이 온다('Technology Compounding =' / 'Numbers Behind The Momentum'). 본문 장의 제목은 머리띠 안 두 줄이고 'A = B' 꼴의 주장이다. 11쪽 제목은 '… More…'로 끝나고 12쪽 제목은 '…Technology Compounding…'으로 시작해 두 장이 한 문장으로 이어진다. 바닥 가운데에는 지금 있는 갈피의 이름이 아주 작게 되풀이된다.",
@@ -38,5 +41,11 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 페이블1",
- "rebuild": null
+ "rebuild": {
+  "score": 9,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "움직임: 카드에 '움직임 없음'이 적혀 있지 않음(다시 만든 쪽이 지어 넣지는 않아 0점은 아님) / 감점 없는 차이: 머리띠와 화살표 아래의 옅은 그림자, 가로축 눈금 표시, 차트 숫자의 글꼴이 카드에 없음",
+  "runs": 1
+ }
 }

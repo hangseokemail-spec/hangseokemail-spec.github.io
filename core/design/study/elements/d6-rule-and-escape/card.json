@@ -40,5 +40,11 @@
  "shot": "자리 폴더에만 둠(공개 저장소에 올리지 않음)",
  "demo": "demo.html",
  "by": "D팀 오퍼스1 3회차(claude-opus-5-6)",
- "rebuild": null
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 1
+ }
 }

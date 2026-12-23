@@ -658,7 +658,7 @@ def finalize(out, hub, chains=None):
     # 마디 온도(코드 카드 포함) — 식·문턱은 전과 같음
     node_temp = {}
     for co in comp.values():
-        if co.get('status') == 'reported' and co.get('chain') and co.get('signal'):
+        if co.get('status') == 'reported' and co.get('chain') and co.get('signal') and not co.get('scout'):
             node_temp.setdefault(f"{co['chain']}/{co['node']}", []).append(co['signal']['score'])
     nt = {}
     for k, ss in node_temp.items():
@@ -674,6 +674,7 @@ def finalize(out, hub, chains=None):
                      'pending': sum(1 for c in comp.values() if c.get('status') == 'pending'),
                      'upcoming': sum(1 for c in comp.values() if c.get('status') == 'upcoming'),
                      'none': sum(1 for c in comp.values() if c.get('status') == 'none')}
+    rep = [c for c in rep if not c.get('scout')]   # 시즌 문장은 변화 관찰 기업을 빼고 센다
     raise_n = sum(1 for c in rep if '전망 올림' in ((c.get('verdict') or {}).get('why') or []))   # 세는 법은 전과 같음
     down_after = sum(1 for c in rep if (c.get('reaction') or {}).get('d1') is not None and c['reaction']['d1'] < 0)
     hot = sorted(((v['score'], k) for k, v in nt.items() if v['n'] >= 2), reverse=True)
@@ -803,6 +804,8 @@ def main():
                 co['also'] = ue['also']
             if ue.get('peer'):
                 co['peer'] = ue['peer']
+            if ue.get('scout'):
+                co['scout'] = ue['scout']   # 변화 관찰 기업(추천 아님)
         c = calls.get(tk)
         if not c:
             if tk in NONE_WHY:

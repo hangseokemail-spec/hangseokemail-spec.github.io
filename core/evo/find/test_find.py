@@ -83,6 +83,7 @@ def test_rank_of():
         v = [g(at(d)) for d in w.days[i - 119:i + 1]]
         assert abs(f(at(w.days[i])) - (sum(x < v[-1] for x in v) + .5) / 120) < 1e-9
     assert f(at(w.days[60])) is None
+    assert X.compile_('1 if last(c,0) > 0 and last(c,0) < 0 else 2', 'move')(at(w.days[900])) == 2
     a, b = X.compile_('dv/ma(dv,60)', 'move'), X.compile_('last(dv,0)/ma(dv,60)', 'move')
     assert a(at(w.days[900])) == b(at(w.days[900]))
 
@@ -104,6 +105,26 @@ def test_noise():
     n = sum(a[c['id']]['ok'] and b[c['id']]['ok'] for c in C)
     print('  못 맞히는 재료', len(C), '개 가운데 1차를 넘은 것', sum(x['ok'] for x in a.values()), '둘 다 넘은 것', n)
     assert n <= 4
+
+
+def test_cli():
+    """답은 일감 통로 결과의 result 칸에 있고, 쓸 후보가 없으면 받은 것으로 치지 않는다"""
+    import types
+    d, keep = tempfile.mkdtemp(), (sys.modules.get('cli_now'), find.HUB, os.environ.pop('RUNNER_JOB', None))
+
+    def run(req, who):
+        with open(os.path.join(d, f"{req['id']}.{who[0]}.json"), 'w', encoding='utf-8') as f:
+            json.dump({'id': req['id'], 'model': 'm', 'result': {'ok': True}}, f)
+        return {who[0]: '끝'}
+    sys.modules['cli_now'] = types.SimpleNamespace(run=run, OUT=d)
+    try:
+        assert find.cli('gpt', 'x', '물음', '제목') == {'ok': True}
+    finally:
+        sys.modules.pop('cli_now')
+        if keep[0]:
+            sys.modules['cli_now'] = keep[0]
+        if keep[2]:
+            os.environ['RUNNER_JOB'] = keep[2]
 
 
 def test_due():

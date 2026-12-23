@@ -39,6 +39,7 @@ def load_R():
 
 
 sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+import motto  # 12/23 석스님 기본 모토(core/future/MOTTO.md)
 import claude_api as CA  # 공용 통로(O-hq-API이관 12/8) — 키 나눔·장부·경보는 거기서
 from numcheck import keep_sourced  # 12/9 수치 자동화 — 모델 글의 숫자 ↔ 입력 카드 대조(코드)
 
@@ -195,7 +196,7 @@ def do_week(R, friday, final=False):
     month = m0.strftime('%Y-%m')
     end = friday + dt.timedelta(days=1)   # 금요일 장 뒤 발표까지(한국 토요일 아침)
     C = R.get('companies') or {}
-    allm = [c for c in C.values() if c.get('status') == 'reported' and c.get('call_date') and m0.isoformat() <= c['call_date'][:10] < end.isoformat()]
+    allm = [c for c in C.values() if not c.get('scout') and c.get('status') == 'reported' and c.get('call_date') and m0.isoformat() <= c['call_date'][:10] < end.isoformat()]
     new = [c for c in allm if c['call_date'][:10] >= start.isoformat()]
     if not allm:
         print(f'week {friday}: 이달 발표 없음 — 건너뜀')
@@ -206,9 +207,9 @@ def do_week(R, friday, final=False):
                        '이번 주 새 발표': [dict(card_digest(c, short=False), 마디=chain_of(c)) for c in new],
                        '이달 앞서 나온 발표': [dict(card_digest(c, short=True), 마디=chain_of(c)) for c in allm if c not in new],
                        '지난주 총평': {k: prev.get(k) for k in ('title', 'summary', 'good', 'bad', 'risk', 'bottleneck')} if prev else None}, ensure_ascii=False)
-    j = jfrom(ask(tier('judge'), SYS_WEEK, user, 12000))
+    j = jfrom(ask(tier('judge'), motto.guide('radar').strip() + '\n\n' + SYS_WEEK, user, 12000))
     if not j.get('title'):
-        j = jfrom(ask(tier('judge'), SYS_WEEK + ' 목록마다 3개, 각 80자 이내로 짧게.', user, 12000))
+        j = jfrom(ask(tier('judge'), motto.guide('radar').strip() + '\n\n' + SYS_WEEK + ' 목록마다 3개, 각 80자 이내로 짧게.', user, 12000))
     if not j.get('title'):
         raise RuntimeError('주간 총평 형식이 틀림')
     for k in ('this_week', 'changed', 'good', 'bad', 'risk', 'bottleneck', 'watch'):
@@ -298,13 +299,13 @@ def do_month(R, month):
             pass
     C = R.get('companies') or {}
     end = (dt.date.fromisoformat(month + '-01') + dt.timedelta(days=32)).replace(day=1)
-    rep = [c for c in C.values() if c.get('status') == 'reported' and c.get('call_date') and c['call_date'] < end.isoformat()]
+    rep = [c for c in C.values() if not c.get('scout') and c.get('status') == 'reported' and c.get('call_date') and c['call_date'] < end.isoformat()]
     rep.sort(key=lambda c: (c.get('chain') or '', c.get('node') or '', c.get('mcap_rank') or 999))
     user = json.dumps({'기준 달': month, '회사 수': len(rep), '회사 카드': [dict(card_digest(c, short=True), 마디=chain_of(c)) for c in rep]}, ensure_ascii=False)
-    j = jfrom(ask(tier('judge'), SYS_MONTH, user, 12000))
+    j = jfrom(ask(tier('judge'), motto.guide('radar').strip() + '\n\n' + SYS_MONTH, user, 12000))
     if not j.get('title'):
         # 12/8 20:35 첫 실행이 4000토큰에서 잘려 형식이 깨짐 — 한도를 늘리고, 그래도 깨지면 짧게 한 번 더
-        j = jfrom(ask(tier('judge'), SYS_MONTH + ' 목록마다 3~4개, 각 80자 이내로 짧게.', user, 12000))
+        j = jfrom(ask(tier('judge'), motto.guide('radar').strip() + '\n\n' + SYS_MONTH + ' 목록마다 3~4개, 각 80자 이내로 짧게.', user, 12000))
     if not j.get('title'):
         raise RuntimeError('총평 형식이 틀림')
     for k in ('good', 'bad', 'risk', 'bottleneck', 'watch'):  # 12/9 수치 자동화 — 카드 요지에 없는 숫자를 쓴 항목은 뺀다

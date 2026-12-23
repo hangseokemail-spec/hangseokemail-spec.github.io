@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""정시 칸 밀림 끌어올리기 시험(12/20 a-takeover) — python3 core/runner/test_cron_age.py → '통과 9' (네트워크 안 씀)"""
+"""정시 칸 밀림 끌어올리기 시험(12/20 a-takeover) — python3 core/runner/test_cron_age.py → '통과 19' (네트워크 안 씀)"""
 import os
 import sys,datetime as dt
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import runner as R
@@ -22,4 +22,15 @@ assert not R.cron_aged({'late_ok_min':90}, now-dt.timedelta(minutes=80), now)
 R.SERVER['cron_age_boost']['frac']=0.5
 R.SERVER['cron_age_boost']['off']=True
 assert not R.cron_aged({'late_ok_min':90}, now-dt.timedelta(minutes=80), now)
-print('통과 13')
+# 굶은 작업의 사라진 칸 줍기(12/23)
+now=dt.datetime(2026,12,23,13,0,tzinfo=K); iso=lambda *t: dt.datetime(2026,12,*t,tzinfo=K).isoformat()
+job={'name':'t','cron':['45 6 * * *'],'late_ok_min':180}
+js={'last_end':iso(22,7,0),'last_slot':iso(22,6,45)}
+assert R.cron_due(job, js, now) is None                                   # starve_min이 없으면 예전대로 사라짐
+job['starve_min']=1500
+r=R.cron_due(job, js, now); assert r and r[1].isoformat()==iso(23,6,45)   # 창(09:45)이 지났어도 줍는다
+assert R.cron_due(job, dict(js,last_end=iso(23,7,0),last_slot=iso(23,6,45)), now) is None   # 돌았으면 끝
+assert R.cron_due(job, dict(js,last_slot=iso(23,6,45)), now) is None      # 그 칸을 이미 시작했으면(죽었어도) 되풀이하지 않음
+assert R.cron_due(dict(job,cron=['45 6 * * 1']), js, now) is None         # 그 사이에 칸이 없으면 만들지 않음
+assert R.cron_due(job, {'init':iso(22,9,0),'last_slot':iso(22,9,0)}, now) and R.cron_due(job, dict(js,last_end='x'), now) is None
+print('통과 19')

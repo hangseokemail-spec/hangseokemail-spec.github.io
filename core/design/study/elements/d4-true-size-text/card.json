@@ -2,7 +2,10 @@
  "id": "d4-true-size-text",
  "name": "글이 들어갈 양을 물건 크기가 정한다",
  "date": "2026-12-23",
- "made": {"at": "2024", "how": "잡지 차례 쪽의 저작권 표시 2024년과 응모 마감 2024년 12월 8일"},
+ "made": {
+  "at": "2024",
+  "how": "잡지 차례 쪽의 저작권 표시 2024년과 응모 마감 2024년 12월 8일"
+ },
  "site": "Whizz Pop Bang 112호 6~9쪽",
  "url": "https://heyzine.com/flip-book/6f41e7ea43.html",
  "seen": true,
@@ -35,5 +38,11 @@
  "shot": "refs-local/D4/flip/wpb-5.jpg",
  "demo": "demo.html",
  "by": "D팀 오퍼스3",
- "rebuild": null
+ "rebuild": {
+  "score": 9,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "움직임: 기운 뒤 되돌아오기 시작하는 때(260ms)가 카드에 없음. 500ms가 한쪽 전환 시간인지 전체 시간인지도 적혀 있지 않아 다시 만든 쪽은 500ms 뒤에 되돌림(전체 약 760ms 대 1000ms, 약 32% 차이). 누르고 있는 동안에도 기운다는 것(:active)이 카드에 없음",
+  "runs": 1
+ }
 }

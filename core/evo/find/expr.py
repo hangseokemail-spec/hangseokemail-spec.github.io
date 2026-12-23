@@ -16,7 +16,7 @@
                항목: 'rev' 'oi' 'ni' 'gp' 'cfo' 'capex' 'ta' 'eq' 'bb' 'div' (공시된 날 뒤에만 보인다)
   국면         depth 고점에서 저점까지 하락 폭 · days_lo 저점 뒤 며칠 · days_hi 고점 뒤 며칠 · pos 저점과 회복선 사이 자리(0~1)
   기록         f('재료') 그 앱이 그날 적은 재료. 어떤 재료가 있는지는 core/evo/README.md
-  그 밖        + - * / ** · min max abs log sqrt sign · 비교(참 1, 거짓 0) · a if 조건 else b
+  그 밖        + - * / ** · min max abs log sqrt sign · 비교(참 1, 거짓 0) · and or · a if 조건 else b
 """
 import ast
 import bisect
@@ -232,6 +232,9 @@ def compile_(text, track):
         if isinstance(n, ast.Compare) and len(n.ops) == 1 and type(n.ops[0]) in CMP:
             a, b, f = go(n.left), go(n.comparators[0]), CMP[type(n.ops[0])]
             return lambda d: float(f(a(d), b(d)))
+        if isinstance(n, ast.BoolOp):
+            g, f = [go(x) for x in n.values], all if isinstance(n.op, ast.And) else any
+            return lambda d: float(f(x(d) for x in g))
         if isinstance(n, ast.IfExp):
             t, a, b = go(n.test), go(n.body), go(n.orelse)
             return lambda d: a(d) if t(d) else b(d)

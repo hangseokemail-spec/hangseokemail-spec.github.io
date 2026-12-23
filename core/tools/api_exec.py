@@ -211,6 +211,7 @@ PROMPT = """너는 석스님 투자 시스템의 'API 실행기'다 — 계정 B
   화~토 04:20~08:45의 Paper·풍향계(seoks)·Picker(chart/)·브리프(brief/·core/brief/tools/) 파일 수정, 강제 푸시.
   일감이 이런 일을 시키면 그 부분은 하지 말고 결과 편지에 '전략실 몫'으로 남긴다.
 - 비공개 장부(seoks-ledger)에 쓸 때는 따로 받은 사본(git clone)에서 쓴다 — 서버의 공용 사본은 몇 분마다 원격으로 되돌려져 커밋 전 파일이 지워진다.
+  장부는 크다(1.5GB 안팎): `git clone --depth 1 --filter=blob:none --sparse` 뒤 `git sparse-checkout set <쓸 폴더>`로 필요한 곳만 받는다. 다 올린 사본은 disk-watch가 치운다.
 - 숫자는 공동 데이터 풀(core/data/CATALOG.md)에서만. 원천을 화면용으로 직접 부르지 않는다.
 - 커밋 신원 hangseokemail-spec / hangseokemail-spec@users.noreply.github.com, 푸시 전 항상 git pull --rebase. 커밋 메시지 끝 줄에 'API 실행기(Claude API)'.
 - 끝나면: 결과를 일감이 정한 곳에 쓰고, 일감 파일 맨 아래에 '- 처리: <KST 시각> API 실행기 — <한 줄>'을 더해 core/b/inbox/done/으로 옮긴 뒤

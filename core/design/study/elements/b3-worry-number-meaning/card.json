@@ -2,7 +2,10 @@
  "id": "b3-worry-number-meaning",
  "name": "걱정, 숫자, 뜻을 한 줄에 맞추기",
  "date": "2026-12-23",
- "made": {"at": "2026-11", "how": "자료 표지에 적힌 날짜 2026년 11월 3일"},
+ "made": {
+  "at": "2026-11",
+  "how": "자료 표지에 적힌 날짜 2026년 11월 3일"
+ },
  "site": "디지털오션 2026년 3분기 실적 자료 10쪽",
  "url": "https://s206.q4cdn.com/265192696/files/content_files/Earnings-Presentation-2026-Q3-_FINAL_.pdf",
  "saw": "왼쪽 열은 업계에 대한 걱정 네 가지를 회색으로, 가운데 판은 자기 회사 숫자 네 개를 크게, 오른쪽 열은 그 숫자의 뜻을 적었다. 네 줄이 세 열에 걸쳐 같은 높이에 있고 가운데만 판이 깔렸다.",
@@ -36,5 +39,11 @@
  "demo": "demo.pptx",
  "make": "make.py",
  "by": "B팀 오퍼스1",
- "rebuild": null
+ "rebuild": {
+  "score": 10,
+  "by": "E팀 3회차 오퍼스",
+  "at": "2026-12-23",
+  "missing": "",
+  "runs": 1
+ }
 }

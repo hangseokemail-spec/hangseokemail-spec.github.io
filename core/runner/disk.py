@@ -128,9 +128,9 @@ def survey(a):
             c[1] += k
     rep['tmp_groups'] = sorted(({'dir': b, 'name': mask(n), 'owner': o, 'count': c, 'gb': round(kb / 1024 / 1024, 2)}
                                 for (b, n, o), (c, kb) in groups.items()), key=lambda x: -x['gb'])[:20]
-    srv = [(k, p) for k, p in du_k(ROOT, 2) if p != ROOT]
+    srv = [(k, p) for k, p in du_k(ROOT, 4) if p != ROOT]   # 깊이 4 — 저장소 사본·집 폴더 어느 것이 큰지까지(12/23)
     srv.sort(reverse=True)
-    rep['srv_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in srv[:20]]
+    rep['srv_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in srv[:60]]
     # 디스크 전체에서 큰 것(12/22 — 82%인데 /srv/seoks·/tmp를 다 더해도 절반이 안 됐음). 못 읽는 폴더는 빠지니 합이 used_gb보다 작다
     whole = sorted(((k, p) for k, p in du_k('/', 3) if p != '/' and k > 300 * 1024), reverse=True)
     rep['root_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in whole[:40]]
@@ -183,6 +183,49 @@ def clean(hours, dry=False, prefix=None):
     return {'n': n, 'gb': round(freed / GB, 2), 'skipped_open': skipped}
 
 
+def pushed_clean(repo):
+    """커밋 안 한 파일·안 올린 커밋·stash가 하나도 없는 사본인가(확인이 안 되면 거짓)."""
+    def out(*a):
+        r = subprocess.run(['git', '-C', repo, *a], capture_output=True, text=True, timeout=300)
+        if r.returncode != 0:
+            raise RuntimeError(a[0])
+        return r.stdout.strip()
+    try:
+        return not (out('status', '--porcelain') or out('log', '--oneline', '-1', 'HEAD', '--branches', '--not', '--remotes')
+                    or out('stash', 'list'))
+    except Exception:
+        return False
+
+
+def clean_clones(hours=3):
+    """임시 폴더에 남은 git 사본 중 그 시간 넘게 안 바뀌고 모두 원격에 올라간 것만 지움(사본 폴더만 — 옆 파일은 48시간 규칙).
+    12/23: API 실행기 일감이 장부 사본(1.5GB 안팎)을 /tmp에 받고 남겨 하루 만에 90%를 넘었다."""
+    me, cut, opened, n, freed = os.getuid(), time.time() - hours * 3600, open_paths(), 0, 0
+    for base in TMP_DIRS:
+        if not os.path.isdir(base):
+            continue
+        repos = []
+        for dp, dns, fns in os.walk(base):
+            if '.git' in dns or '.git' in fns:
+                repos.append(dp)
+                dns[:] = []
+            elif dp[len(base):].count(os.sep) >= 3:
+                dns[:] = []
+        for p in repos:
+            try:
+                if p == base or os.lstat(p).st_uid != me or (newest_mtime(p) or time.time()) > cut:
+                    continue
+            except OSError:
+                continue
+            if any(o == p or o.startswith(p + '/') for o in opened) or not pushed_clean(p):
+                continue
+            size = sum(k for k, _ in du_k(p, 0)[-1:]) * 1024
+            shutil.rmtree(p, ignore_errors=True)
+            n, freed = n + 1, freed + size
+            print(f'올라간 임시 사본 지움: {mask(p)}')
+    return {'n': n, 'gb': round(freed / GB, 2)}
+
+
 def dead_bundles(hours=3):
     """끊긴 backup-drive가 남긴 <뿌리>/backup/drive-<날짜>/ (저장소 묶음 — 거울에서 언제든 다시 만드는 임시물).
     backup-drive 한도가 60분이라 3시간 넘게 안 바뀐 것은 죽은 회차의 것."""
@@ -225,6 +268,11 @@ def write(path, obj):
 def watch(a):
     t = now()
     gb = dead_bundles()
+    clones = clean_clones()
+    if df('/')['pct'] >= 85:   # npm 내려받기 캐시는 다시 받으면 되는 것(12/23 약 1GB)
+        cache = os.path.join(ROOT, 'home', '.npm', '_cacache')
+        if os.path.isdir(cache) and not any(o.startswith(cache) for o in open_paths()):
+            shutil.rmtree(cache, ignore_errors=True)
     d = df('/')
     state_p = os.path.join(ROOT, 'state', 'disk_watch.json')
     try:
@@ -235,6 +283,8 @@ def watch(a):
     rec = {'at': t.strftime('%Y-%m-%d %H:%M'), **d, 'level': 'ok'}
     if gb:
         rec['dead_bundles_gb'] = gb
+    if clones['n']:
+        rec['clones'] = clones
     if d['pct'] >= 90:
         rec['level'] = 'high'
         rec['clean'] = clean(72)

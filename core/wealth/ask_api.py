@@ -43,6 +43,11 @@ try:   # 공용 통로(키 나눔·장부·예산판) — 서버 키가 있으�
     import claude_api as CA
 except Exception:  # noqa: BLE001
     CA = None
+try:   # 12/23 석스님 기본 모토(core/future/MOTTO.md) — 못 읽어도 답은 원래대로 나간다
+    from motto import guide as motto_guide
+except Exception:  # noqa: BLE001
+    def motto_guide(app):
+        return ''
 KEY_RE = re.compile(r'sk-ant-[A-Za-z0-9_\-]+')
 
 DAY_CAP = 30          # 하루 30문(넘으면 B로)
@@ -757,7 +762,7 @@ class Asker:
                 if kind == 'fact':
                     sysm = SYSTEM + '\n\n' + FACT_OUT
                 else:
-                    sysm = SYSTEM + f"\n\n너의 자리: 위원 {s[-1]} '{LENS[s][0]}' — {LENS[s][1]} 다른 위원의 의견은 보지 않는다.\n\n" + MEMBER_OUT
+                    sysm = SYSTEM + f"\n\n너의 자리: 위원 {s[-1]} '{LENS[s][0]}' — {LENS[s][1]} 다른 위원의 의견은 보지 않는다." + motto_guide('wealth') + '\n\n' + MEMBER_OUT
                 out, u = call(key, model, sysm, user, MEMBER_TOK, MEMBER_S)
                 if not _ok_member(out, kind == 'fact'):
                     raise ShapeError('칸이 틀림(line·conclusion) 받은 것: ' + json.dumps(out, ensure_ascii=False)[:300])
@@ -797,7 +802,7 @@ class Asker:
                 self._set(qid, progress={'merge': 'run'})
                 left = max(8, MERGE_S - max(0, time.time() - t0 - MEMBER_S))
                 mu = '[질문]\n' + q + '\n\n[위원 의견]\n' + json.dumps([{'위원': m['lens'], **m['out']} for m in ms], ensure_ascii=False)
-                v, err = timed(lambda: call(key, model, MERGE_SYS, mu, MERGE_TOK, left), left)
+                v, err = timed(lambda: call(key, model, MERGE_SYS + motto_guide('wealth'), mu, MERGE_TOK, left), left)
                 if v and isinstance(v[0], dict) and norm_concl(v[0].get('conclusion')) and isinstance(v[0].get('line'), str):
                     v[0]['conclusion'] = norm_concl(v[0]['conclusion'])
                     fin = _clean(v[0])
