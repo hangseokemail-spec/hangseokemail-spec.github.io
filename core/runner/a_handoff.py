@@ -11,6 +11,13 @@ core/a/LIMIT.json 의 until(KST)이 지금 뒤면, 그 사이에 도는 A 몫(co
   a_handoff.py auto  [--hub .] [--now ISO]   자동 표시만 판단해 보여 줌(시험, 쓰지 않음)
   a_handoff.py set   --until ISO [--since ISO] [--why 글] [--by 이름]   손 표시(세션·예약이 한도를 봤을 때)
   a_handoff.py clear [--by 이름]                                   표시 끄기
+  a_handoff.py close [--hub .] [--now ISO]   창 끝 마무리만 판단해 보여 줌(시험, 쓰지 않음)
+
+창 끝 마무리(12/24 석스님 "서버 코드로" — 예약 세션은 허브에 못 써서 쓰는 일은 서버가): LIMIT.json until 이 지나면 한 번
+① until 뒤 시각인데 아직 안 잡힌 A한도 일감을 '처리: … A 복귀로 취소'로 닫아 inbox/done/ 으로, ② 그 창에 B가 대신 한 결과
+(core/b/results/<날짜>/A한도-*.md)에서 A가 받을 줄('제 안: A'·'전략실 몫')만 모아 hq 편지 한 장(없으면 안 씀),
+③ core/a/duet_log.md 에 한 줄, ④ LIMIT.json closed_for = until(같은 창은 다시 안 함). 공개 허브라 보유·비중·계좌·가족·건강 낱말이나
+키 모양이 든 줄은 옮기지 않고 파일 이름만 남긴다. 창이 끝난 지 72시간 넘은 표시는 건드리지 않는다.
 
 자동 표시(12/20 석스님 "계정 a의 연산이 다 떨어지면 자연스럽게 계정 b가 이어받을 수 있게 … 월욜 오후 8시이후로는 다시 계정 a",
 "매주 토,일, 월 … 이건 매주"): core/a/WATCH.json 의 창(기본 토 00:00 ~ 월 20:00) 안에서 A 맥박 예약이 쓰는
@@ -33,7 +40,7 @@ until = 창 끝(월 20:00), since = 마지막 맥박, set_by = auto 로 채운�
   · 같은 이름 파일이 core/b/inbox · inbox/done · inbox/hold 어디든 있으면 다시 쓰지 않는다.
   · job "at"은 "HH:MM" 하나 또는 목록(하루 여러 번 — 시각마다 한 장, 파일 이름에 시각이 들어 겹치지 않음).
 """
-import argparse, datetime as dt, json, os, sys
+import argparse, datetime as dt, json, os, re, sys
 
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -278,8 +285,157 @@ def auto(hub, now, dry=False, say=print):
     return r
 
 
+CLOSE_TAGS = ('제 안: A', '제 안:A', '전략실 몫')
+NOISE = ('몫: 없음', '고치기 없음', '손대지 않음', '하지 않음')   # '전략실 몫: 없음' 같은 빈 줄은 안 옮김
+SECRET_WORDS = ('보유 종목', '보유종목', '보유 비중', '비중', '계좌', '평단', '수량', '자산관리사', '장부', '가족', '아이 ', '자녀',
+                '건강', '병원', '진료', '법률', '소송', '비밀번호', '토큰', 'token', 'password', 'api_key', 'API 키')
+SECRET_RE = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|AKIA[0-9A-Z]{12,}|[A-Za-z0-9+/_-]{40,})')
+
+
+def safe_line(line):
+    """공개 허브에 옮겨도 되는 줄이면 True — 보유·계좌·가족·건강 낱말, 키 모양이 없을 때만."""
+    low = line.lower()
+    return not any(w.lower() in low for w in SECRET_WORDS) and not SECRET_RE.search(line)
+
+
+def close_due(hub, now):
+    """창 끝 마무리를 할 때면 (until, since, LIMIT dict), 아니면 None."""
+    p = os.path.join(hub, 'core', 'a', 'LIMIT.json')
+    if not os.path.exists(p):
+        return None
+    d = _load(p, None)
+    if not isinstance(d, dict):
+        return None
+    u = parse_t(d.get('until'))
+    if not u or now < u or now - u > dt.timedelta(hours=72):
+        return None
+    if d.get('closed_for') == u.astimezone(KST).isoformat(timespec='minutes'):
+        return None
+    return u, parse_t(d.get('since')), d
+
+
+def _job_time(name):
+    m = re.match(r'(\d{8})-(\d{4})-A한도-', name)
+    if not m:
+        return None
+    try:
+        return dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
+    except ValueError:
+        return None
+
+
+def close_plan(hub, now):
+    """(취소할 일감 이름들, [(결과 파일, 줄)], 빼낸 줄 수, 본 결과 파일 수, until, since) 또는 None."""
+    due = close_due(hub, now)
+    if not due:
+        return None
+    until, since, _ = due
+    inbox = os.path.join(hub, 'core', 'b', 'inbox')
+    cancel = []
+    for n in sorted(os.listdir(inbox)) if os.path.isdir(inbox) else []:
+        t = _job_time(n)
+        if not t or t < until or not n.endswith('.md'):
+            continue
+        try:
+            txt = open(os.path.join(inbox, n), encoding='utf-8').read()
+        except OSError:
+            continue
+        if not re.search(r'^\s*(?:[-*>]\s*)?\**처리\**\s*:', txt, re.M):
+            cancel.append(n)
+    first = (since or until - dt.timedelta(days=2)).astimezone(KST).date()
+    last = until.astimezone(KST).date()
+    items, hidden, files = [], 0, 0
+    day = first
+    while day <= last:
+        d = os.path.join(hub, 'core', 'b', 'results', day.strftime('%Y%m%d'))
+        for n in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if not (n.startswith('A한도-') and n.endswith('.md')):
+                continue
+            files += 1
+            try:
+                lines = open(os.path.join(d, n), encoding='utf-8').read().splitlines()
+            except OSError:
+                continue
+            rel = f'core/b/results/{day:%Y%m%d}/{n}'
+            for ln in lines:
+                if any(tag in ln for tag in CLOSE_TAGS) and not (len(ln) < 90 and any(w in ln for w in NOISE)):
+                    if safe_line(ln):
+                        items.append((rel, ln.strip()[:240]))
+                    else:
+                        hidden += 1
+                        items.append((rel, '(옮기지 않은 줄 — 원문에서 확인)'))
+        day += dt.timedelta(days=1)
+    return cancel, items[:40], hidden, files, until, since
+
+
+def close(hub, now, dry=False, say=print):
+    """창 끝 마무리. 쓴 파일 경로 목록."""
+    cp = close_plan(hub, now)
+    if not cp:
+        return []
+    cancel, items, hidden, files, until, since = cp
+    now = now.astimezone(KST)
+    wrote = []
+    stamp = now.strftime('%Y-%m-%d %H:%M')
+    inbox = os.path.join(hub, 'core', 'b', 'inbox')
+    for n in cancel:
+        say('A 복귀 취소:', n)
+        if dry:
+            continue
+        src = os.path.join(inbox, n)
+        txt = open(src, encoding='utf-8').read()
+        os.makedirs(os.path.join(inbox, 'done'), exist_ok=True)
+        with open(os.path.join(inbox, 'done', n), 'w', encoding='utf-8') as f:
+            f.write(f'처리: {stamp} A 복귀로 취소(서버 a_handoff close — 원래 시각이 표시 끝 {until:%m/%d %H:%M} 뒤)\n' + txt)
+        os.remove(src)
+        wrote += [f'core/b/inbox/done/{n}']
+    letter = ''
+    if items:
+        letter = f'{now:%Y%m%d-%H%M}-duet-A복귀-넘겨받을것.md'
+        body_lines = [f'- [{rel}] {ln}' for rel, ln in items]
+        text = (f'- 보낸 곳: 서버 signal-watch(a_handoff close)\n- 받는 곳: hq\n- 급함: 다음 정기\n- 종류: 결과\n\n'
+                f'계정 A 한도 표시가 {until:%m/%d %H:%M}에 끝났습니다(since {since:%m/%d %H:%M}). ' if since else
+                f'- 보낸 곳: 서버 signal-watch(a_handoff close)\n- 받는 곳: hq\n- 급함: 다음 정기\n- 종류: 결과\n\n'
+                f'계정 A 한도 표시가 {until:%m/%d %H:%M}에 끝났습니다. ')
+        text += (f'그동안 B가 대신 한 결과 {files}장 중 A가 판단하거나 고칠 줄만 모았습니다. 이미 처리했으면 이 편지에 처리 줄만 다세요.\n\n'
+                 + '\n'.join(body_lines) + '\n')
+        if hidden:
+            text += f'\n- 공개 허브라 옮기지 않은 줄 {hidden}개 — 위 파일 원문에서 보세요.\n'
+        text += '\n막힌 것: 없음\n'
+        say('A 복귀 편지:', letter)
+        if not dry:
+            d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+            os.makedirs(d, exist_ok=True)
+            with open(os.path.join(d, letter), 'w', encoding='utf-8') as f:
+                f.write(text)
+            wrote.append(f'core/signal/hq/inbox/{letter}')
+    line = (f'- {stamp} KST A 복귀(서버) — 표시 끝 {until:%m/%d %H:%M}, 취소한 일감 {len(cancel)}, '
+            f'B 결과 {files}장, 편지 {letter or "없음"}\n')
+    say('A 복귀 기록:', line.strip())
+    if not dry:
+        lp = os.path.join(hub, 'core', 'a', 'duet_log.md')
+        new = not os.path.exists(lp)
+        with open(lp, 'a', encoding='utf-8') as f:
+            if new:
+                f.write('# 듀엣 A 넘김 기록\n')
+            f.write(line)
+        p = os.path.join(hub, 'core', 'a', 'LIMIT.json')
+        d = _load(p, {})
+        d['closed_for'] = until.astimezone(KST).isoformat(timespec='minutes')
+        d['closed_at'] = now.isoformat(timespec='minutes')
+        with open(p, 'w', encoding='utf-8') as f:
+            json.dump(d, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+        wrote += ['core/a/duet_log.md', 'core/a/LIMIT.json']
+    return wrote
+
+
 def run(hub, now, dry=False, say=print):
     wrote = []
+    try:  # 12/24 창 끝 마무리 — 자동 판단보다 먼저(같은 회차에 새 표시가 켜져도 지난 창 마무리는 한 번)
+        close(hub, now, dry, say)
+    except Exception as e:  # noqa: BLE001
+        say('A 복귀 마무리 오류:', e.__class__.__name__, str(e)[:120])
     try:
         auto(hub, now, dry, say)
     except Exception as e:  # noqa: BLE001 — 자동 판단이 깨져도 손 표시 넘김은 그대로
@@ -303,7 +459,7 @@ def run(hub, now, dry=False, say=print):
 
 def main():
     ap = argparse.ArgumentParser(description='A 한도 → A 몫 B 일감 넘김')
-    ap.add_argument('what', choices=['plan', 'run', 'auto', 'set', 'clear'])
+    ap.add_argument('what', choices=['plan', 'run', 'auto', 'set', 'clear', 'close'])
     ap.add_argument('--until')
     ap.add_argument('--since')
     ap.add_argument('--why', default='')
@@ -313,6 +469,10 @@ def main():
     a = ap.parse_args()
     now = parse_t(a.now) if a.now else dt.datetime.now(KST)
     hub = os.path.abspath(a.hub)
+    if a.what == 'close':
+        cp = close_plan(hub, now)
+        print('할 것 없음' if not cp else f'취소 {len(cp[0])} · 모을 줄 {len(cp[1])}(옮기지 않음 {cp[2]}) · B 결과 {cp[3]}장 · 표시 끝 {cp[4]:%m/%d %H:%M}')
+        return
     if a.what == 'auto':
         print(auto_check(hub, now) or '할 것 없음')
         return
