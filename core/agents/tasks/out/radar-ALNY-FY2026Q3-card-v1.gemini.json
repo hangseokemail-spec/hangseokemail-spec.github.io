@@ -1,0 +1,199 @@
+{
+ "id": "radar-ALNY-FY2026Q3-card-v1",
+ "to": "gemini",
+ "title": "실적 레이더 어닝콜 풀이 ALNY-FY2026Q3 카드",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-24T04:23:37+09:00",
+ "result": {
+  "prepared": [
+   {
+    "topic": "분기 요약",
+    "by": "Yvonne L. Greenstreet",
+    "ko": "그린스트리트(CEO)는 3분기 제품 매출이 전년 동기 대비 52% 증가한 약 13억 달러를 기록했다고 밝혔다. TTR 프랜차이즈 매출은 전년 대비 약 60% 늘어난 11억 5,000만 달러로 집계됐다. 올해 확대한 영업 인력이 의사 접촉을 늘리고 있으나 실제 신규 처방으로 이어지는 데 시간이 걸린다며 현재 수요 증가 속도에 만족하지 않는다고 평가했다.",
+    "quote": "Our third quarter product revenues grew 52% year-over-year to approximately $1.3 billion",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "TTR 실적",
+    "by": "Tolga Tanguler",
+    "ko": "탕굴러(CCO)는 3분기 합산 순제품 매출이 12억 9,000만 달러로 전년 대비 52%, 전분기 대비 10% 늘었다고 밝혔다. TTR 매출은 11억 5,000만 달러로 전년 대비 59%, 전분기 대비 12% 증가했다. 미국 TTR 매출의 전분기 대비 약 1억 달러 증가는 수요 증가 8,100만 달러, 재고 효과 1,700만 달러, 일회성 총매출 대비 순매출(GTN) 조정 약 1,000만 달러에 힘입었다.",
+    "quote": "global net product revenues reached $1.15 billion in the third quarter",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "시장 확대",
+    "by": "Tolga Tanguler",
+    "ko": "탕굴러는 3분기 전체 ATTR-CM 처방이 전년 대비 약 40% 증가했으며, 유병 환자의 약 80%가 아직 치료를 받지 않았다고 설명했다. 미국 출시 이후 신규 고유 처방의가 2,000명을 넘었으나 전체 활동 처방의의 약 3분의 1만 Amvutra를 처방한 상태다. 영업망 확대 이후에도 수요 증가율 가속화는 아직 나타나지 않았다고 밝혔다.",
+    "quote": "approximately 80% of prevalent ATTR-CM patients remain untreated",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "처방 점유율",
+    "by": "Tolga Tanguler",
+    "ko": "탕굴러는 ATTR-CM 출시 18개월 만에 Amvutra가 CM·PM 합산 전체 TTR 처방(TRX)의 약 24%를 차지했다고 밝혔다. 신규 브랜드 처방(NBRX) 점유율은 30%를 웃도는 수준을 유지하고 있다. 앞으로는 신규 시작과 지속 투약을 함께 반영하는 TRX를 중심으로 성과를 보고한다고 설명했다.",
+    "quote": "Amvutra already represents approximately 24% of all prescriptions in the total TTR category",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "접근성·규제",
+    "by": "Tolga Tanguler",
+    "ko": "탕굴러는 Amvutra가 보험 가입자의 약 99%에 접근성을 확보했고 환자의 약 90%가 거주지 약 10마일 이내에서 투약 가능하다고 밝혔다. 다만 CMS의 340B 메디케어 Part B 상환 축소 최종 규칙이 곧 나올 예정이며, 2027년 1월 1일 시행 시 병원들의 조달·투약 장소 재검토와 소송 가능성이 있다고 전했다. 유나이티드헬스는 10월 1일부터 Medicare Advantage 1차 치료 정책을 더 엄격하게 적용했다.",
+    "quote": "effective October 1st, UnitedHealth implemented a more restrictive first-line ambulator policy",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "임상 확대",
+    "by": "Pushkal Garg",
+    "ko": "가르그(CR&D)는 CardioTransform 실패 원인으로 70% 미만의 낮은 TTR 억제, 중증 환자 편중, 심혈관 사망 중심의 평가 지표를 꼽았다. 조기 진단과 SGLT2 억제제 병용 증가로 사건 발생률이 낮아지는 추세에 대응해 Triton-CM 표본을 500명 늘려 총 2,250명으로 확대한다고 발표했다. NT-proBNP 기준으로 초기 환자를 더 선별하며 2030년 출시 목표는 바뀌지 않는다고 밝혔다.",
+    "quote": "increase the sample size by 500 patients to a total of 2,250 patients",
+    "loc": "prepared#4"
+   },
+   {
+    "topic": "헌팅턴 임상",
+    "by": "Pushkal Garg",
+    "ko": "가르그는 폴란드 EHDN 학회에서 발표한 브라조시란(ALN-HTT02) 1상 중간 결과에서 단일 투여 후 뇌척수액(CSF) 변이 헌팅틴 평균 최대 감소율이 두 분석법 기준 60~64%(개별 최대 83%)였다고 밝혔다. 5개 코호트에서 용량 의존적 안전성 신호나 중추신경계 염증·NfL 상승·뇌실 확장이 관찰되지 않았다. 규제 협의 후 2027년 위약 대조 핵심 임상을 시작할 계획이다.",
+    "quote": "mean maximum reductions of CSF mutant Huntington of 60 to 64 percent",
+    "loc": "prepared#4"
+   },
+   {
+    "topic": "재무·가이던스",
+    "by": "Jeffrey V. Poulton",
+    "ko": "폴턴(CFO)은 3분기 협력 매출이 지난해 로슈 일회성 마일스톤 3억 달러 기저 효과로 전년 대비 80% 줄어든 7,100만 달러, 로열티 매출은 2배 이상 늘어난 9,500만 달러였다고 밝혔다. 제품 매출총이익률은 Amvutra 로열티 증가 영향으로 5%포인트 하락한 72%였고, 비GAAP 영업이익은 4억 2,500만 달러(-11%)를 기록했다. GAAP 순이익 22억 달러에는 미국 이연법인세자산 평가충당금 환입 약 19억 달러가 포함됐다.",
+    "quote": "land at the low end of our $4.2 billion to $4.5 billion range",
+    "loc": "prepared#5"
+   }
+  ],
+  "claims": [
+   {
+    "topic": "TTR 매출",
+    "dir": "up",
+    "text": "3분기 전체 TTR 매출이 11억 5,000만 달러로 전년 동기 대비 약 60%(정확히 59%) 증가했다.",
+    "quote": "We generated total TTR revenues of $1.15 billion during the third quarter",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "시장 성장",
+    "dir": "up",
+    "text": "3분기 전체 ATTR-CM 처방 건수가 전년 동기 대비 약 40% 늘며 견조한 시장 성장이 이어졌다.",
+    "quote": "Total ATTR-CM prescriptions grew nearly 40% year-over-year in the third quarter",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "신규 처방",
+    "dir": "up",
+    "text": "Amvutra의 신규 브랜드 처방(NBRX) 점유율이 30% 이상에서 안정적으로 유지되고 있다.",
+    "quote": "our share of new-to-brand prescriptions, or NBRX, we previously reported, has stayed stable",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "보험 접근성",
+    "dir": "up",
+    "text": "Amvutra가 보험 가입 대상자의 약 99%에 접근성을 확보했다.",
+    "quote": "approximately 99% of covered lives having access",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "임상 일정",
+    "dir": "mixed",
+    "text": "Triton-CM 표본을 2,250명으로 늘렸지만 2030년 출시 목표 일정은 변하지 않을 것으로 예상했다.",
+    "quote": "we do not expect this expansion to change our expected launch timeline",
+    "loc": "prepared#4"
+   },
+   {
+    "topic": "안전성",
+    "dir": "up",
+    "text": "브라조시란 1상 5개 코호트에서 현재까지 용량 의존적 안전성 신호가 나타나지 않았다.",
+    "quote": "no dose-dependent safety signals have been observed to date",
+    "loc": "prepared#4"
+   },
+   {
+    "topic": "수익성",
+    "dir": "down",
+    "text": "비GAAP 영업이익은 협력 매출 감소 영향으로 전년 대비 11% 줄어든 4억 2,500만 달러였다.",
+    "quote": "We achieved non-GAAP operating income of $425 million",
+    "loc": "prepared#5"
+   }
+  ],
+  "changed": [
+   {
+    "kind": "up",
+    "text": "Triton-CM 등록 규모가 지난 분기 1,715명 확대 발표에서 이번 분기 500명 추가 확대(총 2,250명)로 커졌다.",
+    "quote": "amending the protocol to further increase the sample size by 500 patients",
+    "loc": "prepared#4",
+    "prev_quote": "expand enrollment by approximately 500 patients to 1,715 total",
+    "prev_loc": "prepared#5"
+   },
+   {
+    "kind": "risk",
+    "text": "340B 최종 규칙 시행(2027년 1월 1일) 영향 관찰을 위해 예년과 달리 1월 JPMorgan 콘퍼런스에서 2027년 제품 매출 가이던스를 제시하지 않고 2월 중순으로 미뤘다.",
+    "quote": "not be providing 2027 product revenue guidance at JPMorgan as in past years",
+    "loc": "prepared#5",
+    "prev_quote": null,
+    "prev_loc": null
+   },
+   {
+    "kind": "down",
+    "text": "FY2026 TTR 매출 가이던스 범위 42억~45억 달러를 유지했으나 예상 착지점을 범위 하단(42억 달러)으로 낮춰 제시했다.",
+    "quote": "land at the low end of our $4.2 billion to $4.5 billion range",
+    "loc": "prepared#5",
+    "prev_quote": "update of our TTR revenue guidance to $4.2 to $4.5 billion",
+    "prev_loc": "prepared#3"
+   },
+   {
+    "kind": "new",
+    "text": "10월 1일부터 유나이티드헬스가 Medicare Advantage 1차 치료 정책을 더 엄격하게 변경했다는 신규 접근성 변수가 추가됐다.",
+    "quote": "effective October 1st, UnitedHealth implemented a more restrictive first-line ambulator policy",
+    "loc": "prepared#3",
+    "prev_quote": null,
+    "prev_loc": null
+   }
+  ],
+  "guide": [
+   {
+    "item": "FY2026 TTR 제품 매출",
+    "value": "42억~45억 달러 범위 하단(42억 달러 예상, 전년 대비 약 70%·17억 달러 성장)",
+    "vs_prev": "내림",
+    "quote": "land at the low end of our $4.2 billion to $4.5 billion range",
+    "loc": "prepared#5"
+   },
+   {
+    "item": "2027년 제품 매출 가이던스 시점",
+    "value": "1월 JPMorgan 미제시, 2월 중순 4분기·연간 실적 발표 시 제시",
+    "vs_prev": "처음",
+    "quote": "instead expect to do so in conjunction with our fourth quarter",
+    "loc": "prepared#5"
+   },
+   {
+    "item": "Nucreceran ATTR-CM 출시 목표",
+    "value": "2030년(임상 성공·규제 승인 전제)",
+    "vs_prev": "유지",
+    "quote": "does not change our expected ATTR Mare Maldi launch timing of 2030",
+    "loc": "prepared#2"
+   },
+   {
+    "item": "브라조시란 핵심 임상 개시",
+    "value": "2027년(규제 협의 전제)",
+    "vs_prev": "처음",
+    "quote": "large placebo-controlled pivotal study, which we plan to initiate in 2027",
+    "loc": "prepared#4"
+   }
+  ],
+  "watch": [
+   "2026년 12월 ASH 학회 ALN-6400 1상 결과와 2027년 2월 중순 4분기 실적 발표 때 공개될 ALN-6400 2상(HHT)·ALN-2232 1상(비만) 결과",
+   "2027년 1월 1일 시행 예정인 CMS 340B 최종 규칙 내용과 병원들의 조달 경로(340B 유지·WAC 전환·대체 투약 장소) 이동 여부",
+   "4분기 TTR 매출이 연간 하단 가이던스(42억 달러)를 맞추는지와 2027년 2월 중순 제시될 2027년 제품 매출 가이던스"
+  ],
+  "tone": {
+   "supply": null,
+   "guide_dir": "lower",
+   "note": "3분기 매출 52% 늘었으나 연간 TTR 42억 달러 하단 전망",
+   "say": "영업망 확대가 아직 신규 처방 가속으로 이어지지 못했다",
+   "risk_new": [
+    "CMS 340B 최종 규칙에 따른 4분기 병원 발주 변동성과 2027년 가격·물량 불확실성",
+    "10월 1일 유나이티드헬스 Medicare Advantage 1차 치료 정책 강화로 인한 신규 환자 지연 가능성",
+    "초기 처방의 확대에 따른 전환 지연으로 2026년 영업망 확대 매출 기여가 제한적일 가능성"
+   ]
+  }
+ }
+}

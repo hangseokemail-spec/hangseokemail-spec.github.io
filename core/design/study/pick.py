@@ -5,6 +5,7 @@
   pick.py --frames [--field ppt]         작품 한 벌의 틀(색의 짝, 도형, 유지되는 모양, 뼈대) 여섯. 최근 것부터
   pick.py --how [단계] [--field ppt]     전문가가 일하는 방법 여덟(단계: 처음 정하기, 뼈대, 글자, 색, 도형, 그림, 움직임, 고치기, 보여 주기)
   pick.py --color [--env …] [--image …] [--context …] [--field app]   환경·이미지·맥락에 맞는 색 한 벌 넷
+  pick.py --art 사진 [찾을 말] [--field app]   캐릭터·사진·일러스트·글자·움직임·영상·정보그림·아름다움 카드 여덟
 원본이 나온 때(made.at)가 최근일수록 앞선다: 여섯 달 안 +2, 한 해 안 +1, 그보다 오래됐거나 모르면 0(README 3-1절).
 """
 import argparse, collections, datetime as dt, glob, json, os, re
@@ -90,6 +91,19 @@ def choose(got, n=6, loose=2):
     return out + rest[:min(loose, n - len(out))]
 
 
+ARTS = '캐릭터 사진 일러스트 글자 움직임 영상 정보그림 아름다움 공간 물건 한국미 자연 세계무늬 만화 인기 잡지'.split()
+
+
+def arts(a):
+    """갈래(art) 카드. 찾을 말이 있으면 이름·쓰임·값에 그 말이 든 것만."""
+    got = [c for c in cards() if c.get('art') == a.art and (not a.field or c.get('field') in (a.field, 'all'))
+           and c.get('rebuild') is not False and (not a.sit or a.sit in json.dumps(c, ensure_ascii=False))]
+    for c in sorted(got, key=lambda c: (-fresh(c), -newest(c), c['id']))[:8]:
+        vals = ', '.join(f'{k} {v}' for k, v in (c.get('values') or {}).items())
+        print(f"[{c['id']}]{when(c)} {c.get('name', '')[:50]} | {vals[:220]} | {str(c.get('use', ''))[:100]} | 피할 때: {str(c.get('avoid', ''))[:80]}")
+    print(f'{len(got)}장 가운데 {min(len(got), 8)}장. 자세히는 --get <id>' if got else '맞는 카드가 아직 없음')
+
+
 WORDS = {'env': ('환경', '밝은 방|어두운 화면|큰 무대|햇빛 아래|종이'), 'image': ('이미지', '사진|삽화|차트|글자만|캐릭터|물건'),
          'context': ('맥락', '경고|축하|차분한 보고|설득|설명|놀이|추모와 기억|고급|계절')}
 
@@ -135,6 +149,7 @@ def main():
     ap.add_argument('--frames', action='store_true')
     ap.add_argument('--how', nargs='?', const='')
     ap.add_argument('--color', action='store_true')
+    ap.add_argument('--art', choices=ARTS)
     for k in ('env', 'image', 'context'):
         ap.add_argument('--' + k)
     a = ap.parse_args()
@@ -161,6 +176,9 @@ def main():
         return
     if a.color:
         colors(a)
+        return
+    if a.art:
+        arts(a)
         return
     if not (a.sit and a.con):
         ap.error('상황과 내용을 적으세요(README 4절)')

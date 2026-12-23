@@ -1,0 +1,116 @@
+{
+ "id": "radar-HTFL-FY2026Q3-qa-v1",
+ "to": "gemini",
+ "title": "실적 레이더 어닝콜 풀이 HTFL-FY2026Q3 질의응답",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-24T04:25:30+09:00",
+ "result": {
+  "qa": [
+   {
+    "n": 1,
+    "topic": "제품",
+    "asker": "Robbie Morkus",
+    "firm_ko": "JP모건",
+    "q_short": "TCT P4 임상 반응과 FFRCT 성장 배경",
+    "q_ko": "모커스(JP모건)는 TCT 학회 P4 발표 이후 병원·의료진 반응이 어떤지 물었다. 이어 2분기 대비 크게 개선된 FFRCT 실적이 기존 계정과 신규 계정 중 어디서 나오는지 질문했다.",
+    "a_by": "John C.M. Farquhar",
+    "a_role": "CEO",
+    "a_ko": "파쿼(CEO)는 단일 제품과 달리 전체 진료 과정을 잇는 통합 플랫폼의 강점이 부각됐다고 답했다. ①P4와 Navigate PCI 데이터를 통해 Navigator가 전향적 정확도와 RCT 근거를 갖춘 유일한 PCI 계획 도구가 됐고 ②Boston Scientific 협력으로 CT 기반 경로 인지도가 더 높아질 것이라고 설명했다. 다만 학회 직후라 최종 시장 파급력을 단정하기는 이르다고 말을 아꼈다. FFRCT는 신규 계정 추가와 기존·신규 양측의 높은 활용률이 고르게 뒷받침하는 장기 성장 엔진이라고 덧붙였다.",
+    "quote": "first and only PCI planning tool backed by prospectively validated accuracy",
+    "quote_loc": "qa#1.1"
+   },
+   {
+    "n": 2,
+    "topic": "가이던스",
+    "asker": "John",
+    "firm_ko": "스티펠",
+    "q_short": "4분기 둔화 배경과 DECIDE 데이터 반응",
+    "q_ko": "존(스티펠)은 3분기 호실적에도 연간 가이던스가 4분기 성장 둔화를 시사하는 배경을 물었다. 또한 AHA에서 공개된 DECIDE 1년 데이터에 대한 의료진 반응도 질문했다.",
+    "a_by": "Vikram Verghese·John C.M. Farquhar",
+    "a_role": "CFO·CEO",
+    "a_ko": "버기스(CFO)는 4분기 FFRCT 가이던스가 전년 동기 대비 약 37% 물량 성장을 뜻하며 컨센서스를 약 10%포인트 웃돈다고 밝혔다. 3분기 ASP가 예상을 소폭 웃돌았지만 ASP 가정은 유지했고, Plaque는 2026년 계약 인상이 거의 끝나 4분기 가격이 전분기 대비 보합일 것이라고 설명했다. 연휴 계절성과 초과 달성 여력을 남기는 보수적 가이던스 원칙도 반영했다. 파쿼(CEO)는 2만 2,000명 이상 등록된 DECIDE 1년 결과(LDL 목표 90일 내 50% 달성·1년 유지, 주요 심혈관 사건 34% 감소)가 Plaque 채택에 우호적이라며 앞으로 의학 교육으로 확산을 뒷받침할 것이라고 말했다.",
+    "quote": "On FFRCT, relative to Q4, our guide implies nearly 37% year-over-year volume growth.",
+    "quote_loc": "qa#2.1"
+   },
+   {
+    "n": 3,
+    "topic": "마진",
+    "asker": "Doug Schenkel",
+    "firm_ko": "UBS",
+    "q_short": "Plaque·FFRCT 동시 처방과 2027 수익성 균형",
+    "q_ko": "솅켈(UBS)은 동일 의료기관 내 Plaque와 FFRCT 동시 처방 추이와 스캔당 매출 함의를 물었다. 이어 조정 EBITDA 손실이 400만 달러 미만으로 줄어든 가운데 2027년 투자와 수익성 사이의 균형 계획을 질문했다.",
+    "a_by": "John C.M. Farquhar·Vikram Verghese",
+    "a_role": "CEO·CFO",
+    "a_ko": "파쿼(CEO)는 FFRCT가 1,000곳에 도달하는 데 8년이 걸렸지만 Plaque는 2년 만에 1,300곳에 이를 전망이며 보험 커버리지는 전분기 78%에서 82%로 올랐다고 밝혔다. 적용 가능 범위(60%)에는 아직 멀었지만 협착도 40~70% 구간을 넘어 1~40% 경증군까지 확대되고 있다고 설명했다. 다만 급격한 도약보다 꾸준한 증가를 예상하며 과도한 기대는 경계했다. 버기스(CFO)는 2027년 공식 전망은 4분기 콜에서 제시하되 매출 대비 영업비용 비중 하락과 EBIT 손실 축소, R&D·영업 투자 유지를 병행하며 2028년 중반 현금흐름 흑자 전환 목표를 유지한다고 답했다.",
+    "quote": "it took us eight years to get to 1,000 on FFRCT.",
+    "quote_loc": "qa#3.1"
+   },
+   {
+    "n": 4,
+    "topic": "가격",
+    "asker": "Brandon Vasquez",
+    "firm_ko": "William Boyer",
+    "q_short": "3분기 변곡점 배경과 Plaque 계약 갱신 비율",
+    "q_ko": "바스케스(William Boyer)는 신규 임상 발표 전인 3분기에 호실적을 이끈 변곡점이 무엇인지 물었다. 이어 Plaque 미국 보험 커버리지 현황과 2026~2027년 가격 조정을 위해 갱신이 남은 계약 비율을 질문했다.",
+    "a_by": "John C.M. Farquhar·Vikram Verghese",
+    "a_role": "CEO·CFO",
+    "a_ko": "파쿼(CEO)는 Plaque·FFRCT의 고른 강세와 Roadmap~PCI Navigator 통합 플랫폼 완성도, 건강한 CCTA 시장 성장이 3분기 실적을 함께 이끌었다고 답했다. 미국 보험 커버리지 대상 인구는 전분기 78%에서 82%로 늘었다고 확인했다. 버기스(CFO)는 2026년 가격 인상분이 대부분 이미 반영됐으며 다음 큰 단계 상승은 계약상 확정된 2027년 1분기에 온다고 밝혔다. 다만 갱신 잔여 계약의 정확한 비율은 공개하지 않고 현재 컨센서스 Plaque ASP 대비 상방 여지가 있다는 선에서 답했다.",
+    "quote": "the next big step up will come in Q1 of next year",
+    "quote_loc": "qa#4.4"
+   },
+   {
+    "n": 5,
+    "topic": "고객",
+    "asker": "Samantha",
+    "firm_ko": "파이퍼샌들러",
+    "q_short": "2025·2026 신규 계정 코호트 램프업 차이",
+    "q_ko": "사만다(파이퍼샌들러)는 Plaque가 플랫폼에 추가되면서 2025~2026년 신규 계정의 활용률 상승 속도나 매출 생산성이 이전 코호트와 달라졌는지 물었다.",
+    "a_by": "John C.M. Farquhar",
+    "a_role": "CEO",
+    "a_ko": "파쿼(CEO)는 신규 계정이 완전 활용률에 근접하기까지 약 1년이 걸리는 예측 가능한 패턴을 유지하고 있다고 답했다. 2025년에 추가된 340개 코호트와 2026년 신규 계정 모두 만족스러운 추이를 보이고 있으며, 그 안의 Plaque 활용률 증가도 긍정적이라고 평가했다. 다만 기존 코호트 대비 수치상 생산성 격차는 따로 제시하지 않았다.",
+    "quote": "a pretty predictable ramp to get it to a full utilization rate",
+    "quote_loc": "qa#5.1"
+   },
+   {
+    "n": 6,
+    "topic": "가이던스",
+    "asker": "Larry Beigelson",
+    "firm_ko": "웰스파고",
+    "q_short": "2027년 성장·Plaque 가격 및 포톤카운팅 CT 동향",
+    "q_ko": "베이겔슨(웰스파고)은 2027년 매출 성장 방향과 Plaque ASP가 컨센서스를 얼마나 웃돌지 물었다. 또한 CCTA 및 포톤카운팅 CT 도입 현황이 회사에 미치는 영향을 질문했다.",
+    "a_by": "Vikram Verghese·John C.M. Farquhar",
+    "a_role": "CFO·CEO",
+    "a_ko": "버기스(CFO)는 공식 2027년 전망은 4분기 콜에서 내놓겠다고 밝히면서도 사업 모멘텀이 강하다고 말했다. ①FFRCT는 시장 침투율이 아직 50%에 못 미쳐 신규 계정 여력이 크고 2027년부터 전년 대비 가격 변동이 완화될 전망이다. ②Plaque는 2026년 초 약 500곳에서 2027년 초 1,300곳으로 규모가 크게 커지며 1분기 가격은 컨센서스 대비 10%를 소폭 웃돌 것으로 내다봤다. 파쿼(CEO)는 CCTA 시장이 약 20%대 성장을 이어가고 2027년 병원 수가가 11% 인상되며 비침습 검사 내 침투율이 11%에 불과하다고 답했다. 포톤카운팅 CT 역시 주요 CCTA 기관 중심으로 도입되며 추가 호재가 될 것이라고 평가했다.",
+    "quote": "we do anticipate pricing upside in Q1, a little north of 10% versus consensus",
+    "quote_loc": "qa#6.1"
+   },
+   {
+    "n": 7,
+    "topic": "마진",
+    "asker": "Bill",
+    "firm_ko": "캐나코드",
+    "q_short": "신규 계정 동시 도입 및 AI 자율 처리 마진 효과",
+    "q_ko": "빌(캐나코드)은 신규 계정 추가 시 FFRCT와 Plaque를 동시 도입하는지와 연간 340곳 상회 규모를 물었다. 이어 AI 자동화 효율이 매출총이익률에 완전히 반영되는 시점을 질문했다.",
+    "a_by": "John C.M. Farquhar·Vikram Verghese",
+    "a_role": "CEO·CFO",
+    "a_ko": "파쿼(CEO)는 신규 계정을 들일 때 FFRCT와 Plaque를 동시에 도입하고 있다고 답했다. 또한 올해 초 파일럿으로 시작한 자율 처리 이니셔티브가 잘 작동하며 현재 마진 개선에 이미 기여하고 있다고 밝혔다. 버기스(CFO)는 연간 설치 기반 수치는 연 1회만 공개한다는 원칙을 재확인하면서도 2025년 340곳을 웃돌 여지가 크다고 말했다. 2027년에는 Plaque 매출과 자율 처리가 마진 개선을 이끌지만 분석 인력·고객성공팀 충원 비용이 일부 상쇄할 것으로 보며 2028년 매출총이익률 85% 경로를 재확인했다.",
+    "quote": "we're on this path to 85% gross margins in that 2028 timeframe.",
+    "quote_loc": "qa#7.4"
+   },
+   {
+    "n": 8,
+    "topic": "임상",
+    "asker": "David Rescott",
+    "firm_ko": "Bayard",
+    "q_short": "Plaque 활용률 분포와 고위험 무증상 임상 일정",
+    "q_ko": "레스콧(Bayard)은 적용 가능 CCTA 60% 대비 상위·하위 활용률 계정 분포의 차이를 물었다. 이어 고위험 무증상 임상시험 3건의 우선순위와 주요 데이터 발표 시점을 질문했다.",
+    "a_by": "John C.M. Farquhar",
+    "a_role": "CEO",
+    "a_ko": "파쿼(CEO)는 Plaque 신규 사용자가 처음에는 FFRCT와 겹치는 협착도 40~70% 구간을 교두보로 삼는다고 설명했다. 이후 환자 경과를 확인하며 1~40% 경증 협착 구간으로 활용을 넓혀 간다고 답했으나 상·하위 계정의 구체적 비율은 제시하지 않았다. 고위험 무증상 시장(기존 50억 달러 TAM 위 추가 60억 달러 기회)은 기존 플랫폼과 일반 심장내과 영업망을 그대로 활용해 효율적이라고 강조했다. 임상 데이터는 2028년 말부터 발표를 시작하고 2030년 전에 해당 시장에 진입할 계획이라고 밝혔다.",
+    "quote": "expect to begin reporting out data by the end of 2028",
+    "quote_loc": "qa#8.3"
+   }
+  ]
+ }
+}

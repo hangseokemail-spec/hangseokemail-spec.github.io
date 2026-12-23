@@ -15,7 +15,7 @@ two = lambda f, a, b: (f(a, 1), f(b, 1)) if f(a, 1) != f(b, 1) else (f(a, 2), f(
 
 def verdict(o, k=1., dg=0., dm=0., flip=()):
     """값을 바꾼 뒤의 (사는 답, 가진 사람 답)."""
-    x = {a: o[a] for a in ('late', 'er', 'er_lo')}; x['checks'] = [dict(c, ok=not c['ok']) if c['id'] in flip else c for c in o['checks']]
+    x = {a: o[a] for a in ('late', 'er', 'er_lo')} | dict(moat=o.get('moat')); x['checks'] = [dict(c, ok=not c['ok']) if c['id'] in flip else c for c in o['checks']]
     if k != 1 or dg or dm: x['er'], x['er_lo'] = o['_er'](k, dg, dm)
     d = decide(x); return d['entry'], d['holder']
 
@@ -30,6 +30,16 @@ def edge(f, base, far, n=30):
 
 
 def conditions(o):
+    """해자를 아직 확인하지 못한 회사는 숫자만 맞아서는 사세요가 되지 않는다. 숫자의 선은 해자가 확인됐다고 치고 찾은 다음, 사자 줄마다 그 조건을 붙인다."""
+    if o.get('moat') is not False: return numbers(o)
+    st = o['read']['st']; tie = '두 AI가 어닝콜을 읽고 모두 탄탄하다고 보면'
+    if o.get('why') == 'moat':
+        free = o | dict(moat=None); free |= decide(free); L = [x for x in numbers(free) if x['to'] != 'careful' or x['ans'] != ANS['wait']]
+        return [dict(to='buy', ans=ANS['buy'], id='moat', what=tie, now=st, line='둘 다 탄탄', gap='가격은 이미 맞음', near=1, when='report')] + L
+    return [x if x['to'] != 'buy' else {k: v for k, v in x.items() if k != 'x'} | dict(what=x['what'].removesuffix('면') + '고, ' + tie, when='report', both=True, near=max(x['near'], .9)) for x in numbers(o | dict(moat=None))]
+
+
+def numbers(o):
     if 'er' not in o or '_er' not in o: return []
     e0, h0 = o['entry'], o['holder']; bank = o['kind'] == 'bank'; P = o['price']; out = []; ei, hi = ENTRY.index(e0), HOLD.index(h0)
     def add(to, ans, id, what, now, line, gap, near, when, **k): out.append(dict(to=to, ans=ANS[ans], id=id, what=what, now=now, line=line, gap=gap, near=round(abs(near), 3), when=when, **k))
