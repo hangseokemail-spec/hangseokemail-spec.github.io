@@ -176,7 +176,7 @@ def _base(tk, e, home, ko):
     en = e.get('en') or tk
     al = sorted({x for x in (tk.lower(), en.lower(), name, name.replace(' ', '')) if x})
     return {'ticker': tk, 'ko': name, 'en': en, 'alias': al, 'chain': chain, 'node': node, 'mcap_rank': e.get('rank') if e.get('group') != 'core' else None,
-            'sector_ko': None, 'next_date': None, 'group': e.get('group'), 'status': 'pending', **({'also': e['also']} if e.get('also') else {})}
+            'sector_ko': None, 'next_date': None, 'group': e.get('group'), 'status': 'pending', **({'also': e['also']} if e.get('also') else {}), **({'scout': e['scout']} if e.get('scout') else {})}
 
 
 def apply(out, hub=None, cc=None, add_missing=True, ledger=None):
@@ -271,7 +271,7 @@ def apply(out, hub=None, cc=None, add_missing=True, ledger=None):
     # 마디 온도·개수 다시(코드 카드도 넣어서)
     node_temp = {}
     for co in comp.values():
-        if co.get('status') == 'reported' and co.get('chain') and co.get('signal'):
+        if co.get('status') == 'reported' and co.get('chain') and co.get('signal') and not co.get('scout'):
             node_temp.setdefault(f"{co['chain']}/{co['node']}", []).append(co['signal']['score'])
     nt = {}
     for k, ss in node_temp.items():

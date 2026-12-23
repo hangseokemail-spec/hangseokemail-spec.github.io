@@ -43,7 +43,7 @@ const makeAct = ({usd, sgn, esc}) => {
     const u = v => usd(v, z.t), cor = COR[z.stage], part = half ? '시장이 하락 추세라 계획한 돈의 절반만' : cor ? '계획한 돈의 3분의 2만' : '계획한 돈을 다 써도 됩니다';
     const wait = z.early == null ? '주가가 올라도 반년 안에는 살 때가 오지 않습니다' : z.close > z.gate ? `종가가 ${u(z.gate)} 위를 ${z.early}거래일 더 유지하면 삽니다` : `종가가 ${u(z.gate)}를 넘고 ${z.early}거래일 유지하면 삽니다`, H = have(z), q = H.Z[H.at];
     const a = z.state === 'buy' ? ['BUY', z.stage ? `${part}${part.endsWith('만') ? ' 삽니다' : ''}` : `${u(Math.max(z.gate, z.sell))} 위인 동안`] : z.state === 'avoid' ? ['SELL', z.door ? `새로 사지 않습니다. 종가가 ${u(z.gate)} 위면 다음 장에 삽니다` : `새로 사지 않습니다. ${wait}`] : ['HOLD', z.door ? (z.gate > z.close ? `아직 사지 않습니다. 종가가 ${u(z.gate)} 위면 다음 장에 삽니다` : '지금 주가를 유지하면 다음 마감 때 살 때가 됩니다') : wait];
-    const b = q.w === 'SELL' ? ['SELL', `${u(z.sell)} 아래입니다. 모두 팝니다`] : q.w === '일부 SELL' ? ['일부 SELL', half ? '이익 중일 때만 팔아 계획한 돈의 절반을 남깁니다' : '이익 중일 때만 3분의 1을 팝니다'] : ['HOLD', H.Z.length === 3 && RUN[z.stage] ? `종가가 ${u(z.cut)} 아래면 다음 장에 일부 팝니다` : `종가가 ${u(z.sell)} 아래면 다음 장에 모두 팝니다`];
+    const b = q.w === 'SELL' ? ['SELL', z.close >= z.sell ? '파는 가격 아래로 마감했습니다. 모두 팝니다' : `${u(z.sell)} 아래입니다. 모두 팝니다`] : q.w === '일부 SELL' ? ['일부 SELL', half ? '이익 중일 때만 팔아 계획한 돈의 절반을 남깁니다' : '이익 중일 때만 3분의 1을 팝니다'] : ['HOLD', H.Z.length === 3 && RUN[z.stage] ? `종가가 ${u(z.cut)} 아래면 다음 장에 일부 팝니다` : `종가가 ${u(z.sell)} 아래면 다음 장에 모두 팝니다`];
     /* 장중에 오늘 처음 바뀐 답은 마감까지 그 칸에 있어야 한다(규칙은 마감값으로 시험했다) */
     if (z.freshBuy) a.splice(0, 2, '마감 보고 BUY', `오늘 장중에 ${u(z.gate)}를 넘었습니다. 이대로 마감하면 다음 장에 ${half ? '계획한 돈의 절반만 ' : cor ? '계획한 돈의 3분의 2만 ' : ''}삽니다`);
     if (z.freshSell) b.splice(0, 2, '마감 보고 SELL', `오늘 장중에 ${u(z.freshSell[0])} 아래로 내려왔습니다. 이대로 마감하면 다음 장에 ${z.freshSell[1]}`);

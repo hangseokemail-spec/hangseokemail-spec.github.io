@@ -1,8 +1,8 @@
 {
  "v": 1,
- "built": "2026-12-23T16:42+09:00",
+ "built": "2026-12-24T01:52+09:00",
  "days": 30,
- "n": 18,
+ "n": 17,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
  "items": [
   {
@@ -701,7 +701,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "전망을 올림",
+    "line": "매출 +6.0% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -749,6 +749,7 @@
    },
    "warnings": [],
    "numbers": {
+    "rev_yoy": 6.0,
     "eps": 4.08
    },
    "reaction": {
@@ -786,7 +787,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "전망을 올림",
+    "line": "매출 +8.1% · 전망을 올림",
     "why": [
      "전망 올림"
     ]
@@ -844,6 +845,7 @@
    },
    "warnings": [],
    "numbers": {
+    "rev_yoy": 8.1,
     "eps": 2.43
    },
    "reaction": {
@@ -2051,127 +2053,6 @@
    "api": true,
    "made_at": "2026-12-21T01:09:05+09:00",
    "url": "https://seoks.app/radar/v3/c/MDT.html"
-  },
-  {
-   "t": "CRWD",
-   "ko": "크라우드스트라이크",
-   "call_date": "2026-11-23",
-   "fq": "FY2027Q3",
-   "period": "FY2027 3분기",
-   "chain": "ai_use",
-   "node": "data",
-   "rank": 53,
-   "verdict": {
-    "tag": null,
-    "label": null,
-    "line": "전망을 올림, 매출 성장 +26%→+28%로 빨라짐, 이익률 1.3%p 오름",
-    "why": [
-     "전망 올림",
-     "성장 빨라짐(+26%→+28%)",
-     "이익률 오름(+1.3%p)"
-    ]
-   },
-   "left": [
-    "포춘 50대 고객 여럿이 보안이 확보될 때까지 AI 도구의 전면 배치를 멈췄다. 보안이 AI 확산의 새 관문이 된 것이다.",
-    "팔콘 플렉스 계정 ARR이 27억 9,000만 달러를 넘었다. 고객이 플랫폼 전체를 묶어 쓰는 장기 구독으로 옮겨가고 있다.",
-    "매출이 전년보다 28% 늘었다. AI 시대의 데이터 보안 수요가 꺾이지 않고 크게 늘고 있다."
-   ],
-   "changed": [
-    {
-     "kind": "up",
-     "text": "3분기 구독 매출총이익률이 82.2%로 역대 최고치를 기록했다."
-    },
-    {
-     "kind": "up",
-     "text": "AI 에이전트 보안 제품 팔콘 가디언의 기말 ARR이 전 분기 대비 두 배 이상 증가했다."
-    },
-    {
-     "kind": "new",
-     "text": "약 439억 달러 규모의 지스케일러 인수 본계약을 체결했다."
-    }
-   ],
-   "guide": [
-    {
-     "item": "FY2027 4분기 총매출",
-     "value": "16억 3,800만~16억 4,400만 달러",
-     "vs_prev": null
-    },
-    {
-     "item": "FY2027 연간 순신규 ARR",
-     "value": "14억 5,900만~14억 6,300만 달러",
-     "vs_prev": "올림"
-    },
-    {
-     "item": "FY2027 연간 총매출",
-     "value": "60억 7,800만~60억 8,400만 달러",
-     "vs_prev": null
-    }
-   ],
-   "said_vs_done": [],
-   "bneck": {
-    "volume": "3분기 매출은 15억 8,000만 달러로 전년 대비 28% 늘었다.",
-    "lta": "팔콘 플렉스 구독 모델을 도입한 계정의 기말 ARR이 27억 9,000만 달러를 넘었다."
-   },
-   "warnings": [],
-   "numbers": {
-    "revenue": 1583.4,
-    "rev_yoy": 28.3,
-    "rev_yoy_prev": 25.8,
-    "gm": 75.9,
-    "op_margin": -0.0,
-    "eps": 0.02,
-    "period_end": "2026-10-31"
-   },
-   "reaction": {
-    "d1": -8.9,
-    "d1_excess": -13.6,
-    "d5": 2.5,
-    "base_date": "2026-11-20",
-    "d1_date": "2026-11-23",
-    "session": "bmo"
-   },
-   "links": [
-    {
-     "ticker": "MSFT",
-     "rel": "partner",
-     "conf": "said",
-     "line": "크라우드스트라이크 콜(11/23): MS 마켓플레이스에서 판매",
-     "at": "2026-11-23"
-    },
-    {
-     "ticker": "NVDA",
-     "rel": "partner",
-     "conf": "said",
-     "line": "크라우드스트라이크 콜(11/23): AI 보안 모델 세이프마인드 공동 개발",
-     "at": "2026-11-23"
-    },
-    {
-     "ticker": "AMZN",
-     "rel": "partner",
-     "conf": "said",
-     "line": "크라우드스트라이크 콜(11/23): AWS 마켓플레이스 누적 판매 50억 달러",
-     "at": "2026-11-23"
-    },
-    {
-     "ticker": "DELL",
-     "rel": "partner",
-     "conf": "said",
-     "line": "크라우드스트라이크 콜(11/23): 델 AI 서버에 보안 제품 기본 탑재",
-     "at": "2026-11-23"
-    },
-    {
-     "ticker": "CRM",
-     "rel": "supplier",
-     "conf": "said",
-     "line": "세일즈포스 콜(12/2): 클로드포스 시험판 사용",
-     "at": "2026-12-02"
-    }
-   ],
-   "tenq": null,
-   "next_date": null,
-   "api": true,
-   "made_at": "2026-12-11T10:23:55+09:00",
-   "url": "https://seoks.app/radar/v3/c/CRWD.html"
   }
  ]
 }
