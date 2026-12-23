@@ -16,6 +16,7 @@ import argparse, glob, json, math, os, re, sys, datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
+sys.path.insert(1, os.path.dirname(HERE))   # y1.py
 import company as old  # noqa: E402  (브로드컴 손질판 — 8-K·답 요지·번역)
 
 SINCE = '2026-11-15'
@@ -1217,6 +1218,10 @@ def main():
     if a.only and not a.private:   # 일부만 다시 만들 때는 이미 있는 쪽도 링크 대상으로
         ok |= {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(a.out, 'c', '*.html'))}
     pyoy = {t: (D['Q'][-1].get('yoy') if D['Q'] and D.get('cur_fq') else None) for t, D in DS.items()}   # 첫 화면·선·면이 회사 쪽과 같은 성장률을 쓰게
+    import coverage
+    REL = {t: coverage.newer_release(t, R['companies'][t].get('call_date'), dt.date.today().isoformat(), HUB) for t in DS}
+    REL = {t: v for t, v in REL.items() if v}   # 콜은 아직 없지만 회사가 새 분기를 발표한 곳 — 첫 화면은 그 분기 성장률로
+    pyoy.update({t: v[0] for t, v in REL.items()})
     ALLD = dict(DS)
     if a.only and not a.private:
         for t in ok - set(DS):
@@ -1250,6 +1255,18 @@ def main():
             bad[t] = f'쓰기 {type(e).__name__} {e}'
             ok.discard(t)
     F = front(R, chains, web, ok, pyoy, {t: D.get('next') for t, D in DS.items() if D.get('next')})
+    try:   # 첫 화면 '실적 흐름' 네 칸의 세로축 — 지난 1년 주가의 S&P 500 대비(12/23)
+        import y1
+        yv, F['y1'] = y1.excess([r['t'] for r in F['rows']], HUB)
+        for r in F['rows']:
+            r['y1'] = yv.get(r['t'])
+            # 가로축은 '최근 분기' 매출이라 반기만 발표하는 회사(BHP)와 마지막 콜이 150일 넘게 지난 회사는 그림에서 뺀다
+            cd = R['companies'][r['t']].get('call_date')
+            if 'rev_yoy' in coverage.NA.get(r['t'], ()) or (cd and r['t'] not in REL and y1.gap(cd, F['y1']['asof']) > 150):
+                r['yx'] = 1
+        print(f"1년 주가 {len(yv)}곳(지난 값 {len(F['y1'].get('kept') or {})}) · 기준 {F['y1'].get('asof')}")
+    except Exception as e:  # noqa: BLE001 — 주가를 못 읽어도 나머지 화면은 만든다
+        print('1년 주가 못 넣음:', type(e).__name__, e, file=sys.stderr)
     set_trend(F, TR)
     F['edges'] = edges_of(ALLD)
     ftpl = open(os.path.join(HERE, 'front.html'), encoding='utf-8').read()

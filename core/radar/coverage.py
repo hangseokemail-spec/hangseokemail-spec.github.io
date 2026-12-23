@@ -141,6 +141,21 @@ def yf_quarter(yf, period_end, call_date):
     return None
 
 
+# Yahoo '매출'이 회사가 발표하는 매출과 다른 정의인 회사 — 매출·성장률 빈칸을 Yahoo로 메우지 않는다.
+# MUFG 2026년 7~9월: 회사 발표 업무조이익 1조 5,774억 엔 → 1조 7,163억 엔(+8.8%, 재무 요약 highlights2609·2606), Yahoo는 2조 3,027억 엔(+24.5%)
+YF_REV_OTHER = {'MUFG'}
+
+
+def newer_release(tk, call_date, asof, hub, days=150):
+    """마지막 콜보다 뒤에 끝난 분기의 회사 발표 매출 성장률(verified_numbers.json rev_yoy) → (성장률, 분기 말). 없거나 오래됐으면 None.
+    콜 원문이 아직 없는 회사(미쓰비시UFJ)를 첫 화면 '최근 분기 매출 성장률'에만 쓴다 — 회사 쪽의 콜 분기 숫자에는 섞지 않는다."""
+    v = ((_jl(os.path.join(hub, 'core', 'radar', 'verified_numbers.json'), {}) or {}).get('by') or {}).get(tk) or {}
+    pe, cd, ad = _d(v.get('period_end')), _d(call_date), _d(asof)
+    if v.get('rev_yoy') is None or not (pe and cd and ad) or pe <= cd or not 0 <= (ad - pe).days <= days:
+        return None
+    return v['rev_yoy'], v['period_end']
+
+
 def yf_metrics(yf, q):
     """Yahoo 한 분기 → 레이더 칸 값(마진 %, 금액 백만 달러, 성장률 %)."""
     if not q:
@@ -205,7 +220,16 @@ def apply(out, hub, cov_path=None):
         yf = yfb.get(tk)
         q = yf_quarter(yf, n.get('period_end'), co.get('call_date'))
         ym = yf_metrics(yf, q)
+        if tk in YF_REV_OTHER:
+            ym.pop('revenue', None)
+            ym.pop('rev_yoy', None)
         fill = {}
+        # 12/23 분기 섞임: TOP100 표의 성장률·마진은 '표를 받은 날의 최근 분기(또는 최근 네 분기)' 값이라 콜 분기와 다를 수 있다
+        # (미쓰비시UFJ — 5월 콜 화면에 9월 분기 성장률). 표 값은 쓰지 않고, 콜과 같은 분기 자료가 있을 때만 아래에서 채운다(없으면 비움).
+        if str(n.get('src') or '').startswith('TOP100') and co.get('call_date'):
+            for key in ('rev_yoy', 'gm', 'op_margin'):
+                if key not in prev_fill:
+                    n[key] = None
         if tk in GM_COST_YF:
             n.pop('gm_chg_bp', None)
             if q and (yf or {}).get('ccy') == 'USD' and q.get('cost_of_revenue') and n.get('revenue'):
@@ -248,7 +272,7 @@ def apply(out, hub, cov_path=None):
         same = vf and ((ppe and vpe and abs((ppe - vpe).days) <= 10) or (not ppe and vpe and cd0 and 0 <= (cd0 - vpe).days <= QWIN))
         if same:
             usd_v = vf.get('ccy') == 'USD'
-            cand = {'gm': vf.get('gm'), 'op_margin': vf.get('op_margin'), 'eps': vf.get('eps'),
+            cand = {'rev_yoy': vf.get('rev_yoy'), 'gm': vf.get('gm'), 'op_margin': vf.get('op_margin'), 'eps': vf.get('eps'),
                     'revenue': vf.get('revenue_m') if usd_v else None, 'capex': vf.get('capex_m') if usd_v else None}
             for key, v in cand.items():
                 if key in na or key in prev_fill or key in fill or v is None or n.get(key) is not None:
@@ -262,6 +286,13 @@ def apply(out, hub, cov_path=None):
                 fill['revenue'] = '보도자료(확인)'
             if fill and vf.get('url'):
                 n['fill_url'] = vf['url']
+        # 12/23 디자인팀이 찾음: 달러로 발표하지 않는 회사의 성장률이 달러로 환산한 표 값이라 틀렸음(소니 +2.1% → 엔화 +10.3%, TD은행 −1.8% → 캐나다 달러 +8.1%).
+        # 우리가 회사 발표에서 받은 현지 통화 매출과 Yahoo 같은 분기 매출이 1% 안에서 같으면, 같은 통화의 1년 전 분기로 다시 셈
+        ql = (q or {}).get('revenue')
+        if ('rev_yoy' not in na and 'rev_yoy' not in prev_fill and ql and n.get('rev_local') and (yf or {}).get('ccy') not in (None, 'USD')
+                and abs(n['rev_local'] / (ql / 1e6) - 1) <= 0.01 and ym.get('rev_yoy') is not None):
+            n['rev_yoy'] = ym['rev_yoy']
+            fill['rev_yoy'] = '현지 통화 1년 전 같은 분기(Yahoo 재무)'
         if fill or prev_fill:
             n['fill'] = {**prev_fill, **fill}
             k['filled'] += len(fill)
@@ -390,6 +421,22 @@ def selftest():
     apply(out3, hub)
     mu = out3['companies']['MU']['numbers']
     assert mu['rev_yoy'] == 57.6 and mu['fill']['rev_yoy'].startswith('우리 매출'), mu
+    # 12/23: 엔화로 발표하는 회사 — 달러 환산 성장률(2.15) 대신 엔화 1년 전 분기와 견준 값
+    yf4 = {'ccy': 'JPY', 'q': [{'end': '2026-09-30', 'revenue': 3429446e6}, {'end': '2025-09-30', 'revenue': 3107907e6}]}
+    out4 = {'companies': {'SONY': {'status': 'reported', 'call_date': '2026-11-05', 'numbers': {'rev_local': 3429446.0, 'rev_ccy': 'JPY', 'rev_yoy': 2.15}}}}
+    json.dump({'by': {'SONY': yf4}}, open(os.path.join(hub, 'core', 'radar', 'yf_fin.json'), 'w'))
+    apply(out4, hub)
+    assert out4['companies']['SONY']['numbers']['rev_yoy'] == 10.3, out4
+    # 12/23 분기 섞임: 5월 콜 화면에 TOP100 표의 9월 분기 성장률이 들어가지 않게, 같은 분기면 Yahoo 값으로
+    out5 = {'companies': {
+        'MUFG': {'status': 'reported', 'call_date': '2026-05-19', 'numbers': {'rev_yoy': 8.8, 'gm': None, 'op_margin': 21.4, 'src': 'TOP100 표(최근 분기·참고)'}},
+        'SONY': {'status': 'reported', 'call_date': '2026-11-05', 'numbers': {'rev_yoy': 2.15, 'src': 'TOP100 표(최근 분기·참고)'}}}}
+    apply(out5, hub)
+    assert out5['companies']['MUFG']['numbers']['rev_yoy'] is None, out5
+    assert out5['companies']['SONY']['numbers']['rev_yoy'] == 10.3, out5
+    json.dump({'by': {'MUFG': {'period_end': '2026-09-30', 'rev_yoy': 8.8}}}, open(os.path.join(hub, 'core', 'radar', 'verified_numbers.json'), 'w'))
+    assert newer_release('MUFG', '2026-05-19', '2026-12-22', hub) == (8.8, '2026-09-30')
+    assert newer_release('MUFG', '2026-11-16', '2026-12-22', hub) is None and newer_release('MUFG', '2026-05-19', '2027-04-01', hub) is None
     print('selftest ok')
 
 

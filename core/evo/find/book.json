@@ -1730,6 +1730,160 @@
     "luck": null
    },
    "say": "1차 시험 떨어짐: 보태는 것이 없음: 맞힌 정도"
+  },
+  "41ffe3": {
+   "id": "41ffe3",
+   "track": "stock",
+   "name": "업종 바람 받기",
+   "expr": "corr(rel(c, spy), rel(xlk, spy), 120) * ret(rel(xlk, spy), 120) + corr(rel(c, spy), rel(xlf, spy), 120) * ret(rel(xlf, spy), 120) + corr(rel(c, spy), rel(xle, spy), 120) * ret(rel(xle, spy), 120) + corr(rel(c, spy), rel(xlv, spy), 120) * ret(rel(xlv, spy), 120) + corr(rel(c, spy), rel(xlp, spy), 120) * ret(rel(xlp, spy), 120)",
+   "parts": "업종 다섯의 시장 대비 120일 오름세 × 그 회사가 그 업종과 함께 움직인 정도(120일 상관)",
+   "why": "한 업종에 도는 힘은 함께 움직이는 회사로 천천히 번진다. 회사 자신의 오름세가 아니라 그 회사가 받는 업종의 힘만 재서, 앞서 떨어진 '시장빼고 꾸준한 힘'과 겹치지 않는다.",
+   "source": "직접 만듦. 착안: Ehsani & Linnainmaa, Factor Momentum and the Momentum Factor (NBER w25551) https://www.nber.org/papers/w25551.pdf",
+   "by": "claude",
+   "week": "20261219"
+  },
+  "2e31de": {
+   "id": "2e31de",
+   "track": "stock",
+   "name": "해마다 같은 달",
+   "expr": "last(c, 231) / last(c, 251) + last(c, 483) / last(c, 503) + last(c, 735) / last(c, 755)",
+   "parts": "앞으로 20거래일에 해당하는 달의 1·2·3년 전 수익 셋의 합",
+   "why": "실적철, 계절 수요, 기관의 정해진 매매처럼 해마다 같은 때 되풀이되는 힘이 있으면 같은 달에 강했던 회사가 다시 강하다. 날 수는 한 해 252거래일에서 바로 나온 값이다.",
+   "source": "Heston & Sadka, Seasonality in the Cross-Section of Stock Returns (JFE 2008) https://econpapers.repec.org/RePEc:eee:jfinec:v:87:y:2008:i:2:p:418-445 ; Keloharju, Linnainmaa & Nyberg, Return Seasonalities https://www.nber.org/papers/w20815.pdf",
+   "by": "claude",
+   "week": "20261219"
+  },
+  "b600e7": {
+   "id": "b600e7",
+   "track": "move",
+   "name": "실적 발표 시계",
+   "expr": "max(max(max(last(v, 58), last(v, 59)), max(last(v, 60), last(v, 61))), last(v, 62)) / ma(v, 120)",
+   "parts": "한 분기(63거래일) 전 발표가 있었을 닷새의 최대 거래량 ÷ 120일 평균 거래량",
+   "why": "실적은 약 63거래일마다 나오고 그날 거래가 몰린다. 58~62일 전에 거래가 터졌다면 앞으로 닷새 안에 다음 발표가 올 가능성이 크다. 최근 출렁임을 보는 기존 재료와 달리 다가올 일정을 짐작한다.",
+   "source": "직접 만듦. 착안: Frazzini & Lamont, The Earnings Announcement Premium and Trading Volume (NBER w13090) https://www.nber.org/papers/w13090",
+   "by": "claude",
+   "week": "20261219"
+  },
+  "25ac6c": {
+   "id": "25ac6c",
+   "track": "move",
+   "name": "시장 열기 전달",
+   "expr": "corr(c, spy, 60) * (sd(spy, 5) / sd(spy, 60) - 1)",
+   "parts": "시장과 함께 움직인 정도(60일 상관) × 시장의 최근 5일 출렁임이 60일보다 커진 정도",
+   "why": "시장이 갑자기 출렁이면 시장을 따라가는 회사가, 시장이 잠잠하면 따로 노는 회사가 평소보다 크게 움직인다. 시장 상태에 따라 고르는 쪽이 저절로 바뀐다.",
+   "source": "직접 만듦(시장 갈래의 출렁임을 움직임 갈래의 조건으로 섞음)",
+   "by": "claude",
+   "week": "20261219"
+  },
+  "84bdc3": {
+   "id": "84bdc3",
+   "track": "market",
+   "name": "겁값의 크기",
+   "expr": "last(vix, 0) / (100 * sqrt(252) * sd(spy, 20))",
+   "parts": "VIX(앞으로의 출렁임에 매긴 값) ÷ 지난 20일 실제 출렁임(연율)",
+   "why": "투자자가 실제 출렁임보다 보험료를 비싸게 낼 때 주식을 든 사람이 받는 보상도 크다. VIX 높이만 본 '공포 지수 순위'에서 실제 출렁임 몫을 덜어 냈다. 열흘짜리 짧은 기간의 근거는 약하고, 표본 밖에서 실패했다는 재검증도 있다.",
+   "source": "Bollerslev, Tauchen & Zhou, Expected Stock Returns and Variance Risk Premia (RFS 2009) https://papers.ssrn.com/abstract=948309 (차이 대신 비율로 바꿈) ; 반대 결과: github.com/kahtongtan/variance-risk-premium (README에 MIT, 읽기만 함)",
+   "by": "claude",
+   "week": "20261219"
+  },
+  "fabe0b": {
+   "id": "fabe0b",
+   "track": "market",
+   "name": "업종 함께 움직임",
+   "expr": "(corr(xlk, xlp, 60) + corr(xlf, xlv, 60) + corr(xle, xly, 60)) / 3",
+   "parts": "성격이 다른 업종 세 쌍의 60일 상관 평균",
+   "why": "성격이 다른 업종까지 한꺼번에 움직이면 나눠 담아도 줄지 않는 시장 전체의 위험이 커진 것이고, 그 위험을 지는 대가로 뒤 수익이 높아진다. 앞서 떨어진 채권·업종 상대 수익 신호와 다른 정보를 본다.",
+   "source": "Pollet & Wilson, Average Correlation and Stock Market Returns (JFE 2010) https://econpapers.repec.org/RePEc:eee:jfinec:v:96:y:2010:i:3:p:364-380 (개별 주식 대신 업종 ETF 세 쌍으로 줄임)",
+   "by": "claude",
+   "week": "20261219"
+  },
+  "865946": {
+   "id": "865946",
+   "track": "regime",
+   "name": "덜 부풀었던 하락",
+   "expr": "-(hi(c, 250) / lo(c, 750) - 1)",
+   "parts": "지난 1년 최고가가 지난 3년 최저가보다 얼마나 높았나에 음의 부호",
+   "why": "빠지기 전에 크게 부풀었던 시장은 되돌릴 거품이 남아 첫 반등이 꺾이기 쉽고, 덜 올랐던 시장의 하락은 일찍 끝난다. 이미 쓰는 지표는 하락 뒤만 보고 그 앞에 얼마나 올랐는지는 보지 않는다.",
+   "source": "직접 만듦. 착안: Greenwood, Shleifer & You, Bubbles for Fama (JFE 2019) https://www.nber.org/system/files/working_papers/w23191/w23191.pdf (업종 연구를 나라 지수로 옮김)",
+   "by": "claude",
+   "week": "20261219"
+  },
+  "5d79f9": {
+   "id": "5d79f9",
+   "track": "regime",
+   "name": "높아진 바닥",
+   "expr": "lo(c, 5) / lo(c, 20) - 1",
+   "parts": "최근 5일 최저가 ÷ 최근 20일 최저가",
+   "why": "저점을 찍은 뒤 다시 눌려도 앞 저점보다 높은 데서 사는 사람이 나오면 파는 힘이 줄었다는 뜻이다. 하루 크게 오른 날보다 눌림에서 버틴 높이를 본다.",
+   "source": "직접 만듦. 차트에서 흔히 쓰는 '높아진 저점'을 식으로 옮김",
+   "by": "claude",
+   "week": "20261219"
+  },
+  "480ced": {
+   "id": "480ced",
+   "track": "stock",
+   "name": "거래량 주목도",
+   "expr": "rank(v, 60)",
+   "parts": "오늘 주식 거래량의 60거래일 내 순위로 비정상 거래량 프리미엄을 구현했다. 원 논문의 극단 구간 분류는 연속 점수로 바꿨다.",
+   "why": "평소보다 거래가 활발해진 기업은 새 투자자의 관심을 끌고, 그 관심이 후속 매수 수요로 이어지면 다음 한 달의 상대수익률이 높아질 수 있다.",
+   "source": "Gervais·Kaniel·Mingelgrin, The High-Volume Return Premium (2001), https://doi.org/10.1111/0022-1082.00349 | Kaniel·Ozoguz·Starks, The High Volume Return Premium: Cross-Country Evidence (2012), https://www.sciencedirect.com/science/article/pii/S0304405X11001954",
+   "by": "gpt",
+   "week": "20261219"
+  },
+  "970155": {
+   "id": "970155",
+   "track": "stock",
+   "name": "조용한 역행 강세",
+   "expr": "max(0, ret(rel(c, spy), 60)) * max(0, -ret(spy, 5)) * (1 - rank(ma(v, 5), 60)) if ret(rel(c, spy), 5) > 0 else 0",
+   "parts": "60일 시장 대비 강세에 최근 5일 시장 하락, 같은 기간 종목의 시장 대비 방어, 낮은 주간 거래량을 결합했다.",
+   "why": "중기 강세를 보인 종목이 시장 하락 주간에도 적은 거래로 상대강세를 유지했다면 매도 압력이 약해 이후에도 상대강세가 이어질 수 있다.",
+   "source": "직접 만듦",
+   "by": "gpt",
+   "week": "20261219"
+  },
+  "4f8cd2": {
+   "id": "4f8cd2",
+   "track": "move",
+   "name": "겹시계 변동성",
+   "expr": "(rank(sd(c, 5), 120) + rank(sd(c, 20), 120)) / 2",
+   "parts": "HAR의 여러 기간을 합치는 구조를 가져와 일봉 5일·20일 변동성의 자기 과거 순위에 같은 가중치를 부여했다. 원 모형은 장중 실현변동성과 추정 계수를 쓴다.",
+   "why": "주간 변동이 한 달 변동과 함께 자기 평소 수준보다 높으면 가격 재평가가 진행 중일 수 있어 앞으로 닷새도 크게 움직일 가능성이 높아진다.",
+   "source": "Corsi, A Simple Approximate Long-Memory Model of Realized Volatility (2009), https://doi.org/10.1093/jjfinec/nbp001 | Clements·Preve, A Practical Guide to Harnessing the HAR Volatility Model (2019 작업논문), https://www.ncer.edu.au/papers/documents/WP120.pdf | highfrequency HAR 구현 참고, GPL-2 이상, https://",
+   "by": "gpt",
+   "week": "20261219"
+  },
+  "c4cda9": {
+   "id": "c4cda9",
+   "track": "move",
+   "name": "거래 동반 하방충격",
+   "expr": "rank(max(0, -ret(rel(c, spy), 5)), 120) * rank(ma(dv, 5), 120)",
+   "parts": "5일 시장 대비 하락폭의 자기 과거 순위와 5일 평균 거래대금의 자기 과거 순위를 곱했다. 시장 대비 하락이 없으면 0으로 처리한다.",
+   "why": "시장보다 크게 밀린 종목에 평소보다 많은 거래대금이 몰렸다면 해당 기업의 가격 재평가가 이어져 추가 하락이나 반발 상승의 폭이 커질 수 있다.",
+   "source": "직접 만듦",
+   "by": "gpt",
+   "week": "20261219"
+  },
+  "60816c": {
+   "id": "60816c",
+   "track": "market",
+   "name": "실현변동 위험점수",
+   "expr": "-sd(spy, 20)",
+   "parts": "변동성 관리 연구에서 실현변동성에 반비례하는 위험 조절 방향을 가져와 20일 표준편차의 음수 점수로 단순화했다. 재검증에서는 실시간 표본외 성과가 대체로 약했으므로 10일 적용의 확신은 낮다.",
+   "why": "최근 변동성이 높을 때 다음 열흘의 위험도 높게 유지되고 기대수익이 그만큼 늘지 않는다면 높은 점수 구간에서 시장 위험을 더 부담하는 편이 유리할 수 있다.",
+   "source": "Moreira·Muir, Volatility-Managed Portfolios (2017), https://doi.org/10.1111/jofi.12513 | Cederburg·O’Doherty·Wang·Yan, On the Performance of Volatility-Managed Portfolios (2020), https://ideas.repec.org/a/eee/jfinec/v138y2020i1p95-117.html",
+   "by": "gpt",
+   "week": "20261219"
+  },
+  "458a09": {
+   "id": "458a09",
+   "track": "market",
+   "name": "해외 동행 안전선호",
+   "expr": "min(ret(efa, 10), ret(eem, 10)) - max(0, ret(rel(tlt, shy), 10))",
+   "parts": "미국 외 선진국과 신흥국 중 약한 쪽의 10일 달러 수익률에서 장기 국채가 단기 국채보다 오른 폭만큼 감점한다.",
+   "why": "두 해외 주식군에 상승이 함께 나타나고 장기 국채 상대강세가 작으면 위험선호가 널리 퍼져 미국 증시에도 이어질 수 있지만 금리나 환율이 주도하는 구간에 대한 확신은 낮다.",
+   "source": "직접 만듦",
+   "by": "gpt",
+   "week": "20261219"
   }
  },
  "takes": [
@@ -1787,11 +1941,44 @@
     "112528"
    ],
    "no": []
+  },
+  {
+   "who": "claude",
+   "week": "20261219",
+   "at": "2026-12-23T14:20+09:00",
+   "got": [
+    "41ffe3",
+    "2e31de",
+    "b600e7",
+    "25ac6c",
+    "84bdc3",
+    "fabe0b",
+    "865946",
+    "5d79f9"
+   ],
+   "no": []
+  },
+  {
+   "who": "gpt",
+   "week": "20261219",
+   "at": "2026-12-23T14:33+09:00",
+   "got": [
+    "480ced",
+    "970155",
+    "4f8cd2",
+    "c4cda9",
+    "60816c",
+    "458a09"
+   ],
+   "no": [
+    "(ma(c, 5) - lo(c, 5)) / (hi(c, 5) - lo(c, 5)) if days_lo >= 4 and hi(c, 5) > lo(c, 5) else 0.5: 쓸 수 없는 말: days_lo >= 4 and hi(c, 5) > lo(c, 5)"
+   ]
   }
  ],
  "files": [
   "dot-20261219.md",
   "muse-20261219.md",
-  "pickle-20261219.md"
+  "pickle-20261219.md",
+  "claude-20261219.json"
  ]
 }

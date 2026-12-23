@@ -23,7 +23,7 @@ export function accState(a, S = BOOK.data?.screen, J = BOOK.data?.judgments, now
   const date = ld ? `${ld[1]}-${ld[2]}-${ld[3]}` : s?.date || '';
   const old = date ? Math.round((new Date(kst(now)) - new Date(date)) / DAY) : null;
   const base = { date, old, who: s?.who || '' };
-  const same = !!s && (!latest?.id || latest.id === s.jid) && !!s.fp && s.fp === a.fp;
+  const same = !!s && (!latest?.id || latest.id === s.jid) && (s.fp ? s.fp === a.fp : s.empty === true && a.fp === '' && Array.isArray(a.holdings) && !a.holdings.length); /* 모두 판 계좌는 지문이 비어 있다 — 정리에 empty를 적은 때만 */
   if (same && !(now < new Date(S?.until || 0))) return { ...base, kind: 'late', tag: '정리 전', line: '새 정리가 나올 때까지 기다려 주세요.', now: '새 정리를 기다리고 있습니다. 그때까지 사고팔지 마세요.', next: [], no: arr(s.no) };
   if (same) return { ...base, kind: 'ok', tag: s.tag, line: s.line, now: s.now, next: arr(s.next), no: arr(s.no) };
   if (latest?.fp && latest.fp === a.fp) return { ...base, kind: 'newer', tag: '새 판단', line: '새 판단이 나왔습니다. 눌러서 보세요.', now: latest.headline || '새 판단이 나왔습니다.', next: arr(latest.do_now).map(txt).filter(Boolean), no: arr(latest.dont).map(txt).filter(Boolean) };
