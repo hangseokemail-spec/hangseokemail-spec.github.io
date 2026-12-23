@@ -49,9 +49,12 @@ const cx = { nameOf: (x) => x, nameK: (k) => k, groups: [], accounts: [] }, hw =
 ok(hw.indexOf('du-note') > 0 && hw.indexOf('du-note') < hw.indexOf('du-say') && /공격이 A를 6%p 줄였습니다|공격이 2개 종목을 줄였습니다/.test(hw), '기다리는 변경은 맨 위 한 줄로');
 const dn = { ...doc, next: [ch] }, vn = D.build(dn, D.defaults(dn));
 ok(D.pick(dn, { focus: 'def', seen: null }, vn).id === 'atk' && D.pick(dn, { focus: 'def', seen: D.hotKey(dn) }, vn).id === 'def' && D.pick({ ...doc, next: [] }, { focus: 'def' }, vn).id === 'def', '방금 바뀐 추천을 먼저, 본 뒤에는 고른 추천을');
-const cs = D.changesHtml(dn, D.defaults(dn), { ...{ nameOf: (x) => x, nameK: (k) => k }, weightOf: (t) => (t === 'A' ? 3.2 : 0) });
+const cs = D.duelHtml(dn, D.defaults(dn), { ...cx, groups: [['전체', ['a', 'b']]], weightOf: (t) => (t === 'A' ? 3.2 : 0) }, 'chg');
 ok(/내 계좌 전체에서 <b>3\.2%/.test(cs) && /내 계좌 전체에는 <b>없음/.test(cs) && /6%p 줄임/.test(cs), '바뀐 추천 탭에 줄인 폭과 내 계좌 비중');
 ok(!/검증 중/.test(D.changeHtml(doc, { ...ch, check_at: '2026-01-07' }, (k) => k, Date.parse('2026-01-06T07:00+09:00'))) && /1월 7일에 더함/.test(D.changeHtml(doc, { ...ch, check_at: '2026-01-07' }, (k) => k, Date.parse('2026-01-08T07:00+09:00'))), '나중에 더한 의견은 더한 날짜와 함께');
+const sk = D.VIEWS.map(([k]) => D.duelHtml(dn, D.defaults(dn), { ...cx, groups: [['전체', ['a', 'b']]] }, k));
+ok(sk.every((h) => h.indexOf('du-pick') < h.indexOf('du-say') && h.indexOf('du-say') < h.indexOf('du-body') && (h.match(/class="td-box[ "]/g) || []).length === 2 + /du-foot/.test(h)), '세 화면의 틀이 같음(고르는 줄, 결론, 상자 둘)');
+ok(/최근 2주 동안 바뀐 추천이 없습니다/.test(D.duelHtml({ ...doc, next: [] }, D.defaults(doc), { ...cx, groups: [['전체', ['a', 'b']]] }, 'chg')), '바뀐 추천이 없을 때');
 const W = (k) => (k === 'A' ? 5 : 0), hold = (me, port, d, k = 'A') => D.holdTag({ k, me, port, d }, W);
 ok(hold(false, true, 1) === '둘 다' && hold(false, true, 1, 'B') === '추천에만' && hold(true, true, 1, 'B') === '내 계좌는 팔았음' && hold(true, false, -1) === '내 계좌에만', '종목 옆 표시는 비중과 같은 보유 자료에서');
 ok(['계좌 1', '계좌 2', 'LLM', 'ISA', '올라운드', '공격'].map((x) => D.josa(x, '을', '를')).join() === '계좌 1을,계좌 2를,LLM을,ISA를,올라운드를,공격을', '숫자·영문으로 끝나는 이름의 조사');
