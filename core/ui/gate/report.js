@@ -2,11 +2,14 @@
 const fs = require('fs'), path = require('path');
 const key = (app, o) => [app, o.k, o.a, o.b].join('|');
 exports.key = key;
-exports.report = function ({ res, was, errs, miss, names, engine, out, secs, visits, infra, sizes, all }) {
-  const G = {}, W = {}; for (const r of was || []) for (const o of r.out) { const k = key(r.app, o); (W[k] ||= { n: 0, px: 0 }).n++; W[k].px = Math.max(W[k].px, o.px); }
+const group = L => { const W = {}; for (const r of L || []) for (const o of r.out) { const w = W[key(r.app, o)] ||= { n: 0, px: 0 }; w.n++; w.px = Math.max(w.px, o.px); } return W; };
+const known = (g, w) => !!w && g.n <= w.n * 1.3 + 2 && g.px <= w.px + 3;
+exports.fresh = (res, was) => { const G = group(res.map(r => ({ app: r.app, out: r.out.filter(o => o.lv === '막음') }))), W = group(was); return new Set(Object.keys(G).filter(k => !known(G[k], W[k]))); };
+exports.report = function ({ res, was, again, errs, miss, names, engine, out, secs, visits, infra, sizes, all }) {
+  const G = {}, W = group(was), R = group(again);
   for (const r of res) for (const o of r.out) { const k = key(r.app, o); const g = G[k] ||= { app: r.app, lv: o.lv, k: o.k, a: o.a, b: o.b, n: 0, sizes: {}, ex: [], px: 0 }; g.n++; g.px = Math.max(g.px, o.px); g.sizes[r.size] = (g.sizes[r.size] || 0) + 1; if (g.ex.length < 4 && !g.ex.some(e => e.size === r.size)) g.ex.push({ size: r.size, url: r.url, trail: r.trail, live: r.live, t: o.t, t2: o.t2, px: o.px, box: o.box, off: r.off, shot: r.shot, frame: r.frame }); }
-  for (const k in G) { const g = G[k], w = W[k]; g.known = !!w && g.n <= w.n * 1.3 + 2 && g.px <= w.px + 3; }
-  const L = Object.values(G).sort((a, b) => b.n - a.n), md = [], line = g => { const e = g.ex[0]; return `- ${g.k}: "${e.t}"${e.t2 ? ` ↔ "${e.t2}"` : ''} — ${g.a}${g.b ? ' ↔ ' + g.b : ''}, ${e.px}px. ${g.n}번, ${Object.keys(g.sizes).slice(0, 6).join(', ')}${Object.keys(g.sizes).length > 6 ? ' 밖 ' + (Object.keys(g.sizes).length - 6) : ''}. 예: ${e.url}${e.trail ? ' › ' + e.trail : ''}${e.live ? ' (장중)' : ''} ${e.shot || ''}`; };
+  for (const k in G) { const g = G[k]; g.known = known(g, W[k]); if (g.lv === '막음' && !g.known && !R[k]) { g.lv = '알림'; g.once = true; } }
+  const L = Object.values(G).sort((a, b) => b.n - a.n), md = [], line = g => { const e = g.ex[0]; return `- ${g.once ? '(다시 열면 안 나옴) ' : ''}${g.k}: "${e.t}"${e.t2 ? ` ↔ "${e.t2}"` : ''} — ${g.a}${g.b ? ' ↔ ' + g.b : ''}, ${e.px}px. ${g.n}번, ${Object.keys(g.sizes).slice(0, 6).join(', ')}${Object.keys(g.sizes).length > 6 ? ' 밖 ' + (Object.keys(g.sizes).length - 6) : ''}. 예: ${e.url}${e.trail ? ' › ' + e.trail : ''}${e.live ? ' (장중)' : ''} ${e.shot || ''}`; };
   let block = 0; const real = errs.filter(e => !/글꼴을 못 받음/.test(e)), broken = real.filter(e => /검사 오류|비어 있음/.test(e));
   for (const a of names) { const B = L.filter(g => g.app === a && g.lv === '막음' && !g.known), K = L.filter(g => g.app === a && g.lv === '막음' && g.known), N = L.filter(g => g.app === a && g.lv === '알림'); block += B.length; md.push(`\n## ${all[a].name} (${a}) ${B.length ? '막음 ' + B.length + '곳' : '통과'}${K.length ? ', 전부터 있던 곳 ' + K.length : ''}, 화면 ${res.filter(r => r.app === a).length}장\n`, ...B.map(line)); if (K.length) md.push('\n전부터 나가 있던 곳(고칠 것):', ...K.map(line)); if (N.length) md.push('\n알림:', ...N.slice(0, 25).map(line)); }
   if (real.length) md.push('\n## 화면 오류', ...[...new Set(real)].slice(0, 20).map(e => '- ' + e)); if (miss.length) md.push('\n없는 파일: ' + miss.slice(0, 12).join(', '));

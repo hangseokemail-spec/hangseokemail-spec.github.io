@@ -55,9 +55,9 @@ const BTN = nope => {
   return { list: o, pop: !!pops.length || root !== document };
 };
 
-const now = [], was = [], miss = new Set(), errs = [], shots = [];
-async function visit(br, app, url, sn, live, old) {
-  const z = SZ[sn], cfg = ALL[app], st = { live, miss, font: new Set(), old }, res = old ? was : now;
+const { report, key: gkey, fresh } = require('./report.js'), now = [], was = [], again = [], met = new Set(), miss = new Set(), errs = [], shots = [];
+async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 있는 화면, re: 새로 걸린 화면을 한 번 더
+  const z = SZ[sn], cfg = ALL[app], st = { live, miss, font: new Set(), old }, res = re ? again : old ? was : now;
   const cx = await br.newContext({ viewport: { width: z.w, height: z.h }, isMobile: !!(z.phone || z.text), hasTouch: !!(z.phone || z.touch), deviceScaleFactor: 1, locale: 'ko-KR', timezoneId: 'Asia/Seoul', serviceWorkers: 'block', ignoreHTTPSErrors: true });
   await cx.addInitScript(INIT); if (z.text) await cx.addInitScript(`addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='html,body{-webkit-text-size-adjust:${z.text * 100}%!important;text-size-adjust:${z.text * 100}%!important}';document.head.append(s)})`); await cx.route('**/*', rt => serve(rt, st)); const pg = await cx.newPage(); if (live) await pg.clock.setFixedTime(nextOpen());
   pg.on('pageerror', e => errs.push(`${app} ${url} ${sn}: ${e.message.slice(0, 160)}`)); pg.on('dialog', d => d.dismiss().catch(() => { }));
@@ -65,10 +65,10 @@ async function visit(br, app, url, sn, live, old) {
   const look = async trail => {
     let pop = false;
     for (const f of await frames(pg)) {
-      let r = null; try { if (!await f.evaluate(() => !!window.__scan)) await f.evaluate(SCAN); r = await f.evaluate(o => window.__scan(o), { skip: cfg.skip }); } catch (e) { if (!/Target|detached|navigat|destroyed/i.test(e.message)) errs.push(`검사 오류 ${app} ${url} ${sn}: ${e.message.slice(0, 300)}`); continue; }
+      let r = null; try { if (!await f.evaluate(() => !!window.__scan)) await f.evaluate(SCAN); const go = () => f.evaluate(o => window.__scan(o), { skip: cfg.skip }); r = await go(); if (r.out.some(o => o.lv === '막음' && !met.has(gkey(app, o)))) { await sleep(500); await calm(pg); r = await go(); for (const o of r.out) met.add(gkey(app, o)); } } catch (e) { if (!/Target|detached|navigat|destroyed/i.test(e.message)) errs.push(`검사 오류 ${app} ${url} ${sn}: ${e.message.slice(0, 300)}`); continue; }
       pop = pop || r.pop; const key = r.sig + r.pop; if (sigs.has(key)) continue; sigs.add(key); n++;
       const id = `${app}-${ENG}-${sn}-${String(res.length).padStart(4, '0')}`, rec = { app, url, size: sn, live: !!live, trail: trail.join(' › '), frame: f === pg.mainFrame() ? '' : new URL(f.url()).pathname, out: r.out, id, texts: r.n }; res.push(rec);
-      const bad = r.out.some(o => o.lv === '막음'); if (old) continue; if (bad || trail.length <= 1 && !opt('noshot')) { rec.shot = id + '.jpg'; let off = [0, 0]; if (rec.frame) { const b = await (await f.frameElement()).boundingBox().catch(() => null); if (b) off = [b.x, b.y]; } rec.off = off; const low = r.out.some(o => o.lv === '막음' && o.box && o.box[1] + o.box[3] + off[1] > z.h); await pg.screenshot({ path: path.join(OUT, rec.shot), type: 'jpeg', quality: 72, fullPage: low }).catch(() => { }); }
+      const bad = r.out.some(o => o.lv === '막음'); if (old || re) continue; if (bad || trail.length <= 1 && !opt('noshot')) { rec.shot = id + '.jpg'; let off = [0, 0]; if (rec.frame) { const b = await (await f.frameElement()).boundingBox().catch(() => null); if (b) off = [b.x, b.y]; } rec.off = off; const low = r.out.some(o => o.lv === '막음' && o.box && o.box[1] + o.box[3] + off[1] > z.h); await pg.screenshot({ path: path.join(OUT, rec.shot), type: 'jpeg', quality: 72, fullPage: low }).catch(() => { }); }
     }
     return pop;
   };
@@ -97,7 +97,9 @@ async function visit(br, app, url, sn, live, old) {
   if (!jobs.length) { console.error('볼 화면이 없다'); process.exit(2); } const total = jobs.length;
   const br = await (ENG === 'webkit' ? webkit : chromium).launch(); const all = () => Promise.all(Array.from({ length: JOBS }, async () => { let j; while (j = jobs.shift()) await visit(br, ...j); })); await all();
   if (GOOD) { const k = new Set(now.filter(r => r.out.some(o => o.lv === '막음')).map(r => JSON.stringify([r.app, r.url, r.size, r.live, true]))); jobs.push(...[...k].map(x => JSON.parse(x))); await all(); }
-  const { report } = require('./report.js'); const code = report({ res: now, was: GOOD ? was : null, errs, miss: [...miss], names, engine: ENG, out: OUT, secs: Math.round((Date.now() - t0) / 1000), visits: total, infra: now.infra, sizes: SZ, all: ALL });
+  // 새로 걸린 것은 그 화면을 한 번 더 연다. 다시 열어 안 나오면 그리는 중에 잡힌 것이라 막지 않고 알림으로 남긴다
+  { const F = fresh(now, GOOD ? was : null), k = new Set(now.filter(r => r.out.some(o => F.has(gkey(r.app, o)))).map(r => JSON.stringify([r.app, r.url, r.size, r.live]))); for (const x of k) { const j = JSON.parse(x); jobs.push([...j, false, true]); if (GOOD) jobs.push([...j, true]); } await all(); }
+  const code = report({ res: now, again, was: GOOD ? was : null, errs, miss: [...miss], names, engine: ENG, out: OUT, secs: Math.round((Date.now() - t0) / 1000), visits: total, infra: now.infra, sizes: SZ, all: ALL });
   // 눈으로 볼 그림: 걸린 곳 한 장, 앱마다 크기별 화면 모음 한 장
   try { const p = await br.newPage({ viewport: { width: 1500, height: 900 } }); await p.goto('file://' + encodeURI(path.join(OUT, 'sheet.html'))); await p.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => { }); }))); for (const e of await p.$$('section')) { const id = await e.getAttribute('id'), b = await e.boundingBox(); if (b) { await p.screenshot({ path: path.join(OUT, id + '.jpg'), type: 'jpeg', quality: 70, fullPage: true, clip: { x: b.x, y: b.y, width: b.width, height: Math.min(b.height, 7000) } }); console.log('눈으로 볼 그림: ' + path.join(OUT, id + '.jpg')); } } } catch (e) { console.log('그림 모음을 못 만듦', e.message.slice(0, 100)); }
   await br.close(); process.exit(code);
