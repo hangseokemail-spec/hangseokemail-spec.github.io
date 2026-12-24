@@ -41,10 +41,12 @@ function draw(){let q=`<defs><linearGradient id="g" x2="0" y2="1"><stop stop-col
  for(let i=N-1;i>=-1;i--){ks.filter(k=>k.s<(Z[i+1]||9)&&k.s>=(Z[i+2]||0)).forEach(k=>q+=one(k));if(i>=0)q+=house(-1,i)+house(1,i)}
  ks.filter(k=>k.s>=Z[1]).forEach(k=>q+=one(k));ks.filter(k=>k.s<Z[1]).sort((a,b)=>a.s-b.s).forEach(k=>q+=one(k));
  if(!got)q+=key(kx,ky+6);
- q+=`<g><path d="M0 0H1366V104H0Z" fill="#fff"/><text x="44" y="68" font-size="38" font-weight="800" letter-spacing="-1.4" fill="#16212e">${got?'열쇠를 꺼냈다. 빨강에게 가져다주자':'종탑의 열쇠는 파랑만 닿는다'}</text><text x="1322" y="65" text-anchor="end" font-size="22" font-weight="600" fill="#16212e">둘은 키가 같다. 안쪽 집이 작을 뿐이다</text></g>`;
+ q+=`<g><path d="M0 0H1366V104H0Z" fill="#fff"/><text x="44" y="68" font-size="38" font-weight="800" letter-spacing="-1.4" fill="#16212e">${got?'열쇠를 꺼냈다. 빨간 옷 아이에게 가져다주자':'종탑 열쇠에는 파란 옷 아이만 손이 닿는다'}</text><text x="1322" y="65" text-anchor="end" font-size="22" font-weight="600" fill="#16212e">두 자는 길이가 같다. 안쪽 집이 작을 뿐이다</text></g>`;
  S.innerHTML=q}
 const key=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="25" fill="#fff" opacity=".9"/><g stroke="#e3a008" stroke-width="6" fill="none" stroke-linecap="round"><circle cy="-8" r="7.500"/><path d="M0 0V16M0 8H7M0 15H7"/></g></g>`;
-const one=k=>kid(k.x,YB(k.s),k.c,k.i==1&&k.s<.2&&!got,0)+(k.i==sel?`<path d="M-13 -20H13L0 0Z" transform="translate(${k.x} ${YB(k.s)-KID-14})" fill="#fff" stroke="#16212e" stroke-width="4" stroke-linejoin="round"/>`:'')+(k.i==1&&got?key(k.x+46,YB(k.s)-96):'');
+// 두 아이 옆에 세운 똑같은 자. 아이 키 260px를 열 칸으로 나눈다
+const rule=(x,y)=>{let o=`<g transform="translate(${x-100} ${y})"><rect x="-13" y="${-KID}" width="26" height="${KID}" fill="#fff" stroke="#16212e" stroke-width="3"/>`;for(let i=1;i<10;i++)o+=`<path d="M-13 ${-i*KID/10}h${i==5?26:12}" stroke="#16212e" stroke-width="3"/>`;return o+'</g>'};
+const one=k=>rule(k.x,YB(k.s))+kid(k.x,YB(k.s),k.c,k.i==1&&k.s<.2&&!got,0)+(k.i==sel?`<path d="M-13 -20H13L0 0Z" transform="translate(${k.x} ${YB(k.s)-KID-14})" fill="#fff" stroke="#16212e" stroke-width="4" stroke-linejoin="round"/>`:'')+(k.i==1&&got?key(k.x+46,YB(k.s)-96):'');
 draw();
 // 위아래로 걷고 좌우로 옮긴다. 사이띄개로 아이를 바꾸고 엔터로 집는다
 addEventListener('keydown',e=>{const p=pos[sel];if(e.key=='ArrowUp')p.s=Math.max(.19,p.s*.94);if(e.key=='ArrowDown')p.s=Math.min(1.02,p.s/.94);if(e.key=='ArrowLeft')p.x-=14;if(e.key=='ArrowRight')p.x+=14;if(e.key==' ')sel=1-sel;

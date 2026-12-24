@@ -28,13 +28,13 @@ function draw(t){ // t 0에서 1
  if(t>.98){
   const o=R+34,[ax,ay]=pt(seam,o);
   q+=`<path d="${arc(A0,seam+1.2,o)}" fill="none" stroke="#14201d" stroke-width="5"/><path d="M-4 0L22 -13V13Z" transform="translate(${ax} ${ay}) rotate(${seam})" fill="#14201d"/>`;
-  const [lx,ly]=pt(-14,R+70);q+=lab(lx,ly-34,'물가 3.6%','바닥이 이만큼 뒤로 돌았다','end');
+  const [lx,ly]=pt(-14,R+70);q+=lab(lx,ly-34,'물가 3.6%','바닥이 먼저 뒤로 돈다','end');
   const i2=r-34;q+=`<path d="${arc(seam,me-1.4,i2)}" fill="none" stroke="#14201d" stroke-width="5"/><path d="M4 0L-22 -13V13Z" transform="translate(${pt(me,i2).join(' ')}) rotate(${me})" fill="#14201d"/>`;
-  const [wx,wy]=pt((seam+me)/2,r-70);q+=lab(wx,wy+44,'월급 2.5%','그 위에서 앞으로 걸은 만큼','middle');
+  const [wx,wy]=pt((seam+me)/2,r-70);q+=lab(wx,wy+44,'월급 2.5%','그 위를 앞으로 걷는다','middle');
   const [gx,gy]=pt((me+A0)/2,(R+r)/2);q+=`<text x="${gx+10}" y="${gy+16}" font-size="46" font-weight="800" letter-spacing="-2.500" text-anchor="middle" transform="rotate(${(me+A0)/2+3} ${gx} ${gy})" style="fill:#fff">−1.1%</text>`;
  }
  const [sx,sy]=pt(A0,R+62);q+=`<text x="${sx+14}" y="${sy+2}" font-size="26" font-weight="700">1년 전 자리</text>`;
- q+=`<g text-anchor="middle"><text x="${cx}" y="852" font-size="44" font-weight="800" letter-spacing="-1.6">3.6%는 올라야 제자리였다</text><text x="${cx}" y="942" font-size="19" font-weight="500">한 사람 한 달 평균 임금을 2022년과 견줬다. 그림은 1%를 15도로 그렸다</text><text x="${cx}" y="972" font-size="19" font-weight="500">자료 고용노동부, 2024년 2월 발표</text></g>`;
+ q+=`<g text-anchor="middle"><text x="${cx}" y="796" font-size="48" font-weight="800" letter-spacing="-1.8">그래서 1.1% 뒤에 섰다</text><text x="${cx}" y="942" font-size="19" font-weight="500">한 사람 한 달 평균 임금을 2022년과 견줬다. 그림은 1%를 15도로 그렸다</text><text x="${cx}" y="972" font-size="19" font-weight="500">자료 고용노동부, 2024년 2월 발표</text></g>`;
  S.innerHTML=q}
 const go=()=>{const t0=performance.now();(function f(n){const u=Math.min(1,(n-t0)/1100);draw(u<.5?2*u*u:1-2*(1-u)**2);if(u<1)requestAnimationFrame(f)})(t0)};
 matchMedia('(prefers-reduced-motion:reduce)').matches?draw(1):go();addEventListener('click',go);

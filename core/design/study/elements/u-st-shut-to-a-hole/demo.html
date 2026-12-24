@@ -13,8 +13,8 @@ h1{position:absolute;left:64px;top:62px;font-size:66px;line-height:1.22;font-wei
 const W=1366,H=1024,X=838,Y=548,E=Math.sqrt(W*H*1e-5),C=['#0b5a78','#083f5c','#0a4c69','#062f49'],ps=document.getElementById('ps');
 for(let i=0;i<4;i++){const d=document.createElement('div');d.className='p';d.style.background=C[i];ps.append(d)}
 // 막의 끝에 붙인 빛줄. 구멍에 가까울수록 밝다
-function edge(l,t,r,b){const g=(id,x1,y1,x2,y2)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop stop-color="#a9dcef"/><stop offset="1" stop-color="#a9dcef" stop-opacity="0"/></linearGradient>`;
- ln.innerHTML=g('a',l,t,l-620,t)+g('b',r,t,r,t-480)+g('c',r,b,r+460,b)+g('d',l,b,l,b+420)+`<g stroke-width="2.4" fill="none"><path d="M${l-20} ${t}h-600v.01" stroke="url(#a)"/><path d="M${r} ${t-20}v-460h.01" stroke="url(#b)"/><path d="M${r+20} ${b}h440v.01" stroke="url(#c)"/><path d="M${l} ${b+20}v400h.01" stroke="url(#d)"/></g>`}
+function edge(l,t,r,b){const g=(id,x1,y1,x2,y2)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop stop-color="#e9fbff"/><stop offset="1" stop-color="#a9dcef" stop-opacity="0"/></linearGradient>`;
+ ln.innerHTML=g('a',l,t,l-620,t)+g('b',r,t,r,t-480)+g('c',r,b,r+460,b)+g('d',l,b,l,b+420)+`${l>X-2?`<circle cx="${X+E/2}" cy="${Y+E/2}" r="30" fill="none" stroke="#fff" stroke-width="2"/><text x="${X+E/2-40}" y="${Y-22}" text-anchor="end" font-size="30" font-weight="800" fill="#fff" font-family="Pretendard,Noto Sans KR,sans-serif">여기</text>`:""}<g stroke-width="3" fill="none"><path d="M${l-32} ${t}h-600v.01" stroke="url(#a)"/><path d="M${r} ${t-32}v-448h.01" stroke="url(#b)"/><path d="M${r+32} ${b}h428v.01" stroke="url(#c)"/><path d="M${l} ${b+32}v388h.01" stroke="url(#d)"/></g>`}
 function put(k){ // k 1이면 다 열림, 0이면 구멍만
  const l=X*(1-k),t=Y*(1-k),r=X+E+(W-X-E)*k,b=Y+E+(H-Y-E)*k,q=[[0,0,r,t],[r,0,W-r,b],[l,b,W-l,H-b],[0,t,l,H-t]];
  edge(l,t,r,b);
