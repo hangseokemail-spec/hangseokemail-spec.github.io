@@ -66,13 +66,16 @@
   }
   // 여는 괄호·따옴표 뒤("한 달(/20거래일)"), 소수점 뒤("6./9%"), 닫는 괄호와 마침표 사이: 사파리는 keep-all에서도 여기서 줄을 바꾼다.
   // 앞뒤 한 글자(소수는 그 수)만 묶으므로 자리는 그대로고, 그래서 다듬지 않는 칸(SKIP)까지 화면 전체에 건다
-  const GLUE = /[(\[{「『《〈‘“]+[^\s()\[\]{}]|(?:^|[\s(])['"](?=[^\s'"])[^\s]|\d+\.\d+%?|[^\s][)\]}」』》〉’”'"%…]+[.,!?:;)\]}」』》〉’”%…]/g, OPENER = /[(\[{「『《〈‘“]$/;
+  const GLUE = /[(\[{「『《〈‘“]+[^\s()\[\]{}]|(?:^|[\s(])['"](?=[^\s'"])[^\s]|\d+\.\d+%?[가-힣.,!?)\]’”'"]{0,5}|[^\s][)\]}」』》〉’”'"%…]+[.,!?:;)\]}」』》〉’”%…]/g, OPENER = /[(\[{「『《〈‘“]$/;
+  const TAIL = /^[.,!?:;)\]}」』》〉’”%…]{1,3}/;
   const MARKSKIP = 'tf-n,.nb,.nw,svg,pre,code,select,option,textarea,input,script,style,noscript,math,.katex,mjx-container,[contenteditable]';
   function marks(root) {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), N = [], rows = new Map(), row = p => { if (!rows.has(p)) rows.set(p, /flex|grid/.test(getComputedStyle(p).display)); return rows.get(p); };
-    while (w.nextNode()) if (/[(\[{「『《〈‘“'")\]}」』》〉’”%…]|\d\.\d/.test(w.currentNode.data)) N.push(w.currentNode);
+    while (w.nextNode()) if (/[(\[{「『《〈‘“'")\]}」』》〉’”%…]|\d\.\d|^[.,!?:;]/.test(w.currentNode.data)) N.push(w.currentNode);
     for (const node of N) {
-      const p = node.parentElement; if (!p || p.closest(MARKSKIP) || row(p)) continue; const t = node.data, hit = [], nx = node.nextSibling; let m; GLUE.lastIndex = 0;
+      const p = node.parentElement; if (!p || p.closest(MARKSKIP) || row(p)) continue; let t = node.data; const hit = [], nx = node.nextSibling; let m; GLUE.lastIndex = 0;
+      const pv = node.previousSibling, tl = pv && pv.nodeName === 'TF-N' && pv.lastChild && pv.lastChild.nodeType === 3 && t.match(TAIL);
+      if (tl) { pv.lastChild.data += tl[0]; node.data = t = t.slice(tl[0].length); }   // 묶인 덩어리 바로 뒤의 부호는 그 안으로("+10.9%) / ." 막기)
       while ((m = GLUE.exec(t))) { const lead = /^\s/.test(m[0]) ? 1 : 0; if (m[0].length - lead > 1) hit.push([m.index + lead, m.index + m[0].length]); }
       if (OPENER.test(t) && nx && nx.nodeName === 'TF-N' && nx.firstChild && nx.firstChild.nodeType === 3) { nx.firstChild.data = t.slice(-1) + nx.firstChild.data; node.data = t.slice(0, -1); }   // 바로 뒤가 이미 묶인 덩어리면 괄호를 그 안으로
       for (const [s, e] of hit.reverse()) if (e <= node.length) put('tf-n', node, s, e);

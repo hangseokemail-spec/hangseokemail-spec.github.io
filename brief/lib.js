@@ -95,6 +95,7 @@ function gloss(root) {
       out.forEach(x => { if (typeof x === 'string') frag.appendChild(document.createTextNode(x)); else { const b = document.createElement('button'); b.className = 'term'; b.type = 'button'; b.dataset.k = x.k; b.textContent = x.k;
         const t = frag.lastChild, m = t && t.nodeType === 3 && t.nodeValue.match(/[(\[‘“'"]$/);   // 여는 괄호와 단추는 한 줄에(단추 앞에서 줄이 갈라진다)
         if (m) { const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; t.nodeValue = t.nodeValue.slice(0, -1); w.append(m[0], b); frag.appendChild(w); } else frag.appendChild(b); } });
+      frag.querySelectorAll('.term').forEach(b => { const n = b.nextSibling, m = n && n.nodeType === 3 && n.nodeValue.match(/^[.,)\]’”'"]{1,2}/); if (!m) return; const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; b.replaceWith(w); w.append(b, m[0]); n.nodeValue = n.nodeValue.slice(m[0].length); });   // 단추 바로 뒤의 쉼표·마침표도 한 줄에
       node.parentNode.replaceChild(frag, node);
     });
   });
