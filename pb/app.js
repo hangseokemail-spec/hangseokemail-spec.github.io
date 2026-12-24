@@ -20,6 +20,18 @@ let J, Q = {}, at = 0;                                     // 장중 재료(live
 /* ── 화면 틀: 스크롤 없이 한 화면에 담고, 넘치는 것은 탭과 쪽으로 ── */
 let eyes = [], place = '', pos = {};                       // pos: 시세가 바뀌어 다시 그려도 보던 쪽을 지킨다
 const sweep = () => { eyes = eyes.filter(([el, o]) => el.isConnected || o.disconnect()) };
+/* 사파리는 여는 따옴표와 괄호 뒤, 소수점 앞뒤에서도 줄을 바꾼다("를 통과하면 " / 사세요"로"). 그런 낱말은 한 덩어리로 묶는다. 넣자마자 묶어야 글자 맞춤(textfit)이 묶인 채로 줄을 나눈다 */
+const GLUE = /\S*(?:[("]\S|\S[)"]|\d\.\d)\S*/g, glue = root => {
+  const w = document.createTreeWalker(root, 4), N = []; while (w.nextNode()) N.push(w.currentNode);
+  for (const n of N) {
+    if (n.data.search(GLUE) < 0 || n.parentElement?.closest('.nb,tf-l,svg,script,style,.tabs,.big')) continue;
+    const f = document.createDocumentFragment(); let at = 0;
+    for (const m of n.data.matchAll(GLUE)) for (const [s, i] of m[0].length < 17 ? [[m[0], m.index]] : [...m[0].matchAll(/[("]\S{1,8}/g)].map(q => [q[0], m.index + q.index])) {
+      const b = document.createElement('span'); b.className = 'nb'; b.textContent = s; f.append(n.data.slice(at, i), b); at = i + s.length }
+    f.append(n.data.slice(at)); n.replaceWith(f);
+  }
+};
+new MutationObserver(L => { for (const m of L) for (const e of m.addedNodes) if (e.nodeType === 1 && e.isConnected && !/^TF-/.test(e.tagName) && !e.classList.contains('nb')) glue(e) }).observe($('main'), {childList: true, subtree: true});
 /* 탭 이름이 화면 끝에서 잘리지 않게: 한 줄에 안 들어가면 사이와 글자를 조금씩 줄인다. 글자를 키워 보여 주는 앱(아이패드 Claude 1.12배)에서도 맞는다 */
 const cram = () => { const t = $('.tabs'); if (!t) return; delete t.dataset.z; for (const z of [1, 2, 3, 4]) { if (t.scrollWidth <= t.clientWidth) break; t.dataset.z = z } };
 const tabs = (root, name, list, first = 0) => {                       // list: [이름, 개수, HTML, 그린 뒤 할 일]
