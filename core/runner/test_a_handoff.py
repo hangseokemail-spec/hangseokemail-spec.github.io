@@ -58,7 +58,7 @@ lp = os.path.join(d, 'core', 'a', 'LIMIT.json')
 json.dump({'until': '2026-12-15 20:00 KST', 'since': '2026-12-15T05:00+09:00'}, open(lp, 'w'))
 assert set(n for n, _, _ in H.plan(d, t('2026-12-15T15:00')) if 'duet-' not in n) == {'20261215-0547-A한도-research.md', '20261215-0540-A한도-brief-front.md',
     '20261215-0657-A한도-brief-judge.md', '20261215-0805-A한도-brief-fix.md', '20261215-1217-A한도-order-exec.md',
-    '20261215-0937-A한도-command-pickup.md', '20261215-1337-A한도-command-pickup.md',
+    '20261215-0937-A한도-command-pickup.md', '20261215-1137-A한도-command-pickup.md', '20261215-1337-A한도-command-pickup.md',
     # 12/20 더한 몫(화요일 05:00 뒤 ~ 15:00)
     '20261215-0556-A한도-hyunhwang-comment.md', '20261215-0713-A한도-picker-sector.md', '20261215-0747-A한도-freshness.md',
     '20261215-1023-A한도-radar-all.md', '20261215-1023-A한도-newmodel.md', '20261215-0546-A한도-cover-studio-am.md',
@@ -82,7 +82,7 @@ assert H.plan(d, t('2026-12-14T08:16')) == []; ok += 1  # 12/14는 월(0) — da
 d = hub('2026-12-15T20:00+09:00')
 ns = [n for n, _, _ in H.plan(d, t('2026-12-14T22:00'))]
 # 12/20: 카드 받기(vooy-take)는 A 예약이 화~토만 돌아 월요일엔 안 넘김, 저녁 소화 18:50·레이더 22:53은 넘김
-assert not any('brief' in n or 'vooy-take' in n for n in ns) and '20261214-2117-A한도-order-exec.md' in ns and '20261214-1850-A한도-digest.md' in ns, ns; ok += 1
+assert not any('brief' in n or 'vooy-take' in n for n in ns) and '20261214-2117-A한도-order-exec.md' in ns and '20261214-1850-A한도-digest-pm.md' in ns, ns; ok += 1
 d = hub('2026-12-16T20:00+09:00')
 ns = [n for n, _, _ in H.plan(d, t('2026-12-15T23:00'))]
 assert '20261215-1843-A한도-vooy-take.md' in ns and '20261215-2043-A한도-vooy-take.md' in ns and '20261215-2253-A한도-radar-top50.md' in ns, ns; ok += 1
@@ -213,7 +213,7 @@ json.dump(h, open(hp, 'w', encoding='utf-8'), ensure_ascii=False)
 assert H.plan(d, t('2026-12-24T18:30')) == [] and H.plan(d, t('2026-12-25T05:40')) == []; ok += 1
 assert H.run(d, t('2026-12-25T10:30'), say=lambda *a: None) == ['20261225-0547-A한도-research.md', '20261225-1023-A한도-radar-all.md']; ok += 1
 txt = open(os.path.join(d, 'core', 'b', 'inbox', '20261225-1023-A한도-radar-all.md'), encoding='utf-8').read()
-assert '늘 계정 B가 하는 몫' in txt and '한도 표시' not in txt and H.plan(d, t('2026-12-25T11:00')) == []; ok += 1
+assert '- 실행: B만' in txt and '늘 계정 B가 하는 몫' in txt and '한도 표시' not in txt and H.plan(d, t('2026-12-25T11:00')) == []; ok += 1
 # 한도 표시가 켜져도 한 장, A 복귀 마무리가 share 몫은 취소하지 않고 나머지만 취소
 json.dump({'until': '2026-12-28T20:00+09:00', 'since': '2026-12-27T09:45+09:00'}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
 assert [n for n, _, _ in H.plan(d, t('2026-12-28T10:30'))].count('20261228-1023-A한도-radar-all.md') == 1; ok += 1
