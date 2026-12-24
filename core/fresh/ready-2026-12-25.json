@@ -3,7 +3,7 @@
  "us_date": "2026-12-24",
  "us_close_kst": "03:00",
  "edition": true,
- "made": "2026-12-25 06:13 KST",
+ "made": "2026-12-25 06:26 KST",
  "items": [
   {
    "id": "tg",
@@ -42,9 +42,9 @@
    "id": "wind_fg",
    "app": "CNN 공포·탐욕(06:25 굳힘 — 없으면 전날 값·날짜 표기)",
    "need_by": "06:25",
-   "status": "wait",
-   "detail": "fg 2026-12-23 · 그날 값 없음 → 전날 값(날짜 표기)으로 굳힘(규칙대로, 수정판 없음)",
-   "at": null,
+   "status": "ok",
+   "detail": "fg 2026-12-24",
+   "at": "06:17",
    "retry": null,
    "sev": "low",
    "used_by": "paper,bridge",
@@ -156,7 +156,7 @@
    "app": "실적 레이더 어닝콜 묶음(브리프 earn 재료)",
    "need_by": "07:00",
    "status": "ok",
-   "detail": "5시간 전 · 14곳",
+   "detail": "6시간 전 · 14곳",
    "at": null,
    "retry": "radar-rebuild",
    "sev": "low",
@@ -232,8 +232,8 @@
    "id": "content:wind:fg",
    "app": "증시 풍향계 · CNN 공포·탐욕",
    "need_by": "06:30",
-   "status": "bad",
-   "detail": "CNN 공포·탐욕 발행 ?(asof 2026-12-23) · 기대 2026-12-24 값",
+   "status": "ok",
+   "detail": "발행 2026-12-24 · 기대 2026-12-24",
    "at": null,
    "retry": null,
    "sev": "mid",
@@ -252,8 +252,13 @@
    "at": "06:13",
    "mode": "retry",
    "summary": "bad 3 · late 1 · ok 11 · wait 6"
+  },
+  {
+   "at": "06:26",
+   "mode": "retry",
+   "summary": "bad 2 · late 1 · ok 13 · wait 5"
   }
  ],
  "retried": [],
- "summary": "bad 3 · late 1 · ok 11 · wait 6"
+ "summary": "bad 2 · late 1 · ok 13 · wait 5"
 }
