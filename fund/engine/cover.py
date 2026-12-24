@@ -28,7 +28,7 @@ def pick(F, d_from=None):
     o = {}; S = F.get('shares', [])
     if S:
         d = max(x[1] for x in S); L = [x for x in S if x[1] == d]; whole = [x[2] for x in L if not x[3]]; part = {x[3]: x[2] for x in L if x[3]}
-        o.update(d=d, out=max(whole + [sum(part.values())]))
+        o.update(d=d, out=max(whole + [sum(set(part.values()))]))   # 끝자리까지 같은 수는 한 종류를 두 이름으로 적은 것(블랙록)
     one = lambda L, e, f: (lambda w, p: max(w) if w else f(p.values()) if p else None)([x[2] for x in L if x[1] == e and not x[3]], {x[3]: x[2] for x in L if x[1] == e and x[3]})
     for lo, hi, y in ((75, 105, 0), (350, 380, 1)):   # 분기 평균이 먼저, 연간 보고서처럼 분기 평균이 없으면 그 보고서의 한 해 평균. 주당순이익의 비율은 이익 쪽 숫자가 달라 틀리므로 쓰지 않는다(씨티: 비율로는 1.018, 실제 1.021)
         b, l = ([x for t in k for x in F.get(t, []) if x[0] and lo <= days(x[0], x[1]) <= hi and x[2]] for k in (BAS, DIL))
