@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const { Game, SHAPES, W, H, TOP, R, masks } = KK, $ = s => document.querySelector(s), app = $('#app'), cv = $('#cv'), g2 = cv.getContext('2d');
-  const VER = 'v1.0', FAB = 'img/fabric.jpg';
+  const VER = 'v1.0.1', FAB = 'img/fabric.jpg';
   const HERO = { sheep: { n: '솜이', d: '꼬옥 타임에 빈칸 넷을 솜으로 메워요', f: 9 }, heron: { n: '싹둑이', d: '꼬옥 타임에 막힌 곳을 잘라 줘요', f: 5 }, dragon: { n: '뜨끈이', d: '꼬옥 타임에 세 줄기를 꾹 눌러요', f: 2 }, cat: { n: '실뭉이', d: '꼬옥 타임에 한 칸 실뭉치를 셋 줘요', f: 6 } };
   const blank = { at: 0, stars: {}, hero: 'sheep', best: 0, quilts: [], learn: {}, sfx: true, music: true, calm: false, day: {}, race: null, tech: {} };
   // 이름표: 아이마다 진행을 따로 둔다. 첫 이름표는 예전부터 쓰던 칸(kkook2)을 그대로 쓰고, 이름은 이 기기 밖으로 나가지 않는다

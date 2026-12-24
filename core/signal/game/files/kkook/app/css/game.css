@@ -127,8 +127,8 @@ h2{font:400 34px/1.15 "Gasoek One";text-align:center;color:#fff3d6;text-shadow:0
 .tuck canvas{position:absolute;left:0;top:0;touch-action:none;filter:drop-shadow(0 8px 8px rgba(6,2,30,.5))}
 .zz{position:absolute;right:4%;top:0;font:400 38px "Gasoek One";color:#cfe3ff;animation:zz 1.8s infinite}@keyframes zz{from{transform:translate(0,14px) scale(.6);opacity:0}40%{opacity:1}to{transform:translate(18px,-22px) scale(1.15);opacity:0}}
 .heroes{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:440px;margin:0 auto}
-.hero{position:relative;height:230px;border-radius:28px;background:rgba(74,58,150,.72);overflow:hidden;box-shadow:0 6px 0 rgba(20,12,60,.7);text-align:center}
-.hero img{height:150px;width:92%;object-fit:contain;object-position:50% 100%;margin-top:10px;filter:drop-shadow(0 6px 6px rgba(6,2,30,.4))}.hero b{display:block;font:400 21px/1.2 "Gasoek One"}.hero span{font-size:14px;font-weight:500;padding:0 8px;display:block}
+.hero{position:relative;height:244px;border-radius:28px;background:rgba(74,58,150,.72);overflow:hidden;box-shadow:0 6px 0 rgba(20,12,60,.7);text-align:center}
+.hero img{height:148px;width:92%;object-fit:contain;object-position:50% 100%;margin-top:10px;filter:drop-shadow(0 6px 6px rgba(6,2,30,.4))}.hero b{display:block;font:400 21px/1.2 "Gasoek One"}.hero span{font-size:14px;font-weight:500;padding:0 8px;display:block}
 .hero.sel{box-shadow:0 6px 0 #b26d08,inset 0 0 0 5px var(--gold);background:#7b3fe0}
 .quilts{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:440px;margin:0 auto}.quilts figure{text-align:center;font-size:14px}.quilts canvas{width:100%;border-radius:14px;box-shadow:0 7px 12px rgba(6,2,30,.5)}
 .sw{display:flex;width:min(290px,76vw);justify-content:space-between;align-items:center;font-size:19px;min-height:52px}.sw i{width:62px;height:34px;border-radius:20px;background:#4a3f86;position:relative}.sw i:after{content:"";position:absolute;width:28px;height:28px;border-radius:50%;background:#fff;left:3px;top:3px;transition:left .15s}.sw.y i{background:#2fb99c}.sw.y i:after{left:31px}
