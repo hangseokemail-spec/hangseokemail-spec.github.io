@@ -100,11 +100,12 @@ def c_slots(H, out):
                 lm = dt.datetime.strptime(f'{now.year}-{c[4]}', '%Y-%m-%d %H:%M').replace(tzinfo=KST)
                 if lm > now + dt.timedelta(days=1):
                     lm = lm.replace(year=now.year - 1)
-                if now - lm > dt.timedelta(hours=12):
+                if now - lm > dt.timedelta(hours=12) and (len(c) < 7 or c[6] not in ('fail', 'stale', 'oom')):   # 12/24: 마지막 회차가 실패면 지난 칸이 아님
                     old = ' · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)'
             except ValueError:
                 pass
-            gap(out, f'slot:{c[0]}', f'{c[0]} 놓침 {c[2]}·실패 {c[3]} (마지막 {c[4]}{" · " + c[5] if c[5] else ""}){old}',
+            lastfail = len(c) >= 7 and c[6] in ('fail', 'stale', 'oom')
+            gap(out, f'slot:{c[0]}', f'{c[0]} 놓침 {c[2]}·실패 {c[3]} (마지막 {c[4]}{" · " + c[5] if c[5] else ""}{" · 마지막 회차 " + c[6] if lastfail else ""}){old}',
                 '지난 칸이면 할 일 없음' if old else '실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭')
     return m.group(1) if m else None
 
