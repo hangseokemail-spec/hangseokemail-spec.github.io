@@ -86,7 +86,7 @@ def update(limit=120, seconds=420, fetch=None):
     names = sorted(set((pool.sets() or {}).get('sp500', [])) & (set(pool.fund()['t']) | set(pool.extra())))
     age = lambda t: (T.get(t, {}).get('src') == 'filing', T.get(t, {}).get('tried', ''), T.get(t, {}).get('filed', ''))
     due = [t for t in names if T.get(t, {}).get('src') != 'filing' or not T[t].get('v') or (today - D(T[t]['filed'])).days >= 70]
-    due = sorted((t for t in due if T.get(t, {}).get('tried', '') < (today - dt.timedelta(days=2)).isoformat()), key=age)[:limit]
+    due = sorted((t for t in due if (T.get(t, {}).get('src') == 'filing' and not T[t].get('v')) or T.get(t, {}).get('tried', '') < (today - dt.timedelta(days=2)).isoformat()), key=age)[:limit]
     ids = None
     for t in due:
         if time.time() - t0 > seconds or ff.NO_ARCHIVE: break
