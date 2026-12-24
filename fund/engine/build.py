@@ -50,6 +50,11 @@ def main(out, public=False):
             if o.get('entry'): log[t] |= dict(p='buy' if o['why'] == 'moat' else o['entry']) | reads(o.get('read'))   # p는 가격과 확인 항목만 본 옛 규칙(v1.1)의 답. 두 규칙과 두 AI를 나중에 같은 날 자료로 견준다
             if o.get('bad'): b['ckf'] = next((c for c in o['bad'] if c != 'fcf'), o['bad'][0])   # 순위 줄에 적을 까닭 하나
             sig = report.signal(o); sc = score.scores(o)
+            hc = score.recheck(o)
+            if hc:   # 규칙의 답(holder)은 기록에 그대로 두고 화면에만 확인 중이라고 말한다
+                v['hchk'] = hc['why']; b['hc'] = hc['short']
+                for c in v['checks']:
+                    if c['id'] == 'margin' and c['ok'] is False: c['text'] = f"{c['text']}. 다시 확인 중: {hc['why']}"
             if sc: v['gd'] = score.grades(o); GD[t] = [x[0] for x in v['gd']]; SC[t] = sc; until.append(sig['valid_until']); asof.append(sig['data_as_of']); LR.append(dict(ticker=t, name=o['name'], status='ok', entry=o['entry'], holder=o['holder'], label=sig['verdict']['label'], line=sig['verdict']['line'], price=round(o['price'], 2)))
         if t not in SC: LR.append(dict(ticker=t, name=o['name'], status='partial' if o['status'] == 'partial' else 'unsupported', reason=o.get('reason') or '값을 잴 수 없어 판정하지 않았습니다'))
         b = r4(b); b |= dict(er=round(o['er'], 6)) if o.get('er') is not None else {}; I.append(b)
@@ -62,6 +67,7 @@ def main(out, public=False):
     for b in I:
         if b['t'] in SC:
             s = SC[b['t']]; b |= dict(sb=s['buy']['value'], rb=s['buy']['rank'], ss=s['sell']['value'], rs=s['sell']['rank'], ar=s['areas'], pb=[[p['points'], p['max']] for p in s['buy']['parts']], ps=[[p['points'], p['max']] for p in s['sell']['parts']], tx=[p['text'] for p in s['buy']['parts']], gd=GD.get(b['t']))
+            if b.get('hc') and 'margin' in score.RECHECK[b['t']]: b['tx'][2] = b['tx'][2].split(', ')[0] + ', 1년 전과의 비교는 다시 확인 중'
             log[b['t']] |= dict(sb=s['buy']['value'], ss=s['sell']['value'], ar=s['areas'])   # 영역 점수도 남겨, 나중에 다른 몫으로 매긴 순위를 같은 날 자료로 견준다
     LR.sort(key=lambda r: -r['scores']['buy']['value'] if 'scores' in r else 1)
     json.dump(score.listing(LR, max(max(asof), min(until)), min(asof), now, f'{model.VERSION}/{engine.RULES}'), open(root + '/list.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)

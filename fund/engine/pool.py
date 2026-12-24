@@ -89,7 +89,7 @@ def rows(t, asof=None, fix=True):
     if t in extra():
         j = _ex(t); R = [dict(zip(j['cols'], x)) for x in j['rows']]
         if fix: _same(t, R, asof)
-        _annual_fix(R); R = [r for r in R if asof is None or r['filed'] <= asof]
+        _annual_fix(R); _fixed(t, R, asof); R = [r for r in R if asof is None or r['filed'] <= asof]
         while R and R[-1].get('gap'): R.pop()
         _capex_real(t, R); _capex_fill(R); _oneoff(R); return R
     f = fund()['t'].get(t)
@@ -127,7 +127,7 @@ def rows(t, asof=None, fix=True):
             r['sh'] = max((x for x in p['sh'] if x[0] <= r['end']), key=lambda x: x[0])[1]
         if r['sh'] and late > 1: r['sh'] *= late
     if fix: _same(t, R, asof)
-    _annual_fix(R); R = [r for r in R if asof is None or r['filed'] <= asof]
+    _annual_fix(R); _fixed(t, R, asof); R = [r for r in R if asof is None or r['filed'] <= asof]
     while R and R[-1].get('gap'): R.pop()
     _capex_real(t, R); _capex_fill(R); _oneoff(R)
     return R
@@ -155,6 +155,14 @@ def _late_split(t, p):
     if not c or (D(f['asof']) - D(c[0])).days > 7: return 1
     k = f['mcap'] * 1e6 / (p['sh'][-1][1] * c[1]); b = min(SPLITS, key=lambda s: abs(k / s - 1))
     return b if k > 1.8 and abs(k / b - 1) < .1 else 1
+
+FIX = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fix.json'))).items() if k != '_'}
+
+def _fixed(t, R, asof=None):
+    """공시 원문과 견줘 틀린 것이 확인된 칸(fix.json)을 바로잡는다. 그 값이 공시되기 전 날짜를 재생할 때는 건드리지 않는다."""
+    for r in R:
+        for c, (v, d, _) in FIX.get(t, {}).get(r['end'], {}).items():
+            if asof is None or asof >= d: r[c] = v
 
 def _annual_fix(R):
     """4분기 칸에 연간 합계가 들어온 경우 앞 세 분기를 뺀다(예: 오라클 FY2021·22)."""
