@@ -80,6 +80,20 @@ LOST = [('재질이 생각을 대신했다', '숲, 뜨개, 얼음으로 만든 �
         ('같은 말을 두 번 했다', '비라는 글자 옆에 우산을 또 그렸다. 글자가 말한 것은 그리지 않는다.'),
         ('주인공이 작고 나머지가 많았다', '심판이 가장 자주 짚은 둘이다. 하나를 키우려면 다른 것을 줄여야 한다.'),
         ('모든 장을 같은 양으로 채웠다', '빽빽한 장이 잡지에는 36%, 지침 없이 만든 클로드 자료에는 하나도 없었다.')]
+# 움직임의 시간(ms): 이름, 시작, 끝, 막대 옆 글, 누구에게. 근거는 teams/Q/근거.md 1, 2, 3, 6절
+TIME = [('누른 단추가 답하기', 0, 85, '85ms 안', '24명'), ('부딪힌 소리가 늦기', 0, 125, '125ms 안', '방송 기준'),
+        ('나타나고 밀려오기', 150, 600, '고른 길이 150~600ms', '25명'), ('마지막 한 방의 멈춤', 370, 390, '가장 즐거운 때 380ms, 540ms부터 답답함', '16명과 15명')]
+
+
+def timeline():
+    x = lambda ms: 300 + ms * 1.1
+    o = ''.join(f'<path d="M{x(t)} 34V300" stroke="#d5dde1" stroke-width="2"/>' + text(x(t), 22, f'{t}ms' if t else '누름', 16, 500, '#6a767e', 'middle') for t in (0, 200, 400, 600))
+    for k, (name, a, b, say, who) in enumerate(TIME):
+        y = 52 + k * 64
+        o += text(0, y + 21, name, 21, 700, INK) + text(0, y + 43, who, 15, 400, '#6a767e') + f'<rect x="{x(a)}" y="{y}" width="{(b - a) * 1.1}" height="30" fill="{LAMP if k == 3 else SEA}"/>' + text(x(b) + 12, y + 21, say, 18, 600, INK)
+    return f'<svg viewBox="0 0 1278 304" role="img" aria-label="움직임마다 알맞은 시간">{o}</svg>'
+
+
 CSS = c.CSS + '''
 body{font-size:17px;line-height:1.5}main{max-width:1366px;margin:auto;padding:0 44px 60px}
 .one{padding:38px 0 0;display:flex;flex-direction:column;gap:34px}
@@ -89,7 +103,7 @@ h3{font-size:22px;letter-spacing:-.02em;line-height:1.25;margin:9px 0 3px}h3 i{f
 h2{font-size:36px;letter-spacing:-.03em;margin:64px 0 6px;font-weight:800}h2+p{max-width:900px;margin-bottom:24px}
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:38px 26px}.g>a{color:inherit;text-decoration:none;display:block}.d{display:grid;grid-template-columns:1fr 1fr;gap:6px}.d span{display:block;font-size:14px;color:#6a767e;padding-top:4px;line-height:1.3}.d>div:last-child span,.d.two span{color:#0f2536;font-weight:700}
 .g b{font-size:30px;letter-spacing:-.03em;margin-right:8px}.g em{font-style:normal;font-size:14px;color:#44525c}.g>a:focus-visible{outline:3px solid #1d5a78;outline-offset:5px}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:13px 14px 13px 0;border-bottom:1px solid #d5dde1;vertical-align:top}th{width:110px;font-size:20px}td strong{display:block;font-size:19px}
+.t{overflow-x:auto;margin-bottom:14px}.t svg{min-width:900px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:13px 14px 13px 0;border-bottom:1px solid #d5dde1;vertical-align:top}th{width:110px;font-size:20px}td strong{display:block;font-size:19px}
 .m{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}.m p{border-bottom:1px solid #d5dde1;padding:12px 0}.m s{color:#6a767e;display:block}.m strong{font-size:19px}
 .no li{display:list-item;list-style:disc}.no{display:block;padding-left:20px;max-width:980px}.no li{margin:7px 0}
 @media(max-width:900px){main{padding:0 18px 40px}.one{gap:22px}h1{font-size:31px}ol{grid-template-columns:1fr 1fr;gap:18px 12px}h3{font-size:18px}ol p{font-size:14.5px}.g,.m{grid-template-columns:1fr}h2{font-size:28px}td,tr,th{display:block;border:0;padding:4px 0}tr{border-bottom:1px solid #d5dde1;padding:10px 0}}'''
@@ -108,10 +122,11 @@ def main():
     html = f'''<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>좋은 디자인이 나오는 차례</title><style>{CSS}</style><main class="play">
 <section class="one"><header><h1>뜻 하나를 모양 하나에 싣고, 나머지는 붙들어 맨다</h1><p class="lead">같은 그림이 여덟 단계를 거친다. 차례는 전문가 작업 162곳과 열여섯 갈래의 뛰어난 작품에서, 자리와 색과 고르기는 사람 실험에서 가져왔다.</p></header><ol>{steps}</ol></section>
 <section><h2>사람들이 실제로 고른 쪽</h2><p>오른쪽이 더 많이 고른 쪽이다. 그림은 견주려고 새로 그렸고 실험에 쓴 그림이 아니다. 누르면 크게 보인다.</p><div class="g">{pairs}</div></section>
+<section><h2>움직임은 언제 나오는지가 먼저다</h2><p>세기보다 때가 먼저다. 누르면 바로 답하고, 큰 효과는 맞혔을 때만 준다. 표본이 작아 증거는 약한 편이다.</p><div class="t">{timeline()}</div><div class="m"><p><strong>맞혔을 때만 터뜨린다</strong><br>1,699명이 매긴 재미가 7점에 5.55점과 5.64점이었다. 보통 판은 5.23점이다.</p><p><strong>여럿이 움직이면 천천히 떠나 천천히 닿는다</strong><br>눈으로 좇다 놓친 정도가 같은 빠르기로 갈 때의 절반을 조금 넘었다. 12명을 시험했다.</p><p><strong>매일 누르는 것은 400ms를 넘기지 않는다</strong><br>전문가의 권고다. 발표와 첫 등장은 1초까지 길게 가도 된다.</p><p><strong>얼마나 튕겨야 좋은지는 모른다</strong><br>세기를 바꿔 가며 물은 실험을 찾지 못했다. 움직이는 견본 35개는 <a href="../Q/">여기</a>서 만져 볼 수 있다.</p></div></section>
 <section><h2>쓰임이 바뀌면 답도 바뀐다</h2><p>한쪽만 맞는 규칙이 아니다. 만들기 전에 어느 칸인지 먼저 고른다.</p><table>{split}</table></section>
 <section><h2>버려도 되는 말</h2><p>널리 퍼졌지만 큰 자료에서 서지 않았다.</p><div class="m">{myth}</div></section>
 <section><h2>우리 그림이 진 이유</h2><p>우리가 만든 견본을 상 받은 작품 옆에 이름을 가리고 놓으면 대부분 졌다. 심판은 AI라서 고칠 곳을 찾는 데만 썼다.</p><div class="m">{lost}</div></section>
-<section><h2>아직 모르는 것</h2><ul class="no"><li>여덟 단계를 이 차례로 하면 더 좋은 디자인이 나오는지 시험한 자료는 없다. 여러 전문가의 일하는 법에서 겹친 것을 이은 것이다.</li><li>석스님이 고르신 답은 아직 0개다. 위의 숫자는 여러 사람의 평균이다.</li><li>한국 초등학생에게 구도나 색을 직접 고르게 한 큰 자료는 서울 1,400명의 좋아하는 색 조사(2002년)뿐이었다.</li><li>색, 밝기, 자리처럼 잴 수 있는 것을 다 모아도 사진 점수의 13%만 설명됐다. 숫자는 나쁜 것을 거르는 데 쓰고, 좋은 것은 견주어 고른다.</li><li>많이 팔린 잡지와 덜 팔린 잡지는 겉모습에서 차이가 나오지 않았다. 유튜브도 되풀이해 갈린 것은 한눈에 읽히는지 하나였다. 인기만 보고 생김새를 정할 수는 없다.</li><li>움직임 갈래는 아직 만드는 중이라 여기에 넣지 않았다.</li></ul></section></main>
+<section><h2>아직 모르는 것</h2><ul class="no"><li>여덟 단계를 이 차례로 하면 더 좋은 디자인이 나오는지 시험한 자료는 없다. 여러 전문가의 일하는 법에서 겹친 것을 이은 것이다.</li><li>석스님이 고르신 답은 아직 0개다. 위의 숫자는 여러 사람의 평균이다.</li><li>한국 초등학생에게 구도나 색을 직접 고르게 한 큰 자료는 서울 1,400명의 좋아하는 색 조사(2002년)뿐이었다.</li><li>색, 밝기, 자리처럼 잴 수 있는 것을 다 모아도 사진 점수의 13%만 설명됐다. 숫자는 나쁜 것을 거르는 데 쓰고, 좋은 것은 견주어 고른다.</li><li>많이 팔린 잡지와 덜 팔린 잡지는 겉모습에서 차이가 나오지 않았다. 유튜브도 되풀이해 갈린 것은 한눈에 읽히는지 하나였다. 인기만 보고 생김새를 정할 수는 없다.</li></ul></section></main>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=5" data-all data-skip=".d" defer></script></html>'''
     open(os.path.join(c.T, '한장.html'), 'w', encoding='utf-8').write(html)
