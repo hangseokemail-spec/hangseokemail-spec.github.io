@@ -8269,7 +8269,13 @@
    "own_clone": "dd",
    "after": [
     "prices-daily"
-   ]
+   ],
+   "light_if": {
+    "stale_min": 30,
+    "free_mb": 450,
+    "big_busy_min": 5
+   },
+   "starve_min": 90
   },
   {
    "name": "brief-precheck",
