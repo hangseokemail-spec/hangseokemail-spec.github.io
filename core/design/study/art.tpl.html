@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>디자인 갈래 보기</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>디자인 뱅크</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -21,6 +21,7 @@ button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-alig
 #src span{overflow:hidden;text-overflow:ellipsis;flex:1}
 #src a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px;line-height:44px}
 #grid{position:absolute;left:944px;right:24px;top:80px;bottom:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding-bottom:24px;scrollbar-width:thin}
+#grid h2{grid-column:1/-1;font-size:20px;line-height:28px;font-weight:800;padding-top:14px}#grid h2:first-child{padding-top:0}#grid h2 span{font-weight:400;color:var(--mid);margin-left:8px}
 #grid button{display:block;aspect-ratio:4/3;position:relative;background:#cfd5d8}
 #grid [aria-pressed=true]{outline:5px solid var(--on);outline-offset:-5px}
 </style></head><body><div id="app"><div id="tabs"></div><div id="show"></div>
@@ -29,22 +30,25 @@ button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-alig
 const D=/*DATA*/null,$=s=>document.querySelector(s),el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
 const fit=()=>{const k=Math.min(innerWidth/1366,innerHeight/1024);$('#app').style.transform=`translate(${(innerWidth-1366*k)/2}px,${(innerHeight-1024*k)/2}px) scale(${k})`};
 addEventListener('resize',fit);fit();
-let art=-1,cur=null;
+const W=D.screens;let art=W?0:-1,cur=null;
 const list=()=>D.rows.filter(r=>art<0||r.a===art);
 function pick(r,keep){cur=r;history.replaceState(0,'','#'+r.id);
-  const s=$('#show');s.replaceChildren();const im=el('img');im.src=`elements/${r.id}/demo.jpg`;im.alt=r.n;if(r.t)im.style.objectFit='contain';s.append(im);
+  const s=$('#show');s.replaceChildren();const im=el('img');im.src=`elements/${r.id}/${r.g||'demo.jpg'}`;im.alt=r.n;if(r.t)im.style.objectFit='contain';s.append(im);
   if(r.h){const f=el('iframe');f.title=r.n;f.style.visibility='hidden';f.onload=()=>{if(f.contentDocument.title!=='견본 여는 중')f.style.visibility=''};f.src=`view.html?${r.id}`;s.append(f)}
   $('#info h1').textContent=r.n;
   $('#cols').replaceChildren(...[['왜 좋은가',r.w],['어디에 쓰나',r.u],['언제 피하나',r.x]].map(([h,t])=>{const d=el('div');d.append(el('h2',h),el('p',t));return d}));$('#cols').scrollTop=0;
-  const a=el('a','원본 보기');a.href=r.l;a.target='_blank';a.rel='noopener';const o=el('a','견본 크게');o.href=r.h?`view.html?${r.id}`:`elements/${r.id}/demo.jpg`;o.target='_blank';
+  const a=el('a','원본 보기');a.href=r.l;a.target='_blank';a.rel='noopener';const o=el('a','견본 크게');o.href=r.h?`view.html?${r.id}`:`elements/${r.id}/${r.g||'demo.jpg'}`;o.target='_blank';
   const p=el('a','PPT 받기');p.href=`elements/${r.id}/demo.pptx`;p.download=r.n+'.pptx';
   $('#src').replaceChildren(el('span','배운 곳: '+r.s+(/^\d{4}/.test(r.m)?', '+r.m:'')),...(r.t?[p]:[]),o,a);
-  document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===r.id));
+  document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===r.id&&(!D.screens||b.dataset.k==r.k)));
   if(!keep){const b=$(`#grid [data-id="${r.id}"]`);if(b)b.scrollIntoView({block:'nearest'})}}
 function tabs(){const n=i=>D.rows.filter(r=>r.a===i).length,few=new Set(D.rows.map(r=>r.a)).size<11;
-  $('#tabs').replaceChildren(...[-1,...D.arts.keys()].filter(i=>i<0||n(i)).map(i=>{const b=el('button',i<0?`모두 ${D.rows.length}`:D.arts[i]+(few?' '+n(i):''));b.setAttribute('aria-pressed',i===art);b.onclick=()=>{art=i;tabs();grid();$('#grid').scrollTop=0;pick(list()[0])};return b}))}
-function grid(){$('#grid').replaceChildren(...list().map(r=>{const b=el('button');b.dataset.id=r.id;b.setAttribute('aria-label',r.n);const [f,x,y,n]=r.p;b.style.background=`url(art/${f}) ${x*25}% ${n>1?y*100/(n-1):0}%/500% ${n*100}%`;b.onclick=()=>pick(r,1);return b}))}
+  const go=el('button',W?'갈래로 보기':'하는 일로 보기');go.onclick=()=>location.href=W?'art':'work';go.setAttribute('aria-pressed',false);
+  const ch=el('button','캐릭터 110명');ch.onclick=()=>location.href='teams/M/sheet/';ch.setAttribute('aria-pressed',false);
+  $('#tabs').replaceChildren(go,ch,...[...(W?[]:[-1]),...D.arts.keys()].filter(i=>i<0||W||n(i)).map(i=>{const b=el('button',i<0?`디자인 뱅크 ${D.rows.length}`:D.arts[i]+(few||W?' '+n(i):''));b.setAttribute('aria-pressed',i===art);b.onclick=()=>{art=i;tabs();grid();$('#grid').scrollTop=0;pick(list()[0])};return b}))}
+const cell=r=>{const b=el('button');b.dataset.id=r.id;b.dataset.k=r.k;b.setAttribute('aria-label',r.n);const [f,x,y,n]=r.p;b.style.background=`url(art/${f}) ${x*25}% ${n>1?y*100/(n-1):0}%/500% ${n*100}%`;b.onclick=()=>pick(r,1);return b};
+function grid(){const L=list();$('#grid').replaceChildren(...(W?W[art].flatMap((s,k)=>{const m=L.filter(r=>r.k===k),h=el('h2',s);h.append(el('span',m.length?m.length+'장':'아직 없음'));return [h,...m.map(cell)]}):L.map(cell)))}
 addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:2,ArrowLeft:-1,ArrowUp:-2}[e.key];if(!d)return;const L=list(),i=L.indexOf(cur)+d;if(L[i]){e.preventDefault();pick(L[i])}});
-tabs();grid();pick(D.rows.find(r=>'#'+r.id===location.hash)||D.rows[0]);
+const at=D.rows.find(r=>'#'+r.id===location.hash)||D.rows[0];if(W)art=at.a;tabs();grid();pick(at);
 </script>
 <script src="/core/ui/textfit.js?v=1" defer></script></body></html>

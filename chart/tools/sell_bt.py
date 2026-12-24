@@ -18,7 +18,7 @@ import model as M
 
 SPLIT = "2023-01-01"      # 앞 = 고르기, 뒤 = 마지막 확인
 COST = 0.0005             # 사고팔 때마다
-RULES = ["now", "gap0", "gap0.3", "gap0.5", "gap1", "gap1.5", "gap2", "floor0.3", "floor0.5", "floor1", "next", "rr0.5", "rr1", "hide", "none"]
+RULES = ["now", "gap0", "gap0.3", "gap0.5", "gap1", "gap1.5", "gap2", "floor0.3", "floor0.5", "floor1", "next", "rr0.5", "rr1", "rrb1", "hide", "none"]     # rrb1은 첫 결과를 본 뒤 더한 것이라 고르기에서 뺀다
 
 
 def sells(rule, price, a, res, hi, stop):
@@ -29,12 +29,13 @@ def sells(rule, price, a, res, hi, stop):
         return (s[1], s[1]) if s[0] <= price else s
     kind = rule.rstrip("0123456789.")
     k = float(rule[len(kind):] or 0)
-    gap = {"gap": k * a, "rr": k * (price - stop)}.get(kind)
+    gap = {"gap": k * a, "rr": k * (price - stop), "rrb": k * (price - stop)}.get(kind)
     c = [round(x["price"] - 0.15 * a, 2) for x in res]
     if gap is None: c = c[1:3] if kind == "next" else c[:2]
     else: c = [x for x in c if x > price and x >= price + gap][:2]
     top = round(hi - 0.15 * a, 2)
     if len(c) < 2 and hi > price * 1.005 and all(abs(hi - s) > a for s in c) and (gap is None or (top > price and top >= price + gap)): c.append(top)
+    if kind == "rrb" and not c: c = [round(max(max(price, hi) + 2 * a, price + gap), 2)]     # 저항선이 없을 때 고가에 폭을 또 더하지 않고 종가에서 잼
     while len(c) < 2: c.append(round((c[-1] if c else max(price, hi)) + max(2 * a, 0 if c or gap is None else gap), 2))
     s1, s2 = sorted(c)
     if kind == "floor": s1 = max(s1, round(price + k * a, 2)); s2 = max(s2, round(s1 + a, 2))
@@ -100,9 +101,9 @@ def one(job):
                 memo = {}
                 for r, s in S.items():
                     if s not in memo: memo[s] = trade(O[sl], Hh[sl], L[sl], C[sl], spy[i:i + H + 1], price, buys, stop, *s, H)
-                    if memo[s]: rows.append((d, tid, v == "매수", H, mode, r, *memo[s], s != S["now"], S["now"][0] <= price, (res[0]["price"] - price) / a if res else np.nan))
-    R = pd.DataFrame(rows, columns=["date", "t", "buy", "H", "mode", "rule", "ex", "pnl", "hit", "stopped", "chg", "low", "room"])
-    return R.astype({"t": "int16", "H": "int8", "mode": pd.CategoricalDtype(["plan", "full"]), "rule": pd.CategoricalDtype(RULES), "room": "float32"})
+                    if memo[s]: rows.append((d, tid, v == "매수", H, mode, r, *memo[s], s != S["now"], S["now"][0] <= price, (res[0]["price"] - price) / a if res else np.nan, a / price * 100))
+    R = pd.DataFrame(rows, columns=["date", "t", "buy", "H", "mode", "rule", "ex", "pnl", "hit", "stopped", "chg", "low", "room", "atr"])
+    return R.astype({"t": "int16", "H": "int8", "mode": pd.CategoricalDtype(["plan", "full"]), "rule": pd.CategoricalDtype(RULES), "room": "float32", "atr": "float32"})
 
 
 def nw_t(x, lag):
@@ -148,17 +149,20 @@ def main(px, out):
     R["date"] = pd.to_datetime(R.date); print("신호 계산 끝", len(R), f"{time.time() - t0:.0f}s", flush=True)
     per = {"앞 2012~2022": ("2012", SPLIT), "앞-1 2012~2017": ("2012", "2018-01-01"), "앞-2 2018~2022": ("2018-01-01", SPLIT), "뒤 2023~": (SPLIT, "2100")}
     res = {"made": pd.Timestamp.now(tz="Asia/Seoul").isoformat(timespec="minutes"), "last": str(R.date.max().date()), "tickers": int(R.t.nunique()), "universe": len(uni),
-           "signals": int(len(R.drop_duplicates(["date", "t"]))), "low_now_pct": round(R.drop_duplicates(["date", "t"]).low.mean() * 100, 2), "table": {}, "low_only": {}, "room": {}}
+           "signals": int(len(R.drop_duplicates(["date", "t"]))), "low_now_pct": round(R.drop_duplicates(["date", "t"]).low.mean() * 100, 2), "table": {}, "low_only": {}, "wild": {}, "room": {}}
     for (H, mode), g in R.groupby(["H", "mode"], observed=True):
         for name, (lo, hi) in per.items():
             k = f"{mode}-{H}일-{name}"; q = g[(g.date >= lo) & (g.date < hi)]
             res["table"][k] = summary(q, H)
+            if (q.atr > 3.33).any(): res["wild"][k] = summary(q[q.atr > 3.33], H)     # 하루 변동폭 3.3% 넘는 종목 — 매도가가 종가 밑으로 내려갈 수 있는 쪽, 요즘 매수 목록의 다섯에 넷
             if q.low.any(): res["low_only"][k] = summary(q[q.low], H)
             if mode == "full":     # 저항선까지 남은 폭(변동폭의 배수)에 따라 지금 사는 것이 나은가 — 매도가 없이 본 값
                 z = q[q.rule == "none"]; cut = pd.cut(z.room, [0, .3, .5, 1, 2, 4, 99]).astype(str)
                 res["room"][k] = {b: {"n": len(x), "ex": round(x.ex.mean() * 100, 3), "pnl": round(x.pnl.mean() * 100, 3), "stop": round(x.stopped.mean() * 100, 1)} for b, x in z.groupby(cut)}
+    z = R.drop_duplicates(["date", "t"]); y = z.groupby(z.date.dt.year)
+    res["years"] = {int(k): {"n": len(x), "wild": round((x.atr > 3.33).mean() * 100, 1), "low": round(x.low.mean() * 100, 2)} for k, x in y}
     T = res["table"]     # 고르기: 앞 기간 계획 그대로 20일, 두 토막 모두 나아야 함. 대조용(hide·none)은 고르지 않는다
-    ok = [r for r in RULES[1:-2] if T["plan-20일-앞-1 2012~2017"][r]["diff"] > 0 and T["plan-20일-앞-2 2018~2022"][r]["diff"] > 0]
+    ok = [r for r in RULES[1:-3] if T["plan-20일-앞-1 2012~2017"][r]["diff"] > 0 and T["plan-20일-앞-2 2018~2022"][r]["diff"] > 0]
     res["pick"] = max(ok, key=lambda r: T["plan-20일-앞 2012~2022"][r]["diff"]) if ok else None
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     json.dump(res, open(out, "w"), ensure_ascii=False, indent=1, default=float)

@@ -16,3 +16,4 @@
 | x-web-voice-color | 대화 앱에서 이미 익숙한 방법(되짚기 6점) |
 | x-new-one-panel-one-screen | 2026년 새 연재의 칸이 커진 것은 쟀지만 큰 칸이 더 낫다는 근거가 없음(6점). 잰 값은 정리에 남김 |
 | x-cover-three-sizes | 큰 것, 중간 것, 작은 것을 섞으라는 말은 흔함(6점) |
+| x-game-order-on-necklace | 원본(Lost in Play, 2023-07)에 견본의 깊이가 못 미치고 오래된 게임이다(심판 6.5점) |

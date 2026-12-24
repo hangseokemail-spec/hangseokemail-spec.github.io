@@ -17,10 +17,18 @@ VALUES = {
     '세계무늬': '구조 비율 색짝 반복 빈자리 옮겨쓰기',
     '만화': '칸 시선 박자 글자 색 옮겨쓰기',
     '인기': '구도 글자 색 초점 견준수 배수',
-    '잡지': '판형 단 크기비 글꼴 사진자리 색 빈자리'}
+    '잡지': '판형 단 크기비 글꼴 사진자리 색 빈자리',
+    # 12/24 디자인 뱅크 채우기(teams/채우기.md)에서 더한 갈래
+    '발표': '판형 짜임 크기비 글꼴 색 낱말수 앞뒤장', '앱화면': '첫눈 짜임 크기비 글꼴 색 누름수',
+    '게임화면': '첫눈 짜임 색 글자 누를곳 층', '색': '색값 넓이비 맡은뜻 환경 맥락',
+    '티': '티 바꾸기 센수 판정 둬도되는때'}
 LETTER = {}  # 팀 글자 → 그 팀이 쓰는 갈래(W만 셋)
 for k, v in zip('mnopqrstuvwwwxyz', VALUES):
     LETTER.setdefault(k, []).append(v)
+for k, v in (('z', '발표'), ('y', '앱화면'), ('o', '게임화면'), ('t', '색'), ('v', '앱화면'), ('r', '발표'), ('n', '발표'), ('x', '게임화면')):
+    LETTER[k].append(v)
+LETTER['ai'] = ['티']  # AI스러운 것과 바꾼 것을 나란히 놓은 카드(ai-tells/넓히기.md)
+WORKS = {f'{w}/{s}' for w, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'works.json'), encoding='utf-8')).items() for s in v}
 LIKED = ('아름다움', '인기')  # 사람들이 좋아한다는 근거가 꼭 있어야 하는 갈래
 SIT = set('glance decide explore read report teach persuade stage play'.split())
 CON = set('one compare trend rank part process relation place range list text image'.split())
@@ -41,6 +49,7 @@ def check(d):
         bad.append('id가 폴더 이름과 다름')
     if art not in LETTER.get(k.split('-')[0], []):
         bad.append('id 앞 글자와 art가 다름(ZONES.md)')
+    bad += [f'works.json에 없는 일: {x}' for x in c.get('work') or [] if x not in WORKS]
     if c.get('field') not in ('app', 'ppt', 'game', 'mag', 'all'):
         bad.append('field는 app, ppt, game, mag, all')
     bad += [f'sit에 없는 말: {x}' for x in c.get('sit') or [] if x not in SIT]

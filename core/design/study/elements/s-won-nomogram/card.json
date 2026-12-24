@@ -3,8 +3,8 @@
  "name": "자를 대면 읽히는 원화 수익",
  "date": "2026-12-24",
  "made": {
-  "at": null,
-  "how": "우리가 만든 것"
+  "at": "1884",
+  "how": "원리가 나온 해. 도카뉴가 노모그램을 만든 때"
  },
  "art": "정보그림",
  "site": "자료: 뉴욕대 다모다란, 미 연준",
@@ -41,5 +41,9 @@
  "demo": "demo.html",
  "make": "demo.html 한 장에 자료와 그리는 코드가 다 있음",
  "by": "S팀 오퍼스",
- "rebuild": null
+ "rebuild": null,
+ "from": {
+  "name": "도카뉴의 노모그램(1884)",
+  "url": "https://en.wikipedia.org/wiki/Nomogram"
+ }
 }

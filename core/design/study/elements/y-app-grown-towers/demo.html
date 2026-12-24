@@ -1,0 +1,37 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>넓이가 돈인 자산 탑</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden}
+body{word-break:keep-all;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+#st{position:absolute;left:0;top:0;width:1366px;height:1024px;overflow:hidden;transform-origin:0 0}
+svg{display:block;overflow:visible}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}svg text{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif}
+*{-webkit-tap-highlight-color:transparent}
+
+body,#st{background:#e9edf2;color:#14181f}#s{position:absolute;left:0;top:0;fill:#14181f}
+</style><div id="st"><svg id="s" width="1366" height="1024"></svg></div><script>const NS='http://www.w3.org/2000/svg';
+function el(p,t,a={},tx){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;p.appendChild(e);return e}
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function walk(seed,n,pts,noise){const r=rng(seed),o=[];let e=0;for(let i=0;i<n;i++){const u=i/(n-1)*(pts.length-1),k=Math.min(pts.length-2,Math.floor(u)),f=u-k,g=f*f*(3-2*f);e=e*.86+(r()-.5)*noise;o.push(pts[k]+(pts[k+1]-pts[k])*g+e)}o[n-1]=pts[pts.length-1];return o}
+const path=(v,x,y)=>v.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(d).toFixed(1)).join('');
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+function fit(){const s=document.getElementById('st'),k=Math.min(innerWidth/1366,innerHeight/1024);s.style.transform=`translate(${(innerWidth-1366*k)/2}px,${(innerHeight-1024*k)/2}px) scale(${k})`}
+addEventListener('resize',fit);fit();
+
+const s=document.getElementById('s'),F=872,U=392,T0=10000; // 처음 1억 원(만 원 단위)
+// 이름, 처음 비중%, 세 해 동안 몇 배, 색, 흰 글자, 세 해 흐름
+const D=[['미국 주식',30,1.8,'#e8432e',1,[1,1.12,1.05,1.3,1.48,1.42,1.8]],['한국 주식',15,1.3,'#f58a70',0,[1,.94,.9,1.08,1.02,1.16,1.3]],['금',10,1.6,'#f2cf3f',0,[1,1.05,1.12,1.18,1.3,1.44,1.6]],['국채',25,.92,'#2b63c6',1,[1,.93,.88,.9,.91,.9,.92]],['회사채',10,1.08,'#7fb2ea',0,[1,.97,.99,1.02,1.05,1.06,1.08]],['현금',10,1.07,'#b9c4d2',0,[1,1.01,1.02,1.03,1.04,1.05,1.07]]];
+const tot=D.reduce((a,d)=>a+d[1]*d[2],0),m=v=>{v=Math.round(v/10)*10;const e=Math.floor(v/1e4),r=v%1e4;return (e?e+'억 ':'')+(r?won(r)+'만':'')};
+let x=0;D.forEach((d,i)=>{const [n,w0,k,c,wh,h]=d,w=w0/100*1366,H=k*U,f=wh?'#fff':'#14181f',now=w0*k/tot*100,mv=(w0/100-now/100)*tot/100*T0;
+el(s,'rect',{x,y:F-H,width:w-4,height:H,fill:c});if(k>1)el(s,'rect',{x,y:F-H,width:w-4,height:H-U,fill:'#000',opacity:.13});
+const v=walk(20+i*7,70,h,k>1.2||i==3?.05:.012);if(i!=3)v.forEach((u,j)=>{if(u>k)v[j]=2*k-u});v[69]=k;const P=path(v,j=>x+j/69*(w-4),u=>F-u*U),cp=el(s,'clipPath',{id:'c'+i});el(cp,'rect',{x,y:F-H,width:w-4,height:H});[[c,''],[f,`url(#c${i})`]].forEach(([q,u])=>el(s,'path',{d:P,fill:'none',stroke:q,'stroke-width':3.5,'stroke-linejoin':'round',...(u?{'clip-path':u}:{})}));
+el(s,'text',{x:x+16,y:F-56,'font-size':w>150?27:23,'font-weight':800,fill:f,'letter-spacing':-.8},n);el(s,'text',{x:x+16,y:F-26,'font-size':w>150?20:18,fill:f},m(w0*k/100*T0)+' 원');
+el(s,'text',{x:x+16,y:k<1?F-H+76:F-H-14,'font-size':w>150?40:32,'font-weight':800,'letter-spacing':-1.5,fill:k<1?'#fff':'#14181f'},k.toFixed(2)+'배');
+el(s,'text',{x:x+16,y:F+45,'font-size':w>150?28:23,'font-weight':800,'letter-spacing':-.8},`${w0}`+' → '+(i<2?now.toFixed(1):Math.round(now))+'%');
+el(s,'text',{x:x+16,y:F+76,'font-size':18,'font-weight':600,fill:mv<0?'#1a4da6':'#b52414'},Math.abs(mv)<30?'그대로':m(Math.abs(mv))+(mv<0?' 팔기':' 사기'));x+=w});
+el(s,'rect',{x:0,y:F,width:.45*1366-4,height:9,fill:'#14181f'});el(s,'line',{x1:0,x2:1366,y1:F-U,y2:F-U,stroke:'#14181f','stroke-width':3,'stroke-dasharray':'2 8'});
+el(s,'text',{x:16,y:F+112,'font-size':17,fill:'#4a5464'},'위는 처음 비중과 지금 비중, 아래는 처음 비중으로 되돌릴 때 옮길 돈');el(s,'text',{x:1350,y:F+112,'font-size':17,'text-anchor':'end',fill:'#4a5464'},'폭은 처음 비중, 높이는 불어난 배수. 넓이가 지금 가진 돈이다');
+const st=(D[0][1]*D[0][2]+D[1][1]*D[1][2])/tot*100;
+el(s,'text',{x:1334,y:104,'font-size':76,'font-weight':800,'text-anchor':'end','letter-spacing':-3.8},'손대지 않았는데');el(s,'text',{x:1334,y:192,'font-size':76,'font-weight':800,'text-anchor':'end','letter-spacing':-3.8},`주식이 ${Math.round(st)}%가 됐다`);
+el(s,'text',{x:1334,y:238,'font-size':21,'text-anchor':'end'},`세 해 전에는 45%였다. 1억 원은 ${m(tot/100*T0)} 원이 됐다`);el(s,'text',{x:1334,y:268,'font-size':18,'text-anchor':'end',fill:'#4a5464'},'점선은 처음 산 가격, 진한 부분은 불어난 돈, 선은 세 해 흐름. 지어낸 예');
+</script>
+</html>
