@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T01:17:08+09:00",
+ "updated": "2026-12-25T01:19:35+09:00",
  "letters": {
-  "core/b/inbox/20261223-0950-자산관리사-의견갈림-화면확인.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T09:52:28+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8pGyXL1NAzo7x7kjF"
-  },
   "core/signal/hq/inbox/20261223-0953-b-결과-타점지연.md": {
    "app": "hq",
    "status": "fired",
@@ -463,6 +457,12 @@
    "status": "fired",
    "at": "2026-12-25T01:17:08+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7pYKU67exfb1ZSewk"
+  },
+  "core/signal/hq/inbox/20261225-0118-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T01:19:35+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNxSQaZZyXzE2WBLf7w"
   }
  }
 }
