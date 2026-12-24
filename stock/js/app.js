@@ -2,9 +2,14 @@
 import { $, $$, sheet, settings, saveSettings, applyTheme, toast, store } from './ui/dom.js';
 import { loadUniverse, loadMeta, prefetch } from './core/data.js';
 import { initBacktest } from './views/backtest.js';
+import { initLabFinder } from './views/labfind.js';
+import { initLabBacktest } from './views/labbt.js';
 import { initPlan } from './views/plan.js';
 import { initGoal } from './views/goal.js';
 import { initReport } from './views/report.js';
+import { initRetirePlan } from './views/retireplan.js';
+import { initRetireGoal } from './views/retiregoal.js';
+import { initRetireReport } from './views/retirereport.js';
 import { initAssets } from './views/assets.js';
 import { initFinder } from './views/finder.js';
 import { esc } from './ui/format.js';
@@ -33,12 +38,12 @@ function show(tab) {
   if (!inited[tab]) {
     inited[tab] = true;
     const el = $(`#view-${tab}`);
-    if (tab === 'backtest') initBacktest(el);
-    if (tab === 'goal') initGoal(el);
-    if (tab === 'plan') initPlan(el);
-    if (tab === 'report') initReport(el);
+    if (tab === 'backtest') (ONLY === 'lab' ? initLabBacktest : initBacktest)(el);
+    if (tab === 'goal') (RETIRE ? initRetireGoal : initGoal)(el);
+    if (tab === 'plan') (RETIRE ? initRetirePlan : initPlan)(el);
+    if (tab === 'report') (RETIRE ? initRetireReport : initReport)(el);
     if (tab === 'assets') initAssets(el);
-    if (tab === 'finder') initFinder(el);
+    if (tab === 'finder') (ONLY === 'lab' ? initLabFinder : initFinder)(el);
   }
   window.dispatchEvent(new CustomEvent('tabshown', { detail: tab }));
   window.scrollTo({ top: 0 });

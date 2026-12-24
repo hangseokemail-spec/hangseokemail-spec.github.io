@@ -67,6 +67,18 @@ let root = null;
 let logScale = false;
 let subtab = 'summary';
 
+// 전략 실험실 새 화면(views/labbt.js)이 이 파일을 입력·계산 엔진으로 쓴다: 갈고리가 있으면 결과를 바로 그리지 않고 알려 주기만 한다
+let lab = null;
+export function useLab(hooks) { lab = hooks; }
+export const btState = () => ({ st, last, stale });
+export const btSay = { pf: pfText, period: periodText, reb: rebText, flow: flowText, bench: benchName, short: (k) => short(k), num: (n) => trimNum(n) };
+export const btHistory = histList;
+export function btLoadHistory(id) { const h = histList().find((x) => x.id === id); if (!h) return; st = { ...defaultBtState(), ...structuredClone(h.st), meta: { said: ['assets', 'period', 'rebalance'], defaulted: [] } }; active = 0; save(); renderSentence(); renderInput(); return run(); }
+export function btCompareHistory(id) { const l = benchList(), k = `hist:${id}`; if (l.includes(k)) return; if (l.length >= MAX_COMPARE) { toast('비교 대상은 6개까지예요.'); return; } l.push(k); setBenchList(l); renderSentence(); renderInput(); return run(); }
+export const btRun = () => run();
+/** 자세한 성적: 서랍을 열 때 한 번 그린다 */
+export function btDetail() { if (last && !last._drawn) { last._drawn = true; renderResults(); } else if (last) window.dispatchEvent(new Event('resize')); }
+
 window.addEventListener('bt:pending', () => { if (root) consumePending(); });
 function consumePending() {
   const raw = sessionStorage.getItem('ss.pendingBt');
@@ -106,6 +118,7 @@ export function initBacktest(container) {
       <aside class="surface bt-input" id="btInput" aria-label="포트폴리오와 조건"></aside>
       <div class="surface result" id="btResult"></div>
     </div>`;
+  if (lab?.root) root = lab.root; // 새 화면은 조건과 결과를 다른 서랍에 나눠 둔다
   const ta = $('#askInput', root);
   ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = `${Math.min(120, ta.scrollHeight)}px`; });
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); interpret(ta.value); } });
@@ -114,7 +127,7 @@ export function initBacktest(container) {
   renderSentence();
   renderInput();
   renderEmpty();
-  if (!consumePending() && shared) run();
+  if (!consumePending() && (shared || lab)) run();
 }
 
 /** 화면 기본값(엔진 기본값과 다름): 거래비용 0.1%, 밴드 월말 점검 — 설정에서 바꿀 수 있음 */
@@ -546,7 +559,7 @@ function openTiming(pi = active) {
 function renderInput() {
   const box = $('#btInput', root);
   const pf = st.portfolios[active] || st.portfolios[0];
-  const wide = matchMedia('(min-width:1024px)').matches;
+  const wide = !lab && matchMedia('(min-width:1024px)').matches;
   const bl = benchList();
   const cond = `<div class="cond">
         ${periodForm()}
@@ -582,10 +595,10 @@ function renderInput() {
       ${wide
         ? `<div class="bt-col col-side">${rebSec()}<section class="col-cmp"><div class="col-title">무엇과 비교할까</div>${cmp}</section></div>
            <section class="bt-col col-cond"><div class="col-title">기간과 돈</div>${cond}</section>`
-        : `${rebSec()}<details class="more bt-col"><summary>기간·금액·적립·비용</summary>${cond}</details>
+        : `${rebSec()}${lab ? `<section class="bt-col"><div class="col-title">기간과 돈</div>${cond}</section>` : `<details class="more bt-col"><summary>기간·금액·적립·비용</summary>${cond}</details>`}
            <section class="bt-col col-cmp"><div class="col-title">무엇과 비교할까</div>${cmp}</section>`}
     </div>
-    <div class="run-bar"><button class="btn primary big" type="button" id="runBtn">백테스트 실행</button><div class="progress" hidden><i></i></div></div>`;
+    <div class="run-bar"><button class="btn primary big" type="button" id="runBtn">${lab ? '이 조건으로 계산하기' : '백테스트 실행'}</button><div class="progress" hidden><i></i></div></div>`;
   $('#addCmp', box).onclick = openCompare;
   $$('[data-rmb]', box).forEach((b) => { b.onclick = () => { const l = benchList(); l.splice(+b.dataset.rmb, 1); setBenchList(l); renderSentence(); renderInput(); markStale(); }; });
   $('#editTm', box).onclick = () => openTiming(active);
@@ -617,7 +630,7 @@ function renderInput() {
   $$('.cond button', box).forEach((x) => x.addEventListener('click', () => setTimeout(sync, 0)));
   renderEditor(pf);
   $('#runBtn', box).onclick = run;
-  if (isMobile()) mobileCards(box, pf, bl);
+  if (isMobile() && !lab) mobileCards(box, pf, bl);
 }
 /** 휴대폰: 조건 네 묶음을 한 줄 요약 카드로 접고, 누른 카드만 펼침(Fable 보류 §4) */
 let mOpen = null;
@@ -799,6 +812,7 @@ async function run() {
     const missing = pf.kind === 'static' ? pf.assets.filter((a) => !assetInfo(a.key)) : [];
     if (missing.length) { toast(`${missing.map((a) => a.key).join(', ')}은 아직 DB에 없어요. 검색창에서 추가 요청할 수 있어요.`); return; }
   }
+  lab?.start();
   btn.disabled = true; prog.hidden = false;
   const setP = (d, t, label) => { btn.textContent = `시세 받는 중 ${d}/${t}${label ? ` · ${label}` : ''}`; prog.firstChild.style.width = `${(d / Math.max(1, t)) * 100}%`; };
   try {
@@ -837,14 +851,15 @@ async function run() {
     last = { runs, bench, benches: okB, skipped: benches.filter((x) => x.skipped).map((x) => x.skipped), st: structuredClone(st) };
     stale = false;
     pushHistory(runs[0]);
-    renderResults();
+    if (lab) lab.done(); else renderResults();
     announce(`백테스트 완료. 연 ${fmtPct(runs[0].m.cagr)}, 최대 낙폭 ${fmtPct(runs[0].m.mdd)}`);
-    if (isMobile()) { mOpen = new Set(); renderInput(); $('#btResult', root).scrollIntoView({ behavior: 'smooth' }); }
+    if (isMobile() && !lab) { mOpen = new Set(); renderInput(); $('#btResult', root).scrollIntoView({ behavior: 'smooth' }); }
   } catch (e) {
     console.error(e);
     toast(e.message || '계산하지 못했어요.');
+    lab?.fail(e.message || '계산하지 못했어요.');
   } finally {
-    btn.disabled = false; btn.textContent = '다시 실행'; prog.hidden = true;
+    btn.disabled = false; btn.textContent = lab ? '이 조건으로 계산하기' : '다시 실행'; prog.hidden = true;
   }
 }
 function shortTitle(state = st) {
