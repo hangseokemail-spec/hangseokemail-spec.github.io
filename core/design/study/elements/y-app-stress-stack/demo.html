@@ -26,9 +26,9 @@ const f=(u,n=1)=>(Math.abs(u)<.05?'':u<0?'−':'+')+Math.abs(u).toFixed(n);
 const U=el(s,'g');[4,8].forEach(v=>{el(U,'line',{x1:0,x2:930,y1:Y(v),y2:Y(v),stroke:'#1a1626',opacity:.18});el(U,'text',{x:924,y:Y(v)-7,'font-size':17,'text-anchor':'end',fill:'#4b4658'},'+'+v)});const Wd=el(s,'g');
 const up=Array(N).fill(0),dn=Array(N).fill(0);
 K.forEach(k=>{[1,-1].forEach(g=>{const b=g>0?up:dn,a=b.slice();for(let j=0;j<N;j++)b[j]+=g*k.v[j]>0?k.v[j]:0;el(s,'path',{d:path(b,X,Y)+a.map((q,j)=>[X(j),Y(q)]).reverse().map(p=>'L'+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')+'Z',fill:k[1]})})});
-el(s,'line',{x1:0,x2:930,y1:Z,y2:Z,stroke:'#fff','stroke-width':2});
+el(s,'line',{x1:0,x2:930,y1:Z,y2:Z,stroke:'#fff','stroke-width':2});el(s,'text',{x:14,y:Z-7,'font-size':17,'font-weight':700,fill:'#1a1626'},'0');
 el(s,'path',{d:path(S,X,Y),fill:'none',stroke:'#1a1626','stroke-width':4,'stroke-linejoin':'round'});
-for(let j=0;j<N;j++){const d=dt(j);if(d.getDate()<=7&&d.getMonth()%6==0)el(s,'text',{x:X(j),y:996,'font-size':17,fill:'#4b4658'},`${d.getFullYear()}년 ${d.getMonth()+1}월`)}
+for(let j=0;j<N;j++){const d=dt(j);if(d.getDate()<=7&&d.getMonth()%6==0)el(s,'line',{x1:X(j),x2:X(j),y1:966,y2:976,stroke:'#4b4658','stroke-width':2}),el(s,'text',{x:Math.max(X(j),46),y:996,'text-anchor':'middle','font-size':17,fill:'#4b4658'},`${d.getFullYear()}년 ${d.getMonth()+1}월`)}
 const tot2=j=>K.reduce((a,k)=>a+Math.round(k.v[j]*10),0)/10,pk=S.indexOf(Math.max(...S));
 el(s,'text',{x:X(pk)+46,y:Y(S[pk])+10,'font-size':22,'font-weight':700},`${dt(pk).getFullYear()}년 ${dt(pk).getMonth()+1}월 ${f(tot2(pk))}`);el(s,'text',{x:X(pk)+46,y:Y(S[pk])+37,'font-size':18,fill:'#4b4658'},'큰 은행 하나가 문을 닫은 주');
 
@@ -46,9 +46,9 @@ el(G,'text',{x:1342,y:206,'font-size':196,'font-weight':800,'letter-spacing':-10
 el(G,'text',{x:1342,y:264,'font-size':34,'font-weight':800,'text-anchor':'end','letter-spacing':-1},t>3?'시장이 크게 긴장했다':t>.8?'긴장이 남아 있다':t>-.8?'평소와 비슷하다':'시장이 편안하다');
 el(G,'text',{x:1342,y:300,'font-size':19,'text-anchor':'end',fill:'#4b4658'},`가장 많이 ${big.v[j]>0?'올린':'낮춘'} 것은 ${big[0]}`);
 el(G,'text',{x:1342,y:328,'font-size':19,'text-anchor':'end',fill:'#4b4658'},pct<1?'지난 세 해 가운데 가장 편안한 주':pct>98?'지난 세 해 가운데 가장 긴장한 주':`지난 세 해에 이보다 편안한 주는 ${pct}%`);
-el(G,'text',{x:1342,y:384,'font-size':18,'text-anchor':'end','font-weight':700},`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 주`);
+el(G,'text',{x:1342,y:384,'font-size':18,'text-anchor':'end','font-weight':700},`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일이 낀 주`);
 el(G,'circle',{cx:x,cy:Y(t),r:9,fill:'#fff',stroke:'#1a1626','stroke-width':4})}
-el(s,'text',{x:44,y:70,'font-size':24,'font-weight':700},'시장 긴장 지수');el(s,'text',{x:44,y:100,'font-size':18,fill:'#4b4658'},'다섯 항목을 더한 수. 높으면 긴장, 낮으면 안심. 흰 줄은 스무 해 평균');el(s,'text',{x:44,y:126,'font-size':18,fill:'#4b4658'},'그래프를 짚으면 그 주의 내역이 나온다. 지어낸 예');
+el(s,'text',{x:44,y:70,'font-size':24,'font-weight':700},'시장 긴장 지수');el(s,'text',{x:44,y:100,'font-size':18,fill:'#4b4658'},'다섯 항목을 더한 수. 높으면 긴장, 낮으면 안심. 0은 스무 해 평균');el(s,'text',{x:44,y:126,'font-size':18,fill:'#4b4658'},'그래프를 짚으면 그 주의 내역이 나온다. 지어낸 예');
 const mv=e=>{const k=s.getBoundingClientRect(),x=(e.clientX-k.left)/k.width*1366;if(x<960){cur=Math.max(0,Math.min(N-1,Math.round(x/930*(N-1))));draw()}};let on=0;s.addEventListener('pointerdown',e=>{on=1;mv(e)});s.addEventListener('pointermove',e=>on&&mv(e));addEventListener('pointerup',()=>on=0);
 draw();</script>
 </html>
