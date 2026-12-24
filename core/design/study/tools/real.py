@@ -17,8 +17,21 @@ def rows(team=''):
                 yield p, n, json.loads(line)
 
 
+def opens(u):
+    import urllib.request
+    try:
+        q = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'ko,en'})
+        return urllib.request.urlopen(q, timeout=20).status < 400
+    except Exception:
+        return False
+
+
 def check(team):
     from PIL import Image
+    from concurrent.futures import ThreadPoolExecutor
+    urls = sorted({r[k] for _, _, r in rows(team) if not r.get('opened') for k in ('url', 'proof') if str(r.get(k, '')).startswith('http')})
+    with ThreadPoolExecutor(8) as ex:
+        ok = dict(zip(urls, ex.map(opens, urls)))
     seen, bad, n = {}, 0, 0
     for p, i, r in rows(team):
         n += 1
@@ -31,6 +44,7 @@ def check(team):
             e.append('선택받은 근거 주소(proof) 없음')
         if not str(r.get('url', '')).startswith('http'):
             e.append('원본 주소 없음')
+        e += [f'주소가 안 열림(브라우저로 열어 보고 opened를 적을 것): {r[k]}' for k in ('url', 'proof') if ok.get(r.get(k)) is False]
         if len(r.get('learn', [])) > 3:
             e.append('배운 점이 셋을 넘음')
         for f in r.get('files', []):

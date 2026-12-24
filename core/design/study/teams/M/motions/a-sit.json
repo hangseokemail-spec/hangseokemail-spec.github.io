@@ -1,9 +1,0 @@
-{"id": "a-sit", "name": "의자에 앉기", "cat": "앉기·눕기", "loop": false, "dur": 1.1, "travel": 0, "prop": null, "fx": [], "timing": "숙이기 0.3초, 내려가기 0.45초, 닿은 뒤 상체 세우기 0.35초", "point": "엉덩이가 뒤로 가는 만큼 머리와 팔이 앞으로 나와 중심이 발 위에 남는다", "wrong": "몸통을 세운 채 곧게 내려가는 것. 뒤로 넘어질 자세다", "vary": "피곤하면 마지막을 놓아 버려 0.15초에 털썩, 노인은 손으로 무릎을 짚고 1.8초", "seen": "지식", "src": [],
- "keys":[
-  {"t": 0, "n": "의자 앞에 섬", "hip": [0, 0.955], "lean": 2, "chest": 0, "head": 2, "armF": [4, 12], "armB": [2, 14], "footF": [0.12, 0, 0], "footB": [0.02, 0, 0], "sq": 1, "rot": 0, "face": "neutral", "ease": "io"},
-  {"t": 0.16, "n": "숙이며 뒤로", "hip": [-0.12, 0.88], "lean": 22, "chest": 6, "head": 8, "armF": [30, 18], "armB": [24, 20], "footF": [0.12, 0, 0], "footB": [0.02, 0, 0], "sq": 1, "rot": 0, "face": "neutral", "ease": "io"},
-  {"t": 0.45, "n": "엉덩이 빼기", "hip": [-0.36, 0.7], "lean": 36, "chest": 8, "head": -6, "armF": [52, 16], "armB": [44, 18], "footF": [0.12, 0, 0], "footB": [0.02, 0, 0], "sq": 1, "rot": 0, "face": "neutral", "ease": "in"},
-  {"t": 0.68, "n": "닿음", "hip": [-0.46, 0.52], "lean": 30, "chest": 6, "head": -8, "armF": [-15, 92], "armB": [-20, 86], "footF": [0.12, 0, 0], "footB": [0.02, 0, 0], "sq": 1, "rot": 0, "face": "neutral", "ease": "out"},
-  {"t": 0.8, "n": "눌림", "hip": [-0.48, 0.48], "lean": 16, "chest": 8, "head": 4, "armF": [-2, 77], "armB": [-11, 76], "footF": [0.12, 0, 0], "footB": [0.02, 0, 0], "sq": 0.95, "rot": 0, "face": "relaxed", "ease": "io"},
-  {"t": 1, "n": "자리 잡음", "hip": [-0.48, 0.505], "lean": -3, "chest": 2, "head": 0, "armF": [16, 28], "armB": [3, 41], "footF": [0.12, 0, 0], "footB": [0.02, 0, 0], "sq": 1, "rot": 0, "face": "relaxed", "ease": "io"}
- ]}
