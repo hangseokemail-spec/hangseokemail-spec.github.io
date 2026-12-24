@@ -165,3 +165,5 @@ mark{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);fon
 @media(min-width:1000px){.row.far{grid-template-columns:30px minmax(0,1.1fr) minmax(0,1.4fr) 124px 60px}}@media(min-width:1000px) and (max-width:1240px){.row.far{grid-template-columns:26px minmax(0,1.1fr) minmax(0,1.3fr) 116px 56px}}@media(min-width:601px) and (max-width:999px){.row.far{grid-template-columns:26px minmax(0,1.1fr) minmax(0,1.3fr) 116px 56px}}
 /* 왼쪽 칸의 글이 길면 사이와 글자를 조금씩 줄인다(app.js) */
 .ans.s1{gap:11px;padding-block:16px}.ans.s2 .big{font-size:36px;margin-block:0}.ans.s2 :is(.con,.warn,.prov){font-size:14.5px;line-height:1.4}.ans.s3{gap:8px;padding-block:12px}.ans.s3 :is(.con,.warn,.prov){font-size:13.5px;line-height:1.36}.ans.s3 .big{font-size:32px}
+
+.nb{white-space:nowrap}
