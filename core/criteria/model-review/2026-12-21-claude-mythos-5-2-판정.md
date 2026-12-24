@@ -19,3 +19,5 @@
 
 - 임시 대협의체: 원본 판단(아니오)에 동의.
 - roles.json known_models에 `claude-mythos-5-2` 더하기: 채택(쓸 수 없음 표시와 함께) — 매일 점검 예약이 같은 모델을 다시 잡지 않게.
+
+- 2026-12-24 10:45 신호 수신기: 위 known_models 더하기는 하지 않고 닫음 — model_review.json `unavailable` 칸이 같은 일을 함(12/24 구조 점검 권고).
