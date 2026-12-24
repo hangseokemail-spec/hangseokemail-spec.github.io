@@ -80,7 +80,10 @@ def build(hub):
             hist.append([d, round(off[d], 2), 'cboe'])
         else:
             hist.append([d, round(c, 2), 'yahoo'])
-    hist = hist[-KEEP:]
+    have = {h[0] for h in hist}
+    if hist:   # 야후가 비운 날(12/22)은 공식값으로 메운다
+        hist += [[d, round(v, 2), 'cboe'] for d, v in off.items() if hist[0][0] < d < hist[-1][0] and d not in have]
+    hist = sorted(hist)[-KEEP:]
     if not hist:
         print('VIX: 풀·야후 모두 비어 카드 그대로')
         return 1

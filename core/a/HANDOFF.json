@@ -1,5 +1,5 @@
 {
-  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(칸이 없으면 매일, 빈 []면 안 함). 할 일 글의 <날짜>는 YYYYMMDD, <날짜-iso>는 YYYY-MM-DD로 바뀜. 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다. · 12/14 20:30 A인계 ④-1: 브리프 A 회차(05:40·06:57·08:05, 화~토)·Vooy 보내기·받기·주문서 실행기·지휘 결과 줍기(4시간마다) 더함 — 석스님 PC가 필요한 RISE·Paper X는 넘기지 않음. \"at\"은 목록 가능. · 12/20 석스님 \"계정 a의 연산이 다 떨어지면 자연스럽게 계정 b가 이어받을 수 있게 … 매주 토,일, 월\" — 켜진 A 예약 47개와 맞춰 봄: vooy-take에 요일(화~토), digest에 18:50 저녁 회차·요일(월~토) 더함, 빠졌던 A 예약 21개(주간 회의·석코노미 ⑤⑥·실적 레이더 두 회차·Picker·현황판·신선도·지메일·토큰 조사·Nova 등) 더함. 새로 더한 몫의 할 일은 비공개 장부 seoks-ledger command/a-routines/<KEY>.md(원본 A 예약 지시문 사본)를 따른다. 넘기지 않는 것: 석스님 PC가 필요한 RISE·SMIC·첫 기준판(컴퓨터 묶임), A 아티팩트를 고치는 위젯 「글로벌 리서치 3장」, 서버가 부르는 신호 수신기(대신 주문서 실행기 몫이 hq 우편함을 하루 두 번 처리), 한 번짜리 세션 깨우기(빅테크 실적·의회 감시·뇌 로직 동결 점검·추천 포트 한 달 점검). · 12/21 A 복귀 점검(석스님): 대행 중 빠졌던 「표지 그림실」(매일 20:46·화~토 05:46 안전망) 더함 — 옛 A 예약이 사라져 12/21 다시 만듦(trig_01LxQFrgeDomq8bTfkxBvft4), 할 일은 COVER_STUDIO.md 3절을 따른다. · 12/21 20:40 금융 프로젝트(계정 A 스레드 방식, 석스님 \"너 혼자 다 하다가 사용량 제한 걸려서 아무것도 못하는 상태가 벌어지면 절대 안되\"): 금융 전담 스레드의 아침 점검 여섯 몫 fin-brain·fin-etf·fin-brief·fin-flow·fin-cards·fin-fresh 더함 — 할 일은 seoks-ledger command/a-routines/fin-*.md, A 스레드가 먼저 했으면(core/b/results/<날짜>/금융-*-A.md) 닫음.",
+  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(칸이 없으면 매일, 빈 []면 안 함). 할 일 글의 <날짜>는 YYYYMMDD, <날짜-iso>는 YYYY-MM-DD로 바뀜. 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다. · 12/14 20:30 A인계 ④-1: 브리프 A 회차(05:40·06:57·08:05, 화~토)·Vooy 보내기·받기·주문서 실행기·지휘 결과 줍기(4시간마다) 더함 — 석스님 PC가 필요한 RISE·Paper X는 넘기지 않음. \"at\"은 목록 가능. · 12/20 석스님 \"계정 a의 연산이 다 떨어지면 자연스럽게 계정 b가 이어받을 수 있게 … 매주 토,일, 월\" — 켜진 A 예약 47개와 맞춰 봄: vooy-take에 요일(화~토), digest에 18:50 저녁 회차·요일(월~토) 더함, 빠졌던 A 예약 21개(주간 회의·석코노미 ⑤⑥·실적 레이더 두 회차·Picker·현황판·신선도·지메일·토큰 조사·Nova 등) 더함. 새로 더한 몫의 할 일은 비공개 장부 seoks-ledger command/a-routines/<KEY>.md(원본 A 예약 지시문 사본)를 따른다. 넘기지 않는 것: 석스님 PC가 필요한 RISE·SMIC·첫 기준판(컴퓨터 묶임), A 아티팩트를 고치는 위젯 「글로벌 리서치 3장」, 서버가 부르는 신호 수신기(대신 주문서 실행기 몫이 hq 우편함을 하루 두 번 처리), 한 번짜리 세션 깨우기(빅테크 실적·의회 감시·뇌 로직 동결 점검·추천 포트 한 달 점검). · 12/21 A 복귀 점검(석스님): 대행 중 빠졌던 「표지 그림실」(매일 20:46·화~토 05:46 안전망) 더함 — 옛 A 예약이 사라져 12/21 다시 만듦(trig_01LxQFrgeDomq8bTfkxBvft4), 할 일은 COVER_STUDIO.md 3절을 따른다. · 12/21 20:40 금융 프로젝트(계정 A 스레드 방식, 석스님 \"너 혼자 다 하다가 사용량 제한 걸려서 아무것도 못하는 상태가 벌어지면 절대 안되\"): 금융 전담 스레드의 아침 점검 여섯 몫 fin-brain·fin-etf·fin-brief·fin-flow·fin-cards·fin-fresh 더함 — 할 일은 seoks-ledger command/a-routines/fin-*.md, A 스레드가 먼저 했으면(core/b/results/<날짜>/금융-*-A.md) 닫음. · 12/24 duet-check 몫은 없앰 — duet-share에 \"if\": \"duet_down\"을 달아 서버 코드가 듀엣 A 멈춤(듀엣 맥박 없음·오래됨 + A 맥박 끊김)일 때만 일감을 쓴다(헛걸음 B 회차 하루 6번 → 0).",
   "jobs": [
     {
       "id": "grok",
@@ -494,24 +494,8 @@
       ]
     },
     {
-      "id": "duet-check",
-      "name": "듀엣 A 살아 있는지 보고, 멈췄으면 듀엣 B로 넘기기",
-      "at": [
-        "08:03",
-        "14:03",
-        "20:03"
-      ],
-      "model": "work",
-      "result": "seoks-ledger command/b-duet/inbox/ 편지(넘길 때만) + 요약 core/b/results/<날짜>/A한도-duet-check-<시각>.md",
-      "todo": [
-        "허브 core/a/duet_pulse.json의 at을 본다. 7시간 안이면 '듀엣 A 살아 있음 — 넘김 없음'으로 닫는다(파일이 없어도 닫음).",
-        "7시간 넘게 오래됐으면 듀엣 A도 멈춘 것이다. 12/20부터 b-duet 몫은 계정 B 프로젝트 「계정 A 업무 이어받기」로 넘어갔으므로 b-duet 편지는 쓰지 않는다 — 같은 날 'A한도-duet-share' 일감이 듀엣 A 몫을 처리한다. 결과에 '듀엣 A 멈춤 — duet-share가 맡음' 한 줄.",
-        "편지에 보유 종목·비중·키는 쓰지 않는다."
-      ]
-    },
-    {
       "id": "duet-share",
-      "name": "듀엣 A 몫 대행(3시간 회차) — 듀엣 A가 멈췄을 때만",
+      "name": "듀엣 A 몫 대행(3시간 회차) — 서버가 듀엣 A 멈춤으로 볼 때만",
       "at": [
         "08:37",
         "11:37",
@@ -523,10 +507,11 @@
       "model": "work",
       "result": "seoks-ledger command/b-duet/outbox/20261220-0947-b-duet-A한도-듀엣몫.md 에 회차 한 줄 + 요약 core/b/results/<날짜>/A한도-duet-share-<시각>.md",
       "todo": [
-        "허브 core/a/duet_pulse.json의 at을 본다. 6시간 안이면 '듀엣 A 살아 있음 — 지켜보기만'으로 닫는다. 파일이 없으면 seoks-ledger command/b-duet/outbox/·허브 커밋 기록에서 듀엣 A의 최근 6시간 흔적(커밋·결과 파일)을 보고, 있으면 같은 말로 닫는다.",
+        "이 일감은 서버가 듀엣 A 멈춤으로 판정했을 때만 온다(a_handoff.duet_down — 듀엣 맥박 core/a/duet_pulse.json이 없거나 7시간 넘었고, 계정 A 맥박 core/a/pulse.json도 끊김 기준보다 오래됨. 듀엣 A는 계정 A 사용량을 같이 씀). 혹시 최근 1시간 안에 듀엣 A 흔적(허브·seoks-ledger 커밋에 듀엣 A 이름)이 보이면 '듀엣 A 살아 있음 — 지켜보기만'으로 닫는다.",
         "멈췄으면 seoks-ledger(add_repo push)를 붙여 command/a-routines/DUET.md 9줄 중 지난 회차 뒤에 원래 돌았어야 할 몫만 한 번에 처리한다(결과는 원래 자리). 석스님께 알려야 할 것(막힘·석스님 손)만 허브 core/signal/hq/inbox/ 즉시 편지로. 지메일은 지우지 않는다.",
         "seoks-ledger command/b-duet/outbox/20261220-0947-b-duet-A한도-듀엣몫.md 에 '<시각> 듀엣 A <살아 있음|멈춤> · 처리한 몫 · 막힌 것과 대안' 한 줄을 더한다. 월 20:00이 지나면 하지 않는다."
-      ]
+      ],
+      "if": "duet_down"
     },
     {
       "id": "cover-studio",
