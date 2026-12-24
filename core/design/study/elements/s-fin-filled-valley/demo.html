@@ -28,18 +28,18 @@ function draw(W,H,S){
  P(ln(Y),`fill="none" stroke="#fff" stroke-width="${S?2:3}"`);
  // 2023년 7월: 거꾸로 섰던 곡선
  P(ln(B),`fill="none" stroke="#28303c" stroke-width="${S?1.6:2.2}" stroke-dasharray="${S?'2 4':'3 7'}" stroke-linecap="round"`);
- o.push(`<clipPath id="k"><path d="${ar(NOW)}"/></clipPath>`);P(ln(B),`fill="none" stroke="#fff" stroke-width="${S?1.6:2.2}" stroke-dasharray="${S?'2 4':'3 7'}" stroke-linecap="round" clip-path="url(#k)"`);
+ o.push(`<clipPath id="k"><path d="${ar(NOW)}"/></clipPath>`);P(ln(B),`fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="${S?1.6:2.2}" stroke-dasharray="${S?'2 4':'3 7'}" stroke-linecap="round" clip-path="url(#k)"`);
  if(!S)P(ln(LM),'fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="9 4"');
  P(ln(NOW),`fill="none" stroke="#5e0610" stroke-width="${S?3:5}"`);
  const val=(d,i)=>D[d][i],i2=4,i10=8,i30=10,i3=1,up=i=>(val(NOW,i)-val(Y,i)).toFixed(2);
  // 시추공: 한 해 동안 오른 두께
  for(const i of S?[i2]:[i3,i2,i10]){const x=X(M[i]),a=V(val(Y,i)),b=V(val(NOW,i));L(x,a,x,b,'#fff',S?2:3);o.push(`<circle cx="${x}" cy="${b}" r="${S?5:8}" fill="#fff" stroke="#5e0610" stroke-width="${S?2.5:4}"/>`)}
  const x2=X(24),mid=(V(val(Y,i2))+V(val(NOW,i2)))/2;
- T(x2-(S?8:122),mid+(S?11:32),'+'+up(i2)+(S?'%p':''),S?30:64,800,'#fff','e');
- if(!S)T(x2-124,mid+58,'한 해 동안 오른 %p',15,600,'#fff','e');
+ T(x2-(S?8:14),mid+(S?11:32),'+'+up(i2)+(S?'%p':''),S?30:64,800,'#fff','e');
+ if(!S)T(x2-16,mid+60,'2년 금리가 한 해 동안 오른 %p',15,600,'#fff','e');
  if(!S){T(X(3)-12,(V(val(Y,i3))+V(val(NOW,i3)))/2+9,'+'+up(i3),26,700,'#fff','e');T(X(120)-12,(V(val(Y,i10))+V(val(NOW,i10)))/2+9,'+'+up(i10),26,700,'#fff','e');
   const o4=[Y,'2026-03-23','2026-06-22','2026-09-22',NOW],nm=['1분기','2분기','3분기','4분기'];
-  for(let k=0;k<4;k++){const a=D[o4[k]][i2],b=D[o4[k+1]][i2],y=(V(a)+V(b))/2+5+(k==3?4:0);T(x2-12,y,`${nm[k]} +${(b-a).toFixed(2)}`,14,600,k<1?'#4a0d10':'#fff','e')}}
+  for(let k=0;k<4;k++){const a=D[o4[k]][i2],b=D[o4[k+1]][i2],y=(V(a)+V(b))/2+5+(k==3?4:0);T(x2+13,y,`${nm[k]} +${(b-a).toFixed(2)}`,16,700,k<1?'#4a0d10':'#fff','s')}}
  // 지금 값
  for(const i of S?[i2,i10]:[i3,i2,i10])T(X(M[i]),V(val(NOW,i))-(S?12:20),val(NOW,i).toFixed(2)+(S?'':'%'),S?17:27,800,'#5e0610','m','paint-order="stroke" stroke="#dbe4e8" stroke-width="7" stroke-linejoin="round"');
  // 오른쪽 끝 이름표

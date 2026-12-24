@@ -10,10 +10,8 @@ const T=(x,y,s,z,w=600,a='start',c=INK,h)=>el('text',Object.assign({x,y,'font-si
 const n=x=>Math.round(x).toLocaleString('en-US'),dy=s=>(Date.parse(s)-T0)/DAY;
 function draw(){const w=innerWidth,h=innerHeight,s=w<700;S.setAttribute('viewBox',`0 0 ${w} ${h}`);S.replaceChildren();
  const x1=s?w-74:w-150,end=dy(E[3].b),X=d=>d/end*x1,top=s?74:112,bot=s?h:h,Y=v=>bot-(v/1960)*(bot-top);
- // 머문 자리: 그 높이에 오래 있을수록 진하다
- E.forEach((e,i)=>{const a=X(dy(e.a)),b=X(dy(e.b)),m=Math.max(...e.h);e.h.forEach((p,k)=>{if(p>0)el('rect',{x:a,width:b-a,y:Y(620+k*20),height:Y(600)-Y(620)+.5,fill:'#7a63b8','fill-opacity':(.04+.42*Math.pow(p/m,.8)).toFixed(3)})})});
  // 땅
- E.forEach((e,i)=>{const a=X(dy(e.a)),b=i==3?w:X(dy(e.b));el('rect',{x:a,y:Y(e.lo),width:b-a+(i<3?.6:0),height:bot-Y(e.lo),fill:G[i]})});
+ E.forEach((e,i)=>{const a=X(dy(e.a)),b=i==3?w:X(dy(e.b));el('rect',{x:a,y:Y(e.lo),width:b-a+(i<3?.6:0),height:bot-Y(e.lo),fill:G[i],'fill-opacity':i==3?.74:1});if(i==3)el('line',{x1:a,x2:w,y1:Y(e.lo),y2:Y(e.lo),stroke:'#b98a00','stroke-width':s?1.6:3,'stroke-dasharray':s?'4 4':'9 8'})});
  // 사건 벽
  E.forEach((e,i)=>{if(!i)return;const a=X(dy(e.a));el('line',{x1:a,x2:a,y1:s?(i==3?66:66):(i==3?70:70),y2:Y(e.lo),stroke:INK,'stroke-width':s?1.4:2})});
  // 환율
@@ -28,21 +26,21 @@ function draw(){const w=innerWidth,h=innerHeight,s=w<700;S.setAttribute('viewBox
  E.forEach((e,i)=>{const a=X(dy(e.a)),b=i==3?w:X(dy(e.b)),c=a+(s?8:20),y=Y(e.lo);
   if(s){T(c,y+25,n(e.lo),i==3?18:20,800,'start',Yl);return}
   T(c,y+58,n(e.lo),i==3?42:52,800,'start',Yl);
-  T(c,y+84,i==3?'2022년 3월, 시작한 달':`${e.lod.slice(0,4)}년 ${+e.lod.slice(5,7)}월이 바닥`,15,600,'start','#fff');
+  T(c,y+84,i==3?'2022년 3월, 아직 안 끝난 시기':`${e.lod.slice(0,4)}년 ${+e.lod.slice(5,7)}월이 바닥`,15,600,'start','#fff');
   });
  if(!s){ // 하루 움직임
   const z=h-108,k=1.25;el('line',{x1:0,x2:x1,y1:z,y2:z,stroke:'#fff','stroke-opacity':.35});let u='',d='';W.forEach(r=>{const x=X(r[0]).toFixed(1);if(r[4]>0)u+=`M${x} ${z}V${(z-Math.min(46,r[4]*k)).toFixed(1)}`;if(r[5]<0)d+=`M${x} ${z}V${(z+Math.min(46,-r[5]*k)).toFixed(1)}`});
   el('path',{d:u,stroke:'#ff6b5e','stroke-width':1.1});el('path',{d,stroke:'#6fa8ff','stroke-width':1.1});
-  E.forEach((e,i)=>{const c=X(dy(e.a))+20;T(c,h-26,i==0?`하루 보통 ${e.dm}원 움직였다`:i==3?`${e.dm}원`:`하루 보통 ${e.dm}원`,i==0?17:17,700,'start','#fff')});
+  E.forEach((e,i)=>{const c=X(dy(e.a))+20;T(c,h-26,i==0?`하루 보통 ${e.dm}원 움직였다`:i==3?`하루 ${e.dm}원`:`하루 보통 ${e.dm}원`,i==0?17:17,700,'start','#fff')});
  }else E.forEach((e,i)=>{if(i<3)T(X(dy(e.a))+8,h-12,i?`하루 ${e.dm}원`:`하루 보통 ${e.dm}원`,13,600,'start','#fff')});
  // 사건 이름
  [1,2,3].forEach(i=>{const a=X(dy(E[i].a));if(s){const r=i==3;T(r?w-8:a+6,i==3?66+12:78,i==3?'금리 인상':NM[i][0],13,700,r?'end':'start');return}
   if(i<3){T(a+12,86,NM[i][0],22,800);T(a+12,108,NM[i][1],14,500,'start','#4c4666')}
-  else{T(w-24,38,NM[i][0],22,800,'end');T(w-24,60,NM[i][1],14,500,'end','#4c4666')}});
+  else{T(a+12,86,NM[i][0],22,800);T(a+12,108,NM[i][1],14,500,'start','#4c4666')}});
  // 제목은 첫 시대의 빈 하늘에
  if(s){T(14,30,'충격 때마다 원달러 바닥이 올랐다',22,800);T(14,51,'1981년부터. 점은 시기마다 가장 낮았던 환율(원)',13,500,'start','#4c4666')}
  else{['큰 충격이','올 때마다','원달러 바닥이','올라갔다'].forEach((t,i)=>T(40,106+i*62,t,56,800));
-  ['노란 점은 시기마다 가장 낮았던 환율이다.','한번 올라선 바닥 아래로는 아직 돌아가지 않았다.','보랏빛이 진한 높이가 오래 머문 자리다.'].forEach((t,i)=>T(42,338+i*26,t,17,500,'start','#3b3556'));
+  ['노란 점은 시기마다 가장 낮았던 환율이다.','한번 올라선 바닥 아래로는 아직 돌아가지 않았다.'].forEach((t,i)=>T(42,338+i*26,t,17,500,'start','#3b3556'));
   T(X(dy(E[1].hid))+10,Y(1960)+58,'1,960원',18,800);T(X(dy(E[1].hid))+10,Y(1960)+79,'1997년 12월 23일',14,500,'start','#4c4666');
   T(X(dy(E[2].hid))+12,Y(1570)+4,'1,570원',18,800);T(X(dy(E[2].hid))+12,Y(1570)+24,'2009년 3월 2일',14,500,'start','#4c4666');
   T(X(dy(E[3].hid))-8,Y(1556)-34,'1,556원',18,800,'end');T(X(dy(E[3].hid))-8,Y(1556)-14,'2026년 6월 5일',14,500,'end','#4c4666');
@@ -51,7 +49,7 @@ function draw(){const w=innerWidth,h=innerHeight,s=w<700;S.setAttribute('viewBox
  // 지금
  const ny=Y(NOW);el('circle',{cx:x1,cy:ny,r:s?5:9,fill:'#fff',stroke:INK,'stroke-width':s?2.5:4});
  if(s)T(x1+9,ny+6,n(NOW),19,800);else{T(x1+18,ny-22,'12월 18일',15,600);T(x1+18,ny+14,n(NOW),38,800)}
- if(!s){for(let y=1985;y<=2025;y+=5)T(X(dy(y+'-01-01')),h-172,y,14,500,'middle','#d9d3ec');T(42,428,'지금 시기는 아직 4년 9개월이라 바닥이 더 내려갈 수 있다.',14,500,'start','#4c4666');T(42,449,'날마다 환율. 자료: 미국 연준(FRED DEXKOUS)',14,500,'start','#4c4666')}
+ if(!s){for(let y=1985;y<=2025;y+=5)T(X(dy(y+'-01-01')),h-172,y,14,500,'middle','#d9d3ec');T(42,402,'지금 시기는 아직 4년 9개월이라 바닥이 더 내려갈 수 있다.',14,500,'start','#4c4666');T(42,423,'날마다 환율. 자료: 미국 연준(FRED DEXKOUS)',14,500,'start','#4c4666')}
 }
 addEventListener('resize',draw);draw();
 </script></html>
