@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>동전 35만 번</title>
+<style>*{margin:0}body{width:100vw;height:100vh;overflow:hidden;background:#17151a;font-family:Pretendard,"Noto Sans KR",sans-serif}
+svg{position:absolute;left:0;top:0;width:1366px;height:1024px}text{fill:#a49fae;font-size:15px;font-variant-numeric:tabular-nums}
+.t{font-family:Hahmlet,serif;font-weight:300;font-size:70px;fill:#f4f1ea;letter-spacing:-.04em}.g{fill:#f0cf6a}.n{font-size:18px;fill:#d9d5df}</style>
+<svg id="s" viewBox="0 0 1366 1024"></svg><script>
+// [던진 사람, 처음 면과 같은 면, 던진 횟수] 많이 던진 사람부터
+const P=[["FrantisekB",10148,20100],["AlexandraS",9080,17434],["HenrikG",8649,17182],["AmirS",7458,15012],["PierreG",7506,15000],["DavidKL",7895,15000],["DavidV",7586,14999],["KaleemU",7056,14324],["MalteZ",5559,11000],["FranziskaN",5368,10757],["FrederikA",5219,10500],["FelipeFV",4957,10015],["ChrisGI",4971,10005],["AntonZ",5069,10004],["SaraS",5022,10000],["JonasP",5080,9996],["IngeborgR",4340,8596],["AdamF",4335,8328],["AaronL",3815,7400],["MadlenH",3705,7098],["JasonN",3352,6700],["JillR",3261,6463],["KoenD",3309,6400],["KarolineH",2761,5500],["SjoerdT",2510,5000],["ThomasB",2540,5000],["MagdaM",2510,4944],["VincentO",2475,4900],["AndreeaZ",2204,4477],["KatharinaK",2220,4400],["MichelleD",2224,4300],["EricJW",2071,4100],["ArneJ",1937,3900],["RoyMM",2020,3900],["FranziskaA",2055,3800],["RietvanB",1801,3600],["TheresaL",1769,3500],["XiaochangZ",1869,3481],["AdrianK",1749,3400],["TingP",1658,3200],["HannahA",1525,3000],["TianqiP",1682,2800],["MaraB",1426,2750],["JoyceP",1126,2300],["BohanF",1118,2200],["JanY",956,1691],["XiaoyiL",780,1600],["IrmaT",353,701]];
+const X=p=>348+(p-.5)*7700,N=350757,Y=n=>972-n/N*900;let g='',q=0,sq=0;const T=(x,y,s,c='',a='start')=>g+=`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`;
+const w=(k,n)=>1.96*Math.sqrt(k/n*(1-k/n)/n);
+g+=`<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#d79a2b"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b548"/><stop offset="1" stop-color="#8a5a16"/></linearGradient></defs>`;
+let L=[],Rr=[],M=[],at={};
+for(const[n,k,c]of P){const y0=Y(q),y1=Y(q+c),p=k/c,e=w(k,c),m=(y0+y1)/2;at[n]=[X(p),m,X(p+e),X(p-e)];
+ g+=`<path d="M${X(p-e)} ${m}L${X(p)} ${y1+.5}L${X(p+e)} ${m}L${X(p)} ${y0-.5}Z" fill="${p>.5?'#6d6680':'#46415a'}"/>`;q+=c;sq+=k}
+const F=178079/N;let a=0,b=0;for(const[n,k,c]of P){a+=k;b+=c;M.push([X(a/b),Y(b)])}
+M.unshift([X(P[0][1]/P[0][2]),Y(1500)]);
+for(let n=1500;n<=N;n=n*1.03+200){const e=.98/Math.sqrt(n);L.push([X(F-e),Y(n)]);Rr.push([X(F+e),Y(n)])}{const e=.98/Math.sqrt(N);L.push([X(F-e),Y(N)]);Rr.push([X(F+e),Y(N)])}
+const j=v=>v.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'),tip=M[M.length-1];const sp=[X(F),Y(N)-34];
+g+=`<clipPath id="c"><path d="M${j(L)}L${sp}L${j([...Rr].reverse())}Z"/></clipPath><path d="M${j(M)}" fill="none" stroke="#f4f1ea" stroke-width="2"/><path d="M${j(L)}L${sp}L${X(F)} 972Z" fill="url(#a)"/><path d="M${j(Rr)}L${sp}L${X(F)} 972Z" fill="url(#b)"/><path d="M${j(M)}" fill="none" stroke="#17151a" stroke-width="2.2" stroke-linejoin="round" clip-path="url(#c)"/>`;
+g+=`<path d="M${X(.5)} 20V976" stroke="#fff" stroke-width="1.5" stroke-dasharray="1 6" stroke-linecap="round"/>`;
+T(X(.5)-12,34,'반반','n','end');T(tip[0]+16,34,'50.8%','n g');
+for(const p of[.46,.48,.5,.52,.54,.56,.58,.6]){T(X(p),1004,(p*100).toFixed(0)+'%','','middle')}
+for(const n of[1e5,2e5,3e5]){T(26,Y(n)+5,n/1e4+'만 번');g+=`<path d="M84 ${Y(n)}H140" stroke="#a49fae" stroke-opacity=".5"/>`}
+const nm=(n,s,d)=>{const v=at[n];d>0?T(v[2]+10,v[1]+5,s):T(v[3]-10,v[1]+5,s,'','end')};
+nm('TianqiP','60.1%',1);nm('JanY','1,691번 던져 56.5%',1);T(612,Y(10000),'가장 많이 던진 사람은 20,100번에 50.5%');
+T(1326,0,'');
+T(1330,560,'동전은 처음 놓인 면으로','t','end');T(1330,646,'조금 더 떨어진다','t','end');
+T(1330,700,'마흔여덟 사람이 350,757번 던져 178,079번이 같은 면이었다','n','end');
+T(1330,752,'보랏빛 조각 하나가 한 사람. 키는 던진 횟수, 너비는 그 사람만의 95% 오차','','end');T(1330,776,'금빛 창의 너비는 거기까지 던졌을 때 남는 오차, 가는 줄은 실제로 쌓인 비율','','end');T(1330,800,'자료 Bartoš 외 2023, 사람별 합계','','end');
+
+s.innerHTML=g;</script></html>
