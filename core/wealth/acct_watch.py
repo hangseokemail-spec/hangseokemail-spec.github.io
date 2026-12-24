@@ -96,7 +96,9 @@ def put(q, a, key, when, val, sig, now, old=False):
     e = q.get(k)
     if e and e['val'] == val:
         return
-    if not e and old or not sig:
+    if e and not sig and e['state'] != '끝':      # 답하기 전에 되돌아온 것 — 소식이 있었던 것은 사실이라 회의에서 답할 때까지 남김
+        e['val'] = val
+    elif not e and old or not sig:
         q[k] = {'val': val, 'state': '끝', 'when': when, 'found': B.stamp(now)}
     else:
         q[k] = {'val': val, 'state': '대기', 'when': when, 'found': B.stamp(now), 'sig': {**sig, 'key': key, 'vid': digest([val, now.isoformat()])}}      # vid = 이번에 생긴 이 일. 같은 값이 나중에 다시 생기면 다른 일
@@ -111,7 +113,7 @@ def held_of(log, now):
     return out
 
 
-def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None):
+def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()):
     """새 소식을 찾아 줄 q에 세운다 → 시세가 빠져 급락을 확인하지 못한 종목들."""
     held, nm = {}, ctx['names']
     for a, r in recs.items():
@@ -132,7 +134,7 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None):
             v = val['v']
             put(q, a, f['id'], 'now' if earn else 'week', val, say('실적' if earn else '매크로', F.words(f) + (f' ({what})' if what else ''), f"{v['rev_yoy']:+g}%" if earn and v.get('rev_yoy') is not None else '', f.get('url') or '', f['on'] if earn else None), now, old)
     sw = A.risk_off(ctx['ma'])
-    if sw:
+    if sw and ('expect' not in ctx or A.risk_known(ctx['ma'], ctx['expect']['US'])):
         day, on = sw[-1]
         for a, r in recs.items():
             e = q.get(f'{a}|cash30')
@@ -165,12 +167,14 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None):
             put(q, a, f"rest:{r['id']}", 'now', 1, say('바꿀 신호', '미리 정한 조건에 걸려 일부만 사기로 했습니다. 남은 몫을 언제 살지 정합니다.'), now)
         if done and r.get('rest_on') and r['rest_on'] <= A.today(r['market'], now):
             put(q, a, f"part:{r['id']}", 'now', 1, say('바꿀 신호', '나눠 사기의 남은 몫을 정할 날입니다.'), now)
+    for a in {**(purpose.get('accounts') or {}), **recs}:      # 첫 추천을 정하는 회의 중에 바뀐 것도 놓치지 않게 추천이 없는 계좌도 봄
+        tell = lambda x: x if a in recs or a in busy else None   # noqa: E731
         for n in board.get('notes') or []:      # 처음 본 답은 기준으로만 삼고, 바뀐 때만 세움
             if n.get('on') == 'MARKET' and n.get('app') in ('stance', 'regime') and n.get('k'):
                 who = {'stance': '대세 협의체', 'regime': '시장국면'}[n['app']]
-                put(q, a, 'app:' + n['app'], 'now' if n['app'] == 'stance' else 'week', n['k'], say('시장 국면', f'{who}의 답이 바뀌었습니다: {n["k"]}'), now, True)
+                put(q, a, 'app:' + n['app'], 'now' if n['app'] == 'stance' else 'week', n['k'], tell(say('시장 국면', f'{who}의 답이 바뀌었습니다: {n["k"]}')), now, True)
         w = (purpose.get('accounts') or {}).get(a) or {}
-        put(q, a, 'purpose', 'now', digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v'), i.get('asked')] for i in w.get('items') or []]]), say('석스님 말씀', '이 계좌의 목적이 바뀌었습니다.'), now, True)
+        put(q, a, 'purpose', 'now', digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v'), i.get('asked')] for i in w.get('items') or []]]), tell(say('석스님 말씀', '이 계좌의 목적이 바뀌었습니다.')), now, True)
     return holes
 
 
@@ -268,7 +272,7 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     more, lost = private_facts(L, hub, set().union(*mine.values()), now)
     box = B.load(p(L, 'queue.json'), {}) or {}
     q, weeks = box.get('items') or {}, box.get('weeks') or {}
-    holes = signals(q, now, {'facts': (facts.get('facts') or []) + more}, recs, ctx, purpose, board, inside, mine)
+    holes = signals(q, now, {'facts': (facts.get('facts') or []) + more}, recs, ctx, purpose, board, inside, mine, {a for m in A.meetings(L) for a in m['accounts']})
     settle(L, q, weeks, hub, now)
     bad = problems(facts, ctx, inside, now, holes, lost)
     keep = lambda: B.write(p(L, 'queue.json'), {'items': q, 'weeks': weeks}, mode=0o644)   # noqa: E731
@@ -669,15 +673,23 @@ def tick(L, hub, now=None):
 
 
 def run(L, hub, fetch=True):
-    if A.paused(hub):
-        new, held, key, s = [], {}, None, []
-    else:
+    new, held, key, s, halt = [], {}, None, [], ''
+    if not A.paused(hub):
         new, held = A.sync(L, hub)
-        key, s = scan(L, hub, fetch=fetch), tick(L, hub)
         for a, x in held.items():
             if a != '기록':
                 B.alarm(hub, f"계좌별추천-막힘-{digest([x['jid'], x['why']])[:6]}", '새 판단이 추천 기록의 검사에 걸려 그 계좌의 매수 안내를 멈춤', '장부 wealth/acct/held.json의 이유를 보고 판단을 고치거나 회의를 엶(acct_watch.py open)', None)
-    v = A.build(L, hub, fetch=fetch)
+    log, whole = A.read_log(L)
+    ctx = A.context(L, hub, log, B.now(), fetch, dry=A.paused(hub) or not whole or bool(A.unsound(L, log)))      # 신호와 화면이 같은 시각, 같은 시세를 보게 한 번만 읽음
+    if not A.paused(hub):
+        try:
+            key, s = scan(L, hub, ctx['now'], fetch, ctx), tick(L, hub)
+        except Exception as e:  # noqa: BLE001 소식을 확인하지 못했으면 앞 화면을 남기지 않고 멈춘 화면을 냄
+            halt = '새 소식을 확인하지 못해 확인이 끝날 때까지 멈춥니다.'
+            B.alarm(hub, '계좌별추천-신호고장', f'계좌별 추천의 신호를 확인하다 멈춤({type(e).__name__})', 'python3 core/wealth/acct_watch.py scan을 장부 사본에 돌려 고장 난 자료를 찾아 고침. 그동안 모든 계좌의 매수 안내가 멈춤', None)
+    if [r['sha'] for r in A.read_log(L)[0]] != [r['sha'] for r in log]:      # 회의가 반영돼 추천이 바뀌었으면 새 종목까지 다시 읽음
+        ctx = None
+    v = A.build(L, hub, fetch=fetch, ctx=ctx, halt=halt)
     A.save_view(p(L, 'view.json'), v)
     if v.get('wrong'):
         B.alarm(hub, '계좌별추천-화면자료', f"계좌별 추천의 화면 자료를 만들지 못한 계좌 {len(v['wrong'])}개", '장부 wealth/acct/view.json의 wrong을 보고 그 계좌의 목적·판단 자료를 고침. 그동안 그 계좌는 보류로 나옴', None)

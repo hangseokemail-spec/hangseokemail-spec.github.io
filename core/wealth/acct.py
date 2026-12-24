@@ -151,20 +151,25 @@ def read_log(L, name='log.jsonl'):
     return rows[:n], whole and n == len(rows) and not rewound(L, rows, name)
 
 
+def rule_of(r):
+    return digest([r.get('jsha'), r['alt'][0]])
+
+
 def read_alts(L, log):
     """미리 적은 조건의 결과 → ({추천 id: 줄}, 온전한가). 지문이 이어지고, 적힌 숫자로 다시 셈한 답이 같아야 한다."""
     rows, whole = read_log(L, 'alt.jsonl')
-    want = {r['id']: r['alt'][0]['on'] for r in log if r.get('alt')}
+    want = {r['id']: (r['alt'][0]['on'], rule_of(r)) for r in log if r.get('alt')}
     try:
-        whole = whole and len({x['id'] for x in rows}) == len(rows) and all(x['id'] in want and x['on'] == want[x['id']] and x['hit'] is (x['close'] < x['ma200'] and x['ma50'] < x['ma200']) for x in rows)
+        whole = whole and len({x['id'] for x in rows}) == len(rows) and all(x['id'] in want and (x['on'], x['rule']) == want[x['id']] and x['hit'] is (x['close'] < x['ma200'] and x['ma50'] < x['ma200']) for x in rows)
     except (KeyError, TypeError):
         whole = False
     return {x['id']: x for x in rows if isinstance(x, dict) and 'id' in x} if whole else {}, whole
 
 
 def is_queue(o):
-    ok = lambda e: isinstance(e, dict) and 'val' in e and e.get('when') in ('now', 'week') and (e.get('state') == '끝' or e.get('state') in ('대기', '회의') and isinstance(e.get('sig'), dict) and {'key', 'vid'} <= set(e['sig']))   # noqa: E731
-    return isinstance(o, dict) and isinstance(o.get('items', {}), dict) and isinstance(o.get('weeks', {}), dict) and all('|' in k and ok(e) for k, e in o.get('items', {}).items())
+    val = lambda k, v: isinstance(v, dict) and isinstance(v.get('v'), dict) if k.split('|')[1].startswith(('earn:', 'macro:')) else k.split('|')[1] != 'cash30' or isinstance(v, list) and len(v) == 2   # noqa: E731
+    ok = lambda e: isinstance(e, dict) and 'val' in e and isinstance(e.get('found'), str) and e.get('when') in ('now', 'week') and (e.get('state') == '끝' or e.get('state') in ('대기', '회의') and isinstance(e.get('sig'), dict) and {'key', 'vid'} <= set(e['sig']))   # noqa: E731
+    return isinstance(o, dict) and isinstance(o.get('items', {}), dict) and isinstance(o.get('weeks', {}), dict) and all('|' in k and ok(e) and val(k, e['val']) for k, e in o.get('items', {}).items())
 
 
 # 파일마다 갖춰야 할 모양 — JSON으로 읽혀도 모양이 다르면 깨진 것으로 본다
@@ -198,6 +203,8 @@ def unsound(L, log):
     """추천 기록 말고도 매수 안내를 정하는 파일들 가운데 깨진 것 → 이름들. 못 읽은 것을 '없음'으로 치지 않는다."""
     bad = [n for n in ('purpose.json', 'held.json', 'queue.json', 'decisions.jsonl', 'allow.jsonl') if not reads(pj(L, n))]
     bad += ['alt.jsonl'] if not read_alts(L, log)[1] else []
+    if os.path.exists(pj(L, 'status.json')) and not os.path.exists(pj(L, 'queue.json')):      # 돌기 시작한 뒤에 없어진 것 — 기다리던 소식이 사라졌을 수 있음
+        bad.append('queue.json')
     return bad + [os.path.relpath(p, pj(L)) for p in sorted(glob.glob(pj(L, 'meet', '*', '*.json'))) if os.path.basename(p) in ('ask.json', 'applied.json') and not reads(p)]
 
 
@@ -651,10 +658,14 @@ def sync(L, hub, now=None, dry=False):
 def averages(px):
     """[(날짜, 종가)] → {날짜: (종가, 50일선, 200일선)}"""
     c, out, hole = [x for _, x in px], {}, -1
-    for i in range(1, len(c)):
+    for i in range(len(c)):
+        if not (num(c[i]) and c[i] > 0):      # 틀린 값이 든 200일은 모두 버림(그 값 자신이 맨 앞인 200일까지)
+            hole = i + 1
+        if not i:
+            continue
         miss = between(px[i - 1][0], px[i][0], 'US') - 1      # 0 = 바로 다음 거래일. 빠진 날이 있으면 1 이상, 장이 쉰 날의 줄이면 -1
-        if not c[i] > 0 or miss not in ((0,) if cal_ok(px[i - 1][0], 'US') and cal_ok(px[i][0], 'US') else (0, 1)):      # 휴장일 표가 없는 해는 하루 쉰 것까지 휴장으로 봄
-            hole = i
+        if miss not in ((0,) if cal_ok(px[i - 1][0], 'US') and cal_ok(px[i][0], 'US') else (0, 1)):      # 휴장일 표가 없는 해는 하루 쉰 것까지 휴장으로 봄
+            hole = max(hole, i)
         if i < 199 or hole > i - 199:      # 200거래일이 빠짐없이 있을 때만 셈함
             continue
         out[px[i][0]] = (c[i], sum(c[i - 49:i + 1]) / 50, sum(c[i - 199:i + 1]) / 200)
@@ -715,7 +726,7 @@ def settle_alts(L, log, ma, dry=False):
             hit = TESTS[x['test']](ma, x['on'])
             if r['id'] not in out and hit is not None and cal_ok(shift(x['on'], 'US', -199), 'US'):      # 한 번 적으면 못 고치므로 200거래일 모두 휴장일 표가 있는 해일 때만
                 c, m50, m200 = ma[x['on']]
-                x = {'n': len(out) + 1, 'id': r['id'], 'on': x['on'], 'close': c, 'ma50': m50, 'ma200': m200, 'hit': hit, 'at': B.stamp(), 'prev': list(out.values())[-1]['sha'] if out else ''}
+                x = {'n': len(out) + 1, 'id': r['id'], 'on': x['on'], 'close': c, 'ma50': m50, 'ma200': m200, 'hit': hit, 'rule': rule_of(r), 'at': B.stamp(), 'prev': list(out.values())[-1]['sha'] if out else ''}
                 out[r['id']] = {**x, 'sha': sha(x)}
                 B.append_jsonl(pj(L, 'alt.jsonl'), out[r['id']])
     return out
@@ -1256,7 +1267,7 @@ def context(L, hub, log, now, fetch=True, bars=None, dry=False):
         us.append(((dt.date.fromisoformat(d) + dt.timedelta(days=1)).isoformat(), d, True))
     ma, kr_last = averages(idx), now.date().isoformat()
     kr_last = kr_last if is_open(kr_last, 'KR') and close_at(kr_last, 'KR') <= now else shift(kr_last, 'KR', -1)
-    return {'books': books, 'bad': bad, 'bars': bars, 'cells': {'US': us, 'KR': kr}, 'fxs': fxd, 'ma': ma, 'expect': {'US': last_us, 'KR': kr_last}, 'alts': settle_alts(L, log, ma, dry), 'names': names_of(L), 'avgs': D.load_avgs(L),
+    return {'now': now, 'books': books, 'bad': bad, 'bars': bars, 'cells': {'US': us, 'KR': kr}, 'fxs': fxd, 'ma': ma, 'expect': {'US': last_us, 'KR': kr_last}, 'alts': settle_alts(L, log, ma, dry), 'names': names_of(L), 'avgs': D.load_avgs(L),
             'fills': B.read_jsonl(os.path.join(L, 'wealth', 'db', 'fills.jsonl'))}
 
 
@@ -1300,13 +1311,26 @@ def state_of(a, r, j, w, whole, off, here, held, kept, news=False):
     return '추천', ''
 
 
-def build(L, hub, now=None, fetch=True, bars=None):
-    now = now or B.now()
+def shown_before(L):
+    """앞 화면에서 사도 된다고 보여 주기 시작한 때 {계좌: (추천 id, 때)} — 읽을 수 없으면 처음 보여 주는 것으로 본다."""
+    out, v = {}, B.load(pj(L, 'view.json'), {})
+    for a, x in (v.get('accounts') if isinstance(v, dict) and isinstance(v.get('accounts'), dict) else {}).items():
+        try:
+            out[a] = (x['rec']['id'], D.ts_of(x['rec']['since']))
+        except (KeyError, TypeError, ValueError):
+            pass
+    return out
+
+
+def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt=''):
+    """now를 주지 않으면(서버) 보여 주기 시작한 때는 시세를 다 읽은 뒤의 시각이다. ctx = 이미 읽어 둔 것, halt = 소식을 확인하지 못한 이유."""
+    live, now = now is None, now or (ctx or {}).get('now') or B.now()
     P = good(pj(L, 'purpose.json'), {})
     safe, whole = read_log(L)
-    seen = {a: x.get('rec') or {} for a, x in ((B.load(pj(L, 'view.json'), {}) or {}).get('accounts') or {}).items()}
+    seen = shown_before(L)
     off, whole = paused(hub), whole and not unsound(L, safe)
-    ctx = context(L, hub, safe, now, fetch, bars, dry=off or not whole)
+    ctx = ctx or context(L, hub, safe, now, fetch, bars, dry=off or not whole)
+    shown, can = B.now() if live else now, sp500() if any(r['market'] == 'US' for r in safe) else set()
     fresh = {k.split('|')[0] for k, e in (good(pj(L, 'queue.json'), {}).get('items') or {}).items() if e.get('state') == '대기' and e.get('when') == 'now'}      # 아직 답하지 않은 급한 소식이 있는 계좌
     nm, held, kept, opened = ctx['names'], good(pj(L, 'held.json'), {}), lines(L, 'decisions.jsonl') if reads(pj(L, 'decisions.jsonl')) else [], meetings(L)
 
@@ -1327,13 +1351,19 @@ def build(L, hub, now=None, fetch=True, bars=None):
         if r:
             hit = {s.get('t') for m in here for s in m.get('signals') or [] if a in s.get('accounts', [a])}
             state, stop_why = state_of(a, r, j0, w, whole, off, here, held, kept, a in fresh)
+            if state == '추천' and halt:
+                state, stop_why = '보류', halt
+            if state == '추천' and r['market'] == 'US' and not {x['t'] for x in r['rows']} <= can:
+                state, stop_why = '보류', 'S&P 500 명단에서 추천 종목을 확인하지 못해 확인이 끝날 때까지 멈춥니다.'
+            since = None
             if state == '추천':      # 언제부터 사도 된다고 보여 드렸나 — 멈췄다가 풀리면 그때부터 다시 셈
-                since = seen[a]['since'] if seen.get(a, {}).get('id') == r['id'] and seen[a].get('since') else now.isoformat(timespec='seconds')
-                shut = close_at(r['buy_day'], r['market'])
-                if now < shut < D.ts_of(since) + dt.timedelta(hours=SHOW_H):
-                    state, stop_why = '보류', '오늘 장이 끝나기까지 여섯 시간이 안 남아 이번 장에는 사지 않습니다. 장이 끝난 뒤 다시 보여 드립니다.'
-            else:
-                since = None
+                since = seen[a][1] if seen.get(a, ('',))[0] == r['id'] and seen[a][1] <= shown else shown
+                d = r['buy_day']
+                while close_at(d, r['market']) <= shown:      # 사는 날이 지났으면 다음에 끝나는 장으로
+                    d = shift(max(d, today(r['market'], shown - dt.timedelta(days=5))), r['market'])
+                if close_at(d, r['market']) < since + dt.timedelta(hours=SHOW_H):
+                    state, stop_why = '보류', '이번 장이 끝나기까지 여섯 시간이 안 남아 이번 장에는 사지 않습니다. 장이 끝난 뒤 다시 보여 드립니다.'
+                since = since.isoformat(timespec='seconds')
             y = why_of(j)
             pct = {x['t']: (w or {}).get(x['t'], x['w'] / 100) * 100 for x in r['rows']}
             pct = tenths(pct | {CASH: max(0.0, 100 - sum(pct.values()))})

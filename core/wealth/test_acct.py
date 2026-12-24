@@ -170,6 +170,8 @@ ok('오르는 시장에서는 꺼짐', A.risk_off(A.averages(up)) == [])
 ok('거래일 하나가 빠지면 200일선을 셈하지 않음', set(A.averages(up[:220])) == {d for d, _ in up[199:220]} and not set(A.averages(up[:100] + up[101:220])))
 sat = up[:215] + [('2026-08-08', 3000.0)] + up[215:260]
 ok('장이 쉰 날의 줄이 끼면 셈하지 않음', dt.date(2026, 8, 8).weekday() == 5 and '2026-08-08' not in A.averages(sorted(sat)) and not [d for d in A.averages(sorted(sat)) if d > '2026-08-08'])
+zero = [(up[0][0], 0.0)] + up[1:230]
+ok('맨 앞의 틀린 값도 그 값이 든 200일을 버림', min(A.averages(zero)) == up[200][0])
 dn = up + [(d, 90 - i * .5) for i, d in enumerate(D260[260:])]
 sw = A.risk_off(A.averages(dn))
 ok('두 주 연속 아래면 켜짐', len(sw) == 1 and sw[0][1] is True, sw)
@@ -226,6 +228,7 @@ one = dict.fromkeys(FX, 1.0)
 g = A.real(A.D.account_rows(bk, [], [], br, CK[:2], one, raw=True)[0], [(kst(1), {'KRW': 100})], CK[:2], one)
 ok('배당을 되돌린 주가로 현금 비중을 어그러뜨리지 않음', abs(g[0]['r'] - 0.05) < 1e-9, g)
 
+A.sp500 = lambda: SP
 # 처음부터 끝까지: 전액 현금 계좌가 추천대로 산 경우 → 같이 가는 중
 L = tempfile.mkdtemp()
 
@@ -310,7 +313,6 @@ c = A.context(L, B.HUB, [], dt.datetime(2027, 1, 2, 9, tzinfo=B.KST), bars=BR)['
 ok('국내 장이 쉬는 날에도 미국 거래일은 한 칸', '2026-12-31' in [x[1] for x in c['US']] and '2026-12-31' not in [x[0] for x in c['KR']] and len({x[1] for x in c['US']}) == len(c['US']), c)
 
 # 기록하기: 회의 밖의 판단은 하나씩 넣은 것만
-A.sp500 = lambda: SP
 world({'AAA': 2_000_000})
 wr('acct/log.jsonl', '')
 wr('acct/purpose.json', {'accounts': {a: {'kind': 'us', 'line': '시험', 'items': ITEMS} for a in ('a1', 'a2')}})
@@ -386,8 +388,8 @@ for f, o in (('decisions.jsonl', '{"account": "a1", "held"'), ('held.json', '{')
     ok(f'깨진 {f}를 없는 것으로 치지 않음', v['accounts']['a1']['rec']['stop'] and v.get('broken') and A.sync(L, B.HUB, NOW)[0] == [])
     os.remove(A.pj(L, f))
 ok('고치면 다시 나옴', not A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']['rec']['stop'])
-SG = {'val': 1, 'sig': {'key': 'x', 'vid': 'v'}}
-wr('acct/queue.json', {'items': {'a1|x': {**SG, 'state': '대기', 'when': 'now'}, 'a1|y': {'val': 1, 'state': '끝', 'when': 'now'}}})
+SG = {'val': 1, 'found': 'x', 'sig': {'key': 'x', 'vid': 'v'}}
+wr('acct/queue.json', {'items': {'a1|x': {**SG, 'state': '대기', 'when': 'now'}, 'a1|y': {'val': 1, 'found': 'x', 'state': '끝', 'when': 'now'}}})
 v = A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']['rec']
 ok('급한 소식이 기다리는 동안은 매수 안내를 멈춤', v['stop'] and v['state'] == '다시 보는 중')
 wr('acct/queue.json', {'items': {'a1|x': {**SG, 'state': '대기', 'when': 'week'}}})
@@ -423,6 +425,19 @@ os.remove(A.pj(L, 'view.json'))
 v = A.build(L, B.HUB, now=hh(0, 30, 15), bars=BR)['accounts']['a1']['rec']
 ok('늦게 나왔으면 그 장에는 사라고 하지 않음', v['stop'] and '여섯 시간' in v['stop_why'])
 ok('그 장이 끝나면 다시 보여 드림', not A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR)['accounts']['a1']['rec']['stop'])
+v = A.build(L, B.HUB, now=hh(2, 0, 17), bars=BR)['accounts']['a1']['rec']
+ok('사는 날이 지난 뒤에 풀려도 마감 네 시간 전이면 멈춤', v['stop'] and '여섯 시간' in v['stop_why'], v['stop_why'])
+for x in ({'accounts': {'a1': None}}, {'accounts': {'a1': {'rec': {'id': 'a1-x', 'since': '어제'}}}}, [1]):
+    B.write(A.pj(L, 'view.json'), x)
+    ok('앞 화면 자료가 이상해도 새로 만듦', not A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR)['accounts']['a1']['rec']['stop'])
+os.remove(A.pj(L, 'view.json'))
+for x in (set(), SP - {'AAA'}):
+    A.sp500 = lambda: x
+    ok('명단에서 추천 종목을 확인하지 못하면 멈춤', '명단' in A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR)['accounts']['a1']['rec']['stop_why'])
+A.sp500 = lambda: SP
+wr('acct/status.json', {'at': 'x'})
+ok('돌기 시작한 뒤 신호 줄이 없어지면 멈춤', A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR).get('broken'))
+os.remove(A.pj(L, 'status.json'))
 import subprocess  # noqa: E402
 G = tempfile.mkdtemp()
 os.makedirs(G + '/wealth/acct')

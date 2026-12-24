@@ -436,6 +436,18 @@ sig2(at(28, 9), {**MA('2027-01-08', '2027-01-15'), **up3, **MA('2027-02-05', '20
 ok('꺼졌다가 다시 켜진 것은 새 신호', qq['a1|cash30']['state'] == '대기' and qq['a1|cash30']['val'][0] == '2027-02-12', qq['a1|cash30'])
 L = old_L
 B.write(W.p(L, 'queue.json'), {})
+qq = {}
+PU = lambda v: {'accounts': {'a1': {'kind': 'x', 'line': v, 'items': []}}}   # noqa: E731
+sig3 = lambda now, pu, recs, inside=frozenset(), **k: W.signals(qq, now, {}, recs, {'ma': {}, 'names': {}, 'bars': {}, 'alts': {}}, pu, {}, set(inside), **k)   # noqa: E731
+sig3(at(12, 9), PU('앞'), {})
+sig3(at(12, 10), PU('뒤'), {})
+ok('추천도 회의도 없을 때 바뀐 목적은 기준만 바꿈', qq['a1|purpose']['state'] == '끝')
+sig3(at(12, 11), PU('또'), {}, busy={'a1'})
+ok('첫 추천을 정하는 회의 중에 바뀐 목적은 신호', qq['a1|purpose']['state'] == '대기')
+t0 = rr['a1']['rows'][0]['t']
+sig3(at(12, 12), PU('또'), rr, {'ZZZ'})
+sig3(at(12, 13), PU('또'), rr, {'ZZZ'} | {x['t'] for x in rr['a1']['rows']})
+ok('답하기 전에 되돌아온 신호도 회의에서 답할 때까지 남음', qq[f'a1|sp500:{t0}']['state'] == '대기' and qq[f'a1|sp500:{t0}']['val'] == 'in', qq[f'a1|sp500:{t0}'])
 with open(W.p(L, 'queue.json'), 'w') as f:
     f.write('{"items"')
 ok('신호 줄이 깨지면 비운 것으로 치지 않고 멈춤', scan(L, H, at(12, 10), [E1]) is None and open(W.p(L, 'queue.json')).read() == '{"items"')
