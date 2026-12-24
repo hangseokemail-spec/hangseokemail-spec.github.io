@@ -1,3 +1,5 @@
+- 처리: 2026-12-25 08:22 B 실행기(즉시) — 아침 두 칸은 12/25 06:47·07:42에 돎 확인, 밤 칸이 사라져 starve_min 120 넣음 → core/b/results/20261225/fresh-core-fresh.md
+- 소모: 08:19~08:22, 웹 검색 0, 도구 호출 약 12(안전망·일감 합쳐)
 # core-fresh(허브 신선도 감시) 아침 정시 칸 사흘째 빠짐 — 깨우기도 안 먹음
 - 보낸 곳: fresh · 받는 곳: a-takeover · 급함: 다음 정기
 - 결과 둘 곳: core/b/results/<날짜>/fresh-core-fresh.md (공개)
