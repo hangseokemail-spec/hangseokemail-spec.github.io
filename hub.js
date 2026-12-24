@@ -345,9 +345,9 @@
     },
     bio(w, h, t) {
       const q = 'ATGGCCGAGGTGTTGCGGACGCTGGCCGGAAAACCAAAATGCCACGCACTTCGACCT', C = { A: '#17794a', T: '#c2352b', G: '#a8630b', C: '#2456b8' };
-      const fs = Math.max(19, Math.min(58, Math.sqrt(w * h) / 15)), cw = fs * 0.98, lh = fs * 1.5, cols = Math.max(1, Math.floor((w - (w < 100 ? 8 : 24)) / cw)), rows = Math.floor((h - t - 6) / lh), y0 = t + (h - t - rows * lh) / 2, m0 = cols < 3 ? 0 : Math.max(1, Math.floor(cols * 0.42)), mw = Math.max(1, Math.min(6, cols - m0)); let s = '';
-      s += `<rect class="slide" x="${R1(12 + m0 * cw - 2)}" y="${R1(y0 - 2)}" width="${R1(mw * cw + 2)}" height="${R1(rows * lh + 4)}" rx="10" fill="#fff"/>`;
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { let ch = q[(c + 3) % q.length]; if ((c * 7 + r * 13) % 11 === 0 && (c < m0 || c >= m0 + mw)) ch = 'ATGC'[(c + r) % 4]; const hit = c >= m0 && c < m0 + mw; s += `<text class="pop" style="--i:${(c + r) % 18}" x="${R1(12 + c * cw + cw / 2)}" y="${R1(y0 + r * lh + lh * 0.7)}" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="${R1(fs)}" font-weight="700" fill="${C[ch]}" opacity="${hit ? 1 : 0.5}">${ch}</text>`; }
+      const fs = Math.max(19, Math.min(58, Math.sqrt(w * h) / 15)), cw = fs * 0.98, lh = fs * 1.5, cols = Math.max(1, Math.floor((w - (w < 100 ? 8 : 24)) / cw)), pad = (w - cols * cw) / 2, rows = Math.floor((h - t - 6) / lh), y0 = t + (h - t - rows * lh) / 2, m0 = cols < 3 ? 0 : Math.max(1, Math.floor(cols * 0.42)), mw = Math.max(1, Math.min(6, cols - m0)); let s = '';
+      s += `<rect class="slide" x="${R1(pad + m0 * cw - 2)}" y="${R1(y0 - 2)}" width="${R1(mw * cw + 2)}" height="${R1(rows * lh + 4)}" rx="10" fill="#fff"/>`;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { let ch = q[(c + 3) % q.length]; if ((c * 7 + r * 13) % 11 === 0 && (c < m0 || c >= m0 + mw)) ch = 'ATGC'[(c + r) % 4]; const hit = c >= m0 && c < m0 + mw; s += `<text class="pop" style="--i:${(c + r) % 18}" x="${R1(pad + c * cw + cw / 2)}" y="${R1(y0 + r * lh + lh * 0.7)}" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="${R1(fs)}" font-weight="700" fill="${C[ch]}" opacity="${hit ? 1 : 0.5}">${ch}</text>`; }
       return s;
     },
   };
@@ -372,7 +372,9 @@
   const tone = (p) => tileOf(p).tone || (lum(tileOf(p).bg) > 0.5 ? 'dark' : 'light');
   const LOCK = '<svg class="lock" viewBox="0 0 20 20" role="img" aria-label="비밀번호로 열어요"><path d="M5.5 9V6.5a4.5 4.5 0 0 1 9 0V9M4.2 9h11.6v8.2H4.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
   const nameTag = (p) => `<b class="n" data-face="${esc(tileOf(p).face || '')}">${esc(p.name)}${tileOf(p).lock ? LOCK : ''}</b>`;
-  const lineOfApp = (p) => tileOf(p).line || p.kind || '';
+  const lineOfApp = (p) => tileOf(p).line || p.kind || '', aboutOf = (p) => tileOf(p).about || lineOfApp(p); // about은 무슨 앱인지 한마디, 좁은 자리에서 끊을 곳에 \n
+  const asOf = (f) => phone() ? Math.max(12, Math.min(17, f * 0.68)) : Math.max(innerHeight < 500 ? 13 : 15, Math.min(17, f * 0.72)); // 설명 글자 크기
+  const aboutTag = (p, two) => `<span class="ab">${two ? esc(aboutOf(p)).replace(/\n/g, '<br>') : esc(aboutOf(p).replace(/\n/g, ' '))}</span>`;
   const isNew = (p) => { const it = itemOf(p); if (!it.key) return false; const s = seenOf(p, it, seenAll()); return !(s && s.key === it.key); };
   const OPENS = 'seoks-hub-open-v1'; // 앱마다 연 횟수(이 기기에만). 게임이 많아지면 자주 연 것이 큰 칸에 남는다
   const mark = (p) => { markSeen([p.id]); const o = load(OPENS); o[p.id] = (o[p.id] || 0) + 1; save(OPENS, o); setTimeout(draw, 500); };
@@ -409,6 +411,7 @@
   const root = $('#stand'), REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const phone = () => innerWidth <= 600;
   // 여백과 크기(12/24 13:39 석스님: 조금 덜어낸 판과 많이 덜어낸 판의 중간, 비율은 황금 비율). 글자와 사이는 8·13·21·34에서, 나눔은 0.618과 0.382에서 고른다
+  const PAGE = 0.733, SPREAD = 1.465; // 잡지 한 쪽과 펼친 두 쪽의 가로÷세로. 디자인 뱅크의 잡지 여덟 권을 재어 고름(한 쪽 0.68~0.78, 두 쪽 1.35~1.53)
   const PHI = 0.618, MX = 0.077, MY = 0.055, FS = 0.7, POP = 0.84, OBJZ = 0.85; // 둘레 여백(폭·높이의 몇 배), 이름 크기, 만화 주인공과 책상 위 물건의 크기
   const gapOf = () => (phone() ? 8 : innerWidth < innerHeight || innerHeight < 500 ? 13 : 21), big = (n) => n * FS;
   const px = (n) => R1(n) + 'px', box = (x, y, w, h) => `left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)};`;
@@ -436,7 +439,7 @@
     if (T.paper && h - top > 170 && it.title) { const f = Math.min(Math.max(w * 0.105, 15), 34); return `<div class="sk pp" style="top:${px(top + 4)};font-size:${px(w * 0.118)}"><span>SEOKONOMY</span><strong style="font-size:${px(f)};-webkit-line-clamp:${Math.max(2, Math.floor((h - top - w * 0.25) / (f * 1.32)))}">${esc(it.title)}</strong></div>`; }
     if (T.paper) return `<div class="sk" style="font-size:${px(Math.min(w / 8.8, h / 2.2))}">SEOKONOMY</div>`;
     if (DRAW[T.draw]) return drawn(p, w, h, top);
-    const spine = w / h < 0.62 && T.spine, src = spine || (T.wide && w / (h - top) > 1.3 ? T.wide : it.tileImg || T.img);
+    const spine = w / h < 0.76 && T.spine, src = spine || (T.wide && w / (h - top) > 1.3 ? T.wide : it.tileImg || T.img);
     if (T.below || spine || T.wide) st = `top:${px(top)};height:calc(100% - ${px(top)});${st}`;
     const fit = T.fit || (T.airy && w / (h - top) > 1.25 ? 'contain' : '');
     return img(src, 'im ' + fit, st, T.img) + (spine ? '' : img(T.fg, 'fg', `top:${px(top * 0.85)};height:calc(97% - ${px(top * 0.85)})`));
@@ -449,26 +452,28 @@
 
   /* ---------- 탭마다 제 모양 ---------- */
   // 읽을거리: 책꽂이. 맨 앞 책은 앞표지, 나머지는 책등. 휴대폰은 눕혀 쌓는다
-  function books(ps, W, H, o = {}) {
-    if (!ps.length) return '';
+  function books(ps, W, H, o = {}) { // o.about이면 책 아래에 무슨 앱인지 두 줄
+    if (!ps.length) return ''; const mv = o.about || o.move ? ' cd' : '';
     if (o.lie) {
       const g = gapOf(), lead = ps.length > 1 ? o.lead || 0 : Math.min(H, o.most || H), h = Math.min(o.most ? 74 : 1e4, (H - lead + (lead ? 0 : g)) / Math.max(1, ps.length - (lead ? 1 : 0))); let y = 0;
       return ps.map((p, i) => {
         const L = lead && !i, bh = (L ? lead : h) - (L && ps.length < 2 ? 0 : g), fs = L ? Math.min(26, W * 0.8 / em(p)) : Math.min(21, h * 0.46, W * 0.5 / em(p)), st = box(0, y, W, bh) + `--fs:${px(fs)};`; y += bh + g;
-        return L ? cell(p, 'bk front', st, cover(p, W, bh, fs, true), i) : cell(p, 'bk lie', st, `<div class="ar" style="left:56%">${art(p, W * 0.44, bh)}</div>${nameTag(p)}`, i);
+        return L ? cell(p, 'bk front' + mv, st, cover(p, W, bh, fs, true), i) : cell(p, 'bk lie' + mv, st, `<div class="ar" style="left:56%">${art(p, W * 0.44, bh)}</div>${o.about && bh > 44 ? `<span class="tx">${nameTag(p)}${aboutTag(p)}</span>` : nameTag(p)}`, i);
       }).join('');
     }
-    const g = gapOf(), lead = o.fronts ? 0 : Math.min(W * (o.lead || 0), H * 0.82), from = Math.min(50, H * 0.17), k = Math.min((W + g) / (ps.length + (ps.length > 1 ? 0.2 : 0)), H * 0.82), w = (W + g - lead) / Math.max(1, ps.length - (lead ? 1 : 0)); let x = 0;
+    const full = H; if (o.foot) H -= o.foot; // 책등 아래 두 줄
+    const g = gapOf(), slim = o.lead && ps.length > 2 && ps.length * (H * 0.31 + g) < W ? H * 0.31 + g : 0, many = slim ? Math.max(1, Math.min(6 - ps.length, ps.length)) : 1, lead = o.fronts ? 0 : slim ? (W + g - slim * (ps.length - many)) / many : Math.min(W * (o.lead || 0), H * 0.82), from = Math.min(50, H * 0.17), k = Math.min((W + g) / (ps.length + (ps.length > 1 ? 0.3 : 0)), H * 0.82), w = slim || (W + g - lead) / Math.max(1, ps.length - (lead ? 1 : 0)); let x = 0; // 오늘: 책등은 높이의 0.31배, 남는 폭은 앞표지 몫. 새 호가 넷이면 앞표지 둘, 셋이면 셋
     return ps.map((p, i) => {
-      const front = o.fronts || (lead && !i), slot = o.fronts ? (!i && ps.length > 1 ? k * 1.2 : k) : front ? lead : w, bw = slot - g, latin = /^[a-z]/i.test(p.name);
+      const front = o.fronts || (lead && i < many), slot = o.fronts ? (!i && ps.length > 1 ? k * 1.3 : k) : front ? lead : w, bw = slot - g, latin = /^[a-z]/i.test(p.name);
       const len = p.name.replace(/ /g, '').length + (p.name.split(' ').length - 1) * 0.9 + (tileOf(p).lock ? 1.6 : 0); // 세로로 쓴 길이
       const fs = front ? Math.min((bw - 78) / em(p), big(72)) : Math.min(bw * 0.5, big(64), Math.min(H * 0.53, H * 0.6 - from - 4) / (latin ? em(p) : len)), st = box(x, 0, bw, H) + `--fs:${px(fs)};--t:${px(from)};`; x += slot;
-      return front ? cell(p, 'bk front', st, cover(p, bw, H, fs), i) : cell(p, 'bk spine' + (latin ? ' lat' : ''), st, `<div class="ar" style="top:auto;height:${px(H * 0.4)}">${art(p, bw, H * 0.4)}</div>${nameTag(p)}`, i);
+      return front ? cell(p, 'bk front' + mv, st, cover(p, bw, H, fs), i) : cell(p, 'bk spine' + (latin ? ' lat' : '') + mv, st, `<div class="ar" style="top:auto;height:${px(H * 0.4)}">${art(p, bw, H * 0.4)}</div>${nameTag(p)}`, i) + (o.foot ? `<p class="cap2" style="${box(x - slot, H, bw, full - H)}--as:${px(Math.min(17, bw / 6.3))}">${esc(aboutOf(p)).replace(/\n/g, '<br>')}</p>` : '');
     }).join('');
   }
   function cover(p, w, h, fs, small) {
-    if (tileOf(p).draw) { const top = small ? 0 : fs * 1.9, left = small ? 0 : 26; return `<div class="ar" style="top:${px(top)};left:${left}px;right:14%">${art(p, w * 0.86 - 26, h - top)}</div>${nameTag(p)}`; }
-    const it = itemOf(p), say = tileOf(p).lock ? lineOfApp(p) : it.summary || it.title || lineOfApp(p);
+    if (tileOf(p).draw || tileOf(p).paper) { const top = small ? 0 : fs * 1.9, left = small ? (tileOf(p).paper ? w * 0.4 : 0) : 26; return `<div class="ar" style="top:${px(top)};left:${px(left)};right:14%">${art(p, w * 0.86 - (small ? left : 26), h - top)}</div>${nameTag(p)}`; }
+    const it = itemOf(p), say = tileOf(p).lock || !p.schedule ? aboutOf(p).replace(/\n/g, ' ') : it.summary || it.title || lineOfApp(p);
+    if (tileOf(p).hush) return `<div class="ar">${art(p, w, h)}</div>${nameTag(p)}${aboutTag(p)}`; // 위가 빈 그림은 가리지 않고 이름 아래에 설명만
     return `<div class="ar full">${art(p, w, h, fs * 1.4)}</div>${nameTag(p)}<p class="say" style="font-size:${px(small ? 15 : Math.min(25, w * 0.066))}">${esc(sentences(say, 1))}</p>`;
   }
   // 도구: 책장 칸마다 제 그래프를 켜 둔다
@@ -477,17 +482,21 @@
     const B = Array.from({ length: n }, (_, i) => fit(i + 1)).reduce((a, b) => (b.s > a.s ? b : a)), f = Math.max(phone() ? 11 : 13, Math.min(phone() ? 13 : 17, B.h * 0.2, ...ps.map((p) => (B.w - 2) / em(p, 1))));
     return ps.map((p, i) => cell(p, 'bay cap', box(x0 + (i % B.k) * (B.w + g), y0 + Math.floor(i / B.k) * (B.h + g), B.w, B.h) + `--fs:${px(Math.min(f, (B.w - 2) / em(p, 1)))};`, `<div class="in" style="height:${px(B.h - f * 1.55)}">${img(tileOf(p).img, 'im')}${img(tileOf(p).fg, 'fg', 'top:6%;height:92%')}</div>${nameTag(p)}`, 6 + i)).join('');
   }
+  const footOf = (H, n) => { const f = Math.min(24, ((H + gapOf()) / n - gapOf()) * 0.2); return f * 1.75 + asOf(f) * 1.45; }; // 칸의 이름과 설명이 차지하는 높이. 책등 끝을 옆 그림 끝에 맞춘다
   function bays(ps, x0, y0, W, H, k, o = {}) {
-    const n = Math.ceil(ps.length / k); let out = '', q = 0;
-    for (let r = 0; r < n; r++) {
-      const a = ps.slice(q, q + Math.round((ps.length - q) / (n - r)));
+    const n = Math.ceil(ps.length / k), g = gapOf(), base = (H + g) / n - g, rows = []; let out = '', q = 0, y = y0;
+    for (let r = 0; r < n; r++) { const a = ps.slice(q, q + Math.round((ps.length - q) / (n - r))); rows.push(a); q += a.length; }
+    const wide = rows.map((a) => (W + g) / a.length - g), cap = footOf(H, n), pics = H - (n - 1) * g - n * cap, same = o.about && !phone() && innerHeight >= 500, sum = wide.reduce((a, b) => a + b, 0); // 줄마다 칸 수가 달라도 그림의 가로세로 비율은 같게
+    q = 0;
+    rows.forEach((a, r) => {
+      const cw = wide[r], ch = same ? cap + pics * cw / sum : base;
       a.forEach((p, c) => { // 이름은 그림 아래 흰 자리에
-        const g = gapOf(), cw = (W + g) / a.length - g, ch = (H + g) / n - g, up = tileOf(p).top && cw > ch ? `object-position:${tileOf(p).top}` : '';
-        const f = Math.min(o.small ? (phone() ? 16 : 19) : phone() ? 18 : 24, ch * 0.2, (cw - 2) / em(p, 1)), h = ch - f * 1.75;
-        out += cell(p, 'bay cap', box(x0 + c * (cw + g), y0 + r * (ch + g), cw, ch) + `--fs:${px(f)};`, `<div class="in" style="height:${px(h)}"><div class="ar">${art(p, cw, h, 0, up)}</div></div>${nameTag(p)}`, q + c);
+        const up = tileOf(p).top && cw > ch ? `object-position:${tileOf(p).top}` : '';
+        const f = Math.min(o.small ? (phone() ? 16 : 19) : phone() ? 18 : 24, base * 0.2, (cw - 2) / em(p, 1)), as = o.about ? asOf(f) : 0, h = ch - f * 1.75 - as * 1.45;
+        out += cell(p, 'bay cap' + (o.about ? ' cd' : ''), box(x0 + c * (cw + g), y, cw, ch) + `--fs:${px(f)};--as:${px(as)};`, `<div class="in" style="height:${px(h)}"><div class="ar">${art(p, cw, h, 0, up)}</div></div>${nameTag(p)}${o.about ? aboutTag(p) : ''}`, q++);
       });
-      q += a.length;
-    }
+      y += ch + g;
+    });
     return out;
   }
   // 놀이: 기울어진 만화 칸. 주인공(tile.fg)은 tile.pop [칸 폭의 몇 배, 칸 높이의 몇 배]만큼 커서 칸 밖으로 나온다
@@ -540,10 +549,10 @@
       return cell(p, 'obj', box((q[0] + q[2] * (1 - z) / 2) * W, (q[1] + q[3] * (1 - z) / 2) * H, w, h) + `--fs:${px(f)};--rot:${q[4]}deg;z-index:${four && i === 3 ? 2 : 1};`, (OBJ[tileOf(p).obj] || OBJ.photo)(p, w, h, f), i);
     }).join('');
   }
-  // 생명: 서열이 끝까지 깔린 한 장
+  // 생명: 서열이 깔린 표지. 앱이 하나여도 늘리지 않고 책 비율(황금 비율)로 가운데에 둔다
   function sheet(ps, W, H, ph) {
-    const w = W / ps.length;
-    return ps.map((p, i) => { const f = Math.min(ph ? 44 : big(92), w * 0.84 / em(p)), top = f * 1.9; return cell(p, 'sheet', box(i * w, 0, w, H) + `--fs:${px(f)};`, `${nameTag(p)}<div class="ar" style="top:${px(top)}">${art(p, w, H - top)}</div>`, i); }).join('');
+    const g = gapOf(), n = ps.length, w = Math.min((W + g) / n - g, ph ? W : H * PAGE), x0 = (W - n * (w + g) + g) / 2;
+    return ps.map((p, i) => { const f = Math.min(ph ? 44 : big(72), w * 0.84 / em(p)), a = Math.min(ph ? 17 : 21, w * 0.045), top = f * 1.55 + a * 1.5 + 14; return cell(p, 'sheet', box(x0 + i * (w + g), 0, w, H) + `--fs:${px(f)};--as:${px(a)};`, `${nameTag(p)}${aboutTag(p)}<div class="ar" style="top:${px(top)}">${art(p, w, H - top)}</div>`, i); }).join('');
   }
   // 전체와 찾기: 갈래마다 이름 목록. 넓은 화면은 찾은 앱만 남고 나머지는 자리에서 흐려진다
   function index(G, hit, W, H, ph) {
@@ -608,15 +617,15 @@
       if (!n) h = `<p class="done">새 호를 다 읽으셨어요</p>` + bays(dock, 0, 56, W, H - 56, ph || tall ? 2 : 4, {});
       else if (ph) { const top = Math.min(156, H * 0.25), bh = Math.min(H * 0.56, top + (n - 1) * (54 + g)); h = books(iss, W, bh, { lie: 1, lead: n > 1 ? top : 0, most: top }) + bays(dock, 0, bh + g, W, H - bh - g, 2, { small: 1 }); }
       else if (n < 3 && !tall) { const bw = Math.min(n > 1 ? W * PHI : W * 0.5, H * 0.8 * n); h = books(iss, bw, H, { fronts: 1 }) + bays(dock, bw + g * 1.5, 0, W - bw - g * 1.5, H, 2, { small: 1 }); }
-      else { const bh = H * PHI; h = books(iss, W, bh, { lead: 1 - PHI }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
+      else { const bh = tall ? H * PHI : Math.max(H * PHI, Math.min(H * 0.7, H - g * 1.4 - ((W + g) / 8 - g) / PAGE - 32)); h = books(iss, W, bh, { lead: 1 - PHI }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
     }
 else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else if (t.id === 'people') h = desk(t, t.ps, W, H, ph, ph || tall);
     else if (t.id === 'bio') h = sheet(t.ps, W, H, ph);
     else { // 읽을거리는 책, 도구는 책장 칸
       const b = t.ps.filter(isRead), u = t.ps.filter((p) => !isRead(p));
-      if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 3 ? 2 : 1, {}); }
-      else { const bw = !u.length ? W : b.length ? W * (b.length > 2 ? (tall ? 0.46 : 1 - PHI) : 0.56) : 0; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > 3 ? 2 : 1, {}); }
+      if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0, about: 1 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 3 ? 2 : 1, { about: 1 }); }
+      else { const pw = (((H + gapOf()) / 2 - gapOf()) - footOf(H, 2)) * SPREAD, bw = !u.length ? W : !b.length ? 0 : b.length > 2 ? W * (tall ? 0.46 : 1 - PHI) : u.length === 2 && !tall ? Math.max(W * 0.5, Math.min(W * 0.64, W - pw - gapOf() * 1.5)) : W * 0.56; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3, about: 1, foot: b.length > 2 ? footOf(H, u.length > 6 ? (tall ? 4 : 3) : 2) : 0 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > 3 ? 2 : 1, { about: 1 }); }
     }
     S.className = `st s-${tab}${anim && !REDUCED ? ' go' : ''}`; S.innerHTML = `<div class="zone" style="${tab === 'all' ? box(mx - (ph ? 12 : 28), 0, W + (ph ? 24 : 56), fh) : box(mx, my, W, H)}">${h}</div>`; if (anim) S.scrollTop = 0;
     clearTimeout(state.go); state.go = setTimeout(() => S.classList.remove('go'), 1200);
@@ -646,22 +655,46 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     const t = groups().find((x) => x.id === state.tab), L = (myOrder(t.id) ? t.ps : t.id === 'play' ? rowsOf(t, t.ps).flat() : t.id === 'people' ? [...t.ps].sort((x, y) => DESK.findIndex((d) => d[0] === tileOf(x).obj) - DESK.findIndex((d) => d[0] === tileOf(y).obj)) : t.ps).map((p) => p.id), i = L.indexOf(a), j = L.indexOf(b);
     L[i] = b; L[j] = a; const o = load(ORDSTORE); o[t.id] = L; save(ORDSTORE, o);
   }
+  function reorder(ids) { // 같은 모양끼리 바뀐 차례를 탭 전체 차례에 끼운다
+    const t = groups().find((x) => x.id === state.tab), o = load(ORDSTORE), q = [...ids]; o[t.id] = t.ps.map((p) => (ids.includes(p.id) ? q.shift() : p.id)); save(ORDSTORE, o);
+  }
   function bindTouch(S) {
+    const kin = (id) => { const m = mates(id); return [...S.querySelectorAll('.cd')].filter((e) => m.includes(e.dataset.id)); };
     let d = null, hold = 0;
+    // 카드: 카드가 손가락을 따라오고 나머지가 비켜선다. 놓은 자리에 끼어든다
+    const seat = () => d.list.forEach((id, i) => { if (id !== d.id) { const e = d.els[id], q = d.at[i]; e.style.cssText += box(...q); } });
+    const lift = () => {
+      const all = kin(d.id); state.drag = true; state.dragged = true; d.els = Object.fromEntries(all.map((e) => [e.dataset.id, e])); d.list = all.map((e) => e.dataset.id);
+      d.at = all.map((e) => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]); d.c = d.els[d.id]; d.from = d.at[d.list.indexOf(d.id)]; S.classList.add('moving'); d.c.classList.add('held'); carry(d.x, d.y);
+    };
+    const carry = (x, y) => {
+      d.c.style.transform = `translate(${R1(x - d.x)}px,${R1(y - d.y)}px) scale(1.04)`; const cx = d.from[0] + d.from[2] / 2 + x - d.x, cy = d.from[1] + d.from[3] / 2 + y - d.y, i = d.list.indexOf(d.id);
+      const far = (q) => Math.hypot(q[0] + q[2] / 2 - cx, q[1] + q[3] / 2 - cy), j = d.at.reduce((a, q, n) => (far(q) < far(d.at[a]) - 1 ? n : a), i);
+      if (j !== i) { d.list.splice(j, 0, d.list.splice(i, 1)[0]); seat(); }
+    };
+    const settle = (q, keep) => { // 손을 떼면 빈자리로 들어간다. 전화나 알림으로 끊기면 제자리로
+      const back = kin(q.id).map((e) => e.dataset.id), moved = keep && q.list.some((id, i) => id !== back[i]), to = q.at[(keep ? q.list : back).indexOf(q.id)];
+      if (!keep) back.forEach((id, i) => { if (id !== q.id) q.els[id].style.cssText += box(...q.at[i]); });
+      q.c.classList.add('down'); q.c.style.transform = `translate(${R1(to[0] - q.from[0])}px,${R1(to[1] - q.from[1])}px)`;
+      if (moved) reorder(q.list);
+      setTimeout(() => { state.drag = false; S.classList.remove('moving'); if (moved && phone()) state.edit = true; draw(); }, REDUCED ? 0 : 200);
+    };
     const grab = () => { const p = byId(d.id), g = document.createElement('div'); state.drag = true; state.dragged = true; g.className = 'ghost ' + tone(p); g.style.setProperty('--bg', tileOf(p).bg); g.style.setProperty('--fs', phone() ? '24px' : '34px'); g.innerHTML = nameTag(p); document.body.appendChild(g); d.g = g; d.can = mates(d.id); S.querySelectorAll('.it').forEach((n) => n.classList.toggle('stay', !d.can.includes(n.dataset.id))); go(d.x, d.y); };
     const go = (x, y) => { d.g.style.transform = `translate(${R1(x)}px,${R1(y)}px) translate(-50%,-120%) rotate(-3deg)`; const o = document.elementsFromPoint(x, y).map((n) => n.closest && n.closest('.it')).find(Boolean), id = o && o.dataset.id; d.to = id && id !== d.id && d.can.includes(id) ? id : null; S.querySelectorAll('.it').forEach((n) => n.classList.toggle('to', n.dataset.id === d.to)); };
     S.addEventListener('pointerdown', (e) => {
       const a = e.target.closest('.it'); state.dragged = false; if (!a || e.button) return;
-      d = { id: a.dataset.id, x: e.clientX, y: e.clientY, pid: e.pointerId }; clearTimeout(hold);
-      if (state.edit) { try { S.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } } else if (canEdit()) hold = setTimeout(() => { if (d) { edit(true); try { S.setPointerCapture(d.pid); } catch (err) { /* 무시 */ } grab(); } }, 520);
+      if (state.drag) return; d = { id: a.dataset.id, x: e.clientX, y: e.clientY, pid: e.pointerId }; clearTimeout(hold);
+      if (a.classList.contains('cd')) { d.card = true; d.now = e.pointerType === 'mouse' || state.edit; if (!d.now) hold = setTimeout(() => { if (d) { try { S.setPointerCapture(d.pid); } catch (err) { /* 무시 */ } lift(); } }, 350); return; }
+      if (state.edit) { try { S.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } } else if (canEdit()) hold = setTimeout(() => { if (d) { state.edit = true; root.classList.add('editing'); $('.bar', root).hidden = false; $('.ed', root).hidden = true; try { S.setPointerCapture(d.pid); } catch (err) { /* 무시 */ } grab(); } }, 520);
     });
     S.addEventListener('pointermove', (e) => {
       if (!d || e.pointerId !== d.pid) return; const far = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9;
+      if (d.card) { if (d.c) carry(e.clientX, e.clientY); else if (far) { clearTimeout(hold); if (d.now) { try { S.setPointerCapture(d.pid); } catch (err) { /* 무시 */ } lift(); carry(e.clientX, e.clientY); } } return; }
       if (d.g) go(e.clientX, e.clientY); else if (far) { clearTimeout(hold); if (state.edit) grab(); }
     });
-    const drop = (e) => { clearTimeout(hold); if (!d) return; const q = d; d = null; if (!q.g) return; q.g.remove(); state.drag = false; if (q.to && e.type === 'pointerup') swap(q.id, q.to); draw(); };
+    const drop = (e) => { clearTimeout(hold); if (!d) return; const q = d; d = null; if (q.c) return settle(q, e.type === 'pointerup'); if (!q.g) return; q.g.remove(); state.drag = false; if (q.to && e.type === 'pointerup') swap(q.id, q.to); draw(); };
     addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-    S.addEventListener('touchmove', (e) => { if (state.edit) e.preventDefault(); }, { passive: false });
+    S.addEventListener('touchmove', (e) => { if ((state.drag || state.edit) && e.cancelable) e.preventDefault(); }, { passive: false });
     S.addEventListener('contextmenu', (e) => { if (e.target.closest('.it') && matchMedia('(pointer:coarse)').matches) e.preventDefault(); });
     S.addEventListener('dragstart', (e) => e.preventDefault());
     let s = null; // 휴대폰: 옆으로 밀면 옆 탭
