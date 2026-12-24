@@ -30,8 +30,12 @@ def check(team):
     from PIL import Image
     from concurrent.futures import ThreadPoolExecutor
     urls = sorted({r[k] for _, _, r in rows(team) if not r.get('opened') for k in ('url', 'proof') if str(r.get(k, '')).startswith('http')})
+    memo = os.path.join(ROOT, '열린주소.json')   # 한번 열린 주소는 다시 두드리지 않는다(앱스토어가 막는다)
+    done = set(json.load(open(memo, encoding='utf-8'))) if os.path.exists(memo) else set()
+    urls = [u for u in urls if u not in done]
     with ThreadPoolExecutor(8) as ex:
         ok = dict(zip(urls, ex.map(opens, urls)))
+    json.dump(sorted(done | {u for u in urls if ok[u]}), open(memo, 'w', encoding='utf-8'), ensure_ascii=False)
     seen, bad, n = {}, 0, 0
     for p, i, r in rows(team):
         n += 1
