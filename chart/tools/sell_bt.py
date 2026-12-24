@@ -117,16 +117,25 @@ def nw_t(x, lag):
     return round(float(x.mean() / np.sqrt(s / n)), 2) if s > 0 else None
 
 
+def by_signal(dif, lag):
+    """신호마다 똑같이 센 평균 차이와 t값(같은 날 신호는 한 묶음). 날짜를 고르게 세면 신호가 한두 개뿐인 날이 결과를 좌우할 수 있어 함께 본다."""
+    d = dif.groupby("date").agg(["sum", "size"]); m = d["sum"].sum() / d["size"].sum()
+    u = d["sum"] - m * d["size"]
+    z = nw_t(u / d["size"].mean() + m, lag)     # 날짜 묶음의 흔들림으로 잰 t값
+    return round(m * 100, 4), z
+
+
 def summary(g, H):
     """같은 신호끼리 지금 규칙과 견준다. 날짜마다 평균을 낸 뒤 날짜를 고르게 센다."""
     base = g[g.rule == "now"].set_index(["date", "t"]).ex
     out = {}
     for r, x in g.groupby("rule", observed=True):
-        x = x.set_index(["date", "t"]); dif = (x.ex - base).dropna(); day = dif.groupby("date").mean(); ch = x.chg.reindex(dif.index)
+        x = x.set_index(["date", "t"]); dif = (x.ex - base).dropna(); day = dif.groupby("date").mean(); cnt = dif.groupby("date").size(); ch = x.chg.reindex(dif.index)
         yr = day.groupby(day.index.year).mean()
         out[r] = {"n": len(x), "ex": round(x.ex.groupby("date").mean().mean() * 100, 3), "pnl": round(x.pnl.mean() * 100, 3), "median": round(x.pnl.median() * 100, 3),
                   "win": round((x.pnl > 0).mean() * 100, 1), "hit1": round(x.hit.mean() * 100, 1), "stop": round(x.stopped.mean() * 100, 1),
-                  "p5": round(x.pnl.quantile(.05) * 100, 2), "diff": round(day.mean() * 100, 4), "t": nw_t(day, H // 5), "changed": round(ch.mean() * 100, 1),
+                  "p5": round(x.pnl.quantile(.05) * 100, 2), "diff": round(day.mean() * 100, 4), "t": nw_t(day, H // 5), "sig": by_signal(dif, H // 5), "diff10": round(day[cnt >= 10].mean() * 100, 4) if (cnt >= 10).any() else None, "days": [len(cnt), int((cnt >= 10).sum())],
+                  "changed": round(ch.mean() * 100, 1),
                   "diff_changed": round(dif[ch].mean() * 100, 3) if ch.any() else None, "years_up": f"{int((yr > 0).sum())}/{len(yr)}"}
     return out
 
@@ -176,7 +185,7 @@ def main(px, out):
         M.PARAMS["seed"] = seed
         x = play(ds, px, uni, t0)
         if res is None: res = dict(x, seeds={})
-        res["seeds"][seed] = {"pick": x["pick"], "signals": x["signals"], "diff": {k: {r: [v["diff"], v["t"]] for r, v in t.items()} for k, t in x["table"].items()}}
+        res["seeds"][seed] = {"pick": x["pick"], "signals": x["signals"], "diff": {k: {r: [v["diff"], v["t"], *v["sig"], v["diff10"]] for r, v in t.items()} for k, t in x["table"].items()}}
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     json.dump(res, open(out, "w"), ensure_ascii=False, indent=1, default=float)
     print("고른 규칙", res["pick"], "신호", res["signals"], f"{time.time() - t0:.0f}s")
