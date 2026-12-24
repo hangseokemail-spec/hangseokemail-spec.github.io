@@ -55,4 +55,7 @@ for (const raw of [null, {}, { made: iso(night), accounts: {} }]) { x = shut(nig
 /* 7. 주문표가 추천과 다름 */
 shut(night, { r: { tentative: true } }, '비중 미확정'); shut(night, { r: { rows: [{ t: 'AAA', w: 100 }] } }, '종목이 다름'); shut(night, { r: { rows: [{ t: 'AAA', w: 50 }, { t: 'BBB', w: 50 }] } }, '비중이 다름');
 ok(!O(T('2027-03-01T10:00'), { r: { order_close: '2027-03-01T15:30:00+09:00' } }).show, '한국 장 계좌에는 달러 주문표를 내지 않음');
+/* 8. 목적의 값을 바꾸면 곧바로 멈추고, 그대로 저장하면 멈추지 않음 */
+const goal = (v) => { const B = book(eve); B.perf.acct.accounts.a1.purpose = { items: [{ k: 'fall', v: '50% 안', asked: false }] }; B.answers = [{ k: 'fall', v, at: iso(eve), accounts: ['a1'] }]; return B; };
+x = P.orderOf(a, goal('30% 안'), eve); ok(!x.show && x.r.state === '다시 보는 중' && !P.sayToday([a], goal('30% 안'), eve).buy, '값을 바꿈'); ok(P.orderOf(a, goal('50% 안'), eve).show, '그대로 맞음');
 console.log('통과', n); process.exit(0);
