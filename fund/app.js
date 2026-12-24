@@ -126,7 +126,7 @@
   // 옆 칸의 점수 줄은 단추 위에서 끝나야 한다. 모자라면 괄호 설명, 시작 점수, 설명, 가격 자 순서로 뺀다
   function fitSide() {
     const u = $('#sd ul'); if (!u) return; const free = () => u.clientHeight - [...u.children].reduce((s, e) => s + (e.offsetHeight ? e.offsetHeight + gap : 0), 8 - gap); let gap = 6;
-    for (const c of ['', 'f1', 'f1 f2', 'f1 f2 f3', 'f1 f2 f3 f4', 'f1 f2 f3 f4 f5']) { u.className = c; if (c.length > 8) gap = 4; if (free() >= 0) break; }
+    for (const c of ['', 'f1', 'f1 f2', 'f1 f2 f3', 'f1 f2 f3 f4', 'f1 f2 f3 f4 f5']) { u.className = c; gap = c.length > 8 ? 4 : c === 'f1 f2' ? 3 : 6; if (free() >= 0) break; }
   }
   document.fonts?.ready.then(fitSide);
 
