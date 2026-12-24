@@ -73,7 +73,7 @@ jobs:
       matrix:
         app: ${{ fromJSON(needs.plan.outputs.apps) }}
         engine: [chromium, webkit]
-        part: [1, 2]
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -99,7 +99,7 @@ jobs:
           echo "GOOD=$g" >> "$GITHUB_ENV"
       - name: 검사
         run: |
-          rc=0; node core/ui/gate/gate.js ${{ matrix.app }} --engine ${{ matrix.engine }} --part ${{ matrix.part }}/2 --good "$GOOD" --out "$RUNNER_TEMP/out" > "$RUNNER_TEMP/log.txt" 2>&1 || rc=$?
+          rc=0; node core/ui/gate/gate.js ${{ matrix.app }} --engine ${{ matrix.engine }} --part ${{ matrix.part }}/3 --good "$GOOD" --out "$RUNNER_TEMP/out" > "$RUNNER_TEMP/log.txt" 2>&1 || rc=$?
           cat "$RUNNER_TEMP/log.txt"; [ -f "$RUNNER_TEMP/out/report.md" ] && head -c 60000 "$RUNNER_TEMP/out/report.md" >> "$GITHUB_STEP_SUMMARY"
           [ "$rc" = 1 ] && echo "::error::화면이 겹치거나 잘린 곳이 새로 생김. 위 목록과 그림 묶음을 본다" || true
           [ "$WATCH" = true ] || exit $rc
@@ -124,7 +124,7 @@ jobs:
           path: ${{ runner.temp }}/all
       - name: 장부에 적기
         env:
-          GATE_PARTS: "4"
+          GATE_PARTS: "6"
           ALLOW: ${{ inputs.allow }}
           WHY: ${{ inputs.why }}
           TOK: ${{ github.token }}
