@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T10:42:41+09:00",
+ "updated": "2026-12-24T11:10:31+09:00",
  "letters": {
-  "core/b/inbox/20261223-1050-b-디자인연구-B2.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T07:17:28+09:00",
-   "not_before": "2026-12-23T10:50:00+09:00",
-   "note": "일감 '할 때'"
-  },
   "core/b/inbox/20261224-0004-b-디자인연구-B3.md": {
    "app": "b",
    "status": "deferred",
@@ -496,6 +489,11 @@
    "status": "fired",
    "at": "2026-12-24T10:42:41+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNwB35if3ZqeVY28sXa"
+  },
+  "core/signal/a-takeover/inbox/20261224-1109-game-게임-소리-손맛-조사-B몫.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-24T11:10:31+09:00"
   }
  }
 }
