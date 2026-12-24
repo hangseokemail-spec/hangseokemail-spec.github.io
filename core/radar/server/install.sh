@@ -8,7 +8,7 @@
 #      (the runner job radar-sync copies private ledger files in, and saved interpretations back to the ledger)
 #   3. /usr/local/sbin/seoks-radar-keys: copies ONLY the ANTHROPIC_API_KEY and ANTHROPIC_API_KEY_B lines of /etc/seoks/secrets.env
 #      to /run/seoks-radar/keys.env (owner seoks-radar, 0400) — values never printed; seoks-radar-keys.path restarts the
-#      service when secrets change (ExecStartPre=+ re-copies). A first, B on 401/403/429/no credit (12/17 shared-key rule)
+#      service when the key values change (ExecStartPre=+ re-copies). A first, B on 401/403/429/no credit (12/17 shared-key rule)
 #   4. systemd seoks-radar-api.service: 127.0.0.1:8830, --gate (password hash check, signed cookie), Restart=always,
 #      restarts every 6h to pick up hub code, MemoryMax 80M
 #   5. Caddy: backup -> append block radar.3-34-169-45.sslip.io (443 only, disable_http_challenge) -> validate -> reload
@@ -65,6 +65,16 @@ rm -f "$D/key"   # old single-key file (before 12/17)
 exit 0
 EOK
 chmod 755 /usr/local/sbin/seoks-radar-keys
+# 12/24: other jobs re-set permissions on secrets.env about once a minute, which also fires PathChanged.
+# Restart only when the key values really changed (an unconditional restart cut answers off with 502).
+cat > /usr/local/sbin/seoks-radar-keys-apply <<'EOK'
+#!/bin/sh
+F=/run/seoks-radar/keys.env
+A=$(sha256sum < "$F" 2>/dev/null)
+/usr/local/sbin/seoks-radar-keys
+[ "$A" = "$(sha256sum < "$F" 2>/dev/null)" ] || systemctl restart seoks-radar-api.service
+EOK
+chmod 755 /usr/local/sbin/seoks-radar-keys-apply
 # old single-key helper/units (before 12/17) -> off
 systemctl disable --now seoks-radar-key.path >/dev/null 2>&1 || true
 rm -f /etc/systemd/system/seoks-radar-key.path /etc/systemd/system/seoks-radar-key.service /usr/local/sbin/seoks-radar-key
@@ -107,10 +117,10 @@ WantedBy=multi-user.target
 EOS
 cat > /etc/systemd/system/seoks-radar-keys.service <<'EOS'
 [Unit]
-Description=Re-read shared Claude keys for the radar API (restart; ExecStartPre copies the two lines)
+Description=Re-read shared Claude keys for the radar API (restart only when they changed)
 [Service]
 Type=oneshot
-ExecStart=/bin/systemctl restart seoks-radar-api.service
+ExecStart=/usr/local/sbin/seoks-radar-keys-apply
 EOS
 systemctl daemon-reload
 systemctl enable --now seoks-radar-keys.path >/dev/null
