@@ -16967,12 +16967,28 @@
      "/core/design/**/*.png",
      "/core/design/**/*.webp",
      "/core/design/**/*.pptx",
-     "/city-monster/video/"
+     "/city-monster/video/",
+     "/core/b/results/**/*.png",
+     "/core/b/results/**/*.jpg",
+     "/core/b/results/**/*.webp",
+     "/core/b/results/**/*.mp4",
+     "/core/signal/**/*.png",
+     "/core/signal/**/*.jpg",
+     "/core/signal/**/*.webp",
+     "/core/signal/**/*.mp4",
+     "/core/council/**/*.png",
+     "/core/council/**/*.jpg",
+     "/core/council/**/*.webp",
+     "/core/council/**/*.mp4",
+     "/city-monster/img/",
+     "/city-monster/music/",
+     "/city-monster/assets/",
+     "/workroom/img/"
     ],
     "own_full": [
      "deploy"
     ],
-    "about": "작업용 따로 사본에는 디자인 연구 그림·발표 파일을 안 펼침(12/24 디스크 90%). 그 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음"
+    "about": "작업용 따로 사본에는 디자인 연구 그림·발표 파일과 B 결과·편지·게임·작업실 그림을 안 펼침(12/24 디스크 90%). 그 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음"
    },
    "seoks-ledger": {
     "own_sparse_exclude": [
