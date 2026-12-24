@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><title>비스무트 우물: 지나온 층마다 색이 깊어지는 층 고르기</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>비스무트 우물: 지나온 층마다 색이 달라지는 층 고르기</title>
 <style>
 *{box-sizing:border-box;margin:0}html,body{width:1366px;height:1024px;overflow:hidden;background:#0c0d10}
 body{font-family:Pretendard,"Noto Sans KR",sans-serif;color:#eceef0;word-break:keep-all;position:relative}
@@ -16,7 +16,7 @@ button{position:absolute;right:56px;bottom:52px;height:68px;padding:0 34px;borde
 .r{position:absolute;right:56px;top:56px;text-align:right;font-size:18px;font-weight:600;color:#aeb4bb}.r b{display:block;font-size:30px;font-weight:800;color:#fff;letter-spacing:-.6px;margin-top:4px}
 </style>
 <canvas id="c" width="1366" height="1024"></canvas>
-<div class="t"><p>비스무트 우물</p><h1>일곱 번째<br>계단</h1><div class="d">막 드러난 바닥은 아직 은빛입니다. 먼저 지난 층일수록 산화막이 두꺼워 색이 깊습니다.</div></div>
+<div class="t"><p>비스무트 우물</p><h1>일곱 번째<br>계단</h1><div class="d">막 드러난 바닥은 은빛입니다.<br>먼저 지난 층일수록 산화막이<br>두꺼워 색이 달라집니다.</div></div>
 <div class="r">남은 불씨<b>14개</b></div>
 <div class="f" id="f"></div>
 <button>7층으로 내려가기</button>
@@ -67,8 +67,8 @@ function well(ox,oy,s,R,H,dep,ds,o={}){OX=ox;OY=oy;S=s;const n=ds.length,w=(R*(o
 const bg=x.createRadialGradient(900,520,60,900,520,900);bg.addColorStop(0,'#24272d');bg.addColorStop(.55,'#121418');bg.addColorStop(1,'#0c0d10');x.fillStyle=bg;x.fillRect(0,0,1366,1024);
 const step=(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
 // 뒤와 옆에 붙어 자란 작은 우물
-well(1180,150,120,1,1,.62,step(60,100,12),{dim:.8,wall:1.6});
-well(1330,330,92,1,1,.7,step(128,100,10),{dim:.75,wall:2});
+
+well(1300,300,92,1,1,.7,step(128,100,10),{dim:.75,wall:2});
 well(640,212,84,1,1,.66,step(146,120,10),{dim:.8,wall:2.2});
 // 큰 우물
 const ds=[];for(let i=0;i<N;i++){const f=Math.floor(i/MS),m=i%MS;ds.push(f>NOW?-50:D[f]+(f==NOW?0:-m*2.6))}

@@ -31,6 +31,6 @@ const rows=[[360,120,300,300,INK,.985,31],[548,150,560,560,INK,.985,77],[800,236
 rows.forEach(([y,w,sure,L,col,t,seed],i)=>brush(arc(X,y,L,w,i==2?34:14,i==2?-.02:-.01),L,w,i==2?sure/L:.80,col,t,seed));
 [[X+338,322,'2006년','감귤밭 300곳'],[X+596,506,'2016년','560곳'],[X+4,1e3,'','']].forEach(([x,y,a,b])=>a&&document.body.insertAdjacentHTML('beforeend',`<div class="t y" style="left:${x}px;top:${y}px">${a}<span>${b}</span></div>`));
 document.body.insertAdjacentHTML('beforeend',`<div class="t y" style="left:${X+36}px;top:772px;color:#14100f;font-size:46px">2026년<span style="font-size:22px">800곳</span></div>
-<div class="t y" style="right:60px;top:566px;text-align:right;font-size:26px">물감이 마르는 곳부터는<br>2036년까지의 어림</div>
+<div class="t y" style="right:60px;top:566px;text-align:right;font-size:26px">물감이 마르는 곳부터는<br>2036년까지의 추정</div>
 <div class="t" style="left:${X}px;bottom:34px;font-size:16px;font-weight:500">지어낸 예. 획의 길이가 밭의 수</div>`);
 </script></body></html>

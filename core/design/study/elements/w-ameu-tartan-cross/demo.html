@@ -5,7 +5,7 @@ p{position:absolute;left:56px;top:262px;width:400px;font:500 20px/1.62 Pretendar
 #l{position:absolute;left:56px;top:476px;width:400px}#l div{display:flex;align-items:center;height:56px;font:600 23px Pretendard;border-top:1px solid #c3c8c6}#l i{width:64px;height:28px;margin-right:18px}#l b{margin-left:auto;font:700 25px Pretendard;font-variant-numeric:tabular-nums}#l s{text-decoration:none;font:500 17px Pretendard;margin-left:3px}
 .c{position:absolute;color:#fff;font:700 24px/1.25 Pretendard;letter-spacing:-.6px}.c small{display:block;font:500 17px Pretendard;letter-spacing:0}.f{position:absolute;left:56px;bottom:40px;top:auto;font-size:15px;color:#5a6067}</style>
 <canvas id="c" width="820" height="1024"></canvas><h1>제품과 연구가<br>만나는 자리가<br>가장 넓다</h1>
-<p>세로 실도 가로 실도 우리 205명이다. 두 팀의 실이 엇갈린 칸이 넓을수록 서로 알아야 할 사람이 많다. 가는 밝은 실은 팀장이다.</p><div id="l"></div><p class="f">인원은 지어낸 예. 실 한 올이 한 사람</p>
+<p>세로 실도 가로 실도 우리 205명이다. 두 팀의 실이 엇갈린 칸이 넓을수록 서로 알아야 할 사람이 많다. 한 올만 다른 색인 실은 팀장이다.</p><div id="l"></div><p class="f">인원은 지어낸 예. 실 한 올이 한 사람</p>
 <script>
 const T=[['제품',60,'#173a73'],['영업',38,'#b0222e'],['연구',46,'#1c5a43'],['운영',30,'#15171c'],['인사',17,'#c8871b'],['디자인',14,'#cfd3cc']],S=4,x=document.getElementById('c').getContext('2d');
 const q=[],at=[];for(const t of T){at.push(q.length);for(let i=0;i<t[1];i++)q.push(i==Math.floor(t[1]/2)?(t[0]=='디자인'?'#b0222e':'#f2d36b'):t[2])}
