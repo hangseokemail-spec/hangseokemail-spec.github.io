@@ -136,7 +136,9 @@
 .du .td-mix li>span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;background:var(--c)}
 .du .td-do{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;margin:8px 0;padding:8px 0;border-block:1px solid var(--line)}
 .du .td-do h3{font-size:17px;margin-bottom:4px}
-.du .td-do li,.du .td-do p{font-size:16px;line-height:1.55}
+.du .td-do li,.du .td-do p{font-size:16px;line-height:1.5}
+.du .td-do li+li{margin-top:2px}
+@media(min-width:901px){.du .td-pick~.du-body{grid-template-columns:minmax(0,47fr) minmax(0,53fr)}.du .td-own li{grid-template-columns:minmax(0,200px) minmax(0,1fr) 58px 72px}}
 @media(max-width:900px){
   .du .du-body{grid-template-columns:minmax(0,1fr);gap:14px}
   .du .du-l{order:3}
