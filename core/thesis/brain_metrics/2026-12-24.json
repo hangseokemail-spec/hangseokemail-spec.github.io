@@ -1,0 +1,194 @@
+{
+ "date": "2026-12-24",
+ "brief": {
+  "M1": {
+   "new": 0.1,
+   "old": 0.087,
+   "spread": 0.087,
+   "random": 0.0,
+   "blend": 0.13,
+   "rescued": 0.091,
+   "n": 20,
+   "n_old": 23,
+   "today": {
+    "new": 0.0,
+    "old": 0.0,
+    "spread": 0.0,
+    "random": 0.0,
+    "blend": 0.0,
+    "rescued": 0.0
+   },
+   "pass": false
+  },
+  "M2": {
+   "new": null,
+   "old": null,
+   "n_new": 0,
+   "n_old": 0,
+   "pass": null
+  },
+  "M3": {
+   "new": 0.0,
+   "old": 0.0,
+   "spread": 0.0,
+   "blend": 0.0,
+   "rescued": 0.0,
+   "n": 8,
+   "n_old": 9,
+   "ref": true,
+   "pass": false
+  },
+  "M4": {
+   "new": 0.125,
+   "old": 0.0,
+   "n_new": 8,
+   "n_old": 9,
+   "pass": true
+  },
+  "M5": {
+   "new": 0.088,
+   "old": 0.625,
+   "pass": true,
+   "at": "2026-12-12",
+   "seed": 12
+  },
+  "M6": {
+   "n": 4,
+   "fast": 3,
+   "slow": 1,
+   "old": null,
+   "pass": null
+  },
+  "M7": null,
+  "M8": {
+   "low_k": 0.0,
+   "high_k": 0.0,
+   "n_each": 22,
+   "ref": true
+  },
+  "M9": {
+   "hot_n": 9,
+   "hot_ok": true,
+   "len_dev": 0.168,
+   "len_base_n": 12,
+   "cost_day": 0.0,
+   "cost_month": 0.0,
+   "success": 0.955,
+   "pass": false
+  },
+  "apply": {
+   "days": 8,
+   "ok": 4,
+   "fail": 1,
+   "unknown": 0,
+   "today": {
+    "ok": true,
+    "why": null,
+    "measured": 65,
+    "filled": 0,
+    "cands": 65,
+    "top3_measured": 3,
+    "top3": 3,
+    "input_match": true,
+    "applied": true
+   }
+  },
+  "why": {
+   "M7": "라벨 익은 구제 글 없음",
+   "M6": "옛 순서의 같은 사건·같은 기간 놓침 기준선이 없음 — 새 방식 놓침 수만(순증 판정 안 함)"
+  },
+  "weights": {
+   "impact": 0.5,
+   "preempt": 0.5
+  }
+ },
+ "seokonomy": {
+  "M1": null,
+  "M2": null,
+  "M3": null,
+  "M4": null,
+  "M5": {
+   "new": 0.088,
+   "old": 0.625,
+   "pass": true,
+   "at": "2026-12-12",
+   "seed": 12
+  },
+  "M6": {
+   "n": 4,
+   "fast": 3,
+   "slow": 1,
+   "old": null,
+   "pass": null
+  },
+  "M7": null,
+  "M8": null,
+  "M9": {
+   "cost_month": 0.0,
+   "pass": null
+  },
+  "why": {
+   "M1": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M2": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M3": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M4": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M7": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M8": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M9": "석코노미 분량·건수는 토요일 호에만 — 다음 회차에서 연결"
+  },
+  "weights": {
+   "impact": 0.3,
+   "preempt": 0.7
+  }
+ },
+ "round": {
+  "n": 1,
+  "judge_on": "2027-01-13",
+  "labels": [
+   "y5"
+  ]
+ },
+ "ver": "brain-metrics-2026-12-09.1",
+ "made": "2026-12-25T01:43+09:00",
+ "applied": true,
+ "fallback": false,
+ "guard": {
+  "1": {
+   "state": "정상",
+   "armed": true
+  },
+  "2": {
+   "state": "정상",
+   "armed": true
+  },
+  "3a": {
+   "state": "정상",
+   "armed": true
+  },
+  "3b": {
+   "state": "정상",
+   "armed": true
+  },
+  "3c": {
+   "state": "걸림",
+   "armed": false
+  },
+  "4a": {
+   "state": "정상",
+   "armed": true
+  },
+  "4b": {
+   "state": "정상",
+   "armed": true
+  },
+  "5a": {
+   "state": "정상",
+   "armed": true
+  },
+  "5b": {
+   "state": "정상",
+   "armed": true
+  }
+ },
+ "guard_trips": []
+}
