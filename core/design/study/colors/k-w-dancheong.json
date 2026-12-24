@@ -35,32 +35,32 @@
   {
    "hex": "#48684f",
    "role": "위쪽 바탕, 막대",
-   "area": 16
+   "area": 23.9
   },
   {
    "hex": "#581c1b",
    "role": "아래쪽 바탕",
-   "area": 15
+   "area": 22.4
   },
   {
    "hex": "#7b2b2a",
    "role": "누르는 칸",
-   "area": 8
+   "area": 11.9
   },
   {
    "hex": "#74c9ae",
    "role": "가장자리 줄",
-   "area": 11
+   "area": 16.4
   },
   {
    "hex": "#15140f",
    "role": "먹선",
-   "area": 15
+   "area": 22.4
   },
   {
    "hex": "#ffd97f",
    "role": "고른 것 하나",
-   "area": 2
+   "area": 3.0
   }
  ],
  "pairs": [
@@ -93,5 +93,6 @@
  ],
  "seen": true,
  "sample": "elements/w-dan-green-over-red/demo.html",
- "by": "W팀 dan"
+ "by": "W팀 dan",
+ "measured": "적은 색들이 견본 화면의 67%를 차지하고 나머지는 사이색이다. 넓이는 적은 색들끼리의 비율로 고쳐 적었다."
 }

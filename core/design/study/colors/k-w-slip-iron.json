@@ -35,22 +35,22 @@
   {
    "hex": "#efe7d2",
    "role": "무늬",
-   "area": 37.9
+   "area": 39.7
   },
   {
    "hex": "#e6dcc3",
    "role": "무늬의 붓 결",
-   "area": 18.8
+   "area": 19.7
   },
   {
    "hex": "#decbab",
    "role": "흙물이 번진 살구",
-   "area": 5.6
+   "area": 5.9
   },
   {
    "hex": "#3d2a19",
    "role": "바탕과 글 띠",
-   "area": 32.6
+   "area": 34.2
   },
   {
    "hex": "#b66a30",
@@ -79,5 +79,6 @@
  "sample": "elements/w-ja-scraped-ground/demo.html",
  "from": [
   "w-ja-scraped-ground"
- ]
+ ],
+ "measured": "적은 색들이 견본 화면의 95.4%를 차지하고 나머지는 사이색이다. 넓이는 적은 색들끼리의 비율로 고쳐 적었다."
 }

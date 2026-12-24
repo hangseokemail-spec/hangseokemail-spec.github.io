@@ -14,7 +14,7 @@ button{position:absolute;left:52px;bottom:52px;width:250px;height:64px;border:0;
 let sd=77;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},g=c.getContext('2d');g.scale(2,2);g.lineCap='round';g.lineJoin='round';
 const CX=752,CY=540,RR=452,TAU=6.283,K='34,32,30';
 // 비단 바탕과 푸른 하늘 바림: 산 둘레만 어둡게 문질러 원을 띄운다
-g.save();g.filter='blur(38px)';for(let i=0;i<190;i++){const a=Math.PI*(1.02+R()*1.02),r=RR*(.93+R()*.16);g.fillStyle=`rgba(${R()<.7?'58,84,104':'76,92,84'},.13)`;g.beginPath();g.ellipse(CX+Math.cos(a)*r,CY+Math.sin(a)*r,60+R()*70,34+R()*34,a,0,TAU);g.fill()}for(let i=0;i<26;i++){const a=Math.PI*(.04+R()*.92),r=RR*(.97+R()*.1);g.fillStyle='rgba(240,205,160,.35)';g.beginPath();g.ellipse(CX+Math.cos(a)*r,CY+Math.sin(a)*r,60,30,0,0,TAU);g.fill()}g.restore();
+{const o=document.createElement('canvas');o.width=683;o.height=512;const m=o.getContext('2d');m.scale(.5,.5);for(let i=0;i<190;i++){const a=Math.PI*(1.02+R()*1.02),r=RR*(.93+R()*.16);m.fillStyle=`rgba(${R()<.7?'58,84,104':'76,92,84'},.13)`;m.beginPath();m.ellipse(CX+Math.cos(a)*r,CY+Math.sin(a)*r,60+R()*70,34+R()*34,a,0,TAU);m.fill()}for(let i=0;i<26;i++){const a=Math.PI*(.04+R()*.92),r=RR*(.97+R()*.1);m.fillStyle='rgba(240,205,160,.35)';m.beginPath();m.ellipse(CX+Math.cos(a)*r,CY+Math.sin(a)*r,60,30,0,0,TAU);m.fill()}g.save();g.filter='blur(38px)';g.drawImage(o,0,0,1366,1024);g.restore()}
 for(let y=0;y<1024;y+=2){g.fillStyle=`rgba(80,50,20,${R()*.07})`;g.fillRect(0,y,1366,1)}for(let x=0;x<1366;x+=2){g.fillStyle=`rgba(255,235,195,${R()*.07})`;g.fillRect(x,0,1,1024)}
 const inC=(x,y,k=1)=>Math.hypot((x-CX),(y-CY))<RR*k;
 // S자 경계: 왼쪽 아래가 흙산
