@@ -701,6 +701,18 @@ def drop_stale_locks(d):
             pass
 
 
+def link_or_copy(src, dst):
+    """사본 베끼기: git 객체(한번 쓰면 안 바뀜)는 하드 링크로 나눠 쓰고, 나머지는 복사(12/24 디스크 90%)."""
+    sep = os.sep
+    if f'{sep}.git{sep}objects{sep}' in src and f'{sep}objects{sep}info{sep}' not in src:
+        try:
+            os.link(src, dst)
+            return dst
+        except OSError:
+            pass
+    return shutil.copy2(src, dst)
+
+
 def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800):
     d = repo_dir(lane, repo, branch, own)
     base = repo_dir(lane, repo, branch)
@@ -712,7 +724,8 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800):
         try:
             if not bl.ok:
                 raise RuntimeError('다른 작업이 쓰는 중')
-            shutil.copytree(os.path.join(base, '.git'), os.path.join(tmp, '.git'), symlinks=True, ignore=shutil.ignore_patterns('*.lock', 'rebase-*', 'tmp_*'))
+            shutil.copytree(os.path.join(base, '.git'), os.path.join(tmp, '.git'), symlinks=True, ignore=shutil.ignore_patterns('*.lock', 'rebase-*', 'tmp_*'),
+                            copy_function=link_or_copy)
             git(['rev-parse', '--verify', '-q', 'HEAD^{tree}'], cwd=tmp)
             shutil.rmtree(d, ignore_errors=True)
             os.rename(tmp, d)
