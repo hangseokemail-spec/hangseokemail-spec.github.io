@@ -37,7 +37,7 @@
   "색": "하늘 넷 #2f8fe0 #e77a2e #1d2a78 #0a0d2b, 일찍 닫음 글만 #d6004f",
   "빈자리": "띠 위아래. 위 글은 띠에 바닥을 붙이고 아래 글은 띠에 머리를 붙인다"
  },
- "measured": "원본의 높이 몫은 받은 그림의 좌표를 눈으로 읽은 것. 견본 값은 코드의 값. 거래 시각은 https://www.nyse.com/markets/hours-calendars , https://www.londonstockexchange.com/equities-trading/business-days , https://www.hkex.com.hk/Services/Trading-hours-and-Severe-Weather-Arrangements/Trading-Hours/Securities-Market?sc_lang=en 에서 읽고 한국 시각으로 옮겼다. 서울의 30일 폐장은 https://news.mtn.co.kr/article/2026121710063167746",
+ "measured": "원본의 높이 몫은 받은 그림의 좌표를 눈으로 읽은 것. 견본 값은 코드의 값. 거래 시각은 https://www.nyse.com/markets/hours-calendars , https://www.londonstockexchange.com/equities-trading/business-days , https://www.hkex.com.hk/Services/Trading-hours-and-Severe-Weather-Arrangements/Trading-Hours/Securities-Market?sc_lang=en 에서 읽고 한국 시각으로 옮겼다. 서울의 30일 폐장은 https://news.mtn.co.kr/article/2026121710063167746. 2026-12-24 사실 확인: 한국거래소가 2026년 9월 14일부터 16:00~20:00 애프터마켓을 열어 정규장 기준임을 밝히고 한 줄을 더했다(https://www.mt.co.kr/stock/2026/09/13/2026091114422542559)",
  "liked": {
   "how": "조사",
   "n": 1099599,

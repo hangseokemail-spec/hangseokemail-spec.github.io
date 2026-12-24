@@ -36,7 +36,7 @@
   "빈자리": "답의 오른쪽 자투리만",
   "줄": "칸 사이는 3px 줄, 둥근 모서리와 틈 없음"
  },
- "measured": "원본의 물음 : 본문은 8:1로 어림. 견본의 값은 만든 그대로. 사실은 미국 기상청(https://www.weather.gov/safety/lightning-myths), 나사(만리장성 글, 달 지진, 금성), 미국 환경보호청(https://epa.gov/radtown/natural-radioactivity-food), 세이브 더 키위(https://savethekiwi.nz/?p=622)를 읽음",
+ "measured": "원본의 물음 : 본문은 8:1로 어림. 견본의 값은 만든 그대로. 사실은 미국 기상청(https://www.weather.gov/safety/lightning-myths), 나사(만리장성 글, 달 지진, 금성), 미국 환경보호청(https://epa.gov/radtown/natural-radioactivity-food), 세이브 더 키위(https://savethekiwi.nz/?p=622)를 읽음. 2026-12-24 사실 확인: 달 지진은 10분 넘게, 만리장성의 색은 비슷하다로 원문에 맞췄다",
  "demo": "demo.html",
  "by": "Z팀 sci(claude-opus-5-6)",
  "art": "잡지",
