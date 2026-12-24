@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-24T19:10+09:00",
+ "built": "2026-12-24T20:18+09:00",
  "days": 400,
  "n": 136,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -701,7 +701,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "전망 상향",
+    "line": "매출 +6.0% · 전망 상향",
     "why": [
      "전망 올림"
     ]
@@ -749,6 +749,7 @@
    },
    "warnings": [],
    "numbers": {
+    "rev_yoy": 6.0,
     "eps": 4.08
    },
    "reaction": {
@@ -786,7 +787,7 @@
    "verdict": {
     "tag": null,
     "label": null,
-    "line": "전망 상향",
+    "line": "매출 +8.1% · 전망 상향",
     "why": [
      "전망 올림"
     ]
@@ -844,6 +845,7 @@
    },
    "warnings": [],
    "numbers": {
+    "rev_yoy": 8.1,
     "eps": 2.43
    },
    "reaction": {
@@ -3503,7 +3505,8 @@
     "revenue": 980.8,
     "rev_yoy": 571.0,
     "gm": 77.6,
-    "op_margin": 5.1
+    "op_margin": 5.1,
+    "eps": -0.13
    },
    "reaction": {},
    "links": [
@@ -4019,7 +4022,7 @@
     "revenue": 6347.0,
     "rev_yoy": 27.7,
     "rev_yoy_prev": -5.5,
-    "gm": 52.3,
+    "gm": 49.4,
     "op_margin": 26.9,
     "eps": 3.23,
     "period_end": "2026-09-30"
@@ -7748,7 +7751,7 @@
     "rev_yoy": 36.2,
     "gm": 22.5,
     "op_margin": 18.8,
-    "eps": 2.13
+    "eps": 4.26
    },
    "reaction": {
     "d1": 0.9,
@@ -8966,7 +8969,7 @@
     "revenue": 23584.0,
     "rev_yoy": 7.4,
     "rev_yoy_prev": 7.9,
-    "gm": 64.9,
+    "gm": 64.2,
     "op_margin": 24.0,
     "eps": 3.22,
     "period_end": "2026-09-30"
@@ -10191,7 +10194,7 @@
     "rev_yoy": 38.4,
     "rev_yoy_prev": 39.1,
     "gm": 39.6,
-    "op_margin": 18.2,
+    "op_margin": 18.1,
     "eps": 0.54,
     "period_end": "2026-09-30"
    },
@@ -10571,7 +10574,7 @@
     "revenue": 7197.0,
     "rev_yoy": 15.3,
     "rev_yoy_prev": 11.5,
-    "gm": 48.4,
+    "gm": 45.8,
     "op_margin": 40.9,
     "eps": 3.49,
     "period_end": "2026-09-30"
