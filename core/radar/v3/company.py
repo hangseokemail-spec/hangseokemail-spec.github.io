@@ -314,7 +314,7 @@ def build(t, a):
                       sub=f"콜 {len(st)}번: " + ' → '.join(f"{round(x[1] * 10):,}" for x in st) if st else '')
         elif k['kind'] == 'xbrl':
             ser = [(q['lab'], q['rpo']) for q in Q if q.get('rpo') is not None]
-            it.update(v=ser[-1][1] if ser else None, unit='억', ser=ser[-6:], sub=f"{ser[-1][0]} 기준 · 이번 분기 값은 10-K 나오면" if ser else '')
+            it.update(v=ser[-1][1] if ser else None, unit='억', ser=ser[-6:], sub=f"{ser[-1][0]} 기준 · 이번 분기 값은 10-K가 제출되면 반영" if ser else '')
         elif k['kind'] == 'risk':
             st = gd.get((k['metric'], 'FY2027')) or []
             it.update(v=round(st[-1][1] * 10) if st else None, unit='억', risk=True, ser=[('지금', k.get('now', 0) * 10), ('FY27 말 예정', round(st[-1][1] * 10) if st else None)],

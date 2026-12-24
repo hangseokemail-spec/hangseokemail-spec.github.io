@@ -943,7 +943,7 @@ def decide(hub, day, t=None, force=False, dry=False):
   **{two}** 같은 내용으로 쓴다: {{"day":"{day}","at","by":"fable"|"opus×2","phase":"{'|'.join(PHASES)}","direction":"{'|'.join(DIRS)}","conf":정수,"changed":"바뀐 점 한 줄(유지면 '유지 — 까닭')","why":{{"fund","senti","macro","all"}},"valid_until":"YYYY-MM-DD","invalid_if":[{{"what":"SPY|QQQ|^GSPC|^NDX|vix|hy|fg|a50|dgs10","op":"<|>","value":숫자,"text":"쉬운 말"}}],"confirm_if":["…"],"alarm":"","seats":{{"gpt":"한 줄","gemini":"한 줄","muse":"한 줄"}},"next":"다음 협의체(토 07:00 정기 또는 조건)"}}.
   invalid_if는 코드가 재는 숫자 2~4개(stance.py measure_now가 읽는 what만). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2'. 행동 요령·트리거·알림·화면은 건드리지 않는다 — 반영은 서버 apply가 낸 다음 일감(Opus).
 - 지킬 것: 공개 허브라 보유·계좌·비중을 쓰지 않는다(시장 판단만). 시장 폭 숫자(상승·하락 종목 수·50일선 위 비율)를 글에 쓰면 그 줄의 기준일(dossier '시장 내부' asof)을 함께 적는다 — 판정일보다 앞선 날이면 'MM/DD 기준'으로(12/22 B 지적: 12/18 판정 글에 12/17 줄). 커밋 뒤 `python3 core/stance/stance.py lint --day {day}` 0.
-- 실적·매크로 발표·지수 종가 같은 사실은 판단 전에 `python3 core/share/facts.py tell`로 본다(의견 없음).
+- 실적·매크로 발표·지수 종가 같은 사실은 판단 전에 `python3 core/share/facts.py tell --as stance`로 꼭 한 번 본다(의견 없음. 받은 기록 `core/share/seen/told/`도 커밋).
 - 결정을 커밋한 **뒤에** 다른 앱이 본 것을 읽는다(`core/share/README.md`): `python3 core/share/board.py read stance --of {rel}/log/{day}.json` → `core/share/seen/` 커밋. 남길 말이 있을 때만 `board.py answer stance …`(`core/share/answers/` 커밋). 이것 때문에 방금 낸 결정을 바꾸지 않는다.
 
 ## 막힌 것

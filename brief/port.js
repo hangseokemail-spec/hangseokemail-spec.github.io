@@ -328,7 +328,7 @@
   }
   /* 예전 판단(picks 없이 model_ports만) — 백지 협의체 표 */
   function oldTable(M, perf) {
-    return `<h2 class="sec">백지 협의체 포트 <small>방향별로 짠 것</small></h2><div class="po-scroll"><table class="board num"><thead><tr><th>방향</th><th>담는 것</th><th>3년 CAGR</th><th>3년 MDD</th><th>2022 낙폭</th><th>베타</th></tr></thead><tbody>${M.map(m => { const b = m.backtest || {}; return `<tr><td><b>${esc(m.direction || '')}</b>${after(perf, m.direction)}</td><td class="po-l">${arr(m.holdings).map(h => `${tk(h.ticker)} ${esc(h.weight)}`).join(' · ')}</td><td>${p0((b['3y'] || {}).cagr)}</td><td>${p0((b['3y'] || {}).mdd)}</td><td>${p0(b['2022_mdd'])}</td><td>${b.beta ?? '–'}</td></tr>`; }).join('')}</tbody></table></div>`;
+    return `<h2 class="sec">협의체 추천 포트 <small>보유 종목을 따지지 않고 방향별로 새로 짠 것</small></h2><div class="po-scroll"><table class="board num"><thead><tr><th>방향</th><th>담는 것</th><th>3년 CAGR</th><th>3년 MDD</th><th>2022 낙폭</th><th>베타</th></tr></thead><tbody>${M.map(m => { const b = m.backtest || {}; return `<tr><td><b>${esc(m.direction || '')}</b>${after(perf, m.direction)}</td><td class="po-l">${arr(m.holdings).map(h => `${tk(h.ticker)} ${esc(h.weight)}`).join(' · ')}</td><td>${p0((b['3y'] || {}).cagr)}</td><td>${p0((b['3y'] || {}).mdd)}</td><td>${p0(b['2022_mdd'])}</td><td>${b.beta ?? '–'}</td></tr>`; }).join('')}</tbody></table></div>`;
   }
   function when(iso) {
     iso = String(iso || '');

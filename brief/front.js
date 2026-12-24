@@ -225,7 +225,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
     : fillNums(s0[0] || line, N);
   const EN = {buy: '삽니다', wait: '새로 사지 않고 기다립니다', avoid: '사지 않습니다'}, HO = {hold: '그대로 둡니다', trim: '줄입니다', sell: '팝니다'};
   const todo = G.V ? [...(M.headline || !hb || !G.up ? [['지수', EN[G.st.entry] || '기다립니다']] : []), ['주가가 적정한 회사', '아래 석스 콜의 비중만큼', 1], ['보유 주식', HO[G.st.holder] || '그대로 둡니다'], ['다시 볼 때', hb ? `${dayWord(/^\d/.test(hb.t) && +hb.t.slice(0, 2) > 7 || hb.t === '밤' ? iso((dn(hb.d) + 1) * DAY) : hb.d, now)} 아침, 새 종가로` : '내일 아침, 새 종가로']]
-    : [['그날의 눈', ({bullish: '강세', bull: '강세', positive: '긍정', neutral: '중립', bearish: '약세', bear: '약세', negative: '부정', cautious: '조심'})[M.stance] || esc(M.stance || '중립')], ['S&P 500', close ? n0(close) : '–'], ['그날의 국면', esc(String(((e.brief || {}).regime || {}).name || '–').split(/\s[—–]\s/)[0])]];
+    : [['그날의 전망', ({bullish: '강세', bull: '강세', positive: '긍정', neutral: '중립', bearish: '약세', bear: '약세', negative: '부정', cautious: '조심'})[M.stance] || esc(M.stance || '중립')], ['S&P 500', close ? n0(close) : '–'], ['그날의 국면', esc(String(((e.brief || {}).regime || {}).name || '–').split(/\s[—–]\s/)[0])]];
   const cn = F.contra && (F.contra.text || F.contra);
   const fkD = /(\d{1,2}\/\d{1,2})\([월화수목금토일]\)/.exec((M.fork && M.fork.text) || ''), fkN = fkD ? `${fkD[1]} 종가의 갈림길` : '다음 갈림길';
   const usd = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits: v >= 1000 ? 0 : 2, maximumFractionDigits: v >= 1000 ? 0 : 2});

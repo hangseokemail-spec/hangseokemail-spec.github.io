@@ -63,8 +63,10 @@ const tk=()=>{if(SM.mute||!document.body.classList.contains('used')||SM.plain)re
 const DECK={n:5,page:()=>'#07080D',ink:()=>'#F2F4FA',
  init(){for(let k=1;k<5;k++)PIC[k]=pic(k);set('pos',-6);set('sel',0);for(let k=0;k<5;k++){set('num'+k,0);set('im'+k,0);set('fo'+k,0)}set('ti',0)},
  say:n=>['여러분 몸에서 가장 늙은 세포는 어디에 있을까요?','소장 안쪽 벽의 세포는 융털 끝으로 밀려 올라가 며칠이면 떨어져 나갑니다.','적혈구는 넉 달을 돌아다니다가 비장과 간에서 사라져요.','지방세포는 천천히 바뀝니다. 살이 빠져도 세포 수는 거의 그대로예요.','뇌의 신경세포는 대부분 여러분과 나이가 같습니다.'][n],
- go(n){go('pos',ST[n][0],{w:8,lag:10});go('sel',n?1:0,{w:9,d:n?300:0});go('ti',n?0:1,{w:n?20:8,d:n?0:150});
-  for(let k=1;k<5;k++){const on=k===n;go('num'+k,on?1:0,{w:on?13:26,d:on?610:0});go('im'+k,on?1:!n&&k===2?.6:0,{w:on?9:n?26:5,d:on?250:0});go('fo'+k,on?1:0,{w:on?8:24,lag:on?12:0,d:on?520:0})}},
+ go(n,was){go('pos',ST[n][0],{w:8,lag:10});go('sel',n?1:0,{w:9,d:n?300:0});go('ti',n?0:1,{w:n?20:8,d:n?0:150});
+  for(let k=1;k<5;k++){const on=k===n;go('num'+k,on?1:0,{w:on?13:26,d:on?610:0});go('im'+k,on?1:!n&&k===2?.6:0,{w:on?9:n?26:5,d:on?130:0});
+   if(!on&&k===was&&!(!n&&k===2)){go('im'+k,.5,{w:12});go('im'+k,0,{w:9,d:380})}   // 앞 그림은 다음 그림이 뜰 때까지 반쯤 남는다
+   go('fo'+k,on?1:0,{w:on?8:24,lag:on?12:0,d:on?520:0})}},
  draw(n){g.fillStyle='#07080D';g.fillRect(-900,-900,W+1800,H+1800);const p=v('pos'),sp=V.pos.v;
   // 자리: 가로는 그림 왼쪽과 바퀴 오른쪽, 세로는 그림 위와 바퀴 아래
   const IX=P?360:400,IY=P?330:360,IZ=P?.95:1,WX=P?54:800,WY=P?806:360,WR=P?172:345,ST1=P?.37:.205,NY=P?556:612,NX=P?46:54;
@@ -74,7 +76,7 @@ const DECK={n:5,page:()=>'#07080D',ink:()=>'#F2F4FA',
   // 목록 바퀴: 줄마다 각도를 주어 위아래가 뒤로 감긴다
   const r=Math.round(p);if(r!==lastRow){if(Math.abs(sp)>.4)tk();lastRow=r}
   for(let i=0;i<L.length;i++){const d=i-p,a=d*ST1;if(Math.abs(a)>1.45)continue;const y=WY+Math.sin(a)*WR,c=Math.cos(a),near=cl(1-Math.abs(d)*1.15)*v('sel');
-   g.save();g.translate(WX,y);g.scale(.74+.26*c,c);const slow=cl(1-Math.abs(sp)/3.2)*near;g.globalAlpha=cl(Math.pow(c,2.4)*(.42+.58*near));T(L[i][0],0,17,48+8*near,near>.5?800:500,'#F2F4FA');g.restore()}
+   g.save();g.translate(WX,y);g.scale(.74+.26*c,c);const slow=cl(1-Math.abs(sp)/3.2)*near;g.globalAlpha=cl(Math.pow(c,2.4)*(.7+.3*near));T(L[i][0],0,17,48+8*near,near>.5?800:500,'#F2F4FA');g.restore()}
   // 숫자
   for(let k=1;k<5;k++){const a=v('num'+k);if(a<.01)continue;const s=ST[k],y=(1-a)*(a<1&&V['num'+k].to?26:0);g.globalAlpha=cl(a);T(s[1],NX,NY+y-(P&&k===4?14:0),k===4?216:250,800,'#fff','left',-.05);const w=g.measureText(s[1]).width;if(s[2])T(s[2],NX+8+w,NY+y,92,700,'#fff');T(s[3],NX+8,NY+56+y,P?33:31,600,'#D5DAEA')}g.globalAlpha=1;
   al(v('ti'),()=>{const y=(1-v('ti'))*22;T('내 몸에서',NX+6,(P?410:320)+y,P?86:92,800,'#fff','left',-.04);T('가장 늙은 세포는?',NX+6,(P?514:430)+y,P?86:92,800,'#fff','left',-.04)});

@@ -99,7 +99,7 @@ function music(now){if(start==null||SM.plain)return;const b=Math.floor((now-star
  [h.r+12,h.r+19,h.n[1],h.n[2]].forEach((n,i)=>{for(const d of[-4,5]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=M(n);o.detune.value=d+i;o.connect(f);o.start(t);o.stop(t+5.4)}});
  [0,1800].forEach((w,i)=>QS.play('drum',{semi:12*Math.log2(M(h.r+(i?19:12))/196),gain:.13,when:w/1000,bright:.2,len:1.8}))}
 let down=null;
-addEventListener('pointerdown',e=>{if(pick(e.clientX,e.clientY))return;if(start==null){start=SM.now();say('떠오른 사진을 눌러 보세요')}down=[e.clientX,e.clientY];touch(e.clientX,e.clientY,1)});
+addEventListener('pointerdown',e=>{if(pick(e.clientX,e.clientY))return;if(start==null){start=SM.now()}down=[e.clientX,e.clientY];touch(e.clientX,e.clientY,1)});
 addEventListener('pointermove',e=>{if(!down)return;const d=Math.hypot(e.clientX-down[0],e.clientY-down[1]);if(d>Math.min(W,H)*.13){down=[e.clientX,e.clientY];touch(e.clientX,e.clientY,.5)}});
 addEventListener('pointerup',()=>down=null);addEventListener('pointercancel',()=>down=null);
 addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){if(start==null)start=SM.now();touch(W*(.2+Math.random()*.6),H*(.3+Math.random()*.5),1)}});
@@ -130,7 +130,7 @@ function lantern(l,now){const k=K(l.y),S=LS*k*l.m,x=l.x*W,b=Math.sin(now*.0011+l
  const R=S*(.9+G*1.25+(l.f||0)*.5),q=g.createRadialGradient(0,-S*.3,0,0,-S*.3,R);q.addColorStop(0,`rgba(255,226,160,${.22+Math.min(1,G)*.2+(l.f||0)*.08})`);q.addColorStop(.35,`rgba(255,180,96,${.07+Math.min(1,G)*.2})`);q.addColorStop(1,'rgba(255,150,70,0)');g.globalCompositeOperation='lighter';g.fillStyle=q;g.beginPath();g.arc(0,-S*.3,R,0,7);g.fill();g.restore()}
 let LS=80;
 /* ---------- 등마다 한 달의 사진. 물결이 닿으면 꽃에서 떠오르고, 떠오른 사진을 누르면 커진다 ---------- */
-const LEAN=[-.05,.07,.03,-.08,.06,-.04,.05,-.06,.08],HOLD=3400;
+const LEAN=[-.05,.07,.03,-.08,.06,-.04,.05,-.06,.08],HOLD=6000;
 const PIC=[['1월','첫눈 온 날'],['4월','벚꽃 아래'],['5월','연 날리기'],['7월','할머니 댁 바다'],['6월','장화 신은 날'],['8월','수박 한 통'],['10월','단풍 든 산'],['9월','보름달 뜬 밤'],['12월','우리 집 나무']];
 const shots=PIC.map((_,n)=>{const c=document.createElement('canvas');c.width=c.height=640;const k=c.getContext('2d');k.scale(3.2,3.2);let sd=n*97+11;const R=(a,b)=>{sd=(sd*16807)%2147483647;return a+(b-a)*sd/2147483647};
  const F=(col,f)=>{k.fillStyle=col;k.beginPath();f();k.fill()},O=(col,x,y,r,q)=>F(col,()=>k.ellipse(x,y,r,q||r,0,0,7)),Y=(a,b,y=200)=>{const G=k.createLinearGradient(0,0,0,y);G.addColorStop(0,a);G.addColorStop(1,b);k.fillStyle=G;k.fillRect(0,0,200,200)},hill=(col,y,h,x)=>F(col,()=>{k.moveTo(0,200);k.lineTo(0,y);k.quadraticCurveTo(x,y-h,200,y+4);k.lineTo(200,200)}),ln=(col,w,...p)=>{k.strokeStyle=col;k.lineWidth=w;k.lineCap=k.lineJoin='round';k.beginPath();p.forEach((q,i)=>i?k.lineTo(...q):k.moveTo(...q));k.stroke()};
@@ -146,7 +146,7 @@ const shots=PIC.map((_,n)=>{const c=document.createElement('canvas');c.width=c.h
   ()=>{Y('#132a56','#3d5b8f');O('rgba(255,240,190,.18)',128,66,58);O('#fff1c4',128,66,40);O('#f3dfa0',116,56,7);O('#f3dfa0',138,80,9);for(let i=0;i<24;i++)O('#e6edff',R(0,200),R(0,110),R(.6,1.5));hill('#1b3357',150,24,60);hill('#0f2342',172,10,150);F('#0c1b33',()=>{k.moveTo(8,142);k.quadraticCurveTo(28,136,44,120);k.lineTo(76,120);k.quadraticCurveTo(92,136,112,142)});k.fillStyle='#0c1b33';k.fillRect(22,140,76,32);k.fillStyle='#ffc56a';k.fillRect(32,147,20,20);k.fillRect(66,147,20,20);kid(148,186,1.15)},
   ()=>{Y('#7a2f33','#a8473f');k.fillStyle='#c98f5a';k.fillRect(0,158,200,42);k.fillStyle='#22405f';k.fillRect(18,34,46,56);for(let i=0;i<12;i++)O('#fff',R(22,60),R(38,86),1.8);ln('#f4e3c4',4,[18,34],[64,34],[64,90],[18,90],[18,34]);ln('#f4e3c4',3,[41,34],[41,90]);k.fillStyle='#6d4a2c';k.fillRect(122,150,14,22);[[52,150,96],[44,124,72],[34,96,46]].forEach(([w,y,t],i)=>F(['#1f6b45','#2a7f52','#36955f'][i],()=>{k.moveTo(129,t-14);k.lineTo(129+w,y);k.quadraticCurveTo(129,y+12,129-w,y)}));for(const[x,y,q]of[[112,82,0],[140,92,1],[106,112,2],[134,118,0],[156,120,1],[96,142,1],[124,146,2],[156,146,0]])O(['#ffd35a','#ef5a45','#fff'][q],x,y,5);F('#ffd35a',()=>{for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?5:12;k.lineTo(129+Math.cos(a)*r,34+Math.sin(a)*r)}});F('#e9c04a',()=>k.rect(60,150,30,24));ln('#d9482b',4,[75,150],[75,174]);kid(36,188,1.1,'#fff4dc','#2f4a63')}][n]();return c});
 let big=null,bq=0,bv=0,bg0=0,told=false;
-const say=s=>{const p=document.getElementById('t');p.style.opacity=s?1:0;if(s)p.textContent=s};
+let said='물을 톡 건드려 보세요';const say=s=>{if(s===said)return;said=s;const p=document.getElementById('t');p.style.opacity=s?1:0;if(s)p.textContent=s};
 const rise=(l,now)=>{if(!l.up)return 0;const a=(now-l.up)/1000,b=(l.up+HOLD-now)/420;if(b<=0)return 0;if(SM.plain||SM.calm)return Math.min(1,a/.3,b);return(1-Math.exp(-7.5*a)*Math.cos(9*a))*Math.min(1,b)**.6};
 const spot=l=>{const S=LS*K(l.y)*l.m,s=Math.max(50,S*1.12);return{x:l.x*W+Math.sin(LEAN[l.i])*S*1.3,y:l.y*H-S*.72-s*.5,s}};
 function print(c,s,n,cap){const m=s*.055,b=cap?s*.17:m;g.fillStyle='rgba(2,20,26,.35)';g.fillRect(-s/2+s*.02,-s/2+s*.035,s,s+b-m);g.fillStyle='#fffaf0';g.fillRect(-s/2,-s/2,s,s+b-m);g.drawImage(c,-s/2+m,-s/2+m,s-m*2,s-m*2);if(cap){g.font=`800 ${s*.075}px Pretendard,"Apple SD Gothic Neo",system-ui`;g.fillStyle='#c2412a';g.textAlign='left';g.textBaseline='middle';const y=s/2+b/2-m*.55,w=g.measureText(PIC[n][0]).width;g.fillText(PIC[n][0],-s/2+m*1.3,y);g.font=`600 ${s*.066}px Pretendard,"Apple SD Gothic Neo",system-ui`;g.fillStyle='#22393c';g.fillText(PIC[n][1],-s/2+m*1.3+w+s*.03,y)}}
@@ -166,7 +166,9 @@ function draw(dt,now){music(now);if(SM.speed===1&&Q>.8&&cnt++<600){slow+=dt>.024
   gl.uniform1fv(U.M,lan.map(l=>l.m));gl.uniform2f(U.r,wc.width,wc.height);gl.uniform1f(U.ls,LS/H);gl.uniform1f(U.t,(now/1000)%600);gl.uniform4fv(U.d,dU);gl.uniform4fv(U.L,lU);gl.uniform3fv(U.C,cU);gl.uniform3fv(U.far,far);gl.uniform3fv(U.near,near);gl.uniform3f(U.moonC,.98,.95,.80);gl.uniform3f(U.moon,W<H?.70:.70,W<H?.10:.135,W<H?.072:.10);gl.drawArrays(gl.TRIANGLES,0,3)}
  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
  if(!ok){for(const d of drops){const a=(now-d.t)/1000,k=-TILT/d.Z;g.strokeStyle=`rgba(210,240,235,${.6*Math.exp(-a)})`;g.lineWidth=2;for(let j=0;j<3;j++){const r=(a*SPEED-j*.13)*H*k;if(r>0){g.beginPath();g.ellipse((d.X*k/asp+.5)*W,(k-A)/(1-A)*H,r,r*k*.6,0,0,7);g.stroke()}}}}
- [...lan].sort((a,b)=>a.y-b.y).forEach(l=>lantern(l,now));open(dt)}
+ [...lan].sort((a,b)=>a.y-b.y).forEach(l=>lantern(l,now));open(dt);
+ /* 안내는 지금 할 수 있는 일만 말한다. 떠 있는 사진이 있을 때만 사진을 권한다 */
+ if(!told)say(lan.some(l=>l.r>.35)?'떠오른 사진을 눌러 보세요':'물을 톡 건드려 보세요')}
 size();addEventListener('resize',size);SM.loop(draw);
 SM.wait(500).then(()=>{if(start==null)drop(W*.5,H*(W<H?.75:.80),.95,true)});
 </script></html>

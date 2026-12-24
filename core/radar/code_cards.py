@@ -240,7 +240,7 @@ def apply(out, hub=None, cc=None, add_missing=True, ledger=None):
         n['src'] = 'SEC XBRL(코드 카드)'
         warns = V.warnings_from(n)
         v = V.verdict_of(n, {}, warns, [])
-        v['note'] = 'AI 0 — 경영진 발언·질의응답 요지는 아직 없다'
+        v['note'] = '공시 숫자로만 만든 카드 — 경영진 발언·질의응답 요지는 아직 없다'
         if late:
             v['note'] += f' · {late[5:7].lstrip("0")}/{late[8:].lstrip("0")} 발표한 분기 실적은 SEC 표에 아직 없다(10-Q 반영 전이거나 태그가 다름)'
         rx = None
