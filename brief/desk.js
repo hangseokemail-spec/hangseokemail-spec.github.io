@@ -293,8 +293,8 @@ B.pulse = () => {
       <div class="bars" aria-label="구간별 급락 확률">${RISK_ORDER.map(k => { const x = S.top[k] || {}; return `<div class="${k === band ? 'on' : ''}"><span class="n">${k}</span><span class="tr"><i style="width:${(x.dd5 || 0) / mx * 100}%"></i></span><b class="num">${fmt(x.dd5, 0)}%</b></div>`; }).join('')}<div class="base"><span class="n">평소</span><span class="tr"><i style="width:${base.dd5 / mx * 100}%"></i></span><b class="num">${fmt(base.dd5, 0)}%</b></div></div>
       <div class="why"><p class="lab">지금 켜진 신호 · 점수 ${fmt(t.top_score, 0)}/100</p><div class="its">${Object.entries(TI).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="${v > 0 ? 'on' : ''}">${esc(k)} <b class="num">${fmt(v, 0)}</b></span>`).join('')}</div>
         <p class="f num">${F['분산일(25일, SPY·QQQ 중 많은 쪽)'] != null ? `분산일 25일 중 ${fmt(F['분산일(25일, SPY·QQQ 중 많은 쪽)'], 0)}번 · ` : ''}${F['50일선 위 종목%'] != null ? `50일선 위 종목 ${fmt(F['50일선 위 종목%'], 0)}% · ` : ''}${F['방어−공격 섹터 20일%'] != null ? `방어−공격 섹터 20일 ${pct(F['방어−공격 섹터 20일%'], 1)} · ` : ''}SPY 50일선 ${F['SPY 50일선 위'] ? '위' : '아래'} · 바닥 신호 ${fmt(t.bottom_score, 0)}(${esc(t.bottom_band || '')})</p></div>
-      <details class="bf-how" style="margin-top:8px;font-size:13.5px;line-height:1.7;color:var(--ink2)"><summary style="cursor:pointer;font-weight:800">어떻게 읽나</summary><p style="margin:6px 0 0">'심각'이 가장 높은 단계라 확률은 최고 ${fmt(mx, 0)}%다(점수만 ${fmt(t.top_score, 0)}/100에서 오르내림). 이 점수는 <b>오를지 내릴지는 맞히지 못한다</b>(20일 뒤 오른 비율이 어느 구간이든 61~74%). 대신 <b>과거 이 구간에서 20거래일 안에 −5% 넘게 빠진 비율</b>은 구간에 따라 차이가 난다 — 정상·주의·경계는 평소와 비슷하고, ${['위험', '심각'].every(k => S.top[k] && Number.isFinite(S.top[k].dd5)) ? `위험 ${fmt(S.top['위험'].dd5, 0)}%·심각 ${fmt(S.top['심각'].dd5, 0)}%로 평소 ${fmt(base.dd5, 0)}%의 ${fmt(S.top['위험'].dd5 / base.dd5, 1)}배·${fmt(S.top['심각'].dd5 / base.dd5, 1)}배다` : '위험·심각에서 평소보다 높다'}. 그래서 경고등은 위험·심각에서만 켜진다. 검증: ${esc((S.from || '').slice(0, 4))}~${esc((S.to || '').slice(0, 4))}년 주 1회 ${fmt(base.n, 0)}번(Picker 엔진).</p></details>
-      <p class="bf-so">${['위험', '심각'].includes(band) ? `방향은 모른다 · 과거 이 구간에서 20거래일 안에 −5% 넘게 빠진 비율이 평소의 ${fmt(r, 1)}배 → ${band === '심각' ? '이 표시만으로 팔지는 않아요. 정해 둔 비중·종목 상한을 넘었는지 확인해요.' : '이 표시만으로 팔지는 않아요. 정해 둔 날에 하던 매수는 계획대로 해요.'}` : '급락 비율이 평소 수준 → 이것만으로 비중을 바꿀 이유는 적다'}</p>
+      <details class="bf-how" style="margin-top:8px;font-size:13.5px;line-height:1.7;color:var(--ink2)"><summary style="cursor:pointer;font-weight:800">어떻게 읽나</summary><p style="margin:6px 0 0">'심각'이 가장 높은 단계여서 이 비율은 ${fmt(mx, 0)}%를 넘지 않는다(지금 점수는 100점 만점에 ${fmt(t.top_score, 0)}점). 이 점수는 <b>오를지 내릴지는 맞히지 못한다</b>(20일 뒤 오른 비율이 어느 구간이든 61~74%). 대신 <b>과거 이 구간에서 20거래일 안에 5% 넘게 빠진 비율</b>은 구간에 따라 차이가 난다 — 정상·주의·경계는 평소와 비슷하고, ${['위험', '심각'].every(k => S.top[k] && Number.isFinite(S.top[k].dd5)) ? `위험 ${fmt(S.top['위험'].dd5, 0)}%·심각 ${fmt(S.top['심각'].dd5, 0)}%로 평소 ${fmt(base.dd5, 0)}%의 ${fmt(S.top['위험'].dd5 / base.dd5, 1)}배·${fmt(S.top['심각'].dd5 / base.dd5, 1)}배다` : '위험·심각에서 평소보다 높다'}. 그래서 경고등은 위험·심각에서만 켜진다. 검증: ${esc((S.from || '').slice(0, 4))}~${esc((S.to || '').slice(0, 4))}년 주 1회 ${fmt(base.n, 0)}번(Picker 엔진).</p></details>
+      <p class="bf-so">${['위험', '심각'].includes(band) ? `방향은 모른다 · 과거 이 구간에서 20거래일 안에 5% 넘게 빠진 비율이 평소의 ${fmt(r, 1)}배 → ${band === '심각' ? '이 표시만으로 팔지는 않아요. 정해 둔 비중·종목 상한을 넘었는지 확인해요.' : '이 표시만으로 팔지는 않아요. 정해 둔 날에 하던 매수는 계획대로 해요.'}` : '급락 비율이 평소 수준 → 이것만으로 비중을 바꿀 이유는 적다'}</p>
     </section>`;
   }
   let both = '';
@@ -456,7 +456,7 @@ function oddsChart(id, q) {
   const lastK = h[h.length - 1][1] || h[h.length - 1][2] || {}, top = Object.keys(lastK).sort((x, y) => lastK[y] - lastK[x])[0];
   const pts = h.map(r => [r[0], (r[1] || {})[top] ?? (r[2] || {})[top]]).filter(p => p[1] != null);
   const OK = {hike25: '0.25%p 인상', 'hike50+': '0.5%p 이상 인상', hold: '동결', cut25: '0.25%p 인하', 'cut50+': '0.5%p 이상 인하', yes: '예'};
-  B.chartOpen(`${q} — ${OK[top] || top}`, pts, {kind: 'prob', dp: 0}, null, '칼시(없으면 폴리마켓) 하루 한 번 기록 · core/series/event_odds.json');
+  B.chartOpen(`${q} — ${OK[top] || top}`, pts, {kind: 'prob', dp: 0}, null, '칼시(없으면 폴리마켓) 확률을 하루 한 번 기록');
 }
 function secChart(etf) {
   const s = (((B.d || {}).sec || {}).list || []).find(x => x.etf === etf), spy = (((B.d || {}).sec || {}).list || []).find(x => x.etf === 'SPY'); if (!s) return;
@@ -465,7 +465,7 @@ function secChart(etf) {
   const o = chartBox();
   o.innerHTML = `<div class="bx"><button class="x" aria-label="닫기">닫기</button><p class="h"><b>${esc(s.s)} (${esc(s.etf)})</b> <small>기간별 수익률 · 회색 = S&amp;P 500</small></p>
     <div class="bars">${P.map(([n, k]) => `<div class="br"><span class="n">${n}</span><span class="tr"><i class="${(s[k] || 0) >= 0 ? 'u' : 'd'}" style="width:${Math.abs(s[k] || 0) / M * 50}%;${(s[k] || 0) >= 0 ? 'left:50%' : `right:50%`}"></i>${spy ? `<i class="sp" style="width:${Math.abs(spy[k] || 0) / M * 50}%;${(spy[k] || 0) >= 0 ? 'left:50%' : 'right:50%'}"></i>` : ''}</span><b class="num ${cls(s[k])}">${pct(s[k], 1)}</b></div>`).join('')}</div>
-    <p class="nt">200일선 ${s.above200 ? '위' : '아래'}(${pct(s.d200, 1)}) · ${esc(sdate(((B.d || {}).sec || {}).asof || ''))} 기준 · chart/data/sectors.json</p></div>`;
+    <p class="nt">200일선 ${s.above200 ? '위' : '아래'}(${pct(s.d200, 1)}) · ${esc(sdate(((B.d || {}).sec || {}).asof || ''))} 기준</p></div>`;
   o.classList.add('on');
 }
 
@@ -529,7 +529,7 @@ function dkHealth(turn, past) {
     <p class="big"><b class="num">${k}</b><span>/ ${n}</span><em>${LEAD_WORD(k, n)}</em></p>
     <div class="chips">${held.concat(lost).map(chip).join('')}</div>
     <p class="so">${so}</p>${line}
-    <details class="dk-why"><summary>어떻게 계산하나</summary><div><p>대장주 = 시가총액 상위 100곳 가운데 최근 1년 상대 강도(RS) 90 이상인 종목을 강한 순으로 최대 15개. 그날 종가가 최근 50거래일 평균보다 위면 버팀(빨강), 아래면 꺾임(회색) — 하루 등락이 아니라 평균에서 얼마나 떨어져 있는지를 본다. 아래 선은 S&amp;P 500 종목 가운데 50일선 위에 있는 비율(시장 폭, 가운데 선 = 50%). 대장주는 Picker 엔진(chart/data/market_turn.json), 시장 폭은 공용 시세 데이터로 계산(core/series/us_breadth.json).</p></div></details></section>`;
+    <details class="dk-why"><summary>어떻게 계산하나</summary><div><p>대장주 = 시가총액 상위 100곳 가운데 최근 1년 상대 강도(RS) 90 이상인 종목을 강한 순으로 최대 15개. 그날 종가가 최근 50거래일 평균보다 위면 버팀(빨강), 아래면 꺾임(회색) — 하루 등락이 아니라 평균에서 얼마나 떨어져 있는지를 본다. 아래 선은 S&amp;P 500 종목 가운데 50일선 위에 있는 비율(시장 폭, 가운데 선 = 50%). 대장주는 Picker 엔진이 고르고, 시장 폭은 공용 시세 자료로 계산한다.</p></div></details></section>`;
 }
 function dkLead(e, N) {
   // 12/15 고침: 판 snap.lead는 2판 묶음({v:2, lead, chase, streak, axes …}) — 예전엔 snap을 그대로 읽어 업종 이름이 비었다(대장 업종 칸이 빈 상자)

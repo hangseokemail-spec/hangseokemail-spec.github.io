@@ -129,7 +129,7 @@ export function ruleBlock(c, halfY) {
   const r = candRule(c);
   const yrs = Math.round(((c.values?.length || 1) - 1) / 12) || halfY * 2;
   const stat = c.timing && c.nOut != null && c.timing.signal !== 'each'
-    ? `<p class="rc-stat">지난 ${yrs}년 동안 ${c.nOut ? `피신 <b>${c.nOut}번</b>, 피신해 있던 기간 합계 <b>${c.outMonths}개월</b>` : '한 번도 피신하지 않았어요'}${c.nowIn != null ? ` · <span class="rc-now ${c.nowIn ? 'in' : 'out'}">${fmtYm(c.nowYm)} 말 기준 ${c.nowIn ? '투자하는 때' : '피신해 있을 때'}</span>` : ''}</p>` : '';
+    ? `<p class="rc-stat">지난 ${yrs}년 동안 ${c.nOut ? `대피 <b>${c.nOut}번</b>, 대피해 있던 기간 합계 <b>${c.outMonths}개월</b>` : '한 번도 대피하지 않았어요'}${c.nowIn != null ? ` · <span class="rc-now ${c.nowIn ? 'in' : 'out'}">${fmtYm(c.nowYm)} 말 기준 ${c.nowIn ? '투자하는 때' : '대피해 있을 때'}</span>` : ''}</p>` : '';
   return `<p class="rc-rule">${esc(r.title)}</p>
     <ol class="rc-steps">${r.steps.map((x) => `<li><b>${esc(x.k)}</b><span>${x.fx ? `${formulaHtml(x.fx, esc)}${esc(x.after)}` : esc(x.t)}${x.doc ? metricDocHtml(x.doc, esc) : ''}</span></li>`).join('')}</ol>${stat}`;
 }
