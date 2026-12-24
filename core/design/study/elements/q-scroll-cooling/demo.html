@@ -159,7 +159,7 @@ vec2 vor(vec2 x,float per){vec2 n=floor(x),f=fract(x),mr,mg;float md=8.;vec2 id;
  return vec2(md,h1(id));}
 void main(){vec2 w=gl_FragCoord.xy/vec2(2048.,1024.);vec2 q=vor(w*vec2(38.,22.)+.42*vec2(ns(w*vec2(40.,24.)),ns(w*vec2(40.,24.)+9.)),38.);gl_FragColor=vec4(q.x*2.5,q.y,vor(w*vec2(104.,60.)+3.,104.).x*2.5,1.);}`);
 // 멈춰 있을 때: 떠 둔 그림을 다시 쓴다. 뜨거우면 벽만 아지랑이로 흔든다
-const KB=prog(QV,`uniform sampler2D k;void main(){vec2 q=gl_FragCoord.xy/K;float hz=smoothstep(500.,1100.,T);q.x+=hz*1.6*sin(q.y*.045+time*2.1+sin(q.x*.03+time));gl_FragColor=texture2D(k,q/res);}`);
+const KB=prog(QV,`uniform sampler2D k;uniform float hzy;void main(){vec2 q=gl_FragCoord.xy/K;float hz=hzy*smoothstep(500.,1100.,T);q.x+=hz*1.6*sin(q.y*.045+time*2.1+sin(q.x*.03+time));gl_FragColor=texture2D(k,q/res);}`);
 const KP=prog('attribute vec3 a;uniform mat4 M;void main(){gl_Position=M*vec4(a,1.);}',`uniform sampler2D k;void main(){gl_FragColor=texture2D(k,gl_FragCoord.xy/K/res);}`);
 /* 매병 옆선: 반지름, 높이 */
 const PF=[[.0,.0],[.345,.0],[.365,.02],[.352,.09],[.345,.22],[.375,.48],[.455,.80],[.565,1.12],[.655,1.38],[.69,1.56],[.665,1.72],[.565,1.855],[.40,1.94],[.255,1.985],[.185,2.02],[.172,2.06],[.20,2.10],[.222,2.125],[.212,2.145],[.180,2.14],[.150,2.10],[.140,2.02],[.2,1.9],[.3,1.75]];
