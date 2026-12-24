@@ -25,7 +25,7 @@ const rad=[];[[-90,7],[0,8],[90,11],[180,8]].forEach(([m,n])=>{for(let i=0;i<n;i
 g.lineCap='round';
 const line=(a,b,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()};
 // 가지에 맨 줄과 테두리 줄
-const A=[[-118,460],[-62,470],[-8,640],[38,700],[62,860],[118,860],[146,720],[186,820]];const fr=rad.map(d=>pt(d,16));
+const A=[[-118,460],[-62,470],[-8,640],[38,700],[62,860],[118,860],[161,720],[186,820]];const fr=rad.map(d=>pt(d,16));
 A.forEach(([d,l])=>{const a=pt(d,15.8),q=d*Math.PI/180;line(a,[HX+l*1.3*Math.cos(q),HY+l*1.3*Math.sin(q)],1.7,'rgba(226,240,232,.6)')});
 rad.forEach((d,i)=>{line([HX,HY],fr[i],1,'rgba(226,240,232,.42)');line(fr[i],fr[(i+1)%rad.length],1.8,'rgba(226,240,232,.62)')});
 for(let k=0;k<6;k++){g.beginPath();rad.forEach((d,i)=>{const r=7+k*4,a=d*Math.PI/180;g.lineTo(HX+r*Math.cos(a),HY+r*Math.sin(a))});g.closePath();g.lineWidth=.9;g.strokeStyle='rgba(226,240,232,.4)';g.stroke()}

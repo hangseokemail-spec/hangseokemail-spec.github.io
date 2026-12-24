@@ -23,19 +23,20 @@ const cran=P('M0 -6C-10 -30 -54 -34 -76 -16C-74 -52 -40 -76 -12 -66C-4 -76 4 -82
 const drop=P('M0 -82C20 -52 26 -40 26 -28C26 -12 14 -4 0 -4C-14 -4 -26 -12 -26 -28C-26 -40 -20 -52 0 -82Z')+L('M-12 -26C-12 -18 -6 -14 0 -14',3.4);
 const moon=P('M0 -84A84 84 0 1 0 84 0A62 62 0 1 1 0 -84Z');
 const mush=P('M-34 -44C-34 -70 -16 -82 0 -82C16 -82 34 -70 34 -44C16 -38 8 -40 7 -38L9 -6H-9L-7 -38C-8 -40 -16 -38 -34 -44Z')+L('M-20 -50Q0 -58 20 -50',2.6);
-const S=[['은행잎',gink,3],['물고기',fish,2],['물결',wave,3],['눈송이',snow,6],['깃털',feath,5],['도토리',acorn,4],['가리비',shell,3],['고리',ring3,4],['물방울',drop,5],['부채',fan,3],['달',moon,1],['깃털',feath,8]];
+const S=[['은행잎',`<g transform="scale(.82 1)">${gink}</g>`,4],['물고기',fish,2],['물결',wave,3],['눈송이',snow,6],['깃털',feath,5],['도토리',acorn,4],['가리비',shell,4],['고리',ring3,4],['물방울',drop,5],['부채',fan,3],['달',moon,1],['깃털',feath,8]];
 const mon=(x,y,r,i,f=G,k=K,n)=>{const [_,m,q]=S[i],N=n||q;return `<g transform="translate(${x} ${y}) scale(${r/100})"><circle r="92.3" fill="${k}" stroke="${f}" stroke-width="15.4"/>${cp(N,m,i==11?22.5:0).replaceAll('"G"','"'+f+'"').replaceAll('"K"','"'+k+'"')}</g>`};
+const H=0;// 은행잎과 가리비는 넷씩. 잎 셋은 도쿠가와 집안의 아오이 문장과 닮아 쓰지 않는다
 let o='<defs><radialGradient id="lq" cx=".32" cy=".12" r="1"><stop offset="0" stop-color="#3a2d24"/><stop offset=".45" stop-color="#17110d"/><stop offset="1" stop-color="#0b0807"/></radialGradient><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe2a0"/><stop offset=".42" stop-color="#e3ad4c"/><stop offset=".62" stop-color="#f3cd7c"/><stop offset="1" stop-color="#b87c26"/></linearGradient></defs>';
 o+='<rect width="1366" height="1024" fill="url(#lq)"/>';
 // 큰 문장
-o+=mon(374,520,280,0,'url(#gd)','#120d0a');
+o+=mon(374,520,280,H,'url(#gd)','#120d0a');
 // 고르는 판: 3칸 × 4줄, 상자 없이 문장만
-const gx=[846,1026,1206],gy=[166,344,522,700];S.forEach((q,i)=>{const x=gx[i%3],y=gy[i/3|0];o+=mon(x,y,i?62:62,i,i?G:'#fff3d2',K);if(!i)o+=`<circle cx="${x}" cy="${y}" r="74" fill="none" stroke="#fff3d2" stroke-width="3"/>`});
+const gx=[846,1026,1206],gy=[166,344,522,700];S.forEach((q,i)=>{const x=gx[i%3],y=gy[i/3|0];o+=mon(x,y,i?62:62,i,i!=H?G:'#fff3d2',K);if(i==H)o+=`<circle cx="${x}" cy="${y}" r="74" fill="none" stroke="#fff3d2" stroke-width="3"/>`});
 // 작게 써도 남는지: 이름표 셋
-[[824,40],[912,26],[976,17],[1022,11]].forEach(([x,r])=>o+=mon(x,866,r,0,'#fff3d2'));
+[[824,40],[912,26],[976,17],[1022,11]].forEach(([x,r])=>o+=mon(x,866,r,H,'#fff3d2'));
 s.innerHTML=o;
 // 금 넓이 재기
 const im=new Image();im.onload=()=>{c.width=c.height=400;const g=c.getContext('2d');g.drawImage(im,0,0);const a=g.getImageData(0,0,400,400).data;let n=0,t=0;for(let y=0;y<400;y++)for(let x=0;x<400;x++){if(Math.hypot(x-200,y-200)<200){t++;n+=a[(y*400+x)*4]>120}}
- window.fill=Math.round(n/t*100);d.innerHTML=`<div class="t" style="left:94px;top:846px;font-size:34px;font-weight:700;letter-spacing:-.8px">은행잎 셋, 둥근 테</div><div class="t q" style="left:96px;top:900px;font-size:20px">금이 덮은 넓이 ${fill}%. 멀리서도 뭉개지지 않는다</div><div class="t q" style="left:1064px;top:852px;font-size:19px">깃발에서 이름표까지</div><div class="t" style="left:846px;top:934px;height:58px;width:484px;background:#e8b85a;color:#1a110a;font-size:22px;font-weight:700;line-height:58px;text-align:center;margin-left:-62px">이 표로 정하기</div>`};
-im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">'+mon(200,200,200,0,'#ffffff','#000000')+'</svg>');
+ window.fill=Math.round(n/t*100);d.innerHTML=`<div class="t" style="left:94px;top:846px;font-size:34px;font-weight:700;letter-spacing:-.8px">은행잎 넷, 둥근 테</div><div class="t q" style="left:96px;top:900px;font-size:20px">금이 덮은 넓이 ${fill}%. 멀리서도 뭉개지지 않는다</div><div class="t q" style="left:1064px;top:852px;font-size:19px">깃발에서 이름표까지</div><div class="t" style="left:846px;top:934px;height:58px;width:484px;background:#e8b85a;color:#1a110a;font-size:22px;font-weight:700;line-height:58px;text-align:center;margin-left:-62px">이 표로 정하기</div>`};
+im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">'+mon(200,200,200,H,'#ffffff','#000000')+'</svg>');
 </script></html>

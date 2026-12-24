@@ -40,7 +40,7 @@ o+=`<g fill="${C.ink}"><text x="48" y="112" font-size="54" font-weight="800" let
 <text x="48" y="232" font-size="20" font-weight="500">어제 화덕에서 나간 빵 312장.</text><text x="48" y="262" font-size="20" font-weight="500">라바시와 시미트가 절반을 넘었다.</text></g>`;
 // 왼쪽 아래: 같은 규칙의 큰 띠 셋, 오른쪽 기둥으로 이어진다
 [[C.per,640,120],[C.ink,760,64],[C.lil,824,300]].forEach(([c,y,h])=>o+=`<path d="M0 ${y+X*T} L${X} ${y} v${h} L0 ${y+X*T+h}Z" fill="${c}"/>`);
-o+=`<g transform="matrix(1 ${-T} 0 1 0 ${640+X*T})"><text x="48" y="76" font-size="30" font-weight="700" fill="${C.ink}" letter-spacing="-.8">내일은 라바시 반죽을 더</text></g>
+o+=`<g transform="matrix(1 ${-T} 0 1 0 ${640+X*T})"><text x="48" y="76" font-size="30" font-weight="700" fill="#0a262d" letter-spacing="-.8">내일은 라바시 반죽을 더</text></g>
 <text x="48" y="990" font-size="16" font-weight="500" fill="${C.ink}">지어낸 예. 단위는 장</text>`;
 s.innerHTML=o;
 </script></body></html>
