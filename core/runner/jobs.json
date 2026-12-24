@@ -7755,6 +7755,7 @@
    ],
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "own_clone": "ops",
    "cmd": [
     "python3 core/runner/disk.py watch --out core/ops/disk.json"
    ],
@@ -7765,6 +7766,7 @@
      "core/ops/disk.json",
      "core/signal/hq/inbox",
      "core/ops/disk_survey.json",
+     "core/ops/disk_growth.json",
      "core/runner/kick/backup-drive.txt"
     ],
     "message": "서버 디스크 {kst_hm}(서버 disk-watch)"
@@ -7773,7 +7775,7 @@
    "where_why": "서버 디스크",
    "mem_mb": 30,
    "mem_src": "추정",
-   "note": "12/19 전략실 — nova 편지 20261217-2030(석스님 12/17 \"필요없는건 바로바로 정리 … 50% 넘으면 드라이브 백업\"): 50% 넘으면 하루 한 번 48시간 지난 임시 파일 정리·조사(disk_survey.json)·backup-drive 깨우기. 옛 줄: O-hq-서버공간(12/3 선생님 '이 공간을 효율적으로'): 매시 df — 80% 휴대폰 한 줄(하루 한 번), 90% 72시간 지난 임시 파일 자동 정리 + core/signal/hq/inbox 즉시 편지(하루 한 번). 목표 60% 아래. 괜찮을 땐 6시간마다만 기록 · 12/22: 87%인데 09:13 칸이 밀려 안 돎 — 우선 9·90분 굶음 방지(몇 초짜리)",
+   "note": "12/24 석스님 \"쌓이는 이유는 정해져 있으니 코드화 시켜서 자동으로 비우는 방법\": 원인마다 규칙(core/ops/offload.json, core/storage/README.md 1-1절)을 매시간 돌림. 오래 걸릴 수 있어 허브 공용 사본 잠금을 쥐지 않게 ops 사본으로 · 12/19 전략실 — nova 편지 20261217-2030(석스님 12/17 \"필요없는건 바로바로 정리 … 50% 넘으면 드라이브 백업\"): 50% 넘으면 하루 한 번 48시간 지난 임시 파일 정리·조사(disk_survey.json)·backup-drive 깨우기. 옛 줄: O-hq-서버공간(12/3 선생님 '이 공간을 효율적으로'): 매시 df — 80% 휴대폰 한 줄(하루 한 번), 90% 72시간 지난 임시 파일 자동 정리 + core/signal/hq/inbox 즉시 편지(하루 한 번). 목표 60% 아래. 괜찮을 땐 6시간마다만 기록 · 12/22: 87%인데 09:13 칸이 밀려 안 돎 — 우선 9·90분 굶음 방지(몇 초짜리)",
    "priority": 9,
    "starve_min": 90
   },

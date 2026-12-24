@@ -777,12 +777,13 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, k
         os.makedirs(os.path.dirname(d), exist_ok=True)
         shutil.rmtree(d, ignore_errors=True)
         ex = ((SERVER.get('repos') or {}).get(repo) or {}).get('sparse_exclude')
+        ref = ['--reference-if-able', root('backup', 'mirror', repo + '.git')]   # 처음부터 백업 거울의 객체를 빌려 써 새로 쌓지 않는다(12/24)
         if ex:  # 쓰지 않는 큰 폴더는 안 받는다(비원뿔 sparse — 나머지는 그대로)
-            git(['clone', '-q', '--depth', '1', '--no-checkout', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+            git(['clone', '-q', *ref, '--depth', '1', '--no-checkout', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
             git(['sparse-checkout', 'set', '--no-cone', '/*'] + ['!' + x for x in ex], cwd=d)
             git(['checkout', '-q', branch], cwd=d, timeout=1800)
         else:
-            git(['clone', '-q', '--depth', '1', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+            git(['clone', '-q', *ref, '--depth', '1', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
         if own:
             own_sparse(d, repo, own)
     elif fresh:

@@ -53,12 +53,45 @@ try:
     for own in (None, 'x', 'y'):
         d = R.ensure_repo('', 'seoks-ledger', own=own)
         assert os.path.exists(os.path.join(d, 'c.bin')), own
+    # 거울을 새로 고치면 그 뒤에 온 것도 덜어 내고, 처음 받는 사본은 처음부터 작다
+    assert D.refresh_mirrors(['seoks-ledger', 'none']) == [] or D.now().hour == 3
+    if D.now().hour != 3:
+        r = D.share_objects(min_mb=0); assert not r['bad'] and objs(a) < 200, objs(a)
+        shutil.rmtree(a); assert objs(R.ensure_repo('', 'seoks-ledger')) < 200
+    # 쉬는 사본: 목록에 있고 오래 쉰 것만 작업 파일을 치우고, 다음 회차에 그대로 돌아온다
+    import json, time
+    hub = os.path.join(T, 'hub'); os.makedirs(os.path.join(hub, 'core', 'runner'))
+    with open(os.path.join(hub, 'core', 'runner', 'jobs.json'), 'w') as f:
+        json.dump({'jobs': [{'own_clone': 'x'}, {'own_clone': 'y'}, {'checkouts': [{'own': 'z'}]}]}, f)
+    D.HUB = hub
+    y, z, gone = (R.ensure_repo('', 'seoks-ledger', own=k) for k in ('y', 'z', 'gone'))
+    def age(d, h):
+        for n in ('index', 'HEAD', 'FETCH_HEAD', 'logs/HEAD'):
+            p = os.path.join(d, '.git', n)
+            os.path.exists(p) and os.utime(p, (time.time() - h * 3600,) * 2)
+    conf = {'rest': {'x': 3, 'y': 3}}
+    for d in (y, z, gone):
+        age(d, 30)
+    lk = R.Lock('repo-seoks-ledger@main+y'); assert D.rest_clones(conf)['n'] == 1 and os.listdir(gone) == ['.git'], '작업표에 없는 사본만'
+    lk.release()
+    with open(os.path.join(y, 'note.txt'), 'w') as f:
+        f.write('안 올린 것')
+    age(y, 30); assert D.rest_clones(conf)['n'] == 0 and os.path.exists(os.path.join(y, 'note.txt')), '바뀐 파일을 지움'
+    os.remove(os.path.join(y, 'note.txt')); age(y, 1); assert D.rest_clones(conf)['n'] == 0, '쓴 지 얼마 안 된 사본'
+    age(y, 30); assert D.rest_clones(conf, dry=True)['n'] == 1 and os.path.exists(os.path.join(y, 'a.bin'))
+    assert D.rest_clones(conf)['n'] == 1 and os.listdir(y) == ['.git'] and os.path.exists(os.path.join(z, 'a.bin')), '목록 밖을 치움'
+    commit(dev, 'd.bin'); sh('push', '-q', 'origin', 'main', cwd=dev)
+    R.SERVER['repos'] = {'seoks-ledger': {'own_sparse_exclude': ['/b.bin']}}   # 쉬는 사이 안 펼칠 목록이 바뀌어도
+    R.ensure_repo('', 'seoks-ledger', own='y')
+    assert sorted(os.listdir(y)) == ['.git', 'a.bin', 'c.bin', 'd.bin'] and not sh('status', '--porcelain', cwd=y)
+    R.SERVER['repos'] = {}
+    commit(y, 'mine.bin'); age(y, 30); assert D.rest_clones(conf)['n'] == 0 and os.path.exists(os.path.join(y, 'mine.bin')), '못 올린 커밋'
     # 거울이 사라지면 새로 받는다
     shutil.rmtree(mirror)
     for own in ('x', None):
         d = R.ensure_repo('', 'seoks-ledger', own=own)
         sh('fsck', '--connectivity-only', cwd=d)
         assert os.path.exists(os.path.join(d, 'c.bin')) and not R.lost_alternate(d), own
-    print('통과: 거울 빌려 쓰기 · 잠금 건너뜀 · 못 올린 커밋 보존 · 거울 없어지면 새로 받기')
+    print('통과: 쉬는 사본 치우기와 되돌아오기 · 거울 빌려 쓰기 · 잠금 건너뜀 · 못 올린 커밋 보존 · 거울 없어지면 새로 받기')
 finally:
     shutil.rmtree(T, ignore_errors=True)
