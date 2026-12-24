@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T20:05:12+09:00",
+ "updated": "2026-12-24T20:23:48+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261223-0850-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T08:51:59+09:00",
-   "not_before": "2026-12-23T08:55:13+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261223-0845-아침점검.md": {
    "app": "hq",
    "status": "fired",
@@ -480,6 +473,11 @@
    "status": "fired",
    "at": "2026-12-24T20:05:12+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNte7R1swfjoGQuugVf"
+  },
+  "core/signal/design/inbox/20261224-2030-nova-서아신문-디자인협의-통로.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-24T20:23:48+09:00"
   }
  }
 }
