@@ -1,4 +1,9 @@
 kkook.seoks.app, kkook.3-34-169-45.sslip.io {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
 	encode zstd gzip
 	header {
 		X-Content-Type-Options nosniff
