@@ -845,6 +845,26 @@ class Vault:
         return {'ok': True, 'key_set': bool(k), 'key_tail': k[-4:] if k else '', 'model': (CA.tier(d['model']) if CA is not None and d.get('model') else d.get('model')) or model_name()}
 
 
+def ref_key(state, new=None):
+    """석코노미 원문 링크 열쇠(32바이트 base64) — 12/24 석스님 "비번 하나로": 잠금이 풀린 기기만 넣고 꺼낸다. <state>/seokonomy_refkey(0600), 값은 찍지 않음."""
+    p = os.path.join(state, 'seokonomy_refkey')
+    if new is not None:
+        if not re.fullmatch(r'[A-Za-z0-9+/]{43}=', str(new)):
+            return False
+        old = os.umask(0o077)
+        try:
+            with open(p + '.tmp', 'w') as f:
+                f.write(new)
+            os.replace(p + '.tmp', p)
+        finally:
+            os.umask(old)
+        return True
+    try:
+        return open(p).read().strip() or None
+    except OSError:
+        return None
+
+
 def serve(store, port, allow_origin, gate=None, vault=None):
     vault = vault or Vault(store.state)
     open_meter = OpenMeter(store.state)
@@ -1176,6 +1196,15 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 return self._send(200, out)
             if u.path.rstrip('/').endswith('/radar/opt'):
                 return self._opt_post()
+            if u.path.rstrip('/').endswith('/radar/refkey'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    k = (json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 500)).decode('utf-8') or '{}') or {}).get('k')
+                except Exception:  # noqa: BLE001
+                    k = None
+                ok = bool(k) and ref_key(store.state, k)
+                return self._send(200 if ok else 400, {'ok': bool(ok)})
             if gate is None or not u.path.rstrip('/').endswith('/radar/login'):
                 return self._send(404, {'ok': False, 'error': '없는 길'})
             ip = self._ip()
@@ -1213,6 +1242,11 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 # 12/8까지 받은 쿠키는 Path=/api/radar — 여기 오면 같은 값을 /api 전체로 다시 심어 /api/wealth에도 닿게(새 토큰 아님)
                 v = gate.valid(self.headers.get('Cookie')) if gate else None
                 return self._send(200, {'ok': True, 'unlocked': self._authed()}, {'Set-Cookie': cookie_hdr(v)} if v else None)
+            if path.endswith('/radar/refkey'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                k = ref_key(store.state)
+                return self._send(200 if k else 404, {'ok': True, 'k': k} if k else {'ok': False, 'error': '원문 열쇠가 아직 없음'})
             if path.endswith('/radar/opt'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요 — 비밀번호를 먼저'})

@@ -46,10 +46,12 @@ export function recOf(P, id, now = Date.now()) {
 }
 /* 화면에 적을 사는 날: 지금 주문하면 체결될 날(order_day). 확정 전에는 처음 정한 날(buy_day) */
 const dayOf = (rec) => (isDay(rec?.order_day) ? rec.order_day : isDay(rec?.buy_day) ? rec.buy_day : '');
+/* 목적의 값을 바꾸시면 서버가 다시 만들기 전이라도 곧바로 매수 안내를 멈춘다. 적어 둔 값 그대로 저장하신 것은 멈추지 않는다 */
+const redo = (r, id, B) => (r.ok && purposeOf(id, B).items.some((i) => i.mine && i.v !== i.was) ? { ...r, ok: false, k: 'stop', state: '다시 보는 중', line: '목적을 바꾸셔서 추천을 다시 정하고 있습니다.' } : r);
 const HARD = new Set(['stale', 'broken', 'wrong']);
 /** 주문표를 보일지(show), '샀음'을 누를 수 있는지(open). 하나라도 어긋나면 주식 수를 감춘다 */
 export function orderOf(a, B = BOOK.data, now = Date.now()) {
-  const S = B?.screen, plan = S?.accounts?.[a.id]?.plan || null, r = recOf(B?.perf?.acct, a.id, now), rec = r.rec; let st = accState(a, S, B?.judgments, now);
+  const S = B?.screen, plan = S?.accounts?.[a.id]?.plan || null, r = redo(recOf(B?.perf?.acct, a.id, now), a.id, B), rec = r.rec; let st = accState(a, S, B?.judgments, now);
   /* 자료를 믿을 수 없을 때는 전에 써 둔 '사라'는 문장도 함께 거둔다. 보유가 있는 계좌의 판단은 자료가 끊겼을 때만 */
   if (HARD.has(r.k) || ((r.k === 'prep' || r.k === 'closed') && !a.holdings?.length)) st = { ...st, kind: 'hold', now: r.line, line: r.line, tag: r.state, next: [] };
   const f = B?.fills?.[a.id], fill = f && rec?.id && f.rec === rec.id ? { paid: !!f.paid, fx: !!f.fx, end: !!f.end, done: f.done || {} } : { paid: false, fx: false, end: false, done: {} };
@@ -346,17 +348,18 @@ function recommend() {
   <section class="side"><div class="chs"><h2>최근에 바뀐 것</h2>${arr(ap.changes).slice(0, 6).map((c) => chg1(c, rec.headline)).join('') || '<p class="sm">아직 바뀐 것이 없습니다.</p>'}</div><div class="nxs"><h2 class="nx2">다음에 바뀔 수 있는 때</h2>${watchRows(id)}<p class="lks"><button class="lk" data-rs="all">함께 보기</button><button class="lk" data-sp="${Math.max(0, sp)}">갈린 의견과 시장</button></p></div></section></div>`;
 }
 const field = (i) => { const u = UNIT[i.k], v = u ? (String(i.v || '').match(/\d+(?:\.\d+)?/) || [''])[0] : drop(i.v); return `<span class="gv">${u?.pre || ''}${u ? `<input data-an="${i.k}" data-was="${esc(v)}" inputmode="decimal" value="${esc(v)}" aria-label="${esc(i.label)}">${u.u}` : `<textarea class="lng" rows="2" data-an="${i.k}" data-was="${esc(v)}" aria-label="${esc(i.label)}">${esc(v)}</textarea>`}</span>`; };
+const haltLine = (ids) => (ids.some((x) => recRows(x).length) ? '값을 바꾸시면 추천을 다시 정할 때까지 매수 안내를 멈춥니다. 그대로 저장하시면 멈추지 않습니다.' : '');
 const shareLine = (id, ks) => { const L = [...new Set(ks.flatMap((k) => sharedBy(id, k)))].filter((x) => x !== id); return L.length ? `${L.map(nmId).join(', ')} 계좌에도 함께 적용합니다.` : ''; };
 /* 첫 추천 전: 아직 정하지 않으신 것을 이 자리에서 받는다 */
 function ask3(id, un) {
   if (!un.length) { const p = purposeOf(id).items; return `<section class="as3 no"><div><h2>목적은 모두 정하셨습니다</h2><p>밑줄 친 말을 누르면 언제든 고칠 수 있습니다.</p></div>${p.filter((i) => ['products', 'limits', 'wont'].includes(i.k)).map((i) => `<button data-goal="${i.k}"><small>${esc(i.label)}</small><b>${esc(drop(i.v))}</b></button>`).join('')}</section>`; }
-  return `<section class="as3" style="--n:${un.length}"><div><h2>노란 곳 ${un.length > 1 ? `${['', '', '두', '세', '네'][un.length] || un.length} 가지를` : '하나를'} 확인해 주세요</h2><p>말씀이 없어 이렇게 잡아 두었습니다. 맞으면 그대로 저장해 주세요. ${esc(shareLine(id, un.map((i) => i.k)))}</p></div>${un.map((i) => `<label><small>${esc(i.label)}</small><b>${esc(UNIT[i.k]?.q || `${i.label}를 이렇게 할까요`)}</b>${field(i)}<em class="er" role="alert"></em></label>`).join('')}<button class="gs" data-save="${esc(id)}" data-all="1">저장</button></section>`;
+  return `<section class="as3" style="--n:${un.length}"><div><h2>노란 곳 ${un.length > 1 ? `${['', '', '두', '세', '네'][un.length] || un.length} 가지를` : '하나를'} 확인해 주세요</h2><p>말씀이 없어 이렇게 잡아 두었습니다. 맞으면 그대로 저장해 주세요. ${esc(shareLine(id, un.map((i) => i.k)))} ${haltLine([...new Set(un.flatMap((i) => sharedBy(id, i.k)))])}</p></div>${un.map((i) => `<label><small>${esc(i.label)}</small><b>${esc(UNIT[i.k]?.q || `${i.label}를 이렇게 할까요`)}</b>${field(i)}<em class="er" role="alert"></em></label>`).join('')}<button class="gs" data-save="${esc(id)}" data-all="1">저장</button></section>`;
 }
 function goalBox(k) {
   const id = U.ra, p = purposeOf(id), i = p.items.find((x) => x.k === k), L = sharedBy(id, k).filter((x) => x !== id);
   return `<div class="dh"><h2>${esc(nmId(id))}의 목적</h2><button data-close="1">닫기</button></div><p>고치시면 다음 판단부터 이 목적으로 추천을 다시 정합니다.</p>
   <label class="gi on"><span>${esc(i.label)}</span>${field(i)}<small>${i.asked ? esc(i.src?.text ? `${md(i.src.date)}에 “${i.src.text}”라고 말씀하셨습니다.` : '') : '아직 말씀이 없어 이렇게 잡아 두었습니다.'}</small><em class="er" role="alert"></em></label>
-  ${L.length ? `<div class="shr2"><small>함께 고칠 계좌</small>${L.map((x) => `<label><input type="checkbox" data-with="${esc(x)}" checked> ${esc(nmId(x))}</label>`).join('')}</div>` : ''}<button class="gs" data-save="${esc(id)}">저장</button>
+  ${L.length ? `<div class="shr2"><small>함께 고칠 계좌</small>${L.map((x) => `<label><input type="checkbox" data-with="${esc(x)}" checked> ${esc(nmId(x))}</label>`).join('')}</div>` : ''}${haltLine([id, ...L]) ? `<p class="hl">${haltLine([id, ...L])}</p>` : ''}<button class="gs" data-save="${esc(id)}">저장</button>
   <h3>나머지 목적</h3>${p.items.filter((x) => x.k !== k).map((x) => `<button class="qq" data-goal="${esc(x.k)}"><small>${esc(x.label)}${x.asked ? '' : ' · 확인 전'}</small>${esc(x.v)}</button>`).join('')}`;
 }
 /* 줄 하나로 그린다. 가로줄이 추천, 위는 더 담은 것, 아래는 덜 담은 것. 견줄 수 없으면 높이가 비중 */
@@ -508,10 +511,11 @@ async function send(body, say, after) { if (busy) return false; busy = true; try
 const fillBody = (id, ch) => { const o = ord(aOf(id)); return { op: 'fill', account: id, rec: o.r.rec.id, ...o.fill, ...ch, done: { ...o.fill.done, ...(ch.done || {}) } }; };
 async function saveAnswers(id, scopeEl, all) {
   const L = [...scopeEl.querySelectorAll('[data-an]')]; let bad = 0; const out = [];
-  for (const x of L) { const r = answerOf(x.dataset.an, x.value), l = x.closest('label'); l.querySelector('.er').textContent = r.bad || ''; l.classList.toggle('bad', !!r.bad); if (r.bad && !bad++) x.focus(); if (r.v && (all || x.value.trim() !== x.dataset.was || purposeOf(id).items.find((i) => i.k === x.dataset.an)?.asked === false)) out.push([x.dataset.an, r.v]); }
+  for (const x of L) { const r = answerOf(x.dataset.an, x.value), l = x.closest('label'); l.querySelector('.er').textContent = r.bad || ''; l.classList.toggle('bad', !!r.bad); if (r.bad && !bad++) x.focus(); if (r.v && x.value.trim() === x.dataset.was) r.v = purposeOf(id).items.find((i) => i.k === x.dataset.an)?.v || r.v; /* 그대로 맞다고 하신 답은 적어 둔 글자 그대로 */ if (r.v && (all || x.value.trim() !== x.dataset.was || purposeOf(id).items.find((i) => i.k === x.dataset.an)?.asked === false)) out.push([x.dataset.an, r.v]); }
   if (bad) return; if (!out.length) { U.drawer = null; document.activeElement?.blur?.(); return paint(); }
   const withs = [...scopeEl.querySelectorAll('[data-with]')], pick = withs.length ? [id, ...withs.filter((x) => x.checked).map((x) => x.dataset.with)] : null, B = out.map(([k, v]) => ({ op: 'answer', k, v, text: `${purposeOf(id).items.find((i) => i.k === k)?.label || k}: ${v}`, accounts: pick || sharedBy(id, k) }));
-  for (const b of B) if (!(await send(b))) return; U.drawer = null; C.toast('저장했습니다. 다음 판단부터 반영합니다'); paint();
+  const halt = B.some((b) => b.accounts.some((x) => recRows(x).length && purposeOf(x).items.find((i) => i.k === b.k)?.v !== b.v));
+  for (const b of B) if (!(await send(b))) return; U.drawer = null; C.toast(halt ? '저장했습니다. 추천을 다시 정할 때까지 매수 안내를 멈춥니다' : '저장했습니다. 다음 판단부터 반영합니다'); paint();
 }
 async function saveLeft(id) {
   const x = el(`[data-left="${CSS.escape(id)}"]`), v = x.value.replace(/[,\s]/g, ''), er = x.closest('.lft').querySelector('.er');

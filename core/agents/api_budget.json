@@ -32,8 +32,14 @@
    },
    "exec": {
     "general": false,
-    "b_first": "판단요청",
+    "b_first": "판단요청|계좌별.추천",
     "b_first_wait_min": 90,
+    "b_first_night": {
+     "from": "20:00",
+     "to": "06:00",
+     "wait_min": 30
+    },
+    "b_first_reserve_usd": 7,
     "letters": false
    },
    "cycle_letters_day": 1
