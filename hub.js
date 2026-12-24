@@ -303,6 +303,16 @@
       const flag = (i, up) => { const x = step * (i + 0.5), yy = up ? Math.min(h - 13, y(c[i][2]) + 4) : Math.max(t + 1, y(c[i][1]) - 15); return `<path class="pop" style="--i:14" d="${up ? `M${R1(x)} ${R1(yy)}l8 11h-16z` : `M${R1(x)} ${R1(yy + 11)}l8 -11h-16z`}" fill="${up ? '#2fc46f' : '#fff'}"/>`; };
       return s + (tight ? flag(mi, true) + flag(ma, false) : tag(mi, true) + tag(ma, false));
     },
+    map(w, h, t) { // 여러 갈래가 한 길로 모인다. 한 갈래는 끊겨 있다
+      const H = h - t, n = 6, th = Math.max(3, Math.min(11, H / 26)), gap = (H - th * 3) / (n - 1), xj = w * 0.7, bw = Math.min(H * 0.5, w * 0.24), ym = t + H / 2, R = Math.max(5, Math.min(15, H / 15)); let s = '';
+      for (let i = 0; i < n; i++) {
+        const y = t + th * 1.5 + gap * i, ye = ym + (i - (n - 1) / 2) * bw / n, cut = i === n - 1;
+        s += cut ? `<path d="M0 ${R1(y)}H${R1(w * 0.36)}" stroke="#17181c" stroke-width="${R1(th)}"/><rect class="pop" style="--i:10" x="${R1(w * 0.36)}" y="${R1(y - R)}" width="${R1(R)}" height="${R1(R * 2)}" fill="#ffc800" stroke="#17181c" stroke-width="2"/>`
+          : `<path d="M0 ${R1(y)}H${R1(w * 0.42)}C${R1(w * 0.58)} ${R1(y)} ${R1(w * 0.54)} ${R1(ye)} ${R1(xj)} ${R1(ye)}" fill="none" stroke="#17181c" stroke-width="${R1(th)}"/>`;
+        [0.13, 0.27, 0.4].forEach((k, q) => { if ((i + q) % 2 || (cut && q === 2)) return; s += `<circle class="pop" style="--i:${i + q * 3}" cx="${R1(w * k)}" cy="${R1(y)}" r="${R1(R)}" fill="${(i + q) % 4 ? '#fff' : '#17181c'}" stroke="${(i + q) % 4 ? '#17181c' : '#fff'}" stroke-width="${R1(Math.max(2, R * 0.28))}"/>`; });
+      }
+      return s + `<rect x="${R1(xj - 1)}" y="${R1(ym - bw / 2)}" width="${R1(w - xj + 1)}" height="${R1(bw)}" fill="#17181c"/>`;
+    },
     fund(w, h, t, it, D) { // 싼 회사와 비싼 회사를 저울 두 접시에 올린다
       const neg = D.fund.filter((v) => v < 0).length, pos = D.fund.length - neg, H = h - t, big = H > 120 && w > 200, cx = w / 2, arm = w * 0.29, tilt = Math.min(H * 0.08, 24);
       const pw = w * 0.36, base = h - (big ? 18 : 8), piv = t + H * (big ? 0.27 : 0.3), yL = piv - tilt, yR = piv + tilt, drop = H * (big ? 0.28 : 0.32), fs = Math.min(24, H * 0.13, Math.max(13, pw * 0.2));
