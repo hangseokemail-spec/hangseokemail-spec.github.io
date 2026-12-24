@@ -40,9 +40,11 @@ h2{font-size:17px;font-weight:800;margin:18px 0 8px}
 .fc canvas{width:76px;height:66px}
 .fc [aria-pressed=true]{background:var(--st);font-weight:800;box-shadow:inset 0 0 0 2px var(--ink)}
 .cd{border-top:1px solid var(--line);padding:14px 0}
+.cd .pic{display:block;padding:0 0 10px}.cd .pic img{display:block;width:100%;height:auto;border-radius:6px}
 .cd h3{font-size:18px;font-weight:800;line-height:1.35}
 .cd p{margin-top:5px}.cd .m{color:var(--mid)}
-.cd dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin-top:8px;font-size:15px}
+.cd tf-j{display:none}
+.cd dl{display:grid;grid-template-columns:minmax(0,34%) 1fr;gap:2px 12px;margin-top:8px;font-size:15px}
 .cd dt{font-weight:700}.cd dd{margin:0}
 .cd a{color:#1457b0;font-weight:600;display:inline-block;padding:8px 0}
 .go.f{margin:14px 0 8px}
@@ -68,7 +70,7 @@ const $=q=>document.querySelector(q),E=(t,o={},...k)=>{const e=Object.assign(doc
 const {motions,faces,chars,best}=DATA;RigCore.setFaces(faces);
 const BG={nari:'#9fd3e6',bawoo:'#f3d6a0',seokyeok:'#f3b9a9',mongto:'#7cc0b2',kettle:'#b9d4f0',songhwa:'#efd98c'},NAME=c=>c.name.split(' ')[0];
 const CATS=['대기','이동','인사·말','감정 행동','자연 반응','물건 다루기','앉기·눕기','먹기·마시기','게임 상호작용','운동','싸움'];
-const TEAM={charm:'매력',sheets:'캐릭터 시트',faces:'표정',actions:'행동',sports:'운동과 싸움',look:'색·옷·질감',games:'게임',toons:'애니메이션'};
+const TEAM={charm:'매력',sheets:'캐릭터 시트',faces:'표정',actions:'행동',sports:'운동과 싸움',look:'색·옷·질감',games:'게임',toons:'애니메이션',world:'세계'};
 let S={tab:'move',ch:chars[0],m:motions.find(x=>x.id==='a-walk-happy'),f:faces.find(x=>x.id==='joy'),from:faces[0],at:0,slow:false,all:false,hold:null,team:''};
 try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('t'))S.tab=h.get('t');S.ch=chars.find(c=>c.id===h.get('c'))||S.ch;S.m=motions.find(m=>m.id===h.get('m'))||S.m;S.f=faces.find(f=>f.id===h.get('f'))||S.f}catch(e){}
 const cv=$('#cv'),g=cv.getContext('2d');let W=0,H=0,dpr=1;
@@ -94,7 +96,7 @@ function mark(){document.querySelectorAll('#list [data-k]').forEach(b=>b.setAttr
 function list(){const L=$('#list');L.scrollTop=0;
  if(S.tab==='move')L.replaceChildren(E('div',{id:'tip'}),...CATS.flatMap(c=>{const ms=motions.filter(m=>m.cat===c);return ms.length?[E('h2',{textContent:c}),E('div',{className:'go'},...ms.map(m=>{const b=E('button',{textContent:m.name.replace(/\(.*\)/,''),onclick(){S.m=m;sec=0;S.hold=null;mark()}});b.dataset.k=m.id;return b}))]:[]}));
  else if(S.tab==='face')L.replaceChildren(E('div',{id:'tip'}),...[['기본','기본 감정과 세기'],['섞인','섞인 감정'],['만화','만화식 표정']].flatMap(([k,n])=>[E('h2',{textContent:n}),E('div',{className:'fc'},...faces.filter(f=>f.group===k).map(f=>{const c=E('canvas');c._w=76;c._h=66;headTo(c,S.ch,f);const b=E('button',{onclick(){S.from=S.f===f?faces[0]:S.f;S.f=f;sec=0;S.hold=null;mark()}},c,f.name);b.dataset.k=f.id;return b}))]));
- else L.replaceChildren(E('div',{className:'go f'},...[['','모두'],...Object.entries(TEAM).filter(([k])=>best.some(b=>b.d===k))].map(([k,n])=>{const b=E('button',{textContent:n,onclick(){S.team=k;list()}});b.dataset.k=k;return b})),...best.filter(b=>!S.team||b.d===S.team).map(b=>E('article',{className:'cd'},E('h3',{textContent:b.name}),E('p',{textContent:b.why}),E('p',{className:'m',textContent:'쓰는 곳: '+(b.use||'')}),b.avoid?E('p',{className:'m',textContent:'하지 말 것: '+b.avoid}):null,E('dl',{},...Object.entries(b.values||{}).slice(0,6).flatMap(([k,v])=>[E('dt',{textContent:k}),E('dd',{textContent:typeof v==='object'?JSON.stringify(v).replace(/[{}"\[\]]/g,' '):v})])),b.url?E('a',{href:b.url,target:'_blank',rel:'noopener',textContent:(b.who||'본 곳')+' 보기'}):null)));
+ else L.replaceChildren(E('div',{className:'go f'},...[['','모두'],...Object.entries(TEAM).filter(([k])=>best.some(b=>b.d===k))].map(([k,n])=>{const b=E('button',{textContent:n,onclick(){S.team=k;list()}});b.dataset.k=k;return b})),...best.filter(b=>!S.team||b.d===S.team).map(b=>E('article',{className:'cd'},b.el?E('a',{className:'pic',href:'../../elements/'+b.el+'/demo.html'},E('img',{src:'../../elements/'+b.el+'/demo.jpg',alt:b.name+' 눌러 보기',loading:'lazy'})):null,E('h3',{textContent:b.name}),E('p',{textContent:b.why}),E('p',{className:'m',textContent:'쓰는 곳: '+(b.use||'')}),b.avoid?E('p',{className:'m',textContent:'하지 말 것: '+b.avoid}):null,E('dl',{},...Object.entries(b.values||{}).slice(0,6).flatMap(([k,v])=>[E('dt',{textContent:k}),E('dd',{textContent:typeof v==='object'?JSON.stringify(v).replace(/[{}"\[\]]/g,' '):v})])),b.url?E('a',{href:b.url,target:'_blank',rel:'noopener',textContent:(b.who||'본 곳')+' 보기'}):null)));
  mark()}
 chars.forEach(c=>{const k=E('canvas');k._w=innerWidth>=900?72:48;k._h=innerWidth>=900?64:44;const b=E('button',{onclick(){S.ch=c;if(S.tab==='face')list();else mark()}},k,NAME(c));b.dataset.c=c.id;$('#who').append(b);headTo(k,c,faces[1])});
 document.querySelectorAll('#tab button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.hold=null;sec=0;list();scrollTo(0,0)});
