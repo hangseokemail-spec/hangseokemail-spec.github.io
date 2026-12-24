@@ -1,0 +1,3 @@
+html,body{margin:0;height:100%;background:#0b2f9e;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;margin:auto;display:block;touch-action:none}
+#snd{position:fixed;top:10px;right:max(10px,calc(50vw - 230px));height:44px;min-width:64px;border:0;border-radius:8px;background:#0008;color:#fff;font:800 13px "Gothic A1",sans-serif}
