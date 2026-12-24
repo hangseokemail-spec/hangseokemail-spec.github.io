@@ -14,7 +14,7 @@ def load_px(px_dir, t):
     p = os.path.join(px_dir, t.replace("^", "") + ".csv")
     if not os.path.exists(p): return None
     try:
-        df = pd.read_csv(p)
+        df = pd.read_csv(p, usecols=lambda c: c in ("ts", "adjclose"))   # 쓰는 칸만 읽는다(12/24)
     except Exception:
         return None
     if "ts" not in df or "adjclose" not in df: return None
