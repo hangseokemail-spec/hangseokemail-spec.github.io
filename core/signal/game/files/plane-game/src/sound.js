@@ -1,25 +1,36 @@
-// 소리는 모두 코드로 만든다(종이 = 짧은 잡음 알갱이, 맞힘 = 낮은 쿵 + 오르는 5음계)
+// 소리: 배경음악은 파일 한 곡(솔 장조 144), 큰 소리는 녹음한 소리와 코드로 만든 소리를 겹치고, 작은 소리는 코드로 만든다
+// 크기 순서(먼저 들릴 것부터): 내가 맞음 > 큰 터짐 > 경고 > 장치 먹기·적 터짐 > 색종이 > 적이 맞는 소리 > 내 발사음
 const Snd = {
-  ac: null, on: true, t: 0, step: 0, mood: 0,
+  ac: null, sfx: true, bgm: true, buf: {}, rips: [], last: {}, src: null, LOOP: 79.98637, PRE: .2,
   start() {
-    if (this.ac) { this.ac.resume(); return }
+    if (this.ac) { if (this.ac.state !== 'running' && !document.hidden) this.ac.resume(); return }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    const ac = this.ac = new A();
-    this.out = ac.createDynamicsCompressor(); this.out.threshold.value = -14; this.out.ratio.value = 5;
-    this.vol = ac.createGain(); this.vol.gain.value = this.on ? .8 : 0; this.out.connect(this.vol).connect(ac.destination);
-    this.mus = ac.createGain(); this.mus.gain.value = .34; this.mus.connect(this.out);
-    const n = ac.sampleRate, b = this.noise = ac.createBuffer(1, n, n), d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    // 찢어지는 종이: 고르지 않은 알갱이를 이어 붙인 잡음
-    const r = this.rip = ac.createBuffer(1, n * .5 | 0, n), e = r.getChannelData(0); let g = 0;
-    for (let i = 0; i < e.length; i++) { if (Math.random() < .006) g = .4 + Math.random() * .6; g *= .994; e[i] = (Math.random() * 2 - 1) * g }
-    this.t = ac.currentTime + .1;
+    const ac = this.ac = new A(), G = v => { const g = ac.createGain(); g.gain.value = v; return g };
+    this.lim = ac.createDynamicsCompressor(); this.lim.threshold.value = -10; this.lim.ratio.value = 6; this.lim.attack.value = .002; this.lim.release.value = .12; this.lim.connect(ac.destination);
+    this.out = G(this.sfx ? .9 : 0); this.out.connect(this.lim);
+    // 음악 길: 크기 → 낮춤(맞을 때) → 저역 거름
+    this.mv = G(this.bgm ? .5 : 0); this.duck = G(1); this.lp = ac.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 18000; this.duck.connect(this.lp).connect(this.mv).connect(this.lim);
+    const n = ac.sampleRate, b = this.noise = ac.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    // 종이 찢어지는 소리: 알갱이가 고르지 않은 잡음을 네 벌 만들어 번갈아 쓴다
+    this.rips = [.006, .009, .004, .012].map(p => { const r = ac.createBuffer(1, n * .5 | 0, n), e = r.getChannelData(0); let g = 0; for (let i = 0; i < e.length; i++) { if (Math.random() < p) g = .4 + Math.random() * .6; g *= .994; e[i] = (Math.random() * 2 - 1) * g } return r }); this.rip = this.rips[0];
+    for (const k of ['boom', 'bolt', 'slam', 'charge', 'swing', 'arrow', 'heal', 'bgm']) fetch('snd/' + k + '.mp3').then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(x => { this.buf[k] = x; if (k === 'bgm' && this.want) this.play(this.want) }).catch(() => {});
   },
-  mute(v) { this.on = !v; if (this.vol) this.vol.gain.value = v ? 0 : .8 },
-  tone(f, d, g, type = 'triangle', to = f, at = 0, dst) {
+  sleep(v) { if (this.ac) v ? this.ac.suspend() : this.ac.resume() },
+  set(sfx, bgm) { this.sfx = !!sfx; this.bgm = !!bgm; if (!this.ac) return; const t = this.ac.currentTime; this.out.gain.setTargetAtTime(sfx ? .9 : 0, t, .02); this.mv.gain.setTargetAtTime(bgm ? .5 : 0, t, .05) },
+  // 한 곡을 이어서 돌린다. 메뉴는 먹먹하게(0), 놀이는 그대로(1), 보스는 조금 빠르게(2)
+  play(mode) {
+    this.want = mode; const ac = this.ac, b = this.buf.bgm; if (!ac || !b) return; const t = ac.currentTime;
+    if (!this.src) { const s = this.src = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = this.PRE; s.loopEnd = this.PRE + this.LOOP; s.connect(this.duck); s.start(t, this.PRE) }
+    this.src.playbackRate.setTargetAtTime(mode === 2 ? 1.08 : 1, t, .3); this.lp.frequency.setTargetAtTime(mode ? 18000 : 900, t, .25); this.duck.gain.setTargetAtTime(mode ? 1 : .62, t, .25);
+  },
+  dip(g = .32, d = .4) { const ac = this.ac; if (!ac) return; const t = ac.currentTime, p = this.duck.gain; p.cancelScheduledValues(t); p.setTargetAtTime(g, t, .012); p.setTargetAtTime(this.want ? 1 : .62, t + d, .12) },
+  // 너무 자주 나는 소리는 줄인다
+  ok(k, gap) { if (!this.ac) return false; const t = this.ac.currentTime; if (t - (this.last[k] ?? -9) < gap) return false; this.last[k] = t; return true },
+  rec(k, g, rate = 1, at = 0) { const ac = this.ac, b = this.buf[k]; if (!ac || !b) return; const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; a.gain.value = g; s.connect(a).connect(this.out); s.start(ac.currentTime + at) },
+  tone(f, d, g, type = 'triangle', to = f, at = 0) {
     const ac = this.ac; if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), a = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d);
-    a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(a).connect(dst || this.out); o.start(t); o.stop(t + d);
+    a.gain.setValueAtTime(.0008, t); a.gain.exponentialRampToValueAtTime(g, t + .004); a.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(a).connect(this.out); o.start(t); o.stop(t + d + .02);
   },
   hiss(d, g, f, to = f, q = .8, buf, rate = 1, at = 0) {
     const ac = this.ac; if (!ac) return; const t = ac.currentTime + at, s = ac.createBufferSource(), l = ac.createBiquadFilter(), a = ac.createGain();
@@ -28,39 +39,43 @@ const Snd = {
     a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(l).connect(a).connect(this.out); s.start(t, buf ? 0 : Math.random() * .5, d);
   },
   note: i => 392 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12 + Math.floor(i / 5)),
-  shot() { this.hiss(.045, .06, 5200, 2600, 1.2); this.tone(190, .05, .07, 'sine', 90) },
-  hit(heavy) { this.hiss(.055, .22, 2600 + Math.random() * 900, 1300, .7, this.rip, 1.6); this.tone(heavy ? 150 : 250, .06, heavy ? .26 : .16, 'sine', heavy ? 60 : 110) },
-  boom() { this.tone(110, .7, 1, 'sine', 28); this.tone(62, .5, .6, 'square', 30); this.hiss(.7, 1, 1600, 220, .4, this.rip, .6); this.hiss(.5, .6, 700, 120, .5) },
-  dive() { this.tone(1500, .4, .13, 'sawtooth', 300); this.hiss(.4, .3, 4200, 900, 1) },
-  spit() { this.tone(520, .09, .16, 'square', 210); this.hiss(.08, .2, 1800, 900, 1) },
-  gust() { this.hiss(1, .5, 400, 1500, 1.2); this.hiss(1, .4, 1500, 500, 1.2, null, 1, .6) },
+  run(a, d, g, type, gap = .06) { a.forEach((n, i) => this.tone(this.note(n), d, g, type, undefined, i * gap)) },
+  // 내 쪽
+  shot() { if (!this.ok('shot', .09)) return; this.hiss(.04, .05, 4600 + Math.random() * 900, 2600, 1.4); this.tone(230, .045, .045, 'sine', 120) },
+  fire(k) { if (!this.ok('f' + k, .12)) return;
+    if (k === 'fan') { this.hiss(.16, .2, 1400, 5200, 1.1) } if (k === 'ddak') { this.rec('swing', .4, .7); this.tone(180, .1, .22, 'sine', 80) } if (k === 'boom') { for (let i = 0; i < 4; i++) this.hiss(.06, .13 - i * .02, 1500 + i * 200, 900, 2, null, 1, i * .09) }
+    if (k === 'rocket') { this.hiss(.34, .2, 900, 3600, 1.6); this.tone(420, .3, .05, 'sawtooth', 1200) } if (k === 'bolt') { this.rec('bolt', .3, 1.5 + Math.random() * .2); this.hiss(.09, .3, 6200, 2400, 1); this.tone(1500, .08, .08, 'square', 220) } },
+  beam() { if (this.ok('beam', .1)) { this.tone(784 + Math.random() * 30, .12, .035, 'sine'); this.hiss(.1, .05, 5200, 4600, 3) } },
+  // 적
+  hit(heavy) { if (!this.ok('hit', .075)) return; this.hiss(.05, .16, 2600 + Math.random() * 900, 1300, .7, this.rips[Math.random() * 4 | 0], 1.6); this.tone(heavy ? 170 : 260, .05, heavy ? .16 : .1, 'sine', heavy ? 90 : 130) },
+  crack() { if (!this.ok('crack', .05)) return; this.hiss(.03, .3, 3800, 3800, 1); this.hiss(.1, .36, 3200, 420, .8, this.rips[1], 1.8) },
   pop(combo, big) {
-    this.tone(big ? 150 : 190, big ? .24 : .16, big ? .75 : .55, 'sine', 40);
-    this.hiss(big ? .34 : .18, big ? .75 : .5, 2400, 900, .5, this.rip, .9 + Math.random() * .3);
-    this.tone(this.note(Math.min(14, combo)), .16, .15, 'triangle');
-    if (big) this.tone(this.note(Math.min(14, combo) + 2), .22, .12, 'triangle', undefined, .05);
+    if (!this.ok('pop', .035)) return; const c = Math.min(14, combo), v = .94 + Math.random() * .12;
+    this.tone((big ? 230 : 290) * v, big ? .2 : .13, big ? .5 : .36, 'sine', big ? 60 : 80); this.hiss(big ? .32 : .18, big ? .6 : .42, 2600 * v, 900, .5, this.rips[Math.random() * 4 | 0], v);
+    this.tone(this.note(c), .15, .13, 'triangle'); if (big) { this.tone(this.note(c + 2), .22, .11, 'triangle', undefined, .05); this.rec('slam', .22, 1.2 * v) }
   },
-  graze() { this.hiss(.2, .35, 1200, 6500, 1.4); this.tone(1175, .12, .1, 'sine', 1760) },
-  warn(k) { this.tone(740 + k * 90, .07, .09, 'square') },
-  pick(i) { this.tone(this.note(7 + i % 5), .1, .1, 'sine') },
-  gate() { [0, 2, 4, 7].forEach((n, i) => this.tone(this.note(n + 3), .18, .15, 'triangle', undefined, i * .055)); this.hiss(.3, .3, 1800, 4200, .8, this.rip, 1.3) },
-  dash() { this.hiss(.9, .7, 500, 5200, .7); this.tone(98, .9, .4, 'sawtooth', 392); this.tone(65, .5, .6, 'sine', 40) },
-  tear() { this.hiss(.5, 1, 1800, 500, .4, this.rip, .7); this.tone(220, .5, .35, 'sawtooth', 55) },
-  over() { [7, 4, 2, 0].forEach((n, i) => this.tone(this.note(n), .4, .16, 'triangle', undefined, i * .16)) },
-  stage() { [0, 4, 7, 10].forEach((n, i) => this.tone(this.note(n), .3, .13, 'triangle', undefined, i * .08)) },
-  // 배경음: 16분음 순서기. 높이 올라갈수록 악기가 하나씩 더해진다
-  music(level, fast) {
-    const ac = this.ac; if (!ac || !this.on) return; const sp = 60 / (fast ? 156 : 132) / 4;
-    if (this.t < ac.currentTime - .3) this.t = ac.currentTime + .05;
-    while (this.t < ac.currentTime + .12) {
-      const s = this.step++, at = this.t - ac.currentTime, bar = (s >> 4) % 4, i = s % 16, root = [147, 175, 131, 196][bar], M = this.mus;
-      if (i % 4 === 0) this.tone(150, .13, .8, 'sine', 45, at, M);
-      if (level > 0 && i % 8 === 4) this.hiss(.12, .13, 1900, 1200, .6, null, 1, at);
-      if (level > 0 && i % 2) this.hiss(.03, .045, 8500, 8500, 1, null, 1, at);
-      if ([0, 3, 6, 8, 11, 14].includes(i)) this.tone(root / 2, .14, .55, 'sawtooth', root / 2, at, M);
-      if (level > 1 && i % 2 === 0) this.tone(root * [2, 3, 4, 3, 5, 4, 3, 4][i / 2] * (i % 4 ? 1 : 1), .11, .2, 'square', undefined, at, M);
-      if (level > 2 && [0, 6, 10, 12].includes(i)) this.tone(root * [4, 5, 6, 8][(i + bar) % 4], .24, .28, 'triangle', undefined, at, M);
-      this.t += sp;
-    }
-  }
+  puff() { if (this.ok('puff', .06)) { this.tone(210, .2, .4, 'sine', 60); this.hiss(.22, .4, 1500, 400, .5, this.rips[2], .9); this.run([5, 8], .1, .06, 'square', .05) } },
+  boom(big) { if (!this.ok('boom', .1)) return; this.dip(.5, .2); this.rec('boom', big ? .95 : .7, big ? .85 : 1); this.tone(240, .3, .5, 'triangle', 90); this.tone(110, .7, .8, 'sine', 30); this.hiss(.7, .7, 1600, 220, .4, this.rips[2], .6); for (let i = 0; i < 5; i++) this.hiss(.05, .12, 4200, 3200, 2, null, 1, .25 + i * .07 + Math.random() * .04) },
+  spit() { if (this.ok('spit', .07)) { this.tone(620, .09, .13, 'square', 260); this.hiss(.07, .14, 1800, 900, 1) } },
+  dive() { this.tone(1500, .4, .13, 'sawtooth', 300); this.hiss(.4, .34, 4200, 900, 1) },
+  gust() { if (this.ok('gust', .5)) { this.hiss(1, .42, 400, 1500, 1.2); this.hiss(1, .34, 1500, 500, 1.2, null, 1, .6) } },
+  warn(k) { if (!this.ok('warn', .06)) return; this.tone(880 + k * 110, .06, .2, 'square'); this.tone(1175 + k * 110, .07, .2, 'square', undefined, .07) },
+  charge() { this.rec('charge', .5); for (let i = 0; i < 4; i++) this.tone(988, .07, .16, 'square', undefined, i * .2) },
+  strike() { this.rec('bolt', .95); this.hiss(.3, .8, 5200, 300, .5); this.tone(180, .4, .6, 'sawtooth', 40); this.dip(.5, .15) },
+  boss() { if (this.want) this.play(2); this.rec('charge', .6, .8); for (let i = 0; i < 3; i++) { this.tone(294, .26, .28, 'sawtooth', 280, i * .38); this.tone(415, .26, .22, 'square', 392, i * .38 + .16) } this.hiss(.8, .5, 300, 1400, .7) },
+  // 나에게 생긴 일
+  tear() { this.dip(.3, .45); this.hiss(.5, 1, 1800, 500, .4, this.rips[0], .7); this.hiss(.2, .6, 3600, 700, .6, this.rips[3], 1); this.tone(330, .45, .4, 'sawtooth', 70); this.rec('slam', .8) },
+  guard() { this.tone(1175, .5, .22, 'sine'); this.tone(1760, .4, .12, 'sine'); this.tone(240, .2, .4, 'sine', 90); this.hiss(.2, .3, 3000, 6000, 1.5) },
+  graze() { if (this.ok('graze', .1)) { this.hiss(.2, .3, 1200, 6500, 1.4); this.tone(1175, .12, .12, 'sine', 1760) } },
+  // 장치마다 다른 세 음
+  item(i) { const m = [[0, 2, 4], [4, 0, 5], [7, 9, 7], [2, 5, 2], [0, 5, 10], [9, 7, 5], [5, 7, 10], [4, 7, 4], [1, 3, 6], [5, 9, 12], [10, 7, 10]][i] || [0, 2, 4]; this.run(m.map(n => n + 3), .2, .22, 'triangle', .075); this.run(m.map(n => n + 8), .16, .08, 'sine', .075); this.hiss(.25, .2, 2200, 5200, 1) },
+  bell() { for (const [f, g] of [[784, .4], [1568, .2], [2093, .14], [3136, .08]]) this.tone(f, 1.1, g, 'sine'); this.dip(.5, .3) },
+  pick(i) { if (!this.ok('pick', .04)) return; const t = this.ac.currentTime; this.pn = t - (this.pt || 0) < 1 ? Math.min(8, (this.pn || 0) + 1) : 0; this.pt = t; this.tone(this.note(6 + this.pn), .07, .09, 'sine') },
+  gate() { this.run([3, 5, 7, 10], .18, .16, 'triangle', .055); this.hiss(.3, .3, 1800, 4200, .8, this.rips[1], 1.3) },
+  dash() { this.rec('arrow', .5, .7); this.hiss(.9, .6, 500, 5200, .7); this.tone(98, .9, .28, 'sawtooth', 392); this.tone(200, .4, .4, 'sine', 70) },
+  over() { this.play(0); this.run([7, 4, 2, 0], .4, .18, 'triangle', .16) },
+  stage() { this.run([0, 4, 7, 10], .3, .14, 'triangle', .08) },
+  win() { this.play(1); this.run([0, 2, 4, 5, 7, 9, 10], .26, .2, 'triangle', .1); this.run([5, 7, 10], .9, .13, 'sine', 0); this.rec('heal', .5, 1, .3) },
+  star(i) { this.run([5 + i * 2, 10 + i * 2], .3, .22, 'triangle', .07); this.hiss(.12, .25, 5200, 7000, 2) },
+  tap() { this.start(); this.hiss(.05, .3, 2600, 1300, .8, this.rips[1], 1.5); this.tone(520, .06, .1, 'triangle', 700) }
 };
