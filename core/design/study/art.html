@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>디자인 갈래 보기</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>디자인 뱅크</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -42,7 +42,7 @@ function pick(r,keep){cur=r;history.replaceState(0,'','#'+r.id);
   document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===r.id));
   if(!keep){const b=$(`#grid [data-id="${r.id}"]`);if(b)b.scrollIntoView({block:'nearest'})}}
 function tabs(){const n=i=>D.rows.filter(r=>r.a===i).length,few=new Set(D.rows.map(r=>r.a)).size<11;
-  $('#tabs').replaceChildren(...[-1,...D.arts.keys()].filter(i=>i<0||n(i)).map(i=>{const b=el('button',i<0?`모두 ${D.rows.length}`:D.arts[i]+(few?' '+n(i):''));b.setAttribute('aria-pressed',i===art);b.onclick=()=>{art=i;tabs();grid();$('#grid').scrollTop=0;pick(list()[0])};return b}))}
+  $('#tabs').replaceChildren(...[-1,...D.arts.keys()].filter(i=>i<0||n(i)).map(i=>{const b=el('button',i<0?`디자인 뱅크 ${D.rows.length}`:D.arts[i]+(few?' '+n(i):''));b.setAttribute('aria-pressed',i===art);b.onclick=()=>{art=i;tabs();grid();$('#grid').scrollTop=0;pick(list()[0])};return b}))}
 function grid(){$('#grid').replaceChildren(...list().map(r=>{const b=el('button');b.dataset.id=r.id;b.setAttribute('aria-label',r.n);const [f,x,y,n]=r.p;b.style.background=`url(art/${f}) ${x*25}% ${n>1?y*100/(n-1):0}%/500% ${n*100}%`;b.onclick=()=>pick(r,1);return b}))}
 addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:2,ArrowLeft:-1,ArrowUp:-2}[e.key];if(!d)return;const L=list(),i=L.indexOf(cur)+d;if(L[i]){e.preventDefault();pick(L[i])}});
 tabs();grid();pick(D.rows.find(r=>'#'+r.id===location.hash)||D.rows[0]);
