@@ -54,7 +54,7 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
 </style></head><body>
 <header><h1>캐릭터 시트 110명</h1><p>누르면 그 캐릭터의 시트가 열립니다.</p></header>
 <div id="pick"></div><p id="cnt" aria-live="polite"></p><div id="grid"></div>
-<div id="view" hidden role="dialog" aria-modal="true"><div id="nav"><button id="back">모두 보기</button><button id="prev">이전</button><button id="next">다음</button></div><div id="sheet"></div></div>
+<div id="view" hidden role="dialog" aria-modal="true"><div id="nav"><button id="back">모두 보기</button><button id="old" aria-pressed="false">고치기 전 얼굴</button><button id="prev">이전</button><button id="next">다음</button></div><div id="sheet"></div></div>
 <script>
 const $=q=>document.querySelector(q),E=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k.filter(Boolean));return e};
 /* 먼저 그린 여섯. 나머지 104명은 cast/roster.json */
@@ -71,13 +71,13 @@ function draw(){L=ALL.filter(hit);$('#cnt').textContent=L.length?L.length+'명':
  document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.f]===b.dataset.v))}
 $('#pick').append(...F.map(([k,,vs,all])=>E('div',{},...['',...vs].map(v=>{const b=E('button',{textContent:v||all,onclick(){S[k]=v;draw()}});b.dataset.f=k;b.dataset.v=v;return b}))));
 /* 그리는 코드를 고치면 V를 올린다. 안 올리면 브라우저가 옛 파일을 네 시간 들고 있다 */
-const V=3,js=s=>new Promise((ok,no)=>document.body.append(E('script',{src:s+'?v='+V,onload:ok,onerror:()=>no(new Error(s))}))),got={};
+const V=4,js=s=>new Promise((ok,no)=>document.body.append(E('script',{src:s+'?v='+V,onload:ok,onerror:()=>no(new Error(s))}))),got={};
 /* 그리는 코드는 처음 한 명을 열 때 받는다 */
 const kit=()=>ready||(ready=(async()=>{const api=new Promise(r=>window.GALLERY=r);for(const f of ['turn','nari','faces','nari-card','kit','mongto','kettle','bawoo','seokyeok','songhwa','mood','one'])await js(f+'.js');return api})().catch(e=>{ready=null;throw e}));
 const box=(vb,cl='')=>`<svg class="${cl}" viewBox="${vb}" width="100%"><use href="#S"/></svg>`,esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 async function open(){const id=location.hash.slice(1),r=ALL.find(x=>x.id===id),v=$('#view');if(!r){v.hidden=true;document.body.style.overflow='';cur=null;return}
  cur=r;v.hidden=false;v.scrollTop=0;document.body.style.overflow='hidden';$('#sheet').innerHTML='<p id="wait">시트를 그리는 중입니다</p>';
- try{const K=await kit();if(r.group)await(got[r.group]||(got[r.group]=js(`cast/${r.group}.js`).catch(e=>{delete got[r.group];throw e})));if(cur!==r)return;
+ try{const K=await kit();if(r.group)await(got[r.group]||(got[r.group]=js(`cast/${r.group}.js`).catch(e=>{delete got[r.group];throw e})));if(cur!==r)return;const was=OLD_FACE.has(id);$('#old').setAttribute('aria-pressed',was);$('#old').textContent=was?'고친 얼굴':'고치기 전 얼굴';
   const c=Cards[r.id],svg=K.one(r.id).replace(/^<div[^>]*><svg viewBox="0 0 1920 1080">/,'').replace(/<\/svg><\/div>$/,'');v.style.setProperty('--bg',c.bg||'#EDECE8');
   $('#sheet').innerHTML=`<svg width="0" height="0" style="position:absolute"><g id="S">${svg}</g></svg><div id="full">${box('0 0 1920 1080')}</div><div class="m"><h2>${esc(c.name)}</h2><p>${esc([r.role,r.gender!=='없음'&&r.gender,ageText(r)].filter(Boolean).join(' · '))}</p><div class="hero">${box('64 124 372 506')}</div><div class="sc">${box('452 124 1404 506')}</div><div class="fa">${c.faces.map((f,i)=>box(`${64+i*200.5} 656 188 220`)).join('')}</div><h3>꼭 지킬 것</h3><ol>${c.marks.map(m=>`<li>${esc(m)}</li>`).join('')}</ol><h3>색</h3><div class="col">${c.palette.map(([t,a,b])=>`<div><i style="background:linear-gradient(90deg,${a} 57%,${b} 57%)"></i><span>${esc(t)}<small>${a}</small></span></div>`).join('')}</div></div><div id="get"><h3>배경 없는 그림 받기</h3><div></div><p role="status"></p></div>`;
   get(K,r);
@@ -86,7 +86,7 @@ async function open(){const id=location.hash.slice(1),r=ALL.find(x=>x.id===id),v
 function get(K,r){const NM=['대표 자세','정면','3/4 앞','옆','3/4 뒤','뒤',...Cards[r.id].faces.map(f=>'얼굴 '+f.name)],say=$('#get p');
  $('#get div').append(...NM.map((n,i)=>E('button',{textContent:n,async onclick(){this.disabled=true;say.textContent='그림을 만드는 중입니다';try{const p=K.parts(r.id,1600)[i],u=URL.createObjectURL(await K.png(p)),a=E('a',{href:u,download:`${r.id}_${p.id}.png`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);say.textContent=`${n} 그림을 받았습니다`}catch(e){console.error(e);say.textContent='그림을 만들지 못했습니다. 다시 눌러 주세요.'}this.disabled=false}})))}
 const step=d=>{const l=L.includes(cur)?L:ALL;location.replace('#'+l[(l.indexOf(cur)+d+l.length)%l.length].id)};
-$('#back').onclick=()=>{location.hash='all'};$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#back').onclick=()=>{location.hash='all'};$('#old').onclick=()=>{const o=window.OLD_FACE;if(!cur||!o)return;o.has(cur.id)?o.delete(cur.id):o.add(cur.id);open()};$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 addEventListener('keydown',e=>{if(!cur)return;if(e.key==='Escape')location.hash='all';if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 addEventListener('hashchange',open);
 fetch('cast/roster.json').then(r=>r.json()).then(R=>{ALL=[...SEED,...R].map((r,n)=>({...r,n}));draw();open()}).catch(()=>{$('#cnt').textContent='목록을 불러오지 못했습니다. 새로 고쳐 주세요.'});
