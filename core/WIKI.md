@@ -180,7 +180,7 @@
 | 실적 레이더 · TOP100 보고서 갱신 | 월~토 10:23 전 기업 / 22:53 상위 50 | trig_019wcgM5ADZbEonDDQ6uruvG / trig_018sTSpLZn7QL3x5988a4PG5 |
 | 13F 분기 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
 | Paper 편집국 예약(저녁 점검 18:40 등) | — | handover `paper_*` |
-| 매주 새 디자인 자료 모으기(디자인팀) | 일 13:48, 첫 12/27 — 12/24 편지 때는 석스님 허용 전(꺼짐) | id 아직 못 받음 — 새 카드는 `core/design/study/elements/<팀>-wk-<이름>/`·`study/weekly/`에 PR |
+| 매주 새 디자인 자료 모으기(디자인팀) | 일 13:48, 첫 12/27 — 12/24 편지 때는 석스님 허용 전(꺼짐) | id 아직 못 받음 — 실물만 모음, 규칙 `core/design/study/실물.md`(12/24 17:02 석스님, 만든 견본 넣지 않음) |
 | 표지 그림실 | 요청 오면 바로 + 매일 05:46·20:46 | trig_01LxQFrgeDomq8bTfkxBvft4 |
 | 지휘 결과 줍기 | 07~23시 매시 37분 | trig_01AkR98HZjKHNBAFb11G7rmz |
 | Vooy 카드 보내기·받기 | 매일 17:41 / 18:43 | trig_014EVVUEU3zrzFWQRwvbWdMY / trig_01KotVEhCDoMrmxFRT23pYCQ |

@@ -1,2 +1,0 @@
-- 12/24 마침: 카드 일곱 장(cone-tent, jelly-rim, mandarin-line, nautilus-three, nudi-white-gap, ring-pocket, volvox-inside). 화면 고침 넷: 청자고둥 세모 방향, 앵무조개 표본 수 80→65, 해파리 시간 셈, 산소 단위. 남은 것: 훑음.jsonl과 사진 주소는 앞사람이 남기지 않아 없음
-- 18:1x 마침(실물): 만다린피시 남색 테, 파란고리문어 주머니 고리, 갯민숭달팽이 흰 띠. 카드 글은 마지막에 함께. 다음: 청자고둥, 앵무조개, 해파리, 볼복스, 헤켈

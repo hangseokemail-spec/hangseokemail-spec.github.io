@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750" width="1000" height="750" font-family="Pretendard, sans-serif"><rect width="1000" height="750" fill="#fff"/>
-<rect x="60" y="130" width="880" height="400" fill="#4f8a35"/>
-<g fill="#e9eae6" stroke="#27312a" stroke-width="1.6"><path d="M60 130H640L820 155L640 180H60Z"/><path d="M60 180H300L480 205L300 230H60Z"/><path d="M60 230H560L740 255L560 280H60Z"/><path d="M60 280H220L400 305L220 330H60Z"/><path d="M60 330H640L820 355L640 380H60Z"/><path d="M60 380H300L480 405L300 430H60Z"/><path d="M60 430H560L740 455L560 480H60Z"/><path d="M60 480H220L400 505L220 530H60Z"/></g>
-<g stroke="#27312a" stroke-width="1.4" stroke-dasharray="4 5"><path d="M140 112V548M345 112V548M520 112V548M880 112V548"/></g>
-<text x="60" y="72" font-size="34" font-weight="800" fill="#1b2430">판은 뾰족해지고, 사이는 풀밭이 된다</text>
-<g font-size="20" font-weight="600" fill="#1b2430" text-anchor="middle"><text x="140" y="580">길 100</text><text x="345" y="580">75 : 25</text><text x="520" y="580">50 : 50</text><text x="880" y="580">풀 100</text></g>
-<text x="60" y="640" font-size="19" fill="#4b5663">하이라인 설계 그림에 적힌 섞는 비율 100 : 0, 75 : 25, 50 : 50, 25 : 75, 0 : 100</text>
-<text x="60" y="672" font-size="19" fill="#4b5663">판 너비와 끝 길이는 그림의 꼴을 따라 어림했다</text></svg>
