@@ -43,13 +43,14 @@ try:
     conf = os.path.join(T, 'c.json')
     with open(conf, 'w') as f:
         json.dump({'start_pct': 70, 'urgent_pct': 90, 'goal_pct': 50, 'dest': 'd:보관', 'caches': [{'path': 'cache/x'}, {'path': '../out'}],
-                   'move': [{'path': 'docs', 'days': 21, 'urgent_days': 14}, {'path': 'docs2', 'days': 21, 'urgent_days': 14}]}, f)
+                   'move': [{'path': 'docs', 'days': 21, 'urgent_days': 14}, {'path': 'docs2', 'days': 21, 'urgent_days': 14}, {'path': 'pk', 'days': 21, 'urgent_days': 14, 'pack': True}]}, f)
     os.makedirs(os.path.join(T, 'out')); open(os.path.join(T, 'out', 'keep'), 'w').close()
     put('cache/x/a', 0)
     old, mid, new = put('docs/가 나.pdf', 30), put('docs/s/mid.pdf', 16), put('docs/new.pdf', 1)
     keep = [put('docs/broken.pdf', 30), put('docs/fail.pdf', 30), put('docs/app.db', 30), put('docs/.env', 30), put('docs/api_token.txt', 30),
             put('docs/note.txt', 30, b'x gh' + b'p_' + b'A' * 36), put('other/old.pdf', 90)]
     d2 = put('docs2/old.pdf', 30)
+    pk, pk_new, pk_env = put('pk/a/하나.txt', 30), put('pk/b.txt', 1), put('pk/.env', 30)
     pct = [60]
     D.df = lambda p='/': {'pct': pct[0]}
     assert D.offload(conf_path=conf)['moved'] == 0 and os.path.exists(old), '70% 아래에서 옮김'
@@ -60,7 +61,10 @@ try:
     assert not os.path.exists(old) and os.path.exists(os.path.join(T, 'drive', '보관/docs/가 나.pdf')) and not os.path.exists(d2)
     assert os.path.exists(mid) and os.path.exists(new) and all(map(os.path.exists, keep)), '남겨야 할 것을 지움'
     assert not os.path.exists(os.path.join(S, 'cache/x')) and os.path.exists(os.path.join(T, 'out', 'keep')), '목록·뿌리 밖을 건드림'
-    assert r['kept_secret'] == 3 and r['unverified'] == 2 and r['moved'] == 2, r
+    assert r['kept_secret'] == 4 and r['unverified'] == 2 and r['moved'] == 3, r
+    import tarfile
+    g = os.path.join(T, 'drive', '보관/pk'); assert tarfile.open(os.path.join(g, os.listdir(g)[0])).getnames() == ['a/하나.txt']
+    assert not os.path.exists(pk) and os.path.exists(pk_new) and os.path.exists(pk_env)
     assert not any(n in ('.env', 'api_token.txt', 'note.txt', 'app.db') for _, _, fs in os.walk(os.path.join(T, 'drive')) for n in fs), '키를 올림'
     pct[0] = 92
     r = D.offload(conf_path=conf)

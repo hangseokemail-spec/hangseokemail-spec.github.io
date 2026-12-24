@@ -11,7 +11,7 @@
                                                           임시 파일 정리 + 허브 core/signal/hq/inbox/ 에 '즉시' 편지(하루 한 번)
 
 키·본문은 다루지 않는다. 기록에는 경로·크기만(긴 글자열은 가림)."""
-import argparse, datetime as dt, filecmp, json, os, pwd, re, shutil, subprocess, sys, tempfile, time
+import argparse, datetime as dt, filecmp, json, os, pwd, re, shutil, subprocess, sys, tarfile, tempfile, time
 
 KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = os.environ.get('RUNNER_ROOT', '/srv/seoks')
@@ -449,20 +449,31 @@ def offload(dry=False, urgent=None, conf_path=None):
             continue
         work = tempfile.mkdtemp(prefix='offload-')
         try:
+            src, send, dst = p, sorted(files), f"{conf['dest']}/{m['path']}"
+            if m.get('pack'):   # 작은 파일이 수천 개인 자리는 한 묶음으로(드라이브는 파일마다 느리다)
+                src = os.path.join(work, 'up')
+                os.makedirs(src)
+                send = [f'{now():%Y%m%d-%H%M%S}.tar.gz']
+                with tarfile.open(os.path.join(src, send[0]), 'w:gz') as tar:
+                    for rel in sorted(files):
+                        tar.add(os.path.join(p, rel), rel, recursive=False)
+                with tarfile.open(os.path.join(src, send[0])) as tar:   # 다시 읽어 크기까지 맞는 것만 옮긴 것으로 친다
+                    packed = {x.name for x in tar if x.name in files and x.size == files[x.name][0]}
             lst, ok = os.path.join(work, 'files'), os.path.join(work, 'match')
             with open(lst, 'w', encoding='utf-8') as f:
-                f.write('\n'.join(sorted(files)) + '\n')
-            dst = f"{conf['dest']}/{m['path']}"
-            subprocess.run(['rclone', 'copy', p, dst, '--files-from-raw', lst, '--transfers', '4', '--drive-chunk-size', '8M', '--low-level-retries', '5', '-q'],
+                f.write('\n'.join(send) + '\n')
+            subprocess.run(['rclone', 'copy', src, dst, '--files-from-raw', lst, '--transfers', '4', '--drive-chunk-size', '8M', '--low-level-retries', '5', '-q'],
                            capture_output=True, timeout=1500)
             # 올리기가 일부 실패해도 아래 대조에서 맞은 파일만 지운다
-            subprocess.run(['rclone', 'check', p, dst, '--files-from-raw', lst, '--one-way', '--match', ok, '-q'], capture_output=True, timeout=600)
+            subprocess.run(['rclone', 'check', src, dst, '--files-from-raw', lst, '--one-way', '--match', ok, '-q'], capture_output=True, timeout=600)
             try:
                 with open(ok, encoding='utf-8') as f:
-                    match = {x for x in f.read().split('\n') if x in files}
+                    match = set(f.read().split('\n')) & set(send)
             except OSError:
                 match = set()
-        except subprocess.SubprocessError as e:
+            if m.get('pack'):
+                match = packed if match else set()
+        except (OSError, tarfile.TarError, subprocess.SubprocessError) as e:
             item['err'] = type(e).__name__
             match = set()
         finally:
