@@ -966,7 +966,7 @@
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "47 23 * * 1-5",
-    "17,47 0-5 * * 2-6"
+    "47 0-5 * * 2-6"
    ],
    "late_ok_min": 20,
    "author": [
@@ -976,7 +976,7 @@
    "cmd": [
     "(cd chart/tools && python intraday.py \"$RUNNER_CACHE/chart_px\")"
    ],
-   "timeout_min": 15,
+   "timeout_min": 30,
    "commit": {
     "paths": [
      "chart/data/intraday.json"
@@ -996,7 +996,7 @@
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
    "starve_min": 120,
-   "starve_why": "12/23 서버점검(API 실행기): 12/19 뒤 미국 장중 칸이 거의 다 밀림 — 장중 두 시간에 한 번은 맨 앞(30분마다는 큰 자리가 모자람) · 시간 한도 10→15분(12/19부터 507~535초로 늘어 넘침, 시세 받기 155초)"
+   "starve_why": "12/23 서버점검(API 실행기): 12/19 뒤 미국 장중 칸이 거의 다 밀림 — 장중 두 시간에 한 번은 맨 앞(30분마다는 큰 자리가 모자람) · 시간 한도 10→15분(12/19부터 507~535초로 늘어 넘침, 시세 받기 155초) · 12/24 B 실행기(a-takeover 안전망 0955): 12/24 00:17~05:17 여덟 칸 모두 15분에 끊김(CPU 350~400초, 같은 계산인 chart-daily 06:35도 1179초) → 30분마다를 한 시간마다(:47)로 줄이고 한도 30분(다음 칸과 안 겹침). 계산 줄이기(12/23 chart-daily 고침)는 같은 engine이라 이미 들어가 있음"
   },
   {
    "name": "core-decisions",
@@ -5104,7 +5104,7 @@
      "message": "많이 본 리포트 {kst_date} {kst_hm}(서버)"
     }
    ],
-   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/ · 12/7 브리프(C 서버, RUNBOOK 판정 15): 하루 4번 08:47·11:57·21:27·23:27(계약 23:47은 chart-intraday 23:47과 무거운 작업 같은 칸이라 20분 당김, 13~21시 피함) · 12/8 19:01 하루 10편 규칙 — 원문 PDF는 더 받지 않음(목록만 공개 core/reports). 원문은 report-pick이 고른 10편만",
+   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/ · 12/7 브리프(C 서버, RUNBOOK 판정 15): 하루 4번 08:47·11:57·21:27·23:27(계약 23:47은 chart-intraday 23:47과 무거운 작업 같은 칸이라 20분 당김, 13~21시 피함) · 12/8 19:01 하루 10편 규칙 — 원문 PDF는 더 받지 않음(목록만 공개 core/reports). 원문은 report-pick이 고른 10편만 · 12/24 금융 신선도: 허브 기본 사본에서 길게 돌아(한도 20분) 다른 허브 작업을 막을 수 있어 제 사본(rep)",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -5112,7 +5112,8 @@
       "core/kick/core-reports.txt"
      ]
     }
-   ]
+   ],
+   "own_clone": "rep"
   },
   {
    "lane": "signal",
@@ -6670,7 +6671,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs drawdown,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -6679,12 +6680,13 @@
     ],
     "message": "서버 작업 로그 끝 {kst_hm}(서버)"
    },
-   "note": "12/1 O-hq-12월1일판단 ⑤: 깨우기 core/runner/kick/log-tail.txt로만 돎 — deploy-site.log 끝 80줄과 wrangler 기록의 오류 둘레를 허브로(긴 글자열·키 냄새 나는 줄은 가림)",
+   "note": "12/1 O-hq-12월1일판단 ⑤: 깨우기 core/runner/kick/log-tail.txt로만 돎 — deploy-site.log 끝 80줄과 wrangler 기록의 오류 둘레를 허브로(긴 글자열·키 냄새 나는 줄은 가림) · 12/24: 제 사본(ops) — 허브 기본 사본이 막힐 때도 원인을 볼 수 있게",
    "where": "server",
    "where_why": "서버 로그",
    "mem_mb": 20,
    "mem_src": "추정",
-   "priority": 10
+   "priority": 10,
+   "own_clone": "ops"
   },
   {
    "name": "runner-journal",
@@ -7404,7 +7406,11 @@
      "futures"
     ],
     "note": "풀 일봉을 읽음 — 07:50 회차가 07:40 풀 뒤"
-   }
+   },
+   "after": [
+    "prices-daily"
+   ],
+   "after_why": "12/24 전략실(편지 20261224-1001): cron 06:36·07:50이 아침 내내 밀려 13~16시에 돎 → 시세 풀 뒤에 바로, cron은 안전망"
   },
   {
    "lane": "signal",
@@ -11571,7 +11577,7 @@
    "cron": [
     "40 21 * * *"
    ],
-   "late_ok_min": 120,
+   "late_ok_min": 300,
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -11606,7 +11612,10 @@
     "always": true
    },
    "need_1201": "아니오",
-   "note": "O-hq-리포트10(12/8 19:01 석스님 \"20페이지 이상되는 미국을 설명하는 것만 10편정도 받아.. 주말 포함해서 매일 10개.. 한번 받은거 또 받아서 2번 쓰는일 없게\"): core/reports/daily10.py — 네이버·텔레그램 후보·한경 컨센서스·대기열에서 20쪽↑·미국 점수 16↑·정기물 아님, 관심 축 7·그 밖 3, 증권사·축 3편까지. 고른 10편만 드라이브 리포트함에, 전문 글은 서버 share/reports/text. 주말은 대기열에서. 매일 21:40(13~21시 heavy 피함) · 4판(12/9 19:13 석스님 \"하루 10개까지 하지 말고.. 1~4개 정도까지만 … 국내용이면 아예 모으지 마\"): --n 4, 코드 거르기 + 앞 3쪽 국내·글로벌 판정(work 등급) 통과·깊이 3↑만, 대학 리서치도 이 문으로 · 5판(12/9 19:29·19:30): --n 2(둘째 편은 깊이 4↑), 드라이브 정리 — 리포트함 바로 아래 = 대기열(앞으로 읽을 것)만, 고른 것 → 브리프 선정 리포트, 떨어진 것·지난 것 → 탈락 · 6판(12/9 19:49): --n 3(둘째·셋째 깊이 4↑), 판정은 표지+목차만(Sonnet), 드라이브 이름에 (N쪽), 고정 원천(feeds) 포함 · 12/10 렌즈 늦음(일감 20261210-1136): 12/9 회차가 드라이브 정리(옮기기 193건)로 45분 시간 초과 → 고른 것·state 못 적어 카드 0장·00:10 렌즈가 어제 논리 넘김. 이제 고른 것은 정리 전에 먼저 저장(day 파일 tidy pending→done), 정리는 시작 30분 넘으면 다음 회차(PICK_TIDY_MIN), 시간 한도 60분"
+   "note": "O-hq-리포트10(12/8 19:01 석스님 \"20페이지 이상되는 미국을 설명하는 것만 10편정도 받아.. 주말 포함해서 매일 10개.. 한번 받은거 또 받아서 2번 쓰는일 없게\"): core/reports/daily10.py — 네이버·텔레그램 후보·한경 컨센서스·대기열에서 20쪽↑·미국 점수 16↑·정기물 아님, 관심 축 7·그 밖 3, 증권사·축 3편까지. 고른 10편만 드라이브 리포트함에, 전문 글은 서버 share/reports/text. 주말은 대기열에서. 매일 21:40(13~21시 heavy 피함) · 4판(12/9 19:13 석스님 \"하루 10개까지 하지 말고.. 1~4개 정도까지만 … 국내용이면 아예 모으지 마\"): --n 4, 코드 거르기 + 앞 3쪽 국내·글로벌 판정(work 등급) 통과·깊이 3↑만, 대학 리서치도 이 문으로 · 5판(12/9 19:29·19:30): --n 2(둘째 편은 깊이 4↑), 드라이브 정리 — 리포트함 바로 아래 = 대기열(앞으로 읽을 것)만, 고른 것 → 브리프 선정 리포트, 떨어진 것·지난 것 → 탈락 · 6판(12/9 19:49): --n 3(둘째·셋째 깊이 4↑), 판정은 표지+목차만(Sonnet), 드라이브 이름에 (N쪽), 고정 원천(feeds) 포함 · 12/10 렌즈 늦음(일감 20261210-1136): 12/9 회차가 드라이브 정리(옮기기 193건)로 45분 시간 초과 → 고른 것·state 못 적어 카드 0장·00:10 렌즈가 어제 논리 넘김. 이제 고른 것은 정리 전에 먼저 저장(day 파일 tidy pending→done), 정리는 시작 30분 넘으면 다음 회차(PICK_TIDY_MIN), 시간 한도 60분",
+   "starve_min": 1200,
+   "miss_alert": true,
+   "starve_why": "12/24 전략실(flow 수집멈춤 reports): 12/18·19·21·23의 21:40 칸이 기록 없이 사라짐 — 늦음 한도 120→300분, 어제 뒤 못 돌았으면 맨 앞, 못 돌면 알림"
   },
   {
    "name": "report-card",
@@ -11846,7 +11855,8 @@
     }
    ],
    "need_1201": "아니오",
-   "note": "O-hq-리포트10: backlog.json who=gemini(+B가 36시간 안에 못 한 것)를 제미나이로 카드화, 회당 12편. 다 끝나면 할 일 없이 지나감"
+   "note": "O-hq-리포트10: backlog.json who=gemini(+B가 36시간 안에 못 한 것)를 제미나이로 카드화, 회당 12편. 다 끝나면 할 일 없이 지나감 · 12/24 금융 신선도: 허브 기본 사본에서 길게 돌아(한도 110분) 다른 허브 작업을 막을 수 있어 제 사본(gem)",
+   "own_clone": "gem"
   },
   {
    "name": "report-card-import",
@@ -12350,11 +12360,12 @@
    "where_why": "시세 풀(현재가)을 읽고 야후는 서버에서 하루 한 번만",
    "mem_mb": 150,
    "mem_src": "추정(yfinance·pandas, 137종목 차례로)",
-   "note": "수치 자동화 5(12/9 B 실행기, 제미나이 조사 20261208-gem-revisions-source: 무료 최선 = yfinance): TOP100 100 + 레이더 명부 137곳(겹침 빼고 137) → core/data/yf_est.json(종목마다 기간 0q·+1q·0y·+1y 원값 + 코드 파생 칸 fpe·egt·rev30·trend30_pct·tgt·n). 종목당 3초, 429가 3번 이어지면 그날 멈추고 받은 것만. 07:45 gaps-fill-top100이 TOP100 빈 칸 fpe·egt·tgt만 이 파일로 채움(src pool:yf_est). 그림자 원천(consumers.json yf_est) — 비공식 길이라 약관·차단 위험(제미나이 risk 1~4), 막히면 Finnhub 무료 /stock/price-target(tgt)로 대체. 12/9 컨센서스 이력: run마다 종목별 eps1y·rev30·sales1y·tgt를 공동 장부 yf_est:<티커>:<칸>에 하루 한 줄씩(덮어쓰기 없음, 서버 data/series — 커밋 대상 아님) · 12/10 B 실행기 [추정 — 커밋 시각 기준]: 07:20 시각이 아침 줄에 밀려 08:1x~08:27 허브 저장소를 붙들어 brief-lock이 못 돎 → 08:45로(브리프 공개 뒤). 07:45 gaps-fill-top100은 전날 파일을 읽음(그림자 원천)",
+   "note": "수치 자동화 5(12/9 B 실행기, 제미나이 조사 20261208-gem-revisions-source: 무료 최선 = yfinance): TOP100 100 + 레이더 명부 137곳(겹침 빼고 137) → core/data/yf_est.json(종목마다 기간 0q·+1q·0y·+1y 원값 + 코드 파생 칸 fpe·egt·rev30·trend30_pct·tgt·n). 종목당 3초, 429가 3번 이어지면 그날 멈추고 받은 것만. 07:45 gaps-fill-top100이 TOP100 빈 칸 fpe·egt·tgt만 이 파일로 채움(src pool:yf_est). 그림자 원천(consumers.json yf_est) — 비공식 길이라 약관·차단 위험(제미나이 risk 1~4), 막히면 Finnhub 무료 /stock/price-target(tgt)로 대체. 12/9 컨센서스 이력: run마다 종목별 eps1y·rev30·sales1y·tgt를 공동 장부 yf_est:<티커>:<칸>에 하루 한 줄씩(덮어쓰기 없음, 서버 data/series — 커밋 대상 아님) · 12/10 B 실행기 [추정 — 커밋 시각 기준]: 07:20 시각이 아침 줄에 밀려 08:1x~08:27 허브 저장소를 붙들어 brief-lock이 못 돎 → 08:45로(브리프 공개 뒤). 07:45 gaps-fill-top100은 전날 파일을 읽음(그림자 원천) · 12/24 금융 신선도: 허브 기본 사본을 길게 쥠(sp500 11:5x~12:10에 다른 허브 작업·log-tail 멈춤) → 제 사본(yf)",
    "need_1201": "아니오",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "own_clone": "yf"
   },
   {
    "name": "yf-est-sp500",
@@ -12380,11 +12391,12 @@
    "where_why": "시세 풀(현재가)을 읽고 야후는 서버에서 하루 한 번만",
    "mem_mb": 150,
    "mem_src": "추정(yfinance·pandas, 약 370종목 차례로)",
-   "note": "석코노미 v2.1 판정 1(12/13 수신기 — B 대안 채택, B 실행기): yf_est 명부(TOP100·레이더 133곳)만으로는 next_scan 판정 업종 65곳 중 51곳이 '가격만'이라 S&P 500 나머지(chart/db/sp500.csv에서 앞 명부를 뺀 약 370종목)를 따로 받는다 → core/data/yf_est_sp500.json(+1y 행·파생 칸만, 받은 날 got, 못 받은 날은 5일 안 지난 값을 carried로). 본 yf-est(08:45) 뒤 09:40 — 같은 야후 길을 겹쳐 두드리지 않게. 종목당 3초(약 25~35분), 429 세 번이면 그날 멈추고 받은 것만. 공동 장부 이력도 같이(yf_est:<티커>:<칸>). 읽는 쪽: next_scan(--est2)·week_pool lead_vs_est가 두 파일을 합쳐 읽음(yf_est.json 우선). 토 07:00 seokonomy-pool은 금 09:40 판을 읽는다. 켜짐 확인은 전략실 · 두 번째 시각(12/13): --max-sec 3000(50분)에서 받은 것까지 쓰고 끝냄, 제한 60분, 전부 실패면 rc 1, 읽는 쪽은 got 5일 안만",
+   "note": "석코노미 v2.1 판정 1(12/13 수신기 — B 대안 채택, B 실행기): yf_est 명부(TOP100·레이더 133곳)만으로는 next_scan 판정 업종 65곳 중 51곳이 '가격만'이라 S&P 500 나머지(chart/db/sp500.csv에서 앞 명부를 뺀 약 370종목)를 따로 받는다 → core/data/yf_est_sp500.json(+1y 행·파생 칸만, 받은 날 got, 못 받은 날은 5일 안 지난 값을 carried로). 본 yf-est(08:45) 뒤 09:40 — 같은 야후 길을 겹쳐 두드리지 않게. 종목당 3초(약 25~35분), 429 세 번이면 그날 멈추고 받은 것만. 공동 장부 이력도 같이(yf_est:<티커>:<칸>). 읽는 쪽: next_scan(--est2)·week_pool lead_vs_est가 두 파일을 합쳐 읽음(yf_est.json 우선). 토 07:00 seokonomy-pool은 금 09:40 판을 읽는다. 켜짐 확인은 전략실 · 두 번째 시각(12/13): --max-sec 3000(50분)에서 받은 것까지 쓰고 끝냄, 제한 60분, 전부 실패면 rc 1, 읽는 쪽은 got 5일 안만 · 12/24 금융 신선도: 허브 기본 사본을 길게 쥠(sp500 11:5x~12:10에 다른 허브 작업·log-tail 멈춤) → 제 사본(yf)",
    "need_1201": "아니오",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "own_clone": "yf"
   },
   {
    "name": "radar-consensus",
@@ -13222,7 +13234,7 @@
    "nice": 5,
    "mem_mb": 80,
    "mem_src": "잼 — 12/10~12/19 실행 기록 최고 66MB(예전 150은 추정). 100 아래라 작은 자리에서도 돈다",
-   "timeout_min": 4,
+   "timeout_min": 6,
    "skip_if": "test ! -s \"digest/day/$(TZ=Asia/Seoul date +%F)/am.json\"",
    "checkouts": [
     {
@@ -13231,11 +13243,13 @@
     }
    ],
    "cmd": [
-    "LEDGER_DIR=\"$PWD\" python3 \"$RUNNER_TMP/hub/core/brief/tools/importance.py\" compute --date $(TZ=Asia/Seoul date +%F) --kinds am"
+    "LEDGER_DIR=\"$PWD\" python3 \"$RUNNER_TMP/hub/core/brief/tools/importance.py\" compute --date $(TZ=Asia/Seoul date +%F) --kinds am",
+    "LEDGER_DIR=\"$PWD\" python3 \"$RUNNER_TMP/hub/core/brief/tools/importance.py\" recall --date $(TZ=Asia/Seoul date +%F) || echo '다시 꺼내기 실패 — 04:35 회차 것 그대로'"
    ],
    "commit": {
     "paths": [
-     "digest/day"
+     "digest/day",
+     "digest/recall_state.json"
     ],
     "message": "선행·선점 중요도 I {kst_date} {kst_hm}(서버 brain-imp)"
    },
@@ -13245,7 +13259,8 @@
    "skip_if_timeout": 10,
    "lane_why": "12/22 판 실측 I 0장 — main 줄이 새벽에 밀려(04:30 feed-blogs가 05:15 시작, brain-recall 04:35 기록 없음) 05:42 칸이 사라진 것으로 봄. 5초짜리 작업이라 quick 줄로, 칸 늦음 10분까지(05:55 slate 전). 12/22 점선면 차트·AI 뇌 이어받기",
    "audit_daily": true,
-   "audit_daily_why": "12/23 B 실행기(금융 순환 남은 빈 곳 0740, slot_audit만 읽음 — 실행기 동작은 그대로): 05:47·05:50은 am.json이 늦거나 바뀌었을 때 다시 재는 예비 칸(같은 카드면 바로 끝). 판에 붙었는지는 slate imp_status·brain-metrics apply가 따로 본다 — 12/23 05:42 정상, 05:47·05:50은 nd-telegram 실패 회차(05:49~06:08)가 큰 자리를 쥔 사이 사라짐"
+   "audit_daily_why": "12/23 B 실행기(금융 순환 남은 빈 곳 0740, slot_audit만 읽음 — 실행기 동작은 그대로): 05:47·05:50은 am.json이 늦거나 바뀌었을 때 다시 재는 예비 칸(같은 카드면 바로 끝). 판에 붙었는지는 slate imp_status·brain-metrics apply가 따로 본다 — 12/23 05:42 정상, 05:47·05:50은 nd-telegram 실패 회차(05:49~06:08)가 큰 자리를 쥔 사이 사라짐",
+   "chain_why": "12/24 전략실(편지 20261224-0856): brain-recall 05:48 칸이 허브 잠금에 밀려 사라져 05:42 중요도가 다시 꺼내기에 안 들어감 → 여기서 이어 돌림"
   },
   {
    "name": "brain-recall",
@@ -13254,8 +13269,7 @@
    "where": "server",
    "priority": 5,
    "cron": [
-    "35 4 * * 2-6",
-    "48 5 * * 2-6"
+    "35 4 * * 2-6"
    ],
    "late_ok_min": 40,
    "starve_min": 1200,
@@ -16582,8 +16596,8 @@
    ],
    "where": "server",
    "where_why": "비공개 장부와 서버 줄 세우기",
-   "mem_mb": 120,
-   "mem_src": "클라우드 5초(추정)",
+   "mem_mb": 90,
+   "mem_src": "클라우드 5초(추정) · 12/24: 큰 자리 줄에서 한 시간 밀려 작은 자리로(90)",
    "timeout_min": 10,
    "cron": [
     "20 9 * * 0"
@@ -16612,6 +16626,108 @@
    "settle": {
     "skip": "점검"
    }
+  },
+  {
+   "lane": "quick",
+   "priority": 9,
+   "repo": "hangseokemail-spec.github.io",
+   "timeout_min": 6,
+   "nice": 5,
+   "where": "server",
+   "mem_mb": 90,
+   "mem_src": "추정(지수·보유 30여 개 일봉·JSON, 표준 라이브러리) — 12/18 120→90: light_mb(100) 위라 아침 창에 큰 자리를 기다리다 밀림",
+   "need_1201": "아니오",
+   "name": "stance-recheck-1227",
+   "cron": [
+    "40 8 27 12 *"
+   ],
+   "cmd": [
+    "python3 core/stance/stance.py check --day 2026-12-27 --force \"12/26 잠정 결론 다시 확정(네온 한도 27일 08:29 풀림)\" --hub . --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/stance",
+      "core/agents/tasks/req"
+     ],
+     "message": "대세 협의체 열기·재료·세 자리 요청(서버 stance-check) {kst_date} {kst_hm}",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/relstrength",
+      "wealth/stance"
+     ],
+     "message": "보유 종목 상대 강도·협의체 재료 {kst_date} {kst_hm}(서버 stance-check)"
+    }
+   ],
+   "where_why": "공동 시세 풀(지수 종가)·허브 재료를 읽고 공개 core/stance·req에 씀(보유 없음) · 보유 종목 상대 강도(17절)는 비공개 장부를 붙여 wealth/relstrength·wealth/stance/<날짜>/relstrength.json에만(공개 재료엔 걸린 수만)",
+   "note": "12/24 코디네이터: 26일 정기 회차에서 네온이 빠지면 잠정 → 27일(일) 08:40 다시 열어 네온 의견을 받고 페이블이 확정. 28일 09:20 가족 계좌 계산 전. 일요일은 정기 시각표에 없어 한 번짜리. 27일 뒤 지움",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "after": [
+    "prices-daily"
+   ],
+   "retry": {
+    "times": 8,
+    "every_min": 15,
+    "until": "11:30"
+   },
+   "est_min": 2,
+   "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)",
+   "late_ok_min": 120
+  },
+  {
+   "lane": "quick",
+   "priority": 9,
+   "repo": "hangseokemail-spec.github.io",
+   "timeout_min": 6,
+   "nice": 5,
+   "where": "server",
+   "mem_mb": 80,
+   "mem_src": "추정(일봉 30개·JSON)",
+   "need_1201": "아니오",
+   "name": "stance-recheck-1227-tick",
+   "cron": [
+    "*/10 9-14 27 12 *"
+   ],
+   "cmd": [
+    "python3 core/stance/stance.py tick --only decide --hub .",
+    "python3 core/stance/stance.py tick --only apply --hub . --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/stance",
+      "core/b/inbox",
+      "core/signal/hq/inbox"
+     ],
+     "message": "대세 재확정 결정·반영 일감(서버 stance-recheck-1227-tick) {kst_date} {kst_hm}"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/alerts.jsonl",
+      "wealth/stance"
+     ],
+     "message": "대세 카드 {kst_date} {kst_hm}(서버 stance-apply)"
+    }
+   ],
+   "where_why": "결정(공개 log)을 보고 B inbox Opus 반영 일감 + 비공개 장부 alerts.jsonl에 대세 카드(계좌별 표는 장부 todo.json)",
+   "note": "12/24: 27일(일) 재확정 회차의 결정·반영 — 일요일엔 stance-decide·apply가 안 돎. 27일 뒤 지움",
+   "est_min": 2,
+   "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)"
   }
  ],
  "server": {
@@ -16660,6 +16776,7 @@
     "seokonomy-lock",
     "seokonomy-release",
     "fresh-gate-brief",
+    "grok-close-digest",
     "brief-precheck",
     "brief-lock",
     "brief-switch",

@@ -40,6 +40,9 @@
   "첫 화면과 이름": ["c1-one-face", "c4-title-is-puzzle", "c1-letter-prop", "c1-back-to-goal", "p-tile-block-title", "p-syrup-wall-throwup", "p-wheel-race-title", "p-chisel-adventure-title", "y-word-behind", "y-just-before"],
   "단계 고르기와 지도": ["c4-next-stop-map", "w-na-brick-hills", "w-ore-bismuth-steps", "c1-room-dots", "u-eu-dome-beam", "w-fea-argus-ball"],
   "놀이판": ["c7-dye-before-drop", "c4-mouth-lanes", "u-eu-turned-plan", "u-land-ghost-bend", "w-ameu-azulejo-quarter", "w-asia-dot-loop", "c2-iso-faces", "u-sa-peg-shadow"],
+  "처음 배우기": ["c4-gaze-lesson", "c6-body-first", "c7-dye-before-drop"],
+  "상점과 모으기": ["w-min-gold-atlas", "u-rt-white-casts", "m-skin-lock", "p-showcard-one-stroke"],
+  "이야기 장면": ["c5-step-in", "x-kr1-one-red-word", "x-ball-vessel", "m-two-beat"],
   "손맛": ["q-gourd-combo", "q-kwang-scale", "q-funny-miss", "q-beat-ahead", "c3-merge-pop", "c3-chain-count", "c3-kind-jump", "m-hitstop-formula"],
   "판 끝과 보상": ["q-egg-candle", "q-drum-hush", "c7-eyes-to-friends", "p-truck-panel-frames", "p-score-two-fields", "m-pearl-black-gap", "t-burst-when-right"],
   "캐릭터와 표정": ["m-one-page", "m-cast-silhouette", "m-small-ladder", "m-two-beat", "m-one-thing", "m-skin-lock", "m-brawl-eyes", "c2-three-tone"]
