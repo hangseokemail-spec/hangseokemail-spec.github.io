@@ -2,8 +2,8 @@
 # 종이비행단 v1.0.0: 서버 프로그램(127.0.0.1:18420), 화면, 주소, 드라이브 기록 타이머. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
 # 되돌리기는 server/SERVER.md 맨 아래
 set -euo pipefail
-H=ca2455f7a5af85db7f393f7e7d98df95fb23b3cd
-A=7b14097761488ea6f018cb06c7aa12426b3d22b60141bbb64c16019a1b50a365
+H=4effb8abc8dca4b7561b0bf21e361cb4c3daa0c9
+A=d2692d412fac66c2dcfb9192450e03a375da3f32c57176ed9071d3643b6a9b5a
 N=75
 SERVER_FILES='6c6123276845b57c704a5aefeffe1b0542dbc2b01c934fb8d5268d4eb607db3f  server/SERVER.md
 9a7f3cca0286f98df8947e7dd370121640ac8e8fd33c85884f51a7d71390c963  server/admin.js
