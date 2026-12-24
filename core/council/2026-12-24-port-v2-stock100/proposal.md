@@ -29,3 +29,17 @@ Owner decided (12/24, twice): normal times 100% equity; accept bear drawdown up 
 3. Bonds+gold vs bonds only.
 4. Implementation in the live engine (two boards, two held states, ledger/order sheet, transition from current v2 holdings, notifications).
 Answer: verdict first, numbered findings with numbers.
+
+## 페이블 review 2 (12/24, true single-portfolio engine in fable2/core.py)
+Verdict: adopt with changes.
+- Blend sound: true combined Friday 13.6/−33.5 vs sleeve 13.6/−33.6; no look-ahead.
+- Calendar: live engine checks on week-last trading day → v2.1 13.2/−37.5 (bonds+gold), 13.2/−34.9 (bonds only). v2 13.8/−30.2.
+- −50% robustness (6 calendars, bonds+gold): lag ≤20, shift ±3pp: worst −45.5 (cost 0.05%), −46.8 (0.15%), −48.8 (0.30%), 0% beyond −50. Lag 40: 5% beyond −50; lag 60: 12% (worst −52.8; with 0.30% cost −56.3).
+- Holds if stage changes execute within ~4 weeks. Earlier thresholds (+3pp) trims worst to ~−41 for −0.4pp CAGR.
+- Stage-0 worst DD −24.8~−27.4 (inside −30). 5y 15.5/−31.1 vs v2 18.2/−29.4. Turnover ~8.3×/yr.
+- Bonds+gold vs bonds only: tie. Dependence is on Treasuries (no TLT and no IEF: −45.2/−47.4 live).
+- Live traps: persist both boards' held lists + stage; defense board keeps running at k=0 (boards differ on 39% of check days); stage flags need own function on check-day close; DD_BEAR → −0.50; order sheet shows one net target; no transition trades today (boards identical at 12/18, stage 0, SPY −5.4% from high); show SPY distance to −15/−20/−25 and stage weekly; hard rule: stage change executes at the next close (checked daily, not weekly).
+
+## Adopted changes to the proposal
+- Stage is checked every trading day on the confirmed close and a stage change trades at the next close (only the boards' contents stay weekly).
+- Keep bonds+gold (owner's words; tie with bonds only).
