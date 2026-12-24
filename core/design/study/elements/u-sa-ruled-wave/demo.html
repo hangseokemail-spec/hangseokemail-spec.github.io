@@ -2,20 +2,20 @@
 <style>
 *{margin:0}body{width:1366px;height:1024px;overflow:hidden;position:relative;background:#a8cfe2;color:#1c1512;font-family:Pretendard,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
 canvas{position:absolute;inset:0;width:1366px;height:1024px}
-h1{position:absolute;left:64px;top:46px;font-size:54px;font-weight:800;letter-spacing:-.035em;line-height:1.18}
-.c{position:absolute;left:1108px;width:220px}.c b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}.c span{display:block;font-size:20px;line-height:1.5;font-weight:500}
-.s{position:absolute;left:64px;top:984px;font-size:16px;color:#24343d}
+h1{position:absolute;left:92px;top:40px;font-size:46px;font-weight:300;letter-spacing:-.035em;line-height:1.2}h1 b{font-weight:700}
+.c{position:absolute;left:1120px;width:220px}.c b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}.c span{display:block;font-size:20px;line-height:1.5;font-weight:500}
+.s{position:absolute;left:92px;top:988px;font-size:16px;color:#24343d}
 </style>
 <canvas id="c" width="2732" height="2048"></canvas>
-<h1>북쪽으로 갈수록<br>여름 낮과 겨울 낮의 차이가 커진다</h1>
+<h1>낮 길이는 북쪽으로 갈수록 <b>크게 출렁인다</b></h1>
 <div class="c" id="t0"><b>싱가포르</b><span>여름 12시간 12분</span><span>겨울 12시간 3분</span></div>
 <div class="c" id="t1"><b>서울</b><span>여름 14시간 46분</span><span>겨울 9시간 34분</span></div>
 <div class="c" id="t2"><b>레이캬비크</b><span>여름 21시간 9분</span><span>겨울 4시간 7분</span></div>
-<div class="s">벽돌 한 장이 7일, 두 해 치. 벽 위쪽이 점선보다 높으면 낮이 12시간보다 길다. 위도와 날짜로 계산한 값</div>
+<div class="s">벽 높이가 그날 낮의 시간이다. 바닥이 0시간, 점선이 12시간. 벽돌 한 장이 7일, 두 해 치. 위도와 날짜로 계산한 값</div>
 <script>
 const g=document.getElementById('c').getContext('2d');g.scale(2,2);
 const R=Math.PI/180,L=(lat,d)=>{const e=Math.asin(Math.sin(23.44*R)*Math.sin(2*Math.PI*(d-80)/365.25));const v=(Math.sin(-.833*R)-Math.sin(lat*R)*Math.sin(e))/(Math.cos(lat*R)*Math.cos(e));return 24/Math.PI*Math.acos(Math.max(-1,Math.min(1,v)))};
-const X0=64,PX=1.36,DAYS=728,W=[{lat:1.35,base:352,h:112},{lat:37.57,base:578,h:112},{lat:64.15,base:900,h:150}],K=12.6; // 1시간 = 위로 12.6. 옆으로는 밀지 않는다(날짜 자리가 어긋난다)
+const X0=92,PX=1.33,DAYS=728,K=14.4,W=[{lat:1.35,base:306},{lat:37.57,base:556},{lat:64.15,base:924}].map(w=>({...w,h:12*K})); // 세 벽 모두 바닥이 0시간이고 1시간이 14.4px다
 const pt=(w,d,t)=>{const v=(L(w.lat,d)-12)*t;return[X0+d*PX,w.base-w.h*t-v*K]};
 const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));
 W.forEach((w,k)=>{
@@ -30,8 +30,10 @@ W.forEach((w,k)=>{
  // 위 테두리 물결
  g.strokeStyle='#3b120b';g.lineWidth=5;g.lineJoin='round';g.beginPath();for(let d=0;d<=DAYS;d+=2){const p=pt(w,d,1);d?g.lineTo(...p):g.moveTo(...p)}g.stroke();
  // 바닥 곧은 줄
- g.strokeStyle='#1c1512';g.lineWidth=3;g.beginPath();g.moveTo(X0-24,w.base+1.5);g.lineTo(X0+DAYS*PX+24,w.base+1.5);g.stroke();
- // 12시간 점선
- g.setLineDash([2,7]);g.lineWidth=2;g.lineCap='round';g.strokeStyle='#fff';g.beginPath();g.moveTo(X0,w.base-w.h);g.lineTo(X0+DAYS*PX,w.base-w.h);g.stroke();g.setLineDash([]);if(k){g.fillStyle='#24343d';g.font='600 17px Pretendard';g.textAlign='center';g.fillText('12시간',X0+(k==1?345:352)*PX,w.base-w.h-10)}
- document.getElementById('t'+k).style.top=(w.base-w.h-8)+'px'});
+ g.strokeStyle='#1c1512';g.lineWidth=3;g.beginPath();g.moveTo(X0-12,w.base+1.5);g.lineTo(X0+DAYS*PX+24,w.base+1.5);g.stroke();
+ // 세 벽에 같은 자: 바닥이 0시간, 점선이 12시간
+ g.setLineDash([2,7]);g.lineWidth=2;g.lineCap='round';g.strokeStyle='#fff';g.beginPath();g.moveTo(X0,w.base-w.h);g.lineTo(X0+DAYS*PX,w.base-w.h);g.stroke();g.setLineDash([]);
+ g.strokeStyle='#1c1512';g.lineWidth=2;g.beginPath();g.moveTo(X0-12,w.base);g.lineTo(X0-12,w.base-w.h);for(let h=0;h<=12;h+=3){g.moveTo(X0-12,w.base-h*K);g.lineTo(X0-(h%12?18:24),w.base-h*K)}g.stroke();
+ g.fillStyle='#1c1512';g.font='600 18px Pretendard';g.textAlign='right';g.textBaseline='middle';g.fillText('12시간',X0-28,w.base-w.h);g.fillText('0',X0-28,w.base-2);
+ document.getElementById('t'+k).style.top=(w.base-w.h+20)+'px'});
 </script></html>
