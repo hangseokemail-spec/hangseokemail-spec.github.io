@@ -312,17 +312,54 @@ def shape(j):
     return [f'{k} 칸의 모양이 다름' for k, ty in want.items() if j.get(k) is not None and not isinstance(j[k], ty)]
 
 
+def is_company(t):
+    """개별 회사의 주식이라고 확인되나 — 기본 정보에 ETF가 아니라고 적혀 있거나 나스닥100 명단에 있음. 모르면 아님."""
+    import companies
+    x = companies.get([t]).get(t) or {}
+    nd = (B.load(os.path.join(B.HUB, 'core', 'data', 'index_members.json'), {}) or {}).get('ndx100') or []
+    return x.get('etf') is False or t in {norm(n) for n in nd}
+
+
+def also_errors(p):
+    """목적의 예외(also)가 바르게 적혔나. 하나라도 틀리면 예외 전체를 쓰지 않고 그 계좌를 보류한다."""
+    import ports_council as PC
+    x = p.get('also') if isinstance(p, dict) else None
+    if x is None:
+        return []
+    if not isinstance(x, dict) or 'etf' in x and not (num(x['etf']) and 0 < x['etf'] <= 100) or not isinstance(x.get('names', []), list) or any(not isinstance(t, str) or not t.strip() for t in x.get('names', [])):
+        return ['계좌 목적의 예외(also)의 모양이 다름']
+    odd = [t for t in map(norm, x.get('names', [])) if t in PC.ETF_LIKE | US_ETF or not is_company(t)]
+    return [f'계좌 목적의 예외(also)에 개별 회사로 확인되지 않는 것이 있음({", ".join(odd)})'] if odd else []
+
+
 def also(p):
-    """목적(purpose.json 계좌의 also)에 적힌 예외 → (ETF 합의 상한 %, S&P 500 밖이지만 담아도 되는 회사들). 적지 않았거나 모양이 다르면 예외 없음."""
-    x = p.get('also') if isinstance(p, dict) and isinstance(p.get('also'), dict) else {}
-    etf, names = x.get('etf'), x.get('names')
-    return etf if num(etf) and 0 < etf <= 100 else 0, {norm(t) for t in names if isinstance(t, str)} if isinstance(names, list) else set()
+    """목적(purpose.json 계좌의 also)에 적힌 예외 → (ETF 합의 상한 %, S&P 500 밖이지만 담아도 되는 회사들). 적지 않았거나 하나라도 틀리면 예외 없음."""
+    x = (p.get('also') if isinstance(p, dict) and not also_errors(p) else None) or {}
+    return x.get('etf', 0), {norm(t) for t in x.get('names', [])}
 
 
 def us_ok(p, sp):
     """이 미국 계좌가 담을 수 있는 종목. S&P 500 명단을 읽지 못했으면 빈 것(확인하지 못한 것으로 멈춤)."""
     etf, names = also(p)
     return set(sp) | names | (US_ETF if etf else set()) if sp else set()
+
+
+def us_errors(b, p, sp):
+    """미국 계좌가 이 비중 {티커: %}을 담아도 되나 → 막는 이유들. 새 추천, 회의의 '그대로', 화면이 모두 이 검사를 거친다."""
+    import ports_council as PC
+    bad, (cap, names) = also_errors(p), also(p)
+    fund = [t for t in b if t in PC.ETF_LIKE | US_ETF]
+    if fund and not cap:
+        bad.append('미국 계좌에는 S&P 500 안의 회사만 담음(ETF가 들어 있음)')
+    elif any(t not in US_ETF for t in fund):
+        bad.append('담을 수 없는 ETF가 있음(채권·금·배당 ETF는 뺌)')
+    elif sum(b[t] for t in fund) > cap + 1e-6:
+        bad.append(f'ETF의 합이 {cap:g}%를 넘음')
+    if not sp:
+        bad.append('S&P 500 명단을 읽지 못함')
+    elif any(t not in sp and t not in names for t in b if t not in fund):
+        bad.append('S&P 500 밖의 회사가 있음')
+    return bad
 
 
 def advice_errors(x):
@@ -341,22 +378,24 @@ def held_now(L, a):
     return BK.fp_of(own), {norm(h['ticker']) for h in own}
 
 
-def advice(L, hub, a, kept, now):
-    """가진 종목에 대한 가장 새 조언 — 협의체를 거친 판단 파일이나 회의 기록(그대로·보류)에서만. 추천(rec)과 따로라 rec.stop이어도 보인다.
-    state: 없음(현금뿐) · 아직 · 있음. 그 뒤 달라진 것이 있으면 stale과 이유(why)를 달고 권고안(do)은 비운다."""
+def advice(L, hub, a, kept, now, mine=(), stop=False):
+    """가진 종목에 대한 가장 새 조언 — 추천으로 기록된 판단(mine의 judged)이나 끝난 회의의 기록(그대로·보류)에서만. 추천을 멈춘 동안(stop)에도 보이되 권고안(do)은 감춘다.
+    state: 없음(현금뿐) · 아직 · 있음. 회의가 자료를 본 때(seen) 뒤로 달라진 것이 있으면 stale과 이유(why)를 달고 권고안을 비운다."""
     fp, own = held_now(L, a)
     if not fp:
         return {'state': '없음'}
     got = [(x['at'], x['review'], None, '페이블') for x in kept if x.get('account') == a and not advice_errors(x.get('review'))]
-    for f in sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', a, '*.json')), reverse=True):
-        j = B.load(f)
-        if isinstance(j, dict) and j.get('at') and not advice_errors(j.get('review')) and not seats_errors(j):
-            got.append((str(j['at']), {'fp': j.get('fp'), **j['review']}, f'{a}/{os.path.basename(f)}', j.get('judge')))
+    for r in reversed(mine):
+        j = judged(L, r)
+        if j and j.get('at') and not advice_errors(j.get('review')):
+            got.append((str(j['at']), {'fp': j.get('fp'), **j['review']}, r['jid'], j.get('judge')))
             break
     if not got:
         return {'state': '아직'}
     at, x, jid, by = max(got, key=lambda g: D.ts_of(g[0]))
-    t, why = D.ts_of(at), []
+    t, why = D.ts_of(x.get('seen') or at), []
+    if any(D.ts_of(r['logged']) > D.ts_of(at) and r['jid'] != jid for r in mine):
+        why.append('그 뒤 추천이 새로 정해졌습니다')
     if x.get('fp') != fp:
         why.append('보유 종목이나 수량이 바뀌었습니다')
     facts = B.load(os.path.join(hub, 'core', 'share', 'facts.json'), {}) or {}
@@ -368,7 +407,7 @@ def advice(L, hub, a, kept, now):
         why.append('시장 판단이 바뀌었습니다')
     if now - t > dt.timedelta(days=ADVICE_D):
         why.append(f'{ADVICE_D}일이 지났습니다')
-    return {'state': '있음', 'at': at, 'by': by, 'jid': jid, 'stale': bool(why), 'why': why, 'basis': {'fp': x.get('fp')}, **{k: x[k] for k in ('verdict', 'body', *ADVICE)}, 'split': x.get('split') or [], **({'do': []} if why else {})}
+    return {'state': '있음', 'at': at, 'by': by, 'jid': jid, 'stale': bool(why), 'why': why, 'basis': {'fp': x.get('fp')}, **{k: x[k] for k in ('verdict', 'body', *ADVICE)}, 'split': x.get('split') or [], **({'do': []} if why or stop else {})}
 
 
 def rows_of(j):
@@ -470,19 +509,8 @@ def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sol
         if kind == 'irp' and sum(w for t, w in bp.items() if not safe_why(acc.get('safe'), t)) > 7000:
             bad.append('IRP 위험자산이 70%를 넘음(안전자산은 purpose.json의 irp_safe에 확인해 둔 상품만 셈)')
     else:
-        cap, names = also(acc)
+        bad += us_errors({t: w / 100 for t, w in bp.items()}, acc, sp500)
         co = [t for t in bp if t not in PC.ETF_LIKE | US_ETF]
-        fund = [t for t in bp if t not in co]
-        if fund and not cap:
-            bad.append('미국 계좌에는 S&P 500 안의 회사만 담음(ETF가 들어 있음)')
-        elif any(t not in US_ETF for t in fund):
-            bad.append('담을 수 없는 ETF가 있음(채권·금·배당 ETF는 뺌)')
-        elif sum(bp[t] for t in fund) > cap * 100:
-            bad.append(f'ETF의 합이 {cap:g}%를 넘음')
-        if not sp500:
-            bad.append('S&P 500 명단을 읽지 못함')
-        elif any(t not in sp500 and t not in names for t in co):
-            bad.append('S&P 500 밖의 회사가 있음')
         old = {r['t']: round(r['w'] * 100) for r in (base or {}).get('rows') or []}
         def one(b):      # 구글(GOOGL·GOOG)처럼 주식 종류만 다른 것은 한 회사로 합쳐서
             out = {}
@@ -586,8 +614,15 @@ def check_for(L, hub, a, P, log, now, sp=None, day=None):
 
 def sp500():
     import ports_council as PC
-    s = PC.sp500_now()
-    return s if len(s) > 480 else set()
+    return full(PC.sp500_now())
+
+
+SPX_MIN = 480
+
+
+def full(s):
+    """S&P 500 명단이 온전한가 — 일부만 읽혔으면 빈 것으로 돌려 멈추게 한다."""
+    return set(s) if len(s) > SPX_MIN else set()
 
 
 def kr_etfs(hub):
@@ -683,7 +718,7 @@ def waiting(L, a, at):
         t = D.ts_of(at)
     except (KeyError, TypeError, ValueError):
         return []
-    return [e for k, e in ((B.load(pj(L, 'queue.json'), {}) or {}).get('items') or {}).items() if k.split('|')[0] == a and e['state'] == '대기' and e['when'] == 'now' and D.ts_of(e['found']) <= t]
+    return [e for k, e in ((B.load(pj(L, 'queue.json'), {}) or {}).get('items') or {}).items() if k.split('|')[0] == a and e['state'] == '대기' and e['when'] == 'now' and D.ts_of(e['found']) < t]
 
 
 def same_as(j, r, alts):
@@ -1448,7 +1483,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
     ctx = ctx or context(L, hub, safe, now, fetch, bars, dry=off or not whole)
     shown = B.now() if live else now
     seen = shown_before(L, shown)
-    can = inside if inside is not None else sp500() if any(r['market'] == 'US' for r in safe) else set()
+    can = full(inside) if inside is not None else sp500() if any(r['market'] == 'US' for r in safe) else set()
     fresh = {k.split('|')[0] for k, e in (good(pj(L, 'queue.json'), {}).get('items') or {}).items() if e.get('state') == '대기' and e.get('when') == 'now'}      # 아직 답하지 않은 급한 소식이 있는 계좌
     nm, held, kept, opened = ctx['names'], good(pj(L, 'held.json'), {}), lines(L, 'decisions.jsonl') if reads(pj(L, 'decisions.jsonl')) else [], meetings(L)
 
@@ -1472,8 +1507,8 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
             why = state == '추천' and (halt or blind(r, ctx, now, bought(mine, now)))
             if why:
                 state, stop_why = '보류', why
-            if state == '추천' and r['market'] == 'US' and not {x['t'] for x in r['rows']} <= us_ok(p, can):
-                state, stop_why = '보류', 'S&P 500 명단에서 추천 종목을 확인하지 못해 확인이 끝날 때까지 멈춥니다.'
+            if state == '추천' and r['market'] == 'US' and us_errors({x['t']: x['w'] for x in r['rows']}, p, can):
+                state, stop_why = '보류', '추천 종목이 이 계좌에 담을 수 있는 범위인지 확인하지 못해 확인이 끝날 때까지 멈춥니다.'
             since = order = None
             if state == '추천':      # 언제부터 사도 된다고 보여 드렸나 — 멈췄다가 풀리면 그때부터 다시 셈
                 since = seen[a][1] if seen.get(a, ('',))[0] == r['id'] and seen[a][1] <= shown else shown
@@ -1495,7 +1530,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
                    'unasked': [x.get('label') or x['k'] for x in p.get('items') or [] if x.get('k') in MUST and not x.get('asked')] + [k for k in NEED + (() if p['kind'] == 'us' else ('scope',)) if k not in {x.get('k') for x in p.get('items') or []}], 'alt': alt, 'next': {'date': days[0]['date'], 'what': days[0]['what']} if days else None}
         jid = r['jid'] if r else (sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', a, '*.json'))) or [''])[-1].replace(os.path.join(L, 'wealth', 'judgments', ''), '')
         day = re.search(r'/(\d{4})(\d\d)(\d\d)', jid)      # 모든 탭이 함께 읽을 판단 한 건 — 추천이 있으면 추천이 된 판단, 없으면 가장 새 판단
-        return {'judged': {'jid': jid or None, 'date': '-'.join(day.groups()) if day else None}, 'purpose': {k: p.get(k) for k in ('line', 'items')}, 'rec': rec, 'gap': gap(L, a, r, w, ctx, now), 'advice': advice(L, hub, a, kept, now), 'changes': sorted(ch, key=lambda x: x['at'], reverse=True)[:40],
+        return {'judged': {'jid': jid or None, 'date': '-'.join(day.groups()) if day else None}, 'purpose': {k: p.get(k) for k in ('line', 'items')}, 'rec': rec, 'gap': gap(L, a, r, w, ctx, now), 'advice': advice(L, hub, a, kept, now, mine, rec['stop']), 'changes': sorted(ch, key=lambda x: x['at'], reverse=True)[:40],
                   'watch': watch(L, hub, r, j, ctx, now), 'perf': perf(L, a, mine, ctx) if mine else {'state': '시작 전', 'start': None, 'n': 0, 'days': [], 'rec': [], 'mine': [], 'spy': []}}
     out, wrong = {}, []
     for a, p in (P.get('accounts') or {}).items():
@@ -1515,6 +1550,8 @@ def stop_view(p, why, now):
     for x in v['accounts'].values():
         if isinstance(x, dict):
             x['rec'] = {**(x['rec'] if isinstance(x.get('rec'), dict) else {}), 'state': '보류', 'stop': True, 'stop_why': why, 'since': None, 'order_day': None, 'order_close': None}
+            if isinstance(x.get('advice'), dict) and x['advice'].get('state') == '있음':
+                x['advice'] = {**x['advice'], 'stale': True, 'do': [], 'why': [*(x['advice'].get('why') or []), '새 화면을 만들지 못했습니다']}
     B.write(p, {**v, 'made': B.stamp(now), 'broken': why}, mode=0o644)
 
 
@@ -1538,7 +1575,8 @@ def main():
     ap.add_argument('--jid')
     ap.add_argument('--why', default='')
     ap.add_argument('--day-why', default='', help='살 수 있는 첫 장보다 늦은 날을 고른 이유')
-    ap.add_argument('--saw', default='', help='기다리던 급한 소식을 그 협의체가 이미 보고 정했다는 근거')
+    ap.add_argument('--saw', default='', help='협의체가 실제로 읽은 급한 소식의 이름(쉼표로). 하나도 안 읽었으면 none')
+    ap.add_argument('--saw-why', default='', help='협의체가 그 소식을 보고 정했다는 근거')
     ap.add_argument('--no-fetch', action='store_true')
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args()
@@ -1554,9 +1592,10 @@ def main():
             if not isinstance(j, dict) or shape(j) or len(a.why.strip()) < 10 or str(j.get('account')) != (a.jid or '').split('/')[0]:
                 sys.exit('그 계좌의 읽을 수 있는 판단 파일(--jid 계좌/파일.json)과 어느 협의체가 왜 정했는지(--why)가 있어야 함')
             wait = waiting(L, str(j['account']), j.get('at'))
-            if wait and len(a.saw.strip()) < 10:
-                sys.exit('이 계좌에 답을 기다리는 급한 소식이 있음. 협의체가 보고 정했으면 --saw에 근거를 적음(적지 않으면 기록해도 매수 안내가 풀리지 않음):\n' + '\n'.join('  ' + e['sig']['line'] for e in wait))
-            B.append_jsonl(pj(L, 'allow.jsonl'), {'jid': a.jid, 'jsha': digest(j), 'why': a.why, **({'saw': [e['sig']['vid'] for e in wait], 'saw_why': a.saw} if wait else {}), **({'day_why': a.day_why} if a.day_why else {}), 'at': B.stamp()})
+            saw = {x.strip() for x in a.saw.split(',') if x.strip()} - {'none'}
+            if wait and not a.saw.strip() or saw - {e['sig']['key'] for e in wait} or saw and len(a.saw_why.strip()) < 10:
+                sys.exit('협의체가 실제로 읽은 급한 소식의 이름을 --saw에, 근거를 --saw-why에 적음(읽지 않은 소식은 계속 기다리고 매수 안내도 멈춰 있음. 하나도 안 읽었으면 --saw none). 기다리는 소식:\n' + '\n'.join(f"  {e['sig']['key']}: {e['sig']['line']}" for e in wait))
+            B.append_jsonl(pj(L, 'allow.jsonl'), {'jid': a.jid, 'jsha': digest(j), 'why': a.why, **({'saw': [[e['sig']['key'], e['sig']['vid']] for e in wait if e['sig']['key'] in saw], 'saw_why': a.saw_why} if saw else {}), **({'day_why': a.day_why} if a.day_why else {}), 'at': B.stamp()})
             print('이 판단 한 장을 기록할 수 있게 함. 내용이 바뀌면 다시 해야 함')
         elif a.cmd == 'sync':
             if paused(hub):

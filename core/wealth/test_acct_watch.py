@@ -419,7 +419,7 @@ r0 = W.last_recs(A.read_log(L)[0])
 stay = {**dec(result='그대로')}
 ok('담을 수 있는 것이면 그대로 둘 수 있음', W.rule_errors(L, H, m, stay, T0) == [])
 W.PC.sp500_now = lambda: SP - {'AAA'}
-ok('S&P 500에서 빠진 종목을 둔 채 그대로라고 할 수 없음', '담을 수 없게' in W.rule_errors(L, H, m, stay, T0)[0])
+ok('S&P 500에서 빠진 종목을 둔 채 그대로라고 할 수 없음', 'S&P 500 밖' in W.rule_errors(L, H, m, stay, T0)[0])
 W.PC.sp500_now = lambda: SP
 ok('Fable이 아닌 이름은 받지 않음', 'Fable이 정한 것이 아님' in W.plan_errors(m, {**stay, 'by': 'not-fable'}, r0) and 'Fable이 정한 것이 아님' not in W.plan_errors(m, {**stay, 'by': 'Claude Fable 5.2'}, r0))
 old_L = L
@@ -507,10 +507,21 @@ r = A.lines(L, 'log.jsonl')[-1]
 B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': r['jsha'], 'why': '시험'})
 scan(L, H, at(12, 13))
 ok('보았다고 적지 않으면 계속 기다림', q(L)['a1|purpose']['state'] == '대기')
-B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': 'x', 'saw': [w1[0]['sig']['vid']]})
+B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': 'x', 'saw': [['purpose', w1[0]['sig']['vid']]]})
 scan(L, H, at(12, 14))
 ok('내용이 다른 허락은 치지 않음', q(L)['a1|purpose']['state'] == '대기')
-B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': r['jsha'], 'saw': [w1[0]['sig']['vid']]})
+vid = w1[0]['sig']['vid']
+for name, saw_ in (('이름 없이 번호만 적은 옛 기록', [vid]), ('이름이 다른 소식', [['app:stance', vid]])):
+    B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': r['jsha'], 'saw': saw_})
+    scan(L, H, at(12, 15))
+    ok(name + '으로는 닫지 않음', q(L)['a1|purpose']['state'] == '대기')
+B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': r['jsha'], 'saw': [['purpose', vid]]})
 scan(L, H, at(12, 15))
 ok('협의체가 보고 정한 소식은 추천이 기록되면 끝남', q(L)['a1|purpose']['state'] == '끝')
+P['accounts']['a1']['also'] = {'etf': 50}
+B.write(W.p(L, 'purpose.json'), P)
+scan(L, H, at(12, 16))
+ok('담을 수 있는 범위(also)만 바뀌어도 급한 소식', q(L)['a1|purpose']['state'] == '대기')
+x_ = {'account': 'a1', 'review': REV}
+ok('조언에는 회의가 자료를 본 때와 그때의 보유가 붙음', W.seen_review({'at': 'b', 'cut': 'a', 'fp': {'a1': 'F'}}, x_)['review'] == {**REV, 'fp': 'F', 'seen': 'a'} and W.seen_review({'at': 'b'}, x_)['review']['fp'] == '모름')
 print(f'신호와 회의 시험 {len(N)}개 통과')
