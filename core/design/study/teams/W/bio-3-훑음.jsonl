@@ -1,0 +1,21 @@
+{"name": "Lost in Transcription: 시험 참고 쪽지의 DNA 그림", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13854110/", "license": "저작권 있음(값만 읽음)", "keep": true, "why": "2026-12. 베낀 그림이 많고 40% 넘게 관례와 달랐다. 그래서 베낄 그림을 없앴다"}
+{"name": "쿼크넷 X선과 DNA 활동지", "url": "https://quarknet.org/sites/default/files/XrayDNA-stu.pdf", "license": "확인 안 함(그림 안 씀)", "keep": true, "why": "2017. 재서 푸는 순서는 좋으나 사진이 작고 글이 다섯 쪽"}
+{"name": "코넬 CHESS DNA 회절 실습 책자", "url": "https://www.chess.cornell.edu/sites/default/files/inline-files/ll-dldna-manual.pdf", "license": "찾은 줄만 봄", "keep": false, "why": "레이저가 있어야 한다"}
+{"name": "섬유 회절 무늬의 중심과 기울기 바로잡기", "url": "https://doi.org/10.64898/2026.08.22.746299", "license": "제목만 읽음", "keep": false, "why": "2026-08 예비 논문. 활동지에 쓸 그림은 없다"}
+{"name": "PDB-101 종이 모형 모음", "url": "https://pdb101.rcsb.org/learn/paper-models", "license": "확인 안 함(그림 안 씀)", "keep": false, "why": "DNA 모형이 있으나 완성된 그림을 접는 것이라 재는 일이 없다"}
+{"name": "칼레이도사이클", "url": "https://en.wikipedia.org/wiki/Kaleidocycle", "license": "CC BY-SA(그림 안 씀)", "keep": true, "why": "1977년 책의 틀. 네 면이 차례로 도는 성질이 네 단계 주기와 맞는다"}
+{"name": "엮어 접는 종이 구조(Science Advances)", "url": "https://doi.org/10.1126/sciadv.aef6082", "license": "CC BY-NC(그림 안 씀)", "keep": false, "why": "2026-08. 초록만 읽음. 겹쳐 엮는 구조라 교실에서 접기 어렵다"}
+{"name": "생각을 돕는 접는 종이(RSC Education)", "url": "https://edu.rsc.org/ideas/teach-complex-concepts-easily-with-paper-prompts/4014764.article", "license": "찾은 줄만 봄", "keep": false, "why": "덮개를 여는 꼴이라 순환이 없다"}
+{"name": "세포 주기 접이 모형(American Biology Teacher)", "url": "https://bioone.org/journals/the-american-biology-teacher/volume-84/issue-6/abt.2022.84.6.365/Cell-Cycle-Model--Foldable-with-Inexpensive-Materials/10.1525/abt.2022.84.6.365.full", "license": "찾은 줄만 봄", "keep": false, "why": "2022. 같은 주제의 접이 모형이 이미 있어 틀을 달리했다"}
+{"name": "뫼비우스 칼레이도사이클(OIST)", "url": "https://oist.jp/node/33387", "license": "열리지 않음", "keep": false, "why": "사람 확인 화면에 막혀 못 봄"}
+{"name": "NeuroSim(코펜하겐 대학)", "url": "https://neurosim.ku.dk/", "license": "확인 못 함", "keep": true, "why": "2026-03. 소개 글만 읽음. 접속 오류로 화면은 못 봄"}
+{"name": "Hodgkin–Huxley Neuron Model", "url": "https://dthornz.github.io/hodgkin-huxley/", "license": "확인 안 함(그림 안 씀)", "keep": true, "why": "막대 열 몇 개와 그래프 넷. 손잡이를 하나로 줄일 이유가 됐다"}
+{"name": "활동 전위의 성질(스토니브룩 대학)", "url": "https://neurotext.library.stonybrook.edu/C4/C4_2/C4_2.html", "license": "확인 안 함(그림 안 씀)", "keep": true, "why": "두 자극 실험의 순서와 5배 한계"}
+{"name": "주기 자극을 받은 호지킨·헉슬리 모형", "url": "https://arxiv.org/pdf/1012.3743", "license": "읽기만", "keep": true, "why": "끝없이 뛰기 시작하는 전류 6.264를 맞춰 보는 데 씀"}
+{"name": "나트륨 통로의 켜짐과 꺼짐 모형", "url": "https://doi.org/10.1113/jp291836", "license": "제목만 읽음", "keep": false, "why": "2026-09. 구조 바탕의 새 모형이나 고등학교 수업에는 어렵다"}
+{"name": "AI로 고쳐 쓰는 모의실험 웹 앱", "url": "https://doi.org/10.3389/fsysb.2026.1964116", "license": "제목만 읽음", "keep": false, "why": "2026-11. 만드는 법에 관한 글"}
+{"name": "큰 효과 유전자의 적응(PLoS Biology 그림 3)", "url": "https://doi.org/10.1371/journal.pbio.3004119", "license": "CC BY(그림 안 씀)", "keep": true, "why": "2026-11. 곧바로 사라지는 처음 몇십 세대를 따로 키운 것이 핵심"}
+{"name": "Genetic Drift Simulator(쾰른 대학)", "url": "https://tahirali-biomics.github.io/teaching/apps/drift-app.html", "license": "확인 안 함(그림 안 씀)", "keep": true, "why": "막대 넷과 꺾은선. 혈통이 안 보이는 흔한 꼴의 본보기"}
+{"name": "Genie 유전적 부동 모의실험", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9555832/", "license": "찾은 줄만 봄", "keep": false, "why": "2022. 실시간 모의실험"}
+{"name": "적응 기울기와 고정 확률(Nature Communications)", "url": "https://doi.org/10.1038/s41467-026-71777-2", "license": "초록 앞부분만 읽음", "keep": false, "why": "2026-04. 자리마다 유리함이 다른 경우라 수업 범위를 넘는다"}
+{"name": "여러 대립유전자의 선택(BMC Genomics)", "url": "https://doi.org/10.1186/s12864-026-13411-5", "license": "제목만 읽음", "keep": false, "why": "2026-10. 추정하는 방법에 관한 글"}

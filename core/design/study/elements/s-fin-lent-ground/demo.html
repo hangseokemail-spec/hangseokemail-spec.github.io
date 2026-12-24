@@ -1,0 +1,44 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>연준이 빠지자 미국 국채의 큰손이 해마다 바뀌었다</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#d9d1ea}svg{display:block;width:100vw;height:100vh;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}</style>
+<svg id="s" role="img" aria-label="연준이 빠지자 미국 국채의 큰손이 해마다 바뀌었다"></svg><script>
+const D={"연준": [2518.7, 994.9, 173.2, -711.6, -610.4, -188.1, 348.3], "머니마켓펀드": [1445.6, -798.9, -438.5, 511.0, 892.7, 572.5, 251.6], "가계": [-496.7, -446.4, 500.6, 1301.6, 95.1, 205.0, 169.5], "해외": [-15.0, 531.2, 544.6, 589.4, 720.3, 590.8, 360.1], "채권펀드와 ETF": [-33.9, 439.4, 154.2, 111.5, 163.3, 240.5, 371.3], "그 밖": [317.8, 281.9, 468.5, 243.9, 228.9, 284.3, 189.3], "은행, 보험, 연금": [300.0, 503.9, 367.9, -32.4, 466.5, 280.2, 356.0]};
+const s=document.getElementById('s');let o;
+// 글자: 자리, 크기, 굵기, 색, 맞춤(s 왼쪽, m 가운데, e 오른쪽), 더할 속성
+const T=(x,y,t,z=15,w=500,c='#111',a='s',k='')=>o.push(`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${z}" font-weight="${w}" fill="${c}" text-anchor="${{s:'start',m:'middle',e:'end'}[a]}" ${k}>${t}</text>`);
+const L=(x,y,X,Y,c,w=1,k='')=>o.push(`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${X.toFixed(1)}" y2="${Y.toFixed(1)}" stroke="${c}" stroke-width="${w}" ${k}/>`);
+const P=(d,k)=>o.push(`<path d="${d}" ${k}/>`);
+// 넓은 창은 1366×1024 그대로 늘리고, 700px보다 좁으면 창 크기에 맞춰 곁글 없이 다시 그린다
+function go(){const small=innerWidth<700,W=small?innerWidth:1366,H=small?innerHeight:1024;o=[];s.setAttribute('viewBox',`0 0 ${W} ${H}`);draw(W,H,small);s.innerHTML=o.join('')}
+addEventListener('resize',go);
+// 회계연도(전년 10월부터 그해 9월) 2020에서 2026까지 순매수, 십억 달러
+const K=['연준','은행, 보험, 연금','해외','그 밖','채권펀드와 ETF','머니마켓펀드','가계'],Yr=[2020,2021,2022,2023,2024,2025,2026];
+const won=v=>{const a=Math.round(Math.abs(v)*10);return (v<0?'−':'')+(a>=10000?(a/10000).toFixed(2)+'조':a>=1000?(Math.round(a/10)*10).toLocaleString()+'억':(Math.round(a/10)*10)+'억')};
+const poly=(p,c,k='')=>o.push(`<polygon points="${p.map(q=>q.map(a=>a.toFixed(1))).join(' ')}" fill="${c}" ${k}/>`);
+function draw(W,H,S){
+ const n=K.length,pitch=S?34:108,dep=S?12:28,sk=S?5:12,x0=S?86:184,w=S?31:96,k=S?.026:.041,yb=H-(S?26:66),cp=(W-x0-sk*n-(S?6:34))/7,cl=pitch-dep;
+ const tot=Yr.map((_,j)=>K.reduce((a,g)=>a+D[g][j],0)),top=Yr.map((_,j)=>K.filter(g=>g!='그 밖').reduce((a,g)=>D[g][j]>D[a][j]?g:a,'연준'));
+ K.forEach((g,r)=>{const f=n-1-r,y=yb-f*pitch-cl,xl=x0+f*sk,xr=xl+cp*7-40; // y는 단의 앞 모서리
+  poly([[xl,y],[xl+sk,y-dep],[xr+40,y-dep],[xr+40,y]],r%2?'#b9aed0':'#b9aed0');poly([[xl,y],[xr+40,y],[xr+40,y+cl],[xl,y+cl]],'#8375a6');Yr.forEach((_,j)=>{if(j%2)return;const a=xl+cp*j-(S?1:5);poly([[a,y],[a+cp,y],[a+cp,y+cl],[a,y+cl]],'#74669a');poly([[a,y],[a+cp,y],[a+cp+sk,y-dep],[a+sk,y-dep]],'#a99dc4')});
+  L(xl,y,xr+40,y,'#ddd5ec',S?.8:1.2);
+  Yr.forEach((_,j)=>{const v=D[g][j],x=xl+cp*j+(S?4:18),h=Math.abs(v)*k,ex=sk*.7,ey=dep*.7,px=sk*.12,py=dep*.12,hot=top[j]==g;
+   if(v<0){ // 판 만큼 파인 자리: 앞면을 잘라 깊이가 그대로 보인다
+    poly([[x,y],[x+w,y],[x+w+ex,y-ey],[x+ex,y-ey]],'#2c2147');poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],'#1b1330');poly([[x,y+h],[x+Math.min(ex,h),y+h-Math.min(ey,h)],[x+w,y+h-Math.min(ey,h)],[x+w,y+h]],'#453668');
+   }else{const c=hot?['#ffb000','#d98a00','#ffd374']:['#efeaf7','#c3b9d8','#fff'];
+    const X=x+px,Y0=y-py;poly([[X,Y0],[X+w,Y0],[X+w,Y0-h],[X,Y0-h]],c[0]);poly([[X+w,Y0],[X+w+ex,Y0-ey],[X+w+ex,Y0-ey-h],[X+w,Y0-h]],c[1]);poly([[X,Y0-h],[X+w,Y0-h],[X+w+ex,Y0-ey-h],[X+ex,Y0-ey-h]],c[2])}
+  });
+  T(xl-(S?6:14),y+(S?12:22),S?{'은행, 보험, 연금':'은행, 연금','채권펀드와 ETF':'펀드, ETF','머니마켓펀드':'머니마켓'}[g]||g:g,S?13:17,700,'#2c2147','e');
+ });
+ // 값은 맨 뒤에 얹는다
+ K.forEach((g,r)=>{const q0=Yr,f=n-1-r,y=yb-f*pitch-cl,xl=x0+f*sk;Yr.forEach((_,j)=>{const v=D[g][j],x=xl+cp*j+(S?4:18),hot=top[j]==g,h=Math.abs(v)*k;
+  if(S){if(hot)T(x+w/2+2,y-h-dep*.8-2,won(v),13,800,'#7a4a00','m','paint-order="stroke" stroke="#efe9f8" stroke-width="3"');return}
+  // 값은 상자 바로 아래 앞면에 적는다. 구덩이는 그 밑에 적는다. 그래서 앞 탑에 가리지 않는다
+  T(x+w/2,y+(v<0?h:0)+(hot?25:v<0&&h<9?16:20),won(v),hot?25:17,hot?800:600,hot?'#ffd374':'#fff','m')})});
+ if(!S)Yr.forEach((q,j)=>{if(j>1)T(x0+(n-1)*sk+cp*j+18+w/2+12,yb-(n-1)*pitch-cl-dep-(D[K[0]][j]>0?D[K[0]][j]*k:0)-14,q+'년',15,600,'#6a5b90','m')});
+ Yr.forEach((q,j)=>T(x0+cp*j+(S?4:18)+w/2,yb+(S?18:28),S?"’"+(q%100):q+'년',S?13:18,q==2026?800:600,'#2c2147','m'));
+ const sh=Math.round(D['채권펀드와 ETF'][6]/tot[6]*100),s0=Math.round(D['연준'][0]/tot[0]*100);
+ if(S){T(W-8,22,'연준이 빠지자 큰손이 해마다 바뀌었다',16,800,'#2c2147','e')}
+ else{T(W-36,84,'연준이 빠지자 큰손이 해마다 바뀌었다',46,800,'#2c2147','e','letter-spacing="-1.6"');T(W-36,124,`2020년에는 연준 혼자 ${s0}%를 샀다. 2026년에는 가장 많이 산 쪽도 ${sh}%다.`,19,500,'#43356a','e');
+  T(W-36,152,'탑은 한 해 동안 산 미국 국채, 구덩이는 줄인 만큼. 노란 탑이 그해 가장 많이 산 쪽.',16,500,'#43356a','e');
+  T(W-36,H-12,'달러. 회계연도(전년 10월부터 9월까지). 가계에는 따로 잡히지 않은 곳이 섞인다. 자료: 연준 자금순환표 F3.2',14,500,'#43356a','e')}
+}
+go()</script></html>
