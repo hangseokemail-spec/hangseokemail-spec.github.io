@@ -30,18 +30,20 @@ export class Boss extends Guard{
  joy(){this.glad=1}
  last(){this.endRide();this.trail=0}
  gone(){for(const s of this.seg)X.scene.remove(s.g);this.sm.dispose();super.gone()}
- calmDown(){super.calmDown();this.ghost=0;this.trail=0;this.jaw=0;this.alt=.55;this.fast=0;this.endRide();X.props=X.props.filter(o=>!o.maru)}
- broken(c,left){this.act_=3-left;this.i=0;if(left==2){this.pat=['rush','orbs','rush','bite'];this.fresh='rush';this.call([['tbat',3,1]]);say('마루가 달려들어요! 세 번 피하면 등에 탈 수 있어요',3.4)}else{this.pat=['bolt','bite','rush','orbs'];this.fresh='joint';this.call([['sheep',2,1.15],['tbat',2,1]],5);say('친구들이 도와주러 왔어요!',3)}}
- // 3막의 끝은 친구들과 함께. 남은 힘이 적어지면 합동 공격이 시작된다
- hit(dmg,from,big){if(this.ride)dmg*=1.5;const c=this.pick();if(c&&this.act_==2&&!this.over){const k=this.st=='down'?1.4:1;if(!this.fin&&c.hp-dmg*k<=260&&this.st!='tame'){this.fin=1;this.joint(true)}if(this.fin)dmg=Math.max(0,Math.min(dmg,(c.hp-12)/k))}super.hit(dmg,from,big)}
+ calmDown(){super.calmDown();for(const s of X.shots)if(!s.mine)s.t=99;this.ghost=0;this.trail=0;this.jaw=0;this.alt=.55;this.fast=0;this.endRide();X.props=X.props.filter(o=>!o.maru)}
+ broken(c,left){this.act_=3-left;this.i=0;if(left==2){this.pat=['rush','orbs','rush','bite'];this.fresh='rush';this.call([['tbat',3,1]]);say('마루가 달려들어요! 세 번 피하면 등에 탈 수 있어요',3.4)}else{this.pat=['bolt','bite','orbs'];this.fresh='joint';this.call([['sheep',2,1.15],['tbat',2,1]],5);say('친구들이 도와주러 왔어요!',3)}}
+ // 3막의 끝은 친구들과 함께. 첫 합동이 도는 동안에는 새로 부르지 않고 그 합동의 끝에서 바로 마무리한다. 남은 힘이 적어지면 합동 공격이 시작된다
+ hit(dmg,from,big){if(this.ride)dmg*=1.5/1.4;const c=this.pick();if(c&&this.act_==2&&!this.over){const k=this.st=='down'?1.4:1;if(!this.fin&&!this.jt&&c.hp-dmg*k<=260&&this.st!='tame'){this.fin=1;this.joint(true)}if(this.fin||this.jt)dmg=Math.max(0,Math.min(dmg,(c.hp-12)/k))}super.hit(dmg,from,big)}
  zap(){if(!this.on||this.st=='tame'||this.ride||this.fin)return;this.calmDown();X.fx.bolt(this.pos,12,'#fff27a',.4);X.fx.ball(V(this.pos.x,2,this.pos.z),3.6,'#fff27a',.4);this.stun('찌릿! 어질어질',3)}
  // ---------- 등에 타기 ----------
- mount(){this.calmDown();S.ultIn?.();S.chain(2);shout('마루 등에 올라탔다!','#ffe36b');G.answers++;this.ride={t:0,a:Math.atan2(this.pos.x-BC.x,this.pos.z-BC.z),r:off(this.pos)};this.st='down';this.t=5.2;this.fn=null;this.ghost=1;this.trail=1;X.me.st='idle';X.me.sk=null;for(const f of X.foes)if(f!==this&&f.on)f.far=9;say('지금이에요! 등의 수정을 마음껏 쳐요',2.6)}
+ // 필살기가 끝나야 탄다. 도중에 태우면 느려진 시간이 돌아오지 않는다
+ board(){lateRun(9,()=>{if(X.me.st=='ult')return false;this.pass=0;this.mount();return true})}
+ mount(){this.calmDown();S.ultIn?.();S.chain(2);shout('마루 등에 올라탔다!','#ffe36b');G.answers++;this.ride={t:0,a:Math.atan2(this.pos.x-BC.x,this.pos.z-BC.z),r:off(this.pos)};this.st='down';this.t=5.2;this.fn=null;this.ghost=1;this.trail=1;X.me.st='idle';X.me.sk=null;X.me.armor=0;X.me.g.visible=true;for(const f of X.foes)if(f!==this&&f.on)f.far=9;say('지금이에요! 등의 수정을 마음껏 쳐요',2.6)}
  riding(dt){const q=this.ride,me=X.me;q.t+=dt;q.a+=dt*1.35;q.r+=(6.6-q.r)*Math.min(1,dt*2.5);const x=BC.x+Math.sin(q.a)*q.r,z=BC.z+Math.cos(q.a)*q.r;this.tyaw=Math.atan2(x-this.pos.x,z-this.pos.z);this.pos.x+=(x-this.pos.x)*Math.min(1,dt*7);this.pos.z+=(z-this.pos.z)*Math.min(1,dt*7);const s=this.seg[2].p,k=Math.min(1,dt*(q.t<.4?8:22));me.pos.x+=(s.x-me.pos.x)*k;me.pos.z+=(s.z-me.pos.z)*k;me.v.set(0,0,0);me.hurtT=Math.max(me.hurtT,.04);for(let i=0;i<2;i++){const g=this.seg[(Math.random()*N)|0].p;X.fx.p(g.x+rnd(-1,1),rnd(.2,2),g.z+rnd(-1,1),0,1,0,.5,.6,i?'#ffffff':'#fff27a')}for(const f of X.foes)if(f!==this&&f.on&&f.sz&&f.pos.distanceTo(this.pos)<2.2&&G.t-(f.rT||-9)>.6){f.rT=G.t;f.take(20,dirTo(this.pos,f.pos),8,9)}if(this.t<.1||q.t>5.4)this.endRide()}
  endRide(){if(!this.ride)return;this.ride=null;this.trail=0;this.ghost=0;const me=X.me;me.y=0;me.inv=Math.max(me.inv,.0);me.hurtT=Math.max(me.hurtT,.8);const q=dirTo(this.pos,BC);me.pos.copy(this.pos).add(fwd(q,3.6));me.pos.y=0;X.fx.ring(me.pos,2,'#ffffff',.3);X.fx.dust(me.pos,10,.6)}
  // ---------- 친구들의 합동 공격 ----------
- joint(end){this.calmDown();this.fn=null;this.st='down';this.t=6*.408+(end?3:3.4);shout(end?'다 함께, 마지막 한 방!':'친구들과 함께!','#ffe36b');S.ready();const at=()=>V(this.pos.x,0,this.pos.z);
-  FR.forEach(([n,col],i)=>haz(.5+i*.408,()=>{if(X.boss!==this||this.st=='tame')return;const c=at(),fx=X.fx;num(V(c.x+(i%2?1.6:-1.6),4.6-(i%3)*.7,c.z),n+'!',col,1.6);this.fr=i+1;
+ joint(end){this.calmDown();const J=this.jn=(this.jn||0)+1,ok=()=>X.boss===this&&this.st!='tame'&&this.jn===J;this.jt=1;this.fn=null;this.st='down';this.t=6*.408+(end?3.4:3.8);shout(end?'다 함께!':'친구들과 함께!','#ffe36b');S.ready();const at=()=>V(this.pos.x,0,this.pos.z);
+  FR.forEach(([n,col],i)=>haz(.9+i*.408,()=>{if(!ok())return;const c=at(),fx=X.fx;num(V(c.x,4.4,c.z),n+'!',col,1.25);this.fr=i+1;
    if(i==0){S.rock(2);S.slam(2);shake(.5);fx.ring(c,7,'#ffcf8a',.5);for(let k=0;k<10;k++)fx.spike(c.clone().add(fwd(k*.628,2.7+(k%2)*.7)),1.7+(k%3)*.6,.55,'#c4b49e',1.1,.25,k*.628+Math.PI);fx.rocks(c,16,'#a59b90',9,.28)}
    if(i==1){S.wind(2);for(let k=0;k<9;k++){const a=k*.698,p=c.clone().add(fwd(a,5.5));fx.streak(p,c,1.1,'#dff4ff',.45,.6+(k%3)*.7)}fx.slash(c,0,{r:4.4,color:'#dff4ff',ang:3.6,y:1.4,life:.4});fx.slash(c,2.6,{r:4,color:'#ffffff',ang:3.6,y:2.2,life:.45,flip:-1});fx.burst(V(c.x,2,c.z),24,['#ffffff','#bfe6ff'],{sp:11,size:.5,grav:2})}
    if(i==2){S.fire(2);for(let k=0;k<7;k++){const p=c.clone().add(fwd(k*.9,k?2.3:0));fx.pillar(p,.95,k?4.4:6.5,k%2?'#ff7a2a':'#ffb04a',.7)}fx.burst(V(c.x,.6,c.z),34,['#ffd84d','#ff6a2a','#ff9a4a'],{sp:9,size:.6,grav:-3})}
@@ -49,7 +51,7 @@ export class Boss extends Guard{
    if(i==4){S.whoosh();CL||=clubG();const m=CL.clone(),g=new THREE.Group();m.scale.setScalar(4.2);g.add(m);g.position.set(c.x+4.6,.8,c.z+1.6);g.rotation.z=-.4;swing(g,.22,(g,u)=>{g.rotation.z=-.4+1.75*u*u;g.position.y=1.6-u},.4);haz(.22,()=>{fx.crack(c,4.4,'#ffd45a',1);fx.burst(V(c.x,1.4,c.z),30,['#ffd45a','#fff4c0'],{sp:12,size:.5})})}
    if(i==5){S.rock(1);for(let v=0;v<3;v++)for(let k=0;k<7;k++){const a=v*2.094+.2,p=c.clone().add(fwd(a,5-k*.8));haz(k*.03,()=>{fx.spike(p,3.4-Math.abs(k-5)*.35,.42,'#23233a',.95,0,0,6);fx.p(p.x,1,p.z,rnd(-2,2),5,rnd(-2,2),.7,.7,'#1c1c30',9)})}fx.ring(c,6,'#4a4a78',.5)}
    this.punch(-6);this.flash=1;if(!end)this.hit(28,X.me.pos,true)}));
-  if(end)haz(.5+6*.408+.35,()=>{if(X.boss!==this||this.st=='tame')return;this.over=1;const c=at();for(let i=0;i<6;i++)X.fx.bolt(c.clone().add(fwd(i*1.05,1.6)),14,FR[i][1],.5);X.fx.ball(V(c.x,2,c.z),6,'#ffe36b',.6);for(let i=0;i<3;i++)X.fx.ring(c,4+i*3,FR[i*2][1],.5);S.ultOut();shake(.9);flash('#fff4c0',.26);this.hit(9999,X.me.pos,true)})}
+  haz(.9+6*.408+.35,()=>{if(!ok())return;this.jt=0;const q=this.pick();if(!end&&!(q&&q.hp<=260))return;if(!end)shout('다 함께!','#ffe36b');this.fin=1;this.over=1;const c=at();for(let i=0;i<6;i++)X.fx.bolt(c.clone().add(fwd(i*1.05,1.6)),14,FR[i][1],.5);X.fx.ball(V(c.x,2,c.z),6,'#ffe36b',.6);for(let i=0;i<3;i++)X.fx.ring(c,4+i*3,FR[i*2][1],.5);S.ultOut();shake(.9);flash('#fff4c0',.26);this.hit(9999,X.me.pos,true)})}
  attack(k,d,a){const me=X.me,fx=X.fx,p=this.pos;if(this.fin)return;this.tyaw=a;
   if(k=='joint'){this.t=1;this.joint(false)}
   // 번개 셋이 따라온다. 마루는 물러나서 노려보니 끌고 가야 맞는다
@@ -59,13 +61,14 @@ export class Boss extends Guard{
   // 번개 구슬: 쳐서 되돌릴 수 있다
   if(k=='orbs'){this.t=3;this.jaw=-.3;S.roar();for(let v=0;v<2;v++)late(1.05+v*.816,()=>{S.shoot();this.jaw=.3;const b=dirTo(p,me.pos),n=v?4:5;for(let i=0;i<n;i++){const w=b+(i-(n-1)/2)*.33;shoot(V(p.x,1,p.z).add(fwd(w,1.9)),w,{mk:orb,sp:7.6,life:2.6,dmg:24})}late(.25,()=>{this.jaw=v?0:-.3})});let t=0;lateRun(9,dt=>{t+=dt;const c=V(p.x,this.y+1.1,p.z).add(fwd(this.yaw,1.6));for(let i=0;i<2;i++)fx.p(c.x+rnd(-1,1),c.y+rnd(-1,1),c.z+rnd(-.5,.5),0,0,0,.22,.4,'#fff27a');return t>1.05},()=>{});fx.warn('fan',p.clone(),a,5.5,0,1.05).forEach(e=>(this.w||=[]).push(e))}
   // 긴 돌진 셋: 피하거나 머리를 쳐서 되받는다
-  if(k=='rush'){this.t=9;this.pass=0;this.ghost=1;const go=v=>{const s=p.clone(),b=dirTo(p,me.pos),to=s.clone().add(fwd(b,20));keep(to,1.6);const L=s.distanceTo(to);this.tyaw=b;this.jaw=-.35;this.alt=1.1;const w=fx.warn('line',s,b,3.2,L+1,1.2);S.wind(1);S.warn();let t=0,h=0,hit0=0,pr=null;
-    lateRun(9,dt=>{t+=dt;if(t<1.2)return false;if(!pr){pr=1;this.trail=1;this.jaw=.35;this.alt=.4;this.fast=12;hit0=G.hurt;S.roar();S.whoosh();X.props.push({maru:1,p,r:1.7,strike:()=>{if(h)return;h=2;G.reflect++;S.jar();S.perfect();num(V(me.pos.x,2.6,me.pos.z),'되받았다!','#7ff5ea',1.5);X.fx.star(V(p.x,1.4,p.z),4,'#7ff5ea',.2);shake(.5);this.flash=1}})}
+  if(k=='rush'){this.t=9;this.ghost=1;const go=v=>{// 곧은 줄이 방의 둥근 벽에 닿는 데까지
+    const s=p.clone(),b=dirTo(p,me.pos),f=fwd(b),R=BR-1.6,ox=s.x-BC.x,oz=s.z-BC.z,m=ox*f.x+oz*f.z,L=Math.max(1,-m+Math.sqrt(Math.max(0,m*m-ox*ox-oz*oz+R*R))),to=s.clone().addScaledVector(f,L);this.tyaw=b;this.jaw=-.35;this.alt=1.1;const w=fx.warn('line',s,b,3.6,L+1.6,1.2);S.wind(1);S.warn();let t=0,h=0,pr=null;
+    lateRun(9,dt=>{t+=dt;if(t<1.2)return false;if(!pr){pr=1;this.trail=1;this.jaw=.35;this.alt=.4;this.fast=12;S.roar();S.whoosh();X.props.push({maru:1,p,r:1.7,strike:()=>{if(h)return;h=2;G.reflect++;S.jar();S.perfect();num(V(me.pos.x,2.6,me.pos.z),'되받았다!','#7ff5ea',1.5);X.fx.star(V(p.x,1.4,p.z),4,'#7ff5ea',.2);shake(.5);this.flash=1}})}
      const u=clamp((t-1.2)/.55,0,1);p.lerpVectors(s,to,u*u*(3-2*u));for(let i=0;i<2;i++)fx.p(p.x+rnd(-1,1),rnd(.2,2),p.z+rnd(-1,1),0,1,0,.45,.7,i?'#eaf6ff':'#fff27a');
-     // 머리와 앞쪽 몸마디에 닿으면 다친다
-     if(!h&&G.hurt==hit0&&(p.distanceTo(me.pos)<1.8||this.seg.slice(0,3).some(g=>Math.hypot(g.p.x-me.pos.x,g.p.z-me.pos.z)<1.05)))hurt(p);
-     if(u<1)return false;X.props=X.props.filter(o=>!o.maru);this.fast=0;this.trail=0;if(h==2||G.hurt==hit0){this.pass++;num(V(me.pos.x,3,me.pos.z),['하나!','둘!','셋!'][this.pass-1]||'','#ffe36b',1.7);S.count?.(this.pass*2)}
-     if(this.pass>=3){late(.15,()=>this.mount())}else if(v<3)late(.3,()=>go(v+1));else{this.t=.6;this.ghost=0;this.jaw=0;this.alt=.55}return true},()=>{for(const e of w)e.kill=1;X.props=X.props.filter(o=>!o.maru)})};go(0)}
+     // 머리에 닿으면 다친다. 주황 줄 밖은 다치지 않는다
+     const dx=me.pos.x-s.x,dz=me.pos.z-s.z;if(!h&&p.distanceTo(me.pos)<1.6&&dx*f.x+dz*f.z>-.3){const n=G.hurt;hurt(p);if(G.hurt>n)h=1}
+     if(u<1)return false;X.props=X.props.filter(o=>!o.maru);this.fast=0;this.trail=0;if(h!=1){this.pass++;num(V(me.pos.x,3,me.pos.z),['하나!','둘!','셋!'][this.pass-1]||'','#ffe36b',1.7);S.count?.(this.pass*2)}
+     if(this.pass>=3){late(.15,()=>this.board())}else if(v<3)late(.3,()=>go(v+1));else{this.t=.6;this.ghost=0;this.jaw=0;this.alt=.55}return true},()=>{for(const e of w)e.kill=1;X.props=X.props.filter(o=>!o.maru)})};go(0)}
  }}
 const oG=new THREE.IcosahedronGeometry(.3,1),oA=new THREE.MeshBasicMaterial({color:0xfff9c0}),oB=new THREE.MeshBasicMaterial({color:0x3fa8ff,side:THREE.BackSide}),oC=new THREE.TorusGeometry(.46,.035,5,16),oD=new THREE.MeshBasicMaterial({color:0xffe04a});
 export const orb=()=>{const g=new THREE.Group(),b=new THREE.Mesh(oG,oB),r=new THREE.Mesh(oC,oD);b.scale.setScalar(1.35);r.rotation.y=.8;g.add(new THREE.Mesh(oG,oA),b,r);return g};
