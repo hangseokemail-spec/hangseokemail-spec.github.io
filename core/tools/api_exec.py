@@ -92,10 +92,25 @@ def lean():
         return {}
 
 
+def is_first(name, ln=None):
+    """이번 달 'B 먼저' 일감인가(b_first)."""
+    pat = (lean() if ln is None else ln).get('b_first')
+    return bool(pat and re.search(pat, name))
+
+
+def first_wait(ln, posted):
+    """B 먼저 일감이 B를 기다리는 분. 밤에 올라온 일은 짧게 — 급락이 난 밤에 늦으면 안 된다."""
+    n = ln.get('b_first_night') or {}
+    if posted and n.get('wait_min'):
+        t, a, b = posted.strftime('%H:%M'), n['from'], n['to']
+        if (a <= t < b) if a <= b else (t >= a or t < b):
+            return int(n['wait_min'])
+    return int(ln.get('b_first_wait_min') or WAIT_MIN)
+
+
 def runs_line(name):
     """일감에 적을 '실행' 칸. 이번 달 B 먼저인 일이면 B를 깨우고, 정한 시간까지 안 잡으면 API가 이어받는다."""
-    pat = lean().get('b_first')
-    return 'B 먼저(정한 시간 안에 안 잡으면 API 실행기)' if pat and re.search(pat, name) else 'API'
+    return 'B 먼저(정한 시간 안에 안 잡으면 API 실행기)' if is_first(name) else 'API'
 
 
 def model_of(tier):
@@ -169,7 +184,7 @@ def why_take(name, text):
     """이어받을 까닭(문자열) 또는 None(B에게 맡김)."""
     rec = claim_rec('b-' + name)
     ln = lean()
-    first = bool(ln.get('b_first') and re.search(ln['b_first'], name))
+    first = is_first(name, ln)
     saving = ln.get('general') is False and not first and not b_limited()
     if rec:
         until = parse_t(rec.get('until', ''))
@@ -189,7 +204,8 @@ def why_take(name, text):
         return 'B 한도 표시(LIMIT.json)'
     if saving:
         return None
-    t, wait = posted_at(name, text), int(ln.get('b_first_wait_min') or WAIT_MIN) if first else WAIT_MIN
+    t = posted_at(name, text)
+    wait = first_wait(ln, t) if first else WAIT_MIN
     if t and (now() - t).total_seconds() >= wait * 60 and not rec:
         return f'올라온 지 {wait}분 넘도록 B가 안 잡음'
     return None
@@ -588,10 +604,13 @@ def main(argv):
     if c and spent >= c:
         print(f'API 실행기: 일감 없음(이번 달 몫 다 씀 {spent:.2f}/{c:.0f}달러)')
         return 0
+    keep = float(lean().get('b_first_reserve_usd') or 0)   # 상한의 마지막 몫은 B 먼저 일감(계좌 판단)에만 — 다른 일이 다 써 버리지 않게
     done = 0
     for path, name, text, why in candidates():
         if done >= mx:
             break
+        if c and spent >= c - keep and not is_first(name):
+            continue
         if run_one(path, name, text, why, dry) is not None:
             done += 1
     if not done:
