@@ -3,7 +3,7 @@
  "us_date": "2026-12-24",
  "us_close_kst": "03:00",
  "edition": true,
- "made": "2026-12-25 05:24 KST",
+ "made": "2026-12-25 06:13 KST",
  "items": [
   {
    "id": "tg",
@@ -31,9 +31,9 @@
    "id": "wind",
    "app": "증시 풍향계 숫자판",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "date 2026-12-23",
-   "at": null,
+   "status": "ok",
+   "detail": "date 2026-12-24",
+   "at": "06:04",
    "retry": null,
    "sev": "high",
    "used_by": "paper,bridge"
@@ -144,8 +144,8 @@
    "id": "research",
    "app": "하루 1장 글로벌 리서치(research.seoks.app)",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "오늘 장 없음 — 예약 「하루 1장 글로벌 리서치」 확인",
+   "status": "ok",
+   "detail": "오늘 장 있음",
    "at": null,
    "retry": null,
    "sev": "mid",
@@ -156,7 +156,7 @@
    "app": "실적 레이더 어닝콜 묶음(브리프 earn 재료)",
    "need_by": "07:00",
    "status": "ok",
-   "detail": "4시간 전 · 14곳",
+   "detail": "5시간 전 · 14곳",
    "at": null,
    "retry": "radar-rebuild",
    "sev": "low",
@@ -183,6 +183,63 @@
    "retry": null,
    "sev": "mid",
    "used_by": "wealth,brief"
+  },
+  {
+   "id": "content:wind:spx",
+   "app": "증시 풍향계 · S&P 500",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 7,430.93 · 기대 2026-12-24",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:vix",
+   "app": "증시 풍향계 · VIX",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 14.82 · 기대 2026-12-24",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:us10y",
+   "app": "증시 풍향계 · 미 10년물",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 5.03 · 기대 2026-12-24",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:kospi",
+   "app": "증시 풍향계 · 코스피",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 5,246.43 · 기대 2026-12-24",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:fg",
+   "app": "증시 풍향계 · CNN 공포·탐욕",
+   "need_by": "06:30",
+   "status": "bad",
+   "detail": "CNN 공포·탐욕 발행 ?(asof 2026-12-23) · 기대 2026-12-24 값",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "wind",
+   "no_rev": true,
+   "table_only": true
   }
  ],
  "runs": [
@@ -190,8 +247,13 @@
    "at": "05:24",
    "mode": "retry",
    "summary": "bad 2 · late 1 · ok 5 · wait 8"
+  },
+  {
+   "at": "06:13",
+   "mode": "retry",
+   "summary": "bad 3 · late 1 · ok 11 · wait 6"
   }
  ],
  "retried": [],
- "summary": "bad 2 · late 1 · ok 5 · wait 8"
+ "summary": "bad 3 · late 1 · ok 11 · wait 6"
 }
