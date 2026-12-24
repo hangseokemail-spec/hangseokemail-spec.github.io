@@ -14,6 +14,7 @@ function fit() {
 }
 const homeY = () => H * .78 - BOT * .6;
 let S = null;
+const quiet = () => calm || !save.fx; // 켜면 흔들림, 화면 빛, 적의 흰빛, 고리, 섬광을 모두 그리지 않는다
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; // 기기의 '동작 줄이기'
 const R = (a = 1, b = 0) => b + Math.random() * (a - b), cl = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 
@@ -355,6 +356,7 @@ const F = (z, w = 0) => g.font = w ? `600 ${z}px "Gothic A1",sans-serif` : `${z}
 function label(s, x, y, z, c = '#fff', w = 0, al = 'center') { F(z, w); g.textAlign = al; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#0a1550'; g.lineWidth = Math.max(3, z * .22); g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y) }
 // 하얗게 번쩍이는 그림은 한 번만 만들어 두고 쓴다
 function lite(o, x, y, r, sx, sy, a) {
+  if (quiet()) return;
   if (!o.white) { const c = o.white = document.createElement('canvas'), q = c.getContext('2d'); c.width = Math.ceil(o.w); c.height = Math.ceil(o.h); q.drawImage(o.img, 0, 0, c.width, c.height); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height) }
   g.globalAlpha = a; spr({ img: o.white, w: o.w, h: o.h }, x, y, r, sx, sy); g.globalAlpha = 1
 }
@@ -404,7 +406,7 @@ function danger() {
   for (const b of S.balls) if (b.t <= 0 && !b.s) { g.globalAlpha = .5; g.fillStyle = '#fff'; g.beginPath(); g.arc(b.x, b.y, 38, 0, 7); g.fill(); g.globalAlpha = 1; g.strokeStyle = RED; g.lineWidth = 5; g.beginPath(); g.arc(b.x, b.y, 35, 0, 7); g.stroke(); spr(Art.ball, b.x + 4, b.y - 30, -.5 + Math.sin(b.k * 3) * .06, 1 + Math.sin(b.k * 5) * .05) }
 }
 function draw() {
-  g.setTransform(K, 0, 0, K, 0, 0); const still = calm || !save.fx, q = still ? 0 : S.shake ** 2 * 2; g.save(); g.translate(Math.sin(S.t * 38) * q, Math.cos(S.t * 31) * q); if (S.zoom > 0 && !still) { const z = 1 + S.zoom * .035; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2) }
+  g.setTransform(K, 0, 0, K, 0, 0); const still = quiet(), q = still ? 0 : S.shake ** 2 * 2; g.save(); g.translate(Math.sin(S.t * 38) * q, Math.cos(S.t * 31) * q); if (S.zoom > 0 && !still) { const z = 1 + S.zoom * .035; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2) }
   sky();
   for (const G of S.gates) for (const [o, x] of [[G.l, W * .25], [G.r, W * .75]]) { const near = !G.done && (S.x < W / 2) === (x < W / 2), c = o[2] ? WEP[o[0]][1] : FC[o[0]]; g.save(); g.translate(x, G.y); const al = G.done ? Math.max(0, 1 - G.out / .2) : 1; g.globalAlpha = al * (near || G.done ? .95 : .6); Art.poly(g, [[-90, -36], [90, -36], [-90, 36]], c); Art.poly(g, [[90, -36], [90, 36], [-90, 36]], Art.lit(c, -.2)); g.globalAlpha = al; if (o[2]) { const m = Art[ART[o[0]]]; if (m) spr(m, -56, 0, 0, 1.15); label(o[1].replace(' 빛줄기', ''), 20, 1, o[1].length > 3 && o[0] !== 'ribbon' ? 24 : 29) } else label(o[1], 0, 1, near ? 34 : 29); g.restore() }
   for (const b of S.balls) if (b.t > 0) lane(b.x, 24, cl(1 - b.t, 0, 1));
@@ -437,8 +439,8 @@ function draw() {
   if (S.wind) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.globalAlpha = .4 * Math.min(1, S.wind.t, 4 - S.wind.t); for (let i = 0; i < 12; i++) { const y = i * 71 % H, x = ((S.t * 700 + i * 97) % (W + 200)) * S.wind.d + (S.wind.d < 0 ? W + 100 : -100); g.beginPath(); g.moveTo(x, y); g.lineTo(x - S.wind.d * (60 + i % 4 * 30), y - 6); g.stroke() } g.globalAlpha = 1 }
   if (S.kick > .55 && S.mode === 'play' && S.dash <= 0) Art.poly(g, [[S.x - 14, S.y - 37], [S.x, S.y - 66], [S.x + 14, S.y - 37], [S.x, S.y - 30]], S.wep ? Art.lit(WEP[S.wep][1], .5) : '#fff3b0');
   hero();
-  for (const q of S.sparks) { const e = q.t / .11, z = q.z * (.55 + e * .6); g.save(); g.translate(q.x, q.y); g.rotate(q.r); g.globalAlpha = .75 - e * .5; g.fillStyle = '#ffe9b8'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * .7854, r = i % 2 ? z * .16 : z * (i % 4 ? .62 : 1) * .6; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.fill(); g.restore() }
-  for (const r of S.rings) { g.globalAlpha = Math.min(r.s ? .55 : .45, r.a); g.strokeStyle = '#fff'; g.lineWidth = (r.s ? 9 : 5) * Math.min(1, r.a); g.beginPath(); for (let i = 0; i <= 10; i++) { const a = i / 10 * 6.283; g.lineTo(r.x + Math.cos(a) * r.r, r.y + Math.sin(a) * r.r) } g.stroke() } g.globalAlpha = 1;
+  if (!still) for (const q of S.sparks) { const e = q.t / .11, z = q.z * (.55 + e * .6); g.save(); g.translate(q.x, q.y); g.rotate(q.r); g.globalAlpha = .75 - e * .5; g.fillStyle = '#ffe9b8'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * .7854, r = i % 2 ? z * .16 : z * (i % 4 ? .62 : 1) * .6; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.fill(); g.restore() }
+  if (!still) for (const r of S.rings) { g.globalAlpha = Math.min(r.s ? .55 : .45, r.a); g.strokeStyle = '#fff'; g.lineWidth = (r.s ? 9 : 5) * Math.min(1, r.a); g.beginPath(); for (let i = 0; i <= 10; i++) { const a = i / 10 * 6.283; g.lineTo(r.x + Math.cos(a) * r.r, r.y + Math.sin(a) * r.r) } g.stroke() } g.globalAlpha = 1;
   for (const b of S.bits) { g.save(); g.translate(b.x, b.y); g.rotate(b.r); const c = Math.cos(b.f); g.scale(c, 1); g.globalAlpha = Math.min(1, (b.l - b.t) * 4); g.fillStyle = c > 0 ? b.c : Art.lit(b.c, -.25); g.beginPath(); g.moveTo(-b.s, -b.s); g.lineTo(b.s, -b.s); if (!b.tri) g.lineTo(b.s, b.s); g.lineTo(-b.s, b.s); g.fill(); g.restore() } g.globalAlpha = 1;
   danger();
   for (const t of S.txt) { const e = t.t < .1 ? .5 + t.t * 7 : Math.max(1, 1.2 - (t.t - .1) * 2); g.save(); g.translate(t.x, t.y - t.t * 46); g.scale(e, e); g.globalAlpha = Math.min(1, (.8 - t.t) * 4); label(t.s, 0, 0, t.z, t.c); g.restore() }

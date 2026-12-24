@@ -44,7 +44,7 @@ const UI = (() => {
   }
   const lock = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => {}) } catch (e) {} };
   const turned = () => phone && innerWidth > innerHeight;
-  function lay() { const t = turned(); turn.hidden = !t; if (t && Game.S.mode === 'play' && !paused) pause(); if (!t) Game.fit() }
+  function lay() { if (!window.Game) return; const t = turned(); turn.hidden = !t; if (t && Game.S.mode === 'play' && !paused) pause(); if (!t) Game.fit() }
   addEventListener('resize', () => { lay(); setTimeout(lay, 250) }); addEventListener('orientationchange', () => setTimeout(lay, 350));
   function boot() { Snd.sfx = !!Game.save.sfx; Snd.bgm = !!Game.save.mus; cover(); lay() }
   addEventListener('pointerdown', () => { const f = !Snd.ac; Snd.start(); if (f) Snd.play(view === 'home' ? 0 : 1) }, { capture: true });
