@@ -1406,7 +1406,7 @@
     "message": "종합 점수판 {kst_date} {kst_hm}(서버)",
     "theirs": true
    },
-   "note": "석스 콜 종합 점수와 순위(core/pb/BLEND.md, 화면 /pb/). fund-daily(09:05·17:50)와 regime-daily(18:25) 뒤. 자료가 모자라거나 펀더멘털 답이 공개 목록과 크게 다르면 앞 점수판을 그대로 두고 실패로 끝남. 손 실행 core/runner/kick/pb-board.txt",
+   "note": "석스 콜 종합 점수와 순위(core/pb/BLEND.md, 화면 /pb/). fund-daily(09:05·17:50)와 regime-daily(18:25) 뒤. 자료가 모자라거나 펀더멘털 답이 공개 목록과 크게 다르면 앞 점수판을 그대로 두고 실패로 끝남. 손 실행 core/runner/kick/pb-board.txt · 12/24 금융 신선도: ta-build 뒤 07:49~07:56 허브 기본 사본을 쥐어 시세 풀(prices-daily) 07:40 회차가 브리프 창에 막힘 → 제 사본(own_clone pb)",
    "settle": {
     "reads": [
      "us_equity"
@@ -1421,7 +1421,8 @@
     "fund-daily",
     "ta-build"
    ],
-   "after_why": "12/23 금융 신선도: 석스 콜 순위표는 타점·펀더멘털 저울의 답을 읽음 — 09:25 정시 칸이 묵은 타점으로 돌던 것. 둘 중 하나가 새로 되면 바로 다시"
+   "after_why": "12/23 금융 신선도: 석스 콜 순위표는 타점·펀더멘털 저울의 답을 읽음 — 09:25 정시 칸이 묵은 타점으로 돌던 것. 둘 중 하나가 새로 되면 바로 다시",
+   "own_clone": "pb"
   },
   {
    "name": "app-fresh",

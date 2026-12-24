@@ -192,6 +192,18 @@ function moved(c, chg, nameK) {
   const dn = chg.filter((r) => r.b < r.a), up = chg.filter((r) => r.b > r.a), P = `추천 ${josa(c.port, '이', '가')}`;
   return dn.length && up.length ? `${P} ${part(dn)} 줄이고, ${part(up)} 늘렸습니다.` : dn.length ? `${P} ${part(dn)} 줄였습니다.` : up.length ? `${P} ${part(up)} 늘렸습니다.` : `${P} 바뀌었습니다.`;
 }
+/* 추천 화면 맨 위 한 줄 — 최근 2주에 바뀐 추천 가운데 아직 안 본 것 먼저. 누르면 바뀐 추천 화면이 그 변경을 연다. 바뀐 것이 없으면 줄도 없다 */
+const SEEN = 'wealth.chg.seen', chgId = (c) => `${c.id}|${c.from}`;
+const seenChg = () => { try { return arr(JSON.parse(localStorage.getItem(SEEN) || '[]')); } catch { return []; } };
+const markChg = (doc, c) => { const old = seenChg(); try { localStorage.setItem(SEEN, JSON.stringify(arr(doc.next).map(chgId).filter((k) => k === chgId(c) || old.includes(k)))); } catch { /* 저장 못 하면 새 소식으로 남는다 */ } };
+export function chgStrip(doc, nameK, old = seenChg()) {
+  const N = arr(doc?.next), fresh = N.filter((c) => !old.includes(chgId(c))), c = fresh[0] || N[0];
+  if (!c) return '';
+  const sub = [`${when(c.at)}에 정함`, c.check ? '다른 의견 있음' : '', fresh.length > 1 ? `새 소식 ${fresh.length}개` : ''].filter(Boolean).join(' · ');
+  return `<div class="td"><button type="button" class="du-note du-news" data-chg="${N.indexOf(c)}" ${OFF}>${fresh.length ? '<i>새 소식</i>' : ''}<b>${esc(moved(c, diff(c), nameK).replace(/^추천 \S+/, `${c.port} 추천 포트에서`))}</b><small>${esc(sub)}</small><span>바뀐 추천 보기</span></button></div>`;
+}
+/** 바뀐 추천 화면을 이 변경부터 열기 */
+export const openChg = (i) => { OPENAT = i; };
 const press = (on) => `aria-pressed="${!!on}"`;
 export const VIEWS = [['duel', '추천과 비교'], ['why', '차이 난 이유'], ['chg', '바뀐 추천']];
 /** 세 화면은 틀이 같다 — 고르는 줄, 결론, 상자 둘. 세로 길이는 duelScreen이 가장 긴 화면에 맞춘다 */
@@ -228,7 +240,7 @@ function whyView(doc, st, ctx, v, foc, of) {
 }
 
 /* ------------------------------------------------------------------ 누르기 */
-let ST = null, RO = null, OPEN = false, TALL = {};
+let ST = null, RO = null, OPEN = false, OPENAT = 0, TALL = {};
 /** 네 화면·추천·계좌 선택 가운데 가장 긴 것의 자연 높이 — 모든 화면을 이 길이에 맞춘다. 화면(창)이 더 크면 창에 맞춘다 */
 function tallest(box, doc, ctx) {
   const w = box.clientWidth, J = ctx.judges?.() || [], k = [w, innerWidth, J.map((x) => x.length).join(), doc && [doc.days.at(-1), arr(doc.next).map((c) => c.from + c.id).join(), ST.accs.join(), ST.per].join('|')].join('|');
@@ -249,7 +261,7 @@ function fit(box, doc, ctx) {
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
 export function duelScreen(box, doc, ctx, view = 'duel') {
   const ok = doc && arr(doc.days).length && arr(doc.acc).length;
-  if (ok) ST = restore(doc, ST || load());
+  if (ok) { ST = { ...restore(doc, ST || load()), chg: OPENAT }; OPENAT = 0; }
   const paint = () => {
     const y = scrollY;
     box.innerHTML = view === 'judge' ? ctx.judge() : duelHtml(doc, ST, ctx, view); RO?.disconnect();
@@ -259,7 +271,7 @@ export function duelScreen(box, doc, ctx, view = 'duel') {
       const w = el && Math.floor(el.clientWidth), h = el && Math.floor(el.clientHeight); if (!w || el.dataset.size === `${w}x${h}`) return; el.dataset.size = `${w}x${h}`; el.innerHTML = chart(v, foc, w, h);
     };
     draw(); RO = new ResizeObserver(draw); RO.observe(document.documentElement); RO.observe(box); if (el) RO.observe(el);
-    scrollTo(0, y);
+    scrollTo(0, y); if (ok && view === 'chg' && arr(doc.next).length) markChg(doc, doc.next[ST.chg] || doc.next[0]);
   };
   paint(); if (!ok) return;
   box.onclick = (e) => {

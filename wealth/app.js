@@ -15,8 +15,8 @@ import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } fro
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261223q';
 import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261223q';
-import { duelScreen, VIEWS } from './duel.js?v=20261224d';
-import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261224e';
+import { duelScreen, VIEWS, chgStrip, openChg } from './duel.js?v=20261224f';
+import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261224f';
 import { pull as pullLive, live, hm } from './live.js?v=20261223q';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261223q';
@@ -904,9 +904,10 @@ function drawFront(html) {
 }
 function bindFront() {
   $$('[data-acc]', main).forEach((b) => b.onclick = () => { const y = scrollY, same = tab === 'mine'; pickAcc(b.dataset.acc); mineView = 'judge'; go('mine'); scrollTo(0, same ? y : 0); });
+  $$('[data-chg]', main).forEach((b) => b.onclick = () => { openChg(+b.dataset.chg); mineView = 'chg'; go('mine'); scrollTo(0, 0); });
   $$('[data-full]', main).forEach((b) => b.onclick = () => { setScope(b.dataset.full); go('account'); scrollTo(0, 0); });
 }
-const renderToday = () => drawFront(() => recScreen(frontCtx()));
+const renderToday = () => drawFront(() => chgStrip(BOOK.data.perf?.duel, duelName) + recScreen(frontCtx()));
 /* 내 계좌 탭 안의 네 화면 — 계좌별 판단 · 추천과 비교 · 차이 난 이유 · 바뀐 추천(12/23 석스님, 그리기는 duel.js) */
 let mineView = 'judge';
 const duelName = (k) => { const s = BOOK.data?.screen?.names?.[k]; if (s) return s; const n = nameOfK(k); return n === k || /^\d/.test(k) ? n : `${n} (${k})`; };
