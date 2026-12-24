@@ -585,3 +585,9 @@
 {"kind": "run", "date": "2026-12-24", "at": "18:54:57", "app": "brief", "task": "소화-pm", "start": "18:52", "end": "18:54", "edition": "정식", "late_min": null, "missing": 0, "note": "12/25판 — 리포트 B 2(스티펠 마이크론·방산)·블로그 1(메르)·지메일 1(야데니), 폐기 2. 주 세션 혼자 처리"}
 {"kind": "run", "date": "2026-12-24", "at": "21:12:20", "app": "seokonomy", "task": "증권가-중간", "start": "21:03", "end": "21:16", "edition": null, "late_min": null, "missing": 0, "note": "12/26호 street-mid.md 드라이브, mid.json 없음, 검색 2회, 얇은 호 예정"}
 {"kind": "run", "date": "2026-12-24", "at": "21:28:58", "app": "hq", "task": "주문서실행기", "start": "21:21", "end": "21:28", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "agent", "date": "2026-12-25", "at": "05:30:19", "app": "brief", "task": "소화-am", "role": "분류-1", "model": "claude-haiku-5-5", "tokens": 217480, "tools": 5, "ms": 204762, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-25", "at": "05:30:19", "app": "brief", "task": "소화-am", "role": "분류-2", "model": "claude-haiku-5-5", "tokens": 156559, "tools": 4, "ms": 133291, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-25", "at": "05:30:19", "app": "brief", "task": "소화-am", "role": "웹확인-마감", "model": "web-fetch", "tokens": 53560, "tools": 4, "ms": 35924, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-25", "at": "05:30:19", "app": "brief", "task": "소화-am", "role": "웹확인-칩법안", "model": "web-fetch", "tokens": 90957, "tools": 6, "ms": 58177, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-25", "at": "05:30:19", "app": "brief", "task": "소화-am", "role": "웹확인-유조선", "model": "web-fetch", "tokens": 59186, "tools": 5, "ms": 328664, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-25", "at": "05:30:19", "app": "brief", "task": "소화-am", "start": "04:52", "end": "05:30", "edition": null, "late_min": null, "missing": null, "note": "사건 60·변방 5·블로그 1. X는 05:08 도착분을 덩이 재작성 없이 직접 읽음"}
