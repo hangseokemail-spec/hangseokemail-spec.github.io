@@ -108,8 +108,8 @@ def ratio(c):
     k = c['dil'] / c['basic']; return max(k, 1) if .97 < k < 1.2 else None
 
 def moved(prev, a, basic, spent, price):
-    """줄어든 주식 수가 자사주 매입으로 설명되나: 평균이 앞 표지와 새 표지 사이에 있고, 쓴 돈이 줄어든 주식의 절반을 넘게 살 만했나."""
-    return bool(prev and a < prev and basic and a <= basic <= prev * 1.01 and spent and price and spent / price >= .5 * (prev - a))
+    """줄어든 주식 수가 자사주 매입으로 설명되나: 평균이 앞 표지와 새 표지 사이에 있고, 쓴 돈으로 살 수 있던 주식이 줄어든 주식의 80~120%인가. 80과 120은 시험하지 않은 임시 값이다(SCORING.md). 늘어난 것은 여기서 풀지 않는다."""
+    return bool(prev and a < prev and basic and a <= basic <= prev * 1.01 and spent and price and .8 <= spent / price / (prev - a) <= 1.2)
 
 def choose(t, c, hist, k=1, spent=None, price=None):
     """→ (발행 주식 수, 희석 배율, 못 믿는 이유 또는 ''). hist = 다른 길로 모은 표지 기록 [(날짜, 주식 수)], k = 보고서 뒤의 주식 분할 배수, spent = 그 분기에 자사주를 산 돈.
