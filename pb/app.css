@@ -123,3 +123,7 @@ mark{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);fon
 .panel.one{padding:16px 0 6px}
 @media(min-width:601px) and (max-width:999px),(min-width:1000px) and (max-width:1100px){.split:not(:has(.ans)) .tabs{gap:9px}.split:not(:has(.ans)) .tabs button{font-size:14px}.split:not(:has(.ans)) .tabs small{font-size:12.5px}}
 @media(max-width:600px){.split:not(:has(.ans)) .tabs{gap:5px}.split:not(:has(.ans)) .tabs button{font-size:13.5px}.ans.wait .prov b+*{display:inline}}
+.split:not(:has(.ans)) .tabs{gap:16px}@media(min-width:1000px) and (max-width:1240px){.split:not(:has(.ans)) .tabs{gap:8px}}
+@media(min-width:601px) and (max-width:1100px){.split:not(:has(.ans)) .tabs{gap:9px}}@media(max-width:600px){.split:not(:has(.ans)) .tabs{gap:5px}}
+@media(max-width:1100px){.split:not(:has(.ans)) .tabs .dot{display:none}}
+@media(max-width:600px){.split:not(:has(.ans)) :is(#tab0,#tab1,#tab2) small{display:inline;font-size:12px}}
