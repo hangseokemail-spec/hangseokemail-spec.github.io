@@ -29,3 +29,8 @@ PR: #127(합침), 2차는 새 PR (갈래 claude/project-thread-bsxvff)
 | S18 | 흐름, 갈래, 관계: 산키, 나무, 그물, 계층 |
 
 공통 규칙은 `teams/S/공통규칙.md`.
+
+## 3차 (12/24 낮, 디자인 뱅크 채우기)
+- 새 카드 열한 장: 금리 길(s-rate-flight), 네 작물(s-half-the-field), 원소 이름(s-names-on-rod), 피라미드(s-equal-slabs), 한강 얼음(s-river-ice), 콘센트(s-same-word), 동전(s-coin-spear), 동해 해일(s-wave-beams), 뒤집은 달(s-inside-out), 뒷걸음 행성(s-back-step), 반딧불이(s-light-beat).
+- 뺀 것: s-road-behind. 달리는 사람이 겹쳐 이름표가 가려지고 다른 열한 장보다 약했다.
+- 이어서 금융 지표와 차트 그림만 그린다. 화면 짜임은 Y팀(y-app-*)이 맡았으니 그쪽 짜임과 겹치지 않는다.
