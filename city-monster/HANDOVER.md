@@ -2,7 +2,15 @@
 
 마지막으로 읽은 본부 편지: core/signal/city-monster/inbox/20261203-1745-hq-회신-v1설계.md
 
-## v4.7.1 (2026-12-24, 게임 개발팀) — 아직 배포 전
+## v4.7.2 (2026-12-24, 게임 개발팀) — 아직 배포 전
+- 계정 B의 독립 검토(`core/game/reviews/헌터필드-B-1224.md`)에서 나온 세 가지를 고침.
+  - 가로로 들고 이름 없이 첫 판을 마치면 결과 창을 밀 수 없던 것(`touch-action`).
+  - 「나만 볼래요」를 누르거나 끄면 기다리던 기록을 지운다. 나중에 켜도 그 뒤의 기록부터 올라간다(`setShare`).
+  - 보스를 잡은 직후 「그만하기」를 눌러도 클리어로 남는다. 클리어는 한 번만 센다(`G.clr`).
+- 점수 서버(`server/server.js`)는 이상한 주소에 400을 돌려준다. 화면과 따로 올려야 한다.
+- 브라우저 시험을 저장소에 넣음: `test/browser/`(bugs 33, new 18, ar 12, review 10). 켜는 법은 `review.js` 맨 위.
+
+## v4.7.1 (2026-12-24, 게임 개발팀)
 - 네모난 얼음 막을 각진 얼음으로 바꾸고, 녹을 때와 깨뜨릴 때 조각이 튄다(`iceBreak`, 소리 `SFX.crack`). 콤보 이름이 두 번 겹쳐 뜨던 것 고침.
 - 음악 크기는 `GainNode`로(`bgmLink`), 첫 손짓에 `audioSession` playback. 아이폰 실물에서는 아직 못 들음.
 
@@ -19,7 +27,7 @@
 - 올리는 법: 허브 main에 합치면 서버 허브 사본을 거쳐 10분 안에 hunter.seoks.app 에 반영된다.
 
 - 마지막: 2026-12-05 07:20 (계정 B 프로젝트 「헌터」)
-- 지금: v4.7.1(위 칸), 배포된 것은 v4.6.1 「헌터 필드」(아래 v4.0 참고, 예전 줄: v3.7)(주소 hunter.seoks.app — 12/3 19:02 선생님 "이름은 hunter로", 제목은 선생님 "배틀필드류 제목 멋지네" → 실제 게임 이름은 피해 '헌터 필드') — `city-monster/index.html` 한 파일. 주소 https://hangseokemail-spec.github.io/city-monster/ (seoks.app/city-monster/ 는 deploy-site 반영 뒤)
+- 지금: v4.7.2(위 칸), 배포된 것은 v4.6.1 「헌터 필드」(아래 v4.0 참고, 예전 줄: v3.7)(주소 hunter.seoks.app — 12/3 19:02 선생님 "이름은 hunter로", 제목은 선생님 "배틀필드류 제목 멋지네" → 실제 게임 이름은 피해 '헌터 필드') — `city-monster/index.html` 한 파일. 주소 https://hangseokemail-spec.github.io/city-monster/ (seoks.app/city-monster/ 는 deploy-site 반영 뒤)
 - 들어간 것: 오픈스트리트맵(Leaflet 1.9.4) 지도·내 위치(watchPosition) · 약 50m 칸 × 15분 단위 같은 계산으로 몬스터 배치(서버 없음, 반경 320m) · '근처에 부르기(시험)' 단추(12~27m) · 60m 안이면 카메라 화면(getUserMedia 뒤 카메라) + 나침반(webkitCompassHeading)·기울기(beta)로 몬스터 위치 · 공을 위로 쓸어 던지기·명중 판정·흔들림 3번·잡힘 확률 · 도감 6종(창작: 이끼콩·물방울깨비·불씨눈·번개떡·바람솜·돌멩구) localStorage · 시속 15km 넘으면 잡기 멈춤 · 아래 v0.1 표시
 - 아티팩트로는 못 올림(카메라·위치·센서가 막힌 틀) → 허브 저장소 폴더로 올림.
 - 다음 한 걸음: 석스님이 아이폰(사파리·크롬)으로 시험 → 느낀 점 받기 → 카카오맵 키(KAKAO_MAP_JS_KEY) 받으면 지도 교체·장소 종류별 몬스터, 몬스터 그림은 공용 자료실/힉스필드로.
