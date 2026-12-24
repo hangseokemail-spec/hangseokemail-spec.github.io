@@ -6,7 +6,7 @@
 // - Claude 키: Stock 설정의 키(금고 안 ss.priv)로 브라우저에서 직접.
 // Stock 모듈의 export 이름에 기대므로 stock/CLAUDE.md에 '자산관리사가 씀'을 적어 둠.
 // ★ 고친 뒤 꼭: node --input-type=module --check < wealth/app.js (12/9 한 줄 주석이 코드를 삼켜 로그인이 안 되던 일 — 그냥 node --check는 못 잡음). 줄 중간 // 주석 금지, /* */ 쓰기.
-import { restoreSession, login, logout, currentUser, PERSONAL } from '../stock/js/core/auth.js';
+import { restoreSession, login, logout, currentUser, PERSONAL, wasMoved } from '../stock/js/core/auth.js';
 import { settings, saveSettings, store } from '../stock/js/ui/dom.js';
 import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/data.js';
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates, periodPerf, benchPerf } from '../stock/js/core/holdings.js';
@@ -17,7 +17,7 @@ import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261223q';
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
 import { askScreen, bindAsk, showAsk } from './today.js?v=20261224j';
-import { renderPb, gateOf } from './pb.js?v=20261224p';
+import { renderPb, gateOf } from './pb.js?v=20261224q';
 import { pull as pullLive, live, hm } from './live.js?v=20261223q';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261223q';
@@ -751,6 +751,7 @@ function renderLogin() {
   document.body.classList.add('locked');
   if (!$('#lf')) main.innerHTML = LOGIN_HTML; /* index.html이 먼저 그려 둔 칸이면 친 글자를 지우지 않는다 */
   const f = $('#lf');
+  if (wasMoved()) { $('#lerr').hidden = false; $('#lerr').textContent = '비밀번호가 바뀌었어요. 새 비밀번호로 다시 로그인해 주세요.'; }
   const submit = async () => {
     const b = f.querySelector('button'); b.disabled = true; b.textContent = '여는 중…';
     const r = await login($('#lid').value, $('#lpw').value, true).catch((e) => ({ ok: false, error: `로그인하지 못했어요 — 다시 눌러 주세요(${e.message})` }));

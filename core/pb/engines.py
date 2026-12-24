@@ -79,6 +79,15 @@ def held_back(name, subject, cfg, s):
     return {**{k: s[k] for k in ('schema', 'engine', 'engine_version', 'subject', 'computed_at')}, 'status': 'error', 'reason': why}
 
 
+def guessed(ticker, hub):
+    """펀더멘털이 주식 수를 추정해 계산한 회사인가(fund/index.json의 est). 신호에는 이 칸이 없다."""
+    try:
+        with open(os.path.join(hub, 'fund', 'index.json'), encoding='utf-8') as f:
+            return any(r['t'] == ticker and r.get('est') for r in json.load(f)['rows'])
+    except (OSError, ValueError, KeyError):
+        return False
+
+
 def needed(subject):
     return policy.gates(subject['type'], subject.get('stock_market', True))
 
@@ -93,6 +102,8 @@ def run_all(subject, cfg, asof=None, on_done=None, only=None):
             n = jobs[j]
             out[n], err = j.result()
             out[n] = held_back(n, subject, cfg, out[n])
+            if n == 'fundamental' and out[n] and guessed(subject.get('ticker'), os.path.expanduser(cfg['cwd'])):
+                out[n] = {**out[n], 'est': 1}
             if err:
                 errs[n] = err
             if on_done:

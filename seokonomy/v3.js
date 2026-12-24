@@ -48,7 +48,7 @@ window.SKV3 = (() => {
   function render(id, x, TB) {
     const N = x.nums || {};
     const tab = (x.tabs || []).find(t => t.id === id) || (x.tabs || [])[0];
-    ENC = x.refs_enc || null; if (ENC && ENC !== REFS) { REFS = ENC; URLS = null; } CUR = tab.id;
+    ENC = x.refs_enc || null; if (ENC && ENC !== REFS) { REFS = ENC; URLS = null; unlockSaved().catch(() => null); } CUR = tab.id;
     if (!tab) return '<p>이 호를 읽지 못했습니다.</p>';
     const first = tab === (x.tabs || [])[0];
     const title = first && x.title ? x.title : tab.title;
@@ -129,30 +129,48 @@ window.SKV3 = (() => {
       if (raw) try { localStorage.setItem(LSK, raw); } catch (e) { /* 없음 */ }
     }
     if (!raw) return null;
-    try { return await openWith(b64(raw)); } catch (e) { return null; }   // 예전처럼 지우지 않음(X25519 못 하는 옛 브라우저에서 열쇠를 잃지 않게)
+    try { const u = await openWith(b64(raw)); shareSeed(raw); return u; } catch (e) { return null; }   // 예전처럼 지우지 않음(X25519 못 하는 옛 브라우저에서 열쇠를 잃지 않게)
   }
-  async function unlockPw(pw) {
-    const seed = await seedFrom(pw); await openWith(seed);
-    const raw = btoa(String.fromCharCode(...seed));
+  /* 12/24 석스님 '금융 앱 비밀번호 하나로': 원문 열쇠는 서버가 맡아 두고, 실적 레이더·자산관리사와 같은 잠금(/api/radar/login)이 풀린 기기에만 준다.
+     이미 열리는 기기가 한 번 맡기면(shareSeed) 그 뒤로는 새 비밀번호 하나로 어느 기기에서나 열린다. */
+  const api = (p, body) => fetch('/api/radar/' + p, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
+  let shared = false;
+  function shareSeed(raw) {
+    if (shared) return; shared = true;
+    api('refkey').then(r => { if (r.status === 404) return api('refkey', {k: raw}); if (r.status === 401) shared = false; }).catch(() => { shared = false; });
+  }
+  function saveSeed(raw) {
     try { localStorage.setItem(LSK, raw); } catch (e) { /* 저장 못 해도 이번엔 열림 */ }
     seoksKeep().then(K => K && K.set('seokonomy-ref', raw));
+  }
+  async function unlockServer() {
+    const r = await api('refkey'); if (!r.ok) return null;
+    const {k} = await r.json(); const u = await openWith(b64(k)); saveSeed(k); return u;
+  }
+  async function unlockPw(pw) {
+    const lg = await api('login', {pw}).catch(() => null);
+    if (lg && lg.status === 429) throw new Error('여러 번 틀려 10분 동안 막혔습니다. 잠시 뒤 다시 넣어 주십시오.');
+    if (lg && lg.ok) { const u = await unlockServer().catch(() => null); if (u) return u; }
+    const seed = await seedFrom(pw), raw = btoa(String.fromCharCode(...seed));
+    try { await openWith(seed); } catch (e) { throw new Error(lg && lg.ok ? '비밀번호는 맞습니다. 원문을 열어 본 적이 있는 기기에서 석코노미를 한 번 열어 두면 이 기기에서도 열립니다.' : '비밀번호가 맞지 않습니다.'); }
+    saveSeed(raw); shareSeed(raw);
     return URLS;
   }
   function refsHtml(refs) {
     return `<h2 class="v3-h">원문</h2><ol class="v3-refs">${refs.map(r => `<li><a class="v3-ref" data-ref="${r.n}" href="#">${esc(r.broker || '')}${r.date ? ` · ${esc(sdate(r.date))}` : ''} — ${esc(r.title || '')}</a></li>`).join('')}</ol>`;
   }
   async function goRef(n) {
-    let u = URLS || await unlockSaved();
+    let u = URLS || await unlockSaved() || await unlockServer().catch(() => null);
     if (!u) { askPw(n); return; }
     const url = u[`${CUR}:${n}`] || u[n]; if (url) window.open(url, '_blank', 'noopener'); else alert('이 원문은 아직 링크가 없습니다.');
   }
   function askPw(n) {
     let m = document.getElementById('v3pw');
-    if (!m) { m = document.createElement('div'); m.id = 'v3pw'; m.innerHTML = '<form class="v3-pwbox"><p>원문 링크는 비밀번호를 한 번 넣으면 이 기기에서 계속 열립니다.</p><input type="password" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호"><button>열기</button><p class="v3-pwerr"></p></form>'; document.body.appendChild(m);
+    if (!m) { m = document.createElement('div'); m.id = 'v3pw'; m.innerHTML = '<form class="v3-pwbox"><p>원문 링크는 비밀번호를 한 번 넣으면 이 기기에서 계속 열립니다.</p><input type="password" autocomplete="current-password" aria-label="비밀번호"><button>열기</button><p class="v3-pwerr"></p></form>'; document.body.appendChild(m);
       m.addEventListener('click', e => { if (e.target === m) m.classList.remove('on'); }); }
     const f = m.querySelector('form'), inp = m.querySelector('input'), er = m.querySelector('.v3-pwerr');
     er.textContent = ''; inp.value = ''; m.classList.add('on'); setTimeout(() => inp.focus(), 50);
-    f.onsubmit = async ev => { ev.preventDefault(); try { await unlockPw(inp.value); m.classList.remove('on'); goRef(n); } catch (e) { er.textContent = '비밀번호가 맞지 않습니다.'; } };
+    f.onsubmit = async ev => { ev.preventDefault(); try { await unlockPw(inp.value); m.classList.remove('on'); goRef(n); } catch (e) { er.textContent = e.message; } };
   }
   /* 석스님 반응(12/13 15:06 "그리고 내 반응") — 한 번 누르면 메일 앱에 제목이 채워진 편지(보내기만). 토요일 편집장이 [석코노미반응] 메일을 읽어
      core/seokonomy/feedback.jsonl에 적고 다음 호 주제 가중치·기준서에 반영(FEEDBACK.md). 주소는 이미 공개된 privacy 페이지의 것. */

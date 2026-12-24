@@ -13,7 +13,10 @@ def hub(until):
     d = tempfile.mkdtemp()
     os.makedirs(os.path.join(d, 'core', 'a'))
     os.makedirs(os.path.join(d, 'core', 'b', 'inbox', 'done'))
-    shutil.copy(REAL, os.path.join(d, 'core', 'a', 'HANDOFF.json'))
+    real = json.load(open(REAL, encoding='utf-8'))
+    for j in real['jobs']:   # 늘 B가 하는 몫은 12)에서 따로 본다
+        j.pop('share_from', None)
+    json.dump(real, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     json.dump({'until': until}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
     return d
 
@@ -198,4 +201,23 @@ assert H.duet_down(d, t('2026-12-27T12:00')) is False; ok += 1                  
 json.dump({'at': '2026-12-27T03:00+09:00'}, open(dpp, 'w'))
 assert H.duet_down(d, t('2026-12-27T12:00')) is True; ok += 1                                               # 듀엣 맥박도 오래됨
 assert not any(j['id'] == 'duet-check' for j in json.load(open(REAL, encoding='utf-8'))['jobs']); ok += 1
+
+# 12) 늘 B가 하는 몫(12/24 share_from) — 한도 표시가 없어도 제시각에 한 장, share_from 앞 회차·다른 몫은 안 씀
+d = hub('')
+hp = os.path.join(d, 'core', 'a', 'HANDOFF.json')
+h = json.load(open(hp, encoding='utf-8'))
+for j in h['jobs']:
+    if j['id'] in ('radar-all', 'research'):
+        j['share_from'] = '2026-12-24T18:00+09:00'
+json.dump(h, open(hp, 'w', encoding='utf-8'), ensure_ascii=False)
+assert H.plan(d, t('2026-12-24T18:30')) == [] and H.plan(d, t('2026-12-25T05:40')) == []; ok += 1
+assert H.run(d, t('2026-12-25T10:30'), say=lambda *a: None) == ['20261225-0547-A한도-research.md', '20261225-1023-A한도-radar-all.md']; ok += 1
+txt = open(os.path.join(d, 'core', 'b', 'inbox', '20261225-1023-A한도-radar-all.md'), encoding='utf-8').read()
+assert '늘 계정 B가 하는 몫' in txt and '한도 표시' not in txt and H.plan(d, t('2026-12-25T11:00')) == []; ok += 1
+# 한도 표시가 켜져도 한 장, A 복귀 마무리가 share 몫은 취소하지 않고 나머지만 취소
+json.dump({'until': '2026-12-28T20:00+09:00', 'since': '2026-12-27T09:45+09:00'}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
+assert [n for n, _, _ in H.plan(d, t('2026-12-28T10:30'))].count('20261228-1023-A한도-radar-all.md') == 1; ok += 1
+for n in ('20261229-1023-A한도-radar-all.md', '20261229-1217-A한도-order-exec.md'):
+    open(os.path.join(d, 'core', 'b', 'inbox', n), 'w', encoding='utf-8').write('- 할 때: 바로\n')
+assert H.close_plan(d, t('2026-12-28T20:10'))[0] == ['20261229-1217-A한도-order-exec.md']; ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')

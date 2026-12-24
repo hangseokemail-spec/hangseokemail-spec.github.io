@@ -589,7 +589,7 @@ B.deskAfter = (el, e) => {
     B.secSort = {k, d: S.k === k ? -S.d : -1}; const w = el.querySelector('.dk-secw'); if (!w) return; w.innerHTML = dkSec(!!B.cut, dkLead(e, (e && e.nums) || {})); B.bind(w); bindSort(); });
   bindSort();
   const slot = el.querySelector('#dk-flow'), cut = B.cut, miss = () => { slot.innerHTML = '<p class="note">심리·유동성 지표를 읽지 못했습니다.</p>'; slot.parentElement.classList.add('nof'); };   // 못 읽은 날은 섹터 강도 표가 끝선까지 내려온다
-  need('w1.js?v=19').then(() => window.BRIEF_W1 && window.BRIEF_W1.deskFlow ? window.BRIEF_W1.deskFlow(slot, cut) : false)
+  need('w1.js?v=21').then(() => window.BRIEF_W1 && window.BRIEF_W1.deskFlow ? window.BRIEF_W1.deskFlow(slot, cut) : false)
     .then(ok => { if (!ok && slot) miss(); else if (slot && typeof gloss === 'function') gloss(slot); })
     .catch(() => { if (slot) miss(); });
 };
@@ -677,7 +677,7 @@ B.earnPage = async (el, e, active = () => true) => {
   if (!SPS) { el.innerHTML = `${e && typeof head === 'function' ? head(e) : ''}<div class="empty">S&amp;P 500 명단을 읽지 못해 실적을 고를 수 없습니다. 잠시 뒤 다시 열어 주세요. <a href="/radar/">실적 레이더에서 보기</a></div>`; return; }
   el.innerHTML = `${e && typeof head === 'function' ? head(e) : ''}<div class="ne">
     <section aria-label="다가오는 발표"><h2 data-textfit="off">${esc(ttl)}</h2><p class="sb">S&amp;P 500 회사, 매출이 큰 순서. 날짜는 한국 기준이며 바뀔 수 있습니다.</p>${dys.length ? `<ul class="ne-d" data-textfit="off">${dys.map(([d0, a]) => `<li><b>${+d0.slice(5, 7)}/${+d0.slice(8)}<small>${wk(d0)}</small></b><span>${a.slice(0, 3).map(x => lk(x[0])).join(', ')}${a.length > 3 ? ` <span class="m">외 ${a.length - 3}곳</span>` : ''}</span></li>`).join('')}</ul>` : '<p class="note">날짜가 잡힌 큰 발표가 없습니다.</p>'}<p class="ne-lk"><a href="/radar/v3/#f1">발표 일정 전체</a><a href="/radar/">실적 레이더</a></p></section>
-    <section aria-label="예상과 얼마나 달랐나"><h2 data-textfit="off">${many ? `${mth} 낸 ${many}곳 가운데 ${good}곳이 예상을 넘었습니다` : '예상과 얼마나 달랐나'}</h2><p class="sb">주당순이익과 예상치의 차이. ${many > show.length ? `매출이 큰 ${show.length}곳, ` : ''}30%를 넘는 막대는 // 로 줄였습니다.</p>${show.length ? FR.ch('ne-b', '주당순이익과 예상치의 차이') : '<p class="note">이 기간에 나온 실적이 없습니다.</p>'}</section>
+    <section aria-label="예상과 얼마나 달랐나"><h2 data-textfit="off">${many ? `${mth} 낸 ${many}곳 가운데 ${good}곳이 예상을 넘었습니다` : '예상과 얼마나 달랐나'}</h2><p class="sb">주당순이익과 예상치의 차이. ${many > show.length ? `매출이 큰 ${show.length}곳, ` : ''}30%를 넘는 막대는 빗금으로 줄여 그렸습니다.</p>${show.length ? FR.ch('ne-b', '주당순이익과 예상치의 차이') : '<p class="note">이 기간에 나온 실적이 없습니다.</p>'}</section>
     <section aria-label="어닝콜 핵심 요약"><h2 data-textfit="off">어닝콜 핵심 요약</h2><p class="sb">S&amp;P 500 회사의 최근 설명회 ${cs.length}건. 녹취록을 요약해 정리한 글입니다.</p>${cs.length ? `<div class="ne-p" role="group">${cs.map((o, i) => `<button type="button" data-c="${i}" aria-pressed="${!i}">${esc(o.ko || nm(o.t))}${tk(o.t, o.ko || nm(o.t))}</button>`).join('')}</div><div class="ne-c" aria-live="polite"></div>` : '<p class="note">정리된 어닝콜이 아직 없습니다.</p>'}</section></div>`;
   if (show.length) el.querySelector('.ne-b').style.setProperty('--n', show.length);
   if (show.length) FR.plot(el.querySelector('.ne-b'), FR.bars(show.map(o => [nmT(o.t), o.x]), {cap: 30, name: 172}));

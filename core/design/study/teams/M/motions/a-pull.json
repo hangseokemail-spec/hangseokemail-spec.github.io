@@ -1,9 +1,0 @@
-{"id": "a-pull", "name": "당기기", "cat": "물건 다루기", "loop": true, "dur": 1.3, "travel": 0, "prop": null, "fx": [{"t": 0.5, "kind": "sweat", "at": "head"}], "timing": "자세 낮추기 0.26초, 당기기 0.33초, 버팀 0.4초, 되돌기 0.3초", "point": "팔이 아니라 뒤로 눕는 몸무게가 당긴다. 앞발이 받침이 된다", "wrong": "선 채로 팔꿈치만 굽히는 것", "vary": "줄다리기는 버팀을 길게, 뿌리 뽑기는 버팀 끝에 갑자기 풀려 뒤로 두 걸음", "seen": "지식", "src": [],
- "keys":[
-  {"t": 0, "n": "앞으로 다가감", "hip": [-0.02, 0.8], "lean": -6, "chest": 6, "head": 4, "armF": [55, 8], "armB": [54, 8], "footF": [0.4, 0, 0], "footB": [0.14, 0, 0], "sq": 1, "rot": 0, "face": "determined", "ease": "in"},
-  {"t": 0.2, "n": "엉덩이 낮춤", "hip": [-0.12, 0.7], "lean": -12, "chest": 4, "head": 2, "armF": [52, 8], "armB": [51, 8], "footF": [0.4, 0, 0], "footB": [0.14, 0, 0], "sq": 0.97, "rot": 0, "face": "effort", "ease": "io"},
-  {"t": 0.45, "n": "젖혀 당김", "hip": [-0.32, 0.66], "lean": -26, "chest": -2, "head": 10, "armF": [38, 8], "armB": [37, 8], "footF": [0.4, 0, 0], "footB": [0.14, 0, 0], "sq": 1, "rot": 0, "face": "effort", "ease": "out"},
-  {"t": 0.62, "n": "버팀", "hip": [-0.34, 0.65], "lean": -28, "chest": -2, "head": 16, "armF": [37, 8], "armB": [36, 8], "footF": [0.4, 0, 0], "footB": [0.14, 0, 0], "sq": 1, "rot": 0, "face": "effort", "ease": "hold"},
-  {"t": 0.76, "n": "버팀 끝", "hip": [-0.34, 0.65], "lean": -28, "chest": -2, "head": 17, "armF": [37, 8], "armB": [36, 8], "footF": [0.4, 0, 0], "footB": [0.14, 0, 0], "sq": 1, "rot": 0, "face": "effort", "ease": "io"},
-  {"t": 1, "n": "처음으로", "hip": [-0.02, 0.8], "lean": -6, "chest": 6, "head": 4, "armF": [55, 8], "armB": [54, 8], "footF": [0.4, 0, 0], "footB": [0.14, 0, 0], "sq": 1, "rot": 0, "face": "determined", "ease": "in"}
- ]}

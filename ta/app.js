@@ -21,7 +21,7 @@ let bases, baseOf; const base = t => { if (baseOf !== IX0) { baseOf = IX0; bases
 const json = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
 
 /* ── 화면 틀: 스크롤 없이 한 화면에 담고, 넘치는 것은 탭과 쪽으로 나눈다 ── */
-const wideNow = matchMedia('(min-width:1000px)');
+const wideNow = matchMedia('(min-width:1000px)'), phone = matchMedia('(max-width:600px),(max-width:999px) and (max-height:559px)');   // 휴대폰은 한 화면에 눌러 담지 않고 쪽을 밀어 읽는다
 let eyes = [];
 const watch = (el, fn) => { const o = new ResizeObserver(fn); o.observe(el); eyes.push([el, o]) };
 const sweep = all => { eyes = eyes.filter(([el, o]) => all || !el.isConnected ? (o.disconnect(), false) : true) };
@@ -29,7 +29,7 @@ const tabs = (root, name, list) => {                       // list: [이름, HTM
   root.innerHTML = `<div class="tabs" role="tablist">${list.map(([l], i) => `<button type="button" role="tab" id="tab${i}" aria-controls="panel">${l}</button>`).join('')}</div><div class="panel" id="panel" role="tabpanel"></div>`;
   const B = [...root.querySelectorAll('.tabs button')], P = $('.panel', root);
   const open = i => { B.forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1 }); P.setAttribute('aria-labelledby', 'tab' + i); keep.set('tab.' + name, list[i][0]); const tb = B[i].parentNode; tb.scrollLeft = B[i].offsetLeft - tb.offsetLeft - (tb.clientWidth - B[i].offsetWidth) / 2; P.innerHTML = list[i][1]; P.scrollTop = 0; sweep(); list[i][2]?.(P) };
-  B.forEach((b, i) => { b.onclick = () => open(i); b.onkeydown = e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { const j = (i + d + B.length) % B.length; open(j); B[j].focus() } } });
+  B.forEach((b, i) => { b.onclick = () => { open(i); if (phone.matches && P.getBoundingClientRect().top < 0) P.scrollIntoView({block: 'start'}) }; b.onkeydown = e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { const j = (i + d + B.length) % B.length; open(j); B[j].focus() } } });
   const at = l => list.findIndex(x => x[0] === l), again = () => open(Math.max(0, at(keep.get('tab.' + name, ''))));
   again(); return {again, to: l => open(at(l))};
 };
@@ -38,12 +38,12 @@ const pages = (box, items, h, colw = 1e9, memo = '', bar = 52) => {   // 들어�
   let p = paged[memo] || 0, was = '';
   const lay = () => {
     const gap = 48, cols = Math.max(1, Math.floor((box.clientWidth + gap) / (colw + gap))), fit = H => Math.max(1, Math.floor(H / h)) * cols, H = box.clientHeight;
-    const per = fit(H) >= items.length ? fit(H) : fit(H - bar), n = Math.ceil(items.length / per); p = Math.max(0, Math.min(p, n - 1)); if (memo) paged[memo] = p;
-    const key = [cols, per, p, n > 1 ? H : 0].join(); if (key === was) return; was = key;
-    box.innerHTML = `<div class="pg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:${n > 1 ? Math.max(h, Math.min(h * 1.5, Math.floor((H - bar) / (per / cols)))) : h}px">${items.slice(p * per, (p + 1) * per).join('')}</div>${n > 1 ? `<div class="pn"><button type="button" data-g="-1" aria-label="앞 쪽" ${p ? '' : 'disabled'}>‹</button><span aria-live="polite">${p + 1} / ${n}</span><button type="button" data-g="1" aria-label="다음 쪽" ${p < n - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
-    box.querySelectorAll('.pn button').forEach(b => b.onclick = () => { p += +b.dataset.g; lay(); ($(`[data-g="${b.dataset.g}"]:not([disabled])`, box) || $('.pn button:not([disabled])', box))?.focus() });
+    const roll = phone.matches, per = roll ? (h > 80 ? 8 : 10) * cols : fit(H) >= items.length ? fit(H) : fit(H - bar), n = Math.ceil(items.length / per); p = Math.max(0, Math.min(p, n - 1)); if (memo) paged[memo] = p;
+    const key = [cols, per, p, n > 1 && !roll ? H : 0].join(); if (key === was) return; was = key;
+    box.innerHTML = `<div class="pg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:${roll ? `minmax(${h}px,auto)` : n > 1 ? Math.max(h, Math.min(h * 1.5, Math.floor((H - bar) / (per / cols)))) : h}px">${items.slice(p * per, (p + 1) * per).join('')}</div>${n > 1 ? `<div class="pn"><button type="button" data-g="-1" aria-label="앞 쪽" ${p ? '' : 'disabled'}>‹</button><span aria-live="polite">${p + 1} / ${n}</span><button type="button" data-g="1" aria-label="다음 쪽" ${p < n - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
+    box.querySelectorAll('.pn button').forEach(b => b.onclick = () => { p += +b.dataset.g; lay(); ($(`[data-g="${b.dataset.g}"]:not([disabled])`, box) || $('.pn button:not([disabled])', box))?.focus({preventScroll: phone.matches}); if (phone.matches) box.scrollIntoView({block: 'start'}) });
   };
-  watch(box, lay);
+  if (phone.matches) lay(); watch(box, lay);
 };
 
 /* 넓은 화면의 공통 틀: 제목 줄 84px(제목, 설명, 오른쪽에 쪽 넘김이나 답의 수)과 본문. 모든 탭이 같은 선에서 시작하고 끝난다(석스님 2026-12-24) */
@@ -173,7 +173,7 @@ const note = (o, n, t) => { const live = o.detail.live;
   return `${live && !o.live && live.state !== n.state ? `지금 장중 가격 ${usd(live.price, t)}로 마감하면 판정이 '${esc(live.label)}'로 바뀝니다. ` : ''}${n.since_days > 1 ? `${own ? '새로 살 때의 신호가' : '이 신호가'} ${n.since_days}거래일${n.since_more ? ' 넘게' : '째'} 이어지고 있습니다.` : '이날 바뀐 신호입니다.'}${!own && n.state === 'buy' ? o.detail.risk?.rate > o.detail.risk?.base ? ' 상승세지만 변동성이 커서 큰 손실을 볼 위험은 보통 종목보다 높습니다.' : ' 상승세가 유지되고 있다는 뜻이지, 곧 오른다는 뜻은 아닙니다.' : ''}${o.reason ? ' ' + word(o.reason) : ''}` };
 const pt = v => Math.round(v);
 const scored = o => {
-  const g = o.detail.risk, was = g ? `<p class="was">변동성이 이 정도인 회사는 석 달 안에 100번 중 <b>${Math.round(g.rate * 100)}번</b> 20% 넘게 빠졌습니다. S&P 500 전체는 ${Math.round(g.base * 100)}번입니다.</p>` : '', one = (k, h, c, end) => { const x = o.scores[k]; return `<div class="${c}"><h2>${h} <b class="tot">${pt(x.value)}</b></h2><p class="sub">${end}</p><ul class="part">${x.parts.map(p => `<li><b>${word(p.name)}</b><em>${p.points > 0 ? '+' : ''}${p.points}<small> / ${p.max}</small></em><u><i style="width:${p.points / p.max * 100}%"></i></u><span>${word(p.text)}</span></li>`).join('')}</ul>${wideNow.matches ? '' : was}</div>` }, st = o.detail.numbers.state;
+  const g = o.detail.risk, was = g ? `<p class="was">변동성이 이 정도인 회사는 석 달 안에 100번 중 <b>${Math.round(g.rate * 100)}번</b> 20% 넘게 빠졌습니다. S&P&nbsp;500 전체는 ${Math.round(g.base * 100)}번입니다.</p>` : '', one = (k, h, c, end) => { const x = o.scores[k]; return `<div class="${c}"><h2>${h} <b class="tot">${pt(x.value)}</b></h2><p class="sub">${end}</p><ul class="part">${x.parts.map(p => `<li><b>${word(p.name)}</b><em>${p.points > 0 ? '+' : ''}${p.points}<small> / ${p.max}</small></em><u><i style="width:${p.points / p.max * 100}%"></i></u><span>${word(p.text)}</span></li>`).join('')}</ul>${wideNow.matches ? '' : was}</div>` }, st = o.detail.numbers.state;
   const b = one('buy', '사는 점수', LIGHT[st], '상승세 조건을 갖추고 변동성이 작을수록 높습니다. 70점부터 BUY입니다.'), s = one('sell', '파는 점수', OWN[st], '상승세가 꺾이고 변동성이 클수록 높습니다. 70점부터 SELL입니다.');
   return wideNow.matches ? `<div class="two sco">${own ? s + b : b + s}</div>${was}` : own ? s : b;
 };
@@ -259,7 +259,7 @@ const riskBoard = P => {
   <div class="fill">${A.length ? '' : '<p class="sub">이 그룹에는 없습니다.</p>'}</div>`;
   P.innerHTML = wide ? frame(h, sub, pager, B, 'rkb') : `<h2>${h}</h2><p class="sub">${sub}</p>${B}`;
   P.querySelectorAll('.ten10 button').forEach(b => b.onclick = () => { step = +b.dataset.i; riskBoard(P); $(`.ten10 [data-i="${step}"]`, P).focus() });
-  const L = A.map((z, i) => line({...z, amt: z.state === 'avoid' ? 'SELL' : amt(z) + '만'}, i, 'amt', `${z.state === 'avoid' ? '새로 사지 않기' : ALL[LIGHT[z.state]][0]}, 하루 보통 ${(z.vol * 100).toFixed(1)}% 움직임`));
+  const L = A.map((z, i) => line({...z, amt: z.state === 'avoid' ? 'SELL' : amt(z) + '만'}, i, 'amt', `${z.state === 'avoid' ? '새로 사지 않기' : ALL[LIGHT[z.state]][0]}, 하루 보통 ${(z.vol * 100).toFixed(1)}%${phone.matches ? '' : ' 움직임'}`));
   if (A.length) wide ? grid($('.fill', P), L, {cols: 2, rows: 6, min: 54, host: $('[data-pn]', P), memo: 'risk' + step}) : pages($('.fill', P), L, RH, 520);
 };
 const board = () => {
@@ -286,6 +286,6 @@ const view = () => {
   document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   v === 'board' ? board() : v === 'record' ? (document.title = '타점 성적표', main.innerHTML = '<section class="page rec"></section>', tabs($('.page'), 'record', [...record(S, {sgn, p0, esc, frame}, wideNow.matches), ...riskTab(IX.risk, p0, wideNow.matches && frame), ...proofTabs(IX.proof, p0, wideNow.matches && frame, EV), ...trendProof(TP, {sgn, frame}, wideNow.matches)])) : stock(h);
 };
-Promise.all([json('data/index.json'), json('evo/book.json').catch(() => null), json('evo/trend.json').catch(() => null), json('data/team.json').catch(() => null)]).then(([d, e, tp, tm]) => { TP = tp; TM = tm?.asof === d.asof ? tm : null; EV = e; S = d.stats; return taLive.load(d.asof).then(() => d) }).then(d => { IX = IX0 = taLive.dress(d); stamp(); addEventListener('hashchange', view); wideNow.addEventListener('change', view); view(); beat(true); setInterval(beat, 6e4) })
+Promise.all([json('data/index.json'), json('evo/book.json').catch(() => null), json('evo/trend.json').catch(() => null), json('data/team.json').catch(() => null)]).then(([d, e, tp, tm]) => { TP = tp; TM = tm?.asof === d.asof ? tm : null; EV = e; S = d.stats; return taLive.load(d.asof).then(() => d) }).then(d => { IX = IX0 = taLive.dress(d); stamp(); addEventListener('hashchange', view); wideNow.addEventListener('change', view); phone.addEventListener('change', view); view(); beat(true); setInterval(beat, 6e4) })
   .catch(e => { console.error(e); main.innerHTML = '<p class="load">판정 자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>' });
 }

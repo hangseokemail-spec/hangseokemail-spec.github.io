@@ -120,7 +120,7 @@ function dial(segs, v, showLabels) {
   segs.forEach(g => {
     const [x0, y0] = P(from, R), [x1, y1] = P(g.to, R), [x2, y2] = P(g.to, r), [x3, y3] = P(from, r);
     s += `<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="${g.color}" stroke="#fff" stroke-width="2"/>`;
-    if (showLabels && g.label) { const [tx, ty] = P((from + g.to) / 2, (R + r) / 2); s += `<text x="${tx}" y="${ty + 4.5}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${g.ink || '#14232e'}" font-family="Pretendard Variable,sans-serif">${g.label}</text>`; }
+    if (showLabels && g.label) { const [tx, ty] = P((from + g.to) / 2, (R + r) / 2); s += `<text x="${tx}" y="${ty + 4.5}" text-anchor="middle" font-size="14" font-weight="800" fill="${g.ink || '#14232e'}" font-family="Pretendard Variable,sans-serif">${g.label}</text>`; }
     from = g.to;
   });
   if (!showLabels && segs.ends) { s += `<text x="${cx - (R + r) / 2}" y="${cy + 14}" text-anchor="middle" font-size="11" fill="#5b6b75">${segs.ends[0]}</text><text x="${cx + (R + r) / 2}" y="${cy + 14}" text-anchor="middle" font-size="11" fill="#5b6b75">${segs.ends[1]}</text>`; }

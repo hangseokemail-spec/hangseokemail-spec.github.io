@@ -26,14 +26,16 @@
 .skc-r{display:flex;flex-wrap:wrap;gap:0 12px;min-height:22px;color:var(--ks);font-size:14px}.skc-r b{color:var(--ki);font-weight:600}.skc-r .u,.skc-r .u b{color:var(--ku)}.skc-r .d,.skc-r .d b{color:var(--kd)}
 .skc-r i{display:inline-block;width:14px;border-top:3px solid;vertical-align:4px;margin-right:5px}
 .skc-p{flex:1;min-height:120px;position:relative;margin-top:4px}.skc-p svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;font-family:inherit}.skc-p svg.pan{cursor:grabbing}
-.skc text{paint-order:stroke;stroke:var(--kb);stroke-width:0;stroke-linejoin:round}.skc text.h{stroke-width:4px}
+.skc text{paint-order:stroke;stroke:var(--kb);stroke-width:0;stroke-linejoin:round}.skc text.h{stroke-width:4px}.skc.slim text.h{stroke-width:7px}
 .skc-m{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.skc-p svg *{pointer-events:none}
 .skc-t{position:absolute;z-index:3;top:2px;max-width:min(66%,420px);padding:7px 11px;border-radius:6px;background:color-mix(in oklab,var(--kb) 97%,transparent);border:1px solid var(--kl);color:var(--ki);font-size:14px;line-height:1.45;word-break:keep-all;pointer-events:none;-webkit-user-select:none;user-select:none}.skc-t[hidden]{display:none}.skc-t p{margin:0}.skc-t span{color:var(--ks)}.skc-t b{font-weight:700}.skc-t .u{color:var(--ku)}.skc-t .d{color:var(--kd)}
 .skc-n{color:var(--ks);font-size:13px;padding-top:2px}.skc-n[hidden]{display:none}
 .skc-c{display:flex;flex-wrap:wrap;gap:0 2px;align-items:center;margin-top:4px}.skc-c>span{color:var(--ks);width:52px;flex:none}
 .skc-c button{min-height:44px;padding:0 10px;border-radius:6px;color:var(--ks);font-weight:500;white-space:nowrap}.skc-c button i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;opacity:.4}.skc-c button[aria-pressed=true]{background:var(--kp);color:var(--ki);font-weight:600}.skc-c button[aria-pressed=true] i{opacity:1}
-.skc.tuck .skc-k{display:none;position:absolute;left:0;right:0;bottom:0;background:var(--kb);border-top:1px solid var(--kl);padding:10px 0 4px;z-index:2}.skc.tuck .skc-k.on{display:block}.skc.tuck .skc-c>span{width:100%}
-.skc.slim .skc-b{gap:0 2px}.skc.slim .skc-g button,.skc.slim .skc-x{padding:0 9px}
+.skc.tuck .skc-b{order:-2}.skc.tuck .skc-k{display:none;order:-1;border-bottom:1px solid var(--kl);padding:0 0 6px;margin-bottom:6px}.skc.tuck .skc-k.on{display:block}
+.skc.slim .skc-b{gap:0 2px;order:-2}.skc.slim .skc-g button,.skc.slim .skc-x{padding:0 8px}.skc.slim .skc-p svg{touch-action:pan-y}
+/* 지표 고르기는 차트를 덮지 않게 차트 위에 놓는다. 휴대폰에서는 이름이 잘리지 않게 칸을 맞춘다 */
+.skc.slim .skc-k{border:0;padding:0;margin:0}.skc.slim .skc-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:2px;margin-top:4px}.skc.slim .skc-c>span{grid-column:1/-1;width:auto;font-size:13px;line-height:18px}.skc.slim .skc-c button{min-height:36px;padding:0 4px;font-size:13px;letter-spacing:-.04em;text-align:left}.skc.slim .skc-c button i{width:8px;height:8px;margin-right:4px}
 .skc-s{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--kl);padding-left:20px}
 .skc-s h3{margin:0;font-size:14px;font-weight:600;color:var(--ks);padding:6px 0 4px}.skc-s>div{display:flex;flex-direction:column;border-top:1px solid var(--kl);flex:0 1 auto;min-height:0;margin:0 -8px;padding:0 8px}
 .skc-f{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;min-height:32px;padding:3px 0;text-align:left}.skc-f b{font-weight:600;text-align:right}.skc-f .u{color:var(--ku)}.skc-f .d{color:var(--kd)}.skc-f>span{color:var(--ks)}
@@ -44,7 +46,7 @@
 .skc-d,.skc-d *{box-sizing:border-box}.skc-d{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:16px max(24px,env(safe-area-inset-right)) 16px max(24px,env(safe-area-inset-left));margin:0;background:var(--bg,light-dark(#fff,#121411));color:var(--ink,light-dark(#10130f,#f1f3ee));overflow:hidden}
 .skc-d[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}.skc-d header{display:flex;align-items:center;gap:16px 36px;padding:0 0 8px;margin:0;border:0;background:none;position:static}.skc-d h2{margin:0;font-size:24px;line-height:1.3;font-weight:700;letter-spacing:-.02em}.skc-d header button{margin-left:auto;min-height:44px;padding:0 18px;border-radius:6px;border:0;background:var(--ink,light-dark(#10130f,#f1f3ee));color:var(--bg,light-dark(#fff,#121411));font:inherit;font-weight:700;cursor:pointer}
 @media(max-height:860px){.skc-s .skc-w{display:none}.skc-s button.skc-f{min-height:27px}.skc-d{padding-top:8px;padding-bottom:8px}}
-@media(max-width:600px){.skc-d{padding:10px 14px}.skc-d h2{font-size:20px}}`;
+@media(max-width:600px){.skc-d{padding:10px 14px}.skc-d h2{font-size:18px;min-width:0}.skc-d header{gap:12px}.skc-d header button{white-space:nowrap;flex:none}}`;
 
   /* ── 계산 ── 앞부분의 모자란 칸은 null */
   const last = a => a[a.length - 1], nz = v => v != null && Number.isFinite(v), lastI = a => { let i = a.length - 1; while (i > 0 && !nz(a[i])) i--; return i }, ok = a => a[lastI(a)], f1 = z => z.toFixed(1), p0 = v => Math.round(v) + '';
@@ -135,7 +137,7 @@
       return !nz(I.sb[i]) ? [0, '없음', '봉이 부족해 그리지 못합니다.'] : c > a ? [1, '구름 위', '구름이 아래에서 받칩니다. ' + x] : c < b ? [-1, '구름 아래', '구름이 위에서 누릅니다. ' + x] : [0, '구름 속', '방향이 정해지지 않은 구간입니다. ' + x] }},
     sup: {n: '슈퍼트렌드', over: 1, c: 'var(--ku)', say: (I, C, u, f) => { const s = last(I.sd), n = I.sd.length - 1; let k = 0; while (k < n && I.sd[n - k] === s) k++;
       return s ? [s, s > 0 ? '오름' : '내림', `${f(last(I.st))}${s > 0 ? ' 아래로 끝나면 내림으로' : ' 위로 끝나면 오름으로'} 바뀝니다. 지금 방향은 ${k}${u === '달' ? '개월' : u === '일' ? '거래일' : '주'}째입니다.`] : [0, '없음', '봉이 모자랍니다.'] }},
-    sr: {n: '지지와 저항', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const c = last(C.c), a = I.lev.find(g => g.up), b = I.lev.find(g => !g.up), w = g => f(g.p) + (g.k > 1 ? `(${g.k}번)` : '');
+    sr: {n: '지지와 저항', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const c = last(C.c), a = I.lev.find(g => g.up), b = I.lev.find(g => !g.up), w = g => f(g.p) + (g.k > 1 ? `(${g.k}번)\u2060` : '');
       const x = a ? a.p / c - 1 : null, y = b ? 1 - b.p / c : null;
       return [0, a && b ? x < y ? '저항이 가까움' : '지지가 가까움' : a ? '위에 저항만' : b ? '아래에 지지만' : '없음', `${a ? '위쪽 저항 가격 ' + w(a) : '위쪽 저항 가격이 없습니다'}, ${b ? '아래쪽 지지 가격 ' + w(b) : '아래쪽 지지 가격이 없습니다'}${b ? '입니다.' : '.'}`] }},
     vp: {n: '매물대', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const n = C.c.length, p = profile(C, Math.max(0, n - 250), n), c = last(C.c), d = c / p.peak - 1;
@@ -239,6 +241,7 @@
     const $ = q => root.querySelector(q), $$ = q => [...root.querySelectorAll(q)], T = () => o.subject.ticker, f = v => money(v, T());
     const C = () => frame(day_(o), tf), I = () => { const S = spy_(opt.spy); return of(C(), S ? frame(S, tf) : null) };
     const save = () => mini || store.set({on: [...on], log, tf});
+    const first = () => !mini && el.clientWidth && el.clientWidth < 640 ? SPAN[tf][0][0] : FIRST[tf];   // 휴대폰에서는 봉이 보이게 짧은 기간부터
     const size = k => { n = Math.min(k, C().c.length); end = C().c.length };
     const btn = (at, on_, t) => `<button type="button" ${at} aria-pressed="${on_}">${t}</button>`;
 
@@ -248,15 +251,15 @@
       const chip = k => btn(`data-i="${k}"`, on.has(k), `<i style="background:${IND[k].c}"></i>${IND[k].n}`);
       root.innerHTML = `<div class="skc-m">${wide && !opt.head ? '<div class="skc-h"></div>' : ''}<div class="skc-b"><div class="skc-g" role="group" aria-label="봉 하나의 기간">${[['d', '일봉'], ['w', '주봉'], ['m', '월봉']].filter(([k]) => frame(o.chart, k)).map(([k, t]) => btn(`data-t="${k}"`, tf === k, slim ? t[0] : t)).join('')}</div>
         <div class="skc-g" role="group" aria-label="보이는 기간">${SPAN[tf].map(([k, t]) => btn(`data-n="${k}"`, n === Math.min(k, C().c.length), t)).join('')}</div>
-        <div class="skc-e">${slim ? '' : btn('data-log class="skc-x"', log, '로그 눈금')}${tuck ? '<button type="button" class="skc-x" data-k aria-expanded="false">지표 고르기</button>' : ''}${opt.inside ? '' : '<button type="button" class="skc-x" data-big>크게</button>'}</div></div>
+        <div class="skc-e">${slim ? '' : btn('data-log class="skc-x"', log, '로그 눈금')}${tuck ? '<button type="button" class="skc-x" data-k aria-expanded="false">' + (slim ? '지표' : '지표 고르기') + '</button>' : ''}${opt.inside ? '' : '<button type="button" class="skc-x" data-big>크게</button>'}</div></div>
         <p class="skc-r" data-a></p><p class="skc-r" data-b></p><div class="skc-p"><svg tabindex="0" role="img" aria-label="${esc(o.subject.name)} 차트. ${day_(o).live ? '지금' : '종가'} ${f(last(day_(o).c))}"></svg><div class="skc-t" data-textfit="off" aria-live="polite" hidden></div></div><p class="skc-n" hidden>${opt.tags ? '▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 화면의 판단과 다를 수 있습니다.' : '▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 타점의 판단과 다를 수 있습니다.'}</p>
         ${wide ? '' : `<div class="skc-k"><div class="skc-c" role="group" aria-label="봉 위에 겹칠 지표"><span>봉 위</span>${KEYS.filter(k => IND[k].over).map(chip).join('')}</div><div class="skc-c" role="group" aria-label="아래 칸에 넣을 지표"><span>아래 칸</span>${KEYS.filter(k => !IND[k].over).map(chip).join('')}</div></div>`}</div>
         ${wide ? '<div class="skc-s"></div>' : ''}`; if (opt.head) opt.head.innerHTML = '';
-      $$('[data-t]').forEach(b => b.onclick = () => { tf = b.dataset.t; size(FIRST[tf]); save(); shell(); draw() });
+      $$('[data-t]').forEach(b => b.onclick = () => { tf = b.dataset.t; size(first()); save(); shell(); draw() });
       $$('[data-n]').forEach(b => b.onclick = () => { size(+b.dataset.n); draw() });
       $$('.skc-c [data-i]').forEach(b => b.onclick = () => flip(b.dataset.i));
       if ($('[data-log]')) $('[data-log]').onclick = e => { log = !log; e.currentTarget.setAttribute('aria-pressed', log); save(); draw() };
-      if ($('[data-k]')) $('[data-k]').onclick = e => { const q = $('.skc-k').classList.toggle('on'); e.currentTarget.setAttribute('aria-expanded', q); e.currentTarget.textContent = q ? '닫기' : '지표 고르기' };
+      if ($('[data-k]')) $('[data-k]').onclick = e => { const q = $('.skc-k').classList.toggle('on'); e.currentTarget.setAttribute('aria-expanded', q); e.currentTarget.textContent = q ? '닫기' : root.classList.contains('slim') ? '지표' : '지표 고르기'; draw() };
       if ($('[data-big]')) $('[data-big]').onclick = () => big();
       side(); hands();
     };
@@ -271,7 +274,7 @@
       if (foc) s.querySelector(`[data-i=${foc}]`)?.focus({preventScroll: true}) };
     const big = () => { const d = document.createElement('dialog'); d.className = 'skc-d'; d.setAttribute('aria-label', `${o.subject.name} 차트`);
       d.innerHTML = `<header><h2>${esc(o.subject.name)}${o.subject.name === T() ? '' : ' ' + esc(T())}</h2><div class="skc-h"></div><button type="button">닫기</button></header><div></div>`; document.body.append(d); d.showModal();
-      const k = kid = seoksChart(d.lastElementChild, o, {...opt, tuck: false, size: 'full', inside: true, head: d.querySelector('.skc-h')}); d.querySelector('header button').onclick = () => d.close(); d.onclose = () => { k.destroy(); kid = null; d.remove(); if (!dead && !mini) { const s = store.get({}); on = new Set((s.on || [...on]).filter(x => IND[x])); log = !!s.log; if (s.tf !== tf && frame(o.chart, s.tf)) { tf = s.tf; size(FIRST[tf]) } shell(); draw() } } };
+      const k = kid = seoksChart(d.lastElementChild, o, {...opt, tuck: false, size: 'full', inside: true, head: d.querySelector('.skc-h')}); d.querySelector('header button').onclick = () => d.close(); d.onclose = () => { k.destroy(); kid = null; d.remove(); if (!dead && !mini) { const s = store.get({}); on = new Set((s.on || [...on]).filter(x => IND[x])); log = !!s.log; if (s.tf && s.tf !== tf && frame(o.chart, s.tf)) { tf = s.tf; size(first()) } shell(); draw() } } };
 
     const hits = k => { const c = C(), i = I(), m = i.hit ??= {}; return m[k] ??= arrows(k, c, i, tf) };
     let G = null;                                          // 마지막으로 그린 자리: 십자선이 쓴다
@@ -283,8 +286,8 @@
       const L_ = c_.c.length, small = W < 480, fs = mini ? 12 : 13; if (mini) { n = Math.min(L_, Math.max(45, Math.min(130, Math.round(W / 4.6)))); end = L_ }
       n = Math.min(L_, Math.max(20, n)); end = Math.max(n, Math.min(end, L_));
       const k0 = end - n, ahead = on.has('ich') && !mini ? Math.min(LAG, Math.round(n * .22)) : 0, N = n;
-      const R = mini ? 52 : small ? opt.tagw ? 106 : 78 : opt.tagw || 94, xh = 20, TT = mini ? 4 : 14, ribbon = tf === 'd' && c_.s && !mini ? 8 : 0;
-      const minP = mini ? 90 : Math.max(150, H * (root.classList.contains('tuck') && !small ? .55 : .4)), PH = mini ? Math.max(34, Math.min(62, H * .17)) : small ? 60 : Math.min(104, Math.max(70, H * .125));
+      const R = mini ? 52 : small ? opt.tagw ? 106 : 88 : opt.tagw || 94, xh = 20, TT = mini ? 4 : 14, ribbon = tf === 'd' && c_.s && !mini ? 8 : 0;
+      const minP = mini ? 90 : Math.max(150, H * (root.classList.contains('tuck') ? small ? .52 : .55 : .4)), PH = mini ? Math.max(34, Math.min(62, H * .17)) : small ? 60 : Math.min(104, Math.max(70, H * .125));
       room = opt.tags && H < 300 ? 0 : Math.max(1, Math.floor((H - xh - ribbon - minP) / PH));
       const panes = [...on].filter(k => !IND[k].over).slice(mini || !room ? 0 : -room).slice(0, room), PB = H - xh - panes.length * PH - ribbon - (ribbon ? 8 : 0), B = PB - 6;
       const PW = W - R, step = PW / (N + ahead), x = i => (i + .5) * step, bw = Math.max(1, step * .7), cut = a => a.slice(k0, end);
@@ -326,7 +329,7 @@
       const mas = MA.filter(m => mini ? ['m20', 'm60', 'm200'].includes(m[0]) : true); if (on.has('ma')) mas.forEach(([k, , w]) => b_ += ln(P[k], maCol(k), mini ? Math.min(w, 2) : w)); else if (tf === 'd') b_ += ln(P.m200, 'var(--ki)', 2.6);
       if (on.has('sup')) [1, -1].forEach(d => b_ += ln(P.st.map((p, i) => P.sd[i] === d ? p : null), `var(--${d > 0 ? 'ku' : 'kd'})`, 2.4));
       const ends = mini ? [] : [[Hh.indexOf(Math.max(...Hh)), Hh, '최고', -7], [Ll.indexOf(Math.min(...Ll)), Ll, '최저', 17]].map(([i, a, w, dy]) => ({x: x(i), y: Math.min(y(a[i]) + dy, B - 1), s: `${w} ${money(a[i], t)}`}));
-      let ly = -99; if (on.has('sr')) i_.lev.forEach((q, j) => { if (q.p > hi || q.p < lo || small && j && i_.lev[j - 1].up === q.up) return; b_ += `<line x1="0" x2="${PW}" y1="${f1(y(q.p))}" y2="${f1(y(q.p))}" stroke="var(--ks)" stroke-width="1.4" stroke-dasharray="10 5"/>`; const Y = y(q.p) + (q.up ? -5 : 15), far = ends.some(e => e.x < 210 && Math.abs(e.y - Y) < 16); if (Math.abs(Y - ly) < 15) return; ly = Y; lab += tx(far ? PW - 6 : 4, Y, `${q.up ? '저항' : '지지'} ${short(q.p)}${q.k > 1 ? `, ${q.k}번` : ''}`, `class="h" font-weight="600"${far ? ' text-anchor="end"' : ''}`) });
+      let ly = -99; if (on.has('sr')) i_.lev.forEach((q, j) => { if (q.p > hi || q.p < lo || small && j && i_.lev[j - 1].up === q.up) return; b_ += `<line x1="0" x2="${PW}" y1="${f1(y(q.p))}" y2="${f1(y(q.p))}" stroke="var(--ks)" stroke-width="1.4" stroke-dasharray="10 5"/>`; const Y = y(q.p) + (q.up ? -5 : 15), by_ = ends.filter(e => Math.abs(e.y - Y) < 16), far = by_.some(e => e.x < 210); if (Math.abs(Y - ly) < 15 || small && far && by_.some(e => e.x > PW - 190)) return; ly = Y; lab += tx(far ? PW - 6 : 4, Y, `${q.up ? '저항' : '지지'} ${short(q.p)}${q.k > 1 ? `, ${q.k}번` : ''}`, `class="h" font-weight="600"${far ? ' text-anchor="end"' : ''}`) });
       if (on.has('mk')) { crosses(i_).forEach(q => { const i = q.i - k0; if (i < 0 || i >= N) return; const Y = q.u ? Math.min(y(Ll[i]) + 12, B - 24) : Math.max(y(Hh[i]) - 12, TT + 24), e = x(i) < 40 ? 'start' : x(i) > PW - 40 ? 'end' : 'middle'; lab += `<path d="M${f1(x(i))} ${f1(Y)}l-6 ${q.u ? 10 : -10}h12z" fill="var(--${q.u ? 'ku' : 'kd'})"/>` + tx(x(i), Y + (q.u ? 23 : -14), q.u ? '골든' : '데드', `class="h" font-weight="700" text-anchor="${e}"`) }) }
       if (opt.lines && tf === 'd') { const at = d => c_.t.indexOf(d) - k0; opt.lines.forEach(([d1, p1, d2, p2, w]) => { const i = at(d1), j = at(d2); if (i === j || c_.t.indexOf(d1) < 0 || j < 0) return; const s = Math.log(p2 / p1) / (j - i), v = q => p1 * Math.exp(s * (q - i)), a = Math.max(0, i), m = Math.min(j, N - 1); let p = ''; for (let q = a; q <= m; q++) p += (p ? 'L' : 'M') + f1(x(q)) + ' ' + f1(y(v(q))); b_ += `<path d="${p}" fill="none" stroke="var(--kln,#8a6a4a)" stroke-width="2.2"/>`; let e = Math.max(a, m - Math.round(N * .16)); while (e > a && (v(e) > hi || v(e) < lo)) e--; const low_ = w === '지지선', Y = y(v(e)) + (low_ ? 17 : -8); if (Y > 12 && Y < B) lab += `<text class="h" x="${f1(x(e))}" y="${f1(Y)}" text-anchor="${low_ ? 'middle' : 'end'}" font-size="13" font-weight="700" fill="var(--kln,#8a6a4a)">${w}</text>` }) }
       ends.forEach(q => { lab += `<text class="h" x="${f1(q.x)}" y="${f1(q.y)}" text-anchor="${q.x > PW * .7 ? 'end' : q.x < PW * .3 ? 'start' : 'middle'}" font-size="13" font-weight="700" fill="var(--ki)">${q.s}</text>` });
@@ -362,8 +365,8 @@
           X_.forEach(({i, u}) => { const j = i - k0; if (j < 0 || j >= N) return; const Y_ = u ? Math.min(b0 - z_ * 1.7, Y(A[j]) + 5) : Math.max(a0 + z_ * 1.7, Y(A[j]) - 5); marks_.push({k, i, x: x(j), y: Y_ + (u ? 1 : -1) * z_ * .9}); mark += `<path d="M${f1(x(j))} ${f1(Y_)}l${-z_} ${f1((u ? 1 : -1) * z_ * 1.7)}h${2 * z_}z" fill="var(--k${u ? 'u' : 'd'})" stroke="var(--kb)" stroke-width="1.5" paint-order="stroke"/>` });
           told = `<text x="${W}" y="${f1(t0 + 16)}" font-size="13" text-anchor="end" class="h" fill="var(--ks)">${small ? '' : '마지막 신호 '}${e ? `<tspan font-weight="700" fill="var(--k${e.u ? 'u' : 'd'})">${e.u ? '▲ 매수' : '▼ 매도'}</tspan> ${tf === 'd' ? '' : c_.t[e.i].slice(2, 4) + '.'}${+c_.t[e.i].slice(5, 7)}.${+c_.t[e.i].slice(8)}` : small ? '' : '없음'}</text>` }
         g += `<line x1="0" x2="${W}" y1="${f1(t0)}" y2="${f1(t0)}" stroke="var(--kl)"/>${q}${mark}${told}`;
-        g += mini ? (z ? tx(PW + 5, t0 + PH / 2 + 4, `RSI ${p0(last(P.rsi))}`) : tx(PW + 5, t0 + PH / 2 + 4, '거래량')) : `<text x="0" y="${f1(t0 + 16)}" font-size="13" font-weight="700" fill="${k === 'vol' ? 'var(--ki)' : col}" class="h">${IND[k].n}<tspan dx="7" font-weight="500" fill="var(--ki)" data-v="${k}">${told_(k, N - 1) ?? '자료 없음'}</tspan></text>`;
-        if (!mini) side_.forEach(([Y_, w]) => g += tx(PW + 8, Y_ + 4, w));
+        g += mini ? (z ? tx(PW + 5, t0 + PH / 2 + 4, `RSI ${p0(last(P.rsi))}`) : tx(PW + 5, t0 + PH / 2 + 4, '거래량')) : `<text x="0" y="${f1(t0 + 16)}" font-size="13" font-weight="700" fill="${k === 'vol' ? 'var(--ki)' : col}" class="h">${small && k === 'macd' ? '' : IND[k].n}<tspan dx="${small && k === 'macd' ? 0 : 7}" font-weight="500" fill="var(--ki)" data-v="${k}">${told_(k, N - 1) ?? '자료 없음'}</tspan></text>`;
+        if (!mini) { if (side_.length === 2) { const [p, q_] = side_, gap = Math.abs(p[0] - q_[0]), m = (15 - gap) / 2; if (m > 0) { const d = p[0] > q_[0] ? m : -m; p[0] += d; q_[0] -= d } } side_.forEach(([Y_, w]) => g += tx(PW + 8, Y_ + 4, w)) } // 좁은 칸에서 두 눈금 글자가 포개지지 않게
         if (!mini && sigY != null) { const Y_ = Math.min(b0 - 2, Math.max(a0 + 2, sigY)); g += `<text x="${PW + (side_.some(([s]) => Math.abs(s - Y_) < 15) ? 30 : 8)}" y="${f1(Y_ + 4)}" font-size="12" font-weight="700" fill="var(--ksig)">시그널</text>` }
       });
       if (mini && W > 200) { let X_ = 2; g += mas.map(([k, m]) => { const s = `<line x1="${X_}" x2="${X_ + 10}" y1="10" y2="10" stroke="${maCol(k)}" stroke-width="2.5"/><text class="h" x="${X_ + 13}" y="14" font-size="12" fill="var(--ks)">${m}일</text>`; X_ += m > 99 ? 50 : 42; return s }).join(''); if (c_.live && c_.at && PW - X_ > 60) g += `<text class="h" x="${PW - 4}" y="14" text-anchor="end" font-size="12" fill="var(--ks)">장중 ${c_.at}</text>` }
@@ -401,16 +404,17 @@
         if (!two) see(e) };
       s.onpointerup = s.onpointercancel = e => { pt.delete(e.pointerId); if (pt.size < 2) two = null; drag = null; s.classList.remove('pan'); if (e.pointerType !== 'mouse') off() };
       // 아이패드: 길게 누를 때 뜨는 글자 고르기, 돋보기, 메뉴를 막는다
-      s.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault() }, {passive: false}); s.oncontextmenu = e => e.preventDefault();
+      s.addEventListener('touchstart', e => { if (e.cancelable && (!root.classList.contains('slim') || e.touches.length > 1)) e.preventDefault() }, {passive: false});   // 휴대폰에서는 위아래로 밀면 쪽이 움직인다
+      s.oncontextmenu = e => e.preventDefault();
       s.onpointerleave = e => { if (!drag && e.pointerType === 'mouse') off() };
       s.onwheel = e => { if (!G) return; e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { end = Math.max(n, Math.min(C().c.length, end + Math.round(e.deltaX / G.step))); draw() } else zoom(e.deltaY > 0 ? 1.12 : .89, pos(e)[0]) };
       s.onkeydown = e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d && G) { e.preventDefault(); cross((at < 0 ? G.N : at) + d) } if (e.key === 'Escape' && at >= 0) { e.stopPropagation(); off() } if ('+-='.includes(e.key) && G) zoom(e.key === '-' ? 1.15 : .87, G.PW) }; s.onblur = off };
 
     if (mini) { root.onclick = big; root.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); big() } } }
-    size(FIRST[tf]); shell(); let was = el.clientWidth >= 1080 ? 2 : el.clientWidth < 640 ? 0 : 1; paint();
+    size(first()); shell(); let was = el.clientWidth >= 1080 ? 2 : el.clientWidth < 640 ? 0 : 1; paint();
     const ro = new ResizeObserver(() => { const w = el.clientWidth >= 1080 ? 2 : el.clientWidth < 640 ? 0 : 1; if (!mini && w !== was) { was = w; shell() } draw() }); ro.observe(el);
     return {draw, open: big, set: d => { if (d.subject.ticker === T() && !mini) { const tail = end >= C().c.length; o = d; kid?.set(d); if (tail) end = C().c.length; if (at >= 0) late = true; else { side(); draw() } return }   // 보던 자리는 그대로. 손으로 짚고 있으면 뗀 뒤에 그린다
-      o = d; kid?.set(d); if (!frame(o.chart, tf)) tf = 'd'; size(FIRST[tf]); shell(); draw() }, destroy: () => { dead = true; ro.disconnect(); cancelAnimationFrame(raf); root.remove() }};
+      o = d; kid?.set(d); if (!frame(o.chart, tf)) tf = 'd'; size(first()); shell(); draw() }, destroy: () => { dead = true; ro.disconnect(); cancelAnimationFrame(raf); root.remove() }};
   };
   seoksChart.reads = reads; seoksChart.calc = calc; seoksChart.arrows = arrows; seoksChart.RULE = RULE; seoksChart.overlap = overlap; seoksChart.NEAR = NEAR; window.seoksChart = seoksChart;
 })();

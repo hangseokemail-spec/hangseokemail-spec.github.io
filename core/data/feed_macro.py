@@ -58,13 +58,13 @@ def fred_series(errs):
 
 def fred_calendar(errs):
     t0 = feed.now().date()
+    end = (t0 + dt.timedelta(days=45)).isoformat()
     try:
-        rows, more = [], True
-        while more and len(rows) < 20000:                 # 한 번에 1000줄까지만 준다. 이어 읽지 않으면 한 달 뒤쪽 일정(1/8 고용, 1/13 CPI)이 말없이 빠진다
-            d = fred('releases/dates', realtime_start=t0.isoformat(), realtime_end=(t0 + dt.timedelta(days=30)).isoformat(),
-                     include_release_dates_with_no_data='true', sort_order='asc', limit=1000, offset=len(rows))
-            got = d.get('release_dates', [])
-            rows, more = rows + got, len(got) == 1000
+        rows = []
+        for rid in RELEASES:                                    # 지표마다 따로 묻는다. 모든 발표를 한꺼번에 받으면 줄 수에 걸려 뒤쪽 일정이 말없이 빠질 수 있다
+            d = fred('release/dates', release_id=rid, realtime_start=t0.isoformat(), realtime_end='9999-12-31',
+                     include_release_dates_with_no_data='true', sort_order='asc', limit=1000)
+            rows += [{'release_id': rid, 'date': r['date']} for r in d.get('release_dates', []) if t0.isoformat() <= r['date'] <= end]
     except Exception as e:  # noqa
         errs.append(f'fred 일정: {e}'[:120])
         return 0

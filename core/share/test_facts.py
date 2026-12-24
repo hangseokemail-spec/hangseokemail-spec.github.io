@@ -236,6 +236,11 @@ def test_broken(tmp):
     hub(tmp, [row('날짜 아님'), row('2026-12-29', 'BBB')], [{'t': 'AAA', 'call_date': None}, {'t': 'BBB', 'call_date': '2026-10-20', 'numbers': {'revenue': 5.}}])
     c, feeds = F.earnings(tmp, {}, None, NOW)
     assert len(c) == 2 and feeds['calendar']['ok'] and not feeds['radar']['ok']
+    d = F.load(tmp, 'core/data/earnings_cal.json')
+    k = [i for i, x in enumerate(d['cols']) if x not in ('epsActual', 'revenueActual')]
+    put(tmp, 'core/data/earnings_cal_ahead.json', {**d, 'cols': [d['cols'][i] for i in k], 'rows': [[row('2027-01-20', 'BBB', q=1, y=2027)[i] for i in k]]})
+    c, feeds = F.earnings(tmp, {}, None, NOW)
+    assert feeds['calendar']['ok'] and any(f['day'] == '2027-01-20' for f in c.values()), '앞날 표에는 나온 값 칸이 없어도 정상이다'
     os.makedirs(os.path.join(tmp, 'l/digest/calls/live/2026-12-23-AAA'))
     open(os.path.join(tmp, 'l/digest/calls/live/2026-12-23-AAA/press.json'), 'w').write('{깨짐')
     assert 'AAA' in F.earnings(tmp, {}, os.path.join(tmp, 'l'), NOW)[1]['press']['why']

@@ -1,79 +1,112 @@
 {
  "금융 앱": {
-  "아침 브리프 한 화면": ["d2-six-unit-front", "a4-hairline-front", "s-reed-needles", "s-dark-panel", "w-afri-kaitaka", "a7-usual-band", "p-evening-index-page", "q-headline-carry", "z-econ-world-lane-is-rank", "z-japan-photo-costs-two", "z-award-line-flips-letters"],
-  "종목 하나": ["a3-side-bell", "s-time-to-rank", "q-same-day-zoom", "a6-claim-evidence", "a2-verdict-title", "a2-direct-label", "z-econ-world-verdict-tag", "z-econ-en-reason-in-gap"],
-  "실적과 산업 레이더": ["a3-profit-bridge", "s-turn-order", "s-value-speed-loop", "b3-bars-on-table", "b5-same-season", "s-rank-ring", "a6-source-hatch"],
-  "시장 국면과 지표판": ["a1-now-on-curve", "s-rate-ribbon", "s-storm-twins", "s-drained-sea", "s-lit-from-now", "a3-heat-map", "a7-tug-band", "z-econ-en-reason-in-gap"],
-  "순위와 비교표": ["a2-axis-ledger", "a3-bar-rows", "a3-twelve-grid", "s-number-weather", "a3-period-strip", "a8-taste-rerank", "b3-banded-rank", "z-econ-en-first-gets-page", "z-japan-stamp-the-rows", "z-econ-en-above-below-lastyear"],
-  "자산과 노후 계획": ["s-hold-funnel", "s-fate-pile", "a6-breakeven-handle", "u-land-far-grows", "s-money-rings", "q-notch-dial", "a2-share-band"]
+  "아침 브리프 한 화면": [],
+  "종목 하나": [],
+  "실적과 산업 레이더": [],
+  "시장 국면과 지표판": [],
+  "순위와 비교표": [],
+  "자산과 노후 계획": []
  },
  "신문과 잡지": {
-  "1면과 표지": ["d2-six-unit-front", "d1-number-rail", "d1-pedestal", "d1-strap-art", "d1-frame-ghost", "d2-headline-in-the-gap", "z-econ-world-title-in-dark-window", "z-econ-en-stairs-are-data"],
-  "기사 펼침": ["d3-half-half", "d2-ground-line-spread", "d2-text-hugs-letter", "d3-first-word", "d7-caption-column", "z-news-opener-runs-on", "z-mass-short-gets-large", "z-life-one-roof"],
-  "표와 차트가 든 면": ["d6-rule-and-escape", "d6-sharp-to-fog", "d7-two-fans", "d2-same-scale-crowd", "d8-why-this-order", "s-won-nomogram", "z-news-map-under-week", "z-econ-world-verdict-tag", "z-japan-stamp-the-rows"],
-  "인용과 맺음": ["d3-quote-fill", "d4-back-to-page", "b6-both-sides", "z-news-what-stays-is-title", "z-sci-first-word-answers"]
+  "1면과 표지": [],
+  "기사 펼침": [],
+  "표와 차트가 든 면": [],
+  "인용과 맺음": [],
+  "과학 잡지": [],
+  "패션 잡지": [],
+  "경제 잡지": []
  },
  "발표 PPT": {
-  "표지와 여는 장": ["q-batchim-push", "o-cloud-is-board", "o-hill-is-asleep", "o-stroke-holds-picture", "p-last-row-ladder", "x-cover-bare-number", "b4-calm-turn", "n-caption-late", "z-fash-en-title-steps-in", "z-classic-louder-each-time", "z-fash-world-stroke-is-surface"],
-  "차례와 갈피": ["b3-standing-agenda", "b1-equals-chain", "o-one-dark-ground", "p-soup-drawer", "b1-line-and-line", "u-rt-next-room", "z-flow-both-ends", "z-fash-en-chair-comes-back", "z-japan-margin-burns-down"],
-  "한 문장과 큰 숫자": ["b2-one-sentence", "b1-two-numbers", "b6-size-is-value", "b6-hundred-coins", "u-st-shut-to-a-hole", "p-notes-under-words"],
-  "표와 차트": ["b2-ledger-arrows", "b3-title-beside-ledger", "b3-forecast-wedge", "b3-bridge-with-units", "q-ppt-one-bar-stays", "q-ppt-row-becomes-page", "n-white-one-dark"],
-  "견주기와 전후": ["b1-held-frame", "b7-crossing-pills", "o-line-then-light", "n-echo-frame", "u-kr-left-gap", "u-kr-swap-window", "z-classic-only-length-differs", "z-life-one-roof"],
-  "과정과 구조": ["b5-grow-one-map", "b7-family-brackets", "b2-rising-steps", "q-ppt-camera-walk", "r-one-line-through", "u-me-half-each-ring"],
-  "설득과 맺는 장": ["b3-worry-number-meaning", "b6-decision-sheet", "u-ea-lifted-end", "n-dark-frames-exit", "x-craft-draw-the-peak-first"]
+  "표지와 여는 장": [],
+  "차례와 갈피": [],
+  "한 문장과 큰 숫자": [],
+  "표와 차트": [],
+  "견주기와 전후": [],
+  "과정과 구조": [],
+  "설득과 맺는 장": []
  },
  "수업과 과학": {
-  "수업 여는 장": ["b5-try-first", "x-edu-story-sandwich", "x-info-fear-first", "o-letters-build-body", "q-dust-gathers", "n-known-ruler", "z-kids-crop-then-name", "z-flow-minutes-are-area", "y-open-center"],
-  "세포와 분자": ["w-gen-goodsell", "w-gen-stain", "s-crowd-count", "s-same-box", "n-edge-flip", "s-merged-pipe", "z-sci-window-in-window", "z-sci-parts-speak"],
-  "과정과 원리": ["o-stage-coins", "x-info-finger-moves", "x-info-grey-branch", "q-scroll-cooling", "w-gen-leopard-rings", "a5-moon-words", "z-award-words-ride-loop", "y-cutaway-depth"],
-  "유전과 자료 읽기": ["s-bare-thread", "s-night-lines", "a8-wave-score", "b6-evidence-tag", "b5-sentence-anatomy", "z-kids-answer-under-letters", "z-sci-specimen-is-key"],
-  "실험과 활동지": ["x-info-right-wrong-pair", "p-minute-indent", "x-kr1-gap-ruler", "x-lab-show-next-two", "x-edu-use-then-why", "d4-do-column", "u-ex-back-label", "z-life-fail-points", "z-kids-tick-and-count"],
-  "어린이 과학 잡지": ["d4-cut-comic", "d4-gaze-cover", "d4-hunt-ledger", "d4-true-size-text", "d8-words-break-line", "d3-corner-title"]
+  "수업 여는 장": [],
+  "세포와 분자": [],
+  "과정과 원리": [],
+  "유전과 자료 읽기": [],
+  "실험과 활동지": [],
+  "어린이 과학 잡지": []
  },
  "글과 문서": {
-  "제목 글자": ["p-title-sinks-by-volume", "p-small-josa-ginkgo", "z-fash-world-weight-is-space", "p-one-spine", "t-title-air", "p-seed-to-table"],
-  "본문과 긴 글": ["p-two-measures", "z-news-opener-runs-on", "d3-half-half", "d3-first-word", "p-persimmon-grid", "a8-sentence-strip"],
-  "보고서와 안내문": ["p-hung-headwords", "p-two-width-talk", "p-notes-under-words", "x-eu-plain-words-scene", "z-life-fail-points", "a6-claim-evidence", "t-three-panels"],
-  "손글씨와 캘리그라피": ["p-brush-moonhalo-label", "p-stem-swash-script", "p-bending-line", "p-hair-first-snow", "p-brush-drum-poster"]
+  "제목 글자": [],
+  "본문과 긴 글": [],
+  "보고서와 안내문": [],
+  "손글씨와 캘리그라피": []
  },
  "어린이 게임": {
-  "첫 화면과 이름": ["c1-one-face", "c4-title-is-puzzle", "c1-letter-prop", "c1-back-to-goal", "p-tile-block-title", "p-syrup-wall-throwup", "p-wheel-race-title", "p-chisel-adventure-title", "y-word-behind", "y-just-before"],
-  "단계 고르기와 지도": ["c4-next-stop-map", "w-na-brick-hills", "w-ore-bismuth-steps", "c1-room-dots", "u-eu-dome-beam", "w-fea-argus-ball"],
-  "놀이판": ["c7-dye-before-drop", "c4-mouth-lanes", "u-eu-turned-plan", "u-land-ghost-bend", "w-ameu-azulejo-quarter", "w-asia-dot-loop", "c2-iso-faces", "u-sa-peg-shadow"],
-  "처음 배우기": ["c4-gaze-lesson", "c6-body-first", "c7-dye-before-drop"],
-  "상점과 모으기": ["w-min-gold-atlas", "u-rt-white-casts", "m-skin-lock", "p-showcard-one-stroke"],
-  "이야기 장면": ["c5-step-in", "x-kr1-one-red-word", "x-ball-vessel", "m-two-beat"],
-  "손맛": ["q-funny-miss", "q-beat-ahead", "c3-merge-pop", "c3-chain-count", "c3-kind-jump", "m-hitstop-formula"],
-  "판 끝과 보상": ["q-egg-candle", "q-drum-hush", "c7-eyes-to-friends", "p-truck-panel-frames", "p-score-two-fields", "m-pearl-black-gap", "t-burst-when-right"],
-  "캐릭터와 표정": ["m-one-page", "m-cast-silhouette", "m-small-ladder", "m-two-beat", "m-one-thing", "m-skin-lock", "m-brawl-eyes", "c2-three-tone"]
+  "첫 화면과 이름": [],
+  "단계 고르기와 지도": [],
+  "놀이판": [],
+  "처음 배우기": [],
+  "상점과 모으기": [],
+  "이야기 장면": [],
+  "손맛": [],
+  "판 끝과 보상": [],
+  "캐릭터와 표정": []
  },
  "가족 앨범": {
-  "첫 화면과 표지": ["q-slide-lantern", "q-lantern-wave", "q-cloud-parts", "p-oh-is-ae", "p-almost-touching-stroke"],
-  "사진 고르기와 놓기": ["n-other-gaze", "n-gap-in-heads", "n-faceless-four", "n-beat-before", "q-tear-mend", "t-breathing-edge"],
-  "같은 자리, 같은 나이": ["q-tilt-years", "n-echo-frame", "r-place-stays", "r-pair-until-together", "r-pass-behind"],
-  "사진 한 장 보기": ["q-fold-focus", "q-light-carries", "q-vowel-hold", "r-pieces-first", "r-each-face-its-line"],
-  "추억 영상": ["r-lamp-opens-room", "r-life-strip", "r-photo-to-wall", "r-word-before-photo", "r-four-rooms", "n-open-alone", "r-picture-before-sound"],
-  "한 해 돌아보기": ["a8-year-record", "w-min-book-stack", "w-na-najeon-petals", "w-flo-seed-year", "p-receipt-overprint"]
+  "첫 화면과 표지": [],
+  "사진 고르기와 놓기": [],
+  "같은 자리, 같은 나이": [],
+  "사진 한 장 보기": [],
+  "추억 영상": [],
+  "한 해 돌아보기": []
  },
  "AI 작업실": {
-  "지금 누가 무엇을": ["s-dark-panel", "w-sea-volvox-inside", "w-sea-ring-pocket", "w-na-kkotsal-lights", "u-na-round-cut", "m-calm-busy"],
-  "일의 차례와 막힘": ["w-jo-honbo", "u-rt-stair-shelf", "v-9-back-up-rest", "a1-date-ledger", "w-now-three-saekdong"],
-  "기다림과 진행": ["o-tiny-crew", "c4-tile-loader", "p-unrolled-jamo-train", "u-st-pine-minutes", "m-boil-three"],
-  "결정 묻기": ["b6-decision-sheet", "v-13-rope-lock", "v-11-red-comes-off", "a5-strike-undo", "n-axis-one-off"]
+  "지금 누가 무엇을": [],
+  "일의 차례와 막힘": [],
+  "기다림과 진행": [],
+  "결정 묻기": []
  },
  "그 밖의 앱": {
-  "가판대": ["a4-wide-break", "n-one-whole", "w-asia-mon-ring", "c1-room-dots", "n-level-pastel", "x-cover-spine-row", "t-want-or-wonder", "z-fash-world-one-nameplate", "y-one-word-series"],
-  "여행 계획": ["a6-my-stop", "w-ins-web-reach", "v-8-cord-below", "v-6-bend-zone", "p-one-ribbon-road", "a5-drag-tray"],
-  "추천 서가": ["u-rt-below-knee", "u-kid-angle-finds", "w-min-shelf-vanish", "a8-taste-rerank", "p-title-sinks-by-volume", "z-japan-shelf-index", "z-stat-one-empty-vivid", "z-flow-ninth-stands-alone"],
-  "수업 도구와 조 짜기": ["w-fea-murre-egg", "p-spinning-word", "v-1-layers-block-light", "u-kr-hung-wall", "v-2-ash-minutes", "v-15-velvet"],
-  "빈 화면과 알림": ["n-seam-dot", "o-cut-six", "o-lent-sunlight", "o-gap-is-bell", "p-small-josa-ginkgo"]
+  "가판대": [],
+  "여행 계획": [],
+  "추천 서가": [],
+  "수업 도구와 조 짜기": [],
+  "빈 화면과 알림": [],
+  "처음 배우기": [],
+  "넣기와 설정": []
  },
- "AI 티 빼기": {
-  "앱 화면": [],
-  "게임 화면": [],
-  "캐릭터": [],
-  "글": [],
-  "그림과 카드뉴스": [],
-  "발표": []
+ "영화와 영상": {
+  "장면의 구도": [],
+  "빛과 색": [],
+  "영화 포스터": [],
+  "제목과 자막": []
+ },
+ "홈페이지": {
+  "첫 화면": [],
+  "목록과 갈래": [],
+  "글 한 편": [],
+  "상품 하나": [],
+  "메뉴와 검색": [],
+  "빈 화면": []
+ },
+ "그 밖의 영역": {
+  "건축과 공간": [],
+  "제품과 재질": [],
+  "패션": [],
+  "포장": [],
+  "포스터와 책 표지": [],
+  "상표": [],
+  "현대 미술": [],
+  "사진": [],
+  "무대와 전시": [],
+  "자연에서 온 모양": [],
+  "한국의 미": [],
+  "광고": [],
+  "만화와 웹툰": [],
+  "음반": []
+ },
+ "유튜브와 SNS": {
+  "섬네일": [],
+  "카드뉴스": [],
+  "릴스와 쇼츠 첫 장면": [],
+  "채널과 계정 첫 화면": []
  }
 }
