@@ -85,7 +85,7 @@ function pass(b,s){const big=b%10===0;click(big?1:0,s);const n=performance.now()
 /* ---------- 자리와 껍데기 ---------- */
 function lay(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;wide=W>H*1.12;
  if(wide){R=Math.min(H*.7,W*.36);cx=W-R*.72;cy=H*.52+R*.42;const l=W*.06;nz=Math.min(H*.27,W*.155);nx=l;ny=H*.13+nz;S('ask',{left:l,top:H*.085,fontSize:H*.031});bars={x:l,y:H*.93,w:Math.min(W*.42,cx-R*1.02-l),h:H*.32};S('res',{left:l,top:ny+H*.045,fontSize:Math.min(H*.056,W*.034)});S('sub',{left:l,top:ny+H*.045+Math.min(H*.056,W*.034)*1.4,fontSize:Math.max(14,Math.min(H*.025,W*.0165))})}
- else{R=Math.min(W*.66,H*.4);cx=W/2;cy=H-R*.1+Math.min(40,H*.06);const l=W*.064,tp=cy-R-26;nz=Math.min(W*.3,tp*.25);nx=l;ny=tp*.1+nz*.98;S('ask',{left:l,top:tp*.055,fontSize:15});const rs=Math.min(W*.062,30);S('res',{left:l,top:ny+tp*.055,fontSize:rs});S('sub',{left:l,top:ny+tp*.055+rs*1.42,fontSize:16});const by=ny+tp*.055+rs*1.42+40;bars={x:l,y:tp-30,w:W-l*2,h:tp-30-by}}
+ else{R=Math.min(W*.66,H*.4);cx=W/2;cy=H-R*.1+Math.min(40,H*.06);const l=W*.064,tp=cy-R-26;nz=Math.min(W*.3,tp*.25);nx=l;ny=tp*.1+nz*.98;S('ask',{left:l,top:tp*.055,fontSize:15});const rs=Math.min(W*.062,30);S('res',{left:l,top:ny+tp*.055,fontSize:rs});S('sub',{left:l,top:ny+tp*.055+rs*1.42,fontSize:16});const by=ny+tp*.055+rs*1.42+52;bars={x:l,y:tp-30,w:W-l*2,h:tp-30-by}}
  const h=R*2.1;S('hit',{left:cx-h/2,top:cy-h/2,width:h,height:h});
  // 껍데기: 돌지 않는 빛과 그늘을 미리 그려 둔다
  const s=R*2.4,c=document.createElement('canvas');c.width=c.height=s*D;const q=c.getContext('2d');q.scale(D,D);q.translate(s/2,s/2);skin={c,s};
@@ -128,7 +128,7 @@ function paint(){g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
 const tall=(m,i)=>fv(m,i+1)/fv(MAX,10);
 const won=m=>{const e=Math.floor(m/1e4),r=Math.round(m%1e4);return(e?e+'억 ':'')+(r?r.toLocaleString('ko-KR')+'만 원':'원')};
 SM.loop((dt,now)=>{pu=u;
- if(intro&&!SM.plain&&!SM.calm){intro.t+=dt;if(intro.t>.3&&!intro.k){intro.k=1;v=26}if(intro.t>2)intro=null}
+ if(intro&&!SM.plain&&!SM.calm){intro.t+=dt;if(intro.t>.3&&!intro.k){intro.k=1;v=40}if(intro.t>2)intro=null}
  if(SM.plain){if(drag){u=Math.max(MIN,Math.min(MAX,drag.f));v=0}else if(ez){const k=Math.min(1,(now-ez.t)/300),e=1-(1-k)**3;u=ez.a+(ez.b-ez.a)*e;if(k>=1)ez=null}pu=u=drag?Math.round(u*50)/50:u}
  else phys(dt);
  bump*=Math.exp(-dt*16);const V=Math.max(MIN,Math.min(MAX,Math.round(u)));

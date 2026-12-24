@@ -29,7 +29,7 @@ setInterval(()=>{if(speed!==1||SM._s)document.getAnimations().forEach(a=>{if(a.p
 <script>
 const C=document.getElementById('c'),X=C.getContext('2d'),T=document.getElementById('t'),PI=Math.PI,TAU=PI*2,WW=2720,WH=1880,HW=94;
 const cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ease=(r,dt)=>1-Math.exp(-r*dt),wrap=a=>a-TAU*Math.round(a/TAU);
-let W,H,D,S0,TALL,CS;function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,W*H>7e5?1.5:2);C.width=W*D;C.height=H*D;TALL=H>W;S0=Math.min(W/600,H/670)*(TALL?.87:1.02);CS=TALL?1.18:1}size();addEventListener('resize',size);
+let W,H,D,S0,TALL,CS;function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,W*H>7e5?1.5:2);C.width=W*D;C.height=H*D;TALL=H>W;S0=Math.min(W/600,H/670)*(TALL?.87:1.02);CS=TALL?1.5:1.25}size();addEventListener('resize',size);
 let seed=77;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 // 길: 점을 부드럽게 이은 고리
 const Q=[[400,1010],[400,640],[640,370],[980,430],[1130,740],[1370,950],[1660,850],[1720,540],[1950,330],[2270,400],[2400,700],[2330,1060],[2360,1370],[2110,1570],[1790,1440],[1540,1270],[1230,1340],[1010,1560],[660,1560],[450,1350]],TR=[];
@@ -72,7 +72,16 @@ function aim(l){const p=TR[(P.i+Math.round(l/10))%N];return wrap(Math.atan2(p.y-
 function start(){if(P.d)return;const k=bend(P.i,3,34);P.d=Math.abs(dx)>10?Math.sign(dx):Math.sign(k)||1;P.ch=0;P.tr=0;P.hop=1;sinceD=0;prev=null}
 function stop(){if(!P.d)return;const t=P.tr;P.d=0;P.ch=0;P.tr=0;prev=null;if(SM.plain)return;if(t){P.bo=BT[t];P.bt=t;P.v=V0*(1.35+t*.14);P.fl=1;pop(t);if(!auto&&++used>0)T.classList.add('off');
   for(let i=0;i<(SM.calm?6:34+t*8);i++){const a=P.h+PI+(rnd()-.5)*2.5,s=90+rnd()*760;if(i%2){bits.push({x:P.x-Math.cos(P.h)*40,y:P.y-Math.sin(P.h)*40,vx:Math.cos(a)*s,vy:Math.sin(a)*s,a:rnd()*TAU,w:rnd()*20-10,s:6+rnd()*10,t:0,l:.35+rnd()*.5,c:COL[t]});continue}puff(P.x-Math.cos(P.h)*34,P.y-Math.sin(P.h)*34,Math.cos(a)*s,Math.sin(a)*s,COL[t],14+rnd()*(20+t*6),.35+rnd()*.55)}}}
-function step(dt){const off=near(),pl=SM.plain;P.off=off>HW-6;const a=aim(120+P.v*.2);
+// 한 바퀴를 재고, 가장 빠른 바퀴는 분필로 그린 유령 차가 되어 함께 달린다
+let lapT=0,laps=0,best=null,own=false,ghost=null,rec=[],res=null,stopT=0;
+function lap(){const s=lapT,mine=own&&!auto,d=best?s-best.s:0,win=!best||s<best.s;
+ if(best||rec.length>400)res={t:0,s,n:++laps,win,mine,say:!mine?'먼저 달려 본 기록':win?(best?`${Math.max(.1,-d).toFixed(1)}초 앞섰어요`:'첫 기록'):`${Math.max(.1,d).toFixed(1)}초만 더 줄이면 돼요`};
+ if(win){best={s,mine};ghost=rec}rec=[];lapT=0;own=!auto;
+ if(res&&mine){if(!SM.plain&&win){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.3,.13,'triangle'),i*80));SM.buzz(20)}else tone(660,.25,.13,'triangle')}
+ if(win&&mine&&!SM.plain&&!SM.calm)for(let i=0;i<44;i++){const a=rnd()*TAU,v=160+rnd()*620;bits.push({x:P.x,y:P.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:rnd()*TAU,w:rnd()*20-10,s:9+rnd()*13,t:0,l:.6+rnd()*.6,c:COL[i%4]})}}
+function dust(){if(SM.plain)return;stopT=.06;tone(110,.14,.3,'sine',60);if(!auto)SM.buzz(10);for(let i=0;i<12;i++){const a=rnd()*TAU,v=80+rnd()*240;puff(P.x,P.y,Math.cos(a)*v,Math.sin(a)*v,WHT,18+rnd()*18,.4+rnd()*.4)}}
+function step(dt){if(stopT>0){stopT-=dt;return}const i0=P.i,off=near(),pl=SM.plain,wasOff=P.off;P.off=off>HW-6;if(P.off&&!wasOff&&t0ff<=0){dust();t0ff=.7}t0ff-=dt;
+ lapT+=dt;if((rec.k=(rec.k||0)+1)%4===0)rec.push([P.x,P.y,P.h+P.sl]);if(i0>N-60&&P.i<60)lap();const a=aim(120+P.v*.2);
  if(P.d){sinceD+=dt;const dg=cl(dx/70,-1,1)*P.d;if(dg<-.75&&sinceD>.16){P.d*=-1;ox+=dx;dx=0;P.ch*=.6;P.hop=.7;sinceD=0;prev=null}
   const k=P.v/255*(1+.5*dg);P.h+=(P.d*k*.8+cl(a*4.2,-3,3)*.32)*dt;P.st+=(P.d-P.st)*ease(16,dt);
   if(!pl){const tg=P.d*(.7+.26*dg);P.sv+=((tg-P.sl)*210-P.sv*21)*dt;P.ch+=dt*(.85+.5*Math.max(0,dg))*(P.off?.3:1);const t=P.ch>TH[2]?3:P.ch>TH[1]?2:P.ch>TH[0]?1:0;if(t>P.tr){P.tr=t;tick(t);rings.push({t:0,c:COL[t]});P.fl=.6}}
@@ -81,13 +90,22 @@ function step(dt){const off=near(),pl=SM.plain;P.off=off>HW-6;const a=aim(120+P.
  if(pl)P.sl=P.sv=0;P.sl+=P.sv*dt;P.bo=Math.max(0,P.bo-dt);if(P.off)P.v+=(250-P.v)*ease(5,dt);P.x+=Math.cos(P.h)*P.v*dt;P.y+=Math.sin(P.h)*P.v*dt;P.hop=Math.max(0,P.hop-dt/.2);P.fl=Math.max(0,P.fl-dt/.18)}
 function puff(x,y,vx,vy,c,r,l){puffs.push({x,y,vx,vy,c,r,l,t:0})}
 // 바퀴 자국을 칠판에 남긴다
-function marks(){const on=(P.d&&!SM.plain)||P.bo>0;if(!on){prev=null;return}const a=P.h+P.sl,c=Math.cos(a),s=Math.sin(a),w=[-1,1].map(k=>[P.x-c*27-s*k*19,P.y-s*27+c*k*19]);if(prev){sk.lineCap='round';sk.strokeStyle=chalk(P.bo>0?COL[P.bt]:COL[P.tr]);sk.lineWidth=P.bo>0?14:10;sk.globalAlpha=P.bo>0?.85:.7;w.forEach((p,i)=>{sk.beginPath();sk.moveTo(...prev[i]);sk.lineTo(...p);sk.stroke()});sk.globalAlpha=1}prev=w}
+function marks(){const on=(P.d&&!SM.plain)||P.bo>0;if(!on){prev=null;return}const a=P.h+P.sl,c=Math.cos(a),s=Math.sin(a),w=[-1,1].map(k=>[P.x-(c*27+s*k*20)*CS,P.y-(s*27-c*k*20)*CS]);if(prev){sk.lineCap='round';sk.strokeStyle=chalk(P.bo>0?COL[P.bt]:COL[P.tr]);sk.lineWidth=P.bo>0?17:12;sk.globalAlpha=P.bo>0?.85:.7;w.forEach((p,i)=>{sk.beginPath();sk.moveTo(...prev[i]);sk.lineTo(...p);sk.stroke()});sk.globalAlpha=1}prev=w}
 // 소리: 분필 긋는 소리와 색이 바뀔 때의 딱
-let A=null;function audio(){if(A)return;const c=SM.ctx(),bf=c.createBuffer(1,c.sampleRate,c.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(.6+.4*Math.sin(i/c.sampleRate*TAU*46));const mk=(f,q,ty)=>{const s=c.createBufferSource();s.buffer=bf;s.loop=true;const F=c.createBiquadFilter();F.type=ty;F.frequency.value=f;F.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(F).connect(g).connect(SM.out);s.start();return{F,g}};A={s:mk(2300,2.2,'bandpass'),r:mk(170,.7,'lowpass')}}
+let t0ff=0;let A=null;function audio(){if(A)return;const c=SM.ctx(),bf=c.createBuffer(1,c.sampleRate,c.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(.6+.4*Math.sin(i/c.sampleRate*TAU*46));const mk=(f,q,ty)=>{const s=c.createBufferSource();s.buffer=bf;s.loop=true;const F=c.createBiquadFilter();F.type=ty;F.frequency.value=f;F.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(F).connect(g).connect(SM.out);s.start();return{F,g}};A={s:mk(2300,2.2,'bandpass'),r:mk(170,.7,'lowpass')}}
 function tone(f,d,v,ty,f2){if(!A)return;const c=SM.ctx(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(SM.out);o.start(t);o.stop(t+d+.02)}
 function tick(t){tone([0,660,880,1320][t],.16,.14,'triangle');tone([0,1320,1760,2640][t],.07,.06,'sine');if(!auto)SM.buzz(6)}
 function pop(t){tone(170,.34,.26,'sawtooth',90+t*190);tone(320,.4,.2,'sine',700+t*260);if(!auto)SM.buzz(14)}
 const PUF={};function pufImg(c){if(PUF[c])return PUF[c];const k=cv(64,64),x=k.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,c);g.addColorStop(.5,c+'99');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(0,0,64,64);x.globalCompositeOperation='destination-out';for(let i=0;i<170;i++){x.globalAlpha=rnd()*.8;x.fillRect(rnd()*64,rnd()*64,1.6,1.6)}return PUF[c]=k}
+// 분필 유령: 가장 빨랐던 바퀴에서 같은 때에 있던 자리
+function ghostCar(){if(!ghost||auto)return;const q=ghost[Math.min(ghost.length-1,Math.floor(lapT*30))];if(!q)return;const near=Math.hypot(q[0]-P.x,q[1]-P.y);X.save();X.translate(q[0],q[1]);X.rotate(q[2]);X.scale(CS,CS);X.globalAlpha=cl(near/70,.15,.8);X.strokeStyle=chalk(WHT);X.lineWidth=5;X.lineJoin='round';X.beginPath();X.roundRect(-43,-23,86,46,15);X.stroke();X.lineWidth=4;X.beginPath();X.roundRect(-20,-15,36,30,8);X.moveTo(24,-14);X.lineTo(24,14);X.stroke();X.restore();X.globalAlpha=1}
+const FT='Pretendard,"Apple SD Gothic Neo",system-ui';
+function board2(dt){// 화면 글씨: 왼쪽 위 시계, 결승선을 지나면 큰 기록
+ const z=cl(Math.min(W,H)*.066,24,40);X.textAlign='left';X.textBaseline='top';
+ if(!auto){const x=20,y=16;X.font=`800 ${z*1.35}px ${FT}`;X.lineJoin='round';X.strokeStyle='#1a382f';X.lineWidth=z*.36;const a=lapT.toFixed(1),b=best?(best.mine?'최고 ':'목표 ')+best.s.toFixed(1):'첫 바퀴';X.strokeText(a,x,y);X.fillStyle=WHT;X.fillText(a,x,y);X.font=`700 ${z*.72}px ${FT}`;X.strokeText(b,x,y+z*1.55);X.fillStyle=YEL;X.fillText(b,x,y+z*1.55)}
+ if(res&&!auto){res.t+=dt;const t=res.t,L=1.9;if(t>L)res=null;else{const p=SM.plain?1:cl(t/.32,0,1),o=cl((L-t)/.3,0,1),s=Math.min(W*.27,H*.2),cx=W/2,cy=H*(TALL?.3:.32);X.save();X.globalAlpha=o;X.translate(cx,cy);X.rotate(-.05);X.beginPath();X.rect(-W*.6,-s*1.4,W*1.2*p,s*3.2);X.clip();X.textAlign='center';X.textBaseline='middle';X.lineJoin='round';
+  X.font=`800 ${s}px ${FT}`;X.strokeStyle='#1a382f';X.lineWidth=s*.24;const a=res.s.toFixed(1)+'초';X.strokeText(a,0,0);X.fillStyle=chalk(res.win?YEL:WHT);X.fillText(a,0,0);X.font=`800 ${s*.36}px ${FT}`;X.lineWidth=s*.16;X.strokeText(res.say,0,s*.82);X.fillStyle=res.win?PNK:SKY;X.fillText(res.say,0,s*.82);X.restore()}}
+ X.textBaseline='alphabetic';X.textAlign='left'}
 function car(){const a=P.h+P.sl,hp=Math.sin(P.hop*PI)*(SM.plain?0:.16),k=1+hp,sq=P.bo>0?1+.16*Math.min(1,P.bo*3):P.d&&!SM.plain?.97:1;
  X.save();X.translate(P.x+7+hp*60,P.y+10+hp*90);X.rotate(a);X.fillStyle='rgba(5,22,17,.42)';X.beginPath();X.roundRect(-44*sq*CS,-26*CS,88*sq*CS,52*CS,16);X.fill();X.restore();
  X.save();X.translate(P.x,P.y);X.rotate(a);X.scale(k*sq*CS,k*CS/Math.sqrt(sq));
@@ -107,7 +125,7 @@ SM.loop((dt,now)=>{
  fade+=dt;if(fade>1.2){fade=0;sk.globalCompositeOperation='destination-out';sk.fillStyle='rgba(0,0,0,.05)';sk.fillRect(0,0,WW,WH);sk.globalCompositeOperation='source-over'}
  for(const p of puffs){p.t+=dt;p.vx*=1-3*dt;p.vy*=1-3*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}puffs=puffs.filter(p=>p.t<p.l);for(const q of bits){q.t+=dt;q.vx*=1-3.4*dt;q.vy*=1-3.4*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.w*dt}bits=bits.filter(q=>q.t<q.l);for(const r of rings)r.t+=dt;rings=rings.filter(r=>r.t<.4);
  // 카메라: 0.42초 앞을 보고, 미끄러질 때 다가서고 튀어 나갈 때 물러난다
- cam.lx+=(Math.cos(P.h)*V0*(TALL?.46:.55)-cam.lx)*ease(3.2,dt);cam.ly+=(Math.sin(P.h)*V0*(TALL?.68:.32)-cam.ly)*ease(3.2,dt);const tz=SM.plain||SM.calm?1:P.bo>0?.86:P.d?1.09:1;cam.z+=(tz-cam.z)*ease(P.bo>0?9:3,dt);
+ cam.lx+=(Math.cos(P.h)*V0*(TALL?.52:.62)-cam.lx)*ease(3.2,dt);cam.ly+=(Math.sin(P.h)*V0*(TALL?.86:.40)-cam.ly)*ease(3.2,dt);const tz=SM.plain||SM.calm?1:P.bo>0?.86:P.d?1.09:1;cam.z+=(tz-cam.z)*ease(P.bo>0?9:3,dt);
  const z=S0*cam.z,m=90,hx=W/2/z,hh=H/2/z,bx=(v,h,w)=>w+2*m<2*h?w/2:cl(v,h-m,w+m-h);cam.x=bx(P.x+cam.lx,hx,WW);cam.y=bx(P.y+cam.ly,hh,WH);
  X.setTransform(D,0,0,D,0,0);X.fillStyle='#c98f4e';X.fillRect(0,0,W,H);X.setTransform(D*z,0,0,D*z,D*(W/2-cam.x*z),D*(H/2-cam.y*z));
  X.fillStyle='#b0763a';for(let i=0;i<9;i++){X.fillRect(-900,-76+i*8.2,WW+1800,1.6);X.fillRect(-900,WH+10+i*9,WW+1800,1.6)}X.fillStyle='#8a5a2a';X.fillRect(-10,-10,WW+20,WH+20);X.drawImage(B,0,0);X.drawImage(SK,0,0);
@@ -115,14 +133,14 @@ SM.loop((dt,now)=>{
  for(const r of rings){const u=r.t/.4,e=1-(1-u)**3;X.strokeStyle=chalk(r.c);X.globalAlpha=1-u;X.lineWidth=9*(1-u)+2;X.beginPath();X.arc(P.x,P.y,44+e*56,0,TAU);X.stroke()}X.globalAlpha=1;
  if(P.bo>0&&!SM.calm){X.strokeStyle=chalk(COL[P.bt]);X.lineCap='round';for(let i=0;i<6;i++){const o=(i-2.5)*19,l=60+((i*37+now*.5)%70);const bx=P.x-Math.cos(P.h)*(58+i%2*18)-Math.sin(P.h)*o,by=P.y-Math.sin(P.h)*(58+i%2*18)+Math.cos(P.h)*o;X.globalAlpha=Math.min(1,P.bo*2.4)*.85;X.lineWidth=6;X.beginPath();X.moveTo(bx,by);X.lineTo(bx-Math.cos(P.h)*l,by-Math.sin(P.h)*l);X.stroke()}X.globalAlpha=1}
  // 모인 만큼 차 둘레를 도는 고리. 색이 바뀌는 순간 80ms 하얗게
- if(P.d&&!SM.plain){const f=cl(P.ch/TH[2],0,1),R0=66*CS+(P.fl>0?P.fl*8:0),a0=P.h+PI;X.lineCap='round';X.lineWidth=9;X.globalAlpha=.2;X.strokeStyle=WHT;X.beginPath();X.arc(P.x,P.y,R0,0,TAU);X.stroke();X.globalAlpha=1;const z0=rings.some(r=>r.t<.08);X.strokeStyle=z0?'#fff':chalk(COL[P.tr]);X.lineWidth=z0?13:9;X.beginPath();X.arc(P.x,P.y,R0,a0,a0+TAU*f*(P.d));if(P.d<0){X.beginPath();X.arc(P.x,P.y,R0,a0-TAU*f,a0)}X.stroke();
-  X.lineWidth=3;X.strokeStyle='#23493f';for(const t of[TH[0],TH[1]]){const q=a0+P.d*TAU*t/TH[2];X.beginPath();X.moveTo(P.x+Math.cos(q)*(R0-6),P.y+Math.sin(q)*(R0-6));X.lineTo(P.x+Math.cos(q)*(R0+6),P.y+Math.sin(q)*(R0+6));X.stroke()}}
- car();X.setTransform(D,0,0,D,0,0);
+ if(P.d&&!SM.plain){const f=cl(P.ch/TH[2],0,1),R0=62*CS+(P.fl>0?P.fl*8:0),a0=P.h+PI;X.lineCap='round';X.lineWidth=13;X.globalAlpha=.2;X.strokeStyle=WHT;X.beginPath();X.arc(P.x,P.y,R0,0,TAU);X.stroke();X.globalAlpha=1;const z0=rings.some(r=>r.t<.08);X.strokeStyle=z0?'#fff':chalk(COL[P.tr]);X.lineWidth=z0?18:13;X.beginPath();X.arc(P.x,P.y,R0,a0,a0+TAU*f*(P.d));if(P.d<0){X.beginPath();X.arc(P.x,P.y,R0,a0-TAU*f,a0)}X.stroke();
+  X.lineWidth=3;X.strokeStyle='#23493f';for(const t of[TH[0],TH[1]]){const q=a0+P.d*TAU*t/TH[2];X.beginPath();X.moveTo(P.x+Math.cos(q)*(R0-7),P.y+Math.sin(q)*(R0-7));X.lineTo(P.x+Math.cos(q)*(R0+7),P.y+Math.sin(q)*(R0+7));X.stroke()}}
+ ghostCar();car();X.setTransform(D,0,0,D,0,0);board2(dt);
  if(auto){hint+=((press?1:0)-hint)*ease(18,dt);const y=H-Math.max(118,H*.17),x=W/2;X.strokeStyle=X.fillStyle='#f3efe2';X.lineWidth=4;X.beginPath();X.arc(x,y,40-hint*10,0,TAU);X.stroke();X.fillStyle=press?COL[P.tr]:'#f3efe2';X.beginPath();X.arc(x,y,16+hint*10,0,TAU);X.fill()}
  if(A){const c=SM.ctx().currentTime;A.s.g.gain.setTargetAtTime(P.d&&!SM.plain?.2+.05*P.tr:P.bo>0?.08:0,c,.03);A.s.F.frequency.setTargetAtTime(1700+P.tr*520+Math.abs(P.sl)*900,c,.05);A.r.g.gain.setTargetAtTime(.22+(P.bo>0?.25:0),c,.05);A.r.F.frequency.setTargetAtTime(120+P.v*.32,c,.05)}});
-const dn=(e,x)=>{if(e.cancelable)e.preventDefault();if(auto){auto=false;P.d=0;P.tr=0}press=true;ox=x;dx=0;audio();start()},up=()=>{if(auto||!press)return;press=false;stop()};
+const dn=(e,x)=>{if(e.cancelable)e.preventDefault();if(auto){auto=false;P.d=0;P.tr=0;res=null}press=true;ox=x;dx=0;audio();start()},up=()=>{if(auto||!press)return;press=false;stop()};
 let pid=null;C.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;dn(e,e.clientX)});addEventListener('pointermove',e=>{if(press&&e.pointerId===pid){dx=e.clientX-ox;if(P.d&&sinceD<.12&&Math.abs(dx)>12)P.d=Math.sign(dx)}});
 const pu=e=>{if(e.pointerId===pid){pid=null;up()}};addEventListener('pointerup',pu);addEventListener('pointercancel',pu);addEventListener('blur',()=>{pid=null;up()});
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat)dn(e,0);if(press&&e.code==='ArrowLeft')dx=-60;if(press&&e.code==='ArrowRight')dx=60});addEventListener('keyup',e=>{if(e.code==='Space')up();else if(/Arrow/.test(e.code))dx=0});addEventListener('contextmenu',e=>e.preventDefault());
-window.__q={P,TR,N,bend,cam,B};
+window.__q={lap:()=>({n:laps,show:res?1:0,best,lapT}),P,TR,N,bend,cam,B};
 </script></html>

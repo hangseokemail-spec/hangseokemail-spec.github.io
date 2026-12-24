@@ -133,8 +133,8 @@ const rpad=()=>Math.max(44,W*.05+24),rX=s=>rpad()+(W-2*rpad())*s/L(1250);
 const MARK=[1,2,3,4,5,7,10,15,21,30,42,63,90,125,180,250,375,500,750,1000,1250];
 function rail(s){const c=rx;c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,74);c.fillStyle='#c9cdd3';
  for(const n of MARK){const x=rX(L(n)),d=Math.abs(x-rX(s)),k=Math.max(0,1-d/70),m=RANGE.some(r=>r[1]==n);c.globalAlpha=.55+.45*k;c.fillStyle=k>.02?`rgb(${mix([201,205,211],[20,22,26],k)})`:'#c9cdd3';c.fillRect(x-.75,16-(m?9:5)-k*3,1.5,(m?9:5)+k*3)}
- c.globalAlpha=1;const e=R._?1.5:0,x=rX(s);$('#on').style.clipPath=`inset(${22-e}px ${W-x-27-e}px ${6-e}px ${x-27-e}px round 11px)`}
-const names=()=>{for(const i of['#off','#on'])$(i).innerHTML=RANGE.map(([n,d])=>`<span style="left:${rX(L(d))}px">${n}</span>`).join('')};addEventListener('resize',names);names();
+ c.globalAlpha=1;const e=R._?1.5:0,x=rX(s);$('#on').style.clipPath=`inset(${22-e}px ${W-x-27-e}px ${6-e}px ${x-27-e}px round 11px)`;const near=Math.min(...RANGE.map(r=>Math.abs(rX(L(r[1]))-x))),m=$('#mid');m.style.left=x+'px';m.style.opacity=Math.max(0,Math.min(1,(near-44)/8));const t=name(Math.exp(s)).replace('약 ','');if(m.textContent!==t)m.textContent=t}
+const names=()=>{for(const i of['#off','#on'])$(i).innerHTML=RANGE.map(([n,d])=>`<span style="left:${rX(L(d))}px">${n}</span>`).join('')+(i==='#on'?'<span id=mid></span>':'')};addEventListener('resize',names);names();
 const go=(i,q)=>{const from=Math.exp(goal),d=RANGE[i][1];if(Math.abs(L(from/d))>.02){band={sp:Math.min(from,d),name:thus(d>from?name(from):name(d)),o:0,t:0,keep:d>from};}idx=i;goal=L(d);if(SM.plain){shown=s;s=goal;v=0;fade=0}if(q){v=0;slow=q}};
 s=goal=L(5);idx=1;let slow=1;setTimeout(()=>{if(slow===1&&!drag)go(4,2)},SM.calm?0:600);
 $('#price').innerHTML=`<b></b><i>원</i>`;const pr=$('#price b');

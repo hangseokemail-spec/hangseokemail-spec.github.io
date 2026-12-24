@@ -40,7 +40,7 @@
   "빠지면": "장이 300ms 동안 겹쳐 바뀐다. 바퀴가 구르지 않고 숫자와 그림이 한꺼번에 나온다",
   "코드": "// 줄마다 각도를 주어 위아래가 뒤로 감긴다\nfor(let i=0;i<L.length;i++){\n const a=(i-pos)*0.205; if(Math.abs(a)>1.45) continue;\n const y=360+Math.sin(a)*345, c=Math.cos(a);\n const near=Math.max(0,1-Math.abs(i-pos)*1.15);\n g.save(); g.translate(800,y); g.scale(.74+.26*c,c);\n g.globalAlpha=c**2.4*(.42+.58*near); // 가운데만 밝게\n g.fillText(L[i],0,17); g.restore() }\nif(Math.round(pos)!==last){ last=Math.round(pos); tick() }\n// 멈춘 뒤 초점: 흐린 그림 위에 또렷한 그림을 켠다\ng.globalAlpha=im;       g.drawImage(blur,...);\ng.globalAlpha=im*focus; g.drawImage(sharp,...);"
  },
- "measured": "시간과 용수철은 우리가 정했고 코드와 같다. 다 읽히는 때와 앞 그림이 꺼지는 때는 화면을 연달아 찍어 어림했다. 견준 곳의 시간은 Q팀 한일이 코드에서 읽어 적은 것이다. 그림은 모두 코드로 그렸고 진짜 현미경 사진이 아니다. 세포 수명은 견본에 적힌 BioNumbers 숫자이며 이번에 원문과 다시 맞춰 보지는 않았다.",
+ "measured": "시간과 용수철은 우리가 정했고 코드와 같다. 다 읽히는 때와 앞 그림이 꺼지는 때는 화면을 연달아 찍어 어림했다. 견준 곳의 시간은 Q팀 한일이 코드에서 읽어 적은 것이다. 그림은 모두 코드로 그렸고 진짜 현미경 사진이 아니다. 12월 24일에 원문과 맞춰 봤다. 세포 스무 가지의 값은 숫자로 보는 세포생물학의 표와 모두 같다(book.bionumbers.org/how-quickly-do-different-cells-in-the-body-replace-themselves). 지방세포 8년은 절반이 바뀌는 데 걸리는 시간이다. 맛봉오리 10일은 흰쥐 값이다. 소장 세포가 융털 끝에서 떨어지는 것은 PMC4441880.",
  "shot": null,
  "demo": "demo.html",
  "by": "Q팀",

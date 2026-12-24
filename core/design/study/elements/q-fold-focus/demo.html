@@ -166,7 +166,7 @@ void main(){
   bool face=p.z<.12,back=p.z>G.z-.12;                      // 안쪽 면, 바깥 면
   float dS=clamp(p.x/G.x,0.,1.),edge=(back&&i==1)?rr(p.xy,G.w):rr2(p.xy,G.w);
   // 옆면: 겹겹이 쌓인 두꺼운 종이
-  vec3 rim=vec3(.90,.86,.77)*(.80+.14*sin(p.z*3.1)+.06*float(i));if(i==1&&tab(p)<slab(p))rim=vec3(.89,.30,.17)*(.93+.07*sin(p.y*2.4))*(1.-.22*smoothstep(8.,0.,p.x-G.x));
+  vec3 rim=vec3(.90,.86,.77)*(.84+.06*sin(p.z*3.1)+.06*float(i));if(i==1&&tab(p)<slab(p))rim=vec3(.89,.30,.17)*(.93+.07*sin(p.y*2.4))*(1.-.22*smoothstep(8.,0.,p.x-G.x));
   c=rim;
   bool show=(i==0&&face)||(i==1&&(face||back));
   if(show&&!(i==1&&tab(p)<slab(p))){c=vec3(.985,.968,.925)*(1.-.22*sn*float(i)*(back?.3:1.));
@@ -229,7 +229,7 @@ SM.loop((dt,n)=>{
  else{const N=Math.max(1,Math.ceil(dt/.004));for(let i=0;i<N;i++){const h=dt/N;v+=(-K[0]*(a-goal)-K[1]*v)*h;a+=v*h;if((a>PI&&v>0)||(a<0&&v<0)){a=a<0?0:PI;if(Math.abs(v)>1.2)land(goal>0);v*=-.18}}
   if(Math.abs(a-goal)<.0008&&Math.abs(v)<.01){a=goal;v=0}}
  // 접힌 동안은 1.12배로 크게, 펴지면서 제 크기로
- const zoom=1+.12*Math.max(0,Math.cos(a)),tp=$('#tip'),o=Math.max(0,1-a*(hold?3:1.1));tp.style.opacity=goal>PI/2?0:o;
+ const zoom=1+.12*Math.max(0,Math.cos(a))**3,tp=$('#tip'),o=Math.max(0,1-a*(hold?3:1.1));tp.style.opacity=goal>PI/2?0:o;
  {const w=G[0]*1.12/2;tp.style.cssText+=tall?`;left:0;right:0;text-align:center;top:${H/2+cy+w+34}px`:`;left:${W/2+w+34}px;right:12px;text-align:left;top:${H/2+cy-12}px`}
  const key=[a.toFixed(5),night,W,H,dpr,SM.plain,!!hold].join();if(key===drawn)return;drawn=key;
  const T=ready();gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pf);T.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(L('a'+i),i)});

@@ -50,7 +50,7 @@ const $=(s,e=document)=>e.querySelector(s),mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)
 /* 장면표. p는 내린 만큼(0~1). 화면의 모든 것은 p 하나로 정해진다 */
 const STOP=[0,.2,.38,.56,.76,1];
 const KEY={ // p, 값
- T:[[0,1250],[.2,860],[.38,525],[.56,210],[.70,120],[.84,60],[1,22]],
+ T:[[0,1150],[.2,860],[.38,525],[.56,210],[.70,120],[.84,60],[1,22]],
  door:[[0,0],[.43,0],[.56,.5],[.70,1],[1,1]],
  crack:[[0,0],[.63,0],[.84,1],[1,1]],
  rot:[[0,0],[.38,.36],[.76,.72],[1,.86]],
@@ -66,7 +66,7 @@ const CAP=[['불을 끕니다','항아리도 벽돌도 같은 빛으로 달아 �
 ['꽃을 꽂습니다','불을 끄고 이틀. 이제 방 안과 온도가 같아요.']];
 const lays=[...document.querySelectorAll('.lay')];
 lays.forEach(l=>l.innerHTML='<div class="num"><span></span><i>°</i></div>'+CAP.map(c=>`<div class="cap"><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')+'<div class="go">내려 보세요</div><svg><path/><path class="on"/><circle r="6"/><text class="t"></text></svg>');
-const hours=T=>7.5*Math.log(1230/(T-20)); // 식을수록 더디게 식는다(뉴턴의 냉각)
+const hours=T=>7.5*Math.log(1130/(T-20)); // 식을수록 더디게 식는다(뉴턴의 냉각)
 /* ---------- 그림판 ---------- */
 const cv=$('#gl'),gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
 const COM=`precision highp float;uniform float T,door,crack,time,K;uniform vec2 res;
@@ -74,14 +74,14 @@ float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p
 vec2 h2(vec2 p){float n=h1(p);return vec2(n,h1(p+n+7.1));}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 vec3 bb(float t){ // 달아오른 물체의 빛. 525도 아래는 거의 0
- float k=clamp((t-525.)/725.,0.,1.2);return vec3(pow(k,.95)*2.6,pow(k,1.75)*1.45,pow(k,3.0)*.44);}
+ float k=clamp((t-525.)/625.,0.,1.2);return vec3(pow(k,.95)*2.6,pow(k,2.7)*1.45,pow(k,4.2)*.44);}
 vec3 tone(vec3 c){c=1.-exp(-c*1.25);return pow(c,vec3(.4545));}
 `;
 const prog=(v,f)=>{const p=gl.createProgram();[[gl.VERTEX_SHADER,'precision highp float;'+v],[gl.FRAGMENT_SHADER,'#extension GL_OES_standard_derivatives:enable\n'+COM+f]].forEach(([t,s])=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o)});gl.linkProgram(p);const u={};return{p,u:n=>n in u?u[n]:(u[n]=gl.getUniformLocation(p,n)),a:n=>gl.getAttribLocation(p,n)}};
 gl.getExtension('OES_standard_derivatives');
 const BG=prog(`attribute vec2 a;void main(){gl_Position=vec4(a,.9999,1.);}`,`uniform float floorY,unit,cx;
 void main(){vec2 q=gl_FragCoord.xy/K;float W=res.x,H=res.y;float y=q.y-floorY,x=q.x-cx;
- float hz=smoothstep(500.,1200.,T);q.x+=hz*1.6*sin(q.y*.045+time*2.1+sin(q.x*.03+time));
+ float hz=smoothstep(500.,1100.,T);q.x+=hz*1.6*sin(q.y*.045+time*2.1+sin(q.x*.03+time));
  vec2 b=vec2(q.x-cx,q.y-floorY)/unit*vec2(1.9,4.6);b.x+=.5*mod(floor(b.y),2.);vec2 bi=floor(b),bf=fract(b);
  float m=smoothstep(.0,.05,bf.x)*smoothstep(1.,.95,bf.x)*smoothstep(.0,.11,bf.y)*smoothstep(1.,.89,bf.y);
  float v=h1(bi+3.);float d=length(vec2(x/unit*.62,(y/unit-1.)*.5));float fall=exp(-d*d*1.15);
@@ -197,8 +197,8 @@ const tb=buf(new Float32Array(tw.concat(fl))),tn=(tw.length+fl.length)/11;
 const mul=(a,b)=>{const o=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
 let W,H,dpr,wide,curve;
 const size=()=>{W=innerWidth;H=innerHeight;wide=W>=760;dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(3e6/(W*H)));cv.width=W*dpr;cv.height=H*dpr;
- const sv=$('svg').getBoundingClientRect(),x0=wide?60:26,x1=W-(wide?60:26),y0=8,y1=sv.height-(wide?26:20);curve=T=>[mix(x0,x1,hours(T)/hours(22)),mix(y1,y0,(T-20)/1230)];
- let d='';for(let i=0;i<=80;i++){const h=hours(22)*i/80;d+=(i?'L':'M')+curve(20+1230*Math.exp(-h/7.5)).map(n=>n.toFixed(1))}document.querySelectorAll('svg path').forEach(p=>{p.setAttribute('d',d);p.style.strokeDasharray=''});L=0;last=-1};
+ const sv=$('svg').getBoundingClientRect(),x0=wide?60:26,x1=W-(wide?60:26),y0=8,y1=sv.height-(wide?26:20);curve=T=>[mix(x0,x1,hours(T)/hours(22)),mix(y1,y0,(T-20)/1130)];
+ let d='';for(let i=0;i<=80;i++){const h=hours(22)*i/80;d+=(i?'L':'M')+curve(20+1130*Math.exp(-h/7.5)).map(n=>n.toFixed(1))}document.querySelectorAll('svg path').forEach(p=>{p.setAttribute('d',d);p.style.strokeDasharray=''});L=0;last=-1};
 let L=0,last=-1,ring=0,hint=0,touched=false,ph=0,phT=0,fade=1,shown=0,snd=false;
 const sc=$('#sc');addEventListener('resize',size);
 const raw=()=>cl(sc.scrollTop/(sc.scrollHeight-sc.clientHeight||1));
