@@ -22,4 +22,14 @@ with tempfile.TemporaryDirectory() as d:
     assert S.says(d, SP, NOW)[0] == {} and not S.says(d, SP, NOW)[1]['ok'], '묵은 게시판은 쓰지 않음'
     os.remove(d + '/core/share/board.json')
     assert S.says(d, SP, NOW)[0] == {}, '게시판이 없어도 멈추지 않음'
+# 글 자료는 회사의 상세 줄까지 실려야 함(12/25 아스트라 — 무게를 흔드는 변수가 글 자료를 덮어써 사라지던 것)
+with tempfile.TemporaryDirectory() as d:
+    os.makedirs(d + '/wealth/acct')
+    json.dump({'made': NOW.isoformat(), 'up': ['AAA'], 'names': {'AAA': {'n': 7}}}, open(d + '/wealth/acct/words.json', 'w'))
+    rows = {t: {c: float(i + 1) for c in S.COLS} for i, t in enumerate(sorted(SP))}
+    S.load = lambda hub, L: (rows, {'est': {'at': None, 'n': 1, 'ok': True}})
+    S.grows = lambda row, bar: set(row)
+    S.index_growth = lambda row: 0
+    got = S.build(d, d, now=NOW)
+    assert got['rows']['AAA']['words'] == {'n': 7} and got['words']['names'][0]['n'] == 7, got['rows']['AAA']
 print('통과')

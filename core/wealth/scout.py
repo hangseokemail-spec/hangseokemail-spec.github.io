@@ -296,8 +296,8 @@ def build(hub, L, held=(), now=None):
         names = top(sc)
         rnd, hit = random.Random(7), dict.fromkeys(names, 0)
         for _ in range(DRAWS):
-            w = {a: v * rnd.uniform(.4, 1.6) for a, v in pf['w'].items()}
-            for t in top(score(cut, w)):
+            shaken = {a: v * rnd.uniform(.4, 1.6) for a, v in pf['w'].items()}
+            for t in top(score(cut, shaken)):
                 if t in hit:
                     hit[t] += 1
         by = {s: sorted(set(names) - set(top(score(a, pf['w'])))) for s, a in loo.items()}
