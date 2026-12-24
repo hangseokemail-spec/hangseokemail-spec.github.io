@@ -36,6 +36,8 @@ def main():
     ok(cover.choose('X', dict(d='2026-10-30', out=71.1e6, basic=65e6, dil=65.1e6), [('2026-07-27', 60.1e6), ('2026-10-30', 71.1e6)], 1, 1e9, 500)[2], '새 주식으로 크게 늘면 보류'); ok(not cover.choose('X', dict(d='2026-09-30', out=705.8e6, basic=706.6, dil=708.3), [])[2], '백만 단위로 잘못 적은 평균은 견주지 않는다')
     ok(cover.ratio(dict(basic=100, dil=90)) is None and cover.ratio(dict(basic=100, dil=99)) == 1 and cover.ratio({}) is None and cover.choose('X', dict(d='2026-09-30', out=5e6), [])[2], '희석 배율이 없으면 1로 치지 않고 보류'); ok(cover.choose('GM', gm, H, 2, 4e9, 60)[0] == 2 * 843549423, '보고서 뒤의 분할')
     yr = cover.pick({'shares': [(None, '2026-10-23', 1e9, '')], cover.BAS[0]: [('2025-10-01', '2026-09-30', 1.01e9, '')], cover.DIL[0]: [('2025-10-01', '2026-09-30', 1.02e9, '')]}); ok(yr['yr'] == 1 and cover.choose('X', dict(yr, basic=1.2e9, dil=1.21e9), [])[2] == '', '한 해 평균은 배율에만 쓰고 견주지 않는다')
+    z = cover.instance(doc([ctx('a', '2026-12-03'), ctx('b', '2026-11-30')], [(S, 'a', 671264970), ('us-gaap:CommonStockSharesOutstanding', 'b', 592000000), ('us-gaap:TreasuryStockCommonShares', 'b', 78500000)]), CIK); z = cover.pick(z)
+    ok(z['tre'] == 78500000 and cover.mixed(z) and not cover.mixed(dict(z, bal=670e6)) and '들고 있는' in cover.choose('X', dict(z, basic=592e6, dil=601e6), [])[2], '첫 장에 자기 주식이 섞인 회사는 보류')
     ok(cover.pick({'shares': [(None, '2026-10-31', 162030348, 'x:A'), (None, '2026-10-31', 162030348, 'x:B')]})['out'] == 162030348, '한 종류를 두 이름으로 적은 값은 한 번만 센다')
     # 서버에서 도는 길: 새 보고서만 읽고, 못 받으면 옛 값을 지키며, 연간 보고서는 앞 분기의 희석 비율을 쓴다
     saved = {}; cover.save = lambda T: saved.update(T); cover._M['t'] = {'HSY': dict(out=1, filed='2026-07-30', src='bulk', basic=100, dil=102), 'KO': dict(out=5, filed='2026-07-30', src='bulk')}
