@@ -94,6 +94,12 @@ vec3 lit(vec3 p,vec3 rd,float T){vec3 n=N(p,.0015);
  vec3 c=e*f*v*a;
  {vec3 qe=p;qe.z=abs(qe.z);if(length(qe-vec3(-1.25,.47,.235))<.0885)c+=vec3(.9,1.,1.1)*smoothstep(.93,.985,dot(n,normalize(-rd*.8+vec3(-.25,.75,.0))))*.55;}
  c+=env(n,.7)*vec3(.040,.017,.009)*a*vis(p+n*.02,normalize(n+vec3(0,.3,0)));
+ // 아주 약한 보조광: 왼쪽 위 앞의 넓은 천 너머 빛. 머리와 가슴에만 닿고, 맞닿은 골은 어둡게 남아 경계가 갈라진다
+ float w=smoothstep(-2.05,-1.45,p.x)*smoothstep(-.24,-.44,p.x)*smoothstep(1.5,1.0,p.y);
+ if(w>0.){float g=1.;for(int i=1;i<5;i++){float s=.045*float(i);g-=(s-map(p+n*s))*2.2/float(i);}g=clamp(g,0.,1.);g*=g;
+  vec3 k=normalize(C*vec3(-.50,.62,-.62)),hv=normalize(k-rd);float d=max(dot(n,k)*.92+.08,0.);
+  c+=w*g*vec3(.62,.86,1.10)*(.0100*pow(d,3.2)+.030*pow(max(dot(n,hv),0.),44.)*vis(p+n*.02,k));
+  c+=w*g*vec3(1.1,.62,.30)*.0032*pow(max(dot(n,normalize(C*vec3(.55,.10,-.55))),0.),3.);}
  c+=vec3(.0003,.0005,.0008)*a;return c;}
 float march(vec3 ro,vec3 rd,float mx){float t=0.;for(int i=0;i<150;i++){float d=map(ro+rd*t);if(d<.0009)return t;t+=d*.85;if(t>mx)break;}return 1e3;}
 void main(){vec2 f=gl_FragCoord.xy+O;vec3 tot=vec3(0);

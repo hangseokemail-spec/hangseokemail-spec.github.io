@@ -3,15 +3,15 @@
 *{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:#0a0d1d;position:relative;font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;color:#fff}
 canvas{position:absolute;inset:0;width:1366px;height:1024px}
 h1{position:absolute;inset:204px 56px auto;font-weight:900;font-size:166px;line-height:204px;letter-spacing:-.045em}
-h1 span{display:flex;justify-content:space-between}h1 i{font-style:normal}h1 i+i{text-align:right;margin-right:-.045em}
-h1 span:last-child{color:#ff9a3c}
+h1{display:flex;justify-content:space-between}h1 span,h1 i{display:block;font-style:normal}h1 span+span{text-align:right;margin-right:-.045em}
+h1 i:last-child{color:#ff9a3c}
 .sub{position:absolute;left:60px;bottom:58px;font-size:28px;font-weight:600;line-height:1.4}
 .nx{position:absolute;right:60px;bottom:58px;font-size:28px;font-weight:800;line-height:1.4}
 </style>
 <canvas id="a"></canvas>
-<h1><span><i>기린은</i> <i>저 높이</i></span><span><i>머리로</i> <i>피를</i></span><span><i>어떻게</i> <i>올릴까</i></span></h1>
+<h1><span><i>머리는</i> <i>한참</i> <i>위에</i></span> <span><i>심장은</i> <i>한참</i> <i>아래</i></span></h1>
 <canvas id="b"></canvas>
-<p class="sub">심장에서 잰 혈압은 사람의 두 배쯤</p><p class="nx">목 안으로 들어가기</p>
+<p class="sub">심장에서 잰 혈압은 사람의 두 배쯤</p><p class="nx">피는 어떻게 오를까</p>
 <script id="f" type="x">#version 300 es
 precision highp float;precision highp int;
 out vec4 O;uniform vec2 R;uniform vec2 F;uniform int M;uniform int AA;

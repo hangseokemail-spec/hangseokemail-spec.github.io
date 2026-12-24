@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1366"><title>바다보다 깊은 구멍</title>
 <style>*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;position:relative;background:#03141f;font-family:Pretendard,"Apple SD Gothic Neo",sans-serif}canvas{position:absolute;inset:0;width:1366px;height:1024px}svg{position:absolute;inset:0}
-h1{position:absolute;left:338px;top:596px;font-size:118px;line-height:1.04;letter-spacing:-5px;font-weight:900;color:#fff;text-shadow:0 3px 24px #14060499}
-button{position:absolute;left:622px;top:922px;height:74px;padding:0 40px;border:0;border-radius:12px;background:#ffcf33;color:#2a0f06;font:800 30px Pretendard,"Apple SD Gothic Neo",sans-serif}</style></head><body><canvas id="c"></canvas>
+h1{position:absolute;left:338px;top:590px;font-size:80px;line-height:1.08;letter-spacing:-3.4px;font-weight:900;color:#fff;text-shadow:0 3px 24px #14060499}
+button{position:absolute;left:338px;top:786px;height:60px;padding:0 28px;border:0;border-radius:10px;background:#fff;color:#2a0f06;font:800 25px Pretendard,"Apple SD Gothic Neo",sans-serif}</style></head><body><canvas id="c"></canvas>
 <svg viewBox="0 0 1366 1024" font-family="Pretendard,'Apple SD Gothic Neo',sans-serif" id="s"></svg><h1>바다보다<br>깊은 구멍</h1><button>드릴 내리기</button>
 <script id="f" type="x-shader">#version 300 es
 precision highp float;uniform vec2 R;out vec4 O;
@@ -171,11 +171,11 @@ const Y=k=>256+58.45*k;let q='';const T=(x,y,s,z,w=700,f='#fff',a='start')=>`<te
 for(let k=0;k<=12;k++){for(let j=1;j<5&&k<12;j++)q+=`<path d="M222 ${Y(k+j/5)}h12" stroke="#fff" stroke-width="1.5" opacity=".55"/>`;const b=k%2==0;q+=`<path d="M${b?196:206} ${Y(k)}H234" stroke="#fff" stroke-width="${b?3:2}"/>`;if(b&&k)q+=T(184,Y(k)+9,k+'km',26,800,'#fff','end')}
 const dot='stroke="#fff" stroke-width="2"';
 q+=`<path d="M270 ${Y(10.935)}H1112" stroke="#ffcf33" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/>`;
-q+=T(293,Y(12.262)-52,'콜라 시추공',22);q+=T(290,Y(12.262)+8,'12,262m',62,900,'#ffcf33');
-q+=T(1180,Y(9.75),'챌린저 해연',22)+T(1180,Y(9.75)+36,'10,935m',36,900);
+q+=T(293,926,'콜라 시추공',24);q+=T(289,988,'12,262m',72,900,'#ffcf33'); // 두 숫자는 같은 크기, 같은 밑줄에 놓아 짝으로 읽힌다
+q+=T(1326,926,'챌린저 해연',24,700,'#fff','end')+T(1326,988,'10,935m',72,900,'#9fe6ff','end');
 q+=T(978,Y(3.3),'타이태닉호',22)+T(978,Y(3.3)+32,'3,800m쯤',32,900);
 q+=T(1180,Y(2.75),'향유고래 최대 잠수',22)+T(1180,Y(2.75)+32,'2,000m쯤',32,900);
 q+=T(616,Y(3.62),'가장 깊은 금광',22)+T(616,Y(3.62)+32,'4,000m쯤',32,900);
-q+=T(1340,998,'깊이만 실제 비율이고 나머지는 크게 그렸다',17,600,'#ffe9d6','end');
+q+=T(806,985,'깊이만 실제 비율이고 나머지는 크게 그렸다',17,600,'#ffe9d6','middle');
 s.innerHTML=q;
 paint(c,f.textContent,Math.min(2,devicePixelRatio||1));</script></body></html>

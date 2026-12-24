@@ -5,8 +5,8 @@
 body{background:#0c1a1c;font-family:Pretendard,"Apple SD Gothic Neo",sans-serif}
 main{position:relative;width:1366px;height:1024px;overflow:hidden;color:#f4e3cf}
 canvas,svg{position:absolute;left:0;top:0;width:1366px;height:1024px}
-h1{position:absolute;left:66px;bottom:118px;font:800 176px/1 Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.05em}
-p{position:absolute;left:78px;bottom:66px;font-size:25px;font-weight:500;letter-spacing:-.02em;color:#c9b8a4}
+h1{position:absolute;left:68px;top:764px;font:800 137px/1 Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.05em}
+p{position:absolute;left:76px;top:914px;font-size:25px;font-weight:500;letter-spacing:-.02em;color:#c9b8a4}
 button{position:absolute;right:72px;bottom:62px;width:76px;height:76px;border-radius:50%;border:0;background:#f4e3cf;color:#0c1a1c;padding:0}
 button svg{position:static;width:30px;height:30px;display:block;margin:0 0 0 26px}
 </style>
@@ -15,6 +15,7 @@ button svg{position:static;width:30px;height:30px;display:block;margin:0 0 0 26p
 <defs>
 <linearGradient id="sk" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="#1a0c10"/><stop offset=".5" stop-color="#3d1017"/><stop offset="1" stop-color="#7c1d1e"/></linearGradient>
 <linearGradient id="jg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d1316"/><stop offset="1" stop-color="#22302f"/></linearGradient>
+<g id="fist"><path d="M9 12 C12 5 12-5 9-11 C5-15-3-16-7-13 C-12-13.500-13-8-10.500-6.500 C-14-5-14 .5-11 1 C-13.500 2.500-13 7.500-10.500 8 C-12 10-10 14-6 14 C0 15.500 6 15 9 12Z" fill="#0a1012"/><path d="M-10-6.300 L1-6.800 M-10.500 1 L1 .4 M-10 8 L0 7.300" stroke="#e0693a" stroke-width="1.300" fill="none"/><path d="M9-9 C6-13 0-12-3-10" stroke="#e0693a" stroke-width="1.200" fill="none" opacity=".8"/></g>
 </defs>
 <g transform="translate(706 606) rotate(20) scale(1.36)" stroke-linejoin="round" stroke-linecap="round">
  <path d="M62 2 C61-150 60-330 58-900" stroke="#0a1012" stroke-width="2.600" fill="none"/>
@@ -32,7 +33,7 @@ button svg{position:static;width:30px;height:30px;display:block;margin:0 0 0 26p
  <g fill="none" stroke="#c23a2a" stroke-width="1.500" opacity=".8"><path d="M1-206 C4-164 16-116 30-66"/><path d="M10-208 C26-166 48-122 76-64"/><path d="M16-209 C42-168 76-130 122-78"/></g>
  <!-- 뒤쪽 팔 -->
  <path d="M8-262 C20-266 34-268 50-276 L56-262 C52-250 40-240 24-238 C16-238 10-244 8-250Z" fill="#141d1d"/>
- <path d="M50-277 L58-280 L63-266 L56-261Z" fill="#cdb79f"/><path d="M57-281 C64-286 70-280 69-273 C68-267 64-264 61-266Z" fill="#0a1012"/>
+ <path d="M50-277 L58-280 L63-266 L56-261Z" fill="#cdb79f"/><use href="#fist" transform="translate(65 -274) rotate(6) scale(-.82 .82)"/>
  <!-- 저고리 -->
  <path d="M-22-212 C-25-228-24-246-15-257 C-8-265 8-265 15-257 C23-246 25-228 23-211 C8-206-8-206-22-212Z" fill="url(#jg)"/>
  <path d="M-13-258 C-4-250 4-244 16-240" stroke="#f2dcc4" stroke-width="3.600" fill="none"/>
@@ -46,8 +47,8 @@ button svg{position:static;width:30px;height:30px;display:block;margin:0 0 0 26p
  <path d="M-61 4 C-61-150-60-330-56-900" stroke="#0a1012" stroke-width="3.200" fill="none"/>
  <path d="M-2-260 C-20-264-34-268-50-279 L-59-266 C-58-248-46-232-28-228 C-14-226-4-232 0-242Z" fill="#0d1517"/>
  <path d="M-56-264 C-54-248-44-236-28-231 C-16-229-6-234-1-242" fill="none" stroke="#e0693a" stroke-width="1.600" opacity=".85"/>
- <path d="M-50-280 L-57-284 L-64-271 L-58-265Z" fill="#f2dcc4"/>
- <path d="M-55-285 C-62-291-69-286-69-279 C-69-272-65-268-61-270Z" fill="#0a1012"/>
+ <use href="#fist" transform="translate(-61 -286) rotate(-8) scale(.92)"/>
+ <path d="M-49-280 L-56-284 L-64-271 L-58-265Z" fill="#f2dcc4"/>
  <!-- 땋은 머리와 댕기 -->
  <path d="M16-325 C36-324 48-312 62-309 C76-306 86-312 100-306 C110-302 118-295 128-296 C120-287 108-287 97-292 C84-297 74-292 60-295 C44-298 32-297 20-300Z" fill="#0b1113"/>
  <path d="M36-318 l6 15 M49-312 l5 14 M62-308 l4 12 M75-307 l4 12 M88-308 l4 13 M101-304 l3 11" stroke="#7a3222" stroke-width="1.700"/>
