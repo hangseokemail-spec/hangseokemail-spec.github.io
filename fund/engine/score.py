@@ -8,7 +8,7 @@ import json, os
 from engine import BUY, AVOID, RF
 
 VERSION = 'fs-1'
-RECHECK = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recheck.json')))
+PENDING = dict(short='나빠진 근거를 확인 중', why='실적이 나빠졌다는 숫자를 공시로 아직 확인하지 못했습니다. 계산 방법이나 한 번뿐인 손익 때문일 수 있어, 확인하기 전에는 팔라고 하지 않습니다.')
 W = dict(growth=.30, margin=.20, own=.25, risk=.25)
 NAME = dict(value='값', growth='성장', margin='이익률', own='자기 과거 대비 값', risk='위험')
 BAND = dict(buy=dict(buy=(70, 100), wait=(40, 70), avoid=(0, 40)), sell=dict(sell=(70, 100), trim=(40, 70), hold=(0, 40)))
@@ -20,8 +20,8 @@ pc = lambda x, n=0: f'{x * 100:.{n}f}%'
 
 
 def recheck(o):
-    """규칙은 '파세요'이지만 근거를 공시로 다시 확인하는 회사의 말(recheck.json). 판정과 점수에는 쓰지 않는다."""
-    r = RECHECK.get(o['t']); return r if r and o.get('holder') == 'sell' and o.get('end') == r['end'] else None
+    """규칙은 '파세요'이지만 실적이 나빠졌다는 숫자를 공시로 아직 확인하지 못한 회사의 말. 판정과 점수에는 쓰지 않는다."""
+    return PENDING if o.get('holder') == 'sell' and (o.get('note') or {}).get('r') != 'bad' else None
 
 
 def areas(o):
@@ -52,7 +52,7 @@ def grades(o):
     else:
         m, d = o['m'], o.get('dm'); k = '영업이익' if o.get('use') == 'oi_a' else '순이익'; say = lambda x: f'{x * 100:.1f}달러' if x >= 0 else f'{-x * 100:.1f}달러 손실'
         out.append((step(A['margin'][0], 60, 35), f"최근 1년 동안 100달러어치를 팔아 {k} {m * 100:.1f}달러를 남겼습니다" if m >= 0 else f"최근 1년 동안 100달러어치를 팔 때마다 {-m * 100:.1f}달러씩 손해를 봤습니다", f"그 전 1년에는 {say(m - d)}{'이었습니다' if m - d < 0 else '였습니다'}" if d is not None else ''))
-    H = recheck(o) or {}
+    H = o.get('note') or {}
     if H.get('margin'): out[-1] = (*out[-1][:2], H['margin'])
     k = next((k for k in (('pb',) if bank else ('pe', 'pb', 'ps')) if o['own'][k].get('pct') is not None and o['own'][k].get('now')), None)
     if not k: out.append(('mid', '과거와 비교할 기록이 아직 3년이 안 됩니다', ''))
@@ -65,7 +65,7 @@ def grades(o):
     bad = [c for c in o['checks'] if c['ok'] is False]; un = [c for c in o['checks'] if c['ok'] is None]; N = len(o['checks']); see = '매출과 이익률' if bank else '매출, 이익률, 현금'
     if bad:
         w = [('자기자본이익률이 평소보다 크게 떨어졌습니다' if bank and c['id'] == 'margin' else WHY[c['id']]) for c in sorted(bad, key=lambda c: c['id'] == 'fcf')]
-        if H.get('head'): w[0] = H['head']
+        if any(c['id'] == 'growth' for c in bad) and o['y0'] < 0 and w[0] == WHY['growth']: w[0] = f"최근 분기 매출이 1년 전 같은 분기보다 {pc(-o['y0'])} 줄었습니다"
         out.append(('bad', w[0], f"{see}을 보는 항목 {N}개 가운데 {len(bad)}개에서 걸렸습니다" + (". 이런 문제가 풀리기 전에는 싸도 '사세요'라고 하지 않습니다" if {c['id'] for c in bad} - {'fcf'} or len(bad) > 1 else '')))
     elif un: out.append(('mid', f"{see}을 보는 항목 {N}개 가운데 {len(un)}개는 자료가 없어 확인하지 못했습니다", '나머지에는 문제가 없습니다'))
     else: out.append(('good', f"{see}에 눈에 띄는 문제가 없습니다", f"기본 확인 항목 {N}개를 모두 통과했습니다"))

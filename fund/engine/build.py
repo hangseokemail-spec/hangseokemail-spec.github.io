@@ -16,7 +16,7 @@ def r4(x): return round(x, 4) if isinstance(x, float) else [r4(v) for v in x] if
 def view(o, today, L=None):
     R = pool.rows(o['t'], o['asof']); i = len(R) - 1; E, C = report.reasons(o); nc, guess = report.nextcheck(o, today)
     yrs = [dict(end=R[k]['end'], rev=ttm(R, k, 'rev'), m=(lambda f: f['m'] if f else None)(model.feat(R, k)), ni=ttm(R, k, 'ni')) for k in range(i % 4 if i < 32 else i - 32, i + 1, 4) if ttm(R, k, 'rev') and not R[k - 3].get('old')]
-    v = {k: o.get(k) for k in ('t', 'name', 'name_en', 'what', 'desc', 'sector', 'status', 'kind', 'reason', 'price', 'price_d', 'mc', 'end', 'filed', 'late', 'use', 'y0', 'g_ttm', 'm', 'mb', 'dm', 'fcf', 'rev', 'ni', 'checks', 'own', 'hist', 'said', 'track', 'cyc', 'gs', 'plain', 'ms', 'gsrc', 'g5', 'g5lo', 'g5hi', 'g5past', 'g_need', 'er', 'er_lo', 'er_hi', 'er_own', 'core_pe', 'buy_px', 'avoid_px', 'rf_px', 'buy_lo', 'buy_hi', 'entry', 'why', 'holder', 'bad', 'edge', 'p', 'sh', 'roe', 'roe_avg', 'roes', 'dmr', 'read')} | ({'est': 1} if o.get('sh_guess') and o.get('entry') else {})
+    v = {k: o.get(k) for k in ('t', 'name', 'name_en', 'what', 'desc', 'sector', 'status', 'kind', 'reason', 'price', 'price_d', 'mc', 'end', 'filed', 'late', 'use', 'y0', 'g_ttm', 'm', 'mb', 'dm', 'er_keep', 'fcf', 'rev', 'ni', 'checks', 'own', 'hist', 'said', 'track', 'cyc', 'gs', 'plain', 'ms', 'gsrc', 'g5', 'g5lo', 'g5hi', 'g5past', 'g_need', 'er', 'er_lo', 'er_hi', 'er_own', 'core_pe', 'buy_px', 'avoid_px', 'rf_px', 'buy_lo', 'buy_hi', 'entry', 'why', 'holder', 'bad', 'edge', 'p', 'sh', 'roe', 'roe_avg', 'roes', 'dmr', 'read')} | ({'est': 1} if o.get('sh_guess') and o.get('entry') else {})
     if o.get('out'): v['mc'] = o['price'] * o['out']   # 화면의 시가총액은 실제 발행 주식 수로. 한 주의 가치는 희석분을 더한 sh로 센다
     v |= dict(years=yrs, odd=[dict(end=r['end'], v=r['odd'].get(o['use'][:2])) for r in R[-8:] if (r.get('odd') or {}).get(o['use'][:2])], sample=(o.get('ginfo') or {}).get('sample', [])[:8], base=(o.get('ginfo') or {}).get('base'), label=report.label(o), line=report.line(o), evidence=E, counter=C, next=nc['date'], next_guess=guess, trust=report.trust(o['entry']) if 'entry' in o and o['why'] != 'moat' else None, spin=engine.SPIN.get(o['t']))
     v['q'] = [[q['end'], q['rev'], q['y'], q['m'], q['gm']] for q in o['q'][-13:]]
@@ -46,6 +46,8 @@ def main(out, public=False):
             b['g'] = len(I) % 8; G[b['g']][t] = v
             b |= {k: v.get(k) for k in ('entry', 'holder', 'why', 'label', 'er', 'price', 'buy_px', 'g5', 'g_need', 'm', 'next', 'next_guess', 'edge', 'end', 'est') if k != 'est' or v.get('est')} | dict(rd=(o.get('read') or {}).get('say'), rd1=(o.get('read') or {}).get('st'), rk=(o.get('read') or {}).get('a'), pe=o['own']['pe'].get('now'), pp=o['own']['pe'].get('pct'), pd=o['price_d'])
             log[t] = {k: v.get(k) for k in ('entry', 'holder', 'er', 'er_lo', 'er_hi', 'price', 'price_d', 'end')}
+            if o.get('holder') and o['er'] < engine.RF:   # 옛 규칙(v1.2)이 가진 사람에게 했을 답. 두 규칙을 나중에 같은 날 자료로 견준다
+                x = {c['id']: c for c in o['checks']}; log[t] |= dict(hp='sell' if 'oneoff' not in o['bad'] and ('growth' in o['bad'] or (x['margin'].get('low') if 'low' in x['margin'] else x['margin']['ok'] is False)) else 'trim', ek=round(o['er_keep'], 6) if o.get('er_keep') is not None else None)
             if v.get('est') or o.get('sh_hold'): log[t]['est'] = 1   # 주식 수를 추정한 답은 채점하지 않는다
             if o.get('entry'): log[t] |= dict(p='buy' if o['why'] == 'moat' else o['entry']) | reads(o.get('read'))   # p는 가격과 확인 항목만 본 옛 규칙(v1.1)의 답. 두 규칙과 두 AI를 나중에 같은 날 자료로 견준다
             if o.get('bad'): b['ckf'] = next((c for c in o['bad'] if c != 'fcf'), o['bad'][0])   # 순위 줄에 적을 까닭 하나
@@ -53,8 +55,6 @@ def main(out, public=False):
             hc = score.recheck(o)
             if hc:   # 규칙의 답(holder)은 기록에 그대로 두고 화면에만 확인 중이라고 말한다
                 v['hchk'] = hc['why']; b['hc'] = hc['short']
-                for c in v['checks']:
-                    if c['id'] == 'margin' and c['ok'] is False: c['text'] = f"{c['text']}. 다시 확인 중: {hc['why']}"
             if sc: v['gd'] = score.grades(o); GD[t] = [x[0] for x in v['gd']]; SC[t] = sc; until.append(sig['valid_until']); asof.append(sig['data_as_of']); LR.append(dict(ticker=t, name=o['name'], status='ok', entry=o['entry'], holder=o['holder'], label=sig['verdict']['label'], line=sig['verdict']['line'], price=round(o['price'], 2)))
         if t not in SC: LR.append(dict(ticker=t, name=o['name'], status='partial' if o['status'] == 'partial' else 'unsupported', reason=o.get('reason') or '값을 잴 수 없어 판정하지 않았습니다'))
         b = r4(b); b |= dict(er=round(o['er'], 6)) if o.get('er') is not None else {}; I.append(b)
@@ -67,7 +67,6 @@ def main(out, public=False):
     for b in I:
         if b['t'] in SC:
             s = SC[b['t']]; b |= dict(sb=s['buy']['value'], rb=s['buy']['rank'], ss=s['sell']['value'], rs=s['sell']['rank'], ar=s['areas'], pb=[[p['points'], p['max']] for p in s['buy']['parts']], ps=[[p['points'], p['max']] for p in s['sell']['parts']], tx=[p['text'] for p in s['buy']['parts']], gd=GD.get(b['t']))
-            if b.get('hc') and 'margin' in score.RECHECK[b['t']]: b['tx'][2] = b['tx'][2].split(', ')[0] + ', 1년 전과의 비교는 다시 확인 중'
             log[b['t']] |= dict(sb=s['buy']['value'], ss=s['sell']['value'], ar=s['areas'])   # 영역 점수도 남겨, 나중에 다른 몫으로 매긴 순위를 같은 날 자료로 견준다
     LR.sort(key=lambda r: -r['scores']['buy']['value'] if 'scores' in r else 1)
     json.dump(score.listing(LR, max(max(asof), min(until)), min(asof), now, f'{model.VERSION}/{engine.RULES}'), open(root + '/list.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
