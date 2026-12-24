@@ -115,14 +115,6 @@ function renderAccount() {
       <p class="cap">목표·노후 계획, 내 자산, 백테스트 기록은 이 계정 키로 암호화돼 이 기기에만 저장돼요. 다른 기기로 옮길 때는 설정의 ‘암호화 백업’을 쓰세요.</p>
       <div class="actions"><button class="btn" type="button" data-close>닫기</button><button class="btn primary" type="button" id="lo">로그아웃</button></div>`);
     $('[data-close]', s.root).onclick = s.close;
-  $('#s_cgo', s.root)?.addEventListener('click', async (e) => {
-    const o = $('#s_cr', s.root); e.target.disabled = true; o.textContent = '바꾸는 중…(몇 초 걸려요)';
-    const r = await changeCredentials({ id: $('#s_nid', s.root).value, pw: $('#s_npw', s.root).value, pw2: $('#s_npw2', s.root).value });
-    e.target.disabled = false;
-    if (!r.ok) { o.textContent = r.error; return; }
-    $('#s_npw', s.root).value = $('#s_npw2', s.root).value = '';
-    o.textContent = '✓ 바꿨어요. 다음부터 새 아이디·비밀번호로 로그인하세요.';
-  });
     $('#lo', s.root).onclick = () => logout(true);
   };
 }
@@ -203,6 +195,14 @@ function openSettings() {
   $$('.seg button', s.root).forEach((b) => b.addEventListener('click', () => { $$('button', b.parentElement).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
   const pressed = (id) => $(`#${id} button[aria-pressed="true"]`, s.root)?.dataset.v;
   $('[data-close]', s.root).onclick = s.close;
+  $('#s_cgo', s.root)?.addEventListener('click', async (e) => {
+    const o = $('#s_cr', s.root); e.target.disabled = true; o.textContent = '바꾸는 중…(몇 초 걸려요)';
+    const r = await changeCredentials({ id: $('#s_nid', s.root).value, pw: $('#s_npw', s.root).value, pw2: $('#s_npw2', s.root).value });
+    e.target.disabled = false;
+    if (!r.ok) { o.textContent = r.error; return; }
+    $('#s_npw', s.root).value = $('#s_npw2', s.root).value = '';
+    o.textContent = '✓ 바꿨어요. 다음부터 새 아이디·비밀번호로 로그인하세요.';
+  });
   $('#s_ping', s.root)?.addEventListener('click', async () => { const u = $('#s_backend', s.root).value.trim(); const o = $('#s_pingr', s.root); o.textContent = '확인 중…'; try { o.textContent = (await pingBackend(u)) ? '✓ 연결됐어요' : '응답이 올바르지 않아요(배포 설정 확인)'; } catch (e) { o.textContent = `연결 실패: ${e.message}`; } });
   $('[data-ok]', s.root).onclick = () => {
     if ($('#s_backend', s.root)) setBackendOverride($('#s_backend', s.root).value.trim());

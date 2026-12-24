@@ -1,0 +1,35 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시장 국면을 오를 확률의 계단으로</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden}
+body{word-break:keep-all;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+#st{position:absolute;left:0;top:0;width:1366px;height:1024px;overflow:hidden;transform-origin:0 0}
+svg{display:block;overflow:visible}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}svg text{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif}
+*{-webkit-tap-highlight-color:transparent}
+
+body,#st{background:#ffd23f;color:#17130a}#s{position:absolute;left:0;top:0}
+</style><div id="st"><svg id="s" width="1366" height="1024"></svg></div><script>const NS='http://www.w3.org/2000/svg';
+function el(p,t,a={},tx){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;p.appendChild(e);return e}
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function walk(seed,n,pts,noise){const r=rng(seed),o=[];let e=0;for(let i=0;i<n;i++){const u=i/(n-1)*(pts.length-1),k=Math.min(pts.length-2,Math.floor(u)),f=u-k,g=f*f*(3-2*f);e=e*.86+(r()-.5)*noise;o.push(pts[k]+(pts[k+1]-pts[k])*g+e)}o[n-1]=pts[pts.length-1];return o}
+const path=(v,x,y)=>v.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(d).toFixed(1)).join('');
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+function fit(){const s=document.getElementById('st'),k=Math.min(innerWidth/1366,innerHeight/1024);s.style.transform=`translate(${(innerWidth-1366*k)/2}px,${(innerHeight-1024*k)/2}px) scale(${k})`}
+addEventListener('resize',fit);fit();
+
+const s=document.getElementById('s'),N=90,J=[[0,46],[8,41],[15,33],[24,29],[31,37],[39,44],[47,41],[55,52],[63,58],[71,55],[79,64]],
+W={8:['물가가 뛰었다',1],24:['고용이 식었다',1],39:['금리를 내렸다',-1],55:['이익 전망이 돌아섰다',-1],79:['반도체 주문이 늘었다',-1]};
+const L=196,R=1010,T=190,B=730,X=i=>L+i/N*(R-L),Y=p=>B-(p-20)/(75-20)*(B-T);
+el(s,'text',{x:56,y:96,'font-size':54,'font-weight':800,'letter-spacing':-2.2},'석 달 안에 주가가 더 오를까');el(s,'text',{x:56,y:136,'font-size':20,'font-weight':500},'지표가 나올 때마다 고쳐 적은 확률. 지난 90일, 지어낸 예.');
+el(s,'rect',{x:0,y:Y(60),width:R+0,height:0});[[60,'공격'],[40,'반반'],[20,'수비']].forEach(([p,t],i)=>{if(p>20)el(s,'line',{x1:0,x2:R,y1:Y(p),y2:Y(p),stroke:'#17130a','stroke-width':1.5,'stroke-dasharray':'2 7'});el(s,'text',{x:56,y:[Y(67),Y(50),Y(30)][i],'font-size':30,'font-weight':800},t);el(s,'text',{x:56,y:[Y(67),Y(50),Y(30)][i]+26,'font-size':17,'font-weight':500},['60% 위','40~60%','40% 아래'][i])});
+let d='';J.forEach(([i,p],k)=>{d+=(k?'H'+X(i)+'V':'M'+X(i)+' ')+Y(p)});d+='H'+R;
+el(s,'path',{d:d+`V${B}H${L}Z`,fill:'#17130a',opacity:.1});el(s,'path',{d,fill:'none',stroke:'#17130a','stroke-width':9});
+for(const k in W){const j=J.findIndex(a=>a[0]==k),p=J[j][1],q=J[j-1][1],x=X(+k),up=W[k][1]<0,y=up?Y(p)+6:k==24?Y(p)+40:Y(q)-14;el(s,'text',{x:up?x-16:x+4,y,'font-size':19,'font-weight':600,'text-anchor':up?'end':'start','paint-order':'stroke',stroke:'#ffd23f','stroke-width':6},W[k][0]+' '+(p>q?'+':'−')+Math.abs(p-q))}
+el(s,'circle',{cx:R,cy:Y(64),r:15,fill:'#17130a'});el(s,'text',{x:R+34,y:Y(64)+50,'font-size':150,'font-weight':800,'letter-spacing':-9},'64');el(s,'text',{x:R+222,y:Y(64)+50,'font-size':54,'font-weight':800},'%');
+el(s,'text',{x:R+38,y:Y(64)+94,'font-size':22,'font-weight':700},'열이틀 전에는 55%였다');
+['90일 전','60일 전','30일 전','오늘'].forEach((t,i)=>el(s,'text',{x:X(i*30),y:B+30,'font-size':17,'text-anchor':i==3?'middle':'start'},t));
+const O=[['10% 넘게 오른다',23],['0~10% 오른다',41],['0~10% 내린다',26],['10% 넘게 내린다',10]];let x=0;const oy=800;
+O.forEach(([t,p],i)=>{const w=1366*p/100;el(s,'rect',{x,y:oy,width:w,height:224,fill:['#c01822','#d9452f','#3a6cc8','#17479e'][i]});const nar=w<170;el(s,'text',{x:x+(nar?14:24),y:oy+92,'font-size':nar?52:72,'font-weight':800,'letter-spacing':-3,fill:'#fff'},p+'%');if(nar){el(s,'text',{x:x+14,y:oy+134,'font-size':18,'font-weight':600,fill:'#fff'},'10% 넘게');el(s,'text',{x:x+14,y:oy+158,'font-size':18,'font-weight':600,fill:'#fff'},'내린다')}else el(s,'text',{x:x+24,y:oy+134,'font-size':22,'font-weight':600,fill:'#fff'},t);x+=w});
+el(s,'text',{x:R+38,y:Y(64)+168,'font-size':20,'font-weight':700},'64는 아래 빨강 둘의 합');el(s,'text',{x:R+38,y:Y(64)+200,'font-size':20},'60% 아래면 더 사지 않고');el(s,'text',{x:R+38,y:Y(64)+228,'font-size':20},'50% 아래면 판단을 바꾼다');
+</script>
+</html>

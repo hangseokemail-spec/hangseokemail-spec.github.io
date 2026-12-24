@@ -1,0 +1,119 @@
+{
+ "id": "t-color-lampstand",
+ "name": "켜지면 밝기가 아니라 색상이 돈다",
+ "date": "2026-12-24",
+ "made": {
+  "at": "2026-11",
+  "how": "파리 디자인 위크 2026 전시, 2026-11-27에 소개한 글"
+ },
+ "site": "Decadent Studio의 Chubby 등",
+ "url": "https://www.designboom.com/design/rounded-volumes-sweet-color-palettes-dessert-inspired-lighting-collection-chubby-decadent-studio/",
+ "art": "색",
+ "field": "app",
+ "work": [
+  "그 밖의 앱/가판대"
+ ],
+ "saw": "분홍 등(Cotton Candy)은 꺼졌을 때 색상 각도가 352도인데 켜지면 26도로 돌고 색도 진해진다. 밝기만 오르는 것이 아니다",
+ "why": "밝기만 올리면 옅은 색 화면에서 켜짐과 꺼짐이 비슷해 보인다. 색상이 보라 쪽에서 산호 쪽으로 돌면 빛이 들어온 것처럼 읽힌다",
+ "use": "아이콘이 많은 화면에서 지금 볼 것 몇 개를 고를 때. 켜짐과 꺼짐, 새 소식과 읽은 소식",
+ "avoid": "켜진 것이 절반을 넘을 때. 꺼진 것에도 산호빛을 묻히면 헷갈린다(둘째 판에서 심판 셋이 모두 짚어 걷어 냄). 색만으로 알리지 말고 읽어 주는 글에도 켜짐을 적는다. 켜진 아이콘은 바탕과의 대비가 2.5뿐이라 이름을 꼭 곁에 둔다",
+ "sk": "t-color-lampstand",
+ "seen": true,
+ "first": "불 켜진 셋",
+ "again": "이웃한 등에 빛이 조금 묻어 있다",
+ "sit": [
+  "glance",
+  "decide"
+ ],
+ "con": [
+  "list",
+  "compare"
+ ],
+ "values": {
+  "색값": "#d2b6cc 꺼진 등의 밝은 쪽, #b3a3b6 벽, #ffb7a6 켜진 등의 밝은 쪽, #6e5375 꺼진 등의 그늘, #ffb08a 빛 번짐, #ff6f5e 켜진 등, #5b2c42 글자",
+  "넓이비": "꺼진 등의 밝은 쪽 37.6%, 벽 16%, 켜진 등의 밝은 쪽 12.1%, 꺼진 등의 그늘 7.2%, 빛 번짐 4.6%, 켜진 등 3.3%, 글자 0.7%",
+  "맡은뜻": "산호색은 오늘 볼 것, 회보라는 그대로 둔 것",
+  "환경": "태블릿과 컴퓨터의 밝은 화면. 어두운 화면용은 견본의 밤 진열장처럼 켜진 색을 호박색으로 옮긴다",
+  "맥락": "매일 여는 앱 모음. 급하지 않게 권하기"
+ },
+ "colors": [
+  "#d2b6cc",
+  "#b3a3b6",
+  "#ffb7a6",
+  "#6e5375",
+  "#ffb08a",
+  "#ff6f5e",
+  "#5b2c42"
+ ],
+ "roles": [
+  {
+   "hex": "#d2b6cc",
+   "role": "꺼진 등의 밝은 쪽",
+   "area": 37.6
+  },
+  {
+   "hex": "#b3a3b6",
+   "role": "벽",
+   "area": 16
+  },
+  {
+   "hex": "#ffb7a6",
+   "role": "켜진 등의 밝은 쪽",
+   "area": 12.1
+  },
+  {
+   "hex": "#6e5375",
+   "role": "꺼진 등의 그늘",
+   "area": 7.2
+  },
+  {
+   "hex": "#ffb08a",
+   "role": "빛 번짐",
+   "area": 4.6
+  },
+  {
+   "hex": "#ff6f5e",
+   "role": "켜진 등",
+   "area": 3.3
+  },
+  {
+   "hex": "#5b2c42",
+   "role": "글자",
+   "area": 0.7
+  }
+ ],
+ "pairs": [
+  {
+   "a": "#5b2c42",
+   "b": "#d6ccda",
+   "for": "제목",
+   "contrast": 7.2
+  },
+  {
+   "a": "#5b2c42",
+   "b": "#b3a3b6",
+   "for": "아래쪽 이름",
+   "contrast": 4.7
+  },
+  {
+   "a": "#fff6da",
+   "b": "#ff6f5e",
+   "for": "켜진 아이콘",
+   "contrast": 2.5
+  }
+ ],
+ "swap": "켜진 것을 더 옅은 분홍으로만 바꾸면 어느 셋이 켜졌는지 찾아야 한다. 밤 진열장으로 바꾸면 더 잘 보이지만 가게 문을 닫은 뒤 같다",
+ "measured": "본 작품에서 잰 값: 꺼진 갓 #dea0b7(색상 352도), 켜진 갓 #f05a51(색상 26도, 진하기 .18). 견본의 넓이는 그림의 화소를 가장 가까운 색에 붙여 센 값이다. 왜 통하는지는 우리 풀이다.",
+ "versus": {
+  "work": "Decadent Studio의 Chubby 등",
+  "url": "https://www.designboom.com/design/rounded-volumes-sweet-color-palettes-dessert-inspired-lighting-collection-chubby-decadent-studio/",
+  "win": "여럿 가운데 셋을 고르는 일에 옮겨 써서 색이 상태를 알린다",
+  "lose": "본 작품은 등 하나에 넓은 여백을 주어 산호빛이 받침과 벽까지 천천히 식는다. 우리 것은 아홉 개라 그 깊이가 없다",
+  "judged": "새 심판 아홉이 이름을 가리고 한 번씩 봄(세 차례에 셋씩, 차례마다 짚인 곳을 고침). 본 작품과 두 판에 0승, 다른 최근 작품과 네 판에 0승. 뱅크에 있던 색 견본과 세 판에 3승. 석스님 평은 아직 없음"
+ },
+ "demo": "demo.html",
+ "shot": "demo.jpg",
+ "make": "teams/T/color/build.py",
+ "by": "T팀",
+ "rebuild": null
+}

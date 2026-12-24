@@ -107,16 +107,17 @@ def ahead(last, n):
     return out
 
 
-def load_books(L):
+def load_books(L, sold_out=False):
     """→ {계좌: {'first': (시각, {티커: 수량}), 'steps': [(시각, 앞 확인 시각, {티커: (전, 후)}, 줄 ts)]}}, 맞지 않는 계좌 목록.
-    첫 장부(db/daily 첫 장)에서 changes.jsonl을 차례로 더해 지금 holdings.json과 같아야 쓴다."""
+    첫 장부(db/daily 첫 장)에서 changes.jsonl을 차례로 더해 지금 holdings.json과 같아야 쓴다.
+    sold_out: 모두 판 매매(지문이 빈 줄)도 읽음 — 안 읽으면 전액 매도한 계좌가 '기록 안 맞음'으로 빠진다(acct.py가 씀)."""
     ids = [a['id'] for a in (B.load(os.path.join(L, 'wealth', 'db', 'accounts.json'), {}) or {}).get('accounts') or []]
     snaps = PF.snapshots(L)
     if not snaps:
         return {}, ids
     day0, s0 = snaps[0]
     t0 = dt.datetime.fromisoformat(day0 + 'T09:00').replace(tzinfo=B.KST)
-    ch = [c for c in B.read_jsonl(os.path.join(L, 'wealth', 'db', 'changes.jsonl')) if c.get('fp_after')]
+    ch = [c for c in B.read_jsonl(os.path.join(L, 'wealth', 'db', 'changes.jsonl')) if c.get('fp_after') or (sold_out and c.get('fp_after') == '')]
     now_h = {k: {t: float(r.get('qty') or 0) for t, r in v.items()} for k, v in B.holdings(L).items()}
     out, bad = {}, []
     for a in ids:

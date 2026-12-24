@@ -1,0 +1,63 @@
+{
+ "id": "s-half-the-field",
+ "date": "2026-12-24",
+ "art": "정보그림",
+ "sk": "s-half-the-field",
+ "seen": true,
+ "demo": "demo.html",
+ "by": "S팀 press 오퍼스",
+ "rebuild": null,
+ "name": "세계의 밭을 한 들로",
+ "made": {
+  "at": "2026-07",
+  "how": "기사에 적힌 날짜 Published July 9, 2026"
+ },
+ "site": "Reuters Graphics, The Iran War threatened a food crisis",
+ "url": "https://www.reuters.com/graphics/IRAN-WAR/FERTILIZER/zjvqgwgakvx/",
+ "maker": "Travis Hartman, Anurag Rao, Kripa Jayaram, Ed White",
+ "award": "없음",
+ "saw": "하늘에서 내려다본 들 한 장. 아스팔트 길 위쪽은 밀, 옥수수, 벼, 콩이고 아래쪽은 나머지 백쉰세 작물이다. 흰 남한이 같은 자로 밀밭에 놓였다.",
+ "why": "넓이 그림의 네모가 정말 밭이라 무엇의 넓이인지 설명이 필요 없다. 길이 들을 반으로 갈라 네 작물의 몫이 바로 보인다.",
+ "use": "땅 넓이처럼 재는 것과 그림의 넓이가 같은 물건일 때, 절반을 넘는지 보일 때",
+ "field": "ppt",
+ "first": "길 위 네 이름을 읽고 길 아래 수많은 밭과 견준다",
+ "again": "남한이 몇 개 들어가나 세어 본다",
+ "sit": [
+  "teach",
+  "stage",
+  "explore"
+ ],
+ "con": [
+  "part",
+  "compare",
+  "rank"
+ ],
+ "avoid": "넓이가 비슷한 작물의 차례를 정확히 가릴 때",
+ "values": {
+  "표현하는값": "2024년 작물 157가지를 거둔 넓이와 나라별 몫",
+  "자": "1px²가 약 1,199ha. 가로 1366px 가득, 길 86px와 맨 아래 26px는 자료가 아님. 남한은 같은 자로 그린 진짜 모양",
+  "표시": "작물 사이 흙길 2.2~4.4px, 나라 사이 1.4px, 작물마다 이랑, 논배미, 나무 점으로 결을 달리함",
+  "색": "밀 #c99a2e, 옥수수 #2f6b2c, 벼 #7fae3a에 물빛, 콩 #5d8a34, 유채 #f2d022, 수수 #9c4a2a, 길 #3a3d40",
+  "이름표자리": "네 작물은 밭 왼쪽 위 86~104px, 나머지는 밭 한가운데, 나라는 밭 오른쪽 아래 14px, 제목은 길 위에 칠한 글씨"
+ },
+ "measured": "FAOSTAT 2024년 거둔 넓이. 158항목 가운데 0인 하나를 뺀 157항목 합 14억 9,396만 ha, 네 작물 7억 4,506만 ha로 49.9%. 밀 2.20억, 옥수수 2.10억, 벼 1.72억, 콩 1.43억 ha. 두 번 거둔 땅은 두 번 셈. 남한 땅은 100,449㎢로 밀밭의 약 22분의 1. 여러 값이 FAO 어림(E)",
+ "put": "지리와 환경 수업 첫 장, 농산물 값 이야기의 배경 그림",
+ "make": "demo.html 한 장의 캔버스 코드. 네모 나누기와 밭 결을 그 자리에서 그림",
+ "from": {
+  "name": "Reuters 비료 기사의 요소 수입 그림. 위에서 본 농장이 그대로 넓이 그림이 되는 장면을 배웠다. 돈 대신 진짜 밭 넓이를 쓰고 길로 절반을 가르고 남한을 놓았다",
+  "url": "https://www.reuters.com/graphics/IRAN-WAR/FERTILIZER/zjvqgwgakvx/"
+ },
+ "versus": [
+  {
+   "work": "The Iran War threatened a food crisis (Reuters)",
+   "url": "https://www.reuters.com/graphics/IRAN-WAR/FERTILIZER/zjvqgwgakvx/",
+   "made": "2026-07-09",
+   "win": "네모가 곧 재는 땅이고 절반이라는 답이 길 하나로 보인다. 작물마다 밭 결이 다르다",
+   "lose": "그쪽은 진짜 농장 풍경이 자료로 바뀌는 움직임이 있고 빈자리가 넉넉해 차분하다"
+  }
+ ],
+ "work": [
+  "신문과 잡지/표와 차트가 든 면",
+  "발표 PPT/표와 차트"
+ ]
+}
