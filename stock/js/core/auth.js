@@ -212,55 +212,71 @@ async function markMoved(h, v) {
   return !left.length;
 }
 
-/** 아이디는 그대로 두고 비밀번호만 바꾸기 → {ok, already, oldOpen, need, error}
- *  이 기기에 로그인돼 있으면 id·pw만, 아니면 지금 비밀번호(cur)도 필요하다(need: 'cur').
- *  새 줄에 등록 → 자료를 새 열쇠로 올림 → 새 비밀번호로 다시 받아 풀어 보고 똑같은지 비교 → 그 뒤에만 옛 줄을 닫음. */
+/** 아이디는 그대로 두고 비밀번호만 바꾸기 → {ok, already, empty, oldOpen, need, error}
+ *  옛 비밀번호를 묻지 않는다(12/24 19:58 석스님 "아이디 패스워드 치면 하나로 다 통일"). 이 기기에 로그인이 남아 있거나 cur가 맞으면
+ *  자료까지 옮기고, 둘 다 없으면 새 비밀번호로 빈 자리(_fresh)만 만든다(empty) — 옛 자료는 그대로 두었다가,
+ *  로그인이 남은 기기에서 이 함수를 한 번 더 부르면 그때 옮긴다. 자료는 비밀번호로 잠겨 있어 서버도 대신 못 연다.
+ *  옮길 때는 새 비밀번호로 다시 받아 풀어 보고 똑같은지 확인한 뒤에만 옛 줄을 닫는다. */
 export async function changePassword({ id, pw, cur }) {
   id = String(id || '').trim().toLowerCase(); pw = String(pw || ''); cur = String(cur || '');
   if (!id) return { ok: false, need: 'id', error: '아이디를 넣어 주세요.' };
   if (!pw) return { ok: false, error: '새 비밀번호를 넣어 주세요.' };
+  const seal = async (k, plain) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return { v: 1, iv: b64(iv), ct: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(plain)))) }; };
+  const unseal = async (k, box) => dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, k, unb64(box.ct)));
   try {
     if (!(await backend())) return { ok: false, error: '계정 저장소가 연결돼 있지 않아요.' };
-    let gens = await generations(id);
+    const gens = await generations(id);
     if (!gens.length) return { ok: false, need: 'id', error: '이 아이디로 만든 계정이 없어요. 아이디를 확인해 주세요.' };
+    /** 이 비밀번호로 열리는 가장 새 줄 */
+    const open = async (p) => {
+      for (const g of [...gens].reverse()) {
+        const d = await derive(id, p, g.salt, g.iter), r = await call('login', { h: g.h, ver: d.ver });
+        if (r?.error === 'locked') throw new Error('여러 번 틀려 15분 동안 잠겼어요');
+        if (r?.ok && r.box?.ct) { const k = await importAes(d.raw); return { ...g, d, k, v: JSON.parse(await unseal(k, r.box)) }; }
+      }
+      return null;
+    };
+    let src = null;
     if (!user) await restoreSession();
-    let fresh = user && ver && gens.some((g) => g.h === user.h) ? await call('login', { h: user.h, ver }) : null;
-    if (!fresh?.ok || isMoved(fresh)) {
-      let r = await login(id, pw, true); // 끊긴 뒤 다시 누른 경우 — 이미 새 비밀번호일 수 있음
-      if (!r.ok && cur) r = await login(id, cur, true);
-      if (!r.ok) return { ok: false, need: 'cur', error: cur ? r.error : '이 기기에는 로그인돼 있지 않아요. 지금 비밀번호도 넣어 주세요.' };
-      fresh = await call('login', { h: user.h, ver });
-      if (!fresh?.ok) return { ok: false, error: `계정 저장소가 답하지 않았어요(${fresh?.error || '알 수 없음'}).` };
+    if (user && ver && gens.some((g) => g.h === user.h)) {
+      const r = await call('login', { h: user.h, ver });
+      if (r?.ok && !isMoved(r)) {
+        let v = vault; if (r.box) { const rv = await decryptObj(r.box); if ((rv._at || 0) > (vault._at || 0)) v = rv; }
+        src = { h: user.h, d: { ver }, v };
+      }
     }
-    // 저장소의 가장 새 자료를 풀어 둔다. 못 풀면 옮기지 않는다
-    if (fresh.box) { const rv = await decryptObj(fresh.box); if ((rv._at || 0) > (vault._at || 0)) vault = rv; }
-    const now = gens.find((g) => g.h === user.h) || (gens = await generations(id)).find((g) => g.h === user.h);
-    if ((await derive(id, pw, now.salt, now.iter)).ver === ver) return { ok: true, already: true, oldOpen: !(await markMoved(null)) };
+    if (cur && (!src || src.v._fresh)) { const o = await open(cur); if (o && !o.v._fresh) src = o; else if (!src) return { ok: false, need: 'cur', error: '옛 비밀번호가 맞지 않아요.' }; }
+    let dst = await open(pw);
+    const real = src && !src.v._fresh && src.h !== dst?.h ? src : null, write = !dst || (dst.v._fresh && real);
     clearTimeout(saveTimer); clearTimeout(pushTimer);
-    const plain = JSON.stringify({ ...vault, _at: Date.now() }), old = { h: user.h, ver, key: vaultKey() };
-    const salt = b64(crypto.getRandomValues(new Uint8Array(16))), d = await derive(id, pw, salt, ITER), k2 = await importAes(d.raw);
-    let h = null;
-    for (let g = Math.max(...gens.map((x) => x.g)) + 1, i = 0; i < 3 && !h; g++, i++) {
-      const c = await genHash(id, g), r = await call('register', { h: c, id, email: '', name: fresh.name || id, salt, iter: ITER, ver: d.ver });
-      if (r?.ok) h = c; else if (r?.error !== 'dup') throw new Error(r?.error || '등록 실패');
+    const next = !dst ? (real ? { ...real.v, _at: Date.now() } : { _at: 1, _fresh: 1 }) : dst.v._fresh && real ? { ...real.v, ...dst.v, _at: Date.now() } : dst.v;
+    if (real) delete next._fresh;
+    const plain = JSON.stringify(next);
+    if (!dst) {
+      const salt = b64(crypto.getRandomValues(new Uint8Array(16))), d = await derive(id, pw, salt, ITER);
+      for (let g = Math.max(...gens.map((x) => x.g)) + 1, i = 0; i < 3 && !dst; g++, i++) {
+        const h = await genHash(id, g), r = await call('register', { h, id, email: '', name: id, salt, iter: ITER, ver: d.ver });
+        if (r?.ok) dst = { h, salt, iter: ITER, d, k: await importAes(d.raw) }; else if (r?.error !== 'dup') throw new Error(r?.error || '등록 실패');
+      }
+      if (!dst) throw new Error('새 자리를 만들지 못했어요');
     }
-    if (!h) throw new Error('새 자리를 만들지 못했어요');
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const box = { v: 1, iv: b64(iv), ct: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k2, enc.encode(plain)))) };
-    const put = await call('push', { h, ver: d.ver, box, at: new Date().toISOString() });
-    if (!put?.ok) throw new Error(put?.error || '자료를 올리지 못함');
-    const back = await call('login', { h, ver: d.ver });
-    const got = back?.ok && back.box ? dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(back.box.iv) }, k2, unb64(back.box.ct))) : null;
-    if (got !== plain) throw new Error('새 비밀번호로 연 자료가 달라요');
-    const { name, role } = user;
-    user = { h, name, role }; aesKey = k2; vault = JSON.parse(plain); checkedAt = Date.now();
+    const box = await seal(dst.k, plain);
+    if (write) {
+      const put = await call('push', { h: dst.h, ver: dst.d.ver, box, at: new Date().toISOString() });
+      if (!put?.ok) throw new Error(put?.error || '자료를 올리지 못함');
+      const back = await call('login', { h: dst.h, ver: dst.d.ver });
+      if (!(back?.ok && back.box?.ct) || await unseal(dst.k, back.box) !== plain) throw new Error('새 비밀번호로 연 자료가 달라요');
+    }
+    const h0 = await idHash(id), m = (await masterAccounts()).find((a) => a.h === h0), name = m ? m.name : id, role = m ? 'master' : 'member';
+    const oldKey = real && `ss.vault.${real.h.slice(0, 16)}`;
+    user = { h: dst.h, name, role }; aesKey = dst.k; vault = next; checkedAt = Date.now(); movedAway = false;
     localStorage.setItem(vaultKey(), JSON.stringify(box));
-    saveLocalAccount({ h, salt, iter: ITER, ver: d.ver, name, role });
-    startSession(user, d, true);
-    const closed = await markMoved(old.h, old.ver);
-    if (closed) { localStorage.removeItem(old.key); localStorage.setItem(LOCAL_ACC, JSON.stringify(localAccounts().filter((a) => a.h !== old.h))); }
-    return { ok: true, oldOpen: !closed };
-  } catch (e) { return { ok: false, error: `바꾸지 못했어요. 지금 비밀번호와 자료는 그대로예요(${e.message}).` }; }
+    saveLocalAccount({ h: dst.h, salt: dst.salt, iter: dst.iter, ver: dst.d.ver, name, role });
+    startSession(user, dst.d, true);
+    const closed = await markMoved(real && write ? real.h : null, real?.d.ver);
+    if (real && write && closed) { localStorage.removeItem(oldKey); localStorage.setItem(LOCAL_ACC, JSON.stringify(localAccounts().filter((a) => a.h !== real.h))); }
+    return { ok: true, already: !write, empty: !!next._fresh, oldOpen: !closed };
+  } catch (e) { return { ok: false, error: `바꾸지 못했어요. 옛 비밀번호와 자료는 그대로예요(${e.message}).` }; }
 }
 
 /** 로그인한 채로 아이디·비밀번호 바꾸기 → {ok, error, h}
