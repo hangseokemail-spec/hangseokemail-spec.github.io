@@ -1,33 +1,27 @@
 {
- "made": "2026-12-24T14:13:49+09:00",
+ "made": "2026-12-24T14:59:16+09:00",
  "ok": false,
  "tried": 106,
  "untested": [],
  "lost": [],
  "bad": [
   {
-   "kind": "사실 원천",
-   "app": "facts",
-   "product": "calendar",
-   "why": "사실 파일의 원천 calendar: 못 읽음(실적표가 비었거나 모양이 달라짐, 마지막으로 읽은 때 2026-12-24T11:41)"
-  },
-  {
-   "kind": "일정 어긋남",
-   "app": "macro_days",
-   "product": "cpi:2027-01-13",
-   "why": "CPI 2027-01-13 발표가 FRED 일정에 없음. 원천에서 확인해 macro_days.json을 고쳐야 함"
-  },
-  {
-   "kind": "일정 어긋남",
-   "app": "macro_days",
-   "product": "jobs:2027-01-08",
-   "why": "고용 2027-01-08 발표가 FRED 일정에 없음. 원천에서 확인해 macro_days.json을 고쳐야 함"
+   "kind": "비공개 점검",
+   "app": "board",
+   "product": "비공개",
+   "why": "비공개 앱의 점검에서 문제 1개. 장부 share/status.json을 볼 것"
   }
  ],
- "queued": {
-  "사실 원천:facts:calendar": "fh-earnings"
- },
- "cleared": [],
+ "queued": {},
+ "cleared": [
+  "사실 파일의 원천 calendar: 못 읽음(실적표가 비었거나 모양이 달라짐, 마지막으로 읽은 때 2026-12-24T11:41)",
+  "CPI 2027-01-13 발표가 FRED 일정에 없음. 원천에서 확인해 macro_days.json을 고쳐야 함",
+  "고용 2027-01-08 발표가 FRED 일정에 없음. 원천에서 확인해 macro_days.json을 고쳐야 함"
+ ],
+ "unlisted": [
+  "cpi:2027-01-13",
+  "jobs:2027-01-08"
+ ],
  "lag": {},
  "waiting": {},
  "closes": 1301,
