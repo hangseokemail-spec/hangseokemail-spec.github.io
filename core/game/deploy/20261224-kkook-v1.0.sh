@@ -1,12 +1,12 @@
 #!/bin/bash
-# 꼬옥! 이불공방 v0.9 올리기. 정한 커밋에서 받아 확인표와 맞춘 뒤 www 폴더를 통째로 바꾼다
+# 꼬옥! 이불공방 v1.0 올리기. 정한 커밋에서 받아 확인표와 맞춘 뒤 www 폴더를 통째로 바꾼다
 # 되돌리기: cd /opt/game/kkook && mv www www.bad && mv <백업 폴더> www
 set -eu
-H=6718ac87a05e894a608627d93fb0b6dfed146e03
+H=ff81728414151f415d1e5a07a818129c2850db36
 U=https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/$H/core/signal/game/files/kkook
 T=$(mktemp -d /opt/game/kkook/.new.XXXX); trap 'rm -rf "$T"' EXIT
 curl -fsS -o $T/app.sha256 $U/app.sha256
-echo "263c848f25477fde2041ab8d759d98e468c9212bcb1b3fa710db30c8c16b2960  $T/app.sha256" | sha256sum -c --quiet
+echo "74ae419e6c2b2e92c2f52dad3082d76bbcb8c4ee1e18068a0ae50bb66dd33f78  $T/app.sha256" | sha256sum -c --quiet
 mkdir $T/app; cd $T/app
 sed 's/^[0-9a-f]*  \.\///' ../app.sha256 | while read -r f; do echo "url = \"$U/app/$f\""; echo "output = \"$f\""; done > ../list
 curl -fsS --retry 3 --create-dirs --parallel --parallel-max 8 -K ../list
