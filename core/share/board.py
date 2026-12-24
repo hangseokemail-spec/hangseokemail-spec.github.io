@@ -124,7 +124,8 @@ def collect(hub, extra, now, private, before, only=None):
         except (KeyError, TypeError, ValueError, IndexError, AttributeError, OSError, StopIteration) as e:
             state = f'읽기 실패({type(e).__name__})'
         seen = {n['on'] for n in mine}
-        apps[key] = {'name': a['name'], 'way': a['way'], 'root': a['root'], 'uses': list(a.get('uses', ())), 'asof': asof, **({'until': until(hub, asof)} if a.get('us') and state in ('정상', '늦음') else {}), 'state': state, 'n': len(mine), 'gone': sorted(n['on'] for n in prev if n['on'] not in seen)[:40]}
+        apps[key] = {'name': a['name'], 'way': a['way'], 'root': a['root'], 'uses': list(a.get('uses', ())), 'asof': asof, **({'until': until(hub, asof)} if a.get('us') and state in ('정상', '늦음') else {}), 'state': state, 'n': len(mine), 'gone': sorted(n['on'] for n in prev if n['on'] not in seen)[:40],
+                     'left': {**{on: at for on, at in (old.get('left') or {}).items() if on not in seen and days(at, now) <= 14}, **{n['on']: now for n in prev if n['on'] not in seen}}}
         notes = notes + [{**n, 'at': n.get('at', now)} for n in mine]
     return apps, notes
 
@@ -226,7 +227,7 @@ def inbox(app, apps, notes, now, since=None):
     facts = sorted((n for n in notes if n['app'] != app and n['d'] is None and n['on'] in scope and ok(n) and not since and (n['app'], n['on']) not in used), key=lambda n: n['at'], reverse=True)
     apart = sorted((on for on in tickers if on in scope and split(others(on), apps)), key=lambda on: (any(len(v) > 1 for v in opinions(others(on), apps).values()), on))   # 근거마다 한목소리인 회사 먼저
     return {'app': app, 'market': market, 'sector': sector, 'opposite': clash[:LIMIT], 'opposite_n': len(clash), 'new': got, 'new_n': len(new), 'rest': [n for n in new if (n['app'], n['on']) not in used], 'facts': take(facts[:LIMIT]), 'facts_n': len(facts),
-            'apart': apart[:LIMIT], 'apart_n': len(apart), 'gone': {k: a['gone'] for k, a in apps.items() if k != app and a.get('gone')}, 'from': [k for k in apps if k != app]}
+            'apart': apart[:LIMIT], 'apart_n': len(apart), 'gone': {k: v for k, a in apps.items() if k != app and (v := sorted(on for on, at in (a.get('left') or {}).items() if not since or at >= since))}, 'from': [k for k in apps if k != app]}
 
 
 def build(hub, extra, now, out=None):
