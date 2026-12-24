@@ -9,12 +9,6 @@
   "[B] front.hot[6].research: 재조사 항목당 3회 넘음(6)",
   "[B] front.hot[7].research: 재조사 항목당 3회 넘음(12)",
   "[B] front.hot[].research: 재조사 판당 30회 넘음",
-  "[B] etf: Active ETF 그날 보유 53/56 — 하루 늦은 원천 3곳",
-  "[B] etf.461340: HANARO 글로벌생성형AI액티브(NH-Amundi자산운용) 원천 site · 기준 2026-12-23 · 20일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
-  "[B] etf.0219Z0: HANARO 미국S&P500액티브(NH-Amundi자산운용) 원천 site · 기준 2026-12-23 · 20일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
-  "[B] etf.0278L0: SKY 미국코어반도체액티브(유리자산운용) 원천 wisereport · 기준 2026-12-23 · 3일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
-  "[B] fig.Front 숫자 칸·큰 차트 sox: 기준일 2026-12-23 ≠ 판 2026-12-24",
-  "[B] fig.Desk 시장 카드 sox: 기준일 2026-12-23 ≠ 판 2026-12-24",
   "[B] fig.Desk 사건 확률 fomc_next: 그림 끝 2026-12-24 ≠ 목록 갱신 2026-12-25",
   "[B] fig.Brief 위험 바늘(계기판): 자료 2026-12-23 ≠ 판 2026-12-24",
   "[B] fig.Brief 시장 체력 막대: 자료 2026-12-23 ≠ 판 2026-12-24",
@@ -32,7 +26,7 @@
   "off_axis": 0,
   "street": 0,
   "preds": 3,
-  "tokens": 172,
+  "tokens": 171,
   "checks_b": true,
   "numfill_b": true
  },
@@ -75,7 +69,7 @@
     537
    ],
    "level": "fail",
-   "why_len": 2605,
+   "why_len": 2701,
    "why_med5": 2492,
    "issues": 0
   },
@@ -84,18 +78,18 @@
    "missing": 0,
    "level": "fail"
   },
-  "etf_late": 3,
+  "etf_late": 0,
   "lens_date": "ok",
   "chart_bad": 0,
-  "figure_bad": 6,
+  "figure_bad": 4,
   "write_lint": 0,
   "fred_late": [
    "DFF 2026-12-22"
   ]
  },
  "src": "core/brief/hold/2026-12-25",
- "fp": "14892fcbf99afbe1",
- "at": "2026-12-25T07:26+09:00",
+ "fp": "bd4b90d2c37cdfb3",
+ "at": "2026-12-25T08:05+09:00",
  "edition": "2026-12-25",
  "mode": "pre",
  "rehearsal": false
