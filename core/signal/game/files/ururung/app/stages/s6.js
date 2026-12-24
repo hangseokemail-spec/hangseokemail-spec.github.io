@@ -42,8 +42,10 @@ reg('crane',{m:'crane',hp:27,tint:'#d63a45',fly:1.2,cr:[.22,0,.62,-.16],
  // 나는 중에 맞으면 길이 어긋나므로 남은 예고를 거두고 그만둔다
  tick(m){if(m.on&&m.st=='rush'&&m.dz>0){m.unwarn();m.st='go';m.t=1.2;m.pitch=0;m.dive=1}}});
 // 책벌레: 책 등딱지로 몸을 말아 데굴데굴 굴러와 찍는다. 뛰는 높이는 그림에만 준다(몸의 높이를 올리면 바탕이 공중으로 보고 움직임을 멈춘다)
+// 뛰다가 맞거나 떠오르면 그만두고 예고도 거둔다. 그대로 두면 풀리는 순간 도착점으로 건너뛴다
+const halt=m=>{if(m.w)m.w0=m.w;if(m.on&&m.st=='jump'&&(m.dz>0||m.y>.05)){for(const e of m.w0||[])e.kill=1;m.w0=null;m.st='go';m.t=.8}};
 reg('worm',{m:'worm',hp:72,tint:'#ffffff',cr:[.24,0,.66,.12],think:leap({far:5.5,T:1,air:.55,h:0,r:2,rest:1.4,on:m=>X.fx.burst(V(m.pos.x,.5,m.pos.z),10,['#fff1d4','#d8c49a'],{sp:6})}),
- tick(m,dt){if(m.on&&(m.st=='jump'||m.st=='aim')){m.rl=(m.rl||0)+dt*(m.st=='jump'?24:10);m.b.rotation.x=m.rl%6.283;m.b.position.y+=.12+(m.st=='jump'?Math.sin(clamp(1-m.t/.55,0,1)*Math.PI)*.7:0)}else m.rl=0;if(m.on&&m.st=='go')m.b.scale.z*=1+Math.sin(G.t*8+m.ph)*.1}});
+ tick(m,dt){halt(m);if(m.on&&(m.st=='jump'||m.st=='aim')){m.rl=(m.rl||0)+dt*(m.st=='jump'?24:10);m.b.rotation.x=m.rl%6.283;m.b.position.y+=.12+(m.st=='jump'?Math.sin(clamp(1-m.t/.55,0,1)*Math.PI)*.7:0)}else m.rl=0;if(m.on&&m.st=='go')m.b.scale.z*=1+Math.sin(G.t*8+m.ph)*.1}});
 // 먹붓: 몸으로 먹선을 긋는다. 끊지 못해도 그은 선을 치면 되돌릴 수 있다
 reg('brush',{m:'brush',hp:85,tint:'#ffffff',heavy:1,cr:[.24,.24,.62,-.2],
  think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*5);if(d>5)m.v.lerp(fwd(a,2.6),Math.min(1,dt*5));else if(d<2.6)m.v.lerp(fwd(a+Math.PI,1.8),Math.min(1,dt*5));if(m.t<=0&&d<8.5&&aiming()<4){m.st='aim';m.t=1.1;m.dir=a;m.w=inkLine(m.pos.clone().add(fwd(a,.5)),a,8,1.8,1.1)}}

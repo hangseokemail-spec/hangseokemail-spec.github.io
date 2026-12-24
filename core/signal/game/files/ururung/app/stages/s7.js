@@ -31,8 +31,10 @@ reg('monkey',{m:'monkey',hp:58,tint:'#ffffff',cr:[.26,-.2,.86,-.16],
  tick(m,dt){if(!m.on)return;m.dt_=(m.dt_||0)-dt;if(m.dt_<=0){m.dt_=.408;m.sqv-=m.st=='aim'?6:3;if(m.pos.distanceTo(X.me.pos)<12){X.fx.ring(m.pos,m.st=='aim'?3:1.6,'#ffe36b',.35)}}
   for(const f of X.foes)if(f!==m&&f.on&&f.K&&f.kind!='monkey'&&f.st=='go'&&!f.dz&&f.pos.distanceTo(m.pos)<6.5&&f.hT!==G.t){f.hT=G.t;f.t-=dt*.2;f.pos.addScaledVector(f.v,dt*.2);if(Math.random()<.06)X.fx.p(f.pos.x,f.y+f.sz*1.1,f.pos.z,0,1.6,0,.5,.35,'#ffe36b',-1)}}});
 // 천둥 두꺼비: 뛰어 찍은 자리에 번개가 한 번 더 떨어진다. 맞느라 예고가 늦으면 거두고 다시 한다. 뛰는 높이는 그림에만 준다(몸을 띄우면 움직임이 멈춘다)
+// 뛰다가 맞거나 떠오르면 그만두고 예고도 거둔다. 그대로 두면 풀리는 순간 도착점으로 건너뛴다
+const halt=m=>{if(m.w)m.w0=m.w;if(m.on&&m.st=='jump'&&(m.dz>0||m.y>.05)){for(const e of m.w0||[])e.kill=1;m.w0=null;m.st='go';m.t=.8}};
 const toadLeap=leap({far:6,T:1.2,air:.45,h:0,r:2.6,rest:1.5,on(m){const c=m.pos.clone();c.y=0;blastSoon(c,2.2,1,{foes:0,k:.3,on:()=>{X.fx.bolt(c,12,'#fff27a',.3);S.crack();for(const f of X.foes)if(f.on&&f!==m&&f!==X.boss&&f.pos.distanceTo(c)<2.3+f.r)f.take(45,dirTo(c,f.pos),3,9)}})}});
-reg('ttoad',{m:'toad',hp:135,tint:new THREE.Color(1.9,1.45,.45),heavy:1,cr:[.34,.26,.72,.05],think(m,dt,d,q){if(m.st=='aim'&&m.t<-.1){m.unwarn();m.st='go';m.t=.4;return}toadLeap(m,dt,d,q)},tick(m){if(m.on&&m.st=='jump')m.b.position.y+=Math.sin(clamp(1-m.t/.45,0,1)*Math.PI)*3/m.sz}});
+reg('ttoad',{m:'toad',hp:135,tint:new THREE.Color(1.9,1.45,.45),heavy:1,cr:[.34,.26,.72,.05],think(m,dt,d,q){if(m.st=='aim'&&m.t<-.1){m.unwarn();m.st='go';m.t=.4;return}toadLeap(m,dt,d,q)},tick(m){halt(m);if(m.on&&m.st=='jump')m.b.position.y+=Math.sin(clamp(1-m.t/.45,0,1)*Math.PI)*3/m.sz}});
 // ---------- 장소 ----------
 const FALL=[63,86],PAD=[[108.5,115],[116.5,123]];let sT=0,edge=0,pushT=0,ride=null,flT=3;
 const JD='#a9e6cf',JW='#e9fbf0',GD='#ffcf5a',RD='#c8473a',GR='#2f7a64';

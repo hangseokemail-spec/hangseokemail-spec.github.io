@@ -54,7 +54,7 @@ export class Boss extends Guard{
    if(stay>1)for(const r of[1.6,3.6,5.6,7.2])X.props.push({p:p.clone().add(fwd(yaw,r)),r:1.05,leg:l,strike:from=>this.bump(l,from)})}})}
  // 박힌 다리를 쳤다. 다친 만큼은 가까운 수정으로 간다
  bump(l,from){if(l.st!='stuck'||G.t-(l.hT??-9)<.24)return;l.hT=G.t;l.flash=1;S.hit(3);const q=l.p.clone().add(fwd(l.yaw,clamp(l.p.distanceTo(from),1,7)));X.fx.star(V(q.x,.9,q.z),2.4,'#bff4ff',.16);drip(q,5,.7);if(this.on&&this.st!='tame')this.hit(5,from,false);if(!this.on||l.st!='stuck')return;
-  if(!l.hot){l.hot=1;l.t=Math.max(l.t,1.7);const n=this.legs.filter(o=>o.st=='stuck'&&o.hot).length;if(n>=2){for(const o of this.legs)o.hot=0;const t=V(this.pos.x,1,this.pos.z+3);X.fx.ball(t,4,'#8ff2ff',.4);this.calmDown();drip(V(this.pos.x,0,this.pos.z+3.4),26,1.7);this.hit(110,from,true);if(this.st!='down')this.stun('다리가 꼬였다! 철퍼덕',3)}else num(V(q.x,2.2,q.z),'하나 더!','#9ff2ff',1.4)}}
+  if(!l.hot){l.hot=1;l.t=Math.max(l.t,1.7);const n=this.legs.filter(o=>o.st=='stuck'&&o.hot).length;if(n>=2){for(const o of this.legs)o.hot=0;const t=V(this.pos.x,1,this.pos.z+3);X.fx.ball(t,4,'#8ff2ff',.4);this.calmDown();drip(V(this.pos.x,0,this.pos.z+3.4),26,1.7);this.hit(110,from,true);if(this.on&&this.st!='down'&&this.st!='tame')this.stun('다리가 꼬였다! 철퍼덕',3)}else num(V(q.x,2.2,q.z),'하나 더!','#9ff2ff',1.4)}}
  free2(n){return this.legs.filter(l=>l.st=='home').sort(()=>Math.random()-.5).slice(0,n)}
  // 영웅에게서 d 미터 떨어진 자리(방 안)와 그쪽을 보는 방향
  from(a,d,o=0){const m=X.me.pos,p=m.clone().add(fwd(a,d));p.y=0;keep(p,.6);if(p.distanceTo(m)<2){p.copy(m).add(fwd(a+Math.PI,d));keep(p,.6)}return[p,dirTo(p,m)+o]}
