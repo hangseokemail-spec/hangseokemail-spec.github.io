@@ -57,8 +57,13 @@ const none = (t) => `<div class="td"><div class="td-box"><h2>${esc(t)}</h2>${cap
 /** 첫 화면에는 아스트라의 반대와 추천 포트의 갈린 의견을, 나머지는 몇 건인지만 — 전부는 내 계좌에 */
 export function frontSplits(accounts, B = BOOK.data) {
   const all = accounts.flatMap((a) => splitsOf(B?.judgments?.[a.id]?.latest, B?.screen).map((x) => ({ ...x, on: `${B?.screen?.accounts?.[a.id]?.name || a.name} · ${x.on}` })));
-  const top = all.filter((x) => /아스트라/.test(x.who));
-  return { top: [...top, ...arr(B?.port_split).map((x) => ({ ...x, on: `추천 ${x.port} 포트 · ${x.on}` }))], rest: all.length - top.length };
+  const top = []; /* 여러 계좌에 같은 의견이면 계좌 이름만 모아 한 번 보인다 */
+  for (const x of all.filter((y) => /아스트라/.test(y.who))) {
+    const [n, ...o] = x.on.split(' · '), on = o.join(' · '), same = top.find((y) => y.on === on && y.who === x.who && y.ours === x.ours && y.say === x.say && y.why === x.why);
+    if (same) same.names.push(n); else top.push({ ...x, on, names: [n] });
+  }
+  const dup = all.filter((y) => /아스트라/.test(y.who)).length;
+  return { top: [...top.map(({ names, ...x }) => ({ ...x, on: `${names.join('·')} · ${x.on}` })), ...arr(B?.port_split).map((x) => ({ ...x, on: `추천 ${x.port} 포트 · ${x.on}` }))], rest: all.length - dup };
 }
 export function recScreen({ accounts, rowsOf }) {
   const S = BOOK.data?.screen; if (!S) return none('아직 정리된 추천이 없습니다.');
@@ -74,6 +79,15 @@ export function recScreen({ accounts, rowsOf }) {
     ${S.vote ? `<div class="td-box td-slim td-nots"><details><summary>위원들 의견 보기</summary><div class="td-vote">${arr(S.vote.r).map(([a, b]) => `<b>${esc(a)}</b><span>${esc(b.replace(/<\/?b>/g, ''))}</span>`).join('')}</div>${cap(esc(S.vote.when))}</details></div>` : ''}</div></div>`;
 }
 
+/** 새로 살 계좌 — 살 종목·주식 수와 사는 날 순서. 숫자는 모두 장부 screen.json의 accounts.<id>.plan에서 온다 */
+const num = (v) => Number(v).toLocaleString('en-US');
+export function planHtml(p, S) {
+  const M = Math.max(...p.rows.map((r) => r.w), 1);
+  return `<div class="td-box td-plan"><h2>${esc(p.title)}</h2>
+    <ul class="td-own" ${OFF}><li class="td-hd"><span>종목</span><span class="td-tr"></span><span class="td-r">비중</span><span class="td-r">주식 수</span></li>${p.rows.map((r) => `<li><span>${esc(S.names?.[r.t] || r.t)}<small class="money">${num(Math.round(r.usd))}달러</small></span><span class="td-tr"><i style="width:${(r.w * 100 / M).toFixed(1)}%;background:var(--gtext)"></i></span><b class="td-r">${r.w.toFixed(1)}%</b><b class="td-r">${num(r.n)}주</b></li>`).join('')}</ul>
+    <p class="td-left" ${OFF}><span>사고 남는 돈</span><b class="money">${num(Math.round(p.left))}달러</b></p>${cap(esc(p.note))}</div>
+    <div class="td-box"><h2>${esc(p.stepTitle)}</h2><ol class="td-steps" ${OFF}>${arr(p.steps).map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>`;
+}
 let cur = null;
 export const pickAcc = (id) => { cur = id; };
 /** 계좌별 판단 — 틀(고르는 줄, 결론, 상자 둘)과 세로 길이는 duel.js의 비교 화면들과 같다. id를 주면 고른 계좌를 바꾸지 않고 그 계좌를 그린다(길이 재기용) */
@@ -83,14 +97,15 @@ export function mineScreen({ accounts, rowsOf }, id = null) {
   if (!id) cur = a.id;
   const s = accState(a), rows = rowsOf(a.id), m = mixOf(S, rows), M = Math.max(40, Math.ceil(Math.max(0, ...rows.map((r) => r.weight * 100)) / 10) * 10);
   const nm = (x) => S.accounts?.[x.id]?.name || x.name, sp = splitsOf(BOOK.data?.judgments?.[a.id]?.latest);
+  const plan = s.kind === 'ok' && !(a.holdings || []).length ? S.accounts?.[a.id]?.plan : null; /* 기한이 지났거나 새 판단이 나오면 옛 주식 수를 보이지 않는다 */
   const todo = (L) => (L.length ? `<ul class="td-dot">${L.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>');
   return `<div class="td"><div class="du"><div class="td-pick" role="group" aria-label="계좌">${accounts.map((x) => `<button type="button" data-acc="${esc(x.id)}" aria-pressed="${x.id === a.id}" ${OFF}><b>${esc(nm(x))}</b>${tagc(accState(x).tag)}</button>`).join('')}</div>
     <div class="td-say du-say"><div><small ${OFF}>${[nm(a), s.who].filter(Boolean).map(esc).join(' · ')} · ${dateTag(s)}</small><h1 ${OFF}>${esc(s.now)}</h1></div></div>
-    <div class="du-body du-chg"><div class="td-box"><h2>보유 종목</h2>
+    <div class="du-body du-chg">${plan ? planHtml(plan, S) : `<div class="td-box"><h2>보유 종목</h2>
     <ul class="td-own" ${OFF}><li class="td-hd"><span>종목</span><span class="td-tr"></span><span class="td-r">비중</span><span class="td-r">수익률</span></li>${rows.map((r) => `<li><span>${esc(S.names?.[r.key] || r.name)}</span><span class="td-tr"><i style="width:${Math.min(100, r.weight * 1e4 / M).toFixed(1)}%;background:var(--x${axisOf(S, r)})"></i></span><b class="td-r">${(r.weight * 100).toFixed(1)}%</b><span class="td-r ${r.plPct > 0 ? 'td-up' : r.plPct < 0 ? 'td-dn' : ''}">${r.plPct == null ? '–' : `${r.plPct > 0 ? '+' : r.plPct < 0 ? '−' : ''}${Math.abs(r.plPct * 100).toFixed(1)}%`}</span></li>`).join('')}</ul>${cap(`막대가 꽉 차면 ${M}%입니다.<span id="pxAt"></span>`)}</div>
-    <div class="td-box"><h2>나눠 담은 곳</h2><div class="td-mix" ${OFF}>${bar(S, m)}<ul>${m.map((v, i) => [v, i]).filter(([v]) => v >= 0.05).sort((x, y) => y[0] - x[0]).map(([v, i]) => `<li style="--c:var(--x${i})"><span>${esc(axName(S, i))}</span><b class="td-r">${v.toFixed(1)}%</b></li>`).join('')}</ul></div>
+    <div class="td-box"><h2>나눠 담은 곳</h2><div class="td-mix" ${OFF}>${bar(S, m)}<ul>${m.map((v, i) => [v, i]).filter(([v]) => v >= 0.05).sort((x, y) => y[0] - x[0]).map(([v, i]) => `<li style="--c:var(--x${i})"><span>${esc(axName(S, i))}</span><b class="td-r">${v.toFixed(1)}%</b></li>`).join('')}</ul></div>`}
     <div class="td-do"><div><h3>다음에 할 일</h3>${todo(s.next)}</div><div><h3>하지 않을 일</h3>${todo(s.no)}</div></div>
-    ${cap('다음에 할 일은 조건이 채워지고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다.')}</div></div>
+    ${plan ? '' : cap('다음에 할 일은 조건이 채워지고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다.')}</div></div>
     <div class="td-box du-foot${sp.length ? '' : ' du-one'}">${sp.length ? `<details name="du-foot"><summary>의견이 갈린 곳 ${sp.length}건 · ${esc([...new Set(sp.map((x) => x.who))].join(', '))}</summary><ul class="sps" ${OFF}>${splitHtml(sp)}</ul></details>` : ''}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></div></div></div>`;
 }
 

@@ -181,3 +181,9 @@ main:has(>.td){max-width:1302px;padding:16px 32px 24px}
 .sps .sp-w{word-break:keep-all!important}
 .sps>tf-j,.sps dl>tf-j,.sps .sp-h tf-j{display:none}
 @media(max-width:600px){.sps .sp{flex-basis:100%}}
+/* 새로 살 계좌: 살 종목과 사는 날 순서(12/24) */
+.td .td-own small{display:block;font-size:14px;color:var(--sub)}
+.td .td-left{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;margin-bottom:4px}
+.td .td-steps{list-style:none;margin:0 0 12px;padding:0}
+.td .td-steps li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);word-break:keep-all}
+.td .td-steps li:first-child{border:0;padding-top:0}
