@@ -182,6 +182,7 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
 3. `core/seokonomy/cards/` 커밋·푸시(신원 `hangseokemail-spec`, `git pull --rebase` 먼저). 시험 모드 판은 카드를 쓰지 않는다.
 
 ## 4-2. 다른 앱이 본 것 읽기 (08:20 잠금 뒤 → 08:40, 12/24 판부터 · 석스님 12/23 "무조건 수용은 아니고 일단 이런 정보가 있다는건 서로 알 수 있게")
+- 실적·매크로 발표·지수 종가 같은 **사실**은 쓰기 전에 봐도 된다: `python3 core/share/facts.py tell <다룰 티커들>`(의견 없음, 모든 앱이 같은 값). 의견은 아래 차례를 지킨다.
 - 오늘 판을 잠근 **뒤에** 읽는다. 그날 판과 소식 순서는 이것 때문에 바뀌지 않는다(한 달 평가 기간의 잣대도 그대로). 규칙은 `core/share/README.md`.
 1. `python3 core/share/board.py read brief --of H/brief.json` (저장을 마친 총평 파일이 있어야 열린다. 그 자리에서 다시 모으므로 오늘 아침 것까지 보인다)
 2. 남길 말이 있을 때만 `python3 core/share/board.py answer brief …`(안 남겨도 된다). 사실이 틀린 곳을 찾았으면 원자료를 확인하고 5-2절(RUN-front 낮 개정판) 길로 고친다.
