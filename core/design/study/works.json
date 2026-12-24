@@ -67,5 +67,13 @@
   "추천 서가": ["u-rt-below-knee", "u-kid-angle-finds", "w-min-shelf-vanish", "a8-taste-rerank", "p-title-sinks-by-volume", "z-japan-shelf-index", "z-stat-one-empty-vivid", "z-flow-ninth-stands-alone"],
   "수업 도구와 조 짜기": ["w-fea-murre-egg", "p-spinning-word", "v-1-layers-block-light", "u-kr-hung-wall", "v-2-ash-minutes", "v-15-velvet"],
   "빈 화면과 알림": ["n-seam-dot", "o-cut-six", "o-lent-sunlight", "o-gap-is-bell", "p-small-josa-ginkgo"]
+ },
+ "AI 티 빼기": {
+  "앱 화면": [],
+  "게임 화면": [],
+  "캐릭터": [],
+  "글": [],
+  "그림과 카드뉴스": [],
+  "발표": []
  }
 }
