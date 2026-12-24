@@ -12130,7 +12130,7 @@
      ]
     }
    ],
-   "skip_if": "python3 core/agents/tasks/model_trial.py --check",
+   "skip_if": "python3 core/tools/claude_api.py held hq/gem-model-trial || python3 core/agents/tasks/model_trial.py --check",
    "skip_on": [
     "cron",
     "watch",
@@ -12218,7 +12218,7 @@
     "20 22 * * *"
    ],
    "late_ok_min": 120,
-   "skip_if": "python3 core/tools/role_trial.py auto --check",
+   "skip_if": "python3 core/tools/claude_api.py held hq/role-trial || python3 core/tools/role_trial.py auto --check",
    "skip_on": [
     "cron",
     "once",
