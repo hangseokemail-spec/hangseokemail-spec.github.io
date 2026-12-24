@@ -18,8 +18,8 @@ pts = lambda x: f'{x * 100:+.{1 if abs(x) >= .0005 else 2}f}%p'.replace('-', '�
 
 def verdict(o, k=1., dg=0., dm=0., flip=()):
     """값을 바꾼 뒤의 (사는 답, 가진 사람 답)."""
-    x = {a: o[a] for a in ('late', 'er', 'er_lo')} | dict(moat=o.get('moat')); x['checks'] = [dict(c, ok=not c['ok']) if c['id'] in flip else c for c in o['checks']]
-    if k != 1 or dg or dm: x['er'], x['er_lo'] = o['_er'](k, dg, dm)
+    x = {a: o[a] for a in ('late', 'er', 'er_lo')} | dict(moat=o.get('moat')); x['er_keep'] = o.get('er_keep'); x['checks'] = [dict(c, ok=not c['ok'], sell=True) if c['id'] in flip else c for c in o['checks']]
+    if k != 1 or dg or dm: x['er'], x['er_lo'] = o['_er'](k, dg, dm); x['er_keep'] = o['_keep'](k, dg, dm) if o.get('_keep') else None
     d = decide(x); return d['entry'], d['holder']
 
 
@@ -54,7 +54,7 @@ def numbers(o):
     for to, ans, ok in goals:
         up = to == 'buy'; hit = lambda **k: verdict(o, **k)[to == 'sell'] == ans   # 이 선을 넘자마자 더 센 답으로 건너뛰면 그 답의 줄에만 적는다
         z = edge(lambda u: ok(verdict(o, k=math.exp(u))), 0, math.log(.02) if up else math.log(12))
-        if z is not None and hit(k=math.exp(z)):
+        if z is not None and hit(k=math.exp(z)) and (up or hit(k=math.exp(z) * 1.012)):   # 1% 안에 더 센 답이 나오면 그 답의 줄만 남긴다
             x = P * math.exp(z); a, b = wons(P, x); add(to, ans, 'price', f"주가가 {b} {'아래로 내려오면' if up else '위로 오르면'}", a, b, f'지금보다 {gap(x / P - 1)}', z / .3, 'price', x=round(x, 2))
         if not bank:
             z = edge(lambda d: ok(verdict(o, dg=d)), 0, span if up else -span)
@@ -72,7 +72,7 @@ def numbers(o):
             x = P * math.exp(z); add('buy', 'buy', 'both', (f'탈락한 확인 항목 {len(bad)}개가 모두 통과로 바뀌' + ('고' if z else '면') if len(bad) > 1 else CURED[bad[0]][0 if z else 1]) + (f', 주가도 {won(x)} 아래로 내려오면' if z else ''), f'탈락 {len(bad)}개, {won(P)}', f'탈락 0개, {won(x)}' if z else '탈락 0개', f'주가 {sg(x / P - 1)}' if z else '값은 이미 맞음', 3 + abs(z) / .3, 'report', both=True, **(dict(px=round(x, 2)) if z else {}))
     if h0 != 'sell' and not any(x['to'] == 'sell' and x['ans'] == ANS['sell'] for x in out):   # 파세요는 값과 실적이 함께 나빠야 나온다
         f = lambda u: verdict(o, k=math.exp(u), flip=() if any(c['id'] == 'growth' and c['ok'] is False for c in o['checks']) else ('growth',))[1] == 'sell'; z = edge(f, 0, math.log(12))
-        if z is not None and not any(c['id'] == 'oneoff' and c['ok'] is False for c in o['checks']): x = P * math.exp(z); add('sell', 'sell', 'both', f'매출이 1년 전보다 3% 넘게 줄고, 그때 주가가 {won(x)} 위면', f"매출 {sg(o['y0'])}, {won(P)}", f'매출 −3%, {won(x)}', f'주가 {sg(x / P - 1)}', 3 + z / .3, 'report', both=True)
+        if z is not None: x = P * math.exp(z); add('sell', 'sell', 'both', f'매출이 1년 전보다 3% 넘게 줄고, 그때 주가가 {won(x)} 위면', f"매출 {sg(o['y0'])}, {won(P)}", f'매출 −3%, {won(x)}', f'주가 {sg(x / P - 1)}', 3 + z / .3, 'report', both=True)
     order = dict(buy=0, careful=1, sell=2); out.sort(key=lambda x: (order[x['to']], x['near'])); seen = set(); L = []
     for x in out:   # 같은 까닭으로 더 센 답까지 가는 줄은 칸마다 하나만 남긴다(값은 둘 다 남긴다)
         k = (x['to'], x['id'])

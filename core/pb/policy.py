@@ -209,6 +209,11 @@ def decide(signals, kind, now, subject_type='stock', stock_market=True):
         ans, lead = 'unknown', old[0]
         why = f'{NAME[lead]} 자료가 온전하지 않아 지금은 어떻게 하라고 권하지 않습니다. {r[lead]["reason"]}.'
 
+    # 펀더멘털이 '팔라'의 근거를 다시 확인하는 회사(hc)는 그 근거로 팔라고 하지 않는다
+    hc = (signals.get('fundamental') or {}).get('hc')
+    if kind == 'holder' and hc and lead == 'fundamental' and ans in ('sell', 'trim'):
+        held, ans, why = ans, 'unknown', f'팔아야 한다는 근거를 다시 확인하고 있어 지금은 팔라고 하지 않습니다. {hc}'
+
     conds, date, shut = flips(signals, kind, held or ans, lead, used, today)
     if date:
         date = max(date, today + dt.timedelta(days=1))      # '오늘까지 기다리세요'는 답이 아니다

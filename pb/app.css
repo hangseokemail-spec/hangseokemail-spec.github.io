@@ -7,7 +7,7 @@
 body{margin:0;height:100dvh;min-height:560px;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg);color:var(--ink);font:400 16px/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.buy,.hold{--c:var(--go)}.wait,.trim{--c:var(--slow)}.avoid,.sell{--c:var(--stop)}.f{--k:var(--f);--b:var(--fb)}.t{--k:var(--t);--b:var(--tb)}.m{--k:var(--m);--b:var(--mb)}.sh{display:none}
+.buy,.hold{--c:var(--go)}.wait,.trim,.check{--c:var(--slow)}.avoid,.sell{--c:var(--stop)}.f{--k:var(--f);--b:var(--fb)}.t{--k:var(--t);--b:var(--tb)}.m{--k:var(--m);--b:var(--mb)}.sh{display:none}
 .load{margin:auto;color:var(--soft)}.sub{color:var(--soft)}h2{font-size:26px;font-weight:800;line-height:1.25;letter-spacing:-.02em}h3{font-size:17px;font-weight:700}
 
 /* 머리 줄은 붙박이+불투명 배경: iOS 26은 맨 위에 그런 막대가 없으면 홈 화면 앱의 위쪽을 흐리게 덮는다(12/22) */
@@ -60,7 +60,7 @@ main{display:grid;min-height:0}
 .ah{font-size:22px;margin:4px 0 6px}.tgs+.ah{margin-top:clamp(14px,3vh,30px);padding-top:clamp(12px,2.2vh,22px);border-top:2px solid var(--ink)}
 .tg,.th{display:grid;grid-template-columns:minmax(0,1.15fr) 150px minmax(0,1.6fr);gap:4px 24px;align-items:center}.tg{border-top:1px solid var(--line);padding:11px 0;min-height:66px}.th{font-size:14px;color:var(--soft);padding:4px 0}.th b{font-weight:400}
 .tg .w{font-size:19px;line-height:1.35}.tg small{display:block;font-size:14px;font-weight:400;color:var(--soft)}.tg p{font-size:16px;line-height:1.45}.pb em{font-style:normal;font-weight:800;font-size:20px}.pb u{display:block;height:8px;border-radius:4px;background:var(--panel);overflow:hidden;margin-top:3px}.pb i{display:block;height:100%;background:var(--ink)}
-.go{text-decoration:none;display:block;height:100%;border-top:1px solid var(--line)}.go .tg{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 110px minmax(0,1.3fr);gap:0 18px;border:0;padding:0;height:100%}.go .w{font-size:16px}.go .tg p{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.go:hover .nm b{text-decoration:underline}
+.go{text-decoration:none;display:block;height:100%;border-top:1px solid var(--line)}.go .tg{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.3fr);gap:0 18px;border:0;padding:0;height:100%}.go .w{font-size:16px}.go .tg p{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.go:hover .nm b{text-decoration:underline}
 
 /* 비중, 성적 */
 .two{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 72px;align-content:start}.two h2{margin-bottom:8px}.two .mix{border:0;padding:0;align-content:start}@media(min-width:1000px){.two .bar{height:120px}.two .bar>i{font-size:34px}}.lead{font-size:18px;line-height:1.6}
@@ -88,7 +88,7 @@ main{display:grid;min-height:0}
 @media(min-width:1000px) and (max-height:800px){table.evt td,table.evt th{padding-top:3px;padding-bottom:3px;font-size:15px}table.evt small{font-size:13px}.ah{font-size:19px}.tg{min-height:56px;padding:7px 0}}
 .tg{word-break:keep-all}
 @media(max-width:600px){.evt small{display:none!important}.go .w{font-size:13.5px;letter-spacing:0}}
-.tg tf-j{display:none}.go .nm{grid-area:1/1}.go .w{grid-area:1/2}.go .pb{grid-area:1/3}.go .tg p{grid-area:1/4}
+.tg tf-j{display:none}.go .nm{grid-area:1/1}.go .w{grid-area:1/2}.go .tg p{grid-area:1/3}
 @media(max-width:600px){.go .tg{align-content:center}.go .tg p{grid-area:2/2/auto/-1;display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.go .nm{grid-row:1/3}}
 /* 처음 보는 사람을 위한 한 줄 풀이 */
 .ex{font-size:15px;line-height:1.45;color:var(--soft);padding:0 2px 10px}.ex b{color:var(--ink);font-weight:700}.tgs .ex{padding:8px 0 0;border-top:1px solid var(--line);font-size:14px}
@@ -127,7 +127,7 @@ mark{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);fon
 @media(min-width:601px) and (max-width:1100px){.split:not(:has(.ans)) .tabs{gap:9px}}@media(max-width:600px){.split:not(:has(.ans)) .tabs{gap:5px}}
 @media(max-width:1100px){.split:not(:has(.ans)) .tabs .dot{display:none}}
 @media(max-width:600px){.split:not(:has(.ans)) :is(#tab0,#tab1,#tab2) small{display:inline;font-size:12px}}
-.con2{display:none}@media(max-height:860px) and (min-width:601px){.side .con{display:none}.con2{display:block;margin-top:14px;font-size:15px;line-height:1.5}.con2 b{display:block}}
+.con2{display:none}@media(max-height:849px) and (min-width:601px){.side .con{display:none}.con2{display:block;margin-top:14px;font-size:15px;line-height:1.5}.con2 b{display:block}}
 @media(max-width:600px){.side .con{display:none}.con2{display:block;margin-top:12px;font-size:15px;line-height:1.5}.con2 b{display:block}}
 
 /* 휴대폰: 탭 이름이 화면 끝에서 반만 보이지 않게 여덟 개를 한 줄에(12/24 석스님 "글자 깨지는데.. 디테일하게") */
@@ -141,3 +141,13 @@ mark{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);fon
 .side>div:has(>.word),.page>div:has(>.word){container-type:inline-size}.word{white-space:nowrap;font-size:min(clamp(38px,3.7vw,52px),calc(100cqi / var(--n) / .94))}
 .gauge .sub span{white-space:nowrap}.gauge .sub{gap:8px}
 @media(max-width:999px){.word{font-size:min(36px,calc(100cqi / var(--n) / .94))}}@media(max-width:600px){.word{font-size:28px}}
+
+/* 답이 바뀌는 때: 왼쪽은 무슨 일, 오른쪽은 바뀐 답과 할 일 */
+.stay{font-size:17px;line-height:1.5}.fl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4px 28px;align-items:center;border-top:1px solid var(--line);padding:12px 0;margin-top:0}.stay+.fl{margin-top:10px}
+.fl b{font-size:19px;line-height:1.35;font-weight:700}.fl small{display:block;font-size:15px;line-height:1.4;color:var(--soft)}.fl li{font-size:16px;line-height:1.45;padding-left:14px;position:relative}.fl li:before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--soft)}.fl li small{font-size:14px;line-height:1.35}
+.fl>p{display:flex;align-items:center;gap:6px 14px;font-size:16px;line-height:1.4}.fl>p:before{content:"→";color:var(--soft);font-size:20px}.fl mark{flex:none;font-size:18px;font-weight:800;white-space:nowrap}
+.nx{border-top:1px solid var(--line);padding:12px 0;font-size:16px}.nx b{font-weight:700;margin-right:6px}
+.ft{display:flex;justify-content:space-between;align-items:baseline;gap:6px 24px;border-top:1px solid var(--line);padding-top:10px;font-size:14px;line-height:1.5;color:var(--soft)}
+.how{position:relative;flex:none}.how summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}.how summary::-webkit-details-marker{display:none}.how>div{position:absolute;z-index:5;right:0;bottom:calc(100% + 8px);width:min(400px,86vw);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 14px 34px #0003;font-size:15px}.how ul{margin:8px 0}.how li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:6px 0}
+.t1 .fl{padding:8px 0}.t1 .stay{font-size:16px}.t1 .stay+.fl{margin-top:6px}.t2 .fl{padding:5px 0}.t2 .fl b{font-size:17px}.t2 .fl li{font-size:15px;line-height:1.35}.t2 .fl>p{font-size:15px}.t2 .ft{padding-top:6px}
+@media(max-width:600px){.fl{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 0}.fl b{font-size:18px}.fl>p{font-size:15px;gap:6px 10px}.fl mark{font-size:16px}.ft{flex-direction:column}.how{align-self:stretch}.how>div{position:static;width:auto;margin-top:8px;box-shadow:none}}

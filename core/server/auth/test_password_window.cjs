@@ -3,6 +3,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), c = require('crypto'), vm = require('vm'), { spawn } = require('child_process');
 const R = path.resolve(__dirname, '../../..'), T = fs.mkdtempSync(path.join(os.tmpdir(), 'pwwin-')), shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
 const OLD_R = 'radar-old', OLD_S = 'stock-old', OLD_Q = 'refs-old', NEW = 'one-new-pw', NEW2 = 'two-new-pw', ID = 'tester';
+const PUBLIC = []; // 옛 아이디 줄(공개 파일에 확인용 값이 든 것)
 let fail = 0, n = 0; const t = (m, ok, x = '') => { n++; if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + m, ok ? '' : x); };
 /* 계정 저장소 — 저장소의 Code.gs 그대로 */
 const rows = [], files = {}, props = { SHEET_ID: 's', FOLDER_ID: 'f' };
@@ -31,7 +32,7 @@ const srv = http.createServer((q, s) => {
   if (u.pathname.startsWith('/api/radar/')) { const p = http.request({ port: 8861, host: '127.0.0.1', method: q.method, path: u.pathname.replace('/api', '') + u.search, headers: { ...q.headers, 'x-radar-client-ip': String(q.headers['x-dev'] || '1') } }, (r) => { s.writeHead(r.statusCode, r.headers); r.pipe(s); }); p.on('error', () => { s.writeHead(502); s.end(); }); q.pipe(p); return; }
   if (u.pathname.startsWith('/api/')) { s.writeHead(404); return s.end(); }
   if (u.pathname.endsWith('config/backend.json')) return s.end('{"url":"http://localhost:8863/gas"}');
-  if (u.pathname.endsWith('config/accounts.json')) return s.end(JSON.stringify({ accounts: [{ h: c.createHash('sha256').update('ss-acct:' + ID).digest('hex'), role: 'master', name: '시험', remote: true }] }));
+  if (u.pathname.endsWith('config/accounts.json')) return s.end(JSON.stringify({ accounts: [{ h: c.createHash('sha256').update('ss-acct:' + ID).digest('hex'), role: 'master', name: '시험', remote: true }, ...PUBLIC] }));
   if (u.pathname.endsWith('refs_pub.json')) return s.end(JSON.stringify({ x25519: pub }));
   let f = path.join(R, u.pathname); if (f.endsWith('/')) f += 'index.html';
   try { const b = fs.readFileSync(f); s.writeHead(200, { 'content-type': mt[path.extname(f)] || 'application/octet-stream' }); s.end(b); } catch { s.writeHead(404); s.end(); }
@@ -44,42 +45,47 @@ const U = 'http://localhost:8863';
   const A = (g, fn, a) => g.evaluate(`(async()=>{const m=await import('/stock/js/core/auth.js');return (${fn})(m,${JSON.stringify(a ?? null)})})()`);
   const st = (g) => g.evaluate(() => Object.fromEntries([...document.querySelectorAll('#list li')].map((l) => [l.id.slice(2), [l.dataset.s, l.querySelector('.st').textContent, l.querySelector('.nt').textContent, l.querySelector('label') ? !l.querySelector('label').hidden : false]])));
   const run = async (g, v) => { for (const [k, x] of Object.entries(v)) await g.fill(k, x); await g.click('#go'); await g.waitForFunction(() => !document.querySelector('#go').disabled || document.querySelector('#go').hidden, null, { timeout: 60000 }); return st(g); };
-  const N = (id, pw, x = {}) => ({ '#id': id, '#pw': pw, '#pw2': pw, ...x });
+  const N = (id, pw, x = {}) => ({ '#id': id, '#pw': pw, ...x });
   /* 옛 계정과 자료 */
   const d0 = await device('/privacy/');
   t('시험 계정 만들기', (await A(d0, `async(m,a)=>{const r=await m.signup(a);m.vaultSet('ss.plans',{memo:'처음 자료',n:123});await new Promise(r=>setTimeout(r,2600));return r.ok}`, { id: ID, email: 'a@b.co', pw: OLD_S, pw2: OLD_S })) && files && Object.keys(files).length === 1);
+  const d1 = await device('/privacy/'); await A(d1, `async(m,a)=>m.login(a[0],a[1])`, [ID, OLD_S]);
   /* 1. 로그인 안 된 기기에서 */
   let g = await device();
   if (shots) await g.screenshot({ path: shots + '/1.png' });
-  await g.fill('#id', ID); await g.fill('#pw', NEW); await g.fill('#pw2', 'x'); await g.click('#go'); await g.waitForTimeout(200);
-  t('두 칸이 다르면 멈춤', (await g.textContent('#err')).includes('서로 다릅니다') && fs.readFileSync(gatef, 'utf8').includes('2026-12-01'));
   let s = await run(g, N(ID, NEW));
   t('지금 비밀번호 없이는 아무것도 안 바뀜', s.server[0] === 'bad' && s.server[3] && s.stock[1] === '' && rows.length === 2, JSON.stringify(s));
   if (shots) await g.screenshot({ path: shots + '/2.png' });
   s = await run(g, { '#c-server': 'wrong' }); t('틀린 지금 비밀번호도 막힘', s.server[0] === 'bad' && fs.readFileSync(gatef, 'utf8').includes('2026-12-01'));
-  s = await run(g, { '#c-server': OLD_R });
-  t('레이더 바뀜, 옛 문 서비스가 꺼져 있으면 리서치는 확인 못 함, 나머지는 물음', s.server[0] === 'ok' && s.research[0] === 'bad' && s.refs[3] && s.stock[3], JSON.stringify(s));
+  /* 1회용 링크 — 지금 비밀번호 없이, 아이디와 새 비밀번호만 */
+  const K = c.randomBytes(32).toString('base64url'), setup = (until) => { const d = JSON.parse(fs.readFileSync(gatef)); d.setup = { sha256: c.createHash('sha256').update(K).digest('hex'), until }; fs.writeFileSync(gatef, JSON.stringify(d)); };
+  setup('2020-01-01T00:00:00+09:00'); let z = await device('/password/#k=' + K); s = await run(z, N(ID, NEW)); t('기한이 지난 링크는 안 됨', s.server[0] === 'bad');
+  setup('2099-01-01T00:00:00+09:00'); z = await device('/password/#k=' + 'x'.repeat(43)); s = await run(z, N(ID, NEW)); t('틀린 링크는 안 됨', s.server[0] === 'bad');
+  g = await device('/password/#k=' + K); s = await run(g, N(ID, NEW));
+  t('링크 + 아이디 + 새 비밀번호 한 번: 레이더와 로그인 모두 바뀜', s.server[0] === 'ok' && s.stock[0] === 'ok' && s.stock[2].includes('지워지지 않았'), JSON.stringify(s));
+  t('링크 값은 쓰고 나면 주소와 서버에서 사라짐', !g.url().includes('#k') && !JSON.parse(fs.readFileSync(gatef)).setup);
   if (shots) await g.screenshot({ path: shots + '/3.png' });
+  z = await device('/password/#k=' + K); s = await run(z, N(ID, 'other-pw')); t('쓴 링크는 다시 못 씀', s.server[0] === 'bad');
+  let e = await device('/privacy/');
+  t('새 비밀번호로 바로 로그인됨(자료는 아직 빈 자리)', await A(e, `async(m,a)=>(await m.login(a[0],a[1])).ok&&!m.vaultGet('ss.plans')`, [ID, NEW]));
+  e = await device('/privacy/');
+  t('옛 자료는 그대로 남아 있음', await A(e, `async(m,a)=>(await m.login(a[0],a[1])).ok&&m.vaultGet('ss.plans').n===123`, [ID, OLD_S]));
   auth(); await new Promise((r) => setTimeout(r, 900));
-  /* 2. 자료 올리다 끊김 */
+  /* 옛 비밀번호로 로그인돼 있던 기기(d0)에서 같은 두 칸 → 자료 옮김. 먼저 끊김 */
+  await d0.goto(U + '/password/'); await d0.evaluate((v) => localStorage.setItem('seokonomy-refkey-v1', v), seed.toString('base64'));
   hook = (q) => q.action === 'push' && q.box?.ct ? { ok: false, error: '시험 끊김' } : null;
-  s = await run(g, { '#c-stock': OLD_S, '#c-refs': OLD_Q });
-  t('자료 올리다 끊기면 옛 비밀번호 유지', s.stock[0] === 'bad' && s.server[0] === 'ok' && s.research[0] === 'ok' && s.refs[0] === 'ok', JSON.stringify(s));
-  hook = null; let e = await device('/privacy/');
-  t('끊긴 뒤 옛 비밀번호로 옛 자료 열림', await A(e, `async(m,a)=>(await m.login(a[0],a[1])).ok&&m.vaultGet('ss.plans').n===123`, [ID, OLD_S]));
-  /* 3. 옛 줄 닫기만 실패 */
+  s = await run(d0, N(ID, NEW)); t('자료 올리다 끊기면 알리고 옛 자료 유지', s.stock[0] === 'bad' && s.server[0] === 'ok' && s.research[0] === 'ok' && s.refs[0] === 'ok', JSON.stringify(s));
   hook = (q) => q.action === 'push' && q.box?.moved ? { ok: false, error: '시험' } : null;
-  s = await run(g, {}); t('옛 줄 닫기만 실패하면 화면에 알림', s.stock[0] === 'bad' && s.stock[2].includes('한 번 더'), JSON.stringify(s.stock));
-  hook = null; s = await run(g, {});
-  t('다시 누르면 모두 끝', Object.values(s).every((x) => x[0] === 'ok') && await g.$eval('#go', (x) => x.hidden), JSON.stringify(s));
-  if (shots) await g.screenshot({ path: shots + '/4.png' });
+  s = await run(d0, {}); t('옛 줄 닫기만 실패하면 화면에 알림', s.stock[0] === 'bad' && s.stock[2].includes('한 번 더'), JSON.stringify(s.stock));
+  hook = null; s = await run(d0, {}); t('다시 누르면 모두 끝', Object.values(s).every((x) => x[0] === 'ok') && await d0.$eval('#go', (x) => x.hidden), JSON.stringify(s));
+  if (shots) await d0.screenshot({ path: shots + '/4.png' });
   /* 4. 결과 */
   e = await device('/privacy/');
   t('새 기기: 같은 아이디 + 새 비밀번호로 같은 자료, 권한 그대로', await A(e, `async(m,a)=>{const r=await m.login(a[0],a[1]);return r.ok&&r.user.role==='master'&&m.vaultGet('ss.plans').memo==='처음 자료'}`, [ID, NEW]));
   e = await device('/privacy/');
   t('새 기기: 옛 비밀번호는 막힘', await A(e, `async(m,a)=>{const r=await m.login(a[0],a[1]);return !r.ok&&r.error.includes('새 비밀번호')}`, [ID, OLD_S]));
-  await d0.reload();
-  t('옛 비밀번호로 열려 있던 기기는 로그인이 풀림', await A(d0, `async(m)=>(await m.restoreSession())===null&&m.wasMoved()&&!localStorage.getItem('ss.sess')`));
+  e = d1; await e.reload();
+  t('옛 비밀번호로 열려 있던 다른 기기는 로그인이 풀림', await A(d1, `async(m)=>(await m.restoreSession())===null&&m.wasMoved()&&!localStorage.getItem('ss.sess')`));
   await new Promise((r) => setTimeout(r, 1800));
   t('옛 자료 파일은 옮김 표시만 남음', Object.values(files).filter((x) => x.includes('moved')).length === 1 && Object.values(files).filter((x) => x.includes('"ct"')).length === 1);
   const w = await device('/wealth/'); await w.waitForSelector('#lid'); await w.fill('#lid', ID); await w.fill('#lpw', NEW); await w.click('#lf button'); await w.waitForFunction(() => !document.body.classList.contains('locked'), null, { timeout: 20000 }).catch(() => 0);
@@ -89,9 +95,15 @@ const U = 'http://localhost:8863';
   t('서버에는 해시만', !fs.readFileSync(gatef, 'utf8').includes(NEW) && (fs.statSync(gatef).mode & 0o777) === 0o640);
   /* 5. 한 번 더(다른 새 비밀번호, 로그인된 기기) — 아이디 + 지금 비밀번호 하나 */
   g = await device(); s = await run(g, N(ID, NEW)); t('이미 이 비밀번호면 새 기기도 그대로 통과', Object.values(s).every((x) => x[0] === 'ok'), JSON.stringify(s));
-  await g.reload(); s = await run(g, N(ID, NEW2)); t('다음 바꾸기도 지금 비밀번호 확인', s.server[0] === 'bad' && s.server[3]);
-  s = await run(g, { '#c-server': NEW }); t('두 번째 바꾸기: 로그인된 기기는 한 번만 물음', Object.values(s).every((x) => x[0] === 'ok'), JSON.stringify(s));
+  await g.reload(); s = await run(g, N(ID, NEW2)); t('잠금이 풀린 기기는 두 칸만으로 바뀜', Object.values(s).every((x) => x[0] === 'ok'), JSON.stringify(s));
   e = await device('/privacy/'); t('두 번째 뒤: 새것만 열림', await A(e, `async(m,a)=>{const x=await m.login(a[0],a[1]),y=await m.login(a[0],a[2]);return !x.ok&&y.ok&&m.vaultGet('ss.plans').n===123}`, [ID, NEW, NEW2]));
+  /* 계정이 둘: 옛 아이디(공개 줄에 값이 있음)를 넣고, 기기는 지금 계정으로 로그인됨 */
+  const o = await device('/privacy/'); await A(o, `async(m,a)=>{await m.signup(a);m.vaultSet('ss.plans',{memo:'묵은 자료'});await new Promise(r=>setTimeout(r,2600))}`, { id: 'oldname', email: 'a@b.co', pw: 'long-ago', pw2: 'long-ago' });
+  const or = rows.find((x) => x[1] === 'oldname'); PUBLIC.push({ h: or[0], salt: or[5], iter: or[6], ver: or[7], role: 'master', name: '시험' });
+  g = await device('/privacy/'); await A(g, `async(m,a)=>m.login(a[0],a[1])`, [ID, NEW2]); await g.goto(U + '/password/');
+  s = await run(g, N('oldname', NEW2));
+  t('다른 계정으로 로그인된 기기에서 옛 아이디를 넣어도 한 번에 끝', s.stock[0] === 'ok' && s.stock[2].includes('방금 넣으신 아이디로'), JSON.stringify(s.stock));
+  e = await device('/privacy/'); t('옛 아이디 + 새 비밀번호로 지금 자료가 열림', await A(e, `async(m,a)=>{const r=await m.login('oldname',a);return r.ok&&r.user.role==='master'&&m.vaultGet('ss.plans').n===123}`, NEW2));
   g = await device(); s = await run(g, N('nobody1', NEW2)); t('없는 아이디는 알려 줌', s.stock[0] === 'bad' && s.stock[2].includes('아이디'));
   g = await device(); for (let i = 0; i < 5; i++) await run(g, N(ID, 'bad-guess' + i, i ? { '#c-server': 'no' } : {})); s = await run(g, N(ID, NEW2)); t('다섯 번 틀리면 막힘', s.server[1] === '잠시 막힘', JSON.stringify(s.server));
   const all = fs.readFileSync(T + '/log', 'utf8') + urls.join('\n'), sec = [OLD_R, OLD_S, OLD_Q, NEW, NEW2];

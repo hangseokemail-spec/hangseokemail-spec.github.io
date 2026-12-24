@@ -29,6 +29,7 @@ description: "석스님 AWS 서버(Lightsail 이름 Ubuntu-2gb, 옛 gugutop-aws,
 ## 2. 서버에 들어가는 법
 
 - Claude 작업 공간(클라우드)의 셸은 3.34.169.45에 바로 닿지 않아요. 먼저 서버에 안 들어가고 되는 길을 봐요: 정해진 서버 작업을 한 번 돌리기만 하면 허브 `core/runner/kick/<작업>.txt`를 바꿔 푸시, 새 정기 작업은 `core/runner/jobs.json`에 한 줄(지휘 본부 몫 — 다른 프로젝트는 스킬 「전략실 연락」으로 부탁), seoks.app 화면 배포는 서버 `deploy-site`가 푸시를 알아채 스스로 해요. root가 필요한 일(Caddy·systemd·설치·/opt 아래 앱)만 **크롬(Claude in Chrome)으로 Lightsail 웹 터미널**을 써요.
+- **서버에 들어가는 첫 길은 집 PC의 전용 열쇠예요(12/24 석스님 "키 만들어")**: 집 PC(DESKTOP-KNU9EAT)의 원격 조종 세션에서 `ssh seoks-server`(사용자 ubuntu). AWS 로그인이 필요 없어요. 열쇠 파일은 열거나 출력하거나 옮기지 않아요. PC가 꺼져 있으면 아래 웹 터미널을 써요.
   - 주소: `https://ap-northeast-2.console.aws.amazon.com/lightsail/remote/ap-northeast-2/instances/Ubuntu-2gb/terminal`
   - AWS 로그인·2단계 인증은 석스님이 해요. 로그인이 풀려 있으면 석스님께 로그인을 부탁하고 기다려요.
   - 콘솔 페이지가 "Unable to load content"면 몇 초 기다렸다 다시 읽어요.

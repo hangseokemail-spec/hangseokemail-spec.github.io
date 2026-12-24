@@ -1,47 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T18:23:14+09:00",
+ "updated": "2026-12-24T20:23:48+09:00",
  "letters": {
-  "core/b/inbox/20261223-0832-b-디자인연구-C3.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T08:46:29+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261223-0822-b-디자인연구-J1.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T08:46:29+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261222-1720-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T08:48:57+09:00",
-   "again": "2026-12-23T08:50:13+09:00",
-   "not_before": "2026-12-23T08:51:29+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261223-0825-a-takeover-디자인연구-나눈영역.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T08:51:59+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261223-0845-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T08:51:59+09:00",
-   "not_before": "2026-12-23T08:55:13+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261223-0850-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T08:51:59+09:00",
-   "not_before": "2026-12-23T08:55:13+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261223-0845-아침점검.md": {
    "app": "hq",
    "status": "fired",
@@ -487,6 +447,37 @@
    "status": "fired",
    "at": "2026-12-24T18:23:14+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNxD3QCrrK54UtVio8R"
+  },
+  "core/signal/a-takeover/inbox/20261224-1420-game-팔도유람-업그레이드.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-24T20:05:12+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261224-1421-game-비트팡팡-무대와-음표.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-24T20:05:12+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261224-1422-game-일곱-게임-독립-검토.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-24T20:05:12+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261224-1423-game-여섯-게임-보는맛-2차.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-24T20:05:12+09:00"
+  },
+  "core/signal/hq/inbox/20261224-2005-nova-디자인검수-넘김규칙.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-24T20:05:12+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNte7R1swfjoGQuugVf"
+  },
+  "core/signal/design/inbox/20261224-2030-nova-서아신문-디자인협의-통로.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-24T20:23:48+09:00"
   }
  }
 }

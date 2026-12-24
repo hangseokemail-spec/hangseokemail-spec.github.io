@@ -1,5 +1,5 @@
 /* 한 화면 = 머리줄 + 내용. 스크롤하지 않고 넘치는 것은 탭과 쪽으로. 기준은 아이패드 12.9 가로(1366×930).
-   답의 색은 셋이다. 초록 BUY, 노랑 HOLD, 빨강 SELL(석스님 2026-12-24, 펀더멘털 저울과 브리프도 같다). 주가의 오름과 내림은 따로 빨강(--up)과 파랑(--down). 나머지는 먹색과 회색(--mid)의 진하기로만 가른다. --c는 면, --t는 글자. */
+   답의 색은 셋이다. 초록 BUY, 노랑 HOLD, 빨강 위험(석스님 2026-12-24, 펀더멘털 저울과 브리프도 같다). 주가의 오름과 내림은 따로 빨강(--up)과 파랑(--down). 나머지는 먹색과 회색(--mid)의 진하기로만 가른다. --c는 면, --t는 글자. */
 :root{color-scheme:light dark;--go:light-dark(var(--ans-buy,#0b8a4b),#5fcf95);--slow:light-dark(var(--ans-wait,#d49500),#e3b81f);--slowt:light-dark(var(--ans-wait-ink,#8a5f00),#f0c04a);--stop:light-dark(var(--ans-sell,#d6332a),#ff7467);--some:light-dark(#eba69f,#b5564d);--mid:light-dark(#8a929b,#8d95a0);--on:light-dark(#fff,#121411);
 --bg:light-dark(#fff,#121411);--ink:light-dark(#171a1f,#eef0f3);--soft:light-dark(#5f6671,#a2a9b3);--line:light-dark(#e4e6ea,#2f3338);--panel:light-dark(#f5f6f8,#1c1f22);
 --up:light-dark(#d23b2f,#ff7467);--down:light-dark(#2f62cf,#7da5ff);--grid:light-dark(#eef0f2,#22262a);--gotx:var(--ink);--stoptx:var(--soft);--pad:max(28px,calc((100vw - 1480px)/2))}

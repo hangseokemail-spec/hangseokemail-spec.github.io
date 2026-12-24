@@ -363,7 +363,7 @@ function liveStockPerf(tk, L = CMP()) {
   const r = cmpTable(L, [tk], 'since')[0];
   return r && r.pct != null ? `<p class="cap perfpick">이 추천 뒤 <b data-pp="${esc(tk)}">${sgn(r.pct)}</b> (S&P ${sgn(r.spy)}) · ${esc(it.start)} 종가부터${it.live ? ' · 지금 값' : ''}</p>` : pickPerf(tk);
 }
-const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '목적 잣대'], ['counter', '반론'], ['break', '깨지는 조건']];
+const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '목적 달성'], ['counter', '반론'], ['break', '깨지는 조건']];
 const ORDER = ['flow', 'growth', 'est', 'val', 'trend', 'money', 'fit', 'counter', 'break'];
 const LV = (v) => (v?.level === 'g' || v?.level === 'ok' ? 'ok' : v?.level === 'r' || v?.level === 'warn' ? 'warn' : v?.level === 'y' || v?.level === 'mid' ? 'mid' : 'none');
 function picksOf(j) {

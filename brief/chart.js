@@ -345,7 +345,7 @@
   }
   /* 종목 화면: 석스님 2026-12-23 08:09 "수정한걸로"로 새로 짠 stock.js. 전에는 chart/view.html을 iframe으로 띄웠다(지금은 '지표 자세히'로 연다) */
   let SJ = null;
-  const stockJs = () => window.BRIEF_STOCK ? Promise.resolve() : SJ = SJ || new Promise((ok, no) => { const x = document.createElement('script'); x.src = '/brief/stock.js?v=12'; x.onload = ok; x.onerror = () => { SJ = null; no(new Error('stock.js')); }; document.head.append(x); });
+  const stockJs = () => window.BRIEF_STOCK ? Promise.resolve() : SJ = SJ || new Promise((ok, no) => { const x = document.createElement('script'); x.src = '/brief/stock.js?v=13'; x.onload = ok; x.onerror = () => { SJ = null; no(new Error('stock.js')); }; document.head.append(x); });
   async function stock(el, t) { await stockJs(); return window.BRIEF_STOCK.show(el, String(t).toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '')); }
   async function show(el, t) {
     if (t) return stock(el, t);

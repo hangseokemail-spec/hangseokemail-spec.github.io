@@ -179,6 +179,7 @@ def build(o, cfg):
     if len(broken) > .02 * len(subjects):
         raise ValueError(f'계산이 틀어진 회사가 {len(broken)}곳입니다({", ".join(broken[:5])})')
     con = {t: ((v.get('read') or {}).get('brief') or '') for i in range(8) for t, v in read(os.path.join(HUB, 'fund', f'g{i}.json')).items()}
+    why = {t: v['hchk'] for i in range(8) for t, v in read(os.path.join(HUB, 'fund', f'g{i}.json')).items() if v.get('hchk')}
     for r in rows:                                          # 가격은 맞지만 어닝콜 확인이 남은 회사(펀더멘털 why=moat, 12/24 석스님 결정). 화면이 따로 모아 보인다
         x = listed[r['t']]
         if 'buy' in r and r['buy']['a'] == 'wait' and r['f'] == 'wait' and x.get('why') == 'moat':
@@ -187,6 +188,10 @@ def build(o, cfg):
             r['mk'] = x.get('rk')                          # none·old는 아직 읽지 않음, split·check는 읽었지만 통과 못 함
         if 'buy' in r and x.get('est'):
             r['est'] = 1                                   # 주식 수를 추정해 계산한 회사. 답과 가격 옆에 "추정"을 적는다
+        if 'buy' in r and x.get('hc'):
+            r['hc'] = why.get(r['t']) or x['hc']           # 펀더멘털이 '팔라'의 근거를 다시 확인하는 회사. sell.a는 채점하려고 그대로 두고, 화면은 "확인 중"이라고 말한다
+        if 'buy' in r and x.get('buy_px') and x.get('price') and x['buy_px'] < x['price'] / 3:
+            r['odd'] = 1                                   # 살 가격이 주가의 3분의 1도 안 돼 계산을 다시 확인하는 회사(펀더멘털과 같은 기준). 가격을 기다릴 값처럼 적지 않는다
         if 'buy' in r and r['buy']['a'] == 'buy' and con.get(r['t']):
             r['con'] = con[r['t']]                         # 사세요 곁에 늘 가장 센 반대를 보인다
     ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]

@@ -88,6 +88,19 @@ def guessed(ticker, hub):
         return False
 
 
+def rechecking(ticker, hub):
+    """펀더멘털이 '팔라'의 근거를 다시 확인하는 회사면 그 이유 한 문장(fund/index.json의 hc, 회사 자료의 hchk). 아니면 None."""
+    try:
+        with open(os.path.join(hub, 'fund', 'index.json'), encoding='utf-8') as f:
+            row = next((r for r in json.load(f)['rows'] if r['t'] == ticker and r.get('hc')), None)
+        if not row:
+            return None
+        with open(os.path.join(hub, 'fund', f'g{row["g"]}.json'), encoding='utf-8') as f:
+            return json.load(f)[ticker].get('hchk') or row['hc']
+    except (OSError, ValueError, KeyError):
+        return None
+
+
 def needed(subject):
     return policy.gates(subject['type'], subject.get('stock_market', True))
 
@@ -104,6 +117,9 @@ def run_all(subject, cfg, asof=None, on_done=None, only=None):
             out[n] = held_back(n, subject, cfg, out[n])
             if n == 'fundamental' and out[n] and guessed(subject.get('ticker'), os.path.expanduser(cfg['cwd'])):
                 out[n] = {**out[n], 'est': 1}
+            hc = out[n] and n == 'fundamental' and rechecking(subject.get('ticker'), os.path.expanduser(cfg['cwd']))
+            if hc:
+                out[n] = {**out[n], 'hc': hc}
             if err:
                 errs[n] = err
             if on_done:

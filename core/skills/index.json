@@ -37,16 +37,16 @@
    "name": "seoks-aws-server",
    "src": "core/skills/seoks-aws-server/SKILL.md",
    "pan": "2026-12-24",
-   "sha": "9d6ed3cfd152",
-   "bytes": 15240,
+   "sha": "21cd4785540e",
+   "bytes": 15590,
    "accounts": "AB"
   },
   {
    "name": "seoks-cli-agents",
    "src": "core/skills/seoks-cli-agents/SKILL.md",
    "pan": "2026-12-24",
-   "sha": "352b90dab8d4",
-   "bytes": 5458,
+   "sha": "f548cba3e2e4",
+   "bytes": 5906,
    "accounts": "AB"
   },
   {
@@ -61,8 +61,8 @@
    "name": "seoks-design",
    "src": "core/skills/seoks-design/SKILL.md",
    "pan": "2026-12-24",
-   "sha": "28358d7187b2",
-   "bytes": 13236,
+   "sha": "bd09d89e082c",
+   "bytes": 14008,
    "accounts": "AB"
   },
   {
@@ -92,17 +92,17 @@
   {
    "name": "seoks-hq-contact",
    "src": "core/skills/seoks-hq-contact/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "d525ae733e9c",
-   "bytes": 7986,
+   "pan": "2026-12-24",
+   "sha": "8c91b349ac12",
+   "bytes": 8196,
    "accounts": "AB"
   },
   {
    "name": "seoks-hub-register",
    "src": "core/skills/seoks-hub-register/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "d99d25b5ec22",
-   "bytes": 8934,
+   "sha": "7b7c914b042e",
+   "bytes": 8975,
    "accounts": "AB"
   },
   {
@@ -124,9 +124,9 @@
   {
    "name": "seoks-storage",
    "src": "core/skills/seoks-storage/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "9b03d29d74eb",
-   "bytes": 4391,
+   "pan": "2026-12-24",
+   "sha": "aa4a8203a1cd",
+   "bytes": 4454,
    "accounts": "AB"
   },
   {

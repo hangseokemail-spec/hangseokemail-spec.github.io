@@ -22,12 +22,12 @@ sys.path.insert(0, os.path.join(HERE, 'find'))
 import apps  # noqa: E402
 import find  # noqa: E402
 
-RULES = 'evo/2'                                         # 2 = 조금이라도 나으면 바꾼다(12/23 석스님). 채점하는 법은 evo/1 그대로다
+RULES = 'evo/2'                                         # 2 = 검증 기준(find/README.md 4절)을 통과하면 바꾼다(12/24 석스님). 채점하는 법은 evo/1 그대로다
 UTC, KST = dt.timezone.utc, dt.timezone(dt.timedelta(hours=9))
 TURN, READY, CAP, TWIN, DRAWS = 20, 12, 20, .9, 4000    # 한 세대의 거래일 수, 참고 구간을 내는 묶음 수, 정원, 같은 방법으로 보는 겹침, 재추출 수
 CALM, SLOW, IDLE = 60, 20, 40                           # 시장 앱이 평소 몫을 보는 날 수와 가장 적은 날 수, 이만큼 채점돼도 답이 없으면 뺀다
 KEEP = ('now', 'now+mem', 'mem', 'prev')                        # 버리지 않는 방법
-SOON, WAIT = 4, 6                                       # 과거 시험을 끝까지 넘은 재료가 든 방법, 그 밖의 방법이 겨뤄야 하는 겹치지 않는 묶음 수
+SOON, WAIT, SLOW = 4, 6, 40                                       # 겨뤄야 하는 겹치지 않는 묶음 수: 과거 시험을 끝까지 넘은 재료가 들었거나 결과가 SLOW 거래일 이상 걸리는 앱은 SOON, 그 밖은 WAIT
 SKIP = ('id', 't', 'group')
 
 
@@ -224,7 +224,7 @@ def blocks(days, span):
 
 def compare(app, score, genes, champ='now', seed=7, since=0):
     """지금 방법과의 차이 {방법: {days, blocks, diff, every, better, ci, sure}}.
-    better = 겹치지 않는 묶음으로 재도, 모든 날로 재도 지금보다 조금이라도 낫다(최소 묶음 수는 있어야 한다).
+    better = 검증 기준의 실전 몫: 필요한 묶음 수(need)를 채웠고, 겹치지 않는 묶음으로 재도 모든 날로 재도 지금보다 낫다.
     ci·sure는 막는 조건이 아니라 함께 보는 값: 여러 후보를 함께 본 95% 구간과, 그 아래 끝도 0보다 큰가. since = 앱이 바뀐 날의 자리"""
     out, D = {}, {}
     for g in genes:
@@ -235,7 +235,7 @@ def compare(app, score, genes, champ='now', seed=7, since=0):
         D[i] = {d: score[i][d] - score[champ][d] for d in blocks(days, app['span'])}
         out[i] = {'days': len(days), 'blocks': len(D[i]), 'diff': round(st.fmean(D[i].values()), 5) if D[i] else None,
                   'every': round(st.fmean(score[i][d] - score[champ][d] for d in days), 5) if days else None, 'by': [round(x, 4) for x in D[i].values()], 'sure': False}
-        c, need = out[i], SOON if any(k.startswith('x_') for k in g['w']) else WAIT
+        c, need = out[i], SOON if app['span'] >= SLOW or any(k.startswith('x_') for k in g['w']) else WAIT
         c['need'], c['better'] = need, bool(c['blocks'] >= need and c['diff'] > 0 and c['every'] > 0)
     ready = [i for i in D if len(D[i]) >= READY and st.pstdev(D[i].values()) > 0]
     if not ready:

@@ -43,3 +43,6 @@
 .bs .tp{min-width:0}
 @media(min-width:1001px) and (max-width:1250px){.bs .hd{gap:10px 14px}.bs .hd h1,.bs .px b{font-size:26px}.bs .go a{padding:0 12px}.bs .find input{width:128px}}
 @media(min-width:1001px){#v-chart .bs>.say+.find{margin-top:0;align-self:start}}
+/* 창이 낮으면 할 일 목록을 눌러 겹치게 하지 않는다. 가운데 줄이 목록 높이만큼은 지키고, 모자라면 화면을 아래로 넘겨 본다(차트는 그 높이를 따라간다) */
+@media(min-width:1001px){#v-chart .bs{height:auto;min-height:calc(100dvh - var(--hd,58px))}#v-chart .bs.v1{grid-template-rows:auto minmax(min-content,1fr) 226px}.bs.v1 .mid{grid-template-rows:minmax(min-content,1fr)}.bs.v1 .cc{contain:size}.bs.v1 .lad{flex-basis:auto;flex-shrink:0}#v-chart .bs .lad li{flex:1 0 auto}}
+@media(min-width:1001px) and (max-height:880px){#v-chart .bs.v1{grid-template-rows:auto minmax(min-content,1fr) 216px}}

@@ -7,6 +7,7 @@
 | **가판대**(맨 위 폴더의 `index.html` `hub.js` `home.js` `projects.json` `summaries.json` `icons/` `market/` `play/` `people/` `bio/` `library/` `tools/`)·프로그램 등록 | **고치기 전에 `tools/GUIDE.md`를 처음부터 끝까지**. 다른 문서에 적힌 '허브 CLAUDE.md 0~6절'은 모두 그 파일의 절 번호다 |
 | `chart/` `stock/` `dangol/` `wealth/` `radar/` `brief/` 등 앱 폴더 | 그 폴더의 지침(`chart/CLAUDE.md`·`stock/CLAUDE.md` …). 다른 작업의 앱은 고치지 않는다 |
 | **게임**(구구탑·블록팡·오목·칠교·팔도유람·명화 탐정·몽글시티·헌터 필드 `city-monster/`·비트 팡팡·새 게임) | `core/game/README.md` — 지휘는 게임 개발팀(game, 12/24 석스님) |
+| **게임이 아닌 아이용 앱**(배우기·읽기와 쓰기·습관·그리기와 만들기·기록) | `core/kids/README.md` — 아이 앱 개발팀(kids, 12/24 석스님) |
 | 계정 B 실행기 | `core/b/CHANNEL.md` |
 | 그 밖의 지휘 본부 일 | `core/NOW.md` → `core/WIKI.md`에서 필요한 절만 → `core/projects/hq.md` 해당 줄 |
 

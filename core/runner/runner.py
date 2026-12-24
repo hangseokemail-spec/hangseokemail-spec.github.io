@@ -722,6 +722,15 @@ def ahead(d):
         return 0
 
 
+def lost_alternate(d):
+    """백업 거울의 객체를 빌려 쓰는 사본(disk.py share, 12/24)인데 그 거울이 사라졌나 — 그러면 사본을 새로 받아야 한다."""
+    try:
+        with open(os.path.join(d, '.git', 'objects', 'info', 'alternates'), encoding='utf-8') as f:
+            return any(p.strip() and not os.path.isdir(p.strip()) for p in f)
+    except OSError:
+        return False
+
+
 def own_sparse(d, repo, own):
     """작업용 따로 사본(own_clone)에는 큰 그림 파일을 펼치지 않는다(12/24 디스크 90%). own_full 에 적힌 사본(배포)은 전부 펼침."""
     conf = (SERVER.get('repos') or {}).get(repo) or {}
@@ -743,7 +752,10 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, k
     원격 위에 다시 얹는다(옛 장부로 돌아가 다른 값을 적지 않게). 얹다 부딪히면 사본을 그대로 두고 멈춘다(사람이 봐야 함)."""
     d = repo_dir(lane, repo, branch, own)
     base = repo_dir(lane, repo, branch)
-    if own and not os.path.isdir(os.path.join(d, '.git')) and os.path.isdir(os.path.join(base, '.git')):
+    if lost_alternate(d):
+        say(f'{os.path.basename(d)}: 빌려 쓰던 백업 거울이 없어 새로 받음')
+        shutil.rmtree(d, ignore_errors=True)
+    if own and not os.path.isdir(os.path.join(d, '.git')) and os.path.isdir(os.path.join(base, '.git')) and not lost_alternate(base):
         # 처음 한 번은 이미 받아 둔 사본의 .git을 베낌(새로 받기보다 싸다) — 아래 fetch·reset이 최신으로 맞춤
         tmp = d + '.new'
         shutil.rmtree(tmp, ignore_errors=True)

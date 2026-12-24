@@ -313,7 +313,7 @@ async function showFlow(date, active) {
   windIn($('#slot-flow'), cur && ['tc', 'lq'].includes(cur.dataset.t) ? cur.dataset.t : 'tc', 'flow');
 }
 async function showChart(t, active) {
-  await need('chart.js?v=39');
+  await need('chart.js?v=40');
   if (!active()) return;
   if (window.BRIEF_CHART) return window.BRIEF_CHART.show($('#v-chart'), t);
   $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
@@ -327,7 +327,7 @@ async function showLens(date, active) {
   $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
 async function showPort(active) {
-  await need('port.js?v=21');
+  await need('port.js?v=22');
   if (!active()) return;
   if (window.BRIEF_PORT) return window.BRIEF_PORT.show($('#v-port'));
   $('#v-port').innerHTML = failBox('Model Port 화면을 불러오지 못했습니다.');

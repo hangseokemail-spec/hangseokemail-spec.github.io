@@ -114,6 +114,8 @@ def collect(hub, extra, now, private, before, only=None):
             if old:
                 apps[key], notes = old, notes + prev
             continue
+        for n in prev:                                            # 앱이 답의 이름만 바꾼 것은 답이 바뀐 것이 아니다
+            n.update({x: a.get('renamed', {}).get(n[x], n[x]) for x in ('k', 'say', 'was') if x in n})
         mine, state, asof = prev, '자료 없음', old.get('asof')
         try:
             got = a['read'](hub, extra)

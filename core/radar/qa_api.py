@@ -748,6 +748,21 @@ class Gate:
             return self.hmac.compare_digest(d, g['hash'])
         return bool(PW_SHA256) and self.hmac.compare_digest(self.h.sha256((pw or '').encode('utf-8')).hexdigest(), PW_SHA256)
 
+    def setup_ok(self, k):
+        """비밀번호를 잊었을 때의 1회용 링크 — gate.json setup {sha256, until}. 새 비밀번호를 정하면 set_pw가 지운다."""
+        try:
+            s = json.load(open(os.path.join(GATE_DIR, 'radar', 'gate.json'), encoding='utf-8')).get('setup') or {}
+            return (isinstance(k, str) and len(k) >= 40 and dt.datetime.fromisoformat(s['until']) > now()
+                    and self.hmac.compare_digest(self.h.sha256(k.encode()).hexdigest(), s['sha256']))
+        except Exception:  # noqa: BLE001
+            return False
+
+    def has_setup(self):
+        try:
+            return bool(json.load(open(os.path.join(GATE_DIR, 'radar', 'gate.json'), encoding='utf-8')).get('setup'))
+        except Exception:  # noqa: BLE001
+            return False
+
     def set_pw(self, pw):
         """새 비밀번호의 소금+해시만 자료 폴더 radar/gate.json에(평문 없음). 서버 작업 radar-sync가 비공개 장부로 옮겨 보관한다."""
         salt = self.secrets.token_bytes(16)
@@ -1197,19 +1212,22 @@ def serve(store, port, allow_origin, gate=None, vault=None):
 
         def _passwd_post(self):
             """POST /api/radar/passwd {pw, cur?} — 금융 앱 비밀번호 창(/password/, 12/24 석스님). 새 값이 지금 값과 같으면 그대로 통과,
-            다르면 지금 비밀번호(cur)가 맞아야 바꾼다. 틀린 시도는 로그인과 같은 몫으로 센다. 받은 값은 어디에도 찍지 않음."""
+            다르면 1회용 링크 값(k) · 잠금이 풀린 기기(쿠키) · 지금 비밀번호(cur) 가운데 하나가 맞아야 바꾼다(12/24 19:58 석스님 "지금 비번 무시하고"). 틀린 시도는 로그인과 같은 몫으로 센다. 받은 값은 어디에도 찍지 않음."""
             ip = self._ip()
-            if gate.blocked(ip):
-                return self._send(429, {'ok': False, 'error': '여러 번 틀려서 10분 동안 막혔어요'})
             try:
                 b = json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 2000)).decode('utf-8')) or {}
                 pw, cur = b.get('pw') or '', b.get('cur') or ''
                 assert isinstance(pw, str) and isinstance(cur, str) and 4 <= len(pw) <= 100
             except Exception:  # noqa: BLE001
                 return self._send(400, {'ok': False, 'error': '새 비밀번호를 확인해 주세요'})
+            trusted = gate.setup_ok(b.get('k')) or self._authed()
+            if not trusted and gate.blocked(ip):
+                return self._send(429, {'ok': False, 'error': '여러 번 틀려서 10분 동안 막혔어요'})
             same = gate.check_pw(pw)
+            if same and gate.setup_ok(b.get('k')):   # 링크는 한 번 쓰면 끝
+                gate.set_pw(pw)
             if not same:
-                if not gate.check_pw(cur):
+                if not trusted and not gate.check_pw(cur):
                     gate.fail(ip)
                     return self._send(401, {'ok': False, 'need': 'cur', 'error': '지금 비밀번호가 달라요' if cur else '지금 비밀번호가 필요해요'})
                 try:
@@ -1297,7 +1315,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             if '/workroom/' in path + '/':
                 return self._workroom(path, 'GET')
             if path.endswith('/radar/qa/health') or path.endswith('/radar/health'):
-                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name(), 'passwd': True,   # passwd: 비밀번호 창 길이 켜진 판인지 밖에서 알게
+                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name(), 'passwd': 2, 'link': bool(gate and gate.has_setup()),   # passwd: 비밀번호 창 길이 켜진 판인지 밖에서 알게
                                         'keys': [n for n, _ in server_keys()]})   # 이름(A·B)만 — 예비 키를 못 읽는 설치를 밖에서 알게(12/23)
             if path.endswith('/radar/me'):
                 # 12/8까지 받은 쿠키는 Path=/api/radar — 여기 오면 같은 값을 /api 전체로 다시 심어 /api/wealth에도 닿게(새 토큰 아님)

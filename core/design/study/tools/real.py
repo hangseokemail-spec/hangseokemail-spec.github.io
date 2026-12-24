@@ -70,7 +70,7 @@ def check(team):
 
 
 def public():
-    keep = [k for k in NEED if k != 'files'] + ['country', 'proof']
+    keep = [k for k in NEED if k != 'files'] + ['country', 'proof', 'age']
     out = [{k: r[k] for k in keep if k in r and not (k == 'country' and r['team'] == 'O' and r[k] != 'KR')} | {'n': len(r['files'])} for _, _, r in rows()]
     with open(os.path.join(H, 'real.jsonl'), 'w', encoding='utf-8') as f:
         f.writelines(json.dumps(r, ensure_ascii=False) + '\n' for r in out)

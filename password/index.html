@@ -21,6 +21,8 @@ input{font:inherit;font-size:17px;font-weight:400;width:100%;min-height:48px;pad
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 button{font:inherit;font-weight:700;min-height:52px;border:0;border-radius:10px;background:var(--go);color:var(--on);cursor:pointer}
 button:disabled{opacity:.55}
+.pwr{display:grid;grid-template-columns:1fr auto;gap:8px}#eye,#copy{min-height:48px;padding:0 16px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:15px}
+.cmd{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}code{font-size:14px;overflow-wrap:anywhere}
 .err{margin:0;color:var(--bad);font-size:15px}.err:empty{display:none}
 ul{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid var(--line)}
 li{padding:13px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:baseline}
@@ -37,26 +39,24 @@ li label{grid-column:1/-1;margin-top:8px}
 <script src="/home.js?v=1222a" data-head=".back"></script>
 <main>
 <h1>금융 앱 비밀번호 바꾸기</h1>
-<p class="lead">새 비밀번호를 한 번 정하면 아래 앱에 모두 적용됩니다. 아이디와 저장된 자료는 그대로입니다.</p>
+<p class="lead">아이디와 앞으로 쓸 비밀번호를 한 번만 넣으면 모든 금융 앱이 이 비밀번호로 바뀝니다.</p>
 <form id="f" autocomplete="on">
-  <label>노후 설계와 자산관리사에서 쓰는 아이디<input id="id" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
-  <label>새 비밀번호<input id="pw" name="new-password" type="password" autocomplete="new-password" required></label>
-  <label>새 비밀번호 한 번 더<input id="pw2" type="password" autocomplete="new-password" required></label>
+  <label>아이디<input id="id" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+  <label>앞으로 쓸 비밀번호<span class="pwr"><input id="pw" name="new-password" type="password" autocomplete="new-password" minlength="4" required><button type="button" id="eye" aria-pressed="false">보기</button></span></label>
   <ul id="list" aria-live="polite">
     <li id="r-server"><b>실적 레이더, 자산관리사 장부, 브리프 포트, AI 작업실</b><span class="st"></span><p class="nt"></p>
       <label hidden>지금 실적 레이더 비밀번호<input id="c-server" type="password" autocomplete="off"></label></li>
     <li id="r-stock"><b>노후 설계, 전략 실험실, 자산관리사 로그인</b><span class="st"></span><p class="nt"></p>
-      <label hidden>지금 노후 설계 비밀번호<input id="c-stock" type="password" autocomplete="off"></label></li>
-    <li id="r-research"><b>글로벌 리서치</b><span class="st"></span><p class="nt"></p></li>
-    <li id="r-refs"><b>석코노미 원문 링크</b><span class="st"></span><p class="nt"></p>
-      <label hidden>원문 링크를 열 때 쓰던 옛 비밀번호<input id="c-refs" type="password" autocomplete="off"></label></li>
+      <label hidden>옛 비밀번호(기억나실 때만)<input id="c-stock" type="password" autocomplete="off"></label></li>
+    <li id="r-research"><b>글로벌 리서치</b><span class="st"></span><p class="nt"></p><div class="cmd" hidden><code data-textfit="off">sudo bash /srv/seoks/hub/core/server/auth/install.sh --update</code><button type="button" id="copy">복사</button></div></li>
+    <li id="r-refs"><b>석코노미 원문 링크</b><span class="st"></span><p class="nt"></p></li>
   </ul>
   <p class="err" id="err" role="alert"></p>
   <button id="go">모두 바꾸기</button>
 </form>
 </main>
 <script type="module">
-import { changePassword } from '/stock/js/core/auth.js';
+import { changePassword } from '/stock/js/core/auth.js?v=20261224-7';
 const $ = (s) => document.querySelector(s), V = (s) => $(s).value;
 /* 비밀번호는 이 화면의 기억에만 있고 주소·저장소·기록에 남기지 않는다. 서버에는 https 본문으로만 보내고, 서버는 확인용 값만 둔다. */
 function row(k, s, st, note = '', ask = false) {
@@ -67,11 +67,12 @@ function row(k, s, st, note = '', ask = false) {
 const post = async (p, b) => { const r = await fetch('/api/radar/' + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); const j = await r.json().catch(() => ({})); return { status: r.status, ...j }; };
 const NET = '서버가 답하지 않습니다. 잠시 뒤 다시 눌러 주세요.';
 
+let K = new URLSearchParams(location.hash.slice(1)).get('k') || ''; /* 1회용 링크 값 — 주소의 # 뒤라 서버 기록에 남지 않음 */
 async function server(pw, cur) {
   row('server', '', '바꾸는 중');
-  const r = await post('passwd', { pw, cur }).catch(() => null);
-  if (r?.ok) { row('server', 'ok', r.already ? '이미 이 비밀번호' : '바꿈'); return r; }
-  if (r?.need === 'cur') row('server', 'bad', '확인 필요', cur ? '지금 비밀번호가 맞지 않습니다. 다시 넣어 주세요.' : '지금 쓰는 비밀번호를 넣고 다시 눌러 주세요.', true);
+  const r = await post('passwd', { pw, cur, k: K }).catch(() => null);
+  if (r?.ok) { if (K) { K = ''; history.replaceState(null, '', location.pathname); } row('server', 'ok', r.already ? '이미 이 비밀번호' : '바꿈'); return r; }
+  if (r?.need === 'cur') row('server', 'bad', '확인 필요', cur ? '지금 비밀번호가 맞지 않습니다. 다시 넣어 주세요.' : K ? '이 링크는 이미 썼거나 기한이 지났습니다. 새 링크를 받아 주세요.' : '받으신 링크로 열거나, 지금 쓰는 비밀번호를 넣고 다시 눌러 주세요.', true);
   else if (r?.status === 429) row('server', 'bad', '잠시 막힘', '여러 번 틀려 막혔습니다. 10분 뒤 다시 해 주세요.', !$('#r-server label').hidden);
   else row('server', 'bad', '바꾸지 못함', r?.status === 400 ? '비밀번호는 4자 이상 100자 이하로 넣어 주세요.' : NET);
   return null;
@@ -79,14 +80,19 @@ async function server(pw, cur) {
 async function stock(id, pw, cur) {
   row('stock', '', '자료 옮기는 중', '', !$('#r-stock label').hidden);
   const r = await changePassword({ id, pw, cur });
-  if (r.ok) { row('stock', r.oldOpen ? 'bad' : 'ok', r.already ? '이미 이 비밀번호' : '바꿈', r.oldOpen ? '새 비밀번호로 열립니다. 옛 비밀번호를 막는 일이 남았으니 한 번 더 눌러 주세요.' : r.already ? '' : '새 비밀번호로 자료가 그대로 열리는 것을 확인했습니다. 다른 기기에서는 다시 로그인해 주세요.'); return !r.oldOpen; }
+  if (r.ok && r.oldOpen) { row('stock', 'bad', '한 번 더', '새 비밀번호로 열립니다. 옛 비밀번호를 막는 일이 남았으니 한 번 더 눌러 주세요.'); return false; }
+  if (r.ok) {
+    row('stock', 'ok', r.already ? '이미 이 비밀번호' : '바꿈', r.empty ? '새 비밀번호로 로그인됩니다. 전에 저장한 노후 설계 내용은 지워지지 않았고, 자산관리사나 노후 설계가 로그인돼 있는 기기에서 이 화면을 한 번 더 누르면 옮겨집니다.' : r.already ? '' : r.joined ? '이 기기에서 쓰던 계정의 자료를 방금 넣으신 아이디로 옮겼습니다. 이제 어느 기기에서나 이 아이디와 새 비밀번호로 로그인해 주세요.' : '저장된 자료도 그대로 옮겼습니다. 다른 기기에서는 새 비밀번호로 로그인해 주세요.', r.empty);
+    return true;
+  }
   row('stock', 'bad', '확인 필요', r.error, r.need === 'cur');
   if (r.need === 'id') $('#id').focus();
   return false;
 }
 function research(s) {
+  $('.cmd').hidden = s !== 'wrong';
   if (s === 'ok') row('research', 'ok', '열림', '새 비밀번호로 열리는 것을 확인했습니다.');
-  else if (s === 'wrong') row('research', 'bad', '아직 옛 비밀번호', '서버에서 연결 명령을 한 번 실행하면 이 비밀번호를 함께 씁니다.');
+  else if (s === 'wrong') row('research', 'bad', '아직 옛 비밀번호', '서버 터미널에서 아래 한 줄을 한 번만 실행하면 이 비밀번호로 열립니다.');
   else row('research', 'bad', '확인하지 못함', '잠시 뒤 다시 눌러 주세요.');
   return s === 'ok';
 }
@@ -104,7 +110,7 @@ async function fits(seed, pub) {
   } catch { return false; }
 }
 async function refs(tries) {
-  row('refs', '', '확인하는 중', '', !$('#r-refs label').hidden);
+  row('refs', '', '확인하는 중');
   try {
     const had = await fetch('/api/radar/refkey', { cache: 'no-store' });
     const pub = (await (await fetch('/core/seokonomy/refs_pub.json', { cache: 'no-cache' })).json()).x25519;
@@ -115,22 +121,24 @@ async function refs(tries) {
     if (!raw) { await import('/core/ui/keep.js?v=1').catch(() => 0); raw = await window.SeoksKeep?.get('seokonomy-ref'); }
     let seed = raw ? un(raw) : null;
     if (!seed || !(await fits(seed, pub))) { seed = null; for (const t of tries) if (t) { const s = await seedOf(t); if (await fits(s, pub)) { seed = s; break; } } }
-    if (!seed) { row('refs', 'bad', '옛 비밀번호 필요', V('#c-refs') ? '이 비밀번호로는 원문이 열리지 않습니다.' : '원문을 열어 본 기기에서 이 화면을 열거나, 옛 비밀번호를 한 번 넣어 주세요. 다른 앱은 이것 없이도 바뀝니다.', true); return false; }
+    if (!seed) { row('refs', '', '나중에 자동으로', '원문을 열어 본 기기에서 석코노미를 한 번 열면 저절로 이어집니다.'); return true; }
     if (!(await post('refkey', { k: b64(seed) })).ok) throw 0;
     row('refs', 'ok', '열림'); return true;
   } catch { row('refs', 'bad', '확인하지 못함', NET); return false; }
 }
+$('#eye').onclick = () => { const p = $('#pw'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; $('#eye').textContent = on ? '가리기' : '보기'; $('#eye').setAttribute('aria-pressed', on); };
+$('#copy').onclick = async () => { await navigator.clipboard.writeText($('.cmd code').textContent).catch(() => 0); $('#copy').textContent = '복사됨'; };
 $('#f').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const id = V('#id').trim(), pw = V('#pw'), b = $('#go'), err = $('#err'); err.textContent = '';
-  if (pw !== V('#pw2')) { err.textContent = '새 비밀번호 두 칸이 서로 다릅니다.'; $('#pw2').focus(); return; }
   b.disabled = true; b.textContent = '바꾸는 중';
-  const cs = V('#c-server'), ck = V('#c-stock'), cr = V('#c-refs');
+  const cs = V('#c-server'), ck = V('#c-stock');
   try {
     const s = await server(pw, cs);   /* 여기서 본인 확인이 끝나야 다음 앱으로 넘어간다 */
     if (!s) { err.textContent = '실적 레이더에서 멈춰 나머지 앱은 아직 바꾸지 않았습니다.'; return; }
-    const a = research(s.research), c = await refs([cr, ck, cs, pw]), d = await stock(id, pw, ck);
-    if (a && c && d) { $('#pw').value = $('#pw2').value = ''; b.hidden = true; document.querySelectorAll('#f > label').forEach((l) => { l.hidden = true; }); $('.lead').textContent = '모두 끝났습니다. 이제 모든 금융 앱이 새 비밀번호로 열립니다.'; scrollTo({ top: 0, behavior: 'smooth' }); }
+    const a = research(s.research), c = await refs([ck, cs, pw]), d = await stock(id, pw, ck);
+    if (a && c && d && $('#r-stock label').hidden) { $('#pw').value = ''; b.hidden = true; document.querySelectorAll('#f > label').forEach((l) => { l.hidden = true; }); $('.lead').textContent = '모두 끝났습니다. 이제 모든 금융 앱이 새 비밀번호로 열립니다.'; scrollTo({ top: 0, behavior: 'smooth' }); }
+    else if (c && d) err.textContent = a ? '' : `글로벌 리서치만 남았습니다. ${$('.cmd').hidden ? '잠시 뒤 다시 눌러 주세요.' : '위 한 줄을 실행하면 끝납니다.'}`;
     else err.textContent = '초록색으로 표시된 앱은 끝났습니다. 남은 앱의 안내대로 한 뒤 다시 눌러 주세요.';
   } catch (e) { err.textContent = '중간에 멈췄습니다. 다시 눌러 주세요. 끝난 앱은 그대로 유지됩니다.'; console.error(e?.name); }
   finally { b.disabled = false; b.textContent = '다시 바꾸기'; }
