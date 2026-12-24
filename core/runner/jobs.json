@@ -1387,7 +1387,7 @@
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "where_why": "키 없음·표준 라이브러리 · 공개된 세 앱(regime·ta·fund)의 답과 서버 시세 풀만 읽음",
-   "mem_mb": 90,
+   "mem_mb": 150,
    "mem_src": "잼 93MB(12/22 클라우드 499곳, CPU 약 1분) — 작은 자리에서 돎",
    "timeout_min": 45,
    "cron": [
@@ -1424,7 +1424,13 @@
     "ta-build"
    ],
    "after_why": "12/23 금융 신선도: 석스 콜 순위표는 타점·펀더멘털 저울의 답을 읽음 — 09:25 정시 칸이 묵은 타점으로 돌던 것. 둘 중 하나가 새로 되면 바로 다시",
-   "own_clone": "pb"
+   "own_clone": "pb",
+   "mem_mb_was": 90,
+   "seat_why": "12/24 21:11~21:48 서버 멈춤: 작은 자리(100MB 아래)에서 10분 넘게 도는 작업이 큰 자리의 무거운 작업(chart-daily)과 겹쳐 두 자리를 모두 쥐어 나머지 작업이 35분 섬 → 큰 자리 전용으로(작은 자리는 몇 분짜리 감시·자료 작업 몫)",
+   "home_first": true,
+   "home_why": "12/24 21:58 석스님 \"컴 켜 있을때는 무거운 작업 컴에서 돌려\": 집 PC가 켜져 있으면 집이 먼저(100초 안에 안 잡으면 서버). 21:11~21:48 서버에서 45분 자리를 쥔 작업",
+   "min_gap_min": 45,
+   "gap_why": "12/24 금융 신선도: 하루 17번(뒤따름·줄세움마다 10분씩, CPU 4,900초로 서버 1위) → 마지막 시작 45분 안의 뒤따름·줄세움은 묶어서 한 번(정시 칸은 그대로)"
   },
   {
    "name": "app-fresh",
@@ -2127,7 +2133,9 @@
     "reads": [
      "us_equity"
     ]
-   }
+   },
+   "fresh_if": "python3 -c \"import json,sys,os;sys.path.insert(0,os.environ['RUNNER_HUB']+'/core/data');import prices as P;h=json.load(open('d/health.json'));e=P.last_us_session().isoformat();print('기대',e,'· 늦은 종목',len(h.get('late') or []));sys.exit(0 if h.get('expected')==e and not h.get('late') else 3)\"",
+   "fresh_why": "12/24 신선도: 06:52 회차가 야후에 전날 종가가 덜 올라온 때 돌아 15종목이 하루 늦은 채 성공으로 끝남 → 옛 자료로 보고 30분 뒤 다시(3번). top100-daily-late(08:25·10:45)는 그 뒤 예비"
   },
   {
    "name": "top100-px",
@@ -6392,7 +6400,9 @@
      "futures"
     ]
    },
-   "est_min": 15
+   "est_min": 15,
+   "fresh_if": "python3 -c \"import json,sys;sys.path.insert(0,'core/data');import prices as P;a=str((((json.load(open('core/data/prices/status.json')).get('daily') or {}).get('us') or {}).get('asof')) or '')[:10];e=P.last_us_session().isoformat();print('시세 풀 미국',a,'· 기대',e);sys.exit(0 if a>=e else 3)\"",
+   "fresh_why": "12/24 신선도: 풀이 성공으로 끝나도 미국 날짜가 직전 거래일이 아니면 옛 자료 → 30분 뒤 다시(3번), 그래도면 hq 편지. app-fresh 07:05 경보와 겹쳐도 됨"
   },
   {
    "lane": "prices",
@@ -6446,7 +6456,7 @@
    "vars": {
     "KIWOOM_MODE": "real"
    },
-   "mem_mb": 60,
+   "mem_mb": 120,
    "mem_src": "추정(표준 라이브러리, 종목 하나씩 — selftest 7천 봉 수 MB)",
    "need_1201": "아니오",
    "lane": "slow",
@@ -6481,7 +6491,9 @@
     "python3 core/data/kr_stocks.py run --site \"$RUNNER_TMP/krsite\" --hub . --mode daily --minutes 45 --push"
    ],
    "timeout_min": 55,
-   "note": "O-stock-국내개별주(12/3 선생님 05:23 \"백테스트에 한국 개별주식도 넣을 수 있으면 넣자\"): 키움 ka10099 전 종목 목록(하루 한 번) + 채운 종목마다 ka10081 최신 한 쪽(오늘 봉은 시간외 20:00 뒤라 20:20) — 지난 수정주가가 바뀌면(분할·증자) 다음 채우기 회차가 처음부터. 남은 시간은 처음 채우기. 가격은 허브 stock-kr 갈래(늘 커밋 하나, kr_stocks.py가 직접 강제 올림) → 배포가 seoks.app/stock/data/kr/, 목록·요약은 허브 main. core/data/PRICES.md 11절"
+   "note": "O-stock-국내개별주(12/3 선생님 05:23 \"백테스트에 한국 개별주식도 넣을 수 있으면 넣자\"): 키움 ka10099 전 종목 목록(하루 한 번) + 채운 종목마다 ka10081 최신 한 쪽(오늘 봉은 시간외 20:00 뒤라 20:20) — 지난 수정주가가 바뀌면(분할·증자) 다음 채우기 회차가 처음부터. 남은 시간은 처음 채우기. 가격은 허브 stock-kr 갈래(늘 커밋 하나, kr_stocks.py가 직접 강제 올림) → 배포가 seoks.app/stock/data/kr/, 목록·요약은 허브 main. core/data/PRICES.md 11절",
+   "mem_mb_was": 60,
+   "seat_why": "12/24 21:11~21:48 서버 멈춤: 작은 자리(100MB 아래)에서 10분 넘게 도는 작업이 큰 자리의 무거운 작업(chart-daily)과 겹쳐 두 자리를 모두 쥐어 나머지 작업이 35분 섬 → 큰 자리 전용으로(작은 자리는 몇 분짜리 감시·자료 작업 몫)"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -6690,7 +6702,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -7751,6 +7763,7 @@
    ],
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "own_clone": "ops",
    "cmd": [
     "python3 core/runner/disk.py watch --out core/ops/disk.json"
    ],
@@ -7761,6 +7774,7 @@
      "core/ops/disk.json",
      "core/signal/hq/inbox",
      "core/ops/disk_survey.json",
+     "core/ops/disk_growth.json",
      "core/runner/kick/backup-drive.txt"
     ],
     "message": "서버 디스크 {kst_hm}(서버 disk-watch)"
@@ -7769,7 +7783,7 @@
    "where_why": "서버 디스크",
    "mem_mb": 30,
    "mem_src": "추정",
-   "note": "12/19 전략실 — nova 편지 20261217-2030(석스님 12/17 \"필요없는건 바로바로 정리 … 50% 넘으면 드라이브 백업\"): 50% 넘으면 하루 한 번 48시간 지난 임시 파일 정리·조사(disk_survey.json)·backup-drive 깨우기. 옛 줄: O-hq-서버공간(12/3 선생님 '이 공간을 효율적으로'): 매시 df — 80% 휴대폰 한 줄(하루 한 번), 90% 72시간 지난 임시 파일 자동 정리 + core/signal/hq/inbox 즉시 편지(하루 한 번). 목표 60% 아래. 괜찮을 땐 6시간마다만 기록 · 12/22: 87%인데 09:13 칸이 밀려 안 돎 — 우선 9·90분 굶음 방지(몇 초짜리)",
+   "note": "12/24 석스님 \"쌓이는 이유는 정해져 있으니 코드화 시켜서 자동으로 비우는 방법\": 원인마다 규칙(core/ops/offload.json, core/storage/README.md 1-1절)을 매시간 돌림. 오래 걸릴 수 있어 허브 공용 사본 잠금을 쥐지 않게 ops 사본으로 · 12/19 전략실 — nova 편지 20261217-2030(석스님 12/17 \"필요없는건 바로바로 정리 … 50% 넘으면 드라이브 백업\"): 50% 넘으면 하루 한 번 48시간 지난 임시 파일 정리·조사(disk_survey.json)·backup-drive 깨우기. 옛 줄: O-hq-서버공간(12/3 선생님 '이 공간을 효율적으로'): 매시 df — 80% 휴대폰 한 줄(하루 한 번), 90% 72시간 지난 임시 파일 자동 정리 + core/signal/hq/inbox 즉시 편지(하루 한 번). 목표 60% 아래. 괜찮을 땐 6시간마다만 기록 · 12/22: 87%인데 09:13 칸이 밀려 안 돎 — 우선 9·90분 굶음 방지(몇 초짜리)",
    "priority": 9,
    "starve_min": 90
   },

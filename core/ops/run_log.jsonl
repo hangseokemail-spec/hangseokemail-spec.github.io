@@ -584,3 +584,4 @@
 {"kind": "run", "date": "2026-12-24", "at": "12:37:37", "app": "hq", "task": "주문서실행기", "start": "12:21", "end": "12:42", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-24", "at": "18:54:57", "app": "brief", "task": "소화-pm", "start": "18:52", "end": "18:54", "edition": "정식", "late_min": null, "missing": 0, "note": "12/25판 — 리포트 B 2(스티펠 마이크론·방산)·블로그 1(메르)·지메일 1(야데니), 폐기 2. 주 세션 혼자 처리"}
 {"kind": "run", "date": "2026-12-24", "at": "21:12:20", "app": "seokonomy", "task": "증권가-중간", "start": "21:03", "end": "21:16", "edition": null, "late_min": null, "missing": 0, "note": "12/26호 street-mid.md 드라이브, mid.json 없음, 검색 2회, 얇은 호 예정"}
+{"kind": "run", "date": "2026-12-24", "at": "21:28:58", "app": "hq", "task": "주문서실행기", "start": "21:21", "end": "21:28", "edition": "자동", "late_min": null, "missing": null, "note": null}

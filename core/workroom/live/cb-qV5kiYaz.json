@@ -1,0 +1,11 @@
+{
+ "state": "work",
+ "at": "2026-12-24T21:22:45+09:00",
+ "ttl_h": 2,
+ "task": "팔도유람 업그레이드, 비트 팡팡 무대, 일곱 게임 독립 검토 시작",
+ "who": "cb",
+ "sid": "qV5kiYaz",
+ "step": "start",
+ "project": "B 실행기",
+ "model": "claude-opus-5-6"
+}

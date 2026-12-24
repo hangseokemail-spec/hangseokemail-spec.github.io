@@ -73,6 +73,18 @@ try:
     D.df = lambda p='/': {'pct': next(seq)}
     D.offload(conf_path=conf)
     assert os.path.exists(d3)
+    # 하루 한 번(routine)은 덜 찼어도 날짜 지난 것을 옮기고, 작은 캐시는 남긴다
+    d4, c4 = put('docs/r.pdf', 30), put('cache/x/b', 0); D.df = lambda p='/': {'pct': 40, 'used_gb': 20.0, 'total_gb': 57.0}
+    c = json.load(open(conf)); c.update(cache_keep_mb=1, causes=[{'name': '문서', 'paths': ['docs'], 'limit_gb': -1, 'rule': 'r'}, {'name': '없음', 'paths': ['nope'], 'limit_gb': 1, 'rule': 'r'}])
+    json.dump(c, open(conf, 'w'))
+    D.offload(conf_path=conf); assert os.path.exists(d4)
+    D.offload(conf_path=conf, routine=True); assert not os.path.exists(d4) and os.path.exists(c4) and all(map(os.path.exists, keep))
+    put('cache/x/big', 0, b'0' * 3_000_000); D.offload(conf_path=conf, routine=True); assert not os.path.exists(c4)
+    # 원인별 크기 기록: 이레 전과 견줘 하루에 느는 양과 70%까지 남은 날
+    g = os.path.join(T, 'g.json'); day = lambda n: f'{D.now() - D.dt.timedelta(days=n):%Y-%m-%d}'
+    json.dump({'days': {day(20): {'전체': 1}, day(5): {'전체': 15.0, '문서': 0}}}, open(g, 'w'))
+    over = D.growth(c, g); j = json.load(open(g))
+    assert len(over) == 1 and over[0].startswith('문서') and j['per_day_gb']['전체'] == 1.0 and j['days_to_start'] == 20 and len(j['days']) == 3, j
     print('통과: 대조된 것만 지움 · 키·DB·새 파일·목록 밖 남김 · 70/90/50 기준 · 시험은 안 지움')
 finally:
     shutil.rmtree(T, ignore_errors=True)
