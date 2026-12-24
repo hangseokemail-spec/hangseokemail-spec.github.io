@@ -34,8 +34,8 @@ def test_name(tmp):
     hub(tmp, [row('2027-01-05', q=1, y=2027)])                       # 원천이 분기 이름까지 바꿔도
     b, _ = F.earnings(tmp, a, None, NOW)
     assert list(b) == ['earn:AAA:2026Q4'] and b['earn:AAA:2026Q4']['day'] == '2027-01-05' and b['earn:AAA:2026Q4']['moved'] == '2026-12-29'
-    hub(tmp, [])
-    assert not F.earnings(tmp, b, None, NOW)[0]
+    hub(tmp, [row('2027-01-20', 'BBB')])
+    assert list(F.earnings(tmp, b, None, NOW)[0]) == ['earn:BBB:2026Q4']
 
 
 def test_earn(tmp):
@@ -73,8 +73,10 @@ def test_macro(tmp):
     b, feeds = run('2027-01-13T22:40:00+09:00', broken)
     assert not feeds['macro']['ok'] and b[i]['v'] is None
     c, feeds = run('2027-01-13T22:40:00+09:00', fake('2026-12', '2026-12'), a)
-    assert feeds['macro']['ok'] and c[i]['v']['mom'] == .3 and c[i]['prev']['mom'] == .3 and c[i]['known_at'] == '2027-01-13T22:40:00+09:00' and 'first' not in c[i]
-    assert run('2027-01-14T08:00:00+09:00', None, c)[0][i] == c[i], '한 번 받은 값은 다시 묻지 않는다'
+    assert feeds['macro']['ok'] and round(c[i]['v']['mom'], 2) == .3 and round(c[i]['prev']['mom'], 2) == .3 and c[i]['known_at'] == '2027-01-13T22:40:00+09:00' and 'first' not in c[i]
+    later, _ = run('2027-01-14T08:00:00+09:00', lambda sid, start: {m: v * (1.001 if m == '2026-12' else 1) for m, v in fake('2026-12', '2026-12')(sid, start).items()}, c)
+    assert round(later[i]['v']['mom'], 2) == .4 and later[i]['known_at'] == c[i]['known_at'], '사흘 안에 고쳐진 값은 받는다'
+    assert run('2027-01-18T08:00:00+09:00', None, c)[0][i] == c[i], '그 뒤로는 다시 묻지 않는다'
     assert F.kst('2027-07-14', '08:30') == '2027-07-14T21:30+09:00', '여름에는 한 시간 이르다'
 
 
@@ -99,7 +101,7 @@ def test_tell(tmp):
     """늦게 들어온 사실도 지난번에 읽은 뒤에 들어왔으면 새것으로 준다. 못 읽은 원천은 '새 소식 없음'으로 넘어가지 않는다"""
     f = {'id': 'earn:AAA:2026Q4', 'kind': 'earn', 'on': 'AAA', 'day': '2026-12-22', 'state': '발표됨', 'v': {'revenue': 100.0}, 'known_at': '2026-12-23T06:00:00+09:00', 'in_at': '2026-12-24T09:00:00+09:00'}
     feeds = {k: {'ok': True, 'at': NOW, 'why': ''} for k in F.STALE}
-    text, ids = F.brief({'facts': [f], 'feeds': feeds}, NOW, since='2026-12-24T08:00:00+09:00')
+    text, ids, _ = F.brief({'facts': [f], 'feeds': feeds}, NOW, since='2026-12-24T08:00:00+09:00')
     assert ids == [f['id']] and not any('못 읽은 원천' in x for x in text)
     feeds['macro'] = {'ok': False, 'at': NOW, 'why': '막힘'}
     del feeds['fed']
@@ -109,14 +111,137 @@ def test_tell(tmp):
 
 
 def test_reach(tmp):
-    """앱 파일에 그 사실이 들어간 것을 처음 본 때만 남긴다"""
-    put(tmp, 'core/share/board.json', {'apps': {'chart': {'asof': '2026-12-23'}, 'ta': {'asof': '2026-12-22'}}, 'notes': []})
+    """받았다는 증거가 있을 때만 받은 것으로 친다. 자료 날짜가 같다는 것만으로는 안 된다. 고쳐진 판은 다시 받아야 한다"""
+    put(tmp, 'core/share/board.json', {'apps': {'chart': {'asof': '2026-12-23'}}, 'notes': []})
+    put(tmp, 'regime/verdict.json', {'asof': '2026-12-23', 'price': {'close': 7000.0}})
+    put(tmp, 'fund/g1.json', {'AAA': {'filed': '2026-12-19', 'end': '2026-05-31'}, 'BBB': {'filed': '2026-12-19', 'end': '2026-11-30'}})
     os.makedirs(os.path.join(tmp, 'core/share/seen'))
     open(os.path.join(tmp, 'core/share/seen/brief.jsonl'), 'w').write('{"at": "2026-12-24T08:21:00+09:00", "facts": ["close:SPX:2026-12-23"]}\n{잘린 줄')
-    f = {'close:SPX:2026-12-23': {'id': 'close:SPX:2026-12-23', 'kind': 'close', 'day': '2026-12-23', 'state': '발표됨'}}
+    mk = lambda i, kind, on, day, v, **k: {'id': i, 'kind': kind, 'on': on, 'day': day, 'state': '발표됨', 'v': v, **k}  # noqa: E731
+    f = {x['id']: x for x in (mk('close:SPX:2026-12-23', 'close', 'SPX', '2026-12-23', {'close': 7378.44}), mk('earn:AAA:2026Q4', 'earn', 'AAA', '2026-12-18', {}), mk('earn:BBB:2026Q4', 'earn', 'BBB', '2026-12-18', {}))}
     F.reached(tmp, f, NOW)
-    F.reached(tmp, f, '2026-12-24T19:00:00+09:00')
-    assert f['close:SPX:2026-12-23']['got'] == {'brief': '2026-12-24T08:21:00+09:00', 'chart': NOW}
+    assert [f[i]['got'] for i in f] == [{'brief': '2026-12-24T08:21:00+09:00'}, {}, {'fund': NOW}]
+    put(tmp, 'regime/verdict.json', {'asof': '2026-12-22', 'price': {'close': 7378.44}})
+    F.reached(tmp, f, NOW)
+    assert 'regime' not in f['close:SPX:2026-12-23']['got'], '다른 날의 같은 값'
+    put(tmp, 'regime/verdict.json', {'asof': '2026-12-23', 'price': {'close': 7378.44}})
+    F.reached(tmp, f, NOW)
+    assert f['close:SPX:2026-12-23']['got']['regime'] == NOW
+    f['close:SPX:2026-12-23'].update(rev=2, got={})
+    F.reached(tmp, f, NOW)
+    assert 'brief' not in f['close:SPX:2026-12-23']['got'], '옛 판을 받은 기록은 새 판을 받은 것이 아니다'
+
+
+def test_quarter(tmp):
+    """서로 다른 분기는 45일 안이어도 합치지 않고, 원천마다 회계 연도를 다르게 세도 열흘 안이면 한 발표다. 넣는 차례가 달라도 결과가 같다"""
+    q3, q4 = row('2026-11-01', eps=1., q=3), row('2026-12-16', eps=2., q=4)
+    for rows in ([q3, q4], [q4, q3]):
+        hub(tmp, rows)
+        got = F.earnings(tmp, {}, None, NOW)[0]
+        assert {i: f['v']['eps_adj'] for i, f in got.items()} == {'earn:AAA:2026Q3': 1., 'earn:AAA:2026Q4': 2.}
+    call = {'t': 'AAA', 'call_date': '2026-12-22', 'fq': 'FY2027Q1', 'numbers': {'eps': 1.9}}
+    hub(tmp, [q4], [call])
+    assert list(F.earnings(tmp, {}, None, NOW)[0]) == ['earn:AAA:2026Q4']
+    hub(tmp, [row('2026-10-01', q=None, y=None), row('2026-11-10', q=None, y=None), row('2026-12-20', q=None, y=None)])
+    assert len(F.earnings(tmp, {}, None, NOW)[0]) == 3, '사십 일씩 떨어진 셋이 이어 붙지 않는다'
+
+
+def test_again(tmp):
+    """값이 뒤늦게 오거나 고쳐지면 번호와 판이 올라 이미 읽은 앱에도 다시 간다. 한꺼번에 몰려도 다음에 이어서 모두 간다"""
+    led = os.path.join(tmp, 'ledger')
+    hub(tmp, [])
+    put(tmp, 'core/share/macro_days.json', {k: {'time': '08:30', 'days': {}} for k in F.MACRO})
+    press = {'got_at': '2026-12-24T00:00:00+00:00', 'key': {}, 'url': 'u'}
+    put(led, 'digest/calls/live/2026-12-23-AAA/press.json', press)
+    d = F.collect(tmp, led, NOW, server=False)
+    f = d['facts'][0]
+    assert f['state'] == '발표됨' and F.bare(f) and F.due(d, NOW), '숫자가 없으면 계속 찾는다'
+    _, ids, end = F.brief(d, NOW)
+    assert ids == ['earn:AAA:2026-12'] and not F.brief(d, NOW, upto=end)[1]
+    put(led, 'digest/calls/live/2026-12-23-AAA/press.json', {**press, 'key': {'revenue': '$2.5 Billion', 'eps': {'gaap': 1.2}}})
+    d = F.collect(tmp, led, '2026-12-24T09:40:00+09:00', server=False)
+    text, ids, end = F.brief(d, NOW, upto=end)
+    assert ids == ['earn:AAA:2026-12#2'] and d['facts'][0]['v']['revenue'] == 2500 and any('고쳐지거나' in x for x in text)
+    many = {'facts': [{**f, 'id': f'earn:X{i}:2026Q4', 'on': f'X{i}', 'n': i + 1, 'v': {}} for i in range(601)], 'feeds': {}}
+    got, upto = [], 0
+    while (x := F.brief(many, NOW, upto=upto))[1]:
+        got, upto = got + x[1], x[2]
+    assert len(set(got)) == len(got) == 601
+
+
+def test_order(tmp):
+    """번호는 거꾸로 가지 않고, 옛 표가 새 값을 되돌리지 않으며, 오래된 발표도 고쳐지면 다시 전한다. 보여 준 것만 받은 것으로 적는다"""
+    feeds = {k: {'ok': True, 'at': NOW, 'why': ''} for k in F.STALE}
+    mk = lambda i, day, **k: {'id': i, 'kind': i.split(':')[0], 'on': i.split(':')[1], 'day': day, 'state': '발표됨', 'v': {}, 'known_at': NOW, 'in_at': NOW, **k}  # noqa: E731
+    new = {'earn:B:2026Q4': mk('earn:B:2026Q4', '2026-12-23')}
+    assert F.number({'facts': [mk('earn:A:2026Q4', '2026-12-01', n=900)], 'seq': 1000}, new, NOW) == 1001
+    put(tmp, 'x', 0)
+    hub(tmp, [row('2026-12-23', eps=1.0)], at='2026-12-24 08:00 KST')
+    fh = {'at': '2026-12-24T09:00:00+09:00', 'cols': COLS, 'rows': [row('2026-12-23', eps=1.2)]}
+    a = F.earnings(tmp, {}, None, NOW, fh)[0]
+    assert a['earn:AAA:2026Q4']['v']['eps_adj'] == 1.2 and F.earnings(tmp, a, None, NOW)[0]['earn:AAA:2026Q4']['v']['eps_adj'] == 1.2
+    hub(tmp, [row('2026-12-23', eps=1.3)], at='2026-12-24 09:20 KST')
+    assert F.earnings(tmp, a, None, NOW)[0]['earn:AAA:2026Q4']['v']['eps_adj'] == 1.3
+    was = mk('earn:C:2026Q4', '2026-12-01', n=100, rev=1, v={'eps_adj': 2.}, eps_basis='실적표')
+    now = {'earn:C:2026Q4': {**was, 'eps_basis': '회사 발표'}}
+    F.number({'facts': [was], 'seq': 100}, now, NOW)
+    assert F.brief({'facts': list(now.values()), 'feeds': feeds}, NOW, upto=100)[1] == ['earn:C:2026Q4#2']
+    c = lambda day, n, x, **k: mk(f'close:SPX:{day}', day, n=n, v={'close': x, 'chg': 1., 'ma50': 1., 'ma200': 1., 'side50': '위', 'side200': '위', 'days50': 1, 'days200': 1}, **k)  # noqa: E731
+    text, ids, _ = F.brief({'facts': [c('2026-12-22', 11, 7001., rev=2), c('2026-12-23', 12, 7002.)], 'feeds': feeds}, NOW, upto=10)
+    assert len(ids) == 2 and '7,001' in str(text) and '7,002' in str(text)
+    text, ids, _ = F.brief({'facts': [{**was, 'v': {'eps_adj': '-'}, 'n': 101, 'day': '2026-12-23'}], 'feeds': feeds}, NOW, upto=100)
+    assert '값을 읽지 못함' in str(text)
+    hub(tmp, [row('2026-12-23', eps='-')])
+    assert F.earnings(tmp, {}, None, NOW)[0] == {}, '글자가 섞인 줄은 버린다'
+    late = {'earn:AAA:2026Q4': {'id': 'earn:AAA:2026Q4', 'kind': 'earn', 'on': 'AAA', 'day': '2026-12-20', 'state': '늦음', 'v': None}}
+    hub(tmp, [row('2026-12-30')])
+    f = F.earnings(tmp, late, None, NOW)[0]['earn:AAA:2026Q4']
+    assert f['day'] == '2026-12-30' and f['state'] == '예정'
+    many = {f'earn:AAA:{y}Q1': {**late['earn:AAA:2026Q4'], 'id': f'earn:AAA:{y}Q1'} for y in range(2000, 2030)}
+    for d in ({'at': NOW, 'rows': [[1]]}, {'at': NOW, 'cols': COLS, 'rows': [row('2026-12-30', 'BBB')]}):
+        put(tmp, 'core/data/earnings_cal.json', d)
+        got, feeds = F.earnings(tmp, many, None, NOW)
+        assert set(many) <= set(got) and not feeds['calendar']['ok']
+
+
+def test_day(tmp):
+    """나온 날을 예정일보다 먼저 치고, 오늘 나올 회사가 달력에서 사라져도 지우지 않으며, 나중에 일부 칸만 와도 앞 숫자가 남는다. 일정은 미국 날짜로 센다"""
+    led = os.path.join(tmp, 'l')
+    hub(tmp, [row('2026-12-24')])
+    a = F.earnings(tmp, {}, None, NOW)[0]
+    hub(tmp, [row('2027-01-20', 'BBB')])
+    assert 'earn:AAA:2026Q4' in F.earnings(tmp, a, None, NOW)[0]
+    put(led, 'digest/calls/live/2026-12-22-AAA/press.json', {'got_at': '2026-12-22T21:10:00+00:00', 'key': {}, 'url': 'u'})
+    assert F.earnings(tmp, a, led, NOW)[0]['earn:AAA:2026Q4']['day'] == '2026-12-22'
+    f = {}
+    F.learn(f, 'finnhub', '2026-12-24T06:00:00+09:00', {'eps_adj': 1.2})
+    F.learn(f, 'finnhub', '2026-12-24T06:10:00+09:00', {'eps_adj': None, 'revenue': 500})
+    F.settle(f)
+    assert f['v'] == {'eps_adj': 1.2, 'revenue': 500}
+    fomc = {'id': 'macro:fomc:2026-12', 'kind': 'macro', 'on': 'FOMC', 'ref': '2026-12', 'day': '2026-12-16', 'at': '2026-12-17T04:00+09:00', 'state': '예정', 'v': None}
+    assert 'FOMC' in str(F.brief({'facts': [fomc], 'feeds': {}}, '2026-12-17T01:00:00+09:00')[0])
+    cpi = {'id': 'x', 'kind': 'macro', 'on': 'CPI', 'ref': '2026-12', 'state': '발표됨', 'v': {'mom': F.pct({'a': 100.251, 'b': 100}, 'a', 'b')}}
+    assert '0.3%' in F.words(cpi)
+    c, _ = F.closes({}, '2026-10-10T07:00:00+09:00', {k: [(f'{2026 + i // 336}-{i // 28 % 12 + 1:02d}-{i % 28 + 1:02d}', 100. + i) for i in range(252)] for k in F.INDEX})
+    assert list(c.values())[-1]['v']['days200'] == 53
+
+
+def test_broken(tmp):
+    """원천이 비거나 깨지면 '못 읽음'이고, 있던 예정을 지우지 않는다. 한 줄이 깨지면 그 줄만 버린다"""
+    hub(tmp, [row('2026-12-29'), row('2026-12-29', 'BBB')])
+    a, _ = F.earnings(tmp, {}, None, NOW)
+    hub(tmp, [])
+    b, feeds = F.earnings(tmp, a, None, NOW)
+    assert set(b) == set(a) and not feeds['calendar']['ok'] and not feeds['radar']['ok']
+    hub(tmp, [row('날짜 아님'), row('2026-12-29', 'BBB')], [{'t': 'AAA', 'call_date': None}, {'t': 'BBB', 'call_date': '2026-10-20', 'numbers': {'revenue': 5.}}])
+    c, feeds = F.earnings(tmp, {}, None, NOW)
+    assert len(c) == 2 and feeds['calendar']['ok'] and not feeds['radar']['ok']
+    os.makedirs(os.path.join(tmp, 'l/digest/calls/live/2026-12-23-AAA'))
+    open(os.path.join(tmp, 'l/digest/calls/live/2026-12-23-AAA/press.json'), 'w').write('{깨짐')
+    assert 'AAA' in F.earnings(tmp, {}, os.path.join(tmp, 'l'), NOW)[1]['press']['why']
+    assert F.reckon('pce', '2026-11', {x: {'2026-11': 1.} for x in F.SERIES['pce']}) is None, '앞달이 없어 셈할 수 없으면 발표됨이 아니다'
+    assert F.num('NT$100 billion (US$3.1 billion)') == 3100
+    assert (F.num('$2.5 Billion'), F.num('US$731 million'), F.num('$63.6'), F.num('€1.2 billion'), F.num('KRW 3 trillion'), F.num('HK$3 billion')) == (2500, 731, None, None, None, None)
 
 
 def test_quiet(tmp):

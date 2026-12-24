@@ -344,9 +344,9 @@ ok('같은 날 바뀐 대세 답도 놓치지 않음', not A.meetings(L) and sca
 L, H = world()
 scan(L, H, T0)
 P = B.load(W.p(L, 'purpose.json'))
-P['accounts']['a1']['items'][0]['asked'] = False
+P['accounts']['a1']['items'][0]['v'] = '2'
 B.write(W.p(L, 'purpose.json'), P)
-ok('여쭌 항목이 바뀌면 목적이 바뀐 것', scan(L, H, at(12, 10)) and ask()['signals'][0]['kind'] == '석스님 말씀')
+ok('답이 바뀌면 목적이 바뀐 것', scan(L, H, at(12, 10)) and ask()['signals'][0]['kind'] == '석스님 말씀')
 L, H = world()
 scan(L, H, T0)
 ok('토요일에 서버가 쉬었으면 일요일에라도 정기 회의', scan(L, H, at(17, 10)) == '2027-W02' and ask()['accounts'] == ['a1', 'a2'])
@@ -445,6 +445,14 @@ sig3(at(12, 10), PU('뒤'), {})
 ok('추천도 회의도 없을 때 바뀐 목적은 기준만 바꿈', qq['a1|purpose']['state'] == '끝')
 sig3(at(12, 11), PU('또'), {}, busy={'a1'})
 ok('첫 추천을 정하는 회의 중에 바뀐 목적은 신호', qq['a1|purpose']['state'] == '대기')
+PI = lambda v, asked: {'accounts': {'a1': {'kind': 'x', 'line': 'ㄱ', 'items': [{'k': 'fall', 'v': v, 'asked': asked}]}}}   # noqa: E731
+qq['a1|purpose'] = {'val': A.digest(['x', 'ㄱ', [['fall', '40%', False]]]), 'state': '끝', 'when': 'now', 'found': 'x'}
+sig3(at(12, 11), PI('40%', False), rr)
+sig3(at(12, 12), PI('40%', True), rr)
+ok('옛 기준을 조용히 바꾸고, 짐작을 확인만 하신 것은 신호가 아님', qq['a1|purpose']['state'] == '끝')
+sig3(at(12, 13), PI('50%', True), rr)
+ok('답이 달라지면 신호', qq['a1|purpose']['state'] == '대기')
+qq['a1|purpose'] = {'val': 'x', 'state': '끝', 'when': 'now', 'found': 'x'}
 t0 = rr['a1']['rows'][0]['t']
 sig3(at(12, 12), PU('또'), rr, {'ZZZ'})
 sig3(at(12, 13), PU('또'), rr, {'ZZZ'} | {x['t'] for x in rr['a1']['rows']})
@@ -462,13 +470,14 @@ for name in ('sync', 'context', 'build', 'sp500'):
     setattr(A, name, keep_f)
     ok(f'어디서 고장 나든 앞 화면의 안내를 멈춤({name})', B.load(W.p(L, 'view.json'))['accounts']['a1']['rec']['stop'] is True)
 T9 = at(12, 9)
-GOOD = {'notes': [{'on': 'MARKET', 'app': 'stance', 'k': '중립'}]}
+GOOD = {'made': T9.isoformat(), 'notes': [{'on': 'MARKET', 'app': 'stance', 'k': '중립'}]}
 ok('다 읽었으면 막지 않음', W.unread(facts(T9), GOOD, T9) == [])
 old_f = facts(T9)
 old_f['feeds']['radar']['at'] = at(4, 9).isoformat()
 old_m = facts(T9)
 old_m['feeds']['macro']['ok'] = False
 ok('실적이나 대세 답을 못 읽었으면 막음', W.unread(None, GOOD, T9) and W.unread({}, GOOD, T9) and W.unread(old_f, GOOD, T9) and W.unread(facts(T9), None, T9) and W.unread(facts(T9), {'notes': []}, T9))
+ok('게시판이 하루 넘게 묵었거나 만든 때를 모르면 막음', W.unread(facts(T9), {**GOOD, 'made': at(11, 6).isoformat()}, T9) and W.unread(facts(T9), {'notes': GOOD['notes']}, T9))
 ok('토요일에 볼 매크로는 막지 않음', W.unread(old_m, GOOD, T9) == [])
 L, H = world()
 pu = B.load(W.p(L, 'purpose.json'))

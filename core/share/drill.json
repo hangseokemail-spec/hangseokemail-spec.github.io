@@ -1,23 +1,35 @@
 {
- "made": "2026-12-24T12:28:24+09:00",
- "ok": true,
- "tried": 44,
+ "made": "2026-12-24T13:45:24+09:00",
+ "ok": false,
+ "tried": 106,
+ "untested": [],
  "lost": [],
- "bad": [],
- "queued": [],
- "cleared": [],
- "lag": {
-  "close": {
-   "fund": 0,
-   "chart": 0,
-   "ta": 0,
-   "pb": 0,
-   "top100": 0,
-   "regime": 0,
-   "wind": 0,
-   "criteria": 0
+ "bad": [
+  {
+   "kind": "사실 원천",
+   "app": "facts",
+   "product": "calendar",
+   "why": "사실 파일의 원천 calendar: 못 읽음(실적표가 비었거나 모양이 달라짐, 마지막으로 읽은 때 2026-12-24T11:41)"
+  },
+  {
+   "kind": "일정 어긋남",
+   "app": "macro_days",
+   "product": "cpi:2027-01-13",
+   "why": "CPI 2027-01-13 발표가 FRED 일정에 없음. 원천에서 확인해 macro_days.json을 고쳐야 함"
+  },
+  {
+   "kind": "일정 어긋남",
+   "app": "macro_days",
+   "product": "jobs:2027-01-08",
+   "why": "고용 2027-01-08 발표가 FRED 일정에 없음. 원천에서 확인해 macro_days.json을 고쳐야 함"
   }
+ ],
+ "queued": {
+  "사실 원천:facts:calendar": "fh-earnings"
  },
+ "cleared": [],
+ "lag": {},
+ "waiting": {},
  "closes": 1301,
  "off": 0,
  "differs": [

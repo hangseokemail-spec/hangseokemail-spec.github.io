@@ -165,8 +165,49 @@ def t_sync_lost(tmp):
     B._append(ops, buy(1)); B.sync(L, D)
     ok(qty() == was + 1 and any('깨진 줄' in str(z.get('raw')) for z in B._jsonl(ops + '.bad')), '깨진 줄은 남기고 멀쩡한 줄은 넣음')
     jobs = {j['name']: j for j in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'runner', 'jobs.json'), encoding='utf-8'))['jobs']}
-    want = {'wealth/db', 'wealth/qa', 'wealth/acks.jsonl', 'wealth/actions.jsonl', 'wealth/alerts.jsonl', 'wealth/turn/alarm_book.json'}
+    want = {'wealth/db', 'wealth/qa', 'wealth/acks.jsonl', 'wealth/actions.jsonl', 'wealth/alerts.jsonl', 'wealth/turn/alarm_book.json', 'wealth/acct/answers.jsonl', 'wealth/acct/fills.jsonl'}
     ok(want <= set(jobs['wealth-book']['commit']['paths']), '장부가 쓰는 파일이 모두 올리는 경로에 있음')
+
+
+def t_acct(tmp):
+    """12/24 새 화면 — 목적의 답·주문 진행·남은 현금만 바꾸기. 숫자와 종목은 모두 지어낸 것."""
+    import acct as AC
+    D, L = os.path.join(tmp, 'd3'), os.path.join(tmp, 'l3')
+    os.makedirs(os.path.join(D, 'wealth', 'in')); os.makedirs(os.path.join(L, 'wealth', 'db')); os.makedirs(os.path.join(L, 'wealth', 'acct'))
+    dump = lambda o, *p: json.dump(o, open(os.path.join(L, 'wealth', *p), 'w'), ensure_ascii=False)
+    dump({'v': 1, 'accounts': [{'id': 'a1', 'name': '가짜1'}, {'id': 'a2', 'name': '가짜2'}]}, 'db', 'accounts.json')
+    row = {'ticker': 'AAA', 'name': 'A', 'qty': 3, 'avg': 10.0, 'cur': 'USD'}
+    dump({'v': 1, 'accounts': {'a1': {'holdings': [row], 'cash': {'KRW': 700, 'USD': 5}, 'fp': B.fp_of([row]), 'updated': None, 'source': None}}}, 'db', 'holdings.json')
+    item = lambda: {'k': 'years', 'label': '기간', 'v': '', 'src': {}, 'asked': False}
+    dump({'accounts': {'a1': {'items': [item()]}, 'a2': {'items': [item()]}}}, 'acct', 'purpose.json')
+    B.sync(L, D)
+    P = lambda b: B.apply_post(D, B.check_post(json.dumps(b)))
+    r = P({'op': 'answer', 'k': 'years', 'v': ' 15년  뒤 ', 'text': '15', 'accounts': ['a2', 'a1', 'a1']})
+    ok(r['ok'] and r['answer']['v'] == '15년 뒤' and r['answer']['accounts'] == ['a1', 'a2'] and r['answer']['id'] and '+09:00' in r['answer']['at'], '답 하나에 id·시각·계좌가 붙음')
+    ok(len(B.read_book(D)['answers']) == 1, '보낸 답이 거울에 바로 보임')
+    B.sync(L, D); B.sync(L, D)
+    ok([x['id'] for x in B._jsonl(os.path.join(L, 'wealth', 'acct', 'answers.jsonl'))] == [r['answer']['id']] and len(B.read_book(D)['answers']) == 1, '장부에 한 번만 적히고 거울에도 남음')
+    ok(all(a['items'][0]['v'] == '15년 뒤' and a['items'][0]['asked'] for a in AC.take_answers(L)['accounts'].values()), '엔진이 두 계좌의 목적에 옮김')
+    P({'op': 'answer', 'k': 'years', 'v': '20년 뒤', 'accounts': ['a1']}); B.sync(L, D)
+    A = AC.take_answers(L)['accounts']
+    ok(A['a1']['items'][0]['v'] == '20년 뒤' and A['a2']['items'][0]['v'] == '15년 뒤', '고친 답은 뒤의 것이 이기고 다른 계좌는 그대로')
+    f = {'op': 'fill', 'account': 'a2', 'rec': 'a2-x', 'paid': True, 'done': {'AAA': 2}}
+    P(f); r = P({**f, 'fx': True, 'done': {'AAA': 2, 'BBB': 0}}); B.sync(L, D)
+    ok(r['fills']['a2']['done'] == {'AAA': 2, 'BBB': 0} and B.read_book(D)['fills']['a2']['fx'] and B.read_book(D)['holdings']['accounts'].get('a2') is None, '주문 진행은 마지막 것이 남고 보유는 바꾸지 않음')
+    h0 = B.read_book(D)['holdings']['accounts']['a1']
+    r = P({'account': 'a1', 'kind': 'delta', 'source': 'message', 'trades': [], 'cash': {'KRW': 0}})
+    h = r['holdings']
+    ok(h['holdings'] == h0['holdings'] and h['cash'] == {'KRW': 0, 'USD': 5} and not r['changed'], f'현금만 바꿈 — 주식은 그대로, 0도 0으로 ({h["cash"]})')
+    ok(not os.path.exists(os.path.join(B._paths(D)['req'], 'a1.json')), '현금만 바뀌면 판단 요청 없음')
+    B.sync(L, D)
+    ok(json.load(open(os.path.join(L, 'wealth', 'db', 'holdings.json')))['accounts']['a1']['cash'] == {'KRW': 0, 'USD': 5}, '장부에도 현금 0이 0으로 남음')
+    for bad in ({'op': 'answer', 'k': 'years', 'v': '', 'accounts': ['a1']}, {'op': 'answer', 'k': 'years', 'v': 'x' * 201, 'accounts': ['a1']}, {'op': 'answer', 'k': '../x', 'v': '1', 'accounts': ['a1']},
+                {'op': 'answer', 'k': 'years', 'v': '1', 'accounts': []}, {'op': 'answer', 'k': 'years', 'v': '1', 'accounts': ['a9']}, {'op': 'fill', 'account': 'a1', 'rec': 'x', 'done': {'AAA': -1}},
+                {'account': 'a1', 'kind': 'delta', 'trades': []}, {'account': 'a1', 'kind': 'delta', 'trades': [], 'cash': {}}, {'account': 'a1', 'kind': 'delta', 'trades': [], 'cash': {'USD': -1}}):
+        try:
+            P(bad); ok(False, f'거절해야 함 {bad}')
+        except B.Reject:
+            ok(True, '틀린 모양은 거절')
 
 
 def t_daily(tmp, L):
@@ -405,6 +446,7 @@ def main():
         t_qa(tmp)
         D = t_rules(tmp)
         L = t_sync(tmp, D)
+        t_acct(tmp)
         t_daily(tmp, L)
         t_http(tmp)
     t_money_exact()

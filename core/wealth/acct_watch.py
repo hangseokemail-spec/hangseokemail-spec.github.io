@@ -171,7 +171,11 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
                 who = {'stance': '대세 협의체', 'regime': '시장국면'}[n['app']]
                 put(q, a, 'app:' + n['app'], 'now' if n['app'] == 'stance' else 'week', n['k'], tell(say('시장 국면', f'{who}의 답이 바뀌었습니다: {n["k"]}')), now, True)
         w = (purpose.get('accounts') or {}).get(a) or {}
-        put(q, a, 'purpose', 'now', digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v'), i.get('asked')] for i in w.get('items') or []]]), tell(say('석스님 말씀', '이 계좌의 목적이 바뀌었습니다.')), now, True)
+        items = w.get('items') or []
+        new, e = digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v')] for i in items]]), q.get(f'{a}|purpose')      # 짐작을 '그대로 맞다'고 확인만 하신 것은 바뀐 것이 아님
+        if e and e['val'] == digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v'), i.get('asked')] for i in items]]):      # 확인 여부까지 넣어 셈하던 옛 기준은 조용히 바꿔 적음
+            e['val'] = new
+        put(q, a, 'purpose', 'now', new, tell(say('석스님 말씀', '이 계좌의 목적이 바뀌었습니다.')), now, True)
 
 
 def settle(L, q, weeks, hub, now):
@@ -246,6 +250,12 @@ def unread(facts, board, now):
     bad = [x for x in F.stale(facts, now.isoformat()) if x.split(':')[0] in ('calendar', 'radar', 'press')] if isinstance(facts, dict) and isinstance(facts.get('facts'), list) else ['사실 파일을 읽지 못함']
     if not any(n.get('on') == 'MARKET' and n.get('app') == 'stance' and n.get('k') for n in (board.get('notes') if isinstance(board, dict) else None) or []):
         bad.append('대세 협의체의 답을 읽지 못함')
+    try:
+        old = now - ts(board['made']) > dt.timedelta(hours=26)      # 게시판은 날마다 한 번 넘게 새로 만듦
+    except (KeyError, TypeError, ValueError):
+        old = True
+    if old:
+        bad.append('앱끼리 나누는 게시판이 하루 넘게 묵음')
     return bad
 
 
@@ -448,7 +458,7 @@ def changing(dec):
     return {x['account']: {'target': sorted([r['t'], r['w'], r.get('fit')] for r in A.rows_of(x)), 'why': digest([sorted(A.why_of(x).items()), x.get('fit'), x.get('cause')]), **{k: x.get(k) or None for k in ORDER}} for x in (dec or {}).get('accounts') or [] if x.get('result') in CHANGE}
 
 
-DEC = {'sha': '<ask.json의 sha>', 'by': 'fable', 'at': '…', 'accounts': [{'account': '…', 'result': '그대로|바꿈|첫 추천|보류', 'cause': {'kind': '|'.join(A.KINDS), 'line': '무엇이 달라졌나', 'num': '숫자', 'src': '주소', 'ids': ['신호 key']},
+DEC = {'sha': '<ask.json의 sha>', 'by': '실제로 정한 모델 이름(Fable이 아니면 결정을 쓰지 않고 멈춤)', 'at': '…', 'accounts': [{'account': '…', 'result': '그대로|바꿈|첫 추천|보류', 'cause': {'kind': '|'.join(A.KINDS), 'line': '무엇이 달라졌나', 'num': '숫자', 'src': '주소', 'ids': ['신호 key']},
        'means': '그것이 이 계좌에 주는 뜻 한 문장', 'why': '결론의 이유 두세 문장', 'target': [{'ticker': '…', 'pct': 20, 'fit': '왜 이 계좌에 맞는가 한 줄(계좌마다 달라야 함)'}], 'cash_kind': '현금을 남길 때만: 대세 하락|나눠 사기', 'cash_why': '현금을 남기는 이유', 'rest_on': '나눠 사기일 때 남은 몫을 정할 날 YYYY-MM-DD',
        'fit': {'ok': '닿음|못 미침|모름', 'line': '목적에 닿는지 한 문장'}, 'wrong_before': {'티커': {'was': '스무 거래일 안에 뒤집을 때: 처음 이유', 'fact': '틀렸다고 드러난 사실', 'src': '근거 주소'}},
        'stocks': [{'ticker': '…', 'why': {'w': 20, 'grade': {'변화': '강함|보통|약함', '해자': '', '실적': '', '주가': ''}, 'change': '', 'moat': '', 'now': '', 'size': '', 'anti': [{'q': '가장 센 반대', 'a': '답', 'ok': '답이 됨|절반만 답이 됨|답이 약함'}], 'sell': '틀렸다고 볼 신호'}}],
@@ -458,7 +468,7 @@ DEC = {'sha': '<ask.json의 sha>', 'by': 'fable', 'at': '…', 'accounts': [{'ac
 def task(L, hub, key, what, todo, model, now):
     rel = f'wealth/acct/meet/{key}'
     title = f'계좌별 추천 {what} {key}'
-    return B.task_file(hub, 'b', title, f'# {title} (자동, 서버 core/wealth/acct_watch.py)\n- 보낸 곳: hq(서버 코드)\n- 받는 곳: b\n- 급함: 즉시\n- 할 때: 바로\n- 모델: {model}\n- 상한: 계정 B 사용량 약 6% 안 · API 0\n'
+    return B.task_file(hub, 'b', title, f'# {title} (자동, 서버 core/wealth/acct_watch.py)\n- 보낸 곳: hq(서버 코드)\n- 받는 곳: b\n- 급함: 즉시\n- 할 때: 바로\n- 모델: {model}\n- 상한: 계정 B 사용량 약 6% 안(B가 못 잡으면 API 실행기가 같은 규칙으로 이어받음)\n'
                        f'- 참조(비공개 장부): `{rel}/`\n- 할 일: {todo.format(rel=rel)}\n- 지킬 것: 이 일감과 결과 편지에 종목·비중·계좌를 쓰지 않는다. 정본 core/wealth/JUDGE.md 21절.\n', now)
 
 

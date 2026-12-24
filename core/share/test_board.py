@@ -301,7 +301,7 @@ def test_real():
     assert set(drill.changes(B.HUB)) | {'guru', 'top100', 'research'} == set(G.GIVERS), '새 앱을 1주 점검에 더하지 않음'
     for r, _, fs in os.walk(os.path.join(B.HUB, 'core/wealth')):
         for f in fs:
-            if f.endswith(('.py', '.js')):
+            if f.endswith(('.py', '.js')) and f != 'acct_watch.py':          # 계좌별 추천은 다른 앱의 답이 바뀐 것을 알고 회의를 열 뿐, 답은 회의가 따로 낸다
                 assert 'core/share' not in open(os.path.join(r, f), encoding='utf-8').read(), f
 
 

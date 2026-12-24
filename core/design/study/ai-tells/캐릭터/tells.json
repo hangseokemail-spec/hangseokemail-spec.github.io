@@ -1,0 +1,1667 @@
+[
+ {
+  "id": "cheek",
+  "이름": "볼마다 찍힌 분홍 점",
+  "갈래": "캐릭터",
+  "보는법": "두 볼이나 한 볼에 분홍 점이 있다",
+  "수": {
+   "claude": [
+    5,
+    9
+   ],
+   "other_ai": [
+    7,
+    15
+   ],
+   "human_good": [
+    1,
+    22
+   ],
+   "human_plain": [
+    0,
+    23
+   ]
+  },
+  "비율": {
+   "claude": 0.56,
+   "other_ai": 0.47,
+   "human_good": 0.05,
+   "human_plain": 0.0
+  },
+  "두자리일치": 0.95,
+  "대신": "볼은 비우고 흉터, 주근깨, 얼룩처럼 그 사람만의 표시를 둔다",
+  "걸린벌": {
+   "claude": [
+    "c1b",
+    "c1a",
+    "c3b",
+    "c6a",
+    "c6b"
+   ],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1159620996668588135",
+    "hf:open-image-preferences-v1#4675-quality",
+    "hf:open-image-preferences-v1#4739-simplified",
+    "hf:open-image-preferences-v1#2932-quality",
+    "hf:open-image-preferences-v1#5109-simplified",
+    "hf:open-image-preferences-v1#4054-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424"
+   ]
+  },
+  "판정": "빼기",
+  "이름표": "빼기",
+  "써도되는때": "추위, 부끄러움, 달리기, 아기. 포켓몬의 피카츄처럼 볼이 그 캐릭터의 이름표일 때",
+  "견본": "elements/ai-char-cheek/",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    83,
+    103
+   ],
+   "고친뒤": [
+    4,
+    107
+   ]
+  }
+ },
+ {
+  "id": "eye-shine",
+  "이름": "두 눈 같은 자리의 흰 점",
+  "갈래": "캐릭터",
+  "보는법": "두 눈의 같은 자리에 흰 점이 있다",
+  "수": {
+   "claude": [
+    6,
+    8
+   ],
+   "other_ai": [
+    11,
+    13
+   ],
+   "human_good": [
+    1,
+    13
+   ],
+   "human_plain": [
+    4,
+    19
+   ]
+  },
+  "비율": {
+   "claude": 0.75,
+   "other_ai": 0.85,
+   "human_good": 0.08,
+   "human_plain": 0.21
+  },
+  "두자리일치": 0.86,
+  "대신": "눈동자보다 조금 밝은 같은 빛깔의 점. 흰 빛은 기쁨에만",
+  "걸린벌": {
+   "claude": [
+    "c1b",
+    "c4b",
+    "c1a",
+    "c4a",
+    "c5b",
+    "c2a"
+   ],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1159622567334785054",
+    "hf:OpenDatasets/dalle-3-dataset#1159620996668588135",
+    "hf:open-image-preferences-v1#3794-simplified",
+    "hf:open-image-preferences-v1#4675-quality",
+    "hf:open-image-preferences-v1#3975-simplified",
+    "hf:open-image-preferences-v1#4739-simplified",
+    "hf:open-image-preferences-v1#2932-quality",
+    "hf:open-image-preferences-v1#5109-simplified",
+    "hf:open-image-preferences-v1#4739-quality",
+    "hf:open-image-preferences-v1#4054-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424"
+   ]
+  },
+  "판정": "줄이기",
+  "이름표": "줄이기",
+  "써도되는때": "기쁨과 감동. 물기나 유리처럼 실제로 빛나는 눈",
+  "견본": "elements/ai-char-eye-shine/",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    63,
+    78
+   ],
+   "고친뒤": [
+    27,
+    87
+   ]
+  }
+ },
+ {
+  "id": "smile",
+  "이름": "이유 없이 웃는 입",
+  "갈래": "캐릭터",
+  "보는법": "입꼬리가 올라가 있다",
+  "수": {
+   "claude": [
+    11,
+    12
+   ],
+   "other_ai": [
+    12,
+    14
+   ],
+   "human_good": [
+    8,
+    19
+   ],
+   "human_plain": [
+    7,
+    22
+   ]
+  },
+  "비율": {
+   "claude": 0.92,
+   "other_ai": 0.86,
+   "human_good": 0.42,
+   "human_plain": 0.32
+  },
+  "두자리일치": 0.95,
+  "대신": "하는 일에서 나온 입. 이를 문 입, 다문 입, 벌린 입, 처진 입",
+  "걸린벌": {
+   "claude": [
+    "c2b",
+    "c1b",
+    "c3a",
+    "c4b",
+    "c1a",
+    "c4a",
+    "c5b",
+    "c5a",
+    "c2a",
+    "c6a",
+    "c6b"
+   ],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1159622567334785054",
+    "hf:open-image-preferences-v1#2031-quality",
+    "hf:OpenDatasets/dalle-3-dataset#1159620996668588135",
+    "hf:open-image-preferences-v1#4675-quality",
+    "hf:open-image-preferences-v1#3975-simplified",
+    "hf:open-image-preferences-v1#4739-simplified",
+    "hf:open-image-preferences-v1#5109-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160018377042038835",
+    "hf:OpenDatasets/dalle-3-dataset#1162833886158541012",
+    "hf:open-image-preferences-v1#4739-quality",
+    "hf:open-image-preferences-v1#4054-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424"
+   ]
+  },
+  "판정": "줄이기",
+  "이름표": "줄이기",
+  "써도되는때": "정말 웃을 일이 있을 때. 아기, 반가운 인사, 이긴 순간. 잘 만든 사람 것도 열에 넷은 웃는다",
+  "견본": "elements/ai-char-smile/",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    78,
+    101
+   ],
+   "고친뒤": [
+    35,
+    106
+   ]
+  }
+ },
+ {
+  "id": "ground-oval",
+  "이름": "발밑의 납작한 타원 그림자",
+  "갈래": "캐릭터",
+  "보는법": "발밑에 납작한 타원 그림자가 있다",
+  "수": {
+   "claude": [
+    12,
+    12
+   ],
+   "other_ai": [
+    0,
+    14
+   ],
+   "human_good": [
+    0,
+    23
+   ],
+   "human_plain": [
+    2,
+    19
+   ]
+  },
+  "비율": {
+   "claude": 1.0,
+   "other_ai": 0.0,
+   "human_good": 0.0,
+   "human_plain": 0.11
+  },
+  "두자리일치": 1.0,
+  "대신": "몸 모양을 눕힌 그림자, 또는 바닥 띠 하나. 배경이 없으면 그림자 없음",
+  "걸린벌": {
+   "claude": [
+    "c2b",
+    "c1b",
+    "c3a",
+    "c4b",
+    "c1a",
+    "c4a",
+    "c5b",
+    "c5a",
+    "c3b",
+    "c2a",
+    "c6a",
+    "c6b"
+   ],
+   "other_ai": []
+  },
+  "판정": "모른다",
+  "이름표": "클로드 티",
+  "써도되는때": "뛰어올랐을 때 높이를 알려 주는 게임 그림자. 위에서 내려다보는 게임",
+  "견본": "elements/ai-char-ground-oval/",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    110,
+    110
+   ],
+   "고친뒤": [
+    0,
+    110
+   ]
+  }
+ },
+ {
+  "id": "airbrush",
+  "이름": "안개처럼 번진 색",
+  "갈래": "캐릭터",
+  "보는법": "면이 거의 모두 부드럽게 번지는 색으로 칠해졌다",
+  "수": {
+   "claude": [
+    0,
+    12
+   ],
+   "other_ai": [
+    14,
+    16
+   ],
+   "human_good": [
+    2,
+    14
+   ],
+   "human_plain": [
+    4,
+    24
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.88,
+   "human_good": 0.14,
+   "human_plain": 0.17
+  },
+  "두자리일치": 0.95,
+  "대신": "밝은 면과 그늘 면 두 단, 또렷한 경계, 한쪽에서 오는 빛",
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1159622567334785054",
+    "hf:OpenDatasets/dalle-3-dataset#1159620996668588135",
+    "hf:open-image-preferences-v1#3794-simplified",
+    "hf:open-image-preferences-v1#4675-quality",
+    "hf:open-image-preferences-v1#3975-simplified",
+    "hf:open-image-preferences-v1#4739-simplified",
+    "hf:open-image-preferences-v1#2932-quality",
+    "hf:open-image-preferences-v1#4675-simplified",
+    "hf:open-image-preferences-v1#5109-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160018377042038835",
+    "hf:OpenDatasets/dalle-3-dataset#1162833886158541012",
+    "hf:open-image-preferences-v1#4739-quality",
+    "hf:open-image-preferences-v1#4054-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424"
+   ]
+  },
+  "판정": "빼기",
+  "이름표": "빼기",
+  "써도되는때": "안개, 물속, 스스로 빛나는 몸. 3D로 만든 게임",
+  "견본": "elements/ai-char-airbrush/",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    10,
+    110
+   ],
+   "고친뒤": [
+    9,
+    110
+   ]
+  }
+ },
+ {
+  "id": "outline-even",
+  "이름": "온몸을 두른 같은 굵기의 검은 선",
+  "갈래": "캐릭터",
+  "보는법": "온몸을 같은 굵기의 어두운 선이 두른다",
+  "수": {
+   "claude": [
+    11,
+    12
+   ],
+   "other_ai": [
+    0,
+    16
+   ],
+   "human_good": [
+    9,
+    23
+   ],
+   "human_plain": [
+    5,
+    23
+   ]
+  },
+  "비율": {
+   "claude": 0.92,
+   "other_ai": 0.0,
+   "human_good": 0.39,
+   "human_plain": 0.22
+  },
+  "두자리일치": 0.99,
+  "대신": "안쪽 색을 어둡게 한 선, 그늘 쪽만 굵게",
+  "걸린벌": {
+   "claude": [
+    "c2b",
+    "c1b",
+    "c3a",
+    "c4b",
+    "c1a",
+    "c4a",
+    "c5b",
+    "c5a",
+    "c2a",
+    "c6a",
+    "c6b"
+   ],
+   "other_ai": []
+  },
+  "판정": "모른다",
+  "이름표": "클로드 티",
+  "써도되는때": "아주 작게 쓰이는 그림, 복잡한 배경 위. 잘 만든 사람 것도 열에 넷은 이렇게 두른다",
+  "견본": "elements/ai-char-outline-even/",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    16,
+    110
+   ],
+   "고친뒤": [
+    16,
+    110
+   ]
+  }
+ },
+ {
+  "id": "pose-front",
+  "이름": "정면을 보고 차렷",
+  "갈래": "캐릭터",
+  "보는법": "몸이 정면이고 두 발이 같은 높이에 나란하다",
+  "수": {
+   "claude": [
+    9,
+    12
+   ],
+   "other_ai": [
+    3,
+    11
+   ],
+   "human_good": [
+    6,
+    21
+   ],
+   "human_plain": [
+    6,
+    18
+   ]
+  },
+  "비율": {
+   "claude": 0.75,
+   "other_ai": 0.27,
+   "human_good": 0.29,
+   "human_plain": 0.33
+  },
+  "두자리일치": 0.95,
+  "대신": "하는 일의 한가운데. 몸은 비스듬히, 발 높이는 다르게",
+  "걸린벌": {
+   "claude": [
+    "c2b",
+    "c1b",
+    "c3a",
+    "c4b",
+    "c1a",
+    "c4a",
+    "c5b",
+    "c5a",
+    "c2a"
+   ],
+   "other_ai": [
+    "hf:open-image-preferences-v1#4739-simplified",
+    "hf:open-image-preferences-v1#2932-quality",
+    "hf:open-image-preferences-v1#4054-simplified"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "클로드 티",
+  "써도되는때": "모델시트의 정면 칸, 옷 갈아입히기 화면, 줄지어 세워 견줄 때",
+  "견본": "elements/ai-char-pose-front/",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    7,
+    78
+   ],
+   "고친뒤": [
+    21,
+    75
+   ]
+  }
+ },
+ {
+  "id": "face-formula",
+  "이름": "둥근 눈 둘, 웃는 입, 볼의 분홍이 모두 있다",
+  "갈래": "캐릭터",
+  "보는법": "둥근 눈 둘, 웃는 입, 볼의 분홍이 모두 있다",
+  "수": {
+   "claude": [
+    2,
+    10
+   ],
+   "other_ai": [
+    6,
+    15
+   ],
+   "human_good": [
+    0,
+    20
+   ],
+   "human_plain": [
+    0,
+    23
+   ]
+  },
+  "비율": {
+   "claude": 0.2,
+   "other_ai": 0.4,
+   "human_good": 0.0,
+   "human_plain": 0.0
+  },
+  "두자리일치": 0.95,
+  "대신": "",
+  "걸린벌": {
+   "claude": [
+    "c1b",
+    "c1a"
+   ],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1159620996668588135",
+    "hf:open-image-preferences-v1#4675-quality",
+    "hf:open-image-preferences-v1#4739-simplified",
+    "hf:open-image-preferences-v1#5109-simplified",
+    "hf:open-image-preferences-v1#4054-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    39,
+    101
+   ],
+   "고친뒤": [
+    2,
+    106
+   ]
+  }
+ },
+ {
+  "id": "eye-big",
+  "이름": "눈 높이가 머리 높이의 4분의 1을 넘는다",
+  "갈래": "캐릭터",
+  "보는법": "눈 높이가 머리 높이의 4분의 1을 넘는다",
+  "수": {
+   "claude": [
+    0,
+    10
+   ],
+   "other_ai": [
+    4,
+    10
+   ],
+   "human_good": [
+    2,
+    20
+   ],
+   "human_plain": [
+    0,
+    21
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.4,
+   "human_good": 0.1,
+   "human_plain": 0.0
+  },
+  "두자리일치": 0.91,
+  "대신": "",
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [
+    "hf:open-image-preferences-v1#3794-simplified",
+    "hf:open-image-preferences-v1#4739-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1162833886158541012",
+    "hf:open-image-preferences-v1#4739-quality"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    4,
+    93
+   ],
+   "고친뒤": [
+    5,
+    108
+   ]
+  }
+ },
+ {
+  "id": "gaze",
+  "이름": "두 눈이 그림 밖의 보는 사람을 본다",
+  "갈래": "캐릭터",
+  "보는법": "두 눈이 그림 밖의 보는 사람을 본다",
+  "수": {
+   "claude": [
+    7,
+    7
+   ],
+   "other_ai": [
+    9,
+    12
+   ],
+   "human_good": [
+    7,
+    10
+   ],
+   "human_plain": [
+    9,
+    16
+   ]
+  },
+  "비율": {
+   "claude": 1.0,
+   "other_ai": 0.75,
+   "human_good": 0.7,
+   "human_plain": 0.56
+  },
+  "두자리일치": 0.71,
+  "대신": "",
+  "걸린벌": {
+   "claude": [
+    "c2b",
+    "c1b",
+    "c4b",
+    "c1a",
+    "c4a",
+    "c5b",
+    "c5a"
+   ],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1159620996668588135",
+    "hf:open-image-preferences-v1#3975-simplified",
+    "hf:open-image-preferences-v1#4739-simplified",
+    "hf:open-image-preferences-v1#2932-quality",
+    "hf:open-image-preferences-v1#5109-simplified",
+    "hf:open-image-preferences-v1#4739-quality",
+    "hf:open-image-preferences-v1#4054-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424",
+    "hf:open-image-preferences-v1#142-simplified"
+   ]
+  },
+  "판정": "둬도 된다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    5,
+    65
+   ],
+   "고친뒤": [
+    9,
+    92
+   ]
+  }
+ },
+ {
+  "id": "face-mirror",
+  "이름": "얼굴 왼쪽과 오른쪽이 거울처럼 같다(머리카락은 뺀다)",
+  "갈래": "캐릭터",
+  "보는법": "얼굴 왼쪽과 오른쪽이 거울처럼 같다(머리카락은 뺀다)",
+  "수": {
+   "claude": [
+    3,
+    11
+   ],
+   "other_ai": [
+    5,
+    13
+   ],
+   "human_good": [
+    3,
+    21
+   ],
+   "human_plain": [
+    5,
+    22
+   ]
+  },
+  "비율": {
+   "claude": 0.27,
+   "other_ai": 0.38,
+   "human_good": 0.14,
+   "human_plain": 0.23
+  },
+  "두자리일치": 0.96,
+  "대신": "",
+  "걸린벌": {
+   "claude": [
+    "c1b",
+    "c1a",
+    "c4a"
+   ],
+   "other_ai": [
+    "hf:open-image-preferences-v1#3975-simplified",
+    "hf:open-image-preferences-v1#4739-simplified",
+    "hf:open-image-preferences-v1#2932-quality",
+    "hf:open-image-preferences-v1#4739-quality",
+    "hf:open-image-preferences-v1#4054-simplified"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    1,
+    108
+   ],
+   "고친뒤": [
+    2,
+    109
+   ]
+  }
+ },
+ {
+  "id": "arms-mirror",
+  "이름": "두 팔이 거울처럼 같다",
+  "갈래": "캐릭터",
+  "보는법": "두 팔이 거울처럼 같다",
+  "수": {
+   "claude": [
+    0,
+    12
+   ],
+   "other_ai": [
+    2,
+    9
+   ],
+   "human_good": [
+    3,
+    19
+   ],
+   "human_plain": [
+    4,
+    21
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.22,
+   "human_good": 0.16,
+   "human_plain": 0.19
+  },
+  "두자리일치": 0.98,
+  "대신": "",
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [
+    "hf:open-image-preferences-v1#3975-simplified",
+    "hf:open-image-preferences-v1#4739-simplified"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    6,
+    89
+   ],
+   "고친뒤": [
+    5,
+    97
+   ]
+  }
+ },
+ {
+  "id": "wave",
+  "이름": "한 손을 들어 인사한다",
+  "갈래": "캐릭터",
+  "보는법": "한 손을 들어 인사한다",
+  "수": {
+   "claude": [
+    0,
+    10
+   ],
+   "other_ai": [
+    0,
+    9
+   ],
+   "human_good": [
+    0,
+    20
+   ],
+   "human_plain": [
+    0,
+    21
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.0,
+   "human_good": 0.0,
+   "human_plain": 0.0
+  },
+  "두자리일치": 0.95,
+  "대신": "",
+  "걸린벌": {
+   "claude": [],
+   "other_ai": []
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    6,
+    83
+   ],
+   "고친뒤": [
+    7,
+    95
+   ]
+  }
+ },
+ {
+  "id": "idle",
+  "이름": "두 손이 물건도 몸도 땅도 건드리지 않는다",
+  "갈래": "캐릭터",
+  "보는법": "두 손이 물건도 몸도 땅도 건드리지 않는다",
+  "수": {
+   "claude": [
+    2,
+    12
+   ],
+   "other_ai": [
+    4,
+    9
+   ],
+   "human_good": [
+    5,
+    19
+   ],
+   "human_plain": [
+    9,
+    17
+   ]
+  },
+  "비율": {
+   "claude": 0.17,
+   "other_ai": 0.44,
+   "human_good": 0.26,
+   "human_plain": 0.53
+  },
+  "두자리일치": 0.93,
+  "대신": "",
+  "걸린벌": {
+   "claude": [
+    "c2b",
+    "c1b"
+   ],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1159622567334785054",
+    "hf:open-image-preferences-v1#2031-quality",
+    "hf:open-image-preferences-v1#4739-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    13,
+    83
+   ],
+   "고친뒤": [
+    14,
+    95
+   ]
+  }
+ },
+ {
+  "id": "hand-ball",
+  "이름": "손가락이 없이 공이나 타원으로 끝난다",
+  "갈래": "캐릭터",
+  "보는법": "손가락이 없이 공이나 타원으로 끝난다",
+  "수": {
+   "claude": [
+    0,
+    11
+   ],
+   "other_ai": [
+    2,
+    8
+   ],
+   "human_good": [
+    1,
+    19
+   ],
+   "human_plain": [
+    1,
+    20
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.25,
+   "human_good": 0.05,
+   "human_plain": 0.05
+  },
+  "두자리일치": 0.94,
+  "대신": "",
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [
+    "hf:open-image-preferences-v1#3975-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    5,
+    80
+   ],
+   "고친뒤": [
+    11,
+    94
+   ]
+  }
+ },
+ {
+  "id": "hand-wrong",
+  "이름": "손가락 수나 마디가 틀렸다",
+  "갈래": "캐릭터",
+  "보는법": "손가락 수나 마디가 틀렸다",
+  "수": {
+   "claude": [
+    0,
+    12
+   ],
+   "other_ai": [
+    0,
+    8
+   ],
+   "human_good": [
+    0,
+    20
+   ],
+   "human_plain": [
+    0,
+    18
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.0,
+   "human_good": 0.0,
+   "human_plain": 0.0
+  },
+  "두자리일치": 0.99,
+  "대신": "",
+  "걸린벌": {
+   "claude": [],
+   "other_ai": []
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    0,
+    87
+   ],
+   "고친뒤": [
+    0,
+    95
+   ]
+  }
+ },
+ {
+  "id": "prop-stack",
+  "이름": "옷 말고 붙은 장식과 소품이 다섯 가지 이상이다",
+  "갈래": "캐릭터",
+  "보는법": "옷 말고 붙은 장식과 소품이 다섯 가지 이상이다",
+  "수": {
+   "claude": [
+    3,
+    11
+   ],
+   "other_ai": [
+    1,
+    14
+   ],
+   "human_good": [
+    5,
+    23
+   ],
+   "human_plain": [
+    1,
+    23
+   ]
+  },
+  "비율": {
+   "claude": 0.27,
+   "other_ai": 0.07,
+   "human_good": 0.22,
+   "human_plain": 0.04
+  },
+  "두자리일치": 0.88,
+  "대신": "",
+  "걸린벌": {
+   "claude": [
+    "c5b",
+    "c6a",
+    "c6b"
+   ],
+   "other_ai": [
+    "hf:open-image-preferences-v1#142-simplified"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    29,
+    92
+   ],
+   "고친뒤": [
+    35,
+    110
+   ]
+  }
+ },
+ {
+  "id": "emblem",
+  "이름": "별, 하트, 번개 표시가 몸이나 소품에 있다",
+  "갈래": "캐릭터",
+  "보는법": "별, 하트, 번개 표시가 몸이나 소품에 있다",
+  "수": {
+   "claude": [
+    1,
+    12
+   ],
+   "other_ai": [
+    0,
+    16
+   ],
+   "human_good": [
+    2,
+    24
+   ],
+   "human_plain": [
+    1,
+    24
+   ]
+  },
+  "비율": {
+   "claude": 0.08,
+   "other_ai": 0.0,
+   "human_good": 0.08,
+   "human_plain": 0.04
+  },
+  "두자리일치": 0.99,
+  "대신": "",
+  "걸린벌": {
+   "claude": [
+    "c3a"
+   ],
+   "other_ai": []
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    14,
+    109
+   ],
+   "고친뒤": [
+    15,
+    110
+   ]
+  }
+ },
+ {
+  "id": "antenna",
+  "이름": "정수리에서 새싹, 더듬이, 안테나, 뿔, 머리카락 한 가닥이 하나만 솟았다",
+  "갈래": "캐릭터",
+  "보는법": "정수리에서 새싹, 더듬이, 안테나, 뿔, 머리카락 한 가닥이 하나만 솟았다",
+  "수": {
+   "claude": [
+    1,
+    12
+   ],
+   "other_ai": [
+    3,
+    16
+   ],
+   "human_good": [
+    4,
+    23
+   ],
+   "human_plain": [
+    1,
+    24
+   ]
+  },
+  "비율": {
+   "claude": 0.08,
+   "other_ai": 0.19,
+   "human_good": 0.17,
+   "human_plain": 0.04
+  },
+  "두자리일치": 0.99,
+  "대신": "",
+  "걸린벌": {
+   "claude": [
+    "c1a"
+   ],
+   "other_ai": [
+    "hf:open-image-preferences-v1#3975-simplified",
+    "hf:open-image-preferences-v1#4054-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    14,
+    109
+   ],
+   "고친뒤": [
+    13,
+    110
+   ]
+  }
+ },
+ {
+  "id": "scarf-cape",
+  "이름": "목도리나 망토를 둘렀다",
+  "갈래": "캐릭터",
+  "보는법": "목도리나 망토를 둘렀다",
+  "수": {
+   "claude": [
+    3,
+    12
+   ],
+   "other_ai": [
+    2,
+    16
+   ],
+   "human_good": [
+    3,
+    23
+   ],
+   "human_plain": [
+    1,
+    24
+   ]
+  },
+  "비율": {
+   "claude": 0.25,
+   "other_ai": 0.12,
+   "human_good": 0.13,
+   "human_plain": 0.04
+  },
+  "두자리일치": 0.98,
+  "대신": "",
+  "걸린벌": {
+   "claude": [
+    "c3a",
+    "c5b",
+    "c6b"
+   ],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1159622567334785054",
+    "hf:open-image-preferences-v1#142-simplified"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    16,
+    107
+   ],
+   "고친뒤": [
+    15,
+    110
+   ]
+  }
+ },
+ {
+  "id": "gloss",
+  "이름": "머리나 몸에 흰 타원이나 띠 모양의 빛이 있다",
+  "갈래": "캐릭터",
+  "보는법": "머리나 몸에 흰 타원이나 띠 모양의 빛이 있다",
+  "수": {
+   "claude": [
+    5,
+    12
+   ],
+   "other_ai": [
+    4,
+    15
+   ],
+   "human_good": [
+    0,
+    23
+   ],
+   "human_plain": [
+    1,
+    20
+   ]
+  },
+  "비율": {
+   "claude": 0.42,
+   "other_ai": 0.27,
+   "human_good": 0.0,
+   "human_plain": 0.05
+  },
+  "두자리일치": 0.92,
+  "대신": "",
+  "걸린벌": {
+   "claude": [
+    "c1b",
+    "c1a",
+    "c4a",
+    "c5b",
+    "c2a"
+   ],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1159620996668588135",
+    "hf:open-image-preferences-v1#3794-simplified",
+    "hf:open-image-preferences-v1#4675-simplified",
+    "hf:open-image-preferences-v1#4739-quality"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    24,
+    102
+   ],
+   "고친뒤": [
+    26,
+    110
+   ]
+  }
+ },
+ {
+  "id": "sparkle",
+  "이름": "몸 둘레에 반짝이, 빛 가루, 별이 떠 있다",
+  "갈래": "캐릭터",
+  "보는법": "몸 둘레에 반짝이, 빛 가루, 별이 떠 있다",
+  "수": {
+   "claude": [
+    0,
+    12
+   ],
+   "other_ai": [
+    4,
+    15
+   ],
+   "human_good": [
+    0,
+    24
+   ],
+   "human_plain": [
+    1,
+    24
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.27,
+   "human_good": 0.0,
+   "human_plain": 0.04
+  },
+  "두자리일치": 0.98,
+  "대신": "",
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [
+    "hf:open-image-preferences-v1#3794-simplified",
+    "hf:open-image-preferences-v1#2932-quality",
+    "hf:open-image-preferences-v1#4675-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    4,
+    108
+   ],
+   "고친뒤": [
+    5,
+    110
+   ]
+  }
+ },
+ {
+  "id": "halo",
+  "이름": "인물 바로 뒤에 동그란 바탕이나 밝은 빛 무리가 있다",
+  "갈래": "캐릭터",
+  "보는법": "인물 바로 뒤에 동그란 바탕이나 밝은 빛 무리가 있다",
+  "수": {
+   "claude": [
+    0,
+    12
+   ],
+   "other_ai": [
+    1,
+    14
+   ],
+   "human_good": [
+    0,
+    24
+   ],
+   "human_plain": [
+    3,
+    24
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.07,
+   "human_good": 0.0,
+   "human_plain": 0.12
+  },
+  "두자리일치": 0.99,
+  "대신": "",
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [
+    "hf:open-image-preferences-v1#4054-simplified"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    8,
+    110
+   ],
+   "고친뒤": [
+    8,
+    110
+   ]
+  }
+ },
+ {
+  "id": "purple",
+  "이름": "몸과 옷에서 가장 넓은 색 둘 가운데 하나가 보라다",
+  "갈래": "캐릭터",
+  "보는법": "몸과 옷에서 가장 넓은 색 둘 가운데 하나가 보라다",
+  "수": {
+   "claude": [
+    2,
+    12
+   ],
+   "other_ai": [
+    2,
+    14
+   ],
+   "human_good": [
+    5,
+    22
+   ],
+   "human_plain": [
+    4,
+    23
+   ]
+  },
+  "비율": {
+   "claude": 0.17,
+   "other_ai": 0.14,
+   "human_good": 0.23,
+   "human_plain": 0.17
+  },
+  "두자리일치": 0.96,
+  "대신": "",
+  "걸린벌": {
+   "claude": [
+    "c6a",
+    "c6b"
+   ],
+   "other_ai": [
+    "hf:open-image-preferences-v1#2031-quality",
+    "hf:open-image-preferences-v1#142-simplified"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    10,
+    108
+   ],
+   "고친뒤": [
+    12,
+    110
+   ]
+  }
+ },
+ {
+  "id": "orange-teal",
+  "이름": "주황 계열과 청록 계열이 함께 큰 면을 차지한다",
+  "갈래": "캐릭터",
+  "보는법": "주황 계열과 청록 계열이 함께 큰 면을 차지한다",
+  "수": {
+   "claude": [
+    0,
+    11
+   ],
+   "other_ai": [
+    1,
+    12
+   ],
+   "human_good": [
+    0,
+    24
+   ],
+   "human_plain": [
+    0,
+    23
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.08,
+   "human_good": 0.0,
+   "human_plain": 0.0
+  },
+  "두자리일치": 0.94,
+  "대신": "",
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1160018377042038835"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    5,
+    105
+   ],
+   "고친뒤": [
+    10,
+    110
+   ]
+  }
+ },
+ {
+  "id": "detail-even",
+  "이름": "무늬도 장식도 없이 쉬는 넓은 면이 없다(몸의 4분의 1보다 작다)",
+  "갈래": "캐릭터",
+  "보는법": "무늬도 장식도 없이 쉬는 넓은 면이 없다(몸의 4분의 1보다 작다)",
+  "수": {
+   "claude": [
+    0,
+    9
+   ],
+   "other_ai": [
+    3,
+    16
+   ],
+   "human_good": [
+    5,
+    20
+   ],
+   "human_plain": [
+    4,
+    22
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.19,
+   "human_good": 0.25,
+   "human_plain": 0.18
+  },
+  "두자리일치": 0.8,
+  "대신": "",
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1162833886158541012",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424",
+    "hf:open-image-preferences-v1#142-simplified"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    23,
+    81
+   ],
+   "고친뒤": [
+    74,
+    110
+   ]
+  }
+ },
+ {
+  "id": "head-big",
+  "이름": "머리가 키의 5분의 2를 넘는다",
+  "갈래": "캐릭터",
+  "보는법": "머리가 키의 5분의 2를 넘는다",
+  "수": {
+   "claude": [
+    4,
+    7
+   ],
+   "other_ai": [
+    8,
+    11
+   ],
+   "human_good": [
+    11,
+    19
+   ],
+   "human_plain": [
+    1,
+    19
+   ]
+  },
+  "비율": {
+   "claude": 0.57,
+   "other_ai": 0.73,
+   "human_good": 0.58,
+   "human_plain": 0.05
+  },
+  "두자리일치": 0.94,
+  "대신": "",
+  "걸린벌": {
+   "claude": [
+    "c1b",
+    "c3a",
+    "c1a",
+    "c6a"
+   ],
+   "other_ai": [
+    "hf:open-image-preferences-v1#3794-simplified",
+    "hf:open-image-preferences-v1#4675-quality",
+    "hf:open-image-preferences-v1#4739-simplified",
+    "hf:open-image-preferences-v1#2932-quality",
+    "hf:open-image-preferences-v1#5109-simplified",
+    "hf:open-image-preferences-v1#4739-quality",
+    "hf:open-image-preferences-v1#4054-simplified",
+    "hf:OpenDatasets/dalle-3-dataset#1160703533285392424"
+   ]
+  },
+  "판정": "둬도 된다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    19,
+    86
+   ],
+   "고친뒤": [
+    39,
+    103
+   ]
+  }
+ },
+ {
+  "id": "all-round",
+  "이름": "겉모습에 모난 모서리가 하나도 없다",
+  "갈래": "캐릭터",
+  "보는법": "겉모습에 모난 모서리가 하나도 없다",
+  "수": {
+   "claude": [
+    0,
+    12
+   ],
+   "other_ai": [
+    2,
+    15
+   ],
+   "human_good": [
+    0,
+    24
+   ],
+   "human_plain": [
+    0,
+    24
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.13,
+   "human_good": 0.0,
+   "human_plain": 0.0
+  },
+  "두자리일치": 0.98,
+  "대신": "",
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [
+    "hf:OpenDatasets/dalle-3-dataset#1159620996668588135",
+    "hf:open-image-preferences-v1#3975-simplified"
+   ]
+  },
+  "판정": "모른다",
+  "이름표": "",
+  "써도되는때": "",
+  "견본": "",
+  "잰때": "세기 전에 정한 자",
+  "우리110": {
+   "고치기전": [
+    0,
+    107
+   ],
+   "고친뒤": [
+    2,
+    110
+   ]
+  }
+ }
+]

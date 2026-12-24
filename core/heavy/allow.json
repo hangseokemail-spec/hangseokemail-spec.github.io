@@ -183,7 +183,7 @@
    "note": "2026-12-19 집 PC 시험 길 — 집에서만 돎(Actions면 not home), args로 시험 이름. 결과 core/home/probe_out/<id>.txt"
   },
   "chart-sell-bt": {
-   "cmd": "pip install -q TA-Lib lightgbm ta pandas-ta-classic scikit-learn pandas numpy && cd chart/tools && (PICKER_FETCH_BUDGET=3600 python3 fetch.py /tmp/chart_px || true) && python3 -W ignore sell_bt.py /tmp/chart_px ../db/sell_bt/result.json && cd ../.. && git checkout -q -- chart/db/log chart/data core/data",
+   "cmd": "pip install -q TA-Lib lightgbm ta pandas-ta-classic scikit-learn pandas numpy && cd chart/tools && (PICKER_FETCH_BUDGET=3600 python3 fetch.py /tmp/chart_px || true) && python3 -W ignore sell_bt.py /tmp/chart_px ../db/sell_bt/seeds.json && cd ../.. && git checkout -q -- chart/db/log chart/data core/data",
    "paths": [
     "chart/db/sell_bt"
    ],

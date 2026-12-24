@@ -776,6 +776,8 @@ def main():
         a.auto = False
     if a.backfill_from and today < a.backfill_from:
         a.backfill = 0
+    if CA.held('radar/api-card:backfill'):   # 예산판 lean — 지난 분기 메우기만 그 달 쉼(새 콜은 그대로)
+        a.backfill = 0
     new = todo_new(L) if a.auto else []
     if a.check:
         sys.exit(0 if not new and not (a.backfill and not quiet_now() and todo_backfill(L, 1)) else 1)
