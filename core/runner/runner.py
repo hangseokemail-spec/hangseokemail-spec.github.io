@@ -1079,6 +1079,60 @@ def watch_night(job, js, now):
     return t if t > now else None
 
 
+def missed_row(job, slot, now, why):
+    """정시 칸이 줍는 창(late_ok_min) 안에 시작조차 못 했을 때 실행 기록에 'missed' 한 줄(12/24 석스님 "코드로 진행되는 것들은 멈추면 심각한거야..제대로 고쳐").
+    전에는 칸이 기록 없이 사라져 순환 점검이 나중에야 '놓침'으로 셌다 — 이제 놓친 그 자리에서 남고, 늦게라도 한 번 돈다(owed_slot)."""
+    try:
+        write_log({'job': job['name'], 'lane': lane_of(job), 'why': 'cron', 'slot': slot.strftime('%H:%M'),
+                   'start': slot.isoformat(timespec='seconds'), 'end': now.isoformat(timespec='seconds'), 'sec': 0,
+                   'status': 'missed', 'pushed': False, 'seat': '-', 'note': why})
+    except Exception as e:  # noqa: BLE001 — 기록 실패로 차례 보기를 끊지 않음
+        say('놓침 기록 실패', job.get('name'), type(e).__name__)
+
+
+def owed_slot(job, js, start, now):
+    """줍는 창(start) 밖으로 밀려난, 아직 시작 못 한 정시 칸 — 있으면 그 칸 시각(늦게라도 한 번 돈다), 없으면 None.
+    12/24 신선도: 몇 분짜리 작업도 잦은 감시·긴 작업에 밀려 창이 지나면 칸이 기록 없이 사라졌다(14일 기록에서 놓침 수백 칸,
+    brain-use-check·brain-pack-research는 만든 뒤 한 번도 못 돎). starve_min을 작업마다 붙이던 것을 모든 정시 작업의 기본으로.
+    - 칸을 지난번 본 곳(owed_scan)부터만 훑어 매분 비용이 작다. server.owed.max_h(기본 8시간, 작업 owed_max_h)보다 옛 칸은 버림.
+    - 늦게 돌면 안 되는 작업은 late_never: true. 한 번 작업(once)·server.owed.off면 예전대로.
+    - 새로 밀려난 칸마다 실행 기록에 'missed' 한 줄(missed_row) — 같은 칸은 한 번만."""
+    cfg = SERVER.get('owed') or {}
+    if cfg.get('off') or job.get('late_never') or not job.get('cron'):
+        return None
+    try:
+        last = dt.datetime.fromisoformat(js.get('last_slot') or js.get('init'))
+        max_h = float(job.get('owed_max_h', cfg.get('max_h', 8)))
+    except (TypeError, ValueError):
+        return None
+    if last.tzinfo is None:
+        last = last.replace(tzinfo=KST)
+    floor = now - dt.timedelta(hours=max_h)
+    lo = max(last, floor)
+    try:
+        sc = dt.datetime.fromisoformat(js['owed_scan'])
+        lo = max(lo, sc if sc.tzinfo else sc.replace(tzinfo=KST))
+    except (KeyError, TypeError, ValueError):
+        pass
+    hi = (start - dt.timedelta(minutes=1)).replace(second=0, microsecond=0)
+    if hi > lo:
+        s = last_slot(job, lo.replace(second=0, microsecond=0) + dt.timedelta(minutes=1), hi)
+        js['owed_scan'] = hi.isoformat()
+        if s and s > last and (not js.get('owed') or s.isoformat() > js['owed']):
+            js['owed'] = s.isoformat()
+            missed_row(job, s, now, f"창 {job.get('late_ok_min', 90)}분 안에 못 돎 — 늦게라도 한 번 돌림")
+    ow = js.get('owed')
+    if ow:
+        try:
+            t = dt.datetime.fromisoformat(ow)
+            if ow > (js.get('last_slot') or '') and t >= floor:
+                return t
+        except (TypeError, ValueError):
+            pass
+        js.pop('owed', None)
+    return None
+
+
 def cron_due(job, js, now, since=None):
     """정시 칸 차례면 ('cron', 칸 시각, []), 아니면 None."""
     if job.get('cron'):
@@ -1095,7 +1149,8 @@ def cron_due(job, js, now, since=None):
                 start = min(start, max(dt.datetime.fromisoformat(js.get('last_end') or js.get('init')), now - dt.timedelta(hours=48)))
             except (TypeError, ValueError):
                 pass
-        s = last_slot(job, start, now)
+        ow = owed_slot(job, js, start, now)
+        s = last_slot(job, start, now) or ow
         if s and s.isoformat() > js.get('last_slot', js.get('init', '')):
             if job.get('daily') and js.get('last_ok_date') == now.date().isoformat() and not job.get('daily_recheck'):
                 js['last_slot'] = s.isoformat()  # 오늘 이미 성공 — 예비 시각은 건너뜀
@@ -1514,8 +1569,11 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                 pushed = pushed or p
             ok = rc == 0
             note = '' if ok else (tail[-1] if tail else f'끝 상태 {rc}')[:160]
-            logf.write(f'----- 끝: {"성공" if ok else "실패"} rc={rc} {cnote} 메모리 {mem}\n')
-            return {'ok': ok, 'status': 'ok' if ok else ('oom' if oom else 'fail'), 'rc': rc, 'note': note,
+            stale = ok and fresh_bad(job, cwd, env, logf)
+            if stale:
+                ok, note = False, f'성공으로 끝났지만 자료가 옛것(fresh_if: {stale})'[:160]
+            logf.write(f'----- 끝: {"성공" if ok else "옛 자료" if stale else "실패"} rc={rc} {cnote} 메모리 {mem}\n')
+            return {'ok': ok, 'status': 'ok' if ok else ('stale' if stale else 'oom' if oom else 'fail'), 'rc': rc, 'note': note,
                     'pushed': pushed, 'mem': mem, 'oom': oom, **({'defer_to': cut[1]} if cut and rc == 124 and tail and tail[-1].startswith('시간 초과') else {})}
         except Exception as e:  # 저장소 받기·올리기 실패 등
             logf.write(f'----- 실행기 오류: {mask(str(e))}\n')
@@ -1561,12 +1619,46 @@ def fail_reply(lane, job, js, res):
         drop_locks(rl)
 
 
+def fresh_bad(job, cwd, env, logf):
+    """작업표 fresh_if(셸 한 줄, 작업 폴더에서): 끝 상태 0 = 자료가 새것. 아니면 짧은 까닭 글자(옛 자료) — 12/24 신선도:
+    tg-getfeed-pdf·top100-daily처럼 '성공'으로 끝나는데 자료는 하루 전인 일을 실행기가 실패처럼 다룬다(다시 돌림 → 그래도면 편지).
+    검사 자체가 오류·시간 초과면 None(본 작업 성공을 뒤집지 않음)."""
+    chk = job.get('fresh_if')
+    if not chk:
+        return None
+    try:
+        r = subprocess.run(['bash', '-c', chk], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           timeout=job.get('fresh_if_timeout', 60))
+    except (subprocess.TimeoutExpired, OSError) as e:
+        logf.write(f'fresh_if 검사 못 함({type(e).__name__}) — 성공 그대로\n')
+        return None
+    out = r.stdout.decode('utf-8', 'replace').strip()
+    logf.write(f'fresh_if → {r.returncode} {out[-300:]}\n')
+    if r.returncode == 0:
+        return None
+    return (out.splitlines()[-1] if out else f'끝 상태 {r.returncode}')[:100]
+
+
+FRESH_RETRY = {'times': 3, 'every_min': 30}   # 옛 자료(stale) 기본 재시도
+FAIL_RETRY = {'times': 1, 'every_min': 20}    # 정시 칸 실패 기본 재시도(작업표 retry가 없을 때, 다음 칸이 멀 때만)
+
+
 def retry_plan(job, js, res, why, slot, changed, t1, rec):
     """재시도 장치(O-hq-군살빼기 ④, 12/3): 작업표 `retry: {times, every_min, until}`.
     실패하면 every_min분 뒤 다시(최대 times번, until "HH:MM" KST 그날 시각까지). 성공하면 횟수를 0으로.
     끝까지 안 되면 True — 부르는 쪽이 hq 편지함에 편지 한 장(fail_letter). 클로드가 재시험 회신을 되풀이해 쓰지 않게."""
-    rt = job.get('retry')
+    rt, soft = job.get('retry'), False
+    if not rt and not res['ok'] and res['ok'] is not None:
+        # 12/24 신선도 기본값: 옛 자료면 30분마다 3번(끝까지 그러면 편지), 정시 칸 실패면 다음 칸이 60분 넘게 남았을 때 20분 뒤 한 번(편지는 연달아 실패 회신이 맡음)
+        if res.get('status') == 'stale':
+            rt = job.get('fresh_retry') or (SERVER.get('fresh_retry') or FRESH_RETRY)
+        elif why == 'cron' and res.get('status') == 'fail' and not (SERVER.get('fail_retry') or {}).get('off') and not job.get('no_retry'):
+            nxt = last_slot(job, t1 + dt.timedelta(minutes=1), t1 + dt.timedelta(minutes=60))
+            if not nxt:
+                rt, soft = dict(FAIL_RETRY, **(SERVER.get('fail_retry') or {})), True
     if not rt:
+        if res['ok']:
+            js.pop('retry_n', None)
         return False
     if res['ok']:
         js.pop('retry_n', None)
@@ -1592,7 +1684,7 @@ def retry_plan(job, js, res, why, slot, changed, t1, rec):
         return False
     js['retry_n'] = 0
     rec['retry_gave_up'] = n
-    return True
+    return not soft
 
 
 def fail_letter(lane, job, js, res):
@@ -1930,6 +2022,69 @@ def cron_aged(job, slot, now):
         return False
 
 
+def wait_boost(r, js, now):
+    """오래 기다린 차례일수록 우선을 올림(12/24 석스님 "코드로 진행되는 것들은 멈추면 심각한거야"): 우선이 낮은 몇 분짜리 작업이
+    잦은 감시·뒤잇기(차례 0)에 하루 종일 져서 칸이 사라지던 것(14일 기록: brain-use-check 우선 4·한 번도 못 돎).
+    기다린 분 ÷ server.wait_boost.step_min(기본 20) 만큼, 최대 cap(기본 8). 기다린 기준 = 정시 칸 시각, 없으면 밀린 감시가 생긴 때."""
+    cfg = SERVER.get('wait_boost') or {}
+    if not cfg.get('on') or cfg.get('off'):   # 기본은 꺼 둠 — 12/22·23 기록 모의에서 감시 작업 지연(90%)이 22→40분으로 늘어 놓침 줄이기(owed)만으로 충분했다
+        return 0
+    try:
+        t = r[1] or dt.datetime.fromisoformat((js.get('pending') or {}).get('at') or now.isoformat())
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=KST)
+        w = (now - t).total_seconds() / 60
+        return int(max(0, min(float(cfg.get('cap', 8)), w // float(cfg.get('step_min', 20)))))
+    except (TypeError, ValueError, AttributeError):
+        return 0
+
+
+def reserve_live(sched, sts, jobs, now):
+    """맡아 둔 잠금(sched.reserve)이 아직 유효한가 — 그 작업이 이미 시작했거나 작업표에서 빠졌거나 server.reserve.ttl_min(기본 30)이 지났으면 지움."""
+    rv = sched.get('reserve')
+    if not rv:
+        return None
+    try:
+        j = jobs.get(rv['job'])
+        js = (sts.get(lane_of(j)) or {}).get('jobs', {}).get(rv['job'], {}) if j else {}
+        at = dt.datetime.fromisoformat(rv['at'])
+        ttl = float((SERVER.get('reserve') or {}).get('ttl_min', 30))
+        if j and (js.get('last_start') or '') < rv['at'] and (now - at).total_seconds() < ttl * 60:
+            return rv
+    except (KeyError, TypeError, ValueError):
+        pass
+    sched.pop('reserve', None)
+    return None
+
+
+def reserve_try(sched, rsv, c, job, now):
+    """잠금을 못 잡은 후보가 굶었거나(차례 −1) server.reserve.after_min(기본 20)분 넘게 기다렸으면, 그 저장소들을 맡아 둔다:
+    두 자리 모두 이 저장소를 새로 쥐는 작업을 시작하지 않아, 지금 쥔 작업이 끝나면 이 작업이 잡는다.
+    12/24 찾은 뿌리: 허브·장부 두 저장소가 함께 필요한 작업(brain-use-check·brain-pack-research 등)은 다른 자리가 늘 둘 중 하나를 쥐고 있어
+    차례가 맨 앞이어도 한 번도 못 돌았다. 한 번에 하나만 맡고, 아침 순서 작업이 늘 앞.
+    기다림 기준 after_min 기본 90분 — 12/22·23 기록 모의에서 20분이면 감시 지연이 22→27분, 90분이면 거의 그대로."""
+    cfg = SERVER.get('reserve') or {}
+    if rsv or cfg.get('off') or c[1] > 0:
+        return None
+    try:
+        slot = c[5][1]
+        w = (now - slot).total_seconds() / 60 if slot else 0
+    except (TypeError, AttributeError):
+        w = 0
+    mo = SERVER.get('morning') or {}
+    first = bool(mo) and in_window(now, mo.get('from', '06:00'), mo.get('to', '08:45')) and job['name'] in mo.get('order', [])
+    if c[1] < 0 or first or w >= float(cfg.get('after_min', 90)):
+        jl = take_locks(['job-' + job['name']])
+        if jl is None:   # 다른 자리에서 이미 도는 중 — 맡아 둘 까닭이 없음
+            return None
+        drop_locks(jl)
+        rv = {'job': job['name'], 'keys': repo_keys(job), 'at': now.isoformat()}
+        sched['reserve'] = rv
+        say(f"잠금 맡아 둠: {job['name']} ← {', '.join(rv['keys'])}")
+        return rv
+    return None
+
+
 def eval_order(jobs, start):
     """차례 볼 순서: 아침 순서 목록(발행 작업)과 배포가 먼저, 그다음 나머지. 지난번에 끊겼으면 끊긴 작업부터 한 바퀴(굶는 작업이 없게)."""
     first = [n for n in dict.fromkeys(list((SERVER.get('morning') or {}).get('order', [])) + ['deploy-site']) if n in jobs]
@@ -2105,7 +2260,7 @@ def _tick(lane, guard):
                                 pass
                         asks.append((j['name'], stamp, r))
                         continue
-                    cands.append((morning_rank(now, j['name']), -1 if starved(j, js, now) else 0 if r[0] != 'cron' or cron_aged(j, r[1], now) else 1, -j.get('priority', 0),
+                    cands.append((morning_rank(now, j['name']), -1 if starved(j, js, now) else 0 if r[0] != 'cron' or cron_aged(j, r[1], now) else 1, -(j.get('priority', 0) + wait_boost(r, js, now)),
                                   r[1].isoformat() if r[1] else '', j['name'], r))
                 if not light:
                     sched['last_tick'] = now.isoformat()     # 큰 자리가 살아서 차례를 본 때(light_pass가 봄)
@@ -2114,9 +2269,17 @@ def _tick(lane, guard):
                 if not cut_at:
                     sched.pop('eval_next_light' if light else 'eval_next', None)
                 cands.sort()
+                rsv = reserve_live(sched, sts, jobs, now)
                 for c in cands:  # 앞에서부터, 작업·저장소 잠금을 잡을 수 있는 첫 작업(다른 자리가 쓰는 저장소는 건너뜀)
                     name = c[4]
+                    if rsv and rsv['job'] != name and set(repo_keys(jobs[name])) & set(rsv['keys']):
+                        continue   # 오래 기다린 작업이 맡아 둔 저장소 — 그 작업이 먼저(12/24 잠금 맡아 두기)
                     lk = job_locks(jobs[name])
+                    if lk is None:
+                        rsv = reserve_try(sched, rsv, c, jobs[name], now) or rsv
+                        continue
+                    if rsv and rsv['job'] == name:
+                        sched.pop('reserve', None)
                     if lk is not None:
                         ln = lane_of(jobs[name])
                         why, slot, changed = c[5]
