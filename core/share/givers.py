@@ -150,6 +150,8 @@ def guru(hub, x):
     if not b:
         return None
     q = f"{b['p'][:4]}년 {(int(b['p'][5:7]) + 2) // 3}분기"
+    mv = next((s['q'].get(b['p'], {}).get('all', {}).get('rows', []) for s in d if s.get('sec') == 'moves'), [])
+    both = {t: r for r in mv if len(r) > 5 for t in (r[0], r[5])}                 # 알파벳처럼 두 종류를 합쳐 센 줄(앱 첫 화면과 같은 수)
     out, seen = [], set()
     for kind in ('inflow', 'outflow', 'split'):                                 # 비중 변화 상위 · 산 곳과 판 곳이 갈린 종목. 한 종목이 두 묶음에 들면 한 번만
         for c in b['cards'].get(kind) or []:
@@ -159,7 +161,8 @@ def guru(hub, x):
             out.append((c['k'].replace('.', '-'), None, f"{b['p']} {kind}", f"구루 30곳 {q}: 산 곳 {c.get('nb')}, 판 곳 {c.get('ns')}", lines(
                 '산 곳: ' + ', '.join(r[0] for r in c['buy']) if c.get('buy') else '',
                 '판 곳: ' + ', '.join(r[0] for r in c['sell']) if c.get('sell') else '',
-                f"포트폴리오 비중 변화 합계 {c['score']:+.1f}%p(주가 변화 포함)" if c.get('score') is not None else '')))
+                f"포트폴리오 비중 변화 합계 {c['score']:+.1f}%p(주가 변화 포함)" if c.get('score') is not None else '',
+                '{0}와 {5}를 합쳐 세면 늘린 곳 {2}, 줄인 곳 {3}'.format(*both[c['k']]) if c['k'] in both else '')))
     return b['filed'], out
 
 
