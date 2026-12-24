@@ -4595,7 +4595,7 @@
     "message": "펀더멘털 판정 {kst_date} {kst_hm}(서버)",
     "theirs": true
    },
-   "note": "펀더멘털 저울(fund/README.md, 화면 /fund/). 시세·재무(stock-data 06:40)와 어닝콜 수집(07:40·17:10) 뒤에 한 번씩. 어닝콜 원문 인용은 빼고 만듦. S&P500·나스닥100 가운데 공동 풀에 없는 회사는 fund/engine/extra.py가 새 분기 때만 SEC에서 받아 fund/extra/에 둠(시세는 공동 풀). 결과 약 9MB",
+   "note": "펀더멘털 저울(fund/README.md, 화면 /fund/). 시세·재무(stock-data 06:40)와 어닝콜 수집(07:40·17:10) 뒤에 한 번씩. 어닝콜 원문 인용은 빼고 만듦. S&P500·나스닥100 가운데 공동 풀에 없는 회사는 fund/engine/extra.py가 새 분기 때만 SEC에서 받아 fund/extra/에 둠(시세는 공동 풀). 결과 약 9MB · 12/24 금융 신선도: 09:05 회차가 허브 기본 사본을 25분쯤 쥐어 그동안 허브 작업 결과가 모두 멈춘 듯 보임 → 제 사본(own_clone fund)",
    "settle": {
     "reads": [
      "us_equity"
@@ -4605,7 +4605,8 @@
    "starve_min": 120,
    "starve_why": "12/23 금융 신선도: 08:35 브리프 창이 풀린 뒤에도 정시 칸(우선 1)이라 잦은 감시·줄세움·밀린 작은 작업(우선 0)에 계속 져서 09:20까지 시작 못 함 — 묵은 종가를 푸는 작업이라 돌 차례가 오면 맨 앞(starve -1)",
    "priority": 9,
-   "priority_why": "12/23 금융 신선도: 굶은 작업(starve)끼리는 우선으로 겨룸 — 레이더 다시 만들기·share-board(6)보다 먼저"
+   "priority_why": "12/23 금융 신선도: 굶은 작업(starve)끼리는 우선으로 겨룸 — 레이더 다시 만들기·share-board(6)보다 먼저",
+   "own_clone": "fund"
   },
   {
    "lane": "signal",
@@ -6331,7 +6332,7 @@
    "mem_mb": 1200,
    "mem_src": "12/2 실측 RSS 약 1,073MB(전체 회차) — 흐름 처리로 줄이기 전까지 1200",
    "name": "prices-daily",
-   "priority": 6,
+   "priority": 9,
    "cron": [
     "12 6 * * 2-6",
     "26 6 * * 2-6",
@@ -6352,7 +6353,7 @@
     ],
     "message": "공동 시세 풀: {kst_date} {kst_hm} 요약(서버)"
    },
-   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 미국 일봉(묵은 것만 = 새 거래일이면 전부, 휴장 다음 날이면 0). 06:35 Picker·06:40 Stock·06:52 TOP100·07:25 Bridge 앞. 06:26·07:40은 빠진 것만 · 12/12 VIX 한 원천: 회차 끝에 core/data/vix.py build → core/series/vix.json(정산 16:15 ET 뒤 값·CBOE 공식으로 풀까지 고침, core/data/VIX.md)",
+   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 미국 일봉(묵은 것만 = 새 거래일이면 전부, 휴장 다음 날이면 0). 06:35 Picker·06:40 Stock·06:52 TOP100·07:25 Bridge 앞. 06:26·07:40은 빠진 것만 · 12/12 VIX 한 원천: 회차 끝에 core/data/vix.py build → core/series/vix.json(정산 16:15 ET 뒤 값·CBOE 공식으로 풀까지 고침, core/data/VIX.md) · 12/24 금융 신선도: 07:40 회차가 chart-daily(07:29~07:49) 뒤 우선 6이라 작은 작업들에 밀리고, 07:55부터 브리프 잠금 창(예상 25분)에 막혀 08:35에야 돎 → 브리프 첫 판이 12/22 종가로 잠김. 우선 9·예상 15분, 브리프 창 allow에 넣음(브리프의 원천이라 먼저 돌아야 함).",
    "settle": {
     "reads": [
      "us_equity",
@@ -6360,7 +6361,8 @@
      "us_rate",
      "futures"
     ]
-   }
+   },
+   "est_min": 15
   },
   {
    "lane": "prices",
@@ -16613,7 +16615,8 @@
     "feed-macro",
     "gemini-sheet-sync",
     "log-tail",
-    "runner-log"
+    "runner-log",
+    "prices-daily"
    ],
    "about": "12/10 B 실행기(일감 20261210-0840): 08:20·08:23·08:26 brief-lock이 허브 저장소 잠금을 못 잡아(같은 때 yf-est 등 긴 작업이 허브를 붙듦) 08:30 손 잠금. 화~토, 예상 시간(est_min, 없으면 min(timeout_min, 15분))이 08:20 전에 못 끝날 작업은 그때부터 08:35까지 시작하지 않음(runner.py brief_hold). 브리프 원천·배포·짧은 작업은 allow·4분 이하라 그대로 · 동료 검토(GPT 12/10) 받음: 허브 저장소를 쓰는 작업만, 예상 시간 상한 25분, 08:35에 오늘 판(core/brief/locked/<날짜>.json)이 아직 없으면 09:30까지 3분씩 더 미룸. 원인은 커밋 시각 기준 [추정] · 12/22 A 신선도: 허브를 안 쓰는 작업도 큰 자리면 같은 창에 시작 안 함(seat_hold, false면 예전대로) — etf-us-changes-kick 08:15~08:23이 brief-lock을 3분 밀었음",
    "max_to": "09:30"
