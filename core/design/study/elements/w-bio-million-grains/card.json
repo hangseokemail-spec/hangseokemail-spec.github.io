@@ -33,12 +33,13 @@
   "옮겨쓰기": "PPT: 1000×1000 화소 알갱이 그림 한 장을 깔고 위에 글상자와 도형을 얹는다. 앱: 두 손가락으로 벌리면 귀퉁이로 파고드는 확대 화면. 게임: 연쇄 반응 점수판에서 점수만큼 알갱이가 쌓이게.",
   "색의정체": "실제 색이 아니다. 단계마다 정한 색이고 왼쪽 단백질의 색과 오른쪽 넓이의 색을 맞췄다.",
   "움직임": "없음. 알갱이는 열 때 정해진 씨앗 수로 한 번 그린다.",
-  "숫자 고르기": "캠벨 그림 11.16의 값(1, 10², 10², 10⁴, 10⁴, 10⁵, 10⁶, 10⁸)을 그대로 썼다. 다른 대학 자료는 cAMP 2만, 가인산분해 효소 1억, 포도당 100억으로 훨씬 크게 적는다. 뒤쪽 두 단계는 100배씩 갈린다. 모두 잰 값이 아니라 뜻을 전하려는 어림이라 화면에도 그렇게 적었다. cAMP에서 단백질 인산화 효소 A로 갈 때 ×1도 어림이라 화면에서 점선으로 두르고 약을 붙였다. 실제로는 cAMP 넷(조절 소단위마다 둘)이 붙어 촉매 소단위 둘이 풀린다.",
+  "숫자 고르기": "캠벨 그림 11.16의 값(1, 10², 10², 10⁴, 10⁴, 10⁵, 10⁶, 10⁸)을 그대로 썼다. 다른 대학 자료는 cAMP 2만, 가인산분해 효소 1억, 포도당 100억으로 훨씬 크게 적는다. 뒤쪽 두 단계는 100배씩 갈린다. 모두 잰 값이 아니라 뜻을 전하려는 어림이라 화면에도 그렇게 적었다. cAMP에서 단백질 인산화 효소 A로 갈 때 ×1도 어림이라 화면에서 점선으로 두르고 약을 붙였다. 효소 A 한 벌에는 cAMP가 넷(조절 소단위마다 둘)까지 붙는다. 교과서는 넷이 붙으면 촉매 소단위 둘이 풀려난다고 적는다. 2017년 연구는 세포 속 농도에서는 넷이 붙어도 풀려나지 않고 붙은 채로 일한다고 보았다. 갈리는 대목이라 화면에는 붙는 수만 적었다.",
   "답": "학생에게 물을 것: 배수를 모두 곱하면 얼마인가. 답: 100×1×100×1×10×10×100 = 1억. 늘지 않는 단계는 어디인가. 답: G 단백질이 고리화 효소를 켤 때와 cAMP가 효소 A를 켤 때.",
   "근거": [
    "https://www.slideshare.net/slideshow/11-lecture-cellcommunication/43264495",
    "https://mcn.science.ru.nl/tutorials/GPCR/amplification.htm",
-   "https://www.rcsb.org/structure/4LDO",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC5693252",
+  "https://www.rcsb.org/structure/4LDO",
    "https://www.rcsb.org/structure/3SN6",
    "https://www.rcsb.org/structure/6R3Q",
    "https://www.rcsb.org/structure/1ATP",
@@ -58,6 +59,7 @@
  "근거": [
   "https://www.slideshare.net/slideshow/11-lecture-cellcommunication/43264495",
   "https://mcn.science.ru.nl/tutorials/GPCR/amplification.htm",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC5693252",
   "https://www.rcsb.org/structure/4LDO",
   "https://www.rcsb.org/structure/3SN6",
   "https://www.rcsb.org/structure/6R3Q",
