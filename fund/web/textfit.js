@@ -67,7 +67,7 @@
   // 여는 괄호·따옴표 뒤("한 달(/20거래일)"), 소수점 뒤("6./9%"), 닫는 괄호와 마침표 사이: 사파리는 keep-all에서도 여기서 줄을 바꾼다.
   // 앞뒤 한 글자(소수는 그 수)만 묶으므로 자리는 그대로고, 그래서 다듬지 않는 칸(SKIP)까지 화면 전체에 건다
   const GLUE = /[(\[{「『《〈‘“]+[^\s()\[\]{}]|(?:^|[\s(])['"](?=[^\s'"])[^\s]|\d+\.\d+%?|[^\s][)\]}」』》〉’”'"%…]+[.,!?:;)\]}」』》〉’”%…]/g, OPENER = /[(\[{「『《〈‘“]$/;
-  const MARKSKIP = 'tf-n,svg,pre,code,select,option,textarea,input,script,style,noscript,math,.katex,mjx-container,[contenteditable]';
+  const MARKSKIP = 'tf-n,.nb,.nw,svg,pre,code,select,option,textarea,input,script,style,noscript,math,.katex,mjx-container,[contenteditable]';
   function marks(root) {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), N = [], rows = new Map(), row = p => { if (!rows.has(p)) rows.set(p, /flex|grid/.test(getComputedStyle(p).display)); return rows.get(p); };
     while (w.nextNode()) if (/[(\[{「『《〈‘“'")\]}」』》〉’”%…]|\d\.\d/.test(w.currentNode.data)) N.push(w.currentNode);

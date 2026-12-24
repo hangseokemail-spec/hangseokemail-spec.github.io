@@ -153,6 +153,12 @@ body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1
 @media(max-width:999px){.sc{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:26px}.w5{height:auto;max-height:none;grid-template-rows:none}.w5 li{padding:12px 0;align-items:start;grid-template-columns:52px minmax(0,1fr);gap:0 10px}.w5 li div{grid-template-columns:minmax(0,1fr)}.w5 small{grid-column:1}.w5 .gd{font-size:16px;line-height:1.5}.w5 h3{font-size:14.5px}.w5 p{font-size:16.5px}.w5 small{font-size:14.5px}}
 /* 휴대폰은 왼쪽 정렬: 좁은 줄을 양쪽으로 맞추면 낱말 사이가 크게 벌어진다 */
 @media(max-width:760px){.lead,.hero .ln,main p{text-align:left}}
+/* 넓은 화면에서 글이 칸보다 클 때: 높이를 지키고 모자란 만큼 아래로 밀어 읽는다. .tall은 app.js roomy()가 붙인다 */
+@media(min-width:1000px){main{overflow-y:auto}.comp:not(.tall),.trust:not(.tall){min-height:600px}
+.comp.tall,.trust.tall{height:auto;min-height:100%}.comp.tall .body{height:auto;overflow:visible!important}.comp.tall .body>.qs,.comp.tall .body>.mo{flex:none!important}
+.trust.tall{grid-template-rows:auto auto}.trust.tall .rtop{height:auto;min-height:80px}.trust.tall .cols{height:auto;grid-template-rows:auto}.trust.tall .col{grid-template-rows:48px auto}.trust.tall .col:has(.race){grid-template-rows:48px auto 48px auto auto}.trust.tall .col>ul{grid-template-rows:repeat(6,auto);align-content:stretch;overflow:visible}.trust.tall .col li{padding:5px 0!important}.trust.tall h3{white-space:normal}.trust.tall .race :is(th,td){padding-block:2px}
+/* 아래에 더 있으면 맨 아래 줄이 글자 가운데서 끊겨 보이지 않게 흐려진다. 끝까지 내리면 빈 여백 위에 놓인다 */
+.tall{padding-bottom:26px!important}main:has(>.tall)::after{content:"";display:block;position:sticky;bottom:0;height:26px;margin-top:-26px;background:linear-gradient(transparent,var(--bg));pointer-events:none}}
 </style></head><body data-v="rank"><i class="edge" aria-hidden="true"></i>
 <header><div class="logo"><a class="home" href="https://seoks.app/" aria-label="가판대로">‹<span> 가판대</span></a><a href="#">펀더멘털 저울</a></div>
 <div class="find"><input id="find" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-label="회사 찾기" placeholder="회사 이름이나 티커"><div id="hits" role="listbox"></div></div></header>
@@ -161,8 +167,8 @@ body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1
 <nav aria-label="화면"><a href="#" data-v="rank">순위</a><a href="#/map" data-v="map">한눈에</a><a href="#/trust" data-v="trust">얼마나 믿을까</a></nav>
 <main id="main"><div class="pane solo"><p>자료를 불러오는 중입니다.</p></div></main>
 <footer class="s" id="foot">SEC 공시와 어닝콜만 씁니다.</footer>
-<script src="textfit.js?v=4ace03e91d" data-phone="left" data-skip=".tr,.w5,.gz,#hits,.nums,header,footer,h1,h2,h3,.pl,.parts,.rk"></script>
+<script src="textfit.js?v=df5986810e" data-phone="left" data-skip=".tr,.w5,.gz,#hits,.nums,header,footer,h1,h2,h3,.pl,.parts,.rk"></script>
 <script src="/core/ui/livequote.js?v=1"></script>
 <script src="band.js?v=3aaf564f6a"></script>
-<script src="app.js?v=dac3066153"></script>
+<script src="app.js?v=f2070988df"></script>
 </body></html>
