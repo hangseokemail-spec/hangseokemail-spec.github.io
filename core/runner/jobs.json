@@ -5034,9 +5034,7 @@
    "timeout_min": 4,
    "est_min": 2,
    "name": "toss-live-probe",
-   "cron": [
-    "10 3 25 12 *"
-   ],
+   "cron": [],
    "cmd": [
     "python3 core/toss/live_probe.py --out core/toss/live_probe.json"
    ],
@@ -5047,7 +5045,7 @@
     "message": "장중 시세 지연 재기 {kst_date} {kst_hm}(서버)"
    },
    "priority": 10,
-   "note": "12/23 석스님 '최대한 땡겨.. 모든 금융앱 동일': 웹소켓·토스 현재가·야후·서버 창구가 몇 초 늦나 재기. 깨우기 core/runner/kick/toss-live-probe.txt, 토스 프로그램을 켠 첫 미국 장(12/25 03:00 마감) 뒤 한 번만 정시 — 결과 본 뒤 cron 지울 것",
+   "note": "12/23 석스님 '최대한 땡겨.. 모든 금융앱 동일': 웹소켓·토스 현재가·야후·서버 창구가 몇 초 늦나 재기. 깨우기 core/runner/kick/toss-live-probe.txt 로만 돈다(정시 없음 — 장중 지연은 데몬이 5분마다 스스로 잼)",
    "need_1201": "아니오",
    "settle": {
     "skip": "장중 재기 — 굳는 시각 점검 밖"
