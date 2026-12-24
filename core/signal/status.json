@@ -1,20 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T22:41:17+09:00",
+ "updated": "2026-12-24T22:50:27+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261223-0922-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:19:18+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwWuuVRCwXDxhLsrM5"
-  },
-  "core/signal/hq/inbox/20261223-0919-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T09:20:46+09:00",
-   "not_before": "2026-12-23T09:24:18+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261223-0920-금융-화면-브리프-2026-12-23.md": {
    "app": "hq",
    "status": "fired",
@@ -470,6 +457,17 @@
    "status": "fired",
    "at": "2026-12-24T22:41:17+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk6zT7HDhRtt8oKydZT"
+  },
+  "core/signal/game/inbox/20261224-2246-game-몽글-블록팡-명화-구구탑-검토-결과.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-24T22:50:27+09:00"
+  },
+  "core/signal/hq/inbox/20261224-2246-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-24T22:50:27+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNswjY28nHkDBrEGgTZ"
   }
  }
 }
