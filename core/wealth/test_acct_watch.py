@@ -109,12 +109,16 @@ ok('네 시간 답이 없으면 새 번호로 다시 물음', ask()['ids']['gpt'
 for bad, rows in {'다른 계좌': [{'account': 'a2', 'result': '바꿈', 'why': 'ㄱ'}], '겹친 계좌': [{'account': 'a1', 'result': '바꿈', 'why': 'ㄱ'}] * 2, '남의 계좌를 더함': [{'account': a, 'result': '바꿈', 'why': 'ㄱ'} for a in ('a1', 'a3')], '정해지지 않은 말': [{'account': 'a1', 'result': '글쎄', 'why': 'ㄱ'}]}.items():
     say('gpt', ask()['sha'], rows, rid=first)
     ok(f'아스트라의 답이 물은 것과 다르면 받지 않음: {bad}', W.tick(L, H, at(12, 13, 40)) == ['의견'])
-say('gpt', ask()['sha'], [{'account': 'a1', 'result': '바꿈', 'why': '이유', 'p_not_hold': {'AAA': 70}}], rid=first)
+say('gpt', ask()['sha'], [{'account': 'a1', 'result': '바꿈', 'why': '이유', 'target': [{'ticker': 'BBB', 'pct': 20}], 'p_not_hold': {'AAA': 70}}], rid=first)
 ok('네온이 답하지 않으면 초안으로 가지 않음', W.tick(L, H, at(12, 18)) == ['의견'])
 neon = [{'account': 'a1', 'result': '그대로', 'why': '더 지켜봄'}]
 B.write(f"{L}/wealth/council-out/{ask()['ids']['gemini']}.sub.json", {'result': json.dumps({'sha': ask()['sha'], 'accounts': neon})})
 ok('누가 대신했는지 모르는 답은 받지 않음', W.tick(L, H, at(12, 14)) == ['의견'])
-B.write(f"{L}/wealth/council-out/{ask()['ids']['gemini']}.sub.json", {'model': '제미나이 채팅', 'result': json.dumps({'sha': ask()['sha'], 'accounts': neon})})
+QUOTA = {'reason': 'Individual quota reached. Resets in 68h', 'result': json.dumps({'sha': ask()['sha'], 'accounts': neon})}
+for name, x in {'아스트라가 네온 자리까지': {**QUOTA, 'model': '아스트라'}, '모르는 이름': {**QUOTA, 'model': '아무개'}, '못 부른 이유가 없음': {**QUOTA, 'model': '뮤즈', 'reason': ''}}.items():
+    B.write(f"{L}/wealth/council-out/{ask()['ids']['gemini']}.sub.json", x)
+    ok(f'네온을 대신한 답을 받지 않음: {name}', W.tick(L, H, at(12, 14)) == ['의견'])
+B.write(f"{L}/wealth/council-out/{ask()['ids']['gemini']}.sub.json", {**QUOTA, 'model': '제미나이 채팅'})
 ok('늦게 온 첫 답도 같은 자료면 받고, 네온을 대신한 답은 이름을 남김', W.tick(L, H, at(12, 14)) == ['초안'] and B.load(W.p(L, 'meet', key, 'seat_neon.json'))['instead'] == '제미나이 채팅')
 inbox = lambda: sorted(glob.glob(H + '/core/b/inbox/*.md'))   # noqa: E731
 txt = ''.join(open(f).read() for f in inbox())
@@ -353,4 +357,51 @@ W.F.universe = lambda hub: SP
 
 B.append_jsonl(W.p(L, 'log.jsonl'), {'n': 2, 'x': 1})
 ok('기록이 깨지면 회의를 열지 않고 고장 편지', scan(L, H, T0, [E1]) is None and glob.glob(H + '/core/signal/hq/inbox/*기록어긋남*'))
+
+L, H = world()
+scan(L, H, T0, [E1])
+k1 = end(L, at(12, 10), a1='보류')
+scan(L, H, at(13, 7), [E1])
+k2 = ask()['key']
+end(L, at(13, 8), a1='보류')
+scan(L, H, at(13, 10), [E1])
+e = q(L)['a1|earn:AAA:2026Q4']
+ok('두 번 보류해도 옛 회의가 되살아나지 않음', e['tries'] == 2 and e['past'] == [k1, k2] and e['state'] == '대기' and e['again'].startswith('2027-01-14T04'), e)
+L, H = world()
+key = scan(L, H, at(16, 9))
+end(L, at(16, 12), a1='보류')
+ok('신호 없는 정기 회의의 보류도 다음 날 다시', scan(L, H, at(16, 13)) is None and scan(L, H, at(17, 9)) and ask()['accounts'] == ['a1'] and '미룬 답' in ask()['signals'][0]['line'])
+L, H = world()
+rerec(L, at(12, 2), at(12, 2))
+c = ctx(L, T0)
+c['bars']['AAA'][max(c['bars']['AAA'])]['a'] = 80.0
+W.scan(L, H, T0, ctx=c, facts=facts(T0), board={}, inside=SP)
+ok('새벽에 기록한 추천도 그날 아침의 첫 급락을 봄', A.meetings(L) and '떨어졌습니다' in ask()['signals'][0]['line'])
+L, H = world()
+log = A.lines(L, 'log.jsonl')
+x = {**log[0], 'n': 2, 'id': 'a1-z', 'logged': at(12, 9).isoformat(), 'cut': at(12, 9).isoformat(), 'buy_day': '2027-01-15', 'rows': [{'t': t, 'w': 20} for t in W5[1:] + ['FFF']], 'prev': log[-1]['sha']}
+B.append_jsonl(W.p(L, 'log.jsonl'), {**x, 'sha': A.sha(x)})
+ok('팔기로 했어도 파는 날 전까지는 지켜봄', scan(L, H, at(13, 9), [earn('AAA', '2027-01-12', at(13, 8), revenue=60.0)]) and ask()['signals'][0]['t'] == 'AAA')
+L, H = world(open_=False)
+scan(L, H, T0, [E1])
+ok('문이 닫힌 채 급한 소식이 오면 편지', glob.glob(H + '/core/signal/hq/inbox/*급한소식*'))
+v = A.build(L, H, now=T0, bars=ctx(L, T0)['bars'])['accounts']['a1']['rec']
+ok('그동안 매수 안내는 멈춤', v['stop'] and v['state'] == '다시 보는 중')
+L, H = world()
+scan(L, H, T0, [E1])
+m = ask()
+m.update(ids={**m['ids'], 'gpt': 'r1'}, asked={'gpt': B.stamp(T0)}, round=0)
+key = m['key']
+W.ask_review(L, H, m, dec(), T0)
+fz = B.load(mp('draft-r1.json'))
+ok('굳힌 초안 그대로면 통과', W.B.write(mp('review.json'), {'sha': m['review_sha'], 'accounts': [{'account': 'a1', 'ok': '찬성'}]}) is None and W.approved(L, m, fz))
+other = copy.deepcopy(fz)
+other['accounts'][0]['stocks'][0]['why']['sell'] = '다른 조건'
+ok('파는 때만 고쳐도 다시 검토', not W.approved(L, m, other))
+B.write(mp('draft-r1.json'), other)
+ok('굳힌 초안을 나중에 고치면 통과시키지 않음', not W.approved(L, m, other))
+B.write(W.p(L, 'queue.json'), {})
+with open(W.p(L, 'queue.json'), 'w') as f:
+    f.write('{"items"')
+ok('신호 줄이 깨지면 비운 것으로 치지 않고 멈춤', scan(L, H, at(12, 10), [E1]) is None and open(W.p(L, 'queue.json')).read() == '{"items"')
 print(f'신호와 회의 시험 {len(N)}개 통과')

@@ -157,14 +157,14 @@ def load_avgs(L):
 
 
 def buy_price(avgs, t, old, new):
-    """수량이 old → new로 는 자리의 앞뒤 평균단가로 산 가격 하나."""
-    prev = None
+    """수량이 old → new로 는 자리의 앞뒤 평균단가로 산 가격 하나. 같은 수량 변화가 여러 번이고 값이 서로 다르면 어느 것인지 몰라 None."""
+    prev, got = None, set()
     for s in avgs:
         q, a = s.get(t, (0.0, 0.0))
         if q == new and prev and prev[0] == old and a > 0:
-            return (new * a - old * prev[1]) / (new - old)
+            got.add(round((new * a - old * prev[1]) / (new - old), 6))
         prev = (q, a)
-    return None
+    return got.pop() if len(got) == 1 else None
 
 
 def window(bars, t, seen, ts):
@@ -203,7 +203,7 @@ def account_rows(book, avgs, fills, bars, clk, fxs, raw=False):
     at = [dt.datetime.fromisoformat(k + 'T15:30').replace(tzinfo=B.KST) for k, _, _ in clk]
     for st in apply_until(at[0]):
         q.update({t: n for t, (_, n) in st[2].items()})
-    out, unknown, by = {'base': [], 'flow': [], 'pnl': [], 'lo': [], 'hi': [], 'edge': [], 'usd': []}, [], {}   # edge = 실제로 사고판 값과 그날 종가의 차이(값을 아는 매매만) · usd = 달러로 산 돈 − 판 돈
+    out, unknown, by = {'base': [], 'flow': [], 'pnl': [], 'lo': [], 'hi': [], 'edge': [], 'usd': [], 'blind': []}, [], {}   # blind = 산 값도 가격 범위도 모르는 매매가 있는 칸 · edge = 실제로 사고판 값과 그날 종가의 차이(값을 아는 매매만) · usd = 달러로 산 돈 − 판 돈
 
     def val(t, i, f='a'):
         k, u, settled = clk[i]
@@ -222,6 +222,7 @@ def account_rows(book, avgs, fills, bars, clk, fxs, raw=False):
         base = sum(start.values())
         got = {t: x * (val(t, i) / val(t, i - 1) - 1) for t, x in start.items()}
         lo = hi = flow = edge = usd = 0.0
+        blind = False
         for ts, seen, mv, key in moves:
             for t, (old, new) in mv.items():
                 k = 1 if is_kr(t) else fxs[clk[i][1]]
@@ -236,6 +237,7 @@ def account_rows(book, avgs, fills, bars, clk, fxs, raw=False):
                     known = bool(p and w and w[1] * 0.98 <= p <= w[2] * 1.02)
                 if not known:
                     p = w[0] if w else end / k
+                    blind |= not w
                     if w:
                         a, b = sorted((dq * (w[0] - w[1]) * k, dq * (w[0] - w[2]) * k))
                         lo += a
@@ -251,6 +253,7 @@ def account_rows(book, avgs, fills, bars, clk, fxs, raw=False):
         out['flow'].append(round(flow))
         out['edge'].append(round(edge))
         out['usd'].append(round(usd, 2))
+        out['blind'].append(blind)
         out['pnl'].append(round(sum(got.values())))
         for t, x in got.items():
             by.setdefault(t, {})[i - 1] = round(x)
@@ -419,7 +422,7 @@ def build(L, hub, now=None, fetch=True, bars=None):
     for a, b in books.items():
         r, un = account_rows(b, avgs.get(a) or [], fills, bars, clk, fxs)
         ask += un
-        r.pop('edge'), r.pop('usd')      # 계좌별 추천(acct.py)만 씀
+        r.pop('edge'), r.pop('usd'), r.pop('blind')      # 계좌별 추천(acct.py)만 씀
         acc.append({'id': a, **r})
     us_days = sorted(d for d in bars.get('SPY') or {} if min(starts) <= d <= clk[-1][1])
 

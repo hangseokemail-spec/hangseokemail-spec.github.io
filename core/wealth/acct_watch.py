@@ -19,7 +19,7 @@
 회의 순서(장부 wealth/acct/meet/<이름>/): ask.json·dossier.json → 아스트라·네온이 따로 답함 → Fable이 draft.json → 바꾸는 계좌가 있으면 그 초안을 draft-r1.json으로 굳혀 아스트라가 검토
   → Fable이 decision.json(검토받은 것과 비중·현금이 하나라도 다르면 다시 굳혀 검토) → 그대로면 기록만, 바꾸면 Opus가 판단 파일을 씀 → acct.py sync가 검사해 기록 → applied.json
 아스트라나 네온이 답하지 않으면 초안으로 가지 않고, 추천은 바뀌지 않은 채 그 계좌는 '다시 보는 중'으로 남는다. 네온이 한도에 걸리면 seoks-cli-agents의 다음 길(제미나이 채팅 등)로 같은 물음을 하고
-그 답을 council-out/<네온 일감 이름>.sub.json에 model(답한 모델)과 함께 넣는다. 누가 대신했는지는 seat_neon.json과 추천의 협의체 칸에 남는다.
+그 답을 council-out/<네온 일감 이름>.sub.json에 model(답한 모델)과 reason(네온을 못 부른 이유, 오류 글 그대로)을 함께 넣는다. 누가 대신했는지는 seat_neon.json과 추천의 협의체 칸에 남는다.
 공개 허브에 쓰는 일감에는 장부 경로만 적는다(종목·비중·계좌 없음).
 """
 import argparse, datetime as dt, glob, json, os, re, sys
@@ -51,6 +51,7 @@ WEEK_AT = 8                         # 토요일 이 시각부터 정기 회의
 RETRY_H, TRIES = 20, 3              # 보류로 끝난 신호를 다시 회의에 올리는 간격 · 이만큼 되풀이되면 고장 편지
 SAID = {'의견': ('result', ('그대로', '바꿈', '첫 추천')), '검토': ('ok', ('찬성', '반대'))}
 CHANGE = ('바꿈', '첫 추천')
+INSTEAD = r'제미나이|gemini|네온|neon|뮤즈|muse|피클|pickle'      # 네온이 한도일 때 대신할 수 있는 AI(seoks-cli-agents의 순서). 아스트라·클로드는 이미 다른 자리라 안 됨
 PARTS = {'매출': ('revenue', 'rev_yoy'), '이익': ('eps_adj', 'eps_gaap')}
 
 
@@ -98,12 +99,21 @@ def put(q, a, key, when, val, sig, now, old=False):
         q[k] = {'val': val, 'state': '대기', 'when': when, 'found': B.stamp(now), 'sig': {**sig, 'key': key, 'vid': digest([val, now.isoformat()])}}      # vid = 이번에 생긴 이 일. 같은 값이 나중에 다시 생기면 다른 일
 
 
-def signals(q, now, facts, recs, ctx, purpose, board, inside):
+def held_of(log, now):
+    """{계좌: 지켜볼 종목들} = 지금 추천 + 사는 날이 아직 오지 않아 그대로 들고 있을 앞 추천. 추천에 없던 실제 보유는 넣지 않는다(추천을 바꿀 일이 아님)."""
+    out = {}
+    for a, r in last_recs(log).items():
+        old = A.bought([x for x in log if x['account'] == a], now)
+        out[a] = {x['t'] for y in (r, old) if y for x in y['rows']}
+    return out
+
+
+def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None):
     """새 소식을 찾아 줄 q에 세운다 → 시세가 빠져 급락을 확인하지 못한 종목들."""
     held, nm = {}, ctx['names']
     for a, r in recs.items():
-        for x in r['rows']:
-            held.setdefault(x['t'], []).append(a)
+        for t in sorted((mine or {}).get(a) or {x['t'] for x in r['rows']}):
+            held.setdefault(t, []).append(a)
     say = lambda kind, line, num='', src='', t=None: {'kind': kind, 'line': line, 'num': num, 'src': src, 't': t}   # noqa: E731
     for f in facts.get('facts') or []:
         if f.get('state') != F.ACTUAL or not f.get('in_at') or f['kind'] not in ('earn', 'macro'):
@@ -115,7 +125,7 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside):
             if e and not what:      # 앞서 본 값을 기준으로 두고, 처음 보는 칸만 조용히 더함
                 e['val'] = {'v': {**val['v'], **e['val']['v']}, 'd': e['val']['d']}
                 continue
-            old = ts(f['in_at']) <= cut or f['day'] < (cut - dt.timedelta(days=1)).date().isoformat()
+            old = ts(f['in_at']) <= cut or f['day'] < (cut - dt.timedelta(days=7)).date().isoformat()
             v = val['v']
             put(q, a, f['id'], 'now' if earn else 'week', val, say('실적' if earn else '매크로', F.words(f) + (f' ({what})' if what else ''), f"{v['rev_yoy']:+g}%" if earn and v.get('rev_yoy') is not None else '', f.get('url') or '', f['on'] if earn else None), now, old)
     sw = A.risk_off(ctx['ma'])
@@ -134,7 +144,7 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside):
                     put(q, a, f'sp500:{t}', 'now', 'out', say('바꿀 신호', f'{nm.get(t, t)}: S&P 500에서 빠졌습니다.', t=t), now)
                 elif f'{a}|sp500:{t}' in q:
                     put(q, a, f'sp500:{t}', 'now', 'in', None, now)
-        d, bar = A.shift(min(cut_of(recs[a]) for a in accts).date().isoformat(), mk, -1), ctx['bars'].get(t) or {}
+        d, bar = A.shift(A.today(mk, min(cut_of(recs[a]) for a in accts)), mk, -1), ctx['bars'].get(t) or {}
         while (n := A.shift(d, mk)) and A.close_at(n, mk) + dt.timedelta(minutes=30) <= now:
             fresh = [a for a in accts if A.close_at(n, mk) > cut_of(recs[a])]
             if fresh and (n not in bar or d not in bar):
@@ -146,7 +156,7 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside):
     for a, r in recs.items():
         done, x = A.close_at(r['buy_day'], r['market']) <= now, ctx['alts'].get(r['id'])
         if done and r.get('alt') and x and x['hit']:
-            put(q, a, f"rest:{r['id']}", 'now', 1, say('바꿀 신호', '미리 정한 조건에 걸려 일부만 샀습니다. 남은 몫을 언제 살지 정합니다.'), now)
+            put(q, a, f"rest:{r['id']}", 'now', 1, say('바꿀 신호', '미리 정한 조건에 걸려 일부만 사기로 했습니다. 남은 몫을 언제 살지 정합니다.'), now)
         if done and r.get('rest_on') and r['rest_on'] <= A.today(r['market'], now):
             put(q, a, f"part:{r['id']}", 'now', 1, say('바꿀 신호', '나눠 사기의 남은 몫을 정할 날입니다.'), now)
         for n in board.get('notes') or []:      # 처음 본 답은 기준으로만 삼고, 바뀐 때만 세움
@@ -165,14 +175,18 @@ def settle(L, q, weeks, hub, now):
         m = B.load(f)
         if isinstance(m, dict):
             asks[m['key']] = (m, B.load(os.path.join(os.path.dirname(f), 'applied.json')))
-    for key, (m, _) in sorted(asks.items(), key=lambda x: x[1][0]['at']):
+    for key, (m, done) in sorted(asks.items(), key=lambda x: x[1][0]['at']):
         for a in m['accounts']:
-            if m.get('week') and weeks.get(a, '') < m['week']:
+            if m.get('week') and a in m.get('weekly', m['accounts']) and weeks.get(a, '') < m['week']:
                 weeks[a] = m['week']
             for s in m.get('signals') or []:
                 e = q.get(f"{a}|{s.get('key')}")
-                if a in s['accounts'] and e and e['state'] == '대기' and e['sig']['vid'] == s.get('vid') and e.get('back') != key:
+                if a in s['accounts'] and e and e['state'] == '대기' and e['sig']['vid'] == s.get('vid') and key not in e.get('past', []):
                     e.update(state='회의', meet=key)
+        for a in m['accounts']:      # 신호 없이 연 회의(정기·손으로 연 것)가 보류로 끝나면 그 답을 다시 정할 일을 줄에 세움
+            if done and (done.get('results') or {}).get(a) == '보류' and not any(a in s['accounts'] and f"{a}|{s.get('key')}" in q for s in m.get('signals') or []) and f'{a}|held:{key}' not in q:
+                q[f'{a}|held:{key}'] = {'val': 1, 'state': '대기', 'when': 'now', 'found': B.stamp(now), 'again': B.stamp(ts(done['at']) + dt.timedelta(hours=RETRY_H)),
+                                        'sig': {'kind': '정기 회의', 'line': '지난 회의에서 자료가 모자라 미룬 답을 다시 정합니다.', 'num': '', 'src': '', 't': None, 'key': f'held:{key}', 'vid': digest([a, key])}}
     for k, e in q.items():
         if e['state'] != '회의':
             continue
@@ -180,17 +194,18 @@ def settle(L, q, weeks, hub, now):
         if not m:
             e['state'] = '대기'
         elif done:
+            e['past'] = e.get('past', []) + [e['meet']]      # 이미 끝난 회의 — 뒤에 다시 배정하지 않음
             if (done.get('results') or {}).get(k.split('|')[0]) == '보류':
-                e.update(state='대기', back=e['meet'], tries=e.get('tries', 0) + 1, again=B.stamp(ts(done['at']) + dt.timedelta(hours=RETRY_H)))
+                e.update(state='대기', tries=e.get('tries', 0) + 1, again=B.stamp(ts(done['at']) + dt.timedelta(hours=RETRY_H)))
                 if e['tries'] >= TRIES:
                     B.alarm(hub, '계좌별추천-보류되풀이', f'같은 소식으로 연 회의가 {TRIES}번 넘게 보류로 끝남', '장부 wealth/acct/queue.json에서 tries가 큰 신호의 원문 자료를 구해 줌', now)
             else:
                 e['state'] = '끝'
 
 
-def private_facts(L, hub, recs, facts, now):
+def private_facts(L, hub, names, now):
     """공용 사실 파일이 다루지 않는 추천 종목의 실적 — 공용 파일에는 이름을 올리지 않고 여기서만 같은 원천을 읽는다 → (사실들, 어디에도 일정이 없는 종목)."""
-    mine = {x['t'] for r in recs.values() if r['market'] == 'US' for x in r['rows']} - PC.ETF_LIKE - {'QQQM'}
+    mine = {t for t in names if not D.is_kr(t)} - PC.ETF_LIKE - {'QQQM'}
     left, keep = {t for t in mine if t not in {A.norm(x) for x in F.universe(hub)}}, F.universe
     if not left:
         return [], set()
@@ -209,7 +224,7 @@ def problems(facts, ctx, inside, now, holes=(), lost=()):
     bad = F.stale(facts, now.isoformat()) if facts else ['사실 파일을 읽지 못함']
     if not ctx['ma'] or max(ctx['ma']) < PR.last_us_session(now).isoformat():
         bad.append('S&P 500 종가가 늦음')
-    elif not A.risk_known(ctx['ma']):
+    elif not A.risk_known(ctx['ma'], ctx['expect']['US']):
         bad.append('S&P 500 주간 종가가 빠져 현금 30% 신호를 확인하지 못함')
     if not inside:
         bad.append('S&P 500 명단을 읽지 못함')
@@ -233,25 +248,29 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
         return None
     gate = (B.load(os.path.join(hub, 'core', 'wealth', 'acct_gate.json'), {}) or {}).get('open') is True
     log, whole = A.read_log(L)
-    if not whole:
-        B.write(p(L, 'status.json'), {'at': B.stamp(now), 'open': gate, 'bad': ['추천 기록이 고쳐졌거나 빠짐'], 'waiting': 0}, mode=0o644)
-        B.alarm(hub, '계좌별추천-기록어긋남', '계좌별 추천 기록이 고쳐졌거나 빠져 새 추천과 회의를 멈춤', 'python3 core/wealth/acct.py check로 어긋난 줄을 찾아 장부의 앞 판에서 되살림', now)
+    broken = A.unsound(L, log)
+    if not whole or broken:
+        B.write(p(L, 'status.json'), {'at': B.stamp(now), 'open': gate, 'bad': ['추천 기록이나 딸린 파일이 고쳐졌거나 빠짐'] + broken, 'waiting': 0}, mode=0o644)
+        B.alarm(hub, '계좌별추천-기록어긋남', '계좌별 추천 기록이 고쳐졌거나 빠져 새 추천과 회의를 멈춤', 'python3 core/wealth/acct.py check로 어긋난 줄과 깨진 파일을 찾아 장부의 앞 판에서 되살림', now)
         return None
     recs, purpose = last_recs(log), B.load(p(L, 'purpose.json'), {}) or {}
     facts = facts if facts is not None else B.load(os.path.join(hub, 'core', 'share', 'facts.json'), {}) or {}
     board = board if board is not None else B.load(os.path.join(hub, 'core', 'share', 'board.json'), {}) or {}
     inside = A.sp500() if inside is None else inside
     ctx = ctx or A.context(L, hub, log, now, fetch)
-    more, lost = private_facts(L, hub, recs, facts, now)
+    mine = held_of(log, now)
+    more, lost = private_facts(L, hub, set().union(*mine.values()), now)
     box = B.load(p(L, 'queue.json'), {}) or {}
     q, weeks = box.get('items') or {}, box.get('weeks') or {}
-    holes = signals(q, now, {'facts': (facts.get('facts') or []) + more}, recs, ctx, purpose, board, inside)
+    holes = signals(q, now, {'facts': (facts.get('facts') or []) + more}, recs, ctx, purpose, board, inside, mine)
     settle(L, q, weeks, hub, now)
     bad = problems(facts, ctx, inside, now, holes, lost)
     keep = lambda: B.write(p(L, 'queue.json'), {'items': q, 'weeks': weeks}, mode=0o644)   # noqa: E731
     keep()
     B.write(p(L, 'status.json'), {'at': B.stamp(now), 'open': gate, 'bad': bad, 'waiting': sum(e['state'] == '대기' for e in q.values())}, mode=0o644)
     if not gate:
+        if any(e['state'] == '대기' and e['when'] == 'now' and now - ts(e['found']) < dt.timedelta(days=1) for e in q.values()):
+            B.alarm(hub, '계좌별추천-급한소식', '추천을 다시 봐야 하는 소식이 왔는데 회의를 저절로 여는 문이 닫혀 있음', '장부 wealth/acct/queue.json에서 대기·now인 신호를 보고 acct_watch.py open으로 회의를 엶. 그동안 그 계좌는 화면에 다시 보는 중으로 나오고 매수 안내가 멈춤', now)
         return None
     busy = {a for m in A.meetings(L) for a in m['accounts']}
     wk, sat = due_week(now)
@@ -275,7 +294,7 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     sig, quiet = list(take.values()), sorted(a for a in accounts if not any(a in s['accounts'] for s in take.values()))
     if quiet:
         sig.append({'key': 'week', 'kind': '정기 회의', 'line': '새 신호는 없습니다. 추천이 아직 맞는지 다시 봅니다.', 'num': '', 'src': '', 't': None, 'accounts': quiet})
-    key = open_meeting(L, hub, wk if weekly else f'{now:%Y%m%d-%H%M%S}', sorted(accounts), sig, now, ctx, bad, week=wk if weekly == accounts else None)
+    key = open_meeting(L, hub, wk if weekly else f'{now:%Y%m%d-%H%M%S}', sorted(accounts), sig, now, ctx, bad, week=wk if weekly else None, weekly=sorted(weekly))
     settle(L, q, weeks, hub, now)
     keep()
     return key
@@ -307,7 +326,10 @@ def dossier(L, hub, accounts, sig, now, ctx, bad):
                   'why': A.why_of((A.judged(L, r) if r else None) or {}), 'now': g, 'trades': [[t, *v] for t, v in A.recent_trades([x for x in log if x['account'] == a]).items()]}
     look = ''
     try:
-        look = subprocess.run([sys.executable, os.path.join(hub, 'core', 'share', 'board.py'), 'look', *sorted(tick), 'MARKET'], capture_output=True, text=True, timeout=120, cwd=hub).stdout[:60000]
+        got = subprocess.run([sys.executable, os.path.join(hub, 'core', 'share', 'board.py'), 'look', *sorted(tick), 'MARKET'], capture_output=True, text=True, timeout=120, cwd=hub)
+        look = got.stdout[:60000]
+        if got.returncode or not look.strip():
+            bad = bad + ['다른 앱의 자료를 읽지 못함']
     except (OSError, subprocess.TimeoutExpired):
         bad = bad + ['다른 앱의 자료를 읽지 못함']
     return {'at': B.stamp(now), 'accounts': out, 'signals': sig, 'bad': bad, 'irp_safe': P.get('irp_safe') or {}, 'ports': [{'port': x['port'], 'holdings': [[h['ticker'], h['weight']] for h in x['holdings']]} for x in PC.ports_of(L, hub)[0]], 'look': look}
@@ -328,10 +350,12 @@ def answer(L, rid, who, sha, want, step):
     rows, (k, words) = j.get('accounts'), SAID[step]
     if j.get('sha') != sha or not isinstance(rows, list) or not all(isinstance(x, dict) and x.get(k) in words and str(x.get('why') or '').strip() for x in rows):
         return None
+    if step == '의견' and any(x['result'] in CHANGE and A.shape(x) for x in rows):      # 바꾸자면서 무엇으로 바꿀지 없는 답
+        return None
     return {'accounts': rows, 'sha': sha} if sorted(str(x.get('account')) for x in rows) == sorted(want) else None
 
 
-def open_meeting(L, hub, key, accounts, sig, now, ctx, bad, week=None):
+def open_meeting(L, hub, key, accounts, sig, now, ctx, bad, week=None, weekly=()):
     base, n = key, 1
     while os.path.exists(p(L, 'meet', key)):
         n += 1
@@ -346,7 +370,7 @@ def open_meeting(L, hub, key, accounts, sig, now, ctx, bad, week=None):
     for w, rid in ids.items():
         request(L, rid, w, q)
     at = now.isoformat(timespec='seconds')
-    B.write(p(L, 'meet', key, 'ask.json'), {'key': key, 'at': at, 'cut': at, 'step': '의견', 'since': at, 'asked': dict.fromkeys(ids, at), 'old': {}, 'again': {}, 'accounts': accounts, 'signals': sig, 'sha': sha, 'ids': ids, **({'week': week} if week else {})}, mode=0o644)
+    B.write(p(L, 'meet', key, 'ask.json'), {'key': key, 'at': at, 'cut': at, 'step': '의견', 'since': at, 'asked': dict.fromkeys(ids, at), 'old': {}, 'again': {}, 'accounts': accounts, 'signals': sig, 'sha': sha, 'ids': ids, **({'week': week, 'weekly': list(weekly)} if week else {})}, mode=0o644)
     return key
 
 
@@ -384,8 +408,8 @@ ORDER = ('cash_kind', 'cash_why', 'rest_on', 'wrong_before')
 
 
 def changing(dec):
-    """바꾸는 계좌마다 주문을 정하는 모든 칸 — 아스트라가 검토한 것과 한 칸이라도 다르면 다시 검토."""
-    return {x['account']: {'target': sorted([r['t'], r['w']] for r in A.rows_of(x)), **{k: x.get(k) or None for k in ORDER}} for x in (dec or {}).get('accounts') or [] if x.get('result') in CHANGE}
+    """바꾸는 계좌마다 주문을 정하는 모든 칸과 종목마다의 이유·파는 때·목적에 닿는지 — 아스트라가 검토한 것과 한 칸이라도 다르면 다시 검토."""
+    return {x['account']: {'target': sorted([r['t'], r['w'], r.get('fit')] for r in A.rows_of(x)), 'why': digest([sorted(A.why_of(x).items()), x.get('fit')]), **{k: x.get(k) or None for k in ORDER}} for x in (dec or {}).get('accounts') or [] if x.get('result') in CHANGE}
 
 
 DEC = {'sha': '<ask.json의 sha>', 'by': 'fable', 'at': '…', 'accounts': [{'account': '…', 'result': '그대로|바꿈|첫 추천|보류', 'cause': {'kind': '|'.join(A.KINDS), 'line': '무엇이 달라졌나', 'num': '숫자', 'src': '주소', 'ids': ['신호 key']},
@@ -429,8 +453,9 @@ def said(L, m, sha, want, who='gpt'):
         for w in (who, 'sub') if who == 'gemini' else (who,):
             a = answer(L, rid, w, sha, want, m['step'])
             if a and w == 'sub':
-                name = str(B.load(os.path.join(L, 'wealth', 'council-out', f'{rid}.sub.json')).get('model') or '').strip()
-                a = {**a, 'instead': name} if name else None
+                x = B.load(os.path.join(L, 'wealth', 'council-out', f'{rid}.sub.json'))
+                name, reason = str(x.get('model') or '').strip(), str(x.get('reason') or '').strip()
+                a = {**a, 'instead': name, 'reason': reason} if re.match(INSTEAD, name, re.I) and len(reason) >= 10 else None
             if a:
                 return a
     return None
@@ -457,10 +482,10 @@ def ask_review(L, hub, m, dec, now):
 def approved(L, m, dec):
     """이 결정의 바꾸는 계좌가 모두 아스트라가 검토한 그대로인가."""
     ch, f, r = changing(dec), changing(frozen(L, m)), B.load(p(L, 'meet', m['key'], 'review.json'), {}) or {}
-    return bool(f) and digest(f) == m.get('review_sha') == r.get('sha') and {x['account'] for x in r['accounts']} == set(f) and all(f.get(a) == w for a, w in ch.items())
+    return bool(f) and digest(frozen(L, m)) == m.get('used') and digest(f) == m.get('review_sha') == r.get('sha') and {x['account'] for x in r['accounts']} == set(f) and all(f.get(a) == w for a, w in ch.items())
 
 
-def advance(L, hub, m, now):
+def advance(L, hub, m, now, live=False):
     """한 회의를 한 단계 나아가게 한다 → 지금 단계 이름."""
     key, d = m['key'], lambda n: p(L, 'meet', m['key'], n)
     recs = last_recs(A.read_log(L)[0])
@@ -495,7 +520,7 @@ def advance(L, hub, m, now):
             bad = rule_errors(L, hub, m, dec, now)      # 검토를 기다리는 동안 명단이나 날짜가 바뀌었을 수 있음
             return stop(L, hub, m, bad, now, dec, 'decision.json') if bad else finish(L, hub, m, dec, now)
         task(L, hub, key, f'결정 {m["round"]}차', '아스트라가 초안에 반대했다. Fable 자리가 장부 `{rel}/`의 ' + f'draft-r{m["round"]}.json' + '(아스트라가 본 초안)과 review.json을 읽고 최종으로 정해 `{rel}/decision.json` **한 파일만** 초안과 같은 모양으로 쓴다. 반대를 받아들이지 않으면 split에 아스트라의 의견·근거·채택하지 않은 이유를 적는다. '
-             '비중이나 현금을 고치면 코드가 아스트라에게 다시 검토를 부탁한다.', 'top', now)
+             '비중, 현금, 종목마다의 이유(stocks), 목적에 닿는지(fit) 가운데 하나라도 고치면 코드가 아스트라에게 다시 검토를 부탁한다.', 'top', now)
         step(L, m, '결정', now)
     elif m['step'] == '결정':
         dec = B.load(d('decision.json'))
@@ -509,7 +534,7 @@ def advance(L, hub, m, now):
             bad = ['아스트라가 반대한 계좌인데 split에 없음']
         return stop(L, hub, m, bad, now, dec, 'decision.json') if bad else finish(L, hub, m, dec, now)
     elif m['step'] == '반영':
-        A.sync(L, hub, now)
+        A.sync(L, hub, None if live else now)      # 앞일이 오래 걸렸어도 기록하는 그때의 시각으로 사는 날을 정함
         if set(m['change']) <= {r['account'] for r in A.read_log(L)[0] if r.get('meet') == key}:
             close(L, m, now)
     return m['step']
@@ -584,13 +609,14 @@ def close(L, m, now):
 
 
 def tick(L, hub, now=None):
-    now, out = now or B.now(), []
-    if A.paused(hub) or not A.read_log(L)[1]:      # 멈춤 칸이 켜졌거나 기록이 어긋나면 어떤 회의도 나아가지 않는다
+    live, now, out = now is None, now or B.now(), []
+    log, whole = A.read_log(L)
+    if A.paused(hub) or not whole or [x for x in A.unsound(L, log) if not x.startswith('meet')]:      # 멈춤 칸이 켜졌거나 기록이 어긋나면 어떤 회의도 나아가지 않는다
         return out
     for m in A.meetings(L):
         was = m.get('step')
         try:
-            s = advance(L, hub, m, now) if m.get('sha') else '읽지 못함'
+            s = advance(L, hub, m, now, live) if m.get('sha') else '읽지 못함'
         except Exception as e:  # noqa: BLE001 한 회의가 깨져도 다른 회의는 나아가게
             s = f'고장({type(e).__name__})'
         out.append(s)
@@ -609,9 +635,9 @@ def run(L, hub, fetch=True):
             if a != '기록':
                 B.alarm(hub, f"계좌별추천-막힘-{digest([x['jid'], x['why']])[:6]}", '새 판단이 추천 기록의 검사에 걸려 그 계좌의 매수 안내를 멈춤', '장부 wealth/acct/held.json의 이유를 보고 판단을 고치거나 회의를 엶(acct_watch.py open)', None)
     v = A.build(L, hub, fetch=fetch)
-    old = B.load(p(L, 'view.json'), {}) or {}
-    if {**old, 'made': 0} != {**v, 'made': 0}:
-        B.write(p(L, 'view.json'), v, mode=0o644)
+    A.save_view(p(L, 'view.json'), v)
+    if v.get('wrong'):
+        B.alarm(hub, '계좌별추천-화면자료', f"계좌별 추천의 화면 자료를 만들지 못한 계좌 {len(v['wrong'])}개", '장부 wealth/acct/view.json의 wrong을 보고 그 계좌의 목적·판단 자료를 고침. 그동안 그 계좌는 보류로 나옴', None)
     print(f"계좌별 추천: 새 기록 {len(new)} · 막힘 {len(held)} · 새 회의 {key or '없음'} · 열린 회의 {len(s)}" + (' · 멈춤 칸 켜짐' if A.paused(hub) else ''))
 
 
@@ -641,7 +667,7 @@ def main():
             known = (B.load(p(L, 'purpose.json'), {}) or {}).get('accounts') or {}
             busy = {x for m in A.meetings(L) for x in m['accounts']}
             log, whole = A.read_log(L)
-            if A.paused(hub) or not whole:
+            if A.paused(hub) or not whole or A.unsound(L, log):
                 sys.exit('멈춤 칸이 켜져 있거나 추천 기록이 어긋나 회의를 열 수 없음')
             if not accts or not a.why or any(x not in known or x in busy for x in accts):
                 sys.exit('계좌와 이유가 있어야 하고, 이미 회의 중인 계좌는 열 수 없음')
