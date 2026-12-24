@@ -187,6 +187,8 @@ def build(o, cfg):
             r['mk'] = x.get('rk')                          # none·old는 아직 읽지 않음, split·check는 읽었지만 통과 못 함
         if 'buy' in r and x.get('est'):
             r['est'] = 1                                   # 주식 수를 추정해 계산한 회사. 답과 가격 옆에 "추정"을 적는다
+        if 'buy' in r and x.get('buy_px') and x.get('price') and x['buy_px'] < x['price'] / 3:
+            r['odd'] = 1                                   # 살 가격이 주가의 3분의 1도 안 돼 계산을 다시 확인하는 회사(펀더멘털과 같은 기준). 가격을 기다릴 값처럼 적지 않는다
         if 'buy' in r and r['buy']['a'] == 'buy' and con.get(r['t']):
             r['con'] = con[r['t']]                         # 사세요 곁에 늘 가장 센 반대를 보인다
     ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]
