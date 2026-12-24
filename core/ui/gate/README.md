@@ -23,7 +23,7 @@ node core/ui/gate/gate.js fund --page crm --size 윈도우-1690,아이폰-390   
 - PR과 main 푸시에서 화면 코드(html, js, css)가 바뀐 앱만 `screen-gate` 작업이 크롬과 사파리 엔진으로 검사한다.
 - 통과하지 못한 앱은 배포기가 **그 앱의 화면 코드만 앞 판으로 두고** 자료(json)와 다른 앱은 그대로 내보낸다. 급한 자료 갱신은 멈추지 않는다. 지금 붙잡힌 앱은 `https://seoks.app/screen-gate.json`에 나온다.
 - 지금 나가 있는 화면에 이미 있던 곳은 막지 않고 "전부터 있던 곳"으로 적는다. 새로 생기거나 더 심해진 것만 막는다. 그 목록은 고칠 때마다 줄인다.
-- PR에서 통과한 코드는 병합하면 바로 나간다. main에 바로 올린 코드는 검사가 끝날 때까지(5분쯤) 앞 화면이 보인다.
+- PR에서 통과한 코드는 병합하면 바로 나간다. main에 바로 올린 코드는 검사가 끝날 때까지(3~12분) 앞 화면이 보인다.
 - 하루 두 번(09:10, 20:20) 그날 자료로 모든 앱을 다시 본다. 자료가 길어져 깨진 곳은 막지 않고 `screen-gate` 갈래의 `last/<앱>.json`에 적고, 처음 보는 것이면 이슈로 알린다.
 - 정말 급하면: `gh api -X POST repos/hangseokemail-spec/hangseokemail-spec.github.io/actions/workflows/screen-gate.yml/dispatches -f ref=main -f 'inputs[allow]=pb' -f 'inputs[why]=이유'`. 이유가 장부에 남는다.
 - **막히면**: PR의 검사가 빨갛게 되어 PR을 만든 쪽이 먼저 안다. 그래도 main에 올라가 막히면 깃허브 이슈 "화면 문: <앱> 새 화면이 막힘"이 열리고 그 PR에도 한 줄 남는다. 새 화면이 나가면 이슈는 스스로 닫힌다. 자료가 바뀌어 깨진 곳은 "자료가 바뀌어 깨진 곳" 이슈로 열린다(`tell.py`).
