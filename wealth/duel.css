@@ -198,3 +198,6 @@
   .du-nav button{padding:0 4px;font-size:14px;letter-spacing:-.02em}
 }
 @media(min-width:901px){main:has(.du){padding-bottom:24px}.du .du-txt p{font-size:17px;line-height:1.7}.du .du-txt h3+p+h3{margin-top:20px}}
+.du .du-foot:has(.td-whys){grid-template-columns:1.3fr 1fr auto}   /* 사는 이유까지 셋이면 한 줄에 셋 */
+.du .du-foot .td-whys{max-height:70vh;overflow:auto;align-content:start}
+@media (max-width:820px){.du .du-foot:has(.td-whys){grid-template-columns:minmax(0,1fr)}}
