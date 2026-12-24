@@ -369,7 +369,10 @@ function fitDet() { const d = $('.det'); if (!d || !wide()) return; const q = $$
 /* 확률이 몰려 이름이 겹치면 같은 줄에서 옆으로 조금 벌린다 */
 function spread() { for (const s of ['xa', 'xb', 'xc', 'xd']) { const E = $$('.ax .' + s).filter(e => e.offsetWidth); E.forEach(e => e.style.marginLeft = ''); const G = E.map(e => ({ e, r: e.getBoundingClientRect() })).sort((a, b) => a.r.left - b.r.left), X = G.map(g => g.r.left); if (G.length < 2) continue;
   for (let n = 0; n < 40; n++) for (let i = 1; i < G.length; i++) { const o = X[i - 1] + G[i - 1].r.width + 8 - X[i]; if (o > .5) { X[i - 1] -= o / 2; X[i] += o / 2; } }
-  G.forEach((g, i) => { const m = X[i] - g.r.left; if (Math.abs(m) > .5) g.e.style.marginLeft = m + 'px'; }); } }
+  G.forEach((g, i) => { const m = X[i] - g.r.left; if (Math.abs(m) > .5) g.e.style.marginLeft = m + 'px'; }); } 
+  const S = $('.ax .st'); if (!S || !S.offsetWidth) return; S.style.transform = ''; const T = $$('.ax .t').map(e => e.getBoundingClientRect());   // 결론 글자가 이름과 닿으면 막대의 왼쪽이나 오른쪽으로
+  const hit = () => { const r = S.getBoundingClientRect(); return T.reduce((n, b) => n + Math.max(0, Math.min(r.right, b.right) - Math.max(r.left, b.left) + 4) * (Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 3), 0); };
+  let best = hit(), at = ''; for (const t of ['translateX(-6px)', 'translateX(calc(-100% + 6px))']) { if (!best) break; S.style.transform = t; const h = hit(); if (h < best) { best = h; at = t; } } S.style.transform = at; }
 function fit() { zoomText(); tie(V); spread(); fan(); fitSec(); fitRead(); fitDet(); fitCase(); window.TextFit?.run?.(V); const s = $('.sec:not(.rp0):not(.csx)'), tx = s && $('.tx', s); if (!tx || !wide()) return;
   const v = [...tx.children].filter(e => !e.hidden); while (v.length && s.scrollHeight > s.clientHeight + 1) { v.pop().hidden = true; $('[data-full]', s).hidden = false; } }   // 글자 맞춤 뒤 한 번 더 확인
 let refocus;
