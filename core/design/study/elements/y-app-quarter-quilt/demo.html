@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산업의 온도를 분기 조각보로</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden}
+body{word-break:keep-all;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+#st{position:absolute;left:0;top:0;width:1366px;height:1024px;overflow:hidden;transform-origin:0 0}
+svg{display:block;overflow:visible}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}svg text{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif}
+
+body,#st{background:#f2eee9;color:#1d1a18}#s{position:absolute;left:0;top:0}
+</style><div id="st"><svg id="s" width="1366" height="1024"></svg></div><script>const NS='http://www.w3.org/2000/svg';
+function el(p,t,a={},tx){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;p.appendChild(e);return e}
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function walk(seed,n,pts,noise){const r=rng(seed),o=[];let e=0;for(let i=0;i<n;i++){const u=i/(n-1)*(pts.length-1),k=Math.min(pts.length-2,Math.floor(u)),f=u-k,g=f*f*(3-2*f);e=e*.86+(r()-.5)*noise;o.push(pts[k]+(pts[k+1]-pts[k])*g+e)}o[n-1]=pts[pts.length-1];return o}
+const path=(v,x,y)=>v.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(d).toFixed(1)).join('');
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+function fit(){const s=document.getElementById('st'),k=Math.min(innerWidth/1366,innerHeight/1024);s.style.transform=`translate(${(innerWidth-1366*k)/2}px,${(innerHeight-1024*k)/2}px) scale(${k})`}
+addEventListener('resize',fit);fit();
+
+const s=document.getElementById('s'),Q=12,I=[['반도체',[-38,-30,-12,8,24,41,46,38,44,52,61,68]],['전력 설비',[6,9,14,12,18,22,27,31,30,36,41,44]],['조선',[-14,-6,2,8,11,19,24,22,28,31,29,33]],['방위산업',[12,18,15,21,24,20,28,26,24,27,25,21]],['로봇',[-8,-11,-4,-6,2,5,3,9,8,12,11,17]],['은행',[4,6,5,8,7,9,6,8,7,5,8,9]],['바이오',[14,9,12,6,8,-3,4,-6,2,-4,5,3]],['통신',[2,3,1,2,3,2,4,2,3,1,2,1]],['자동차',[28,31,24,18,12,8,4,-2,-5,-8,-4,-7]],['음식료',[6,8,11,9,5,2,1,-3,-4,-6,-9,-11]],['화학',[-22,-18,-20,-9,-4,-12,-15,-11,-18,-14,-20,-16]],['건설',[-4,-9,-12,-15,-13,-19,-22,-24,-21,-26,-28,-31]]];
+const x0=196,cw=66,y0=196,ch=61,X=i=>x0+i*cw,Y=r=>y0+r*ch;
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+const col=v=>{const t=Math.min(1,Math.pow(Math.abs(v)/60,.75)),[m,e]=v>0?['#ea6a50','#b5121d']:['#7f9fd0','#17479e'];return t<.6?mix('#ece4da',m,t/.6):mix(m,e,(t-.6)/.4)};
+el(s,'text',{x:48,y:84,'font-size':44,'font-weight':800,'letter-spacing':-1.6},'맨 아래에 있던 반도체가 맨 위에 섰다');
+el(s,'text',{x:48,y:122,'font-size':19,fill:'#5c544d'},'한 해 전 같은 분기보다 영업이익이 늘고 준 폭. 지어낸 예.');
+['24년 1분기','','','','25년 1분기','','','','26년 1분기','','','4분기'].forEach((t,i)=>t&&el(s,'text',{x:i==11?X(12):X(i),y:y0-14,'font-size':16,'text-anchor':i==11?'end':'start',fill:'#5c544d'},t));
+const G=el(s,'g'),P=el(s,'g');let sel=0;
+I.forEach(([n,v],r)=>{const g=el(G,'g',{style:'cursor:pointer'});g.addEventListener('pointerdown',()=>pick(r));el(g,'rect',{x:40,y:Y(r),width:X(Q)-40,height:ch,fill:'transparent'});el(g,'text',{x:48,y:Y(r)+37,'font-size':22,'font-weight':700,class:'nm'},n);
+v.forEach((u,i)=>{const last=i==Q-1;el(g,'rect',{x:X(i),y:Y(r),width:cw+.5,height:ch+.5,fill:col(u)});if(last||Math.abs(u)>=30&&(i==0||Math.abs(v[i-1])<30))el(g,'text',{x:X(i)+cw/2,y:Y(r)+37,'font-size':last?23:17,'font-weight':last?800:600,'text-anchor':'middle',fill:Math.abs(u)>=40?'#fff':'#1d1a18'},(u>0?'+':'−')+Math.abs(u))})});
+function pick(r){sel=r;P.innerHTML='';const [n,v]=I[r],px=1036,pw=282;el(P,'rect',{x:X(0)-3,y:Y(r)-3,width:Q*cw+6,height:ch+6,fill:'none',stroke:'#1d1a18','stroke-width':5});
+el(P,'path',{d:`M${X(Q)+3} ${Y(r)+ch/2}H${px-26}V${y0+40}H${px-8}`,fill:'none',stroke:'#1d1a18','stroke-width':3});
+el(P,'text',{x:px,y:y0+50,'font-size':38,'font-weight':800,'letter-spacing':-1},n);const mx=70,mid=y0+240,yy=u=>mid-u/mx*140;
+el(P,'line',{x1:px,x2:px+pw,y1:mid,y2:mid,stroke:'#1d1a18',opacity:.5});v.forEach((u,i)=>el(P,'rect',{x:px+i*pw/12,y:Math.min(mid,yy(u)),width:pw/12-3,height:Math.max(2,Math.abs(yy(u)-mid)),fill:u>0?'#c01822':'#17479e'}));
+const d=v[11]-v[7],L=v.filter((u,i)=>i&&u>v[i-1]).length;
+el(P,'text',{x:px,y:y0+444,'font-size':84,'font-weight':800,'letter-spacing':-4,fill:v[11]>0?'#c01822':'#17479e'},(v[11]>0?'+':'−')+Math.abs(v[11])+'%');
+el(P,'text',{x:px,y:y0+482,'font-size':20,'font-weight':600},d>3?`한 해 전 ${v[7]>0?'+':'−'}${Math.abs(v[7])}%보다 높다`:d<-3?`한 해 전 ${v[7]>0?'+':'−'}${Math.abs(v[7])}%보다 낮다`:'한 해 전과 비슷하다');
+const near=I.map(([m,w],k)=>[m,w[11]-w[7],k]).filter(a=>a[2]!=r).sort((a,b)=>b[1]-a[1]).slice(0,3);el(P,'text',{x:px,y:y0+566,'font-size':18,'font-weight':700,fill:'#5c544d'},'한 해 사이 가장 나아진 다른 곳');
+near.forEach((a,i)=>{el(P,'text',{x:px,y:y0+600+i*34,'font-size':21,'font-weight':600},a[0]);el(P,'text',{x:px+pw,y:y0+600+i*34,'font-size':21,'font-weight':700,'text-anchor':'end',fill:'#c01822'},'+'+a[1]+'%p')})}
+const ly=964;el(s,'text',{x:48,y:ly+17,'font-size':17,fill:'#5c544d'},'60% 줄었다');for(let i=0;i<40;i++)el(s,'rect',{x:196+i*9,y:ly,width:9.5,height:22,fill:col(-60+i*120/39)});el(s,'text',{x:566,y:ly+17,'font-size':17,fill:'#5c544d'},'60% 늘었다');el(s,'text',{x:X(Q),y:ly+17,'font-size':17,'text-anchor':'end',fill:'#5c544d'},'줄을 누르면 오른쪽이 바뀐다');
+pick(0);</script>
+</html>
