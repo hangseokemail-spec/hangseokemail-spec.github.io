@@ -58,14 +58,15 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 .bay .in{position:absolute;inset:0 0 auto;overflow:hidden;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(20,22,27,.07)}.bay .n{position:absolute;left:1px;bottom:0;color:#14161b}
 .bay .ar{transition:transform .4s cubic-bezier(.22,.9,.24,1);transform-origin:50% 100%}
 @media (hover:hover){.bk.spine:hover,.bk.front:hover{transform:translateY(-10px)}.bk.lie:hover{transform:translateX(8px)}.bay:hover .ar{transform:scale(1.05)}}.bk:active,.bay:active .in{filter:brightness(1.12)}
-/* 카드(금융): 먹선은 만화 칸과 같은 것 */
-.cd{background:#fff;border:4px solid #14161b;overflow:hidden;color:#14161b!important;touch-action:pinch-zoom}.cd .in{position:absolute;inset:0 0 var(--cap);overflow:hidden;background:var(--bg);border-bottom:4px solid #14161b}.cd .ar{transition:transform .35s cubic-bezier(.22,.9,.24,1)}.cd .im.contain{padding:12px}
-.cd .cap{position:absolute;left:var(--pad);right:var(--pad);bottom:0;height:calc(var(--cap) - 4px);display:flex;flex-direction:column;justify-content:center;gap:calc(var(--as)*.28)}.ab{margin:0;font-size:var(--as);font-weight:600;line-height:1.32;letter-spacing:-.035em;color:#3f424b;word-break:keep-all;text-wrap:balance}
-.cap.one .ab{white-space:nowrap}.cd.side .in{inset:0 auto 0 0;width:var(--aw);border-bottom:0;border-right:4px solid #14161b}.cd.side .cap{left:calc(var(--aw) + var(--pad));top:0;height:auto}
-.cd.new::after{content:"";position:absolute;z-index:4;right:14px;top:-1px;width:21px;height:40px;background:#e4002b;box-shadow:0 0 0 2px #fff;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
-.cd.side.new::after{right:auto;left:calc(var(--aw) - 21px);width:14px;height:27px}
-.cd:focus-visible,.cd.held{border-color:#e4002b}.cd.held{z-index:9!important;cursor:grabbing;box-shadow:0 22px 34px -14px rgba(20,22,27,.55)}.cd.down{transition:transform .2s cubic-bezier(.22,.9,.24,1)}.moving .cd:not(.held){transition:left .24s cubic-bezier(.22,.9,.24,1),top .24s cubic-bezier(.22,.9,.24,1),width .24s,height .24s}
-@media (hover:hover){.cd:hover{border-color:#e4002b}.cd:hover .ar{transform:scale(1.05)}}.moving .cd .ar{transform:none}
+/* 카드(금융): 연한 색 한 장 위에 유리 물건 하나 */
+.cd{overflow:hidden;border-radius:20px;color:#14161b!important;background:radial-gradient(120% 90% at 0 0,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--tint);touch-action:pinch-zoom}
+.cd .n[data-face]{position:absolute;left:var(--pad);top:var(--pad);--face:"Pretendard Variable",Pretendard,sans-serif;--fw:800;--ft:-.045em;--fk:1}.cd .lock{margin-left:.28em}
+.ab{position:absolute;left:var(--pad);bottom:var(--pad);margin:0;font-size:var(--as);font-weight:600;line-height:1.4;letter-spacing:-.035em;color:#3c4252;white-space:pre}
+.cd .ob{position:absolute;right:calc(var(--pad)*.5);bottom:8px;transition:transform .35s cubic-bezier(.22,.9,.24,1);transform-origin:70% 100%}.cd .ob img{width:100%;height:100%;object-fit:contain;object-position:100% 100%;display:block}
+.cd.new::after{content:"";position:absolute;z-index:4;right:16px;top:0;width:19px;height:34px;background:#e4002b;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.cd:focus-visible,.cd.held{outline:3px solid #0068e0;outline-offset:-3px}.cd.held{z-index:9!important;cursor:grabbing;box-shadow:0 24px 38px -14px rgba(40,60,110,.5)}.cd.down{transition:transform .2s cubic-bezier(.22,.9,.24,1)}.moving .cd:not(.held){transition:left .24s cubic-bezier(.22,.9,.24,1),top .24s cubic-bezier(.22,.9,.24,1),width .24s,height .24s}
+@media (hover:hover){.cd:hover .ob{transform:scale(1.06) rotate(-2deg)}}.moving .cd .ob{transform:none}
+@media (max-width:600px){.cd{border-radius:16px}.cd.new::after{right:10px;width:13px;height:24px}}
 .tip{position:absolute;left:0;right:0;margin:0;text-align:center;font-size:13px;font-weight:600;line-height:20px;color:#5d606a}
 .st.long{overflow-y:auto;overscroll-behavior:contain}#stand .long .cd{touch-action:pan-y pinch-zoom}
 .go .cd{animation:by .4s cubic-bezier(.22,.9,.24,1) both;animation-delay:calc(var(--i)*30ms)}
@@ -121,6 +122,6 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 <div id="stand"></div>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게): 공용 core/ui/textfit.js, 지우지 마세요. 가판대 판은 이름과 그림뿐이라 건너뛴다 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip="#stand" defer></script>
-<script src="hub.js?v=b8fe09f7" defer></script>
+<script src="hub.js?v=b09932fc" defer></script>
 </body>
 </html>

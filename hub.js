@@ -490,7 +490,7 @@
     }
     return out;
   }
-  // 금융: 카드. 그림 아래 흰 칸에 이름과 무슨 앱인지 한 줄. 테두리 먹선은 놀이의 만화 칸과 같다. 칸이 낮으면(휴대폰) 그림을 왼쪽에 놓는다
+  // 금융: 카드. 연한 색 한 장에 이름과 무슨 앱인지 두 줄(tile.about, 줄바꿈은 뜻 단위로 \n), 그 앱을 닮은 유리 물건(tile.obj) 하나. 카드 색은 tile.tint
   const aboutOf = (p) => tileOf(p).about || lineOfApp(p);
   function textEm(s) { // 설명 글의 폭(글자 크기 1일 때)
     const key = '?' + s; if (widths[key]) return widths[key];
@@ -498,16 +498,17 @@
     root.appendChild(m); const w = m.offsetWidth / 100; m.remove(); return (widths[key] = w || 1);
   }
   function slots(n, W, H, k) { // n장을 k줄에 빈칸 없이 나눈 자리
-    const g = phone() ? 6 : gapOf(), rows = Math.ceil(n / k), ch = (H + g) / rows - g, out = [];
+    const g = phone() ? 8 : Math.min(16, gapOf()), rows = Math.ceil(n / k), ch = (H + g) / rows - g, out = [];
     for (let r = 0; r < rows; r++) { const m = Math.round((n - out.length) / (rows - r)), cw = (W + g) / m - g; for (let c = 0; c < m; c++) out.push([c * (cw + g), r * (ch + g), cw, ch]); }
     return out;
   }
   function cards(ps, W, H, k) {
-    const at = slots(ps.length, W, H, k), w = Math.min(...at.map((q) => q[2])), h = at[0][3], line = phone() ? 2.5 : 4, side = h < 130, pad = side ? 11 : Math.min(16, w * 0.06), aw = side ? Math.min(h * 1.75, w * 0.32) : w, tw = (side ? w - aw : w) - 2 * (pad + line);
-    const f = Math.min(side ? h * 0.33 : 25, side ? 20 : h * 0.13, ...ps.map((p) => tw / em(p, 1))), fit = tw * 0.98 / Math.max(...ps.map((p) => textEm(aboutOf(p)))), most = Math.min(f * 0.78, 18), two = fit < (side ? 12 : 13.5) && (!side || h > 78), a = two ? Math.min(most, side ? 13 : 16) : Math.min(most, fit), cap = side ? 0 : f * 1.15 + a * 1.4 * (two ? 2 : 1) + pad * 1.75;
+    const ph = phone(), at = slots(ps.length, W, H, k), w = Math.min(...at.map((q) => q[2])), h = at[0][3], pad = Math.max(13, Math.min(22, w * 0.075));
+    const f = Math.min(30, h * 0.15, ...ps.map((p) => (w - 2 * pad - (ph ? 12 : 26)) / em(p, 1))), a = Math.max(13, Math.min(17, f * 0.62)); // 오른쪽 위는 새 호 서표 자리
+    const tw = Math.max(...ps.flatMap((p) => aboutOf(p).split('\n')).map(textEm)) * a + 4, ow = w - tw - pad * 1.5, oh = h - pad - f * 1.2 - 8; // 설명은 왼쪽 아래, 물건은 오른쪽 아래
     return ps.map((p, i) => {
-      const [x, y, cw, ch] = at[i], T = tileOf(p), room = T.draw === 'guru' && !side && state.un.has(p.id) ? 40 : 0, iw = (side ? aw : cw - 2 * line) - room, ih = ch - 2 * line - cap; // 새 호 서표가 막대를 가리지 않게
-      return cell(p, 'cd' + (side ? ' side' : ''), box(x, y, cw, ch) + `--fs:${px(f)};--as:${px(a)};--pad:${px(pad)};--aw:${px(aw)};--cap:${px(cap)};`, `<div class="in"><div class="ar" style="right:${room}px${T.draw === 'pb' ? ';top:-6px' : ''}">${art(p, iw, ih, T.draw === 'lab' && !side ? 14 : 0)}</div></div><div class="cap${two ? '' : ' one'}">${nameTag(p)}<p class="ab">${esc(aboutOf(p))}</p></div>`, i);
+      const [x, y, cw, ch] = at[i], T = tileOf(p);
+      return cell(p, 'cd', box(x, y, cw, ch) + `--fs:${px(f)};--as:${px(a)};--pad:${px(pad)};--tint:${T.tint || '#e3ebf5'};`, `<span class="ob" style="width:${px(ow)};height:${px(oh)}">${img(T.obj || T.img, '')}</span>${nameTag(p)}<p class="ab">${esc(aboutOf(p))}</p>`, i);
     }).join('');
   }
   // 놀이: 기울어진 만화 칸. 주인공(tile.fg)은 tile.pop [칸 폭의 몇 배, 칸 높이의 몇 배]만큼 커서 칸 밖으로 나온다
@@ -638,8 +639,8 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else if (t.id === 'people') h = desk(t, t.ps, W, H, ph, ph || tall);
     else if (t.id === 'bio') h = sheet(t.ps, W, H, ph);
     else if (t.look === 'card') { // 옮기는 동안은 아래 막대 자리를 비운다
-      const foot = state.edit ? (ph ? 52 : 40) : ph ? 14 : 0, least = ph ? t.ps.length * 50 - 6 : 0; longer = least > H - foot; // 작은 휴대폰은 누르는 칸 44를 지키고 조금 내려 본다
-      const ch = Math.max(H - foot, least); h = cards(t.ps, W, ch, ph ? 1 : tall ? 3 : 4) + (ph ? `<p class="tip" style="top:${px(ch + 6)};${state.edit ? 'visibility:hidden;height:64px' : ''}">카드를 길게 눌러 끌면 자리가 바뀌어요</p>` : '');
+      const k = ph && innerHeight > innerWidth ? 2 : tall ? 3 : 4, foot = state.edit ? (ph ? 52 : 40) : ph ? 14 : 0, least = Math.ceil(t.ps.length / k) * 152 - 6; longer = least > H - foot; // 낮은 화면은 카드 높이를 지키고 내려 본다
+      const ch = Math.max(H - foot, least); h = cards(t.ps, W, ch, k) + (ph ? `<p class="tip" style="top:${px(ch + 6)};${state.edit ? 'visibility:hidden;height:64px' : ''}">카드를 길게 눌러 끌면 자리가 바뀌어요</p>` : '');
     }
     else { // 읽을거리는 책, 도구는 책장 칸
       const b = t.ps.filter(isRead), u = t.ps.filter((p) => !isRead(p));
@@ -680,9 +681,15 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     const seat = () => d.list.forEach((id, i) => { if (id !== d.id) { const e = d.els[id], q = d.at[i]; e.style.cssText += box(...q); } });
     const lift = () => {
       const all = [...S.querySelectorAll('.cd')]; state.drag = true; state.dragged = true; d.els = Object.fromEntries(all.map((e) => [e.dataset.id, e])); d.list = all.map((e) => e.dataset.id);
-      d.at = all.map((e) => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]); d.c = d.els[d.id]; d.from = d.at[d.list.indexOf(d.id)]; S.classList.add('moving'); d.c.classList.add('held'); carry(d.x, d.y);
+      d.at = all.map((e) => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]); d.c = d.els[d.id]; d.from = d.at[d.list.indexOf(d.id)]; S.classList.add('moving'); d.sc = S.scrollTop; d.end = S.scrollHeight - S.clientHeight; d.c.classList.add('held'); carry(d.x, d.y);
+      const g = d, roll = () => { // 위아래 끝에 가져가면 화면이 따라 움직인다(휴대폰)
+        if (d !== g) return; const r = S.getBoundingClientRect(), up = r.top + 56 - g.py, dn = g.py - (Math.min(r.bottom, innerHeight) - (state.edit ? 110 : 64)), v = up > 0 ? -Math.min(12, up / 5 + 2) : dn > 0 ? Math.min(12, dn / 5 + 2) : 0, was = S.scrollTop;
+        if (v) { S.scrollTop = Math.min(d.end, was + v); if (S.scrollTop !== was) carry(g.px, g.py); } requestAnimationFrame(roll);
+      };
+      if (S.classList.contains('long')) requestAnimationFrame(roll);
     };
     const carry = (x, y) => {
+      d.px = x; d.py = y; y += S.scrollTop - d.sc;
       d.c.style.transform = `translate(${R1(x - d.x)}px,${R1(y - d.y)}px) scale(1.04)`; const cx = d.from[0] + d.from[2] / 2 + x - d.x, cy = d.from[1] + d.from[3] / 2 + y - d.y, i = d.list.indexOf(d.id);
       const far = (q) => Math.hypot(q[0] + q[2] / 2 - cx, q[1] + q[3] / 2 - cy), j = d.at.reduce((a, q, n) => (far(q) < far(d.at[a]) - 1 ? n : a), i);
       if (j !== i) { d.list.splice(j, 0, d.list.splice(i, 1)[0]); seat(); }

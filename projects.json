@@ -179,7 +179,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "오늘 아침 시장",
-        "about": "아침마다 읽는 미국 증시 신문",
+        "about": "아침마다 읽는\n미국 증시 신문", "obj": "/icons/tile/g-brief.webp", "tint": "#d6ebff",
         "img": "/icons/tile/brief.webp",
         "bg": "#0e2b3a",
         "tone": "light",
@@ -228,7 +228,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "하루 한 장",
-        "about": "증권사 리포트를 하루 한 장으로",
+        "about": "증권사 리포트\n하루 한 장으로", "obj": "/icons/tile/g-globaldaily.webp", "tint": "#e4e0ff",
         "img": "/icons/tile/globaldaily.webp",
         "bg": "#fff",
         "tone": "dark",
@@ -278,7 +278,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "한 주의 판정",
-        "about": "한 주 경제를 정리한 주말 신문",
+        "about": "주말에 읽는\n경제 신문", "obj": "/icons/tile/g-seokonomy.webp", "tint": "#ffe3e6",
         "paper": true,
         "bg": "#e2b9a0",
         "tone": "dark",
@@ -317,7 +317,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "큰손이 사고판 것",
-        "about": "투자 대가들이 사고판 종목",
+        "about": "투자 대가들이\n사고판 종목", "obj": "/icons/tile/g-guru13f.webp", "tint": "#ece2ff",
         "draw": "guru",
         "bg": "#f3efe6",
         "tone": "dark",
@@ -348,7 +348,7 @@
       },
       "tile": {
         "line": "전략 시험하기",
-        "about": "내 투자 전략을 과거 주가로 시험",
+        "about": "과거 주가로\n시험하는 전략", "obj": "/icons/tile/g-lab.webp", "tint": "#daf5e2",
         "draw": "lab",
         "bg": "#d3ece6",
         "tone": "dark",
@@ -376,7 +376,7 @@
       },
       "tile": {
         "line": "내 자산 한눈에",
-        "about": "내 계좌를 한데 모아 점검",
+        "about": "내 계좌를\n한데 모아 점검", "obj": "/icons/tile/g-wealth.webp", "tint": "#e0e3ff",
         "draw": "wealth",
         "bg": "#0f4a3a",
         "tone": "light",
@@ -406,7 +406,7 @@
       },
       "tile": {
         "line": "은퇴 뒤의 돈",
-        "about": "은퇴한 뒤 쓸 돈 미리 계산",
+        "about": "은퇴 뒤 쓸 돈\n미리 계산", "obj": "/icons/tile/g-retire.webp", "tint": "#fff0cf",
         "draw": "retire",
         "bg": "#ef9a5a",
         "tone": "dark",
@@ -437,7 +437,7 @@
       "added": "2026-12-08",
       "tile": {
         "line": "실적 따라 주가도 올랐나",
-        "about": "기업 실적과 어닝콜 분석",
+        "about": "기업 실적과\n어닝콜 분석", "obj": "/icons/tile/g-radar.webp", "tint": "#d3f4ee",
         "draw": "radar",
         "bg": "#ffd9dc",
         "tone": "dark",
@@ -468,7 +468,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "지금 어떤 시장",
-        "about": "지금은 상승장인가 하락장인가",
+        "about": "상승장인가\n하락장인가", "obj": "/icons/tile/g-regime.webp", "tint": "#ffe9d2",
         "draw": "regime",
         "bg": "#e9e5dc",
         "tone": "dark",
@@ -498,7 +498,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "살 때와 팔 때",
-        "about": "차트로 찾는 매수·매도 가격",
+        "about": "차트로 찾는\n매수·매도 가격", "obj": "/icons/tile/g-ta.webp", "tint": "#fbf0d3",
         "draw": "ta",
         "bg": "#14211f",
         "tone": "light",
@@ -529,7 +529,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "지금 사도 될까",
-        "about": "지금 사도 되는 회사 순위",
+        "about": "지금 사도 되는\n회사 순위", "obj": "/icons/tile/g-pb.webp", "tint": "#d8f1fa",
         "draw": "pb",
         "bg": "#fff",
         "tone": "dark",
@@ -1272,7 +1272,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "싼가, 비싼가",
-        "about": "실적에 비해 주가가 싼지 비싼지",
+        "about": "실적으로 따진\n적정 주가", "obj": "/icons/tile/g-fund.webp", "tint": "#dcebff",
         "draw": "fund",
         "bg": "#eef1f5",
         "tone": "dark",
