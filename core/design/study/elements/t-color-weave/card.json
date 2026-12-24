@@ -1,0 +1,115 @@
+{
+ "id": "t-color-weave",
+ "name": "사진은 회색, 끼어든 칸만 그 면의 색",
+ "date": "2026-12-24",
+ "made": {
+  "at": "2026-12",
+  "how": "2026년 아르스 일렉트로니카에서 공개, 2026-12-15에 소개한 글"
+ },
+ "site": "Processing Foundation의 새 얼굴, Design Systems International",
+ "url": "https://www.designboom.com/design/binary-grid-weaving-loom-rebrand-processing-foundation-design-systems-international/",
+ "art": "색",
+ "field": "mag",
+ "work": [
+  "신문과 잡지/1면과 표지",
+  "발표 PPT/차례와 갈피"
+ ],
+ "saw": "사진 둘레에 네모 칸을 한 색으로 끼워 넣는다. 갈래마다 보라, 연두, 분홍으로 그 한 색만 바꾼다. 옛 흑백 사진에는 보라 칸을 사진 위에 바로 얹었다",
+ "why": "우리 판에서는 옛 흑백 사진에 쓴 방식을 모든 사진으로 넓혔다. 제 색을 빼면 어떤 사진이 와도 한 벌로 보인다. 색 칸을 그림에서 중요한 자리에만 얹으면 꾸밈이 아니라 손가락이 된다",
+ "use": "날마다 다른 사진이 들어오는 지면, 갈래가 여럿인 발표의 갈피",
+ "avoid": "칸을 양쪽에 고르게 흩는 것(첫 판에서 진 이유). 음식이나 옷처럼 제 색이 정보인 사진",
+ "sk": "t-color-weave",
+ "seen": true,
+ "first": "달에 끼어든 보라 칸",
+ "again": "보라 칸이 얹힌 쪽이 껍질이 두꺼운 뒤쪽이다",
+ "sit": [
+  "read",
+  "glance"
+ ],
+ "con": [
+  "image",
+  "part",
+  "text"
+ ],
+ "values": {
+  "색값": "#f3eef8 종이, #b0b2b1 회색 사진, #101112 하늘, #1b1866 색을 입힌 사진의 어두운 쪽, #534fec 그 면의 색, #cfd0f4 옅은 짝, #17171a 글자",
+  "넓이비": "종이 21.8%, 회색 사진 20.8%, 하늘 14.4%, 색을 입힌 사진의 어두운 쪽 10.6%, 그 면의 색 8.7%, 옅은 짝 4.6%, 글자 11.5%",
+  "맡은뜻": "보라는 과학면이라는 표시이면서 기사가 말하는 자리를 짚는다",
+  "환경": "신문 지면과 태블릿, 인쇄는 먹과 별색 하나로도 된다",
+  "맥락": "과학면의 첫 장. 차분하고 정확하게"
+ },
+ "colors": [
+  "#f3eef8",
+  "#b0b2b1",
+  "#101112",
+  "#1b1866",
+  "#534fec",
+  "#cfd0f4",
+  "#17171a"
+ ],
+ "roles": [
+  {
+   "hex": "#f3eef8",
+   "role": "종이",
+   "area": 21.8
+  },
+  {
+   "hex": "#b0b2b1",
+   "role": "회색 사진",
+   "area": 20.8
+  },
+  {
+   "hex": "#101112",
+   "role": "하늘",
+   "area": 14.4
+  },
+  {
+   "hex": "#1b1866",
+   "role": "색을 입힌 사진의 어두운 쪽",
+   "area": 10.6
+  },
+  {
+   "hex": "#534fec",
+   "role": "그 면의 색",
+   "area": 8.7
+  },
+  {
+   "hex": "#cfd0f4",
+   "role": "옅은 짝",
+   "area": 4.6
+  },
+  {
+   "hex": "#17171a",
+   "role": "글자",
+   "area": 11.5
+  }
+ ],
+ "pairs": [
+  {
+   "a": "#17171a",
+   "b": "#f3eef8",
+   "for": "제목과 본문",
+   "contrast": 15.7
+  },
+  {
+   "a": "#f3eef8",
+   "b": "#534fec",
+   "for": "보라 위의 흰 글자",
+   "contrast": 5.0
+  }
+ ],
+ "swap": "사진에도 색을 넣으면 칸이 사진과 다퉈 어디를 볼지 흐려진다. 연두로 바꾸면 같은 틀 그대로 다른 면이 된다",
+ "measured": "본 작품에서 잰 값: 보라 #534fec, 연두 #abdf4e, 분홍 #fe96cb, 사진은 제 색이고 옛 사진만 흑백. 견본의 넓이는 그림의 화소를 가장 가까운 색에 붙여 센 값이다. 왜 통하는지는 우리 풀이다.",
+ "versus": {
+  "work": "Processing Foundation의 새 얼굴, Design Systems International",
+  "url": "https://www.designboom.com/design/binary-grid-weaving-loom-rebrand-processing-foundation-design-systems-international/",
+  "win": "색 칸이 기사가 말하는 자리를 가리킨다. 심판 둘이 본 작품보다 낫다고 골랐다",
+  "lose": "본 작품은 갈래마다 색이 바뀌는 체계를 한눈에 보인다. 우리 것은 한 장이라 그 힘이 작다",
+  "judged": "새 심판 아홉이 이름을 가리고 한 번씩 봄(세 차례에 셋씩, 차례마다 짚인 곳을 고침). 본 작품과 두 판에 2승, 다른 최근 작품과 네 판에 0승. 뱅크에 있던 색 견본과 세 판에 3승. 석스님 평은 아직 없음"
+ },
+ "demo": "demo.html",
+ "shot": "demo.jpg",
+ "make": "teams/T/color/build.py",
+ "by": "T팀",
+ "rebuild": null
+}
