@@ -1287,6 +1287,8 @@
    "name": "ta-build",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
+   "own_clone": "ta",
+   "own_why": "12/24 a-takeover: 09:25~09:35 타점 계산이 허브 기본 사본을 쥐어 브리프 공개(brief-release, 09:18 깨움)가 09:36에야 돎 → 제 사본",
    "where": "server",
    "where_why": "공동 시세 풀만 읽음(표준 라이브러리, 토큰 없음)",
    "cron": [
