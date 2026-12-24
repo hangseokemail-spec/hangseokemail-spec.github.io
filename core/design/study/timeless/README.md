@@ -38,6 +38,8 @@
 ## 모르는 것
 상 하나, 책과 포장만 보았고 상을 못 받은 것과 견주지 않았다. 늘 있었다고 해서 그것 덕분에 좋다는 뜻은 아니다. 색에는 사진 배경이 섞였다. 앱 화면의 색이 돌아왔는지는 세지 않았다.
 
+보라색 번짐이 AI의 표시라는 말은 기사에서 온 것이다. 뱅크가 따로 센 앱 화면에서는 보라와 남색이 AI 39장 가운데 4장뿐이었다(`../ai-tells/앱/요점.md`).
+
 ## 출처
 - 작품: https://www.dandad.org
 - 유행의 때: https://webflow.com/blog/neumorphism · https://en.wikipedia.org/wiki/Corporate_Memphis · https://eyeondesign.aiga.org/what-the-think-pieces-about-corporate-memphis-tell-us-about-the-state-of-illustration/ · https://www.designweek.co.uk/issues/6-february-10-february-2023/burberry-new-logo-daniel-lee/ · https://en.wikipedia.org/wiki/Liquid_Glass · https://studiomeyer.io/en/blog/bento-grid-layouts · https://dev.to/alanwest/why-every-ai-built-website-looks-the-same-blame-tailwinds-indigo-500-3h2p
