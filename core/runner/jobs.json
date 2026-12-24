@@ -7749,7 +7749,7 @@
    "cmd": [
     "python3 core/runner/disk.py watch --out core/ops/disk.json"
    ],
-   "timeout_min": 15,
+   "timeout_min": 45,
    "nice": 15,
    "commit": {
     "paths": [
