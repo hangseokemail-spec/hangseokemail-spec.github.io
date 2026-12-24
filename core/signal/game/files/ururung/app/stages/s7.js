@@ -45,7 +45,7 @@ const pavilion=()=>{const l=[[box(4.4,.5,4.4,0,.25,0),JW],[box(4.6,.12,4.6,0,.52
 const puff=()=>{const l=[];for(const[x,y,z,r]of[[0,0,0,1],[1,-.1,.2,.75],[-1.05,-.12,.1,.8],[.45,.35,-.3,.7],[-.45,.4,.1,.65],[1.7,-.25,0,.5],[-1.75,-.25,.1,.5]])l.push([new THREE.IcosahedronGeometry(r,2).scale(1,.72,1).translate(x,y,z),y>.2?'#ffffff':'#e2f0fb']);return paint(l,{emissive:0x7f9fc0,emissiveIntensity:.35})};
 const pole=()=>paint([[cyl(.34,.42,.4,0,.2,0,10),GD],[cyl(.24,.28,4.4,0,2.4,0,10),JW],[new THREE.TorusGeometry(.3,.09,6,14).rotateX(Math.PI/2).rotateZ(.35).translate(0,1.5,0),GR],[new THREE.TorusGeometry(.3,.09,6,14).rotateX(Math.PI/2).rotateZ(-.3).translate(0,2.6,0),GR],[new THREE.TorusGeometry(.3,.09,6,14).rotateX(Math.PI/2).rotateZ(.3).translate(0,3.6,0),GR],[cyl(.42,.3,.35,0,4.7,0,10),GD],[new THREE.SphereGeometry(.34,10,8).translate(0,5.1,0),'#bff6ff']]);
 const NOISE='float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n(p)*.55+n(p*2.1+7.)*.28+n(p*4.3+3.)*.17;}';
-export default{no:7,name:'천둥 하늘길',bgm:'bgm3',files:['bat','sheep','monkey','toad','dragon','dragonb','rock','jar','gate'],par:300,cap:4,
+export default{no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','sheep','monkey','toad','dragon','dragonb','rock','jar','gate'],par:300,cap:4,
  curve:u=>3*Math.sin(u/17+1.4)+.7*Math.sin(u/7.4),door:155.5,spring:149,mid:88,midGate:false,springColor:0xbff6ff,
  zones:[
  {a:13,b:28,w:5.6,n:'구름 다리',waves:[[['tbat',4,1,'front']],[['tbat',4,1,'back'],['sheep',4,1.15,'blob']],[['sheep',4,1.15,'ring'],['tbat',5,1,'sides']]]},
