@@ -86,12 +86,27 @@ try:
     assert sorted(os.listdir(y)) == ['.git', 'a.bin', 'c.bin', 'd.bin'] and not sh('status', '--porcelain', cwd=y)
     R.SERVER['repos'] = {}
     commit(y, 'mine.bin'); age(y, 30); assert D.rest_clones(conf)['n'] == 0 and os.path.exists(os.path.join(y, 'mine.bin')), '못 올린 커밋'
+    # 거울 갈아 끼우기: 깃허브 팩 하나로 바뀌고, 지운 갈래의 객체도 남고, 빌려 쓰는 사본은 그대로 읽힌다
+    sh('checkout', '-q', '-b', 'side', cwd=dev); commit(dev, 'side.bin', 300_000); side = sh('rev-parse', 'HEAD', cwd=dev).strip()
+    sh('push', '-q', 'origin', 'side', cwd=dev); sh('remote', 'update', cwd=mirror); sh('push', '-q', 'origin', ':side', cwd=dev); sh('checkout', '-q', 'main', cwd=dev)
+    sh('remote', 'update', '--prune', cwd=mirror)
+    assert D.fit_mirror('seoks-ledger') is None, '작은 거울은 그대로'
+    name = D.fit_mirror('seoks-ledger', force=True); packs = [n for n in os.listdir(os.path.join(mirror, 'objects', 'pack')) if n.endswith('.pack')]
+    assert name and name + '.pack' in packs and len(packs) == 2, packs
+    sh('cat-file', '-e', side, cwd=mirror); sh('fsck', '--connectivity-only', cwd=mirror); sh('fsck', '--connectivity-only', cwd=y)
+    assert D.fit_mirror('seoks-ledger', force=True) and not os.path.exists(mirror + '.fit'); sh('cat-file', '-e', side, cwd=mirror)
+    # 조종 사본: 큰 팩을 함께 쓰고, 거울이 없어져도 멀쩡하다
+    ctl, hm = os.path.join(S, 'hub'), os.path.join(S, 'backup', 'mirror', 'hangseokemail-spec.github.io.git')
+    os.rename(mirror, hm); sh('clone', '-q', 'file://' + o, ctl); commit(ctl, 'ctl.bin', 200_000)
+    assert D.link_control() > 5000 and D.link_control() == 0
+    os.rename(hm, mirror); shutil.copytree(mirror, mirror + '.x'); shutil.rmtree(mirror); sh('fsck', '--connectivity-only', cwd=ctl); assert not sh('status', '--porcelain', cwd=ctl)
+    os.rename(mirror + '.x', mirror)
     # 거울이 사라지면 새로 받는다
     shutil.rmtree(mirror)
     for own in ('x', None):
         d = R.ensure_repo('', 'seoks-ledger', own=own)
         sh('fsck', '--connectivity-only', cwd=d)
         assert os.path.exists(os.path.join(d, 'c.bin')) and not R.lost_alternate(d), own
-    print('통과: 쉬는 사본 치우기와 되돌아오기 · 거울 빌려 쓰기 · 잠금 건너뜀 · 못 올린 커밋 보존 · 거울 없어지면 새로 받기')
+    print('통과: 거울 갈아 끼우기 · 조종 사본 팩 함께 쓰기 · 쉬는 사본 치우기와 되돌아오기 · 거울 빌려 쓰기 · 잠금 건너뜀 · 못 올린 커밋 보존 · 거울 없어지면 새로 받기')
 finally:
     shutil.rmtree(T, ignore_errors=True)

@@ -1,19 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T22:16:55+09:00",
+ "updated": "2026-12-24T22:41:17+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261223-0909-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:14:10+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261223-0913-wealth-글맞춤-2026-12-23-6f0c26.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T09:14:10+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk9HHwVsF3YemapU93P"
-  },
   "core/signal/hq/inbox/20261223-0922-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -471,6 +459,17 @@
    "app": "game",
    "status": "no-route",
    "at": "2026-12-24T22:16:55+09:00"
+  },
+  "core/signal/game/inbox/20261224-2221-paldo-업그레이드-결과.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-24T22:32:30+09:00"
+  },
+  "core/b/inbox/20261224-2240-해석실-night-20261224.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-24T22:41:17+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6zT7HDhRtt8oKydZT"
   }
  }
 }

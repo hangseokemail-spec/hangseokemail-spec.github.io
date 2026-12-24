@@ -24,7 +24,24 @@ def day(d):
 EST = '주식 수가 자료마다 달라 추정한 값으로 계산했습니다. 답과 가격도 추정입니다.'
 
 
-def headline(d, pick):
+def waits(d, pick, signals):
+    """새로 사려는 사람에게 펀더멘털 때문에 기다리라고 할 때, 무엇을 기다리는지(engines.waiting). 시장이나 차트 때문이면 None."""
+    f = d['engines'].get('fundamental') or {}
+    if d['kind'] != 'entry' or pick != 'wait' or d['answer'] != 'wait' or d['lead'] != 'fundamental' or f.get('entry') != 'wait':
+        return None
+    x = (signals.get('fundamental') or {}).get('waits') or {}
+    return {'why': 'moat'} if f.get('moat') else x if x.get('why') in council.WAITS and x['why'] != 'moat' else None
+
+
+def today(x):
+    """'기다리세요'를 읽고 오늘 무엇을 할지 바로 알게 붙이는 한 줄"""
+    s = '오늘은 사지 마세요.'
+    return f'{s} 살 만한 가격은 {x["px"]:,.2f}달러이고, 거기까지 {-x["far"] * 100:.1f}% 더 내려야 합니다.' if x.get('px') else s
+
+
+def headline(d, pick, on=None):
+    if on:
+        return council.WAITS[on['why']]
     w = council.WORDS[d['kind']][pick]
     if pick == 'wait' and d['recheck']:
         return f'{day(d["recheck"])}까지 {w}'
@@ -106,7 +123,8 @@ def ranking(b, side, group=None, only=None, top=10):
 def answer(subject, signals, d, c, stand=None, ahead=()):
     """한 질문(entry 또는 holder)에 대한 글. 앞으로 무엇이 일어나면 답이 바뀌는지(ahead, watch.py)를 한마디 바로 아래에 둔다."""
     ask = '지금 새로 산다면' if d['kind'] == 'entry' else '이미 갖고 있다면'
-    L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"]))}</b>', esc(c['line'])]
+    on = waits(d, c['pick'], signals)
+    L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"], on))}</b>', *([esc(today(on))] if on else []), esc(c['line'])]
     if (signals.get('fundamental') or {}).get('est') and 'fundamental' in d['used']:
         L += ['', EST]
     if subject.get('outside') and d['kind'] == 'entry':
@@ -114,7 +132,7 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
     if ahead:
         L += ['', f'<b>{"모두 확인돼야 합니다" if len(d["shut"]) > 1 else "답이 바뀌는 때"}</b>', *[f'• {esc(watch.say(o, day))}' for o in ahead[:4]]]
     if stand:
-        L += ['', f'{"살" if d["kind"] == "entry" else "팔"} 이유 100점 만점에 <b>{stand["value"]:.0f}점</b> ("{council.WORDS[d["kind"]][d["answer"]]}" {stand["of"]}곳 중 {stand["rank"]}위)',
+        L += ['', f'{"살" if d["kind"] == "entry" else "팔"} 이유 100점 만점에 <b>{stand["value"]:.0f}점</b> ({'기다리는 회사' if d["answer"] == "wait" else chr(34) + council.WORDS[d["kind"]][d["answer"]] + chr(34)} {stand["of"]}곳 중 {stand["rank"]}위)',
               f'회사 가치 {stand["s"]["f"]:.0f} · 주가 흐름 {stand["s"]["t"]:.0f} · 시장 상황 {stand["s"]["m"]:.0f}. 반영 비중은 {mixed(stand["weights"])}']
     if c['why']:
         L += ['', *[f'• {esc(x)}' for x in c['why']]]
