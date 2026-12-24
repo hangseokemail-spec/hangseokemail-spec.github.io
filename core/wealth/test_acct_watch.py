@@ -32,6 +32,9 @@ W5 = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE']
 FIT = '이 계좌의 목적에 맞는 이유 한 줄입니다'
 
 
+REV = {'verdict': '총평 한 문장', 'body': '두세 문장으로', 'good': [], 'weak': [{'t': '아쉬움'}], 'caution': [{'t': '주의'}], 'check': [], 'do': []}
+
+
 def world(open_=True):
     L, H = tempfile.mkdtemp(), tempfile.mkdtemp()
 
@@ -128,7 +131,7 @@ new = [('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 20), ('FFF', 20)]
 
 
 def dec(rows=new, result='바꿈', **k):
-    return {'sha': ask()['sha'], 'by': 'fable', 'accounts': [{'account': 'a1', 'result': result, 'cause': {'kind': '실적', 'line': '매출 전망을 낮춤', 'num': '10%', 'src': '', 'ids': []}, 'means': '뜻', 'why': '이유',
+    return {'sha': ask()['sha'], 'by': 'fable', 'accounts': [{'account': 'a1', 'result': result, 'cause': {'kind': '실적', 'line': '매출 전망을 낮춤', 'num': '10%', 'src': '', 'ids': []}, 'means': '뜻', 'why': '이유', 'review': REV,
             'target': [{'ticker': t, 'pct': w, 'fit': FIT} for t, w in rows], 'stocks': [why(t) for t, _ in rows], 'split': [], 'fit': {'ok': '모름', 'line': 'ㅎ'}, 'confidence': 60, **k}]}
 
 
@@ -247,10 +250,10 @@ def end(L, now, **res):
     return m['key']
 
 
-def rerec(L, now, cut, acct='a1'):
+def rerec(L, now, cut, acct='a1', **k):
     """추천이 now에 바뀜(회의가 자료를 본 때는 cut)."""
     log = A.lines(L, 'log.jsonl')
-    r = {**log[0], 'n': len(log) + 1, 'id': f'{acct}-y{len(log)}', 'account': acct, 'logged': now.isoformat(), 'cut': cut.isoformat(), 'buy_day': now.date().isoformat(), 'prev': log[-1]['sha']}
+    r = {**log[0], 'n': len(log) + 1, 'id': f'{acct}-y{len(log)}', 'account': acct, 'logged': now.isoformat(), 'cut': cut.isoformat(), 'buy_day': now.date().isoformat(), 'prev': log[-1]['sha'], **k}
     r['sha'] = A.sha(r)
     B.append_jsonl(W.p(L, 'log.jsonl'), r)
 
@@ -489,4 +492,25 @@ new, held = A.sync(L, H, T9)
 ok('새로 넣은 계좌는 신호의 기준을 적은 뒤에 기록함', not new and 'a2' not in held and A.unsound(L, A.read_log(L)[0]) == [])
 scan(L, H, at(12, 10))
 ok('기준을 적은 다음 실행에서는 살핌', 'a2' in A.sync(L, H, at(12, 11))[1])
+
+# 목적이 바뀐 뒤 회의 밖에서 정한 추천
+L, H = world(False)
+scan(L, H, T0)
+P = B.load(W.p(L, 'purpose.json'))
+P['accounts']['a1']['line'] = '더 짧고 공격적으로'
+B.write(W.p(L, 'purpose.json'), P)
+scan(L, H, at(12, 10))
+w1 = A.waiting(L, 'a1', at(12, 11).isoformat())
+ok('목적이 바뀌면 급한 소식으로 기다림', [e['sig']['key'] for e in w1] == ['purpose'] and A.waiting(L, 'a1', at(12, 9).isoformat()) == [], w1)
+rerec(L, at(12, 12), at(12, 11), allowed=True)
+r = A.lines(L, 'log.jsonl')[-1]
+B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': r['jsha'], 'why': '시험'})
+scan(L, H, at(12, 13))
+ok('보았다고 적지 않으면 계속 기다림', q(L)['a1|purpose']['state'] == '대기')
+B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': 'x', 'saw': [w1[0]['sig']['vid']]})
+scan(L, H, at(12, 14))
+ok('내용이 다른 허락은 치지 않음', q(L)['a1|purpose']['state'] == '대기')
+B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': r['jsha'], 'saw': [w1[0]['sig']['vid']]})
+scan(L, H, at(12, 15))
+ok('협의체가 보고 정한 소식은 추천이 기록되면 끝남', q(L)['a1|purpose']['state'] == '끝')
 print(f'신호와 회의 시험 {len(N)}개 통과')
