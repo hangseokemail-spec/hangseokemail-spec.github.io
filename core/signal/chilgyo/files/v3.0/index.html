@@ -135,7 +135,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .stars i{font-style:normal;display:inline-block;filter:grayscale(1) opacity(.3)}
 .stars i.on{filter:none;animation:pop .4s backwards}
 .row{display:flex;gap:10px;margin-top:10px}.row .big{font-size:17px;padding:13px 8px}
-.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 96px);transform:translateX(-50%);background:#fff;border-radius:18px;padding:11px 16px;font-weight:800;box-shadow:0 6px 20px #0003;z-index:60;display:none;max-width:92vw;text-align:center}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(var(--sb) + 96px);transform:translateX(-50%);background:#fff;border-radius:18px;padding:11px 16px;font-weight:800;box-shadow:0 6px 20px #0003;z-index:60;display:none;max-width:92vw;text-align:center}
+.toast button{pointer-events:auto}
 .toast.on{display:block;animation:pop .3s}
 .lvl{display:flex;flex-direction:column;gap:7px;text-align:center;margin:10px 0}
 .lvl button{padding:11px 13px;border-radius:16px;background:#f4f0ff;font-weight:800;display:flex;gap:10px;align-items:center;text-align:center}
@@ -188,7 +189,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #map{background:#2f9fd6 url(img/home.webp) 50% 40%/cover;overflow:hidden}
 #home{position:absolute;left:0;top:0;width:1376px;height:1000px;transform-origin:0 0}
 #home>*{position:absolute}
-#hs{left:0;top:0;width:100%;height:100%;overflow:visible}
+#hs{touch-action:none;left:0;top:0;width:100%;height:100%;overflow:visible}
 #hs .pc{cursor:pointer}#hs .pc:active{filter:brightness(.94)}#hs .drag{cursor:grab;touch-action:none}
 #hs text{font-family:Bagel,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;text-anchor:middle;pointer-events:none}#hs text.s{font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:700}
 .htop{left:952px;top:32px;width:396px;display:flex;gap:10px}
@@ -801,7 +802,7 @@ function renderIsles(){
       ${islPic(I.id)}${islandOpen(k)?'':LOCK}</button>`; }).join('')+`<button class="isl endl" id="endlIsl">${islPic("",(genShape(2)||PUZZLES[7]).slots)}<div class="lab"><div class="nm">신기한 모양<small>할 때마다 새 그림 · ${S.stats.endless}개 완성</small></div></div></button>`;
   $('#endlIsl').onclick=()=>{ SFX.btn(); endlessIntro(); };
   $('#kingIsl').onclick=()=>{ SFX.btn(); openKing(); };
-  $('#islands').querySelectorAll('.isl:not(.kingisl)').forEach(b=>b.onclick=()=>tapIsland(+b.dataset.k));
+  $('#islands').querySelectorAll('.isl[data-k]').forEach(b=>b.onclick=()=>tapIsland(+b.dataset.k));
 }
 $('#meChip').onclick=()=>{ SFX.btn(); profile(); };
 $('#btnSet').onclick=()=>{ SFX.btn(); settings(); };
