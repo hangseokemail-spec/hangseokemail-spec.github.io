@@ -9,7 +9,7 @@ text{font-family:inherit}
 // 보르비콩트: 먼 못을 크게 파서 테라스에서는 같은 크기로 보이게 한다
 // 물가가 해마다 3% 오르면 같은 물건값은 1.03^n배. 그만큼 먼 곳에 그만큼 큰 못을 두면 너비가 똑같아 보인다
 const C=document.getElementById('c'),c=C.getContext('2d'),N=[0,10,20,30],G=N.map(n=>1.03**n),WON=G.map(g=>Math.round(g*100));
-const CX=452,HZ=268,F=690,DW=.62,DP=.19; // 땅 단위: 첫 못 앞가장자리까지 1
+const CX=452,HZ=268,F=690,DW=.62,DP=.27; // 땅 단위: 첫 못 앞가장자리까지 1
 const mix=(a,b,t)=>a+(b-a)*t;
 // 눈높이 그림: x=CX+F*X/d, y=HZ+F2/d
 const F2=690,per=(X,d)=>[CX+F*X/d,HZ+F2/d];
@@ -18,8 +18,8 @@ function poly(pts,f,s,w){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.mov
 const rect=(P,x0,x1,d0,d1)=>[P(x0,d0),P(x1,d0),P(x1,d1),P(x0,d1)];
 let sd=1;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
 function trees(P,x,d,h,col){const[a,b]=P(x,d);const s=F*h/d;c.fillStyle='rgba(20,45,20,.28)';c.beginPath();c.ellipse(a+s*.5,b,s*.62,s*.1,0,0,7);c.fill();c.fillStyle=col;c.beginPath();c.moveTo(a-s*.34,b);c.lineTo(a,b-s*1.25);c.lineTo(a+s*.34,b);c.fill();c.fillStyle='rgba(255,255,230,.16)';c.beginPath();c.moveTo(a-s*.34,b);c.lineTo(a,b-s*1.25);c.lineTo(a-s*.06,b);c.fill()}
-function water(P,g,i,o){const w=DW*g/2,d1=g*(1+DP),b=.035*g;
- poly(rect(P,-w-b,w+b,g-b*.6,d1+b*.6),'#fbfaf6');const q=rect(P,-w,w,g,d1),y0=q[0][1],y1=q[2][1],m=c.createLinearGradient(0,y1,0,y0);m.addColorStop(0,'#4b9cba');m.addColorStop(1,'#175f80');poly(q,m);
+function water(P,g,i,o){const w=DW*g/2,d1=g+DP,b=.035*g,e=.018;
+ poly(rect(P,-w-b,w+b,g-e,d1+e),'#fbfaf6');const q=rect(P,-w,w,g,d1),y0=q[0][1],y1=q[2][1],m=c.createLinearGradient(0,y1,0,y0);m.addColorStop(0,'#4b9cba');m.addColorStop(1,'#175f80');poly(q,m);
  c.save();c.beginPath();q.forEach((p,j)=>j?c.lineTo(...p):c.moveTo(...p));c.clip();c.fillStyle='rgba(255,255,255,.12)';sd=50+i;for(let j=0;j<16;j++){const yy=mix(y1,y0,R()),l=30+R()*110,xx=mix(q[0][0],q[1][0]-l,R());c.fillRect(xx,yy,l,1.6)}c.restore()}
 function draw(){c.clearRect(0,0,1366,1024);
  // 왼쪽: 테라스에서 본 정원
@@ -35,11 +35,11 @@ function draw(){c.clearRect(0,0,1366,1024);
  const L=plan;G.forEach((g,i)=>water(L,g,i));c.restore();c.fillStyle='#fff';c.fillRect(898,0,12,1024);
  // 글
  let o='';const T=(x,y,z,s,f,a,w)=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="${w||800}" text-anchor="${a||'middle'}" fill="${f}" letter-spacing="${-z*.035}">${s}</text>`;
- G.forEach((g,i)=>{const y=(per(0,g)[1]+per(0,g*(1+DP))[1])/2,z=[50,42,34,28][i],e=[20,24,30,36][i];o+=T(CX+192-e*.5,y+z*.36,z,WON[i]+'만 원','#fff','end')+T(CX-192+e*.5,y+z*.36,[27,26,25,23][i],i?N[i]+'년 뒤':'오늘','#fff','start',700);
-  const p=plan(0,g*(1+DP/2));o+=T(PX,p[1]+[10,12,14,17][i],[27,33,42,54][i],WON[i]+'만','#fff')});
- o+=T(970,72,33,'하늘에서 보면','#14241a','start')+T(970,114,33,'뒤로 갈수록 크다','#14241a','start');
- o+=T(970,158,20,'물가가 해마다 3%씩 오를 때','#14241a','start',600);
- o+=T(46,208,24,'서서 보면 못 넷의 너비가 똑같다','#14241a','start',600);
+ G.forEach((g,i)=>{const y=(per(0,g)[1]+per(0,g+DP)[1])/2,z=[50,40,29,21][i],e=[24,26,26,24][i];o+=T(CX+192-e*.5,y+z*.36,z,WON[i]+'만 원','#fff','end')+T(CX-192+e*.5,y+z*.36,[27,26,23,20][i],i?N[i]+'년 뒤':'오늘','#fff','start',700);
+  const p=plan(0,g+DP/2);o+=T(PX,p[1]+13,38,WON[i]+'만','#fff')});
+ o+=T(970,72,33,'하늘에서 보면','#14241a','start')+T(970,114,33,'뒤로 갈수록 넓다','#14241a','start');
+ o+=T(970,158,20,'못의 너비가 그대로 금액이다','#14241a','start',600);
+ o+=T(46,208,24,'물가가 해마다 3% 오를 때다. 서서 보면 못 넷의 너비가 똑같다','#14241a','start',600);
  document.getElementById('v').innerHTML=o}
 draw();
 </script></html>
