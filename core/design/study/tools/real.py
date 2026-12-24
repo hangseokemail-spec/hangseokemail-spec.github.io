@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""실물 목록을 살피고(check) 공개용 목록을 만든다(public). 규칙은 ../실물.md
+  python3 real.py check Y      한 팀 것만
+  python3 real.py check        모두
+  python3 real.py public       그림 없이 이름, 주소, 배운 점만 ../real.jsonl로"""
+import json, os, sys, glob
+H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('REAL', '/mnt/project-files/design-study/실물/')
+NEED = ('id', 'team', 'work', 'name', 'maker', 'date', 'chosen', 'url', 'files', 'learn')
+SCREENS = {f'{w}/{s}' for w, v in json.load(open(os.path.join(H, 'works.json'), encoding='utf-8')).items() for s in v}
+
+
+def rows(team=''):
+    for p in sorted(glob.glob(os.path.join(ROOT, team or '*', '목록.jsonl'))):
+        for n, line in enumerate(open(p, encoding='utf-8'), 1):
+            if line.strip():
+                yield p, n, json.loads(line)
+
+
+def opens(u):
+    import urllib.request
+    try:
+        q = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'ko,en'})
+        return urllib.request.urlopen(q, timeout=20).status < 400
+    except Exception:
+        return False
+
+
+def check(team):
+    from PIL import Image
+    from concurrent.futures import ThreadPoolExecutor
+    urls = sorted({r[k] for _, _, r in rows(team) if not r.get('opened') for k in ('url', 'proof') if str(r.get(k, '')).startswith('http')})
+    with ThreadPoolExecutor(8) as ex:
+        ok = dict(zip(urls, ex.map(opens, urls)))
+    seen, bad, n = {}, 0, 0
+    for p, i, r in rows(team):
+        n += 1
+        e = [f'{k} 없음' for k in NEED if not r.get(k)]
+        e += [f'works.json에 없는 화면: {w}' for w in r.get('work', []) if w not in SCREENS]
+        if r.get('id') in seen:
+            e.append('이름이 겹침')
+        seen[r.get('id')] = 1
+        if '근거 못 찾음' not in r.get('chosen', '') and not str(r.get('proof', '')).startswith('http'):
+            e.append('선택받은 근거 주소(proof) 없음')
+        if not str(r.get('url', '')).startswith('http'):
+            e.append('원본 주소 없음')
+        e += [f'주소가 안 열림(브라우저로 열어 보고 opened를 적을 것): {r[k]}' for k in ('url', 'proof') if ok.get(r.get(k)) is False]
+        if len(r.get('learn', [])) > 3:
+            e.append('배운 점이 셋을 넘음')
+        for f in r.get('files', []):
+            q = os.path.join(os.path.dirname(p), f)
+            if not os.path.exists(q):
+                e.append(f'그림 없음 {f}')
+            elif max(Image.open(q).size) < 900:
+                e.append(f'그림이 작음 {f} {Image.open(q).size}')
+        bad += bool(e)
+        if e:
+            print(f"{r.get('id')}({i}째 줄): {', '.join(e)}")
+    print(f'실물 {n}개, 문제 {bad}')
+
+
+def public():
+    keep = NEED[:-2] + ('country', 'proof', 'learn')
+    out = [{k: r[k] for k in keep if k in r} | {'n': len(r['files'])} for _, _, r in rows()]
+    with open(os.path.join(H, 'real.jsonl'), 'w', encoding='utf-8') as f:
+        f.writelines(json.dumps(r, ensure_ascii=False) + '\n' for r in out)
+    print(f'real.jsonl {len(out)}줄')
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:] or ['check']
+    public() if a[0] == 'public' else check(a[1] if len(a) > 1 else '')
