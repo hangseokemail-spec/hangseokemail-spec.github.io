@@ -335,10 +335,21 @@ def from_feeds(ledger):
             for k, r in idx.items() if r.get('server_pdf') and str(r.get('date') or '') >= cut]
 
 
+def deep_on(ledger):
+    """12/24 석스님 "글로벌 리포트 b한테 맡기기로 했잖아": 계정 B 깊이 읽기(deep.py)가 도는 동안 글로벌 폴더는 B 몫 — 서버가 같은 리포트를 또 읽지 않는다."""
+    try:
+        import deep
+        return deep.active(ledger)
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def from_global(ledger):
     """글로벌 리서치 폴더(드라이브 AI/원장 보관/리포트/글로벌 — 피클이 올리는 국문판 IB·운용사 리포트)에서 global_in.py가 훑어
     전략·매크로물로 나눈 것(원장 reports/global/index.json kind macro, PDF는 서버 share). 글로벌 운용사·IB 견해라 짧아도 받음(min_pages 3),
     국내용 코드 거르기 없이 판정만(global). 리포트함 규칙 8판(12/12)."""
+    if deep_on(ledger):
+        return []
     idx = jload(os.path.join(ledger, 'reports', 'global', 'index.json'), {}).get('items', {})
     cut = (NOW - dt.timedelta(days=POOL_DAYS)).strftime('%Y-%m-%d')
     return [{'key': 'global/' + k[:16], 'title': r.get('title'), 'broker': r.get('broker'), 'date': r.get('date'), 'cat': '글로벌 리서치',
@@ -576,6 +587,9 @@ def main():
             if not old or (c.get('src') != 'hankyung' and old.get('src') == 'hankyung'):
                 cands[c['same']] = c
 
+    if deep_on(a.ledger):   # 대기열에 남아 있던 글로벌 폴더 리포트도 B 몫으로
+        for k in [k for k in st['pool'] if k.startswith('global/')]:
+            st['pool'].pop(k)
     # ④ 대기열(지난 회차가 조건을 넘긴 것) — 원문이 서버에 남아 있을 때만
     for k, c in list(st['pool'].items()):
         if expired(c) or not os.path.exists(c.get('path') or ''):   # 9판: 받은 지 21일
