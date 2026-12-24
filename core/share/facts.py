@@ -209,8 +209,8 @@ def earnings(hub, had, ledger, now, fh=None):
             skip.append(f'{do.__name__} {type(e).__name__}')
     files = [load(hub, 'core/data', n) for n in ('earnings_season.json', 'earnings_cal_ahead.json', 'earnings_cal.json')]
     cal = files[2]
-    need = {'symbol', 'date', 'epsActual', 'revenueActual', 'quarter', 'year'}
-    shaped = lambda d: bool(d) and bool(d.get('at')) and need <= set(d.get('cols') or ()) and isinstance(d.get('rows'), list)  # noqa: E731
+    need, done = {'symbol', 'date', 'quarter', 'year'}, {'epsActual', 'revenueActual'}
+    shaped = lambda d: bool(d) and bool(d.get('at')) and need | (set() if d is files[1] else done) <= set(d.get('cols') or ()) and isinstance(d.get('rows'), list)  # noqa: E731 앞날 표(files[1])에는 나온 값 칸이 없다
     for d in sorted((d for d in files + [fh] if shaped(d)), key=lambda d: when(d['at'])):
         for r in d['rows']:
             safe(table, d, dict(zip(d['cols'], r)) if len(r) == len(d['cols']) else {})
