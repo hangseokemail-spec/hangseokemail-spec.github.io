@@ -16746,7 +16746,7 @@
    "priority": 6,
    "repo": "hangseokemail-spec.github.io",
    "own_clone": "wealth",
-   "timeout_min": 10,
+   "timeout_min": 20,
    "nice": 5,
    "where": "server",
    "mem_mb": 90,
@@ -16809,7 +16809,7 @@
     }
    ],
    "where_why": "비공개 장부(계좌·보유)를 읽고 쓰므로 서버에서만. 공개 허브엔 장부 경로만 적은 일감",
-   "note": "12/24 계좌별 추천 엔진(허브 PR 186·장부 PR 22 합쳐짐): 기록(sync)→신호 scan→회의 tick→화면 자료. 장부는 자기 사본(own wealth)+keep_local — alt.jsonl은 한 번 적으면 고치지 않는 기록이라 올리기가 실패해도 다음 차례가 옛 장부로 돌아가지 않고 남은 커밋을 원격 위에 얹어 올림(test_keep_local). 장부 칸은 always(도중에 멈춰도 적은 것은 커밋). 자기가 쓰는 wealth/acct·council-req는 감시하지 않음(자기 자신을 다시 부르지 않게)."
+   "note": "12/24 계좌별 추천 엔진(허브 PR 186·장부 PR 22 합쳐짐): 기록(sync)→신호 scan→회의 tick→화면 자료. 장부는 자기 사본(own wealth)+keep_local — alt.jsonl은 한 번 적으면 고치지 않는 기록이라 올리기가 실패해도 다음 차례가 옛 장부로 돌아가지 않고 남은 커밋을 원격 위에 얹어 올림(test_keep_local). 장부 칸은 always(도중에 멈춰도 적은 것은 커밋). 자기가 쓰는 wealth/acct·council-req는 감시하지 않음(자기 자신을 다시 부르지 않게). · 12/24 한도 10→20분(정시 회차 515초 — 한도에 끊기면 멈춘 화면을 못 적음)"
   },
   {
    "lane": "quick",

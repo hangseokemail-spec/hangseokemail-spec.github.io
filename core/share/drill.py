@@ -311,15 +311,17 @@ def real(hub, now, ledger=None):
     cal = ((F.load(root or '/없음', 'data/calendar/upcoming.json') or {}).get('items')) or []
     theirs = {(names[x['title']], x['date']) for x in cal if x.get('src') == 'fred' and x.get('title') in names and now[:10] < x['date'] <= end}
     ours = {(k, day) for k in names.values() for day in (days.get(k) or {}).get('days', {}).values() if now[:10] < day <= end}
+    kinds, soon = {k for k, _ in theirs}, F.iso(F.when(now) + dt.timedelta(days=10))[:10]
+    unlisted = sorted(f'{k}:{day}' for k, day in ours if root and k not in kinds and day > soon)      # FRED가 그 지표의 다음 날짜를 아직 올리지 않은 것. 어긋난 것이 아니므로 적어만 두고, 열흘 안으로 다가와도 없으면 알린다
     if root and not any(x.get('src') == 'fred' for x in cal):
         bad.append({'kind': '일정 대조', 'app': 'macro_days', 'why': 'FRED 발표 일정을 읽지 못해 매크로 일정을 대조하지 못함'})
     elif root:
-        bad += [{'kind': '일정 어긋남', 'app': 'macro_days', 'product': f'{k}:{day}', 'why': f"{F.MACRO[k]} {day} 발표가 {'FRED 일정에 없음' if (k, day) in ours else 'macro_days.json에 없음'}. 원천에서 확인해 macro_days.json을 고쳐야 함"} for k, day in sorted(ours ^ theirs)]
+        bad += [{'kind': '일정 어긋남', 'app': 'macro_days', 'product': f'{k}:{day}', 'why': f"{F.MACRO[k]} {day} 발표가 {'FRED 일정에 없음' if (k, day) in ours else 'macro_days.json에 없음'}. 원천에서 확인해 macro_days.json을 고쳐야 함"} for k, day in sorted(ours ^ theirs) if f'{k}:{day}' not in unlisted]
     for k in F.MACRO:
         left = [day for day in (days.get(k) or {}).get('days', {}).values() if day > now[:10]]
         if len(left) < 2:
             bad.append({'kind': '일정 끝남', 'app': 'macro_days', 'product': k, 'why': f'{F.MACRO[k]} 발표 일정이 {len(left)}번밖에 안 남음. macro_days.json에 다음 해 일정을 더해야 함'})
-    return bad, {'lag': lag, 'waiting': short, 'closes': n, 'off': len(off), 'differs': [f['id'] for f in d['facts'] if f.get('differs') and F.gap(f['day'], now) <= 30]}
+    return bad, {'unlisted': unlisted, 'lag': lag, 'waiting': short, 'closes': n, 'off': len(off), 'differs': [f['id'] for f in d['facts'] if f.get('differs') and F.gap(f['day'], now) <= 30]}
 
 
 def key(x):
