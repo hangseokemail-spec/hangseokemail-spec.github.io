@@ -131,8 +131,8 @@ const stock = async t => {
     const sc = o.scores?.buy, g = o.detail.trend, Q = seoksChart.reads(o, SPY), L = [['차트', '<div class="ck"></div>', P => { chart?.destroy(); chart = seoksChart($('.ck', P), o, {size: 'full', tuck: true, spy: SPY, gate: () => { const q = ACT.zones(z, true); return {gate: z.gate, door: z.door, cut: q.Z.length === 3 && q.at === 2 ? z.cut : 0} }}) }], ...(g ? TR.list(o, wideNow.matches, SPY, CHECK(o.detail.numbers)) : []),
       ...(sc ? [['점수', scored(o)]] : []),
       ['지표', `${tally(Q)}<div class="fill"></div>`, P => pages($('.fill', P), Q.map(x => `<div class="ind"><b>${x.name}</b><span class="lean ${LEAN[x.dir][0]}">${LEAN[x.dir][1]}</span><em>${x.value}</em><p>${x.say}</p></div>`), 96, 340)],
-      ...(wideNow.matches ? [['이유와 주문', `<div class="wo"><section><h2>${own ? '새로 산다면 ' : ''}왜 "${COLOR[LIGHT[n.state]]}"인가</h2><p class="sub">판정은 기술적 분석만으로 합니다. 네 가지가 모두 맞으면 BUY, 종가가 200일 평균보다 3% 넘게 낮으면 SELL, 그 밖에는 HOLD입니다.</p>${gauges(n)}</section><section><h2>주문은 이렇게</h2><ol class="how">${how(n, t)}</ol></section></div>`]] : [
-      ['이유', `<h2>${own ? '새로 산다면 ' : ''}왜 "${COLOR[LIGHT[n.state]]}"인가</h2><ul class="chk">${CHECK(n).map(([ok, a, b]) => `<li class="${ok ? 'y' : 'n'}"><i aria-label="${ok ? '맞음' : '아님'}">${ok ? '✓' : '✕'}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ul><p class="sub gap wd">판정은 기술적 분석만으로 합니다. 네 가지가 모두 맞으면 BUY, 종가가 200일 평균보다 3% 넘게 낮으면 SELL, 그 밖에는 HOLD입니다.</p><p class="sub gap nr">${note(o, n, t)}</p>`],
+      ...(wideNow.matches ? [['이유와 주문', `<div class="wo"><section><h2>${own ? '새로 산다면 ' : ''}왜 "${COLOR[LIGHT[n.state]]}"인가</h2><p class="sub">판정은 기술적 분석만으로 합니다. 네 가지가 모두 맞으면 BUY, 종가가 200일 평균보다 3% 넘게 낮으면 위험, 그 밖에는 HOLD입니다.</p>${gauges(n)}</section><section><h2>주문은 이렇게</h2><ol class="how">${how(n, t)}</ol></section></div>`]] : [
+      ['이유', `<h2>${own ? '새로 산다면 ' : ''}왜 "${COLOR[LIGHT[n.state]]}"인가</h2><ul class="chk">${CHECK(n).map(([ok, a, b]) => `<li class="${ok ? 'y' : 'n'}"><i aria-label="${ok ? '맞음' : '아님'}">${ok ? '✓' : '✕'}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ul><p class="sub gap wd">판정은 기술적 분석만으로 합니다. 네 가지가 모두 맞으면 BUY, 종가가 200일 평균보다 3% 넘게 낮으면 위험, 그 밖에는 HOLD입니다.</p><p class="sub gap nr">${note(o, n, t)}</p>`],
             ['주문', `<h2>주문은 이렇게</h2><ol class="how">${how(n, t)}</ol>`]]),
             ['과거', `<h2>"${COLOR[LIGHT[n.state]]}"이던 종목은 그 뒤 어땠나</h2>${past(n)}`]];
     if (n.state === 'buy') L.push(['수량', `<h2>${own ? '더 산다면 몇 주' : '몇 주를 살까'}</h2><div class="calc"><label for="cash">투자할 수 있는 돈 (${won(t) ? '원' : '달러'})<input id="cash" inputmode="numeric" value="${esc(keep.get('cash', won(t) ? '10000000' : '10000'))}"></label><label for="lose">감수할 수 있는 손실 비율 (%)<input id="lose" inputmode="decimal" value="${esc(keep.get('lose', '1'))}"></label><label for="at">매수 가격<input id="at" inputmode="decimal" value="${(o.live?.px || n.close).toFixed(won(t) ? 0 : 2)}"></label></div><p class="out" id="out" aria-live="polite"></p>`, () => { ['cash', 'lose', 'at'].forEach(i => $('#' + i).addEventListener('input', calc)); calc() }]);
@@ -174,10 +174,10 @@ const note = (o, n, t) => { const live = o.detail.live;
 const pt = v => Math.round(v);
 const scored = o => {
   const g = o.detail.risk, was = g ? `<p class="was">변동성이 이 정도인 회사는 석 달 안에 100번 중 <b>${Math.round(g.rate * 100)}번</b> 20% 넘게 빠졌습니다. S&P&nbsp;500 전체는 ${Math.round(g.base * 100)}번입니다.</p>` : '', one = (k, h, c, end) => { const x = o.scores[k]; return `<div class="${c}"><h2>${h} <b class="tot">${pt(x.value)}</b></h2><p class="sub">${end}</p><ul class="part">${x.parts.map(p => `<li><b>${word(p.name)}</b><em>${p.points > 0 ? '+' : ''}${p.points}<small> / ${p.max}</small></em><u><i style="width:${p.points / p.max * 100}%"></i></u><span>${word(p.text)}</span></li>`).join('')}</ul>${wideNow.matches ? '' : was}</div>` }, st = o.detail.numbers.state;
-  const b = one('buy', '사는 점수', LIGHT[st], '상승세 조건을 갖추고 변동성이 작을수록 높습니다. 70점부터 BUY입니다.'), s = one('sell', '파는 점수', OWN[st], '상승세가 꺾이고 변동성이 클수록 높습니다. 70점부터 SELL입니다.');
+  const b = one('buy', '사는 점수', LIGHT[st], '상승세 조건을 갖추고 변동성이 작을수록 높습니다. 70점부터 BUY입니다.'), s = one('sell', '파는 점수', OWN[st], '상승세가 꺾이고 변동성이 클수록 높습니다. 70점부터 위험입니다.');
   return wideNow.matches ? `<div class="two sco">${own ? s + b : b + s}</div>${was}` : own ? s : b;
 };
-const COLOR = {go: 'BUY', slow: 'HOLD', stop: 'SELL'};
+const COLOR = {go: 'BUY', slow: 'HOLD', stop: '위험'};
 const row = (k, v, x = '') => `<div><dt>${k}</dt><dd><b>${v}</b>${x ? `<span>${x}</span>` : ''}</dd></div>`;
 const todo = (n, t) => {
   const far = v => sgn((v / n.close - 1) * 100), up = n.need > n.close * 1.0001, line = row('파는 가격', `${usd(n.sell, t)} 아래`, `지금보다 ${far(n.sell)}`);
@@ -200,7 +200,7 @@ const past = n => {
   if (wideNow.matches) return `<div class="pst"><h3>석 달 안에 20% 넘게 빠진 횟수, 100번 중</h3><h3>석 달 뒤 오른 횟수, 100번 중</h3>${cell(NAME[n.state], s.drop20, c)}${cell('아무 때나', S.all.drop20, 'all')}${cell(NAME[n.state], s.win60, c)}${cell('아무 때나', S.all.win60, 'all')}</div><p class="sub gap">${say} <span class="nb">${esc(S.period)}</span>, 미국 ${S.stocks.toLocaleString()}종목. <a href="#record">성적표 보기</a></p>`;
   return `<h3>석 달 안에 20% 넘게 빠진 비율</h3><ul class="bars">${bar(NAME[n.state], s.drop20, c, .5)}${bar('전체', S.all.drop20, '', .5)}</ul><h3 class="gap">석 달 뒤 오른 비율</h3><ul class="bars">${bar(NAME[n.state], s.win60, c, 1)}${bar('전체', S.all.win60, '', 1)}</ul><p class="sub gap">${say} ${esc(S.period)}, 미국 ${S.stocks.toLocaleString()}종목. <a href="#record">성적표 보기</a></p>`;
 };
-const NAME = {buy: 'BUY', wait: 'HOLD, 평균선 위', edge: 'HOLD, 평균선 아래', avoid: 'SELL'};
+const NAME = {buy: 'BUY', wait: 'HOLD, 평균선 위', edge: 'HOLD, 평균선 아래', avoid: '위험'};
 /* ── 목록: 모두 점수 순서. 거르면 그 안에서 순위를 다시 매긴다 ── */
 const FILT = [['all', 'S&P500'], ['n', '나스닥100'], ['t', '시총 50위'], ['e', 'ETF']];
 // 순위에는 S&P 500 회사만 올린다(석스님 2026-12-22). 바깥 회사는 찾기와 보유 목록에서만 보인다.
@@ -216,26 +216,26 @@ const line = (z, i, k, sub, tone) => `<a class="pick" href="#${esc(z.t)}">${i ==
 const item = r => line(rowOf(r), null, 'buy');
 const RH = 68, ACT = makeAct({usd, sgn, esc}), TR = makeTrend({$, usd, sgn, day, esc, pages, line, by, ACT, frame, pager, grid, tint: h => tint(h), row: (k, z) => ROW[k](z)});
 /* 오늘 할 일: 지금과 곧, 사기와 팔기의 네 칸. 맨 위 막대를 누르면 그 답의 종목이 모두 나온다 */
-const ALL = {go: ['BUY', '차트의 네 조건을 모두 갖춘 종목입니다. 막 오르기 시작했거나 쉬었다가 다시 오르는 종목이 먼저이고, 그 안에서 추세 점수(100점 만점)가 높은 순서입니다.'], slow: ['HOLD', '매수 조건을 아직 다 채우지 못한 종목입니다. 사는 가격에 가까운 순서이고, 점선은 그 가격이 돼도 날짜가 더 필요한 종목입니다.'], stop: ['SELL', '갖고 있으면 모두 팔고, 없으면 사지 않습니다. SELL이 된 지 얼마 안 된 순서입니다.']};
+const ALL = {go: ['BUY', '차트의 네 조건을 모두 갖춘 종목입니다. 막 오르기 시작했거나 쉬었다가 다시 오르는 종목이 먼저이고, 그 안에서 추세 점수(100점 만점)가 높은 순서입니다.'], slow: ['HOLD', '매수 조건을 아직 다 채우지 못한 종목입니다. 사는 가격에 가까운 순서이고, 점선은 그 가격이 돼도 날짜가 더 필요한 종목입니다.'], stop: ['위험', '갖고 있으면 모두 팔고, 없으면 사지 않습니다. 위험이 된 지 얼마 안 된 순서입니다.']};
 const COR = {trim: 1, hold: 1}, orderBuy = (a, b) => (TR.fresh(b) - TR.fresh(a)) || ((a.stage in COR) - (b.stage in COR)) || (b.trend ?? -1) - (a.trend ?? -1);
 const act = (z, own, a, b) => `<a class="ar" href="#${esc(z.t)}"><div class="nm">${who(z)}<small>${usd(z.close, z.t)} ${z.chg > 0 ? '▲' : z.chg < 0 ? '▼' : ''}${sgn(z.chg).replace(/^[+−]/, '')}</small></div>${ACT.mini(z, own)}<div class="r"><b>${a}</b><small>${b}</small></div></a>`;
 const gapTo = (z, v) => { const d = Math.abs(v - z.close), x = d / z.close * 100; return x < .05 ? `${usd(d, z.t)} 남음` : `${x.toFixed(1)}% 남음` };
 const ROW = {
   go: z => z.freshBuy ? ROW.up(z) : act(z, false, z.trend == null ? 'BUY' : `추세 ${pt(z.trend)}점`, z.stage === 'turn' ? `막 시작, ${z.tdays}일째` : z.stage === 'load' ? (z.back ? '쉬었다 다시 오름' : `오른 지 ${z.tdays}일${z.more ? ' 넘음' : '째'}`) : TR.NAME[z.stage] || ''),
   slow: z => z.freshBuy ? ROW.up(z) : z.freshSell ? ROW.down(z) : act(z, false, z.door ? (z.gate > z.close ? gapTo(z, z.gate) : '가격은 충족') : z.early == null ? '반년 넘게' : `${z.early}일 유지하면`, z.door ? `${usd(z.gate, z.t)} 위면` : z.early == null ? '주가가 올라도 아직' : `${usd(z.gate, z.t)} 위를`),
-  stop: z => z.freshSell ? ROW.down(z) : z.state === 'avoid' ? act(z, true, 'SELL', `${z.days}일째`) : act(z, true, '일부 SELL', '막 내려옴'),
+  stop: z => z.freshSell ? ROW.down(z) : z.state === 'avoid' ? act(z, true, '위험', `${z.days}일째`) : act(z, true, '위험 시작', '막 내려옴'),
   hold: z => act(z, true, z.stage === 'load' ? `추세 ${pt(z.trend)}점` : 'HOLD', z.stage === 'load' ? `오른 지 ${z.tdays}일${z.more ? ' 넘음' : '째'}` : z.p == null ? '' : `과거 ${Math.round(z.p * 100)}% 회복`),
   up: z => z.freshBuy ? act(z, false, '장중에 넘음', '<span class="now">이대로 마감하면</span>') : act(z, false, gapTo(z, z.gate), `${usd(z.gate, z.t)} 위면`),
   down: z => { if (z.freshSell) return act(z, true, '장중에 이탈', '<span class="now">이대로 마감하면</span>'); const x = ACT.nearSell(z); return act(z, true, gapTo(z, x.v), `${usd(x.v, z.t)} 아래면`) }};
 let all = '';
-const tint = h => h.replace(/BUY|SELL/, w => `<em class="${w === 'BUY' ? 'go' : 'stop'}">${w}</em>`);
+const tint = h => h.replace(/BUY|위험/, w => `<em class="${w === 'BUY' ? 'go' : 'stop'}">${w}</em>`);
 const today = (P, wide, one) => {
   const Z = by('buy'), G = {go: [], slow: [], stop: []}; Z.forEach(z => G[z.freshBuy || (z.freshSell && z.state === 'avoid') ? 'slow' : LIGHT[z.state]].push(z));
   G.go.sort(orderBuy); G.slow.sort((a, b) => (b.door - a.door) || (a.door ? a.gate / a.close - b.gate / b.close : (a.early ?? 999) - (b.early ?? 999)) || (a.t < b.t ? -1 : 1)); G.stop.sort((a, b) => a.days - b.days || b.hold - a.hold);
   const some = Z.filter(z => z.stage === 'trim' && z.state !== 'avoid' && !z.freshSell).sort((a, b) => a.close / a.peak - b.close / b.peak), fresh = G.stop.filter(z => z.days <= 5), up = Z.map(z => [z, z.freshBuy ? {g: -1} : ACT.nearBuy(z)]).filter(x => x[1]).sort((a, b) => a[1].g - b[1].g).map(x => x[0]), down = Z.map(z => [z, z.freshSell ? {g: -1} : ACT.nearSell(z)]).filter(x => x[1]).sort((a, b) => a[1].g - b[1].g).map(x => x[0]);
   const bar = `<div class="dist" role="group" aria-label="오늘의 답">${Object.entries(ALL).map(([k, [w]]) => `<button type="button" class="${k}" data-k="${k}" aria-pressed="${all === k}" style="flex:${Math.max(G[k].length, 1)}"><b>${w}</b> ${G[k].length}</button>`).join('')}</div>`;
   const cell = (k, h, who, sub, X) => `<section class="qd q-${k}"><h2><span>${tint(h)}</span><small>${who}, ${X.length}곳</small>${wide ? pager : ''}</h2><p class="sub">${sub}</p><div class="fill" data-k="${k}">${X.length ? '' : '<p class="sub">지금은 없습니다.</p>'}</div></section>`;
-  const four = {now: ['지금 BUY', '갖고 있지 않다면', '막 오르는 종목부터, 추세 점수(100점 만점)순', G.go, 'go'], out: ['지금 SELL', '갖고 있다면', `모두 ${G.stop.length}곳, 일부만 ${some.length}곳. 최근 종목부터`, [...fresh, ...some, ...G.stop.filter(z => z.days > 5)], 'stop'], up: ['마감 보고 BUY', '갖고 있지 않다면', `${shut()} 종가가 BUY 칸에 들면 그다음 장에 삽니다`, up, 'up'], down: ['마감 보고 SELL', '갖고 있다면', `${shut()} 종가가 SELL 칸에 들면 그다음 장에 팝니다`, down, 'down']};
+  const four = {now: ['지금 BUY', '갖고 있지 않다면', '막 오르는 종목부터, 추세 점수(100점 만점)순', G.go, 'go'], out: ['지금 위험', '갖고 있다면', `모두 ${G.stop.length}곳, 일부만 ${some.length}곳. 최근 종목부터`, [...fresh, ...some, ...G.stop.filter(z => z.days > 5)], 'stop'], up: ['마감 보고 BUY', '갖고 있지 않다면', `${shut()} 종가가 BUY 칸에 들면 그다음 장에 삽니다`, up, 'up'], down: ['마감하면 위험', '갖고 있다면', `${shut()} 종가가 위험 칸에 들면 그다음 장에 팝니다`, down, 'down']};
   const show = one ? {[one]: four[one]} : four, h = wide ? 58 : 94;
   if (wide) { const [t, s] = TR.head(IX.market);
     P.innerHTML = frame(t, s, bar, all ? `<section class="qd"><h2><span class="${all}"><em>${ALL[all][0]}</em></span><small>${G[all].length}곳</small><button type="button" class="back">네 칸으로 돌아가기</button>${pager}</h2><p class="sub">${ALL[all][1]}</p><div class="fill"></div></section>` : Object.entries(four).map(([k, x]) => cell(k, ...x)).join(''), all ? '' : 'q4');
@@ -259,13 +259,13 @@ const riskBoard = P => {
   <div class="fill">${A.length ? '' : '<p class="sub">이 그룹에는 없습니다.</p>'}</div>`;
   P.innerHTML = wide ? frame(h, sub, pager, B, 'rkb') : `<h2>${h}</h2><p class="sub">${sub}</p>${B}`;
   P.querySelectorAll('.ten10 button').forEach(b => b.onclick = () => { step = +b.dataset.i; riskBoard(P); $(`.ten10 [data-i="${step}"]`, P).focus() });
-  const L = A.map((z, i) => line({...z, amt: z.state === 'avoid' ? 'SELL' : amt(z) + '만'}, i, 'amt', `${z.state === 'avoid' ? '새로 사지 않기' : ALL[LIGHT[z.state]][0]}, 하루 보통 ${(z.vol * 100).toFixed(1)}%${phone.matches ? '' : ' 움직임'}`));
+  const L = A.map((z, i) => line({...z, amt: z.state === 'avoid' ? '위험' : amt(z) + '만'}, i, 'amt', `${z.state === 'avoid' ? '새로 사지 않기' : ALL[LIGHT[z.state]][0]}, 하루 보통 ${(z.vol * 100).toFixed(1)}%${phone.matches ? '' : ' 움직임'}`));
   if (A.length) wide ? grid($('.fill', P), L, {cols: 2, rows: 6, min: 54, host: $('[data-pn]', P), memo: 'risk' + step}) : pages($('.fill', P), L, RH, 520);
 };
 const board = () => {
   document.title = '타점';
   const L = [], wide = wideNow.matches;
-  wide ? L.push(['오늘 할 일', '', P => today(P, true)]) : L.push(['지금 BUY', '', P => today(P, false, 'now')], ['지금 SELL', '', P => today(P, false, 'out')], ['마감 보고 BUY', '', P => today(P, false, 'up')], ['마감 보고 SELL', '', P => today(P, false, 'down')]);
+  wide ? L.push(['오늘 할 일', '', P => today(P, true)]) : L.push(['지금 BUY', '', P => today(P, false, 'now')], ['지금 위험', '', P => today(P, false, 'out')], ['마감 보고 BUY', '', P => today(P, false, 'up')], ['마감하면 위험', '', P => today(P, false, 'down')]);
   if (IX.cols.includes('stage')) L.push(['추세 단계', '', P => TR.board(P, IX, wide)]);
   const has = f => IX.rows.map(rowOf).some(z => pass(z) && f(z)), voted = new Set(TM?.rows.map(r => r[0]));   // 볼 종목이 하나도 없는 탭은 내지 않는다
   if (TM && IX.cols.includes('stage') && (filt !== 'e' || has(z => voted.has(z.t)))) L.push(['여러 방법이 고른 종목', '', P => TR.team(P, TM, TP, wide)]);

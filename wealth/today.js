@@ -4,7 +4,7 @@
    줄 중간 주석은 쓰지 않는다(블록 주석만). */
 import { esc } from '../stock/js/ui/format.js';
 import { BOOK, splitsOf, splitHtml } from './book.js?v=20261223q';
-import { answerCard } from './panels.js?v=20261223q';
+import { answerCard } from './panels.js?v=20261224r';
 
 const $ = (s, r = document) => r.querySelector(s);
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);

@@ -3953,7 +3953,9 @@
       "core/signal/hq/inbox/*.md",
       "core/signal/hq/inbox/done/*.md",
       "core/signal/game/inbox/*.md",
-      "core/signal/game/inbox/done/*.md"
+      "core/signal/game/inbox/done/*.md",
+      "core/signal/kids/inbox/*.md",
+      "core/signal/kids/inbox/done/*.md"
      ]
     }
    ],

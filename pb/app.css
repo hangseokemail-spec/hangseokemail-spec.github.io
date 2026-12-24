@@ -7,7 +7,7 @@
 body{margin:0;height:100dvh;min-height:560px;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg);color:var(--ink);font:400 16px/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.buy,.hold{--c:var(--go)}.wait,.trim{--c:var(--slow)}.avoid,.sell{--c:var(--stop)}.f{--k:var(--f);--b:var(--fb)}.t{--k:var(--t);--b:var(--tb)}.m{--k:var(--m);--b:var(--mb)}.sh{display:none}
+.buy,.hold{--c:var(--go)}.wait,.trim,.check{--c:var(--slow)}.avoid,.sell{--c:var(--stop)}.f{--k:var(--f);--b:var(--fb)}.t{--k:var(--t);--b:var(--tb)}.m{--k:var(--m);--b:var(--mb)}.sh{display:none}
 .load{margin:auto;color:var(--soft)}.sub{color:var(--soft)}h2{font-size:26px;font-weight:800;line-height:1.25;letter-spacing:-.02em}h3{font-size:17px;font-weight:700}
 
 /* 머리 줄은 붙박이+불투명 배경: iOS 26은 맨 위에 그런 막대가 없으면 홈 화면 앱의 위쪽을 흐리게 덮는다(12/22) */

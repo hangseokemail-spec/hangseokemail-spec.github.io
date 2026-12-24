@@ -187,7 +187,10 @@ def single(subject, engine, s, r, kinds):
         L.append(f'⚠️ {esc(s["reason"])}')
     for k in [] if r.get('shape') else kinds:
         ask = '새로 산다면' if k == 'entry' else '갖고 있다면'
-        L.append(f'{DOT[v[k]]} {ask}: {council.WORDS[k][v[k]]}')
+        if k == 'holder' and s.get('hc') and v[k] in ('sell', 'trim'):
+            L.append(f'{DOT["wait"]} {ask}: 팔아야 한다는 근거를 다시 확인하는 중입니다. {esc(s["hc"])}')
+        else:
+            L.append(f'{DOT[v[k]]} {ask}: {council.WORDS[k][v[k]]}')
     if r['state'] == 'old':
         L += ['', f'⚠️ {esc(r["reason"])}. 지금 어떻게 할지 정하는 근거로 쓰지 마세요.']
     blocks = [('근거', [x['text'] for x in s['evidence']]), ('반대 근거', [x['text'] for x in s['counter']]),
