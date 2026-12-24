@@ -15,10 +15,10 @@ const run = (i, hero, score, time, o = {}) => ({ k: 'play' + String(i).padStart(
   ok((await b.go('POST', 'login', { id: '새벽별', pw: '0000' })).code === 403, '틀린 비밀번호'); r = await b.go('POST', 'login', { id: '없는아이', pw: '0000' }); ok(r.code === 403 && r.msg === '아이디나 비밀번호가 달라요', '없는 아이디도 같은 말');
   r = await b.go('POST', 'join', { id: 'Moon', pw: 'abcd' }); const B = r.cur; ok(r.users.length === 1, '다른 기기에는 다른 아이만');
   ok((await b.go('POST', 'save', { uid: A })).code === 401 && (await b.go('POST', 'switch', { uid: A })).code === 401, '들어오지 않은 아이디의 기록은 못 건드림');
-  r = await a.go('POST', 'save', { uid: A, plays: [run(1, 'gaon', 30000, 200), run(2, 'gaon', 25000, 150), run(3, 'cho', 20000, 300)] }); ok(r.took.length === 3, '기록 저장'); r = await a.go('POST', 'save', { uid: A, plays: [run(1, 'gaon', 59000, 99)] }); r = await a.go('GET', 'rank', { h: 'gaon' }); ok(r.list.length === 1 && r.list[0].score === 30000, '같은 판을 다시 보내도 처음 것만, 한 사람은 한 줄');
+  r = await a.go('POST', 'save', { uid: A, plays: [run(1, 'gaon', 30000, 200), run(2, 'gaon', 25000, 150), run(3, 'cho', 20000, 300)] }); ok(r.took.length === 3, '기록 저장'); r = await a.go('POST', 'save', { uid: A, plays: [run(1, 'gaon', 33000, 99)] }); r = await a.go('GET', 'rank', { h: 'gaon' }); ok(r.list.length === 1 && r.list[0].score === 30000, '같은 판을 다시 보내도 처음 것만, 한 사람은 한 줄');
   r = await b.go('POST', 'save', { uid: B, plays: [{ k: 'x', hero: 'gaon', score: 9, time: 99 }, null, run(4, '<x>', 1, 100), run(5, 'gaon', 9e9, 100), run(6, 'gaon', 5000, 3), run(7, 'gaon', 5000, 'NaN')] }); ok(r.ok && !r.took.length, '이상한 기록은 걸러짐');
   ok(!(await b.go('GET', 'rank', { h: 'gaon' })).me, '아직 안 논 아이는 순위에 없음');
-  await b.go('POST', 'save', { uid: B, plays: [run(8, 'gaon', 34000, 180), run(9, 'woong', 40000, 170, { ts: Date.now() - 9 * 864e5 })] });
+  await b.go('POST', 'save', { uid: B, plays: [run(8, 'gaon', 31000, 180), run(9, 'woong', 32000, 170, { ts: Date.now() - 9 * 864e5 })] });
   r = await a.go('GET', 'rank', { h: 'gaon' }); ok(r.list.map(x => x.name).join() === 'Moon,새벽별' && r.me.no === 2, '점수 높은 차례, 내 순위'); ok(!JSON.stringify(r).match(/pw|salt|tok/), '순위에 비밀 자료 없음');
   r = await a.go('GET', 'rank', { h: 'gaon', by: 'time' }); ok(r.list.map(x => x.time).join() === '150,180' && r.me.no === 1, '빨리 깬 차례는 따로');
   ok(!(await a.go('GET', 'rank', { h: 'woong' })).list.length && (await a.go('GET', 'rank', { h: 'woong', w: 'all' })).list.length === 1, '지난주 판은 이번 주 순위에 없고 모두에는 있음');
@@ -31,7 +31,7 @@ const run = (i, hero, score, time, o = {}) => ({ k: 'play' + String(i).padStart(
   const adm = (...z) => execFileSync('node', ['--no-warnings', path.join(__dirname, 'admin.js'), D, ...z]).toString(), np = /비밀번호 (\d{6})/.exec(adm('reset', '달토끼'))[1]; ok(!(await b.go('GET', 'me')).users.length && (await b.go('POST', 'login', { id: '달토끼', pw: np })).ok, '어른이 새 비밀번호를 내줌');
   await down(); await up(); r = await a.go('GET', 'me'); ok(r.cur === A, '서버를 껐다 켜도 로그인이 남음');
   const O = path.join(D, 'out'), ex = () => execFileSync('node', ['--no-warnings', path.join(__dirname, 'export.js'), D, O]).toString().trim(); ok(ex() === '바뀐 표 3개' && ex() === '바뀐 것 없음', '표 세 개, 안 바뀌면 그대로');
-  const t = fs.readdirSync(O).map(f => fs.readFileSync(path.join(O, f), 'utf8')).join('\n'); ok(t.includes('새벽별') && t.includes('34000') && t.includes('3:00.0') && !/[0-9a-f]{32}/.test(t), '표에 기록은 있고 비밀번호는 없음');
+  const t = fs.readdirSync(O).map(f => fs.readFileSync(path.join(O, f), 'utf8')).join('\n'); ok(t.includes('새벽별') && t.includes('31000') && t.includes('3:00.0') && !/[0-9a-f]{32}/.test(t), '표에 기록은 있고 비밀번호는 없음');
   const all = fs.readFileSync(path.join(D, 'ururung.db')).toString('latin1'); ok(!all.includes(a.c.split('=')[1]) && fs.readdirSync(D + '/backup').length === 1, '기기 열쇠는 해시로만, 사본 있음');
   await down(); fs.rmSync(D, { recursive: true }); console.log(`${n}개 가운데 ${n - bad}개 맞음`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); sv && sv.kill(); process.exit(1); });

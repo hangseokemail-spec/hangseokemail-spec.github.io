@@ -3,11 +3,12 @@
 import * as THREE from 'three';
 import {V,smooth,clamp,rnd,X,G} from './state.js';import {T} from './fx.js';import {S} from './sound.js';import {skin} from './actor.js';
 export const BR=12,BU=167,END=BU+BR;                    // 보스방 반지름과 가운데
+// 무리: [누구, 몇, 크기, 모양, 몇 초 뒤]. 모양은 stage.js 의 FORM. 무리마다 서는 자리가 달라 쓰기 좋은 기술도 다르다
 export const ZONES=[
- {a:13,b:28,w:5.2,n:'숲 들머리',waves:[[['mob',8,.72]],[['mob',4,1.05],['mob',6,.72]],[['mob',6,1.05],['mob',6,.72]]]},
- {a:46,b:62,w:5.7,n:'밤나무 빈터',waves:[[['burr',3,1.05],['mob',7,.72]],[['roll',4,1.05],['mob',7,.72]],[['burr',4,1.05],['roll',2,1.05],['mob',6,.72]]],gift:1},
- {a:93,b:108,w:5.4,n:'박쥐 굴',waves:[[['bat',6,1],['mob',5,.72]],[['bat',4,1],['burr',4,1.05],['mob',5,.72]],[['bat',7,1],['mob',4,1.05],['mob',5,.72]]]},
- {a:126,b:142,w:6,n:'두꺼비 광장',waves:[[['toad',2,1.7],['mob',7,.72]],[['toad',2,1.7],['bat',5,1],['burr',2,1.05]],[['king',1,2.5],['mob',10,.72]]],gift:1}];
+ {a:13,b:28,w:5.2,n:'숲 들머리',waves:[[['mob',9,.72,'blob']],[['mob',2,1.05,'left'],['mob',3,.72,'left'],['mob',2,1.05,'right'],['mob',3,.72,'right']],[['mob',8,.72,'lanes'],['roll',2,1.05,'back']]]},
+ {a:46,b:62,w:5.7,n:'밤나무 빈터',waves:[[['mob',7,.72,'front'],['burr',3,1.05,'back']],[['mob',5,.72,'blob'],['roll',2,1.05,'left'],['roll',2,1.05,'right',.7]],[['mob',4,1.05,'front'],['mob',4,.72,'blob'],['burr',3,1.05,'back']]],gift:1},
+ {a:93,b:108,w:5.4,n:'박쥐 굴',waves:[[['bat',4,1,'left'],['bat',4,1,'right']],[['burr',3,1.05,'left'],['bat',5,1,'right']],[['mob',4,1.05,'front'],['bat',4,1,'back'],['roll',2,1.05,'back',.7]]]},
+ {a:126,b:142,w:6,n:'두꺼비 광장',waves:[[['mob',8,.72,'front'],['toad',1,1.7,'back']],[['toad',2,1.7,'sides'],['burr',3,1.05,'back']],[['king',1,2.5,'blob'],['mob',4,.72,'front']]],gift:1}];
 export const ROLLS=[64,84],FALLS=[110,123],CAVE=88,SPRING=149,DOOR=155.5;
 export const cx=z=>{const u=-z;return smooth(4,14,u)*(1-smooth(138,152,u))*(2.4*Math.sin(u/15)+.9*Math.sin(u/8.3+1))};
 export const hw=z=>{const u=-z;let w=2.5;for(const q of ZONES)w=Math.max(w,2.5+(q.w-2.5)*smooth(q.a-5,q.a+1,u)*(1-smooth(q.b-1,q.b+4,u)));if(u>154.6){const d=u-BU,c=Math.sqrt(Math.max(0,BR*BR-d*d));w=u<157?Math.max(2.5,c):c}return w};

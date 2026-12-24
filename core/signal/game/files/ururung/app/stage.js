@@ -6,11 +6,17 @@ import {say,shout,shake,heal,flash,num} from './combat.js';import {Mob,mkJar} fr
 const svg=p=>`<svg viewBox="0 0 64 64" fill="#fff6e2" stroke="#2a2230" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${p}</svg>`;
 export const CH=[{k:'thunder',h:'',n:'천둥 발걸음',d:'스무 번 연속으로 맞힐 때마다 가까운 넷에게 번개가 내려쳐요',c:'#ffd84d',s:svg('<path d="M36 5 14 36h15l-5 23 26-33H34z"/>')},{k:'bell',h:'',n:'은방울',d:'아슬아슬하게 피하면 둘레의 몬스터가 붕 떠올라요',c:'#a9d6ff',s:svg('<path d="M32 9c12 0 15 10 15 20 0 9 6 13 6 17H11c0-4 6-8 6-17 0-10 3-20 15-20z"/><circle cx="32" cy="53" r="5"/>')},{k:'decoy',h:'',n:'그림자 발',d:'피한 자리에 그림자가 남아 펑 터져요',c:'#b9a8ff',s:svg('<path d="M23 9c8 0 11 9 9 18-1 6-13 6-15 0C15 18 16 9 23 9zM18 34h14c0 8-14 8-14 0zM43 21c7 0 10 8 8 16-1 5-12 5-13 0-2-8-1-16 5-16zM38 44h12c0 8-12 8-12 0z"/>')},
  {k:'twister',h:'gaon',n:'회오리 칼끝',d:'베기 다섯 번째마다 회오리가 앞으로 나아가요',i:1},{k:'feather',h:'gaon',n:'제비 깃털',d:'하늘 가르기 끝에 깃털 여섯 개가 쫓아가 맞혀요',i:0},{k:'quake',h:'woong',n:'땅울림 망치',d:'힘을 모아 내려치면 돌기둥이 앞으로 솟아 나가요',i:1},{k:'magma',h:'woong',n:'불뿜는 산',d:'산 내려찍기 끝에 불기둥이 한 번 더 솟아요',i:0},{k:'foxfire',h:'cho',n:'여우불',d:'불씨가 터질 때마다 작은 불이 튀어 다시 쫓아가요',i:0},{k:'lantern',h:'cho',n:'다섯 등불',d:'등불 띄우기의 등불이 셋에서 다섯으로 늘어요',i:1}];
-let jar0=[[8,-1],[11,1],[30,1],[32,-1],[35,1],[38,-1],[40,1],[65,-1],[86,1],[90,-1],[110,1],[113,-1],[118,1],[122,-1],[145,1],[147,-1],[152,1],[152.6,-1]];
+let jar0=[[8,-1],[31,1],[33,-1],[40,1],[67,-1],[86,1],[111,1],[119,-1],[146,1],[152,1],[152.6,-1]];
 let q=[],fz=[],rollT=0,fallT=0,seen={};
 export function resetStage(){q=[];fz=[];rollT=0;fallT=.8;seen={};for(const[u,s]of jar0)mkJar(u,s)}
 const once=(k,f)=>{if(!seen[k]){seen[k]=1;f()}};
-function spawn(w,z){const u=-X.me.pos.z;let i=0;for(const[k,n,sz]of w)for(let j=0;j<n;j++,i++){const p=V();for(let t=0;t<8;t++){const uu=clamp(u+rnd(1,8.5),z.a+1.5,z.b-1.5);p.z=-uu;p.x=cx(p.z)+rnd(-1,1)*(hw(p.z)-1.2);if(X.foes.every(f=>f.pos.distanceTo(p)>f.r+sz*.6+.2)&&p.distanceTo(X.me.pos)>1.6)break}X.foes.push(new Mob(p.x,p.z,k,sz,k=='bat'?0:k=='king'?15:5+i*.55));G.left++}}
+// 무리가 서는 모양: n 가운데 i 번째의 [앞으로 몇 미터, 옆으로 -1에서 1]
+const FORM={blob:(i,n)=>{const r=.42*Math.sqrt(i),a=i*2.4;return[4.8+Math.cos(a)*r*1.9,Math.sin(a)*r*.6]},
+ front:(i,n)=>[3.6+(i%2)*.7,n>1?i/(n-1)*1.7-.85:0],back:(i,n)=>[7.6,n>1?i/(n-1)*1.3-.65:0],
+ left:(i,n)=>[3.8+(i>>1)*1.25,-.82+(i%2)*.32],right:(i,n)=>[3.8+(i>>1)*1.25,.82-(i%2)*.32],
+ lanes:(i,n)=>[3+(i>>1)*1.35,i%2?.42:-.42],sides:(i,n)=>[5,i%2?.8:-.8],ring:(i,n)=>[4.5+Math.cos(i/n*6.283)*3,Math.sin(i/n*6.283)*.8]};
+function spawn(w,z){const u=-X.me.pos.z,d=u+8.4>z.b-1.2?-1:1;let i=0;for(const[k,n,sz,f,t=0]of w)for(let j=0;j<n;j++,i++){const[a,b]=FORM[f](j,n),uu=clamp(u+d*a,z.a+1.2,z.b-1.2),h=k=='bat'?0:k=='king'?15:5+i*.4,go=()=>{if(G.phase!='fight'&&G.phase!='boss')return;X.foes.push(new Mob(cx(-uu)+b*(hw(-uu)-1),-uu,k,sz,h))};G.left++;t?later(t,go):go()}}
+X.onKing=()=>{S.roar();say('왕도톨이가 친구들을 불러요!',2);spawn([['mob',10,.72,'ring']],ZONES[3])};
 function enter(i){const z=ZONES[i];G.zone=i;G.phase='fight';G.left=0;q=z.waves.slice();G.hi=-(z.a-.2);G.lo=-(z.b+.6);for(const f of[...X.foes])if(f.kind=='run'){f.on=false;f.remove()}fz=[X.world.fence(z.a-.9),X.world.fence(z.b+1.3)];S.heat(2);S.open();shout(z.n,'#ffd84d');$('#fwd').classList.remove('on');later(.45,()=>next(z))}
 function next(z){if(G.mode!='fight'||!q.length)return;spawn(q.shift(),z);G.wave++}
 function clear(){const z=ZONES[G.zone];G.phase='walk';G.lo=-999;for(const f of fz)X.world.openFence(f);S.heat(1);later(.75,()=>{if(G.mode!='fight')return;S.open();if(z.gift)X.onCharm();else $('#fwd').classList.add('on')})}

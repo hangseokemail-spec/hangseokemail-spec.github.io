@@ -8,7 +8,7 @@ export function target(max=8){let b=null,d=max;for(const f of X.foes){if(!f.on)c
 export function crowd(max=9,r=2.6){let b=null,n=0;for(const f of X.foes){if(!f.on||f.pos.distanceTo(X.me.pos)-f.r>max)continue;const k=near(f.pos,r).length+(f===X.boss?5:0)-f.pos.distanceTo(X.me.pos)*.05;if(k>n){n=k;b=f}}return b}
 let numI=0;const nums=[...Array(22)].map(()=>{const d=document.createElement('b');d.className='num';$('#nums').append(d);return d}),pv=V();
 export function num(p,t,c,s=1){const d=nums[numI=(numI+1)%nums.length];pv.copy(p).project(X.cam);if(pv.z>1||Math.abs(pv.x)>1.05||pv.y>.86||pv.y<-1)return;const x=clamp((pv.x*.5+.5)*X.W+rnd(-26,26),40,X.W-40),y=clamp((-pv.y*.5+.5)*X.H+rnd(-20,12),130,X.H-60);d.textContent=t;d.style.cssText=`left:${x}px;top:${y}px;color:${c};font-size:${18*s}px`;d.getAnimations().forEach(a=>a.cancel());d.animate(s>1.3?[{opacity:1,transform:'translate(-50%,-50%) scale(2.3)'},{transform:'translate(-50%,-60%) scale(1)',offset:.16},{opacity:1,transform:'translate(-50%,-70%) scale(1)',offset:.7},{opacity:0,transform:'translate(-50%,-190%) scale(.9)'}]:[{opacity:1,transform:'translate(-50%,-50%) scale(1.7)'},{transform:'translate(-50%,-70%) scale(1)',offset:.2},{opacity:1,offset:.65},{opacity:0,transform:'translate(-50%,-190%) scale(.9)'}],s>1.3?850:560)}
-let lastStop=-9,lastMs=0;
+let bigT=-9,bigN=0,lastStop=-9,lastMs=0;
 // 짧은 멈춤: 0.1초 안에는 가장 센 것 하나만
 export function stop(ms){if(G.t-lastStop<.1&&ms<=lastMs)return;lastStop=G.t;lastMs=ms;G.stop=Math.max(G.stop,ms/1000)}
 export function shake(v){if(!calm.on)G.shake=Math.min(1,G.shake+v)}
@@ -16,19 +16,24 @@ let lastFlash=-9;export function flash(c,o=.26,ms=240){if(calm.on||G.t-lastFlash
 export function slowmo(k,t){G.slow=k;G.slowT=Math.max(G.slowT,t)}
 export function hit(f,dmg,{stopMs=26,kb=2,up=0,color='#fff',size=1.6,sh=.1,from=X.me.pos,big=false,ult=false,snd=true,quiet=false}={}){
  if(!f.on)return 0;const fx=X.fx,yaw=dirTo(from,f.pos),p=V(f.pos.x,(f.y||0)+f.h*.5,f.pos.z);if(f===X.boss)p.set(f.pos.x-Math.sin(yaw)*f.r*.8,rnd(1.2,2.8),f.pos.z-Math.cos(yaw)*f.r*.8);
- const guard=f.guard?.(from,big,up);if(guard)dmg*=.15;
+ if(G.fin>G.t){G.fin=0;G.chains++} // 셋째 기술이 실제로 맞아야 연속기 완성
+ const guard=f.guard?.(from,big,up),open=!guard&&f.open>0;if(guard)dmg*=.15;if(open){dmg*=1.5;if(G.t-(f.oT??-9)>.7){f.oT=G.t;num(p.clone().setY(p.y+1),'빈틈!','#ffe36b',1.2)}}
  f.flash=f===X.boss?(big?.32:.12):.95;f.shake=.5+Math.min(.5,dmg/40);f.punch?.(big?-6:-3);
- fx.star(p,size*(big?2:quiet?.8:1.15),guard?'#cfd6e6':color);if(!quiet)fx.burst(p,big?18:6,[color,'#ffffff'],{sp:big?12:7,size:big?.5:.3});if(big){fx.ball(p,size*.9,color,.22);if(!calm.on)fx.cut(p,rnd(-1,1),size*3.4,.34,color,.16)}
+ // 한꺼번에 여럿이 맞으면 큰 빛은 둘까지만. 겹치면 영웅과 몬스터가 빛에 묻힌다
+ if(big){if(Math.abs(G.t-bigT)>.05){bigT=G.t;bigN=0}bigN++}const lit=big&&bigN<=2;
+ fx.star(p,size*(lit?1.8:quiet?.8:1.05),guard?'#cfd6e6':color);if(!quiet)fx.burst(p,lit?18:big?9:6,[color,'#ffffff'],{sp:big?12:7,size:big?.5:.3});if(lit){fx.ball(p,size*.9,color,.22);if(!calm.on)fx.cut(p,rnd(-1,1),size*3.4,.34,color,.16)}
  stop(stopMs);shake(sh);if(big)G.fk=Math.max(G.fk,.8);
- G.combo++;G.comboT=2.6;if(G.combo>G.best)G.best=G.combo;comboUi();
- if(!ult)G.ult=Math.min(1,G.ult+(f===X.boss?.0075:.0062)*(big?2:1));if(G.combo%20==0&&G.charms.has('thunder'))thunder();
+ const up1=G.time-(G.ct??-1)>=.07||G.time<(G.ct??0);G.comboT=2.6;if(up1||ult){G.ct=G.time;G.combo++;if(G.combo>G.best)G.best=G.combo;comboUi()} // 한 번 휘둘러 여럿을 맞혀도 하나로 센다
+ if(!ult)G.ult=Math.min(1,G.ult+(f===X.boss?.0075:.0062)*(big?2:1));if((up1||ult)&&G.combo%20==0&&G.charms.has('thunder'))thunder();
  if(snd)big?S.heavy(.5):S.hit(Math.min(8,G.combo>>3),guard?.5:1);
  if(guard){if(G.t-(f.gT||-9)>.5){f.gT=G.t;num(p.clone().setY(p.y+.6),'단단해요! 뒤로 돌거나 띄워요','#e6ecff',1.05)}}
  else if(!quiet||G.combo%3==0)num(p.clone().setY(p.y+.5),Math.round(dmg*rnd(9,11)),big?'#ffe36b':'#fff',big?1.75:1);
  if(f===X.boss){X.boss.hit(dmg,from,big);return dmg}
  f.take(dmg,yaw,kb,up);return dmg}
-let cT=0;function comboUi(){const c=$('#combo'),b=c.firstElementChild,n=G.combo;b.textContent=n;c.classList.add('on');c.dataset.lv=n>=100?3:n>=50?2:n>=20?1:0;if(G.t-cT>.05){cT=G.t;b.animate([{transform:'scale(1.55) rotate(-4deg)'},{transform:'scale(1)'}],{duration:130})}
- const w={20:'신난다!',50:'멈출 수 없어!',100:'사냥단 으뜸!',150:'우르릉!!',200:'전설이야!!'}[n];if(w){S.chain(n>=100?2:1);const e=$('#praise');e.textContent=w;e.classList.remove('fly');void e.offsetWidth;e.classList.add('fly')}}
+let cT=0;function comboUi(){const c=$('#combo'),b=c.firstElementChild,n=G.combo;b.textContent=n;c.classList.add('on');c.dataset.lv=n>=100?3:n>=60?2:n>=30?1:0;if(G.t-cT>.05){cT=G.t;b.animate([{transform:'scale(1.55) rotate(-4deg)'},{transform:'scale(1)'}],{duration:130})}
+ const w={30:'신난다!',60:'멈출 수 없어!',100:'우르릉!!',150:'전설이야!!'}[n];if(w){S.chain(n>=100?2:1);const e=$('#praise');e.textContent=w;e.classList.remove('fly');void e.offsetWidth;e.classList.add('fly')}}
+// 새 판의 시계는 0부터라 앞 판의 멈춤, 번쩍임 때를 지운다
+export function resetCombat(){lastStop=lastFlash=bigT=-9;lastMs=0;cT=-9}
 export function dropCombo(){G.combo=0;$('#combo').classList.remove('on')}
 export function shout(t,c='#ffd84d',sub=''){const e=$('#link');e.innerHTML=`<b>${t}</b>${sub?`<span>${sub}</span>`:''}`;e.style.setProperty('--k',c);e.classList.remove('fly');void e.offsetWidth;e.classList.add('fly')}
 function thunder(){const l=X.foes.filter(f=>f.on&&f.pos.distanceTo(X.me.pos)<10).sort(()=>Math.random()-.5).slice(0,4);l.forEach((f,i)=>later(i*.1,()=>{if(!f.on)return;X.fx.bolt(f.pos,9,'#ffe36b');hit(f,9,{stopMs:30,up:6,color:'#ffe36b',size:2,from:f.pos})}))}

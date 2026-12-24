@@ -13,8 +13,11 @@ export class Mob{
   this.pos=this.g.position;this.pos.set(x,0,z);this.kind=kind;this.sz=sz;this.h=sz;this.r=(kind=='bat'?.5:.52)*sz;this.big=!!K.big;this.hvy=!!K.heavy;this.hp=K.hp*(kind=='mob'&&sz<.9?.38:1);this.max=this.hp;this.v=V();this.vy=0;this.fly=K.fly||0;this.y=drop||this.fly;this.on=true;this.t=rnd(.7,1.9);this.st='go';this.ph=rnd(0,6);this.sq=this.sqv=this.flash=this.shake=this.roll=this.yaw=this.pitch=this.spin=0;this.g.scale.setScalar(sz);X.scene.add(this.g);
   if(drop)X.fx.warn('circle',this.pos.clone(),0,this.r+.5,0,Math.sqrt(drop/10));else X.fx.dust(this.pos,6,.4)}
  punch(v){this.sqv+=v*1.6}
- guard(from,big,up){return this.kind=='toad'&&!this.flip&&!big&&up<7&&Math.abs(angd(dirTo(this.pos,from),this.yaw))<1.15}
+ guard(from,big,up){return this.kind=='toad'&&this.st!='rest'&&!this.flip&&!big&&up<7&&Math.abs(angd(dirTo(this.pos,from),this.yaw))<1.15}
  take(dmg,yaw,kb,up){this.hp-=dmg;const w=this.big?.2:this.hvy?.35:this.sz<.9?1.35:1;this.v.set(Math.sin(yaw)*kb*w,0,Math.cos(yaw)*kb*w);if(up)this.vy=Math.max(this.vy,up*(this.big?.3:this.hvy?.6:this.sz<.9?1.15:1));if(up||kb>3||dmg>6){if(!this.big&&!this.hvy&&this.st=='aim'){this.st='go';this.t=rnd(.6,1.2);this.unwarn()}this.dz=Math.max(this.dz||0,.35)}
+  // 가벼운 한 대에도 잠깐 움찔한다. 0.4초에 한 번이라 붙들어 두지는 못한다
+  if(!this.big&&!this.hvy&&this.st!='roll'&&this.st!='swoop'&&G.t-(this.fT??-9)>.4){this.fT=G.t;this.dz=Math.max(this.dz||0,.12)}
+  if(this.kind=='king'&&this.hp>0&&this.hp<this.max*.6&&!this.called){this.called=1;X.onKing?.(this)}
   if(this.kind=='toad'&&up>=7&&!this.flip){this.flip=2.6;this.unwarn();this.st='go';this.t=1;num(V(this.pos.x,2.4,this.pos.z),'벌러덩!','#ffe36b',1.5);S.jar()}
   if(this.hp<=0)this.free()}
  unwarn(){if(this.w){for(const e of this.w)e.kill=1;this.w=null}}
@@ -25,7 +28,7 @@ export class Mob{
   if(this.big){S.crack();shake(.8);stop(170);slowmo(.3,.6);fx.ring(this.pos,7,'#ffe36b',.5);fx.ball(p,3,'#ffe36b',.35)}
   if(Math.random()<(this.big?1:.16))X.drops.push(mkDrop(this.pos,this.big||Math.random()<.35?'heart':'star'))}
  remove(){X.scene.remove(this.g);this.dead=true}
- upd(dt,rdt){const me=X.me,fx=X.fx;this.t-=dt;this.flash=Math.max(0,this.flash-rdt*9);this.mt.userData.u.fl.value=this.flash;this.shake=Math.max(0,this.shake-rdt*2.5);if(this.dz)this.dz=Math.max(0,this.dz-dt);if(this.flip)this.flip=Math.max(0,this.flip-dt);
+ upd(dt,rdt){const me=X.me,fx=X.fx;this.t-=dt;this.flash=Math.max(0,this.flash-rdt*9);this.mt.userData.u.fl.value=this.flash;this.shake=Math.max(0,this.shake-rdt*2.5);if(this.dz)this.dz=Math.max(0,this.dz-dt);if(this.open>0)this.open-=dt;if(this.flip)this.flip=Math.max(0,this.flip-dt);
   const base=this.on?this.fly*(this.dive??1):0,air=this.y>base+.02||this.vy>0;
   if(air){this.vy-=(this.st=='calm'?17:21)*dt;this.y+=this.vy*dt;if(this.y<=base){const hard=this.vy<-11;this.y=base;this.vy=0;if(!this.fly){this.sqv-=hard?9:5;fx.dust(this.pos,5,.3*this.sz)}if(this.big&&hard){boom(this.pos.clone(),2.6,1);if(!this.landed){this.landed=1;S.roar();say('왕도톨이가 나타났다!',1.6)}}}}
   else if(this.fly)this.y+=(base-this.y)*Math.min(1,dt*8);
@@ -47,12 +50,12 @@ export class Mob{
  // 하늘에서 맴돌다가 줄을 따라 내리꽂는다
  bat(dt,d,a){if(this.st=='go'){const w=a+Math.sin(G.t*.9+this.ph)*1.3,q=d>5?4.4:d<3?-3.4:1.4;this.yaw=a;this.v.lerp(fwd(w,q),Math.min(1,dt*3));if(this.t<=0&&d<8&&aiming()<3){this.st='aim';this.t=.72;this.dir=a;this.w=fx1('line',this.pos.clone(),a,.95,8,.72);S.flap()}}
   else if(this.st=='aim'){this.yaw=this.dir;this.pitch=-.5;this.v.multiplyScalar(.8);this.dive=1.25;if(this.t<=0){this.w=null;this.st='swoop';this.t=.5;S.dodge()}}
-  else{this.pitch=.55;this.dive=.42;this.v.copy(fwd(this.dir,16));if(Math.random()<.7)X.fx.p(this.pos.x,this.y+.4,this.pos.z,0,0,0,.25,.5,'#6a7aff');if(d<1.05)hurt(this.pos);if(this.t<=0){this.st='go';this.t=rnd(1.3,2.4);this.pitch=0;this.dive=1;this.v.multiplyScalar(.2)}}}
+  else{this.pitch=.55;this.dive=.42;this.v.copy(fwd(this.dir,16));if(Math.random()<.7)X.fx.p(this.pos.x,this.y+.4,this.pos.z,0,0,0,.25,.5,'#6a7aff');if(d<1.05)hurt(this.pos);if(this.t<=0){this.st='go';this.open=.65;this.t=rnd(1.3,2.4);this.pitch=0;this.dive=1;this.v.multiplyScalar(.2)}}}
  // 앞이 바위라 단단하다. 뛰어올라 내려찍은 뒤가 빈틈
  toad(dt,d,a){if(this.st!='jump')this.yaw+=angd(a,this.yaw)*Math.min(1,dt*(this.st=='rest'?0:1.7));if(this.st=='rest'){if(this.t<=0){this.st='go';this.t=rnd(.5,1)}}
   else if(this.st=='go'&&this.t<=0){this.st='aim';this.t=.95;const q=Math.min(d,6);this.to=V(this.pos.x+Math.sin(a)*q,0,this.pos.z+Math.cos(a)*q);lim(this.to,1);this.w=fx1('circle',this.to.clone(),0,2.2,0,1.4);S.warn()}
   else if(this.st=='aim'){this.sqv-=dt*10;if(this.t<=0){this.st='jump';this.t=.45;this.fr=this.pos.clone();this.w=null;this.sqv+=8;S.whoosh()}}
-  else if(this.st=='jump'){const u=clamp(1-this.t/.45,0,1);this.pos.lerpVectors(this.fr,this.to,u);this.b.position.y=0;this.y=Math.sin(u*Math.PI)*2.6;if(this.t<=0){this.y=0;this.vy=0;this.st='rest';this.t=1.5;this.sqv-=10;boom(this.pos.clone(),2.1,.6);if(X.me.pos.distanceTo(this.pos)<2.5)hurt(this.pos)}}}
+  else if(this.st=='jump'){const u=clamp(1-this.t/.45,0,1);this.pos.lerpVectors(this.fr,this.to,u);this.b.position.y=0;this.y=Math.sin(u*Math.PI)*2.6;if(this.t<=0){this.y=0;this.vy=0;this.st='rest';this.t=this.open=1.5;this.sqv-=10;boom(this.pos.clone(),2.1,.6);if(X.me.pos.distanceTo(this.pos)<2.5)hurt(this.pos)}}}
  // 내리막에서 굴러 내려온다. 치면 도로 굴러간다
  run(dt,d){this.st='roll';this.yaw=0;this.roll+=dt*13;this.v.set((cx(this.pos.z+1)+this.lane-this.pos.x)*3,0,this.spd);if(Math.random()<.4)X.fx.dust(this.pos,1,.2);if(d<.95)hurt(this.pos);if(this.pos.z>X.me.pos.z+9){this.on=false;this.remove()}}
 }
