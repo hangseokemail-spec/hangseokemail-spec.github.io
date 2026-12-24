@@ -1,0 +1,1 @@
+- 12/24 넷 모두 끝: w-bio-electron-steps(호흡), w-bio-nine-and-six(광합성), w-bio-codon-four(번역), w-bio-million-grains(신호). 화면과 흑백 인쇄 확인, 거르기 통과. 만드는 코드와 좌표는 /tmp/bio-1/work

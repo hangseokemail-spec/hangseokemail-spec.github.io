@@ -5,7 +5,7 @@ description: "석스님의 어느 계정·프로젝트·예약에서든 GPT(아�
 
 # GPT·제미나이는 무조건 CLI로 — 막히면 다음 AI로
 
-> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-cli-agents/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-cli-agents/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-24 · 원본: 허브 `core/skills/seoks-cli-agents/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-cli-agents/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 두 말씀을 합친 규칙이다. 어느 계정·어느 프로젝트든 같다.
 - 12/20 06:34 석스님: "gpt, gemini와 연결할 때 cli로 하라고 전체 스킬로 안내.. 그거 1순위 안되면 다른 연락선 활용.. 매번 말하게 하지 말고"
@@ -15,7 +15,10 @@ description: "석스님의 어느 계정·프로젝트·예약에서든 GPT(아�
 1. **지금 세션의 CLI**: 허브 폴더에서 `python3 core/agents/cli_now.py check`(0 = 둘 다 있음, 1 = 하나, 2 = 없음). 있으면
    `python3 core/agents/cli_now.py ask --to gpt,gemini --id <YYYYMMDD-이름> --prompt-file <파일> --model gpt-6.3-astra --gmodel neon --timeout 15`
    결과는 `core/agents/tasks/out/<id>.<gpt|gemini>.json`. 허브가 없으면 `codex exec "<할 일>"`, `agy -p "<할 일>"`(옵션은 `--help`로 확인). 옛 `gemini` 명령은 지원이 끝나 안 된다 — 네온은 `agy`.
-2. **석스님 PC**(DESKTOP-KNU9EAT, Remote Control 세션이 열려 있으면) — 같은 명령.
+2. **석스님 PC: 집 컴퓨터(DESKTOP-KNU9EAT)와 학교 컴퓨터**(12/24 12:38 석스님 "이 학교 컴도 cli 된다고 적극 활용하라고"). 켜져 있고 연결된 쪽에서 Remote Control로 같은 명령을 돌린다. 한쪽이 꺼져 있으면 다른 쪽으로 간다. 허브 폴더가 없는 컴퓨터에서는 `codex exec`, `agy -p`를 바로 쓴다.
+   - 학교 컴퓨터의 codex(0.180.0)는 아스트라 답까지 확인했다. 적극 쓴다.
+   - 학교 컴퓨터의 agy(1.6.3)는 로그인됐지만, 네온은 주간 한도를 다 써서 12/27(일) 08:29까지 답하지 않는다. 한도는 구글 계정에 걸린 것으로 보인다(집 컴퓨터는 확인 안 함). 그동안 제미나이 몫은 3번으로 넘긴다.
+   - 학교 보안 프로그램이 agy 연결을 검사한다. 학교 컴퓨터의 agy에는 투자·학생·개인 내용을 보내지 않기를 권한다(석스님 지시가 아니라 전략실 권고).
 3. **둘 다 안 되면 다음 AI로**: GPT 몫은 dot → 뮤즈 → 피클, 제미나이 몫은 제미나이 채팅 통로(`core/agents/gemchat/README.md`) → 뮤즈 → 피클. 시키는 법은 `core/agents/PLAYBOOK.md`·`EXTERNAL.md`. 유튜브 영상 요약처럼 agy가 못 하는 일은 처음부터 제미나이 채팅.
 4. 그래도 없으면 클로드가 혼자 끝내고 결과에 한 줄("두 번째 의견 없음 — CLI 없음").
 
@@ -32,7 +35,7 @@ description: "석스님의 어느 계정·프로젝트·예약에서든 GPT(아�
 - 글에 키·비밀번호·보유 종목·비중·법률·건강·가족 내용을 넣지 않는다.
 
 ## 받은 뒤
-- 결과는 재료다 — 숫자는 데이터 풀·원출처로 확인하고 최종 판단은 클로드가 한다. 기본은 받아들이고, 버릴 때만 까닭 한 줄. 사실이 갈리면 되물어 확인하되, 새 근거 없이 논쟁하지 않는다.
+- 결과는 재료다 — 숫자는 데이터 풀·원출처로 확인하고 최종 판단은 클로드가 한다. 기본은 받아들이고, 버릴 때만 이유 한 줄. 사실이 갈리면 되물어 확인하되, 새 근거 없이 논쟁하지 않는다.
 - 결과 메타의 `model`이 시킨 모델이 맞는지 본다.
 - 아스트라는 `cli_now.py`가 추론 강도 high로 부른다(12/22, 그전에는 none). `codex exec`를 바로 쓸 때는 `-c model_reasoning_effort="high"`를 붙인다.
 
