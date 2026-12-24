@@ -57,11 +57,11 @@ const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),FF='Preten
 const GOAL=150,C=8,P={하늘:['#2446c8','#fff','#5f80f2',0],보리:['#ff7a1a','#3a1200','#ffb066',1],도담:['#c4173a','#fff','#f0587a',2],솔:['#fff4ec','#2b0a16','#e2456a',3]};
 const FIRST=[['하늘',24,'10월'],['보리',18,'10월'],['도담',30,'11월']],COME=[['솔',15,'방금'],['하늘',12,'방금'],['보리',20,'방금'],['도담',16,'방금'],['솔',15,'방금']];
 let W,H,D,N,U,F,wide,L=[],next=0,drag=null,digs=[],shown=0,done=false,born=0,introT=0,used=false,landT=0;
-const off=()=>W-(wide?210:94)+20; // 밖에서 기다리는 자리
+const off=()=>W-(wide?210:92)+20; // 밖에서 기다리는 자리
 const mk=(a,x)=>({n:a[0],m:a[1],w:a[2],p:P[a[0]],x,v:0,to:x,y:null,vy:null,inr:-60});
 const sum=()=>L.reduce((s,l)=>s+(l.home?l.m:0),0);
 function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2.5);cv.width=W*D;cv.height=H*D;wide=W>=760;N=Math.ceil(W/C)+3;const cap=.72;
- F=wide?Math.min(270,H*.36,W*.25):Math.min(158,H*.24,W*.39);U=Math.min(H*.68,H-(wide?100:82)-F*cap-24)/GOAL;
+ F=wide?Math.min(270,H*.36,W*.25):Math.min(158,H*.24,W*.382);U=Math.min(H*.68,H-(wide?100:82)-F*cap-24)/GOAL;
  for(const l of L){l.y=null;if(!l.home)l.x=l.to=off()}digs.forEach(d=>d.y=null);if(L.length)S=layers(0)}
 function reset(){L=FIRST.map(a=>{const l=mk(a,0);l.home=true;return l});next=0;done=false;$('re').classList.remove('on');digs=[];shown=0;setNum(sum(),true);come()}
 function come(){if(next>=COME.length)return;const l=mk(COME[next++],off()+(wide?230:140));l.to=off();L.push(l);S=layers(0)}
@@ -73,7 +73,7 @@ function setNum(n,now){if(n===shown)return;shown=n;const s=String(n);let ds=digs
  let u=digs.find(d=>d.u)||{u:1,c:'만 원',x:0,y:null,vy:0,r:0,vr:0,f:1,pop:1};digs=[...ds,u];
  let x=wide?42:22;digs.forEach(d=>{g.font=font(d);d.w=g.measureText(d.nx||d.c).width;if(d.u)x+=F*.05;d.tx=x;if(now||d.y===null)d.x=x;x+=d.w-(d.u?0:F*.02)});
  $('left').textContent=n>=GOAL?'150만 원, 다 모았어요':`목표 150만 원까지 ${GOAL-n}만 원`}
-const UN=()=>wide?.3:.255;
+const UN=()=>wide?.3:.25;
 const font=d=>`800 ${d.u?F*UN():F}px ${FF}`;
 /* 소리 */
 let nb;const noise=c=>{if(!nb){nb=c.createBuffer(1,9000,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<9000;i++)d[i]=Math.random()*2-1}return nb};
@@ -99,7 +99,7 @@ function step(h){for(const l of L){if(drag&&drag.l===l&&!SM.plain){const nx=l.x;
  digs.forEach((d,i)=>{const a=at(S,d.x+d.w*.22),b=at(S,d.x+d.w*.78),rest=d.u&&still,y=rest?Math.max(a,b):Math.max((a+b)/2,Math.max(a,b)-F*.05),sl=rest?0:Math.atan2(a-b,d.w*.56); // 단위는 쉬는 동안 똑바로 선다
  
   d.x+=(d.tx-d.x)*Math.min(1,h*16);if(d.pop<1)d.pop=Math.min(1,d.pop+h*6);if(d.f<1){d.f=Math.min(1,d.f+h*7);if(d.f>.5&&d.nx){d.c=d.nx;d.nx=null}}
-  if(SM.plain){const q=shown*U;d.y=d.y===null?q:d.y+(q-d.y)*Math.min(1,h*11);d.x=d.tx;d.f=1;if(d.nx){d.c=d.nx;d.nx=null}d.py=d.y;d.vy=d.r=d.air=d.sq=0;return}
+  if(SM.plain){const q=shown*U+(d.u&&wt&&!wt.home&&d.tx+d.w>front(wt)?wt.m*U:0);d.y=d.y===null?q:d.y+(q-d.y)*Math.min(1,h*11);d.x=d.tx;d.f=1;if(d.nx){d.c=d.nx;d.nx=null}d.py=d.y;d.vy=d.r=d.air=d.sq=0;return}
   if(d.y===null){d.y=y;d.py=y;d.vy=0;d.r=sl;d.air=0;return}
   const sv=Math.max(-900,Math.min(SM.calm?120:600,(y-d.py)/h));d.py=y;d.vy-=2900*h;d.y+=d.vy*h;
   if(d.y<=y){if(d.air>.09){const p=Math.min(1,-d.vy/700);knock(i,.12+.3*p);if(drag)hp.tick(6);else SM.buzz(6);d.sq=p}
@@ -125,7 +125,7 @@ function draw(){g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
   g.globalAlpha=1;if(tex){g.globalAlpha=.5;g.globalCompositeOperation='soft-light';g.translate(l.x%256,-at(l.y,0));g.fillStyle=tex;g.fillRect(-300,-300,W+900,H+900)}g.restore();
   label(l,T)}
  // 처음 한 번만 어디로 미는지 알린다
- hintA+=((used?0:1)-hintA)*.14;{const l=L[L.length-1];if(hintA>.01&&l&&!l.home){g.globalAlpha=hintA;g.fillStyle='#2b0a16';g.font=`600 ${wide?18:15}px ${FF}`;g.textAlign='right';g.fillText(SM.plain?'눌러서 넣어요':'왼쪽으로 밀어 넣어요',W-(wide?40:16),Y(at(l.y,W-30)+l.m*U)-13);g.textAlign='left';g.globalAlpha=1}}
+ hintA+=((used?0:1)-hintA)*.34;{const l=L[L.length-1];if(hintA>.01&&l&&!l.home){g.globalAlpha=hintA;g.fillStyle='#2b0a16';g.font=`600 ${wide?18:15}px ${FF}`;g.textAlign='right';g.fillText(SM.plain?'눌러서 넣어요':'왼쪽으로 밀어 넣어요',W-(wide?40:16),Y(at(l.y,W-30)+l.m*U)-13);g.textAlign='left';g.globalAlpha=1}}
  // 숫자
  g.textBaseline='alphabetic';digs.forEach(d=>{const y=Y(d.y),fl=SM.plain?1:Math.abs(Math.cos(Math.PI*Math.max(0,d.f))),sq=(d.sq||0)*.12;g.save();
   const lift=Math.max(0,d.y-(d.py||0));if(lift<90){g.globalAlpha=.22*(1-lift/90);g.fillStyle='#2b0a16';g.beginPath();g.ellipse(d.x+d.w/2,Y(d.py||0)+1,d.w*.42,3,0,0,7);g.fill();g.globalAlpha=1}
@@ -136,8 +136,8 @@ function isle(gy){col+=((done?1:0)-col)*(SM.plain?.2:.05);const h=Math.min(gy-(w
  const line=(ps,f)=>{g.fillStyle=f;g.beginPath();g.moveTo(x+ps[0][0]*k,gy);for(let i=0;i<ps.length-1;i++){const a=ps[i],b=ps[i+1];g.quadraticCurveTo(x+a[0]*k,gy-a[1]*k,x+(a[0]+b[0])/2*k,gy-(a[1]+b[1])/2*k)}const e=ps[ps.length-1];g.lineTo(x+e[0]*k,gy);g.closePath();g.fill()};
  g.save();g.beginPath();g.rect(0,0,W,gy);g.clip();
  g.fillStyle=mix('#fbd3dc','#fff0c2');g.beginPath();g.arc(x+92*k,gy-66*k,17*k,0,7);g.fill();
- line([[-215,0],[-150,10],[-92,36],[-46,72],[-24,90],[-12,94],[-3,83],[10,83],[20,95],[34,86],[64,58],[120,28],[190,8],[240,0]],mix('#f1a6b9','#5d8fc4'));
- line([[-190,0],[-150,14],[-128,27],[-112,24],[-98,28],[-74,12],[-30,8],[20,14],[44,30],[62,25],[80,31],[106,13],[180,6],[230,0]],mix('#ea92a9','#3f9a5f'));
+ line([[-215,0],[-150,10],[-92,36],[-46,72],[-24,90],[-12,94],[-3,83],[10,83],[20,95],[34,86],[64,58],[120,28],[190,8],[240,0]],mix('#f1a6b9','#93bfe8'));
+ line([[-190,0],[-150,14],[-128,27],[-112,24],[-98,28],[-74,12],[-30,8],[20,14],[44,30],[62,25],[80,31],[106,13],[180,6],[230,0]],mix('#ea92a9','#7fc58c'));
  line([[-240,0],[-160,7],[-70,5],[10,9],[110,5],[200,8],[260,0]],mix('#e37e99','#f5c62f'));g.restore()}
 function pattern(l,T){const k=l.p[3],s0=wide?300:190;g.fillStyle=g.strokeStyle=l.p[2];const f=front(l),e=back(l);
  for(let i=0,x=f+s0;x<e-18;i++){if(x>-20&&x<W+20){const y=Y(at(l.y,x)+T/2),sl=Math.atan2(at(l.y,x-6)-at(l.y,x+6),12);g.save();g.translate(x,y);g.rotate(sl);

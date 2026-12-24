@@ -82,7 +82,7 @@ let nb,ls=0;const snd=(f,a,d,ty,f2)=>{if(SM.plain||!used)return;const c=SM.ctx()
 const tick=(f,a)=>{if(SM.plain||!used)return;const c=SM.ctx();if(!nb){nb=c.createBuffer(1,2000,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<2000;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/260)}const s=c.createBufferSource(),b=c.createBiquadFilter(),q=c.createGain();s.buffer=nb;b.type='bandpass';b.frequency.value=f;b.Q.value=1.4;q.gain.value=a;s.connect(b);b.connect(q);q.connect(SM.out);s.start()};
 const pluck=(o,a)=>{snd(150+190*o,a,.09);tick(1500+1800*o,a*1.6)},latch=()=>{tick(2600,1);snd(240,.4,.12,'triangle',110)},clack=i=>{const n=performance.now();if(n-ls<28)return;ls=n;tick(900+90*i,.55);snd(300+22*i,.12,.06)};
 function step(h){
- gp.forEach((q,i)=>{const f=(k,on,s)=>q[k]=Math.max(0,Math.min(1,q[k]+(on?h:-h)/s));f('ta',q.g>44,.12);f('ts',q.g>58,.12);f('hot',i===focus,.2)});
+ gp.forEach((q,i)=>{const f=(k,on,s)=>q[k]=Math.max(0,Math.min(1,q[k]+(on?h:-h)/s));f('ta',q.g>(wide?50:44),.12);f('ts',q.g>(wide?74:60),.12);f('hot',i===focus,.2)});
  gp.forEach((q,i)=>{if(q.wait>0){q.wait-=h;return}if(SM.plain){const s=q.to-q.g,d=(LT/.3)*h;q.g+=Math.abs(s)<d?s:Math.sign(s)*d;q.v=0;return}
   const opening=q.to>q.g,k=300,c=2*Math.sqrt(k)*(q.to>GR+1?.8:1),was=q.g;q.v+=(k*(q.to-q.g)-c*q.v)*h;q.g+=q.v*h;if(q.g<GR){q.g=GR;if(q.v<-60)clack(i);q.v=0}else if(was>GR+5&&q.g<=GR+5&&q.v<-60)clack(i)});
  if(!pulling){bv+=(-520*bend-15*bv)*h;bend+=bv*h;const d=2400*h;shift=SM.plain?(Math.abs(shift)<d?0:shift-Math.sign(shift)*d):0}
@@ -103,8 +103,8 @@ function draw(){g.setTransform(D,0,0,D,0,0);g.fillStyle='#15181d';g.fillRect(0,0
   if(gg>5){const n=q.p.length-1,cy=x=>curve(x,i),line=new Path2D;q.p.forEach((b,k)=>{const x=bx(b),yy=y1-(k/n)*(y1-y0)+cy(x);if(!k)line.moveTo(x,yy+20);line.lineTo(x,yy);if(k<n)line.lineTo(x,y1-((k+1)/n)*(y1-y0)+cy(x));else line.lineTo(x,yy-20)});
    const ar=new Path2D(line);ar.lineTo(W+20,y0-20);ar.lineTo(W+20,y1+20);ar.closePath();g.fillStyle=up?mixc('#7d2c26','#a3251d',viv):mixc('#2b437c','#1e459f',viv);g.fill(ar);
    g.strokeStyle='#fff';g.lineWidth=2;g.lineJoin='miter';g.stroke(line);
-   const c=(y0+y1)/2,fs=wide?34:28;g.globalAlpha=qs.ta;txt(won(q.net),PX,c+(wide?6:4),`800 ${fs}px ${FF}`,'#fff','left',i);{const mw=g.measureText(won(q.net)).width;txt(q.m+'월',PX+mw+7,c+(wide?6:4)+curve(PX+30,i),`600 ${wide?17:14}px ${FF}`,'#fff')}g.globalAlpha=qs.ts;txt(`번 돈 ${PAY}만, 쓴 돈 ${q.out}만`,PX,c+(wide?31:25),`500 ${wide?15:13}px ${FF}`,'rgba(255,255,255,.92)','left',i);
-   g.globalAlpha=qs.ta;txt('가장 큰 지출',W-PX,c-(wide?6:4),`500 ${wide?14:12}px ${FF}`,'rgba(255,255,255,.85)','right',i);txt(q.w+' '+q.a+'만',W-PX,c+(wide?17:15),`700 ${wide?18:14}px ${FF}`,'#fff','right',i);g.globalAlpha=1;
+   const c=(y0+y1)/2,fs=wide?34:28;const lim=(k,o)=>Math.min(k,Math.max(0,(gg-o)/8));g.globalAlpha=lim(qs.ta,wide?42:36);txt(won(q.net),PX,c+(wide?6:4),`800 ${fs}px ${FF}`,'#fff','left',i);{const mw=g.measureText(won(q.net)).width;txt(q.m+'월',PX+mw+7,c+(wide?6:4)+curve(PX+30,i),`600 ${wide?17:14}px ${FF}`,'#fff')}g.globalAlpha=lim(qs.ts,wide?66:52);txt(`번 돈 ${PAY}만, 쓴 돈 ${q.out}만`,PX,c+(wide?31:25),`500 ${wide?15:13}px ${FF}`,'rgba(255,255,255,.92)','left',i);
+   g.globalAlpha=lim(qs.ta,wide?42:36);txt('가장 큰 지출',W-PX,c-(wide?6:4),`500 ${wide?14:12}px ${FF}`,'rgba(255,255,255,.85)','right',i);txt(q.w+' '+q.a+'만',W-PX,c+(wide?17:15),`700 ${wide?18:14}px ${FF}`,'#fff','right',i);g.globalAlpha=1;
    const s=Math.min(16,gg*.3);for(const[a,b]of[[y0,y0+s],[y1,y1-s*.6]]){const G2=g.createLinearGradient(0,a,0,b);G2.addColorStop(0,a===y0?'rgba(10,4,14,.5)':'rgba(10,4,14,.28)');G2.addColorStop(1,'rgba(10,4,14,0)');g.fillStyle=G2;g.fillRect(0,y0-20,W,gg+40)}}
   if(gg<=5){g.fillStyle='#fff';const a=bx(q.b0),b=i?bx(q.b1):a;g.fillRect(Math.min(a,b)-1,y0-20,Math.abs(a-b)+2,gg+40)}
   if(flash){g.fillStyle=`rgba(255,255,255,${.22*flash})`;g.fillRect(0,y0-20,W,gg+40)}
