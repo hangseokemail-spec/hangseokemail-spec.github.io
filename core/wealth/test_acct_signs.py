@@ -66,6 +66,12 @@ ok('확인된 큰 소식은 바로', wait(news(item())) == {'news:n1': 'now'})
 ok('소문과 두 번째 확인 전은 토요일', wait(news(item(sure='소문'))) == {'news:n1': 'week'} == wait(news(item(checked=False))))
 ok('확인되면 바로로 바뀜', wait(news(item(), q=news(item(checked=False)))) == {'news:n1': 'now'} == wait(news(item(rev=2), q=news(item(sure='소문')))))
 ok('소문은 소문이라고 적음', news(item(sure='소문'))['a1|news:n1']['sig']['line'].startswith('확인되지 않은 소식'))
+q_ = news(item())
+q_['a1|news:n1']['state'] = '끝'
+ok('엇갈리는 소문만 붙으면 새로 열지 않고, 그 뒤 새 사실은 엶', not wait(news(item(rev=2, doubt='부인하는 글'), q=q_)) and wait(news(item(rev=3, doubt='부인하는 글'), q=q_)) == {'news:n1': 'now'})
+q_['a1|news:n1']['state'] = '끝'
+ok('회의를 세웠던 소식이 취소되면 다시 따짐', '취소' in news(item(rev=4, cancel=True), q=q_)['a1|news:n1']['sig']['line'] and wait(q_) == {'news:n1': 'now'})
+ok('처음부터 취소됐거나 큰일이 아닌 소식은 넘어감', not wait(news(item(cancel=True), item(id='n2', out=True))))
 ok('같은 회사 소식은 이레에 두 번까지 바로', list(wait(news(item(), item(id='n2'), item(id='n3'))).values()) == ['now', 'now', 'week'])
 ok('다른 회사, 참고, 깨진 줄은 넘어감', not wait(news(item(on=['ZZZ']), item(big='참고'), item(first_at=None), item(line=' '), {}, 'x')))
 ok('추천이 이미 본 소식은 기준으로만', not wait(news(item(first_at='2026-12-10T08:00:00+09:00', at='2026-12-10T08:00:00+09:00'))))

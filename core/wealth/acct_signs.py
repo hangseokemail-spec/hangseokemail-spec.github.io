@@ -11,6 +11,8 @@
 | 타점·차트만 바뀜 | 회의를 열지 않음(자료로만) | 12/23~12/25 사흘에 650번 바뀜 |
 | 큰 소식(확인·보도) | 바로. 같은 회사로 이레에 두 번까지, 그다음은 토요일 | AI가 읽고 크기를 가린 것만(장부 share/news.json) |
 | 큰 소식(소문, 두 번째 확인 전) | 토요일 | 확인되면 다시 줄에 서고 바로 |
+| 앞서 전한 소식이 취소됨 | 그 소식으로 회의를 세웠으면 같은 빠르기로 다시 | 옛 소식으로 정한 답이 남지 않게 |
+| 엇갈리는 소문이 붙음 | 열지 않음(자료로만) | 확인된 사실은 그대로임 |
 | 레이더가 콜에서 새로 찾은 것 | 그 발표로 회의를 열었으면 토요일, 아니면 바로 | 한 발표로 두 번 열지 않으려고 |
 | 추천과 다른 쪽으로 사고팖 | 마지막으로 고친 지 20분 뒤 바로 | 옛 추천은 그 자리에서 멈춤 |
 | 추천대로 사고팖 | 열지 않음 | 추천을 따르는 중 |
@@ -96,12 +98,20 @@ def news(q, a, names, box, cut, now, put, say):
     for x in box.get('items') or [] if isinstance(box, dict) else []:
         try:
             mine, first, seen = sorted(set(x['on']) & set(names)), ts(x['first_at']), ts(x['at'])
-            key, val, line = f"news:{x['id']}", [x.get('rev', 1), x.get('sure') != '소문', x.get('checked') is True], str(x['line']).strip()
+            key, line = f"news:{x['id']}", str(x['line']).strip()
+            val = [x.get('rev', 1), x.get('sure') != '소문', x.get('checked') is True, bool(x.get('cancel')), bool(x.get('doubt'))]
         except (KeyError, TypeError, ValueError):
             continue
-        if not mine or x.get('big') not in ('바로', '토요일') or not line:
+        if not mine or x.get('big') not in ('바로', '토요일') or not line or x.get('out'):
             continue
-        t, sure = mine[0], x.get('sure') in ('확인', '보도')
+        t, sure, e = mine[0], x.get('sure') in ('확인', '보도'), q.get(f'{a}|{key}')
+        if x.get('cancel'):      # 앞서 넘긴 소식이 취소되거나 부인됨. 그 소식으로 회의를 세운 적이 있을 때만 다시 따짐
+            if e and e.get('sig') and e['val'] != val:
+                put(q, a, key, 'now' if e['when'] == 'now' else 'week', val, say('바꿀 신호', f'앞서 전한 소식이 취소되거나 부인됐습니다: {line}', t=t), now)
+            continue
+        if e and val[4] and not e['val'][4] and e['val'][1:4] == val[1:4]:      # 엇갈리는 소문만 붙음. 회의 자료에는 실리고 회의를 새로 열지는 않음
+            e['val'] = val
+            continue
         earn = str(x.get('fact') or '')
         if earn.startswith('earn:') and f'{a}|{earn}' in q:      # 그 발표는 실적 신호가 이미 맡음
             continue
