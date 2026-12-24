@@ -23,6 +23,7 @@ from givers import GIVERS, MARKET, READERS, TAKERS, load, short, until, uses  # 
 
 KST = dt.timezone(dt.timedelta(hours=9))
 RULES = 'share/1'
+TOLD = '2026-12-26T00:00+09:00'           # 이때부터 나온 결과물은 쓰기 전에 사실을 봤는지도 묻는다
 START = '2026-12-24T00:00+09:00'          # 이보다 앞서 나온 결과물은 받은 기록을 묻지 않는다
 DID = ('참고', '다르게봄', '틀린곳찾음')
 GRACE, LAG, LIMIT = 6, 3, 24                 # 결과물이 나온 뒤 읽기를 기다리는 시간, 장이 끝난 뒤 새 종가를 기다리는 시간, 받은함 한 칸의 최대 줄 수(넘는 만큼은 개수로 적는다)
@@ -39,9 +40,10 @@ def write(path, d, lines=False):
         s = head + ',\n "notes": [\n' + ',\n'.join(json.dumps(n, ensure_ascii=False, separators=(',', ':')) for n in d['notes']) + '\n]}\n'
     else:
         s = json.dumps(d, ensure_ascii=False, indent=1) + '\n'
-    with open(path + '.tmp', 'w', encoding='utf-8') as f:
+    tmp = f'{path}.{os.getpid()}.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
         f.write(s)
-    os.replace(path + '.tmp', path)
+    os.replace(tmp, path)
 
 
 def add(path, row):
@@ -217,12 +219,12 @@ def inbox(app, apps, notes, now, since=None):
     tickers = [on for on in by if on != MARKET and not on.startswith('업종:')]
     scope = set(mine) if app not in READERS and any(on in tickers for on in mine) else set(tickers)
     market, sector = take(others(MARKET)), take([n for n in notes if n['app'] != app and n['on'].startswith('업종:')])
-    new = [n for n in notes if n['app'] != app and n['on'] in scope and ok(n) and (n['at'] > since if since else 'was' in n or 'fixed' in n) and (n['app'], n['on']) not in used]
+    new = [n for n in notes if n['app'] != app and n['on'] in scope and ok(n) and (n['at'] >= since if since else 'was' in n or 'fixed' in n) and (n['app'], n['on']) not in used]
     new.sort(key=lambda n: (n['d'] is None, 'was' in n, n['at']), reverse=True)    # 드문 사실 먼저, 그다음 말이 바뀐 것
     got = take(new[:LIMIT])
     facts = sorted((n for n in notes if n['app'] != app and n['d'] is None and n['on'] in scope and ok(n) and not since and (n['app'], n['on']) not in used), key=lambda n: n['at'], reverse=True)
     apart = sorted((on for on in tickers if on in scope and split(others(on), apps)), key=lambda on: (any(len(v) > 1 for v in opinions(others(on), apps).values()), on))   # 근거마다 한목소리인 회사 먼저
-    return {'app': app, 'market': market, 'sector': sector, 'opposite': clash[:LIMIT], 'opposite_n': len(clash), 'new': got, 'new_n': len(new), 'facts': take(facts[:LIMIT]), 'facts_n': len(facts),
+    return {'app': app, 'market': market, 'sector': sector, 'opposite': clash[:LIMIT], 'opposite_n': len(clash), 'new': got, 'new_n': len(new), 'rest': [n for n in new if (n['app'], n['on']) not in used], 'facts': take(facts[:LIMIT]), 'facts_n': len(facts),
             'apart': apart[:LIMIT], 'apart_n': len(apart), 'gone': {k: a['gone'] for k, a in apps.items() if k != app and a.get('gone')}, 'from': [k for k in apps if k != app]}
 
 
@@ -315,12 +317,13 @@ def look(hub, subjects, ledger, now):
     return '\n'.join(x for on in subjects for x in [f'## {on}'] + (deep(on, apps, notes, now) or ['- 말한 앱이 없음']))
 
 
-def read(hub, app, files, ledger, now, subjects=None):
+def letter_for(hub, app, files, ledger, now, subjects=None):
     """결과물을 낸 AI가 읽는 글. 그 자리에서 다시 모으므로 가장 새 것이다. 비공개 쪽지는 비공개 앱에만 준다"""
     secret, mine = private_app(app, ledger), finished(app, files)
     apps, notes = fresh(hub, ledger if secret else None, now)
     seen = os.path.join(place(ledger if secret else None), 'seen', f'{app}.jsonl')
-    x = inbox(app, apps, notes, now, (rows(seen) or [{}])[-1].get('at'))
+    last = (rows(seen) or [{}])[-1]
+    x = inbox(app, apps, notes, now, last.get('at'))
     nm, mark = lambda k: apps[k]['name'], {'up': '좋게', 'mid': '기다림', 'down': '나쁘게', None: '사실'}  # noqa: E731
 
     def row(n):
@@ -328,15 +331,17 @@ def read(hub, app, files, ledger, now, subjects=None):
         return f"- {nm(n['app'])} [{mark[n['d']]}] {'' if n['on'] == MARKET else n['on'] + ' '}{n['say']} ({', '.join(tail)})"
     known = load(HERE, 'facts.json')
     mine_on = {n['on'] for n in notes if n['app'] == app} | set(subjects or ())
-    told, ids = F.brief(known, now, (rows(seen) or [{}])[-1].get('at'), mine_on) if known else (['## 사실', '- 사실 파일(facts.json)이 없어 실적과 매크로 발표를 확인하지 못함'], [])
+    told, ids, end = F.brief(known, now, last.get('at'), mine_on, last.get('upto')) if known else (['## 사실', '- 사실 파일(facts.json)이 없어 실적과 매크로 발표를 확인하지 못함'], [], last.get('upto'))
     out = told + ['', f'# 다른 앱이 본 것 ({now[:16]}에 모음)', '받아들일 의무는 없다. 의견이 다르면 내 답을 그대로 둔다. 내 글의 사실이 틀렸을 때만 원자료를 확인하고 고친다. 수가 많다고 따라가지 않는다.', '', '## 시장'] + [row(n) for n in x['market']]
     for k, t in (('sector', '업종'), ('new', f"지난번에 읽은 뒤 새로 나왔거나 바뀐 것 {x['new_n']}개 가운데"), ('facts', f"그 밖의 사실 {x['facts_n']}개 가운데")):
         if x[k]:
             out += ['', f'## {t}'] + [row(n) for n in x[k]]
+    if x['rest']:                                                 # 다 싣지 못한 것도 이름은 빠짐없이 준다
+        out += ['', '## 새로 바뀐 나머지(이름만, 자세히는 look)'] + [f"- {nm(k)}: {', '.join(n['on'] for n in x['rest'] if n['app'] == k)}" for k in dict.fromkeys(n['app'] for n in x['rest'])]
     if x['apart_n']:
         by = about(notes)
         out += ['', f"## 서로 다른 근거가 정반대로 보는 회사 {x['apart_n']}곳 가운데"] + [f"- {on}: " + ', '.join(f"{r} {'·'.join(mark[d] for d in sorted(v))}" for r, v in opinions(by[on], apps).items()) for on in x['apart']]
-    focus = [MARKET] + list(dict.fromkeys(subjects or [n['on'] for n in notes if n['app'] == app and n['on'] != MARKET]))[:12]      # 내가 다룬 회사는 왜 그렇게 봤는지까지
+    focus = [MARKET] + list(dict.fromkeys(subjects or [n['on'] for n in notes if n['app'] == app and n['on'] != MARKET][:12]))      # 내가 다룬 회사는 왜 그렇게 봤는지까지
     for on in focus:
         d = deep(on, apps, notes, now, but=app)
         if d:
@@ -345,7 +350,14 @@ def read(hub, app, files, ledger, now, subjects=None):
         out += ['', '## 거둬들인 말'] + [f"- {nm(k)}: {', '.join(v)}" for k, v in x['gone'].items()]
     out += ['', f'다른 회사도 보려면: python3 core/share/board.py look <티커>… 남길 말이 있을 때만: python3 core/share/board.py answer {app} --from <앱> --on <대상> --did {"|".join(DID)} --why "한 줄"', '앱 이름: ' + ', '.join(f'{k}={v["name"]}' for k, v in apps.items())]
     text = '\n'.join(out)
-    add(seen, {'at': now, 'of': mine, 'got': len(x['market']) + len(x['sector']) + len(x['new']) + len(x['facts']), 'apps': sorted(x['from']), 'facts': ids})      # 글을 다 만든 뒤에 남긴다. 결과물은 지문만
+    return text, seen, {'at': now, 'of': mine, 'got': len(x['market']) + len(x['sector']) + len(x['new']) + len(x['facts']), 'apps': sorted(x['from']), 'facts': ids, 'upto': end}
+
+
+def read(*a, **k):
+    """글을 다 내보낸 뒤에 받은 기록을 남긴다. 결과물은 지문만"""
+    text, seen, row = letter_for(*a, **k)
+    print(text, flush=True)
+    add(seen, row)
     return text
 
 
@@ -390,14 +402,19 @@ def check(hub, now, ledger=None, out=None, runs=()):
             bad.append({'kind': '안 냄', 'app': k, 'state': a['state'], 'why': f"{a['name']}: {a['state']}" + (f"(마지막 자료 {a['asof']})" if a.get('asof') else '')})
         elif old(a, now) and when(now) - when(a['until']) > dt.timedelta(hours=LAG):
             bad.append({'kind': '묵음', 'app': k, 'why': f"{a['name']}: {a['asof']} 종가에 머물러 있음(그 뒤에 끝난 장이 안 들어감)"})
-    if not ledger and os.path.exists(os.path.join(out, 'facts.json')):
-        bad += F.problems(load(out, 'facts.json'), now)
+    known = load(HERE if ledger else out, 'facts.json')
+    if not ledger and (known or out == HERE):                     # 시험용 임시 자리에만 사실 파일이 없을 수 있다
+        bad += F.problems(known, now)
+    if out == HERE:
+        d = load(out, 'drill.json') or {}
+        if not d or when(now) - when(d['made']) > dt.timedelta(days=8):
+            bad.append({'kind': '1주 점검', 'app': 'drill', 'why': f"정보 연동 1주 점검이 여드레 넘게 돌지 않음(마지막 {(d.get('made') or '없음')[:10]})"})
     readers = {}
     for k, r in READERS.items():
         if bool((TAKERS.get(k) or {}).get('private')) != bool(ledger):
             continue
-        name, made, got = (GIVERS.get(k) or TAKERS.get(k) or {}).get('name', k), r['made'](hub, ledger), {}
-        for s in rows(os.path.join(out, 'seen', f'{k}.jsonl')):
+        name, made, got, log = (GIVERS.get(k) or TAKERS.get(k) or {}).get('name', k), r['made'](hub, ledger), {}, rows(os.path.join(out, 'seen', f'{k}.jsonl'))
+        for s in log:
             for i in s.get('of') or ():
                 if clock(s.get('at')):
                     got.setdefault(i, clock(s['at']))
@@ -410,8 +427,26 @@ def check(hub, now, ledger=None, out=None, runs=()):
                 end = clock(at) + dt.timedelta(hours=GRACE)
                 done[i] = ('받음' if got[i] <= end else '늦게 받음') if i in got else '안 받음' if when(now) > end else '기다림'
         readers[k] = {'name': name, 'products': done}
+        left = unread(known, log, now)
+        if left:
+            readers[k]['facts_left'] = len(left)
+            bad.append({'kind': '사실 안 받음', 'app': k, 'why': f"{name}: 마지막으로 읽을 때 들어와 있던 사실 {len(left)}개를 받지 못함({', '.join(left[:5])})"})
+        pre = rows(os.path.join(out, 'seen/told', f'{k}.jsonl'))
+        bad += [{'kind': '쓰기 전에 사실 안 봄', 'app': k, 'product': i, 'why': f'{name}: {i} 결과물을 쓰기 전 열두 시간 안에 사실 파일을 본 기록이 없음'} for i, at in made.items()
+                if clock(at) and clock(at) >= when(TOLD) and when(now) > clock(at) + dt.timedelta(hours=GRACE) and not any(clock(s.get('at')) and dt.timedelta(0) <= clock(at) - clock(s['at']) <= dt.timedelta(hours=12) for s in pre)]
         bad += [{'kind': '안 받음', 'app': k, 'product': i, 'why': f'{name}: {i} 결과물을 낸 뒤 게시판을 받은 기록이 없음'} for i, v in done.items() if v == '안 받음']
     return bad, readers
+
+
+def unread(known, log, now):
+    """마지막으로 읽던 때 이미 들어와 있었는데 넘겨받지 못한 사실. 받은 번호를 남기기 시작한 뒤의 기록만 본다"""
+    log = [s for s in log if s.get('upto') is not None and clock(s.get('at'))]
+    if not known or not log:
+        return []
+    had = {i for s in log for i in s.get('facts') or []}
+    start, end = when(log[0]['at']), when(log[-1]['at'])
+    return [f['id'] for f in known['facts'] if f['state'] == F.ACTUAL and f.get('in_at') and start < when(f['in_at']) <= end and not (f.get('first') and f.get('rev', 1) == 1) and F.gap(f['day'], log[-1]['at']) <= 14
+            and f['id'] + (f"#{f['rev']}" if f.get('rev', 1) > 1 else '') not in had]
 
 
 def shape(b):
@@ -427,7 +462,11 @@ def shape(b):
 def shrunk(shapes, b):
     """앱이 문구나 칸 이름을 바꿔 내용이 말없이 빠졌는가. 지난 열 번의 가운데 값과 견준다"""
     bad, mid = [], lambda v: sorted(v)[len(v) // 2]  # noqa: E731
-    for k, now in shape(b).items():
+    here = shape(b)
+    for k in sorted({k for s in shapes for k in s} - set(here)):
+        if sum(k in s for s in shapes) >= 3:
+            bad.append({'kind': '내용 줄어듦', 'app': k, 'product': '쪽지 수', 'why': f"{GIVERS[k]['name'] if k in GIVERS else k}: 늘 내던 쪽지가 하나도 없음"})
+    for k, now in here.items():
         past = [s[k] for s in shapes if k in s]
         if len(past) < 3 or mid([p[0] for p in past]) < MANY:
             continue
@@ -493,7 +532,7 @@ def main():
             print(f"{v['name']}: {v['state']} · {dated(v, now)} · 쪽지 {v['n']}장")
         print(d.get('count') or '')
     elif x.do == 'read':
-        print(read(hub, one, x.of, x.ledger, now, x.on))
+        read(hub, one, x.of, x.ledger, now, x.on)
     elif x.do == 'look':
         print(look(hub, x.app, x.ledger, now))
     elif x.do == 'answer':
