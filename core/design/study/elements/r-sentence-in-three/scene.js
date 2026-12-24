@@ -6,4 +6,4 @@ FILM({title:'한 문장을 셋으로 나눠 끝까지 붙든다',note:'글이 �
  beforeName:'흔한 방법: 첫 사진에 문장을 다 얹기',before:(k,t)=>{const s=k.shot(t,PL);k.photo(P[s.i][1],P[s.i][2]);if(s.i===0)k.text('겨울이 오면 우리는 늘 한 화면에 모였다',640,630,{size:44,al:'center',shadow:12})},
  draw:(k,t)=>{const s=k.shot(t,L),x=T[s.i];
   if(x[0]==='p')k.photo(x[1],x[2]);
-  else{k.rect(0,0,1280,720,'#0b0b0b');k.text(x[1],640,360,{size:46,w:500,al:'center',col:'#e9c46a',a:k.u(s.t,0,.15)})}}});
+  else{k.rect(0,0,1280,720,'#0b0b0b');k.text(x[1],640,360,{size:84,w:500,al:'center',col:'#e9c46a',a:k.u(s.t,0,.15)})}}});
