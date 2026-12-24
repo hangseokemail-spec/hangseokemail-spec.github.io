@@ -41,7 +41,8 @@ const Snd = {
   note: i => 392 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12 + Math.floor(i / 5)),
   run(a, d, g, type, gap = .06) { a.forEach((n, i) => this.tone(this.note(n), d, g, type, undefined, i * gap)) },
   // 내 쪽
-  shot() { if (!this.ok('shot', .09)) return; this.hiss(.04, .05, 4600 + Math.random() * 900, 2600, 1.4); this.tone(230, .045, .045, 'sine', 120) },
+  shot() { if (!this.ok('shot', .09)) return; this.hiss(.04, .05, 4600 + Math.random() * 900, 2600, 1.4); this.tone(210, .05, .075, 'sine', 95) },
+  close() { if (this.ok('close', .2)) { this.rec('slam', .5, .9); this.tone(150, .22, .6, 'sine', 42); this.hiss(.14, .4, 3400, 700, .5, this.rips[3], 1.3) } },
   fire(k) { if (!this.ok('f' + k, .12)) return;
     if (k === 'fan') { this.hiss(.16, .2, 1400, 5200, 1.1) } if (k === 'ddak') { this.rec('swing', .4, .7); this.tone(180, .1, .22, 'sine', 80) } if (k === 'boom') { for (let i = 0; i < 4; i++) this.hiss(.06, .13 - i * .02, 1500 + i * 200, 900, 2, null, 1, i * .09) }
     if (k === 'rocket') { this.hiss(.34, .2, 900, 3600, 1.6); this.tone(420, .3, .05, 'sawtooth', 1200) } if (k === 'bolt') { this.rec('bolt', .3, 1.5 + Math.random() * .2); this.hiss(.09, .3, 6200, 2400, 1); this.tone(1500, .08, .08, 'square', 220) } },
@@ -52,7 +53,7 @@ const Snd = {
   pop(combo, big) {
     if (!this.ok('pop', .035)) return; const c = Math.min(14, combo), v = .94 + Math.random() * .12;
     this.tone((big ? 230 : 290) * v, big ? .2 : .13, big ? .5 : .36, 'sine', big ? 60 : 80); this.hiss(big ? .32 : .18, big ? .6 : .42, 2600 * v, 900, .5, this.rips[Math.random() * 4 | 0], v);
-    this.tone(this.note(c), .15, .13, 'triangle'); if (big) { this.tone(this.note(c + 2), .22, .11, 'triangle', undefined, .05); this.rec('slam', .22, 1.2 * v) }
+    this.tone(this.note(c), .15, .13, 'triangle'); if (big) { this.tone(this.note(c + 2), .22, .11, 'triangle', undefined, .05); this.rec('slam', .32, 1.1 * v) }
   },
   puff() { if (this.ok('puff', .06)) { this.tone(210, .2, .4, 'sine', 60); this.hiss(.22, .4, 1500, 400, .5, this.rips[2], .9); this.run([5, 8], .1, .06, 'square', .05) } },
   boom(big) { if (!this.ok('boom', .1)) return; this.dip(.5, .2); this.rec('boom', big ? .95 : .7, big ? .85 : 1); this.tone(240, .3, .5, 'triangle', 90); this.tone(110, .7, .8, 'sine', 30); this.hiss(.7, .7, 1600, 220, .4, this.rips[2], .6); for (let i = 0; i < 5; i++) this.hiss(.05, .12, 4200, 3200, 2, null, 1, .25 + i * .07 + Math.random() * .04) },
