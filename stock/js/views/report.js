@@ -188,6 +188,12 @@ function aiPayload(rd, bt) {
     내자산_구성: mix,
   };
 }
+/** 노후 설계 새 화면: 같은 요약을 서랍 안에 그린다 */
+export function aiInto(container, rd) {
+  root = container;
+  container.innerHTML = '<section class="rp2-ai" id="rpAi"></section>';
+  renderAi(rd, (store('ss.btHistory') || [])[0]);
+}
 let aiBusy = false;
 function renderAi(rd, bt) {
   const box = $('#rpAi', root);
