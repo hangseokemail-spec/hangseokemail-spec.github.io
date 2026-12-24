@@ -40,6 +40,8 @@ on:
 permissions:
   contents: write
   actions: write
+  issues: write
+  pull-requests: write
 concurrency:
   group: screen-gate-${{ github.event_name == 'pull_request' && github.ref || github.event_name }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -141,7 +143,13 @@ jobs:
             git commit -qm "화면 문 $GITHUB_EVENT_NAME ${GITHUB_SHA:0:8}"; git push -q origin screen-gate && { cd - >/dev/null; break; }
             cd - >/dev/null; sleep $((i * 4))
           done
-          cmp -s "$L/good.json" "$RUNNER_TEMP/before.json" || echo "NEW=1" >> "$GITHUB_ENV"
+          echo "LED=$L" >> "$GITHUB_ENV"; cmp -s "$L/good.json" "$RUNNER_TEMP/before.json" || echo "NEW=1" >> "$GITHUB_ENV"
+      - name: 막힌 것 알리기
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 core/ui/gate/tell.py --ledger "$LED" $([ "$WATCH" = true ] && echo --watch)
       - name: 새로 통과한 화면 내보내기
         if: env.NEW == '1' && github.ref == 'refs/heads/main'
         env:

@@ -36,4 +36,8 @@ base(); put('ta/chart.js', 'c2'); ok('ta'); ok('brief'); assert h.apply(site, le
 base(); put('fund/new.js', '새 파일'); put('fund/index.html', '새'); assert h.apply(site, led) == {'fund'} and get('fund/index.html') == 'fund1'
 base(); put('fund/app.js', 'https://hangseokemail-spec.github.io/x'); ok('fund'); put('fund/app.js', 'https://seoks.app/x'); assert h.apply(site, led) == set(), '배포기가 바꾼 주소는 같은 코드로 본다'
 base(); shutil.rmtree(led); assert h.apply(site, led) == set(), '장부가 없으면 배포를 멈추지 않는다'
-shutil.rmtree(T); print('자물쇠 시험 7가지 통과')
+base(); open(os.path.join(T, 'OFF'), 'w').close(); put('fund/app.js', '깨짐'); here, h.HERE = h.HERE, T; assert h.apply(site, led) == set() and get('fund/app.js') == '깨짐', 'OFF 파일이 있으면 막지 않는다'; h.HERE = here
+g = lambda t: dict(lv='막음', k='글자끼리 겹침', a=t, b='', n=1, known=True, sizes={}, ex=[{}])
+base(); f = os.path.join(led, 'last', 'pb.json'); h.save(f, dict(list=[g('a')])); assert h.news(led, ['pb']) == {}, '처음 살핀 날은 바탕만 적는다'
+h.save(f, dict(list=[g('a'), g('b'), dict(g('c'), k='숫자 가운데서 줄이 갈라짐')])); assert [x['a'] for x in h.news(led, ['pb'])['pb']] == ['b'] and h.news(led, ['pb']) == {}, '새로 겹친 곳만 한 번 알린다'
+shutil.rmtree(T); print('자물쇠 시험 9가지 통과')

@@ -9,6 +9,7 @@
   good/<앱>/…            마지막으로 통과한 화면 코드의 사본
   good.json              {앱: {hash, at, commit, by}}
   last/<앱>.json         마지막 검사 결과(걸린 곳 목록)
+  seen/<앱>.json · news.json   하루 두 번 살필 때 지금까지 본 곳과, 이번에 처음 본 곳
 
 쓰는 법: hold.py hash | need [--ledger 폴더] | record <결과 폴더> --ledger 폴더 [--main] | allow <앱> --why "까닭" --ledger 폴더 | apply <묶음 폴더> [--ledger 폴더]
 """
@@ -94,6 +95,9 @@ def fetch(dst):
 
 def apply(site, led=None):
     """묶음(site)에서 통과하지 못한 앱의 화면 코드를 마지막으로 통과한 판으로 되돌린다. 장부를 못 읽으면 되돌리지 않고 알린다."""
+    if os.path.exists(os.path.join(HERE, 'OFF')):
+        print('::warning::화면 문: 꺼 둠(core/ui/gate/OFF)')
+        return set()
     tmp = None
     try:
         if not led:
@@ -137,8 +141,26 @@ def record(results, led, main):
         if ok:
             save(os.path.join(led, 'pass', f'{a}-{code_hash(HUB, a)}.json'), dict(at=now(), by='검사', commit=commit))
         print(a, '통과' if ok else f'통과 못 함(조각 {len(R[a])}/{want})')
+    if main and os.environ.get('WATCH') == 'true':
+        save(os.path.join(led, 'news.json'), news(led, R))
     if main:
         settle(led, commit)
+
+
+MINOR = ('갈라짐', '문장 부호', '두 줄', '띄어쓰기')   # 읽을 수는 있는 것. 자료 때문에 생긴 것은 알리지 않는다
+
+
+def news(led, apps):
+    """살피기에서 자료가 바뀌어 새로 생긴 곳. 전에 본 적 없는 것만 센다. 처음 살핀 날은 바탕만 적는다."""
+    out = {}
+    for a in sorted(apps):
+        L = {'|'.join((g['k'], g['a'], g['b'])): g for g in load(os.path.join(led, 'last', f'{a}.json'), {}).get('list', []) if g['lv'] == '막음' and not any(m in g['k'] for m in MINOR)}
+        p = os.path.join(led, 'seen', f'{a}.json')
+        seen = load(p, None)
+        if seen is not None and set(L) - set(seen):
+            out[a] = [L[k] for k in sorted(set(L) - set(seen))]
+        save(p, sorted(set(seen or []) | set(L)))
+    return out
 
 
 def settle(led, commit):
