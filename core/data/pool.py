@@ -196,20 +196,6 @@ def universe(pool=None, save=True):
 
 
 # ───────────── 일봉 ─────────────
-def _lost(old, new, mk):
-    """원천이 뒤늦게 비운 거래일(12/23 야후가 코스피·코스닥 12/22 종가를 null로 줌 → 있던 줄이 지워져 12/21이 '전날'로 읽힘) — 받아 둔 옛 줄을 살린다.
-    새로 받은 구간 안쪽이고, 그 시장 거래일이며, 종가가 있는 줄만. 거래일이 뚜렷한 국내·미국만(환율·선물·해외 지수는 예전대로)."""
-    if mk not in ('kr', 'us') or not new:
-        return []
-    have, a, z = {r['date'] for r in new}, new[0]['date'], new[-1]['date']
-    kr = P.calendar().get('kr', {}).get('closed', {})
-
-    def is_open(ds):
-        d = dt.date.fromisoformat(ds)
-        return P.us_open(d) if mk == 'us' else d.weekday() < 5 and ds not in kr
-    return [o for o in old if a < o['date'] < z and o['date'] not in have and o.get('close') and is_open(o['date'])]
-
-
 def _merge(old, new, mk=None):
     """겹친 날짜의 조정가가 0.2% 넘게 바뀌면(분할·배당 재조정) None → 처음부터 다시."""
     om = {r['date']: r for r in old}
@@ -218,8 +204,13 @@ def _merge(old, new, mk=None):
         if o and o.get('adjclose') and r.get('adjclose') and abs(r['adjclose'] / o['adjclose'] - 1) > 0.002 and r['date'] < new[-1]['date']:
             return None
     # 새로 받은 구간이 기준: 그 앞의 옛 줄 + 새 줄(옛 파일에 남은 덜 끝난 봉·사라진 날짜는 버림)
-    # 다만 원천이 비운 거래일은 옛 줄로 메운다(_lost)
-    return [o for o in old if o['date'] < new[0]['date']] + sorted(list(new) + _lost(old, new, mk), key=lambda r: r['date'])
+    # 다만 원천이 비운 거래일은 옛 줄로 메운다(prices.lost_rows)
+    return [o for o in old if o['date'] < new[0]['date']] + sorted(list(new) + P.lost_rows(old, new, mk), key=lambda r: r['date'])
+
+
+def _refill(was, new, mk):
+    """처음부터 다시 받은 줄 + 원천이 비운 거래일의 옛 줄."""
+    return sorted(list(new) + P.lost_rows(was, new, mk), key=lambda r: r['date'])
 
 
 def _changed(a, b):
@@ -276,17 +267,19 @@ def daily(group='us', only_stale=False, max_new=150, deadline=None, workers=6, o
         if stop_at and P.now_kst() >= stop_at:
             return s, None, 'deadline', 0
         path = os.path.join(pool, 'bars', P.fname(s) + '.csv')
-        old = [] if full else P.read_bars(path)
+        was = P.read_bars(path)
+        old = [] if full else was
         start = frm if (full or not old) else dt.date.fromisoformat(old[-1]['date']) - dt.timedelta(days=20)
         calls = 1
         try:
             new, _ = P.yahoo_daily(s, start)
             if not new:
                 return s, None, '빈 응답', calls
-            merged = _merge(old, new, P.market_of(s)) if old else new
+            mk = P.market_of(s)
+            merged = _merge(old, new, mk) if old else _refill(was, new, mk)
             if merged is None:  # 재조정 → 처음부터
                 new, _ = P.yahoo_daily(s, frm); calls += 1
-                merged, old = new, []
+                merged, old = _refill(was, new, mk), []
             om = {r['date']: r for r in old}
             changed = [r for r in new if _changed(om.get(r['date']), r)]
             P.write_bars(path, merged)

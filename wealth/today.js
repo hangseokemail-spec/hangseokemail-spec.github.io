@@ -31,7 +31,8 @@ export function accState(a, S = BOOK.data?.screen, J = BOOK.data?.judgments, now
 }
 /** 맨 위 결론 — 조건이 찬 것(확인 중) > 기한 지난 정리 > 새로 정리할 계좌 > 할 일 없음 */
 export function sayOfScreen(states, S = BOOK.data?.screen, trigs = BOOK.data?.triggers, now = Date.now()) {
-  if (arr(trigs).some((t) => !QUIET.test(String(t.state || t.status || '대기')))) return { cls: 'check', k: '확인 중', h: ['조건을 채운 것이 있어', '확인하고 있습니다.'], p: '확인이 끝나기 전에는 사고팔지 마세요.' };
+  const met = arr(S?.wait).some((w) => { const k = arr(w.c).map((c) => c[0]); return k.length && k.includes('y') && !k.includes('n'); }); /* 아직인 조건이 하나도 없으면 '조건을 채운 것은 없다'고 말하지 않는다 */
+  if ((met && now < new Date(S?.until || 0)) || arr(trigs).some((t) => !QUIET.test(String(t.state || t.status || '대기')))) return { cls: 'check', k: '확인 중', h: ['조건을 채운 것이 있어', '확인하고 있습니다.'], p: '확인이 끝나기 전에는 사고팔지 마세요.' };
   if (!(now < new Date(S?.until || 0))) return { cls: 'check', k: '다시 정리하는 중', h: ['새 정리가 나올 때까지', '사고팔지 마세요.'], p: `${S?.after || ''} 아래는 ${md(S?.at)}에 정리한 내용입니다.`.trim() };
   if (states.some((s) => s.kind !== 'ok')) return { cls: 'check', k: '확인할 계좌가 있음', h: ['판단이 바뀌는 계좌가', '있습니다.'], p: '아래에서 표시가 붙은 계좌를 먼저 봐 주세요.' };
   return { cls: '', k: '매매할 일 없음', h: ['지금 사거나 팔', '조건을 채운 것은 없습니다.'], p: S.next || '' };
@@ -75,17 +76,22 @@ export function recScreen({ accounts, rowsOf }) {
 
 let cur = null;
 export const pickAcc = (id) => { cur = id; };
-export function mineScreen({ accounts, rowsOf }) {
+/** 계좌별 판단 — 틀(고르는 줄, 결론, 상자 둘)과 세로 길이는 duel.js의 비교 화면들과 같다. id를 주면 고른 계좌를 바꾸지 않고 그 계좌를 그린다(길이 재기용) */
+export function mineScreen({ accounts, rowsOf }, id = null) {
   const S = BOOK.data?.screen; if (!S) return none('아직 정리된 판단이 없습니다.');
-  const a = accounts.find((x) => x.id === cur) || accounts[0]; if (!a) return none('아직 계좌가 없습니다.');
-  cur = a.id;
+  const a = accounts.find((x) => x.id === (id || cur)) || accounts[0]; if (!a) return none('아직 계좌가 없습니다.');
+  if (!id) cur = a.id;
   const s = accState(a), rows = rowsOf(a.id), m = mixOf(S, rows), M = Math.max(40, Math.ceil(Math.max(0, ...rows.map((r) => r.weight * 100)) / 10) * 10);
   const nm = (x) => S.accounts?.[x.id]?.name || x.name, sp = splitsOf(BOOK.data?.judgments?.[a.id]?.latest);
-  return `<div class="td"><div class="td-acc"><div class="td-pick">${accounts.map((x) => `<button type="button" data-acc="${esc(x.id)}" aria-pressed="${x.id === cur}"><span ${OFF}><b>${esc(nm(x))}</b><small>${esc(S.accounts?.[x.id]?.who || '')}</small></span>${tagc(accState(x).tag)}</button>`).join('')}</div>
-    <article class="td-box" id="tdOne"><p class="td-cap" ${OFF}>${esc(nm(a))} · ${dateTag(s)}</p><p class="td-nowl" ${OFF}>${esc(s.now)}</p>
-    <ul class="td-own" ${OFF}><li class="td-hd"><span>보유 종목</span><span></span><span class="td-r">비중</span><span class="td-r">수익률</span></li>${rows.map((r) => `<li><span>${esc(S.names?.[r.key] || r.name)}</span><span class="td-tr"><i style="width:${Math.min(100, r.weight * 1e4 / M).toFixed(1)}%;background:var(--x${axisOf(S, r)})"></i></span><b class="td-r">${(r.weight * 100).toFixed(1)}%</b><span class="td-r ${r.plPct > 0 ? 'td-up' : r.plPct < 0 ? 'td-dn' : ''}">${r.plPct == null ? '–' : `${r.plPct > 0 ? '+' : r.plPct < 0 ? '−' : ''}${Math.abs(r.plPct * 100).toFixed(1)}%`}</span></li>`).join('')}</ul>
-    ${leg(S, [...Array(8).keys()].filter((i) => m[i] >= 0.05))}<div class="td-two"><div><h3>다음에 할 일</h3>${s.next.length ? `<ul class="td-dot">${s.next.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>'}</div><div><h3>하지 않을 일</h3>${s.no.length ? `<ul class="td-dot">${s.no.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>'}</div></div>
-    ${cap(`다음에 할 일은 조건이 채워지고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다. 막대가 꽉 차면 ${M}%입니다.`)}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></article></div>${sp.length ? `<div class="td-box"><h2>의견이 갈린 곳</h2><ul class="sps">${splitHtml(sp)}</ul></div>` : ''}</div>`;
+  const todo = (L) => (L.length ? `<ul class="td-dot">${L.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>');
+  return `<div class="td"><div class="du"><div class="td-pick" role="group" aria-label="계좌">${accounts.map((x) => `<button type="button" data-acc="${esc(x.id)}" aria-pressed="${x.id === a.id}" ${OFF}><b>${esc(nm(x))}</b>${tagc(accState(x).tag)}</button>`).join('')}</div>
+    <div class="td-say du-say"><div><small ${OFF}>${[nm(a), s.who].filter(Boolean).map(esc).join(' · ')} · ${dateTag(s)}</small><h1 ${OFF}>${esc(s.now)}</h1></div></div>
+    <div class="du-body du-chg"><div class="td-box"><h2>보유 종목</h2>
+    <ul class="td-own" ${OFF}><li class="td-hd"><span>종목</span><span class="td-tr"></span><span class="td-r">비중</span><span class="td-r">수익률</span></li>${rows.map((r) => `<li><span>${esc(S.names?.[r.key] || r.name)}</span><span class="td-tr"><i style="width:${Math.min(100, r.weight * 1e4 / M).toFixed(1)}%;background:var(--x${axisOf(S, r)})"></i></span><b class="td-r">${(r.weight * 100).toFixed(1)}%</b><span class="td-r ${r.plPct > 0 ? 'td-up' : r.plPct < 0 ? 'td-dn' : ''}">${r.plPct == null ? '–' : `${r.plPct > 0 ? '+' : r.plPct < 0 ? '−' : ''}${Math.abs(r.plPct * 100).toFixed(1)}%`}</span></li>`).join('')}</ul>${cap(`막대가 꽉 차면 ${M}%입니다.<span id="pxAt"></span>`)}</div>
+    <div class="td-box"><h2>나눠 담은 곳</h2><div class="td-mix" ${OFF}>${bar(S, m)}<ul>${m.map((v, i) => [v, i]).filter(([v]) => v >= 0.05).sort((x, y) => y[0] - x[0]).map(([v, i]) => `<li style="--c:var(--x${i})"><span>${esc(axName(S, i))}</span><b class="td-r">${v.toFixed(1)}%</b></li>`).join('')}</ul></div>
+    <div class="td-do"><div><h3>다음에 할 일</h3>${todo(s.next)}</div><div><h3>하지 않을 일</h3>${todo(s.no)}</div></div>
+    ${cap('다음에 할 일은 조건이 채워지고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다.')}</div></div>
+    <div class="td-box du-foot${sp.length ? '' : ' du-one'}">${sp.length ? `<details name="du-foot"><summary>의견이 갈린 곳 ${sp.length}건 · ${esc([...new Set(sp.map((x) => x.who))].join(', '))}</summary><ul class="sps" ${OFF}>${splitHtml(sp)}</ul></details>` : ''}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></div></div></div>`;
 }
 
 /* ------------------------------------------------------------------ 물어보기 */
