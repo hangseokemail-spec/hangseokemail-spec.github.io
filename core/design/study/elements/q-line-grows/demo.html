@@ -64,12 +64,12 @@ function row(i,q,dy,al=1,own=false){const s=S[i],a=listBox(i),B=bigBox(),k=own?p
  // 이름과 하는 일. 하는 일은 길을 비켜 주고 자리에 다 온 뒤 이름 옆에 다시 나온다
  const fs=lerp(wide?20:17,sh?20:big,q),ny=lerp(mid-3,sh?38:wide?74:78,q)+dy+ay;T(s.name,pad+ax,ny,fs,700,INK);const nw=g.measureText(s.name).width;
  const ja=1-st(q,0,.14),jb=st(q,.8,1);if(ja>0||jb>0){g.globalAlpha=al*Math.max(ja,jb);T(s.job,pad+ax+(jb>0?nw+(wide?14:10):0),jb>0?ny:ny+21,wide?15:13,500,SUB,'left',-.01);g.globalAlpha=al}
- // 값: 먼저 이름 아래로 내려서고, 그다음 왼쪽으로 미끄러진다. 그래서 글자끼리 스치지 않는다
- const si=own&&scrub!==null?scrub:N-1,val=L.v[si],ch=(val/L.v[0]-1)*100,pc=ch>=0?UP:DN,pf=lerp(wide?20:17,sh?30:wide?68:50,q),qy=st(q,0,.42),qx=st(q,.2,1);
+ // 값과 등락률은 한 덩어리. 절반도 가기 전에 이름과 같은 왼쪽 선에 붙어, 그다음은 셋이 함께 커진다
+ const si=own&&scrub!==null?scrub:N-1,val=L.v[si],ch=(val/L.v[0]-1)*100,pc=ch>=0?UP:DN,pf=lerp(wide?20:17,sh?30:wide?68:50,q),qy=st(q,0,.42),qx=st(q,0,.46);
  g.font=`700 ${pf}px ${F}`;g.letterSpacing=(pf*-.035)+'px';const tw=g.measureText(won(val)).width,rx=W-pad;
- const vy2=ny+lerp(0,sh?38:wide?72:60,qy);T(won(val),lerp(rx-tw,pad-2,qx)+ax,vy2,pf,700,INK,'left',-.035);
+ const vy2=ny+lerp(0,sh?38:wide?72:60,qy);T(won(val),lerp(rx-tw,pad-pf*.04,qx)+ax,vy2,pf,700,INK,'left',-.035);
  const cf=lerp(wide?15:14,wide?20:17,q);g.font=`600 ${cf}px ${F}`;g.letterSpacing=(cf*-.02)+'px';const ct=pct(ch),cw=g.measureText(ct).width;
- const px=lerp(rx-cw,pad+(sh?tw+14:0),qx)+ax,py=vy2+lerp(21,sh?0:wide?37:29,q);T(ct,px,py,cf,600,pc);
+ const px=lerp(rx-tw,pad,qx)+lerp(tw-cw,sh?tw+14:0,st(q,0,.3))+ax,py=vy2+lerp(21,sh?0:wide?37:29,q);T(ct,px,py,cf,600,pc);
  const late=st(q,.62,1);
  if(late>0&&own){g.globalAlpha=late*al;const lx=px+cw+8;T(scrub!==null?(si===N-1?'오늘':Math.round((1-si/(N-1))*L.n)+'거래일 전'):PER[k][0]+' 동안',lx,py,cf,500,SUB);
   // 눈금: 늦게, 제자리에서
@@ -94,19 +94,22 @@ function draw(){g.setTransform(D,0,0,D,0,0);g.fillStyle=PAPER;g.fillRect(0,0,W,H
  const y0=rowY(cur),up=-y0*p+oy,dn=(H-(y0+rh))*p+oy;list(p,cur,up,dn);
  // 열린 줄의 위아래 가장자리
  const top=y0+up,bot=y0+rh+dn;g.fillStyle=HAIR;g.globalAlpha=1-st(p,.85,1);g.fillRect(pad*(1-p),Math.round(top)-.5,W-pad*2*(1-p),1);g.fillRect(pad*(1-p),Math.round(bot)-.5,W-pad*2*(1-p),1);g.globalAlpha=1;
- if(press===cur&&p<.1){g.fillStyle='#f1f4f6';g.fillRect(0,top,W,bot-top)}
+ if(lit>.01||press===cur&&p<.1){g.globalAlpha=press===cur?1:lit;g.fillStyle='#f1f4f6';g.fillRect(0,top,W,bot-top);g.globalAlpha=1}
  g.save();g.beginPath();g.rect(-60,top,W+120,Math.max(0,bot-top));g.clip();row(cur,p,0,1,true);g.restore();grip(st(p,.7,1))}
-function grip(a){g.globalAlpha=a*.9;g.fillStyle='#c3cad1';const w=44+12*Math.min(1,Math.abs(oy)/60);g.beginPath();g.roundRect(W/2-w/2,(H<560?8:14)+oy,w,5,3);g.fill();g.globalAlpha=1}
+function grip(a){g.globalAlpha=a*.9;g.fillStyle='#c3cad1';const w=44+12*Math.min(1,Math.abs(oy)/60);g.beginPath();g.roundRect(W/2-w/2,(H<560?8:14)+oy,w,5,3);g.fill();
+ // 접는 단추: 오른쪽 위, 누르는 자리 48px
+ const [bx,by]=shut();g.globalAlpha=a;g.fillStyle='#eef1f4';g.beginPath();g.arc(bx+ox,by+oy,17,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=2.2;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(bx-6+ox,by-2.5+oy);g.lineTo(bx+ox,by+3.5+oy);g.lineTo(bx+6+ox,by-2.5+oy);g.stroke();g.globalAlpha=1}
+const shut=()=>[W-pad-17,H<560?32:wide?63:69];
 /* ---- 소리: 자리에 앉을 때 낮은 나무 소리 하나 ---- */
 const tick=(f,v)=>{const c=SM.ctx(),t=c.currentTime,o=c.createOscillator(),q=c.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+.06);q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0008,t+.09);o.connect(q);q.connect(SM.out);o.start(t);o.stop(t+.1)};
-let touched=false,landed=true;
-function open(i){if(i!==cur){cur=i;per=1;mt=1;from=null;p=0;vp=0;ox=oy=0}goal=1;landed=false;nud=false;document.querySelector('#live').textContent=S[i].name+' '+won(S[i].p[249])+'원';if(SM.plain){p=1;ease={f:slide,t:1,s:SM.now()}}else vp=Math.max(vp,1.2)}
+let touched=false,landed=true,lit=0,hint=0;
+function open(i){if(i!==cur){cur=i;per=1;mt=1;from=null;p=0;vp=0;ox=oy=0}goal=1;landed=false;nud=false;lit=1;document.querySelector('#live').textContent=S[i].name+' '+won(S[i].p[249])+'원';if(SM.plain){p=1;ease={f:slide,t:1,s:SM.now()}}else vp=Math.max(vp,1.2)}
 function close(v=0){goal=0;landed=false;scrub=null;if(per!==1&&cur>=0)setPer(1);if(SM.plain)ease={f:slide,t:0,s:SM.now()};else vp=v||Math.min(vp,-.6)}
 const setPer=j=>{if(j===per)return;from=ys(S[cur]).slice();pcol=tone(S[cur],per);per=j;mt=SM.plain||SM.calm?1:0;mv=0;if(touched)tick(420,.10)};let mv=0;
 /* ---- 손 ---- */
 const isOpen=()=>SM.plain?slide>.5||goal===1:p>.35;
 cv.onpointerdown=e=>{touched=true;SM.ctx();cv.setPointerCapture(e.pointerId);const x=e.clientX,y=e.clientY,n=SM.now();
- if(isOpen()){const B=bigBox();hold={x,y,m:'?',h:[[n,x,y]],p0:p,o0:[ox,oy]};const inb=x>=B.x-10&&x<=B.x+B.w+10&&y>=B.y-10&&y<=B.y+B.h+10;hold.inb=inb;const ty=B.y+B.h+tabY();if(p>.9&&Math.abs(y-ty+4)<24){const j=Math.floor((x-pad+14)/(wide?84:70));if(j>=0&&j<3){hold.tab=1;hold.inb=false;setPer(j)}}
+ if(isOpen()){const B=bigBox();hold={x,y,m:'?',h:[[n,x,y]],p0:p,o0:[ox,oy]};const inb=x>=B.x-10&&x<=B.x+B.w+10&&y>=B.y-10&&y<=B.y+B.h+10;hold.inb=inb;const ty=B.y+B.h+tabY();if(p>.9&&Math.abs(y-ty+4)<28){const j=Math.floor((x-pad+14)/(wide?84:70));if(j>=0&&j<3){hold.tab=1;hold.inb=false;setPer(j)}}
   if(hold.tab);else if(inb&&p>.9){setScrub(x)}
   // 잡은 점이 차트 안에서 어디인지
   const b=curBox();hold.u=(x-b.x-ox)/b.w;hold.v=(y-b.y-oy)/b.h}
@@ -122,7 +125,7 @@ cv.onpointermove=e=>{if(!hold)return;const x=e.clientX,y=e.clientY,n=SM.now(),dx
 const up=e=>{if(!hold)return;const h=hold;hold=null;const x=e.clientX,y=e.clientY;if(h.m==='row'){press=-1;if(e.type==='pointerup')open(h.i);return}
  if(h.m==='pull'){const n=SM.now(),q=h.h.find(z=>n-z[0]<90)||h.h[0],dt=Math.max(12,n-q[0])/1000,sx=(x-q[1])/dt,sy=(y-q[2])/dt;if(SM.plain){if(y-h.y>70)close();return}
   vx=cl(sx,-3000,3000);vy=cl(sy,-3000,3000);if((y-h.y)+vy*.18>H*.17)close(-cl(vy/H*1.4,.4,5));else goal=1;return}
- scrub=null;lastS=-1;if(h.m==='?'&&e.type==='pointerup'&&isOpen()){if(!h.inb&&!h.tab)close()}};
+ scrub=null;lastS=-1;if(h.m==='?'&&e.type==='pointerup'&&isOpen()){const [bx,by]=shut();if(!h.tab&&Math.abs(x-bx)<28&&Math.abs(y-by)<28)close()}};
 cv.onpointerup=up;cv.onpointercancel=up;
 cv.onkeydown=e=>{const k=e.key;if(k==='ArrowDown'||k==='ArrowUp'){kb=cl(kb+(k==='ArrowDown'?1:-1),0,5);press=kb;e.preventDefault()}else if(k==='Enter'&&kb>=0&&goal===0){press=-1;open(kb)}else if(k==='Escape'||k==='Backspace')close()};
 const spring=(x,v,to,k,c,dt)=>{const n=Math.max(1,Math.ceil(dt/.004)),h=dt/n;for(let i=0;i<n;i++){v+=(-k*(x-to)-c*v)*h;x+=v*h}return[x,v]};
@@ -132,9 +135,12 @@ SM.loop((dt,n)=>{
  if(!nud&&!touched&&!SM.calm&&!SM.plain&&n-born>1250&&n-born<1400&&cur<0){nud=true;cur=1;p=0;vp=1.5;goal=0}
  if(SM.plain){if(ease){const t=cl((n-ease.s)/300),e=t*t*(3-2*t);slide=lerp(ease.f,ease.t,e);if(t>=1){slide=ease.t;ease=null;if(!slide){cur=-1;p=0}}}}
  else if(cur>=0){const pulling=hold&&hold.m==='pull';if(!pulling){if(SM.calm){p=goal;ox=oy=vp=0}else{[p,vp]=spring(p,vp,goal,...K,dt);[ox,vx]=spring(ox,vx,0,300,31,dt);[oy,vy]=spring(oy,vy,0,300,31,dt)}
+   // 처음 열었을 때 한 번만 화면이 12px 내려왔다 올라가 끌어내릴 수 있다고 알린다
+   if(hint>0&&n>hint){hint=-1;if(goal&&!hold&&!SM.calm)vy=560}
    if(p<0){p=0;vp=0}
-   if(!landed&&Math.abs(p-goal)<.012&&Math.abs(oy)<6){landed=true;if(touched)tick(goal?196:262,.16);if(!goal)SM.buzz(6)}
+   if(!landed&&Math.abs(p-goal)<.012&&Math.abs(oy)<6){landed=true;if(goal&&!hint)hint=n+350;if(touched)tick(goal?196:262,.16);if(!goal)SM.buzz(6)}
    if(goal===0&&p<.0015&&Math.abs(vp)<.02&&Math.abs(oy)<.4&&Math.abs(ox)<.4){cur=-1;p=0;ox=oy=0}}}
+ lit*=Math.exp(-dt*9);
  if(mt<1){[mt,mv]=spring(mt,mv,1,210,27,dt);if(mt>.999)mt=1}
  sc+=((scrub!==null?1:0)-sc)*(1-Math.exp(-dt*28));draw()});
 </script></body></html>

@@ -7,8 +7,9 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 #ask,#res,#sub{position:absolute;white-space:nowrap}
 #ask{font-weight:600;color:#a9b1a4}
 #res{font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}#res em{font-style:normal;color:#ffd21f}
-#sub{color:#a9b1a4;font-weight:500;font-variant-numeric:tabular-nums}
-</style></head><body><canvas id="c"></canvas><div id="ask">매달 이만큼 모으면</div><div id="res"></div><div id="sub"></div><div id="hit"></div>
+#sub{color:#a9b1a4;font-weight:500;font-variant-numeric:tabular-nums}#sub b{color:#ffd21f;font-weight:700;font-size:1.25em;margin-left:.7em}
+#ask small{font-size:.86em;font-weight:500;margin-left:.6em;color:#8b9486}
+</style></head><body><canvas id="c"></canvas><div id="ask">매달 이만큼 모으면<small>연 3%, 세전</small></div><div id="res"></div><div id="sub"></div><div id="hit"></div>
 <script>
 /* 손맛 도우미(Q팀). demo.html 안에 그대로 붙여 넣는다.
    SM.plain   참이면 '밋밋하게' 판. 바뀌면 SM.on('plain',f)
@@ -53,9 +54,9 @@ window.HT=el=>{if(navigator.vibrate)return{tick:ms=>SM.buzz(ms||8)};
 </script>
 <script>
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),FF='Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif';
-const MIN=5,MAX=200,DEG=4,RAD=Math.PI/180;let W,H,D,R,cx,cy,nx,ny,nz,bars,skin,wide;
+const MIN=5,MAX=150,DEG=4,RAD=Math.PI/180;let W,H,D,R,cx,cy,nx,ny,nz,bars,skin,wide;
 /* u: 다이얼이 선 자리(만 원). 한 칸 4도 */
-let u=43,v=0,drag=null,bump=0,pu=43,last=43,tgt=43,ez=null,yb=Array(10).fill(0),yv=Array(10).fill(0);
+let u=57,v=0,drag=null,bump=0,pu=57,ez=null,yb=Array(10).fill(0),yv=Array(10).fill(0);
 const fv=(m,n)=>{const r=.03/12;return m*((1+r)**(n*12)-1)/r};
 /* 걸림: 1칸은 얕게, 5칸은 조금, 10칸은 깊게 */
 const wells=x=>{let f=-150*Math.sin(2*Math.PI*x);for(const [m,a,w] of [[10,620,1],[5,250,.8]]){const d=x-Math.round(x/m)*m;if(m===5&&Math.round(x/5)%2===0)continue;if(Math.abs(d)<w)f-=a*Math.sin(Math.PI*d/w)}return f};
@@ -69,22 +70,22 @@ const ang=e=>Math.atan2(e.clientY-cy,e.clientX-cx)/RAD;
 hit.addEventListener('pointerdown',e=>{if(drag||e.button)return;SM.ctx();used=1;intro=null;ez=null;if(!SM.plain){bump=.7;hp.tick(4)}drag={id:e.pointerId,a:ang(e),f:u};v*=.15;ph=[[performance.now(),u]];});
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const evs=e.getCoalescedEvents?.()||[];for(const q of evs.length?evs:[e]){let d=ang(q)-drag.a;d-=360*Math.round(d/360);drag.a+=d;drag.f-=d/DEG}ph.push([performance.now(),drag.f]);if(ph.length>9)ph.shift()});
 const up=e=>{if(!drag||e.pointerId!==drag.id)return;const l=ph[ph.length-1],f=ph.find(q=>l[0]-q[0]<80)||l,dt=performance.now()-l[0]>60?1e9:Math.max(12,l[0]-f[0]);const w=(l[1]-f[1])/dt*1000;drag=null;
- if(SM.plain){ez={a:u,b:Math.round(Math.max(MIN,Math.min(MAX,u))),t:SM.now()};v=0}else v=Math.max(-420,Math.min(420,w))};
+ if(SM.plain){ez={a:u,b:Math.round(Math.max(MIN,Math.min(MAX,u))),t:SM.now()};v=0}else v=Math.max(-160,Math.min(160,w))};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 /* ---------- 힘 ---------- */
 let intro={t:0},used=0;
 function phys(dt){const n=Math.max(1,Math.ceil(dt/(1/500))),h=dt/n;
  for(let k=0;k<n;k++){let f=wells(u);
   if(drag){let t=drag.f;if(t<MIN)t=MIN-5*Math.log(1+(MIN-t)/9);if(t>MAX)t=MAX+5*Math.log(1+(t-MAX)/9);f+=1150*(t-u)-64*v;if(u<MIN||u>MAX)f-=wells(u)}
-  else{f-=(Math.abs(v)<9?15:1.15)*v;if(u<MIN)f+=900*(MIN-u)-40*v-wells(u);if(u>MAX)f+=900*(MAX-u)-40*v-wells(u)}
+  else{f-=(Math.abs(v)<9?15:2.2)*v;if(u<MIN)f+=900*(MIN-u)-40*v-wells(u);if(u>MAX)f+=900*(MAX-u)-40*v-wells(u)}
   v+=f*h;const o=u;u+=v*h;
   const a=Math.round(o),b=Math.round(u);if(a!==b&&b>=MIN&&b<=MAX)pass(b,Math.abs(v));
   if((o>=MIN&&u<MIN)||(o<=MAX&&u>MAX)){click(2,0);if(used)hp.tick(18);if(!drag)v*=.35}}}
 function pass(b,s){const big=b%10===0;click(big?1:0,s);const n=performance.now();if(used&&(big||n-bz>34)){bz=n;hp.tick(big?14:5)}if(big)bump=1}
 /* ---------- 자리와 껍데기 ---------- */
 function lay(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;wide=W>H*1.12;
- if(wide){R=Math.min(H*.7,W*.36);cx=W-R*.72;cy=H*.52+R*.42;const l=W*.06;nz=Math.min(H*.27,W*.155);nx=l;ny=H*.13+nz;S('ask',{left:l,top:H*.085,fontSize:H*.031});bars={x:l,y:H*.93,w:Math.min(W*.42,cx-R*1.02-l),h:H*.27};S('res',{left:l,top:ny+H*.045,fontSize:Math.min(H*.056,W*.034)});S('sub',{left:l,top:ny+H*.045+Math.min(H*.056,W*.034)*1.4,fontSize:Math.max(14,H*.021)})}
- else{R=Math.min(W*.66,H*.4);cx=W/2;cy=H-R*.1;const l=W*.064,tp=cy-R-26;nz=Math.min(W*.31,tp*.3);nx=l;ny=tp*.12+nz*.98;S('ask',{left:l,top:tp*.055,fontSize:15});const rs=Math.min(W*.062,30);S('res',{left:l,top:ny+tp*.055,fontSize:rs});S('sub',{left:l,top:ny+tp*.055+rs*1.42,fontSize:14});const by=ny+tp*.055+rs*1.42+28;bars={x:l,y:tp-30,w:W-l*2,h:tp-30-by}}
+ if(wide){R=Math.min(H*.7,W*.36);cx=W-R*.72;cy=H*.52+R*.42;const l=W*.06;nz=Math.min(H*.27,W*.155);nx=l;ny=H*.13+nz;S('ask',{left:l,top:H*.085,fontSize:H*.031});bars={x:l,y:H*.93,w:Math.min(W*.42,cx-R*1.02-l),h:H*.32};S('res',{left:l,top:ny+H*.045,fontSize:Math.min(H*.056,W*.034)});S('sub',{left:l,top:ny+H*.045+Math.min(H*.056,W*.034)*1.4,fontSize:Math.max(14,Math.min(H*.025,W*.0165))})}
+ else{R=Math.min(W*.66,H*.4);cx=W/2;cy=H-R*.1+Math.min(40,H*.06);const l=W*.064,tp=cy-R-26;nz=Math.min(W*.3,tp*.25);nx=l;ny=tp*.1+nz*.98;S('ask',{left:l,top:tp*.055,fontSize:15});const rs=Math.min(W*.062,30);S('res',{left:l,top:ny+tp*.055,fontSize:rs});S('sub',{left:l,top:ny+tp*.055+rs*1.42,fontSize:16});const by=ny+tp*.055+rs*1.42+40;bars={x:l,y:tp-30,w:W-l*2,h:tp-30-by}}
  const h=R*2.1;S('hit',{left:cx-h/2,top:cy-h/2,width:h,height:h});
  // 껍데기: 돌지 않는 빛과 그늘을 미리 그려 둔다
  const s=R*2.4,c=document.createElement('canvas');c.width=c.height=s*D;const q=c.getContext('2d');q.scale(D,D);q.translate(s/2,s/2);skin={c,s};
@@ -99,8 +100,9 @@ function paint(){g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
  const z=nz,w=z*.6;g.font='800 '+z+'px '+FF;g.textAlign='center';g.fillStyle='#f1f3ea';const c=Math.max(0,u),o=Math.max(0,pu);let x=nx-w*.05;
  const n=c>=99.5?3:c>=9.5?2:1,ds=[100,10,1].slice(3-n);for(const m of ds){wheel(x,roll(c,m),roll(o,m),w,z,m===100||(m===10&&n===2));x+=w}
  g.textAlign='left';g.font='700 '+z*.3+'px '+FF;g.fillText('만 원',x+z*.07,ny);
- // 열 해의 막대
- const B=bars,gp=B.w*.022,bw=(B.w-gp*9)/10,own=i=>12*(i+1)/fv(1,i+1);for(let i=0;i<10;i++){const h=Math.max(0,yb[i])*B.h,hp0=h*own(i),X=B.x+i*(bw+gp);g.fillStyle='#ffd21f';g.fillRect(X,B.y-h,bw,Math.max(0,h-hp0));g.fillStyle=i===9?'#f1f3ea':'#5c655b';g.fillRect(X,B.y-hp0,bw,hp0);if(!wide||bw>16){g.fillStyle=i===9?'#f1f3ea':'#8b9486';g.font='600 '+Math.max(12,Math.min(14,bw*.42))+'px '+FF;g.textAlign='center';if(i===9||i===4||i===0)g.fillText(i+1+'년',X+bw/2,B.y+18)}}
+ // 열 해의 막대. 눈금 1억과 2억은 제자리에 있고, 막대는 금액에 그대로 비례한다
+ const B=bars;g.textAlign='left';g.font='500 12px '+FF;for(const k of [1,2]){const y=Math.round(B.y-B.h*k*1e4/fv(MAX,10));g.fillStyle='#3a423a';g.fillRect(B.x,y,B.w,1);g.fillStyle='#8b9486';g.fillText(k+'억',B.x,y-5)}
+ const gp=B.w*.022,bw=(B.w-gp*9)/10,own=i=>12*(i+1)/fv(1,i+1);for(let i=0;i<10;i++){const h=Math.max(0,yb[i])*B.h,hp0=h*own(i),X=B.x+i*(bw+gp);g.fillStyle='#ffd21f';g.fillRect(X,B.y-h,bw,Math.max(0,h-hp0));g.fillStyle=i===9?'#f1f3ea':'#5c655b';g.fillRect(X,B.y-hp0,bw,hp0);if(!wide||bw>16){g.fillStyle=i===9?'#f1f3ea':'#8b9486';g.font='600 '+Math.max(12,Math.min(14,bw*.42))+'px '+FF;g.textAlign='center';if(i===9||i===4||i===0)g.fillText(i+1+'년',X+bw/2,B.y+18)}}
  // 다이얼
  g.save();g.translate(cx,cy);g.drawImage(skin.c,-skin.s/2,-skin.s/2,skin.s,skin.s);
  const ro=-u*DEG;// 돌아간 각
@@ -122,16 +124,16 @@ function paint(){g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
  g.restore();
  // 바늘
  const b=bump*R*.022,py=cy-R*1.012-b;g.fillStyle='#f1f3ea';g.beginPath();g.moveTo(cx,py+R*.06);g.lineTo(cx-R*.036,py-R*.028);g.lineTo(cx+R*.036,py-R*.028);g.closePath();g.fill()}
-/* 막대 높이(0~1): 열 해끼리는 금액에 비례하고, 10년째 높이만 매달 넣는 돈에 따라 완만하게 자란다 */
-const tall=(m,i)=>fv(m,i+1)/fv(m,10)*Math.pow(m/MAX,.4);
+/* 막대 높이(0~1): 그해 모인 돈 / 가장 많이 넣을 때의 10년 뒤 돈. 두 배면 두 배 높이다 */
+const tall=(m,i)=>fv(m,i+1)/fv(MAX,10);
 const won=m=>{const e=Math.floor(m/1e4),r=Math.round(m%1e4);return(e?e+'억 ':'')+(r?r.toLocaleString('ko-KR')+'만 원':'원')};
 SM.loop((dt,now)=>{pu=u;
  if(intro&&!SM.plain&&!SM.calm){intro.t+=dt;if(intro.t>.3&&!intro.k){intro.k=1;v=26}if(intro.t>2)intro=null}
  if(SM.plain){if(drag){u=Math.max(MIN,Math.min(MAX,drag.f));v=0}else if(ez){const k=Math.min(1,(now-ez.t)/300),e=1-(1-k)**3;u=ez.a+(ez.b-ez.a)*e;if(k>=1)ez=null}pu=u=drag?Math.round(u*50)/50:u}
  else phys(dt);
  bump*=Math.exp(-dt*16);const V=Math.max(MIN,Math.min(MAX,Math.round(u)));
- for(let i=0;i<10;i++){const t=tall(Math.max(1,SM.plain?V:u),i);if(SM.plain)yb[i]+=(t-yb[i])*Math.min(1,dt*9);else{const k=420-i*26,c=2*Math.sqrt(k)*.52,n=3;for(let q=0;q<n;q++){yv[i]+=((t-yb[i])*k-yv[i]*c)*dt/n;yb[i]+=yv[i]*dt/n}}}
- if(V!==vi){vi=V;const t=fv(V,10);$('res').innerHTML='10년 뒤 '+won(t);$('sub').innerHTML='넣은 돈 '+won(V*120)+', 이자 <b style="color:#ffd21f">'+won(t-V*120)+'</b> (연 3%, 세전)'}
+ for(let i=0;i<10;i++){const t=tall(Math.max(1,SM.plain?V:u),i);if(SM.plain)yb[i]+=(t-yb[i])*Math.min(1,dt*9);else{const k=420-i*26,c=2*Math.sqrt(k)*.7,n=3;for(let q=0;q<n;q++){yv[i]+=((t-yb[i])*k-yv[i]*c)*dt/n;yb[i]+=yv[i]*dt/n}}}
+ if(V!==vi){vi=V;const t=fv(V,10);$('res').innerHTML='10년 뒤 '+won(t);$('sub').innerHTML='넣은 돈 '+won(V*120)+'<b>이자 '+won(t-V*120)+'</b>'}
  paint()});
 SM.on('plain',p=>{drag=null;v=0;u=Math.round(Math.max(MIN,Math.min(MAX,u)));intro=null});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(lay,100)});lay();window.DBG={get u(){return u},get v(){return v}};

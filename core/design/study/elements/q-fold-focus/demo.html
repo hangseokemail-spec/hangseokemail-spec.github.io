@@ -13,11 +13,12 @@ h1{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.25}
 #sw button::after{content:"";position:absolute;left:10px;right:10px;bottom:7px;height:3px;background:#e4572e;transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 #sw button[aria-pressed=true]{color:#14302c}#sw button[aria-pressed=true]::after{transform:none}
 @media(min-width:800px){#cap{padding:0 max(24px,calc(50vw - var(--w,400px)))}h1{font-size:26px}#cap p{font-size:15px}}
+#tip{position:fixed;font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.35;color:#14302c;pointer-events:none;word-break:keep-all}
 @media(max-height:520px){#cap p{display:none}h1{font-size:18px}#sw button{height:44px}}
 </style></head><body>
 <canvas id="c" role="button" tabindex="0" aria-label="앨범 펼치기"></canvas>
-<div id="cap"><div><h1>외할머니와 바다</h1><p id="hint">끝을 잡고 천천히 펼쳐 보세요</p></div>
-<div id="sw"><button aria-pressed="true">그날 낮</button><button aria-pressed="false">그날 밤</button></div></div>
+<div id="cap"><div><h1>외할머니와 바다</h1><p id="hint">반으로 접어 둔 사진이에요</p></div>
+<div id="sw"><button aria-pressed="true">그날 낮</button><button aria-pressed="false">그날 밤</button></div></div><div id="tip">빨간 끝을 잡고 펼쳐 보세요</div>
 <script>/* 손맛 도우미(Q팀). demo.html 안에 그대로 붙여 넣는다.
    SM.plain   참이면 '밋밋하게' 판. 바뀌면 SM.on('plain',f)
    SM.speed   1 | .25  느리게 보기. 시간은 SM.now()와 SM.dt로만 잰다
@@ -125,7 +126,10 @@ uniform sampler2D a0,a1,a2,a3,a4,a5;
 float rr(vec2 p,float r){ // 경첩 쪽(x=0)은 각지게, 바깥 끝만 둥글게
   vec2 b=vec2(G.x,G.y);vec2 q=vec2(p.x-b.x,abs(p.y)-b.y)+r;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-r;return max(d,-p.x);}
 float rr2(vec2 p,float r){vec2 b=vec2(G.x,G.y);vec2 q=vec2(p.x-b.x,abs(p.y)-b.y)+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
-float box(vec3 p){float d=rr(p.xy,G.w);vec2 w=vec2(d+2.,abs(p.z-G.z*.5)-G.z*.5+2.);return min(max(w.x,w.y),0.)+length(max(w,0.))-2.;}
+float slab(vec3 p){float d=rr(p.xy,G.w);vec2 w=vec2(d+2.,abs(p.z-G.z*.5)-G.z*.5+2.);return min(max(w.x,w.y),0.)+length(max(w,0.))-2.;}
+// 접는 판에만 빨간 천 손잡이가 바깥으로 나와 있다
+float tab(vec3 p){vec3 q=abs(p-vec3(G.x+2.,0.,G.z*.5))-vec3(13.,25.,.6);return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-1.4;}
+float box(vec3 p,float k){float d=slab(p);return k>.5?min(d,tab(p)):d;}
 vec3 pic(vec2 uv,float s){vec3 A,B;float f;
  if(s<.5){return texture2D(a0,uv).rgb;}
  float l=log2(s)+1.; // .5→0, 1→1 …
@@ -154,18 +158,18 @@ void main(){
  for(int i=0;i<2;i++){
   vec3 o,v;if(i==0){o=vec3(C.x,C.y,-C.z);v=vec3(r.x,r.y,-r.z);} // 고정된 판: 앞면이 z=0, 몸은 뒤로
   else{o=vec3(dot(C,dd),C.y,dot(C,nn));v=vec3(dot(r,dd),r.y,dot(r,nn));}
-  vec3 m=1./(v+vec3(1e-6)),t0=(vec3(-1.,-G.y-1.,-1.)-o)*m,t1=(vec3(G.x+1.,G.y+1.,G.z+1.)-o)*m,a=min(t0,t1),b=max(t0,t1);
+  vec3 m=1./(v+vec3(1e-6)),t0=(vec3(-1.,-G.y-1.,-1.)-o)*m,t1=(vec3(G.x+18.,G.y+1.,G.z+1.)-o)*m,a=min(t0,t1),b=max(t0,t1);
   float n=max(max(a.x,a.y),a.z),e=min(min(b.x,b.y),b.z);if(n>e||e<0.)continue;
-  float t=n,md=1e9;for(int j=0;j<26;j++){float d=box(o+v*t);md=min(md,d);if(d<.02||t>e+2.)break;t+=d*.96;}
+  float t=n,md=1e9;for(int j=0;j<26;j++){float d=box(o+v*t,float(i));md=min(md,d);if(d<.02||t>e+2.)break;t+=d*.96;}
   float cov=clamp(1.-(md-.03)*px,0.,1.);if(cov<=0.||t>best+.5)continue;
-  vec3 p=o+v*t;float inset=G.w*.32+2.;vec3 c;
+  vec3 p=o+v*t;float inset=8.;vec3 c;
   bool face=p.z<.12,back=p.z>G.z-.12;                      // 안쪽 면, 바깥 면
   float dS=clamp(p.x/G.x,0.,1.),edge=(back&&i==1)?rr(p.xy,G.w):rr2(p.xy,G.w);
-  // 옆면: 옅은 쇠테
-  float lum=.42+.5*abs(p.z/G.z-.45);vec3 rim=mix(vec3(.10,.17,.16),vec3(.80,.86,.83),smoothstep(.35,1.,lum+.25*sn*float(i)));
+  // 옆면: 겹겹이 쌓인 두꺼운 종이
+  vec3 rim=vec3(.90,.86,.77)*(.80+.14*sin(p.z*3.1)+.06*float(i));if(i==1&&tab(p)<slab(p))rim=vec3(.89,.30,.17)*(.93+.07*sin(p.y*2.4))*(1.-.22*smoothstep(8.,0.,p.x-G.x));
   c=rim;
   bool show=(i==0&&face)||(i==1&&(face||back));
-  if(show){c=vec3(.035,.075,.07);
+  if(show&&!(i==1&&tab(p)<slab(p))){c=vec3(.985,.968,.925)*(1.-.22*sn*float(i)*(back?.3:1.));
    float inn=(back&&i==1)?rr(p.xy,G.w)+inset:rr2(p.xy,G.w)+inset;
    // 접힌 자리에서는 두 그림이 맞닿는다
    float msk=smoothstep(.6,-.6,inn*px*.7);
@@ -173,15 +177,13 @@ void main(){
    if(plain<.5){
     float S=max(0.,sn);
     // 초점: 고정된 판은 늘 또렷하지만 위에 겹쳐 있던 자리와 이어지게 조금 흐리다
-    if(i==1){sig=96.*S*dS*dS*dS;float g0=cs>0.?.5+.5*cs:.5+.2*cs;gain=back?1.-.35*S*S:g0*(1.-.5*S*dS);}
+    if(i==1){sig=(back?26.:96.)*S*dS*dS*dS;float g0=cs>0.?.5+.5*cs:.5+.2*cs;gain=back?1.-.35*S*S:g0*(1.-.5*S*dS);}
     else{gain=cs>0.?.5+.5*cs:.5+.2*cs;}
    }else{ if(i==0)uv=toUv(vec2(p.x,p.y));else if(back)uv=toUv(vec2(p.x-G.x*.5,p.y));else uv=toUv(vec2(-p.x,p.y)); }
    im=pic(uv,sig)*gain;c=mix(c,im,msk);
-   // 잡는 손잡이: 움직이는 판의 바깥 끝 가운데 36×4
-   if(i==1&&plain<.5){vec2 k=vec2(p.x-(G.x-inset-11.),max(abs(p.y)-16.-8.*grip,0.));float d=length(k);c=mix(c,c*.72,.8*(1.-smoothstep(1.,7.,d)));c=mix(c,vec3(1.,.99,.95),(.86+.14*grip)*clamp((2.+.6*grip-d)*px+.5,0.,1.));}
    // 유리에 스치는 빛 한 줄
    if(plain<.5&&i==1){float k=dS-(1.15-1.3*S01(sn));c+=vec3(.9,1.,.97)*.10*exp(-k*k*26.)*sn*msk;}
-   if(!(back&&i==1))c*=1.-.20*exp(-p.x/(G.x*.012))*(.35+sn);c=mix(c,vec3(.55,.63,.60),smoothstep(-1.6,-.4,edge)*.7);
+   if(!(back&&i==1))c*=1.-.20*exp(-p.x/(G.x*.012))*(.35+sn);c=mix(c,vec3(.72,.66,.55),smoothstep(-1.6,-.4,edge)*.7);
   }
   if(cov>.99)best=t;col=mix(col,c,cov);
  }
@@ -198,7 +200,7 @@ function levels(cn){const W=cn.width,H=cn.height,o=[tex(W,H,cn)],fb=gl.createFra
 let W,H,dpr,tall,G,cy,sets={},night=0;
 function fit(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;tall=W<H*.95;const foot=H<520?58:tall?92:88,top=H<520?14:26,ah=H-foot-top;cy=(top+ah/2-H/2);
  if(tall){const hl=Math.min((W-28)/1.13,ah*.68,560),w=Math.min(hl*.76,ah/2.02);G=[w,Math.min(hl,w*1.36)/2]}else{const hl=Math.min(ah/1.15,(W*.92/2)*1.34,760),w=Math.min(hl*.80,W*.46);G=[w,hl/2]}
- G.push(Math.max(5,G[0]*.032),Math.max(16,G[0]*.075));document.documentElement.style.setProperty('--w',(tall?G[1]:G[0])+'px')}
+ G.push(Math.max(6,G[0]*.03),5);document.documentElement.style.setProperty('--w',(tall?G[1]:G[0])+'px')}
 const ready=()=>{const k=(tall?'t':'w')+night;if(!sets[k]){const long=1536,r=G[1]/G[0];sets[k]=tall?levels(paint(Math.round(long*r),long,night,1)):levels(paint(long,Math.round(long*r),night,0))}return sets[k]};
 let last='',drawn='';addEventListener('resize',()=>{fit();const k=tall+(G[1]/G[0]).toFixed(2);if(k!==last)sets={};last=k});fit();last=tall+(G[1]/G[0]).toFixed(2);
 
@@ -208,7 +210,7 @@ const PI=Math.PI,ax=e=>tall?-(e.clientY-(H/2+cy)):-(e.clientX-W/2); // 펴는 �
 const land=s=>{if(SM.mute||!gest)return;const c=SM.ctx(),t=c.currentTime,o=c.createGain(),n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*.12,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);n.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=s?900:1700;const g=Math.min(.5,.12+Math.abs(v)*.05);o.gain.value=g;n.connect(f);f.connect(o);o.connect(SM.out);n.start(t);const q=c.createOscillator(),h=c.createGain();q.frequency.setValueAtTime(s?120:170,t);q.frequency.exponentialRampToValueAtTime(60,t+.09);h.gain.setValueAtTime(g*.8,t);h.gain.exponentialRampToValueAtTime(.001,t+.12);q.connect(h);h.connect(SM.out);q.start(t);q.stop(t+.13);SM.buzz(8)};
 let gest=false;
 function go(t,vel){goal=t;idle=false;if(SM.plain){ease={f:a,t,s:SM.now()};v=0}else{ease=null;if(vel!==undefined)v=vel}
- cv.setAttribute('aria-label',t?'앨범 접기':'앨범 펼치기');$('#hint').textContent=t?(night?'불꽃은 접힌 쪽에 있었어요':'연은 접힌 쪽에 있었어요'):'끝을 잡고 천천히 펼쳐 보세요'}
+ cv.setAttribute('aria-label',t?'앨범 접기':'앨범 펼치기');$('#hint').textContent=t?(night?'불꽃은 접힌 쪽에 있었어요':'연은 접힌 쪽에 있었어요'):'반으로 접어 둔 사진이에요'}
 cv.onpointerdown=e=>{gest=true;SM.ctx();cv.setPointerCapture(e.pointerId);cv.classList.add('on');idle=false;ease=null;hold={x:ax(e),x0:ax(e),a0:a,t:e.timeStamp,h:[[SM.now(),a]],mv:0};if(!SM.plain){v+=a<PI/2?1.4:-1.4}};
 /* 손이 간 거리와 각도: 끝이 손을 따라가는 값(acos)과 고른 값을 반씩 섞는다. 처음 1px에 확 열리지 않게 */
 const e2a=x=>{const k=Math.max(-1,Math.min(1,x));return .5*Math.acos(-k)+.5*(k+1)/2*PI},a2e=q=>{let l=-1,h=1;for(let i=0;i<22;i++){const m=(l+h)/2;e2a(m)<q?l=m:h=m}return(l+h)/2};
@@ -226,9 +228,12 @@ SM.loop((dt,n)=>{
  else if(SM.calm){a=goal;v=0}
  else{const N=Math.max(1,Math.ceil(dt/.004));for(let i=0;i<N;i++){const h=dt/N;v+=(-K[0]*(a-goal)-K[1]*v)*h;a+=v*h;if((a>PI&&v>0)||(a<0&&v<0)){a=a<0?0:PI;if(Math.abs(v)>1.2)land(goal>0);v*=-.18}}
   if(Math.abs(a-goal)<.0008&&Math.abs(v)<.01){a=goal;v=0}}
+ // 접힌 동안은 1.12배로 크게, 펴지면서 제 크기로
+ const zoom=1+.12*Math.max(0,Math.cos(a)),tp=$('#tip'),o=Math.max(0,1-a*(hold?3:1.1));tp.style.opacity=goal>PI/2?0:o;
+ {const w=G[0]*1.12/2;tp.style.cssText+=tall?`;left:0;right:0;text-align:center;top:${H/2+cy+w+34}px`:`;left:${W/2+w+34}px;right:12px;text-align:left;top:${H/2+cy-12}px`}
  const key=[a.toFixed(5),night,W,H,dpr,SM.plain,!!hold].join();if(key===drawn)return;drawn=key;
  const T=ready();gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pf);T.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(L('a'+i),i)});
- gl.uniform2f(loc.R,cv.width,cv.height);gl.uniform4f(loc.G,...G);gl.uniform1f(loc.th,PI-a);gl.uniform1f(loc.D,G[0]*(tall?6.2:6));gl.uniform1f(loc.px,dpr);gl.uniform1f(loc.plain,SM.plain?1:0);gl.uniform1f(loc.tall,tall?1:0);gl.uniform1f(loc.grip,hold?1:0);gl.uniform2f(loc.cen,0,-cy);gl.uniform3f(loc.bg,.835,.871,.859);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
+ gl.uniform2f(loc.R,cv.width,cv.height);gl.uniform4f(loc.G,...G);gl.uniform1f(loc.th,PI-a);gl.uniform1f(loc.D,G[0]*(tall?6.2:6));gl.uniform1f(loc.px,dpr*zoom);gl.uniform1f(loc.plain,SM.plain?1:0);gl.uniform1f(loc.tall,tall?1:0);gl.uniform1f(loc.grip,hold?1:0);gl.uniform2f(loc.cen,0,-cy/zoom);gl.uniform3f(loc.bg,.835,.871,.859);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);
 });
 window.__a=x=>{idle=false;if(x!==undefined){hold={h:[],want:x*PI};a=x*PI}return a/PI};
 </script></body></html>
