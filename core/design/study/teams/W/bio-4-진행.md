@@ -1,1 +1,0 @@
-- 12/24 셋 모두 끝: w-bio-two-doors(심장), w-bio-119-bottles(콩팥), w-bio-second-meeting(면역). 화면과 흑백 인쇄 확인, 거르기 통과. 만든 코드와 원자료는 /tmp/bio-4(heart.py, model.py, kid.py, bottle.py, imm.py, imm2.py, cards.py)
