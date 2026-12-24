@@ -56,7 +56,7 @@ li label{grid-column:1/-1;margin-top:8px}
 </form>
 </main>
 <script type="module">
-import { changePassword } from '/stock/js/core/auth.js';
+import { changePassword } from '/stock/js/core/auth.js?v=20261224-7';
 const $ = (s) => document.querySelector(s), V = (s) => $(s).value;
 /* 비밀번호는 이 화면의 기억에만 있고 주소·저장소·기록에 남기지 않는다. 서버에는 https 본문으로만 보내고, 서버는 확인용 값만 둔다. */
 function row(k, s, st, note = '', ask = false) {
@@ -82,7 +82,7 @@ async function stock(id, pw, cur) {
   const r = await changePassword({ id, pw, cur });
   if (r.ok && r.oldOpen) { row('stock', 'bad', '한 번 더', '새 비밀번호로 열립니다. 옛 비밀번호를 막는 일이 남았으니 한 번 더 눌러 주세요.'); return false; }
   if (r.ok) {
-    row('stock', 'ok', r.already ? '이미 이 비밀번호' : '바꿈', r.empty ? '새 비밀번호로 로그인됩니다. 전에 저장한 노후 설계 내용은 지워지지 않았고, 자산관리사나 노후 설계가 로그인돼 있는 기기에서 이 화면을 한 번 더 누르면 옮겨집니다.' : r.already ? '' : '저장된 자료도 그대로 옮겼습니다. 다른 기기에서는 새 비밀번호로 로그인해 주세요.', r.empty);
+    row('stock', 'ok', r.already ? '이미 이 비밀번호' : '바꿈', r.empty ? '새 비밀번호로 로그인됩니다. 전에 저장한 노후 설계 내용은 지워지지 않았고, 자산관리사나 노후 설계가 로그인돼 있는 기기에서 이 화면을 한 번 더 누르면 옮겨집니다.' : r.already ? '' : r.joined ? '이 기기에서 쓰던 계정의 자료를 방금 넣으신 아이디로 옮겼습니다. 이제 어느 기기에서나 이 아이디와 새 비밀번호로 로그인해 주세요.' : '저장된 자료도 그대로 옮겼습니다. 다른 기기에서는 새 비밀번호로 로그인해 주세요.', r.empty);
     return true;
   }
   row('stock', 'bad', '확인 필요', r.error, r.need === 'cur');

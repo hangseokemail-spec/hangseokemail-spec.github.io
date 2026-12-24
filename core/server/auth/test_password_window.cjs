@@ -3,6 +3,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), c = require('crypto'), vm = require('vm'), { spawn } = require('child_process');
 const R = path.resolve(__dirname, '../../..'), T = fs.mkdtempSync(path.join(os.tmpdir(), 'pwwin-')), shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
 const OLD_R = 'radar-old', OLD_S = 'stock-old', OLD_Q = 'refs-old', NEW = 'one-new-pw', NEW2 = 'two-new-pw', ID = 'tester';
+const PUBLIC = []; // 옛 아이디 줄(공개 파일에 확인용 값이 든 것)
 let fail = 0, n = 0; const t = (m, ok, x = '') => { n++; if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + m, ok ? '' : x); };
 /* 계정 저장소 — 저장소의 Code.gs 그대로 */
 const rows = [], files = {}, props = { SHEET_ID: 's', FOLDER_ID: 'f' };
@@ -31,7 +32,7 @@ const srv = http.createServer((q, s) => {
   if (u.pathname.startsWith('/api/radar/')) { const p = http.request({ port: 8861, host: '127.0.0.1', method: q.method, path: u.pathname.replace('/api', '') + u.search, headers: { ...q.headers, 'x-radar-client-ip': String(q.headers['x-dev'] || '1') } }, (r) => { s.writeHead(r.statusCode, r.headers); r.pipe(s); }); p.on('error', () => { s.writeHead(502); s.end(); }); q.pipe(p); return; }
   if (u.pathname.startsWith('/api/')) { s.writeHead(404); return s.end(); }
   if (u.pathname.endsWith('config/backend.json')) return s.end('{"url":"http://localhost:8863/gas"}');
-  if (u.pathname.endsWith('config/accounts.json')) return s.end(JSON.stringify({ accounts: [{ h: c.createHash('sha256').update('ss-acct:' + ID).digest('hex'), role: 'master', name: '시험', remote: true }] }));
+  if (u.pathname.endsWith('config/accounts.json')) return s.end(JSON.stringify({ accounts: [{ h: c.createHash('sha256').update('ss-acct:' + ID).digest('hex'), role: 'master', name: '시험', remote: true }, ...PUBLIC] }));
   if (u.pathname.endsWith('refs_pub.json')) return s.end(JSON.stringify({ x25519: pub }));
   let f = path.join(R, u.pathname); if (f.endsWith('/')) f += 'index.html';
   try { const b = fs.readFileSync(f); s.writeHead(200, { 'content-type': mt[path.extname(f)] || 'application/octet-stream' }); s.end(b); } catch { s.writeHead(404); s.end(); }
@@ -96,6 +97,13 @@ const U = 'http://localhost:8863';
   g = await device(); s = await run(g, N(ID, NEW)); t('이미 이 비밀번호면 새 기기도 그대로 통과', Object.values(s).every((x) => x[0] === 'ok'), JSON.stringify(s));
   await g.reload(); s = await run(g, N(ID, NEW2)); t('잠금이 풀린 기기는 두 칸만으로 바뀜', Object.values(s).every((x) => x[0] === 'ok'), JSON.stringify(s));
   e = await device('/privacy/'); t('두 번째 뒤: 새것만 열림', await A(e, `async(m,a)=>{const x=await m.login(a[0],a[1]),y=await m.login(a[0],a[2]);return !x.ok&&y.ok&&m.vaultGet('ss.plans').n===123}`, [ID, NEW, NEW2]));
+  /* 계정이 둘: 옛 아이디(공개 줄에 값이 있음)를 넣고, 기기는 지금 계정으로 로그인됨 */
+  const o = await device('/privacy/'); await A(o, `async(m,a)=>{await m.signup(a);m.vaultSet('ss.plans',{memo:'묵은 자료'});await new Promise(r=>setTimeout(r,2600))}`, { id: 'oldname', email: 'a@b.co', pw: 'long-ago', pw2: 'long-ago' });
+  const or = rows.find((x) => x[1] === 'oldname'); PUBLIC.push({ h: or[0], salt: or[5], iter: or[6], ver: or[7], role: 'master', name: '시험' });
+  g = await device('/privacy/'); await A(g, `async(m,a)=>m.login(a[0],a[1])`, [ID, NEW2]); await g.goto(U + '/password/');
+  s = await run(g, N('oldname', NEW2));
+  t('다른 계정으로 로그인된 기기에서 옛 아이디를 넣어도 한 번에 끝', s.stock[0] === 'ok' && s.stock[2].includes('방금 넣으신 아이디로'), JSON.stringify(s.stock));
+  e = await device('/privacy/'); t('옛 아이디 + 새 비밀번호로 지금 자료가 열림', await A(e, `async(m,a)=>{const r=await m.login('oldname',a);return r.ok&&r.user.role==='master'&&m.vaultGet('ss.plans').n===123}`, NEW2));
   g = await device(); s = await run(g, N('nobody1', NEW2)); t('없는 아이디는 알려 줌', s.stock[0] === 'bad' && s.stock[2].includes('아이디'));
   g = await device(); for (let i = 0; i < 5; i++) await run(g, N(ID, 'bad-guess' + i, i ? { '#c-server': 'no' } : {})); s = await run(g, N(ID, NEW2)); t('다섯 번 틀리면 막힘', s.server[1] === '잠시 막힘', JSON.stringify(s.server));
   const all = fs.readFileSync(T + '/log', 'utf8') + urls.join('\n'), sec = [OLD_R, OLD_S, OLD_Q, NEW, NEW2];

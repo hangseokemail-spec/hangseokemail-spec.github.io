@@ -27,7 +27,7 @@ const idHash = (id) => sha256hex(`ss-acct:${String(id).trim().toLowerCase()}`);
 // 같은 아이디의 다음 줄(차례 1, 2 …)에 새 비밀번호로 등록하고, 옛 줄에는 '옮김' 표시(moved)만 남긴다. 아이디는 그대로다.
 const genHash = (id, g) => (g ? sha256hex(`ss-acct:${String(id).trim().toLowerCase()}#${g}`) : idHash(id));
 const isMoved = (r) => !!(r?.ok && r.box?.moved);
-const MOVED_MSG = '비밀번호가 바뀐 계정이에요. 새 비밀번호로 로그인해 주세요.';
+const MOVED_MSG = '비밀번호가 바뀐 계정이에요. 비밀번호를 바꿀 때 넣은 아이디와 새 비밀번호로 로그인해 주세요.';
 let movedAway = false, checkedAt = 0;
 /** 이 기기의 로그인이 옛 비밀번호 것이라 풀렸는지(화면이 안내 글을 띄우게) */
 export const wasMoved = () => movedAway;
@@ -236,17 +236,21 @@ export async function changePassword({ id, pw, cur }) {
       }
       return null;
     };
+    const h0 = await idHash(id), m = (await masterAccounts()).find((a) => a.h === h0), name = m ? m.name : id, role = m ? 'master' : 'member';
     let src = null;
     if (!user) await restoreSession();
-    if (user && ver && gens.some((g) => g.h === user.h)) {
+    // 주인의 계정이 둘일 때(옛 아이디와 지금 아이디): 넣은 아이디와 다른 계정으로 로그인돼 있어도 그 자료를 넣은 아이디로 옮겨 하나로 만든다(12/24 20:10)
+    const foreign = !!user && !gens.some((g) => g.h === user.h);
+    if (user && ver && (!foreign || (role === 'master' && user.role === 'master'))) {
       const r = await call('login', { h: user.h, ver });
       if (r?.ok && !isMoved(r)) {
         let v = vault; if (r.box) { const rv = await decryptObj(r.box); if ((rv._at || 0) > (vault._at || 0)) v = rv; }
         src = { h: user.h, d: { ver }, v };
       }
     }
-    if (cur && (!src || src.v._fresh)) { const o = await open(cur); if (o && !o.v._fresh) src = o; else if (!src) return { ok: false, need: 'cur', error: '옛 비밀번호가 맞지 않아요.' }; }
+    if (cur && (!src || src.v._fresh)) { const o = await open(cur); if (o && !o.v._fresh) src = o; }
     let dst = await open(pw);
+    if (foreign && src && dst && !dst.v._fresh && !src.v._fresh && (src.v._at || 0) > (dst.v._at || 0)) dst = null; // 옛 아이디의 묵은 자료 대신 지금 쓰는 자료로 새 줄
     const real = src && !src.v._fresh && src.h !== dst?.h ? src : null, write = !dst || (dst.v._fresh && real);
     clearTimeout(saveTimer); clearTimeout(pushTimer);
     const next = !dst ? (real ? { ...real.v, _at: Date.now() } : { _at: 1, _fresh: 1 }) : dst.v._fresh && real ? { ...real.v, ...dst.v, _at: Date.now() } : dst.v;
@@ -267,7 +271,6 @@ export async function changePassword({ id, pw, cur }) {
       const back = await call('login', { h: dst.h, ver: dst.d.ver });
       if (!(back?.ok && back.box?.ct) || await unseal(dst.k, back.box) !== plain) throw new Error('새 비밀번호로 연 자료가 달라요');
     }
-    const h0 = await idHash(id), m = (await masterAccounts()).find((a) => a.h === h0), name = m ? m.name : id, role = m ? 'master' : 'member';
     const oldKey = real && `ss.vault.${real.h.slice(0, 16)}`;
     user = { h: dst.h, name, role }; aesKey = dst.k; vault = next; checkedAt = Date.now(); movedAway = false;
     localStorage.setItem(vaultKey(), JSON.stringify(box));
@@ -275,7 +278,7 @@ export async function changePassword({ id, pw, cur }) {
     startSession(user, dst.d, true);
     const closed = await markMoved(real && write ? real.h : null, real?.d.ver);
     if (real && write && closed) { localStorage.removeItem(oldKey); localStorage.setItem(LOCAL_ACC, JSON.stringify(localAccounts().filter((a) => a.h !== real.h))); }
-    return { ok: true, already: !write, empty: !!next._fresh, oldOpen: !closed };
+    return { ok: true, already: !write, empty: !!next._fresh, joined: !!(real && write && foreign), oldOpen: !closed };
   } catch (e) { return { ok: false, error: `바꾸지 못했어요. 옛 비밀번호와 자료는 그대로예요(${e.message}).` }; }
 }
 
