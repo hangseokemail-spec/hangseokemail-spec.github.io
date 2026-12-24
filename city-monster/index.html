@@ -392,6 +392,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #praise{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);z-index:14;pointer-events:none;text-align:center;display:none}
 #praise.on{display:block;animation:prz 1.6s ease-out forwards}
 body:has(#praise.on) #toast{top:38%}
+body:has(#tut.on) #praise{visibility:hidden}body:has(#tut.on) #toast{top:44%} /* 처음 배우는 안내와 겹치지 않게 */
 #praise b{display:block;font:40px/1.1 Jua;color:#ffe14d;-webkit-text-stroke:5px #6a2b00;text-shadow:0 0 24px #ff9a00,0 4px 0 #6a2b00;white-space:nowrap}
 #praise small{display:block;white-space:nowrap;font:18px Jua;color:#fff;-webkit-text-stroke:3px #14121f;margin-top:4px}
 #praise .ic{display:flex;gap:6px;justify-content:center;margin-bottom:6px}#praise .ic i{width:46px;height:46px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center}#praise .ic i svg{width:26px;height:26px}#praise .ic em{font:30px Jua;color:#fff;font-style:normal;align-self:center}
