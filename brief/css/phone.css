@@ -83,3 +83,15 @@
 /* 굵은 글은 자간을 좁히면 띄어쓰기가 붙어 보인다: 휴대폰은 자간 0, 넓은 화면의 좁힌 제목은 빈칸만 조금 넓힘 */
 @media(max-width:760px){body :not(svg):not(svg *){letter-spacing:0!important}.nf-h{letter-spacing:-.02em!important}#v-desk .dk-st tbody td{letter-spacing:-.06em!important;font-size:12.2px}#v-desk .dk-st td{border-left-width:2px}#v-desk .dk-st tbody th{font-size:12.4px;letter-spacing:-.05em!important;padding:0}#v-desk .dk-st col.c0{width:27.6%}#v-desk .dk-st col:nth-child(2){width:15.9%}#v-desk .dk-st col:nth-child(3){width:17%}#v-desk .dk-st col:nth-child(n+4){width:19.75%}}
 @media(min-width:761px){.nf-h,.nf-ev b,.nf-ev .w,.nf-ov .l h2,.hn-l .t,.hn-l .v small,.hn-d h2,.hn-d .core,.hn-2 h3,.hx-panel.wide .ar h2,.ne-c h3,.nt-hd h1,.ne-p button,.ae-t2 h2,#v-front h2,#v-hot h2,.ne h2,.nt h2,h1.head,h1.mt{word-spacing:.06em}}
+/* 컴퓨터 창이 낮으면 글자를 눌러 겹치게 하지 않고 지면 높이를 830px로 두어 아래로 넘겨 본다 */
+@media (min-width:1100px) and (max-height:829px){
+  :root{--pageh:calc(830px - var(--hd));--body:702px}
+  .nf{grid-template-rows:44px minmax(0,1fr) 240px}
+  #v-chart.on:has(.ch-main),#v-port.on{height:755px}
+}
+/* Model Port: 목적을 펴면 그동안 소개 글을 접어 막대가 눌리지 않게 */
+@media (min-width:1100px){.po-card:has(.po-pb[aria-expanded="true"]) .po-th{display:none}}
+/* 핫이슈 목록의 숫자 설명: 괄호나 한 글자만 다음 줄로 떨어지지 않게 */
+@media (min-width:761px){.hn-l .v small,.hn-l .t{text-wrap:balance}}
+/* 시장을 이긴 상품: 긴 상품 이름이 한 줄에 들어가게 한 줄로 세운다 */
+@media (min-width:1300px){.nt .ae1-ovb .ae-win .ae-list.many{grid-template-columns:minmax(0,1fr)}}

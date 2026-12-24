@@ -301,10 +301,10 @@
         const seg = []; let cur = null, wt = 0;
         for (const w of row.ws) { if (w.atom || w.multi) { cur = null; continue; } if (cur && cur.node === w.node) { wt += (w.s - cur.e + w.ch) * w.fs; cur.e = w.e; } else { seg.push(cur = {node: w.node, s: w.s, e: w.e, ls: w.ls}); wt += w.ch * w.fs; } }
         const sl = room(edge(p, row) - row.right); let e = wt ? Math.min(p.cap, sl / wt) : 0;
-        if (p.forced && wt) { e = Math.min(.22, Math.max(0, (edge(p, row) - row.right - .6) / wt)); if (D.words != null && e > .1) p.loose = 1; for (const s of seg) p.cut.push({...s, x: e, ri, wt, edge: edge(p, row)}); continue; }   // 박은 줄바꿈 앞 줄은 브라우저가 양쪽 정렬을 안 하므로 자간으로 끝까지 채운다
+        if (p.forced && wt) { e = Math.min(.22, Math.max(0, (edge(p, row) - row.right - .6) / wt)); if (D.words != null && e > .07) p.loose = 1; for (const s of seg) p.cut.push({...s, x: e, ri, wt, edge: edge(p, row)}); continue; }   // 박은 줄바꿈 앞 줄은 브라우저가 양쪽 정렬을 안 하므로 자간으로 끝까지 채운다
         // '모든 글' 모드: 상한을 넘는 몫이 낱말 사이를 0.3글자 넘게 더 벌리면 그 줄만 자간을 조금 더(최대 0.22em) — 낱말은 쪼개지 않고 글자 사이로 고르게(12/12 석스님 "자간을 조금씩 조정해서 보기 좋게")
         if (ALL && CAPX == null && wt && !p.chars) { const gaps = Math.max(1, row.ws.filter((w, i) => i && !w.glue && !w.adj).length), fs = p.fs; if ((sl - e * wt) / gaps > fs * .3) e = Math.min(.22, Math.max(e, (sl - fs * .3 * gaps) / wt)); }
-        if (D.words != null && e > .1) p.loose = 1;   // 한 줄이 글자 폭의 10%보다 더 벌어질 문단은 왼쪽 정렬로 둔다(12/24 석스님)
+        if (D.words != null && e > .07) p.loose = 1;   // 한 줄이 글자 폭의 7%보다 더 벌어질 문단은 왼쪽 정렬로 둔다(12/24 석스님)
         if (e < .0015) continue;
         for (const s of seg) p.cut.push({...s, x: e}); } }
     for (const p of P) if (p.kids && !p.no) p.h = p.el.getBoundingClientRect().height;   // 안쪽 문단의 자간이 바뀐 뒤 높이

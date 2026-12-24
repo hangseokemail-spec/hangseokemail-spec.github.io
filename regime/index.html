@@ -17,8 +17,8 @@
 :root{--px:clamp(16px,3.6vw,52px);--fs:clamp(16px,1.32vw,18px);--sm:clamp(14px,1.13vw,15.5px)}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-h1{font-size:clamp(30px,4.5vw,62px);line-height:1.08;letter-spacing:-.035em;margin:0;font-weight:700}
-h2{font-size:clamp(21px,2.3vw,31px);line-height:1.2;letter-spacing:-.025em;margin:0 0 4px;font-weight:700}
+h1{font-size:clamp(30px,4.5vw,62px);line-height:1.08;letter-spacing:-.025em;margin:0;font-weight:700}
+h2{font-size:clamp(21px,2.3vw,31px);line-height:1.2;letter-spacing:-.01em;margin:0 0 4px;font-weight:700}
 h3{font-size:clamp(16px,1.4vw,19px);line-height:1.35;margin:0 0 2px;font-weight:700}
 p{margin:0;max-width:74ch;text-wrap:pretty}.sub{color:var(--sub)}.small{font-size:var(--sm);line-height:1.5;color:var(--sub)}
 b,strong{font-weight:700}
@@ -41,13 +41,13 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .headline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 56px;align-items:end}
 #lead{margin-top:8px;font-size:clamp(16px,1.45vw,20px);line-height:1.45}
 .do{display:flex;gap:0 clamp(18px,2.6vw,38px)}.do span{display:block;font-size:var(--sm);color:var(--sub)}.do b{font-size:clamp(18px,1.95vw,27px);line-height:1.25;letter-spacing:-.02em;white-space:nowrap}
-#split{flex:none;height:clamp(78px,15.5vh,158px);display:flex;margin:clamp(12px,2.2vh,24px) calc(var(--px)*-1) 8px}
+#split{flex:none;height:clamp(94px,15.5vh,158px);display:flex;margin:clamp(12px,2.2vh,24px) calc(var(--px)*-1) 8px}
 #split>div{container-type:inline-size;color:#171513;display:flex;flex-direction:column;justify-content:space-between;padding:10px 0 12px clamp(7px,1.2vw,18px);overflow:hidden}#split>div:first-child{padding-left:var(--px)}
 #split>.s-up,#split>.s-top,#split>.s-down{color:#fff}
 #split strong{font-size:clamp(24px,54cqw,min(9.2vh,92px));line-height:.92;letter-spacing:-.045em}#split span{font-weight:600;font-size:clamp(14px,1.35vw,18px);line-height:1.3;white-space:nowrap}
 #split small{font-size:1em}@container (max-width:92px){#split small{display:none}}@container (max-width:50px){#split span{display:none}#split strong{margin-top:auto}}@container (max-width:26px){#split strong{display:none}}
 .charthd{display:flex;justify-content:space-between;align-items:baseline;gap:4px 24px;margin-top:clamp(8px,2vh,22px)}
-#chart{flex:1 1 0;min-height:150px;margin-top:6px;touch-action:pan-y}
+#chart{flex:1 1 0;min-height:210px;margin-top:6px;touch-action:pan-y}
 #sayrow{display:flex;align-items:center;gap:14px;min-height:46px;margin-top:4px}#say{flex:1;font-size:clamp(16px,1.45vw,20px);line-height:1.4}#reset{white-space:nowrap;min-height:40px}
 .tag{display:inline-block;padding:0 8px;color:#171513;font-weight:700;white-space:nowrap}.tag.down,.tag.up,.tag.top{color:#fff}
 #mean{max-width:none}#gb{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -79,7 +79,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #past{--card:light-dark(#fff,#191c22);--line:light-dark(#10213f,#eef2f8);--then:light-dark(#8094b8,#7188ae);--land:light-dark(#d5dcea,#2c3442);--same:light-dark(#93a5c4,#5d7196);--pk:light-dark(#c08414,#e0a63c);--day:light-dark(#edf1f8,#232936);--rise:light-dark(#c22f21,#f07a6a);--fall:light-dark(#1f4e9e,#8db8ee);background:light-dark(#eceff5,#0e1014);padding:clamp(8px,1.6vh,16px) clamp(8px,1.3vw,18px);gap:clamp(7px,1.2vh,12px)}
 #past>*{border-radius:18px}
 .ban{flex:none;background:linear-gradient(105deg,#0f1f3c,#1d3a68);color:#fff;padding:clamp(14px,2.2vh,22px) clamp(18px,2.2vw,30px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px clamp(20px,3vw,44px);align-items:center}
-.ban h2{font-size:clamp(23px,2.6vw,36px);margin:0;letter-spacing:-.035em}.ban p{font-size:clamp(15px,1.25vw,17px);color:#c9d5ea;max-width:none}.ban b{color:#fff}
+.ban h2{font-size:clamp(23px,2.6vw,36px);margin:0;letter-spacing:-.01em}.ban p{font-size:clamp(15px,1.25vw,17px);color:#c9d5ea;max-width:none}.ban b{color:#fff}
 #whyb{margin-top:10px;border:0;border-radius:22px;background:#fff;color:#10213f;padding:0 18px;font-size:clamp(15px,1.2vw,17px)}#whyb:focus-visible,#why3 :focus-visible{outline-color:var(--pk)}
 .odds{display:flex;height:clamp(28px,4vh,40px);border-radius:9px;overflow:hidden;margin-top:8px;font-weight:700;font-size:clamp(15px,1.35vw,19px)}.odds span{display:flex;align-items:center;padding:0 12px;white-space:nowrap;flex:1 1 0;overflow:hidden;color:#fff}.odds .p{background:#c93a2b}.odds .m{background:#3a69b8;flex:1 0 auto}
 #cs{flex:1 1 0;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(7px,1vw,12px)}
@@ -122,6 +122,16 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
  #cs.four{grid-auto-rows:auto;grid-template-rows:repeat(3,minmax(0,1fr)) minmax(0,1.42fr)}#cs.four .sc .r{font-size:22px;line-height:1.1}#cs.four .sc .r.na{font-size:17px}#cs.four .sc:not(.pk) p{display:none}.sc p{letter-spacing:-.03em}#shut{right:0;top:0}.lo{padding:6px 8px 7px}.mp{grid-template-columns:36px minmax(0,1fr) 36px;gap:0 5px}.mp button{height:46px;min-height:46px}#map{height:50px}#ev{gap:4px;justify-content:space-between;margin-top:5px}#ev>span,#ev em{display:none}#ev button{padding:0 clamp(3px,1.5vw,7px);font-size:14px;letter-spacing:-.05em;min-height:40px;border-radius:10px}
  #why3{width:calc(100vw - 16px);max-height:calc(100dvh - 12px);padding:5px 14px 8px}#why3 header h2{font-size:20px}.how{grid-template-columns:minmax(0,1fr);gap:4px;margin:4px 0 8px}.how>div{padding:4px 10px;border-radius:10px}.how h3{font-size:15px;margin:0}.how p{font-size:14px;line-height:1.35}#why3>h3{font-size:15px}#hist{height:clamp(54px,9vh,72px);margin-top:0}.vs{font-size:14px;margin-top:6px;letter-spacing:-.03em}.vs th,.vs td{padding:2px 4px;line-height:1.45}.vs th:first-child{width:27%}.vs mark{padding:1px 3px;margin-right:-3px}#why3 .end{line-height:1.36;margin-top:4px}
 }
+/* 낮은 컴퓨터 창: 글자를 누르지 않고 칸을 나눠 보여 준다 */
+@media(min-width:701px){#now.subs>.chips{margin-top:14px}#now.subs #ga{display:flex;flex-direction:column}#now.subs #split{flex:0 1 250px;height:auto}}
+@media(min-width:701px) and (max-height:780px){#split strong{font-size:clamp(24px,54cqw,7.6vh)}#why3{padding-top:12px;padding-bottom:12px}#why3 h2{font-size:21px}.how{margin:8px 0}.how>div{padding:8px 14px}#hist{height:58px}.vs{margin-top:4px}.vs th,.vs td{padding-top:2px;padding-bottom:2px;line-height:1.4}#why3 .end{margin-top:8px}}
+/* 휴대폰보다 넓지만 좁은 창: 반으로 나눈 컴퓨터 창, 세운 태블릿 */
+@media(min-width:701px) and (max-width:1100px){
+ #ev>span,.hd .nm{display:none}#ev{justify-content:space-between}#ev button{padding:0 clamp(6px,1.2vw,15px)}
+ .sc .r small{display:block;margin:0}#cs.four .sc{padding-left:12px;padding-right:12px}.sc.pk h3{padding-right:26px;font-size:15px}.sc.pk .tag{font-size:13px;padding:0 5px}.sc p{font-size:14.5px;line-height:1.4}
+ #sim>div>:first-child{text-wrap:balance}
+}
+@media(min-width:701px) and (max-width:860px){#ev em{display:none}.sc.pk h3{flex-wrap:wrap;gap:0 8px}#ev button{flex:1}}
 /* 휴대폰: 한 화면에 눌러 담지 않는다. 칸마다 제 높이를 갖고 모자라면 아래로 민다(글자가 겹치거나 잘리지 않게, 12/24 석스님) */
 @media(max-width:700px){
  :root{--sm:15.5px}body{-webkit-text-size-adjust:100%}
@@ -298,7 +308,7 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
  const G={trend:[-12,12],credit:[-10,6],jobs:[0,40],curve:[-2,4]},E={trend:a=>`지수가 200일 평균보다 ${Math.abs(a.value)}% ${a.value<0?'아래':'위'}입니다. 아래로 내려가면 켜집니다.`,credit:a=>`위험한 회사채(HYG)가 국채(IEF)보다 석 달 새 ${Math.abs(a.value)}% ${a.value<0?'더 떨어졌습니다':'더 올랐습니다'}. 3% 넘게 떨어지면 켜집니다.`,jobs:a=>`4주 평균 ${a.level?.toLocaleString('ko-KR')}건으로 1년 최저${a.value<.5?' 수준입니다':`보다 ${a.value}% 많습니다`}. 12% 넘게 늘면 켜집니다.`,curve:a=>`10년 금리가 3개월 금리보다 ${Math.abs(a.value)}%포인트 ${a.value<0?'낮습니다':'높습니다'}. 역전되면 켜집니다.`};
  $('alh').textContent=n==null?'매크로 경보, 자료가 부족합니다':n==0?'매크로 경보는 모두 꺼져 있습니다':`매크로 경보는 4개 중 ${n}개가 켜져 있습니다`;
  $('al').innerHTML=v.alarms.map(a=>{const[g0,g1]=G[a.id],q=x=>Math.min(98,Math.max(2,(x-g0)/(g1-g0)*100));
-  return `<div class="al"><h3>${esc(a.name)}</h3><div class="tr">${a.on==null?'':`<i style="${a.bad=='아래'?`left:0;width:${q(a.line)}%`:`left:${q(a.line)}%;right:0`}"></i><u style="left:${q(a.line)}%"></u><em style="left:${q(a.value)}%"></em>`}</div><div class="st ${a.on?'on':''}">${a.on==null?'자료 없음':(a.danger==null?'':a.danger+'점 ')+(a.on?'켜짐':'꺼짐')}</div><p>${a.on==null?'최신 수치가 없어 계산에서 뺐습니다.':E[a.id](a)}${a.asof?`<span class="dt"> (${kd(a.asof)} 자료)</span>`:''}</p></div>`}).join('');
+  return `<div class="al"><h3>${esc(a.name)}</h3><div class="tr">${a.on==null?'':`<i style="${a.bad=='아래'?`left:0;width:${q(a.line)}%`:`left:${q(a.line)}%;right:0`}"></i><u style="left:${q(a.line)}%"></u><em style="left:${q(a.value)}%"></em>`}</div><div class="st ${a.on?'on':''}">${a.on==null?'자료 없음':(a.danger==null?'':a.danger+'점 ')+(a.on?'켜짐':'꺼짐')}</div><p>${a.on==null?'최신 수치가 없어 계산에서 뺐습니다.':E[a.id](a)}${a.asof?`<span class="dt nw"> (${kd(a.asof)} 자료)</span>`:''}</p></div>`}).join('');
  const bar=(t,x,me)=>`<div class="bar ${me?'me':''}"><span>${t}</span><b>${pc(x)}</b><div><i style="width:${x*100}%"></i></div></div>`,col=(x,t,d,me,u)=>`<div class="${me?'me':''}"><div class="box"><i style="height:${x*100}%"></i>${u!=null?`<u style="bottom:${u*100}%"></u>`:''}${u!=null?`<em style="bottom:${u*100}%">${pc(u)}</em><b>`:`<b style="bottom:${x*100}%">`}${pc(x)}</b></div>${t?`<strong>${t}</strong>`:''}<span>${d}</span></div>`;
  const st=h.storm,mine=n==null?-1:n<=1?0:n==2?1:2;$('storm').innerHTML=st.map((x,i)=>col(x.bear,['0~1개','2개','3개 이상'][i]+(mine==i?', 지금':''),x.days.toLocaleString('ko-KR')+'일',mine==i)).join('');
  $('stormn').textContent=`1967년 이후 그 상태였던 날을 모두 센 비율이라, 길게 이어진 하락장 몇 번이 크게 반영됩니다. 경보가 새로 3개가 된 때만 세면 ${st[2].starts}번 중 ${st[2].starts_hit}번이었습니다.`;
@@ -330,7 +340,7 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
   const now=part(Z,-HALF,0),W=I.map(i=>part(i,-HALF,QT)),V=[...W.flat(),...now].map(a=>a[1]),lo=Math.min(...V),hi=Math.max(...V);
   [...el.children].forEach((c,q)=>{const s=c.querySelector('svg'),w=s.clientWidth,h=s.clientHeight,sm=innerWidth<=700,A=W[q].filter(a=>a[0]>=0),B0=W[q].filter(a=>a[0]<=0),B=h-(sm?2:24),T=sm?3:10,x=j=>5+(j+HALF)/(HALF+QT)*(w-14),y=v=>B-5-(v-lo)/(hi-lo)*(B-T-10),P=a=>'M'+a.map(p=>x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('L'),E=A.at(-1),col=E[1]==0?'var(--sub)':E[1]>0?'var(--rise)':'var(--fall)',tx=(X,Y,t,f,x='')=>`<text x="${X}" y="${Y}" font-size="${sm?14:15}" style="fill:var(--${f})" ${x}>${t}</text>`,pre=[...B0,...now].map(a=>a[1]),low=y(Math.min(...pre)),top=y(Math.max(...pre)),ly=B-low>top?B-8:T+12;
    s.innerHTML=`<rect x="${x(0)}" y="0" width="${x(QT)-x(0)}" height="${B}" rx="8" fill="var(--day)"/><line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="var(--then)" stroke-dasharray="2 5"/>${E[0]?`<path d="${P(A)}L${x(E[0])} ${y(0)}Z" fill="${col}" opacity=".16"/>`:''}<path d="${P(B0)}" fill="none" stroke="var(--then)" stroke-width="${sm?2.6:4}" stroke-linejoin="round"/><path d="${P(now)}" fill="none" stroke="var(--line)" stroke-width="${sm?2:3.5}" stroke-linejoin="round"/><path d="${P(A)}" fill="none" stroke="${col}" stroke-width="${sm?3.4:6}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(0)}" cy="${y(0)}" r="${sm?4.5:7}" fill="var(--line)" stroke="var(--card)" stroke-width="2"/><circle cx="${x(E[0])}" cy="${y(E[1])}" r="${sm?4.5:7}" fill="${col}" stroke="var(--card)" stroke-width="2"/>`+
-    `<path d="M2 ${ly-5}h16" stroke="var(--line)" stroke-width="3.5"/>${tx(22,ly,'지금','ink','font-weight="700"')}<path d="M${sm?56:60} ${ly-5}h16" stroke="var(--then)" stroke-width="4"/>${tx(sm?76:80,ly,'그때','sub')}`+(sm?'':tx(5,h-3,'여섯 달 전','sub')+tx(x(0),h-3,'그날','sub','text-anchor="middle"')+tx(x(QT),h-3,'석 달 뒤','sub','text-anchor="end"'))})}
+    `<path d="M2 ${ly-5}h16" stroke="var(--line)" stroke-width="3.5"/>${tx(22,ly,'지금','ink','font-weight="700"')}<path d="M${sm?56:60} ${ly-5}h16" stroke="var(--then)" stroke-width="4"/>${tx(sm?76:80,ly,'그때','sub')}`+(sm?'':tx(5,h-3,'여섯 달 전','sub')+(w<270?'':tx(x(0),h-3,'그날','sub','text-anchor="middle"'))+tx(x(QT),h-3,'석 달 뒤','sub','text-anchor="end"'))})}
  let mb='',mk='',mx,my;function dmap(){const s=$('map'),w=s.clientWidth,ht=s.clientHeight;if(!w)return;scenes();const B=ht-17,sm=w<500,T=sm?4:20;
   if(mk!=w+'x'+ht){mk=w+'x'+ht;const l=M.map(m=>Math.log(m[1])),v0=Math.min(...l),v1=Math.max(...l);mx=i=>i/Z*w;my=a=>B-4-(Math.log(a)-v0)/(v1-v0)*(B-T-6);const sh=(a,b)=>{let d=`M${mx(a).toFixed(1)} ${B}`;for(let q=a;q<=b;q++)d+=`L${mx(q).toFixed(1)} ${my(M[q][1]).toFixed(1)}`;return d+`L${mx(b).toFixed(1)} ${B}Z`};
    mb=`<path d="${sh(0,Z)}" fill="var(--land)"/>`;let d='';for(let i=0;i<Z;i++)if(hit(i)){let j=i;while(j<Z&&hit(j))j++;d+=sh(i,j);i=j}mb+=`<path d="${d}" fill="var(--same)"/>`;
@@ -369,6 +379,6 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
 }
 </script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=5" data-all data-skip=".tb,.cols,.bar>span,h2,h3,#split,#say,.two,.do,#jump,#past h2,.gl,.hd,.chips,.steps p,.how p,#ps,#sum,#lead,#miss *,.al p" defer></script>
+<script src="/core/ui/textfit.js?v=6" data-all data-words data-skip=".tb,.cols,.bar>span,h2,h3,#split,#say,.two,.do,#jump,#past h2,.gl,.hd,.chips,.steps p,.how p,#ps,#sum,#lead,#miss *,.al p,.sc p,#ev,#src" defer></script>
 </body>
 </html>
