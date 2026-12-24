@@ -11,3 +11,5 @@ window.MOOD = {
   luchador: GRIT, crabsmith: GRIT, yeti: { ...FLAT, shine: 0, look: [.4, -.7] }, bawoo: { shine: 0 }, wheelchair: { shine: 0 }, mole: { shine: 0 },
   gumiho: { ...FLAT, mouthSkew: 1.4, lidU: .5, browOut: .6 }, crow: { ...FLAT, mouthSkew: 1.4, lidU: .6, browSkew: .7 }, witch: { ...FLAT, mouthW: .6, browIn: -.4, look: [.6, -.5] }, harpy: { ...FLAT, browIn: -.4, lidU: .8 }, beetletank: { ...GRIT, browIn: -.7 }, slimeking: { ...FLAT, mouthCurve: -.5, lidU: .6 }, scarecrow: { ...FLAT, mouthCurve: -.3, browIn: .7 },
 };
+/* 고치기 전 얼굴로 되돌릴 캐릭터. 이름을 넣으면 시트, 모음, 내려받는 그림이 모두 옛 얼굴로 나온다. 보기: new Set(['nari', 'baker']) */
+window.OLD_FACE = new Set([]);
