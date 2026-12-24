@@ -215,3 +215,30 @@ with tempfile.TemporaryDirectory() as h:
     L_('2026-12-17', '2026-12-20T10:00')
     assert ps('2026-12-18') == '2026-12-16' and ps('2026-12-21') == '2026-12-18'   # 판단 시각(12/19 09:06) 뒤에 적은 결정은 뺌
 print('test_stance ok(판단 시각까지의 재료)')
+
+
+# 12/24: 꼭 앉을 자리(네온·아스트라)가 빠지면 잠정 — current를 안 바꾸고 반영 안 함, 급한 날은 확정+recheck, 다음 회차가 다시 열어 확정
+with tempfile.TemporaryDirectory() as h:
+    t = dt.datetime(2026, 12, 26, 8, 10, tzinfo=S.KST)
+    op = {'day': '2026-12-26', 'ids': {'gpt': 'a', 'gemini': 'b', 'muse': 'c'}, 'decide_at': '2026-12-26T07:55+09:00',
+          'paths': {'gpt': 'out/a.json', 'gemini': 'out/b.json', 'muse': 'out/c.md'}, 'why': ['토요일 정기(포트 협의체 앞)'],
+          'moves': {'S&P500': {'chg': -0.4}, '나스닥100': {'chg': -0.6}}}
+    put(h, 'core/stance/open/2026-12-26.json', op)
+    put(h, 'out/a.json', {'direction': '중립', 'phase': '상승'})
+    r = S.decide(h, '2026-12-26', t, dry=True)
+    assert '잠정' in r['task'] and '한 파일만' in r['task'] and 'provisional' in r['task'], r['task'][:300]
+    put(h, 'core/stance/open/2026-12-26.json', {**op, 'moves': {'S&P500': {'chg': -3.1}}})
+    r = S.decide(h, '2026-12-26', t, dry=True)
+    assert 'recheck' in r['task'] and '두 파일만' in r['task']          # 급락 날은 멈추지 않고 확정
+    put(h, 'out/b.json', {'direction': '중립', 'phase': '상승'})
+    put(h, 'core/stance/open/2026-12-26.json', op)
+    r = S.decide(h, '2026-12-26', t, dry=True)
+    assert '잠정' not in r['task'] and 'recheck' not in r['task']      # 둘 다 오면 평소대로
+    put(h, 'core/stance/current.json', good)
+    put(h, 'core/stance/log/2026-12-26.json', {**good, 'day': '2026-12-26', 'provisional': True, 'missing': ['네온']})
+    assert S.apply(h, h, '2026-12-26', t, dry=True) is None             # 잠정은 반영·카드 안 함
+    assert S.lint(h, '2026-12-26') == 0                                 # 잠정은 current와 달라도 모양만 봄
+    assert S.provisional_before(h, '2026-12-27')['day'] == '2026-12-26'
+    put(h, 'core/stance/log/2026-12-27.json', {**good, 'day': '2026-12-27'})
+    assert S.provisional_before(h, '2026-12-28') is None               # 확정이 뒤에 있으면 다시 안 엶
+print('test_stance ok(잠정 결론)')
