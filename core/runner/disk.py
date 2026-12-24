@@ -377,7 +377,7 @@ def watch(a):
     gb = dead_bundles()
     clones = clean_clones()
     linked = dedupe_clones()
-    shared = share_objects()
+    shared = {'gb': 0, 'bad': []}   # 12/24 20:42 시험이 한 번 실패해 원인을 찾을 때까지 끔
     if df('/')['pct'] >= 85:   # npm 내려받기 캐시는 다시 받으면 되는 것(12/23 약 1GB)
         cache = os.path.join(ROOT, 'home', '.npm', '_cacache')
         if os.path.isdir(cache) and not any(o.startswith(cache) for o in open_paths()):
