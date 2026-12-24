@@ -134,6 +134,30 @@ def diag():
     return d
 
 
+def fix_eol(st):
+    """허브 사본의 줄바꿈을 저장소 그대로(LF)로 — 처음 받을 때 autocrlf가 켜져 있으면 CRLF로 바뀐 파일이 남아
+    무거운 계산이 깨진다(12/24 20:55·21:33 차트 모델 파일 LightGBM 'Model format error'). 하루 한 번, 바뀐 파일만 다시 받음."""
+    mark = os.path.join(BASE, 'eol.stamp')
+    if os.path.exists(mark) and time.time() - os.path.getmtime(mark) < 86400:
+        return
+    git('config', 'core.autocrlf', 'false')
+    rc, out = git('ls-files', '--eol', timeout=600)
+    if rc != 0:
+        return
+    bad = [ln.split('\t', 1)[1] for ln in out.splitlines() if '\t' in ln and ln.split()[0] == 'i/lf' and ln.split()[1] == 'w/crlf']
+    for i in range(0, len(bad), 200):
+        part = bad[i:i + 200]
+        for f in part:
+            try:
+                os.remove(os.path.join(HUB, f))
+            except OSError:
+                pass
+        git('checkout', '-q', '--', *part)
+    open(mark, 'w').close()
+    if bad:
+        st['eol'] = f'CRLF로 바뀐 파일 {len(bad)}개를 저장소 그대로 다시 받음'
+
+
 def heavy(cfg, st):
     H = os.path.join(HUB, 'core', 'heavy')
     allow = json.load(open(os.path.join(H, 'allow.json'), encoding='utf-8'))['items']
@@ -231,6 +255,7 @@ def main():
                 st['deploy'] = f'{type(e).__name__}: {str(e)[:300]}'
         beat(st)
         if cfg.get('heavy'):
+            fix_eol(st)
             heavy(cfg, st)
         st.setdefault('heavy', '할 일 없음' if cfg.get('heavy') else '꺼짐')
     except Exception as e:  # noqa: BLE001

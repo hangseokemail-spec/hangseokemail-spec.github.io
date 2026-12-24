@@ -133,6 +133,12 @@ def main():
         doc['yahoo_kr_late_sec'] = {k: round(now - v['timestamp'][-1]) for k, v in d.items() if v.get('timestamp')}
     except Exception as e:  # noqa
         doc['yahoo_kr_late_sec'] = f'{type(e).__name__} {e}'[:160]
+    try:                                   # 데몬이 장중 5분마다 스스로 잰 지연 — 이 작업이 장이 끝난 뒤 돌아도 남는다
+        with open(os.path.join(live, 'lag.jsonl'), encoding='utf-8') as f:
+            lag = [json.loads(x) for x in f.read().splitlines() if x]
+        doc['lag'] = {m: [x for x in lag if x.get('mk') == m][-30:] for m in ('us', 'kr')}
+    except (OSError, ValueError) as e:
+        doc['lag'] = type(e).__name__
     json.dump(doc, open(A.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(json.dumps(doc, ensure_ascii=False)[:1500])
 

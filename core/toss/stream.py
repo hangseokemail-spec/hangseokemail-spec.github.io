@@ -440,7 +440,8 @@ class Stream:
             self.write()
 
     def run(self):
-        from sweep import Sweep
+        from sweep import Lag, Sweep
+        Lag(HUB, self.live_dir).start()                              # 화면이 받는 값의 지연을 스스로 잼
         Sweep(HUB, ROOT, self.live_dir, self.state_dir).start()     # 100종목 밖과 국내까지(core/toss/sweep.py)
         wait = 5
         sd_notify('READY=1')

@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T23:56:09+09:00",
+ "updated": "2026-12-25T00:10:23+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261223-0942-b-결과-해석실깊이판.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:43:58+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwFfsx1cCR2eeh7b8K"
-  },
   "core/b/inbox/20261223-app-fresh-ta-build.md": {
    "app": "b",
    "status": "fired",
@@ -465,6 +459,11 @@
    "app": "a-takeover",
    "status": "no-route",
    "at": "2026-12-24T23:56:09+09:00"
+  },
+  "core/signal/game/inbox/20261225-0018-a-takeover-우르릉-5번-완성과-남은-탈.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-25T00:10:23+09:00"
   }
  }
 }
