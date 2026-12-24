@@ -45,8 +45,8 @@
    "name": "seoks-cli-agents",
    "src": "core/skills/seoks-cli-agents/SKILL.md",
    "pan": "2026-12-24",
-   "sha": "352b90dab8d4",
-   "bytes": 5458,
+   "sha": "f548cba3e2e4",
+   "bytes": 5906,
    "accounts": "AB"
   },
   {
@@ -61,8 +61,8 @@
    "name": "seoks-design",
    "src": "core/skills/seoks-design/SKILL.md",
    "pan": "2026-12-24",
-   "sha": "28358d7187b2",
-   "bytes": 13236,
+   "sha": "bd09d89e082c",
+   "bytes": 14008,
    "accounts": "AB"
   },
   {
@@ -101,8 +101,8 @@
    "name": "seoks-hub-register",
    "src": "core/skills/seoks-hub-register/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "d99d25b5ec22",
-   "bytes": 8934,
+   "sha": "7b7c914b042e",
+   "bytes": 8975,
    "accounts": "AB"
   },
   {
