@@ -17,7 +17,7 @@
   값이 고쳐지거나 없던 숫자가 나오면 같은 신호라도 다시 '대기'. 회의 파일을 쓰고 줄을 못 쓴 채 멈춰도 회의 파일에서 되살린다(settle).
 
 회의 순서(장부 wealth/acct/meet/<이름>/): ask.json·dossier.json → 아스트라·네온이 따로 답함 → Fable이 draft.json → 바꾸는 계좌가 있으면 그 초안을 draft-r1.json으로 굳혀 아스트라가 검토
-  → Fable이 decision.json(검토받은 것과 비중·현금이 하나라도 다르면 다시 굳혀 검토) → 그대로면 기록만, 바꾸면 Opus가 판단 파일을 씀 → acct.py sync가 검사해 기록 → applied.json
+  → Fable이 decision-r1.json(회차마다 새 파일, 검토받은 것과 비중·현금이 하나라도 다르면 다시 굳혀 검토) → 그대로면 기록만, 바꾸면 Opus가 판단 파일을 씀 → acct.py sync가 검사해 기록 → applied.json
 아스트라나 네온이 답하지 않으면 초안으로 가지 않고, 추천은 바뀌지 않은 채 그 계좌는 '다시 보는 중'으로 남는다. 네온이 한도에 걸리면 seoks-cli-agents의 다음 길(제미나이 채팅 등)로 같은 물음을 하고
 그 답을 council-out/<네온 일감 이름>.sub.json에 model(답한 모델)과 reason(네온을 못 부른 이유, 오류 글 그대로)을 함께 넣는다. 누가 대신했는지는 seat_neon.json과 추천의 협의체 칸에 남는다.
 공개 허브에 쓰는 일감에는 장부 경로만 적는다(종목·비중·계좌 없음).
@@ -51,7 +51,8 @@ WEEK_AT = 8                         # 토요일 이 시각부터 정기 회의
 RETRY_H, TRIES = 20, 3              # 보류로 끝난 신호를 다시 회의에 올리는 간격 · 이만큼 되풀이되면 고장 편지
 SAID = {'의견': ('result', ('그대로', '바꿈', '첫 추천')), '검토': ('ok', ('찬성', '반대'))}
 CHANGE = ('바꿈', '첫 추천')
-INSTEAD = r'제미나이|gemini|네온|neon|뮤즈|muse|피클|pickle'      # 네온이 한도일 때 대신할 수 있는 AI(seoks-cli-agents의 순서). 아스트라·클로드는 이미 다른 자리라 안 됨
+INSTEAD = r'(제미나이|gemini|네온|neon|뮤즈|muse|피클|pickle)([\s(-]*(채팅|chat|앱|app|pro|flash|high|low|\d[\d.]*)\)?)*'
+NO_NEON = r'한도|quota|429|로그인|login|timeout|시한|unavailable'      # 네온이 한도일 때 대신할 수 있는 AI(seoks-cli-agents의 순서). 아스트라·클로드는 이미 다른 자리라 안 됨
 PARTS = {'매출': ('revenue', 'rev_yoy'), '이익': ('eps_adj', 'eps_gaap')}
 
 
@@ -82,6 +83,8 @@ def news(a, b, earn):
     part = PARTS.values() if earn else [tuple(set(x) | set(y))]
     if any(has(y, ks) and not has(x, ks) for ks in part):
         return '빠져 있던 숫자가 나옴'
+    if earn and 'rev_yoy' not in x and y.get('rev_yoy', 0) <= -10:
+        return '매출이 크게 줄었다는 숫자가 나옴'
     if any(has(x, ks) and not has(y, ks) for ks in part):
         return '앞서 나온 숫자가 사라짐'
     return '원천끼리 숫자가 다름' if b.get('d') and not a.get('d') else ''
@@ -132,6 +135,9 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None):
     if sw:
         day, on = sw[-1]
         for a, r in recs.items():
+            e = q.get(f'{a}|cash30')
+            if e and e['val'][1] == on and not any(o != on and x > e['val'][0] for x, o in sw):      # 그사이 반대로 바뀐 적이 없는데 날만 달라짐 = 읽는 기간이 밀린 것
+                continue
             if r['market'] == 'US':      # 꺼짐은 그 신호로 현금을 남긴 계좌에만 뜻이 있음
                 put(q, a, 'cash30', 'now', [day, on], say('시장 국면', 'S&P 500의 한 주 마지막 종가와 50일선이 2주 연속 200일선 아래입니다. 현금을 30%로 늘릴지 정합니다.', day) if on else say('시장 국면', 'S&P 500의 한 주 마지막 종가가 2주 연속 200일선 위입니다. 현금을 다시 주식으로 채울지 정합니다.', day) if r.get('cash_kind') == '대세 하락' else None,
                     now, A.close_at(day, 'US') <= cut_of(r))
@@ -283,10 +289,11 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
         if weeks.get(a) != wk and now - sat < dt.timedelta(days=5):
             weekly.add(a)      # 그날 서버가 쉬었거나 그 계좌가 회의 중이었으면 뒤에라도 엶
         mine = [e for k, e in q.items() if k.split('|')[0] == a and e['state'] == '대기' and (not e.get('again') or ts(e['again']) <= now)]
-        if a in weekly or any(e['when'] == 'now' for e in mine):
+        soon = lambda e: e['when'] == 'now' or e.get('tries')      # 보류로 끝난 토요일 소식도 다음 날 다시   # noqa: E731
+        if a in weekly or any(soon(e) for e in mine):
             accounts.add(a)
             for e in mine:
-                if a in weekly or e['when'] == 'now':
+                if a in weekly or soon(e):
                     take.setdefault((e['sig']['key'], e['sig']['vid']), {**e['sig'], 'accounts': []})['accounts'].append(a)
     if not accounts:
         keep()
@@ -339,7 +346,7 @@ def dossier(L, hub, accounts, sig, now, ctx, bad):
         g = A.gap(L, a, r, A.weights(r, ctx['alts']) if r else None, ctx, now)
         tick |= {x['t'] for x in (r or {}).get('rows') or []} | ({x['t'] for x in g['rows'] if x['t'] != A.CASH})
         out[a] = {'kind': P['accounts'][a]['kind'], 'purpose': {k: P['accounts'][a].get(k) for k in ('line', 'items')}, 'rec': r and {k: r.get(k) for k in ('id', 'buy_day', 'rows', 'alt', 'cash_kind', 'rest_on', 'cause')},
-                  'why': A.why_of((A.judged(L, r) if r else None) or {}), 'now': g, 'trades': [[t, *v] for t, v in A.recent_trades([x for x in log if x['account'] == a]).items()]}
+                  'why': A.why_of((A.judged(L, r) if r else None) or {}), 'now': g, 'trades': [[t, *v] for t, v in A.recent_trades([x for x in log if x['account'] == a], ctx['alts']).items()]}
     look = ''
     try:
         got = subprocess.run([sys.executable, os.path.join(hub, 'core', 'share', 'board.py'), 'look', *sorted(tick), 'MARKET'], capture_output=True, text=True, timeout=120, cwd=hub)
@@ -397,7 +404,7 @@ def plan_errors(m, dec, recs):
     rows, bad = dec['accounts'], []
     if dec.get('sha') != m['sha']:
         bad.append('다른 자료를 보고 쓴 결정')
-    if 'fable' not in str(dec.get('by') or '').lower():
+    if not re.fullmatch(r'(claude[\s-]*)?(fable|페이블)[\s\d.-]*', str(dec.get('by') or '').strip(), re.I):
         bad.append('Fable이 정한 것이 아님')
     if sorted(str(x.get('account')) for x in rows) != sorted(m['accounts']):
         return bad + ['계좌가 빠졌거나 겹침']
@@ -425,7 +432,7 @@ ORDER = ('cash_kind', 'cash_why', 'rest_on', 'wrong_before')
 
 def changing(dec):
     """바꾸는 계좌마다 주문을 정하는 모든 칸과 종목마다의 이유·파는 때·목적에 닿는지 — 아스트라가 검토한 것과 한 칸이라도 다르면 다시 검토."""
-    return {x['account']: {'target': sorted([r['t'], r['w'], r.get('fit')] for r in A.rows_of(x)), 'why': digest([sorted(A.why_of(x).items()), x.get('fit')]), **{k: x.get(k) or None for k in ORDER}} for x in (dec or {}).get('accounts') or [] if x.get('result') in CHANGE}
+    return {x['account']: {'target': sorted([r['t'], r['w'], r.get('fit')] for r in A.rows_of(x)), 'why': digest([sorted(A.why_of(x).items()), x.get('fit'), x.get('cause')]), **{k: x.get(k) or None for k in ORDER}} for x in (dec or {}).get('accounts') or [] if x.get('result') in CHANGE}
 
 
 DEC = {'sha': '<ask.json의 sha>', 'by': 'fable', 'at': '…', 'accounts': [{'account': '…', 'result': '그대로|바꿈|첫 추천|보류', 'cause': {'kind': '|'.join(A.KINDS), 'line': '무엇이 달라졌나', 'num': '숫자', 'src': '주소', 'ids': ['신호 key']},
@@ -471,10 +478,15 @@ def said(L, m, sha, want, who='gpt'):
             if a and w == 'sub':
                 x = B.load(os.path.join(L, 'wealth', 'council-out', f'{rid}.sub.json'))
                 name, reason = str(x.get('model') or '').strip(), str(x.get('reason') or '').strip()
-                a = {**a, 'instead': name, 'reason': reason} if re.match(INSTEAD, name, re.I) and len(reason) >= 10 else None
+                a = {**a, 'instead': name, 'reason': reason} if re.fullmatch(INSTEAD, name, re.I) and len(reason) >= 10 and re.search(NO_NEON, reason, re.I) else None
             if a:
                 return a
     return None
+
+
+def dec_name(m):
+    """검토 회차마다 다른 결정 파일 — 앞 회차의 결정을 새 결정으로 잘못 읽지 않고, 같은 답을 다시 내도 새 답으로 받게."""
+    return f"decision-r{m.get('round', 0)}.json"
 
 
 def frozen(L, m):
@@ -486,7 +498,7 @@ def ask_review(L, hub, m, dec, now):
     """초안을 굳혀 아스트라에게 검토를 부탁한다. 뒤에 draft.json을 고쳐도 검토받은 것은 바뀌지 않는다."""
     n, ch = m.get('round', 0) + 1, changing(dec)
     if n > 3:
-        return stop(L, hub, m, ['세 번 고쳐도 합의한 비중이 없음'], now, dec, 'decision.json')
+        return stop(L, hub, m, ['세 번 고쳐도 합의한 비중이 없음'], now, dec, dec_name(m))
     sha, rid = digest(ch), f"acct-{m['key'].lower()}-review{n}"
     B.write(p(L, 'meet', m['key'], f'draft-r{n}.json'), dec, mode=0o644)
     request(L, rid, 'gpt', f'아래는 네가 의견을 낸 회의의 최종안 초안이다. 바뀌는 계좌마다 이 비중과 이유에 구멍이 있는지 반박하라. 숫자가 틀렸거나 규칙을 어기거나 더 나은 답이 분명하면 반대, 아니면 찬성. 초안의 계좌마다 하나씩 빠짐없이 답한다.\n{RULES}\n답은 JSON 하나로만: '
@@ -498,7 +510,7 @@ def ask_review(L, hub, m, dec, now):
 def approved(L, m, dec):
     """이 결정의 바꾸는 계좌가 모두 아스트라가 검토한 그대로인가."""
     ch, f, r = changing(dec), changing(frozen(L, m)), B.load(p(L, 'meet', m['key'], 'review.json'), {}) or {}
-    return bool(f) and digest(frozen(L, m)) == m.get('used') and digest(f) == m.get('review_sha') == r.get('sha') and {x['account'] for x in r['accounts']} == set(f) and all(f.get(a) == w for a, w in ch.items())
+    return bool(f) and digest(frozen(L, m)) == m.get('used') and digest(f) == m.get('review_sha') == r.get('sha') and digest(r) == m.get('review') and {x['account'] for x in r['accounts']} == set(f) and all(f.get(a) == w for a, w in ch.items())
 
 
 def advance(L, hub, m, now, live=False):
@@ -532,15 +544,16 @@ def advance(L, hub, m, now, live=False):
             again(L, m, now)
             return m['step']
         B.write(d('review.json'), r, mode=0o644)
+        m['review'] = digest(r)
         if all(x['ok'] == '찬성' for x in r['accounts']):
             bad = rule_errors(L, hub, m, dec, now)      # 검토를 기다리는 동안 명단이나 날짜가 바뀌었을 수 있음
-            return stop(L, hub, m, bad, now, dec, 'decision.json') if bad else finish(L, hub, m, dec, now)
-        task(L, hub, key, f'결정 {m["round"]}차', '아스트라가 초안에 반대했다. Fable 자리가 장부 `{rel}/`의 ' + f'draft-r{m["round"]}.json' + '(아스트라가 본 초안)과 review.json을 읽고 최종으로 정해 `{rel}/decision.json` **한 파일만** 초안과 같은 모양으로 쓴다. 반대를 받아들이지 않으면 split에 아스트라의 의견·근거·채택하지 않은 이유를 적는다. '
-             '비중, 현금, 종목마다의 이유(stocks), 목적에 닿는지(fit) 가운데 하나라도 고치면 코드가 아스트라에게 다시 검토를 부탁한다.', 'top', now)
+            return stop(L, hub, m, bad, now, dec, dec_name(m)) if bad else finish(L, hub, m, dec, now)
+        task(L, hub, key, f'결정 {m["round"]}차', '아스트라가 초안에 반대했다. Fable 자리가 장부 `{rel}/`의 ' + f'draft-r{m["round"]}.json' + '(아스트라가 본 초안)과 review.json을 읽고 최종으로 정해 `{rel}/' + dec_name(m) + '` **한 파일만** 초안과 같은 모양으로 쓴다. 반대를 받아들이지 않으면 split에 아스트라의 의견·근거·채택하지 않은 이유를 적는다. '
+             '비중, 현금, 종목마다의 이유(stocks), 목적에 닿는지(fit), 바꾸는 이유(cause) 가운데 하나라도 고치면 코드가 아스트라에게 다시 검토를 부탁한다.', 'top', now)
         step(L, m, '결정', now)
     elif m['step'] == '결정':
-        dec = B.load(d('decision.json'))
-        if dec is None or digest(dec) == m.get('used'):      # 앞 차례에 이미 검토로 보낸 파일
+        dec = B.load(d(dec_name(m)))
+        if dec is None:
             return m['step']
         bad = plan_errors(m, dec, recs) or rule_errors(L, hub, m, dec, now)
         if not bad and changing(dec) and not approved(L, m, dec):
@@ -548,11 +561,16 @@ def advance(L, hub, m, now, live=False):
         no = {x['account'] for x in (B.load(d('review.json'), {}) or {}).get('accounts') or [] if x.get('ok') != '찬성'}
         if not bad and any(x['account'] in no and x['result'] in CHANGE and not any('아스트라' in str(s.get('who')) for s in x.get('split') or []) for x in dec['accounts']):
             bad = ['아스트라가 반대한 계좌인데 split에 없음']
-        return stop(L, hub, m, bad, now, dec, 'decision.json') if bad else finish(L, hub, m, dec, now)
+        return stop(L, hub, m, bad, now, dec, dec_name(m)) if bad else finish(L, hub, m, dec, now)
     elif m['step'] == '반영':
         A.sync(L, hub, None if live else now)      # 앞일이 오래 걸렸어도 기록하는 그때의 시각으로 사는 날을 정함
         if set(m['change']) <= {r['account'] for r in A.read_log(L)[0] if r.get('meet') == key}:
             close(L, m, now)
+        elif not set(m['change']) & {r['account'] for r in A.read_log(L)[0] if r.get('meet') == key}:      # 반영을 기다리는 동안 날짜나 명단이 바뀌어 걸리면 다시 정함
+            dec = B.load(d('final.json'), {}) or {}
+            bad = rule_errors(L, hub, m, dec, now) if dec.get('accounts') else ['final.json을 읽지 못함']
+            if bad:
+                return stop(L, hub, m, bad, now, dec, dec_name(m))
     return m['step']
 
 
@@ -566,7 +584,7 @@ def stop(L, hub, m, bad, now, dec, name):
             task(L, hub, m['key'], f"고침 {n}차", f'Fable 자리가 정한 것이 규칙에 어긋나 멈췄다. 어긋난 곳은 `{{rel}}/errors.json`. 규칙을 피하려고 사실을 지어내지 말고, 규칙을 지키면서 다시 정해 `{{rel}}/{name}`을 고쳐 쓴다. 지킬 수 없으면 result를 그대로나 보류로 한다.', 'top', now)
         else:
             B.alarm(hub, f"계좌별추천-멈춤-{m['key']}", f"계좌별 추천 회의 {m['key']}의 결정이 네 번 규칙에 어긋나 반영을 멈춤", f"장부 wealth/acct/meet/{m['key']}/errors.json을 보고 {name}을 고치면 이어서 반영됨", now)
-        m.update(stopped=sig, stops=n, **({'step': '결정', 'since': B.stamp(now)} if m['step'] == '검토' else {}))
+        m.update(stopped=sig, stops=n, **({'step': '결정', 'since': B.stamp(now)} if m['step'] in ('검토', '반영') and not all('읽지 못함' in x for x in bad) else {}))
         B.write(p(L, 'meet', m['key'], 'ask.json'), m, mode=0o644)
     return '멈춤'
 
@@ -588,8 +606,17 @@ def rule_errors(L, hub, m, dec, now):
     for x in dec['accounts']:
         if x['result'] in CHANGE:
             kind = P['accounts'][x['account']]['kind']
-            sp = A.sp500() if kind == 'us' and sp is None else sp
-            bad += [f"{x['account']}: {e}" for e in A.errors(skeleton(L, m, x, now), day=A.buy_day(kind, now), **A.check_for(L, hub, x['account'], P, log, now, sp))]
+            sp, day = A.sp500() if kind == 'us' and sp is None else sp, A.buy_day(kind, now)
+            bad += [f"{x['account']}: {e}" for e in A.errors(skeleton(L, m, x, now), day=day, **A.check_for(L, hub, x['account'], P, log, now, sp, day))]
+        elif x['result'] == '그대로':      # 담을 수 없게 된 종목이 있으면 그대로 둘 수 없음
+            r = last_recs(log).get(x['account'])
+            us = r and r['market'] == 'US'
+            sp = A.sp500() if us and sp is None else sp
+            names = sp if us else A.kr_etfs(hub) if r else {}
+            if r and not names:
+                bad.append(f"{x['account']}: 담을 수 있는 종목 명단을 읽지 못함")
+            elif r and any(y['t'] not in names for y in r['rows']):
+                bad.append(f"{x['account']}: 담을 수 없게 된 종목이 있어 그대로 둘 수 없음(S&P 500에서 빠졌거나 상장 ETF가 아님)")
     return bad
 
 
@@ -597,7 +624,7 @@ def finish(L, hub, m, dec, now):
     """그대로·보류는 기록만, 바꾸는 계좌는 판단 파일의 뼈대를 코드가 쓰고 Opus가 앱 문구만 채운다. 검토받지 않은 것이 여기까지 오면 멈춘다."""
     key, ch = m['key'], [x for x in dec['accounts'] if x['result'] in CHANGE]
     if ch and not approved(L, m, dec):
-        return stop(L, hub, m, ['아스트라가 검토한 것과 다름'], now, dec, 'decision.json')
+        return stop(L, hub, m, ['아스트라가 검토한 것과 다름'], now, dec, dec_name(m))
     B.write(p(L, 'meet', key, 'final.json'), dec, mode=0o644)
     had = {(x['account'], x.get('meet')) for x in A.lines(L, 'decisions.jsonl')}
     for x in dec['accounts']:

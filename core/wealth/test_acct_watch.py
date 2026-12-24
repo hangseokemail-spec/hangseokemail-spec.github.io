@@ -37,7 +37,7 @@ def world(open_=True):
 
     def wr(root, f, o):
         B.write(os.path.join(root, f), o)
-    wr(H, 'core/wealth/acct_gate.json', {'open': open_})
+    wr(H, 'core/wealth/acct_gate.json', {'open': open_, 'paused': False})
     acc = {k: {'kind': 'us', 'line': '시험', 'items': [{'k': k, 'label': k, 'v': '1', 'asked': True} for k in ('goal', 'years', 'fall', 'products')]} for k in ('a1', 'a2')}
     wr(L, 'wealth/acct/purpose.json', {'accounts': acc})
     wr(L, 'wealth/db/accounts.json', {'accounts': [{'id': 'a1'}, {'id': 'a2'}]})
@@ -115,7 +115,7 @@ neon = [{'account': 'a1', 'result': '그대로', 'why': '더 지켜봄'}]
 B.write(f"{L}/wealth/council-out/{ask()['ids']['gemini']}.sub.json", {'result': json.dumps({'sha': ask()['sha'], 'accounts': neon})})
 ok('누가 대신했는지 모르는 답은 받지 않음', W.tick(L, H, at(12, 14)) == ['의견'])
 QUOTA = {'reason': 'Individual quota reached. Resets in 68h', 'result': json.dumps({'sha': ask()['sha'], 'accounts': neon})}
-for name, x in {'아스트라가 네온 자리까지': {**QUOTA, 'model': '아스트라'}, '모르는 이름': {**QUOTA, 'model': '아무개'}, '못 부른 이유가 없음': {**QUOTA, 'model': '뮤즈', 'reason': ''}}.items():
+for name, x in {'아스트라가 네온 자리까지': {**QUOTA, 'model': '아스트라'}, '모르는 이름': {**QUOTA, 'model': '아무개'}, '못 부른 이유가 없음': {**QUOTA, 'model': '뮤즈', 'reason': ''}, '이름을 흉내 냄': {**QUOTA, 'model': 'gemini-fake'}, '한도와 상관없는 이유': {**QUOTA, 'model': '뮤즈', 'reason': '그냥 다른 곳에 물었음'}}.items():
     B.write(f"{L}/wealth/council-out/{ask()['ids']['gemini']}.sub.json", x)
     ok(f'네온을 대신한 답을 받지 않음: {name}', W.tick(L, H, at(12, 14)) == ['의견'])
 B.write(f"{L}/wealth/council-out/{ask()['ids']['gemini']}.sub.json", {**QUOTA, 'model': '제미나이 채팅'})
@@ -149,14 +149,14 @@ B.write(mp('draft.json'), dec([('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 20
 say('gpt', ask()['review_sha'], [{'account': 'a1', 'ok': '반대', 'against': '너무 이르다', 'why': '숫자'}])
 ok('반대하면 Fable이 다시 정함', W.tick(L, H, at(12, 15, 20)) == ['결정'])
 ok('검토 중에 초안을 바꿔도 검토받은 것은 그대로', B.load(mp('draft-r1.json'))['accounts'][0]['target'][-1]['ticker'] == 'FFF')
-B.write(mp('decision.json'), dec(split=[]))
+B.write(mp('decision-r1.json'), dec(split=[]))
 ok('반대를 받아들이지 않고 적지도 않으면 멈춤', W.tick(L, H, at(12, 15, 30)) == ['멈춤'])
 CASH = [('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 10)]
 W30 = {**dec()['accounts'][0], **dec(CASH)['accounts'][0], 'cash_kind': '대세 하락', 'cash_why': '신호가 켜짐'}
 W30['wrong_before'] = {**W30['wrong_before'], 'EEE': W30['wrong_before']['AAA']}
-B.write(mp('decision.json'), {**dec(), 'accounts': [{**dec()['accounts'][0], 'alt': [{'on': '2027-01-13', 'test': 'below200', 'k': 0.1}]}]})
+B.write(mp('decision-r1.json'), {**dec(), 'accounts': [{**dec()['accounts'][0], 'alt': [{'on': '2027-01-13', 'test': 'below200', 'k': 0.1}]}]})
 ok('조건부 주문을 끼워 넣으면 멈춤', W.tick(L, H, at(12, 15, 35)) == ['멈춤'] and '조건부' in B.load(mp('errors.json'))['errors'][0], B.load(mp('errors.json')))
-B.write(mp('decision.json'), {**dec(), 'accounts': [W30]})
+B.write(mp('decision-r1.json'), {**dec(), 'accounts': [W30]})
 ok('검토받지 않은 비중으로 바꾸면 다시 검토', W.tick(L, H, at(12, 15, 40)) == ['검토'] and ask()['round'] == 2, B.load(mp('errors.json')))
 back = copy.deepcopy(ask())
 ok('다시 검토를 기다리는 동안은 앞의 결정으로 넘어가지 않음', W.tick(L, H, at(12, 15, 41)) == ['검토'] and not os.path.exists(mp('new_a1.json')))
@@ -192,7 +192,7 @@ with open(H + '/core/wealth/acct_gate.json', 'w') as f:
     json.dump({'open': True, 'paused': True}, f)
 W.tick(L, H, at(12, 16, 6))
 ok('멈춤 칸이 켜지면 반영도 멈춤', len(A.lines(L, 'log.jsonl')) == 1)
-B.write(H + '/core/wealth/acct_gate.json', {'open': True})
+B.write(H + '/core/wealth/acct_gate.json', {'open': True, 'paused': False})
 W.tick(L, H, at(12, 16, 10))
 log = A.lines(L, 'log.jsonl')
 ok('결정대로면 추천이 바뀌고 회의가 끝남', len(log) == 2 and log[1]['rows'][0]['t'] == 'BBB' and not A.meetings(L) and not B.load(W.p(L, 'held.json')), B.load(W.p(L, 'held.json')))
@@ -401,12 +401,40 @@ m.update(ids={**m['ids'], 'gpt': 'r1'}, asked={'gpt': B.stamp(T0)}, round=0)
 key = m['key']
 W.ask_review(L, H, m, dec(), T0)
 fz = B.load(mp('draft-r1.json'))
+m['review'] = A.digest({'sha': m['review_sha'], 'accounts': [{'account': 'a1', 'ok': '찬성'}]})
 ok('굳힌 초안 그대로면 통과', W.B.write(mp('review.json'), {'sha': m['review_sha'], 'accounts': [{'account': 'a1', 'ok': '찬성'}]}) is None and W.approved(L, m, fz))
+B.write(mp('review.json'), {'sha': m['review_sha'], 'accounts': [{'account': 'a1', 'ok': '찬성', 'why': '고침'}]})
+ok('받은 검토를 나중에 고치면 통과시키지 않음', not W.approved(L, m, fz))
+B.write(mp('review.json'), {'sha': m['review_sha'], 'accounts': [{'account': 'a1', 'ok': '찬성'}]})
 other = copy.deepcopy(fz)
 other['accounts'][0]['stocks'][0]['why']['sell'] = '다른 조건'
 ok('파는 때만 고쳐도 다시 검토', not W.approved(L, m, other))
 B.write(mp('draft-r1.json'), other)
 ok('굳힌 초안을 나중에 고치면 통과시키지 않음', not W.approved(L, m, other))
+r0 = W.last_recs(A.read_log(L)[0])
+stay = {**dec(result='그대로')}
+ok('담을 수 있는 것이면 그대로 둘 수 있음', W.rule_errors(L, H, m, stay, T0) == [])
+W.PC.sp500_now = lambda: SP - {'AAA'}
+ok('S&P 500에서 빠진 종목을 둔 채 그대로라고 할 수 없음', '담을 수 없게' in W.rule_errors(L, H, m, stay, T0)[0])
+W.PC.sp500_now = lambda: SP
+ok('Fable이 아닌 이름은 받지 않음', 'Fable이 정한 것이 아님' in W.plan_errors(m, {**stay, 'by': 'not-fable'}, r0) and 'Fable이 정한 것이 아님' not in W.plan_errors(m, {**stay, 'by': 'Claude Fable 5.2'}, r0))
+old_L = L
+L, H = world()
+scan(L, H, at(16, 9), [CPI(yoy=3.0)])
+end(L, at(16, 12), a1='보류', a2='그대로')
+scan(L, H, at(16, 13), [CPI(yoy=3.0)])
+ok('토요일에 미룬 매크로도 다음 날 다시', scan(L, H, at(17, 9), [CPI(yoy=3.0)]) and any(x['key'].startswith('macro') for x in ask()['signals']))
+qq, rr = {}, {'a1': {**A.lines(L, 'log.jsonl')[0]}}
+MA = lambda *d: {x: (90, 95, 100) for x in d}   # noqa: E731
+sig2 = lambda now, ma: W.signals(qq, now, {}, rr, {'ma': ma, 'names': {}, 'bars': {}, 'alts': {}}, {}, {}, set())   # noqa: E731
+sig2(at(16, 9), MA('2027-01-08', '2027-01-15'))
+qq['a1|cash30']['state'] = '끝'
+sig2(at(23, 9), {**MA('2027-01-15'), '2027-01-22': (90, 95, 100)})
+ok('같은 상태에서 바뀐 날만 밀리면 새 신호가 아님', qq['a1|cash30']['state'] == '끝' and qq['a1|cash30']['val'][0] == '2027-01-15', qq['a1|cash30'])
+up3 = {x: (110, 105, 100) for x in ('2027-01-22', '2027-01-29')}
+sig2(at(28, 9), {**MA('2027-01-08', '2027-01-15'), **up3, **MA('2027-02-05', '2027-02-12')})
+ok('꺼졌다가 다시 켜진 것은 새 신호', qq['a1|cash30']['state'] == '대기' and qq['a1|cash30']['val'][0] == '2027-02-12', qq['a1|cash30'])
+L = old_L
 B.write(W.p(L, 'queue.json'), {})
 with open(W.p(L, 'queue.json'), 'w') as f:
     f.write('{"items"')
