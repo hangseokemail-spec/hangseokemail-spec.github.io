@@ -7,6 +7,8 @@ work.html에는 works.json(일 > 화면 > 카드)에 적힌 카드와, card.json
 import glob, hashlib, io, json, os, shutil
 from PIL import Image
 
+import pick
+
 H = os.path.dirname(os.path.abspath(__file__))
 ORDER = '발표 앱화면 게임화면 색 글자 한국미 자연 세계무늬 일러스트 사진 만화 캐릭터 잡지 정보그림 공간 물건 움직임 영상 인기 아름다움'.split()
 NAME = {'한국미': '한국의 미', '세계무늬': '세계 무늬', '정보그림': '정보 그림'}
@@ -74,14 +76,7 @@ def main():
     rows = [row(c, d, ORDER.index(c['art'])) for c, d in cards.values() if c.get('art') in ORDER and picture(d) == 'demo.jpg']
     rows.sort(key=lambda r: (r['a'], rank.get(r['id'], 2), r['id']))
 
-    works = json.load(open(os.path.join(H, 'works.json'), encoding='utf-8'))
-    for i, (c, _) in cards.items():
-        for at in c.get('work') or []:
-            work, _, screen = at.partition('/')
-            if screen not in works.get(work, {}):
-                raise SystemExit(f'{i}: works.json에 없는 일이다: {at}')
-            if i not in works[work][screen]:
-                works[work][screen].insert(0, i)  # 일에 맞춰 새로 채운 카드를 앞에 보인다
+    works = pick.work_ids([c for c, _ in cards.values()])
     jobs = []
     for a, screens in enumerate(works.values()):
         for k, ids in enumerate(screens.values()):
