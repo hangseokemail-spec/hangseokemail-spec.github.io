@@ -134,3 +134,4 @@ mark{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);fon
 @media(max-width:600px){.split:not(:has(.ans)) .tabs{gap:3px;justify-content:space-between;padding-inline:0}.split:not(:has(.ans)) .tabs button{padding-inline:0;font-size:13px;letter-spacing:0}.split:not(:has(.ans)) .tabs :is(small,.dot),.split:not(:has(.ans)) :is(#tab0,#tab1,#tab2) small{display:none}}
 
 @media(max-width:600px){h2,.big,.tot b,.apps .n b,.facts b{letter-spacing:0}.split:not(:has(.ans)) .tabs{gap:4px}.split:not(:has(.ans)) .tabs button{font-size:14px}}@media(max-width:350px){.split:not(:has(.ans)) .tabs button{font-size:12.5px}.row .nm small{white-space:normal}}
+.big .gs{font-size:.5em;font-weight:700;margin-left:8px;padding:2px 8px;border:1.5px solid currentColor;border-radius:8px;vertical-align:middle}

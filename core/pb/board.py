@@ -185,6 +185,8 @@ def build(o, cfg):
             r['mt'] = x.get('rd') or '가격은 맞지만 어닝콜 확인이 아직 끝나지 않았습니다.'
             r['ms'] = x.get('rd1')                         # 좁은 칸에 쓰는 짧은 말(브리프)
             r['mk'] = x.get('rk')                          # none·old는 아직 읽지 않음, split·check는 읽었지만 통과 못 함
+        if 'buy' in r and x.get('est'):
+            r['est'] = 1                                   # 주식 수를 추정해 계산한 회사. 답과 가격 옆에 "추정"을 적는다
         if 'buy' in r and r['buy']['a'] == 'buy' and con.get(r['t']):
             r['con'] = con[r['t']]                         # 사세요 곁에 늘 가장 센 반대를 보인다
     ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]
