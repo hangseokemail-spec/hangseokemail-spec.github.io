@@ -1,8 +1,8 @@
 {
- "at": "2026-12-24T22:47:03+09:00",
+ "at": "2026-12-24T23:07:21+09:00",
  "main": false,
- "commit": "a645656ac018",
- "hash": "1d85e16437fc3a16",
+ "commit": "c3535bef8dc0",
+ "hash": "7440cc6a761c13eb",
  "ok": true,
  "parts": 6,
  "list": [
@@ -73,7 +73,7 @@
       0,
       0
      ],
-     "shot": "regime-chromium-아이폰-390-0021.jpg",
+     "shot": "regime-chromium-아이폰-390-0020.jpg",
      "frame": ""
     }
    ]
