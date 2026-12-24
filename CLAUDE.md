@@ -23,6 +23,7 @@
 - **자료·그림을 새로 만들기 전에** `core/data/CATALOG.md`(자료 지도)와 `core/assets/README.md`(공용 자료실)를 먼저 본다.
 - **글은 처음부터 경제지 말투로**(12/23 석스님) — 쓰기 전에 `core/polish/STYLE.md`(기사체·총평은 사설체·금융 아닌 앱은 제 말투), 올리기 전에 `python3 core/polish/plain.py --diff`에 걸린 문장을 쓴 사람이 고친다.
 - **화면·게임·발표·신문을 만들거나 고치기 전에 「디자인 뱅크」에서 꺼낸다**(12/24 석스님 "내가 만드는 모든 곳에 적용되는게 포인트"): `python3 core/design/study/pick.py --work 게임/놀이판`. 쓰는 법 `core/design/study/꺼내쓰기.md`.
+- **화면을 고쳤으면 내보내기 전에 화면 문을 통과시킨다**(12/24 석스님 "내보내기 전에 점검해"): `node core/ui/gate/gate.js <앱>`. 비공개 시안도 `call --dir <폴더>`로 똑같이. 통과하지 못한 금융 앱의 화면은 배포되지 않고 앞 화면이 남는다. 쓰는 법 `core/ui/gate/README.md`.
 - **화면의 글**은 공용 `core/ui/textfit.js`로 짠다(양쪽 정렬 + 글자 사이 고르게, 12/10 석스님 "앞으로 모든글 적용"). 화면 맨 아래 스크립트 줄을 지우지 않는다. 쓰는 법 `core/ui/README.md`.
 - **GPT·제미나이는 무조건 CLI로**(12/20 10:54 석스님) — 순서는 스킬 seoks-cli-agents(`core/skills/seoks-cli-agents/SKILL.md`).
 - **새 버전이 나오면 말 없이도 더 나은 지능으로 바꾸고, 점검하고, 나온 오류는 바로 고친다**(12/22 05:43 석스님, 상시) — 원문·절차 `core/models/README.md` 0절, 지금 모델 이름은 `core/models/roles.json` 등급으로 읽는다.
