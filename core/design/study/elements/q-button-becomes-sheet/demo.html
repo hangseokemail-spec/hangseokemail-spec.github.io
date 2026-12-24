@@ -61,11 +61,11 @@ function face(c,k,s){c.save();c.scale(s,s);c.lineJoin='round';const K=KID[k];
  const ear=(x,y,rx,ry,r)=>{for(const d of[-1,1]){c.save();c.translate(d*x,y);c.rotate(d*r);c.fillStyle=K.c;c.beginPath();c.ellipse(0,0,rx,ry,0,0,TAU);c.fill();c.fillStyle=K.e;c.beginPath();c.ellipse(0,ry*.08,rx*.5,ry*.66,0,0,TAU);c.fill();c.restore()}};
  if(k==0)ear(15,-38,9,24,.18);if(k==1)ear(26,-24,12,12,0);if(k==2)for(const d of[-1,1]){c.fillStyle=K.c;c.beginPath();c.moveTo(d*32,-6);c.lineTo(d*31,-43);c.lineTo(d*7,-28);c.fill();c.fillStyle=K.e;c.beginPath();c.moveTo(d*27,-16);c.lineTo(d*26.5,-34);c.lineTo(d*14,-27);c.fill()}
  c.fillStyle=K.c;c.beginPath();c.ellipse(0,0,35,31,0,0,TAU);c.fill();
- c.fillStyle='#241510';for(const d of[-1,1]){c.beginPath();c.ellipse(d*13,-2,3.4,4.6,0,0,TAU);c.fill()}
- c.fillStyle='#ff8a7a';c.globalAlpha=.75;for(const d of[-1,1]){c.beginPath();c.ellipse(d*22,9,5.5,3.6,0,0,TAU);c.fill()}c.globalAlpha=1;
- if(k==1){c.fillStyle='#f0cfa3';c.beginPath();c.ellipse(0,10,11,8.5,0,0,TAU);c.fill()}
- c.fillStyle='#241510';c.beginPath();c.ellipse(0,6,3.4,2.4,0,0,TAU);c.fill();c.strokeStyle='#241510';c.lineWidth=2;c.lineCap='round';c.beginPath();c.arc(-4,8.6,4,.2,2.7);c.arc(4,8.6,4,.4,2.9);c.stroke();
- if(k==2){c.lineWidth=1.4;c.strokeStyle='#e8ecf5';for(const d of[-1,1])for(const y of[7,12]){c.beginPath();c.moveTo(d*25,y);c.lineTo(d*38,y+(y-9)*.7);c.stroke()}}
+ /* 셋은 눈 사이, 눈 크기, 입 자리가 다르다. 토끼는 오물거리고, 곰은 입을 벌려 조르고, 고양이는 적게 받아 삐졌다 */
+ const I=k==2?'#f4e9d8':'#241510',dot=(x,y,a,b,f=I)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,0,0,TAU);c.fill()},ln=(d,w=2,f=I)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.stroke(new Path2D(d))};
+ if(k==0){dot(-17,-4,3.2,4.8);dot(17,-4,3.2,4.8);dot(-16.4,-5.8,1.4,1.7,'#6a4a3c');dot(17.6,-5.8,1.4,1.7,'#6a4a3c');dot(1,5,3,2.1,'#e57c86');c.fillStyle='#fff';c.strokeStyle=I;c.lineWidth=1.3;c.beginPath();c.roundRect(-3.4,11,4.4,6.5,1);c.roundRect(1,11,4.4,6.5,1);c.fill();c.stroke();ln('M-6 11.6Q1 8.6 9 12.4');for(const[x,y]of[[-9,6],[-12.5,8.5],[-8.5,10],[11,6.5],[14,9.5]])dot(x,y,.9,.9,'#c9a78c')}
+ if(k==1){c.fillStyle='#f0cfa3';c.beginPath();c.ellipse(0,9,13,10.5,0,0,TAU);c.fill();dot(-9.5,-5,2.7,3.1);dot(9.5,-5,2.7,3.1);ln('M-14 -11.5L-7.5 -13M7.5 -13L14 -11.5',2.2,'#7a4619');dot(0,3.4,4.6,3.1);c.fillStyle='#7d2a22';c.beginPath();c.ellipse(0,13,4,4.4,0,0,TAU);c.fill();dot(0,15.2,2.6,1.6,'#e8837a');ln('M20 -15L27 -8M21 -8.5L25.5 -14',1.8,'#8e5526')}
+ if(k==2){for(const d of[-1,1]){c.fillStyle='#ffd45c';c.beginPath();c.ellipse(d*15,-1,6.2,5.6,0,0,TAU);c.fill();dot(d*15+2.6,-.4,1.9,4,'#1d2230');c.fillStyle=K.c;c.beginPath();c.moveTo(d*24,-9);c.lineTo(d*24,-2.4);c.lineTo(d*7,-1.4);c.lineTo(d*7,-9);c.fill();ln(`M${d*22} -3L${d*8} -1.8`,2.1,'#1d2230')}dot(0,7,2.6,1.9,'#f3b7a0');ln('M-5.5 14.6Q-2 10.6 0 11.8Q2.6 10.6 6 15.2',2);ln('M-3 -27L-2.4 -19M4 -27L3.4 -20M-10 -25L-8.6 -19',2.2,'#414e66');for(const d of[-1,1])ln(`M${d*24} 8L${d*37} 6M${d*24} 11.5L${d*36} 14`,1.4,'#e8ecf5')}
  c.restore()}
 /* ---------- 유리 저금통: 속이 비어 동전이 보인다 ---------- */
 function body(c,s){c.beginPath();c.moveTo(-34*s,-176*s);c.bezierCurveTo(-84*s,-172*s,-92*s,-104*s,-90*s,-60*s);c.bezierCurveTo(-88*s,-14*s,-66*s,0,-46*s,0);c.lineTo(46*s,0);c.bezierCurveTo(66*s,0,88*s,-14*s,90*s,-60*s);c.bezierCurveTo(92*s,-104*s,84*s,-172*s,34*s,-176*s);c.closePath()}
@@ -76,14 +76,16 @@ function coin(c,x,y,r,s,old){c.save();c.translate(x,y);c.rotate(r);const a=17*s,
 const slot=(i,s)=>{const r=Math.floor(i/4),n=i%4,q=(i*7919%13)/13-.5,w=[38,49,55,58,59,58,56,53,49,44,38][Math.min(10,r)]*s;return[(n-1.5)/1.5*w+(r%2?w*.17:-w*.17)+q*7*s,(-13-r*11.5)*s+q*4*s,q*.5]};
 let cache;
 function jar(c,j,front){const s=j.s,sq=j.sq.x;c.save();c.translate(j.x,j.y);c.scale(1+sq*.5,1-sq);
- if(!front){c.fillStyle='#0b2d4930';c.beginPath();c.ellipse(8*s,2*s,94*s,10*s,0,0,TAU);c.fill();c.fillStyle='#e9f9ff88';ears(c,j.k,s);c.fill();body(c,s);c.fillStyle='#dff5fd8c';c.fill();
+ if(!front){c.fillStyle='#0b2d4955';c.beginPath();c.roundRect(-56*s,-3*s,116*s,7*s,3*s);c.fill();c.fillStyle='#e9f9ff88';ears(c,j.k,s);c.fill();body(c,s);c.fillStyle='#dff5fd8c';c.fill();
   for(let i=0;i<j.n;i++){const p=slot(i,s);coin(c,p[0],p[1],p[2],s,(i*31+j.k)%5==1)}}
  else{body(c,s);const l=c.createLinearGradient(-90*s,0,90*s,0);l.addColorStop(0,'#ffffffa0');l.addColorStop(.12,'#ffffff18');l.addColorStop(.8,'#ffffff00');l.addColorStop(1,'#2b86ad66');c.fillStyle=l;c.fill();c.strokeStyle='#ffffffee';c.lineWidth=3.2*s;c.stroke();ears(c,j.k,s);c.stroke();
   c.fillStyle='#0f3a5a';c.beginPath();c.ellipse(0,-174*s,30*s,5.5*s,0,0,TAU);c.fill();c.strokeStyle='#fff';c.lineWidth=2.4*s;c.stroke();
   c.strokeStyle='#ffffffd0';c.lineWidth=7*s;c.lineCap='round';c.beginPath();c.moveTo(-74*s,-116*s);c.bezierCurveTo(-79*s,-92*s,-79*s,-74*s,-77*s,-58*s);c.stroke();
-  const bl=j.bl>SM.now();c.fillStyle='#0f3a5a';c.strokeStyle='#0f3a5a';c.lineWidth=4*s;for(const d of[-1,1]){c.beginPath();if(bl){c.arc(d*31*s,-118*s,8*s,Math.PI*1.1,Math.PI*1.9);c.stroke()}else{c.ellipse(d*31*s,-120*s,6*s,8*s,0,0,TAU);c.fill()}}
-  c.beginPath();c.ellipse(0,-106*s,5.5*s,4*s,0,0,TAU);c.fill();c.lineWidth=3.2*s;c.beginPath();c.arc(-7*s,-101*s,7*s,.2,2.7);c.moveTo(14*s,-98*s);c.arc(7*s,-101*s,7*s,.4,2.9);c.stroke();
-  c.fillStyle='#ff7e6b';c.globalAlpha=.7;for(const d of[-1,1]){c.beginPath();c.ellipse(d*50*s,-103*s,10*s,6*s,0,0,TAU);c.fill()}c.globalAlpha=1}
+  /* 얼굴은 유리에 찍은 그림. 셋 다 동전 구멍을 올려다본다. 동전이 닿은 순간에만 기뻐한다 */
+  const bl=j.bl>SM.now(),I='#0f3a5a',k=j.k,ln=(d,w=3.4)=>{c.save();c.scale(s,s);c.strokeStyle=I;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.stroke(new Path2D(d));c.restore()},dot=(x,y,a,b,f=I)=>{c.fillStyle=f;c.beginPath();c.ellipse(x*s,y*s,a*s,b*s,0,0,TAU);c.fill()};
+  if(k==0){if(bl)ln('M-46 -118Q-37 -130 -28 -119M28 -119Q37 -130 46 -118',4);else{dot(-37,-122,6,9);dot(37,-122,6,9);dot(-36,-126,2.6,3,'#4f86a8');dot(38,-126,2.6,3,'#4f86a8')}dot(1,-108,5,3.6);c.fillStyle='#fff';c.fillRect(-6*s,-97*s,7*s,11*s);c.fillRect(2*s,-97*s,7*s,11*s);ln('M-6 -97L-6 -86L1 -86L1 -97M2 -97L2 -86L9 -86L9 -97',1.8);ln('M-12 -96Q1 -101 16 -95');for(const[x,y]of[[-20,-104],[-26,-99],[22,-103],[28,-98]])dot(x,y,1.8,1.8)}
+  if(k==1){if(bl)ln('M-30 -114Q-23 -123 -16 -114M16 -114Q23 -123 30 -114',4);else{dot(-22,-119,5,6);dot(22,-119,5,6)}ln('M-32 -133L-19 -137M19 -137L32 -133');dot(0,-107,9,6);dot(0,-90,bl?11:7.5,bl?9:8.5);dot(0,-86,5,3,'#e8837a');/* 한 번 깨져 테이프로 붙인 자리 */ln('M56 -142L48 -128L55 -120L47 -106',2.2);c.save();c.translate(51*s,-124*s);c.rotate(.5);c.fillStyle='#ffe9a8dd';c.fillRect(-15*s,-5*s,30*s,10*s);c.restore()}
+  if(k==2){if(bl)ln('M-50 -112Q-39 -126 -28 -113M28 -113Q39 -126 50 -112M-9 -99Q-3 -91 0 -98Q4 -91 10 -99',4);else{for(const d of[-1,1]){c.fillStyle=I;c.beginPath();c.moveTo(d*46*s,-121*s);c.lineTo(d*31*s,-119*s);c.quadraticCurveTo(d*31*s,-106*s,d*38*s,-106*s);c.quadraticCurveTo(d*46*s,-107*s,d*46*s,-121*s);c.fill()}ln('M-50 -121L-28 -118M28 -118L50 -121',3.6);ln('M-10 -90Q-4 -98 0 -96Q5 -98 11 -89')}dot(0,-104,5,3.6);ln('M-62 -101L-78 -104M-61 -95L-76 -91M62 -101L78 -104M61 -95L76 -91',2.2)}}
  c.restore()}
 const nf=n=>Math.round(n).toLocaleString('ko-KR');let fly=[];
 function room(){g.setTransform(D,0,0,D,0,0);g.fillStyle='#a6dbee';g.fillRect(0,-9,W,H+200);

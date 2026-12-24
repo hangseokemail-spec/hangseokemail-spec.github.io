@@ -167,7 +167,9 @@ function crayon(w){g.lineCap=g.lineJoin='round';g.lineWidth=w;g.strokeStyle=grai
 function eye(f,x,y,r,now,k,flip=1){if(k<=0)return;r*=k;const b=f.bt&&now-f.bt<150?1-Math.sin((now-f.bt)/150*Math.PI)*.92:1,happy=pen&&pen.on===f||now<f.flee&&f.kind!=='puff';
  g.save();g.translate(x,y);g.scale(1,b);g.fillStyle='#fffdf4';g.beginPath();g.arc(0,0,r*1.32,0,TAU);g.fill();
  let tx=pen?pen.x-f.x:f.vx||1,ty=pen?pen.y-f.y:f.vy||0;const d=Math.hypot(tx,ty)||1,c=Math.cos(-f.rot||0),s=Math.sin(-f.rot||0);[tx,ty]=[(tx*c-ty*s)/d*flip,(tx*s+ty*c)/d];f.eyeX+=(tx-f.eyeX)*.16;f.eyeY+=(ty-f.eyeY)*.16;
- g.fillStyle=INK;g.beginPath();g.arc(f.eyeX*r*.4,f.eyeY*r*.4,r*.86,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(f.eyeX*r*.4-r*.26*flip,f.eyeY*r*.4-r*.32,r*.27,0,TAU);g.fill();g.restore()}
+ g.fillStyle=INK;g.beginPath();g.arc(f.eyeX*r*.4,f.eyeY*r*.4,r*.86,0,TAU);g.fill();g.fillStyle='#41677c';g.beginPath();g.ellipse(f.eyeX*r*.4,f.eyeY*r*.4+r*.34,r*.46,r*.32,0,0,TAU);g.fill();
+ // 눈꺼풀은 종류와 색마다 다르게 걸려 있다. 놀라거나 간지러우면 번쩍 뜬다
+ const lid=happy||f.puff>.3?0:f.kind==='jelly'?.4:f.kind==='eel'?.2:f.kind==='fish'?[.3,0,.22,.28,0][f.c]:f.kind==='star'?.16:0;if(lid){g.beginPath();g.arc(0,0,r*1.38,0,TAU);g.clip();g.rotate(f.kind==='fish'?[.2,0,-.22,-.04,0][f.c]*flip:0);const y=-r*1.38+r*2.76*lid;g.fillStyle=COLS[f.c];g.fillRect(-r*1.5,-r*2,r*3,y+r*2);g.strokeStyle=INK;g.lineWidth=r*.24;g.beginPath();g.moveTo(-r*1.5,y);g.lineTo(r*1.5,y);g.stroke()}g.restore()}
 function shiver(P,age,L){ // 손을 떼면 떨림이 선을 타고 달린다
  if(age>520||SM.plain)return P;const n=P.length;return P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,u=i/n-age/330*1.3+.12,k=Math.exp(-u*u*70)*Math.sin(i*1.05-age*.045)*U*.021;return[p[0]-dy/d*k,p[1]+dx/d*k]})}
 function draw(f,now){const age=now-f.t0,pl=SM.plain,col=COLS[f.c],fill=pl?cl(age/300,0,1):cl((age-90)/330,0,1),ek=pl?fill:pop((age-370)/330),w=lw();
@@ -195,7 +197,18 @@ function draw(f,now){const age=now-f.t0,pl=SM.plain,col=COLS[f.c],fill=pl?cl(age
  if(f.kind==='fish'&&grow>0){const v=span(f.P,f.x1-f.w*.42),p=wave(f,f.x1-f.w*.43,mix(v[0],v[1],.64)),L=Math.min(f.w*.2,f.h*.4)*grow;g.save();g.translate(...p);g.rotate(.5+.42*Math.sin(f.ph*.8)*(f.amp??1));poly([[0,-L*.2],[-L*.6,-L*.34],[-L*1.05,L*.02],[-L*.7,L*.36],[0,L*.2]],true);g.fillStyle=grain(col,'면');g.fill();g.fillStyle='rgba(80,0,40,.14)';g.fill();crayon(lx*.75);g.restore()}
  // 얼굴
  for(let i=0;i<f.e.length;i++){let e=wave(f,...f.e[i]);if(f.kind==='star'){g.save();g.rotate(-f.rot*0);eye(f,e[0],e[1],f.er,now,ek);g.restore()}else if(fr>.01){/* 앞모습에서는 눈 둘이 나란하다 */for(const[x,z]of[[mix(e[0],f.w*.26,fr),1],[mix(e[0]-f.w*.2,-f.w*.26,fr),cl(fr*2.2-.5,0,1)]]){g.save();g.translate(x,e[1]);un();eye(f,0,0,f.er,now,ek*z,Math.sign(face)||1);g.restore()}}else eye(f,e[0],e[1],f.er*(1+cl(f.puff,0,1)*.25),now,ek,Math.sign(face)||1)}
- if(ek>0){const m=wave(f,...f.m),r=f.er*.8*ek;g.strokeStyle=f.c===3?LINE:INK;g.lineWidth=Math.max(1.6/s,f.er*.3);g.lineCap='round';g.beginPath();if(f.puff>.4)g.ellipse(m[0],m[1],r*.5,r*.6,0,0,TAU);else if(f.kind==='fish'){g.save();g.translate(m[0]*sd,m[1]-r*.6);un();g.arc(0,0,r,mix(.35,.5,fr),mix(1.75,Math.PI-.5,fr));g.restore()}else g.arc(m[0],m[1]-r*.7,r,.5,Math.PI-.5);g.stroke()}
+ if(ek>0){const m=wave(f,...f.m),r=f.er*.8*ek;g.strokeStyle=f.c===3?LINE:INK;g.lineWidth=Math.max(1.6/s,f.er*.3);g.lineCap='round';g.beginPath();if(f.puff>.4)g.ellipse(m[0],m[1],r*.5,r*.6,0,0,TAU);else{ // 몸에 그림을 그려 주면 간지러워 웃고, 쫓기면 입을 벌린다. 그 밖에는 저마다 제 입이다
+  const tick=pen&&pen.on===f,run=now<f.flee;g.save();g.translate(m[0]*(f.kind==='fish'?sd:1),m[1]);if(f.kind==='fish')un();g.lineJoin='round';
+  if(run)g.ellipse(-r*.1,0,r*.42,r*.62,0,0,TAU);else if(tick)g.arc(f.kind==='fish'?-r*.2:0,-r*.7,r*1.1,.4,Math.PI-.4);
+  else if(f.kind==='jelly'){g.moveTo(-r,0);g.quadraticCurveTo(-r*.5,-r*.6,0,0);g.quadraticCurveTo(r*.5,r*.6,r,0)}
+  else if(f.kind==='star'){g.moveTo(-r*.7,r*.1);g.lineTo(r*.8,-r*.15)}
+  else if(f.kind==='puff')g.ellipse(0,0,r*.5,r*.36,0,0,TAU);
+  else if(f.c===1)g.ellipse(r*.1,0,r*.34,r*.42,0,0,TAU);
+  else if(f.c===2){g.moveTo(r*.7,-r*.1);g.quadraticCurveTo(0,r*.35,-r*.6,-r*.2)}
+  else if(f.c===3){g.moveTo(r*.8,-r*.1);g.quadraticCurveTo(0,r*.12,-r*1.1,0)}
+  else if(f.c===4){g.moveTo(r*.7,-r*.5);g.quadraticCurveTo(-r*.5,-r*.35,r*.1,r*.02);g.quadraticCurveTo(-r*.4,r*.3,r*.45,r*.5)}
+  else{g.moveTo(r*.8,-r*.35);g.quadraticCurveTo(-r*.1,-r*.5,-r*.9,r*.45)}
+  g.stroke();if(f.c===0&&f.kind==='fish'&&!run&&!tick){g.fillStyle='#fffdf4';g.beginPath();g.moveTo(-r*.05,-r*.4);g.lineTo(r*.42,-r*.42);g.lineTo(r*.2,-r*.95);g.fill()}g.restore();g.beginPath()}if(f.puff>.4)g.stroke()}
  g.restore()}
 function drawEel(f,now,age,fill,ek,col,w){const h=f.hist,N=52,B=[];let i=0,acc=0,st=f.len/(N-1);B.push(h[0]);let a=h[0],need=st;while(B.length<N&&i<h.length-1){const b=h[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d>=need){const t=need/d;a=[mix(a[0],b[0],t),mix(a[1],b[1],t)];B.push(a);need=st}else{need-=d;a=b;i++}}
  if(B.length<5)return;const Q=smooth(shiver(B,520-age<0?999:age),1),n=Q.length,fat=SM.plain?fill:ez((age-60)/480),l=[],r=[],nr=[];for(let j=0;j<n;j++){const p=Q[Math.max(0,j-1)],q=Q[Math.min(n-1,j+1)],dx=p[0]-q[0],dy=p[1]-q[1],d=Math.hypot(dx,dy)||1,u=j/(n-1),pr=u<.09?Math.sqrt(1-(1-u/.09)**2)*.92+.06:.98*(1-((u-.09)/.91)**2.1)+.05,ww=f.wmax*pr*fat*(1+.12*Math.sin(u*9-now*.006)*(u>.15));nr.push([-dy/d,dx/d,ww]);l.push([Q[j][0]-dy/d*ww,Q[j][1]+dx/d*ww]);r.push([Q[j][0]+dy/d*ww,Q[j][1]-dx/d*ww])}
