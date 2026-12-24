@@ -29,6 +29,14 @@ module.exports = {
     menu: '.top .tab',
     pages: J => ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'chart', 'port', 'chart/NVDA', ...pick(J('pb/board.json').rows, r => r.buy.a, 'n', 'px').slice(0, 2).map(t => 'chart/' + t)].map(h => '/brief/#' + h),
   },
+  // 잠긴 앱: 문에서는 비밀번호 화면만 본다. 내용은 out.json을 넣은 폴더로 따로 본다: gate.js mapfull --dir <폴더>
+  map: {
+    pages: () => ['/map/'],
+  },
+  mapfull: {
+    name: '노선도 내용', private: 1, own: [], uses: [],
+    pages: () => ['', 'way', 'l1', 'a18', 'a5', 'life', 'life1', 'life2', 'acct', 'sched', 'sched1', 'sched2', 'sched3', 'rule', 'hole', 'hole1', 'more'].map(h => '/#' + h),
+  },
   // 비공개 시안: node core/ui/gate/gate.js call --dir <묶은 폴더>
   call: {
     name: '석스 콜 시안', private: 1, own: [], uses: [],

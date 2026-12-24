@@ -107,6 +107,161 @@
    }
   },
   {
+   "name": "finance-map",
+   "lane": "quick",
+   "priority": 6,
+   "nice": 10,
+   "repo": "seoks-ledger",
+   "checkouts": [
+    {
+     "repo": "seoks",
+     "link": "{tmp}/seoks"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/top100"
+    },
+    {
+     "repo": "guru13f",
+     "link": "{tmp}/guru13f"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부에 쓰고 잠금 서버의 자료 폴더에 놓음",
+   "mem_mb": 70,
+   "mem_src": "클라우드 5초(추정)",
+   "timeout_min": 5,
+   "cron": [
+    "12,42 * * * *"
+   ],
+   "late_ok_min": 60,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "brief/chart.js",
+      "brief/front.js",
+      "brief/models.js",
+      "brief/port.js",
+      "chart/tools/engine.py",
+      "chart/tools/features.py",
+      "chart/tools/model.py",
+      "core/brief/RUN-judge.md",
+      "core/brief/RUN-weekly.md",
+      "core/brief/tools/brief_select.py",
+      "core/brief/tools/importance.py",
+      "core/brief/tools/lead_sector.py",
+      "core/brief/tools/lock.py",
+      "core/brief/tools/px_gate.py",
+      "core/brief/tools/release.py",
+      "core/brief/tools/week.py",
+      "core/criteria/engine/judge.py",
+      "core/criteria/engine/ledger_orders.py",
+      "core/criteria/engine/port_v2.py",
+      "core/data/flow.py",
+      "core/data/macro_more.py",
+      "core/data/prices.py",
+      "core/etf/board.py",
+      "core/evo/apps.py",
+      "core/evo/arena.py",
+      "core/evo/find/README.md",
+      "core/evo/find/change.py",
+      "core/evo/find/find.py",
+      "core/future/map.json",
+      "core/future/trace_future.py",
+      "core/pb/blend.py",
+      "core/pb/board.py",
+      "core/pb/config.json",
+      "core/pb/policy.py",
+      "core/radar/crosscheck.py",
+      "core/radar/rebuild.py",
+      "core/radar/stage0.py",
+      "core/radar/v2_build.py",
+      "core/regime/engine.py",
+      "core/reports/card.py",
+      "core/reports/daily10.py",
+      "core/runner/jobs.json",
+      "core/seokonomy/tools/next_scan.py",
+      "core/seokonomy/tools/week_pack.py",
+      "core/seokonomy/tools/week_pool.py",
+      "core/share/givers.py",
+      "core/stance/stance.py",
+      "core/thesis/BRAIN_READ.md",
+      "core/thesis/brain_read.py",
+      "core/thesis/imp_weights.json",
+      "core/thesis/memory.py",
+      "core/wealth/acct.py",
+      "core/wealth/acct_gate.json",
+      "core/wealth/acct_watch.py",
+      "core/wealth/alert_gate.json",
+      "core/wealth/break_rules.py",
+      "core/wealth/cond_check.py",
+      "core/wealth/ports_council.py",
+      "core/wealth/ports_watch.py",
+      "core/wealth/scout.py",
+      "core/wealth/trigger_watch.py",
+      "fund/engine/engine.py",
+      "fund/engine/guide.py",
+      "fund/engine/moat.json",
+      "fund/engine/model.py",
+      "fund/engine/pool.py",
+      "ta/data.py",
+      "ta/engine.py",
+      "ta/rules.py",
+      "ta/stage.py",
+      "core/map/build.py",
+      "core/map/inbox/*.json",
+      "projects.json",
+      "core/runner/kick/finance-map.txt"
+     ]
+    },
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "finance-map/map.json"
+     ]
+    },
+    {
+     "repo": "guru13f",
+     "paths": [
+      "pipeline/collect_13f.py",
+      "pipeline/moves.py"
+     ]
+    },
+    {
+     "repo": "seoks",
+     "paths": [
+      "scripts/liq2.py",
+      "scripts/wind.py"
+     ]
+    },
+    {
+     "repo": "top100",
+     "paths": [
+      "scripts/radar_link.py",
+      "scripts/rerank.py",
+      "scripts/senti_log.py"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/map/build.py\" --hub \"$RUNNER_HUB\" --ledger . --repo seoks=\"$RUNNER_TMP/seoks\" --repo top100=\"$RUNNER_TMP/top100\" --repo guru13f=\"$RUNNER_TMP/guru13f\" --copy /srv/seoks/state/radar-data"
+   ],
+   "commit": {
+    "paths": [
+     "finance-map/out.json",
+     "finance-map/state.json",
+     "finance-map/todo.json",
+     "finance-map/apps/*.md"
+    ],
+    "message": "금융 앱 노선도 {kst_date} {kst_hm}(서버 finance-map)"
+   },
+   "note": "12/25 석스님 '금융앱이 신설되거나 어떤 로직이 변경되면 즉시 이 노선도에 반영'. 근거 코드, 알림(core/map/inbox), 가판대 등록이 바뀌면 바로. 설명 core/map/README.md",
+   "settle": {
+    "skip": "점검"
+   }
+  },
+  {
    "name": "bridge-model",
    "enabled": false,
    "off_note": "2026-12-02 10:00 선생님 결정으로 협의체 모델 둘(m1·m2) 은퇴 — 체결 엔진을 끔(기록은 core/model/에 남김). 모델 포트폴리오는 규칙 모델 셋(bridge-target)",

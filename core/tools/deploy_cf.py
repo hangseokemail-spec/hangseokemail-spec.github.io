@@ -27,7 +27,7 @@ SKIP_DIRS = {'.git', '.github', '__pycache__', 'node_modules'}
 # 화면 코드(html·js)에서 이 경로를 읽는 곳이 없음을 확인함(12/11 grep). 화면이 읽는 core/ui·brief·data·series·thesis·bridge·etf·model(s)·seokonomy·radar·fresh·reports·assets는 그대로.
 HUB_INTERNAL = ['core/signal', 'core/orders', 'core/agents', 'core/b', 'core/claims', 'core/runner', 'core/council', 'core/ops',
                 'core/tools', 'core/heavy', 'core/kick', 'core/decisions', 'core/projects', 'core/skills', 'core/wealth', 'core/fusion',
-                'core/notify', 'core/mp', 'core/storage', 'core/factors',
+                'core/notify', 'core/mp', 'core/storage', 'core/factors', 'core/map',
                 'core/design/study/sources']   # 12/24 디자인 연구 원자료 약 980개. Pages는 파일 2만 개까지라(12/24 묶음 18,767개) 화면이 읽지 않는 것부터 뺀다
 # 안쪽 폴더 중 화면이 읽는 공개 파일 — 묶음에 남긴다(12/11 브리프 Port '운용 기록' · 12/12 15:55 석스님 "모델 포트 비공개 아니니까"로 공개한
 # 추천 명세 picks.json — 여기 빠져 있어 seoks.app Port 탭이 '준비 중'만 보였음, 12/22 실제 화면 확인에서 찾음)
@@ -70,6 +70,10 @@ HEADERS = """/*
 /fund/*.css
   Cache-Control: no-cache
 /regime/*.js
+  Cache-Control: no-cache
+/map/*.js
+  Cache-Control: no-cache
+/map/*.css
   Cache-Control: no-cache
 /regime/*.css
   Cache-Control: no-cache
