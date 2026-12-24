@@ -149,7 +149,7 @@
   (() => {
     const C = { st: '#ABA18F', stS: '#7D736A', stL: '#D3CAB6', dk: '#5C544F', moss: '#8AA453', mossS: '#5F7A3C', um: '#D94F45', umS: '#A33142', umL: '#F0806A', cream: '#F6E7C4', wood: '#A6713F', woodS: '#74492B', bone: '#EEE6CF', boneS: '#C6BB9E' };
     function draw(o = {}) {
-      const c = K.ctx(o), { R, cy, sy, p, f } = c, tilt = o.tilt || p.tilt || 0, sad = f.tear, shock = f.fx.includes('shock'), scared = f.shine === 0, L0 = s => K.turnAt(p.lean || 0, 0, .2, s), sq = p.squat || 0;
+      const c = K.ctx(o), { R, cy, sy, p, f } = c, tilt = o.tilt || p.tilt || 0, sad = f.tear, shock = f.fx.includes('shock'), scared = f.fear, L0 = s => K.turnAt(p.lean || 0, 0, .2, s), sq = p.squat || 0;
       const crack = (P, w = .035) => stroke(line(P), C.dk, w);
       /* 지붕 끝 받침: 발톱으로 움켜쥔 돌 */
       if (!o.bust) { const F = box(R, [-1.12, 1.12], [0, .30], [-.95, 1.0], '#B9A995', '#8F7F70', .06); c.put(-9, F.map(v => v.svg).join('') + F.map(v => stroke(line([v.f[3], v.f[2]]), '#D8CBB4', .06)).join('')); }

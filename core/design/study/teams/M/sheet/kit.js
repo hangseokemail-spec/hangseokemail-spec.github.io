@@ -1,7 +1,7 @@
 /* 여러 캐릭터가 함께 쓰는 부품. 모두 turn.js 좌표(x 보는 쪽 오른쪽이 캐릭터의 왼쪽, y 위, z 앞)를 받는다 */
 (function (root) {
   const T = root.Turn, { D, n, lerp, clamp, line, smooth, path, stroke, circ, ell, clip, turner, limb, hull } = T, { sin, cos, sqrt, abs, max, min, PI, hypot } = Math;
-  const FACE = { browIn: 0, browOut: 0, browSkew: 0, lidU: 1, lidL: 0, slant: 0, pupil: 1, look: [0, 0], mouthW: 1, mouthOpen: 0, mouthCurve: .35, mouthSkew: 0, mouthY: 0, teeth: 0, tongue: 0, cheek: .55, shine: 1, tear: 0, fx: [] };
+  const FACE = { browIn: 0, browOut: 0, browSkew: 0, lidU: 1, lidL: 0, slant: 0, pupil: 1, look: [0, 0], mouthW: 1, mouthOpen: 0, mouthCurve: .08, mouthSkew: 0, mouthY: 0, teeth: 0, tongue: 0, cheek: .55, shine: 0, tear: 0, fx: [] };
   /* 한 번 그리는 데 드는 것 */
   const ctx = o => { const yaw = o.yaw || 0, parts = [], c = { yaw, R: turner(yaw), cy: cos(yaw * D), sy: sin(yaw * D), f: { ...FACE, ...(o.face || {}) }, p: o.pose || {}, o, put: (z, s) => parts.push([z, s]) }; c.done = () => { parts.sort((a, b) => a[0] - b[0]); const s = parts.map(q => q[1]).join(''); return o.lift ? `<g transform="translate(0 ${-o.lift})">${s}</g>` : s; }; return c; };
   const turnAt = (deg, x, y, s) => deg ? `<g transform="rotate(${n(deg)} ${n(x)} ${n(-y)})">${s}</g>` : s;
@@ -34,7 +34,7 @@
     const drop = (P, big) => { const [x, y] = P, k = s * (big || 1); return path(`M${n(x)} ${n(-y - .1 * k)}C${n(x + .025 * k)} ${n(-y - .035 * k)} ${n(x + .055 * k)} ${n(-y)} ${n(x + .05 * k)} ${n(-y + .035 * k)}A${n(.05 * k)} ${n(.05 * k)} 0 0 1 ${n(x - .05 * k)} ${n(-y + .035 * k)}C${n(x - .055 * k)} ${n(-y)} ${n(x - .025 * k)} ${n(-y - .035 * k)} ${n(x)} ${n(-y - .1 * k)}Z`, E.dropCol || '#7CC9EA') + stroke(line([[x - .024 * k, y - .015 * k], [x - .02 * k, y - .038 * k]]), '#fff', .014 * k); };
     for (const sg of [-1, 1]) {
       const cx = sg * E.eyeX, ey = E.eyeY, rx = E.rx, ry = E.ry; 
-      if (C.cheek && f.cheek) { const x = sg * (E.cheekX || E.eyeX * 1.45), y = E.cheekY; if (Z(x, y)) { const w = abs(on(x + .08 * s, y)[0] - on(x - .08 * s, y)[0]) / 2, q = on(x, y); a += ell(q[0], q[1], max(.02 * s, w * (E.cheekK || 1)), .052 * s * (E.cheekK || 1), C.cheek, 0, `opacity="${n(f.cheek)}"`); if (f.cheek > .8) for (const d of [-.45, 0, .45]) a += stroke(line([[q[0] + d * w - .012 * s, q[1] - .02 * s], [q[0] + d * w + .012 * s, q[1] + .02 * s]]), C.blush || '#D9604F', .012 * s); } }
+      if (C.cheek && f.cheek && (f.flush || E.rosy)) { /* 볼이 붉어지는 것은 부끄러움과 추위뿐이다. 늘 붉은 볼은 E.rosy */ const x = sg * (E.cheekX || E.eyeX * 1.45), y = E.cheekY; if (Z(x, y)) { const w = abs(on(x + .08 * s, y)[0] - on(x - .08 * s, y)[0]) / 2, q = on(x, y); a += ell(q[0], q[1], max(.02 * s, w * (E.cheekK || 1)), .052 * s * (E.cheekK || 1), C.cheek, 0, `opacity="${n(f.cheek)}"`); if (f.cheek > .8) for (const d of [-.45, 0, .45]) a += stroke(line([[q[0] + d * w - .012 * s, q[1] - .02 * s], [q[0] + d * w + .012 * s, q[1] + .02 * s]]), C.blush || '#D9604F', .012 * s); } }
       if (!Z(cx, ey)) continue;
       const pr = (x, y) => on(cx + x, ey + y), U = clamp(f.lidU * (E.lid ?? 1), 0, 1.25), sl = (f.slant + (E.slant || 0)) * sg, top = x => { const e = sqrt(max(0, 1 - (x / rx) ** 2)); return lerp(-.35, 1, min(1, U)) * ry * e * (U > 1 ? 1 + (U - 1) * .7 : 1); };
       if (f.lidU < .12) { const up = f.closed === 'up' ? 1 : -1, w = rx * 1.12, h = w * .56, P = Array.from({ length: 17 }, (_, i) => { const t = i / 8 - 1; return pr(t * w, -.02 * s + up * h * (1 - t * t) - up * .02 * s); }); a += path(shape(P, P.map((_, i) => (.011 + .012 * sin(i / 16 * PI)) * s * (E.line || 1))), C.lash); }
@@ -42,7 +42,7 @@
         const up = [], dn = []; for (let i = -14; i <= 14; i++) { const x = i / 14 * rx; up.push([x, top(x) + sl * x * .55]); dn.push([x, -ry * .97 * sqrt(max(0, 1 - (x / rx) ** 2)) * (1 - f.lidL * .62)]); } up.forEach((u, i) => { if (u[1] < dn[i][1] + .004 * s) u[1] = dn[i][1] + .004 * s; });
         const small = E.style === 'full' ? 1 : lerp(1, f.pupil, E.style === 'led' ? .4 : .75), d = line([...up, ...dn.slice().reverse()].map(v => pr(v[0] * small, v[1] * small)), true), lx = f.look[0] * rx * .32, ly = f.look[1] * ry * .25, oval = (x, y, p, q) => line(Array.from({ length: 24 }, (_, i) => pr(x + cos(i / 12 * PI) * p, y + sin(i / 12 * PI) * q)), true), pk = f.pupil;
         if (E.style === 'full') {
-          let i = path(line([...up.map(v => pr(v[0], v[1] + .02 * s)), ...up.slice().reverse().map(v => pr(v[0], v[1] - .24 * ry))], true), C.whiteS || '#DDE6E8'); i += path(oval(lx, ly - .004 * s, rx * .78 * lerp(1, pk, .7), ry * .81 * lerp(1, pk, .7)), C.iris) + path(oval(lx, ly - ry * .38, rx * .57 * pk, ry * .36 * pk), C.irisL, 'opacity=".85"') + path(oval(lx, ly + .006 * s, rx * .45 * pk, ry * .49 * pk), C.pupil); if (f.shine) i += path(oval(lx - rx * .3, ly + ry * .36, rx * .27, ry * .25), '#fff') + path(oval(lx + rx * .3, ly - ry * .39, rx * .14, ry * .12), '#fff', 'opacity=".9"');
+          let i = path(line([...up.map(v => pr(v[0], v[1] + .02 * s)), ...up.slice().reverse().map(v => pr(v[0], v[1] - .24 * ry))], true), C.whiteS || '#DDE6E8'); i += path(oval(lx, ly - .004 * s, rx * .78 * lerp(1, pk, .7), ry * .81 * lerp(1, pk, .7)), C.iris) + path(oval(lx, ly - ry * .38, rx * .57 * pk, ry * .36 * pk), C.irisL, 'opacity=".85"') + path(oval(lx, ly + .006 * s, rx * .45 * pk, ry * .49 * pk), C.pupil); if (!f.shine) i += path(oval(lx - rx * .2, ly + ry * .3, rx * .2 * pk, ry * .15 * pk), C.irisL); /* 흰 점 대신 눈동자 빛깔로 살짝. 흰 점은 기쁠 때만 */ else i += path(oval(lx - rx * .3, ly + ry * .36, rx * .27, ry * .25), '#fff') + path(oval(lx + rx * .3, ly - ry * .39, rx * .14, ry * .12), '#fff', 'opacity=".9"');
           a += path(d, C.white || '#fff') + clip(d, i); const LP = up.slice(2, 27).map(v => pr(v[0] * 1.06, v[1] + .006 * s)); a += path(shape(LP, LP.map((_, k) => { const t = k / 24; return s * lerp(.009, .021, sg > 0 ? t : 1 - t) * (.35 + .65 * sin(clamp(t, .04, .96) * PI)); })), C.lash);
           if (E.flick && U > .35) a += path(smooth([pr(sg * rx * .75, ry * .56 * min(1, U) + sl * sg * .037 * s), pr(sg * rx * 1.34, ry * (E.flick) * min(1, U) + sl * sg * .055 * s), pr(sg * rx * 1.02, ry * .1 * U + sl * sg * .047 * s)], true), C.lash);
           if (f.lidL > .15 || E.under) a += stroke(smooth(dn.filter((_, k) => k > 3 && k < 25).map(v => pr(v[0], v[1] - (E.under ? .012 : .004) * s))), C.line, .012 * s);
@@ -65,14 +65,14 @@
   };
   /* 표정 아홉. 값은 같고 캐릭터마다 덮어쓴다 */
   const BASE = [
-    ['neutral', '평소', {}], ['joy', '기쁨', { browIn: .5, browOut: .5, lidL: .55, mouthOpen: .55, mouthCurve: 1.1, mouthW: 1.15, teeth: 1, tongue: 1, cheek: .85 }],
+    ['neutral', '평소', {}], ['joy', '기쁨', { browIn: .5, browOut: .5, lidL: .55, mouthOpen: .55, mouthCurve: 1.1, mouthW: 1.15, teeth: 1, tongue: 1, cheek: .85, shine: 1 }],
     ['laugh', '크게 웃음', { browIn: .9, browOut: .7, lidU: 0, closed: 'up', mouthOpen: .84, mouthCurve: 1.2, mouthW: 1.5, mouthY: .045, teeth: 1, tongue: 1, cheek: .95 }],
     ['mischief', '장난', { browIn: -.35, browOut: .25, browSkew: .95, lidU: .72, lidL: .35, look: [.8, 0], mouthCurve: 1, mouthSkew: 1.1, mouthW: 1.1 }],
     ['surprise', '놀람', { browIn: 1.15, browOut: 1.05, lidU: 1.2, pupil: .68, mouthOpen: .72, mouthCurve: -1.1, mouthW: .5, mouthY: .03, mouthSq: 2, cheek: .35, fx: ['shock'] }],
-    ['fluster', '당황', { browIn: .95, browOut: -.15, look: [-1, .25], pupil: .85, mouthOpen: .16, mouthCurve: .1, mouthW: 1.05, wavy: 1, teeth: 2, cheek: 1, fx: ['sweat'] }],
+    ['fluster', '당황', { browIn: .95, browOut: -.15, look: [-1, .25], pupil: .85, mouthOpen: .16, mouthCurve: .1, mouthW: 1.05, wavy: 1, teeth: 2, cheek: 1, flush: 1, fx: ['sweat'] }],
     ['sad', '슬픔', { browIn: 1.15, browOut: -.75, lidU: .74, slant: -.55, look: [0, -.6], mouthCurve: -1.5, mouthW: .8, tear: 1, cheek: .6 }],
     ['angry', '화남', { browIn: -1.35, browOut: .75, lidU: .78, slant: .75, lidL: .25, pupil: .85, mouthOpen: .42, mouthCurve: -1.2, mouthW: 1.05, teeth: 2, cheek: .75, fx: ['anger'] }],
-    ['scared', '무서움', { browIn: 1.45, browOut: .1, lidU: 1.15, pupil: .5, shine: 0, mouthOpen: .42, mouthCurve: -.7, mouthW: 1.25, wavy: 1, teeth: 2, cheek: 0, fx: ['sweat'] }],
+    ['scared', '무서움', { fear: 1, browIn: 1.45, browOut: .1, lidU: 1.15, pupil: .5, shine: 0, mouthOpen: .42, mouthCurve: -.7, mouthW: 1.25, wavy: 1, teeth: 2, cheek: 0, fx: ['sweat'] }],
   ], TILT = [0, 4, -7, 7, 0, 3, 9, 5, -3];
   const faces = (notes, over = {}, yaw = 20) => BASE.map(([id, name, f], i) => ({ id, name, note: notes[i], yaw: id === 'surprise' || id === 'scared' ? yaw * .7 : yaw, tilt: TILT[i] * (over.tiltK ?? 1), face: { ...f, ...(over[id] || {}) } }));
   /* 공을 꿰어 감싼 관: 끝이 둥글고, 앞으로 뻗어도 찌그러지지 않는다. P 화면 점, r 반지름 */
