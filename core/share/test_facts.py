@@ -121,7 +121,10 @@ def test_reach(tmp):
     f = {x['id']: x for x in (mk('close:SPX:2026-12-23', 'close', 'SPX', '2026-12-23', {'close': 7378.44}), mk('earn:AAA:2026Q4', 'earn', 'AAA', '2026-12-18', {}), mk('earn:BBB:2026Q4', 'earn', 'BBB', '2026-12-18', {}))}
     F.reached(tmp, f, NOW)
     assert [f[i]['got'] for i in f] == [{'brief': '2026-12-24T08:21:00+09:00'}, {}, {'fund': NOW}]
-    put(tmp, 'regime/verdict.json', {'price': {'close': 7378.44}})
+    put(tmp, 'regime/verdict.json', {'asof': '2026-12-22', 'price': {'close': 7378.44}})
+    F.reached(tmp, f, NOW)
+    assert 'regime' not in f['close:SPX:2026-12-23']['got'], '다른 날의 같은 값'
+    put(tmp, 'regime/verdict.json', {'asof': '2026-12-23', 'price': {'close': 7378.44}})
     F.reached(tmp, f, NOW)
     assert f['close:SPX:2026-12-23']['got']['regime'] == NOW
     f['close:SPX:2026-12-23'].update(rev=2, got={})
@@ -166,6 +169,41 @@ def test_again(tmp):
     assert len(set(got)) == len(got) == 601
 
 
+def test_order(tmp):
+    """번호는 거꾸로 가지 않고, 옛 표가 새 값을 되돌리지 않으며, 오래된 발표도 고쳐지면 다시 전한다. 보여 준 것만 받은 것으로 적는다"""
+    feeds = {k: {'ok': True, 'at': NOW, 'why': ''} for k in F.STALE}
+    mk = lambda i, day, **k: {'id': i, 'kind': i.split(':')[0], 'on': i.split(':')[1], 'day': day, 'state': '발표됨', 'v': {}, 'known_at': NOW, 'in_at': NOW, **k}  # noqa: E731
+    new = {'earn:B:2026Q4': mk('earn:B:2026Q4', '2026-12-23')}
+    assert F.number({'facts': [mk('earn:A:2026Q4', '2026-12-01', n=900)], 'seq': 1000}, new, NOW) == 1001
+    put(tmp, 'x', 0)
+    hub(tmp, [row('2026-12-23', eps=1.0)], at='2026-12-24 08:00 KST')
+    fh = {'at': '2026-12-24T09:00:00+09:00', 'cols': COLS, 'rows': [row('2026-12-23', eps=1.2)]}
+    a = F.earnings(tmp, {}, None, NOW, fh)[0]
+    assert a['earn:AAA:2026Q4']['v']['eps_adj'] == 1.2 and F.earnings(tmp, a, None, NOW)[0]['earn:AAA:2026Q4']['v']['eps_adj'] == 1.2
+    hub(tmp, [row('2026-12-23', eps=1.3)], at='2026-12-24 09:20 KST')
+    assert F.earnings(tmp, a, None, NOW)[0]['earn:AAA:2026Q4']['v']['eps_adj'] == 1.3
+    was = mk('earn:C:2026Q4', '2026-12-01', n=100, rev=1, v={'eps_adj': 2.}, eps_basis='실적표')
+    now = {'earn:C:2026Q4': {**was, 'eps_basis': '회사 발표'}}
+    F.number({'facts': [was], 'seq': 100}, now, NOW)
+    assert F.brief({'facts': list(now.values()), 'feeds': feeds}, NOW, upto=100)[1] == ['earn:C:2026Q4#2']
+    c = lambda day, n, x, **k: mk(f'close:SPX:{day}', day, n=n, v={'close': x, 'chg': 1., 'ma50': 1., 'ma200': 1., 'side50': '위', 'side200': '위', 'days50': 1, 'days200': 1}, **k)  # noqa: E731
+    text, ids, _ = F.brief({'facts': [c('2026-12-22', 11, 7001., rev=2), c('2026-12-23', 12, 7002.)], 'feeds': feeds}, NOW, upto=10)
+    assert len(ids) == 2 and '7,001' in str(text) and '7,002' in str(text)
+    text, ids, _ = F.brief({'facts': [{**was, 'v': {'eps_adj': '-'}, 'n': 101, 'day': '2026-12-23'}], 'feeds': feeds}, NOW, upto=100)
+    assert '값을 읽지 못함' in str(text)
+    hub(tmp, [row('2026-12-23', eps='-')])
+    assert F.earnings(tmp, {}, None, NOW)[0] == {}, '글자가 섞인 줄은 버린다'
+    late = {'earn:AAA:2026Q4': {'id': 'earn:AAA:2026Q4', 'kind': 'earn', 'on': 'AAA', 'day': '2026-12-20', 'state': '늦음', 'v': None}}
+    hub(tmp, [row('2026-12-30')])
+    f = F.earnings(tmp, late, None, NOW)[0]['earn:AAA:2026Q4']
+    assert f['day'] == '2026-12-30' and f['state'] == '예정'
+    many = {f'earn:AAA:{y}Q1': {**late['earn:AAA:2026Q4'], 'id': f'earn:AAA:{y}Q1'} for y in range(2000, 2030)}
+    for d in ({'at': NOW, 'rows': [[1]]}, {'at': NOW, 'cols': COLS, 'rows': [row('2026-12-30', 'BBB')]}):
+        put(tmp, 'core/data/earnings_cal.json', d)
+        got, feeds = F.earnings(tmp, many, None, NOW)
+        assert set(many) <= set(got) and not feeds['calendar']['ok']
+
+
 def test_broken(tmp):
     """원천이 비거나 깨지면 '못 읽음'이고, 있던 예정을 지우지 않는다. 한 줄이 깨지면 그 줄만 버린다"""
     hub(tmp, [row('2026-12-29'), row('2026-12-29', 'BBB')])
@@ -180,7 +218,7 @@ def test_broken(tmp):
     open(os.path.join(tmp, 'l/digest/calls/live/2026-12-23-AAA/press.json'), 'w').write('{깨짐')
     assert 'AAA' in F.earnings(tmp, {}, os.path.join(tmp, 'l'), NOW)[1]['press']['why']
     assert F.reckon('pce', '2026-11', {x: {'2026-11': 1.} for x in F.SERIES['pce']}) is None, '앞달이 없어 셈할 수 없으면 발표됨이 아니다'
-    assert (F.num('$2.5 Billion'), F.num('731 million'), F.num('63.6')) == (2500, 731, None)
+    assert (F.num('$2.5 Billion'), F.num('US$731 million'), F.num('$63.6'), F.num('€1.2 billion'), F.num('KRW 3 trillion'), F.num('HK$3 billion')) == (2500, 731, None, None, None, None)
 
 
 def test_quiet(tmp):

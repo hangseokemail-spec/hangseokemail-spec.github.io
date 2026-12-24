@@ -29,6 +29,7 @@ DID = ('참고', '다르게봄', '틀린곳찾음')
 GRACE, LAG, LIMIT = 6, 3, 24                 # 결과물이 나온 뒤 읽기를 기다리는 시간, 장이 끝난 뒤 새 종가를 기다리는 시간, 받은함 한 칸의 최대 줄 수(넘는 만큼은 개수로 적는다)
 SLOTS = [((1, 2, 3, 4, 5), 9, 50), ((0, 1, 2, 3, 4, 5, 6), 19, 0), ((5,), 11, 0), ((6,), 8, 0)]   # 서버가 모으는 때(월=0). jobs.json share-board와 같아야 한다(시험이 견준다)
 SHRINK, MANY = .85, 20                      # 쪽지가 스무 장 넘는 앱에서 쪽지 수나 세부 줄 수가 평소의 이만큼 아래로 줄면 말없이 빠진 것으로 본다
+EVERY = {'brief': 4, 'seokonomy': 9, 'stance': 10}      # 이만큼(날) 한 번도 안 읽으면 멈춘 것으로 본다. 자산관리사는 물어볼 때만 돌아 정해 두지 않는다
 SPARE = [((1, 2, 3, 4), 11, 20)]           # 아침 자료나 앞 회차가 늦은 날을 위한 덤. 빠져도 끊긴 것으로 세지 않는다
 
 
@@ -431,6 +432,9 @@ def check(hub, now, ledger=None, out=None, runs=()):
         if left:
             readers[k]['facts_left'] = len(left)
             bad.append({'kind': '사실 안 받음', 'app': k, 'why': f"{name}: 마지막으로 읽을 때 들어와 있던 사실 {len(left)}개를 받지 못함({', '.join(left[:5])})"})
+        base = max([clock(s['at']) for s in log if clock(s.get('at'))] + [when(F.BORN)])
+        if k in EVERY and when(now) - base > dt.timedelta(days=EVERY[k]):
+            bad.append({'kind': '오래 안 읽음', 'app': k, 'why': f'{name}: {EVERY[k]}일 넘게 게시판과 사실을 읽지 않음(마지막 {base:%m/%d %H:%M})'})
         pre = rows(os.path.join(out, 'seen/told', f'{k}.jsonl'))
         bad += [{'kind': '쓰기 전에 사실 안 봄', 'app': k, 'product': i, 'why': f'{name}: {i} 결과물을 쓰기 전 열두 시간 안에 사실 파일을 본 기록이 없음'} for i, at in made.items()
                 if clock(at) and clock(at) >= when(TOLD) and when(now) > clock(at) + dt.timedelta(hours=GRACE) and not any(clock(s.get('at')) and dt.timedelta(0) <= clock(at) - clock(s['at']) <= dt.timedelta(hours=12) for s in pre)]
@@ -445,7 +449,7 @@ def unread(known, log, now):
         return []
     had = {i for s in log for i in s.get('facts') or []}
     start, end = when(log[0]['at']), when(log[-1]['at'])
-    return [f['id'] for f in known['facts'] if f['state'] == F.ACTUAL and f.get('in_at') and start < when(f['in_at']) <= end and not (f.get('first') and f.get('rev', 1) == 1) and F.gap(f['day'], log[-1]['at']) <= 14
+    return [f['id'] for f in known['facts'] if f['state'] == F.ACTUAL and f.get('in_at') and start < when(f['in_at']) <= end and not (f.get('first') and f.get('rev', 1) == 1) and F.live(f, log[-1]['at'])
             and f['id'] + (f"#{f['rev']}" if f.get('rev', 1) > 1 else '') not in had]
 
 
