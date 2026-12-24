@@ -1,16 +1,16 @@
 {
  "_설명": "공동 시세 풀 요약(서버 pool.py status가 일봉 회차마다 씀). 원본은 서버 /srv/seoks/data/prices — core/data/PRICES.md",
- "updated": "2026-12-25T06:40+09:00",
+ "updated": "2026-12-25T07:10+09:00",
  "daily": {
   "us": {
-   "at": "2026-12-25T06:26:58+09:00",
+   "at": "2026-12-25T06:55:53+09:00",
    "expected": "2026-12-24",
-   "asof": null,
-   "universe": 856,
-   "ok": 374,
+   "asof": "2026-12-24",
+   "universe": 858,
+   "ok": 496,
    "fail_n": 0,
-   "stale_n": 481,
-   "calls": 379
+   "stale_n": 11,
+   "calls": 508
   },
   "kr": {
    "at": "2026-12-24T17:35:06+09:00",
@@ -29,14 +29,14 @@
   "got": 151
  },
  "universe": {
-  "all": 2228,
+  "all": 2230,
   "live": 151,
   "apps": {
    "regime": 3,
    "stock": 1648,
    "paper": 25,
    "wind": 17,
-   "brief_dd": 527,
+   "brief_dd": 529,
    "picker": 570,
    "wealth": 53,
    "top100": 124,
@@ -59,20 +59,20 @@
  },
  "sample": {
   "SPY": {
-   "date": "2026-12-23",
-   "close": 734.44
+   "date": "2026-12-24",
+   "close": 740.23
   },
   "^GSPC": {
-   "date": "2026-12-23",
-   "close": 7378.4399
+   "date": "2026-12-24",
+   "close": 7430.9302
   },
   "^VIX": {
-   "date": "2026-12-23",
-   "close": 15.68
+   "date": "2026-12-24",
+   "close": 14.82
   },
   "KRW=X": {
    "date": "2026-12-24",
-   "close": 1336.6801
+   "close": 1333.54
   }
  },
  "kiwoom": {
