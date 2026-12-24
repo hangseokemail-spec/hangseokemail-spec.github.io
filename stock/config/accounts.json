@@ -13,7 +13,10 @@
    "role": "master",
    "name": "석스",
    "remote": true,
-   "joined": true
+   "alias": {
+    "iv": "pphO80TxVCrKPRX6",
+    "ct": "Oc3ZOOTC8GYMjl5oH/jnRfjSnOBUJLo3"
+   }
   }
  ]
 }

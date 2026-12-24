@@ -736,6 +736,13 @@ class Gate:
         self.lock = threading.Lock()
 
     def check_pw(self, pw):
+        """넣은 그대로, 아니면 앞뒤 빈칸을 떼고 전각 글자를 바꿔 한 번 더(12/24 — 아이패드 입력에서 빈칸이 붙는 일)."""
+        import unicodedata
+        pw = pw if isinstance(pw, str) else ''
+        clean = unicodedata.normalize('NFKC', pw).strip()
+        return self._check(pw) or (bool(clean) and clean != pw and self._check(clean))
+
+    def _check(self, pw):
         # 12/10 석스님 비밀번호 바꿈 — 비공개 장부 radar/gate.json(소금+PBKDF2 해시, 평문 없음)이 있으면 그것, 없으면 옛 해시.
         # 서버 radar-sync가 장부 → 자료 폴더(<ledger>)로 복사. 매번 읽으니 파일만 바뀌면 다시 켤 필요 없음.
         g = None
