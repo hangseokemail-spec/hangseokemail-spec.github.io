@@ -7,10 +7,10 @@ const PORT = +process.env.PORT || 18410, DATA = process.env.DATA_DIR || path.joi
 fs.mkdirSync(DATA, { recursive: true, mode: 0o700 }); process.umask(0o077);
 const db = new DatabaseSync(path.join(DATA, 'ururung.db'));
 db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;
-CREATE TABLE IF NOT EXISTS users(uid INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, nkey TEXT NOT NULL UNIQUE, salt TEXT NOT NULL, pw TEXT NOT NULL, made INTEGER NOT NULL, last INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS users(uid INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, nkey TEXT NOT NULL UNIQUE, salt TEXT NOT NULL, pw TEXT NOT NULL, made INTEGER NOT NULL, last INTEGER NOT NULL, pick TEXT NOT NULL DEFAULT '{}');
 CREATE TABLE IF NOT EXISTS devices(tok TEXT PRIMARY KEY, cur INTEGER, last INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS device_users(tok TEXT NOT NULL REFERENCES devices(tok) ON DELETE CASCADE, uid INTEGER NOT NULL REFERENCES users(uid) ON DELETE CASCADE, PRIMARY KEY(tok,uid));
-CREATE TABLE IF NOT EXISTS plays(uid INTEGER NOT NULL REFERENCES users(uid) ON DELETE CASCADE, k TEXT NOT NULL, stage INTEGER NOT NULL, hero TEXT NOT NULL, score INTEGER NOT NULL, time REAL NOT NULL, grade TEXT NOT NULL, combo INTEGER NOT NULL, chains INTEGER NOT NULL, hurt INTEGER NOT NULL, perfects INTEGER NOT NULL, kills INTEGER NOT NULL, week INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(uid,k));
+CREATE TABLE IF NOT EXISTS plays(uid INTEGER NOT NULL REFERENCES users(uid) ON DELETE CASCADE, k TEXT NOT NULL, stage INTEGER NOT NULL, hero TEXT NOT NULL, score INTEGER NOT NULL, time REAL NOT NULL, grade TEXT NOT NULL, zones INTEGER NOT NULL, combo INTEGER NOT NULL, chains INTEGER NOT NULL, hurt INTEGER NOT NULL, perfects INTEGER NOT NULL, kills INTEGER NOT NULL, week INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(uid,k));
 CREATE INDEX IF NOT EXISTS plays_rank ON plays(stage,hero,week,score); CREATE INDEX IF NOT EXISTS plays_ts ON plays(ts);`);
 const Q = {}, sql = s => Q[s] || (Q[s] = db.prepare(s)), DAY = 864e5;
 const { ymd, monday } = KS;
@@ -31,11 +31,15 @@ const nameOf = v => String(v == null ? '' : v).normalize('NFC').replace(/\s+/g, 
 function checkName(n) { if (n.length < 2 || n.length > 10) throw new Bad(400, '아이디는 두 글자부터 열 글자까지예요'); if (!/^[가-힣a-zA-Z0-9 ]+$/.test(n)) throw new Bad(400, '아이디에는 한글, 영어, 숫자만 쓸 수 있어요'); if (/^\d[\d ]{6,}$/.test(n)) throw new Bad(400, '전화번호 말고 별명으로 지어 주세요'); }
 const checkPw = p => { if (typeof p !== 'string' || p.length < 4 || p.length > 40) throw new Bad(400, '비밀번호는 네 글자 이상이에요'); };
 const brief = u => ({ uid: u.uid, name: u.name });
-function me(d) { const us = d ? sql('SELECT u.* FROM device_users x JOIN users u USING(uid) WHERE x.tok=? ORDER BY u.uid').all(d.tok) : [], c = d ? sql('SELECT cur FROM devices WHERE tok=?').get(d.tok) : null, cur = us.find(u => c && u.uid === c.cur) || null; return { ok: true, ururung: 1, users: us.map(brief), cur: cur && cur.uid }; }
+function me(d) { const us = d ? sql('SELECT u.* FROM device_users x JOIN users u USING(uid) WHERE x.tok=? ORDER BY u.uid').all(d.tok) : [], c = d ? sql('SELECT cur FROM devices WHERE tok=?').get(d.tok) : null, cur = us.find(u => c && u.uid === c.cur) || null; return { ok: true, ururung: 1, users: us.map(brief), cur: cur && cur.uid, ...(cur ? { grow: grow(cur.uid), pick: JSON.parse(cur.pick) } : {}) }; }
+// 레벨과 스테이지 기록은 저장해 두지 않고 한 판 기록에서 그때그때 센다. 그래서 어긋날 일이 없다
+function grow(uid) { const s = KS.blank(); for (const r of sql('SELECT hero,stage,grade,zones,score,time FROM plays WHERE uid=? ORDER BY ts,k').all(uid)) KS.apply(s, r); return s; }
 function mine(q, uid) { const d = device(q); if (!d) throw new Bad(401, '다시 들어와 주세요'); uid = +uid || d.cur; const u = sql('SELECT u.* FROM device_users x JOIN users u USING(uid) WHERE x.tok=? AND u.uid=?').get(d.tok, uid); if (!u) throw new Bad(401, '다시 들어와 주세요'); return { d, u }; }
 
 // ---------- 순위: 영웅마다 따로, 점수 높은 차례나 빨리 깬 차례 ----------
-function rank(hero, by, week) { const t = by === 'time'; return sql(`SELECT uid, name, score, time, grade, ts FROM (SELECT p.uid, u.name, p.score, p.time, p.grade, p.ts, ROW_NUMBER() OVER (PARTITION BY p.uid ORDER BY ${t ? 'p.time, p.score DESC' : 'p.score DESC, p.time'}, p.ts) n FROM plays p JOIN users u USING(uid) WHERE p.stage=1 AND p.hero=?1 AND (?2=0 OR p.week=?2)) WHERE n=1 ORDER BY ${t ? 'time, score DESC' : 'score DESC, time'}, ts`).all(hero, week).map((r, i) => ({ no: i + 1, ...r })); }
+function rank(hero, by, week, stage) { const t = by === 'time'; return sql(`SELECT uid, name, score, time, grade, ts FROM (SELECT p.uid, u.name, p.score, p.time, p.grade, p.ts, ROW_NUMBER() OVER (PARTITION BY p.uid ORDER BY ${t ? 'p.time, p.score DESC' : 'p.score DESC, p.time'}, p.ts) n FROM plays p JOIN users u USING(uid) WHERE p.stage=?3 AND p.grade<>'Q' AND p.hero=?1 AND (?2=0 OR p.week=?2)) WHERE n=1 ORDER BY ${t ? 'time, score DESC' : 'score DESC, time'}, ts`).all(hero, week, stage).map((r, i) => ({ no: i + 1, ...r })); }
+// 모두 더한 점수: 영웅 셋과 스테이지마다 내 최고 점수를 더한 것
+function total() { return sql("SELECT uid, u.name, SUM(b) score, COUNT(*) n FROM (SELECT uid, MAX(score) b FROM plays WHERE grade<>'Q' GROUP BY uid, hero, stage) JOIN users u USING(uid) GROUP BY uid ORDER BY score DESC, u.name").all().map((r, i) => ({ no: i + 1, ...r })); }
 
 // ---------- 창구 ----------
 const API = {
@@ -55,11 +59,12 @@ const API = {
   'POST save'(q, r, b) {
     const { d, u } = mine(q, b.uid), now = Date.now(); count('save:' + u.uid, 400, 36e5); setCookie(r, d.raw); const ps = (Array.isArray(b.plays) ? b.plays.slice(0, 60) : []).map(KS.play).filter(Boolean);
     db.exec('BEGIN IMMEDIATE'); try {
-      for (const p of ps) { const ts = !p.ts || p.ts > now ? now : Math.max(p.ts, now - 30 * DAY); sql('INSERT OR IGNORE INTO plays VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(u.uid, p.k, p.stage, p.hero, p.score, p.time, p.grade, p.combo, p.chains, p.hurt, p.perfects, p.kills, monday(ts), ts); }
+      for (const p of ps) { const ts = !p.ts || p.ts > now ? now : Math.max(p.ts, now - 30 * DAY); sql('INSERT OR IGNORE INTO plays VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(u.uid, p.k, p.stage, p.hero, p.score, p.time, p.grade, p.zones, p.combo, p.chains, p.hurt, p.perfects, p.kills, monday(ts), ts); }
       sql('UPDATE users SET last=? WHERE uid=?').run(now, u.uid); sql('UPDATE devices SET last=? WHERE tok=?').run(now, d.tok); db.exec('COMMIT');
-    } catch (e) { db.exec('ROLLBACK'); throw e; } return { ok: true, uid: u.uid, took: ps.map(p => p.k) };
+    } catch (e) { db.exec('ROLLBACK'); throw e; } return { ok: true, uid: u.uid, took: ps.map(p => p.k), grow: grow(u.uid) };
   },
-  'GET rank'(q, r, b) { const { u } = mine(q, b.uid), h = KS.HEROES.includes(b.h) ? b.h : 'gaon', l = rank(h, b.by === 'time' ? 'time' : 'score', b.w === 'all' ? 0 : monday(Date.now())); return { ok: true, list: l.slice(0, 30), me: l.find(x => x.uid === u.uid) || null, n: l.length }; }
+  'POST pick'(q, r, b) { const { u } = mine(q, b.uid); count('pick:' + u.uid, 300, 36e5); sql('UPDATE users SET pick=? WHERE uid=?').run(JSON.stringify(KS.pick(b.pick)), u.uid); return { ok: true }; },
+  'GET rank'(q, r, b) { const { u } = mine(q, b.uid), h = KS.HEROES.includes(b.h) ? b.h : 'gaon', st = Math.min(KS.STAGES, Math.max(1, Math.floor(+b.s) || 1)), l = b.by === 'sum' ? total() : rank(h, b.by === 'time' ? 'time' : 'score', b.w === 'all' ? 0 : monday(Date.now()), st); return { ok: true, list: l.slice(0, 30), me: l.find(x => x.uid === u.uid) || null, n: l.length }; }
 };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 const body = q => new Promise((ok, no) => { let n = 0; const a = []; q.on('data', c => { n += c.length; if (n > 3e5) { no(new Bad(413, '너무 커요')); q.destroy(); } else a.push(c); }); q.on('end', () => { try { const v = JSON.parse(Buffer.concat(a).toString() || '{}'); ok(v && typeof v === 'object' ? v : {}); } catch (e) { no(new Bad(400, '잘못된 요청이에요')); } }); q.on('error', no); });

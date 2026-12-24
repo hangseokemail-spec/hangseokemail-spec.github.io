@@ -6,7 +6,7 @@ export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
 export const dirTo=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),fwd=(y,r=1)=>V(Math.sin(y)*r,0,Math.cos(y)*r),angd=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 export const S16=.102; // 배경 음악(1분에 147박)의 16분음 하나. 여러 번 때리는 스킬은 이 간격으로 친다
 export const calm={on:matchMedia('(prefers-reduced-motion: reduce)').matches||(()=>{try{return localStorage.ururung_calm==='1'}catch{return false}})()};
-export const fresh=()=>({mode:'load',t:0,stop:0,slow:0,slowT:0,shake:0,fk:0,time:0,charms:new Set,hurt:0,combo:0,comboT:0,best:0,kills:0,chains:0,fin:0,tricks:0,perfects:0,answers:0,reflect:0,jars:0,falls:0,ult:0,foeT:1,dark:0,dk:0,zone:-1,phase:'walk',left:0,wave:0,order:[],rules:new Set,rule:null,zoom:0,lo:-999,hi:4});
+export const fresh=()=>({mode:'load',t:0,stop:0,slow:0,slowT:0,shake:0,fk:0,time:0,charms:new Set,hurt:0,combo:0,comboT:0,best:0,kills:0,chains:0,fin:0,tricks:0,perfects:0,answers:0,reflect:0,jars:0,falls:0,ult:0,pt:{},gr:{},foeT:1,dark:0,dk:0,zone:-1,phase:'walk',left:0,wave:0,order:[],rules:new Set,rule:null,zoom:0,lo:-999,hi:4});
 export const G=fresh();
 // 스테이지가 바꾸는 바닥 사정. 모두 1이면 1번 스테이지와 똑같다. grip 영웅이 멈추고 도는 힘, sp 영웅 빠르기, drag 몬스터가 밀리다 멈추는 힘, kb 밀려나는 힘, grav 몬스터가 떨어지는 힘
 export const ENV={};export const envReset=()=>Object.assign(ENV,{grip:1,sp:1,drag:1,kb:1,grav:1});envReset();

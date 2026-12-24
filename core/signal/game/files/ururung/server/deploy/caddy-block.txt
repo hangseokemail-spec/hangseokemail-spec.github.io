@@ -18,7 +18,7 @@ ururung.seoks.app, ururung.3-34-169-45.sslip.io {
 	}
 	handle {
 		root * /opt/game/ururung/www
-		@page path / /index.html /manifest.json /game.js /style.css
+		@page path / /index.html /manifest.json *.js *.css
 		header @page Cache-Control no-cache
 		file_server
 	}

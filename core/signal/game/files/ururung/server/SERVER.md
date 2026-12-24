@@ -1,0 +1,25 @@
+# 우르릉 사냥단 v0.5 서버 설치
+
+주소 https://ururung.seoks.app (DNS는 석스님이 12/24에 등록), 임시 주소 https://ururung.3-34-169-45.sslip.io. 꼬옥! 이불공방 서버를 본떴고 딸린 꾸러미가 없다(Node 22 이상, node:sqlite).
+
+| 무엇 | 어디 |
+|---|---|
+| 화면 | `/opt/game/ururung/www` (저장소의 `app/`) |
+| 서버 프로그램 | `/opt/game/ururung/server`, 사용자 `ururung`, 서비스 `ururung.service`, 127.0.0.1:18410 |
+| 기록 | `/opt/game/ururung/data/ururung.db` (하루 한 번 사본, 14일치) |
+| 쿠키 | `ururung_s` (400일), 브라우저 저장 이름은 모두 `ururung_`로 시작 |
+| 드라이브 | `AI/Seoks App/우르릉 기록` 시트 셋, 10분마다, 바뀐 것이 있을 때만 |
+
+설치는 `install.sh` 하나로 끝난다(root). 파일을 받은 뒤 지문을 맞춰 보고, 서버 시험 46개가 모두 맞아야 다음으로 간다. Caddy는 다른 주소들의 응답이 앞뒤로 똑같을 때만 남기고, 다르면 되돌린다.
+
+## 기록과 레벨
+- 저장하는 것은 아이디(별명), 비밀번호(scrypt), 한 판 기록, 고른 갈래와 꾸미기뿐이다. 진짜 이름이나 메일은 받지 않는다.
+- 레벨은 따로 저장하지 않고 한 판 기록에서 셈한다(`run.js`의 apply, 화면의 `xp.js`와 같음. 시험이 둘을 맞대어 본다). 그래서 레벨 셈을 바꾸면 모두에게 똑같이 다시 매겨진다.
+- 거르는 것: 33,500점 넘는 판, 1분보다 빨리 깬 판, 없는 스테이지, 싸움터 하나에 8초보다 빠른 그만둔 판. 등급은 서버가 점수로 매긴다.
+- 순위: 스테이지와 영웅마다 점수, 빨리 깨기(이번 주와 지금까지), 그리고 모두 더한 점수.
+
+## 어른이 쓰는 도구
+`sudo -u ururung node --no-warnings /opt/game/ururung/server/admin.js /opt/game/ururung/data list | reset <아이디> | delete <아이디>`
+
+## 되돌리기
+화면은 `mv www www.bad && mv www.bak.<때> www`, 서버는 `server.bak.<때>`를 같은 방법으로 돌리고 `systemctl restart ururung`. 주소는 `/etc/caddy/Caddyfile.bak.<때>-ururung`을 되돌리고 `systemctl reload caddy`. 모두 끄려면 `systemctl disable --now ururung ururung-drive.timer`.

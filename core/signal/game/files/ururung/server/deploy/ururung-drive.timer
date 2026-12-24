@@ -1,0 +1,7 @@
+[Unit]
+Description=우르릉 기록 10분마다
+[Timer]
+OnBootSec=6min
+OnUnitActiveSec=10min
+[Install]
+WantedBy=timers.target
