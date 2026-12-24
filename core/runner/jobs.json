@@ -7673,7 +7673,7 @@
   },
   {
    "name": "disk-survey-1203",
-   "once": "2026-12-24T13:32",
+   "once": "2026-12-24T20:40",
    "once_until": "2026-12-24T23:00",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -16810,6 +16810,37 @@
    ],
    "where_why": "비공개 장부(계좌·보유)를 읽고 쓰므로 서버에서만. 공개 허브엔 장부 경로만 적은 일감",
    "note": "12/24 계좌별 추천 엔진(허브 PR 186·장부 PR 22 합쳐짐): 기록(sync)→신호 scan→회의 tick→화면 자료. 장부는 자기 사본(own wealth)+keep_local — alt.jsonl은 한 번 적으면 고치지 않는 기록이라 올리기가 실패해도 다음 차례가 옛 장부로 돌아가지 않고 남은 커밋을 원격 위에 얹어 올림(test_keep_local). 장부 칸은 always(도중에 멈춰도 적은 것은 커밋). 자기가 쓰는 wealth/acct·council-req는 감시하지 않음(자기 자신을 다시 부르지 않게)."
+  },
+  {
+   "lane": "quick",
+   "priority": 9,
+   "repo": "hangseokemail-spec.github.io",
+   "timeout_min": 6,
+   "nice": 5,
+   "where": "server",
+   "mem_mb": 80,
+   "mem_src": "추정(일봉 30개·JSON)",
+   "need_1201": "아니오",
+   "name": "stance-recheck-1227-verify",
+   "cron": [
+    "55 14 27 12 *"
+   ],
+   "cmd": [
+    "python3 core/stance/stance.py verify --day 2026-12-27 --hub ."
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/signal/hq/inbox"
+     ],
+     "message": "대세 재확정 점검(서버 stance-recheck-1227-verify) {kst_date} {kst_hm}",
+     "always": true
+    }
+   ],
+   "where_why": "결정(공개 log)을 보고 B inbox Opus 반영 일감 + 비공개 장부 alerts.jsonl에 대세 카드(계좌별 표는 장부 todo.json)",
+   "note": "12/24 아스트라 검토: 27일 14:55 네온 참석·확정 log·current 일치·반영 일감을 확인, 안 됐으면 전략실 경보(28일 09:20 가족 계좌 계산 전). 27일 뒤 지움",
+   "est_min": 2,
+   "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)"
   }
  ],
  "server": {
@@ -16916,9 +16947,23 @@
   "oom_retry": 1,
   "repos": {
    "hangseokemail-spec.github.io": {
-    "own_sparse_exclude": ["/core/design/**/*.jpg", "/core/design/**/*.png", "/core/design/**/*.webp", "/core/design/**/*.pptx", "/city-monster/video/"],
-    "own_full": ["deploy"],
+    "own_sparse_exclude": [
+     "/core/design/**/*.jpg",
+     "/core/design/**/*.png",
+     "/core/design/**/*.webp",
+     "/core/design/**/*.pptx",
+     "/city-monster/video/"
+    ],
+    "own_full": [
+     "deploy"
+    ],
     "about": "작업용 따로 사본에는 디자인 연구 그림·발표 파일을 안 펼침(12/24 디스크 90%). 그 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음"
+   },
+   "seoks-ledger": {
+    "own_sparse_exclude": [
+     "/reports/**/*.pdf"
+    ],
+    "about": "작업용 따로 장부 사본에는 리포트 PDF를 안 펼침(12/24, 약 0.6GB씩). 원문 PDF는 seoks-ledger@main 사본에 있음"
    },
    "news-data": {
     "sparse_exclude": [
