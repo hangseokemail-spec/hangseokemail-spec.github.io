@@ -141,7 +141,7 @@ function paint(){const pr=PR.x*(SM.plain?0:1);let [x,y,w,h]=rect();if(SM.plain){
  sh.style.transform=`translate(${R.sx}px,${R.sy+(SM.plain?slide*HH.x:0)}px)`;
  const o=cl(O.x),L=$('lab'),lw=L._w||(L._w=L.offsetWidth),z=mix(1.1,.86,o);L.style.transform=`translate(${x+mix(w/2-lw*1.1/2,20,ez(o))}px,${y+mix(h/2-11,22,ez(cl(o*1.2)))}px) scale(${z})`;L.style.opacity=mix(1,.78,o);
  const vis=ez(cl((O.x-.3)/.5));for(const k in A){const q=A[k],a=q.a.x*(step?vis:cl(vis*1.1)*0+vis);q.el.style.opacity=a;q.el.style.visibility=a<.01?'hidden':'visible';q.el.style.transform=`translate(${q.x.x}px,${y+q.y.x}px) scale(${q.s.x})`}
- $('dim').style.opacity=cl(O.x)*(wide?.3:.34);const up=SM.plain?0:cl(O.x)*-Math.min(70,H*.09);cv.style.transform=`translateY(${up}px)`;$('ti').style.transform=`translateY(${up}px)`;
+ $('dim').style.opacity=cl(O.x)*(wide?.15:.17);const up=SM.plain?0:cl(O.x)*-Math.min(70,H*.09);cv.style.transform=`translateY(${up}px)`;$('ti').style.transform=`translateY(${up}px)`;
  $('won').firstChild.textContent=nf(wonX.x);$('say').textContent=who>=0?'이번 주 용돈, '+KID[who].n+'에게':''}
 SM.loop((dt,now)=>{if(!live&&!fly.length&&!dirty)return;let m=0;
  if(SM.plain){const t=step?0:1;if(step&&O.x==0)slide=1;if(O.t)O.x=1;const d=dt/.3;slide+=cl(t-slide,-d,d);if(!step&&slide>=1){O.x=0;slide=0}else m=slide!=t;HH.go(dt);PR.go(dt);wonX.go(dt);for(const k in A)for(const c of'xysa')A[k][c].go(dt);if(!step&&O.x==0)slide=0;paint();if(dirty){room();dirty=0}live=m;return}

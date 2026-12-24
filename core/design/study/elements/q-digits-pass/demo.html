@@ -50,7 +50,7 @@ function draw(){const P=cl(p,-.06,1.08),e=ez(P),ry=mix(L.ry0,L.ry1,P);
  const st=cl(lean,-1,1),pl=SM.plain,A0=wide?L.ax:(W-glyph('07',INK).w*L.z)/2,B0=wide?L.ax:(W-glyph('42',RED).w*L.z)/2+L.z*.02;
  if(pl){if(P<1){num('07',INK,A0,L.ay,L.z,0,1-cl(P*2));num('42',RED,B0,L.by,L.z,0,1-cl(P*2))}}
  else{const za=mix(L.z,L.ze,ez(P*1.12)),zb=mix(L.z,L.ze,ez(P*1.25)),wa=glyph('07',INK).w,wb=glyph('42',RED).w;
-  const ta=ez((P-.3)/.7),tb=ez(P/.74);let ya=mix(L.ay+Math.sin(cl(P/.62)*Math.PI)*H*.13,L.ey,ta),yb=mix(L.by,L.ey,tb)-Math.sin(cl((P-.34)/.66)*Math.PI)*L.ze*.34;
+  const ta=ez((P-.3)/.7),tb=ez(P/.74);let ya=mix(L.ay+Math.sin(cl(P/.62)*Math.PI)*H*.13,L.ey,ta),yb=mix(L.by,L.ey,tb)-Math.sin(cl((P-.34)/.66)*Math.PI)*L.ze*.12;
   const xa=mix(A0,L.ex,ez(P/.5)),xb=mix(B0,L.ex+L.ze*(wa+.2),ez(P/.55));
   num('42',RED,Math.min(xb,W-zb*wb-4),yb,zb,st);num('07',INK,xa,ya,za,-st*.7)}
  const ca=pl?cl(P*2-1):ez((P-.8)/.2);if(ca>0){const wa=glyph('07',INK).w;if(pl){num('07',INK,L.ex,L.ey,L.ze,0,ca);num('42',RED,L.ex+L.ze*(wa+.2),L.ey,L.ze,0,ca)}g.globalAlpha=ca;g.fillStyle=INK;for(const d of[.18,.5]){g.beginPath();g.arc(L.ex+L.ze*(wa+.085),L.ey-L.ze*d,L.ze*.075*mix(.3,1,ca),0,TAU);g.fill()}
@@ -64,7 +64,7 @@ function draw(){const P=cl(p,-.06,1.08),e=ez(P),ry=mix(L.ry0,L.ry1,P);
  /* 역 */
  const la=ez((P-.18)/.5);const yo=ry+(L.top-L.ry1);
  for(let i=0;i<ST.length;i++){const y=yo+i*L.rh,a=pl?cl(P*3):cl(la*1.6-i*.14),on=i==sel;if(y>H+30)continue;const x=L.bx;g.globalAlpha=1;g.fillStyle='#f3f9f8';g.strokeStyle=on&&P>.9?RED:INK;g.lineWidth=4;g.beginPath();g.arc(x,y,9,0,TAU);g.fill();g.stroke();
-  g.globalAlpha=a;const dx=pl?0:(1-a)*46;g.textAlign='left';g.fillStyle=INK;g.font='800 '+L.fn+'px '+F;g.fillText(ST[i][1],x+L.tx+dx,y+L.fn*.36);const nw=g.measureText(ST[i][1]).width;g.font='500 '+L.fs*.94+'px '+F;g.fillStyle='#4a717a';g.fillText(ST[i][2],wide?W*.42+dx:x+L.tx+nw+10+dx,y+L.fn*.33);
+  g.globalAlpha=a;const dx=pl?0:(1-a)*46;g.textAlign='left';g.fillStyle=INK;g.font='800 '+L.fn+'px '+F;g.fillText(ST[i][1],x+L.tx+dx,y+L.fn*.36);const nw=g.measureText(ST[i][1]).width;g.font='500 '+L.fs+'px '+F;g.fillStyle='#31565f';g.fillText(ST[i][2],wide?W*.42+dx:x+L.tx+nw+10+dx,y+L.fn*.33);
   g.textAlign='right';g.font='700 '+L.fn*.92+'px '+F;g.fillStyle=on?RED:INK;g.fillText(ST[i][0],W-L.m+dx*.4,y+L.fn*.34);
   if(i<ST.length-1){g.globalAlpha=a*.9;g.fillStyle='#d5e5e6';g.fillRect(x+L.tx,y+L.rh/2-.5,W-L.m-x-L.tx,1.2)}}
  g.globalAlpha=1;

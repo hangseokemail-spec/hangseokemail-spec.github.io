@@ -37,7 +37,7 @@ setInterval(()=>{if(speed!==1||SM._s)document.getAnimations().forEach(a=>{if(a.p
 <script>
 const $=s=>document.querySelector(s),mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},TAU=Math.PI*2;
 let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*rnd();
-const CAP=[[-1,.07,'내리면 해가 집니다','동짓날 서울, 낮 열두 시 반'],[.13,.40,'낮에는 문이\n그림자를 받고','처마 그늘은 오르고 가지는 옆으로 갑니다'],[.60,.80,'밤에는 문이\n그림자를 냅니다','신발이 세 켤레면 다 온 거예요'],[.90,2,'문을 열면|팥죽 한 그릇','가장 긴 밤|14시간 26분']];
+const CAP=[[-1,.07,'내리면 해가 집니다','동짓날 서울, 낮 열두 시 반'],[.13,.40,'낮에는 문이\n그림자를 받고','처마 그늘은 오르고 가지는 옆으로 갑니다'],[.60,.80,'밤에는 문이\n그림자를 냅니다','신발이 세 켤레면 다 온 거예요'],[.90,2,'문을 열면|팥죽 한 그릇','가장 긴 밤|14시간 25분']];
 CAP.forEach(c=>{const d=document.createElement('div');d.className='cap';d.innerHTML=c[2].replace('\n',' ').replace('|','<br>')+`<span>${c[3].replace('|','<br>')}</span>`;$('#tx').append(d)});const caps=[...document.querySelectorAll('.cap')],sc=$('#sc'),cv=$('#c'),g=cv.getContext('2d');
 /* 동짓날 서울(북위 37.57, 동경 126.98)의 해. 시각 → 높이와 방위 */
 const rad=Math.PI/180,LAT=37.57*rad,DEC=-23.43*rad,NOON=12+(135-126.98)/15-1.7/60;

@@ -89,14 +89,14 @@ function draw(){g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);const Q=WISH[wi
  // 두 사람 이름은 실이 들어오는 쪽에
  const ns=wide?24:19,pad=wide?44:20,ny=Math.max(ns+(sh?4:12),nameY);T(Q[2],pad,ny,ns,700,RED.d,'left',-.03);T(Q[3],W-pad,ny,ns,700,BLU.d,'right',-.03);
  const by=y0+fs*1.2+(sh?30:wide?44:44),d=mode==='done'?st(now-doneAt,120,380):0;
- g.globalAlpha=1-d;if(mode!=='done')T(mode==='hold'?'놓지 마세요':failed?'실이 풀렸어요. 다시 꾹 누르세요':'화면을 꾹 누르고 있으세요',tx,by,wide?22:17,600,INK,al,-.02);g.globalAlpha=d;if(d>0)T('약속했어요. '+Q[1]+(now-doneAt>900?'':''),tx,by,wide?22:17,700,'#8d0d20',al,-.02);g.globalAlpha=1;
+ g.globalAlpha=1-d;if(mode!=='done')T(mode==='hold'?'놓지 마세요':failed?'실이 풀렸어요. 다시 꾹 누르세요':'화면을 꾹 누르고 있으세요',tx,by,wide?22:19,600,INK,al,-.02);g.globalAlpha=d;if(d>0)T('약속했어요. '+Q[1]+(now-doneAt>900?'':''),tx,by,wide?22:19,700,'#8d0d20',al,-.02);g.globalAlpha=1;
  // 묶어 둔 매듭
  kept.forEach((im,i)=>{const z=42;const x=kx(kept.length,i);if(fly&&i===kept.length-1)return;g.drawImage(im,x-z/2,ky(),z,z)});
  if(fly){const t=cl((now-fly.s)/420),e=1-Math.pow(1-t,3),z=lerp(fly.z,42,e),x=lerp(cx,kx(kept.length,kept.length-1),e),y=lerp(cy,ky()+21,e);g.drawImage(fly.im,x-z/2,y-z/2,z,z);if(t>=1)fly=null}}
 const kx=(n,i)=>wide?W-60-(n-1-i)*52:cx-(n-1)*24+i*48,ky=()=>wide?H-70:sh?2:8;
 function flat(Q){const tx=wide?Math.max(44,W*.05):W/2,al=wide?'left':'center',fs=wide?Math.min(72,H*.105,W*.058):Math.min(40,W*.105,H*.07),y0=wide?H*.70:H*.775+(sh?8:0);T(Q[0][0],tx,y0,fs,800,INK,al);T(Q[0][1],tx,y0+fs*1.2,fs,800,INK,al);const pad=wide?44:20;T(Q[2],pad,40,18,700,RED.d,'left');T(Q[3],W-pad,40,18,700,BLU.d,'right');
- if(mode==='done'){g.globalAlpha=st(SM.now()-doneAt,0,300);g.save();g.translate(cx,cy-27*S*tight);knot();g.restore();T('약속했어요. '+Q[1],tx,y0+fs*1.2+(sh?30:44),wide?22:17,700,'#8d0d20',al,-.02);g.globalAlpha=1}
- else{const b=Math.min(W-60,360);g.fillStyle='rgba(35,21,18,.14)';g.beginPath();g.roundRect(W/2-b/2,cy-8,b,16,8);g.fill();g.fillStyle=RED.b;if(prog>0){g.beginPath();g.roundRect(W/2-b/2,cy-8,Math.max(16,b*prog),16,8);g.fill()}T('화면을 꾹 누르고 있으세요',tx,y0+fs*1.2+(sh?30:44),wide?22:17,600,INK,al,-.02)}}
+ if(mode==='done'){g.globalAlpha=st(SM.now()-doneAt,0,300);g.save();g.translate(cx,cy-27*S*tight);knot();g.restore();T('약속했어요. '+Q[1],tx,y0+fs*1.2+(sh?30:44),wide?22:19,700,'#8d0d20',al,-.02);g.globalAlpha=1}
+ else{const b=Math.min(W-60,360);g.fillStyle='rgba(35,21,18,.14)';g.beginPath();g.roundRect(W/2-b/2,cy-8,b,16,8);g.fill();g.fillStyle=RED.b;if(prog>0){g.beginPath();g.roundRect(W/2-b/2,cy-8,Math.max(16,b*prog),16,8);g.fill()}T('화면을 꾹 누르고 있으세요',tx,y0+fs*1.2+(sh?30:44),wide?22:19,600,INK,al,-.02)}}
 /* ---- 소리: 두 실이 엇갈릴 때마다 한 음씩 오르는 뜯는 소리 ---- */
 const SC=[196,220,262,294,330,392,440,523];
 function tone(f,v,d,when=0,type='triangle'){const c=SM.ctx(),t=c.currentTime+when,o=c.createOscillator(),q=c.createGain(),l=c.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(f*7,t);l.frequency.exponentialRampToValueAtTime(f*1.5,t+d);o.type=type;o.frequency.setValueAtTime(f*1.012,t);o.frequency.exponentialRampToValueAtTime(f,t+.04);q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(v,t+.005);q.gain.exponentialRampToValueAtTime(.0006,t+d);o.connect(l);l.connect(q);q.connect(SM.out);o.start(t);o.stop(t+d+.02)}

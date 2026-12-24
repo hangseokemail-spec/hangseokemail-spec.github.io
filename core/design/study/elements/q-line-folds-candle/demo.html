@@ -65,9 +65,9 @@ function day(i){const dimA=lerp(1,.42,foc*(1-cl(S[i].u*1.6)));const d=DAYS[i],o=
 function labels(i){const d=DAYS[i],o=S[i],u=cl(o.u),[x,w]=X[i],a=st(u,.55,.95)*st(w,70,wide?170:120);if(a<=0)return;const col=d.c>=d.o?UP:DN,c=x+w/2,L=c-w*u/2,lw=w*u;
  const P=[['시가',d.o,0],['고가',d.h,d.hi],['저가',d.l,d.li],['종가',d.c,M-1]];g.globalAlpha=a;
  const f=wide?16:14;let used=[];const top=Y(d.h),bot=Y(d.l);
- P.forEach(([n,v,k],j)=>{const px=L+lw*k/(M-1),py=Y(v);g.fillStyle=BG;g.beginPath();g.arc(px,py,wide?8:6.5,0,7);g.fill();g.fillStyle=j===1||j===2?INK:col;g.beginPath();g.arc(px,py,wide?5:4,0,7);g.fill()});
- // 고가나 저가가 시가, 종가와 같으면 한 이름표로 묶는다
  const sh1=d.h===d.o?0:d.h===d.c?3:-1,sl=d.l===d.o?0:d.l===d.c?3:-1;
+ P.forEach(([n,v,k],j)=>{if(j===1&&sh1>=0||j===2&&sl>=0)return;const px=L+lw*k/(M-1),py=Y(v);g.fillStyle=BG;g.beginPath();g.arc(px,py,wide?8:6.5,0,7);g.fill();g.fillStyle=j===1||j===2?INK:col;g.beginPath();g.arc(px,py,wide?5:4,0,7);g.fill()});
+ // 고가나 저가가 시가, 종가와 같으면 점도 이름표도 하나로 묶는다
  P.forEach(([n,v,k],j)=>{if(j===sh1||j===sl)return;const px=L+lw*(j===1&&sh1>=0?P[sh1][2]:j===2&&sl>=0?P[sl][2]:k)/(M-1),py=Y(v);
   const s=(j===1&&sh1>=0||j===2&&sl>=0?P[j===1?sh1:sl][0]+'와 ':'')+n+' '+won(v);g.font=`700 ${f}px ${F}`;g.letterSpacing='-.3px';const tw=g.measureText(s).width;let tx,ty;
   if(j===1){tx=cl(px-tw/2,8,W-tw-8);ty=py-16}else if(j===2){tx=cl(px-tw/2,8,W-tw-8);ty=py+28}else if(j===0){tx=px-tw-12;ty=py+5;if(tx<8){tx=8;ty=py+(d.c>=d.o?-16:28)}}else{tx=px+12;ty=py+5;if(tx+tw>W-8){tx=W-8-tw;ty=py+(d.c>=d.o?28:-16)}}
@@ -84,7 +84,7 @@ function draw(){g.setTransform(D,0,0,D,0,0);g.fillStyle=BG;g.fillRect(0,0,W,H);X
  g.setLineDash([2,3]);g.lineWidth=1.2;g.strokeStyle='#5c7583';for(let k=1;k<N;k++){const a=Math.min(cl(S[k-1].u),cl(S[k].u));if(a<.3)continue;g.globalAlpha=st(a,.3,1);const[x0,w0]=X[k-1],[x1]=X[k];g.beginPath();g.moveTo(x0+w0,Y(DAYS[k-1].c));g.lineTo(x1,Y(DAYS[k].o));g.stroke()}g.setLineDash([]);g.globalAlpha=1;
  for(let k=0;k<N;k++)day(k);if(!SM.plain||all===0)labels(sel>=0?sel:look);
  // 날짜
- const dy=B.y+B.h+(sh?16:24);let last=-99;for(let k=0;k<N;k++){const[x,w]=X[k],c=x+w/2,on=k===look,e=DAYS[k].d;if(on||k===0||(c-last>(wide?90:58)&&Math.abs(c-(X[look][0]+X[look][1]/2))>(wide?70:50)&&c<W-pad)){T(k===0||on?e[0].slice(0,-1)+'/'+e[1]:e[1]+'',c,dy,wide?15:13,on?700:500,on?INK:SUB,'center');last=c}}
+ const dy=B.y+B.h+(sh?16:24);let last=-99;for(let k=0;k<N;k++){const[x,w]=X[k],c=x+w/2,on=k===look,e=DAYS[k].d;const far=Math.abs(c-(X[look][0]+X[look][1]/2))>(wide?70:56);if(on||k===0&&far||(c-last>(wide?90:60)&&far&&c<W-pad)){T(k===0||on?e[0].slice(0,-1)+'/'+e[1]:e[1]+'',c,dy,wide?16:15,on?700:500,on?INK:SUB,'center');last=c}}
  // 접기와 펴기
  const by=H-(sh?26:wide?34:32),t=S.reduce((a,o)=>a+cl(o.u),0)/N,s=wide?20:18,cx=W/2,gap=wide?74:62;btn=[cx-gap*2,by-26,gap*4,52];
  [['봉으로 접기',0],['선으로 펴기',1]].forEach(([n,k])=>{T(n,cx+(k?gap:-gap),by+5,s,all===k?700:600,all===k?INK:SUB,'center')});const p=sel<0?t:0;g.fillStyle=INK;const bx=cx+lerp(-gap,gap,p);g.fillRect(bx-(wide?48:43),by+14,wide?96:86,2.5)}

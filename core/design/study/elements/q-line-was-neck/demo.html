@@ -69,10 +69,12 @@ function dino(z){const det=cl((13-z)/5);const P=head(),N=22,L=[],R=[],C=[];
  g.save();g.translate(P.x3,P.y3);g.rotate(mix(0,-.12,look));g.scale(1.25,1.25);sh([[.2,.12],[.32,-.3,.1,-.62,-.18,-.62],[-.42,-.6,-.4,-.3,-.62,-.24],[-1.02,-.24,-1.12,.02,-.95,.14],[-.6,.3,-.1,.32,.2,.12]],BLUE);sh([[-1.02,.06],[-.7,.16,-.4,.12,-.22,.02],[-.3,.24,-.75,.3,-.95,.14]],'#8db4ff');ln([[-.98,.06],[-.7,.15,-.42,.12,-.24,-.02]],.04,'#12246e');el(-.88,-.14,.035,.03,'#12246e');
  if(blink>0)ln([[-.24,-.3],[-.16,-.26,-.08,-.26,-.02,-.32]],.05,'#12246e');else{el(-.12,-.32,.13,.14,'#fff');el(-.15,-.3+look*.02,.075,.09,'#0d1433');el(-.18,-.34,.028,.03,'#fff')}el(-.34,-.02,.1,.06,'#ff8fa5');g.restore();return P}
 /* ---------- 숲 ---------- */
-const palm=(x,h,k,c,d)=>{ln([[x,0],[x+k*.3,-h*.4,x+k*.2,-h*.8,x+k,-h]],.34,d);for(let i=0;i<7;i++){const a=-Math.PI*(.02+i/6*.96),L=h*.36;const ex=x+k+Math.cos(a)*L,ey=-h+Math.sin(a)*L*.55+L*.34*Math.abs(Math.cos(a));sh([[x+k,-h],[x+k+Math.cos(a)*L*.4,-h+Math.sin(a)*L*.95-.2,ex,ey-.6,ex,ey],[x+k+Math.cos(a)*L*.5,-h+Math.sin(a)*L*.5+.1,x+k,-h+.2,x+k,-h]],c)}};
+/* 층층이 늘어진 침엽수. 쥐라기에는 확실한 야자가 없다 */
+const pine=(x,h,k,c,c2,d)=>{sh([[x-.24,0],[x+k*.5-.04,-h*.96],[x+k*.5+.04,-h*.96],[x+.24,0]],d);for(let i=0;i<7;i++){const t=i/6,q=x+k*.5*(.3+t*.7),y=-h*(.3+t*.55),r=h*mix(.25,.075,t)*(i%2?.9:1),u=h*mix(.17,.15,t);
+ sh([[q,y-u],[q+r*.16,y-u*.45,q+r*.6,y-u*.16,q+r,y+u*.16],[q+r*.72,y+u*.2,q+r*.5,y+u*.02,q+r*.36,y+u*.2],[q+r*.2,y+u*.06,q-r*.2,y+u*.06,q-r*.36,y+u*.2],[q-r*.5,y+u*.02,q-r*.72,y+u*.2,q-r,y+u*.16],[q-r*.6,y-u*.16,q-r*.16,y-u*.45,q,y-u]],i%2?c2:c)}};
 function forest(){const w=W/S+4,l=-X/S-2;const s=g.createLinearGradient(0,-13,0,0);s.addColorStop(0,'#c9ef7a');s.addColorStop(1,'#f4f7b0');g.fillStyle=s;g.fillRect(l-60,-60,w+120,61);el(l+w*.2,-9.4,1.5,1.5,'#fffbe0');
  for(const [c,y,a,f]of[['#9fd765',-5.2,1.1,.55],['#6fbf57',-3.4,.8,.9]]){g.fillStyle=c;g.beginPath();g.moveTo(l-60,1);for(let x=l-2;x<l+w+2;x+=.35)g.lineTo(x,y+Math.sin(x*f)*a+Math.sin(x*f*2.3+1)*a*.4-Math.abs(Math.sin(x*3.1))*.35);g.lineTo(l+w+60,1);g.fill()}
- palm(-5.4,7.6,.5,'#2f9150','#5d7a35');palm(4.5,9.2,-.4,'#3aa257','#6d8a3c');palm(9.5,7,.6,'#2f9150','#5d7a35');palm(-9.6,8.6,-.5,'#3aa257','#6d8a3c');
+ pine(-5.4,7.6,.5,'#2f9150','#27814a','#5b4a2c');pine(4.5,9.2,-.4,'#3aa257','#2f9150','#6b5633');pine(9.5,7,.6,'#2f9150','#27814a','#5b4a2c');pine(-9.6,8.6,-.5,'#3aa257','#2f9150','#6b5633');
  for(let x=l;x<l+w;x+=1.15)for(let i=0;i<5;i++){const a=-Math.PI*(.12+i*.19),L=.8+((x*13|0)%5+5)%5*.1;sh([[x-.05,0],[x+Math.cos(a)*L*.6,Math.sin(a)*L,x+Math.cos(a)*L,Math.sin(a)*L,x+Math.cos(a)*L,Math.sin(a)*L*.7],[x+Math.cos(a)*L*.4,Math.sin(a)*L*.4,x+.1,0,x+.05,0]],i%2?'#2c8a4a':'#227840')}}
 /* ---------- 장면 ---------- */
 const txt=(t,x,y,z,w,c,al='left')=>{g.textAlign=al;g.fillStyle=c;g.font=w+' '+z+'px '+F;g.fillText(t,x,y)};
@@ -85,22 +87,22 @@ function draw(now){const T=(now-t0)/1000,pl=SM.plain;g.setTransform(D,0,0,D,0,0)
   const n=40,A=str.a,top=GY-h*S;g.strokeStyle=BLUE;g.lineWidth=9;g.lineCap='round';g.lineJoin='round';g.beginPath();for(let i=0;i<=n;i++){const m=h*i/n;g[i?'lineTo':'moveTo'](X+off(m),GY-m*S)}g.stroke();
   g.save();g.translate(X+off(h),top);g.scale(S,S);bird(-.02,-.17,Math.abs(str.v)*.0016+(h<TOP?Math.sin(now*.02)*.12:0),0);g.restore();
   const lx=wide?X+S*.9:X+S*.75;const ty=Math.min(top+16,GY-S*6.05);txt(h.toFixed(1),lx,ty,wide?68:54,800,INK);const w=g.measureText(h.toFixed(1)).width;txt('미터',lx+w+5,ty,wide?24:19,700,INK);
-  txt('누가 제일 클까?',wide?W*.05:22,GY+(wide?56:50),wide?36:29,800,INK);txt('줄을 튕기며 기다려요',wide?W*.05:22,GY+(wide?88:78),wide?19:16,600,'#5b4500')};
+  txt('누가 제일 클까?',wide?W*.05:22,GY+(wide?56:50),wide?36:29,800,INK);txt('줄을 튕기며 기다려요',wide?W*.05:22,GY+(wide?88:80),wide?19:18,600,'#4a3700')};
  if(!room){loadScene();if(cover){const l=X-4.5-cover*(X+20),r=X+4.5+cover*(W-X+20);g.fillStyle=BLUE;g.fillRect(l,mix(GY-h*S,-10,cl(T/.16)),r-l,H+20)}return}
  if(pl&&fade<1)loadScene();g.globalAlpha=fade;
  const fy=GY-S*8;g.save();g.translate(X+(z>1?S*.12*(1-1/z)*0:0),fy);g.scale(z,z);g.translate(0,GY-fy);g.scale(S,S);
  if(z<20)forest();g.fillStyle='#14532e';g.fillRect(-60,0,120,30);g.fillStyle='#1d6b3b';g.fillRect(-60,0,120,.28);
  const P=dino(z);if(z<9){eleph(1,pop[1]);giraf(1,pop[2]);kid(1,pop[0]);bird(P.x3+.02,P.y3-.86,pop[3]||0,1)}g.restore();
- const a=(st=='room'||pl?1:ez((T-1.62)/.3))*fade;if(a>0){g.globalAlpha=a;const x=wide?W*.05:22,q=wide?52:44;txt('브라키오사우루스',x,GY+q,wide?36:29,800,'#fff');txt(wide?'목을 들면 키가 약 12미터. 기린 둘을 쌓은 것보다 높아요':'키 약 12미터, 기린 둘을 쌓은 것보다 높아요',x,GY+q+(wide?32:27),wide?19:15.5,600,'#cdeab0')}g.globalAlpha=1}
+ const a=(st=='room'||pl?1:ez((T-1.62)/.3))*fade;if(a>0){g.globalAlpha=a;const x=wide?W*.05:22,q=wide?52:44;txt('브라키오사우루스',x,GY+q,wide?36:29,800,'#fff');if(wide)txt('목을 든 키는 약 12미터로 짐작해요. 기린 둘을 쌓은 것보다 높아요',x,GY+q+32,19,600,'#cdeab0');else{txt('키는 약 12미터로 짐작해요.',x,GY+q+29,17,600,'#cdeab0');txt('기린 둘을 쌓은 것보다 높아요',x,GY+q+53,17,600,'#cdeab0')}}g.globalAlpha=1}
 const C4=t=>{/* cubic-bezier(1,0,.7,1) */let a=0,b=1;for(let i=0;i<18;i++){const u=(a+b)/2,x=3*(1-u)*(1-u)*u+3*(1-u)*u*u*.7+u*u*u;x<t?a=u:b=u}const u=(a+b)/2;return 3*(1-u)*u*u+u*u*u};
 /* 줄의 휨: 잡은 높이에서 세모, 놓으면 떨린다. 땅과 끝은 덜 움직인다 */
 const off=m=>{const y=Math.min(str.y,h*.96);if(!str.a||h<.4)return 0;return str.a*(m<y?Math.sin(m/y*Math.PI/2):mix(1,.35,(m-y)/Math.max(.1,h-y)))};
-function lay(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;wide=W>H*1.1;const foot=wide?112:140;GY=H-foot;S=(GY-(wide?44:52))/12.6;X=wide?W*.4:W*.5;const b=$('ag');b.style.right=(wide?W*.05:18)+'px';b.style.bottom=(wide?34:14)+'px';live=1}
+function lay(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;wide=W>H*1.1;const foot=wide?112:168;GY=H-foot;S=(GY-(wide?44:52))/12.6;if(!wide)S=Math.min(S,W/12.2);X=wide?W*.4:W/2-S*1.2;const b=$('ag');b.style.right=(wide?W*.05:18)+'px';b.style.bottom=(wide?34:14)+'px';live=1}
 /* ---------- 소리 ---------- */
 let touched=0;const tone=(f,a,t,f2,ty='sine',w=0)=>{if(SM.plain||!touched)return;const c=SM.ctx(),o=c.createOscillator(),q=c.createGain(),n=c.currentTime+w;o.type=ty;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+t);q.gain.setValueAtTime(.0001,n);q.gain.linearRampToValueAtTime(a,n+.006);q.gain.exponentialRampToValueAtTime(.0006,n+t);o.connect(q);q.connect(SM.out);o.start(n);o.stop(n+t+.02)};
 const PASS=[[1.25,0,660],[3.1,1,220],[5.5,2,440]];
-function start(){st='load';h=0;said=0;look=lookT=lv=0;pop=[0,0,0,0];pv=[0,0,0,0];str.a=str.v=0;t0=SM.now();$('ag').className='';live=1}
-let pv=[0,0,0,0];
+function start(){st='load';h=0;said=0;self=0;look=lookT=lv=0;pop=[0,0,0,0];pv=[0,0,0,0];str.a=str.v=0;t0=SM.now();$('ag').className='';live=1}
+let pv=[0,0,0,0],self=0;
 /* ---------- 손 ---------- */
 let dg=null;cv.addEventListener('pointerdown',e=>{touched=1;SM.ctx();cv.setPointerCapture(e.pointerId);
  if(st=='load'){if(Math.abs(e.clientX-X)<70){dg=e.pointerId;str.y=cl((GY-e.clientY)/S,.6,h);str.hold=1;str.a=SM.plain?0:e.clientX-X;str.v=0}}
@@ -111,6 +113,8 @@ const rate=x=>x<.5?.13:x<8?.3:.42;let nextB=0;
 SM.loop((dt,now)=>{const T=(now-t0)/1000;let m=live;live=0;
  if(st=='load'){m=1;/* 4.2초. 친구 키를 지날 때 잠깐 느려진다 */const k=cl(T/4.2);h=TOP*(.72*k+.28*(k*k*(3-2*k)))+Math.sin(k*TAU*3)*.12*(1-k)*k*4;h=cl(h,0,TOP);
   while(said<3&&h>PASS[said][0]){const q=PASS[said];if(!SM.plain)pv[q[1]]=8;tone(q[2],.16,.22,q[2]*1.5);said++}
+  /* 첫 1초에 줄이 저절로 한 번 떨어 튕길 수 있다는 것을 보인다 */
+  if(!self&&T>.85){self=1;if(!SM.plain&&!SM.calm&&!str.hold&&!str.a){str.y=h*.55;str.v=1000}}
   if(k>=1&&T>4.45&&!str.hold){st='open';t0=now;str.a=str.v=0;tone(70,.5,.6,210,'sawtooth');tone(140,.2,1.4,392,'sine',.4)}}
  else if(st=='open'){m=1;if(T>(SM.plain?.3:1.95)){st='room';$('ag').className='on';nextB=now+900;if(!SM.plain)tone(392,.2,.5),tone(523,.2,.6,0,'sine',.12),tone(659,.2,.8,0,'sine',.24)}}
  if(!str.hold&&(str.a||str.v)){let n=6,d=dt/6;const w=46-h*1.4;while(n--){str.v+=(-w*w*str.a-2*.055*w*str.v)*d;str.a+=str.v*d}if(Math.abs(str.a)<.25&&Math.abs(str.v)<8)str.a=str.v=0;m=1}

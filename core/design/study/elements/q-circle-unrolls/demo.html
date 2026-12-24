@@ -45,7 +45,8 @@ const CAP=[[-1,.05,'내려서 굴려 보세요','세균 속에 든 작은 고리
 [.09,.36,'구른 만큼 풀립니다','남색과 노랑은 항생제를 견디게 하는 유전자예요.','l'],
 [.455,.585,'펴 보니 세균 몸길이의\n4분의 3','0.34나노미터씩 4,361쌍이면 약 1.5마이크로미터예요. 대장균은 2마이크로미터쯤이고요.','d'],
 [.665,.765,'두 곳을 더 자르면','','n'],
-[.86,2,'짧은 조각이 더 멀리 갑니다','젤 속 그물을 빠져나가기 쉬워서예요. 물들인 DNA는 자외선 아래에서 주황빛을 냅니다.','n']];
+[.80,.828,'젤 위쪽 홈에 넣고 전기를 걸면','','n'],
+[.872,2,'짧은 조각이 더 멀리 갑니다','젤 속 그물을 빠져나가기 쉬워서예요. 물들인 DNA는 자외선 아래에서 주황빛을 냅니다.','n']];
 $('#tx').innerHTML=CAP.map(c=>`<div class="cap"><b>${c[2]}</b><span>${c[3]}</span></div>`).join('')+'<div id="num"><i style="font-style:normal"></i><small></small></div>';
 const caps=[...document.querySelectorAll('.cap')],num=$('#num'),ni=num.children[0],ns=num.children[1],sc=$('#sc'),cv=$('#c'),g=cv.getContext('2d');
 let w,h,D,R,L,cy;const TURN=26;
@@ -94,7 +95,7 @@ function draw(p){
  const k1=ss(.685,.715,p),k2=ss(.71,.74,p),ge=ss(.775,.845,p),run=cl((p-.85)/.135);
  if(k1<=0&&ge<=0)helix(0,N,wheel,A,n);
  // 풀린 자리의 이름
- const la=1-ss(.59,.61,p);if(la>0)GENE.forEach((G,i)=>{const m=(G[0]+G[1])/2,a=ss(m,m+260,s0)*la;if(a<=0)return;const x=sx(m*u),y=gy-A-mix(big?22:18,big?18:14,e);txt(G[2],x,y,big?17:mix(15,12.5,e),i===2?'#ffe07a':i===1?'#b8fff0':'#1b2a78',a);});
+ const la=1-ss(.59,.61,p);if(la>0)GENE.forEach((G,i)=>{const m=(G[0]+G[1])/2,a=ss(m,m+260,s0)*la;if(a<=0)return;const x=sx(m*u)+[0,-9,5][i]*e*(big?0:1),y=gy-A-mix(big?22:18,big?18:14,e);txt(G[2],x,y,big?17:mix(15,14,e),i===2?'#ffe07a':i===1?'#b8fff0':mc('#1b2a78','#fff1dd',e),a);});
  if(c>.6){const a=ss(.6,1,c)*(1-cl(n*4)),y=ly+half*.46+(big?38:32),x0=w/2-half,x1=w/2+half;g.globalAlpha=a;g.strokeStyle='#7d2413';g.lineWidth=1.6;g.beginPath();g.moveTo(x0,y-6);g.lineTo(x0,y+6);g.moveTo(x0,y);g.lineTo(x1,y);g.moveTo(x1,y-6);g.lineTo(x1,y+6);g.stroke();g.globalAlpha=1;txt('대장균 약 2마이크로미터',w/2,y+(big?28:24),big?17:14.5,'#7d2413',a);
   const yy=gy+A+(big?20:15);g.globalAlpha=a;g.strokeStyle='#fff1dd';g.beginPath();const a0=sx(0),a1=sx(L);g.moveTo(a0,yy-5);g.lineTo(a0,yy+5);g.moveTo(a0,yy);g.lineTo(a1,yy);g.moveTo(a1,yy-5);g.lineTo(a1,yy+5);g.stroke();txt('약 1.5마이크로미터',w/2,yy+(big?25:20),big?17:14,'#fff6e8',a)}
  // 세 조각과 젤
@@ -104,12 +105,12 @@ function draw(p){
    g.fillStyle='#0f0713';rr(lane-bw/2-3,well-6,bw+6,12,3);g.fill();txt('−',gx+gw-22,gt+28,20,'#c9b3da',ge);txt('+',gx+gw-22,gt+gh-14,20,'#c9b3da',ge);g.globalAlpha=1}
   const zg=Math.min((gx+gw-24-(lane+bw/2+22)-(big?84:62))/(2068*u),1.25*Z*1.5);
   for(let i=0;i<3;i++){const a=CUT[i],b=CUT[i+1],len=b-a,off=(i===0?-1:i===1?0:1)*(big?26:11),gap=(i===0?-1:0)*k1*(big?26:11)+(i===2?1:0)*k2*(big?26:11);
-   const far=(Math.log10(6200)-Math.log10(len))/(Math.log10(6200)-Math.log10(748)),dy=far*run*gh*.80,t=cl(ge*1.5-(i*.2));const E=t*t*(3-2*t),z=mix(Z,zg,E),X=mix(sx(a*u)+gap,lane+bw/2+22,E),Y0=gy+(k1+k2)*0,Y=mix(Y0,well+(i-1)*0,E)+dy,arc=-Math.sin(E*Math.PI)*(i-1)*26;
+   const far=(Math.log10(6200)-Math.log10(len))/(Math.log10(6200)-Math.log10(748)),dy=far*run*gh*.80,t=cl(ge*1.5-(i*.2));const E=t*t*(3-2*t),z=mix(Z,zg,E),X=mix(sx(a*u)+gap,lane+bw/2+22,E),Y0=gy+(k1+k2)*0,Y=mix(Y0,well+(i-1)*0,E)+dy,arc=Math.sin(E*Math.PI)*(i-1)*14,gapY=i*(big?26:18)*E*(1-ss(.05,.6,run)); // 홈 앞에서는 한 줄씩 벌려 겹치지 않게
    const sepa=ss(0,.35,run);
    // 젤 속에서는 띠로, 옆에 같은 조각을 놓아 길이를 견준다
-   const wob=Math.sin(run*26+i)*0;helix(a,b,s=>[X+(s-a)*u*z+wob,Y+arc,0,1],mix(A,big?9:6.6,E),1,1);
+   const wob=Math.sin(run*26+i)*0;helix(a,b,s=>[X+(s-a)*u*z+wob,Y+arc+gapY,0,1],mix(A,big?9:6.6,E),1,1);
    if(ge>.9){const al=ss(.9,1,ge),hh=mix(6,4.2,far);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=al*.55;for(const[m,cc]of[[13,'rgba(255,90,20,.16)'],[8,'rgba(255,100,20,.25)'],[4,'rgba(255,120,40,.4)']]){g.fillStyle=cc;rr(lane-bw/2-m,Y-hh/2-m,bw+m*2,hh+m*2,m+3);g.fill()}g.globalAlpha=al;g.fillStyle='#ff9a4a';rr(lane-bw/2,Y-hh/2,bw,hh,2);g.fill();g.fillStyle='#ffe2bf';rr(lane-bw/2+3,Y-hh*.2,bw-6,hh*.4,1);g.fill();g.restore()}
-   txt(len.toLocaleString()+'쌍',lane+bw/2+22+len*u*z+(big?14:9),Y+(big?6:5),big?19:15.5,'#ffd9b8',ss(.38,.6,run),'left',700)}
+   txt(len.toLocaleString()+'쌍',lane+bw/2+22+len*u*z+(big?14:9),Y+gapY+(big?6:5),big?19:15.5,'#ffd9b8',ss(.38,.6,run),'left',700)}
   const o=1-ss(.755,.785,p),sz=big?96:66;for(const[s,k,q,nm]of[[CUT[1],k1,.672,'PvuII'],[CUT[2],k2,.695,'PstI']]){const a=ss(q-.02,q,p)*o,x=sx(s*u),y=gy+mix(-26,0,ss(q-.02,q+.01,p));scissor(x,y,k,sz,a);txt(nm,x,gy+(big?56:42),big?19:15,'#ffe9d2',a)}}
  else if(p>.62){const sz=big?96:66;for(const[s,q,nm]of[[CUT[1],.672,'PvuII'],[CUT[2],.695,'PstI']]){const a=ss(q-.02,q,p),x=sx(s*u),y=gy+mix(-26,0,ss(q-.02,q+.01,p));scissor(x,y,0,sz,a);txt(nm,x,gy+(big?56:42),big?19:15,'#ffe9d2',a)}}
  if(f<.05){const a=1-ss(0,.05,f),S=R*.42,k=ss(.012,.036,p);scissor(sx(0),gy-A*.6,k,S,a,'#3a1320');txt('EcoRI',sx(0)+S*.62,gy-A-S*.86,big?17:14,'#ffe9d2',a,'left')}
