@@ -1,9 +1,9 @@
 {
- "at": "2026-12-24T23:15:39+09:00",
- "main": true,
- "commit": "98f64e1a2c81",
- "hash": "dd0e2ae8a65de6aa",
- "ok": true,
+ "at": "2026-12-24T23:19:43+09:00",
+ "main": false,
+ "commit": "0c7e246085d1",
+ "hash": "a5b0e74690367692",
+ "ok": false,
  "parts": 6,
  "list": [
   {
@@ -12,43 +12,44 @@
    "k": "말줄임",
    "a": "span.nm>small",
    "b": "span.nm>small",
-   "n": 1,
+   "n": 4,
    "known": false,
    "sizes": {
-    "아이폰-320": 1
+    "아이폰-390": 2,
+    "아이폰-320": 2
    },
    "ex": [
     {
-     "size": "아이폰-320",
+     "size": "아이폰-390",
      "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "CBRE ·",
+     "trail": "바뀔 곳19",
+     "live": true,
+     "t": "CHD ·",
      "t2": "",
-     "px": 9,
+     "px": 4,
      "box": [
       16,
-      363,
-      39,
+      342,
+      36,
       9
      ],
      "off": [
       0,
       0
      ],
-     "shot": "pb-chromium-아이폰-320-0023.jpg",
+     "shot": "pb-chromium-아이폰-390-0024.jpg",
      "frame": ""
     }
    ]
   },
   {
    "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "small>span.sh",
-   "b": "span.nm>small",
+   "lv": "막음",
+   "k": "글자끼리 겹침",
+   "a": "b.w>small",
+   "b": "div.tg.answer>b.w",
    "n": 1,
-   "known": false,
+   "known": true,
    "sizes": {
     "아이폰-320": 1
    },
@@ -58,20 +59,160 @@
      "url": "/pb/",
      "trail": "바뀔 곳15",
      "live": false,
-     "t": "가격 기다림",
-     "t2": "",
-     "px": 9.2,
+     "t": "지금보다 0.8% 높은 가격",
+     "t2": "주가가 $227.28보다 비싸지면",
+     "px": 7.8,
      "box": [
-      68,
-      362,
-      53,
-      12
+      122,
+      368,
+      36,
+      8
      ],
      "off": [
       0,
       0
      ],
-     "shot": "pb-chromium-아이폰-320-0023.jpg",
+     "shot": "pb-chromium-아이폰-320-0028.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "막음",
+   "k": "글자끼리 겹침",
+   "a": "b.w>small",
+   "b": "div.tg.answer>p",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "지금보다 0.8% 높은 가격",
+     "t2": "비싸져서",
+     "px": 4.5,
+     "box": [
+      122,
+      372,
+      43,
+      5
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-320-0028.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "막음",
+   "k": "글자끼리 겹침",
+   "a": "div.tg.answer>b.w",
+   "b": "div.tg.answer>p",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "주가가 $227.28보다 비싸지면",
+     "t2": "비싸져서",
+     "px": 9.7,
+     "box": [
+      122,
+      372,
+      36,
+      10
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-320-0028.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "막음",
+   "k": "선이 글자를 지나감",
+   "a": "div.tg.answer>b.w",
+   "b": "div.pg>a.go",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "주가가 $138.91보다 비싸지면",
+     "t2": "",
+     "px": 3.5,
+     "box": [
+      122,
+      297,
+      36,
+      1
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-320-0028.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "막음",
+   "k": "선이 글자를 지나감",
+   "a": "b.w>small",
+   "b": "div.pg>a.go",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "지금보다 0.8% 높은 가격",
+     "t2": "",
+     "px": 4.3,
+     "box": [
+      122,
+      371,
+      43,
+      1
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-320-0028.jpg",
      "frame": ""
     }
    ]
@@ -82,6 +223,113 @@
    "k": "말줄임",
    "a": "span.nm>small",
    "b": "span.nm>small",
+   "n": 4,
+   "known": false,
+   "sizes": {
+    "아이폰-390": 2,
+    "아이폰-320": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-390",
+     "url": "/pb/",
+     "trail": "바뀔 곳19",
+     "live": true,
+     "t": "CHD ·",
+     "t2": "",
+     "px": 5,
+     "box": [
+      16,
+      342,
+      34,
+      9
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이폰-390-0022.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.tg.answer>b.w",
+   "b": "",
+   "n": 2,
+   "known": true,
+   "sizes": {
+    "아이폰-390": 1,
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-390",
+     "url": "/pb/",
+     "trail": "바뀔 곳19",
+     "live": true,
+     "t": "주가가 $112. / 65보다 비싸지면",
+     "t2": "",
+     "px": 0,
+     "box": [
+      154,
+      301,
+      77,
+      34
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이폰-390-0022.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "글자끼리 겹침",
+   "a": "b.w>small",
+   "b": "div.tg.answer>p",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "지금보다 0.8% 높은 가격",
+     "t2": "비싸져서",
+     "px": 1.8,
+     "box": [
+      122,
+      363,
+      44,
+      2
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이폰-320-0026.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "글자끼리 겹침",
+   "a": "b.w>small",
+   "b": "p>mark",
    "n": 1,
    "known": false,
    "sizes": {
@@ -93,20 +341,195 @@
      "url": "/pb/",
      "trail": "바뀔 곳15",
      "live": false,
-     "t": "CBRE ·",
-     "t2": "",
-     "px": 11,
+     "t": "지금보다 0.8% 높은 가격",
+     "t2": "사지 마세요",
+     "px": 1.8,
      "box": [
-      16,
+      171,
       363,
-      39,
-      9
+      16,
+      2
      ],
      "off": [
       0,
       0
      ],
-     "shot": "pb-webkit-아이폰-320-0023.jpg",
+     "shot": "pb-webkit-아이폰-320-0026.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "선이 글자를 지나감",
+   "a": "div.tg.answer>p",
+   "b": "div.pg>a.go",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "비싸져서",
+     "t2": "",
+     "px": 3.4,
+     "box": [
+      122,
+      371,
+      44,
+      1
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이폰-320-0026.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "선이 글자를 지나감",
+   "a": "p>mark",
+   "b": "div.pg>a.go",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "사지 마세요",
+     "t2": "",
+     "px": 3.4,
+     "box": [
+      171,
+      371,
+      55,
+      1
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이폰-320-0026.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "b.w>small",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "지금보다 0. / 8% 높은 가격",
+     "t2": "",
+     "px": 0,
+     "box": [
+      122,
+      336,
+      55,
+      30
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이폰-320-0026.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "div.tg.answer>p",
+   "b": "div.tg.answer>b.w",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "비싸져서",
+     "t2": "주가가 $227.28보다 비싸지면",
+     "px": 0.2,
+     "box": [
+      122,
+      363,
+      44,
+      25
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이폰-320-0026.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "p>mark",
+   "b": "div.tg.answer>b.w",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "사지 마세요",
+     "t2": "주가가 $227.28보다 비싸지면",
+     "px": 0.2,
+     "box": [
+      171,
+      363,
+      55,
+      25
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이폰-320-0026.jpg",
      "frame": ""
     }
    ]
@@ -115,33 +538,214 @@
    "engine": "webkit",
    "lv": "알림",
    "k": "말줄임",
-   "a": "small>span.sh",
+   "a": "span.nm>small",
    "b": "span.nm>small",
-   "n": 1,
+   "n": 4,
    "known": false,
    "sizes": {
-    "아이폰-320": 1
+    "아이폰-390": 2,
+    "아이폰-클로드앱": 2
    },
    "ex": [
     {
-     "size": "아이폰-320",
+     "size": "아이폰-390",
      "url": "/pb/",
      "trail": "바뀔 곳15",
      "live": false,
-     "t": "가격 기다림",
+     "t": "CBRE ·",
      "t2": "",
-     "px": 11,
+     "px": 10,
      "box": [
-      68,
-      362,
-      55,
-      12
+      16,
+      342,
+      39,
+      9
      ],
      "off": [
       0,
       0
      ],
-     "shot": "pb-webkit-아이폰-320-0023.jpg",
+     "shot": "pb-webkit-아이폰-390-0024.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.tg.answer>b.w",
+   "b": "",
+   "n": 2,
+   "known": false,
+   "sizes": {
+    "아이폰-390": 1,
+    "아이폰-클로드앱": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-390",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "주가가 $138. / 91보다 비싸지면",
+     "t2": "",
+     "px": 0,
+     "box": [
+      154,
+      301,
+      77,
+      34
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이폰-390-0024.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "span.nm>small",
+   "b": "span.nm>small",
+   "n": 4,
+   "known": false,
+   "sizes": {
+    "아이폰-375-낮음": 2,
+    "아이폰-390-높음": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-375-낮음",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "CBRE ·",
+     "t2": "",
+     "px": 14,
+     "box": [
+      16,
+      342,
+      39,
+      9
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-375-낮음-0024.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "span.nm>small",
+   "b": "span.nm>small",
+   "n": 4,
+   "known": false,
+   "sizes": {
+    "아이폰-390-높음": 2,
+    "아이폰-375-낮음": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-390-높음",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "CBRE ·",
+     "t2": "",
+     "px": 10,
+     "box": [
+      16,
+      342,
+      39,
+      9
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이폰-390-높음-0021.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.tg.answer>b.w",
+   "b": "",
+   "n": 2,
+   "known": false,
+   "sizes": {
+    "아이폰-390-높음": 1,
+    "아이폰-375-낮음": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-390-높음",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "주가가 $138. / 91보다 비싸지면",
+     "t2": "",
+     "px": 0,
+     "box": [
+      154,
+      301,
+      77,
+      34
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이폰-390-높음-0021.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "span.nm>small",
+   "b": "span.nm>small",
+   "n": 4,
+   "known": false,
+   "sizes": {
+    "아이폰-클로드앱": 2,
+    "아이폰-390": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-클로드앱",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "CBRE ·",
+     "t2": "",
+     "px": 26,
+     "box": [
+      16,
+      357,
+      42,
+      9
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-클로드앱-0024.jpg",
      "frame": ""
     }
    ]
