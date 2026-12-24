@@ -20,6 +20,10 @@ const shut = () => { const h = z => +new Date().toLocaleString('en-US', {timeZon
 let bases, baseOf; const base = t => { if (baseOf !== IX0) { baseOf = IX0; bases = new Map(IX0.rows.map(r => [r[0], r])) } const r = bases.get(t); return r && Object.fromEntries(IX0.cols.map((c, i) => [c, r[i]])) };
 const json = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
 
+/* 괄호, 따옴표, 쉼표, % 옆에서 줄이 갈라지지 않게 붙이는 글자(U+2060)를 넣는다. 띄어쓰기에서는 그대로 갈라진다 */
+const JOIN = /(?<=[^\s\u2060])(?=["'()%,.])(?!^)|(?<=["'()%,.])(?=[^\s\u2060])/g, glue = n => { if (n.nodeType === 3) { if (n.parentElement && !n.parentElement.closest('svg,script,style')) { const s = n.data.replace(JOIN, '\u2060').replace(/(\d)\u2060([.,])\u2060(\d)/g, '$1$2$3').replace(/S&P 500/g, 'S&P\u00a0500'); if (s !== n.data) n.data = s } } else if (n.nodeType === 1 && !/^(svg|INPUT)$/.test(n.tagName)) n.childNodes.forEach(glue) };
+new MutationObserver(L => L.forEach(m => m.type === 'characterData' ? glue(m.target) : m.addedNodes.forEach(glue))).observe(main, {childList: true, subtree: true, characterData: true});
+
 /* ── 화면 틀: 스크롤 없이 한 화면에 담고, 넘치는 것은 탭과 쪽으로 나눈다 ── */
 const wideNow = matchMedia('(min-width:1000px)'), phone = matchMedia('(max-width:600px),(max-width:999px) and (max-height:559px)');   // 휴대폰은 한 화면에 눌러 담지 않고 쪽을 밀어 읽는다
 let eyes = [];
