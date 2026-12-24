@@ -591,3 +591,6 @@
 {"kind": "agent", "date": "2026-12-25", "at": "05:30:19", "app": "brief", "task": "소화-am", "role": "웹확인-칩법안", "model": "web-fetch", "tokens": 90957, "tools": 6, "ms": 58177, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-25", "at": "05:30:19", "app": "brief", "task": "소화-am", "role": "웹확인-유조선", "model": "web-fetch", "tokens": 59186, "tools": 5, "ms": 328664, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-25", "at": "05:30:19", "app": "brief", "task": "소화-am", "start": "04:52", "end": "05:30", "edition": null, "late_min": null, "missing": null, "note": "사건 60·변방 5·블로그 1. X는 05:08 도착분을 덩이 재작성 없이 직접 읽음"}
+{"kind": "agent", "date": "2026-12-25", "at": "06:40:35", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 176210, "tools": 11, "ms": 152999, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-25", "at": "06:40:35", "app": "seoks", "task": "아침코멘트", "role": "실적 일꾼", "model": "opus", "tokens": 133344, "tools": 27, "ms": 48720, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-25", "at": "06:40:35", "app": "seoks", "task": "아침코멘트", "start": "05:58", "end": "06:27", "edition": "정식", "late_min": null, "missing": null, "note": null}
