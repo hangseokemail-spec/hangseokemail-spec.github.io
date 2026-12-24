@@ -78,7 +78,7 @@ const plain = o => {
   if (/^앞으로 5년 매출이/.test(s)) { const low = /미만/.test(s), cut = /줄 것/.test(s); return [end(low || cut ? '앱의 매출 추정이 낮아지면' : '앱의 매출 추정이 높아지면'), `앞으로 5년 매출 추정이 해마다 ${n}%${low ? '보다 덜 늘 때' : cut ? ' 넘게 줄 때' : ' 넘게 늘 때'}, 지금 ${o.now}${!low && !cut && n > 3 * parseFloat(was) ? '라서 당장은 어렵습니다' : ''}`] }
   return [end(s), /탈락/.test(o.now) ? '' : `지금 ${o.now}`];
 };
-const low = (r, o) => +(o.what.match(/주가[가도] ([\d,.]+)달러 아래/)?.[1] || '1e9').replace(/,/g, '') < r.px / 3, odd = r => r.odd || (r.buy.rep || []).some(o => low(r, o));   // 살 가격이 주가의 3분의 1도 안 되는 회사
+const low = (r, o) => +(o.what.match(/주가[가도] ([\d,.]+)달러 아래/)?.[1] || '1e9').replace(/,/g, '') < r.px / 3, odd = r => !!r.odd;   // 살 가격이 주가의 3분의 1도 안 되는 회사
 const turns = (r, x) => {                                  // 답을 바꾸는 줄만: 가격은 가까운 것부터, 그다음 실적
   const px = [], rep = [], seen = new Set(), add = (v, up, what, to, o) => { const k = up + Math.round(v * 10) / 10; if (!seen.has(k)) { seen.add(k); px.push({v, what, to, gap: v / r.px - 1, hit: o?.hit, p: o?.p}) } };
   for (const o of x.next || []) if (o.k === 'answer') { const m = o.what.match(/\$([\d,.]*\d) (위|아래)/), to = COLOR[o.then.match(/"(.+?)"/)?.[1]]; if (m && to) add(+m[1].replace(/,/g, ''), m[2], shut(m[1], m[2]), to, o) }
@@ -227,8 +227,17 @@ const route = () => {
   v ? v() : stock(h.toUpperCase()); sweep();
 };
 addEventListener('hashchange', route); wide.addEventListener('change', route); roomy.addEventListener('change', route);
+/* 살 가격이 주가의 3분의 1도 안 되는 회사는 가격을 다시 확인하는 중이라, 문장에서도 그 가격을 적지 않는다 */
+const veil = r => {
+  const re = /기준인 연 9%가 되려면 주가가 ([\d,.]+)달러 아래여야 합니다\./, m = r.say[0].match(re);
+  if (!r.odd && !(m && +m[1].replace(/,/g, '') < r.px / 3)) return r;
+  const cut = s => s.replace(re, '연 9%를 기대할 수 있는 가격은 지금 주가와 너무 멀게 나와 다시 확인하고 있습니다.');
+  r.odd = 1; r.say = r.say.map(cut);
+  for (const x of [r.buy, r.sell]) { x.line = cut(x.line); x.why = x.why.map(cut) }
+  return r;
+};
 fetch('board.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() }).then(b => {
-  B = b; by = new Map([...b.rows, ...b.later].map(r => [r.t, r]));
+  b.rows.forEach(veil); B = b; by = new Map([...b.rows, ...b.later].map(r => [r.t, r]));
   for (const r of b.rows) r.base = JSON.parse(JSON.stringify(r));
   const old = (Date.now() - Date.parse(b.asof)) / 864e5 > 5;
   $('#asof').textContent = `${day(b.asof)} 미국 종가${old ? ' · 갱신이 늦었습니다' : ''}`; route(); start();
