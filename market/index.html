@@ -40,7 +40,7 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 .tb{display:flex;margin-left:-13px}.tb button{position:relative;height:68px;padding:0 13px!important;font-size:34px!important;font-weight:800!important;letter-spacing:-.05em!important;color:#80838c!important;white-space:nowrap}.tb button[aria-selected=true]{color:#14161b!important}
 .tb button[aria-selected=true]::after{content:"";position:absolute;left:13px;right:13px;bottom:2px;height:5px;background:#e4002b}
 .tb i{position:absolute;right:2px;top:12px;width:8px;height:13px;background:#e4002b;clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
-.dt{margin-left:auto;font-size:21px;font-weight:600;letter-spacing:-.04em;white-space:nowrap;color:#5d606a}.fd{width:178px;margin-left:21px;border-bottom:2px solid #14161b}
+.dt{margin-left:auto;font-size:21px;font-weight:600;letter-spacing:-.04em;white-space:nowrap;color:#555}.fd{width:178px;margin-left:21px;border-bottom:2px solid #14161b}
 .st{position:relative;height:calc(100% - 89px);overflow:hidden}.st .ar{position:absolute;inset:0;overflow:hidden}.st svg:not(.lock):not(.ink){position:absolute;inset:0;width:100%;height:100%}
 .it{position:absolute;display:block;color:#14161b}.it.light{color:#fff}.it:focus-visible{outline:4px solid #0068e0;outline-offset:-4px}
 /* 책 */
@@ -60,8 +60,8 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 .bay .ar{transition:transform .4s cubic-bezier(.22,.9,.24,1);transform-origin:50% 100%}
 @media (hover:hover){.bk.spine:hover,.bk.front:hover{transform:translateY(-10px)}.bk.lie:hover{transform:translateX(8px)}.bay:hover .ar{transform:scale(1.05)}}.bk:active,.bay:active .in{filter:brightness(1.12)}
 /* 이름 아래 한마디 */
-.ab{position:absolute;font-size:var(--as);font-weight:500;line-height:1.4;letter-spacing:-.035em;white-space:nowrap;color:#5d606a}.bay .ab{left:1px;bottom:0;line-height:1.45}.bay.cd .n{bottom:calc(var(--as)*1.5)}
-.bk.front .ab{z-index:3;left:27px;top:calc(22px + var(--fs)*1.3);font-size:clamp(13px,calc(var(--fs)*.42),19px);font-weight:600;color:#2b3b38}.cap2{position:absolute;margin:0;padding-top:11px;font-size:var(--as);font-weight:500;line-height:1.36;letter-spacing:-.05em;text-align:center;white-space:nowrap;color:#5d606a;pointer-events:none;transition:opacity .15s}.moving .cap2{opacity:0}
+.ab{position:absolute;font-size:var(--as);font-weight:500;line-height:1.4;letter-spacing:-.035em;white-space:nowrap;color:#555}.bay .ab{left:1px;bottom:0;line-height:1.45}.bay.cd .n{bottom:calc(var(--as)*1.5)}
+.bk.front .ab{z-index:3;left:27px;top:calc(22px + var(--fs)*1.3);font-size:clamp(13px,calc(var(--fs)*.42),19px);font-weight:600;color:#2b3b38}.cap2{position:absolute;margin:0;padding-top:11px;font-size:var(--as);font-weight:500;line-height:1.36;letter-spacing:-.05em;text-align:center;white-space:nowrap;color:#555;pointer-events:none;transition:opacity .15s}.moving .cap2{opacity:0}
 .bk.lie .tx{position:absolute;z-index:3;left:14px;top:50%;transform:translateY(-50%)}.bk.lie .tx .n{position:static;transform:none;display:flex}.bk.lie .tx .ab{position:static;display:block;margin-top:2px;font-size:12px;color:inherit;opacity:.8}
 /* 만화 */
 .s-play{background:#fff}.pn{background:var(--bg)}.pn .ar{transition:transform .35s cubic-bezier(.22,.9,.24,1)}.pn .ar::after{content:"";position:absolute;inset:0 0 60%;background:linear-gradient(rgba(20,22,27,.42),transparent)}.ink{position:absolute;inset:0;pointer-events:none;overflow:visible}.ink path{fill:none;stroke:#14161b;stroke-width:4;stroke-linejoin:miter}.ink path.me{stroke:#e4002b;stroke-width:7}
@@ -85,7 +85,7 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 .foot{position:absolute;left:28px;right:28px;height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;font-weight:700}.foot p{margin:0}.foot span{margin-left:10px;font-size:14px;font-weight:500;color:#5d606a}.foot em{font:italic 600 18px "Playfair Display",Georgia,serif;letter-spacing:0;color:#14161b}
 .home{flex:none;color:#14161b;margin-right:26px;font-size:17px;font-weight:700;line-height:44px}#stand .ed,#stand .foot button,#stand .bar button{height:44px;font-size:16px;font-weight:700;white-space:nowrap}#stand .ed{margin-left:21px;color:#5d606a;font-size:21px;font-weight:600;letter-spacing:-.04em}#stand .foot button{padding:0 4px;color:#0058c4}
 /* 자리 바꾸기 */
-.cd{touch-action:pinch-zoom}.cd.held{z-index:9!important;cursor:grabbing;outline:3px solid #0068e0;outline-offset:3px;transition:none!important}.cd.down{transition:transform .2s cubic-bezier(.22,.9,.24,1)!important}.moving .cd:not(.held){transition:left .24s cubic-bezier(.22,.9,.24,1),top .24s cubic-bezier(.22,.9,.24,1),width .24s,height .24s}
+.cd{touch-action:pinch-zoom}.cd.held{z-index:9!important;cursor:grabbing;outline:3px solid #0068e0;outline-offset:3px;transition:none!important}.bay.held{background:#fff}.cd.down{transition:transform .2s cubic-bezier(.22,.9,.24,1)!important}.moving .cd:not(.held){transition:left .24s cubic-bezier(.22,.9,.24,1),top .24s cubic-bezier(.22,.9,.24,1),width .24s,height .24s}
 .bar{position:absolute;z-index:20;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:20px;height:56px;padding:0 24px;background:#14161b;color:#fff;font-size:16px;font-weight:600;white-space:nowrap;box-shadow:0 10px 26px -8px rgba(0,0,0,.6)}#stand .bar button:last-child{color:#ffe14a}
 .editing .it{cursor:grab;touch-action:none}.editing .it.to{outline:6px solid #0068e0;outline-offset:-6px;z-index:8!important}.editing .pn.to{outline:0;filter:brightness(1.35)}.editing .it.stay{opacity:.45}
 .ghost{position:fixed;z-index:60;left:0;top:0;padding:10px 16px;background:var(--bg);color:#14161b;pointer-events:none;box-shadow:0 14px 28px -8px rgba(0,0,0,.6);white-space:nowrap}.ghost.light{color:#fff}
@@ -115,6 +115,6 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 <div id="stand"></div>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게): 공용 core/ui/textfit.js, 지우지 마세요. 가판대 판은 이름과 그림뿐이라 건너뛴다 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip="#stand" defer></script>
-<script src="hub.js?v=e9c2773e" defer></script>
+<script src="hub.js?v=f60f3c9a" defer></script>
 </body>
 </html>

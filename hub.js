@@ -373,7 +373,7 @@
   const LOCK = '<svg class="lock" viewBox="0 0 20 20" role="img" aria-label="비밀번호로 열어요"><path d="M5.5 9V6.5a4.5 4.5 0 0 1 9 0V9M4.2 9h11.6v8.2H4.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
   const nameTag = (p) => `<b class="n" data-face="${esc(tileOf(p).face || '')}">${esc(p.name)}${tileOf(p).lock ? LOCK : ''}</b>`;
   const lineOfApp = (p) => tileOf(p).line || p.kind || '', aboutOf = (p) => tileOf(p).about || lineOfApp(p); // about은 무슨 앱인지 한마디, 좁은 자리에서 끊을 곳에 \n
-  const asOf = (f) => Math.max(phone() ? 12 : 14, Math.min(17, f * 0.68)); // 설명 글자 크기
+  const asOf = (f) => phone() ? Math.max(12, Math.min(17, f * 0.68)) : Math.max(innerHeight < 500 ? 13 : 15, Math.min(17, f * 0.72)); // 설명 글자 크기
   const aboutTag = (p, two) => `<span class="ab">${two ? esc(aboutOf(p)).replace(/\n/g, '<br>') : esc(aboutOf(p).replace(/\n/g, ' '))}</span>`;
   const isNew = (p) => { const it = itemOf(p); if (!it.key) return false; const s = seenOf(p, it, seenAll()); return !(s && s.key === it.key); };
   const OPENS = 'seoks-hub-open-v1'; // 앱마다 연 횟수(이 기기에만). 게임이 많아지면 자주 연 것이 큰 칸에 남는다
@@ -461,9 +461,9 @@
       }).join('');
     }
     const full = H; if (o.foot) H -= o.foot; // 책등 아래 두 줄
-    const g = gapOf(), slim = o.lead && ps.length > 2 && ps.length * (H * 0.3 + g) < W ? H * 0.3 + g : 0, lead = o.fronts ? 0 : slim ? W + g - slim * (ps.length - 1) : Math.min(W * (o.lead || 0), H * 0.82), from = Math.min(50, H * 0.17), k = Math.min((W + g) / (ps.length + (ps.length > 1 ? 0.2 : 0)), H * 0.82), w = (W + g - lead) / Math.max(1, ps.length - (lead ? 1 : 0)); let x = 0;
+    const g = gapOf(), slim = o.lead && ps.length > 2 && ps.length * (H * 0.32 + g) < W ? H * 0.32 + g : 0, many = slim ? Math.max(1, Math.min(6 - ps.length, ps.length)) : 1, lead = o.fronts ? 0 : slim ? (W + g - slim * (ps.length - many)) / many : Math.min(W * (o.lead || 0), H * 0.82), from = Math.min(50, H * 0.17), k = Math.min((W + g) / (ps.length + (ps.length > 1 ? 0.2 : 0)), H * 0.82), w = slim || (W + g - lead) / Math.max(1, ps.length - (lead ? 1 : 0)); let x = 0; // 오늘: 책등은 높이의 0.32배, 남는 폭은 앞표지 몫. 새 호가 넷이면 앞표지 둘, 셋이면 셋
     return ps.map((p, i) => {
-      const front = o.fronts || (lead && !i), slot = o.fronts ? (!i && ps.length > 1 ? k * 1.2 : k) : front ? lead : w, bw = slot - g, latin = /^[a-z]/i.test(p.name);
+      const front = o.fronts || (lead && i < many), slot = o.fronts ? (!i && ps.length > 1 ? k * 1.2 : k) : front ? lead : w, bw = slot - g, latin = /^[a-z]/i.test(p.name);
       const len = p.name.replace(/ /g, '').length + (p.name.split(' ').length - 1) * 0.9 + (tileOf(p).lock ? 1.6 : 0); // 세로로 쓴 길이
       const fs = front ? Math.min((bw - 78) / em(p), big(72)) : Math.min(bw * 0.5, big(64), Math.min(H * 0.53, H * 0.6 - from - 4) / (latin ? em(p) : len)), st = box(x, 0, bw, H) + `--fs:${px(fs)};--t:${px(from)};`; x += slot;
       return front ? cell(p, 'bk front' + mv, st, cover(p, bw, H, fs), i) : cell(p, 'bk spine' + (latin ? ' lat' : '') + mv, st, `<div class="ar" style="top:auto;height:${px(H * 0.4)}">${art(p, bw, H * 0.4)}</div>${nameTag(p)}`, i) + (o.foot ? `<p class="cap2" style="${box(x - slot, H, bw, full - H)}--as:${px(Math.min(17, bw / 6.3))}">${esc(aboutOf(p)).replace(/\n/g, '<br>')}</p>` : '');
@@ -547,7 +547,7 @@
   }
   // 생명: 서열이 깔린 표지. 앱이 하나여도 늘리지 않고 책 비율(황금 비율)로 가운데에 둔다
   function sheet(ps, W, H, ph) {
-    const g = gapOf(), n = ps.length, w = Math.min((W + g) / n - g, ph ? W : H * PHI), x0 = (W - n * (w + g) + g) / 2;
+    const g = gapOf(), n = ps.length, w = Math.min((W + g) / n - g, ph ? W : H * 0.728), x0 = (W - n * (w + g) + g) / 2;
     return ps.map((p, i) => { const f = Math.min(ph ? 44 : big(72), w * 0.84 / em(p)), a = Math.min(ph ? 17 : 21, w * 0.045), top = f * 1.55 + a * 1.5 + 14; return cell(p, 'sheet', box(x0 + i * (w + g), 0, w, H) + `--fs:${px(f)};--as:${px(a)};`, `${nameTag(p)}${aboutTag(p)}<div class="ar" style="top:${px(top)}">${art(p, w, H - top)}</div>`, i); }).join('');
   }
   // 전체와 찾기: 갈래마다 이름 목록. 넓은 화면은 찾은 앱만 남고 나머지는 자리에서 흐려진다

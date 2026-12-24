@@ -641,14 +641,13 @@
       },
       "tile": {
         "line": "따라 하면 되는 AI 사용법",
-        "bg": "#9ed0c2",
+        "bg": "#d9cdb9",
         "tone": "dark",
         "find": "프롬프트 클로드",
         "about": "번호대로 따라 하는\nAI 사용법",
         "img": "/icons/tile/aimanual.webp",
-        "pos": "50% 100%",
-        "hush": true,
-        "wide": "/icons/tile/aimanual-w.webp"
+        "pos": "50% 76%",
+        "hush": true
       }
     },
     {
