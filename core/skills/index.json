@@ -36,9 +36,9 @@
   {
    "name": "seoks-aws-server",
    "src": "core/skills/seoks-aws-server/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "820fe5821451",
-   "bytes": 15045,
+   "pan": "2026-12-24",
+   "sha": "9d6ed3cfd152",
+   "bytes": 15240,
    "accounts": "AB"
   },
   {
