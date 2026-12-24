@@ -79,7 +79,7 @@ const taLive = (() => {
     if (g.stage === 'seed') return [s.need > s.p * 1.0005 ? ['up', s.need, `나머지 조건까지 채워 "사도 됨"으로 바뀌면 다음 장에 ${full} 삽니다.`] : ['up', s.p, `가격 조건은 채웠습니다. 평균선까지 따라와 "사도 됨"으로 바뀌면 다음 장에 ${full} 삽니다.`], gone];
     if (g.stage === 'trim' || g.stage === 'hold') return [['up', g.peak, '조정이 끝난 것입니다. ' + (on ? '팔았던 3분의 1을 다시 삽니다.' : '팔았던 물량은 시장이 상승 추세로 돌아선 뒤에 다시 삽니다.')], sell];
     return [...(!g.back && g.ten < g.peak && g.ten > s.p ? [['up', g.ten, '쉬었다가 다시 오르는 구간입니다. 계획보다 덜 샀다면 이때 더 삽니다.']] : []), ['down', g.cut, '조정에 들어선 것입니다. 이익 중이면 3분의 1을 팔고 나머지는 계속 보유합니다.'], sell] };
-  const SAY = {buy: ['BUY', 'HOLD'], wait: ['HOLD', 'HOLD'], edge: ['HOLD', 'HOLD'], avoid: ['SELL', 'SELL']}, LET = {buy: 'B', wait: 'W', edge: 'E', avoid: 'A'};
+  const SAY = {buy: ['BUY', 'HOLD'], wait: ['HOLD', 'HOLD'], edge: ['HOLD', 'HOLD'], avoid: ['위험', '위험']}, LET = {buy: 'B', wait: 'W', edge: 'E', avoid: 'A'};
   const bar = (v, s) => ({t: L.ny(v[2] * 1000).day, o: v[4] ?? v[3], h: v[5], l: v[6], c: v[0], at: v[2], done: done(), s});
   /* 티커 파일 o(종가)를 지금 값으로 다시 낸 자료. 목록에 없는 새 종목은 차트와 값만 */
   const view = (o, Q) => {
