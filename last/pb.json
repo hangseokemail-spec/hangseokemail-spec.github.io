@@ -1,9 +1,9 @@
 {
- "at": "2026-12-24T23:07:21+09:00",
- "main": false,
- "commit": "c3535bef8dc0",
- "hash": "83dbfce0425fba82",
- "ok": false,
+ "at": "2026-12-24T23:15:39+09:00",
+ "main": true,
+ "commit": "98f64e1a2c81",
+ "hash": "dd0e2ae8a65de6aa",
+ "ok": true,
  "parts": 6,
  "list": [
   {
@@ -12,428 +12,6 @@
    "k": "말줄임",
    "a": "span.nm>small",
    "b": "span.nm>small",
-   "n": 4,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 2,
-    "아이폰-320": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
-     "url": "/pb/",
-     "trail": "바뀔 곳19",
-     "live": true,
-     "t": "CHD ·",
-     "t2": "",
-     "px": 4,
-     "box": [
-      16,
-      342,
-      36,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-390-0022.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "ul>li",
-   "b": "li>span.nb",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/#CBRE",
-     "trail": "이 가격까지 움직인 적이 얼마나 되나요?",
-     "live": false,
-     "t": "낮은 가격",
-     "t2": "43.4%",
-     "px": 14,
-     "box": [
-      149,
-      1248,
-      9,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-320-0131.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "b.w>small",
-   "b": "div.tg.answer>b.w",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "높은 가격",
-     "t2": "주가가",
-     "px": 7.8,
-     "box": [
-      122,
-      368,
-      20,
-      8
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-320-0027.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "b.w>small",
-   "b": "div.tg.answer>p",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "높은 가격",
-     "t2": "비싸져서",
-     "px": 4.5,
-     "box": [
-      122,
-      372,
-      20,
-      5
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-320-0027.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "div.tg.answer>b.w",
-   "b": "div.tg.answer>p",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "주가가",
-     "t2": "비싸져서",
-     "px": 9.7,
-     "box": [
-      122,
-      372,
-      36,
-      10
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-320-0027.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "div.tg.answer>b.w",
-   "b": "div.pg>a.go",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "주가가",
-     "t2": "",
-     "px": 3.5,
-     "box": [
-      122,
-      297,
-      36,
-      1
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-320-0027.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "b.w>small",
-   "b": "div.pg>a.go",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "높은 가격",
-     "t2": "",
-     "px": 4.3,
-     "box": [
-      122,
-      371,
-      20,
-      1
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-320-0027.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div>small",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-390-높음": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390-높음",
-     "url": "/pb/#CIEN",
-     "trail": "",
-     "live": false,
-     "t": "때, 지금 13% / 라서 당장은 어렵습",
-     "t2": "",
-     "px": 0,
-     "box": [
-      16,
-      540,
-      349,
-      39
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-390-높음-0208.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "span>p.sub",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-390-높음": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390-높음",
-     "url": "/pb/#CIEN",
-     "trail": "세 가지 근거",
-     "live": false,
-     "t": "정합니다. 연 9% / 를 벌려면 매출이",
-     "t2": "",
-     "px": 0,
-     "box": [
-      104,
-      479,
-      241,
-      36
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-390-높음-0214.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div>b",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/pb/#NVR",
-     "trail": "",
-     "live": false,
-     "t": "같은 분기의 97% / 를 다시 넘으고,",
-     "t2": "",
-     "px": 0,
-     "box": [
-      442,
-      293,
-      473,
-      49
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이패드-사파리-0267.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "span.nm>small",
-   "b": "span.nm>small",
-   "n": 4,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 2,
-    "아이폰-320": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
-     "url": "/pb/",
-     "trail": "바뀔 곳19",
-     "live": true,
-     "t": "CHD ·",
-     "t2": "",
-     "px": 5,
-     "box": [
-      16,
-      342,
-      34,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-390-0024.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "ul>li",
-   "b": "li>span.nb",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/#CBRE",
-     "trail": "이 가격까지 움직인 적이 얼마나 되나요?",
-     "live": false,
-     "t": "낮은 가격",
-     "t2": "43.4%",
-     "px": 14,
-     "box": [
-      148,
-      1250,
-      8,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-320-0134.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "b.w>small",
-   "b": "div.tg.answer>b.w",
    "n": 1,
    "known": false,
    "sizes": {
@@ -442,261 +20,15 @@
    "ex": [
     {
      "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "높은 가격",
-     "t2": "주가가",
-     "px": 7.8,
-     "box": [
-      122,
-      369,
-      35,
-      8
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-320-0031.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "b.w>small",
-   "b": "div.tg.answer>p",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "높은 가격",
-     "t2": "비싸져서",
-     "px": 3.9,
-     "box": [
-      122,
-      373,
-      44,
-      4
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-320-0031.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "div.tg.answer>b.w",
-   "b": "div.tg.answer>p",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "주가가",
-     "t2": "비싸져서",
-     "px": 9.1,
-     "box": [
-      122,
-      373,
-      35,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-320-0031.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "div.tg.answer>b.w",
-   "b": "div.pg>a.go",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "주가가",
-     "t2": "",
-     "px": 3.4,
-     "box": [
-      122,
-      297,
-      35,
-      1
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-320-0031.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "b.w>small",
-   "b": "div.pg>a.go",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "높은 가격",
-     "t2": "",
-     "px": 4.4,
-     "box": [
-      122,
-      371,
-      44,
-      1
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-320-0031.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div>small",
-   "b": "",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이폰-390-높음": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390-높음",
-     "url": "/pb/#CIEN",
-     "trail": "",
-     "live": false,
-     "t": "때, 지금 13% / 라서 당장은 어렵습",
-     "t2": "",
-     "px": 0,
-     "box": [
-      16,
-      541,
-      347,
-      39
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-390-높음-0206.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "span>p.sub",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-390-높음": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390-높음",
-     "url": "/pb/#CIEN",
-     "trail": "세 가지 근거",
-     "live": false,
-     "t": "정합니다. 연 9% / 를 벌려면 매출이",
-     "t2": "",
-     "px": 0,
-     "box": [
-      104,
-      480,
-      239,
-      36
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-390-높음-0212.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "span.nm>small",
-   "b": "span.nm>small",
-   "n": 4,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 2,
-    "아이폰-클로드앱": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
      "url": "/pb/",
      "trail": "바뀔 곳15",
      "live": false,
      "t": "CBRE ·",
      "t2": "",
-     "px": 10,
+     "px": 9,
      "box": [
       16,
-      342,
+      363,
       39,
       9
      ],
@@ -704,112 +36,7 @@
       0,
       0
      ],
-     "shot": "pb-webkit-아이폰-390-0022.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "ul>li",
-   "b": "li>span.nb",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/#TPR",
-     "trail": "이 가격까지 움직인 적이 얼마나 되나요?",
-     "live": false,
-     "t": "높은 가격",
-     "t2": "10.7%",
-     "px": 14,
-     "box": [
-      153,
-      1258,
-      3,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-320-0082.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div>small",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
-     "url": "/pb/#CIEN",
-     "trail": "",
-     "live": true,
-     "t": "때, 지금 13% / 라서 당장은 어렵습",
-     "t2": "",
-     "px": 0,
-     "box": [
-      16,
-      505,
-      347,
-      39
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-390-0195.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "span>p.sub",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
-     "url": "/pb/#CIEN",
-     "trail": "세 가지 근거",
-     "live": true,
-     "t": "정합니다. 연 9% / 를 벌려면 매출이",
-     "t2": "",
-     "px": 0,
-     "box": [
-      104,
-      480,
-      239,
-      36
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-390-0201.jpg",
+     "shot": "pb-chromium-아이폰-320-0023.jpg",
      "frame": ""
     }
    ]
@@ -818,26 +45,60 @@
    "engine": "chromium",
    "lv": "알림",
    "k": "말줄임",
-   "a": "span.nm>small",
+   "a": "small>span.sh",
    "b": "span.nm>small",
-   "n": 4,
+   "n": 1,
    "known": false,
    "sizes": {
-    "아이폰-375-낮음": 2,
-    "아이폰-390-높음": 2
+    "아이폰-320": 1
    },
    "ex": [
     {
-     "size": "아이폰-375-낮음",
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "바뀔 곳15",
+     "live": false,
+     "t": "가격 기다림",
+     "t2": "",
+     "px": 9.2,
+     "box": [
+      68,
+      362,
+      53,
+      12
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-320-0023.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "span.nm>small",
+   "b": "span.nm>small",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
      "url": "/pb/",
      "trail": "바뀔 곳15",
      "live": false,
      "t": "CBRE ·",
      "t2": "",
-     "px": 14,
+     "px": 11,
      "box": [
       16,
-      342,
+      363,
       39,
       9
      ],
@@ -845,148 +106,7 @@
       0,
       0
      ],
-     "shot": "pb-chromium-아이폰-375-낮음-0024.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div>b",
-   "b": "",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 1,
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/pb/#NVR",
-     "trail": "",
-     "live": true,
-     "t": "같은 분기의 97% / 를 다시 넘으고,",
-     "t2": "",
-     "px": 0,
-     "box": [
-      442,
-      316,
-      473,
-      49
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이패드-사파리-0258.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "ul>li",
-   "b": "li>span.nb",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/#NEM",
-     "trail": "이 가격까지 움직인 적이 얼마나 되나요?",
-     "live": false,
-     "t": "높은 가격",
-     "t2": "61.7%",
-     "px": 14,
-     "box": [
-      148,
-      1090,
-      9,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-320-0168.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div>small",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
-     "url": "/pb/#CIEN",
-     "trail": "",
-     "live": false,
-     "t": "때, 지금 13% / 라서 당장은 어렵습",
-     "t2": "",
-     "px": 0,
-     "box": [
-      16,
-      503,
-      349,
-      39
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-390-0194.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "span>p.sub",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
-     "url": "/pb/#CIEN",
-     "trail": "세 가지 근거",
-     "live": false,
-     "t": "정합니다. 연 9% / 를 벌려면 매출이",
-     "t2": "",
-     "px": 0,
-     "box": [
-      104,
-      479,
-      241,
-      36
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-390-0201.jpg",
+     "shot": "pb-webkit-아이폰-320-0023.jpg",
      "frame": ""
     }
    ]
@@ -995,116 +115,8 @@
    "engine": "webkit",
    "lv": "알림",
    "k": "말줄임",
-   "a": "span.nm>small",
+   "a": "small>span.sh",
    "b": "span.nm>small",
-   "n": 4,
-   "known": false,
-   "sizes": {
-    "아이폰-375-낮음": 2,
-    "아이폰-390-높음": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-375-낮음",
-     "url": "/pb/",
-     "trail": "바뀔 곳15",
-     "live": false,
-     "t": "CBRE ·",
-     "t2": "",
-     "px": 17,
-     "box": [
-      16,
-      342,
-      39,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-375-낮음-0023.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div>small",
-   "b": "",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 1,
-    "아이폰-클로드앱": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
-     "url": "/pb/#CIEN",
-     "trail": "",
-     "live": false,
-     "t": "때, 지금 13% / 라서 당장은 어렵습",
-     "t2": "",
-     "px": 0,
-     "box": [
-      16,
-      505,
-      347,
-      39
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-390-0198.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "span>p.sub",
-   "b": "",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 1,
-    "아이폰-클로드앱": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
-     "url": "/pb/#CIEN",
-     "trail": "세 가지 근거",
-     "live": false,
-     "t": "정합니다. 연 9% / 를 벌려면 매출이",
-     "t2": "",
-     "px": 0,
-     "box": [
-      104,
-      480,
-      239,
-      36
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-390-0202.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "ul>li",
-   "b": "li>span.nb",
    "n": 1,
    "known": false,
    "sizes": {
@@ -1113,200 +125,23 @@
    "ex": [
     {
      "size": "아이폰-320",
-     "url": "/pb/#NEM",
-     "trail": "이 가격까지 움직인 적이 얼마나 되나요?",
-     "live": false,
-     "t": "높은 가격",
-     "t2": "61.7%",
-     "px": 14,
-     "box": [
-      148,
-      1092,
-      8,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-320-0169.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "span.nm>small",
-   "b": "span.nm>small",
-   "n": 4,
-   "known": false,
-   "sizes": {
-    "아이폰-클로드앱": 2,
-    "아이폰-390": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-클로드앱",
      "url": "/pb/",
      "trail": "바뀔 곳15",
      "live": false,
-     "t": "CBRE ·",
+     "t": "가격 기다림",
      "t2": "",
-     "px": 26,
+     "px": 11,
      "box": [
-      16,
-      357,
-      42,
-      9
+      68,
+      362,
+      55,
+      12
      ],
      "off": [
       0,
       0
      ],
-     "shot": "pb-chromium-아이폰-클로드앱-0023.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div>b",
-   "b": "",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 1,
-    "아이패드-홈화면앱": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/pb/#NVR",
-     "trail": "",
-     "live": false,
-     "t": "같은 분기의 97% / 를 다시 넘으고,",
-     "t2": "",
-     "px": 0,
-     "box": [
-      445,
-      304,
-      474,
-      50
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이패드-클로드앱-낮음-0261.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "ul>li",
-   "b": "li>span.nb",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/#TPR",
-     "trail": "이 가격까지 움직인 적이 얼마나 되나요?",
-     "live": false,
-     "t": "높은 가격",
-     "t2": "10.7%",
-     "px": 14,
-     "box": [
-      154,
-      1256,
-      3,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-320-0079.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div>small",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
-     "url": "/pb/#CIEN",
-     "trail": "",
-     "live": true,
-     "t": "때, 지금 13% / 라서 당장은 어렵습",
-     "t2": "",
-     "px": 0,
-     "box": [
-      16,
-      503,
-      349,
-      39
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-390-0194.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "span>p.sub",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
-     "url": "/pb/#CIEN",
-     "trail": "세 가지 근거",
-     "live": true,
-     "t": "정합니다. 연 9% / 를 벌려면 매출이",
-     "t2": "",
-     "px": 0,
-     "box": [
-      104,
-      479,
-      241,
-      36
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-390-0200.jpg",
+     "shot": "pb-webkit-아이폰-320-0023.jpg",
      "frame": ""
     }
    ]

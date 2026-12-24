@@ -29,7 +29,14 @@
   }
   // 좁은 화면에서는 나란한 두 칸을 단추로 바꿔 본다
   function cols(root) { $$('.cols', root).forEach(c => { const K = [...c.children]; const n = document.createElement('div'); n.className = 'sw'; n.innerHTML = K.map((k, i) => `<button aria-pressed="${!i}">${k.dataset.l}</button>`).join(''); c.before(n); K[0].classList.add('on'); n.onclick = e => { const i = $$('button', n).indexOf(e.target.closest('button')); if (i < 0) return; $$('button', n).forEach((b, j) => b.setAttribute('aria-pressed', i === j)); K.forEach((k, j) => k.classList.toggle('on', i === j)); }; }); }
-  const settle = root => { cols(root); $$('ul.pl,ol.pl', root).forEach(paged); };
+  // 글자를 키운 기기나 낮은 창에서 글이 칸보다 크면, 눌러 담지 않고 칸을 키워 아래로 밀어 읽게 한다(석스님 12/24 "선이랑 글자가 겹치잖아")
+  function roomy(root) {
+    const box = root.closest('.comp') || $('.trust', root); if (!box) return; let k = '';
+    const over = e => e.scrollHeight > e.clientHeight + 1, fit = () => { const n = innerWidth + 'x' + main.clientHeight; if (n === k) return; k = n; box.classList.remove('tall'); if (innerWidth < 1000) return;
+      const B = $('.qs', box) ? [$('.body', box), ...$$('.mo,.mo li', box)] : box.matches('.trust') ? $$('.rtop,.col,.col>ul,.col li', box) : []; if ([...B].some(over)) box.classList.add('tall'); };
+    watch(main, fit); fit(); document.fonts?.ready.then(() => { if (box.isConnected) { k = ''; fit(); } });
+  }
+  const settle = root => { cols(root); $$('ul.pl,ol.pl', root).forEach(paged); roomy(root); };
 
   // 점수 탭: 결론, 다섯 가지 이유(좋음·보통·나쁨), 점수 자. 이유의 글은 engine/score.py grades
   const GD = { good: '좋음', mid: '보통', bad: '나쁨', mix: '엇갈림' }, GN = ['지금 주가', '성장', '이익률', '과거와 비교', '문제 있나'];
@@ -119,7 +126,7 @@
   // 옆 칸의 점수 줄은 단추 위에서 끝나야 한다. 모자라면 괄호 설명, 시작 점수, 설명, 가격 자 순서로 뺀다
   function fitSide() {
     const u = $('#sd ul'); if (!u) return; const free = () => u.clientHeight - [...u.children].reduce((s, e) => s + (e.offsetHeight ? e.offsetHeight + gap : 0), 8 - gap); let gap = 6;
-    for (const c of ['', 'f1', 'f1 f2', 'f1 f2 f3', 'f1 f2 f3 f4', 'f1 f2 f3 f4 f5']) { u.className = c; if (c.length > 8) gap = 4; if (free() >= 0) break; }
+    for (const c of ['', 'f1', 'f1 f2', 'f1 f2 f3', 'f1 f2 f3 f4', 'f1 f2 f3 f4 f5']) { u.className = c; gap = c.length > 8 ? 4 : c === 'f1 f2' ? 3 : 6; if (free() >= 0) break; }
   }
   document.fonts?.ready.then(fitSide);
 
@@ -287,9 +294,9 @@
     if (o.gs && !Q) o.gs.forEach((g, i) => { r *= 1 + g[1]; lo *= 1 + g[1] - .55 * (g[1] - g[0]); hi *= 1 + g[1] + .55 * (g[2] - g[1]); G.push({ l: `+${i + 1}년`, r, lo, hi, m: o.ms[i], e: 1 }); });
     const D = [...F, ...G], cw = w / D.length, bw = Math.min(64, cw * .66), mx = Math.max(...D.map(d => Math.max(d.r, Math.min(d.hi || 0, d.r * 1.8)))), Y = v => 46 + H - Math.min(1, v / mx) * H, ms = D.map(d => d.m).filter(x => x != null), a = Math.min(0, ...ms), b = Math.max(...ms, .05), M = v => H + 160 - (v - a) / (b - a) * 62, short = v => v >= 1e12 ? (v / 1e12).toFixed(1) + '조' : v >= 1e10 || v >= 1e9 ? Math.round(v / 1e8).toLocaleString() + '억' : (v / 1e8).toFixed(1) + '억', fs = w < 600 ? 13 : 14;
     
-    el.innerHTML = PAT + D.map((d, i) => { const x = i * cw + cw / 2; return `<rect x="${x - bw / 2}" y="${Y(d.r)}" width="${bw}" height="${46 + H - Y(d.r)}" ${d.e ? 'fill="url(#hp)" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"' : 'fill="var(--ink)"'}/>${d.e ? `<path d="M${x} ${Y(d.lo)}V${Math.max(46, Y(d.hi))}" stroke="var(--mark)" stroke-width="3"/>` : ''}<text x="${x}" y="${(d.e ? Math.min(Y(d.r), Math.max(46, Y(d.hi))) : Y(d.r)) - 7}" text-anchor="middle" font-size="${cw < 44 ? 11 : fs}" fill="var(--ink)">${cw < 36 && i % 2 ? '' : short(d.r)}</text><text x="${x}" y="${H + 66}" text-anchor="middle" font-size="${fs}" fill="var(--sub)">${d.l}</text>`; }).join('')
+    el.innerHTML = PAT + D.map((d, i) => { const x = i * cw + cw / 2; return `<rect x="${x - bw / 2}" y="${Y(d.r)}" width="${bw}" height="${46 + H - Y(d.r)}" ${d.e ? 'fill="url(#hp)" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"' : 'fill="var(--ink)"'}/>${d.e ? `<path d="M${x} ${Y(d.lo)}V${Math.max(46, Y(d.hi))}" stroke="var(--mark)" stroke-width="3"/>` : ''}<text x="${x}" y="${(d.e ? Math.min(Y(d.r), Math.max(46, Y(d.hi))) : Y(d.r)) - 7}" text-anchor="middle" font-size="${cw < 44 ? 11 : fs}" fill="var(--ink)">${cw < 36 && i % 2 ? '' : short(d.r)}</text><text x="${x}" y="${H + 66}" text-anchor="middle" font-size="${fs}" fill="var(--sub)">${cw < 36 && /^\d{4}$/.test(d.l) ? '’' + d.l.slice(2) : d.l}</text>`; }).join('')
       + `<path d="${D.slice(0, F.length).map((d, i) => d.m == null ? '' : `${i && D[i - 1].m != null ? 'L' : 'M'}${i * cw + cw / 2} ${M(d.m)}`).join('')}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>` + (G.length ? `<path d="M${(F.length - 1) * cw + cw / 2} ${M(F[F.length - 1].m ?? o.m)}${G.map((d, i) => `L${(F.length + i) * cw + cw / 2} ${M(d.m)}`).join('')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/>` : '')
-      + D.map((d, i) => d.m == null ? '' : `<circle cx="${i * cw + cw / 2}" cy="${M(d.m)}" r="4" fill="${d.e ? 'var(--bg)' : 'var(--ink)'}" stroke="var(--ink)" stroke-width="2"/>${cw < 60 && a < -1 && i % 2 || cw < 40 && i % 2 && i < D.length - 1 ? '' : `<text x="${i * cw + cw / 2}" y="${M(d.m) - 10}" text-anchor="middle" font-size="${fs}" fill="var(--ink)">${pc(d.m)}</text>`}`).join('') + T(0, 14, Q ? '분기 매출 (달러)' : '매출 (4분기 합계, 달러)', 'style="fill:var(--sub)"') + T(0, H + 194, (Q ? '분기 ' : '4분기 합계 ') + (o.use === 'oi_a' ? '영업이익률' : '순이익률'), 'style="fill:var(--sub)"');
+      + D.map((d, i) => d.m == null ? '' : `<circle cx="${i * cw + cw / 2}" cy="${M(d.m)}" r="4" fill="${d.e ? 'var(--bg)' : 'var(--ink)'}" stroke="var(--ink)" stroke-width="2"/>${cw < 60 && a < -1 && i % 2 || cw < 40 && i % 2 && i < D.length - 1 ? '' : `<text x="${Math.max(i * cw + cw / 2, pc(d.m).length * fs * .31)}" y="${M(d.m) - 10}" text-anchor="middle" font-size="${fs}" fill="var(--ink)">${pc(d.m)}</text>`}`).join('') + T(0, 14, Q ? '분기 매출 (달러)' : '매출 (4분기 합계, 달러)', 'style="fill:var(--sub)"') + T(0, H + 194, (Q ? '분기 ' : '4분기 합계 ') + (o.use === 'oi_a' ? '영업이익률' : '순이익률'), 'style="fill:var(--sub)"');
   }
   function lineChart(el, w, S, fmt, H) { // S: [[라벨, 값]]
     const V = S.map(s => s[1]).filter(v => v != null), srt = [...V].sort((a, b) => a - b), cap = srt[Math.floor(srt.length * .97)] * 1.25, hi = Math.min(Math.max(...V), Math.max(cap, V[V.length - 1] * 1.05)), lo = Math.min(...V), pad = (hi - lo) * .08 || 1, R = 90, X = i => i / (S.length - 1) * (w - R), Y = v => 14 + (hi + pad - Math.min(hi, v)) / (hi - lo + 2 * pad) * (H - 40);
