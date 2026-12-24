@@ -464,7 +464,7 @@ DEC = {'sha': '<ask.json의 sha>', 'by': 'fable', 'at': '…', 'accounts': [{'ac
 def task(L, hub, key, what, todo, model, now):
     rel = f'wealth/acct/meet/{key}'
     title = f'계좌별 추천 {what} {key}'
-    return B.task_file(hub, 'b', title, f'# {title} (자동, 서버 core/wealth/acct_watch.py)\n- 보낸 곳: hq(서버 코드)\n- 받는 곳: b\n- 급함: 즉시\n- 할 때: 바로\n- 모델: {model}\n- 상한: 계정 B 사용량 약 6% 안 · API 0\n'
+    return B.task_file(hub, 'b', title, f'# {title} (자동, 서버 core/wealth/acct_watch.py)\n- 보낸 곳: hq(서버 코드)\n- 받는 곳: b\n- 급함: 즉시\n- 할 때: 바로\n- 모델: {model}\n- 상한: 계정 B 사용량 약 6% 안(B가 못 잡으면 API 실행기가 같은 규칙으로 이어받음)\n'
                        f'- 참조(비공개 장부): `{rel}/`\n- 할 일: {todo.format(rel=rel)}\n- 지킬 것: 이 일감과 결과 편지에 종목·비중·계좌를 쓰지 않는다. 정본 core/wealth/JUDGE.md 21절.\n', now)
 
 
