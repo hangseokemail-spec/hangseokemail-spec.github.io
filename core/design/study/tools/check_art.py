@@ -24,8 +24,9 @@ VALUES = {
 LETTER = {}  # 팀 글자 → 그 팀이 쓰는 갈래(W만 셋)
 for k, v in zip('mnopqrstuvwwwxyz', VALUES):
     LETTER.setdefault(k, []).append(v)
-for k, v in (('z', '발표'), ('y', '앱화면'), ('o', '게임화면'), ('t', '색')):
+for k, v in (('z', '발표'), ('y', '앱화면'), ('o', '게임화면'), ('t', '색'), ('v', '앱화면'), ('r', '발표'), ('n', '발표'), ('x', '게임화면')):
     LETTER[k].append(v)
+WORKS = {f'{w}/{s}' for w, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'works.json'), encoding='utf-8')).items() for s in v}
 LIKED = ('아름다움', '인기')  # 사람들이 좋아한다는 근거가 꼭 있어야 하는 갈래
 SIT = set('glance decide explore read report teach persuade stage play'.split())
 CON = set('one compare trend rank part process relation place range list text image'.split())
@@ -46,6 +47,7 @@ def check(d):
         bad.append('id가 폴더 이름과 다름')
     if art not in LETTER.get(k.split('-')[0], []):
         bad.append('id 앞 글자와 art가 다름(ZONES.md)')
+    bad += [f'works.json에 없는 일: {x}' for x in c.get('work') or [] if x not in WORKS]
     if c.get('field') not in ('app', 'ppt', 'game', 'mag', 'all'):
         bad.append('field는 app, ppt, game, mag, all')
     bad += [f'sit에 없는 말: {x}' for x in c.get('sit') or [] if x not in SIT]

@@ -4436,7 +4436,10 @@
     "message": "Finnhub 실적 발표 일정 그림자 {kst_date} {kst_hm}(서버) — O-hq-핀허브",
     "theirs": true
    },
-   "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 7일 전~+14일(미국 동부 날짜, 12/8 — 지난 발표 실제치 포함, 화~토 07:45 회차 더함: 밤사이 발표 실제치를 아침 Front '실적·어닝콜'·Desk 실적 표에) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀 · 12/11 전략실: 같은 실행에서 2주 뒤~다음 달 말을 14일씩 나눠 받아 TOP100+레이더 명부만 core/data/earnings_cal_ahead.json(실적 레이더 첫 화면 '실적 발표 달력' 이번 달·다음 달 — 석스님 12/11 20:33 \"실적 발표 달력을 월별로 2달정도\"). 요청 3~5번 더(1.2초 간격) · 12/12 석스님 \"이번 분기 실적을 누적, 1달씩\" — 같은 실행이 core/data/earnings_season.json(실제치 넉 달 누적, 처음 한 번 14일씩 채움)도 씀"
+   "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 7일 전~+14일(미국 동부 날짜, 12/8 — 지난 발표 실제치 포함, 화~토 07:45 회차 더함: 밤사이 발표 실제치를 아침 Front '실적·어닝콜'·Desk 실적 표에) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀 · 12/11 전략실: 같은 실행에서 2주 뒤~다음 달 말을 14일씩 나눠 받아 TOP100+레이더 명부만 core/data/earnings_cal_ahead.json(실적 레이더 첫 화면 '실적 발표 달력' 이번 달·다음 달 — 석스님 12/11 20:33 \"실적 발표 달력을 월별로 2달정도\"). 요청 3~5번 더(1.2초 간격) · 12/12 석스님 \"이번 분기 실적을 누적, 1달씩\" — 같은 실행이 core/data/earnings_season.json(실제치 넉 달 누적, 처음 한 번 14일씩 채움)도 씀 · 12/24 금융 신선도: 우선 없음·아침 순서 밖이라 07:45 칸이 12/23 15:52(487분 밀림), 12/24 11시까지 못 돎 → 우선 8·굶으면 120분에 앞으로·제 사본·아침 순서 stock-data 뒤",
+   "priority": 8,
+   "starve_min": 120,
+   "own_clone": "watch"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -16493,6 +16496,122 @@
    "priority": 4,
    "mem_mb": 40,
    "mem_src": "표준 라이브러리, 몇 초(요청 스레드 실측)"
+  },
+  {
+   "name": "share-facts",
+   "lane": "quick",
+   "priority": 8,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "FRED·Finnhub 열쇠와 시세 풀이 서버에만 있음",
+   "mem_mb": 70,
+   "mem_src": "클라우드 1초·40MB 안쪽(추정)",
+   "timeout_min": 6,
+   "cron": [
+    "*/10 21-23 * * 1-5",
+    "*/10 0-8 * * 2-6",
+    "20 9-20/2 * * *",
+    "40 9 * * 2-6"
+   ],
+   "after": [
+    "fh-earnings",
+    "prices-daily",
+    "earnings-watch:changed",
+    "radar-rebuild:changed"
+   ],
+   "late_ok_min": 60,
+   "log_skip": false,
+   "skip_if": "python3 \"$RUNNER_HUB/core/share/facts.py\" due --hub \"$RUNNER_HUB\"",
+   "skip_on": [
+    "cron"
+   ],
+   "env_opt": [
+    "FRED_KEY",
+    "FINNHUB_API_KEY"
+   ],
+   "cmd": [
+    "python3 core/share/facts.py collect --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": {
+    "paths": [
+     "core/share/facts.json"
+    ],
+    "message": "사실 파일(실적·매크로·종가) {kst_date} {kst_hm}(서버)"
+   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/share-facts.txt"
+     ]
+    }
+   ],
+   "note": "12/24 석스님 '정보는 동시에 연동이 되어야 함'. 실적·CPI·PCE·고용·FOMC·지수 종가를 발표 직후 한자리에(core/share/README.md). 할 일이 없으면 skip_if로 건너뜀. 의견과 답은 건드리지 않음",
+   "settle": {
+    "skip": "발표형. 종가는 prices-daily 뒤 풀에서만 읽음"
+   }
+  },
+  {
+   "name": "share-drill",
+   "lane": "quick",
+   "priority": 6,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/top100"
+    },
+    {
+     "repo": "guru13f",
+     "link": "{tmp}/guru13f"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부와 서버 줄 세우기",
+   "mem_mb": 120,
+   "mem_src": "클라우드 5초(추정)",
+   "timeout_min": 10,
+   "cron": [
+    "20 9 * * 0"
+   ],
+   "late_ok_min": 600,
+   "cmd": [
+    "python3 core/share/drill.py run --ledger \"$RUNNER_TMP/ledger\" --guru \"$RUNNER_TMP/guru13f\" --top100 \"$RUNNER_TMP/top100\" --fix"
+   ],
+   "commit": {
+    "paths": [
+     "core/share/drill.json",
+     "core/share/drill.jsonl",
+     "core/signal/finance/inbox"
+    ],
+    "message": "정보 연동 1주 점검 {kst_date} {kst_hm}(서버)"
+   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/share-drill.txt"
+     ]
+    }
+   ],
+   "note": "12/24 석스님 '1주에 한번씩 체크하자.. 문제 있으면 알아서 고칠 수 있게'. 시험용 정보를 임시 사본에 흘려 끝까지 닿는지 보고, 자료 수집 작업(fh-earnings·prices-daily·share-facts·share-board)만 state/queue에 다시 줄 세움. 앱의 답을 만드는 작업은 건드리지 않음",
+   "settle": {
+    "skip": "점검"
+   }
   }
  ],
  "server": {
@@ -16555,7 +16674,9 @@
     "union-listen",
     "union-room-out",
     "research-sync",
-    "research-hub", "fresh-ready", "core-fresh",
+    "research-hub",
+    "fresh-ready",
+    "core-fresh",
     "thesis-cards",
     "thesis-status",
     "gemchat-daily-late",
@@ -16566,12 +16687,15 @@
     "kis-us-close",
     "prices-daily",
     "drawdown",
-    "stock-data", "criteria-judge",
+    "stock-data",
+    "fh-earnings",
+    "criteria-judge",
     "macro-us",
     "macro-cmdty",
     "etf-gem-fill",
     "etf-us-changes",
-    "etf-board", "radar-watch",
+    "etf-board",
+    "radar-watch",
     "agent-tasks",
     "stance-check",
     "stance-decide",
