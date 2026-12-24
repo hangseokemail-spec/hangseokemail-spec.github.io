@@ -101,6 +101,19 @@ def rechecking(ticker, hub):
         return None
 
 
+def waiting(ticker, hub):
+    """펀더멘털의 답이 '기다리세요'인 회사가 무엇을 기다리는지와 살 가격까지의 거리(fund/index.json의 why, buy_px). 아니면 None."""
+    try:
+        with open(os.path.join(hub, 'fund', 'index.json'), encoding='utf-8') as f:
+            r = next((r for r in json.load(f)['rows'] if r['t'] == ticker and r.get('entry') == 'wait'), None)
+        if not r or r.get('why') not in ('price', 'moat', 'quality'):
+            return None
+        far = r['buy_px'] / r['price'] - 1 if r.get('buy_px') and r.get('price') else 0
+        return {'why': r['why'], **({'px': r['buy_px'], 'far': far} if -2 / 3 <= far < 0 else {})}   # 3분의 1도 안 되는 가격은 다시 확인하는 중이라 적지 않는다
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def needed(subject):
     return policy.gates(subject['type'], subject.get('stock_market', True))
 
@@ -120,6 +133,9 @@ def run_all(subject, cfg, asof=None, on_done=None, only=None):
             hc = out[n] and n == 'fundamental' and rechecking(subject.get('ticker'), os.path.expanduser(cfg['cwd']))
             if hc:
                 out[n] = {**out[n], 'hc': hc}
+            on = out[n] and n == 'fundamental' and waiting(subject.get('ticker'), os.path.expanduser(cfg['cwd']))
+            if on:
+                out[n] = {**out[n], 'waits': on}
             if err:
                 errs[n] = err
             if on_done:

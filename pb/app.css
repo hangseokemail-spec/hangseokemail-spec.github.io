@@ -151,3 +151,17 @@ mark{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);fon
 .how{position:relative;flex:none}.how summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}.how summary::-webkit-details-marker{display:none}.how>div{position:absolute;z-index:5;right:0;bottom:calc(100% + 8px);width:min(400px,86vw);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 14px 34px #0003;font-size:15px}.how ul{margin:8px 0}.how li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:6px 0}
 .t1 .fl{padding:8px 0}.t1 .stay{font-size:16px}.t1 .stay+.fl{margin-top:6px}.t2 .fl{padding:5px 0}.t2 .fl b{font-size:17px}.t2 .fl li{font-size:15px;line-height:1.35}.t2 .fl>p{font-size:15px}.t2 .ft{padding-top:6px}
 @media(max-width:600px){.fl{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 0}.fl b{font-size:18px}.fl>p{font-size:15px;gap:6px 10px}.fl mark{font-size:16px}.ft{flex-direction:column}.how{align-self:stretch}.how>div{position:static;width:auto;margin-top:8px;box-shadow:none}}
+
+/* "어닝콜을 기다리세요"처럼 긴 답은 왼쪽 칸 폭에 맞춰 한 줄로 */
+.ans .big.lng{font-size:clamp(28px,2.75vw,40px);white-space:nowrap}@media(max-width:999px){.ans .big.lng{font-size:28px}}@media(max-width:360px){.ans .big.lng{font-size:25px}}
+
+/* 탭이 한 줄에 안 들어갈 때(app.js cram) */
+.split .tabs[data-z="1"][data-z]{gap:11px}.split .tabs[data-z="1"][data-z] button{font-size:16px}
+.split .tabs[data-z="2"][data-z]{gap:9px}.split .tabs[data-z="2"][data-z] button{font-size:15px}.split .tabs[data-z="2"][data-z] small{font-size:13px}.split .tabs[data-z="2"][data-z] .dot{display:none}
+.split .tabs[data-z="3"][data-z]{gap:7px}.split .tabs[data-z="3"][data-z] button{font-size:14px;padding-inline:0}.split .tabs[data-z="3"][data-z] small{font-size:12px;margin-left:3px}.split .tabs[data-z="3"][data-z] .dot{display:none}
+.split .tabs[data-z="4"][data-z]{gap:4px}.split .tabs[data-z="4"][data-z] button{font-size:12.5px;padding-inline:0}.split .tabs[data-z="4"][data-z] :is(small,.dot){display:none}
+
+/* 살 가격이 들어가는 줄은 숫자 자리를 넓힌다 */
+@media(min-width:1000px){.row.far{grid-template-columns:30px minmax(0,1.1fr) minmax(0,1.4fr) 124px 60px}}@media(min-width:1000px) and (max-width:1240px){.row.far{grid-template-columns:26px minmax(0,1.1fr) minmax(0,1.3fr) 116px 56px}}@media(min-width:601px) and (max-width:999px){.row.far{grid-template-columns:26px minmax(0,1.1fr) minmax(0,1.3fr) 116px 56px}}
+/* 왼쪽 칸의 글이 길면 사이와 글자를 조금씩 줄인다(app.js) */
+.ans.s1{gap:11px;padding-block:16px}.ans.s2 .big{font-size:36px;margin-block:0}.ans.s2 :is(.con,.warn,.prov){font-size:14.5px;line-height:1.4}.ans.s3{gap:8px;padding-block:12px}.ans.s3 :is(.con,.warn,.prov){font-size:13.5px;line-height:1.36}.ans.s3 .big{font-size:32px}

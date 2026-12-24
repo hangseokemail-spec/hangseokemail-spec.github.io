@@ -641,6 +641,24 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(len(seen), 3)
         self.assertEqual(self.rows()[0]['pick'], 'wait')
 
+    def test_wait_says_what_it_waits_for(self):
+        """펀더멘털 때문에 기다리는 회사는 가격, 어닝콜, 실적 가운데 무엇을 기다리는지 말한다. 답(wait)은 그대로다"""
+        s = trio(f='wait')
+        for w, word in council.WAITS.items():
+            s['fundamental'] = {**s['fundamental'], 'waits': {'why': w, **({'px': 80.56, 'far': -.427} if w == 'price' else {})}}
+            d = entry(s)
+            self.assertEqual((d['answer'], d['lead']), ('wait', 'fundamental'))
+            t = render.answer(STOCK, s, d, council.fallback(STOCK, s, d))
+            if w == 'moat':                                # 어닝콜은 정책이 확인을 통과 못 했다고 본 회사에만 말한다
+                self.assertNotIn(word, t)
+                continue
+            self.assertIn(f'<b>{word}</b>', t)
+            self.assertIn('오늘은 사지 마세요.', t)
+            self.assertEqual('80.56달러이고, 거기까지 42.7% 더' in t, w == 'price')
+        s = trio(m='wait')                                 # 시장 때문에 기다릴 때는 이유를 붙이지 않는다
+        s['fundamental'] = {**s['fundamental'], 'waits': {'why': 'price'}}
+        self.assertNotIn('가격을 기다리세요', render.answer(STOCK, s, (d := entry(s)), council.fallback(STOCK, s, d)))
+
     def test_known_bad_data_is_held_back(self):
         self.put(**trio())
         self.assertIn('사세요', self.pb.handle('예시전자 살까?')[0])
