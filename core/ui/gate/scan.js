@@ -61,6 +61,7 @@ window.__scan = function (opt) {
   }
 
   /* 1. 잘림: 칸이 자르거나(넘친 글을 숨김) 화면 바닥과 옆이 자른 글 */
+  for (const x of T) if (/(^|[^\w])(undefined|NaN|\[object )/.test(x.s) && !x.gone) add('막음', '빈 값이 글자로 나옴', x.p, x.s, 0, x.r);
   const once = new Set(), first = k => !once.has(k) && once.add(k);
   for (const x of T) {
     const { r, c, p, s } = x, w = r.r - r.l, h = r.b - r.t; let gone = false;

@@ -2,7 +2,7 @@
 /* 검사기의 시험: 석스님이 짚으신 네 화면(bad-*)은 반드시 걸리고, 멀쩡한 화면(good-*)은 하나도 걸리지 않아야 한다.
    node core/ui/gate/selftest.js [--engine webkit] [--shots 폴더]. scan.js를 고치면 두 엔진으로 돌린다 */
 const fs = require('fs'), path = require('path'), pw = require('playwright'), A = process.argv, arg = k => A.includes(k) ? A[A.indexOf(k) + 1] : null;
-const W = { 'bad-1': [[390, 642, 1], ['화면 바닥에서 잘림']], 'bad-2': [[1690, 850], ['단추나 칸이 글자를 덮음']], 'bad-3': [[1690, 850], ['낱말 가운데서 줄이 갈라짐', '띄어쓰기가 붙어 보임']], 'bad-4': [[1376, 948], ['선이 글자를 지나감', '여는 괄호 뒤에서 줄이 갈라짐']] };
+const W = { 'bad-1': [[390, 642, 1], ['화면 바닥에서 잘림']], 'bad-2': [[1690, 850], ['단추나 칸이 글자를 덮음']], 'bad-3': [[1690, 850], ['낱말 가운데서 줄이 갈라짐', '띄어쓰기가 붙어 보임', '빈 값이 글자로 나옴']], 'bad-4': [[1376, 948], ['선이 글자를 지나감', '여는 괄호 뒤에서 줄이 갈라짐']] };
 const GOOD = [[1376, 948], [1690, 850], [1366, 620], [390, 642, 1], [320, 568, 1]], D = path.join(__dirname, 'cases'), S = fs.readFileSync(path.join(__dirname, 'scan.js'), 'utf8');
 (async () => {
   const eng = arg('--engine') || 'chromium', b = await pw[eng].launch(); let fail = 0;
