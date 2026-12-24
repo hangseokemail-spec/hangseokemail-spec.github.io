@@ -2,11 +2,11 @@
 """실물 목록을 살피고(check) 공개용 목록을 만든다(public). 규칙은 ../실물.md
   python3 real.py check Y      한 팀 것만
   python3 real.py check        모두
-  python3 real.py public       그림 없이 이름, 주소, 배운 점만 ../real.jsonl로"""
+  python3 real.py public       그림 없이 이름, 주소, 잰 값과 해석만 ../real.jsonl로"""
 import json, os, sys, glob
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.environ.get('REAL', '/mnt/project-files/design-study/실물/')
-NEED = ('id', 'team', 'work', 'name', 'maker', 'date', 'chosen', 'url', 'files', 'learn')
+NEED = ('id', 'team', 'work', 'name', 'maker', 'date', 'chosen', 'url', 'why', 'eye', 'files', 'parts')
 SCREENS = {f'{w}/{s}' for w, v in json.load(open(os.path.join(H, 'works.json'), encoding='utf-8')).items() for s in v}
 
 
@@ -40,18 +40,22 @@ def check(team):
         if r.get('id') in seen:
             e.append('이름이 겹침')
         seen[r.get('id')] = 1
-        if '근거 못 찾음' not in r.get('chosen', '') and not str(r.get('proof', '')).startswith('http'):
+        if '못 찾음' in r.get('chosen', ''):
+            e.append('선택받은 근거가 없으면 들이지 않는다')
+        if not str(r.get('proof', '')).startswith('http'):
             e.append('선택받은 근거 주소(proof) 없음')
         if not str(r.get('url', '')).startswith('http'):
             e.append('원본 주소 없음')
         e += [f'주소가 안 열림(브라우저로 열어 보고 opened를 적을 것): {r[k]}' for k in ('url', 'proof') if ok.get(r.get(k)) is False]
-        if len(r.get('learn', [])) > 3:
-            e.append('배운 점이 셋을 넘음')
+        if not 3 <= len(r.get('parts', [])) <= 5:
+            e.append('요소(parts)는 셋에서 다섯')
+        if any(not (x.get('what') and x.get('value') and x.get('read')) for x in r.get('parts', [])):
+            e.append('요소마다 what, value(잰 값), read(해석)를 적을 것')
         for f in r.get('files', []):
             q = os.path.join(os.path.dirname(p), f)
             if not os.path.exists(q):
                 e.append(f'그림 없음 {f}')
-            elif max(Image.open(q).size) < 900:
+            elif max(Image.open(q).size) < 700:
                 e.append(f'그림이 작음 {f} {Image.open(q).size}')
         bad += bool(e)
         if e:
@@ -60,7 +64,7 @@ def check(team):
 
 
 def public():
-    keep = NEED[:-2] + ('country', 'proof', 'learn')
+    keep = [k for k in NEED if k != 'files'] + ['country', 'proof']
     out = [{k: r[k] for k in keep if k in r} | {'n': len(r['files'])} for _, _, r in rows()]
     with open(os.path.join(H, 'real.jsonl'), 'w', encoding='utf-8') as f:
         f.writelines(json.dumps(r, ensure_ascii=False) + '\n' for r in out)
