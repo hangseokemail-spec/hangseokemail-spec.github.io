@@ -5,6 +5,8 @@
 #v-chart .bs ul,#v-chart .bs ol,#v-chart .bs li{margin:0;padding-left:0}#v-chart .bs .card{margin:0;border-radius:16px}
 #v-chart .bs *{box-sizing:border-box;min-width:0}#v-chart .bs p,#v-chart .bs h1,#v-chart .bs h2{margin:0}
 .bs .u{color:var(--up)}.bs .d{color:var(--down)}
+/* 답의 색(core/ui/answer.css). 주가의 오름과 내림은 위의 빨강과 파랑 그대로 */
+.bs .ab{color:var(--ans-buy)}.bs .as{color:var(--ans-sell)}.bs .aw{color:var(--ans-wait-ink)}
 /* 머리: 회사, 가격, 갈 곳 */
 .bs .hd{display:flex;align-items:center;gap:10px 18px;min-height:52px}
 .bs .hd h1{font:800 30px/1.2 var(--sans);letter-spacing:-.02em;white-space:nowrap}.bs .hd h1 small{font-size:18px;font-weight:600;color:var(--soft);margin-left:4px}
