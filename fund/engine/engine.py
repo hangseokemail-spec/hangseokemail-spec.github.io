@@ -4,7 +4,7 @@
 쓰지 않는 것: 차트, 수급, 심리, 매크로, 증권사 의견, 언어모델의 짐작.
 """
 import bisect, datetime as dt, json, math, os, pickle, statistics as st, sys
-import guide, model, pool
+import cover, guide, model, pool
 from model import clip, q
 from panel import ttm, yago
 
@@ -60,6 +60,15 @@ def shares(t, R, i=-1):
         if len(q) >= 2 and .9 < st.median(q) < 1.2: s = y[-1][1] * k * st.median(q)
     if new and s: s = min(s, y[-1][1] * k * 1.06)   # 발행 주식 수가 몇 해 전 것뿐이면 견주지 않는다
     return s
+
+def shares_now(t, R, asof=None):
+    """지금 값에 쓸 주식 수: 표지의 실제 발행 주식 수(시가총액)와 희석분을 더한 주식 수(한 주의 가치). 2026-12-24 아스트라와 협의.
+    과거 PER 등은 shares()가 돌려주는 그 분기의 희석 평균을 그대로 쓴다. 표지 값이 없거나 재생하는 날보다 뒤의 것이면 앞의 길로 돌아간다."""
+    s = shares(t, R); p = pool.px(t); c = cover.data().get(t); f = R[-1]['filed']; old = dict(sh=s, out=None, why='', guess=t != 'BRK-B' and not asof)
+    if not c or not c.get('out') or t == 'BRK-B' or not s or (asof and c['filed'] > asof) or pool._gap(f, c['filed']) > 140 or not -100 <= pool._gap(c.get('end') or c['d'], R[-1]['end']) + (0 if c.get('end') else 45) < 130: return old
+    k = pool._late_split(t, p); e = pool.close(t, R[-1]['end']); a, r, why = cover.choose(t, c, p['sh'] if p else [], k, R[-1].get('bb') if pool._gap(f, c['filed']) <= 45 else None, e and e[1])   # 실적 자료가 한 분기 늦은 회사는 새 주식 수를 쓰되, 산 돈의 분기가 달라 매입으로는 설명하지 않는다
+    if not why and not .8 < a * r / s < 1.25: why = '공시 첫 장의 주식 수가 이익으로 되돌린 주식 수와 크게 다릅니다'
+    return dict(sh=s if why else a * r, out=None if why else a, why=why, guess=False)
 
 
 def history(t, R, asof):
@@ -153,10 +162,14 @@ def analyze(t, asof=None, price=None, lib=None):
         if c.get('entry') != o['entry']:
             o = _analyze(t, asof, price, lib, stop=True)
             return o | dict(kind='hold', status='partial', reason='사업 분리 등으로 매출 기준이 바뀌었습니다. 이전 기준의 이익률을 포함하느냐 제외하느냐에 따라 판정이 달라져 판정을 보류합니다')
+    hold = lambda why: _analyze(t, asof, price, lib, stop=True) | dict(kind='hold', status='partial', reason=why, sh_hold=1)
+    if o.get('sh_why') and o.get('entry'): return hold(o['sh_why'] + '. 확인할 때까지 판정을 보류합니다')
+    if o.get('sh_guess') and o.get('entry'):   # 공시 첫 장을 아직 못 읽은 회사: 주식 수가 10% 틀려도 답이 같을 때만 낸다
+        if any(_analyze(t, asof, price, lib, sh_x=x).get('entry') != o['entry'] for x in (.9, 1.1)): return hold('공시 첫 장의 주식 수를 아직 읽지 못했고, 주식 수가 10% 다르면 판정이 달라집니다. 읽을 때까지 판정을 보류합니다')
     return o
 
 
-def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
+def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False, sh_x=1):
     t = t.upper().replace('.', '-'); today = asof or dt.date.today().isoformat(); pr = pool.profile().get(t) or {}; name = NAMES['name'].get(t) or pr.get('name_ko') or pr.get('name') or t; what = pr.get('what_ko') or pr.get('industry_ko') or pr.get('industry')
     o = dict(t=t, name=name, name_en=pr.get('name'), what=NAMES['what'].get(what, what), desc=pr.get('desc_ko'), sector=pr.get('sector'), asof=today, rules=RULES, model=model.VERSION)
     if asof and t in pool.extra(): return o | dict(status='unsupported', reason='이 회사는 지금 시점의 판정만 합니다. 지난 날짜의 자료는 따로 남기지 않았습니다')
@@ -169,9 +182,9 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
     i = len(R) - 1; r = R[i]; f = model.feat(R, i); H = history(t, R, today)
     if not f or not H: return o | dict(status='unsupported', reason='최근 매출이나 주식 수 자료가 비어 있습니다')
     if (D(today) - D(r['end'])).days > 200 or H[-1]['i'] != i: return o | dict(status='unsupported', reason=f"가장 최근 재무 자료가 {r['end']} 분기 것이라 오래됐습니다")
-    sh = shares(t, R); px_ = price or c[1]; mc = px_ * sh; cs = pool.cards(t, asof); G = guide.summary(R, cs, today); ne = pool.next_earn(t, today)
+    S = shares_now(t, R, asof); sh = S['sh'] and S['sh'] * sh_x; px_ = price or c[1]; mc = px_ * sh; cs = pool.cards(t, asof); G = guide.summary(R, cs, today); ne = pool.next_earn(t, today)
     ch, dm, fcf = quality(R, i, f); late = (D(today) - D(r['end'])).days > 135
-    o |= dict(newfrom=next((x['end'] for x in R if not x.get('old')), None), oldq=sum(bool(x.get('old')) for x in R[max(0, i - 22):]), status='ok', price=px_, price_d=c[0], sh=sh, mc=mc, end=r['end'], filed=r['filed'], late=late, next=ne, use=f['use'], rev=f['rev'], y0=f['y0'], g_ttm=f['g'], m=f['m'], mb=f['mb'], dm=dm, fcf=fcf,
+    o |= dict(newfrom=next((x['end'] for x in R if not x.get('old')), None), oldq=sum(bool(x.get('old')) for x in R[max(0, i - 22):]), status='ok', price=px_, price_d=c[0], sh=sh, out=S['out'], sh_why=S['why'], sh_guess=S['guess'], mc=mc, end=r['end'], filed=r['filed'], late=late, next=ne, use=f['use'], rev=f['rev'], y0=f['y0'], g_ttm=f['g'], m=f['m'], mb=f['mb'], dm=dm, fcf=fcf,
               ni=ttm(R, i, 'ni'), checks=ch, own=own(H), _H=H, hist=[[h['d'][:7], *(round(h[k], 2) if h[k] else None for k in ('pe', 'pb', 'ps'))] for h in H[-121:]], q=series(R, f)[-44:], said=said(t, cs),
               track=[dict(end=x['end'], gap=x['gap'], guide=x['guide'], actual=x['actual'], said=x['said']) for x in (G or {}).get('track', [])], kind='normal')
     q1, yb = R[i - 1]['rev'], yago(R, i, 'rev')
@@ -237,7 +250,7 @@ def moat(t, end, cs, asof):
     Q = ('버틸 돈', '고객이 남을 이유', '주주에게 남는 몫'); bad = [Q[i] for i, q in enumerate(r['q']) if q['a'] == 'check'] if r else []
     st = dict(none='아직 어닝콜을 읽지 않음', old='새 분기 어닝콜을 읽기 전', split='두 AI의 답이 갈림', solid='두 AI가 모두 탄탄하다고 봄').get(a) or ((bad[0] + ' 더 확인') if bad else '두 AI 모두 더 확인')
     say = dict(none='두 AI가 아직 어닝콜을 읽지 않았습니다.', old='새 분기 어닝콜을 다시 읽어야 합니다.', split='클로드와 아스트라의 답이 갈렸습니다.', solid='두 AI가 모두 탄탄하다고 봅니다.').get(a) or (f"두 AI 모두 {bad[0]}{'를' if bad[0].endswith('유') else '을'} 더 확인해야 한다고 봅니다." if bad else '두 AI 모두 더 확인해야 한다고 봅니다.')
-    return dict(moat=a == 'solid', read=dict(a=a, st=st, say=say) | ({} if not r or old else {k: r.get(k) for k in ('call', 'who', 'line', 'q', 'against', 'signal', 'up', 'brief', 're', 'first')}))
+    return dict(moat=a == 'solid', read=dict(a=a, st=st, say=say) | ({} if not r or old else {k: r.get(k) for k in ('call', 'who', 'line', 'q', 'against', 'signal', 'up', 'brief', 're', 'first', 'src')}))
 
 
 def decide(o):

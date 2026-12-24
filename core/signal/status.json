@@ -1,19 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T17:18:22+09:00",
+ "updated": "2026-12-24T18:23:14+09:00",
  "letters": {
-  "core/b/inbox/20261223-0828-b-디자인연구-A3.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T08:46:29+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261223-0830-b-디자인연구-D3.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T08:46:29+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/b/inbox/20261223-0832-b-디자인연구-C3.md": {
    "app": "b",
    "status": "fired",
@@ -488,6 +476,17 @@
    "status": "fired",
    "at": "2026-12-24T17:18:22+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNvKjgMeRRUggewFYBv"
+  },
+  "core/signal/a-takeover/inbox/20261224-1757-업무앱-계산모듈-B몫.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-24T17:53:48+09:00"
+  },
+  "core/signal/hq/inbox/20261224-1822-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-24T18:23:14+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNxD3QCrrK54UtVio8R"
   }
  }
 }

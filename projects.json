@@ -183,7 +183,8 @@
         "tone": "light",
         "pos": "50% 88%",
         "find": "신문 뉴스 아침",
-        "face": "serif"
+        "face": "serif",
+        "about": "아침마다 읽는\n미국 증시 신문"
       }
     },
     {
@@ -234,7 +235,8 @@
         "find": "증권사 리포트",
         "below": 1,
         "wide": "/icons/tile/globaldaily-w.webp",
-        "fit": "contain"
+        "fit": "contain",
+        "about": "증권사 리포트\n하루 한 장으로"
       }
     },
     {
@@ -279,7 +281,8 @@
         "bg": "#e2b9a0",
         "tone": "dark",
         "find": "주간 신문 경제",
-        "face": "serif"
+        "face": "serif",
+        "about": "주말에 읽는\n경제 신문"
       }
     },
     {
@@ -317,7 +320,8 @@
         "bg": "#f3efe6",
         "tone": "dark",
         "find": "13F 투자자",
-        "face": "song"
+        "face": "song",
+        "about": "투자 대가들이\n사고판 종목"
       }
     },
     {
@@ -346,7 +350,8 @@
         "draw": "lab",
         "bg": "#d3ece6",
         "tone": "dark",
-        "find": "백테스트"
+        "find": "백테스트",
+        "about": "과거 주가로\n시험하는 전략"
       }
     },
     {
@@ -375,7 +380,8 @@
         "tone": "light",
         "lock": true,
         "find": "계좌 돈 장부",
-        "face": "song"
+        "face": "song",
+        "about": "내 계좌를\n한데 모아 점검"
       }
     },
     {
@@ -403,7 +409,8 @@
         "bg": "#ef9a5a",
         "tone": "dark",
         "find": "연금 은퇴 목표",
-        "face": "batang"
+        "face": "batang",
+        "about": "은퇴 뒤 쓸 돈\n미리 계산"
       }
     },
     {
@@ -433,7 +440,8 @@
         "bg": "#ffd9dc",
         "tone": "dark",
         "find": "어닝콜 회사",
-        "face": "black"
+        "face": "black",
+        "about": "기업 실적과\n어닝콜 분석"
       }
     },
     {
@@ -462,7 +470,8 @@
         "draw": "regime",
         "bg": "#e9e5dc",
         "tone": "dark",
-        "find": "지수 하락 상승 바닥"
+        "find": "지수 하락 상승 바닥",
+        "about": "상승장인가\n하락장인가"
       }
     },
     {
@@ -492,7 +501,8 @@
         "bg": "#14211f",
         "tone": "light",
         "find": "차트 매수 매도",
-        "face": "black"
+        "face": "black",
+        "about": "차트로 찾는\n매수·매도 가격"
       }
     },
     {
@@ -522,7 +532,8 @@
         "bg": "#fff",
         "tone": "dark",
         "find": "순위 추천 종목",
-        "face": "black"
+        "face": "black",
+        "about": "지금 사도 되는\n회사 순위"
       }
     },
     {
@@ -567,7 +578,8 @@
         "tone": "light",
         "pos": "50% 82%",
         "find": "잡지 과학",
-        "face": "play"
+        "face": "play",
+        "about": "매주 나오는\n과학 잡지"
       }
     },
     {
@@ -599,7 +611,8 @@
         "draw": "bio",
         "bg": "#dcebe6",
         "tone": "dark",
-        "find": "유전자 서열 수업"
+        "find": "유전자 서열 수업",
+        "about": "웹브라우저로 따라 하는\n유전자 탐구 20가지"
       }
     },
     {
@@ -628,10 +641,13 @@
       },
       "tile": {
         "line": "따라 하면 되는 AI 사용법",
-        "draw": "prompt",
-        "bg": "#fff",
+        "bg": "#d9cdb9",
         "tone": "dark",
-        "find": "프롬프트 클로드"
+        "find": "프롬프트 클로드",
+        "about": "번호대로 따라 하는\nAI 사용법",
+        "img": "/icons/tile/aimanual.webp",
+        "pos": "50% 76%",
+        "hush": true
       }
     },
     {
@@ -669,7 +685,8 @@
         "pos": "50% 52%",
         "find": "작업",
         "face": "jua",
-        "top": "50% 5%"
+        "top": "50% 5%",
+        "about": "AI들이 일하는\n모습 보기"
       }
     },
     {
@@ -850,7 +867,8 @@
         "pos": "50% 100%",
         "find": "웹툰 드라마 책방 소설",
         "face": "song",
-        "spine": "/icons/tile/dangol-s.webp"
+        "spine": "/icons/tile/dangol-s.webp",
+        "about": "취향에 맞는\n책과 영화"
       }
     },
     {
@@ -1264,7 +1282,8 @@
         "bg": "#eef1f5",
         "tone": "dark",
         "find": "가치 적정 가격",
-        "face": "batang"
+        "face": "batang",
+        "about": "실적으로 따진\n적정 주가"
       }
     }
   ],

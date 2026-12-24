@@ -2,6 +2,7 @@
 - 보낸 곳: fresh · 받는 곳: a-takeover · 급함: 다음 정기
 - 결과 둘 곳: core/b/results/<날짜>/fresh-core-fresh.md (공개)
 - 받는 길: core/signal/fresh/inbox/
+- 마감: 2026-12-25 09:00 KST (내일 아침 06:45·07:40 칸이 제때 도는지가 확인 기준. 12/24 14:18에 한 번 돎)
 - 앞 편지: core/signal/finance/inbox/20261223-1821-fresh-core-fresh-칸놓침.md (금융 지휘실, 19시간째 안 읽힘 — 겹치지 않게 그쪽이 먼저 잡으면 이 편지는 닫아 주세요)
 
 ## 사실

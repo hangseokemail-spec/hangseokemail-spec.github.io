@@ -5,6 +5,8 @@
      data-sel=".note,.why"   div 같은 다른 본문 자리 더하기        data-skip="#pop,.tile"   건드리지 않을 자리
      data-nowrap="all"       끊기면 안 되는 덩어리(S&P 500·12월 9일)를 제목·표까지 화면 전체에서 묶음(기본은 다듬는 문단 안에서만)
      data-chars=".sm"        낱말이 아니라 글자에서 줄을 바꾸는 자리(가판대 카드 요약처럼 아주 좁은 칸) — 남는 폭이 모두 글자 사이로 간다
+     data-phone="left"       폭 760px까지는 줄을 벌리지 않고 왼쪽 정렬, 낱말에서 줄바꿈(12/24 석스님 아이폰 "글자 깨지는데" — 좁은 칸은 한 줄에 낱말이 서넛이라 양쪽 정렬이 구멍을 만든다)
+     data-words              아주 좁은 칸에서도 글자가 아니라 낱말에서 줄을 바꾸고, 그러느라 한 줄이 크게 벌어질 문단은 왼쪽 정렬로 둔다
      한 자리만 빼려면 그 요소에 data-textfit="off", 전후를 견주려면 주소 끝에 ?textfit=0
      data-all                '모든 글' 모드(12/12 석스님 "브리프 모든 부분 자간 조정, 양쪽 정렬.. 10번도 더 얘기한 거 같아") — 제목·표 칸·요약 줄·
                              글을 직접 가진 div까지 두 줄 넘는 글은 모두 양쪽 정렬 + 자간 맞춤. 짧은 글(50자 안)·왼쪽 정렬 좁은 칸·영어 글도 예외 없이,
@@ -91,7 +93,7 @@
     const full = (fr.length > 1 ? fr[0].width - bw : el.clientWidth) - pad; let W = full, cn = 1, cg = 0;   // clientWidth는 테두리를 뺀 폭
     if (c.columnCount !== 'auto' || c.columnWidth !== 'auto') { cg = c.columnGap === 'normal' ? fs : num(c.columnGap); const most = c.columnWidth === 'auto' ? 99 : Math.max(1, Math.floor((W + cg) / (num(c.columnWidth) + cg))); cn = Math.min(most, c.columnCount === 'auto' ? 99 : +c.columnCount); W = (W - cg * (cn - 1)) / cn; }
     const was = c.textAlign === 'justify'; if (W < fs * (ALL ? 6 : was ? 8 : 15)) return null;
-    const auto = ALL && !chars && W < fs * 26 && fs <= 15 && !/^H\d$/.test(el.tagName) && /[가-힣]/.test(el.textContent);   // '모든 글' 모드의 아주 좁은 칸(달력 칸 등): 낱말 사이가 벌어지지 않게 글자에서 줄을 바꾼다(숫자·단위 덩어리는 묶은 채)
+    const auto = ALL && D.words == null && !chars && W < fs * 26 && fs <= 15 && !/^H\d$/.test(el.tagName) && /[가-힣]/.test(el.textContent);   // '모든 글' 모드의 아주 좁은 칸(달력 칸 등): 낱말 사이가 벌어지지 않게 글자에서 줄을 바꾼다(숫자·단위 덩어리는 묶은 채)
     let kids = false; for (const k of el.children) { const d = getComputedStyle(k); if (d.display !== 'none' && !isInline(d.display) && !isAtom(d.display) && !outFlow(d) && d.float === 'none') { kids = true; break; } }
     if (!was && !ALL) { const t = el.textContent, h = (t.match(/[가-힣\u1100-\u11FF]/g) || []).length; if (h < t.length * .2) return null; }   // 영어 글은 원래 정렬 그대로
     return {el, chars: chars || auto, auto, cap: CAPX != null ? CAPX : ALL && W < fs * 24 ? 0.15 : CAP0, was, ind: num(c.textIndent), ow: c.overflowWrap === 'normal', fs, W, full, cn, cg, kids, ls0: num(c.letterSpacing) / fs, lh: num(c.lineHeight) || fs * 1.6, padR: num(c.paddingRight) + num(c.borderRightWidth)};
@@ -277,6 +279,10 @@
     for (const p of P) if (!p.chars) josa(p.el, p.W < p.fs * 24 ? 9 : 18);
     for (const p of P) { p.st = {sig: '', wraps: [], own: keep(p.el), kids: []}; if (p.kids && !p.was) for (const k of p.el.children) if (blockish(k) && !k.style.textAlign) p.st.kids.push([k, getComputedStyle(k).textAlign]); done.set(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'wrap'); if (!p.chars) set(p.el, 'word-break', 'keep-all'); else if (p.auto) set(p.el, 'word-break', 'normal'); if (p.ow) p.el.style.overflowWrap = 'break-word'; }
     for (const p of P) for (const [k, a] of p.st.kids) if (!k.style.textAlign) k.style.textAlign = a;   // 안쪽 덩이는 저마다 하던 정렬 그대로
+    if (D.phone === 'left' && innerWidth <= 760) {   // 휴대폰: 자간과 낱말 사이는 그대로 두고 마지막 줄에 한 낱말만 남지 않게만 한다
+      for (const p of P) { set(p.el, 'word-break', 'keep-all'); set(p.el, 'text-wrap', 'pretty'); if (!p.kids) p.el.style.overflowWrap = 'break-word'; p.st.sig = sigOf(p.el); }
+      return;
+    }
     for (const p of P) { words(p); if (p.len >= (p.chars && !p.auto ? 20 : MINCH)) { measure(p); p.h0 = p.h; } else p.no = 1; }
     const F = P.filter(p => !p.no && floated(p)); if (F.length) edges(F);
     for (const p of P) if (!p.no) p.d = p.kids ? 0 : pick(p);
@@ -295,13 +301,14 @@
         const seg = []; let cur = null, wt = 0;
         for (const w of row.ws) { if (w.atom || w.multi) { cur = null; continue; } if (cur && cur.node === w.node) { wt += (w.s - cur.e + w.ch) * w.fs; cur.e = w.e; } else { seg.push(cur = {node: w.node, s: w.s, e: w.e, ls: w.ls}); wt += w.ch * w.fs; } }
         const sl = room(edge(p, row) - row.right); let e = wt ? Math.min(p.cap, sl / wt) : 0;
-        if (p.forced && wt) { e = Math.min(.22, Math.max(0, (edge(p, row) - row.right - .6) / wt)); for (const s of seg) p.cut.push({...s, x: e, ri, wt, edge: edge(p, row)}); continue; }   // 박은 줄바꿈 앞 줄은 브라우저가 양쪽 정렬을 안 하므로 자간으로 끝까지 채운다
+        if (p.forced && wt) { e = Math.min(.22, Math.max(0, (edge(p, row) - row.right - .6) / wt)); if (D.words != null && e > .07) p.loose = 1; for (const s of seg) p.cut.push({...s, x: e, ri, wt, edge: edge(p, row)}); continue; }   // 박은 줄바꿈 앞 줄은 브라우저가 양쪽 정렬을 안 하므로 자간으로 끝까지 채운다
         // '모든 글' 모드: 상한을 넘는 몫이 낱말 사이를 0.3글자 넘게 더 벌리면 그 줄만 자간을 조금 더(최대 0.22em) — 낱말은 쪼개지 않고 글자 사이로 고르게(12/12 석스님 "자간을 조금씩 조정해서 보기 좋게")
         if (ALL && CAPX == null && wt && !p.chars) { const gaps = Math.max(1, row.ws.filter((w, i) => i && !w.glue && !w.adj).length), fs = p.fs; if ((sl - e * wt) / gaps > fs * .3) e = Math.min(.22, Math.max(e, (sl - fs * .3 * gaps) / wt)); }
+        if (D.words != null && e > .07) p.loose = 1;   // 한 줄이 글자 폭의 7%보다 더 벌어질 문단은 왼쪽 정렬로 둔다(12/24 석스님)
         if (e < .0015) continue;
         for (const s of seg) p.cut.push({...s, x: e}); } }
     for (const p of P) if (p.kids && !p.no) p.h = p.el.getBoundingClientRect().height;   // 안쪽 문단의 자간이 바뀐 뒤 높이
-    for (const p of P) { if (p.no) continue;
+    for (const p of P) { if (p.no || p.loose) continue;
       for (let i = p.cut.length - 1; i >= 0; i--) { const c = p.cut[i], b = put('tf-l', c.node, c.s, c.e); b.style.letterSpacing = (c.ls + c.x).toFixed(4) + 'em'; p.st.wraps.push(b); c.b = b; }
       if (p.forced) {   // 박은 줄바꿈 앞 줄: 셈과 실제의 차이(낱말 사이 빈칸·꾸밈 경계)를 한 번 재서 끝까지 맞춘다
         const by = new Map(); for (const c of p.cut) { if (!by.has(c.ri)) by.set(c.ri, []); by.get(c.ri).push(c); }
@@ -311,7 +318,7 @@
     }
     let back = 0;
     for (const p of P) if (p.st.wraps.length && (Math.abs(p.el.getBoundingClientRect().height - p.h) > 1 || p.st.wraps.some(b => b.getClientRects().length > 1))) p.bad = 1;
-    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; p.el.setAttribute('data-tf-back', '1'); } else p.el.removeAttribute('data-tf-back'); if (p.plain) { const o = p.st.own[0]; p.el.style.removeProperty('text-align'); if (o[1]) p.el.style.setProperty(...o); continue; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
+    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; p.el.setAttribute('data-tf-back', '1'); } else p.el.removeAttribute('data-tf-back'); if (p.loose) { undo(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'pretty'); if (p.d) set(p.el, 'letter-spacing', p.ls0.toFixed(4) + 'em'); continue; } if (p.plain) { const o = p.st.own[0]; p.el.style.removeProperty('text-align'); if (o[1]) p.el.style.setProperty(...o); continue; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
     for (const p of P) p.st.sig = sigOf(p.el);
     const s = TextFit.stats; s.paras += P.length; s.lines += lines; s.back += back; s.ms += performance.now() - t0; s.runs++; s.lastMs = performance.now() - t0; s.lastN = P.length;
   }

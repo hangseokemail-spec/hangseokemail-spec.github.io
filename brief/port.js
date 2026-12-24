@@ -353,7 +353,7 @@
     const days = [...new Set(lines.flatMap(x => x[1].map(r => r[0])))].sort();
     const vals = lines.flatMap(x => x[1].map(r => r[1] - 100));
     let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); if (hi - lo < 4) { hi += 2; lo -= 2; }
-    const W = 760, H = 260, L = 44, R = 12, Tp = 12, Bt = 26;
+    const W = innerWidth <= 760 ? 330 : 760, H = innerWidth <= 760 ? 210 : 260, L = 44, R = 12, Tp = 12, Bt = 26;
     const X = d => L + (days.length > 1 ? days.indexOf(d) / (days.length - 1) : 0.5) * (W - L - R);
     const Y = v => Tp + (hi - v) / (hi - lo) * (H - Tp - Bt);
     const step = Math.max(1, Math.ceil((hi - lo) / 5));

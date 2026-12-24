@@ -32,10 +32,10 @@
 .skc-n{color:var(--ks);font-size:13px;padding-top:2px}.skc-n[hidden]{display:none}
 .skc-c{display:flex;flex-wrap:wrap;gap:0 2px;align-items:center;margin-top:4px}.skc-c>span{color:var(--ks);width:52px;flex:none}
 .skc-c button{min-height:44px;padding:0 10px;border-radius:6px;color:var(--ks);font-weight:500;white-space:nowrap}.skc-c button i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;opacity:.4}.skc-c button[aria-pressed=true]{background:var(--kp);color:var(--ki);font-weight:600}.skc-c button[aria-pressed=true] i{opacity:1}
-.skc.tuck .skc-k{display:none;position:absolute;left:0;right:0;bottom:0;background:var(--kb);border-top:1px solid var(--kl);padding:10px 0 4px;z-index:2}.skc.tuck .skc-k.on{display:block}.skc.tuck .skc-c>span{width:100%}
+.skc.tuck .skc-b{order:-2}.skc.tuck .skc-k{display:none;order:-1;border-bottom:1px solid var(--kl);padding:0 0 6px;margin-bottom:6px}.skc.tuck .skc-k.on{display:block}
 .skc.slim .skc-b{gap:0 2px;order:-2}.skc.slim .skc-g button,.skc.slim .skc-x{padding:0 8px}.skc.slim .skc-p svg{touch-action:pan-y}
-/* 휴대폰: 지표 고르기가 차트를 덮지 않게 차트 위에 놓고, 이름이 잘리지 않게 칸을 맞춰 모두 보인다 */
-.skc.slim .skc-k{position:static;order:-1;border:0;padding:0}.skc.slim .skc-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:2px;margin-top:4px}.skc.slim .skc-c>span{grid-column:1/-1;width:auto;font-size:13px;line-height:18px}.skc.slim .skc-c button{min-height:36px;padding:0 4px;font-size:13px;letter-spacing:-.04em;text-align:left}.skc.slim .skc-c button i{width:8px;height:8px;margin-right:4px}
+/* 지표 고르기는 차트를 덮지 않게 차트 위에 놓는다. 휴대폰에서는 이름이 잘리지 않게 칸을 맞춘다 */
+.skc.slim .skc-k{border:0;padding:0;margin:0}.skc.slim .skc-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:2px;margin-top:4px}.skc.slim .skc-c>span{grid-column:1/-1;width:auto;font-size:13px;line-height:18px}.skc.slim .skc-c button{min-height:36px;padding:0 4px;font-size:13px;letter-spacing:-.04em;text-align:left}.skc.slim .skc-c button i{width:8px;height:8px;margin-right:4px}
 .skc-s{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--kl);padding-left:20px}
 .skc-s h3{margin:0;font-size:14px;font-weight:600;color:var(--ks);padding:6px 0 4px}.skc-s>div{display:flex;flex-direction:column;border-top:1px solid var(--kl);flex:0 1 auto;min-height:0;margin:0 -8px;padding:0 8px}
 .skc-f{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;min-height:32px;padding:3px 0;text-align:left}.skc-f b{font-weight:600;text-align:right}.skc-f .u{color:var(--ku)}.skc-f .d{color:var(--kd)}.skc-f>span{color:var(--ks)}
@@ -137,7 +137,7 @@
       return !nz(I.sb[i]) ? [0, '없음', '봉이 부족해 그리지 못합니다.'] : c > a ? [1, '구름 위', '구름이 아래에서 받칩니다. ' + x] : c < b ? [-1, '구름 아래', '구름이 위에서 누릅니다. ' + x] : [0, '구름 속', '방향이 정해지지 않은 구간입니다. ' + x] }},
     sup: {n: '슈퍼트렌드', over: 1, c: 'var(--ku)', say: (I, C, u, f) => { const s = last(I.sd), n = I.sd.length - 1; let k = 0; while (k < n && I.sd[n - k] === s) k++;
       return s ? [s, s > 0 ? '오름' : '내림', `${f(last(I.st))}${s > 0 ? ' 아래로 끝나면 내림으로' : ' 위로 끝나면 오름으로'} 바뀝니다. 지금 방향은 ${k}${u === '달' ? '개월' : u === '일' ? '거래일' : '주'}째입니다.`] : [0, '없음', '봉이 모자랍니다.'] }},
-    sr: {n: '지지와 저항', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const c = last(C.c), a = I.lev.find(g => g.up), b = I.lev.find(g => !g.up), w = g => f(g.p) + (g.k > 1 ? `(${g.k}번)` : '');
+    sr: {n: '지지와 저항', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const c = last(C.c), a = I.lev.find(g => g.up), b = I.lev.find(g => !g.up), w = g => f(g.p) + (g.k > 1 ? `(${g.k}번)\u2060` : '');
       const x = a ? a.p / c - 1 : null, y = b ? 1 - b.p / c : null;
       return [0, a && b ? x < y ? '저항이 가까움' : '지지가 가까움' : a ? '위에 저항만' : b ? '아래에 지지만' : '없음', `${a ? '위쪽 저항 가격 ' + w(a) : '위쪽 저항 가격이 없습니다'}, ${b ? '아래쪽 지지 가격 ' + w(b) : '아래쪽 지지 가격이 없습니다'}${b ? '입니다.' : '.'}`] }},
     vp: {n: '매물대', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const n = C.c.length, p = profile(C, Math.max(0, n - 250), n), c = last(C.c), d = c / p.peak - 1;
@@ -366,7 +366,7 @@
           told = `<text x="${W}" y="${f1(t0 + 16)}" font-size="13" text-anchor="end" class="h" fill="var(--ks)">${small ? '' : '마지막 신호 '}${e ? `<tspan font-weight="700" fill="var(--k${e.u ? 'u' : 'd'})">${e.u ? '▲ 매수' : '▼ 매도'}</tspan> ${tf === 'd' ? '' : c_.t[e.i].slice(2, 4) + '.'}${+c_.t[e.i].slice(5, 7)}.${+c_.t[e.i].slice(8)}` : small ? '' : '없음'}</text>` }
         g += `<line x1="0" x2="${W}" y1="${f1(t0)}" y2="${f1(t0)}" stroke="var(--kl)"/>${q}${mark}${told}`;
         g += mini ? (z ? tx(PW + 5, t0 + PH / 2 + 4, `RSI ${p0(last(P.rsi))}`) : tx(PW + 5, t0 + PH / 2 + 4, '거래량')) : `<text x="0" y="${f1(t0 + 16)}" font-size="13" font-weight="700" fill="${k === 'vol' ? 'var(--ki)' : col}" class="h">${small && k === 'macd' ? '' : IND[k].n}<tspan dx="${small && k === 'macd' ? 0 : 7}" font-weight="500" fill="var(--ki)" data-v="${k}">${told_(k, N - 1) ?? '자료 없음'}</tspan></text>`;
-        if (!mini) side_.forEach(([Y_, w]) => g += tx(PW + 8, Y_ + 4, w));
+        if (!mini) { if (side_.length === 2) { const [p, q_] = side_, gap = Math.abs(p[0] - q_[0]), m = (15 - gap) / 2; if (m > 0) { const d = p[0] > q_[0] ? m : -m; p[0] += d; q_[0] -= d } } side_.forEach(([Y_, w]) => g += tx(PW + 8, Y_ + 4, w)) } // 좁은 칸에서 두 눈금 글자가 포개지지 않게
         if (!mini && sigY != null) { const Y_ = Math.min(b0 - 2, Math.max(a0 + 2, sigY)); g += `<text x="${PW + (side_.some(([s]) => Math.abs(s - Y_) < 15) ? 30 : 8)}" y="${f1(Y_ + 4)}" font-size="12" font-weight="700" fill="var(--ksig)">시그널</text>` }
       });
       if (mini && W > 200) { let X_ = 2; g += mas.map(([k, m]) => { const s = `<line x1="${X_}" x2="${X_ + 10}" y1="10" y2="10" stroke="${maCol(k)}" stroke-width="2.5"/><text class="h" x="${X_ + 13}" y="14" font-size="12" fill="var(--ks)">${m}일</text>`; X_ += m > 99 ? 50 : 42; return s }).join(''); if (c_.live && c_.at && PW - X_ > 60) g += `<text class="h" x="${PW - 4}" y="14" text-anchor="end" font-size="12" fill="var(--ks)">장중 ${c_.at}</text>` }

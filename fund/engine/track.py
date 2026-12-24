@@ -23,7 +23,7 @@ def picks(v):
     """하루치 기록에서 네 방법이 고른 회사. 옛 어닝콜로 낸 답(a가 old)은 읽지 않은 것으로 친다."""
     out = {w: [] for w in WAYS}
     for t, x in sorted(v.items()):
-        if x.get('p') != 'buy': continue
+        if x.get('p') != 'buy' or x.get('est'): continue
         out['old'].append(t); r = x.get('rd') or {}
         if r.get('a') not in (None, 'none', 'old'):
             for w in ('me', 'as_'):
