@@ -28,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
 import acct as A  # noqa: E402
+import pledges as PL  # noqa: E402
 import ports_council as PC  # noqa: E402
 
 PR, D, digest = A.PR, A.D, A.digest
@@ -158,10 +159,10 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
                 for a in fresh:
                     put(q, a, f'crash:{t}:{n}', 'now', 1, say('바꿀 신호', f'{nm.get(t, t)}: 하루에 {abs(c):.0f}% 떨어졌습니다. 회사에 무슨 일이 있었는지 확인합니다.', f'{c:.0f}%', t=t), now)
             d = n
-    for x in pledges:      # 산 이유가 깨지는 조건(pledges.py). n = 닿은 횟수라, 두 검사 사이에 닿았다 풀려도 남는다. 추천을 정한 때보다 앞서 닿았어도 그 회의가 봤다는 증거가 없으니 기준으로만 삼지 않는다(본 것은 약정에 handled로 적음)
-        for a in x.get('accounts') or [] if x.get('n') else []:
+    for x in (x for x in pledges if not x.get('done')):      # 산 이유가 깨지는 조건에 닿은 기록(pledges.hits). 닿을 때마다 번호가 달라 풀렸다 다시 닿아도, 상태 파일이 새로 만들어져도 놓치지 않는다. 추천을 정한 때보다 앞서 닿았어도 그 회의가 봤다는 증거가 없으니 기준으로만 삼지 않는다(본 것은 약정에 handled로 적음)
+        for a in x['accounts']:      # 닿은 그때 들고 있던 계좌만
             if a in recs:
-                put(q, a, f"pledge:{x['id']}", 'now', x['n'], say('바꿀 신호', f"{nm.get(x['ticker'], x['ticker'])}: 산 이유가 깨지는 조건에 닿았습니다{'' if x.get('live') else '(지금은 풀렸거나 이미 다룸)'}. {x['text']}", x['now'], t=x['ticker']), now)
+                put(q, a, f"pledge:{x['hit']}", 'now', 1, say('바꿀 신호', f"{nm.get(x['ticker'], x['ticker'])}: 산 이유가 깨지는 조건에 닿았습니다. {x['text']}", x['now'], t=x['ticker']), now)
     for a, r in recs.items():
         done, x = A.close_at(r['buy_day'], r['market']) <= now, ctx['alts'].get(r['id'])
         if done and r.get('alt') and x and x['hit']:
@@ -176,7 +177,7 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
                 put(q, a, 'app:' + n['app'], 'now' if n['app'] == 'stance' else 'week', n['k'], tell(say('시장 국면', f'{who}의 답이 바뀌었습니다: {n["k"]}')), now, True)
         w = (purpose.get('accounts') or {}).get(a) or {}
         items, (cap, more) = w.get('items') or [], A.also(w)      # 예외는 뜻이 같으면 같은 것으로(순서·빈 목록)
-        new, e = digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v')] for i in items], *([[cap, sorted(more)]] if cap or more else [])]), q.get(f'{a}|purpose')      # 짐작을 '그대로 맞다'고 확인만 하신 것은 바뀐 것이 아님
+        new, e = digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v')] for i in items], *([[cap, sorted(more)]] if cap or more else []), *([sorted(t for t in purpose.get('irp_safe') or {} if A.safe_why(purpose['irp_safe'], t))] if w.get('kind') == 'irp' else [])]), q.get(f'{a}|purpose')      # 짐작을 '그대로 맞다'고 확인만 하신 것은 바뀐 것이 아님
         if e and e['val'] == digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v'), i.get('asked')] for i in items]]):      # 확인 여부까지 넣어 셈하던 옛 기준은 조용히 바꿔 적음
             e['val'] = new
         put(q, a, 'purpose', 'now', new, tell(say('석스님 말씀', '이 계좌의 목적이 바뀌었습니다.')), now, True)
@@ -295,7 +296,7 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     more, lost = private_facts(L, hub, set().union(*mine.values()), now)
     box = B.load(p(L, 'queue.json'), {}) or {}
     q, weeks = box.get('items') or {}, box.get('weeks') or {}
-    signals(q, now, {'facts': (facts.get('facts') or []) + more}, recs, ctx, purpose, board, inside, mine, {a for m in A.meetings(L) for a in m['accounts']}, (B.load(os.path.join(L, 'wealth', 'turn', 'pledge_state.json'), {}) or {}).get('rows') or [])
+    signals(q, now, {'facts': (facts.get('facts') or []) + more}, recs, ctx, purpose, board, inside, mine, {a for m in A.meetings(L) for a in m['accounts']}, PL.hits(L)[0])
     settle(L, q, weeks, hub, now)
     gone = {t: A.missed(t, min(cut_of(recs[a]) for a in mine if t in mine[a]), ctx['bars'], now) for t in set().union(*mine.values())}
     holes = {t for t, x in gone.items() if x}
@@ -659,10 +660,8 @@ def rule_errors(L, hub, m, dec, now):
             names = {} if us or not r else A.kr_etfs(hub)
             if us:
                 bad += [f"{x['account']}: 그대로 둘 수 없음 — {e}" for e in A.us_errors({y['t']: y['w'] for y in r['rows']}, P['accounts'][x['account']], sp)]
-            elif r and not names:
-                bad.append(f"{x['account']}: 담을 수 있는 종목 명단을 읽지 못함")
-            elif r and any(y['t'] not in names for y in r['rows']):
-                bad.append(f"{x['account']}: 담을 수 없게 된 종목이 있어 그대로 둘 수 없음(S&P 500에서 빠졌거나 상장 ETF가 아님)")
+            elif r:
+                bad += [f"{x['account']}: 그대로 둘 수 없음 — {e}" for e in A.kr_errors({y['t']: y['w'] for y in r['rows']}, P['accounts'][x['account']]['kind'], P.get('irp_safe'), names)]
     return bad
 
 

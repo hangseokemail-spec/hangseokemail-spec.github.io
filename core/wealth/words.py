@@ -43,7 +43,16 @@ def J(p):
         return None
 
 
-TOK = re.compile(r'(?<![A-Za-z0-9.])\$?[A-Z]{1,6}(?:[.-][A-Z]{1,3})?(?![A-Za-z0-9])')
+TOK = re.compile(r'(?<![A-Za-z0-9.-])\$?[A-Z]{1,6}(?:[.-]\$?[A-Z]{1,6})*(?![A-Za-z0-9])')
+
+
+def split(tok, tick):
+    """'LLY-VST'처럼 줄로 이어 쓴 것을 하나씩. 'LLY-BRK-B'의 BRK-B는 한 회사라 둘씩 먼저 맞춰 본다. 점으로 이어진 것(PLAN.VST)은 나누지 않는다."""
+    x, out = tok.split('-'), []
+    while x:
+        n = 2 if len(x) > 1 and '-'.join(x[:2]) in tick else 1
+        out, x = out + ['-'.join(x[:n])], x[n:]
+    return out
 
 
 def pick_of(ch):
@@ -68,8 +77,7 @@ def finder(names):
             lit.append((en, t, re.compile(r'(?<![A-Za-z])' + re.escape(en) + r'(?![A-Za-z])')))
 
     def find(text):
-        got = set(TOK.findall(text))
-        out = {tick[w] for w in got | {x for w in got if w not in tick for x in re.split('[.-]', w)} if w in tick}      # 'LLY-VST'처럼 붙여 쓴 것은 하나씩
+        out = {tick[w] for tok in set(TOK.findall(text)) for w in split(tok, tick) if w in tick}
         for n, t, r in lit:
             if t not in out and n in text and (r is None or r.search(text)):
                 out.add(t)

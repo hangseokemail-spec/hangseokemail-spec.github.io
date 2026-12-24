@@ -73,9 +73,9 @@ def _when(s):
     """'2026-12-24' · '2026-12-24 11:10 KST' · 시간대가 붙은 시각 → 견줄 수 있는 때. 못 읽으면 None."""
     try:
         d = dt.datetime.fromisoformat(str(s).replace(' KST', ''))
-    except ValueError:
+        return (d if d.tzinfo else d.replace(tzinfo=KST)).astimezone(KST)
+    except (ValueError, OverflowError):
         return None
-    return d if d.tzinfo else d.replace(tzinfo=KST)
 
 
 def load(hub, L):
@@ -297,7 +297,9 @@ def says(hub, sp, now):
             continue
         name, hit, days = SAYS[n['app']]
         since = _when(n.get('since'))
-        new = bool(n.get('was')) and since is not None and 0 <= (now.date() - since.astimezone(KST).date()).days <= days      # was가 없으면 바뀐 것이 아니라 처음 적힌 답
+        if since is None or since > now:      # 언제부터인지 모르거나 앞날로 적힌 답은 쓰지 않음
+            continue
+        new = bool(n.get('was')) and (now.date() - since.date()).days <= days      # was가 없으면 바뀐 것이 아니라 처음 적힌 답
         if hit(n) and (not days or new):
             count[n['app']] += 1
             out.setdefault(t, []).append({'app': n['app'], 'name': name, **{k: n.get(k) for k in ('say', 'why', 'since')}})

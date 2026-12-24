@@ -36,6 +36,10 @@ FIT = '이 계좌의 목적에 맞는 이유 한 줄입니다'
 REV = {'verdict': '총평 한 문장', 'body': '두세 문장으로', 'good': [], 'weak': [{'t': '아쉬움'}], 'caution': [{'t': '주의'}], 'check': [], 'do': []}
 
 
+A.PLEDGE_H = 24 * 400      # 약정을 잰 때는 test_acct·test_pledges에서 봄
+PLEDGED = {'v': 2, 'at': at(1, 0).isoformat(), 'rows': [], 'bad': []}
+
+
 def world(open_=True):
     L, H = tempfile.mkdtemp(), tempfile.mkdtemp()
 
@@ -44,6 +48,7 @@ def world(open_=True):
     wr(H, 'core/wealth/acct_gate.json', {'open': open_, 'paused': False})
     acc = {k: {'kind': 'us', 'line': '시험', 'items': [{'k': k, 'label': k, 'v': '1', 'asked': True} for k in ('goal', 'years', 'fall', 'products')]} for k in ('a1', 'a2')}
     wr(L, 'wealth/acct/purpose.json', {'accounts': acc})
+    wr(L, 'wealth/turn/pledge_state.json', PLEDGED)
     wr(L, 'wealth/db/accounts.json', {'accounts': [{'id': 'a1'}, {'id': 'a2'}]})
     wr(L, 'wealth/db/holdings.json', {'accounts': {k: {'holdings': [{'ticker': 'AAA', 'qty': 1, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 1000}} for k in acc}})
     wr(L, 'wealth/db/daily/2027-01-02.json', {'date': '2027-01-02', 'accounts': {}})

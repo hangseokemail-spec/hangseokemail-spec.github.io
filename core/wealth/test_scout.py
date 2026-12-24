@@ -10,7 +10,8 @@ NOW = dt.datetime(2026, 12, 25, 9, 0, tzinfo=S.KST)
 n = lambda app, on, k, since='2026-12-24', was='앞 답': {'app': app, 'on': on, 'k': k, 'since': since, 'was': was, 'say': k}   # noqa: E731
 notes = [n('pb', 'AAA', '사세요', '2026-11-01', None), n('fund', 'AAA', '사세요'), n('pb', 'BBB', '기다리세요'), n('pb', 'OUT', '사세요'),
          n('ta', 'BBB', '사도 됨'), n('ta', 'CCC', '사도 됨', '2026-12-10'), n('ta', 'DDD', '사도 됨', was=None), n('chart', 'EEE', '분할매수'), n('chart', 'FFF', '분할매도'), n('ta', 'HHH', '사도 됨', '2027-01-15'), n('ta', 'JJJ', '사도 됨', 'unknown'), n('chart', 'KKK', '매수', None),
-         n('guru', 'GGG', '2026-09-30 inflow'), n('guru', 'HHH', '2026-09-30 outflow'), n('etf', 'III', '늘림 2 줄임 0'), n('etf', 'JJJ', '늘림 2 줄임 1'), n('etf', 'KKK', '늘림 0 줄임 0'), n('radar', 'AAA', '사세요')]
+         n('guru', 'GGG', '2026-09-30 inflow'), n('guru', 'HHH', '2026-09-30 outflow'), n('etf', 'III', '늘림 2 줄임 0'), n('etf', 'JJJ', '늘림 2 줄임 1'), n('etf', 'KKK', '늘림 0 줄임 0'), n('radar', 'AAA', '사세요'),
+         n('pb', 'HHH', '사세요', '2027-01-15'), n('fund', 'HHH', '사세요', 'unknown'), n('ta', 'KKK', '사도 됨', '2026-12-25T18:00:00+09:00'), n('ta', 'JJJ', '사도 됨', '9999-12-31T23:59:59+00:00')]
 SP = {x * 3 for x in 'ABCDEFGHIJK'}
 with tempfile.TemporaryDirectory() as d:
     os.makedirs(d + '/core/share')

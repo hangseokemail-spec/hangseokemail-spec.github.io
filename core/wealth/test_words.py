@@ -72,5 +72,8 @@ with tempfile.TemporaryDirectory() as L:      # 갑절은 3→6도 되고 10→1
     assert set(d['up']) == {'VST', 'LLY'} and d['names']['LLY']['picks'] == ['소수의견'], d['up']
 f = words.finder({'LLY': ('릴리', ''), 'VST': ('비스트라', '')})
 assert f('LLY-VST') == {'LLY', 'VST'} and f('AI-LLY') == {'LLY'} and f('LLY-AI') == {'LLY'}
+assert f('설계 양식 파일 PLAN.VST') == set()
+f = words.finder({'LLY': ('릴리', ''), 'BRK-B': ('버크셔 해서웨이', '')})
+assert f('LLY-BRK-B') == f('LLY-BRK.B') == f('$LLY-$BRK-B') == f('BRK-B-LLY') == {'LLY', 'BRK-B'}
 assert words.same('LLY 실적 전망 +10%') != words.same('LLY 실적 전망 -10%') and words.same('가 - 나, 다') == words.same('가나다')
 print('글 자료 시험 통과')

@@ -82,7 +82,7 @@ ok('비중 검사도 온전한 명단으로만', A.us_errors({'QQQ': 100}, {'als
 ok('상한은 100분의 1%까지만 적고 넘으면 막힘', A.also_errors({'also': {'etf': 39.9999995}}) and A.us_errors({'QQQ': 40.01, 'AAA': 20}, {'also': {'etf': 40}}, SP) != [])
 import companies as CO_
 get_ = CO_.get
-for what_, x_, want_ in (('모르면 아님', {'etf': None, 'industry': 'X'}, False), ('업종이 없으면 아님', {'etf': False, 'industry': ''}, False), ('업종 자리에 줄만 있으면 아님', {'etf': False, 'industry': '-'}, False), ('이름이 펀드면 아님', {'etf': False, 'industry': 'Asset Management', 'name': 'ABC Secured Lending Fund'}, False), ('회사', {'etf': False, 'industry': 'X', 'name': 'Abc Inc'}, True)):
+for what_, x_, want_ in (('모르면 아님', {'etf': None, 'industry': 'X'}, False), ('업종이 없으면 아님', {'etf': False, 'industry': ''}, False), ('업종 자리에 줄만 있으면 아님', {'etf': False, 'industry': '-'}, False), ('업종 자리에 탭만 있으면 아님', {'etf': False, 'industry': '\t'}, False), ('이름이 펀드면 아님', {'etf': False, 'industry': 'Asset Management', 'name': 'ABC Secured Lending Fund'}, False), ('회사', {'etf': False, 'industry': 'X', 'name': 'Abc Inc'}, True)):
     CO_.get = lambda ts, x_=x_: {t: x_ for t in ts}
     ok('개별 회사인가: ' + what_, A.is_company('ZQX') is want_)
 CO_.get = lambda ts: {t: {'etf': True, 'industry': 'X'} for t in ts}
@@ -91,17 +91,37 @@ CO_.get = get_
 ok('예외에 모르는 칸이 있으면 무효', A.also_errors({'also': {'etf': 50, 'namez': ['ZZZ']}}) and not A.also_errors({'also': {'etf': 50, 'src': {'by': '석스님'}}}))
 ok('같은 회사를 여러 모양으로 적어 명단을 채울 수 없음', A.full(['MSFT' + ' ' * i for i in range(481)]) == set())
 ok('소수 셋째 자리로도 상한을 못 넘음', A.us_errors({'QQQ': 40.004}, {'also': {'etf': 40}}, SP) != [] and A.us_errors({'QQQ': 13.4, 'SPY': 13.3, 'SMH': 13.3}, {'also': {'etf': 40}}, SP) == [])
-t_ = A.tenths({'QQQ': 20.05, 'SPY': 19.95, 'AAPL': 15.03, 'MSFT': 15.03, 'NVDA': 15.02, 'AMZN': 14.92})
-ok('한 자리로 줄여도 ETF 합이 상한을 안 넘고 전체는 100', round(t_['QQQ'] + t_['SPY'], 6) == 40 and abs(sum(t_.values()) - 100) < 1e-9, t_)
+t_ = {'QQQ': 39.99, 'GOOG': 10.06, 'GOOGL': 9.94, 'AAPL': 15.01, 'MSFT': 15.0, 'NVDA': 10.0}
+ok('화면으로 나가는 비중이 검사한 비중과 같음', A.cents(t_) == t_ and A.cents({'a': 100 * .1 * 3}) == {'a': 30.0})
+SAFE_ = {k: {'src': '근거'} for k in ('S1', 'S2', 'S3')}
+KR_ = {'R1': 35.05, 'R2': 34.95, 'S1': 10.03, 'S2': 10.03, 'S3': 9.94}
+ok('안전자산의 근거가 사라지면 앞서 통과한 IRP 추천도 막힘', A.kr_errors(KR_, 'irp', SAFE_, dict.fromkeys(KR_, 'ㄱ')) == [] and '70%' in A.kr_errors(KR_, 'irp', {}, dict.fromkeys(KR_, 'ㄱ'))[0] and A.kr_errors(KR_, 'isa', {}, {}) != [])
+ok('명단은 티커의 모양인 것만 셈', A.full([f'!{i}' for i in range(500)]) == set() and A.names_in(['BRK.B', 'A', '', None, 'a b']) == {'BRK-B', 'A'})
+ok('오래된 명단은 쓰지 않음', A.listed(B.now().date()) and not A.listed('2020-01-01') and not A.listed(None))
+RV_ = {'verdict': '총평 한 문장', 'body': '두세 문장으로', 'good': [], 'weak': [{'t': '아쉬움'}], 'caution': [{'t': '주의'}], 'check': [], 'do': []}
+for say_ in ('TQQQ를 지금 추가 매수하세요.', '비중을 줄이시는 것이 좋습니다.', '반도체를 더 담으세요.', '지금은 팔아야 합니다.', '지금이 살 때입니다.', '일부 매도를 권합니다.'):
+    ok('총평에 사고팔라는 말은 못 씀: ' + say_, A.advice_errors({**RV_, 'body': say_}) and A.advice_errors({**RV_, 'weak': [{'t': say_}]}))
+for say_ in ('구글은 검색 광고의 비중이 큽니다.', '회사가 자사주를 사들이는 속도가 줄었습니다.', '주가가 1년 최고가에서 20% 떨어졌습니다. 이익 전망은 그대로입니다.', '투자한 돈이 매출로 돌아오는지 2월 실적에서 봅니다.', '기관이 많이 산 종목이라 한꺼번에 팔릴 때 흔들림이 큽니다.'):
+    ok('사실을 적은 글은 막지 않음: ' + say_, A.advice_errors({**RV_, 'body': say_}) == [])
 with tempfile.TemporaryDirectory() as d_:
-    ok('약정이 없는 장부에서는 묻지 않음', A.unpledged(d_, 'a1', NOW) == '')
+    ok('약정 폴더가 통째로 없어도 멈춤', '멈춰 있어' in A.unpledged(d_, 'a1', NOW))
     os.makedirs(d_ + '/wealth/why')
     os.makedirs(d_ + '/wealth/turn')
     ok('약정을 잰 기록이 없으면 멈춤', '멈춰 있어' in A.unpledged(d_, 'a1', NOW))
     for h_, row_, want_ in ((1, {}, ''), (4, {}, '멈춰 있어'), (-1, {}, '멈춰 있어'), (1, {'blind': True}, '비어 있어'), (1, {'blind': True, 'handled': {'by': 'x'}}, ''), (1, {'blind': True, 'accounts': ['a2']}, '')):
-        json.dump({'at': (NOW - dt.timedelta(hours=h_)).isoformat(), 'rows': [{'accounts': ['a1'], **row_}]}, open(d_ + '/wealth/turn/pledge_state.json', 'w'))
+        json.dump({'v': 2, 'at': (NOW - dt.timedelta(hours=h_)).isoformat(), 'rows': [{'accounts': ['a1'], **row_}], 'bad': []}, open(d_ + '/wealth/turn/pledge_state.json', 'w'))
         got_ = A.unpledged(d_, 'a1', NOW)
         ok(f'약정 감시와 매수 안내 {h_} {row_}', want_ in got_ if want_ else got_ == '', got_)
+    st_ = lambda **k: json.dump({'v': 2, 'at': NOW.isoformat(), 'rows': [], 'bad': [], **k}, open(d_ + '/wealth/turn/pledge_state.json', 'w'))   # noqa: E731
+    st_(bad=[{'ticker': 'AAA', 'blind': True, 'accounts': ['a1']}])
+    ok('깨진 약정 파일도 그 종목을 든 계좌만 멈춤', '비어 있어' in A.unpledged(d_, 'a1', NOW) and A.unpledged(d_, 'a2', NOW) == '')
+    st_(v=1)
+    ok('앞 모양의 상태는 믿지 않음', '멈춰 있어' in A.unpledged(d_, 'a1', NOW))
+    st_()
+    B.append_jsonl(d_ + '/wealth/turn/pledge_hits.jsonl', {'hit': 'h1', 'accounts': ['a1']})
+    ok('닿았는데 회의 줄에 아직 없으면 멈춤', '닿은 종목' in A.unpledged(d_, 'a1', NOW) and A.unpledged(d_, 'a1', NOW, {'a1|pledge:h1': {}}) == '' and A.unpledged(d_, 'a2', NOW) == '')
+    open(d_ + '/wealth/turn/pledge_hits.jsonl', 'a').write('{깨짐\n')
+    ok('닿은 기록이 깨지면 모두 멈춤', '멈춰 있어' in A.unpledged(d_, 'a2', NOW))
 ok('예외의 모양이 다르면 예외 없음', A.also({'also': {'etf': '50', 'names': 'ZZZ'}}) == (0, set()) and A.also({}) == (0, set()))
 ok('명단을 못 읽으면 예외도 없음', A.us_ok({'also': ALSO}, set()) == set() and {'ZZZ', 'QQQ', 'AAA'} <= A.us_ok({'also': ALSO}, SP))
 blocked('미국 계좌에 ETF는 막힘', 'ETF가 들어', J({**dict.fromkeys(('AAA', 'BBB', 'CCC', 'DDD'), 20), 'SPY': 20}))
@@ -275,6 +295,8 @@ ok('배당을 되돌린 주가로 현금 비중을 어그러뜨리지 않음', a
 A.sp500 = lambda: SP
 # 처음부터 끝까지: 전액 현금 계좌가 추천대로 산 경우 → 같이 가는 중
 L = tempfile.mkdtemp()
+A.PLEDGE_H = 24 * 400      # 약정을 재는 일이 멈췄을 때는 위에서 봤음
+B.write(L + '/wealth/turn/pledge_state.json', {'v': 2, 'at': '2026-12-01T00:00:00+09:00', 'rows': [], 'bad': []})
 
 
 def wr(f, o):
@@ -468,7 +490,6 @@ ok('조건에 걸려 덜 산 것을 기준으로 절반을 셈', c['base']['rows
 A.read_alts = lambda L, log: ({}, True)
 ok('조건의 결과를 모르면 바꾸지 못함', '아직 없어' in A.errors(J(W5), **A.check_for(L, B.HUB, 'a1', {'accounts': {'a1': {'kind': 'us', 'items': ITEMS}}}, LG, dt.datetime(2026, 12, 16, tzinfo=B.KST), SP))[0])
 A.read_alts = keep
-ok('한 자리로 줄여도 합은 100', abs(sum(A.tenths({**dict.fromkeys('abcd', 16.67), 'e': 16.66, 'f': 16.66}).values()) - 100) < 1e-9 and A.tenths({'a': 99.95, 'b': 0.05})['b'] in (0.0, 0.1))
 H = tempfile.mkdtemp()
 ok('문 파일이 없으면 멈춘 것으로 봄', A.paused(H))
 os.makedirs(H + '/core/wealth')
