@@ -1,11 +1,25 @@
-<!DOCTYPE html><html lang=ko><meta charset=utf-8><title>구구탑 첫 화면 시안</title><link rel=stylesheet href=base.css><style>
-body{background:url(g/tower.jpg) 50% 100%/1376px auto;color:#2f2418}
-h1{position:absolute;left:64px;top:92px;font:400 176px/1 Jua;color:#fff;-webkit-text-stroke:20px #7a3b16;paint-order:stroke fill;text-shadow:0 12px 0 #54260c}
-p{position:absolute;left:68px;top:300px;font-size:30px;font-weight:800;line-height:1.45;color:#fff;text-shadow:0 2px 8px #17355ecc}
-.d{position:absolute;left:64px;top:560px;width:428px;height:270px;border-radius:30px;background:#fff8ea;padding:30px;box-shadow:0 10px 0 #b98a55,0 24px 40px #4a250f66}
-.d b{display:block;font-size:27px;font-weight:800}.in{height:68px;margin:16px 0 14px;border:3px solid #7a3b16;border-radius:20px;background:#fff;display:grid;place-items:center;font-size:23px;color:#8b7a69}.go{height:76px;border-radius:24px;background:#2f8f46;color:#fff;font:400 32px Jua;display:grid;place-items:center;box-shadow:inset 0 -8px #21682f}
-.t{position:absolute;height:52px;border-radius:26px;background:#fff8eaf2;padding:0 22px 0 8px;display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;box-shadow:0 6px 16px #0005}.t i{font:400 20px Jua;color:#fff;height:36px;padding:0 12px;border-radius:18px;display:grid;place-items:center}
-</style><h1>구구탑</h1><p>99층 탑을 함께 오르는<br>우리 가족 모험 이야기</p>
-<div class=d><b>입장 암호</b><div class=in>부모님께 받은 암호</div><div class=go>탑으로 들어가기</div></div>
-<div class=t style="left:1118px;top:20px"><i style="background:#6b4fc0">99층</i>꼭대기</div>
-<div class=t style="left:1118px;top:172px"><i style="background:#1f7fb8">3층</i>하늘섬</div><div class=t style="left:1118px;top:420px"><i style="background:#c84a1c">2층</i>화산 둥지</div><div class=t style="left:1118px;top:700px"><i style="background:#c23f78">1층</i>봄날 동네</div><div class="nav"><span>이전</span><span>가판대</span></div>
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>구구탑 첫 화면 시안</title>
+<style>
+@import url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css);
+@import url(https://fonts.googleapis.com/css2?family=Jua&display=swap);
+*{box-sizing:border-box;margin:0}
+body{height:100vh;position:relative;overflow:hidden;font-family:Pretendard,sans-serif;color:#1d2350;background:#2b2433 url(wide.jpg) 50% 60%/cover no-repeat}
+.logo{position:absolute;left:60px;top:44px;width:470px;filter:drop-shadow(0 10px 18px #1a123a88)}
+.box{position:absolute;left:196px;bottom:32px;width:500px;border-radius:24px;padding:18px 20px 20px;background:#fff8ea;box-shadow:0 6px 0 #c08a2c,0 18px 34px #0007}
+.box label{display:block;font-size:19px;font-weight:800;margin-bottom:12px}
+.row{display:flex;gap:12px}
+input{flex:1;min-width:0;height:60px;border:3px solid #1f2f86;border-radius:16px;background:#fff;font:600 19px Pretendard;text-align:center;color:#1d2350}
+input::placeholder{color:#686c8a}
+button{height:60px;padding:0 24px;border:0;border-radius:16px;background:linear-gradient(#ffd75e,#f7b21f);box-shadow:inset 0 -6px #c9820f;color:#1d2350;font:400 24px/54px Jua;white-space:nowrap}
+.nav{position:absolute;left:12px;bottom:32px;width:159px;height:43px;border-radius:22px;background:#2b3138e6;color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:space-around}
+@media (max-width:700px){
+ body{background:#2b2433}
+ body:before{content:"";position:absolute;inset:0;background:linear-gradient(#54587b 0 90px,#54587b00 260px),url(tall.jpg) 50% 100px/570px auto no-repeat,linear-gradient(#54587b 40%,#2b2433 70%)}
+ body:after{content:"";position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(#2b243300,#2b2433 60%)}
+ .logo{left:18px;top:46px;width:236px}
+ .box{z-index:1;left:20px;right:20px;width:auto;bottom:92px}.row{flex-direction:column}input,button{flex:none;width:100%}.nav{z-index:1}
+}
+</style>
+<img class="logo" src="logo.png" alt="구구탑, 99층 가족 모험">
+<div class="box"><label for="c">부모님께 받은 암호를 한 번만 넣어요</label><div class="row"><input id="c" placeholder="입장 암호"><button>탑으로 들어가기</button></div></div>
+<div class="nav"><span>이전</span><span>가판대</span></div></html>
