@@ -163,7 +163,7 @@ def inject(root, now):
     d['facts'] = [f for f in d['facts'] if f['kind'] == 'earn'] + [f for f in m.values() if f.get('ref') == ref] + list(c.values())
     for f in d['facts']:
         f.pop('first', None)
-    F.number({'facts': []}, {f['id']: f for f in d['facts']}, now)
+    d['seq'] = F.number({'facts': [], 'seq': 5000}, {f['id']: f for f in d['facts']}, now)
     F.write(path, d)
     want = [f'earn:{T}:2099Q1', *(f'macro:{k}:{ref}' for k in F.MACRO), *(f'close:{k}:{day}' for k in F.INDEX)]
     at = {f['id']: f for f in d['facts']}
@@ -188,7 +188,7 @@ def practice(hub, extra, now):
             src, dst = os.path.join(hub, p), os.path.join(root, p)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             if os.path.isdir(src):
-                shutil.copytree(src, dst, ignore=shutil.ignore_patterns('band', 'record', 'tests', '__pycache__', 'extra', 'engine'))
+                shutil.copytree(src, dst, ignore=shutil.ignore_patterns('seen', 'band', 'record', 'tests', '__pycache__', 'extra', 'engine'))
             elif os.path.exists(src):
                 shutil.copy(src, dst)
         os.makedirs(os.path.join(root, 'core/brief/editions'))
@@ -230,10 +230,12 @@ def practice(hub, extra, now):
         for app in G.READERS:
             of = os.path.join(tmp, '2098-01-02.json')
             json.dump({'at': now}, open(of, 'w'))
+            if app != 'brief':                                      # 브리프는 처음 읽는 앱으로, 나머지는 이미 5000번까지 받은 앱으로 시험한다
+                B.add(os.path.join(led if app in G.TAKERS else os.path.join(root, 'core'), 'share/seen', f'{app}.jsonl'), {'at': F.iso(F.when(now) - dt.timedelta(days=1)), 'of': {}, 'facts': [], 'upto': 5000})
             code, text = sh(root, 'read', app, '--of', of, '--now', now, '--on', *on, '--ledger', led)     # 공개 앱에도 장부를 줘 보고, 비공개 쪽지가 새지 않는지 본다
             log = B.rows(os.path.join(led if app in G.TAKERS else os.path.join(root, 'core'), 'share/seen', f'{app}.jsonl'))
             got = set((log or [{}])[-1].get('facts') or [])
-            gone = [i for i, say in facts.items() if say not in text or i not in got and not i.startswith('close:')]
+            gone = [i for i, say in facts.items() if say not in text or i not in got]
             due = [a for a in want if a != app and (app in G.TAKERS or not G.GIVERS[a].get('private'))]
             miss = [name(a) for a in due if want[a][1] not in text]
             n += len(facts) + len(due)
@@ -251,7 +253,7 @@ def practice(hub, extra, now):
 
 
 # ── 실제 자료 ──
-def real(hub, now):
+def real(hub, now, ledger=None):
     bad, d = [], F.load(hub, 'core/share/facts.json') or {'facts': [], 'feeds': {}}
     bad += F.problems(d, now) if d['facts'] else F.problems(None, now)
     lag, short = {}, {}
@@ -291,11 +293,17 @@ def real(hub, now):
         bad.append({'kind': '종가 어긋남', 'app': 'close', 'why': f'같은 날 종가가 앱마다 다른 곳 {len(off)}개: ' + ', '.join(off[:5])})
     if not n:
         bad.append({'kind': '견줄 종가 없음', 'app': 'close', 'why': '차트, 타점, 저울의 날짜가 서로 달라 종가를 하나도 견주지 못함: ' + ', '.join(f'{G.GIVERS[a]["name"]} {px[a][0]}' for a in px)})
-    st = F.load(hub, 'core/share/status.json')
-    if not st:
-        bad.append({'kind': '점검 기록', 'app': 'board', 'product': 'status', 'why': '날마다 하는 점검의 기록(status.json)이 없음'})
-    have = {(b['kind'], b['app'], b.get('product')) for b in bad}
-    bad += [x for x in (st or {}).get('bad') or [] if x['app'] != 'facts' and (x['kind'], x['app'], x.get('product')) not in have]
+    # 날마다 하는 점검이 살아 있는지 보고, 지금 자료로 한 번 더 한다
+    for what, folder in (('공개', os.path.join(hub, 'core/share')), ('비공개', os.path.join(ledger, 'share') if ledger else '')):
+        st = F.load(folder, 'status.json') if folder else None
+        if folder and (not st or F.when(now) - F.when(st['made']) > dt.timedelta(hours=30)):
+            bad.append({'kind': '점검 기록', 'app': 'board', 'product': what, 'why': f"날마다 하는 {what} 점검이 멈춤(마지막 {(st or {}).get('made', '없음')[:16]})"})
+    have = {key(b) for b in bad}
+    bad += [x for x in B.check(hub, now, out=os.path.join(hub, 'core/share'))[0] if x['app'] != 'drill' and key(x) not in have]
+    if ledger:
+        k = len(B.check(hub, now, ledger)[0])                        # 비공개 앱의 일은 개수만 옮긴다
+        if k:
+            bad.append({'kind': '비공개 점검', 'app': 'board', 'product': '비공개', 'why': f'비공개 앱의 점검에서 문제 {k}개. 장부 share/status.json을 볼 것'})
     # 발표 일정이 바뀌었거나 빠졌는가(서버 지표 장부의 FRED 일정과 두 쪽으로 견준다)
     days, end = F.load(hub, 'core/share/macro_days.json') or {}, F.iso(F.when(now) + dt.timedelta(days=28))[:10]
     root = os.environ.get('RUNNER_ROOT')
@@ -341,10 +349,15 @@ def main():
     a.add_argument('--fix', action='store_true')
     x = a.parse_args()
     hub, now = x.hub or HUB, x.now or dt.datetime.now(F.KST).isoformat(timespec='seconds')
-    lost, n, none = practice(hub, vars(x), now)
+    def keep(what, do, empty):
+        try:
+            return do()
+        except Exception as e:  # noqa: BLE001 시험이 멈춰도 실제 점검과 고치기는 한다
+            return empty([{'kind': '점검 멈춤', 'app': 'drill', 'product': what, 'why': f'{what}이 멈춤: {type(e).__name__} {str(e)[:120]}'}])
+    lost, n, none = keep('시험', lambda: practice(hub, vars(x), now), lambda why: (why, 0, []))
     if os.environ.get('RUNNER_ROOT') and none:
         lost.append({'app': 'drill', 'why': f"자료가 없어 시험하지 못한 앱: {', '.join(name(a) for a in none)}"})
-    bad, seen = real(hub, now)
+    bad, seen = keep('실제 자료 점검', lambda: real(hub, now, x.ledger), lambda why: (why + F.problems(F.load(hub, 'core/share/facts.json'), now), {'lag': {}}))
     before = (F.load(hub, 'core/share/drill.json') or {}).get('bad') or []
     fixed = repair(bad) if x.fix and not x.hub else {}               # 다른 자리를 보라고 한 때(시험)는 진짜 작업 줄을 건드리지 않는다
     d = {'made': now, 'ok': not lost and not bad, 'tried': n, 'untested': none, 'lost': lost, 'bad': bad, 'queued': fixed, 'cleared': [b['why'] for b in before if key(b) not in {key(y) for y in bad}], **seen}

@@ -29,6 +29,7 @@ DID = ('참고', '다르게봄', '틀린곳찾음')
 GRACE, LAG, LIMIT = 6, 3, 24                 # 결과물이 나온 뒤 읽기를 기다리는 시간, 장이 끝난 뒤 새 종가를 기다리는 시간, 받은함 한 칸의 최대 줄 수(넘는 만큼은 개수로 적는다)
 SLOTS = [((1, 2, 3, 4, 5), 9, 50), ((0, 1, 2, 3, 4, 5, 6), 19, 0), ((5,), 11, 0), ((6,), 8, 0)]   # 서버가 모으는 때(월=0). jobs.json share-board와 같아야 한다(시험이 견준다)
 SHRINK, MANY = .85, 20                      # 쪽지가 스무 장 넘는 앱에서 쪽지 수나 세부 줄 수가 평소의 이만큼 아래로 줄면 말없이 빠진 것으로 본다
+EVERY = {'brief': 4, 'seokonomy': 9, 'stance': 10}      # 이만큼(날) 한 번도 안 읽으면 멈춘 것으로 본다. 자산관리사는 물어볼 때만 돌아 정해 두지 않는다
 SPARE = [((1, 2, 3, 4), 11, 20)]           # 아침 자료나 앞 회차가 늦은 날을 위한 덤. 빠져도 끊긴 것으로 세지 않는다
 
 
@@ -123,7 +124,8 @@ def collect(hub, extra, now, private, before, only=None):
         except (KeyError, TypeError, ValueError, IndexError, AttributeError, OSError, StopIteration) as e:
             state = f'읽기 실패({type(e).__name__})'
         seen = {n['on'] for n in mine}
-        apps[key] = {'name': a['name'], 'way': a['way'], 'root': a['root'], 'uses': list(a.get('uses', ())), 'asof': asof, **({'until': until(hub, asof)} if a.get('us') and state in ('정상', '늦음') else {}), 'state': state, 'n': len(mine), 'gone': sorted(n['on'] for n in prev if n['on'] not in seen)[:40]}
+        apps[key] = {'name': a['name'], 'way': a['way'], 'root': a['root'], 'uses': list(a.get('uses', ())), 'asof': asof, **({'until': until(hub, asof)} if a.get('us') and state in ('정상', '늦음') else {}), 'state': state, 'n': len(mine), 'gone': sorted(n['on'] for n in prev if n['on'] not in seen)[:40],
+                     'left': {**{on: at for on, at in (old.get('left') or {}).items() if on not in seen and days(at, now) <= 14}, **{n['on']: now for n in prev if n['on'] not in seen}}}
         notes = notes + [{**n, 'at': n.get('at', now)} for n in mine]
     return apps, notes
 
@@ -225,7 +227,7 @@ def inbox(app, apps, notes, now, since=None):
     facts = sorted((n for n in notes if n['app'] != app and n['d'] is None and n['on'] in scope and ok(n) and not since and (n['app'], n['on']) not in used), key=lambda n: n['at'], reverse=True)
     apart = sorted((on for on in tickers if on in scope and split(others(on), apps)), key=lambda on: (any(len(v) > 1 for v in opinions(others(on), apps).values()), on))   # 근거마다 한목소리인 회사 먼저
     return {'app': app, 'market': market, 'sector': sector, 'opposite': clash[:LIMIT], 'opposite_n': len(clash), 'new': got, 'new_n': len(new), 'rest': [n for n in new if (n['app'], n['on']) not in used], 'facts': take(facts[:LIMIT]), 'facts_n': len(facts),
-            'apart': apart[:LIMIT], 'apart_n': len(apart), 'gone': {k: a['gone'] for k, a in apps.items() if k != app and a.get('gone')}, 'from': [k for k in apps if k != app]}
+            'apart': apart[:LIMIT], 'apart_n': len(apart), 'gone': {k: v for k, a in apps.items() if k != app and (v := sorted(on for on, at in (a.get('left') or {}).items() if not since or at >= since))}, 'from': [k for k in apps if k != app]}
 
 
 def build(hub, extra, now, out=None):
@@ -431,6 +433,9 @@ def check(hub, now, ledger=None, out=None, runs=()):
         if left:
             readers[k]['facts_left'] = len(left)
             bad.append({'kind': '사실 안 받음', 'app': k, 'why': f"{name}: 마지막으로 읽을 때 들어와 있던 사실 {len(left)}개를 받지 못함({', '.join(left[:5])})"})
+        base = max([clock(s['at']) for s in log if clock(s.get('at'))] + [when(F.BORN)])
+        if k in EVERY and when(now) - base > dt.timedelta(days=EVERY[k]):
+            bad.append({'kind': '오래 안 읽음', 'app': k, 'why': f'{name}: {EVERY[k]}일 넘게 게시판과 사실을 읽지 않음(마지막 {base:%m/%d %H:%M})'})
         pre = rows(os.path.join(out, 'seen/told', f'{k}.jsonl'))
         bad += [{'kind': '쓰기 전에 사실 안 봄', 'app': k, 'product': i, 'why': f'{name}: {i} 결과물을 쓰기 전 열두 시간 안에 사실 파일을 본 기록이 없음'} for i, at in made.items()
                 if clock(at) and clock(at) >= when(TOLD) and when(now) > clock(at) + dt.timedelta(hours=GRACE) and not any(clock(s.get('at')) and dt.timedelta(0) <= clock(at) - clock(s['at']) <= dt.timedelta(hours=12) for s in pre)]
@@ -445,7 +450,7 @@ def unread(known, log, now):
         return []
     had = {i for s in log for i in s.get('facts') or []}
     start, end = when(log[0]['at']), when(log[-1]['at'])
-    return [f['id'] for f in known['facts'] if f['state'] == F.ACTUAL and f.get('in_at') and start < when(f['in_at']) <= end and not (f.get('first') and f.get('rev', 1) == 1) and F.gap(f['day'], log[-1]['at']) <= 14
+    return [f['id'] for f in known['facts'] if f['state'] == F.ACTUAL and f.get('in_at') and start < when(f['in_at']) <= end and not (f.get('first') and f.get('rev', 1) == 1) and F.live(f, log[-1]['at'])
             and f['id'] + (f"#{f['rev']}" if f.get('rev', 1) > 1 else '') not in had]
 
 

@@ -38,6 +38,9 @@ until = 창 끝(월 20:00), since = 마지막 맥박, set_by = auto 로 채운�
     (오후에 한도가 걸려도 아침에 A가 끝낸 몫을 다시 안 넘기게).
   · signal-watch는 이 일감을 _run 뒤에 쓴다 → 커밋·푸시된 다음 회차가 B를 깨움(푸시 전에 B가 깨어 못 보는 일 막기).
   · 같은 이름 파일이 core/b/inbox · inbox/done · inbox/hold 어디든 있으면 다시 쓰지 않는다.
+  · 늘 B가 하는 몫(12/24 석스님 "지금 연산을 b와 잘 나눠서 쓰도록.. 무거운거 혼자 다하지 말고"): job에 "share_from"(KST 시각)이 있으면
+    A 한도 표시와 상관없이 그 시각 뒤 회차부터 제시각에 B 일감으로 쓴다. 그 A 예약은 꺼 둔다. 되돌리기 = share_from을 지우고 A 예약을 켠다.
+    창 끝 마무리(A 복귀)도 이 몫은 취소하지 않는다.
   · job "at"은 "HH:MM" 하나 또는 목록(하루 여러 번 — 시각마다 한 장, 파일 이름에 시각이 들어 겹치지 않음).
 """
 import argparse, datetime as dt, json, os, re, sys
@@ -106,11 +109,15 @@ def expand(jobs):
     return out
 
 
+def shared(job, at):
+    """A 한도와 상관없이 B가 늘 하는 몫인가 — share_from 뒤 회차."""
+    f = parse_t(job.get('share_from'))
+    return bool(f and at >= f)
+
+
 def plan(hub, now):
     """[(파일 이름, job, job 시각)] — 지금 써야 할 일감."""
     until = limit_until(hub, now)
-    if not until:
-        return []
     since = limit(hub)[1]
     now = now.astimezone(KST)
     day = now.date()
@@ -125,7 +132,9 @@ def plan(hub, now):
         if days is not None and day.weekday() not in days:
             continue
         at = dt.datetime.combine(day, dt.time(hh, mm), KST)
-        if at >= until or at > now or (since and at < since):
+        if at > now:
+            continue
+        if not shared(job, at) and (not until or at >= until or (since and at < since)):
             continue
         if job.get('if') == 'duet_down' and not duet_down(hub, now):   # 12/24 듀엣 A 몫은 듀엣 A가 멈췄을 때만
             continue
@@ -159,6 +168,8 @@ def body(job, at, now, lim):
     when = '바로'
     hm = at.strftime('%H%M')   # <시각> — 하루 여러 번 도는 몫의 회차별 결과 파일(두 번째 시각 8)
     todo = '\n'.join(f'  {i}. {t.replace("<날짜>", day).replace("<날짜-iso>", at.date().isoformat()).replace("<시각>", hm)}' for i, t in enumerate(job.get('todo', []), 1))
+    why = (f'core/a/LIMIT.json 계정 A 한도 표시(until {lim:%m/%d %H:%M}) — 원래 A 예약 {job["at"]} 몫. ' if lim else
+           f'늘 계정 B가 하는 몫(HANDOFF.json share_from, 12/24 석스님 "b와 잘 나눠서") — {job["at"]} 회차, A 예약은 꺼 둠. ')
     return (f'# A한도 넘김 — {job.get("name", job["id"])} ({at:%m/%d})\n'
             f'- 보낸 곳: hq(서버 signal-watch · a_handoff.py)\n'
             f'- 할 때: {when}\n'
@@ -166,7 +177,7 @@ def body(job, at, now, lim):
             f'- 실행: B 먼저(막히면 API 실행기)\n'
             f'- 모델: {job.get("model", "judge")}\n'
             f'- 결과 둘 곳: {job.get("result", "core/b/results/<날짜>/").replace("<날짜>", day).replace("<시각>", hm)}\n'
-            f'- 까닭: core/a/LIMIT.json 계정 A 한도 표시(until {lim:%m/%d %H:%M}) — 원래 A 예약 {job["at"]} 몫. '
+            f'- 까닭: {why}'
             f'A 예약이 이미 해냈으면(결과가 있으면) 처리 줄만 달고 닫는다.\n'
             f'- 할 일:\n{todo}\n'
             f'- 하지 않을 것: A 예약 고치거나 끄지 않음. 키·토큰·보유 종목·비중 쓰지 않음. 비공개 결과는 장부·드라이브에만.\n')
@@ -353,9 +364,10 @@ def close_plan(hub, now):
     until, since, _ = due
     inbox = os.path.join(hub, 'core', 'b', 'inbox')
     cancel = []
+    jobs = {j.get('id'): j for j in _load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', []) if isinstance(j, dict)}
     for n in sorted(os.listdir(inbox)) if os.path.isdir(inbox) else []:
         t = _job_time(n)
-        if not t or t < until or not n.endswith('.md'):
+        if not t or t < until or not n.endswith('.md') or shared(jobs.get(n[:-3].split('-A한도-', 1)[1]) or {}, t):
             continue
         try:
             txt = open(os.path.join(inbox, n), encoding='utf-8').read()

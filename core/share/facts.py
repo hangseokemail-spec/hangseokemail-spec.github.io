@@ -55,9 +55,13 @@ def gap(a, b):
 
 
 def num(s):
-    """'$63.61 billion' → 63610(백만 달러). 단위를 모르면 어림하지 않고 비운다"""
-    m = re.search(r'(-?[\d,]*\.?\d+)\s*(trillion|billion|million|bn|mn|[bm])\b', str(s or ''), re.I)
-    return round(float(m[1].replace(',', '')) * {'t': 1e6, 'b': 1000, 'm': 1}[m[2][0].lower()], 3) if m else None
+    """'$63.61 billion' → 63610(백만 달러). 달러 표시에 바로 붙은 금액만 읽는다. 단위나 돈의 종류를 모르면 어림하지 않고 비운다"""
+    n, u = r'(-?[\d,]*\.?\d+)', r'\s*(trillion|billion|million|bn|mn|[bBmM])\b'
+    for how in (r'(?<![A-Za-z])(?:US)?\$\s*' + n + u, r'\bUSD\s*' + n + u, n + u + r'\s*(?:USD|U\.?S\.? dollars?)'):
+        m = re.search(how, str(s or ''), re.I)
+        if m:
+            return round(float(m[1].replace(',', '')) * {'t': 1e6, 'b': 1000, 'm': 1}[m[2][0].lower()], 3)
+    return None
 
 
 # ── 실적 ──
@@ -73,9 +77,30 @@ def universe(hub):
 RANK = ('press', 'radar', 'finnhub')          # 값이 갈리면 회사 보도자료, 레이더, 공용 실적표 차례로 쓴다
 
 
+def real(x):
+    """진짜 숫자만 받는다. '-' 같은 글자가 섞이면 그 줄을 버리게 멈춘다"""
+    if x is None or isinstance(x, (int, float)) and not isinstance(x, bool) and abs(x) < 1e15:
+        return x
+    raise ValueError(f'숫자가 아님: {str(x)[:20]}')
+
+
+def soft(x):
+    """보도자료 칸은 글에서 뽑은 것이라 숫자로 읽히는 것만 쓰고 아니면 비운다"""
+    try:
+        return real(float(x) if isinstance(x, str) else x)
+    except ValueError:
+        return None
+
+
 def learn(f, src, at, v):
     """한 원천에서 배운 값을 원천별로 적어 둔다. 그 원천이 뒤에 고치면 새 값으로 바뀐다"""
-    v = {k: x for k, x in v.items() if x is not None}
+    v = {k: real(x) for k, x in v.items() if x is not None}
+    had = (f.get('by') or {}).get(src)
+    v = {**(had or {}), **v}                                         # 나중 자료에 없는 칸은 앞서 받은 값을 둔다
+    if had is not None and had != v:
+        if when(at) < when((f.get('ats') or {}).get(src) or f['srcs'][src]):
+            return                                                   # 직접 물어 받은 새 값을, 아직 안 바뀐 옛 표로 되돌리지 않는다
+        f.setdefault('ats', {})[src] = at
     if v or src != 'finnhub':                                        # 보도자료나 어닝콜은 숫자를 못 뽑았어도 나온 것 자체가 사실이다
         f.setdefault('srcs', {}).setdefault(src, at)
         f.setdefault('by', {})[src] = v
@@ -107,7 +132,7 @@ def find(out, t, day, q=None, src=None, told=False):
     """같은 발표를 찾는다. 열흘 안이면 분기 이름이 달라도 같은 발표(원천마다 회계 연도를 다르게 센다), 열흘 밖이면 분기가 같을 때만.
     한 원천이 두 분기를 따로 적었고 앞의 것이 이미 나왔으면 날짜가 가까워도 합치지 않는다"""
     mine, away = [f for f in out.values() if f['on'] == t], lambda f: abs(gap(f['day'], day))
-    same = [f for f in mine if q and f.get('q') == q and (away(f) <= NEAR or f.get('q_src') == src and f['state'] == WAIT)]
+    same = [f for f in mine if q and f.get('q') == q and (away(f) <= NEAR or f.get('q_src') == src and f['state'] != ACTUAL)]
     close = [f for f in mine if away(f) <= SAME and not (q and f.get('q') and f['q'] != q and f.get('q_src') == src and f['state'] == ACTUAL and told)]
     return min(same or close, key=away, default=None)
 
@@ -140,22 +165,24 @@ def earnings(hub, had, ledger, now, fh=None):
         q, told = f"{r['year']}Q{r['quarter']}" if r.get('year') and r.get('quarter') else None, r.get('epsActual') is not None or bool(r.get('revenueActual'))
         f = find(out, t, r['date'], q, 'finnhub', told) or add(out, t, r['date'], q)
         mark(f, q, 'finnhub')
-        if f['day'] != r['date'] and f['state'] == WAIT:
+        if told and 'press' not in f.get('srcs', {}):
+            f['day'] = r['date']                                     # 나온 날이 예정일과 다르면 나온 날로 적는다. 보도자료가 있으면 그 날짜가 먼저다
+        if f['day'] != r['date'] and f['state'] != ACTUAL:
             f['moved'], f['day'] = f['day'], r['date']               # 발표일이 옮겨져도 이름은 그대로 둔다
         if r.get('hour') or 'hour' not in f:
             f['hour'] = {'bmo': '장 전', 'amc': '장 뒤', 'dmh': '장중'}.get(r.get('hour'), '')
-        est = {'eps_adj': r.get('epsEstimate'), 'revenue': round(r['revenueEstimate'] / 1e6, 1) if r.get('revenueEstimate') else None}
+        est = {'eps_adj': real(r.get('epsEstimate')), 'revenue': round(real(r['revenueEstimate']) / 1e6, 1) if r.get('revenueEstimate') else None}
         if f['state'] != ACTUAL and any(x is not None for x in est.values()):
             f['est'] = est
         if told:
-            learn(f, 'finnhub', iso(when(d['at'])), {'eps_adj': r.get('epsActual'), 'revenue': round(r['revenueActual'] / 1e6, 1) if r.get('revenueActual') else None})
+            learn(f, 'finnhub', iso(when(d['at'])), {'eps_adj': r.get('epsActual'), 'revenue': round(real(r['revenueActual']) / 1e6, 1) if r.get('revenueActual') else None})
 
     def paper(t, day, d):
         k = d.get('key') or {}
         eps = k.get('eps') if isinstance(k.get('eps'), dict) else {}
         f = find(out, t, day) or add(out, t, day)
-        learn(f, 'press', iso(when(d['got_at'])), {'revenue': num(k.get('revenue')), 'eps_gaap': eps.get('gaap'), 'eps_adj': eps.get('non_gaap'), 'rev_yoy': k.get('revenue_yoy_pct')})
-        f['url'] = d.get('url')
+        learn(f, 'press', iso(when(d['got_at'])), {'revenue': num(k.get('revenue')), 'eps_gaap': soft(eps.get('gaap')), 'eps_adj': soft(eps.get('non_gaap')), 'rev_yoy': soft(k.get('revenue_yoy_pct'))})
+        f['url'], f['day'] = d.get('url'), day
         mark(f, None, 'press')
 
     def call(r):
@@ -164,8 +191,10 @@ def earnings(hub, had, ledger, now, fh=None):
         q = (r.get('fq') or '').replace('FY', '')
         q = q if re.fullmatch(r'\d{4}Q\d', q) else None
         f, n = find(out, r['t'], r['call_date'], q, 'radar', True) or add(out, r['t'], r['call_date'], q), r.get('numbers') or {}
-        if f['state'] == WAIT:
+        if f['state'] != ACTUAL:
             f['day'] = r['call_date']
+        if n.get('period_end'):
+            f['period'] = n['period_end']
         learn(f, 'radar', iso(when(r['made_at'])) if r.get('made_at') else (f.get('srcs') or {}).get('radar') or now, {'revenue': n.get('revenue'), 'eps_gaap': n.get('eps'), 'rev_yoy': n.get('rev_yoy'), 'gm': n.get('gm'), 'op_margin': n.get('op_margin')})
         f['guide'] = [{'item': g['item'], 'value': g.get('value'), 'vs_prev': g.get('vs_prev')} for g in r.get('guide') or [] if g.get('item')][:4]
         mark(f, q, 'radar')
@@ -180,12 +209,16 @@ def earnings(hub, had, ledger, now, fh=None):
             skip.append(f'{do.__name__} {type(e).__name__}')
     files = [load(hub, 'core/data', n) for n in ('earnings_season.json', 'earnings_cal_ahead.json', 'earnings_cal.json')]
     cal = files[2]
-    for d in sorted((d for d in files + [fh] if d and d.get('at') and d.get('cols')), key=lambda d: when(d['at'])):
-        for r in d.get('rows') or []:
-            safe(table, d, dict(zip(d['cols'], r)))
+    need = {'symbol', 'date', 'epsActual', 'revenueActual', 'quarter', 'year'}
+    shaped = lambda d: bool(d) and bool(d.get('at')) and need <= set(d.get('cols') or ()) and isinstance(d.get('rows'), list)  # noqa: E731
+    for d in sorted((d for d in files + [fh] if shaped(d)), key=lambda d: when(d['at'])):
+        for r in d['rows']:
+            safe(table, d, dict(zip(d['cols'], r)) if len(r) == len(d['cols']) else {})
     lines = len(skip)
-    good = bool(cal and cal.get('rows') and cal.get('at'))
-    feeds['calendar'] = {'ok': good and lines < 5, 'at': iso(when(cal['at'])) if good else None, 'why': 'earnings_cal.json이 비었거나 못 읽음' if not good else f'실적표 {lines}줄을 못 읽음' if lines >= 5 else ''}
+    good = shaped(cal) and bool(cal['rows']) and all(shaped(d) for d in files if d)
+    due_had = [k for k, f in had.items() if f['state'] != ACTUAL]
+    fell = len(due_had) >= 20 and sum(k in seen for k in due_had) < len(due_had) / 2      # 예정이 한꺼번에 절반 넘게 사라지면 표가 잘린 것으로 본다
+    feeds['calendar'] = {'ok': good and lines < 5 and not fell, 'at': iso(when(cal['at'])) if good else None, 'why': '실적표가 비었거나 모양이 달라짐' if not good else '예정된 발표가 절반 넘게 한꺼번에 사라짐' if fell else f'실적표 {lines}줄을 못 읽음' if lines >= 5 else ''}
     if ledger:
         root = os.path.join(ledger, 'digest/calls/live')
         lost = [] if os.path.isdir(root) else ['폴더 없음']
@@ -212,7 +245,7 @@ def earnings(hub, had, ledger, now, fh=None):
             if k not in had and f['on'] not in known and gap(f['day'], now) > 3 or (had.get(k) or {}).get('first'):
                 f['first'] = True                                    # 이 회사를 다루기 전에 나온 것. 얼마나 걸렸는지 셀 때 뺀다. 늘 다루던 회사를 늦게 안 것은 늦은 것이다
         else:
-            if feeds['calendar']['ok'] and k not in seen:            # 달력에서 사라진 예정은 거둔다. 달력을 제대로 못 읽었으면 그대로 둔다
+            if feeds['calendar']['ok'] and k not in seen and not -1 <= gap(f['day'], now) <= 5:      # 달력에서 사라진 예정은 거둔다. 오늘 전후로 나올 것은 직접 물어볼 때까지 두고, 달력을 제대로 못 읽었으면 모두 그대로 둔다
                 del out[k]
                 continue
             f['state'] = LATE if when(now) >= due_earn(f) else WAIT
@@ -253,7 +286,7 @@ def back(ref, n):
 
 
 def pct(s, a, b):
-    return round((s[a] / s[b] - 1) * 100, 2) if s.get(a) and s.get(b) else None
+    return round((s[a] / s[b] - 1) * 100, 4) if s.get(a) and s.get(b) else None
 
 
 def reckon(kind, ref, s):
@@ -353,7 +386,7 @@ def closes(had, now, bars=None):
             i, v = f'close:{k}:{rows[j][0]}', {'close': round(c[j], 2), 'chg': round((c[j] / c[j - 1] - 1) * 100, 2)}
             for n in (50, 200):
                 up, d = c[j] > ma(j, n), 1
-                while j - d >= n and (c[j - d] > ma(j - d, n)) == up:
+                while j - d >= n - 1 and (c[j - d] > ma(j - d, n)) == up:
                     d += 1
                 v.update({f'ma{n}': round(ma(j, n), 2), f'side{n}': '위' if up else '아래', f'days{n}': d})
             out[i] = {'id': i, 'kind': 'close', 'on': k, 'day': rows[j][0], 'state': ACTUAL, 'v': v, 'known_at': now, 'srcs': {'공동 시세 풀': now}, **{x: y for x, y in (had.get(i) or {}).items() if x in ('known_at', 'srcs', 'got', 'first', 'n', 'rev', 'in_at')}}
@@ -365,10 +398,10 @@ def closes(had, now, bars=None):
 
 
 # ── 어느 앱까지 들어갔나 ──
-def got_by(folder):
+def got_by(folder, told=True):
     """읽는 앱이 받았다고 남긴 기록 {앱: [{at, facts, upto}]}"""
     out = {}
-    for p in glob.glob(os.path.join(folder, 'seen/*.jsonl')) + glob.glob(os.path.join(folder, 'seen/told/*.jsonl')):
+    for p in glob.glob(os.path.join(folder, 'seen/*.jsonl')) + (glob.glob(os.path.join(folder, 'seen/told/*.jsonl')) if told else []):
         for x in open(p, encoding='utf-8'):
             try:
                 out.setdefault(os.path.basename(p)[:-6], []).append(json.loads(x))
@@ -377,28 +410,29 @@ def got_by(folder):
     return out
 
 
-def reached(hub, facts, now, ledger=None):
+def reached(hub, facts, now):
     """앱마다 그 사실을 받은 때. 받았다는 증거가 있는 것만 적는다: 읽는 앱은 스스로 남긴 기록(이름과 몇 번째 판), 계산하는 앱은 그 값이 앱 파일에 실제로 있는 것.
-    자료 날짜가 같다는 것만으로는 받은 것으로 치지 않는다"""
+    자료 날짜가 같다는 것만으로는 받은 것으로 치지 않는다. 비공개 앱이 무엇을 읽었는지는 장부에만 두고 여기 옮기지 않는다"""
     fund, seen = {}, {}
     for p in glob.glob(os.path.join(hub, 'fund/g*.json')):
         fund.update(load(p) or {})
-    for d in (os.path.join(hub, 'core/share'), os.path.join(ledger, 'share') if ledger else ''):
-        for app, rs in got_by(d).items() if d else ():
-            for r in rs:
-                for i in r.get('facts') or []:
-                    i, _, rev = i.partition('#')
-                    seen.setdefault((i, int(rev or 1)), {}).setdefault(app, r['at'])
-    px = (load(hub, 'regime/verdict.json') or {}).get('price') or {}
+    for app, rs in got_by(os.path.join(hub, 'core/share')).items():
+        for r in rs if app not in TAKERS else ():
+            for i in r.get('facts') or []:
+                i, _, rev = i.partition('#')
+                seen.setdefault((i, int(rev or 1)), {}).setdefault(app, r['at'])
+    regime = load(hub, 'regime/verdict.json') or {}
+    px = regime.get('price') or {}
     for f in facts.values():
         if f['state'] != ACTUAL:
             continue
         got = {**(f.get('got') or {}), **seen.get((f['id'], f.get('rev', 1)), {})}
-        if f['kind'] == 'close' and f['on'] == 'SPX' and px.get('close') and abs(px['close'] - f['v']['close']) < .011:
+        if f['kind'] == 'close' and f['on'] == 'SPX' and regime.get('asof') == f['day'] and px.get('close') and abs(px['close'] - f['v']['close']) < .006:
             got.setdefault('regime', now)
         if f['kind'] == 'earn':
             g = fund.get(f['on']) or {}
-            if (g.get('filed') or '') >= f['day'] and 0 <= gap(g.get('end') or '2000-01-01', f['day']) <= 100:
+            end = g.get('end') or '2000-01-01'                       # 앞 분기는 끝난 지 아흔 날이 넘는다
+            if (g.get('filed') or '') >= f['day'] and (abs(gap(end, f['period'])) <= 7 if f.get('period') else 0 <= gap(end, f['day']) <= 85):
                 got.setdefault('fund', now)
         f['got'] = got
 
@@ -443,11 +477,24 @@ def fresh_close(d, now):
     return bool(last) and when(now) < when(until(HUB, last)) + dt.timedelta(hours=3)
 
 
+def live(f, now):
+    """아직 전할 만한 사실. 발표한 지, 고쳐진 것은 고쳐진 지 두 주 안"""
+    return gap(f['in_at'] if f.get('rev', 1) > 1 else f['day'], now) <= 14
+
+
+def say(f):
+    """값 하나가 이상해도 나머지 글은 나가게 한다"""
+    try:
+        return words(f)
+    except (KeyError, TypeError, ValueError):
+        return f"{f['id']}: 값을 읽지 못함. 원자료를 볼 것"
+
+
 def news(d, now, upto=None, since=None):
     """그 앱이 아직 못 받은 사실, 들어온 차례대로. upto는 지난번에 받은 마지막 번호"""
     since = since or iso(when(now) - dt.timedelta(days=3))
     out = [f for f in d['facts'] if f['state'] == ACTUAL and (f.get('n', 0) > upto if upto is not None else when(f['in_at']) > when(since))
-           and not (f.get('first') and f.get('rev', 1) == 1 and when(f['known_at']) <= when(since)) and gap(f['day'], now) <= 14]
+           and not (f.get('first') and f.get('rev', 1) == 1 and when(f['known_at']) <= when(since)) and live(f, now)]
     return sorted(out, key=lambda f: f.get('n', 0))
 
 
@@ -455,17 +502,18 @@ def brief(d, now, since=None, on=(), upto=None, batch=BATCH):
     """읽는 앱에 넘길 글, 넘긴 사실의 이름과 판, 마지막 번호. 많으면 BATCH만큼 넘기고 나머지는 다음에 이어서 준다"""
     new = news(d, now, upto, since)
     left, new = new[batch:], new[:batch]
-    end = new[-1].get('n', 0) if left else max([f.get('n', 0) for f in d['facts']] + [upto or 0])
+    end = new[-1].get('n', 0) if left else max(top(d), upto or 0)
     ids = [f['id'] + (f"#{f['rev']}" if f.get('rev', 1) > 1 else '') for f in new]
     last = {k: max((f for f in d['facts'] if f['kind'] == 'close' and f['on'] == k), key=lambda f: f['day'], default=None) for k in INDEX}
-    new = [f for f in new if f['kind'] != 'close'] + [f for f in last.values() if f]
+    new += [f for f in last.values() if f and f not in new]          # 가장 새 종가는 받았어도 늘 함께 보여 준다
     new.sort(key=lambda f: (('macro', 'close', 'earn').index(f['kind']), f['on'] not in on, f['day'], f['on']))
-    soon = [f for f in d['facts'] if f['state'] != ACTUAL and (late(f, now) or f['state'] == WAIT and 0 <= gap(now, f['day']) <= 7 and (f['kind'] == 'macro' or f['on'] in on))]
-    out = ['## 사실: 실적, 매크로 발표, 지수 종가', '의견이 아니다. 모든 앱이 같은 값을 받는다. 내 답을 바꿀지는 내 방식대로 정한다.'] + [f'- {words(f)}' + (' [앞서 준 값이 고쳐지거나 더해짐]' if f.get('rev', 1) > 1 else '') + (f" (원천끼리 다름: {', '.join('{k} {kept:g}와 {src} {v:g}'.format(**x) for x in f['differs'])})" if f.get('differs') else '') for f in new]
+    today = when(now).astimezone(NY).date().isoformat()              # 발표일은 미국 날짜다
+    soon = [f for f in d['facts'] if f['state'] != ACTUAL and (late(f, now) or f['state'] == WAIT and gap(today, f['day']) <= 7 and (f['kind'] == 'macro' or f['on'] in on))]
+    out = ['## 사실: 실적, 매크로 발표, 지수 종가', '의견이 아니다. 모든 앱이 같은 값을 받는다. 내 답을 바꿀지는 내 방식대로 정한다.'] + [f'- {say(f)}' + (' [앞서 준 값이 고쳐지거나 더해짐]' if f.get('rev', 1) > 1 else '') + (f" (원천끼리 다름: {', '.join('{k} {kept:g}와 {src} {v:g}'.format(**x) for x in f['differs'])})" if f.get('differs') else '') for f in new]
     if left:
         out.append(f'- 아직 {len(left)}개 더 있음. 같은 명령을 한 번 더 부르면 이어서 나온다')
     if soon:
-        out += ['', '## 앞으로 이레의 일정'] + [f'- {words(f)}' for f in sorted(soon, key=lambda f: f['day'])]
+        out += ['', '## 앞으로 이레의 일정'] + [f'- {say(f)}' for f in sorted(soon, key=lambda f: f['day'])]
     bad = stale(d, now)
     if bad:
         out += ['', '## 못 읽은 원천(새 소식이 없는 것으로 보지 말 것)'] + [f'- {b}' for b in bad]
@@ -533,27 +581,33 @@ def collect(hub, ledger, now, out=None, server=None):
         facts.update({**part('macro'), **part('close')})
     for k, x in feeds.items():
         x['ok_at'] = x.get('at') if x['ok'] else (old['feeds'].get(k) or {}).get('ok_at')
-    number(old, facts, now)
+    seq = number(old, facts, now)
     try:
-        reached(hub, facts, now, ledger)
+        reached(hub, facts, now)
     except Exception as e:  # noqa: BLE001 받은 기록을 못 세어도 사실은 내보낸다
         print('받은 기록을 못 셈:', type(e).__name__, e)
-    d = {'rules': 'facts/1', 'made': now, 'about': '실적·매크로 발표·지수 종가. 모든 앱이 같은 자리에서 읽는 사실이며 의견은 없다', 'feeds': feeds,
+    d = {'rules': 'facts/1', 'made': now, 'about': '실적·매크로 발표·지수 종가. 모든 앱이 같은 자리에서 읽는 사실이며 의견은 없다', 'seq': seq, 'feeds': feeds,
          'facts': sorted(facts.values(), key=lambda f: (f['kind'], f['day'], f['id']))}
     if not quiet(old, d):
         write(path, d)
     return d
 
 
+def top(d):
+    """지금까지 준 가장 큰 번호. 오래된 사실이 지워져도 번호는 거꾸로 가지 않는다"""
+    return max([d.get('seq') or 0] + [f.get('n', 0) for f in d['facts']])
+
+
 def number(old, facts, now):
     """새로 들어온 사실과 값이 고쳐진 사실에 차례 번호 n을 준다. 읽는 앱은 받은 마지막 번호만 기억하면 빠뜨리지 않는다.
     값이 고쳐지면 이름은 그대로 두고 판(rev)을 올려 모두에게 다시 전한다. in_at은 이 판이 들어온 때, in_first는 처음 들어온 때"""
-    was, n = {f['id']: f for f in old['facts']}, max([f.get('n', 0) for f in old['facts']] + [0])
+    was, n = {f['id']: f for f in old['facts']}, top(old)
+    mean = lambda f: json.dumps([f['day'], *({k: round(x, 2) if isinstance(x, float) else x for k, x in (f.get(c) or {}).items()} for c in ('v', 'prev')), f.get('eps_basis'), f.get('differs') or []], sort_keys=True)  # noqa: E731  글이 달라지는 칸만
     for f in sorted(facts.values(), key=lambda f: (f.get('known_at') or '', f['id'])):
         if f['state'] != ACTUAL:
             continue
         p = was.get(f['id']) or {}
-        fixed = p.get('state') == ACTUAL and p.get('v') != f['v']
+        fixed = p.get('state') == ACTUAL and mean(p) != mean(f)
         f['in_at'] = now if fixed else p.get('in_at') or now
         f['in_first'] = p.get('in_first') or p.get('in_at') or now
         f['rev'] = p.get('rev', 1) + fixed
@@ -562,6 +616,7 @@ def number(old, facts, now):
         if fixed or not p.get('n'):
             n += 1
         f['n'] = n if fixed or not p.get('n') else p['n']
+    return n
 
 
 def quiet(old, d):
@@ -603,12 +658,16 @@ def main():
         sys.exit(1 if due(load(hub, 'core/share/facts.json'), now) else 0)
     elif x.do == 'tell':
         me, d = getattr(x, 'as'), load(hub, 'core/share/facts.json')
-        text, ids, end = brief(d, now, on=set(x.which), batch=10 ** 6)
+        if me in TAKERS and x.ledger:
+            import board
+            board.place(x.ledger)                                    # 진짜 비공개 장부가 아니면 멈춘다
+        box = os.path.join(x.ledger, 'share') if me in TAKERS and x.ledger else os.path.join(hub, 'core/share')
+        last = [r for r in got_by(box, told=False).get(me, []) if r.get('at')] if me else []      # 이 앱이 마지막으로 다 읽은 뒤에 들어온 것부터. 처음이면 두 주 치
+        text, ids, end = brief(d, now, (last[-1]['at'] if last else iso(when(now) - dt.timedelta(days=14))) if me else None, set(x.which), last[-1].get('upto') if last else None, 10 ** 6)
         print('\n'.join(text), flush=True)
         if me:                                                       # 쓰기 전에 받은 기록. 비공개 앱은 장부에만 남긴다
             if me not in READERS or me in TAKERS and not x.ledger:
                 raise SystemExit(f'--as는 {", ".join(READERS)} 가운데 하나이고, 자산관리사는 --ledger가 있어야 합니다')
-            box = os.path.join(x.ledger, 'share') if me in TAKERS else os.path.join(hub, 'core/share')
             os.makedirs(os.path.join(box, 'seen/told'), exist_ok=True)
             with open(os.path.join(box, 'seen/told', f'{me}.jsonl'), 'a', encoding='utf-8') as o:
                 o.write(json.dumps({'at': now, 'facts': ids, 'upto': end}, ensure_ascii=False) + '\n')

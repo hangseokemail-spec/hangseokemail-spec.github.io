@@ -15,8 +15,9 @@ import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } fro
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261223q';
 import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261223q';
-import { duelScreen, VIEWS, chgStrip, openChg } from './duel.js?v=20261224f';
-import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261224j';
+import { duelScreen, VIEWS } from './duel.js?v=20261224f';
+import { askScreen, bindAsk, showAsk } from './today.js?v=20261224j';
+import { renderPb, gateOf } from './pb.js?v=20261224q';
 import { pull as pullLive, live, hm } from './live.js?v=20261223q';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261223q';
@@ -25,9 +26,10 @@ const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
 const AX_PROXY = { ai: 'QQQ', semi: 'SOXX', cyber: 'CIBR' };
 /* 12/11 22:13 물어보기 탭 뺌 → 22:18 석스님 "질문하기에 클로드 api 붙여서 바로 답하게 … 오퍼스 2명 협의체로" — 서버 API 협의체로 되살림 */
-const TABS = ['today', 'mine', 'account', 'judge', 'pick', 'act', 'ask', 'upload', 'history', 'backtest', 'report'];
+const TABS = ['today', 'acc', 'why', 'perf', 'port', 'account', 'judge', 'pick', 'act', 'ask', 'upload', 'history', 'backtest', 'report'];
 const SCOPED = ['account', 'judge', 'pick', 'act'];
-const FRONT = ['today', 'mine', 'ask']; /* 첫 화면 셋(12/22) — today.js */ /* 범위 막대 하나를 네 탭이 같이 씀(12/11 화면 개편) */
+const PB = ['today', 'acc', 'why', 'perf']; /* 첫 화면 넷(12/24 석스님 승인) — 그리기는 pb.js·pb.css. 이때는 옛 모양(data-old) 셋을 끈다 */
+const FRONT = [...PB, 'port', 'ask']; /* 범위 막대 하나를 네 탭이 같이 씀(12/11 화면 개편) */
 const KEEP = 20; /* 계좌마다 남기는 판단 수 */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -154,19 +156,11 @@ function marketOpen() {
   const us = at('America/New_York'), kr = at('Asia/Seoul'), wk = (x) => !['Sat', 'Sun'].includes(x.wd);
   return (wk(us) && us.m >= 570 && us.m <= 960) || (wk(kr) && kr.m >= 540 && kr.m <= 930);
 }
-/* 12/23 내 계좌의 비중과 수익률 줄만 지금 값으로 바꾼다. 다음 할 일과 조건은 확정 종가로 낸 판단 그대로 */
-function refreshMine() {
-  const old = $('.td-own', main); if (!old) return;
-  const box = document.createElement('div'); box.innerHTML = mineScreen(frontCtx()); if (!$('.td-own', box)) return;
-  const at = marketOpen() ? Math.max(0, ...D.accounts.flatMap((a) => (a.holdings || []).map((h) => live(h.key)?.at || 0))) : 0;
-  for (const k of ['.td-own', '.td-mix']) { const o = $(k, main), n = $(k, box); if (o && n && o.innerHTML !== n.innerHTML) o.innerHTML = n.innerHTML; }
-  const t = $('#pxAt', main); if (t) t.textContent = at ? ` 비중과 수익률은 ${hm(at)} 시세입니다.` : '';
-}
 async function tickPrices() {
   if (document.hidden || !currentUser()) return;
   await refreshPrices();
   if (tab === 'account' && $('#live') && !$('#renF')) drawLive(); /* 이름 고치는 중엔 다시 그리지 않음 */
-  if (tab === 'mine') refreshMine();
+  if (PB.includes(tab)) renderFour(); /* 비중·수익률·금액만 지금 값으로. 판단과 조건은 확정 종가로 낸 것 그대로 */
   if (tab === 'act') refreshAct(main);   /* 12/15 행동 요령 거리·단계·말을 지금 값으로 */
   if (tab === 'pick') refreshPick(main); /* 12/15 추천 수익률 비교·추천 뒤 숫자를 지금 값으로 */
 }
@@ -770,14 +764,17 @@ function go(t) { if (location.hash === `#${t}`) show(t); else location.hash = `#
 async function show(t) {
   if (String(t).startsWith('imp=')) history.replaceState(null, '', `${location.pathname}#account`); /* 없앤 옛 '바로 반영' 링크 — 주소에 남지 않게 지움 */
   t = String(t || '').split('=')[0] || 'today';
+  if (t === 'mine') t = 'acc'; /* 옛 '내 계좌' 주소 */
   tab = TABS.includes(t) ? t : 'today';
   if (tab !== 'report') document.title = '석스 자산관리사';
-  $$('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  $$('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === (tab === 'port' ? 'perf' : tab)));
+  $('.askb')?.setAttribute('aria-current', tab === 'ask' ? 'page' : 'false');
+  const four = PB.includes(tab); document.body.classList.toggle('pbm', four); $$('link[data-old]').forEach((l) => { l.disabled = four; });
   $$('#moreMenu [data-tab]').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
   if ($('#moreMenu')) $('#moreMenu').open = false;
   D = loadD();
   document.body.classList.toggle('rep', tab === 'report');
-  try { ({ today: renderToday, mine: renderMine, report: renderReport, account: renderAccount, judge: renderJudge, pick: renderPick, act: renderAct, ask: renderAsk, upload: renderUpload, history: renderHistory, backtest: renderBacktest })[tab](); }
+  try { ({ today: renderFour, acc: renderFour, why: renderFour, perf: renderFour, port: renderPort, report: renderReport, account: renderAccount, judge: renderJudge, pick: renderPick, act: renderAct, ask: renderAsk, upload: renderUpload, history: renderHistory, backtest: renderBacktest })[tab](); }
   catch (e) { console.error(e); main.innerHTML = `<p class="note warn">화면을 표시하다가 멈췄어요: ${esc(e.message)}</p>`; }
   if (tab === 'account') tickPrices().catch(() => {});
 }
@@ -896,21 +893,31 @@ const nameOfK = (k) => D.accounts.flatMap((x) => x.holdings || []).find((h) => h
 const noBook = () => `<p class="note warn">장부에 연결하지 못했어요${BOOK.err ? `(${esc(BOOK.err)})` : ''} — 계좌 탭에서 장부를 먼저 연결해 주세요.</p>`;
 const EARN = {};
 function earnOfSync(k) { if (!(k in EARN)) { EARN[k] = ''; earnDate(k).then((d) => { EARN[k] = d ? d.replace('(미국 날짜)', '').trim() : ''; const el = $(`tr.jrow[data-k="${CSS.escape(k)}"] td[data-l="다음 확인"]`); if (el && el.textContent === '–' && EARN[k]) el.textContent = `실적 ${EARN[k]}`; }).catch(() => {}); } return EARN[k] ? `실적 ${EARN[k]}` : ''; }
-/* 첫 화면 셋(12/22 석스님 승인) — 추천·내 계좌·물어보기. 그리기는 today.js, 보유·비중은 여기서 */
-/* 모두 팔아 비어 있어도 정리에 살 종목(plan)이 있으면 추천 화면에서 빼지 않는다(12/24) */
-const frontCtx = () => ({ accounts: D.accounts.filter((a) => hasAny(a) || !!BOOK.data?.screen?.accounts?.[a.id]?.plan), rowsOf: (id) => view(id).rows });
-function drawFront(html) {
-  main.innerHTML = BOOK.data ? html() : BOOK.err ? `${pendingNote()}${noBook()}` : '<p class="loading">장부를 여는 중…</p>';
-  bindPending(); bindFront();
+/* 모두 팔아 비어 있어도 정리에 살 종목(plan)이 있거나 추천이 있으면 빼지 않는다(12/24) */
+const frontAccs = () => D.accounts.filter((a) => hasAny(a) || !!BOOK.data?.screen?.accounts?.[a.id]?.plan || arr(BOOK.data?.perf?.acct?.accounts?.[a.id]?.rec?.rows).length > 0);
+/* 금액은 만 원까지. 만 원 아래는 원 단위로 */
+const wonTxt = (v) => { const m = Math.round(Math.abs(v) / 1e4), s = v < 0 ? '−' : '', n = (x) => x.toLocaleString('ko-KR'); return Math.abs(v) < 1e4 ? `${s}${n(Math.round(Math.abs(v)))}원` : m >= 1e4 ? `${s}${n(Math.floor(m / 1e4))}억${m % 1e4 ? ` ${n(m % 1e4)}만` : ''} 원` : `${s}${n(m)}만 원`; };
+const fourCtx = () => ({
+  accounts: frontAccs(), rowsOf: (id) => view(id).rows, totals, won: wonTxt, nameK: duelName, stance: STANCE, toast, fp: fpOf,
+  divs: divFc, perfs: async (id) => ({ me: await periodPerf(view(id).rows, [1, 3, 5]), spy: await benchPerf('SPY', [1, 3, 5]) }),
+  post: async (body) => { const r = await postBook(body), B = BOOK.data; if (B && r.answers) B.answers = r.answers; if (B && r.fills) B.fills = r.fills; if (body.kind) { await syncBook().catch(() => {}); D = loadD(); } },
+  go, full: (id) => { setScope(id); go('judge'); },
+});
+let fourTab = null;
+function renderFour() {
+  const f = $('#fresh'), P = BOOK.data?.perf?.acct, g = BOOK.data ? gateOf(P) : null, bad = g?.k === 'stale' || g?.k === 'broken';
+  const d = Object.values(P?.accounts || {}).map((x) => String(x?.gap?.asof || '')).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop();
+  if (f) { f.className = `fresh${bad ? ' bad' : ''}`; f.innerHTML = bad ? '확인 중' : d ? `${+d.slice(8)}일 종가<i>까지 반영</i>` : ''; }
+  if (!BOOK.data) {
+    fourTab = null;
+    main.innerHTML = BOOK.err ? `<div>${pendingNote()}<p>장부에 연결하지 못했습니다. ${BOOK.err === '잠금' ? '비밀번호로 이 기기의 잠금을 풀어 주세요.' : '잠시 뒤 다시 열어 주세요.'}</p></div>` : '<p class="loading">장부를 여는 중입니다.</p>';
+    bindPending(); if (BOOK.err === '잠금') unlockBox(); return;
+  }
+  const fresh = fourTab !== tab; fourTab = tab;
+  renderPb(main, tab, fourCtx(), fresh);
 }
-function bindFront() {
-  $$('[data-acc]', main).forEach((b) => b.onclick = () => { const y = scrollY, same = tab === 'mine'; pickAcc(b.dataset.acc); mineView = 'judge'; go('mine'); scrollTo(0, same ? y : 0); });
-  $$('[data-chg]', main).forEach((b) => b.onclick = () => { openChg(+b.dataset.chg); mineView = 'chg'; go('mine'); scrollTo(0, 0); });
-  $$('[data-full]', main).forEach((b) => b.onclick = () => { setScope(b.dataset.full); go('account'); scrollTo(0, 0); });
-}
-const renderToday = () => drawFront(() => chgStrip(BOOK.data.perf?.duel, duelName) + recScreen(frontCtx()));
-/* 내 계좌 탭 안의 네 화면 — 계좌별 판단 · 추천과 비교 · 차이 난 이유 · 바뀐 추천(12/23 석스님, 그리기는 duel.js) */
-let mineView = 'judge';
+/* 성적 › 모델 포트 넷 — 추천과 비교 · 차이 난 이유 · 바뀐 추천(12/23 석스님, 그리기는 duel.js) */
+let portView = 'duel';
 const duelName = (k) => { const s = BOOK.data?.screen?.names?.[k]; if (s) return s; const n = nameOfK(k); return n === k || /^\d/.test(k) ? n : `${n} (${k})`; };
 function duelCtx() {
   const A = D.accounts.filter(hasAny).map((a) => ({ id: a.id, owner: a.owner || '나', name: BOOK.data?.screen?.accounts?.[a.id]?.name || a.name })), own = [...new Set(A.map((a) => a.owner))];
@@ -918,13 +925,13 @@ function duelCtx() {
   const weightOf = (t, ids) => { const L = ids.map((i) => VW[i]).filter(Boolean), all = L.reduce((s, x) => s + x.v.total, 0); return all > 0 ? (L.reduce((s, x) => s + x.rows.filter((r) => r.key === t).reduce((q, r) => q + r.value, 0), 0) / all) * 100 : 0; };
   return { accounts: A, weightOf, groups: [['전체', A.map((a) => a.id)], ...(own.length > 1 ? own.map((o) => [o, A.filter((a) => a.owner === o).map((a) => a.id)]) : [])], nameOf: (id) => A.find((a) => a.id === id)?.name || id, nameK: duelName };
 }
-function renderMine() {
-  const nav = `<div class="du-nav du-seg" role="group" aria-label="내 계좌 보기" data-textfit="off">${[['judge', '계좌별 판단'], ...VIEWS].map(([k, n]) => `<button type="button" data-mv="${k}" aria-pressed="${mineView === k}">${n}</button>`).join('')}</div>`;
-  drawFront(() => `${nav}<div id="duelBox"></div>`);
-  $$('[data-mv]', main).forEach((b) => { b.onclick = () => { mineView = b.dataset.mv; renderMine(); }; });
-  const F = frontCtx(); /* 네 화면의 세로 길이를 맞추려고 계좌마다의 판단 화면(judges)도 넘긴다 */
-  if ($('#duelBox')) duelScreen($('#duelBox'), BOOK.data?.perf?.duel, { ...duelCtx(), judge: () => mineScreen(F), judges: () => F.accounts.map((x) => mineScreen(F, x.id)), go: (k) => { mineView = k; renderMine(); scrollTo(0, 0); } }, mineView);
-  bindFront();
+function renderPort() {
+  const nav = `<div class="du-nav du-seg" role="group" aria-label="모델 포트 넷 보기" data-textfit="off"><button type="button" data-back="1">‹ 성적</button>${VIEWS.map(([k, n]) => `<button type="button" data-mv="${k}" aria-pressed="${portView === k}">${n}</button>`).join('')}</div>`;
+  main.innerHTML = BOOK.data ? `${nav}<div id="duelBox"></div>` : BOOK.err ? `${pendingNote()}${noBook()}` : '<p class="loading">장부를 여는 중…</p>';
+  bindPending();
+  if ($('[data-back]', main)) $('[data-back]', main).onclick = () => go('perf');
+  $$('[data-mv]', main).forEach((b) => { b.onclick = () => { portView = b.dataset.mv; renderPort(); }; });
+  if ($('#duelBox')) duelScreen($('#duelBox'), BOOK.data?.perf?.duel, { ...duelCtx(), judge: () => '', judges: () => [], go: (k) => { portView = k === 'judge' ? 'duel' : k; renderPort(); scrollTo(0, 0); } }, portView);
 }
 function renderJudge() {
   fixScope();
@@ -983,7 +990,7 @@ async function boot() {
   $('#userBtn').textContent = u ? u.name : '로그인';
   $('#userBtn').onclick = () => { if (!u) { location.reload(); return; } if ($('#userBtn').dataset.sure) logout(true); else { $('#userBtn').dataset.sure = '1'; $('#userBtn').textContent = '한 번 더 누르면 로그아웃'; setTimeout(() => { delete $('#userBtn').dataset.sure; $('#userBtn').textContent = u.name; }, 3000); } };
   $('#hideBtn').onclick = () => { saveSettings({ hideAmounts: !settings().hideAmounts }); applyMask(); };
-  $$('.tabs button, #moreMenu [data-tab]').forEach((b) => b.onclick = () => go(b.dataset.tab));
+  $$('.tabs button, .askb, #moreMenu [data-tab]').forEach((b) => b.onclick = () => go(b.dataset.tab));
   if ($('#upBtn')) $('#upBtn').onclick = () => { upTo = accOf(scope)?.id || null; go('upload'); };
   if ($('#repMenu')) $('#repMenu').onclick = () => { repScope = scope; go('report'); };
   document.addEventListener('click', (e) => { const m = $('#moreMenu'); if (m?.open && !m.contains(e.target)) m.open = false; });
@@ -995,16 +1002,16 @@ async function boot() {
   /* 시세: 장중(미국·국내)이면 15초마다, 장 밖이면 5분마다. 화면 표시용이고 매수·매도 판단은 서버가 확정 종가로 한다 */
   let lastTick = Date.now();
   setInterval(() => { if (marketOpen() || Date.now() - lastTick > 29e4) { lastTick = Date.now(); tickPrices().catch(() => {}); } }, 15e3);
-  setInterval(() => { if (!document.hidden && currentUser()) syncBook().then((ok) => { if (ok && (SCOPED.includes(tab) || tab === 'today' || tab === 'mine') && !$('#renF') && !$('#addF') && !$('#accSheet:not([hidden])')) { const y = scrollY; show(tab); scrollTo(0, y); } }).catch(() => {}); }, 6e5);
+  setInterval(() => { if (!document.hidden && currentUser()) syncBook().then((ok) => { if (ok && (SCOPED.includes(tab) || PB.includes(tab) || tab === 'port') && !$('#renF') && !$('#addF') && !$('#accSheet:not([hidden])')) { const y = scrollY; show(tab); scrollTo(0, y); } }).catch(() => {}); }, 6e5);
   /* 추천이 바뀌면 열어 둔 화면에도 바로(12/23 석스님 "언제나 즉시성이 중요") — 추천·내 계좌를 보는 동안 1분마다, 돌아왔을 때 곧바로. 달라진 것이 있을 때만 다시 그림 */
-  const recSig = () => { const d = BOOK.data?.perf?.duel; return JSON.stringify([d, BOOK.data?.judgments?.all?.latest?.id, (d?.next || []).map((c) => Date.parse(c.close) <= Date.now())]); };
+  const recSig = () => { const d = BOOK.data?.perf?.duel; return JSON.stringify([d, BOOK.data?.perf?.acct?.made, BOOK.data?.screen?.at, BOOK.data?.synced_at, BOOK.data?.judgments?.all?.latest?.id, (d?.next || []).map((c) => Date.parse(c.close) <= Date.now())]); };
   let looking = false, drawn = null;
   const lookRec = async () => {
-    if (looking || document.hidden || !currentUser() || (tab !== 'today' && tab !== 'mine')) return;
+    if (looking || document.hidden || !currentUser() || !(PB.includes(tab) || tab === 'port')) return;
     looking = true;
     try {
       drawn ??= recSig(); if (!(await syncBook()) || drawn === recSig()) return;
-      if ((tab !== 'today' && tab !== 'mine') || $('#renF') || $('#addF') || $('#accSheet:not([hidden])') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+      if (!(PB.includes(tab) || tab === 'port') || $('#renF') || $('#addF') || $('#accSheet:not([hidden])') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
       const y = scrollY; await show(tab); scrollTo(0, y); drawn = recSig();   /* 글을 쓰는 중이라 못 그렸으면 다음 차례에 다시 봄 */
     } catch { /* 다음 차례에 */ } finally { looking = false; }
   };

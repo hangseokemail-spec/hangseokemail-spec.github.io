@@ -145,14 +145,32 @@ def work_ids(all_cards):
 TELLS = {'발표 PPT': '', '수업과 과학': '', '금융 앱': '앱', '가족 앨범': '앱', 'AI 작업실': '앱', '그 밖의 앱': '앱', '어린이 게임': '게임'}
 
 
+SNS = {'글과 문서': ('글', '한국 카드뉴스·표지'), '신문과 잡지': ('글', '사진')}   # 글, 카드뉴스, 사진에서 센 것(ai-tells/sns/정의.md)
+
+
 def tells(work, screen):
     """그 일에서 AI처럼 보이게 만드는 것 가운데 세어서 빼기로 정한 것(ai-tells/). 아직 세지 않은 일이면 아무것도 내지 않는다."""
+    if work in SNS:
+        print('\n■ 이러면 AI가 만든 것처럼 보인다 (글을 다 쓰면 python3 core/design/study/ai-tells/sns/글점검.py 글.md)')
+        for t in json.load(open(os.path.join(H, 'ai-tells', 'sns', '자료.json'), encoding='utf-8'))['특징']:
+            if t['갈래'] in SNS[work] and t['판정'] in ('빼기', '줄이기'):
+                print(f"- {t['이름']} → {t['대신']}")
+        return
+    pre = '' if '캐릭터' in screen else {'앱': 'ai-app-', '게임': 'ai-game-'}.get(TELLS.get(work), '')
+    if pre:   # 견본 카드에 티, 바꾸는 법, 판정이 함께 있다. 다 세지 못한 것은 그렇다고 적는다
+        rows = [c for c in cards() if c['id'].startswith(pre)]
+        rank = lambda c: ('빼기', '줄이기').index(v) if (v := c['values'].get('판정', '').split('.')[0].strip()) in ('빼기', '줄이기') else 2
+        if rows:
+            print('\n■ 이러면 AI가 만든 것처럼 보인다')
+        for c in sorted(rows, key=rank):
+            print(f"- [{c['id']}] {c['name']} → {c['values'].get('바꾸기', '')}" + (' (아직 확실하지 않음)' if rank(c) == 2 else ''))
+        return
     p = os.path.join(H, 'ai-tells', '캐릭터' if '캐릭터' in screen else TELLS.get(work, '없음'), 'tells.json')
     if not os.path.exists(p):
         return
     print('\n■ 이러면 AI가 만든 것처럼 보인다')
     for t in json.load(open(p, encoding='utf-8')):
-        if t.get('판정') == '빼기' or t.get('이름표') == '클로드 티':
+        if t.get('판정') in ('빼기', '줄이기') or t.get('이름표') == '클로드 티':
             print(f"- {t['이름']} → {t['대신']}")
 
 

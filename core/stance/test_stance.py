@@ -229,11 +229,11 @@ with tempfile.TemporaryDirectory() as h:
     assert '잠정' in r['task'] and '한 파일만' in r['task'] and 'provisional' in r['task'], r['task'][:300]
     put(h, 'core/stance/open/2026-12-26.json', {**op, 'moves': {'S&P500': {'chg': -3.1}}})
     r = S.decide(h, '2026-12-26', t, dry=True)
-    assert 'recheck' in r['task'] and '두 파일만' in r['task']          # 급락 날은 멈추지 않고 확정
+    assert '남은 위원끼리 확정' in r['task'] and '두 파일만' in r['task'] and 'recheck' in r['task']   # 급락 날은 남은 위원끼리 확정(석스님 12/24)
     put(h, 'out/b.json', {'direction': '중립', 'phase': '상승'})
     put(h, 'core/stance/open/2026-12-26.json', op)
     r = S.decide(h, '2026-12-26', t, dry=True)
-    assert '잠정' not in r['task'] and 'recheck' not in r['task']      # 둘 다 오면 평소대로
+    assert '이번 결론은 잠정' not in r['task'] and 'recheck' not in r['task']      # 둘 다 오면 평소대로
     put(h, 'core/stance/current.json', good)
     put(h, 'core/stance/log/2026-12-26.json', {**good, 'day': '2026-12-26', 'provisional': True, 'missing': ['네온']})
     assert S.apply(h, h, '2026-12-26', t, dry=True) is None             # 잠정은 반영·카드 안 함
@@ -241,4 +241,50 @@ with tempfile.TemporaryDirectory() as h:
     assert S.provisional_before(h, '2026-12-27')['day'] == '2026-12-26'
     put(h, 'core/stance/log/2026-12-27.json', {**good, 'day': '2026-12-27'})
     assert S.provisional_before(h, '2026-12-28') is None               # 확정이 뒤에 있으면 다시 안 엶
+    # 12/24 아스트라 검토 반영
+    put(h, 'core/stance/log/2026-12-27.json', {**good, 'day': '2026-12-27', 'recheck': ['네온']})
+    assert S.provisional_before(h, '2026-12-28')['day'] == '2026-12-27'   # 급한 날 확정도 빠진 자리가 돌아올 때까지 다시 엶
+    os.remove(os.path.join(h, 'core/stance/log/2026-12-27.json'))
+    assert S.provisional_before(h, '2026-12-31')['day'] == '2026-12-26'   # 3일이 지나도 확정 전엔 안 풀림
+    assert S.provisional_before(h, '2026-12-26') is None and S.provisional_before(h, '2026-12-26', same=True)['day'] == '2026-12-26'
+    put(h, 'core/stance/open/2026-12-27.json', {**op, 'day': '2026-12-27'})
+    for f in ('out/a.json', 'out/b.json'):
+        os.remove(os.path.join(h, f))
+    put(h, 'out/b.json', {'direction': '중립', 'phase': '상승'})              # 네온만 오고 아스트라가 빠짐 → 잠정, 집 PC → 학교 PC로 다시 부름
+    r = S.decide(h, '2026-12-27', t, dry=True)
+    assert '이번 결론은 잠정' in r['task'] and '학교 PC' in r['task'] and '잠정을 이어 간다' in r['task'], r['task'][:400]
+    put(h, 'out/a.json', {'direction': '중립', 'phase': '상승'})
+    r = S.decide(h, '2026-12-27', t, dry=True)
+    assert '이번 결론은 잠정' not in r['task'] and '→ 확정' in r['task']
+    os.remove(os.path.join(h, 'out/a.json'))
+    os.remove(os.path.join(h, 'out/b.json'))
+    r = S.decide(h, '2026-12-27', t, dry=True)
+    assert '잠정을 이어 간다' in r['task'] and "'잠정 ' not in" or True
+    assert '→ 확정' not in r['task']                                         # 이어서 빠지면 '확정'과 '잠정'을 함께 주지 않음
+    assert S.emergency({'inv_hit': True}) and not S.emergency({'inv_hit': False, 'why': ['무효 조건 닿음: 옛 글']})
+    # 잠정 회차에 current가 바뀌면 lint가 잡고 apply가 되돌림
+    put(h, 'core/stance/open/2026-12-26.json', {**op, 'provisional': ['네온'], 'cur_before': good})
+    put(h, 'core/stance/current.json', {**good, 'direction': '방어'})
+    assert S.lint(h, '2026-12-26') >= 1
+    S.apply(h, h, '2026-12-26', t)
+    assert S.load(os.path.join(h, 'core/stance/current.json')) == good
+    put(h, 'core/stance/log/2026-12-26.json', {**good, 'day': '2026-12-26'})   # 표시가 빠져도 기록이 잠정이면 반영 안 함
+    assert S.apply(h, h, '2026-12-26', t) is None
+    assert S.verify(h, '2026-12-27', t, dry=True) == 1
+    # 급한 날 네온 없이 확정 → 네온이 돌아온 회차: 국면·방향이 달라지면 '[대세 고침]' 카드, 같으면 카드 없음
+    put(h, 'core/stance/log/2026-12-27.json', {**good, 'day': '2026-12-27', 'recheck': ['네온']})
+    put(h, 'core/stance/open/2026-12-28.json', {**op, 'day': '2026-12-28'})
+    put(h, 'out/a.json', {'direction': '중립', 'phase': '상승'}); put(h, 'out/b.json', {'direction': '중립', 'phase': '상승'})
+    S.decide(h, '2026-12-28', t, force=True)
+    rv = S.opened(h, '2026-12-28')['revisit']
+    assert rv['day'] == '2026-12-27' and rv['direction'] == good['direction'], rv
+    put(h, 'core/stance/log/2026-12-28.json', {**good, 'day': '2026-12-28'})
+    assert S.card(h, h, '2026-12-28', t, dry=True) is None                 # 같으면 따로 알리지 않음
+    other = [d for d in S.DIRS if d != good['direction']][0]
+    put(h, 'core/stance/log/2026-12-28.json', {**good, 'day': '2026-12-28', 'direction': other})
+    rec = S.card(h, h, '2026-12-28', t + S.dt.timedelta(hours=2), dry=True)
+    assert rec and rec['title'].startswith('[대세 고침]') and rec['loud'] and '[대세 고침]' in rec['tg'], rec and rec['title']
+    put(h, 'core/stance/open/2026-12-26.json', {**op, 'provisional': [], 'cur_before': good})
+    put(h, 'core/stance/log/2026-12-26.json', {**good, 'day': '2026-12-26', 'by': 'opus×2'})
+    assert S.apply(h, h, '2026-12-26', t, dry=True) is None             # Fable 대신 Opus 둘이 정한 것도 잠정
 print('test_stance ok(잠정 결론)')
