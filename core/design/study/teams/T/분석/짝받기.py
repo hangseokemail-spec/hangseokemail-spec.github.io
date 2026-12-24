@@ -80,9 +80,9 @@ def movie(o, n):
     print('짝', k)
 
 
-def deck(o, n):
+def deck(o, n, first=12):
     C = ['design', 'business', 'education', 'technology', 'science', 'research', 'marketing-seo', 'how-to-diy']; k = 0; seen = set()
-    for pg in range(12, 700, 8):
+    for pg in range(first, 760, 8):
         for c in C:
             if k >= n: break
             x = get(f'https://speakerdeck.com/c/{c}?page={pg}')
@@ -172,5 +172,5 @@ def mag(o, n):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('kind', choices=['movie', 'deck', 'site', 'mag']); p.add_argument('out'); p.add_argument('--n', type=int, default=420); a = p.parse_args()
-    {'movie': movie, 'deck': deck, 'site': site, 'mag': mag}[a.kind](Out(a.out), a.n)
+    p.add_argument('kind', choices=['movie', 'deck', 'site', 'mag']); p.add_argument('out'); p.add_argument('--n', type=int, default=420); p.add_argument('--first', type=int, default=12, help='deck에서 처음 볼 쪽. 모자라면 16으로 한 번 더'); a = p.parse_args()
+    f = {'movie': movie, 'deck': deck, 'site': site, 'mag': mag}[a.kind]; f(Out(a.out), a.n, **({'first': a.first} if a.kind == 'deck' else {}))
