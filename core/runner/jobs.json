@@ -16903,6 +16903,11 @@
   },
   "oom_retry": 1,
   "repos": {
+   "hangseokemail-spec.github.io": {
+    "own_sparse_exclude": ["/core/design/**/*.jpg", "/core/design/**/*.png", "/core/design/**/*.webp", "/core/design/**/*.pptx", "/city-monster/video/"],
+    "own_full": ["deploy"],
+    "about": "작업용 따로 사본에는 디자인 연구 그림·발표 파일을 안 펼침(12/24 디스크 90%). 그 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음"
+   },
    "news-data": {
     "sparse_exclude": [
      "/data/drafts/"
