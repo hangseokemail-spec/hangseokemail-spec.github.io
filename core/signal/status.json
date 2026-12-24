@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T12:27:54+09:00",
+ "updated": "2026-12-24T12:36:43+09:00",
  "letters": {
-  "core/b/inbox/20261223-0900-b-디자인연구-D3.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T08:19:37+09:00",
-   "not_before": "2026-12-23T09:00:00+09:00",
-   "note": "일감 '할 때'"
-  },
   "core/b/inbox/20261223-0940-b-디자인연구-C3.md": {
    "app": "b",
    "status": "deferred",
@@ -494,6 +487,12 @@
    "status": "fired",
    "at": "2026-12-24T12:27:54+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNv5Py2uHdwr3UFAani"
+  },
+  "core/signal/hq/inbox/20261224-1233-서버-디스크-90.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-24T12:36:43+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNutvvms2ouk5xB8WEG"
   }
  }
 }
