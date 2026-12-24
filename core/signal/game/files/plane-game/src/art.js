@@ -29,7 +29,7 @@ const Art = (() => {
   const A = { foes, tint, plane, pilot, glide, dart, ball, sheet, boss, clouds, bg: {}, poly, lit, mix, real: false };
   // 캐릭터 시트에 맞춰 만든 그림. [이름, 화면 너비]. 높이는 그림 비율대로
   A.open = []; A.tint = ['#b9d91e', '#ff7a1f', '#ff4fa3', '#e0244f', '#2b3f9a', '#ffc91f'];
-  const LIST = [['foe0', 57.7], ['foe1', 83.8], ['foe2', 95.8], ['foe3', 87.7], ['foe4', 105.8], ['foe5', 165.8], ['open0', 57.7], ['open1', 83.8], ['open2', 95.8], ['open3', 87.7], ['open4', 105.8], ['open5', 165.8], ['ddakji', 39.2], ['boss', 347.7], ['cloud0', 230], ['cloud1', 230], ['cloud2', 130], ['ball', 62], ['station', 250], ['dart', 15], ['town', 390], ['hero', 126], ['bank', 109], ['jet', 66.5], ['torn', 111.5], ['glide', 104], ['tail', 30.5]];
+  const LIST = [['foe0', 57.7], ['foe1', 83.8], ['foe2', 95.8], ['foe3', 115], ['foe4', 125], ['foe5', 200], ['open0', 57.7], ['open1', 83.8], ['open2', 95.8], ['open3', 115], ['open4', 125], ['open5', 200], ['ddakji', 39.2], ['boss', 347.7], ['cloud0', 230], ['cloud1', 230], ['cloud2', 130], ['ball', 62], ['station', 250], ['dart', 15], ['town', 390], ['hero', 100], ['bank', 86.5], ['jet', 52.8], ['torn', 88.5], ['glide', 82.5], ['tail', 24.2]];
   A.ready = Promise.all(LIST.map(([k, w]) => new Promise(ok => { const i = new Image(); i.onload = () => { const o = { img: i, w, h: w * i.naturalHeight / i.naturalWidth }, n = +k.slice(-1); if (/^foe/.test(k)) A.foes[n] = o; else if (/^open/.test(k)) A.open[n] = o; else if (/^cloud/.test(k)) A.clouds[n] = o; else A[k] = o; ok() }; i.onerror = ok; i.src = 'art/' + k + '.webp' })));
   return A;
 })();
