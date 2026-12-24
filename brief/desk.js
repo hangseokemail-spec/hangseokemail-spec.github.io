@@ -562,7 +562,7 @@ function dkSec(past, lead) {
   // S&P 500 줄의 1일은 왼쪽 지표판 S&P 500 칸과 같은 숫자라 싣지 않는다(같은 숫자 두 번 금지)
   const row = x => `<tr data-sec="${esc(x.etf)}" class="${x.etf === 'SPY' ? 'spy' : ''}"><th>${esc(x.etf === 'SPY' ? 'S&P 500' : x.s)}</th>${DK_SP.map(([k]) => x.etf === 'SPY' && k === 'd1' ? '<td class="ref" title="왼쪽 지표판 S&amp;P 500 칸">←</td>' : td(x, k)).join('')}</tr>`;
   const stale = past && String(sec.asof || '').slice(0, 10) > B.cut;
-  return `<section class="dk-sec" aria-label="섹터 강도"><h2 class="dk-h">섹터 강도${stale ? ' <span class="dk-now">지금 자료</span>' : ''} <small>11개 업종 · ${esc(sdate(String(sec.asof || '').slice(0, 10)))} 종가 · 항목 이름을 누르면 정렬 · 줄을 누르면 막대</small></h2>${lead || ''}
+  return `<section class="dk-sec" aria-label="섹터 강도"><h2 class="dk-h">섹터 강도${stale ? ' <span class="dk-now">지금 자료</span>' : ''} <small>11개 업종, ${esc(sdate(String(sec.asof || '').slice(0, 10)))} 종가</small></h2>${lead || ''}
     <table class="dk-st" data-textfit="off"><colgroup><col class="c0"><col><col><col><col></colgroup><thead><tr><th></th>${DK_SP.map(([k, n]) => `<th class="srt${k === S.k ? ' on' : ''}" aria-sort="${k === S.k ? (S.d < 0 ? 'descending' : 'ascending') : 'none'}"><button type="button" data-ssort="${k}" title="누르면 이 기간 순 · 한 번 더 누르면 반대">${n}<i>${k === S.k ? (S.d < 0 ? '▼' : '▲') : '↕'}</i></button></th>`).join('')}</tr></thead><tbody>${L.map(row).join('')}${spy ? row(spy) : ''}</tbody></table></section>`;
 }
 B.desk = (e, sub) => {
@@ -588,10 +588,10 @@ B.deskAfter = (el, e) => {
   const bindSort = () => el.querySelectorAll('[data-ssort]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const k = b.dataset.ssort, S = B.secSort;
     B.secSort = {k, d: S.k === k ? -S.d : -1}; const w = el.querySelector('.dk-secw'); if (!w) return; w.innerHTML = dkSec(!!B.cut, dkLead(e, (e && e.nums) || {})); B.bind(w); bindSort(); });
   bindSort();
-  const slot = el.querySelector('#dk-flow'), cut = B.cut;
-  need('w1.js?v=18').then(() => window.BRIEF_W1 && window.BRIEF_W1.deskFlow ? window.BRIEF_W1.deskFlow(slot, cut) : false)
-    .then(ok => { if (!ok && slot) slot.innerHTML = '<p class="note">심리·유동성 지표를 읽지 못했습니다.</p>'; else if (slot && typeof gloss === 'function') gloss(slot); })
-    .catch(() => { if (slot) slot.innerHTML = '<p class="note">심리·유동성 지표를 읽지 못했습니다.</p>'; });
+  const slot = el.querySelector('#dk-flow'), cut = B.cut, miss = () => { slot.innerHTML = '<p class="note">심리·유동성 지표를 읽지 못했습니다.</p>'; slot.parentElement.classList.add('nof'); };   // 못 읽은 날은 섹터 강도 표가 끝선까지 내려온다
+  need('w1.js?v=19').then(() => window.BRIEF_W1 && window.BRIEF_W1.deskFlow ? window.BRIEF_W1.deskFlow(slot, cut) : false)
+    .then(ok => { if (!ok && slot) miss(); else if (slot && typeof gloss === 'function') gloss(slot); })
+    .catch(() => { if (slot) miss(); });
 };
 
 /* ---------- 실적 탭 한 쪽 (12/12 석스님 "데스크를 나눠서 실적 칸 하나 더. 다가오는 발표 캘린더를 위로. 매일 어닝콜이나 실적 자료 분석된 거 보여주고, 없음 말고(숨김)") ----------

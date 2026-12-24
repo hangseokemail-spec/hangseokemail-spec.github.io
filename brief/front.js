@@ -9,6 +9,8 @@
 (() => {
 const DAY = 864e5, dn = s => Date.parse(s + 'T00:00:00Z') / DAY, iso = d => new Date(d).toISOString().slice(0, 10), kst = t => new Date(t.getTime() + 9 * 36e5);
 const C = {ink: '#14232e', mute: '#5b6b75', up: '#c62f2f', dn: '#2456c8', rule: '#cbd5d9', hair: '#e6ecee'};
+// 답의 색 [글자와 선, 구역 바탕]: 산다 초록, 기다린다 노랑, 줄이거나 사지 않는다 빨강(석스님 2026-12-24, 타점과 펀더멘털 저울도 같다). 오름과 내림은 C.up·C.dn 그대로
+const ANS = {buy: ['#0b8a4b', '#e6f4ec'], wait: ['#8a5f00', '#fdf3da'], stop: ['#d6332a', '#fbecea']};
 const n0 = v => Math.round(v).toLocaleString('en-US'), sg = (v, d = 1) => pct(v, d);
 
 /* ---------- 그림 도우미(실적·ETF도 같이 씀) ---------- */
@@ -109,9 +111,9 @@ const stOf = f => f.stance && f.stance.entry ? f.stance : f.n_alarm == null ? {e
 function gates(V, e, latest, close) {
   if (latest && V && Array.isArray(V.flips) && Math.abs(dn(V.asof) - dn(String(e.asof).slice(0, 10))) <= 4) {
     const up = V.flips.filter(f => f.side === '위' && f.price > close).sort((a, b) => a.price - b.price)[0], lo = V.flips.filter(f => f.side === '아래' && f.price < close).sort((a, b) => b.price - a.price)[0], st = V.stance || {};
-    const buy = f => !!f && stOf(f).entry === 'buy', act = f => { const n = stOf(f); return n.holder !== 'hold' && n.holder !== st.holder ? '줄입니다' : n.entry === 'buy' ? (st.entry === 'buy' ? '계속 삽니다' : '새로 삽니다') : n.entry === 'avoid' ? '사지 않습니다' : st.entry === 'buy' ? '새로 사기를 멈춥니다' : '계속 기다립니다'; }, d = f => f.days > 1 ? ` ${['', '', '이틀', '사흘'][f.days] || f.days + '일'}` : ' 하루';
-    return {V, st, up: up && {p: up.price, h: up.id === 'bottom' ? '바닥 확인' : '추세 상승', a: act(up), n: `위에서${d(up)}`, buy: buy(up)},
-      lo: lo && {p: lo.price, h: lo.id === 'deadcat' ? '헛반등' : '추세 하락', a: act(lo), n: `아래에서${d(lo)}`}, mid: st.entry === 'buy' ? '이 사이에서는 그대로 삽니다' : st.entry === 'avoid' ? '이 사이에서는 사지 않습니다' : '이 사이에서는 기다립니다'};
+    const buy = f => !!f && stOf(f).entry === 'buy', act = f => { const n = stOf(f); return n.holder !== 'hold' && n.holder !== st.holder ? '줄입니다' : n.entry === 'buy' ? (st.entry === 'buy' ? '계속 삽니다' : '새로 삽니다') : n.entry === 'avoid' ? '사지 않습니다' : st.entry === 'buy' ? '새로 사기를 멈춥니다' : '계속 기다립니다'; }, tone = s => /줄입니다|사지 않습니다/.test(s) ? 'stop' : /(새로|계속) 삽니다/.test(s) ? 'buy' : 'wait', d = f => f.days > 1 ? ` ${['', '', '이틀', '사흘'][f.days] || f.days + '일'}` : ' 하루';
+    return {V, st, up: up && {p: up.price, h: up.id === 'bottom' ? '바닥 확인' : '추세 상승', a: act(up), k: tone(act(up)), n: `위에서${d(up)}`, buy: buy(up)},
+      lo: lo && {p: lo.price, h: lo.id === 'deadcat' ? '헛반등' : '추세 하락', a: act(lo), k: tone(act(lo)), n: `아래에서${d(lo)}`}, mid: st.entry === 'buy' ? '이 사이에서는 그대로 삽니다' : st.entry === 'avoid' ? '이 사이에서는 사지 않습니다' : '이 사이에서는 기다립니다'};
   }
   const R = ((e.brief || {}).ifthen || []).filter(r => r && r.series === 'spx' && r.value), up = R.filter(r => /^>/.test(r.op) && r.value > close).sort((a, b) => a.value - b.value)[0], lo = R.filter(r => /^</.test(r.op) && r.value < close).sort((a, b) => b.value - a.value)[0];
   const g = r => r && {p: r.value, h: '판단을 바꿀 선', a: '', n: `${sdate(r.by)}까지`}; return {up: g(up), lo: g(lo), mid: ''};
@@ -122,36 +124,39 @@ function mainChart(px, G, EV, pick) {
   return (W, H) => {
     const sm = W < 620, B = 30, all = px.slice(sm ? -34 : -58), close = all[all.length - 1][1], vs = all.map(p => p[1]).concat([G.up && G.up.p, G.lo && G.lo.p].filter(Boolean));
     let lo = Math.min(...vs), hi = Math.max(...vs); if (hi === lo) { hi += Math.max(1, hi * .01); lo -= Math.max(1, lo * .01); } const pad = (hi - lo) * .1; lo -= pad * 1.7; hi += pad * 1.3;
+    const cu = ANS[G.up && G.up.k] || [C.up, '#fbecea'], cl = ANS[G.lo && G.lo.k] || [C.dn, '#e9effb'];   // 답이 없는 지난 호의 선은 오름과 내림의 색
     const nx = W * (sm ? .52 : .63), yb = H - B, GL = 46, X = i => GL + i / (all.length - 1) * (nx - GL), Y = v => 8 + (hi - v) / (hi - lo) * (yb - 8), ny = Y(close); let g = '';
     const step = [50, 100, 200, 250, 500].find(s => (hi - lo) / s <= 6) || 1000;
     for (let v = Math.ceil(lo / step) * step; v < hi; v += step) { const y = Y(v); if (y > 14 && y < yb - 8) g += L(GL, y, nx, y, C.hair, 1) + T(0, y + 5, n0(v), {s: 14, w: 500, f: '#6d7d86'}); }
-    if (G.up) g += `<rect x="${nx}" y="0" width="${W - nx}" height="${Y(G.up.p).toFixed(1)}" fill="#fbecea"/>`;
-    if (G.lo) g += `<rect x="${nx}" y="${Y(G.lo.p).toFixed(1)}" width="${W - nx}" height="${(yb - Y(G.lo.p)).toFixed(1)}" fill="#e9effb"/>`;
+    if (G.up) g += `<rect x="${nx}" y="0" width="${W - nx}" height="${Y(G.up.p).toFixed(1)}" fill="${cu[1]}"/>`;
+    if (G.lo) g += `<rect x="${nx}" y="${Y(G.lo.p).toFixed(1)}" width="${W - nx}" height="${(yb - Y(G.lo.p)).toFixed(1)}" fill="${cl[1]}"/>`;
     // 달 표시
     let mo = ''; all.forEach((p, i) => { const m = p[0].slice(5, 7); if (m !== mo) { if (mo && X(i) < nx - 40) g += L(X(i), yb, X(i), yb + 5, '#9aa7ae', 1) + T(X(i) + 4, yb + 19, +m + '월', {f: C.mute}); mo = m; } });
     // 일정 자리: 오늘 뒤는 날짜 간격이 아니라 차례대로 같은 간격, 아래 카드와 같은 번호
     const cw = (W - nx) / Math.max(1, EV.length), x0 = nx + Math.max(cw / 2, sm ? 0 : 94), ex = i => EV.length > 1 ? x0 + (W - Math.min(cw / 2, 40) - x0) * i / (EV.length - 1) : x0;   // 첫 줄이 지금 값의 글을 가르지 않게
-    EV.forEach((q, i) => { const x = ex(i), on = i === pick; g += L(x, 0, x, yb, on ? C.ink : '#b9c5ca', on ? 1.5 : 1, on ? '' : 'stroke-dasharray="2 5"'); });
+    const box = [], TB = (x, y, t, o) => { const s = o.s || 14, w = [...String(t)].reduce((a, c) => a + (/[가-힣]/.test(c) ? .9 : c === ' ' ? .28 : .6), 0) * s; box.push([o.a === 'end' ? x - w : x, o.a === 'end' ? x : x + w, y - s, y + s * .35]); return T(x, y, t, o); };   // 일정의 세로선은 글이 있는 자리에서 끊는다
+    g += '<!--ev-->';
     g += L(0, yb, W, yb, '#9aa7ae', 1) + L(nx, 0, nx, yb, C.ink, 1);
     // 답이 바뀌는 선은 지난 흐름 위로도 끝까지 그어 어디쯤이었는지 보인다
-    const gate = (q, c, top) => { if (!q) return; const y = Y(q.p), r = (q.p / close - 1) * 100; g += L(GL, y, nx, y, c, 1.4, 'stroke-dasharray="6 5"') + L(nx, y, W, y, c, 2.6);
-      const t1 = q.a ? `${q.h}. ${q.a}` : q.h, t2 = `${n0(q.p)} ${q.n}`, s1 = sm ? 14.5 : 18, bg = c === C.up ? (top ? '#fbecea' : 1) : top ? 1 : '#e9effb', a = top ? [y - 34, y - 12] : [y + 25, y + 47];
+    const gate = (q, up, top) => { if (!q) return; const [c, tint] = up ? cu : cl, dir = up ? C.up : C.dn; const y = Y(q.p), r = (q.p / close - 1) * 100; g += L(GL, y, nx, y, c, 1.4, 'stroke-dasharray="6 5"') + L(nx, y, W, y, c, 2.6);
+      const t1 = q.a ? `${q.h}. ${q.a}` : q.h, t2 = `${n0(q.p)} ${q.n}`, s1 = sm ? 14.5 : 18, bg = up === top ? tint : 1, a = top ? [y - 34, y - 12] : [y + 25, y + 47];
       // 지금 값에서 그 선까지 남은 거리: 점에서 선까지 굵은 막대와 값
-      if (Math.abs(y - ny) > 12) g += L(nx, ny, nx, y, c, 5, 'stroke-opacity=".85"'); g += T(nx + 12, top ? y - 12 : y + 25, sg(r), {s: sm ? 15 : 18, w: 820, f: c, h: bg});
-      if (sm && q.a) { g += T(W - 8, a[0] - (top ? 18 : 0), q.h, {a: 'end', s: s1, w: 800, f: c}) + T(W - 8, a[0] + (top ? 0 : 18), q.a, {a: 'end', s: 14, w: 700, f: c}) + T(W - 8, a[1] + (top ? 0 : 18), n0(q.p), {a: 'end', s: 14, f: c}); return; }
-      g += T(W - 12, a[0], t1, {a: 'end', s: s1, w: 800, f: c, h: bg}) + T(W - 12, a[1], t2, {a: 'end', s: 15, f: c, h: bg}); };
+      if (Math.abs(y - ny) > 12) g += L(nx, ny, nx, y, dir, 5, 'stroke-opacity=".85"'); g += TB(nx + 12, top ? y - 12 : y + 25, sg(r), {s: sm ? 15 : 18, w: 820, f: dir, h: bg});
+      if (sm && q.a) { g += TB(W - 8, a[0] - (top ? 18 : 0), q.h, {a: 'end', s: s1, w: 800, f: c}) + TB(W - 8, a[0] + (top ? 0 : 18), q.a, {a: 'end', s: 14, w: 700, f: c}) + TB(W - 8, a[1] + (top ? 0 : 18), n0(q.p), {a: 'end', s: 14, f: c}); return; }
+      g += TB(W - 12, a[0], t1, {a: 'end', s: s1, w: 800, f: c, h: bg}) + TB(W - 12, a[1], t2, {a: 'end', s: 15, f: c, h: bg}); };
     const roomUp = G.up && Y(G.up.p) > (sm ? 58 : 46), hp = `<path d="M${all.map((p, i) => X(i).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="${C.ink}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
-    gate(G.up, C.up, roomUp || !G.up); gate(G.lo, C.dn, G.lo && yb - Y(G.lo.p) < (sm ? 78 : 64));   // 바닥에 붙은 선은 글을 선 위에
-    if (G.mid && G.up && G.lo && Y(G.lo.p) - Y(G.up.p) > 40) g += T(W - (sm ? 8 : 12), sm ? ny + 20 : (Y(G.up.p) + Y(G.lo.p)) / 2 + 5, G.mid, {a: 'end', s: sm ? 14 : 15.5, w: 650, f: '#2c3d48', h: 1});
+    gate(G.up, true, roomUp || !G.up); gate(G.lo, false, !!G.lo && yb - Y(G.lo.p) < (sm ? 78 : 64));   // 바닥에 붙은 선은 글을 선 위에
+    if (G.mid && G.up && G.lo && Y(G.lo.p) - Y(G.up.p) > 40) g += TB(W - (sm ? 8 : 12), sm ? ny + 20 : (Y(G.up.p) + Y(G.lo.p)) / 2 + 5, G.mid, {a: 'end', s: sm ? 14 : 15.5, w: 650, f: '#2c3d48', h: 1});
     g += hp;
     const val = all.map(p => p[1]), ih = val.indexOf(Math.max(...val)), il = val.indexOf(Math.min(...val)), lab = i => `${+all[i][0].slice(5, 7)}월 ${+all[i][0].slice(8, 10)}일 ${n0(val[i])}`, an = i => X(i) < 70 ? 'start' : X(i) > nx - 70 ? 'end' : 'middle';
     if (ih < all.length - 3) g += `<circle cx="${X(ih)}" cy="${Y(val[ih])}" r="3.5" fill="${C.ink}"/>` + T(X(ih), Y(val[ih]) - 10, lab(ih), {a: an(ih), h: 1, f: '#2c3d48'});
     if (il < all.length - 1) g += `<circle cx="${X(il)}" cy="${Y(val[il])}" r="3.5" fill="${C.ink}"/>` + T(X(il), Y(val[il]) + 21, lab(il), {a: an(il), h: 1, f: '#2c3d48'});
     const up2 = G.lo && Y(G.lo.p) > ny ? Math.max(0, Math.min(25 - (Y(G.lo.p) - ny), G.up ? ny - Y(G.up.p) - 18 : 99)) : 0;   // 아래 선에 바짝 붙은 날은 값과 날짜를 위로 올린다
-    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? T(nx + 12, ny - 3, n0(close), {s: 15, w: 800, h: 1}) : T(nx + 14, ny + 2 - up2, n0(close), {s: 17, w: 800, h: 1}) + T(nx + 14, ny + 19 - up2, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
+    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? TB(nx + 12, ny - 3, n0(close), {s: 15, w: 800, h: 1}) : TB(nx + 14, ny + 2 - up2, n0(close), {s: 17, w: 800, h: 1}) + TB(nx + 14, ny + 19 - up2, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
     if (!sm && EV[pick]) { const a = ex(pick), b = W / EV.length * (pick + .5), m = H + 6; g += `<path d="M${a.toFixed(1)} ${yb}V${m}H${b.toFixed(1)}V${H + 22}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>`; }   // 고른 번호와 아래 카드를 한 줄로 잇는다
     EV.forEach((q, i) => { const x = ex(i), on = i === pick; g += `<g data-e="${i}" style="cursor:pointer"><circle cx="${x.toFixed(1)}" cy="${yb}" r="${on ? 13 : 11}" fill="${on ? C.ink : '#fff'}" stroke="${on ? C.ink : '#7a8992'}" stroke-width="1.5"/>` + T(x, yb + 5, i + 1, {a: 'middle', w: 800, f: on ? '#fff' : C.ink}) + '</g>'; });
-    return g;
+    let ev = ''; EV.forEach((q, i) => { const x = ex(i), on = i === pick; let y = 0; box.filter(b => b[0] - 5 < x && x < b[1] + 5).map(b => [b[2] - 3, b[3] + 3]).concat([[yb, yb]]).sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { if (a > y + 2) ev += L(x, y, x, a, on ? C.ink : '#b9c5ca', on ? 1.5 : 1, on ? '' : 'stroke-dasharray="2 5"'); y = Math.max(y, b); }); });
+    return g.replace('<!--ev-->', ev);
   };
 }
 
@@ -227,11 +232,11 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   let cal = ''; try { cal = latest && BB && BB.cal ? BB.cal(F.cal_look) : ''; } catch (err) { console.warn('[첫 장] 일정 달력', err); }   // 이번 주 큰 지표와 실적 전부는 창으로
   const hx = (okPx ? '<button type="button" class="fr-hot" data-ta>S&amp;P 500 봉 차트 ›</button>' : '') + (cal ? '<button type="button" class="fr-hot" data-cal>이번 주 일정 전체 ›</button>' : '') + (o.earnN ? `<a class="fr-hot" href="#earn${day}">최근 7일 어닝콜 ${o.earnN}건 ›</a>` : ''), hd = hx ? o.head.replace(/<\/p>\s*$/, `<span class="fr-hs">${hx}</span></p>`) : o.head;
   el.innerHTML = `${hd}<div class="nf">
-    <header class="nf-lead"><h1 class="nf-h" data-textfit="off">${h1 || '총평 빠짐'}</h1><dl class="nf-do">${todo.map(([a, b, c]) => `<div><dt>${a}</dt><dd${c ? ' data-call' : ''}>${b}</dd></div>`).join('')}</dl></header>
+    <header class="nf-lead"><h1 class="nf-h" data-textfit="off">${String(h1 || '총평 빠짐').replace(/<br>/g, ' <br>')}</h1></header>
     <div class="nf-mid">
       <section class="nf-main" aria-label="S&amp;P 500과 다가오는 일정">${okPx ? ch('nf-ch', 'S&P 500 석 달 흐름과 판단이 바뀌는 선') : '<div class="empty">지수 흐름을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'}
         ${EV.length ? `<ol class="nf-ev" style="--n:${EV.length}">${EV.map((q, i) => `<li><button type="button" data-e="${i}" aria-pressed="false"${q.gone ? ' class="gone"' : ''} data-textfit="off"><span class="a"><i>${i + 1}</i><b class="num">${+q.d.slice(5, 7)}/${+q.d.slice(8)}</b><em>${wkd(q.d)}</em><u>${q.gone ? '지남' : ['오늘', '내일', '모레'][dn(q.d) - dn(now)] || `${dn(q.d) - dn(now)}일 뒤`}</u></span><span class="w">${esc(short(q.what))}</span></button></li>`).join('')}</ol>` : ''}</section>
-      <aside class="nf-side" aria-live="polite"></aside>
+      <div class="nf-r"><aside class="nf-side" aria-live="polite"></aside><dl class="nf-do">${todo.map(([a, b, c]) => `<div><dt>${a}</dt><dd${c ? ' data-call' : ''}>${b}</dd></div>`).join('')}</dl></div>
     </div>
     <div class="nf-low">
       <section class="nf-c nf-mv"><h2 data-textfit="off">${mv ? esc(mv.t) : '어제 움직인 것'}</h2>${mv ? `<p class="sb">${esc(sdate(asof))} 하루 등락률</p>` + ch('nf-bar', '하루 등락률') : '<p class="note">이 판에는 하루 등락률 자료가 부족합니다.</p>'}</section>
@@ -247,7 +252,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
     const fail = err => { if (err) console.warn('[석스 콜]', err); RP = null; if (live()) box.innerHTML = '<h2>석스 콜</h2><p>답을 읽지 못했습니다. <a href="/pb/">석스 콜에서 직접 보기</a></p>'; };
     recLoad().then(a => { if (!live()) return; const q = recOf(...a); if (!q) return fail(); let turn = 0;
       const dd = el.querySelector('[data-call]'); if (dd && !q.val.length) dd.textContent = q.out ? `'사세요' ${q.out}곳 외에는 기다립니다` : '아직 사지 않고 기다립니다'; else if (dd && q.near.length) dd.textContent = "아래 '사세요'만 비중대로";
-      const draw = async (k, focus) => { const me = ++turn, v = k === 'val', all = q[k], near = v ? q.near : [], room = innerWidth >= 1100 && innerHeight < 860 ? 3 : 4, L4 = (all || []).slice(0, near.length ? room - 1 : room), N4 = near.slice(0, L4.length ? room - 1 - L4.length : room), X = await Promise.all(L4.map(r => trendOf(r.t, q.asof))); if (!live() || me !== turn) return;
+      const draw = async (k, focus) => { const me = ++turn, v = k === 'val', all = q[k], near = v ? q.near : [], room = innerWidth >= 1100 && innerHeight < 860 ? 3 : innerWidth >= 1100 && innerHeight >= 950 ? 5 : 4, L4 = (all || []).slice(0, near.length ? room - 1 : room), N4 = near.slice(0, L4.length ? room - 1 - L4.length : room), X = await Promise.all(L4.map(r => trendOf(r.t, q.asof))); if (!live() || me !== turn) return;
         const pt = X.map(x => x && Array.isArray(x.share) && isFinite(x.share[1]) ? +x.share[1] : null), one = pt.length && !L4.some(r => r.mt) && pt[0] > 0 && pt.every(p => p === pt[0]) ? partWord(pt[0]) : '';
         const line = (r, i) => { const p = pt[i], x = X[i] || {}, px = x.close || r.px, sub = [r.sub, one || r.risk || r.mt ? '' : p == null ? '몫 미확인' : p > 0 ? partWord(p) : ''].filter(Boolean).join(', ');
           return `<tr><th><a href="/${v ? 'pb' : 'ta'}/#${encodeURIComponent(r.t)}">${esc(r.n)}</a> <small>${esc(sub)}</small></th>${r.risk ? '<td colspan="2" class="rk">차트 하락 전환</td>' : p === 0 ? '<td colspan="2" class="rk">차트는 아직 대기</td>' : `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="num sl">${x.line > 0 ? usd(x.line) : '–'}</td>`}</tr>`; };
@@ -270,11 +275,11 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   const fill = i => { side.innerHTML = sideHtml(EV[i]); glue(side); if (typeof mvBind === 'function') mvBind(side, N, e.asof); };
   // 12/22 석스님: 날짜를 눌러도 글씨 크기가 같게 — 일정 다섯을 모두 칸에 넣어 보고, 가장 긴 것이 들어가는 크기 하나로 모두 쓴다
   let sz = {k: '', f: 18};
-  const sideSize = () => { const k = side.clientWidth + 'x' + side.clientHeight; if (k === sz.k) return sz.f; let f = 18;
+  const sideSize = () => { const k = side.clientWidth + 'x' + side.parentElement.clientHeight; if (k === sz.k) return sz.f; let f = 18;
     // 덜 급한 풀이(.opt)는 숨긴 채로 잰다 — 풀이는 들어갈 때만 보이고, 글씨 크기는 본문(제목·갈림)으로 정한다
     if (EV.length > 1) { for (let i = 0; i < EV.length && f > 14; i++) { fill(i); side.querySelectorAll('.opt').forEach(x => x.hidden = true); while (f > 14) { side.style.setProperty('--fs', f + 'px'); if (side.scrollHeight <= side.clientHeight + 1) break; f -= .5; } } fill(pick); }
     sz = {k, f}; return f; };
-  const paint = ask(() => { if (el.classList.contains('on')) { if (innerWidth >= 1100) { const f = sideSize(); fit(side, f, f); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
+  const paint = ask(() => { if (el.classList.contains('on')) { const hh = el.querySelector('.nf-h'); hh.style.fontSize = ''; if (innerWidth >= 1100) { for (let f = 33; f > 22 && hh.scrollWidth > hh.clientWidth + 1; f--) hh.style.fontSize = f - 1 + 'px'; const f = sideSize(); fit(side, f, f); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
   const go = i => { pick = i; el.querySelectorAll('.nf-ev button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); fill(i); if (main) { plot(main, mainChart(px, G, EV, i)); } paint(); };
   go(pick); if (mv) plot(el.querySelector('.nf-bar'), bars(mv.rows, {name: 118}));
   el.querySelector('.nf-main').addEventListener('click', ev => { const b = ev.target.closest('[data-e]'); if (b) return go(+b.dataset.e); if (ev.target.closest('.nf-ch')) taOpen(asof); });
