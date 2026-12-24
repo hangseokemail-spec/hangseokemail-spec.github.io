@@ -1099,7 +1099,7 @@
       },
       "tile": {
         "line": "우리나라 한 바퀴",
-        "img": "/icons/tile/paldo.webp",
+        "img": "/icons/tile/paldo2.webp",
         "fg": "/icons/tile/paldo-f.webp",
         "bg": "#5fd3ee",
         "tone": "dark",
@@ -1246,14 +1246,14 @@
       "added": "2026-12-03",
       "tile": {
         "line": "몬스터 잡고 키우기",
-        "img": "/icons/tile/hunter.webp",
-        "fg": "/icons/tile/hunter-f.webp",
+        "img": "/icons/tile/hunter2.webp",
+        "fg": "/icons/tile/hunter2-f.webp",
         "bg": "#1d3350",
         "tone": "light",
         "pos": "50% 50%",
         "find": "괴물 게임",
         "face": "black",
-        "spine": "/icons/tile/hunter-s.webp",
+        "spine": "/icons/tile/hunter2-s.webp",
         "pop": [
           1.1,
           1
