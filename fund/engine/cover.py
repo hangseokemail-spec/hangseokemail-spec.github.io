@@ -12,6 +12,7 @@ D = dt.date.fromisoformat
 OUT = pool.EXTRA + '/_cover.json'
 X = '{http://www.xbrl.org/2003/instance}'
 DIL, BAS = ('WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfShareOutstandingBasicAndDiluted'), ('WeightedAverageNumberOfSharesOutstandingBasic', 'WeightedAverageNumberOfShareOutstandingBasicAndDiluted')
+BAL, TRE = ('CommonStockSharesOutstanding',), ('TreasuryStockCommonShares', 'TreasuryStockShares')   # 재무상태표의 유통 주식 수, 회사가 되사서 들고 있는 주식 수
 LEGAL = ('StatementClassOfStockAxis', 'ClassOfStockAxis')
 _M = {}
 
@@ -28,13 +29,16 @@ def pick(F, d_from=None):
     o = {}; S = F.get('shares', [])
     if S:
         d = max(x[1] for x in S); L = [x for x in S if x[1] == d]; whole = [x[2] for x in L if not x[3]]; part = {x[3]: x[2] for x in L if x[3]}
-        o.update(d=d, out=max(whole + [sum(part.values())]))
+        o.update(d=d, out=max(whole + [sum(set(part.values()))]))   # 끝자리까지 같은 수는 한 종류를 두 이름으로 적은 것(블랙록)
     one = lambda L, e, f: (lambda w, p: max(w) if w else f(p.values()) if p else None)([x[2] for x in L if x[1] == e and not x[3]], {x[3]: x[2] for x in L if x[1] == e and x[3]})
     for lo, hi, y in ((75, 105, 0), (350, 380, 1)):   # 분기 평균이 먼저, 연간 보고서처럼 분기 평균이 없으면 그 보고서의 한 해 평균. 주당순이익의 비율은 이익 쪽 숫자가 달라 틀리므로 쓰지 않는다(씨티: 비율로는 1.018, 실제 1.021)
         b, l = ([x for t in k for x in F.get(t, []) if x[0] and lo <= days(x[0], x[1]) <= hi and x[2]] for k in (BAS, DIL))
         if l and b:
             e = max(x[1] for x in l); B, L = one(b, e, sum), one(l, e, max)
             if B and L: o.update(end=e, basic=B, dil=L, **(dict(yr=1) if y else {})); break
+    for k, T in (('bal', BAL), ('tre', TRE)):
+        x = next((F[t] for t in T if F.get(t)), None)
+        if x: o[k] = one(x, max(y[1] for y in x), sum)
     return o
 
 def instance(xml, cik):
@@ -49,7 +53,7 @@ def instance(xml, cik):
             kind = (m[0].text or '').strip().split(':')[-1]
         g = lambda k: (c.findtext(f'{X}period/{X}{k}') or '').strip()[:10]
         C[c.get('id')] = (g('startDate') or None, g('endDate') or g('instant'), kind)
-    want = {'EntityCommonStockSharesOutstanding': 'shares', **{t: t for t in DIL + BAS}}
+    want = {'EntityCommonStockSharesOutstanding': 'shares', **{t: t for t in DIL + BAS + BAL + TRE}}
     for e in root:
         t = isinstance(e.tag, str) and want.get(e.tag.split('}')[-1])
         if not t or e.get('contextRef') not in C: continue
@@ -81,7 +85,7 @@ def update(limit=120, seconds=420, fetch=None):
     fetch = fetch or ff.get_archive; T = dict(data()); today = dt.date.today(); t0 = time.time(); ok, err = 0, []
     names = sorted(set((pool.sets() or {}).get('sp500', [])) & (set(pool.fund()['t']) | set(pool.extra())))
     age = lambda t: (T.get(t, {}).get('src') == 'filing', T.get(t, {}).get('tried', ''), T.get(t, {}).get('filed', ''))
-    due = [t for t in names if T.get(t, {}).get('src') != 'filing' or (today - D(T[t]['filed'])).days >= 70]
+    due = [t for t in names if T.get(t, {}).get('src') != 'filing' or not T[t].get('v') or (today - D(T[t]['filed'])).days >= 70]
     due = sorted((t for t in due if T.get(t, {}).get('tried', '') < (today - dt.timedelta(days=2)).isoformat()), key=age)[:limit]
     ids = None
     for t in due:
@@ -90,12 +94,12 @@ def update(limit=120, seconds=420, fetch=None):
             if ids is None: ids = {v['ticker'].upper().replace('.', '-'): v['cik_str'] for v in collect.get('https://www.sec.gov/files/company_tickers.json').values()}
             cik = ids[t]; r = (collect.get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json') or {}).get('filings', {}).get('recent', {})
             i = next((i for i, f in enumerate(r.get('form', [])) if f in ('10-Q', '10-K')), None); T.setdefault(t, {})['tried'] = today.isoformat()
-            if i is None or (T[t].get('src') == 'filing' and T[t].get('filed') == r['filingDate'][i]): continue
+            if i is None or (T[t].get('src') == 'filing' and T[t].get('v') and T[t].get('filed') == r['filingDate'][i]): continue
             xml = fetch(f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{r['accessionNumber'][i].replace('-', '')}/{r['primaryDocument'][i].rsplit('.', 1)[0]}_htm.xml")
             o = pick(instance(xml, cik)) if xml else {}
             if not o.get('out'): err.append(f'{t}: 표지 주식 수 없음'); continue
             if not o.get('basic') and T[t].get('basic'): o.update(basic=T[t]['basic'], dil=T[t]['dil'], yr=1)   # 평균을 못 읽으면 앞 보고서의 희석 비율. 지금 주식 수와 견주는 데는 쓰지 않는다
-            T[t] = dict(o, end=r['reportDate'][i], filed=r['filingDate'][i], src='filing', tried=today.isoformat()); ok += 1
+            T[t] = dict(o, end=r['reportDate'][i], filed=r['filingDate'][i], src='filing', v=2, tried=today.isoformat()); ok += 1
         except Exception as e: err.append(f'{t}: {e}'[:100])
     save(T); print('표지 주식 수', ok, '곳 새로 읽음, 전체', len(T), '오류', len(err), err[:5])
 
@@ -111,6 +115,10 @@ def moved(prev, a, basic, spent, price):
     """줄어든 주식 수가 자사주 매입으로 설명되나: 평균이 앞 표지와 새 표지 사이에 있고, 쓴 돈으로 살 수 있던 주식이 줄어든 주식의 80~120%인가. 80과 120은 시험하지 않은 임시 값이다(SCORING.md). 늘어난 것은 여기서 풀지 않는다."""
     return bool(prev and a < prev and basic and a <= basic <= prev * 1.01 and spent and price and .8 <= spent / price / (prev - a) <= 1.2)
 
+def mixed(c):
+    """첫 장의 수에 회사가 들고 있는 자기 주식이 섞였나: 첫 장 - 재무상태표의 유통 주식 수가 자기 주식 수와 거의 같으면(15% 안) 섞인 것. 액센추어가 그렇다. 찾아서 보류하는 데만 쓰고 값을 고쳐 판정을 내지는 않는다."""
+    a, b, t = c.get('out'), c.get('bal'), c.get('tre'); return bool(a and b and t and t > a * .01 and abs(a - b - t) <= .15 * t)
+
 def choose(t, c, hist, k=1, spent=None, price=None):
     """→ (발행 주식 수, 희석 배율, 못 믿는 이유 또는 ''). hist = 다른 길로 모은 표지 기록 [(날짜, 주식 수)], k = 보고서 뒤의 주식 분할 배수, spent = 그 분기에 자사주를 산 돈.
     2026-12-24 아스트라와 두 번 협의: 날짜가 더 최근인 값을 쓴다. 평균에 가까운 쪽을 고르면 자사주를 빨리 사는 회사에서 낡은 값이 뽑힌다. 3%는 경보일 뿐이고, 경보가 자사주 매입으로 설명되지 않으면 어떤 판정도 내지 않는다."""
@@ -124,6 +132,7 @@ def choose(t, c, hist, k=1, spent=None, price=None):
     if alarm and not why:
         prev = next((x[1] for x in reversed(hist or []) if 60 <= days(x[0], d) <= 130), None)
         if not moved(prev, a, b, spent, price and price * k): why = '주식 수가 분기 평균과 크게 다른데 자사주 매입만으로 설명되지 않습니다'
+    if mixed(c): why = '공시 첫 장의 주식 수에 회사가 되사서 들고 있는 주식이 섞여 있습니다'
     if r is None: why = why or '희석 주식 수가 공시 자료에 없습니다'
     return a * k, r or 1, why
 
