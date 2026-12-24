@@ -15,7 +15,16 @@
 - 백업: 서버 `/srv/seoks/backup`은 거울 + 최근 1벌(backup-repos `BACKUP_KEEP_DAYS=1`), 긴 보관은 드라이브(backup-drive 주 1회).
 - 임시 파일: 실행기가 작업마다 `TMPDIR=/srv/seoks/tmp/<작업>-<시각>/`을 주고 끝나면 비운다(runner.py). 스스로 `tempfile.mkdtemp`를 쓰는 코드는 끝날 때 `try/finally`로 지운다(12/3 deploy_cf.py가 배포마다 /tmp에 258MB를 남겨 38GB·디스크 90%). /tmp·/srv/seoks/tmp 3일 지난 파일은 systemd-tmpfiles가 지운다(root 설정).
 - journal 상한 200M(journald `SystemMaxUse`), apt·npm 캐시 주 1회 비움(root 설정).
-- 목표 **디스크 60% 아래**. 감시 `disk-watch`(매시, core/runner/disk.py → core/ops/disk.json): 80% 휴대폰 한 줄, 90% 72시간 지난 임시 파일 자동 정리 + `core/signal/hq/inbox/` 즉시 편지. 큰 것 목록은 `disk-survey-*` 작업(once 값을 바꿔 다시) → core/ops/disk_survey.json.
+- **기준(12/24 20:33 석스님 "70%를 넘어가면 정리시작해.. 만에 하나 90%에 도달하면 당장 필요하지 않은 것들 빠르게 옮겨서 50% 아래로 내려가게 정리해")**: 서버 작업 `disk-watch`(매시, `core/runner/disk.py watch`)가 스스로 지킨다.
+  | 사용률 | 하는 일 |
+  |---|---|
+  | 늘 | 저장소 사본이 백업 거울의 git 객체를 빌려 쓰게 함(`share`), 끊긴 백업 묶음·올라간 임시 사본 지움 |
+  | 70% 넘음 | `core/ops/offload.json` 목록만: 캐시는 비우고, `days` 지난 파일은 드라이브 `AI/Seoks App/서버 보관/`으로 |
+  | 90% 넘음 | 같은 목록을 `urgent_days`까지 바로 옮김, 50% 아래로 내려가면 멈춤 |
+  | 그래도 목표가 안 되면 | 억지로 지우지 않고 큰 자리 목록을 전략실 편지함과 석스님 휴대폰으로(하루 한 번) |
+  - 드라이브에 올린 뒤 md5가 맞은 파일만 서버에서 지운다. 키·토큰으로 보이는 파일, 데이터베이스, 열려 있는 파일, 목록 밖은 건드리지 않는다. 새로 쌓이는 자리가 생기면 목록에 한 줄 더한다.
+  - 손으로: `disk.py offload --dry`(지우지 않는 시험), `disk.py share --dry`. 큰 것 목록은 `core/ops/disk_survey.json`(하루 한 번 새로).
+  - 앱 폴더의 옛 백업(`*.bak*`)은 root 몫이라 자동으로 지우지 않는다. 새 판을 올리는 스크립트가 최근 것 하나만 남긴다.
 
 ## 2. 드라이브 자리 (`AI/원장 보관/`)
 - `금융/<YYYY>/<MM>/<원천>.csv.gz` — 90일 지난 원장·스냅샷을 달마다 묶어서

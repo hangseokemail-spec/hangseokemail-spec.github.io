@@ -92,9 +92,9 @@
   {
    "name": "seoks-hq-contact",
    "src": "core/skills/seoks-hq-contact/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "d525ae733e9c",
-   "bytes": 7986,
+   "pan": "2026-12-24",
+   "sha": "8c91b349ac12",
+   "bytes": 8196,
    "accounts": "AB"
   },
   {
@@ -124,9 +124,9 @@
   {
    "name": "seoks-storage",
    "src": "core/skills/seoks-storage/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "9b03d29d74eb",
-   "bytes": 4391,
+   "pan": "2026-12-24",
+   "sha": "aa4a8203a1cd",
+   "bytes": 4454,
    "accounts": "AB"
   },
   {

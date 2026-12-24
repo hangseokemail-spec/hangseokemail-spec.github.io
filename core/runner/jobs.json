@@ -3782,7 +3782,8 @@
    "mem_mb": 450,
    "mem_src": "추정(크롬 한 창 — 첫 실행 뒤 mem_peak로 고침)",
    "need_1201": "아니오",
-   "note": "12/22 금융 일감 20261221-2040: 1366×1024 탭 9개 넘침·빈 칸·'준비 중'·NaN·콘솔 오류·판 날짜 → core/ops/ui_probe/<날짜>-brief.json, 문제면 hq 편지 '금융-화면' 한 장. 공개(08:30) 뒤라 08:33·08:41. 실패(끝 코드 3)는 fin-watch가 B 일감으로"
+   "note": "12/22 금융 일감 20261221-2040: 1366×1024 탭 9개 넘침·빈 칸·'준비 중'·NaN·콘솔 오류·판 날짜 → core/ops/ui_probe/<날짜>-brief.json, 문제면 hq 편지 '금융-화면' 한 장. 공개(08:30) 뒤라 08:33·08:41. 실패(끝 코드 3)는 fin-watch가 B 일감으로 · 12/24 신선도: 낮에 잦은 감시 작업에 밀려 정시 칸이 연달아 사라짐(순환 점검 놓침) → starve_min 45",
+   "starve_min": 45
   },
   {
    "name": "ui-probe-market",
@@ -5094,13 +5095,13 @@
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
    "late_ok_min": 240,
-   "starve_min": 780,
+   "starve_min": 90,
    "starve_why": "12/23 a-takeover(편지 1406-3 reports 수집멈춤): 하루 네 칸이 12/19 00:23 뒤 나흘 동안 한 번도 안 돎 — 큰 자리에서 우선 없이 밀려 90분 한도를 넘김. 240분까지 줍고, 13시간 넘게 안 돌면 맨 앞",
    "timeout_min": 20,
    "cron": [
     "47 8 * * 1-5",
     "57 11 * * 1-5",
-    "27 21 * * 1-5",
+    "27 18 * * 1-5",
     "27 23 * * 1-5"
    ],
    "cmd": [
@@ -5114,7 +5115,7 @@
      "message": "많이 본 리포트 {kst_date} {kst_hm}(서버)"
     }
    ],
-   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/ · 12/7 브리프(C 서버, RUNBOOK 판정 15): 하루 4번 08:47·11:57·21:27·23:27(계약 23:47은 chart-intraday 23:47과 무거운 작업 같은 칸이라 20분 당김, 13~21시 피함) · 12/8 19:01 하루 10편 규칙 — 원문 PDF는 더 받지 않음(목록만 공개 core/reports). 원문은 report-pick이 고른 10편만 · 12/24 금융 신선도: 허브 기본 사본에서 길게 돌아(한도 20분) 다른 허브 작업을 막을 수 있어 제 사본(rep)",
+   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/ · 12/7 브리프(C 서버, RUNBOOK 판정 15): 하루 4번 08:47·11:57·21:27·23:27(계약 23:47은 chart-intraday 23:47과 무거운 작업 같은 칸이라 20분 당김, 13~21시 피함) · 12/8 19:01 하루 10편 규칙 — 원문 PDF는 더 받지 않음(목록만 공개 core/reports). 원문은 report-pick이 고른 10편만 · 12/24 금융 신선도: 허브 기본 사본에서 길게 돌아(한도 20분) 다른 허브 작업을 막을 수 있어 제 사본(rep) · 12/24 신선도: 칸이 연달아 사라짐(report-pick 12/18·19·21·23) → starve_min 90·우선 7 · 12/24 석스님 \"시간을 전체적으로 당겨\": 시각 ['47 8 * * 1-5', '57 11 * * 1-5', '27 18 * * 1-5', '27 23 * * 1-5'](21시 무거운 작업 몰림 앞으로)",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -5123,7 +5124,8 @@
      ]
     }
    ],
-   "own_clone": "rep"
+   "own_clone": "rep",
+   "priority": 7
   },
   {
    "lane": "signal",
@@ -5693,7 +5695,11 @@
     "KOBIS_API_KEY",
     "EQUIBLES_KEY",
     "ROIC_KEY",
-    "ANTHROPIC_API_KEY_B"
+    "ANTHROPIC_API_KEY_B",
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_HQ",
+    "TIPRANKS_API_KEY",
+    "TIPRANKS_KEY"
    ],
    "env_map": {
     "GITHUB_TOKEN": "GH_TOKEN"
@@ -5723,7 +5729,7 @@
    "where": "server",
    "timeout_min": 15,
    "cron": [
-    "17 */2 * * *"
+    "17 * * * *"
    ],
    "checkouts": [
     {
@@ -5743,7 +5749,7 @@
    "where_why": "공개 미리보기 t.me/s/getfeed — 로그인 없음, 가벼움",
    "mem_mb": 30,
    "mem_src": "추정",
-   "note": "선생님 11/29 '텔레그램에서 받아보자'. 글은 비공개 seoks-ledger reports/telegram/getfeed/<날짜>.jsonl, 리포트 링크는 links.json"
+   "note": "선생님 11/29 '텔레그램에서 받아보자'. 글은 비공개 seoks-ledger reports/telegram/getfeed/<날짜>.jsonl, 리포트 링크는 links.json · 12/24 석스님 \"시간을 전체적으로 당겨\": 시각 ['17 * * * *'](21시 무거운 작업 몰림 앞으로)"
   },
   {
    "name": "tg-getfeed-pdf",
@@ -5752,7 +5758,8 @@
    "where": "server",
    "timeout_min": 40,
    "cron": [
-    "37 10 * * *",
+    "7 13 * * *",
+    "47 16 * * *",
     "37 22 * * *"
    ],
    "watch": [
@@ -5786,9 +5793,11 @@
    "where_why": "링크된 네이버 리서치 원문을 크롬으로 받음",
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
-   "note": "한 번에 40건까지. 링크마다 쪽수·미국 여부를 재서 미국이면 쪽수와 상관없이 원문 보관(seoks-ledger reports/<YYYY-MM>/ — 15쪽 이상 deep_queue.jsonl, 미만 brief_queue.jsonl), 모델 포트는 mp_queue.jsonl — 선생님 11/29 18:01·18:20. 12/1 O-hq-리포트함일원화(선생님 20:27 \"텔레그램이나 네이버 증권 리서치에서 리포트 찾으면 구글 드라이브에 넣어주고\"): 연 원문은 미국 아님·국내 종목(사흘 안)까지 모두 드라이브 AI/경제 리포트함 바로 아래에 YYYYMMDD_증권사_제목.pdf로 올림(core/reports/drive.py, rclone seoks-drive: 먼저·없으면 GDRIVE_RCLONE_TOKEN, 같은 md5면 안 올림, 장부 reports/drive/tg.jsonl). 원장 원문·큐는 예전 규칙(미국만) · 12/2 실행기: 드라이브 올리기가 붙은 뒤 12/1 22:37·12/2 10:37 두 번 15분 한도로 끊김(rc=124, 크롬 EPIPE) → 한도 40분 · 12/8 하루 10편 규칙: 20쪽 이상·미국만 후보로 남기고(daily10이 고름) 나머지는 버림, 리포트함 올리기 안 함(모델 포트는 Street MP용으로 남김)",
-   "starve_min": 1500,
-   "starve_why": "12/23 서버점검(API 실행기): 12/17 뒤 엿새 동안 큰 자리(350MB)를 못 얻어 사라짐 — 하루에 한 번은 맨 앞"
+   "note": "한 번에 40건까지. 링크마다 쪽수·미국 여부를 재서 미국이면 쪽수와 상관없이 원문 보관(seoks-ledger reports/<YYYY-MM>/ — 15쪽 이상 deep_queue.jsonl, 미만 brief_queue.jsonl), 모델 포트는 mp_queue.jsonl — 선생님 11/29 18:01·18:20. 12/1 O-hq-리포트함일원화(선생님 20:27 \"텔레그램이나 네이버 증권 리서치에서 리포트 찾으면 구글 드라이브에 넣어주고\"): 연 원문은 미국 아님·국내 종목(사흘 안)까지 모두 드라이브 AI/경제 리포트함 바로 아래에 YYYYMMDD_증권사_제목.pdf로 올림(core/reports/drive.py, rclone seoks-drive: 먼저·없으면 GDRIVE_RCLONE_TOKEN, 같은 md5면 안 올림, 장부 reports/drive/tg.jsonl). 원장 원문·큐는 예전 규칙(미국만) · 12/2 실행기: 드라이브 올리기가 붙은 뒤 12/1 22:37·12/2 10:37 두 번 15분 한도로 끊김(rc=124, 크롬 EPIPE) → 한도 40분 · 12/8 하루 10편 규칙: 20쪽 이상·미국만 후보로 남기고(daily10이 고름) 나머지는 버림, 리포트함 올리기 안 함(모델 포트는 Street MP용으로 남김) · 12/24 신선도: 낮에 잦은 감시 작업에 밀려 정시 칸이 연달아 사라짐(순환 점검 놓침) → starve_min 240 · 12/18~12/23 엿새 동안 한 번만 돎(12/24 00:19) → 네이버 리포트 원문이 리포트함에 안 들어가 \"리포트 0건\" · 12/24 석스님 \"시간을 전체적으로 당겨\": 시각 ['7 13 * * *', '7 18 * * *', '37 22 * * *'](21시 무거운 작업 몰림 앞으로) · 12/24 다시: 저녁 소화(18:50)가 그날 카드를 옮기게 고르기 17:30 → 카드(after) 18:10 안팎, 피클 글로벌·네이버 원문은 그 앞에 훑음",
+   "starve_min": 240,
+   "starve_why": "12/23 서버점검(API 실행기): 12/17 뒤 엿새 동안 큰 자리(350MB)를 못 얻어 사라짐 — 하루에 한 번은 맨 앞",
+   "late_ok_min": 240,
+   "priority": 7
   },
   {
    "name": "stock-toss-check",
@@ -7745,7 +7754,7 @@
    "cmd": [
     "python3 core/runner/disk.py watch --out core/ops/disk.json"
    ],
-   "timeout_min": 15,
+   "timeout_min": 45,
    "nice": 15,
    "commit": {
     "paths": [
@@ -9515,7 +9524,8 @@
    "mem_mb": 15,
    "mem_src": "추정(표준 라이브러리, JSON 하나)",
    "need_1201": "아니오",
-   "note": "2026-12-16 석스님 \"글로벌 리서치도 내가 안 읽었으면 안 읽었다고.. 새로 나왔다고 가판대에 알림은 울리게 해줘\": 비공개 장부 research/www/sheets/index.json의 가장 새 날짜만 → 허브 core/research/hub.json(제목·주제 없음) → deploy-site가 seoks.app에 → 가판대 globaldaily 카드(hub 어댑터)가 '새로 나왔어요/아직 안 봤어요'. 날짜가 같으면 파일을 안 건드림. 05:47 예약 푸시를 watch로 바로, 늦은 장(12/14 08:38 같은)은 08:50·11:20 cron이 받침"
+   "note": "2026-12-16 석스님 \"글로벌 리서치도 내가 안 읽었으면 안 읽었다고.. 새로 나왔다고 가판대에 알림은 울리게 해줘\": 비공개 장부 research/www/sheets/index.json의 가장 새 날짜만 → 허브 core/research/hub.json(제목·주제 없음) → deploy-site가 seoks.app에 → 가판대 globaldaily 카드(hub 어댑터)가 '새로 나왔어요/아직 안 봤어요'. 날짜가 같으면 파일을 안 건드림. 05:47 예약 푸시를 watch로 바로, 늦은 장(12/14 08:38 같은)은 08:50·11:20 cron이 받침 · 12/24 신선도: 낮에 잦은 감시 작업에 밀려 정시 칸이 연달아 사라짐(순환 점검 놓침) → starve_min 60",
+   "starve_min": 60
   },
   {
    "lane": "signal",
@@ -11590,7 +11600,7 @@
    "where": "server",
    "where_why": "네이버 리서치를 크롬으로 엶 · 한경은 서울 IP · 원문·드라이브 연결이 서버에만",
    "cron": [
-    "40 21 * * *"
+    "30 17 * * *"
    ],
    "late_ok_min": 300,
    "watch": [
@@ -11627,10 +11637,11 @@
     "always": true
    },
    "need_1201": "아니오",
-   "note": "O-hq-리포트10(12/8 19:01 석스님 \"20페이지 이상되는 미국을 설명하는 것만 10편정도 받아.. 주말 포함해서 매일 10개.. 한번 받은거 또 받아서 2번 쓰는일 없게\"): core/reports/daily10.py — 네이버·텔레그램 후보·한경 컨센서스·대기열에서 20쪽↑·미국 점수 16↑·정기물 아님, 관심 축 7·그 밖 3, 증권사·축 3편까지. 고른 10편만 드라이브 리포트함에, 전문 글은 서버 share/reports/text. 주말은 대기열에서. 매일 21:40(13~21시 heavy 피함) · 4판(12/9 19:13 석스님 \"하루 10개까지 하지 말고.. 1~4개 정도까지만 … 국내용이면 아예 모으지 마\"): --n 4, 코드 거르기 + 앞 3쪽 국내·글로벌 판정(work 등급) 통과·깊이 3↑만, 대학 리서치도 이 문으로 · 5판(12/9 19:29·19:30): --n 2(둘째 편은 깊이 4↑), 드라이브 정리 — 리포트함 바로 아래 = 대기열(앞으로 읽을 것)만, 고른 것 → 브리프 선정 리포트, 떨어진 것·지난 것 → 탈락 · 6판(12/9 19:49): --n 3(둘째·셋째 깊이 4↑), 판정은 표지+목차만(Sonnet), 드라이브 이름에 (N쪽), 고정 원천(feeds) 포함 · 12/10 렌즈 늦음(일감 20261210-1136): 12/9 회차가 드라이브 정리(옮기기 193건)로 45분 시간 초과 → 고른 것·state 못 적어 카드 0장·00:10 렌즈가 어제 논리 넘김. 이제 고른 것은 정리 전에 먼저 저장(day 파일 tidy pending→done), 정리는 시작 30분 넘으면 다음 회차(PICK_TIDY_MIN), 시간 한도 60분",
-   "starve_min": 1200,
+   "note": "O-hq-리포트10(12/8 19:01 석스님 \"20페이지 이상되는 미국을 설명하는 것만 10편정도 받아.. 주말 포함해서 매일 10개.. 한번 받은거 또 받아서 2번 쓰는일 없게\"): core/reports/daily10.py — 네이버·텔레그램 후보·한경 컨센서스·대기열에서 20쪽↑·미국 점수 16↑·정기물 아님, 관심 축 7·그 밖 3, 증권사·축 3편까지. 고른 10편만 드라이브 리포트함에, 전문 글은 서버 share/reports/text. 주말은 대기열에서. 매일 21:40(13~21시 heavy 피함) · 4판(12/9 19:13 석스님 \"하루 10개까지 하지 말고.. 1~4개 정도까지만 … 국내용이면 아예 모으지 마\"): --n 4, 코드 거르기 + 앞 3쪽 국내·글로벌 판정(work 등급) 통과·깊이 3↑만, 대학 리서치도 이 문으로 · 5판(12/9 19:29·19:30): --n 2(둘째 편은 깊이 4↑), 드라이브 정리 — 리포트함 바로 아래 = 대기열(앞으로 읽을 것)만, 고른 것 → 브리프 선정 리포트, 떨어진 것·지난 것 → 탈락 · 6판(12/9 19:49): --n 3(둘째·셋째 깊이 4↑), 판정은 표지+목차만(Sonnet), 드라이브 이름에 (N쪽), 고정 원천(feeds) 포함 · 12/10 렌즈 늦음(일감 20261210-1136): 12/9 회차가 드라이브 정리(옮기기 193건)로 45분 시간 초과 → 고른 것·state 못 적어 카드 0장·00:10 렌즈가 어제 논리 넘김. 이제 고른 것은 정리 전에 먼저 저장(day 파일 tidy pending→done), 정리는 시작 30분 넘으면 다음 회차(PICK_TIDY_MIN), 시간 한도 60분 · 12/24 신선도: 칸이 연달아 사라짐(report-pick 12/18·19·21·23) → starve_min 240·우선 7 · 12/24 석스님 \"시간을 전체적으로 당겨\": 시각 ['10 19 * * *'](21시 무거운 작업 몰림 앞으로) · 12/24 다시: 저녁 소화(18:50)가 그날 카드를 옮기게 고르기 17:30 → 카드(after) 18:10 안팎, 피클 글로벌·네이버 원문은 그 앞에 훑음",
+   "starve_min": 240,
    "miss_alert": true,
-   "starve_why": "12/24 전략실(flow 수집멈춤 reports): 12/18·19·21·23의 21:40 칸이 기록 없이 사라짐 — 늦음 한도 120→300분, 어제 뒤 못 돌았으면 맨 앞, 못 돌면 알림"
+   "starve_why": "12/24 전략실(flow 수집멈춤 reports): 12/18·19·21·23의 21:40 칸이 기록 없이 사라짐 — 늦음 한도 120→300분, 어제 뒤 못 돌았으면 맨 앞, 못 돌면 알림",
+   "priority": 8
   },
   {
    "name": "report-card",
@@ -12845,10 +12856,11 @@
     "message": "수치 갱신 {kst_date} {kst_hm}(서버 fresh-propagate — 늦게 온 수치를 낸 판에)",
     "theirs": true
    },
-   "note": "석스님 12/9 08:25 \"수치들 일간지와 나머지 앱에 모두 업데이트\"(일감 core/b/inbox/done/20261209-0845-수치-즉시반영-전앱.md, 원칙 core/data/FRESH.md). 풀 계열 작업이 새 값을 커밋하면(after :changed) 오늘 낸 브리프 판의 nums를 풀 최신 값으로 다시 계산해 바뀐 자리만 갈아 끼우고 revisions에 '수치 갱신 HH:MM'. 글은 안 건드림 — 부호가 뒤집히면 hq 편지. 서버 seoks 사본의 wind 기록도 core/fresh/propagate-<날짜>.json으로 옮김. 허브 작업이라 아침 창에도 돈다(판이 없으면 할 일 없음).",
+   "note": "석스님 12/9 08:25 \"수치들 일간지와 나머지 앱에 모두 업데이트\"(일감 core/b/inbox/done/20261209-0845-수치-즉시반영-전앱.md, 원칙 core/data/FRESH.md). 풀 계열 작업이 새 값을 커밋하면(after :changed) 오늘 낸 브리프 판의 nums를 풀 최신 값으로 다시 계산해 바뀐 자리만 갈아 끼우고 revisions에 '수치 갱신 HH:MM'. 글은 안 건드림 — 부호가 뒤집히면 hq 편지. 서버 seoks 사본의 wind 기록도 core/fresh/propagate-<날짜>.json으로 옮김. 허브 작업이라 아침 창에도 돈다(판이 없으면 할 일 없음). · 12/24 신선도: 정시 칸이 밀려 사라짐(after 회차는 잘 돎) → starve_min 120",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "starve_min": 120
   },
   {
    "name": "fresh-propagate-wind",
@@ -13618,7 +13630,8 @@
     ],
     "message": "정보지 기억 쓰임 점검 {kst_date}(서버 brain-use-check)"
    },
-   "note": "12/23 석스님 \"장기기억… 시스템 점검해서 제대로 적용\": 그날 나간 정보지(브리프 화~토·글로벌 리서치 매일·석코노미 토)가 기억을 읽었나·썼나 → core/thesis/brain_use_status.json, 빠지면 hq 편지 '-brain-기억빠짐'(같은 빠짐은 한 번). 브리프는 episodes recall_log·liquidity·predict 줄·slate imp_status로 잼. 10:30 = 모든 아침 판이 잠긴 뒤."
+   "note": "12/23 석스님 \"장기기억… 시스템 점검해서 제대로 적용\": 그날 나간 정보지(브리프 화~토·글로벌 리서치 매일·석코노미 토)가 기억을 읽었나·썼나 → core/thesis/brain_use_status.json, 빠지면 hq 편지 '-brain-기억빠짐'(같은 빠짐은 한 번). 브리프는 episodes recall_log·liquidity·predict 줄·slate imp_status로 잼. 10:30 = 모든 아침 판이 잠긴 뒤. · 12/24 신선도: 낮에 잦은 감시 작업에 밀려 정시 칸이 연달아 사라짐(순환 점검 놓침) → starve_min 60",
+   "starve_min": 60
   },
   {
    "name": "memory-monthly",
@@ -14004,7 +14017,8 @@
    "cmd": [
     "python3 core/wealth/port_evidence.py fill --ledger \"$RUNNER_TMP/ledger\""
    ],
-   "note": "석스님 12/11 21:39 '브리프 포트 추천 근거 채워' — 판단·포트 바꾸기(wealth-ports-watch·B 판단·ports_reset)가 근거 칸을 비워 두면 브리프 Port 탭이 '채우는 중'만 뜸. 최신 모아보기 판단의 빈 칸만 채운다(판단 담당이 쓴 칸은 그대로). 원본 JUDGE.md 14절."
+   "note": "석스님 12/11 21:39 '브리프 포트 추천 근거 채워' — 판단·포트 바꾸기(wealth-ports-watch·B 판단·ports_reset)가 근거 칸을 비워 두면 브리프 Port 탭이 '채우는 중'만 뜸. 최신 모아보기 판단의 빈 칸만 채운다(판단 담당이 쓴 칸은 그대로). 원본 JUDGE.md 14절. · 12/24 신선도: 낮에 잦은 감시 작업에 밀려 정시 칸이 연달아 사라짐(순환 점검 놓침) → starve_min 60",
+   "starve_min": 60
   },
   {
    "lane": "quick",
@@ -14372,6 +14386,8 @@
    "priority": 6,
    "repo": "seoks-ledger",
    "cron": [
+    "20 13 * * *",
+    "0 17 * * *",
     "50 20 * * *"
    ],
    "once": "2026-12-12T21:05",
@@ -14403,7 +14419,7 @@
    "where": "server",
    "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만 — 피클이 만든 파일이라 클로드 드라이브 커넥터는 옮기기를 거절",
    "need_1201": "아니오",
-   "note": "리포트함 규칙 8판(12/12 11:39 석스님 \"구글 드라이브에 있는 글로벌 리서치 리포트들도 확인하고.. 확인하면 반영완료에 넣어두고.. 석코노미, top100, 일간지 등에 활용\") · B 일감 20261212-1225: 드라이브 AI/원장 보관/리포트/글로벌(재귀)의 새 PDF를 받아 쪽수·앞 2쪽·이름으로 나눔(토큰 0) — 전략·매크로 → 원장 reports/global/index.json(kind macro, PDF 서버 share/reports/global/<YYYY-MM>, daily10 from_global이 후보로), 종목 노트 → reports/global/notes/<티커>.jsonl(제목·의견·목표가 숫자만), 그 밖 → 장부만. 훑은 PDF는 moveto로 리포트함 반영완료/글로벌/<YYYY-MM>(moved.jsonl — report-prune이 30일 뒤 휴지통). 지우기 명령 없음. 목록.md·구글 문서 손대지 않음. 매일 20:50(아침 사슬 피함), 첫 회차 12/12 21:05 once(쌓인 100편 넘게 — 35분 상한, 남으면 다음 회차) · 12/13 06:24 석스님 새 흐름: --no-move — 훑기만 하고 옮기지 않음(하루 1장이 쓴 것만 research-file이 글로벌/반영완료로, 못 쓴 것은 월 research-sweep이 버림)",
+   "note": "리포트함 규칙 8판(12/12 11:39 석스님 \"구글 드라이브에 있는 글로벌 리서치 리포트들도 확인하고.. 확인하면 반영완료에 넣어두고.. 석코노미, top100, 일간지 등에 활용\") · B 일감 20261212-1225: 드라이브 AI/원장 보관/리포트/글로벌(재귀)의 새 PDF를 받아 쪽수·앞 2쪽·이름으로 나눔(토큰 0) — 전략·매크로 → 원장 reports/global/index.json(kind macro, PDF 서버 share/reports/global/<YYYY-MM>, daily10 from_global이 후보로), 종목 노트 → reports/global/notes/<티커>.jsonl(제목·의견·목표가 숫자만), 그 밖 → 장부만. 훑은 PDF는 moveto로 리포트함 반영완료/글로벌/<YYYY-MM>(moved.jsonl — report-prune이 30일 뒤 휴지통). 지우기 명령 없음. 목록.md·구글 문서 손대지 않음. 매일 20:50(아침 사슬 피함), 첫 회차 12/12 21:05 once(쌓인 100편 넘게 — 35분 상한, 남으면 다음 회차) · 12/13 06:24 석스님 새 흐름: --no-move — 훑기만 하고 옮기지 않음(하루 1장이 쓴 것만 research-file이 글로벌/반영완료로, 못 쓴 것은 월 research-sweep이 버림) · 12/24 다시: 저녁 소화(18:50)가 그날 카드를 옮기게 고르기 17:30 → 카드(after) 18:10 안팎, 피클 글로벌·네이버 원문은 그 앞에 훑음",
    "tested": "12/12 B 실행기: 가짜 rclone(드라이브 폴더 흉내)로 받기·나누기·옮기기·리포트함 경로 틀림(옮기기 보류 → 다음 회차 다시 옮김)·깨진 PDF(세 번 다시 뒤 옮김)·같은 내용 사본(꼬리표 붙여 옮김)·날짜 틀린 이름·숫자판·첫 회차 편지 시험, selftest 통과. 두 번째 시각(GPT) 8건 중 8건 반영",
    "after": [
     "report-gpt-fetch:changed"
@@ -15609,7 +15625,8 @@
     "message": "대세 협의체 놓침 감시 {kst_date} {kst_hm}(서버 stance-watch)"
    },
    "where_why": "공동 시세 풀 지수 종가와 core/stance/open을 대어 봄(보유 없음)",
-   "note": "12/18 시각고침 5: 화~토 08:25·09:40 — 그날 세션 협의체가 '열 조건'(지수 ±2.5%·무효 조건·실적 큰 날·토 정기)이거나 풀 대기인데 core/stance/open/<날짜>.json이 없으면 core/notify/out에 한 줄 → notify-relay가 hq 텔레그램. 하루 한 번(wait/<날짜>.json alerted). 손 점검: python3 core/runner/checks.py stance-missed"
+   "note": "12/18 시각고침 5: 화~토 08:25·09:40 — 그날 세션 협의체가 '열 조건'(지수 ±2.5%·무효 조건·실적 큰 날·토 정기)이거나 풀 대기인데 core/stance/open/<날짜>.json이 없으면 core/notify/out에 한 줄 → notify-relay가 hq 텔레그램. 하루 한 번(wait/<날짜>.json alerted). 손 점검: python3 core/runner/checks.py stance-missed · 12/24 신선도: 낮에 잦은 감시 작업에 밀려 정시 칸이 연달아 사라짐(순환 점검 놓침) → starve_min 60",
+   "starve_min": 60
   },
   {
    "lane": "quick",
@@ -16958,12 +16975,28 @@
      "/core/design/**/*.png",
      "/core/design/**/*.webp",
      "/core/design/**/*.pptx",
-     "/city-monster/video/"
+     "/city-monster/video/",
+     "/core/b/results/**/*.png",
+     "/core/b/results/**/*.jpg",
+     "/core/b/results/**/*.webp",
+     "/core/b/results/**/*.mp4",
+     "/core/signal/**/*.png",
+     "/core/signal/**/*.jpg",
+     "/core/signal/**/*.webp",
+     "/core/signal/**/*.mp4",
+     "/core/council/**/*.png",
+     "/core/council/**/*.jpg",
+     "/core/council/**/*.webp",
+     "/core/council/**/*.mp4",
+     "/city-monster/img/",
+     "/city-monster/music/",
+     "/city-monster/assets/",
+     "/workroom/img/"
     ],
     "own_full": [
      "deploy"
     ],
-    "about": "작업용 따로 사본에는 디자인 연구 그림·발표 파일을 안 펼침(12/24 디스크 90%). 그 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음"
+    "about": "작업용 따로 사본에는 디자인 연구 그림·발표 파일과 B 결과·편지·게임·작업실 그림을 안 펼침(12/24 디스크 90%). 그 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음"
    },
    "seoks-ledger": {
     "own_sparse_exclude": [
