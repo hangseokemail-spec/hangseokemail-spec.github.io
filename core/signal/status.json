@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T17:16:56+09:00",
+ "updated": "2026-12-24T17:18:22+09:00",
  "letters": {
   "core/b/inbox/20261223-0828-b-디자인연구-A3.md": {
    "app": "b",
@@ -485,10 +485,9 @@
   },
   "core/signal/hq/inbox/20261224-1725-a-takeover-디자인뱅크-옛견본-쓰지말것.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-24T17:16:56+09:00",
-   "not_before": "2026-12-24T17:17:33+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2026-12-24T17:18:22+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNvKjgMeRRUggewFYBv"
   }
  }
 }
