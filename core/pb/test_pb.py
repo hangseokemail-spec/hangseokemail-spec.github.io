@@ -155,6 +155,17 @@ class Entry(unittest.TestCase):
         self.assertEqual(d['recheck'], '2030-01-15')                     # 둘 가운데 이른 날
         self.assertIn('모두 확인돼야', render.answer(STOCK, s, d, council.fallback(STOCK, s, d)))
 
+    def test_recheck_never_says_sell(self):
+        """펀더멘털이 근거를 다시 확인하는 회사(hc)는 팔라고 하지 않되, 새로 사는 답은 그대로다."""
+        s = trio('sell', 'hold', 'hold', 'holder')
+        plain = holder(s)
+        self.assertIn(plain['answer'], ('sell', 'trim'))
+        s['fundamental'] = {**s['fundamental'], 'hc': '이익률 비교를 다시 확인합니다.'}
+        d = holder(s)
+        self.assertEqual((d['answer'], d['withheld']), ('unknown', plain['answer']))
+        self.assertIn('다시 확인', d['why'])
+        self.assertEqual(policy.decide(s, 'entry', NOW)['answer'], policy.decide({**s, 'fundamental': {k: v for k, v in s['fundamental'].items() if k != 'hc'}}, 'entry', NOW)['answer'])
+
     def test_holder_sees_every_exit(self):
         d = holder({n: example(n) for n in contract.ENGINES})
         self.assertEqual({c['id'] for c in d['conditions']}, {'t2', 'f1'})
