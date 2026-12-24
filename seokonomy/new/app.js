@@ -15,9 +15,11 @@ const dl = d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
 let Zt = 1;
 function zoomText() { const e = document.createElement('div'); e.style.cssText = 'position:absolute;visibility:hidden;font-size:100px;line-height:1;white-space:nowrap'; e.textContent = '가'; document.body.append(e); const z = e.offsetHeight / 100 || 1; e.remove(); const lim = wide() && (innerWidth < 1366 || innerHeight < 930) ? 1 : innerWidth < 760 ? 1.04 : 1.12; document.documentElement.style.setProperty('--k', z > lim + .01 ? (lim / z).toFixed(4) : 1); Zt = Math.max(1, Math.min(z, lim)); }
 /* 숫자와 단위, 바로 붙은 조사는 한 덩어리로: 3.4%가 '3.'과 '4%가'로 갈라지지 않게 */
-const TIE = /[−+\-]?\$?\d[\d,.]*\d?(?:%p|%|p|배|달러|점|원|조|억)?[가-힣]{0,4}[.,)]?(?=\s|$)/g;
-function tie(root) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), N = []; while (w.nextNode()) if (/\d[.,%]/.test(w.currentNode.data) && !w.currentNode.parentElement.closest('svg,select,tf-n,sup')) N.push(w.currentNode);
-  for (let n of N) { if (/grid|flex/.test(getComputedStyle(n.parentElement).display)) { const b = document.createElement('span'); n.replaceWith(b); b.append(n); } const t = n.data, f = document.createDocumentFragment(); let at = 0, m; TIE.lastIndex = 0; while ((m = TIE.exec(t))) { if (!/\d[.,%]/.test(m[0]) || m[0].length > 14) continue; f.append(t.slice(at, m.index)); const b = document.createElement('tf-n'); b.textContent = m[0]; f.append(b); at = m.index + m[0].length; } if (at) { f.append(t.slice(at)); n.replaceWith(f); } } }
+const TIE = /\d{4}-\d\d-\d\d|[−+\-]?\$?\d[\d,.]*\d?(?:%포인트|%p|%|p|배|달러|점|원|조|억)?[가-힣]{0,4}[.,)]?(?=\s|$)/g;
+function tie(root) { const z = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);   /* '물가(PCE)'와 '가', '세'와 '번에'도 갈라지지 않게 */
+  while (z.nextNode()) { const n = z.currentNode, v = n.data.replace(/\)(?=[가-힣])/g, ')\u2060').replace(/(^|[^가-힣])([한두세네]) (?=[번명곳달]|차례)/g, '$1$2\u00a0'); if (v !== n.data && !n.parentElement.closest('svg,select')) n.data = v; }
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), N = []; while (w.nextNode()) if (/\d[.,%-]/.test(w.currentNode.data) && !w.currentNode.parentElement.closest('svg,select,tf-n,sup')) N.push(w.currentNode);
+  for (let n of N) { if (/grid|flex/.test(getComputedStyle(n.parentElement).display)) { const b = document.createElement('span'); n.replaceWith(b); b.append(n); } const t = n.data, f = document.createDocumentFragment(); let at = 0, m; TIE.lastIndex = 0; while ((m = TIE.exec(t))) { if (!/\d[.,%-]/.test(m[0]) || m[0].length > 14) continue; f.append(t.slice(at, m.index)); const b = document.createElement('tf-n'); b.textContent = m[0]; f.append(b); at = m.index + m[0].length; } if (at) { f.append(t.slice(at)); n.replaceWith(f); } } }
 const wide = () => matchMedia('(min-width:1240px) and (min-height:870px)').matches;
 
 /* ---------- 그림 ---------- */
@@ -61,7 +63,7 @@ function full(title, html, side) {   // side: '' 짧은 글, 그림이 있으면
   o.innerHTML = `<div class="bx0${side == null ? '' : side ? ' sh wd2' : ' sh'}" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><header><h2>${F(title)}</h2><button class="btn" data-x>닫기</button></header>${side == null ? `<div class="cols"><div>${html}</div></div>` : `<div class="shb"><div>${html}</div>${side ? `<div>${side}</div>` : ''}</div>`}<footer class="nofit"><button class="btn" data-pg="-1">앞쪽</button><span></span><button class="btn" data-pg="1">다음 쪽</button></footer></div>`;
   $('.bx0', o).focus(); o.pg = 0; fitFull();
 }
-function fitFull() {
+function fitFull() { tie($('#ov'));
   const o = $('#ov'); if (o.hidden) return; if ($('.sh', o)) { $('footer', o).hidden = true; window.TextFit?.run?.(o); drawFigs(); return; } const c = $('.cols', o), d = $('.cols>div', o), ft = $('footer', o); if (!wide()) { ft.hidden = true; d.style.transform = ''; d.style.removeProperty('--fs'); o.pg = 0; return; }
   window.TextFit?.reset?.(d); const over = () => d.scrollWidth > c.clientWidth + 4; d.classList.remove('o1'); d.style.transform = '';
   ft.hidden = true; let fs = 19; const set = () => d.style.setProperty('--fs', fs + 'px'); set();
@@ -164,7 +166,7 @@ function fan() {
   const X6 = x(at(e6[S.path].d));
   el.innerHTML = `<svg role="img" aria-label="S&P 500의 지난 다섯 달과 앞으로 여섯 달의 폭"><path d="${band(1, 5)}" fill="#e3e9ec"/><path d="${band(2, 4)}" fill="#c9d5db"/>${g}${side}
 <path d="${h.map((p, i) => (i ? 'L' : 'M') + x(i - n) + ' ' + y(p[1])).join('')}" fill="none" stroke="#14232e" stroke-width="2.6" stroke-linejoin="round"/>${sc ? `<path d="${sc.way.map((r, i) => (i ? 'L' : 'M') + x(r[0]) + ' ' + y(r[1])).join('')}" fill="none" stroke="${TONE[sc.tone]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>` : ''}
-<circle cx="${x(0)}" cy="${y(last)}" r="6" fill="#14232e" stroke="#fff" stroke-width="2"/><text x="${x(0) - 8}" y="${y(Math.max(...h.slice(-14).map(p => p[1]))) - 12}" text-anchor="end" font-size="${16 * Zt}" font-weight="800">${cm(last)}</text><text x="${X6}" y="${T - 7}" text-anchor="middle" font-size="${15 * Zt}" font-weight="800" fill="#7a1426">${esc(e6[S.path].when || md(e6[S.path].d))}</text></svg>`;
+<circle cx="${x(0)}" cy="${y(last)}" r="6" fill="#14232e" stroke="#fff" stroke-width="2"/><text x="${x(0) - 8}" y="${y(Math.max(...h.slice(nw ? -45 : -14).map(p => p[1]))) - 12}" paint-order="stroke" stroke="#fff" stroke-width="4" text-anchor="end" font-size="${16 * Zt}" font-weight="800">${cm(last)}</text><text x="${X6}" y="${T - 7}" text-anchor="middle" font-size="${15 * Zt}" font-weight="800" fill="#7a1426">${esc(e6[S.path].when || md(e6[S.path].d))}</text></svg>`;
 }
 const RK = { week: '이번 주', month: '한 달', quarter: '석 달', year: '내년 말까지' };
 function read() {
@@ -179,7 +181,7 @@ const why = () => D.fore.why, itemOf = id => { const [h, q] = id.split('/'); ret
 const cap2 = (a, b, ac = 'so', bc = 'wk0') => `<p class="${ac}"><b>${a[0]}</b>${NW(a[1])}</p><p class="${bc}"><b>${b[0]}</b>${NW(b[1])}</p>`;
 const vw = () => D.fore.view;
 const pick = (L, k, i, cls = '') => `<div class="pick ${cls}" style="--n:${L.length}">${L.map((x, j) => `<button data-${k}="${j}" aria-pressed="${j === i}"><span>${NW(x.s)}</span>${x.p != null ? `<b>${pc(x.p)}</b>` : ''}</button>`).join('')}</div>`;
-const allOdds = () => { const all = D.fore.items; full(`이번 호 예보 ${all.length}개`, Object.keys(HN).map(h => { const L = all.filter(i => i.h === h).sort((a, b) => b.sc - a.sc); return L.length ? `<h3>${HN[h]}, ${L.length}개</h3><ol class="od al">${L.map(i => `<li><span>${F(i.t)}</span><div class="tr"><i style="width:${i.p * 100}%"></i>${i.b != null ? `<u style="left:${i.b * 100}%"></u>` : ''}</div><em>${pc(i.p)}<small>${i.b != null ? `평소 ${pc(i.b)}` : ''}</small></em></li>`).join('')}</ol>` : ''; }).join('')); };
+const allOdds = () => { const all = D.fore.items; full(`이번 호 예보 ${all.length}개`, Object.keys(HN).map(h => { const L = all.filter(i => i.h === h).sort((a, b) => b.sc - a.sc); return L.length ? `<h3>${HN[h]}, ${L.length}개</h3><ol class="od al" data-textfit="off">${L.map(i => `<li><span>${F(i.t)}</span><div class="tr"><i style="width:${i.p * 100}%"></i>${i.b != null ? `<u style="left:${i.b * 100}%"></u>` : ''}</div><em>${pc(i.p)}<small>${i.b != null ? `평소 ${pc(i.b)}` : ''}</small></em></li>`).join('')}</ol>` : ''; }).join('')); };
 const whyMore = () => { const i = Math.min(S.odds, vw().odds.length - 1), x = vw().odds[i], w = why().odds[i], ag = x.more.find(m => m[0] === '반대 근거')[1]; full(x.s, [['평소 확률의 기준', w.base], ...w.why.map((q, k) => [`${x.w} ${k + 1}. ${q.h}`, q.text]), ['반대 근거', ag], ['확률을 조정할 조건', `${x.f[1]} 확률을 조정한다. ${x.fn}${w.flip.kind === 'past' ? '' : ` ${w.flip.then}.`}`], ['대응 전략', w.act]].map(m => `<h3>${F(m[0])}</h3><p>${F(m[1])}</p>`).join('') + srcs({ sources: why().src }, [...new Set([...w.why.flatMap(q => q.src || []), ...(w.against_src || [])])])); };
 /* 확률: 100번 가운데 몇 번인지 점으로. 회색은 평소, 붉은 점은 이번에 달라진 만큼 */
 function odds() {
@@ -190,7 +192,7 @@ function odds() {
 <div class="ob"><div class="do"><h2>대응 전략</h2><p class="bigt nofit">${NW(x.do)}</p><ul>${x.li.map(l => `<li><b>${NW(l[0])}</b><span>${NW(l[1])}</span></li>`).join('')}</ul></div>
 <div class="ch"><h2>${x.w}</h2><h3>${NW(x.ch.h)}</h3><small>${NW(x.ch.s)}</small><ul>${x.ch.b.map(r => `<li class="${r[2] ? 'k' : ''}"><span>${esc(r[0])}</span><u><i style="width:${r[1] / Math.max(...x.ch.b.map(q => q[1])) * 100}%"></i></u><b>${r[1]}%</b></li>`).join('')}</ul><p>${NW(x.ch.n)}</p></div>
 <div class="wy"><section>${x.wh.map(l => `<h3>${NW(l[0])}</h3><p>${NW(l[1])}</p>`).join('')}</section><section><h2>${x.f[0]}</h2><h3>${NW(x.f[1])}</h3><p>${NW(x.fn)}</p></section></div></div>
-<footer class="ft"><p><b>반대 근거</b>${NW(x.ag)}</p><button data-full="why">근거 전문과 출처 보기</button></footer></section>`;
+<footer class="ft"><p data-textfit="off"><b>반대 근거</b>${NW(x.ag)}</p><button data-full="why">근거 전문과 출처 보기</button></footer></section>`;
 }
 /* 엇갈린 의견: 여덟 명의 확률을 한 줄 위에, 맞선 두 사람의 이유를 양쪽에 */
 const NM = n => ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n] || n;   // 그 주에 답을 낸 기자의 수
@@ -212,11 +214,11 @@ function cal() {
   return `${fdate('cal')}${band('확률이 바뀔 수 있는 날', `${+m2[m2.length - 1].d.slice(5, 7)}월 말까지 큰 고비 ${' 한두세네'[m2.length] || m2.length} 번`, fmeta())}<div class="cl"><section class="pan"><div class="tt"><h2>주요 일정 ${f.cal.length}건</h2><p class="lg nofit" style="color:var(--wine);font-weight:750">붉은 날짜는 핵심 일정</p></div><div class="mo" style="--m:${Math.max(...G.map(g => f.cal.filter(g[1]).length))}">${G.map(([n, q]) => `<section><h3>${n}</h3><ol>${f.cal.map((c, i) => q(c) ? `<li class="${c.i >= 5 ? 'k5' : ''}"><button data-cal="${i}" aria-pressed="${i === S.cal}"><b>${esc(lab(c))}</b><span>${F(c.n).replace(/·/g, "·​")}</span></button></li>` : '').join('')}</ol></section>`).join('')}</div></section><section class="pan det">${evPanel(f.cal[S.cal], 1)}</section></div>`;
 }
 /* 기자단과 채점: 이 전망을 얼마나 믿어도 되나. 답, 갈린 곳 셋, 기자, 채점하는 법 */
-const scoreMore = () => { const f1 = why().trust.first, r = vw().result, ST = Object.fromEntries(D.fore.staff.map(s => [s.id, s.seat])), nm = e => e.by === 'desk' ? '석코노미' : e.by === 'avg' ? '기자 평균' : `${ST[e.by]} 담당`; const t = why().trust; full('예보의 신뢰도', `<h3>벌점이 낮은 순서</h3><ol class="od al">${f1.scores.map(e => `<li><span>${esc(nm(e))}</span><div class="tr"><i style="width:${e.score}%"></i></div><em>${e.score.toFixed(1)}점<small>확률 ${pc(e.p)}</small></em></li>`).join('')}</ol><p>${NW(r.weak)}</p><h3>벌점 계산</h3><p>${NW(r.calc)}</p><h3>확률을 높게 본 이유</h3><p>${NW(r.why)}</p>` + `<h3>${F(t.past.h)}</h3><p>${F(t.past.text)}</p><p>${F(t.past.so)}</p><h3>${t.need.n}주가 지나야 실력을 평가한다</h3><p>${F(t.need.text)}</p><p>${F(t.then)}</p><h3>남은 한계</h3><p>${F(t.weak)}</p><h3>기자 ${NM(D.fore.staff.length)} 명의 관점</h3>${D.fore.staff.map(s => `<p><b>${esc(s.seat)}</b> ${F(s.line)}.</p>`).join('')}<h3>결과가 나오는 날</h3><p>${t.due.filter(d => d.d > f1.d).map(d => `${d.d.slice(0, 4)}년 ${dl(d.d)} ${d.n}개`).join(', ')}</p>` + srcs({ sources: why().src }, [why().src.findIndex(q => q.n === f1.src[0]) + 1])); };
+const scoreMore = () => { const f1 = why().trust.first, r = vw().result, ST = Object.fromEntries(D.fore.staff.map(s => [s.id, s.seat])), nm = e => e.by === 'desk' ? '석코노미' : e.by === 'avg' ? '기자 평균' : `${ST[e.by]} 담당`; const t = why().trust; full('예보의 신뢰도', `<h3>벌점이 낮은 순서</h3><ol class="od al" data-textfit="off">${f1.scores.map(e => `<li><span>${esc(nm(e))}</span><div class="tr"><i style="width:${e.score}%"></i></div><em>${e.score.toFixed(1)}점<small>확률 ${pc(e.p)}</small></em></li>`).join('')}</ol><p>${NW(r.weak)}</p><h3>벌점 계산</h3><p>${NW(r.calc)}</p><h3>확률을 높게 본 이유</h3><p>${NW(r.why)}</p>` + `<h3>${F(t.past.h)}</h3><p>${F(t.past.text)}</p><p>${F(t.past.so)}</p><h3>${t.need.n}주가 지나야 실력을 평가한다</h3><p>${F(t.need.text)}</p><p>${F(t.then)}</p><h3>남은 한계</h3><p>${F(t.weak)}</p><h3>기자 ${NM(D.fore.staff.length)} 명의 관점</h3>${D.fore.staff.map(s => `<p><b>${esc(s.seat)}</b> ${F(s.line)}.</p>`).join('')}<h3>결과가 나오는 날</h3><p>${t.due.filter(d => d.d > f1.d).map(d => `${d.d.slice(0, 4)}년 ${dl(d.d)} ${d.n}개`).join(', ')}</p>` + srcs({ sources: why().src }, [why().src.findIndex(q => q.n === f1.src[0]) + 1])); };
 function score() {
   const f1 = why().trust.first, r = vw().result, R = vw().rows.filter(q => !r || q.d !== f1.d), t = why().trust;
   return `${fdate('score')}${band(r ? '이번 호의 첫 예보 결과' : '이번 호에 낸 예보와 실제 결과', r ? r.h : `첫 결과는 ${dl(f1.d)} 밤 10시 30분에 나온다`, fmeta())}<section class="pan ox rx">${r ? `<div class="r1"><div class="ra"><b>${f1.value}%</b><p><strong>${esc(r.lab)}</strong>${NW(r.t)}</p></div><div class="rb"><h2>예보의 벌점<small>0점이 가장 좋다</small></h2><ul>${r.bars.map((b, k) => `<li class="${k ? '' : 'k'}"><span>${esc(b[0])}<small>${pc(b[1])}</small></span><u><i style="width:${b[2] / Math.max(...r.bars.map(q => q[2])) * 100}%"></i></u><b>${b[2].toFixed(1)}점</b></li>`).join('')}</ul><p>${NW(r.what)}</p></div></div>` : ''}<ol class="rs"><li class="th"><span>날짜</span><span>${r ? '남은 예보' : '예보'}</span><span>확률, 회색 선은 평소(없으면 비교할 기록이 없음)</span><span>결과</span></li>${R.map((q, k) => `<li class="${!r && !k ? 'first' : ''}"><time>${md(q.d)}</time><span>${NW(q.t)}</span><div class="br"><u><i style="width:${q.p * 100}%"></i>${q.b != null ? `<s style="left:${q.b * 100}%"></s>` : ''}</u><b>${pc(q.p)}</b></div><em class="${q.res ? 'on' : ''}">${esc(q.res || q.at || '발표 전')}</em></li>`).join('')}</ol>
-<footer class="ft"><p>${r ? `${NW(r.weak)} ` : '결과가 나온 예보는 아직 없다. '}같은 주의 예보는 함께 맞거나 함께 틀리기 쉬워, 정확도는 ${t.need.n}주치가 쌓인 뒤 과거 평균과 비교한다. 한 번 낸 확률은 고치지 않는다.</p>${r ? '<button data-full="score">예보의 신뢰도와 기자별 벌점</button>' : ''}<button data-full="odds">예보 ${D.fore.items.length}개 모두 보기</button></footer></section>`;
+<footer class="ft"><p data-textfit="off">${r ? `${NW(r.weak)} ` : '결과가 나온 예보는 아직 없다. '}같은 주의 예보는 함께 맞거나 함께 틀리기 쉬워, 정확도는 ${t.need.n}주치가 쌓인 뒤 과거 평균과 비교한다. 한 번 낸 확률은 고치지 않는다.</p>${r ? '<button data-full="score">예보의 신뢰도와 기자별 벌점</button>' : ''}<button data-full="odds">예보 ${D.fore.items.length}개 모두 보기</button></footer></section>`;
 }
 const FV = { path, read: () => (figs = [], cases().length && !S.old ? caseView() : read()), odds, cal, split, score };
 
@@ -325,6 +327,13 @@ function must() {
 <div class="rt">${L.map((c, i) => `<button class="pan" data-mu="${i + 1}"><span class="v"><b>${esc(c.v)}</b><small>${NW(c.vs)}</small></span><span class="tt3"><strong class="ser">${NW(c.h)}</strong><u>${NW(c.p)}</u><em><i>대응</i>${NW(c.act)}</em></span></button>`).join('')}</div>
 <nav class="g4" style="--n:${go4.length}" aria-label="이번 호의 글">${go4.map(g => `<button data-go="${g[0]}"><small>${esc(g[1])}</small><b class="ser">${NW(g[2])}</b></button>`).join('')}</nav></div>`;
 }
+/* 표지: n3.cover가 있는 호에만 첫 탭으로 나온다. 막대 높이는 값의 비율 그대로(0에서 시작). 글자가 12% 커져도 되게 막대와 글을 따로 놓는다 */
+function cover() {
+  const c = N3().cover, b = c.big, bars = (x, u) => { const m = Math.max(x[0][1], x[1][1]); return x.map(q => `<span class="${q[1] / m < .45 ? 'lo' : ''}" style="--h:${(q[1] / m * 100).toFixed(2)}%"><i>${esc(q[0])}</i><b>${q[1].toLocaleString('en', { maximumFractionDigits: 2 })}</b>${u ? `<small>${esc(u)}</small>` : ''}</span>`).join(''); };
+  const r = (b.a[1] / b.b[1] * 100).toFixed(3), facts = `<dl>${b.facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${NW(f[1])}</dd></div>`).join('')}</dl>`;
+  return `${day3()}<div class="cvr"><button class="cvm nofit" data-mu="${b.mu}" style="--r:${r}"><span class="cvt"><small>${esc(c.kick)}</small><strong class="ser">${c.title.map(esc).join('<br>')}</strong></span><span class="cva"><i>${esc(b.a[0])}</i><b>${b.a[1]}</b><small>${esc(b.unit)}</small></span><span class="cvb"><strong>${b.h.map(esc).join('<br>')}</strong>${facts}<em><span>${esc(b.gap)}</span></em><span class="cvn"><i>${esc(b.b[0])}</i><b>${b.b[1]}</b><small>${esc(b.unit)}</small></span></span></button><div class="cvf nofit">${facts}</div>
+<div class="cvl nofit">${c.rows.map(q => `<button class="pan" data-mu="${q.mu}"><span class="cvg"><small>${esc(q.cap)}</small><span class="cvs">${bars(q.bars, q.unit)}</span></span><span class="cvx"><strong class="ser">${NW(q.h)}</strong><u>${NW(q.p)}</u><em>${NW(q.so)}</em></span></button>`).join('')}</div></div>`;
+}
 const estep = e => [{ no: '', kind: 'a', h: e.title, t: '결론' }, ...e.steps];
 function essayAns(e) {
   const b = e.big, T2 = b.two || [[b.k || '', b.v, b.s]], top = Math.max(...T2.map(t => parseFloat(t[1]))), w = e.steps.find(q => q.kind === 'p')?.wrong, d = e.steps.find(q => q.kind === 'd')?.rows[0];
@@ -345,7 +354,7 @@ function power() {
   return `${day3('<span class="tg">첫 채점은 3월 19일</span>')}${band(st1, w.title)}<div class="pw"><div class="pwb" style="--n:${big.length}">${big.map(([r, i]) => `<button class="pan ${PILL[r.v][1]}" data-pw="${i}"><span class="ph"><b>${esc(r.n)}</b><small>${esc(r.t)}</small>${pl(r)}</span><u>${NW(r.why)}</u><span class="pn"><span><small>13주 수익률</small><b class="${r.w13 < 0 ? 'dn' : 'up'}">${sg(r.w13)}</b></span><span><small>200일 평균 대비</small><b class="${r.d200 < 0 ? 'dn' : 'up'}">${sg(r.d200)}</b></span><em><small>판단 변경 조건</small><span>${NW(r.turn)}</span></em></span></button>`).join('')}</div>
 <section class="pan"><table class="bd9"><thead><tr><th>비중 유지 업종</th><th>13주 수익률</th><th>200일 평균 대비</th><th>근거</th><th>판단 변경 조건</th></tr></thead><tbody>${sm.map(([r, i]) => `<tr class="ho"><td><button data-pw="${i}"><b>${esc(r.n)}</b><small>${esc(r.t)}</small></button></td><td>${bar(r.w13, a[0], a[1], sg(r.w13), '', 62, 27)}</td><td>${bar(r.d200, b[0], b[1], sg(r.d200), '', 62, 27)}</td><td>${NW(r.why)}</td><td>${NW(r.turn)}</td></tr>`).join('')}</tbody></table><p class="sr">${NW(st2)}</p></section></div>`;
 }
-const PG = { must, power, only: () => essay('only'), reports: () => essay('reports') }, T3 = () => ['must', 'only', 'reports', 'power'].map(k => [k, N3()[k].tab]).concat(D.tabs.some(t => t.id === 'deep3') ? [['deep3', '깊이']] : [], [['fore', '전망']]), T2 = () => [['week', '한 주'], ...D.tabs.slice(1).filter(t => t.id !== 'deep3').map(t => [t.id, t.name])];
+const PG = { cover, must, power, only: () => essay('only'), reports: () => essay('reports') }, T3 = () => (N3().cover ? [['cover', '표지']] : []).concat(['must', 'only', 'reports', 'power'].map(k => [k, N3()[k].tab])).concat(D.tabs.some(t => t.id === 'deep3') ? [['deep3', '깊이']] : [], [['fore', '전망']]), T2 = () => [['week', '한 주'], ...D.tabs.slice(1).filter(t => t.id !== 'deep3').map(t => [t.id, t.name])];
 const isOld = t => t !== 'deep3' && (t === 'week' || D.tabs.some(q => q.id === t));
 function nav(old) { if (nav.k === old) return; nav.k = old; $('#tabs').innerHTML = (old ? T2() : T3()).map(([a, b]) => `<button role="tab" data-go="${a}">${esc(b)}</button>`).join(''); $('#iss').value = old ? D.date : LIST[0].date; }
 
@@ -356,7 +365,7 @@ function draw() {
   $$('#tabs button').forEach(b => { const on = b.dataset.go === R.t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (b.dataset.go.split('-')[0] === R.t) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
   fit();
 }
-function fitDet() { const d = $('.det'); if (!d || !wide()) return; const q = $$('.qs li', d); q.forEach(e => e.hidden = false); const lap = () => d.lastElementChild.getBoundingClientRect().bottom > d.getBoundingClientRect().bottom - 14; while (q.length > 1 && (d.scrollHeight > d.clientHeight + 1 || lap())) q.pop().hidden = true; }
+function fitDet() { const d = $('.det'); if (!d || !wide()) return; const q = $$('.qs li', d); q.forEach(e => e.hidden = false); d.classList.remove('tight9'); if (d.scrollHeight > d.clientHeight + 1) d.classList.add('tight9'); const lap = () => d.lastElementChild.getBoundingClientRect().bottom > d.getBoundingClientRect().bottom - 14; while (q.length > 1 && (d.scrollHeight > d.clientHeight + 1 || lap())) q.pop().hidden = true; }
 /* 확률이 몰려 이름이 겹치면 같은 줄에서 옆으로 조금 벌린다 */
 function spread() { for (const s of ['xa', 'xb', 'xc', 'xd']) { const E = $$('.ax .' + s).filter(e => e.offsetWidth); E.forEach(e => e.style.marginLeft = ''); const G = E.map(e => ({ e, r: e.getBoundingClientRect() })).sort((a, b) => a.r.left - b.r.left), X = G.map(g => g.r.left); if (G.length < 2) continue;
   for (let n = 0; n < 40; n++) for (let i = 1; i < G.length; i++) { const o = X[i - 1] + G[i - 1].r.width + 8 - X[i]; if (o > .5) { X[i - 1] -= o / 2; X[i] += o / 2; } }
@@ -364,7 +373,7 @@ function spread() { for (const s of ['xa', 'xb', 'xc', 'xd']) { const E = $$('.a
 function fit() { zoomText(); tie(V); spread(); fan(); fitSec(); fitRead(); fitDet(); fitCase(); window.TextFit?.run?.(V); const s = $('.sec:not(.rp0):not(.csx)'), tx = s && $('.tx', s); if (!tx || !wide()) return;
   const v = [...tx.children].filter(e => !e.hidden); while (v.length && s.scrollHeight > s.clientHeight + 1) { v.pop().hidden = true; $('[data-full]', s).hidden = false; } }   // 글자 맞춤 뒤 한 번 더 확인
 let refocus;
-function route() { const [a, b] = location.hash.slice(1).split('-'); R.t = a === 'fore' || PG[a] || isOld(a) || D.tabs.some(t => t.id === a) ? a : 'must'; R.s = R.t === 'fore' ? (FV[b] ? b : 'path') : Math.max(0, (parseInt(b) || 1) - 1); draw(); if (refocus) { $(refocus)?.focus({ preventScroll: true }); refocus = null; } }
+function route() { const [a, b] = location.hash.slice(1).split('-'); R.t = a === 'fore' || (PG[a] && (a !== 'cover' || N3().cover)) || isOld(a) || D.tabs.some(t => t.id === a) ? a : N3().cover ? 'cover' : 'must'; R.s = R.t === 'fore' ? (FV[b] ? b : 'path') : Math.max(0, (parseInt(b) || 1) - 1); draw(); if (refocus) { $(refocus)?.focus({ preventScroll: true }); refocus = null; } }
 const go = h => { if (location.hash === '#' + h) return route(); location.hash = h; if (!wide()) scrollTo(0, 0); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) { if (e.target.id === 'ov') shut(); return; } const d = b.dataset, keep = (k, v, q) => { S[k] = v; draw(); $(q)?.focus({ preventScroll: true }); };
@@ -390,7 +399,7 @@ get(ISS + 'index.json').then(x => { LIST = x.issues.slice().sort((a, b) => a.dat
   D = d; if (d.n3?.deep) d.tabs.push({ ...d.n3.deep, id: 'deep3', name: '깊이' });   // 전략실의 깊이 원고가 오면 여섯째 탭
   const now = LIST[0];
   $('#iss').innerHTML = LIST.map(i => `<option value="${esc(i.date)}">제${esc(i.issue)}호 · ${md(i.date)}</option>`).join('');
-  $('#iss').onchange = e => { const v = e.target.value; v === now.date ? go('must') : v === D.date ? go('week') : OLDP('#week/' + v); }; addEventListener('pageshow', e => { if (e.persisted) nav.k = null, route(); });
+  $('#iss').onchange = e => { const v = e.target.value; v === now.date ? go(N3().cover ? 'cover' : 'must') : v === D.date ? go('week') : OLDP('#week/' + v); }; addEventListener('pageshow', e => { if (e.persisted) nav.k = null, route(); });
   addEventListener('hashchange', () => { if (!$('#ov').hidden) shut(false); route(); }); let k; addEventListener('resize', () => { clearTimeout(k); k = setTimeout(() => { draw(); fitFull(); }, 120); }); route(); document.fonts?.ready.then(fit);
 }).catch(e => { console.error(e); V.innerHTML = '<p class="wait">지면을 받지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>'; });
 })();
