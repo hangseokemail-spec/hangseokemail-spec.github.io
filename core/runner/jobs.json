@@ -16959,6 +16959,12 @@
     ],
     "about": "작업용 따로 사본에는 디자인 연구 그림·발표 파일을 안 펼침(12/24 디스크 90%). 그 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음"
    },
+   "seoks-ledger": {
+    "own_sparse_exclude": [
+     "/reports/**/*.pdf"
+    ],
+    "about": "작업용 따로 장부 사본에는 리포트 PDF를 안 펼침(12/24, 약 0.6GB씩). 원문 PDF는 seoks-ledger@main 사본에 있음"
+   },
    "news-data": {
     "sparse_exclude": [
      "/data/drafts/"
