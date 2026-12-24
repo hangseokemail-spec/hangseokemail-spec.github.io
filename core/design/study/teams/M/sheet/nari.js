@@ -9,7 +9,7 @@
   const LOW = [[-180, 1.80], [-158, 1.85], [-150, 1.775], [-131, 1.85], [-122, 1.79], [-106, 1.93], [-99, 2.16], [-88, 2.26], [-78, 2.2], [-67, 2.03], [-59, 2.36], [-45, 2.49], [-31, 2.325], [-22, 2.49], [-3, 2.345], [8, 2.51], [24, 2.355], [35, 2.50], [48, 2.35], [58, 2.40], [67, 2.05], [78, 2.2], [88, 2.26], [99, 2.16], [106, 1.93], [122, 1.785], [133, 1.85], [150, 1.775], [160, 1.85], [180, 1.80]];
   const low = az => { az = ((az + 540) % 360) - 180; let i = 0; while (i < LOW.length - 2 && az > LOW[i + 1][0]) i++; const [a, u] = LOW[i], [b, v] = LOW[i + 1], t = (az - a) / (b - a); return v < u ? lerp(u, v, Math.pow(t, 1.55)) : lerp(v, u, Math.pow(1 - t, 1.55)); };
   const bodyR = y => { const K = [[1.80, .13], [1.73, .19], [1.66, .275], [1.55, .315], [1.3, .335], [1.05, .39], [.82, .475], [.70, .53]]; if (y >= K[0][0]) return K[0][1]; for (let i = 0; i < K.length - 1; i++) if (y >= K[i + 1][0]) { const t = (K[i][0] - y) / (K[i][0] - K[i + 1][0]), s = t * t * (3 - 2 * t); return lerp(K[i][1], K[i + 1][1], lerp(t, s, .4)); } return .53; };
-  const FACE = { browIn: 0, browOut: 0, browSkew: 0, lidU: 1, lidL: 0, pupil: 1, look: [0, 0], mouthW: 1, mouthOpen: 0, mouthCurve: .35, mouthSkew: 0, teeth: 0, tongue: 0, cheek: .55, shine: 1, fx: [] };
+  const FACE = { browIn: 0, browOut: 0, browSkew: 0, lidU: 1, lidL: 0, pupil: 1, look: [0, 0], mouthW: 1, mouthOpen: 0, mouthCurve: .15, mouthSkew: 0, teeth: 0, tongue: 0, cheek: .55, shine: 0, fx: [] };
 
   function nari(o = {}) {
     const yaw = o.yaw || 0, f = { ...FACE, ...(o.face || {}) }, p = o.pose || {}, R = turner(yaw), cy = cos(yaw * D), sy = sin(yaw * D), front = cy > -.2, parts = [], put = (z, s) => parts.push([z, s]);
@@ -154,7 +154,7 @@
     function features() {
       let g = '';
       /* 볼 */
-      for (const sg of [-1, 1]) { const q = on(sg * .30, 2.0); if (q[2] > .05) { const w = abs(on(sg * .30 + .08, 2)[0] - on(sg * .30 - .08, 2)[0]) / 2; g += ell(q[0], 1.995, max(.03, w), .052, C.cheek, 0, `opacity="${n(f.cheek)}"`); if (f.cheek > .8) for (const d of [-.45, 0, .45]) g += stroke(line([[q[0] + d * w - .012, 1.975], [q[0] + d * w + .012, 2.015]]), '#D9604F', .012); } }
+      if (f.flush) for (const sg of [-1, 1]) { const q = on(sg * .30, 2.0); if (q[2] > .05) { const w = abs(on(sg * .30 + .08, 2)[0] - on(sg * .30 - .08, 2)[0]) / 2; g += ell(q[0], 1.995, max(.03, w), .052, C.cheek, 0, `opacity="${n(f.cheek)}"`); if (f.cheek > .8) for (const d of [-.45, 0, .45]) g += stroke(line([[q[0] + d * w - .012, 1.975], [q[0] + d * w + .012, 2.015]]), '#D9604F', .012); } }
       /* 코 */
       { const q = on(0, 2.035, .54, .01); if (sy < .55) g += stroke(smooth([[q[0] - .024 + sy * .03, 2.043], [q[0] + .004 + sy * .03, 2.026], [q[0] + .03 + sy * .02, 2.044]]), C.line, .016, 'opacity=".8"'); }
       /* 눈 */
@@ -168,7 +168,7 @@
         const lx = f.look[0] * .028, ly = f.look[1] * .03, el = (x, y, a, b, k = 24) => line(Array.from({ length: k }, (_, i) => pr(x + cos(i / k * 2 * PI) * a, y + sin(i / k * 2 * PI) * b)), true), pk = f.pupil;
         let i = path(line([...up.map(v => pr(v[0], v[1] + .02)), ...up.slice().reverse().map(v => pr(v[0], v[1] - .028))], true), C.whiteS);
         i += path(el(lx, ly - .004, .069 * lerp(1, pk, .7), .096 * lerp(1, pk, .7)), C.iris) + path(el(lx, ly - .045, .05 * pk, .042 * pk), C.irisL, 'opacity=".85"') + path(el(lx, ly + .006, .04 * pk, .058 * pk), C.pupil);
-        if (f.shine) i += path(el(lx - .026, ly + .042, .024, .029), '#fff') + path(el(lx + .026, ly - .046, .012, .014), '#fff', 'opacity=".9"');
+        if (!f.shine) i += path(el(lx - .018, ly + .036, .018, .017), C.irisL); else i += path(el(lx - .026, ly + .042, .024, .029), '#fff') + path(el(lx + .026, ly - .046, .012, .014), '#fff', 'opacity=".9"');
         g += clip(eyeD, i);
         /* 속눈썹 줄: 바깥으로 갈수록 굵다 */
         const LP = up.slice(2, 27).map(v => pr(v[0] * 1.06, v[1] + .006)), rr = LP.map((_, k) => { const t = k / 24, o2 = sg > 0 ? t : 1 - t; return lerp(.009, .021, o2) * (.35 + .65 * sin(clamp(t, .04, .96) * PI)); }), [a, b] = limb(LP, rr); g += path(smooth(a) + smooth(b).replace('M', 'L') + 'Z', C.lash);
