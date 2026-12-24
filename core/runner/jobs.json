@@ -9656,7 +9656,9 @@
      "wealth/turn/book_state.json",
      "wealth/actions.jsonl",
      "wealth/turn/alarm_book.json",
-     "wealth/diary/log.jsonl"
+     "wealth/diary/log.jsonl",
+     "wealth/acct/answers.jsonl",
+     "wealth/acct/fills.jsonl"
     ],
     "message": "자산관리사 장부 {kst_date} {kst_hm}(서버 wealth-book — 화면 입력·물어보기 옮김, 새 판단·답 알림 줄)"
    },
@@ -9677,7 +9679,8 @@
       "wealth/etf_look.json",
       "wealth/ma_levels.json",
       "wealth/triggers.json",
-      "wealth/score/duel.json"
+      "wealth/score/duel.json",
+      "wealth/acct/view.json"
      ]
     },
     {
