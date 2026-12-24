@@ -133,4 +133,4 @@ mark{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);fon
 /* 휴대폰: 탭 이름이 화면 끝에서 반만 보이지 않게 여덟 개를 한 줄에(12/24 석스님 "글자 깨지는데.. 디테일하게") */
 @media(max-width:600px){.split:not(:has(.ans)) .tabs{gap:3px;justify-content:space-between;padding-inline:0}.split:not(:has(.ans)) .tabs button{padding-inline:0;font-size:13px;letter-spacing:0}.split:not(:has(.ans)) .tabs :is(small,.dot),.split:not(:has(.ans)) :is(#tab0,#tab1,#tab2) small{display:none}}
 
-@media(max-width:600px){h2,.big,.tot b,.apps .n b,.facts b{letter-spacing:0}.split:not(:has(.ans)) .tabs{flex-wrap:wrap;justify-content:flex-start;gap:0 18px}.split:not(:has(.ans)) .tabs button{font-size:14.5px;min-height:38px}}
+@media(max-width:600px){h2,.big,.tot b,.apps .n b,.facts b{letter-spacing:0}.split:not(:has(.ans)) .tabs{gap:4px}.split:not(:has(.ans)) .tabs button{font-size:14px}}@media(max-width:350px){.split:not(:has(.ans)) .tabs button{font-size:12.5px}.row .nm small{white-space:normal}}
