@@ -6,9 +6,13 @@
 주인공 모형: https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx 를 환경 변수 U2NETP 자리에. 없으면 주인공 값은 비운다.
 못 잰 값은 null이다. 0으로 채우지 않는다."""
 import argparse, json, os
+from multiprocessing import Pool
+
+os.environ.setdefault('OMP_NUM_THREADS', '1')
 import cv2, numpy as np
 
-VER = 1
+cv2.setNumThreads(1)
+VER = 2
 SIDE = 900      # 긴 변을 이 크기로 맞춰 잰다. 그림마다 해상도가 달라도 값이 흔들리지 않게
 AREA = 76800    # 색과 복잡도는 넓이를 이만큼으로 맞춰 잰다
 MEAN, SD = np.array([.485, .456, .406], np.float32), np.array([.229, .224, .225], np.float32)
@@ -77,10 +81,10 @@ def colors(im):
         else:
             g.append([cen[i].astype(float), float(n[i]), [i]])
     g.sort(key=lambda q: -q[1])
-    rgb, pal = im[:, :, ::-1].reshape(-1, 3), []
+    rgb, pal, idx = im[:, :, ::-1].reshape(-1, 3), [], []
     for c, a, ids in g:
         if a >= .01:
-            hx = np.median(rgb[np.isin(lb.ravel(), ids)], axis=0).astype(int)
+            hx = np.median(rgb[np.isin(lb.ravel(), ids)], axis=0).astype(int); idx.append(ids)
             ch = float(np.hypot(c[1], c[2]))
             pal.append({'hex': '#%02x%02x%02x' % tuple(hx), 'area': r(a), 'L': r(c[0]), 'C': r(ch), 'H': r(np.degrees(np.arctan2(c[2], c[1])) % 360, 0) if ch > .03 else None})
     o['palette'] = pal
@@ -91,7 +95,7 @@ def colors(im):
     o['dark'], o['light'] = r((L < .25).mean()), r((L > .95).mean())
     hue = np.degrees(np.arctan2(flat[:, 2], flat[:, 1])) % 360; col = C > .04
     o['warm'], o['cool'] = r((col & ((hue < 110) | (hue >= 330))).mean()), r((col & (hue >= 170) & (hue < 300)).mean())
-    o['hue_gap'] = o['accent'] = o['accent_dC'] = None
+    o['hue_gap'] = o['accent'] = o['accent_dC'] = o['accent_cluster'] = None
     hs = [p for p in pal if p['H'] is not None]
     if len(hs) > 1:  # 넓은 두 유채색의 색상각 차이. 같은 색상의 밝기만 다른 것은 0 가까이
         d = abs(hs[0]['H'] - hs[1]['H']); o['hue_gap'] = min(d, 360 - d)
@@ -100,6 +104,9 @@ def colors(im):
         a = max(small, key=lambda p: p['C']); base = sum(p['C'] * p['area'] for p in pal) / sum(p['area'] for p in pal)
         if a['C'] - base > .05:
             o['accent'], o['accent_dC'] = a['area'], r(a['C'] - base)
+            m = np.isin(lb.ravel(), idx[pal.index(a)]).reshape(im.shape[:2]).astype(np.uint8)  # 글자처럼 잘게 나뉜 것도 가까우면 한 덩어리로 본다
+            st = cv2.connectedComponentsWithStats(cv2.dilate(m, np.ones((7, 7), np.uint8)) , connectivity=8)[1]
+            n2 = np.bincount(st[m > 0]); o['accent_cluster'] = r(n2.max() / m.sum())
     return o, lab
 
 
@@ -177,7 +184,7 @@ def shapes(im):
 
 
 def text(im, boxes):
-    o = {k: None for k in ('text_max', 'text_ratio', 'text_sizes', 'text_x', 'text_y', 'text_align', 'text_contrast', 'text_contrast_min')}
+    o = {k: None for k in ('text_max', 'text_ratio', 'text_sizes', 'text_x', 'text_y', 'text_align', 'text_contrast', 'text_contrast_min', 'title_clutter', 'title_small')}
     h, w = im.shape[:2]; o['text_n'] = len(boxes); m = np.zeros((h, w), np.uint8)
     for b in boxes: cv2.fillPoly(m, [b.astype(np.int32)], 1)
     o['text_area'] = r(m.mean())
@@ -188,6 +195,17 @@ def text(im, boxes):
     for v in np.sort(H):  # 25% 넘게 커질 때마다 한 단계
         if v > last * 1.25: k, last = k + 1, v
     o['text_sizes'] = k; o['text_x'], o['text_y'] = r(boxes[i][:, 0].mean() / w), r(boxes[i][:, 1].mean() / h)
+    b = boxes[i]; x0, y0 = np.maximum(b.min(0).astype(int), 0); x1, y1 = b.max(0).astype(int) + 1; p = im[y0:y1, x0:x1]
+    g = cv2.cvtColor(p, cv2.COLOR_BGR2GRAY)
+    if g.size > 400:
+        t, bw = cv2.threshold(g, 0, 255, cv2.THRESH_OTSU); ed = np.concatenate([bw[0], bw[-1], bw[:, 0], bw[:, -1]])
+        ink = (bw > 0) if (ed > 0).mean() < .5 else (bw == 0)  # 상자 가장자리에 많은 쪽을 바탕으로 본다
+        bg = cv2.dilate(ink.astype(np.uint8), np.ones((5, 5), np.uint8)) == 0
+        if bg.sum() > 100: o['title_clutter'] = r(oklab(p[:, :, ::-1][bg])[:, 0].std())
+    # 가로 160으로 줄인 뒤 다시 키워 글자를 찾는다. 가장 큰 글자 상자가 그대로 잡히는 몫
+    k = np.zeros((h, w), np.uint8)
+    for q in text_boxes(cv2.resize(fit(im, 160 / w), (w, h), interpolation=cv2.INTER_CUBIC)): cv2.fillPoly(k, [q.astype(np.int32)], 1)
+    t = np.zeros((h, w), np.uint8); cv2.fillPoly(t, [b.astype(np.int32)], 1); o['title_small'] = r(k[t > 0].mean())
     if len(boxes) >= 4:
         x0, x1 = np.array([b[:, 0].min() for b in boxes]), np.array([b[:, 0].max() for b in boxes]); tol = w * .012
         n = {k: (np.abs(v[:, None] - v[None]) < tol).sum(1).max() / len(v) for k, v in (('왼쪽', x0), ('가운데', (x0 + x1) / 2), ('오른쪽', x1))}
@@ -206,7 +224,7 @@ def text(im, boxes):
 
 
 def main_subject(im, lab, tm):
-    o = {k: None for k in ('subj_area', 'subj_x', 'subj_y', 'subj_third', 'subj_n', 'subj_dL', 'subj_dE')}; m = subject(im)
+    o = {k: None for k in ('subj_area', 'subj_x', 'subj_y', 'subj_third', 'subj_n', 'subj_dL', 'subj_dE', 'subj_clear')}; m = subject(im)
     if m is None or m.max() < .5: return o
     k = m > .5; o['subj_area'] = r(k.mean())
     if k.mean() < .002: return o
@@ -216,6 +234,10 @@ def main_subject(im, lab, tm):
     f = cv2.resize(m, lab.shape[1::-1]) > .5
     if 50 < f.sum() < f.size - 50:
         a, b = lab[f].mean(0), lab[~f].mean(0); o['subj_dL'], o['subj_dE'] = r(a[0] - b[0]), r(np.linalg.norm(a - b))
+        d = max(3, round(min(f.shape) * .03)); F = f.astype(np.uint8); K = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * n + 1,) * 2)
+        ring = (cv2.dilate(F, K(d + 2)) > 0) & (cv2.dilate(F, K(2)) == 0); L = lab[..., 0].astype(np.float32)
+        e = np.hypot(cv2.Sobel(L, cv2.CV_32F, 1, 0, scale=.125), cv2.Sobel(L, cv2.CV_32F, 0, 1, scale=.125)) > .04
+        if ring.sum() > 50: o['subj_clear'] = r(1 - e[ring].mean())  # 둘레 띠에서 테두리가 없는 몫. 1이면 비어 있음
     return o
 
 
@@ -228,20 +250,24 @@ def measure(path):
     return o
 
 
+def job(j):
+    try: v = measure(j[2]) if os.path.exists(j[2]) else None
+    except Exception as e: v = {'error': repr(e)[:120]}
+    return {'id': j[0], 'file': j[1], 'ver': VER} | (v or {'error': '못 읽음'})
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('img', nargs='*'); p.add_argument('--list'); p.add_argument('--out'); a = p.parse_args()
+    p.add_argument('img', nargs='*'); p.add_argument('--list'); p.add_argument('--out'); p.add_argument('--procs', type=int, default=3); a = p.parse_args()
     for f in a.img: print(json.dumps({'file': os.path.basename(f), 'ver': VER} | (measure(f) or {'error': '못 읽음'}), ensure_ascii=False))
     if a.list:
         if not a.out: p.error('--out이 있어야 합니다')
         done = {(q['file'], q['ver']) for q in map(json.loads, open(a.out, encoding='utf-8'))} if os.path.exists(a.out) else set()
         with open(a.out, 'a', encoding='utf-8') as out:
-            for row in map(json.loads, filter(str.strip, open(a.list, encoding='utf-8'))):
-                for f in row.get('files', []):
-                    q = os.path.join(os.path.dirname(a.list), f)
-                    if (f, VER) in done: continue
-                    v = measure(q) if os.path.exists(q) else None
-                    print(json.dumps({'id': row['id'], 'file': f, 'ver': VER} | (v or {'error': '못 읽음'}), ensure_ascii=False), file=out, flush=True)
+            rows = map(json.loads, filter(str.strip, open(a.list, encoding='utf-8')))
+            jobs = [(row['id'], f, os.path.join(os.path.dirname(a.list), f)) for row in rows for f in row.get('files', []) if (f, VER) not in done]
+            with Pool(a.procs) as pool:
+                for v in pool.imap(job, jobs, chunksize=4): print(json.dumps(v, ensure_ascii=False), file=out, flush=True)
 
 
 if __name__ == '__main__':
