@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>나방 찾기</title>
+<style>
+html,body{margin:0;background:#15110d;overflow:hidden}
+body{width:1366px;height:1024px;font-family:Pretendard,system-ui,sans-serif;color:#f1e9dc;position:relative}
+#c{position:absolute;left:0;top:0;width:1366px;height:892px}
+.bar{position:absolute;left:0;top:892px;width:1366px;height:132px;background:#15110d}
+h1{position:absolute;left:44px;top:912px;margin:0;font-size:38px;font-weight:800;letter-spacing:-.035em;line-height:1.2}
+.d{position:absolute;left:46px;top:966px;font-size:19px;color:#d2c5b2}
+#k{position:absolute;left:560px;top:912px;width:560px;height:92px}
+.t{position:absolute;right:44px;top:914px;font-size:52px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+</style><canvas id="c" width="1366" height="892"></canvas><div class="bar"></div>
+<h1>나방 일곱 마리가 앉아 있다</h1><div class="d">날개 줄이 나무껍질 골과 나란하면 안 보인다</div>
+<svg id="k" viewBox="0 0 560 92"></svg><div class="t">0:42</div>
+<script>
+const W=1366,H=892,g=c.getContext('2d'),im=g.createImageData(W,H),D=im.data;
+const h=(x,y)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+const N=(x,y)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);return(h(a,b)*(1-u)+h(a+1,b)*u)*(1-v)+(h(a,b+1)*(1-u)+h(a+1,b+1)*u)*v};
+// 나무껍질: 세로로 길게 늘인 잡음. 골(어둠), 등(밝음), 이끼
+const pal=[[27,24,20],[69,62,54],[104,95,84],[142,131,117],[186,174,157]];
+function bark(x,y){const w=26*N(x*.006+3,y*.007)+9*N(x*.03,y*.02)+3*N(x*.11,y*.06),q=x+w;
+ const fur=Math.abs(N(q*.026,y*.0050)*2-1),f2=Math.abs(N(q*.07+9,y*.012)*2-1),f3=Math.abs(N(q*.19+4,y*.03)*2-1),z=N(x*.9,y*.55),z2=N(x*.33,y*.12);
+ const cut=(v,k)=>{v=Math.min(1,v*k);return v*v*(3-2*v)};
+ let v=.16+.46*cut(fur,3.4)*(.55+.45*cut(f2,2.6))+.17*cut(f3,2.2)+.15*z2+.12*(z-.3);
+ const cr=Math.abs(N(q*.022+40,(y+10*N(x*.05,y*.02))*.062)*2-1);if(cr<.10&&N(q*.03+7,y*.012)>.60)v*=.5+cr*5;return v}
+const mix=(v,l)=>{v=Math.max(0,Math.min(.999,v))*4;const i=v|0,t=v-i,a=pal[i],b=pal[Math.min(4,i+1)];return[a[0]+(b[0]-a[0])*t+l*-10,a[1]+(b[1]-a[1])*t+l*9,a[2]+(b[2]-a[2])*t-l*12]};
+const moss=(x,y)=>{const m=N(x*.010+70,y*.007+5)*.7+N(x*.04,y*.03)*.3,s=N(x*.27,y*.21)*.6+N(x*.7,y*.6)*.4;return Math.max(0,Math.min(1,(m-.52)*5))*Math.max(0,Math.min(1,(s-.42)*5))*1.5};
+// 나방: a는 날개 끝에서 끝, b는 머리(-)에서 꼬리(+). 돌아앉은 각 0도면 날개 줄이 골과 나란하다
+const S=[{x:252,y:300,r:4,s:92,f:1},{x:566,y:566,r:-3,s:84},{x:812,y:214,r:7,s:96},{x:1046,y:612,r:-5,s:90,f:1},{x:1226,y:250,r:2,s:80},{x:402,y:742,r:-8,s:78},{x:716,y:412,r:68,s:92,turn:1}];
+const front=t=>-.27-.05*Math.sin(t*3)+.13*t*t*t,back=t=>t<.63?.47-.62*(t-.2)**2+.018*Math.sin(t*34):.21-(t-.63)*.78+.014*Math.sin(t*40);
+function moth(m,x,y){const dx=x-m.x,dy=y-m.y,q=m.r*Math.PI/180,a=(-dx*Math.sin(q)+dy*Math.cos(q))/m.s,b=(dx*Math.cos(q)+dy*Math.sin(q))/m.s,t=Math.abs(a);
+ if(t>1)return 0;const lo=front(t),hi=back(t),bw=.062*Math.sqrt(Math.max(0,1-((b-.07)/.36)**2)),body=t<bw;if(!body&&(b<lo||b>hi))return 0;
+ // 바탕: 나무껍질을 다른 자리에서 떼어 온 표본. 가운데를 접어(t) 양 날개가 같다
+ let v=bark(b*m.s*1.05+900+m.x*3,t*m.s+300+m.y);
+ const j=.03*(N(t*9,m.x)-.5),br=N(t*16+m.y,3);
+ const l1=b-(-.09+.09*t+.03*Math.sin(t*9)+j),l2=b-(.10+.035*Math.sin(t*13)-.03*t+j),l3=b-(.30-.1*t+.03*Math.sin(t*17)+j);
+ for(const l of[l1,l2,l3])if(Math.abs(l)<.017&&br>.3)v*=.55;if(l2>.017&&l2<.09)v+=.13;
+ // 가장자리에 몰린 센 명암 조각이 윤곽을 끊는다
+ const ed=Math.min(b-lo,hi-b,1-t);if(ed<.10&&!body){const p=N(t*8+m.x,b*8+m.y);v+=(p>.56?.24:p<.42?-.24:0)*(1-ed/.10)}
+ if(body)v=v*.9+.05*Math.sin(b*40);return[v]}
+const V=new Float32Array(W*H),M=new Float32Array(W*H);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=bark(x,y),l=moss(x,y);for(const m of S){if(Math.abs(x-m.x)<110&&Math.abs(y-m.y)<110){const r=moth(m,x,y);if(r){v=r[0];l*=.8}}}V[y*W+x]=v;M[y*W+x]=l}
+// 왼쪽 위에서 드는 빛
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=y*W+x,v=V[k]+.95*(V[Math.min(W*H-1,k+2)]-V[Math.max(0,k-2)]),p=mix((v-.5)*1.18+.52,M[k]),i=k*4;D[i]=p[0];D[i+1]=p[1];D[i+2]=p[2];D[i+3]=255}
+g.putImageData(im,0,0);
+function outl(m){g.save();g.translate(m.x,m.y);g.rotate(m.r*Math.PI/180);const p=[];for(let i=-20;i<=20;i++){const t=Math.abs(i/20);p.push([front(t)*m.s-5,i/20*m.s*1.04])}for(let i=20;i>=-20;i--){const t=Math.abs(i/20);p.push([back(t)*m.s+5,i/20*m.s*1.04])}g.beginPath();p.forEach(a=>g.lineTo(...a));g.closePath();g.restore();g.strokeStyle='#ffe08a';g.lineWidth=3.5;g.lineJoin='round';g.stroke()}
+S.filter(m=>m.f).forEach(outl);
+// 돌아앉는 중: 어긋난 각을 점선 호로
+{const m=S[6];g.strokeStyle='#ffe08a';g.lineWidth=3;g.setLineDash([2,9]);g.lineCap='round';g.beginPath();g.arc(m.x,m.y,118,(m.r+90)*Math.PI/180-Math.PI,-Math.PI/2+.12,true);g.stroke();g.setLineDash([]);const a=-Math.PI/2+.02;g.beginPath();g.moveTo(m.x+118*Math.cos(a)+17,m.y+118*Math.sin(a)-11);g.lineTo(m.x+118*Math.cos(a)-3,m.y+118*Math.sin(a));g.lineTo(m.x+118*Math.cos(a)+16,m.y+118*Math.sin(a)+12);g.stroke()}
+let o='';for(let i=0;i<7;i++){const f=i<2,x=40+i*79;let p='';for(let j=-20;j<=20;j++)p+=(p?'L':'M')+(x+j/20*36)+' '+(44+front(Math.abs(j/20))*52);for(let j=20;j>=-20;j--)p+='L'+(x+j/20*36)+' '+(44+back(Math.abs(j/20))*52);o+=`<path d="${p}Z" fill="${f?'#ffe08a':'none'}" stroke="${f?'#ffe08a':'#8d806d'}" stroke-width="2.5" stroke-linejoin="round"/>`}k.innerHTML=o;
+</script></html>

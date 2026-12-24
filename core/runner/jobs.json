@@ -302,6 +302,8 @@
      ]
     }
    ],
+   "late_ok_min": 300,
+   "late_ok_why": "12/24 B 실행기: 23:10 칸이 밤 줄 밀림으로 90분 한도를 넘겨 12/23 회차가 사라짐(12/22은 00:39에 간신히 돎) — 새벽 04:10까지 줍게",
    "cron": [
     "40 19 * * *",
     "10 23 * * 1-5"
@@ -2496,13 +2498,13 @@
     "TG_API_ID",
     "TG_API_HASH"
    ],
-   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'",
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true' && tail -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"left\": 0,'",
    "skip_on": [
     "cron"
    ],
    "cmd": [
     "D=$(TZ=Asia/Seoul date +%F)",
-    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && ! { test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'; }; then echo \"03:40 텔레그램이 없거나 덜 받아 대비로 받음\"; TEXT_SEC=200 TOTAL_SEC=270 timeout -s INT -k 20 330 python -u collect_telegram.py || echo \"텔레그램 실패(끝 상태 $?)\"; fi"
+    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && ! { test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true' && tail -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"left\": 0,'; }; then echo \"03:40 텔레그램이 없거나 덜 받아(글 또는 PDF) 이어 받음\"; TEXT_SEC=200 TOTAL_SEC=270 timeout -s INT -k 20 330 python -u collect_telegram.py || echo \"텔레그램 실패(끝 상태 $?)\"; fi"
    ],
    "timeout_min": 8,
    "commit": {
@@ -2542,7 +2544,7 @@
     "TG_API_ID",
     "TG_API_HASH"
    ],
-   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'",
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true' && tail -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"left\": 0,'",
    "cmd": [
     "test -f ../config/tg_session.enc || { echo \"텔레그램 세션 파일(config/tg_session.enc) 없음\"; exit 1; }",
     "ok() { test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" && ! head -c 200 \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\" | grep -q '\"partial\": true'; }; rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; if [ $rc -ne 0 ] && ! ok; then echo \"글을 다 못 받음(끝 상태 $rc) — 한 번 더\"; rc=0; timeout -s INT -k 30 540 python -u collect_telegram.py || rc=$?; fi; if [ $rc -ne 0 ] && ok; then echo \"글은 다 받음, 본문 채우기만 끊김(끝 상태 $rc)\"; rc=0; fi; [ $rc -eq 0 ] || exit $rc",
@@ -3715,7 +3717,8 @@
      "core/signal/hq/inbox",
      "core/signal/status.json",
      "core/b/inbox",
-     "core/a/LIMIT.json"
+     "core/a/LIMIT.json",
+     "core/a/duet_log.md"
     ],
     "message": "신호줄: 편지 상태 {kst_date} {kst_hm}(서버 signal-watch)"
    },
@@ -6935,25 +6938,20 @@
    "name": "thesis-cards",
    "lane": "main",
    "repo": "seoks-ledger",
+   "own_clone": "relay",
    "where": "server",
    "cron": [
     "45 6 * * *"
    ],
    "late_ok_min": 180,
-   "checkouts": [
-    {
-     "repo": "hangseokemail-spec.github.io",
-     "link": "{tmp}/hub"
-    }
-   ],
    "priority": 8,
    "starve_min": 780,
-   "starve_why": "12/23 편지 20261223-1321: 몇 초짜리인데 우선 5라 아침마다 2~8시간 밀림 — 우선 8, 13시간 넘게 안 돌았으면 맨 앞(제 시각에 바로)",
+   "starve_why": "12/23 편지 20261223-1321: 몇 초짜리인데 우선 5라 아침마다 2~8시간 밀림 — 우선 8, 13시간 넘게 안 돌았으면 맨 앞(제 시각에 바로) · 12/24: 그래도 06:45 칸이 08시까지 못 돎 — 허브·장부 잠금을 한꺼번에 쥐어야 해서. 따로 한 벌(own_clone)을 쓰고 아침 순서에 넣음",
    "mem_mb": 60,
    "mem_src": "추정",
    "timeout_min": 5,
    "cmd": [
-    "python3 \"$RUNNER_TMP/hub/core/thesis/cards.py\" --out thesis"
+    "python3 \"$RUNNER_HUB/core/thesis/cards.py\" --out thesis"
    ],
    "commit": {
     "paths": [
@@ -6968,6 +6966,7 @@
    "name": "thesis-status",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
    "where": "server",
    "after": [
     "thesis-cards"
@@ -6984,7 +6983,7 @@
    ],
    "priority": 8,
    "starve_min": 780,
-   "starve_why": "12/23 편지 20261223-1321: 몇 초짜리인데 우선 5라 아침마다 2~8시간 밀림 — 우선 8, 13시간 넘게 안 돌았으면 맨 앞(제 시각에 바로)",
+   "starve_why": "12/23 편지 20261223-1321: 몇 초짜리인데 우선 5라 아침마다 2~8시간 밀림 — 우선 8, 13시간 넘게 안 돌았으면 맨 앞(제 시각에 바로) · 12/24: 그래도 06:45 칸이 08시까지 못 돎 — 허브·장부 잠금을 한꺼번에 쥐어야 해서. 따로 한 벌(own_clone)을 쓰고 아침 순서에 넣음",
    "mem_mb": 20,
    "mem_src": "추정",
    "timeout_min": 3,
@@ -9598,6 +9597,8 @@
   },
   {
    "name": "wealth-book",
+   "starve_min": 8,
+   "starve_why": "12/23 석스님 즉시성: 추천·판단이 화면에 닿는 길인데 자리에 밀려 16분까지 걸림(12/15~12/22 가운데값 3.1분) — 8분 넘게 못 돌면 먼저",
    "lane": "quick",
    "priority": 5,
    "repo": "seoks-ledger",
@@ -9638,13 +9639,15 @@
       "wealth/scoreboard.json",
       "wealth/etf_look.json",
       "wealth/ma_levels.json",
-      "wealth/triggers.json"
+      "wealth/triggers.json",
+      "wealth/score/duel.json"
      ]
     },
     {
      "repo": "hangseokemail-spec.github.io",
      "paths": [
-      "core/wealth/book.py"
+      "core/wealth/book.py",
+      "core/wealth/ports/words.json"
      ]
     }
    ],
@@ -9996,6 +9999,56 @@
    "where": "server",
    "need_1201": "아니오",
    "nice": 10,
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   }
+  },
+  {
+   "name": "wealth-duel",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "own_clone": "duel",
+   "starve_min": 1500,
+   "cron": [
+    "45 6 * * 2-6",
+    "52 7 * * *",
+    "40 17 * * 1-5"
+   ],
+   "late_ok_min": 600,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/judgments/all/**",
+      "wealth/db/holdings.json",
+      "wealth/db/fills.jsonl"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/wealth/duel.py"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/duel.py\" run --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "timeout_min": 4,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "wealth/score/duel.json"
+    ],
+    "message": "추천 포트와 내 계좌 비교 {kst_date} {kst_hm}(서버 wealth-duel)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부(보유 변화·추천 판단) + 공동 시세 풀",
+   "mem_mb": 60,
+   "mem_src": "추정(wealth-perf와 같은 일봉)",
+   "need_1201": "아니오",
+   "note": "12/23 석스님 \"추천 포트의 변경이 일어나는 즉시 … 비교하는 곳에도 반영\": 추천 판단·보유·판 가격이 바뀌면 바로, 미국 종가 뒤(06:45·07:52)와 국내 종가 뒤(17:40)에 다시 계산. 새 구성과 이유는 이 작업을 기다리지 않고 거울(wealth-book, book.py _perf → duel.changes)이 판단 파일에서 바로 읽음. 토큰 0, 출력에 종목·금액 없음",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    }
@@ -13448,9 +13501,9 @@
    "lane": "quick",
    "priority": 6,
    "cron": [
-    "43 5 * * *"
+    "27 5 * * *"
    ],
-   "late_ok_min": 4,
+   "late_ok_min": 16,
    "mem_mb": 60,
    "mem_src": "추정(brain_read 로컬 시험 — episodes·lines 파일만)",
    "timeout_min": 3,
@@ -13474,7 +13527,7 @@
     ],
     "message": "글로벌 리서치 기억 묶음 {kst_date}(서버 brain-pack-research)"
    },
-   "note": "12/23 석스님 \"장기기억 로직은 모든 정보지에 동일하게\": 하루 1장 글로벌 리서치(예약 05:47) 집필 전에 브리프·석코노미와 같은 기억 읽기(유동성·닮은 사건 3·켜진 고리·잊지 않는 목록)를 core/thesis/brain_pack/research/<날>.md로. 주제는 그날 아침 소화 카드 앞 12장(없는 일·월은 주제 없이). 읽는 줄은 전략실 예약에 넣음(편지). 설명 core/thesis/BRAIN_READ.md"
+   "note": "12/23 석스님 \"장기기억 로직은 모든 정보지에 동일하게\": 하루 1장 글로벌 리서치(예약 05:47) 집필 전에 브리프·석코노미와 같은 기억 읽기(유동성·닮은 사건 3·켜진 고리·잊지 않는 목록)를 core/thesis/brain_pack/research/<날>.md로. 주제는 그날 아침 소화 카드 앞 12장(없는 일·월은 주제 없이). 읽는 줄은 전략실 예약에 넣음(편지). 설명 core/thesis/BRAIN_READ.md · 12/24 05:43 칸(줍는 창 4분)은 quick 줄이 밀리면 기록 없이 사라져 한 번도 못 돎 → 05:27·창 16분(10분 밀리면 cron_aged가 차례를 올림, 늦어도 05:43 시작 — 아스트라 검토: timeout 3분이라 05:47 집필 전에 끝나게). 아침 소화 카드는 05:05~05:25에 들어옴(12/22~24)"
   },
   {
    "name": "brain-use-check",
@@ -16479,6 +16532,10 @@
     "union-room-out",
     "research-sync",
     "research-hub",
+    "thesis-cards",
+    "thesis-status",
+    "gemchat-daily-late",
+    "gemchat-push",
     "gemini-sheet-sync",
     "seoks-fresh-merge",
     "toss-us-close",
@@ -16506,7 +16563,7 @@
     "bridge-model",
     "deploy-site"
    ],
-   "about": "12/23 편지 20261223-0638(풍향계): 창을 05:55부터, keys-work 둘을 브리프 다섯 바로 뒤로(06:30 알림 신호가 5분 밀림) · 아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825) · 같은 날 ④: agent-tasks(브리프 윤문·아스트라 검토 일감, 큰 자리)를 macro 뒤로 — 목록 밖이라 req 푸시 뒤 18~20분 밀려 편집 진행이 kick으로 두 번 깨우던 것(편지 20261216-0812). run.py가 아침 창엔 발행용 일감만 돌림 · 12/21 A 신선도: 석코노미 셋(seokonomy-refs 06:40·lock 06:50·release 06:57, 일요일만)을 맨 앞 — 12/20 일요일 lock 정시 칸이 목록 밖이라 밀려 08:22 손 줄세움·release 09:55(공개 3시간 늦음) · 12/22 06:30 A 신선도: research-sync·research-hub(각 몇 초·20MB 이하)를 브리프 다섯 바로 뒤 — 목록 밖이라 06:07 새 장이 올라와도 아침 창 내내 밀려 글로벌 리서치 카드가 어제 날짜로 1시간 남던 것(12/21 07:13, 12/22 06:30 넘어도 안 돎) · 12/22 06:47: log-tail(로그 끝 보기, 20MB)도 브리프 다섯 뒤 — 아침 창에 서버가 밀릴 때 원인을 볼 길이 막혀 있었음 · 12/22 07:25: key-health(키 건강, 40MB·몇 초)도 브리프 다섯 뒤 — 깨움(triggers/key-health 06:13)이 아침 창 내내 밀림. 브리프 다섯이 늘 먼저라 잠금·공개엔 영향 없음 · 12/22 09:50: stock-data를 prices-daily 바로 뒤(06:40 칸이 밀려 사라져 Stock px가 12/18에 멈춤)"
+   "about": "12/24 B 실행기: 제미나이 아침 일감 둘(gemchat-daily-late·gemchat-push)을 gemini-sheet-sync 앞에 — 목록 밖이라 06:20 칸이 사흘 연달아 08:20~08:42에 나가 브리프 재료로 못 씀 · 12/23 편지 20261223-0638(풍향계): 창을 05:55부터, keys-work 둘을 브리프 다섯 바로 뒤로(06:30 알림 신호가 5분 밀림) · 아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825) · 같은 날 ④: agent-tasks(브리프 윤문·아스트라 검토 일감, 큰 자리)를 macro 뒤로 — 목록 밖이라 req 푸시 뒤 18~20분 밀려 편집 진행이 kick으로 두 번 깨우던 것(편지 20261216-0812). run.py가 아침 창엔 발행용 일감만 돌림 · 12/21 A 신선도: 석코노미 셋(seokonomy-refs 06:40·lock 06:50·release 06:57, 일요일만)을 맨 앞 — 12/20 일요일 lock 정시 칸이 목록 밖이라 밀려 08:22 손 줄세움·release 09:55(공개 3시간 늦음) · 12/22 06:30 A 신선도: research-sync·research-hub(각 몇 초·20MB 이하)를 브리프 다섯 바로 뒤 — 목록 밖이라 06:07 새 장이 올라와도 아침 창 내내 밀려 글로벌 리서치 카드가 어제 날짜로 1시간 남던 것(12/21 07:13, 12/22 06:30 넘어도 안 돎) · 12/22 06:47: log-tail(로그 끝 보기, 20MB)도 브리프 다섯 뒤 — 아침 창에 서버가 밀릴 때 원인을 볼 길이 막혀 있었음 · 12/22 07:25: key-health(키 건강, 40MB·몇 초)도 브리프 다섯 뒤 — 깨움(triggers/key-health 06:13)이 아침 창 내내 밀림. 브리프 다섯이 늘 먼저라 잠금·공개엔 영향 없음 · 12/22 09:50: stock-data를 prices-daily 바로 뒤(06:40 칸이 밀려 사라져 Stock px가 12/18에 멈춤)"
   },
   "oom_retry": 1,
   "repos": {
