@@ -93,3 +93,5 @@
 {"at": "2026-12-24T16:31+09:00", "id": "m-20261223-국면-탭채우기", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
 {"at": "2026-12-24T16:31+09:00", "id": "m-20261223-레이더-그림설계", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
 {"at": "2026-12-24T16:38+09:00", "id": "m-20261223-국면-탭채우기", "who": "gemini", "minutes": 7, "verdict": null, "note": "뮤즈 보류 대신(공개 길) — 결과 core/agents/tasks/out/m-20261223-국면-탭채우기-sub.gemini.md"}
+{"at": "2026-12-24T17:19+09:00", "id": "m-20261222-etf-첫화면", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
+{"at": "2026-12-24T17:19+09:00", "id": "m-20261223-레이더-그림설계", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
