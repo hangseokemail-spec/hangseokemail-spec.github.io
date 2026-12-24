@@ -1,0 +1,98 @@
+{
+ "id": "n-ppt-teacher-training",
+ "name": "손과 교실이 도표가 된다",
+ "date": "2026-12-24",
+ "seen": true,
+ "field": "ppt",
+ "art": "발표",
+ "shot": "",
+ "demo": "demo.html",
+ "make": null,
+ "by": "N팀 발표 d",
+ "rebuild": null,
+ "refs": [
+  {
+   "name": "유니세프 교사 역량 발표(Innovation Camp 2026), 9·17쪽",
+   "url": "https://www.unicef.org/digitaleducation/media/3676/file",
+   "made": "2026-10-08"
+  },
+  {
+   "name": "NISE Network 온라인 워크숍 「Ready for Roman」, 30·37쪽",
+   "url": "https://nisenet.org/sites/default/files/8-11-26%20Ready%20for%20Roman%20Main%20Slide%20Deck.pdf",
+   "made": "2026-08-11"
+  },
+  {
+   "name": "Kongsberg Maritime 자본시장 설명회 2026, 11쪽",
+   "url": "https://www.kongsbergmaritime.com/globalassets/4_investor-relations/1.3.-reports-and-presentations/1.3.3.-capital-markets-day/2026/cmd-kmar-2026.pdf",
+   "made": "2026-06"
+  }
+ ],
+ "made": {
+  "at": "2026-10",
+  "how": "행사 자료 목록의 발표 날(2026-10-08)"
+ },
+ "site": "유니세프 교사 역량 발표(Innovation Camp 2026) 외 2벌",
+ "url": "https://www.unicef.org/digitaleducation/media/3676/file",
+ "saw": "유니세프 17쪽은 학생들 등 너머로 교사가 손짓하는 사진을 가득 채우고 아래에 물음 한 줄만 두었다. 사람의 힘은 세지만 검은 글상자가 사진 위에 얹혀 있다. 9쪽은 글씨 쓰는 손 사진과 글을 찢은 종이 가장자리로 갈랐다.",
+ "why": "손과 교실은 모든 교사가 아는 몸짓이다. 그 몸짓이 숫자를 세거나 줄을 그으면 연구 결과를 외울 필요가 없다.",
+ "use": "교사 연수의 한 꼭지. 문제(1초), 할 일(셋까지 세기), 결과(네 배)를 세 장에 하나씩. 2쪽을 띄우고 실제로 3초 동안 말을 멈춘다.",
+ "avoid": "학생 얼굴이 나온 사진. 늘어난 폭과 배수를 섞어 쓰는 것. 연구가 한 나라의 결과라는 말을 빼는 것.",
+ "first": "연필 끝이 노란 줄을 긋고 있다",
+ "again": "짧은 줄과 긴 줄이 정확히 하나와 넷이다",
+ "sit": [
+  "teach",
+  "persuade",
+  "stage"
+ ],
+ "con": [
+  "one",
+  "compare",
+  "image"
+ ],
+ "values": {
+  "판형": "13.333×7.5인치, 세 장",
+  "짜임": "1쪽: 사진 속 흰 칠판(x 6.8, y 3.3까지) 안에 제목. 2쪽: 손가락 끝 x 5.72, 6.78, 7.61 위에 숫자 하나씩. 3쪽: 긴 줄 4.8인치가 연필 끝 (5.5, 2.36)에서 끝나고 짧은 줄은 1.2인치",
+  "크기비": "1쪽 32 : 138, 작은 글 14. 2쪽 68과 숫자 66, 설명 24. 3쪽 54, 이름 24, 설명 15",
+  "글꼴": "Pretendard Black과 Bold",
+  "색": "1쪽 #0E5A63(의자의 청록). 2쪽 바탕 #F8D670, 숫자 #D1432B. 3쪽 바탕 #0B4FA0, 줄 #FFD23F",
+  "셈": "300% 늘었으면 네 배. 긴 줄 ÷ 4 = 짧은 줄",
+  "앞뒤장": "앞에는 오늘 수업에서 던진 질문을 떠올리게 하는 말, 뒤에는 짝과 해 보는 3초 연습",
+  "사진고르기": "글을 쓸 면이 있는 빈 교실, 한 색 배경의 손, 끝이 왼쪽을 보는 필기구",
+  "갈아끼우기": "손끝과 연필 끝의 자리를 새 사진에서 다시 짚고 숫자와 줄을 옮긴다",
+  "낱말수": "장마다 15, 18, 30개(설명과 출처 포함)"
+ },
+ "measured": "파일에 넣은 값: 자리와 줄 길이. 줄은 가장 작은 300%로 그렸다. 갈아 끼우기 시험: 1쪽을 노을 진 길 사진으로 바꾸니 큰 제목은 읽히지만 위 한 줄이 하늘에 묻혔다. 흰 칠판이 없으면 글색을 바꿔야 한다. 로의 1987년 글은 옮긴 쪽으로 보았고 본 논문은 초록만 보았다. LibreOffice로만 떠 보았고 파워포인트에서는 열어 보지 못했다. 글꼴은 쓴 글자만 파일에 심었다. 다른 글자로 고치면 그 글자는 다른 글꼴로 보일 수 있다.",
+ "photos": [
+  {
+   "file": "1쪽",
+   "who": "Shopify Partners, Burst",
+   "url": "https://burst.shopify.com/photos/school-desks-chairs",
+   "license": "Burst Some Rights Reserved. 상업 이용과 고치기 가능, 출처 표시는 권장. 사진 자체를 팔거나 비슷한 사진 서비스를 만드는 것은 금지(CC0이 아님)"
+  },
+  {
+   "file": "2쪽",
+   "who": "Sarah Pflug, Burst",
+   "url": "https://burst.shopify.com/photos/hand-three-fingers-up",
+   "license": "Burst Some Rights Reserved. 상업 이용과 고치기 가능, 출처 표시는 권장. 사진 자체를 팔거나 비슷한 사진 서비스를 만드는 것은 금지(CC0이 아님)"
+  },
+  {
+   "file": "3쪽",
+   "who": "Tomáš Hustoles, Burst",
+   "url": "https://burst.shopify.com/photos/hand-holding-black-pencil-on-blue-background",
+   "license": "Burst Some Rights Reserved. 상업 이용과 고치기 가능, 출처 표시는 권장. 사진 자체를 팔거나 비슷한 사진 서비스를 만드는 것은 금지(CC0이 아님)"
+  }
+ ],
+ "facts": [
+  {
+   "what": "교사는 물은 뒤 보통 1초나 그보다 짧게 기다렸다. 3초 넘게 기다리면 학생의 답 길이가 300~700% 늘었고, 학생이 답한 뒤의 기다림이 특히 셌다",
+   "url": "https://castle.eiu.edu/~scienced/5660/options/Op-4-R-4.html",
+   "how": "M. B. 로, American Educator 1987년 봄호를 옮긴 쪽"
+  }
+ ],
+ "versus": "유니세프 17쪽과 1쪽을, 9쪽과 3쪽을 이름을 가리고 견줌. 두 짝 모두 셋이 다 이쪽을 골랐다. 연필이 줄을 그어 사진이 곧 도표가 된다는 이유다. 결론이 줄에서 멀고 줄이 답의 길이임을 한 번 더 생각해야 한다는 흠이 나와, 제목을 줄 바로 아래로 옮기고 줄 이름을 고쳤다. 고친 뒤에는 다시 견주지 않았다. 사람과 현장의 힘은 상대가 훨씬 낫다. 상대의 조판은 평범한 편이다. 심판은 이름을 가린 AI 셋이고 한 번씩만 봤다. 우리 장은 한국어, 상대는 영어여서 완전한 눈가림은 아니다. 사람 눈은 아직 거치지 않았다.",
+ "work": [
+  "발표 PPT/한 문장과 큰 숫자",
+  "발표 PPT/표와 차트",
+  "발표 PPT/견주기와 전후"
+ ]
+}

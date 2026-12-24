@@ -4,11 +4,12 @@
   disk.py survey --out core/ops/disk_survey.json        df + /tmp·/srv/seoks 큰 것 목록(이름·크기·주인·이름 갈래별 개수)
   disk.py clean  --hours 48 [--dry]                      실행기 사용자 몫 /tmp·<뿌리>/tmp 항목 중 그 시간 넘게 안 바뀐 것 지움
                                                           (지금 열린 파일이 있는 항목은 건너뜀 — /proc/*/fd 확인)
+  disk.py dedupe                                          같은 저장소 사본끼리 똑같은 git 객체를 하드 링크로 합침(watch도 매번)
   disk.py watch  --out core/ops/disk.json                매시 df. 80% 넘으면 휴대폰 한 줄(하루 한 번), 90% 넘으면 72시간 지난
                                                           임시 파일 정리 + 허브 core/signal/hq/inbox/ 에 '즉시' 편지(하루 한 번)
 
 키·본문은 다루지 않는다. 기록에는 경로·크기만(긴 글자열은 가림)."""
-import argparse, datetime as dt, json, os, pwd, re, shutil, subprocess, sys, time
+import argparse, datetime as dt, filecmp, json, os, pwd, re, shutil, subprocess, sys, time
 
 KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = os.environ.get('RUNNER_ROOT', '/srv/seoks')
@@ -183,6 +184,49 @@ def clean(hours, dry=False, prefix=None):
     return {'n': n, 'gb': round(freed / GB, 2), 'skipped_open': skipped}
 
 
+def dedupe_clones():
+    """같은 저장소 사본끼리(repos/all/<저장소>@…, 허브는 조종 사본 hub 포함) 똑같은 git 객체 파일을 하드 링크 한 벌로 합침.
+    객체·팩은 한번 쓰면 안 바뀌고 지울 때도 그 사본의 이름만 빠지므로, 다른 사본과 서로 영향이 없다.
+    12/24: 작업마다 따로 두는 사본(own_clone)이 늘어 저장소 사본이 10GB → 22GB, 디스크 90%를 넘겼다."""
+    base, groups = os.path.join(ROOT, 'repos', 'all'), {}
+    for n in (sorted(os.listdir(base)) if os.path.isdir(base) else []):
+        groups.setdefault(n.split('@')[0], []).append(os.path.join(base, n))
+    hub = 'hangseokemail-spec.github.io'
+    if hub in groups:
+        groups[hub].append(os.path.join(ROOT, 'hub'))
+    n, freed = 0, 0
+    for dirs in groups.values():
+        seen = {}   # 객체 폴더 안 경로 → [먼저 본 파일들]
+        for d in dirs:
+            objs = os.path.join(d, '.git', 'objects')
+            for dp, dns, fns in os.walk(objs):
+                if dp == objs and 'info' in dns:
+                    dns.remove('info')
+                for f in fns:
+                    if f.startswith('tmp_') or f.endswith(('.lock', '.keep', '.dedup')):
+                        continue
+                    p = os.path.join(dp, f)
+                    firsts = seen.setdefault(os.path.relpath(p, objs), [])
+                    try:
+                        st = os.lstat(p)
+                        for q in firsts:
+                            sq = os.lstat(q)
+                            if sq.st_ino == st.st_ino:
+                                break
+                            if sq.st_size == st.st_size and filecmp.cmp(q, p, shallow=False):
+                                os.link(q, p + '.dedup')
+                                os.replace(p + '.dedup', p)
+                                n += 1
+                                freed += st.st_size if st.st_nlink == 1 else 0
+                                break
+                        else:
+                            firsts.append(p)
+                    except OSError:   # 그 사이 git이 지우거나 옮김 — 다음 회차에
+                        continue
+    print(f'사본끼리 같은 git 객체 {n}개를 한 벌로 합침 · {round(freed / GB, 2)}GB')
+    return {'n': n, 'gb': round(freed / GB, 2)}
+
+
 def pushed_clean(repo):
     """커밋 안 한 파일·안 올린 커밋·stash가 하나도 없는 사본인가(확인이 안 되면 거짓)."""
     def out(*a):
@@ -269,6 +313,7 @@ def watch(a):
     t = now()
     gb = dead_bundles()
     clones = clean_clones()
+    linked = dedupe_clones()
     if df('/')['pct'] >= 85:   # npm 내려받기 캐시는 다시 받으면 되는 것(12/23 약 1GB)
         cache = os.path.join(ROOT, 'home', '.npm', '_cacache')
         if os.path.isdir(cache) and not any(o.startswith(cache) for o in open_paths()):
@@ -285,6 +330,8 @@ def watch(a):
         rec['dead_bundles_gb'] = gb
     if clones['n']:
         rec['clones'] = clones
+    if linked['gb']:
+        rec['dedupe'] = linked
     if d['pct'] >= 90:
         rec['level'] = 'high'
         rec['clean'] = clean(72)
@@ -352,11 +399,14 @@ def main():
     s = sp.add_parser('survey'); s.add_argument('--out', required=True)
     c = sp.add_parser('clean'); c.add_argument('--hours', type=float, default=48); c.add_argument('--dry', action='store_true'); c.add_argument('--prefix', action='append', help='이 이름으로 시작하는 항목만(여러 번)')
     w = sp.add_parser('watch'); w.add_argument('--out', required=True)
+    sp.add_parser('dedupe')
     a = ap.parse_args()
     if a.cmd == 'survey':
         survey(a)
     elif a.cmd == 'clean':
         clean(a.hours, a.dry, a.prefix)
+    elif a.cmd == 'dedupe':
+        dedupe_clones()
     else:
         watch(a)
 

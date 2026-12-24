@@ -107,16 +107,17 @@ def ahead(last, n):
     return out
 
 
-def load_books(L):
+def load_books(L, sold_out=False):
     """→ {계좌: {'first': (시각, {티커: 수량}), 'steps': [(시각, 앞 확인 시각, {티커: (전, 후)}, 줄 ts)]}}, 맞지 않는 계좌 목록.
-    첫 장부(db/daily 첫 장)에서 changes.jsonl을 차례로 더해 지금 holdings.json과 같아야 쓴다."""
+    첫 장부(db/daily 첫 장)에서 changes.jsonl을 차례로 더해 지금 holdings.json과 같아야 쓴다.
+    sold_out: 모두 판 매매(지문이 빈 줄)도 읽음 — 안 읽으면 전액 매도한 계좌가 '기록 안 맞음'으로 빠진다(acct.py가 씀)."""
     ids = [a['id'] for a in (B.load(os.path.join(L, 'wealth', 'db', 'accounts.json'), {}) or {}).get('accounts') or []]
     snaps = PF.snapshots(L)
     if not snaps:
         return {}, ids
     day0, s0 = snaps[0]
     t0 = dt.datetime.fromisoformat(day0 + 'T09:00').replace(tzinfo=B.KST)
-    ch = [c for c in B.read_jsonl(os.path.join(L, 'wealth', 'db', 'changes.jsonl')) if c.get('fp_after')]
+    ch = [c for c in B.read_jsonl(os.path.join(L, 'wealth', 'db', 'changes.jsonl')) if c.get('fp_after') or (sold_out and c.get('fp_after') == '')]
     now_h = {k: {t: float(r.get('qty') or 0) for t, r in v.items()} for k, v in B.holdings(L).items()}
     out, bad = {}, []
     for a in ids:
@@ -156,14 +157,14 @@ def load_avgs(L):
 
 
 def buy_price(avgs, t, old, new):
-    """수량이 old → new로 는 자리의 앞뒤 평균단가로 산 가격 하나."""
-    prev = None
+    """수량이 old → new로 는 자리의 앞뒤 평균단가로 산 가격 하나. 같은 수량 변화가 여러 번이고 값이 서로 다르면 어느 것인지 몰라 None."""
+    prev, got = None, set()
     for s in avgs:
         q, a = s.get(t, (0.0, 0.0))
         if q == new and prev and prev[0] == old and a > 0:
-            return (new * a - old * prev[1]) / (new - old)
+            got.add(round((new * a - old * prev[1]) / (new - old), 6))
         prev = (q, a)
-    return None
+    return got.pop() if len(got) == 1 else None
 
 
 def window(bars, t, seen, ts):
@@ -187,8 +188,9 @@ def window(bars, t, seen, ts):
     return (mid, min(lo), max(hi)) if lo else None
 
 
-def account_rows(book, avgs, fills, bars, clk, fxs):
-    """계좌 하나 → {base 들고 있던 값, flow 그날 산 돈 − 판 돈, pnl 번 돈, lo·hi 폭}(원화, clk[1:]와 같은 칸), 판 가격을 모르는 매매 목록. 시세가 빠진 첫 칸에서 끊는다."""
+def account_rows(book, avgs, fills, bars, clk, fxs, raw=False):
+    """계좌 하나 → {base 들고 있던 값, flow 그날 산 돈 − 판 돈, pnl 번 돈, lo·hi 폭}(원화, clk[1:]와 같은 칸), 판 가격을 모르는 매매 목록. 시세가 빠진 첫 칸에서 끊는다.
+    raw: 들고 있던 값을 실제 종가로 세고 번 돈만 배당을 다시 넣은 비율로 센다(현금과 함께 셀 때 비중이 어긋나지 않게 — acct.py가 씀)."""
     q = dict(book['first'][1])
     steps = list(book['steps'])
 
@@ -201,7 +203,7 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
     at = [dt.datetime.fromisoformat(k + 'T15:30').replace(tzinfo=B.KST) for k, _, _ in clk]
     for st in apply_until(at[0]):
         q.update({t: n for t, (_, n) in st[2].items()})
-    out, unknown, by = {'base': [], 'flow': [], 'pnl': [], 'lo': [], 'hi': []}, [], {}
+    out, unknown, by = {'base': [], 'flow': [], 'pnl': [], 'lo': [], 'hi': [], 'edge': [], 'usd': [], 'blind': []}, [], {}   # blind = 산 값도 가격 범위도 모르는 매매가 있는 칸 · edge = 실제로 사고판 값과 그날 종가의 차이(값을 아는 매매만) · usd = 달러로 산 돈 − 판 돈
 
     def val(t, i, f='a'):
         k, u, settled = clk[i]
@@ -216,9 +218,11 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
         need = [t for t, n in q0.items() if n > 0] + [t for m in moves for t in m[2]]
         if any(val(t, i) is None or val(t, i - 1) is None for t in need):
             break
-        base = sum(n * val(t, i - 1) for t, n in q0.items() if n > 0)
-        got = {t: n * (val(t, i) - val(t, i - 1)) for t, n in q0.items() if n > 0}
-        lo = hi = flow = 0.0
+        start = {t: n * val(t, i - 1, 'c' if raw else 'a') for t, n in q0.items() if n > 0}
+        base = sum(start.values())
+        got = {t: x * (val(t, i) / val(t, i - 1) - 1) for t, x in start.items()}
+        lo = hi = flow = edge = usd = 0.0
+        blind = False
         for ts, seen, mv, key in moves:
             for t, (old, new) in mv.items():
                 k = 1 if is_kr(t) else fxs[clk[i][1]]
@@ -233,17 +237,23 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
                     known = bool(p and w and w[1] * 0.98 <= p <= w[2] * 1.02)
                 if not known:
                     p = w[0] if w else end / k
+                    blind |= not w
                     if w:
                         a, b = sorted((dq * (w[0] - w[1]) * k, dq * (w[0] - w[2]) * k))
                         lo += a
                         hi += b
                     unknown.append({'account': book['id'], 'ticker': t, 'side': 'sell' if dq < 0 else 'buy', 'qty': abs(dq), 'from': seen.isoformat()[:10], 'to': ts.isoformat()[:10], 'capture': key})
                 got[t] = got.get(t, 0) + dq * (end - p * k)
+                edge += dq * (end - p * k) if known else 0
                 got['비용'] = got.get('비용', 0) - abs(dq) * p * k * COST
                 flow += dq * p * k
+                usd += 0 if is_kr(t) else dq * p
                 q[t] = new
         out['base'].append(round(base))
         out['flow'].append(round(flow))
+        out['edge'].append(round(edge))
+        out['usd'].append(round(usd, 2))
+        out['blind'].append(blind)
         out['pnl'].append(round(sum(got.values())))
         for t, x in got.items():
             by.setdefault(t, {})[i - 1] = round(x)
@@ -412,6 +422,7 @@ def build(L, hub, now=None, fetch=True, bars=None):
     for a, b in books.items():
         r, un = account_rows(b, avgs.get(a) or [], fills, bars, clk, fxs)
         ask += un
+        r.pop('edge'), r.pop('usd'), r.pop('blind')      # 계좌별 추천(acct.py)만 씀
         acc.append({'id': a, **r})
     us_days = sorted(d for d in bars.get('SPY') or {} if min(starts) <= d <= clk[-1][1])
 

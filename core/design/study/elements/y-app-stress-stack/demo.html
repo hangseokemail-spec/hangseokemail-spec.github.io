@@ -1,0 +1,54 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>긴장 지수를 다섯 힘으로 쪼개기</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden}
+body{word-break:keep-all;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+#st{position:absolute;left:0;top:0;width:1366px;height:1024px;overflow:hidden;transform-origin:0 0}
+svg{display:block;overflow:visible}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}svg text{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif}
+*{-webkit-tap-highlight-color:transparent}
+
+body,#st{background:#e8e5ee;color:#1a1626}#s{position:absolute;left:0;top:0;touch-action:none}
+</style><div id="st"><svg id="s" width="1366" height="1024"></svg></div><script>const NS='http://www.w3.org/2000/svg';
+function el(p,t,a={},tx){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;p.appendChild(e);return e}
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function walk(seed,n,pts,noise){const r=rng(seed),o=[];let e=0;for(let i=0;i<n;i++){const u=i/(n-1)*(pts.length-1),k=Math.min(pts.length-2,Math.floor(u)),f=u-k,g=f*f*(3-2*f);e=e*.86+(r()-.5)*noise;o.push(pts[k]+(pts[k+1]-pts[k])*g+e)}o[n-1]=pts[pts.length-1];return o}
+const path=(v,x,y)=>v.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(d).toFixed(1)).join('');
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+function fit(){const s=document.getElementById('st'),k=Math.min(innerWidth/1366,innerHeight/1024);s.style.transform=`translate(${(innerWidth-1366*k)/2}px,${(innerHeight-1024*k)/2}px) scale(${k})`}
+addEventListener('resize',fit);fit();
+
+const s=document.getElementById('s'),N=156;
+const K=[['변동성','#b23a1d',[-.4,-.5,-.2,3.4,1.6,.4,-.3,-.6,-.5,1.1,.2,-.5,-.7,-.8]],['회사채','#3d49b8',[-.2,-.3,.1,1.9,1.5,.7,.2,-.2,-.3,.4,.1,-.3,-.4,-.4]],['자금 시장','#d9488f',[.1,0,.2,1.5,.9,.3,.1,.2,.3,.6,.4,.3,.3,.3]],['주식 가격','#6f43a8',[-.2,-.3,0,1.3,.9,.5,.1,-.2,-.4,.5,0,-.4,-.5,-.5]],['안전자산','#eea22f',[.1,.1,.2,.7,.5,.2,.1,.1,-.1,.3,.1,-.1,-.2,-.2]]];
+K.forEach((k,i)=>{k.v=walk(40+i*9,N,k[2],.16);k.v=k.v.map(u=>Math.round(u*100)/100);k.v[N-1]=k[2][13]});
+const sum=j=>K.reduce((a,k)=>a+k.v[j],0),S=[...Array(N).keys()].map(sum),X=j=>j/(N-1)*930,Z=752,Y=u=>Z-u*57;
+const dt=j=>{const d=new Date(2026,11,4);d.setDate(d.getDate()-7*(N-1-j));return d};
+const f=(u,n=1)=>(Math.abs(u)<.05?'':u<0?'−':'+')+Math.abs(u).toFixed(n);
+const U=el(s,'g');[4,8].forEach(v=>{el(U,'line',{x1:0,x2:930,y1:Y(v),y2:Y(v),stroke:'#1a1626',opacity:.18});el(U,'text',{x:924,y:Y(v)-7,'font-size':17,'text-anchor':'end',fill:'#4b4658'},'+'+v)});const Wd=el(s,'g');
+const up=Array(N).fill(0),dn=Array(N).fill(0);
+K.forEach(k=>{[1,-1].forEach(g=>{const b=g>0?up:dn,a=b.slice();for(let j=0;j<N;j++)b[j]+=g*k.v[j]>0?k.v[j]:0;el(s,'path',{d:path(b,X,Y)+a.map((q,j)=>[X(j),Y(q)]).reverse().map(p=>'L'+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')+'Z',fill:k[1]})})});
+el(s,'line',{x1:0,x2:930,y1:Z,y2:Z,stroke:'#fff','stroke-width':2});el(s,'text',{x:14,y:Z-7,'font-size':17,'font-weight':700,fill:'#1a1626'},'0');
+el(s,'path',{d:path(S,X,Y),fill:'none',stroke:'#1a1626','stroke-width':4,'stroke-linejoin':'round'});
+for(let j=0;j<N;j++){const d=dt(j);if(d.getDate()<=7&&d.getMonth()%6==0)el(s,'line',{x1:X(j),x2:X(j),y1:966,y2:976,stroke:'#4b4658','stroke-width':2}),el(s,'text',{x:Math.max(X(j),46),y:996,'text-anchor':'middle','font-size':17,fill:'#4b4658'},`${d.getFullYear()}년 ${d.getMonth()+1}월`)}
+const tot2=j=>K.reduce((a,k)=>a+Math.round(k.v[j]*10),0)/10,pk=S.indexOf(Math.max(...S));
+el(s,'text',{x:X(pk)+46,y:Y(S[pk])+10,'font-size':22,'font-weight':700},`${dt(pk).getFullYear()}년 ${dt(pk).getMonth()+1}월 ${f(tot2(pk))}`);el(s,'text',{x:X(pk)+46,y:Y(S[pk])+37,'font-size':18,fill:'#4b4658'},'큰 은행 하나가 문을 닫은 주');
+
+const tot=j=>K.reduce((a,k)=>a+Math.round(k.v[j]*10),0)/10,G=el(s,'g');let cur=N-1;
+function draw(){G.innerHTML='';Wd.innerHTML='';let ly=-99;const j=cur,t=tot(j),x=X(j),d=dt(j);
+// 고른 주에서 벌어지는 확대판
+const PX=1060,PW=306,pos=K.filter(k=>k.v[j]>0),neg=K.filter(k=>k.v[j]<=0),A=pos.reduce((a,k)=>a+k.v[j],0),B=-neg.reduce((a,k)=>a+k.v[j],0),sc=Math.min(190,(560)/(A+B)),top=404,z=top+A*sc;
+el(Wd,'path',{d:`M${x} ${Y(A)}L${PX} ${top}V${z+B*sc}L${x} ${Y(-B)}Z`,fill:'#1a1626',opacity:.13});el(G,'rect',{x:Math.max(0,x-3),y:Y(A),width:6,height:Y(-B)-Y(A),fill:'#1a1626'});
+let a=z,b=z;const row=(k,y,h)=>{el(G,'rect',{x:PX,y,width:PW,height:h,fill:k[1]});if(h>30){const F=h>58?30:20;el(G,'text',{x:PX+20,y:y+h/2+F*.36,'font-size':Math.min(24,F),'font-weight':700,fill:k[1]=='#eea22f'?'#1a1626':'#fff'},k[0]);el(G,'text',{x:1344,y:y+h/2+F*.36,'font-size':F,'font-weight':800,'text-anchor':'end',fill:k[1]=='#eea22f'?'#1a1626':'#fff'},f(k.v[j]))}else SM.push([y+h/2+6,k])};const SM=[];const small=()=>SM.sort((p,q)=>p[0]-q[0]).forEach(([y0,k])=>{const y=Math.max(y0,ly+21);ly=y;el(G,'text',{x:PX-22,y,'font-size':17,'text-anchor':'end','font-weight':600},k[0]+' '+f(k.v[j]))});
+pos.forEach(k=>{const h=k.v[j]*sc;a-=h;row(k,a,h)});neg.forEach(k=>{const h=-k.v[j]*sc;row(k,b,h);b+=h});small();
+el(G,'rect',{x:PX-14,y:z-2,width:PW+14,height:4,fill:'#fff'});
+// 답
+const big=K.reduce((p,k)=>Math.abs(k.v[j])>Math.abs(p.v[j])?k:p),pct=Math.round(S.filter(q=>q<S[j]).length/(N-1)*100);
+el(G,'text',{x:1342,y:206,'font-size':196,'font-weight':800,'letter-spacing':-10,'text-anchor':'end'},f(t));
+el(G,'text',{x:1342,y:264,'font-size':34,'font-weight':800,'text-anchor':'end','letter-spacing':-1},t>3?'시장이 크게 긴장했다':t>.8?'긴장이 남아 있다':t>-.8?'평소와 비슷하다':'시장이 편안하다');
+el(G,'text',{x:1342,y:300,'font-size':19,'text-anchor':'end',fill:'#4b4658'},`가장 많이 ${big.v[j]>0?'올린':'낮춘'} 것은 ${big[0]}`);
+el(G,'text',{x:1342,y:328,'font-size':19,'text-anchor':'end',fill:'#4b4658'},pct<1?'지난 세 해 가운데 가장 편안한 주':pct>98?'지난 세 해 가운데 가장 긴장한 주':`지난 세 해에 이보다 편안한 주는 ${pct}%`);
+el(G,'text',{x:1342,y:384,'font-size':18,'text-anchor':'end','font-weight':700},`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일이 낀 주`);
+el(G,'circle',{cx:x,cy:Y(t),r:9,fill:'#fff',stroke:'#1a1626','stroke-width':4})}
+el(s,'text',{x:44,y:70,'font-size':24,'font-weight':700},'시장 긴장 지수');el(s,'text',{x:44,y:100,'font-size':18,fill:'#4b4658'},'다섯 항목을 더한 수. 높으면 긴장, 낮으면 안심. 0은 스무 해 평균');el(s,'text',{x:44,y:126,'font-size':18,fill:'#4b4658'},'그래프를 짚으면 그 주의 내역이 나온다. 지어낸 예');
+const mv=e=>{const k=s.getBoundingClientRect(),x=(e.clientX-k.left)/k.width*1366;if(x<960){cur=Math.max(0,Math.min(N-1,Math.round(x/930*(N-1))));draw()}};let on=0;s.addEventListener('pointerdown',e=>{on=1;mv(e)});s.addEventListener('pointermove',e=>on&&mv(e));addEventListener('pointerup',()=>on=0);
+draw();</script>
+</html>

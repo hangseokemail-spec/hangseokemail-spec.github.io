@@ -292,6 +292,8 @@ def closes(had, now, bars=None):
                     d += 1
                 v.update({f'ma{n}': round(ma(j, n), 2), f'side{n}': '위' if up else '아래', f'days{n}': d})
             out[i] = {'id': i, 'kind': 'close', 'on': k, 'day': rows[j][0], 'state': ACTUAL, 'v': v, 'known_at': now, 'srcs': {'공동 시세 풀': now}, **{x: y for x, y in (had.get(i) or {}).items() if x in ('known_at', 'srcs', 'got')}}
+            if gap(rows[j][0], out[i]['known_at']) > 1:
+                out[i]['first'] = True                              # 며칠 지나서야 채운 종가. 새 소식으로도, 걸린 시간으로도 세지 않는다
     out = {**{k: f for k, f in had.items() if gap(f['day'], now) <= KEEP['close']}, **out}
     return out, {'close': {'ok': not lack, 'at': now, 'why': f"일봉이 모자람: {', '.join(lack)}" if lack else ''}}
 
