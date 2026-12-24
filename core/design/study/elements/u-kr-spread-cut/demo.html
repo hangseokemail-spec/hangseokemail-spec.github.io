@@ -16,17 +16,16 @@ let n=0,m=0;
 for(let r=0;r<N;r++)for(let c=0;c<C;c++){const h=H[r];if(h!==undefined&&(c==h||c==h+1)){m++;continue}n++;R(X(c)+2,Yy(r)+3,cw-4,ch-6,gl)}
 for(const r in H){const x=X(H[r]),y=Yy(+r),w=cw*2;
  R(x,y,w,ch,'#f0722f');o+=`<path d="M${x} ${y}h${w}v5h${-w+12}v${ch-5}h-12z" fill="#a8430f"/>`;
- o+=`<path d="M${x+52} ${y+ch}v-14" stroke="#4a2413" stroke-width="4"/><path d="M${x+30} ${y+ch-10}q-6 -14 10 -16q8 -12 20 -3q16 1 12 17q-20 9 -42 2z" fill="#1c7a48"/>`}
+}
 document.title+=` ${n}+${m}`;
 T(780,150,'신입 교육 30시간,',66,800);T(780,230,'열다섯 번에 나눠 뺐다',66,800,'textLength="520" lengthAdjust="spacingAndGlyphs"');
-T(782,318,'330시간에서 300시간으로 줄이고',27,500);T(782,356,'빠진 두 시간마다 바깥에서 걷는다',27,500);
+T(782,318,'330시간에서 300시간으로 줄이고',27,500);T(782,356,'주황 칸 두 시간씩, 밖에 나가 걷는다',27,500);
 // 견주기: 끝에서 통째로 뺀 것
-const sx=784,sw=9,sh=9.4,sy=by;const mini=(x,f)=>{R(x-4,sy-N*sh-4,C*sw+8,N*sh+4,'none',`stroke="${ink}" stroke-width="2" stroke-dasharray="5 5"`);for(let r=0;r<N;r++)for(let c=0;c<C;c++)R(x+c*sw,sy-(r+1)*sh,sw+.3,sh+.3,f(r,c))};
-mini(sx,r=>r>19?'none':ink);mini(sx+290,(r,c)=>H[r]!==undefined&&(c==H[r]||c==H[r]+1)?'#f0722f':ink);
-T(sx,680,'끝에서 빼면',27,800);T(sx,712,'두 주 일찍 끝난다',21,500);
-T(sx+290,680,'나눠서 빼면',27,800);T(sx+290,712,'22주 가운데 15주에 쉰다',21,500);
-T(782,470,'두 시간',30,800);o+=`<g transform="translate(884 438)"><rect width="80" height="40" fill="#f0722f"/><path d="M0 0h80v5h-68v35h-12z" fill="#a8430f"/><path d="M52 40v-16" stroke="#4a2413" stroke-width="4"/><path d="M30 28q-6 -14 10 -16q8 -12 20 -3q16 1 12 17q-20 9 -42 2z" fill="#1c7a48"/></g>`;T(982,470,'×  15  =  30시간',30,800,'xml:space="preserve"');
-T(782,524,'한 층이 한 주, 한 칸이 한 시간',21,500);
+const sx=788,sw=15,sh=14.4,sy=by;const mini=(x,f)=>{R(x-4,sy-N*sh-4,C*sw+8,N*sh+4,'none',`stroke="${ink}" stroke-width="2" stroke-dasharray="5 5"`);for(let r=0;r<N;r++)for(let c=0;c<C;c++)R(x+c*sw,sy-(r+1)*sh,sw+.3,sh+.3,f(r,c))};
+mini(sx,r=>r>19?'none':ink);mini(sx+284,(r,c)=>H[r]!==undefined&&(c==H[r]||c==H[r]+1)?'#f0722f':ink);
+T(sx-4,556,'끝에서 빼면',27,800);T(sx-4,588,'두 주 일찍 끝난다',21,500);
+T(sx+280,556,'나눠서 빼면',27,800);T(sx+280,588,'22주 가운데 15주에 쉰다',21,500);
+T(782,394,'한 층이 한 주, 한 칸이 한 시간이다',27,500);
 '월화수목금'.split('').forEach((d,i)=>T(X(i*3)+cw*1.5,978,d,20,700,'text-anchor="middle"','#fff'));
 T(bx-16,by-10,'1주',19,700,'text-anchor="end"');T(bx-16,by-(N-1)*ch-10,'22주',19,700,'text-anchor="end"');
 T(1336,1000,'지어낸 예',15,400,'text-anchor="end"','#fff');
