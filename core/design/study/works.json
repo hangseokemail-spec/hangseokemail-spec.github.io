@@ -30,6 +30,12 @@
   "실험과 활동지": ["x-info-right-wrong-pair", "p-minute-indent", "x-kr1-gap-ruler", "x-lab-show-next-two", "x-edu-use-then-why", "d4-do-column", "u-ex-back-label", "z-life-fail-points", "z-kids-tick-and-count"],
   "어린이 과학 잡지": ["d4-cut-comic", "d4-gaze-cover", "d4-hunt-ledger", "d4-true-size-text", "d8-words-break-line", "d3-corner-title"]
  },
+ "글과 문서": {
+  "제목 글자": ["p-title-sinks-by-volume", "p-small-josa-ginkgo", "z-fash-world-weight-is-space", "p-one-spine", "t-title-air", "p-seed-to-table"],
+  "본문과 긴 글": ["p-two-measures", "z-news-opener-runs-on", "d3-half-half", "d3-first-word", "p-persimmon-grid", "a8-sentence-strip"],
+  "보고서와 안내문": ["p-hung-headwords", "p-two-width-talk", "p-notes-under-words", "x-eu-plain-words-scene", "z-life-fail-points", "a6-claim-evidence", "t-three-panels"],
+  "손글씨와 캘리그라피": ["p-brush-moonhalo-label", "p-stem-swash-script", "p-bending-line", "p-hair-first-snow", "p-brush-drum-poster"]
+ },
  "어린이 게임": {
   "첫 화면과 이름": ["c1-one-face", "c4-title-is-puzzle", "c1-letter-prop", "c1-back-to-goal", "p-tile-block-title", "p-syrup-wall-throwup", "p-wheel-race-title", "p-chisel-adventure-title", "y-word-behind", "y-just-before"],
   "단계 고르기와 지도": ["c4-next-stop-map", "w-na-brick-hills", "w-ore-bismuth-steps", "c1-room-dots", "u-eu-dome-beam", "w-fea-argus-ball"],
