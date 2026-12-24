@@ -1275,15 +1275,15 @@ def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     return rc, tail
 
 
-def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
-    """바뀐 것만 커밋하고 pull --rebase 뒤 올린다. (올렸나, 메모)"""
+def commit_one(d, spec, ctx, author):
+    """spec.paths에서 바뀐 것만 커밋(올리지는 않음). 커밋했으면 True."""
     for p in spec.get('paths', ['.']):
         git(['add', '-A', '--', p], cwd=d, check=False)
     # API 비용 장부(claude_api가 호출마다 한 줄)는 작업표에 안 적어도 늘 같이 싣는다 — 빠지면 pull --rebase가 막힘(12/12 radar-weekly)
     if spec.get('paths') and os.path.isdir(os.path.join(d, 'core', 'ops', 'ask', 'ledger')):
         git(['add', '-A', '--', 'core/ops/ask/ledger'], cwd=d, check=False)
     if git(['diff', '--cached', '--quiet'], cwd=d, check=False).returncode == 0:
-        return False, '바뀐 것 없음'
+        return False
     msg = fill(spec.get('message', '서버 작업 {name} {kst_date} {kst_hm}'), ctx)
     if spec.get('message_cmd'):
         r = subprocess.run(['bash', '-c', spec['message_cmd']], cwd=d, capture_output=True, text=True)
@@ -1292,9 +1292,23 @@ def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
     env = dict(os.environ, GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1],
                GIT_COMMITTER_NAME=author[0], GIT_COMMITTER_EMAIL=author[1])
     subprocess.run(['git', 'commit', '-q', '-m', msg + '\n\n(서버 실행기 core/runner)'], cwd=d, env=env, check=True)
+    return True
+
+
+def commit_push(d, specs, ctx, author, push_branch, no_push, logf):
+    """바뀐 것만 커밋하고 pull --rebase 뒤 올린다. (올렸나, 메모)
+    specs: 커밋 칸 하나 또는 같은 저장소·같은 갈래·같은 theirs인 칸 여럿 — 먼저 모두 커밋한 뒤 한 번에 올린다.
+    (12/24 브리프: 첫 칸만 커밋하고 당기면 둘째 칸 파일이 --autostash에 들어가 원격과 부딪히고, -X theirs가 안 먹어 5번 다 실패 → 공개 판이 버려짐)"""
+    specs = [specs] if isinstance(specs, dict) else specs
+    specs = [x for x in specs if commit_one(d, x, ctx, author)]
+    if not specs:
+        return False, '바뀐 것 없음'
+    spec = specs[0]
+    env = dict(os.environ, GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1],
+               GIT_COMMITTER_NAME=author[0], GIT_COMMITTER_EMAIL=author[1])
     branch = spec.get('branch') or ctx['branch']
     if no_push:
-        logf.write(git(['show', '--stat', '--format=%s', 'HEAD'], cwd=d).stdout[:3000])
+        logf.write(git(['log', '--stat', '--format=%s', f'-{len(specs)}'], cwd=d).stdout[:3000])
         return False, '커밋만(--no-push)'
     if push_branch:  # 시험용: 다른 갈래로만
         git(['push', '-q', '-f', 'origin', f'HEAD:refs/heads/{push_branch}'], cwd=d)
@@ -1304,7 +1318,7 @@ def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
         r1 = git(pull, cwd=d, check=False)
         r2 = git(['push', '-q', 'origin', f'HEAD:{branch}'], cwd=d, check=False) if r1.returncode == 0 else None
         if r2 is not None and r2.returncode == 0:
-            for c in spec.get('post', []):
+            for c in [c for x in specs for c in x.get('post', [])]:
                 subprocess.run(['bash', '-c', fill(c, ctx)], cwd=d, env=env, stdout=logf, stderr=subprocess.STDOUT)
             return True, '올림'
         bad = r1 if r1.returncode else r2
@@ -1413,7 +1427,7 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
             if job.get('finally'):
                 run_script(job['finally'], cwd, env, 10, logf)
             ctx['out'] = read_outputs(out_file)
-            pushed, cnote = False, ''
+            pushed, cnote, groups = False, '', {}
             for spec in ([job['commit']] if isinstance(job.get('commit'), dict) else job.get('commit') or []):
                 if rc != 0 and not spec.get('always'):
                     continue
@@ -1421,7 +1435,9 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                 if spec.get('checkout'):
                     target = links[spec['checkout']][0]
                     spec = dict(spec, branch=links[spec['checkout']][1].get('branch', 'main'))
-                p, cnote = commit_push(target, spec, ctx, au, push_branch, no_push, logf)
+                groups.setdefault((target, spec.get('branch'), bool(spec.get('theirs'))), []).append(spec)
+            for (target, _, _), specs in groups.items():
+                p, cnote = commit_push(target, specs, ctx, au, push_branch, no_push, logf)
                 pushed = pushed or p
             ok = rc == 0
             note = '' if ok else (tail[-1] if tail else f'끝 상태 {rc}')[:160]
