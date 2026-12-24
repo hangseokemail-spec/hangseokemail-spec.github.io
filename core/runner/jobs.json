@@ -16952,6 +16952,80 @@
    "late_ok_min": 60,
    "priority": 7,
    "note": "12/24 금융 신선도: 06:52 top100-daily가 야후에 전날 종가가 덜 올라온 때 돌아 15종목이 하루 늦은 채 남음(health.json late) — 그 뒤 다시 받는 회차가 없었음. 08:25·10:45에 늦은 종목이 있을 때만 다시 받음(40초, 낮 heavy 미룸 없이)"
+  },
+  {
+   "name": "report-deep",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "글로벌 리포트 원문과 드라이브 연결, 카드 읽기 키가 서버에만",
+   "cron": [
+    "15 17 * * *",
+    "50 17 * * *",
+    "20 23 * * *",
+    "50 0 * * *",
+    "10 10 * * 0"
+   ],
+   "late_ok_min": 180,
+   "after": [
+    "report-global:changed"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/report-deep.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/reports/deep.py check-due --ledger \"$RUNNER_TMP/ledger\"",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B",
+    "GEMINI_API_KEY",
+    "GEMINI_RESEARCH_KEY"
+   ],
+   "cmd": [
+    "python3 core/reports/deep.py tick --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "timeout_min": 60,
+   "nice": 12,
+   "mem_mb": 120,
+   "mem_src": "추정(pdftotext·JSON, 메우는 날만 agy)",
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "reports/deep",
+      "reports/cards"
+     ],
+     "message": "글로벌 리포트 깊이 읽기 {kst_date} {kst_hm}(서버 report-deep)"
+    },
+    {
+     "paths": [
+      "core/b/inbox",
+      "core/signal/hq/inbox",
+      "core/reports/api",
+      "core/ops/done",
+      "core/voices"
+     ],
+     "message": "글로벌 리포트 깊이 읽기 일감·비용 {kst_date} {kst_hm}(서버 report-deep)"
+    }
+   ],
+   "need_1201": "아니오",
+   "note": "12/24 23:08 석스님 \"글로벌 리포트 b한테 맡기기로 했잖아..깊이있게 읽는거..\" — 17시대에 후보를 계정 B 일감으로 넘기고, 6시간 안에 안 끝나면 서버가 두 편을 메움. 채점표와 판정(1/22) 일감도 씀. 절차 core/reports/DEEP.md, 시험 core/reports/test_deep.py",
+   "seat_why": "12/24 금융 신선도: 메우는 날은 agy로 길게(한도 60분) 돎 — 작은 자리는 몇 분짜리 몫이라 큰 자리 전용(21:11 pb-board가 작은 자리를 35분 쥐어 서버가 멈춘 일)"
   }
  ],
  "server": {

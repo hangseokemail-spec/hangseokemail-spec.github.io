@@ -285,6 +285,107 @@ def refresh_mirrors(repos):
     return bad
 
 
+def cpu_steal(sec=10):
+    """서버가 CPU를 다 써서 빼앗기는 몫(%). Lightsail은 버스트를 다 쓰면 이 값이 50~80%로 오르고 모든 작업이 느려진다. 알 수 없으면 0."""
+    def read():
+        with open('/proc/stat') as f:
+            v = [int(x) for x in f.readline().split()[1:9]]
+        return sum(v), v[7]
+    try:
+        a = read(); time.sleep(sec); b = read()
+        return round(100 * (b[1] - a[1]) / max(1, b[0] - a[0]))
+    except (OSError, ValueError, IndexError):
+        return 0
+
+
+def fit_mirror(repo, grow_mb=500, force=False):
+    """거울을 깃허브가 묶어 준 팩으로 갈아 끼운다(12/24: 허브 거울 2.2GB인데 새로 받으면 1.2GB). 서버에서 gc를 돌리면 CPU를 다 써 다른 작업이 밀리므로
+    묶는 셈은 깃허브에 맡기고 여기서는 받기만 한다. 지난번에 갈아 끼운 뒤 grow_mb 넘게 커졌을 때만. 깃허브에 없는 객체(지운 갈래)도 버리지 않는다.
+    옛 팩은 하드링크 스냅숏(backup/<날짜>)이 03시 백업에서 바뀌어야 디스크에서 빠진다. 새 팩 이름을 돌려줌(안 했으면 None)."""
+    d = os.path.join(ROOT, 'backup', 'mirror', repo + '.git')
+    pack = os.path.join(d, 'objects', 'pack')
+    stamp = os.path.join(ROOT, 'state', f'fit_mirror.{repo}.json')
+    if not os.path.isdir(pack):
+        return None
+    size = lambda: sum(k for k, _ in du_k(os.path.join(d, 'objects'), 0)[-1:]) // 1024
+    before = size()
+    try:
+        with open(stamp, encoding='utf-8') as f:
+            last = json.load(f)['mb']
+    except (OSError, ValueError, KeyError):
+        last = 0
+    if not force and (before < 600 or before - last < grow_mb) or df('/')['free_gb'] * 1024 < before * 2 + 3072:
+        return None
+    g = ['git', '-c', 'pack.threads=1', '-c', 'pack.windowMemory=64m', '-c', 'pack.deltaCacheSize=32m', '-c', 'core.packedGitLimit=128m',
+         '-c', 'core.bigFileThreshold=16m', '-c', 'gc.auto=0', '-c', 'maintenance.auto=false']
+    env, tmp = {**os.environ, 'GIT_TERMINAL_PROMPT': '0'}, d + '.fit'
+    shutil.rmtree(tmp, ignore_errors=True)
+    try:
+        url = subprocess.run(g + ['-C', d, 'config', 'remote.origin.url'], check=True, capture_output=True, text=True, timeout=30).stdout.strip()
+        subprocess.run(g + ['clone', '-q', '--mirror', '--no-local', url, tmp], check=True, capture_output=True, timeout=1500, env=env)
+        src = os.path.join(tmp, 'objects', 'pack')
+        names = [n[:-5] for n in os.listdir(src) if n.endswith('.pack')]
+        if len(names) != 1:   # 팩 하나로 오지 않으면 다음에
+            return None
+        name = names[0]
+        for n in os.listdir(pack):
+            if n.endswith('.keep'):
+                os.remove(os.path.join(pack, n))
+        open(os.path.join(pack, name + '.keep'), 'w').close()
+        for ext in ('.pack', '.rev', '.idx'):   # idx가 마지막이어야 다른 git이 반쪽 팩을 보지 않는다
+            if os.path.exists(os.path.join(src, name + ext)):
+                os.replace(os.path.join(src, name + ext), os.path.join(pack, name + ext))
+        # keep 붙은 새 팩에 든 것은 빼고 나머지만 한 팩으로. 아무 데서도 안 가리키는 객체도 남긴다(-k)
+        subprocess.run(g + ['-C', d, 'repack', '-a', '-d', '-k', '-q'], check=True, capture_output=True, timeout=1500)
+        subprocess.run(g + ['-C', d, 'rev-list', '--objects', '--all', '--quiet'], check=True, capture_output=True, timeout=900)
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f'거울 {repo} 갈아 끼우기 못 함: {type(e).__name__}', flush=True)
+        return None
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    after = size()
+    write(stamp, {'mb': after, 'pack': name, 'at': now().strftime('%Y-%m-%d %H:%M')})
+    print(f'거울 {repo}: {before}MB → {after}MB', flush=True)
+    return name
+
+
+def link_control():
+    """조종 사본(<뿌리>/hub)이 거울의 큰 팩을 하드 링크로 함께 쓰게 함. 빌려 쓰기(alternates)와 달리 거울이 지워져도 조종 사본에는 파일이 남는다. 비운 KB."""
+    import fcntl
+    src = os.path.join(ROOT, 'backup', 'mirror', 'hangseokemail-spec.github.io.git', 'objects', 'pack')
+    objs = os.path.join(ROOT, 'hub', '.git', 'objects')
+    dst = os.path.join(objs, 'pack')
+    name = next((n[:-5] for n in sorted(os.listdir(src)) if n.endswith('.keep')), None) if os.path.isdir(src) and os.path.isdir(dst) else None
+    try:
+        if not name or os.path.samefile(os.path.join(src, name + '.pack'), os.path.join(dst, name + '.pack')):
+            return 0
+    except OSError:
+        pass   # 조종 사본에 아직 없음
+    before = sum(k for k, _ in du_k(objs, 0)[-1:])
+    os.makedirs(os.path.join(ROOT, 'state', 'locks'), exist_ok=True)
+    with open(os.path.join(ROOT, 'state', 'locks', 'control.lock'), 'w') as lf:
+        try:
+            fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            for n in os.listdir(dst):
+                if n.endswith('.keep'):
+                    os.remove(os.path.join(dst, n))
+            open(os.path.join(dst, name + '.keep'), 'w').close()
+            for ext in ('.pack', '.rev', '.idx'):
+                if os.path.exists(os.path.join(src, name + ext)):
+                    q = os.path.join(dst, 'tmp_' + name + ext)
+                    os.path.exists(q) and os.remove(q)
+                    os.link(os.path.join(src, name + ext), q)
+                    os.replace(q, os.path.join(dst, name + ext))   # 이름이 같은 제 팩이 있으면 바꿔 끼움
+            subprocess.run(['git', '-C', os.path.dirname(os.path.dirname(objs)), '-c', 'pack.threads=1', '-c', 'pack.windowMemory=64m', '-c', 'core.packedGitLimit=128m',
+                            '-c', 'core.bigFileThreshold=16m', 'repack', '-a', '-d', '-k', '-q'], check=True, capture_output=True, timeout=900)
+        except (OSError, subprocess.SubprocessError) as e:
+            print(f'조종 사본 팩 함께 쓰기는 다음에({type(e).__name__})')
+            return 0
+    own = sum(os.lstat(os.path.join(dst, n)).st_blocks // 2 for n in os.listdir(dst) if os.lstat(os.path.join(dst, n)).st_nlink == 1)
+    print(f'조종 사본: 거울과 큰 팩을 함께 씀, 따로 가진 팩 {before // 1024}MB → {own // 1024}MB', flush=True)
+    return before - own
+
+
 def rest_clones(conf, dry=False):
     """드물게 도는 작업의 따로 사본(own_clone)에서 작업 파일만 치운다. .git(거울을 빌려 써서 작음)은 남으므로 다음 회차에 runner.ensure_repo가
     그대로 다시 펼친다. conf['rest']에 적힌 이름은 그 시간 넘게, 작업표에 없는 이름은 하루 넘게 쉰 것만. 안 올린 커밋·바뀐 파일이 있으면 손대지 않는다."""
@@ -652,6 +753,10 @@ def watch(a):
         linked = dedupe_clones()
         shared = share_objects(budget=300)
         rested = rest_clones(conf)
+    if (t.hour >= 10 or t.hour < 2) and cpu_steal() < 20:   # 발행도 03시 백업도 없고 CPU를 아껴 써야 하는 때도 아닐 때. 커졌을 때만 하므로 몇 주에 한 번
+        for r in conf['mirror_hourly']:
+            fit_mirror(r)
+        link_control()
     state_p = os.path.join(ROOT, 'state', 'disk_watch.json')
     try:
         state = json.load(open(state_p))
@@ -771,6 +876,7 @@ def main():
     o = sp.add_parser('offload'); o.add_argument('--dry', action='store_true'); o.add_argument('--urgent', action='store_true')
     r = sp.add_parser('rest'); r.add_argument('--dry', action='store_true')
     sp.add_parser('growth')
+    m = sp.add_parser('fit'); m.add_argument('repo', nargs='*')
     h = sp.add_parser('share'); h.add_argument('--dry', action='store_true'); h.add_argument('--min-mb', type=int, default=60)
     a = ap.parse_args()
     if a.cmd == 'survey':
@@ -783,6 +889,10 @@ def main():
         offload(a.dry, True if a.urgent else None)
     elif a.cmd == 'rest':
         rest_clones(load_conf(), a.dry)
+    elif a.cmd == 'fit':
+        for x in a.repo:
+            fit_mirror(x, force=True)
+        link_control()
     elif a.cmd == 'growth':
         print(growth(load_conf(), os.path.join(HUB, 'core', 'ops', 'disk_growth.json')) or '한도를 넘은 자리 없음')
     elif a.cmd == 'share':
