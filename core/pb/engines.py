@@ -2,7 +2,10 @@
 import concurrent.futures as cf
 import json
 import os
-import resource
+try:
+    import resource   # 리눅스 전용 — 윈도우(집 PC)에는 없음(12/24 23:27 집 PC 회차가 여기서 멈춤)
+except ImportError:
+    resource = None
 import subprocess
 import sys
 import time
@@ -48,6 +51,8 @@ def accept(name, subject, text, note=''):
 
 def spent():
     """→ (흐른 초, 끝난 아래 프로세스들이 쓴 CPU 초). 둘의 차이가 크면 서버가 CPU를 못 받았거나 밖을 기다린 것이다"""
+    if resource is None:   # 윈도우: 아래 프로세스 CPU를 못 재므로 0(흐른 초만 비교에 씀)
+        return time.monotonic(), 0.0
     u = resource.getrusage(resource.RUSAGE_CHILDREN)
     return time.monotonic(), u.ru_utime + u.ru_stime
 
