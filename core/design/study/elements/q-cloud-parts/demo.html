@@ -2,8 +2,15 @@
 <style>*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#13283b;font-family:Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;word-break:keep-all}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#f{pointer-events:none;opacity:0}
 .t{position:fixed;left:max(24px,5.5vw);bottom:max(26px,5.4vh);pointer-events:none;text-shadow:0 1px 14px #0b1c2c99}
-.t b{display:block;font-weight:800;font-size:clamp(20px,2.5vw,28px);letter-spacing:-.02em;line-height:1.3}.t span{display:block;font-weight:600;font-size:clamp(15px,1.6vw,17px);line-height:1.5;margin-top:3px}body:after{content:'';position:fixed;left:0;right:0;bottom:0;height:34vh;background:linear-gradient(#0c223500,#0c2235b8);pointer-events:none}.t{z-index:1}</style></head><body>
-<canvas id="c"></canvas><canvas id="f"></canvas><div class="t" id="a"><b>산을 아래로 당겨 보세요</b><span>구름은 손으로 헤칠 수 있어요</span></div><div class="t" id="b"><b>첫눈 온 날 산행</b><span>1월 3일, 사진 48장</span></div>
+.t b{display:block;font-weight:800;font-size:clamp(20px,2.5vw,28px);letter-spacing:-.02em;line-height:1.3}.t span{display:block;font-weight:600;font-size:clamp(15px,1.6vw,17px);line-height:1.5;margin-top:3px}body:after{content:'';position:fixed;left:0;right:0;bottom:0;height:34vh;background:linear-gradient(#0c223500,#0c2235b8);pointer-events:none}body:before{content:'';position:fixed;inset:44vh 0 0;background:linear-gradient(#0a1c2d00,#0a1c2dd0 70%);-webkit-mask:linear-gradient(90deg,#000 min(330px,60vw),#0000 min(760px,120vw));mask:linear-gradient(90deg,#000 min(330px,60vw),#0000 min(760px,120vw));opacity:0;transition:opacity .3s;pointer-events:none;z-index:1}body.on:before{opacity:1}.t{z-index:1}
+#s{position:fixed;z-index:1;left:max(24px,5.5vw);bottom:max(24px,4.6vh);display:flex;gap:8px;pointer-events:none}
+#s button{width:min(114px,calc((100vw - 64px)/3));height:72px;padding:0;border:0;border-radius:7px;overflow:hidden;opacity:0;transform:translateY(104px);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s;box-shadow:0 0 0 2px #fffaf0,0 8px 20px #06142299;cursor:pointer}
+#s button:nth-child(2){transition-delay:.05s}#s button:nth-child(3){transition-delay:.1s}#s svg,#v svg{display:block;width:100%;height:100%}
+.on #s{pointer-events:auto}.on #s button{opacity:1;transform:none}#b b,#b span{transition:transform .3s cubic-bezier(.2,.8,.2,1)}.on #b b,.on #b span{transform:translateY(-86px)}
+#v{position:fixed;inset:0;z-index:3;visibility:hidden;clip-path:var(--c);transition:clip-path .34s cubic-bezier(.3,.7,.1,1),visibility 0s .34s;cursor:pointer;background:#13283b;border:0;padding:0;width:100%;text-align:left;color:#fff;font:inherit}#v svg{transform:var(--m);transition:transform .34s cubic-bezier(.3,.7,.1,1)}#v.up{visibility:visible;clip-path:inset(0 round 0px);transition-delay:0s}#v.up svg{transform:none}#v .t{transition:opacity .2s;opacity:0}#v.up .t{opacity:1;transition-delay:.18s}#v:after{content:'';position:absolute;left:0;right:0;bottom:0;height:30vh;background:linear-gradient(#0c223500,#0c2235c0)}
+@media(min-width:760px){#s button{width:132px;height:88px}.on #b b,.on #b span{transform:translateY(-104px)}}
+@media(prefers-reduced-motion:reduce){#s button{transform:none}#b b,#b span,#v,#v svg{transition-duration:.01s}}</style></head><body>
+<canvas id="c"></canvas><canvas id="f"></canvas><div class="t" id="a"><b>산을 아래로 당겨 보세요</b><span>구름은 손으로 헤칠 수 있어요</span></div><div class="t" id="b"><b>첫눈 온 날 산행</b><span>1월 3일, 사진 48장</span></div><div id="s"></div><button id="v" aria-label="사진 닫기"></button>
 <script>
 /* 손맛 도우미(Q팀). demo.html 안에 그대로 붙여 넣는다.
    SM.plain   참이면 '밋밋하게' 판. 바뀌면 SM.on('plain',f)
@@ -39,12 +46,12 @@ const N=384;let hm=new Float32Array(N*N);
   let s=0,a=.5,f=2.1,w=1;for(let o=0;o<7;o++){let r=1-Math.abs(vn(wx*f+o*17+4,wy*f+o*11+3)*2-1);r*=r*w;w=cl(r*1.7);s+=r*a;a*=.47;f*=2.03}
   const d=Math.hypot(wx*1.05,wy*.95),p=Math.exp(-Math.pow(d/.36,1.32)),d2=Math.hypot(wx+.42,wy+.12),d3=Math.hypot(wx-.46,wy-.06);
   const e=sm(1,.62,Math.max(Math.abs(x),Math.abs(y)));hm[j*N+i]=(p*.74+.40*Math.exp(-Math.pow(d2/.22,1.2))+.36*Math.exp(-Math.pow(d3/.2,1.2))+s*(.24+.52*Math.exp(-d*1.5)))*e}
- // 깎기
- sd=77;const h=hm,bh=(x,y)=>{const i=x|0,j=y|0,u=x-i,v=y-j,k=j*N+i;return h[k]*(1-u)*(1-v)+h[k+1]*u*(1-v)+h[k+N]*(1-u)*v+h[k+N+1]*u*v};
+ // 깎기. 물길은 55%만 남긴다. 다 남기면 촛농처럼 보인다
+ sd=77;const h=hm,h00=hm.slice(),bh=(x,y)=>{const i=x|0,j=y|0,u=x-i,v=y-j,k=j*N+i;return h[k]*(1-u)*(1-v)+h[k+1]*u*(1-v)+h[k+N]*(1-u)*v+h[k+N+1]*u*v};
  for(let n=0;n<52000;n++){let x=rr(8,N-9),y=rr(8,N-9),dx=0,dy=0,sp=1,wa=1,se=0;for(let l=0;l<34;l++){const i=x|0,j=y|0,u=x-i,v=y-j,k=j*N+i,gx=(h[k+1]-h[k])*(1-v)+(h[k+N+1]-h[k+N])*v,gy=(h[k+N]-h[k])*(1-u)+(h[k+N+1]-h[k+1])*u,h0=bh(x,y);dx=dx*.08-gx*.92;dy=dy*.08-gy*.92;const m=Math.hypot(dx,dy);if(m<1e-7)break;dx/=m;dy/=m;x+=dx;y+=dy;if(x<3||y<3||x>N-4||y>N-4)break;const dh=bh(x,y)-h0,cp=Math.max(-dh,.0006)*sp*wa*7;
    if(se>cp||dh>0){const q=dh>0?Math.min(dh,se):(se-cp)*.3;se-=q;h[k]+=q*(1-u)*(1-v);h[k+1]+=q*u*(1-v);h[k+N]+=q*(1-u)*v;h[k+N+1]+=q*u*v}
    else{const q=Math.min((cp-se)*.3,-dh);se+=q;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)h[k+a+b*N]-=q*(a||b?(a&&b?.07:.12):.24)}
-   sp=Math.sqrt(Math.max(0,sp*sp-dh*5));wa*=.97}}})();
+   sp=Math.sqrt(Math.max(0,sp*sp-dh*5));wa*=.97}}for(let k=0;k<N*N;k++)h[k]=lp(h00[k],h[k],.55)})();
 const HS=4.9,XS=13;// 높이와 너비
 // 살결 판: 기울기(법선)와 그늘
 const SUN=(()=>{const v=[-.90,.40,.20],m=Math.hypot(...v);return v.map(a=>a/m)})();
@@ -71,9 +78,12 @@ const Pm=pr(`layout(location=0)in vec2 a;uniform sampler2D uH;uniform mat4 uV;un
 void main(){t=a;float h=texture(uH,a).r;vec2 p=(a-.5)*${XS}.;p=mat2(uF.x,uF.y,-uF.y,uF.x)*p;w=vec3(p.x,h*${HS},p.y)*uO.w+uO.xyz;vec4 c=uV*vec4(w,1);d=c.w;gl_Position=c;}`,
 PAL+`in vec2 t;in vec3 w;in float d;out vec4 o;uniform sampler2D uN,uF_;uniform vec4 uO;uniform vec2 uF,uS;
 void main(){vec4 n=texture(uN,t);vec3 N;N.xz=(n.rg*255.-128.)/127.;N.xz=mat2(uF.x,uF.y,-uF.y,uF.x)*N.xz;N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
-float k1=texture(uF_,t*3.).r,k2=mix(texture(uF_,vec2(w.x+w.z*.6,w.y*.8)*.42).r,texture(uF_,t*9.).r,N.y*.6),k3=texture(uF_,vec2(t.x*7.,w.y*.42)).r;
-float hh=(w.y-uO.y)/uO.w;float sl=N.y+(k1-.5)*.22+(k2-.5)*.2;float snow=smoothstep(.44,.62,sl+(hh-2.4)*.035);
-vec3 rock=mix(vec3(.13,.15,.18),vec3(.31,.29,.28),k3*.7+k2*.4);vec3 al=mix(rock,vec3(.93,.96,1.),snow);
+float hh=(w.y-uO.y)/uO.w,st=1.-smoothstep(.45,.85,N.y);vec2 e=vec2(w.x+w.z*.55,w.y);
+// 바위 턱: 옆으로 길고 군데군데 끊긴 결. 턱 위에는 눈이 앉고 아래는 바위가 드러난다
+e.y+=e.x*.16+(texture(uF_,e*.11).r-.5)*.5;vec2 g=vec2(e.x*.22+e.y*.06,e.y*.56),g2=vec2(e.x*.72-e.y*.12,e.y*1.35);float a0=texture(uF_,g).r,a1=texture(uF_,g+vec2(.004,.022)).r,b0=texture(uF_,g2).r,b1=texture(uF_,g2+vec2(.006,.03)).r,k1=texture(uF_,e*.31+t).r,k2=texture(uF_,e*1.9+t*3.).r,k3=texture(uF_,g2*1.7).r;
+float lg=(a0-a1)*1.5+(b0-b1)*.8;N=normalize(N+vec3((b0-a0)*.12,lg*.75*st,(k2-.5)*.10));
+float sl=N.y+(k1-.5)*.26+(k2-.5)*.16+lg*.35;float snow=smoothstep(.46,.60,sl+(hh-2.4)*.035);
+vec3 rock=mix(vec3(.13,.15,.18),vec3(.33,.30,.285),k3*.6+k2*.5)*(.72+.5*b0);vec3 al=mix(rock,vec3(.93,.96,1.),snow);
 float df=max(0.,dot(N,SUN)+(k2-.6)*.16)*n.b;vec3 sun=mix(vec3(.30,.42,.52)*.45,vec3(1.62,1.02,.62),uDay);vec3 am=mix(vec3(.13,.22,.31),vec3(.22,.37,.56),uDay)*(.35+.75*n.a)*(.75+.35*N.y);
 vec3 c=al*(sun*pow(df,.85)*1.12+am);c+=snow*pow(max(0.,1.-N.z*.9),3.)*.07*lit();
 c=c*(1.+c*.12)/(1.+c*.42);vec2 q=gl_FragCoord.xy/uS;float fg=1.-exp(-max(0.,d-7.)*.075*(uO.w<.99?1.25:.55));vec3 fc=mix(shd(),sky(vec2(q.x,.18)),.55);c=mix(c,fc,clamp(fg,0.,.94));
@@ -83,16 +93,16 @@ PAL+`in vec2 q;out vec4 o;uniform sampler2D uX;uniform float uA;uniform vec2 uS;
 const Pc=pr(`layout(location=0)in vec4 p;layout(location=1)in vec4 k;uniform mat4 uV;uniform vec2 uAs;out vec2 q;out vec4 K;out float d;
 void main(){vec2 c=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;q=c;K=k;vec4 v=uV*vec4(p.xyz,1);float s=sin(k.y),o=cos(k.y);vec2 r=mat2(o,s,-s,o)*(c*vec2(1.,.62))*p.w;v.xy+=r*uAs;d=v.w;gl_Position=v;}`,
 PAL+`in vec2 q;in vec4 K;in float d;out vec4 o;uniform sampler2D uC,uD,uF;uniform vec2 uS,uNF;uniform float uT;
-void main(){float v=floor(K.x);float fl=fract(K.x)>.5?-1.:1.;vec2 u=vec2(q.x*fl,-q.y)*.5+.5;float n1=texture(uF,u*.5+vec2(uT*.004,K.w)).r,n2=texture(uF,u*.5+vec2(K.w,-uT*.005)).r;u+=(vec2(n1,n2)-.6)*.11;u=clamp(u,.01,.99);
-vec2 A=(u+vec2(mod(v,2.),floor(v*.5)))*.5;vec4 c=texture(uC,A);float e=K.z;vec2 fu=q*vec2(fl,.62);vec2 g1=fu*.40+K.w*3.7+vec2(uT*.004,0.),g2=fu*1.05+K.w*5.1-vec2(uT*.006,uT*.003),L=vec2(-.026*fl,.022);float f1=texture(uF,g1).r,f2=texture(uF,g2).r,f3=texture(uF,fu*2.9+K.w).r;
+void main(){float rr=length(q);if(rr>=1.)discard;float z=texture(uD,gl_FragCoord.xy/uS).r;z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(z*2.-1.)*(uNF.y-uNF.x));float zz=clamp((z-d)/(.12+d*.09),0.,1.)*smoothstep(.55,2.3,d);if(zz<.004)discard;
+float v=floor(K.x);float fl=fract(K.x)>.5?-1.:1.;vec2 u=vec2(q.x*fl,-q.y)*.5+.5;float n1=texture(uF,u*.5+vec2(uT*.004,K.w)).r,n2=texture(uF,u*.5+vec2(K.w,-uT*.005)).r;u+=(vec2(n1,n2)-.6)*.11;u=clamp(u,.01,.99);
+vec2 A=(u+vec2(mod(v,2.),floor(v*.5)))*.5;vec4 c=texture(uC,A);float e=K.z;if(c.r*1.34<.02+(1.-e)*.5)discard;vec2 fu=q*vec2(fl,.62);vec2 g1=fu*.40+K.w*3.7+vec2(uT*.004,0.),g2=fu*1.05+K.w*5.1-vec2(uT*.006,uT*.003),L=vec2(-.026*fl,.022);float f1=texture(uF,g1).r,f2=texture(uF,g2).r,f3=texture(uF,fu*2.9+K.w).r;
+float ds=c.r*1.34-(1.-f1)*.46-(1.-f2)*.30-(1.-f3)*.12;float a=smoothstep(.02+(1.-e)*.5,.40+(1.-e)*.42,ds)*smoothstep(0.,.25,e)*smoothstep(1.,.62,rr)*zz;if(a<.003)discard;
 float b1=texture(uF,g1+L).r-f1,b2=texture(uF,g2+L).r-f2;
-float ds=c.r*1.34-(1.-f1)*.46-(1.-f2)*.30-(1.-f3)*.12;float a=smoothstep(.02+(1.-e)*.5,.40+(1.-e)*.42,ds)*smoothstep(0.,.25,e)*smoothstep(1.,.62,length(q));
-float z=texture(uD,gl_FragCoord.xy/uS).r;z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(z*2.-1.)*(uNF.y-uNF.x));a*=clamp((z-d)/(.12+d*.09),0.,1.);a*=smoothstep(.55,2.3,d);if(a<.003)discard;
 float l=c.g*(.55+.6*f1)*(.8+.3*f2)-(b1*.62+b2*.46)*(.30+.9*c.g)+(f3-.6)*.1+.05;l=mix(l,1.,(1.-a)*.22);float rim=smoothstep(.5,.06,ds)*l;vec3 C=mix(shd(),lit(),clamp(l*1.15-.08,0.,1.));C=mix(C,mix(shd(),hor(),.25),.28*(1.-l));C+=rim*mix(vec3(.02,.04,.05),vec3(.34,.19,.07),uDay);
 C=mix(C,sky(vec2(gl_FragCoord.x/uS.x,.22)),clamp((d-8.)*.035,0.,.5));a*=.93;o=vec4(C*a,a);}`);
 const Pb=pr(QV,`in vec2 q;out vec4 o;uniform sampler2D uX;void main(){o=texture(uX,q);}`);
-const Pf=pr(QV,PAL+`in vec2 q;out vec4 o;uniform sampler2D uA,uB;uniform float uT;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
-void main(){vec3 a=texture(uA,q).rgb;vec4 b=texture(uB,q);vec3 c=a*(1.-b.a)+b.rgb;c=mix(c,c*c*(3.-2.*c),.35);c*=1.-.32*pow(length((q-.5)*vec2(1.,.9))*1.32,3.);c+=(h(q*917.+fract(uT))-.5)*.018;o=vec4(c,1);}`);
+const Pf=pr(QV,PAL+`in vec2 q;out vec4 o;uniform sampler2D uA,uB,uW;uniform float uT;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
+void main(){vec3 a=texture(uA,q).rgb;vec4 b=texture(uB,q);b*=1.-.94*smoothstep(.12,.62,texture(uW,q).r);vec3 c=a*(1.-b.a)+b.rgb;c=mix(c,c*c*(3.-2.*c),.35);c*=1.-.32*pow(length((q-.5)*vec2(1.,.9))*1.32,3.);c+=(h(q*917.+fract(uT))-.5)*.018;o=vec4(c,1);}`);
 const Ps=pr(`layout(location=0)in vec4 p;uniform mat4 uV;uniform float uK;out float a;void main(){vec4 v=uV*vec4(p.xyz,1);gl_Position=v;gl_PointSize=clamp(p.w*uK/v.w,1.,15.);a=smoothstep(.3,1.,v.w)*smoothstep(14.,6.,v.w);}`,`in float a;out vec4 o;uniform float uA;void main(){float r=length(gl_PointCoord-.5);float k=smoothstep(.5,.12,r)*a*uA;o=vec4(k);}`);
 const tex=(w,h,d,i,f,t,l)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,d);const m=l===2;if(m)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,m?gl.LINEAR_MIPMAP_LINEAR:l?gl.LINEAR:gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,l?gl.LINEAR:gl.NEAREST);const r=m?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,r);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,r);return x};
 const TH=tex(N,N,hm,gl.R32F,gl.RED,gl.FLOAT,0),TN=tex(N,N,nt,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,2),TC=tex(CN*2,CN*2,ct,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,2);
@@ -132,8 +142,13 @@ cv.addEventListener('pointerdown',e=>{if(e.button)return;SM.ctx();used=1;intro=f
 addEventListener('pointermove',e=>{if(!drag)return;const d=drag;if(d.two){const m=e.pointerId===d.id?d:e.pointerId===d.two.id?d.two:null;if(!m)return;m.x=e.clientX;m.y=e.clientY;if(!SM.plain)p=soft(d.p0+(Math.hypot(d.x-d.two.x,d.y-d.two.y)-d.d0)/span()*1.2);return}
  if(e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;d.far=Math.max(d.far,Math.hypot(d.x-d.x0,d.y-d.y0));d.ph.push([performance.now(),d.x,d.y]);if(d.ph.length>8)d.ph.shift();if(SM.plain)return;
  p=soft(d.p+(d.y-d.y0)/span());sx=cl(d.sx-(d.x-d.x0)/W*1.1,-1.25,1.25);
+ wipe(e.clientX-dx,e.clientY-dy,e.clientX,e.clientY);
  // 손이 지나간 자리의 구름을 민다. 가까운 구름일수록 화면에서 더 크게 비킨다
  for(const c of C){const [X,Y,w]=c.q||[0,0,0];if(w<.6)continue;const R=Math.min(W,H)*.34,m=Math.exp(-((X-d.x)**2+(Y-d.y)**2)/(R*R));if(m<.02)continue;const k=w/fy/(H/2)*m*(c.k?1:.55);c.vx+=(dx*30+(X-d.x)*.13*Math.hypot(dx,dy))*k;c.vy-=(dy*10+(Y-d.y)*.10*Math.hypot(dx,dy))*k}});
+// 닦인 자리: 지름 120px쯤 비고 0.8초에 걸쳐 가장자리부터 메워진다
+const WN=64,wf=new Float32Array(WN*WN),wb=new Uint8Array(WN*WN),TW=tex(WN,WN,wb,gl.R8,gl.RED,gl.UNSIGNED_BYTE,1);let wOn=0;
+const wipe=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0);if(L<1)return;wOn=1;for(let j=0;j<WN;j++)for(let i=0;i<WN;i++){const X=(i+.5)/WN*W,Y=(1-(j+.5)/WN)*H,t=cl(((X-x0)*(x1-x0)+(Y-y0)*(y1-y0))/(L*L)),d=Math.hypot(X-x0-(x1-x0)*t,Y-y0-(y1-y0)*t),k=j*WN+i,m=1.12*Math.exp(-d*d/5200);if(m>wf[k])wf[k]=m}},
+ heal=dt=>{if(!wOn)return;let on=0;for(let k=0;k<WN*WN;k++){const v=wf[k]=Math.max(0,wf[k]-dt/.8);on=on||v>0;wb[k]=cl(v)*255}if(!on&&wOn++>2)wOn=0};
 const soft=q=>q<0?-.09*(1-Math.exp(q*5)):q>1?1+.09*(1-Math.exp((1-q)*5)):q;
 const up=e=>{if(!drag)return;const d=drag;if(d.two){if(e.pointerId===d.id||e.pointerId===d.two.id){drag=null;v=0;tg=near(p)}return}if(e.pointerId!==d.id)return;drag=null;const n=performance.now(),f=d.ph.find(q=>n-q[0]<90)||d.ph[d.ph.length-1],dt=Math.max(16,n-f[0])/1000;v=cl((d.y-f[2])/dt/span(),-5,5);svx=cl(-(d.x-f[1])/dt/W*1.1,-3,3);
  if(SM.plain){const g=d.far<9?1:Math.sign(d.y-d.y0),i=cl(REST.indexOf(tg)+g,0,2);flip(REST[i]);return}
@@ -149,7 +164,7 @@ const fc=$('f');let ft=-1e9;function flip(q){fc.width=pw;fc.height=ph;draw(SM.no
 let wn;function wind(){if(wn||SM.plain)return;const c=SM.ctx(),b=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.96+(Math.random()*2-1)*.04;d[i]=l*5*Math.min(1,i/4000,(d.length-i)/4000)}const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=.8;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(SM.out);s.start();wn={f,g,c}}
 /* ---------- 움직임 ---------- */
 let ws=0;function step(dt,now){const o=p;if(!drag||SM.plain){if(!SM.plain||!drag){const K=intro?9:26,c=2*Math.sqrt(K)*(intro?1:.92);v+=((tg-p)*K-c*v)*dt;p+=v*dt}sx+=svx*dt;svx+=(-sx*9-svx*5.4)*dt}
- const sp=(p-lastP)/dt;lastP=p;ws=lp(ws,Math.abs(sp),1-Math.exp(-dt*7));day=lp(day,sm(.02,.86,p),1-Math.exp(-dt*7));
+ const sp=(p-lastP)/dt;lastP=p;ws=lp(ws,Math.abs(sp),1-Math.exp(-dt*7));day=lp(day,sm(.02,.86,p),1-Math.exp(-dt*7));if(!drag&&Math.abs(tg-p)<1e-3&&Math.abs(v)<6e-3){p=tg;v=0}if(!drag&&Math.abs(sx)<6e-4&&Math.abs(svx)<4e-3)sx=svx=0;if(Math.abs(day-sm(.02,.86,p))<2e-3)day=sm(.02,.86,p);
  for(const c of C){// 갈라짐: 눈이 다가온 만큼 옆과 아래로. 뒤따르며 조금 늦는다
   const ahead=lp(Z0,Z1,p)-c.z,u=.04+.30*(1-(c.z-3)/11)-.05*(c.y-2.6),g=c.k?sm(u,u+.52,p*1.02)*c.k*c.open:0;c.tx=c.s*g*(3.1+c.r*.5);c.ty=-g*(1.0+.5*c.o);
   const ks=drag?6:9;c.vx=cl(c.vx+((c.tx-c.px)*ks-c.vx*4.6)*dt,-26,26);c.vy=cl(c.vy+((c.ty-c.py)*ks-c.vy*4.6)*dt,-14,14);c.px+=c.vx*dt;c.py+=c.vy*dt;c.e=1-.5*sm(.35,1.1,g)}
@@ -157,22 +172,38 @@ let ws=0;function step(dt,now){const o=p;if(!drag||SM.plain){if(!SM.plain||!drag
 const M=(o,s,x,y,z,q)=>{gl.uniform4f(Pm.u.uO,x,y,z,s);gl.uniform2f(Pm.u.uF,Math.cos(q),Math.sin(q));const m=s<1?M4:low?M2:M1;gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m[0]);gl.drawElements(gl.TRIANGLES,m[1],gl.UNSIGNED_INT,0)};
 const bind=(P,k,x,n)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform1i(P.u[k],n)};
 const use=P=>{gl.useProgram(P.p);if(P.u.uDay)gl.uniform1f(P.u.uDay,day);if(P.u.uV)gl.uniformMatrix4fv(P.u.uV,false,V);return P};
-function draw(now){const T=now/1000;view(p,sx+(SM.calm||SM.plain?0:.05*Math.sin(T*.35)));
+let key='',odd=0;
+function draw(now){const T=now/1000;view(p,sx);const k0=[p,sx,day,pw,ph].join(),still=k0===key;key=k0;odd^=1;
+ if(!still){
  gl.bindFramebuffer(gl.FRAMEBUFFER,F0);gl.viewport(0,0,pw,ph);gl.clearColor(0,0,0,1);gl.depthMask(true);gl.clear(16640);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
+ // 앞의 것부터 그려 가려진 뒤는 셈하지 않는다
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);gl.bindVertexArray(vaM);use(Pm);bind(Pm,'uH',TH,0);bind(Pm,'uN',TN,1);bind(Pm,'uF_',TF,2);gl.uniform2f(Pm.u.uS,pw,ph);
+ M(0,1,0,0,0,0);M(0,.62,-9.5,-.1,-13,2.2);M(0,.55,8.6,-.1,-12,4.1);M(0,.7,1.5,-.9,-19,.9);gl.disable(gl.CULL_FACE);
  gl.bindVertexArray(va0);use(Psky);gl.uniform2f(Psky.u.uR,W,H);gl.drawArrays(gl.TRIANGLES,0,3);
- gl.enable(gl.DEPTH_TEST);gl.bindVertexArray(vaM);use(Pm);bind(Pm,'uH',TH,0);bind(Pm,'uN',TN,1);bind(Pm,'uF_',TF,2);gl.uniform2f(Pm.u.uS,pw,ph);
- M(0,.62,-9.5,-.1,-13,2.2);M(0,.55,8.6,-.1,-12,4.1);M(0,.7,1.5,-.9,-19,.9);
  // 글자는 먼 산 앞, 큰 봉우리 뒤에 선다
  const wide=W/H>1.12,zz=top_[2]-2.4,dep=cam[2]-zz,D1=top_[2]+(wide?Z1:Z1+.6)-zz,vw=2*D1/(fy*H/W),w=Math.min(vw*(wide?.66:.93),2*D1/fy*1.12),TB=TY*(wide?.93:.955);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.bindVertexArray(va0);use(Pt);bind(Pt,'uX',TX,0);gl.uniform4f(Pt.u.uP,top_[0],TB+w*.12+lp(-.5,0,sm(.2,.9,p)),zz,0);gl.uniform2f(Pt.u.uZ,w,w/2);gl.uniform1f(Pt.u.uA,sm(.12,.5,p)*.97);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
- gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(vaM);use(Pm);bind(Pm,'uH',TH,0);bind(Pm,'uN',TN,1);bind(Pm,'uF_',TF,2);M(0,1,0,0,0,0);
+ gl.disable(gl.BLEND);gl.depthMask(true)}
  // 구름은 작은 판에 따로
- let k=0;for(const c of C){const x=c.x+c.px+top_[0]+(SM.plain?0:Math.sin(T*.11+c.o*6)*.14),y=c.y+c.py+(SM.plain?0:Math.sin(T*.17+c.o*9)*.05),z=c.z+top_[2];c.q=proj(x,y,z);CB.set([x,y,z,c.r,c.v,c.a+c.px*.05,c.e,c.o],k);k+=8}
- gl.bindFramebuffer(gl.FRAMEBUFFER,F1);gl.viewport(0,0,qw,qh);gl.clearColor(0,0,0,0);gl.clear(16384);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.bindVertexArray(vaC);gl.bindBuffer(gl.ARRAY_BUFFER,bC);gl.bufferSubData(gl.ARRAY_BUFFER,0,CB);use(Pc);bind(Pc,'uC',TC,0);bind(Pc,'uD',Df,1);bind(Pc,'uF',TF,2);gl.uniform2f(Pc.u.uS,qw,qh);gl.uniform2f(Pc.u.uNF,...NF);gl.uniform2f(Pc.u.uAs,fx,fy);gl.uniform1f(Pc.u.uT,SM.plain?0:T);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,C.length);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,pw,ph);gl.disable(gl.BLEND);gl.bindVertexArray(va0);use(Pf);bind(Pf,'uA',A,0);bind(Pf,'uB',B,1);gl.uniform1f(Pf.u.uT,T%10);gl.drawArrays(gl.TRIANGLES,0,3);
+ let k=0;if(!still||odd){for(const c of C){const x=c.x+c.px+top_[0]+(SM.plain?0:Math.sin(T*.11+c.o*6)*.14),y=c.y+c.py+(SM.plain?0:Math.sin(T*.17+c.o*9)*.05),z=c.z+top_[2];c.q=proj(x,y,z);const w=c.q[2],R=c.r*1.05*fy*H/2/w;if(w<.55||c.q[0]+R<0||c.q[0]-R>W||c.q[1]+R<0||c.q[1]-R>H)continue;CB.set([x,y,z,c.r,c.v,c.a+c.px*.05,c.e,c.o],k);k+=8}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,F1);gl.viewport(0,0,qw,qh);gl.clearColor(0,0,0,0);gl.clear(16384);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.bindVertexArray(vaC);gl.bindBuffer(gl.ARRAY_BUFFER,bC);gl.bufferSubData(gl.ARRAY_BUFFER,0,CB);use(Pc);bind(Pc,'uC',TC,0);bind(Pc,'uD',Df,1);bind(Pc,'uF',TF,2);gl.uniform2f(Pc.u.uS,qw,qh);gl.uniform2f(Pc.u.uNF,...NF);gl.uniform2f(Pc.u.uAs,fx,fy);gl.uniform1f(Pc.u.uT,SM.plain?0:T);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,k/8)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,pw,ph);gl.disable(gl.BLEND);gl.bindVertexArray(va0);use(Pf);bind(Pf,'uA',A,0);bind(Pf,'uB',B,1);bind(Pf,'uW',TW,2);if(wOn){gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,WN,WN,gl.RED,gl.UNSIGNED_BYTE,wb)}gl.uniform1f(Pf.u.uT,T%10);gl.drawArrays(gl.TRIANGLES,0,3);
  // 눈송이
  if(!SM.plain){k=0;for(const s of sn){SB.set([s[0]+Math.sin(T*.6+s[5])*.25+top_[0],((s[1]-T*s[4])%7+7)%7,s[2]+top_[2],s[3]],k);k+=4}gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vaS);gl.bindBuffer(gl.ARRAY_BUFFER,bS);gl.bufferSubData(gl.ARRAY_BUFFER,0,SB);use(Ps);gl.uniform1f(Ps.u.uK,ph*fy);gl.uniform1f(Ps.u.uA,.25+.6*p);gl.drawArrays(gl.POINTS,0,SN)}}
 window.DBG={hi:0,get p(){return p},set p(q){p=tg=q;v=0;intro=false;C.forEach(c=>c.vx=c.vy=0)},get D(){return D},TY,top_,C};
-let slow=0,ln=0;SM.loop((dt,now)=>{dt=Math.min(.2,(now-ln)/1000);ln=now;if(!low&&!DBG.hi&&dt>.045*SM.speed&&now>400){if(++slow>5){low=1;lay()}}else if(slow>0)slow-=.5;if(dt>0){const n=Math.max(1,Math.ceil(dt/.012));for(let i=0;i<n;i++)step(dt/n,now)}if(SM.plain&&now-ft<400)fc.style.opacity=cl(1-(now-ft)/300);else fc.style.opacity=0;draw(now);
+/* ---------- 사진 석 장: 직접 그린 그림 ---------- */
+const pine=(x,y,k,c='#27495c')=>[0,1,2].map(i=>`<path d="M${x} ${y-34*k+i*9*k}l${(7+i*3.4)*k} ${14*k}h${-(14+i*6.8)*k}z" fill="${c}"/><path d="M${x} ${y-34*k+i*9*k}l${(4.5+i*2.4)*k} ${9*k}q${-4*k} ${-3*k} ${-7*k} ${-.5*k}t${-(3.5+i*3)*k} ${1.5*k}z" fill="#f4f8ff"/>`).join(''),
+ man=(x,y,k,c,d)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-3 0l1-9h4l1.4 9h-2.4l-1.3-6-1 6z" fill="#1c2836"/><path d="M-4-8q-1-11 4-11t4 11z" fill="${c}"/><rect x="${d>0?-7.4:3.4}" y="-18" width="4" height="9" rx="1.6" fill="#f0c14b"/><circle cy="-21.5" r="3.1" fill="#e9b48e"/><path d="M-3.4-21.5a3.4 3.6 0 0 1 6.8 0z" fill="#fff"/><path d="M${3*d}-15l${5*d} 4v11" stroke="#1c2836" stroke-width=".9" fill="none"/></g>`,
+ G3=(i,a)=>`<linearGradient id="g${i}" x2="0" y2="1">${a.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`,
+ foot=Array.from({length:15},(_,i)=>{const t=i/14,k=1.5*(1-t)**1.6+.16,x=84+34*Math.sin(t*3.6)*(1-t*.5)-6*t+(i%2?3.6:-3.6)*k,y=116-44*Math.pow(t,.72);return`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(2.1*k).toFixed(2)}" ry="${(1.5*k).toFixed(2)}" fill="#7fa0c6"/>`}).join(''),
+ PH3=[['눈길에 첫 발자국',G3(1,[[0,'#3f7fb8'],[.6,'#ffd9b4']])+`<path fill="url(#g1)" d="M0 0h180v80H0z"/><path d="M0 62l26-22 14 9 30-30 24 26 18-12 34 26 34-14v40H0z" fill="#8fb0d0"/><path d="M70 19l24 26-9-3-6 6-8-9-9 5zM26 40l14 9-7 0-6 5-9-3z" fill="#fff"/><path d="M0 70q50-14 96-3t84-5v60H0z" fill="#e6effa"/><path d="M0 84q60-16 108 2t72-6v44H0z" fill="#fbfdff"/>`+pine(16,84,1.15)+pine(35,78,.8)+pine(150,82,1.3)+pine(168,90,1.6)+pine(131,76,.7)+foot],
+  ['꼭대기에서 본 아침',G3(2,[[0,'#24588f'],[.55,'#f3a978'],[1,'#ffe2b0']])+`<path fill="url(#g2)" d="M0 0h180v120H0z"/><circle cx="58" cy="62" r="24" fill="#fff0c455"/><circle cx="58" cy="62" r="12" fill="#fff6dc"/><path d="M0 74l22-10 20 8 26-14 30 14 26-9 56 13v44H0z" fill="#c98f8c"/><path d="M0 88l30-12 24 9 34-14 40 16 52-10v43H0z" fill="#7d6f8e"/><path d="M0 98q40-10 80 0t100-4v26H0z" fill="#f7e3dcbb"/><path d="M48 120l36-26 20-6 22-13 16 3 38 20v22z" fill="#2c4058"/><path d="M84 94l20-6 22-13 16 3 38 20v5l-34-13-14 4-10-7-14 9-10-2z" fill="#fff4ea"/><path d="M141 78l1.500-16q4-4 8 0l1.500 19z" fill="#5d6b7a"/><path d="M142 63q4-5 8.500 0l0 3q-4-2-8.500 0z" fill="#fff"/>`+man(117,81,.86,'#d9412f',-1)+man(131,78,.7,'#1f7f8c',1)],
+  ['산장에 켜진 불',G3(3,[[0,'#0f2748'],[.7,'#4b6f9c'],[1,'#c99aa0']])+`<path fill="url(#g3)" d="M0 0h180v90H0z"/>`+Array.from({length:26},(_,i)=>`<circle cx="${(i*67)%180}" cy="${(i*29)%58}" r="${.4+i%3*.25}" fill="#fff" opacity=".8"/>`).join('')+`<path d="M0 74l34-34 20 16 30-34 40 42 22-16 34 28v30H0z" fill="#3b5b84"/><path d="M84 22l40 42-14-5-10 7-12-14-14 8-8-7zM34 40l20 16-11-2-8 6-12-6z" fill="#c3d5ec"/><path d="M0 86q70-16 180-2v36H0z" fill="#b6cbe6"/><path d="M58 101q40-13 84 1l-8 8q-36 8-70 0z" fill="#ffd27a" opacity=".55"/><path d="M70 72h56v27H70z" fill="#5a3a2c"/><path d="M70 79h56M70 86h56M70 93h56" stroke="#3f271e" stroke-width="1"/><path d="M77 78h13v11H77zM106 78h13v11h-13z" fill="#ffcf66"/><path d="M83.500 78v11M77 83.500h13M112.500 78v11M106 83.500h13" stroke="#5a3a2c" stroke-width="1.200"/><path d="M93 80h10v19H93z" fill="#37221a"/><path d="M112 50h7v12h-7z" fill="#6b5a55"/><path d="M62 74q14-6 22-20h30q6 13 20 20z" fill="#f4f8ff"/><path d="M62 74q36 5 72 0l-1 3q-35 4-70 0z" fill="#a9c0de"/><path d="M115 48q-6-7 1-13t-2-14" stroke="#dbe6f4" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>`+pine(28,100,1.7,'#1b3550')+pine(158,98,1.5,'#1b3550')+pine(50,92,.9,'#1b3550')]],
+ svg=(a,i)=>`<svg viewBox="0 0 180 120" preserveAspectRatio="${i===1?'xMaxYMid':'xMidYMid'} slice" aria-hidden="true">${a}</svg>`;
+$('s').innerHTML=PH3.map(([n,a])=>`<button aria-label="${n}" tabindex="-1">${svg(a)}</button>`).join('');
+const vw=$('v');let opT=0;[...$('s').children].forEach((e,i)=>e.onclick=()=>{const q=e.getBoundingClientRect(),k=Math.max(q.width/W,q.height/H);vw.style.transition='none';vw.innerHTML=svg(PH3[i][1],i)+`<div class="t"><b>${PH3[i][0]}</b><span>누르면 산으로 돌아가요</span></div>`;vw.firstChild.style.transition='none';vw.style.setProperty('--c',`inset(${q.top}px ${W-q.right}px ${H-q.bottom}px ${q.left}px round 7px)`);vw.style.setProperty('--m',`translate(${q.left+q.width/2-W/2}px,${q.top+q.height/2-H/2}px) scale(${k})`);vw.offsetWidth;vw.style.transition=vw.firstChild.style.transition='';vw.offsetWidth;vw.classList.add('up');SM.buzz(6)});
+vw.onclick=()=>vw.classList.remove('up');addEventListener('keydown',e=>e.key==='Escape'&&vw.classList.remove('up'));
+const photos=now=>{if(p<.94)opT=0;else if(!opT)opT=now||1;const on=!!opT&&now-opT>400;if(on!==photos.on){photos.on=on;document.body.classList.toggle('on',on);[...$('s').children].forEach(e=>e.tabIndex=on?0:-1)}};
+let slow=0,ln=0;SM.loop((dt,now)=>{dt=Math.min(.2,(now-ln)/1000);ln=now;if(!low&&!DBG.hi&&dt>.045*SM.speed&&now>400){if(++slow>5){low=1;lay()}}else if(slow>0)slow-=.5;if(dt>0){const n=Math.max(1,Math.ceil(dt/.012));for(let i=0;i<n;i++)step(dt/n,now)}if(SM.plain&&now-ft<400)fc.style.opacity=cl(1-(now-ft)/300);else fc.style.opacity=0;heal(dt);draw(now);photos(now);
  const b=sm(.72,.95,p);$('b').style.opacity=b;$('b').style.transform=`translateY(${(1-b)*14}px)`;$('a').style.opacity=1-sm(.58,.74,p)});
 SM.on('plain',q=>{if(q){p=tg;v=0;sx=svx=0;day=sm(.02,.86,p)}});if(SM.plain){p=tg;lastP=p;day=sm(.02,.86,p)}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(lay,100)});lay();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(word);

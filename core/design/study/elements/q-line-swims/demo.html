@@ -141,7 +141,7 @@ function swim(f,dt,now){const age=now-f.t0,calm=SM.calm?.45:1;f.live=cl((age-430
  px=cl(px,-2.2,2.2);py=cl(py,-2.2,2.2);
  if(SM.plain){f.s+=(f.to-f.s)*(f.kind==='eel'?1:1-Math.exp(-dt*6));const v=45;f.face=gx<0?-1:1;if(f.kind==='fish'||f.kind!=='eel'){f.x+=gx*v*dt;f.y+=gy*v*dt;f.rot=0}else{for(const h of f.hist){h[0]+=gx*v*dt;h[1]+=gy*v*dt}f.x=f.hist[0][0];f.y=f.hist[0][1]}return}
  if(age<520)return;
- if(!f.kick){f.kick=true;f.boost=1;const d=f.kind==='eel'?[Math.cos(f.a),Math.sin(f.a)]:f.kind==='jelly'||f.kind==='star'?[0,-1]:[f.face,0];f.vx+=d[0]*U*.75;f.vy+=d[1]*U*.75;f.gt=now+1700;if(f.kind==='fish'&&(d[0]>0?W-m-f.x:f.x-m)<U*.1)f.gt=now+350;f.goal=[cl(f.x+d[0]*U*.6,m,W-m),cl(f.y+d[1]*U*.35,top,bot)];const tx=f.kind==='eel'?f.hist[f.hist.length-1]:[f.x-d[0]*f.size*.5,f.y-d[1]*f.size*.5];bubble(tx[0],tx[1],11,1.2)}
+ if(!f.kick){f.kick=true;f.boost=1;const d=f.kind==='eel'?[Math.cos(f.a),Math.sin(f.a)]:f.kind==='jelly'?[0,-1]:f.kind==='star'?[0,-.35]:[f.face,0];f.vx+=d[0]*U*.75;f.vy+=d[1]*U*.75;f.gt=now+1700;if(f.kind==='fish'&&(d[0]>0?W-m-f.x:f.x-m)<U*.1)f.gt=now+350;f.goal=[cl(f.x+d[0]*U*.6,m,W-m),cl(f.y+d[1]*U*.35,top,bot)];const tx=f.kind==='eel'?f.hist[f.hist.length-1]:[f.x-d[0]*f.size*.5,f.y-d[1]*f.size*.5];bubble(tx[0],tx[1],11,1.2)}
  f.boost=(f.boost||0)*Math.exp(-dt*1.6);const fast=now<f.flee?2.6:1;
  if(f.kind==='eel'){ // 몸은 머리가 지나온 길을 그대로 따라간다. 처음 길은 아이가 그은 선이다
   f.len+=(f.to-f.len)*(1-Math.exp(-dt*.9));let want=Math.atan2(gy+py*2.2,gx+px*2.2),d=want-f.a;d-=TAU*Math.round(d/TAU);f.a+=cl(d,-1,1)*dt*(1.5+fast*.5);const v=U*(.2+.55*f.boost)*fast*calm;f.dist+=v*dt;

@@ -42,9 +42,9 @@ spring(q){q.fillStyle=lin(q,0,0,0,430,[[0,'#5fb4dc'],[1,'#dff2ea']]);q.fillRect(
  const hill=(b,a,f,p,c,n)=>{q.fillStyle=c;q.beginPath();q.moveTo(0,PH);for(let x=0;x<=PW;x+=8)q.lineTo(x,b-a*Math.pow(Math.max(0,Math.sin(x*f+p)),1.3)-6*Math.sin(x*.021+p));q.lineTo(PW,PH);q.fill();
   // 결: 골짜기마다 그늘이 흐르고 오른쪽 비탈에 볕이 든다. 나무는 아래로 갈수록 촘촘하다
   q.save();q.clip();const top=x=>b-a*Math.pow(Math.max(0,Math.sin(x*f+p)),1.3)-6*Math.sin(x*.021+p);
-  for(let i=0;i<PW/26;i++){const x=i*26+rr(-10,10),y=top(x),w=rr(14,34),d=(425-y)*rr(.6,1.05);for(const [o,k] of [[0,'#12404a2e'],[w*.8,'#fffbe02e']]){q.fillStyle=k;q.beginPath();q.moveTo(x+o,y+2);q.quadraticCurveTo(x+o+w*.2,y+d*.5,x+o-w*.5+rr(-8,8),y+d);q.lineTo(x+o+w*.9,y+d);q.quadraticCurveTo(x+o+w*.6,y+d*.45,x+o,y+2);q.fill()}}
-  for(let i=0;i<n;i++){const x=rnd()*PW,y0=top(x),y=lp(y0+3,425,Math.sqrt(rnd())),s=rr(3,6.5);blob(q,x,y,s,s*.8,'#0f3f3a30');blob(q,x+s*.3,y-s*.4,s*.7,s*.5,'#f4ffd828')}q.restore()};
- hill(400,150,.0031,-.5,'#8fbfc4',500);hill(405,96,.0052,1.9,'#5f9f94',900);hill(414,46,.0075,.3,'#3f7f62',900);
+  for(let i=0;i<26;i++){const x=rnd()*PW,y=top(x),w=rr(16,60),d=(425-y)*rr(.35,1);for(const [o,k] of [[0,'#12404a20'],[w*.8,'#fffbe01e']]){q.fillStyle=k;q.beginPath();q.moveTo(x+o,y+2);q.quadraticCurveTo(x+o+w*.2,y+d*.5,x+o-w*.5+rr(-8,8),y+d);q.lineTo(x+o+w*.9,y+d);q.quadraticCurveTo(x+o+w*.6,y+d*.45,x+o,y+2);q.fill()}}
+  for(let i=0;i<n;i++){const x=rnd()*PW,y0=top(x),y=lp(y0+3,425,Math.sqrt(rnd())),s=rr(3,8)*(a>120?.7:1);blob(q,x,y,s,s*.8,'#0f3f3a38');blob(q,x+s*.3,y-s*.45,s*.7,s*.5,'#f4ffd830')}q.restore()};
+ hill(400,150,.0031,-.5,'#8fbfc4',1100);hill(405,96,.0052,1.9,'#5f9f94',1200);hill(414,46,.0075,.3,'#3f7f62',1200);
  for(let i=0;i<34;i++){const x=i*37+rr(-9,9),h=rr(18,34);for(let k=0;k<26;k++)blob(q,x+rr(-22,22),412-h*rnd()-4,rr(4,10),rr(4,8),['#fbd3dd','#f7b6c8','#fff0f2'][k%3])}
  q.fillStyle=lin(q,0,415,0,800,[[0,'#e6c41b'],[.35,'#f2cb12'],[1,'#b8a112']]);q.fillRect(0,415,PW,390);
  for(let i=-14;i<15;i++)poly(q,[[560+i*20,415],[560+i*20+4,415],[560+i*190+66,800],[560+i*190-6,800]],'#6f8a1d66');
