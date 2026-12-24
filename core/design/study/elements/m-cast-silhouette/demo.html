@@ -659,11 +659,15 @@ const HH=200;function mas(o={}){const a=(o.yaw||0)*PI/180,hr=o.hr||2.25,B=HH*(hr
   put(0,ey+34,()=>{g.scale(sc(0),1);const m=o.mouth||'smile';if(m=='smile')p('M-13-4Q0 11 13-4',0,C.ink,lod?5:8);else if(m=='flat')p('M-11 0H11',0,C.ink,5);else if(Array.isArray(m)){const[w,H]=m,q=new Path2D;q.ellipse(0,2,w,H,0,0,TAU);p(q,'#8c2740',C.ink,4);clip(q,()=>{el(0,2+H*.8,w*.8,H*.6,'#ff8a96');if(m[2])box(-w,-H-4,w*2,H*.7+4,0,'#fff')})}else{const q=new Path2D('M-20-8Q0 0 20-8C19 18 9 25 0 25C-9 25-19 18-20-8Z');p(q,'#8c2740',C.ink,4);clip(q,()=>el(0,22,13,9,'#ff8a96'))}})})}
 
 /* ---------- 이 장면 ---------- */
-const ID=['bawoo','nari','songhwa','mongto','kettle','seokyeok'],RH=[1.26,.86,1.06,.62,.94,1.12];let mode=0,sel=[0,5],mv=1;
+const ID=['bawoo','nari','songhwa','mongto','kettle','seokyeok'],RH=[1.26,.86,1.06,.62,.94,1.12];let mode=0,sel=[0,4],mv=1;
 /* 같은 몸(나리)에 소품만 얹은 무리 */
 const PROP={nari(){},bawoo(){el(-.62,-1.62,.36,.15,'#000');el(-.62,-1.8,.13,.18,'#000')},seokyeok(){p('M-.3-1.7L-.62-2.5L-.05-1.75Z','#000')},mongto(){p('M-.2-.7C-1.1-.5-1.2-1.6-.85-1.9C-.6-2.1-.95-2.4-1.15-2.1',0,'#000',.26)},kettle(){p('M.2-.95L.62-1.05L.72-.6L.52-.72L.4-.6L.3-.62Z','#000','#000',.08)},songhwa(){p('M.03-2.95L.82-2.36Q0-2.2-.76-2.36Z','#000')}};
 const same=(id,t,px)=>{const s=actor('nari','a-idle',t,px);s.c=on(s.c,()=>{g.scale(D,D);g.translate(s.ox,s.oy);const u=px/CH('nari').totalH;g.scale(u,u);PROP[id]()});return s};
-const get=(id,t,px)=>mode?same(id,t,px):actor(id,'a-idle',t,px);
+/* 몸까지 다르게: 겹침이 0.60을 넘던 두 짝을 소품으로 갈랐다. 바우는 통나무를 어깨에 얹고, 활잡이 서격은 큰 활을 등에 멘다. 몸 뒤에 그린다 */
+const BACK={bawoo(){p('M-1.02-2.2L2.2-2.98',0,'#6b3f22',.52);p('M-1.0-2.31L2.14-3.07',0,'#9a6234',.16);el(2.24,-2.98,.15,.27,'#e9b877',-.24);el(2.25,-2.98,.07,.13,'#b9793f',-.24);p('M1.5-2.9L1.6-3.35',0,'#6b3f22',.15);el(1.76,-3.42,.25,.14,'#7fa04a',-.5)},
+ seokyeok(){const q='M-.12-2.52C-.5-2.36-.98-1.95-1.02-1.32C-1.06-.7-.62-.3-.3-.1';p('M-.12-2.52L-.3-.1',0,'#f3e6cf',.03);p(q,0,'#5a2b33',.12);p('M-1.0-1.52L-1.03-1.12',0,'#d8b25a',.17)}};
+const plus=(id,t,px)=>{const s=actor(id,'a-idle',t,px);if(!BACK[id])return s;const c=s.c;return{...s,c:on(sheet(c.width,c.height),()=>{g.save();g.scale(D,D);g.translate(s.ox,s.oy);const u=px/CH(id).totalH;g.scale(u,u);BACK[id]();g.restore();g.drawImage(c,0,0)})}};
+const get=(id,t,px)=>mode?same(id,t,px):plus(id,t,px);
 /* 키를 맞춘 검은 모양의 겹친 넓이 ÷ 합친 넓이 */
 const bits=id=>{const o=D;D=1;const s=get(id,.2,200),d=s.c.getContext('2d').getImageData(0,0,s.c.width,s.c.height).data;D=o;let a=[9e9,9e9,0,0],w=s.c.width;for(let i=3;i<d.length;i+=4)if(d[i]>90){const x=(i>>2)%w,y=(i>>2)/w|0;a=[min(a[0],x),min(a[1],y),max(a[2],x),max(a[3],y)]}return{s,d,w,b:a}};
 let B={},num=0;const prep=()=>ID.forEach(id=>B[id]=bits(id));
