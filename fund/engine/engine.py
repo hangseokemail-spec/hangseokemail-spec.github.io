@@ -233,7 +233,7 @@ def moat(t, end, cs, asof):
     Q = ('버틸 돈', '고객이 남을 이유', '주주에게 남는 몫'); bad = [Q[i] for i, q in enumerate(r['q']) if q['a'] == 'check'] if r else []
     st = dict(none='아직 어닝콜을 읽지 않음', old='새 분기 어닝콜을 읽기 전', split='두 AI의 답이 갈림', solid='두 AI가 모두 탄탄하다고 봄').get(a) or ((bad[0] + ' 더 확인') if bad else '두 AI 모두 더 확인')
     say = dict(none='두 AI가 아직 어닝콜을 읽지 않았습니다.', old='새 분기 어닝콜을 다시 읽어야 합니다.', split='클로드와 아스트라의 답이 갈렸습니다.', solid='두 AI가 모두 탄탄하다고 봅니다.').get(a) or (f"두 AI 모두 {bad[0]}{'를' if bad[0].endswith('유') else '을'} 더 확인해야 한다고 봅니다." if bad else '두 AI 모두 더 확인해야 한다고 봅니다.')
-    return dict(moat=a == 'solid', read=dict(a=a, st=st, say=say) | ({} if not r or old else {k: r.get(k) for k in ('call', 'who', 'line', 'q', 'against', 'signal', 'up', 'brief')}))
+    return dict(moat=a == 'solid', read=dict(a=a, st=st, say=say) | ({} if not r or old else {k: r.get(k) for k in ('call', 'who', 'line', 'q', 'against', 'signal', 'up', 'brief', 're')}))
 
 
 def decide(o):

@@ -5,6 +5,12 @@ import datetime as dt, hashlib, json, os, shutil
 import band, engine, evolve, model, pool, report, score, when
 from panel import ttm
 
+def reads(r):
+    """그날 쓰인 두 AI의 답을 날마다의 기록에 남긴다. a는 맞춘 결과, me는 클로드, as_는 아스트라가 세 물음(버틸 돈, 고객, 주주 몫)에 낸 답."""
+    if not r or not r.get('q'): return dict(rd=dict(a=r['a'])) if r else {}
+    return dict(rd=dict(a=r['a'], call=r['call'], me=[q['me'] for q in r['q']], as_=[q['as_'] for q in r['q']]))
+
+
 def r4(x): return round(x, 4) if isinstance(x, float) else [r4(v) for v in x] if isinstance(x, (list, tuple)) else {k: r4(v) for k, v in x.items()} if isinstance(x, dict) else x
 
 def view(o, today):
@@ -37,8 +43,9 @@ def main(out, public=False):
             f = f'{out}/band/{t}.json'; x = band.pack(o, est, json.load(open(f)) if os.path.exists(f) else None); v['band'] = bool(x)
             if x: json.dump(x, open(f, 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
             b['g'] = len(I) % 8; G[b['g']][t] = v
-            b |= {k: v.get(k) for k in ('entry', 'holder', 'why', 'label', 'er', 'price', 'buy_px', 'g5', 'g_need', 'm', 'next', 'next_guess', 'edge', 'end')} | dict(rd=(o.get('read') or {}).get('say'), rd1=(o.get('read') or {}).get('st'), pe=o['own']['pe'].get('now'), pp=o['own']['pe'].get('pct'), pd=o['price_d'])
+            b |= {k: v.get(k) for k in ('entry', 'holder', 'why', 'label', 'er', 'price', 'buy_px', 'g5', 'g_need', 'm', 'next', 'next_guess', 'edge', 'end')} | dict(rd=(o.get('read') or {}).get('say'), rd1=(o.get('read') or {}).get('st'), rk=(o.get('read') or {}).get('a'), pe=o['own']['pe'].get('now'), pp=o['own']['pe'].get('pct'), pd=o['price_d'])
             log[t] = {k: v.get(k) for k in ('entry', 'holder', 'er', 'er_lo', 'er_hi', 'price', 'price_d', 'end')}
+            if o.get('entry'): log[t] |= dict(p='buy' if o['why'] == 'moat' else o['entry']) | reads(o.get('read'))   # p는 가격과 확인 항목만 본 옛 규칙(v1.1)의 답. 두 규칙과 두 AI를 나중에 같은 날 자료로 견준다
             if o.get('bad'): b['ckf'] = next((c for c in o['bad'] if c != 'fcf'), o['bad'][0])   # 순위 줄에 적을 까닭 하나
             sig = report.signal(o); sc = score.scores(o)
             if sc: SC[t] = sc; until.append(sig['valid_until']); asof.append(sig['data_as_of']); LR.append(dict(ticker=t, name=o['name'], status='ok', entry=o['entry'], holder=o['holder'], label=sig['verdict']['label'], line=sig['verdict']['line'], price=round(o['price'], 2)))
