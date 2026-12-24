@@ -207,11 +207,21 @@ def decile(p, cuts):
     return int(np.searchsorted(cuts, p, side="right") + 1)
 
 
+def hold_low_sells(lv, price):
+    """종가보다 높지 않은 매도가는 틀린 값이라 화면에 내지 않는다(12/24 — 규칙은 그대로, 가리기만).
+    매수가·손절가와 달리 sell은 통째로 비우고(화면의 가격선은 빈 칸을 못 그림) 계산한 값은 sell_hold에 남긴다. 계획 줄은 '확인 중'이 된다."""
+    if any(x is None or x <= r(price) for x in lv["sell"]):
+        lv["sell_hold"], lv["sell"] = lv["sell"], []
+    return lv
+
+
 def make_view_model(d, mdl, lv, price, atr):
     """AI 판정이 없을 때 화면 맨 위: 판정·한 줄·볼 것·계획을 코드로 만든다."""
     v = mdl["verdict"]
     f2 = lambda x: f"{x:,.2f}"
-    b = lv["buy"]; s = lv["sell"]
+    b = lv["buy"]
+    s = [x if x is not None and x > r(price) else None for x in lv.get("sell_hold") or lv["sell"]]   # None = 확인 중
+    sell_step = lambda i, x: f"{i + 1}차 매도" + ("" if x else "(확인 중)")
     sup = lv["supports"][0]["price"] if lv["supports"] else None
     res = lv["resistances"][0]["price"] if lv["resistances"] else None
     if v == "매수":
@@ -224,7 +234,8 @@ def make_view_model(d, mdl, lv, price, atr):
         if res: parts.append(f"{f2(res)} 위로 올라서면 매수")
         act = "지금은 지켜보고, " + ", ".join(parts) + "를 검토합니다" if parts else "지금은 지켜봅니다"
     elif v == "분할매도":
-        act = "보유 중이면 반등 때 " + "·".join(f2(x) for x in s) + "에서 나눠 팝니다"
+        up = "·".join(f2(x) for x in s if x)
+        act = "보유 중이면 반등 때 " + (up + "에서 " if up else "") + "나눠 팝니다"
     else:
         act = f"보유 중이면 정리하고, {f2(lv['recheck'])} 위로 올라서기 전에는 사지 않습니다"
     headline = f"{d['phase']} — {act}."
@@ -244,13 +255,13 @@ def make_view_model(d, mdl, lv, price, atr):
         if v == "매수": plan.append({"when": "지금", "do": "일부 매수", "price": price})
         for i, x in enumerate(b): plan.append({"when": "내려오면", "do": f"{i + 1}차 매수", "price": x})
         plan.append({"when": "종가가 깨지면", "do": "손절", "price": lv["stop"]})
-        for i, x in enumerate(s): plan.append({"when": "올라가면", "do": f"{i + 1}차 매도", "price": x})
+        for i, x in enumerate(s): plan.append({"when": "올라가면", "do": sell_step(i, x), "price": x})
     elif v == "관망":
         if b or sup: plan.append({"when": "내려와 버티면", "do": "분할매수 검토", "price": b[0] if b else sup})
         if res: plan.append({"when": "종가로 넘으면", "do": "매수 검토", "price": res})
         if sup: plan.append({"when": "종가가 깨지면", "do": "보유분 줄이기", "price": (lv["supports"][1]["price"] if b and len(lv["supports"]) > 1 else sup)})
     else:
-        for i, x in enumerate(s): plan.append({"when": "반등하면", "do": f"{i + 1}차 매도", "price": x})
+        for i, x in enumerate(s): plan.append({"when": "반등하면", "do": sell_step(i, x), "price": x})
         if sup: plan.append({"when": "종가가 깨지면", "do": "남은 것 정리", "price": sup})
         plan.append({"when": "종가로 넘으면", "do": "판단 다시", "price": lv["recheck"]})
     return {"src": "model", "verdict": v, "confidence": None, "headline": headline, "watch": watch[:3], "plan": plan, "date": d["asof"]}
@@ -305,7 +316,7 @@ def analyze(x, df, frow, contrib, models_meta, mkt, secs, imp):
            "base_up": r(cal["up20"]["base"] * 100, 1), "base_bottom": r(cal["bottom20"]["base"] * 100, 1), "base_top": r(cal["top20"]["base"] * 100, 1),
            "hist": {"hit": r(tab["rate"] * 100, 1), "ex20": r(tab["ex20"] * 100, 2), "n": tab["n"]},
            "angles": contributions(contrib, frow)}
-    lv = build_levels(df, price, a, verdict, [ma20.iloc[-1], ma50.iloc[-1], ma200.iloc[-1]])
+    lv = hold_low_sells(build_levels(df, price, a, verdict, [ma20.iloc[-1], ma50.iloc[-1], ma200.iloc[-1]]), price)
     # 최근 10거래일 패턴
     pats = []
     for i, nm, d_, kind in detect(df):
