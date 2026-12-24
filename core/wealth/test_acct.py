@@ -439,6 +439,9 @@ A.sp500 = lambda: SP
 late = lambda t, n=1: {**BR, t: {d: x for d, x in BR[t].items() if d < A.shift('2026-12-15', 'US', 1 - n)}}   # noqa: E731
 at7 = lambda br, d=16, **k: A.build(L, B.HUB, now=hh(7, 0, d), bars=br, **k)['accounts']['a1']['rec']   # noqa: E731
 ok('시세가 다 있으면 보여 드림', not at7(BR)['stop'])
+v = at7(BR)
+ok('사는 날이 지났으면 지금 주문할 장의 날짜와 끝나는 때를 냄', (v['buy_day'], v['order_day'], v['order_close'][:16]) == ('2026-12-14', '2026-12-16', '2026-12-17T06:00'), v)
+ok('장이 끝나자마자 종가가 없으면 멈춤', A.build(L, B.HUB, now=hh(6, 5, 16), bars=late('AAA'))['accounts']['a1']['rec']['stop'])
 ok('담긴 종목의 새 종가가 없으면 멈춤', '추천 종목의 새 종가' in at7(late('AAA'))['stop_why'])
 ok('지수의 새 종가가 없으면 멈춤', 'S&P 500의 새 종가' in at7(late('^GSPC'))['stop_why'])
 v = A.build(L, B.HUB, now=hh(16), bars=BR)
