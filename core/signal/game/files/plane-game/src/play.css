@@ -42,3 +42,8 @@ h2{font:400 clamp(28px,4.4vh,38px)/1.15 var(--f)}
 #turn{position:fixed;inset:0;z-index:9;background:#0a2a8a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
 #turn img{height:34vh;animation:rot 1.8s infinite alternate ease-in-out}#turn b{font:400 30px/1.2 var(--f)}@keyframes rot{from{rotate:-70deg}to{rotate:0deg}}
 @media (prefers-reduced-motion:reduce){.big .on,#turn img{animation:none}}
+#ui.cover{padding:0;background:#0f4aa8}#ui.two{background:#f3cf62}
+.pic{position:absolute;inset:0;margin:0 auto;max-width:78vh;background:15% bottom/cover}
+.cover h1{position:absolute;left:max(6vw,calc(50vw - 36vh));top:calc(env(safe-area-inset-top) + 4.5vh);text-align:left;font-size:min(22vw,13vh);line-height:.98;color:#fff6df;-webkit-text-stroke:0;text-shadow:.045em .045em 0 #0a2470}.cover h1 span{font-size:.74em}
+.two h1{color:#94122a;text-shadow:none}
+.cover .go{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 3.5vh);width:min(330px,82vw)}

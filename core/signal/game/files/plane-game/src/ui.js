@@ -9,6 +9,8 @@ const UI = (() => {
   const diffs = () => `<div class="df" role="radiogroup" aria-label="난이도">${Game.DIFF.map((d, i) => `<button data-d="${i}" class="${i === Game.save.d ? 'on' : ''}" role="radio" aria-checked="${i === Game.save.d}">${d.name}</button>`).join('')}</div>`;
   const sounds = () => `<div class="so"><button data-a="mus" class="${Game.save.mus ? 'on' : ''}">음악 ${Game.save.mus ? '켬' : '끔'}</button><button data-a="sfx" class="${Game.save.sfx ? 'on' : ''}">효과음 ${Game.save.sfx ? '켬' : '끔'}</button></div>`;
   const NOTE = ['적이 약하고 느려요. 세 번 다시 펴요', '두 번 다시 펴요', '빠르고 단단해요. 한 번만 다시 펴요'];
+  // 첫 장면: 표지. 여기를 누르는 순간 소리도 켜진다
+  function cover() { Game.menu(); const two = /cover=2/.test(location.search); show('cover' + (two ? ' two' : ''), `<div class="pic" style="background-image:url(art/${two ? 'cover2' : 'cover'}.webp)"></div><h1>종이<br><span>비행단</span></h1><button data-a="home" class="go">날아오르기</button>`) }
   function home() {
     paused = false; Game.menu(); Snd.play(0); const G = Game, d = G.save.d, b = G.save.best[d];
     show('home', `<h1>종이비행단</h1>${diffs()}<p class="nt">${NOTE[d]}</p>
@@ -44,7 +46,7 @@ const UI = (() => {
   const turned = () => phone && innerWidth > innerHeight;
   function lay() { const t = turned(); turn.hidden = !t; if (t && Game.S.mode === 'play' && !paused) pause(); if (!t) Game.fit() }
   addEventListener('resize', () => { lay(); setTimeout(lay, 250) }); addEventListener('orientationchange', () => setTimeout(lay, 350));
-  function boot() { Snd.sfx = !!Game.save.sfx; Snd.bgm = !!Game.save.mus; home(); lay() }
+  function boot() { Snd.sfx = !!Game.save.sfx; Snd.bgm = !!Game.save.mus; cover(); lay() }
   addEventListener('pointerdown', () => { const f = !Snd.ac; Snd.start(); if (f) Snd.play(view === 'home' ? 0 : 1) }, { capture: true });
   return { boot, home, pause, clear, over, start };
 })();
