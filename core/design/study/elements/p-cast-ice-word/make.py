@@ -46,4 +46,4 @@ for i in rng.choice(len(yy),260,p=w_):
     keep.append((p,r));a_=np.linspace(0,1,9);b_=np.linspace(0,2*np.pi,29);A_,B_=np.meshgrid(a_,b_,indexing='ij');e=1+.10*np.sin(B_*2+i)+.06*np.sin(B_*3+i*2);rr=np.sin(A_*np.pi/2);q=np.c_[(rr*np.cos(B_)*e*r).ravel()+p[0],(rr*np.sin(B_)*e*r).ravel()+p[1],(np.cos(A_*np.pi/2)*r*.42).ravel()+.002]
     s.grid(q.reshape(9,29,3)[:,::-1].reshape(-1,3),9,29,(1,1,1),wat);n0=9*29;m_=29;s.add(np.r_[q[-29:],[[p[0],p[1],.002]]],[(k,29,(k+1)%29) for k in range(28)],(1,1,1),wat)
 s.set(sun=(-.50,.66,.56),sunc=np.array([1,.93,.82])*6.2,suna=.028,top=(.55,.62,.72),hor=(1.0,.98,.95),bot=(.3,.3,.3),box=(.5,-.35,.75),boxs=.93,boxc=(2.2,2.2,2.2),cloud=(.995,.998,1),caus=(-7,-7,14,20000000*max(sc,.4),900),clo=(-W/K/2,-H/K/2+.50,0),chi=(W/K/2,H/K/2+.50,1),cblur=2,eye=(0,-4.4,12.6),to=(0,.02,.25),fov=.275,clamp=14)
-s.render('ice',sc,spp,(G,lo,hi));save(tone(np.load(HERE+'ice.npy'),.62,.72,1.05),HERE+'ice.jpg',90)
+s.render('ice',sc,spp,(G,lo,hi));save(tone(np.load(HERE+"ice.npy"),.74,.72,1.05),HERE+'ice.jpg',90)
