@@ -89,3 +89,6 @@
 {"at": "2026-12-24T08:27+09:00", "id": "m-20261222-etf-첫화면", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
 {"at": "2026-12-24T08:27+09:00", "id": "m-20261222-가판대-탭디자인", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
 {"at": "2026-12-24T08:29+09:00", "id": "grok-x-20261224", "who": "grok", "minutes": null, "verdict": "안 옴", "note": "[그록X] 20261224 없음 — 06:40까지 없음 · 넘김 grok→gpt(grok-x-20261224-gpt)"}
+{"at": "2026-12-24T16:31+09:00", "id": "m-20261222-etf-첫화면", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-24T16:31+09:00", "id": "m-20261223-국면-탭채우기", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
+{"at": "2026-12-24T16:31+09:00", "id": "m-20261223-레이더-그림설계", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
