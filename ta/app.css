@@ -121,8 +121,6 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:12px 10p
 @media(min-width:1000px) and (max-height:860px){.sigs{margin-top:16px;padding-top:12px}.sigs .bars{gap:9px;margin-top:8px}.sumup .lim li{padding:10px 0}.tri{gap:11px}}@media(min-width:1000px) and (max-height:780px){.rec .tri{gap:7px}}
 @media(max-width:999px){.sumup .lim li{padding:8px 0}}
 @media(max-height:559px){body{height:auto;min-height:100dvh}.panel{min-height:480px}}
-/* 휴대폰의 종목·성적 화면은 한 화면에 눌러 담지 않고 쪽 전체를 밀어 본다(차트가 271px로 눌려 글이 잘렸다, 12/22) */
-@media(max-width:600px){body:not(:has(.board)){height:auto;min-height:100dvh}body:not(:has(.board)) .panel{overflow:visible;padding-bottom:24px}body:not(:has(.board)) .panel:has(.skc-p){height:max(480px,68dvh)}}
 
 /* ── 값 자(act.js): 지금 칸만 색이 있다 ── */
 .some{--c:var(--some);--t:var(--stop)}.no{--c:var(--stop);--t:var(--stop)}.lock{--c:var(--slow);--t:var(--slowt)}
@@ -204,11 +202,27 @@ body:has(.rec){display:flex;flex-direction:column}body:has(.rec) main{flex:1;dis
 @media(max-width:999px) and (max-height:700px){.rec .panel{padding-top:8px;padding-bottom:12px!important}.rec .panel h2{font-size:18px;line-height:1.25}.rec .bars{gap:4px}.rec .bars u{height:13px}.rec .panel .plain{font-size:14px;line-height:1.45;margin-top:8px;padding-top:8px}.rec .panel .sub{font-size:13px;line-height:1.4}.rec .vd li{padding-block:5px}}
 
 /* 종목 화면: 답은 한 줄, 나머지 자리는 차트(석스님 2026-12-24 09:47) */
-.one{display:flex;align-items:center;gap:0 24px;height:56px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stock .one{display:flex;align-items:center;gap:0 24px;height:56px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .on1{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:16px}.on1 p{flex:none;display:flex;align-items:baseline;gap:8px;white-space:nowrap}.on1 p span{font-size:15px;color:var(--soft)}.on1 p b{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--t)}.on1 p b.lock{color:var(--slowt)}.on1 p small{font-size:15px;font-weight:600}.on1.own{border-left:1px solid var(--line);padding-left:24px}.on1.dim{opacity:.5}.hd .px :is(.rise,.fall){color:var(--c)}
 .bar{flex:1;min-width:0;position:relative;height:54px}.bar .zs{position:absolute;inset:17px 0 auto;display:flex;gap:2px;height:20px}.bar .zs i{flex:none;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;white-space:nowrap;font-style:normal;font-size:13px;font-weight:500;color:var(--soft);background:var(--panel);margin-right:-2px;border-right:2px solid var(--bg)}.bar .zs i.on{font-weight:700;color:var(--t,var(--ink));background:color-mix(in oklab,var(--c) 26%,var(--bg))}.bar .zs i.lock.on{--c:var(--slow);color:var(--slowt)}.bar .zs i.pend{background:none;outline:2px dashed var(--c);outline-offset:-2px}
 .bar u{position:absolute;top:0;height:37px;width:0;text-decoration:none;display:flex;justify-content:center;font-size:13px;line-height:16px;font-weight:700;white-space:nowrap}.bar u::after{content:"";position:absolute;top:16px;bottom:-2px;left:-1.5px;width:3px;border-radius:2px;background:var(--ink)}.bar em{position:absolute;top:38px;transform:translateX(-50%);font-style:normal;font-size:13px;line-height:16px;font-weight:600;white-space:nowrap}.bar em small{font-size:13px;font-weight:500;color:var(--soft)}.bar em:nth-of-type(1):not(:last-child){transform:translateX(-72%)}.bar em:nth-of-type(2){transform:translateX(-28%)}.bar s{text-decoration:none}.bar s+s{display:none}@media(max-width:1340px){.bar em small{display:none}}@media(max-width:1199px){.bar s{display:none}.bar s+s{display:inline}}@media(max-width:999px){.bar .zs i.lock.on{font-size:12px;letter-spacing:-.04em}}
-.one .more{margin-left:auto;border:0;background:none;min-height:44px;padding:0 0 0 14px;font-size:15px;font-weight:600;color:var(--soft);white-space:nowrap}
+.stock .one .more{margin-left:auto;border:0;background:none;min-height:44px;padding:0 0 0 14px;font-size:15px;font-weight:600;color:var(--soft);white-space:nowrap}
 .stock>.top{padding-bottom:0}.stock .full[hidden]{display:none}.stock .full:not([hidden]){margin-top:10px;padding-bottom:12px;min-height:0}.stock .full .fa b{display:none}.stock .full .fa p{margin-top:4px}
 @media(min-width:1000px){.stock .panel:has(.ck){position:relative;overflow:visible;padding-top:4px}.stock .tabs:has(+.panel .ck){overflow:visible}.stock .panel .skc.tuck .skc-b{position:absolute;right:0;top:-52px;gap:0 10px}.stock .panel .skc-g button,.stock .panel .skc .skc-x{padding:0 10px;font-size:15px}}
-@media(max-width:999px){.one{flex-wrap:wrap;gap:0;height:auto;padding:4px 0}.on1{flex:1 0 100%;gap:10px}.on1 p{width:112px;flex-wrap:wrap;gap:0 6px}.on1.own{border:0;padding:0}.on1 p b{font-size:20px}.on1 p span,.on1 p small{font-size:14px}.one .more{min-height:36px}}
+@media(max-width:999px){.stock .one{flex-wrap:wrap;gap:0;height:auto;padding:4px 0}.on1{flex:1 0 100%;gap:10px}.on1 p{width:112px;flex-wrap:wrap;gap:0 6px}.on1.own{border:0;padding:0}.on1 p b{font-size:20px}.on1 p span,.on1 p small{font-size:14px}.stock .one .more{min-height:36px}}
+
+/* ── 휴대폰: 한 화면에 눌러 담지 않고 쪽 전체를 밀어 읽는다(석스님 2026-12-24 "핸드폰도 보기는 해야지"). 탭 줄은 위에 붙어 따라온다 ── */
+@media(max-width:600px),(max-width:999px) and (max-height:559px){
+body{height:auto;min-height:100dvh}main{min-width:0}header{position:relative}#find{position:static}#hits{top:calc(100% - 2px);left:16px;right:16px}
+.page,.side,.stock{display:block}.panel{overflow:visible;min-height:0;padding-bottom:28px;scroll-margin-top:46px}.fill{display:block;scroll-margin-top:56px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),#0000)}
+.board{display:flex;flex-direction:column}.board .filt{order:1;align-self:flex-start;margin-top:4px}.board .panel{order:2}
+.quad,.quad.one,.qd{display:block;margin-top:12px}.qd h2,.qd .sub,.spot h2{white-space:normal;flex-wrap:wrap}.ar{padding:14px 0 10px;height:auto}.pn{height:60px}
+.stock .bar .zs i{letter-spacing:-.04em}
+.ar .nm{flex-wrap:wrap;gap:0 8px}.ind{padding:10px 0}.pg .trade{min-height:44px;margin:0}.wn span{white-space:normal}.pick{padding:9px 0;grid-template-columns:22px minmax(0,1fr) 44px auto 46px}.pick:not(:has(>.rk)){grid-template-columns:minmax(0,1fr) 44px auto 46px}.pick svg{width:44px}.pick .nm .wn{flex-wrap:wrap;gap:0 6px}
+.panel:has(.skc-p){height:clamp(560px,84svh,680px);padding-bottom:12px}.panel:has(.skc-k.on){height:clamp(660px,98svh,780px)}
+}
+@media(max-width:999px) and (max-height:559px){.panel:has(.skc-p){height:440px}.panel:has(.skc-k.on){height:540px}}
+@media(max-width:374px){.on1 p{width:92px}.on1{gap:8px}.bar .zs i,.bar em{font-size:11.5px;letter-spacing:-.05em}}
+@media(min-width:601px) and (max-width:999px){#find{flex:1 1 160px}#asof,header nav{flex:none}}
+@media(max-width:600px){.hd .at{flex-basis:150px}#mine{padding:0 12px}}
