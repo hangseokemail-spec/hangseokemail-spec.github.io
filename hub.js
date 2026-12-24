@@ -1,6 +1,6 @@
 /* 석스 가판대 — projects.json에 적힌 프로그램마다 발행 기록을 읽어 최신 호 표지를 보여 준다.
    새 호가 나오면 각 프로그램의 목록 파일이 바뀌므로, 이 페이지는 따로 고칠 필요가 없다.
-   화면(2026-12-24 석스님이 고르심): 탭마다 모양이 다르다. 읽을거리는 책꽂이(books), 도구는 책장 칸(bays), 놀이는 만화 칸(comic), 사람은 책상 위(desk), 생명은 한 장(sheet), 전체는 목록(index). 접는 칸이 없다.
+   화면(2026-12-24 석스님이 고르심): 탭마다 모양이 다르다. 읽을거리는 책꽂이(books), 도구는 책장 칸(bays), 놀이는 만화 칸(comic), 사람은 책상 위(desk), 생명은 한 장(sheet), 전체는 목록(index). 탭에 look: card를 적으면 카드(cards). 접는 칸이 없다.
    읽음 표시는 이 기기(브라우저)의 localStorage에 "어느 호까지 눌러 봤는지"만 적어 둔다. */
 (() => {
   'use strict';
@@ -490,6 +490,26 @@
     }
     return out;
   }
+  // 금융: 카드. 그림 아래 흰 칸에 이름과 무슨 앱인지 한 줄. 테두리 먹선은 놀이의 만화 칸과 같다. 칸이 낮으면(휴대폰) 그림을 왼쪽에 놓는다
+  const aboutOf = (p) => tileOf(p).about || lineOfApp(p);
+  function textEm(s) { // 설명 글의 폭(글자 크기 1일 때)
+    const key = '?' + s; if (widths[key]) return widths[key];
+    const m = document.createElement('p'); m.className = 'ab'; m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:100px'; m.textContent = s;
+    root.appendChild(m); const w = m.offsetWidth / 100; m.remove(); return (widths[key] = w || 1);
+  }
+  function slots(n, W, H, k) { // n장을 k줄에 빈칸 없이 나눈 자리
+    const g = phone() ? 6 : gapOf(), rows = Math.ceil(n / k), ch = (H + g) / rows - g, out = [];
+    for (let r = 0; r < rows; r++) { const m = Math.round((n - out.length) / (rows - r)), cw = (W + g) / m - g; for (let c = 0; c < m; c++) out.push([c * (cw + g), r * (ch + g), cw, ch]); }
+    return out;
+  }
+  function cards(ps, W, H, k) {
+    const at = slots(ps.length, W, H, k), w = Math.min(...at.map((q) => q[2])), h = at[0][3], line = phone() ? 2.5 : 4, side = h < 130, pad = side ? 11 : Math.min(16, w * 0.06), aw = side ? Math.min(h * 1.75, w * 0.32) : w, tw = (side ? w - aw : w) - 2 * (pad + line);
+    const f = Math.min(side ? h * 0.33 : 25, side ? 20 : h * 0.13, ...ps.map((p) => tw / em(p, 1))), fit = tw * 0.98 / Math.max(...ps.map((p) => textEm(aboutOf(p)))), most = Math.min(f * 0.78, 18), two = fit < (side ? 12 : 13.5) && (!side || h > 78), a = two ? Math.min(most, side ? 13 : 16) : Math.min(most, fit), cap = side ? 0 : f * 1.15 + a * 1.4 * (two ? 2 : 1) + pad * 1.75;
+    return ps.map((p, i) => {
+      const [x, y, cw, ch] = at[i], T = tileOf(p), room = T.draw === 'guru' && !side && state.un.has(p.id) ? 40 : 0, iw = (side ? aw : cw - 2 * line) - room, ih = ch - 2 * line - cap; // 새 호 서표가 막대를 가리지 않게
+      return cell(p, 'cd' + (side ? ' side' : ''), box(x, y, cw, ch) + `--fs:${px(f)};--as:${px(a)};--pad:${px(pad)};--aw:${px(aw)};--cap:${px(cap)};`, `<div class="in"><div class="ar" style="right:${room}px${T.draw === 'pb' ? ';top:-6px' : ''}">${art(p, iw, ih, T.draw === 'lab' && !side ? 14 : 0)}</div></div><div class="cap${two ? '' : ' one'}">${nameTag(p)}<p class="ab">${esc(aboutOf(p))}</p></div>`, i);
+    }).join('');
+  }
   // 놀이: 기울어진 만화 칸. 주인공(tile.fg)은 tile.pop [칸 폭의 몇 배, 칸 높이의 몇 배]만큼 커서 칸 밖으로 나온다
   function comic(t, ps, W, H, ph) {
     const g = ph ? 8 : 13, m = 3, most = ph ? 4 : 6; let sub = rowsOf(t, ps), rows = [], rest = '';
@@ -567,7 +587,7 @@
   const groups = () => (state.cfg.tabs || []).map((t) => ({ ...t, ps: ordered(t) })).filter((t) => t.ps.length);
   const tabList = () => (SCOPE ? groups() : [{ id: 'new', name: '오늘' }, ...groups(), { id: 'all', name: '전체' }]);
   function build() {
-    root.innerHTML = `<header>${SCOPE ? '<a class="home" href="/">‹ 가판대</a>' : ''}<div class="tb" role="tablist" aria-label="갈래"></div><span class="dt"></span><button type="button" class="ed" data-do="edit">순서 바꾸기</button><form class="fd" role="search"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.2 13.2 18 18M15 8.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input type="search" placeholder="앱 찾기" aria-label="앱 찾기" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></form></header><main class="st"></main><div class="bar" hidden><span>끌어서 자리를 바꾸세요</span><button type="button" data-do="reset">기본 순서로</button><button type="button" data-do="done">다 옮겼어요</button></div>`;
+    root.innerHTML = `<header>${SCOPE ? '<a class="home" href="/">‹ 가판대</a>' : ''}<div class="tb" role="tablist" aria-label="갈래"></div><span class="dt"></span><button type="button" class="ed rs" data-do="reset" hidden>기본 순서로</button><button type="button" class="ed" data-do="edit">순서 바꾸기</button><form class="fd" role="search"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.2 13.2 18 18M15 8.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input type="search" placeholder="앱 찾기" aria-label="앱 찾기" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></form></header><main class="st"></main><div class="bar" hidden><span>끌어서 자리를 바꾸세요</span><button type="button" data-do="reset">기본 순서로</button><button type="button" data-do="done">다 옮겼어요</button></div>`;
     const S = $('.st', root), Q = $('.fd input', root);
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-tab],[data-do]'); if (!b) return;
@@ -587,10 +607,14 @@
     const typed = () => { if (state.edit) edit(false); state.q = Q.value.trim(); draw(true); };
     Q.addEventListener('input', typed);
     $('.fd', root).addEventListener('submit', (e) => { e.preventDefault(); const id = state.q && found(state.q)[0], a = id && $(`.it[data-id="${id}"]`, S); if (a) { mark(byId(id)); launch(a); } });
-    addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (state.edit) edit(false); else if (state.q) { Q.value = ''; typed(); } } else if (e.key === '/' && document.activeElement !== Q) { e.preventDefault(); Q.focus(); } });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (state.edit) edit(false); else if (state.q) { Q.value = ''; typed(); } } else if (state.edit && /^Arrow/.test(e.key) && document.activeElement.classList.contains('cd')) { // 자판으로도 옮긴다
+        const L = [...S.querySelectorAll('.cd')], id = document.activeElement.dataset.id, i = L.findIndex((x) => x.dataset.id === id), row = L.filter((x) => x.offsetTop === L[0].offsetTop).length, j = i + { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -row, ArrowDown: row }[e.key]; e.preventDefault(); if (!L[j]) return;
+        const ids = L.map((x) => x.dataset.id); ids.splice(j, 0, ids.splice(i, 1)[0]); const o = load(ORDSTORE); o[state.tab] = ids; save(ORDSTORE, o); draw(); $(`.cd[data-id="${id}"]`, S).focus();
+      } else if (e.key === '/' && document.activeElement !== Q) { e.preventDefault(); Q.focus(); } });
     bindTouch(S);
   }
   const canEdit = () => !state.q && state.tab !== 'new' && state.tab !== 'all' && visible().filter((p) => p.tab === state.tab).length > 1;
+  const isCards = () => { const t = !state.q && (state.cfg.tabs || []).find((x) => x.id === state.tab); return !!t && t.look === 'card'; };
   function draw(anim) {
     if (!state.cfg || !state.tab || state.drag) return;
     if (!$('.st', root)) build();
@@ -599,9 +623,9 @@
     state.un = new Set(visible().filter(isNew).map((p) => p.id));
     $('.dt', root).textContent = (([, m, d]) => `${+m}월 ${+d}일 ${WD[wdOf(dayKey(Date.now()))]}요일`)(dayKey(Date.now()).split('-'));
     $('.tb', root).innerHTML = tabList().map((x) => `<button type="button" role="tab" class="tab" data-tab="${esc(x.id)}" aria-selected="${!hit && state.tab === x.id}">${esc(x.name)}${x.ps && x.ps.some((p) => state.un.has(p.id)) ? '<i></i>' : ''}</button>`).join('');
-    $('.ed', root).hidden = !canEdit() || state.edit; $('.bar', root).hidden = !state.edit; root.classList.toggle('editing', !!state.edit);
+    $('.ed:not(.rs)', root).hidden = !canEdit() || state.edit; $('.rs', root).hidden = state.edit || !isCards() || !myOrder(tab); $('.bar', root).hidden = !state.edit; root.classList.toggle('editing', !!state.edit);
     root.style.setProperty('--mx', mx + 'px');
-    let h = '';
+    let h = '', longer = false;
     if (tab === 'all') h = index(G, hit, W + (ph ? 24 : 56), fh, ph);
     else if (tab === 'new') { // 안 본 새 호 + 자주 쓰는 앱
       const T = (p) => pubTime(p, itemOf(p)) || 0, iss = visible().filter((p) => p.schedule && isRead(p) && state.un.has(p.id)).sort((a, b) => T(b) - T(a)), dock = (state.cfg.dock || []).map(byId).filter((p) => p && !p.hidden).slice(0, 8), n = iss.length, g = gapOf();
@@ -613,12 +637,16 @@
 else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else if (t.id === 'people') h = desk(t, t.ps, W, H, ph, ph || tall);
     else if (t.id === 'bio') h = sheet(t.ps, W, H, ph);
+    else if (t.look === 'card') { // 옮기는 동안은 아래 막대 자리를 비운다
+      const foot = state.edit ? (ph ? 52 : 40) : ph ? 14 : 0, least = ph ? t.ps.length * 50 - 6 : 0; longer = least > H - foot; // 작은 휴대폰은 누르는 칸 44를 지키고 조금 내려 본다
+      const ch = Math.max(H - foot, least); h = cards(t.ps, W, ch, ph ? 1 : tall ? 3 : 4) + (ph ? `<p class="tip" style="top:${px(ch + 6)};${state.edit ? 'visibility:hidden;height:64px' : ''}">카드를 길게 눌러 끌면 자리가 바뀌어요</p>` : '');
+    }
     else { // 읽을거리는 책, 도구는 책장 칸
       const b = t.ps.filter(isRead), u = t.ps.filter((p) => !isRead(p));
       if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 3 ? 2 : 1, {}); }
       else { const bw = !u.length ? W : b.length ? W * (b.length > 2 ? (tall ? 0.46 : 1 - PHI) : 0.56) : 0; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > 3 ? 2 : 1, {}); }
     }
-    S.className = `st s-${tab}${anim && !REDUCED ? ' go' : ''}`; S.innerHTML = `<div class="zone" style="${tab === 'all' ? box(mx - (ph ? 12 : 28), 0, W + (ph ? 24 : 56), fh) : box(mx, my, W, H)}">${h}</div>`; if (anim) S.scrollTop = 0;
+    S.className = `st s-${tab}${longer ? ' long' : ''}${anim && !REDUCED ? ' go' : ''}`; S.innerHTML = `<div class="zone" style="${tab === 'all' ? box(mx - (ph ? 12 : 28), 0, W + (ph ? 24 : 56), fh) : box(mx, my, W, H)}">${h}</div>`; if (anim) S.scrollTop = 0;
     clearTimeout(state.go); state.go = setTimeout(() => S.classList.remove('go'), 1200);
     document.title = (state.un.size ? `(${state.un.size}) ` : '') + (state.cfg.title || '석스 가판대');
   }
@@ -648,20 +676,40 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
   }
   function bindTouch(S) {
     let d = null, hold = 0;
+    // 카드: 카드가 손가락을 따라오고 나머지가 비켜선다. 놓은 자리에 끼어든다
+    const seat = () => d.list.forEach((id, i) => { if (id !== d.id) { const e = d.els[id], q = d.at[i]; e.style.cssText += box(...q); } });
+    const lift = () => {
+      const all = [...S.querySelectorAll('.cd')]; state.drag = true; state.dragged = true; d.els = Object.fromEntries(all.map((e) => [e.dataset.id, e])); d.list = all.map((e) => e.dataset.id);
+      d.at = all.map((e) => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]); d.c = d.els[d.id]; d.from = d.at[d.list.indexOf(d.id)]; S.classList.add('moving'); d.c.classList.add('held'); carry(d.x, d.y);
+    };
+    const carry = (x, y) => {
+      d.c.style.transform = `translate(${R1(x - d.x)}px,${R1(y - d.y)}px) scale(1.04)`; const cx = d.from[0] + d.from[2] / 2 + x - d.x, cy = d.from[1] + d.from[3] / 2 + y - d.y, i = d.list.indexOf(d.id);
+      const far = (q) => Math.hypot(q[0] + q[2] / 2 - cx, q[1] + q[3] / 2 - cy), j = d.at.reduce((a, q, n) => (far(q) < far(d.at[a]) - 1 ? n : a), i);
+      if (j !== i) { d.list.splice(j, 0, d.list.splice(i, 1)[0]); seat(); }
+    };
+    const settle = (q, keep) => { // 손을 떼면 빈자리로 들어간다. 전화나 알림으로 끊기면 제자리로
+      const back = [...S.querySelectorAll('.cd')].map((e) => e.dataset.id), moved = keep && q.list.some((id, i) => id !== back[i]), to = q.at[(keep ? q.list : back).indexOf(q.id)];
+      if (!keep) back.forEach((id, i) => { if (id !== q.id) q.els[id].style.cssText += box(...q.at[i]); });
+      q.c.classList.add('down'); q.c.style.transform = `translate(${R1(to[0] - q.from[0])}px,${R1(to[1] - q.from[1])}px)`;
+      if (moved) { const o = load(ORDSTORE); o[state.tab] = q.list; save(ORDSTORE, o); }
+      setTimeout(() => { state.drag = false; S.classList.remove('moving'); if (moved && phone()) state.edit = true; draw(); }, REDUCED ? 0 : 200);
+    };
     const grab = () => { const p = byId(d.id), g = document.createElement('div'); state.drag = true; state.dragged = true; g.className = 'ghost ' + tone(p); g.style.setProperty('--bg', tileOf(p).bg); g.style.setProperty('--fs', phone() ? '24px' : '34px'); g.innerHTML = nameTag(p); document.body.appendChild(g); d.g = g; d.can = mates(d.id); S.querySelectorAll('.it').forEach((n) => n.classList.toggle('stay', !d.can.includes(n.dataset.id))); go(d.x, d.y); };
     const go = (x, y) => { d.g.style.transform = `translate(${R1(x)}px,${R1(y)}px) translate(-50%,-120%) rotate(-3deg)`; const o = document.elementsFromPoint(x, y).map((n) => n.closest && n.closest('.it')).find(Boolean), id = o && o.dataset.id; d.to = id && id !== d.id && d.can.includes(id) ? id : null; S.querySelectorAll('.it').forEach((n) => n.classList.toggle('to', n.dataset.id === d.to)); };
     S.addEventListener('pointerdown', (e) => {
       const a = e.target.closest('.it'); state.dragged = false; if (!a || e.button) return;
-      d = { id: a.dataset.id, x: e.clientX, y: e.clientY, pid: e.pointerId }; clearTimeout(hold);
+      if (state.drag) return; d = { id: a.dataset.id, x: e.clientX, y: e.clientY, pid: e.pointerId }; clearTimeout(hold);
+      if (a.classList.contains('cd')) { d.card = true; d.now = e.pointerType === 'mouse' || (state.edit && !S.classList.contains('long')); if (!d.now) hold = setTimeout(() => { if (d) { try { S.setPointerCapture(d.pid); } catch (err) { /* 무시 */ } lift(); } }, 350); return; }
       if (state.edit) { try { S.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } } else if (canEdit()) hold = setTimeout(() => { if (d) { edit(true); try { S.setPointerCapture(d.pid); } catch (err) { /* 무시 */ } grab(); } }, 520);
     });
     S.addEventListener('pointermove', (e) => {
       if (!d || e.pointerId !== d.pid) return; const far = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9;
+      if (d.card) { if (d.c) carry(e.clientX, e.clientY); else if (far) { clearTimeout(hold); if (d.now) { try { S.setPointerCapture(d.pid); } catch (err) { /* 무시 */ } lift(); carry(e.clientX, e.clientY); } } return; }
       if (d.g) go(e.clientX, e.clientY); else if (far) { clearTimeout(hold); if (state.edit) grab(); }
     });
-    const drop = (e) => { clearTimeout(hold); if (!d) return; const q = d; d = null; if (!q.g) return; q.g.remove(); state.drag = false; if (q.to && e.type === 'pointerup') swap(q.id, q.to); draw(); };
+    const drop = (e) => { clearTimeout(hold); if (!d) return; const q = d; d = null; if (q.c) return settle(q, e.type === 'pointerup'); if (!q.g) return; q.g.remove(); state.drag = false; if (q.to && e.type === 'pointerup') swap(q.id, q.to); draw(); };
     addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-    S.addEventListener('touchmove', (e) => { if (state.edit) e.preventDefault(); }, { passive: false });
+    S.addEventListener('touchmove', (e) => { if ((state.drag || (state.edit && !S.classList.contains('long'))) && e.cancelable) e.preventDefault(); }, { passive: false });
     S.addEventListener('contextmenu', (e) => { if (e.target.closest('.it') && matchMedia('(pointer:coarse)').matches) e.preventDefault(); });
     S.addEventListener('dragstart', (e) => e.preventDefault());
     let s = null; // 휴대폰: 옆으로 밀면 옆 탭

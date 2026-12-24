@@ -13,12 +13,12 @@
         "brief",
         "globaldaily",
         "seokonomy",
+        "guru13f",
         "radar",
         "regime",
         "ta",
         "fund",
         "pb",
-        "guru13f",
         "lab",
         "wealth",
         "retire"
@@ -30,7 +30,8 @@
         "all": "읽는 정보지와 써 보는 도구를 한자리에 모았어요. 새로 온 것부터, 그다음은 자주 연 순서예요.",
         "read": "아침마다 석스 브리프와 글로벌 리서치, 일요일엔 석코노미, 분기마다 구루들의 생각. 펼쳐서 읽는 것만 모았어요.",
         "tool": "시장이 어느 국면인지, 어느 회사를 언제 살지, 내 돈은 괜찮은지. 궁금할 때 직접 눌러 답을 얻는 것만 모았어요."
-      }
+      },
+      "look": "card"
     },
     {
       "id": "play",
@@ -178,6 +179,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "오늘 아침 시장",
+        "about": "아침마다 읽는 미국 증시 신문",
         "img": "/icons/tile/brief.webp",
         "bg": "#0e2b3a",
         "tone": "light",
@@ -226,6 +228,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "하루 한 장",
+        "about": "증권사 리포트를 하루 한 장으로",
         "img": "/icons/tile/globaldaily.webp",
         "bg": "#fff",
         "tone": "dark",
@@ -275,6 +278,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "한 주의 판정",
+        "about": "한 주 경제를 정리한 주말 신문",
         "paper": true,
         "bg": "#e2b9a0",
         "tone": "dark",
@@ -313,6 +317,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "큰손이 사고판 것",
+        "about": "투자 대가들이 사고판 종목",
         "draw": "guru",
         "bg": "#f3efe6",
         "tone": "dark",
@@ -343,6 +348,7 @@
       },
       "tile": {
         "line": "전략 시험하기",
+        "about": "내 투자 전략을 과거 주가로 시험",
         "draw": "lab",
         "bg": "#d3ece6",
         "tone": "dark",
@@ -370,6 +376,7 @@
       },
       "tile": {
         "line": "내 자산 한눈에",
+        "about": "내 계좌를 한데 모아 점검",
         "draw": "wealth",
         "bg": "#0f4a3a",
         "tone": "light",
@@ -399,6 +406,7 @@
       },
       "tile": {
         "line": "은퇴 뒤의 돈",
+        "about": "은퇴한 뒤 쓸 돈 미리 계산",
         "draw": "retire",
         "bg": "#ef9a5a",
         "tone": "dark",
@@ -429,6 +437,7 @@
       "added": "2026-12-08",
       "tile": {
         "line": "실적 따라 주가도 올랐나",
+        "about": "기업 실적과 어닝콜 분석",
         "draw": "radar",
         "bg": "#ffd9dc",
         "tone": "dark",
@@ -459,6 +468,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "지금 어떤 시장",
+        "about": "지금은 상승장인가 하락장인가",
         "draw": "regime",
         "bg": "#e9e5dc",
         "tone": "dark",
@@ -488,6 +498,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "살 때와 팔 때",
+        "about": "차트로 찾는 매수·매도 가격",
         "draw": "ta",
         "bg": "#14211f",
         "tone": "light",
@@ -518,6 +529,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "지금 사도 될까",
+        "about": "지금 사도 되는 회사 순위",
         "draw": "pb",
         "bg": "#fff",
         "tone": "dark",
@@ -1260,6 +1272,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "싼가, 비싼가",
+        "about": "실적에 비해 주가가 싼지 비싼지",
         "draw": "fund",
         "bg": "#eef1f5",
         "tone": "dark",
