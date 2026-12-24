@@ -646,10 +646,12 @@ def watch(a):
     gb = dead_bundles()
     clones = clean_clones()
     conf = load_conf()
-    refresh_mirrors(conf['mirror_hourly'])
-    linked = dedupe_clones()
-    shared = share_objects(budget=600)
-    rested = rest_clones(conf)
+    linked, shared, rested = {'gb': 0}, {'gb': 0, 'bad': []}, {'n': 0}
+    if not 5 <= t.hour < 9 or df('/')['pct'] >= 85:   # 아침 발행 때는 작은 자리를 오래 쥐지 않는다(급할 때만)
+        refresh_mirrors(conf['mirror_hourly'])
+        linked = dedupe_clones()
+        shared = share_objects(budget=300)
+        rested = rest_clones(conf)
     state_p = os.path.join(ROOT, 'state', 'disk_watch.json')
     try:
         state = json.load(open(state_p))
