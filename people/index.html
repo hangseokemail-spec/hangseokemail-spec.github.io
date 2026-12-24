@@ -86,6 +86,15 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 .editing .it{cursor:grab;touch-action:none}.editing .it.to{outline:6px solid #0068e0;outline-offset:-6px;z-index:8!important}.editing .pn.to{outline:0;filter:brightness(1.35)}.editing .it.stay{opacity:.45}
 .ghost{position:fixed;z-index:60;left:0;top:0;padding:10px 16px;background:var(--bg);color:#14161b;pointer-events:none;box-shadow:0 14px 28px -8px rgba(0,0,0,.6);white-space:nowrap}.ghost.light{color:#fff}
 .fly{position:fixed;z-index:80;overflow:hidden}
+/* 숨 쉴 자리 */
+.zone{position:absolute}#stand.air{background:#fff}.air header{padding:0 var(--mx)!important}.air .bk{border-top:0!important;box-shadow:0 0 0 1px rgba(20,22,27,.07),0 10px 18px -12px rgba(20,22,27,.5)}
+.air .tb button{font-size:23px!important;font-weight:700!important}.air .tb button[aria-selected=true]{font-weight:800!important}.air .tb button[aria-selected=true]::after{height:4px}.air .fd{border-bottom-width:2px}.air .dt{font-size:15px}#stand.air .ed{font-size:15px}
+.air .bay{padding:0;background:none}.air .bay .in{inset:0;box-shadow:inset 0 0 0 1px rgba(20,22,27,.07)}.air .bay .n{left:12px;top:9px}.air .bay.cap .in{inset:0 0 auto}.air .bay.cap .n{left:1px;top:auto;bottom:0;color:#14161b}
+.air .ink path{stroke-width:3.5}.air .ink path.me{stroke-width:6}.air .bk.front.new::after{width:18px;height:38px}.air .bk.spine.new::after{width:13px;height:26px;margin-left:-6px}
+.bay.cap .n[data-face],div.cap .n[data-face]{--face:"Pretendard Variable",Pretendard,sans-serif;--fw:700;--ft:-.04em;--fk:1;line-height:1.1}.air .bk.front.dark .ar.full::before{display:none}
+.done{position:absolute;left:0;top:0;margin:0;font-size:24px;font-weight:800;line-height:40px}
+@media (max-width:1240px) and (min-width:601px){.air .tb button{font-size:21px!important}}@media (max-width:1020px) and (min-width:601px){.air .tb button{font-size:19px!important}}
+@media (max-width:600px){.air header{padding:0 12px!important}.air .tb button{font-size:18px!important}.air .ink path{stroke-width:2.5}.air .bk.lie.new::after{height:20px;width:10px}.air .bay .n{left:9px;top:7px}.air .bay.cap .n{left:1px;top:auto}.done{font-size:20px}}
 /* 들어올 때 */
 .go .bk{animation:bk .5s cubic-bezier(.22,.9,.24,1) both;animation-delay:calc(var(--i)*45ms)}.go .lie{animation-name:li}.go .bay .in{animation:by .4s cubic-bezier(.22,.9,.24,1) both;animation-delay:calc(var(--i)*30ms + 120ms)}
 .go .pn .ar{animation:pn .45s cubic-bezier(.22,.9,.24,1) both;animation-delay:calc(var(--i)*40ms)}.go .hero{animation:he .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*45ms + 160ms)}.go .nm2{animation:nm .3s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*40ms + 120ms)}
@@ -105,6 +114,6 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 <div id="stand"></div>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게): 공용 core/ui/textfit.js, 지우지 마세요. 가판대 판은 이름과 그림뿐이라 건너뛴다 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip="#stand" defer></script>
-<script src="hub.js?v=cc2f1dae" defer></script>
+<script src="hub.js?v=876aeb61" defer></script>
 </body>
 </html>
