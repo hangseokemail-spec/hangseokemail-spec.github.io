@@ -73,7 +73,7 @@
    "len_base_n": 12,
    "cost_day": 0.0,
    "cost_month": 0.0,
-   "success": 0.955,
+   "success": 0.957,
    "pass": false
   },
   "apply": {
@@ -149,7 +149,7 @@
   ]
  },
  "ver": "brain-metrics-2026-12-09.1",
- "made": "2026-12-25T01:43+09:00",
+ "made": "2026-12-25T01:44+09:00",
  "applied": true,
  "fallback": false,
  "guard": {
