@@ -214,7 +214,7 @@ async function markMoved(h, v) {
 
 /** 아이디는 그대로 두고 비밀번호만 바꾸기 → {ok, already, oldOpen, need, error}
  *  이 기기에 로그인돼 있으면 id·pw만, 아니면 지금 비밀번호(cur)도 필요하다(need: 'cur').
- *  새 줄에 등록 → 자료를 새 열쇠로 올림 → 새 비밀번호로 다시 받아 풀어 보고 똑같은지 견줌 → 그 뒤에만 옛 줄을 닫음. */
+ *  새 줄에 등록 → 자료를 새 열쇠로 올림 → 새 비밀번호로 다시 받아 풀어 보고 똑같은지 비교 → 그 뒤에만 옛 줄을 닫음. */
 export async function changePassword({ id, pw, cur }) {
   id = String(id || '').trim().toLowerCase(); pw = String(pw || ''); cur = String(cur || '');
   if (!id) return { ok: false, need: 'id', error: '아이디를 넣어 주세요.' };
