@@ -113,9 +113,9 @@ def held_of(log, now):
     return out
 
 
-def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()):
+def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=(), pledges=()):
     """새 소식을 찾아 줄 q에 세운다 (시세가 빠져 급락을 확인하지 못한 종목은 A.missed가 찾고 화면이 멈춘다)"""
-    held, nm = {}, ctx['names']
+    held, nm, inside = {}, ctx['names'], A.full(inside)      # 일부만 읽힌 명단으로 '빠졌다'고 하지 않게
     for a, r in recs.items():
         for t in sorted((mine or {}).get(a) or {x['t'] for x in r['rows']}):
             held.setdefault(t, []).append(a)
@@ -158,6 +158,12 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
                 for a in fresh:
                     put(q, a, f'crash:{t}:{n}', 'now', 1, say('바꿀 신호', f'{nm.get(t, t)}: 하루에 {abs(c):.0f}% 떨어졌습니다. 회사에 무슨 일이 있었는지 확인합니다.', f'{c:.0f}%', t=t), now)
             d = n
+    for x in pledges:      # 산 이유가 깨지는 조건(pledges.py) — 닿은 때만 세우고, 못 잰 때는 앞 값을 그대로 둠
+        if isinstance(x.get('ok'), bool):
+            for a in x.get('accounts') or []:
+                if a in recs:
+                    hit = x['ok'] and not x.get('handled')
+                    put(q, a, f"pledge:{x['id']}", 'now', hit, say('바꿀 신호', f"{nm.get(x['ticker'], x['ticker'])}: 산 이유가 깨지는 조건에 닿았습니다. {x['text']}", x['now'], t=x['ticker']) if hit else None, now, hit and ts(x['since']) <= cut_of(recs[a]))
     for a, r in recs.items():
         done, x = A.close_at(r['buy_day'], r['market']) <= now, ctx['alts'].get(r['id'])
         if done and r.get('alt') and x and x['hit']:
@@ -171,8 +177,8 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
                 who = {'stance': '대세 협의체', 'regime': '시장국면'}[n['app']]
                 put(q, a, 'app:' + n['app'], 'now' if n['app'] == 'stance' else 'week', n['k'], tell(say('시장 국면', f'{who}의 답이 바뀌었습니다: {n["k"]}')), now, True)
         w = (purpose.get('accounts') or {}).get(a) or {}
-        items = w.get('items') or []
-        new, e = digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v')] for i in items], *([w['also']] if w.get('also') is not None else [])]), q.get(f'{a}|purpose')      # 짐작을 '그대로 맞다'고 확인만 하신 것은 바뀐 것이 아님
+        items, (cap, more) = w.get('items') or [], A.also(w)      # 예외는 뜻이 같으면 같은 것으로(순서·빈 목록)
+        new, e = digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v')] for i in items], *([[cap, sorted(more)]] if cap or more else [])]), q.get(f'{a}|purpose')      # 짐작을 '그대로 맞다'고 확인만 하신 것은 바뀐 것이 아님
         if e and e['val'] == digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v'), i.get('asked')] for i in items]]):      # 확인 여부까지 넣어 셈하던 옛 기준은 조용히 바꿔 적음
             e['val'] = new
         put(q, a, 'purpose', 'now', new, tell(say('석스님 말씀', '이 계좌의 목적이 바뀌었습니다.')), now, True)
@@ -291,7 +297,7 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     more, lost = private_facts(L, hub, set().union(*mine.values()), now)
     box = B.load(p(L, 'queue.json'), {}) or {}
     q, weeks = box.get('items') or {}, box.get('weeks') or {}
-    signals(q, now, {'facts': (facts.get('facts') or []) + more}, recs, ctx, purpose, board, inside, mine, {a for m in A.meetings(L) for a in m['accounts']})
+    signals(q, now, {'facts': (facts.get('facts') or []) + more}, recs, ctx, purpose, board, inside, mine, {a for m in A.meetings(L) for a in m['accounts']}, (B.load(os.path.join(L, 'wealth', 'turn', 'pledge_state.json'), {}) or {}).get('rows') or [])
     settle(L, q, weeks, hub, now)
     gone = {t: A.missed(t, min(cut_of(recs[a]) for a in mine if t in mine[a]), ctx['bars'], now) for t in set().union(*mine.values())}
     holes = {t for t, x in gone.items() if x}
@@ -412,6 +418,7 @@ def open_meeting(L, hub, key, accounts, sig, now, ctx, bad, week=None, weekly=()
         n += 1
         key = f'{base}-{n}'
     fp = {a: A.held_now(L, a)[0] for a in accounts}      # 회의가 본 보유 — 도중에 사고팔면 그 조언은 낡은 것이 됨
+    rec_n = {a: r['n'] for a, r in last_recs(A.read_log(L)[0]).items() if a in accounts}      # 회의가 본 추천 — 도중에 새 추천이 기록되면 마찬가지
     d = dossier(L, hub, accounts, sig, now, ctx, bad)
     sha = digest(d)
     B.write(p(L, 'meet', key, 'dossier.json'), d, mode=0o644)
@@ -422,7 +429,7 @@ def open_meeting(L, hub, key, accounts, sig, now, ctx, bad, week=None, weekly=()
     for w, rid in ids.items():
         request(L, rid, w, q)
     at = now.isoformat(timespec='seconds')
-    B.write(p(L, 'meet', key, 'ask.json'), {'key': key, 'at': at, 'cut': at, 'step': '의견', 'since': at, 'asked': dict.fromkeys(ids, at), 'old': {}, 'again': {}, 'accounts': accounts, 'signals': sig, 'sha': sha, 'fp': fp, 'ids': ids, **({'week': week, 'weekly': list(weekly)} if week else {})}, mode=0o644)
+    B.write(p(L, 'meet', key, 'ask.json'), {'key': key, 'at': at, 'cut': at, 'step': '의견', 'since': at, 'asked': dict.fromkeys(ids, at), 'old': {}, 'again': {}, 'accounts': accounts, 'signals': sig, 'sha': sha, 'fp': fp, 'rec_n': rec_n, 'ids': ids, **({'week': week, 'weekly': list(weekly)} if week else {})}, mode=0o644)
     return key
 
 
@@ -471,7 +478,7 @@ DEC = {'sha': '<ask.json의 sha>', 'by': '실제로 정한 모델 이름(Fable�
        'fit': {'ok': '닿음|못 미침|모름', 'line': '목적에 닿는지 한 문장'}, 'wrong_before': {'티커': {'was': '스무 거래일 안에 뒤집을 때: 처음 이유', 'fact': '틀렸다고 드러난 사실', 'src': '근거 주소'}},
        'stocks': [{'ticker': '…', 'why': {'w': 20, 'grade': {'변화': '강함|보통|약함', '해자': '', '실적': '', '주가': ''}, 'change': '', 'moat': '', 'now': '', 'size': '', 'anti': [{'q': '가장 센 반대', 'a': '답', 'ok': '답이 됨|절반만 답이 됨|답이 약함'}], 'sell': '틀렸다고 볼 신호'}}],
        'split': [{'who': '아스트라|네온', 'on': '무엇을', 'ours': '우리 결정', 'say': '그 자리의 의견', 'why': '근거', 'not_taken': '채택하지 않은 이유'}],
-       'review': {'verdict': '가진 종목 전체에 대한 총평 한 문장(종목을 가진 계좌는 꼭 적음. 그대로·보류여도 적음. 현금뿐이면 이 칸을 뺌)', 'body': '두세 문장', 'good': [{'t': '좋은 점', 'on': ['티커']}], 'weak': [{'t': '아쉬운 점', 'on': []}], 'caution': [{'t': '주의할 점', 'on': []}], 'check': [{'t': '확인할 날짜·숫자', 'on': []}], 'do': [{'t': '권고안. target과 어긋나는 매매는 적지 않음', 'on': []}]}, 'confidence': 0}]}
+       'review': {'verdict': '가진 종목 전체에 대한 총평 한 문장(종목을 가진 계좌는 꼭 적음. 그대로·보류여도 적음. 현금뿐이면 이 칸을 뺌)', 'body': '두세 문장', 'good': [{'t': '좋은 점', 'on': ['티커']}], 'weak': [{'t': '아쉬운 점', 'on': []}], 'caution': [{'t': '주의할 점', 'on': []}], 'check': [{'t': '확인할 날짜·숫자', 'on': []}], 'do': []}, 'confidence': 0}]}
 
 
 def task(L, hub, key, what, todo, model, now):
@@ -672,7 +679,7 @@ def finish(L, hub, m, dec, now):
         if x in ch or (x['account'], key) in had:
             continue
         c = x.get('cause') or {}
-        B.append_jsonl(p(L, 'decisions.jsonl'), {'account': x['account'], 'at': now.isoformat(timespec='seconds'), 'meet': key, 'kind': c.get('kind') or '정기 회의', 'cause': c, 'means': x['means'], 'why': x['why'], 'split': x.get('split') or [], 'held': x['result'] == '보류', **seen_review(m, x)})
+        B.append_jsonl(p(L, 'decisions.jsonl'), {'account': x['account'], 'at': now.isoformat(timespec='seconds'), 'meet': key, 'kind': c.get('kind') or '정기 회의', 'cause': c, 'means': x['means'], 'why': x['why'], 'split': x.get('split') or [], 'held': x['result'] == '보류', 'rec_n': (m.get('rec_n') or {}).get(x['account'], 0), **seen_review(m, x)})
     res = {x['account']: x['result'] for x in dec['accounts']}
     if not ch:
         m['results'] = res

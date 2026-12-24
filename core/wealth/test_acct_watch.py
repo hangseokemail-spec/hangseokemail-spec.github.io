@@ -11,6 +11,7 @@ import wbase as B  # noqa: E402
 N = []
 SP = {f'X{i}' for i in range(500)} | {'AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF', 'GGG'}
 W.F.universe = lambda hub: SP      # 공용 사실 파일이 다루는 회사
+W.A.SPX_MIN = 0
 W.PC.sp500_now = lambda: SP
 
 
@@ -524,4 +525,38 @@ scan(L, H, at(12, 16))
 ok('담을 수 있는 범위(also)만 바뀌어도 급한 소식', q(L)['a1|purpose']['state'] == '대기')
 x_ = {'account': 'a1', 'review': REV}
 ok('조언에는 회의가 자료를 본 때와 그때의 보유가 붙음', W.seen_review({'at': 'b', 'cut': 'a', 'fp': {'a1': 'F'}}, x_)['review'] == {**REV, 'fp': 'F', 'seen': 'a'} and W.seen_review({'at': 'b'}, x_)['review']['fp'] == '모름')
+P['accounts']['a1']['also'] = {'etf': 50, 'names': []}
+B.write(W.p(L, 'purpose.json'), P)
+was_ = q(L)['a1|purpose']['val']
+scan(L, H, at(12, 17))
+ok('뜻이 같은 예외를 달리 적은 것은 바뀐 것이 아님', q(L)['a1|purpose']['val'] == was_)
+# 읽은 뒤 같은 이름의 새 소식이 오면 새 소식은 닫히지 않음 — 실제 명령으로
+import io, contextlib
+v1 = A.waiting(L, 'a1', None)[0]['sig']['vid']
+P['accounts']['a1']['line'] = '또 바뀜'
+B.write(W.p(L, 'purpose.json'), P)
+scan(L, H, at(12, 18))
+v2 = A.waiting(L, 'a1', None)[0]['sig']['vid']
+
+
+def cli(*a):
+    out, keep = io.StringIO(), sys.argv
+    sys.argv = ['acct.py', *a, '--ledger', L]
+    try:
+        with contextlib.redirect_stdout(out):
+            A.main()
+        return out.getvalue()
+    except SystemExit as e:
+        return f'막힘 {e.code}'
+    finally:
+        sys.argv = keep
+
+
+jf = os.path.join(L, 'wealth', 'judgments', r['jid'])
+jj_ = B.load(jf)
+B.write(jf, {**jj_, 'account': 'a1', 'at': B.stamp(at(12, 20))})
+allow_ = lambda saw: cli('allow', '--jid', r['jid'], '--why', '시험으로 정한 협의체 판단', '--saw', saw, '--saw-why', '목적이 바뀐 것을 보고 정함')   # noqa: E731
+ok('기다리는 소식을 이름과 번호로 보여 줌', v1 != v2 and f'purpose@{v2}' in cli('waiting', '--account', 'a1'), (v1, v2, cli('waiting', '--account', 'a1')))
+ok('읽은 뒤 바뀐 소식은 옛 번호로 닫지 못함', allow_(f'purpose@{v1}').startswith('막힘') and allow_('purpose').startswith('막힘') and '기록할 수 있게' in allow_(f'purpose@{v2}'), (allow_(f'purpose@{v1}'), allow_(f'purpose@{v2}')))
+ok('허락에는 읽은 번호가 적힘', A.lines(L, 'allow.jsonl')[-1]['saw'] == [['purpose', v2]])
 print(f'신호와 회의 시험 {len(N)}개 통과')

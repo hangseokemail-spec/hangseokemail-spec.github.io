@@ -18,6 +18,7 @@ import glob
 import json
 import os
 import random
+import re
 import statistics as st
 import sys
 
@@ -241,6 +242,33 @@ def index_growth(row):
             'salesg': total('salesg', lambda m, g: m['rev'] / (1 + g) if m.get('rev') and g > -1 else None)}
 
 
+# 앱의 답 가운데 '사는 쪽'만. 사도 됨·분할매수처럼 늘 많은 답은 요 며칠 새로 바뀐 것만 받는다
+SAYS = {'pb': ('석스 콜', lambda n: n.get('k') == '사세요', 0), 'fund': ('펀더멘털 저울', lambda n: n.get('k') == '사세요', 0),
+        'ta': ('타점', lambda n: n.get('k') == '사도 됨', 3), 'chart': ('차트 시그널', lambda n: n.get('k') in ('매수', '분할매수'), 3),
+        'guru': ('구루들의 생각', lambda n: str(n.get('k')).endswith(' inflow'), 0), 'etf': ('액티브 ETF', lambda n: re.match(r'늘림 [1-9]\d* 줄임 0$', str(n.get('k'))), 0)}
+BOARD_H = 26      # 앱끼리 나누는 게시판이 이보다 묵으면 쓰지 않음
+
+
+def says(hub, sp, now):
+    """다른 금융 앱이 사는 쪽으로 답한 S&P 500 회사 → ({티커: [{app, name, say, why, since}]}, 상태). 읽어 볼 후보로만 올리고 점수에는 넣지 않는다."""
+    b, out = J(f'{hub}/core/share/board.json') or {}, {}
+    try:
+        ok = dt.timedelta() <= now - dt.datetime.fromisoformat(b['made']) < dt.timedelta(hours=BOARD_H)
+    except (KeyError, TypeError, ValueError):
+        ok = False
+    count = dict.fromkeys(SAYS, 0)
+    for n in b.get('notes') or [] if ok else []:
+        t = n.get('on')
+        if n.get('app') not in SAYS or t not in sp:
+            continue
+        name, hit, days = SAYS[n['app']]
+        new = bool(n.get('was')) and str(n.get('since') or '') >= (now.date() - dt.timedelta(days=days)).isoformat()      # was가 없으면 바뀐 것이 아니라 처음 적힌 답
+        if hit(n) and (not days or new):
+            count[n['app']] += 1
+            out.setdefault(t, []).append({'app': n['app'], 'name': name, **{k: n.get(k) for k in ('say', 'why', 'since')}})
+    return out, {'ok': ok, 'made': b.get('made'), 'n': count}
+
+
 def build(hub, L, held=(), now=None):
     now = now or dt.datetime.now(KST)
     row, src = load(hub, L)
@@ -259,7 +287,10 @@ def build(hub, L, held=(), now=None):
     fresh = bool(w.get('made')) and now - dt.datetime.fromisoformat(w['made']) < dt.timedelta(hours=48)
     src['words'] = {'ok': fresh, 'made': w.get('made'), 'n': len(w.get('names') or {})}
     out['words'] = {'made': w.get('made'), 'fresh': fresh, 'names': [{'t': t, 'grows': t in ok, **w['names'][t]} for t in (w.get('up') or []) if fresh]}
-    seen = set(held) | {x['t'] for x in out['words']['names']}
+    # 다른 앱의 답에서 올라온 곳: 같은 자료를 여러 앱이 나눠 쓰므로(석스 콜은 저울·타점을 합친 답) 앱 수를 표로 세지 않는다
+    app, src['apps'] = says(hub, set(row), now)
+    out['apps'] = {'made': src['apps']['made'], 'fresh': src['apps']['ok'], 'names': [{'t': t, 'grows': t in ok, 'said': v} for t, v in sorted(app.items())]}
+    seen = set(held) | {x['t'] for x in out['words']['names']} | set(app)
     for key, pf in PROFILES.items():
         sc = score(cut, pf['w'])
         names = top(sc)
@@ -330,7 +361,7 @@ def save(L, d):
     old = [x for x in (open(log, encoding='utf-8').read().splitlines() if os.path.exists(log) else []) if x.strip()]
     if not any(json.loads(x)['day'] == day for x in old[-3:]):     # 하루에 한 줄, 처음 적은 것이 남는다(나중에 고쳐 채점하지 않게)
         with open(log, 'a', encoding='utf-8') as f:
-            f.write(json.dumps({'day': day, 'made': d['made'], 'words': [x['t'] for x in d['words']['names']], 'top': {k: [x['t'] for x in v['names']] for k, v in d['profiles'].items()}}, ensure_ascii=False) + '\n')
+            f.write(json.dumps({'day': day, 'made': d['made'], 'words': [x['t'] for x in d['words']['names']], 'apps': {x['t']: [y['app'] for y in x['said']] for x in d['apps']['names']}, 'top': {k: [x['t'] for x in v['names']] for k, v in d['profiles'].items()}}, ensure_ascii=False) + '\n')
 
 
 def main():
