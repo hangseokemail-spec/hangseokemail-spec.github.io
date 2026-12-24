@@ -225,7 +225,7 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False):
     o |= dict(p=p, pl=pl, ph=ph, dmr=dmr, er=e, er_own=model.own_return(path, min(p['pe'], 40), mc) if p.get('pe') else None, er_lo=elo, er_hi=ehi, core_pe=mc / cni, core_pe_med=p['pe'], buy_px=at(p, BUY), avoid_px=at(p, AVOID), rf_px=at(p, RF), buy_lo=at(pl, BUY), buy_hi=at(ph, BUY),
               g_need=model.implied(p, mc, BUY), g_need65=model.implied(p, mc, AVOID), path=path, tv=tv)
     def er(k=1, dg=0, dm=0):
-        s = lambda w: dict(w, gs=[x + dg for x in w['gs']], ms=[max(.001, x + dm) for x in w['ms']])
+        s = lambda w: dict(w, gs=[x + dg for x in w['gs']], ms=[max(min(.001, x), x + dm) for x in w['ms']])
         return model.expected(s(p), mc * k), model.expected(s(pl), mc * k)
     return o | decide(o) | dict(_er=er)
 

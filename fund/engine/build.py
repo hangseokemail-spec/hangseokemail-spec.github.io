@@ -13,13 +13,13 @@ def reads(r):
 
 def r4(x): return round(x, 4) if isinstance(x, float) else [r4(v) for v in x] if isinstance(x, (list, tuple)) else {k: r4(v) for k, v in x.items()} if isinstance(x, dict) else x
 
-def view(o, today):
+def view(o, today, L=None):
     R = pool.rows(o['t'], o['asof']); i = len(R) - 1; E, C = report.reasons(o); nc, guess = report.nextcheck(o, today)
     yrs = [dict(end=R[k]['end'], rev=ttm(R, k, 'rev'), m=(lambda f: f['m'] if f else None)(model.feat(R, k)), ni=ttm(R, k, 'ni')) for k in range(i % 4 if i < 32 else i - 32, i + 1, 4) if ttm(R, k, 'rev') and not R[k - 3].get('old')]
     v = {k: o.get(k) for k in ('t', 'name', 'name_en', 'what', 'desc', 'sector', 'status', 'kind', 'reason', 'price', 'price_d', 'mc', 'end', 'filed', 'late', 'use', 'y0', 'g_ttm', 'm', 'mb', 'dm', 'fcf', 'rev', 'ni', 'checks', 'own', 'hist', 'said', 'track', 'cyc', 'gs', 'plain', 'ms', 'gsrc', 'g5', 'g5lo', 'g5hi', 'g5past', 'g_need', 'er', 'er_lo', 'er_hi', 'er_own', 'core_pe', 'buy_px', 'avoid_px', 'rf_px', 'buy_lo', 'buy_hi', 'entry', 'why', 'holder', 'bad', 'edge', 'p', 'sh', 'roe', 'roe_avg', 'roes', 'dmr', 'read')}
     v |= dict(years=yrs, odd=[dict(end=r['end'], v=r['odd'].get(o['use'][:2])) for r in R[-8:] if (r.get('odd') or {}).get(o['use'][:2])], sample=(o.get('ginfo') or {}).get('sample', [])[:8], base=(o.get('ginfo') or {}).get('base'), label=report.label(o), line=report.line(o), evidence=E, counter=C, next=nc['date'], next_guess=guess, trust=report.trust(o['entry']) if 'entry' in o and o['why'] != 'moat' else None, spin=engine.SPIN.get(o['t']))
     v['q'] = [[q['end'], q['rev'], q['y'], q['m'], q['gm']] for q in o['q'][-13:]]
-    v['when'] = when.conditions(o); v['checks'] = [{k: c.get(k) for k in ('id', 'name', 'ok', 'text')} | dict(st=when.stamp(o, c)) for c in o['checks']]; v['q'] = r4(v['q']); er = v.get('er'); v = r4(v)
+    at = lambda p: engine.analyze(o['t'], price=p, lib=L); v['when'] = [w for w in when.conditions(o) if not when.held(w, at)]; v['back'] = when.back(o, at) if v['when'] else []; v['checks'] = [{k: c.get(k) for k in ('id', 'name', 'ok', 'text')} | dict(st=when.stamp(o, c)) for c in o['checks']]; v['q'] = r4(v['q']); er = v.get('er'); v = r4(v)
     if er is not None: v['er'] = round(er, 6)
     return v
 
@@ -38,7 +38,7 @@ def main(out, public=False):
         o = engine.analyze(t, lib=L)
         b = dict(t=t, n=o['name'], e=o.get('name_en'), w=o.get('what'), s=o.get('sector'), st=o['status'], r=o.get('reason'))
         if o['status'] != 'unsupported':
-            v = view(o, today); v = strip(v) if public else v
+            v = view(o, today, L); v = strip(v) if public else v
             if not public: json.dump(v, open(f'{out}/d/{t}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
             f = f'{out}/band/{t}.json'; x = band.pack(o, est, json.load(open(f)) if os.path.exists(f) else None); v['band'] = bool(x)
             if x: json.dump(x, open(f, 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
