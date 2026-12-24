@@ -27,6 +27,8 @@ ok(T.accState(a, { ...S, until: undefined }, old, now).kind === 'late', '기한�
 ok(T.sayOfScreen([s], S, [{ state: '대기' }, { state: '보류' }], now).cls === '', '할 일 없음');
 for (const st of ['발동', '확인 필요', '충돌 — 협의체 중', '모르는 말']) ok(T.sayOfScreen([s], S, [{ state: st }], now).k === '확인 중', st);
 ok(T.sayOfScreen([s], S, [], late).cls === 'check', '기한 지남');
+const W = (...c) => T.sayOfScreen([s], { ...S, wait: [{ n: 'x', c: c.map((k) => [k, '', '']) }] }, [], now).k;
+ok(W('y', 'q') === '확인 중' && W('y') === '확인 중' && W('y', 'n') === '매매할 일 없음' && W('n', 'q') === '매매할 일 없음', '기다리던 조건이 찼으면 할 일 없음이라고 하지 않음');
 ok(T.sayOfScreen([s, { kind: 'moved' }], S, [], now).cls === 'check', '바뀐 계좌');
 const Q = T.askItems([{ id: 'q2', q: '금리는?', at: '2026-12-22T01:00:00Z' }, { id: 'q1', q: 'x' }], { qa: [{ ids: ['q1'], q: 'x', g: 2 }] });
 ok(Q.length === 2 && Q[0].id === 'q2' && Q[0].fresh && Q[0].g === 1 && Q[1].raws.length === 1, '새 질문이 앞에');
