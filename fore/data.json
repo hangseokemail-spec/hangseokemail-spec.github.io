@@ -1,6 +1,6 @@
 {
  "version": "fore-1.0",
- "made": "2026-12-25T07:28:42+09:00",
+ "made": "2026-12-25T08:07:01+09:00",
  "price_asof": "2026-12-24",
  "stale": [],
  "issue": {
@@ -136,6 +136,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": 5.22
@@ -254,6 +255,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 5.028,
      "gap": 0.472
@@ -433,6 +435,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 448.65,
      "gap": -20.0
@@ -545,6 +548,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": 5.22
@@ -716,6 +720,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 88.22,
      "gap": 13.35
@@ -834,6 +839,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 5.028,
      "gap": 0.472
@@ -963,6 +969,7 @@
      "seat_seoryu": 0.2,
      "seat_gongjang": 0.31
     },
+    "basis": "stat",
     "state": {
      "now": 448.65,
      "gap": -20.0
@@ -1022,6 +1029,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -10.0
@@ -1145,6 +1153,7 @@
      "seat_seoryu": 0.5,
      "seat_gongjang": 0.5
     },
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": 5.22
@@ -1204,6 +1213,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 88.22,
      "gap": 13.35
@@ -1263,6 +1273,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 14.82,
      "gap": 102.43
@@ -1385,6 +1396,7 @@
      "seat_seoryu": 0.21,
      "seat_gongjang": 0.21
     },
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -10.0
@@ -1454,6 +1466,7 @@
      "seat_gongjang": 0.18,
      "seat_dojang": 0.15
     },
+    "basis": "stat",
     "state": {
      "now": 448.65,
      "gap": -20.0
@@ -1590,6 +1603,7 @@
      "seat_gongjang": 0.24,
      "seat_dojang": 0.29
     },
+    "basis": "stat",
     "state": {
      "now": 5.028,
      "gap": 0.472
@@ -1960,6 +1974,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -20.0
@@ -2029,6 +2044,7 @@
      "seat_seoryu": 0.12,
      "seat_gongjang": 0.12
     },
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -10.0
@@ -2164,6 +2180,7 @@
      "seat_seoryu": 0.35,
      "seat_gongjang": 0.35
     },
+    "basis": "stat",
     "state": {
      "now": 88.22,
      "gap": 13.35
@@ -2276,6 +2293,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -7.23
@@ -2336,6 +2354,13 @@
       20
      ]
     ],
+    "basis": "stat",
+    "instead": {
+     "id": "2026-12-21/spx_up.ye",
+     "p": 0.68,
+     "level": 7349,
+     "text": "연간 전망은 기자에게 물은 12월 21일의 68%(7,349 기준)다. 이 값은 과거 비율과 통계만으로 낸 참고값이다"
+    },
     "state": {
      "now": 7430.9302,
      "gap": 0.0
@@ -2395,6 +2420,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 14.82,
      "gap": 102.43
@@ -2465,6 +2491,7 @@
      "seat_seoryu": 0.75,
      "seat_gongjang": 0.75
     },
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": 0.0
@@ -2524,6 +2551,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 448.65,
      "gap": -20.0
@@ -2583,6 +2611,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 5.028,
      "gap": 0.472
@@ -2719,6 +2748,7 @@
      "seat_seoryu": 0.28,
      "seat_gongjang": 0.28
     },
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -7.23
@@ -2845,6 +2875,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -10.0
@@ -2968,6 +2999,7 @@
      "seat_seoryu": 0.71,
      "seat_gongjang": 0.71
     },
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": 0.0
@@ -3027,6 +3059,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 88.22,
      "gap": -14.99
@@ -3097,6 +3130,7 @@
      "seat_seoryu": 0.63,
      "seat_gongjang": 0.63
     },
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": 0.0
@@ -3156,6 +3190,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -7.23
@@ -3224,6 +3259,7 @@
      "seat_seoryu": 0.08,
      "seat_gongjang": 0.08
     },
+    "basis": "stat",
     "state": {
      "now": 14.82,
      "gap": 102.43
@@ -3362,6 +3398,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 448.65,
      "rel": 0.0
@@ -3421,6 +3458,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": 5.22
@@ -3602,6 +3640,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 448.65,
      "rel": 0.0
@@ -3672,6 +3711,7 @@
      "seat_gongjang": 0.47,
      "seat_dojang": 0.52
     },
+    "basis": "stat",
     "state": {
      "now": 448.65,
      "rel": 0.0
@@ -3731,6 +3771,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 88.22,
      "gap": -14.99
@@ -3790,6 +3831,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 88.22,
      "gap": 13.35
@@ -3850,6 +3892,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 88.22,
      "gap": 0.0
@@ -3920,6 +3963,7 @@
      "seat_gongjang": 0.46,
      "seat_dojang": 0.54
     },
+    "basis": "stat",
     "state": {
      "now": 448.65,
      "rel": 0.0
@@ -4048,6 +4092,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 1333.23,
      "gap": 0.0
@@ -4118,6 +4163,7 @@
      "seat_gongjang": 0.5,
      "seat_dojang": 0.5
     },
+    "basis": "stat",
     "state": {
      "now": 1333.23,
      "gap": 0.0
@@ -4313,6 +4359,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 1333.23,
      "gap": 0.0
@@ -4373,6 +4420,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 1333.23,
      "gap": 0.0
@@ -4432,6 +4480,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": 15.0
@@ -4491,6 +4540,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 5.028,
      "gap": 0.0
@@ -4637,6 +4687,7 @@
      "seat_seoryu": 0.11,
      "seat_gongjang": 0.11
     },
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -4.0
@@ -4696,6 +4747,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 5.028,
      "gap": -0.25
@@ -4765,6 +4817,7 @@
      "seat_seoryu": 0.08,
      "seat_gongjang": 0.08
     },
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -7.23
@@ -4824,6 +4877,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -10.0
@@ -4883,6 +4937,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": -7.0
@@ -4951,6 +5006,7 @@
      "seat_seoryu": 0.18,
      "seat_gongjang": 0.18
     },
+    "basis": "stat",
     "state": {
      "now": 14.82,
      "gap": 34.95
@@ -5010,6 +5066,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 14.82,
      "gap": 102.43
@@ -5069,6 +5126,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 5.028,
      "gap": -0.25
@@ -5128,6 +5186,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 88.22,
      "gap": -14.99
@@ -5188,6 +5247,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 332.44,
      "gap": 0.0
@@ -5315,6 +5375,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 332.44,
      "gap": 0.0
@@ -5374,6 +5435,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 5.028,
      "gap": -0.25
@@ -5433,6 +5495,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": 7.0
@@ -5502,6 +5565,7 @@
      "seat_seoryu": 0.61,
      "seat_gongjang": 0.61
     },
+    "basis": "stat",
     "state": {
      "now": 332.44,
      "gap": 0.0
@@ -5562,6 +5626,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 104.87,
      "rel": 0.0
@@ -5622,6 +5687,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 104.87,
      "rel": 0.0
@@ -5681,6 +5747,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 7430.9302,
      "gap": 4.0
@@ -5818,6 +5885,7 @@
      "seat_seoryu": 0.55,
      "seat_gongjang": 0.55
     },
+    "basis": "stat",
     "state": {
      "now": 104.87,
      "rel": 0.0
@@ -5946,6 +6014,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 332.44,
      "gap": 0.0
@@ -6006,6 +6075,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 104.87,
      "rel": 0.0
@@ -6075,6 +6145,7 @@
      "seat_seoryu": 0.52,
      "seat_gongjang": 0.52
     },
+    "basis": "stat",
     "state": {
      "now": 268.07,
      "rel": 0.0
@@ -6134,6 +6205,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 88.22,
      "gap": -14.99
@@ -6194,6 +6266,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 268.07,
      "rel": 0.0
@@ -6253,6 +6326,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 5.028,
      "gap": -0.25
@@ -6381,6 +6455,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 268.07,
      "rel": 0.0
@@ -6517,6 +6592,7 @@
      "seat_seoryu": 0.49,
      "seat_gongjang": 0.49
     },
+    "basis": "stat",
     "state": {
      "now": 268.07,
      "rel": 0.0
@@ -6586,6 +6662,7 @@
      "seat_seoryu": 0.52,
      "seat_gongjang": 0.49
     },
+    "basis": "stat",
     "state": {
      "now": 62.08,
      "rel": 0.0
@@ -6714,6 +6791,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 62.08,
      "rel": 0.0
@@ -6774,6 +6852,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 62.08,
      "rel": 0.0
@@ -6843,6 +6922,7 @@
      "seat_seoryu": 0.45,
      "seat_gongjang": 0.48
     },
+    "basis": "stat",
     "state": {
      "now": 817.2681,
      "rel": 0.0
@@ -7038,6 +7118,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 817.2681,
      "rel": 0.0
@@ -7098,6 +7179,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 62.08,
      "rel": 0.0
@@ -7167,6 +7249,7 @@
      "seat_seoryu": 0.41,
      "seat_gongjang": 0.46
     },
+    "basis": "stat",
     "state": {
      "now": 817.2681,
      "rel": 0.0
@@ -7227,6 +7310,7 @@
       20
      ]
     ],
+    "basis": "stat",
     "state": {
      "now": 817.2681,
      "rel": 0.0
@@ -7781,8 +7865,9 @@
    {
     "d": "2027-01-28",
     "name": "4분기 GDP 속보치",
-    "watch": "현재 추정치는 1.5%다",
-    "impact": 3
+    "watch": "애틀랜타 연방준비은행의 GDPNow는 0.8%다(12월 23일, 연율)",
+    "impact": 3,
+    "src": "https://fred.stlouisfed.org/series/GDPNOW"
    },
    {
     "d": "2027-02-02",

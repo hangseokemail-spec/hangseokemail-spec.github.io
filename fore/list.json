@@ -2,7 +2,7 @@
  "schema": "pb.forecast/1",
  "engine": "forecast",
  "engine_version": "fore-1.0",
- "computed_at": "2026-12-25T07:28:42+09:00",
+ "computed_at": "2026-12-25T08:07:01+09:00",
  "data_as_of": "2026-12-24",
  "valid_until": "2027-01-28",
  "headline": "연말 지수는 버티지만, 새로 살 때는 1월 확인 뒤다",
@@ -2724,8 +2724,9 @@
   {
    "d": "2027-01-28",
    "name": "4분기 GDP 속보치",
-   "watch": "현재 추정치는 1.5%다",
-   "impact": 3
+   "watch": "애틀랜타 연방준비은행의 GDPNow는 0.8%다(12월 23일, 연율)",
+   "impact": 3,
+   "src": "https://fred.stlouisfed.org/series/GDPNOW"
   },
   {
    "d": "2027-02-02",

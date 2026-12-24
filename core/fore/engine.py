@@ -493,13 +493,19 @@ def roster():
     return d.get('gone', []) + d.get('staff', [])
 
 
+CODE_ONLY = {'climo', 'scaled', 'evo'}     # 이 셋뿐이면 기자에게 묻지 않고 과거 비율과 통계로만 낸 값
+
+
 def build(w, today):
     I = issues()
     if not I:
         raise SystemExit('아직 낸 예보가 없다')
     S = settled(); done = {x['id']: x for x in S}; main = next((i for i in reversed(I) if i.get('headline')), I[-1]); cur = I[-1]
+    fix = jload(os.path.join(HERE, 'errata.json'), {}) or {}       # 잠근 로그는 두고 화면 자료에서만 바로잡는 것(달력의 설명, 참고값의 안내)
     def deco(i):
-        return [{**it, 'state': now_state(it, w), 'done': {k: done[it['id']][k] for k in ('hit', 'at', 'value')} if it['id'] in done else None} for it in i['items']]
+        return [{**it, **({} if it['by'].keys() - CODE_ONLY else {'basis': 'stat'}), **fix.get('items', {}).get(it['id'], {}), 'state': now_state(it, w), 'done': {k: done[it['id']][k] for k in ('hit', 'at', 'value')} if it['id'] in done else None} for it in i['items']]
+    for i in {id(x): x for x in (main, cur)}.values():
+        i['calendar'] = [{**c, **{k: v for k, v in fix.get('calendar', {}).get(f"{c['d']}|{c['name']}", {}).items() if k != 'was'}} for c in i.get('calendar', [])]
     d = {'version': VERSION, 'made': dt.datetime.now(KST).isoformat(timespec='seconds'), 'price_asof': str(w.d[-1]), 'stale': w.stale, 'issue': {**main, 'items': deco(main)}, 'latest': None if cur is main else {**cur, 'items': deco(cur)},
          'spx': [[str(a), round(float(b), 2)] for a, b in zip(w.d[-190:], w.px['^GSPC'][-190:])],
          'seats': {**RULES['seats'], **{x['id']: {'label': x['name'], 'press': True} for x in roster()}}, 'weights': weigh(S, today), 'proof': RULES['proof'], 'record': report(S, today),
