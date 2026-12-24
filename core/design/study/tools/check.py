@@ -1,6 +1,6 @@
 """올리기 전 거르기: 카드 꼴, 크기, 바깥 파일, 원본 그림 섞임, 비밀 흔적"""
 import json,glob,os,re,sys,hashlib
-H='/home/user/study/'; SIT='glance decide explore read report teach persuade stage play'.split(); CON='one compare trend rank part process relation place range list text image'.split()
+H=__import__('os').environ.get('STUDY','/home/user/study/'); SIT='glance decide explore read report teach persuade stage play'.split(); CON='one compare trend rank part process relation place range list text image'.split()
 need='id name date site url saw why use sk seen field first again sit con avoid values measured demo by'.split()
 bad={}
 refs={hashlib.md5(open(f,'rb').read()).hexdigest() for f in glob.glob('/home/user/refs/shots/*/*.jpg')+glob.glob(H+'refs-local/**/*.jpg',recursive=True)}

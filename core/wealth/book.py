@@ -627,6 +627,14 @@ def _perf(L):
         out['score'] = {k: s[k] for k in ('line', 'month', 'periods', 'curves', 'decisions', 'start', 'asof_us', 'scoreboard_line', 'made') if k in s}
     if isinstance(m, dict):
         out['model'] = {k: m[k] for k in ('ports', 'lines', 'pending', 'asof_us', 'made', 'compare') if k in m}
+    d = _load(os.path.join(L, 'wealth', 'score', 'duel.json'))   # 추천 포트와 내 계좌 비교(core/wealth/duel.py)
+    if isinstance(d, dict):
+        out['duel'] = d
+        try:                                            # 바뀐 추천은 계산을 기다리지 않고 판단 파일에서 바로(12/23 석스님 "즉시성")
+            import duel
+            d['next'] = duel.changes(L, duel.B.HUB)
+        except Exception as e:  # noqa: BLE001
+            print(f'바뀐 추천 못 읽음: {type(e).__name__}')
     return out
 
 

@@ -1,0 +1,13 @@
+{
+ "id": "20261224-api-brainpack",
+ "to": "gemini",
+ "title": "CLI 바로 부르기 20261224-api-brainpack",
+ "model": null,
+ "route": "cli",
+ "note": null,
+ "started": "2026-12-24T08:57:14+09:00",
+ "finished": "2026-12-24T08:57:59+09:00",
+ "where": "cli-now",
+ "error": "agy rc=3: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 71h31m13s.",
+ "tries": 1
+}

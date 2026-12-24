@@ -15,7 +15,8 @@ import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } fro
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261223q';
 import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261223q';
-import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261223r';
+import { duelScreen, VIEWS, chgStrip, openChg } from './duel.js?v=20261224f';
+import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261224f';
 import { pull as pullLive, live, hm } from './live.js?v=20261223q';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261223q';
@@ -156,12 +157,10 @@ function marketOpen() {
 /* 12/23 내 계좌의 비중과 수익률 줄만 지금 값으로 바꾼다. 다음 할 일과 조건은 확정 종가로 낸 판단 그대로 */
 function refreshMine() {
   const old = $('.td-own', main); if (!old) return;
-  const box = document.createElement('div'); box.innerHTML = mineScreen(frontCtx()); const fresh = $('.td-own', box); if (!fresh) return;
+  const box = document.createElement('div'); box.innerHTML = mineScreen(frontCtx()); if (!$('.td-own', box)) return;
   const at = marketOpen() ? Math.max(0, ...D.accounts.flatMap((a) => (a.holdings || []).map((h) => live(h.key)?.at || 0))) : 0;
-  if (old.innerHTML !== fresh.innerHTML) old.innerHTML = fresh.innerHTML;
-  let t = $('#pxAt', main);
-  if (at && !t) { t = document.createElement('p'); t.id = 'pxAt'; t.className = 'td-cap'; old.after(t); }
-  if (t) t.textContent = at ? `비중과 수익률은 ${hm(at)} 시세입니다.` : '';
+  for (const k of ['.td-own', '.td-mix']) { const o = $(k, main), n = $(k, box); if (o && n && o.innerHTML !== n.innerHTML) o.innerHTML = n.innerHTML; }
+  const t = $('#pxAt', main); if (t) t.textContent = at ? ` 비중과 수익률은 ${hm(at)} 시세입니다.` : '';
 }
 async function tickPrices() {
   if (document.hidden || !currentUser()) return;
@@ -901,12 +900,31 @@ function earnOfSync(k) { if (!(k in EARN)) { EARN[k] = ''; earnDate(k).then((d) 
 const frontCtx = () => ({ accounts: D.accounts.filter(hasAny), rowsOf: (id) => view(id).rows });
 function drawFront(html) {
   main.innerHTML = BOOK.data ? html() : BOOK.err ? `${pendingNote()}${noBook()}` : '<p class="loading">장부를 여는 중…</p>';
-  bindPending();
-  $$('[data-acc]', main).forEach((b) => b.onclick = () => { const y = scrollY, same = tab === 'mine'; pickAcc(b.dataset.acc); go('mine'); if (!same) scrollTo(0, 0); else if (innerWidth <= 900) $('#tdOne')?.scrollIntoView({ behavior: 'smooth' }); else scrollTo(0, y); });
+  bindPending(); bindFront();
+}
+function bindFront() {
+  $$('[data-acc]', main).forEach((b) => b.onclick = () => { const y = scrollY, same = tab === 'mine'; pickAcc(b.dataset.acc); mineView = 'judge'; go('mine'); scrollTo(0, same ? y : 0); });
+  $$('[data-chg]', main).forEach((b) => b.onclick = () => { openChg(+b.dataset.chg); mineView = 'chg'; go('mine'); scrollTo(0, 0); });
   $$('[data-full]', main).forEach((b) => b.onclick = () => { setScope(b.dataset.full); go('account'); scrollTo(0, 0); });
 }
-const renderToday = () => drawFront(() => recScreen(frontCtx()));
-const renderMine = () => drawFront(() => mineScreen(frontCtx()));
+const renderToday = () => drawFront(() => chgStrip(BOOK.data.perf?.duel, duelName) + recScreen(frontCtx()));
+/* 내 계좌 탭 안의 네 화면 — 계좌별 판단 · 추천과 비교 · 차이 난 이유 · 바뀐 추천(12/23 석스님, 그리기는 duel.js) */
+let mineView = 'judge';
+const duelName = (k) => { const s = BOOK.data?.screen?.names?.[k]; if (s) return s; const n = nameOfK(k); return n === k || /^\d/.test(k) ? n : `${n} (${k})`; };
+function duelCtx() {
+  const A = D.accounts.filter(hasAny).map((a) => ({ id: a.id, owner: a.owner || '나', name: BOOK.data?.screen?.accounts?.[a.id]?.name || a.name })), own = [...new Set(A.map((a) => a.owner))];
+  const VW = Object.fromEntries(A.map((a) => [a.id, view(a.id)]));
+  const weightOf = (t, ids) => { const L = ids.map((i) => VW[i]).filter(Boolean), all = L.reduce((s, x) => s + x.v.total, 0); return all > 0 ? (L.reduce((s, x) => s + x.rows.filter((r) => r.key === t).reduce((q, r) => q + r.value, 0), 0) / all) * 100 : 0; };
+  return { accounts: A, weightOf, groups: [['전체', A.map((a) => a.id)], ...(own.length > 1 ? own.map((o) => [o, A.filter((a) => a.owner === o).map((a) => a.id)]) : [])], nameOf: (id) => A.find((a) => a.id === id)?.name || id, nameK: duelName };
+}
+function renderMine() {
+  const nav = `<div class="du-nav du-seg" role="group" aria-label="내 계좌 보기" data-textfit="off">${[['judge', '계좌별 판단'], ...VIEWS].map(([k, n]) => `<button type="button" data-mv="${k}" aria-pressed="${mineView === k}">${n}</button>`).join('')}</div>`;
+  drawFront(() => `${nav}<div id="duelBox"></div>`);
+  $$('[data-mv]', main).forEach((b) => { b.onclick = () => { mineView = b.dataset.mv; renderMine(); }; });
+  const F = frontCtx(); /* 네 화면의 세로 길이를 맞추려고 계좌마다의 판단 화면(judges)도 넘긴다 */
+  if ($('#duelBox')) duelScreen($('#duelBox'), BOOK.data?.perf?.duel, { ...duelCtx(), judge: () => mineScreen(F), judges: () => F.accounts.map((x) => mineScreen(F, x.id)), go: (k) => { mineView = k; renderMine(); scrollTo(0, 0); } }, mineView);
+  bindFront();
+}
 function renderJudge() {
   fixScope();
   const { rows } = view(scope);
@@ -977,7 +995,20 @@ async function boot() {
   let lastTick = Date.now();
   setInterval(() => { if (marketOpen() || Date.now() - lastTick > 29e4) { lastTick = Date.now(); tickPrices().catch(() => {}); } }, 15e3);
   setInterval(() => { if (!document.hidden && currentUser()) syncBook().then((ok) => { if (ok && (SCOPED.includes(tab) || tab === 'today' || tab === 'mine') && !$('#renF') && !$('#addF') && !$('#accSheet:not([hidden])')) { const y = scrollY; show(tab); scrollTo(0, y); } }).catch(() => {}); }, 6e5);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickPrices().catch(() => {}); flushOutbox(D, saveD).catch(() => {}); } });
+  /* 추천이 바뀌면 열어 둔 화면에도 바로(12/23 석스님 "언제나 즉시성이 중요") — 추천·내 계좌를 보는 동안 1분마다, 돌아왔을 때 곧바로. 달라진 것이 있을 때만 다시 그림 */
+  const recSig = () => { const d = BOOK.data?.perf?.duel; return JSON.stringify([d, BOOK.data?.judgments?.all?.latest?.id, (d?.next || []).map((c) => Date.parse(c.close) <= Date.now())]); };
+  let looking = false, drawn = null;
+  const lookRec = async () => {
+    if (looking || document.hidden || !currentUser() || (tab !== 'today' && tab !== 'mine')) return;
+    looking = true;
+    try {
+      drawn ??= recSig(); if (!(await syncBook()) || drawn === recSig()) return;
+      if ((tab !== 'today' && tab !== 'mine') || $('#renF') || $('#addF') || $('#accSheet:not([hidden])') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+      const y = scrollY; await show(tab); scrollTo(0, y); drawn = recSig();   /* 글을 쓰는 중이라 못 그렸으면 다음 차례에 다시 봄 */
+    } catch { /* 다음 차례에 */ } finally { looking = false; }
+  };
+  setInterval(lookRec, 6e4);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lookRec(); tickPrices().catch(() => {}); flushOutbox(D, saveD).catch(() => {}); } });
 }
 // 시세 목록·축 파일은 첫 줄에서 바로 받기 시작(세션 복구·로그인과 나란히) — 12/8 16:31 석스님 "처음 로그인 화면 뜨기까지 왜 이리 시간이"
 const PRE = {

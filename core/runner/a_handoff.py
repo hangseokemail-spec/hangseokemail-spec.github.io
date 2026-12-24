@@ -127,11 +127,31 @@ def plan(hub, now):
         at = dt.datetime.combine(day, dt.time(hh, mm), KST)
         if at >= until or at > now or (since and at < since):
             continue
+        if job.get('if') == 'duet_down' and not duet_down(hub, now):   # 12/24 듀엣 A 몫은 듀엣 A가 멈췄을 때만
+            continue
         name = fname(day, job)
         if not jid or exists(hub, name):
             continue
         out.append((name, job, at))
     return out
+
+
+def duet_down(hub, now):
+    """듀엣 A가 멈췄나(12/24). 듀엣 A는 계정 A 사용량을 같이 쓰므로(12/20 밤 채널 루틴이 플랜 한도로 멈춤) 듀엣 맥박
+    (WATCH duet_pulse)이 duet_stale_h 안이면 살아 있음, 없거나 오래됐으면 A 맥박(pulse)으로 판단 — A 맥박이 끊김 기준
+    (stale_for)보다 오래됐으면 멈춤, 살아 있으면 살아 있음. A 맥박 파일도 없으면 모름 → 깨우지 않음(헛걸음보다 안전)."""
+    conf = watch_conf(hub)
+    now = now.astimezone(KST)
+    dp = conf.get('duet_pulse')
+    if dp:
+        d = _load(os.path.join(hub, dp), {}) if os.path.exists(os.path.join(hub, dp)) else {}
+        t = parse_t(d.get('at')) if isinstance(d, dict) else None
+        if t and now - t < dt.timedelta(hours=float(conf.get('duet_stale_h') or 7)):
+            return False
+    pat, has = pulse_at(hub, conf)
+    if not has:
+        return False
+    return not pat or now - pat >= dt.timedelta(minutes=stale_for(conf, now))
 
 
 def body(job, at, now, lim):
@@ -152,7 +172,8 @@ def body(job, at, now, lim):
             f'- 하지 않을 것: A 예약 고치거나 끄지 않음. 키·토큰·보유 종목·비중 쓰지 않음. 비공개 결과는 장부·드라이브에만.\n')
 
 
-WATCH_DEF = {'window': {'from': [5, '00:00'], 'to': [0, '20:00']}, 'pulse': 'core/a/pulse.json', 'stale_min': 130, 'stale_min_hours': None, 'weekly': None, 'weekly_skip': None}
+WATCH_DEF = {'window': {'from': [5, '00:00'], 'to': [0, '20:00']}, 'pulse': 'core/a/pulse.json', 'stale_min': 130, 'stale_min_hours': None, 'weekly': None, 'weekly_skip': None,
+             'duet_pulse': 'core/a/duet_pulse.json', 'duet_stale_h': 7}
 
 
 def watch_conf(hub):
