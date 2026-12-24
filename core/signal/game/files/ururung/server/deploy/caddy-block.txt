@@ -1,0 +1,25 @@
+ururung.seoks.app, ururung.3-34-169-45.sslip.io {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+	}
+	handle /api/* {
+		request_body {
+			max_size 400KB
+		}
+		reverse_proxy 127.0.0.1:18410
+	}
+	handle {
+		root * /opt/game/ururung/www
+		@page path / /index.html /manifest.json /game.js /style.css
+		header @page Cache-Control no-cache
+		file_server
+	}
+}
