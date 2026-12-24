@@ -233,6 +233,8 @@ def signal(ticker, asof=None, with_bars=False):
     why = []
     if b['stale']:
         why.append(f'시세가 {day_ko(date)} 종가까지만 들어왔습니다.')
+    if b.get('gaps'):
+        why.append(f'{", ".join(day_ko(d) for d in b["gaps"])} 시세가 비어 있습니다.')
     if kr:
         why.append('국내 종목에서는 2018년 이후 이 신호가 급락을 가려내지 못했습니다.')
     if why:
