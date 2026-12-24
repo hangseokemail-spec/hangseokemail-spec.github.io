@@ -954,9 +954,14 @@
         "pos": "50% 60%",
         "find": "테트리스 블록 퍼즐 이불",
         "face": "jua",
-        "pop": [
-          0.9,
-          0.68
+        "ratio": 2.41,
+        "keep": [
+          1080,
+          786,
+          690,
+          400,
+          930,
+          640
         ]
       }
     },
@@ -993,10 +998,9 @@
         "pos": "50% 0%",
         "find": "퍼즐 게임",
         "face": "bagel",
-        "pop": [
-          0.88,
-          0.72
-        ]
+        "ratio": 1.72,
+        "slim": "/icons/tile/blockpang-ft.webp",
+        "slimRatio": 0.61
       }
     },
     {
@@ -1031,7 +1035,16 @@
         "pos": "20% 88%",
         "find": "바둑 게임",
         "face": "gaegu",
-        "spine": "/icons/tile/omok-s.webp"
+        "spine": "/icons/tile/omok-s.webp",
+        "tall": "/icons/tile/omok-t.webp",
+        "keep": [
+          1408,
+          1803,
+          220,
+          1395,
+          1081,
+          1726
+        ]
       }
     },
     {
@@ -1067,10 +1080,7 @@
         "pos": "40% 100%",
         "find": "퍼즐 게임",
         "face": "jua",
-        "pop": [
-          1,
-          0.98
-        ]
+        "ratio": 1.0
       }
     },
     {
@@ -1100,16 +1110,13 @@
       "tile": {
         "line": "우리나라 한 바퀴",
         "img": "/icons/tile/paldo2.webp",
-        "fg": "/icons/tile/paldo-f.webp",
+        "fg": "/icons/tile/paldo-f2.webp",
         "bg": "#5fd3ee",
         "tone": "dark",
         "pos": "0% 50%",
         "find": "마블 보드게임",
         "face": "song",
-        "pop": [
-          0.9,
-          0.74
-        ]
+        "ratio": 2.45
       }
     },
     {
@@ -1146,7 +1153,16 @@
         "face": "serif",
         "spine": "/icons/tile/art-s.webp",
         "wide": "/icons/tile/art-w.webp",
-        "closeup": 1
+        "closeup": 1,
+        "tall": "/icons/tile/art-t.webp",
+        "keep": [
+          896,
+          1200,
+          158,
+          668,
+          745,
+          897
+        ]
       }
     },
     {
@@ -1180,10 +1196,7 @@
         "pos": "50% 40%",
         "find": "경제 도시 게임",
         "face": "jua",
-        "pop": [
-          0.9,
-          0.78
-        ]
+        "ratio": 1.68
       }
     },
     {
@@ -1216,10 +1229,8 @@
         "find": "액션 몬스터 사냥 3D 게임",
         "face": "black",
         "spine": "/icons/tile/ururung-s.webp",
-        "pop": [
-          1.1,
-          1.0
-        ]
+        "ratio": 1.27,
+        "lead": 1
       }
     },
     {
@@ -1254,10 +1265,7 @@
         "find": "괴물 게임",
         "face": "black",
         "spine": "/icons/tile/hunter2-s.webp",
-        "pop": [
-          1.1,
-          1
-        ]
+        "ratio": 1.79
       }
     },
     {
@@ -1289,7 +1297,16 @@
         "tone": "light",
         "pos": "50% 58%",
         "find": "음악 노래 게임",
-        "face": "bagel"
+        "face": "bagel",
+        "tall": "/icons/tile/beat-t.webp",
+        "keep": [
+          1300,
+          858,
+          433,
+          231,
+          867,
+          702
+        ]
       }
     },
     {
