@@ -35,6 +35,20 @@
   }
   /* 모음 */
   function grid(mode) { const cols = +q.get('n') || Math.min(8, Math.ceil(Math.sqrt(ids.length * 1.5))), W = 1920 / cols, H = W * 1.16, rows = Math.ceil(ids.length / cols), name = !q.get('noname'); let s = `<defs><filter id="solid"><feColorMatrix type="matrix" values="0 0 0 0 .1  0 0 0 0 .1  0 0 0 0 .1  0 0 0 9 0"/></filter></defs><rect width="1920" height="${rows * H}" fill="#ECEBE6"/>`; ids.forEach((k, i) => { const c = Cards[k], o = (c.hero || (c.poses && c.poses[0]) || { o: { yaw: 25 } }).o, d = c.draw(o), e = extent(d), u = Math.min(W * .8 / (e[2] - e[0]), H * .72 / (e[3] - e[1])), X = (i % cols) * W, Y = (i / cols | 0) * H, dark = st(k) === 'glow' && mode !== 2; s += `<defs>${defs(k)}</defs><rect x="${X + 5}" y="${Y + 5}" width="${W - 10}" height="${H - 10}" rx="${W * .05}" fill="${mode === 2 ? '#fff' : dark ? (c.night || '#1b2836') : (c.stage || c.bg || '#fff')}"/>` + (mode === 2 ? `<g filter="url(#solid)">` : '<g>') + at(X + W / 2 - (e[0] + e[2]) / 2 * u, Y + H * .84 - Math.max(0, e[3]) * u, u, mode === 2 ? d : wrap(k, d)) + '</g>' + txt(X + W / 2, Y + H * .94, name ? c.name : '', W * .075, 700, dark ? '#eee' : '#26292b', 'middle'); }); return `<div class="wrap"><svg viewBox="0 0 1920 ${rows * H}">${s}</svg></div>`; }
-  if (window.GALLERY) return window.GALLERY({ one, info, roster, seed, styles: Kit.STYLES }); /* 고르는 화면(index.html)은 여기서 받아 쓴다 */
+  /* 배경 없는 그림 하나하나. 온몸은 모두 같은 배율이고 foot이 발 닿는 자리라 게임에서 그대로 바꿔 끼울 수 있다.
+     size: 가장 큰 온몸 그림의 긴 변(픽셀). 얼굴은 size/2 정사각형. 돌려주는 값: [{ id, name, svg, w, h, foot }] */
+  const VID = ['front', 'front34', 'side', 'back34', 'back'], FID = { 평소: 'calm', 기쁨: 'joy', '크게 웃음': 'laugh', 장난: 'trick', 놀람: 'surprise', 당황: 'fluster', 슬픔: 'sad', 화남: 'angry', 무서움: 'scared' };
+  function parts(k, size = 1024) {
+    const c = Cards[k], H = c.hero || (c.poses && c.poses[0]) || { o: { yaw: 25 } }, P = [['hero', '대표 자세', H.o], ...VIEWS.map(([t, y], i) => [VID[i], t, { yaw: y }])].map(([id, name, o]) => { const d = c.draw(o); return { id, name, d, e: extent(d) }; });
+    const pad = (c.top || 3) * (st(k) === 'glow' ? .09 : .04), u = size / Math.max(...P.map(p => Math.max(p.e[2] - p.e[0], p.e[3] - p.e[1]) + pad * 2)), head = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${defs(k)}</defs>`;
+    const out = P.map(({ id, name, d, e }) => { const w = Math.ceil((e[2] - e[0] + pad * 2) * u), h = Math.ceil((e[3] - e[1] + pad * 2) * u), x = (pad - e[0]) * u, y = (pad - e[1]) * u; return { id, name, w, h, foot: [Math.round(x), Math.round(y)], svg: head(w, h) + at(x, y, u, wrap(k, d)) + '</svg>' }; });
+    const q2 = Math.round(size / 2), fb = c.faceBox, U = q2 / fb.h;
+    c.faces.forEach((f, i) => out.push({ id: 'face_' + (FID[f.name] || i + 1), name: f.name, w: q2, h: q2, svg: head(q2, q2) + at(q2 / 2 + (fb.x || 0) * U, q2 + fb.y * U, U, wrapF(k, c.draw({ yaw: f.yaw, face: f.face, tilt: f.tilt, bust: 1, ...(f.o || {}) }))) + '</svg>' }));
+    return out;
+  }
+  /* 그림 한 장을 PNG로 */
+  const png = p => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const v = document.createElement('canvas'); v.width = p.w; v.height = p.h; v.getContext('2d').drawImage(im, 0, 0, p.w, p.h); v.toBlob(b => b ? ok(b) : no(new Error('그림을 만들지 못함')), 'image/png'); }; im.onerror = () => no(new Error('그림을 읽지 못함')); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(p.svg); });
+
+  if (window.GALLERY) return window.GALLERY({ one, parts, png, info, roster, seed, styles: Kit.STYLES }); /* 고르는 화면(index.html)은 여기서 받아 쓴다 */
   try { out.innerHTML = q.get('m') ? grid(+q.get('m')) : ids.map(one).join(''); } catch (e) { console.error(e.stack); } probe.remove(); document.body.dataset.done = 1;
 })();
