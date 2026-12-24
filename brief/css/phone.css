@@ -81,5 +81,5 @@
   .arch select{font-size:12px;max-width:140px}
 }
 /* 굵은 글은 자간을 좁히면 띄어쓰기가 붙어 보인다: 휴대폰은 자간 0, 넓은 화면의 좁힌 제목은 빈칸만 조금 넓힘 */
-@media(max-width:760px){body :not(svg):not(svg *){letter-spacing:0!important}.nf-h{letter-spacing:-.02em!important}}
+@media(max-width:760px){body :not(svg):not(svg *){letter-spacing:0!important}.nf-h{letter-spacing:-.02em!important}#v-desk .dk-st tbody td{letter-spacing:-.06em!important;font-size:12.2px}#v-desk .dk-st td{border-left-width:2px}#v-desk .dk-st tbody th{font-size:12.4px;letter-spacing:-.05em!important;padding:0}#v-desk .dk-st col.c0{width:27.6%}#v-desk .dk-st col:nth-child(2){width:15.9%}#v-desk .dk-st col:nth-child(3){width:17%}#v-desk .dk-st col:nth-child(n+4){width:19.75%}}
 @media(min-width:761px){.nf-h,.nf-ev b,.nf-ev .w,.nf-ov .l h2,.hn-l .t,.hn-l .v small,.hn-d h2,.hn-d .core,.hn-2 h3,.hx-panel.wide .ar h2,.ne-c h3,.nt-hd h1,.ne-p button,.ae-t2 h2,#v-front h2,#v-hot h2,.ne h2,.nt h2,h1.head,h1.mt{word-spacing:.06em}}

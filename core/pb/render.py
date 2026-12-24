@@ -21,6 +21,9 @@ def day(d):
     return f'{d.month}월 {d.day}일({"월화수목금토일"[d.weekday()]})'
 
 
+EST = '주식 수가 자료마다 달라 추정한 값으로 계산했습니다. 답과 가격도 추정입니다.'
+
+
 def headline(d, pick):
     w = council.WORDS[d['kind']][pick]
     if pick == 'wait' and d['recheck']:
@@ -87,7 +90,7 @@ def ranking(b, side, group=None, only=None, top=10):
     L = [f'<b>{esc(head)}</b>', f'{where}{len(rows)}곳의 순위를 점수순으로 매겼습니다.', '']
     for i, r in enumerate(pick, 1):
         x = r[side]
-        L.append(f'{i}. <b>{esc(r["n"])}</b> {r["t"]}  <b>{score(r):.0f}점</b>')
+        L.append(f'{i}. <b>{esc(r["n"])}</b> {r["t"]}  <b>{score(r):.0f}점</b>{" · 추정" if r.get("est") else ""}')
         if not only:
             tail = '' if side != 'buy' else ' · 급락 위험 높은 편' if (r.get('cr') or 0) > (b.get('crash') or 1) else ' · 차트가 꺾임' if r['c'] == 'avoid' else ''
             L.append(f'    {council.WORDS[kind][x["a"]]} · 회사 가치 {x["s"]["f"]:.0f} · 주가 흐름 {x["s"]["t"]:.0f}{tail}')
@@ -104,6 +107,8 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
     """한 질문(entry 또는 holder)에 대한 글. 앞으로 무엇이 일어나면 답이 바뀌는지(ahead, watch.py)를 한마디 바로 아래에 둔다."""
     ask = '지금 새로 산다면' if d['kind'] == 'entry' else '이미 갖고 있다면'
     L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"]))}</b>', esc(c['line'])]
+    if (signals.get('fundamental') or {}).get('est') and 'fundamental' in d['used']:
+        L += ['', EST]
     if subject.get('outside') and d['kind'] == 'entry':
         L += ['', 'S&P 500에 없는 회사라 순위와 추천에는 나오지 않습니다.']
     if ahead:
@@ -176,6 +181,8 @@ def single(subject, engine, s, r, kinds):
         return f'{head}\n\n<b>답을 미룹니다</b>\n{esc(r["reason"])}'
     v, c, detail = s['verdict'], s['confidence'], s.get('detail') or {}
     L = [head, '', f'<b>{esc(v["label"])}</b>', esc(v['line']), '']
+    if s.get('est'):
+        L += [EST, '']
     if r.get('shape'):   # 차트의 모양만 말한다. 사라거나 가져가라는 말로 읽힐 줄은 넣지 않는다
         L.append(f'⚠️ {esc(s["reason"])}')
     for k in [] if r.get('shape') else kinds:
