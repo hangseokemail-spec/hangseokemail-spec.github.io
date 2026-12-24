@@ -229,11 +229,11 @@ with tempfile.TemporaryDirectory() as h:
     assert '잠정' in r['task'] and '한 파일만' in r['task'] and 'provisional' in r['task'], r['task'][:300]
     put(h, 'core/stance/open/2026-12-26.json', {**op, 'moves': {'S&P500': {'chg': -3.1}}})
     r = S.decide(h, '2026-12-26', t, dry=True)
-    assert 'recheck' in r['task'] and '두 파일만' in r['task']          # 급락 날은 멈추지 않고 확정
+    assert '급한 날' in r['task'] and '한 파일만' in r['task']          # 급락 날도 잠정(확정 예외는 석스님 답 전까지 없음) — 판단은 지금 냄
     put(h, 'out/b.json', {'direction': '중립', 'phase': '상승'})
     put(h, 'core/stance/open/2026-12-26.json', op)
     r = S.decide(h, '2026-12-26', t, dry=True)
-    assert '잠정' not in r['task'] and 'recheck' not in r['task']      # 둘 다 오면 평소대로
+    assert '이번 결론은 잠정' not in r['task'] and 'recheck' not in r['task']      # 둘 다 오면 평소대로
     put(h, 'core/stance/current.json', good)
     put(h, 'core/stance/log/2026-12-26.json', {**good, 'day': '2026-12-26', 'provisional': True, 'missing': ['네온']})
     assert S.apply(h, h, '2026-12-26', t, dry=True) is None             # 잠정은 반영·카드 안 함
@@ -250,9 +250,13 @@ with tempfile.TemporaryDirectory() as h:
     put(h, 'core/stance/open/2026-12-27.json', {**op, 'day': '2026-12-27'})
     for f in ('out/a.json', 'out/b.json'):
         os.remove(os.path.join(h, f))
-    put(h, 'out/b.json', {'direction': '중립', 'phase': '상승'})              # 네온만 오고 아스트라가 빠짐 → 잠정 아님, 반론은 Fable이
+    put(h, 'out/b.json', {'direction': '중립', 'phase': '상승'})              # 네온만 오고 아스트라가 빠짐 → 잠정, 집 PC → 학교 PC로 다시 부름
     r = S.decide(h, '2026-12-27', t, dry=True)
-    assert '이번 결론은 잠정' not in r['task'] and '반대로 볼 근거' in r['task'] and '→ 확정' in r['task'], r['task'][:400]
+    assert '이번 결론은 잠정' in r['task'] and '학교 PC' in r['task'] and '잠정을 이어 간다' in r['task'], r['task'][:400]
+    put(h, 'out/a.json', {'direction': '중립', 'phase': '상승'})
+    r = S.decide(h, '2026-12-27', t, dry=True)
+    assert '이번 결론은 잠정' not in r['task'] and '→ 확정' in r['task']
+    os.remove(os.path.join(h, 'out/a.json'))
     os.remove(os.path.join(h, 'out/b.json'))
     r = S.decide(h, '2026-12-27', t, dry=True)
     assert '잠정을 이어 간다' in r['task'] and "'잠정 ' not in" or True
@@ -267,4 +271,7 @@ with tempfile.TemporaryDirectory() as h:
     put(h, 'core/stance/log/2026-12-26.json', {**good, 'day': '2026-12-26'})   # 표시가 빠져도 기록이 잠정이면 반영 안 함
     assert S.apply(h, h, '2026-12-26', t) is None
     assert S.verify(h, '2026-12-27', t, dry=True) == 1
+    put(h, 'core/stance/open/2026-12-26.json', {**op, 'provisional': [], 'cur_before': good})
+    put(h, 'core/stance/log/2026-12-26.json', {**good, 'day': '2026-12-26', 'by': 'opus×2'})
+    assert S.apply(h, h, '2026-12-26', t, dry=True) is None             # Fable 대신 Opus 둘이 정한 것도 잠정
 print('test_stance ok(잠정 결론)')

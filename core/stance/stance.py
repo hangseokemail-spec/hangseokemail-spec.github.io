@@ -60,8 +60,8 @@ SEATS = (('gpt', '아스트라', '반론', 'gpt-6.3-astra'), ('gemini', '네온'
 INDEXES = ('S&P500', '나스닥100')   # index_moves가 내는 칸
 MEASURABLE = ('SPY', 'QQQ', '^GSPC', '^NDX', 'vix', '^vix', 'hy', 'fg', 'a50', 'dgs10', 'dgs2')   # invalid_if what — measure_now가 읽는 것
 PROMPT_MAX = 60000   # 자리 요청 재료 글자 한도 — 넘으면 실적 카드부터 줄임(중간에서 자르지 않음)
-REQUIRED = ('gemini',)   # 12/24 석스님: 매수·매도·시장 판단엔 네온이 반드시 앉음 — 빠지면 '잠정'(확정·반영 안 함).
-#   아스트라는 필수로 두지 않음(12/24 아스트라 검토: 둘 다 필수면 한쪽 한도마다 판단이 멈춤) — 빠지면 Fable이 반대 논거·틀릴 조건을 스스로 적음
+REQUIRED = ('gpt', 'gemini')   # 프로젝트 지침: Fable(최종 판단)·아스트라·네온이 반드시 앉음 — 하나라도 빠지면 '잠정'(판단은 내되 확정·반영만 미룸).
+#   12/24 코디네이터: 급한 날(±2.5%·무효 조건)에도 잠정 + 근거 담은 경보(빠진 채 확정하는 예외는 석스님이 정할 일, 답 전까지 없음)
 PENDING_DAYS = 14    # 다 못 본 결론(잠정·recheck)을 찾아 거슬러 보는 날 수 — 확정될 때까지 다음 회차가 다시 엶
 STALE_H = 72         # 처음 잠정 뒤 이 시간이 지나거나 잠정이 2번 이어지면 전략실에 경보(시간만으로 확정하지는 않음)
 SECTORS = ('XLK', 'SMH', 'XLC', 'XLY', 'XLF', 'XLI', 'XLE', 'XLV', 'XLP', 'XLU', 'XLB', 'XLRE')
@@ -378,7 +378,7 @@ def provisional_run(hub, day):
 
 
 def emergency(op):
-    """급한 날(지수 ±BIG%·무효 조건 닿음) — 네온이 빠져도 확정해 반영(판단이 멈추지 않게), 빠진 자리는 recheck로 남기고 바로 경보.
+    """급한 날(지수 ±BIG%·무효 조건 닿음) — 자리가 빠지면 잠정으로 두되 잠정 의견·근거를 담은 경보를 바로 냄(확정 예외는 석스님 답 전까지 없음).
     무효 조건은 check가 남긴 논리값(inv_hit)으로 봄 — 옛 기록만 why 글로."""
     op = op or {}
     inv = op['inv_hit'] if 'inv_hit' in op else any(str(w).startswith('무효 조건') for w in op.get('why') or [])
@@ -960,20 +960,23 @@ def decide(hub, day, t=None, force=False, dry=False):
     note = ('' if ok else f"레이더 콜 풀이 대기: {', '.join(miss)} — 숫자·가이던스만으로 정하고 log에 '콜 풀이 대기'로 적는다. ")
     rel = f'core/stance'
     gone = [n for w, n, _r, _m in SEATS if w in REQUIRED and (seats.get(w) or {}).get('state') != '참석']
-    prov = bool(gone) and not emergency(op)
+    prov = bool(gone)   # 급한 날도 잠정(확정 예외는 석스님 답 전까지 없음) — 대신 apply가 잠정 의견을 담은 경보를 바로 냄
+    if gone:   # 잠정으로 가기 전에 다른 PC에서 그 자리를 먼저 다시 불러 봄
+        note += ("빠진 자리를 먼저 다시 부른다(seoks-cli-agents): " + ("아스트라는 집 PC → 학교 PC(생명과학연구실) 순서로 codex에 같은 물음(`core/stance/ask/" + day + ".md`)을 하고 "
+                 f"답을 `{rel}/seats/{day}.json`의 gpt 칸(state '참석', by 'codex@집|학교')에 넣는다. " if '아스트라' in gone else '')
+                 + ("네온은 집 PC agy로만 부른다(학교 PC agy엔 투자 내용을 보내지 않음 — 학교 보안 프로그램). " if '네온' in gone else '')
+                 + "다시 불러 모두 앉았으면 잠정이 아니라 평소대로 확정한다. ")
     pv = provisional_before(hub, day)
     if pv and prov:
         note += f"앞 회차의 잠정 결론 `{rel}/log/{pv['day']}.json`이 있지만 이번에도 꼭 앉을 자리가 빠져 **잠정을 이어 간다**(changed에 '잠정 유지 — {pv['day']}부터' 한 줄). "
     elif pv:
         note += f"앞 회차의 다 못 본 결론 `{rel}/log/{pv['day']}.json`을 함께 읽고, 이번에 확정한다(유지·수정 어느 쪽이든 changed에 '잠정 {pv['day']} → 확정' 한 줄). "
-    if (seats.get('gpt') or {}).get('state') != '참석':
-        note += "아스트라(반론 자리)가 빠졌다 — 판단과 반대로 볼 근거 셋과 이 판단이 틀렸다고 볼 신호를 Fable이 스스로 why.all 끝에 적는다. "
+
     if prov:
         note += (f"**꼭 앉아야 할 자리({', '.join(gone)})가 빠졌다 — 이번 결론은 잠정이다.** `{rel}/current.json`은 고치지 않고 `{rel}/log/{day}.json` 한 파일만 쓰며, "
                  f"거기에 \"provisional\": true, \"missing\": {json.dumps(gone, ensure_ascii=False)}를 더한다. 서버는 잠정 결론을 앱 비중·매수·매도 답에 반영하지 않고, 다음 회차가 다시 열어 확정한다. ")
-    elif gone:
-        note += (f"꼭 앉아야 할 자리({', '.join(gone)})가 빠졌지만 급한 날(지수 ±{BIG}% 또는 무효 조건)이라 판단을 멈추지 않는다 — 평소대로 확정해 두 파일을 쓰고 "
-                 f"\"recheck\": {json.dumps(gone, ensure_ascii=False)}를 더한다(그 자리가 돌아오면 다음 회차가 다시 본다). ")
+    if prov and emergency(op):
+        note += f"급한 날(지수 ±{BIG}% 또는 무효 조건)이다 — 잠정이라도 판단은 지금 내고, why.all에 무엇을 해야 하는지 한 줄을 분명히 적는다(서버가 그대로 전략실 경보로 올림). "
     two = f'`{rel}/log/{day}.json` 한 파일만' if prov else f'`{rel}/current.json`과 `{rel}/log/{day}.json` 두 파일만'
     title = f'대세 협의체 결정 {day}'
     body = f"""# {title} (자동 — 서버 core/stance/stance.py decide)
@@ -986,7 +989,7 @@ def decide(hub, day, t=None, force=False, dry=False):
 - 자리: {', '.join(came) or '없음'} 참석 · {len(SEATS) - len(came)}자리 불참
 - 할 일: 먼저 `core/future/MOTTO.md`(석스님의 기본 모토)를 읽는다. JUDGE.md 17절대로 Fable 자리가 시장 대세를 정한다. 허브 `{rel}/dossier/{day}.md`(재료 — 펀더는 실적 레이더 중심)·`{rel}/seats/{day}.json`(자리 의견, '불참'이면 그 자리 없이)·`{rel}/current.json`(지금 대세)을 읽고, 자리 의견은 받되 독립으로 판단한다. {note}
   **{two}** 같은 내용으로 쓴다: {{"day":"{day}","at","by":"fable"|"opus×2","phase":"{'|'.join(PHASES)}","direction":"{'|'.join(DIRS)}","conf":정수,"changed":"바뀐 점 한 줄(유지면 '유지 — 까닭')","why":{{"fund","senti","macro","all"}},"valid_until":"YYYY-MM-DD","invalid_if":[{{"what":"SPY|QQQ|^GSPC|^NDX|vix|hy|fg|a50|dgs10","op":"<|>","value":숫자,"text":"쉬운 말"}}],"confirm_if":["…"],"alarm":"","seats":{{"gpt":"한 줄","gemini":"한 줄","muse":"한 줄"}},"next":"다음 협의체(토 07:00 정기 또는 조건)"}}.
-  invalid_if는 코드가 재는 숫자 2~4개(stance.py measure_now가 읽는 what만). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2'. 행동 요령·트리거·알림·화면은 건드리지 않는다 — 반영은 서버 apply가 낸 다음 일감(Opus).
+  invalid_if는 코드가 재는 숫자 2~4개(stance.py measure_now가 읽는 what만). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2' — Fable도 꼭 앉는 자리라 이때는 잠정(provisional true, missing에 'Fable', current.json은 그대로). 행동 요령·트리거·알림·화면은 건드리지 않는다 — 반영은 서버 apply가 낸 다음 일감(Opus).
 - 지킬 것: 공개 허브라 보유·계좌·비중을 쓰지 않는다(시장 판단만). 시장 폭 숫자(상승·하락 종목 수·50일선 위 비율)를 글에 쓰면 그 줄의 기준일(dossier '시장 내부' asof)을 함께 적는다 — 판정일보다 앞선 날이면 'MM/DD 기준'으로(12/22 B 지적: 12/18 판정 글에 12/17 줄). 커밋 뒤 `python3 core/stance/stance.py lint --day {day}` 0.
 - 실적·매크로 발표·지수 종가 같은 사실은 판단 전에 `python3 core/share/facts.py tell --as stance`로 꼭 한 번 본다(의견 없음. 받은 기록 `core/share/seen/told/`도 커밋).
 - 결정을 커밋한 **뒤에** 다른 앱이 본 것을 읽는다(`core/share/README.md`): `python3 core/share/board.py read stance --of {rel}/log/{day}.json` → `core/share/seen/` 커밋. 남길 말이 있을 때만 `board.py answer stance …`(`core/share/answers/` 커밋). 이것 때문에 방금 낸 결정을 바꾸지 않는다.
@@ -1003,10 +1006,7 @@ def decide(hub, day, t=None, force=False, dry=False):
     op['decided_ask_at'] = stamp(t)
     op['seats_came'] = came
     op['provisional'] = gone if prov else []    # 다시 돌 때마다 새로 적음(옛 잠정 표시가 남지 않게)
-    op['recheck'] = gone if (gone and not prov) else []
-    if gone and not prov:
-        _alarm(hub, '대세-급한날-네온없이확정', f"{day} 급한 날이라 {', '.join(gone)} 없이 확정해 반영함",
-               '네온 자리를 살려 다음 회차에서 다시 보게 함(check가 recheck를 보고 저절로 엶). 확정 판단이 맞는지 먼저 훑어봄', t)
+    op['urgent'] = bool(prov and emergency(op))
     op['cur_before'] = load(sdir(hub, 'current.json'), {}) or {}   # 잠정 회차에 current가 바뀌면 apply가 되돌림
     write(sdir(hub, 'open', f'{day}.json'), op)
     print(f'{day}: 결정 일감 {"씀" if p else "이미 있음"} · 참석 {len(came)}/{len(SEATS)}')
@@ -1078,6 +1078,8 @@ def apply(hub, L, day, t=None, dry=False):
     dec = load(sdir(hub, 'log', f'{day}.json'))
     if not dec:
         return None
+    if not dec.get('provisional') and dec.get('by') not in (None, 'fable'):   # Fable도 꼭 앉는 자리 — Opus 둘이 대신 정한 것은 잠정
+        op = dict(op, provisional=['Fable'])
     if dec.get('provisional') or op.get('provisional'):   # 잠정 — 앱 비중·매수·매도 답·카드에 반영하지 않음(다음 회차가 확정)
         # 서버가 직접 지킴(12/24 아스트라): 기록(open)이 잠정인데 log에 표시가 빠졌거나, current.json까지 바뀌었으면 되돌리고 경보
         before = op.get('cur_before')
@@ -1087,6 +1089,11 @@ def apply(hub, L, day, t=None, dry=False):
             _alarm(hub, '대세-잠정인데-current-바뀜', f'{day} 잠정 회차에서 current.json이 바뀌어 서버가 되돌림', 'log만 쓰게 한 결정 일감을 다시 보고, 되돌린 current가 맞는지 확인', t)
         if not dry and not dec.get('provisional'):
             _alarm(hub, '대세-잠정표시-빠짐', f'{day} 네온이 빠진 잠정 회차인데 log에 provisional이 없음 — 반영을 멈춤', f'core/stance/log/{day}.json에 "provisional": true와 missing을 넣음(판단은 바꾸지 않음)', t)
+        if not dry and op.get('urgent'):
+            w = dec.get('why') or {}
+            _alarm(hub, '대세-급한날-잠정', f"{day} 급한 날인데 {', '.join(dec.get('missing') or op.get('provisional') or [])}이 빠져 잠정 — 앱은 앞 확정 판단 그대로",
+                   f"잠정 의견: {dec.get('phase')}·{dec.get('direction')}(확신 {dec.get('conf')}) — {dec.get('changed') or ''} / 근거: {(w.get('all') if isinstance(w, dict) else w) or ''}"[:900]
+                   + ' · 빠진 자리를 살려 확정할지, 그 전에 손으로 움직일지 정함', t)
         print(f"{day}: 잠정 결론(빠진 자리 {', '.join(dec.get('missing') or op.get('provisional') or [])}) — 반영·카드 안 함")
         return None
     if {'phase', 'direction'} & set(bad_fields(dec)):   # 국면·방향이 틀이 아니면 행동 요령·카드로 넘기지 않음
