@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T08:23:38+09:00",
+ "updated": "2026-12-25T08:47:45+09:00",
  "letters": {
   "core/signal/a-takeover/inbox/20261223-1302-자산관리사-모아보기-판단.md": {
    "app": "a-takeover",
@@ -434,24 +434,10 @@
    "at": "2026-12-25T05:52:59+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5mee2ntArEQgocJ5n"
   },
-  "core/signal/hq/inbox/20261225-0558-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-25T06:14:14+09:00",
-   "not_before": "2026-12-25T08:45:00+09:00",
-   "note": "발행 창"
-  },
   "core/signal/a-takeover/inbox/20261225-0750-금융-노선도-대조.md": {
    "app": "a-takeover",
    "status": "no-route",
    "at": "2026-12-25T07:53:05+09:00"
-  },
-  "core/signal/hq/inbox/20261225-0803-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-25T08:04:38+09:00",
-   "not_before": "2026-12-25T08:45:00+09:00",
-   "note": "발행 창"
   },
   "core/b/inbox/20261225-0817-a-takeover-안전망.md": {
    "app": "b",
@@ -459,12 +445,23 @@
    "at": "2026-12-25T08:19:15+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk4sZKN5ko8QQuogmQQ"
   },
+  "core/signal/hq/inbox/20261225-0558-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T08:47:45+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261225-0803-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T08:47:45+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
   "core/signal/hq/inbox/20261225-0822-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-25T08:23:38+09:00",
-   "not_before": "2026-12-25T08:45:00+09:00",
-   "note": "발행 창"
+   "status": "fired",
+   "at": "2026-12-25T08:47:45+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
