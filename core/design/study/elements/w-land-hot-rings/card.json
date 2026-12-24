@@ -38,18 +38,20 @@
   "반복": "되풀이하는 무늬가 없다. 색 띠의 순서만 지키고 가장자리에 9px과 46px 크기의 잡음을 겹쳐 물때 같은 결을 낸다.",
   "빈자리": "왼쪽 위 25%는 색이 닿지 않는 바탕으로 남겨 제목을 둔다. 띠 바깥을 비워야 \"여기부터는 멀다\"가 읽힌다.",
   "옮겨쓰기": "PPT: 원 다섯을 겹치고 바깥부터 갈색, 주황, 노랑, 풀빛, 남색. 노란 원만 두께를 반지름의 17% 넘게 준다. 앱: 거리 대신 걸린 시간으로 등고선을 만들고 기준값 앞뒤 30%를 노랑으로 칠한다. 게임: 안전한 원의 마지막 3m를 노란 띠로 두고 바깥은 갈색으로 어둡게 한다.",
-  "색의정체": "둘 다 다르다. 가장자리의 노랑·주황·갈색은 미생물 깔개의 색소(엽록소와 카로티노이드)이고, 가운데의 파랑은 색소가 아니라 물이 빨강을 흡수하고 파랑을 흩어 보내는 것이다. 풀빛은 노란 바닥이 푸른 물을 거쳐 보이는 섞인 색이다. 논문의 표에서 남세균은 75도 안팎까지, 남세균과 클로로플렉수스 무리는 70도 아래에서 산다.",
+  "색의정체": "둘 다 다르다. 가장자리의 노랑·주황·갈색은 미생물 깔개의 색소(엽록소, 카로티노이드, 피코빌리단백질)이고, 가운데의 파랑은 색소가 아니라 물이 빨강을 흡수하고 파랑을 흩어 보내는 것이다. 풀빛은 노란 바닥이 푸른 물을 거쳐 보이는 섞인 색이다. 논문의 표에서 노란 깔개의 남세균은 75도쯤, 남세균과 클로로플렉수스가 함께 사는 노랑·풀빛 깔개는 70도쯤이다.",
   "움직임": "없음.",
   "근거": [
    "https://doi.org/10.1364/AO.54.00B128",
    "https://www.usgs.gov/observatories/yvo/news/where-pigment-ends-photosynthetic-fringe-and-upper-temperature-limit",
-   "https://www.smithsonianmag.com/travel/science-behind-yellowstones-rainbow-hot-spring-180950483/"
+   "https://www.smithsonianmag.com/travel/science-behind-yellowstones-rainbow-hot-spring-180950483/",
+   "https://www.montana.edu/jshaw/documents/YNP%20pool%20colors%20-%20Nugent%20et%20al%20-%20AO2015.pdf"
   ]
  },
  "measured": "잰 것: 논문 PDF에 든 모닝글로리 사진(700×520)의 가운데부터 오른쪽으로 열두 자리, 띠 폭은 색상이 바뀌는 자리를 어림. 그랜드프리즈매틱은 비스듬히 찍힌 사진만 보아 고리 폭을 재지 않았다. 읽은 것: 그랜드프리즈매틱은 76×85m, 63~74도, 깊이 50m. 갈리는 것: 스미스소니언 기사는 너비 370피트(113m), 가운데 87도, 깊이 121피트(37m)로 적는다. 광합성의 위쪽 한계도 미국 지질조사국은 72도, 논문은 75도다. 원본 사진은 학회 저작물이라 싣지 않았다. 실물의 동네와 시간은 지어낸 예다.",
  "근거": [
   "https://doi.org/10.1364/AO.54.00B128",
   "https://www.usgs.gov/observatories/yvo/news/where-pigment-ends-photosynthetic-fringe-and-upper-temperature-limit",
-  "https://www.smithsonianmag.com/travel/science-behind-yellowstones-rainbow-hot-spring-180950483/"
+  "https://www.smithsonianmag.com/travel/science-behind-yellowstones-rainbow-hot-spring-180950483/",
+  "https://www.montana.edu/jshaw/documents/YNP%20pool%20colors%20-%20Nugent%20et%20al%20-%20AO2015.pdf"
  ]
 }

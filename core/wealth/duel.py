@@ -278,7 +278,7 @@ def port_events(L, us_days):
 def changes(L, hub, now=None, days=14):
     """요즘 바뀐 추천, 새것 먼저 — [{port, id, from 판단 파일, at 정한 시각, d 새 구성으로 갈아타는 미국 거래일, close 그 마감(KST), day 그 종가가 들어가는 칸,
     moves[{t, a 전 %, b 후 %, why}], now{바뀐 뒤 전체 %}, why, check 다른 의견, check_at 그 글을 더한 날}]. 시세를 쓰지 않아 거울(book.py)이 판단 파일을 받자마자 부른다.
-    「추천」 탭의 새 소식(wealth/portnews.js)도 이 모양을 읽는다. 쉬운 글은 허브 core/wealth/ports/words.json의 say["<포트>|<판단 파일 이름>"]."""
+    「추천」 탭의 새 소식(wealth/duel.js chgStrip)도 이 모양을 읽는다. 쉬운 글은 허브 core/wealth/ports/words.json의 say["<포트>|<판단 파일 이름>"]."""
     now = now or B.now()
     d0 = now.date() - dt.timedelta(days=60)
     us = [d.isoformat() for d in (d0 + dt.timedelta(days=i) for i in range(75)) if PR.us_open(d)]

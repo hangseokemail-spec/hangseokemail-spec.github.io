@@ -90,6 +90,10 @@
 .du .du-seg[hidden]{display:none}
 .du .du-note{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;min-height:52px;padding:12px 20px;border:2px solid var(--d-rec);border-radius:16px;background:var(--card);text-align:left;font-size:17px;word-break:keep-all}
 .du .du-note span{color:var(--d-rec);font-weight:700;font-size:15px}
+.td .du-news{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;width:100%;min-height:52px;margin:0 0 12px;padding:10px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-size:17px;word-break:keep-all}
+.td .du-news i{font-style:normal;font-size:14px;font-weight:700;padding:3px 10px;border-radius:8px;background:var(--green);color:var(--on)}
+.td .du-news small{font-size:15px;color:var(--sub)}
+.td .du-news span{margin-left:auto;color:var(--gtext);font-weight:700;font-size:15px}
 .du .du-ax2{display:grid;grid-template-columns:104px 1fr 1fr 90px;font-size:14px;color:var(--sub);margin:0 0 4px}
 .du .du-ax2 b{grid-column:2/4;text-align:center;color:var(--gtext);font-size:16px}
 .du .du-ax2 span{grid-row:2;white-space:nowrap}

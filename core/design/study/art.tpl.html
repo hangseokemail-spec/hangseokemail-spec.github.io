@@ -33,10 +33,10 @@ let art=-1,cur=null;
 const list=()=>D.rows.filter(r=>art<0||r.a===art);
 function pick(r,keep){cur=r;history.replaceState(0,'','#'+r.id);
   const s=$('#show');s.replaceChildren();const im=el('img');im.src=`elements/${r.id}/demo.jpg`;im.alt=r.n;s.append(im);
-  if(r.h){const f=el('iframe');f.title=r.n;f.style.visibility='hidden';f.onload=()=>f.style.visibility='';f.src=`elements/${r.id}/demo.html`;s.append(f)}
+  if(r.h){const f=el('iframe');f.title=r.n;f.style.visibility='hidden';f.onload=()=>{if(f.contentDocument.title!=='견본 여는 중')f.style.visibility=''};f.src=`view.html?${r.id}`;s.append(f)}
   $('#info h1').textContent=r.n;
   $('#cols').replaceChildren(...[['왜 좋은가',r.w],['어디에 쓰나',r.u],['언제 피하나',r.x]].map(([h,t])=>{const d=el('div');d.append(el('h2',h),el('p',t));return d}));$('#cols').scrollTop=0;
-  const a=el('a','원본 보기');a.href=r.l;a.target='_blank';a.rel='noopener';const o=el('a','견본 크게');o.href=`elements/${r.id}/${r.h?'demo.html':'demo.jpg'}`;o.target='_blank';
+  const a=el('a','원본 보기');a.href=r.l;a.target='_blank';a.rel='noopener';const o=el('a','견본 크게');o.href=r.h?`view.html?${r.id}`:`elements/${r.id}/demo.jpg`;o.target='_blank';
   $('#src').replaceChildren(el('span','배운 곳: '+r.s+(/^\d{4}/.test(r.m)?', '+r.m:'')),o,a);
   document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===r.id));
   if(!keep){const b=$(`#grid [data-id="${r.id}"]`);if(b)b.scrollIntoView({block:'nearest'})}}

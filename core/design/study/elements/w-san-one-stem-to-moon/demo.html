@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><title>달까지 백 권</title>
-<style>*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;position:relative;background:#b98263;color:#1c1211;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+<style>*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;position:relative;background:#b98263;color:#0f0807;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
 canvas{position:absolute;inset:0}.a{position:absolute}h1{left:64px;top:60px;font-size:92px;line-height:1.02;font-weight:800;letter-spacing:-4.5px}
 .s{left:68px;top:268px;font-size:21px;line-height:1.55;font-weight:500;width:330px}
 .t{font-size:19px;font-weight:600;line-height:1.3;white-space:nowrap}.t b{display:block;font-size:44px;font-weight:800;letter-spacing:-1.6px;line-height:1}
@@ -12,7 +12,7 @@ button{margin-top:18px;font:700 20px/56px Pretendard,sans-serif;color:#fbe9cf;ba
 <div class="a t" style="left:614px;top:458px;text-align:right"><b>57권</b>도현</div>
 <div class="a t" style="left:1236px;top:636px"><b>31권</b>은우</div>
 <div class="a t" style="left:852px;top:176px;color:#4a2418;font-size:20px;transform:translateX(-50%)" id="g">백 권</div>
-<div class="a t" style="left:1092px;top:560px;font-size:18px">지난 세 해<br>함께 읽은 286권</div>
+<div class="a t" style="left:1092px;top:560px;font-size:18px">지난 세 해<br>함께 읽은 286권<br>(지어낸 예)</div>
 <div class="a now"><p>오늘 펼친 책</p><ul style="padding:0"><li>마당을 나온 암탉<span>서윤 120쪽</span></li><li>긴긴밤<span>도현 48쪽</span></li><li>푸른 사자 와니니<span>은우 9쪽</span></li></ul><button>다 읽은 책 꽂기</button></div>
 <script>// 붓: 먼저 젖은 먹을 깔고, 그 위에 털 가닥을 긋는다. 마른 자리는 끊겨 비백이 된다
 function R(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -30,11 +30,11 @@ function dot(g,x,y,rx,ry,ang,c,a){g.save();g.translate(x,y);g.rotate(ang);g.fill
 
 const g=c.getContext('2d');g.scale(2,2);const r=R(11);
 // 비단 바탕: 가로세로 올과 얼룩
-for(let i=0;i<34;i++){const x=r()*1366,y=r()*1024,s=140+r()*300,q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,r()<.5?'rgba(222,170,130,.13)':'rgba(120,66,48,.10)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,1366,1024)}
+for(let i=0;i<34;i++){const x=r()*1366,y=r()*1024,s=140+r()*300,q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,r()<.5?'rgba(222,170,130,.13)':'rgba(120,66,48,.03)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,1366,1024)}
 g.lineWidth=.5;for(let y=0;y<1024;y+=2){g.strokeStyle=`rgba(70,30,20,${.02+r()*.06})`;g.beginPath();g.moveTo(0,y);g.lineTo(1366,y);g.stroke()}
 for(let x=0;x<1366;x+=2){g.strokeStyle=`rgba(255,220,180,${r()*.06})`;g.beginPath();g.moveTo(x,0);g.lineTo(x,1024);g.stroke()}
 // 달: 둘레를 어둡게 해서 남긴다
-const MX=776,MY=190,MR=112,q=g.createRadialGradient(MX,MY,MR-2,MX,MY,MR*2.3);q.addColorStop(0,'rgba(74,34,26,.62)');q.addColorStop(.35,'rgba(74,34,26,.22)');q.addColorStop(1,'rgba(74,34,26,0)');g.fillStyle=q;g.beginPath();g.rect(400,0,800,520);g.moveTo(MX+MR,MY);g.arc(MX,MY,MR,0,Math.PI*2,true);g.fill();g.fillStyle='rgba(250,222,178,.55)';g.beginPath();g.arc(MX,MY,MR,0,7);g.fill();
+const MX=776,MY=190,MR=112,q=g.createRadialGradient(MX,MY,MR-2,MX,MY,MR*2.3);q.addColorStop(0,'rgba(74,34,26,.62)');q.addColorStop(.35,'rgba(74,34,26,.12)');q.addColorStop(1,'rgba(74,34,26,0)');g.fillStyle=q;g.beginPath();g.rect(400,0,800,520);g.moveTo(MX+MR,MY);g.arc(MX,MY,MR,0,Math.PI*2,true);g.fill();g.fillStyle='rgba(250,222,178,.55)';g.beginPath();g.arc(MX,MY,MR,0,7);g.fill();
 document.getElementById('g').style.cssText+=`;left:${MX-10}px;top:${MY-14}px`;
 const y0=900,k=7.1,I='28,18,17';
 // 묵은 둥치

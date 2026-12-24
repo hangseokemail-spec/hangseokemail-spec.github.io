@@ -63,4 +63,10 @@ ok(D.duelHtml(null, null, {}).includes('만들고 있습니다'), '자료가 없
 const mv = { ...doc, acc: [acc('a', [120, 0], [12, 0], { flow: [-132, 0] }), acc('b', [120, 252], [12, 0], { flow: [132, 0] })] };
 ok(near(D.merge(mv.acc).r[0], 0.1), '계좌 사이로 옮긴 돈은 분모에 두 번 넣지 않음');
 v = D.build(un, st({ ports: ['atk'] })); v.ports[0].gap = 1; ok(/가릴 수 없습니다/.test(D.headline(v, v.ports[0])[0]), '오차 폭 안이면 머리글도 단정하지 않음');
+const n1 = { ...ch, id: 'atk', from: 'x.json', check: '반대' }, n2 = { ...ch, id: 'def', from: 'y.json', check: '' }, dd = { next: [n1, n2] };
+ok(D.chgStrip(null, (k) => k, []) === '' && D.chgStrip({ next: [] }, (k) => k, []) === '', '바뀐 추천이 없으면 새 소식 줄도 없음');
+const s0 = D.chgStrip(dd, (k) => k, []), s1 = D.chgStrip(dd, (k) => k, ['atk|x.json']), s2 = D.chgStrip(dd, (k) => k, ['atk|x.json', 'def|y.json']);
+ok(/data-chg="0"/.test(s0) && /새 소식 2개/.test(s0) && /다른 의견 있음/.test(s0) && /추천 포트에서/.test(s0), '새 소식은 가장 최근 것부터');
+ok(/data-chg="1"/.test(s1) && /<i>새 소식/.test(s1) && !/다른 의견/.test(s1), '본 것은 건너뛰고 안 본 것을 엶');
+ok(/data-chg="0"/.test(s2) && !/새 소식/.test(s2), '다 보면 새 소식 표시가 사라짐');
 console.log(`비교 화면 시험 ${n}개 통과`);
