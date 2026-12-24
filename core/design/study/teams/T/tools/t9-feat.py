@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """t9 그림에서 값을 잰다. 정의는 notes/t9.md '계산 전에 적어 둔 결정'.
-쓰기: t9-feat.py <자료이름> <그림 폴더|parquet> <나갈 폴더> [--face]
+쓰기: t9-feat.py <자료이름> <그림 폴더|parquet> <나갈 폴더> --models <모형 폴더> [--face] [--n 표본 장수] [--part i/k] [--procs 2]
+모형 폴더(환경 변수 T9_MODELS로도 줌)에는 u2netp.onnx, unisal.onnx, yunet.onnx가 있어야 한다.
+--n은 파일 이름을 해시한 순서로 앞에서 n장만 고른다. --part는 그 표본을 k조각으로 나눈 i번째(0부터)만 잰다.
 한 그림에 한 줄(parquet)과 주인공·시선 지도 32x32(npy)를 남긴다. 원본 그림은 저장소에 넣지 않는다."""
-import os, sys, glob, time, hashlib
+import os, sys, time, hashlib, argparse
 for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
     os.environ[k] = '1'
 import cv2, numpy as np, pandas as pd
 from multiprocessing import Pool
 cv2.setNumThreads(1)
-MD = os.environ.get('T9_MODELS', '/tmp/t/t9/raw/models')
 MEAN = np.array([.485, .456, .406], np.float32); SD = np.array([.229, .224, .225], np.float32)
 AREA = 76800
 
@@ -51,7 +52,7 @@ NET = {}
 def nets():
     if NET: return NET
     import openvino as ov
-    c = ov.Core()
+    c = ov.Core(); MD = os.environ['T9_MODELS']
     for n, s in (('u2netp', 320), ('unisal', 256)):
         m = c.read_model(f'{MD}/{n}.onnx'); m.reshape({m.inputs[0].any_name: [1, 3, s, s]})
         NET[n] = c.compile_model(m, 'CPU', {'INFERENCE_NUM_THREADS': 1, 'NUM_STREAMS': 1})
@@ -167,30 +168,40 @@ def job(a):
         return ('ERR', i, repr(e)[:120])
 
 
-def items(src):
+def items(src, n=None, part=(0, 1)):
     if src.endswith('.parquet'):
         import pyarrow.parquet as pq
+        k = 0
         for bt in pq.ParquetFile(src).iter_batches(64, columns=['image_id', 'image']):
-            for r in bt.to_pylist(): yield r['image_id'], r['image']['bytes']
+            for r in bt.to_pylist():
+                k += 1
+                if n and k > n: return
+                if (k - 1) % part[1] == part[0]: yield r['image_id'], r['image']['bytes']
     else:
-        for f in sorted(glob.glob(src + '/**/*', recursive=True)):
-            if f.lower().endswith(('.jpg', '.jpeg', '.png')): yield os.path.relpath(f, src), f
+        fs = []
+        for d, _, f in os.walk(src, followlinks=True): fs += [os.path.join(d, x) for x in f if x.lower().endswith(('.jpg', '.jpeg', '.png'))]
+        fs.sort(key=lambda f: hashlib.md5(os.path.relpath(f, src).encode()).hexdigest())
+        for f in (fs[:n] if n else fs)[part[0]::part[1]]: yield os.path.relpath(f, src), f
 
 
-def run(name, src, out, face=False, procs=4):
+def run(name, src, out, face=False, procs=2, n=None, part=(0, 1)):
     os.makedirs(out, exist_ok=True); fn = f'{out}/{name}.parquet'
     if os.path.exists(fn): return print(name, '있음')
     t = time.time(); rows, ms, bad = [], [], []
     with Pool(procs) as p:
-        for r in p.imap(job, ((i, d, face) for i, d in items(src)), chunksize=4):
+        for r in p.imap(job, ((i, d, face) for i, d in items(src, n, part)), chunksize=4):
             if r is None: continue
             if r[0] == 'ERR': bad.append(r); continue
             rows.append(r[0]); ms.append(r[1])
-            if len(rows) % 2000 == 0: print(name, len(rows), round(time.time() - t), '초', flush=True)
     d = pd.DataFrame(rows); np.save(f'{out}/{name}.npy', np.array(ms)); d.astype({'id': str}).to_parquet(fn)
     print(name, len(d), '장', round(time.time() - t), '초, 못 읽음', len(bad), bad[:2], flush=True)
 
 
 if __name__ == '__main__':
-    a = [x for x in sys.argv[1:] if x != '--face']
-    run(a[0], a[1], a[2], '--face' in sys.argv)
+    p = argparse.ArgumentParser(); [p.add_argument(x) for x in ('name', 'src', 'out')]
+    p.add_argument('--models', default=os.environ.get('T9_MODELS')); p.add_argument('--face', action='store_true')
+    p.add_argument('--n', type=int); p.add_argument('--procs', type=int, default=2); p.add_argument('--part', default='0/1')
+    a = p.parse_args()
+    if not a.models: p.error('--models나 환경 변수 T9_MODELS로 모형 폴더를 알려 주세요')
+    os.environ['T9_MODELS'] = a.models
+    run(a.name, a.src, a.out, a.face, a.procs, a.n, tuple(int(v) for v in a.part.split('/')))

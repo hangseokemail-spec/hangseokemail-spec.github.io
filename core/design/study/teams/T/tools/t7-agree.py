@@ -67,6 +67,28 @@ def sub(Z, k, pool=None, minimum=None):
     return f
 
 
+def boot2(M, pred, reps=100, pairs=200):
+    """사람과 그림을 함께 다시 뽑은 구간. 새 사람이 새 그림을 고를 때의 흔들림까지 담는다."""
+    Q = [pred(p) for p in range(len(M))]
+    cand = [np.where(~np.isnan(M[p]) & ~np.isnan(Q[p]))[0] for p in range(len(M))]
+    use = np.array([p for p in range(len(M)) if len(cand[p]) >= 20])
+    o = []
+    for _ in range(reps):
+        w = rng.multinomial(M.shape[1], np.ones(M.shape[1]) / M.shape[1])
+        v = []
+        for p in rng.choice(use, len(use)):
+            c = np.repeat(cand[p], w[cand[p]])
+            if len(c) < 10:
+                continue
+            a, b = rng.choice(c, pairs), rng.choice(c, pairs)
+            d, e = M[p, a] - M[p, b], Q[p][a] - Q[p][b]
+            k = (d != 0) & (e != 0)
+            if k.any():
+                v.append((np.sign(d[k]) == np.sign(e[k])).mean())
+        o.append(np.mean(v))
+    return [r3(np.quantile(o, .025)), r3(np.quantile(o, .975))]
+
+
 def corr(M, pred):
     o = []
     for p in range(len(M)):
@@ -102,7 +124,7 @@ def block(M, name):
     gap = np.concatenate([c[0] for c in col]); hit = np.concatenate([c[1] for c in col])
     v = h[~np.isnan(h)]
     out = {'사람': int(len(v)), '그림': int(M.shape[1]),
-           '평균이 한 사람을 맞힌 비율': r3(v.mean()), '95% 구간': boot(v),
+           '평균이 한 사람을 맞힌 비율': r3(v.mean()), '95% 구간(사람만 다시 뽑음)': boot(v), '95% 구간(사람과 그림)': boot2(M, f),
            '사람마다의 퍼짐(10,50,90째)': [r3(x) for x in np.quantile(v, [.1, .5, .9])],
            '반반(0.5) 아래인 사람': r3((v < .5).mean()), '0.6 아래인 사람': r3((v < .6).mean()),
            '한 사람과 나머지 평균의 상관': r3(r.mean()),
@@ -112,9 +134,10 @@ def block(M, name):
            '네 장 가운데 그 사람의 첫째를 맞힌 비율(그냥 찍으면 0.25)': best_of(M, f, 4)}
     out['몇 명에게 물었나별 맞힌 비율'] = {}
     idx = rng.permutation(len(M))[:300]
+    full = (~np.isnan(M)).sum(0) >= 21  # 견주는 그림을 k마다 같게
     for k in (1, 3, 5, 10, 20):
-        g = sub(Z, k)
-        hh = hits(M[idx], lambda i: g(idx[i]))
+        g = sub(Z[:, full], k)
+        hh = hits(M[idx][:, full], lambda i: g(idx[i]))
         out['몇 명에게 물었나별 맞힌 비율'][k] = r3(np.nanmean(hh))
     print(name, json.dumps(out, ensure_ascii=False, indent=1), flush=True)
     return out, Z
@@ -131,13 +154,38 @@ def groups(M, Z, lab, k, keep=None):
         if len(P) > 200:
             P = rng.choice(P, 200, replace=False)
         cs, cd = diff(P[0]), same(P[0])
-        a = hits(M[P], lambda i, s=sub(Z, k, lambda p: cd): s(P[i]))
-        b = hits(M[P], lambda i, s=sub(Z, k, lambda p: cs): s(P[i]))
+        # 두 무리 모두 k명이 넘게 본 그림만 쓴다(그림이 달라 생기는 차이를 없앰)
+        have = ~np.isnan(Z)
+        im = (have[cd].sum(0) >= k + 1) & (have[cs].sum(0) >= k + 1)
+        a = hits(M[P][:, im], lambda i, s=sub(Z[:, im], k, lambda p: cd): s(P[i]))
+        b = hits(M[P][:, im], lambda i, s=sub(Z[:, im], k, lambda p: cs): s(P[i]))
         ok = ~np.isnan(a) & ~np.isnan(b)
-        res[g] = {'사람': int(ok.sum()), '같은 무리 평균': r3(a[ok].mean()), '다른 무리 평균': r3(b[ok].mean()),
+        res[g] = {'사람': int(ok.sum()), '견준 그림': int(im.sum()), '같은 무리 평균': r3(a[ok].mean()), '다른 무리 평균': r3(b[ok].mean()),
                   '차이': r3((a - b)[ok].mean()), '차이 95%': boot((a - b)[ok])}
     print(json.dumps(res, ensure_ascii=False), flush=True)
     return res
+
+
+def again(d, W, f_all):
+    """같은 그림을 두 번 매긴 짝만. 첫 답이 둘째 답의 앞뒤를 맞힌 비율과, 같은 짝을 남들 평균이 맞힌 비율"""
+    D = d[d.duplicated(['participant_id', 'image_id'], keep=False)].groupby(['participant_id', 'image_id']).rating.agg(['first', 'last']).reset_index()
+    col = {c: i for i, c in enumerate(W.columns)}; row = {c: i for i, c in enumerate(W.index)}
+    me, av, n = [], [], 0
+    for p, g in D.groupby('participant_id'):
+        if len(g) < 5:
+            continue
+        a, b, q = g['first'].to_numpy(float), g['last'].to_numpy(float), f_all(row[p])[[col[i] for i in g.image_id]]
+        i, j = np.triu_indices(len(g), 1)
+        k = (a[i] != a[j]) & (b[i] != b[j]) & (q[i] != q[j]) & ~np.isnan(q[i] - q[j])
+        if k.sum() < 5:
+            continue
+        n += len(g)
+        me.append((np.sign(a[i] - a[j]) == np.sign(b[i] - b[j]))[k].mean())
+        av.append((np.sign(q[i] - q[j]) == np.sign(b[i] - b[j]))[k].mean())
+    return {'두 번 매긴 답': len(D), '두 점수의 상관(모아서)': r3(D['first'].corr(D['last'])), '바뀐 점수의 가운데값(0~100)': r3((D['first'] - D['last']).abs().median()),
+            '사람(다섯 장 넘게 다시 매김)': len(me), '그 사람들이 다시 매긴 답': n,
+            '제 첫 답이 제 둘째 답의 앞뒤를 맞힌 비율': r3(np.mean(me)), '구간': boot(me),
+            '같은 짝을 남들 평균이 맞힌 비율': r3(np.mean(av)), '구간2': boot(av)}
 
 
 def main(lon, lap, outp):
@@ -187,7 +235,8 @@ def main(lon, lap, outp):
             if len(idx) < 300:
                 continue
             tr, te = idx[:n], idx[200:]
-            res = Z[p] - q_
+            x = M[p, tr] if n else M[p]  # 배울 때 쓴 답으로만 자를 맞춘다(시험 답이 새지 않게)
+            res = (M[p] - x.mean() if n else M[p] * 0) / (max(np.nanstd(x), 5) if n else 1) - q_ + (q_[tr].mean() if n else 0)
             pr = q_[te].copy()
             if n:
                 base = {}
@@ -205,6 +254,8 @@ def main(lon, lap, outp):
         own[n] = [r3(np.mean(o)), len(o)]
     out['그림: 그 사람 답을 n장 알 때 맞힌 비율'] = own
     print(own)
+    out['같은 사람이 다시 매기면'] = again(d, W, f_all=loo(z(W.to_numpy(float))))
+    print(out['같은 사람이 다시 매기면'], flush=True)
     json.dump(out, open(outp, 'w'), ensure_ascii=False, indent=1)
 
 
