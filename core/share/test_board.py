@@ -291,6 +291,8 @@ def test_real():
         assert got and got[1], k
         assert all(len(n) in (4, 5) and n[1] in ('up', 'mid', 'down', None) and n[3] for n in got[1]), k
         assert set(a.get('uses', ())) <= set(G.GIVERS) and k not in G.uses(k)
+        if k == 'fund':                                           # 앱이 문구를 바꾸면(12/24 '해마다'→'매년') 숫자 줄이 말없이 빠진다
+            assert any('예상 수익률' in m for n in got[1] for m in n[4]), '저울의 예상 수익률을 못 읽음'
     with tempfile.TemporaryDirectory() as t:
         os.makedirs(os.path.join(t, 'radar'))
         json.dump({'built': '2026-12-23', 'items': [{'t': 'AAA', 'call_date': '2026-12-20', 'verdict': {'line': '잠긴 판정', 'why': ['잠긴 판정']}, 'changed': []}]}, open(os.path.join(t, 'radar/handoff.json'), 'w'))

@@ -2534,6 +2534,8 @@
   },
   {
    "name": "nd-telegram",
+   "starve_min": 240,
+   "starve_why": "12/24 a-takeover: 남은 PDF 37건을 이어 받으라고 08:49에 깨웠으나 10:06까지 차례가 안 옴(줄 대기만) — 네 시간 넘게 안 돌았으면 맨 앞. 아침 발행 순서는 늘 앞",
    "workflow": "collect.yml",
    "lane": "paper",
    "repo": "news-data",
@@ -3941,7 +3943,9 @@
      "repo": "hangseokemail-spec.github.io",
      "paths": [
       "core/signal/hq/inbox/*.md",
-      "core/signal/hq/inbox/done/*.md"
+      "core/signal/hq/inbox/done/*.md",
+      "core/signal/game/inbox/*.md",
+      "core/signal/game/inbox/done/*.md"
      ]
     }
    ],
@@ -6663,7 +6667,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs drawdown,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -8237,7 +8241,7 @@
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "where_why": "공동 시세 풀(서버 bars/)을 읽음",
-   "priority": 7,
+   "priority": 9,
    "cron": [
     "40 6 * * 2-6",
     "52 7 * * 2-6"
@@ -8260,7 +8264,18 @@
     "message": "종목 낙폭(52주 고점 대비·3년 최대·평균) {kst_date} {kst_hm}(서버)",
     "theirs": true
    },
-   "note": "일감 20261210-1102-차트-낙폭(석스님 12/10 10:59 '기업들의 mdd·52주 신고가 대비 하락률·3년 최대·평균 하락 선'): Chart 탭 종목(TOP10 후보·Picker 명부·TOP100)의 dd52·mdd3·avgdd3·n_ep·1년 주간 물속 그래프를 풀 조정가로 계산 → core/data/drawdown.json(brief/chart.js가 읽음). 06:40 = 풀 06:12·06:26과 Picker 06:35 뒤, 07:52 = Picker 07:45 재판 뒤. 풀에 없으면 야후 직접 → core/data/dd/universe.json → consumers.json brief_dd로 다음부터 풀. 잠금 전 검사 checks.chart_check가 asof·카드 값을 봄. once = 첫 판(12/10)"
+   "note": "일감 20261210-1102-차트-낙폭(석스님 12/10 10:59 '기업들의 mdd·52주 신고가 대비 하락률·3년 최대·평균 하락 선'): Chart 탭 종목(TOP10 후보·Picker 명부·TOP100)의 dd52·mdd3·avgdd3·n_ep·1년 주간 물속 그래프를 풀 조정가로 계산 → core/data/drawdown.json(brief/chart.js가 읽음). 06:40 = 풀 06:12·06:26과 Picker 06:35 뒤, 07:52 = Picker 07:45 재판 뒤. 풀에 없으면 야후 직접 → core/data/dd/universe.json → consumers.json brief_dd로 다음부터 풀. 잠금 전 검사 checks.chart_check가 asof·카드 값을 봄. once = 첫 판(12/10) · 12/24 금융 신선도: 아침 순서 목록 밖·우선 7이라 06:40·07:52 칸이 12/22·23은 07:27·09:16에야, 12/24는 10시까지 못 돎 → 브리프 종목 화면 낙폭이 하루 묵음. 시세 풀 뒤 바로(after prices-daily), 우선 9, 예상 3분(브리프 창에 안 막힘), 제 사본, 아침 순서에 prices-daily 바로 뒤",
+   "est_min": 3,
+   "own_clone": "dd",
+   "after": [
+    "prices-daily"
+   ],
+   "light_if": {
+    "stale_min": 30,
+    "free_mb": 450,
+    "big_busy_min": 5
+   },
+   "starve_min": 90
   },
   {
    "name": "brief-precheck",
@@ -16548,6 +16563,7 @@
     "toss-us-close",
     "kis-us-close",
     "prices-daily",
+    "drawdown",
     "stock-data",
     "macro-us",
     "macro-cmdty",

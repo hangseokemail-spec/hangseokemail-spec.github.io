@@ -187,3 +187,5 @@ main:has(>.td){max-width:1302px;padding:16px 32px 24px}
 .td .td-steps{list-style:none;margin:0 0 12px;padding:0}
 .td .td-steps li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);word-break:keep-all}
 .td .td-steps li:first-child{border:0;padding-top:0}
+.td .td-left{gap:16px}.td .td-left>:last-child{text-align:right;word-break:keep-all}
+.td .td-left>:first-child{flex:none}

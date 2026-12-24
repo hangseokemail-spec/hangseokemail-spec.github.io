@@ -47,11 +47,14 @@ def build():
     # 자동 차트 종목(auto — 석스님 보유·추천과 ETF, 12/11)은 TOP10에 넣지 않는다(화면 TOP10이 ETF로 채워지지 않게)
     base = [x for x in ix["list"] if not x.get("auto") and (SCOPE == "all" or x.get("top") or x["t"] in watch)]
     pool, cnt = [], {"base": len(base), "buy_side": 0, "score_ok": 0, "phase_ok": 0, "rsi_ok": 0,
-                     "cand_score_ok": 0, "cand_phase_ok": 0, "cand_rsi_ok": 0}
+                     "cand_score_ok": 0, "cand_phase_ok": 0, "cand_rsi_ok": 0, "late": 0}
     for x in base:
         try:
             d = json.load(open(os.path.join(ROOT, "data", "t", f"{x['t']}.json")))
         except Exception:
+            continue
+        if d["asof"] < ix["asof"]:   # 시세가 기준일보다 늦은 종목은 순위에 올리지 않는다(12/24 AES·TECH)
+            cnt["late"] += 1
             continue
         v, L, t = d["view"], d["levels"], d["trend"]
         hi = v.get("verdict") in OK_VERDICT

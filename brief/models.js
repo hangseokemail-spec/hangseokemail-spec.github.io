@@ -347,6 +347,7 @@ async function showEtf(day) {
   // 12/20 석스님 "상품을 보고 나면 뒤로 가기 버튼이 있으면 좋겠어" — 겹창 안에서 옮겨 다닌 자리(겹창·ETF·운용사·스크롤)를 쌓아 두고 '‹ 뒤로'로 하나씩 돌아감
   const back = [];
   const keep = () => { const bx = el.querySelector('.ae1-ovb'); if (ov) back.push({ov, etf: AE_ST.etf, house: AE_ST.house, top: bx ? bx.scrollTop : 0}); if (back.length > 30) back.shift(); };
+  let AEN = '';   // 첫 화면 설명: '자료 설명' 창 맨 위에 넣는다
   const ovHtml = () => {
     const e = b.etfs.find(x => x.code === AE_ST.etf) || b.etfs[0]; AE_ST.etf = e && e.code;
     const tabs = `<div class="ae1-ovt">${[['house', '운용사별'], ['etf', 'ETF별'], ['win', '시장을 이긴 상품'], ['flow', '보유 증감 전체'], ['common', '많이 담은 회사'], ...((b.newcomers || []).length ? [['new', '새 ETF']] : []), ['note', '자료 설명']].map(([k, n]) => `<button data-ov="${k}" aria-pressed="${k === ov}">${n}</button>`).join('')}${back.length ? '<button class="bk" aria-label="뒤로 — 좀 전에 보던 것">‹ 뒤로</button>' : ''}<button class="x" aria-label="닫기">닫기</button></div>`;
@@ -356,7 +357,7 @@ async function showEtf(day) {
       : ov === 'flow' ? (() => { const T = aeTrades(b), mx = Math.max(.01, ...[...T.up, ...T.dn].map(f => f.z)); return `<div class="ae-t2 all"><section class="up"><h2>▲ 늘린 종목 <small>${T.up.length}개</small></h2><ul data-textfit="off">${aeTrRows(T.up, mx)}</ul></section><section class="down"><h2>▼ 줄인 종목 <small>${T.dn.length}개</small></h2><ul data-textfit="off">${aeTrRows(T.dn, mx)}</ul></section></div>`; })()
       : ov === 'common' ? `<div class="ae-lab">막대는 평균 비중, 숫자는 담은 ETF의 수</div><div class="ae-cm">${aeBars(b.common.slice(0, 30), b.n_etfs, 'w')}</div>`
       : ov === 'new' ? aeNewBox(b)
-      : `<h2 class="sec">자료 설명</h2><p class="note">${esc(aeNote(b.note))}</p><p class="note">보유 증감: 공시된 보유 수량이 2% 넘게 바뀐 것만 집계했다(비중은 주가에 따라 변하기 때문). 보유량은 실제 매매뿐 아니라 ETF 설정·환매(자금 유출입)나 주식분할로도 바뀌므로 '샀다·팔았다'로 단정하지 않는다. 같은 종목이 양쪽에 함께 나오면 어떤 ETF는 늘리고 다른 ETF는 줄였다는 뜻이다.</p><p class="note">NAV와 장 가격: 괴리율 = (그날 종가 ÷ NAV − 1) — +는 NAV보다 비싸게, −는 싸게 거래됐다는 뜻(키움증권 REST). 투자 권유가 아니다.</p>`;
+      : `<h2 class="sec">자료 설명</h2>${AEN}<p class="note">${esc(aeNote(b.note))}</p><p class="note">보유 증감: 공시된 보유 수량이 2% 넘게 바뀐 것만 집계했다(비중은 주가에 따라 변하기 때문). 보유량은 실제 매매뿐 아니라 ETF 설정·환매(자금 유출입)나 주식분할로도 바뀌므로 '샀다·팔았다'로 단정하지 않는다. 같은 종목이 양쪽에 함께 나오면 어떤 ETF는 늘리고 다른 ETF는 줄였다는 뜻이다.</p><p class="note">NAV와 장 가격: 괴리율 = (그날 종가 ÷ NAV − 1) — +는 NAV보다 비싸게, −는 싸게 거래됐다는 뜻(키움증권 REST). 투자 권유가 아니다.</p>`;
     return `<div class="ae1-bx" role="dialog" aria-modal="true">${tabs}<div class="ae1-ovb">${body}</div></div>`;
   };
   const openOv = k => { if (k !== ov || ov === 'etf') keep(); ov = k; D.aeOvTop = 0; draw(); };
@@ -372,15 +373,14 @@ async function showEtf(day) {
     const h1 = !cmp.length ? '새 보유 자료를 기다리고 있습니다' : u && d ? `${F.josa(esc(u.nm), '을', '를')} ${u.by[0].kind === 'new' ? '새로 담고' : '가장 많이 늘리고'}, ${F.josa(esc(d.nm), '을', '를')} ${d.by[0].kind === 'out' ? '모두 뺐습니다' : '가장 많이 줄였습니다'}` : u ? `${F.josa(esc(u.nm), '을', '를')} 가장 많이 늘렸습니다` : d ? `${F.josa(esc(d.nm), '을', '를')} 가장 많이 줄였습니다` : '크게 늘리거나 줄인 종목이 없습니다';
     const side = (c, t, a, w) => `<section class="${c}" aria-label="${t}"><h2 data-textfit="off">${t} <small>${a.length}개</small>${a.length ? more('flow', '모두 보기') : ''}</h2><ul data-textfit="off"></ul></section>`;
     const nb = nv.length ? `<section><h2 data-textfit="off">괴리율이 가장 큰 ETF</h2><ul class="nt-n" data-textfit="off">${nv.map(([x, n]) => `<li><button class="ae1-lk" data-c="${esc(x.code)}">${esc(x.name.replace(/액티브$/, ''))}</button><b class="num ${n.disp > 0 ? 'up' : 'down'}">${aeDisp(n.disp)}</b></li>`).join('')}</ul></section>` : '';
+    AEN = `<p class="note"><b>첫 화면 읽는 법</b> 막대와 숫자(%p)는 사거나 판 부분이 그 ETF에서 차지하는 비중이고, 여러 ETF가 사거나 팔았으면 더한 값입니다. 주가가 올라 비중이 커진 것은 넣지 않았습니다. ${aeHoldDay(b)} 보유를 ${since.length ? AE_WD(since[since.length - 1]) + '과' : '앞날과'} 비교한 ETF는 ${cmp.length}개입니다.${wait.length ? ` ${waitNm.length > 3 ? '나머지' : waitNm.join('·')} ${wait.length}개는 새 자료가 들어오면 반영합니다.` : ''}</p>`;
     const small = innerHeight < 900 && innerWidth >= 1100;
     const grid = side('up', '▲ 늘린 종목', T.up, '늘린') + side('down', '▼ 줄인 종목', T.dn, '줄인')
       + `<div class="r"><section><h2 data-textfit="off">많이 담은 회사</h2><ul class="nt-n" data-textfit="off">${cm.slice(0, small ? 4 : 6).map(x => `<li><span><b>${nmK(x)}</b> <i>${x[0] === aeNm(x[1], x[0]) ? '' : esc(x[0])}</i></span><b class="num">ETF ${x[2]}개</b></li>`).join('')}</ul>${more('common', '모두 보기')}</section>`
       + `<section><h2 data-textfit="off">${AE_P[k]} ${esc(bn.name)}(${aePct(bv)})을 이긴 ETF</h2><ul class="nt-n" data-textfit="off">${win.slice(0, small ? 4 : 5).map(x => `<li><button class="ae1-lk" data-c="${esc(x.code)}">${esc(x.name.replace(/액티브$/, ''))}</button><b class="num">${aePct(x.ret[k])}</b></li>`).join('')}</ul>${more('win', '모두 보기')}</section>${nb}</div>`;
     el.innerHTML = `<div class="ae1 nt">
-      <div class="nt-hd"><h1>${h1}</h1><p>${aeHoldDay(b)} 보유를 ${since.length ? AE_WD(since[since.length - 1]) + '과' : '앞날과'} 비교한 ETF ${cmp.length}개${wait.length ? `, ${waitNm.length > 3 ? '나머지' : waitNm.join('·')} ${wait.length}개는 새 자료가 들어오면 반영` : ''}</p></div>${past}
+      <div class="nt-hd"><h1>${h1}</h1><p>${aeHoldDay(b)} 보유, ETF ${cmp.length}개 비교</p><div class="ae1-btns"><button data-ov="house">운용사별로 보기</button><button data-ov="etf">ETF 하나씩 보기</button>${nw.length ? `<button class="sub" data-ov="new">새로 나온 ETF ${nw.length}개</button>` : ''}<button class="sub" data-ov="note">자료 설명</button></div></div>${past}
       <div class="ae-t2">${grid}</div>
-      <p class="ae-t2n">막대와 숫자(%p)는 사거나 판 부분이 그 ETF에서 차지하는 비중이고, 여러 ETF가 사거나 팔았으면 더한 값입니다. 주가가 올라 비중이 커진 것은 넣지 않았습니다.</p>
-      <div class="ae1-btns"><button data-ov="house">운용사별로 보기</button><button data-ov="etf">ETF 하나씩 보기</button>${nw.length ? `<button class="sub" data-ov="new">새로 나온 ETF ${nw.length}개</button>` : ''}<button class="sub" data-ov="note">자료 설명</button></div>
       ${ov ? `<div class="ae1-ov">${ovHtml()}</div>` : ''}</div>`;
     // 줄 수는 칸 높이로 정하고(글씨 크기는 그대로) 남는 몇 픽셀은 줄 간격이 고르게 나눠 가진다. 돌리거나 창 크기가 바뀌면 다시 채운다
     const fill = () => { const wide = innerWidth >= 1100, ul = ['up', 'down'].map(c => el.querySelector(`.ae-t2:not(.all)>.${c}>ul`)); if (!ul[0]) return;

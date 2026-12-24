@@ -181,6 +181,14 @@
    ],
    "timeout_min": 12,
    "note": "2026-12-19 집 PC 시험 길 — 집에서만 돎(Actions면 not home), args로 시험 이름. 결과 core/home/probe_out/<id>.txt"
+  },
+  "chart-sell-bt": {
+   "cmd": "pip install -q TA-Lib lightgbm ta pandas-ta-classic scikit-learn pandas numpy && cd chart/tools && (PICKER_FETCH_BUDGET=3600 python3 fetch.py /tmp/chart_px || true) && python3 -W ignore sell_bt.py /tmp/chart_px ../db/sell_bt/result.json",
+   "paths": [
+    "chart/db/sell_bt"
+   ],
+   "timeout_min": 180,
+   "note": "2026-12-24 Picker 1차 매도가 규칙 겨루기 — 협의체 안건 core/council/2026-12-24-chart-sell-line. 야후 20년 시세, 비밀값 없음, 결과만 적음"
   }
  }
 }

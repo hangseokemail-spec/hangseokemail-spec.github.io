@@ -5,19 +5,29 @@
 그림은 t/<id>.jpg(390×660). 갈래와 차례는 아래 G."""
 import html, json, os, re, shutil, sys
 H = os.path.dirname(os.path.abspath(__file__)); E = os.path.join(H, '../../elements')
-G = [('앨범', 'fold-focus tear-mend tear-day'),
-     ('금융 화면', 'column-add line-grows same-day-zoom notch-dial headline-carry'),
-     ('아이 게임', 'squish-merge sand-pour egg-candle funny-miss chalk-drift roll-the-tray look-before-land thick-water-thin-air'),
-     ('치는 맛', 'gourd-combo last-stone parry-lid plaster-fall'),
-     ('소리', 'lantern-wave shape-echo drum-hush glass-pour'),
-     ('움직이는 한글', 'batchim-push kwang-scale vowel-hold'),
-     ('발표', 'bar-opens-next chosung-door row-by-row-pullback wheel-stops')]
+G = [('앨범', 'tear-day tear-mend light-carries tilt-years slide-lantern vowel-hold fold-focus'),
+     ('금융 화면', 'headline-carry deposit-lands same-day-zoom column-add line-grows gap-opens notch-dial'),
+     ('아이 게임', 'drum-hush egg-candle tower-sinks crack-then-break line-swims beat-ahead funny-miss kwang-scale gourd-combo chalk-drift'),
+     ('내려 보는 누리집', 'scroll-cooling dust-gathers cloud-parts lantern-wave'),
+     ('발표', 'bar-opens-next wheel-stops batchim-push ppt-wheel-list ppt-camera-walk ppt-one-bar-stays ppt-row-becomes-page')]
 out = sys.argv[1] if len(sys.argv) > 1 else None
 items, groups = [], []
 for g, ids in G:
     row = []
     for k in ids.split():
         k = 'q-' + k; src = os.path.join(E, k, 'demo.html')
+        ppt = os.path.join(E, k, 'demo.pptx')
+        if os.path.exists(ppt):
+            pics = sorted((f for f in os.listdir(os.path.join(E, k)) if re.fullmatch(r'demo-\d+\.jpg', f)), key=lambda f: int(f[5:-4]))
+            name = json.load(open(os.path.join(E, k, 'card.json'), encoding='utf-8'))['name']
+            base = f'd/{k}/' if out else f'../../elements/{k}/'
+            row.append(len(items)); items.append({'id': k, 'name': name, 'g': g, 'ppt': base + 'demo.pptx', 'pics': [base + f for f in pics]})
+            if out:
+                os.makedirs(f'{out}/d/{k}', exist_ok=True); os.makedirs(out + '/t', exist_ok=True)
+                for f in pics + ['demo.pptx']:
+                    shutil.copy(os.path.join(E, k, f), f'{out}/d/{k}/{f}')
+                shutil.copy(f'{H}/t/{k}.jpg', f'{out}/t/{k}.jpg')
+            continue
         if not os.path.exists(src):
             continue
         name = html.unescape(re.search(r'<title>([^<]*)', open(src, encoding='utf-8').read())[1])
