@@ -488,7 +488,7 @@ function hud() {
   if (S.banner) { const b = S.banner, z = ZONES[b.z], e = b.t < .2 ? b.t / .2 : b.t > 2.2 ? (2.6 - b.t) / .4 : 1; g.globalAlpha = cl(e, 0, 1); label((S.lv < 0 ? '' : S.lv + 1 + '판 ') + z[2] + (z[1] ? ' ' + say(z[1]) : ''), W / 2, H * .15 + 6 + T, 27); label(z[3], W / 2, H * .15 + 34 + T, 16, '#fff', 1); g.globalAlpha = 1 }
 }
 // 글꼴은 이 게임에 나오는 글자만 받는다
-if (document.fonts) Promise.all(['game.js', 'ui.js', 'net.js', 'play.html'].map(u => fetch(u).then(r => r.ok ? r.text() : '').catch(() => ''))).then(t => { const c = [...new Set(t.join(''))].filter(x => /[가-힣0-9a-zA-Z!%.,]/.test(x)).join(''); document.fonts.load('30px "Black Han Sans"', c); document.fonts.load('600 16px "Gothic A1"', c); document.fonts.load('800 16px "Gothic A1"', c) });
+if (document.fonts) Promise.all(['game.js', 'ui.js', 'net.js', './'].map(u => fetch(u).then(r => r.ok ? r.text() : '').catch(() => ''))).then(t => { const c = [...new Set(t.join(''))].filter(x => /[가-힣0-9a-zA-Z!%.,]/.test(x)).join(''); document.fonts.load('30px "Black Han Sans"', c); document.fonts.load('600 16px "Gothic A1"', c); document.fonts.load('800 16px "Gothic A1"', c) });
 let last = 0;
 function loop(n) { requestAnimationFrame(loop); if (held && dirty) draw(); dirty = 0; if (held || Q.has('step')) return; const dt = last ? Math.min(.034, (n - last) / 1000) : .016; last = n; tick(dt); draw(); lag += ((dt > .024 ? 1 : 0) - lag) * .012; if (lag > .6 && soft > .55 && S.mode === 'play') { soft -= .2; lag = 0; fit() } } // 느린 기기는 그림을 조금 거칠게 그려 빠르기를 지킨다
 Art.ready.then(() => { last = 0; UI.boot(); requestAnimationFrame(loop) });
