@@ -122,8 +122,9 @@ def test_stop(L):
     assert d['stories'] == [] and not d['feeds']['judge']['ok'] and '한도' in d['feeds']['judge']['bad']
     d, *_ = go(L, AI([first()], RuntimeError('한도')))
     assert d['stories'][0]['checked'] is False and not d['feeds']['judge']['ok'], '확인 못 한 바로는 확인 전으로 남는다'
-    d, *_ = go(L, AI([ok('s1')]))
-    assert d['stories'][0]['checked'] and d['feeds']['judge']['ok']
+    n = d['seq']
+    d, *_ = go(L, AI([ok('s1')]), '2026-12-24T10:00:00+09:00')
+    assert d['stories'][0]['checked'] and d['feeds']['judge']['ok'] and d['stories'][0]['n'] == n + 1, '확인이 늦게 끝나면 새 번호로 다시 넘긴다'
 
 
 def test_feeds(L):

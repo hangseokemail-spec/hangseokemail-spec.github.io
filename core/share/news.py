@@ -451,6 +451,9 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
                 continue                                          # 답에서 빠진 것은 다음 회차에 다시 묻는다
             blob = '\n'.join(hold.get(s['id']) or [])
             s['checked'] = True
+            if s['at'] != now:                                    # 앞 회차에 넘긴 이야기의 확인이 이제 끝났다. 번호로 이어 읽는 쪽이 놓치지 않게 새 번호를 준다
+                d['seq'] += 1
+                s.update({'n': d['seq'], 'rev': s['rev'] + 1, 'at': now})
             if x.get('keep') is False:
                 s.update({'big': '참고', 'why': '확인해 보니 이 회사에 새로 일어난 큰일이 아님. ' + str(x.get('why') or '')[:160]})
                 continue
