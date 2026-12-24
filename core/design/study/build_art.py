@@ -26,7 +26,7 @@ def main():
         if c.get('art') not in ORDER or not os.path.exists(os.path.join(d, 'demo.jpg')):
             continue
         rows.append({'id': c['id'], 'a': ORDER.index(c['art']), 'n': c['name'], 'w': c['why'], 'u': c['use'], 'x': c['avoid'],
-                     's': c['site'], 'l': c['url'], 'm': str((c.get('made') or {}).get('at') or ''), 'h': int(os.path.exists(os.path.join(d, 'demo.html')))})
+                     's': c['site'], 'l': c['url'], 'm': str((c.get('made') or {}).get('at') or ''), 'h': int(os.path.exists(os.path.join(d, 'demo.html'))), **({'t': 1} if os.path.exists(os.path.join(d, 'demo.pptx')) else {})})
     # 팀이 이름을 가리고 붙여 본 등급(teams/<글자>/등급.json)이 있으면 버틴 것부터 보인다
     rank = {}
     for f in glob.glob(os.path.join(H, 'teams', '*', '등급.json')):

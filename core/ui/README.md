@@ -35,4 +35,4 @@
 - 연 종목은 5초, 목록은 15초. 판을 통째로 다시 그리지 말고 가격 글자만 바꾼다.
 
 ## 답의 색 `answer.css` (2026-12-24)
-`<link rel="stylesheet" href="/core/ui/answer.css?v=1">`를 앱의 CSS보다 먼저 걸고 `var(--ans-buy,#0b8a4b)`처럼 읽는다. 쓰는 곳: 타점, 펀더멘털 저울, 브리프, 함께 쓰는 `ta/chart.js`. 색을 바꿀 때는 이 파일의 값과 `?v=`를 고치고, 자바스크립트가 직접 그리는 `brief/front.js`의 `ANS`도 함께 본다.
+`<link rel="stylesheet" href="/core/ui/answer.css?v=1">`를 앱의 CSS보다 먼저 걸고 `var(--ans-buy,#0b8a4b)`처럼 읽는다. 쓰는 곳: 펀더멘털 저울(타점과 브리프는 준비 중). 색을 바꿀 때는 이 파일의 값과 `?v=`를 고친다.
