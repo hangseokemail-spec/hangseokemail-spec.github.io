@@ -47,34 +47,36 @@ const loaf=(x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);const k=g.createLine
 /* 막대 속으로 들어갈 때 낮은 소리 하나, 열 칸이 뒤집힐 때 짧은 나무 소리. 누른 뒤에만 */
 let bus;const deep=()=>{if(SM.plain||!document.body.classList.contains('used'))return;const c=SM.ctx(),t=c.currentTime;if(bus)bus.gain.setTargetAtTime(0,t,.02);bus=c.createGain();bus.connect(SM.out);
  const o=c.createOscillator(),v=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(52,t+.34);v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(.5,t+.02);v.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(v).connect(bus);o.start(t);o.stop(t+.52);
- for(let i=0;i<10;i++){const u=t+.5+i*.026,k=c.createOscillator(),h=c.createGain();k.type='triangle';k.frequency.setValueAtTime(i<6?620:i<9?830:1100,u);h.gain.setValueAtTime(.001,u);h.gain.linearRampToValueAtTime(.07,u+.002);h.gain.exponentialRampToValueAtTime(.0005,u+.045);k.connect(h).connect(bus);k.start(u);k.stop(u+.05)}};
+ for(let i=0;i<10;i++){const u=t+.16+i*.024,k=c.createOscillator(),h=c.createGain();k.type='triangle';k.frequency.setValueAtTime(i<6?620:i<9?830:1100,u);h.gain.setValueAtTime(.001,u);h.gain.linearRampToValueAtTime(.07,u+.002);h.gain.exponentialRampToValueAtTime(.0005,u+.045);k.connect(h).connect(bus);k.start(u);k.stop(u+.05)}};
 const DECK={n:4,page(){const s=v('sun'),b=v('in');return s>.55?YE:b>.55?BK:YE},ink:()=>DECK.page()===YE?BK:'#FFF4CF',
- init(){for(let i=0;i<8;i++)set('b'+i,0);for(let i=0;i<10;i++){set('f'+i,0);set('k'+i,0);set('h'+i,1)}for(const k of ['z','in','sun','t0','t1','t2','t3','cut','drop','oven','bread','lab'])set(k,k==='oven'?0:0)},
+ init(){for(let i=0;i<8;i++)set('b'+i,0);for(let i=0;i<10;i++){set('f'+i,0);set('k'+i,0);set('h'+i,1)}for(const k of ['z','side','n84','in','sun','t0','t1','t2','t3','cut','drop','oven','bread','lab'])set(k,k==='oven'?0:0)},
  say:n=>['올해 4분기 매출은 84억 원입니다. 이 막대 하나를 열어 보겠습니다.','열 칸 가운데 여섯 칸이 새벽 구독이에요. 50억, 매장의 두 배입니다.','그 여섯 칸을 시각으로 다시 세우면, 다섯 시 전후에 몰려 있어요.','그래서 둘째 오븐은 새벽 세 시에 켜려고 합니다.'][n],
  go(n,was){for(let i=0;i<8;i++)go('b'+i,1,{w:9,z:.86,d:n===0&&was===0?150+i*70:0});
   const f=n>was;                       // 앞으로 갈 때와 되돌릴 때의 차례
   if(n===1&&f)deep();
-  go('z',n>0?1:0,{w:n>0?9.5:7.5,lag:n>0?14:0,d:n===0&&was?180:0});go('in',n>0?1:0,{w:22,d:n>0?330:300});
-  go('cut',n>0?1:0,{w:9,d:n===1&&f?400:0});
-  for(let i=0;i<10;i++){go('f'+i,n>=1?1:0,{w:13,d:n===1&&f?430+i*26:0});go('k'+i,n>=2?1:0,{w:10,d:n===2&&f?i*30:0});
+  go('side',n>0?1:0,{w:n>0?17:9,d:n===0&&was?260:0});   // 옆 막대가 110 먼저 비킨다
+  go('z',n>0?1:0,{w:n>0?9:8,lag:n>0?16:0,d:n===1&&f?110:n===0&&was?120:0});go('in',n>0?1:0,{w:24,d:n>0?540:0});
+  go('n84',n<2?1:0,{w:n<2?9:22,d:n===0&&was>1?260:0});go('cut',1);
+  for(let i=0;i<10;i++){go('f'+i,n>=1?1:0,{w:13,d:n===1&&f?160+i*24:0});go('k'+i,n>=2?1:0,{w:10,d:n===2&&f?i*30:0});
    go('h'+i,n>=2&&i<6?HR[i][1]/41:1,{w:8,z:.82,d:n===2&&f?420+i*45:0})}
   go('drop',n>=2?1:0,{w:6,lag:9});go('sun',n>=2?1:0,{w:4.8,lag:9,d:n===2&&f?160:0});
   go('oven',n===3?1:0,{w:6.5,lag:12});go('bread',n===3?1:0,{w:6,z:.7,d:n===3?420:0});go('lab',n===2?1:0,{w:n===2?8:22,d:n===2?760:0});
-  [0,1,2,3].forEach(i=>go('t'+i,i===n?1:0,{w:i===n?8:20,d:i===n?[was?260:120,600,620,380][i]:0}))},
- draw(n){const z=v('z'),inn=v('in'),sun=v('sun');const{X0,BW,GP,BASE,TOP}=A(),bx=i=>X0+i*(BW+GP),bh=i=>Q[i]*TOP;bg(YE);
-  if(inn<.999){                        // 첫 장: 마지막 막대를 보고 다가간다
-   const i=7,cx=bx(i)+BW/2,cy=BASE-bh(i)*.5,s=Math.pow(13.5,z),fx=mix(cx,W/2,cl(z*1.05)),fy=mix(cy,H/2,cl(z*1.05));g.save();g.translate(fx,fy);g.scale(s,s);g.translate(-cx,-cy);
-   for(let j=0;j<8;j++){const h=bh(j)*v('b'+j);rr(bx(j),BASE-h,BW,h,5,BK);const o=(1-cl(z*4))*cl(v('b'+j)*1.6-.6);
-    if(o>0.01)al(o,()=>{T(QN[j],bx(j)+BW/2,BASE+40,25,600,BK,'center');if(j<7)T(String(Q[j]),bx(j)+BW/2,BASE-h+(P?38:40),30,700,YE,'center')})}
-   al((1-cl(z*4))*cl(v('b7')*1.6-.6),()=>{T('84',bx(7)+BW/2,BASE-bh(7)*v('b7')+(P?54:66),P?50:68,800,YE,'center',-.04);T('지난해',X0,BASE+84,23,600,BK);T('올해',bx(4),BASE+84,23,600,BK)});g.restore()}
+  [0,1,2,3].forEach(i=>go('t'+i,i===n?1:0,{w:i===n?8:20,d:i===n?[was?260:120,470,620,380][i]:0}))},
+ draw(n){const z=cl(v('z')*1.07),inn=v('in'),sun=v('sun');const{X0,BW,GP,BASE,TOP}=A(),bx=i=>X0+i*(BW+GP),bh=i=>Q[i]*TOP;bg(YE);
+  // 마지막 막대가 그대로 자라 화면이 된다. 막대 안에는 처음부터 다음 장이 작게 들어 있다
+  const VX=-R.x/R.s,VW=vw/R.s,b7=bh(7)*v('b7'),bar=[mix(bx(7),VX,z),mix(BASE-b7,0,z),mix(BW,VW,z),mix(b7,H,z)],sd=cl(v('side'));
+  if(inn<.999){for(let j=0;j<7;j++){const h=bh(j)*v('b'+j)*(1-sd);if(h>1)rr(bx(j),BASE-h,BW,h,5,BK);const o=(1-cl(sd*3))*cl(v('b'+j)*1.6-.6);
+    al(o,()=>{T(QN[j],bx(j)+BW/2,BASE+40,25,600,BK,'center');T(String(Q[j]),bx(j)+BW/2,BASE-h+(P?38:40),30,700,YE,'center')})}
+   al((1-cl(sd*3))*cl(v('b7')*1.6-.6),()=>{T(QN[7],bx(7)+BW/2,BASE+40,25,600,BK,'center');T('지난해',X0,BASE+84,23,600,BK);T('올해',bx(4),BASE+84,23,600,BK)})}
   al(v('t0'),()=>{const y=P?-14:0;T('해뜰녘제빵소,',X0,118+y,60,800,BK,'left',-.04);T('이번 분기에 가장 많이 팔았다',X0,188+y,60,800,BK,'left',-.04);T('분기 매출, 억 원',X0,234+y,P?27:25,600,BK)});
-  if(inn>.001)al(inn,()=>bg(BK));
+  if(inn<.999&&bar[3]>1)rr(bar[0],bar[1],bar[2],bar[3],5*(1-z),BK);if(inn>.001)al(inn,()=>bg(BK));
   if(sun>.001){                        // 해: 아래에서 떠올라 바탕이 된다
    const r=mix(120,1500,Math.pow(cl(sun),2.1)),y=mix(H+150,H*.72,cl(sun*1.5));const k=g.createRadialGradient(W/2,y,r*.55,W/2,y,r);k.addColorStop(0,YE);k.addColorStop(.86,YE);k.addColorStop(.93,'#FF9A1A');k.addColorStop(1,'rgba(255,90,20,0)');g.fillStyle=k;g.beginPath();g.arc(W/2,y,r,0,7);g.fill();if(sun>.97)al((sun-.97)*34,()=>bg(YE))}
   // 갈라진 열 칸 → 여섯 막대 → 오븐
   const cut=v('cut'),dr=v('drop'),ov=v('oven');
   const[CX,CG,CW,CY,CH]=P?[36,65.4,59.4,326,440]:[64,116.5,108,226,342],[BX,BG,w2,BB,BH]=P?[36,112,88,872,500]:[92,182,150,600,360],OX=W/2-310,OY=P?410:238;
-  if(inn>.35)for(let i=9;i>=0;i--){const f=v('f'+i),k=v('k'+i),six=i<6;
+  const win=()=>{g.save();if(z<.9995){g.translate(bar[0],bar[1]);g.scale(bar[2]/VW,bar[3]/H);g.translate(-VX,0)}};win();
+  if(z>.004)for(let i=9;i>=0;i--){const f=v('f'+i),k=v('k'+i),six=i<6;
    let w=mix(W/10,CW,cut),x=mix(i*W/10,CX+i*CG,cut),y=mix(0,CY,cut),h=mix(H,CH,cut);
    const h2=BH*v('h'+i),e=cl(dr);
    if(six){x=mix(x,BX+i*BG,e);w=mix(w,w2,e);const b=mix(CY+CH,BB,e);h=mix(h,Math.max(h2*1.0,8),e);y=mix(y,b-h,e);
@@ -84,12 +86,16 @@ const DECK={n:4,page(){const s=v('sun'),b=v('in');return s>.55?YE:b>.55?BK:YE},i
    // 앞면(색)과 뒷면(검정)을 세로축으로 돌린다
    const turn=f-k,cw=Math.abs(Math.cos((1-f)*Math.PI/2*1)),q=k>0&&k<1?Math.abs(Math.cos(k*Math.PI)):1,front=k<.5;
    const col=front?(six?YE:i<9?'#FFF4CF':OR):BK,sx=cl(cw*q,.02,1);
-   if(f<.02){if(cut>.01)rr(x,y,w,h,2,BK);continue}
+   if(f<.02)continue;
    rr(x+w*(1-sx)/2,y,w*sx+(ov>.98?1:0),h,mix(6,ov>.5?0:5,e),col);
 }
-  al(cl((v('f9')-.7)*3.4)*(1-cl(dr*4)),()=>{const y=CY-20,z=P?32:34;T('새벽 구독',CX,y,z,800,YE);T('매장',CX+6*CG,y,z,800,'#FFF4CF');T('납품',CX+9*CG+CW,y,z,800,OR,'right')});
-  al(v('t1'),()=>{if(P){T('84억 원의',CX,118,62,800,'#FFF4CF','left',-.04);T('열에 여섯은 새벽 구독',CX,192,62,800,'#FFF4CF','left',-.04)}else T('84억 원의 열에 여섯은 새벽 구독',CX,124,64,800,'#FFF4CF','left',-.04);
-   const y=CY+CH+(P?70:86),z=P?60:76;T('50억',CX,y,z,800,YE,'left',-.04);T('25억',CX+6*CG,y,z,800,'#FFF4CF','left',-.04);T('9억',CX+9*CG+CW,y,z,800,OR,'right',-.04)});
+  g.restore();
+  // 84는 막대에서 떨어지지 않고 다음 장 제목의 첫 글자가 된다
+  const Z1=P?62:64,TY=P?118:124;let ex=CX,ey=TY;
+  al(v('n84')*cl(v('b7')*1.6-.6),()=>{const z0=P?50:68,sz=mix(z0,Z1,z);g.font=`800 ${sz}px ${F}`;const hw=sz*.56,lx=mix(BW/2-hw,(CX-VX)/VW*bar[2],z),ly=mix(P?54:66,TY,z);ex=bar[0]+lx;ey=bar[1]+ly;T('84',ex,ey,sz,800,lerpc(YE,'#FFF4CF',z),'left',-.04)});
+  al(cl((v('f9')-.7)*3.4)*(1-cl(dr*4)),()=>{const y=CY-20,z=P?32:34;win();T('새벽 구독',CX,y,z,800,YE);T('매장',CX+6*CG,y,z,800,'#FFF4CF');T('납품',CX+9*CG+CW,y,z,800,OR,'right');g.restore()});
+  al(v('t1'),()=>{const w84=(()=>{g.font=`800 ${Z1}px ${F}`;try{g.letterSpacing=(-.04*Z1)+'px'}catch(e){}g.textAlign='left';return g.measureText('84').width})();if(P){T('억 원의',ex+w84,ey,62,800,'#FFF4CF','left',-.04);T('열에 여섯은 새벽 구독',ex,ey+74,62,800,'#FFF4CF','left',-.04)}else T('억 원의 열에 여섯은 새벽 구독',ex+w84,ey,64,800,'#FFF4CF','left',-.04);
+   const y=CY+CH+(P?70:86),z=P?60:76;win();T('50억',CX,y,z,800,YE,'left',-.04);T('25억',CX+6*CG,y,z,800,'#FFF4CF','left',-.04);T('9억',CX+9*CG+CW,y,z,800,OR,'right',-.04);g.restore()});
   al(v('t2'),()=>{T('빵은 해 뜨기 전에 다 나간다',BX,P?112:132,P?61:64,800,BK,'left',-.04);T('구독 빵이 문 앞에 놓이는 시각',BX,P?162:182,P?28:26,600,BK)});
   al(v('lab'),()=>HR.forEach(([a,b],i)=>{const x=BX+i*BG+w2/2,y=BB-Math.max(BH*v('h'+i),8);T(a+'시',x,BB+44,30,700,BK,'center');T(b+'%',x,i===2?y+(P?52:62):y-18,i===2?(P?39:54):34,800,i===2?YE:BK,'center')}));
   if(ov>.02){const b=v('bread');al(cl(ov*2.4-1.4),()=>{g.save();g.translate(W/2-640,OY-238);rr(329,214,623,34,8,BK);const k=g.createRadialGradient(640,560,30,640,520,330);k.addColorStop(0,'#FFE07A');k.addColorStop(.5,'#FF8A1E');k.addColorStop(1,'#7A2408');g.fillStyle=k;g.beginPath();g.roundRect(382,330,516,300,18);g.save();g.clip();g.fillRect(370,320,540,320);for(let i=0;i<3;i++)loaf(470+i*170,mix(690,558,b)+(1-b)*i*26,.77*mix(.72,1,b));g.fillStyle='rgba(20,10,0,.55)';g.fillRect(382,604,516,5);g.restore();g.strokeStyle='#4a3a1c';g.lineWidth=5;g.beginPath();g.roundRect(382,330,516,300,18);g.stroke();

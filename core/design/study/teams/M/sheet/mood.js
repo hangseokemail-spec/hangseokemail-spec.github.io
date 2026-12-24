@@ -1,0 +1,15 @@
+/* 대표 자세의 얼굴. 110명을 같은 자로 세어 보니 넷 가운데 셋이 이유 없이 웃고 있었다(ai-tells/캐릭터).
+   하는 일에 맞는 표정으로 바꿔 끼운다. 여기 없는 캐릭터는 웃을 일이 있어서 웃는다. */
+const FLAT = { mouthOpen: 0, mouthCurve: 0, teeth: 0, tongue: 0, mouthW: .8 }, GRIT = { mouthOpen: .32, mouthCurve: -.7, mouthW: 1.1, teeth: 2, tongue: 0, browIn: -1.1, browOut: .5, lidU: .85 }, CALL = { mouthOpen: .72, mouthCurve: -.5, mouthW: .75, mouthSq: 2, teeth: 0, tongue: 1 };
+window.MOOD = {
+  schoolgirl: { ...GRIT, browIn: 1, browOut: -.1, lidU: 1.1 }, toddler: GRIT, boxerold: GRIT, onionknight: GRIT, sumo: GRIT, kraken: GRIT, wyrmling: { ...CALL, browIn: -.8 },
+  firefighter: { ...CALL, browIn: -.7, browOut: .5 }, centaur: CALL, ratking: { ...CALL, browIn: .4 }, djbear: CALL, griot: { ...CALL, mouthOpen: .5, browIn: .7, browOut: .5 }, alienqueen: { ...CALL, mouthOpen: .55, browIn: 1, browOut: 1, lidU: 1.12 }, astrokid: { ...CALL, mouthOpen: .5, browIn: 1.2, browOut: .2, lidU: 1.15 },
+  knightess: { ...FLAT, mouthCurve: -.5, lidU: .55, browIn: .3, browOut: -.3 }, baker: { ...FLAT, lidU: .5, browIn: .3 }, viking: { ...FLAT, lidU: .6, look: [.3, -.9], browIn: -.3 }, spiderlady: { ...FLAT, lidU: .7, look: [.8, -.4] }, samuraiw: { ...FLAT, mouthCurve: -.3, lidU: .75, browIn: -.5 },
+  dancerind: { ...FLAT, lidU: .85, look: [-.9, .1] }, ballerina: { ...FLAT, lidU: 0, closed: 'dn' }, monk: { ...FLAT, lidU: 0, closed: 'dn', browIn: .1 }, turtlebus: { ...FLAT, lidU: .5, mouthW: 1.1 }, whaleold: { ...FLAT, lidU: .4 }, empress: { ...FLAT, mouthCurve: -.35, lidU: .55, browOut: .6 }, penguin: { ...FLAT, lidU: .7 }, clockcat: { ...FLAT, lidU: .6 },
+  painter: { ...FLAT, mouthCurve: -.4, browIn: .5, browSkew: 1 }, treant: { ...FLAT, mouthOpen: .25, mouthW: .5, browIn: .8, look: [-.6, .8] }, scientist: { mouthOpen: .15, mouthCurve: .1, mouthW: 1.1, wavy: 1, teeth: 2, tongue: 0, browIn: .9, browOut: -.1 }, snaildeliver: { ...FLAT, mouthCurve: -.6, lidU: .5, browIn: .9, browOut: -.5 }, robotold: { ...FLAT, mouthCurve: -.4, lidU: .45, browIn: .7, browOut: -.3 },
+  popstar: { ...FLAT, mouthCurve: -.9, browIn: 1, browOut: -.4, look: [-.9, -.2] }, icegolem: { ...FLAT, mouthCurve: -.8, browIn: 1, browOut: -.5, look: [0, -.6] }, ghostlib: { ...FLAT, lidU: .6, browIn: -.3 }, mirror: { ...FLAT, shine: 0 }, giraffe: { ...FLAT, mouthOpen: .2, mouthW: .5, look: [.4, .9] }, skater: { ...FLAT, mouthW: .6, browIn: -.6, look: [.8, 0] }, nurse: { ...FLAT, mouthCurve: .1, browIn: .3 },
+  luchador: GRIT, crabsmith: GRIT, yeti: { ...FLAT, shine: 0, look: [.4, -.7] }, bawoo: { shine: 0 }, wheelchair: { shine: 0 }, mole: { shine: 0 },
+  gumiho: { ...FLAT, mouthSkew: 1.4, lidU: .5, browOut: .6 }, crow: { ...FLAT, mouthSkew: 1.4, lidU: .6, browSkew: .7 }, witch: { ...FLAT, mouthW: .6, browIn: -.4, look: [.6, -.5] }, harpy: { ...FLAT, browIn: -.4, lidU: .8 }, beetletank: { ...GRIT, browIn: -.7 }, slimeking: { ...FLAT, mouthCurve: -.5, lidU: .6 }, scarecrow: { ...FLAT, mouthCurve: -.3, browIn: .7 },
+};
+/* 고치기 전 얼굴로 되돌릴 캐릭터. 이름을 넣으면 시트, 모음, 내려받는 그림이 모두 옛 얼굴로 나온다. 보기: new Set(['nari', 'baker']) */
+window.OLD_FACE = new Set([]);

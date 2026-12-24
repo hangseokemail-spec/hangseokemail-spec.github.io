@@ -2128,6 +2128,10 @@
   },
   {
    "name": "top100-px",
+   "audit_daily_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 07:45·10:15는 skip_if로 끝나는 예비 칸 — 그날 한 번 돌았으면 놓침으로 세지 않음(slot_audit)",
+   "audit_daily": true,
+   "priority_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 우선순위가 없어 12/24 06:40 칸이 08:04에야 돎",
+   "priority": 5,
    "lane": "signal",
    "repo": "top100",
    "checkouts": [
@@ -3742,9 +3746,10 @@
   },
   {
    "name": "ui-probe-brief",
+   "priority_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 메모리 450MB라 큰 자리만 쓰는데 9·10순위 작업에 밀려 12/24 08:33·08:41 칸이 11:22까지 못 돎",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
-   "priority": 7,
+   "priority": 9,
    "cron": [
     "33 8 * * 2-6",
     "41 8 * * 2-6"
@@ -6671,7 +6676,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -7668,17 +7673,19 @@
   },
   {
    "name": "disk-survey-1203",
-   "once": "2026-12-24T12:41",
+   "once": "2026-12-24T13:32",
    "once_until": "2026-12-24T23:00",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
+    "python3 core/runner/disk.py dedupe > core/ops/disk_dedupe.txt; df -h / | tail -1 >> core/ops/disk_dedupe.txt",
     "python3 core/runner/disk.py survey --out core/ops/disk_survey.json"
    ],
    "timeout_min": 20,
    "nice": 15,
    "commit": {
     "paths": [
+     "core/ops/disk_dedupe.txt",
      "core/ops/disk_survey_before.json",
      "core/ops/disk_survey.json",
      "core/ops/disk.json"
@@ -9455,8 +9462,9 @@
   },
   {
    "name": "research-hub",
+   "priority_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 두 자리가 차 있는 오전에 08:50·11:20 칸이 5순위로 밀려 빠짐(14초짜리 작업)",
    "lane": "signal",
-   "priority": 5,
+   "priority": 7,
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "10 6 * * *",
@@ -12792,6 +12800,8 @@
   },
   {
    "name": "fresh-propagate",
+   "priority_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 우선순위가 없어 밀린 정시 칸끼리 겨루면 맨 뒤 — 08:46·09:30 칸이 이틀 연속 빠짐",
+   "priority": 6,
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
@@ -13899,7 +13909,7 @@
   },
   {
    "lane": "quick",
-   "priority": 5,
+   "priority": 7,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {
@@ -13932,6 +13942,7 @@
     }
    ],
    "name": "wealth-ports-watch",
+   "priority_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 장부 잠금·자리 다툼에서 5순위로 밀려 12/24 08:40 칸이 11:22까지 못 돎",
    "cron": [
     "20 7 * * 2-5",
     "40 8 * * 2-5",
@@ -16726,6 +16737,76 @@
    "note": "12/24: 27일(일) 재확정 회차의 결정·반영 — 일요일엔 stance-decide·apply가 안 돎. 27일 뒤 지움",
    "est_min": 2,
    "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)"
+  },
+  {
+   "lane": "quick",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "wealth",
+   "timeout_min": 10,
+   "nice": 5,
+   "where": "server",
+   "mem_mb": 90,
+   "mem_src": "추정(JSON·일봉, 표준 라이브러리)",
+   "need_1201": "아니오",
+   "name": "wealth-acct",
+   "cron": [
+    "17 * * * *",
+    "50 6 * * 2-6",
+    "45 17 * * 1-5",
+    "5 8 * * 6"
+   ],
+   "late_ok_min": 50,
+   "est_min": 3,
+   "cmd": [
+    "python3 core/wealth/acct_watch.py run --ledger \"$RUNNER_TMP/ledger\" --hub ."
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "wealth",
+     "keep_local": true
+    }
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/council-out",
+      "wealth/judgments",
+      "wealth/db/holdings.json"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/wealth/acct_gate.json",
+      "core/share/facts.json",
+      "core/stance/current.json"
+     ]
+    }
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/acct",
+      "wealth/council-req"
+     ],
+     "message": "계좌별 추천 기록 {kst_date} {kst_hm}(서버 wealth-acct)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/b/inbox",
+      "core/signal/hq/inbox"
+     ],
+     "message": "계좌별 추천 일감·알림(서버 wealth-acct) {kst_date} {kst_hm}"
+    }
+   ],
+   "where_why": "비공개 장부(계좌·보유)를 읽고 쓰므로 서버에서만. 공개 허브엔 장부 경로만 적은 일감",
+   "note": "12/24 계좌별 추천 엔진(허브 PR 186·장부 PR 22 합쳐짐): 기록(sync)→신호 scan→회의 tick→화면 자료. 장부는 자기 사본(own wealth)+keep_local — alt.jsonl은 한 번 적으면 고치지 않는 기록이라 올리기가 실패해도 다음 차례가 옛 장부로 돌아가지 않고 남은 커밋을 원격 위에 얹어 올림(test_keep_local). 장부 칸은 always(도중에 멈춰도 적은 것은 커밋). 자기가 쓰는 wealth/acct·council-req는 감시하지 않음(자기 자신을 다시 부르지 않게)."
   }
  ],
  "server": {
@@ -16831,6 +16912,11 @@
   },
   "oom_retry": 1,
   "repos": {
+   "hangseokemail-spec.github.io": {
+    "own_sparse_exclude": ["/core/design/**/*.jpg", "/core/design/**/*.png", "/core/design/**/*.webp", "/core/design/**/*.pptx", "/city-monster/video/"],
+    "own_full": ["deploy"],
+    "about": "작업용 따로 사본에는 디자인 연구 그림·발표 파일을 안 펼침(12/24 디스크 90%). 그 파일을 읽는 작업에 own_clone을 주려면 own_full에 적음"
+   },
    "news-data": {
     "sparse_exclude": [
      "/data/drafts/"
