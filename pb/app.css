@@ -128,3 +128,4 @@ mark{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);fon
 @media(max-width:1100px){.split:not(:has(.ans)) .tabs .dot{display:none}}
 @media(max-width:600px){.split:not(:has(.ans)) :is(#tab0,#tab1,#tab2) small{display:inline;font-size:12px}}
 .con2{display:none}@media(max-height:860px) and (min-width:601px){.side .con{display:none}.con2{display:block;margin-top:14px;font-size:15px;line-height:1.5}.con2 b{display:block}}
+@media(max-width:600px){.side .con{display:none}.con2{display:block;margin-top:12px;font-size:15px;line-height:1.5}.con2 b{display:block}}
