@@ -15,9 +15,9 @@ const K=['연준','은행, 보험, 연금','해외','그 밖','채권펀드와 E
 const won=v=>{const a=Math.round(Math.abs(v)*10);return (v<0?'−':'')+(a>=10000?(a/10000).toFixed(2)+'조':a>=1000?(Math.round(a/10)*10).toLocaleString()+'억':(Math.round(a/10)*10)+'억')};
 const poly=(p,c,k='')=>o.push(`<polygon points="${p.map(q=>q.map(a=>a.toFixed(1))).join(' ')}" fill="${c}" ${k}/>`);
 function draw(W,H,S){
- const n=K.length,pitch=S?34:100,dep=S?12:28,sk=S?5:12,x0=S?86:184,w=S?31:96,k=S?.026:.094,yb=H-(S?26:66),cp=(W-x0-sk*n-(S?6:34))/7,cl=pitch-dep;
+ const n=K.length,pitch=S?34:108,dep=S?12:28,sk=S?5:12,x0=S?86:184,w=S?31:96,k=S?.026:.041,yb=H-(S?26:66),cp=(W-x0-sk*n-(S?6:34))/7,cl=pitch-dep;
  const tot=Yr.map((_,j)=>K.reduce((a,g)=>a+D[g][j],0)),top=Yr.map((_,j)=>K.filter(g=>g!='그 밖').reduce((a,g)=>D[g][j]>D[a][j]?g:a,'연준'));
- K.forEach((g,r)=>{const f=n-1-r,y=yb-f*pitch-cl,xl=x0+f*sk,xr=W; // y는 단의 앞 모서리
+ K.forEach((g,r)=>{const f=n-1-r,y=yb-f*pitch-cl,xl=x0+f*sk,xr=xl+cp*7-40; // y는 단의 앞 모서리
   poly([[xl,y],[xl+sk,y-dep],[xr+40,y-dep],[xr+40,y]],r%2?'#b9aed0':'#b9aed0');poly([[xl,y],[xr+40,y],[xr+40,y+cl],[xl,y+cl]],'#8375a6');Yr.forEach((_,j)=>{if(j%2)return;const a=xl+cp*j-(S?1:5);poly([[a,y],[a+cp,y],[a+cp,y+cl],[a,y+cl]],'#74669a');poly([[a,y],[a+cp,y],[a+cp+sk,y-dep],[a+sk,y-dep]],'#a99dc4')});
   L(xl,y,xr+40,y,'#ddd5ec',S?.8:1.2);
   Yr.forEach((_,j)=>{const v=D[g][j],x=xl+cp*j+(S?4:18),h=Math.abs(v)*k,ex=sk*.7,ey=dep*.7,px=sk*.12,py=dep*.12,hot=top[j]==g;
@@ -31,14 +31,14 @@ function draw(W,H,S){
  // 값은 맨 뒤에 얹는다
  K.forEach((g,r)=>{const q0=Yr,f=n-1-r,y=yb-f*pitch-cl,xl=x0+f*sk;Yr.forEach((_,j)=>{const v=D[g][j],x=xl+cp*j+(S?4:18),hot=top[j]==g,h=Math.abs(v)*k;
   if(S){if(hot)T(x+w/2+2,y-h-dep*.8-2,won(v),13,800,'#7a4a00','m','paint-order="stroke" stroke="#efe9f8" stroke-width="3"');return}
-  if(v<0){if(h>22)T(x+w/2,y+18,won(v),14,600,'#e4dcf5','m')}
-  else if(hot)T(x+w/2+2,y-3+(h>40?-h+26:-h-24),won(v),h>40?21:21,800,h>40?'#3a2300':'#5a3500','m',h>40?'':'paint-order="stroke" stroke="#efe9f8" stroke-width="6" stroke-linejoin="round"');
-  else if(h>21&&!(g=='머니마켓펀드'&&q0[j]==2023))T(x+w/2+3,y-h+15,won(v),14,600,'#4a3d68','m')})});
+  // 값은 상자 바로 아래 앞면에 적는다. 구덩이는 그 밑에 적는다. 그래서 앞 탑에 가리지 않는다
+  T(x+w/2,y+(v<0?h:0)+(hot?25:v<0&&h<9?16:20),won(v),hot?25:17,hot?800:600,hot?'#ffd374':'#fff','m')})});
+ if(!S)Yr.forEach((q,j)=>{if(j>1)T(x0+(n-1)*sk+cp*j+18+w/2+12,yb-(n-1)*pitch-cl-dep-(D[K[0]][j]>0?D[K[0]][j]*k:0)-14,q+'년',15,600,'#6a5b90','m')});
  Yr.forEach((q,j)=>T(x0+cp*j+(S?4:18)+w/2,yb+(S?18:28),S?"’"+(q%100):q+'년',S?13:18,q==2026?800:600,'#2c2147','m'));
  const sh=Math.round(D['채권펀드와 ETF'][6]/tot[6]*100),s0=Math.round(D['연준'][0]/tot[0]*100);
  if(S){T(W-8,22,'연준이 빠지자 큰손이 해마다 바뀌었다',16,800,'#2c2147','e')}
  else{T(W-36,84,'연준이 빠지자 큰손이 해마다 바뀌었다',46,800,'#2c2147','e','letter-spacing="-1.6"');T(W-36,124,`2020년에는 연준 혼자 ${s0}%를 샀다. 2026년에는 가장 많이 산 쪽도 ${sh}%다.`,19,500,'#43356a','e');
-  T(W-36,152,'탑은 한 해 동안 산 미국 국채, 구덩이는 줄인 만큼. 노란 탑이 그해 가장 큰손.',16,500,'#43356a','e');
+  T(W-36,152,'탑은 한 해 동안 산 미국 국채, 구덩이는 줄인 만큼. 노란 탑이 그해 가장 많이 산 쪽.',16,500,'#43356a','e');
   T(W-36,H-12,'달러. 회계연도(전년 10월부터 9월까지). 가계에는 따로 잡히지 않은 곳이 섞인다. 자료: 연준 자금순환표 F3.2',14,500,'#43356a','e')}
 }
 go()</script></html>
