@@ -1,11 +1,15 @@
 {
  "keys": {
   "2026-12-24": [
-   "slot:brain-pack-research"
+   "slot:brain-pack-research",
+   "slot:core-fresh",
+   "slot:criteria-judge",
+   "slot:fresh-ready",
+   "slot:radar-watch"
   ]
  },
  "n": {
-  "2026-12-24": 1
+  "2026-12-24": 2
  },
  "last": {
   "radar:flow": "2026-12-23T04:06+09:00",
@@ -19,6 +23,10 @@
   "slot:brain-imp": "2026-12-23T07:40+09:00",
   "slot:brief-fringe-src": "2026-12-23T07:40+09:00",
   "slot:brain-recall": "2026-12-23T07:40+09:00",
-  "slot:brain-pack-research": "2026-12-24T07:52+09:00"
+  "slot:brain-pack-research": "2026-12-24T07:52+09:00",
+  "slot:fresh-ready": "2026-12-24T10:52+09:00",
+  "slot:radar-watch": "2026-12-24T10:52+09:00",
+  "slot:core-fresh": "2026-12-24T10:52+09:00",
+  "slot:criteria-judge": "2026-12-24T10:52+09:00"
  }
 }
