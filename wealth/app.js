@@ -16,7 +16,7 @@ import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judge
 import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261223q';
 import { duelScreen, VIEWS, chgStrip, openChg } from './duel.js?v=20261224f';
-import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261224h';
+import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261224i';
 import { pull as pullLive, live, hm } from './live.js?v=20261223q';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261223q';

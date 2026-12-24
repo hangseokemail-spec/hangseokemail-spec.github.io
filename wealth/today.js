@@ -84,8 +84,8 @@ const num = (v) => Number(v).toLocaleString('en-US');
 export function planHtml(p, S) {
   const M = Math.max(...p.rows.map((r) => r.w), 1);
   return `<div class="td-box td-plan"><h2>${esc(p.title)}</h2>
-    <ul class="td-own" ${OFF}><li class="td-hd"><span>종목</span><span class="td-tr"></span><span class="td-r">비중</span><span class="td-r">주식 수</span></li>${p.rows.map((r) => `<li><span>${esc(S.names?.[r.t] || r.t)}<small class="money">${num(Math.round(r.usd))}달러</small></span><span class="td-tr"><i style="width:${(r.w * 100 / M).toFixed(1)}%;background:var(--gtext)"></i></span><b class="td-r">${r.w.toFixed(1)}%</b><b class="td-r">${num(r.n)}주</b></li>`).join('')}</ul>
-    <p class="td-left" ${OFF}><span>사고 남는 돈</span><b class="money">${num(Math.round(p.left))}달러</b></p>${cap(esc(p.note))}</div>
+    <ul class="td-own" ${OFF}><li class="td-hd"><span>종목</span><span class="td-tr"></span><span class="td-r">비중</span><span class="td-r">주식 수</span></li>${p.rows.map((r) => `<li><span>${esc(S.names?.[r.t] || r.t)}<small class="money">${r.cap ? `지정가 ${Number(r.cap).toLocaleString('en-US', { minimumFractionDigits: 2 })}달러까지` : `${num(Math.round(r.usd))}달러`}</small></span><span class="td-tr"><i style="width:${(r.w * 100 / M).toFixed(1)}%;background:var(--gtext)"></i></span><b class="td-r">${r.w.toFixed(1)}%</b><b class="td-r">${num(r.n)}주</b></li>`).join('')}</ul>
+    ${p.add ? `<p class="td-left" ${OFF}><span>모두 산 뒤</span><span>${esc(p.add)}</span></p>` : ''}<p class="td-left" ${OFF}><span>${esc(p.leftLabel || '사고 남는 돈')}</span><b class="money">${num(Math.round(p.left))}달러</b></p>${cap(esc(p.note))}</div>
     <div class="td-box"><h2>${esc(p.stepTitle)}</h2><ol class="td-steps" ${OFF}>${arr(p.steps).map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>`;
 }
 let cur = null;

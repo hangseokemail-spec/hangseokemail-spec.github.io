@@ -458,6 +458,36 @@ def run(px_dir, only=None, log=True, daily=False, intraday=False):
     return _finish(px_dir, uni, sel, d, m, log=log, partial=bool(only), full=not only)
 
 
+def too_old(last, day):
+    """마지막 봉이 기준일보다 평일 STALE_BD일 넘게 늦었나(상장 폐지·수집 끊김). 봉이 없어도 True."""
+    return last is None or np.busday_count(last, day) > STALE_BD
+
+
+def file_asof(t):
+    try:
+        with open(os.path.join(ROOT, "data", "t", f"{t}.json")) as f:
+            return json.load(f)["asof"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def merge_index(old, new, dropped, day, asof_of=file_asof):
+    """지난 목록에 이번에 계산한 줄을 덮는다. 이번에 계산되지 않아 남는 줄은 그 종목 기준일을 보고
+    너무 늦으면 빼고(dropped에 더함), 조금 늦으면 old=<기준일>을 단다 — old가 있는 줄은 매수·매도 순위에 올리지 않는다."""
+    new_t, gone, out = {x["t"]: x for x in new}, {x["t"] for x in dropped}, []
+    for x in old:
+        if x["t"] in gone:
+            continue
+        if x["t"] in new_t:
+            out.append(new_t.pop(x["t"])); continue
+        a = asof_of(x["t"])
+        if too_old(a, day):
+            dropped.append({"t": x["t"], "asof": a}); continue
+        x = {k: v for k, v in x.items() if k != "old"}
+        out.append(dict(x, old=a) if a < str(day) else x)
+    return out + list(new_t.values())
+
+
 def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, full=None):
     """full: 전 종목 판인지(부르는 쪽이 명시 — run의 daily 판·티커 없는 판 True, 요청 종목만 False). None이면 not partial.
     참고 표시(ref)는 full일 때만 새로 계산하고, 아니면 지난 ref 중 기준일·버전·판정 상태·마지막 봉이 맞는 것만 이어 쓴다(종목 수로 추정하지 않음).
@@ -532,14 +562,15 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, ful
         spy_px = None
     for x in sel:
         tk = x["t"]
-        if tk not in today.index: continue
         df = F.load_px(px_dir, tk)
-        df = df[df.index <= last_day]
+        if df is not None: df = df[df.index <= last_day]
         # 12/10 전략실 판정(Picker 묵은 종목 AES·TECH — 상장 폐지): 마지막 봉이 기준일보다 평일 STALE_BD일 넘게 늦으면
         # 목록·TOP10·기록에서 뺀다(묵은 값으로 오늘 판정을 내지 않음). 뺀 종목과 그 기준일은 index.json dropped_stale에.
-        if df is None or not len(df) or np.busday_count(df.index[-1].date(), last_day.date()) > STALE_BD:
+        # 12/24: 이 검사가 'today에 없으면 건너뜀' 뒤에 있어, 상장 폐지된 AES·TECH가 뺀 목록에 못 들고 지난 index 줄로 되살아났다 → 앞으로 옮김.
+        if too_old(df.index[-1].date() if df is not None and len(df) else None, last_day.date()):
             dropped.append({"t": tk, "asof": str(df.index[-1].date()) if df is not None and len(df) else None})
             continue
+        if tk not in today.index: continue   # 하루~STALE_BD일 늦음 — merge_index가 지난 줄에 old(그 종목 기준일)를 달아 순위에서 뺀다
         try:
             res = analyze(x, df, today.loc[tk], contrib[tk], meta, mkt, secs, imp)
             res["model"]["feats"] = feat_list(tk)
@@ -618,9 +649,7 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, ful
     ip = os.path.join(ROOT, "data", "index.json")
     if partial and os.path.exists(ip):
         old_ix = json.load(open(ip))
-        new_t = {x["t"]: x for x in index}
-        gone = {x["t"] for x in dropped}
-        merged = [new_t.pop(x["t"], x) for x in old_ix["list"] if x["t"] not in gone] + list(new_t.values())
+        merged = merge_index(old_ix["list"], index, dropped, last_day.date())
         ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": merged, "full_asof": old_ix.get("full_asof", old_ix["asof"])}
     else:
         ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": index, "full_asof": str(last_day.date())}
