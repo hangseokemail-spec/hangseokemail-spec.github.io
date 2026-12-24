@@ -38,11 +38,12 @@ function bars(rows, o = {}) {
 // 글이 넘치면 글자를 한 단씩 줄이고(lo까지), 그래도 넘치면 덜 급한 것(.opt)을 뒤에서부터 숨기고, 끝으로 14px까지 줄인다 — 칸 안 스크롤을 만들지 않는다
 function fit(box, hi = 17, lo = 14) {
   if (!box || !box.clientHeight) return; const over = () => box.scrollHeight > box.clientHeight + 1;
-  box.classList.remove('spill'); box.querySelectorAll('.opt').forEach(x => x.hidden = false);
+  box.classList.remove('spill', 'tight'); box.querySelectorAll('.opt').forEach(x => x.hidden = false);
   const size = f => box.style.setProperty('--fs', f + 'px');
   for (let f = hi; f >= lo; f -= .5) { size(f); if (!over()) return; }
   for (const x of [...box.querySelectorAll('.opt')].reverse()) { const h = box.scrollHeight; x.hidden = true; if (!over()) return; if (box.scrollHeight === h) x.hidden = false; }   // 숨겨도 높이가 안 줄면(옆 단이 더 길면) 그대로 보인다
   for (let f = lo - .5; f >= 14; f -= .5) { size(f); if (!over()) return; }
+  box.classList.add('tight'); if (!over()) return;   // 먼저 줄 사이와 칸 여백을 줄인다
   box.classList.add('spill');   // 끝내 안 들어가는 날: 못 읽는 글이 생기느니 그 칸만 굴린다
 }
 const ask = fn => { let t; const go = () => { clearTimeout(t); t = setTimeout(fn, 60); }; return go; };
@@ -184,7 +185,7 @@ const trendOf = (t, asof) => (RT[t] = RT[t] || get(`../ta/data/t/${encodeURIComp
 function recOf(PB, TM) {
   if (!PB || !Array.isArray(PB.rows) || !validDay(PB.asof)) return null;
   const A = Object.fromEntries(PB.rows.map(r => [r.t, r])), K = Object.fromEntries((PB.later || []).map(r => [r.t, r]));   // 둘을 합치면 S&P 500 전부(core/pb/sp500.py)
-  const FV = {buy: '주가 적정', wait: '수치 확인 필요', avoid: '주가 비쌈'}, row = (t, sub) => ({t, n: (A[t] || K[t]).n, sub, px: (A[t] || {}).px, mt: (A[t] || {}).mt || '', ms: (A[t] || {}).ms || '', risk: !!A[t] && A[t].buy.a === 'buy' && A[t].c === 'avoid'});   // 차트가 꺾였다는 표시는 석스 콜(pb/app.js risky)의 판정 그대로
+  const FV = {buy: '주가 적정', wait: '수치 확인 필요', avoid: '주가 비쌈'}, row = (t, sub) => ({t, n: (A[t] || K[t]).n, sub, px: (A[t] || {}).px, mt: (A[t] || {}).mt || '', ms: (A[t] || {}).ms || '', risk: !A[t] || A[t].buy.a !== 'buy' ? '' : PB.crash && A[t].cr > PB.crash ? '급락 위험 높은 편' : A[t].c === 'avoid' ? '주가 흐름 나쁨' : ''});   // 차트가 꺾였다는 표시는 석스 콜(pb/app.js risky)의 판정 그대로
   // 12/22 19:54 석스님: 여기에는 시총 200위 안의 회사만(순위 모두 보기는 S&P 500 전부). 명단은 석스 콜의 sets, 200위가 아직 없으면 50위로
   const S = PB.sets || {}, cap = Array.isArray(S.top200) && S.top200.length > 60 ? 200 : Array.isArray(S.top50) && S.top50.length ? 50 : 0, big = new Set(cap ? S['top' + cap] : []), inB = t => !cap || big.has(t);
   // 12/24 석스님: "사세요"는 두 AI가 어닝콜을 읽고 모두 탄탄하다고 본 회사에만. mt는 가격은 맞고 그 확인이 남은 회사(나누는 법은 pb/app.js의 near와 같다)
@@ -251,14 +252,14 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   if (latest) { const box = el.querySelector('.nf-buy'), live = () => my === seq && box.isConnected;
     const fail = err => { if (err) console.warn('[석스 콜]', err); RP = null; if (live()) box.innerHTML = '<h2>석스 콜</h2><p>답을 읽지 못했습니다. <a href="/pb/">석스 콜에서 직접 보기</a></p>'; };
     recLoad().then(a => { if (!live()) return; const q = recOf(...a); if (!q) return fail(); let turn = 0;
-      const dd = el.querySelector('[data-call]'); if (dd && !q.val.length) dd.textContent = q.out ? `'사세요' ${q.out}곳 외에는 기다립니다` : '아직 사지 않고 기다립니다'; else if (dd && q.near.length) dd.textContent = "아래 '사세요'만 비중대로";
+      const dd = el.querySelector('[data-call]'); if (dd && !q.val.length) dd.textContent = q.out ? `'사세요' ${q.out}곳 외에는 기다립니다` : '아직 사지 않고 기다립니다'; else if (dd && q.near.length) dd.textContent = `'사세요' ${q.val.length + q.out}곳 외에는 기다립니다`;
       const draw = async (k, focus) => { const me = ++turn, v = k === 'val', all = q[k], near = v ? q.near : [], room = innerWidth >= 1100 && innerHeight < 860 ? 3 : innerWidth >= 1100 && innerHeight >= 950 ? 5 : 4, L4 = (all || []).slice(0, near.length ? room - 1 : room), N4 = near.slice(0, L4.length ? room - 1 - L4.length : room), X = await Promise.all(L4.map(r => trendOf(r.t, q.asof))); if (!live() || me !== turn) return;
         const pt = X.map(x => x && Array.isArray(x.share) && isFinite(x.share[1]) ? +x.share[1] : null), one = pt.length && !L4.some(r => r.mt) && pt[0] > 0 && pt.every(p => p === pt[0]) ? partWord(pt[0]) : '';
         const line = (r, i) => { const p = pt[i], x = X[i] || {}, px = x.close || r.px, sub = [r.sub, one || r.risk || r.mt ? '' : p == null ? '몫 미확인' : p > 0 ? partWord(p) : ''].filter(Boolean).join(', ');
-          return `<tr><th><a href="/${v ? 'pb' : 'ta'}/#${encodeURIComponent(r.t)}">${esc(r.n)}</a> <small>${esc(sub)}</small></th>${r.risk ? '<td colspan="2" class="rk">차트 하락 전환</td>' : p === 0 ? '<td colspan="2" class="rk">차트는 아직 대기</td>' : `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="num sl">${x.line > 0 ? usd(x.line) : '–'}</td>`}</tr>`; };
+          return `<tr><th><a href="/${v ? 'pb' : 'ta'}/#${encodeURIComponent(r.t)}">${esc(r.n)}</a> <small>${esc(sub)}</small></th>${r.risk ? `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="rk">${r.risk}</td>` : p === 0 ? '<td colspan="2" class="rk">차트는 아직 대기</td>' : `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="num sl">${x.line > 0 ? usd(x.line) : '–'}</td>`}</tr>`; };
         const wait = r => `<tr class="mt"><th><a href="/pb/#${encodeURIComponent(r.t)}">${esc(r.n)}</a>${r.px > 0 ? ` <small class="num">${usd(r.px)}</small>` : ''}</th><td colspan="2">${esc(r.ms || r.mt.replace(/^두 AI가 (?=아직)/, ''))}</td></tr>`, nearH = `<tr class="nh"><th>가격은 맞음, 확인 중 ${near.length}곳</th><th colspan="2">어닝콜 확인</th></tr>`;
         const table = !L4.length && near.length ? `<table data-textfit="off"><thead>${nearH}</thead><tbody>${N4.map(wait).join('')}</tbody></table>`
-          : L4.length ? `<table data-textfit="off"><thead><tr><th>${v ? `사세요 ${all.length}곳` : `고른 ${all.length}곳`}${one ? `, 새로 살 비중 ${one}` : ''}</th><th>${esc(sdate(q.asof))} 종가</th><th>파는 선</th></tr></thead><tbody>${L4.map(line).join('')}${near.length ? nearH + N4.map(wait).join('') : ''}</tbody></table>`
+          : L4.length ? `<table data-textfit="off"><thead><tr><th>${v ? `사세요 ${all.length}곳` : `고른 ${all.length}곳`}${one ? `, 새로 살 비중 ${one}` : ''}</th><th>${esc(sdate(q.asof))} 종가</th><th>${L4.every(r => r.risk) ? '주의할 점' : '파는 선'}</th></tr></thead><tbody>${L4.map(line).join('')}${near.length ? nearH + N4.map(wait).join('') : ''}</tbody></table>`
           : `<p>${all ? '오늘은 조건에 맞는 회사가 없습니다.' : '추세 자료의 날짜가 아직 순위와 맞지 않습니다. 맞춰지면 보여 드립니다.'}</p>`;
         box.innerHTML = `<div class="hd"><h2 data-textfit="off">석스 콜</h2><div role="group">${[['val', '주가가 적정한'], ['trd', '추세를 탄']].map(([x, n]) => `<button type="button" data-k="${x}" aria-pressed="${x === k}">${n}</button>`).join('')}</div></div>
           ${table}
