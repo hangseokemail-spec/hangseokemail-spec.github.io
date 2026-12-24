@@ -7,7 +7,7 @@ const N=6,GAP=1.62,FIRST=1.75,ZB=-3.4;
 const COIL=[[-.1,1.15,-1],[-1.3,.5,-1],[-1.75,0,.2],[-.65,0,1.35],[.95,0,1.25],[1.8,0,.05],[1.75,.5,-1.1]];
 // 수정 셋의 힘. 첫 것은 가볍게, 뒤로 갈수록 단단하게
 const HPS=[850,1100,1250];
-const PARTS=[{n:'이마',ang:0,at:[0,3.15,.75],add:'coil'},{n:'앞마디',ang:0,at:[0,2,0],seg:1,add:'sweep'},{n:'뒷마디',ang:0,at:[0,1.8,0],seg:4,add:'page'}];
+const PARTS=[{n:'이마',ang:0,at:[0,3.02,.25],add:'coil'},{n:'앞마디',ang:0,at:[0,2,0],seg:1,add:'sweep'},{n:'뒷마디',ang:0,at:[0,1.8,0],seg:4,add:'page'}];
 const tailM=()=>{const g=new THREE.Group();const a=new THREE.Mesh(new THREE.CylinderGeometry(.5,.16,1.9,9).rotateX(Math.PI/2).translate(0,.5,-.6),new THREE.MeshLambertMaterial({color:0x2c3268})),r=new THREE.Mesh(new THREE.TorusGeometry(.2,.07,6,12).translate(0,.5,-1.5),new THREE.MeshLambertMaterial({color:0xc23b32})),b=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.16,0],[.3,.45],[.2,.95],[0,1.4]].map(q=>new THREE.Vector2(...q)),9).rotateX(-Math.PI/2).translate(0,.5,-1.5),new THREE.MeshLambertMaterial({color:0xf0dfba})),c=new THREE.Mesh(new THREE.ConeGeometry(.2,.7,9).rotateX(-Math.PI/2).translate(0,.5,-2.6),new THREE.MeshLambertMaterial({color:0x14162a}));g.add(a,r,b,c);g.traverse(o=>{o.castShadow=true});return g};
 const drop=()=>new THREE.Mesh(new THREE.SphereGeometry(.55,10,8).scale(1,1.35,1),new THREE.MeshLambertMaterial({color:0x2a2f58,emissive:0x0c0e22}));
 // 접은 종이. 쳐서 되돌릴 수 있다

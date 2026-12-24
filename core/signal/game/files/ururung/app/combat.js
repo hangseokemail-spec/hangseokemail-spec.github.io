@@ -27,7 +27,7 @@ export function hit(f,dmg,{stopMs=26,kb=2,up=0,color='#fff',size=1.6,sh=.1,from=
  if(!ult)G.ult=Math.min(1,G.ult+(f===X.boss?.0075:.0062)*(big?2:1));if((up1||ult)&&G.combo%20==0&&G.charms.has('thunder'))thunder();if((up1||ult)&&G.combo%10==0&&G.charms.has('pouch'))G.ult=Math.min(1,G.ult+.05);
  if(snd)big?S.heavy(.5):S.hit(Math.min(8,G.combo>>3),guard?.5:1);
  if(guard){if(G.t-(f.gT||-9)>.5){f.gT=G.t;num(p.clone().setY(p.y+.6),'단단해요! 뒤로 돌거나 띄워요','#e6ecff',1.05)}}
- else if(!quiet||G.combo%3==0)num(p.clone().setY(p.y+.5),Math.round(dmg*rnd(9,11)),big?'#ffe36b':'#fff',big?1.75:1);
+ else if(dmg>.05&&(!quiet||G.combo%3==0))num(p.clone().setY(p.y+.5),Math.round(dmg*rnd(9,11)),big?'#ffe36b':'#fff',big?1.75:1);
  if(f===X.boss){X.boss.hit(dmg,from,big);return dmg}
  f.take(dmg,yaw,kb,up);return dmg}
 let cT=0;function comboUi(){const c=$('#combo'),b=c.firstElementChild,n=G.combo;b.textContent=n;c.classList.add('on');c.dataset.lv=n>=100?3:n>=60?2:n>=30?1:0;if(G.t-cT>.05){cT=G.t;b.animate([{transform:'scale(1.55) rotate(-4deg)'},{transform:'scale(1)'}],{duration:130})}
