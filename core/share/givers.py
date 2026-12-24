@@ -95,7 +95,7 @@ ENTRY = {'buy': ('up', '사세요'), 'wait': ('mid', '기다리세요'), 'avoid'
 
 def expect(r):
     """저울이 셈한 예상 수익률 한 줄"""
-    m = re.search(r'해마다 (-?[\d.]+)%', ' '.join(p['text'] for p in ((r.get('scores') or {}).get('buy') or {}).get('parts') or [] if p.get('name') == '값'))
+    m = re.search(r'(?:해마다|매년) (-?[\d.]+)%', ' '.join(p['text'] for p in ((r.get('scores') or {}).get('buy') or {}).get('parts') or [] if p.get('name') == '값'))
     return f'지금 주가에 사면 예상 수익률 연 {m[1]}%(기준 9%)' if m else ''
 
 
