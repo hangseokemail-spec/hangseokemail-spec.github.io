@@ -3,7 +3,7 @@
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;background:#0d3a33;font-family:Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
-#t{position:absolute;right:max(20px,5vw);top:max(20px,4.4vh);writing-mode:vertical-rl;font-size:clamp(22px,3.6vh,32px);line-height:1.42;font-weight:800;letter-spacing:.02em;color:#fbeccb;pointer-events:none;white-space:nowrap}
+#t{position:absolute;top:17vh;transform:translateY(-50%);font-size:clamp(22px,3.6vh,32px);line-height:1.34;font-weight:800;letter-spacing:.02em;color:#fbeccb;pointer-events:none;white-space:nowrap}
 </style></head><body><canvas id="c"></canvas><div id="t">꾹 눌렀다<br>놓으면 뛰어요</div>
 <script>
 /* 손맛 도우미(Q팀). demo.html 안에 그대로 붙여 넣는다.
@@ -45,6 +45,7 @@ let W,H,D,TW,G,TP,cam=0,bgc,L=[],idx,cake,T,P=0,hold=null,bits=[],waves=[],used=
 const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 /* ---------- 뒤에 선 산과 소나무 ---------- */
 function lay(){const o=TW;W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;TW=Math.min(W*.5,H*.35,300);G=TW*13;TP=TW*.17;if(o&&T){const k=TW/o;T.y*=k;T.vy*=k;cam*=k}
+ tt.style.left=W*(W>640?.2:.235)+Math.min(TW*.42,H*.15)+18+'px';
  seed=9;bgc=document.createElement('canvas');bgc.width=W*D;bgc.height=H*D;const q=bgc.getContext('2d');q.scale(D,D);const u=Math.min(H,W*1.5);
  const peak=(x,w,h,a,b)=>{const y=H+10,p=new Path2D();p.moveTo(x-w,y);p.bezierCurveTo(x-w*.62,y-h*.35,x-w*.5,y-h*.97,x-w*.06,y-h);p.bezierCurveTo(x+w*.42,y-h*1.02,x+w*.56,y-h*.4,x+w,y);const l=q.createLinearGradient(0,y-h,0,y);l.addColorStop(0,a);l.addColorStop(1,b);q.fillStyle=l;q.fill(p);q.save();q.clip(p);q.lineCap='round';
   for(let i=0;i<9;i++){const k=.12+i*.1;q.strokeStyle=`rgba(251,236,203,${.17-i*.014})`;q.lineWidth=2.2;q.beginPath();q.moveTo(x-w*k*1.05,y-h*(1-k*.95));q.quadraticCurveTo(x-w*.1+rnd()*w*.1,y-h*(1.06-k*.9)-h*.05,x+w*k*.98,y-h*(1-k*1.02));q.stroke()}
@@ -63,14 +64,16 @@ const mk=(n,o={})=>({n,...CAKE[n],c:0,v:0,x:0,...o}),lh=l=>l.h*TW*(1-l.c),rest=(
 function reset(){L=[mk('시루떡'),mk('백설기')];idx=0;done=0;cake=null;waves=[];T={y:topY(),vy:0,st:'서기',sq:0,sv:0,hd:0,hv:0,rot:0,spin:0,x:0,face:0,blink:0,dent:0,dv:0};cam=rest();nextCake(200)}
 function nextCake(d){const s=idx%2?-1:1;cake=idx<TOP?{l:mk(ORDER[idx]),side:s,at:SM.now()+d,off:1,go:null,ok:false}:null}
 const load=Array(40).fill(0);
+/* 뛰는 높이. 두꺼운 달떡 앞에서는 더 높이 뛰고, 한 번 모자랄 때마다 12%씩 거든다 */
+const jump=()=>TW*1.12*(cake?.l.n==='달'?1.32:1)*(1+.12*Math.min(3,miss));let miss=0;
 function press(v){if(T.st!=='서기'&&T.st!=='누름')return;P=v}
-function leap(){if(T.st!=='누름')return;const p=P,h=p*TW*1.12;T.st='차기';T.t=SM.now();T.h=h;T.p=p;T.ok=!!cake&&SM.now()>cake.at+250&&h>cake.l.h*TW*1.04;const l=L[L.length-1];if(!SM.plain)l.v-=3.2+p*7;P=0;lastAct=SM.now();
+function leap(){if(T.st!=='누름')return;const p=P,h=p*jump();T.st='차기';T.t=SM.now();T.h=h;T.p=p;T.ok=!!cake&&SM.now()>cake.at+250&&h>cake.l.h*TW*1.04;const l=L[L.length-1];if(!SM.plain)l.v-=3.2+p*7;P=0;lastAct=SM.now();
  S.tone(l.note*.8,l.note*(1.5+p*1.3),.16+p*.16,.34,0,'sine',l.note*.12);if(l.n==='찹쌀떡'||l.n==='인절미')S.noise(700,.12,.25,0,3,1600);SM.buzz(8)}
-function lift(){T.st='날기';T.vy=Math.sqrt(2*G*Math.max(T.h,TW*.03));T.up=T.vy/G;T.spin=T.p>.93&&T.ok&&!SM.calm?1:0;T.rot=0;if(T.ok){cake.go=SM.now();cake.dur=T.up*930}}
+function lift(){T.st='날기';T.vy=Math.sqrt(2*G*Math.max(T.h,TW*.09));T.up=T.vy/G;T.spin=T.p>.93&&T.ok&&!SM.calm?1:0;T.rot=0;if(T.ok){cake.go=SM.now();cake.dur=T.up*930}}
 function land(){const v=T.vy,big=cl(-v/(TW*5),.15,1.1),l=L[L.length-1],now=SM.now();T.st='서기';T.vy=0;T.rot=0;T.spin=0;T.y=topY();if(!SM.plain){L.slice().reverse().forEach((q,k)=>{if(k<9)waves.push({t:now+k*42,l:q,v:big*8.5*.74**k*(q.soft/.45)})});T.sv+=big*9;T.dv+=big*9;swv+=(T.ok?cakeSide*-1:R(-.4,.4))*big*TW*.55;T.sm=now+260;
   puff(l,big);const n=l.note;S.tone(n*1.15,n*.42,.17,.5*big+.12);S.noise(l.n==='시루떡'?500:l.n==='도토리묵'?900:320,.12,.55*big,0,.8,140);if(l.n==='도토리묵')S.tone(n*1.5,n*1.1,.5,.13,.05,'triangle',45);if(l.n==='인절미')S.noise(3200,.3,.11,.03,.5,1500);SM.buzz(6+big*12)}
- if(T.ok){T.ok=false;l.tag=now;if(l.n==='달'){done=now;for(let i=0;i<7;i++)S.tone([523,587,659,784,880,1047,1319][i],[523,587,659,784,880,1047,1319][i]*1.002,.7,.12,.18+i*.085);if(!SM.plain)for(let i=0;i<34;i++){const a=R(0,TAU),s=R(1.2,4)*TW;bits.push({x:0,y:T.y,vx:Math.cos(a)*s,vy:Math.abs(Math.sin(a))*s,r:R(.018,.045)*TW,c:i%3?'#ffe9a3':'#fff',k:'별',a:0,t:R(.9,1.5),g:.35})}}else nextCake(260)}
- else if(used&&T.h>TW*.1&&cake)said={t:now}}
+ if(T.ok){T.ok=false;miss=0;l.tag=now;if(l.n==='달'){done=now;for(let i=0;i<7;i++)S.tone([523,587,659,784,880,1047,1319][i],[523,587,659,784,880,1047,1319][i]*1.002,.7,.12,.18+i*.085);if(!SM.plain)for(let i=0;i<34;i++){const a=R(0,TAU),s=R(1.2,4)*TW;bits.push({x:0,y:T.y,vx:Math.cos(a)*s,vy:Math.abs(Math.sin(a))*s,r:R(.018,.045)*TW,c:i%3?'#ffe9a3':'#fff',k:'별',a:0,t:R(.9,1.5),g:.35})}}else nextCake(260)}
+ else if(used&&cake&&now>cake.at+250){miss++;said={t:now}}}
 let cakeSide=1;
 function puff(l,b){const n=(l.n==='인절미'||l.n==='찹쌀떡'?22:l.n==='도토리묵'?3:9)*b+3|0;for(let i=0;i<n;i++){const s=i%2?1:-1,pow=l.n==='인절미'||l.n==='찹쌀떡';bits.push({x:s*R(.18,.5)*TW,y:T.y+R(-.03,.03)*TW,vx:s*R(.4,2.3)*TW*b,vy:R(.3,pow?1.5:2.6)*TW*b,r:R(.012,pow?.07:.026)*TW,c:l.dust,k:pow?'가루':'조각',a:0,t:R(.45,.95),g:pow?.12:1})}}
 /* ---------- 힘 ---------- */
@@ -91,7 +94,7 @@ function step(dt,now){const pl=SM.plain;
  T.hv+=((-T.sv*.02+(T.st==='날기'?T.vy/TW*-.012:0)-T.hd)*300-T.hv*13)*dt;T.hd=cl(T.hd+T.hv*dt,-.12,.16);if(pl)T.hd=T.sq=0;
  cam+=(rest()-cam)*(1-Math.exp(-dt*4.2));
  for(const b of bits){b.a+=dt;b.vx*=Math.exp(-dt*(b.k==='가루'?4.5:1.2));b.vy-=G*b.g*.7*dt;if(b.k==='가루')b.vy*=Math.exp(-dt*4.5);b.x+=b.vx*dt;b.y+=b.vy*dt}bits=bits.filter(b=>b.a<b.t);
- const ok=cake&&P*TW*1.12>cake.l.h*TW*1.04;if(ok&&!line&&T.st==='누름'){S.kkak();SM.buzz(7);birdT=now}line=ok&&T.st==='누름'?1:0}
+ const ok=cake&&P*jump()>cake.l.h*TW*1.04;if(ok&&!line&&T.st==='누름'){S.kkak();SM.buzz(7);birdT=now}line=ok&&T.st==='누름'?1:0}
 let lastLand=-1e9;
 /* ---------- 떡 그리기: 앞면과 윗면 ---------- */
 function shape(l,w,h,dip){const c=Math.max(0,l.c),b=w*(1+.62*c-.25*Math.max(0,-l.c)),x=w/2+(b-w)*.36,X=b/2+(b-w)*.12,r=mix(Math.min(h*.3,TW*.075)*(l.n==='찹쌀떡'?1.75:l.n==='인절미'?1.3:1),h*.5,cl(c*2.2,0,1)),q=x-r*.6,p=new Path2D();p.moveTo(-q,0);p.quadraticCurveTo(-X,0,-X,-r);p.lineTo(-X,-h+r);p.quadraticCurveTo(-X,-h,-q,-h);p.bezierCurveTo(-x*.5,-h,-x*.52,-h+dip,0,-h+dip);p.bezierCurveTo(x*.52,-h+dip,x*.5,-h,q,-h);p.quadraticCurveTo(X,-h,X,-h+r);p.lineTo(X,-r);p.quadraticCurveTo(X,0,q,0);p.closePath();return{p,x,b:X,r:Math.min(r,TW*.1)}}
@@ -178,13 +181,13 @@ function stand(y,cx){ // 소반
 function paint(now){g.setTransform(D,0,0,D,0,0);const pl=SM.plain;sky(now);if(idx!==lastIdx){lastIdx=idx;numT=now}
  const cx=W/2,base=H*.655+cam;stand(base,cx);let y=base,acc=0;const n=L.length,tot=Math.max(1,rest()),off=k=>swx*(k**1.6);
  const bot=n>9?n-9:0;for(let i=0;i<n;i++){const l=L[i],h=lh(l),a=off(cl((i-bot)/(n-bot),0,1)),b=off(cl((i+1-bot)/(n-bot),0,1));if(y-h<H+40){
-   if(l.n!=='달'&&!l.hideTag){const s=i%2?1:-1,ta=l.tag?cl((now-l.tag)/260,0,1):1,z=cl(TW*.078,14,20),bx=cx+a*.5+s*(TW*.545);g.globalAlpha=ta*cl(1.6-l.c*7,0,1);g.fillStyle=CREAM;g.font=`700 ${z}px ${FF}`;const wd=g.measureText(l.n).width+22,over=cl(wd-(W/2-TW*.56),0,14);g.textAlign=s>0?'left':'right';g.textBaseline='middle';g.fillText(l.n,bx+s*(14-over),y-h*.5);if(!over)g.fillRect(s>0?bx:bx-9,y-h*.5-1,9,2);g.globalAlpha=1}
+   if(l.n!=='달'&&(i===n-1||i===n-2&&now-L[n-1].tag<260)){const s=i%2?1:-1,ta=i<n-1?1-(now-L[n-1].tag)/260:l.tag?cl((now-l.tag)/260,0,1):1,z=cl(TW*.085,16,24),bx=cx+a*.5+s*(TW*.545);g.globalAlpha=ta*cl(1.6-l.c*7,0,1);g.fillStyle=CREAM;g.font=`700 ${z}px ${FF}`;const wd=g.measureText(l.n).width+22,over=cl(wd-(W/2-TW*.56),0,14);g.textAlign=s>0?'left':'right';g.textBaseline='middle';g.fillText(l.n,bx+s*(14-over),y-h*.5);if(!over)g.fillRect(s>0?bx:bx-9,y-h*.5-1,9,2);g.globalAlpha=1}
    cakeDraw(l,y,cx+a,cx+b,i===n-1,i===n-1?T.dent:0)}y-=h}
  const tx=cx+off(1),ty=y,sy=base-T.y; // ty: 탑 꼭대기, sy: 발
  // 넘어야 할 높이
  if(cake&&now>cake.at){const l=cake.l,e=cl((now-cake.at)/(pl?300:520),0,1),en=1-(1-e)**3,s=cake.side,rx=mix(1.9,W>640?1.22:1.04,en)*TW,ox=cx+s*rx*cake.off,rt=base-rest(),by=rt+Math.sin(now*.003)*TW*.018*(cake.go==null&&!pl?1:0)*en-(cake.go!=null?Math.sin(cl(cake.off,0,1)*Math.PI)*TW*.06:TW*.03);
   const ny=rt-l.h*TW-TP*.42;if(T.st!=='날기'||!T.ok){g.globalAlpha=en;g.strokeStyle=line?'#ffd84a':'rgba(251,236,203,.75)';g.lineWidth=line?5:3;g.setLineDash(line?[]:[2,10]);g.lineCap='round';g.beginPath();g.moveTo(cx-s*TW*.66,ny);g.lineTo(cx+s*TW*.42,ny);g.stroke();g.setLineDash([]);
-   if(T.st==='누름'){const py=rt-TP*.42-P*TW*1.12,px=cx-s*TW*.66,k=TW*.052;g.strokeStyle=line?'#ffd84a':CREAM;g.lineWidth=3;g.beginPath();g.moveTo(px,rt-TP*.42);g.lineTo(px,py+k*1.6);g.stroke();const c=line?'#ffd84a':CREAM;el(px,py+k*.35,k*.95,k*.75,c);for(const a of[-.8,-.27,.27,.8])el(px+a*k*1.05,py-k*(.75-Math.abs(a)*.5),k*.32,k*.42,c)}g.globalAlpha=1}
+   if(T.st==='누름'){const py=rt-TP*.42-P*jump(),px=cx-s*TW*.66,k=TW*.052;g.strokeStyle=line?'#ffd84a':CREAM;g.lineWidth=3;g.beginPath();g.moveTo(px,rt-TP*.42);g.lineTo(px,py+k*1.6);g.stroke();const c=line?'#ffd84a':CREAM;el(px,py+k*.35,k*.95,k*.75,c);for(const a of[-.8,-.27,.27,.8])el(px+a*k*1.05,py-k*(.75-Math.abs(a)*.5),k*.32,k*.42,c)}g.globalAlpha=1}
   const vx=cake.go!=null?-s*(1-cake.off)*TW*.07:Math.sin(now*.0024)*TW*.012,bx=ox-s*TW*.16,bb=by-l.h*TW-TW*.4+Math.sin(now*.005)*3;g.strokeStyle='#e2543c';g.lineWidth=3;for(const k of[-.42,.42]){g.beginPath();g.moveTo(bx,bb+TW*.05);g.quadraticCurveTo(ox+k*TW*.5,by-l.h*TW-TW*.16,ox+k*l.w*TW*(l.n==='달'?.6:1),by-l.h*TW*(l.n==='달'?.8:1)-TP*(l.n==='달'?0:.4));g.stroke()}
   cakeDraw(l,by,ox-vx,ox+vx*.4,true,0);bird(bx,bb,1,now,s,cake.go!=null)}
  // 그림자와 호랑이. 발은 움푹한 자리의 앞 테두리에 가린다
@@ -193,7 +196,7 @@ function paint(now){g.setTransform(D,0,0,D,0,0);const pl=SM.plain;sky(now);if(id
  // 늘어나는 찰기
  const tl=L[n-1];if(!pl&&T.st==='날기'&&(tl.n==='찹쌀떡'||tl.n==='인절미')&&T.vy>0&&!cake?.stk){const d=-gap;if(d<TW*.42&&d>4){const k=1-d/(TW*.42);g.strokeStyle=tl.n==='찹쌀떡'?'#fffaf0':'#f7e3b4';g.lineCap='round';for(const s of[-.13,-.04,.06,.14]){g.lineWidth=TW*.035*k+1;g.beginPath();g.moveTo(tx+s*TW*1.2,mid);g.quadraticCurveTo(tx+s*TW*.6,mid-d*.5,tx+s*TW*.9,sy-TP*.25);g.stroke()}}}
  for(const b of bits){const k=b.a/b.t;g.globalAlpha=(b.k==='가루'?.75:1)*(1-k*k);const x=cx+b.x,yy=base-b.y-TP*.4,r=b.r*(b.k==='가루'?1+k*1.4:1);if(b.k==='별'){g.fillStyle=b.c;g.beginPath();for(let i=0;i<8;i++){const a=i*TAU/8+b.a*2,z=i%2?r*.42:r*1.3;g.lineTo(x+Math.cos(a)*z,yy+Math.sin(a)*z)}g.fill()}else el(x,yy,r,r*.85,b.c)}g.globalAlpha=1;
- g.textAlign='center';g.textBaseline='alphabetic';if(said&&now-said.t<900){const a=now-said.t,z=cl(TW*.13,22,34),k=pl?1:1-Math.exp(-a/70)*Math.cos(a/60);g.save();g.globalAlpha=cl((900-a)/200,0,1);g.translate(tx,sy-TW*.88);g.scale(k,k);g.font=`800 ${z}px ${FF}`;g.lineWidth=z*.3;g.lineJoin='round';g.strokeStyle='#0d3a33';g.strokeText('조금 더 꾹!',0,0);g.fillStyle='#ffd84a';g.fillText('조금 더 꾹!',0,0);g.restore()}
+ g.textAlign='center';g.textBaseline='alphabetic';if(said&&now-said.t<1300){const a=now-said.t,z=cl(TW*.125,22,34),k=pl?1:1-Math.exp(-a/70)*Math.cos(a/60);g.save();g.globalAlpha=cl((1300-a)/200,0,1);g.translate(tx,sy-TW*.96);g.scale(k,k);g.font=`800 ${z}px ${FF}`;const w=g.measureText('조금 더 꾹!').width/2+z*.62;g.fillStyle='#ffdf6b';g.beginPath();g.roundRect(-w,-z*1.16,w*2,z*1.68,z*.6);g.fill();g.beginPath();g.moveTo(-z*.34,z*.46);g.lineTo(z*.34,z*.46);g.lineTo(0,z*.95);g.fill();g.fillStyle='#5a2408';g.fillText('조금 더 꾹!',0,z*.03);g.restore()}
  if(done){const a=now-done,z=cl(TW*.2,30,54),k=pl?1:a<200?0:1-Math.exp(-(a-200)/90)*Math.cos((a-200)/75);g.save();g.translate(cx,H*.17);g.scale(k,k);g.font=`800 ${z}px ${FF}`;g.letterSpacing='-0.03em';g.lineJoin='round';g.fillStyle='#ffe9a3';g.fillText('달떡에 앉았다!',0,0);g.font=`700 ${z*.42}px ${FF}`;g.fillStyle=CREAM;g.letterSpacing='0px';if(a>1500)g.fillText('누르면 새 탑을 쌓아요',0,z*.85);g.restore()}
  if(fade>0){g.globalAlpha=fade;g.fillStyle='#0d3a33';g.fillRect(0,0,W,H);g.globalAlpha=1}}
 /* ---------- 손 ---------- */

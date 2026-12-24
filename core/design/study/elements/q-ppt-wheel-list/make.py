@@ -154,14 +154,14 @@ def check(f):
 # 그래서 모핑은 도는 각도만 바꾸면 되고, 도중에도 원둘레를 벗어나지 않는다.
 D = Deck('심장은 얼마나 빨리 뛸까')
 CX, R = 640, 1180                      # 바퀴 가운데와 반지름(px)
-STEP, PUSH = 10.4, 5.2                 # 이름 사이 각도, 고른 이름이 옆을 미는 각도
+STEP, PUSH, OUT = 9.8, 5.2, 9          # 이름 사이 각도, 고른 이름이 옆을 미는 각도, 둘째부터 화면 밖으로 더 미는 각도
 H = 142                                # 맥박 하나의 높이
 HALF = 32                              # 화면에 보이는 땅의 반쪽 각도. 온 폭 64도가 한 창
 def wheel(S, top, names, at, pick, c, big=64):
     cy = top+R; hub = (CX-R, top, 2*R, 2*R)
     S.pre('!!바퀴', 'ellipse', hub, c['wheel'], alt='이름이 적힌 바퀴')
     for i, nm in enumerate(names):
-        d = i-at; a = d*STEP+(PUSH*(1 if d > 0 else -1) if pick and d else 0)
+        d = i-at; side = (d > 0)-(d < 0); a = d*STEP+side*((PUSH if pick else 0)+(OUT if abs(d) >= (2 if pick else 3) else 0))
         if abs(a) > 178: a = math.copysign(178, a)
         on = pick and d == 0; w = 620; y = 34 if on else 62
         S.text(f'!!이름 {nm}', nm, (CX-w/2, top+y, w, 2*(R-y)), big if on else 28, c['on'] if on else c['off'], rot=a, bold=True, align='ctr')
@@ -176,20 +176,35 @@ def beats(S, top, per, n, c, h=H):
         b, y = wd/2, top+7                               # 아래는 땅에 이어지고 위로 갈수록 가늘다
         p = [('M', (CX-b, y)), ('C', (CX-b*.45, y-5), (CX-b*.2-1, top-hh*.35), (CX-1.6, top-hh)), ('L', (CX+1.6, top-hh)), ('C', (CX+b*.2+1, top-hh*.35), (CX+b*.45, y-5), (CX+b, y)), ('Z',)]
         S.path(f'!!한 번 {k:02d}', [p], c['beat'], None, 0, rot=a, box=(CX-R-h, top-h, 2*(R+h), 2*(R+h)))
-def page(names, at, c, num=None, unit='', say='', q='', per=0, note='', n=65, top=505, big=64, ms=2000, run=True, numsize=250, start=None):
+def ruler(S, top, color, tx):
+    """점이 달리는 길이자 화면 폭의 길이를 알리는 자. 바퀴와 한가운데가 같은 둥근 선"""
+    r = R+H+21; P = lambda a, q=r: (CX+q*math.sin(math.radians(a)), top+R-q*math.cos(math.radians(a)))
+    S.path('!!자', [[('M', P(-28))]+[('L', P(a)) for a in range(-27, 29)]], None, color, 2.5, dash='sysDot', alt=f'{tx}를 나타내는 자')
+    S.text('!!자의 길이', tx, (CX-170, top+R-r-56, 340, 2*(r+56)), 28, color, rot=19, bold=True, align='ctr')
+def page(names, at, c, num=None, unit='', say='', q='', per=0, note='', n=65, top=505, big=64, ms=2000, run=True, numsize=250, start=None, wide='화면 폭 3초', wait=None):
     if num:
         w = sum(.62 if ch.isdigit() else .3 for ch in num)*numsize*1.333
-        S = D.slide(c['bg'], num, (44, 0, 1230, 350), numsize, c['num'], note, lh=.95, sp=-6)
-    else: S = D.slide(c['bg'], q, (56, 36, 1100, 240), 76, c['num'], note, lh=1.15)
+        S = D.slide(c['bg'], num, (44, -44 if numsize > 300 else 0, 1230, 460 if numsize > 300 else 350), numsize, c['num'], note, lh=.95, sp=-6)
+    else: S = D.slide(c['bg'], q, (56, 18, 1100, 240), 76, c['num'], note, lh=1.15)
     beats(S, top, per, n, c); wheel(S, top, names, at, bool(num), c, big)
     t = S.title._element; S.t.remove(t); S.t.append(t)
+    if not num:                          # 가시 하나의 뜻을 첫 장에서 알린다
+        S.path('가시 하나를 가리키는 선', [[('M', (CX+12, top-H+6)), ('L', (CX+64, top-H-36))]], None, c['num'], 3)
+        S.text('가시 하나의 뜻', '솟은 줄 하나가 심장 한 번', (CX+76, top-H-58, 420, 46), 28, c['num'], bold=True)
     if num:
+        ruler(S, top, c['num'], wide)
         dot = S.pre('달리는 점', 'ellipse', (0, 0, 10, 10), c['run'], alt='3초 동안 왼쪽 끝에서 오른쪽 끝까지 달리는 점')
         S.t.remove(S.t[-1]); h = H+34
         dot = S.path('달리는 점', [oval(CX, top-h+13, 13, 13)], c['run'], None, 0, rot=-HALF, box=(CX-R-h, top-h, 2*(R+h), 2*(R+h)), alt='창 하나를 달리는 점')
         S.grow(t.nvSpPr.cNvPr.get('id'), 320)
-        S.fade(S.text('단위', unit, (44+w+34, 84 if num == '1,260' else 116, 1190-w, 70), 40, c['num'], bold=True), 250)
-        S.fade(S.text('풀이', say, (44+w+34, 166 if num == '1,260' else 200, 1190-w, 110), 30, c['num'], lh=1.22), 300)
+        uy, us, ss = (84, 40, 30) if num == '1,260' else (34, 48, 34) if numsize > 300 else (116, 40, 30)
+        S.fade(S.text('단위', unit, (44+w+34, uy, 1190-w, 80), us, c['num'], bold=True), 250)
+        S.fade(S.text('풀이', say, (44+w+34, uy+us*2.05, 1190-w, 130), ss, c['num'], lh=1.22), 300)
+        if wait:                         # 다음 한 번까지 기다리는 시간. 진한 토막이 화면 폭 3초
+            x, y, ww = 44+w+34, 286, 1236-(44+w+34); S.fade(S.pre('기다림', 'rect', (x, y, ww, 26), mix(c['bg'], c['wheel'], .35), alt=f'다음 한 번까지 {wait}초'), 200)
+            S.fade(S.pre('기다림 속 3초', 'rect', (x, y, ww*3/wait, 26), c['run']), 200, together=True)
+            S.fade(S.text('3초', '3초', (x, y+32, 90, 40), 24, c['num'], bold=True), 200, together=True)
+            S.fade(S.text('끝', f'{wait}초', (x+ww-120, y+32, 120, 40), 24, c['num'], bold=True, align='r'), 200, together=True)
         if run: S.fade(dot, 100); S.spin(dot, 2*HALF, run, together=False)
     S.finish(ms)
 
@@ -200,13 +215,13 @@ C2 = dict(bg='BFE3EC', wheel='0E4C6D', beat='0E4C6D', num='06263A', on='FFFFFF',
 C3 = dict(bg='FFD9C7', wheel='B3123A', beat='B3123A', num='2A0A08', on='FFFFFF', off='FFD0DA', run='2A0A08')
 page(ANI, 8, C0, q='벌새의 심장은\n1분에 몇 번 뛸까', per=12, note='가벼운 동물부터 무거운 동물까지 한 줄로 바퀴에 적었다. 숫자를 하나씩 적게 한 다음 넘긴다. 땅에 솟은 줄 하나가 심장 한 번이라고 미리 말한다.')
 page(ANI, 1, C1, '1,260', '1분에 뛰는 횟수', '가장 빠를 때 기록.\n솟은 줄은 3초 치', per=63, run=3000, numsize=215, note='파란목벌새, 1초에 21번까지 뛴다(미국야생동물연맹). 쉬거나 잠잘 때는 훨씬 느리다. 점이 3초에 화면을 지나가는 동안 줄 63개를 넘는다. 세어 보라고 하면 포기한다.')
-page(ANI, 16, C2, '2', '1분에 뛰는 횟수', '깊이 잠수했을 때 가장 느린 값.\n다음 한 번은 30초 뒤에 온다', per=.1, run=3000, note='대왕고래, 잠수 중 가장 낮은 값 2번. 물 위에서는 25~37번까지 오른다(Goldbogen 외 2019, PNAS). 점이 다 지나도록 줄이 하나뿐이다. 그대로 잠깐 조용히 둔다.')
+page(ANI, 16, C2, '2', '1분에 뛰는 횟수', '깊이 잠수했을 때 가장 느린 값.\n다음 한 번은 30초 뒤에 온다', per=.1, run=3000, numsize=340, wait=30, note='대왕고래, 잠수 중 가장 낮은 값 2번. 물 위에서는 25~37번까지 오른다(Goldbogen 외 2019, PNAS). 점이 다 지나도록 줄이 하나뿐이다. 그대로 잠깐 조용히 둔다.')
 page(ANI, 10, C3, '70', '1분에 뛰는 횟수', '가만히 앉아 있을 때.\n손목을 짚고 점과 견줘 보자', per=3.5, run=3000, note='사람이 쉴 때는 대개 1분에 60~100번이다. 70은 그 안의 한 값. 손목을 짚고 3초에 몇 번인지 세게 한다.')
 BUG = '유산균 고초균 대장균 포도상구균 콜레라균 살모넬라 효모 아메바 짚신벌레 유글레나 클로렐라 붉은빵곰팡이 결핵균'.split()
 K1 = dict(bg='D6F0B2', wheel='14613C', beat='14613C', num='0B2A1A', on='FFFFFF', off='BFE6CB', run='E0218A')
 K2 = dict(bg='FBE3A6', wheel='9A4A12', beat='9A4A12', num='2E1504', on='FFFFFF', off='F6D9BE', run='14613C')
 K3 = dict(bg='C9D6DB', wheel='26343B', beat='26343B', num='10181C', on='FFFFFF', off='B9CAD2', run='E5341D')
-page(BUG, 2, K1, '72', '하루에 나뉘는 횟수', '먹이가 넉넉하면 20분마다 나뉜다.\n이번에는 화면 폭이 하루', per=72, n=73, run=2400, note='같은 틀에 다른 내용. 대장균이 먹이가 넉넉하고 따뜻할 때의 값이고 장 속에서는 훨씬 느리다. 바퀴의 이름은 순서 없이 늘어놓았다. 줄 하나가 한 번 나뉨이다. 이번에는 화면 폭이 24시간.')
-page(BUG, 6, K2, '16', '하루에 나뉘는 횟수', '먹이가 넉넉하면\n한 시간 반에 한 번꼴로 나뉜다', per=16, n=73, run=2400, note='효모는 70~140분에 한 번(Key Numbers for Cell Biologists). 90분으로 셈하면 하루 16번이다.')
-page(BUG, 12, K3, '1', '하루에 나뉘는 횟수', '한 번 나뉘는 데 18~24시간.\n약도 여섯 달쯤 먹는다', per=1.33, n=73, run=2400, note='결핵균은 먹이가 넉넉해도 18~24시간에 한 번(Logsdon과 Aldridge 2018). 느리게 나뉘는 균은 약이 듣는 때도 드물다. 약이 듣는 결핵은 대개 여섯 달 치료하고 처방에 따라 넉 달이나 아홉 달도 있다(미국 질병통제예방센터).')
+page(BUG, 2, K1, '72', '하루에 나뉘는 횟수', '먹이가 넉넉하면 20분마다 나뉜다.\n이번에는 화면 폭이 하루', per=72, n=73, wide='화면 폭 하루', run=2400, note='같은 틀에 다른 내용. 대장균이 먹이가 넉넉하고 따뜻할 때의 값이고 장 속에서는 훨씬 느리다. 바퀴의 이름은 순서 없이 늘어놓았다. 줄 하나가 한 번 나뉨이다. 이번에는 화면 폭이 24시간.')
+page(BUG, 6, K2, '16', '하루에 나뉘는 횟수', '먹이가 넉넉하면\n한 시간 반에 한 번꼴로 나뉜다', per=16, n=73, wide='화면 폭 하루', run=2400, note='효모는 70~140분에 한 번(Key Numbers for Cell Biologists). 90분으로 셈하면 하루 16번이다.')
+page(BUG, 12, K3, '1', '하루에 나뉘는 횟수', '한 번 나뉘는 데 18~24시간.\n약도 여섯 달쯤 먹는다', per=1.33, n=73, wide='화면 폭 하루', numsize=340, run=2400, note='결핵균은 먹이가 넉넉해도 18~24시간에 한 번(Logsdon과 Aldridge 2018). 느리게 나뉘는 균은 약이 듣는 때도 드물다. 약이 듣는 결핵은 대개 여섯 달 치료하고 처방에 따라 넉 달이나 아홉 달도 있다(미국 질병통제예방센터).')
 D.P.save('demo.pptx'); shrink('demo.pptx'); check('demo.pptx')

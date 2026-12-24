@@ -203,7 +203,9 @@ def leaf():
             w = R.uniform(34, 52); x1 = x+w
             if tag == '아래' and x < 18 < x1+16: x1 = 18
             if tag == '아래' and x == 18: x = 62; x1 = x+w
-            L.append((f'!!{tag} 겉껍질 {i}', [curve(rcell(x+.5, y0+R.uniform(-.8, .8), x1-.5, y1+R.uniform(-1, 1), 6, R))], SKIN, SKINL, .9, 0)); x = x1; i += 1
+            L.append((f'!!{tag} 겉껍질 {i}', [curve(rcell(x+.5, y0+R.uniform(-.8, .8), x1-.5, y1+R.uniform(-1, 1), 6, R))], SKIN, SKINL, .9, 0))
+            if (i % 3 == 1 and x1 < 18) or x == 62 or (tag == '위' and i % 4 == 2) or (x > 62 and i % 3 == 0): L.append((f'!!{tag} 겉껍질 핵 {i}', [oval(x1-9, (y0+y1)/2+3, 4.2, 3.1, -.3)], NUC, None, 0, 0))
+            x = x1; i += 1
     # 울타리 세포. 주인공 세포는 62~96
     x, i, pal = -338, 0, []
     while x < 340:
@@ -300,13 +302,18 @@ def gut():
         for a, b in zip(md[1:-2], md[2:-1]):
             n = max(1, int(math.hypot(b[0]-a[0], b[1]-a[1])//9))
             pts += [(a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n, math.atan2(b[1]-a[1], b[0]-a[0])) for k in range(n)]
+        sep = []                                       # 세포와 세포 사이의 벽. 가까이 볼 세포 열 말고도 모든 융털에 긋는다
+        for (a, b, t), (a2, b2, _) in zip(pts, pts[1:]):
+            mx, my, u, v = (a+a2)/2, (b+b2)/2, -math.sin(t)*11.5, math.cos(t)*11.5
+            if not (hero and mx < 262 and -143 < my < -57): sep.append([('M', (mx-u, my-v)), ('L', (mx+u, my+v))])
+        L.append((f'!!세포 사이 벽 {i}', sep, None, mix(PINK, PL, .55), .55, hero))
         if hero: pts = [p for p in pts if not (p[0] < 262 and -141 < p[1] < -59)]
         L.append((f'!!세포핵 {i}', [oval(a, b, 5.2, 2.7, t+math.pi/2, 6) for a, b, t in pts], PUR, None, 0, hero))
         L.append((f'!!핏줄 {i}', [[('M', (x-9, base+90)), ('C', (x-14, base-h*.4), (x-20+ln, base-h*.6), (x-15+ln, base-h+66)), ('C', (x-6+ln, base-h+44), (x+10+ln, base-h+44), (x+17+ln, base-h+66)), ('C', (x+22+ln, base-h*.6), (x+14, base-h*.4), (x+13, base+90))]], None, 'D3163F', 6.5, hero))
     # 주인공 융털 왼쪽 벽의 세포 열과 그 겉의 솔. 세포 폭 8, 솔 길이 1, 굵기 0.1µm로 자에 맞춘다
     wall = lambda y: 190.2-(y+150)*.0157
     for m in range(10):
-        y = -140+m*8; X0 = wall(y+4)-2.3; L.append((f'!!벽 세포 {m}', [curve(rcell(X0, y+.1, X0+25, y+7.9, 1.3, R, .1))], 'F7B3C9', PL, .16, 1))
+        y = -140+m*8; X0 = wall(y+4)-2.3; L.append((f'!!벽 세포 {m}', [curve(rcell(X0, y+.1, X0+25, y+7.9, 1.3, R, .1))], 'F5A5C0', PL, .16, 1))
         L.append((f'!!벽 세포핵 {m}', [oval(X0+16.5, y+4, 4.8, 2.7)], PUR, mix(PUR, INK, .4), .12, 1))
         br = []
         for q in range(44): yy = y+.3+q*.172; br.append(poly([(X0+.1, yy-.055), (X0-.95, yy-.055), (X0-1.02, yy), (X0-.95, yy+.055), (X0+.1, yy+.055)]))
@@ -319,8 +326,17 @@ def mote(S, x, y, r, kind):                        # 따라가는 알갱이. 크
         S.pre('!!탄소', 'ellipse', (x-r, y-r, 2*r, 2*r), INK, 'FFFFFF', max(1, r*.09), alt='탄소 원자')
     else:
         S.path('!!포도당', [poly([(x+r*1.25*math.cos(math.radians(60*k)), y+r*1.25*math.sin(math.radians(60*k))) for k in range(6)])], 'FFC400', INK, max(1.5, r*.12), alt='포도당 한 알')
-SOFT = {CELL: ('E9F8F0', 'A9DCC8'), SKIN: ('FDE6EE', 'F0A9C4'), 'F08FB4': ('F9BBD2', 'E56C9B'), 'F7B3C9': ('FBD3DF', 'F08FB0'), 'BFE59A': ('DDF4BE', '9FD477')}
+SOFT = {CELL: ('E9F8F0', 'A9DCC8'), SKIN: ('FDE6EE', 'F0A9C4'), 'F08FB4': ('F9BBD2', 'E56C9B'), 'F5A5C0': ('F9C3D4', 'EE8AAC'), 'BFE59A': ('DDF4BE', '9FD477')}
 for _p in list(SOFT): SOFT[mix(_p, AIR, .8)] = tuple(mix(q, AIR, .8) for q in SOFT[_p])
+def minimap(S, cam):
+    """오른쪽 아래 작은 잎 그림. 붉은 네모가 지금 보는 자리"""
+    w, h = 176, 99; x, y, k = 1280-w-28, 720-h-28, w/520; X = lambda u: x+w/2+u*k; Y = lambda v: y+h/2+(v-78)*k
+    S.pre('!!작은 지도 바탕', 'rect', (x, y, w, h), AIR, INK, 2, alt='잎 전체에서 지금 보는 자리')
+    S.path('!!작은 지도 겉껍질', [poly([(x+1, Y(a)), (x+w-1, Y(a)), (x+w-1, Y(b)), (x+1, Y(b))]) for a, b in ((0, 19), (181, 199))], SKIN, None)
+    S.path('!!작은 지도 울타리', [poly([(X(u), Y(22)), (X(u+19), Y(22)), (X(u+19), Y(98)), (X(u), Y(98))]) for u in range(-254, 240, 25) if not 45 < u+10 < 62], mix(CELL, GREEN, .45), None)
+    S.path('!!작은 지도 해면', [oval(X(u), Y(v), 13*k, 11*k) for v in (118, 142, 166) for u in range(-240+(v % 4)*4, 250, 31) if not (6 < u < 88 and v > 128 or 34 < u < 74)], mix(CELL, GREEN, .3), None)
+    ww = max(12, cam[2]*k); hh = max(12, cam[2]*k*9/16)
+    S.pre('!!작은 지도 자리', 'rect', (X(cam[0])-ww/2, min(Y(cam[1])-hh/2, y+h-hh-2), ww, hh), None, HOT, 3.5)
 def stop(world, bg, cam, title, box, size, color, note, m, say=None, bar=None, kind='이산화탄소', pale=False, route=False, tags=(), ms=1800, **k):
     S = D.slide(bg, title, box, size, color, note, **k); C = Cam(S, *cam)
     ttl = S.title._element; S.t.remove(ttl)
@@ -331,6 +347,7 @@ def stop(world, bg, cam, title, box, size, color, note, m, say=None, bar=None, k
     fx = []
     if route:
         a = C.draw('지나온 길', [[('M', ROUTE[0])]+[('L', p) for p in ROUTE[1:]]], None, HOT, 0, lo=5, dash='sysDot', alt='이산화탄소가 지나온 길'); fx.append(('wipe', a, 1300))
+    if bg in (AIR, CELL) and cam[2] < 500: minimap(S, cam)
     mote(S, *C.p(m[:2]), m[2], kind)
     S.t.append(ttl)
     fx.append(('fade', ttl.nvSpPr.cNvPr.get('id'), 350)) if say or route else None
@@ -349,12 +366,12 @@ stop(W, AIR, (0, 78, 520), '이산화탄소 한 알은 잎 속 어디까지 들�
 stop(W, AIR, (62, 199, 88), '기공은 잎의 문이다', (500, 430, 720, 80), 58, INK,
      '기공. 두 문지기 세포가 물을 머금어 부풀면 벌어진다. 안쪽 벽이 두껍고 벽 속 섬유가 가로로 둘러 있어 바깥으로 휘는 것을 짚는다. 물 수백 알은 대학 생물 교재 Morris 외 29장의 어림이다.',
      (40, 207, 23), ('이산화탄소 한 알이 들어올 때\n물은 수백 알이 빠져나간다', (500, 545, 720, 100), 30), (20, '0.02mm', 60, 650))
-stop(W, AIR, (46, 143, 128), '문 안쪽은 빈방', (330, 206, 520, 80), 58, INK,
+stop(W, AIR, (46, 143, 150), '문 안쪽은 빈방', (385, 190, 520, 80), 58, INK,
      '세포 사이 빈틈으로 공기가 지난다. 빽빽한 위쪽과 성긴 아래쪽을 견주게 한다.',
-     (40, 163, 23), ('성긴 세포 사이로\n공기가 돌아다닌다', (330, 318, 520, 100), 30), (20, '0.02mm', 740, 630))
+     (41, 163, 23), ('성긴 세포 사이로\n공기가 돌아다닌다', (385, 302, 520, 100), 30), (20, '0.02mm', 740, 596))
 stop(W, AIR, (77, 60.5, 58), '엽록체는\n벽에 붙어 선다', (490, 170, 400, 160), 52, INK,
      '울타리 세포 하나. 가운데는 물주머니라 비어 보인다. 엽록체가 바깥 벽에 붙을수록 이산화탄소가 물속을 지나는 거리가 짧다.',
-     (57, 60.5, 27), ('공기와 가까울수록\n빨리 받는다', (490, 358, 400, 100), 30), (10, '0.01mm', 490, 510))
+     (58.6, 60.5, 27), ('공기와 가까울수록\n빨리 받는다', (490, 358, 400, 100), 30), (10, '0.01mm', 490, 510))
 stop(W, CELL, (71.2, 60.5, 19), '여기서 당이 된다', (650, 170, 600, 84), 62, INK,
      '초록 원반 더미가 빛을 받아 ATP와 NADPH를 만들고, 이산화탄소는 원반 바깥의 맑은 바탕에서 당으로 묶인다.',
      (65.53, 60.77, 16), ('빛은 초록 원반이 받고\n당은 그 둘레 맑은 곳에서\n만들어진다', (650, 296, 600, 190), 32), (2, '0.002mm', 650, 530))
