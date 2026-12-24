@@ -166,7 +166,7 @@ function fan() {
   const X6 = x(at(e6[S.path].d));
   el.innerHTML = `<svg role="img" aria-label="S&P 500의 지난 다섯 달과 앞으로 여섯 달의 폭"><path d="${band(1, 5)}" fill="#e3e9ec"/><path d="${band(2, 4)}" fill="#c9d5db"/>${g}${side}
 <path d="${h.map((p, i) => (i ? 'L' : 'M') + x(i - n) + ' ' + y(p[1])).join('')}" fill="none" stroke="#14232e" stroke-width="2.6" stroke-linejoin="round"/>${sc ? `<path d="${sc.way.map((r, i) => (i ? 'L' : 'M') + x(r[0]) + ' ' + y(r[1])).join('')}" fill="none" stroke="${TONE[sc.tone]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>` : ''}
-<circle cx="${x(0)}" cy="${y(last)}" r="6" fill="#14232e" stroke="#fff" stroke-width="2"/><text x="${x(0) - 8}" y="${y(Math.max(...h.slice(nw ? -45 : -14).map(p => p[1]))) - 12}" paint-order="stroke" stroke="#fff" stroke-width="4" text-anchor="end" font-size="${16 * Zt}" font-weight="800">${cm(last)}</text><text x="${X6}" y="${T - 7}" text-anchor="middle" font-size="${15 * Zt}" font-weight="800" fill="#7a1426">${esc(e6[S.path].when || md(e6[S.path].d))}</text></svg>`;
+<circle cx="${x(0)}" cy="${y(last)}" r="6" fill="#14232e" stroke="#fff" stroke-width="2"/><text x="${x(0) - 8}" y="${y(Math.max(...h.slice(nw ? -45 : innerWidth < 1240 ? -30 : -14).map(p => p[1]))) - 12}" paint-order="stroke" stroke="#fff" stroke-width="4" text-anchor="end" font-size="${16 * Zt}" font-weight="800">${cm(last)}</text><text x="${X6}" y="${T - 7}" text-anchor="middle" font-size="${15 * Zt}" font-weight="800" fill="#7a1426">${esc(e6[S.path].when || md(e6[S.path].d))}</text></svg>`;
 }
 const RK = { week: '이번 주', month: '한 달', quarter: '석 달', year: '내년 말까지' };
 function read() {
