@@ -1,0 +1,95 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover"><title>이삿날</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#3a49c9}
+.st{position:absolute;left:50%;top:50%;width:1366px;height:1024px;transform:translate(-50%,-50%);display:flex;gap:49px;justify-content:center;align-items:center}
+.ph{position:relative;width:390px;height:844px;border-radius:50px;overflow:hidden;box-shadow:0 0 0 5px #17171c;background:#fff}
+svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:Pretendard,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+.m{cursor:grab}.m.s{transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
+.pul{animation:pu 1.5s ease-in-out infinite}@keyframes pu{50%{opacity:.35}}
+.hint{animation:hi 2.6s cubic-bezier(.5,0,.3,1) infinite}@keyframes hi{0%,12%{transform:none;opacity:0}22%{opacity:1;transform:none}70%{transform:translate(42px,-258px);opacity:1}85%,100%{transform:translate(42px,-258px);opacity:0}}
+.rdy{animation:rd .9s ease-in-out infinite}@keyframes rd{50%{transform:translateY(-6px)}}
+.go .tk{transition:transform 1.5s cubic-bezier(.6,0,.9,.5);transform:translate(620px,-358px)}
+@media (max-width:600px){html,body{background:#fff}.st{position:fixed;inset:0;width:auto;height:auto;transform:none;display:block}.ph{display:none}.ph.live{display:block;width:100%;height:100%;border-radius:0;box-shadow:none}}
+</style>
+<div class="st"><div class="ph live"></div><div class="ph"></div><div class="ph"></div></div>
+<script>
+const I='#17171c',U=45,OX=196,OY=318;
+const P=(x,y,z)=>[+(OX+(x-y)*.866*U).toFixed(1),+(OY+(x+y)*.5*U-z*U).toFixed(1)];
+const pg=(a,f='#fff',w=3.4,e='')=>`<path d="M${a.map(q=>P(...q)).join('L')}Z" fill="${f}" ${w?`stroke="${I}" stroke-width="${w}" stroke-linejoin="round"`:''} ${e}/>`;
+const ln=(a,w=3.4,c=I)=>`<path d="M${a.map(q=>P(...q)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const W=['#fff','#fff','#fff'];
+const box=(x,y,z,w,d,h,c=W,t=3.4)=>pg([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],c[0],t)+pg([[x,y+d,z+h],[x+w,y+d,z+h],[x+w,y+d,z],[x,y+d,z]],c[1],t)+pg([[x+w,y,z+h],[x+w,y+d,z+h],[x+w,y+d,z],[x+w,y,z]],c[2],t);
+const ring=(f,n=36)=>Array.from({length:n},(_,i)=>f(i/n*6.2832));
+const disc=(x,y,z,r,c,t)=>pg(ring(a=>[x+Math.cos(a)*r,y+Math.sin(a)*r,z]),c,t);
+const wheel=(x,y,z,r,c,t)=>pg(ring(a=>[x,y+Math.cos(a)*r,z+Math.sin(a)*r]),c,t);
+const tube=(x,y,z,r1,r2,h,c,t=3.4)=>{const a=P(x,y,z),b=P(x,y,z+h),k=1.2247*U;return`<path d="M${b[0]-r2*k} ${b[1]}L${a[0]-r1*k} ${a[1]}A${r1*k} ${r1*k*.577} 0 0 0 ${a[0]+r1*k} ${a[1]}L${b[0]+r2*k} ${b[1]}Z" fill="${c[1]}" stroke="${I}" stroke-width="${t}" stroke-linejoin="round"/><path d="M${b[0]+r2*k*.35} ${b[1]}L${a[0]+r1*k*.35} ${a[1]+r1*k*.54}A${r1*k} ${r1*k*.577} 0 0 0 ${a[0]+r1*k-2} ${a[1]}L${b[0]+r2*k-2} ${b[1]}Z" fill="${c[2]}"/><ellipse cx="${b[0]}" cy="${b[1]}" rx="${r2*k}" ry="${r2*k*.577}" fill="${c[0]}" stroke="${I}" stroke-width="${t}"/>`};
+// 물건: 처음에는 색이 여기에만 있다
+const R=['#ff8f7a','#f4553f','#c42f30'],Y=['#fff0a0','#ffcf2b','#e29a0c'],T=['#e79a63','#c96f3a','#9a4a24'],B=['#a9e6ee','#57c0d6','#2587a8'],R2=['#ffa794','#f86a50','#c42f30'];
+const sofa=(x,y,z)=>[[.12,1.2],[2.55,1.2],[2.55,.12]].map(([a,b])=>box(x+a,y+b,z,.16,.16,.2,[I,I,I],2)).join('')+box(x,y,z+.2,2.9,.42,1.35,R)+box(x,y+.3,z+.2,.42,1.2,.92,R)+box(x+.42,y+.42,z+.2,2.06,1.02,.34,R)+box(x+.42,y+.42,z+.54,1.03,1.06,.24,R2)+box(x+1.45,y+.42,z+.54,1.03,1.06,.24,R2)+box(x+2.48,y+.3,z+.2,.42,1.2,.92,R);
+const lamp=(x,y,z)=>tube(x,y,z,.36,.36,.1,Y)+ln([[x,y,z+.12],[x,y,z+1.9]],10)+ln([[x,y,z+.14],[x,y,z+1.9]],4,'#ffcf2b')+tube(x,y,z+1.7,.56,.32,.8,Y);
+const leaf=(q,a,l,f)=>`<g transform="translate(${q}) rotate(${a})"><path d="M0 0C${-l*.36} ${-l*.3} ${-l*.3} ${-l*.8} 0 ${-l}C${l*.3} ${-l*.8} ${l*.36} ${-l*.3} 0 0Z" fill="${f}" stroke="${I}" stroke-width="3.2" stroke-linejoin="round"/><path d="M0 0V${-l*.72}" stroke="${I}" stroke-width="2.2" stroke-linecap="round"/></g>`;
+const plant=(x,y,z)=>{const q=P(x,y,z+.62);return[[-58,66,'#1f8a4c'],[56,68,'#17713f'],[-26,90,'#35ab5b'],[24,85,'#28964d'],[-86,48,'#35ab5b'],[84,49,'#1f8a4c'],[0,62,'#52c26c']].map(l=>leaf(q,...l)).join('')+tube(x,y,z,.28,.42,.64,['#5a2a16',T[1],T[2]])};
+const fridge=(x,y,z)=>box(x,y,z+.08,1.15,1.1,2.35,B)+ln([[x,y+1.1,z+1.55],[x+1.15,y+1.1,z+1.55]])+ln([[x+.2,y+1.1,z+1.75],[x+.2,y+1.1,z+2.1]],5.5)+ln([[x+.2,y+1.1,z+.9],[x+.2,y+1.1,z+1.35]],5.5);
+const D=1.1,TW=3.2,TL=4.5,TH=4.15;
+// 둘레: c가 0이면 선만, 1이면 색이 찬 세상
+function world(c){const t=2.3,k=(a,b='#fff')=>c?a:b;let s=c?'<rect x="-500" y="-600" width="1400" height="2100" fill="#7fdcc4"/>':'<rect x="-500" y="-600" width="1400" height="2100" fill="#fff"/>';
+ // 길
+ s+=pg([[-1.2,-20,0],[4.6,-20,0],[4.6,24,0],[-1.2,24,0]],k('#5661d6'),0)+ln([[-1.2,-20,0],[-1.2,24,0]],t)+ln([[4.6,-20,0],[4.6,24,0]],t)+ln([[5,-20,0],[5,24,0]],t);
+ if(c)s+=pg([[4.6,-20,0],[5,-20,0],[5,24,0],[4.6,24,0]],'#fff3d6',t);
+ for(let i=-14;i<20;i+=1.8)s+=ln([[4.6,i,0],[5,i,0]],t);
+ // 집: 왼쪽 위
+ const h=(x,y,w,d,z,a,b,r)=>pg([[x,y+d,0],[x+w,y+d,0],[x+w,y+d,z],[x,y+d,z]],k(a),t)+pg([[x+w,y,0],[x+w,y+d,0],[x+w,y+d,z],[x+w,y+d/2,z+1.2],[x+w,y,z]],k(b),t)+pg([[x-.2,y+d+.25,z-.16],[x+w+.25,y+d+.25,z-.16],[x+w+.25,y+d/2,z+1.35],[x-.2,y+d/2,z+1.35]],k(r),t)+[1,2,3].map(i=>{const f=i/4;return ln([[x-.2,y+d+.25-(d/2+.25)*f,z-.16+1.51*f],[x+w+.25,y+d+.25-(d/2+.25)*f,z-.16+1.51*f]],1.6)}).join('');
+ const win=(x,y,z)=>pg([[x,y,z],[x,y+.8,z],[x,y+.8,z+.9],[x,y,z+.9]],k('#bff0ff'),t)+ln([[x,y+.4,z],[x,y+.4,z+.9]],1.8);
+ s+=h(-7.5,-5.6,4,3.3,3.2,'#ff9fb0','#ff7d96','#e8344f');
+ s+=h(-7.4,-.2,3.6,3.4,2.7,'#ffe37a','#ffc62e','#ef6a2a')+pg([[-3.8,.9,0],[-3.8,2,0],[-3.8,2,1.8],[-3.8,.9,1.8]],k('#7b3fc4',I),t);
+ const tr=(x,y,z,f,g)=>{const q=P(x,y,0);return`<g transform="translate(${q}) scale(${z})" stroke="${I}" stroke-width="${t/z}" stroke-linejoin="round" stroke-linecap="round"><path d="M-8 0V-70H8V0Z" fill="${k('#a85a2c')}"/><path d="M0-210C52-190 66-120 44-76C24-48-24-48-44-76C-66-120-52-190 0-210Z" fill="${k(f)}"/><path d="M6-206C52-186 66-120 44-76C34-62 18-55 2-55C34-90 36-160 6-206Z" fill="${k(g)}" stroke="none"/><path d="M0-60V-150M0-96L20-120M0-112L-18-134" fill="none"/></g>`};
+ s+=tr(-2.6,4.6,.62,'#2fae62','#1c8a50')+tr(6.3,-3.4,.7,'#2fae62','#1c8a50')+tr(6.6,-.6,.5,'#ffb52b','#ef8a1c');
+ // 꽃은 색이 다 찼을 때만 보인다
+ if(c)s+=[[262,640,1.25,'#ff5d73'],[312,612,.9,'#fff'],[338,664,1.45,'#ffd21f'],[214,676,.85,'#fff'],[290,690,.8,'#ff5d73'],[364,596,.75,'#ffd21f'],[52,690,1.1,'#fff']].map(([x,y,z,f])=>`<g transform="translate(${x} ${y}) scale(${z})" stroke="${I}" stroke-width="${2.6/z}" stroke-linejoin="round" stroke-linecap="round"><path d="M0 0V30M0 24C-16 24-18 12-18 10C-6 10 0 16 0 24M0 28C14 28 16 18 16 16C6 16 0 20 0 28" fill="#1f9c5a"/>${[0,1,2,3,4].map(i=>`<ellipse cx="0" cy="-9" rx="7.500" ry="9.500" fill="${f}" transform="rotate(${i*72})"/>`).join('')}<circle r="5.500" fill="#ff8a2e"/></g>`).join('');
+ return s}
+function truck(c){const t=3.8,k=(a,b='#fff')=>c?a:b;let s='';
+ s+=pg([[-.1,-2.6,0],[TW+.5,-2.6,0],[TW+.5,TL+.3,0],[-.1,TL+.3,0]],c?'#3c46ab':'#ececef',0);
+ // 운전칸은 짐칸 앞벽 너머
+ s+=box(.1,-2.3,.55,TW-.1,2.2,2.5,['#ff9a4d','#ff7a2e','#f0591c'].map(q=>k(q)),t)+pg([[TW,-1.75,1.75],[TW,-.6,1.75],[TW,-.6,2.75],[TW,-1.75,2.75]],I,t)+ln([[TW,-.85,2.5],[TW,-1.15,2.0]],4,'#fff')+ln([[TW,-.75,1.45],[TW,-1.0,1.45]],5);
+ s+=pg([[TW,-2.2,.5],[TW,TL,.5],[TW,TL,D-.3],[TW,-2.2,D-.3]],k('#2b2f6e',I),t);
+ // 짐칸 두 벽, 바닥
+ s+=pg([[0,0,D],[0,TL,D],[0,TL,TH],[0,0,TH]],k('#ffe9a8'),t)+pg([[0,0,D],[TW,0,D],[TW,0,TH],[0,0,TH]],k('#ffd25e'),t);
+ for(let i=1;i<5;i++)s+=ln([[0,i*TL/5,D],[0,i*TL/5,TH]],1.8);for(let i=1;i<4;i++)s+=ln([[i*TW/4,0,D],[i*TW/4,0,TH]],1.8);
+ s+=pg([[-.12,TL,TH+.14],[-.12,-.12,TH+.14],[TW,-.12,TH+.14],[TW,0,TH+.14],[0,0,TH+.14],[0,TL,TH+.14]],k('#ff7a2e'),t)+pg([[TW,-.12,TH+.14],[TW,0,TH+.14],[TW,0,D],[TW,-.12,D]],k('#f0591c'),t)+pg([[-.12,TL,TH+.14],[0,TL,TH+.14],[0,TL,D],[-.12,TL,D]],k('#ff7a2e'),t);
+ s+=pg([[0,0,D],[TW,0,D],[TW,TL,D],[0,TL,D]],k('#e8a261'),t);for(let i=1;i<4;i++)s+=ln([[i*TW/4,0,D],[i*TW/4,TL,D]],1.8);
+ s+=pg([[TW,0,D],[TW,TL,D],[TW,TL,D-.36],[TW,0,D-.36]],k('#f0591c'),t)+pg([[-.12,TL,D],[TW,TL,D],[TW,TL,D-.36],[-.12,TL,D-.36]],k('#ff7a2e'),t);
+ s+=[.25,2.45].map(x=>pg([[x,TL,D-.06],[x+.5,TL,D-.06],[x+.5,TL,D-.3],[x,TL,D-.3]],k('#ff3d4f'),2)).join('');
+ return s}
+const wheels=c=>[TL-1.0,-1.25].map(y=>wheel(TW+.05,y,.52,.56,I,3.8)+wheel(TW+.09,y,.52,.28,c?'#ffd93b':'#fff',3.4)+wheel(TW+.1,y,.52,.08,I,1)).join('');
+// 놓일 자리 [짐칸], [땅에 놓인 자리], 이름, 색, 빈자리 색
+const M=[[sofa,[.15,1.5],[4.3,6.6],'소파','를','#e8412c','#ffe7e2'],[plant,[.75,3.85],[8.5,6.6],'화분','을','#1f8a4c','#e4f7e9'],[lamp,[2.45,.75],[8.75,5.1],'램프','를','#c47a00','#fff6cf']];
+let N=0;
+function make(el,pose){const id='q'+N++,$=s=>el.querySelector('.'+s);
+ el.innerHTML=`<svg viewBox="0 0 390 844"><defs><clipPath id="${id}"><path/></clipPath></defs>${world(0)}<g class="tk">${truck(0)}${wheels(0)}</g>
+ <g clip-path="url(#${id})">${world(1)}<g class="tk">${truck(1)}${wheels(1)}</g></g><path class="wv" fill="none" stroke="${I}" stroke-width="3.4"/>
+ <g class="tk"><g class="gh"></g><g class="in">${fridge(.3,.2,D)}</g></g><g class="it"></g><g class="hd"></g>
+ <text class="tx" x="195" y="90" text-anchor="middle" font-size="40" font-weight="800" fill="${I}" stroke="#fff" stroke-width="9" paint-order="stroke" stroke-linejoin="round"></text>
+ <g class="btn" role="button" aria-label="출발" style="cursor:pointer"></g></svg>`;
+ let n=0,lv=0,to=0,raf,live=!pose;const clip=el.querySelector('clipPath path'),wv=$('wv');
+ // 색은 물처럼 아래에서 차오른다
+ const HT=[-60,240,415,1500];
+ const fill=t=>{const y=844-lv,a=8;let d=`M-500 ${y}`;for(let x=-500;x<900;x+=52)d+=`q13 ${-a*2*Math.sin(t+x/104*3.14)-8} 26 0t26 0`;wv.setAttribute('d',d);clip.setAttribute('d',d+'V1500H-500Z')};
+ const up=()=>{lv+=(to-lv)*.06;fill(performance.now()/500);raf=requestAnimationFrame(up)};
+ const btn=()=>{const g=n/3,on=n==3;$('btn').innerHTML=`<g class="${on?'rdy':''}"><rect x="42" y="716" width="306" height="84" rx="42" fill="${I}"/><rect x="42" y="706" width="306" height="84" rx="42" fill="#fff" stroke="${I}" stroke-width="5"/>${on?`<rect x="44.500" y="708.500" width="301" height="79" rx="39.500" fill="#ffd21f"/>`:''}${on?`<text x="178" y="763" text-anchor="middle" font-size="42" font-weight="900" fill="${I}">출발</text><path d="M234 728L262 748L234 768Z" fill="${I}" stroke="${I}" stroke-width="7" stroke-linejoin="round"/>`:[0,1,2].map(i=>{const x=118+i*77,q=i<n;return`<circle cx="${x}" cy="748" r="24" fill="${q?['#f4553f','#35ab5b','#ffcf2b'][i]:'#fff'}" stroke="${q?I:'#8a8a94'}" stroke-width="4" ${q?'':'stroke-dasharray="7 6"'}/>${q?`<path d="M${x-10} 748l8 9 13-17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`:''}`}).join('')}</g>`};
+ const ghost=()=>{const g=$('gh');if(n>2){g.innerHTML='';$('tx').innerHTML='다 실었다!';return}const[f,a,,nm,j,c,l]=M[n];g.innerHTML=`<g class="pul">${f(a[0],a[1],D)}</g>`;g.querySelectorAll('path,ellipse').forEach(e=>{e.setAttribute('fill',e.getAttribute('fill')=='none'?'none':l);e.setAttribute('stroke',c);e.setAttribute('stroke-width',3);e.setAttribute('stroke-dasharray','7 5')});$('tx').innerHTML=`<tspan fill="${c}">${nm}</tspan>${j} 실어요`};
+ const inn=()=>{const g=[fridge(.3,.2,D)];if(n>2)g.push(lamp(...M[2][1],D));if(n>0)g.push(sofa(...M[0][1],D));if(n>1)g.push(plant(...M[1][1],D));$('in').innerHTML=g.join('')};
+ const items=()=>{const g=$('it');g.innerHTML='';[2,0,1].forEach(i=>{if(i<n)return;const[f,a,b]=M[i],G=document.createElementNS('http://www.w3.org/2000/svg','g');const sh=i?disc(b[0]+.1,b[1]+.1,0,.6,'rgba(23,23,28,.15)',0):pg([[b[0]-.1,b[1],0],[b[0]+3.05,b[1],0],[b[0]+3.05,b[1]+1.75,0],[b[0]-.1,b[1]+1.75,0]],'rgba(23,23,28,.15)',0);
+  G.innerHTML=`<g class="sh">${sh}</g><g class="m">${f(b[0],b[1],0)}</g>`;g.append(G);const m=G.lastChild;G.dataset.i=i;
+  if(pose){if(pose==1&&i==n){m.style.transform='translate(-46px,-176px)';hand(296,392)}return}
+  const A=P(b[0],b[1],0),Q=P(a[0],a[1],D),d=[Q[0]-A[0],Q[1]-A[1]];let s0,x=0,y=0;const mv=()=>m.style.transform=`translate(${x}px,${y}px)`;
+  m.onpointerdown=e=>{s0=pt(e);m.classList.remove('s');m.setPointerCapture(e.pointerId);$('hd').innerHTML='';snd(330,.1)};
+  m.onpointermove=e=>{if(!s0)return;const q=pt(e);x=q[0]-s0[0];y=q[1]-s0[1];mv()};
+  m.onpointerup=m.onpointercancel=()=>{if(!s0)return;s0=0;m.classList.add('s');if(i==n&&Math.hypot(x-d[0],y-d[1])<110){[x,y]=d;mv();n++;setTimeout(()=>{G.remove();inn();ghost();btn();to=HT[n]+(n<3?0:0)},260);[392,494,587].slice(0,n).forEach((f,i)=>setTimeout(()=>snd(f,.22),i*90))}else{x=y=0;mv();snd(160,.12)}}})};
+ const hand=(x,y,c='')=>$('hd').innerHTML=`<g transform="translate(${x} ${y})" pointer-events="none"><g class="${c}"><path d="M-10 6a10 10 0 0 1 20 0V34c4-7 17-6 18 3c5-5 16-3 17 5c6-3 15 0 15 8V72c0 19-13 32-32 32H22C7 104-2 96-10 84L-29 57c-6-10 6-18 13-10L-10 54Z" fill="#fff" stroke="${I}" stroke-width="4.500" stroke-linejoin="round"/><path d="M28 38V54M45 44V58" stroke="${I}" stroke-width="4" stroke-linecap="round"/></g></g>`;
+ const pt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.firstChild.getScreenCTM().inverse());return[q.x,q.y]};
+ const start=k=>{n=k;to=lv=HT[k];inn();ghost();btn();items();fill(1)};start(pose==1?2:pose==2?3:0);
+ $('btn').onclick=()=>{if(n<3||pose)return;const s=el.firstChild;s.classList.add('go');[262,330,392,523].forEach((f,i)=>setTimeout(()=>snd(f,.25),i*120));setTimeout(()=>{s.classList.remove('go');lv=0;start(0)},1900)};
+ if(live){hand(128,610,'hint');up();el._s=()=>n}}
+let AC;const snd=(f,d=.12)=>{try{AC=AC||new AudioContext;const o=AC.createOscillator(),v=AC.createGain(),n=AC.currentTime;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.14,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(v).connect(AC.destination);o.start();o.stop(n+d)}catch(e){}};
+document.querySelectorAll('.ph').forEach((e,i)=>make(e,i));
+</script></html>
