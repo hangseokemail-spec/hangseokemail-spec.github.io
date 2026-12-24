@@ -2534,6 +2534,8 @@
   },
   {
    "name": "nd-telegram",
+   "starve_min": 240,
+   "starve_why": "12/24 a-takeover: 남은 PDF 37건을 이어 받으라고 08:49에 깨웠으나 10:06까지 차례가 안 옴(줄 대기만) — 네 시간 넘게 안 돌았으면 맨 앞. 아침 발행 순서는 늘 앞",
    "workflow": "collect.yml",
    "lane": "paper",
    "repo": "news-data",
