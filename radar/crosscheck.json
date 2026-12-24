@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-24T13:29+09:00",
+ "built": "2026-12-24T14:05+09:00",
  "days": 21,
  "n": 7,
  "semi": {
@@ -189,6 +189,15 @@
     "src": "대만 거래소 월매출 공시",
     "unit": "전년 같은 달 대비 %"
    },
+   "cus:8542:ALL": {
+    "name": "한국 반도체(집적회로) 수출 전체",
+    "month": "2026-11",
+    "yoy": 228.0,
+    "kg_yoy": 14.7,
+    "unit_price_yoy": 185.9,
+    "src": "관세청 품목별 국가별 수출",
+    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
+   },
    "cus:854232:US": {
     "name": "한국 메모리 수출 미국행",
     "month": "2026-11",
@@ -222,15 +231,6 @@
     "yoy": 462.7,
     "kg_yoy": 9.9,
     "unit_price_yoy": 411.9,
-    "src": "관세청 품목별 국가별 수출",
-    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
-   },
-   "cus:8542:ALL": {
-    "name": "한국 반도체(집적회로) 수출 전체",
-    "month": "2026-11",
-    "yoy": 228.0,
-    "kg_yoy": 14.7,
-    "unit_price_yoy": 185.9,
     "src": "관세청 품목별 국가별 수출",
     "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
    },
@@ -349,7 +349,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-20",
       "next_est": true,
-      "rank": 8,
+      "rank": 10,
       "node_name": "클라우드"
      },
      {
@@ -733,7 +733,7 @@
   {
    "t": "MU",
    "ko": "마이크론",
-   "rank": 17,
+   "rank": 18,
    "call_date": "2026-12-17",
    "fq": "FY2027Q1",
    "chain": "ai_infra",
@@ -828,7 +828,7 @@
       "fq": "FY2026Q4",
       "next_date": "2027-02-11",
       "next_est": true,
-      "rank": 58,
+      "rank": 59,
       "node_name": "장비"
      },
      {
@@ -854,7 +854,7 @@
       "fq": "FY2027Q1",
       "next_date": "2027-01-27",
       "next_est": true,
-      "rank": 83,
+      "rank": 82,
       "node_name": "장비"
      }
     ]
@@ -870,7 +870,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-26",
      "next_est": true,
-     "rank": 18,
+     "rank": 17,
      "node_name": "메모리"
     },
     {
@@ -1664,7 +1664,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-20",
      "next_est": true,
-     "rank": 8,
+     "rank": 10,
      "node_name": "클라우드"
     },
     {
@@ -1773,18 +1773,18 @@
      "said_at": "2026-12-14"
     },
     {
-     "t": "META",
-     "ko": "메타",
-     "node": "cloud",
+     "t": "AVGO",
+     "ko": "브로드컴",
+     "node": "chip",
      "card": "call",
-     "line": "전망 상향. 그러나 이익률 2.1%p 하락",
-     "call_date": "2026-10-21",
-     "fq": "FY2026Q3",
-     "next_date": "2027-01-20",
+     "line": "전망 상향, 매출 성장 +86%→+97%로 빨라짐. 그러나 이익률 1.4%p 하락, 재고·매출채권이 매출보다 빠르게 증가 · 지난 전망을 넘김(4분기 연결 매출)",
+     "call_date": "2026-12-09",
+     "fq": "FY2026Q4",
+     "next_date": "2027-03-10",
      "next_est": true,
-     "rank": 8,
-     "rel": "customer",
-     "why": "오라클 콜(12/14): GPU 10만 개 이상 공급",
+     "rank": 9,
+     "rel": "supplier",
+     "why": "오라클 콜(12/14): 가속기를 오라클 클라우드에 도입",
      "conf": "said",
      "said_at": "2026-12-14"
     }
@@ -2009,7 +2009,7 @@
       "call_date": "2026-10-14",
       "fq": "FY2026Q3",
       "next_date": "2027-01-14",
-      "rank": 52,
+      "rank": 54,
       "node_name": "증권"
      },
      {
@@ -2035,7 +2035,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-13",
       "next_est": true,
-      "rank": 82,
+      "rank": 83,
       "node_name": "증권"
      },
      {
@@ -2048,7 +2048,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-14",
       "next_est": true,
-      "rank": 94,
+      "rank": 93,
       "node_name": "증권"
      },
      {
@@ -2112,7 +2112,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-26",
      "next_est": true,
-     "rank": 50,
+     "rank": 49,
      "node_name": "은행"
     },
     {
@@ -2124,7 +2124,7 @@
      "call_date": "2026-10-14",
      "fq": "FY2026Q3",
      "next_date": "2027-01-14",
-     "rank": 59,
+     "rank": 58,
      "node_name": "은행"
     },
     {
@@ -2137,7 +2137,7 @@
      "fq": "FY2026Q4",
      "next_date": "2027-02-16",
      "next_est": true,
-     "rank": 67,
+     "rank": 68,
      "node_name": "은행"
     },
     {
@@ -2164,7 +2164,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-13",
      "next_est": true,
-     "rank": 82,
+     "rank": 83,
      "rel": "partner",
      "why": "로열은행 콜(12/3): 자산운용 제휴",
      "conf": "said",
@@ -2288,7 +2288,7 @@
       "call_date": "2026-10-14",
       "fq": "FY2026Q3",
       "next_date": "2027-01-14",
-      "rank": 52,
+      "rank": 54,
       "node_name": "증권"
      },
      {
@@ -2314,7 +2314,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-13",
       "next_est": true,
-      "rank": 82,
+      "rank": 83,
       "node_name": "증권"
      },
      {
@@ -2327,7 +2327,7 @@
       "fq": "FY2026Q3",
       "next_date": "2027-01-14",
       "next_est": true,
-      "rank": 94,
+      "rank": 93,
       "node_name": "증권"
      },
      {
@@ -2391,7 +2391,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-26",
      "next_est": true,
-     "rank": 50,
+     "rank": 49,
      "node_name": "은행"
     },
     {
@@ -2416,7 +2416,7 @@
      "call_date": "2026-10-14",
      "fq": "FY2026Q3",
      "next_date": "2027-01-14",
-     "rank": 59,
+     "rank": 58,
      "node_name": "은행"
     },
     {
@@ -2429,7 +2429,7 @@
      "fq": "FY2026Q4",
      "next_date": "2027-02-16",
      "next_est": true,
-     "rank": 67,
+     "rank": 68,
      "node_name": "은행"
     }
    ],
@@ -2565,7 +2565,7 @@
       "fq": "FY2027Q3",
       "next_date": "2027-02-22",
       "next_est": true,
-      "rank": 53,
+      "rank": 52,
       "node_name": "데이터"
      },
      {
@@ -2618,7 +2618,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-20",
      "next_est": true,
-     "rank": 49,
+     "rank": 53,
      "node_name": "업무앱"
     },
     {
@@ -2631,7 +2631,7 @@
      "fq": "FY2026Q3",
      "next_date": "2027-01-20",
      "next_est": true,
-     "rank": 62,
+     "rank": 64,
      "node_name": "업무앱"
     },
     {
@@ -2708,7 +2708,7 @@
      "t": "ANT",
      "ko": "Anthropic",
      "node": "demand",
-     "rank": 10,
+     "rank": 8,
      "rel": "partner",
      "why": "어도비 콜(12/9): 클로드용 플러그인",
      "conf": "said",

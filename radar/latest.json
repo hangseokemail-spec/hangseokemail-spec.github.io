@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-24T13:29+09:00",
+ "built": "2026-12-24T14:05+09:00",
  "days": 400,
  "n": 136,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -13,7 +13,7 @@
    "period": "FY2027 1분기",
    "chain": "ai_infra",
    "node": "memory",
-   "rank": 17,
+   "rank": 18,
    "verdict": {
     "tag": null,
     "label": null,
@@ -264,17 +264,17 @@
      "at": "2026-12-14"
     },
     {
-     "ticker": "META",
-     "rel": "customer",
-     "conf": "said",
-     "line": "오라클 콜(12/14): GPU 10만 개 이상 공급",
-     "at": "2026-12-14"
-    },
-    {
      "ticker": "AVGO",
      "rel": "supplier",
      "conf": "said",
      "line": "오라클 콜(12/14): 가속기를 오라클 클라우드에 도입",
+     "at": "2026-12-14"
+    },
+    {
+     "ticker": "META",
+     "rel": "customer",
+     "conf": "said",
+     "line": "오라클 콜(12/14): GPU 10만 개 이상 공급",
      "at": "2026-12-14"
     },
     {
@@ -2062,7 +2062,7 @@
    "period": "FY2027 3분기",
    "chain": "ai_use",
    "node": "data",
-   "rank": 53,
+   "rank": 52,
    "verdict": {
     "tag": null,
     "label": null,
@@ -3091,7 +3091,7 @@
    "period": "FY2026 4분기",
    "chain": "consumer",
    "node": "leisure",
-   "rank": 64,
+   "rank": 62,
    "verdict": {
     "tag": null,
     "label": null,
@@ -3334,7 +3334,7 @@
    "period": "FY2026 4분기",
    "chain": "ai_infra",
    "node": "equip",
-   "rank": 58,
+   "rank": 59,
    "verdict": {
     "tag": null,
     "label": null,
@@ -4065,7 +4065,7 @@
    "period": "FY2027 2분기",
    "chain": "consumer",
    "node": "gadget",
-   "rank": 54,
+   "rank": 55,
    "verdict": {
     "tag": null,
     "label": null,
@@ -4752,7 +4752,7 @@
    "period": "FY2026 4분기",
    "chain": "ai_use",
    "node": "device",
-   "rank": 88,
+   "rank": 87,
    "verdict": {
     "tag": null,
     "label": null,
@@ -5554,14 +5554,14 @@
      "at": "2026-11-03"
     },
     {
-     "ticker": "META",
+     "ticker": "ANT",
      "rel": "customer",
      "conf": "said",
      "line": "AMD 콜(11/3): MI455X 랙 가동",
      "at": "2026-11-03"
     },
     {
-     "ticker": "ANT",
+     "ticker": "META",
      "rel": "customer",
      "conf": "said",
      "line": "AMD 콜(11/3): MI455X 랙 가동",
@@ -6373,17 +6373,17 @@
      "at": "2026-11-03"
     },
     {
-     "ticker": "META",
-     "rel": "partner",
-     "conf": "said",
-     "line": "부킹 콜(11/3): 메타 뮤즈에 오픈테이블·아고다 입점",
-     "at": "2026-11-03"
-    },
-    {
      "ticker": "ANT",
      "rel": "partner",
      "conf": "said",
      "line": "부킹 콜(11/3): AI 기술 협력 회사로 언급",
+     "at": "2026-11-03"
+    },
+    {
+     "ticker": "META",
+     "rel": "partner",
+     "conf": "said",
+     "line": "부킹 콜(11/3): 메타 뮤즈에 오픈테이블·아고다 입점",
      "at": "2026-11-03"
     },
     {
@@ -7009,7 +7009,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": 46,
+   "rank": 45,
    "verdict": {
     "tag": null,
     "label": null,
@@ -7698,7 +7698,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "energy",
-   "rank": 44,
+   "rank": 46,
    "verdict": {
     "tag": null,
     "label": null,
@@ -7776,7 +7776,7 @@
    "period": "FY2026 3분기",
    "chain": "economy",
    "node": "machine",
-   "rank": 51,
+   "rank": 48,
    "verdict": {
     "tag": null,
     "label": null,
@@ -8443,10 +8443,10 @@
      "at": "2026-10-28"
     },
     {
-     "ticker": "META",
+     "ticker": "ANT",
      "rel": "partner",
      "conf": "said",
-     "line": "구글 콜(10/28): 파이토치를 TPU에서 돌리게 함께 개발",
+     "line": "구글 콜(10/28): 직접, 그리고 브로드컴을 통해 함께 일함",
      "at": "2026-10-28"
     },
     {
@@ -8457,10 +8457,10 @@
      "at": "2026-10-28"
     },
     {
-     "ticker": "ANT",
+     "ticker": "META",
      "rel": "partner",
      "conf": "said",
-     "line": "구글 콜(10/28): 직접, 그리고 브로드컴을 통해 함께 일함",
+     "line": "구글 콜(10/28): 파이토치를 TPU에서 돌리게 함께 개발",
      "at": "2026-10-28"
     },
     {
@@ -8579,17 +8579,17 @@
      "at": "2026-12-01"
     },
     {
-     "ticker": "META",
-     "rel": "customer",
-     "conf": "said",
-     "line": "마이크로소프트 콜(10/28): MS 에이전트 표준을 회사 안에 도입",
-     "at": "2026-10-28"
-    },
-    {
      "ticker": "ANT",
      "rel": "partner",
      "conf": "said",
      "line": "마이크로소프트 콜(10/28): 코딩 에이전트가 MS 표준 채택",
+     "at": "2026-10-28"
+    },
+    {
+     "ticker": "META",
+     "rel": "customer",
+     "conf": "said",
+     "line": "마이크로소프트 콜(10/28): MS 에이전트 표준을 회사 안에 도입",
      "at": "2026-10-28"
     },
     {
@@ -8642,7 +8642,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "power",
-   "rank": 68,
+   "rank": 67,
    "verdict": {
     "tag": null,
     "label": null,
@@ -8733,7 +8733,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "network",
-   "rank": 75,
+   "rank": 76,
    "verdict": {
     "tag": null,
     "label": null,
@@ -8814,7 +8814,7 @@
    "period": "FY2027 1분기",
    "chain": "ai_infra",
    "node": "equip",
-   "rank": 83,
+   "rank": 82,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9470,7 +9470,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "memory",
-   "rank": 18,
+   "rank": 17,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9769,7 +9769,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "pharma",
-   "rank": 45,
+   "rank": 44,
    "verdict": {
     "tag": null,
     "label": null,
@@ -9846,7 +9846,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 50,
+   "rank": 49,
    "verdict": {
     "tag": null,
     "label": null,
@@ -10685,17 +10685,17 @@
      "at": "2026-10-22"
     },
     {
-     "ticker": "AVGO",
-     "rel": "customer",
-     "conf": "said",
-     "line": "블랙스톤 콜(10/22): 사모대출 거래",
-     "at": "2026-10-22"
-    },
-    {
      "ticker": "ANT",
      "rel": "partner",
      "conf": "said",
      "line": "블랙스톤 콜(10/22): 기업용 AI 합작사 오드",
+     "at": "2026-10-22"
+    },
+    {
+     "ticker": "AVGO",
+     "rel": "customer",
+     "conf": "said",
+     "line": "블랙스톤 콜(10/22): 사모대출 거래",
      "at": "2026-10-22"
     },
     {
@@ -10813,7 +10813,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "cloud",
-   "rank": 8,
+   "rank": 10,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11253,7 +11253,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "tools",
-   "rank": 48,
+   "rank": 50,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11340,7 +11340,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_use",
    "node": "apps",
-   "rank": 49,
+   "rank": 53,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11472,7 +11472,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_use",
    "node": "apps",
-   "rank": 62,
+   "rank": 64,
    "verdict": {
     "tag": null,
     "label": null,
@@ -11738,7 +11738,7 @@
    "period": "FY2026 3분기",
    "chain": "ai_infra",
    "node": "power",
-   "rank": 87,
+   "rank": 88,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12455,7 +12455,7 @@
    "period": "FY2026 3분기",
    "chain": "consumer",
    "node": "leisure",
-   "rank": 55,
+   "rank": 51,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12555,82 +12555,6 @@
    "url": "https://seoks.app/radar/v3/c/NFLX.html"
   },
   {
-   "t": "CB",
-   "ko": "처브",
-   "call_date": "2026-10-20",
-   "fq": "FY2026Q3",
-   "period": "FY2026 3분기",
-   "chain": "finance",
-   "node": "insure",
-   "rank": null,
-   "verdict": {
-    "tag": null,
-    "label": null,
-    "line": "매출 성장 +6.6%→+0.3%로 느려짐",
-    "why": [
-     "성장 느려짐(+6.6%→+0.3%)"
-    ]
-   },
-   "left": [
-    "데이터센터 착공이 인허가·전력·인력·공급망 병목에 막혀 있다. 그래서 건설보험 청약 물량과 가동 단계 보험 수요가 아직 나오지 않고 쌓여 있다.",
-    "재물보험 요율이 4.2% 내렸다. 위험을 사는 쪽의 가격 결정력이 약해지고 있다.",
-    "사이드카·브로커 퍼실리티 같은 대체자본이 담보력을 늘렸다. 공급이 수요를 넘어서면서 인수 규율이 느슨해질 위험이 커졌다."
-   ],
-   "changed": [
-    {
-     "kind": "risk",
-     "text": "경쟁 심화가 재물보험을 넘어 더 많은 특종보험 라인으로 확산되며 다수 영역에서 요율이 손해원가 상승을 따라가지 못하고 있다."
-    }
-   ],
-   "guide": [
-    {
-     "item": "북미 상업보험 성장률",
-     "value": "향후 분기 실질적 개선 전망",
-     "vs_prev": null
-    },
-    {
-     "item": "FY2026 연간 핵심 영업 유효세율",
-     "value": "19.5~20%",
-     "vs_prev": "유지"
-    }
-   ],
-   "said_vs_done": [],
-   "bneck": {
-    "volume": "3분기 전체 손해보험 수입보험료는 전년보다 1.9% 늘었다.",
-    "price": "북미 상업용 재물보험 요율이 4.2% 내렸다."
-   },
-   "warnings": [],
-   "numbers": {
-    "revenue": 16195.0,
-    "rev_yoy": 0.3,
-    "rev_yoy_prev": 6.6,
-    "eps": 7.3,
-    "period_end": "2026-09-30"
-   },
-   "reaction": {
-    "d1": -0.8,
-    "d1_excess": -1.3,
-    "d5": -0.4,
-    "base_date": "2026-10-20",
-    "d1_date": "2026-10-21",
-    "session": "amc"
-   },
-   "links": [
-    {
-     "ticker": "KKR",
-     "rel": "partner",
-     "conf": "said",
-     "line": "처브 콜(10/20): USI 보험 지분을 함께 매각",
-     "at": "2026-10-20"
-    }
-   ],
-   "tenq": null,
-   "next_date": null,
-   "api": true,
-   "made_at": "2026-12-10T23:58:21+09:00",
-   "url": "https://seoks.app/radar/v3/c/CB.html"
-  },
-  {
    "t": "ISRG",
    "ko": "인튜이티브서지컬",
    "call_date": "2026-10-20",
@@ -12638,7 +12562,7 @@
    "period": "FY2026 3분기",
    "chain": "health",
    "node": "device",
-   "rank": null,
+   "rank": 100,
    "verdict": {
     "tag": null,
     "label": null,
@@ -12722,6 +12646,82 @@
    "api": true,
    "made_at": "2026-12-19T22:46:57+09:00",
    "url": "https://seoks.app/radar/v3/c/ISRG.html"
+  },
+  {
+   "t": "CB",
+   "ko": "처브",
+   "call_date": "2026-10-20",
+   "fq": "FY2026Q3",
+   "period": "FY2026 3분기",
+   "chain": "finance",
+   "node": "insure",
+   "rank": null,
+   "verdict": {
+    "tag": null,
+    "label": null,
+    "line": "매출 성장 +6.6%→+0.3%로 느려짐",
+    "why": [
+     "성장 느려짐(+6.6%→+0.3%)"
+    ]
+   },
+   "left": [
+    "데이터센터 착공이 인허가·전력·인력·공급망 병목에 막혀 있다. 그래서 건설보험 청약 물량과 가동 단계 보험 수요가 아직 나오지 않고 쌓여 있다.",
+    "재물보험 요율이 4.2% 내렸다. 위험을 사는 쪽의 가격 결정력이 약해지고 있다.",
+    "사이드카·브로커 퍼실리티 같은 대체자본이 담보력을 늘렸다. 공급이 수요를 넘어서면서 인수 규율이 느슨해질 위험이 커졌다."
+   ],
+   "changed": [
+    {
+     "kind": "risk",
+     "text": "경쟁 심화가 재물보험을 넘어 더 많은 특종보험 라인으로 확산되며 다수 영역에서 요율이 손해원가 상승을 따라가지 못하고 있다."
+    }
+   ],
+   "guide": [
+    {
+     "item": "북미 상업보험 성장률",
+     "value": "향후 분기 실질적 개선 전망",
+     "vs_prev": null
+    },
+    {
+     "item": "FY2026 연간 핵심 영업 유효세율",
+     "value": "19.5~20%",
+     "vs_prev": "유지"
+    }
+   ],
+   "said_vs_done": [],
+   "bneck": {
+    "volume": "3분기 전체 손해보험 수입보험료는 전년보다 1.9% 늘었다.",
+    "price": "북미 상업용 재물보험 요율이 4.2% 내렸다."
+   },
+   "warnings": [],
+   "numbers": {
+    "revenue": 16195.0,
+    "rev_yoy": 0.3,
+    "rev_yoy_prev": 6.6,
+    "eps": 7.3,
+    "period_end": "2026-09-30"
+   },
+   "reaction": {
+    "d1": -0.8,
+    "d1_excess": -1.3,
+    "d5": -0.4,
+    "base_date": "2026-10-20",
+    "d1_date": "2026-10-21",
+    "session": "amc"
+   },
+   "links": [
+    {
+     "ticker": "KKR",
+     "rel": "partner",
+     "conf": "said",
+     "line": "처브 콜(10/20): USI 보험 지분을 함께 매각",
+     "at": "2026-10-20"
+    }
+   ],
+   "tenq": null,
+   "next_date": null,
+   "api": true,
+   "made_at": "2026-12-10T23:58:21+09:00",
+   "url": "https://seoks.app/radar/v3/c/CB.html"
   },
   {
    "t": "TSM",
@@ -12858,7 +12858,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 94,
+   "rank": 93,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13167,7 +13167,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 52,
+   "rank": 54,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13256,7 +13256,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 59,
+   "rank": 58,
    "verdict": {
     "tag": null,
     "label": null,
@@ -13361,7 +13361,7 @@
    "period": "FY2026 3분기",
    "chain": "finance",
    "node": "market",
-   "rank": 82,
+   "rank": 83,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14070,7 +14070,7 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "materials",
-   "rank": 76,
+   "rank": 75,
    "verdict": {
     "tag": null,
     "label": null,
@@ -14251,7 +14251,7 @@
    "period": "FY2026 4분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 67,
+   "rank": 68,
    "verdict": {
     "tag": null,
     "label": null,
