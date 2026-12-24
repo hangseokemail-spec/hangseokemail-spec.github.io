@@ -289,7 +289,7 @@
       const L_ = c_.c.length, small = W < 480, fs = mini ? 12 : 13; if (mini) { n = Math.min(L_, Math.max(45, Math.min(130, Math.round(W / 4.6)))); end = L_ }
       n = Math.min(L_, Math.max(20, n)); end = Math.max(n, Math.min(end, L_));
       const k0 = end - n, ahead = on.has('ich') && !mini ? Math.min(LAG, Math.round(n * .22)) : 0, N = n;
-      const R = mini ? 52 : small ? opt.tagw ? H < 340 ? 134 : 118 : 88 : opt.tagw || 94, xh = 20, TT = mini ? 4 : 14, ribbon = tf === 'd' && c_.s && !mini ? 8 : 0;
+      const R = mini ? 52 : small ? opt.tagw ? H < 340 ? 134 : 118 : 92 : Math.max(opt.tagw || 0, 104), xh = 20, TT = mini ? 4 : 14, ribbon = tf === 'd' && c_.s && !mini ? 8 : 0;
       const minP = mini ? 90 : Math.max(150, H * (root.classList.contains('tuck') ? small ? .52 : .55 : .4)), PH = mini ? Math.max(34, Math.min(62, H * .17)) : small ? 60 : Math.min(104, Math.max(70, H * .125));
       room = (opt.tags || !mini) && H < 300 ? 0 : Math.max(1, Math.floor((H - xh - ribbon - minP) / PH));
       const panes = [...on].filter(k => !IND[k].over).slice(mini || !room ? 0 : -room).slice(0, room), PB = H - xh - panes.length * PH - ribbon - (ribbon ? 8 : 0), B = PB - 6;

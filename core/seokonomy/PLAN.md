@@ -50,6 +50,7 @@
 - 새 글은 한 장에 따로 담는다: `core/seokonomy/hold/<토>/n3.json`. 일 07:00에 `weekly.py release`가 v3 호를 공개하면서 `core/seokonomy/issues/n3/<토>.json`으로 옮긴다(`core/seokonomy/tools/n3.py`). 깊이는 잠근 v3 원고의 깊이 탭을 이때 그대로 붙인다.
 - 화면은 `seokonomy/new/`. `seokonomy/index.html`은 가장 새 호의 n3 파일이 있으면 새 화면으로 보내고, 없으면 옛 화면을 보인다. `?old`나 지난 호 주소는 늘 옛 화면이다.
 - **새 글이 없거나 꼴이 틀리면** 그 호는 옛 화면으로 나간다. 되돌릴 때도 `issues/n3/<토>.json`만 지우면 된다.
+- 쓰기 전에 그 주에 계정 B가 끝까지 읽은 글로벌 리포트를 본다: `python3 core/reports/deep.py find --ledger <seoks-ledger>`(새로 안 것, 시장이 놓친 변화, 반대 근거). 원문은 다시 열지 않는다. 글이 달라졌으면 `deep.py used … --app seokonomy`를 남긴다(`core/reports/DEEP.md` 4절).
 - 싣기 전 확인: `python3 core/seokonomy/tools/n3.py check <토>`.
 - 화면을 만드는 코드와 원고, 레이아웃 재는 도구는 비공개 seoks-ledger `seokonomy/n3-fix/`에 있다. `seokonomy/new/`를 직접 고치면 다음 호에 덮인다.
 
