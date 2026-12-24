@@ -28,10 +28,14 @@ const Snd = {
     a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(l).connect(a).connect(this.out); s.start(t, buf ? 0 : Math.random() * .5, d);
   },
   note: i => 392 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12 + Math.floor(i / 5)),
-  shot() { this.hiss(.045, .05, 5200, 2600, 1.2) },
-  hit() { this.hiss(.05, .16, 2600 + Math.random() * 900, 1400, .7, this.rip, 1.6) },
+  shot() { this.hiss(.045, .06, 5200, 2600, 1.2); this.tone(190, .05, .07, 'sine', 90) },
+  hit(heavy) { this.hiss(.055, .22, 2600 + Math.random() * 900, 1300, .7, this.rip, 1.6); this.tone(heavy ? 150 : 250, .06, heavy ? .26 : .16, 'sine', heavy ? 60 : 110) },
+  boom() { this.tone(110, .7, 1, 'sine', 28); this.tone(62, .5, .6, 'square', 30); this.hiss(.7, 1, 1600, 220, .4, this.rip, .6); this.hiss(.5, .6, 700, 120, .5) },
+  dive() { this.tone(1500, .4, .13, 'sawtooth', 300); this.hiss(.4, .3, 4200, 900, 1) },
+  spit() { this.tone(520, .09, .16, 'square', 210); this.hiss(.08, .2, 1800, 900, 1) },
+  gust() { this.hiss(1, .5, 400, 1500, 1.2); this.hiss(1, .4, 1500, 500, 1.2, null, 1, .6) },
   pop(combo, big) {
-    this.tone(big ? 130 : 170, .16, .5, 'sine', 48);
+    this.tone(big ? 150 : 190, big ? .24 : .16, big ? .75 : .55, 'sine', 40);
     this.hiss(big ? .34 : .18, big ? .75 : .5, 2400, 900, .5, this.rip, .9 + Math.random() * .3);
     this.tone(this.note(Math.min(14, combo)), .16, .15, 'triangle');
     if (big) this.tone(this.note(Math.min(14, combo) + 2), .22, .12, 'triangle', undefined, .05);
