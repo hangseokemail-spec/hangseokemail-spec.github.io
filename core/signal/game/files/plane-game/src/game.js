@@ -266,7 +266,7 @@ function tick(dt) {
   if (S.lv < 0) S.dist += dt * (S.dash > 0 ? 430 : 105 + Math.min(75, S.dist * .009)) * (S.lift > 0 ? 1.6 : 1) * (S.boss ? .12 : 1) * (1 + fwd() * .5);
   else { const L = STAGES[S.lv], a = ZONES[S.lv][0], b = S.lv < 7 ? ZONES[S.lv + 1][0] - 520 : a + 4200; S.prog = Math.min(1, (S.prog || 0) + (S.boss ? 0 : dt * (S.dash > 0 ? 2.2 : 1 + fwd() * .25) / L.T)); if (!S.win) S.dist = lerp(a, b, S.prog) }
   if (!S.boss) S.tm += dt;
-  const z = zone(S.dist); if (S.lv < 0 && z !== S.z) banner(z);
+  const z = zone(S.dist); if (S.lv < 0 && z !== S.z) { banner(z); Snd.play(S.boss ? 2 : 1, z) }
   if (S.lv < 0 && S.passed < FLAGS.length && S.dist > FLAGS[S.passed][0]) { const f = FLAGS[S.passed++]; text(W / 2, H * .36, `${f[1]} 기록을 넘었어요!`, f[2], 26); Snd.stage(); burst(W / 2, H * .3, [f[2], '#fff'], 26, 420) }
   if (S.comboT > 0 && (S.comboT -= dt) <= 0) S.combo = 0;
 
@@ -338,7 +338,7 @@ function tick(dt) {
   if (S.boss) { const b = S.boss; b.t += dt; if (b.cr) b.cr.t += dt; b.hit = Math.max(0, b.hit - dt * 9); b.sq += (1 - b.sq) * Math.min(1, dt * 12); b.y += (b.B.y + TOP - b.y) * Math.min(1, dt * 1.6); b.x = W / 2 + Math.sin(b.t * .8) * (W / 2 - b.B.rx - 14); if (S.dash > 0 && b.hp > 0) { b.hp -= 95 * dt; if (!b.cr && flare()) b.hit = 1 }
     if (b.hp > 0) think(b, dt); else if (b.end === undefined) { b.end = .75; b.pop = 0; S.safe = 2; S.balls = []; S.cols = []; S.slow = .3; S.stop = .16; S.shake = 1; Snd.boom() }
     else { b.end -= dt; S.safe = Math.max(S.safe, .5); if ((b.pop -= dt) <= 0) { b.pop = .13; const x = b.x + R(b.B.rx, -b.B.rx) * .7, y = b.y + R(b.B.ry, -b.B.ry) * .7; burst(x, y, b.B.c, 9, 420); S.sparks.push({ x, y, z: 70, t: 0, r: R(1.5) }); b.sq = .94; b.y -= 4; S.shake = .8; Snd.pop(14 - Math.ceil(b.end * 8), 1); buzz(14) } }
-    if (b.end <= 0) { S.boss = null; S.bossDone = true; S.zoom = 1; Snd.boom(1); buzz(120); S.stop = .4; S.shake = 1; flash(.8); S.balls = []; S.cols = []; for (let i = 0; i < 4; i++) S.rings.push({ x: b.x + R(80, -80), y: b.y + R(40, -40), r: 10 + i * 30, a: 1.5, s: 1 }); burst(b.x, b.y, [...b.B.c, '#ffe14a', '#ff8a1f', '#12b886'], 150, 760); text(W / 2, H * .4, '활짝 펴졌다!', '#ffe14a', 36); for (const f of S.foes) kill(f, 1); S.nextRow = 2.4; S.nextGate = 1.2; if (S.lv >= 0) { S.win = 2.6; Snd.win() } else { S.lives = Math.min(DF().life, S.lives + 1); Snd.stage() } } }
+    if (b.end <= 0) { S.boss = null; S.bossDone = true; S.zoom = 1; Snd.boom(1); buzz(120); S.stop = .4; S.shake = 1; flash(.8); S.balls = []; S.cols = []; for (let i = 0; i < 4; i++) S.rings.push({ x: b.x + R(80, -80), y: b.y + R(40, -40), r: 10 + i * 30, a: 1.5, s: 1 }); burst(b.x, b.y, [...b.B.c, '#ffe14a', '#ff8a1f', '#12b886'], 150, 760); text(W / 2, H * .4, '활짝 펴졌다!', '#ffe14a', 36); for (const f of S.foes) kill(f, 1); S.nextRow = 2.4; S.nextGate = 1.2; if (S.lv >= 0) { S.win = 2.6; Snd.win() } else { S.lives = Math.min(DF().life, S.lives + 1); Snd.play(1); Snd.stage() } } }
   for (const c of S.cols) { if (c.t > 0) { c.t -= dt; if (c.t <= 0) { c.on = .34; Snd.strike(); S.shake = Math.max(S.shake, .6) } } else if ((c.on -= dt) <= 0) c.dead = 1; else if (Math.abs(S.x - c.x) < c.w + 6) hurt('줄') }
   for (const q of S.items) { q.t += dt; q.y = Math.min(q.y + 92 * dt, H + 60); q.x = cl(q.x + Math.sin(q.t * 2.4) * 46 * dt, 34, W - 34); const d = Math.hypot(q.x - S.x, q.y - S.y); if (d < 120) { q.x += (S.x - q.x) * Math.min(1, dt * 6); q.y += (S.y - q.y) * Math.min(1, dt * 6) } if (d < 46) { q.dead = 1; take(q.k) } if (q.y > H + 50) q.dead = 1 }
   for (const b of S.balls) {
@@ -476,6 +476,6 @@ if (document.fonts) Promise.all(['game.js', 'ui.js', 'play.html'].map(u => fetch
 let last = 0;
 function loop(n) { requestAnimationFrame(loop); if (held && dirty) draw(); dirty = 0; if (held || Q.has('step')) return; const dt = last ? Math.min(.034, (n - last) / 1000) : .016; last = n; tick(dt); draw(); lag += ((dt > .024 ? 1 : 0) - lag) * .012; if (lag > .6 && soft > .55 && S.mode === 'play') { soft -= .2; lag = 0; fit() } } // 느린 기기는 그림을 조금 거칠게 그려 빠르기를 지킨다
 Art.ready.then(() => { last = 0; UI.boot(); requestAnimationFrame(loop) });
-window.Game = { get S() { return S }, save, keep, DIFF, STAGES, ZONES, BOSS, starsOf, opened, say, alt, hold(v) { held = v; last = 0; P = null }, menu() { fresh(); held = false; last = 0 }, play(lv, d) { save.d = d; keep(); fresh(lv, d); held = false; last = 0; launch(); Snd.play(1) }, fit };
+window.Game = { get S() { return S }, save, keep, DIFF, STAGES, ZONES, BOSS, starsOf, opened, say, alt, hold(v) { held = v; last = 0; P = null }, menu() { fresh(); held = false; last = 0 }, play(lv, d) { save.d = d; keep(); fresh(lv, d); held = false; last = 0; launch(); Snd.play(1, S.z) }, fit };
 window.__g = { get S() { return S }, set S(v) { S = v }, step(sec) { for (let i = 0; i < sec * 60; i++) tick(1 / 60); draw() }, launch, dash, hurt, fresh, take, best: () => save.best[save.d], alt, say, zone, draw, spawnBoss };
 }

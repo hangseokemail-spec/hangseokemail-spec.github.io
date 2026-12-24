@@ -1,11 +1,22 @@
-// 소리: 배경음악은 파일 한 곡(솔 장조 144), 큰 소리는 녹음한 소리와 코드로 만든 소리를 겹치고, 작은 소리는 코드로 만든다
+// 소리: 배경음악은 판마다 한 곡(snd/m1~m8), 큰 소리는 녹음한 소리와 코드로 만든 소리를 겹치고, 작은 소리는 코드로 만든다
 // 크기 순서(먼저 들릴 것부터): 내가 맞음 > 큰 터짐 > 경고 > 장치 먹기·적 터짐 > 색종이 > 적이 맞는 소리 > 내 발사음
+// 판마다 한 곡. loop 는 되풀이 길이(초), key 는 솔에서 몇 반음 떨어진 조인지(효과음 가락을 곡에 맞춘다). 만든 곳과 허락은 snd/출처.md
+const SONGS = [
+  { loop: 79.98637, key: 0 },   // 1 우리 동네: 하늘 돌격 F
+  { loop: 59.05, key: -5 },     // 2 뭉게구름: 두근두근 그림 대결
+  { loop: 72.84, key: 5 },      // 3 여객기 길: 누가 먼저 찾을까
+  { loop: 45.855, key: 0 },     // 4 오존층: 네온 대시
+  { loop: 81.18, key: 5 },      // 5 별똥별 하늘: 픽셀 로켓
+  { loop: 38.71, key: 4 },      // 6 오로라: Bright Stars (CC0)
+  { loop: 78.85717, key: 6 },   // 7 우주정거장: Space Adventure (CC0)
+  { loop: 63.265, key: 5 }      // 8 먼 우주: 왕의 대결
+];
 const Snd = {
-  ac: null, sfx: true, bgm: true, buf: {}, rips: [], last: {}, src: null, LOOP: 79.98637, PRE: .2,
+  ac: null, sfx: true, bgm: true, buf: {}, rips: [], last: {}, song: {}, cur: null, ti: 0, want: 0, key: 0, PRE: .2,
   start() {
-    if (this.ac) { if (this.ac.state !== 'running' && !document.hidden) this.ac.resume(); return }
+    if (this.ac) return this.wake();
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    const ac = this.ac = new A(), G = v => { const g = ac.createGain(); g.gain.value = v; return g };
+    this.side(); const ac = this.ac = new A(), G = v => { const g = ac.createGain(); g.gain.value = v; return g };
     this.lim = ac.createDynamicsCompressor(); this.lim.threshold.value = -10; this.lim.ratio.value = 6; this.lim.attack.value = .002; this.lim.release.value = .12; this.lim.connect(ac.destination);
     this.out = G(this.sfx ? .9 : 0); this.out.connect(this.lim);
     // 음악 길: 크기 → 낮춤(맞을 때) → 저역 거름
@@ -13,17 +24,35 @@ const Snd = {
     const n = ac.sampleRate, b = this.noise = ac.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     // 종이 찢어지는 소리: 알갱이가 고르지 않은 잡음을 네 벌 만들어 번갈아 쓴다
     this.rips = [.006, .009, .004, .012].map(p => { const r = ac.createBuffer(1, n * .5 | 0, n), e = r.getChannelData(0); let g = 0; for (let i = 0; i < e.length; i++) { if (Math.random() < p) g = .4 + Math.random() * .6; g *= .994; e[i] = (Math.random() * 2 - 1) * g } return r }); this.rip = this.rips[0];
-    for (const k of ['boom', 'bolt', 'slam', 'charge', 'swing', 'arrow', 'heal', 'bgm']) fetch('snd/' + k + '.mp3').then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(x => { this.buf[k] = x; if (k === 'bgm' && this.want) this.play(this.want) }).catch(() => {});
+    for (const k of ['boom', 'bolt', 'slam', 'charge', 'swing', 'arrow', 'heal']) fetch('snd/' + k + '.mp3').then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(x => { this.buf[k] = x }).catch(() => {});
+    this.wake(); this.play(this.want);
   },
-  sleep(v) { if (this.ac) v ? this.ac.suspend() : this.ac.resume() },
-  set(sfx, bgm) { this.sfx = !!sfx; this.bgm = !!bgm; if (!this.ac) return; const t = this.ac.currentTime; this.out.gain.setTargetAtTime(sfx ? .9 : 0, t, .02); this.mv.gain.setTargetAtTime(bgm ? .5 : 0, t, .05) },
-  // 한 곡을 이어서 돌린다. 메뉴는 먹먹하게(0), 놀이는 그대로(1), 보스는 조금 빠르게(2)
-  play(mode) {
-    this.want = mode; const ac = this.ac, b = this.buf.bgm; if (!ac || !b) return; const t = ac.currentTime;
-    if (!this.src) { const s = this.src = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = this.PRE; s.loopEnd = this.PRE + this.LOOP; s.connect(this.duck); s.start(t, this.PRE) }
-    this.src.playbackRate.setTargetAtTime(mode === 2 ? 1.08 : 1, t, .3); this.lp.frequency.setTargetAtTime(mode ? 18000 : 900, t, .25); this.duck.gain.setTargetAtTime(mode ? 1 : .62, t, .25);
+  // 아이폰은 전화나 다른 앱 뒤에 소리가 멈춘 채로 남는다. 돌아올 때와 누를 때마다 깨운다
+  wake() { const ac = this.ac; if (ac && ac.state !== 'running' && !document.hidden) { const p = ac.resume(); if (p) p.catch(() => {}) } },
+  sleep(v) { const ac = this.ac; if (!ac) return; if (v) { const p = ac.suspend(); if (p) p.catch(() => {}) } else this.wake() },
+  // 아이폰 무음 스위치가 켜져 있어도 들리게 한다. 음악과 소리를 다 끄면 다른 앱 소리를 막지 않는다
+  side() { try { if (navigator.audioSession) navigator.audioSession.type = this.sfx || this.bgm ? 'playback' : 'ambient' } catch (e) {} },
+  set(sfx, bgm) { this.sfx = !!sfx; this.bgm = !!bgm; this.side(); if (!this.ac) return; const t = this.ac.currentTime; this.out.gain.setTargetAtTime(sfx ? .9 : 0, t, .02); this.mv.gain.setTargetAtTime(bgm ? .5 : 0, t, .05) },
+  // 모드: 메뉴는 살짝 먹먹하게(0), 놀이는 그대로(1), 보스는 조금 빠르게(2). i 를 주면 그 판의 곡으로 바꾼다
+  play(mode, i = this.ti) {
+    this.want = mode; this.ti = i; const ac = this.ac; if (!ac) return; const t = ac.currentTime;
+    this.lp.frequency.setTargetAtTime(mode ? 18000 : 2400, t, .25); this.duck.gain.cancelScheduledValues(t); this.duck.gain.setTargetAtTime(mode ? 1 : .75, t, .25);
+    this.turn(); if (this.cur) this.cur.s.playbackRate.setTargetAtTime(mode === 2 ? 1.08 : 1, t, .3);
   },
-  dip(g = .32, d = .4) { const ac = this.ac; if (!ac) return; const t = ac.currentTime, p = this.duck.gain; p.cancelScheduledValues(t); p.setTargetAtTime(g, t, .012); p.setTargetAtTime(this.want ? 1 : .62, t + d, .12) },
+  // 곡 바꾸기: 새 곡이 준비되면 앞 곡을 줄이며 넘어간다. 준비되기 전까지는 앞 곡이 이어진다
+  turn() {
+    const ac = this.ac, i = this.ti, c = this.cur; if (c && c.i === i) return; const b = this.song[i]; if (!b) return this.load(i);
+    const t = ac.currentTime, s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = this.PRE; s.loopEnd = this.PRE + SONGS[i].loop;
+    g.gain.setValueAtTime(c ? .0001 : 1, t); if (c) { g.gain.linearRampToValueAtTime(1, t + .35); c.g.gain.setTargetAtTime(0, t, .16); c.s.stop(t + 1.2) }
+    s.playbackRate.value = this.want === 2 ? 1.08 : 1; s.connect(g).connect(this.duck); s.start(t, this.PRE); this.cur = { i, s, g }; this.key = SONGS[i].key;
+    for (const k in this.song) if (+k !== i && +k !== i + 1) delete this.song[k]; // 푼 곡은 크다. 지금 곡과 다음 곡만 들고 있는다
+  },
+  load(i, again = 0) {
+    if (!this.ac || !SONGS[i] || this.song[i] || (this.busy ||= {})[i]) return; this.busy[i] = 1;
+    fetch(`snd/m${i + 1}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(a => new Promise((ok, no) => this.ac.decodeAudioData(a, ok, no)))
+      .then(x => { this.busy[i] = 0; this.song[i] = x; if (this.ti === i) this.play(this.want) }).catch(() => { this.busy[i] = 0; if (again < 3) setTimeout(() => this.load(i, again + 1), 1500 * (again + 1)) });
+  },
+  dip(g = .32, d = .4) { const ac = this.ac; if (!ac) return; const t = ac.currentTime, p = this.duck.gain; p.cancelScheduledValues(t); p.setTargetAtTime(g, t, .012); p.setTargetAtTime(this.want ? 1 : .75, t + d, .12) },
   // 너무 자주 나는 소리는 줄인다
   ok(k, gap) { if (!this.ac) return false; const t = this.ac.currentTime; if (t - (this.last[k] ?? -9) < gap) return false; this.last[k] = t; return true },
   rec(k, g, rate = 1, at = 0) { const ac = this.ac, b = this.buf[k]; if (!ac || !b) return; const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; a.gain.value = g; s.connect(a).connect(this.out); s.start(ac.currentTime + at) },
@@ -38,7 +67,7 @@ const Snd = {
     l.frequency.setValueAtTime(f, t); l.frequency.exponentialRampToValueAtTime(to, t + d);
     a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(l).connect(a).connect(this.out); s.start(t, buf ? 0 : Math.random() * .5, d);
   },
-  note: i => 392 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12 + Math.floor(i / 5)),
+  note(i) { return 392 * 2 ** (([0, 2, 4, 7, 9][i % 5] + this.key) / 12 + Math.floor(i / 5)) },
   run(a, d, g, type, gap = .06) { a.forEach((n, i) => this.tone(this.note(n), d, g, type, undefined, i * gap)) },
   // 내 쪽
   shot() { if (!this.ok('shot', .09)) return; this.hiss(.04, .05, 4600 + Math.random() * 900, 2600, 1.4); this.tone(210, .05, .075, 'sine', 95) },
@@ -76,7 +105,7 @@ const Snd = {
   dash() { this.rec('arrow', .5, .7); this.hiss(.9, .6, 500, 5200, .7); this.tone(98, .9, .28, 'sawtooth', 392); this.tone(200, .4, .4, 'sine', 70) },
   over() { this.play(0); this.run([7, 4, 2, 0], .4, .18, 'triangle', .16) },
   stage() { this.run([0, 4, 7, 10], .3, .14, 'triangle', .08) },
-  win() { this.play(1); this.run([0, 2, 4, 5, 7, 9, 10], .26, .2, 'triangle', .1); this.run([5, 7, 10], .9, .13, 'sine', 0); this.rec('heal', .5, 1, .3) },
+  win() { this.play(1); this.load(this.ti + 1); this.run([0, 2, 4, 5, 7, 9, 10], .26, .2, 'triangle', .1); this.run([5, 7, 10], .9, .13, 'sine', 0); this.rec('heal', .5, 1, .3) },
   star(i) { this.run([5 + i * 2, 10 + i * 2], .3, .22, 'triangle', .07); this.hiss(.12, .25, 5200, 7000, 2) },
   tap() { this.start(); this.hiss(.05, .3, 2600, 1300, .8, this.rips[1], 1.5); this.tone(520, .06, .1, 'triangle', 700) }
 };
