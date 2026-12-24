@@ -156,17 +156,22 @@ def tells(work, screen):
             if t['갈래'] in SNS[work] and t['판정'] in ('빼기', '줄이기'):
                 print(f"- {t['이름']} → {t['대신']}")
         return
+    pre = '' if '캐릭터' in screen else {'앱': 'ai-app-', '게임': 'ai-game-'}.get(TELLS.get(work), '')
+    if pre:   # 견본 카드에 티, 바꾸는 법, 판정이 함께 있다. 다 세지 못한 것은 그렇다고 적는다
+        rows = [c for c in cards() if c['id'].startswith(pre)]
+        rank = lambda c: ('빼기', '줄이기').index(v) if (v := c['values'].get('판정', '').split('.')[0].strip()) in ('빼기', '줄이기') else 2
+        if rows:
+            print('\n■ 이러면 AI가 만든 것처럼 보인다')
+        for c in sorted(rows, key=rank):
+            print(f"- [{c['id']}] {c['name']} → {c['values'].get('바꾸기', '')}" + (' (아직 확실하지 않음)' if rank(c) == 2 else ''))
+        return
     p = os.path.join(H, 'ai-tells', '캐릭터' if '캐릭터' in screen else TELLS.get(work, '없음'), 'tells.json')
     if not os.path.exists(p):
         return
     print('\n■ 이러면 AI가 만든 것처럼 보인다')
-    pre = {'앱': 'ai-app-', '게임': 'ai-game-'}.get(TELLS.get(work), '')
     for t in json.load(open(p, encoding='utf-8')):
-        if t.get('판정') not in ('빼기', '줄이기') and t.get('이름표') != '클로드 티':
-            continue
-        c = os.path.join(H, 'elements', f"{pre}{t.get('id')}", 'card.json')   # 바꾸는 법은 견본 카드에 있다
-        fix = t.get('대신') or (json.load(open(c, encoding='utf-8'))['values'].get('바꾸기') if pre and os.path.exists(c) else '')
-        print(f"- {t['이름']}" + (f' → {fix}' if fix else ''))
+        if t.get('판정') in ('빼기', '줄이기') or t.get('이름표') == '클로드 티':
+            print(f"- {t['이름']} → {t['대신']}")
 
 
 def works(a):
