@@ -6,7 +6,7 @@ H = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(H, 'tools'))
 import check_art as c
 c.VALUES.setdefault('물건', '모양 비율 재질 이음새 빛 색')
-c.LETTER.setdefault('v', '물건')
+c.LETTER['v'] = ['물건', '앱화면']
 bad = n = 0
 for d in sorted(glob.glob(os.path.join(H, 'elements', f'v-{sys.argv[1] + "-" if len(sys.argv) > 1 else ""}*'))):
     n += 1

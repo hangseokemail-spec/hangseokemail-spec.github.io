@@ -8,13 +8,14 @@
 이 저장소 맨 위를 작은 서버로 띄우고(가판대 파일은 내 컴퓨터 것, 각 프로그램 데이터는 실제 사이트 것),
 휴대폰·태블릿·PC 크기마다 탭을 하나씩 눌러 아래를 확인한다.
   - 자바스크립트 오류가 없는가
-  - 같은 탭 카드의 높이가 모두 같은가, 같은 줄 카드의 위쪽이 맞는가
-  - 가로로 넘치지 않는가
-  - 탭을 누른 뒤 카드가 한 화면(창 높이) 안에 들어오는가 — 안 들어오면 '넘침 N px'로 알려 줌(휴대폰 목록은 원래 내려 읽음)
+  - 앱마다 칸 가운데와 이름을 누르면 그 앱이 열리는가, 누르는 칸이 44px보다 작지 않은가
+  - 이름이 칸 밖으로 넘치지 않는가, 그림이 빠지지 않았는가, 자료를 읽었는가
+  - 머리줄이 겹치거나 화면이 가로로 넘치지 않는가
+  - '전체' 탭에 projects.json의 앱이 하나도 빠짐없이 있는가, 탭 주소 다섯 쪽이 맨 위와 같은가
 화면은 /tmp/hub_check/<기기>_<탭>.png 로 남는다(Read로 열어 눈으로 본다).
 필요한 것: pip install playwright && playwright install chromium
 """
-import asyncio, functools, http.server, json, os, socketserver, sys, threading
+import asyncio, functools, http.server, json, os, socketserver, subprocess, sys, threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = '/tmp/hub_check'
@@ -23,15 +24,23 @@ DEVICES = [  # 이름, 너비, 높이, 휴대 기기
     ('tab_v', 820, 1180, True), ('tab_h', 1180, 820, True), ('ipadpro13_v', 1032, 1376, True), ('ipadpro13_h', 1376, 1032, True), ('ipadpro11_v', 834, 1210, True), ('ipadpro11_h', 1210, 834, True), ('phone_v', 390, 844, True), ('phone_h', 844, 390, True),
 ]
 MEASURE = """() => {
-  const cards = [...document.querySelectorAll('#grid .card')].filter(c => !c.hidden);
-  const rs = cards.map(c => c.getBoundingClientRect());
-  const hs = [...new Set(rs.map(r => Math.round(r.height)))];
-  const rows = {}; rs.forEach(r => { const k = Math.round(r.top / 40); (rows[k] = rows[k] || []).push(Math.round(r.top)); });
-  const misaligned = Object.values(rows).filter(t => Math.max(...t) - Math.min(...t) > 8).length;
-  return { n: cards.length, ids: cards.map(c => c.dataset.id), heights: hs, misaligned,
-    bottom: rs.length ? Math.round(Math.max(...rs.map(r => r.bottom))) : 0, vh: innerHeight,
-    hscroll: document.documentElement.scrollWidth > innerWidth + 1,
-    cw: getComputedStyle(document.querySelector('#main')).getPropertyValue('--cw').trim() };
+  const W = innerWidth, H = innerHeight, cells = [...document.querySelectorAll('.st .it')], box = (e) => e.getBoundingClientRect();
+  const over = [], miss = [], small = [];
+  const nameOf = (e) => document.querySelector(`.nm2[data-for="${e.dataset.id}"]`) || e.querySelector('.n') || e;
+  cells.forEach((e) => {
+    const r = box(e), n = nameOf(e), q = box(n), id = e.dataset.id;
+    if (Math.min(r.width, r.height) < 43.5) small.push(id);
+    if (n !== e && (q.left < r.left - 4 || q.right > r.right + 4 || q.bottom > r.bottom + 4)) over.push(id);
+    for (const [x, y] of [[r.x + r.width / 2, r.y + r.height / 2], [q.x + q.width / 2, q.y + q.height / 2]]) {
+      if (y > H || y < 0) continue;   // 휴대폰 '전체'는 내려서 본다
+      const t = document.elementFromPoint(x, y), a = t && t.closest('.it');
+      if (!a || a.dataset.id !== id) miss.push(id + '>' + (a ? a.dataset.id : '빈 곳'));
+    }
+  });
+  const broken = [...document.querySelectorAll('.st img')].filter((i) => i.complete && !i.naturalWidth).map((i) => i.getAttribute('src'));
+  const head = [...document.querySelector('#stand header').children].filter((x) => x.offsetWidth).map(box);
+  return { n: cells.length, over, miss, small, broken, bad: cells.filter((e) => /읽지 못했어요/.test(e.dataset.st)).map((e) => e.dataset.id),
+    head: head.some((r, i) => i && r.left < head[i - 1].right - 1), hscroll: document.documentElement.scrollWidth > W + 1 };
 }"""
 
 
@@ -54,43 +63,47 @@ async def main(only, verbose=False):
             b = await p.chromium.launch(channel='chrome', args=['--no-sandbox'])
         except Exception:
             b = await p.chromium.launch(args=['--no-sandbox'])
-        problems = 0
+        problems = subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 'copy_tabs.py'), '--check'])
         ok = 0
-        for name, w, h, mobile in DEVICES:
-            ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=mobile, has_touch=mobile,
-                                      device_scale_factor=2 if mobile else 1, locale='ko-KR', timezone_id='Asia/Seoul')
-            pg = await ctx.new_page()
-            errs = []
-            pg.on('pageerror', lambda e: errs.append(str(e)))
-            await pg.goto(url + os.environ.get('CHECK_PATH', ''), wait_until='networkidle', timeout=60000)  # 11/28 오후: 맨 위가 다시 가판대(섹션 다섯). 섹션 주소는 CHECK_PATH=bio/ 처럼
-            await pg.wait_for_timeout(1800)
-            tabs = await pg.evaluate("() => [...document.querySelectorAll('.tab')].map(b => b.dataset.tab)")
-            for t in tabs:
-                if only and t != only:
-                    continue
-                await pg.evaluate('() => scrollTo(0, 0)')
-                await pg.click(f'.tab[data-tab="{t}"]')
-                await pg.wait_for_timeout(900)
-                m = await pg.evaluate(MEASURE)
-                await pg.mouse.move(1, 1)
-                await pg.screenshot(path=f'{OUT}/{name}_{t}.png')
-                flags = []
-                if len(m['heights']) > 1: flags.append(f"높이 제각각 {m['heights']}")
-                if m['misaligned']: flags.append(f"줄 어긋남 {m['misaligned']}줄")
-                if m['hscroll']: flags.append('가로 넘침')
-                over = m['bottom'] - m['vh']
-                if over > 0 and not name.startswith('phone') and t not in ('all',): flags.append(f'넘침 {over}px')
-                problems += bool([f for f in flags if not f.startswith('넘침')])
-                ok += not flags
-                if flags or verbose:
-                    print(f"{name:8} {t:9} 카드 {m['n']} 너비 {m['cw'] or '-':>6} 높이 {m['heights']} "
-                          f"{'· ' + ' · '.join(flags) if flags else '· 좋음'}")
-            if errs:
-                problems += 1
-                print(f'{name:8} 오류: {errs[:3]}')
-            await ctx.close()
+        want = len([p for p in json.load(open(os.path.join(ROOT, 'projects.json'), encoding='utf-8'))['projects'] if not p.get('hidden')])
+        gate = asyncio.Semaphore(4)   # 기기 넷씩 함께
+
+        async def one(name, w, h, mobile):
+            nonlocal problems, ok
+            async with gate:
+                ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=mobile, has_touch=mobile,
+                                          device_scale_factor=2 if mobile else 1, locale='ko-KR', timezone_id='Asia/Seoul')
+                pg = await ctx.new_page()
+                errs = []
+                pg.on('pageerror', lambda e: errs.append(str(e)))
+                await pg.goto(url + os.environ.get('CHECK_PATH', ''), wait_until='networkidle', timeout=60000)  # 11/28 오후: 맨 위가 다시 가판대(섹션 다섯). 섹션 주소는 CHECK_PATH=bio/ 처럼
+                await pg.wait_for_selector('#stand[data-ready]', timeout=30000)
+                tabs = await pg.evaluate("() => [...document.querySelectorAll('.tab')].map(b => b.dataset.tab)")
+                for t in tabs:
+                    if only and t != only:
+                        continue
+                    await pg.click(f'.tab[data-tab="{t}"]')
+                    await pg.wait_for_timeout(1300)   # 들어오는 움직임이 끝난 뒤에 잰다
+                    await pg.mouse.move(1, 1)
+                    await pg.wait_for_timeout(300)
+                    m = await pg.evaluate(MEASURE)
+                    await pg.screenshot(path=f'{OUT}/{name}_{t}.png')
+                    flags = [f'{k} {" ".join(m[v])}' for k, v in (('이름 넘침', 'over'), ('다른 앱이 눌림', 'miss'), ('칸이 작음', 'small'), ('그림 없음', 'broken'), ('자료 못 읽음', 'bad')) if m[v]]
+                    if m['head']: flags.append('머리줄 겹침')
+                    if m['hscroll']: flags.append('가로 넘침')
+                    if t == 'all' and m['n'] != want: flags.append(f"앱 {m['n']}개(목록은 {want}개)")
+                    problems += bool(flags)
+                    ok += not flags
+                    if flags or verbose:
+                        print(f"{name:8} {t:9} 앱 {m['n']} · {' · '.join(flags) or '좋음'}")
+                if errs:
+                    problems += 1
+                    print(f'{name:8} 오류: {errs[:3]}')
+                await ctx.close()
+
+        await asyncio.gather(*(one(*d) for d in DEVICES))
         await b.close()
-    print(f'화면: {OUT}/  ·  좋음 {ok}칸 · 꼭 고칠 문제 {problems}건 (넘침은 참고, \'새로 나온 것\'은 안 본 호가 많으면 원래 넘침)')
+    print(f'화면: {OUT}/  ·  좋음 {ok}칸 · 꼭 고칠 문제 {problems}건')
 
 
 if __name__ == '__main__':

@@ -114,7 +114,7 @@ def signal(o, url=None, L=None):
     close_t = dt.datetime.combine(D(o['price_d']), dt.time(16, 0), dt.timezone(dt.timedelta(hours=-5))).astimezone(KST); until = dt.datetime.combine(D(nc['date']), dt.time(6, 0), KST)
     if o['asof'] >= dt.date.today().isoformat(): close_t = min(close_t, now)
     until = max(until, close_t + dt.timedelta(days=1)); out = base
-    if o['status'] == 'partial' or 'er' not in o: out |= dict(status='partial', reason=o['reason'], verdict=dict(entry='wait', holder='hold', label='판정 보류', line=line(o)), confidence=dict(p=.5, kind='estimate', basis='가치를 평가할 수 없어 판정하지 않았습니다. 동전 던지기와 같다는 뜻으로 0.5를 적습니다.', n=None, base_rate=None))
+    if o['status'] == 'partial' or 'er' not in o: out |= dict(status='partial', reason=o['reason'], verdict=dict(entry='wait', holder='hold', label='판정 보류', line=line(o)), confidence=dict(p=.5, kind='estimate', basis='가치를 평가할 수 없어 판정하지 않았습니다. 0.5는 확률을 계산한 값이 아니라 빈칸을 채운 값입니다.', n=None, base_rate=None))
     else:
         p = r['beat'] if o['entry'] == 'buy' else 1 - r['beat']
         out |= dict(verdict=dict(entry=o['entry'], holder=o['holder'], label=label(o), line=line(o)), confidence=dict(p=round(p, 3), kind='estimate', n=r['n'], base_rate=.5,
@@ -124,7 +124,7 @@ def signal(o, url=None, L=None):
         if o['holder'] == 'hold': T.append(dict(id='f-trim', effect='holder_trim', metric=f'price:{t}', op='>', value=round(o['rf_px'], 2), basis='close', days=1, expires=nc['date'], text=f"{px(o['rf_px'])} 위면 기대수익률이 국채 이자 수준이라 일부 줄일 가격입니다."))
         if o['kind'] == 'normal':
             lim = round((o['m'] - max(.03, .2 * abs(o['m']))) * 100, 1); T.append(dict(id='f-margin', effect='recheck', metric=f"fund:{t}:{'op_margin' if o['use'] == 'oi_a' else 'net_margin'}", op='<', value=lim, basis='release', days=1, expires=nc['date'], text=f"다음 실적에서 최근 4분기 이익률이 {lim}% 아래로 떨어지면 추정을 다시 해야 합니다."))
-        if o['why'] == 'moat': out['confidence'] = dict(p=.5, kind='estimate', n=None, base_rate=None, basis='두 AI가 어닝콜을 읽는 조건을 넣은 뒤의 성적은 아직 없습니다. 동전 던지기와 같다는 뜻으로 0.5를 적습니다.')
+        if o['why'] == 'moat': out['confidence'] = dict(p=.5, kind='estimate', n=None, base_rate=None, basis='두 AI가 어닝콜을 읽는 조건을 넣은 뒤의 성적은 아직 없습니다. 0.5는 확률을 계산한 값이 아니라 빈칸을 채운 값입니다.')
     late = o['late']; s = o.get('said'); sc = score.scores(o)
     if sc: out |= dict(scores=score.public(score.place(sc, t, L) if L else sc))
     return out | dict(data_as_of=close_t.isoformat(), valid_until=until.isoformat(), horizon_days=[365, 1095], triggers=T, next_checks=[nc], evidence=E, counter=C,
