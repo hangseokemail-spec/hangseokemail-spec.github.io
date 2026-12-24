@@ -31,7 +31,7 @@ HUB_INTERNAL = ['core/signal', 'core/orders', 'core/agents', 'core/b', 'core/cla
                 'core/design/study/sources']   # 12/24 디자인 연구 원자료 약 980개. Pages는 파일 2만 개까지라(12/24 묶음 18,767개) 화면이 읽지 않는 것부터 뺀다
 # 안쪽 폴더 중 화면이 읽는 공개 파일 — 묶음에 남긴다(12/11 브리프 Port '운용 기록' · 12/12 15:55 석스님 "모델 포트 비공개 아니니까"로 공개한
 # 추천 명세 picks.json — 여기 빠져 있어 seoks.app Port 탭이 '준비 중'만 보였음, 12/22 실제 화면 확인에서 찾음)
-HUB_INTERNAL_KEEP = ['core/wealth/ports/track.json', 'core/wealth/ports/picks.json']
+HUB_INTERNAL_KEEP = ['core/wealth/ports/track.json', 'core/wealth/ports/picks.json', 'core/wealth/ports/daily.json']
 NO_SERVE_EXT = {'.py', '.pyc'}   # 서버·도구 코드 — 화면이 받지 않음
 TEXT_EXT = {'.html', '.htm', '.js', '.mjs', '.json', '.css', '.webmanifest', '.svg', '.txt', '.xml'}
 OLD = 'hangseokemail-spec.github.io'
