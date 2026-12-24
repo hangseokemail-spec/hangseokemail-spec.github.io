@@ -1,7 +1,7 @@
 // 우르릉 사냥단: 화면, 자료 받기, 되풀이, 카메라, 손
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {$,V,rnd,clamp,calm,fresh,G,X,ENV,inp,later,runLater,clearLater,runHaz,cutHaz,fit} from './state.js';
+import {$,V,dirTo as gdir,rnd,clamp,calm,fresh,G,X,ENV,inp,later,runLater,clearLater,runHaz,cutHaz,fit} from './state.js';
 import {FX,Trail} from './fx.js';import {S} from './sound.js';import {Actor,skin} from './actor.js';import {World,ST,useStage,cx,lim} from './level.js';
 import {HERO,WEAPON} from './moves.js';import {ATK,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,dropCombo,resetCombat} from './combat.js';
 import {ui,uiTick,buildHud,heroHud} from './ui.js';import {stageUpd,resetStage,pick,bossIn} from './stage.js';import {showEnd,showTitle,initMenu} from './menu.js';import {view} from './view.js';
@@ -81,5 +81,5 @@ let hot=false;async function warm(st){const done=new Set,ready=()=>{scene.traver
   for(const i of hot?[0]:[0,0,0,1,1,1,2]){G.ult=1;for(const s of X.me.sl)s.cd=0;skill(i);for(let n=0;n<(i==2?90:16);n++){step(1/30);if(n%6==3)ready()}await wait()}rn.render(scene,cam)}hot=true}catch(e){console.warn('미리 준비',e)}
  clearAll();for(const q of['#cut','#link','#praise'])$(q).classList.remove('fly');$('#say').classList.remove('on');for(const d of $('#nums').children){d.style.cssText='display:none';d.getAnimations().forEach(a=>a.cancel())}}
 try{await load(TEAM);for(const k of TEAM)mkHero(k);const q=+new URLSearchParams(location.search).get('s');await setStage(q>=1&&q<=9?q:1);title('gaon');import('./assets/bgm.js').catch(()=>{})}catch(e){$('#load').hidden=false;$('#load b').textContent='그림을 받지 못했어요. 새로고침해 주세요';console.error(e)}
-window.__g={cx,G,X,heroes,inp,dodge,skill,scene,rn,cam,fx,get world(){return world},get ST(){return ST},setStage,ENV,step,begin,title,bossIn,render:()=>rn.render(scene,cam),get me(){return X.me},get boss(){return X.boss},get foes(){return X.foes}};
+window.__g={cx,dir:gdir,G,X,heroes,inp,dodge,skill,scene,rn,cam,fx,get world(){return world},get ST(){return ST},setStage,ENV,step,begin,title,bossIn,render:()=>rn.render(scene,cam),get me(){return X.me},get boss(){return X.boss},get foes(){return X.foes}};
 requestAnimationFrame(frame);
