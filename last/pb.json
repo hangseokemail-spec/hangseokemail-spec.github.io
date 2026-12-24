@@ -1,11 +1,655 @@
 {
- "at": "2026-12-25T08:00:24+09:00",
+ "at": "2026-12-25T08:41:10+09:00",
  "main": false,
- "commit": "fb20a16350b7",
- "hash": "9aa2c6e7ce6c9b96",
+ "commit": "f0d26615358d",
+ "hash": "d3afa8e38ac50b46",
  "ok": true,
  "parts": 6,
  "list": [
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button>span",
+   "b": "",
+   "n": 25,
+   "known": false,
+   "sizes": {
+    "아이폰-클로드앱": 13,
+    "아이폰-390": 6,
+    "아이폰-320": 6
+   },
+   "ex": [
+    {
+     "size": "아이폰-클로드앱",
+     "url": "/pb/#future",
+     "trail": "1어도비해자 경고 켜짐$331지금 209달러. 나쁜 경우까지 대비한 가격",
+     "live": false,
+     "t": "이미 갖고 / 있다면",
+     "t2": "",
+     "px": 0,
+     "box": [
+      253,
+      160,
+      64,
+      45
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-클로드앱-0261.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg>text",
+   "b": "svg>path",
+   "n": 18,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 1,
+    "아이패드-홈화면앱": 1,
+    "아이폰-375-낮음": 1,
+    "아이폰-390-높음": 1,
+    "윈도우-1555": 1,
+    "윈도우-2560": 1,
+    "아이패드-클로드앱": 1,
+    "아이패드-사파리": 2,
+    "아이폰-320": 1,
+    "아이폰-390": 2,
+    "아이폰-430": 1,
+    "윈도우-1920": 1,
+    "아이패드11": 1,
+    "아이폰-클로드앱": 1,
+    "윈도우-낮음": 1,
+    "윈도우-1690": 1
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/pb/#TPR",
+     "trail": "세 분석의 그림",
+     "live": false,
+     "t": "40배",
+     "t2": "",
+     "px": 4.9,
+     "box": [
+      338,
+      424,
+      0,
+      13
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이패드-클로드앱-낮음-1112.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "h2>span",
+   "b": "section.qd.q-up>p.sub",
+   "n": 12,
+   "known": false,
+   "sizes": {
+    "아이패드-사파리": 3,
+    "아이패드11": 3,
+    "윈도우-1690": 3,
+    "윈도우-낮음": 3
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "마감 보고",
+     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
+     "px": 1,
+     "box": [
+      28,
+      555,
+      83,
+      35
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-사파리-0784.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "h2>small",
+   "b": "section.qd.q-up>p.sub",
+   "n": 12,
+   "known": false,
+   "sizes": {
+    "아이패드-사파리": 3,
+    "아이패드11": 3,
+    "윈도우-1690": 3,
+    "윈도우-낮음": 3
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "갖고 있지",
+     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
+     "px": 1,
+     "box": [
+      162,
+      560,
+      62,
+      30
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-사파리-0784.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "small>tf-n",
+   "b": "section.qd.q-up>p.sub",
+   "n": 12,
+   "known": false,
+   "sizes": {
+    "아이패드-사파리": 3,
+    "아이패드11": 3,
+    "윈도우-1690": 3,
+    "윈도우-낮음": 3
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "않다면⁠,",
+     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
+     "px": 0,
+     "box": [
+      224,
+      560,
+      43,
+      30
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-사파리-0784.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "span.nm>b",
+   "b": "span.nm>b",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 8
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "살 가격까지, 내림차순",
+     "live": false,
+     "t": "GE 에어로",
+     "t2": "",
+     "px": 26,
+     "box": [
+      16,
+      439,
+      72,
+      16
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-320-0047.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg#map>text",
+   "b": "svg#map>line",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-홈화면앱": 2,
+    "아이패드-클로드앱-낮음": 2,
+    "윈도우-1555": 2,
+    "윈도우-2560": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-홈화면앱",
+     "url": "/pb/#market",
+     "trail": "금리 급등2022",
+     "live": false,
+     "t": "2022",
+     "t2": "",
+     "px": 11.6,
+     "box": [
+      1191,
+      768,
+      0,
+      10
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-홈화면앱-0376.jpg",
+     "frame": "/regime/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "h2>span",
+   "b": "section.qd.q-down>p.sub",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-사파리": 2,
+    "아이패드11": 2,
+    "윈도우-1690": 2,
+    "윈도우-낮음": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "마감하면",
+     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
+     "px": 0,
+     "box": [
+      707,
+      555,
+      77,
+      35
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-사파리-0784.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "span>em.stop",
+   "b": "section.qd.q-down>p.sub",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-사파리": 2,
+    "아이패드11": 2,
+    "윈도우-1690": 2,
+    "윈도우-낮음": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "위험",
+     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
+     "px": 1,
+     "box": [
+      784,
+      556,
+      36,
+      34
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-사파리-0784.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "small>tf-n",
+   "b": "section.qd.q-down>p.sub",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-사파리": 2,
+    "아이패드11": 2,
+    "윈도우-1690": 2,
+    "윈도우-낮음": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "있다면⁠,",
+     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
+     "px": 0,
+     "box": [
+      861,
+      560,
+      43,
+      30
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-사파리-0784.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "h2>small",
+   "b": "section.qd.q-down>p.sub",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-사파리": 2,
+    "아이패드11": 2,
+    "윈도우-1690": 2,
+    "윈도우-낮음": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "3곳",
+     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
+     "px": 1,
+     "box": [
+      904,
+      561,
+      28,
+      29
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-사파리-0784.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "div.nm>small",
+   "b": "div.nm>small",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-사파리": 2,
+    "아이패드11": 2,
+    "윈도우-1690": 2,
+    "윈도우-낮음": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/pb/#chart",
+     "trail": "여러 방법이 고른 종목",
+     "live": false,
+     "t": "1년 최고가⁠, 55일 최고가⁠, 눌림 뒤 다시 오름⁠, 저점이 높아지고",
+     "t2": "",
+     "px": 143,
+     "box": [
+      135,
+      248,
+      411,
+      15
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-사파리-0847.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "div.nm>p.co",
+   "b": "div.nm>p.co",
+   "n": 7,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 3,
+    "아이폰-클로드앱": 1,
+    "아이폰-390": 2,
+    "아이폰-430": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/#TMUS",
+     "trail": "펀더멘털",
+     "live": false,
+     "t": "T-모바일",
+     "t2": "",
+     "px": 13,
+     "box": [
+      16,
+      13,
+      60,
+      14
+     ],
+     "off": [
+      0,
+      99
+     ],
+     "shot": "pb-chromium-아이폰-320-1350.jpg",
+     "frame": "/fund/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "span.nm>small",
+   "b": "span.nm>small",
+   "n": 4,
+   "known": false,
+   "sizes": {
+    "아이폰-클로드앱": 4
+   },
+   "ex": [
+    {
+     "size": "아이폰-클로드앱",
+     "url": "/pb/#future",
+     "trail": "은행·보험15",
+     "live": false,
+     "t": "고객이 남을 이유 더 확인",
+     "t2": "",
+     "px": 21.4,
+     "box": [
+      16,
+      471,
+      156,
+      15
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-클로드앱-0276.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "p.co>span",
+   "b": "div.nm>p.co",
+   "n": 3,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 1,
+    "아이폰-클로드앱": 1,
+    "아이폰-430": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/#TMUS",
+     "trail": "펀더멘털",
+     "live": false,
+     "t": "TMUS",
+     "t2": "",
+     "px": 12.5,
+     "box": [
+      76,
+      14,
+      41,
+      11
+     ],
+     "off": [
+      0,
+      99
+     ],
+     "shot": "pb-chromium-아이폰-320-1350.jpg",
+     "frame": "/fund/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "span.nm>small",
+   "b": "",
+   "n": 2,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/",
+     "trail": "실적 기다림실적46",
+     "live": false,
+     "t": "이익률이 / 떨어짐",
+     "t2": "",
+     "px": 0,
+     "box": [
+      16,
+      451,
+      44,
+      31
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-320-0052.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "b.wn>span",
+   "b": "b.wn>span",
+   "n": 2,
+   "known": false,
+   "sizes": {
+    "아이패드11": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드11",
+     "url": "/pb/#chart",
+     "trail": "52곳계속 오르는 중없으면 BUY 51곳있으면 HOLD",
+     "live": false,
+     "t": "퀘스트 다이아그노스틱스",
+     "t2": "",
+     "px": 9,
+     "box": [
+      614,
+      555,
+      158,
+      15
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드11-0898.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
   {
    "engine": "webkit",
    "lv": "알림",
@@ -38,7 +682,7 @@
       0,
       99
      ],
-     "shot": "pb-webkit-아이폰-390-1000.jpg",
+     "shot": "pb-webkit-아이폰-390-0992.jpg",
      "frame": "/ta/"
     }
    ]
@@ -126,7 +770,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-사파리-0796.jpg",
+     "shot": "pb-webkit-아이패드-사파리-0780.jpg",
      "frame": "/ta/"
     }
    ]
@@ -164,7 +808,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-사파리-0796.jpg",
+     "shot": "pb-webkit-아이패드-사파리-0780.jpg",
      "frame": "/ta/"
     }
    ]
@@ -202,7 +846,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-사파리-0796.jpg",
+     "shot": "pb-webkit-아이패드-사파리-0780.jpg",
      "frame": "/ta/"
     }
    ]
@@ -240,7 +884,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-클로드앱-낮음-0360.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-낮음-0362.jpg",
      "frame": "/regime/"
     }
    ]
@@ -278,7 +922,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-사파리-0796.jpg",
+     "shot": "pb-webkit-아이패드-사파리-0780.jpg",
      "frame": "/ta/"
     }
    ]
@@ -316,7 +960,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-사파리-0796.jpg",
+     "shot": "pb-webkit-아이패드-사파리-0780.jpg",
      "frame": "/ta/"
     }
    ]
@@ -354,7 +998,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-사파리-0796.jpg",
+     "shot": "pb-webkit-아이패드-사파리-0780.jpg",
      "frame": "/ta/"
     }
    ]
@@ -392,7 +1036,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-사파리-0796.jpg",
+     "shot": "pb-webkit-아이패드-사파리-0780.jpg",
      "frame": "/ta/"
     }
    ]
@@ -427,7 +1071,7 @@
       0,
       0
      ],
-     "shot": "pb-webkit-아이폰-320-1285.jpg",
+     "shot": "pb-webkit-아이폰-320-1288.jpg",
      "frame": ""
     }
    ]
@@ -462,7 +1106,7 @@
       0,
       0
      ],
-     "shot": "pb-webkit-아이폰-320-0044.jpg",
+     "shot": "pb-webkit-아이폰-320-0046.jpg",
      "frame": ""
     }
    ]
@@ -500,7 +1144,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-사파리-0859.jpg",
+     "shot": "pb-webkit-아이패드-사파리-0842.jpg",
      "frame": "/ta/"
     }
    ]
@@ -537,7 +1181,7 @@
       0,
       99
      ],
-     "shot": "pb-webkit-아이폰-320-1353.jpg",
+     "shot": "pb-webkit-아이폰-320-1355.jpg",
      "frame": "/fund/"
     }
    ]
@@ -572,7 +1216,7 @@
       0,
       0
      ],
-     "shot": "pb-webkit-아이폰-320-0049.jpg",
+     "shot": "pb-webkit-아이폰-320-0051.jpg",
      "frame": ""
     }
    ]
@@ -608,7 +1252,7 @@
       0,
       99
      ],
-     "shot": "pb-webkit-아이폰-320-1353.jpg",
+     "shot": "pb-webkit-아이폰-320-1355.jpg",
      "frame": "/fund/"
     }
    ]
@@ -643,13 +1287,13 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드11-0921.jpg",
+     "shot": "pb-webkit-아이패드11-0925.jpg",
      "frame": "/ta/"
     }
    ]
   },
   {
-   "engine": "chromium",
+   "engine": "webkit",
    "lv": "알림",
    "k": "그림 속 선과 겹침",
    "a": "svg>text",
@@ -687,57 +1331,20 @@
      "box": [
       62,
       362,
-      26,
+      27,
       3
      ],
      "off": [
       0,
       65
      ],
-     "shot": "pb-chromium-윈도우-작음-0481.jpg",
+     "shot": "pb-webkit-윈도우-작음-0483.jpg",
      "frame": "/regime/"
     }
    ]
   },
   {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "짧은 글이 두 줄이 됨",
-   "a": "button>span",
-   "b": "",
-   "n": 18,
-   "known": false,
-   "sizes": {
-    "아이폰-375-낮음": 6,
-    "아이폰-390-높음": 6,
-    "아이폰-클로드앱": 6
-   },
-   "ex": [
-    {
-     "size": "아이폰-375-낮음",
-     "url": "/pb/#chart",
-     "trail": "추세 단계",
-     "live": false,
-     "t": "막 오르기 / 시작",
-     "t2": "",
-     "px": 0,
-     "box": [
-      90,
-      326,
-      34,
-      31
-     ],
-     "off": [
-      0,
-      99
-     ],
-     "shot": "pb-chromium-아이폰-375-낮음-0991.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
+   "engine": "webkit",
    "lv": "알림",
    "k": "위아래 글이 붙음",
    "a": "h2>span",
@@ -758,24 +1365,62 @@
      "live": false,
      "t": "마감 보고",
      "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
-     "px": 1,
+     "px": 1.5,
      "box": [
       28,
-      541,
-      91,
-      38
+      542,
+      36,
+      36
      ],
      "off": [
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-클로드앱-낮음-0776.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-낮음-0791.jpg",
      "frame": "/ta/"
     }
    ]
   },
   {
-   "engine": "chromium",
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "h2>small",
+   "b": "section.qd.q-up>p.sub",
+   "n": 12,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 3,
+    "아이패드-홈화면앱": 3,
+    "윈도우-1555": 3,
+    "윈도우-2560": 3
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "갖고 있지",
+     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
+     "px": 1.5,
+     "box": [
+      163,
+      547,
+      26,
+      31
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-webkit-아이패드-클로드앱-낮음-0791.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
    "lv": "알림",
    "k": "위아래 글이 붙음",
    "a": "small>tf-n",
@@ -796,61 +1441,60 @@
      "live": false,
      "t": "않다면⁠,",
      "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
-     "px": 1,
+     "px": 0.5,
      "box": [
-      244,
-      546,
-      49,
-      33
+      225,
+      547,
+      43,
+      31
      ],
      "off": [
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-클로드앱-낮음-0776.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-낮음-0791.jpg",
      "frame": "/ta/"
     }
    ]
   },
   {
-   "engine": "chromium",
+   "engine": "webkit",
    "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "h2>small",
-   "b": "section.qd.q-up>p.sub",
-   "n": 9,
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button>span",
+   "b": "",
+   "n": 12,
    "known": false,
    "sizes": {
-    "아이패드-홈화면앱": 3,
-    "윈도우-1555": 3,
-    "윈도우-2560": 3
+    "아이폰-375-낮음": 6,
+    "아이폰-390-높음": 6
    },
    "ex": [
     {
-     "size": "아이패드-홈화면앱",
+     "size": "아이폰-375-낮음",
      "url": "/pb/#chart",
-     "trail": "ETF",
+     "trail": "추세 단계",
      "live": false,
-     "t": "갖고 있지",
-     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
-     "px": 1,
+     "t": "막 오르기 / 시작",
+     "t2": "",
+     "px": 0,
      "box": [
-      162,
-      607,
-      62,
-      30
+      91,
+      326,
+      34,
+      31
      ],
      "off": [
       0,
-      65
+      99
      ],
-     "shot": "pb-chromium-아이패드-홈화면앱-0839.jpg",
+     "shot": "pb-webkit-아이폰-375-낮음-0998.jpg",
      "frame": "/ta/"
     }
    ]
   },
   {
-   "engine": "chromium",
+   "engine": "webkit",
    "lv": "알림",
    "k": "그림 속 선과 겹침",
    "a": "svg#map>text",
@@ -871,7 +1515,7 @@
      "live": false,
      "t": "2022",
      "t2": "",
-     "px": 11.6,
+     "px": 12.4,
      "box": [
       1199,
       722,
@@ -882,13 +1526,13 @@
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-클로드앱-0349.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-0365.jpg",
      "frame": "/regime/"
     }
    ]
   },
   {
-   "engine": "chromium",
+   "engine": "webkit",
    "lv": "알림",
    "k": "그림 속 선과 겹침",
    "a": "svg>text",
@@ -910,20 +1554,20 @@
      "box": [
       62,
       363,
-      26,
+      27,
       1
      ],
      "off": [
       0,
       65
      ],
-     "shot": "pb-chromium-윈도우-작음-0481.jpg",
+     "shot": "pb-webkit-윈도우-작음-0483.jpg",
      "frame": "/regime/"
     }
    ]
   },
   {
-   "engine": "chromium",
+   "engine": "webkit",
    "lv": "알림",
    "k": "위아래 글이 붙음",
    "a": "h2>span",
@@ -944,24 +1588,62 @@
      "live": false,
      "t": "마감하면",
      "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 1,
+     "px": 0.5,
      "box": [
       712,
-      541,
-      85,
-      38
+      542,
+      72,
+      36
      ],
      "off": [
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-클로드앱-낮음-0776.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-낮음-0791.jpg",
      "frame": "/ta/"
     }
    ]
   },
   {
-   "engine": "chromium",
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "span>em.stop",
+   "b": "section.qd.q-down>p.sub",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 2,
+    "아이패드-홈화면앱": 2,
+    "윈도우-1555": 2,
+    "윈도우-2560": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "위험",
+     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
+     "px": 1.5,
+     "box": [
+      789,
+      543,
+      36,
+      35
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-webkit-아이패드-클로드앱-낮음-0791.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
    "lv": "알림",
    "k": "위아래 글이 붙음",
    "a": "small>tf-n",
@@ -982,28 +1664,28 @@
      "live": false,
      "t": "있다면⁠,",
      "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 1,
+     "px": 0.5,
      "box": [
-      882,
-      546,
-      49,
-      33
+      866,
+      547,
+      43,
+      31
      ],
      "off": [
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-클로드앱-낮음-0776.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-낮음-0791.jpg",
      "frame": "/ta/"
     }
    ]
   },
   {
-   "engine": "chromium",
+   "engine": "webkit",
    "lv": "알림",
-   "k": "말줄임",
-   "a": "div.nm>small",
-   "b": "div.nm>small",
+   "k": "위아래 글이 붙음",
+   "a": "h2>small",
+   "b": "section.qd.q-down>p.sub",
    "n": 8,
    "known": false,
    "sizes": {
@@ -1016,112 +1698,77 @@
     {
      "size": "아이패드-클로드앱-낮음",
      "url": "/pb/#chart",
-     "trail": "여러 방법이 고른 종목",
-     "live": false,
-     "t": "1년 최고가⁠, 55일 최고가⁠, 눌림 뒤 다시 오름⁠, 저점이 높아지고",
-     "t2": "",
-     "px": 194,
-     "box": [
-      135,
-      248,
-      467,
-      16
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-클로드앱-낮음-0844.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "span>em.stop",
-   "b": "section.qd.q-down>p.sub",
-   "n": 6,
-   "known": false,
-   "sizes": {
-    "아이패드-홈화면앱": 2,
-    "윈도우-1555": 2,
-    "윈도우-2560": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-홈화면앱",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "위험",
-     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 1,
-     "box": [
-      784,
-      603,
-      36,
-      34
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-홈화면앱-0839.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "h2>small",
-   "b": "section.qd.q-down>p.sub",
-   "n": 6,
-   "known": false,
-   "sizes": {
-    "아이패드-홈화면앱": 2,
-    "윈도우-1555": 2,
-    "윈도우-2560": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-홈화면앱",
-     "url": "/pb/#chart",
      "trail": "ETF",
      "live": false,
      "t": "3곳",
      "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 1,
+     "px": 1.5,
      "box": [
-      904,
-      608,
-      28,
-      29
+      910,
+      548,
+      26,
+      30
      ],
      "off": [
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-홈화면앱-0839.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-낮음-0791.jpg",
      "frame": "/ta/"
     }
    ]
   },
   {
-   "engine": "chromium",
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "div.nm>small",
+   "b": "div.nm>small",
+   "n": 4,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 1,
+    "아이패드-홈화면앱": 1,
+    "윈도우-1555": 1,
+    "윈도우-2560": 1
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/pb/#chart",
+     "trail": "여러 방법이 고른 종목",
+     "live": false,
+     "t": "1년 최고가⁠, 55일 최고가⁠, 눌림 뒤 다시 오름⁠, 저점이 높아지고",
+     "t2": "",
+     "px": 132.3,
+     "box": [
+      135,
+      247,
+      405,
+      15
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-webkit-아이패드-클로드앱-낮음-0854.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
    "lv": "알림",
    "k": "말줄임",
    "a": "div.nm>p.co",
    "b": "div.nm>p.co",
-   "n": 6,
+   "n": 4,
    "known": false,
    "sizes": {
     "아이폰-320": 1,
-    "아이폰-클로드앱": 3,
-    "아이폰-390": 2
+    "아이폰-375-낮음": 1,
+    "아이폰-390": 1,
+    "아이폰-클로드앱": 1
    },
    "ex": [
     {
@@ -1131,7 +1778,7 @@
      "live": false,
      "t": "태피스트리",
      "t2": "",
-     "px": 14,
+     "px": 15,
      "box": [
       16,
       12,
@@ -1142,21 +1789,21 @@
       0,
       99
      ],
-     "shot": "pb-chromium-아이폰-320-1206.jpg",
+     "shot": "pb-webkit-아이폰-320-1227.jpg",
      "frame": "/fund/"
     }
    ]
   },
   {
-   "engine": "chromium",
+   "engine": "webkit",
    "lv": "알림",
    "k": "말줄임",
    "a": "span.nm>small",
    "b": "span.nm>small",
-   "n": 4,
+   "n": 2,
    "known": false,
    "sizes": {
-    "아이폰-375-낮음": 4
+    "아이폰-375-낮음": 2
    },
    "ex": [
     {
@@ -1166,59 +1813,24 @@
      "live": false,
      "t": "고객이 남을 이유 더 확인",
      "t2": "",
-     "px": 8.7,
+     "px": 7.7,
      "box": [
       16,
-      470,
-      136,
+      447,
+      135,
       14
      ],
      "off": [
       0,
       0
      ],
-     "shot": "pb-chromium-아이폰-375-낮음-0282.jpg",
+     "shot": "pb-webkit-아이폰-375-낮음-0273.jpg",
      "frame": ""
     }
    ]
   },
   {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "b.wn>span",
-   "b": "b.wn>span",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/pb/#chart",
-     "trail": "52곳계속 오르는 중없으면 BUY 51곳있으면 HOLD",
-     "live": false,
-     "t": "퀘스트 다이아그노스틱스",
-     "t2": "",
-     "px": 9,
-     "box": [
-      712,
-      567,
-      169,
-      17
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-클로드앱-낮음-0862.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
+   "engine": "webkit",
    "lv": "알림",
    "k": "말줄임",
    "a": "p.co>span",
@@ -1227,7 +1839,7 @@
    "known": false,
    "sizes": {
     "아이폰-320": 1,
-    "아이폰-클로드앱": 1
+    "아이폰-375-낮음": 1
    },
    "ex": [
     {
@@ -1237,59 +1849,24 @@
      "live": false,
      "t": "TPR",
      "t2": "",
-     "px": 13.9,
+     "px": 14.6,
      "box": [
       84,
       14,
-      28,
+      27,
       11
      ],
      "off": [
       0,
       99
      ],
-     "shot": "pb-chromium-아이폰-320-1206.jpg",
+     "shot": "pb-webkit-아이폰-320-1227.jpg",
      "frame": "/fund/"
     }
    ]
   },
   {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "p.who1>b",
-   "b": "p.who1>b",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이패드11": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드11",
-     "url": "/pb/#DGX",
-     "trail": "기술적 분석",
-     "live": false,
-     "t": "퀘스트 다이아그노스틱스",
-     "t2": "",
-     "px": 34.2,
-     "box": [
-      606,
-      22,
-      180,
-      18
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이패드11-1714.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
+   "engine": "webkit",
    "lv": "알림",
    "k": "짧은 글이 두 줄이 됨",
    "a": "tr>th",
@@ -1305,21 +1882,56 @@
      "url": "/pb/#market",
      "trail": "이 세 번을 고른 기준",
      "live": false,
-     "t": "흐름 / 차이",
+     "t": "여섯 달 / 등락",
      "t2": "",
      "px": 0,
      "box": [
       38,
-      686,
-      24,
-      36
+      720,
+      38,
+      37
      ],
      "off": [
       0,
       99
      ],
-     "shot": "pb-chromium-아이폰-320-0409.jpg",
+     "shot": "pb-webkit-아이폰-320-0410.jpg",
      "frame": "/regime/"
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "p.who1>b",
+   "b": "p.who1>b",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이패드11": 1
+   },
+   "ex": [
+    {
+     "size": "아이패드11",
+     "url": "/pb/#DGX",
+     "trail": "기술적 분석",
+     "live": false,
+     "t": "퀘스트 다이아그노스틱스",
+     "t2": "",
+     "px": 35.4,
+     "box": [
+      605,
+      23,
+      185,
+      18
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-webkit-아이패드11-1714.jpg",
+     "frame": ""
     }
    ]
   },
@@ -1403,7 +2015,7 @@
       0,
       0
      ],
-     "shot": "pb-chromium-아이패드-사파리-1096.jpg",
+     "shot": "pb-chromium-아이패드-사파리-1102.jpg",
      "frame": ""
     }
    ]
@@ -1441,7 +2053,7 @@
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-클로드앱-0806.jpg",
+     "shot": "pb-chromium-아이패드-클로드앱-0808.jpg",
      "frame": "/ta/"
     }
    ]
@@ -1479,7 +2091,7 @@
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-클로드앱-0806.jpg",
+     "shot": "pb-chromium-아이패드-클로드앱-0808.jpg",
      "frame": "/ta/"
     }
    ]
@@ -1554,7 +2166,7 @@
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-사파리-0362.jpg",
+     "shot": "pb-chromium-아이패드-사파리-0358.jpg",
      "frame": "/regime/"
     }
    ]
@@ -1592,7 +2204,7 @@
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-클로드앱-0806.jpg",
+     "shot": "pb-chromium-아이패드-클로드앱-0808.jpg",
      "frame": "/ta/"
     }
    ]
@@ -1630,7 +2242,7 @@
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-클로드앱-0806.jpg",
+     "shot": "pb-chromium-아이패드-클로드앱-0808.jpg",
      "frame": "/ta/"
     }
    ]
@@ -1668,7 +2280,7 @@
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-클로드앱-0863.jpg",
+     "shot": "pb-chromium-아이패드-클로드앱-0865.jpg",
      "frame": "/ta/"
     }
    ]
@@ -1695,7 +2307,7 @@
      "px": 13.5,
      "box": [
       16,
-      553,
+      530,
       114,
       14
      ],
@@ -1703,7 +2315,7 @@
       0,
       0
      ],
-     "shot": "pb-chromium-아이폰-320-0248.jpg",
+     "shot": "pb-chromium-아이폰-320-0251.jpg",
      "frame": ""
     }
    ]
@@ -1813,7 +2425,7 @@
       0,
       99
      ],
-     "shot": "pb-chromium-아이폰-375-낮음-1725.jpg",
+     "shot": "pb-chromium-아이폰-375-낮음-1726.jpg",
      "frame": "/fund/"
     }
    ]
@@ -1840,7 +2452,7 @@
      "px": 8.5,
      "box": [
       16,
-      499,
+      477,
       109,
       16
      ],
@@ -1848,7 +2460,7 @@
       0,
       0
      ],
-     "shot": "pb-chromium-아이폰-320-0278.jpg",
+     "shot": "pb-chromium-아이폰-320-0284.jpg",
      "frame": ""
     }
    ]
@@ -1883,7 +2495,7 @@
       0,
       65
      ],
-     "shot": "pb-chromium-아이패드-클로드앱-0881.jpg",
+     "shot": "pb-chromium-아이패드-클로드앱-0882.jpg",
      "frame": "/ta/"
     }
    ]
@@ -1918,1295 +2530,8 @@
       0,
       99
      ],
-     "shot": "pb-chromium-아이폰-클로드앱-0454.jpg",
+     "shot": "pb-chromium-아이폰-클로드앱-0462.jpg",
      "frame": "/regime/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "짧은 글이 두 줄이 됨",
-   "a": "button>span",
-   "b": "",
-   "n": 23,
-   "known": false,
-   "sizes": {
-    "아이폰-클로드앱": 11,
-    "아이폰-390": 6,
-    "아이폰-320": 6
-   },
-   "ex": [
-    {
-     "size": "아이폰-클로드앱",
-     "url": "/pb/#future",
-     "trail": "1어도비해자 경고 켜짐$331지금 209달러. 나쁜 경우까지 대비한 가격",
-     "live": false,
-     "t": "이미 갖고 / 있다면",
-     "t2": "",
-     "px": 0,
-     "box": [
-      253,
-      160,
-      64,
-      45
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-클로드앱-0262.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "svg>text",
-   "b": "svg>path",
-   "n": 18,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 1,
-    "아이패드-홈화면앱": 1,
-    "아이폰-375-낮음": 1,
-    "아이폰-390-높음": 1,
-    "윈도우-1555": 1,
-    "윈도우-2560": 1,
-    "아이패드-클로드앱": 1,
-    "아이패드-사파리": 2,
-    "아이폰-320": 1,
-    "아이폰-390": 2,
-    "아이폰-430": 1,
-    "윈도우-1920": 1,
-    "아이패드11": 1,
-    "아이폰-클로드앱": 1,
-    "윈도우-1690": 1,
-    "윈도우-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/pb/#TPR",
-     "trail": "세 분석의 그림",
-     "live": false,
-     "t": "40배",
-     "t2": "",
-     "px": 4.9,
-     "box": [
-      338,
-      424,
-      0,
-      13
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이패드-클로드앱-낮음-1108.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "h2>span",
-   "b": "section.qd.q-up>p.sub",
-   "n": 12,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 3,
-    "아이패드11": 3,
-    "윈도우-1690": 3,
-    "윈도우-낮음": 3
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "마감 보고",
-     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
-     "px": 1,
-     "box": [
-      28,
-      555,
-      83,
-      35
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-사파리-0786.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "h2>small",
-   "b": "section.qd.q-up>p.sub",
-   "n": 12,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 3,
-    "아이패드11": 3,
-    "윈도우-1690": 3,
-    "윈도우-낮음": 3
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "갖고 있지",
-     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
-     "px": 1,
-     "box": [
-      162,
-      560,
-      62,
-      30
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-사파리-0786.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "small>tf-n",
-   "b": "section.qd.q-up>p.sub",
-   "n": 12,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 3,
-    "아이패드11": 3,
-    "윈도우-1690": 3,
-    "윈도우-낮음": 3
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "않다면⁠,",
-     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
-     "px": 0,
-     "box": [
-      224,
-      560,
-      43,
-      30
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-사파리-0786.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "span.nm>b",
-   "b": "span.nm>b",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 8
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "살 가격까지, 내림차순",
-     "live": false,
-     "t": "GE 에어로",
-     "t2": "",
-     "px": 26,
-     "box": [
-      16,
-      439,
-      72,
-      16
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-320-0048.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "svg#map>text",
-   "b": "svg#map>line",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-홈화면앱": 2,
-    "아이패드-클로드앱-낮음": 2,
-    "윈도우-1555": 2,
-    "윈도우-2560": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-홈화면앱",
-     "url": "/pb/#market",
-     "trail": "금리 급등2022",
-     "live": false,
-     "t": "2022",
-     "t2": "",
-     "px": 11.6,
-     "box": [
-      1191,
-      768,
-      0,
-      10
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-홈화면앱-0368.jpg",
-     "frame": "/regime/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "h2>span",
-   "b": "section.qd.q-down>p.sub",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 2,
-    "아이패드11": 2,
-    "윈도우-1690": 2,
-    "윈도우-낮음": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "마감하면",
-     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 0,
-     "box": [
-      707,
-      555,
-      77,
-      35
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-사파리-0786.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "span>em.stop",
-   "b": "section.qd.q-down>p.sub",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 2,
-    "아이패드11": 2,
-    "윈도우-1690": 2,
-    "윈도우-낮음": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "위험",
-     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 1,
-     "box": [
-      784,
-      556,
-      36,
-      34
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-사파리-0786.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "small>tf-n",
-   "b": "section.qd.q-down>p.sub",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 2,
-    "아이패드11": 2,
-    "윈도우-1690": 2,
-    "윈도우-낮음": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "있다면⁠,",
-     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 0,
-     "box": [
-      861,
-      560,
-      43,
-      30
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-사파리-0786.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "h2>small",
-   "b": "section.qd.q-down>p.sub",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 2,
-    "아이패드11": 2,
-    "윈도우-1690": 2,
-    "윈도우-낮음": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "3곳",
-     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 1,
-     "box": [
-      904,
-      561,
-      28,
-      29
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-사파리-0786.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "div.nm>small",
-   "b": "div.nm>small",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 2,
-    "아이패드11": 2,
-    "윈도우-1690": 2,
-    "윈도우-낮음": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/pb/#chart",
-     "trail": "여러 방법이 고른 종목",
-     "live": false,
-     "t": "1년 최고가⁠, 55일 최고가⁠, 눌림 뒤 다시 오름⁠, 저점이 높아지고",
-     "t2": "",
-     "px": 143,
-     "box": [
-      135,
-      248,
-      411,
-      15
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드-사파리-0849.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "div.nm>p.co",
-   "b": "div.nm>p.co",
-   "n": 7,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 3,
-    "아이폰-클로드앱": 1,
-    "아이폰-430": 1,
-    "아이폰-390": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/#TMUS",
-     "trail": "펀더멘털",
-     "live": false,
-     "t": "T-모바일",
-     "t2": "",
-     "px": 13,
-     "box": [
-      16,
-      13,
-      60,
-      14
-     ],
-     "off": [
-      0,
-      99
-     ],
-     "shot": "pb-chromium-아이폰-320-1348.jpg",
-     "frame": "/fund/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "span.nm>small",
-   "b": "span.nm>small",
-   "n": 4,
-   "known": false,
-   "sizes": {
-    "아이폰-클로드앱": 4
-   },
-   "ex": [
-    {
-     "size": "아이폰-클로드앱",
-     "url": "/pb/#future",
-     "trail": "은행·보험15",
-     "live": false,
-     "t": "고객이 남을 이유 더 확인",
-     "t2": "",
-     "px": 21.4,
-     "box": [
-      16,
-      496,
-      156,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-클로드앱-0278.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "p.co>span",
-   "b": "div.nm>p.co",
-   "n": 3,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1,
-    "아이폰-클로드앱": 1,
-    "아이폰-430": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/#TMUS",
-     "trail": "펀더멘털",
-     "live": false,
-     "t": "TMUS",
-     "t2": "",
-     "px": 12.5,
-     "box": [
-      76,
-      14,
-      41,
-      11
-     ],
-     "off": [
-      0,
-      99
-     ],
-     "shot": "pb-chromium-아이폰-320-1348.jpg",
-     "frame": "/fund/"
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "짧은 글이 두 줄이 됨",
-   "a": "span.nm>small",
-   "b": "",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/",
-     "trail": "실적 기다림실적46",
-     "live": false,
-     "t": "이익률이 / 떨어짐",
-     "t2": "",
-     "px": 0,
-     "box": [
-      16,
-      451,
-      44,
-      31
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-chromium-아이폰-320-0052.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "b.wn>span",
-   "b": "b.wn>span",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이패드11": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드11",
-     "url": "/pb/#chart",
-     "trail": "52곳계속 오르는 중없으면 BUY 51곳있으면 HOLD",
-     "live": false,
-     "t": "퀘스트 다이아그노스틱스",
-     "t2": "",
-     "px": 9,
-     "box": [
-      614,
-      555,
-      158,
-      15
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-chromium-아이패드11-0892.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "svg>text",
-   "b": "svg>path",
-   "n": 27,
-   "known": false,
-   "sizes": {
-    "윈도우-작음": 9,
-    "아이패드-클로드앱": 1,
-    "아이패드-사파리": 2,
-    "아이폰-320": 1,
-    "아이폰-430": 1,
-    "아이폰-390": 2,
-    "윈도우-1920": 1,
-    "아이패드11": 1,
-    "아이폰-클로드앱": 1,
-    "윈도우-1690": 1,
-    "윈도우-낮음": 1,
-    "아이패드-클로드앱-낮음": 1,
-    "아이패드-홈화면앱": 1,
-    "아이폰-375-낮음": 1,
-    "아이폰-390-높음": 1,
-    "윈도우-1555": 1,
-    "윈도우-2560": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/pb/#market",
-     "trail": "과거",
-     "live": false,
-     "t": "지금",
-     "t2": "",
-     "px": 3.6,
-     "box": [
-      62,
-      362,
-      27,
-      3
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-webkit-윈도우-작음-0469.jpg",
-     "frame": "/regime/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "h2>span",
-   "b": "section.qd.q-up>p.sub",
-   "n": 12,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 3,
-    "아이패드-홈화면앱": 3,
-    "윈도우-1555": 3,
-    "윈도우-2560": 3
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "마감 보고",
-     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
-     "px": 1.5,
-     "box": [
-      28,
-      542,
-      36,
-      36
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-webkit-아이패드-클로드앱-낮음-0785.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "h2>small",
-   "b": "section.qd.q-up>p.sub",
-   "n": 12,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 3,
-    "아이패드-홈화면앱": 3,
-    "윈도우-1555": 3,
-    "윈도우-2560": 3
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "갖고 있지",
-     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
-     "px": 1.5,
-     "box": [
-      163,
-      547,
-      26,
-      31
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-webkit-아이패드-클로드앱-낮음-0785.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "small>tf-n",
-   "b": "section.qd.q-up>p.sub",
-   "n": 12,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 3,
-    "아이패드-홈화면앱": 3,
-    "윈도우-1555": 3,
-    "윈도우-2560": 3
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "않다면⁠,",
-     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
-     "px": 0.5,
-     "box": [
-      225,
-      547,
-      43,
-      31
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-webkit-아이패드-클로드앱-낮음-0785.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "짧은 글이 두 줄이 됨",
-   "a": "button>span",
-   "b": "",
-   "n": 12,
-   "known": false,
-   "sizes": {
-    "아이폰-375-낮음": 6,
-    "아이폰-390-높음": 6
-   },
-   "ex": [
-    {
-     "size": "아이폰-375-낮음",
-     "url": "/pb/#chart",
-     "trail": "추세 단계",
-     "live": false,
-     "t": "막 오르기 / 시작",
-     "t2": "",
-     "px": 0,
-     "box": [
-      91,
-      326,
-      34,
-      31
-     ],
-     "off": [
-      0,
-      99
-     ],
-     "shot": "pb-webkit-아이폰-375-낮음-0984.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "svg#map>text",
-   "b": "svg#map>line",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱": 2,
-    "아이패드-사파리": 2,
-    "윈도우-1920": 2,
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱",
-     "url": "/pb/#market",
-     "trail": "금리 급등2022",
-     "live": false,
-     "t": "2022",
-     "t2": "",
-     "px": 12.4,
-     "box": [
-      1199,
-      722,
-      0,
-      10
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-webkit-아이패드-클로드앱-0362.jpg",
-     "frame": "/regime/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "svg>text",
-   "b": "svg>line",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "윈도우-작음": 8
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/pb/#market",
-     "trail": "과거",
-     "live": false,
-     "t": "지금",
-     "t2": "",
-     "px": 3.6,
-     "box": [
-      62,
-      363,
-      27,
-      1
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-webkit-윈도우-작음-0469.jpg",
-     "frame": "/regime/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "h2>span",
-   "b": "section.qd.q-down>p.sub",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 2,
-    "아이패드-홈화면앱": 2,
-    "윈도우-1555": 2,
-    "윈도우-2560": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "마감하면",
-     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 0.5,
-     "box": [
-      712,
-      542,
-      72,
-      36
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-webkit-아이패드-클로드앱-낮음-0785.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "span>em.stop",
-   "b": "section.qd.q-down>p.sub",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 2,
-    "아이패드-홈화면앱": 2,
-    "윈도우-1555": 2,
-    "윈도우-2560": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "위험",
-     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 1.5,
-     "box": [
-      789,
-      543,
-      36,
-      35
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-webkit-아이패드-클로드앱-낮음-0785.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "small>tf-n",
-   "b": "section.qd.q-down>p.sub",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 2,
-    "아이패드-홈화면앱": 2,
-    "윈도우-1555": 2,
-    "윈도우-2560": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "있다면⁠,",
-     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 0.5,
-     "box": [
-      866,
-      547,
-      43,
-      31
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-webkit-아이패드-클로드앱-낮음-0785.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "h2>small",
-   "b": "section.qd.q-down>p.sub",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 2,
-    "아이패드-홈화면앱": 2,
-    "윈도우-1555": 2,
-    "윈도우-2560": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/pb/#chart",
-     "trail": "ETF",
-     "live": false,
-     "t": "3곳",
-     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
-     "px": 1.5,
-     "box": [
-      910,
-      548,
-      26,
-      30
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-webkit-아이패드-클로드앱-낮음-0785.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "div.nm>small",
-   "b": "div.nm>small",
-   "n": 4,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 1,
-    "아이패드-홈화면앱": 1,
-    "윈도우-1555": 1,
-    "윈도우-2560": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/pb/#chart",
-     "trail": "여러 방법이 고른 종목",
-     "live": false,
-     "t": "1년 최고가⁠, 55일 최고가⁠, 눌림 뒤 다시 오름⁠, 저점이 높아지고",
-     "t2": "",
-     "px": 132.3,
-     "box": [
-      135,
-      247,
-      405,
-      15
-     ],
-     "off": [
-      0,
-      65
-     ],
-     "shot": "pb-webkit-아이패드-클로드앱-낮음-0845.jpg",
-     "frame": "/ta/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "div.nm>p.co",
-   "b": "div.nm>p.co",
-   "n": 4,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1,
-    "아이폰-375-낮음": 1,
-    "아이폰-390": 1,
-    "아이폰-클로드앱": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/#TPR",
-     "trail": "펀더멘털",
-     "live": false,
-     "t": "태피스트리",
-     "t2": "",
-     "px": 15,
-     "box": [
-      16,
-      12,
-      68,
-      15
-     ],
-     "off": [
-      0,
-      99
-     ],
-     "shot": "pb-webkit-아이폰-320-1212.jpg",
-     "frame": "/fund/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "span.nm>small",
-   "b": "span.nm>small",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이폰-375-낮음": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-375-낮음",
-     "url": "/pb/#future",
-     "trail": "은행·보험15",
-     "live": false,
-     "t": "고객이 남을 이유 더 확인",
-     "t2": "",
-     "px": 7.7,
-     "box": [
-      16,
-      470,
-      135,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이폰-375-낮음-0271.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "p.co>span",
-   "b": "div.nm>p.co",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1,
-    "아이폰-375-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/#TPR",
-     "trail": "펀더멘털",
-     "live": false,
-     "t": "TPR",
-     "t2": "",
-     "px": 14.6,
-     "box": [
-      84,
-      14,
-      27,
-      11
-     ],
-     "off": [
-      0,
-      99
-     ],
-     "shot": "pb-webkit-아이폰-320-1212.jpg",
-     "frame": "/fund/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "짧은 글이 두 줄이 됨",
-   "a": "tr>th",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/pb/#market",
-     "trail": "이 세 번을 고른 기준",
-     "live": false,
-     "t": "여섯 달 / 등락",
-     "t2": "",
-     "px": 0,
-     "box": [
-      38,
-      720,
-      38,
-      37
-     ],
-     "off": [
-      0,
-      99
-     ],
-     "shot": "pb-webkit-아이폰-320-0400.jpg",
-     "frame": "/regime/"
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "p.who1>b",
-   "b": "p.who1>b",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이패드11": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드11",
-     "url": "/pb/#DGX",
-     "trail": "기술적 분석",
-     "live": false,
-     "t": "퀘스트 다이아그노스틱스",
-     "t2": "",
-     "px": 35.4,
-     "box": [
-      605,
-      23,
-      185,
-      18
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "pb-webkit-아이패드11-1693.jpg",
-     "frame": ""
     }
    ]
   },
@@ -3242,7 +2567,7 @@
       0,
       0
      ],
-     "shot": "pb-webkit-아이폰-320-0246.jpg",
+     "shot": "pb-webkit-아이폰-320-0247.jpg",
      "frame": ""
     }
    ]
@@ -3290,7 +2615,7 @@
       0,
       0
      ],
-     "shot": "pb-webkit-아이패드-사파리-1089.jpg",
+     "shot": "pb-webkit-아이패드-사파리-1094.jpg",
      "frame": ""
     }
    ]
@@ -3328,7 +2653,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-클로드앱-0787.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-0800.jpg",
      "frame": "/ta/"
     }
    ]
@@ -3366,7 +2691,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-클로드앱-0787.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-0800.jpg",
      "frame": "/ta/"
     }
    ]
@@ -3404,7 +2729,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-클로드앱-0787.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-0800.jpg",
      "frame": "/ta/"
     }
    ]
@@ -3442,7 +2767,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-사파리-0362.jpg",
+     "shot": "pb-webkit-아이패드-사파리-0364.jpg",
      "frame": "/regime/"
     }
    ]
@@ -3480,7 +2805,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-클로드앱-0787.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-0800.jpg",
      "frame": "/ta/"
     }
    ]
@@ -3518,7 +2843,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-클로드앱-0787.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-0800.jpg",
      "frame": "/ta/"
     }
    ]
@@ -3556,7 +2881,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-클로드앱-0787.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-0800.jpg",
      "frame": "/ta/"
     }
    ]
@@ -3594,7 +2919,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-클로드앱-0787.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-0800.jpg",
      "frame": "/ta/"
     }
    ]
@@ -3629,7 +2954,7 @@
       0,
       0
      ],
-     "shot": "pb-webkit-아이폰-320-0246.jpg",
+     "shot": "pb-webkit-아이폰-320-0247.jpg",
      "frame": ""
     }
    ]
@@ -3667,7 +2992,7 @@
       0,
       65
      ],
-     "shot": "pb-webkit-아이패드-클로드앱-0843.jpg",
+     "shot": "pb-webkit-아이패드-클로드앱-0851.jpg",
      "frame": "/ta/"
     }
    ]
@@ -3694,7 +3019,7 @@
      "px": 11.9,
      "box": [
       16,
-      553,
+      531,
       112,
       14
      ],
@@ -3702,7 +3027,7 @@
       0,
       0
      ],
-     "shot": "pb-webkit-아이폰-320-0247.jpg",
+     "shot": "pb-webkit-아이폰-320-0249.jpg",
      "frame": ""
     }
    ]
@@ -3739,7 +3064,7 @@
       0,
       99
      ],
-     "shot": "pb-webkit-아이폰-320-1451.jpg",
+     "shot": "pb-webkit-아이폰-320-1460.jpg",
      "frame": "/fund/"
     }
    ]
@@ -3766,7 +3091,7 @@
      "px": 6.3,
      "box": [
       16,
-      500,
+      477,
       107,
       16
      ],
@@ -3774,7 +3099,7 @@
       0,
       0
      ],
-     "shot": "pb-webkit-아이폰-320-0277.jpg",
+     "shot": "pb-webkit-아이폰-320-0276.jpg",
      "frame": ""
     }
    ]
@@ -3809,8 +3134,683 @@
       0,
       99
      ],
-     "shot": "pb-webkit-아이폰-320-1451.jpg",
+     "shot": "pb-webkit-아이폰-320-1460.jpg",
      "frame": "/fund/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg>text",
+   "b": "svg>path",
+   "n": 27,
+   "known": false,
+   "sizes": {
+    "윈도우-작음": 9,
+    "아이패드-클로드앱": 1,
+    "아이패드-사파리": 2,
+    "아이폰-320": 1,
+    "아이폰-390": 2,
+    "아이폰-430": 1,
+    "윈도우-1920": 1,
+    "아이패드11": 1,
+    "아이폰-클로드앱": 1,
+    "윈도우-1690": 1,
+    "윈도우-낮음": 1,
+    "아이패드-클로드앱-낮음": 1,
+    "아이패드-홈화면앱": 1,
+    "아이폰-375-낮음": 1,
+    "아이폰-390-높음": 1,
+    "윈도우-1555": 1,
+    "윈도우-2560": 1
+   },
+   "ex": [
+    {
+     "size": "윈도우-작음",
+     "url": "/pb/#market",
+     "trail": "과거",
+     "live": false,
+     "t": "지금",
+     "t2": "",
+     "px": 3.6,
+     "box": [
+      62,
+      362,
+      26,
+      3
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-윈도우-작음-0479.jpg",
+     "frame": "/regime/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button>span",
+   "b": "",
+   "n": 18,
+   "known": false,
+   "sizes": {
+    "아이폰-375-낮음": 6,
+    "아이폰-390-높음": 6,
+    "아이폰-클로드앱": 6
+   },
+   "ex": [
+    {
+     "size": "아이폰-375-낮음",
+     "url": "/pb/#chart",
+     "trail": "추세 단계",
+     "live": false,
+     "t": "막 오르기 / 시작",
+     "t2": "",
+     "px": 0,
+     "box": [
+      90,
+      326,
+      34,
+      31
+     ],
+     "off": [
+      0,
+      99
+     ],
+     "shot": "pb-chromium-아이폰-375-낮음-1005.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "h2>span",
+   "b": "section.qd.q-up>p.sub",
+   "n": 12,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 3,
+    "아이패드-홈화면앱": 3,
+    "윈도우-1555": 3,
+    "윈도우-2560": 3
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "마감 보고",
+     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
+     "px": 1,
+     "box": [
+      28,
+      541,
+      91,
+      38
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-클로드앱-낮음-0795.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "small>tf-n",
+   "b": "section.qd.q-up>p.sub",
+   "n": 12,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 3,
+    "아이패드-홈화면앱": 3,
+    "윈도우-1555": 3,
+    "윈도우-2560": 3
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "않다면⁠,",
+     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
+     "px": 1,
+     "box": [
+      244,
+      546,
+      49,
+      33
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-클로드앱-낮음-0795.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "h2>small",
+   "b": "section.qd.q-up>p.sub",
+   "n": 9,
+   "known": false,
+   "sizes": {
+    "아이패드-홈화면앱": 3,
+    "윈도우-1555": 3,
+    "윈도우-2560": 3
+   },
+   "ex": [
+    {
+     "size": "아이패드-홈화면앱",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "갖고 있지",
+     "t2": "한국 새벽 6시 종가가 BUY 칸에 들면 그다음 장에 삽니다",
+     "px": 1,
+     "box": [
+      162,
+      607,
+      62,
+      30
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-홈화면앱-0832.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg#map>text",
+   "b": "svg#map>line",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱": 2,
+    "아이패드-사파리": 2,
+    "윈도우-1920": 2,
+    "윈도우-작음": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱",
+     "url": "/pb/#market",
+     "trail": "금리 급등2022",
+     "live": false,
+     "t": "2022",
+     "t2": "",
+     "px": 11.6,
+     "box": [
+      1199,
+      722,
+      0,
+      10
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-클로드앱-0355.jpg",
+     "frame": "/regime/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg>text",
+   "b": "svg>line",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "윈도우-작음": 8
+   },
+   "ex": [
+    {
+     "size": "윈도우-작음",
+     "url": "/pb/#market",
+     "trail": "과거",
+     "live": false,
+     "t": "지금",
+     "t2": "",
+     "px": 3.6,
+     "box": [
+      62,
+      363,
+      26,
+      1
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-윈도우-작음-0479.jpg",
+     "frame": "/regime/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "h2>span",
+   "b": "section.qd.q-down>p.sub",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 2,
+    "아이패드-홈화면앱": 2,
+    "윈도우-1555": 2,
+    "윈도우-2560": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "마감하면",
+     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
+     "px": 1,
+     "box": [
+      712,
+      541,
+      85,
+      38
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-클로드앱-낮음-0795.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "small>tf-n",
+   "b": "section.qd.q-down>p.sub",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 2,
+    "아이패드-홈화면앱": 2,
+    "윈도우-1555": 2,
+    "윈도우-2560": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "있다면⁠,",
+     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
+     "px": 1,
+     "box": [
+      882,
+      546,
+      49,
+      33
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-클로드앱-낮음-0795.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "div.nm>small",
+   "b": "div.nm>small",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 2,
+    "아이패드-홈화면앱": 2,
+    "윈도우-1555": 2,
+    "윈도우-2560": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/pb/#chart",
+     "trail": "여러 방법이 고른 종목",
+     "live": false,
+     "t": "1년 최고가⁠, 55일 최고가⁠, 눌림 뒤 다시 오름⁠, 저점이 높아지고",
+     "t2": "",
+     "px": 194,
+     "box": [
+      135,
+      248,
+      467,
+      16
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-클로드앱-낮음-0859.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "span>em.stop",
+   "b": "section.qd.q-down>p.sub",
+   "n": 6,
+   "known": false,
+   "sizes": {
+    "아이패드-홈화면앱": 2,
+    "윈도우-1555": 2,
+    "윈도우-2560": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-홈화면앱",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "위험",
+     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
+     "px": 1,
+     "box": [
+      784,
+      603,
+      36,
+      34
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-홈화면앱-0832.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "위아래 글이 붙음",
+   "a": "h2>small",
+   "b": "section.qd.q-down>p.sub",
+   "n": 6,
+   "known": false,
+   "sizes": {
+    "아이패드-홈화면앱": 2,
+    "윈도우-1555": 2,
+    "윈도우-2560": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-홈화면앱",
+     "url": "/pb/#chart",
+     "trail": "ETF",
+     "live": false,
+     "t": "3곳",
+     "t2": "한국 새벽 6시 종가가 위험 칸에 들면 그다음 장에 팝니다",
+     "px": 1,
+     "box": [
+      904,
+      608,
+      28,
+      29
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-홈화면앱-0832.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "div.nm>p.co",
+   "b": "div.nm>p.co",
+   "n": 6,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 1,
+    "아이폰-클로드앱": 3,
+    "아이폰-390": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/#TPR",
+     "trail": "펀더멘털",
+     "live": false,
+     "t": "태피스트리",
+     "t2": "",
+     "px": 14,
+     "box": [
+      16,
+      12,
+      68,
+      15
+     ],
+     "off": [
+      0,
+      99
+     ],
+     "shot": "pb-chromium-아이폰-320-1198.jpg",
+     "frame": "/fund/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "span.nm>small",
+   "b": "span.nm>small",
+   "n": 4,
+   "known": false,
+   "sizes": {
+    "아이폰-375-낮음": 4
+   },
+   "ex": [
+    {
+     "size": "아이폰-375-낮음",
+     "url": "/pb/#future",
+     "trail": "은행·보험15",
+     "live": false,
+     "t": "고객이 남을 이유 더 확인",
+     "t2": "",
+     "px": 8.7,
+     "box": [
+      16,
+      447,
+      136,
+      14
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이폰-375-낮음-0280.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "b.wn>span",
+   "b": "b.wn>span",
+   "n": 2,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/pb/#chart",
+     "trail": "52곳계속 오르는 중없으면 BUY 51곳있으면 HOLD",
+     "live": false,
+     "t": "퀘스트 다이아그노스틱스",
+     "t2": "",
+     "px": 9,
+     "box": [
+      712,
+      567,
+      169,
+      17
+     ],
+     "off": [
+      0,
+      65
+     ],
+     "shot": "pb-chromium-아이패드-클로드앱-낮음-0878.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "p.co>span",
+   "b": "div.nm>p.co",
+   "n": 2,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 1,
+    "아이폰-클로드앱": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/#TPR",
+     "trail": "펀더멘털",
+     "live": false,
+     "t": "TPR",
+     "t2": "",
+     "px": 13.9,
+     "box": [
+      84,
+      14,
+      28,
+      11
+     ],
+     "off": [
+      0,
+      99
+     ],
+     "shot": "pb-chromium-아이폰-320-1198.jpg",
+     "frame": "/fund/"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "p.who1>b",
+   "b": "p.who1>b",
+   "n": 2,
+   "known": false,
+   "sizes": {
+    "아이패드11": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드11",
+     "url": "/pb/#DGX",
+     "trail": "기술적 분석",
+     "live": false,
+     "t": "퀘스트 다이아그노스틱스",
+     "t2": "",
+     "px": 34.2,
+     "box": [
+      606,
+      22,
+      180,
+      18
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "pb-chromium-아이패드11-1721.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "tr>th",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/pb/#market",
+     "trail": "이 세 번을 고른 기준",
+     "live": false,
+     "t": "흐름 / 차이",
+     "t2": "",
+     "px": 0,
+     "box": [
+      38,
+      686,
+      24,
+      36
+     ],
+     "off": [
+      0,
+      99
+     ],
+     "shot": "pb-chromium-아이폰-320-0406.jpg",
+     "frame": "/regime/"
     }
    ]
   }
