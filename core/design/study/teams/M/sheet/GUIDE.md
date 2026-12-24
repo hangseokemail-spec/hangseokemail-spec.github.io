@@ -13,13 +13,14 @@ x는 보는 쪽 오른쪽(= 캐릭터의 왼쪽), y는 위, z는 캐릭터 앞. 
 - `c=K.ctx(o)` → `{yaw,R,cy,sy,f(표정),p(자세),put(z,svg),done()}`. 부품마다 `c.put(깊이, svg)`, 끝에 `return c.done()`.
 - `K.lathe(c, 반지름함수, y0, y1, 앞뒤두께비)` 굴림 몸 → `{d,X(y),surf(방위각,y)}`. `K.prof([[y,r],…위에서 아래로])` 부드러운 반지름 표.
 - `K.curve(입체점들,k).map(R)` → `K.tube(P, 반지름들, 색, 그늘색, {edge})` 팔, 다리, 꼬리, 촉수.
+- `K.chain(P, 반지름들, 색, 그늘색, {edge,inner})` 끝이 둥글고 앞으로 뻗어도 찌그러지지 않는 관. 팔다리는 tube보다 이것을 먼저 쓴다. 볼록한 덩어리 `solid`, 겉면 천 조각 `patch`는 cast/g03.js, 모자 `hat`과 굽은 등 `blob`은 songhwa.js, 천 `cloth`는 seokyeok.js에서 가져다 쓴다.
 - `K.armPts(sg,어깨,길이,{out,fwd}|{elbow,hand})`, `K.shoe(c,발목,{r,len,turn,pitch,col,sole}).g`, `K.hand('rest|open|point|fist|grip',x,y,각도,엄지쪽±1,크기,살,그늘)`.
 - `K.head(c,{y,w,up,dn,pw,dep,chin})` → `{d,on,L}`, `K.hair(c,{y,w,top,low:[[방위각,끝높이]…-180~180],col,sh,hi,strands,flare})` → 얼굴보다 먼저 `back`, 다음에 `front`. low 값이 앞머리, 옆머리, 뒷머리 모양 전부를 정한다.
 - `K.face(c,on,E)` → `{a,b}` (a는 얼굴에, b는 앞머리 위에). E 칸은 bawoo.js(style:'full'), mongto.js('dot'), kettle.js('led')를 본다. E.s는 얼굴 크기 배수. 얼굴이 특이하면 직접 그려도 되지만 f(lidU, browIn, mouthOpen, mouthCurve, look, tear, fx …)에 반응해야 한다.
 - `K.faces([메모 아홉],{표정별 덮어쓰기, tiltK},yaw)` 표정 아홉. `K.turnAt(도,x,y,svg)` 기울이기. `clip(길,안쪽)` 자르기.
 
 ## 카드 칸
-`{ name, role, draw(o), faces, top(전체 높이), headTop(머리 끝 높이), faceBox:{x?,y,h}(표정 칸 아래 끝 높이와 칸 높이, 얼굴이 칸을 꽉 채우게), bg(연한 바탕), accent, palette:[[이름,밝은색,그늘색]×6~8], marks:[지킬 것 넷, 15자 안팎], hero:{name:'짧은 말', o:{yaw,tilt,face,pose,…}} }`. style은 roster에 적힌 것이 저절로 씌워진다. glow면 `night`(어두운 바탕색)를 준다. `o.bust`면 다리를 빼도 된다.
+`{ name, role, draw(o), faces, top(전체 높이), headTop(머리 끝 높이), faceBox:{x?,y,h}(표정 칸 아래 끝 높이와 칸 높이, 얼굴이 칸을 꽉 채우게), bg(연한 바탕), accent, palette:[[이름,밝은색,그늘색]×6~8], marks:[지킬 것 넷, 15자 안팎], hero:{name:'짧은 말', o:{yaw,tilt,face,pose,…}} }`. style은 roster에 적힌 것이 저절로 씌워진다. glow면 `night`(어두운 바탕색)를 준다. ink에서 가는 선이 뭉치면 `thin: .5`로 줄인다. E.col.white, whiteS로 흰자 색을 바꾼다. 옆모습 입은 K.face가 그려 준다(직접 그리면 E.side:0). `o.bust`면 다리를 빼도 된다.
 
 ## 잘 그리는 규칙
 1. **윤곽이 먼저다.** 검게 칠해도 누구인지 알아야 하고 같은 묶음의 누구와도 겹치지 않아야 한다. roster의 body와 hook을 과장해서 살린다. 나리의 몸에 옷과 색만 바꾸는 것은 실패다. 머리 크기, 어깨 폭, 다리 길이, 무게중심, 자세 버릇을 모두 다르게 한다.
@@ -31,5 +32,5 @@ x는 보는 쪽 오른쪽(= 캐릭터의 왼쪽), y는 위, z는 캐릭터 앞. 
 7. 표정 아홉은 이름을 가려도 구별되게. 몬스터는 귀, 꼬리, 불빛 등으로도 감정을 말한다.
 8. 대표 자세(hero)는 그 성격이 한눈에 보이는 동작으로. 차렷 금지.
 9. 남의 캐릭터를 닮게 그리지 않는다. 실존 인물 금지. 아이 캐릭터는 단정한 옷.
-10. 흔한 실패: 팔 어깨 끝이 네모나게 잘림(어깨에 같은 색 원을 덮는다), 옆모습에 입이나 코가 없음, 머리카락과 얼굴 사이 흰 틈, 뒤 모습에 앞 장식이 비침, 장식이 허공에 뜸, 표정 칸에서 얼굴이 작거나 잘림, 짙은 바탕에 짙은 색.
-화면 글은 짧고 자연스러운 한국어. '까닭' 대신 '이유'. 줄표를 쓰지 않는다.
+10. 흔한 실패는 이런 것들이다. 옆모습에 입이나 코가 없음, 표정 칸에서 모자나 뿔이 잘림, 먼 쪽 볼이 얼굴 밖으로 나감, 머리카락과 얼굴 사이 흰 틈, 뒤 모습에 앞 장식이 비침, 장식이 허공에 뜸, 표정 칸에서 얼굴이 작거나 잘림, 짙은 바탕에 짙은 색.
+화면 글은 짧고 자연스러운 한국어. 줄표를 쓰지 않는다.
