@@ -179,7 +179,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "오늘 아침 시장",
-        "about": "아침마다 읽는\n미국 증시 신문", "obj": "/icons/tile/g-brief.webp", "tint": "#d6ebff",
+        "about": "아침마다 읽는\n미국 증시 신문", "glass": "/icons/tile/g-brief.webp", "tint": "#dfeafb",
         "img": "/icons/tile/brief.webp",
         "bg": "#0e2b3a",
         "tone": "light",
@@ -228,7 +228,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "하루 한 장",
-        "about": "증권사 리포트\n하루 한 장으로", "obj": "/icons/tile/g-globaldaily.webp", "tint": "#e4e0ff",
+        "about": "증권사 리포트\n하루 한 장으로", "glass": "/icons/tile/g-globaldaily.webp", "tint": "#dfeafb",
         "img": "/icons/tile/globaldaily.webp",
         "bg": "#fff",
         "tone": "dark",
@@ -278,7 +278,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "한 주의 판정",
-        "about": "주말에 읽는\n경제 신문", "obj": "/icons/tile/g-seokonomy.webp", "tint": "#ffe3e6",
+        "about": "주말에 읽는\n경제 신문", "glass": "/icons/tile/g-seokonomy.webp", "tint": "#dfeafb",
         "paper": true,
         "bg": "#e2b9a0",
         "tone": "dark",
@@ -317,7 +317,7 @@
       "summaryTone": "한다체",
       "tile": {
         "line": "큰손이 사고판 것",
-        "about": "투자 대가들이\n사고판 종목", "obj": "/icons/tile/g-guru13f.webp", "tint": "#ece2ff",
+        "about": "투자 대가들이\n사고판 종목", "glass": "/icons/tile/g-guru13f.webp", "tint": "#dfeafb",
         "draw": "guru",
         "bg": "#f3efe6",
         "tone": "dark",
@@ -348,7 +348,7 @@
       },
       "tile": {
         "line": "전략 시험하기",
-        "about": "과거 주가로\n시험하는 전략", "obj": "/icons/tile/g-lab.webp", "tint": "#daf5e2",
+        "about": "과거 주가로\n시험하는 전략", "glass": "/icons/tile/g-lab.webp", "tint": "#dcf3ec",
         "draw": "lab",
         "bg": "#d3ece6",
         "tone": "dark",
@@ -376,7 +376,7 @@
       },
       "tile": {
         "line": "내 자산 한눈에",
-        "about": "내 계좌를\n한데 모아 점검", "obj": "/icons/tile/g-wealth.webp", "tint": "#e0e3ff",
+        "about": "내 계좌를\n한데 모아 점검", "glass": "/icons/tile/g-wealth.webp", "tint": "#fbeecf",
         "draw": "wealth",
         "bg": "#0f4a3a",
         "tone": "light",
@@ -406,7 +406,7 @@
       },
       "tile": {
         "line": "은퇴 뒤의 돈",
-        "about": "은퇴 뒤 쓸 돈\n미리 계산", "obj": "/icons/tile/g-retire.webp", "tint": "#fff0cf",
+        "about": "은퇴 뒤 쓸 돈\n미리 계산", "glass": "/icons/tile/g-retire.webp", "tint": "#fbeecf",
         "draw": "retire",
         "bg": "#ef9a5a",
         "tone": "dark",
@@ -437,7 +437,7 @@
       "added": "2026-12-08",
       "tile": {
         "line": "실적 따라 주가도 올랐나",
-        "about": "기업 실적과\n어닝콜 분석", "obj": "/icons/tile/g-radar.webp", "tint": "#d3f4ee",
+        "about": "기업 실적과\n어닝콜 분석", "glass": "/icons/tile/g-radar.webp", "tint": "#dcf3ec",
         "draw": "radar",
         "bg": "#ffd9dc",
         "tone": "dark",
@@ -468,7 +468,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "지금 어떤 시장",
-        "about": "상승장인가\n하락장인가", "obj": "/icons/tile/g-regime.webp", "tint": "#ffe9d2",
+        "about": "상승장인가\n하락장인가", "glass": "/icons/tile/g-regime.webp", "tint": "#dcf3ec",
         "draw": "regime",
         "bg": "#e9e5dc",
         "tone": "dark",
@@ -498,7 +498,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "살 때와 팔 때",
-        "about": "차트로 찾는\n매수·매도 가격", "obj": "/icons/tile/g-ta.webp", "tint": "#fbf0d3",
+        "about": "차트로 찾는\n매수·매도 가격", "glass": "/icons/tile/g-ta.webp", "tint": "#dcf3ec",
         "draw": "ta",
         "bg": "#14211f",
         "tone": "light",
@@ -529,7 +529,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "지금 사도 될까",
-        "about": "지금 사도 되는\n회사 순위", "obj": "/icons/tile/g-pb.webp", "tint": "#d8f1fa",
+        "about": "지금 사도 되는\n회사 순위", "glass": "/icons/tile/g-pb.webp", "tint": "#dcf3ec",
         "draw": "pb",
         "bg": "#fff",
         "tone": "dark",
@@ -579,8 +579,7 @@
         "tone": "light",
         "pos": "50% 82%",
         "find": "잡지 과학",
-        "face": "play"
-      }
+        "face": "play", "tint": "#dfeafb", "about": "매주 나오는\n과학 잡지"}
     },
     {
       "id": "bioinfo",
@@ -611,8 +610,7 @@
         "draw": "bio",
         "bg": "#dcebe6",
         "tone": "dark",
-        "find": "유전자 서열 수업"
-      }
+        "find": "유전자 서열 수업", "tint": "#dcf3ec", "glass": "/icons/tile/g-bioinfo.webp", "glassTall": "/icons/tile/g-bioinfo_v.webp", "about": "웹브라우저로 따라 하는\n유전자 탐구 20가지"}
     },
     {
       "id": "aimanual",
@@ -643,8 +641,7 @@
         "draw": "prompt",
         "bg": "#fff",
         "tone": "dark",
-        "find": "프롬프트 클로드"
-      }
+        "find": "프롬프트 클로드", "tint": "#dfeafb", "glass": "/icons/tile/g-aimanual.webp", "about": "번호대로 따라 하는\nAI 사용법"}
     },
     {
       "id": "workroom",
@@ -681,8 +678,7 @@
         "pos": "50% 52%",
         "find": "작업",
         "face": "jua",
-        "top": "50% 5%"
-      }
+        "top": "50% 5%", "tint": "#eae5fb", "glass": "/icons/tile/g-workroom.webp", "about": "AI들이 일하는\n모습 보기"}
     },
     {
       "id": "gyeol",
@@ -792,8 +788,7 @@
         "pos": "50% 70%",
         "find": "사진 가족",
         "face": "pen",
-        "obj": "photo"
-      }
+        "obj": "photo", "tint": "#eae5fb", "glass": "/icons/tile/g-album.webp"}
     },
     {
       "id": "travel",
@@ -827,8 +822,7 @@
         "find": "지도 숙소",
         "face": "hyeon",
         "spine": "/icons/tile/travel-s.webp",
-        "obj": "map"
-      }
+        "obj": "map", "tint": "#eae5fb", "glass": "/icons/tile/g-travel.webp"}
     },
     {
       "id": "dangol",
@@ -862,8 +856,7 @@
         "pos": "50% 100%",
         "find": "웹툰 드라마 책방 소설",
         "face": "song",
-        "spine": "/icons/tile/dangol-s.webp"
-      }
+        "spine": "/icons/tile/dangol-s.webp", "tint": "#eae5fb", "glass": "/icons/tile/g-dangol.webp", "about": "취향에 맞는\n책과 영화"}
     },
     {
       "id": "gugutop",
@@ -915,8 +908,7 @@
         "tone": "light",
         "pos": "68% 60%",
         "find": "구구단 게임",
-        "face": "jua"
-      }
+        "face": "jua", "tint": "#fde5e3", "glass": "/icons/tile/g-gugutop.webp"}
     },
     {
       "id": "kkook",
@@ -989,8 +981,7 @@
         "pop": [
           0.88,
           0.72
-        ]
-      }
+        ], "tint": "#fde5e3", "glass": "/icons/tile/g-blockpang.webp"}
     },
     {
       "id": "omok",
@@ -1272,7 +1263,7 @@
       "added": "2026-12-22",
       "tile": {
         "line": "싼가, 비싼가",
-        "about": "실적으로 따진\n적정 주가", "obj": "/icons/tile/g-fund.webp", "tint": "#dcebff",
+        "about": "실적으로 따진\n적정 주가", "glass": "/icons/tile/g-fund.webp", "tint": "#dcf3ec",
         "draw": "fund",
         "bg": "#eef1f5",
         "tone": "dark",

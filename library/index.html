@@ -59,18 +59,24 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 .bay .in{position:absolute;inset:0 0 auto;overflow:hidden;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(20,22,27,.07)}.bay .n{position:absolute;left:1px;bottom:0;color:#14161b}
 .bay .ar{transition:transform .4s cubic-bezier(.22,.9,.24,1);transform-origin:50% 100%}
 @media (hover:hover){.bk.spine:hover,.bk.front:hover{transform:translateY(-10px)}.bk.lie:hover{transform:translateX(8px)}.bay:hover .ar{transform:scale(1.05)}}.bk:active,.bay:active .in{filter:brightness(1.12)}
-/* 카드(금융): 연한 색 한 장 위에 유리 물건 하나 */
-.cd{overflow:hidden;border-radius:20px;color:#14161b!important;background:radial-gradient(120% 90% at 0 0,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--tint);touch-action:pinch-zoom}
-.cd .n[data-face]{position:absolute;left:var(--pad);top:var(--pad);--face:"Pretendard Variable",Pretendard,sans-serif;--fw:800;--ft:-.045em;--fk:1}.cd .lock{margin-left:.28em}
-.ab{position:absolute;left:var(--pad);bottom:var(--pad);margin:0;font-size:var(--as);font-weight:600;line-height:1.4;letter-spacing:-.035em;color:#3c4252;white-space:pre}
-.cd .ob{position:absolute;right:calc(var(--pad)*.5);bottom:8px;transition:transform .35s cubic-bezier(.22,.9,.24,1);transform-origin:70% 100%}.cd .ob img{width:100%;height:100%;object-fit:contain;object-position:100% 100%;display:block}
-.cd.new::after{content:"";position:absolute;z-index:4;right:16px;top:0;width:19px;height:34px;background:#e4002b;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
-.cd:focus-visible,.cd.held{outline:3px solid #0068e0;outline-offset:-3px}.cd.held{z-index:9!important;cursor:grabbing;box-shadow:0 24px 38px -14px rgba(40,60,110,.5)}.cd.down{transition:transform .2s cubic-bezier(.22,.9,.24,1)}.moving .cd:not(.held){transition:left .24s cubic-bezier(.22,.9,.24,1),top .24s cubic-bezier(.22,.9,.24,1),width .24s,height .24s}
-@media (hover:hover){.cd:hover .ob{transform:scale(1.06) rotate(-2deg)}}.moving .cd .ob{transform:none}
-@media (max-width:600px){.cd{border-radius:16px}.cd.new::after{right:10px;width:13px;height:24px}}
+/* 판: 금융 카드, 오늘의 새 호와 자주 쓰는 앱, 생명, 서재가 같이 쓴다. 모서리 6, 색은 갈래마다 하나 */
+.pa{overflow:hidden;border-radius:6px;color:#14161b!important;background:var(--tint)}
+.pa .n{position:absolute;z-index:1;left:var(--pad);top:var(--pad)}.pa:not(.vol):not(.first) .n[data-face]{--face:"Pretendard Variable",Pretendard,sans-serif;--fw:800;--ft:-.045em;--fk:1}.pa .lock{margin-left:.28em}
+.ab{position:absolute;z-index:1;left:var(--pad);top:calc(var(--pad) + var(--fs)*1.12 + var(--as)*.5);margin:0;font-size:var(--as);font-weight:600;line-height:1.4;letter-spacing:-.035em;color:#3c4252;word-break:keep-all;white-space:pre-line}
+.ob{position:absolute;right:calc(var(--pad)*.7);bottom:calc(var(--pad)*.5);transition:transform .35s cubic-bezier(.22,.9,.24,1);transform-origin:70% 100%}.ob img{width:100%;height:100%;object-fit:contain;object-position:100% 100%;display:block}.ob.mid{bottom:auto;top:50%;transform:translateY(-50%)}.ob.mid img{object-position:100% 50%}
+.ob.cvb{display:flex;justify-content:flex-end;align-items:flex-end}.ob .cv{width:100%;height:100%;object-fit:cover;object-position:50% 82%;border-radius:3px;box-shadow:0 14px 24px -12px rgba(30,50,90,.55)}
+.vol{border-radius:3px 6px 6px 3px;box-shadow:inset 7px 0 0 #c4d6f0}.vol .n,.vol .ab{margin-left:7px}.vol .ab{text-wrap:balance}
+.sm.row .n{top:50%;transform:translateY(-50%)}.first .ob{left:var(--pad);right:var(--pad);bottom:var(--pad);width:auto!important}.first .ob.mid{left:auto;bottom:auto}
+.vol.new:not(:first-child) .ob.mid{right:46px}
+.sheet .ob{left:var(--pad);width:auto!important}.sheet .ob img{object-position:50% 60%}
+.pa.new::after{content:"";position:absolute;z-index:4;right:16px;top:0;width:19px;height:34px;background:#e4002b;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.pa:focus-visible,.cd.held{outline:3px solid #0068e0;outline-offset:-3px}
+.cd{touch-action:pinch-zoom}.cd.held{z-index:9!important;cursor:grabbing;box-shadow:0 24px 38px -14px rgba(40,60,110,.5)}.cd.down{transition:transform .2s cubic-bezier(.22,.9,.24,1)}.moving .cd:not(.held){transition:left .24s cubic-bezier(.22,.9,.24,1),top .24s cubic-bezier(.22,.9,.24,1),width .24s,height .24s}
+@media (hover:hover){.pa:hover .ob:not(.mid):not(.cvb){transform:scale(1.05)}}.moving .cd .ob{transform:none}
+@media (max-width:600px){.pa.new::after{right:10px;width:12px;height:22px}.vol.new:not(:first-child) .ob.mid{right:32px}}
 .tip{position:absolute;left:0;right:0;margin:0;text-align:center;font-size:13px;font-weight:600;line-height:20px;color:#5d606a}
 .st.long{overflow-y:auto;overscroll-behavior:contain}#stand .long .cd{touch-action:pan-y pinch-zoom}
-.go .cd{animation:by .4s cubic-bezier(.22,.9,.24,1) both;animation-delay:calc(var(--i)*30ms)}
+.go .pa{animation:by .4s cubic-bezier(.22,.9,.24,1) both;animation-delay:calc(var(--i)*30ms)}
 /* 만화 */
 .s-play{background:#fff}.pn{background:var(--bg)}.pn .ar{transition:transform .35s cubic-bezier(.22,.9,.24,1)}.pn .ar::after{content:"";position:absolute;inset:0 0 60%;background:linear-gradient(rgba(20,22,27,.42),transparent)}.ink{position:absolute;inset:0;pointer-events:none;overflow:visible}.ink path{fill:none;stroke:#14161b;stroke-width:4;stroke-linejoin:miter}.ink path.me{stroke:#e4002b;stroke-width:7}
 .over{position:absolute;inset:0;pointer-events:none}.hero{position:absolute;object-fit:contain;object-position:50% 100%;transition:transform .3s cubic-bezier(.3,1.7,.5,1);transform-origin:50% 100%;filter:drop-shadow(0 5px 0 rgba(20,22,27,.28))}.hero.me{transform:translateY(-6%) scale(1.09)}
@@ -84,8 +90,6 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 .slab{background:#efede6}.slab .im{object-position:0 100%}.slab .im{height:calc(100% - 20px)}.slab em{position:absolute;left:18px;top:14px;font:700 19px/1.2 "Noto Serif KR",serif;letter-spacing:-.04em}
 .board{background:#24503f;border:12px solid #b98046;color:#fff}.board .pic{position:absolute!important;left:0;right:0;bottom:6px}.board .n{position:absolute;left:.4em;top:.25em}.chalk{position:absolute;right:26px;bottom:-9px;width:74px;height:9px;border-radius:3px;background:linear-gradient(90deg,#fff 46%,transparent 46% 54%,#ffd84a 54%)}
 @media (hover:hover){.obj:hover{transform:rotate(0) scale(1.03);z-index:5!important}}.obj:active{transform:rotate(0) scale(1.03);z-index:5!important}
-/* 생명 */
-.sheet{background:var(--bg)}.sheet .n{position:absolute;left:.4em;top:.35em}
 /* 전체 */
 .s-all{background:#fff;overflow-y:auto}.s-all h2{position:absolute;margin:0;display:flex;align-items:flex-end;padding-bottom:7px;font-size:18px;font-weight:800;color:#c8102e;border-bottom:3px solid #14161b;box-sizing:border-box}
 .ro .ar{top:3px!important;right:auto!important;bottom:auto!important;background:var(--bg)}.ro{color:#14161b!important}.ro span{position:absolute;top:0;bottom:0;display:flex;align-items:center}.ro .n{--face:"Pretendard Variable",Pretendard,sans-serif;--fw:800;--ft:-.05em;--fk:1}.ro.off{opacity:.16}.ro.new span::after{content:"";width:9px;height:9px;margin:0 0 .5em 5px;border-radius:50%;background:#e4002b}@media (hover:hover){.ro:hover .n{color:#0068e0}}
@@ -123,6 +127,6 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 <div id="stand"></div>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게): 공용 core/ui/textfit.js, 지우지 마세요. 가판대 판은 이름과 그림뿐이라 건너뛴다 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip="#stand" defer></script>
-<script src="hub.js?v=b09932fc" defer></script>
+<script src="hub.js?v=f458364d" defer></script>
 </body>
 </html>

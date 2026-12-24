@@ -490,7 +490,7 @@
     }
     return out;
   }
-  // 금융: 카드. 연한 색 한 장에 이름과 무슨 앱인지 두 줄(tile.about, 줄바꿈은 뜻 단위로 \n), 그 앱을 닮은 유리 물건(tile.obj) 하나. 카드 색은 tile.tint
+  // 판(pane): 연한 색 한 장에 이름, 바로 아래 설명, 오른쪽 아래 그림 하나. 금융·오늘·생명·서재가 같이 쓴다. 색은 tile.tint(갈래마다 하나), 그림은 tile.glass(없으면 실제 표지), 설명은 tile.about(뜻이 끊기는 자리에 \n)
   const aboutOf = (p) => tileOf(p).about || lineOfApp(p);
   function textEm(s) { // 설명 글의 폭(글자 크기 1일 때)
     const key = '?' + s; if (widths[key]) return widths[key];
@@ -502,14 +502,43 @@
     for (let r = 0; r < rows; r++) { const m = Math.round((n - out.length) / (rows - r)), cw = (W + g) / m - g; for (let c = 0; c < m; c++) out.push([c * (cw + g), r * (ch + g), cw, ch]); }
     return out;
   }
-  function cards(ps, W, H, k) {
-    const ph = phone(), at = slots(ps.length, W, H, k), w = Math.min(...at.map((q) => q[2])), h = at[0][3], pad = Math.max(13, Math.min(22, w * 0.075));
-    const f = Math.min(30, h * 0.15, ...ps.map((p) => (w - 2 * pad - (ph ? 12 : 26)) / em(p, 1))), a = Math.max(13, Math.min(17, f * 0.62)); // 오른쪽 위는 새 호 서표 자리
-    const tw = Math.max(...ps.flatMap((p) => aboutOf(p).split('\n')).map(textEm)) * a + 4, ow = w - tw - pad * 1.5, oh = h - pad - f * 1.2 - 8; // 설명은 왼쪽 아래, 물건은 오른쪽 아래
-    return ps.map((p, i) => {
-      const [x, y, cw, ch] = at[i], T = tileOf(p);
-      return cell(p, 'cd', box(x, y, cw, ch) + `--fs:${px(f)};--as:${px(a)};--pad:${px(pad)};--tint:${T.tint || '#e3ebf5'};`, `<span class="ob" style="width:${px(ow)};height:${px(oh)}">${img(T.obj || T.img, '')}</span>${nameTag(p)}<p class="ab">${esc(aboutOf(p))}</p>`, i);
-    }).join('');
+  const lines = (s, a, w) => String(s).split('\n').reduce((n, x) => n + Math.max(1, Math.ceil(textEm(x) * a * 1.08 / w)), 0); // 몇 줄로 놓일지 넉넉히 센다
+  function pane(p, cls, [x, y, w, h], o) { // o: f 이름 크기, a 설명 크기, pad, most 그림의 가장 큰 크기, say 설명 대신 쓸 글, side 그림을 글 오른쪽에
+    const T = tileOf(p), pad = o.pad, say = o.say === undefined ? aboutOf(p) : o.say, ow = o.side ? Math.min(o.most, w * 0.34) : Math.min(o.most, w - 2 * pad), tw = w - 2 * pad - (o.side ? ow + pad * 0.6 : 0), n = say ? lines(say, o.a, tw) : 0;
+    const top = pad + o.f * 1.12 + (n ? o.a * 0.5 + n * o.a * 1.4 : 0), oh = o.side ? Math.min(o.most, h - pad) : Math.min(o.most, h - (o.over ? pad + o.f * 1.3 : top + pad * 0.4) - pad * 0.6), pic = T.glass ? img((h > w && T.glassTall) || T.glass, '') : img(itemOf(p).tileImg || T.img, 'cv', '', T.img);
+    return cell(p, 'pa ' + cls, box(x, y, w, h) + `--fs:${px(o.f)};--as:${px(o.a)};--pad:${px(pad)};--tint:${T.tint || '#e6ebf2'};`, `${oh > 30 ? `<span class="ob${o.side ? ' mid' : ''}${T.glass ? '' : ' cvb'}" style="width:${px(ow)};height:${px(oh)}">${pic}</span>` : ''}${nameTag(p)}${say ? `<p class="ab" style="width:${px(tw)}">${esc(say)}</p>` : ''}`, o.i || 0);
+  }
+  // 금융: 카드. 끌어서 자리를 바꾼다
+  function cards(ps, W, H, k, cls = 'cd', y0 = 0) {
+    const ph = phone(), at = slots(ps.length, W, H, k).map((q) => [q[0], q[1] + y0, q[2], q[3]]), w = Math.min(...at.map((q) => q[2])), h = at[0][3], pad = Math.max(11, Math.min(21, w * 0.075)), tw = w - 2 * pad;
+    const f = Math.min(27, h * 0.17, ...ps.map((p) => (tw - (ph ? 12 : 26)) / em(p, 1))), one = Math.max(...ps.map((p) => textEm(aboutOf(p).replace(/\n/g, ' ')))) * 1.03, a = Math.max(ph ? 12.5 : 13, Math.min(17, f * PHI + 0.4, tw / one > 13.5 ? tw / one : 17)), flat = !ph && one * a <= tw; // 오른쪽 위는 새 호 서표 자리
+    return ps.map((p, i) => pane(p, cls, at[i], { f, a, pad, i, most: ph ? 62 : Math.min(128, h * 0.52), say: flat ? aboutOf(p).replace(/\n/g, ' ') : aboutOf(p), over: ph || !flat })).join('');
+  }
+  // 새 호: 책 모양 판. 맨 앞 권이 넓고 그날의 글을 그대로 싣는다. 휴대폰은 눕혀 쌓는다
+  function vols(ps, W, H, ph, big = 0) { // big은 세로로 세운 아이패드
+    const g = gapOf(), n = ps.length, news = (p, i) => { const it = itemOf(p); return tileOf(p).lock ? aboutOf(p) : sentences((i ? it.title || it.summary : it.summary || it.title) || aboutOf(p).replace(/\n/g, ' '), 1); };
+    if (ph) {
+      const top = n > 1 ? (big ? H * 0.42 : Math.max(146, H - (n - 1) * (76 + g))) : H, h = n > 1 ? (H - top) / (n - 1) - g : 0;
+      return ps.map((p, i) => pane(p, 'vol', i ? [0, top + g + (i - 1) * (h + g), W, h] : [0, 0, W, top], { f: big ? (i ? 27 : 47) : i ? 19 : 26, a: big ? (i ? 17 : 26) : i ? 13 : 15, pad: big ? (i ? 21 : 28) : i ? 13 : 16, i, side: 1, most: big ? (i ? 92 : 160) : i ? 56 : 84, say: i ? (itemOf(p).title && !tileOf(p).lock && textEm(itemOf(p).title) * 13 < W * 0.6 ? itemOf(p).title : aboutOf(p).replace(/\n/g, ' ')) : news(p, 0) })).join('');
+    }
+    const lead = n > 1 ? W * (n > 2 ? 1 - PHI : 0.54) : W, w = n > 1 ? (W - lead) / (n - 1) - g : 0, f = Math.min(30, ...ps.slice(1).map((p) => (w - 44 - 34) / (em(p) + (tileOf(p).lock ? 0.3 : 0))));
+    return ps.map((p, i) => pane(p, 'vol', i ? [lead + g + (i - 1) * (w + g), 0, w, H] : [0, 0, lead, H], { f: i ? f : Math.min(47, (lead - 90) / em(p)), a: i ? (w < 190 ? 16 : 18) : lead < 431 ? 21 : n < 3 ? 34 : 26, pad: i ? 22 : 28, i, most: Math.min(i ? 128 : n < 3 ? 210 : 160, H * 0.42), say: news(p, i) })).join('');
+  }
+  // 자주 쓰는 앱: 이름과 그림만 있는 작은 판
+  function dockOf(ps, x0, y0, W, H, k) {
+    const g = gapOf() * (phone() ? 1 : 0.76), r = Math.ceil(ps.length / k), w = (W + g) / k - g, h = (H + g) / r - g, side = w > h * 1.5, pad = Math.max(10, Math.min(18, w * 0.1)), ow = side ? Math.min(h * 0.72, w * 0.32, 96) : 0;
+    const f = Math.min(side ? 21 : 17, ...ps.map((p) => (w - 2 * pad - (side ? ow + 4 : 0)) / em(p, 1)));
+    return ps.map((p, i) => pane(p, 'sm' + (side ? ' row' : ''), [x0 + (i % k) * (w + g), y0 + Math.floor(i / k) * (h + g), w, h], { f, a: 13, pad, i: 4 + i, say: '', side, most: side ? ow : Math.min(w - 2 * pad, h * 0.6, 104) })).join('');
+  }
+  // 서재: 이번 호 표지가 큰 한 권, 나머지는 그 옆
+  function shelf(ps, W, H, ph, tall) {
+    const g = gapOf(), n = ps.length, two = (i, x, y, w, h) => { const f = Math.min(ph ? 22 : 34, (w - 60) / em(ps[i], 1)); return pane(ps[i], 'li', [x, y, w, h], { f, a: ph ? 14 : 20, pad: ph ? 16 : 28, i, side: 1, most: ph ? 84 : Math.min(160, h * 0.72), say: aboutOf(ps[i]) }); };
+    const lead = (w, h) => pane(ps[0], 'li first', [0, 0, w, h], { f: ph ? 34 : 47, a: ph ? 15 : 21, pad: ph ? 16 : 28, i: 0, side: ph, most: ph ? h * 0.8 : h - 172, say: ph ? aboutOf(ps[0]) : aboutOf(ps[0]).replace(/\n/g, ' ') });
+    if (n < 2) return lead(W, H);
+    if (ph) { const top = H * (1 - PHI) - g, h = (H - top) / (n - 1) - g; return lead(W, top) + ps.slice(1).map((p, i) => two(i + 1, 0, top + g + i * (h + g), W, h)).join(''); }
+    const w = W * (tall ? 0.5 : 1 - PHI), R = ps.slice(1), rows = R.length > 4 ? Math.ceil(R.length / 2) : R.length, rh = (H + g) / rows - g, X = w + g; let out = lead(w, H), q = 0;
+    for (let r = 0; r < rows; r++) { const m = Math.floor((R.length - q) / (rows - r)), cw = (W - X + g) / m - g; for (let c = 0; c < m; c++, q++) out += two(q + 1, X + c * (cw + g), r * (rh + g), cw, rh); }
+    return out;
   }
   // 놀이: 기울어진 만화 칸. 주인공(tile.fg)은 tile.pop [칸 폭의 몇 배, 칸 높이의 몇 배]만큼 커서 칸 밖으로 나온다
   function comic(t, ps, W, H, ph) {
@@ -561,10 +590,10 @@
       return cell(p, 'obj', box((q[0] + q[2] * (1 - z) / 2) * W, (q[1] + q[3] * (1 - z) / 2) * H, w, h) + `--fs:${px(f)};--rot:${q[4]}deg;z-index:${four && i === 3 ? 2 : 1};`, (OBJ[tileOf(p).obj] || OBJ.photo)(p, w, h, f), i);
     }).join('');
   }
-  // 생명: 서열이 끝까지 깔린 한 장
+  // 생명: 이중 나선이 가로지르는 한 장
   function sheet(ps, W, H, ph) {
-    const w = W / ps.length;
-    return ps.map((p, i) => { const f = Math.min(ph ? 44 : big(92), w * 0.84 / em(p)), top = f * 1.9; return cell(p, 'sheet', box(i * w, 0, w, H) + `--fs:${px(f)};`, `${nameTag(p)}<div class="ar" style="top:${px(top)}">${art(p, w, H - top)}</div>`, i); }).join('');
+    const g = gapOf(), w = (W + g) / ps.length - g;
+    return ps.map((p, i) => pane(p, 'sheet', [i * (w + g), 0, w, H], { f: Math.min(ph ? 34 : 55, (w - 60) / em(p, 1)), a: ph ? 16 : 21, pad: ph ? 20 : 34, i, most: 1e4 })).join('');
   }
   // 전체와 찾기: 갈래마다 이름 목록. 넓은 화면은 찾은 앱만 남고 나머지는 자리에서 흐려진다
   function index(G, hit, W, H, ph) {
@@ -620,26 +649,28 @@
     if (!state.cfg || !state.tab || state.drag) return;
     if (!$('.st', root)) build();
     root.style.height = innerHeight - (parseFloat(getComputedStyle(document.body).paddingTop) || 0) + 'px';
-    const S = $('.st', root), ph = phone(), fw = S.clientWidth, fh = S.clientHeight, mx = ph ? 13 : Math.round(fw * MX * (innerHeight < 500 ? 0.4 : 1)), my = ph ? 16 : Math.round(fh * MY), W = fw - 2 * mx, H = fh - 2 * my, tall = W < H, G = groups(), hit = state.q ? found(state.q) : null, tab = hit ? 'all' : state.tab, t = G.find((x) => x.id === tab);
+    const S = $('.st', root), ph = phone(), fw = S.clientWidth, fh = S.clientHeight, mx = ph ? 13 : Math.round(fw * MX * (innerHeight < 500 ? 0.4 : 1)), my = ph ? 16 : Math.round(fh * MY), W = fw - 2 * mx, tall = W < fh - 2 * my, G = groups(), hit = state.q ? found(state.q) : null, tab = hit ? 'all' : state.tab, t = G.find((x) => x.id === tab); let H = fh - 2 * my;
     state.un = new Set(visible().filter(isNew).map((p) => p.id));
     $('.dt', root).textContent = (([, m, d]) => `${+m}월 ${+d}일 ${WD[wdOf(dayKey(Date.now()))]}요일`)(dayKey(Date.now()).split('-'));
     $('.tb', root).innerHTML = tabList().map((x) => `<button type="button" role="tab" class="tab" data-tab="${esc(x.id)}" aria-selected="${!hit && state.tab === x.id}">${esc(x.name)}${x.ps && x.ps.some((p) => state.un.has(p.id)) ? '<i></i>' : ''}</button>`).join('');
     $('.ed:not(.rs)', root).hidden = !canEdit() || state.edit; $('.rs', root).hidden = state.edit || !isCards() || !myOrder(tab); $('.bar', root).hidden = !state.edit; root.classList.toggle('editing', !!state.edit);
     root.style.setProperty('--mx', mx + 'px');
     let h = '', longer = false;
+    if (['new', 'bio', 'library'].includes(tab) && !ph && H < 520) { H = 520; longer = true; } // 눕힌 휴대폰은 내려 본다
     if (tab === 'all') h = index(G, hit, W + (ph ? 24 : 56), fh, ph);
     else if (tab === 'new') { // 안 본 새 호 + 자주 쓰는 앱
       const T = (p) => pubTime(p, itemOf(p)) || 0, iss = visible().filter((p) => p.schedule && isRead(p) && state.un.has(p.id)).sort((a, b) => T(b) - T(a)), dock = (state.cfg.dock || []).map(byId).filter((p) => p && !p.hidden).slice(0, 8), n = iss.length, g = gapOf();
-      if (!n) h = `<p class="done">새 호를 다 읽으셨어요</p>` + bays(dock, 0, 56, W, H - 56, ph || tall ? 2 : 4, {});
-      else if (ph) { const top = Math.min(156, H * 0.25), bh = Math.min(H * 0.56, top + (n - 1) * (54 + g)); h = books(iss, W, bh, { lie: 1, lead: n > 1 ? top : 0, most: top }) + bays(dock, 0, bh + g, W, H - bh - g, 2, { small: 1 }); }
-      else if (n < 3 && !tall) { const bw = Math.min(n > 1 ? W * PHI : W * 0.5, H * 0.8 * n); h = books(iss, bw, H, { fronts: 1 }) + bays(dock, bw + g * 1.5, 0, W - bw - g * 1.5, H, 2, { small: 1 }); }
-      else { const bh = H * PHI; h = books(iss, W, bh, { lead: 1 - PHI }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
+      if (!n) h = `<p class="done">새 호를 다 읽으셨어요</p>` + cards(dock, W, H - 56, ph || tall ? 2 : 4, 'dk', 56);
+      else if (ph) { const r = Math.ceil(dock.length / 2), dh = r * (58 + g), vh = Math.max(H - dh, 146 + (n - 1) * (76 + g)); longer = vh + dh > H + 1; h = vols(iss, W, vh, 1) + dockOf(dock, 0, vh + g, W, dh - g, 2); }
+      else if (n < 3 && !tall) { const bw = W * (n > 1 ? PHI : 0.5); h = vols(iss, bw, H) + dockOf(dock, bw + g, 0, W - bw - g, H, 2); }
+      else { const bh = H * PHI; h = vols(iss, W, bh, tall, tall) + dockOf(dock, 0, bh + g, W, H - bh - g, 4); }
     }
 else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else if (t.id === 'people') h = desk(t, t.ps, W, H, ph, ph || tall);
     else if (t.id === 'bio') h = sheet(t.ps, W, H, ph);
+    else if (t.id === 'library') h = shelf(t.ps, W, H, ph, tall);
     else if (t.look === 'card') { // 옮기는 동안은 아래 막대 자리를 비운다
-      const k = ph && innerHeight > innerWidth ? 2 : tall ? 3 : 4, foot = state.edit ? (ph ? 52 : 40) : ph ? 14 : 0, least = Math.ceil(t.ps.length / k) * 152 - 6; longer = least > H - foot; // 낮은 화면은 카드 높이를 지키고 내려 본다
+      const k = ph && innerHeight > innerWidth ? 2 : tall ? 3 : 4, foot = state.edit ? (ph ? 52 : 40) : ph ? 26 : 0, least = Math.ceil(t.ps.length / k) * (ph && k < 3 ? 111 : 152) - 8; longer = least > H - foot; // 낮은 화면은 카드 높이를 지키고 내려 본다
       const ch = Math.max(H - foot, least); h = cards(t.ps, W, ch, k) + (ph ? `<p class="tip" style="top:${px(ch + 6)};${state.edit ? 'visibility:hidden;height:64px' : ''}">카드를 길게 눌러 끌면 자리가 바뀌어요</p>` : '');
     }
     else { // 읽을거리는 책, 도구는 책장 칸
@@ -660,7 +691,7 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
   function launch(a) { // 누른 표지가 화면만큼 커지며 열린다
     const go = () => { location.href = a.href; }; if (REDUCED) return go();
     const r = a.getBoundingClientRect(), f = document.createElement('div'), p = byId(a.dataset.id);
-    f.className = 'fly'; f.style.cssText = `${box(r.left, r.top, r.width, r.height)}background:${tileOf(p).bg || '#fff'}`; f.innerHTML = DRAW[tileOf(p).draw] ? '' : img(tileOf(p).img, 'im'); document.body.appendChild(f);
+    f.className = 'fly'; f.style.cssText = `${box(r.left, r.top, r.width, r.height)}background:${a.classList.contains('pa') ? tileOf(p).tint : tileOf(p).bg || '#fff'}`; f.innerHTML = a.classList.contains('pa') || DRAW[tileOf(p).draw] ? '' : img(tileOf(p).img, 'im'); document.body.appendChild(f);
     f.animate([{ transform: 'none', opacity: 0.4 }, { opacity: 1, offset: 0.3 }, { transform: `translate(${innerWidth / 2 - r.left - r.width / 2}px,${innerHeight / 2 - r.top - r.height / 2}px) scale(${innerWidth / r.width},${innerHeight / r.height})`, opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
     setTimeout(go, 260); setTimeout(() => f.remove(), 6000);
   }
@@ -669,7 +700,7 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
   function edit(on) { state.edit = on; draw(); }
   function mates(id) { // 자리를 맞바꿀 수 있는 앱: 같은 모양으로 놓인 것끼리
     const t = groups().find((x) => x.id === state.tab), p = byId(id);
-    return (t.id === 'play' ? rowsOf(t, t.ps).find((r) => r.includes(p)) : ['people', 'bio'].includes(t.id) ? t.ps : t.ps.filter((q) => isRead(q) === isRead(p))).map((q) => q.id);
+    return (t.id === 'play' ? rowsOf(t, t.ps).find((r) => r.includes(p)) : ['people', 'bio', 'library'].includes(t.id) ? t.ps : t.ps.filter((q) => isRead(q) === isRead(p))).map((q) => q.id);
   }
   function swap(a, b) {
     const t = groups().find((x) => x.id === state.tab), L = (myOrder(t.id) ? t.ps : t.id === 'play' ? rowsOf(t, t.ps).flat() : t.id === 'people' ? [...t.ps].sort((x, y) => DESK.findIndex((d) => d[0] === tileOf(x).obj) - DESK.findIndex((d) => d[0] === tileOf(y).obj)) : t.ps).map((p) => p.id), i = L.indexOf(a), j = L.indexOf(b);

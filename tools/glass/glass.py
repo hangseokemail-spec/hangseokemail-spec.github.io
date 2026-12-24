@@ -66,12 +66,13 @@ def globaldaily():
     for z in(-.45,0,.45): tor(0,0,1.32+z,math.sqrt(.93**2-z*z),.018,w)
     for x,y,z in((-.5,-.68,1.72),(.35,-.86,1.45),(.55,-.6,.95)): sph(x,y,z,.085,solid('coral'))
     for i in range(3): box(.05*i,-.05*i,.05+.11*i,1.9,1.4,.07,glass('lilac','sky',.12) if i%2 else solid('white',.4),.03,(0,0,.12*(i-1)))
-def seokonomy():
-    box(0,0,1.1,2.15,.2,1.95,glass('peach','pink',.1),.12); box(0,-.02,1.86,2.17,.24,.46,glass('coral','red',.08),.1)
-    for x in(-.6,.6): tor(x,-.02,2.1,.15,.045,solid('white',.15),(0,P/2,0))
-    for r in range(3):
-        for c in range(4): 
-            last=r==2 and c==3; cyl(-.69+c*.46,-.14,1.38-r*.4,.17 if last else .125,.08,solid('red' if last else 'white',.25),.03,(P/2,0,0))
+def seokonomy(): # 접은 경제 신문
+    w=solid('white',.35); k=glass('peach','coral',.1)
+    box(.1,.22,1.05,2.0,.1,2.0,solid('white',.4),.03,(0,.09,0)); box(0,0,1.0,2.05,.16,1.95,k,.05)
+    box(0,-.1,1.68,1.66,.05,.26,w,.03)
+    for i,h in enumerate((.3,.48,.4,.72)): box(-.68+i*.25,-.1,.62+h/2,.17,.06,h,w if i<3 else solid('red',.25),.02)
+    for i in range(4): box(.52,-.1,1.32-i*.19,.58,.05,.075,w,.02)
+    box(0,-.1,.32,1.66,.05,.075,w,.02)
 def guru13f():
     K=smoothpts([(.62,0),(.64,.12),(.56,.22),(.5,.3),(.32,.46),(.23,.8),(.2,1.2),(.26,1.4),(.4,1.48),(.27,1.56),(.27,1.62),(.42,2.0),(.36,2.06),(.12,2.14)]); m=glass('lilac','violet',.05)
     lathe(K,m,-.3,.1); box(-.3,.1,2.33,.1,.1,.42,m,.03); box(-.3,.1,2.38,.3,.1,.1,m,.03)
@@ -81,11 +82,15 @@ def radar():
     o=lathe(prof,m,0,0,1.25,1,.07); o.rotation_euler=(math.radians(52),0,math.radians(28)); 
     d=(Vector((0,0,1))); import mathutils; e=mathutils.Euler(o.rotation_euler).to_matrix()@d; b=Vector((0,0,1.25)); tip=b+e*.82; rod(b,tip,.06,solid('white',.2)); sph(*tip,.19,solid('coral'))
     lathe(smoothpts([(.55,0),(.55,.1),(.3,.2),(.12,.5),(.1,1.2)]),glass('mint','green',.08,k=.6))
-def regime():
-    cyl(0,0,1.2,1.12,.3,glass('lemon','peach',.08),.1,(P/2,0,0)); cyl(0,-.12,1.2,.93,.12,solid('white',.35),.04,(P/2,0,0))
-    for i in range(9):
-        a=P-(i+.5)*P/9; col='blue' if i<3 else 'lemon' if i<6 else 'red'; box(.7*math.cos(a),-.2,1.12+.7*math.sin(a),.24,.08,.18,solid(col,.25),.04,(0,-a,0))
-    a=math.radians(48); rod((0,-.27,1.12),(.62*math.cos(a),-.27,1.12+.62*math.sin(a)),.045,solid('ink')); cyl(0,-.27,1.12,.12,.1,solid('ink'),.03,(P/2,0,0)); box(0,0,.06,1.2,.6,.14,glass('peach','coral',.1),.06)
+def regime(): # 나침반. 바늘이 상승장이나 하락장을 가리키는 것으로 읽히지 않게 눈금에 색을 쓰지 않는다
+    cyl(0,0,1.15,1.12,.34,glass('lemon','peach',.08),.1,(P/2,0,0)); cyl(0,-.14,1.15,.92,.12,solid('white',.35),.04,(P/2,0,0)); tor(0,0,2.38,.16,.05,glass('lemon','peach',.08),(P/2,0,0))
+    for i in range(12):
+        a=2*P*i/12; b=i%3==0; box(.76*math.cos(a),-.22,1.15+.76*math.sin(a),.2 if b else .11,.05,.07 if b else .04,solid('ink'),.015,(0,-a,0))
+    for sgn,c in((1,'coral'),(-1,'ink')):
+        import bmesh
+        a=math.radians(62); u=Vector((math.cos(a),0,math.sin(a)))*sgn; v=Vector((-u.z,0,u.x)); o=Vector((0,-.3,1.15)); me=bpy.data.meshes.new('n'); bm=bmesh.new(); q=[o+u*.66,o+v*.15,o-v*.15]; f=[bm.verts.new(p) for p in q]; g=[bm.verts.new(p+Vector((0,-.07,0))) for p in q]
+        bm.faces.new(f); bm.faces.new(g[::-1]); [bm.faces.new((f[i],f[(i+1)%3],g[(i+1)%3],g[i])) for i in range(3)]; bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); ob=bpy.data.objects.new('n',me); bpy.context.collection.objects.link(ob); fin(ob,solid(c,.2),0,5,False)
+    sph(0,-.36,1.15,.09,solid('white',.2))
 def ta():
     for x,l,h,c in((-.95,.35,.75,'blue'),(-.32,.2,.95,'red'),(.32,.75,.85,'red'),(.95,1.15,1.05,'red')):
         rod((x,0,l-.2),(x,0,l+h+.28),.05,solid('red' if c=='red' else 'blue',.25)); box(x,0,l+h/2,.5,.5,h,glass('coral' if c=='red' else 'sky',c,.05),.08)
@@ -128,12 +133,64 @@ def retire():
             for q in range(12): bm.faces.new((g[a][q],g[a+1][q],g[a+1][q+1],g[a][q+1]))
         bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-4); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); o=bpy.data.objects.new('u',me); bpy.context.collection.objects.link(o); o.location=(-.1,0,1.15); o.rotation_euler=(.12,.25,0); s=o.modifiers.new('s','SOLIDIFY'); s.thickness=.05; fin(o,glass('peach','coral',.06) if i%2 else solid('white',.3))
     rod((-.42,0,.0),(.24,0,2.5),.06,solid('white',.2)); sph(.24,0,2.5,.1,solid('coral')); sph(.66,-.5,.36,.33,solid('coral',.15)); cyl(0,0,-.02,1.15,.14,solid('lemon',.4),.06)
-BG=dict(brief='#d6ebff',globaldaily='#e4e0ff',seokonomy='#ffe3e6',guru13f='#ece2ff',radar='#d3f4ee',regime='#ffe9d2',ta='#fbf0d3',fund='#dcebff',pb='#d8f1fa',lab='#daf5e2',wealth='#e0e3ff',retire='#fff0cf')
-ids='brief globaldaily seokonomy guru13f radar regime ta fund pb lab wealth retire'.split()
+def helix(n=1.7,L=5.6,R=1.0): # 이중 나선. 염기 넷은 네 가지 색
+    N=220; pt=lambda t,ph:(L*(t-.5),R*math.cos(2*P*n*t+ph),1.1+R*math.sin(2*P*n*t+ph)); off=2.3
+    for ph,m in((0,glass('sky','blue',.05,k=.4)),(off,glass('lilac','violet',.05,k=.4))):
+        cu=bpy.data.curves.new('c','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.17; cu.bevel_resolution=8; cu.use_fill_caps=True; sp=cu.splines.new('POLY'); sp.points.add(N)
+        for i in range(N+1): sp.points[i].co=(*pt(i/N,ph),1)
+        o=bpy.data.objects.new('c',cu); bpy.context.collection.objects.link(o); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.convert(target='MESH'); o=bpy.context.object; fin(o,m); o.select_set(False)
+    B=[('coral','lemon'),('green','sky'),('lemon','coral'),('sky','green'),('green','sky')]; M={c:solid(c,.18) for c in('coral','lemon','green','sky')}; q=20
+    for i in range(q):
+        t=(i+.5)/q; a,b=Vector(pt(t,0)),Vector(pt(t,off)); c=(a+b)/2; x,y=B[(i*7)%5]; rod(a,c,.1,M[x]); rod(c,b,.1,M[y])
+def bioinfo(): helix()
+def bioinfo_v(): helix() # 휴대폰에서 세워 쓰는 것
+def aimanual(): # 말풍선 둘
+    w=solid('white',.3); g=glass('sky','blue',.08); box(-.12,.2,1.55,1.95,.3,1.25,g,.24); box(-.72,.2,.86,.3,.22,.3,g,.05,(0,.78,0))
+    for i,l in enumerate((1.3,1.3,.8)): box(-.12-(1.3-l)/2,0,1.86-i*.29,l,.06,.11,w,.03)
+    p=solid('lemon',.2); box(.5,-.35,.55,1.15,.3,.75,p,.2); box(.85,-.35,.2,.22,.2,.22,p,.04,(0,.78,0)); k=solid('ink',.3)
+    rod((.22,-.55,.56),(.42,-.55,.36),.06,k); rod((.42,-.55,.36),(.8,-.55,.78),.06,k)
+def workroom(): # 로봇 얼굴
+    g=glass('lilac','violet',.08); w=solid('white',.3); box(0,0,1.15,1.95,1.1,1.5,g,.36); box(0,-.56,1.15,1.5,.1,.95,w,.2); k=solid('ink',.2)
+    for x in(-.36,.36): o=sph(x,-.62,1.24,.13,k); o.scale=(1,.5,1.25)
+    for i in range(24):
+        a=P+P*(i)/24; b=P+P*(i+1)/24; rod((.2*math.cos(a),-.64,.98+.14*math.sin(a)),(.2*math.cos(b),-.64,.98+.14*math.sin(b)),.032,k)
+    for x in(-1.06,1.06): cyl(x,0,1.15,.24,.2,solid('lemon',.2),.06,(0,P/2,0))
+    rod((0,0,1.85),(0,0,2.25),.05,w); sph(0,0,2.34,.15,solid('coral',.15)); box(0,0,.2,1.0,.7,.3,g,.12)
+def dangol(): # 책 더미와 영화 필름
+    w=solid('white',.4)
+    for z,h,x,r,c in((.2,.36,0,.06,('sky','blue')),(.6,.36,.08,-.1,('pink','coral')),(.96,.3,-.06,.08,('mint','green'))):
+        o=box(x,0,z,2.0,1.35,h,glass(*c,.08),.05,(0,0,r)); box(x+.05,-.06,z,1.94,1.32,h*.62,w,.02,(0,0,r))
+    cyl(.1,-.1,1.72,.62,.26,glass('lemon','peach',.08),.06,(P/2,0,0)); cyl(.1,-.26,1.72,.13,.06,w,.02,(P/2,0,0))
+    for i in range(5): a=2*P*i/5+P/2; cyl(.1+.37*math.cos(a),-.26,1.72+.37*math.sin(a),.12,.06,w,.02,(P/2,0,0))
+def gugutop(): # 층층이 올라가는 탑
+    z=0
+    for i,c in enumerate((('sky','blue'),('lilac','violet'),('pink','coral'))):
+        r=.95-i*.22; cyl(0,0,z+.3,r,.56,glass(*c,.08),.06); cyl(0,0,z+.62,r+.14,.12,solid('white',.3),.05)
+        for a in(-1.9,-1.15,-.4): cyl(r*math.cos(a)*1.0,r*math.sin(a),z+.3,.11,.12,solid('lemon',.2),.03,(P/2,0,a+P/2))
+        z+=.68
+    bpy.ops.mesh.primitive_cone_add(radius1=.52,radius2=.02,depth=.62,location=(0,0,z+.3),vertices=96); fin(bpy.context.object,glass('peach','coral',.08),.03); rod((0,0,z+.55),(0,0,z+.95),.03,solid('white')); box(.17,0,z+.85,.34,.04,.2,solid('red',.2),.01)
+def blockpang(): # 동물 얼굴 블록
+    k=solid('ink',.2)
+    for x,z,c in((-.56,.55,('sky','blue')),(.56,.55,('lemon','peach')),(0,1.62,('pink','coral'))):
+        g=glass(*c,.08); box(x,0,z,1.0,.9,1.0,g,.26)
+        for s in(-.28,.28): sph(x+s,0,z+.52,.17,g); o=sph(x+s*.62,-.46,z+.06,.075,k)
+        o=sph(x,-.47,z-.1,.09,solid('white',.2)); o.scale=(1.3,.5,.9)
+def album(): # 사진 두 장
+    w=solid('white',.35); box(.3,.25,1.25,1.5,.08,1.75,w,.03,(0,.16,0)); box(.33,.2,1.38,1.24,.05,1.2,glass('lemon','peach',.1),.02,(0,.16,0))
+    box(-.2,-.05,1.05,1.6,.1,1.9,w,.03,(0,-.1,0)); box(-.2,-.12,1.2,1.32,.06,1.3,glass('sky','blue',.08),.02,(0,-.1,0)); sph(.12,-.18,1.52,.16,solid('lemon',.15))
+    for x,r in((-.48,.42),(.02,.3)): o=sph(x,-.17,.62,r,glass('mint','green',.1)); o.scale=(1.2,.12,.95)
+def travel(): # 접은 지도와 핀
+    w=solid('white',.35)
+    for i,c in enumerate(('mint','sky','mint')): box(-.74+i*.74,0,.12+(.0 if i!=1 else .0),.76,1.7,.1,glass(c,'aqua',.12),.02,(0,(-.16 if i%2 else .16),0))
+    for a,b in(((-.85,-.5),(-.3,.1)),((-.3,.1),(.35,-.3))): rod((*a,.27),(*b,.27),.045,w)
+    lathe(smoothpts([(.01,0),(.12,.32),(.42,.78),(.54,1.15),(.42,1.5),(.18,1.66),(.001,1.7)]),glass('peach','coral',.06),.45,-.2,.3); sph(.45,-.66,1.42,.19,w)
+# 카드 색 다섯: 읽을거리, 시장과 생명, 내 돈, 놀이, 사람과 서재. projects.json의 tile.tint와 같아야 유리에 비친 색이 맞는다
+BG=dict(brief='#dfeafb',globaldaily='#dfeafb',seokonomy='#dfeafb',guru13f='#dfeafb',aimanual='#dfeafb',radar='#dcf3ec',regime='#dcf3ec',ta='#dcf3ec',fund='#dcf3ec',pb='#dcf3ec',lab='#dcf3ec',bioinfo='#dcf3ec',wealth='#fbeecf',retire='#fbeecf',gugutop='#fde5e3',blockpang='#fde5e3',album='#eae5fb',travel='#eae5fb',dangol='#eae5fb',workroom='#eae5fb',bioinfo_v='#dcf3ec')
+ids='brief globaldaily seokonomy guru13f aimanual radar regime ta fund pb lab bioinfo wealth retire gugutop blockpang album travel dangol workroom bioinfo_v'.split()
 def render(i,out,size,samp):
     global ROOT
     bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; ROOT=bpy.data.objects.new('root',None); sc.collection.objects.link(ROOT)
-    globals()[i](); ROOT.rotation_euler=(0,0,math.radians(-24))
+    globals()[i](); ROOT.rotation_euler=(0,0,math.radians(-9 if i=='bioinfo' else 0 if i=='bioinfo_v' else -24)); ROOT.rotation_euler.y=math.radians(-62) if i=='bioinfo_v' else 0
     bpy.context.view_layer.update()
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; nt=w.node_tree; bg=nt.nodes['Background'] if 'Background' in nt.nodes else nt.nodes.new('ShaderNodeBackground'); t=nt.nodes.new('ShaderNodeTexCoord'); s=nt.nodes.new('ShaderNodeSeparateXYZ'); r=nt.nodes.new('ShaderNodeValToRGB'); nt.links.new(t.outputs['Generated'],s.inputs[0]); nt.links.new(s.outputs['Z'],r.inputs[0]); e=r.color_ramp.elements; e[0].position=.0; e[0].color=(.78,.86,1,1); e[1].position=.75; e[1].color=(1,1,1,1); nt.links.new(r.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=1.0
     b2=nt.nodes.new('ShaderNodeBackground'); b2.inputs[0].default_value=lin(BG[i]); lp=nt.nodes.new('ShaderNodeLightPath'); mx=nt.nodes.new('ShaderNodeMath'); mx.operation='MAXIMUM'; nt.links.new(lp.outputs['Is Camera Ray'],mx.inputs[0]); nt.links.new(lp.outputs['Is Transmission Ray'],mx.inputs[1]); ms=nt.nodes.new('ShaderNodeMixShader'); nt.links.new(mx.outputs[0],ms.inputs[0]); nt.links.new(bg.outputs[0],ms.inputs[1]); nt.links.new(b2.outputs[0],ms.inputs[2]); ot=[n for n in nt.nodes if n.type=='OUTPUT_WORLD'][0]; nt.links.new(ms.outputs[0],ot.inputs[0]); sc.render.resolution_x=sc.render.resolution_y=size
