@@ -64,6 +64,23 @@
         k.parentNode.insertBefore(document.createElement('tf-j'), side === 'nextSibling' ? k.nextSibling : k); }
     }
   }
+  // 여는 괄호·따옴표 뒤("한 달(/20거래일)"), 소수점 뒤("6./9%"), 닫는 괄호와 마침표 사이: 사파리는 keep-all에서도 여기서 줄을 바꾼다.
+  // 앞뒤 한 글자(소수는 그 수)만 묶으므로 자리는 그대로고, 그래서 다듬지 않는 칸(SKIP)까지 화면 전체에 건다
+  const GLUE = /[(\[{「『《〈‘“]+[^\s()\[\]{}]|(?:^|[\s(])['"](?=[^\s'"])[^\s]|\d+\.\d+%?[가-힣.,!?)\]’”'"]{0,5}|[^\s][)\]}」』》〉’”'"%…]+[.,!?:;)\]}」』》〉’”%…]/g, OPENER = /[(\[{「『《〈‘“]$/;
+  const TAIL = /^[.,!?:;)\]}」』》〉’”%…]{1,3}/;
+  const MARKSKIP = 'tf-n,.nb,.nw,svg,pre,code,select,option,textarea,input,script,style,noscript,math,.katex,mjx-container,[contenteditable]';
+  function marks(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), N = [], rows = new Map(), row = p => { if (!rows.has(p)) rows.set(p, /flex|grid/.test(getComputedStyle(p).display)); return rows.get(p); };
+    while (w.nextNode()) if (/[(\[{「『《〈‘“'")\]}」』》〉’”%…]|\d\.\d|^[.,!?:;]/.test(w.currentNode.data)) N.push(w.currentNode);
+    for (const node of N) {
+      const p = node.parentElement; if (!p || p.closest(MARKSKIP) || row(p)) continue; let t = node.data; const hit = [], nx = node.nextSibling; let m; GLUE.lastIndex = 0;
+      const pv = node.previousSibling, tl = pv && pv.nodeName === 'TF-N' && pv.lastChild && pv.lastChild.nodeType === 3 && t.match(TAIL);
+      if (tl) { pv.lastChild.data += tl[0]; node.data = t = t.slice(tl[0].length); }   // 묶인 덩어리 바로 뒤의 부호는 그 안으로("+10.9%) / ." 막기)
+      while ((m = GLUE.exec(t))) { const lead = /^\s/.test(m[0]) ? 1 : 0; if (m[0].length - lead > 1) hit.push([m.index + lead, m.index + m[0].length]); }
+      if (OPENER.test(t) && nx && nx.nodeName === 'TF-N' && nx.firstChild && nx.firstChild.nodeType === 3) { nx.firstChild.data = t.slice(-1) + nx.firstChild.data; node.data = t.slice(0, -1); }   // 바로 뒤가 이미 묶인 덩어리면 괄호를 그 안으로
+      for (const [s, e] of hit.reverse()) if (e <= node.length) put('tf-n', node, s, e);
+    }
+  }
   function put(tag, node, s, e) {
     if (e < node.length) node.splitText(e);
     const mid = s > 0 ? node.splitText(s) : node, box = document.createElement(tag);
@@ -276,6 +293,7 @@
     for (const el of todo) { const n = (el.textContent || '').trim().length; if (n < few(el)) { if (n > 8 && !el.closest(SKIP)) { const c = getComputedStyle(el); if (c.textAlign === 'justify' && el.offsetHeight > num(c.fontSize) * 2.6) short.push(el); } done.set(el, {sig: sigOf(el), wraps: [], own: keep(el)}); continue; } const p = probe(el); if (p) P.push(p); else done.set(el, {sig: sigOf(el), wraps: []}); }
     if (!ALL) for (const el of short) set(el, 'text-align', 'left');   // 50자 안 글은 늘리지 않는다('모든 글' 모드는 빼고)
     if (!D.nowrap) for (const p of P) if (!p.chars) nowrap(p.el);
+    if (!D.nowrap) for (const p of P) marks(p.el);
     for (const p of P) if (!p.chars) josa(p.el, p.W < p.fs * 24 ? 9 : 18);
     for (const p of P) { p.st = {sig: '', wraps: [], own: keep(p.el), kids: []}; if (p.kids && !p.was) for (const k of p.el.children) if (blockish(k) && !k.style.textAlign) p.st.kids.push([k, getComputedStyle(k).textAlign]); done.set(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'wrap'); if (!p.chars) set(p.el, 'word-break', 'keep-all'); else if (p.auto) set(p.el, 'word-break', 'normal'); if (p.ow) p.el.style.overflowWrap = 'break-word'; }
     for (const p of P) for (const [k, a] of p.st.kids) if (!k.style.textAlign) k.style.textAlign = a;   // 안쪽 덩이는 저마다 하던 정렬 그대로
@@ -347,7 +365,8 @@
     if (root.matches(SEL)) watch(root); root.querySelectorAll(SEL).forEach(el => watch(el));   // forEach의 순번이 quiet 자리로 들어가 첫 요소 말고는 다듬기에서 빠지던 것(12/13 B — 한 번에 통째로 그리는 13F 화면)
   }
   const onMut = ms => {
-    const add = new Set();
+    const add = new Set(), mk = new Set();
+    for (const m of ms) if (m.type === 'childList') for (const n of m.addedNodes) if (n.nodeType === 1) mk.add(n); else if (n.nodeType === 3 && m.target.isConnected) mk.add(m.target);
     for (const m of ms) {
       const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!t || !t.isConnected) continue;
       let host = t.closest(SEL); while (host && !own(host)) host = host.parentElement && host.parentElement.closest(SEL);
@@ -355,12 +374,13 @@
       for (const n of m.addedNodes) if (n.nodeType === 1) add.add(n); else if (D.nowrap === 'all' && n.nodeType === 3) add.add(t);
     }
     add.forEach(n => { if (n.isConnected && !(n.parentElement && add.has(n.parentElement))) scan(n); });
+    mk.forEach(n => { if (n.isConnected) marks(n); });
     mo.takeRecords(); if (q.size) soon();
   };
   const mo = new MutationObserver(onMut), mine = f => { const pre = mo.takeRecords(); if (pre.length) onMut(pre); f(); mo.takeRecords(); };   // 내가 바꾼 기록만 비우고 앱이 바꾼 것은 먼저 챙긴다
   let ft = 0;
   function start() {
-    scan(document.body); mo.observe(document.body, {childList: true, subtree: true, characterData: true});
+    scan(document.body); marks(document.body); mo.observe(document.body, {childList: true, subtree: true, characterData: true});
     // 접힌 칸(details)을 열면 안쪽 글을 곧바로 다시 본다 — 폭 감시만으로는 겹친 접힌 칸에서 놓치는 일이 있었다(12/12 Lens)
     // 주소 # 로 탭을 바꾸는 화면(브리프)은 바꾼 뒤 보이는 글을 한 번 더 훑는다
     addEventListener('hashchange', () => setTimeout(() => { document.querySelectorAll(SEL).forEach(el => { if (el.offsetWidth && own(el) && !el.closest(SKIP)) { watch(el, true); q.add(el); } }); soon(); }, 400));

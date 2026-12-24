@@ -166,7 +166,7 @@ function fan() {
   const X6 = x(at(e6[S.path].d));
   el.innerHTML = `<svg role="img" aria-label="S&P 500의 지난 다섯 달과 앞으로 여섯 달의 폭"><path d="${band(1, 5)}" fill="#e3e9ec"/><path d="${band(2, 4)}" fill="#c9d5db"/>${g}${side}
 <path d="${h.map((p, i) => (i ? 'L' : 'M') + x(i - n) + ' ' + y(p[1])).join('')}" fill="none" stroke="#14232e" stroke-width="2.6" stroke-linejoin="round"/>${sc ? `<path d="${sc.way.map((r, i) => (i ? 'L' : 'M') + x(r[0]) + ' ' + y(r[1])).join('')}" fill="none" stroke="${TONE[sc.tone]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>` : ''}
-<circle cx="${x(0)}" cy="${y(last)}" r="6" fill="#14232e" stroke="#fff" stroke-width="2"/><text x="${x(0) - 8}" y="${y(Math.max(...h.slice(nw ? -45 : -14).map(p => p[1]))) - 12}" paint-order="stroke" stroke="#fff" stroke-width="4" text-anchor="end" font-size="${16 * Zt}" font-weight="800">${cm(last)}</text><text x="${X6}" y="${T - 7}" text-anchor="middle" font-size="${15 * Zt}" font-weight="800" fill="#7a1426">${esc(e6[S.path].when || md(e6[S.path].d))}</text></svg>`;
+<circle cx="${x(0)}" cy="${y(last)}" r="6" fill="#14232e" stroke="#fff" stroke-width="2"/><text x="${x(0) - 8}" y="${y(Math.max(...h.slice(nw ? -45 : innerWidth < 1240 ? -30 : -14).map(p => p[1]))) - 12}" paint-order="stroke" stroke="#fff" stroke-width="4" text-anchor="end" font-size="${16 * Zt}" font-weight="800">${cm(last)}</text><text x="${X6}" y="${T - 7}" text-anchor="middle" font-size="${15 * Zt}" font-weight="800" fill="#7a1426">${esc(e6[S.path].when || md(e6[S.path].d))}</text></svg>`;
 }
 const RK = { week: '이번 주', month: '한 달', quarter: '석 달', year: '내년 말까지' };
 function read() {
@@ -369,7 +369,10 @@ function fitDet() { const d = $('.det'); if (!d || !wide()) return; const q = $$
 /* 확률이 몰려 이름이 겹치면 같은 줄에서 옆으로 조금 벌린다 */
 function spread() { for (const s of ['xa', 'xb', 'xc', 'xd']) { const E = $$('.ax .' + s).filter(e => e.offsetWidth); E.forEach(e => e.style.marginLeft = ''); const G = E.map(e => ({ e, r: e.getBoundingClientRect() })).sort((a, b) => a.r.left - b.r.left), X = G.map(g => g.r.left); if (G.length < 2) continue;
   for (let n = 0; n < 40; n++) for (let i = 1; i < G.length; i++) { const o = X[i - 1] + G[i - 1].r.width + 8 - X[i]; if (o > .5) { X[i - 1] -= o / 2; X[i] += o / 2; } }
-  G.forEach((g, i) => { const m = X[i] - g.r.left; if (Math.abs(m) > .5) g.e.style.marginLeft = m + 'px'; }); } }
+  G.forEach((g, i) => { const m = X[i] - g.r.left; if (Math.abs(m) > .5) g.e.style.marginLeft = m + 'px'; }); } 
+  const S = $('.ax .st'); if (!S || !S.offsetWidth) return; S.style.transform = ''; const T = $$('.ax .t').map(e => e.getBoundingClientRect());   // 결론 글자가 이름과 닿으면 막대의 왼쪽이나 오른쪽으로
+  const hit = () => { const r = S.getBoundingClientRect(); return T.reduce((n, b) => n + Math.max(0, Math.min(r.right, b.right) - Math.max(r.left, b.left) + 4) * (Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 3), 0); };
+  let best = hit(), at = ''; for (const t of ['translateX(-6px)', 'translateX(calc(-100% + 6px))']) { if (!best) break; S.style.transform = t; const h = hit(); if (h < best) { best = h; at = t; } } S.style.transform = at; }
 function fit() { zoomText(); tie(V); spread(); fan(); fitSec(); fitRead(); fitDet(); fitCase(); window.TextFit?.run?.(V); const s = $('.sec:not(.rp0):not(.csx)'), tx = s && $('.tx', s); if (!tx || !wide()) return;
   const v = [...tx.children].filter(e => !e.hidden); while (v.length && s.scrollHeight > s.clientHeight + 1) { v.pop().hidden = true; $('[data-full]', s).hidden = false; } }   // 글자 맞춤 뒤 한 번 더 확인
 let refocus;

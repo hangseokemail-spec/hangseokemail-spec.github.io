@@ -461,6 +461,17 @@ tf-n{white-space:nowrap}
 @media (min-width:761px) and (max-height:760px){#ov .bx0.sh{max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden;padding-block:16px}#ov .bx0.sh .shb{min-height:0;overflow:auto;gap:18px 28px}#ov{padding:12px}}
 /* 11인치 세로: 큰 판단은 한 줄에 하나, 표는 근거 칸을 넓게, 글 단추는 두 줄로 */
 @media (min-width:761px) and (max-width:959px){.pwb{grid-template-columns:minmax(0,1fr)!important}.pw .bd9{table-layout:fixed}.pw .bd9 th:nth-child(1){width:16%}.pw .bd9 th:nth-child(2),.pw .bd9 th:nth-child(3){width:20%}.pw .bd9 th:nth-child(4){width:26%}.dt:has(.ps){flex-wrap:wrap;height:auto;row-gap:8px;padding-block:12px}.pw .bd9 .bar b{font-size:calc(14px*var(--k,1));letter-spacing:-.04em}.dt .seg.ps{flex:0 0 auto}.seg.ps button{padding-inline:11px}}
+/* 세로 태블릿: 확률 단추는 두 줄로 */
+@media (min-width:761px) and (max-width:959px){.pick:not(.p3){grid-template-columns:repeat(2,minmax(0,1fr))}.pick:not(.p3) button{border-top:1px solid var(--line)}.ox .lab{text-align:left}}
+@media (min-width:761px) and (max-width:799px){.pw .bd9 th:nth-child(1){width:15%}.pw .bd9 th:nth-child(2),.pw .bd9 th:nth-child(3){width:22%}.pw .bd9 th:nth-child(4){width:23%}.pw .bd9 .bar b{font-size:calc(13px*var(--k,1))}}
+@media (min-width:761px) and (max-width:799px){.ox .lab{display:grid;gap:2px}.ox .lab>*{justify-self:start;white-space:nowrap}.ax .t{font-size:calc(13.5px*var(--k,1))}.ax .t b,.ax .st{font-size:calc(15px*var(--k,1))}}
+/* 12/24 디자인팀 다시 보기 */
+/* 지수 전망: 날짜를 바꿔도 제목 자리는 그대로 */
+@media (min-width:1240px) and (min-height:870px){.fo .det.tight9 h2{margin-top:6px}}
+@media (min-width:1240px) and (min-height:870px) and (max-height:900px){.fo .det.tight9 h2{margin-top:4px}}
+/* 11인치 세로 */
+@media (min-width:761px) and (max-width:959px){.rx .r1{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}.rx .r1>*+*{border-left:0!important;padding-left:0!important}.dots{gap:5px 6px!important}.tw2 header span,.tw2 header p,.tw2 header small{white-space:nowrap;letter-spacing:-.05em}.tw2 header b{font-size:calc(38px*var(--k,1))!important}}
+@media (min-width:761px) and (max-width:1239px){.hb h1{text-wrap:balance}}
 
 /* ---------- 표지 ---------- */
 .cvr{--cw:#8d1930;--cp:#E3BCC4;--cd:#6e1022;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--g)}
@@ -488,3 +499,7 @@ tf-n{white-space:nowrap}
 @media (min-width:761px) and (max-width:1239px){.cvn b{font-size:calc(86px*var(--k,1))}.cvb>em span{font-size:calc(15.5px*var(--k,1));letter-spacing:-.05em}.cvm{min-height:max(820px,calc(100dvh - 191px))}.cvr{align-items:stretch}}
 /* 11인치 세로: 큰 막대를 한 줄 전체로 */
 @media (min-width:761px) and (max-width:959px){.cvr{grid-template-columns:minmax(0,1fr)}.cvm{min-height:680px}.cvl{grid-template-rows:none}.cvl .pan{grid-template-columns:200px minmax(0,1fr)}.cvs{min-height:150px}}
+
+/* 세로 태블릿(12/24 디자인팀): 큰 막대를 한 줄 전체로, 세 소식은 그 아래. 13인치 세로에서는 한 화면에 다 들어온다 */
+@media (min-width:761px) and (max-width:1239px) and (orientation:portrait){.cvr{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}.cvm{min-height:740px}.cvt strong{font-size:calc(72px*var(--k,1))}.cvn b{font-size:calc(112px*var(--k,1))}.cvl{grid-template-rows:none}.cvl .pan{grid-template-columns:200px minmax(0,1fr);padding-block:14px}.cvs{min-height:112px}}
+@media (min-width:1000px) and (max-width:1239px) and (orientation:portrait){.cvm{min-height:max(620px,calc(100dvh - 680px))}.cvt{top:24px}.cvt strong{font-size:calc(62px*var(--k,1))}.cvs{min-height:80px}.cvb dl div{padding:7px 0 8px}}
