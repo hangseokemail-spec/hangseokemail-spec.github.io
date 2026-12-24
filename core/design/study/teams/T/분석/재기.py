@@ -60,6 +60,12 @@ def text_boxes(bgr):
     """글자 줄마다 네 꼭짓점. 읽지는 않고 자리만 찾는다"""
     if 't' not in _net:
         from rapidocr_onnxruntime import RapidOCR
+        from rapidocr_onnxruntime import utils as ru  # 일꾼마다 실 하나. 여럿이 한꺼번에 돌 때 서로 막지 않는다
+        make = ru.SessionOptions
+
+        def one():
+            o = make(); o.intra_op_num_threads = 1; return o
+        ru.SessionOptions = one
         _net['t'] = RapidOCR()
     b, _ = _net['t'].text_detector(bgr)
     return [np.array(x, float) for x in b] if b is not None and len(b) else []
@@ -258,7 +264,7 @@ def job(j):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('img', nargs='*'); p.add_argument('--list'); p.add_argument('--out'); p.add_argument('--procs', type=int, default=3); a = p.parse_args()
+    p.add_argument('img', nargs='*'); p.add_argument('--list'); p.add_argument('--out'); p.add_argument('--procs', type=int, default=os.cpu_count()); a = p.parse_args()
     for f in a.img: print(json.dumps({'file': os.path.basename(f), 'ver': VER} | (measure(f) or {'error': '못 읽음'}), ensure_ascii=False))
     if a.list:
         if not a.out: p.error('--out이 있어야 합니다')

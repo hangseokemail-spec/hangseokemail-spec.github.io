@@ -137,20 +137,24 @@ def site(o, n):
     print('짝', k)
 
 
-def mag(o, n):
+def kid(o, n):
+    mag(o, n, 1108, '어린이책 표지', [*range(1, 61), *range(190, 390, 3)])
+
+
+def mag(o, n, cid=2913, group='잡지 표지', pages=range(1, 400)):
     S.headers['User-Agent'] = 'Mozilla/5.0 (compatible; Claude-User/1.0)'; P, seen = [], set()
-    for pg in range(1, 400):
-        t = get(f'https://www.aladin.co.kr/shop/wbrowse.aspx?BrowseTarget=List&ViewRowCount=50&ViewType=Detail&PublishMonth=36&Stockstatus=1&SortOrder=2&page={pg}&CID=2913').content.decode('utf-8', 'ignore'); time.sleep(2.8); new = 0
-        for b in re.split(r'class="ss_book_box"\s+itemId=', t)[1:]:
+    for pg in pages:
+        t = get(f'https://www.aladin.co.kr/shop/wbrowse.aspx?BrowseTarget=List&ViewRowCount=50&ViewType=Detail&PublishMonth=36&Stockstatus=1&SortOrder=2&page={pg}&CID={cid}').content.decode('utf-8', 'ignore'); time.sleep(2.8); new = 0
+        for j, b in enumerate(re.split(r'class="ss_book_box"\s+itemId=', t)[1:], 1):
             i = re.match(r'"(\d+)"', b); im = re.search(r'(https://image\.aladin\.co\.kr/product/[^"]+?)/cover\d+/([^"]+)"[^>]*front_cover', b) or re.search(r'(https://image\.aladin\.co\.kr/product/[^"]+?)/cover\d+/([^"]+)"', b)
             a, d, pr = re.search(r'class="bo3">(.*?)</a>', b, re.S), re.search(r'(\d{4})년 (\d+)월', b), re.search(r'([\d,]+)</span>원', b)
             if not (i and im and a and d) or i[1] in seen: continue
-            seen.add(i[1]); new += 1; P.append({'i': i[1], 't': html.unescape(re.sub(r'<[^>]*>', '', a[1])).strip(), 'im': f'{im[1]}/cover500/{im[2]}', 'y': int(d[1]), 'm': int(d[2]), 'won': pr and num(pr[1])})
+            seen.add(i[1]); new += 1; P.append({'i': i[1], 'at': (pg - 1) * 50 + j, 't': html.unescape(re.sub(r'<[^>]*>', '', a[1])).strip(), 'im': f'{im[1]}/cover500/{im[2]}', 'y': int(d[1]), 'm': int(d[2]), 'won': pr and num(pr[1])})
         if pg % 20 == 0: print('목록', pg, '쪽', len(P), flush=True)
         if not new: break
     N = len(P)
-    for r, q in enumerate(P, 1): q['r'] = r; q['b'] = re.sub(r'[\d.:()\[\]].*$|\b[A-F]형.*$|\bNo\b.*$|\bVol\b.*$', '', q['t'], flags=re.I).strip()[:14]
-    P = [q for q in P if not re.search(r'성경|묵상|큐티|QT|생명의 삶|신앙|선교|교회|말씀|기도|가톨릭|불교|법보|모의고사|문제|기출|수능|시험', q['t'])]
+    for r, q in enumerate(P, 1): q['r'] = q.pop('at'); q['b'] = re.sub(r'[\d.:()\[\]].*$|\b[A-F]형.*$|\bNo\b.*$|\bVol\b.*$', '', q['t'], flags=re.I).strip()[:14]
+    P = [q for q in P if not re.search(r'성경|묵상|큐티|QT|생명의 삶|신앙|선교|교회|말씀|기도|가톨릭|불교|법보|모의고사|문제|워크북|한자|파닉스|세트|기출|수능|시험', q['t'])]
     Q = collections.defaultdict(list)
     for q in P: Q[q['y'], (q['m'] - 1) // 3].append(q)
     k = 0; ch, cp = collections.Counter(), collections.Counter()
@@ -162,8 +166,8 @@ def mag(o, n):
             h = hot[i]; m = next((p for p in plain if cp[p['b']] < 4 and p['b'] != h['b'] and not p.get('used')), None)
             if not m: continue
             m['used'] = 1
-            R = [({'id': f"al-{q['i']}", 'side': s, 'group': '잡지 표지', 'pair': f"al-{h['i']}", 'name': q['t'], 'maker': q['b'], 'url': 'https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=' + q['i'],
-                   'pick': [{'by': '판매 순위', 'value': q['r'], 'of': '알라딘 잡지 최근 36개월(최근 판매에 무게)', 'n': N, 'on': TODAY}], 'since': f"{q['y']}-{q['m']:02d}", 'price': q['won'], 'shot': '표지', 'push': None}, [q['im']]) for q, s in ((h, '인기'), (m, '평범'))]
+            R = [({'id': f"al-{q['i']}", 'side': s, 'group': group, 'pair': f"al-{h['i']}", 'name': q['t'], 'maker': q['b'], 'url': 'https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=' + q['i'],
+                   'pick': [{'by': '판매 순위', 'value': q['r'], 'of': f'알라딘 {group[:-3]} 최근 36개월(최근 판매에 무게)', 'n': N, 'on': TODAY}], 'since': f"{q['y']}-{q['m']:02d}", 'price': q['won'], 'shot': '표지', 'push': None}, [q['im']]) for q, s in ((h, '인기'), (m, '평범'))]
             if o.pair(R):
                 k += 1; ch[h['b']] += 1; cp[m['b']] += 1
                 if k % 40 == 0: print('짝', k, flush=True)
@@ -172,5 +176,5 @@ def mag(o, n):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('kind', choices=['movie', 'deck', 'site', 'mag']); p.add_argument('out'); p.add_argument('--n', type=int, default=420); p.add_argument('--first', type=int, default=12, help='deck에서 처음 볼 쪽. 모자라면 16으로 한 번 더'); a = p.parse_args()
-    f = {'movie': movie, 'deck': deck, 'site': site, 'mag': mag}[a.kind]; f(Out(a.out), a.n, **({'first': a.first} if a.kind == 'deck' else {}))
+    p.add_argument('kind', choices=['movie', 'deck', 'site', 'mag', 'kid']); p.add_argument('out'); p.add_argument('--n', type=int, default=420); p.add_argument('--first', type=int, default=12, help='deck에서 처음 볼 쪽. 모자라면 16으로 한 번 더'); a = p.parse_args()
+    f = {'movie': movie, 'deck': deck, 'site': site, 'mag': mag, 'kid': kid}[a.kind]; f(Out(a.out), a.n, **({'first': a.first} if a.kind == 'deck' else {}))
