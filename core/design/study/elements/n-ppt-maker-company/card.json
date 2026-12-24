@@ -1,0 +1,108 @@
+{
+ "id": "n-ppt-maker-company",
+ "name": "도구가 남긴 자국이 제목을 받친다",
+ "date": "2026-12-24",
+ "seen": true,
+ "field": "ppt",
+ "art": "발표",
+ "shot": "",
+ "demo": "demo.html",
+ "make": null,
+ "by": "N팀 발표 d",
+ "rebuild": null,
+ "refs": [
+  {
+   "name": "산드빅 자본시장 설명회 2026, 12쪽",
+   "url": "https://www.home.sandvik/siteassets/investors/capital-markets-day/2026/sandvik-capital-markets-day-2026.pdf",
+   "made": "2026-11"
+  },
+  {
+   "name": "BASF 자본시장 설명회 2026 기조 발표, 인쇄 쪽 11",
+   "url": "https://www.basf.com/dam/jcr:9648956b-9ce1-4fef-948f-cebe239a652e/basf/www/global/documents/en/investor-relations/calendar-and-publications/presentations-en-de/2026/BASF_Capital-Markets-Day-2026_Keynote.pdf",
+   "made": "2026-11-24"
+  },
+  {
+   "name": "Kongsberg Maritime 자본시장 설명회 2026, 11쪽",
+   "url": "https://www.kongsbergmaritime.com/globalassets/4_investor-relations/1.3.-reports-and-presentations/1.3.3.-capital-markets-day/2026/cmd-kmar-2026.pdf",
+   "made": "2026-06"
+  }
+ ],
+ "made": {
+  "at": "2026-11",
+  "how": "설명회 날짜(2026-11-24~25)"
+ },
+ "site": "산드빅 자본시장 설명회 2026 외 2벌",
+ "url": "https://www.home.sandvik/siteassets/investors/capital-markets-day/2026/sandvik-capital-markets-day-2026.pdf",
+ "saw": "산드빅 12쪽은 어두운 갱도에서 붉은 장비만 색을 살리고 검은 벽에 제목과 숫자를 앉혔다. BASF 11쪽은 분해한 부품을 비스듬히 늘어놓고 숫자 넷이 그 빗금을 따라 내려온다. 둘 다 사진의 빈 데와 흐름을 쓰지만 글이 많아 사진이 배경으로 물러난다.",
+ "why": "회사 말은 사진 속 일과 맞물릴 때 믿긴다. 바늘땀, 칸의 줄 수, 기계의 기운 면, 천의 색처럼 공장에 이미 있는 것이 글의 자리를 정한다.",
+ "use": "작은 제조 회사, 공방, 농장의 소개. 도구, 재료, 손, 제품의 네 장으로 일의 차례를 보인다.",
+ "avoid": "기계 옆면에 남의 상표가 보이는 사진. 확인하지 않은 생산량과 매출. 손과 얼굴을 덮는 글.",
+ "first": "바늘에서 화면 끝까지 이어진 남색 땀과 한 땀이라는 이름",
+ "again": "다섯 줄 글이 실통 다섯 줄과 높이가 같고, 기계 옆면 글이 기계와 같은 각도로 기운 것",
+ "sit": [
+  "persuade",
+  "stage"
+ ],
+ "con": [
+  "image",
+  "text",
+  "list"
+ ],
+ "values": {
+  "판형": "13.333×7.5인치, 네 장",
+  "짜임": "1쪽: 땀은 y 5.93, 길이 0.42 간격 0.20을 노루발 앞 x 8.6까지. 2쪽: 글 다섯 줄의 줄 간격 87pt를 실통 줄 간격 1.21인치에 맞추고 상자 쪽으로 오른쪽 맞춤. 3쪽: 기계 옆면을 따라 제목을 4.5도 돌림. 4쪽: 오른쪽 절반 사진, 줄 둘이 밝은 천과 짙은 천을 가리킴",
+  "크기비": "220 : 80 : 72 : 58, 이름표 24와 16, 출처 10~11",
+  "글꼴": "Pretendard Black",
+  "색": "글과 땀 #1D3557(실과 청바지의 남색), 2쪽 글 #FFFFFF와 #FFC24B, 4쪽 바탕 #E4E1DD",
+  "막": "2쪽 왼쪽 나무 색 #2A1505 88→0%. 나머지는 막 없음",
+  "앞뒤장": "앞에는 아무것도 없이 바로 1쪽, 뒤에는 연락처 한 줄",
+  "사진고르기": "도구가 오른쪽에 서고 왼쪽이 빈 것, 줄이 고르게 놓인 재료, 넓은 면이 있는 기계, 차이가 눈에 보이는 제품",
+  "갈아끼우기": "땀을 그 도구의 자국으로 바꾸고, 줄 간격과 기울기를 새 사진에서 다시 잰다",
+  "낱말수": "장마다 11, 12, 7, 21개(설명과 출처 포함)"
+ },
+ "measured": "파일에 넣은 값: 자리, 줄 간격, 각도. 기계 옆면의 기울기는 위 변과 아래 변의 가운데쯤으로 눈으로 맞췄다. 갈아 끼우기 시험: 1쪽을 파란 배경의 연필 사진으로 바꾸니 남색 글이 거의 묻혔다. 밝고 왼쪽이 빈 사진에서만 쓴다. 회사 이름과 설명은 모두 지어낸 것이다. 실통 상자는 칸이 25개이고 실이 감긴 것은 21개다. LibreOffice로만 떠 보았고 파워포인트에서는 열어 보지 못했다. 글꼴 Pretendard는 파일에 심지 않았다.",
+ "photos": [
+  {
+   "file": "1쪽",
+   "who": "Matthew Henry, Burst",
+   "url": "https://burst.shopify.com/photos/sewing-machine-needle-close-up",
+   "license": "Burst Some Rights Reserved. 상업 이용과 고치기 가능, 출처 표시는 권장. 사진 자체를 팔거나 비슷한 사진 서비스를 만드는 것은 금지(CC0이 아님)"
+  },
+  {
+   "file": "2쪽",
+   "who": "Samantha Hurley, Burst",
+   "url": "https://burst.shopify.com/photos/box-of-colorful-thread",
+   "license": "Burst Some Rights Reserved. 상업 이용과 고치기 가능, 출처 표시는 권장. 사진 자체를 팔거나 비슷한 사진 서비스를 만드는 것은 금지(CC0이 아님)"
+  },
+  {
+   "file": "3쪽",
+   "who": "Samantha Hurley, Burst",
+   "url": "https://burst.shopify.com/photos/hand-runs-denim-through-sewing-machine",
+   "license": "Burst Some Rights Reserved. 상업 이용과 고치기 가능, 출처 표시는 권장. 사진 자체를 팔거나 비슷한 사진 서비스를 만드는 것은 금지(CC0이 아님)"
+  },
+  {
+   "file": "4쪽",
+   "who": "Sarah Pflug, Burst",
+   "url": "https://burst.shopify.com/photos/a-pile-of-denim-jeans-in-different-shades-of-blue",
+   "license": "Burst Some Rights Reserved. 상업 이용과 고치기 가능, 출처 표시는 권장. 사진 자체를 팔거나 비슷한 사진 서비스를 만드는 것은 금지(CC0이 아님)"
+  }
+ ],
+ "facts": [
+  {
+   "what": "회사 한 땀과 그 설명은 지어낸 것",
+   "url": "",
+   "how": "본보기로 지음"
+  },
+  {
+   "what": "실통 상자는 5×5, 25칸",
+   "url": "https://burst.shopify.com/photos/box-of-colorful-thread",
+   "how": "사진에서 셈"
+  }
+ ],
+ "versus": "산드빅 12쪽과 1쪽을, BASF 11쪽과 2쪽을 이름을 가리고 견줌. 두 짝 모두 셋이 다 이쪽을 골랐다. 땀이 바늘까지 이어져 글과 사진이 한 동작이 되고, 다섯 줄 글이 실통과 한 격자로 읽힌다는 이유다. 땀이 평평해 작업대의 원근을 타지 않는다는 흠과 다섯 줄 문장이 토막 난다는 흠이 남았다. 갱도 사진의 극적인 빛은 상대가 낫다. 심판은 이름을 가린 AI 셋이고 한 번씩만 봤다. 우리 장은 한국어, 상대는 영어여서 완전한 눈가림은 아니다. 사람 눈은 아직 거치지 않았다.",
+ "work": [
+  "발표 PPT/표지와 여는 장",
+  "발표 PPT/한 문장과 큰 숫자",
+  "발표 PPT/설득과 맺는 장"
+ ]
+}
