@@ -1229,6 +1229,8 @@
         "find": "액션 몬스터 사냥 3D 게임",
         "face": "black",
         "spine": "/icons/tile/ururung-s.webp",
+        "slim": "/icons/tile/ururung-ft.webp",
+        "slimRatio": 0.62,
         "ratio": 1.27,
         "lead": 1
       }
@@ -1265,6 +1267,8 @@
         "find": "괴물 게임",
         "face": "black",
         "spine": "/icons/tile/hunter2-s.webp",
+        "slim": "/icons/tile/hunter-ft.webp",
+        "slimRatio": 0.84,
         "ratio": 1.79
       }
     },
