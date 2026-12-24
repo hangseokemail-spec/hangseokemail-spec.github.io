@@ -722,6 +722,22 @@ def ahead(d):
         return 0
 
 
+def own_sparse(d, repo, own):
+    """작업용 따로 사본(own_clone)에는 큰 그림 파일을 펼치지 않는다(12/24 디스크 90%). own_full 에 적힌 사본(배포)은 전부 펼침."""
+    conf = (SERVER.get('repos') or {}).get(repo) or {}
+    ex = conf.get('own_sparse_exclude')
+    if not ex or own in conf.get('own_full', []):
+        return
+    want = ['/*'] + ['!' + x for x in (conf.get('sparse_exclude') or []) + ex]
+    try:
+        with open(os.path.join(d, '.git', 'info', 'sparse-checkout'), encoding='utf-8') as f:
+            if f.read().split() == want:
+                return
+    except OSError:
+        pass
+    git(['sparse-checkout', 'set', '--no-cone', *want], cwd=d, timeout=1800)
+
+
 def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, keep=False):
     """keep(12/24 계좌별 추천 wealth-acct): 한 번 적으면 고치지 않는 기록을 쓰는 사본 — 올리기가 실패해 남은 내 커밋을 버리지 않고
     원격 위에 다시 얹는다(옛 장부로 돌아가 다른 값을 적지 않게). 얹다 부딪히면 사본을 그대로 두고 멈춘다(사람이 봐야 함)."""
@@ -755,9 +771,13 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, k
             git(['checkout', '-q', branch], cwd=d, timeout=1800)
         else:
             git(['clone', '-q', '--depth', '1', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+        if own:
+            own_sparse(d, repo, own)
     elif fresh:
         drop_stale_locks(d)
         git(['rebase', '--abort'], cwd=d, check=False)
+        if own:
+            own_sparse(d, repo, own)
         # 깊이 없이 받으면 가진 커밋까지만 이어 받아 pull --rebase가 성립한다
         git(['fetch', '-q', 'origin', branch], cwd=d, timeout=timeout)
         if keep and ahead(d):
