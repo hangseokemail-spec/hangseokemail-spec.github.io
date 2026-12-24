@@ -152,7 +152,7 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
                 elif f'{a}|sp500:{t}' in q:
                     put(q, a, f'sp500:{t}', 'now', 'in', None, now)
         d, bar = A.shift(A.today(mk, min(cut_of(recs[a]) for a in accts)), mk, -1), ctx['bars'].get(t) or {}
-        while (n := A.shift(d, mk)) and A.close_at(n, mk) + dt.timedelta(minutes=30) <= now:
+        while (n := A.shift(d, mk)) and A.close_at(n, mk) <= now:
             fresh = [a for a in accts if A.close_at(n, mk) > cut_of(recs[a])]
             if fresh and n in bar and d in bar and (c := (bar[n]['a'] / bar[d]['a'] - 1) * 100) <= CRASH:
                 for a in fresh:
@@ -241,6 +241,14 @@ def problems(facts, ctx, inside, now, holes=(), lost=()):
     return bad
 
 
+def unread(facts, board, now):
+    """바로 회의를 열어야 할 소식(실적·대세 답)을 못 읽었거나 묵었나 → 이유들. 토요일에 모아 보는 매크로는 넣지 않는다."""
+    bad = [x for x in F.stale(facts, now.isoformat()) if x.split(':')[0] in ('calendar', 'radar', 'press')] if isinstance(facts, dict) and isinstance(facts.get('facts'), list) else ['사실 파일을 읽지 못함']
+    if not any(n.get('on') == 'MARKET' and n.get('app') == 'stance' and n.get('k') for n in (board.get('notes') if isinstance(board, dict) else None) or []):
+        bad.append('대세 협의체의 답을 읽지 못함')
+    return bad
+
+
 def due_week(now):
     """가장 가까운 지난 토요일 정기 회의의 (이름, 그 시각)."""
     sat = now.replace(hour=WEEK_AT, minute=0, second=0, microsecond=0) - dt.timedelta(days=(now.weekday() - 5) % 7)
@@ -256,7 +264,7 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     log, whole = A.read_log(L)
     broken = A.unsound(L, log)
     if not whole or broken:
-        B.write(p(L, 'status.json'), {'at': B.stamp(now), 'open': gate, 'bad': ['추천 기록이나 딸린 파일이 고쳐졌거나 빠짐'] + broken, 'waiting': 0, 'ran': os.path.exists(p(L, 'queue.json')) or (B.load(p(L, 'status.json'), {'ran': False}) or {}).get('ran') is not False}, mode=0o644)
+        B.write(p(L, 'status.json'), {'at': B.stamp(now), 'open': gate, 'bad': ['추천 기록이나 딸린 파일이 고쳐졌거나 빠짐'] + broken, 'waiting': 0, 'ran': os.path.exists(p(L, 'queue.json')) or A.ran(L)}, mode=0o644)
         B.alarm(hub, '계좌별추천-기록어긋남', '계좌별 추천 기록이 고쳐졌거나 빠져 새 추천과 회의를 멈춤', 'python3 core/wealth/acct.py check로 어긋난 줄과 깨진 파일을 찾아 장부의 앞 판에서 되살림', now)
         return None
     recs, purpose = last_recs(log), B.load(p(L, 'purpose.json'), {}) or {}
@@ -272,8 +280,9 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     settle(L, q, weeks, hub, now)
     gone = {t: A.missed(t, min(cut_of(recs[a]) for a in mine if t in mine[a]), ctx['bars'], now) for t in set().union(*mine.values())}
     holes = {t for t, x in gone.items() if x}
-    if any(now - A.close_at(n, 'KR' if D.is_kr(t) else 'US') >= dt.timedelta(hours=12) for t, x in gone.items() for n in x):
-        B.alarm(hub, '계좌별추천-시세빠짐', '추천 종목의 종가가 반나절 넘게 비어 그 계좌의 매수 안내를 멈춤', '장부 wealth/acct/status.json을 보고 시세 창고(core/data/prices.py)에 빠진 날을 채움', now)
+    late = [n for n in [ctx['expect']['US']] if not ctx['ma'] or max(ctx['ma']) < n]      # 지수도 함께 봄
+    if any(now - A.close_at(n, 'US') >= dt.timedelta(hours=12) for n in late) or any(now - A.close_at(n, 'KR' if D.is_kr(t) else 'US') >= dt.timedelta(hours=12) for t, x in gone.items() for n in x):
+        B.alarm(hub, '계좌별추천-시세빠짐', '지수나 추천 종목의 종가가 반나절 넘게 비어 그 계좌의 매수 안내를 멈춤', '장부 wealth/acct/status.json을 보고 시세 창고(core/data/prices.py)에 빠진 날을 채움', now)
     bad = problems(facts, ctx, inside, now, holes, lost)
     keep = lambda: B.write(p(L, 'queue.json'), {'items': q, 'weeks': weeks}, mode=0o644)   # noqa: E731
     keep()
@@ -672,6 +681,9 @@ def tick(L, hub, now=None):
     return out
 
 
+NOT_READ = '새 소식을 확인하지 못해 확인이 끝날 때까지 멈춥니다.'
+
+
 def run(L, hub, fetch=True):
     try:
         renew(L, hub, fetch)
@@ -693,9 +705,14 @@ def renew(L, hub, fetch):
     inside = A.sp500()
     if not A.paused(hub):
         try:
-            key, s = scan(L, hub, ctx['now'], fetch, ctx, inside=inside), tick(L, hub)
+            facts, board = (B.load(os.path.join(hub, 'core', 'share', x)) for x in ('facts.json', 'board.json'))
+            miss = unread(facts, board, ctx['now'])
+            if miss:
+                halt = NOT_READ
+                B.alarm(hub, '계좌별추천-못읽음', '실적이나 대세 협의체의 답을 읽지 못해 매수 안내를 모두 멈춤: ' + ', '.join(miss), 'core/share의 facts.json·board.json을 새로 만드는 서버 작업(share-facts 등)을 확인', None)
+            key, s = scan(L, hub, ctx['now'], fetch, ctx, facts or {}, board or {}, inside), tick(L, hub)
         except Exception as e:  # noqa: BLE001 소식을 확인하지 못했으면 앞 화면을 남기지 않고 멈춘 화면을 냄
-            halt = '새 소식을 확인하지 못해 확인이 끝날 때까지 멈춥니다.'
+            halt = NOT_READ
             B.alarm(hub, '계좌별추천-신호고장', f'계좌별 추천의 신호를 확인하다 멈춤({type(e).__name__})', 'python3 core/wealth/acct_watch.py scan을 장부 사본에 돌려 고장 난 자료를 찾아 고침. 그동안 모든 계좌의 매수 안내가 멈춤', None)
     if [r['sha'] for r in A.read_log(L)[0]] != [r['sha'] for r in log]:      # 회의가 반영돼 추천이 바뀌었으면 새 종목까지 다시 읽음
         ctx = None

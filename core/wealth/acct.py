@@ -45,7 +45,7 @@ FLIP = 20                  # 이 거래일 안에 뒤집으려면 처음 이유�
 MAX_ONE = 20               # 한 회사의 상한(%)
 SAME_CO = {'GOOG': 'GOOGL', 'FOX': 'FOXA', 'NWS': 'NWSA', 'BRK-A': 'BRK-B'}      # 주식 종류만 다른 같은 회사
 BUY_H = 6.5                # 기록하고 이만큼 뒤에 끝나는 첫 장에서 사고팖 = 화면에 나온 뒤 여섯 시간(석스님이 보시고 주문하실 시간) + 기록이 화면에 닿는 데 넉넉히 반 시간(12/24에 잰 가장 긴 것이 16분)
-SHOW_H = 6.25              # 사도 된다고 보여 드린 때부터 장이 끝날 때까지 적어도 이만큼 = 여섯 시간 + 화면에 닿는 시간
+SHOW_H = 6.5              # 사도 된다고 보여 드린 때부터 장이 끝날 때까지 적어도 이만큼 = 여섯 시간 + 화면에 닿는 시간
 OLD_H = 5      # 화면 자료의 만든 때가 이보다 오래되면 화면이 매수 안내를 감춤(시간)
 BAND_MIN = 3.0             # 우연의 폭은 아무리 좁아도 이만큼(%) — 환율 시각·가격 어림 같은 셈의 오차
 NO_SAY = r'불참|빠짐|못 부|응답 없|답 없|미응답'
@@ -200,12 +200,17 @@ def good(path, default):
     return B.load(path, default) if os.path.exists(path) and reads(path) else default
 
 
+def ran(L):
+    """신호를 한 번이라도 제대로 살핀 장부인가."""
+    st = B.load(pj(L, 'status.json'), {}) if os.path.exists(pj(L, 'status.json')) else {'ran': False}
+    return not (isinstance(st, dict) and st.get('ran') is False)
+
+
 def unsound(L, log):
     """추천 기록 말고도 매수 안내를 정하는 파일들 가운데 깨진 것 → 이름들. 못 읽은 것을 '없음'으로 치지 않는다."""
     bad = [n for n in ('purpose.json', 'held.json', 'queue.json', 'decisions.jsonl', 'allow.jsonl') if not reads(pj(L, n))]
     bad += ['alt.jsonl'] if not read_alts(L, log)[1] else []
-    st = B.load(pj(L, 'status.json'), {}) if os.path.exists(pj(L, 'status.json')) else {'ran': False}
-    if 'queue.json' not in bad and not (isinstance(st, dict) and st.get('ran') is False):      # 돌기 시작했으면 계좌마다 목적의 기준이 적혀 있어야 함 — 없으면 줄이 비워진 것이라 기다리던 소식이 사라졌을 수 있음
+    if 'queue.json' not in bad and ran(L):      # 돌기 시작했으면 계좌마다 목적의 기준이 적혀 있어야 함 — 없으면 줄이 비워진 것이라 기다리던 소식이 사라졌을 수 있음
         q = (B.load(pj(L, 'queue.json'), {}) or {}).get('items') or {}
         bad += ['queue.json'] if not q or any(f"{r['account']}|purpose" not in q for r in log) else []
     return bad + [os.path.relpath(p, pj(L)) for p in sorted(glob.glob(pj(L, 'meet', '*', '*.json'))) if os.path.basename(p) in ('ask.json', 'applied.json') and not reads(p)]
@@ -617,10 +622,13 @@ def sync(L, hub, now=None, dry=False):
         return [], {'기록': {'jid': '', 'why': ['추천 기록이나 딸린 파일이 고쳐졌거나 빠짐 — 새 추천을 더하지 않음'] + unsound(L, log)}}
     alts = read_alts(L, log)[0]
     P, new, held, opened, sp = take_answers(L, dry), [], {}, meetings(L), None
+    seeded = (B.load(pj(L, 'queue.json'), {}) or {}).get('items') or {} if ran(L) else None
     for a, p in (P.get('accounts') or {}).items():
         mine = [r for r in log if r['account'] == a]
         got = newest(L, a, mine[-1]['jid'] if mine else '')
         if not got:
+            continue
+        if seeded is not None and f'{a}|purpose' not in seeded:      # 새로 넣은 계좌는 신호의 기준부터 적은 뒤 다음 실행에서 기록함
             continue
         jid, j = got
         r = None
@@ -725,18 +733,18 @@ def missed(t, cut, bars, now):
     """cut 뒤에 끝난 장 가운데 그 종목의 시세(그날과 앞날)가 없어 하루 급락을 확인하지 못한 날들."""
     mk, bar, out = 'KR' if D.is_kr(t) else 'US', bars.get(t) or {}, []
     d = shift(today(mk, cut), mk, -1)
-    while (n := shift(d, mk)) and close_at(n, mk) + dt.timedelta(minutes=30) <= now:
+    while (n := shift(d, mk)) and close_at(n, mk) <= now:      # 장이 끝나자마자 봄. 종가가 아직 안 왔으면 올 때까지 멈춤
         if close_at(n, mk) > cut and (n not in bar or d not in bar):
             out.append(n)
         d = n
     return out
 
 
-def blind(r, ctx, now):
-    """이 추천을 멈춰야 할 소식이 왔는지 시세로 확인하지 못했으면 그 이유(확인했으면 '')."""
+def blind(r, ctx, now, old=None):
+    """이 추천을 멈춰야 할 소식이 왔는지 시세로 확인하지 못했으면 그 이유(확인했으면 ''). old = 사는 날 전이라 아직 들고 있을 앞 추천."""
     if r['market'] == 'US' and (not ctx['ma'] or max(ctx['ma']) < ctx['expect']['US'] or not risk_known(ctx['ma'], ctx['expect']['US'])):
         return 'S&P 500의 새 종가를 받지 못해 시장이 크게 꺾였는지 확인하지 못했습니다. 확인이 끝날 때까지 멈춥니다.'
-    if any(missed(x['t'], D.ts_of(r.get('cut') or r['logged']), ctx['bars'], now) for x in r['rows']):
+    if any(missed(t, D.ts_of(r.get('cut') or r['logged']), ctx['bars'], now) for t in {x['t'] for y in (r, old) if y for x in y['rows']}):
         return '추천 종목의 새 종가를 받지 못해 크게 떨어진 종목이 있는지 확인하지 못했습니다. 확인이 끝날 때까지 멈춥니다.'
     return ''
 
@@ -1381,12 +1389,12 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
         if r:
             hit = {s.get('t') for m in here for s in m.get('signals') or [] if a in s.get('accounts', [a])}
             state, stop_why = state_of(a, r, j0, w, whole, off, here, held, kept, a in fresh)
-            why = state == '추천' and (halt or blind(r, ctx, now))
+            why = state == '추천' and (halt or blind(r, ctx, now, bought(mine, now)))
             if why:
                 state, stop_why = '보류', why
             if state == '추천' and r['market'] == 'US' and not {x['t'] for x in r['rows']} <= can:
                 state, stop_why = '보류', 'S&P 500 명단에서 추천 종목을 확인하지 못해 확인이 끝날 때까지 멈춥니다.'
-            since = None
+            since = order = None
             if state == '추천':      # 언제부터 사도 된다고 보여 드렸나 — 멈췄다가 풀리면 그때부터 다시 셈
                 since = seen[a][1] if seen.get(a, ('',))[0] == r['id'] and seen[a][1] <= shown else shown
                 d = r['buy_day']
@@ -1395,13 +1403,14 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
                 if close_at(d, r['market']) < since + dt.timedelta(hours=SHOW_H):
                     state, stop_why = '보류', '이번 장이 끝나기까지 여섯 시간이 안 남아 이번 장에는 사지 않습니다. 장이 끝난 뒤 다시 보여 드립니다.'
                 since = since.isoformat(timespec='seconds') if state == '추천' else None
+                order = d if state == '추천' else None
             y = why_of(j)
             pct = {x['t']: (w or {}).get(x['t'], x['w'] / 100) * 100 for x in r['rows']}
             pct = tenths(pct | {CASH: max(0.0, 100 - sum(pct.values()))})
             rows = [{'t': x['t'], 'name': nm.get(x['t'], x['t']), 'w': pct[x['t']], 'fit': x.get('fit') or '', 'hit': x['t'] in hit} for x in r['rows']]
             days = [x for x in watch(L, hub, r, j, ctx, now) if x['date'] and x['kind'] == '실적']
             alt = [{**x, 'state': '기다림' if w is None else '걸림' if ctx['alts'][r['id']]['hit'] else '안 걸림', 'rows': [{'t': t, 'w': y} for t, y in tenths({i['t']: i['w'] * x['k'] for i in r['rows']} | {CASH: 100 - sum(i['w'] * x['k'] for i in r['rows'])}).items() if t != CASH]} for x in r.get('alt') or []]
-            rec = {'state': state, 'stop': state != '추천', 'stop_why': stop_why, 'since': since, 'id': r['id'], 'jid': r['jid'], 'at': r['logged'], 'date': r['logged'][:10], 'buy_day': r['buy_day'], 'conf': j.get('confidence'), 'headline': j.get('headline') or '',
+            rec = {'state': state, 'stop': state != '추천', 'stop_why': stop_why, 'since': since, 'id': r['id'], 'jid': r['jid'], 'at': r['logged'], 'date': r['logged'][:10], 'buy_day': r['buy_day'], 'order_day': order, 'order_close': close_at(order, r['market']).isoformat(timespec='seconds') if order else None, 'conf': j.get('confidence'), 'headline': j.get('headline') or '',
                    'fit': j.get('fit') or {'ok': '모름', 'line': ''}, 'rows': rows, 'cash': pct[CASH], 'tentative': w is None, 'why': {'tickers': y, 'all': j.get('why_all') or []}, 'split': j.get('split') or [],
                    'unasked': [x.get('label') or x['k'] for x in p.get('items') or [] if x.get('k') in MUST and not x.get('asked')] + [k for k in NEED + (() if p['kind'] == 'us' else ('scope',)) if k not in {x.get('k') for x in p.get('items') or []}], 'alt': alt, 'next': {'date': days[0]['date'], 'what': days[0]['what']} if days else None}
         jid = r['jid'] if r else (sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', a, '*.json'))) or [''])[-1].replace(os.path.join(L, 'wealth', 'judgments', ''), '')
@@ -1425,7 +1434,7 @@ def stop_view(p, why, now):
     v = v if isinstance(v, dict) and isinstance(v.get('accounts'), dict) else {'v': 2, 'accounts': {}}
     for x in v['accounts'].values():
         if isinstance(x, dict):
-            x['rec'] = {**(x['rec'] if isinstance(x.get('rec'), dict) else {}), 'state': '보류', 'stop': True, 'stop_why': why, 'since': None}
+            x['rec'] = {**(x['rec'] if isinstance(x.get('rec'), dict) else {}), 'state': '보류', 'stop': True, 'stop_why': why, 'since': None, 'order_day': None, 'order_close': None}
     B.write(p, {**v, 'made': B.stamp(now), 'broken': why}, mode=0o644)
 
 
