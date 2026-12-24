@@ -36,7 +36,7 @@ const makeTrend = ({$, usd, sgn, day, esc, pages, line, by, ACT, row, tint, fram
     if (c.length) grid($('[data-k=l]', P), c.map(one), {cols: 2, rows: B.length ? 5 : 8, min: 50, floor: 1, host: $('.hdx [data-pn]', P), memo: 'st' + pick});
   };
   /* 매수 투표: 확인 시험을 통과한 열 가지 매수 방법(trend/live.py)이 오늘 사겠다는 종목 */
-  const usLag = T => `<b>미국에서는 2022년부터 지수보다 매년 ${Math.abs(T.us5[0] * 100).toFixed(1)}%포인트 덜 벌었습니다.</b> 이 차이도 우연일 수 있습니다.`;
+  const usLag = T => `<b>미국에서는 2022년부터 지수보다 매년 ${Math.abs(T.us5[0] * 100).toFixed(1)}%&NoBreak;포인트 덜 벌었습니다.</b> 이 차이도 우연일 수 있습니다.`;
   const team = (P, TM, TP, wide) => {
     const M = new Map(TM.rows.map(r => [r[0], r])), Z = by('trend', z => M.has(z.t)).map(z => [z, M.get(z.t)]).sort((a, b) => b[1][1].length - a[1][1].length || b[1][2] - a[1][2]), n = {}; Z.forEach(([, r]) => r[3].forEach(x => n[x] = (n[x] || 0) + 1));
     const dots = r => `<span class="ten" role="img" aria-label="열 가지 방법 가운데 ${r[1].length}가지">${Array.from({length: TM.rules}, (_, k) => `<i class="${r[1].includes(k) ? 'y' : ''}"></i>`).join('')}</span>`;
@@ -57,11 +57,11 @@ const trendProof = (R, {sgn, frame}, wide) => {
   const p0 = v => Math.round(Math.abs(v) * 100) + '%', T = R.team, less = x => (Math.abs(x.cagr[1] - x.cagr[0]) * 100).toFixed(1), far = v => (Math.abs(v[0]) * 100).toFixed(1);
   const row = (ok, a, b) => `<li class="${ok}"><i>${{go: '✓', slow: '△', stop: '✕'}[ok]}</i><b>${a}</b><span>${b}</span></li>`;
   const list = `<ul class="vd vd2">${[
-    ['go', '시장이 하락 추세면 절반으로 줄이기', `최대 하락 폭이 ${p0(R.switch.dd[0])}에서 ${p0(R.switch.dd[1])}로 줄었습니다. 대신 연 수익률은 ${less(R.switch)}%포인트 낮아졌습니다.`],
-    ['go', '조정이 시작되면 3분의 1 팔기', `최대 하락 폭이 ${p0(R.trim.dd[0])}에서 ${p0(R.trim.dd[1])}로 줄었습니다. 대신 연 수익률은 ${less(R.trim)}%포인트 낮아졌습니다.`],
+    ['go', '시장이 하락 추세면 절반으로 줄이기', `최대 하락 폭이 ${p0(R.switch.dd[0])}에서 ${p0(R.switch.dd[1])}로 줄었습니다. 대신 연 수익률은 ${less(R.switch)}%&NoBreak;포인트 낮아졌습니다.`],
+    ['go', '조정이 시작되면 3분의 1 팔기', `최대 하락 폭이 ${p0(R.trim.dd[0])}에서 ${p0(R.trim.dd[1])}로 줄었습니다. 대신 연 수익률은 ${less(R.trim)}%&NoBreak;포인트 낮아졌습니다.`],
     ['go', '200일선 아래 3%까지 버티기', `50일선에서 파는 것보다 8개 시장 중 ${R.line.wins}곳에서 더 벌었습니다.`],
-    ['go', '조정이 새 고점으로 끝날 확률', '화면에 적힌 확률은 실제 비율과 대체로 5%포인트 안에서 맞았습니다.'],
-    ['slow', '매수 투표에서 뽑힌 종목', `비슷하게 움직이는 다른 종목보다 매년 ${far(T.all)}%포인트 더 벌었습니다. 최근 5년은 ${far(T.last5)}%포인트로, 우연일 수 있습니다.`],
+    ['go', '조정이 새 고점으로 끝날 확률', '화면에 적힌 확률은 실제 비율과 대체로 5%&NoBreak;포인트 안에서 맞았습니다.'],
+    ['slow', '매수 투표에서 뽑힌 종목', `비슷하게 움직이는 다른 종목보다 매년 ${far(T.all)}%&NoBreak;포인트 더 벌었습니다. 최근 5년은 ${far(T.last5)}%&NoBreak;포인트로, 우연일 수 있습니다.`],
     ['stop', '매수 방법 하나로만 고른 종목', '다른 종목보다 더 번다고 볼 근거가 없었습니다.'],
     ['stop', '변곡점을 남보다 먼저 알기', `가장 빠른 신호도 바닥에서 ${Math.round(R.early.late)}거래일 뒤에 나왔습니다. 그때는 이미 상승 폭의 ${p0(R.early.gone)}가 지나간 뒤였습니다.`]].map(x => row(...x)).join('')}</ul>`;
   const N = {JP: '일본', HK: '홍콩', TW: '대만', IN: '인도', UK: '영국', EU: '유럽', AU: '호주', CA: '캐나다'}, bars = (w, h) => { const mx = Math.max(...Object.values(R.markets).flatMap(x => Object.values(x[w]).map(v => v[0]))), u = (v, c, l) => `<u class="${c}" style="width:${Math.max(0, v / mx * 100)}%" title="${l}"></u><em>${sgn(v * 100)}</em>`;
