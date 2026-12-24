@@ -45,5 +45,16 @@ ok(T.frontSplits([a], { ...B, judgments: { a1: { latest: { id: 'z', split: [X('�
   ok(at.every((v, i) => v > 0 && (!i || v > at[i - 1])), `내 계좌 화면의 순서 ${at}`);
   BOOK.data = was;
 }
+{ /* 모두 판 계좌: 살 종목 표가 보이고, 기한이 지나면 주식 수를 숨긴다 */
+  const fs = await import('node:fs'), W = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'wealth'), q = /book\.js\?v=[^']+/.exec(fs.readFileSync(path.join(W, 'today.js'), 'utf8'))[0];
+  const { BOOK } = await import(`${path.join(W, q)}`), was = BOOK.data;
+  const plan = { title: '살 종목', rows: [{ t: 'AAA', n: 12, usd: 1234.5, w: 19.8 }], left: 56.7, note: '기준', stepTitle: '사는 날', steps: [['09:20', '다시 계산']] };
+  const D = (until) => ({ screen: { until, axes: Array(7).fill('묶음'), axis: {}, names: { AAA: '가 (AAA)' }, accounts: { x: { who: '일반', tag: '손볼 것', now: '결론', next: [], no: [], fp: '', empty: true, plan } } }, judgments: {} });
+  const draw = (until) => { BOOK.data = D(until); return T.mineScreen({ accounts: [{ id: 'x', name: '계좌', fp: '', holdings: [] }], rowsOf: () => [] }); };
+  const h = draw('2099-01-01'), o = draw('2020-01-01');
+  ok(['가 (AAA)', '12주', '19.8%', '1,235달러', '57달러', '다시 계산'].every((v) => h.includes(v)), '살 종목 표');
+  ok(!o.includes('12주'), '기한이 지나면 주식 수를 숨김');
+  BOOK.data = was;
+}
 console.log(`첫 화면 시험 ${n}개 통과`);
 process.exit(0);

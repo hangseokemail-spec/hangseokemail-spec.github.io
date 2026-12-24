@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>여덟 번 치고, 숨을 멈추고, 꽃</title>
 <style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#c8331b}body{font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui;-webkit-user-select:none;user-select:none;touch-action:none;cursor:pointer}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#t{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));color:#ffe9d2;font-weight:700;font-size:clamp(17px,2.1vmin + 6px,26px);letter-spacing:-.02em;pointer-events:none}#t.b{background:#0c2f34;padding:9px 13px;margin:0 0 -4px -6px}</style>
+#t{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));color:#ffe9d2;font-weight:700;font-size:clamp(22px,3.7vmin,34px);letter-spacing:-.02em;pointer-events:none}@media (max-aspect-ratio:1/1){#t{left:0;right:0;bottom:auto;top:min(calc(50% + min(47vw,44.5vh)*1.07 + 20px),calc(100% - 40px));text-align:center;font-size:clamp(22px,5.8vw,34px);font-weight:800}}#t.b{left:50%;right:auto;top:auto;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;background:#101c4a;padding:11px 16px;font-size:17px;font-weight:700}</style>
 <canvas id="c" role="button" tabindex="0" aria-label="북 치기"></canvas><p id="t">북을 여덟 번 두드리세요</p>
 <script>/* 손맛 도우미(Q팀). demo.html 안에 그대로 붙여 넣는다.
    SM.plain   참이면 '밋밋하게' 판. 바뀌면 SM.on('plain',f)
@@ -69,9 +69,9 @@ const SEMI=[0,2,4,7,9,12,14,16];
 const N=innerWidth*innerHeight<330000?4200:6800;
 const x=new Float32Array(N),y=new Float32Array(N),z=new Float32Array(N),vz=new Float32Array(N),vx=new Float32Array(N),vy=new Float32Array(N),tx=new Float32Array(N),ty=new Float32Array(N),q=new Float32Array(N),col=new Uint8Array(N),sx=new Float32Array(N),sy=new Float32Array(N),dl=new Float32Array(N),hx=new Float32Array(N),hy=new Float32Array(N);
 for(let i=0;i<N;i++){const r=Math.sqrt(Math.random())*.95,a=Math.random()*6.283;x[i]=r*Math.cos(a);y[i]=r*Math.sin(a);q[i]=Math.random()}
-let step=0,state='drum',ts=0,amp=0,ang=0,hit=null,waves=[],glyph=[],stick=[],side=0,round=0,nextQ=false,shake=0,bloomT=0,first=true;
-const RED=[200,51,27],DARK=[38,8,10],LITE=[236,74,38];
-let bg=RED.slice(),flash=0,drumS=1;
+let step=0,state='drum',ts=0,amp=0,ang=0,hit=null,waves=[],glyph=[],stick=[],side=0,round=0,pokes=[],pokeN=0,shake=0,bloomT=0,first=true;
+const TAU=Math.PI*2,RED=[200,51,27],DARK=[38,8,10],NAVY=[16,28,74];
+let bg=RED.slice(),drumS=1;
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;small=W<600;R=Math.min(W*.47,H*.445);cx=W/2;cy=H/2;if(state==='bloom'||state==='burst')flower()}
 addEventListener('resize',size);
 const RING=[[1,.5],[.79,0],[.58,.5],[.37,0]];
@@ -80,14 +80,16 @@ const leafW=(u,p)=>Math.sin(Math.PI*Math.pow(u,1.35))*(3.05/p);
 function flower(){ // 모래는 꽃잎의 테를 따라 구슬처럼 앉는다
  const [F,p]=fr();for(let i=0;i<N;i++){const m=i%20,k=m<8?0:m<13?1:m<17?2:3,[len,o]=RING[k];if(i%9===0){const a=Math.random()*6.283,r=F*(.35+Math.random()*.75);tx[i]=r*Math.cos(a);ty[i]=r*Math.sin(a);col[i]=1;continue}
   const a=((i/20|0)%p+o)/p*6.283-1.571,L=F*len,u0=[.8,.74,.66,.32][k],u=u0+(1-u0)*((i*.618034)%1),s=i&1?1:-1,v=s*L*leafW(u,p)*(.965+q[i]*.05),h=L*u;tx[i]=Math.cos(a)*h-Math.sin(a)*v;ty[i]=Math.sin(a)*h+Math.cos(a)*v;col[i]=0}}
+// 누른 자리에서 가까운 꽃잎부터 밀려났다 돌아온다. 가까운 꽃잎은 그 장면에서 바로, 먼 꽃잎은 1ms에 1.1px씩 늦게
+function sway(px,py,now){let s=0;for(const k of pokes){const d=Math.hypot(px-k.x,py-k.y),a=(now-k.t-Math.max(0,d-90)/1.1)/1000;if(a<=0||a>1.2)continue;s+=17*Math.exp(-d/300)*(1-Math.exp(-(a+.012)*70))*Math.exp(-a*4.6)*Math.cos(a*19)}return Math.max(-20,Math.min(20,s))}
 const TONE=[[['#0d5f55','#1fa287','#8fe0c2'],['#a51f2d','#ee4b4b','#ffb3a6'],['#1b3f9c','#3f7ee8','#bcdcff'],['#c9821a','#ffcb3d','#fff3c4']],
  [['#1b3f9c','#3f7ee8','#bcdcff'],['#c9821a','#ffcb3d','#fff3c4'],['#a51f2d','#ee4b4b','#ffb3a6'],['#0d5f55','#1fa287','#d9fff0']],
  [['#b3336b','#f277a0','#ffd3df'],['#0d5f55','#1fa287','#8fe0c2'],['#c9821a','#ffcb3d','#fff3c4'],['#1b3f9c','#3f7ee8','#dcecff']],
  [['#a51f2d','#ee4b4b','#ffb3a6'],['#1b3f9c','#3f7ee8','#bcdcff'],['#0d5f55','#1fa287','#8fe0c2'],['#c9821a','#ffcb3d','#fff3c4']]];
-function petals(a,pl,gone){const [F,p]=fr(),T=TONE[round%4];g.save();g.translate(cx,cy);
+function petals(a,pl,gone,now,spin){const [F,p]=fr(),T=TONE[round%4];g.save();g.translate(cx,cy);
  RING.forEach(([len,o],k)=>{const t=Math.max(0,a-(pl?0:.05+k*.075)),s=(pl?(m=>m*m*(3-2*m))(Math.min(1,t/.3)):SM.calm?Math.min(1,t/.4):1-Math.exp(-t*6.4)*Math.cos(t*11.5))*(1-gone);if(s<=.01)return;
   const L=F*len*s,w=pl||SM.calm?1:1+.12*Math.exp(-t*3)*Math.sin(t*16);
-  for(let m=0;m<p;m++){g.save();g.rotate((m+o)/p*6.283+(pl?0:(1-Math.min(1,s))*.35));
+  for(let m=0;m<p;m++){g.save();const turn=pl||SM.calm?0:(k%2?-1:1)*.03*Math.max(0,a-.9)*(1-gone),an0=(m+o)/p*6.283+turn,sy=pl||!pokes.length?0:sway(cx+Math.cos(an0+spin)*L*.78,cy+Math.sin(an0+spin)*L*.78,now);g.rotate(an0+(pl?0:(1-Math.min(1,s))*.35)+sy*.004);if(sy)g.scale(1-sy/(L*.8),1+sy/(L*.45));
    for(let b=0;b<3;b++){const q1=[1,.86,.62][b],sh=[0,.03,.07][b]*L;g.beginPath();g.moveTo(sh,0);for(let e=1;e<=22;e++){const u=e/22;g.lineTo(sh+u*L*q1,leafW(u,p)*L*q1*w)}for(let e=21;e>0;e--){const u=e/22;g.lineTo(sh+u*L*q1,-leafW(u,p)*L*q1*w)}g.closePath();g.fillStyle=T[k][b];g.fill();if(!b){g.lineWidth=Math.max(2,F*.006);g.strokeStyle='#0c2f34';g.stroke()}}
    g.strokeStyle=T[k][0];g.lineWidth=Math.max(1.5,F*.005);g.beginPath();g.moveTo(L*.34,0);g.lineTo(L*.56,0);g.stroke();g.restore()}});
  const t=Math.max(0,a-(pl?0:.34)),c=F*.1*(pl?Math.min(1,t/.3):1-Math.exp(-t*8)*Math.cos(t*15))*(1-gone);if(c>1){g.fillStyle='#0c2f34';g.beginPath();g.arc(0,0,c*1.12,0,7);g.fill();g.fillStyle='#ffd23c';g.beginPath();g.arc(0,0,c,0,7);g.fill();g.fillStyle='#c8331b';for(let i=0;i<19;i++){const r=i?i<7?.42:.76:0,n=i<7?6:12;const an=i*6.283/n;g.beginPath();g.arc(Math.cos(an)*r*c,Math.sin(an)*r*c,c*.105,0,7);g.fill()}}
@@ -104,21 +106,25 @@ function strike(px,py,quiet){
  txt.textContent=step<8?`${8-step}번 더`:'';
  if(step===8){if(pl){state='burst';open()}else{state='count';SM.wait(300).then(()=>{state='suck';ts=SM.now();for(let i=0;i<N;i++){sx[i]=x[i]*R;sy[i]=y[i]*R-z[i]*60}QS.play('hush');return SM.wait(500)}).then(open)}}
 }
-function open(){flower();state='burst';bloomT=SM.now();const pl=SM.plain;QS.play(pl?'drum':'boom',pl?{exact:true,gain:.75}:{});if(!pl){SM.buzz(40);flash=1;shake=20}
+function open(){flower();state='burst';bloomT=SM.now();const pl=SM.plain;QS.play(pl?'drum':'boom',pl?{exact:true,gain:.75}:{});if(!pl){SM.buzz(40);bg=NAVY.slice();drumS=0;shake=20}
  for(let i=0;i<N;i++){if(pl){sx[i]=x[i]*R;sy[i]=y[i]*R}else{const a=Math.random()*6.283,r=6*Math.sqrt(q[i]);sx[i]=r*Math.cos(a);sy[i]=r*Math.sin(a);const l=Math.hypot(tx[i],ty[i])||1;const o=1.15+q[i]*1.5;vx[i]=(tx[i]/l*.75+(Math.random()-.5)*.7)*o;vy[i]=(ty[i]/l*.75+(Math.random()-.5)*.7)*o;dl[i]=q[i]}}
- SM.wait(900).then(()=>{state='bloom';txt.textContent='한 번 더 두드리면 다시 북';txt.className='b'})}
-function reset(){state='fall';ts=SM.now();QS.play('swipe');const F=Math.max(W,H);for(let i=0;i<N;i++){sx[i]=tx[i];sy[i]=ty[i];const r=Math.sqrt(Math.random())*.93,a=Math.random()*6.283;tx[i]=r*Math.cos(a)*R;ty[i]=r*Math.sin(a)*R}
- step=0;txt.className='';glyph=[];waves=[];txt.textContent='북을 여덟 번 두드리세요';SM.wait(620).then(()=>{for(let i=0;i<N;i++){x[i]=tx[i]/R;y[i]=ty[i]/R;z[i]=0;vx[i]=vy[i]=0;vz[i]=q[i]*.4}state='drum';round++})}
-cv.addEventListener('pointerdown',e=>{if(state==='drum'&&step<8)strike(e.clientX,e.clientY);else if(state==='bloom')reset()});
+ SM.wait(900).then(()=>{state='bloom';txt.textContent='꽃잎은 톡톡, 가운데는 다시 북';txt.className='b'})}
+function poke(px,py){const now=SM.now();if(!SM.plain){pokes.push({x:px,y:py,t:now});if(pokes.length>6)pokes.shift();QS.play('combo',{step:pokeN++%8,gain:.7,pan:(px-cx)/W});SM.buzz(6)}else QS.play('drum',{exact:true,gain:.4})}
+function press(px,py){if(state==='drum'&&step<8)strike(px,py);else if(state==='bloom'&&Math.hypot(px-cx,py-cy)<Math.max(48,fr()[0]*.13))reset();else if(state==='bloom'||state==='burst'&&SM.now()-bloomT>420)poke(px,py)}
+function reset(){state='fall';pokes=[];pokeN=0;ts=SM.now();QS.play('swipe');const F=Math.max(W,H);for(let i=0;i<N;i++){sx[i]=tx[i];sy[i]=ty[i];const r=Math.sqrt(Math.random())*.93,a=Math.random()*6.283;tx[i]=r*Math.cos(a)*R;ty[i]=r*Math.sin(a)*R}
+ step=0;txt.className='';glyph=[];waves=[];txt.textContent='';SM.wait(620).then(()=>{txt.textContent='북을 여덟 번 두드리세요';for(let i=0;i<N;i++){x[i]=tx[i]/R;y[i]=ty[i]/R;z[i]=0;vx[i]=vy[i]=0;vz[i]=q[i]*.4}state='drum';round++})}
+cv.addEventListener('pointerdown',e=>press(e.clientX,e.clientY));
 addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter'||e.repeat)return;if(state==='drum'&&step<8)strike(cx+(step%2?-.4:.4)*R,cy+.1*R);else if(state==='bloom')reset()});
 const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),rgb=a=>`rgb(${a.map(v=>v|0)})`;
 const out=t=>1-Math.pow(1-t,3);
 function draw(dt,now){
  g.setTransform(D,0,0,D,0,0);
  const pl=SM.plain,suck=state==='suck'?Math.min(1,(now-ts)/260):0;
- let goal=state==='suck'?DARK:state==='burst'||state==='bloom'?(pl?RED:[18,62,74]):RED;
+ let goal=state==='suck'?DARK:state==='burst'||state==='bloom'?NAVY:RED;
  bg=mix(bg,goal,1-Math.exp(-dt*(state==='suck'?16:state==='burst'?22:9)));
- g.fillStyle=rgb(mix(bg,[255,238,205],SM.calm?0:flash*.75));g.fillRect(0,0,W,H);flash*=Math.exp(-dt*9);
+ g.fillStyle=rgb(bg);g.fillRect(0,0,W,H);
+ // 터지는 순간: 붉은 원이 화면을 덮고 그 안에서 남색이 바로 뒤따라 열린다. 두 색을 섞지 않는다
+ if(state==='burst'&&!pl&&!SM.calm){const a=(now-bloomT)/1000,M=Math.hypot(W,H)*.52;if(a<.34){const o=M*1.02*(1-Math.exp(-(a+.01)*15)),q=M*1.06*Math.max(0,1-Math.exp(-(a-.045)*10));g.beginPath();g.arc(cx,cy,o,0,TAU);if(q>1){g.moveTo(cx+Math.min(q,o),cy);g.arc(cx,cy,Math.min(q,o),0,TAU,true)};g.fillStyle='#ee4a24';g.fill();if(q>1){g.beginPath();g.arc(cx,cy,q,0,7);g.lineWidth=M*.03*(1-a/.34);g.strokeStyle='#ffd23c';g.stroke()}}}
  shake*=Math.exp(-dt*14);const sh=SM.calm?0:shake;g.translate(Math.sin(now*.09)*sh,Math.cos(now*.117)*sh);
  // 둥: 칠수록 커지는 글자
  const drumOn=state==='drum'||state==='count'||state==='suck'||state==='fall';
@@ -154,13 +160,16 @@ function draw(dt,now){
   const p=suck*suck*suck,tw=p*2.1,c=Math.cos(tw),s=Math.sin(tw),k=1-p*.985;g.fillStyle=suck>=1?'#ffd23c':rgb(mix([20,38,92],[255,210,60],p));g.shadowColor='#ffb020';g.shadowBlur=suck>=1?0:0;g.beginPath();for(let i=0;i<N;i++){const X=sx[i]*k,Y=sy[i]*k;g.rect(cx+X*c-Y*s-1,cy+X*s+Y*c-1,2,2)}g.fill();
  }else{
   const P=['#fff7e2','#ffd23c'],a=(now-bloomT)/1000,s=small?2.1:2.9,F=fr()[0],fall=state==='fall'?Math.min(1,(now-ts)/600):0,fe=fall*fall*(3-2*fall),hum=(!pl&&!SM.calm&&state!=='fall')?Math.exp(-a*2.1)*5:0;
-  if(!pl&&!SM.calm){const e=Math.exp(-a*1.7),d=1+.012*e*Math.sin(a*30);g.translate(cx,cy);g.rotate(Math.min(a,60)*.012*(1-fe));g.scale(d,d);g.translate(-cx,-cy)}petals(a,pl,SM.calm?+(fall>.5):fe);
+  if(!pl&&!SM.calm){const e=Math.exp(-a*1.7),d=1+.012*e*Math.sin(a*30);g.translate(cx,cy);g.rotate(Math.min(a,60)*.012*(1-fe));g.scale(d,d);g.translate(-cx,-cy)}petals(a,pl,SM.calm?+(fall>.5):fe,now,pl||SM.calm?0:Math.min(a,60)*.012*(1-fe));
+  // 꽃이 다 피면 모래는 테두리 밖으로 물러나 꽃만 남는다
+  const go=state==='fall'?0:Math.min(1,Math.max(0,(a-(pl?.35:.62))/(pl?.3:.5))),gk=go*go*go;if(go>=1&&state!=='fall')return;
   for(let c=0;c<2;c++){g.fillStyle=fall>.5?'#14265c':P[c];g.beginPath();for(let i=0;i<N;i++){if(col[i]!==c)continue;let X,Y,e=s*(.65+q[i]*.75);
-    if(state==='fall'){X=sx[i]+(tx[i]-sx[i])*fe;Y=sy[i]+(ty[i]-sy[i])*fe;e*=1-.3*fe}
+    if(state==='fall'){X=sx[i]+(tx[i]-sx[i])*fe;Y=sy[i]+(ty[i]-sy[i])*fe;e*=(1-.3*fe)*Math.min(1,fall*5)}
     else if(pl){const t=Math.min(1,a/.3),k=t*t*(3-2*t);X=sx[i]+(tx[i]-sx[i])*k;Y=sy[i]+(ty[i]-sy[i])*k}
     else{ // 터지는 힘은 빨리 식고, 제자리로는 늦게 돌아온다
      const b=F*(1-Math.exp(-a*13)),t=Math.min(1,Math.max(0,(a-.1-dl[i]*.16)/.62)),k=1-Math.pow(1-t,4);const bx=sx[i]+vx[i]*b,by=sy[i]+vy[i]*b;X=bx+(tx[i]-bx)*k;Y=by+(ty[i]-by)*k;
      const l=Math.hypot(tx[i],ty[i]);const w=hum*Math.sin(l*.045-a*34);X+=tx[i]/(l+1)*w;Y+=ty[i]/(l+1)*w;e*=1+.9*Math.exp(-a*5)}
+    if(go>0){if(!pl){const l=Math.hypot(X,Y)+1;X+=X/l*gk*F*.7;Y+=Y/l*gk*F*.7}e*=1-gk}
     g.rect(cx+X-e/2,cy+Y-e/2,e,e)}g.fill()}
  }
  // 북채: 닿는 순간 이미 거기 있고, 되튀어 오른다

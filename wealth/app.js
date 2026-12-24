@@ -16,7 +16,7 @@ import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judge
 import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261223q';
 import { duelScreen, VIEWS, chgStrip, openChg } from './duel.js?v=20261224f';
-import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261224f';
+import { recScreen, mineScreen, pickAcc, askScreen, bindAsk, showAsk } from './today.js?v=20261224h';
 import { pull as pullLive, live, hm } from './live.js?v=20261223q';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261223q';
@@ -897,7 +897,8 @@ const noBook = () => `<p class="note warn">장부에 연결하지 못했어요${
 const EARN = {};
 function earnOfSync(k) { if (!(k in EARN)) { EARN[k] = ''; earnDate(k).then((d) => { EARN[k] = d ? d.replace('(미국 날짜)', '').trim() : ''; const el = $(`tr.jrow[data-k="${CSS.escape(k)}"] td[data-l="다음 확인"]`); if (el && el.textContent === '–' && EARN[k]) el.textContent = `실적 ${EARN[k]}`; }).catch(() => {}); } return EARN[k] ? `실적 ${EARN[k]}` : ''; }
 /* 첫 화면 셋(12/22 석스님 승인) — 추천·내 계좌·물어보기. 그리기는 today.js, 보유·비중은 여기서 */
-const frontCtx = () => ({ accounts: D.accounts.filter(hasAny), rowsOf: (id) => view(id).rows });
+/* 모두 팔아 비어 있어도 정리에 살 종목(plan)이 있으면 추천 화면에서 빼지 않는다(12/24) */
+const frontCtx = () => ({ accounts: D.accounts.filter((a) => hasAny(a) || !!BOOK.data?.screen?.accounts?.[a.id]?.plan), rowsOf: (id) => view(id).rows });
 function drawFront(html) {
   main.innerHTML = BOOK.data ? html() : BOOK.err ? `${pendingNote()}${noBook()}` : '<p class="loading">장부를 여는 중…</p>';
   bindPending(); bindFront();

@@ -266,6 +266,7 @@ button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-alig
 <div id="app">
  <div id="left">
   <h1>누구에게 무엇을 보일지 고르면<br>맞는 디자인이 나옵니다</h1>
+  <p style="margin:0 0 10px;font-size:15px"><a href="art" style="color:inherit">새 견본 한 화면에서 보기</a></p>
   <div id="fld" role="group" aria-label="분야"></div>
   <div id="map" role="group" aria-label="상황과 내용별 장수"></div>
   <div id="never"></div>

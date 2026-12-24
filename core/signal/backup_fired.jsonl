@@ -305,3 +305,5 @@
 {"rel": "core/b/inbox/20261224-0422-a-takeover-안전망.md", "at": "2026-12-24T04:27:03+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261224-0422-a-takeover-안전망.md", "at": "2026-12-24T06:06:55+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261224-0832-감시-안돔-brain-recall.md", "at": "2026-12-24T08:53:37+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261224-0835-A한도-fin-brief.md", "at": "2026-12-24T09:43:52+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261224-0850-A한도-fin-flow.md", "at": "2026-12-24T09:43:52+09:00", "app": "b", "status": "fired", "http": 200}
