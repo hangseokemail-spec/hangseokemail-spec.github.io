@@ -966,7 +966,7 @@
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "47 23 * * 1-5",
-    "17,47 0-5 * * 2-6"
+    "47 0-5 * * 2-6"
    ],
    "late_ok_min": 20,
    "author": [
@@ -976,7 +976,7 @@
    "cmd": [
     "(cd chart/tools && python intraday.py \"$RUNNER_CACHE/chart_px\")"
    ],
-   "timeout_min": 15,
+   "timeout_min": 30,
    "commit": {
     "paths": [
      "chart/data/intraday.json"
@@ -996,7 +996,7 @@
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
    "starve_min": 120,
-   "starve_why": "12/23 서버점검(API 실행기): 12/19 뒤 미국 장중 칸이 거의 다 밀림 — 장중 두 시간에 한 번은 맨 앞(30분마다는 큰 자리가 모자람) · 시간 한도 10→15분(12/19부터 507~535초로 늘어 넘침, 시세 받기 155초)"
+   "starve_why": "12/23 서버점검(API 실행기): 12/19 뒤 미국 장중 칸이 거의 다 밀림 — 장중 두 시간에 한 번은 맨 앞(30분마다는 큰 자리가 모자람) · 시간 한도 10→15분(12/19부터 507~535초로 늘어 넘침, 시세 받기 155초) · 12/24 B 실행기(a-takeover 안전망 0955): 12/24 00:17~05:17 여덟 칸 모두 15분에 끊김(CPU 350~400초, 같은 계산인 chart-daily 06:35도 1179초) → 30분마다를 한 시간마다(:47)로 줄이고 한도 30분(다음 칸과 안 겹침). 계산 줄이기(12/23 chart-daily 고침)는 같은 engine이라 이미 들어가 있음"
   },
   {
    "name": "core-decisions",
