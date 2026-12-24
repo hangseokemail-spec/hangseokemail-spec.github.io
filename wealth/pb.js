@@ -1,8 +1,8 @@
 /* 자산관리사 첫 화면 넷 — 오늘 · 계좌 · 추천 · 성적(12/24 12:59 석스님 "올려 좋아").
    종목·비중·금액은 모두 비공개 장부(BOOK.data)와 app.js가 넘기는 ctx에서 읽는다. 여기에는 종목 이름이나 숫자를 적지 않는다(공개 저장소).
    사라는 안내를 낼지는 gateOf·recOf·orderOf 세 함수만 정한다. 그리는 함수는 이 답을 따르고 따로 판단하지 않는다. */
-import { BOOK, splitsOf } from './book.js?v=20261223q';
-import { accState, sayOfScreen } from './today.js?v=20261224r';
+import { BOOK, splitsOf } from './book.js?v=20261225a';
+import { accState, sayOfScreen } from './today.js?v=20261225a';
 
 const DAY = 864e5, HOUR = 36e5, CASH = '현금';
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
