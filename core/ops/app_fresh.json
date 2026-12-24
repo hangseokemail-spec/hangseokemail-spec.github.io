@@ -1,7 +1,7 @@
 {
  "_설명": "금융 앱 종가 마감 지킴이 — core/tools/app_fresh.py",
  "day": "2026-12-25",
- "at": "2026-12-25T07:48+09:00",
+ "at": "2026-12-25T08:00+09:00",
  "expected": "2026-12-24",
  "pool": {
   "asof": "2026-12-24",
@@ -25,11 +25,8 @@
   {
    "app": "Stock 시세",
    "job": "stock-data",
-   "got": "2026-12-23",
-   "ok": false,
-   "due": "07:40",
-   "late": true,
-   "why": "줄 서 있음"
+   "got": "2026-12-24",
+   "ok": true
   },
   {
    "app": "시장국면",
@@ -43,7 +40,8 @@
    "got": "2026-12-23",
    "ok": false,
    "due": "08:00",
-   "late": false
+   "late": true,
+   "why": "마감 지나 줄 세움(1번째)"
   },
   {
    "app": "타점",
@@ -67,12 +65,16 @@
   }
  ],
  "late": [
-  "Stock 시세"
+  "차트 시그널"
  ],
- "line": "늦음: Stock 시세(2026-12-23)",
+ "line": "늦음: 차트 시그널(2026-12-23)",
  "mem": {
   "stock-data": {
    "queued": 0,
+   "b": false
+  },
+  "chart-daily": {
+   "queued": 1,
    "b": false
   }
  }
