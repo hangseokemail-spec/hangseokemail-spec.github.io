@@ -1,0 +1,19 @@
+{
+ "about": "서버 디스크 자동 관리 기준과 목록(12/24 20:33 석스님 \"70%를 넘어가면 정리시작해.. 만에 하나 90%에 도달하면 당장 필요하지 않은 것들 빠르게 옮겨서 50% 아래로\"). core/runner/disk.py offload가 읽는다. 여기 적힌 자리만 건드리고, 드라이브에 올린 뒤 지문(md5)이 맞은 파일만 서버에서 지운다. 데이터베이스·키·열려 있는 파일은 목록 안에 있어도 건너뛴다. pack은 작은 파일이 많은 자리를 한 묶음(tar.gz)으로 올린다. 설명은 core/storage/README.md 1-1절.",
+ "start_pct": 70,
+ "urgent_pct": 90,
+ "goal_pct": 50,
+ "dest": "seoks-drive:AI/Seoks App/서버 보관",
+ "caches": [
+  {"path": "home/.npm/_cacache", "why": "npm 내려받기 캐시 — 다시 받으면 됨"},
+  {"path": "home/.cache/pip", "why": "pip 내려받기 캐시"},
+  {"path": "home/.cache/go-build", "why": "빌드 캐시"}
+ ],
+ "move": [
+  {"path": "share/reports", "days": 21, "urgent_days": 14, "why": "리포트 원문 — 고르기는 3주 안 것만 봄(리포트함 규칙 9판)"},
+  {"path": "home/.gemini/antigravity-cli/brain", "pack": true, "days": 3, "urgent_days": 1, "why": "끝난 제미나이 CLI 작업 기록"},
+  {"path": "home/.gemini/antigravity-cli/conversations", "pack": true, "days": 3, "urgent_days": 1, "why": "끝난 제미나이 CLI 대화"},
+  {"path": "home/.codex/sessions", "pack": true, "days": 7, "urgent_days": 2, "why": "끝난 GPT CLI 대화"},
+  {"path": "logs", "pack": true, "days": 14, "urgent_days": 3, "why": "지난 실행 기록"}
+ ]
+}
