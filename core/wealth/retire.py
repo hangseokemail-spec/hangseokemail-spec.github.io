@@ -8,7 +8,7 @@
 - 공적연금 pensions[].then은 받기 시작하는 그때의 금액이다. 세금과 건강보험료로 빠지는 pension_cut%를 떼고 지금 가치로 되돌려 쓰며, 받은 뒤로는 물가를 따라 오른다(공무원연금법 35조).
 - 평생 모자라는 몫은 원금을 건드리지 않고 배당 div%로 낸다. 배당에서 세금과 건강보험료로 빠지는 몫이 tax%다. 배당도 물가만큼 늘어야 하므로 원금은 배당을 주고도 물가만큼은 자란다고 본다.
 - 은퇴할 때 배당 자산으로 옮기며 내는 세금은 cut%로 잡아 그만큼 더 모은다.
-- 공적연금이 나오기 전에만 더 드는 돈(다리)은 따로 떼어 두고 다 쓴다. 떼어 둔 돈은 물가만큼만 자란다고 본다.
+- 공적연금이 나오기 전에만 더 드는 돈(다리)은 따로 떼어 두고 다 쓴다. 떼어 둔 돈은 물가만큼만 자란다고 본다. 원금을 꺼낼 때 떼이는 몫은 out_tax%다(연금 계좌는 꺼내는 돈 전체에 연금소득세가 붙는다. 적지 않으면 0).
 """
 import argparse, json, math, os, random
 
@@ -36,14 +36,14 @@ def goal(p, end=None):
     """은퇴하는 달에 있어야 할 돈(지금 가치) → {forever 평생 모자라는 다달의 돈, keep 원금, bridge 다리, all}. end를 주면 원금을 남기지 않고 그때까지 나눠 쓰는 길도(spend)."""
     a = ym(p['retire'])
     last = max([a] + [ym(x['from']) for x in p['pensions']])
-    left, tax = max(0, p['need'] - real_pension(p, last)), 1 - p['tax'] / 100
+    left, tax, out_tax = max(0, p['need'] - real_pension(p, last)), 1 - p['tax'] / 100, 1 - p.get('out_tax', 0) / 100
     keep = left * 12 / tax / (p['div'] / 100)
-    bridge = sum(max(0, p['need'] - real_pension(p, m) - left) for m in range(a, last)) / tax
+    bridge = sum(max(0, p['need'] - real_pension(p, m) - left) for m in range(a, last)) / out_tax
     more = 1 / (1 - p.get('cut', 0) / 100)
     out = {'forever': left, 'keep': keep * more, 'bridge': bridge * more, 'all': (keep + bridge) * more}
     if end:
         r = (1 + p['spend_real'] / 100) ** (1 / 12)
-        out['spend'] = more * sum(max(0, p['need'] - real_pension(p, m)) / tax / r ** (m - a) for m in range(a, ym(end)))
+        out['spend'] = more * sum(max(0, p['need'] - real_pension(p, m)) / out_tax / r ** (m - a) for m in range(a, ym(end)))
     return out
 
 
@@ -62,7 +62,7 @@ def final(p, pool, rate, at, start):
 
 def rate_for(p, pool, want, at, start):
     """at달에 want(그때 금액)가 되려면 해마다 몇 %. 100%로도 안 되면 None."""
-    lo, hi = -50.0, 100.0
+    lo, hi = -99.9, 100.0
     if at <= start or final(p, pool, hi, at, start) < want:
         return None
     while hi - lo > 1e-6:
@@ -72,7 +72,7 @@ def rate_for(p, pool, want, at, start):
 
 
 def chance(p, pool, want, at, start, rate, sd, n=4000, seed=7):
-    """보통의 해 수익이 rate%, 해마다 흔들림이 sd%일 때 want에 닿는 비율(%). 앞날을 맞히는 값이 아니라 여유가 얼마나 되는지 보는 자."""
+    """보통의 해 수익이 rate%(중앙값), 한 해의 흔들림이 위로 sd%일 때(로그로 셈) want에 닿는 비율(%). 앞날을 맞히는 값이 아니라 여유가 얼마나 되는지 보는 자."""
     g, s, rnd, hit = math.log(1 + rate / 100) / 12, math.log(1 + sd / 100) / math.sqrt(12), random.Random(seed), 0
     for _ in range(n):
         v = pool
@@ -94,6 +94,8 @@ def monthly(p, today):
 def view(p, pool, now):
     """화면과 회의가 함께 읽는 한 벌. pool = 은퇴에 쓸 계좌의 지금 총액(만 원), now = 'YYYY-MM'."""
     s, a = ym(now), ym(p['retire'])
+    if not goal(p)['all']:
+        return {'now': now, 'pool': round(pool), 'goal_today': 0, 'reason': '공적연금만으로 목표를 채웁니다.'}
     g, up = goal(p, p.get('spend_to')), grow(p, a)
     have, want = pool / grow(p, s), g['all'] * up
     by = {}
@@ -126,7 +128,7 @@ def all_of(goals, worth, now):
     """화면에 실을 한 벌. worth = {계좌: 총액(만 원) 또는 None 모름}. 하나라도 모르면 그 셈은 내지 않고 이유를 적는다(일부만 더해 달성률이 낮게 나오지 않게)."""
     p, out = goals['plan'], {}
     gone = [a for a in p['accounts'] if worth.get(a) is None]
-    out['retire'] = {'reason': '시세나 환율이 빠진 계좌가 있어 지금 총액을 셈하지 못했습니다.', 'gone': gone} if gone else {**view(p, sum(worth[a] for a in p['accounts']), now), 'assume': {k: p.get(k) for k in ('base', 'retire', 'need', 'infl', 'div', 'tax', 'pension_cut', 'cut', 'pensions', 'adds')}}
+    out['retire'] = {'reason': '시세나 환율이 빠졌거나 사고파신 뒤의 현금이 적히지 않은 계좌가 있어 지금 총액을 셈하지 못했습니다.', 'gone': gone} if gone else {**view(p, sum(worth[a] for a in p['accounts']), now), 'assume': {k: p.get(k) for k in ('base', 'retire', 'need', 'infl', 'div', 'tax', 'pension_cut', 'cut', 'pensions', 'adds')}}
     out['kids'] = {a: kid(k, worth[a], now) if worth.get(a) is not None else {'reason': '총액을 셈하지 못했습니다.'} for a, k in (goals.get('kids_plan') or {}).items()}
     return out
 

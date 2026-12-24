@@ -107,6 +107,22 @@ scan(L0, H0, T0)
 own(**dict.fromkeys(W5, 1), FFF=1)
 ok('추천과 다르게 산 것을 찾아도 이어서 고치시는 동안은 기다림', scan(L0, H0, at(12, 9, 5)) is None and scan(L0, H0, at(12, 9, 20)) is None and B.load(W.p(L0, 'queue.json'))['items']['a1|hold']['state'] == '대기')
 ok('스무 분 뒤 회의가 열리고 이유가 적힘', scan(L0, H0, at(12, 9, 26)) and '사고파셨습니다' in str(A.meetings(L0)[0]) and '보유 변화' in str(A.meetings(L0)[0]))
+L1, H1 = world(open_=False)
+B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [], 'cash': {'KRW': 0}}}})
+scan(L1, H1, T0)
+B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': 'FFF', 'qty': 1, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 0}}}})
+scan(L1, H1, at(12, 9, 5))
+ok('회의 문이 닫혀 있으면 새 신호가 줄에 서지 않아 매수 안내도 그대로', not any('hold' in k or 'seen:' in k for k in B.load(W.p(L1, 'queue.json'))['items']))
+L1, H1 = world()
+own1 = lambda **v: B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': t, 'qty': n, 'avg': 10, 'cur': 'USD'} for t, n in v.items()], 'cash': {'KRW': 0}}}})   # noqa: E731
+own1(**dict.fromkeys(W5, 1))
+scan(L1, H1, T0)
+own1(**dict.fromkeys(W5, 1), FFF=1)
+ok('보유를 고치시는 동안에도 실적 회의는 바로 열림', scan(L1, H1, at(12, 9, 5), [E1]) and '실적' in str(A.meetings(L1)[0]['signals']))
+L1, H1 = world()
+B.write(L1 + '/wealth/db/holdings.json', {'accounts': {}})
+scan(L1, H1, T0)
+ok('장부에서 계좌가 사라지면 다 판 것으로 보지 않고 알림', any('보유 장부' in x for x in B.load(W.p(L1, 'status.json'))['bad']) and 'a1|hold' not in B.load(W.p(L1, 'queue.json'))['items'])
 d0 = W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), ['확인되지 않은 것'])
 ok('확인되지 않은 자료가 회의 자료 맨 위에 옴', list(d0)[0] == 'bad' and '확인되지 않은 것' in d0['bad'] and any('news.json' in x for x in d0['bad']))
 B.write(L0 + '/share/news.json', {'made': T0.isoformat(), 'items': [{'id': 'n1', 'on': ['AAA'], 'line': '큰 고객이 떠남', 'sure': '소문', 'big': '토요일'}, {'id': 'n2', 'on': ['ZZZ'], 'line': '남의 소식'}]})
@@ -579,4 +595,60 @@ allow_ = lambda saw: cli('allow', '--jid', r['jid'], '--why', '시험으로 정�
 ok('기다리는 소식을 이름과 번호로 보여 줌', v1 != v2 and f'purpose@{v2}' in cli('waiting', '--account', 'a1'), (v1, v2, cli('waiting', '--account', 'a1')))
 ok('읽은 뒤 바뀐 소식은 옛 번호로 닫지 못함', allow_(f'purpose@{v1}').startswith('막힘') and allow_('purpose').startswith('막힘') and '기록할 수 있게' in allow_(f'purpose@{v2}'), (allow_(f'purpose@{v1}'), allow_(f'purpose@{v2}')))
 ok('허락에는 읽은 번호가 적힘', A.lines(L, 'allow.jsonl')[-1]['saw'] == [['purpose', v2]])
+# 산 이유가 깨지는 조건: 닿음 → 멈춤 → 회의 → 답 → 풀림 → 다시 닿음까지 실제 코드로 이어 봄
+import pledges as PL  # noqa: E402
+A.PLEDGE_H = 3
+L, H = world()
+card = {'ticker': 'AAA', 'state': '확정', 'breaks': [{'text': '이익 전망이 20% 넘게 낮아짐', 'verify': [[{'type': 'eps', 'ticker': 'AAA', 'period': '+1y', 'days': 30, 'op': '<=', 'value': -20}]]}]}
+B.write(L + '/wealth/why/AAA.json', card)
+B.write(L + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': 'AAA', 'qty': 1, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 1000}}}})
+os.remove(L + '/wealth/turn/pledge_state.json')
+
+
+def measure(now, eps):
+    PL.run(L, H, now, F={'today': now.date(), 'est_at': now.date(), 'axes': {}, 'hold': {'a1': {'AAA': 1}}, 'bars': {}, 'est': {'AAA': {'eps_trend': {'+1y': {'current': eps, '30daysAgo': 10}}}}})
+
+
+def state(now):
+    r = A.build(L, B.HUB, now=now, bars=ctx(L, now)['bars'], inside=SP)['accounts']['a1']['rec']
+    return r['stop'], r['stop_why']
+
+
+measure(at(12, 9), 10)
+scan(L, H, at(12, 9))
+ok('닿기 전에는 안내가 나감', state(at(12, 9, 1))[0] is False, state(at(12, 9, 1)))
+measure(at(12, 9, 5), 7)
+ok('닿자마자 회의 줄에 서기 전에도 멈춤', '깨지는 조건' in state(at(12, 9, 6))[1], state(at(12, 9, 6)))
+key = scan(L, H, at(12, 9, 17))
+ok('닿은 것으로 회의가 열리고 그동안 멈춤', key and '깨지는 조건' in str(A.meetings(L)[0]['signals']) and state(at(12, 9, 18))[0])
+measure(at(12, 9, 35), 10)
+measure(at(12, 10, 5), 7)      # 회의 중에 풀렸다가 다시 닿음
+key = ask()['key']
+say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gemini', ask()['sha'], neon)
+W.tick(L, H, at(12, 10, 10))
+B.write(mp('draft.json'), dec(result='그대로'))
+W.tick(L, H, at(12, 10, 12))
+ok('회의가 끝나도 회의 중에 새로 닿은 것이 있으면 계속 멈춤', not A.meetings(L) and state(at(12, 10, 13))[0], state(at(12, 10, 13)))
+key = scan(L, H, at(12, 10, 17))
+ok('새로 닿은 것으로 다시 회의', bool(key))
+key = ask()['key']
+say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gemini', ask()['sha'], neon)
+W.tick(L, H, at(12, 10, 20))
+B.write(mp('draft.json'), dec(result='그대로'))
+W.tick(L, H, at(12, 10, 22))
+scan(L, H, at(12, 10, 23))
+ok('모두 답하면 풀림', state(at(12, 10, 24))[0] is False, state(at(12, 10, 24)))
+card['breaks'][0]['handled'] = {'at': at(12, 10, 22).isoformat(), 'until': '2027-02-01', 'by': '협의체'}
+B.write(L + '/wealth/why/AAA.json', card)
+measure(at(12, 10, 35), 7)
+ok('다룬 표시를 적으면 끝난 기록으로 남고 그대로 풀려 있음', all(h.get('done') for h in PL.hits(L)[0]) and state(at(12, 10, 36))[0] is False, state(at(12, 10, 36)))
+del card['breaks'][0]['handled']
+B.write(L + '/wealth/why/AAA.json', card)
+measure(at(12, 11, 5), 10)
+measure(at(12, 11, 35), 7)
+ok('다시 닿으면 다시 멈춤', state(at(12, 11, 36))[0])
+measure(at(12, 12, 5), 7)
+ok('재는 일이 세 시간 넘게 멈추면 멈춤', '멈춰 있어' in A.unpledged(L, 'a1', at(12, 15, 30)))
 print(f'신호와 회의 시험 {len(N)}개 통과')

@@ -54,6 +54,10 @@ def errs(j, last=None, sold=None, kind='us', now=NOW, safe=(), items=ITEMS):
 W5 = dict.fromkeys(('AAA', 'BBB', 'CCC', 'DDD', 'EEE'), 20)
 base = errs(J(W5))
 ok('바른 판단은 막히지 않음', base == [], base)
+ok('조건에 걸려 줄인 비중은 합이 정한 몫을 넘지 않음', A.shares({'A': 20, 'B': 20, 'C': 20, 'D': 20, 'E': 10.01, 'F': 5.01, 'G': 4.98}, .7) == {'A': 14, 'B': 14, 'C': 14, 'D': 14, 'E': 7, 'F': 3.5, 'G': 3.48})
+ok('만류하는 말은 조언에 쓸 수 있음', not A.advice_errors({'verdict': '총평 한 문장', 'body': '지금은 매수 시기가 아닙니다.', 'good': [], 'weak': [{'t': 'ㄱ'}], 'caution': [{'t': 'ㄴ'}], 'check': [], 'do': []}))
+h_ = A.hush({'state': '있음', 'verdict': 'AAA 10주를 지금 매수해 주세요.', 'body': '반도체에 몰려 있습니다. 지금 AAA를 10주 사 주세요.', 'good': [{'t': '오늘은 AAA 매수가 필요합니다.'}], 'weak': [{'t': '한 업종이 절반을 넘습니다.'}], 'caution': [], 'check': [], 'do': [{'t': 'x'}]})
+ok('멈춘 동안에는 사고파는 이야기가 든 문장을 뺌', 'AAA' not in str(h_) and h_['body'] == '반도체에 몰려 있습니다.' and h_['weak'] and not h_['do'] and A.hush({'state': '없음'}) == {'state': '없음'})
 ok('추천의 핵심이 없거나 길거나 숫자가 없으면 막음', all(any('핵심' in x for x in errs(J(W5, pitch=v))) for v in (None, {**PITCH, 'need': '가' * 141}, {**PITCH, 'points': ['숫자가 없는 이유 한 줄입니다'] * 2}, {**PITCH, 'points': PITCH['points'][:1]}, {**PITCH, 'cost': ''})))
 
 
@@ -122,7 +126,7 @@ with tempfile.TemporaryDirectory() as d_:
     st_(v=1)
     ok('앞 모양의 상태는 믿지 않음', '멈춰 있어' in A.unpledged(d_, 'a1', NOW))
     st_()
-    B.append_jsonl(d_ + '/wealth/turn/pledge_hits.jsonl', {'hit': 'h1', 'accounts': ['a1']})
+    B.append_jsonl(d_ + '/wealth/turn/pledge_hits.jsonl', {'hit': 'h1', 'id': 'p', 'ticker': 'AAA', 'at': '2026-12-20', 'accounts': ['a1']})
     ok('닿았는데 회의 줄에 아직 없으면 멈춤', '닿은 종목' in A.unpledged(d_, 'a1', NOW) and A.unpledged(d_, 'a1', NOW, {'a1|pledge:h1': {}}) == '' and A.unpledged(d_, 'a2', NOW) == '')
     open(d_ + '/wealth/turn/pledge_hits.jsonl', 'a').write('{깨짐\n')
     ok('닿은 기록이 깨지면 모두 멈춤', '멈춰 있어' in A.unpledged(d_, 'a2', NOW))
@@ -447,6 +451,11 @@ wr('acct/judged/zz.json', aft_)
 rr['jsha'] = A.digest(aft_)
 hold(5)
 ok('추천대로 다 사면 미리 적어 둔 총평이 바로 새 보유 기준으로 보임', adv(done=True)['verdict'] == '산 뒤의 총평' and not adv(done=True)['stale'], adv(done=True))
+r_ = {'id': 'r1', 'market': 'US', 'buy_day': '2026-12-11'}
+g_ = lambda *v: {'cash': 1, 'rows': [{'t': t, 'now': n, 'diff': d} for t, n, d in v]}   # noqa: E731
+w_, t_ = {'AAA': .98, 'BBB': .02}, NOW
+ok('작은 몫이라도 아직 안 산 종목이 있거나 추천 밖의 종목이 있으면 다 산 것이 아님', not A.all_bought(r_, w_, g_(('AAA', 100, 2), ('BBB', 0, -2)), 'f', None, t_) and not A.all_bought(r_, w_, g_(('AAA', 96, -2), ('BBB', 2, 0), ('CCC', 2, 2)), 'f', None, t_))
+ok('다 산 뒤에는 주가만 움직여도 다 산 것, 수량이 바뀌면 다시 셈', A.all_bought(r_, w_, g_(('AAA', 98, 0), ('BBB', 2, 0)), 'f', None, t_) and A.all_bought(r_, w_, g_(('AAA', 90, -8), ('BBB', 10, 8)), 'f', ('r1', 'f'), t_) and not A.all_bought(r_, w_, g_(('AAA', 90, -8), ('BBB', 10, 8)), 'g', ('r1', 'f'), t_))
 ok('추천과 다르면 앞 총평이 낡았다고 보임', adv()['verdict'] == REV['verdict'] and any('보유' in x for x in adv()['why']))
 ok('산 뒤의 총평도 모양을 갖춰야 함', any('추천대로 산 뒤의' in x for x in errs(J(W5, review_after={**REV, 'weak': []}))))
 hold(3)

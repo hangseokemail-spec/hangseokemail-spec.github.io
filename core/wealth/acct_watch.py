@@ -185,17 +185,25 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
 
 
 def signs(L, q, recs, names, ctx, board, box, now, moves=None):
-    """다른 앱의 답, 글에서 나온 큰 소식, 보유 변화를 줄에 세운다(기준은 acct_signs.py)."""
-    say = lambda kind, line, num='', src='', t=None: {'kind': kind, 'line': line, 'num': num, 'src': src, 't': t}   # noqa: E731
-    books = (B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}).get('accounts') or {}
+    """다른 앱의 답, 글에서 나온 큰 소식, 보유 변화를 줄에 세운다(기준은 acct_signs.py) → 확인하지 못한 것들. 한 원천이 깨져도 다른 신호는 남는다."""
+    say, bad = lambda kind, line, num='', src='', t=None: {'kind': kind, 'line': line, 'num': num, 'src': src, 't': t}, set()   # noqa: E731
+    books = B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'))
+    books = (books.get('accounts') if isinstance(books, dict) else None) or {}
+
+    def own(a, r):
+        x, w = S.now_of(books[a], ctx, D.is_kr, A.norm, A.BK.fp_of), A.weights(r, ctx['alts'])
+        S.hold(q, a, x, {t: v * 100 for t, v in w.items()} if w else None, r['id'], now, put, say)
     for a, r in recs.items():
-        cut, x = cut_of(r), S.now_of(books.get(a) or {}, ctx, D.is_kr, A.norm)
-        S.apps(q, a, names[a], board, now, put, say, ctx['names'], S.ruled(moves))
-        S.radar(q, a, names[a], board, cut, now, put, say, ctx['names'])
-        S.news(q, a, names[a], box, cut, now, put, say)
-        w = A.weights(r, ctx['alts'])
-        x['fp'] = A.held_now(L, a)[0]
-        S.hold(q, a, x, {t: v * 100 for t, v in w.items()} if w else None, now, put, say)
+        cut = cut_of(r)
+        for what, run in (('다른 앱의 답', lambda: S.apps(q, a, names[a], board, now, put, say, ctx['names'], S.ruled(moves), r['id'], A.today(r['market'], cut), lambda t, d: A.shift(d, 'KR' if D.is_kr(t) else 'US'))),
+                          ('실적 레이더의 새 소식', lambda: S.radar(q, a, names[a], board, cut, now, put, say, ctx['names'])),
+                          ('글에서 나온 큰 소식', lambda: S.news(q, a, names[a], box, cut, now, put, say)),
+                          ('보유 장부', lambda: own(a, r))):
+            try:
+                run()
+            except Exception as e:  # noqa: BLE001 새 원천이 깨져도 실적·약정 같은 기존 신호는 줄에 남게
+                bad.add(f'{what}을 신호로 옮기지 못함({type(e).__name__})')
+    return sorted(bad)
 
 
 def settle(L, q, weeks, hub, now):
@@ -314,14 +322,14 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     signals(q, now, {'facts': (facts.get('facts') or []) + more}, recs, ctx, purpose, board, inside, mine, {a for m in A.meetings(L) for a in m['accounts']}, PL.hits(L)[0])
     names = {a: mine[a] | {t for t in A.held_now(L, a)[1] if not D.is_kr(t)} for a in recs}
     box_news = B.load(os.path.join(L, 'share', 'news.json'))
-    signs(L, q, recs, names, ctx, board, box_news, now, B.load(os.path.join(hub, 'core', 'share', 'moves.json')))
+    lame = signs(L, q, recs, names, ctx, board, box_news, now, B.load(os.path.join(hub, 'core', 'share', 'moves.json'))) if gate else []
     settle(L, q, weeks, hub, now)
     gone = {t: A.missed(t, min(cut_of(recs[a]) for a in mine if t in mine[a]), ctx['bars'], now) for t in set().union(*mine.values())}
     holes = {t for t, x in gone.items() if x}
     late = [n for n in [ctx['expect']['US']] if not ctx['ma'] or max(ctx['ma']) < n]      # 지수도 함께 봄
     if any(now - A.close_at(n, 'US') >= dt.timedelta(hours=12) for n in late) or any(now - A.close_at(n, 'KR' if D.is_kr(t) else 'US') >= dt.timedelta(hours=12) for t, x in gone.items() for n in x):
         B.alarm(hub, '계좌별추천-시세빠짐', '지수나 추천 종목의 종가가 반나절 넘게 비어 그 계좌의 매수 안내를 멈춤', '장부 wealth/acct/status.json을 보고 시세 창고(core/data/prices.py)에 빠진 날을 채움', now)
-    bad = problems(facts, ctx, inside, now, holes, lost) + S.news_bad(box_news, now)
+    bad = problems(facts, ctx, inside, now, holes, lost) + S.news_bad(box_news, now) + lame
     keep = lambda: B.write(p(L, 'queue.json'), {'items': q, 'weeks': weeks}, mode=0o644)   # noqa: E731
     keep()
     B.write(p(L, 'status.json'), {'at': B.stamp(now), 'open': gate, 'bad': bad, 'waiting': sum(e['state'] == '대기' for e in q.values()), 'ran': True}, mode=0o644)
@@ -335,14 +343,14 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     for a in purpose.get('accounts') or {}:
         if a not in weeks and now - sat >= dt.timedelta(hours=16):
             weeks[a] = wk      # 처음 켠 때가 토요일이 아니면 다음 토요일부터
-        e = q.get(f'{a}|hold')
-        if a in busy or e and e['state'] == '대기' and now - ts(e['found']) < dt.timedelta(minutes=S.QUIET_MIN):      # 여러 종목을 이어서 고치시는 중일 수 있음
+        if a in busy:
             continue
+        early = lambda k, e: k == f'{a}|hold' and now - ts(e['found']) < dt.timedelta(minutes=S.QUIET_MIN)      # 여러 종목을 이어서 고치시는 중일 수 있어 보유 변화만으로는 기다렸다 엶   # noqa: E731
         if weeks.get(a) != wk and now - sat < dt.timedelta(days=5):
             weekly.add(a)      # 그날 서버가 쉬었거나 그 계좌가 회의 중이었으면 뒤에라도 엶
         mine = [e for k, e in q.items() if k.split('|')[0] == a and e['state'] == '대기' and (not e.get('again') or ts(e['again']) <= now)]
         soon = lambda e: e['when'] == 'now' or e.get('tries')      # 보류로 끝난 토요일 소식도 다음 날 다시   # noqa: E731
-        if a in weekly or any(soon(e) for e in mine):
+        if a in weekly or any(soon(e) and not early(k, e) for k, e in q.items() if any(e is x for x in mine)):
             accounts.add(a)
             for e in mine:
                 if a in weekly or soon(e):
@@ -501,8 +509,8 @@ DEC = {'sha': '<ask.json의 sha>', 'by': '실제로 정한 모델 이름(Fable�
        'stocks': [{'ticker': '…', 'why': {'w': 20, 'grade': {'변화': '강함|보통|약함', '해자': '', '실적': '', '주가': ''}, 'change': '', 'moat': '', 'now': '', 'size': '', 'anti': [{'q': '가장 센 반대', 'a': '답', 'ok': '답이 됨|절반만 답이 됨|답이 약함'}], 'sell': '틀렸다고 볼 신호'}}],
        'split': [{'who': '아스트라|네온', 'on': '무엇을', 'ours': '우리 결정', 'say': '그 자리의 의견', 'why': '근거', 'not_taken': '채택하지 않은 이유'}],
        'review': {'verdict': '가진 종목 전체에 대한 총평 한 문장(종목을 가진 계좌는 꼭 적음. 그대로·보류여도 적음. 현금뿐이면 이 칸을 뺌)', 'body': '두세 문장', 'good': [{'t': '좋은 점', 'on': ['티커']}], 'weak': [{'t': '아쉬운 점', 'on': []}], 'caution': [{'t': '주의할 점', 'on': []}], 'check': [{'t': '확인할 날짜·숫자', 'on': []}], 'do': []},
-       'review_after': '추천대로 다 산 뒤에 바로 보여 드릴 총평. review와 같은 모양(바꿈·첫 추천일 때)',
-       'pitch': {'need': '석스님이 보시는 첫 줄: 이 계좌의 목표에 견줘 왜 이 구성이 필요한가(140자 안)', 'points': ['어떤 점 때문인가 두세 줄(90자 안, 숫자와 함께)'], 'cost': '그 대신 포기하는 것이나 감수할 것(110자 안)'}, 'confidence': 0}]}
+       'review_after': {'넣는 때': '바꿈·첫 추천일 때. 추천대로 다 산 뒤에 바로 보여 드릴 총평. 이 칸을 지우고 review와 똑같은 모양으로 채우며, 없으면 칸째 뺀다'},
+       'pitch': {'need': '석스님이 보시는 첫 줄: 이 계좌의 목표에 견줘 왜 이 구성이 필요한가(140자 안)', 'points': ['어떤 점 때문인가(90자 안, 숫자와 함께)', '모두 두세 줄, 줄마다 10자 이상'], 'cost': '그 대신 포기하는 것이나 감수할 것(110자 안)'}, 'confidence': 0}]}
 
 
 def task(L, hub, key, what, todo, model, now):
@@ -681,6 +689,9 @@ def rule_errors(L, hub, m, dec, now):
         if x['result'] == '그대로':      # 담을 수 없게 된 종목이 있으면 그대로 둘 수 없음
             r = last_recs(log).get(x['account'])
             us = r and r['market'] == 'US'
+            if r and r['market'] != A.market_of(P['accounts'][x['account']]['kind']):
+                bad.append(f"{x['account']}: 그대로 둘 수 없음 — 계좌 종류가 바뀌어 새 추천이 필요함")
+                continue
             sp = A.sp500() if us and sp is None else sp
             names = {} if us or not r else A.kr_etfs(hub)
             if us:

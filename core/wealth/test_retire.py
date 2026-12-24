@@ -15,6 +15,9 @@ assert near(R.real_pension(q, R.ym('2045-01')), 50 / 1.02 ** 15) and R.real_pens
 g, pen = R.goal(q), 50 / 1.02 ** 15
 assert near(g['bridge'], pen * 60) and near(g['keep'], (100 - pen) * 12 / .05), '연금 전 다섯 해의 몫은 따로'
 assert R.goal({**q, 'pensions': [{'from': '2045-01', 'then': 500}]})['keep'] == 0, '연금만으로 넉넉하면 원금은 0'
+z = {**P, 'tax': 20, 'div': 4, 'retire': '2030-01', 'spend_real': 0, 'pensions': [{'from': '2031-01', 'then': 100}]}
+assert R.goal(z, '2031-01')['bridge'] == 1200 == R.goal(z, '2031-01')['spend'] and near(R.goal({**z, 'out_tax': 20})['bridge'], 1500), '배당 세금은 원금에 붙지 않음'
+assert 'reason' in R.view({**z, 'pensions': [{'from': '2030-01', 'then': 150}]}, 10, '2029-01') and near(R.rate_for(P, 100, 10, R.ym('2031-01'), R.ym('2030-01')), -90, 1e-4)
 s, a = R.ym('2030-01'), R.ym('2040-01')
 assert near(R.final(P, 100, 7, a, s), 100 * 1.07 ** 10), '해마다 7%면 10년 뒤 1.967배'
 assert near(R.rate_for(P, 100, 200, a, s), (2 ** .1 - 1) * 100, 1e-5), '두 배가 되려면 7.18%'

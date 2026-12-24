@@ -9,19 +9,23 @@
 | 앱의 계산법이 바뀌어 달라진 답 | 열지 않음 | 회사 사정이 바뀐 것이 아님(core/share/moves.json의 rule) |
 | 저울만 나빠짐 | 두 거래일 이어지면 토요일 | 주가가 올라 비싸진 때가 많음 |
 | 타점·차트만 바뀜 | 회의를 열지 않음(자료로만) | 12/23~12/25 사흘에 650번 바뀜 |
-| 큰 소식(확인·보도) | 바로. 같은 회사로 이레에 두 번까지, 그다음은 토요일 | AI가 읽고 크기를 가린 것만(장부 share/news.json) |
+| 큰 소식(확인·보도) | 바로. 같은 회사의 글 소식으로 이레에 두 번까지, 그다음은 토요일 | AI가 읽고 크기를 가린 것만(장부 share/news.json) |
 | 큰 소식(소문, 두 번째 확인 전) | 토요일 | 확인되면 다시 줄에 서고 바로 |
 | 앞서 전한 소식이 취소됨 | 그 소식으로 회의를 세웠으면 같은 빠르기로 다시 | 옛 소식으로 정한 답이 남지 않게 |
 | 엇갈리는 소문이 붙음 | 열지 않음(자료로만) | 확인된 사실은 그대로임 |
 | 레이더가 콜에서 새로 찾은 것 | 그 발표로 회의를 열었으면 토요일, 아니면 바로 | 한 발표로 두 번 열지 않으려고 |
-| 추천과 다른 쪽으로 사고팖 | 마지막으로 고친 지 20분 뒤 바로 | 옛 추천은 그 자리에서 멈춤 |
+| 추천에 없는 종목을 사거나 추천 종목을 다 팖 | 20분 뒤 바로 | 옛 추천은 그 자리에서 멈춤. 그 안에 되돌리시면 없던 일 |
+| 산 뒤의 비중이 추천과 3%p 넘게 다름 | 토요일. 매수 안내는 그대로 | 장부의 현금이 늦거나 비는 때가 많아 비중만으로는 확실하지 않음 |
 | 추천대로 사고팖 | 열지 않음 | 추천을 따르는 중 |
+
+이 신호들은 core/wealth/acct_gate.json의 open이 true일 때만 줄에 선다. 회의를 열 수 없을 때 줄에만 서면 매수 안내가 회의도 없이 멈추기 때문이다.
 """
 import datetime as dt
 
 SETTLE_DAYS = 2      # 답이 이만큼의 거래일 자료에서 이어져야 바뀐 것으로 침
 SAME_D, SAME_N = 7, 2      # 같은 회사의 큰 소식으로 이만큼(일) 안에 바로 여는 횟수
 NEWS_H = 26          # 글 소식 파일이 이보다 묵으면 못 읽은 것
+CALL_D = 4           # 실적 신호와 레이더의 콜 날짜가 이만큼(일) 안이면 같은 발표
 QUIET_MIN = 20       # 보유를 고친 지 이만큼(분) 지나야 회의를 엶. 여러 종목을 이어서 넣으실 때 한 번만 열리게
 NEAR = 3.0           # 추천 비중과 이만큼(%p) 안이면 같은 것으로 봄
 
@@ -39,8 +43,8 @@ def _memo(q, k, val, now):
 
 
 def lately(q, a, t, now, days=SAME_D):
-    """이 계좌에서 그 회사로 요 며칠 세운 '바로' 신호의 수."""
-    return sum(1 for k, e in q.items() if k.startswith(a + '|') and e.get('when') == 'now' and (e.get('sig') or {}).get('t') == t and dt.timedelta() <= now - ts(e['found']) <= dt.timedelta(days=days))
+    """이 계좌에서 그 회사의 글 소식으로 요 며칠 바로 연 횟수(실적·보유 같은 다른 신호는 세지 않음)."""
+    return sum(1 for k, e in q.items() if k.startswith(a + '|news:') and e.get('when') == 'now' and (e.get('sig') or {}).get('t') == t and dt.timedelta() <= now - ts(e['found']) <= dt.timedelta(days=days))
 
 
 def ruled(moves):
@@ -54,43 +58,53 @@ def ruled(moves):
     return {k for k, m in last.items() if m.get('rule')}
 
 
-def apps(q, a, names, board, now, put, say, nm, rule=frozenset()):
-    """앱의 답. 게시판의 asof(그 앱이 본 자료의 날)로 며칠 이어졌는지 센다. 처음 본 답은 기준으로만 삼는다. rule에 든 답(계산법이 바뀐 것)만으로 나빠졌으면 회의를 열지 않고 새 기준으로 삼는다."""
+def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut='', step=None):
+    """앱의 답. 앱마다 자료의 날(asof)이 바로 다음 거래일로 이어진 것만 센다. step(티커, 날) = 그날 뒤 첫 거래일.
+    기준은 추천(rid)마다 새로 잡는다. 회의가 본 자료(cut 날까지)에서 이미 나빴던 답은 기준이고, 처음 봤을 때 나빴어도 자료가 그 뒤 날짜면 새로 나빠진 것으로 센다.
+    이번에 달라진 앱의 답이 모두 계산법 때문(rule)이면 회의를 열지 않고 새 기준으로 삼는다."""
     asof = {k: v.get('asof') for k, v in (board.get('apps') or {}).items() if isinstance(v, dict)}
-    at = {(n.get('app'), n.get('on')): n for n in board.get('notes') or []}
+    at = {(n.get('app'), n.get('on')): n for n in board.get('notes') or [] if isinstance(n, dict)}
     for t in sorted(names):
-        need = {'down': ('pb', 'ta'), 'value': ('fund',)}
-        for key, who in need.items():
+        for key, who in {'down': ('pb', 'ta'), 'value': ('fund',)}.items():
             got = [at.get((w, t)) for w in who]
-            if not all(n and n.get('d') in ('up', 'mid', 'down') for n in got):      # 못 읽은 답은 바뀐 것으로 치지 않음
+            if not all(n and n.get('d') in ('up', 'mid', 'down') for n in got) or not all(asof.get(w) for w in who):      # 못 읽은 답은 바뀐 것으로 치지 않음
                 continue
-            if not all(asof.get(w) for w in who):
-                continue
-            day = min(asof[w] for w in who)
-            on, k = all(n['d'] == 'down' for n in got), f'{a}|seen:{key}:{t}'
-            m = q.get(k) or _memo(q, k, {'on': on, 'days': [], 'n': 0}, now)
+            days, on, k = [asof[w] for w in who], all(n['d'] == 'down' for n in got), f'{a}|seen:{key}:{t}'
+            m = q.get(k)
+            if not m or m['val'].get('rid') != rid:
+                new = on and min(days) > cut
+                m = _memo(q, k, {'rid': rid, 'on': on and not new, 'was': [None] * len(who) if new else [n['d'] for n in got], 'last': [], 'days': 0, 'n': (m or {'val': {}})['val'].get('n', 0)}, now)
             v = m['val']
             if on == v['on']:
-                v['days'] = []
+                v.update(days=0, last=[], was=[n['d'] for n in got])
                 continue
-            v['days'] = sorted({*v['days'], day})
-            if len(v['days']) < SETTLE_DAYS:
+            if v['last'] and not all(x > y for x, y in zip(days, v['last'])):      # 아직 새 날의 자료가 아니거나 한 앱만 새것
                 continue
-            v.update(on=on, days=[])
-            if on and not all((w, t) in rule for w in who):
+            v.update(days=v['days'] + 1 if v['last'] and all(step(t, y) == x for x, y in zip(days, v['last'])) else 1, last=days)
+            if v['days'] < SETTLE_DAYS:
+                continue
+            turned = [w for w, x, n in zip(who, v['was'], got) if x != n['d']]
+            v.update(on=on, days=0, last=[], was=[n['d'] for n in got])
+            if on and not (turned and all((w, t) in rule for w in turned)):
                 v['n'] += 1
                 line = f"{nm.get(t, t)}: " + ('석스 콜과 타점의 답이 함께 나빠져 두 거래일째 이어집니다.' if key == 'down' else '펀더멘털 저울이 지금 값이 비싸다고 답을 바꿨습니다.')
-                put(q, a, f'app-{key}:{t}', 'now' if key == 'down' and not lately(q, a, t, now) else 'week', v['n'], say('바꿀 신호', line, ' · '.join(str(n.get('k')) for n in got), t=t), now)
+                put(q, a, f'app-{key}:{t}', 'now' if key == 'down' else 'week', v['n'], say('바꿀 신호', line, ' · '.join(str(n.get('k')) for n in got), t=t), now)
 
 
 def radar(q, a, names, board, cut, now, put, say, nm):
     """실적 레이더가 새 콜에서 찾은 달라진 점. 같은 발표로 이미 회의를 세웠으면 토요일에 본다."""
     for n in board.get('notes') or []:
+        if not isinstance(n, dict):
+            continue
         t = n.get('on')
         if n.get('app') != 'radar' or t not in names or not n.get('k'):
             continue
-        had = any(k.startswith(f'{a}|earn:{t}:') and e.get('sig') and now - ts(e['found']) <= dt.timedelta(days=10) for k, e in q.items())
-        put(q, a, f'radar:{t}', 'week' if had else 'now', n['k'], say('실적', f"{nm.get(t, t)}: {n.get('why') or n.get('say') or ''}", t=t), now, bool(n.get('at')) and ts(n['at']) <= cut)
+        try:
+            seen, call = bool(n.get('at')) and ts(n['at']) <= cut, dt.date.fromisoformat(str(n['k'])[:10])      # k = 그 콜의 날
+        except ValueError:
+            continue
+        had = any(k.startswith(f'{a}|earn:{t}:') and e.get('sig') and abs((ts(e['found']).date() - call).days) <= CALL_D for k, e in q.items())
+        put(q, a, f'radar:{t}', 'week' if had else 'now', n['k'], say('실적', f"{nm.get(t, t)}: {n.get('why') or n.get('say') or ''}", t=t), now, seen)
 
 
 def news(q, a, names, box, cut, now, put, say):
@@ -104,7 +118,7 @@ def news(q, a, names, box, cut, now, put, say):
             continue
         if not mine or x.get('big') not in ('바로', '토요일') or not line or x.get('out'):
             continue
-        t, sure, e = mine[0], x.get('sure') in ('확인', '보도'), q.get(f'{a}|{key}')
+        t, sure, e = min(mine, key=lambda y: lately(q, a, y, now)), x.get('sure') in ('확인', '보도'), q.get(f'{a}|{key}')
         if x.get('cancel'):      # 앞서 넘긴 소식이 취소되거나 부인됨. 그 소식으로 회의를 세운 적이 있을 때만 다시 따짐
             if e and e.get('sig') and e['val'] != val:
                 put(q, a, key, 'now' if e['when'] == 'now' else 'week', val, say('바꿀 신호', f'앞서 전한 소식이 취소되거나 부인됐습니다: {line}', t=t), now)
@@ -113,9 +127,8 @@ def news(q, a, names, box, cut, now, put, say):
             e['val'] = val
             continue
         earn = str(x.get('fact') or '')
-        if earn.startswith('earn:') and f'{a}|{earn}' in q:      # 그 발표는 실적 신호가 이미 맡음
-            continue
-        fast = x['big'] == '바로' and sure and x.get('checked') is True and lately(q, a, t, now) < SAME_N
+        same = earn.startswith('earn:') and bool((q.get(f'{a}|{earn}') or {}).get('sig'))      # 그 발표로는 실적 신호가 이미 회의를 세움. 새 사실일 수 있어 버리지 않고 토요일에 봄
+        fast = not same and x['big'] == '바로' and sure and x.get('checked') is True and lately(q, a, t, now) < SAME_N
         src = next((s.get('url') for s in x.get('src') or [] if isinstance(s, dict) and s.get('url')), '')
         put(q, a, key, 'now' if fast else 'week', val, say('바꿀 신호', line if sure else f'확인되지 않은 소식: {line}', src=src, t=t), now, first <= cut and seen <= cut)
 
@@ -130,46 +143,61 @@ def news_bad(box, now):
         old = True
     bad = ['글에서 나온 큰 소식이 하루 넘게 묵음'] if old else []
     f = box.get('apps') or box.get('feeds') or {}
+    if not isinstance(f, dict):
+        return bad + ['글 소식의 원천 상태를 읽지 못함']
     return bad + [f'글 소식의 원천 {k}을 읽지 못함' for k, v in f.items() if isinstance(v, dict) and v.get('ok') is False]
 
 
-def hold(q, a, now_, rec, now, put, say):
-    """보유 변화. now_ = {fp 지문, qty {티커: 수량}, val {티커: 원화 값} 또는 None, cash 원화 또는 None}, rec = {티커: 추천 비중 %} 또는 None(추천 없음).
-    추천과 다른 쪽으로 움직였을 때만 회의를 세운다. 사고팔아도 총액은 그대로다. 장부의 현금은 늦거나 비는 때가 많아, 종목이 바뀐 때의 총액은 앞서 알던 총액보다 작게 잡지 않는다(나눠 사시는 중에 비중이 부풀지 않게). 현금만 따로 고치시면 그 값을 믿는다."""
-    k, val, cash = f'{a}|seen:hold', now_['val'], now_['cash']
-    m, stock = q.get(k), sum(val.values()) if val is not None else None
-    old = (m or {}).get('val') or {}
-    same, tot = bool(m) and old.get('fp') == now_['fp'], None if stock is None else stock + (cash or 0)
-    if m and tot is not None and old.get('tot') and old.get('stock') is not None and not (same and cash is not None and cash != old.get('cash')):
-        tot = max(tot, old['tot'] + (stock - old['stock'] if same else 0))
-    new = {'fp': now_['fp'], 'qty': now_['qty'], 'cash': cash, **({'tot': old.get('tot'), 'stock': old.get('stock')} if tot is None else {'tot': tot, 'stock': stock})}
-    if same:
-        m['val'] = new
+def hold(q, a, now_, rec, rid, now, put, say):
+    """보유 변화. now_ = {fp 지문, qty {티커: 수량}, val {티커: 원화 값} 또는 None(시세가 빠짐), cash 원화 또는 None(모름)}, rec = {티커: 추천 비중 %} 또는 None(아직 모름), rid = 추천 번호.
+    그 추천을 처음 봤을 때의 보유(base)에 견줘 셈하므로 여러 번 나눠 고치셔도 앞의 것을 잊지 않고, 비중을 모르던 동안의 거래도 알게 된 뒤에 본다.
+    - 확실한 것(바로): 추천에 없는 종목을 더 샀거나, 추천에 있는 종목을 모두 팔았음. 수량만 보면 되므로 현금이나 시세가 틀려도 헛울리지 않는다.
+    - 비중으로만 보이는 것(토요일, 매수 안내는 그대로): 장부의 현금은 늦거나 비는 때가 많아 비중은 확실하지 않다. 한 주를 빼도 추천보다 많거나, 한 주를 더해도 모자랄 때만 적는다."""
+    k, qty = f'{a}|seen:hold', now_['qty']
+    m = q.get(k)
+    if not m or m['val'].get('rid') != rid:
+        m = _memo(q, k, {'rid': rid, 'base': qty, 'fp': now_['fp'], 'off': [], 'near': []}, now)
+        for x in ('hold', 'share'):      # 앞 추천에 견준 것은 새 추천에 뜻이 없음
+            if (e := q.get(f'{a}|{x}')) and e['state'] == '대기':
+                e['state'] = '끝'
+    v = m['val']
+    v['fp'] = now_['fp']
+    if rec is None:
         return
-    _memo(q, k, new, now)
-    if m is None or rec is None:
+    base, val, cash = v['base'], now_['val'], now_['cash']
+    d = {t: qty.get(t, 0) - base.get(t, 0) for t in {*base, *qty}}
+    off = sorted(t for t, x in d.items() if x > 0 and not rec.get(t) or x < 0 and rec.get(t) and not qty.get(t))
+    if off != v['off']:
+        v['off'] = off
+        e = q.get(f'{a}|hold')
+        if off:
+            put(q, a, 'hold', 'now', [rid, off, now_['fp']], say('보유 변화', f"추천과 다르게 사고파셨습니다({', '.join(off)}). 새 보유를 기준으로 추천과 분석을 다시 정합니다.", t=off[0] if len(off) == 1 else None), now)
+        elif e and e['state'] == '대기':      # 회의 전에 되돌리심(잘못 적으셨던 것)
+            e['state'] = '끝'
+    if val is None or not sum(val.values()):
         return
-    off = []
-    for t in sorted(set(old.get('qty') or {}) | set(now_['qty'])):
-        d = now_['qty'].get(t, 0) - (old.get('qty') or {}).get(t, 0)
-        w = (val or {}).get(t, 0) / tot * 100 if tot and (t in (val or {}) or not now_['qty'].get(t)) else None
-        r = rec.get(t, 0)
-        if d and (w is None or d > 0 and (not r or w > r + NEAR) or d < 0 and w < r - NEAR):
-            off.append(t)
-    put(q, a, 'hold', 'now', now_['fp'], say('보유 변화', f"추천과 다르게 사고파셨습니다({', '.join(off)}). 새 보유를 기준으로 추천과 분석을 다시 정합니다.", t=off[0] if len(off) == 1 else None) if off else None, now)
+    tot, near = sum(val.values()) + (cash or 0), []
+    for t, x in d.items():
+        if x and rec.get(t) and qty.get(t):
+            w, one = val[t] / tot * 100, val[t] / qty[t] / tot * 100
+            if x > 0 and cash is not None and w - one > rec[t] + NEAR or x < 0 and w + one < rec[t] - NEAR:
+                near.append(t)
+    if sorted(near) != v['near']:
+        v['near'] = sorted(near)
+        if near:
+            put(q, a, 'share', 'week', [rid, v['near']], say('보유 변화', f"산 뒤의 비중이 추천과 다르게 보입니다({', '.join(v['near'])}). 현금이 맞게 적혔는지와 함께 봅니다."), now)
 
 
-def now_of(v, ctx, is_kr, norm):
-    """장부의 계좌 한 칸(holdings·cash) → hold가 보는 모양. 종가가 하나라도 없으면 val은 None(비중을 모름)."""
+def now_of(v, ctx, is_kr, norm, fp):
+    """장부의 계좌 한 칸(holdings·cash) → hold가 보는 모양. 종가나 환율이 하나라도 없으면 val은 None(비중을 모름). fp = 지문을 만드는 함수. 수량과 지문을 한 번 읽은 같은 자료에서 만든다."""
     us, kr, qty, val = ctx['cells']['US'], ctx['cells']['KR'], {}, {}
-    for h in v.get('holdings') or []:
-        t, n = norm(h['ticker']), float(h.get('qty') or 0)
-        qty[t] = qty.get(t, 0) + n
-        own = is_kr(h['ticker'])
-        day = (kr[-1][0] if own else us[-1][1]) if us and kr else None
-        b = (ctx['bars'].get(h['ticker']) or {}).get(day)
-        if val is not None:
-            val = {**val, t: val.get(t, 0) + n * b['c'] * (1 if own else ctx['fxs'][us[-1][1]])} if b else None
+    own = [h for h in v['holdings'] or [] if h.get('qty')]
+    fx = ctx['fxs'].get(us[-1][1]) if us else None
+    for h in own:
+        t, n, home = norm(h['ticker']), float(h['qty']), is_kr(h['ticker'])
+        qty[t] = round(qty.get(t, 0) + n, 6)
+        b = (ctx['bars'].get(h['ticker']) or {}).get(kr[-1][0] if home else us[-1][1]) if us and kr else None
+        val = {**val, t: val.get(t, 0) + n * b['c'] * (1 if home else fx)} if val is not None and b and (home or fx) else None
     c = v.get('cash') or {}
-    cash = sum(float(x) * (ctx['fxs'][us[-1][1]] if k == 'USD' else 1) for k, x in c.items() if k in ('KRW', 'USD')) if c and us else None
-    return {'fp': '', 'qty': {t: round(n, 6) for t, n in qty.items() if n}, 'val': val, 'cash': cash}
+    cash = sum(float(x) * (fx if k == 'USD' else 1) for k, x in c.items() if k in ('KRW', 'USD')) if c and (fx or 'USD' not in c) else None
+    return {'fp': fp(own), 'qty': qty, 'val': val, 'cash': cash}
