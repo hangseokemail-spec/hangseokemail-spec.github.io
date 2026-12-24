@@ -189,6 +189,14 @@
    ],
    "timeout_min": 180,
    "note": "2026-12-24 Picker 1차 매도가 규칙 겨루기 — 협의체 안건 core/council/2026-12-24-chart-sell-line. 야후 20년 시세, 비밀값 없음, 결과만 적음. 시세 받기가 고쳐 놓는 기록은 되돌림(안 그러면 결과를 올리는 git pull이 막힘)"
+  },
+  "chart-band-bt": {
+   "cmd": "pip install -q TA-Lib lightgbm ta pandas-ta-classic scikit-learn pandas numpy && cd chart/tools && (PICKER_FETCH_BUDGET=3600 python3 fetch.py /tmp/chart_px || true) && python3 -W ignore band_bt.py /tmp/chart_px ../db/band_bt/result.json && cd ../.. && git checkout -q -- chart/db/log chart/data core/data",
+   "paths": [
+    "chart/db/band_bt"
+   ],
+   "timeout_min": 180,
+   "note": "2026-12-24 차트 시그널 10단계 나누는 법 겨루기 — 안건 core/council/2026-12-24-chart-bands. 야후 20년 시세, 비밀값 없음, 결과만 적음"
   }
  }
 }

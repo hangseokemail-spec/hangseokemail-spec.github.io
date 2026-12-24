@@ -124,9 +124,9 @@
   {
    "name": "seoks-storage",
    "src": "core/skills/seoks-storage/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "37c102fb4025",
-   "bytes": 4460,
+   "pan": "2026-12-24",
+   "sha": "ed7ec8f7340b",
+   "bytes": 4523,
    "accounts": "AB"
   },
   {

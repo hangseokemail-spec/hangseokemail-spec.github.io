@@ -68,6 +68,20 @@ def test_change(tmp):
     assert {(x['app'], x['on']) for x in box['new']} == {('fund', 'AAA'), ('fund', 'CCC'), ('etf', 'AAA')} and box['gone'] == {'chart': ['BBB'], 'fund': ['BBB']}
 
 
+def test_renamed(tmp):
+    """앱이 답의 이름만 바꾸면 새 소식으로 전하지 않는다"""
+    keep = dict(B.GIVERS)
+    B.GIVERS.clear()
+    give = lambda k: dict(name='ㄱ', way='.', root='주가', late=5, renamed={'팔 때': '위험'}, read=lambda h, x: ('2026-12-23', [('AAA', 'down', k, k)]))  # noqa: E731
+    try:
+        B.GIVERS['a'] = give('위험')
+        n = B.collect(tmp, {}, NOW, False, {'apps': {}, 'notes': [{'app': 'a', 'on': 'AAA', 'd': 'down', 'k': '팔 때', 'say': '팔 때', 'since': '2026-12-01', 'at': '2026-12-01T00:00:00+09:00'}]})[1][0]
+        assert n['k'] == n['say'] == '위험' and n['at'].startswith('2026-12-01') and 'was' not in n, n
+    finally:
+        B.GIVERS.clear()
+        B.GIVERS.update(keep)
+
+
 def test_broken(tmp):
     """한 앱이 깨지거나 묵거나 날짜가 앞서도 나머지는 모이고, 그 의견은 세지 않는다. 전할 것이 없는 날은 고장이 아니다"""
     world(**base())

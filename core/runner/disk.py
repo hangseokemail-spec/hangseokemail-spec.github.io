@@ -5,11 +5,13 @@
   disk.py clean  --hours 48 [--dry]                      실행기 사용자 몫 /tmp·<뿌리>/tmp 항목 중 그 시간 넘게 안 바뀐 것 지움
                                                           (지금 열린 파일이 있는 항목은 건너뜀 — /proc/*/fd 확인)
   disk.py dedupe                                          같은 저장소 사본끼리 똑같은 git 객체를 하드 링크로 합침(watch도 매번)
+  disk.py share [--dry]                                   저장소 사본이 백업 거울의 git 객체를 빌려 쓰게 해 겹친 몫을 비움(watch도 매번)
+  disk.py offload [--dry] [--urgent]                       core/ops/offload.json 목록만 드라이브로 옮기고 확인된 것만 비움(70%·90%·목표 50%)
   disk.py watch  --out core/ops/disk.json                매시 df. 80% 넘으면 휴대폰 한 줄(하루 한 번), 90% 넘으면 72시간 지난
                                                           임시 파일 정리 + 허브 core/signal/hq/inbox/ 에 '즉시' 편지(하루 한 번)
 
 키·본문은 다루지 않는다. 기록에는 경로·크기만(긴 글자열은 가림)."""
-import argparse, datetime as dt, filecmp, json, os, pwd, re, shutil, subprocess, sys, time
+import argparse, datetime as dt, filecmp, json, os, pwd, re, shutil, subprocess, sys, tarfile, tempfile, time
 
 KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = os.environ.get('RUNNER_ROOT', '/srv/seoks')
@@ -227,6 +229,97 @@ def dedupe_clones():
     return {'n': n, 'gb': round(freed / GB, 2)}
 
 
+def trim_control(min_mb=700):
+    """조종 사본(<뿌리>/hub)은 실행기 자체가 읽으므로 거울에 기대지 않는다 — 이틀 지난 옛 객체만 덜어 냄. 비운 KB를 돌려줌."""
+    import fcntl
+    d = os.path.join(ROOT, 'hub')
+    objs = os.path.join(d, '.git', 'objects')
+    before = sum(k for k, _ in du_k(objs, 0)[-1:])
+    stamp = os.path.join(ROOT, 'state', 'trim_control.stamp')   # 덜어도 큰 사본을 매시간 다시 묶지 않게 일주일에 한 번만
+    if before < min_mb * 1024 or (os.path.exists(stamp) and time.time() - os.path.getmtime(stamp) < 7 * 86400):
+        return 0
+    with open(os.path.join(ROOT, 'state', 'locks', 'control.lock'), 'w') as lf:
+        try:
+            fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            g = ['git', '-C', d, '-c', 'pack.threads=1', '-c', 'pack.windowMemory=64m', '-c', 'core.bigFileThreshold=16m']
+            for a in (['reflog', 'expire', '--expire=2.days', '--expire-unreachable=2.days', '--all'], ['gc', '-q', '--prune=2.days.ago']):
+                subprocess.run(g + a, check=True, capture_output=True, timeout=900)
+        except (OSError, subprocess.SubprocessError) as e:
+            print(f'조종 사본 덜기는 다음에({type(e).__name__})')
+            return 0
+    after = sum(k for k, _ in du_k(objs, 0)[-1:])
+    open(stamp, 'w').close()
+    print(f'조종 사본 .git 객체 {before // 1024}MB → {after // 1024}MB', flush=True)
+    return before - after
+
+
+def share_objects(min_mb=60, dry=False, budget=None):
+    """저장소 사본들이 백업 거울(<뿌리>/backup/mirror/<저장소>.git)의 git 객체를 빌려 쓰게 함(objects/info/alternates).
+    거울에 있는 객체는 사본에서 덜어 내고, 거울에 없는 것(아직 못 올린 커밋 포함)은 사본에 그대로 남긴다.
+    하드 링크(dedupe_clones)는 묶음(pack)이 똑같아야만 합쳐지는데 사본마다 다르게 받아 거의 안 합쳐졌다(12/24: 사본 22GB 중 절반이 .git).
+    사본을 쓰는 작업이 있으면(저장소 잠금) 건너뛰고 다음 시각에 다시 본다. 거울이 사라지면 runner.ensure_repo가 사본을 새로 받는다."""
+    import fcntl
+    base, rep = os.path.join(ROOT, 'repos', 'all'), {'n': 0, 'gb': 0, 'busy': 0, 'bad': []}
+    todo = [(os.path.join(base, n), n.split('@')[0], 'repo-' + n) for n in (sorted(os.listdir(base)) if os.path.isdir(base) else [])
+            if '@' in n and not n.endswith('.new')]
+    freed = 0 if dry else trim_control()
+    t0 = time.time()
+    for d, repo, lock in todo:
+        if budget and time.time() - t0 > budget:   # 매시간 도는 watch는 이만큼만 — 나머지는 다음 시각에
+            break
+        objs = os.path.join(d, '.git', 'objects')
+        src = os.path.join(ROOT, 'backup', 'mirror', repo + '.git', 'objects')
+        if not os.path.isdir(objs) or not os.path.isdir(src):
+            continue
+        alt = os.path.join(objs, 'info', 'alternates')
+        try:
+            with open(alt, encoding='utf-8') as f:
+                linked = src in f.read().split('\n')
+        except OSError:
+            linked = False
+        before = sum(k for k, _ in du_k(objs, 0)[-1:])
+        if before < min_mb * 1024:
+            continue
+        if dry:
+            print(f'(시험) {os.path.basename(d)}: .git 객체 {before // 1024}MB · 거울 빌려 쓰기 {"이미 함" if linked else "아직"}')
+            rep['n'] += 1
+            continue
+        os.makedirs(os.path.join(ROOT, 'state', 'locks'), exist_ok=True)
+        with open(os.path.join(ROOT, 'state', 'locks', lock.replace('/', '_') + '.lock'), 'w') as lf:
+            # 실행기 작업으로 돌 때 이 파일이 든 사본의 잠금은 실행기가 우리 몫으로 이미 쥐고 있다
+            if not (os.environ.get('RUNNER_TMP') and os.path.realpath(d) == os.path.realpath(HUB)):
+                try:
+                    fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except OSError:
+                    rep['busy'] += 1
+                    continue
+            try:
+                # 거울이 정리(gc)될 때도 사본이 기대는 객체를 지우지 않게
+                subprocess.run(['git', '-C', os.path.dirname(src), 'config', 'gc.pruneExpire', 'never'], check=True, capture_output=True)
+                for n in os.listdir(os.path.join(objs, 'pack')):   # 지난번에 끊긴 묶기가 남긴 임시 파일
+                    q = os.path.join(objs, 'pack', n)
+                    if n.startswith(('tmp_', '.tmp-')) and os.lstat(q).st_mtime < time.time() - 3600:
+                        os.remove(q)
+                if not linked:
+                    os.makedirs(os.path.dirname(alt), exist_ok=True)
+                    with open(alt, 'a', encoding='utf-8') as f:
+                        f.write(src + '\n')
+                r = subprocess.run(['git', '-C', d, '-c', 'pack.threads=1', '-c', 'pack.windowMemory=64m', '-c', 'core.packedGitLimit=128m',
+                                    '-c', 'core.bigFileThreshold=16m', 'repack', '-a', '-d', '-l', '-q'], capture_output=True, text=True, timeout=1200)
+                ok = r.returncode == 0 and subprocess.run(['git', '-C', d, 'rev-list', '--objects', '--quiet', 'HEAD'], capture_output=True, timeout=600).returncode == 0
+            except (OSError, subprocess.SubprocessError):
+                ok = False
+        after = sum(k for k, _ in du_k(objs, 0)[-1:])
+        freed += before - after
+        rep['n'] += 1
+        if not ok:
+            rep['bad'].append(os.path.basename(d))
+        print(f'{os.path.basename(d)}: .git 객체 {before // 1024}MB → {after // 1024}MB{"" if ok else " (끝까지 못 함)"}', flush=True)
+    rep['gb'] = round(freed / 1024 / 1024, 2)
+    print(f"거울 빌려 쓰기 {rep['n']}개 · {rep['gb']}GB 비움 · 쓰는 중이라 건너뜀 {rep['busy']} · 못 함 {len(rep['bad'])}")
+    return rep
+
+
 def pushed_clean(repo):
     """커밋 안 한 파일·안 올린 커밋·stash가 하나도 없는 사본인가(확인이 안 되면 거짓)."""
     def out(*a):
@@ -283,6 +376,129 @@ def dead_bundles(hours=3):
     return round(gb, 2)
 
 
+SECRET_NAME = re.compile(r'(^|[._-])(env|secret|secrets|token|tokens|credential|credentials|passwd|password|cookie|cookies)([._-]|$)|'
+                         r'(^auth\.json|^rclone\.conf|^id_(rsa|ed25519|ecdsa)|\.(key|pem|p12|pfx))$', re.I)
+SECRET_BODY = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY|sk-ant-[A-Za-z0-9_-]{20}|sk-(proj-)?[A-Za-z0-9_-]{32}|gh[pousr]_[A-Za-z0-9]{30}|github_pat_[A-Za-z0-9_]{30}|'
+                         rb'AIza[A-Za-z0-9_-]{30}|xox[abp]-[A-Za-z0-9-]{20}|"refresh_token"|\b\d{8,10}:AA[A-Za-z0-9_-]{30}')
+DB_NAME = re.compile(r'\.(db|sqlite|sqlite3)(-wal|-shm|-journal)?$', re.I)
+
+
+def looks_secret(path):
+    """키·토큰이 든 것으로 보이는 파일(이름 또는 앞 2MB 안 글자) — 드라이브로 옮기지 않는다. 못 읽으면 그렇다고 본다."""
+    if SECRET_NAME.search(os.path.basename(path)):
+        return True
+    if path.lower().endswith(('.pdf', '.png', '.jpg', '.jpeg', '.webp', '.mp4', '.mp3')):
+        return False
+    try:
+        with open(path, 'rb') as f:
+            return bool(SECRET_BODY.search(f.read(2 * 1024 * 1024)))
+    except OSError:
+        return True
+
+
+def offload(dry=False, urgent=None, conf_path=None):
+    """core/ops/offload.json 목록만: 캐시는 비우고, 오래된 파일은 드라이브로 옮긴다(올림 → md5 대조가 맞은 것만 서버에서 지움).
+    70%를 넘으면 시작하고 90%면 더 가까운 날짜까지. 50% 아래로 내려가면 멈춘다. 확인이 안 된 파일은 하나도 지우지 않는다."""
+    with open(conf_path or os.path.join(HUB, 'core', 'ops', 'offload.json'), encoding='utf-8') as f:
+        conf = json.load(f)
+    pct = df('/')['pct']
+    rep = {'pct': pct, 'urgent': pct >= conf['urgent_pct'] if urgent is None else urgent, 'moved': 0, 'gb': 0, 'kept_secret': 0, 'unverified': 0, 'items': []}
+    if pct < conf['start_pct'] and not dry:
+        return rep
+    opened, me, total = open_paths(), os.getuid(), 0
+
+    def inside(rel):
+        p = os.path.realpath(os.path.join(ROOT, rel))
+        if os.path.isabs(rel) or not p.startswith(os.path.realpath(ROOT) + os.sep) or not os.path.isdir(p):
+            return None
+        return p
+    for c in conf['caches']:
+        p = inside(c['path'])
+        if not p or any(o == p or o.startswith(p + '/') for o in opened):
+            continue
+        size = sum(k for k, _ in du_k(p, 0)[-1:]) * 1024
+        if not dry:
+            shutil.rmtree(p, ignore_errors=True)
+        total += size
+        rep['items'].append({'path': c['path'], 'cache': True, 'gb': round(size / GB, 2)})
+    for m in conf['move']:
+        if not dry and df('/')['pct'] < conf['goal_pct']:
+            break
+        p = inside(m['path'])
+        if not p:
+            continue
+        cut, files = time.time() - (m['urgent_days'] if rep['urgent'] else m['days']) * 86400, {}
+        for dp, _, fns in os.walk(p):
+            for n in fns:
+                q = os.path.join(dp, n)
+                try:
+                    st = os.lstat(q)
+                except OSError:
+                    continue
+                if not os.path.isfile(q) or os.path.islink(q) or st.st_uid != me or st.st_mtime > cut or not st.st_size or q in opened or DB_NAME.search(n) or '\n' in q:
+                    continue
+                if looks_secret(q):
+                    rep['kept_secret'] += 1
+                    continue
+                files[os.path.relpath(q, p)] = (st.st_size, st.st_mtime_ns)
+        size = sum(x[0] for x in files.values())
+        item = {'path': m['path'], 'files': len(files), 'gb': round(size / GB, 2)}
+        rep['items'].append(item)
+        if not files or dry:
+            total += size
+            continue
+        work = tempfile.mkdtemp(prefix='offload-')
+        try:
+            src, send, dst = p, sorted(files), f"{conf['dest']}/{m['path']}"
+            if m.get('pack'):   # 작은 파일이 수천 개인 자리는 한 묶음으로(드라이브는 파일마다 느리다)
+                src = os.path.join(work, 'up')
+                os.makedirs(src)
+                send = [f'{now():%Y%m%d-%H%M%S}.tar.gz']
+                with tarfile.open(os.path.join(src, send[0]), 'w:gz') as tar:
+                    for rel in sorted(files):
+                        tar.add(os.path.join(p, rel), rel, recursive=False)
+                with tarfile.open(os.path.join(src, send[0])) as tar:   # 다시 읽어 크기까지 맞는 것만 옮긴 것으로 친다
+                    packed = {x.name for x in tar if x.name in files and x.size == files[x.name][0]}
+            lst, ok = os.path.join(work, 'files'), os.path.join(work, 'match')
+            with open(lst, 'w', encoding='utf-8') as f:
+                f.write('\n'.join(send) + '\n')
+            subprocess.run(['rclone', 'copy', src, dst, '--files-from-raw', lst, '--transfers', '4', '--drive-chunk-size', '8M', '--low-level-retries', '5', '-q'],
+                           capture_output=True, timeout=1500)
+            # 올리기가 일부 실패해도 아래 대조에서 맞은 파일만 지운다
+            subprocess.run(['rclone', 'check', src, dst, '--files-from-raw', lst, '--one-way', '--match', ok, '-q'], capture_output=True, timeout=600)
+            try:
+                with open(ok, encoding='utf-8') as f:
+                    match = set(f.read().split('\n')) & set(send)
+            except OSError:
+                match = set()
+            if m.get('pack'):
+                match = packed if match else set()
+        except (OSError, tarfile.TarError, subprocess.SubprocessError) as e:
+            item['err'] = type(e).__name__
+            match = set()
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        for rel in match:
+            q = os.path.join(p, rel)
+            try:
+                st = os.lstat(q)
+                if (st.st_size, st.st_mtime_ns) != files[rel]:   # 올리는 사이 바뀜 — 남긴다
+                    continue
+                os.remove(q)
+                rep['moved'] += 1
+                total += files[rel][0]
+            except OSError:
+                pass
+        item['moved'] = len(match)
+        rep['unverified'] += len(files) - len(match)
+    rep['gb'] = round(total / GB, 2)
+    rep['after'] = df('/')['pct']
+    print(('(시험) ' if dry else '') + f"서버 보관: {pct}% → {rep['after']}% · {rep['gb']}GB · 드라이브로 옮김 {rep['moved']}개 · 키로 보여 남김 {rep['kept_secret']} · 확인 안 돼 남김 {rep['unverified']}")
+    for i in rep['items']:
+        print('  ', json.dumps(i, ensure_ascii=False))
+    return rep
+
+
 def backup_age_days():
     """마지막으로 끝까지 성공한 드라이브 백업이 며칠 전인가(기록이 없으면 아주 오래된 것으로)."""
     try:
@@ -309,15 +525,31 @@ def write(path, obj):
     os.replace(path + '.tmp', path)
 
 
+def stuck_letter(t, moved, d):
+    big = sorted(((k, p) for k, p in du_k(ROOT, 2) if p != ROOT and p.count('/') - ROOT.count('/') == 2), reverse=True)[:8]
+    lines = '\n'.join(f'  - {mask(p)} {round(k / 1024 / 1024, 1)}GB' for k, p in big)
+    goal = '50% 아래' if moved['urgent'] else '70% 아래'
+    text = f"서버 디스크 {moved['pct']}% — 정해 둔 것을 드라이브로 옮긴 뒤 {d['pct']}%({goal} 목표). 더 비울 곳을 전략실이 봅니다"
+    notify(text)
+    p = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox', f"{t:%Y%m%d-%H%M}-서버-보관-{int(d['pct'])}.md")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(f"# {text}\n\n- 보낸 곳: 서버 disk-watch\n- 받는 곳: hq\n- 급함: 즉시\n"
+                f"- 할 일: core/ops/offload.json 목록만으로 {goal}가 안 됐다. 아래 큰 자리 가운데 당장 안 쓰는 것을 찾아 목록에 더하거나 원인 작업을 고친다. 목록 밖은 자동으로 지우지 않았다.\n"
+                f"- 큰 자리:\n{lines}\n- 읽을 파일: core/ops/disk.json, core/ops/offload.json, core/storage/README.md 1-1절\n- 마감: 없음\n- 회신 받을 곳: core/orders/replies/\n")
+
+
 def watch(a):
     t = now()
     gb = dead_bundles()
     clones = clean_clones()
     linked = dedupe_clones()
+    shared = share_objects(budget=600)
     if df('/')['pct'] >= 85:   # npm 내려받기 캐시는 다시 받으면 되는 것(12/23 약 1GB)
         cache = os.path.join(ROOT, 'home', '.npm', '_cacache')
         if os.path.isdir(cache) and not any(o.startswith(cache) for o in open_paths()):
             shutil.rmtree(cache, ignore_errors=True)
+    moved = offload() if df('/')['pct'] >= 70 else None
     d = df('/')
     state_p = os.path.join(ROOT, 'state', 'disk_watch.json')
     try:
@@ -332,6 +564,14 @@ def watch(a):
         rec['clones'] = clones
     if linked['gb']:
         rec['dedupe'] = linked
+    if shared['gb'] or shared['bad']:
+        rec['share'] = shared
+    if moved:
+        rec['offload'] = moved
+        if (moved['urgent'] and d['pct'] >= 50 or d['pct'] >= 70) and state.get('offload_stuck') != today:
+            # 목록만으로 못 내려감 — 억지로 지우지 않고 무엇이 큰지 알린다(하루 한 번)
+            state['offload_stuck'] = today
+            stuck_letter(t, moved, d)
     if d['pct'] >= 90:
         rec['level'] = 'high'
         rec['clean'] = clean(72)
@@ -400,6 +640,8 @@ def main():
     c = sp.add_parser('clean'); c.add_argument('--hours', type=float, default=48); c.add_argument('--dry', action='store_true'); c.add_argument('--prefix', action='append', help='이 이름으로 시작하는 항목만(여러 번)')
     w = sp.add_parser('watch'); w.add_argument('--out', required=True)
     sp.add_parser('dedupe')
+    o = sp.add_parser('offload'); o.add_argument('--dry', action='store_true'); o.add_argument('--urgent', action='store_true')
+    h = sp.add_parser('share'); h.add_argument('--dry', action='store_true'); h.add_argument('--min-mb', type=int, default=60)
     a = ap.parse_args()
     if a.cmd == 'survey':
         survey(a)
@@ -407,6 +649,10 @@ def main():
         clean(a.hours, a.dry, a.prefix)
     elif a.cmd == 'dedupe':
         dedupe_clones()
+    elif a.cmd == 'offload':
+        offload(a.dry, True if a.urgent else None)
+    elif a.cmd == 'share':
+        share_objects(a.min_mb, a.dry)
     else:
         watch(a)
 
