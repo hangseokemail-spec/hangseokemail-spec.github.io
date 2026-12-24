@@ -1,0 +1,7 @@
+/* 표지: n3.cover가 있는 호에만 첫 탭으로 나온다. 막대 높이는 값의 비율 그대로(0에서 시작). 글자가 12% 커져도 되게 막대와 글을 따로 놓는다 */
+function cover() {
+  const c = N3().cover, b = c.big, bars = (x, u) => { const m = Math.max(x[0][1], x[1][1]); return x.map(q => `<span class="${q[1] / m < .45 ? 'lo' : ''}" style="--h:${(q[1] / m * 100).toFixed(2)}%"><i>${esc(q[0])}</i><b>${q[1].toLocaleString('en', { maximumFractionDigits: 2 })}</b>${u ? `<small>${esc(u)}</small>` : ''}</span>`).join(''); };
+  const r = (b.a[1] / b.b[1] * 100).toFixed(3), facts = `<dl>${b.facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${NW(f[1])}</dd></div>`).join('')}</dl>`;
+  return `${day3()}<div class="cvr"><button class="cvm nofit" data-mu="${b.mu}" style="--r:${r}"><span class="cvt"><small>${esc(c.kick)}</small><strong class="ser">${c.title.map(esc).join('<br>')}</strong></span><span class="cva"><i>${esc(b.a[0])}</i><b>${b.a[1]}</b><small>${esc(b.unit)}</small></span><span class="cvb"><strong>${b.h.map(esc).join('<br>')}</strong>${facts}<em><span>${esc(b.gap)}</span></em><span class="cvn"><i>${esc(b.b[0])}</i><b>${b.b[1]}</b><small>${esc(b.unit)}</small></span></span></button><div class="cvf nofit">${facts}</div>
+<div class="cvl nofit">${c.rows.map(q => `<button class="pan" data-mu="${q.mu}"><span class="cvg"><small>${esc(q.cap)}</small><span class="cvs">${bars(q.bars, q.unit)}</span></span><span class="cvx"><strong class="ser">${NW(q.h)}</strong><u>${NW(q.p)}</u><em>${NW(q.so)}</em></span></button>`).join('')}</div></div>`;
+}

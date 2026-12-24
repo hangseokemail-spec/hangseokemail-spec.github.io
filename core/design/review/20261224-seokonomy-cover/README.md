@@ -1,9 +1,26 @@
 # 석코노미 막대 표지, 금융 프로젝트에 넘길 자료
 상태: 석스님 승인(12/24 22:53, 「이 표지로 열기」). 26일 호부터 맨 앞 탭
 
-- cover.patch: 허브 seokonomy/new/의 app.js, app.css에 바로 적용(12/24 main에서 git apply 확인). app.css?v=, app.js?v= 값은 올릴 때 바꿀 것.
+- 허브 `seokonomy/new/`의 app.js와 app.css는 고치지 않았습니다. 더할 것과 고칠 자리만 여기에 따로 둡니다.
+- cover.js: 더할 함수 하나. cover.css: app.css 맨 끝에 더할 것.
+- attach.py: `python3 attach.py <app.js와 app.css가 있는 폴더>`로 붙임. `--check`를 붙이면 자리만 확인. 자리가 하나라도 안 맞으면 아무것도 바꾸지 않음. 폴더를 다시 만든 뒤에도 다시 돌리면 됨.
 - cover.json: 제3호 시안 자료로 채운 본보기. 새 글 파일의 n3.cover에 넣음. 이 칸이 없으면 표지 탭 없이 지금처럼 「이번 주 핵심」부터 나옴(확인함).
 - 26일 호는 그날 확정 원고의 숫자로 다시 채울 것. 본보기 숫자를 그대로 쓰지 말 것.
+
+## 손으로 붙일 때 찾을 자리
+모두 app.js이고, 찾을 글은 지금 한 번씩만 나옵니다.
+
+| 자리 | 찾을 글 | 할 일 |
+|---|---|---|
+| essay() 앞의 estep | `const estep = e =>` | 바로 앞에 cover.js를 통째로 넣음 |
+| PG(탭마다 그리는 함수 목록) | `const PG = { must,` | `const PG = { cover, must,` |
+| 같은 줄의 T3(탭 이름) 앞 | `T3 = () => ['must',` | `T3 = () => (N3().cover ? [['cover', '표지']] : []).concat(['must',` |
+| 같은 줄의 T3 뒤 | `.map(k => [k, N3()[k].tab]).concat(` | `.map(k => [k, N3()[k].tab])).concat(` (괄호 하나 더) |
+| route() 주소 | `R.t = a === 'fore' \|\| PG[a] \|\|` | `PG[a]`를 `(PG[a] && (a !== 'cover' \|\| N3().cover))`로 |
+| route() 첫 화면 | `? a : 'must'; R.s` | `? a : N3().cover ? 'cover' : 'must'; R.s` |
+| #iss의 onchange | `v === now.date ? go('must')` | `v === now.date ? go(N3().cover ? 'cover' : 'must')` |
+
+cover.js가 쓰는 화면 쪽 도구: N3, day3, esc, NW, 그리고 누르면 글을 여는 data-mu(자세히 보기와 같은 것). cover.css가 쓰는 변수: --k(글자 배율), --g, --card, --ink, --ink2, --line, --serif(.ser).
 
 ## 숫자 고르기
 - 큰 막대: 이번 호 제목을 가장 잘 보여 주는 두 값. 단위가 같고 0부터 그려 비율이 그대로일 것. 앞 값이 뒤 값의 0.3~0.55배이면 제목 자리가 남음. 뒤 값이 더 커야 함.
