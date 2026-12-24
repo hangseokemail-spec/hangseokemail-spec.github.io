@@ -32,7 +32,7 @@ def strip(v):
 
 def main(out, public=False):
     if not os.path.isdir(pool.LEDGER + '/radar/cards_api'): raise SystemExit('어닝콜 카드가 있는 원장을 찾지 못했습니다. 카드 없이 만들면 판정이 달라지므로 멈춥니다: ' + pool.LEDGER)
-    L = engine.library(); today = dt.datetime.now(report.KST).date().isoformat(); os.makedirs(out + '/d', exist_ok=True) if not public else os.makedirs(out, exist_ok=True); I = []; log = {}; LR = []; SC = {}; until = []; asof = []; G = [{} for _ in range(8)]; root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    L = engine.library(); today = dt.datetime.now(report.KST).date().isoformat(); os.makedirs(out + '/d', exist_ok=True) if not public else os.makedirs(out, exist_ok=True); I = []; log = {}; GD = {}; LR = []; SC = {}; until = []; asof = []; G = [{} for _ in range(8)]; root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     T, sets = pool.screen()
     est = band.estimates(today); os.makedirs(out + '/band', exist_ok=True)
     for t in T:
@@ -50,7 +50,7 @@ def main(out, public=False):
             if o.get('entry'): log[t] |= dict(p='buy' if o['why'] == 'moat' else o['entry']) | reads(o.get('read'))   # p는 가격과 확인 항목만 본 옛 규칙(v1.1)의 답. 두 규칙과 두 AI를 나중에 같은 날 자료로 견준다
             if o.get('bad'): b['ckf'] = next((c for c in o['bad'] if c != 'fcf'), o['bad'][0])   # 순위 줄에 적을 까닭 하나
             sig = report.signal(o); sc = score.scores(o)
-            if sc: SC[t] = sc; until.append(sig['valid_until']); asof.append(sig['data_as_of']); LR.append(dict(ticker=t, name=o['name'], status='ok', entry=o['entry'], holder=o['holder'], label=sig['verdict']['label'], line=sig['verdict']['line'], price=round(o['price'], 2)))
+            if sc: v['gd'] = score.grades(o); GD[t] = [x[0] for x in v['gd']]; SC[t] = sc; until.append(sig['valid_until']); asof.append(sig['data_as_of']); LR.append(dict(ticker=t, name=o['name'], status='ok', entry=o['entry'], holder=o['holder'], label=sig['verdict']['label'], line=sig['verdict']['line'], price=round(o['price'], 2)))
         if t not in SC: LR.append(dict(ticker=t, name=o['name'], status='partial' if o['status'] == 'partial' else 'unsupported', reason=o.get('reason') or '값을 잴 수 없어 판정하지 않았습니다'))
         b = r4(b); b |= dict(er=round(o['er'], 6)) if o.get('er') is not None else {}; I.append(b)
     for t in sorted(set(sets['sp500']) - set(T)):   # 명단에는 있으나 공시에서 분기 매출을 읽지 못한 회사도 까닭과 함께 보인다
@@ -61,7 +61,7 @@ def main(out, public=False):
         if r['ticker'] in SC: r['scores'] = score.public(SC[r['ticker']])
     for b in I:
         if b['t'] in SC:
-            s = SC[b['t']]; b |= dict(sb=s['buy']['value'], rb=s['buy']['rank'], ss=s['sell']['value'], rs=s['sell']['rank'], ar=s['areas'], pb=[[p['points'], p['max']] for p in s['buy']['parts']], ps=[[p['points'], p['max']] for p in s['sell']['parts']], tx=[p['text'] for p in s['buy']['parts']])
+            s = SC[b['t']]; b |= dict(sb=s['buy']['value'], rb=s['buy']['rank'], ss=s['sell']['value'], rs=s['sell']['rank'], ar=s['areas'], pb=[[p['points'], p['max']] for p in s['buy']['parts']], ps=[[p['points'], p['max']] for p in s['sell']['parts']], tx=[p['text'] for p in s['buy']['parts']], gd=GD.get(b['t']))
             log[b['t']] |= dict(sb=s['buy']['value'], ss=s['sell']['value'], ar=s['areas'])   # 영역 점수도 남겨, 나중에 다른 몫으로 매긴 순위를 같은 날 자료로 견준다
     LR.sort(key=lambda r: -r['scores']['buy']['value'] if 'scores' in r else 1)
     json.dump(score.listing(LR, max(max(asof), min(until)), min(asof), now, f'{model.VERSION}/{engine.RULES}'), open(root + '/list.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)

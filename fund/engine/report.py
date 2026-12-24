@@ -25,15 +25,17 @@ def label(o):
 
 def line(o):
     if o['status'] == 'partial': return f"{o['reason'].rstrip('.')}. 그래서 사라거나 팔라는 판정을 하지 않습니다." if 'reason' in o else ''
-    e = f"지금 주가 {px(o['price'])}에 사면 매년 약 {pc(o['er'])}의 수익을 기대할 수 있다고 추정합니다."
+    e = f"지금 주가 {px(o['price'])}에 사면 매년 약 {pc(o['er'], 1)}의 수익을 기대할 수 있다고 추정합니다."
     if o['edge'] and o['entry'] == 'buy': e += f" 기준인 연 9%를 겨우 넘어, 종가가 {o['buy_px']:,.2f}달러를 넘으면 답이 '기다리세요'로 바뀝니다."
     elif o['edge'] and o['why'] != 'quality': e += ' 기준선에 바짝 붙어 있어 작은 변화에도 판정이 바뀔 수 있습니다.'
-    if o['entry'] == 'buy': return e + (' 기준인 연 9%를 넘고, ' if not o['edge'] else ' ') + ('두 AI가 어닝콜을 따로 읽고 모두 탄탄하다고 봤습니다.' if o.get('moat') else '확인 항목에서 크게 걸리는 것이 없습니다.')
+    if o['entry'] == 'buy': return e + (' 기준인 연 9%를 넘고, ' if not o['edge'] else ' ') + ('두 AI(클로드, 아스트라)가 어닝콜을 따로 읽고 모두 탄탄하다고 봤습니다.' if o.get('moat') else '확인 항목에서 크게 걸리는 것이 없습니다.')
     if o['why'] == 'moat':
         r = o['read']; return e + ' 가격은 맞지만 ' + (dict(none='아직 두 AI가 어닝콜을 읽지 않아, 해자를 확인할 때까지 사라고 하지 않습니다.', old='새 분기 어닝콜을 다시 읽을 때까지 사라고 하지 않습니다.').get(r['a']) or ('클로드와 아스트라의 답이 갈렸습니다. ' if r['a'] == 'split' else '두 AI 모두 더 확인해야 한다고 봅니다. ') + r['line'])
     if o['why'] == 'quality':
         b = [WHY[x] for x in o['bad']]; return e + (' 값은 되지만 ' if o['er'] >= engine.BUY else ' ') + b[0] + '.'
     if o['why'] == 'range': return e + f" 다만 낮게 잡으면 연 {pc(o['er_lo'])}라 추정 범위가 넓습니다."
+    # 계산한 값이 지금 주가의 3분의 1도 안 되면 그 숫자는 기다릴 가격이 아니다. 지금 주가가 무엇을 기대하는지로 말한다(석스님 2026-12-24 팔로알토 화면)
+    if o['buy_px'] < o['price'] / 3 and (o.get('g_need') or 0) > .05: return e + f" 연 9%를 벌려면 매출이 5년 동안 매년 {pc(o['g_need'])}씩 늘어야 하는데, 추정은 {pc(o['g5'])}입니다."
     return e + f" 연 9%를 기대하려면 {px(o['buy_px'])} 아래여야 합니다."
 
 
@@ -59,7 +61,7 @@ def reasons(o):
         cheap = p < .5; a(E if (cheap == good) else C, t, w['now'], '배', '공시 실적과 종가로 계산', o['price_d'])
     if 'er' in o:
         if good:
-            if o.get('moat'): a(C, '가장 센 반대: ' + (o['read'].get('brief') or o['read']['against']), None, '', f"{o['read']['call']} 어닝콜과 그 뒤의 소식", o['read']['call']); C.insert(0, C.pop())   # 맨 앞에
+            if o.get('moat'): a(C, '가장 걱정되는 점: ' + (o['read'].get('brief') or o['read']['against']), None, '', f"{o['read']['call']} 어닝콜과 그 뒤의 소식", o['read']['call']); C.insert(0, C.pop())   # 맨 앞에
             for c in [c for c in (o.get('said') or {}).get('changed', []) if c['kind'] == 'risk'][:2]: a(C, f"계산에 넣지 않은 위험: {c['text']}", None, '', f"{c['after']} 공시" if c.get('after') else f"{o['said']['date']} 어닝콜", c.get('after') or o['said']['date'])
             for x in o['bad']: a(C, WHY[x] + '.', None, '')
             if pc(o['er_lo']) != pc(o['er']): a(C, f"성장률과 이익률이 낮게 나오면 기대수익률은 연 {pc(o['er_lo'])}로 내려갑니다.", o['er_lo'] * 100, '%', est)
