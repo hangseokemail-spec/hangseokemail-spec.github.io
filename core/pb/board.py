@@ -178,12 +178,15 @@ def build(o, cfg):
             rows.append({'t': s['ticker'], 'n': s['name'], 'later': '계산하지 못해 답을 미룹니다.'})
     if len(broken) > .02 * len(subjects):
         raise ValueError(f'계산이 틀어진 회사가 {len(broken)}곳입니다({", ".join(broken[:5])})')
+    con = {t: ((v.get('read') or {}).get('brief') or '') for i in range(8) for t, v in read(os.path.join(HUB, 'fund', f'g{i}.json')).items()}
     for r in rows:                                          # 가격은 맞지만 어닝콜 확인이 남은 회사(펀더멘털 why=moat, 12/24 석스님 결정). 화면이 따로 모아 보인다
         x = listed[r['t']]
         if 'buy' in r and r['buy']['a'] == 'wait' and r['f'] == 'wait' and x.get('why') == 'moat':
             r['mt'] = x.get('rd') or '가격은 맞지만 어닝콜 확인이 아직 끝나지 않았습니다.'
             r['ms'] = x.get('rd1')                         # 좁은 칸에 쓰는 짧은 말(브리프)
             r['mk'] = x.get('rk')                          # none·old는 아직 읽지 않음, split·check는 읽었지만 통과 못 함
+        if 'buy' in r and r['buy']['a'] == 'buy' and con.get(r['t']):
+            r['con'] = con[r['t']]                         # 사세요 곁에 늘 가장 센 반대를 보인다
     ok, later = [r for r in rows if 'buy' in r], [{k: r[k] for k in ('t', 'n', 'later')} for r in rows if 'buy' not in r]
     if len(ok) < o.least:
         raise ValueError(f'점수를 매긴 회사가 {len(ok)}곳뿐입니다. 앞의 점수판을 그대로 둡니다')
