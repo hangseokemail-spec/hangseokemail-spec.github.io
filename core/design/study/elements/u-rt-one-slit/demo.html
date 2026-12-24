@@ -1,47 +1,45 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><title>섬일까 고래일까</title>
 <style>
-*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:#0c0d0e;font-family:Pretendard,"Noto Sans KR",sans-serif;position:relative;user-select:none}
+*{margin:0;box-sizing:border-box}body{width:1366px;height:1024px;overflow:hidden;background:#f3e6cf;font-family:Pretendard,"Noto Sans KR",sans-serif;position:relative;user-select:none;-webkit-user-select:none;color:#fff}
 svg{position:absolute;inset:0}
-.w{position:absolute;left:196px;width:974px;background-color:#131415;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.42'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E");transition:transform 900ms cubic-bezier(.7,0,.2,1)}
-#t{top:0;height:432px;border-bottom:3px solid #050505}#t:after{content:'';position:absolute;left:0;right:0;top:432px;height:26px;background:linear-gradient(rgba(20,8,0,.5),rgba(20,8,0,0))}
-#b{top:576px;height:448px;border-top:5px solid #2e2a25}
-.open #t{transform:translateY(-520px)}.open #b{transform:translateY(480px)}
-button{position:absolute;top:0;width:196px;height:1024px;border:0;background:linear-gradient(#1b1d1e,#101112);color:#f2efe9;font:800 66px/1 Pretendard,"Noto Sans KR",sans-serif;letter-spacing:-.04em;cursor:pointer;transition:transform 900ms cubic-bezier(.7,0,.2,1),color .2s}
-button span{position:absolute;left:0;right:0;top:478px}
-body.mv button:hover,button:focus-visible{color:#ffb347;outline:0}
-#l{left:0;background:linear-gradient(90deg,#141617 30%,#33251a 76%,#c07f36)}#r{right:0;background:linear-gradient(270deg,#141617 30%,#33251a 76%,#c07f36)}
-.open #l{transform:translateX(-200px)}.open #r{transform:translateX(200px)}
-#q{position:absolute;left:0;right:0;top:208px;text-align:center;font-size:76px;font-weight:800;letter-spacing:-.045em;line-height:1.2;color:#f7f2e8}#g{position:absolute;left:0;right:0;top:64px;text-align:center;font-size:25px;font-weight:500;color:#e2dccf}
-#c{position:absolute;left:0;right:0;top:232px;text-align:center;font-size:24px;font-weight:600;color:#3a1408;opacity:0;transition:opacity .4s .7s;pointer-events:none}.open #c{opacity:1}
-#a{position:absolute;left:0;right:0;top:88px;text-align:center;font-size:120px;font-weight:800;letter-spacing:-.05em;color:#3a1408;opacity:0;transition:opacity .4s .7s;pointer-events:none}
-.open #a{opacity:1}
+/* 막은 덩어리: 화면 폭의 71%. 가운데보다 아래에 물 높이로 한 줄만 텄다 */
+.w{position:absolute;left:198px;width:970px;background:#b5331d;transition:transform 900ms cubic-bezier(.7,0,.2,1)}
+#t{top:0;height:566px}#t:after{content:'';position:absolute;left:0;right:0;top:566px;height:22px;background:#5f1509;clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,26px 100%)}
+#b{top:774px;height:250px}#b:before{content:'';position:absolute;left:0;right:0;top:-20px;height:20px;background:#dd6a4d;clip-path:polygon(26px 0,calc(100% - 26px) 0,100% 100%,0 100%)}
+.open #t{transform:translateY(-600px)}.open #b{transform:translateY(300px)}
+#q{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:104px;font-weight:300;letter-spacing:-.05em;line-height:1.16}
+/* 양옆 통로의 문. 손잡이가 있고, 누르면 경첩 쪽으로 접히며 열린다 */
+.p{position:absolute;top:0;width:198px;height:1024px;background:#f3e6cf;transition:transform 900ms cubic-bezier(.7,0,.2,1)}#pl{left:0}#pr{right:0}
+.p i{position:absolute;left:0;right:0;top:940px;bottom:0;background:#cdb58d}
+button{position:absolute;left:20px;top:250px;width:158px;height:690px;border:0;background:#17474f;color:#fff;font:800 60px/1 Pretendard,"Noto Sans KR",sans-serif;letter-spacing:-.04em;cursor:pointer;transition:transform 450ms cubic-bezier(.5,0,.2,1),background .15s;box-shadow:0 0 0 9px #fff8ea}
+#l{transform-origin:0 50%}#r{transform-origin:100% 50%}
+button span{position:absolute;left:0;right:0;top:150px}button:after{content:'';position:absolute;top:350px;width:15px;height:120px;border-radius:8px;background:#ffc64a}#l:after{right:18px}#r:after{left:18px}
+body.mv button:hover,button:focus-visible{background:#0c6a72;outline:0}body.mv button:hover{transform:perspective(900px) rotateY(var(--a))}#l{--a:-16deg}#r{--a:16deg}
+.go{transform:perspective(900px) rotateY(calc(var(--a)*4.6))!important}
+.open #pl{transform:translateX(-210px)}.open #pr{transform:translateX(210px)}
+#a,#c{position:absolute;left:0;right:0;text-align:center;color:#0d3440;opacity:0;transition:opacity .4s .7s;pointer-events:none}
+#a{top:120px;font-size:132px;font-weight:300;letter-spacing:-.05em}#c{top:300px;font-size:26px;font-weight:500}
+.open #a,.open #c{opacity:1}
 </style><body>
 <svg viewBox="0 0 1366 1024" width="1366" height="1024">
-<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9d4d"/><stop offset=".75" stop-color="#ffc26b"/><stop offset="1" stop-color="#ffe0a0"/></linearGradient>
-<linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f8a86"/><stop offset=".5" stop-color="#0a5f6c"/><stop offset="1" stop-color="#07303f"/></linearGradient>
-<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15252d"/><stop offset=".45" stop-color="#1d3c49"/><stop offset="1" stop-color="#2b5866"/></linearGradient>
-<linearGradient id="ry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9f0dc" stop-opacity=".34"/><stop offset="1" stop-color="#b9f0dc" stop-opacity="0"/></linearGradient>
-<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#119a92" stop-opacity=".42"/><stop offset="1" stop-color="#0f8a86" stop-opacity="0"/></linearGradient><clipPath id="u"><rect y="532" width="1366" height="492"/></clipPath></defs>
-<rect width="1366" height="534" fill="url(#s)"/><circle cx="905" cy="520" r="128" fill="#fff3cf"/>
-<g fill="#e88a43" opacity=".5"><path d="M0 532v-26q90-24 190 0t290 26zM1010 532q70-34 170-20t186-14v34z"/></g>
-<rect y="532" width="1366" height="492" fill="url(#d)"/>
-<g fill="url(#ry)" clip-path="url(#u)"><path d="M800 532h70l-150 492h-150zM930 532h90l60 492h-190zM1100 532h40l190 492h-110z"/></g>
-<!-- 고래: 등은 물 위 48, 몸은 물 아래 330 -->
-<g><path id="wh" fill="url(#k)" d="M228 690C262 588 420 492 610 486C800 480 948 556 1052 610C1112 640 1150 622 1174 578C1186 556 1196 540 1214 534C1210 566 1216 584 1238 602C1262 620 1290 622 1318 616C1298 652 1250 672 1200 668C1160 668 1130 700 1068 738C960 806 800 858 610 862C400 866 232 806 228 690Z"/>
-<path fill="#8fb9b4" d="M233 716C330 748 470 752 610 742C700 736 790 770 860 806C780 842 700 860 610 862C410 866 252 812 233 716Z"/>
-<g stroke="#4f8286" stroke-width="4" fill="none" stroke-linecap="round"><path d="M262 762q170 34 420 6M300 792q180 30 440 2M356 820q170 22 390 6"/></g>
-<path fill="#132a34" d="M560 752C600 800 610 870 566 948C540 900 480 850 470 770Z"/>
-<path d="M232 706Q330 732 420 716" stroke="#0c1a20" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="430" cy="690" r="9" fill="#0b1418"/><circle cx="433" cy="687" r="3" fill="#dff"/></g>
-<rect y="532" width="1366" height="150" fill="url(#w)"/>
-<g stroke="#fff0c4" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M0 533H372M842 533H1366"/><path d="M780 545h250M830 556h150M868 567h80" opacity=".7"/></g>
-<g fill="#26343a"><path d="M1086 470q16-16 30-2 14-14 30 2-18-6-30 8-12-14-30-8zM1150 494q12-12 22-2 10-10 22 2-13-4-22 6-9-10-22-6z"/></g>
+<defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1597a0"/><stop offset="1" stop-color="#064a5e"/></linearGradient><clipPath id="up"><rect width="1366" height="690"/></clipPath><clipPath id="dn"><rect y="690" width="1366" height="334"/></clipPath></defs>
+<rect width="1366" height="692" fill="#cdeaf0"/><g fill="#fff"><path d="M150 610q30-44 84-30 40-50 100-14 60-12 74 44zM1010 628q26-36 70-24 36-40 88-10 48-8 60 34z"/></g>
+<rect y="690" width="1366" height="334" fill="url(#d)"/>
+<g id="wh"><path id="body" d="M214 850C240 740 400 632 600 622C800 614 950 700 1056 752C1114 778 1150 760 1174 716C1186 694 1200 676 1220 668C1218 702 1224 720 1246 738C1270 756 1298 758 1328 750C1308 788 1256 810 1204 806C1164 800 1132 836 1070 872C960 940 800 988 610 990C396 994 218 966 214 850Z"/></g>
+<g clip-path="url(#up)"><use href="#body" fill="#26343b"/><path d="M400 678Q480 636 600 630T800 660" stroke="#5a6c73" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+<g clip-path="url(#dn)"><use href="#body" fill="#0c5566"/>
+<g id="deep"><path fill="#a9d3cf" d="M217 870C310 898 460 900 600 890C700 884 790 904 862 936C780 970 700 988 610 990C404 992 226 966 217 870Z"/>
+<g stroke="#5f9a9b" stroke-width="4" fill="none" stroke-linecap="round"><path d="M250 906q170 28 420 4M290 934q180 24 440 4M350 960q170 18 390 6"/></g>
+<path fill="#083d4b" d="M556 884C600 922 616 976 580 1022C540 1000 482 960 468 898Z"/>
+<path d="M217 862Q320 886 412 868" stroke="#062c37" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="424" cy="838" r="10" fill="#042029"/><circle cx="427" cy="835" r="3.4" fill="#eff"/></g></g>
+<g stroke="#effcfb" stroke-width="5" stroke-linecap="round"><path d="M0 690H392M828 690H1366"/></g><g stroke="#8fd6d6" stroke-width="4" stroke-linecap="round"><path d="M250 716h90M900 712h150M960 730h70M420 722h60"/></g>
 </svg>
-<div class="w" id="t"><p id="q">물 위로 솟은 것,<br>무엇일까?</p></div><div class="w" id="b"><p id="g">섬과 고래 가운데 하나를 누르면 벽이 열린다</p></div>
-<button id="l"><span>섬</span></button><button id="r"><span>고래</span></button><div id="a"></div><div id="c">아무 데나 누르면 벽이 다시 닫힌다</div>
+<div class="w" id="t"><p id="q">물 위로 솟은 것,<br>섬일까 고래일까</p></div><div class="w" id="b"></div>
+<div class="p" id="pl"><i></i><button id="l"><span>섬</span></button></div><div class="p" id="pr"><i></i><button id="r"><span>고래</span></button></div><div id="a"></div><div id="c">아무 데나 누르면 벽이 닫힌다</div>
 <script>
 const B=document.body,A=document.getElementById('a');let o=0;addEventListener('pointermove',e=>{if(e.clientX>1)B.classList.add('mv')});
-const go=w=>e=>{e.stopPropagation();o=1;A.textContent=w?'맞다, 고래다':'아니, 고래다';B.classList.add('open')};
+const go=w=>e=>{e.stopPropagation();if(o)return;o=1;A.textContent=w?'맞다, 고래다':'아니, 고래다';e.currentTarget.classList.add('go');setTimeout(()=>B.classList.add('open'),320)};
 l.onclick=go(0);r.onclick=go(1);
-B.onclick=()=>{if(o){o=0;B.classList.remove('open')}};
+B.onclick=()=>{if(o&&B.classList.contains('open')){o=0;B.classList.remove('open');[l,r].forEach(b=>b.classList.remove('go'))}};
 if(location.hash=='#open')r.click();
 </script></body></html>
