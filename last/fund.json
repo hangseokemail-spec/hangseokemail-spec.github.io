@@ -1,8 +1,8 @@
 {
- "at": "2026-12-24T22:47:03+09:00",
- "main": false,
- "commit": "a645656ac018",
- "hash": "8040c476e104a3ab",
+ "at": "2026-12-24T22:58:21+09:00",
+ "main": true,
+ "commit": "12023ca4de0c",
+ "hash": "f80071a5de7ff307",
  "ok": false,
  "parts": 6,
  "list": [
@@ -122,7 +122,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0007.jpg",
+     "shot": "fund-webkit-아이폰-390-0008.jpg",
      "frame": ""
     }
    ]
@@ -157,7 +157,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0007.jpg",
+     "shot": "fund-webkit-아이폰-390-0008.jpg",
      "frame": ""
     }
    ]
@@ -206,14 +206,15 @@
    "k": "여는 괄호 뒤에서 줄이 갈라짐",
    "a": "div>small",
    "b": "",
-   "n": 41,
+   "n": 42,
    "known": true,
    "sizes": {
     "아이폰-320": 18,
     "아이폰-390": 9,
     "아이폰-430": 6,
-    "아이폰-375-낮음": 2,
+    "윈도우-작음": 1,
     "아이폰-390-높음": 2,
+    "아이폰-375-낮음": 2,
     "아이폰-클로드앱": 4
    },
    "ex": [
@@ -235,7 +236,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0034.jpg",
+     "shot": "fund-webkit-아이폰-320-0037.jpg",
      "frame": ""
     }
    ]
@@ -246,11 +247,12 @@
    "k": "문단 속 낱말이 줄에서 갈라짐",
    "a": "div>small",
    "b": "",
-   "n": 23,
+   "n": 24,
    "known": true,
    "sizes": {
     "아이폰-320": 21,
-    "아이폰-390": 2
+    "아이폰-390": 2,
+    "아이패드-사파리": 1
    },
    "ex": [
     {
@@ -307,7 +309,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0013.jpg",
+     "shot": "fund-webkit-아이폰-390-0015.jpg",
      "frame": ""
     }
    ]
@@ -326,8 +328,8 @@
     "아이폰-320": 4,
     "아이패드11": 2,
     "아이폰-390-높음": 1,
-    "아이폰-430": 1,
     "윈도우-1920": 1,
+    "아이폰-430": 1,
     "아이폰-클로드앱": 3
    },
    "ex": [
@@ -349,7 +351,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-윈도우-2560-0384.jpg",
+     "shot": "fund-webkit-윈도우-2560-0390.jpg",
      "frame": ""
     }
    ]
@@ -365,8 +367,8 @@
    "sizes": {
     "아이폰-390": 4,
     "아이폰-320": 6,
-    "아이폰-375-낮음": 2,
     "아이폰-390-높음": 1,
+    "아이폰-375-낮음": 2,
     "아이폰-클로드앱": 1
    },
    "ex": [
@@ -388,147 +390,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0481.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "small>i.to",
-   "b": "div.col.w>ul.list.wl",
-   "n": 11,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 11
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "사세요",
-     "t2": "",
-     "px": 11.6,
-     "box": [
-      28,
-      518,
-      39,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0560.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "li>small",
-   "b": "div.col.w>ul.list.wl",
-   "n": 11,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 11
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "지금 탈락 1개, 363달러",
-     "t2": "",
-     "px": 12.6,
-     "box": [
-      78,
-      518,
-      143,
-      16
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0560.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "칸에 다 못 담음",
-   "a": "small>span.nb",
-   "b": "div.col.w>ul.list.wl",
-   "n": 11,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 11
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "조건이 맞으면 어닝콜을 읽음",
-     "t2": "",
-     "px": 38,
-     "box": [
-      28,
-      540,
-      167,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0560.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "li>b",
-   "b": "div.col.w>ul.list.wl",
-   "n": 11,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 11
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "지금보다 −16%",
-     "t2": "",
-     "px": 20.6,
-     "box": [
-      474,
-      432,
-      225,
-      32
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0560.jpg",
+     "shot": "fund-webkit-아이폰-390-0493.jpg",
      "frame": ""
     }
    ]
@@ -568,7 +430,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0495.jpg",
+     "shot": "fund-webkit-아이폰-390-0505.jpg",
      "frame": ""
     }
    ]
@@ -604,7 +466,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0502.jpg",
+     "shot": "fund-webkit-아이폰-320-0506.jpg",
      "frame": ""
     }
    ]
@@ -645,7 +507,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-클로드앱-0396.jpg",
+     "shot": "fund-webkit-아이패드-클로드앱-0407.jpg",
      "frame": ""
     }
    ]
@@ -687,7 +549,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-사파리-0590.jpg",
+     "shot": "fund-webkit-아이패드-사파리-0589.jpg",
      "frame": ""
     }
    ]
@@ -722,7 +584,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-430-0516.jpg",
+     "shot": "fund-webkit-아이폰-430-0510.jpg",
      "frame": ""
     }
    ]
@@ -759,7 +621,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0450.jpg",
+     "shot": "fund-webkit-아이폰-320-0462.jpg",
      "frame": ""
     }
    ]
@@ -797,7 +659,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0628.jpg",
+     "shot": "fund-webkit-아이폰-390-0638.jpg",
      "frame": ""
     }
    ]
@@ -832,42 +694,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0450.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "svg#yrs>text",
-   "b": "svg#yrs>text",
-   "n": 3,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 3
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/fund/#adi",
-     "trail": "이익률",
-     "live": false,
-     "t": "2022",
-     "t2": "2023",
-     "px": 9,
-     "box": [
-      43,
-      582,
-      3,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-아이폰-320-0483.jpg",
+     "shot": "fund-webkit-아이폰-320-0462.jpg",
      "frame": ""
     }
    ]
@@ -902,7 +729,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-1042.jpg",
+     "shot": "fund-webkit-아이폰-320-1045.jpg",
      "frame": ""
     }
    ]
@@ -937,42 +764,42 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0084.jpg",
+     "shot": "fund-webkit-아이폰-320-0086.jpg",
      "frame": ""
     }
    ]
   },
   {
    "engine": "webkit",
-   "lv": "막음",
-   "k": "화면 바닥에서 잘림",
-   "a": "span>small",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.mind>p",
    "b": "",
    "n": 2,
    "known": true,
    "sizes": {
-    "윈도우-작음": 2
+    "아이폰-430": 2
    },
    "ex": [
     {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "해자",
+     "size": "아이폰-430",
+     "url": "/fund/",
+     "trail": "2태피스트리TPR · 코치·케이트스페이드$123$136사세요9.7% 쌈8",
      "live": false,
-     "t": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
+     "t": ". 종가가 135. / 93달러를 넘으면",
      "t2": "",
-     "px": 3.8,
+     "px": 0,
      "box": [
-      152,
-      606,
-      448,
-      18
+      16,
+      176,
+      334,
+      41
      ],
      "off": [
       0,
       0
      ],
-     "shot": "fund-webkit-윈도우-작음-0578.jpg",
+     "shot": "fund-webkit-아이폰-430-0222.jpg",
      "frame": ""
     }
    ]
@@ -980,104 +807,35 @@
   {
    "engine": "webkit",
    "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>b.st.na",
-   "b": "footer#foot.s",
+   "k": "줄이 문장 부호로 시작함",
+   "a": "div.col>p.rn",
+   "b": "",
    "n": 2,
    "known": true,
    "sizes": {
-    "윈도우-작음": 2
+    "아이폰-375-낮음": 1,
+    "아이폰-390-높음": 1
    },
    "ex": [
     {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "해자",
+     "size": "아이폰-375-낮음",
+     "url": "/fund/#/trust",
+     "trail": "",
      "live": false,
-     "t": "확인 전",
-     "t2": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "px": 7.5,
-     "box": [
-      50,
-      595,
-      48,
-      8
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0578.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "footer#foot.s",
-   "b": "span>small",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "t2": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
-     "px": 2.7,
-     "box": [
-      152,
-      606,
-      373,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0578.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "footer#foot.s",
-   "b": "li>b.st.na",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
+     "t": "회사에 최대 5% / , 거래 비용은 사",
      "t2": "",
-     "px": 91.5,
+     "px": 0,
      "box": [
-      119,
-      595,
-      1,
-      14
+      16,
+      774,
+      291,
+      36
      ],
      "off": [
       0,
       0
      ],
-     "shot": "fund-webkit-윈도우-작음-0578.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0374.jpg",
      "frame": ""
     }
    ]
@@ -1113,7 +871,78 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0890.jpg",
+     "shot": "fund-webkit-아이폰-390-0904.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "줄이 문장 부호로 시작함",
+   "a": "div.ms>p.mq.s",
+   "b": "",
+   "n": 2,
+   "known": true,
+   "sizes": {
+    "아이폰-390": 1,
+    "아이폰-클로드앱": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-390",
+     "url": "/fund/#c",
+     "trail": "고객",
+     "live": false,
+     "t": "순이익의 약 16% / . 카드 이자 상한",
+     "t2": "",
+     "px": 0,
+     "box": [
+      16,
+      493,
+      269,
+      42
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-webkit-아이폰-390-0912.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "줄이 문장 부호로 시작함",
+   "a": "div.col>p.mq",
+   "b": "",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-375-낮음": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-375-낮음",
+     "url": "/fund/#acn",
+     "trail": "내 몫",
+     "live": false,
+     "t": "영업이익은 35% / , 한 주에 남는",
+     "t2": "",
+     "px": 0,
+     "box": [
+      16,
+      404,
+      285,
+      45
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-webkit-아이폰-375-낮음-0664.jpg",
      "frame": ""
     }
    ]
@@ -1148,777 +977,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0791.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "p.mq>tf-n",
-   "b": "span>b",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "다.",
-     "t2": "나빠지는 신호",
-     "px": 5,
-     "box": [
-      723,
-      505,
-      18,
-      5
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "div.ms>p.mq.s",
-   "b": "li>span",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "근거: 1월 말 빚 145억 달러, 3분기 이자 4억 7천만 달러",
-     "t2": "인수한 회사를 뺀 앱 매출이",
-     "px": 4,
-     "box": [
-      50,
-      532,
-      178,
-      4
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "div.ms>p.mq.s",
-   "b": "span>tf-n",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "근거: 1월 말 빚 145억 달러, 3분기 이자 4억 7천만 달러",
-     "t2": "8%",
-     "px": 3,
-     "box": [
-      228,
-      533,
-      24,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>span",
-   "b": "p.mq.s>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "유료 사용자 수나 고객당 매출이 줄지 않았다는 숫자가 나옵니",
-     "t2": "다른 의",
-     "px": 2.4,
-     "box": [
-      475,
-      545,
-      41,
-      2
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>span",
-   "b": "tf-n>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "유료 사용자 수나 고객당 매출이 줄지 않았다는 숫자가 나옵니",
-     "t2": "견:",
-     "px": 2.4,
-     "box": [
-      516,
-      545,
-      16,
-      2
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "span>tf-n",
-   "b": "p.mq.s>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "2027년 3월",
-     "t2": "안팎으로 전년과 같고 비싼 AI 요금제로 옮긴",
-     "px": 2.4,
-     "box": [
-      721,
-      545,
-      85,
-      2
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "p.mq.s>tf-l",
-   "b": "li>span",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "안팎으로 전년과 같고 비싼 AI 요금제로 옮긴",
-     "t2": "에 못 미칩니",
-     "px": 2.6,
-     "box": [
-      721,
-      556,
-      41,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "p.mq.s>tf-l",
-   "b": "span>tf-n",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "안팎으로 전년과 같고 비싼 AI 요금제로 옮긴",
-     "t2": "다.",
-     "px": 2.6,
-     "box": [
-      762,
-      556,
-      18,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "tf-n>tf-l",
-   "b": "li>em",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "250억 달러를",
-     "t2": "그럴 가능성",
-     "px": 2.6,
-     "box": [
-      1233,
-      556,
-      18,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "p.mq.s>tf-l",
-   "b": "li>em",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "빌려 주식 수를",
-     "t2": "그럴 가능성",
-     "px": 2.6,
-     "box": [
-      1255,
-      556,
-      42,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>span",
-   "b": "div.ms>p.mq.s",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "에 못 미칩니",
-     "t2": "고객이 계속 돈을 낸다고 봤습니",
-     "px": 6.8,
-     "box": [
-      721,
-      564,
-      41,
-      7
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "span>tf-n",
-   "b": "div.ms>p.mq.s",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "다.",
-     "t2": "고객이 계속 돈을 낸다고 봤습니",
-     "px": 6.8,
-     "box": [
-      762,
-      564,
-      18,
-      7
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>em",
-   "b": "p.mq.s>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "그럴 가능성",
-     "t2": "줄인 효과가 큽니다. 주식으로 준 보수까지 비용으로 빼면 올해 9개월 동",
-     "px": 5.8,
-     "box": [
-      1233,
-      564,
-      64,
-      6
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "div.col>p.mq",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "사용자 수가 늘었는지는 밝히지 않았습니",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 15,
-     "box": [
-      475,
-      495,
-      192,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "p.mq>tf-n",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "다.",
-     "t2": "나빠지는 신호 2027년 3월 초까지 환율을 뺀 4분기 계약 잔액 증가율",
-     "px": 15,
-     "box": [
-      723,
-      495,
-      18,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "div.ms>p.mq.s",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "근거: 1월 말 빚 145억 달러, 3분기 이자 4억 7천만 달러",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 15,
-     "box": [
-      28,
-      521,
-      308,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "p.mq.s>tf-l",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "다른 의",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 14,
-     "box": [
-      475,
-      545,
-      41,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "tf-n>tf-l",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "견:",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 13,
-     "box": [
-      516,
-      545,
-      16,
-      13
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "p.mq.s>tf-n",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "4.",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 11,
-     "box": [
-      543,
-      565,
-      12,
-      11
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "span>b",
-   "b": "div.ms>p.mq.s",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "탄탄으로 바뀌려면",
-     "t2": "근거: 1월 말 빚 145억 달러, 3분기 이자 4억 7천만 달러",
-     "px": 0.3,
-     "box": [
-      50,
-      505,
-      121,
-      31
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "em>b",
-   "b": "tf-n>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "30%",
-     "t2": "250억 달러를",
-     "px": -1.1,
-     "box": [
-      1214,
-      510,
-      102,
-      49
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "em>b",
-   "b": "p.mq.s>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "30%",
-     "t2": "빌려 주식 수를",
-     "px": -0.1,
-     "box": [
-      1214,
-      510,
-      102,
-      49
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0849.jpg",
+     "shot": "fund-webkit-아이폰-390-0787.jpg",
      "frame": ""
     }
    ]
@@ -1954,7 +1013,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0010.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0011.jpg",
      "frame": ""
     }
    ]
@@ -1994,7 +1053,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-높음-0007.jpg",
+     "shot": "fund-webkit-아이폰-390-높음-0009.jpg",
      "frame": ""
     }
    ]
@@ -2038,7 +1097,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-높음-0007.jpg",
+     "shot": "fund-webkit-아이폰-390-높음-0009.jpg",
      "frame": ""
     }
    ]
@@ -2073,7 +1132,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0526.jpg",
+     "shot": "fund-webkit-아이폰-390-0528.jpg",
      "frame": ""
     }
    ]
@@ -2084,7 +1143,7 @@
    "k": "여는 괄호 뒤에서 줄이 갈라짐",
    "a": "div>small",
    "b": "",
-   "n": 32,
+   "n": 33,
    "known": true,
    "sizes": {
     "아이폰-375-낮음": 5,
@@ -2092,7 +1151,8 @@
     "아이폰-320": 8,
     "아이폰-430": 6,
     "아이폰-390": 6,
-    "아이폰-클로드앱": 2
+    "아이폰-클로드앱": 2,
+    "윈도우-작음": 1
    },
    "ex": [
     {
@@ -2113,7 +1173,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0423.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0415.jpg",
      "frame": ""
     }
    ]
@@ -2156,7 +1216,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-윈도우-1690-0372.jpg",
+     "shot": "fund-webkit-윈도우-1690-0373.jpg",
      "frame": ""
     }
    ]
@@ -2192,7 +1252,42 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0010.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0011.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.mind>p",
+   "b": "",
+   "n": 19,
+   "known": true,
+   "sizes": {
+    "아이폰-430": 19
+   },
+   "ex": [
+    {
+     "size": "아이폰-430",
+     "url": "/fund/#c",
+     "trail": "",
+     "live": false,
+     "t": ". 종가가 149. / 44달러를 넘으면",
+     "t2": "",
+     "px": 0,
+     "box": [
+      16,
+      176,
+      343,
+      41
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-webkit-아이폰-430-0793.jpg",
      "frame": ""
     }
    ]
@@ -2231,7 +1326,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0430.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0426.jpg",
      "frame": ""
     }
    ]
@@ -2271,7 +1366,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0447.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0439.jpg",
      "frame": ""
     }
    ]
@@ -2310,48 +1405,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0059.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "svg>text",
-   "b": "svg>path",
-   "n": 9,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 1,
-    "아이패드-홈화면앱": 1,
-    "윈도우-1555": 1,
-    "윈도우-2560": 1,
-    "윈도우-작음": 1,
-    "아이폰-375-낮음": 2,
-    "아이폰-390-높음": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/fund/#adi",
-     "trail": "과거 수준",
-     "live": false,
-     "t": "70배",
-     "t2": "",
-     "px": 9,
-     "box": [
-      1174,
-      355,
-      0,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-아이패드-클로드앱-낮음-0388.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0060.jpg",
      "frame": ""
     }
    ]
@@ -2392,7 +1446,47 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-사파리-0525.jpg",
+     "shot": "fund-webkit-아이패드-사파리-0524.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg>text",
+   "b": "svg>path",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 1,
+    "아이패드-홈화면앱": 1,
+    "윈도우-1555": 1,
+    "윈도우-2560": 1,
+    "아이폰-375-낮음": 2,
+    "아이폰-390-높음": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/fund/#adi",
+     "trail": "과거 수준",
+     "live": false,
+     "t": "70배",
+     "t2": "",
+     "px": 9,
+     "box": [
+      1174,
+      355,
+      0,
+      14
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-webkit-아이패드-클로드앱-낮음-0387.jpg",
      "frame": ""
     }
    ]
@@ -2427,7 +1521,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0552.jpg",
+     "shot": "fund-webkit-아이폰-320-0547.jpg",
      "frame": ""
     }
    ]
@@ -2463,7 +1557,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-높음-0007.jpg",
+     "shot": "fund-webkit-아이폰-390-높음-0009.jpg",
      "frame": ""
     }
    ]
@@ -2498,7 +1592,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-430-0558.jpg",
+     "shot": "fund-webkit-아이폰-430-0561.jpg",
      "frame": ""
     }
    ]
@@ -2533,7 +1627,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0552.jpg",
+     "shot": "fund-webkit-아이폰-320-0547.jpg",
      "frame": ""
     }
    ]
@@ -2570,147 +1664,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0577.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "small>i.to",
-   "b": "div.col.w>ul.list.wl",
-   "n": 4,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 4
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "사세요",
-     "t2": "",
-     "px": 11.6,
-     "box": [
-      28,
-      518,
-      39,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0613.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "li>small",
-   "b": "div.col.w>ul.list.wl",
-   "n": 4,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 4
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "지금 497달러",
-     "t2": "",
-     "px": 11.6,
-     "box": [
-      78,
-      519,
-      83,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0613.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "칸에 다 못 담음",
-   "a": "small>span.nb",
-   "b": "div.col.w>ul.list.wl",
-   "n": 4,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 4
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "조건이 맞으면 어닝콜을 읽음",
-     "t2": "",
-     "px": 38,
-     "box": [
-      28,
-      540,
-      167,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0613.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "li>b",
-   "b": "div.col.w>ul.list.wl",
-   "n": 4,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 4
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "지금보다 −93%",
-     "t2": "",
-     "px": 20.6,
-     "box": [
-      474,
-      432,
-      225,
-      32
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0613.jpg",
+     "shot": "fund-webkit-아이폰-390-0581.jpg",
      "frame": ""
     }
    ]
@@ -2745,7 +1699,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-윈도우-1555-0310.jpg",
+     "shot": "fund-webkit-윈도우-1555-0315.jpg",
      "frame": ""
     }
    ]
@@ -2780,7 +1734,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0456.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0450.jpg",
      "frame": ""
     }
    ]
@@ -2817,182 +1771,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-클로드앱-0482.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "svg#yrs>text",
-   "b": "svg#yrs>text",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/fund/#panw",
-     "trail": "이익률",
-     "live": false,
-     "t": "2022",
-     "t2": "2023",
-     "px": 9,
-     "box": [
-      43,
-      582,
-      3,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-아이폰-320-0531.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "화면 바닥에서 잘림",
-   "a": "span>small",
-   "b": "",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "해자",
-     "live": false,
-     "t": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
-     "t2": "",
-     "px": 3.8,
-     "box": [
-      152,
-      606,
-      448,
-      18
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0622.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>b.st.na",
-   "b": "footer#foot.s",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "해자",
-     "live": false,
-     "t": "확인 전",
-     "t2": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "px": 7.5,
-     "box": [
-      50,
-      595,
-      48,
-      8
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0622.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "footer#foot.s",
-   "b": "span>small",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "t2": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
-     "px": 2.7,
-     "box": [
-      152,
-      606,
-      373,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0622.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "footer#foot.s",
-   "b": "li>b.st.na",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "t2": "",
-     "px": 91.5,
-     "box": [
-      119,
-      595,
-      1,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0622.jpg",
+     "shot": "fund-webkit-아이패드-클로드앱-0485.jpg",
      "frame": ""
     }
    ]
@@ -3003,11 +1782,12 @@
    "k": "문단 속 낱말이 줄에서 갈라짐",
    "a": "div.col>p.mq",
    "b": "",
-   "n": 2,
+   "n": 3,
    "known": true,
    "sizes": {
     "아이폰-375-낮음": 1,
-    "아이폰-390-높음": 1
+    "아이폰-390-높음": 1,
+    "아이폰-320": 1
    },
    "ex": [
     {
@@ -3028,42 +1808,43 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0727.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0724.jpg",
      "frame": ""
     }
    ]
   },
   {
    "engine": "webkit",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "lv": "막음",
+   "k": "줄이 문장 부호로 시작함",
    "a": "div.col>p.rn",
    "b": "",
-   "n": 1,
-   "known": false,
+   "n": 2,
+   "known": true,
    "sizes": {
-    "아이패드-사파리": 1
+    "아이폰-390": 1,
+    "아이폰-클로드앱": 1
    },
    "ex": [
     {
-     "size": "아이패드-사파리",
+     "size": "아이폰-390",
      "url": "/fund/#/trust",
      "trail": "",
      "live": false,
-     "t": "사고판 금액의 0. / 10%로 정했습니다",
+     "t": "회사에 최대 5% / , 거래 비용은 사",
      "t2": "",
      "px": 0,
      "box": [
-      28,
-      800,
-      405,
+      16,
+      774,
+      291,
       36
      ],
      "off": [
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-사파리-0354.jpg",
+     "shot": "fund-webkit-아이폰-390-0361.jpg",
      "frame": ""
     }
    ]
@@ -3071,69 +1852,35 @@
   {
    "engine": "webkit",
    "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "span>b",
-   "b": "ul.list.pl>li",
-   "n": 1,
+   "k": "줄이 문장 부호로 시작함",
+   "a": "div.ms>p.mq.s",
+   "b": "",
+   "n": 2,
    "known": true,
    "sizes": {
-    "아이패드11": 1
+    "아이폰-320": 1,
+    "아이폰-390": 1
    },
    "ex": [
     {
-     "size": "아이패드11",
-     "url": "/fund/#/trust",
-     "trail": "",
+     "size": "아이폰-320",
+     "url": "/fund/#c",
+     "trail": "고객",
      "live": false,
-     "t": "사세요",
+     "t": "순이익의 약 16% / . 카드 이자 상한",
      "t2": "",
-     "px": 2.2,
+     "px": 0,
      "box": [
-      415,
-      292,
-      44,
-      1
+      16,
+      493,
+      269,
+      42
      ],
      "off": [
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드11-0366.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "li>span",
-   "b": "ul.list.pl>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이패드11": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드11",
-     "url": "/fund/#/trust",
-     "trail": "",
-     "live": false,
-     "t": "기대수익이 연 9% 이상이고 확인 항목을 통과했으며, 클로드와 아스트라가",
-     "t2": "",
-     "px": 3,
-     "box": [
-      415,
-      374,
-      88,
-      1
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-아이패드11-0366.jpg",
+     "shot": "fund-webkit-아이폰-320-0828.jpg",
      "frame": ""
     }
    ]
@@ -3168,7 +1915,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0834.jpg",
+     "shot": "fund-webkit-아이폰-390-0833.jpg",
      "frame": ""
     }
    ]
@@ -3203,7 +1950,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-1042.jpg",
+     "shot": "fund-webkit-아이폰-320-1039.jpg",
      "frame": ""
     }
    ]
@@ -3217,18 +1964,18 @@
    "n": 102,
    "known": false,
    "sizes": {
-    "아이폰-375-낮음": 51,
-    "아이폰-390-높음": 51
+    "아이폰-390-높음": 51,
+    "아이폰-375-낮음": 51
    },
    "ex": [
     {
-     "size": "아이폰-375-낮음",
+     "size": "아이폰-390-높음",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$94.0$193더 확인고객이 남을 ",
      "live": false,
      "t": "티로우 프라이스",
      "t2": "",
-     "px": 18,
+     "px": 3,
      "box": [
       16,
       74,
@@ -3239,7 +1986,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-375-낮음-0011.jpg",
+     "shot": "fund-chromium-아이폰-390-높음-0011.jpg",
      "frame": ""
     }
    ]
@@ -3253,18 +2000,18 @@
    "n": 20,
    "known": false,
    "sizes": {
-    "아이폰-375-낮음": 1,
-    "아이폰-390-높음": 19
+    "아이폰-390-높음": 19,
+    "아이폰-375-낮음": 1
    },
    "ex": [
     {
-     "size": "아이폰-375-낮음",
+     "size": "아이폰-390-높음",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$94.0$193더 확인고객이 남을 ",
      "live": false,
      "t": "TROW",
      "t2": "",
-     "px": 18,
+     "px": 3,
      "box": [
       113,
       76,
@@ -3275,7 +2022,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-375-낮음-0011.jpg",
+     "shot": "fund-chromium-아이폰-390-높음-0011.jpg",
      "frame": ""
     }
    ]
@@ -3319,7 +2066,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드-클로드앱-낮음-0112.jpg",
+     "shot": "fund-chromium-아이패드-클로드앱-낮음-0114.jpg",
      "frame": ""
     }
    ]
@@ -3359,48 +2106,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-윈도우-낮음-0373.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "svg>text",
-   "b": "svg>path",
-   "n": 9,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 1,
-    "아이패드-홈화면앱": 1,
-    "윈도우-1555": 1,
-    "윈도우-2560": 1,
-    "윈도우-작음": 1,
-    "아이폰-375-낮음": 2,
-    "아이폰-390-높음": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/fund/#adi",
-     "trail": "과거 수준",
-     "live": false,
-     "t": "70배",
-     "t2": "",
-     "px": 9,
-     "box": [
-      1174,
-      370,
-      0,
-      13
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이패드-클로드앱-낮음-0386.jpg",
+     "shot": "fund-chromium-윈도우-낮음-0374.jpg",
      "frame": ""
     }
    ]
@@ -3437,7 +2143,47 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-390-높음-0089.jpg",
+     "shot": "fund-chromium-아이폰-390-높음-0083.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg>text",
+   "b": "svg>path",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 1,
+    "아이패드-홈화면앱": 1,
+    "윈도우-1555": 1,
+    "윈도우-2560": 1,
+    "아이폰-375-낮음": 2,
+    "아이폰-390-높음": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/fund/#adi",
+     "trail": "과거 수준",
+     "live": false,
+     "t": "70배",
+     "t2": "",
+     "px": 9,
+     "box": [
+      1174,
+      370,
+      0,
+      13
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-chromium-아이패드-클로드앱-낮음-0388.jpg",
      "frame": ""
     }
    ]
@@ -3477,7 +2223,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드-사파리-0533.jpg",
+     "shot": "fund-chromium-아이패드-사파리-0526.jpg",
      "frame": ""
     }
    ]
@@ -3514,7 +2260,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-390-높음-0467.jpg",
+     "shot": "fund-chromium-아이폰-390-높음-0470.jpg",
      "frame": ""
     }
    ]
@@ -3526,7 +2272,7 @@
    "a": "div>dt",
    "b": "",
    "n": 6,
-   "known": true,
+   "known": false,
    "sizes": {
     "아이폰-320": 6
    },
@@ -3549,392 +2295,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0555.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "small>i.to",
-   "b": "div.col.w>ul.list.wl",
-   "n": 4,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 4
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "사세요",
-     "t2": "",
-     "px": 11,
-     "box": [
-      28,
-      517,
-      39,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0616.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "li>small",
-   "b": "div.col.w>ul.list.wl",
-   "n": 4,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 4
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "지금 497달러",
-     "t2": "",
-     "px": 11,
-     "box": [
-      79,
-      518,
-      83,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0616.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "칸에 다 못 담음",
-   "a": "small>span.nb",
-   "b": "div.col.w>ul.list.wl",
-   "n": 4,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 4
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "조건이 맞으면 어닝콜을 읽음",
-     "t2": "",
-     "px": 38,
-     "box": [
-      28,
-      539,
-      168,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0616.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "li>b",
-   "b": "div.col.w>ul.list.wl",
-   "n": 4,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 4
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "지금보다 −93%",
-     "t2": "",
-     "px": 21,
-     "box": [
-      474,
-      432,
-      216,
-      32
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0616.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "svg#yrs>text",
-   "b": "svg#yrs>text",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 2
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/fund/#panw",
-     "trail": "이익률",
-     "live": false,
-     "t": "2022",
-     "t2": "2023",
-     "px": 9,
-     "box": [
-      43,
-      582,
-      3,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이폰-320-0540.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "화면 바닥에서 잘림",
-   "a": "span>small",
-   "b": "",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "해자",
-     "live": false,
-     "t": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
-     "t2": "",
-     "px": 3.8,
-     "box": [
-      152,
-      605,
-      441,
-      19
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0628.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>b.st.na",
-   "b": "footer#foot.s",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "해자",
-     "live": false,
-     "t": "확인 전",
-     "t2": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "px": 7.5,
-     "box": [
-      50,
-      594,
-      49,
-      8
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0628.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "footer#foot.s",
-   "b": "span>small",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "t2": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
-     "px": 3.2,
-     "box": [
-      152,
-      605,
-      375,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0628.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "footer#foot.s",
-   "b": "li>b.st.na",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#panw",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "t2": "",
-     "px": 91.5,
-     "box": [
-      119,
-      594,
-      1,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0628.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "span>b",
-   "b": "ul.list.pl>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이패드11": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드11",
-     "url": "/fund/#/trust",
-     "trail": "",
-     "live": false,
-     "t": "사세요",
-     "t2": "",
-     "px": 3.1,
-     "box": [
-      415,
-      292,
-      45,
-      1
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이패드11-0357.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "li>span",
-   "b": "ul.list.pl>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이패드11": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드11",
-     "url": "/fund/#/trust",
-     "trail": "",
-     "live": false,
-     "t": "기대수익이 연 9% 이상이고 확인 항목을 통과했으며, 클로드와 아스트라가",
-     "t2": "",
-     "px": 2.9,
-     "box": [
-      415,
-      374,
-      86,
-      1
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이패드11-0357.jpg",
+     "shot": "fund-chromium-아이폰-320-0552.jpg",
      "frame": ""
     }
    ]
@@ -4004,7 +2365,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0501.jpg",
+     "shot": "fund-chromium-아이폰-320-0506.jpg",
      "frame": ""
     }
    ]
@@ -4018,29 +2379,29 @@
    "n": 121,
    "known": false,
    "sizes": {
-    "아이폰-클로드앱": 70,
-    "아이폰-390": 51
+    "아이폰-390": 51,
+    "아이폰-클로드앱": 70
    },
    "ex": [
     {
-     "size": "아이폰-클로드앱",
+     "size": "아이폰-390",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$94.0$193더 확인고객이 남을 ",
      "live": false,
      "t": "티로우 프라이스",
      "t2": "",
-     "px": 44,
+     "px": 3,
      "box": [
       16,
-      75,
-      113,
-      16
+      74,
+      97,
+      15
      ],
      "off": [
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-클로드앱-0012.jpg",
+     "shot": "fund-chromium-아이폰-390-0012.jpg",
      "frame": ""
     }
    ]
@@ -4075,7 +2436,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드11-0048.jpg",
+     "shot": "fund-chromium-아이패드11-0047.jpg",
      "frame": ""
     }
    ]
@@ -4089,29 +2450,29 @@
    "n": 20,
    "known": false,
    "sizes": {
-    "아이폰-클로드앱": 1,
-    "아이폰-390": 19
+    "아이폰-390": 19,
+    "아이폰-클로드앱": 1
    },
    "ex": [
     {
-     "size": "아이폰-클로드앱",
+     "size": "아이폰-390",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$94.0$193더 확인고객이 남을 ",
      "live": false,
      "t": "TROW",
      "t2": "",
-     "px": 44,
+     "px": 3,
      "box": [
-      129,
-      77,
-      49,
-      12
+      113,
+      76,
+      44,
+      11
      ],
      "off": [
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-클로드앱-0012.jpg",
+     "shot": "fund-chromium-아이폰-390-0012.jpg",
      "frame": ""
     }
    ]
@@ -4150,7 +2511,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-클로드앱-0038.jpg",
+     "shot": "fund-chromium-아이폰-클로드앱-0042.jpg",
      "frame": ""
     }
    ]
@@ -4193,7 +2554,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-클로드앱-0155.jpg",
+     "shot": "fund-chromium-아이폰-클로드앱-0157.jpg",
      "frame": ""
     }
    ]
@@ -4231,7 +2592,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-390-0495.jpg",
+     "shot": "fund-chromium-아이폰-390-0498.jpg",
      "frame": ""
     }
    ]
@@ -4243,7 +2604,7 @@
    "a": "li>span",
    "b": "",
    "n": 9,
-   "known": true,
+   "known": false,
    "sizes": {
     "아이폰-320": 2,
     "아이폰-클로드앱": 1,
@@ -4271,7 +2632,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0366.jpg",
+     "shot": "fund-chromium-아이폰-320-0362.jpg",
      "frame": ""
     }
    ]
@@ -4285,8 +2646,8 @@
    "n": 9,
    "known": false,
    "sizes": {
-    "아이패드-사파리": 1,
     "아이패드11": 2,
+    "아이패드-사파리": 1,
     "윈도우-1690": 1,
     "윈도우-낮음": 1,
     "아이폰-390": 2,
@@ -4294,16 +2655,16 @@
    },
    "ex": [
     {
-     "size": "아이패드-사파리",
+     "size": "아이패드11",
      "url": "/fund/#adi",
      "trail": "과거 수준",
      "live": false,
      "t": "70배",
      "t2": "",
-     "px": 8.9,
+     "px": 6.5,
      "box": [
-      1164,
-      355,
+      978,
+      331,
       0,
       14
      ],
@@ -4311,7 +2672,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드-사파리-0404.jpg",
+     "shot": "fund-chromium-아이패드11-0405.jpg",
      "frame": ""
     }
    ]
@@ -4353,150 +2714,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-375-낮음-0614.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "div.ms>p.mq.s",
-   "b": "ul.list.mo>li",
-   "n": 3,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1,
-    "아이패드11": 1,
-    "윈도우-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#acn",
-     "trail": "",
-     "live": false,
-     "t": "근거: 현금 74억 달러, 1년 안에 갚을 빚 21억 달러",
-     "t2": "탄탄으로 바뀌려면 인수를 뺀 매출이 두 분기 이어서 3% 넘게 늘고 계약",
-     "px": 15,
-     "box": [
-      28,
-      496,
-      280,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0688.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "p.mq.s>tf-n",
-   "b": "ul.list.mo>li",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "아이패드11": 1,
-    "윈도우-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드11",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "다.",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 4.7,
-     "box": [
-      545,
-      616,
-      16,
-      5
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이패드11-0752.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "div>p.lead",
-   "b": "div.cols>div.col",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이패드-클로드앱": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱",
-     "url": "/fund/#/trust",
-     "trail": "",
-     "live": false,
-     "t": "않았",
-     "t2": "",
-     "px": 5.7,
-     "box": [
-      28,
-      162,
-      30,
-      2
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이패드-클로드앱-0360.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "p.lead>tf-n",
-   "b": "div.cols>div.col",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱",
-     "url": "/fund/#/trust",
-     "trail": "",
-     "live": false,
-     "t": "다.",
-     "t2": "",
-     "px": 5.7,
-     "box": [
-      280,
-      162,
-      19,
-      2
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이패드-클로드앱-0360.jpg",
+     "shot": "fund-chromium-아이폰-375-낮음-0610.jpg",
      "frame": ""
     }
    ]
@@ -4531,7 +2749,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드11-0405.jpg",
+     "shot": "fund-chromium-아이패드11-0402.jpg",
      "frame": ""
     }
    ]
@@ -4574,216 +2792,6 @@
   {
    "engine": "chromium",
    "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "em>b",
-   "b": "div.ms>p.mq.s",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#acn",
-     "trail": "",
-     "live": false,
-     "t": "20%",
-     "t2": "다른 의견: 최근 1년은 매출이 늘고 주식이 줄었는데도 한 주에 남는 현",
-     "px": 14,
-     "box": [
-      1216,
-      520,
-      100,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0688.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "div.ms>p.mq.s",
-   "b": "li>span",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#acn",
-     "trail": "",
-     "live": false,
-     "t": "다른 의견: 최근 1년은 매출이 늘고 주식이 줄었는데도 한 주에 남는 현",
-     "t2": "말까지 올해 성장 전망의 아래끝",
-     "px": 12.9,
-     "box": [
-      923,
-      541,
-      84,
-      13
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0688.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "div.ms>p.mq.s",
-   "b": "span>tf-n",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#acn",
-     "trail": "",
-     "live": false,
-     "t": "다른 의견: 최근 1년은 매출이 늘고 주식이 줄었는데도 한 주에 남는 현",
-     "t2": "3%",
-     "px": 10.9,
-     "box": [
-      1007,
-      543,
-      23,
-      11
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0688.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "p.mq.s>tf-l",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-낮음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "큽니다. 주식으로 준 보수까지 비용으로 빼면 올해 9개월 동안 남은 현금",
-     "t2": "나빠지는 신호 2027년 3월 초까지 환율을 뺀 4분기 계약 잔액 증가율",
-     "px": 7.4,
-     "box": [
-      1036,
-      570,
-      472,
-      7
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-낮음-0814.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "옆이 잘림",
-   "a": "svg#yrs>text",
-   "b": "div#cb.pane.body>div.fit",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/fund/#coin",
-     "trail": "이익률",
-     "live": false,
-     "t": "-24%",
-     "t2": "",
-     "px": 2.1,
-     "box": [
-      14,
-      659,
-      33,
-      11
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이폰-320-0926.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "svg#yrs>text",
-   "b": "svg#yrs>text",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/fund/#coin",
-     "trail": "이익률",
-     "live": false,
-     "t": "2022",
-     "t2": "2023",
-     "px": 9,
-     "box": [
-      43,
-      582,
-      3,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이폰-320-0926.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
    "k": "낱말 가운데서 줄이 갈라짐",
    "a": "div#cb.pane.body>h2",
    "b": "",
@@ -4811,217 +2819,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0957.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "li>b",
-   "b": "div.col.w>ul.list.wl",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "주가 −95%",
-     "t2": "",
-     "px": 21.1,
-     "box": [
-      28,
-      432,
-      159,
-      32
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0995.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "칸에 다 못 담음",
-   "a": "small>span.nb",
-   "b": "div.col.w>ul.list.wl",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "조건이 맞으면 어닝콜을 읽음",
-     "t2": "",
-     "px": 25,
-     "box": [
-      28,
-      578,
-      168,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0995.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "화면 바닥에서 잘림",
-   "a": "span>small",
-   "b": "",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "해자",
-     "live": false,
-     "t": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
-     "t2": "",
-     "px": 3.8,
-     "box": [
-      152,
-      605,
-      441,
-      19
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-1006.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>b.st.na",
-   "b": "footer#foot.s",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "해자",
-     "live": false,
-     "t": "확인 전",
-     "t2": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "px": 7.5,
-     "box": [
-      50,
-      594,
-      49,
-      8
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-1006.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "footer#foot.s",
-   "b": "span>small",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "t2": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
-     "px": 3.2,
-     "box": [
-      152,
-      605,
-      375,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-1006.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "footer#foot.s",
-   "b": "li>b.st.na",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "t2": "",
-     "px": 91.5,
-     "box": [
-      119,
-      594,
-      1,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-1006.jpg",
+     "shot": "fund-chromium-아이폰-320-0951.jpg",
      "frame": ""
     }
    ]
@@ -5058,7 +2856,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0010.jpg",
+     "shot": "fund-chromium-아이폰-320-0011.jpg",
      "frame": ""
     }
    ]
@@ -5174,7 +2972,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0024.jpg",
+     "shot": "fund-chromium-아이폰-320-0025.jpg",
      "frame": ""
     }
    ]
@@ -5188,67 +2986,32 @@
    "n": 14,
    "known": true,
    "sizes": {
-    "아이폰-390": 3,
     "아이폰-320": 6,
+    "아이폰-390": 3,
     "아이폰-클로드앱": 2,
     "아이폰-375-낮음": 2,
     "아이폰-390-높음": 1
    },
    "ex": [
     {
-     "size": "아이폰-390",
+     "size": "아이폰-320",
      "url": "/fund/#adi",
-     "trail": "이익률",
-     "live": true,
-     "t": "5년 뒤 32.2% / 로 내려올 것으로",
+     "trail": "성장",
+     "live": false,
+     "t": ", 추정치는 11% / 입니다",
      "t2": "",
      "px": 0,
      "box": [
       16,
-      371,
-      354,
+      343,
+      275,
       47
      ],
      "off": [
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-390-0506.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "li>b",
-   "b": "div.col.w>ul.list.wl",
-   "n": 11,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 11
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "지금보다 −16%",
-     "t2": "",
-     "px": 21,
-     "box": [
-      474,
-      432,
-      217,
-      32
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0578.jpg",
+     "shot": "fund-chromium-아이폰-320-0503.jpg",
      "frame": ""
     }
    ]
@@ -5286,7 +3049,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0531.jpg",
+     "shot": "fund-chromium-아이폰-320-0523.jpg",
      "frame": ""
     }
    ]
@@ -5321,7 +3084,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0520.jpg",
+     "shot": "fund-chromium-아이폰-320-0510.jpg",
      "frame": ""
     }
    ]
@@ -5333,12 +3096,12 @@
    "a": "svg>text",
    "b": "svg>path",
    "n": 8,
-   "known": false,
+   "known": true,
    "sizes": {
     "아이패드-클로드앱": 1,
     "아이패드-사파리": 1,
-    "윈도우-작음": 1,
     "윈도우-1920": 1,
+    "윈도우-작음": 1,
     "아이폰-390": 2,
     "아이폰-430": 1,
     "아이폰-320": 1
@@ -5362,77 +3125,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드-클로드앱-0413.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "small>i.to",
-   "b": "div.col.w>ul.list.wl",
-   "n": 8,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 8
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "조건 1개 더 ›",
-     "live": false,
-     "t": "파세요",
-     "t2": "",
-     "px": 11,
-     "box": [
-      920,
-      517,
-      39,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0588.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "li>small",
-   "b": "div.col.w>ul.list.wl",
-   "n": 8,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 8
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "조건 1개 더 ›",
-     "live": false,
-     "t": "지금 매출 +42%, 363달러",
-     "t2": "",
-     "px": 12,
-     "box": [
-      971,
-      517,
-      161,
-      16
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0588.jpg",
+     "shot": "fund-chromium-아이패드-클로드앱-0412.jpg",
      "frame": ""
     }
    ]
@@ -5508,42 +3201,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드11-0583.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "칸에 다 못 담음",
-   "a": "small>span.nb",
-   "b": "div.col.w>ul.list.wl",
-   "n": 7,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 7
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "2월 23일 실적에서 확인",
-     "t2": "",
-     "px": 38,
-     "box": [
-      28,
-      539,
-      143,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0826.jpg",
+     "shot": "fund-chromium-아이패드11-0586.jpg",
      "frame": ""
     }
    ]
@@ -5552,7 +3210,7 @@
    "engine": "chromium",
    "lv": "막음",
    "k": "위아래로 잘림",
-   "a": "span>tf-l",
+   "a": "li>b",
    "b": "div.col.w>ul.list.wl",
    "n": 4,
    "known": true,
@@ -5565,32 +3223,32 @@
      "url": "/fund/#adi",
      "trail": "이렇게 되면",
      "live": false,
-     "t": "이익률이 평소 수준 가까이 내려오고, 주가도 168달러",
+     "t": "주가 −54%",
      "t2": "",
-     "px": 3.3,
+     "px": 7.1,
      "box": [
       28,
-      450,
-      418,
-      19
+      446,
+      158,
+      32
      ],
      "off": [
       0,
       0
      ],
-     "shot": "fund-chromium-윈도우-작음-0578.jpg",
+     "shot": "fund-chromium-윈도우-작음-0580.jpg",
      "frame": ""
     }
    ]
   },
   {
    "engine": "chromium",
-   "lv": "알림",
-   "k": "칸에 다 못 담음",
-   "a": "small>i.to",
+   "lv": "막음",
+   "k": "위아래로 잘림",
+   "a": "small>span.nb",
    "b": "div.col.w>ul.list.wl",
    "n": 4,
-   "known": true,
+   "known": false,
    "sizes": {
     "윈도우-작음": 4
    },
@@ -5600,1035 +3258,20 @@
      "url": "/fund/#adi",
      "trail": "이렇게 되면",
      "live": false,
-     "t": "사세요",
+     "t": "조건이 맞으면 어닝콜을 읽음",
      "t2": "",
-     "px": 51,
+     "px": 6.3,
      "box": [
       28,
-      530,
-      39,
+      592,
+      168,
       15
      ],
      "off": [
       0,
       0
      ],
-     "shot": "fund-chromium-윈도우-작음-0578.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "svg#yrs>text",
-   "b": "svg#yrs>text",
-   "n": 3,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 3
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/fund/#adi",
-     "trail": "이익률",
-     "live": false,
-     "t": "2022",
-     "t2": "2023",
-     "px": 9,
-     "box": [
-      43,
-      582,
-      3,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이폰-320-0499.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "화면 바닥에서 잘림",
-   "a": "span>small",
-   "b": "",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "해자",
-     "live": false,
-     "t": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
-     "t2": "",
-     "px": 3.8,
-     "box": [
-      152,
-      605,
-      441,
-      19
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0601.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>b.st.na",
-   "b": "footer#foot.s",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "해자",
-     "live": false,
-     "t": "확인 전",
-     "t2": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "px": 7.5,
-     "box": [
-      50,
-      594,
-      49,
-      8
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0601.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "footer#foot.s",
-   "b": "span>small",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "t2": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
-     "px": 3.2,
-     "box": [
-      152,
-      605,
-      375,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0601.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "footer#foot.s",
-   "b": "li>b.st.na",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 2
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#adi",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "t2": "",
-     "px": 91.5,
-     "box": [
-      119,
-      594,
-      1,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0601.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "div>p.lead",
-   "b": "div.cols>div.col",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/fund/#/trust",
-     "trail": "",
-     "live": false,
-     "t": "않았",
-     "t2": "",
-     "px": 5.7,
-     "box": [
-      28,
-      162,
-      30,
-      2
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이패드-클로드앱-낮음-0374.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "p.lead>tf-n",
-   "b": "div.cols>div.col",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/fund/#/trust",
-     "trail": "",
-     "live": false,
-     "t": "다.",
-     "t2": "",
-     "px": 5.7,
-     "box": [
-      280,
-      162,
-      19,
-      2
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이패드-클로드앱-낮음-0374.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "p.mq>tf-n",
-   "b": "span>b",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "다.",
-     "t2": "나빠지는 신호",
-     "px": 5.2,
-     "box": [
-      723,
-      504,
-      17,
-      5
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "div.ms>p.mq.s",
-   "b": "li>span",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "근거: 1월 말 빚 145억 달러, 3분기 이자 4억 7천만 달러",
-     "t2": "인수한 회사를 뺀 앱 매출이",
-     "px": 3.7,
-     "box": [
-      50,
-      532,
-      178,
-      4
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "div.ms>p.mq.s",
-   "b": "span>tf-n",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "근거: 1월 말 빚 145억 달러, 3분기 이자 4억 7천만 달러",
-     "t2": "8%",
-     "px": 2.7,
-     "box": [
-      228,
-      533,
-      24,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>span",
-   "b": "p.mq.s>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "초까지 환율을 뺀 4분기 계약 잔액 증가율이 1",
-     "t2": "안팎으로 전년과 같고 비싼 AI 요금제로 옮긴",
-     "px": 2.7,
-     "box": [
-      805,
-      544,
-      85,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>span",
-   "b": "tf-n>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "유료 사용자 수나 고객당 매출이 줄지 않았다는 숫자가 나옵니",
-     "t2": "견:",
-     "px": 2.7,
-     "box": [
-      516,
-      544,
-      16,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "span>tf-n",
-   "b": "p.mq.s>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "2027년 3월",
-     "t2": "안팎으로 전년과 같고 비싼 AI 요금제로 옮긴",
-     "px": 2.7,
-     "box": [
-      721,
-      544,
-      84,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "p.mq.s>tf-l",
-   "b": "li>span",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "안팎으로 전년과 같고 비싼 AI 요금제로 옮긴",
-     "t2": "에 못 미칩니",
-     "px": 2.3,
-     "box": [
-      721,
-      556,
-      42,
-      2
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "p.mq.s>tf-l",
-   "b": "span>tf-n",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "안팎으로 전년과 같고 비싼 AI 요금제로 옮긴",
-     "t2": "다.",
-     "px": 2.3,
-     "box": [
-      763,
-      556,
-      18,
-      2
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "tf-n>tf-l",
-   "b": "li>em",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "250억 달러를",
-     "t2": "그럴 가능성",
-     "px": 2.3,
-     "box": [
-      1233,
-      556,
-      18,
-      2
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "p.mq.s>tf-l",
-   "b": "li>em",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "빌려 주식 수를",
-     "t2": "그럴 가능성",
-     "px": 2.3,
-     "box": [
-      1255,
-      556,
-      42,
-      2
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>span",
-   "b": "div.ms>p.mq.s",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "에 못 미칩니",
-     "t2": "고객이 계속 돈을 낸다고 봤습니",
-     "px": 7.1,
-     "box": [
-      721,
-      563,
-      42,
-      7
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "span>tf-n",
-   "b": "div.ms>p.mq.s",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "다.",
-     "t2": "고객이 계속 돈을 낸다고 봤습니",
-     "px": 7.1,
-     "box": [
-      763,
-      563,
-      18,
-      7
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>em",
-   "b": "p.mq.s>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "그럴 가능성",
-     "t2": "줄인 효과가 큽니다. 주식으로 준 보수까지 비용으로 빼면 올해 9개월 동",
-     "px": 6.1,
-     "box": [
-      1233,
-      563,
-      64,
-      6
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "div.col>p.mq",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "사용자 수가 늘었는지는 밝히지 않았습니",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 16,
-     "box": [
-      475,
-      493,
-      192,
-      16
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "p.mq>tf-n",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "다.",
-     "t2": "나빠지는 신호 2027년 3월 초까지 환율을 뺀 4분기 계약 잔액 증가율",
-     "px": 15,
-     "box": [
-      723,
-      494,
-      17,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "div.ms>p.mq.s",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "근거: 1월 말 빚 145억 달러, 3분기 이자 4억 7천만 달러",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 15,
-     "box": [
-      28,
-      520,
-      314,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "p.mq.s>tf-l",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "다른 의",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 14,
-     "box": [
-      475,
-      544,
-      41,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "tf-n>tf-l",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "견:",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 14,
-     "box": [
-      516,
-      544,
-      16,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "p.mq.s>tf-n",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "4.",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 11,
-     "box": [
-      543,
-      564,
-      13,
-      11
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "span>b",
-   "b": "div.ms>p.mq.s",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "탄탄으로 바뀌려면",
-     "t2": "근거: 1월 말 빚 145억 달러, 3분기 이자 4억 7천만 달러",
-     "px": 0.2,
-     "box": [
-      50,
-      504,
-      124,
-      31
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "em>b",
-   "b": "tf-n>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "30%",
-     "t2": "250억 달러를",
-     "px": -1.1,
-     "box": [
-      1215,
-      509,
-      101,
-      49
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "위아래 글이 붙음",
-   "a": "em>b",
-   "b": "p.mq.s>tf-l",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "30%",
-     "t2": "빌려 주식 수를",
-     "px": -0.1,
-     "box": [
-      1215,
-      509,
-      101,
-      49
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-윈도우-작음-0847.jpg",
+     "shot": "fund-chromium-윈도우-작음-0580.jpg",
      "frame": ""
     }
    ]
@@ -6642,12 +3285,12 @@
    "n": 70,
    "known": true,
    "sizes": {
-    "아이폰-390": 35,
-    "아이폰-클로드앱": 35
+    "아이폰-클로드앱": 35,
+    "아이폰-390": 35
    },
    "ex": [
     {
-     "size": "아이폰-390",
+     "size": "아이폰-클로드앱",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$94.0$193더 확인고객이 남을 ",
      "live": false,
@@ -6664,7 +3307,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0012.jpg",
+     "shot": "fund-webkit-아이폰-클로드앱-0013.jpg",
      "frame": ""
     }
    ]
@@ -6678,8 +3321,8 @@
    "n": 60,
    "known": true,
    "sizes": {
-    "아이폰-390": 26,
     "아이폰-클로드앱": 24,
+    "아이폰-390": 26,
     "아이폰-375-낮음": 3,
     "아이폰-390-높음": 4,
     "아이폰-320": 1,
@@ -6688,7 +3331,7 @@
    },
    "ex": [
     {
-     "size": "아이폰-390",
+     "size": "아이폰-클로드앱",
      "url": "/fund/",
      "trail": "10슈퍼마이크로SMCI · AI 서버 제조$27.4$144기다리세요현금이",
      "live": false,
@@ -6705,7 +3348,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0006.jpg",
+     "shot": "fund-webkit-아이폰-클로드앱-0007.jpg",
      "frame": ""
     }
    ]
@@ -6719,8 +3362,8 @@
    "n": 50,
    "known": true,
    "sizes": {
-    "아이폰-390": 20,
     "아이폰-클로드앱": 19,
+    "아이폰-390": 20,
     "윈도우-1690": 1,
     "아이폰-390-높음": 3,
     "윈도우-1555": 3,
@@ -6731,7 +3374,7 @@
    },
    "ex": [
     {
-     "size": "아이폰-390",
+     "size": "아이폰-클로드앱",
      "url": "/fund/",
      "trail": "10슈퍼마이크로SMCI · AI 서버 제조$27.4$144기다리세요현금이",
      "live": false,
@@ -6748,7 +3391,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0006.jpg",
+     "shot": "fund-webkit-아이폰-클로드앱-0007.jpg",
      "frame": ""
     }
    ]
@@ -6783,7 +3426,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드11-0049.jpg",
+     "shot": "fund-webkit-아이패드11-0046.jpg",
      "frame": ""
     }
    ]
@@ -6797,12 +3440,12 @@
    "n": 38,
    "known": true,
    "sizes": {
-    "아이폰-390": 19,
-    "아이폰-클로드앱": 19
+    "아이폰-클로드앱": 19,
+    "아이폰-390": 19
    },
    "ex": [
     {
-     "size": "아이폰-390",
+     "size": "아이폰-클로드앱",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$94.0$193더 확인고객이 남을 ",
      "live": false,
@@ -6819,7 +3462,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0012.jpg",
+     "shot": "fund-webkit-아이폰-클로드앱-0013.jpg",
      "frame": ""
     }
    ]
@@ -6830,7 +3473,7 @@
    "k": "여는 괄호 뒤에서 줄이 갈라짐",
    "a": "div>small",
    "b": "",
-   "n": 30,
+   "n": 31,
    "known": true,
    "sizes": {
     "아이폰-390": 7,
@@ -6838,7 +3481,8 @@
     "아이폰-320": 6,
     "아이폰-430": 4,
     "아이폰-375-낮음": 4,
-    "아이폰-390-높음": 4
+    "아이폰-390-높음": 4,
+    "윈도우-작음": 1
    },
    "ex": [
     {
@@ -6859,7 +3503,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0489.jpg",
+     "shot": "fund-webkit-아이폰-390-0484.jpg",
      "frame": ""
     }
    ]
@@ -6901,7 +3545,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-윈도우-1920-0394.jpg",
+     "shot": "fund-webkit-윈도우-1920-0390.jpg",
      "frame": ""
     }
    ]
@@ -6943,7 +3587,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0508.jpg",
+     "shot": "fund-webkit-아이폰-390-0502.jpg",
      "frame": ""
     }
    ]
@@ -6982,7 +3626,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0496.jpg",
+     "shot": "fund-webkit-아이폰-390-0490.jpg",
      "frame": ""
     }
    ]
@@ -7022,7 +3666,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-사파리-0412.jpg",
+     "shot": "fund-webkit-아이패드-사파리-0408.jpg",
      "frame": ""
     }
    ]
@@ -7041,8 +3685,8 @@
     "아이폰-390-높음": 1,
     "아이패드-클로드앱": 1,
     "아이패드-사파리": 1,
-    "아이폰-390": 1,
     "아이폰-320": 1,
+    "아이폰-390": 1,
     "아이폰-430": 1,
     "윈도우-작음": 1
    },
@@ -7065,7 +3709,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-홈화면앱-0574.jpg",
+     "shot": "fund-webkit-아이패드-홈화면앱-0568.jpg",
      "frame": ""
     }
    ]
@@ -7079,8 +3723,8 @@
    "n": 8,
    "known": true,
    "sizes": {
-    "아이폰-390": 2,
     "아이폰-클로드앱": 2,
+    "아이폰-390": 2,
     "아이폰-375-낮음": 1,
     "아이폰-390-높음": 1,
     "아이폰-320": 1,
@@ -7088,7 +3732,7 @@
    },
    "ex": [
     {
-     "size": "아이폰-390",
+     "size": "아이폰-클로드앱",
      "url": "/fund/",
      "trail": "1씨티그룹C · 미국 대형 은행$111$149사세요25% 쌈83",
      "live": false,
@@ -7105,7 +3749,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0058.jpg",
+     "shot": "fund-webkit-아이폰-클로드앱-0061.jpg",
      "frame": ""
     }
    ]
@@ -7119,13 +3763,13 @@
    "n": 5,
    "known": true,
    "sizes": {
-    "아이폰-390": 2,
     "아이폰-클로드앱": 2,
+    "아이폰-390": 2,
     "아이폰-320": 1
    },
    "ex": [
     {
-     "size": "아이폰-390",
+     "size": "아이폰-클로드앱",
      "url": "/fund/",
      "trail": "10슈퍼마이크로SMCI · AI 서버 제조$27.4$144기다리세요현금이",
      "live": false,
@@ -7142,7 +3786,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0006.jpg",
+     "shot": "fund-webkit-아이폰-클로드앱-0007.jpg",
      "frame": ""
     }
    ]
@@ -7214,7 +3858,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-클로드앱-낮음-0539.jpg",
+     "shot": "fund-webkit-아이패드-클로드앱-낮음-0531.jpg",
      "frame": ""
     }
    ]
@@ -7251,80 +3895,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0606.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "div.ms>p.mq.s",
-   "b": "ul.list.mo>li",
-   "n": 3,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1,
-    "아이패드11": 1,
-    "윈도우-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#acn",
-     "trail": "",
-     "live": false,
-     "t": "근거: 현금 74억 달러, 1년 안에 갚을 빚 21억 달러",
-     "t2": "탄탄으로 바뀌려면 인수를 뺀 매출이 두 분기 이어서 3% 넘게 늘고 계약",
-     "px": 15,
-     "box": [
-      28,
-      497,
-      275,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0691.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "p.mq.s>tf-n",
-   "b": "ul.list.mo>li",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "아이패드11": 1,
-    "윈도우-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드11",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "다.",
-     "t2": "탄탄으로 바뀌려면 인수한 회사를 뺀 앱 매출이 8% 넘게 늘고, 유료 사",
-     "px": 5.5,
-     "box": [
-      547,
-      616,
-      16,
-      6
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-아이패드11-0755.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0609.jpg",
      "frame": ""
     }
    ]
@@ -7360,7 +3931,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-390-0761.jpg",
+     "shot": "fund-webkit-아이폰-390-0765.jpg",
      "frame": ""
     }
    ]
@@ -7396,7 +3967,78 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-375-낮음-0856.jpg",
+     "shot": "fund-webkit-아이폰-375-낮음-0859.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "줄이 문장 부호로 시작함",
+   "a": "div.ms>p.mq.s",
+   "b": "",
+   "n": 2,
+   "known": true,
+   "sizes": {
+    "아이폰-375-낮음": 1,
+    "아이폰-390-높음": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-375-낮음",
+     "url": "/fund/#c",
+     "trail": "고객",
+     "live": false,
+     "t": "순이익의 약 16% / . 카드 이자 상한",
+     "t2": "",
+     "px": 0,
+     "box": [
+      16,
+      493,
+      269,
+      42
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-webkit-아이폰-375-낮음-0866.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "줄이 문장 부호로 시작함",
+   "a": "div.col>p.rn",
+   "b": "",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-390": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-390",
+     "url": "/fund/#/trust",
+     "trail": "",
+     "live": true,
+     "t": "회사에 최대 5% / , 거래 비용은 사",
+     "t2": "",
+     "px": 0,
+     "box": [
+      16,
+      774,
+      291,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-webkit-아이폰-390-0375.jpg",
      "frame": ""
     }
    ]
@@ -7431,7 +4073,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드11-0414.jpg",
+     "shot": "fund-webkit-아이패드11-0406.jpg",
      "frame": ""
     }
    ]
@@ -7466,217 +4108,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0651.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "em>b",
-   "b": "div.ms>p.mq.s",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#acn",
-     "trail": "",
-     "live": false,
-     "t": "20%",
-     "t2": "다른 의견: 최근 1년은 매출이 늘고 주식이 줄었는데도 한 주에 남는 현",
-     "px": 14,
-     "box": [
-      1214,
-      521,
-      102,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0691.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "div.ms>p.mq.s",
-   "b": "li>span",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#acn",
-     "trail": "",
-     "live": false,
-     "t": "다른 의견: 최근 1년은 매출이 늘고 주식이 줄었는데도 한 주에 남는 현",
-     "t2": "말까지 올해 성장 전망의 아래끝",
-     "px": 12.2,
-     "box": [
-      923,
-      542,
-      83,
-      12
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0691.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "div.ms>p.mq.s",
-   "b": "span>tf-n",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#acn",
-     "trail": "",
-     "live": false,
-     "t": "다른 의견: 최근 1년은 매출이 늘고 주식이 줄었는데도 한 주에 남는 현",
-     "t2": "3%",
-     "px": 11.2,
-     "box": [
-      1006,
-      543,
-      24,
-      11
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-0691.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "p.mq.s>tf-l",
-   "b": "ul.list.mo>li",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-낮음",
-     "url": "/fund/#crm",
-     "trail": "해자",
-     "live": false,
-     "t": "큽니다. 주식으로 준 보수까지 비용으로 빼면 올해 9개월 동안 남은 현금",
-     "t2": "나빠지는 신호 2027년 3월 초까지 환율을 뺀 4분기 계약 잔액 증가율",
-     "px": 8.2,
-     "box": [
-      1036,
-      570,
-      472,
-      8
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-낮음-0818.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "옆이 잘림",
-   "a": "svg#yrs>text",
-   "b": "div#cb.pane.body>div.fit",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/fund/#coin",
-     "trail": "이익률",
-     "live": false,
-     "t": "-24%",
-     "t2": "",
-     "px": 2,
-     "box": [
-      14,
-      659,
-      33,
-      11
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-아이폰-320-0925.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "svg#yrs>text",
-   "b": "svg#yrs>text",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/fund/#coin",
-     "trail": "이익률",
-     "live": false,
-     "t": "2022",
-     "t2": "2023",
-     "px": 9,
-     "box": [
-      43,
-      582,
-      3,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-아이폰-320-0925.jpg",
+     "shot": "fund-webkit-아이폰-320-0650.jpg",
      "frame": ""
     }
    ]
@@ -7711,217 +4143,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0958.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "li>b",
-   "b": "div.col.w>ul.list.wl",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "주가 −95%",
-     "t2": "",
-     "px": 7.6,
-     "box": [
-      28,
-      445,
-      167,
-      32
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-1001.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "위아래로 잘림",
-   "a": "small>span.nb",
-   "b": "div.col.w>ul.list.wl",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "조건이 맞으면 어닝콜을 읽음",
-     "t2": "",
-     "px": 8.1,
-     "box": [
-      28,
-      566,
-      167,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-1001.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "화면 바닥에서 잘림",
-   "a": "span>small",
-   "b": "",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "해자",
-     "live": false,
-     "t": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
-     "t2": "",
-     "px": 3.8,
-     "box": [
-      152,
-      606,
-      448,
-      18
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-1014.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "li>b.st.na",
-   "b": "footer#foot.s",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "해자",
-     "live": false,
-     "t": "확인 전",
-     "t2": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "px": 7.5,
-     "box": [
-      50,
-      595,
-      48,
-      8
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-1014.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "글자끼리 겹침",
-   "a": "footer#foot.s",
-   "b": "span>small",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "t2": "매출이 늘 때 한 주의 이익과 현금도 함께 늘었는지 봅니다.",
-     "px": 2.7,
-     "box": [
-      152,
-      606,
-      373,
-      3
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-1014.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "선이 글자를 지나감",
-   "a": "footer#foot.s",
-   "b": "li>b.st.na",
-   "n": 1,
-   "known": true,
-   "sizes": {
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/fund/#coin",
-     "trail": "해자",
-     "live": false,
-     "t": "주가 2026년 12월 23일 종가. 추정은 틀릴 수 있고 투자 결정과 ",
-     "t2": "",
-     "px": 91.5,
-     "box": [
-      119,
-      595,
-      1,
-      14
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-webkit-윈도우-작음-1014.jpg",
+     "shot": "fund-webkit-아이폰-320-0937.jpg",
      "frame": ""
     }
    ]
@@ -7956,7 +4178,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-윈도우-1555-1092.jpg",
+     "shot": "fund-webkit-윈도우-1555-1104.jpg",
      "frame": ""
     }
    ]
