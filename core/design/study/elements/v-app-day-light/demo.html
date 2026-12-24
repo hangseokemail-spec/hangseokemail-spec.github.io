@@ -35,9 +35,9 @@ const LX=l=>(l-129.165)*90.2*36,LY=l=>(35.862-l)*111*36;
 // 가고 싶은 곳. stay는 분, want는 바람
 const P={집:{n:'보문 숙소',at:[129.291,35.850]},
 대릉원:{n:'대릉원',at:[129.212,35.838],stay:50,h:[540,1320],l:1},
-불국사:{n:'불국사',at:[129.332,35.790],stay:90,h:[540,1020],l:1},
-석굴암:{n:'석굴암',at:[129.351,35.796],stay:40,h:[540,1020]},
-물회:{n:'감포 물회',at:[129.502,35.807],stay:60,h:[660,1200],w:[690,840],late:'점심때를 넘긴다',early:'점심에는 이르다',l:1},
+불국사:{n:'불국사',dy:23,at:[129.332,35.790],stay:90,h:[540,1020],l:1},
+석굴암:{n:'석굴암',dy:-25,at:[129.351,35.796],stay:40,h:[540,1020]},
+물회:{n:'감포 물회',dy:19,at:[129.502,35.807],stay:60,h:[660,1200],w:[690,840],late:'점심때를 넘긴다',early:'점심에는 이르다',l:1},
 문무:{n:'문무대왕릉',at:[129.4835,35.741],stay:50,w:[0,1006],late:'바다가 어둡다',l:1},
 월지:{n:'동궁과 월지',at:[129.2275,35.8335],stay:60,h:[540,1320],w:[1030,1260],early:'아직 밝다',late:'곧 문을 닫는다'},
 골굴사:{n:'골굴사',at:[129.402,35.8075],stay:40,h:[480,1080]},
@@ -146,7 +146,7 @@ for(const l of pl.legs){const p=l.r.p,L2=[0];for(let i=1;i<p.length;i++)L2[i]=L2
 function words(){const p=pl,q=k=>p.s.find(s=>s.k===k);let b;if(p.bad){const f=p.s.filter(s=>s.w)[0];b=P[f.k].n+' '+hm(f.t)+', '+f.w+'.'+(p.bad>1?' 걸리는 곳이 '+(p.bad-1)+'곳 더 있다.':'')}else if(q('월지'))b=q('월지').t<1050?'월지에서 해 지는 것을 본다.':'불 켜진 월지에 '+hm(q('월지').t)+'에 닿는다.';else b='모두 제때 닿는다.';$('#say b').textContent=b;
 $('#say p').innerHTML=`${hm(start)}에 나선다<br>길에서 ${dur(p.drive)}<br>모두 ${Math.round(p.km)}km`;
 const o=bestOf(day),save=p.drive-plan(o).drive,b2=$('#best');b2.disabled=plan(o).bad>=p.bad&&save<5;b2.textContent=b2.disabled?'이보다 나은 차례는 없다':plan(o).bad<p.bad?'바람에 맞게 다시 놓기':`길 ${save}분 줄이기`;b2.onclick=()=>{day=o;sel=null;up()}}
-function dom(){$('#pins').innerHTML=Object.keys(P).map(k=>{const i=day.indexOf(k),p=P[k],h=k==='집';return`<button class="pin${p.l?' l':''}${h?' home':i<0?' off':''}" data-k="${k}" style="left:${LX(p.at[0])}px;top:${LY(p.at[1])}px"><i><span>${h?'':i<0?'+':i+1}</span></i>${p.n}</button>`}).join('');
+function dom(){$('#pins').innerHTML=Object.keys(P).map(k=>{const i=day.indexOf(k),p=P[k],h=k==='집';return`<button class="pin${p.l?' l':''}${h?' home':i<0?' off':''}" data-k="${k}" style="left:${LX(p.at[0])}px;top:${LY(p.at[1])}px"><i><span>${h?'':i<0?'+':i+1}</span></i><em style="font-style:normal;position:relative;top:${p.dy||0}px">${p.n}</em></button>`}).join('');
 const o=$('#sts');for(const s of [...pl.s]){let e=o.querySelector(`[data-k="${s.k}"]`);if(!e){e=document.createElement('button');e.className='st';e.dataset.k=s.k;e.innerHTML='<span class="t"></span><span class="n"></span><span class="m"></span>';o.append(e)}e.querySelector('.t').textContent=hm(s.t);e.querySelector('.n').textContent=P[s.k].n;e.querySelector('.m').textContent=s.w||P[s.k].stay+'분 머문다';e.classList.toggle('bad',!!s.w)}
 for(const e of[...o.children])if(!day.includes(e.dataset.k)&&e.dataset.k!=='집'){e.remove();delete pos[e.dataset.k]}}
 function place(){for(const e of $('#sts').children){const k=e.dataset.k,w=P[k].stay*2.05;e.style.left=pos[k]+'px';e.style.width=w+'px';const i=pl.s.findIndex(s=>s.k===k),n=pl.s[i+1];e.style.setProperty('--w',Math.max(66,((n?X(n.t):X(pl.home)+70)-X(pl.s[i].t))-10)+'px')}

@@ -25,7 +25,7 @@ h1{position:absolute;left:44px;top:34px;font-size:46px;line-height:56px;letter-s
 .d .bs{position:absolute;left:32px;right:32px;bottom:22px;display:flex;gap:10px}
 .d button{flex:1;border:0;background:#1b1503;color:#fff;font-size:21px;line-height:28px;text-align:left;padding:13px 18px 14px;cursor:pointer;border-radius:4px;letter-spacing:-.6px}
 .d button span{display:block;font:15px/22px PlexM,Pretendard;color:#f0dfb8;letter-spacing:-.4px}.d button:active{background:#fff;color:#1b1503}
-.d.sm button{padding:9px 18px 10px}.d.sm h2{font-size:27px;line-height:32px}
+.d.sm button{padding:7px 18px 8px}.d.sm .bs{bottom:16px}.d.sm h2{font-size:27px;line-height:32px}
 .dn{position:absolute;left:834px;right:44px;bottom:44px;font-size:17px;line-height:36px}.dn b{display:block;font-size:20px;color:#dfe6e5;margin-bottom:4px}.dn div{display:flex;gap:16px;white-space:nowrap}.dn i{font-style:normal;width:52px;color:#94a1a0}
 .un{position:absolute;right:44px;top:104px;height:44px;background:none;border:0;color:#fff;font-size:17px;text-decoration:underline;text-underline-offset:5px;cursor:pointer;display:none;z-index:5}
 .no{position:absolute;left:834px;top:200px;width:480px;font:400 34px/46px PlexS,Pretendard;letter-spacing:-1.2px;color:#dfe6e5;opacity:0;pointer-events:none;transition:opacity .6s}
@@ -59,7 +59,7 @@ function draw(){
  [...st.sort((a,b)=>a.q-b.q),...ru].forEach((a,i)=>{const e=a.el,z=a.q!=null;e.style.transform=`translateY(${i*H}px)`;e.className='r'+(z?' st':'')+(a.det?' det':'')+(a.fresh?' new':'');
   e.querySelector('p').textContent=a.t;const x=z?756:X(Math.min(a.m,60)),el=Math.min(x,(z?a.w:a.e)*12);
   e.querySelector('.go').style.cssText=`left:${x-el}px;width:${el}px`;e.querySelector('.pt').style.left=x+'px';const n=e.querySelector('.mn');n.style.left=(z?744:Math.max(x+9,600))+'px';n.style.left=744+'px';n.textContent=z?a.w+'분째 멈춤':a.m+'분 남음'});
- let y=0;D.forEach((d,i)=>{const c=st.filter(a=>a.q==i).length;d.el.classList.toggle('off',!!d.pick);if(!d.pick){d.el.style.transform=`translateY(${y*H}px)`;d.el.style.height=c*H-(s.at(-1)==i?0:6)+'px';d.el.classList.toggle('sm',c<3);d.el.querySelector('h2').style.top=(c<3?12:24)+'px';d.el.querySelector('.y').style.top=(c<3?47:76)+'px';y+=c}});
+ let y=0;D.forEach((d,i)=>{const c=st.filter(a=>a.q==i).length;d.el.classList.toggle('off',!!d.pick);if(!d.pick){d.el.style.transform=`translateY(${y*H}px)`;d.el.style.height=c*H-(s.at(-1)==i?0:6)+'px';d.el.classList.toggle('sm',c<3);d.el.querySelector('h2').style.top=(c<3?9:24)+'px';d.el.querySelector('.y').style.top=(c<3?41:76)+'px';y+=c}});
  $('#h').innerHTML=s.length?`<em>${W[s.length]} 가지</em>만 정하면 멈춘 ${W[st.length]} 명이 다시 움직인다`:'열 명 모두 움직이고 있다';
  const f=ru[0];$('#no').style.opacity=s.length?0:1;$('#no').innerHTML=`지금 정할 것이 없다<span>다음은 ${f.m}분 뒤, ${f.n}이 일을 마친다.</span>`.replace('쓰기이','쓰기가').replace('조사이','조사가').replace('자료이','자료가').replace('서버이','서버가');
  $('#c').textContent=String(T/60|0).padStart(2,0)+':'+String(T%60).padStart(2,0);
