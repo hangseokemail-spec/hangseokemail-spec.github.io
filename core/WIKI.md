@@ -180,6 +180,7 @@
 | 실적 레이더 · TOP100 보고서 갱신 | 월~토 10:23 전 기업 / 22:53 상위 50 | trig_019wcgM5ADZbEonDDQ6uruvG / trig_018sTSpLZn7QL3x5988a4PG5 |
 | 13F 분기 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
 | Paper 편집국 예약(저녁 점검 18:40 등) | — | handover `paper_*` |
+| 매주 새 디자인 자료 모으기(디자인팀) | 일 13:48, 첫 12/27 — 12/24 편지 때는 석스님 허용 전(꺼짐) | id 아직 못 받음 — 새 카드는 `core/design/study/elements/<팀>-wk-<이름>/`·`study/weekly/`에 PR |
 | 표지 그림실 | 요청 오면 바로 + 매일 05:46·20:46 | trig_01LxQFrgeDomq8bTfkxBvft4 |
 | 지휘 결과 줍기 | 07~23시 매시 37분 | trig_01AkR98HZjKHNBAFb11G7rmz |
 | Vooy 카드 보내기·받기 | 매일 17:41 / 18:43 | trig_014EVVUEU3zrzFWQRwvbWdMY / trig_01KotVEhCDoMrmxFRT23pYCQ |
@@ -292,7 +293,8 @@
 | 실적 레이더 (earnings) | B(프로젝트 「실적 트래킹」) | 미국 시총 상위 100 실적을 점·선·면으로. 모으는 것은 SEC 실적 숫자·어닝콜 녹취록·공식 자료 셋뿐, 결과는 서버 `/srv/seoks/radar/radar.db`(주 1회 드라이브 백업) · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 드라이브 `AI/실적 트래킹/` | 드라이브 `AI/Seoks App/회신함/earnings/` |
 | 자료조사 (research) | B(프로젝트 「자료조사」) | 서버가 못 닿는 리포트 원천만 목록으로 알림(매일 고르기는 서버 report-pick) — 기준 `core/reports/SOURCES.md` 2-7 | 저장소·예약 없음 | 드라이브 `AI/Seoks App/회신함/research/` |
 | 바이오인포 매뉴얼 (bioinfo) | A로 보임(프로젝트 「매뉴얼 만들기」) | 과학고 생명과학 바이오인포매틱스 실습 매뉴얼 20주제 https://seoks.app/bioinfo-manual/ — 물어보기 단추(열쇠는 브라우저에만 암호화) | hangseokemail-spec/bioinfo-manual(공개) · Actions 「매뉴얼 검사」 | `core/signal/bioinfo/inbox/` |
-| 학교 업무 (school-work) | B(프로젝트 「학교 업무」) | 업무분장 정량화(업무 무게 계획서·시뮬레이터) + 과학부장 업무 에이전트 앱 기획(사업 보드, 1단계 MVP 2027년 3월 전) — 12/6 등록 | 저장소·예약 아직 없음(기획 문서는 계정 B 비공개 아티팩트) | 드라이브 `AI/Seoks App/회신함/school-work/` |
+| 학교 업무 전담팀 (school-work) | 계정 확인 전(프로젝트 「학교 업무 전담팀」, 12/24 등록) | 학교 업무 처리(첫 일: 공개 도구 ray-math/gwork-helper 설치) · 계정 B 「학교 업무」의 업무분장 정량화·과학부장 업무 에이전트 기획을 12/24 인계받음(드라이브 `AI/Seoks App/인수함/school-work-20261224/`, 비공개) | 저장소·예약 없음 | 드라이브 `AI/Seoks App/회신함/school-work/` |
+| 수업 전담팀 (class-team) | 계정 확인 전(프로젝트 「수업 전담팀」) | 고등학교 생명과학 차시 설계·자료(PPT·활동지·평가·그림·시뮬레이터·실험·바이오인포 수업). 행정·세특·채점 운영은 school-work 몫. 학생 이름은 남기지 않음 — 12/24 등록 | 저장소·예약 없음 | 드라이브 `AI/Seoks App/회신함/class-team/` |
 | 법률팀 · 개인 변호사 (lawyer) | A | 내용 비공개 — 스킬 seoks-lawyer·드라이브 석스 변호사 자료실 | 「교원 법령·지침 총목록 갱신」 1·3·7·9월 3일(12/1 등록 편지 기준) | 비공개 — seoks-ledger `mail/lawyer/out/` |
 | 성장 앨범 (album) | **B(프로젝트 「계정 A 업무 이어받기」)** — 석스님 12/20 22:30 "성장 앨범은 여기에", 옛 A 「아이들의 성장 앨범」은 쉼(인수인계 비공개 장부 command/a-return/20261221-가족앨범-인수인계.md) | 내용 비공개 — 가족 사진 앨범, 비밀번호 잠금 https://album.seoks.app/ (가판대 사람 탭 잠긴 카드). 가족 사진은 공개 저장소·공개 링크 금지. 사진 원본·색인은 앨범 한 곳(공용 원본 = 구글 테이크아웃 2개월 정기 + 드라이브 `AI/여행 사진함`), 여행 지도는 앨범 `trips.json` 목록만 읽음(12/19 석스님) | 서버 `/srv/album`(앱 몫) · 저장소 없음 | 비공개 — seoks-ledger `mail/album/out/` |
 | 나를 위한 에이전트 (assistant) | 모름(프로젝트 「나를 위한 에이전트」) | 개인 비서 — 업무(학교 계획서·보고서·조사)·성장(금융·생물교육·교양) 에이전트, 가족 쪽은 내용 비공개 — 12/9 등록 | 저장소·예약 없음 | `core/signal/assistant/inbox/` |
