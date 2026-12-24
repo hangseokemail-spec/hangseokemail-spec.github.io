@@ -7,7 +7,7 @@ const UI = (() => {
   const show = (name, html) => { view = name; box.className = name; box.innerHTML = html; box.hidden = !name; pz.hidden = !!name };
   const stars = (n, big) => `<span class="st${big ? ' big' : ''}">${[0, 1, 2].map(i => `<img src="art/it_star.webp" alt="" class="${i < n ? 'on' : ''}" style="--i:${i}">`).join('')}</span>`;
   const diffs = () => `<div class="df" role="radiogroup" aria-label="난이도">${Game.DIFF.map((d, i) => `<button data-d="${i}" class="${i === Game.save.d ? 'on' : ''}" role="radio" aria-checked="${i === Game.save.d}">${d.name}</button>`).join('')}</div>`;
-  const sounds = () => `<div class="so"><button data-a="mus" class="${Game.save.mus ? 'on' : ''}">음악 ${Game.save.mus ? '켬' : '끔'}</button><button data-a="sfx" class="${Game.save.sfx ? 'on' : ''}">효과음 ${Game.save.sfx ? '켬' : '끔'}</button></div>`;
+  const sounds = () => `<div class="so"><button data-a="mus" class="${Game.save.mus ? 'on' : ''}">음악 ${Game.save.mus ? '켬' : '끔'}</button><button data-a="sfx" class="${Game.save.sfx ? 'on' : ''}">효과음 ${Game.save.sfx ? '켬' : '끔'}</button><button data-a="fx" class="${Game.save.fx ? 'on' : ''}">빛과 흔들림 ${Game.save.fx ? '켬' : '끔'}</button></div>`;
   const NOTE = ['적이 약하고 느려요. 세 번 다시 펴요', '두 번 다시 펴요', '빠르고 단단해요. 한 번만 다시 펴요'];
   // 첫 장면: 표지. 여기를 누르는 순간 소리도 켜진다
   function cover() { Game.menu(); const two = /cover=2/.test(location.search); show('cover' + (two ? ' two' : ''), `<div class="pic" style="background-image:url(art/${two ? 'cover2' : 'cover'}.webp)"></div><h1>종이<br><span>비행단</span></h1><button data-a="home" class="go">날아오르기</button>`) }
@@ -33,7 +33,7 @@ const UI = (() => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; Snd.tap(); const S = Game.S, a = b.dataset.a;
     if (b.dataset.d) { Game.save.d = +b.dataset.d; Game.keep(); return home() }
     if (b.dataset.lv) return start(+b.dataset.lv);
-    if (a === 'mus' || a === 'sfx') { Game.save[a] = Game.save[a] ? 0 : 1; Game.keep(); Snd.set(Game.save.sfx, Game.save.mus); b.className = Game.save[a] ? 'on' : ''; b.textContent = (a === 'mus' ? '음악 ' : '효과음 ') + (Game.save[a] ? '켬' : '끔'); return }
+    if (a === 'mus' || a === 'sfx' || a === 'fx') { Game.save[a] = Game.save[a] ? 0 : 1; Game.keep(); Snd.set(Game.save.sfx, Game.save.mus); b.className = Game.save[a] ? 'on' : ''; b.textContent = ({ mus: '음악 ', sfx: '효과음 ', fx: '빛과 흔들림 ' })[a] + (Game.save[a] ? '켬' : '끔'); return }
     if (a === 'back') return resume(); if (a === 'again') return start(S.lv, S.d); if (a === 'next') return start(S.lv + 1, S.d); if (a === 'easy') return start(S.lv, S.d - 1); if (a === 'home') return home();
   });
   pz.addEventListener('click', () => { Snd.tap(); pause() });

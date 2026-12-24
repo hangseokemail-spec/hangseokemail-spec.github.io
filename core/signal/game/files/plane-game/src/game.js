@@ -14,7 +14,7 @@ function fit() {
 }
 const homeY = () => H * .78 - BOT * .6;
 let S = null;
-const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; // 기기의 '동작 줄이기'
 const R = (a = 1, b = 0) => b + Math.random() * (a - b), cl = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 
 // 높이 구간: [거리, 실제 높이(m), 이름, 한 줄, 하늘 위색, 하늘 아래색]
@@ -54,7 +54,7 @@ const STAGES = [
   { boss: 'whale', T: 66, first: ['cross', 'puff', 'meteor', 'ring', 'hawk'], pool: ['cross', 'puff', 'meteor', 'ring', 'hawk', 'kite', 'pincer', 'wall'], ball: .8, wind: 22 }
 ];
 const BOSS = { cloud: { n: '먹구름', art: 'bossC', rx: 104, ry: 70, y: 176, c: ['#8a9ad0', '#fff', '#ffd21f'] }, pin: { n: '바람개비', art: 'bossP', rx: 96, ry: 84, y: 186, c: ['#ff8a1f', '#7fd6a4', '#fff'] }, dragon: { n: '종이 용', art: 'boss', rx: 120, ry: 60, y: 184, c: ['#0d8f7c', '#e9e2ff', '#fff'] }, whale: { n: '별고래', art: 'bossW', rx: 118, ry: 86, y: 190, c: ['#4a3fa8', '#ffe14a', '#fff'] } };
-const save = { d: 1, st: {}, best: [0, 0, 0], sfx: 1, mus: 1 };
+const save = { d: 1, st: {}, best: [0, 0, 0], sfx: 1, mus: 1, fx: 1 };
 try { Object.assign(save, JSON.parse(localStorage.getItem('plane.save') || '{}')); save.best[1] = Math.max(save.best[1], +localStorage.getItem('plane.best') || 0) } catch (e) {}
 const keep = () => { try { localStorage.setItem('plane.save', JSON.stringify(save)) } catch (e) {} };
 const starsOf = (i, d) => (save.st[i] || [0, 0, 0])[d] || 0, opened = i => i === 0 || Q.has('all') || [0, 1, 2].some(d => starsOf(i - 1, d));
@@ -212,7 +212,7 @@ const bul = (x, y, a, v) => S.balls.push({ x, y, t: 0, k: 0, s: 1, vx: Math.cos(
 const col = (x, w = 30, t = 1) => S.cols.push({ x: cl(x, w, W - w), w, t: t * DF().warn, on: 0, seed: R(9) });
 function spawnBoss(kind, hard) { const B = BOSS[kind], a = Math.min(75, age()), hp = Math.round((520 + a * 14) * DF().hp * (hard ? 1.25 : S.lv ? 1 : .85)); S.boss = { kind, B, hard, x: W / 2, y: -160, hp, max: hp, t: 0, hit: 0, sq: 1, wait: 1.4, fold: 3, n: 0, r: 0 }; S.bossN++; S.wind = null; text(W / 2, H * .42, B.n + (hard ? ' 다시 나타났다!' : ' 나타났다!'), '#ffe14a', 32); Snd.boss() }
 function think(b, dt) {
-  const last = b.fold < 2, N = q => Math.max(1, Math.round(q * DF().n)); b.r += dt * (b.kind === 'pin' ? (b.spin > 0 ? 7 : 1.2 + (3 - b.fold)) : 0);
+  const last = b.fold < 2, N = q => Math.max(1, Math.round(q * DF().n)); b.r += dt * (b.kind === 'pin' ? (b.spin > 0 ? 1.5 : .8 + (3 - b.fold) * .35) : 0);
   if (b.spin > 0) { b.spin -= dt; if ((b.sg = (b.sg || 0) - dt) <= 0) { b.sg = (b.hard ? .17 : .21) / Math.min(1.15, DF().n); b.sa = (b.sa || 0) + .47; Snd.spit(); for (let i = 0; i < (last ? 3 : 2); i++) { const a = b.sa + i * 6.283 / (last ? 3 : 2); bul(b.x + Math.cos(a) * 50, b.y + Math.sin(a) * 50, a, 185) } } }
   if (b.suck > 0) { b.suck -= dt; S.px += (b.x - S.px) * Math.min(1, dt * .9) }
   if ((b.wait -= dt) > 0 || S.glide > 0) return; const n = ++b.n % 3; b.sq = 1.16; b.wait = (last ? 1.55 : 2) * (DF().gap + .05) * (S.lv ? 1 : 1.3);
@@ -363,7 +363,7 @@ function sky() {
   const i = zone(S.dist), n = ZONES[Math.min(ZONES.length - 1, i + 1)], z = ZONES[i], t = n === z ? 0 : cl((S.dist - n[0] + 500) / 500, 0, 1), G = g.createLinearGradient(0, 0, 0, H);
   G.addColorStop(0, Art.mix(z[4], n[4], t)); G.addColorStop(1, Art.mix(z[5], n[5], t)); g.fillStyle = G; g.fillRect(-20, -20, W + 40, H + 40);
   const im = k => Art.bg['bg' + k], d = S.dist;
-  if (Art.hanji) { const t = Art.hanji, o = d * .3 % t.h; g.globalAlpha = .32; for (let y = o - t.h; y < H; y += t.h) for (let x = 0; x < W; x += t.w) g.drawImage(t.img, x, y, t.w + .5, t.h + .5); g.globalAlpha = 1 }
+  if (Art.hanji) { const t = Art.hanji, o = d * .3 % t.h; g.globalAlpha = i > 4 ? .1 : .16; for (let y = o - t.h; y < H; y += t.h) for (let x = 0; x < W; x += t.w) g.drawImage(t.img, x, y, t.w + .5, t.h + .5); g.globalAlpha = 1 }
   const dark = cl((d - 4600) / 2600, 0, 1); if (dark > 0) { for (const s of stars) { const y = (s[1] * H + d * .12 * s[2]) % H; g.globalAlpha = dark * (.55 + .45 * Math.sin(S.t * 2 + s[3])); g.fillStyle = '#fff'; g.fillRect(s[0], y, s[2], s[2] * (S.dash > 0 ? 9 : 1)) } g.globalAlpha = 1 }
   const au = cl(1 - Math.abs(d - 9500) / 1700, 0, 1); if (au > 0) for (let k = 0; k < 3; k++) { g.globalAlpha = au * .34; g.fillStyle = ['#2cffb0', '#26d3ff', '#c04dff'][k]; g.beginPath(); for (let x = -10; x <= W + 10; x += 20) g.lineTo(x, H * (.16 + k * .1) + Math.sin(x * .013 + S.t * .7 + k * 2) * 42); for (let x = W + 10; x >= -10; x -= 20) g.lineTo(x, H * (.4 + k * .1) + Math.sin(x * .016 + S.t * .5 + k) * 60); g.fill() } g.globalAlpha = 1;
   // 떠나온 동네
@@ -404,18 +404,18 @@ function danger() {
   for (const b of S.balls) if (b.t <= 0 && !b.s) { g.globalAlpha = .5; g.fillStyle = '#fff'; g.beginPath(); g.arc(b.x, b.y, 38, 0, 7); g.fill(); g.globalAlpha = 1; g.strokeStyle = RED; g.lineWidth = 5; g.beginPath(); g.arc(b.x, b.y, 35, 0, 7); g.stroke(); spr(Art.ball, b.x + 4, b.y - 30, -.5 + Math.sin(b.k * 3) * .06, 1 + Math.sin(b.k * 5) * .05) }
 }
 function draw() {
-  g.setTransform(K, 0, 0, K, 0, 0); const q = still ? 0 : S.shake ** 2 * (S.dash > 0 ? 3 : 5); g.save(); g.translate(Math.sin(S.t * 38) * q, Math.cos(S.t * 31) * q); if (S.zoom > 0 && !still) { const z = 1 + S.zoom * .035; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2) }
+  g.setTransform(K, 0, 0, K, 0, 0); const still = calm || !save.fx, q = still ? 0 : S.shake ** 2 * 2; g.save(); g.translate(Math.sin(S.t * 38) * q, Math.cos(S.t * 31) * q); if (S.zoom > 0 && !still) { const z = 1 + S.zoom * .035; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2) }
   sky();
   for (const G of S.gates) for (const [o, x] of [[G.l, W * .25], [G.r, W * .75]]) { const near = !G.done && (S.x < W / 2) === (x < W / 2), c = o[2] ? WEP[o[0]][1] : FC[o[0]]; g.save(); g.translate(x, G.y); const al = G.done ? Math.max(0, 1 - G.out / .2) : 1; g.globalAlpha = al * (near || G.done ? .95 : .6); Art.poly(g, [[-90, -36], [90, -36], [-90, 36]], c); Art.poly(g, [[90, -36], [90, 36], [-90, 36]], Art.lit(c, -.2)); g.globalAlpha = al; if (o[2]) { const m = Art[ART[o[0]]]; if (m) spr(m, -56, 0, 0, 1.15); label(o[1].replace(' 빛줄기', ''), 20, 1, o[1].length > 3 && o[0] !== 'ribbon' ? 24 : 29) } else label(o[1], 0, 1, near ? 34 : 29); g.restore() }
   for (const b of S.balls) if (b.t > 0) lane(b.x, 24, cl(1 - b.t, 0, 1));
   for (const c of S.cols) if (c.t > 0) lane(c.x, c.w, cl(1.1 - c.t, 0, 1));
   for (const p of S.pick) { if (p.piece) { g.globalAlpha = .35; g.fillStyle = '#ffe14a'; g.beginPath(); g.arc(p.x, p.y, 24 + Math.sin(S.t * 8) * 3, 0, 7); g.fill(); g.globalAlpha = 1 } const s = p.piece ? 1.5 : .85; if (!p.piece) { g.save(); g.translate(p.x, p.y); g.rotate(p.r * .4); g.scale(Math.cos(p.r), 1); g.fillStyle = '#3b2417'; g.fillRect(-12, -12, 24, 24); g.fillStyle = '#ffd21f'; g.fillRect(-9, -9, 18, 18); Art.poly(g, [[9, -9], [9, 9], [-9, 9]], '#ff9f1f'); g.restore() } else spr(Art.sheet, p.x, p.y, p.r * .4, s * Math.cos(p.r), s) }
-  if (S.boss) { const b = S.boss, sq = b.sq * (1 + Math.sin(b.t * 2.4) * .02), o = Art[b.B.art], ro = b.kind === 'pin' ? b.r : Math.sin(b.t * .8) * .06, jx = b.fold < 2 ? Math.sin(S.t * 16) * 3 : 0; if (b.cr) { g.save(); g.translate(b.x + jx, b.y); g.rotate(ro); g.scale(1 / sq, sq); Crack.draw(g, o, b.cr); g.restore() } else spr(o, b.x + jx, b.y, ro, 1 / sq, sq); if (b.hit > .1) lite(o, b.x + jx, b.y, ro, 1 / sq, sq, b.hit * .4); }
+  if (S.boss) { const b = S.boss, sq = b.sq * (1 + Math.sin(b.t * 2.4) * .02), o = Art[b.B.art], ro = b.kind === 'pin' ? b.r : Math.sin(b.t * .8) * .06, jx = b.fold < 2 ? Math.sin(S.t * 16) * 3 : 0; if (b.cr) { g.save(); g.translate(b.x + jx, b.y); g.rotate(ro); g.scale(1 / sq, sq); Crack.draw(g, o, b.cr); g.restore() } else spr(o, b.x + jx, b.y, ro, 1 / sq, sq); if (b.hit > .1) lite(o, b.x + jx, b.y, ro, 1 / sq, sq, b.hit * .15); }
   for (const f of S.foes) if (f.dv && f.aim > 0 && !f.away) { if (f.lock) lane(f.x, 20, 1, f.y + 30); else { g.globalAlpha = .55; g.fillStyle = RED; g.fillRect(f.x - 4, f.y + 30, 8, H); g.fillStyle = '#fff'; g.fillRect(f.x - 1, f.y + 30, 2, H); g.globalAlpha = 1 } }
   for (const f of S.foes) {
     const o = (f.hp < f.max * .55 && Art.open[f.k]) || Art.foes[f.k], sq = f.sq, fl = f.k === 4 ? 1 : 1 + Math.sin(f.w * (f.k ? 1 : 2.4)) * (f.k === 5 ? .025 : .09), low = 1 - Math.max(0, f.hp / f.max), s = f.k === 5 ? 1 + low * .22 : 1, r = Math.sin(f.w * .5) * (f.k === 4 ? .09 : .05), jx = f.k === 5 && low > .5 ? Math.sin(S.t * 17) * 3 * low : 0, st = f.go ? 1.25 : 1;
     if (f.item) { const a = S.t * 5; g.strokeStyle = '#ffe14a'; g.lineWidth = 5; g.beginPath(); g.arc(f.x, f.y, 44 + Math.sin(a) * 3, 0, 7); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke() }
-    if (f.cr) { const e = Math.max(0, .12 - f.cr.t) * 60; g.save(); g.translate(f.x + jx + Math.sin(S.t * 90) * e, f.y); g.rotate(r); g.scale(fl * s / sq / Math.sqrt(st), s * sq * st); Crack.draw(g, o, f.cr); g.restore() } else spr(o, f.x + jx, f.y, r, fl * s / sq / Math.sqrt(st), s * sq * st); if (f.item) spr(Art[ART[f.item]], f.x, f.y + RY[f.k] + 12, 0, .62); if (f.hit > .15) lite(o, f.x + jx, f.y, r, fl * s / sq, s * sq * st, f.hit * .45)
+    if (f.cr) { const e = Math.max(0, .12 - f.cr.t) * 60; g.save(); g.translate(f.x + jx + Math.sin(S.t * 90) * e, f.y); g.rotate(r); g.scale(fl * s / sq / Math.sqrt(st), s * sq * st); Crack.draw(g, o, f.cr); g.restore() } else spr(o, f.x + jx, f.y, r, fl * s / sq / Math.sqrt(st), s * sq * st); if (f.item) spr(Art[ART[f.item]], f.x, f.y + RY[f.k] + 12, 0, .62); if (f.hit > .15) lite(o, f.x + jx, f.y, r, fl * s / sq, s * sq * st, f.hit * .15)
   }
   for (const q of S.fly) { const o = Art.open[q.k] || Art.foes[q.k]; g.globalAlpha = .3; spr(o, q.x - q.vx * .03, q.y - q.vy * .03, q.r - .4, .8); g.globalAlpha = 1; spr(o, q.x, q.y, q.r, .86) }
   for (const q of S.shards) { g.globalAlpha = Math.min(1, (1.3 - q.t) * 5); spr(q.p, q.x, q.y, q.r) } g.globalAlpha = 1;
@@ -443,7 +443,7 @@ function draw() {
   danger();
   for (const t of S.txt) { const e = t.t < .1 ? .5 + t.t * 7 : Math.max(1, 1.2 - (t.t - .1) * 2); g.save(); g.translate(t.x, t.y - t.t * 46); g.scale(e, e); g.globalAlpha = Math.min(1, (.8 - t.t) * 4); label(t.s, 0, 0, t.z, t.c); g.restore() }
   g.restore();
-  if (S.flash > 0 && !still) { g.globalAlpha = S.flash * .34; g.fillStyle = '#ffe9b8'; g.fillRect(0, 0, W, H); g.globalAlpha = 1 }
+  if (S.flash > 0 && !still) { g.globalAlpha = S.flash * .16; g.fillStyle = '#ffe9b8'; g.fillRect(0, 0, W, H); g.globalAlpha = 1 }
   hud();
 }
 function hud() {
