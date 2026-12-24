@@ -1,39 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T20:23:48+09:00",
+ "updated": "2026-12-24T21:49:51+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261223-0845-아침점검.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T08:56:11+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261223-0425-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T08:56:11+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNswe5d1s6KAqYLGijt"
-  },
-  "core/b/inbox/20261223-0854-b-디자인연구-C3.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T08:56:11+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk4pqcDz1u8RgLMcRwp"
-  },
-  "core/b/inbox/20270122-0930-금융로직-갈아끼우기.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-23T08:56:11+09:00",
-   "not_before": "2027-01-22T09:30:00+09:00",
-   "note": "일감 '할 때'"
-  },
-  "core/signal/hq/inbox/20261223-0857-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T08:58:12+09:00",
-   "not_before": "2026-12-23T09:01:11+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261223-0858-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -478,6 +446,35 @@
    "app": "design",
    "status": "no-route",
    "at": "2026-12-24T20:23:48+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261224-2140-hq-서버디스크-사본공유.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-24T21:49:51+09:00"
+  },
+  "core/b/inbox/20261224-2115-game-팔도유람-업그레이드.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-24T21:49:51+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261224-2116-game-비트팡팡-무대와-음표.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-24T21:49:51+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261224-2117-game-일곱-게임-독립-검토.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-24T21:49:51+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261224-2118-game-여섯-게임-보는맛-2차.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-24T21:49:51+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
