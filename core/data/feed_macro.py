@@ -59,13 +59,17 @@ def fred_series(errs):
 def fred_calendar(errs):
     t0 = feed.now().date()
     try:
-        d = fred('releases/dates', realtime_start=t0.isoformat(), realtime_end=(t0 + dt.timedelta(days=30)).isoformat(),
-                 include_release_dates_with_no_data='true', sort_order='asc', limit=1000)
+        rows, more = [], True
+        while more and len(rows) < 20000:                 # 한 번에 1000줄까지만 준다. 이어 읽지 않으면 한 달 뒤쪽 일정(1/8 고용, 1/13 CPI)이 말없이 빠진다
+            d = fred('releases/dates', realtime_start=t0.isoformat(), realtime_end=(t0 + dt.timedelta(days=30)).isoformat(),
+                     include_release_dates_with_no_data='true', sort_order='asc', limit=1000, offset=len(rows))
+            got = d.get('release_dates', [])
+            rows, more = rows + got, len(got) == 1000
     except Exception as e:  # noqa
         errs.append(f'fred 일정: {e}'[:120])
         return 0
     items = [{'date': r['date'], 'kind': 'macro', 'title': RELEASES[r['release_id']], 'release_id': r['release_id']}
-             for r in d.get('release_dates', []) if r.get('release_id') in RELEASES]
+             for r in rows if r.get('release_id') in RELEASES]
     return ledger.put_calendar(items, 'fred')
 
 
