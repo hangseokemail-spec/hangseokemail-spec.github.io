@@ -1,0 +1,25 @@
+plane.seoks.app, plane.3-34-169-45.sslip.io {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+	}
+	handle /api/* {
+		request_body {
+			max_size 300KB
+		}
+		reverse_proxy 127.0.0.1:18420
+	}
+	handle {
+		root * /opt/game/plane/www
+		@page path / /index.html /app.webmanifest *.js *.css
+		header @page Cache-Control no-cache
+		file_server
+	}
+}

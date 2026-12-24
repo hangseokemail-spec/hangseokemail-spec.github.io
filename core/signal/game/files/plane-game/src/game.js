@@ -34,8 +34,8 @@ const ZONES = [
 const zone = d => { let i = 0; while (i < ZONES.length - 1 && d >= ZONES[i + 1][0]) i++; return i };
 const alt = d => { const i = zone(d); if (i === ZONES.length - 1) return ZONES[i][1] + (d - ZONES[i][0]) * 100; const a = ZONES[i], b = ZONES[i + 1]; return lerp(a[1], b[1], (d - a[0]) / (b[0] - a[0])) };
 const say = m => m < 1000 ? Math.round(m) + 'm' : (m < 100000 ? (m / 1000).toFixed(1) : Math.round(m / 1000).toLocaleString()) + 'km';
-// 보기용 기록. 실제 게임에서는 가족의 최고 높이가 선다
-const FLAGS = [[2050, '가', '#ff8a1f'], [5300, '나', '#12b886'], [9300, '다', '#ffd21f']];
+// 끝없이 날기에 서는 다른 사람들의 최고 높이. 서버 순위에서 받아 온다
+let FLAGS = [];
 // 적: 0 벌(작음) 1 박쥐 2 가오리 3 매(덤빔) 4 방패연(쏨) 5 복어(큼, 터짐). RX·RY 는 맞는 넓이, KB 는 맞을 때 밀려나는 거리
 const HP = [2, 7, 9, 10, 26, 68], RX = [25, 33, 40, 42, 54, 87], RY = [25, 27, 32, 46, 64, 82], KB = [10, 6, 4, 4, 1.6, 1], NL = () => Math.round(W / 78), LANE = i => (i + .5) * W / NL();
 
@@ -57,13 +57,24 @@ const STAGES = [
   { boss: 'whale', T: 66, first: ['cross', 'puff', 'meteor', 'ring', 'hawk'], pool: ['cross', 'puff', 'meteor', 'ring', 'hawk', 'kite', 'pincer', 'wall'], ball: .8, wind: 22 }
 ];
 const BOSS = { cloud: { n: '먹구름', art: 'bossC', rx: 104, ry: 70, y: 176, c: ['#8a9ad0', '#fff', '#ffd21f'] }, pin: { n: '바람개비', art: 'bossP', rx: 96, ry: 84, y: 186, c: ['#ff8a1f', '#7fd6a4', '#fff'] }, dragon: { n: '종이 용', art: 'boss', rx: 120, ry: 60, y: 184, c: ['#0d8f7c', '#e9e2ff', '#fff'] }, whale: { n: '별고래', art: 'bossW', rx: 118, ry: 86, y: 190, c: ['#4a3fa8', '#ffe14a', '#fff'] } };
-const save = { d: 1, st: {}, best: [0, 0, 0], sfx: 1, mus: 1, fx: 1 };
-try { Object.assign(save, JSON.parse(localStorage.getItem('plane.save') || '{}')); save.best[1] = Math.max(save.best[1], +localStorage.getItem('plane.best') || 0) } catch (e) {}
-const keep = () => { try { localStorage.setItem('plane.save', JSON.stringify(save)) } catch (e) {} };
+const save = { d: 1, st: {}, pt: {}, best: [0, 0, 0], sfx: 1, mus: 1, fx: 1 };
+// 난이도와 소리는 기기 것, 별과 점수는 아이디마다 따로 둔다. 아이디가 없으면 plane.save 에, 있으면 plane.u번호 에 담는다
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('plane.' + k)) ?? d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem('plane.' + k, JSON.stringify(v)) } catch (e) {} } };
+const blank = () => ({ st: {}, pt: {}, best: [0, 0, 0] }); let uid = 0;
+Object.assign(save, LS.get('save', {})); let guest = { st: save.st, pt: save.pt, best: save.best };
+const keep = () => { const mine = { st: save.st, pt: save.pt, best: save.best }; if (uid) LS.set('u' + uid, mine); else guest = mine; LS.set('save', { ...save, ...guest }) };
+// 아이디 바꾸기. srv 는 서버에 남은 기록, take 는 아이디 없이 논 기록을 새 아이디로 옮길지
+function who(u, srv, take) {
+  if (u !== uid) { keep(); uid = u; Object.assign(save, u ? { ...blank(), ...LS.get('u' + u, {}) } : guest) }
+  const up = (o, k, d, v) => { const a = o[k] = o[k] || [0, 0, 0]; a[d] = Math.max(a[d], v) };
+  if (u && take) { for (const k in guest.st) guest.st[k].forEach((v, d) => up(save.st, k, d, v)); for (const k in guest.pt) guest.pt[k].forEach((v, d) => up(save.pt, k, d, v)); guest.best.forEach((v, d) => save.best[d] = Math.max(save.best[d], v)); guest = blank() }
+  for (const r of srv || []) { up(save.pt, r.lv, r.d, r.score); if (r.lv < 0) save.best[r.d] = Math.max(save.best[r.d], alt(r.dist)); else if (r.stars) up(save.st, r.lv, r.d, r.stars) }
+  keep();
+}
 const starsOf = (i, d) => (save.st[i] || [0, 0, 0])[d] || 0, opened = i => i === 0 || Q.has('all') || [0, 1, 2].some(d => starsOf(i - 1, d));
 const DF = () => DIFF[S.d], age = () => S.lv < 0 ? S.tm : S.lv * 7 + S.tm * .55;
 function fresh(lv = -1, d = save.d) {
-  S = { mode: 'menu', lv, d, lives: DIFF[d].life, hurts: 0, spawn: 0, wep: '', wl: 0, wt: 0, items: [], nextItem: 7, orb: 0, cols: [], zap: [], beam: 0, shield: 0, magnet: 0, ang: 0, win: 0, bossN: 0, nextBoss: 7000, t: 0, y: homeY(), py: homeY(), vy: 0, x: W / 2, vx: 0, px: W / 2, lean: 0, dist: lv < 0 ? 0 : ZONES[lv][0], sc: 0, fire: 0, wide: 2 + (lv > 2) + (lv > 5), pow: 1 + (lv > 3), rate: 1, foes: [], shots: [], balls: [], bits: [], txt: [], pick: [], gates: [], rings: [],
+  S = { mode: 'menu', lv, d, lives: DIFF[d].life, hurts: 0, clk: 0, kp: 0, pt: 0, bossW: 0, spawn: 0, wep: '', wl: 0, wt: 0, items: [], nextItem: 7, orb: 0, cols: [], zap: [], beam: 0, shield: 0, magnet: 0, ang: 0, win: 0, bossN: 0, nextBoss: 7000, t: 0, y: homeY(), py: homeY(), vy: 0, x: W / 2, vx: 0, px: W / 2, lean: 0, dist: lv < 0 ? 0 : ZONES[lv][0], sc: 0, fire: 0, wide: 2 + (lv > 2) + (lv > 5), pow: 1 + (lv > 3), rate: 1, foes: [], shots: [], balls: [], bits: [], txt: [], pick: [], gates: [], rings: [],
     waves: [], chains: [], fly: [], shards: [], bow: [], sparks: [], shotN: 0, wind: null, nextWind: lv < 0 ? 24 : STAGES[lv].wind, zoom: 0, bestCh: 0, nextRow: .5, tm: 0, nextBall: 9, nextGate: 8, gateN: 0, gauge: 0, dash: 0, combo: 0, comboT: 0, stop: 0, slow: 0, shake: 0, flash: 0, z: Math.max(0, lv), banner: null, tail: [], gnd: 1, sq: 1, glide: 0, need: 0, safe: 0, passed: 0, boss: null, bossDone: false, kills: 0, near: 0, lastWarn: 0, sway: 0, over: 0 };
   for (let i = 0; i < 9; i++) S.tail.push({ x: S.x, y: S.y + i * 7 });
 }
@@ -166,10 +177,13 @@ function wave(x, y, r, ch, p) { S.waves.push({ x, y, r, ch, p, t: .06 }) }
 function shove(x, y, r, v) { for (const f of S.foes) { if (f.dead || f.away || f.k === 5) continue; const dx = f.x - x, dy = f.y - y, d = Math.hypot(dx, dy) || 1; if (d < r) { const q = (1 - d / r) * v / (f.k > 2 ? 2 : 1); f.kx = (f.kx || 0) + dx / d * q; f.ky = (f.ky || 0) + Math.min(0, dy / d) * q - q * .25 } } }
 const buzz = n => { try { navigator.vibrate && navigator.vibrate(n) } catch (e) {} };
 const stop = (t, gap = .12) => { if (S.t - (S.lastStop || -9) > gap) { S.stop = t; S.lastStop = S.t } };
+// 지금까지 모은 점수(판을 깨기 전). 남은 체력과 통과 시간 점수는 깬 뒤에 더한다
+const run = () => ({ lv: S.lv, d: S.d, win: S.lv >= 0 && S.bossDone ? 1 : 0, kp: S.kp, kills: S.kills, hurts: S.hurts, time: Math.round(S.clk * 10) / 10, sc: S.sc, pct: Math.min(100, Math.round(S.kills / Math.max(1, S.spawn) * 100)), boss: S.bossW, dist: S.lv < 0 ? Math.floor(S.dist) : 0 });
+const points = () => { const q = Score.parts({ ...run(), win: 0 }); return q.kill + q.paper + (q.high || 0) + (q.boss || 0) };
 function kill(f, dashed, ch) {
   if (f.dead) return; f.dead = 1; ch = ch || { n: 0, r: 0 }; ch.n++; ch.x = f.x; ch.y = f.y; ch.t = .22; if (!S.chains.includes(ch)) S.chains.push(ch); S.kills++; S.combo++; S.comboT = 1.6;
-  const d = S.y - f.y, m = dashed ? 1 : d < 120 ? 5 : d < 190 ? 3 : d < 300 ? 2 : 1, huge = f.k === 5, big = m >= 5 || f.k >= 3, c = Art.tint[f.k]; if (m > 1) S.lift = Math.max(S.lift || 0, m * .1);
-  if (huge) { shatter(f, ch); shove(f.x, f.y, 330, 900); S.slow = .3; wave(f.x, f.y, 270, ch, 99); S.stop = .15; S.lastStop = S.t; S.shake = .7; S.zoom = 1; flash(.55); S.balls = S.balls.filter(b => b.t > 0); S.rings.push({ x: f.x, y: f.y, r: 40, a: 1.4, s: 1 }); text(f.x, f.y, '펑!', '#ffe14a', 62); Snd.boom(); buzz(60); gauge(16); for (let i = 0; i < 6; i++) S.pick.push({ x: f.x + R(60, -60), y: f.y, vx: R(140, -140), vy: -200, r: 0 }) }
+  const d = S.y - f.y, m = dashed ? 1 : d < 120 ? 5 : d < 190 ? 3 : d < 300 ? 2 : 1, huge = f.k === 5, big = m >= 5 || f.k >= 3, c = Art.tint[f.k], late = S.lv >= 0 && S.boss && S.clk > Score.par(S.lv), pt = late ? 0 : Math.round(Score.foe(f.k, S.d) * Score.combo(S.combo) * (m >= 5 ? Score.near : 1)); S.kp += pt; if (m > 1) S.lift = Math.max(S.lift || 0, m * .1);
+  if (huge) { shatter(f, ch); shove(f.x, f.y, 330, 900); S.slow = .3; wave(f.x, f.y, 270, ch, 99); S.stop = .15; S.lastStop = S.t; S.shake = .7; S.zoom = 1; flash(.55); S.balls = S.balls.filter(b => b.t > 0); S.rings.push({ x: f.x, y: f.y, r: 40, a: 1.4, s: 1 }); text(f.x, f.y, '펑! +' + pt, '#ffe14a', 50); Snd.boom(); buzz(60); gauge(16); for (let i = 0; i < 6; i++) S.pick.push({ x: f.x + R(60, -60), y: f.y, vx: R(140, -140), vy: -200, r: 0 }) }
   else {
     if (ch.n === 1) ch.r = m >= 5 ? 130 : m === 3 ? 108 : m === 2 ? 84 : 0; if (ch.r && !dashed) wave(f.x, f.y, ch.r, ch);
     // 맞은 적은 구겨진 채 튕겨 날아가 다른 적을 친다
@@ -182,7 +196,7 @@ function kill(f, dashed, ch) {
   Snd.pop(S.combo, big);
   burst(f.x, f.y, [c, Art.lit(c, .45), c, Art.lit(c, -.2)], huge ? 20 : f.k > 1 || f.cr ? 5 : big ? 14 : 10, huge ? 760 : big ? 480 : 340);
   if (!huge && S.rings.length < 6) S.rings.push({ x: f.x, y: f.y, r: 12, a: 1, s: big }); S.sparks.push({ x: f.x, y: f.y, z: huge ? 110 : big ? 80 : 54, t: 0, r: R(1.5) });
-  if (f.go && !dashed) { text(f.x, f.y, '받아쳤다!', '#ffe14a', 32); gauge(14) } else if (m >= 5 && !dashed && !huge) { text(f.x, f.y, '코앞!', '#ffe14a', 28); gauge(7) }
+  if (f.go && !dashed) { text(f.x, f.y, '받아쳤다!', '#ffe14a', 32); gauge(14) } else if (m >= 5 && !dashed && !huge) { text(f.x, f.y, '코앞! +' + pt, '#ffe14a', 27); gauge(7) }
   gauge(1.7); if (!huge && R() < .22 + f.k * .1) S.pick.push({ x: f.x, y: f.y, vx: R(60, -60), vy: -120, r: 0 });
 }
 // 겹이 깎일 만큼 때린다. 맞을 때마다 뒤로 밀리고 금이 간다
@@ -211,8 +225,10 @@ function hurt(by = '') {
   if (S.lives <= 0) return end();
   S.lives--; S.glide = 1.6; S.pick = []; for (let i = 0; i < 14; i++) S.bits.push({ x: S.x, y: S.y, fold: i / 14, r: 0, vr: 6, f: i, vf: 9, s: 9, c: i % 2 ? '#f0a81f' : '#ff8a5c', t: 0, l: 1.6, tri: i % 2 }); if (S.boss) S.boss.wait = 2.4;
 }
-function end() { S.mode = 'over'; S.over = 0; Snd.over(); if (S.lv < 0) { const a = alt(S.dist); S.isBest = a > save.best[S.d]; if (S.isBest) { save.best[S.d] = a; keep() } } setTimeout(() => S.mode === 'over' && UI.over(), Q.has('step') ? 0 : 900) }
-function clear() { S.mode = 'clear'; const p = S.kills / Math.max(1, S.spawn); S.pct = Math.min(100, Math.round(p * 100)); S.stars = [1, S.hurts ? 0 : 1, S.pct >= 80 ? 1 : 0]; const n = S.stars[0] + S.stars[1] + S.stars[2], a = save.st[S.lv] = save.st[S.lv] || [0, 0, 0]; a[S.d] = Math.max(a[S.d], n); keep(); UI.clear() }
+function end() { S.mode = 'over'; S.over = 0; Snd.over(); if (S.lv < 0) { const a = alt(S.dist); S.isBest = a > save.best[S.d]; if (S.isBest) save.best[S.d] = a } done(); setTimeout(() => S.mode === 'over' && UI.over(), Q.has('step') ? 0 : 900) }
+function clear() { S.mode = 'clear'; const p = S.kills / Math.max(1, S.spawn); S.pct = Math.min(100, Math.round(p * 100)); S.stars = [1, S.hurts ? 0 : 1, S.pct >= 80 ? 1 : 0]; const n = S.stars[0] + S.stars[1] + S.stars[2], a = save.st[S.lv] = save.st[S.lv] || [0, 0, 0]; a[S.d] = Math.max(a[S.d], n); done(); UI.clear() }
+// 한 판이 끝나면 점수를 매겨 남긴다
+function done() { const r = S.run = run(); r.parts = Score.parts(r); r.score = Score.total(r); const a = save.pt[S.lv] = save.pt[S.lv] || [0, 0, 0]; S.was = Math.max(...a); S.top = r.score > S.was; a[S.d] = Math.max(a[S.d], r.score); keep(); if (!Q.has('bot') || Q.has('net') && location.hostname === '127.0.0.1') S.sent = Net.record(r) }
 // ───── 적 탄과 보스 ─────
 const bul = (x, y, a, v) => S.balls.push({ x, y, t: 0, k: 0, s: 1, vx: Math.cos(a) * v * DF().bul, vy: Math.sin(a) * v * DF().bul });
 const col = (x, w = 30, t = 1) => S.cols.push({ x: cl(x, w, W - w), w, t: t * DF().warn, on: 0, seed: R(9) });
@@ -243,7 +259,7 @@ function think(b, dt) {
   }
 }
 function tick(dt) {
-  S.t += dt; S.sway += dt;
+  S.t += dt; S.sway += dt; if (S.mode === 'play' && !S.win && !S.bossDone) S.clk += dt; { const n = points(); S.pt = n - S.pt < 2 ? n : S.pt + (n - S.pt) * Math.min(1, dt * 9) }
   if (S.stop > 0) { S.stop -= dt; S.shake = Math.max(0, S.shake - dt * 1.5); return }
   let k = S.slow > 0 ? .35 : 1; S.slow = Math.max(0, S.slow - dt); const real = dt; dt *= k;
   S.shake = Math.max(0, S.shake - real * 2.6); S.flash = Math.max(0, S.flash - real * 3); S.sq += (1 - S.sq) * Math.min(1, real * 9); S.zoom = Math.max(0, S.zoom - real * 4.5); for (const q of S.sparks) q.t += real; S.sparks = S.sparks.filter(q => q.t < .11).slice(-7);
@@ -338,7 +354,7 @@ function tick(dt) {
   if (S.boss) { const b = S.boss; b.t += dt; if (b.cr) b.cr.t += dt; b.hit = Math.max(0, b.hit - dt * 9); b.sq += (1 - b.sq) * Math.min(1, dt * 12); b.y += (b.B.y + TOP - b.y) * Math.min(1, dt * 1.6); b.x = W / 2 + Math.sin(b.t * .8) * (W / 2 - b.B.rx - 14); if (S.dash > 0 && b.hp > 0) { b.hp -= 95 * dt; if (!b.cr && flare()) b.hit = 1 }
     if (b.hp > 0) think(b, dt); else if (b.end === undefined) { b.end = .75; b.pop = 0; S.safe = 2; S.balls = []; S.cols = []; S.slow = .3; S.stop = .16; S.shake = 1; Snd.boom() }
     else { b.end -= dt; S.safe = Math.max(S.safe, .5); if ((b.pop -= dt) <= 0) { b.pop = .13; const x = b.x + R(b.B.rx, -b.B.rx) * .7, y = b.y + R(b.B.ry, -b.B.ry) * .7; burst(x, y, b.B.c, 9, 420); S.sparks.push({ x, y, z: 70, t: 0, r: R(1.5) }); b.sq = .94; b.y -= 4; S.shake = .8; Snd.pop(14 - Math.ceil(b.end * 8), 1); buzz(14) } }
-    if (b.end <= 0) { S.boss = null; S.bossDone = true; S.zoom = 1; Snd.boom(1); buzz(120); S.stop = .4; S.shake = 1; flash(.8); S.balls = []; S.cols = []; for (let i = 0; i < 4; i++) S.rings.push({ x: b.x + R(80, -80), y: b.y + R(40, -40), r: 10 + i * 30, a: 1.5, s: 1 }); burst(b.x, b.y, [...b.B.c, '#ffe14a', '#ff8a1f', '#12b886'], 150, 760); text(W / 2, H * .4, '활짝 펴졌다!', '#ffe14a', 36); for (const f of S.foes) kill(f, 1); S.nextRow = 2.4; S.nextGate = 1.2; if (S.lv >= 0) { S.win = 2.6; Snd.win() } else { S.lives = Math.min(DF().life, S.lives + 1); Snd.play(1); Snd.stage() } } }
+    if (b.end <= 0) { S.boss = null; S.bossDone = true; S.bossW++; S.zoom = 1; Snd.boom(1); buzz(120); S.stop = .4; S.shake = 1; flash(.8); S.balls = []; S.cols = []; for (let i = 0; i < 4; i++) S.rings.push({ x: b.x + R(80, -80), y: b.y + R(40, -40), r: 10 + i * 30, a: 1.5, s: 1 }); burst(b.x, b.y, [...b.B.c, '#ffe14a', '#ff8a1f', '#12b886'], 150, 760); text(W / 2, H * .4, '활짝 펴졌다!', '#ffe14a', 36); for (const f of S.foes) kill(f, 1); S.nextRow = 2.4; S.nextGate = 1.2; if (S.lv >= 0) { S.win = 2.6; Snd.win() } else { S.lives = Math.min(DF().life, S.lives + 1); Snd.play(1); Snd.stage() } } }
   for (const c of S.cols) { if (c.t > 0) { c.t -= dt; if (c.t <= 0) { c.on = .34; Snd.strike(); S.shake = Math.max(S.shake, .6) } } else if ((c.on -= dt) <= 0) c.dead = 1; else if (Math.abs(S.x - c.x) < c.w + 6) hurt('줄') }
   for (const q of S.items) { q.t += dt; q.y = Math.min(q.y + 92 * dt, H + 60); q.x = cl(q.x + Math.sin(q.t * 2.4) * 46 * dt, 34, W - 34); const d = Math.hypot(q.x - S.x, q.y - S.y); if (d < 120) { q.x += (S.x - q.x) * Math.min(1, dt * 6); q.y += (S.y - q.y) * Math.min(1, dt * 6) } if (d < 46) { q.dead = 1; take(q.k) } if (q.y > H + 50) q.dead = 1 }
   for (const b of S.balls) {
@@ -379,7 +395,7 @@ function sky() {
   const gy = S.mode === 'menu' ? 0 : d * .62, tw = Art.town; if (tw && gy < 460) g.drawImage(tw.img, -10, H - (W + 20) * tw.h / tw.w + gy + 4, W + 20, (W + 20) * tw.h / tw.w);
   const cd = cl(1 - (d - 3300) / 1500, 0, 1) * cl((d + 400) / 700, 0, 1); if (cd > 0) for (let k = 0; k < 9; k++) { const o = Art.clouds[k % Art.clouds.length], par = .5 + (k % 3) * .42, y = ((k * 197 + d * par) % (H + 260)) - 130, x = k % 2 ? W - 14 + (k * 31 % 46) : 14 - (k * 23 % 46); g.globalAlpha = cd * (.55 + (k % 3) * .2); { const z = .5 + (k % 3) * .28; spr(o, x, y, 0, (k % 2 ? 1 : -1) * z, z) } } g.globalAlpha = 1;
   if (d > 9900 && Art.station) { const y = (d - 9900) * .16 - 130; if (y < H + 160) spr(Art.station, W * .66, y, -.22) }
-  if (S.lv < 0 && S.mode !== 'menu') for (let k = S.passed; k < FLAGS.length; k++) { const f = FLAGS[k], y = S.y - (f[0] - d) * 1.1; if (y > -60) { g.globalAlpha = .9; g.fillStyle = f[2]; for (let x = 0; x < W; x += 22) g.fillRect(x, y, 13, 3); g.globalAlpha = 1; label(f[1] + ' 기록 ' + say(alt(f[0])), W - 12, y - 16, 17, f[2], 0, 'right') } }
+  if (S.lv < 0 && S.mode !== 'menu') for (let k = S.passed; k < FLAGS.length; k++) { const f = FLAGS[k], y = S.y - (f[0] - d) * 1.1; if (y > -60) { g.globalAlpha = .9; g.fillStyle = f[2]; for (let x = 0; x < W; x += 22) g.fillRect(x, y, 13, 3); g.globalAlpha = 1; label(f[1] + ' 기록 ' + say(alt(f[0])), W - 62, y - 16, 17, f[2], 0, 'right') } }
   const sp = S.dash > 0 ? 1 : S.boost || 0; if (sp > 0) { g.fillStyle = '#fff'; for (let i = 0; i < 26; i++) { const x = (i * 67.3) % W, l = 90 + i % 5 * 40, y = (i * 131 + S.t * 1300) % (H + 260) - 200; g.globalAlpha = .2 * sp; g.beginPath(); g.moveTo(x - 2.4, y + l); g.lineTo(x, y); g.lineTo(x + 2.4, y + l); g.fill() } g.globalAlpha = 1 }
 }
 function hero() {
@@ -462,7 +478,7 @@ function hud() {
   // 가는 길 줄. 보스가 나오면 같은 자리가 보스 체력 줄이 된다
   if (S.lv >= 0 || S.boss) { const b = S.boss, end = S.lv < 0, x = end ? 128 : 78, w = W - x - 78, y = 27 + T, p = b ? Math.max(0, b.hp / b.max) : S.prog, o = Art[(b ? b.B : BOSS[STAGES[S.lv].boss]).art], th = b ? 14 : 8; g.fillStyle = '#0a1550'; g.fillRect(x - 3, y - 3 - (th - 8) / 2, w + 6, th + 6); g.fillStyle = b ? '#ff9f1f' : '#7dffb0'; g.fillRect(x, y - (th - 8) / 2, w * p, th); if (b) { g.fillStyle = '#0a1550'; for (const q of [1, 2]) g.fillRect(x + w * q / 3 - 1, y - 3, 3, 14) } spr(o, x + w, y + 4, 0, 40 / o.w); if (!b) spr(Art.hero, x + w * p, y + 4, .5, .3) }
   for (let i = 0; i < DF().life; i++) { g.globalAlpha = i < S.lives ? 1 : .28; spr(Art.hero, 28 + i * 31, 64 + T, 0, .3) } g.globalAlpha = 1;
-  label(S.sc + '장', 34 + DF().life * 31, 64 + T, 16, '#fff', 1, 'left');
+  label(Math.round(S.pt).toLocaleString() + '점', 34 + DF().life * 31, 66 + T, 22, '#fff', 0, 'left');
   if (S.combo > 3) label(S.combo + '연속', W - 14, 92 + T, 22, '#ffe14a', 0, 'right');
   if (S.glide > 0) label('다람쥐 활공!', W / 2, H * .3, 30, '#ffe14a');
   const full = S.gauge >= 100, w = Math.min(230, W - 150), x = W / 2 - w / 2, y = H - 38 - BOT; g.fillStyle = '#0a1550'; g.fillRect(x - 4, y - 4, w + 8, 20); g.fillStyle = full ? '#ffe14a' : '#ff8a1f'; g.fillRect(x, y, w * (S.dash > 0 ? cl(S.dash / 1.7, 0, 1) : S.gauge / 100), 12); spr(Art.it_star, x - 6, y + 6, 0, full ? .66 + Math.sin(S.t * 6) * .06 : .56);
@@ -472,10 +488,10 @@ function hud() {
   if (S.banner) { const b = S.banner, z = ZONES[b.z], e = b.t < .2 ? b.t / .2 : b.t > 2.2 ? (2.6 - b.t) / .4 : 1; g.globalAlpha = cl(e, 0, 1); label((S.lv < 0 ? '' : S.lv + 1 + '판 ') + z[2] + (z[1] ? ' ' + say(z[1]) : ''), W / 2, H * .15 + 6 + T, 27); label(z[3], W / 2, H * .15 + 34 + T, 16, '#fff', 1); g.globalAlpha = 1 }
 }
 // 글꼴은 이 게임에 나오는 글자만 받는다
-if (document.fonts) Promise.all(['game.js', 'ui.js', 'play.html'].map(u => fetch(u).then(r => r.ok ? r.text() : '').catch(() => ''))).then(t => { const c = [...new Set(t.join(''))].filter(x => /[가-힣0-9a-zA-Z!%.,]/.test(x)).join(''); document.fonts.load('30px "Black Han Sans"', c); document.fonts.load('600 16px "Gothic A1"', c); document.fonts.load('800 16px "Gothic A1"', c) });
+if (document.fonts) Promise.all(['game.js', 'ui.js', 'net.js', 'play.html'].map(u => fetch(u).then(r => r.ok ? r.text() : '').catch(() => ''))).then(t => { const c = [...new Set(t.join(''))].filter(x => /[가-힣0-9a-zA-Z!%.,]/.test(x)).join(''); document.fonts.load('30px "Black Han Sans"', c); document.fonts.load('600 16px "Gothic A1"', c); document.fonts.load('800 16px "Gothic A1"', c) });
 let last = 0;
 function loop(n) { requestAnimationFrame(loop); if (held && dirty) draw(); dirty = 0; if (held || Q.has('step')) return; const dt = last ? Math.min(.034, (n - last) / 1000) : .016; last = n; tick(dt); draw(); lag += ((dt > .024 ? 1 : 0) - lag) * .012; if (lag > .6 && soft > .55 && S.mode === 'play') { soft -= .2; lag = 0; fit() } } // 느린 기기는 그림을 조금 거칠게 그려 빠르기를 지킨다
 Art.ready.then(() => { last = 0; UI.boot(); requestAnimationFrame(loop) });
-window.Game = { get S() { return S }, save, keep, DIFF, STAGES, ZONES, BOSS, starsOf, opened, say, alt, hold(v) { held = v; last = 0; P = null }, menu() { fresh(); held = false; last = 0 }, play(lv, d) { save.d = d; keep(); fresh(lv, d); held = false; last = 0; launch(); Snd.play(1, S.z) }, fit };
+window.Game = { get S() { return S }, save, keep, DIFF, STAGES, ZONES, BOSS, starsOf, opened, say, alt, hold(v) { held = v; last = 0; P = null }, menu() { fresh(); held = false; last = 0 }, who, LS, set flags(v) { FLAGS = v }, play(lv, d) { save.d = d; keep(); fresh(lv, d); held = false; last = 0; launch(); Snd.play(1, S.z) }, fit };
 window.__g = { get S() { return S }, set S(v) { S = v }, step(sec) { for (let i = 0; i < sec * 60; i++) tick(1 / 60); draw() }, launch, dash, hurt, fresh, take, best: () => save.best[save.d], alt, say, zone, draw, spawnBoss };
 }
