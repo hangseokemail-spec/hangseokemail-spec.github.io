@@ -1,0 +1,4 @@
+
+/* 세로 태블릿(12/24 디자인팀): 큰 막대를 한 줄 전체로, 세 소식은 그 아래. 13인치 세로에서는 한 화면에 다 들어온다 */
+@media (min-width:761px) and (max-width:1239px) and (orientation:portrait){.cvr{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}.cvm{min-height:740px}.cvt strong{font-size:calc(72px*var(--k,1))}.cvn b{font-size:calc(112px*var(--k,1))}.cvl{grid-template-rows:none}.cvl .pan{grid-template-columns:200px minmax(0,1fr);padding-block:14px}.cvs{min-height:112px}}
+@media (min-width:1000px) and (max-width:1239px) and (orientation:portrait){.cvm{min-height:max(620px,calc(100dvh - 680px))}.cvt{top:24px}.cvt strong{font-size:calc(62px*var(--k,1))}.cvs{min-height:80px}.cvb dl div{padding:7px 0 8px}}
