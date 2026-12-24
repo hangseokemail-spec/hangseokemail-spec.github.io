@@ -1,0 +1,357 @@
+#!/usr/bin/env python3
+"""후보 찾기 — S&P 500 전체를 석스님 기준 여섯 가지로 훑어 계좌 목적마다 읽어 볼 회사를 고른다(JUDGE.md 22절).
+
+여기서 나온 순서는 추천이 아니다. 협의체가 원문을 읽고 따질 회사의 명단이다. 점수가 앞날을 맞힌다는 증거는 아직 없어서
+날마다 명단을 적어 두고(scout_log.jsonl) 시장·석스님의 실제 계좌와 견주어 나중에 채점한다.
+
+여섯 가지(12/25 석스님): 추세 · 최근 흐름 · 해자를 지키는 힘 · 돈이 몰리는 곳 · 이익이 날 개연성 · 튼튼한 재무.
+값은 모두 S&P 500 안의 순위(0~100)로 바꾼다. 자료가 없는 칸은 0점이 아니라 빈칸이고, 빈칸이 많으면 명단에 '자료 부족'으로 따로 둔다.
+Finviz 원값은 공개할 수 없으므로 결과는 비공개 장부에만 쓴다.
+
+    python3 core/wealth/scout.py run  --ledger <장부>            # wealth/acct/scout.json
+    python3 core/wealth/scout.py pack --ledger <장부> LLY NOW …  # 다른 앱이 그 회사를 두고 한 말을 한데 모음
+"""
+import argparse
+import csv
+import datetime as dt
+import glob
+import json
+import os
+import random
+import statistics as st
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.dirname(os.path.dirname(HERE))
+KST = dt.timezone(dt.timedelta(hours=9))
+AXES = {'trend': '추세', 'shift': '최근 흐름', 'moat': '해자를 지키는 힘', 'money': '돈이 몰리는 곳', 'profit': '이익이 날 개연성', 'solid': '튼튼한 재무'}
+# 칸: (축, 이름, 원천, 큰 쪽이 좋은가)
+COLS = {
+    'half': ('trend', '반년 수익률', 'finviz', 1), 'year': ('trend', '1년 수익률', 'finviz', 1),
+    'sma200': ('trend', '200일선과의 거리', 'finviz', 1), 'high': ('trend', '1년 최고가와의 거리', 'finviz', 1),
+    'est90': ('shift', '내년 이익 추정이 90일 동안 바뀐 폭', 'est', 1), 'rev30': ('shift', '30일 동안 올린 증권사와 내린 증권사의 차', 'est', 1),
+    'qtr': ('shift', '석 달 수익률', 'finviz', 1), 'guide': ('shift', '회사가 전망을 올린 수와 내린 수의 차', 'radar', 1),
+    'roic': ('moat', '투자한 자본으로 번 비율', 'finviz', 1), 'gross': ('moat', '매출총이익률', 'finviz', 1),
+    'keep': ('moat', '이익률이 5년 평균보다 높은 정도', 'fund', 1), 'dm': ('moat', '1년 동안 이익률이 바뀐 폭', 'fund', 1),
+    'guru': ('money', '구루가 산 곳과 판 곳의 차', 'guru', 1), 'etf': ('money', '액티브 ETF가 늘린 수와 줄인 수의 차', 'etf', 1),
+    'inst': ('money', '기관 보유가 바뀐 폭', 'finviz', 1), 'indmom': ('money', '같은 업종의 반년 수익률', 'finviz', 1),
+    'insider': ('money', '내부자가 산 정도', 'insider', 1),
+    'epsg': ('profit', '내년 이익 성장률 추정', 'est', 1), 'salesg': ('profit', '지난 1년 매출 성장률', 'fund', 1),
+    'g5': ('profit', '앞으로 5년 매출 성장 추정', 'fund', 1), 'spread': ('profit', '증권사 추정이 벌어진 정도', 'est', 0),
+    'fcfm': ('solid', '매출에서 남는 현금 비율', 'fund', 1), 'debt': ('solid', '자기자본에 견준 빚', 'finviz', 0),
+    'checks': ('solid', '재무 점검을 통과한 비율', 'fund', 1), 'opm': ('solid', '영업이익률', 'finviz', 1),
+}
+# 계좌 목적마다 무게가 다르다. 오래 묻어 둘 돈은 해자와 이익, 짧게 공격할 돈은 추세와 최근 흐름에 더 싣는다.
+PROFILES = {
+    'long': {'name': '오래 묻어 둘 아이들 돈', 'accounts': ['a2', 'a3'], 'w': {'trend': 10, 'shift': 15, 'moat': 25, 'money': 10, 'profit': 30, 'solid': 10}},
+    'fast': {'name': '짧게 보고 더 공격적으로 불릴 돈', 'accounts': ['a4'], 'w': {'trend': 25, 'shift': 25, 'moat': 5, 'money': 15, 'profit': 20, 'solid': 10}},
+    'core': {'name': '시장보다 크게 불릴 돈', 'accounts': ['a1'], 'w': {'trend': 15, 'shift': 20, 'moat': 20, 'money': 10, 'profit': 25, 'solid': 10}},
+}
+TOP, DRAWS, NEED = 25, 200, 4   # 명단 크기, 무게를 흔들어 보는 횟수, 채워져야 하는 축
+
+
+def J(path, default=None):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def num(v):
+    try:
+        return float(str(v).replace('%', '').replace(',', ''))
+    except ValueError:
+        return None
+
+
+def load(hub, L):
+    """원천을 한 번씩 읽어 {티커: {칸: 값}}과 원천 상태를 돌려준다. 못 읽은 원천은 숨기지 않고 상태에 적는다."""
+    sp = (J(f'{hub}/core/data/index_members.json') or {}).get('sp500') or []
+    row, src = {t: {} for t in sp}, {}
+
+    def note(key, at, n):
+        src[key] = {'at': at, 'n': n, 'ok': n > 0}
+
+    def put(t, k, v):
+        if t in row and v is not None:
+            row[t][k] = v
+
+    fz = {}
+    try:
+        with open(f'{L}/snap/finviz/screener.csv', encoding='utf-8') as f:
+            fz = {r['Ticker'].replace('.', '-'): r for r in csv.DictReader(f)}
+    except OSError:
+        pass
+    pick = {'half': 'Performance (Half Year)', 'year': 'Performance (Year)', 'sma200': '200-Day Simple Moving Average', 'high': '52-Week High',
+            'qtr': 'Performance (Quarter)', 'roic': 'Return on Invested Capital', 'gross': 'Gross Margin', 'inst': 'Institutional Transactions',
+            'debt': 'Total Debt/Equity', 'opm': 'Operating Margin'}
+    ind = {}
+    for t in sp:
+        r = fz.get(t.replace('.', '-'))
+        if not r:
+            continue
+        for k, c in pick.items():
+            put(t, k, num(r.get(c)))
+        row[t]['_'] = {'name': r['Company'], 'sector': r['Sector'], 'industry': r['Industry'], 'fpe': num(r.get('Forward P/E')), 'mcap': num(r.get('Market Cap'))}
+        ind.setdefault(r['Industry'], []).append(row[t].get('half'))
+    for t in sp:
+        x = [v for v in ind.get(row[t].get('_', {}).get('industry'), []) if v is not None]
+        if len(x) >= 3:
+            put(t, 'indmom', st.median(x))
+    note('finviz', (J(f'{L}/snap/finviz/meta.json') or {}).get('fetched_at_kst'), sum('_' in v for v in row.values()))
+
+    n, at = 0, None
+    for name in ('yf_est_sp500', 'yf_est'):
+        d = J(f'{hub}/core/data/{name}.json') or {}
+        at = min(filter(None, [at, d.get('at')]), default=None)
+        for t, v in (d.get('data') or {}).items():
+            if t not in row:
+                continue
+            tr, rv, ee = ((v.get(k) or {}).get('+1y') or {} for k in ('eps_trend', 'eps_revisions', 'earnings_estimate'))
+            now, old, an = tr.get('current'), tr.get('90daysAgo'), ee.get('numberOfAnalysts') or 0
+            if now is not None and old and old > 0:
+                put(t, 'est90', max(-60, min(60, (now / old - 1) * 100)))
+            if an >= 3:
+                put(t, 'rev30', ((rv.get('upLast30days') or 0) - (rv.get('downLast30days') or 0)) / an)
+                if ee.get('avg') and ee['avg'] > 0 and ee.get('high') is not None and ee.get('low') is not None:
+                    put(t, 'spread', (ee['high'] - ee['low']) / ee['avg'])
+            # 지난해 이익이 0에 가까우면 성장률이 뜻을 잃는다 → 지난해가 흑자일 때만, 150%까지만 센다
+            if ee.get('growth') is not None and (ee.get('yearAgoEps') or 0) > 0:
+                put(t, 'epsg', min(1.5, ee['growth']))
+            n += 1
+    note('est', at, n)
+
+    n, at = 0, None
+    for f in sorted(glob.glob(f'{hub}/fund/g*.json')):
+        for t, v in (J(f) or {}).items():
+            if t not in row or v.get('status') != 'ok':
+                continue
+            n += 1
+            at = max(filter(None, [at, v.get('price_d')]), default=None)
+            put(t, 'salesg', v.get('g_ttm'))
+            put(t, 'g5', v.get('g5'))
+            put(t, 'dm', v.get('dm'))
+            if v.get('m') is not None and v.get('mb') is not None:
+                put(t, 'keep', v['m'] - v['mb'])
+            if v.get('fcf') is not None and v.get('rev'):
+                put(t, 'fcfm', v['fcf'] / v['rev'])
+            c = [x.get('ok') for x in v.get('checks') or [] if x.get('ok') is not None]
+            if c:
+                put(t, 'checks', sum(c) / len(c))
+            row[t].setdefault('_', {}).update(ko=v.get('name'), rev=v.get('rev'), er=v.get('er'), er_lo=v.get('er_lo'), fund=v.get('label'), read=(v.get('read') or {}).get('say'))
+    note('fund', at, n)
+
+    n = 0
+    stk = J(f'{L}/snap/guru13f/data/stocks.json') or []
+    for s in stk:
+        t = s.get('k')
+        if t not in row:
+            continue
+        last = [a[-1] for a in (s.get('a') or {}).values() if a]
+        buy, sell = sum(x in 'NA' for x in last), sum(x in 'RS' for x in last)
+        if buy + sell >= 3:
+            put(t, 'guru', (buy - sell) / (buy + sell) * min(1, (buy + sell) / 8))
+            n += 1
+    stats = J(f'{L}/snap/guru13f/data/stats.json') or []
+    note('guru', next((x.get('latest') for x in stats if x.get('sec') == 'info'), None) if isinstance(stats, list) else None, n)
+
+    n, days = 0, sorted(glob.glob(f'{L}/snap/etf/us_changes/20*.json'))[-10:]
+    net = {}
+    for f in days:
+        d = J(f) or {}
+        for k, s in (('new', 1), ('up', 1), ('down', -1), ('out', -1)):
+            for x in d.get(k) or []:
+                net[x['ticker']] = net.get(x['ticker'], 0) + s
+    for t, v in net.items():
+        put(t, 'etf', v)
+        n += t in row
+    note('etf', os.path.basename(days[-1])[:10] if days else None, n)
+
+    d = J(f'{hub}/core/data/insider_signal.json') or {}
+    for t, v in (d.get('data') or {}).items():
+        if (v.get('buy_usd') or 0) > 0:      # 파는 이유는 여럿이라 산 것만 센다
+            put(t, 'insider', v.get('buy_pts'))
+    note('insider', d.get('at'), sum('insider' in v for v in row.values()))
+
+    d, g = J(f'{hub}/core/share/detail.json') or {}, {}
+    for x in d.get('notes') or []:
+        if x.get('app') == 'radar':
+            for s in x.get('more') or []:
+                g[x['on']] = g.get(x['on'], 0) + ('비교: 올림)' in s) - ('비교: 내림)' in s)
+    for t, v in g.items():
+        put(t, 'guide', v)
+    note('radar', d.get('made'), sum(t in row for t in g))
+    return row, src
+
+
+def ranks(row, skip=()):
+    """칸마다 순위를 0~100으로 바꾸고 축마다 평균낸다. skip에 든 원천은 없는 셈 친다(그 원천이 명단을 얼마나 바꾸는지 재려고)."""
+    pct = {t: {} for t in row}
+    for k, (_, _, s, up) in COLS.items():
+        if s in skip:
+            continue
+        have = sorted(v[k] for v in row.values() if k in v)
+        if len(have) < 5:
+            continue
+        for t, v in row.items():
+            if k in v:
+                lo, hi = _bis(have, v[k])
+                p = (lo + hi) / 2 / len(have) * 100
+                pct[t][k] = p if up else 100 - p
+    ax = {}
+    for t, p in pct.items():
+        ax[t] = {}
+        for a in AXES:
+            x = [p[k] for k in p if COLS[k][0] == a]
+            if len(x) >= 2:
+                ax[t][a] = sum(x) / len(x)
+    return pct, ax
+
+
+def _bis(a, v):
+    import bisect
+    return bisect.bisect_left(a, v), bisect.bisect_right(a, v)
+
+
+def score(ax, w):
+    out = {}
+    for t, x in ax.items():
+        if len(x) >= NEED:
+            s = sum(w[a] for a in x)
+            out[t] = sum(w[a] * v for a, v in x.items()) / s
+    return out
+
+
+def top(sc, n=TOP):
+    return sorted(sc, key=lambda t: (-sc[t], t))[:n]
+
+
+def grows(row, bar):
+    """석스님 12/23 "이 모든 것의 성장성이 지수 평균 성장률보다는 큰 것만 선정" — 내년 이익이나 지난 1년 매출이 지수보다 빨리 느는가."""
+    return {t for t, v in row.items() if any(v.get(k) is not None and bar[k] is not None and v[k] > bar[k] for k in ('epsg', 'salesg'))}
+
+
+def index_growth(row):
+    """지수 회사들을 한 회사로 합쳤을 때의 성장률. 시가총액으로 평균내면 비싸고 빠른 회사 몇 곳이 문턱을 끌어올려, 작년 매출과 올해 이익의 크기로 잰다."""
+    def total(k, base):
+        x = [(v[k], b) for v in row.values() if k in v and (b := base(v.get('_', {}), v[k])) and b > 0]
+        return sum(g * b for g, b in x) / sum(b for _, b in x) if x else None
+    return {'epsg': total('epsg', lambda m, g: m['mcap'] / m['fpe'] / (1 + g) if m.get('mcap') and m.get('fpe') and g > -1 else None),
+            'salesg': total('salesg', lambda m, g: m['rev'] / (1 + g) if m.get('rev') and g > -1 else None)}
+
+
+def build(hub, L, held=(), now=None):
+    now = now or dt.datetime.now(KST)
+    row, src = load(hub, L)
+    pct, ax = ranks(row)
+    bar = index_growth(row)
+    ok = grows(row, bar)
+    cut = {t: v for t, v in ax.items() if t in ok}
+    # 원천을 하나씩 빼고 다시 매겨, 어느 정보가 누구를 명단에 올렸는지 본다
+    loo = {}
+    for s in list(src):
+        loo[s] = {t: v for t, v in ranks(row, (s,))[1].items() if t in ok}
+    out = {'made': now.isoformat(timespec='seconds'), 'src': src, 'index_growth': bar, 'n': len(row), 'n_grow': len(ok),
+           'thin': sorted(t for t, v in ax.items() if len(v) < NEED), 'profiles': {}, 'rows': {}, 'held': {}}
+    # 글에서 올라온 곳(words.py): 숫자 순위에 없어도 위원이 읽는다. 말이 많은 것은 점수가 아니다
+    w = J(f'{L}/wealth/acct/words.json') or {}
+    fresh = bool(w.get('made')) and now - dt.datetime.fromisoformat(w['made']) < dt.timedelta(hours=48)
+    src['words'] = {'ok': fresh, 'made': w.get('made'), 'n': len(w.get('names') or {})}
+    out['words'] = {'made': w.get('made'), 'fresh': fresh, 'names': [{'t': t, 'grows': t in ok, **w['names'][t]} for t in (w.get('up') or []) if fresh]}
+    seen = set(held) | {x['t'] for x in out['words']['names']}
+    for key, pf in PROFILES.items():
+        sc = score(cut, pf['w'])
+        names = top(sc)
+        rnd, hit = random.Random(7), dict.fromkeys(names, 0)
+        for _ in range(DRAWS):
+            w = {a: v * rnd.uniform(.4, 1.6) for a, v in pf['w'].items()}
+            for t in top(score(cut, w)):
+                if t in hit:
+                    hit[t] += 1
+        by = {s: sorted(set(names) - set(top(score(a, pf['w'])))) for s, a in loo.items()}
+        out['profiles'][key] = {'name': pf['name'], 'accounts': pf['accounts'], 'w': pf['w'], 'by_source': by,
+                                'names': [{'t': t, 's': round(sc[t], 1), 'steady': round(hit[t] / DRAWS, 2)} for t in names]}
+        seen.update(names)
+        allsc = score(ax, pf['w'])
+        order = sorted(allsc, key=lambda t: -allsc[t])
+        out['held'][key] = {t: {'s': round(allsc[t], 1), 'rank': order.index(t) + 1, 'of': len(order), 'grows': t in ok} if t in allsc else None for t in held}
+    for t in sorted(seen & set(row)):
+        best = sorted(pct[t], key=lambda k: -pct[t][k])
+        out['rows'][t] = {**row[t].get('_', {}), 'axes': {a: round(v) for a, v in ax[t].items()},
+                          'good': [[COLS[k][1], round(pct[t][k])] for k in best[:4]], 'words': (w.get('names') or {}).get(t) if fresh else None, 'bad': [[COLS[k][1], round(pct[t][k])] for k in best[::-1][:3]],
+                          'raw': {k: round(v, 4) for k, v in row[t].items() if k != '_'}}
+    return out
+
+
+def held_names(L):
+    """지금 가진 것과 지금 추천에 든 것. 후보는 늘 이들과 나란히 놓고 본다."""
+    out = {h['ticker'] for a in ((J(f'{L}/wealth/db/holdings.json') or {}).get('accounts') or {}).values() for h in a.get('holdings') or [] if h.get('cur') == 'USD'}
+    for a in ((J(f'{L}/wealth/acct/view.json') or {}).get('accounts') or {}).values():
+        for r in (a.get('gap') or {}).get('rows') or []:
+            if r.get('t') and r['t'].isascii() and not r['t'][:1].isdigit():
+                out.add(r['t'])
+    return sorted(out)
+
+
+def pack(hub, L, names):
+    """그 회사를 두고 앱들이 한 말(이유·숫자까지), 미래 지도 흔적, 최근 어닝콜 질문을 모은다. 후보를 읽는 사람이 앱을 하나씩 열지 않게."""
+    board, det = J(f'{hub}/core/share/board.json') or {}, J(f'{hub}/core/share/detail.json') or {}
+    prof, tr = {}, []
+    for f in glob.glob(f'{hub}/fund/g*.json'):
+        prof.update({t: v.get('name') for t, v in (J(f) or {}).items() if t in names})
+    try:
+        with open(f'{L}/future/traces.jsonl', encoding='utf-8') as f:
+            tr = [json.loads(x) for x in f if x.strip()]
+    except OSError:
+        pass
+    out = {}
+    for t in names:
+        o = out[t] = {'name': prof.get(t), 'say': [], 'more': [], 'trace': [], 'call': []}
+        o['say'] = [{k: n.get(k) for k in ('app', 'say', 'why', 'since')} for n in board.get('notes') or [] if n.get('on') == t]
+        o['more'] = [[n['app'], n['more']] for n in det.get('notes') or [] if n.get('on') == t]
+        o['trace'] = [[x['day'], x['src'], x['text']] for x in tr if o['name'] and o['name'] in x.get('text', '')][-5:]
+        calls = sorted(glob.glob(f'{L}/radar/calls_ko/{t}-*.json'))
+        if calls:
+            c = J(calls[-1]) or {}
+            o['call'] = [c.get('call_date'), [[q.get('q_short'), (q.get('a_ko') or '')[:400]] for q in (c.get('qa') or [])[:8]]]
+    return out
+
+
+def save(L, d):
+    path = f'{L}/wealth/acct/scout.json'
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+    log = f'{L}/wealth/acct/scout_log.jsonl'
+    day = d['made'][:10]
+    old = [x for x in (open(log, encoding='utf-8').read().splitlines() if os.path.exists(log) else []) if x.strip()]
+    if not any(json.loads(x)['day'] == day for x in old[-3:]):     # 하루에 한 줄, 처음 적은 것이 남는다(나중에 고쳐 채점하지 않게)
+        with open(log, 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'day': day, 'made': d['made'], 'words': [x['t'] for x in d['words']['names']], 'top': {k: [x['t'] for x in v['names']] for k, v in d['profiles'].items()}}, ensure_ascii=False) + '\n')
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('cmd', choices=('run', 'pack'))
+    p.add_argument('names', nargs='*')
+    p.add_argument('--ledger', required=True)
+    p.add_argument('--hub', default=HUB)
+    a = p.parse_args()
+    if a.cmd == 'pack':
+        print(json.dumps(pack(a.hub, a.ledger, a.names), ensure_ascii=False, indent=1))
+        return 0
+    d = build(a.hub, a.ledger, held_names(a.ledger))
+    bad = [k for k, v in d['src'].items() if not v['ok']]
+    if d['n'] < 400 or 'finviz' in bad or 'est' in bad:
+        print('후보 찾기: 바탕 자료를 읽지 못해 앞 명단을 그대로 둔다', bad, d['n'])
+        return 1
+    save(a.ledger, d)
+    print('후보 찾기:', {k: [x['t'] for x in v['names'][:8]] for k, v in d['profiles'].items()}, '못 읽은 원천', bad)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
