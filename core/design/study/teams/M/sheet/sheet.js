@@ -9,10 +9,10 @@
   const VIEWS = [['정면', 0], ['3/4 앞', 38], ['옆', 90], ['3/4 뒤', 142], ['뒤', 180]];
 
   function model(k, c) {
-    const u = 545 / c.top, base = 704, X = i => 330 + i * 322; let s = '';
+    const u = 545 / c.top * (c.k || 1), base = 704, X = i => c.xs ? c.xs[i] : 330 + i * 322, sh = y => (c.shift ? c.shift(y) : 0) * u; let s = '';
     c.lines.forEach(([y, n]) => { s += `<path d="M150 ${base - y * u}H1856" stroke="#b9bab6" stroke-width="1.5" stroke-dasharray="3 7"/>` + txt(140, base - y * u + 5, n, 15, 500, '#7b8083', 'end'); });
-    for (let i = 0; i < c.heads; i++) { const a = base - c.headTop * u + i * c.headTop / c.heads * u, h = c.headTop / c.heads * u; s += `<rect x="1846" y="${a}" width="10" height="${h}" fill="${i % 2 ? '#fff' : '#9a9d9c'}"/>` + txt(1866, a + h / 2 + 6, i + 1, 15, 600); }
-    VIEWS.forEach(([n, y], i) => { s += `<ellipse cx="${X(i)}" cy="${base + 3}" rx="${.55 * u}" ry="9" fill="#000" opacity=".1"/>` + at(X(i), base, u, c.draw({ yaw: y })) + txt(X(i), base + 42, n, 17, 600, '#4b5053', 'middle'); });
+    for (let i = 0; i < c.heads; i++) { const one = c.headTop / c.heads * u, a = base - c.headTop * u + i * one, h = Math.min(one, base - a); s += `<rect x="1846" y="${a}" width="10" height="${h}" fill="${i % 2 ? '#fff' : '#9a9d9c'}"/>` + txt(1866, a + h / 2 + 6, i + 1, 15, 600); }
+    VIEWS.forEach(([n, y], i) => { s += `<ellipse cx="${X(i) + sh(y)}" cy="${base + 3}" rx="${(c.sole || .55) * u}" ry="9" fill="#000" opacity=".1"/>` + at(X(i) + sh(y), base, u, c.draw({ yaw: y })) + txt(X(i), base + 42, n, 17, 600, '#4b5053', 'middle'); });
     s += `<path d="M64 776H1856" stroke="#cfcfca"/>`;
     /* 색표: 왼쪽 밝은 곳, 오른쪽 그늘 */
     s += txt(64, 818, '색', 19, 700, '#26292b') + txt(98, 818, '왼쪽 밝은 곳, 오른쪽 그늘', 15);
@@ -23,16 +23,16 @@
   }
   function expr(k, c) {
     const W = 1802 / 3, H = 296, f = c.faceBox; let s = '', ov = '';
-    c.faces.forEach((e, i) => { const x = 64 + (i % 3) * W, y = 116 + (i / 3 | 0) * (H + 6), u = H / f.h, id = `fc${k}${i}`; s += `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${W - 10}" height="${H}" rx="14"/></clipPath><rect x="${x}" y="${y}" width="${W - 10}" height="${H}" rx="14" fill="#fff" opacity=".55"/><g clip-path="url(#${id})">${at(x + 205, y + H + f.y * u, u, c.draw({ yaw: e.yaw, face: e.face, tilt: e.tilt, bust: 1, ...(e.o || {}) }))}</g>` + txt(x + 392, y + 132, e.name, 28, 800, '#26292b'); ov += `<div class="t" style="left:${x + 392}px;top:${y + 146}px;width:170px;font-size:17px">${e.note}</div>`; });
+    c.faces.forEach((e, i) => { const x = 64 + (i % 3) * W, y = 116 + (i / 3 | 0) * (H + 6), u = H / f.h, id = `fc${k}${i}`; s += `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${W - 10}" height="${H}" rx="14"/></clipPath><rect x="${x}" y="${y}" width="${W - 10}" height="${H}" rx="14" fill="#fff" opacity=".55"/><g clip-path="url(#${id})">${at(x + (c.faceX || 205), y + H + f.y * u, u, c.draw({ yaw: e.yaw, face: e.face, tilt: e.tilt, bust: 1, ...(e.o || {}) }))}</g>` + txt(x + (c.noteX || 392), y + 132, e.name, 28, 800, '#26292b'); ov += `<div class="t" style="left:${x + (c.noteX || 392)}px;top:${y + 146}px;width:170px;font-size:17px">${e.note}</div>`; });
     return frame(k, c, 2, '표정 시트', canvas(s) + ov);
   }
   function pose(k, c) {
-    const u = 470 / c.top, base = 700; let s = '';
-    c.poses.forEach((p, i) => { const x = 290 + i * 446; s += `<ellipse cx="${x}" cy="${base + 3}" rx="${.6 * u}" ry="9" fill="#000" opacity=".1"/>` + at(x, base, u, c.draw(p.o)) + txt(x, base + 50, p.name, 22, 800, '#26292b', 'middle') + txt(x, base + 78, p.note, 17, 500, '#5b6063', 'middle'); });
+    const u = 470 / c.top * (c.pk || c.k || 1), base = 700, k2 = c.k || 1; let s = '';
+    c.poses.forEach((p, i) => { const x = 290 + i * 446, X = x + (p.x || 0) * u; s += `<ellipse cx="${X}" cy="${base + 3}" rx="${(c.sole || .55) * 1.1 * u}" ry="9" fill="#000" opacity=".1"/>` + at(X, base, u, c.draw(p.o)) + txt(x, base + 50, p.name, 22, 800, '#26292b', 'middle') + txt(x, base + 78, p.note, 17, 500, '#5b6063', 'middle'); });
     s += `<path d="M64 808H1856" stroke="#cfcfca"/>` + txt(64, 850, '크기', 19, 700, '#26292b');
-    let x = 190; for (const h of [48, 96, 180]) { const v = h / c.top; s += at(x, 1016, v, c.draw({ yaw: 20 })); x += h * .5; s += ''; x += 60 + h * .35; }
-    s += txt(120, 850, '작아져도 남는 것: ' + c.small, 15);
-    s += txt(620, 850, '윤곽', 19, 700, '#26292b') + `<g style="filter:brightness(0) opacity(.86)">${[0, 38, 90].map((y, i) => at(760 + i * 150, 1016, 180 / c.top, c.draw({ yaw: y }))).join('')}</g>`;
+    for (const [h, x] of [[48, 292], [96, 378], [180, 520]]) s += at(x, 1016, h / c.top, c.draw({ yaw: 20 }));
+    s += txt(64, 884, '작아져도 남는 것', 15, 600) + c.small.split(', ').map((v, i) => txt(64, 910 + i * 24, v, 15)).join('');
+    s += txt(620, 850, '윤곽', 19, 700, '#26292b') + `<g style="filter:brightness(0) opacity(.86)">${[0, 38, 90].map((y, i) => at(745 + i * 160, 1016, 180 / c.top, c.draw({ yaw: y }))).join('')}</g>`;
     s += txt(1210, 850, '밝은 곳과 어두운 곳', 19, 700, '#26292b') + `<rect x="1210" y="868" width="300" height="158" rx="12" fill="#fff"/><rect x="1530" y="868" width="326" height="158" rx="12" fill="#22333b"/>` + at(1360, 1012, 134 / c.top, c.draw({ yaw: 20 })) + `<g style="filter:${['3px 0', '-3px 0', '0 3px', '0 -3px'].map(v => `drop-shadow(${v} 0 #f6efe0)`).join(' ')}">${at(1620, 1012, 134 / c.top, c.draw({ yaw: 20 }))}</g>` + txt(1700, 944, '어두운 곳에서는', 15, 600, '#e9e4d8') + txt(1700, 966, '밝은 테두리를 두른다', 15, 500, '#e9e4d8');
     return frame(k, c, 3, '자세와 크기', canvas(s));
   }
