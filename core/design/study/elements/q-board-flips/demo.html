@@ -46,17 +46,19 @@ function fit(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);for(
  const old=F;F=[];const add=(x,y,w,h,t,v,z)=>F.push({x,y,w,h,t,v,z,j:rnd(F.length)*30,cur:null,nx:null,p:0,goal:null});
  const wide=W>=760,low=H<560,m=wide?36:12,bt=wide?78:64,foot=bt+(low?30:38);let cx,cy,cw,ch;
  if(!wide){const nw=(W-2*m-6-9)/4,nh=Math.min(nw*1.06,H*.15);for(let i=0;i<4;i++)add(m+3+i*(nw+3),m+3,nw,nh,'n',k=>S[k].n[i],nh*.7);
-  const y=m+nh+9,ph=nh*.56,pw=(W-2*m-6-12*2-6)/(7*1.45+6);for(let i=0;i<7;i++)add(m+3+i*(pw*1.45+2),y,pw*1.45,ph,'d',k=>S[k].now[i],ph*.72);
-  const x0=m+3+7*(pw*1.45+2)+6;for(let i=0;i<6;i++)add(x0+i*(pw+2),y,pw,ph,'q',k=>S[k].q[i],Math.min(ph*.42,pw*.82));cx=m+3;cy=y+ph+9;cw=W-2*m-6;ch=H-foot-cy-m*.3}
+  const y=m+nh+9,ph=nh*.56,pw=(W-2*m-6-13*2-5)/13;for(let i=0;i<7;i++)add(m+3+i*(pw+2),y,pw,ph,'d',k=>S[k].now[i],Math.min(ph*.72,pw*1.36));
+  const x0=m+3+7*(pw+2)+7;for(let i=0;i<6;i++)add(x0+i*(pw+2),y,pw,ph,'q',k=>S[k].q[i],Math.min(ph*.56,pw*.86));cx=m+3;cy=y+ph+9;cw=W-2*m-6;ch=H-foot-cy-m*.3}
  else{const lw=Math.min(W*.34,(H-foot-m)*.62),nw=(lw-3)/2,ty=m+3,all=H-foot-m-10,nh=(all-12)*.36;for(let i=0;i<4;i++)add(m+3+(i%2)*(nw+3),ty+(i>>1)*(nh+3),nw,nh,'n',k=>S[k].n[i],Math.min(nw,nh)*.74);
   const y=ty+2*nh+9,ph=(all-2*nh-12)*.56,pw=(lw-12)/7;for(let i=0;i<7;i++)add(m+3+i*(pw+2),y,pw,ph,'d',k=>S[k].now[i],Math.min(pw*1.1,ph*.72));
   const y2=y+ph+3,qh=all-(y2-ty);for(let i=0;i<6;i++)add(m+3+i*((lw+2)/6),y2,(lw+2)/6-2,qh,'q',k=>S[k].q[i],qh*.62);cx=m+3+lw+12;cy=ty;cw=W-m-3-cx;ch=all}
  const gp=wide?3:1.5,w=(cw+gp)/NC,z=wide?7:5,h=(ch-z+gp)/(UP+DN);
  for(let i=0;i<NC;i++)for(let r=0;r<UP+DN;r++){const up=r<UP,lv=up?UP-r:r-UP+1;add(cx+i*w,cy+r*h+(up?0:z),w-gp,h-gp,'c',k=>{const v=S[k].h[i];return up?(v==lv?2:v>lv?1:0):(-v==lv?4:-v>lv?3:0)})}
  board=[m-3,m-3,W-2*m+6,H-foot-m+(wide?0:2),cx,cy+UP*h+z/2-gp/2,cw];
- for(const f of F){f.cur=f.goal=f.v(to);f.nx=null}front=dir>0?-60:W+60;run=false;idx=to;
+ for(const f of F){f.cur=f.goal=val(f,to);f.nx=null}front=dir>0?-60:W+60;run=false;idx=to;
  $('#cap').style.cssText=`left:${m+2}px;right:${m+2}px;top:${H-foot+(low?4:9)}px`;$('#tabs').style.cssText=`left:${m}px;right:${m}px;top:${H-bt+(low?6:0)}px`;base();for(const f of F)put(f);if(!old.length)say()}
-let board;
+let board,shown=0;
+/* 등락률은 색까지 한 조각이다 */
+function val(f,k){return f.t=='q'?f.v(k)+(S[k].s>0?'u':'d'):f.v(k)}
 function base(){c.setTransform(D,0,0,D,0,0);const G=c.createLinearGradient(0,0,W*.4,H);G.addColorStop(0,'#dcdfdc');G.addColorStop(.5,'#c6cac7');G.addColorStop(1,'#d3d6d3');c.fillStyle=G;c.fillRect(0,0,W,H);
  const[x,y,w,h]=board;c.fillStyle='#f3f5f3';c.beginPath();c.roundRect(x,y+1.5,w,h,9);c.fill();c.fillStyle='#0c0d0c';c.beginPath();c.roundRect(x,y,w,h,9);c.fill();c.fillStyle='#f4f5f1';c.fillRect(board[4],board[5]-.75,board[6],1.5)}
 /* 조각 반쪽 하나 그리기. up=위쪽 반, sq=접힌 만큼 눌린 높이, sh=그늘 */
@@ -70,12 +72,9 @@ function half(f,v,up,sq,sh){const{x,y,w,h,t}=f,my=y+h/2;c.save();c.beginPath();i
 const cut=f=>{c.fillStyle='rgba(0,0,0,.55)';const t=f.t=='c'?.7:f.t=='n'?2:1.4;c.fillRect(f.x,f.y+f.h/2-t/2,f.w,t)};
 function put(f){c.fillStyle='#0c0d0c';c.fillRect(f.x-.6,f.y-.6,f.w+1.2,f.h+1.2);if(f.nx===null){half(f,f.cur,1,1,0);half(f,f.cur,0,1,0);cut(f);return}
  const e=f.p*f.p,a=e*Math.PI;half(f,f.nx,1,1,.45*(1-e));half(f,f.cur,0,1,.4*e);if(e<.5)half(f,f.cur,1,Math.cos(a),.5*e);else half(f,f.nx,0,-Math.cos(a),.5*(1-e));cut(f)}
-/* 값 줄은 색까지 한 조각이다 */
-const val=(f,k)=>f.t=='q'?f.v(k)+(S[k].s>0?'u':'d'):f.v(k);
-const DG='0123456789',next=f=>{if(f.t=='d'&&DG.includes(f.cur)&&DG.includes(f.goal)&&!SM.calm){const d=(+f.goal-+f.cur+10)%10;if(d>3)return DG[(+f.goal-2+10)%10];return DG[(+f.cur+1)%10]}return f.goal};
 let nb,last=0;function clack(f){if(SM.plain||!SM._on)return;const n=performance.now();if(n-last<(f.t=='c'?13:7))return;last=n;const x=SM.ctx();if(!nb){nb=x.createBuffer(1,900,x.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<900;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/110)}
  const s=x.createBufferSource(),b=x.createBiquadFilter(),g=x.createGain(),p=x.createStereoPanner();s.buffer=nb;s.playbackRate.value=.85+Math.random()*.35;b.type='bandpass';b.Q.value=1.4;b.frequency.value=f.t=='n'?620:f.t=='c'?2500+Math.random()*700:1500;g.gain.value=f.t=='n'?1.1:f.t=='c'?.24:.4;p.pan.value=(f.x/W-.5)*1.2;s.connect(b);b.connect(g);g.connect(p);p.connect(SM.out);s.start()}
-function say(){const a=S[idx],b=S[to];[...$('#tabs').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==to));C.setAttribute('aria-valuenow',to+1);C.setAttribute('aria-valuetext',b.n+b.now+'원'+b.q);
+function say(){const a=S[idx],b=S[to];[...$('#tabs').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==(drag?shown:to)));C.setAttribute('aria-valuenow',to+1);C.setAttribute('aria-valuetext',b.n+b.now+'원'+b.q);
  const s=a.h.filter((v,i)=>v==b.h[i]).length;$('#cap span').textContent=moved&&a!=b?`${a.n}${(a.n.charCodeAt(3)-44032)%28?'과':'와'} 높이가 같은 날 ${s}일`:'지어낸 종목. 옆으로 밀어 보세요'}
 $('#tabs').innerHTML=S.map(s=>`<button>${s.n}<i>${s.q.trim()}</i></button>`).join('');[...$('#tabs').children].forEach((b,i)=>b.onclick=()=>{auto=0;moved=1;turn(i,i>to?1:-1)});
 function turn(k,d,hold){if(k==to&&!hold){return}if(SM.plain){if(k==to)return;const o=O.getContext('2d');o.setTransform(1,0,0,1,0,0);o.drawImage(C,0,0);O.style.transition='none';O.style.opacity=1;O.getBoundingClientRect();O.style.transition='opacity .3s ease';O.style.opacity=0;idx=to;to=k;for(const f of F){f.cur=f.goal=val(f,k);f.nx=null;put(f)}front=-60;say();return}
@@ -85,9 +84,11 @@ const start=F.length;front=-60;dir=-1;run=false;
 let cancel=false;
 SM.loop(dt=>{if(SM.plain)return;
  if(run){vf+=((dir>0?-1:1)*W*(W>760?2.5:2.6)-vf)*Math.min(1,dt*9);front+=vf*dt;if(front<-60||front>W+60){run=false;front=Math.max(-60,Math.min(W+60,front));if(cancel){cancel=false;const t=to;to=idx;idx=t;say()}}}
- for(const f of F){const x=f.x+f.w/2+f.j-15,nw=dir>0?x>front:x<front;f.goal=val(f,nw?to:idx);
-  if(f.nx===null&&f.goal!==f.cur){f.nx=next(f);f.p=0}
-  if(f.nx!==null){const back=f.goal===f.cur&&f.p<.7;f.p+=(back?-1:1)*dt*1000/(f.t=='n'?230:f.t=='c'?165:f.nx!==f.goal?85:190);if(SM.calm)f.p=1;if(f.p<=0){f.nx=null;f.p=0}else if(f.p>=1){f.cur=f.nx;f.nx=null;f.p=0;clack(f)}put(f)}}});
+ /* 막대만 경계를 따른다. 이름, 가격, 등락률은 경계가 절반을 넘을 때 한 묶음으로 넘어가 늘 한 종목만 말한다 */
+ const g=(dir>0?front<W/2:front>W/2)?to:idx;if(g!=shown){shown=g;say()}
+ for(const f of F){const x=f.x+f.w/2+f.j-15,nw=dir>0?x>front:x<front;f.goal=val(f,f.t=='c'?nw?to:idx:g);
+  if(f.nx===null&&f.goal!==f.cur){f.nx=f.goal;f.p=0}
+  if(f.nx!==null){const back=f.goal===f.cur&&f.p<.7;f.p+=(back?-1:1)*dt*1000/(f.t=='c'?165:200);if(SM.calm)f.p=1;if(f.p<=0){f.nx=null;f.p=0}else if(f.p>=1){f.cur=f.nx;f.nx=null;f.p=0;clack(f)}put(f)}}});
 /* 손가락이 경계다. 지나간 자리는 새 종목, 아직 안 지난 자리는 앞 종목 */
 C.onpointerdown=e=>{C.setPointerCapture(e.pointerId);SM._on=1;SM.ctx();auto=0;drag={x:e.clientX,on:0,t:SM.now(),lx:e.clientX,v:0}};
 C.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,t=SM.now();drag.v=drag.v*.6+.4*(e.clientX-drag.lx)/Math.max(.004,(t-drag.t)/1000);drag.t=t;drag.lx=e.clientX;if(SM.plain)return;

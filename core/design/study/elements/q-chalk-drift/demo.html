@@ -87,7 +87,9 @@ function step(dt){if(stopT>0){stopT-=dt;return}const i0=P.i,off=near(),pl=SM.pla
   if(!pl){const tg=P.d*(.7+.26*dg);P.sv+=((tg-P.sl)*210-P.sv*21)*dt;P.ch+=dt*(.85+.5*Math.max(0,dg))*(P.off?.3:1);const t=P.ch>TH[2]?3:P.ch>TH[1]?2:P.ch>TH[0]?1:0;if(t>P.tr){P.tr=t;tick(t);rings.push({t:0,c:COL[t]});P.fl=.6}}
   P.v+=(V0*.93-P.v)*ease(2.4,dt)}
  else{const r=P.bo>0?5.4:4.6;P.h+=cl(a*r,-3.4,3.4)*dt;P.st+=(cl(a*2,-1,1)-P.st)*ease(12,dt);P.sv+=(-P.sl*230-P.sv*13)*dt;P.v+=(V0-P.v)*ease(P.bo>0?.75:2.6,dt)}
- if(pl)P.sl=P.sv=0;P.sl+=P.sv*dt;P.bo=Math.max(0,P.bo-dt);if(P.off)P.v+=(250-P.v)*ease(5,dt);P.x+=Math.cos(P.h)*P.v*dt;P.y+=Math.sin(P.h)*P.v*dt;P.hop=Math.max(0,P.hop-dt/.2);P.fl=Math.max(0,P.fl-dt/.18)}
+ if(pl)P.sl=P.sv=0;P.sl+=P.sv*dt;P.bo=Math.max(0,P.bo-dt);if(P.off)P.v+=(250-P.v)*ease(5,dt);P.x+=Math.cos(P.h)*P.v*dt;P.y+=Math.sin(P.h)*P.v*dt;
+ /* 길 밖: 넘친 만큼을 280ms 안에 길 가장자리로 끌어들이고 머리도 길 쪽으로 돌린다 */if(off>HW-24){const p=TR[P.i],u=cl((off-HW+24)/40,0,1),m=Math.max(0,off-HW+16)*ease(11,dt)/off;P.x+=(p.x-P.x)*m;P.y+=(p.y-P.y)*m;P.h+=wrap(Math.atan2(TR[(P.i+16)%N].y-P.y,TR[(P.i+16)%N].x-P.x)-P.h)*u*ease(9,dt)}
+ P.hop=Math.max(0,P.hop-dt/.2);P.fl=Math.max(0,P.fl-dt/.18)}
 function puff(x,y,vx,vy,c,r,l){puffs.push({x,y,vx,vy,c,r,l,t:0})}
 // 바퀴 자국을 칠판에 남긴다
 function marks(){const on=(P.d&&!SM.plain)||P.bo>0;if(!on){prev=null;return}const a=P.h+P.sl,c=Math.cos(a),s=Math.sin(a),w=[-1,1].map(k=>[P.x-(c*27+s*k*20)*CS,P.y-(s*27-c*k*20)*CS]);if(prev){sk.lineCap='round';sk.strokeStyle=chalk(P.bo>0?COL[P.bt]:COL[P.tr]);sk.lineWidth=P.bo>0?17:12;sk.globalAlpha=P.bo>0?.85:.7;w.forEach((p,i)=>{sk.beginPath();sk.moveTo(...prev[i]);sk.lineTo(...p);sk.stroke()});sk.globalAlpha=1}prev=w}
@@ -126,7 +128,7 @@ SM.loop((dt,now)=>{
  for(const p of puffs){p.t+=dt;p.vx*=1-3*dt;p.vy*=1-3*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}puffs=puffs.filter(p=>p.t<p.l);for(const q of bits){q.t+=dt;q.vx*=1-3.4*dt;q.vy*=1-3.4*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.w*dt}bits=bits.filter(q=>q.t<q.l);for(const r of rings)r.t+=dt;rings=rings.filter(r=>r.t<.4);
  // 카메라: 0.42초 앞을 보고, 미끄러질 때 다가서고 튀어 나갈 때 물러난다
  cam.lx+=(Math.cos(P.h)*V0*(TALL?.52:.62)-cam.lx)*ease(3.2,dt);cam.ly+=(Math.sin(P.h)*V0*(TALL?.86:.40)-cam.ly)*ease(3.2,dt);const tz=SM.plain||SM.calm?1:P.bo>0?.86:P.d?1.09:1;cam.z+=(tz-cam.z)*ease(P.bo>0?9:3,dt);
- const z=S0*cam.z,m=90,hx=W/2/z,hh=H/2/z,bx=(v,h,w)=>w+2*m<2*h?w/2:cl(v,h-m,w+m-h);cam.x=bx(P.x+cam.lx,hx,WW);cam.y=bx(P.y+cam.ly,hh,WH);
+ const z=S0*cam.z,m=90,hx=W/2/z,hh=H/2/z,bx=(v,h,w)=>w+2*m<2*h?w/2:cl(v,h-m,w+m-h);/* 차는 늘 화면의 25~75% 안 */const in5=(v,p,h)=>cl(v,p-h*.5,p+h*.5);cam.x=in5(bx(P.x+cam.lx,hx,WW),P.x,hx);cam.y=in5(bx(P.y+cam.ly,hh,WH),P.y,hh);
  X.setTransform(D,0,0,D,0,0);X.fillStyle='#c98f4e';X.fillRect(0,0,W,H);X.setTransform(D*z,0,0,D*z,D*(W/2-cam.x*z),D*(H/2-cam.y*z));
  X.fillStyle='#b0763a';for(let i=0;i<9;i++){X.fillRect(-900,-76+i*8.2,WW+1800,1.6);X.fillRect(-900,WH+10+i*9,WW+1800,1.6)}X.fillStyle='#8a5a2a';X.fillRect(-10,-10,WW+20,WH+20);X.drawImage(B,0,0);X.drawImage(SK,0,0);
  for(const p of puffs){const u=p.t/p.l,r=p.r*(.6+u*1.5);X.globalAlpha=(1-u)*.8;X.drawImage(pufImg(p.c),p.x-r,p.y-r,r*2,r*2)}X.globalAlpha=1;for(const q of bits){X.save();X.translate(q.x,q.y);X.rotate(q.a);X.globalAlpha=cl((q.l-q.t)*6,0,1);X.fillStyle=q.c;X.fillRect(-q.s/2,-q.s*.28,q.s,q.s*.56);X.restore()}X.globalAlpha=1;

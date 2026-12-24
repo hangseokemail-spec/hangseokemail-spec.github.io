@@ -10,7 +10,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 #hint{position:fixed;right:22px;bottom:calc(27px + env(safe-area-inset-bottom));color:#cfe3ea;font-size:13px;font-weight:500;pointer-events:none;transition:opacity .4s}
 @media(min-width:760px){#nm{right:48px;top:36px;font-size:22px}#nm span{font-size:14px}#big{left:48px;bottom:36px}#big b{font-size:104px}#big p{font-size:18px}#hint{right:48px;bottom:48px;font-size:15px}#ax button{font-size:17px}}
 @media(max-height:560px){#big b{font-size:50px}#big{bottom:12px}#hint{bottom:16px}}</style></head><body>
-<canvas id="c" tabindex="0" role="slider" aria-label="언제부터 볼지 고르는 배. 좌우 화살표로 옮긴다" aria-valuemin="0" aria-valuemax="250" aria-valuenow="21"></canvas>
+<canvas id="c" tabindex="0" role="slider" aria-label="언제부터 볼지 고르는 배. 좌우 화살표로 옮긴다" aria-valuemin="0" aria-valuemax="244" aria-valuenow="21"></canvas>
 <div id="nm">가람제철<span>지어낸 종목</span></div><div id="ax"></div>
 <div id="big"><p></p><b></b></div><div id="hint">배를 끌어 보세요</div>
 <script>/* 손맛 도우미(Q팀). demo.html 안에 그대로 붙여 넣는다.
@@ -35,13 +35,18 @@ setInterval(()=>{if(speed!==1||SM._s)document.getAnimations().forEach(a=>{if(a.p
 })();
 </script>
 <script>
-const $=s=>document.querySelector(s),R=[['1년',250],['6달',125],['3달',63],['1달',21],['1주',5]],N=250;
-/* 지어낸 하루 종가 251개. 나이 0이 오늘. 100원 단위 */
-const PIN=[[0,64800],[3,63900],[5,66200],[10,68100],[21,61300],[34,55600],[48,60900],[63,57900],[80,53800],[98,66300],[112,69200],[125,71500],[138,74600],[152,69800],[170,60200],[188,63800],[205,56900],[225,58600],[250,52400]];
+const $=s=>document.querySelector(s),TODAY=[2026,11,23];
+/* 거래일 달력. 주말과 쉬는 날을 빼고 오늘(나이 0)부터 1년 전까지 센다 */
+const OFF='25-12-25 25-12-31 26-1-1 26-2-16 26-2-17 26-2-18 26-3-2 26-5-1 26-5-5 26-5-25 26-6-3 26-7-17 26-8-17 26-9-24 26-9-25 26-10-5 26-10-9'.split(' '),DAY=[],DT=[];
+{const d=new Date(...TODAY),end=new Date(TODAY[0]-1,TODAY[1],TODAY[2]);for(;;){if(d.getDay()%6&&!OFF.includes(`${d.getFullYear()%100}-${d.getMonth()+1}-${d.getDate()}`)){DAY.push(`${d.getFullYear()==TODAY[0]?'':d.getFullYear()+'년 '}${d.getMonth()+1}월 ${d.getDate()}일`);DT.push(+d);if(d<=end)break}d.setDate(d.getDate()-1)}}
+/* 기간은 달력 날짜로 잡는다. 그날 장이 없으면 바로 앞 거래일 */
+const ago=(m,w)=>{const t=+new Date(TODAY[0],TODAY[1]-m,TODAY[2]-w);return DT.findIndex(d=>d<=t)};
+const R=[['1년',ago(12,0)],['6달',ago(6,0)],['3달',ago(3,0)],['1달',ago(1,0)],['1주',ago(0,7)]],N=DAY.length-1;
+/* 지어낸 하루 종가. 나이 0이 오늘. 100원 단위 */
+const[Y1,M6,M3,M1,W1]=R.map(r=>r[1]),PIN=[[0,64800],[3,63900],[W1,66200],[10,68100],[M1,61300],[34,55600],[48,60900],[M3,57900],[78,53800],[95,66300],[108,69200],[M6,71500],[134,74600],[148,69800],[166,60200],[184,63800],[201,56900],[220,58600],[Y1,52400]];
 const h1=i=>{let x=Math.imul(i^0x5bd1e995,374761393);x=Math.imul(x^x>>>13,1274126177);return((x^x>>>16)>>>0)/2147483648-1};
 const P=[];for(let a=0;a<=N;a++){let k=0;while(k<PIN.length-2&&a>PIN[k+1][0])k++;const[A,p]=PIN[k],[B,q]=PIN[k+1],f=(a-A)/(B-A),e=f*f*(3-2*f);P.push(Math.round((p+(q-p)*e+h1(a)*950*Math.min(1,4*f*(1-f)))/100)*100)}
 const NOW=P[0],at=a=>{a=Math.max(0,Math.min(N,a));const i=Math.min(N-1,a|0);return P[i]+(P[i+1]-P[i])*(a-i)};
-const DAY=[];{const d=new Date(2026,11,23);while(DAY.length<=N){if(d.getDay()%6)DAY.push(`${d.getFullYear()==2026?'':d.getFullYear()+'년 '}${d.getMonth()+1}월 ${d.getDate()}일`);d.setDate(d.getDate()-1)}}
 const C=$('#c'),c=C.getContext('2d');let W,H,D,g,rock,sky,refl,fog;
 const X=a=>g.r-(g.r-g.l)*Math.sqrt(a/N),A=x=>N*Math.max(0,Math.min(1,(g.r-x)/(g.r-g.l)))**2,Y=p=>g.b-(p-50000)/25500*(g.b-g.t);
 /* 산은 한 번만 그린다. 기간이 바뀌어도 다시 그리지 않으니 1픽셀도 움직이지 않는다 */
@@ -65,11 +70,11 @@ function paint(){const q=1.25,w=Math.ceil(W*q),h=Math.ceil(H*q);
 function fit(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);C.width=W*D;C.height=H*D;const big=W>=760,low=H<560;g={l:big?70:34,r:W-(big?150:66),t:big?96:low?70:104,b:H-(big?250:low?158:206)};paint();
  $('#ax').innerHTML=R.map(([n,a])=>`<button style="left:${X(a)}px;top:${g.b+(big?26:18)}px">${n}</button>`).join('');[...$('#ax').children].forEach((b,i)=>b.onclick=()=>{auto=0;SM.ctx();go(R[i][1])});say();awake=1}
 /* 움직이는 것은 배의 자리(bx)와 물 높이(lv) 둘. 물 높이는 늘 배가 선 날의 값을 따라간다 */
-let day=21,bx,vx=0,lv,vl=0,old=null,oldO=0,drag=null,auto=1,awake=1,still=0,tilt=0,fade=0;
+C.setAttribute('aria-valuemax',N);let day=M1,bx,vx=0,lv,vl=0,old=null,oldO=0,drag=null,auto=1,awake=1,still=0,tilt=0,fade=0;
 const K=72,hh=new Float32Array(K),hv=new Float32Array(K),wave=x=>{const u=Math.max(0,Math.min(K-1.001,x/W*(K-1))),i=u|0;return hh[i]+(hh[i+1]-hh[i])*(u-i)};
 const push=(x,f)=>{const i=x/W*(K-1);for(let k=0;k<K;k++)hv[k]+=f*Math.exp(-((k-i)**2)/14)};
-const nm=a=>{const r=R.find(r=>r[1]==a);return r?r[0]+' 전':DAY[a]};
-function say(){const a=Math.round(day);[...$('#ax').children].forEach((b,i)=>b.setAttribute('aria-pressed',R[i][1]==a));const r=R.find(r=>r[1]==a);$('#big p').textContent=(r?`${r[0]} 전 ${DAY[a]}`:DAY[a])+` ${P[a].toLocaleString('ko-KR')}원에서`;C.setAttribute('aria-valuenow',a);C.setAttribute('aria-valuetext',nm(a)+' '+P[a]+'원')}
+const nm=a=>{if(!a)return'오늘';const r=R.find(r=>r[1]==a);return r?r[0]+' 전':DAY[a]};
+function say(){const a=Math.round(day);[...$('#ax').children].forEach((b,i)=>b.setAttribute('aria-pressed',R[i][1]==a));const r=R.find(r=>r[1]==a);$('#big p').textContent=a?(r?`${r[0]} 전 ${DAY[a]}`:DAY[a])+` ${P[a].toLocaleString('ko-KR')}원에서`:`오늘 ${NOW.toLocaleString('ko-KR')}원이 기준`;C.setAttribute('aria-valuenow',a);C.setAttribute('aria-valuetext',nm(a)+' '+P[a]+'원')}
 function mark(){if(!SM.plain){old={p:lv,a:Math.round(day)};oldO=0}}
 function go(a){if(a==day)return;mark();const up=P[a]-lv;day=a;say();awake=1;slosh(Math.abs(up)/9000);SM._on&&SM.buzz(8);if(!auto)$('#hint').style.opacity=0}
 let nb;function slosh(f){if(SM.plain||!SM._on||f<.05)return;const x=SM.ctx(),t=x.currentTime;if(!nb){nb=x.createBuffer(1,x.sampleRate,x.sampleRate);const d=nb.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=b*.96+(Math.random()*2-1)*.1;d[i]=b*2.4}}
@@ -83,7 +88,7 @@ function boat(x,y,r){c.save();c.translate(x,y);c.rotate(r);const k=W<760?1:1.35;
 function draw(){const y0=Y(lv);c.setTransform(D,0,0,D,0,0);c.drawImage(sky,0,0,W,H);c.drawImage(rock,0,0,W,H);
  const z=SM.plain;
  /* 오늘 깃발. 물에 잠기면 물빛이 덮는다 */
- const fx=g.r,fy=Y(NOW),big=W>=760;c.fillStyle='#23201f';c.fillRect(fx-1,fy-38,2,40);c.beginPath();c.moveTo(fx+1,fy-38);c.lineTo(fx+(big?116:56),fy-38);c.lineTo(fx+(big?107:50),fy-27);c.lineTo(fx+(big?116:56),fy-16);c.lineTo(fx+1,fy-16);c.fill();c.fillStyle='#fff';c.font=F(big?16:12.5,700);c.textAlign='left';c.textBaseline='middle';c.fillText(big?'오늘 '+NOW.toLocaleString('ko-KR'):NOW.toLocaleString('ko-KR'),fx+6,fy-26.5);
+ const fx=g.r,big=W>=760,k=big?1.35:1,near=z?+(bx>fx-26*k):Math.max(0,Math.min(1,(bx-fx+58*k)/(30*k))),up=(43*k-13)*near*near*(3-2*near),fy=Y(NOW)-up;/* 배가 다가오면 깃발을 돛 위로 올린다 */c.fillStyle='#23201f';c.fillRect(fx-1,fy-38,2,40+up);c.beginPath();c.moveTo(fx+1,fy-38);c.lineTo(fx+(big?116:56),fy-38);c.lineTo(fx+(big?107:50),fy-27);c.lineTo(fx+(big?116:56),fy-16);c.lineTo(fx+1,fy-16);c.fill();c.fillStyle='#fff';c.font=F(big?16:12.5,700);c.textAlign='left';c.textBaseline='middle';c.fillText(big?'오늘 '+NOW.toLocaleString('ko-KR'):NOW.toLocaleString('ko-KR'),fx+6,fy-26.5);
  /* 물 자국: 방금 전 높이 */
  if(old&&!z&&oldO>.01){const yo=Y(old.p);if(yo<y0-3){c.save();c.globalCompositeOperation='source-over';c.beginPath();c.rect(0,yo,W,y0-yo+2);c.clip();c.globalAlpha=.34*oldO;c.fillStyle='#3a1016';ridge();c.fill();c.restore()}}
  /* 물 */
@@ -100,12 +105,12 @@ function draw(){const y0=Y(lv);c.setTransform(D,0,0,D,0,0);c.drawImage(sky,0,0,W
  /* 배가 뜬 날보다 앞은 안개 */
  c.drawImage(fog,bx-10-fog.width/2,g.t-90,fog.width/2,fog.height/2);
  /* 배에서 오늘까지: 물 위로 솟은 만큼 */
- const ry=fy,mx=fx-(big?0:0);if(Math.abs(ry-y0)>6){c.strokeStyle=ry<y0?'#23201f':'#fff';c.lineWidth=2;c.beginPath();c.moveTo(mx,ry);c.lineTo(mx,y0);c.moveTo(mx-6,y0);c.lineTo(mx+6,y0);c.stroke()}
+ const ry=Y(NOW),mx=fx-(big?0:0);if(Math.abs(ry-y0)>6){c.strokeStyle=ry<y0?'#23201f':'#fff';c.lineWidth=2;c.beginPath();c.moveTo(mx,ry);c.lineTo(mx,y0);c.moveTo(mx-6,y0);c.lineTo(mx+6,y0);c.stroke()}
  if(old&&!z&&oldO>.01){const yo=Y(old.p);c.globalAlpha=oldO;c.setLineDash([7,5]);c.lineWidth=1.5;c.strokeStyle=yo<y0?'rgba(58,16,22,.75)':'rgba(214,238,245,.85)';c.beginPath();c.moveTo(0,yo);c.lineTo(W,yo);c.stroke();c.setLineDash([]);
   if(Math.abs(yo-y0)>14){const t=nm(old.a)+' 자리';c.font=F(13,700);const w=c.measureText(t).width;let lx=big?24:14;if(bx<lx+w+40&&yo<y0&&yo>y0-80)lx=bx+34;c.fillStyle='rgba(247,249,247,.9)';c.beginPath();c.roundRect(lx-7,yo-11,w+14,22,11);c.fill();c.textAlign='left';c.fillStyle='#3a1016';c.fillText(t,lx,yo+.5)}c.globalAlpha=1}
  for(const[,a]of R){c.fillStyle=a==day?'#ffc83d':'rgba(255,255,255,.5)';c.beginPath();c.arc(X(a),g.b+(big?22:16),a==day?4:2.5,0,7);c.fill()}
  c.globalAlpha=z?1-fade:1;boat(bx,y0+wave(bx)-1,tilt);c.globalAlpha=1;
- const r=(NOW/lv-1)*100,t=(r<-.049?'−':'+')+Math.abs(r).toFixed(1)+'%';if($('#big b').textContent!=t)$('#big b').textContent=t}
+ const r=(NOW/lv-1)*100,t=(Math.abs(r)<.05?'':r<0?'−':'+')+Math.abs(r).toFixed(1)+'%';if($('#big b').textContent!=t)$('#big b').textContent=t}
 function ridge(line){c.beginPath();if(!line)c.moveTo(0,H);for(let x=0;x<=(line?g.r:W);x+=1.5)c[x||!line?'lineTo':'moveTo'](x,x>g.r?Y(NOW)+(x-g.r)*.5:x<g.l?Y(P[N])+(g.l-x)*.25:Y(at(A(x))));if(!line)c.lineTo(W,H)}
 fit();bx=X(day);lv=P[day];addEventListener('resize',()=>{fit();bx=X(day);lv=P[Math.round(day)]});
 let pt=0,pf=[0,0];
@@ -122,5 +127,5 @@ let lk=0;const mv=e=>{let a=Math.round(A(e.clientX+drag.off));for(const r of R)i
 C.onpointermove=e=>{if(drag)mv(e)};C.onpointerup=C.onpointercancel=()=>{drag=null;awake=1};
 C.onkeydown=e=>{const k={ArrowLeft:1,ArrowRight:-1}[e.key];if(!k)return;auto=0;const i=R.findIndex(r=>r[1]<=day),j=Math.max(0,Math.min(4,(i<0?4:i)-k));go(R[j][1])};
 SM.on('plain',()=>{old=null;awake=1});
-setTimeout(()=>{if(auto)go(125)},SM.calm?200:900);
+setTimeout(()=>{if(auto)go(M6)},SM.calm?200:900);
 </script></body></html>
