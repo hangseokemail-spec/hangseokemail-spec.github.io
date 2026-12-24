@@ -42,7 +42,7 @@ def main():
     kr = re.fullmatch(r'\d[0-9A-Z]{4}\d(\.(KS|KQ))?', raw)
     if kr or not re.fullmatch(r'[A-Z][A-Z0-9-]{0,9}', t):
         why = '국내 회사는 아직 다루지 않습니다. 지금은 미국 상장사만 봅니다' if kr else '다루지 않는 티커입니다. 지금은 미국 상장사만 봅니다' if raw else '티커가 비어 있습니다'
-        s = dict(schema='pb.signal/1', engine='fundamental', engine_version='fund-1.1/v1.2', status='unsupported', reason=why, subject=dict(type='stock', ticker=raw or 'X', name=raw or 'X'), computed_at=now())
+        s = dict(schema='pb.signal/1', engine='fundamental', engine_version='fund-1.1/v1.3', status='unsupported', reason=why, subject=dict(type='stock', ticker=raw or 'X', name=raw or 'X'), computed_at=now())
         print(json.dumps(s, ensure_ascii=False) if a.cmd == 'signal' else f"{raw}: {why}"); return
     try:
         import engine, report, score
