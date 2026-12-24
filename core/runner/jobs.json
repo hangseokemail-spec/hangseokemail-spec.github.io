@@ -8535,6 +8535,8 @@
    "name": "brief-release",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "own_clone_why": "12/24: 허락 뒤 다시 깨운 공개가 허브 기본 사본을 쥔 긴 작업(fund-daily·ta-build) 뒤에서 30분 기다림 — 짧은 작업들이 쓰는 사본으로",
    "priority": 9,
    "cron": [
     "27 8 * * 2-6"
