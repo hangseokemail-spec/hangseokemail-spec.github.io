@@ -504,9 +504,9 @@
   }
   const lines = (s, a, w) => String(s).split('\n').reduce((n, x) => n + Math.max(1, Math.ceil(textEm(x) * a * 1.08 / w)), 0); // 몇 줄로 놓일지 넉넉히 센다
   function pane(p, cls, [x, y, w, h], o) { // o: f 이름 크기, a 설명 크기, pad, most 그림의 가장 큰 크기, say 설명 대신 쓸 글, side 그림을 글 오른쪽에
-    const T = tileOf(p), pad = o.pad, say = o.say === undefined ? aboutOf(p) : o.say, ow = o.side ? Math.min(o.most, w * 0.34) : Math.min(o.most, w - 2 * pad), tw = w - 2 * pad - (o.side ? ow + pad * 0.6 : 0), n = say ? lines(say, o.a, tw) : 0;
-    const top = pad + o.f * 1.12 + (n ? o.a * 0.5 + n * o.a * 1.4 : 0), oh = o.side ? Math.min(o.most, h - pad) : Math.min(o.most, h - (o.over ? pad + o.f * 1.3 : top + pad * 0.4) - pad * 0.6), pic = T.glass ? img((h > w && T.glassTall) || T.glass, '') : img(itemOf(p).tileImg || T.img, 'cv', '', T.img);
-    return cell(p, 'pa ' + cls, box(x, y, w, h) + `--fs:${px(o.f)};--as:${px(o.a)};--pad:${px(pad)};--tint:${T.tint || '#e6ebf2'};`, `${oh > 30 ? `<span class="ob${o.side ? ' mid' : ''}${T.glass ? '' : ' cvb'}" style="width:${px(ow)};height:${px(oh)}">${pic}</span>` : ''}${nameTag(p)}${say ? `<p class="ab" style="width:${px(tw)}">${esc(say)}</p>` : ''}`, o.i || 0);
+    const T = tileOf(p), pad = o.pad, say = o.say === undefined ? aboutOf(p) : o.say, ow = o.side ? Math.min(o.most, w * 0.34) : Math.min(o.most, w - 2 * pad), tw = w - 2 * pad - (o.side ? ow + pad * 0.6 : 0), nl = o.split && p.name.includes(' ') ? 2 : 1, n = say ? lines(say, o.a, tw) : 0;
+    const top = pad + o.f * 1.12 * nl + (n ? o.a * 0.5 + n * o.a * 1.4 : 0), oh = o.side ? Math.min(o.most, h - pad) : Math.min(o.most, h - (o.over ? pad + o.f * 1.3 : top + pad * 0.4) - pad * 0.6), obj = (h > w && T.glassTall) || T.glass || T.fg, pic = obj ? img(obj, '') : img(itemOf(p).tileImg || T.img, 'cv', '', T.img); // 유리 물건이나 오려 낸 캐릭터, 없으면 실제 그림
+    return cell(p, 'pa ' + cls, box(x, y, w, h) + `--fs:${px(o.f)};--as:${px(o.a)};--pad:${px(pad)};--nl:${nl};--tint:${T.tint || '#e6ebf2'};`, `${oh > 30 ? `<span class="ob${o.side ? ' mid' : ''}${obj ? '' : ' cvb'}" style="width:${px(ow)};height:${px(oh)}">${pic}</span>` : ''}${nl > 1 ? nameTag({ ...p, name: p.name.replace(' ', '\n') }) : nameTag(p)}${say ? `<p class="ab" style="width:${px(tw)}">${esc(say)}</p>` : ''}`, o.i || 0);
   }
   // 금융: 카드. 끌어서 자리를 바꾼다
   function cards(ps, W, H, k, cls = 'cd', y0 = 0) {
@@ -518,11 +518,11 @@
   function vols(ps, W, H, ph, big = 0) { // big은 세로로 세운 아이패드
     const g = gapOf(), n = ps.length, news = (p, i) => { const it = itemOf(p); return tileOf(p).lock ? aboutOf(p) : sentences((i ? it.title || it.summary : it.summary || it.title) || aboutOf(p).replace(/\n/g, ' '), 1); };
     if (ph) {
-      const top = n > 1 ? (big ? H * 0.42 : Math.max(146, H - (n - 1) * (76 + g))) : H, h = n > 1 ? (H - top) / (n - 1) - g : 0;
-      return ps.map((p, i) => pane(p, 'vol', i ? [0, top + g + (i - 1) * (h + g), W, h] : [0, 0, W, top], { f: big ? (i ? 27 : 47) : i ? 19 : 26, a: big ? (i ? 17 : 26) : i ? 13 : 15, pad: big ? (i ? 21 : 28) : i ? 13 : 16, i, side: 1, most: big ? (i ? 92 : 160) : i ? 56 : 84, say: i ? (itemOf(p).title && !tileOf(p).lock && textEm(itemOf(p).title) * 13 < W * 0.6 ? itemOf(p).title : aboutOf(p).replace(/\n/g, ' ')) : news(p, 0) })).join('');
+      const top = n > 1 ? (big ? H * (n > 4 ? 0.34 : 0.42) : Math.max(140, H - (n - 1) * (66 + g))) : H, h = n > 1 ? (H - top) / (n - 1) - g : 0;
+      return ps.map((p, i) => pane(p, 'vol', i ? [0, top + g + (i - 1) * (h + g), W, h] : [0, 0, W, top], { f: big ? (i ? 27 : 47) : i ? 19 : 25, a: big ? (i ? 17 : 26) : i ? 13 : 15, pad: big ? (i ? 16 : 28) : i ? 12 : 14, i, side: 1, most: big ? (i ? 84 : 160) : i ? 52 : 80, say: i ? (itemOf(p).title && !tileOf(p).lock && textEm(itemOf(p).title) * 13 < W * 0.6 ? itemOf(p).title : aboutOf(p).replace(/\n/g, ' ')) : news(p, 0) })).join('');
     }
-    const lead = n > 1 ? W * (n > 2 ? 1 - PHI : 0.54) : W, w = n > 1 ? (W - lead) / (n - 1) - g : 0, f = Math.min(30, ...ps.slice(1).map((p) => (w - 44 - 34) / (em(p) + (tileOf(p).lock ? 0.3 : 0))));
-    return ps.map((p, i) => pane(p, 'vol', i ? [lead + g + (i - 1) * (w + g), 0, w, H] : [0, 0, lead, H], { f: i ? f : Math.min(47, (lead - 90) / em(p)), a: i ? (w < 190 ? 16 : 18) : lead < 431 ? 21 : n < 3 ? 34 : 26, pad: i ? 22 : 28, i, most: Math.min(i ? 128 : n < 3 ? 210 : 160, H * 0.42), say: news(p, i) })).join('');
+    const lead = n > 1 ? W * (n > 2 ? 1 - PHI : 0.54) : W, w = n > 1 ? (W - lead) / (n - 1) - g : 0, cut = ps.slice(1).some((p) => (w - 78) / em(p) < 27), long = (p) => Math.max(...p.name.split(' ').map((x) => [...x].length)) * 0.98, f = Math.min(cut ? 27 : 30, ...ps.slice(1).map((p) => (w - (cut ? 56 : 78)) / (cut ? long(p) : em(p) + 0.3))); // 자리가 좁으면 이름을 두 줄로
+    return ps.map((p, i) => pane(p, 'vol', i ? [lead + g + (i - 1) * (w + g), 0, w, H] : [0, 0, lead, H], { f: i ? f : Math.min(47, (lead - 90) / em(p)), a: i ? (w < 190 ? 16 : 18) : lead < 431 ? 21 : n < 3 ? 34 : 26, pad: i ? 22 : 28, i, most: Math.min(i ? 128 : n < 3 ? 210 : 160, H * 0.42), say: news(p, i), split: i && cut })).join('');
   }
   // 자주 쓰는 앱: 이름과 그림만 있는 작은 판
   function dockOf(ps, x0, y0, W, H, k) {
@@ -532,7 +532,7 @@
   }
   // 서재: 이번 호 표지가 큰 한 권, 나머지는 그 옆
   function shelf(ps, W, H, ph, tall) {
-    const g = gapOf(), n = ps.length, two = (i, x, y, w, h) => { const f = Math.min(ph ? 22 : 34, (w - 60) / em(ps[i], 1)); return pane(ps[i], 'li', [x, y, w, h], { f, a: ph ? 14 : 20, pad: ph ? 16 : 28, i, side: 1, most: ph ? 84 : Math.min(160, h * 0.72), say: aboutOf(ps[i]) }); };
+    const g = gapOf(), n = ps.length, two = (i, x, y, w, h) => { const f = Math.min(ph ? 22 : 34, (w - 60) / em(ps[i], 1)); return pane(ps[i], 'li', [x, y, w, h], { f, a: ph ? 14 : 20, pad: ph ? 16 : 28, i, side: 1, most: ph ? 100 : Math.min(224, h * 0.86), say: ph ? aboutOf(ps[i]) : aboutOf(ps[i]).replace(/\n/g, ' ') }); };
     const lead = (w, h) => pane(ps[0], 'li first', [0, 0, w, h], { f: ph ? 34 : 47, a: ph ? 15 : 21, pad: ph ? 16 : 28, i: 0, side: ph, most: ph ? h * 0.8 : h - 172, say: ph ? aboutOf(ps[0]) : aboutOf(ps[0]).replace(/\n/g, ' ') });
     if (n < 2) return lead(W, H);
     if (ph) { const top = H * (1 - PHI) - g, h = (H - top) / (n - 1) - g; return lead(W, top) + ps.slice(1).map((p, i) => two(i + 1, 0, top + g + i * (h + g), W, h)).join(''); }
@@ -606,7 +606,7 @@
       let y = 4; const x = m + i * (w + m);
       a.forEach((t) => {
         out += `<h2 style="${box(x, y, w, rh * 0.8)}">${esc(t.name)}</h2>`; y += rh * 0.8;
-        t.ps.forEach((p) => { out += cell(p, 'ro' + (!hit || hit.includes(p.id) ? '' : ' off'), box(x, y, w, rh) + `--fs:${px(f)};`, `<div class="ar" style="width:${px(tw)};height:${px(rh - 6)}">${art(p, tw, rh - 6)}</div><span style="left:${px(tw + 12)}">${nameTag(p)}</span>`); y += rh; });
+        t.ps.forEach((p) => { out += cell(p, 'ro' + (!hit || hit.includes(p.id) ? '' : ' off'), box(x, y, w, rh) + `--fs:${px(f)};`, `<div class="ar" style="${tileOf(p).glass ? `background:${tileOf(p).tint};` : ''}width:${px(tw)};height:${px(rh - 6)}">${tileOf(p).glass ? img(tileOf(p).glass, 'gl') : art(p, tw, rh - 6)}</div><span style="left:${px(tw + 12)}">${nameTag(p)}</span>`); y += rh; });
       });
     });
     if (hit && !hit.length) return out + '<p class="no">그런 이름의 앱은 없어요</p>';
@@ -661,7 +661,7 @@
     else if (tab === 'new') { // 안 본 새 호 + 자주 쓰는 앱
       const T = (p) => pubTime(p, itemOf(p)) || 0, iss = visible().filter((p) => p.schedule && isRead(p) && state.un.has(p.id)).sort((a, b) => T(b) - T(a)), dock = (state.cfg.dock || []).map(byId).filter((p) => p && !p.hidden).slice(0, 8), n = iss.length, g = gapOf();
       if (!n) h = `<p class="done">새 호를 다 읽으셨어요</p>` + cards(dock, W, H - 56, ph || tall ? 2 : 4, 'dk', 56);
-      else if (ph) { const r = Math.ceil(dock.length / 2), dh = r * (58 + g), vh = Math.max(H - dh, 146 + (n - 1) * (76 + g)); longer = vh + dh > H + 1; h = vols(iss, W, vh, 1) + dockOf(dock, 0, vh + g, W, dh - g, 2); }
+      else if (ph) { const r = Math.ceil(dock.length / 2), dh = r * (50 + g), vh = Math.max(H - dh, 140 + (n - 1) * (66 + g)); longer = vh + dh > H + 1; h = vols(iss, W, vh, 1) + dockOf(dock, 0, vh + g, W, dh - g, 2); }
       else if (n < 3 && !tall) { const bw = W * (n > 1 ? PHI : 0.5); h = vols(iss, bw, H) + dockOf(dock, bw + g, 0, W - bw - g, H, 2); }
       else { const bh = H * PHI; h = vols(iss, W, bh, tall, tall) + dockOf(dock, 0, bh + g, W, H - bh - g, 4); }
     }
@@ -738,7 +738,7 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
       const a = e.target.closest('.it'); state.dragged = false; if (!a || e.button) return;
       if (state.drag) return; d = { id: a.dataset.id, x: e.clientX, y: e.clientY, pid: e.pointerId }; clearTimeout(hold);
       if (a.classList.contains('cd')) { d.card = true; d.now = e.pointerType === 'mouse' || (state.edit && !S.classList.contains('long')); if (!d.now) hold = setTimeout(() => { if (d) { try { S.setPointerCapture(d.pid); } catch (err) { /* 무시 */ } lift(); } }, 350); return; }
-      if (state.edit) { try { S.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } } else if (canEdit()) hold = setTimeout(() => { if (d) { edit(true); try { S.setPointerCapture(d.pid); } catch (err) { /* 무시 */ } grab(); } }, 520);
+      if (state.edit) { try { S.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ } } else if (canEdit()) hold = setTimeout(() => { if (d) { state.edit = true; root.classList.add('editing'); $('.bar', root).hidden = false; $('.ed:not(.rs)', root).hidden = true; try { S.setPointerCapture(d.pid); } catch (err) { /* 무시 */ } grab(); } }, 520);
     });
     S.addEventListener('pointermove', (e) => {
       if (!d || e.pointerId !== d.pid) return; const far = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9;

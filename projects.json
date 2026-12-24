@@ -641,7 +641,7 @@
         "draw": "prompt",
         "bg": "#fff",
         "tone": "dark",
-        "find": "프롬프트 클로드", "tint": "#dfeafb", "glass": "/icons/tile/g-aimanual.webp", "about": "번호대로 따라 하는\nAI 사용법"}
+        "find": "프롬프트 클로드", "tint": "#eae5fb", "glass": "/icons/tile/g-aimanual.webp", "about": "번호대로 따라 하는\nAI 사용법"}
     },
     {
       "id": "workroom",
@@ -788,7 +788,7 @@
         "pos": "50% 70%",
         "find": "사진 가족",
         "face": "pen",
-        "obj": "photo", "tint": "#eae5fb", "glass": "/icons/tile/g-album.webp"}
+        "obj": "photo", "tint": "#eae5fb"}
     },
     {
       "id": "travel",
@@ -822,7 +822,7 @@
         "find": "지도 숙소",
         "face": "hyeon",
         "spine": "/icons/tile/travel-s.webp",
-        "obj": "map", "tint": "#eae5fb", "glass": "/icons/tile/g-travel.webp"}
+        "obj": "map", "tint": "#eae5fb"}
     },
     {
       "id": "dangol",
@@ -908,7 +908,7 @@
         "tone": "light",
         "pos": "68% 60%",
         "find": "구구단 게임",
-        "face": "jua", "tint": "#fde5e3", "glass": "/icons/tile/g-gugutop.webp"}
+        "face": "jua", "tint": "#fde5e3"}
     },
     {
       "id": "kkook",
@@ -981,7 +981,7 @@
         "pop": [
           0.88,
           0.72
-        ], "tint": "#fde5e3", "glass": "/icons/tile/g-blockpang.webp"}
+        ], "tint": "#fde5e3"}
     },
     {
       "id": "omok",

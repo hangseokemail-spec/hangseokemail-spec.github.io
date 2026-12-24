@@ -162,31 +162,9 @@ def dangol(): # 책 더미와 영화 필름
         o=box(x,0,z,2.0,1.35,h,glass(*c,.08),.05,(0,0,r)); box(x+.05,-.06,z,1.94,1.32,h*.62,w,.02,(0,0,r))
     cyl(.1,-.1,1.72,.62,.26,glass('lemon','peach',.08),.06,(P/2,0,0)); cyl(.1,-.26,1.72,.13,.06,w,.02,(P/2,0,0))
     for i in range(5): a=2*P*i/5+P/2; cyl(.1+.37*math.cos(a),-.26,1.72+.37*math.sin(a),.12,.06,w,.02,(P/2,0,0))
-def gugutop(): # 층층이 올라가는 탑
-    z=0
-    for i,c in enumerate((('sky','blue'),('lilac','violet'),('pink','coral'))):
-        r=.95-i*.22; cyl(0,0,z+.3,r,.56,glass(*c,.08),.06); cyl(0,0,z+.62,r+.14,.12,solid('white',.3),.05)
-        for a in(-1.9,-1.15,-.4): cyl(r*math.cos(a)*1.0,r*math.sin(a),z+.3,.11,.12,solid('lemon',.2),.03,(P/2,0,a+P/2))
-        z+=.68
-    bpy.ops.mesh.primitive_cone_add(radius1=.52,radius2=.02,depth=.62,location=(0,0,z+.3),vertices=96); fin(bpy.context.object,glass('peach','coral',.08),.03); rod((0,0,z+.55),(0,0,z+.95),.03,solid('white')); box(.17,0,z+.85,.34,.04,.2,solid('red',.2),.01)
-def blockpang(): # 동물 얼굴 블록
-    k=solid('ink',.2)
-    for x,z,c in((-.56,.55,('sky','blue')),(.56,.55,('lemon','peach')),(0,1.62,('pink','coral'))):
-        g=glass(*c,.08); box(x,0,z,1.0,.9,1.0,g,.26)
-        for s in(-.28,.28): sph(x+s,0,z+.52,.17,g); o=sph(x+s*.62,-.46,z+.06,.075,k)
-        o=sph(x,-.47,z-.1,.09,solid('white',.2)); o.scale=(1.3,.5,.9)
-def album(): # 사진 두 장
-    w=solid('white',.35); box(.3,.25,1.25,1.5,.08,1.75,w,.03,(0,.16,0)); box(.33,.2,1.38,1.24,.05,1.2,glass('lemon','peach',.1),.02,(0,.16,0))
-    box(-.2,-.05,1.05,1.6,.1,1.9,w,.03,(0,-.1,0)); box(-.2,-.12,1.2,1.32,.06,1.3,glass('sky','blue',.08),.02,(0,-.1,0)); sph(.12,-.18,1.52,.16,solid('lemon',.15))
-    for x,r in((-.48,.42),(.02,.3)): o=sph(x,-.17,.62,r,glass('mint','green',.1)); o.scale=(1.2,.12,.95)
-def travel(): # 접은 지도와 핀
-    w=solid('white',.35)
-    for i,c in enumerate(('mint','sky','mint')): box(-.74+i*.74,0,.12+(.0 if i!=1 else .0),.76,1.7,.1,glass(c,'aqua',.12),.02,(0,(-.16 if i%2 else .16),0))
-    for a,b in(((-.85,-.5),(-.3,.1)),((-.3,.1),(.35,-.3))): rod((*a,.27),(*b,.27),.045,w)
-    lathe(smoothpts([(.01,0),(.12,.32),(.42,.78),(.54,1.15),(.42,1.5),(.18,1.66),(.001,1.7)]),glass('peach','coral',.06),.45,-.2,.3); sph(.45,-.66,1.42,.19,w)
-# 카드 색 다섯: 읽을거리, 시장과 생명, 내 돈, 놀이, 사람과 서재. projects.json의 tile.tint와 같아야 유리에 비친 색이 맞는다
-BG=dict(brief='#dfeafb',globaldaily='#dfeafb',seokonomy='#dfeafb',guru13f='#dfeafb',aimanual='#dfeafb',radar='#dcf3ec',regime='#dcf3ec',ta='#dcf3ec',fund='#dcf3ec',pb='#dcf3ec',lab='#dcf3ec',bioinfo='#dcf3ec',wealth='#fbeecf',retire='#fbeecf',gugutop='#fde5e3',blockpang='#fde5e3',album='#eae5fb',travel='#eae5fb',dangol='#eae5fb',workroom='#eae5fb',bioinfo_v='#dcf3ec')
-ids='brief globaldaily seokonomy guru13f aimanual radar regime ta fund pb lab bioinfo wealth retire gugutop blockpang album travel dangol workroom bioinfo_v'.split()
+# 카드 색: 읽을거리, 시장과 생명, 내 돈, 서재(놀이와 사람 앱은 실제 그림을 쓴다). projects.json의 tile.tint와 같아야 유리에 비친 색이 맞는다
+BG=dict(brief='#dfeafb',globaldaily='#dfeafb',seokonomy='#dfeafb',guru13f='#dfeafb',aimanual='#eae5fb',radar='#dcf3ec',regime='#dcf3ec',ta='#dcf3ec',fund='#dcf3ec',pb='#dcf3ec',lab='#dcf3ec',bioinfo='#dcf3ec',wealth='#fbeecf',retire='#fbeecf',dangol='#eae5fb',workroom='#eae5fb',bioinfo_v='#dcf3ec')
+ids='brief globaldaily seokonomy guru13f aimanual radar regime ta fund pb lab bioinfo wealth retire dangol workroom bioinfo_v'.split()
 def render(i,out,size,samp):
     global ROOT
     bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; ROOT=bpy.data.objects.new('root',None); sc.collection.objects.link(ROOT)
