@@ -69,5 +69,5 @@ async function show(el, t) {
   const tm = setInterval(async () => { if (!on()) return stop && stop(); if (document.hidden || !el.classList.contains('on') || !usOpen()) return; const n = await quote(t); if (on() && n) draw(n) }, 60e3);
   stop = () => { clearInterval(tm); chart?.destroy(); chart = null; stop = null };
 }
-window.BRIEF_STOCK = {show};
+window.BRIEF_STOCK = {show, fill, taLib};
 })();

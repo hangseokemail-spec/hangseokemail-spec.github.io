@@ -5,6 +5,7 @@
        at은 시각(초 또는 '05:21'), s는 그 값으로 낸 판정(B W E A), done은 장이 끝난 값. o h l v s는 없어도 된다.
        끝나지 않은 봉에는 매수·매도 화살표를 찍지 않고, 거래량이 없으면 거래량 지표는 전날까지만 그린다. SPY의 chart에도 today를 붙이면 시장 대비가 이어진다.
      tags: () => [[가격, 말, 바탕색, 글자색]]를 넘기면 가격표를 부르는 쪽이 정한다(브리프 종목 화면). 이때 타점의 선은 그리지 않는다.
+     tuck: true면 자리가 넓어도 지표 목록을 옆에 펴지 않는다. tagw: 가격표 칸의 폭. now: () => [말, 바탕색, 글자색]이면 지금 값의 표를 바꾼다. lines: [[날짜, 값, 날짜, 값, 이름]]이면 일봉에 빗금 선을 긋는다
      seoksChart.reads(티커 json, spy)   화면 없이 읽은 값만: [{key, name, dir −1·0·1, value, say}]
    상자 크기가 바뀌면 스스로 다시 그린다. 한 화면에 여럿 띄워도 된다(id와 전역 변수를 쓰지 않음).
    색은 화면의 --ink --soft --line --bg --up --down을 따르고 없으면 제 색을 쓴다.
@@ -243,7 +244,7 @@
 
     const shell = () => {
       if (mini) { root.innerHTML = '<div class="skc-m"><div class="skc-p"><svg></svg></div></div>'; root.tabIndex = 0; root.setAttribute('role', 'button'); root.setAttribute('aria-label', `${o.subject.name} 차트 크게 보기`); return }
-      const W = el.clientWidth, wide = W >= 1080 && el.clientHeight >= 700, slim = W < 640, tuck = slim || !wide && el.clientHeight < 700; root.classList.toggle('wide', wide); root.classList.toggle('slim', slim); root.classList.toggle('tuck', tuck);
+      const W = el.clientWidth, wide = !opt.tuck && W >= 1080 && el.clientHeight >= 700, slim = W < 640, tuck = opt.tuck || slim || !wide && el.clientHeight < 700; root.classList.toggle('wide', wide); root.classList.toggle('slim', slim); root.classList.toggle('tuck', tuck);
       const chip = k => btn(`data-i="${k}"`, on.has(k), `<i style="background:${IND[k].c}"></i>${IND[k].n}`);
       root.innerHTML = `<div class="skc-m">${wide && !opt.head ? '<div class="skc-h"></div>' : ''}<div class="skc-b"><div class="skc-g" role="group" aria-label="봉 하나의 기간">${[['d', '일봉'], ['w', '주봉'], ['m', '월봉']].filter(([k]) => frame(o.chart, k)).map(([k, t]) => btn(`data-t="${k}"`, tf === k, slim ? t[0] : t)).join('')}</div>
         <div class="skc-g" role="group" aria-label="보이는 기간">${SPAN[tf].map(([k, t]) => btn(`data-n="${k}"`, n === Math.min(k, C().c.length), t)).join('')}</div>
@@ -270,27 +271,27 @@
       if (foc) s.querySelector(`[data-i=${foc}]`)?.focus({preventScroll: true}) };
     const big = () => { const d = document.createElement('dialog'); d.className = 'skc-d'; d.setAttribute('aria-label', `${o.subject.name} 차트`);
       d.innerHTML = `<header><h2>${esc(o.subject.name)}${o.subject.name === T() ? '' : ' ' + esc(T())}</h2><div class="skc-h"></div><button type="button">닫기</button></header><div></div>`; document.body.append(d); d.showModal();
-      const k = kid = seoksChart(d.lastElementChild, o, {...opt, size: 'full', inside: true, head: d.querySelector('.skc-h')}); d.querySelector('header button').onclick = () => d.close(); d.onclose = () => { k.destroy(); kid = null; d.remove(); if (!dead && !mini) { const s = store.get({}); on = new Set((s.on || [...on]).filter(x => IND[x])); log = !!s.log; if (s.tf !== tf && frame(o.chart, s.tf)) { tf = s.tf; size(FIRST[tf]) } shell(); draw() } } };
+      const k = kid = seoksChart(d.lastElementChild, o, {...opt, tuck: false, size: 'full', inside: true, head: d.querySelector('.skc-h')}); d.querySelector('header button').onclick = () => d.close(); d.onclose = () => { k.destroy(); kid = null; d.remove(); if (!dead && !mini) { const s = store.get({}); on = new Set((s.on || [...on]).filter(x => IND[x])); log = !!s.log; if (s.tf !== tf && frame(o.chart, s.tf)) { tf = s.tf; size(FIRST[tf]) } shell(); draw() } } };
 
     const hits = k => { const c = C(), i = I(), m = i.hit ??= {}; return m[k] ??= arrows(k, c, i, tf) };
     let G = null;                                          // 마지막으로 그린 자리: 십자선이 쓴다
     const draw = () => { if (raf || dead) return; raf = requestAnimationFrame(() => { raf = 0; if (!dead) paint() }) };
-    const quiet = () => root.classList.contains('tuck') && !root.classList.contains('slim');      // 큰 답 바로 아래에서는 지표마다의 매수·매도 세모를 끈다. '크게'에서 보인다
+    const quiet = () => !!opt.tags && !opt.inside || root.classList.contains('tuck') && !root.classList.contains('slim');      // 큰 답 바로 아래에서는 지표마다의 매수·매도 세모를 끈다. '크게'에서 보인다
     const paint = () => {
       const say_ = $('.skc-n'); if (say_) say_.hidden = quiet() || ![...on].some(k => RULE[k]);
       const box = $('.skc-p'), svg = $('svg'), c_ = C(), i_ = I(), t = T(), W = box.clientWidth, H = box.clientHeight; if (W < 50 || H < 60) return;
       const L_ = c_.c.length, small = W < 480, fs = mini ? 12 : 13; if (mini) { n = Math.min(L_, Math.max(45, Math.min(130, Math.round(W / 4.6)))); end = L_ }
       n = Math.min(L_, Math.max(20, n)); end = Math.max(n, Math.min(end, L_));
       const k0 = end - n, ahead = on.has('ich') && !mini ? Math.min(LAG, Math.round(n * .22)) : 0, N = n;
-      const R = mini ? 52 : small ? 78 : 94, xh = 20, TT = mini ? 4 : 14, ribbon = tf === 'd' && c_.s && !mini ? 8 : 0;
+      const R = mini ? 52 : small ? opt.tagw ? 106 : 78 : opt.tagw || 94, xh = 20, TT = mini ? 4 : 14, ribbon = tf === 'd' && c_.s && !mini ? 8 : 0;
       const minP = mini ? 90 : Math.max(150, H * (root.classList.contains('tuck') && !small ? .55 : .4)), PH = mini ? Math.max(34, Math.min(62, H * .17)) : small ? 60 : Math.min(104, Math.max(70, H * .125));
-      room = Math.max(1, Math.floor((H - xh - ribbon - minP) / PH));
-      const panes = [...on].filter(k => !IND[k].over).slice(mini ? 0 : -room).slice(0, room), PB = H - xh - panes.length * PH - ribbon - (ribbon ? 8 : 0), B = PB - 6;
+      room = opt.tags && H < 300 ? 0 : Math.max(1, Math.floor((H - xh - ribbon - minP) / PH));
+      const panes = [...on].filter(k => !IND[k].over).slice(mini || !room ? 0 : -room).slice(0, room), PB = H - xh - panes.length * PH - ribbon - (ribbon ? 8 : 0), B = PB - 6;
       const PW = W - R, step = PW / (N + ahead), x = i => (i + .5) * step, bw = Math.max(1, step * .7), cut = a => a.slice(k0, end);
       const [O, Hh, Ll, X, V, D] = ['o', 'h', 'l', 'c', 'v', 't'].map(k => cut(c_[k])), P = Object.fromEntries(Object.entries(i_).filter(([, a]) => Array.isArray(a) && a.length >= L_).map(([k, a]) => [k, a.slice(k0, end + (k === 'sa' || k === 'sb' ? ahead : 0))]));
       const rise = i => X[i] >= O[i] ? 'var(--ku)' : 'var(--kd)', num = o.detail?.numbers || {}, now = last(c_.c);
       let lo = Math.min(...Ll), hi = Math.max(...Hh); const r0 = hi - lo;
-      const tags = [[now, c_.live ? '지금' : '종가', 'var(--ki)', 'var(--kb)']], own_ = opt.tags ? opt.tags() : null, up = !own_ && opt.gate ? opt.gate() : null; if (own_) tags.push(...own_);    // 값표의 말은 값 자(act.js)와 같다
+      const tags = [[now, ...(opt.now?.() || [c_.live ? '지금' : '종가', 'var(--ki)', 'var(--kb)'])]], own_ = opt.tags ? opt.tags() : null, up = !own_ && opt.gate ? opt.gate() : null; if (own_) tags.push(...own_);    // 값표의 말은 값 자(act.js)와 같다
       if (num.sell && !own_) tags.push([num.sell, '아래면 SELL', 'var(--kstop)', 'var(--kon)']); if (up?.cut && !mini) tags.push([up.cut, '아래면 일부', 'var(--ksome)', 'var(--kon)']);
       if (!own_ && (up ? up.gate : num.need > now * 1.0001)) tags.push((up ? up.door : num.earliest != null && num.earliest <= 1) ? [up ? up.gate : num.need, '위면 BUY', 'var(--kgo)', 'var(--kon)'] : [up ? up.gate : num.need, num.earliest == null ? '넘어도 아직' : `${num.earliest}일 더 HOLD`, 'var(--kslow)', 'var(--kon)']);
       tags.forEach(([p]) => { if (p > hi && p < hi + r0 * .35) hi = p; if (p < lo && p > lo - r0 * .35) lo = p });
@@ -307,7 +308,7 @@
       const stepM = tf === 'd' ? 1 : 0, marks = []; for (let i = 1; i < N; i++) if (D[i].slice(0, by) !== D[i - 1].slice(0, by)) marks.push(i);
       marks.forEach(i => { const X_ = x(i), s = tf !== 'd' ? D[i].slice(0, 4) : D[i].slice(0, 4) !== D[i - 1].slice(0, 4) ? D[i].slice(0, 4) : +D[i].slice(5, 7) + '월'; if (X_ - px < need) return; px = X_;
         g += `<line x1="${f1(X_)}" x2="${f1(X_)}" y1="${TT}" y2="${bot}" stroke="var(--kg)"/>`; if (X_ < PW - 30) g += tx(X_ + 3, H - 5, s) });
-      const Z = tags.map(([p, a, col, ink]) => ({p, a, col, ink, y0: Math.min(B - 4, Math.max(TT + 4, y(p))), off: p > hi ? ' ↑' : p < lo ? ' ↓' : ''})).sort((a, b) => a.y0 - b.y0), th = mini ? 20 : 40;
+      const Z = tags.map(([p, a, col, ink]) => ({p, a, col, ink, y0: Math.min(B - 4, Math.max(TT + 4, y(p))), off: p > hi ? ' ↑' : p < lo ? ' ↓' : ''})).sort((a, b) => a.y0 - b.y0), slimT = !mini && opt.tags && tags.length * 40 > B - 4, th = mini ? 20 : slimT ? 22 : 40;   // 자리가 낮으면 가격표를 한 줄로
       Z.forEach((z, i) => z.y = i ? Math.max(z.y0, Z[i - 1].y + th) : Math.max(z.y0, th / 2 + 1)); for (let i = Z.length - 1, m = B - th / 2 + 4; i >= 0; i--) { Z[i].y = Math.min(Z[i].y, m); m = Z[i].y - th }
       const raw = (hi - lo) / (mini ? 3 : Math.max(4, Math.min(9, (B - TT) / 62))), e10 = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map(k => k * e10).find(k => k >= raw);
       for (let p = Math.ceil(lo / st) * st, py = 1e9; p < hi; p += st) { const Y = y(p); if (py - Y < 24) continue; py = Y; g += `<line x1="0" x2="${PW}" y1="${f1(Y)}" y2="${f1(Y)}" stroke="var(--kg)"/>`; if (Y > 10 && Z.every(z => Math.abs(z.y - Y) > th / 2 + 9)) g += tx(PW + (mini ? 5 : 8), Y + 4, short(p)) }
@@ -327,13 +328,15 @@
       const ends = mini ? [] : [[Hh.indexOf(Math.max(...Hh)), Hh, '최고', -7], [Ll.indexOf(Math.min(...Ll)), Ll, '최저', 17]].map(([i, a, w, dy]) => ({x: x(i), y: Math.min(y(a[i]) + dy, B - 1), s: `${w} ${money(a[i], t)}`}));
       let ly = -99; if (on.has('sr')) i_.lev.forEach((q, j) => { if (q.p > hi || q.p < lo || small && j && i_.lev[j - 1].up === q.up) return; b_ += `<line x1="0" x2="${PW}" y1="${f1(y(q.p))}" y2="${f1(y(q.p))}" stroke="var(--ks)" stroke-width="1.4" stroke-dasharray="10 5"/>`; const Y = y(q.p) + (q.up ? -5 : 15), far = ends.some(e => e.x < 210 && Math.abs(e.y - Y) < 16); if (Math.abs(Y - ly) < 15) return; ly = Y; lab += tx(far ? PW - 6 : 4, Y, `${q.up ? '저항' : '지지'} ${short(q.p)}${q.k > 1 ? `, ${q.k}번` : ''}`, `class="h" font-weight="600"${far ? ' text-anchor="end"' : ''}`) });
       if (on.has('mk')) { crosses(i_).forEach(q => { const i = q.i - k0; if (i < 0 || i >= N) return; const Y = q.u ? Math.min(y(Ll[i]) + 12, B - 24) : Math.max(y(Hh[i]) - 12, TT + 24), e = x(i) < 40 ? 'start' : x(i) > PW - 40 ? 'end' : 'middle'; lab += `<path d="M${f1(x(i))} ${f1(Y)}l-6 ${q.u ? 10 : -10}h12z" fill="var(--${q.u ? 'ku' : 'kd'})"/>` + tx(x(i), Y + (q.u ? 23 : -14), q.u ? '골든' : '데드', `class="h" font-weight="700" text-anchor="${e}"`) }) }
+      if (opt.lines && tf === 'd') { const at = d => c_.t.indexOf(d) - k0; opt.lines.forEach(([d1, p1, d2, p2, w]) => { const i = at(d1), j = at(d2); if (i === j || c_.t.indexOf(d1) < 0 || j < 0) return; const s = Math.log(p2 / p1) / (j - i), v = q => p1 * Math.exp(s * (q - i)), a = Math.max(0, i), m = Math.min(j, N - 1); let p = ''; for (let q = a; q <= m; q++) p += (p ? 'L' : 'M') + f1(x(q)) + ' ' + f1(y(v(q))); b_ += `<path d="${p}" fill="none" stroke="var(--kln,#8a6a4a)" stroke-width="2.2"/>`; let e = Math.max(a, m - Math.round(N * .16)); while (e > a && (v(e) > hi || v(e) < lo)) e--; const low_ = w === '지지선', Y = y(v(e)) + (low_ ? 17 : -8); if (Y > 12 && Y < B) lab += `<text class="h" x="${f1(x(e))}" y="${f1(Y)}" text-anchor="${low_ ? 'middle' : 'end'}" font-size="13" font-weight="700" fill="var(--kln,#8a6a4a)">${w}</text>` }) }
       ends.forEach(q => { lab += `<text class="h" x="${f1(q.x)}" y="${f1(q.y)}" text-anchor="${q.x > PW * .7 ? 'end' : q.x < PW * .3 ? 'start' : 'middle'}" font-size="13" font-weight="700" fill="var(--ki)">${q.s}</text>` });
-      Z.forEach(z => { if (!z.off) b_ += `<path d="M0 ${f1(z.y0)}H${PW}" fill="none" stroke="${z.col}" stroke-width="${z.p === now ? 1 : 2}" stroke-dasharray="${z.p === now ? '2 4' : '8 4'}"/>` });
+      Z.forEach(z => { if (!z.off) b_ += `<path d="M0 ${f1(z.y0)}H${PW}" fill="none" stroke="${z.col}" stroke-width="${z.p === now ? 1 : own_ ? 1.5 : 2}" stroke-dasharray="${z.p === now ? '2 4' : '8 4'}"/>` });
       g += `<g clip-path="url(#${cid})">${b_}</g>${lab}`;
       /* 지금 값만 꽉 찬 딱지, 사고파는 값은 옅은 바탕에 색 글자 */
       const soft = z => z.p === now ? z.col : `color-mix(in oklab,${z.col} 13%,var(--kb))`, tone = z => z.p === now ? z.ink : z.col === 'var(--ksome)' ? 'var(--kstop)' : z.col === 'var(--kslow)' ? 'var(--kslowt)' : z.col;
       Z.forEach(z => { const X_ = PW + (mini ? 3 : 6); if (!z.off && Math.abs(z.y - z.y0) > 1) g += `<path d="M${PW} ${f1(z.y0)}L${X_} ${f1(z.y)}" stroke="${z.col}" stroke-width="1.5"/>`;
         g += mini ? `<rect x="${X_}" y="${f1(z.y - 9)}" width="${R - 3}" height="18" rx="3" fill="${soft(z)}"/><text x="${X_ + 4}" y="${f1(z.y + 4)}" font-size="12" font-weight="700" fill="${tone(z)}" style="stroke:none">${Math.abs(z.p) >= 1000 ? money(z.p, t) : z.p.toFixed(1)}${z.off.trim()}</text>`
+          : slimT ? `<rect x="${X_}" y="${f1(z.y - 10)}" width="${R - 6}" height="20" rx="4" fill="${soft(z)}"/><text x="${X_ + 6}" y="${f1(z.y + 4)}" font-size="12" fill="${tone(z)}">${z.a.replace(/^지금 | [+−]?[\d.]+%$/g, '')} <tspan font-weight="700">${money(z.p, t)}</tspan></text>`
           : `<rect x="${X_}" y="${f1(z.y - 18)}" width="${R - 6}" height="36" rx="4" fill="${soft(z)}"/><text x="${X_ + (small ? 4 : 8)}" y="${f1(z.y - 4)}" font-size="${small ? 11 : 12}" fill="${tone(z)}">${z.a}${z.off}</text><text x="${X_ + 8}" y="${f1(z.y + 12)}" font-size="${money(z.p, t).length > 8 ? 13 : 15}" font-weight="700" fill="${tone(z)}">${money(z.p, t)}</text>` });
       if (ribbon) { const s = c_.s.slice(k0, end); for (let i = 0, j; i < N; i = j) { for (j = i; j < N && WORD[s[j]]?.[0] === WORD[s[i]]?.[0]; j++); if (WORD[s[i]]) g += `<rect x="${f1(i * step)}" y="${PB}" width="${f1((j - i) * step)}" height="${ribbon}" fill="${WORD[s[i]][1]}"/>` } if (!small) g += tx(PW + 8, PB + 9, '그날의 답') }
 
