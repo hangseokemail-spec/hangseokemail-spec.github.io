@@ -1,7 +1,7 @@
 // 노후 설계 새 화면 — 리포트 탭(?only=retire#report): 적어 둔 돈이 계획보다 앞섰는지. 기록은 계획 안(actuals)에 그대로 저장한다.
 import { $, $$, store, toast } from '../ui/dom.js';
 import { esc, fmtPct, dirClass, arrow } from '../ui/format.js';
-import { plot, svgIn, clearChart, tx, spread, drawer, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
+import { soft, plot, svgIn, clearChart, tx, spread, drawer, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
 import { reportData, actualPoints, updateActivePlan } from './plan.js';
 import { aiInto } from './report.js';
 import { flowsOf, run, ageOf } from './retirecalc.js';
@@ -15,9 +15,9 @@ export function initRetireReport(view) {
     <section class="cond"><p id="rrCond"></p><div class="bt"><button class="nxb" type="button" id="rrAi">Claude 요약</button><button class="nxb main" type="button" id="rrAdd">이번 달 적기</button></div></section>
     <section class="say" aria-live="polite"><h1 id="rrH" data-textfit="off"></h1><p id="rrP"></p></section>
     <nav class="qs" aria-label="물음">${Q.map(([k, t]) => `<button class="q" type="button" data-q="${k}" aria-pressed="${k === q}"><span>${t}</span><strong></strong><small></small></button>`).join('')}</nav>
-    <section class="body"><div class="stage"><div class="sh" id="rrSh"></div><div class="chart" id="rrChart"></div><div class="under" id="rrUnder"></div></div>
+    <section class="body"><div class="stage"><div class="sh" id="rrSh"></div><div class="chart" id="rrChart"></div><div class="under" id="rrUnder"${soft()}></div></div>
       <aside><h2>적어 둔 기록</h2><div class="rows" id="rrRows"></div><div class="act one"><button class="nxb" type="button" id="rrAll">기록 모두 보기</button></div></aside></section>
-    <footer class="foot"><span>기록은 로그인한 계정에 저장돼 다른 기기에서도 보여요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.</span></footer>
+    <footer class="foot"${soft()}><span>기록은 로그인한 계정에 저장돼 다른 기기에서도 보여요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.</span></footer>
   </div>`;
   dRec = drawer(view, { id: 'dwRec', title: '이번 달 모은 돈' });
   dAi = drawer(view, { id: 'dwAi', title: 'Claude 요약' });
@@ -83,6 +83,7 @@ function paint() {
 const monthsNow = () => { const a = new Date(D.p.startedAt), n = new Date(); return Math.max(0, (n.getFullYear() - a.getFullYear()) * 12 + n.getMonth() - a.getMonth()); };
 function rows() {
   const { pts, at } = D, l = pts.slice(-6).reverse();
+  $('#rrRows', root).classList.toggle('few', l.length > 0 && l.length < 6);
   $('#rrRows', root).innerHTML = l.length ? l.map((x) => { const e = x.v - at(x.m); return `<div class="r st"><b>${esc(mdKo(x.date, x.date.slice(0, 4) !== String(new Date().getFullYear())))}</b><span class="v">${won(x.v)}</span><small>계획 ${won(at(x.m))}</small><span class="j ${e >= 0 ? 'good' : 'bad'}">${won(Math.abs(e))} ${e >= 0 ? '앞섬' : '뒤처짐'}</span></div>`; }).join('') : '';
   const h = $('aside h2', root); h.textContent = l.length ? '적어 둔 기록' : '계획대로라면 있어야 할 돈';
   if (!l.length) { const m0 = monthsNow(), a0 = new Date(D.p.startedAt); $('#rrRows', root).innerHTML = [0, 1, 2, 3, 6, 12].filter((k) => m0 + k < D.path.length).map((k) => { const d = new Date(a0.getFullYear(), a0.getMonth() + m0 + k, 1); return `<div class="r st"><b>${k ? `${d.getFullYear()}년 ${d.getMonth() + 1}월` : '지금'}</b><span class="v">${won(at(m0 + k))}</span></div>`; }).join(''); }
@@ -109,7 +110,7 @@ function draw(box, sh, un) {
   const a0 = new Date(p.startedAt), lab = (m) => { const d = new Date(a0.getFullYear(), a0.getMonth() + m, 1); return d.getMonth() === 0 || m === k0 ? `${d.getFullYear()}년 ${d.getMonth() + 1}월` : `${d.getMonth() + 1}월`; }, st = Math.max(1, Math.ceil((k1 - k0) / 6)), xt = []; for (let m = k0; m <= k1; m += st) xt.push([m, lab(m)]);
   const act = pts.map((x) => [x.m, x.v]), vals = [...pl.map((x) => x[1]), ...act.map((x) => x[1])], lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo || hi * 0.1 || 1) * 0.15;
   plot(box, { series: [{ d: pl, c: C.mkt, w: 2, dash: '6 5' }, ...(act.length > 1 ? [{ d: act, c: C.me, w: 3 }] : [])], x0: k0, x1: k1, y0: Math.max(0, lo - pad), y1: hi + pad, yf: mt, xt, right: isNarrow() ? 100 : 140, label: '적어 둔 돈과 계획',
-    extra: (X, Y, g) => act.map(([m, v]) => `<circle cx="${X(m)}" cy="${Y(v)}" r="5" fill="${C.me}"/>`).join('') + spread([{ y: Y(pl[pl.length - 1][1]), n: '계획', v: pl[pl.length - 1][1], c: C.mkt }, ...(last ? [{ y: Y(last.v), n: '모은 돈', v: last.v, c: C.me }] : [])], 44, g.T + 12, g.B - 22).map((a) => tx(g.W - g.R + 10, a.y + 2, a.n, { c: a.c, k: 'b' }) + tx(g.W - g.R + 10, a.y + 21, won(a.v), { c: C.t1 })).join(''),
+    extra: (X, Y, g) => (act.length === 1 ? ((x, y) => { const lf = x > (g.W - g.R) * 0.62; return tx(x + (lf ? -12 : 12), y - 12, `모은 돈 ${won(act[0][1])}`, { a: lf ? 'end' : 'start', c: C.me, k: 'b halo' }); })(X(act[0][0]), Y(act[0][1])) : '') + act.map(([m, v]) => `<circle cx="${X(m)}" cy="${Y(v)}" r="5" fill="${C.me}"/>`).join('') + spread([{ y: Y(pl[pl.length - 1][1]), n: '계획', v: pl[pl.length - 1][1], c: C.mkt }, ...(last && act.length > 1 ? [{ y: Y(last.v), n: '모은 돈', v: last.v, c: C.me }] : [])], 44, g.T + 12, g.B - 22).map((a) => tx(g.W - g.R + 10, a.y + 2, a.n, { c: a.c, k: 'b' }) + tx(g.W - g.R + 10, a.y + 21, won(a.v), { c: C.t1 })).join(''),
     hx: act.length ? act.map((x) => x[0]) : pl.map((x) => x[0]), tip: (m, i) => (act.length ? `${mdKo(pts[i].date, 1)}<br>모은 돈 ${won(pts[i].v)}<br>계획 ${won(at(m))}` : `${lab(m)}<br>계획 ${won(at(m))}`) });
 }
 

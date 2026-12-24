@@ -32,6 +32,8 @@ html.only-retire [data-tab="plan"] { order: -1; }
 .nx .cond { margin: 0; display: flex; align-items: center; gap: 20px; border-bottom: 1px solid var(--line); min-width: 0; }
 .nx .cond p { flex: 1; min-width: 0; font-size: 18px; line-height: 1.45; color: var(--t2); word-break: keep-all; }
 .nx .cond u, .nx .cond .lk { all: unset; font-weight: 600; color: var(--t1); border-bottom: 1px solid var(--t3); padding: 10px 1px 2px; cursor: pointer; }
+/* 보이는 모양은 그대로, 누르는 자리만 44px */
+.nx .cond .lk { position: relative; } .nx .cond .lk::after { content: ''; position: absolute; inset: -5px 0 -9px; }
 .nx .cond .lk:hover { color: var(--me); border-color: var(--me); }
 .nx .cond .lk:focus-visible { outline: 3px solid var(--me); }
 .nx .cond .bt { display: flex; gap: 8px; flex: none; }
@@ -83,6 +85,7 @@ html.only-retire [data-tab="plan"] { order: -1; }
 .nx aside h2 { font-size: 18px; font-weight: 700; min-height: 32px; }
 .nx aside h2 small { font-size: 15px; font-weight: 500; color: var(--t3); margin-left: 6px; }
 .nx .rows { display: grid; grid-auto-rows: minmax(0, 1fr); min-height: 0; }
+.nx .rows.few { grid-auto-rows: 84px; align-content: start; }
 .nx .r { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; column-gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); cursor: pointer; min-height: 60px; }
 .nx .r:hover { background: #fbf9ff; }
 .nx .r b { font-size: 17px; font-weight: 600; word-break: keep-all; }
@@ -124,6 +127,14 @@ html.only-retire [data-tab="plan"] { order: -1; }
 .dw input:not([type=checkbox]):not([type=range]), .dw select { min-height: 48px; font-size: 17px; }
 .dw :is(.chip, .seg button, .pf-tab, .btn) { min-height: 44px; font-size: 15px; }
 .dw :is(.cap, .kr-hint, .field, .toggle, label) { font-size: 15px; }
+/* 누르는 자리 44px: 글자 모양은 그대로 */
+.dw :is(.chip, .linkbtn) { min-width: 44px; } .dw select.input { height: 48px; } .dw .toggle { min-height: 44px; }
+.dw .cmp-chip { min-height: 44px; } .dw .cmp-chip button { width: 44px; height: 44px; margin: -4px -4px -4px -6px; }
+.dw .help { position: relative; } .dw .help::after { inset: -14px; }
+.dw .chips.scroll { flex-wrap: wrap; overflow: visible; } .dw .chips.scroll .chip { height: auto; white-space: normal; text-align: left; padding: 8px 14px; border-radius: 8px; min-height: 44px; }
+.dw .ask-box textarea { min-height: 78px; }
+.dw .sentence { line-height: 2.9; } .dw .sentence .slot { position: relative; } .dw .sentence .slot::after { content: ''; position: absolute; inset: -9px 0; }
+.nx .cond .lk { padding-left: 2px; padding-right: 2px; } .nx .cond .lk::after { left: -4px; right: -4px; }
 .dw .surface { background: none; border: 0; box-shadow: none; padding: 0; }
 .dw .bt-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 24px; }
 .dw .bt-grid > .bt-col { padding: 20px 0 0 !important; border: 0 !important; border-top: 1px solid var(--line) !important; }

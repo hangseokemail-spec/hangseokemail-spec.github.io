@@ -2,10 +2,11 @@
 // 입력·상태·저장은 backtest.js를 그대로 쓰고(조건 서랍 안), 여기서는 답과 그림만 맡는다.
 import { $, $$, el, toast } from '../ui/dom.js';
 import { fmtNum, fmtYmKo, esc, dirClass, arrow } from '../ui/format.js';
-import { plot, clearChart, svgIn, tx, nice, drawer, closeDrawer, C, P, won, keep, isNarrow } from '../ui/lab.js';
+import { soft, plot, clearChart, svgIn, tx, nice, drawer, closeDrawer, C, P, won, keep, isNarrow } from '../ui/lab.js';
 import { initBacktest, useLab, btState, btSay, btHistory, btLoadHistory, btCompareHistory, btRun, btDetail } from './backtest.js';
 import { annualReturns } from '../core/metrics.js';
 import { josa } from '../core/finder.js';
+import { assetInfo } from '../core/data.js';
 import { dayToYm, dayToYmd, ymToIso } from '../core/dates.js';
 import { CRISES, dailyDD, crisisDepths, rollingWins, forecast, mcFlow, whatIfList, runWhatIf, longRun, lateBy, halfFirst, blend, applyFlows } from './labcalc.js';
 
@@ -22,9 +23,9 @@ export function initLabBacktest(view) {
     <section class="cond"><p id="lbCond"></p><div class="bt"><button class="nxb" type="button" id="lbHist">지난 시험</button><button class="nxb" type="button" id="lbYear">해마다 성적</button><button class="nxb main" type="button" id="lbEdit">조건 바꾸기</button></div></section>
     <section class="say" aria-live="polite"><h1 id="lbH" data-textfit="off"></h1><p id="lbP"></p></section>
     <nav class="qs" aria-label="물음">${Q.map(([k, t]) => `<button class="q" type="button" data-q="${k}" aria-pressed="${k === q}"><span>${t}</span><strong>…</strong><small>계산하는 중</small></button>`).join('')}</nav>
-    <section class="body"><div class="stage"><div class="sh" id="lbSh"></div><div class="chart" id="lbChart"></div><div class="under" id="lbUnder"></div></div>
+    <section class="body"><div class="stage"><div class="sh" id="lbSh" data-textfit="off"></div><div class="chart" id="lbChart"></div><div class="under" id="lbUnder"${soft()}></div></div>
       <aside><h2 id="lbAh">이렇게 바꿨다면</h2><div class="rows" id="lbRows"></div></aside></section>
-    <footer class="foot"><span>과거 성적이 앞으로의 수익을 보장하지 않아요. 투자 권유가 아니에요.</span><span>시세 야후 파이낸스 · 네이버 증권</span></footer>
+    <footer class="foot"${soft()}><span>과거 성적이 앞으로의 수익을 보장하지 않아요. 투자 권유가 아니에요.</span><span>시세 야후 파이낸스 · 네이버 증권</span></footer>
   </div>`;
   dCond = drawer(view, { id: 'dwCond', title: '조건 바꾸기', body: host, onClose: () => { if (btState().stale) btRun(); } });
   dHist = drawer(view, { id: 'dwHist', title: '지난 시험' });
@@ -51,12 +52,16 @@ const tone = (v, t) => `<span class="${v}">${esc(t)}</span>`;
 const link = (t, k) => `<button class="lk" type="button" data-go="${k}">${esc(t)}</button>`;
 
 // ------------------------------------------------------------------ 조건 한 문장
+const EASY = { SPY: 'S&P 500', VOO: 'S&P 500', IVV: 'S&P 500', QQQ: '나스닥100', QQQM: '나스닥100', SCHD: '배당주', VTI: '미국 전체', DIA: '다우존스', IWM: '미국 소형주', TLT: '미국 장기채', IEF: '미국 국채', SHY: '미국 단기채', BIL: '단기채', GLD: '금', SLV: '은', TQQQ: '나스닥100 3배', UPRO: 'S&P 500 3배', USMV: '저변동성 주식', SMH: '반도체', SOXX: '반도체' };
+/** 조건 문장에는 기호 대신 이름(기호는 서랍에) */
+const easy = (k) => { const n = assetInfo(k)?.n; return EASY[k] || (n && n.length <= 10 ? n : btSay.short(k)); };
 function pfShort(pf) {
   if (pf.kind === 'rank') return btSay.pf(pf).replace(/\((?:수익률|\d+개월[^)]*)\)/g, '');
   const a = pf.assets.filter((x) => +x.w > 0);
   if (!a.length) return '종목을 골라 주세요';
-  if (a.length === 1) return btSay.short(a[0].key);
-  return a.slice(0, 4).map((x) => `${btSay.short(x.key)} ${btSay.num(x.w)}%`).join(' · ') + (a.length > 4 ? ` 등 ${a.length}종목` : '');
+  const nm = a.map((x) => easy(x.key)), dup = new Set(nm).size < nm.length, say = (k) => (dup ? btSay.short(k) : easy(k));
+  if (a.length === 1) return say(a[0].key);
+  return a.slice(0, 4).map((x) => `${say(x.key)} ${btSay.num(x.w)}%`).join(' · ') + (a.length > 4 ? ` 등 ${a.length}종목` : '');
 }
 const tmSay = (tm) => (tm.kind === 'trigger' ? '정한 신호에만 비중을 맞추고' : tm.kind === 'scale' ? '변동성이 커지면 주식을 줄이고' : tm.sell?.type === 'dd' ? `${Math.abs(tm.sell.th)}% 빠지면 팔고` : '약해지면 팔았다가 다시 사고');
 function rebSay(pf) {
@@ -172,8 +177,8 @@ function heads() {
     return [h, bf == null ? `한 해 평균 ${P(D.m.cagr)}씩 ${D.m.cagr >= 0 ? '늘었어요' : '줄었어요'}.` : `${josa(D.bn, '이/가')} ${MJ(bf, '이/가')} 되는 동안이에요. ${Math.abs(d) < bf * 0.01 ? '둘이 거의 같아요.' : `${d > 0 ? tone('good', `${M(d)} 더`) : tone('bad', `${M(-d)} 덜`)} 벌었어요.`} 한 해 평균으로는 ${P(D.m.cagr)}, ${josa(D.bn, '은/는')} ${P(D.bm.cagr)}예요.`];
   }
   if (q === 'fall') {
-    const at = D.r.days[D.dd.at], ym = dayToYm(at), low = st.initial * (1 + D.dd.mdd);
-    return [`가장 크게 빠졌을 때 ${P(D.dd.mdd)}였어요`, `${fmtYmKo(ym)}이에요. 고점에서 ${M(st.initial)}이던 돈이 ${M(low)}까지 줄었어요.${D.bdd ? ` ${josa(D.bn, '은/는')} ${P(D.bdd.mdd)}까지 빠졌어요.` : ''}`];
+    const at = D.r.days[D.dd.at], ym = dayToYm(at), low = st.initial * (1 + D.dd.mdd), nowDd = D.dd.dd[D.dd.dd.length - 1];
+    return [`가장 크게 빠졌을 때 ${P(D.dd.mdd)}였어요`, `${fmtYmKo(ym)}이에요. 고점에서 ${M(st.initial)}이던 돈이 ${M(low)}까지 줄었어요. ${nowDd < -0.001 ? `지금은 고점보다 ${P(-nowDd)} 낮아요.` : '지금은 고점이에요.'}${D.bdd ? ` ${josa(D.bn, '은/는')} 가장 크게 ${P(D.bdd.mdd)}까지 빠졌어요.` : ''}`];
   }
   if (q === 'roll') {
     if (!D.b) return ['비교할 상대가 없어요', '조건에서 S&P 500 같은 비교 대상을 고르면 이 물음에 답할 수 있어요.'];
@@ -195,7 +200,6 @@ function render() {
   if (!D || busy) return;
   const A = answers();
   $$('.q', root).forEach((b) => { const a = A[b.dataset.q]; const s = $('strong', b); s.textContent = a.v; s.className = a.c || ''; $('small', b).innerHTML = a.s; });
-  const [h, p] = heads(); $('#lbH', root).textContent = keep(h); $('#lbP', root).innerHTML = p;
   renderRows(); draw();
 }
 function wList() { return whatIfList(D.strat, sellTh); }
@@ -242,7 +246,25 @@ const at = (days, arr, d) => { let lo = 0, hi = days.length - 1; while (lo < hi)
 const dayKo = (d) => { const n = dayToYmd(d); return `${Math.floor(n / 10000)}년 ${Math.floor(n / 100) % 100}월 ${n % 100}일`; };
 const moneyTick = (v) => (v === 0 ? '0' : M(v).replace(/원$/, ''));
 
+/** 「이렇게 바꿨다면」을 고른 동안의 큰 제목과 설명. 아직 답이 없으면 null */
+function altHeads() {
+  const w = pick && wList().find((x) => x.id === pick), o = w && altOf(pick); if (!w || !o || o.why) return null;
+  const y = { reb: `${w.name.replace(/맞추기$/, '맞췄').replace(/바꾸기$/, '바꿨').replace(/고르기$/, '골랐')}다면`, sell: `${-sellTh}% 빠질 때 팔았다면`, half: '절반만 먼저 샀다면', low: '변동성이 작은 주식을 섞었다면' }[w.id];
+  if (q === 'won') {
+    const a = final(o.run), f = final(D.r), man = (v) => (cur() === 'USD' ? Math.round(v) : Math.round(v / 1e4) * 1e4), d = man(a) - man(f), bs = D.b ? ` ${josa(D.bn, '은/는')} ${MJ(final(D.b), '이에요/예요')}.` : '';
+    if (a <= 0) return [`${y} ${dryKo(o.run)}에 바닥났어요`, depleted() ? `그대로 뒀다면 ${dryKo(D.r)}에 바닥났어요.` : `그대로 뒀다면 ${MJ(f, '이/가')} 남았어요.`];
+    if (depleted()) return [`${y} ${MJ(a, '이/가')} 남았어요`, `그대로 뒀다면 ${dryKo(D.r)}에 바닥났어요.`];
+    return [`${y} ${Math.abs(d) < 0.5 ? '똑같이 벌었어요' : `${M(Math.abs(d))} ${d < 0 ? '덜' : '더'} 벌었어요`}`, `결과는 ${MJ(a, '이에요/예요')}. 그대로 뒀다면 ${MJ(f, '이에요/예요')}.${bs}`];
+  }
+  if (q === 'fall') { const r3 = (v) => Math.round(v * 1000) / 1000, d = r3(o.mdd.mdd) - r3(D.dd.mdd); return [`${y} ${P(o.mdd.mdd)}까지 빠졌어요`, `그대로 뒀다면 ${P(D.dd.mdd)}였어요. ${Math.abs(d) < 0.0005 ? '빠진 폭이 똑같아요.' : `${(Math.abs(d) * 100).toFixed(1)}%포인트 ${d > 0 ? tone('good', '덜') : tone('bad', '더')} 빠졌어요.`}`]; }
+  if (!o.long) return null;
+  if (q === 'roll') { const R0 = rolls(), R = D.longB && R0 ? rollingWins(o.long.monthly, D.longB.monthly, rollY) : null; if (!R || R.n < 12 || R0.n < 12) return null; return [`${y} ${of10(R.win, R.n)}꼴로 ${josa(D.bn, '을/를')} 이겼어요`, `그대로 뒀다면 ${of10(R0.win, R0.n)}이에요. 시작하는 달을 하나씩 옮겨 ${rollY}년 뒤 수익을 비교했어요.`]; }
+  if (!D.f || D.f.why || !o.f || o.f.why) return null;
+  if (o.f.final[2] <= 0) return [`${y} 10년을 버티기 어려워요`, '지난 흐름을 한 해씩 섞어 2,000번 돌렸더니 절반 넘게 돈이 바닥났어요.'];
+  return [`${y} 10년 뒤 중간값은 ${MJ(o.f.final[2], '이에요/예요')}`, `그대로 두면 ${D.f.final[2] <= 0 ? '돈이 바닥나요' : MJ(D.f.final[2], '이에요/예요')}. 지난 흐름을 한 해씩 섞어 2,000번 돌린 값이고, 예측이 아니라 흔들릴 수 있는 폭이에요.`];
+}
 function draw() {
+  const [h, p] = altHeads() || heads(); $('#lbH', root).textContent = keep(h); $('#lbP', root).innerHTML = p;
   const box = $('#lbChart', root), sh = $('#lbSh', root), un = $('#lbUnder', root);
   const w = pick && wList().find((x) => x.id === pick), o = w && altOf(pick);
   const others = [...D.last.runs.slice(1).map((r) => ({ n: r.strat.name, r: r.res })), ...D.last.benches.slice(1).map((b) => ({ n: b.label, r: b.res }))];
@@ -264,10 +286,10 @@ function draw() {
   }
   if (q === 'fall') {
     head('<span class="nm">날마다 잰 값</span>고점에서 얼마나 내려와 있었나');
-    const s = [], k = (r, dd) => thin(r.days, dd, 420, true);
-    if (D.b) s.push({ d: k(D.b, D.bdd.dd), c: C.mkt, w: 2, name: D.bn, val: P(D.bdd.mdd) });
-    s.push({ d: k(D.r, D.dd.dd), c: C.me, w: 2.5, name: '내 전략', val: P(D.dd.mdd), area: o?.run ? 0 : 0.12 });
-    if (o?.run) s.push({ d: k(o.run, o.mdd.dd), c: C.alt, w: 2.5, dash: '7 5', name: nmAlt, val: P(o.mdd.mdd) });
+    const s = [], end = (a) => a[a.length - 1], k = (r, dd) => thin(r.days, dd, 420, true);
+    if (D.b) s.push({ d: k(D.b, D.bdd.dd), c: C.mkt, w: 2, name: D.bn, val: `지금 ${P(end(D.bdd.dd))}` });
+    s.push({ d: k(D.r, D.dd.dd), c: C.me, w: 2.5, name: '내 전략', val: `지금 ${P(end(D.dd.dd))}`, area: o?.run ? 0 : 0.12 });
+    if (o?.run) s.push({ d: k(o.run, o.mdd.dd), c: C.alt, w: 2.5, dash: '7 5', name: nmAlt, val: `지금 ${P(end(o.mdd.dd))}` });
     const lo = Math.min(D.dd.mdd, D.bdd?.mdd ?? 0, o?.mdd?.mdd ?? 0);
     // 이름표는 선 끝이 아니라 오른쪽에 차례로
     plot(box, { series: s, y0: lo * 1.12, y1: 0, yf: (v) => P(v, 0), xt: yearTicks(D.r.days[0], D.r.days[D.r.days.length - 1]), right: R, label: '고점에서 내려온 폭',

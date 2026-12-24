@@ -1,7 +1,7 @@
 // 노후 설계 새 화면 — 목표 탭(?only=retire#goal): 얼마를 언제까지, 매달 얼마씩. 저장 모양(ss.goal)과 계산은 goalcalc.js 그대로.
 import { $, $$, el, store, toast } from '../ui/dom.js';
 import { esc } from '../ui/format.js';
-import { plot, svgIn, tx, drawer, sliders, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
+import { soft, plot, svgIn, tx, drawer, sliders, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
 import { fv as fvOf, goalInputs, goalSummary, solve, toToday } from '../core/goalcalc.js';
 import { loadGoal, renderGoalCards } from './goalcards.js';
 
@@ -21,9 +21,9 @@ export function initRetireGoal(view) {
     <section class="cond"><p id="rgCond"></p><div class="bt"><button class="nxb" type="button" id="rgNext">노후 탭에서 이어 가기</button><button class="nxb main" type="button" id="rgEdit">목표 고치기</button></div></section>
     <section class="say" aria-live="polite"><h1 id="rgH" data-textfit="off"></h1><p id="rgP"></p></section>
     <nav class="qs" aria-label="물음">${Q.map(([k, t]) => `<button class="q" type="button" data-q="${k}" aria-pressed="${k === q}"><span>${t}</span><strong></strong><small></small></button>`).join('')}</nav>
-    <section class="body"><div class="stage"><div class="sh" id="rgSh"></div><div class="chart" id="rgChart"></div><div class="under" id="rgUnder"></div></div>
+    <section class="body"><div class="stage"><div class="sh" id="rgSh"></div><div class="chart" id="rgChart"></div><div class="under" id="rgUnder"${soft()}></div></div>
       <aside class="slide"><h2>눈금을 움직여 보세요</h2><div class="sl" id="rgSl"></div><div class="act"><button class="nxb" type="button" id="rgUndo">원래대로</button><button class="nxb main" type="button" id="rgSave">이 목표 저장하기</button></div></aside></section>
-    <footer class="foot"><span>세금은 빠져 있어요. 매달 넣는 돈은 그달 끝에 넣는다고 봤어요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.</span></footer>
+    <footer class="foot"${soft()}><span>세금은 빠져 있어요. 매달 넣는 돈은 그달 끝에 넣는다고 봤어요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.</span></footer>
   </div>`;
   host = el('<div class="rgin"></div>');
   dGoal = drawer(view, { id: 'dwGoal', title: '목표 고치기', body: host, onOpen: cards });
@@ -83,10 +83,10 @@ function paint() {
   };
   $$('.q', root).forEach((x) => { const [v, [t, s]] = A[x.dataset.q]; $('strong', x).textContent = v; const z = $('small', x); z.textContent = s; z.className = t; });
   $('#rgH', root).textContent = keep(mode === 'bal' ? (ok ? `${Y} 뒤 ${T}을 모을 수 있어요` : `${Y} 뒤 ${T}에는 ${won(-d)} 모자라요`) : {
-    monthly: m == null ? '매달 넣는 돈만으로는 어려운 목표예요' : m ? `매달 ${won(m)}씩 모으면 ${Y} 뒤 ${T}이 돼요` : `더 넣지 않아도 ${Y} 뒤 ${T}이 돼요`,
-    years: mo == null ? '이대로는 100년 안에 닿지 않아요' : mo ? `이대로면 ${dur(mo)} 뒤에 ${T}이 돼요` : '이미 목표만큼 모았어요',
-    initial: i0 == null ? '시작하는 돈만으로는 어려운 목표예요' : i0 ? `지금 ${won(i0)}이 있으면 ${Y} 뒤 ${T}이 돼요` : '지금 가진 돈이 없어도 목표에 닿아요',
-    rate: r == null ? '수익률만으로는 어려운 목표예요' : r > 0 ? `한 해 ${(r * 100).toFixed(1)}%로 불리면 ${Y} 뒤 ${T}이 돼요` : '불리지 않아도 목표에 닿아요',
+    monthly: m == null ? '매달 넣는 돈만으로는 어려운 목표예요' : m ? `매달 ${won(m)}이면 목표를 채워요` : '더 넣지 않아도 목표를 채워요',
+    years: mo == null ? '이대로는 100년 안에 닿지 않아요' : mo ? `이대로면 ${dur(mo)} 뒤에 목표를 채워요` : '이미 목표만큼 모았어요',
+    initial: i0 == null ? '시작하는 돈만으로는 어려운 목표예요' : i0 ? `지금 ${won(i0)}이 있으면 목표를 채워요` : '지금 가진 돈이 없어도 목표를 채워요',
+    rate: r == null ? '수익률만으로는 어려운 목표예요' : r > 0 ? `한 해 ${(r * 100).toFixed(1)}%로 불리면 목표를 채워요` : '불리지 않아도 목표를 채워요',
   }[q]);
   $('#rgP', root).innerHTML = `지금대로면 ${Y} 뒤 ${won(end)}이 모여 ${near ? '목표와 거의 같아요' : ok ? `<span class="good">${won(d)} 남아요</span>` : `<span class="bad">${won(-d)} 모자라요</span>`}. 물가가 한 해 ${N.inf}%씩 오르면 그때 ${T}은 지금 돈 ${won(toToday(N.t, N.y, N.inf / 100))}어치예요.`;
   ui.set(N, B); const c = changed(); $('#rgUndo', root).disabled = $('#rgSave', root).disabled = !c;

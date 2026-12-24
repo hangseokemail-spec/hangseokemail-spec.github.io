@@ -40,7 +40,7 @@ export function svgIn(box, draw, label = '') {
     const W = box.clientWidth, H = box.clientHeight;
     if (W < 40 || H < 40) return;
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${draw(W, H)}</svg>`;
-    tidy(box);
+    tidy(box); backing(box);
     box._after?.(W, H);
   };
   box._after = null;
@@ -81,7 +81,7 @@ export function plot(box, o) {
     for (const t of ticks) s += `<line x1="${L}" x2="${W - R}" y1="${N(Y(t))}" y2="${N(Y(t))}" stroke="${t === 0 && y0 < 0 ? C.t3 : C.line}"/>` + tx(L - 8, Y(t) + 5, o.yf(t), { a: 'end' });
     for (const [v, t] of o.xt || []) if (v >= x0 && v <= x1) s += tx(X(v), H - 6, t, { a: X(v) < L + 20 ? 'start' : X(v) > W - R - 20 ? 'end' : 'middle', x: 1 });
     const path = (d) => d.map((p, i) => `${i && d[i - 1][1] != null && isFinite(d[i - 1][1]) ? 'L' : 'M'}${N(X(p[0]))} ${N(Y(p[1]))}`).join('');
-    if (o.fill) { const a = o.series[o.fill[0]].d, b = o.series[o.fill[1]].d; if (a?.length && b?.length) s += `<path d="${path(a)}${[...b].reverse().map((p) => `L${N(X(p[0]))} ${N(Y(p[1]))}`).join('')}Z" fill="${o.fillc || C.me}" opacity=".1"/>`; }
+    if (o.fill) { const a = o.series[o.fill[0]].d, b = o.series[o.fill[1]].d; if (a?.length && b?.length) s += `<path d="${path(a)}${[...b].reverse().map((p) => `L${N(X(p[0]))} ${N(Y(p[1]))}`).join('')}Z" fill="${o.fillc || C.me}" opacity=".2"/>`; }
     for (const q of ser) {
       if (q.area) s += `<path d="${path(q.d)}L${N(X(q.d[q.d.length - 1][0]))} ${N(Y(Math.max(y0, 0)))}L${N(X(q.d[0][0]))} ${N(Y(Math.max(y0, 0)))}Z" fill="${q.c}" opacity="${q.area}"/>`;
       if (q.w !== 0) s += `<path d="${path(q.d)}" fill="none" stroke="${q.c}" stroke-width="${q.w || 2}" stroke-linejoin="round" stroke-linecap="round"${q.dash ? ` stroke-dasharray="${q.dash}"` : ''}/>`;
@@ -169,3 +169,10 @@ export function sliders(host, defs, { input, fit }) {
   };
 }
 window.addEventListener('hashchange', closeDrawer);
+
+/** 점이 많은 그림에서 .bk 글자 뒤에 바탕색을 깐다 */
+/** 좁은 화면의 작은 설명 글은 낱말 가운데에서 끊기지 않게 정렬 맞춤을 끈다 */
+export const soft = () => (isNarrow() ? ' data-textfit="off"' : '');
+function backing(box) {
+  $$('text.bk', box).forEach((t) => { const b = t.getBBox(), r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); for (const [k, v] of Object.entries({ x: b.x - 4, y: b.y, width: b.width + 8, height: b.height, fill: C.s1 || '#f6f3fe', opacity: 0.9 })) r.setAttribute(k, v); t.before(r); });
+}

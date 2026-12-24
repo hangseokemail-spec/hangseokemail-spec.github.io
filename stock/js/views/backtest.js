@@ -70,6 +70,9 @@ let subtab = 'summary';
 // 전략 실험실 새 화면(views/labbt.js)이 이 파일을 입력·계산 엔진으로 쓴다: 갈고리가 있으면 결과를 바로 그리지 않고 알려 주기만 한다
 let lab = null;
 export function useLab(hooks) { lab = hooks; }
+/** 새 화면의 서랍에서는 같은 칸을 쉬운 말로 부른다(원래 화면의 말은 그대로) */
+const LAB_WORDS = [[/\+ 매수·매도 타이밍 \/ 조건부 리밸런싱/g, '+ 사고파는 때 정하기'], [/매수·매도 타이밍 · 조건부 리밸런싱|매수·매도 타이밍/g, '사고파는 때'], [/매도·매수 타이밍/g, '신호에 팔고 사기'], [/타이밍 끄기/g, '쓰지 않기'], [/밴드 리밸런싱/g, '벗어나면 맞추기'], [/(>)밴드(<)/g, '$1벗어나면 맞추기$2'], [/리밸런싱을/g, '비중 맞추기를'], [/리밸런싱이/g, '비중 맞추기가'], [/리밸런싱하면/g, '비중을 맞추면'], [/리밸런싱/g, '비중 맞추기'], [/타이밍을/g, '사고파는 때를'], [/타이밍이/g, '사고파는 때가'], [/타이밍/g, '사고파는 때']];
+const word = (h) => (lab ? LAB_WORDS.reduce((t, [a, b]) => t.replace(a, b), h) : h);
 export const btState = () => ({ st, last, stale });
 export const btSay = { pf: pfText, period: periodText, reb: rebText, flow: flowText, bench: benchName, short: (k) => short(k), num: (n) => trimNum(n) };
 export const btHistory = histList;
@@ -107,10 +110,10 @@ export function initBacktest(container) {
     <div class="ask">
       <h1 class="ask-title">무엇을 시험해 볼까요?</h1>
       <div class="ask-box">
-        <textarea id="askInput" class="input" rows="1" placeholder="예: 최근 3년간 시총 1~3위 미국 주식을 매달 말일 리밸런싱하면?" aria-label="조건을 말로 쓰기"></textarea>
+        <textarea id="askInput" class="input" rows="1" placeholder="${word('예: 최근 3년간 시총 1~3위 미국 주식을 매달 말일 리밸런싱하면?')}" aria-label="조건을 말로 쓰기"></textarea>
         <button class="btn primary" id="askBtn" type="button">해석하기</button>
       </div>
-      <div class="chips scroll" id="askChips">${EXAMPLES.map((e) => `<button class="chip" type="button" data-ex="${esc(e)}">${esc(e.length > 26 ? e.slice(0, 25) + '…' : e)}</button>`).join('')}</div>
+      <div class="chips scroll" id="askChips">${EXAMPLES.map((e) => `<button class="chip" type="button" data-ex="${esc(e)}">${esc(lab ? word(e) : e.length > 26 ? e.slice(0, 25) + '…' : e)}</button>`).join('')}</div>
       <div class="sentence" id="sentence"></div>
       <div id="sentenceNotes"></div>
     </div>
@@ -317,7 +320,7 @@ function renderSentence() {
   const reb = pfs.length > 1 && new Set(pfs.map((p) => p.rebalance)).size > 1 ? '포트폴리오별로' : rebText(pf0);
   const tmPf = pfs.find((p) => p.timing?.kind);
   const bl = benchList();
-  box.innerHTML = `${slot('period', periodText())} 동안 ${pfPart}${weighting} ${reb === '안 함' ? `${slot('rebalance', '리밸런싱 없이')} 두기` : `${slot('rebalance', reb)} 리밸런싱`}${tmPf ? ` · ${slot('timing', timingText(tmPf.timing))}` : ''} · 시작 ${slot('initial', fmtMoney(st.initial, st.currency))}${st.currency === 'USD' ? ` <span class="kr-read">${esc(krRead(st.initial, 'USD'))}</span>` : ''} · ${slot('currency', st.currency === 'KRW' ? '원화 기준' : '달러 기준')} · ${slot('flow', flowText())} · 거래비용 ${slot('fee', st.feeBp ? `${(st.feeBp / 100).toFixed(2).replace(/0$/, '')}%` : '없음')} · 비교 ${slot('benchmark', bl.length ? bl.map(benchName).join(', ') : '없음')}${st.portfolios.some((p) => p.kind === 'rank') ? ' <span class="status-pill caution" title="과거 시가총액·후보 목록이 추정이에요">추정</span>' : ''}`;
+  box.innerHTML = `${slot('period', periodText())} 동안 ${pfPart}${weighting} ${reb === '안 함' ? `${slot('rebalance', word('리밸런싱 없이'))} 두기` : `${slot('rebalance', word(reb))} ${word('리밸런싱')}`}${tmPf ? ` · ${slot('timing', word(timingText(tmPf.timing)))}` : ''} · 시작 ${slot('initial', fmtMoney(st.initial, st.currency))}${st.currency === 'USD' ? ` <span class="kr-read">${esc(krRead(st.initial, 'USD'))}</span>` : ''} · ${slot('currency', st.currency === 'KRW' ? '원화 기준' : '달러 기준')} · ${slot('flow', flowText())} · 거래비용 ${slot('fee', st.feeBp ? `${(st.feeBp / 100).toFixed(2).replace(/0$/, '')}%` : '없음')} · 비교 ${slot('benchmark', bl.length ? bl.map(benchName).join(', ') : '없음')}${st.portfolios.some((p) => p.kind === 'rank') ? ' <span class="status-pill caution" title="과거 시가총액·후보 목록이 추정이에요">추정</span>' : ''}`;
   $$('.slot', box).forEach((b) => { b.onclick = () => editSlot(b.dataset.slot, b); });
 }
 export function timingText(tm) {
@@ -388,13 +391,13 @@ function benchForm() {
 }
 function rebControls(pf, scope) {
   const b = pf.band || { abs: 5, rel: 0 };
-  return `<div class="seg" data-reb="${scope}">${Object.entries(REB).filter(([k]) => pf.kind !== 'rank' || (k !== 'band' && k !== 'none')).map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${pf.rebalance === k}">${l.replace(' 말', '')}</button>`).join('')}</div>
+  return word(`<div class="seg" data-reb="${scope}">${Object.entries(REB).filter(([k]) => pf.kind !== 'rank' || (k !== 'band' && k !== 'none')).map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${pf.rebalance === k}">${l.replace(' 말', '')}</button>`).join('')}</div>
     <div class="grid3 band-fields" ${pf.rebalance === 'band' ? '' : 'hidden'} style="margin-top:8px">
       <label class="field">절대 폭<div class="input-unit"><input class="input num" data-band="abs" inputmode="decimal" value="${b.abs || ''}"><span>%p</span></div></label>
       <label class="field">상대 폭<div class="input-unit"><input class="input num" data-band="rel" inputmode="decimal" value="${b.rel || ''}"><span>%</span></div></label>
       <label class="field">상한<div class="input-unit"><input class="input num" data-band="cap" inputmode="decimal" value="${b.cap || ''}"><span>%</span></div></label>
       <label class="toggle" style="grid-column:1/-1"><input type="checkbox" data-band-daily ${b.daily ? 'checked' : ''}> 매일 종가로 점검(끄면 월말에만 점검)</label>
-    </div>`;
+    </div>`);
 }
 function wireForms(r) {
   const ft = $('#f_ftype', r); if (ft) ft.addEventListener('change', () => { const m = ft.closest('label').nextElementSibling; if (m?.classList.contains('flow-more')) m.hidden = ft.value === 'none'; });
@@ -517,14 +520,14 @@ function openTiming(pi = active) {
   const isKR = pf.kind === 'rank' ? pf.rank.group.startsWith('KR') : pf.assets.length && pf.assets.every((a) => assetInfo(a.key)?.m === 'KR');
   const sigOpts = [['SPY', 'S&P 500(SPY)'], ['QQQ', '나스닥100(QQQ)'], ['069500', '코스피200'], ['self', '포트폴리오 자신'], ['each', '종목마다 따로'], ...pf.assets.filter((a) => !['SPY', 'QQQ', '069500'].includes(a.key)).map((a) => [a.key, assetInfo(a.key)?.n || a.key])];
   const toOpts = isKR ? [['153130', 'KODEX 단기채권'], ['148070', '국고채10년 ETF'], ['CASH', '현금(0%)']] : [['BIL', '미국 초단기채(BIL)'], ['SHY', '미국 단기채(SHY)'], ['IEF', '미국 7~10년 국채(IEF)'], ['TLT', '미국 장기채(TLT)'], ['CASH', '현금(0%)']];
-  const sh = sheet(`<h3>매수·매도 타이밍 · 조건부 리밸런싱</h3>
+  const sh = sheet(word(`<h3>매수·매도 타이밍 · 조건부 리밸런싱</h3>
     <p class="cap">${esc(pf.name)}에 적용해요. 신호는 그날 종가로 판단하고 <b>다음 거래일 종가</b>에 사고팔아요(미래 정보를 쓰지 않게).</p>
     <div class="section-title" style="margin-top:8px">많이 쓰는 규칙</div>
     <div class="preset-grid">${TIMING_PRESETS.map((p) => `<button class="preset-card" type="button" data-preset="${p.id}"><b>${esc(p.title)}</b><span>${esc(p.desc)}</span></button>`).join('')}</div>
     <div class="section-title" style="margin-top:16px">직접 정하기</div>
     <div class="seg" id="tmKind"><button type="button" data-v="switch">매도·매수 타이밍</button><button type="button" data-v="trigger">조건이면 리밸런싱</button><button type="button" data-v="scale">변동성 맞추기</button></div>
     <div id="tmBody" class="stack" style="margin-top:12px"></div>
-    <div class="actions"><button class="btn ghost" type="button" id="tmOff">타이밍 끄기</button><span style="flex:1"></span><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="button" data-ok>적용</button></div>`, { wide: true });
+    <div class="actions"><button class="btn ghost" type="button" id="tmOff">타이밍 끄기</button><span style="flex:1"></span><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="button" data-ok>적용</button></div>`), { wide: true });
   const body = () => {
     $$('#tmKind button', sh.root).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === tm.kind)));
     const sel = (id, opts, v) => `<select class="input" id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
@@ -533,7 +536,7 @@ function openTiming(pi = active) {
     if (tm.kind === 'switch') h = `${common}<div class="field">이럴 때 팔고 피신${ruleForm('sell', tm.sell)}</div><div class="field">이럴 때 다시 사기${ruleForm('buy', tm.buy, true)}</div><div class="grid2"><label class="field">피신할 곳${sel('tmTo', toOpts, tm.to)}</label><label class="field">처음 상태${sel('tmStart', [['in', '투자하고 시작'], ['out', '현금으로 기다리다 매수 신호에 사기']], tm.startIn === false ? 'out' : 'in')}</label></div>`;
     else if (tm.kind === 'trigger') h = `${common}<div class="field">이 조건이 되는 순간 목표 비중으로 리밸런싱${ruleForm('rule', tm.rule || { type: 'dd', th: -15, op: 'below' })}</div><label class="field">한 번 하고 나서 쉬는 기간<div class="input-unit" style="width:140px"><input class="input num" id="tmCool" value="${tm.cooldown ?? 20}"><span>거래일</span></div></label><p class="cap">정기 리밸런싱(매월·분기 등)과 함께 쓸 수 있어요. 조건이 풀렸다가 다시 참이 되면 또 리밸런싱해요.</p>`;
     else h = `<div class="grid2"><label class="field">목표 변동성(연)<div class="input-unit"><input class="input num" id="tmVol" value="${tm.targetVol ?? 15}"><span>%</span></div></label><label class="field">나머지 둘 곳${sel('tmTo', toOpts, tm.to)}</label></div><p class="cap">최근 3개월 흔들림(일간 수익률의 표준편차 × √252)이 목표보다 크면 그 비율만큼만 담고 나머지는 피신처에 둬요. 월말마다 조정.</p>`;
-    $('#tmBody', sh.root).innerHTML = h;
+    $('#tmBody', sh.root).innerHTML = word(h);
     $$('[data-f="type"]', sh.root).forEach((x) => { x.onchange = () => { read(); const id = x.dataset.r; tm[id] = x.value ? { type: x.value } : null; body(); }; });
   };
   const read = () => {
@@ -572,12 +575,12 @@ function renderInput() {
       </div>`;
   const cmp = `<div class="field"><span class="row" style="justify-content:space-between">비교 대상 <span class="cap">${bl.length}/${MAX_COMPARE}</span></span>
       <div class="cmp-sel">${st.portfolios.length > 1 ? st.portfolios.map((p, i) => (p.off ? '' : `<span class="cmp-chip pf"><i style="background:${seriesColor(i)}"></i>P${i + 1}</span>`)).join('') : ''}${bl.map((b, i) => `<span class="cmp-chip"><i style="background:${compareColor(i)}"></i>${esc(benchName(b))}<button type="button" data-rmb="${i}" aria-label="빼기">×</button></span>`).join('')}<button class="chip" type="button" id="addCmp">+ 포트폴리오·지수·종목·지난 실행</button></div></div>`;
-  const rebSec = () => `<section class="${wide ? '' : 'bt-col '}col-reb">
+  const rebSec = () => word(`<section class="${wide ? '' : 'bt-col '}col-reb">
         <div class="col-title">언제 사고팔까</div>
         <div class="field"><span class="row" style="justify-content:space-between">리밸런싱 <button class="help" type="button" data-help="band">?</button></span>${rebControls(pf, 'pf')}</div>
         <div class="field tm-field">타이밍 <button class="help" type="button" data-help="timing">?</button>${tmBox}</div>
-      </section>`;
-  const tmBox = pf.timing?.kind ?`<div class="tm-chip"><span class="tm-ic" aria-hidden="true">⏱</span><span>${esc(timingText(pf.timing))}</span><button class="btn small ghost" type="button" id="editTm">바꾸기</button><button class="x-btn" type="button" id="rmTm" aria-label="타이밍 끄기">×</button></div>` : `<button class="btn small" type="button" id="editTm">+ 매수·매도 타이밍 / 조건부 리밸런싱</button>`;
+      </section>`);
+  const tmBox = pf.timing?.kind ?`<div class="tm-chip"><span class="tm-ic" aria-hidden="true">⏱</span><span>${esc(word(timingText(pf.timing)))}</span><button class="btn small ghost" type="button" id="editTm">바꾸기</button><button class="x-btn" type="button" id="rmTm" aria-label="타이밍 끄기">×</button></div>` : `<button class="btn small" type="button" id="editTm">+ 매수·매도 타이밍 / 조건부 리밸런싱</button>`;
   box.innerHTML = `
     <div class="bt-grid">
       <section class="bt-col col-pf">
@@ -778,7 +781,7 @@ export function requestTicker(t) {
 
 export function helpPop(anchor, key) {
   const h = HELP[key]; if (!h) return;
-  popover(anchor, `<b>${esc(h[0])}</b><p style="margin:6px 0">${esc(h[1])}</p>${h[2] ? `<p class="cap" style="margin:0">어떻게 계산했나: ${esc(h[2])}</p>` : ''}`);
+  popover(anchor, word(`<b>${esc(h[0])}</b><p style="margin:6px 0">${esc(h[1])}</p>${h[2] ? `<p class="cap" style="margin:0">어떻게 계산했나: ${esc(h[2])}</p>` : ''}`));
 }
 
 // ------------------------------------------------------------------ 실행

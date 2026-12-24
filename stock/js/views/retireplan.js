@@ -2,7 +2,7 @@
 // 입력·저장은 plan.js를 그대로 쓰고(내 숫자 고치기 서랍 안), 여기서는 답과 그림, 눈금으로 바꿔 보기만 맡는다.
 import { $, $$, el, store } from '../ui/dom.js';
 import { esc } from '../ui/format.js';
-import { plot, svgIn, clearChart, tx, drawer, sliders, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
+import { soft, plot, svgIn, clearChart, tx, drawer, sliders, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
 import { thisYear } from '../core/plan.js';
 import { loadPx, monthEndSeries } from '../core/data.js';
 import { initPlan, useRetire, planApply, planRefresh } from './plan.js';
@@ -24,9 +24,9 @@ export function initRetirePlan(view) {
     <section class="cond"><p id="rtCond"></p><div class="bt"><button class="nxb main" type="button" id="rtEdit">내 숫자 고치기</button></div></section>
     <section class="say" aria-live="polite"><h1 id="rtH" data-textfit="off"></h1><p id="rtP"></p></section>
     <nav class="qs" aria-label="물음">${Q.map(([k, t]) => `<button class="q" type="button" data-q="${k}" aria-pressed="${k === q}"><span>${t}</span><strong>…</strong><small>계산하는 중</small></button>`).join('')}</nav>
-    <section class="body"><div class="stage"><div class="sh" id="rtSh"></div><div class="chart" id="rtChart"></div><div class="under" id="rtUnder"></div></div>
+    <section class="body"><div class="stage"><div class="sh" id="rtSh"></div><div class="chart" id="rtChart"></div><div class="under" id="rtUnder"${soft()}></div></div>
       <aside class="slide"><h2>하나만 바꾼다면</h2><div class="sl" id="rtSl"></div><div class="act"><button class="nxb" type="button" id="rtUndo">원래대로</button><button class="nxb main" type="button" id="rtSave">이대로 계획 바꾸기</button></div></aside></section>
-    <footer class="foot"><span>금액은 모두 지금 돈이고, 세금과 건강보험료는 빠져 있어요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.</span></footer>
+    <footer class="foot"${soft()}><span>금액은 모두 지금 돈이고, 세금과 건강보험료는 빠져 있어요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.</span></footer>
   </div>`;
   const host = el('<div class="rtin"></div>');
   dMine = drawer(view, { id: 'dwMine', title: '내 숫자 고치기', body: host, onOpen: planRefresh });
@@ -83,7 +83,7 @@ function view(p) {
     const y = yrs[yrs.length - 1], e = real(x.expense, Mr + x.k), pn = real(x.pension, Mr + x.k), need = Math.max(0, e - pn), out = dep != null && x.k >= Math.round((dep - p.retireAge) * 12);
     y.exp += e / 12; y.pen += Math.min(pn, e) / 12; y[out ? 'gap' : 'own'] += need / 12;
   });
-  return { p, r, path, Mr, dep, ok: dep == null, full: r.gap >= -1, left: path[path.length - 1], fv: path[Mr], yrs, k0, penAge: k0 < 0 ? null : p.retireAge + k0 / 12, pen: k0 < 0 ? 0 : Math.max(...yrs.map((y) => y.pen)), noPen: k0 < 0 };
+  return { p, r, path, Mr, dep, ok: dep == null, full: r.gap >= -1, left: path[path.length - 1], fv: path[Mr], yrs, k0, penAge: k0 < 0 ? null : p.retireAge + k0 / 12, pen: k0 < 0 ? 0 : Math.max(...lp.rows.map((x) => real(x.pension, Mr + x.k))), noPen: k0 < 0 };
 }
 /** 무거운 계산(확률, 넉넉한 생활비)은 눈금을 멈춘 뒤에 */
 function later() {

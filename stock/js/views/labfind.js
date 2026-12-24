@@ -2,7 +2,7 @@
 // 규칙을 만들고 시험하는 계산은 core/finder.js를 그대로 쓴다.
 import { $, $$, el, store, toast } from '../ui/dom.js';
 import { esc, fmtYmKo } from '../ui/format.js';
-import { plot, svgIn, clearChart, tx, nice, drawer, C, P, isNarrow } from '../ui/lab.js';
+import { soft, plot, svgIn, clearChart, tx, nice, drawer, C, P, isNarrow } from '../ui/lab.js';
 import { findStrategies, candSentence, candToBacktest, josa } from '../core/finder.js';
 import { loadUniverse, assetInfo } from '../core/data.js';
 import { ruleBlock, turnHint } from './finder.js';
@@ -25,9 +25,9 @@ export function initLabFinder(v) {
     <section class="cond"><p id="lfCond"></p><div class="bt"><button class="nxb" type="button" id="lfAll">모든 규칙 보기</button><button class="nxb main" type="button" id="lfEdit">조건 바꾸기</button></div></section>
     <section class="say" aria-live="polite"><h1 id="lfH" data-textfit="off"></h1><p id="lfP"></p></section>
     <nav class="qs" aria-label="물음">${Q.map((k) => `<button class="q" type="button" data-q="${k}" aria-pressed="${k === q}"><span></span><strong>…</strong><small>계산하는 중</small></button>`).join('')}</nav>
-    <section class="body"><div class="stage"><div class="sh" id="lfSh"></div><div class="chart" id="lfChart"></div><div class="under" id="lfUnder"></div></div>
+    <section class="body"><div class="stage"><div class="sh" id="lfSh" data-textfit="off"></div><div class="chart" id="lfChart"></div><div class="under" id="lfUnder"${soft()}></div></div>
       <aside><h2 id="lfAh"></h2><div class="rows" id="lfRows"></div></aside></section>
-    <footer class="foot"><span>지금 남아 있는 회사로만 시험해 실제보다 좋게 나올 수 있어요. 과거 성적이 앞으로의 수익을 보장하지 않아요.</span><span id="lfSpan"></span></footer></div>`;
+    <footer class="foot"${soft()}><span>지금 남아 있는 회사로만 시험해 실제보다 좋게 나올 수 있어요. 과거 성적이 앞으로의 수익을 보장하지 않아요.</span><span id="lfSpan"></span></footer></div>`;
   dCond = drawer(v, { id: 'dwFind', title: '찾는 조건 바꾸기', body: '<div id="lfForm"></div>' });
   dAll = drawer(v, { id: 'dwAll', title: '시험한 규칙 모두', wide: true });
   dRule = drawer(v, { id: 'dwRule', title: '규칙 자세히' });
@@ -59,31 +59,33 @@ async function go() {
   } catch (e) { console.error(e); $('#lfH', root).textContent = '계산하지 못했어요'; $('#lfP', root).textContent = `${e.message || ''} 조건을 바꾸거나 잠시 뒤 다시 열어 주세요.`; clearChart($('#lfChart', root), ''); toast('계산하지 못했어요.'); }
   finally { busy = false; }
 }
-/** 채권·금이 들어가는 규칙: 담는 자산, 피할 때 옮겨 갈 곳, 후보에 채권·금 ETF가 있는 방식 */
-function isMix(c) {
+/** 규칙 가르기 — mix: 채권·금을 실제로 나눠 담음, etf: 많이 오른 ETF로 갈아탐(채권·금 ETF가 뽑힐 수 있음), dodge: 주식이지만 떨어지면 국채로 옮김, stock: 주식만 */
+function kindOf(c) {
   const safe = (k) => /채권|금|원자재|현금|단기/.test(assetInfo(k)?.g || '') || /채|금현물|골드/.test(assetInfo(k)?.n || '');
-  if (c.fam === 'ETF 모멘텀') return true;
-  if (c.assets?.some(([k]) => safe(k))) return true;
-  return !!c.timing?.to && !['BIL', '153130', 'CASH'].includes(c.timing.to);
+  if (c.assets?.some(([k]) => safe(k))) return 'mix';
+  if (c.rank && /ETF$/.test(c.rank.group) && !c.rank.universe?.length) return 'etf';
+  return c.timing?.to && !['BIL', '153130', 'CASH'].includes(c.timing.to) ? 'dodge' : 'stock';
 }
+const isMix = (c) => kindOf(c) === 'mix', only = (c) => kindOf(c) === 'stock';
+const KIND = { stock: '주식만 담기', dodge: '떨어지면 국채로 옮기기', etf: '많이 오른 ETF로 갈아타기', mix: '채권·금을 나눠 담기' };
 function sort() {
   const id = opt.market === 'KR' ? 'KR-k200-Q-t0' : 'US-spy-Q-t0', b = R.all.find((x) => x.id === id) || R.all.find((x) => x.assets?.length === 1 && x.assets[0][0] === (opt.market === 'KR' ? '069500' : 'SPY') && !x.timing);
   const need = opt.beat ? b?.m.cagr ?? opt.targetCagr / 100 : opt.targetCagr / 100, lim = -opt.maxMdd / 100, mt = +opt.maxTurnover ? opt.maxTurnover / 100 : Infinity;
   const by = (l) => [...l].sort((x, y) => y.m.cagr - x.m.cagr);
-  const pool = R.all.filter((x) => x !== b && x.m.mdd >= lim && x.turnover <= mt), stock = pool.filter((x) => opt.mix || !isMix(x)), mix = pool.filter(isMix);
+  const pool = R.all.filter((x) => x !== b && x.m.mdd >= lim && x.turnover <= mt), stock = pool.filter((x) => opt.mix || only(x)), mix = pool.filter(isMix);
   const beat = by(stock.filter((x) => x.m.cagr > need + 1e-9)), both = beat.filter((x) => !b || x.m.mdd > b.m.mdd), half = both.filter((x) => !b || (x.h1?.cagr > b.h1.cagr && x.h2?.cagr > b.h2.cagr));
-  const tested = R.all.filter((x) => x !== b && (opt.mix || !isMix(x)));
-  S = { b, need, tested, mixAll: R.all.filter(isMix), lists: { beat, both, half, mix: by(mix) }, yrs: Math.round((R.yms.length - 1) / 12) };
+  const tested = R.all.filter((x) => x !== b && (opt.mix || only(x))), kinds = Object.fromEntries(Object.keys(KIND).map((k) => [k, by(R.all.filter((x) => x !== b && kindOf(x) === k))]));
+  S = { b, need, tested, kinds, out: R.all.length - (b ? 1 : 0) - tested.length, mixAll: R.all.filter(isMix), lists: { beat, both, half, mix: by(mix) }, yrs: Math.round((R.yms.length - 1) / 12) };
 }
 /** 방식마다 가장 많이 번 하나씩 */
-function oneEach(list, n = 6) { const seen = new Set(), out = []; for (const x of list) { const k = `${x.fam}-${x.mk}`; if (seen.has(k)) continue; seen.add(k); out.push(x); if (out.length >= n) break; } return out; }
+function oneEach(list, n = 6) { const seen = new Set(), out = []; for (const x of list) { const k = x.fam === '자산배분' ? x.name : `${x.fam}-${x.mk}`; if (seen.has(k)) continue; seen.add(k); out.push(x); if (out.length >= n) break; } return out; }
 const nm = (c) => c.name.replace(/^(미국|국내) 대형주 (중 )?/, '').replace(/\((최근 1개월 제외|레버리지·인버스 제외|B\/M·GP\/A|한 종목 최대 5%)\)/g, '').replace(/\((GP\/A|S\/P)\)/, '').replace(/^(미국|국내) ETF 중 /, '').replace('발생액 낮은 순', '이익과 현금 차이가 작은');
 const when = (c) => (c.kind === 'rank' ? `${REB[c.rebalance] || '매달'} 바꾸기` : c.assets?.length > 1 ? `${REB[c.rebalance] || '해마다'} 비중 맞추기` : '계속 들고 가기') + (c.timing ? ', 떨어지면 피하기' : '');
 const qName = (k) => ({ beat: opt.beat ? `${bench()}보다 더 번 규칙` : `한 해 ${opt.targetCagr}% 넘게 번 규칙`, both: '더 벌고 덜 빠진 규칙', half: '앞뒤 기간 모두 앞선 규칙', mix: '채권·금을 섞으면' }[k]);
 
 function render() {
   if (!S) return;
-  const { b, lists: L, tested, yrs, mixAll } = S, bn = bench();
+  const { b, lists: L, tested, yrs } = S, bn = bench();
   const best = (l) => l[0];
   const bm = b ? `${bn} 한 해 ${P(b.m.cagr)}` : '';
   const cell = {
@@ -99,7 +101,7 @@ function render() {
     beat: () => [`${josa(opt.beat ? bn : `한 해 ${opt.targetCagr}%`, opt.beat ? '을/를' : '을/를')} 넘은 규칙은 ${list.length}개예요`, `${yrs}년 동안 ${tested.length}개를 시험했어요. ${bm ? `${bm}, ` : ''}가장 많이 번 규칙은 한 해 ${P(t.m.cagr)}였고 대신 ${P(t.m.mdd)}까지 빠졌어요.`],
     both: () => [`${list.length}개는 더 벌면서 덜 빠졌어요`, `${bn}은 월말 기준으로 ${P(b?.m.mdd)}까지 빠졌어요. 그보다 얕게 빠지고도 더 번 규칙 가운데 첫째는 한 해 ${P(t.m.cagr)}, ${P(t.m.mdd)}예요.`],
     half: () => [`${list.length}개는 앞뒤 기간 모두 앞섰어요`, `${yrs}년을 반으로 나눠도 두 번 다 ${josa(bn, '을/를')} 이겼어요. 한때의 운으로 1등을 한 규칙이 걸러져요.`],
-    mix: () => [b && t.m.cagr < b.m.cagr ? '덜 빠지지만 버는 돈도 줄었어요' : '채권·금을 섞고도 앞선 규칙이 있어요', `채권이나 금이 들어가는 규칙 ${mixAll.length}개는 따로 시험했어요. 가장 많이 번 것이 한 해 ${P(t.m.cagr)}, ${P(t.m.mdd)}예요. ${bm ? `${bm}, ${P(b.m.mdd)}와 비교해 보세요.` : ''}`],
+    mix: () => [(() => { const n = b ? list.filter((x) => x.m.cagr > b.m.cagr).length : 0; return n ? `채권·금을 섞은 ${list.length}개 가운데 ${n}개가 ${josa(bn, '을/를')} 넘었어요` : `채권·금을 섞은 ${list.length}개 가운데 ${josa(bn, '을/를')} 넘은 것은 없어요`; })(), `가장 많이 번 것이 한 해 ${P(t.m.cagr)}, ${P(t.m.mdd)}예요. ${bm ? `${bm}, ${P(b.m.mdd)}와 비교해 보세요.` : ''}`],
   };
   const [h, p] = t ? H[q]() : ['이 조건에 맞는 규칙은 없었어요', '얼마나 빠져도 되는지, 얼마나 벌고 싶은지를 조금 넓혀 보세요.'];
   $('#lfH', root).textContent = h; $('#lfP', root).textContent = p;
@@ -124,7 +126,7 @@ function relax() {
 
 function draw() {
   const sh = $('#lfSh', root), box = $('#lfChart', root), un = $('#lfUnder', root), { b, yrs } = S, list = S.lists[q], c = list.find((x) => x.id === pick), bn = bench();
-  sh.innerHTML = `<h2><span class="nm">낙폭은 월말 기준</span>${view === 'map' ? '점 하나가 규칙 하나' : '처음 돈의 몇 배가 됐나'}</h2><div class="seg" role="group" aria-label="그림 바꾸기"><button type="button" data-v="map" aria-pressed="${view === 'map'}">점 지도</button><button type="button" data-v="flow" aria-pressed="${view === 'flow'}">${yrs}년 흐름</button></div>`;
+  sh.innerHTML = `<h2><span class="nm">낙폭은 월말 기준${q !== 'mix' && S.out ? `. 채권·금 ETF가 들어갈 수 있는 ${S.out}개는 뺐어요` : ''}</span>${view === 'map' ? '점 하나가 규칙 하나' : '처음 돈의 몇 배가 됐나'}</h2><div class="seg" role="group" aria-label="그림 바꾸기"><button type="button" data-v="map" aria-pressed="${view === 'map'}">점 지도</button><button type="button" data-v="flow" aria-pressed="${view === 'flow'}">${yrs}년 흐름</button></div>`;
   $$('[data-v]', sh).forEach((x) => { x.onclick = () => { view = x.dataset.v; draw(); }; });
   if (view === 'map') map(box, list, c);
   else if (!c && !b) clearChart(box, '보여 줄 규칙이 없어요.', 'none');
@@ -149,12 +151,13 @@ function map(box, list, c) {
     if (b) { s += `<rect x="${X(b.m.mdd)}" y="${T}" width="${W - 14 - X(b.m.mdd)}" height="${Y(b.m.cagr) - T}" fill="${C.s2}"/>${tx(W - 24, T + 22, '더 벌고 덜 빠진 자리', { a: 'end', c: C.me, k: 'b' })}`; }
     for (const t of nice(y0, y1, 5)) s += `<line x1="${L}" x2="${W - 14}" y1="${Y(t)}" y2="${Y(t)}" stroke="${C.line}"/>${tx(L - 8, Y(t) + 5, P(t, 0), { a: 'end' })}`;
     for (const t of nice(x0, x1, 6)) s += tx(X(t), H - 26, P(t, 0), { a: 'middle', x: 1 });
-    s += tx(L, H - 6, '많이 빠짐') + tx(W - 14, H - 6, '적게 빠짐', { a: 'end' }) + tx(L + 6, T + 8, '한 해 수익', { k: 'halo' });
+    s += (base.some((x) => x.m.mdd < x0) ? '' : tx(L, H - 6, '많이 빠짐')) + tx(W - 14, H - 6, '적게 빠짐', { a: 'end' }) + tx(L + 6, T + 8, '한 해 수익', { k: 'halo' });
+    const cut = base.some((x) => x.m.mdd < x0); if (cut) s += tx(L, H - 6, `많이 빠짐${W < 480 ? '' : `(${P(x0, 0)}보다 더 빠진 것은 왼쪽 끝)`}`);
     pts = base.map((x) => ({ x, px: X(x.m.mdd), py: Y(x.m.cagr) }));
     for (const o of pts) if (!inn.has(o.x.id)) s += `<circle cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="3.5" fill="#b9b3cb" opacity=".6"/>`;
     for (const o of pts) if (inn.has(o.x.id)) s += `<circle cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="5" fill="${C.me}" opacity=".75"/>`;
-    if (b) { const bx = X(b.m.mdd), by = Y(b.m.cagr); s += `<rect x="${bx - 7}" y="${by - 7}" width="14" height="14" fill="${C.mkt}" stroke="#fff" stroke-width="2"/>${tx(bx - 14, by + 22, `${bench()} ${P(b.m.cagr)}`, { a: 'end', c: C.mkt, k: 'b halo' })}`; }
-    if (c) { const cx = X(c.m.mdd), cy = Y(c.m.cagr), lf = cx > W * 0.6, dn = b && Math.abs(cy - T - 17) < 24 && cx + (lf ? 0 : 130) > W - 165; s += `<circle cx="${cx}" cy="${cy}" r="10" fill="#fff" stroke="${C.alt}" stroke-width="4"/>${tx(cx + (dn ? 0 : lf ? -18 : 18), cy + (dn ? 30 : 5), `고른 규칙 ${P(c.m.cagr)}`, { a: dn ? 'middle' : lf ? 'end' : 'start', c: C.alt, k: 'b halo' })}`; }
+    if (b) { const bx = X(b.m.mdd), by = Y(b.m.cagr); s += `<rect x="${bx - 7}" y="${by - 7}" width="14" height="14" fill="${C.mkt}" stroke="#fff" stroke-width="2"/>${tx(bx - 14, by + 22, `${bench()} ${P(b.m.cagr)}`, { a: 'end', c: C.mkt, k: 'b bk' })}`; }
+    if (c) { const cx = X(c.m.mdd), cy = Y(c.m.cagr), lf = cx > W * 0.6, dn = b && Math.abs(cy - T - 17) < 24 && cx + (lf ? 0 : 130) > W - 165; s += `<circle cx="${cx}" cy="${cy}" r="10" fill="#fff" stroke="${C.alt}" stroke-width="4"/>${tx(cx + (dn ? 0 : lf ? -18 : 18), cy + (dn ? 30 : 5), `고른 규칙 ${P(c.m.cagr)}`, { a: dn ? 'middle' : lf ? 'end' : 'start', c: C.alt, k: 'b bk' })}`; }
     return s;
   }, '규칙마다 한 해 수익과 가장 크게 빠진 폭');
   const near = (e) => { const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let m = null, d = 900; for (const o of pts) { const k = (o.px - x) ** 2 + (o.py - y) ** 2 - (inn.has(o.x.id) ? 60 : 0); if (k < d) { d = k; m = o; } } return m; };
@@ -170,17 +173,18 @@ function toBt(c) {
   location.hash = '#backtest'; window.dispatchEvent(new Event('bt:pending'));
 }
 function rule(c) {
-  dRule.body.innerHTML = `<p style="font-size:18px;margin:0 0 12px"><b>${esc(way(c))}</b></p><div class="rec-card">${ruleBlock(c, Math.round(S.yrs / 2))}</div>
+  dRule.body.innerHTML = `<p style="font-size:18px;margin:0 0 12px"><b>${esc(way(c))}</b></p><div class="rec-card">${ruleBlock(c, Math.round(S.yrs / 2)).replace(/리밸런싱/g, '비중 맞추기')}</div>
     <div class="nxm" style="margin-top:20px;grid-template-columns:1fr 1fr" data-textfit="off">${[['한 해 평균', P(c.m.cagr)], ['가장 크게 빠진 폭(월말 기준)', P(c.m.mdd)], ['변동성(한 해 흔들린 폭)', P(c.m.vol)], ['한 해 사고판 비율', P(c.turnover, 0)]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
     <div class="dwf"><button class="nxb main" type="button" id="ruleBt">이 규칙으로 백테스트</button></div>`;
   $('#ruleBt', dRule.body).onclick = () => toBt(c); dRule.open();
 }
-function drawAll() {
+function drawAll(kind = '') {
   if (!S) { dAll.body.innerHTML = '<p>아직 시험하는 중이에요.</p>'; return; }
-  const l = S.lists[q].length ? S.lists[q] : [...S.tested].sort((x, y) => y.m.cagr - x.m.cagr).slice(0, 40), hy = Math.round(S.yrs / 2);
-  dAll.body.innerHTML = `<p style="font-size:18px;margin:0 0 8px">${S.lists[q].length ? `${esc(qName(q))} ${l.length}개를 많이 번 순서로 보여 줘요.` : '맞는 규칙이 없어 많이 번 40개를 보여 줘요.'}</p>
+  const l = kind ? S.kinds[kind].slice(0, 60) : S.lists[q].length ? S.lists[q] : [...S.tested].sort((x, y) => y.m.cagr - x.m.cagr).slice(0, 40), hy = Math.round(S.yrs / 2);
+  dAll.body.innerHTML = `<div class="chips" id="allK" style="margin-bottom:14px">${[['', '지금 물음'], ...Object.entries(KIND).filter(([k]) => S.kinds[k].length).map(([k, t]) => [k, `${t} ${S.kinds[k].length}`])].map(([k, t]) => `<button class="nxc" type="button" data-k="${k}" aria-pressed="${k === kind}">${t}</button>`).join('')}</div><p style="font-size:18px;margin:0 0 8px">${kind ? `${KIND[kind]} 규칙 ${S.kinds[kind].length}개${S.kinds[kind].length > l.length ? ` 가운데 ${l.length}개` : ''}를 많이 번 순서로 보여 줘요. ${S.b ? `${esc(bench())}보다 더 번 것은 ${S.kinds[kind].filter((x) => x.m.cagr > S.b.m.cagr).length}개예요.` : ''}` : S.lists[q].length ? `${esc(qName(q))} ${l.length}개를 많이 번 순서로 보여 줘요.` : '맞는 규칙이 없어 많이 번 40개를 보여 줘요.'}</p>
     <ul class="dn" style="padding-left:18px"><li>수백 개 가운데 잘 맞은 것을 골라 운이 섞여 있어요. 앞뒤 기간이 모두 좋은 규칙일수록 우연일 가능성이 낮아요.</li><li>과거에 사라진 회사가 빠져 있어 실제보다 좋게 나올 수 있어요.</li><li>실적을 보는 규칙은 미국 2010년, 국내 2016년 무렵부터만 시험할 수 있어 기간이 길면 빠져요.${R.fundMissing?.length ? ' 이번에는 국내 실적 자료가 없어 국내 실적 규칙을 시험하지 못했어요.' : ''}</li><li>달마다 한 번 계산한 값이라, 백테스트에서 날마다 계산하면 조금 달라요. 사고팔 때 0.1%를 비용으로 뺐어요.</li></ul>
-    <div style="overflow-x:auto"><table class="nxt" style="min-width:760px"><thead><tr><th>규칙</th><th>한 해</th><th>빠진 폭</th><th>앞 ${hy}년</th><th>뒤 ${S.yrs - hy}년</th><th>한 해 사고판 비율</th><th></th></tr></thead><tbody>${l.map((c) => `<tr><td style="min-width:260px;word-break:keep-all">${esc(candSentence(c))}</td><td>${P(c.m.cagr)}</td><td>${P(c.m.mdd)}</td><td>${P(c.h1?.cagr)}</td><td>${P(c.h2?.cagr)}</td><td>${P(c.turnover, 0)}</td><td><button class="nxb line" type="button" data-bt="${esc(c.id)}">백테스트</button></td></tr>`).join('')}</tbody></table></div>`;
+    <div style="overflow-x:auto"><table class="nxt" style="min-width:760px"><thead><tr><th>규칙</th><th>한 해</th><th>빠진 폭</th><th>앞 ${hy}년</th><th>뒤 ${S.yrs - hy}년</th><th>한 해 사고판 비율</th><th></th></tr></thead><tbody>${l.map((c) => `<tr><td style="min-width:260px;word-break:keep-all">${esc(candSentence(c).replace(/리밸런싱/g, '비중 맞추기'))}</td><td>${P(c.m.cagr)}</td><td>${P(c.m.mdd)}</td><td>${P(c.h1?.cagr)}</td><td>${P(c.h2?.cagr)}</td><td>${P(c.turnover, 0)}</td><td><button class="nxb line" type="button" data-bt="${esc(c.id)}">백테스트</button></td></tr>`).join('')}</tbody></table></div>`;
+  $$('#allK button', dAll.body).forEach((x) => { x.onclick = () => drawAll(x.dataset.k); });
   $$('[data-bt]', dAll.body).forEach((b) => { b.onclick = () => toBt(R.all.find((x) => x.id === b.dataset.bt)); });
 }
 function form() {
@@ -189,7 +193,7 @@ function form() {
   f.innerHTML = `<h3 style="margin-top:4px">얼마나 벌어야 하나요</h3>${seg('fBeat', [['1', `${bench()}보다 많이`], ['0', '목표를 직접 정하기']], opt.beat ? '1' : '0')}
     <label class="field" id="fTw" style="margin-top:12px"${opt.beat ? ' hidden' : ''}>한 해 평균<div class="input-unit"><input class="input num" id="fT" inputmode="decimal" value="${opt.targetCagr}"><span>%</span></div></label>
     <h3>얼마나 빠져도 견딜 수 있나요</h3><label class="field">고점에서 빠진 폭<div class="input-unit"><input class="input num" id="fM" inputmode="decimal" value="${opt.maxMdd}"><span>%</span></div></label>
-    <h3>무엇을 담나요</h3>${seg('fMix', [['0', '주식만'], ['1', '채권·금도']], opt.mix ? '1' : '0')}<p class="dn">주식만 골라도 채권·금을 섞은 규칙은 넷째 물음에서 따로 볼 수 있어요.</p>
+    <h3>무엇을 담나요</h3>${seg('fMix', [['0', '주식만'], ['1', '채권·금도']], opt.mix ? '1' : '0')}<p class="dn">주식만 골라도 채권·금을 섞은 규칙은 넷째 물음에서, 떨어지면 국채로 옮기거나 ETF를 갈아타는 규칙은 「모든 규칙 보기」에서 볼 수 있어요.</p>
     <h3>어느 시장인가요</h3>${seg('fK', [['US', '미국'], ['KR', '국내'], ['ALL', '둘 다(원화)']], opt.market)}
     <h3>몇 년을 시험할까요</h3>${seg('fY', [5, 10, 15, 20, 30].map((y) => [y, `${y}년`]), opt.years)}
     <h3>얼마나 자주 사고팔까요</h3><label class="field">한 해에 사고파는 비율<div class="input-unit"><input class="input num" id="fR" inputmode="decimal" placeholder="제한 없음" value="${+opt.maxTurnover || ''}"><span>%</span></div></label><p class="dn" id="fRh">${turnHint(+opt.maxTurnover || 0)}</p>
