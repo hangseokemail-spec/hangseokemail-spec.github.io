@@ -33,7 +33,9 @@
 .skc-c{display:flex;flex-wrap:wrap;gap:0 2px;align-items:center;margin-top:4px}.skc-c>span{color:var(--ks);width:52px;flex:none}
 .skc-c button{min-height:44px;padding:0 10px;border-radius:6px;color:var(--ks);font-weight:500;white-space:nowrap}.skc-c button i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;opacity:.4}.skc-c button[aria-pressed=true]{background:var(--kp);color:var(--ki);font-weight:600}.skc-c button[aria-pressed=true] i{opacity:1}
 .skc.tuck .skc-k{display:none;position:absolute;left:0;right:0;bottom:0;background:var(--kb);border-top:1px solid var(--kl);padding:10px 0 4px;z-index:2}.skc.tuck .skc-k.on{display:block}.skc.tuck .skc-c>span{width:100%}
-.skc.slim .skc-b{gap:0 2px}.skc.slim .skc-g button,.skc.slim .skc-x{padding:0 9px}
+.skc.slim .skc-b{gap:0 2px;order:-2}.skc.slim .skc-g button,.skc.slim .skc-x{padding:0 8px}.skc.slim .skc-p svg{touch-action:pan-y}
+/* 휴대폰: 지표 고르기가 차트를 덮지 않게 차트 위에 두 줄로 놓고 옆으로 민다 */
+.skc.slim .skc-k{position:static;order:-1;border:0;padding:0}.skc.slim .skc-c{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:2px}.skc.slim .skc-c>span{width:auto;padding-right:6px;font-size:13px}.skc.slim .skc-c button{flex:none}
 .skc-s{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--kl);padding-left:20px}
 .skc-s h3{margin:0;font-size:14px;font-weight:600;color:var(--ks);padding:6px 0 4px}.skc-s>div{display:flex;flex-direction:column;border-top:1px solid var(--kl);flex:0 1 auto;min-height:0;margin:0 -8px;padding:0 8px}
 .skc-f{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;min-height:32px;padding:3px 0;text-align:left}.skc-f b{font-weight:600;text-align:right}.skc-f .u{color:var(--ku)}.skc-f .d{color:var(--kd)}.skc-f>span{color:var(--ks)}
@@ -239,6 +241,7 @@
     const $ = q => root.querySelector(q), $$ = q => [...root.querySelectorAll(q)], T = () => o.subject.ticker, f = v => money(v, T());
     const C = () => frame(day_(o), tf), I = () => { const S = spy_(opt.spy); return of(C(), S ? frame(S, tf) : null) };
     const save = () => mini || store.set({on: [...on], log, tf});
+    const first = () => !mini && el.clientWidth && el.clientWidth < 640 ? SPAN[tf][0][0] : FIRST[tf];   // 휴대폰에서는 봉이 보이게 짧은 기간부터
     const size = k => { n = Math.min(k, C().c.length); end = C().c.length };
     const btn = (at, on_, t) => `<button type="button" ${at} aria-pressed="${on_}">${t}</button>`;
 
@@ -248,15 +251,15 @@
       const chip = k => btn(`data-i="${k}"`, on.has(k), `<i style="background:${IND[k].c}"></i>${IND[k].n}`);
       root.innerHTML = `<div class="skc-m">${wide && !opt.head ? '<div class="skc-h"></div>' : ''}<div class="skc-b"><div class="skc-g" role="group" aria-label="봉 하나의 기간">${[['d', '일봉'], ['w', '주봉'], ['m', '월봉']].filter(([k]) => frame(o.chart, k)).map(([k, t]) => btn(`data-t="${k}"`, tf === k, slim ? t[0] : t)).join('')}</div>
         <div class="skc-g" role="group" aria-label="보이는 기간">${SPAN[tf].map(([k, t]) => btn(`data-n="${k}"`, n === Math.min(k, C().c.length), t)).join('')}</div>
-        <div class="skc-e">${slim ? '' : btn('data-log class="skc-x"', log, '로그 눈금')}${tuck ? '<button type="button" class="skc-x" data-k aria-expanded="false">지표 고르기</button>' : ''}${opt.inside ? '' : '<button type="button" class="skc-x" data-big>크게</button>'}</div></div>
+        <div class="skc-e">${slim ? '' : btn('data-log class="skc-x"', log, '로그 눈금')}${tuck ? '<button type="button" class="skc-x" data-k aria-expanded="false">' + (slim ? '지표' : '지표 고르기') + '</button>' : ''}${opt.inside ? '' : '<button type="button" class="skc-x" data-big>크게</button>'}</div></div>
         <p class="skc-r" data-a></p><p class="skc-r" data-b></p><div class="skc-p"><svg tabindex="0" role="img" aria-label="${esc(o.subject.name)} 차트. ${day_(o).live ? '지금' : '종가'} ${f(last(day_(o).c))}"></svg><div class="skc-t" data-textfit="off" aria-live="polite" hidden></div></div><p class="skc-n" hidden>${opt.tags ? '▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 화면의 판단과 다를 수 있습니다.' : '▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 타점의 판단과 다를 수 있습니다.'}</p>
         ${wide ? '' : `<div class="skc-k"><div class="skc-c" role="group" aria-label="봉 위에 겹칠 지표"><span>봉 위</span>${KEYS.filter(k => IND[k].over).map(chip).join('')}</div><div class="skc-c" role="group" aria-label="아래 칸에 넣을 지표"><span>아래 칸</span>${KEYS.filter(k => !IND[k].over).map(chip).join('')}</div></div>`}</div>
         ${wide ? '<div class="skc-s"></div>' : ''}`; if (opt.head) opt.head.innerHTML = '';
-      $$('[data-t]').forEach(b => b.onclick = () => { tf = b.dataset.t; size(FIRST[tf]); save(); shell(); draw() });
+      $$('[data-t]').forEach(b => b.onclick = () => { tf = b.dataset.t; size(first()); save(); shell(); draw() });
       $$('[data-n]').forEach(b => b.onclick = () => { size(+b.dataset.n); draw() });
       $$('.skc-c [data-i]').forEach(b => b.onclick = () => flip(b.dataset.i));
       if ($('[data-log]')) $('[data-log]').onclick = e => { log = !log; e.currentTarget.setAttribute('aria-pressed', log); save(); draw() };
-      if ($('[data-k]')) $('[data-k]').onclick = e => { const q = $('.skc-k').classList.toggle('on'); e.currentTarget.setAttribute('aria-expanded', q); e.currentTarget.textContent = q ? '닫기' : '지표 고르기' };
+      if ($('[data-k]')) $('[data-k]').onclick = e => { const q = $('.skc-k').classList.toggle('on'); e.currentTarget.setAttribute('aria-expanded', q); e.currentTarget.textContent = q ? '닫기' : root.classList.contains('slim') ? '지표' : '지표 고르기'; draw() };
       if ($('[data-big]')) $('[data-big]').onclick = () => big();
       side(); hands();
     };
@@ -271,7 +274,7 @@
       if (foc) s.querySelector(`[data-i=${foc}]`)?.focus({preventScroll: true}) };
     const big = () => { const d = document.createElement('dialog'); d.className = 'skc-d'; d.setAttribute('aria-label', `${o.subject.name} 차트`);
       d.innerHTML = `<header><h2>${esc(o.subject.name)}${o.subject.name === T() ? '' : ' ' + esc(T())}</h2><div class="skc-h"></div><button type="button">닫기</button></header><div></div>`; document.body.append(d); d.showModal();
-      const k = kid = seoksChart(d.lastElementChild, o, {...opt, tuck: false, size: 'full', inside: true, head: d.querySelector('.skc-h')}); d.querySelector('header button').onclick = () => d.close(); d.onclose = () => { k.destroy(); kid = null; d.remove(); if (!dead && !mini) { const s = store.get({}); on = new Set((s.on || [...on]).filter(x => IND[x])); log = !!s.log; if (s.tf !== tf && frame(o.chart, s.tf)) { tf = s.tf; size(FIRST[tf]) } shell(); draw() } } };
+      const k = kid = seoksChart(d.lastElementChild, o, {...opt, tuck: false, size: 'full', inside: true, head: d.querySelector('.skc-h')}); d.querySelector('header button').onclick = () => d.close(); d.onclose = () => { k.destroy(); kid = null; d.remove(); if (!dead && !mini) { const s = store.get({}); on = new Set((s.on || [...on]).filter(x => IND[x])); log = !!s.log; if (s.tf && s.tf !== tf && frame(o.chart, s.tf)) { tf = s.tf; size(first()) } shell(); draw() } } };
 
     const hits = k => { const c = C(), i = I(), m = i.hit ??= {}; return m[k] ??= arrows(k, c, i, tf) };
     let G = null;                                          // 마지막으로 그린 자리: 십자선이 쓴다
@@ -283,8 +286,8 @@
       const L_ = c_.c.length, small = W < 480, fs = mini ? 12 : 13; if (mini) { n = Math.min(L_, Math.max(45, Math.min(130, Math.round(W / 4.6)))); end = L_ }
       n = Math.min(L_, Math.max(20, n)); end = Math.max(n, Math.min(end, L_));
       const k0 = end - n, ahead = on.has('ich') && !mini ? Math.min(LAG, Math.round(n * .22)) : 0, N = n;
-      const R = mini ? 52 : small ? opt.tagw ? 106 : 78 : opt.tagw || 94, xh = 20, TT = mini ? 4 : 14, ribbon = tf === 'd' && c_.s && !mini ? 8 : 0;
-      const minP = mini ? 90 : Math.max(150, H * (root.classList.contains('tuck') && !small ? .55 : .4)), PH = mini ? Math.max(34, Math.min(62, H * .17)) : small ? 60 : Math.min(104, Math.max(70, H * .125));
+      const R = mini ? 52 : small ? opt.tagw ? 106 : 88 : opt.tagw || 94, xh = 20, TT = mini ? 4 : 14, ribbon = tf === 'd' && c_.s && !mini ? 8 : 0;
+      const minP = mini ? 90 : Math.max(150, H * (root.classList.contains('tuck') ? small ? .52 : .55 : .4)), PH = mini ? Math.max(34, Math.min(62, H * .17)) : small ? 60 : Math.min(104, Math.max(70, H * .125));
       room = opt.tags && H < 300 ? 0 : Math.max(1, Math.floor((H - xh - ribbon - minP) / PH));
       const panes = [...on].filter(k => !IND[k].over).slice(mini || !room ? 0 : -room).slice(0, room), PB = H - xh - panes.length * PH - ribbon - (ribbon ? 8 : 0), B = PB - 6;
       const PW = W - R, step = PW / (N + ahead), x = i => (i + .5) * step, bw = Math.max(1, step * .7), cut = a => a.slice(k0, end);
@@ -401,16 +404,17 @@
         if (!two) see(e) };
       s.onpointerup = s.onpointercancel = e => { pt.delete(e.pointerId); if (pt.size < 2) two = null; drag = null; s.classList.remove('pan'); if (e.pointerType !== 'mouse') off() };
       // 아이패드: 길게 누를 때 뜨는 글자 고르기, 돋보기, 메뉴를 막는다
-      s.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault() }, {passive: false}); s.oncontextmenu = e => e.preventDefault();
+      s.addEventListener('touchstart', e => { if (e.cancelable && (!root.classList.contains('slim') || e.touches.length > 1)) e.preventDefault() }, {passive: false});   // 휴대폰에서는 위아래로 밀면 쪽이 움직인다
+      s.oncontextmenu = e => e.preventDefault();
       s.onpointerleave = e => { if (!drag && e.pointerType === 'mouse') off() };
       s.onwheel = e => { if (!G) return; e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { end = Math.max(n, Math.min(C().c.length, end + Math.round(e.deltaX / G.step))); draw() } else zoom(e.deltaY > 0 ? 1.12 : .89, pos(e)[0]) };
       s.onkeydown = e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d && G) { e.preventDefault(); cross((at < 0 ? G.N : at) + d) } if (e.key === 'Escape' && at >= 0) { e.stopPropagation(); off() } if ('+-='.includes(e.key) && G) zoom(e.key === '-' ? 1.15 : .87, G.PW) }; s.onblur = off };
 
     if (mini) { root.onclick = big; root.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); big() } } }
-    size(FIRST[tf]); shell(); let was = el.clientWidth >= 1080 ? 2 : el.clientWidth < 640 ? 0 : 1; paint();
+    size(first()); shell(); let was = el.clientWidth >= 1080 ? 2 : el.clientWidth < 640 ? 0 : 1; paint();
     const ro = new ResizeObserver(() => { const w = el.clientWidth >= 1080 ? 2 : el.clientWidth < 640 ? 0 : 1; if (!mini && w !== was) { was = w; shell() } draw() }); ro.observe(el);
     return {draw, open: big, set: d => { if (d.subject.ticker === T() && !mini) { const tail = end >= C().c.length; o = d; kid?.set(d); if (tail) end = C().c.length; if (at >= 0) late = true; else { side(); draw() } return }   // 보던 자리는 그대로. 손으로 짚고 있으면 뗀 뒤에 그린다
-      o = d; kid?.set(d); if (!frame(o.chart, tf)) tf = 'd'; size(FIRST[tf]); shell(); draw() }, destroy: () => { dead = true; ro.disconnect(); cancelAnimationFrame(raf); root.remove() }};
+      o = d; kid?.set(d); if (!frame(o.chart, tf)) tf = 'd'; size(first()); shell(); draw() }, destroy: () => { dead = true; ro.disconnect(); cancelAnimationFrame(raf); root.remove() }};
   };
   seoksChart.reads = reads; seoksChart.calc = calc; seoksChart.arrows = arrows; seoksChart.RULE = RULE; seoksChart.overlap = overlap; seoksChart.NEAR = NEAR; window.seoksChart = seoksChart;
 })();
