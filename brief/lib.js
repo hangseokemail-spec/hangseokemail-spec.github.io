@@ -92,7 +92,9 @@ function gloss(root) {
       if (!out.length) return;
       out.push(txt.slice(cursor));
       const frag = document.createDocumentFragment();
-      out.forEach(x => { if (typeof x === 'string') frag.appendChild(document.createTextNode(x)); else { const b = document.createElement('button'); b.className = 'term'; b.type = 'button'; b.dataset.k = x.k; b.textContent = x.k; frag.appendChild(b); } });
+      out.forEach(x => { if (typeof x === 'string') frag.appendChild(document.createTextNode(x)); else { const b = document.createElement('button'); b.className = 'term'; b.type = 'button'; b.dataset.k = x.k; b.textContent = x.k;
+        const t = frag.lastChild, m = t && t.nodeType === 3 && t.nodeValue.match(/[(\[‘“'"]$/);   // 여는 괄호와 단추는 한 줄에(단추 앞에서 줄이 갈라진다)
+        if (m) { const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; t.nodeValue = t.nodeValue.slice(0, -1); w.append(m[0], b); frag.appendChild(w); } else frag.appendChild(b); } });
       node.parentNode.replaceChild(frag, node);
     });
   });
