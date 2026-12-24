@@ -3,13 +3,14 @@
 
 12/24 제13호가 12/22 종가로 잠겼다. numfill.stale()은 하루 늦은 값을 봐주고(FRED 때문) 잠금은 그 표시를 막지 않았다.
 - 대표 지수(ANCHORS)가 늦거나 비면 풀 전체가 옛 것 → 언제나 막음. 시세가 들어오면 brief-lock 재시도(3분)가 잠근다.
-- 종목 하나만 늦거나 가운데 거래일이 빠졌으면(거래정지·원천 빈칸) SINGLE_UNTIL까지 막고, 그 뒤에는 그 칸만 '확인 중'으로 비워 잠근다.
+- VIX나 종목 하나만 늦거나 가운데 거래일이 빠졌으면(거래정지·원천 빈칸) SINGLE_UNTIL까지 막고, 그 뒤에는 그 칸만 '확인 중'으로 비워 잠근다.
 - 휴장일·반일장은 core/calendar.json. 반일장도 거래일이라 그날 종가가 있어야 한다.
 - 채권만 쉬는 날(콜럼버스·재향군인의 날)의 금리 지수는 보지 않는다. 한국·환율·선물·해외 지수는 거래일이 달라 여기서 보지 않는다.
 시험: python3 core/brief/tools/test_px_gate.py
 """
 import datetime as dt
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +22,7 @@ import prices  # noqa: E402
 
 HARD = '옛 시세'                # lock.HARD에 든 접두어
 HOLD = '확인 중'
-ANCHORS = ('^GSPC', '^NDX', '^VIX')
+ANCHORS = ('^GSPC', '^NDX')   # ^VIX는 넣지 않는다 — 야후가 그날만 비우면 CBOE 공식값이 하루 늦어 판이 끝까지 막힌다(전략팀 검토)
 BOND = ('^TNX', '^FVX', '^TYX', '^IRX')
 SPAN = {'last': 0, 'date': 0, 'prev': 1, 'd1': 1, 'd5': 5, 'd20': 20}   # 끝에서 몇 거래일이 이어져 있어야 하는 값인가
 PINS = ('spx', 'ndx', 'vix', 'us10y')
@@ -86,7 +87,7 @@ def drop_moves(nums, asof):
             continue
         spec = N.spec_of(str(n.get('tok') or '').split('|')[0].strip())
         if spec and spec['series'].startswith('px:') and is_us(spec['series'][3:]) and problem(spec['series'][3:], asof, SPAN['d20']):
-            n.pop('mv')
+            n['mv'] = None   # 칸을 지우면 화면(lib.js mvOf)이 다른 파일로 다시 계산한다 — None은 '창을 열지 않음'
             out.add(spec['series'][3:])
     return sorted(out)
 
@@ -114,7 +115,28 @@ def pin(nums, asof):
 def hold(nums, single):
     for k, why in single.items():
         n = nums[k]
-        nums[k] = {**{x: n[x] for x in ('tok', 'fmt', 'label', 'src') if x in n}, 'v': None, 'd': HOLD, 'hold': True, 'why': f'{HARD} {why}'}
+        nums[k] = {**{x: n[x] for x in ('tok', 'fmt', 'label', 'src') if x in n}, 'v': None, 'd': HOLD, 'hold': True, 'mv': None, 'why': f'{HARD} {why}'}
+
+
+def held_lines(doc, single):
+    """비운 칸이 괄호 밖에서 문장 뼈대로 쓰인 자리 — '확인 중'이 끼면 뜻이 흔들리므로 편집 진행이 고칠 곳. → [path]"""
+    out = []
+
+    def walk(o, p):
+        if isinstance(o, str):
+            if o.strip('{} ') in single:
+                return   # 숫자 칸 하나 — '확인 중'만 적히면 된다
+            left = re.sub(r'\(\s*\{\{n\d+\}\}\s*\)', '', o)
+            if any('{{%s}}' % k in left for k in single):
+                out.append(p)
+        elif isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, f'{p}.{k}' if p else k)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, f'{p}[{i}]')
+    walk({'front': doc.get('front'), 'brief': doc.get('brief')}, '')
+    return out
 
 
 def wake(now):

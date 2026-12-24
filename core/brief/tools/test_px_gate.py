@@ -52,7 +52,7 @@ pool('2026-12-24')
 assert G.check(nums('2026-12-24', *T), '2026-12-24') == ([], {})
 pool('2026-12-23')
 p, s = G.check(nums('2026-12-24', *T), '2026-12-24')
-assert len(p) == 3 and len(s) == 4, (p, s)
+assert len(p) == 2 and len(s) == 4, (p, s)
 # 종목 하나만 늦음 / 가운데 날이 빠짐(하루 등락만 틀리고 끝 값은 맞음)
 pool('2026-12-24'); pool('2026-12-23', syms=('NVDA',))
 p, s = G.check(nums('2026-12-24', *T), '2026-12-24')
@@ -61,7 +61,7 @@ pool('2026-12-24'); pool('2026-12-24', skip=('2026-12-23',), syms=('^VIX',))
 n = nums('2026-12-24', 'vix|last|num1', 'vix|d1|num2')
 p, s = G.check(n, '2026-12-24')
 assert not p and list(s.values()) == ['^VIX 2026-12-23 빠짐'], s
-assert G.drop_moves(n, '2026-12-24') == ['^VIX'] and not any('mv' in x for x in n.values())
+assert G.drop_moves(n, '2026-12-24') == ['^VIX'] and all(x['mv'] is None for x in n.values())
 # 빈 VIX 날은 CBOE 공식 종가로 풀에 다시 들어간다
 assert vix.overlay_pool({'2026-12-23': 17.35}) == [('2026-12-23', None, 17.35)]
 N._CACHE.clear()
@@ -122,12 +122,35 @@ assert any(e.startswith('옛 시세(종목)') and one in e for e in d['checks'][
 r, d = lock('c2', '08:41', '--allow')
 assert not any(e.startswith('옛 시세') for e in d['checks']['hard'])
 assert {x['d'] for x in d['nums'].values() if (x.get('tok') or '').startswith(f'px:{one}|')} == {'확인 중'}
+# VIX만 늦음(지수·종목은 기준일 종가): 08:40까지 기다리고 그 뒤엔 VIX 칸만 비워 잠근다
+pool('2026-12-24', syms=syms); pool('2026-12-23', syms=('^VIX',))
+assert G.pool_late('2026-12-24') == []
+r, d = lock('v', '08:39')
+assert r.returncode == 1 and d is None and '옛 시세(종목)' in r.stdout
+r, d = lock('v2', '08:41')
+assert r.returncode == 0 and d, r.stdout
+hv = {k: x for k, x in d['nums'].items() if (x.get('tok') or '').startswith('vix|')}
+assert hv and all(x['d'] == '확인 중' and x['v'] is None and x['mv'] is None for x in hv.values())
+assert all(x['d'] != '확인 중' for x in d['nums'].values() if not (x.get('tok') or '').startswith('vix|'))
+assert any(e.startswith('확인 중이 문장 가운데') and 'meaning' in e for e in d['checks']['soft']), d['checks']['soft'][:5]
+# 낸 뒤 fresh-propagate: 아직 옛 값이면 그대로, 기준일 값이 들어오면 채움
+import fresh_propagate as F  # noqa: E402
+d['published_at'] = 'x'
+eh = os.path.join(TMP, 'edhub'); ep = os.path.join(eh, 'core/brief/editions/2026-12-25.json')
+os.makedirs(os.path.dirname(ep)); os.makedirs(os.path.join(eh, 'core/signal/hq/inbox'))
+json.dump(d, open(ep, 'w', encoding='utf-8'), ensure_ascii=False)
+F.HUB = eh
+F.brief('2026-12-25', False)
+now_ = json.load(open(ep, encoding='utf-8'))['nums']
+assert all(now_[k]['d'] == '확인 중' for k in hv)
+pool('2026-12-24', syms=syms); F.brief('2026-12-25', False)
+now_ = json.load(open(ep, encoding='utf-8'))['nums']
+assert all(now_[k]['asof'] == '2026-12-24' and not now_[k].get('hold') and now_[k]['mv'] for k in hv)
 pool('2026-12-23', syms=syms)
 r, d = lock('e', '11:50', '--deadline')
 assert d and all(x['d'] == '확인 중' for x in d['nums'].values() if (x.get('tok') or '').startswith(('px:NVDA|', 'spx|')))
 
 # 08:15 관문 알림
-import fresh_propagate as F  # noqa: E402
 hub = os.path.join(TMP, 'hub')
 os.makedirs(os.path.join(hub, 'core/signal/hq/inbox')); os.makedirs(os.path.join(hub, 'core/tools'))
 os.symlink(os.path.join(ROOT, 'core/publish'), os.path.join(hub, 'core/publish'))

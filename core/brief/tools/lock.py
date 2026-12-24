@@ -705,7 +705,7 @@ def fred_fresh(res):
         res['warns'].append(f'feed-macro 깨우기 실패: {type(e).__name__}')
 
 
-def px_gate(nums, asof, res):
+def px_gate(nums, asof, res, doc=None):
     """옛 시세 관문(px_gate.py, 12/24 제13호가 12/22 종가로 잠긴 뒤). 풀이 늦으면 막고, 종목 하나만 늦으면 SINGLE_UNTIL 뒤부터 그 칸만 비운다.
     풀이 없는 자리(클라우드)와 견본 판은 건너뜀 — 거기서는 숫자를 채우지 않는다."""
     if SRC_SAMPLE or not NUMFILL or not NUMFILL.pool_here():
@@ -717,7 +717,7 @@ def px_gate(nums, asof, res):
     if pool:
         res['errors'].insert(0, f'{G.HARD}(풀) — 기준일 {asof}, 풀 {", ".join(pool)}')
         res.setdefault('checks', {})['px_late'] = pool
-    if pool and not REH and not arg('--src') and G.wake(NOW):
+    if (pool or single) and not REH and not arg('--src') and G.wake(NOW):
         print('옛 시세 — prices-daily를 다시 깨움')
     if not pool:
         G.pin(nums, asof)
@@ -728,6 +728,8 @@ def px_gate(nums, asof, res):
     if single and ('--deadline' in A or (not pool and (NOW.date().isoformat() > ED or NOW.strftime('%H:%M') >= G.SINGLE_UNTIL))):
         G.hold(nums, single)
         res['warns'].append(f'{len(single)}칸을 확인 중으로 비움 — 기준일 {asof}, {names}')
+        for p in G.held_lines(doc or {}, single):
+            res['errors'].append(f'확인 중이 문장 가운데 들어감 {p} — 그 수치를 말하는 문장을 고칠 것(값이 오면 fresh-propagate가 채움)')
     elif single and not pool:
         res['errors'].insert(0, f'{G.HARD}(종목) — 기준일 {asof}, {names} · {G.SINGLE_UNTIL}까지 기다림')
 
@@ -786,7 +788,7 @@ def lock_doc(front, brief, where, state, sd=None):
             ln = f'숫자 빠짐(사실 칸) hot[{i}] — 토큰을 못 채움'
             if not any(x.startswith(f'숫자 빠짐(사실 칸) front.hot[{i}]') for x in res['errors']):
                 res['errors'].append(ln)
-    px_gate(doc['nums'], doc['asof'], res)
+    px_gate(doc['nums'], doc['asof'], res, doc)
     res['checks']['missing'] = sum(t.count(MISSING) for _, t in texts([doc['front'], doc['brief']]))
     if res['checks']['missing']:
         res['checks']['nums'] = 'bad'

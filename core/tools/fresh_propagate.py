@@ -140,11 +140,14 @@ def brief(date, dry):
         print('시세 풀이 없는 자리(클라우드) — 서버에서만 돈다')
         return 0
     asof = ed.get('asof') or (ed.get('checks') or {}).get('numfill', {}).get('asof_us')
+    import px_gate  # noqa: E402 — 옛 시세 관문과 같은 잣대
     changes, flips = [], []
     for k, n in (ed.get('nums') or {}).items():
         tok = (n or {}).get('tok') or ''
         if not tok or tok.startswith('card:'):
             continue                       # 카드 숫자는 원문 인용 — 풀 값이 아님
+        if (n or {}).get('hold') and px_gate.check({k: n}, asof)[1]:
+            continue                       # '확인 중'으로 비운 칸은 기준일 값이 들어온 뒤에만 채운다
         new, err = numfill.resolve(tok, asof)
         if err or not new or str(new.get('d')) == str(n.get('d')):
             continue
@@ -158,9 +161,8 @@ def brief(date, dry):
             flips.append(row)              # 부호가 뒤집힘 — 글이 '올랐다/내렸다'로 어긋날 수 있음
             continue
         new['tok'] = tok
-        ed['nums'][k] = {**{x: v for x, v in n.items() if x != 'mv'}, **new}
+        ed['nums'][k] = {**{x: v for x, v in n.items() if x not in ('mv', 'hold', 'why')}, **new}
         changes.append(row)
-    import px_gate  # noqa: E402 — 옛 시세 관문과 같은 잣대
     nums = ed.get('nums') or {}
     if not px_gate.pool_late(asof):   # 변화 폭 창(mv)도 풀 최신 값으로 — 거래일이 빠진 계열은 손대지 않음
         for name in px_gate.pin(nums, asof):
