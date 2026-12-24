@@ -28,15 +28,15 @@ BOT_BANDS = [(25, "바닥 미확인", (0, 20)), (50, "바닥 시도 중", (20, 4
 
 # ───────────────────────── 종목: 날짜마다(모델·검증용) ─────────────────────────
 def sepa_series(df, f):
-    """stock_features 안에서 부른다. f에는 d50·tt_score 등이 이미 있다. 새 열을 f에 더한다."""
-    c, h, l, v = df.close, df.high, df.low, df.volume.astype(float)
+    """features.window_part 안에서 부른다. df: 종가·고가·저가·거래량 표(날짜 × 종목), f: 특징 이름 → 표(tt_score 등이 이미 있다). 새 특징을 f에 더한다."""
+    c, h, l, v = df["close"], df["high"], df["low"], df["volume"].astype(float)
     ma50, ma150, ma200 = c.rolling(50).mean(), c.rolling(150).mean(), c.rolling(200).mean()
     av50 = v.rolling(50).mean()
     # IBD식 RS 원점수(최근 3개월 두 배 가중) — 순위(1~99)는 build가 날짜마다 매긴다
     f["rs_raw"] = 2 * (c / c.shift(63) - 1) + (c / c.shift(126) - 1) + (c / c.shift(189) - 1) + (c / c.shift(252) - 1)
     # 스테이지(1 바닥 다지기 · 2 상승 · 3 천정 · 4 하락)
     s200 = ma200 / ma200.shift(21) - 1
-    st = pd.Series(1.0, index=c.index)
+    st = c * 0 + 1.0
     st[(c < ma200) & (s200 < 0)] = 4
     st[(f["tt_score"] >= 6) & (s200 > 0) & (c > ma150)] = 2
     r12 = c / c.shift(252) - 1
