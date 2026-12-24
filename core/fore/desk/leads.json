@@ -1,11 +1,12 @@
 {
  "about": "도장 자리의 자료이자 방아쇠 달력. 정부 원문에서 날짜를 확인한 것만 적는다.",
- "checked": "2026-12-22",
+ "checked": "2026-12-25",
  "rows": [
   {"id": "cn178", "d": "2027-01-09", "name": "중국산 178개 품목의 관세 면제 만료", "fact": "무역대표부가 11월 10일 모든 면제 178개를 1월 9일 밤 11시 59분까지 다시 늘렸다. 이 면제는 2024년 5월 뒤로 여러 번 늘려 왔다.", "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22925.htm"},
   {"id": "affil", "d": "2027-01-10", "name": "수출통제를 계열사까지 넓히는 규칙의 유예 만료", "fact": "상무부가 2025년 9월에 낸 규칙의 시행을 멈춰 두었고, 11월 9일에 끝날 유예를 1월 10일까지 한 번 더 늘렸다.", "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-09/pdf/2026-22793.pdf"},
   {"id": "fomc", "d": "2027-01-27", "name": "연준 회의", "fact": "12월 9일 만장일치로 0.25%p 올려 4.00~4.25%로 정했다. 2027년 말 전망의 가운데값은 9월 4.1%에서 12월 4.6%로 높아졌다. 다음 결정은 1월 27일, 3월 17일, 4월 28일, 6월 9일이다.", "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"},
   {"id": "remote", "d": "2027-02-17", "name": "중국에 첨단 칩을 원격으로 빌려주던 데이터센터의 유예 만료", "fact": "11월 19일에 이미 빌려주던 데이터센터는 90일, 곧 2월 17일까지 상무부의 허가를 받아야 계속할 수 있다. 새로 시작하는 곳에는 유예가 없다.", "url": "https://www.bis.gov/media/documents/faq-12.1.2026.pdf"},
-  {"id": "cr", "d": "2027-03-19", "name": "임시예산 만료", "fact": "12월에 서명된 법은 의회, 군 건설, 보훈 부처에만 한 해 예산을 주고 나머지 부처는 3월 19일까지의 임시예산을 받았다.", "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"}
+  {"id": "cr", "d": "2027-03-19", "name": "임시예산 만료", "fact": "12월에 서명된 법은 의회, 군 건설, 보훈 부처에만 한 해 예산을 주고 나머지 부처는 3월 19일까지의 임시예산을 받았다.", "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"},
+  {"id": "truce", "d": "2027-07-10", "name": "미중 무역 휴전의 만료", "fact": "중국 상무부가 12월 24일, 두 나라가 2025년 10월에 합의한 조치의 기한을 1월 10일에서 7월 10일로 여섯 달 늘렸다고 발표했다. 발표문에 관세 면제 178개나 수출통제 계열사 규칙은 나오지 않는다. 미국 쪽의 관보도 아직 없다.", "url": "https://www.mofcom.gov.cn/xwfb/xwfyrth/art/2026/art_ea05399281f4491ca83e45098ee11663.html"}
  ]
 }

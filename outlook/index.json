@@ -1,307 +1,229 @@
 {
- "made": "2026-12-22T14:47:23+09:00",
- "latest": "2026-12-21",
- "word": "반도체에서 가장 크게 갈렸습니다. 석 달 안에 시장을 이길 확률을 장부는 67%, 먼바다는 37%로 보았습니다. 데스크는 다음 실적이 먼저 온다는 장부의 글을 싣되 확률은 59%까지만 올렸습니다. 내년 전망은 끝을 가장 밝게 본 옛길 대신, 도중의 흔들림을 경고한 물길에게 맡겼습니다.",
+ "made": "2026-12-25T07:28:42+09:00",
+ "latest": "2026-12-24",
+ "word": "이번 주에는 반도체에서 가장 크게 갈렸다. 연말까지 시장을 앞설 확률을 장부는 59%, 북적은 41%로 봤다. 데스크는 어느 쪽도 뚜렷하지 않다고 보고, 매일 확인할 수 있는 자금 사정을 살핀 물길의 글을 골랐다. 이번 호는 기자 여섯 명이 답했다.",
  "spread": {
-  "n": 8,
-  "questions": 77,
-  "gap": 8.7,
-  "eff": 1.7,
-  "same_side": 0.67,
+  "n": 6,
+  "questions": 37,
+  "gap": 9.8,
+  "eff": 1.3,
+  "same_side": 0.77,
   "twins": [],
   "pairs": [
    {
     "a": "bukjeok",
     "b": "jangbu",
-    "gap": 4.3,
-    "alike": 0.87
+    "gap": 5.7,
+    "alike": 0.89
    },
    {
     "a": "bukjeok",
-    "b": "yetgil",
-    "gap": 4.8,
-    "alike": 0.74
+    "b": "wolgeup",
+    "gap": 6.4,
+    "alike": 0.93
    },
    {
     "a": "jangbu",
-    "b": "yetgil",
-    "gap": 4.8,
-    "alike": 0.73
-   },
-   {
-    "a": "geokkuro",
-    "b": "mulgil",
-    "gap": 5.0,
+    "b": "wolgeup",
+    "gap": 6.4,
     "alike": 0.94
    },
    {
     "a": "geokkuro",
     "b": "gongsa",
-    "gap": 5.1,
+    "gap": 6.6,
     "alike": 0.92
-   },
-   {
-    "a": "gongsa",
-    "b": "mulgil",
-    "gap": 5.9,
-    "alike": 0.92
-   },
-   {
-    "a": "bukjeok",
-    "b": "wolgeup",
-    "gap": 6.3,
-    "alike": 0.81
-   },
-   {
-    "a": "jangbu",
-    "b": "wolgeup",
-    "gap": 6.4,
-    "alike": 0.75
-   },
-   {
-    "a": "wolgeup",
-    "b": "yetgil",
-    "gap": 6.4,
-    "alike": 0.49
    },
    {
     "a": "mulgil",
     "b": "wolgeup",
-    "gap": 7.1,
-    "alike": 0.75
+    "gap": 7.4,
+    "alike": 0.86
+   },
+   {
+    "a": "geokkuro",
+    "b": "mulgil",
+    "gap": 7.6,
+    "alike": 0.94
+   },
+   {
+    "a": "gongsa",
+    "b": "jangbu",
+    "gap": 8.7,
+    "alike": 0.76
+   },
+   {
+    "a": "gongsa",
+    "b": "mulgil",
+    "gap": 9.2,
+    "alike": 0.92
    },
    {
     "a": "bukjeok",
     "b": "gongsa",
-    "gap": 7.5,
-    "alike": 0.65
+    "gap": 10.5,
+    "alike": 0.9
    },
    {
     "a": "geokkuro",
     "b": "wolgeup",
-    "gap": 8.0,
-    "alike": 0.71
+    "gap": 11.4,
+    "alike": 0.81
    },
    {
     "a": "gongsa",
-    "b": "jangbu",
-    "gap": 8.1,
-    "alike": 0.51
+    "b": "wolgeup",
+    "gap": 11.6,
+    "alike": 0.89
    },
    {
     "a": "bukjeok",
     "b": "mulgil",
-    "gap": 8.4,
-    "alike": 0.7
-   },
-   {
-    "a": "gongsa",
-    "b": "yetgil",
-    "gap": 8.4,
-    "alike": 0.41
-   },
-   {
-    "a": "gongsa",
-    "b": "wolgeup",
-    "gap": 8.6,
-    "alike": 0.77
-   },
-   {
-    "a": "bukjeok",
-    "b": "geokkuro",
-    "gap": 9.0,
-    "alike": 0.67
-   },
-   {
-    "a": "mulgil",
-    "b": "yetgil",
-    "gap": 9.1,
-    "alike": 0.52
+    "gap": 12.1,
+    "alike": 0.78
    },
    {
     "a": "geokkuro",
-    "b": "yetgil",
-    "gap": 9.6,
-    "alike": 0.45
+    "b": "jangbu",
+    "gap": 13.2,
+    "alike": 0.64
    },
    {
     "a": "jangbu",
     "b": "mulgil",
-    "gap": 9.7,
-    "alike": 0.57
-   },
-   {
-    "a": "geokkuro",
-    "b": "jangbu",
-    "gap": 9.8,
-    "alike": 0.56
-   },
-   {
-    "a": "meonbada",
-    "b": "mulgil",
-    "gap": 11.0,
-    "alike": 0.81
-   },
-   {
-    "a": "meonbada",
-    "b": "wolgeup",
-    "gap": 12.5,
-    "alike": 0.81
-   },
-   {
-    "a": "bukjeok",
-    "b": "meonbada",
-    "gap": 13.1,
-    "alike": 0.82
-   },
-   {
-    "a": "geokkuro",
-    "b": "meonbada",
     "gap": 13.2,
     "alike": 0.69
    },
    {
-    "a": "jangbu",
-    "b": "meonbada",
-    "gap": 13.7,
-    "alike": 0.7
-   },
-   {
-    "a": "meonbada",
-    "b": "yetgil",
-    "gap": 13.8,
-    "alike": 0.69
-   },
-   {
-    "a": "gongsa",
-    "b": "meonbada",
-    "gap": 13.9,
-    "alike": 0.7
+    "a": "bukjeok",
+    "b": "geokkuro",
+    "gap": 16.6,
+    "alike": 0.78
    }
   ],
   "same_model": {
-   "gap": 6.685,
-   "alike": 0.842
+   "gap": 6.973,
+   "alike": 0.925
   },
   "other_model": {
-   "gap": 9.356,
-   "alike": 0.655
+   "gap": 11.637,
+   "alike": 0.79
   },
   "widest": [
    {
     "q": "chiplaw",
     "lo": [
      "mulgil",
-     0.05
+     0.06
     ],
     "hi": [
-     "jangbu",
-     0.82
+     "geokkuro",
+     0.96
     ]
    },
    {
     "q": "fed_jan",
     "lo": [
      "bukjeok",
-     0.17
+     0.19
     ],
     "hi": [
-     "meonbada",
-     0.87
+     "geokkuro",
+     0.88
+    ]
+   },
+   {
+    "q": "claims240",
+    "lo": [
+     "geokkuro",
+     0.05
+    ],
+    "hi": [
+     "bukjeok",
+     0.61
     ]
    },
    {
     "q": "nvda_rev",
     "lo": [
-     "meonbada",
-     0.42
+     "bukjeok",
+     0.5
     ],
     "hi": [
-     "geokkuro",
-     0.95
+     "gongsa",
+     0.97
     ]
    },
    {
     "q": "debtlimit",
     "lo": [
      "geokkuro",
-     0.13
+     0.08
     ],
     "hi": [
-     "wolgeup",
-     0.65
-    ]
-   },
-   {
-    "q": "fed_jun",
-    "lo": [
      "bukjeok",
-     0.29
-    ],
-    "hi": [
-     "meonbada",
-     0.76
+     0.5
     ]
    },
    {
     "q": "hormuz",
     "lo": [
      "geokkuro",
-     0.08
+     0.1
     ],
     "hi": [
      "bukjeok",
-     0.53
+     0.5
     ]
    },
    {
-    "q": "pce_nov",
+    "q": "fed_jun",
     "lo": [
-     "mulgil",
-     0.42
-    ],
-    "hi": [
-     "wolgeup",
-     0.87
-    ]
-   },
-   {
-    "q": "googl_capex",
-    "lo": [
-     "meonbada",
-     0.48
-    ],
-    "hi": [
      "gongsa",
-     0.88
+     0.33
+    ],
+    "hi": [
+     "geokkuro",
+     0.67
     ]
    },
    {
-    "q": "spx_up.3m",
+    "q": "unemp45",
     "lo": [
-     "meonbada",
+     "geokkuro",
+     0.14
+    ],
+    "hi": [
+     "bukjeok",
+     0.43
+    ]
+   },
+   {
+    "q": "gdp_neg",
+    "lo": [
+     "geokkuro",
+     0.11
+    ],
+    "hi": [
+     "bukjeok",
+     0.35
+    ]
+   },
+   {
+    "q": "unemp43",
+    "lo": [
+     "geokkuro",
+     0.17
+    ],
+    "hi": [
+     "bukjeok",
      0.39
-    ],
-    "hi": [
-     "yetgil",
-     0.78
-    ]
-   },
-   {
-    "q": "cpi_dec",
-    "lo": [
-     "yetgil",
-     0.48
-    ],
-    "hi": [
-     "mulgil",
-     0.85
     ]
    }
   ]
  },
  "desk": {},
- "first_due": "2026-12-23",
+ "first_due": "2026-12-31",
  "staff": [
   {
    "id": "mulgil",
@@ -314,23 +236,19 @@
    "from": "2026-12-22",
    "mentor": null,
    "model": "클로드 오퍼스",
-   "wins": 1,
+   "wins": 2,
    "now": {
-    "year": 0.57,
+    "year": null,
     "titles": [
      [
-      "month",
-      "연준이 붓는 돈보다 재무부가 뺄 돈이 크다"
-     ],
-     [
-      "year",
-      "2027년, 비싼 돈이 주식을 시험한다"
+      "week",
+      "연말 증시, 돈줄은 좁아도 막히지 않는다"
      ]
     ]
    },
-   "n": 0,
+   "n": 1,
    "issues": 0,
-   "brier": null,
+   "brier": 0.3364,
    "vs": null
   },
   {
@@ -345,22 +263,10 @@
    "mentor": null,
    "model": "제미나이 네온",
    "wins": 0,
-   "now": {
-    "year": 0.81,
-    "titles": [
-     [
-      "week",
-      "급반등 뒤 첫 주, 숨 고르기 속 약한 오름세"
-     ],
-     [
-      "year",
-      "중간에 흔들려도 연말엔 완만히 오르는 해"
-     ]
-    ]
-   },
-   "n": 0,
+   "now": null,
+   "n": 1,
    "issues": 0,
-   "brier": null,
+   "brier": 0.2704,
    "vs": null
   },
   {
@@ -376,21 +282,17 @@
    "model": "GPT 아스트라",
    "wins": 1,
    "now": {
-    "year": 0.74,
+    "year": null,
     "titles": [
      [
-      "quarter",
-      "반도체는 벌 돈에 비해 너무 내렸습니다"
-     ],
-     [
-      "year",
-      "내년 미국 증시, 두 회사의 장부가 무겁다"
+      "week",
+      "반도체 반등, D램 51달러에 달렸다"
      ]
     ]
    },
-   "n": 0,
+   "n": 1,
    "issues": 0,
-   "brier": null,
+   "brier": 0.25,
    "vs": null
   },
   {
@@ -405,22 +307,10 @@
    "mentor": null,
    "model": "제미나이 네온",
    "wins": 0,
-   "now": {
-    "year": 0.51,
-    "titles": [
-     [
-      "month",
-      "해협 불씨와 칩 법안, 한 달 시장은 흔들립니다"
-     ],
-     [
-      "quarter",
-      "석 달의 시험대, 유가 100달러와 칩 법안의 청구서"
-     ]
-    ]
-   },
-   "n": 0,
+   "now": null,
+   "n": 1,
    "issues": 0,
-   "brier": null,
+   "brier": 0.2704,
    "vs": null
   },
   {
@@ -436,21 +326,17 @@
    "model": "클로드 오퍼스",
    "wins": 0,
    "now": {
-    "year": 0.64,
+    "year": null,
     "titles": [
      [
       "week",
-      "비관은 이미 끝났고, 연말 매수도 다 압니다"
-     ],
-     [
-      "quarter",
-      "모두가 낙관하는 2027년, 첫 석 달은 다릅니다"
+      "산타의 매수는 이미 다녀갔다"
      ]
     ]
    },
-   "n": 0,
+   "n": 1,
    "issues": 0,
-   "brier": null,
+   "brier": 0.1444,
    "vs": null
   },
   {
@@ -466,21 +352,17 @@
    "model": "GPT 아스트라",
    "wins": 1,
    "now": {
-    "year": 0.73,
+    "year": null,
     "titles": [
      [
       "week",
-      "연기금은 살 차례, 반도체는 쉴 차례"
-     ],
-     [
-      "month",
-      "연말 7,250선에 몰린 하락 보험"
+      "연말 나흘, 살 기관은 남고 오르면 매물"
      ]
     ]
    },
-   "n": 0,
+   "n": 1,
    "issues": 0,
-   "brier": null,
+   "brier": 0.25,
    "vs": null
   },
   {
@@ -496,21 +378,17 @@
    "model": "클로드 오퍼스",
    "wins": 0,
    "now": {
-    "year": 0.62,
+    "year": null,
     "titles": [
      [
-      "quarter",
-      "주문은 넘치는데 돈줄이 짧아졌습니다"
-     ],
-     [
-      "year",
-      "2027년, 공사비 청구서가 옵니다"
+      "week",
+      "연말 반도체, 주문보다 돈줄을 보라"
      ]
     ]
    },
-   "n": 0,
+   "n": 1,
    "issues": 0,
-   "brier": null,
+   "brier": 0.2704,
    "vs": null
   },
   {
@@ -526,91 +404,28 @@
    "model": "GPT 아스트라",
    "wins": 1,
    "now": {
-    "year": 0.69,
+    "year": null,
     "titles": [
      [
       "week",
-      "실업수당 18만 건, 한 번 더 보겠습니다"
-     ],
-     [
-      "month",
-      "월급은 덜 사 주지만 외식은 늘었습니다"
+      "월급은 들어오고 주유비는 줄어든다"
      ]
     ]
    },
-   "n": 0,
+   "n": 1,
    "issues": 0,
-   "brier": null,
+   "brier": 0.0169,
    "vs": null
   }
  ],
- "split": [
-  {
-   "title": "S&P 500 상승, 3개월",
-   "desk": 0.671,
-   "p": {
-    "bukjeok": 0.61,
-    "geokkuro": 0.54,
-    "gongsa": 0.57,
-    "jangbu": 0.65,
-    "meonbada": 0.39,
-    "mulgil": 0.52,
-    "wolgeup": 0.59,
-    "yetgil": 0.78
-   }
-  },
-  {
-   "title": "반도체가 시장보다 나음, 3개월",
-   "desk": 0.59,
-   "p": {
-    "bukjeok": 0.51,
-    "geokkuro": 0.54,
-    "gongsa": 0.43,
-    "jangbu": 0.67,
-    "meonbada": 0.37,
-    "mulgil": 0.45,
-    "wolgeup": 0.5,
-    "yetgil": 0.55
-   }
-  },
-  {
-   "title": "S&P 500 상승, 연말",
-   "desk": 0.68,
-   "p": {
-    "bukjeok": 0.73,
-    "geokkuro": 0.64,
-    "gongsa": 0.62,
-    "jangbu": 0.74,
-    "meonbada": 0.51,
-    "mulgil": 0.57,
-    "wolgeup": 0.69,
-    "yetgil": 0.81
-   }
-  },
-  {
-   "title": "최근 저점 붕괴, 6개월",
-   "desk": 0.43,
-   "p": {
-    "bukjeok": 0.46,
-    "geokkuro": 0.46,
-    "gongsa": 0.43,
-    "jangbu": 0.43,
-    "meonbada": 0.61,
-    "mulgil": 0.47,
-    "wolgeup": 0.43,
-    "yetgil": 0.44
-   }
-  }
- ],
+ "split": [],
  "filed": [
   "bukjeok",
   "geokkuro",
   "gongsa",
   "jangbu",
-  "meonbada",
   "mulgil",
-  "wolgeup",
-  "yetgil"
+  "wolgeup"
  ],
  "gone": [],
  "bench": [
@@ -626,18 +441,6 @@
   }
  ],
  "spx": [
-  [
-   "2025-04-22",
-   5287.76
-  ],
-  [
-   "2025-04-23",
-   5375.86
-  ],
-  [
-   "2025-04-24",
-   5484.77
-  ],
   [
    "2025-04-25",
    5525.21
@@ -2305,12 +2108,236 @@
   [
    "2026-12-21",
    7349.16
+  ],
+  [
+   "2026-12-22",
+   7318.07
+  ],
+  [
+   "2026-12-23",
+   7378.44
+  ],
+  [
+   "2026-12-24",
+   7430.93
   ]
  ],
  "issues": [
-  "2026-12-21"
+  "2026-12-21",
+  "2026-12-24"
  ],
  "reports": [
+  {
+   "kind": "week",
+   "about": "",
+   "lead": "mulgil",
+   "title": "연말 증시, 자금 사정은 빠듯해도 고비는 넘겼다",
+   "line": "12월 31일 S&P 500이 7,431보다 높을 확률 57%. 큰 움직임은 드물 것이다",
+   "body": [
+    "S&P 500은 12월 31일 7,431보다 조금 높은 곳에서 끝날 가능성이 더 크다. 확률은 57%다. 2% 넘게 올라 7,580을 넘을 확률은 14%, 2% 넘게 내려 7,282를 밑돌 확률은 11%다.",
+    "돈을 빌려주는 쪽이 다시 문을 열었다. 신용이 낮은 기업이 국채보다 더 내는 금리인 하이일드 스프레드는 12월 15일 3.91%포인트에서 22일 3.58%포인트로 좁혀졌다. 재무부도 시장에 돈을 돌려줄 차례다. 연준에 맡긴 현금이 16일 9,244억 달러였는데 연말 목표는 8,500억 달러다. 다만 일부는 이미 풀렸을 수 있다.",
+    "가장 센 반론은 돈의 양이다. 은행이 연준에 맡긴 돈은 16일까지 한 주에 1,234억 달러 줄었고 1월에는 금리가 또 오를 수 있다. 그래서 큰 상승은 기대하지 않는다.",
+    "확인할 숫자는 둘이다. 30일까지 하이일드 스프레드가 3.75%포인트를 넘으면 새로 사는 일을 멈춘다. 31일 아침에 나오는 하루짜리 담보대출 금리(SOFR)가 4.35%를 넘으면 빚으로 산 주식부터 줄인다. 두 값이 주가보다 먼저 움직인다는 통계는 아직 없다."
+   ],
+   "prepare": [
+    "빚을 내 산 주식의 비중을 먼저 확인한다",
+    "하이일드 스프레드를 매일 한 번 적어 둔다",
+    "1월에 쓸 현금은 연말 전에 따로 떼어 둔다"
+   ],
+   "careful": [
+    "거래가 적은 연말의 하루 급등락을 추세로 읽지 않는다",
+    "31일 하루의 자금 금리 상승만으로 위기라 보지 않는다"
+   ],
+   "watch": [
+    {
+     "d": "2026-12-29",
+     "what": "재무부 계좌가 8,800억 달러 아래인지"
+    },
+    {
+     "d": "2026-12-30",
+     "what": "하이일드 스프레드 3.75%p 여부"
+    },
+    {
+     "d": "2026-12-31",
+     "what": "30일 치 SOFR와 국채 대금 결제"
+    }
+   ],
+   "trigger": [
+    {
+     "id": "spx_up.1w",
+     "what": "하이일드 스프레드 3.75%p 이상",
+     "by": "2026-12-30",
+     "then": 0.42,
+     "do": "새로 사는 일을 멈춘다",
+     "from": 0.55,
+     "name": "S&P 500 상승"
+    },
+    {
+     "id": "vix20.1w",
+     "what": "30일 치 SOFR 4.35% 이상",
+     "by": "2026-12-31",
+     "then": 0.14,
+     "do": "빚으로 산 몫부터 줄인다",
+     "from": 0.07,
+     "name": "공포지수 20"
+    }
+   ],
+   "wrong_if": "12월 31일 S&P 500 종가가 7,431 이하이면 방향이 틀린 것이고, 7,282보다 낮거나 7,580보다 높으면 큰 움직임이 드물다는 판단도 틀린 것이다.",
+   "against": {
+    "by": "geokkuro",
+    "text": "연말에 기관이 산다는 것은 모두가 안다. JP모건은 분기 말 매수의 대부분이 12월 21일 주에 끝난다고 봤다. 공포지수가 14.82까지 내려 안도도 이미 주가에 들어 있다. 7,431을 넘을 확률은 47%로 본다."
+   },
+   "why_lead": "돈을 빌리는 금리는 매일 확인할 수 있고, 얼마를 넘으면 무엇을 멈출지 숫자와 날짜로 적었다. 한 주 뒤 맞고 틀림도 분명히 갈린다.",
+   "sources": [
+    {
+     "name": "연준 H.4.1(12월 17일 발표, 지급준비금과 재무부 계좌)",
+     "url": "https://www.federalreserve.gov/releases/h41/current/"
+    },
+    {
+     "name": "미 재무부 차입 계획(12월 말과 3월 말 현금 잔액 가정)",
+     "url": "https://home.treasury.gov/news/press-releases/sb0675"
+    },
+    {
+     "name": "BigGo Finance(연말 담보대출 금리, 연준 국채 매입, 부채한도)",
+     "url": "https://finance.biggo.com/news/81ed0ae6-a6c2-440d-ba44-117a4542f684"
+    },
+    {
+     "name": "Au79 Macro Research(하이일드 스프레드 추이, 국채 결제 일정)",
+     "url": "https://martyau79.substack.com/p/21dec2026-traditional-markets-and"
+    }
+   ],
+   "no": 2,
+   "h": "1w",
+   "from": "2026-12-24",
+   "due": "2026-12-31",
+   "asof": "2026-12-24",
+   "branch": {
+    "start": 7430.9302,
+    "hi": 7579.5488,
+    "lo": 7282.3116,
+    "rows": [
+     {
+      "name": "크게 오름",
+      "p": 0.138,
+      "range": "7,580 위",
+      "tone": "good"
+     },
+     {
+      "name": "조금 오름",
+      "p": 0.428,
+      "range": "7,431~7,580",
+      "tone": "good"
+     },
+     {
+      "name": "조금 내림",
+      "p": 0.323,
+      "range": "7,282~7,431",
+      "tone": "bad"
+     },
+     {
+      "name": "크게 내림",
+      "p": 0.111,
+      "range": "7,282 아래",
+      "tone": "bad"
+     }
+    ],
+    "end": null,
+    "hit": null
+   },
+   "versus": null,
+   "items": [
+    {
+     "id": "2026-12-24/semi_rel.1w",
+     "short": "반도체가 시장보다 나음",
+     "title": "2026년 12월 31일까지 반도체(SMH)가 시장(SPY)보다 더 번다",
+     "p": 0.52,
+     "base": 0.536,
+     "tone": "good",
+     "due": "2026-12-31",
+     "hit": null
+    },
+    {
+     "id": "2026-12-24/oil_rise.1w",
+     "short": "유가 오름",
+     "title": "2026년 12월 31일에 브렌트유가 88.22달러보다 비싸다",
+     "p": 0.509,
+     "base": 0.516,
+     "tone": "bad",
+     "due": "2026-12-31",
+     "hit": null
+    },
+    {
+     "id": "2026-12-24/krw_dn.1w",
+     "short": "원화 강세",
+     "title": "2026년 12월 31일에 원/달러 환율이 지금보다 낮다",
+     "p": 0.5,
+     "base": 0.499,
+     "tone": "bad",
+     "due": "2026-12-31",
+     "hit": null
+    },
+    {
+     "id": "2026-12-24/y10_rise.1w",
+     "short": "10년 금리 오름",
+     "title": "2026년 12월 31일에 10년 금리가 5.03%보다 높다",
+     "p": 0.481,
+     "base": 0.476,
+     "tone": "bad",
+     "due": "2026-12-31",
+     "hit": null
+    },
+    {
+     "id": "2026-12-24/spx_newlow.1w",
+     "short": "최근 저점 붕괴",
+     "title": "2026년 12월 31일까지 S&P 500이 최근 저점 6,893선을 깬다",
+     "p": 0.01,
+     "base": 0.01,
+     "tone": "bad",
+     "due": "2026-12-31",
+     "hit": null
+    },
+    {
+     "id": "2026-12-24/gold_up.1w",
+     "short": "금 상승",
+     "title": "2026년 12월 31일에 금(GLD)이 지금보다 높다",
+     "p": 0.528,
+     "base": 0.537,
+     "tone": "good",
+     "due": "2026-12-31",
+     "hit": null
+    },
+    {
+     "id": "2026-12-24/soft_rel.1w",
+     "short": "소프트웨어가 나음",
+     "title": "2026년 12월 31일까지 소프트웨어(IGV)가 시장(SPY)보다 더 번다",
+     "p": 0.531,
+     "base": 0.537,
+     "tone": "good",
+     "due": "2026-12-31",
+     "hit": null
+    },
+    {
+     "id": "2026-12-24/energy_rel.1w",
+     "short": "에너지주가 나음",
+     "title": "2026년 12월 31일까지 에너지주(XLE)가 시장(SPY)보다 더 번다",
+     "p": 0.495,
+     "base": 0.498,
+     "tone": "good",
+     "due": "2026-12-31",
+     "hit": null
+    },
+    {
+     "id": "2026-12-24/small_rel.1w",
+     "short": "중소형주가 나음",
+     "title": "2026년 12월 31일까지 중소형주(IWM)가 시장(SPY)보다 더 번다",
+     "p": 0.489,
+     "base": 0.49,
+     "tone": "good",
+     "due": "2026-12-31",
+     "hit": null
+    }
+   ]
+  },
   {
    "kind": "year",
    "lead": "mulgil",
@@ -3376,6 +3403,18 @@
      [
       "2026-12-21",
       100.0
+     ],
+     [
+      "2026-12-22",
+      95.62
+     ],
+     [
+      "2026-12-23",
+      96.55
+     ],
+     [
+      "2026-12-24",
+      95.15
      ]
     ]
    },
@@ -3760,7 +3799,7 @@
      "base": null,
      "tone": "bad",
      "due": "2026-12-23",
-     "hit": null
+     "hit": 1
     },
     {
      "id": "2026-12-21/semi_rel.1w",

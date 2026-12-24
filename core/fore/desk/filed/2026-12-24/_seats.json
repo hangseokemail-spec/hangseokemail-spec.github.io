@@ -1,0 +1,438 @@
+{
+ "asof": "2026-12-24",
+ "at": "2026-12-25T07:20:21+09:00",
+ "own": {
+  "seoryu": [
+   {
+    "id": "co01.6m",
+    "title": "6월까지 가 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   },
+   {
+    "id": "co02.6m",
+    "title": "6월까지 나 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   },
+   {
+    "id": "co03.6m",
+    "title": "6월까지 다 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   },
+   {
+    "id": "co04.6m",
+    "title": "6월까지 라 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   },
+   {
+    "id": "co05.6m",
+    "title": "6월까지 마 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   },
+   {
+    "id": "co06.6m",
+    "title": "6월까지 바 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   },
+   {
+    "id": "co07.6m",
+    "title": "6월까지 사 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   },
+   {
+    "id": "co08.6m",
+    "title": "6월까지 아 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   },
+   {
+    "id": "co09.6m",
+    "title": "6월까지 자 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   },
+   {
+    "id": "co10.6m",
+    "title": "6월까지 차 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   },
+   {
+    "id": "co11.6m",
+    "title": "6월까지 카 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   },
+   {
+    "id": "co12.6m",
+    "title": "6월까지 타 회사 주식이 시장(SPY)보다 더 번다",
+    "base": 0.48
+   }
+  ],
+  "dojang": [
+   {
+    "id": "law0",
+    "title": "1월 10일까지 중국산 178개 품목의 관세 면제가 또 늘어난다",
+    "base": null
+   },
+   {
+    "id": "law1",
+    "title": "1월 10일까지 수출통제 계열사 규칙의 유예가 또 늘어난다",
+    "base": null
+   },
+   {
+    "id": "law2",
+    "title": "1월 27일에 연준이 금리를 올린다",
+    "base": null
+   },
+   {
+    "id": "law3",
+    "title": "6월 9일 회의가 끝났을 때 연준 금리 윗값이 4.75% 이상이다",
+    "base": null
+   },
+   {
+    "id": "law4",
+    "title": "2월 17일까지 원격 칩 임대의 유예 기한이 늘어난다",
+    "base": null
+   },
+   {
+    "id": "law5",
+    "title": "3월 20일에 예산이 끊겨 정부 일부가 문을 닫는다",
+    "base": null
+   }
+  ],
+  "gwangjang": [
+   {
+    "id": "NVDA.beat",
+    "title": "열 거래일 뒤 NVDA 주식이 시장(SPY)보다 더 벌었다",
+    "base": 0.542
+   },
+   {
+    "id": "NVDA.jump",
+    "title": "열 거래일 안에 NVDA 종가가 지금보다 위로든 아래로든 10% 넘게 움직인다",
+    "base": 0.442
+   },
+   {
+    "id": "GOOGL.beat",
+    "title": "열 거래일 뒤 GOOGL 주식이 시장(SPY)보다 더 벌었다",
+    "base": 0.533
+   },
+   {
+    "id": "GOOGL.jump",
+    "title": "열 거래일 안에 GOOGL 종가가 지금보다 위로든 아래로든 10% 넘게 움직인다",
+    "base": 0.166
+   },
+   {
+    "id": "AMZN.beat",
+    "title": "열 거래일 뒤 AMZN 주식이 시장(SPY)보다 더 벌었다",
+    "base": 0.491
+   },
+   {
+    "id": "AMZN.jump",
+    "title": "열 거래일 안에 AMZN 종가가 지금보다 위로든 아래로든 10% 넘게 움직인다",
+    "base": 0.214
+   },
+   {
+    "id": "NVO.beat",
+    "title": "열 거래일 뒤 NVO 주식이 시장(SPY)보다 더 벌었다",
+    "base": 0.498
+   },
+   {
+    "id": "NVO.jump",
+    "title": "열 거래일 안에 NVO 종가가 지금보다 위로든 아래로든 10% 넘게 움직인다",
+    "base": 0.214
+   },
+   {
+    "id": "LLY.beat",
+    "title": "열 거래일 뒤 LLY 주식이 시장(SPY)보다 더 벌었다",
+    "base": 0.539
+   },
+   {
+    "id": "LLY.jump",
+    "title": "열 거래일 안에 LLY 종가가 지금보다 위로든 아래로든 10% 넘게 움직인다",
+    "base": 0.181
+   },
+   {
+    "id": "META.beat",
+    "title": "열 거래일 뒤 META 주식이 시장(SPY)보다 더 벌었다",
+    "base": 0.526
+   },
+   {
+    "id": "META.jump",
+    "title": "열 거래일 안에 META 종가가 지금보다 위로든 아래로든 10% 넘게 움직인다",
+    "base": 0.313
+   }
+  ]
+ },
+ "who": {
+  "co01": "AAPL",
+  "co02": "NVDA",
+  "co03": "GOOGL",
+  "co04": "MSFT",
+  "co05": "AMZN",
+  "co06": "TSLA",
+  "co07": "META",
+  "co08": "AVGO",
+  "co09": "WMT",
+  "co10": "MU",
+  "co11": "V",
+  "co12": "AMD"
+ },
+ "seats": {
+  "mulgil": {
+   "model": "claude",
+   "read": "미국 안의 돈은 재무부 잔고 감소와 지준 증가로 조금 늘었지만, 세계 중앙은행 자산이 3년 중 바닥(1 위)까지 줄고 국채 발행도 돈을 빨아들여 앞으로 석 달 돈의 양은 소폭 줄어드는 쪽이다.",
+   "p": {
+    "spx_up.1w": 0.56,
+    "spx_big_dn.1w": 0.13,
+    "spx_up.1m": 0.6,
+    "spx_newlow.1m": 0.1,
+    "spx_big_dn.1m": 0.13,
+    "vix20.1m": 0.22,
+    "vix30.3m": 0.11,
+    "spx_up.3m": 0.65,
+    "spx_ath.3m": 0.45,
+    "spx_dd10.3m": 0.16,
+    "spx_up.6m": 0.7,
+    "spx_dd10.6m": 0.25,
+    "spx_newlow.6m": 0.32,
+    "semi_rel.1m": 0.52,
+    "semi_rel.3m": 0.53,
+    "semi_dd20.3m": 0.15,
+    "semi_dd20.6m": 0.28,
+    "small_rel.1m": 0.5,
+    "small_rel.3m": 0.45,
+    "defen_rel.1m": 0.5,
+    "defen_rel.3m": 0.5,
+    "energy_rel.3m": 0.49,
+    "soft_rel.3m": 0.53,
+    "y10_up.3m": 0.26,
+    "oil_up.3m": 0.35,
+    "gold_up.3m": 0.58,
+    "krw_dn.3m": 0.47
+   }
+  },
+  "bitjaeng": {
+   "model": "astra",
+   "read": "하이일드는 국채보다 석 달간 2.7% 약해졌고, 두 채권의 비율은 3년 중 86백분위에 있지만 60거래일 변화율은 석 달 전 +3.17%에서 하위 7%인 -2.28%로 돌아서 신용에 경고등이 켜졌으며 최근 한 달은 약세가 누그러졌다.",
+   "p": {
+    "spx_up.1w": 0.55,
+    "spx_big_dn.1w": 0.14,
+    "spx_up.1m": 0.57,
+    "spx_newlow.1m": 0.12,
+    "spx_big_dn.1m": 0.16,
+    "vix20.1m": 0.26,
+    "vix30.3m": 0.14,
+    "spx_up.3m": 0.62,
+    "spx_ath.3m": 0.42,
+    "spx_dd10.3m": 0.2,
+    "spx_up.6m": 0.7,
+    "spx_dd10.6m": 0.27,
+    "spx_newlow.6m": 0.34,
+    "semi_rel.1m": 0.54,
+    "semi_rel.3m": 0.56,
+    "semi_dd20.3m": 0.16,
+    "semi_dd20.6m": 0.27,
+    "small_rel.1m": 0.44,
+    "small_rel.3m": 0.39,
+    "defen_rel.1m": 0.54,
+    "defen_rel.3m": 0.54,
+    "energy_rel.3m": 0.49,
+    "soft_rel.3m": 0.55,
+    "y10_up.3m": 0.24,
+    "oil_up.3m": 0.35,
+    "gold_up.3m": 0.61,
+    "krw_dn.3m": 0.5
+   }
+  },
+  "baljaguk": {
+   "model": "claude",
+   "read": "지수는 200일선에 겨우 올라섰고 한 주 반등은 넓었으나, 200일선 위 종목 비율이 3년 중 17 위치에 머물고 반도체가 고점에서 33% 무너진 채 소프트웨어·에너지·방어주로 힘이 옮겨 가는, 속살이 아직 약한 반등장이다.",
+   "p": {
+    "spx_up.1w": 0.55,
+    "spx_big_dn.1w": 0.14,
+    "spx_up.1m": 0.6,
+    "spx_newlow.1m": 0.1,
+    "spx_big_dn.1m": 0.14,
+    "vix20.1m": 0.23,
+    "vix30.3m": 0.11,
+    "spx_up.3m": 0.67,
+    "spx_ath.3m": 0.45,
+    "spx_dd10.3m": 0.15,
+    "spx_up.6m": 0.72,
+    "spx_dd10.6m": 0.24,
+    "spx_newlow.6m": 0.32,
+    "semi_rel.1m": 0.48,
+    "semi_rel.3m": 0.49,
+    "semi_dd20.3m": 0.21,
+    "semi_dd20.6m": 0.33,
+    "small_rel.1m": 0.47,
+    "small_rel.3m": 0.45,
+    "defen_rel.1m": 0.5,
+    "defen_rel.3m": 0.5,
+    "energy_rel.3m": 0.53,
+    "soft_rel.3m": 0.59,
+    "y10_up.3m": 0.24,
+    "oil_up.3m": 0.37,
+    "gold_up.3m": 0.61,
+    "krw_dn.3m": 0.5
+   }
+  },
+  "bukjeok": {
+   "model": "astra",
+   "read": "자산운용사의 미국 10년 국채 선물 순매수가 3년 중 98위까지 쏠려 있어 되감길 때 금리가 뛸 위험이 크다.",
+   "p": {
+    "spx_up.1w": 0.57,
+    "spx_big_dn.1w": 0.12,
+    "spx_up.1m": 0.63,
+    "spx_newlow.1m": 0.08,
+    "spx_big_dn.1m": 0.11,
+    "vix20.1m": 0.18,
+    "vix30.3m": 0.08,
+    "spx_up.3m": 0.71,
+    "spx_ath.3m": 0.5,
+    "spx_dd10.3m": 0.12,
+    "spx_up.6m": 0.75,
+    "spx_dd10.6m": 0.21,
+    "spx_newlow.6m": 0.28,
+    "semi_rel.1m": 0.54,
+    "semi_rel.3m": 0.56,
+    "semi_dd20.3m": 0.12,
+    "semi_dd20.6m": 0.24,
+    "small_rel.1m": 0.52,
+    "small_rel.3m": 0.49,
+    "defen_rel.1m": 0.48,
+    "defen_rel.3m": 0.46,
+    "energy_rel.3m": 0.49,
+    "soft_rel.3m": 0.55,
+    "y10_up.3m": 0.34,
+    "oil_up.3m": 0.35,
+    "gold_up.3m": 0.61,
+    "krw_dn.3m": 0.5
+   }
+  },
+  "jangbu": {
+   "model": "claude",
+   "read": "전체 이익 추정은 석 달 새 오른 회사가 56%로 완만하게 오르는 쪽이고, 그 힘은 반도체(82%)와 정보기술(78%)에 몰려 있으며 소재·경기소비재·필수소비재는 내리고 에너지는 최근 한 달 꺾였다.",
+   "p": {
+    "spx_up.1w": 0.58,
+    "spx_big_dn.1w": 0.11,
+    "spx_up.1m": 0.65,
+    "spx_newlow.1m": 0.07,
+    "spx_big_dn.1m": 0.1,
+    "vix20.1m": 0.17,
+    "vix30.3m": 0.07,
+    "spx_up.3m": 0.74,
+    "spx_ath.3m": 0.53,
+    "spx_dd10.3m": 0.1,
+    "spx_up.6m": 0.78,
+    "spx_dd10.6m": 0.18,
+    "spx_newlow.6m": 0.25,
+    "semi_rel.1m": 0.59,
+    "semi_rel.3m": 0.64,
+    "semi_dd20.3m": 0.1,
+    "semi_dd20.6m": 0.21,
+    "small_rel.1m": 0.5,
+    "small_rel.3m": 0.46,
+    "defen_rel.1m": 0.45,
+    "defen_rel.3m": 0.42,
+    "energy_rel.3m": 0.51,
+    "soft_rel.3m": 0.59,
+    "y10_up.3m": 0.24,
+    "oil_up.3m": 0.35,
+    "gold_up.3m": 0.61,
+    "krw_dn.3m": 0.5
+   }
+  },
+  "seoryu": {
+   "model": "astra",
+   "read": "반도체는 매출과 영업이익률이 함께 뛰었고, 큰 회사 중 차·나·아는 성장과 수익성 개선이 두드러진 반면 바·사는 이익률이 떨어지고 설비투자 부담도 크다.",
+   "p": {
+    "spx_up.1w": 0.57,
+    "spx_big_dn.1w": 0.12,
+    "spx_up.1m": 0.63,
+    "spx_newlow.1m": 0.08,
+    "spx_big_dn.1m": 0.11,
+    "vix20.1m": 0.18,
+    "vix30.3m": 0.08,
+    "spx_up.3m": 0.71,
+    "spx_ath.3m": 0.5,
+    "spx_dd10.3m": 0.12,
+    "spx_up.6m": 0.75,
+    "spx_dd10.6m": 0.21,
+    "spx_newlow.6m": 0.28,
+    "semi_rel.1m": 0.62,
+    "semi_rel.3m": 0.68,
+    "semi_dd20.3m": 0.1,
+    "semi_dd20.6m": 0.2,
+    "small_rel.1m": 0.52,
+    "small_rel.3m": 0.49,
+    "defen_rel.1m": 0.45,
+    "defen_rel.3m": 0.41,
+    "energy_rel.3m": 0.52,
+    "soft_rel.3m": 0.55,
+    "y10_up.3m": 0.24,
+    "oil_up.3m": 0.35,
+    "gold_up.3m": 0.61,
+    "krw_dn.3m": 0.5,
+    "co01.6m": 0.57,
+    "co02.6m": 0.65,
+    "co03.6m": 0.43,
+    "co04.6m": 0.42,
+    "co05.6m": 0.39,
+    "co06.6m": 0.34,
+    "co07.6m": 0.32,
+    "co08.6m": 0.62,
+    "co09.6m": 0.44,
+    "co10.6m": 0.68,
+    "co11.6m": 0.56,
+    "co12.6m": 0.58
+   }
+  },
+  "gongjang": {
+   "model": "claude",
+   "read": "메모리 수출 물량은 3년 중 꼭대기인데 현물 값이 한 달 새 19% 꺾이고 열흘 수출과 난야 매출의 증가세도 식어, 엇갈릴 때는 먼저 꺾인 값을 믿고 반도체를 낮춰 본다.",
+   "p": {
+    "spx_up.1w": 0.57,
+    "spx_big_dn.1w": 0.12,
+    "spx_up.1m": 0.63,
+    "spx_newlow.1m": 0.08,
+    "spx_big_dn.1m": 0.11,
+    "vix20.1m": 0.18,
+    "vix30.3m": 0.08,
+    "spx_up.3m": 0.71,
+    "spx_ath.3m": 0.5,
+    "spx_dd10.3m": 0.12,
+    "spx_up.6m": 0.75,
+    "spx_dd10.6m": 0.21,
+    "spx_newlow.6m": 0.28,
+    "semi_rel.1m": 0.46,
+    "semi_rel.3m": 0.47,
+    "semi_dd20.3m": 0.18,
+    "semi_dd20.6m": 0.31,
+    "small_rel.1m": 0.52,
+    "small_rel.3m": 0.49,
+    "defen_rel.1m": 0.48,
+    "defen_rel.3m": 0.46,
+    "energy_rel.3m": 0.49,
+    "soft_rel.3m": 0.55,
+    "y10_up.3m": 0.24,
+    "oil_up.3m": 0.35,
+    "gold_up.3m": 0.61,
+    "krw_dn.3m": 0.5
+   }
+  },
+  "dojang": {
+   "model": "astra",
+   "read": "미중 휴전은 연장됐지만 1월의 두 유예는 별도 결정이 필요하며, 연장 전례가 없는 원격 칩 임대 규제와 연준의 높아진 금리 전망은 3월까지 부담이다.",
+   "p": {
+    "semi_rel.1m": 0.54,
+    "semi_rel.3m": 0.52,
+    "semi_dd20.3m": 0.15,
+    "y10_up.3m": 0.29,
+    "krw_dn.3m": 0.5,
+    "law0": 0.85,
+    "law1": 0.72,
+    "law2": 0.38,
+    "law3": 0.48,
+    "law4": 0.2,
+    "law5": 0.28
+   }
+  }
+ }
+}
