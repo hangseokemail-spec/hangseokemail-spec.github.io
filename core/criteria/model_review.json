@@ -16,7 +16,8 @@
   "claude-sonnet-4-6",
   "claude-sonnet-5",
   "claude-mythos-5-2",
-  "claude-opus-5-6"
+  "claude-opus-5-6",
+  "claude-sonnet-5-6"
  ],
  "peers_reviewed": [
   "codex-auto-review",
@@ -75,6 +76,14 @@
    "file": "core/criteria/model-review/2026-12-22-claude-opus-5-6.md",
    "fixes": 11,
    "pending_astra": 10,
+   "council": "아니오"
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "at": "2026-12-24",
+   "by": "claude-fable-5-2(의장) + claude-sonnet-5-6(대조)",
+   "file": "core/criteria/model-review/2026-12-24-claude-sonnet-5-6.md",
+   "fixes": 7,
    "council": "아니오"
   }
  ],
