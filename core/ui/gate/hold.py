@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""화면 문의 자물쇠: 검사를 통과한 화면 코드만 seoks.app에 나가게 한다.
+
+배포기(core/tools/deploy_cf.py)가 묶음을 만든 뒤 apply()를 부른다. 검사를 통과하지 못한 앱은 그 앱의 화면 코드(html, js, css)만
+마지막으로 통과한 판으로 되돌리고, 자료(json)와 다른 앱은 그대로 내보낸다. 그래서 급한 자료 갱신은 멈추지 않는다.
+
+장부는 허브의 screen-gate 갈래에 있다(main의 바쁜 푸시와 섞이지 않게 따로 둠).
+  pass/<앱>-<해시>.json   이 화면 코드는 통과했다는 표. PR에서 통과해도 적히므로 병합하면 기다림 없이 나간다
+  good/<앱>/…            마지막으로 통과한 화면 코드의 사본
+  good.json              {앱: {hash, at, commit, by}}
+  last/<앱>.json         마지막 검사 결과(걸린 곳 목록)
+
+쓰는 법: hold.py hash | need [--ledger 폴더] | record <결과 폴더> --ledger 폴더 [--main] | allow <앱> --why "까닭" --ledger 폴더 | apply <묶음 폴더> [--ledger 폴더]
+"""
+import datetime as dt, glob, hashlib, json, os, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+UNITS = json.load(open(os.path.join(HERE, 'units.json'), encoding='utf-8'))
+REPO, BRANCH = 'https://github.com/hangseokemail-spec/hangseokemail-spec.github.io.git', 'screen-gate'
+now = lambda: dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds')
+
+
+def files(root, app):
+    """이 앱의 화면 코드와 빌려 쓰는 코드의 경로(root 기준)."""
+    out = set()
+    for pat in UNITS[app]['own'] + UNITS[app]['uses']:
+        out |= {os.path.relpath(p, root).replace(os.sep, '/') for p in glob.glob(os.path.join(root, pat)) if os.path.isfile(p)}
+    return sorted(out)
+
+
+def read(p):
+    # 배포기가 묶음 안에서 옛 주소를 새 주소로 바꾸므로, 어느 쪽에서 재도 같은 해시가 나오게 맞춘다
+    return open(p, 'rb').read().replace(b'hangseokemail-spec.github.io', b'seoks.app').replace(b'\r\n', b'\n')
+
+
+def code_hash(root, app):
+    h = hashlib.sha1()
+    for f in files(root, app):
+        h.update(f.encode() + b'\0' + hashlib.sha1(read(os.path.join(root, f))).digest())
+    return h.hexdigest()[:16]
+
+
+def load(p, d):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return d
+
+
+def save(p, o):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(o, f, ensure_ascii=False, indent=1)
+
+
+def passed(led, root, app):
+    return os.path.isfile(os.path.join(led, 'pass', f'{app}-{code_hash(root, app)}.json'))
+
+
+def keep_good(led, root, app, by, commit):
+    d = os.path.join(led, 'good', app)
+    shutil.rmtree(d, ignore_errors=True)
+    for f in files(root, app):
+        os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True)
+        shutil.copyfile(os.path.join(root, f), os.path.join(d, f))
+    g = load(os.path.join(led, 'good.json'), {})
+    g[app] = dict(hash=code_hash(root, app), at=now(), commit=commit, by=by)
+    save(os.path.join(led, 'good.json'), g)
+
+
+def held(led, root):
+    """붙잡을 앱. 붙잡힌 앱이 되돌릴 공용 파일을 함께 쓰는 앱도 같이 붙잡는다(새 화면과 옛 부품이 섞이지 않게)."""
+    good = load(os.path.join(led, 'good.json'), {})
+    H = {a for a in UNITS if a in good and not passed(led, root, a)}
+    grew = True
+    while grew:
+        grew = False
+        for a in sorted(H):
+            mine = os.path.join(led, 'good', a)
+            here, there = set(files(root, a)), set(files(mine, a))
+            moved = {f for f in here | there if f not in here or f not in there or read(os.path.join(root, f)) != read(os.path.join(mine, f))}
+            for b in UNITS:
+                if b not in H and b in good and moved & (set(files(root, b)) | set(files(os.path.join(led, 'good', b), b))):
+                    H.add(b)
+                    grew = True
+    return H, good
+
+
+def fetch(dst):
+    subprocess.run(['git', 'clone', '-q', '--depth', '1', '-b', BRANCH, REPO, dst], check=True, capture_output=True, text=True, timeout=120)
+    return dst
+
+
+def apply(site, led=None):
+    """묶음(site)에서 통과하지 못한 앱의 화면 코드를 마지막으로 통과한 판으로 되돌린다. 장부를 못 읽으면 되돌리지 않고 알린다."""
+    tmp = None
+    try:
+        if not led:
+            tmp = tempfile.mkdtemp(prefix='seoks-gate-')
+            led = fetch(os.path.join(tmp, 'led'))
+        H, good = held(led, site)
+        for a in sorted(H, key=lambda a: good[a]['at']):  # 나중에 통과한 판이 위에 온다
+            d = os.path.join(led, 'good', a)
+            for f in files(d, a):
+                os.makedirs(os.path.dirname(os.path.join(site, f)), exist_ok=True)
+                with open(os.path.join(site, f), 'wb') as o:
+                    o.write(open(os.path.join(d, f), 'rb').read().replace(b'://hangseokemail-spec.github.io', b'://seoks.app'))
+        save(os.path.join(site, 'screen-gate.json'), dict(at=now(), held={a: dict(name=UNITS[a]['name'], since=good[a]['at']) for a in sorted(H)}))
+        if H:
+            print('::warning::화면 문: 검사를 통과하지 못해 앞 화면을 그대로 둔 앱 ' + ', '.join(UNITS[a]['name'] for a in sorted(H)))
+        else:
+            print('화면 문: 모두 통과')
+        return H
+    except Exception as e:  # noqa: BLE001  배포 자체를 멈추지는 않는다
+        print(f'::warning::화면 문: 장부를 읽지 못해 검사 없이 내보냄({type(e).__name__}: {str(e)[:120]})')
+        return set()
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def record(results, led, main):
+    """검사 결과 폴더들(result.json)을 모아 장부에 적는다. 한 앱의 모든 조각이 막음 0이고 끝까지 돌았을 때만 통과."""
+    R, L = {}, {}
+    for p in glob.glob(os.path.join(results, '**', 'result.json'), recursive=True):
+        r = load(p, None)
+        if not r:
+            continue
+        for a, x in r['apps'].items():
+            R.setdefault(a, []).append(x['block'] == 0 and x['screens'] > 0 and not r['infra'] and not r['broken'])
+            L.setdefault(a, []).extend(dict(engine=r['engine'], lv=g['lv'], k=g['k'], a=g['a'], b=g['b'], n=g['n'], known=g['known'], sizes=g['sizes'], ex=g['ex'][:1]) for g in r['list'] if g['app'] == a)
+    want, commit = int(os.environ.get('GATE_PARTS', '1')), os.environ.get('GITHUB_SHA', '')[:12]
+    for a in sorted(R):
+        ok = len(R[a]) >= want and all(R[a])
+        save(os.path.join(led, 'last', f'{a}.json'), dict(at=now(), main=main, commit=commit, hash=code_hash(HUB, a), ok=ok, parts=len(R[a]), list=L[a]))
+        if ok:
+            save(os.path.join(led, 'pass', f'{a}-{code_hash(HUB, a)}.json'), dict(at=now(), by='검사', commit=commit))
+        print(a, '통과' if ok else f'통과 못 함(조각 {len(R[a])}/{want})')
+    if main:
+        settle(led, commit)
+
+
+def settle(led, commit):
+    """main에 있는 화면 코드 가운데 통과한 것을 '마지막으로 통과한 판'으로 삼는다."""
+    H, _ = held(led, HUB)
+    for a in UNITS:   # 문을 처음 세울 때(또는 새 앱을 더할 때) 이미 나가 있던 판
+        if a not in load(os.path.join(led, 'good.json'), {}):
+            save(os.path.join(led, 'pass', f'{a}-{code_hash(HUB, a)}.json'), dict(at=now(), by='처음 나가 있던 판'))
+            keep_good(led, HUB, a, '처음 나가 있던 판', commit)
+    for a in UNITS:
+        if a not in H and passed(led, HUB, a) and load(os.path.join(led, 'good.json'), {}).get(a, {}).get('hash') != code_hash(HUB, a):
+            keep_good(led, HUB, a, '검사', commit)
+            print(a, '새 판을 통과한 판으로 삼음')
+
+
+def main():
+    A = sys.argv[1:]
+    opt = lambda k, d=None: A[A.index('--' + k) + 1] if '--' + k in A else d
+    led = opt('ledger')
+    if A[0] == 'hash':
+        print(json.dumps({a: code_hash(HUB, a) for a in UNITS}))
+    elif A[0] == 'need':
+        print(json.dumps([a for a in UNITS if not passed(led, HUB, a)]))
+    elif A[0] == 'record':
+        record(A[1], led, '--main' in A)
+    elif A[0] == 'settle':
+        settle(led, os.environ.get('GITHUB_SHA', '')[:12])
+    elif A[0] == 'allow':   # 급한 고침: 검사 없이 이 화면 코드를 내보낸다. 까닭이 장부에 남는다
+        if not opt('why'):
+            sys.exit('--why "까닭"을 적는다')
+        save(os.path.join(led, 'pass', f'{A[1]}-{code_hash(HUB, A[1])}.json'), dict(at=now(), by='급함', why=opt('why')))
+        keep_good(led, HUB, A[1], '급함', os.environ.get('GITHUB_SHA', '')[:12])
+    elif A[0] == 'apply':
+        apply(A[1], led)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+/* 화면 문: 글자가 겹치거나 잘리거나 갈라진 화면을 내보내기 전에 막는 공용 검사.
+   node core/ui/gate/gate.js <앱,…|all> [--quick] [--engine chromium|webkit] [--size 이름,…] [--page 글자] [--dir 폴더] [--out 폴더] [--good 나가 있는 화면 폴더] [--live] [--jobs 4]
+   끝 코드 0 통과, 1 막음, 2 검사를 못 함(글꼴이나 자료를 못 받음). 쓰는 법은 README.md */
+const fs = require('fs'), path = require('path'), os = require('os');
+const { chromium, webkit } = require('playwright');
+const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1] && !A[i + 1].startsWith('--') ? A[i + 1] : true; };
+const HUB = path.resolve(__dirname, '../../..'), ALL = require('./apps.js'), SZ = require('./sizes.json').sizes;
+const DIR = opt('dir') ? path.resolve(opt('dir')) : null, ROOT = DIR || HUB, ENG = opt('engine', 'chromium'), OUT = path.resolve(opt('out', path.join(os.tmpdir(), 'screen-gate'))), JOBS = +opt('jobs', Math.max(2, os.cpus().length));
+const ONE = opt('page'), QUICK = opt('quick'), SCAN = fs.readFileSync(path.join(__dirname, 'scan.js'), 'utf8'), HOST = 'https://seoks.app';
+const TY = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript', css: 'text/css; charset=utf-8', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', webmanifest: 'application/json' };
+const FC = path.join(os.tmpdir(), 'screen-gate-fonts'); fs.mkdirSync(FC, { recursive: true });
+const GOOD = opt('good') ? path.resolve(opt('good')) : null; // 지금 나가 있는 화면 코드. 같은 자료로 견주어 전부터 있던 것은 막지 않는다
+const J = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* 장중 상태를 흉내 낼 때 쓰는 시세: 종가에서 조금 움직인 값 */
+let PX = null; const px = () => { if (PX) return PX; PX = {}; try { for (const r of J('pb/board.json').rows) PX[r.t] = +r.px; } catch { } return PX; };
+const nextOpen = () => { let d; try { d = new Date(J('pb/live.json').next + 'T15:30:00Z'); } catch { d = new Date(); } return d; }; // 뉴욕 오전 장중
+
+const mem = new Map();
+async function serve(rt, st) {
+  const u = rt.request().url();
+  if (u.startsWith(HOST + '/')) {
+    let p = decodeURIComponent(new URL(u).pathname); if (/^\/api\//.test(p)) return rt.fulfill({ status: 503, body: '{}' });
+    let f = path.join(ROOT, p); if (st.old) { const g = path.join(GOOD, p.endsWith('/') ? p + 'index.html' : p); if (fs.existsSync(g) && fs.statSync(g).isFile()) f = g; } if (!f.startsWith(ROOT) && !st.old || f.includes('..')) return rt.abort(); 
+    try { if (fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); return await rt.fulfill({ body: fs.readFileSync(f), contentType: TY[f.split('.').pop()] || 'application/octet-stream' }); } catch { st.miss.add(p); return rt.fulfill({ status: 404, body: '' }).catch(() => { }); }
+  }
+  if (st.live && u.includes('/quote?t=')) { const at = Math.floor(nextOpen() / 1000), q = {}; decodeURIComponent(u.split('?t=')[1]).split(',').forEach((t, i) => { const c = px()[t]; if (c) { const m = 1 + [.031, -.028, .012, -.041][i % 4]; q[t] = [+(c * m).toFixed(2), +((m - 1) * 100).toFixed(2), at, c, c, +(c * Math.max(1, m) * 1.004).toFixed(2), +(c * Math.min(1, m) * .996).toFixed(2)]; } }); return rt.fulfill({ body: JSON.stringify({ q }), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); }
+  if (/^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com|cdnjs\.cloudflare\.com)\//.test(u)) {
+    const k = path.join(FC, ENG[0] + require('crypto').createHash('sha1').update(u).digest('hex'));
+    if (!mem.has(k)) mem.set(k, (async () => { if (fs.existsSync(k)) return { h: fs.readFileSync(k + '.t', 'utf8'), b: fs.readFileSync(k) }; for (let i = 0; i < 4; i++) { try { const r = await rt.fetch({ timeout: 20000 }); if (r.ok()) { const b = await r.body(), h = r.headers()['content-type'] || ''; fs.writeFileSync(k + '.t', h); fs.writeFileSync(k, b); return { h, b }; } } catch { } await sleep(500 * 2 ** i); } mem.delete(k); return null; })());
+    const v = await mem.get(k); if (v) return rt.fulfill({ body: v.b, contentType: v.h, headers: { 'access-control-allow-origin': '*' } }).catch(() => { }); st.font.add(u.slice(0, 90)); return rt.abort().catch(() => { });
+  }
+  return rt.abort().catch(() => { });
+}
+
+/* 화면이 가라앉을 때까지: 바뀜이 120ms 동안 없고 글꼴이 다 오면 끝 */
+const INIT = `window.__mut=performance.now();new MutationObserver(()=>window.__mut=performance.now()).observe(document,{subtree:true,childList:true,attributes:true,characterData:true});
+addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;scroll-behavior:auto!important;caret-color:transparent!important}';document.head.append(s)});`;
+const calm = async (pg, max = 2500) => { const t0 = Date.now(); await sleep(60); while (Date.now() - t0 < max) { const ok = await pg.evaluate(() => performance.now() - window.__mut > 140 && document.fonts.status === 'loaded').catch(() => false); if (ok) return; await sleep(50); } };
+const frames = async pg => { const L = [pg.mainFrame()]; for (const f of pg.frames()) if (f !== pg.mainFrame()) { const h = await f.frameElement().catch(() => null); if (h && await h.evaluate(e => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 50).catch(() => 0)) L.push(f); } return L; };
+
+/* 누를 수 있는 것: 탭, 고르기 단추, 창을 여는 단추, 접힌 칸. 같은 모양이 아홉 개 넘게 늘어서면 처음 것과 글이 가장 긴 것만 */
+const BTN = nope => {
+  const pops = [...document.querySelectorAll('dialog[open],[aria-modal=true],[role=dialog]')].filter(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().height > 40), root = pops.pop() || document;
+  const sig = e => e.tagName + '.' + (typeof e.className === 'string' ? e.className : '').split(/\s+/).filter(c => !/^(on|sel|active)$/.test(c)).slice(0, 1).join('.'), G = new Map(), o = [];
+  for (const e of root.querySelectorAll('button,[role=tab],[role=button],summary,nav a[href^="#"],[onclick],.clk,[aria-haspopup]')) {
+    if (e.disabled || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e instanceof SVGElement || nope && e.matches(nope)) continue; const t = (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40), r = e.getBoundingClientRect();
+    if (r.width < 4 || /^(닫기|✕|×|‹|이전|뒤로|›|다음)/.test(t) || /로그아웃|삭제|내 종목/.test(t)) continue;
+    const p = e.parentElement, q = p.parentElement, k = [q && sig(q), sig(p), sig(e)].join('>'); if (!G.has(k)) G.set(k, []); G.get(k).push({ e, t, n: e.textContent.trim().length });
+  }
+  for (const [k, L] of G) { const pickd = L.length > 12 ? [L[0], [...L].sort((a, b) => b.n - a.n)[0]] : L; for (const x of new Set(pickd)) o.push(k + '|' + x.t + '|' + (x.e.id || L.filter(y => y.t === x.t).indexOf(x))); }
+  window.__btn = key => { for (const [k, L] of G) for (const x of L) if (k + '|' + x.t + '|' + (x.e.id || L.filter(y => y.t === x.t).indexOf(x)) === key) return x.e; return null; };
+  return { list: o, pop: !!pops.length || root !== document };
+};
+
+const now = [], was = [], miss = new Set(), errs = [], shots = [];
+async function visit(br, app, url, sn, live, old) {
+  const z = SZ[sn], cfg = ALL[app], st = { live, miss, font: new Set(), old }, res = old ? was : now;
+  const cx = await br.newContext({ viewport: { width: z.w, height: z.h }, isMobile: !!(z.phone || z.text), hasTouch: !!(z.phone || z.touch), deviceScaleFactor: 1, locale: 'ko-KR', timezoneId: 'Asia/Seoul', serviceWorkers: 'block', ignoreHTTPSErrors: true });
+  await cx.addInitScript(INIT); if (z.text) await cx.addInitScript(`addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='html,body{-webkit-text-size-adjust:${z.text * 100}%!important;text-size-adjust:${z.text * 100}%!important}';document.head.append(s)})`); await cx.route('**/*', rt => serve(rt, st)); const pg = await cx.newPage(); if (live) await pg.clock.setFixedTime(nextOpen());
+  pg.on('pageerror', e => errs.push(`${app} ${url} ${sn}: ${e.message.slice(0, 160)}`)); pg.on('dialog', d => d.dismiss().catch(() => { }));
+  const seen = new Set(), sigs = new Set(); let n = 0;
+  const look = async trail => {
+    let pop = false;
+    for (const f of await frames(pg)) {
+      let r = null; try { if (!await f.evaluate(() => !!window.__scan)) await f.evaluate(SCAN); r = await f.evaluate(o => window.__scan(o), { skip: cfg.skip }); } catch (e) { if (!/Target|detached|navigat|destroyed/i.test(e.message)) errs.push(`검사 오류 ${app} ${url} ${sn}: ${e.message.slice(0, 300)}`); continue; }
+      pop = pop || r.pop; const key = r.sig + r.pop; if (sigs.has(key)) continue; sigs.add(key); n++;
+      const id = `${app}-${ENG}-${sn}-${String(res.length).padStart(4, '0')}`, rec = { app, url, size: sn, live: !!live, trail: trail.join(' › '), frame: f === pg.mainFrame() ? '' : new URL(f.url()).pathname, out: r.out, id, texts: r.n }; res.push(rec);
+      const bad = r.out.some(o => o.lv === '막음'); if (old) continue; if (bad || trail.length <= 1 && !opt('noshot')) { rec.shot = id + '.jpg'; let off = [0, 0]; if (rec.frame) { const b = await (await f.frameElement()).boundingBox().catch(() => null); if (b) off = [b.x, b.y]; } rec.off = off; await pg.screenshot({ path: path.join(OUT, rec.shot), type: 'jpeg', quality: 72 }).catch(() => { }); }
+    }
+    return pop;
+  };
+  const start = async () => { for (let i = 0; i < 3; i++) { st.font.clear(); await pg.goto(HOST + url, { waitUntil: 'load', timeout: 45000 }).catch(e => errs.push(`${app} ${url} ${sn}: ${e.message.slice(0, 120)}`)); await sleep(300); await calm(pg, 6000); if (!st.font.size) return; } throw Object.assign(new Error('글꼴을 못 받음 ' + [...st.font][0]), { infra: 1 }); };
+  const shut = async () => { await pg.keyboard.press('Escape').catch(() => { }); await calm(pg, 500); for (const f of await frames(pg)) await f.evaluate(() => { const P = [...document.querySelectorAll('dialog[open],[aria-modal=true],[role=dialog]')].filter(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })); const p = P.pop(); if (!p) return; const b = [...p.querySelectorAll('button')].find(b => /^(닫기|✕|×)/.test((b.getAttribute('aria-label') || b.textContent).trim())); if (b) b.click(); else if (p.close) p.close(); }).catch(() => { }); await calm(pg, 700); };
+  try {
+    await start(); if (await pg.evaluate(() => document.body.innerText.trim().length < 20)) errs.push(`${app} ${url} ${sn}: 화면이 비어 있음`);
+    await look([]); const MAX = +opt('max', QUICK ? 40 : 90); let trail = [];
+    for (let i = 0; i < MAX * 2 && n < MAX; i++) {
+      let hit = null, fr = null; for (const f of (await frames(pg)).reverse()) { const L = await f.evaluate(BTN, cfg.menu).catch(() => null); if (!L) continue; const k = L.list.filter(k => !seen.has(k)).pop(); if (k) { hit = k; fr = f; break; } if (L.pop) { fr = f; break; } }
+      if (!hit) { if (fr) { await shut(); trail = []; const still = await fr.evaluate(BTN, cfg.menu).catch(() => ({})); if (still.pop) break; continue; } break; }
+      seen.add(hit); const h0 = pg.url(); const ok = await fr.evaluate(k => { const e = window.__btn(k); if (!e) return 0; e.click(); return 1; }, hit).catch(() => 0); if (!ok) continue; await calm(pg);
+      if (!pg.url().startsWith(HOST) || new URL(pg.url()).pathname !== new URL(HOST + url).pathname) { await start(); continue; }
+      await look([hit.split('|')[1]]);
+      if (pg.url() !== h0 && ALL[app].pages && !hit.startsWith('NAV') && !/tab/i.test(hit)) { await start(); } // 다른 회사로 넘어간 단추면 제자리로
+    }
+  } catch (e) { errs.push(`${app} ${url} ${sn}: ${e.message.slice(0, 200)}`); if (e.infra) now.infra = 1; }
+  await cx.close().catch(() => { });
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) if (/\.(jpg|json|md|html)$/.test(f)) fs.unlinkSync(path.join(OUT, f));
+  const names = !A[0] || A[0] === 'all' ? Object.keys(ALL).filter(k => !ALL[k].private) : A[0].split(','), sizes = opt('size') ? opt('size').split(',') : Object.keys(SZ).filter(k => !QUICK || SZ[k].quick), t0 = Date.now(), jobs = [];
+  for (const a of names) { if (!ALL[a]) { console.error('모르는 앱', a); process.exit(2); } for (const u of ALL[a].pages(J)) { if (ONE && !u.includes(ONE)) continue; for (const s of sizes) { jobs.push([a, u, s, !!opt('live')]); if (!QUICK && !opt('live') && !DIR && SZ[s].live) jobs.push([a, u, s, true]); } } }
+  if (opt('part')) { const [i, m] = opt('part').split('/').map(Number); jobs.splice(0, jobs.length, ...jobs.filter((_, k) => k % m === i - 1)); }
+  if (!jobs.length) { console.error('볼 화면이 없다'); process.exit(2); } const total = jobs.length;
+  const br = await (ENG === 'webkit' ? webkit : chromium).launch(); const all = () => Promise.all(Array.from({ length: JOBS }, async () => { let j; while (j = jobs.shift()) await visit(br, ...j); })); await all();
+  if (GOOD) { const k = new Set(now.filter(r => r.out.some(o => o.lv === '막음')).map(r => JSON.stringify([r.app, r.url, r.size, r.live, true]))); jobs.push(...[...k].map(x => JSON.parse(x))); await all(); }
+  const { report } = require('./report.js'); const code = report({ res: now, was: GOOD ? was : null, errs, miss: [...miss], names, engine: ENG, out: OUT, secs: Math.round((Date.now() - t0) / 1000), visits: total, infra: now.infra, sizes: SZ, all: ALL });
+  // 눈으로 볼 그림: 걸린 곳 한 장, 앱마다 크기별 화면 모음 한 장
+  try { const p = await br.newPage({ viewport: { width: 1500, height: 900 } }); await p.goto('file://' + encodeURI(path.join(OUT, 'sheet.html'))); await p.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => { }); }))); for (const e of await p.$$('section')) { const id = await e.getAttribute('id'), b = await e.boundingBox(); if (b) { await p.screenshot({ path: path.join(OUT, id + '.jpg'), type: 'jpeg', quality: 70, fullPage: true, clip: { x: b.x, y: b.y, width: b.width, height: Math.min(b.height, 7000) } }); console.log('눈으로 볼 그림: ' + path.join(OUT, id + '.jpg')); } } } catch (e) { console.log('그림 모음을 못 만듦', e.message.slice(0, 100)); }
+  await br.close(); process.exit(code);
+})();
