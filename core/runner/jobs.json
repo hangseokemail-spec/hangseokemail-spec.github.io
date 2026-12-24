@@ -45,13 +45,18 @@
    ],
    "after": [
     "pb-board",
-    "chart-daily"
+    "chart-daily",
+    "ta-build",
+    "fund-daily",
+    "regime-daily",
+    "radar-rebuild:changed"
    ],
    "after_why": "12/23: 09:50 회차가 정시 칸이라 밀려 묵은 표시가 낮까지 남음 — 석스 콜이나 차트가 새 종가로 바뀌면 바로 다시 모음(20초)",
    "late_ok_min": 180,
    "cmd": [
     "python3 core/share/board.py build --guru \"$RUNNER_TMP/guru13f\" --top100 \"$RUNNER_TMP/top100\"",
-    "python3 core/share/board.py check --fix"
+    "python3 core/share/board.py check --fix",
+    "python3 core/share/moves.py run"
    ],
    "commit": {
     "paths": [
@@ -59,7 +64,9 @@
      "core/share/detail.json",
      "core/share/log",
      "core/share/status.json",
-     "core/signal/finance/inbox"
+     "core/signal/finance/inbox",
+     "core/share/moves.json",
+     "core/share/moves_last.json"
     ],
     "message": "금융 앱 정보 게시판 {kst_date} {kst_hm}(서버)",
     "always": true
@@ -72,7 +79,9 @@
     "note": "09:50 회차는 06:40 시세가 굳은 뒤"
    },
    "starve_min": 180,
-   "starve_why": "12/23 코디네이터: 묵은 종가 작업(타점·저울·국면·석스 콜) 다음으로 먼저 — 08:52 줄 세운 것이 09:13까지 시작 못 함"
+   "starve_why": "12/23 코디네이터: 묵은 종가 작업(타점·저울·국면·석스 콜) 다음으로 먼저 — 08:52 줄 세운 것이 09:13까지 시작 못 함",
+   "min_gap_min": 10,
+   "after_why2": "12/25 석스님 \"바로 회의를 열게 하는 시그널\" — 타점·저울·국면·레이더 답이 바뀌면 바로 바뀐 답 모음(moves.py), 10분 안 여러 번이면 한 번(게시판 스레드)"
   },
   {
    "name": "share-private",
@@ -377,7 +386,8 @@
    ],
    "cron": [
     "42 6 * * 2-6",
-    "30 22 * * 1-5"
+    "30 22 * * 1-5",
+    "30 2 * * 2-6"
    ],
    "priority": 5,
    "mem_mb": 180,
@@ -399,7 +409,8 @@
     "always": true
    },
    "where": "server",
-   "note": "새 판 3번(12/2): SEC 공시 → 사건(8-K 실적·10-Q·10-K·Form 4), 새 실적이 나온 회사만 companyfacts → 분기 지표(capex·매출·영업현금흐름·재고·RPO). 06:42 = 장 마감 뒤 실적, 22:30 = 미국 낮 공시 · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
+   "note": "새 판 3번(12/2): SEC 공시 → 사건(8-K 실적·10-Q·10-K·Form 4), 새 실적이 나온 회사만 companyfacts → 분기 지표(capex·매출·영업현금흐름·재고·RPO). 06:42 = 장 마감 뒤 실적, 22:30 = 미국 낮 공시 · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
+   "cron_why": "12/25 게시판 스레드: 장중 공시도 — 02:30 한 번 더(40분 한도·180MB라 장중 한 번만)"
   },
   {
    "name": "feed-macro",
@@ -4764,7 +4775,9 @@
    "name": "alpaca-news",
    "lane": "signal",
    "cron": [
-    "10 8,20 * * *"
+    "10 8,20 * * *",
+    "10 23 * * 1-5",
+    "10 0-6 * * 2-6"
    ],
    "late_ok_min": 120,
    "cmd": [
@@ -4782,7 +4795,8 @@
    "note": "O-hq-알파카: 알파카 /v1beta1/news(지난번 뒤 새 기사, 최대 500건) → 사건 장부 kind alpaca_news(비공개, 등급 C, metrics.shadow) — Paper 편집국이 get_events(kinds='alpaca_news')로 쓸 수 있는 그림자 피드, 지금 화면·앱에 안 씀. 상태는 core/data/feeds/status.json feed-alpaca-news · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "cron_why": "12/25 게시판 스레드: 미국 장중 소식이 아침까지 기다림 → 정규장(KST 23:30~06:00) 동안 매시 10분"
   },
   {
    "lane": "signal",
@@ -16982,7 +16996,7 @@
    "need_1201": "아니오",
    "name": "wealth-acct",
    "cron": [
-    "17 * * * *",
+    "17,47 * * * *",
     "50 6 * * 2-6",
     "45 17 * * 1-5",
     "5 8 * * 6"
@@ -17037,7 +17051,15 @@
     }
    ],
    "where_why": "비공개 장부(계좌·보유)를 읽고 쓰므로 서버에서만. 공개 허브엔 장부 경로만 적은 일감",
-   "note": "12/24 계좌별 추천 엔진(허브 PR 186·장부 PR 22 합쳐짐): 기록(sync)→신호 scan→회의 tick→화면 자료. 장부는 자기 사본(own wealth)+keep_local — alt.jsonl은 한 번 적으면 고치지 않는 기록이라 올리기가 실패해도 다음 차례가 옛 장부로 돌아가지 않고 남은 커밋을 원격 위에 얹어 올림(test_keep_local). 장부 칸은 always(도중에 멈춰도 적은 것은 커밋). 자기가 쓰는 wealth/acct·council-req는 감시하지 않음(자기 자신을 다시 부르지 않게). · 12/24 한도 10→20분(정시 회차 515초 — 한도에 끊기면 멈춘 화면을 못 적음)"
+   "note": "12/24 계좌별 추천 엔진(허브 PR 186·장부 PR 22 합쳐짐): 기록(sync)→신호 scan→회의 tick→화면 자료. 장부는 자기 사본(own wealth)+keep_local — alt.jsonl은 한 번 적으면 고치지 않는 기록이라 올리기가 실패해도 다음 차례가 옛 장부로 돌아가지 않고 남은 커밋을 원격 위에 얹어 올림(test_keep_local). 장부 칸은 always(도중에 멈춰도 적은 것은 커밋). 자기가 쓰는 wealth/acct·council-req는 감시하지 않음(자기 자신을 다시 부르지 않게). · 12/24 한도 10→20분(정시 회차 515초 — 한도에 끊기면 멈춘 화면을 못 적음)",
+   "after": [
+    "wealth-book:changed",
+    "share-facts:changed",
+    "share-board:changed",
+    "wealth-triggers:changed"
+   ],
+   "min_gap_min": 10,
+   "after_why": "12/25 계좌별 추천 스레드: 보유 저장·새 사실·바뀐 답·약정에 닿은 일 뒤 바로(바뀐 때만), 보유 고친 뒤 20분 기다림 회의를 위해 매시 17·47분"
   },
   {
    "lane": "quick",
