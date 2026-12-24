@@ -242,7 +242,8 @@ def wr(f, o):
 
 days = us_days('2026-12-01', 22)
 bar = lambda c: {'c': float(c), 'a': float(c), 'o': float(c), 'lo': float(c), 'hi': float(c)}   # noqa: E731
-BR = {'KRW=X': {d: bar(1000) for d in days}, 'SPY': {d: bar(100 + i * .1) for i, d in enumerate(days)}, 'AAA': {d: bar(10 * 1.01 ** i) for i, d in enumerate(days)}, 'BBB': {d: bar(20 * 0.995 ** i) for i, d in enumerate(days)}}
+BR = {'KRW=X': {d: bar(1000) for d in days}, 'SPY': {d: bar(100 + i * .1) for i, d in enumerate(days)}, 'AAA': {d: bar(10 * 1.01 ** i) for i, d in enumerate(days)}, 'BBB': {d: bar(20 * 0.995 ** i) for i, d in enumerate(days)},
+      '^GSPC': {d: bar(5000 + i) for i, d in enumerate(us_days('2026-01-02', 251))}}
 END = dt.datetime(2026, 12, 29, 16, 0, tzinfo=B.KST)
 buy = '2026-12-14'
 
@@ -405,7 +406,7 @@ base = json.loads(open(A.pj(L, 'log.jsonl')).read())
 lr = {**base, 'alt': [{'on': '2026-12-11', 'test': 'below200', 'k': 0.7}], 'cause': {'kind': '첫 추천', 'line': '글 속의\u2028줄 나눔'}}
 wr('acct/log.jsonl', json.dumps({**lr, 'sha': A.sha(lr)}, ensure_ascii=False) + '\n')
 ok('글 속의 다른 줄 나눔 글자에 기록이 끊기지 않음', A.read_log(L)[1])
-G2 = {**BR, '^GSPC': {d: bar(300 - i * .5) for i, d in enumerate(us_days('2026-01-02', 245))}}
+G2 = {**BR, '^GSPC': {d: bar(300 - i * .5) for i, d in enumerate(us_days('2026-01-02', 251))}}
 wr('acct/queue.json', '{"items"')
 v = A.build(L, B.HUB, now=END, bars=G2)
 ok('다른 파일이 깨져 있으면 조건의 결과도 적지 않음', v.get('broken') and not os.path.exists(A.pj(L, 'alt.jsonl')))
@@ -435,6 +436,32 @@ for x in (set(), SP - {'AAA'}):
     A.sp500 = lambda: x
     ok('명단에서 추천 종목을 확인하지 못하면 멈춤', '명단' in A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR)['accounts']['a1']['rec']['stop_why'])
 A.sp500 = lambda: SP
+late = lambda t, n=1: {**BR, t: {d: x for d, x in BR[t].items() if d < A.shift('2026-12-15', 'US', 1 - n)}}   # noqa: E731
+at7 = lambda br, d=16, **k: A.build(L, B.HUB, now=hh(7, 0, d), bars=br, **k)['accounts']['a1']['rec']   # noqa: E731
+ok('시세가 다 있으면 보여 드림', not at7(BR)['stop'])
+ok('담긴 종목의 새 종가가 없으면 멈춤', '추천 종목의 새 종가' in at7(late('AAA'))['stop_why'])
+ok('지수의 새 종가가 없으면 멈춤', 'S&P 500의 새 종가' in at7(late('^GSPC'))['stop_why'])
+v = A.build(L, B.HUB, now=hh(16), bars=BR)
+B.write(A.pj(L, 'view.json'), v)
+ok('아홉 시간 쉬었다 돌아오면 처음 보여 드리는 것으로 셈', '여섯 시간' in A.build(L, B.HUB, now=hh(1, 0, 15), bars=BR)['accounts']['a1']['rec']['stop_why'])
+v = A.build(L, B.HUB, now=hh(23, 45).replace(microsecond=500000), bars=BR)
+B.write(A.pj(L, 'view.json'), v)
+ok('멈춘 화면의 때는 이어받지 않음', v['accounts']['a1']['rec']['since'] is None and A.build(L, B.HUB, now=hh(0, 45, 15), bars=BR)['accounts']['a1']['rec']['stop'])
+B.write(A.pj(L, 'view.json'), A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR))
+A.stop_view(A.pj(L, 'view.json'), '고장', hh(8, 0, 15))
+v = B.load(A.pj(L, 'view.json'))
+ok('새 화면을 못 만들면 앞 화면을 멈춤', v['broken'] == '고장' and v['accounts']['a1']['rec']['stop'] and v['accounts']['a1']['rec']['rows'])
+B.write(A.pj(L, 'view.json'), [1])
+A.stop_view(A.pj(L, 'view.json'), '고장', hh(8, 0, 15))
+ok('앞 화면을 못 읽어도 멈춘 화면을 적음', B.load(A.pj(L, 'view.json'))['broken'] == '고장')
+os.remove(A.pj(L, 'view.json'))
+for x in ({}, {'items': {}}, {'items': {'a1|x': SG}}):
+    wr('acct/status.json', {'at': 'x', 'ran': True})
+    wr('acct/queue.json', x)
+    ok('신호 줄이 비워지면 멈춤', A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR).get('broken'))
+os.remove(A.pj(L, 'queue.json'))
+wr('acct/status.json', {'at': 'x', 'ran': False})
+ok('첫 실행이 다른 까닭으로 멈췄던 것은 줄이 없어진 것이 아님', not A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR).get('broken'))
 wr('acct/status.json', {'at': 'x'})
 ok('돌기 시작한 뒤 신호 줄이 없어지면 멈춤', A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR).get('broken'))
 os.remove(A.pj(L, 'status.json'))

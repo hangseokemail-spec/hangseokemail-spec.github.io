@@ -46,6 +46,7 @@ MAX_ONE = 20               # 한 회사의 상한(%)
 SAME_CO = {'GOOG': 'GOOGL', 'FOX': 'FOXA', 'NWS': 'NWSA', 'BRK-A': 'BRK-B'}      # 주식 종류만 다른 같은 회사
 BUY_H = 6.5                # 기록하고 이만큼 뒤에 끝나는 첫 장에서 사고팖 = 화면에 나온 뒤 여섯 시간(석스님이 보시고 주문하실 시간) + 기록이 화면에 닿는 데 넉넉히 반 시간(12/24에 잰 가장 긴 것이 16분)
 SHOW_H = 6.25              # 사도 된다고 보여 드린 때부터 장이 끝날 때까지 적어도 이만큼 = 여섯 시간 + 화면에 닿는 시간
+OLD_H = 5      # 화면 자료의 만든 때가 이보다 오래되면 화면이 매수 안내를 감춤(시간)
 BAND_MIN = 3.0             # 우연의 폭은 아무리 좁아도 이만큼(%) — 환율 시각·가격 어림 같은 셈의 오차
 NO_SAY = r'불참|빠짐|못 부|응답 없|답 없|미응답'
 GRADES = ('변화', '해자', '실적', '주가')
@@ -203,8 +204,10 @@ def unsound(L, log):
     """추천 기록 말고도 매수 안내를 정하는 파일들 가운데 깨진 것 → 이름들. 못 읽은 것을 '없음'으로 치지 않는다."""
     bad = [n for n in ('purpose.json', 'held.json', 'queue.json', 'decisions.jsonl', 'allow.jsonl') if not reads(pj(L, n))]
     bad += ['alt.jsonl'] if not read_alts(L, log)[1] else []
-    if os.path.exists(pj(L, 'status.json')) and not os.path.exists(pj(L, 'queue.json')):      # 돌기 시작한 뒤에 없어진 것 — 기다리던 소식이 사라졌을 수 있음
-        bad.append('queue.json')
+    st = B.load(pj(L, 'status.json'), {}) if os.path.exists(pj(L, 'status.json')) else {'ran': False}
+    if 'queue.json' not in bad and not (isinstance(st, dict) and st.get('ran') is False):      # 돌기 시작했으면 계좌마다 목적의 기준이 적혀 있어야 함 — 없으면 줄이 비워진 것이라 기다리던 소식이 사라졌을 수 있음
+        q = (B.load(pj(L, 'queue.json'), {}) or {}).get('items') or {}
+        bad += ['queue.json'] if not q or any(f"{r['account']}|purpose" not in q for r in log) else []
     return bad + [os.path.relpath(p, pj(L)) for p in sorted(glob.glob(pj(L, 'meet', '*', '*.json'))) if os.path.basename(p) in ('ask.json', 'applied.json') and not reads(p)]
 
 
@@ -716,6 +719,26 @@ def risk_known(ma, expect=None):
     """마지막 두 주의 값이 다 있고 자료가 멈추지 않았나(expect = 끝난 마지막 거래일). 아니면 신호는 '모름'."""
     wk = week_ends(ma)[-2:]
     return not (expect and ma and between(max(ma), expect, 'US') > 1) and len(wk) == 2 and all(v is not None for _, v in wk)
+
+
+def missed(t, cut, bars, now):
+    """cut 뒤에 끝난 장 가운데 그 종목의 시세(그날과 앞날)가 없어 하루 급락을 확인하지 못한 날들."""
+    mk, bar, out = 'KR' if D.is_kr(t) else 'US', bars.get(t) or {}, []
+    d = shift(today(mk, cut), mk, -1)
+    while (n := shift(d, mk)) and close_at(n, mk) + dt.timedelta(minutes=30) <= now:
+        if close_at(n, mk) > cut and (n not in bar or d not in bar):
+            out.append(n)
+        d = n
+    return out
+
+
+def blind(r, ctx, now):
+    """이 추천을 멈춰야 할 소식이 왔는지 시세로 확인하지 못했으면 그 이유(확인했으면 '')."""
+    if r['market'] == 'US' and (not ctx['ma'] or max(ctx['ma']) < ctx['expect']['US'] or not risk_known(ctx['ma'], ctx['expect']['US'])):
+        return 'S&P 500의 새 종가를 받지 못해 시장이 크게 꺾였는지 확인하지 못했습니다. 확인이 끝날 때까지 멈춥니다.'
+    if any(missed(x['t'], D.ts_of(r.get('cut') or r['logged']), ctx['bars'], now) for x in r['rows']):
+        return '추천 종목의 새 종가를 받지 못해 크게 떨어진 종목이 있는지 확인하지 못했습니다. 확인이 끝날 때까지 멈춥니다.'
+    return ''
 
 
 def settle_alts(L, log, ma, dry=False):
@@ -1311,26 +1334,33 @@ def state_of(a, r, j, w, whole, off, here, held, kept, news=False):
     return '추천', ''
 
 
-def shown_before(L):
-    """앞 화면에서 사도 된다고 보여 주기 시작한 때 {계좌: (추천 id, 때)} — 읽을 수 없으면 처음 보여 주는 것으로 본다."""
+def shown_before(L, now):
+    """앞 화면에서 사도 된다고 보여 주기 시작한 때 {계좌: (추천 id, 때)} — 읽을 수 없거나, 멈춰 두었거나, 화면이 안내를 감출 만큼 오래됐으면 처음 보여 주는 것으로 본다."""
     out, v = {}, B.load(pj(L, 'view.json'), {})
+    try:
+        if now - D.ts_of(v['made']) >= dt.timedelta(hours=OLD_H):
+            return out
+    except (KeyError, TypeError, ValueError):
+        return out
     for a, x in (v.get('accounts') if isinstance(v, dict) and isinstance(v.get('accounts'), dict) else {}).items():
         try:
-            out[a] = (x['rec']['id'], D.ts_of(x['rec']['since']))
+            if x['rec']['stop'] is False:
+                out[a] = (x['rec']['id'], D.ts_of(x['rec']['since']))
         except (KeyError, TypeError, ValueError):
             pass
     return out
 
 
-def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt=''):
-    """now를 주지 않으면(서버) 보여 주기 시작한 때는 시세를 다 읽은 뒤의 시각이다. ctx = 이미 읽어 둔 것, halt = 소식을 확인하지 못한 이유."""
+def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=None):
+    """now를 주지 않으면(서버) 보여 주기 시작한 때는 시세를 다 읽은 뒤의 시각이다. ctx = 이미 읽어 둔 것, halt = 소식을 확인하지 못한 이유, inside = S&P 500 명단."""
     live, now = now is None, now or (ctx or {}).get('now') or B.now()
     P = good(pj(L, 'purpose.json'), {})
     safe, whole = read_log(L)
-    seen = shown_before(L)
     off, whole = paused(hub), whole and not unsound(L, safe)
     ctx = ctx or context(L, hub, safe, now, fetch, bars, dry=off or not whole)
-    shown, can = B.now() if live else now, sp500() if any(r['market'] == 'US' for r in safe) else set()
+    shown = B.now() if live else now
+    seen = shown_before(L, shown)
+    can = inside if inside is not None else sp500() if any(r['market'] == 'US' for r in safe) else set()
     fresh = {k.split('|')[0] for k, e in (good(pj(L, 'queue.json'), {}).get('items') or {}).items() if e.get('state') == '대기' and e.get('when') == 'now'}      # 아직 답하지 않은 급한 소식이 있는 계좌
     nm, held, kept, opened = ctx['names'], good(pj(L, 'held.json'), {}), lines(L, 'decisions.jsonl') if reads(pj(L, 'decisions.jsonl')) else [], meetings(L)
 
@@ -1351,8 +1381,9 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt=''):
         if r:
             hit = {s.get('t') for m in here for s in m.get('signals') or [] if a in s.get('accounts', [a])}
             state, stop_why = state_of(a, r, j0, w, whole, off, here, held, kept, a in fresh)
-            if state == '추천' and halt:
-                state, stop_why = '보류', halt
+            why = state == '추천' and (halt or blind(r, ctx, now))
+            if why:
+                state, stop_why = '보류', why
             if state == '추천' and r['market'] == 'US' and not {x['t'] for x in r['rows']} <= can:
                 state, stop_why = '보류', 'S&P 500 명단에서 추천 종목을 확인하지 못해 확인이 끝날 때까지 멈춥니다.'
             since = None
@@ -1363,7 +1394,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt=''):
                     d = shift(max(d, today(r['market'], shown - dt.timedelta(days=5))), r['market'])
                 if close_at(d, r['market']) < since + dt.timedelta(hours=SHOW_H):
                     state, stop_why = '보류', '이번 장이 끝나기까지 여섯 시간이 안 남아 이번 장에는 사지 않습니다. 장이 끝난 뒤 다시 보여 드립니다.'
-                since = since.isoformat(timespec='seconds')
+                since = since.isoformat(timespec='seconds') if state == '추천' else None
             y = why_of(j)
             pct = {x['t']: (w or {}).get(x['t'], x['w'] / 100) * 100 for x in r['rows']}
             pct = tenths(pct | {CASH: max(0.0, 100 - sum(pct.values()))})
@@ -1386,6 +1417,16 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt=''):
             out[a] = {'judged': {'jid': None, 'date': None}, 'purpose': {'line': (p or {}).get('line') if isinstance(p, dict) else '', 'items': []}, 'rec': {'state': '보류', 'stop': True, 'stop_why': '이 계좌의 자료를 만들지 못해 확인하고 있습니다.'},
                       'gap': {'asof': None, 'cash': None, 'rows': [], 'reason': '이 계좌의 자료를 만들지 못했습니다.'}, 'changes': [], 'watch': [], 'perf': {'state': '시작 전', 'start': None, 'n': 0, 'days': [], 'rec': [], 'mine': [], 'spy': []}}
     return {'v': 2, 'made': B.stamp(now), 'accounts': out, **({'wrong': wrong} if wrong else {}), **({} if whole else {'broken': BROKEN})}
+
+
+def stop_view(p, why, now):
+    """새 화면을 만들지 못했을 때 — 앞 화면의 매수 안내를 모두 멈춘 것으로 바꿔 적는다."""
+    v = B.load(p, {})
+    v = v if isinstance(v, dict) and isinstance(v.get('accounts'), dict) else {'v': 2, 'accounts': {}}
+    for x in v['accounts'].values():
+        if isinstance(x, dict):
+            x['rec'] = {**(x['rec'] if isinstance(x.get('rec'), dict) else {}), 'state': '보류', 'stop': True, 'stop_why': why, 'since': None}
+    B.write(p, {**v, 'made': B.stamp(now), 'broken': why}, mode=0o644)
 
 
 def save_view(p, v):

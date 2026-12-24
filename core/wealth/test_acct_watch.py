@@ -311,7 +311,8 @@ only['accounts'] = ['a1']
 for x in only['signals']:
     x['accounts'] = ['a1']
 B.write(W.p(L, 'meet', only['key'], 'ask.json'), only)
-B.write(W.p(L, 'queue.json'), {'items': {}, 'weeks': B.load(W.p(L, 'queue.json'))['weeks']})
+box = B.load(W.p(L, 'queue.json'))
+B.write(W.p(L, 'queue.json'), {'items': {k: e for k, e in box['items'].items() if k.endswith('|purpose')}, 'weeks': box['weeks']})
 key = scan(L, H, at(12, 10), [E1], fall='CCC')
 ok('한 계좌가 회의 중이어도 다른 계좌의 급한 신호는 바로 엶', key and B.load(W.p(L, 'meet', key, 'ask.json'))['accounts'] == ['a2'], key)
 
@@ -451,4 +452,13 @@ ok('답하기 전에 되돌아온 신호도 회의에서 답할 때까지 남음
 with open(W.p(L, 'queue.json'), 'w') as f:
     f.write('{"items"')
 ok('신호 줄이 깨지면 비운 것으로 치지 않고 멈춤', scan(L, H, at(12, 10), [E1]) is None and open(W.p(L, 'queue.json')).read() == '{"items"')
+L, H = world()
+B.write(W.p(L, 'view.json'), {'v': 2, 'made': 'x', 'accounts': {'a1': {'rec': {'state': '추천', 'stop': False}}}})
+for name in ('sync', 'context', 'build', 'sp500'):
+    keep_f = getattr(A, name)
+    B.write(W.p(L, 'view.json'), {'v': 2, 'made': 'x', 'accounts': {'a1': {'rec': {'state': '추천', 'stop': False}}}})
+    setattr(A, name, lambda *a, **k: 1 / 0)
+    W.run(L, H, False)
+    setattr(A, name, keep_f)
+    ok(f'어디서 고장 나든 앞 화면의 안내를 멈춤({name})', B.load(W.p(L, 'view.json'))['accounts']['a1']['rec']['stop'] is True)
 print(f'신호와 회의 시험 {len(N)}개 통과')
