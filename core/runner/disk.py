@@ -591,6 +591,16 @@ def watch(a):
                 f"core/ops/disk.json을 보고 큰 것을 찾아(disk-survey 작업의 once 값을 바꿔 다시 돌리면 core/ops/disk_survey.json) 원인 작업을 고친다.\n"
                 f"- 읽을 파일: core/ops/disk.json, core/runner/disk.py, core/skills/seoks-storage/SKILL.md\n- 마감: 없음\n"
                 f"- 회신 받을 곳: core/orders/replies/\n")
+        if after['pct'] >= 95 and state.get('high95') != today:
+            # 12/24 금융 신선도: 90% 편지는 하루 한 통이라 더 차도 알림이 없었다 — 95%를 넘으면 그날 한 통 더(모든 작업이 멈추기 직전)
+            state['high95'] = today
+            notify(f"서버 디스크 {after['pct']}%(남은 {after['free_gb']}GB) — 95% 넘음, 곧 모든 작업이 멈춤")
+            p95 = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox', f"{t:%Y%m%d-%H%M}-서버-디스크95-{int(after['pct'])}.md")
+            os.makedirs(os.path.dirname(p95), exist_ok=True)
+            open(p95, 'w', encoding='utf-8').write(
+                f"# 서버 디스크 {after['pct']}% — 95% 넘음(남은 {after['free_gb']}GB)\n\n- 보낸 곳: 서버 disk-watch\n- 받는 곳: hq\n- 급함: 즉시\n"
+                f"- 할 일: 가득 차면 실행기·배포·브리프가 모두 멈춘다. core/ops/disk.json·disk_survey.json에서 큰 자리를 보고, 다시 받을 수 있는 것(저장소 사본·캐시)부터 비운다. 원본은 지우지 않는다.\n"
+                f"- 읽을 파일: core/ops/disk.json, core/runner/disk.py\n- 마감: 1시간 안\n- 회신 받을 곳: core/orders/replies/\n")
     elif d['pct'] >= 80:
         rec['level'] = 'warn'
         if state.get('warn') != today:
