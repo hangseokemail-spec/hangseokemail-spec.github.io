@@ -97,7 +97,7 @@ def choose(got, n=6, loose=2):
     return out + rest[:min(loose, n - len(out))]
 
 
-ARTS = '캐릭터 사진 일러스트 글자 움직임 영상 정보그림 아름다움 공간 물건 한국미 자연 세계무늬 만화 인기 잡지'.split()
+ARTS = '캐릭터 사진 일러스트 글자 움직임 영상 정보그림 아름다움 공간 물건 한국미 자연 세계무늬 만화 인기 잡지 발표 앱화면 게임화면 색'.split()
 
 
 def arts(a):

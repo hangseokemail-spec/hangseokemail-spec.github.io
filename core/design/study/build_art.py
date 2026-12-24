@@ -6,7 +6,7 @@ import glob, hashlib, io, json, os, shutil
 from PIL import Image
 
 H = os.path.dirname(os.path.abspath(__file__))
-ORDER = '아름다움 글자 한국미 자연 세계무늬 일러스트 사진 만화 캐릭터 잡지 정보그림 공간 물건 움직임 영상 인기'.split()
+ORDER = '발표 앱화면 게임화면 색 글자 한국미 자연 세계무늬 일러스트 사진 만화 캐릭터 잡지 정보그림 공간 물건 움직임 영상 인기 아름다움'.split()
 NAME = {'한국미': '한국의 미', '세계무늬': '세계 무늬', '정보그림': '정보 그림'}
 
 
