@@ -9402,7 +9402,8 @@
    "nice": 10,
    "commit": {
     "paths": [
-     "radar/qa_cache"
+     "radar/qa_cache",
+     "radar/gate.json"
     ],
     "message": "레이더 누른 풀이 보관 {kst_date} {kst_hm}(서버)",
     "always": true
