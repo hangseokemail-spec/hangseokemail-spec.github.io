@@ -1,0 +1,155 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>칠교 고양이</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1a5e}
+#all{width:1366px;height:1024px;display:flex;align-items:center;justify-content:center;gap:44px}
+.ph{width:390px;height:844px;border-radius:46px;overflow:hidden;box-shadow:0 0 0 7px #150b36;flex:none}
+.ph svg{display:block;overflow:visible;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.live .pc,.live .bt{cursor:pointer}
+.eye{transform-box:fill-box;transform-origin:center}
+.hop{animation:hop 1.1s cubic-bezier(.3,.7,.3,1) 1}
+@keyframes hop{0%,100%{transform:none}30%{transform:translateY(-26px)}55%{transform:none}70%{transform:translateY(-9px)}}
+.wob{animation:wob .32s}
+@keyframes wob{25%{transform:rotate(-3deg)}60%{transform:rotate(3deg)}}
+.wob,.pop{transform-box:fill-box;transform-origin:center}
+.pop{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1.13)}55%{transform:scale(.96)}}
+.pulse{animation:pl .8s ease-in-out infinite alternate}
+@keyframes pl{to{opacity:.72}}
+.mark{stroke-dasharray:1;animation:mk .26s ease-out .08s both}
+@keyframes mk{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(max-width:600px){#all{width:100%;height:100%;display:block}.ph{width:100%;height:100%;border-radius:0;box-shadow:none}.ph:not(.live){display:none}}
+@media(prefers-reduced-motion:reduce){.hop,.wob,.pop,.pulse,.mark{animation:none}}
+</style>
+<body><div id="all"><div class="ph live" id="a"></div><div class="ph" id="b"></div><div class="ph" id="c"></div></div>
+<script>
+// 칠교 놀이 섬의 고양이 문제(slots)와 일곱 조각의 비율은 지금 게임 그대로 쓴다
+const SLOTS=[["L",[[0,2],[-2,2],[0,0]]],["M",[[-1,1],[-1,-1],[0,0]]],["P",[[-1,-2],[-1,-1],[0,0],[0,-1]]],["L",[[0,2],[0,0],[2,2]]],["S",[[1,0],[1,1],[0,0]]],["Q",[[0,0],[0,-1],[1,-1],[1,0]]],["S",[[1,-1],[0,-1],[1,-2]]]];
+const LAY=[["L",[[0,0],[2,0],[0,2]]],["L",[[2.35,0],[4.35,0],[2.35,2]]],["M",[[4.35,.5858],[4.35,2],[2.9358,2]]],["S",[[1.85,.85],[1.85,1.85],[.85,1.85]]],["S",[[0,2.35],[1,2.35],[0,3.35]]],["Q",[[1.35,2.35],[2.35,2.35],[2.35,3.35],[1.35,3.35]]],["P",[[2.7,2.35],[3.7,2.35],[4.7,3.35],[3.7,3.35]]]];
+const GI='#ff8a1f',GD='#d9560b',CR='#fff3df',CD='#d8b9a0',CH='#4a2036',CHD='#2b0f24';
+// 삼색 털: [윗면, 옆 두께, 무늬 색]
+const COL=[[GI,GD,'#d9560b'],[CR,CD,GI],[CR,CD,GI],[GI,GD,'#d9560b'],[CH,CHD,'#7d3a52'],[CH,CHD,'#7d3a52'],[GI,GD,'#d9560b']];
+const Z=80,TZ=64,CX=166,CY=274,TX=44,TY=462,FLOOR=434;
+const cen=p=>{let A=0,x=0,y=0;p.forEach(([a,b],i)=>{const [c,d]=p[(i+1)%p.length],k=a*d-c*b;A+=k;x+=(a+c)*k;y+=(b+d)*k});return[x/3/A,y/3/A]};
+const pt=p=>p.map(q=>q.map(v=>v.toFixed(2)).join()).join(' ');
+const SC=SLOTS.map(s=>s[1].map(([x,y])=>[CX+x*Z,CY+y*Z]));
+const BASE=LAY.map(l=>{const c=cen(l[1]);return l[1].map(([x,y])=>[x-c[0],y-c[1]])});
+const shape=(i,r,f)=>{const a=r*Math.PI/4,c=Math.cos(a),s=Math.sin(a);return BASE[i].map(([x,y])=>{if(f)x=-x;return[x*c-y*s,x*s+y*c]})};
+const home=i=>{const c=cen(LAY[i][1]);return{i,r:0,f:false,x:TX+c[0]*TZ,y:TY+c[1]*TZ,z:TZ,at:-1}};
+const poly=p=>shape(p.i,p.r,p.f).map(([x,y])=>[p.x+x*p.z,p.y+y*p.z]);
+const same=(a,b,z=1)=>{const p=cen(a),q=cen(b);return a.length==b.length&&a.every(([x,y])=>b.some(([u,v])=>Math.abs(x-p[0]-u+q[0])<.06*z&&Math.abs(y-p[1]-v+q[1])<.06*z))};
+const inP=(x,y,p)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
+const P1=(x,y)=>[CX+x*Z,CY+y*Z].map(v=>v.toFixed(1)).join(' ');
+let uid=0;
+// 무늬는 자리에 꽂힌 뒤에만 자란다
+function marks(p,q,anim){const s=COL[p.i][2],t='c'+(++uid),b=q.map(v=>v[0]),d=q.map(v=>v[1]),x0=Math.min(...b),x1=Math.max(...b),y0=Math.min(...d),y1=Math.max(...d),c=cen(q);
+ let h='';const l=(a)=>h+=`<path d="${a}" pathLength="1" class="${anim?'mark':''}"/>`,ty=LAY[p.i][0];
+ if(ty=='L'){const left=SLOTS[p.at][1][1][0]<0;const g=left?1:-1,x=left?x0:x1; // 옆구리 줄무늬 셋
+  if(s==GI)return `<clipPath id="${t}"><polygon points="${pt(q)}"/></clipPath><g clip-path="url(#${t})"><path class="${anim?'pop':''}" d="M${x} ${y1+4}V${y1-34}Q${x+g*34} ${y1-74} ${x+g*66} ${y1-62}T${x+g*88} ${y1+4}Z" fill="${GI}"/><path class="${anim?'pop':''}" d="M${x+g*92} ${y0+40}q${g*24} 8 ${g*24} 32t${g*-26} 20t${g*-26} ${-24}z" fill="${CH}"/></g>`;
+  l(`M${x+g*34} ${y1-44}q${g*20} 2 ${g*30} 22`);l(`M${x+g*66} ${y1-76}q${g*24} 2 ${g*34} 28`);l(`M${x+g*98} ${y1-108}q${g*24} 4 ${g*32} 30`)}
+ if(ty=='P'){l(`M${P1(-.62,-1.02)}L${P1(-.34,-.62)}`);l(`M${P1(-.32,-.92)}L${P1(-.14,-.56)}`)}
+ if(ty=='S'&&p.at==4){l(`M${P1(1.02,.3)}L${P1(.66,.36)}`);l(`M${P1(1.02,.56)}L${P1(.76,.56)}`)}
+ return `<clipPath id="${t}"><polygon points="${pt(q)}"/></clipPath><g clip-path="url(#${t})" fill="none" stroke="${s}" stroke-width="11" stroke-linecap="round">${h}</g>`}
+function piece(p,k,st){const q=poly(p),on=p.at>=0,h=st.hold===k,[a,b]=COL[p.i],t=on?0:h?13:7,r='stroke-linejoin="round" stroke-width="3"';
+ const side=[];if(t)for(let i=0;i<q.length;i++){const u=q[i],v=q[(i+1)%q.length];side.push(`M${pt([u])}L${pt([v])}l0 ${t}L${pt([[u[0],u[1]+t]])}Z`)}
+ return `<g class="pc" data-k="${k}">${h?`<polygon points="${pt(q.map(([x,y])=>[x+10,y+46]))}" fill="#1a0d45" opacity=".34"/>`:!on?`<polygon points="${pt(q.map(([x,y])=>[x+7,y+13]))}" fill="#c04663" opacity=".6"/>`:''}
+ <g class="bd">${side.length?`<path d="${side.join('')}" fill="${b}" stroke="${b}" ${r}/>`:''}<polygon points="${pt(q)}" fill="${a}" stroke="${a}" stroke-width="${on?1.6:3}" stroke-linejoin="round"/>${on&&!st.done?`<polygon points="${pt(q)}" fill="none" stroke="${b}" stroke-opacity=".5" stroke-width="1.6" stroke-linejoin="round"/>`:''}
+ ${on?marks(p,q,st.fresh===k):''}</g>
+ ${on||h?'':`<polygon points="${pt(q)}" fill="transparent" stroke="transparent" stroke-width="16"/>`}</g>`}
+// 얼굴: 머리 조각이 꽂힌 만큼만 나타난다
+function face(st){const on=j=>st.p.some(p=>p.at==j),d=st.done;let h='';
+ if(on(2))h+=`<path d="M${P1(-.86,-1.62)}L${P1(-.86,-1.13)}L${P1(-.48,-1.24)}Z" fill="#ff9fb4"/>`;
+ if(on(6))h+=`<path d="M${P1(.86,-1.62)}L${P1(.86,-1.13)}L${P1(.42,-1.13)}Z" fill="#ff7d9c"/>`;
+ if(!d){const z=(x,c)=>`<path d="M${P1(x-.2,-.33)}q16 15 32 0" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`;if(on(1))h+=z(-.52,CH);if(on(5))h+=z(.52,CR)}
+ else{const e=(x,bk)=>`<g class="eye" data-e><path d="M${P1(x-.29,-.4)}Q${P1(x-.02,-.74)} ${P1(x+.29,-.44)}Q${P1(x+.1,-.12)} ${P1(x-.14,-.16)}Q${P1(x-.27,-.22)} ${P1(x-.29,-.4)}Z" fill="#c9f23d" stroke="${CHD}" stroke-width="5" stroke-linejoin="round"/><ellipse cx="${CX+(x+.09)*Z}" cy="${CY-.4*Z}" rx="6.5" ry="13" fill="${CHD}"/><circle cx="${CX+(x+.13)*Z}" cy="${CY-.47*Z}" r="3.4" fill="#fff"/></g>`;
+  h+=`<path d="M${P1(-.36,.12)}Q${P1(-.36,-.2)} ${P1(0,-.22)}Q${P1(.36,-.2)} ${P1(.36,.12)}Q${P1(.2,.3)} ${P1(0,.2)}Q${P1(-.2,.3)} ${P1(-.36,.12)}Z" fill="#fff"/>`+e(-.52)+e(.52)+`<path d="M${P1(-.11,-.2)}h${.22*Z}l${-.11*Z} ${.12*Z}Z" fill="#ff6f91" stroke="#ff6f91" stroke-width="4" stroke-linejoin="round"/><path d="M${P1(0,-.06)}v6q-9 11 -20 3M${P1(0,.015)}q10 12 25 -3" fill="none" stroke="${CHD}" stroke-width="4.5" stroke-linecap="round"/>
+  <g stroke="${CHD}" stroke-width="3" stroke-linecap="round"><path d="M${P1(-.5,.02)}l-50 -8M${P1(-.5,.13)}l-46 8M${P1(.5,.02)}l50 -8M${P1(.5,.13)}l46 8"/></g>`}
+ return h}
+const pot=(x,y,a,dry)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 -62C-3 -92 4 -108 0 -128" fill="none" stroke="#12806a" stroke-width="6" stroke-linecap="round"/><path d="M0 -84q22 -4 24 -26q-24 0 -24 26Z" fill="#1fae8a"/><path d="M-1 -74q-18 -2 -21 -20q20 0 21 20Z" fill="#12806a"/>
+ <g transform="translate(0 -138)">${[0,72,144,216,288].map(r=>`<ellipse cx="0" cy="-13" rx="9.5" ry="13" transform="rotate(${r})" fill="#fff"/>`).join('')}<circle r="8" fill="#ffc21a"/></g>
+ <path d="M-23 -62h46l-3 14h-40z" fill="#3f7bff"/><path d="M-20 -48h40q8 26 -4 48h-32q-12 -22 -4 -48Z" fill="#2559e8"/><path d="M8 -48h12q8 26 -4 48h-10q8 -22 2 -48Z" fill="#163fb5"/><path d="M-22 -24l7 -8l7 8l7 -8l7 8l7 -8l8 8" fill="none" stroke="#ffd43d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+function icon(n,st){const s='fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"',sel=st.sel>=0?st.p[st.sel]:null;
+ // 돌리기와 뒤집기 단추는 고른 조각이 누른 뒤 어떤 모습일지 미리 보여 준다
+ const mini=(r,f,o)=>{const i=sel?sel.i:6,q=shape(i,r,f),R=Math.max(...q.map(v=>Math.hypot(...v))),m=16/R;return `<polygon points="${pt(q.map(v=>[v[0]*m,v[1]*m]))}" fill="${o?'#fff':'none'}" stroke="#fff" ${o?'':'stroke-opacity=".75" stroke-dasharray="4 5"'} stroke-width="3" stroke-linejoin="round"/>`};
+ const r=sel?sel.r:0,f=sel?sel.f:false;
+ if(n=='rot')return mini(r+1,f,1)+`<path d="M-26 9A27 27 0 0 1 17 -19" ${s} stroke-width="5"/><path d="M20 -29v12h-12" ${s} stroke-width="5"/>`;
+ if(n=='flip')return `<g transform="translate(-23 0) scale(.8)">${mini(r,f,0)}</g><path d="M0 -24V24" ${s} stroke-width="4" stroke-dasharray="1 9"/><g transform="translate(23 0) scale(.8)">${mini(r%2||LAY[sel?sel.i:6][0]=='P'?r:r,!f,1)}</g>`;
+ if(n=='undo')return `<path d="M-4 -15l-12 11l12 11M-14 -4h18q14 0 14 12t-14 11h-6" ${s}/>`;
+ return `<g fill="#fff"><path d="M-17 -14h17l-17 17Z"/><rect x="4" y="-14" width="13" height="13" rx="1"/><path d="M17 5v13h-13Z"/><path d="M-17 18L-3 4L-3 18Z"/></g>`}
+const BT={rot:[14,104],flip:[130,104],undo:[246,58],all:[316,60]},BY=700,BH=66;
+// 짧은 휴대폰은 위아래 빈 곳부터 줄이고, 긴 휴대폰은 벽과 바닥이 늘어난다
+const vb=e=>{const h=Math.max(748,Math.min(844,390*e.clientHeight/e.clientWidth));return `0 ${844-h>54?44:(844-h)*.8} 390 ${h}`};
+function draw(el,st){const d=st.done,wall=d?'#ffc933':'#c6b4ff',wl=d?'#ffdc6e':'#d9ccff',fl=d?'#ff9f2e':'#8f77e6';
+ const hole=SC.map(q=>`<polygon points="${pt(q)}"/>`).join(''),held=st.hold!=null?st.p[st.hold]:null,g='g'+(++uid);
+ let hint='';const want=st.hold!=null?st.hold:st.show;
+ if(want!=null&&!d){const p=st.p[want],q=poly(p).map(([x,y])=>[x*Z/p.z,y*Z/p.z]);SC.forEach((s,j)=>{if(SLOTS[j][0]!=LAY[p.i][0]||st.p.some(o=>o!=p&&o.at==j))return;const ok=same(q,s,Z);
+   hint+=`<polygon class="pulse" points="${pt(s)}" fill="${ok||st.show!=null&&st.hold==null?'#ffe44d':'none'}" stroke="#ffe44d" stroke-width="5" stroke-linejoin="round"/>`;
+   if(!ok&&st.hold!=null){const c=cen(s);hint+=`<g transform="translate(${c})" fill="none" stroke="#ffe44d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-13 5A14 14 0 1 1 6 13"/><path d="M-22 -3l9 9l8 -10"/></g>`}})}
+ const order=st.p.map((p,k)=>k).sort((a,b)=>(a===st.hold)-(b===st.hold)||(st.p[b].at>=0)-(st.p[a].at>=0));
+ const fall=st.fall??(d?1:0);// 0 서 있음, 1 넘어지는 중, 2 서랍 안에 떨어짐
+ const btn=(n,off)=>{const[x,w]=BT[n];return `<g class="bt" data-b="${n}" role="button" aria-label="${{rot:'돌리기',flip:'뒤집기',undo:'되돌리기',all:'처음부터'}[n]}" transform="translate(0 ${st.press==n?5:0})"><rect x="${x}" y="${BY+(st.press==n?1:6)}" width="${w}" height="${BH}" rx="12" fill="#8c1238"/><rect x="${x}" y="${BY}" width="${w}" height="${BH}" rx="12" fill="${n=='rot'||n=='flip'?'#ff4d6d':'#d42c55'}"/><g transform="translate(${x+w/2} ${BY+BH/2})">${icon(n,st)}</g></g>`};
+ el.innerHTML=`<svg viewBox="${vb(el)}"><defs><clipPath id="${g}">${hole}</clipPath></defs>
+ <rect x="-300" y="-300" width="990" height="1444" fill="${wall}"/><path d="M-200 212L672 -200H890V-173L-200 414Z" fill="${wl}"/><path d="M-200 452L590 26V82L-200 508Z" fill="${wl}"/>
+ <rect x="-300" y="788" width="990" height="400" fill="${fl}"/>
+ <g>${hole.replace(/<polygon/g,`<polygon fill="${d?'#e59a00':'#4b34a8'}" stroke="${d?'#e59a00':'#4b34a8'}" stroke-width="2"`)}</g>
+ ${d?'':`<g clip-path="url(#${g})"><g transform="translate(7 11)" fill="#7a63dc" stroke="#7a63dc" stroke-width="2">${hole}</g><g fill="none" stroke="#b4a2ff" stroke-width="2.5" stroke-dasharray="7 6">${st.lv==3?'':hole}</g></g>`}
+ ${hint}
+ <g class="bt" data-b="back" role="button" aria-label="뒤로"><circle cx="42" cy="78" r="28" fill="#fff"/><path d="M48 65L34 78L48 91" fill="none" stroke="#3a2390" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <g class="bt" data-b="snd" role="button" aria-label="소리"><circle cx="284" cy="78" r="28" fill="#fff"/><path d="M270 71h8l11 -9v32l-11 -9h-8z" fill="#3a2390" stroke="#3a2390" stroke-width="3" stroke-linejoin="round"/>${st.mute?'<path d="M296 72l10 12m0 -12l-10 12" stroke="#ff4d6d" stroke-width="5" stroke-linecap="round"/>':'<path d="M297 70q6 8 0 16" fill="none" stroke="#3a2390" stroke-width="5" stroke-linecap="round"/>'}</g>
+ <g class="bt" data-b="hint" role="button" aria-label="도움"><path d="M348 -300V50" stroke="#3a2390" stroke-width="5"/>${st.lamp?'<path d="M322 96L268 220H390V96Z" fill="#fff6b0" opacity=".6"/>':''}<circle cx="348" cy="98" r="12" fill="${st.lamp||d?'#fff':'#ffe44d'}"/><path d="M336 50h24q18 16 20 46h-64q2 -30 20 -46Z" fill="#ff4d6d"/><path d="M356 50h4q18 16 20 46h-16q0 -30 -8 -46Z" fill="#b81f48"/><rect x="320" y="46" width="60" height="62" fill="transparent"/></g>
+ <path d="M8 ${FLOOR}H382V796H8Z" fill="#e23a5f"/><rect x="-300" y="${FLOOR}" width="990" height="14" fill="#ff7189"/><rect x="-300" y="${FLOOR+14}" width="990" height="5" fill="#8c1238"/>
+ <rect x="18" y="${FLOOR+19}" width="354" height="232" fill="${d?'#8f1a41':'#ffa9b8'}"/><path d="M18 ${FLOOR+19}h354v14H34v218H18Z" fill="${d?'#6b0f31':'#d9607c'}"/><rect x="18" y="676" width="354" height="9" fill="${d?'#b32650':'#ffc4ce'}"/>
+ <path d="M22 796h28v22h-28zM340 796h28v22h-28z" fill="#8c1238"/>
+ ${d?`<path data-tail d="M${P1(-1.72,1.9)}C-22 392 -20 310 26 306C52 306 50 340 32 338" fill="none" stroke="${CH}" stroke-width="21" stroke-linecap="round"/>`:''}
+ ${fall==0?pot(354,FLOOR,0):''}
+ <g data-cat>${order.filter(k=>st.p[k].at>=0||d).map(k=>piece(st.p[k],k,st)).join('')}<g style="pointer-events:none">${face(st)}
+ ${d?`<path d="M${P1(-.1,2)}h-46v-9q0 -17 23 -17t23 17z" fill="#fff"/><path d="M${P1(-.29,1.98)}v-9M${P1(-.48,1.98)}v-9" stroke="${CD}" stroke-width="4" stroke-linecap="round"/>
+ <g data-paw><path d="M${P1(.72,1.36)}L${st.paw||'332 352'}" transform="translate(1 6)" stroke="${CD}" stroke-width="34" stroke-linecap="round"/><path d="M${P1(.66,1.36)}L${st.paw||'332 352'}" stroke="${CR}" stroke-width="34" stroke-linecap="round"/><g transform="translate(${st.paw||'330 338'})" stroke="${CD}" stroke-width="3.5" stroke-linecap="round"><path d="M4 -9l10 -2M6 3l11 0"/></g></g>`:''}</g></g>
+ ${order.filter(k=>st.p[k].at<0&&!d&&k!==st.hold).map(k=>piece(st.p[k],k,st)).join('')}
+ ${d?`<g data-pot>${fall==1?pot(338,644,-30):fall==2?pot(300,672,-7):''}</g>${fall==1?`<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M346 548v-40M322 540v-24"/></g>`:''}`:''}
+ ${d&&st.nyang!==0?`<g data-ny transform="translate(284 214) rotate(8)" fill="none" stroke="#e23a5f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M-22 -32V-6H4M22 -36V8M22 -24H36M22 -10H36"/><circle cx="8" cy="28" r="14"/><path d="M58 -34V10M58 32V33"/></g>`:''}
+ ${d?`<g data-star>${[0,1,2].map(i=>`<path transform="translate(${84+i*62} ${i==1?500:510}) scale(${i==1?1.25:1})" d="M0 -24L7 -8L24 -7L11 4L15 21L0 12L-15 21L-11 4L-24 -7L-7 -8Z" fill="#ffd43d" stroke="#ffd43d" stroke-width="5" stroke-linejoin="round"/>`).join('')}</g>
+ <g class="bt" data-b="all" role="button" aria-label="다시 하기"><rect x="14" y="706" width="104" height="66" rx="12" fill="#8c1238"/><rect x="14" y="700" width="104" height="66" rx="12" fill="#ff4d6d"/><path d="M48 731A19 19 0 1 0 60 716M66 706L58 716L69 724" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <g class="bt" data-b="next" role="button" aria-label="다음"><rect x="130" y="706" width="246" height="66" rx="12" fill="#1a3da8"/><rect x="130" y="700" width="246" height="66" rx="12" fill="#2f6bff"/><path d="M222 733H282M262 713L284 733L262 753" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>`:btn('rot')+btn('flip')+btn('undo')+btn('all')}
+ ${held?piece(held,st.hold,st):''}
+ ${st.finger?`<circle cx="${st.finger[0]}" cy="${st.finger[1]}" r="27" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="5"/>`:''}</svg>`}
+const put=(k,j)=>{const p=home(k);for(const f of[false,true])for(let r=0;r<8;r++){p.r=r;p.f=f;p.z=Z;if(same(poly(p),SC[j],Z)){[p.x,p.y]=cen(SC[j]);p.at=j;return p}}};
+const fresh=()=>({p:LAY.map((_,i)=>home(i)),sel:-1,hold:null,show:null,done:false,hist:[]});
+// 가운데: 여섯째 조각을 끌어 오는 순간
+{const s=fresh();s.p[0]=put(0,0);s.p[2]=put(2,1);s.p[5]=put(5,5);s.p[6]=put(6,2);s.p[4]=put(4,6);const h=put(1,3);h.at=-1;h.x+=30;h.y+=74;s.p[1]=h;s.hold=1;s.sel=1;s.finger=[h.x+4,h.y+46];draw(b,s)}
+{const s=fresh();s.p=[[0,0],[1,3],[2,1],[3,4],[4,6],[5,5],[6,2]].map(x=>put(...x));s.done=true;draw(c,s)}
+// 왼쪽: 살아 있는 화면
+let S=fresh(),ac,D=null,idle,tm=[];const el=a;const R=()=>draw(el,S);
+const tone=(f,t=.08,v=.16,ty='triangle',to)=>{if(S.mute)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start();o.stop(n+t)}catch(_){}};
+const snap=()=>JSON.stringify(S.p),later=(f,t)=>tm.push(setTimeout(f,t));
+const cls=(k,c)=>{const e=el.querySelector(`.pc[data-k="${k}"] .bd`);if(e){e.classList.remove('hop','wob','pop');void e.getBoundingClientRect();e.classList.add(c)}};
+function nudge(){clearTimeout(idle);idle=setTimeout(()=>{if(D||S.done)return;const k=S.p.findIndex(p=>p.at<0);if(k<0)return;S.show=k;R();cls(k,'hop');later(()=>{if(S.show===k&&!D){S.show=null;R()}},1300);nudge()},S.p.some(p=>p.at>=0)?7000:2600)}
+function trySlot(k,rad){const p=S.p[k],q=poly(p);let best=null,bd=rad;SC.forEach((s,j)=>{if(SLOTS[j][0]!=LAY[p.i][0]||S.p.some(o=>o!=p&&o.at==j)||!same(q,s,Z))return;const c=cen(s),d=Math.hypot(c[0]-p.x,c[1]-p.y);if(d<bd){bd=d;best=[j,c]}});
+ if(!best)return false;p.at=best[0];[p.x,p.y]=best[1];S.fresh=k;R();cls(k,'pop');S.fresh=null;const n=S.p.filter(o=>o.at>=0).length;tone(520*Math.pow(1.122,n),.12,.2);tone(1040*Math.pow(1.122,n),.16,.09);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}check();return true}
+function check(){const Q=S.p.filter(p=>p.y<FLOOR).map(poly);let i=0,c=0,o=0,v=0;for(let x=0;x<390;x+=6)for(let y=104;y<450;y+=6){const s=SC.some(q=>inP(x+.3,y+.7,q));let n=0;Q.forEach(q=>n+=inP(x+.3,y+.7,q));if(s){i++;n&&c++}else n&&o++;if(n>1)v++}
+ if(c/i>.975&&o/i<.025&&v/i<.03)win()}
+function win(){S.sel=-1;clearTimeout(idle);const left=S.p.filter(p=>p.at<0);if(left.length)S.p=[[0,0],[1,3],[2,1],[3,4],[4,6],[5,5],[6,2]].map(x=>put(...x));
+ later(()=>{S.done=true;S.fall=0;S.paw='250 372';S.nyang=0;R();tone(420,.34,.2,'sawtooth',760);el.querySelectorAll('[data-e]').forEach(e=>e.animate([{transform:'scaleY(.05)'},{transform:'scaleY(1.15)',offset:.6},{transform:'none'}],{duration:320}))},420);
+ later(push,1250)}
+function push(){let t0=performance.now();const A=[250,372],B=[332,352];const f=t=>{if(!S.done)return;const u=Math.min(1,(t-t0)/240),e=u*u;S.paw=`${A[0]+(B[0]-A[0])*e} ${A[1]+(B[1]-A[1])*e}`;if(u<1){R();requestAnimationFrame(f)}else{S.fall=1;delete S.nyang;R();tone(300,.1,.2,'square',150);later(drop,520)}};requestAnimationFrame(f)}
+function drop(){if(!S.done)return;S.fall=2;S.paw='250 372';R();const e=el.querySelector('[data-pot]');e.animate([{transform:'translate(38px,-28px) rotate(-23deg)'},{transform:'none',offset:.6,easing:'ease-out'},{transform:'translateY(-22px)',offset:.8,easing:'ease-in'},{transform:'none'}],{duration:620,easing:'ease-in'});later(()=>tone(170,.16,.26,'sine',90),370)}
+const W=e=>{const s=el.firstChild,q=s.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const r=q.matrixTransform(s.getScreenCTM().inverse());return[r.x,r.y]};
+const turn=(k,flip)=>{const p=S.p[k];S.hist.push(snap());if(flip)p.f=!p.f;else p.r=(p.r+1)%8;if(p.at>=0)p.at=-1;S.sel=k;tone(flip?760:640,.06,.13);if(!(p.y<FLOOR&&trySlot(k,.3*Z))){R();cls(k,'wob');if(p.y<FLOOR)check()}};
+function reset(){tm.forEach(clearTimeout);tm=[];const m=S.mute;S=fresh();S.mute=m;R();nudge()}
+el.onpointerdown=e=>{if(D)return;S.show=null;const B=e.target.closest('.bt'),g=e.target.closest('.pc');
+ if(B){const n=B.dataset.b;if(S.done){if(n=='all'||n=='next')reset();else if(n=='snd'){S.mute=!S.mute;R()}return}
+  S.press=n;
+  if(n=='rot'||n=='flip'){const k=S.sel>=0?S.sel:S.p.findIndex(p=>p.at<0);turn(k,n=='flip')}
+  else if(n=='undo'){if(S.hist.length){S.p=JSON.parse(S.hist.pop());S.sel=-1;tone(380,.07)}}
+  else if(n=='all'){S.hist.push(snap());S.p=fresh().p;S.sel=-1;tone(300,.12)}
+  else if(n=='snd')S.mute=!S.mute;
+  else if(n=='hint'){const k=S.p.findIndex(p=>p.at<0);S.lamp=1;S.show=k;R();cls(k,'hop');tone(880,.2);later(()=>{S.lamp=0;S.show=null;R()},2200)}
+  if(!S.done)R();setTimeout(()=>{S.press=null;if(!D)R()},120);nudge();return}
+ if(S.done){if(g&&S.fall==2){S.fall=0;S.nyang=0;R();tone(520,.25,.18,'sawtooth',820);later(push,350)}return}
+ if(!g)return;const k=+g.dataset.k,w=W(e);D={k,w,id:e.pointerId,t:Date.now(),h:snap(),ox:S.p[k].x-w[0],oy:S.p[k].y-w[1],lift:e.pointerType=='touch'?-44:-10};try{el.setPointerCapture(e.pointerId)}catch(_){}S.sel=k;clearTimeout(idle);R();tone(440,.04,.1)};
+el.onpointermove=e=>{if(!D||e.pointerId!=D.id)return;const w=W(e),p=S.p[D.k];if(!D.m&&Math.hypot(w[0]-D.w[0],w[1]-D.w[1])<8)return;if(!D.m){D.m=1;S.hold=D.k;p.at=-1;p.z=Z}p.x=Math.max(24,Math.min(366,w[0]+D.ox));p.y=Math.max(60,Math.min(790,w[1]+D.oy+D.lift));if(!D.raf)D.raf=requestAnimationFrame(()=>{if(D)D.raf=0;R()})};
+el.onpointerup=el.onpointercancel=e=>{if(!D||e.pointerId!=D.id)return;const d=D,p=S.p[d.k];D=null;S.hold=null;nudge();if(!d.m){turn(d.k);return}
+ S.hist.push(d.h);if(p.y>=FLOOR-4){const o=home(p.i);Object.assign(p,{x:o.x,y:o.y,z:TZ,at:-1});tone(260,.07);R();return}
+ if(trySlot(d.k,.5*Z))return;let b=null,bd=.3*Z;const T=SC.flat().concat(...S.p.filter(o=>o!=p&&o.y<FLOOR).map(poly));poly(p).forEach(([x,y])=>T.forEach(([u,v])=>{const q=Math.hypot(u-x,v-y);if(q<bd){bd=q;b=[u-x,v-y]}}));if(b){p.x+=b[0];p.y+=b[1]}R();cls(d.k,'wob');tone(200,.09,.16);check()};
+addEventListener('resize',R);R();nudge();
+</script></body></html>

@@ -1,52 +1,65 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><title>유리한 유전자도 대개 사라진다</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>유리한 대립유전자도 대개 사라진다</title>
 <style>
 @page{size:A4 landscape;margin:0}
 *{margin:0;box-sizing:border-box}html{height:1024px;overflow:hidden}
 body{width:1366px;height:1024px;overflow:hidden;background:#13202b;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#f1f3ee;position:relative;word-break:keep-all}
-#c{position:absolute;left:0;top:0;width:840px;height:1024px;cursor:pointer}
+#c{position:absolute;left:0;top:264px;width:840px;height:760px;cursor:pointer}
+.sm{position:absolute;top:44px;width:162px}.sm canvas{display:block;width:162px;height:178px}.sm div{text-align:center;font-size:20px;font-weight:600;line-height:32px;letter-spacing:-.6px;white-space:nowrap}.sm.win div{color:#ffc629}
+#cap{position:absolute;left:8px;top:8px;font-size:21px;font-weight:600;letter-spacing:-.4px}
 .g{position:absolute;left:850px;font-size:20px;color:#b9c5ca;transform:translateY(-50%);white-space:nowrap}
 .r{position:absolute;left:936px;width:390px}
-h1{top:44px;font-size:47px;line-height:1.16;font-weight:300;letter-spacing:-1.8px}h1 b{font-weight:800;color:#ffc629}
+h1{top:44px;font-size:47px;line-height:1.16;font-weight:300;letter-spacing:-2.4px;white-space:nowrap}h1 b{font-weight:800;color:#ffc629}
 #st{top:172px;font-size:21px;line-height:1.5;color:#d5dde0}
 .lb{font-size:20px;font-weight:600}
 .sg{display:flex;gap:4px;margin-top:10px}.sg button{flex:1;height:54px;border:0;background:#2b3c49;color:#f1f3ee;font:600 21px Pretendard,sans-serif;cursor:pointer}.sg button.on{background:#f1f3ee;color:#13202b;font-weight:800}
 #re{top:490px;width:390px;height:64px;border:0;background:#ffc629;color:#13202b;font:800 23px Pretendard,sans-serif;cursor:pointer}
-#d{top:668px;width:390px;height:234px}
+#d{top:662px;width:390px;height:200px}
 #n{top:594px;font-size:22px;font-weight:600}#n b{font-size:50px;font-weight:800;color:#ffc629;letter-spacing:-1.5px;margin-right:4px}
-#k{top:914px;font-size:20px;line-height:1.42;color:#d5dde0}
+#k{top:868px;font-size:20px;line-height:1.38;letter-spacing:-.4px;color:#f1f3ee}
 .src{position:absolute;left:936px;top:984px;font-size:14px;color:#9fb0b8}
-.po{display:none}@media print{.po{display:inline}html{height:auto}body{width:297mm;height:209mm;background:#fff;color:#13202b}.pg{position:relative;width:1366px;height:1024px;transform:scale(.772);transform-origin:0 0;margin-left:34px}#c{height:1010px;top:6px;opacity:.68}h1 b,#n b{color:#13202b}#st,#k,.g,.src{color:#13202b}.sg button:not(.on),#re{display:none}.sg button.on{flex:0 0 110px;border:2px solid #13202b;background:#fff}}
-</style><div class="pg"><canvas id="c" width="1680" height="2048"></canvas><div id="gs"></div>
+.po{display:none}@media print{.po{display:inline}html{height:auto}body{width:297mm;height:209mm;background:#fff;color:#13202b}.pg{position:relative;width:1366px;height:1024px;transform:scale(.772);transform-origin:0 0;margin-left:34px}#c{height:750px;opacity:.68}.sm.win div{color:#13202b}h1 b,#n b{color:#13202b}#st,#k,.g,.src{color:#13202b!important}.sg button:not(.on),#re{display:none}.sg button.on{flex:0 0 110px;border:2px solid #13202b;background:#fff}}
+</style><div class="pg"><div id="cap"></div><div id="sms"></div><canvas id="c" width="1680" height="2048"></canvas><div id="gs"></div>
 <h1 class="r" id="h"></h1><div class="r" id="st"></div>
-<div class="r" style="top:270px"><div class="lb">노란 유전자가 자손을 더 남기는 정도</div><div class="sg" id="ss"></div></div>
+<div class="r" style="top:270px"><div class="lb">노란 대립유전자가 자손을 더 남기는 정도</div><div class="sg" id="ss"></div></div>
 <div class="r" style="top:376px"><div class="lb">한 세대의 개체 수</div><div class="sg" id="sn"></div></div>
 <button class="r" id="re">천을 새로 짠다</button>
-<div class="r" id="n"></div><canvas class="r" id="d" width="780" height="468"></canvas><div class="r" id="k"></div>
-<div class="src" style="top:974px;font-size:20px;letter-spacing:-.02em;white-space:nowrap">유전자는 개체마다 하나, 새 돌연변이는 없다</div><div class="src" style="top:1002px">라이트·피셔 모형<span class="po">. 흑백에서는 가장 밝은 칸이 노란 유전자다.</span></div></div>
+<div class="r" id="n"></div><canvas class="r" id="d" width="780" height="400"></canvas><div class="r" id="k"></div>
+<div class="src" style="top:962px;font-size:20px;line-height:1.36;letter-spacing:-.4px;color:#d5dde0">라이트·피셔 모형이다. 개체마다 유전자는<br>하나이고 새 돌연변이는 없다.</div></div>
 <script>
 const G=100,cv=document.getElementById('c'),c=cv.getContext('2d'),$=i=>document.getElementById(i);
 let seed=+(new URLSearchParams(location.search).get('seed')||1608),N=80,s=.1;
 const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // 한 세대: 부모를 무작위로 고른다. 노란 부모는 (1+s)배 잘 뽑힌다
-function weave(){const mid=N>>1;let row=[...Array(N).keys()],rows=[row];for(let g=1;g<=G;g++){const w=row.map(v=>v===mid?1+s:1),T=w.reduce((a,b)=>a+b),q=[];let k=0;
+function weave(G){const mid=N>>1;let row=[...Array(N).keys()],rows=[row];for(let g=1;g<=G;g++){const w=row.map(v=>v===mid?1+s:1),T=w.reduce((a,b)=>a+b),q=[];let k=0;
  for(let i=0;i<N;i++){let u=rnd()*T,j=0;while((u-=w[j])>0&&j<N-1)j++;q.push(j)}q.sort((a,b)=>a-b);row=q.map(j=>row[j]);rows.push(row)}return rows}
 const PAL=['#2f6f9f','#b8452f','#3f8a6b','#7d4b8c','#1e4a72','#d0705a','#5b8f3a','#a03560','#4b9aa8','#c98f7a','#93302c','#4a5fa8'];
 const shade=(h,k)=>{const v=parseInt(h.slice(1),16);return'rgb('+[v>>16,v>>8&255,v&255].map(x=>Math.max(0,Math.min(255,Math.round(x*k))))+')'};
 let rows,an;
+// 작은 천 다섯: 처음 16세대, 노란 대립유전자 둘레만
+$('sms').innerHTML=[0,1,2,3,4].map(i=>`<div class="sm" style="left:${8+i*166}px"><canvas width="324" height="356"></canvas><div></div></div>`).join('');
+function small(){let lost=0;[...document.querySelectorAll('.sm')].forEach(e=>{const R=weave(G),mid=N>>1,q=e.firstChild.getContext('2d'),W=Math.min(27,N),w=324/W,h=356/17,at=[];for(let g=0;g<17;g++)R[g].forEach((v,i)=>v===mid&&at.push(i));
+ const x0=Math.max(0,Math.min(N-W,Math.round(at.reduce((a,b)=>a+b,0)/at.length-W/2)));q.fillStyle='#0d161e';q.fillRect(0,0,324,356);
+ for(let g=0;g<17;g++)for(let i=0;i<W;i++){const v=R[g][x0+i],au=v===mid;q.fillStyle=au?'#ffc629':shade(PAL[v*5%12],(g+i)%2?.62:.52);q.fillRect(i*w+1,g*h+1,w-2,h-2)}
+ const z=R.findIndex(r=>!r.includes(mid));lost+=z>0;e.classList.toggle('win',z<0);e.lastChild.textContent=z>0?z+'세대 만에 끊김':'살아남음'});const big=!rows[G].includes(N>>1);
+ $('cap').textContent=`같은 조건으로 여섯 번 짰다. 그 가운데 ${lost+big}번 노란 실이 끊겼다.`}
 function paint(upto){const mid=N>>1,w=1680/N,h=2048/(G+1);for(let g=paint.at;g<upto;g++)for(let i=0;i<N;i++){const v=rows[g][i],au=v===mid,b=au?'#ffc629':PAL[v*5%12],x=i*w,y=g*h,up=(g+i)%2;
  c.fillStyle='#0d161e';c.fillRect(x,y,w+1,h+1);c.fillStyle=shade(b,up?1:.84);c.fillRect(x+(up?0:1.5),y+(up?1.5:0),w-(up?0:3),h-(up?3:0));
  c.fillStyle='rgba(255,255,255,'+(up?.13:.05)+')';c.fillRect(x+(up?0:1.5),y+(up?1.5:0),w-(up?0:3),h*.28)}paint.at=upto}
-function status(){$('h').innerHTML=s?'<b>유리한 유전자</b>도<br>대개 사라진다':'<b>평범한 유전자</b>는<br>거의 다 사라진다';const mid=N>>1,n=rows.map(r=>r.filter(v=>v===mid).length),z=n.indexOf(0),f=n.indexOf(N),clan=new Set(rows[G]).size;
- $('st').innerHTML=(f>0?`이번 천은 드물게 남은 경우다. 노란 유전자가 ${f}세대 만에 천을 모두 덮었다.`:z>0?`이번 천에서는 노란 유전자가 ${z}세대 만에 끊겼다.`:`이번 천은 드물게 남은 경우다. ${G}세대 뒤 ${N}마리 가운데 ${n[G]}마리가 노랗다.`)+(f>0||z<=0?'':` 처음 ${N}계통 가운데 ${clan}계통이 남았다.`)}
-function go(anim){cancelAnimationFrame(an);rows=weave();paint.at=0;status();if(!anim){paint(G+1);return}c.fillStyle='#13202b';c.fillRect(0,0,1680,2048);const t0=performance.now();(function f(){const u=Math.min(1,(performance.now()-t0)/1500);paint(Math.max(paint.at,Math.round(u*(G+1))));if(u<1)an=requestAnimationFrame(f)})()}
-// 1,000번: 노란 유전자의 수만 따라간다
+function status(){$('h').innerHTML=s?'<b>유리한 대립유전자</b>도<br>대개 사라진다':'<b>평범한 대립유전자</b>는<br>거의 다 사라진다';const mid=N>>1,n=rows.map(r=>r.filter(v=>v===mid).length),z=n.indexOf(0),f=n.indexOf(N),clan=new Set(rows[G]).size;
+ $('st').innerHTML=(f>0?`큰 천은 드물게 남은 경우다. 노란 실이 ${f}세대 만에 천을 모두 덮었다.`:z>0?`큰 천에서도 노란 실이 ${z}세대 만에 끊겼다.`:`큰 천은 드물게 남은 경우다. ${G}세대 뒤 ${N}마리 가운데 ${n[G]}마리가 노랗다.`)+(f>0||z<=0?'':` 처음 ${N}계통 가운데 ${clan}계통이 남았다.`)}
+function go(anim){cancelAnimationFrame(an);rows=weave(G);small();paint.at=0;status();if(!anim){paint(G+1);return}c.fillStyle='#13202b';c.fillRect(0,0,1680,2048);const t0=performance.now();(function f(){const u=Math.min(1,(performance.now()-t0)/1500);paint(Math.max(paint.at,Math.round(u*(G+1))));if(u<1)an=requestAnimationFrame(f)})()}
+// 1,000번: 노란 대립유전자의 수만 따라간다
 function many(M=1000){const o=[];for(let m=0;m<M;m++){let k=1,g=0;while(k>0&&k<N){const p=k*(1+s)/(k*(1+s)+N-k);let q=0;for(let i=0;i<N;i++)if(rnd()<p)q++;k=q;g++}o.push([k>0,g])}return o}
+// 정확한 값: 노란 것이 k개일 때 끝내 남을 확률을 되풀이해 푼다(이항 분포 전이)
+const exact=()=>{const Q=[];for(let k=0;k<=N;k++){const p=k*(1+s)/(k*(1+s)+N-k),r=[];if(k===0||k===N){Q.push(null);continue}let L=N*Math.log(1-p);for(let j=0;j<=N;j++){r.push(Math.exp(L));L+=Math.log((N-j)/(j+1)*p/(1-p))}Q.push(r)}
+ const n=N-1,A=[];for(let i=1;i<N;i++){const r=[];for(let j=1;j<N;j++)r.push((i===j)-Q[i][j]);r.push(Q[i][N]);A.push(r)}
+ for(let i=0;i<n;i++)for(let k=i+1;k<n;k++){const f=A[k][i]/A[i][i];if(f)for(let j=i;j<=n;j++)A[k][j]-=f*A[i][j]}const x=[];for(let i=n-1;i>=0;i--){let v=A[i][n];for(let j=i+1;j<n;j++)v-=A[i][j]*x[j];x[i]=v/A[i][i]}return x[0]};
 const kim=()=>s?(1-Math.exp(-2*s))/(1-Math.exp(-2*N*s)):1/N;
-function count(){const o=many(),w=o.filter(x=>x[0]).length,L=o.filter(x=>!x[0]).map(x=>x[1]).sort((a,b)=>a-b),q=$('d').getContext('2d');q.clearRect(0,0,780,468);const u=780/40;
- const pr=matchMedia('print').matches;o.forEach((x,i)=>{const X=i%40*u+u/2,Y=(i/40|0)*18.72+9.4;q.beginPath();q.arc(X,Y,x[0]?8:2.6+Math.min(3,x[1]/12),0,7);q.fillStyle=x[0]?'#ffc629':'#6f8794';q.fill();if(x[0]){q.lineWidth=2;q.strokeStyle='#13202b';q.stroke()}});
- $('n').innerHTML=`<b>${w}</b>번 남았다, 1,000번 가운데`;$('k').innerHTML=`기무라의 근사식으로는 ${Math.round(kim()*1000)}번이다. 사라진 것의 절반은 ${L[L.length>>1]}세대 안에 끊겼다.`;window.__r=[w,kim()*1000]}
+function count(){const o=many(),w=o.filter(x=>x[0]).length,L=o.filter(x=>!x[0]).map(x=>x[1]).sort((a,b)=>a-b),q=$('d').getContext('2d');q.clearRect(0,0,780,400);const u=780/40;
+ const pr=matchMedia('print').matches;o.forEach((x,i)=>{const X=i%40*u+u/2,Y=(i/40|0)*16+8;q.beginPath();q.arc(X,Y,x[0]?7.4:2.4+Math.min(3,x[1]/12),0,7);q.fillStyle=x[0]?'#ffc629':'#6f8794';q.fill();if(x[0]){q.lineWidth=2;q.strokeStyle='#13202b';q.stroke()}});
+ $('n').innerHTML=`<b>${w}</b>번 남았다, 1,000번 가운데`;$('k').innerHTML=`셈으로 구한 값은 약 ${Math.round(exact()*1000)}번이다. 돌릴 때마다<br>조금씩 달라진다. 끊긴 것의 절반은<br>${L[L.length>>1]}세대 안에 끊겼다.`;window.__r=[w,exact()*1000,kim()*1000]}
 const seg=(id,v,lab,get,set)=>{$(id).innerHTML=v.map(x=>`<button>${lab(x)}</button>`).join('');const b=[...$(id).children],m=()=>b.forEach((e,i)=>e.classList.toggle('on',v[i]===get()));b.forEach((e,i)=>e.onclick=()=>{set(v[i]);m();go(1);count()});m()};
 seg('ss',[0,.05,.1,.2,.3],x=>x?Math.round(x*100)+'%':'같다',()=>s,x=>s=x);seg('sn',[20,40,80],x=>x+'마리',()=>N,x=>N=x);
-$('gs').innerHTML=[0,20,40,60,80,100].map(g=>`<div class="g" style="top:${Math.max(14,Math.min(1008,(g+.5)*1024/(G+1)))}px">${g}${g?'':'세대'}</div>`).join('');
-$('re').onclick=cv.onclick=()=>go(1);go();count();window.__many=many;
+$('gs').innerHTML=[0,20,40,60,80,100].map(g=>`<div class="g" style="top:${Math.max(276,Math.min(1008,264+(g+.5)*760/(G+1)))}px">${g}${g?'':'세대'}</div>`).join('');
+$('re').onclick=cv.onclick=()=>go(1);const S2=+(new URLSearchParams(location.search).get('s2')||53);rows=weave(G);count();seed=S2;small();paint.at=0;status();paint(G+1);window.__cap=()=>[...document.querySelectorAll('.sm div')].map(e=>e.textContent);window.__try=v=>{seed=v;small();return __cap()};window.__many=many;
 </script></html>
