@@ -27,7 +27,7 @@ def at(s):
 
 
 def verdict(sess, **st):
-    return {'sess': sess, 'by': 'fable', 'at': sess, 'seats': {'gpt': '참석'}, 'ports': [
+    return {'sess': sess, 'by': 'fable', 'at': sess, 'seats': {'gpt': '참석'}, 'stance_used': '대세 협의체의 답은 중립이고 구성을 지키는 판단과 맞는다.', 'ports': [
         {'port': k, 'stance': st.get(k, '유지'), 'new': '새로 나온 것이 없다.', 'why': '이익 전망이 그대로이고 넣은 이유를 깨는 소식이 나오지 않았다. 지금 구성을 지킨다.',
          'watch': '이익 전망이 내려가면 다시 본다.', 'src': ['시험 자료 12/24'], 'split': []} for k in ('공격', '방어', '노후', '올라운드')]}
 
@@ -47,6 +47,7 @@ ok(D.verdict_errors(verdict('2026-12-24'), '2026-12-24') == [], '멀쩡한 판�
 ok(D.verdict_errors(verdict('2026-12-23'), '2026-12-24'), '앞날 종가로 쓴 판단은 막음')
 for what, edit in (('빠진 포트', lambda v: v['ports'].pop()), ('없는 결정', lambda v: v['ports'][0].update(stance='교체')), ('근거 자료 없음', lambda v: v['ports'][0].update(src=[])),
                    ('계좌 이야기', lambda v: v['ports'][0].update(new='내 포트에서는 이미 줄였다.')), ('빈 이유', lambda v: v['ports'][0].update(why='')),
+                   ('대세 반영 여부 없음', lambda v: v.pop('stance_used')),
                    ('덜 채운 반대 의견', lambda v: v['ports'][0].update(split=[{'who': '아스트라'}]))):
     v = verdict('2026-12-24')
     edit(v)
@@ -98,13 +99,15 @@ p = json.load(open(D.pub_path(hub)))
 ok(p['sess'] == S and p['at'] == v['at'] and [x['port'] for x in p['ports']] == ['공격', '방어', '노후', '올라운드'], '공개 파일')
 ok(len(asked) == 1 and '공격' in asked[0] and '방어' not in asked[0], '급한 회의만 협의체를 엶')
 q = D.B.read_jsonl(os.path.join(L, 'wealth/ports/council/2026-W52/queue.jsonl'))
-ok([x['port'] for x in q] == ['방어', '공격'], '토요 안건에 쌓임')
+ok([x['port'] for x in q] == ['공격', '방어'], '토요 안건에 쌓임')
 ok(D.tick(L, hub, t) == 'done', '같은 종가는 한 번만')
 os.remove(D.pub_path(hub))
 D.tick(L, hub, t)
 ok(len(asked) == 1 and len(D.B.read_jsonl(os.path.join(L, 'wealth/ports/council/2026-W52/queue.jsonl'))) == 2, '다시 실어도 회의·안건은 그대로')
 D.B.write(os.path.join(L, 'wealth/ports/council/2026-W52-adhoc-12250740/ask.json'), {'at': '2026-12-25T07:40+09:00', 'adhoc': '공격 아침 판단'})
 ok(D.adhoc_open(L, '공격', at('2026-12-27T07:00')) and not D.adhoc_open(L, '공격', at('2026-12-29T07:00')) and not D.adhoc_open(L, '노후', t), '사흘 안에는 같은 포트 회의를 다시 열지 않음')
+os.remove(os.path.join(L, 'wealth/ports/daily', S, 'done.json')), os.remove(os.path.join(L, 'wealth/ports/council/2026-W52/queue.jsonl'))
+ok(D.tick(L, hub, t) == 'done' and len(D.B.read_jsonl(os.path.join(L, 'wealth/ports/council/2026-W52/queue.jsonl'))) == 2, '화면에만 오른 날은 다음 회차가 안건을 메움')
 v2 = copy.deepcopy(v)
 v2['at'] = '2026-12-30T00:00+09:00'
 D.publish(L, hub, S, v2, t)
