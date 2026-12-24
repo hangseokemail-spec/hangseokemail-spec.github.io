@@ -17210,6 +17210,65 @@
    "need_1201": "아니오",
    "note": "12/24 23:08 석스님 \"글로벌 리포트 b한테 맡기기로 했잖아..깊이있게 읽는거..\" — 17시대에 후보를 계정 B 일감으로 넘기고, 6시간 안에 안 끝나면 서버가 두 편을 메움. 채점표와 판정(1/22) 일감도 씀. 절차 core/reports/DEEP.md, 시험 core/reports/test_deep.py",
    "seat_why": "12/24 금융 신선도: 메우는 날은 agy로 길게(한도 60분) 돎 — 작은 자리는 몇 분짜리 몫이라 큰 자리 전용(21:11 pb-board가 작은 자리를 35분 쥐어 서버가 멈춘 일)"
+  },
+  {
+   "name": "wealth-ports-daily",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "cron": [
+    "50 6 * * 2-6",
+    "*/10 7-10 * * 2-6",
+    "0 11 * * 2-6"
+   ],
+   "late_ok_min": 9,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/ports/daily/**/verdict.json"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/wealth-ports-daily.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/wealth/ports_daily.py tick --ledger \"$RUNNER_TMP/ledger\" --hub ."
+   ],
+   "timeout_min": 10,
+   "mem_mb": 90,
+   "min_gap_min": 8,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/ports",
+      "wealth/council-req"
+     ],
+     "message": "추천 포트 아침 판단 {kst_date} {kst_hm}(서버 wealth-ports-daily)"
+    },
+    {
+     "paths": [
+      "core/wealth/ports",
+      "core/b/inbox",
+      "core/signal/hq/inbox",
+      "core/agents/tasks/req"
+     ],
+     "message": "추천 포트 아침 판단 {kst_date} {kst_hm}(서버 wealth-ports-daily)"
+    }
+   ],
+   "note": "12/25 「추천 포트 판단 시각 매일 아침으로」: 추천 포트 넷을 매일 아침 새 종가(공동 시세 풀 07:10쯤)로 다시 판단, 할 일 없으면 바로 끝. 첫 새 종가 회차만 yfinance 추정치(1~2분). 아침 순서 stock-data 뒤. 08:00 전에 한 번 돌면 됨"
   }
  ],
  "server": {
@@ -17287,6 +17346,7 @@
     "prices-daily",
     "drawdown",
     "stock-data",
+    "wealth-ports-daily",
     "fh-earnings",
     "criteria-judge",
     "macro-us",
