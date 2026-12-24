@@ -1,8 +1,8 @@
 // 소리. 배경 음악은 한 곡을 되풀이하고, 효과음은 그 자리에서 만든다.
 // 효과음 하나는 '딱'(높고 짧게), '몸통'(가운데), '꼬리'(울림) 세 겹이고 음높이는 곡의 조(마단조 다섯 음)를 따른다
 const KEY='ururung_snd';let set={on:true,mus:1,sfx:1};try{Object.assign(set,JSON.parse(localStorage[KEY]||'{}'))}catch{}const save=()=>{try{localStorage[KEY]=JSON.stringify(set)}catch{}};
-let A,out,an,ab,quiet,dt0,seenT=-1,seenAt=0,sfx,mus,lp,rev,drive,nb,src,t0=0,heat=0,seen={},DB=[],L0=0,L1=0,step=0,nextB=0;
-const PEN=[0,3,5,7,10],E3=164.81;export const note=n=>E3*2**((PEN[((n%5)+5)%5]+12*Math.floor(n/5))/12);
+let A,out,an,ab,quiet,dt0,seenT=-1,seenAt=0,sfx,mus,lp,rev,drive,nb,src,t0=0,heat=0,seen={},DB=[],L0=0,L1=0,step=0,nextB=0,songN=0;
+const PEN=[0,3,5,7,10];let E3=164.81,song='bgm';export const note=n=>E3*2**((PEN[((n%5)+5)%5]+12*Math.floor(n/5))/12);
 const now=()=>A.currentTime;
 function env(g,t,d,v,at=.002){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0006,t+d)}
 function tone(f,d,v,{type='sine',at=0,to=0,dest=sfx,vib=0}={}){if(!A)return;const t=now()+at,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d*.75);env(g,t,d,v);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.02)}
@@ -16,7 +16,13 @@ function hush(){if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.pl
 function once(k,ms){const t=now()*1000;if(t-(seen[k]||-1e9)<ms)return false;seen[k]=t;return true}
 function duck(db=-9,back=.5){if(!A)return;const g=mus.gain,t=now(),v=vol();g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v*10**(db/20),t+.05);g.linearRampToValueAtTime(v,t+.05+back)}
 const vol=()=>[.6,.62,.66,.72][heat]*set.mus,SFX=()=>.95*set.sfx;
+// 스테이지의 곡을 틀고, 효과음의 음높이도 그 곡의 조에 맞춘다
+async function play(){const n=++songN,a=A;try{const m=await import(`./assets/${song}.js`),buf=await a.decodeAudioData(Uint8Array.from(atob(m.default),c=>c.charCodeAt(0)).buffer);if(n!=songN||a!==A)return;try{src?.stop()}catch{}DB=m.bars;L0=m.loop[0];L1=m.loop[1];E3=164.81*2**((m.key||0)/12);
+   // 이음매 50밀리초는 되풀이가 시작되기 바로 앞의 소리로 넘어가며 섞는다
+   for(let c=0;c<buf.numberOfChannels;c++){const x=buf.getChannelData(c),r=buf.sampleRate,n=r*.05|0,a=Math.round(L0*r),b=Math.round(L1*r);for(let i=0;i<n;i++){const k=i/n;x[b-n+i]=x[b-n+i]*Math.cos(k*Math.PI/2)+x[a-n+i]*Math.sin(k*Math.PI/2)}}
+   src=A.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=L0;src.loopEnd=L1;src.connect(mus);t0=now()+.05;src.start(t0)}catch(e){console.warn('음악',e)}}
 export const S={
+ song(k='bgm'){if(k==song)return;song=k;if(A)play()},
  async start(){if(A)return wake();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}hush();try{A=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'})}catch{return}
   // 아이폰은 만든 자리에서 한 번 더 깨우고 빈 소리를 하나 내야 확실히 열린다
   wake();const e0=A.createBufferSource();e0.buffer=A.createBuffer(1,1,A.sampleRate);e0.connect(A.destination);e0.start(0);
@@ -30,10 +36,7 @@ export const S={
   // 묵직한 타격에 거친 결을 더한다
   drive=A.createWaveShaper();const cu=new Float32Array(257);for(let i=0;i<257;i++){const x=i/128-1;cu[i]=Math.tanh(x*2.6)}drive.curve=cu;const dg=A.createGain();dg.gain.value=.8;drive.connect(dg);dg.connect(sfx);
   mus=A.createGain();mus.gain.value=vol();lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=LP[heat];lp.Q.value=.6;mus.connect(lp);lp.connect(out);
-  try{const m=(await import('./assets/bgm.js'));const buf=await A.decodeAudioData(Uint8Array.from(atob(m.default),c=>c.charCodeAt(0)).buffer);DB=m.bars;L0=m.loop[0];L1=m.loop[1];
-   // 이음매 50밀리초는 되풀이가 시작되기 바로 앞의 소리로 넘어가며 섞는다
-   for(let c=0;c<buf.numberOfChannels;c++){const x=buf.getChannelData(c),r=buf.sampleRate,n=r*.05|0,a=Math.round(L0*r),b=Math.round(L1*r);for(let i=0;i<n;i++){const k=i/n;x[b-n+i]=x[b-n+i]*Math.cos(k*Math.PI/2)+x[a-n+i]*Math.sin(k*Math.PI/2)}}
-   src=A.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=L0;src.loopEnd=L1;src.connect(mus);t0=now()+.05;src.start(t0)}catch(e){console.warn('음악',e)}
+  play();
   clearInterval(dt0);dt0=setInterval(drums,70);S.heat(heat)},
  resume(){hush();wake()},pause(){quiet?.pause();if(A&&A.state=='running')A.suspend().catch(()=>{})},
  // 화면에 손이 닿을 때마다 부른다. 전화나 다른 앱 때문에 멈춘 소리를 깨우고, 깨워도 시계가 안 가면 소리 길을 새로 만든다

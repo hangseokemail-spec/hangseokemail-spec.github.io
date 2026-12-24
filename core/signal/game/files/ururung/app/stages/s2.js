@@ -17,7 +17,7 @@ const roly=hop({reach:3.1,r:2.4,T:1.15,rest:1.8,jump:4,sp:3.4});
 reg('snowman',{m:'snowman',hp:110,tint:'#c3cdf6',heavy:1,cr:[.24,.3,.86,.02],init:straw,think:roly,take(m,d,yaw,kb,up){const h=m.hp-d;if(h>0&&h<55&&!m.split){m.split=1;S.jar();num(V(m.pos.x,2.6,m.pos.z),'둘이 됐다!','#dfe9ff',1.25);X.fx.rocks(m.pos,16,'#f2f6ff',7,.24);for(const s of[-1,1]){const p=V(m.pos.x+s*.9,0,m.pos.z+.3);lim(p,.5);const q=new Mob(p.x,p.z,'snowlet',.8);q.v.set(s*5,0,2);q.vy=6;X.foes.push(q);G.left++}}return slid(m,d,yaw,kb,up)}});
 reg('snowlet',{m:'snowman',hp:24,tint:'#d5dcfb',cr:[.24,.3,.86,.02],init:straw,take:slid,think:hop({reach:2.3,r:1.4,T:.85,rest:1.2})});
 const aur=(()=>{let g;return()=>g||=new THREE.PlaneGeometry(70,16,40,1)})();
-export default{no:2,name:'얼음 호수',files:['rabbit','urchin','penguin','snowman','owl','pine','rock','jar','gate'],par:300,cap:3,
+export default{no:2,name:'얼음 호수',bgm:'bgm2',files:['rabbit','urchin','penguin','snowman','owl','pine','rock','jar','gate'],par:300,cap:3,
  curve:u=>2.7*Math.sin(u/17+.8)+.7*Math.sin(u/7.3),door:155.5,spring:149,mid:78,midGate:false,
  zones:[
  {a:13,b:28,w:5.3,n:'눈 덮인 솔숲',waves:[[['rabbit',7,.82,'lanes']],[['rabbit',5,.82,'blob'],['penguin',2,1,'back']],[['penguin',4,1,'front'],['rabbit',4,.82,'back']]]},
