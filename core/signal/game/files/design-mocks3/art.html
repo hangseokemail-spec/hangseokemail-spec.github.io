@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>명화 탐정 새 첫 화면</title>
+<link rel="stylesheet" href="img/jua.css">
+<style>
+@font-face{font-family:PT;font-weight:100 900;src:url(img/Pretendard.woff2)}
+:root{--ink:#2a2440;--red:#e5262f;--gold:#f2c14e;--paper:#fff8ea}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#5a0f18;color:var(--ink);font-family:Jua,PT,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+#app{position:fixed;inset:0;overflow:hidden;background:url(img/wall.jpg) center bottom/auto 1150px no-repeat}
+.logo{position:absolute;left:36px;top:22px;font-size:50px;line-height:1;color:var(--paper);text-shadow:0 3px 0 #3c0810}
+#login{position:absolute;right:36px;top:22px;height:50px;padding:0 22px;border-radius:99px;background:var(--paper);font-size:19px}
+#cnt{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:center;gap:9px;height:58px;padding:0 22px;border-radius:99px;background:#3c0810;color:var(--paper);font-size:23px;white-space:nowrap}
+#cnt i{width:24px;height:24px;border-radius:50%;border:4px solid #b98a94}
+#cnt i.on{border-color:var(--gold);background:var(--gold)}
+#stage{position:absolute;left:0;right:0;top:88px;height:560px;display:flex;justify-content:center;align-items:flex-start;gap:30px}
+.fig{position:relative;flex:none}
+.fr{position:relative;border:44px solid;border-image:url(img/frame.webp) 178 fill / 44px stretch;filter:drop-shadow(0 16px 16px rgba(30,0,6,.55))}
+.pt{position:relative;overflow:hidden;background:center/100% 100%;cursor:crosshair}
+.pt::after{content:'';position:absolute;inset:0;box-shadow:inset 0 5px 12px rgba(0,0,0,.45);pointer-events:none}
+.cap{margin:12px auto 0;width:max-content;max-width:100%;background:linear-gradient(#f3d27a,#d3a23f);border-radius:6px;padding:8px 18px;font-size:19px;line-height:1.15;color:#3a2406;box-shadow:0 3px 5px rgba(0,0,0,.35);white-space:nowrap}
+.ring{position:absolute;border-radius:50%;border:6px solid var(--gold);box-shadow:0 0 0 3px var(--red),inset 0 0 0 3px var(--red);transform:translate(-50%,-50%);animation:ring .36s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+@keyframes ring{0%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+.miss{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid #fff;pointer-events:none}
+.glow{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,240,170,.85),rgba(255,240,170,0) 70%);pointer-events:none}
+#stamp{position:absolute;left:50%;top:320px;transform:translate(-50%,-50%) rotate(-8deg);background:var(--red);color:#fff;border:6px solid #fff;border-radius:24px;font-size:62px;line-height:1;padding:20px 34px;display:none;z-index:6;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+#stamp.on{display:block;animation:st .4s cubic-bezier(.3,1.5,.5,1)}@keyframes st{0%{transform:translate(-50%,-50%) rotate(-8deg) scale(1.8);opacity:0}}
+#more{position:absolute;left:0;right:0;top:664px;display:flex;justify-content:center;align-items:center;gap:26px}
+#more button{border:12px solid;border-image:url(img/frame.webp) 178 fill / 12px stretch;filter:drop-shadow(0 6px 6px rgba(20,0,4,.5));transition:transform .16s}
+#more img{display:block;height:92px}
+#more .on{outline:4px solid var(--gold);outline-offset:3px;transform:translateY(-6px)}
+#go{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;width:420px;height:94px;border-radius:28px;background:var(--red);color:#fff;font-size:42px;box-shadow:0 8px 0 #97121b}
+#go:active{transform:translate(-50%,6px);box-shadow:0 2px 0 #97121b}
+.ch{position:absolute;bottom:var(--b);height:var(--h);width:var(--h);z-index:3}
+.ch img{width:100%;height:100%;display:block;position:relative}
+.ch::before{content:'';position:absolute;left:16%;right:16%;bottom:15%;height:10%;border-radius:50%;background:rgba(30,8,0,.45)}
+.ch.hop img{animation:hop .4s cubic-bezier(.3,1.4,.5,1)}@keyframes hop{45%{transform:translateY(-22px) scale(.96,1.05)}}
+.ch .lens{position:absolute;width:40%;height:auto;left:72%;top:36%;transform:rotate(-6deg)}
+#say{position:absolute;z-index:4;background:#fff;border-radius:18px;padding:12px 18px;font-size:20px;line-height:1.2;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.3);right:28px;bottom:186px}
+#say::after{content:'';position:absolute;right:70px;bottom:-9px;width:20px;height:20px;background:#fff;transform:rotate(45deg)}
+#ver{position:absolute;right:12px;bottom:8px;font:600 13px PT;color:var(--paper)}
+@media (max-width:999px){
+ #app{background:url(img/wall-ph.jpg) center bottom/auto 1010px no-repeat}
+ .logo{left:16px;top:16px;font-size:30px}#login{right:14px;top:10px;height:44px;font-size:16px;padding:0 15px}
+ #cnt{left:0;top:62px;width:50px;height:auto;transform:none;flex-direction:column;border-radius:0 18px 18px 0;padding:14px 0;gap:9px}#cnt span{display:none}#cnt i{width:20px;height:20px}
+ #stage{top:62px;height:530px;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px}
+ .fr{border-width:20px;border-image-width:20px;filter:drop-shadow(0 7px 7px rgba(30,0,6,.55))}
+ .cap{font-size:15px;padding:5px 14px;margin-top:8px}.fig:first-child .cap{display:none}
+ .ring{border-width:4px;box-shadow:0 0 0 2px var(--red),inset 0 0 0 2px var(--red)}
+ #stamp{top:320px;font-size:42px;padding:14px 24px;border-width:5px}
+ #more{top:628px;gap:9px}#more button{border-width:7px;border-image-width:7px}#more img{height:50px}#more .on{outline-width:3px;outline-offset:2px;transform:none}
+ #go{width:calc(100% - 32px);height:68px;bottom:84px;font-size:32px;border-radius:22px}
+ #ver{right:auto;left:250px}#say{display:none}
+}
+@media (max-width:999px) and (min-height:900px){#app{background-size:auto 1130px}#stage{height:606px}#more{top:704px}#go{bottom:98px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><div id="app"><div class="logo">명화 탐정</div><div id="cnt"></div><button id="login">아이디로 들어가기</button>
+<section id="stage"></section><div id="stamp">다 찾았다!</div><section id="more"></section>
+<div id="say">두 그림이 어디가 다를까?</div>
+<div id="pals"></div><button id="go">탐정 시작</button><div id="ver">v2.0 시안</div></div>
+<script>
+const P=[{"id": "w-vangogh-bedroom", "title": "침실", "artist": "빈센트 반 고흐", "museum": "시카고 미술관", "w": 1600, "h": 1252, "diffs": [{"x": 0.0862, "y": 0.6198, "r": 0.2065, "kind": "remove"}, {"x": 0.3094, "y": 0.1466, "r": 0.1498, "kind": "recolor"}, {"x": 0.555, "y": 0.4724, "r": 0.0946, "kind": "recolor"}, {"x": 0.5728, "y": 0.2208, "r": 0.0538, "kind": "remove"}]}, {"id": "a-hokusai-great-wave", "title": "가나가와 앞바다의 높은 파도 아래", "artist": "가쓰시카 호쿠사이", "museum": "메트로폴리탄 미술관", "w": 1600, "h": 1076, "diffs": [{"x": 0.6141, "y": 0.8629, "r": 0.2189, "kind": "recolor"}, {"x": 0.0284, "y": 0.2426, "r": 0.055, "kind": "remove"}, {"x": 0.3994, "y": 0.4452, "r": 0.0891, "kind": "shape"}]}, {"id": "k-kimhongdo-ssireum", "title": "씨름", "artist": "김홍도", "museum": "국립중앙박물관", "w": 1340, "h": 1600, "diffs": [{"x": 0.1384, "y": 0.0628, "r": 0.0968, "kind": "shape"}, {"x": 0.6784, "y": 0.0722, "r": 0.0918, "kind": "shape"}, {"x": 0.1287, "y": 0.5728, "r": 0.0976, "kind": "shape"}, {"x": 0.9216, "y": 0.6425, "r": 0.0776, "kind": "remove"}, {"x": 0.4041, "y": 0.955, "r": 0.075, "kind": "remove"}, {"x": 0.0959, "y": 0.41, "r": 0.0408, "kind": "remove"}, {"x": 0.6683, "y": 0.7975, "r": 0.0806, "kind": "add"}]}, {"id": "w-seurat-grande-jatte", "title": "그랑드자트 섬의 일요일 오후", "artist": "조르주 쇠라", "museum": "시카고 미술관", "w": 1600, "h": 1071, "diffs": [{"x": 0.4569, "y": 0.4888, "r": 0.0459, "kind": "remove"}, {"x": 0.5291, "y": 0.2409, "r": 0.0509, "kind": "remove"}, {"x": 0.1728, "y": 0.3133, "r": 0.0285, "kind": "remove"}]}, {"id": "k-folk-hojakdo", "title": "호작도(호랑이와 까치)", "artist": "작자 미상", "museum": "국립중앙박물관", "w": 950, "h": 1470, "diffs": [{"x": 0.5021, "y": 0.267, "r": 0.0885, "kind": "recolor"}, {"x": 0.78, "y": 0.1398, "r": 0.0582, "kind": "remove"}, {"x": 0.5842, "y": 0.0599, "r": 0.1478, "kind": "remove"}, {"x": 0.3547, "y": 0.3296, "r": 0.1129, "kind": "recolor"}]}];
+const $=q=>document.querySelector(q),wide=()=>innerWidth>999;let cur=0,found=new Set,ac;
+const PAD=[['m02',190,30,118],['m03',316,44,104],['m04',918,44,104],['m05',1040,30,118],['m01',1156,20,164]],PH=[['m01',330,-8,92]];
+function pals(){const L=wide()?PAD:PH;$('#pals').innerHTML=L.map(([m,x,b,h])=>`<button class="ch" data-m="${m}" aria-label="말랑이" style="left:${(wide()?innerWidth/1376:innerWidth/440)*x}px;--b:${b}px;--h:${h}px"><img src="img/${m}.webp" alt="">${m=='m01'?'<img class="lens" src="img/lens.webp" alt="">':''}</button>`).join('')}
+function draw(){const p=P[cur],w=wide(),st=$('#stage').getBoundingClientRect(),b=w?44:20,mw=w?(innerWidth-40*2-30)/2-2*b:innerWidth-112-2*b,mh=w?st.height-2*b-50:(st.height-8-34)/2-2*b,k=Math.min(mw/p.w,mh/p.h),W=Math.round(p.w*k),H=Math.round(p.h*k);
+ $('#stage').innerHTML=['진짜','바뀐'].map((t,i)=>`<div class="fig"><div class="fr"><div class="pt" role="button" aria-label="${t} 그림 ${p.title}" style="width:${W}px;height:${H}px;background-image:url(img/${p.id}${i?'.mod':''}.webp)"></div></div><div class="cap">${i&&w?'어디가 바뀌었을까?':p.artist+' 「'+p.title+'」'}</div></div>`).join('');
+ if(!w)document.querySelectorAll('.cap')[1].textContent=`${p.artist.replace('빈센트 ','').replace('가쓰시카 ','').replace('조르주 ','')} 「${p.title}」, ${p.museum}`;else document.querySelectorAll('.cap')[0].textContent+=`, ${p.museum}`;
+ found.forEach(i=>ring(i));
+ $('#cnt').innerHTML='<span>다른 곳</span>'+p.diffs.map((_,i)=>`<i class="${i<found.size?'on':''}"></i>`).join('');
+ $('#more').innerHTML=P.map((q,i)=>`<button class="${i==cur?'on':''}" data-i="${i}" aria-label="${q.artist} ${q.title}"><img src="img/${q.id}.thumb.webp" alt=""></button>`).join('');}
+function box(d){const e=$('.pt'),W=e.clientWidth,H=e.clientHeight,M=Math.max(W,H);return [d.x*W,d.y*H,Math.max(d.r*W,wide()?26:20)]}
+function ring(i){const [x,y,r]=box(P[cur].diffs[i]);document.querySelectorAll('.pt').forEach(e=>{const o=document.createElement('div');o.className='ring';o.style.cssText=`left:${x}px;top:${y}px;width:${2*r}px;height:${2*r}px`;e.append(o)})}
+function tone(f,t=0,d=.25){ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.22,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}
+function happy(all){document.querySelectorAll('.ch').forEach((c,i)=>{if(!all&&c.dataset.m!='m01')return;setTimeout(()=>{c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop');const im=c.querySelector('img');im.src=`img/${c.dataset.m}_happy.webp`;clearTimeout(c.t);c.t=setTimeout(()=>im.src=`img/${c.dataset.m}.webp`,900)},i*60)})}
+$('#stage').addEventListener('pointerdown',e=>{const t=e.target.closest('.pt');if(!t)return;const r=t.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let hit=-1;
+ P[cur].diffs.forEach((d,i)=>{const [a,b,q]=box(d);if(!found.has(i)&&Math.hypot(x-a,y-b)<=Math.max(q,22))hit=i});
+ if(hit<0){const m=document.createElement('div');m.className='miss';m.style.left=x+'px';m.style.top=y+'px';t.append(m);m.animate([{transform:'scale(.5)',opacity:.9},{transform:'scale(1.3)',opacity:0}],{duration:360}).onfinish=()=>m.remove();tone(300,0,.1);return}
+ found.add(hit);ring(hit);document.querySelectorAll('#cnt i')[found.size-1].classList.add('on');tone(660);tone(990,.09);happy(false);
+ const n=P[cur].diffs.length-found.size;$('#say').textContent=n?`찾았다! ${n}곳 남았어`:'다음 그림도 볼래?';
+ if(!n){$('#stamp').classList.add('on');[523,659,784,1046].forEach((f,i)=>tone(f,.15+i*.1));happy(true);setTimeout(()=>$('#stamp').classList.remove('on'),1600)}});
+$('#more').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;found=new Set;$('#say').textContent='두 그림이 어디가 다를까?';$('#stamp').classList.remove('on');draw()};
+// 말랑이를 누르면 아직 못 찾은 곳 하나를 은은하게 비춤
+$('#pals').addEventListener('pointerdown',()=>{const i=P[cur].diffs.findIndex((_,i)=>!found.has(i));happy(false);tone(784);if(i<0)return;const [x,y,r]=box(P[cur].diffs[i]);const t=document.querySelectorAll('.pt')[1],g=document.createElement('div');g.className='glow';const s=r*3.2;g.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s}px`;t.append(g);g.animate([{opacity:0},{opacity:1},{opacity:.2},{opacity:1},{opacity:0}],{duration:1600}).onfinish=()=>g.remove()});
+$('#go').onclick=()=>happy(true);
+addEventListener('resize',()=>{pals();draw()});pals();draw();
+</script></body></html>
