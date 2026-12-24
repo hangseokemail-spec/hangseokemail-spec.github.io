@@ -35,9 +35,11 @@ function draw(){let o='';
  for(const b of B)o+=bird(b,b==TURN);
  // 돌리는 고리
  const p=TURN.p;if(!won)o+=`<g transform="translate(${p[0]} ${p[1]}) rotate(${TURN.a})" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"><path d="M${72*Math.cos(-1.05)} ${72*Math.sin(-1.05)}A72 72 0 0 0 ${72*Math.cos(-2.3)} ${72*Math.sin(-2.3)}M${72*Math.cos(1.05)} ${72*Math.sin(1.05)}A72 72 0 0 1 ${72*Math.cos(2.3)} ${72*Math.sin(2.3)}"/></g>`;
+ // 돌릴 쪽: 부리 앞에서 답 칸 쪽으로 휜 화살표
+ if(!won){const d=(deg(TURN.p,ctr(...G))-TURN.a+540)%360-180,z=Math.sign(d),q=150,A=v=>[(p[0]+q*Math.cos(v*Math.PI/180)).toFixed(1),(p[1]+q*Math.sin(v*Math.PI/180)).toFixed(1)],a=TURN.a+z*7,b=TURN.a+d*.86;if(Math.abs(d)>16)o+=`<path d="M${A(a)}A${q} ${q} 0 0 ${z>0?1:0} ${A(b)}" fill="none" stroke="#ffd23f" stroke-width="9"/><path d="M0 -26L19 6H-19Z" transform="translate(${A(b)}) rotate(${b+(z>0?180:0)})" fill="#ffd23f"/>`}
  // 오른쪽 띠
  const n=B.filter(b=>{const q=ctr(...G),r=(deg(b.p,q)-b.a+540)%360-180;return Math.abs(r)<2.2}).length;
- o+=`<g fill="#fff"><text x="1130" y="146" font-size="118" font-weight="800" letter-spacing="-6">${n}<tspan font-size="50" dx="10" letter-spacing="-1" fill="#b9cdc6">/5</tspan></text><text x="1134" y="206" font-size="31" font-weight="800" letter-spacing="-1">${won?'바닥이 열렸다':'눈길이 모였다'}</text><text font-size="22" fill="#dbe7e2">${(won?['다섯이 함께 보는 칸','아래에 금화가 있었다']:['노란 받침의 매를 돌려','네 새가 보는 칸을','함께 보게 한다']).map((t,i)=>`<tspan x="1134" y="${250+i*34}">${t}</tspan>`).join('')}</text></g>`;
+ o+=`<g fill="#fff"><text x="1130" y="146" font-size="118" font-weight="800" letter-spacing="-6">${n}<tspan font-size="50" dx="10" letter-spacing="-1" fill="#b9cdc6">/5</tspan></text><text x="1134" y="206" font-size="31" font-weight="800" letter-spacing="-1">${won?'바닥이 열렸다':n==5?'손을 놓아 보자':'한 마리만 더'}</text><text font-size="22" fill="#dbe7e2">${(won?['다섯이 함께 보는 칸','아래에 금화가 있었다']:['넷은 같은 칸을 본다.','딴 데를 보는 매를','그 칸으로 돌린다']).map((t,i)=>`<tspan x="1134" y="${250+i*34}">${t}</tspan>`).join('')}</text></g>`;
  o+=`<g transform="translate(1134 850)" id="re" style="cursor:pointer"><rect width="178" height="50" fill="#dfe7e2"/><text x="89" y="33" font-size="21" font-weight="700" text-anchor="middle" fill="#17332f">처음부터</text></g><text x="54" y="972" font-size="19" fill="#c6d6d0">새는 저마다 곧게 한 줄만 본다. 눈길은 벽까지 간다.</text><text x="1134" y="972" font-size="15" fill="#c6d6d0">셋째 방, 지어낸 예</text>`;
  s.innerHTML=o}
 let drag=0;const pos=e=>{const r=s.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
