@@ -1,6 +1,13 @@
 {
  "date": "2026-12-25",
- "updated": "2026-12-25T01:48+09:00",
+ "updated": "2026-12-25T02:54+09:00",
+ "headline": "태양광 추적기 1위 넥스트파워의 수주잔고가 사상 최대로 늘면서 전력 설비 수요가 발전 장비에서도 확인됐다. 다만 세액공제 기한을 앞두고 발주가 앞당겨졌을 수 있어, 전력 투자가 오래갈지는 기한 이후의 수주를 보고 판단해야 한다.",
+ "changes": [
+  {
+   "ref": "t2",
+   "line": "넥스트파워의 수주잔고가 사상 최대를 기록해 전력 설비 수요의 근거가 늘었다. 세액공제 기한 전에 발주가 몰렸을 가능성과 계통 연계 지연 위험도 함께 커져, 전력망 투자가 이어진다는 판단의 강도는 그대로다."
+  }
+ ],
  "theses": [
   {
    "id": "t1",
@@ -9,34 +16,7 @@
    "chain": [
     {
      "step": "배수 하락은 급락 전부터 진행됐다. 2026년 매그7 이익은 57% 늘 전망인데 9월 말까지 주가는 12% 오르는 데 그쳤다.",
-     "ev": [
-      {
-       "card": "20261209-e61ece",
-       "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-       "date": "2026-12-09",
-       "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-       "n": "n11",
-       "what": "매그7 이익증가율(S&P 493은 23%)",
-       "value": "57",
-       "unit": "%",
-       "period": "2026F",
-       "kind": "estimate",
-       "p": 10
-      },
-      {
-       "card": "20261209-e61ece",
-       "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-       "date": "2026-12-09",
-       "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-       "n": "n12",
-       "what": "매그7 연초 대비 주가수익률(S&P 493도 12%, 수익 기여 비중 34%)",
-       "value": "12",
-       "unit": "%",
-       "period": "2026 YTD",
-       "kind": "actual",
-       "p": 10
-      }
-     ]
+     "ev": []
     },
     {
      "step": "이익은 꺾이지 않았다. S&P 500의 3분기 이익은 33% 늘었고 84%가 예상을 웃돌았다. 마이크론도 매출 636.1억달러로 컨센서스 623억달러를 넘었고, 매출총이익률은 87.0%였다.",
@@ -161,32 +141,6 @@
      "step": "배수가 회복될 여지도 좁다. 주식 이익수익률은 Baa 회사채 금리보다 1.0%p 낮고 CAPE는 40.9배다. 실질 AI 투자 증가율도 2027년 4분기 28.4%로 둔화할 전망이어서, 이익이 지켜져도 배수 회복 폭은 제한될 가능성이 크다.",
      "ev": [
       {
-       "card": "20261209-e61ece",
-       "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-       "date": "2026-12-09",
-       "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-       "n": "n5",
-       "what": "선행 이익수익률 - Baa 회사채 금리",
-       "value": "-1.0",
-       "unit": "%",
-       "period": "2026-09-30",
-       "kind": "actual",
-       "p": 5
-      },
-      {
-       "card": "20261209-e61ece",
-       "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-       "date": "2026-12-09",
-       "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-       "n": "n4",
-       "what": "실러 CAPE",
-       "value": "40.9",
-       "unit": "배",
-       "period": "2026-09-30",
-       "kind": "actual",
-       "p": 5
-      },
-      {
        "card": "20261216-8518ab",
        "src": "뱅가드 · 경제·시장 전망(VEMO) — 2027: Our global outlook",
        "date": "2026-12-16",
@@ -203,10 +157,9 @@
     }
    ],
    "strength": 70,
-   "status": "up",
+   "status": "same",
    "since": "2026-12-08",
    "cards": [
-    "20261209-e61ece",
     "20261210-374aef",
     "20261209-060550",
     "20261215-d74aa5",
@@ -283,18 +236,13 @@
      "by": "2027-02"
     },
     {
-     "what": "마이크론 회계연도 2분기 매출과 매출총이익률",
-     "threshold": "매출 680억달러와 이익률 87%를 지키는데도 배수가 낮게 머물면 강해짐. 이익률이 87%를 뚜렷이 밑돌거나 배수가 크게 회복되면 약해짐",
+     "what": "마이크론 회계연도 2분기 매출총이익률과 주가 배수",
+     "threshold": "이익률 87%를 지키는데도 배수가 낮게 머물면 강해짐. 이익률이 87%를 뚜렷이 밑돌거나 배수가 크게 회복되면 약해짐",
      "by": "2027-03"
     }
    ],
-   "today": "마이크론 실적이 예상을 웃돌았는데도 예상 PER은 한 자릿수에 머물러, 이익과 주가 배수의 괴리가 메모리에서도 확인됐다.",
+   "today": "",
    "src": [
-    {
-     "card": "20261209-e61ece",
-     "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-     "date": "2026-12-09"
-    },
     {
      "card": "20261210-374aef",
      "src": "KKR · 2027 Outlook From Escalator to Staircase",
@@ -325,8 +273,7 @@
      "src": "스티펠 · eSSD로-소비자용-NAND-부진-방어-28년까지-공급-부족",
      "date": "2026-12-21"
     }
-   ],
-   "about": "JP모건 자산운용·골드만삭스 등 리포트 7편의 숫자 13개를 이어 세운 논리"
+   ]
   },
   {
    "id": "t5",
@@ -335,38 +282,11 @@
    "chain": [
     {
      "step": "필요한 돈이 크게 늘었다. 5대 하이퍼스케일러의 2026년 설비투자 컨센서스는 7,990억달러다.",
-     "ev": [
-      {
-       "card": "20261209-e61ece",
-       "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-       "date": "2026-12-09",
-       "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-       "n": "n15",
-       "what": "5대 하이퍼스케일러 설비투자(2025년 416, +73%)",
-       "value": "799",
-       "unit": "십억달러",
-       "period": "2026F",
-       "kind": "estimate",
-       "p": 22
-      }
-     ]
+     "ev": []
     },
     {
      "step": "부족분은 외부에서 조달한다. 데이터센터를 운영하는 대형 투자등급 기업은 10월까지 채권을 1,500억달러 넘게 발행했다. 하이퍼스케일러가 2027~31년 외부에서 조달할 금액은 약 2.1조달러로 추정된다.",
      "ev": [
-      {
-       "card": "20261113-e01028",
-       "src": "미국 연준 · 금융안정 보고서 — PDF",
-       "date": "2026-11-13",
-       "url": "https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf",
-       "n": "n5",
-       "what": "데이터센터 운영 대형 투자등급 기업 채권 발행",
-       "value": ">150",
-       "unit": "십억달러",
-       "period": "2026 연초~10월",
-       "kind": "actual",
-       "p": 17
-      },
       {
        "card": "20261210-374aef",
        "src": "KKR · 2027 Outlook From Escalator to Staircase",
@@ -454,19 +374,6 @@
        "period": "향후 10년(2025-09-30 기준)",
        "kind": "estimate",
        "p": 17
-      },
-      {
-       "card": "20261113-e01028",
-       "src": "미국 연준 · 금융안정 보고서 — PDF",
-       "date": "2026-11-13",
-       "url": "https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf",
-       "n": "n17",
-       "what": "설문에서 AI를 위험으로 꼽은 비율(가을)",
-       "value": "87",
-       "unit": "%",
-       "period": "2026 가을",
-       "kind": "actual",
-       "p": 11
       }
      ]
     }
@@ -475,8 +382,6 @@
    "status": "same",
    "since": "2026-12-08",
    "cards": [
-    "20261113-e01028",
-    "20261209-e61ece",
     "20261210-374aef",
     "20261209-060550",
     "20261216-8518ab",
@@ -512,19 +417,6 @@
       "p": 9
      },
      {
-      "card": "20261113-e01028",
-      "src": "미국 연준 · 금융안정 보고서 — PDF",
-      "date": "2026-11-13",
-      "url": "https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf",
-      "n": "n6",
-      "what": "상장 투자등급 차입자의 상장 비금융기업 부채 비중",
-      "value": ">75",
-      "unit": "%",
-      "period": "2026 상반기",
-      "kind": "actual",
-      "p": 28
-     },
-     {
       "card": "20261217-ea3159",
       "src": "스티펠 · 2027년-거래소-증권사-및-운용사-전망",
       "date": "2026-12-17",
@@ -547,7 +439,7 @@
     },
     {
      "what": "대체투자 운용사 4분기 환매 요청 비율과 운용보수 증가율",
-     "threshold": "환매 요청이 15%를 다시 웃돌면 강해짐. 환매가 줄고 보수 증가율이 13.5%에 가까워지면 약해짐",
+     "threshold": "환매 요청이 다시 늘면 강해짐. 환매가 줄고 보수 증가율이 13.5%에 가까워지면 약해짐",
      "by": "2027-02"
     },
     {
@@ -558,16 +450,6 @@
    ],
    "today": "",
    "src": [
-    {
-     "card": "20261113-e01028",
-     "src": "미국 연준 · 금융안정 보고서 — PDF",
-     "date": "2026-11-13"
-    },
-    {
-     "card": "20261209-e61ece",
-     "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-     "date": "2026-12-09"
-    },
     {
      "card": "20261210-374aef",
      "src": "KKR · 2027 Outlook From Escalator to Staircase",
@@ -672,34 +554,7 @@
     },
     {
      "step": "근원 PCE 상승률은 5월 3.4%에서 8월 3.0%로 내렸으나 10월에 다시 높아졌다. 물가가 목표를 향해 꾸준히 내려간다고 보기 어렵다.",
-     "ev": [
-      {
-       "card": "20260710-a6f66d",
-       "src": "미국 연준 · 통화정책 보고서 — PDF",
-       "date": "2026-07-10",
-       "url": "https://www.federalreserve.gov/monetarypolicy/files/20260710_mprfullreport.pdf",
-       "n": "n7",
-       "what": "근원 PCE 12개월 상승률",
-       "value": "3.4",
-       "unit": "%",
-       "period": "2026년 5월",
-       "kind": "actual",
-       "p": 13
-      },
-      {
-       "card": "20261209-e61ece",
-       "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-       "date": "2026-12-09",
-       "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-       "n": "n20",
-       "what": "근원 PCE 물가",
-       "value": "3.0",
-       "unit": "%",
-       "period": "2026-08 YoY",
-       "kind": "actual",
-       "p": 20
-      }
-     ]
+     "ev": []
     },
     {
      "step": "금리 전망도 높아졌다. 골드만삭스는 12월과 2027년 3월에 25bp씩 인상을, KKR은 2027년 중반 4.625%를 예상했다. 뱅가드는 중립금리를 4% 부근으로 추정해, 물가가 식어도 금리를 내릴 이유가 약하다고 본다.",
@@ -812,8 +667,6 @@
    "status": "same",
    "since": "2026-12-08",
    "cards": [
-    "20260710-a6f66d",
-    "20261209-e61ece",
     "20261210-374aef",
     "20261209-060550",
     "20261216-8518ab",
@@ -823,19 +676,6 @@
    "counter": {
     "claim": "물가 상승의 상당 부분은 에너지 충격일 수 있다. 5월 절사평균 PCE는 2.4%였고, 브렌트유 연평균은 2026년 96달러에서 2027년 85달러로 내릴 전망이다. 소비에도 약한 부분이 있어 카니발의 1분기 순일드는 0.9% 하락이 예상된다. 11월 10년물 금리도 2bp 오르는 데 그쳤다. 이 반론이 맞다면 물가와 소비 고리가 함께 약해지고, 인상은 예상보다 일찍 끝난다.",
     "ev": [
-     {
-      "card": "20260710-a6f66d",
-      "src": "미국 연준 · 통화정책 보고서 — PDF",
-      "date": "2026-07-10",
-      "url": "https://www.federalreserve.gov/monetarypolicy/files/20260710_mprfullreport.pdf",
-      "n": "n12",
-      "what": "달라스 연은 절사평균 PCE",
-      "value": "2.4",
-      "unit": "%",
-      "period": "2026년 5월",
-      "kind": "actual",
-      "p": 13
-     },
      {
       "card": "20261209-d934ce",
       "src": "미국 에너지정보청(EIA) · 단기 에너지 전망 — Subject:         Short-Term Energy Outlook",
@@ -909,16 +749,6 @@
    ],
    "today": "",
    "src": [
-    {
-     "card": "20260710-a6f66d",
-     "src": "미국 연준 · 통화정책 보고서 — PDF",
-     "date": "2026-07-10"
-    },
-    {
-     "card": "20261209-e61ece",
-     "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-     "date": "2026-12-09"
-    },
     {
      "card": "20261210-374aef",
      "src": "KKR · 2027 Outlook From Escalator to Staircase",
@@ -1031,7 +861,38 @@
      ]
     },
     {
-     "step": "BAAJA는 인허가 기간을 줄이고 망 비용을 데이터센터에 지운다. 전력을 직접 확보하려는 기업이 늘면 연료전지와 장기 전력계약, 전력기기 수요가 이어질 수 있다.",
+     "step": "설비 수요는 장비업체 수주에서도 보인다. 미국 태양광 추적기 시장의 55%를 차지한 넥스트파워는 수주잔고가 60억달러를 넘었다. 인수를 통해 데이터센터용 저장장치로도 사업을 넓혔지만, 이 사업의 실적 기여는 아직 확인되지 않았다.",
+     "ev": [
+      {
+       "card": "20261222-fe2156",
+       "src": "스티펠 · 태양광-추적기-선두주자-매수-의견으로-분석-개시",
+       "date": "2026-12-22",
+       "url": null,
+       "n": "n2",
+       "what": "NXT 미국 추적기 시장점유율",
+       "value": "55",
+       "unit": "%",
+       "period": "2025년",
+       "kind": "actual",
+       "p": 2
+      },
+      {
+       "card": "20261222-fe2156",
+       "src": "스티펠 · 태양광-추적기-선두주자-매수-의견으로-분석-개시",
+       "date": "2026-12-22",
+       "url": null,
+       "n": "n3",
+       "what": "수주잔고",
+       "value": "60 상회",
+       "unit": "억달러",
+       "period": "2026-10-02",
+       "kind": "actual",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "step": "BAAJA는 인허가 기간을 줄이고 망 비용을 데이터센터에 지운다. 전력을 직접 확보하려는 기업이 늘면 연료전지와 저장장치, 장기 전력계약, 전력기기 수요가 이어질 수 있다.",
      "ev": []
     }
    ],
@@ -1040,10 +901,11 @@
    "since": "2026-12-08",
    "cards": [
     "20261209-d934ce",
-    "20261216-8518ab"
+    "20261216-8518ab",
+    "20261222-fe2156"
    ],
    "counter": {
-    "claim": "전력 비용을 데이터센터가 떠안으면 직접 조달이 느는 대신 증설이 미뤄질 수 있다. 주요 허브의 겨울 도매 전력 가격은 평균 54달러/MWh여서, 병목이 전국이 아니라 일부 지역의 문제일 가능성도 있다. 가정용 요금이 19센트/kWh로 오르면 주정부가 요금 인상과 데이터센터 연계를 제한할 수 있다. 이 반론이 맞다면 전력망 투자는 AI 주가와 따로 움직이지 못하고 빅테크 투자 축소를 따라간다.",
+    "claim": "전력 비용을 데이터센터가 떠안으면 직접 조달이 느는 대신 증설이 미뤄질 수 있다. 주요 허브의 겨울 도매 전력 가격은 평균 54달러/MWh여서, 병목이 일부 지역의 문제일 가능성도 있다. 넥스트파워의 수주잔고 60억달러에도 세액공제 기한 전에 앞당겨진 발주가 섞였을 수 있고, 계통 연계가 늦어지면 매출로 바뀌는 시점도 밀린다. 이 회사 주가가 FY29 추정 EBITDA의 약 8.9배에 머문 것도 투자자의 확신이 크지 않음을 보여 준다. 이 반론이 맞다면 병목은 설비 투자를 늘리는 힘이 아니라 투자를 늦추는 제약이 된다.",
     "ev": [
      {
       "card": "20261209-d934ce",
@@ -1059,17 +921,30 @@
       "p": 11
      },
      {
-      "card": "20261209-d934ce",
-      "src": "미국 에너지정보청(EIA) · 단기 에너지 전망 — Subject:         Short-Term Energy Outlook",
-      "date": "2026-12-09",
-      "url": "https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf",
-      "n": "n22",
-      "what": "미국 가정용 명목 소매 전기요금 전망",
-      "value": "19",
-      "unit": "센트/kWh",
-      "period": "2027E",
+      "card": "20261222-fe2156",
+      "src": "스티펠 · 태양광-추적기-선두주자-매수-의견으로-분석-개시",
+      "date": "2026-12-22",
+      "url": null,
+      "n": "n3",
+      "what": "수주잔고",
+      "value": "60 상회",
+      "unit": "억달러",
+      "period": "2026-10-02",
+      "kind": "actual",
+      "p": 2
+     },
+     {
+      "card": "20261222-fe2156",
+      "src": "스티펠 · 태양광-추적기-선두주자-매수-의견으로-분석-개시",
+      "date": "2026-12-22",
+      "url": null,
+      "n": "n17",
+      "what": "지금 주가의 FY29 EV/EBITDA",
+      "value": "약 8.9",
+      "unit": "배",
+      "period": "FY29E",
       "kind": "estimate",
-      "p": 12
+      "p": 2
      }
     ]
    },
@@ -1085,12 +960,17 @@
      "by": "2027-03"
     },
     {
+     "what": "넥스트파워 수주잔고와 데이터센터용 저장장치 수주 공시",
+     "threshold": "수주잔고가 60억달러 위에서 늘고 저장장치 수주가 공개되면 강해짐. 60억달러 아래로 줄면 약해짐",
+     "by": "2027-05"
+    },
+    {
      "what": "주 단위 데이터센터 규제와 PJM 용량가격 상한 연장",
      "threshold": "규제가 풀리면 강해짐. 확산되거나 상한이 연장되면 약해짐",
      "by": "2027-06"
     }
    ],
-   "today": "",
+   "today": "넥스트파워의 사상 최대 수주잔고가 전력 설비 수요를 뒷받침했지만, 세액공제 기한과 계통 연계 지연이라는 반대 근거도 함께 늘었다.",
    "src": [
     {
      "card": "20261209-d934ce",
@@ -1101,9 +981,13 @@
      "card": "20261216-8518ab",
      "src": "뱅가드 · 경제·시장 전망(VEMO) — 2027: Our global outlook",
      "date": "2026-12-16"
+    },
+    {
+     "card": "20261222-fe2156",
+     "src": "스티펠 · 태양광-추적기-선두주자-매수-의견으로-분석-개시",
+     "date": "2026-12-22"
     }
-   ],
-   "about": "뱅가드·미국 에너지정보청(EIA) 리포트 2편의 숫자 5개를 이어 세운 논리"
+   ]
   },
   {
    "id": "t4",
@@ -1204,19 +1088,6 @@
        "period": "4Q27",
        "kind": "estimate",
        "p": 6
-      },
-      {
-       "card": "20261209-e61ece",
-       "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-       "date": "2026-12-09",
-       "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-       "n": "n21",
-       "what": "에너지 섹터 연초 대비 수익률(3분기 +17.2%)",
-       "value": "40.3",
-       "unit": "%",
-       "period": "2026 YTD",
-       "kind": "actual",
-       "p": 15
       }
      ]
     }
@@ -1225,7 +1096,6 @@
    "status": "same",
    "since": "2026-12-08",
    "cards": [
-    "20261209-e61ece",
     "20261209-d934ce",
     "20261210-374aef"
    ],
@@ -1293,11 +1163,6 @@
    "today": "",
    "src": [
     {
-     "card": "20261209-e61ece",
-     "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-     "date": "2026-12-09"
-    },
-    {
      "card": "20261209-d934ce",
      "src": "미국 에너지정보청(EIA) · 단기 에너지 전망 — Subject:         Short-Term Energy Outlook",
      "date": "2026-12-09"
@@ -1316,47 +1181,7 @@
    "chain": [
     {
      "step": "9월 말까지 대형 가치주는 19.3%, 에너지는 40.3% 올랐다. 매그7의 상승률은 12%로 이에 못 미쳤다.",
-     "ev": [
-      {
-       "card": "20261209-e61ece",
-       "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-       "date": "2026-12-09",
-       "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-       "n": "n23",
-       "what": "대형 가치주 연초 대비 총수익률(대형 성장 6.3%)",
-       "value": "19.3",
-       "unit": "%",
-       "period": "2026 YTD",
-       "kind": "actual",
-       "p": 14
-      },
-      {
-       "card": "20261209-e61ece",
-       "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-       "date": "2026-12-09",
-       "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-       "n": "n21",
-       "what": "에너지 섹터 연초 대비 수익률(3분기 +17.2%)",
-       "value": "40.3",
-       "unit": "%",
-       "period": "2026 YTD",
-       "kind": "actual",
-       "p": 15
-      },
-      {
-       "card": "20261209-e61ece",
-       "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-       "date": "2026-12-09",
-       "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-       "n": "n12",
-       "what": "매그7 연초 대비 주가수익률(S&P 493도 12%, 수익 기여 비중 34%)",
-       "value": "12",
-       "unit": "%",
-       "period": "2026 YTD",
-       "kind": "actual",
-       "p": 10
-      }
-     ]
+     "ev": []
     },
     {
      "step": "종목을 고르는 기준도 바뀌었다. 퀄리티 팩터 수익률은 상반기 -4%에서 하반기 +16%로 돌아섰다.",
@@ -1453,10 +1278,9 @@
     }
    ],
    "strength": 63,
-   "status": "down",
+   "status": "same",
    "since": "2026-12-08",
    "cards": [
-    "20261209-e61ece",
     "20261210-374aef",
     "20261209-060550",
     "20261216-8518ab",
@@ -1466,19 +1290,6 @@
    "counter": {
     "claim": "자금이 옮겨 간 업종은 이미 비싸다. S&P 500 상위 10개를 뺀 490개 종목의 선행 PER은 17.9배로 평균을 웃돌고, 거래소는 22.3배다. 반면 이익이 크게 늘어난 마이크론은 4.5배에 그친다. 변동성이 잦아들면 자금이 배수가 낮은 AI·메모리로 돌아갈 수 있다. 이 경우 가치주와 거래소의 우위가 이어진다는 고리가 끊어진다.",
     "ev": [
-     {
-      "card": "20261209-e61ece",
-      "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-      "date": "2026-12-09",
-      "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-      "n": "n10",
-      "what": "나머지 490개사 선행 P/E(평균 대비 112%)",
-      "value": "17.9",
-      "unit": "배",
-      "period": "2026-09-30",
-      "kind": "actual",
-      "p": 8
-     },
      {
       "card": "20261217-ea3159",
       "src": "스티펠 · 2027년-거래소-증권사-및-운용사-전망",
@@ -1524,13 +1335,8 @@
      "by": "2027-04"
     }
    ],
-   "today": "마이크론의 낮은 PER은 불신이 메모리까지 넓게 퍼져 있음을 보여 준다.",
+   "today": "",
    "src": [
-    {
-     "card": "20261209-e61ece",
-     "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-     "date": "2026-12-09"
-    },
     {
      "card": "20261210-374aef",
      "src": "KKR · 2027 Outlook From Escalator to Staircase",
@@ -1728,7 +1534,7 @@
     }
    ],
    "strength": 58,
-   "status": "new",
+   "status": "same",
    "since": "2026-12-24",
    "cards": [
     "20261221-1022f3",
@@ -1805,7 +1611,7 @@
      "by": "2027-03"
     }
    ],
-   "today": "마이크론의 가격 상승과 현금 예치금이 카니발의 요금·선수금 흐름과 같은 방향을 가리켰다.",
+   "today": "",
    "src": [
     {
      "card": "20261221-1022f3",
@@ -1942,7 +1748,6 @@
    "b": {
     "claim": "이익 기대가 지나치게 높다. S&P 500 이익은 장기 추세보다 45% 높고, 설비투자 상향의 주가 효과는 0에 가깝다. AI 투자의 순현재가치는 기준 가정에서 -0.9조달러다. 주식 이익수익률도 Baa 회사채 금리보다 1.0%p 낮아 배수가 회복되기 어렵다.",
     "cards": [
-     "20261209-e61ece",
      "20261210-374aef",
      "20261209-060550",
      "20261215-d74aa5",
@@ -1987,27 +1792,9 @@
       "period": "2025~2027 투자 3.1조 달러 기준",
       "kind": "estimate",
       "p": 17
-     },
-     {
-      "card": "20261209-e61ece",
-      "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-      "date": "2026-12-09",
-      "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-      "n": "n5",
-      "what": "선행 이익수익률 - Baa 회사채 금리",
-      "value": "-1.0",
-      "unit": "%",
-      "period": "2026-09-30",
-      "kind": "actual",
-      "p": 5
      }
     ],
     "src": [
-     {
-      "card": "20261209-e61ece",
-      "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-      "date": "2026-12-09"
-     },
      {
       "card": "20261210-374aef",
       "src": "KKR · 2027 Outlook From Escalator to Staircase",
@@ -2040,24 +1827,10 @@
    "a": {
     "claim": "에너지 충격이 지나가면 물가는 식는다. 5월 절사평균 PCE는 2.4%였고 브렌트유 연평균은 2026년 96달러에서 2027년 85달러로 내릴 전망이다. 11월 10년물 금리가 2bp 오르는 데 그친 것도 긴축이 오래가지 않는다는 해석에 힘을 싣는다.",
     "cards": [
-     "20260710-a6f66d",
      "20261209-d934ce",
      "20261218-81faaa"
     ],
     "ev": [
-     {
-      "card": "20260710-a6f66d",
-      "src": "미국 연준 · 통화정책 보고서 — PDF",
-      "date": "2026-07-10",
-      "url": "https://www.federalreserve.gov/monetarypolicy/files/20260710_mprfullreport.pdf",
-      "n": "n12",
-      "what": "달라스 연은 절사평균 PCE",
-      "value": "2.4",
-      "unit": "%",
-      "period": "2026년 5월",
-      "kind": "actual",
-      "p": 13
-     },
      {
       "card": "20261209-d934ce",
       "src": "미국 에너지정보청(EIA) · 단기 에너지 전망 — Subject:         Short-Term Energy Outlook",
@@ -2100,11 +1873,6 @@
     ],
     "src": [
      {
-      "card": "20260710-a6f66d",
-      "src": "미국 연준 · 통화정책 보고서 — PDF",
-      "date": "2026-07-10"
-     },
-     {
       "card": "20261209-d934ce",
       "src": "미국 에너지정보청(EIA) · 단기 에너지 전망 — Subject:         Short-Term Energy Outlook",
       "date": "2026-12-09"
@@ -2119,7 +1887,6 @@
    "b": {
     "claim": "수요가 강해 긴축이 이어진다. 3분기 GDP 성장률은 4.3%이고 카니발은 2027년 매출의 65%를 예약으로 확보했다. KKR은 2027년 중반 기준금리를 4.625%로 예상했다. 중립금리가 4% 부근이면 물가가 식어도 금리를 내릴 여지가 작다.",
     "cards": [
-     "20261209-e61ece",
      "20261210-374aef",
      "20261216-8518ab",
      "20261218-81faaa",
@@ -2180,11 +1947,6 @@
      }
     ],
     "src": [
-     {
-      "card": "20261209-e61ece",
-      "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-      "date": "2026-12-09"
-     },
      {
       "card": "20261210-374aef",
       "src": "KKR · 2027 Outlook From Escalator to Staircase",
@@ -2325,25 +2087,11 @@
    "a": {
     "claim": "투자자가 수익성을 따지는 동안 순환매는 이어진다. 9월 말까지 대형 가치주는 19.3% 올랐고, 퀄리티 팩터는 하반기 +16%로 돌아섰다. 거래소도 올해 10% 올랐다. 가치주의 10년 기대수익률은 연 7%다.",
     "cards": [
-     "20261209-e61ece",
      "20261210-374aef",
      "20261209-060550",
      "20261217-ea3159"
     ],
     "ev": [
-     {
-      "card": "20261209-e61ece",
-      "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-      "date": "2026-12-09",
-      "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-      "n": "n23",
-      "what": "대형 가치주 연초 대비 총수익률(대형 성장 6.3%)",
-      "value": "19.3",
-      "unit": "%",
-      "period": "2026 YTD",
-      "kind": "actual",
-      "p": 14
-     },
      {
       "card": "20261210-374aef",
       "src": "KKR · 2027 Outlook From Escalator to Staircase",
@@ -2386,11 +2134,6 @@
     ],
     "src": [
      {
-      "card": "20261209-e61ece",
-      "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-      "date": "2026-12-09"
-     },
-     {
       "card": "20261210-374aef",
       "src": "KKR · 2027 Outlook From Escalator to Staircase",
       "date": "2026-12-10"
@@ -2410,24 +2153,10 @@
    "b": {
     "claim": "옮겨 간 업종의 가격 부담이 커졌다. 상위 10개를 뺀 490개 종목의 선행 PER은 17.9배, 거래소는 22.3배다. 대체투자 운용사는 11.8배, 마이크론은 4.5배로 훨씬 낮다. 변동성이 줄면 자금이 배수가 낮은 쪽으로 돌아갈 수 있다.",
     "cards": [
-     "20261209-e61ece",
      "20261217-ea3159",
      "20261221-1022f3"
     ],
     "ev": [
-     {
-      "card": "20261209-e61ece",
-      "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-      "date": "2026-12-09",
-      "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
-      "n": "n10",
-      "what": "나머지 490개사 선행 P/E(평균 대비 112%)",
-      "value": "17.9",
-      "unit": "배",
-      "period": "2026-09-30",
-      "kind": "actual",
-      "p": 8
-     },
      {
       "card": "20261217-ea3159",
       "src": "스티펠 · 2027년-거래소-증권사-및-운용사-전망",
@@ -2469,11 +2198,6 @@
      }
     ],
     "src": [
-     {
-      "card": "20261209-e61ece",
-      "src": "JP모건 자산운용 · Guide to the Markets(미국) — J.P. Morgan Asset Management",
-      "date": "2026-12-09"
-     },
      {
       "card": "20261217-ea3159",
       "src": "스티펠 · 2027년-거래소-증권사-및-운용사-전망",
@@ -2601,7 +2325,17 @@
  ],
  "seeds": [
   {
-   "claim": "미국 대드론 사업은 계약 한도와 실제 매출의 차이가 크다. 총괄조직의 계약 한도는 약 63.5억달러지만 공개 발주는 약 3억달러다. 2027년 3월 19일 임시예산 만료 전후에 예산이 확정되고 발주가 늘어나는지가 확인점이다.",
+   "claim": "미국 태양광 수요는 세액공제 기한 전후로 갈릴 수 있다. 2027년 말 가동 기한을 앞두고 발주가 몰리면 이후 수주가 줄어든다. 넥스트파워의 FY29 이익 전망은 기한 뒤에도 수요가 꺾이지 않는다는 가정에 기댄다.",
+   "card": "20261222-fe2156",
+   "src": "스티펠 · 태양광-추적기-선두주자-매수-의견으로-분석-개시"
+  },
+  {
+   "claim": "태양광 장비업체가 추적기에서 인버터·저장장치·소프트웨어로 제품을 넓히고 있다. 발전소 한 곳에서 여러 제품을 함께 팔면 프로젝트당 매출이 늘지만, 인수한 사업을 통합하는 부담도 커진다. 저장장치 수주가 따로 공개되는지가 확인점이다.",
+   "card": "20261222-fe2156",
+   "src": "스티펠 · 태양광-추적기-선두주자-매수-의견으로-분석-개시"
+  },
+  {
+   "claim": "미국 대드론 사업은 계약 한도와 실제 매출의 차이가 크다. 총괄조직의 계약 한도에 비해 공개 발주는 아직 적다. 2027년 3월 19일 임시예산 만료 전후에 예산이 확정되고 발주가 늘어나는지가 확인점이다.",
    "card": "20261222-81a722",
    "src": "스티펠 · 국방수권법-통과-무산-방산-수주와-기술-투자는-지속"
   },
@@ -2611,7 +2345,7 @@
    "src": "스티펠 · 국방수권법-통과-무산-방산-수주와-기술-투자는-지속"
   },
   {
-   "claim": "NAND 시장은 기업용과 소비자용의 온도 차가 크다. 마이크론 NAND 매출의 75%가 기업용 SSD에서 나왔다. 데이터센터 비중이 낮은 공급사도 가격을 지키는지 확인해야 한다.",
+   "claim": "NAND 시장은 기업용과 소비자용의 온도 차가 크다. 마이크론은 기업용 SSD에 물량을 먼저 돌려 소비자용 부진을 막았다. 데이터센터 비중이 낮은 공급사도 가격을 지키는지 확인해야 한다.",
    "card": "20261221-1022f3",
    "src": "스티펠 · eSSD로-소비자용-NAND-부진-방어-28년까지-공급-부족"
   },
@@ -2636,39 +2370,41 @@
    "src": "스티펠 · 제미나이-에이전트-출시-소비자용-에이전트-시대가-온다"
   },
   {
-   "claim": "읽을 차례: 고소득층 고객 유입을 다룬 리포트는 소비의 힘이 어느 계층에서 나오는지 확인할 자료다. 태양광 추적기와 세액공제 매각을 다룬 리포트에서는 친환경 전력 기업의 수요와 현금흐름을 살펴볼 만하다.",
+   "claim": "읽을 차례: 세액공제 매각 계약을 다룬 리포트는 세액공제가 기업의 현금흐름에 어떤 영향을 주는지 살펴볼 자료다. 고소득층 고객 유입을 다룬 리포트에서는 소비의 힘이 어느 계층에서 나오는지 확인할 만하다.",
    "card": ""
   }
  ],
  "terms": {
-  "BAAJA": "데이터센터 관련 인허가 기간을 줄이고 전력망 비용을 데이터센터가 부담하게 하는 내용의 미국 법안이다.",
-  "PJM": "미국 동부와 중서부 일부 지역의 전력망과 도매 전력시장을 운영하는 기관이다.",
-  "용량경매": "앞으로 필요한 발전 능력을 미리 확보하려고 발전사에 줄 대가를 정하는 경매다.",
-  "하이퍼스케일러": "대규모 데이터센터를 운영하며 클라우드와 AI 서비스를 제공하는 초대형 기술기업이다.",
-  "CAPE": "물가를 반영한 최근 10년 평균 이익으로 주가 수준을 평가하는 지표다. 높을수록 주가가 비싸다는 뜻이다.",
-  "이익수익률": "주당순이익을 주가로 나눈 비율이다. 채권 금리와 비교해 주식의 매력을 따질 때 쓴다.",
-  "순현재가치": "앞으로 벌 돈을 현재 가치로 바꾼 뒤 투자비를 뺀 금액이다. 마이너스면 투자비를 회수하지 못한다는 뜻이다.",
-  "근원 PCE": "개인소비지출 물가에서 변동이 큰 식품과 에너지를 뺀 지표다. 연준이 물가 흐름을 판단할 때 중요하게 본다.",
-  "절사평균 PCE": "가격이 유난히 많이 오르거나 내린 품목을 빼고 계산한 물가 지표다.",
-  "중립금리": "경기를 부추기지도 누르지도 않는 것으로 추정되는 금리 수준이다.",
-  "순일드": "크루즈 회사가 객실 공급 단위당 벌어들인 순수입이다. 요금과 선상 지출의 흐름을 보여 준다.",
-  "스프레드": "회사채 같은 위험 채권의 금리가 기준이 되는 채권보다 얼마나 높은지를 나타낸다.",
-  "사모신용": "은행이나 공개 채권시장을 거치지 않고 펀드 등이 기업에 직접 빌려주는 돈이다.",
-  "퀄리티 팩터": "이익과 재무구조가 탄탄한 기업에 투자하는 방식의 성과를 나타내는 기준이다.",
-  "기업용 SSD": "데이터센터와 서버에 쓰는 고성능 저장장치다. NAND 메모리로 만든다.",
-  "잔여 계약금액": "이미 계약했지만 아직 제품을 공급하지 않아 매출로 잡히지 않은 금액이다.",
-  "10-Q": "미국 상장사가 분기마다 증권거래위원회에 내는 실적·재무 보고서다.",
-  "보호예수": "상장 뒤 일정 기간 기존 주주가 주식을 팔지 못하게 막는 제도다. 해제되면 매도 물량이 늘 수 있다.",
-  "국방수권법": "미국의 국방 사업과 정책에 권한을 부여하는 법이다. 실제 예산은 별도의 세출법으로 배정한다."
+  "PER": "주가를 주당순이익으로 나눈 값이다. 낮을수록 이익에 비해 주가가 낮게 매겨졌다는 뜻이다.",
+  "CAPE": "물가를 반영한 과거 10년 평균 이익으로 계산한 PER이다. 경기에 따른 이익 변동을 줄여 주가 수준을 본다.",
+  "매그7": "미국 증시를 이끄는 대형 기술주 7곳을 묶어 부르는 말이다.",
+  "하이퍼스케일러": "대규모 데이터센터를 직접 짓고 운영하는 빅테크 기업이다.",
+  "순현재가치": "미래에 벌 돈을 현재 가치로 바꾼 뒤 투자금을 뺀 금액이다. 마이너스면 투자금을 회수하지 못한다는 뜻이다.",
+  "Baa 회사채": "투자등급 가운데 가장 낮은 등급의 회사채다.",
+  "10-Q": "미국 상장사가 분기마다 증권거래위원회에 내는 실적 보고서다.",
+  "스프레드": "국채 등 기준 채권보다 더 받는 금리다. 좁을수록 위험에 대한 보상이 작다.",
+  "사모신용": "은행이나 공개 채권시장을 거치지 않고 펀드가 기업에 직접 빌려주는 돈이다.",
+  "보호예수": "상장 전 주주가 일정 기간 주식을 팔지 못하게 묶어 두는 제도다.",
+  "근원 PCE": "변동이 큰 식품과 에너지를 뺀 개인소비지출 물가다. 연준이 중요하게 보는 물가 지표다.",
+  "절사평균 PCE": "가격이 유난히 많이 오르거나 내린 품목을 빼고 계산한 물가다.",
+  "중립금리": "경기를 부추기지도 누르지도 않는 수준의 금리다.",
+  "순일드": "크루즈 회사가 객실 공급 단위당 벌어들인 순매출이다. 요금 수준을 보여 준다.",
+  "PJM": "미국 동부와 중서부 일부의 전력망과 도매 전력시장을 운영하는 기관이다.",
+  "용량경매": "앞으로 필요한 발전 능력을 미리 확보하려고 여는 입찰이다.",
+  "계통 연계": "발전소나 데이터센터를 전력망에 연결하는 절차다.",
+  "BAAJA": "전력 인허가 기간을 줄이고 전력망 비용을 데이터센터가 부담하게 하는 미국 법안이다.",
+  "태양광 추적기": "태양광 패널이 해를 따라 움직이게 해 발전량을 늘리는 장치다.",
+  "수주잔고": "주문을 받았지만 아직 매출로 잡지 않은 금액이다. 넥스트파워의 수주잔고는 회사가 자체 기준으로 집계한 지표다.",
+  "EBITDA": "이자, 세금, 감가상각비를 빼기 전의 이익이다. 본업에서 현금을 버는 능력을 볼 때 쓴다.",
+  "공식판매가격": "산유국이 지역별로 정하는 원유 판매 가격이다.",
+  "퀄리티 팩터": "이익률이 높고 재무가 튼튼한 기업을 골라 담는 투자 방식이다.",
+  "잔여 계약금액": "계약은 맺었지만 아직 제품을 넘기지 않아 매출로 잡지 않은 금액이다."
  },
  "stats": {
-  "cards_14d": 14,
-  "new_today": 0,
+  "cards_14d": 12,
+  "new_today": 1,
   "used_week": 5,
   "week_cards": 5
  },
- "note": "새 리포트 카드가 없어 논리는 2026-12-24 장부 그대로입니다.",
- "headline": null,
- "changes": [],
- "carried_from": "2026-12-24"
+ "note": ""
 }

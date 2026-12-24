@@ -31,6 +31,7 @@
 - **화면 숫자 = 공동 풀 최신값**: 석스님이 보는 모든 화면은 풀에서 코드로 읽는다(손 입력은 풀에 없을 때만).
 - **아이패드 프로 먼저**: 화면 기준은 아이패드 프로 13형·11형 가로·세로, PC·휴대폰은 반응형(부딪치면 태블릿이 이김) — `core/WRITING.md` 3절, 가판대 `tools/check.py` 네 화면.
 - **휴대폰도 꼭 확인(12/24 16:37 석스님)**: 기준은 아이패드 가로 그대로이고, 화면을 고칠 때마다 휴대폰 폭에서도 읽히는지 연다. 금융 앱은 휴대폰(폭 760 이하)에서 왼쪽 정렬·자간 0(`core/ui/textfit.js` `data-phone="left"`, 적은 앱에만 적용 — 석스님께 알림, 답은 아직 없음). 확인은 WebKitGTK 폭 375·390·430과 글자 1.3배.
+- **아이패드 Claude 앱 글자 1.12배(12/24 21:27 석스님 "선이랑 글자가 겹치잖아 … 내보내기 전에 점검해")**: 석스님 아이패드의 Claude 앱은 글자를 약 1.12배로 키워 보여 준다. 시안을 보여 드리기 전에도 화면 문(`core/ui/gate/README.md`)을 같은 크기로 돌린다.
 - **판단을 전하는 화면(12/24 19:29 석스님 "전달하고자 하는 메세지 … 받아들일 수 있게 잘 풀어주고 … 믿을 수 있게 논리를 제공")**: 석스 콜(/pb/)은 조건 → 바뀐 답 → 그때 할 일 순서, 가능성 %는 빼고 과거 비율은 눌러야 보인다.
 - **디자인 뱅크는 실제 작품만(12/24 19:10)**: 1,398개, 하나마다 선택받은 근거와 원본 주소. `python3 core/design/study/pick.py --work <갈래>`로 꺼내고 원본 그림·상표는 화면에 넣지 않는다. 되풀이되는 원리는 `core/design/study/정수.md`.
 - **읽히는 글·화면**: `core/WRITING.md` 한 장 — 결론 → 근거 2~3(숫자마다 뜻·출처·관측일) → 반대 근거 → 다음에 볼 것, AI 티 금지표, 한 화면 한 메시지, 늘리면 접기.
@@ -281,6 +282,7 @@
 | Seoks 검증실 (lab) | A | Picker·Stock · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 허브 chart/·stock/ | `core/signal/picker/`·`stock/inbox/` |
 | 석스 브리프 수정 보완 (brief-chart) | **A 「Seoks 금융 지휘실」(finance)로 합침(12/21)** — 석스님 12/20 21:28 "금융의 로직 파트"; 계정 B 쪽 예약·서버 chart-xsig-monthly는 그대로 돌고 편지는 finance가 읽음 | 브리프 화면 수정·차트 기술적 분석 개선 한 길('검증된 보조 신호') | 허브 chart/ (chart/XSIG.md·chart/MONTHLY.md 2-4) / 서버 chart-xsig-monthly | core/signal/brief-chart/inbox/ |
 | 기업 서재 (top100) | A | TOP100·13F · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | top100-work·top100·guru13f | `core/signal/top100/`·`guru13f/inbox/` |
+| 시간 저금통 (timebank) | 모름(프로젝트 「시간저금통」) | 비공개 앱 — 인수인계서와 코드 묶음은 드라이브 `AI/작업 인수인계서/` 폴더(12/24) | 저장소 없음 | 드라이브 `AI/Seoks App/회신함/timebank/` |
 | Nova (nova) | A(「서아 신문」) | 서아 주간 과학지 /nova/ — 질문 서버 Lightsail nova_ask | hangseokemail-spec/nova / 금 22:00 | `core/signal/nova/inbox/` · 드라이브 `AI/Seoks App/회신함/nova/` |
 | 계정 B 게임들 (gugutop 등) | B | 개별 게임 앱 — **지휘는 게임 개발팀(game), 명부 `core/game/README.md`** | 각 앱 / 서버 우편함 | 서버 `out/<앱>/` |
 | GPT (gpt) | 외부 | 코덱스 CLI(서버·텔레그램 창구)·웹 ChatGPT | 지침 `core/agents/AGENTS.md`·`WEB.md` | 서버 `out/gpt/` |

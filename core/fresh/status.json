@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-24 14:18 KST",
- "ok": true,
+ "checked_at": "2026-12-25 03:45 KST",
+ "ok": false,
  "items": [
   {
    "id": "wind",
@@ -31,14 +31,14 @@
    "actual": "2026-12-23",
    "state": "ok",
    "msg": "",
-   "made": "12-24 07:47"
+   "made": "12-24 22:56"
   },
   {
    "id": "picker_live",
    "app": "Picker 장중 가격",
    "owner": "이 저장소 · chart-live 액션",
    "retry": "chart-live.yml",
-   "actual": "12-24 05:47",
+   "actual": "12-25 02:41",
    "expected": "장 밖(검사 안 함)",
    "state": "ok",
    "msg": ""
@@ -68,7 +68,7 @@
    "app": "TOP100 장중 가격",
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
-   "actual": "12-24 13:06",
+   "actual": "12-25 03:17",
    "expected": "장 밖(검사 안 함)",
    "state": "ok",
    "msg": ""
@@ -79,7 +79,7 @@
    "owner": "다른 계정 · TOP100 프로젝트(top100-quotes·top100-daily)",
    "retry": null,
    "expected": "2026-12-23",
-   "actual": "2026-12-23",
+   "actual": "2026-12-24",
    "state": "ok",
    "msg": ""
   },
@@ -89,7 +89,7 @@
    "owner": "지휘 본부(deploy-site) · TOP100",
    "retry": null,
    "expected": "2026-12-23",
-   "actual": "2026-12-23",
+   "actual": "2026-12-24",
    "state": "ok",
    "msg": ""
   },
@@ -98,17 +98,17 @@
    "app": "공동 시세 풀 일봉",
    "owner": "허브 · 서버 prices-daily(O-hq-공동시세풀 — 앱별 시세 줄은 전환 뒤 뺌, core/data/PRICES.md 6절)",
    "retry": "prices-daily",
-   "expected": "2026-12-23",
+   "expected": "2026-12-24",
    "actual": "2026-12-23",
-   "state": "ok",
-   "msg": ""
+   "state": "late",
+   "msg": "1거래일 늦음"
   },
   {
    "id": "pool_live",
    "app": "공동 시세 풀 장중",
    "owner": "허브 · 서버 prices-live(O-hq-공동시세풀)",
    "retry": "prices-live",
-   "actual": "12-24 05:59",
+   "actual": "12-25 02:42",
    "expected": "장 밖(검사 안 함)",
    "state": "ok",
    "msg": ""
@@ -302,7 +302,9 @@
    }
   }
  ],
- "retry": [],
+ "retry": [
+  "prices-daily"
+ ],
  "content_warn": [],
- "summary": "모두 최신"
+ "summary": "늦음 1 · 주의 0"
 }
