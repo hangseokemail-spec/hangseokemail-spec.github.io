@@ -28,13 +28,13 @@ def main():
     o = cover.pick(cover.instance(HSY, CIK))
     ok(o['out'] == 200980389, '표지는 종류를 더하고 자회사와 다른 회사는 뺀다'); ok(o['basic'] == 201155000 and o['dil'] == 201692000, '희석 평균은 B주를 두 번 세지 않는다'); ok(o['end'] == '2026-09-27', '아홉 달 누계는 쓰지 않는다')
     H = [('2026-04-17', 901.7e6), ('2026-07-10', 877451541), ('2026-10-09', 843549423)]; gm = dict(d='2026-10-09', out=843549423, basic=872e6, dil=887e6)
-    a, k, why = cover.choose('GM', gm, H, 1, 2.5e9, 60); ok(a == 843549423 and not why and abs(a * k - 858060021) < 2, 'GM: 자사주 매입으로 설명되면 최신 표지')
-    ok(cover.choose('X', dict(gm, d='2026-09-01', out=877451541), H, 1, 2.5e9, 60)[0] == 843549423, '낡은 표지가 평균에 더 가까워도 날짜가 최근인 쪽')
-    ok(cover.choose('GM', gm, H, 1, 1e8, 60)[2], '쓴 돈이 모자라면 설명되지 않음'); ok(cover.choose('GM', gm, H, 1, None, 60)[2], '매입 자료가 없으면 설명되지 않음')
+    a, k, why = cover.choose('GM', gm, H, 1, 1.9e9, 60); ok(a == 843549423 and not why and abs(a * k - 858060021) < 2, 'GM: 자사주 매입으로 설명되면 최신 표지')
+    ok(cover.choose('X', dict(gm, d='2026-09-01', out=877451541), H, 1, 1.9e9, 60)[0] == 843549423, '낡은 표지가 평균에 더 가까워도 날짜가 최근인 쪽')
+    ok(cover.choose('GM', gm, H, 1, 1.4e9, 60)[2] and cover.choose('GM', gm, H, 1, 3e9, 60)[2], '산 주식이 줄어든 주식의 80%에 못 미치거나 120%를 넘으면 설명되지 않음'); ok(cover.choose('GM', gm, H, 1, None, 60)[2], '매입 자료가 없으면 설명되지 않음')
     lly = dict(d='2026-10-26', out=940745031, basic=891.9e6, dil=893.4e6); a, k, why = cover.choose('LLY', lly, [('2026-09-30', 891.2e6)]); ok(a == 890745031 and not why, '일라이릴리: 신탁 주식을 뺌'); ok(cover.choose('X', lly, [('2026-09-30', 891.2e6)])[2], '예외로 적지 않은 회사는 보류')
     ok(cover.choose('X', dict(d='2026-10-09', out=100e6, basic=100e6, dil=101e6), [('2026-10-09', 90e6)])[2], '같은 날의 두 값이 다르면 보류')
     ok(cover.choose('X', dict(d='2026-10-30', out=71.1e6, basic=65e6, dil=65.1e6), [('2026-07-27', 60.1e6), ('2026-10-30', 71.1e6)], 1, 1e9, 500)[2], '새 주식으로 크게 늘면 보류'); ok(not cover.choose('X', dict(d='2026-09-30', out=705.8e6, basic=706.6, dil=708.3), [])[2], '백만 단위로 잘못 적은 평균은 견주지 않는다')
-    ok(cover.ratio(dict(basic=100, dil=90)) is None and cover.ratio(dict(basic=100, dil=99)) == 1 and cover.ratio({}) is None and cover.choose('X', dict(d='2026-09-30', out=5e6), [])[2], '희석 배율이 없으면 1로 치지 않고 보류'); ok(cover.choose('GM', gm, H, 2, 5e9, 60)[0] == 2 * 843549423, '보고서 뒤의 분할')
+    ok(cover.ratio(dict(basic=100, dil=90)) is None and cover.ratio(dict(basic=100, dil=99)) == 1 and cover.ratio({}) is None and cover.choose('X', dict(d='2026-09-30', out=5e6), [])[2], '희석 배율이 없으면 1로 치지 않고 보류'); ok(cover.choose('GM', gm, H, 2, 4e9, 60)[0] == 2 * 843549423, '보고서 뒤의 분할')
     yr = cover.pick({'shares': [(None, '2026-10-23', 1e9, '')], cover.BAS[0]: [('2025-10-01', '2026-09-30', 1.01e9, '')], cover.DIL[0]: [('2025-10-01', '2026-09-30', 1.02e9, '')]}); ok(yr['yr'] == 1 and cover.choose('X', dict(yr, basic=1.2e9, dil=1.21e9), [])[2] == '', '한 해 평균은 배율에만 쓰고 견주지 않는다')
     # 서버에서 도는 길: 새 보고서만 읽고, 못 받으면 옛 값을 지키며, 연간 보고서는 앞 분기의 희석 비율을 쓴다
     saved = {}; cover.save = lambda T: saved.update(T); cover._M['t'] = {'HSY': dict(out=1, filed='2026-07-30', src='bulk', basic=100, dil=102), 'KO': dict(out=5, filed='2026-07-30', src='bulk')}
