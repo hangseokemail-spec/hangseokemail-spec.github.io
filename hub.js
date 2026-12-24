@@ -458,18 +458,18 @@
         return L ? cell(p, 'bk front', st, cover(p, W, bh, fs, true), i) : cell(p, 'bk lie', st, `<div class="ar" style="left:56%">${art(p, W * 0.44, bh)}</div>${nameTag(p)}`, i);
       }).join('');
     }
-    const g = gapOf(), lead = o.fronts ? 0 : Math.min(W * (o.lead || 0), H * 0.82), from = Math.min(50, H * 0.17), k = Math.min((W + g) / (ps.length + (ps.length > 1 ? 0.2 : 0)), H * 0.82), w = (W + g - lead) / Math.max(1, ps.length - (lead ? 1 : 0)); let x = 0;
+    const g = gapOf(), lead = o.fronts ? 0 : o.spine ? W + g - (ps.length - 1) * (H * o.spine + g) : Math.min(W * (o.lead || 0), H * 0.82), from = Math.min(50, H * 0.17), k = Math.min((W + g) / (ps.length + (ps.length > 1 ? 0.2 : 0)), H * 0.82), w = (W + g - lead) / Math.max(1, ps.length - (lead ? 1 : 0)); let x = 0;
     return ps.map((p, i) => {
-      const front = o.fronts || (lead && !i), slot = o.fronts ? (!i && ps.length > 1 ? k * 1.2 : k) : front ? lead : w, bw = slot - g, latin = /^[a-z]/i.test(p.name);
+      const front = o.fronts || (lead && !i), slot = o.second && ps.length === 2 ? (i ? Math.min(H * o.second, W * 0.41) + g : W - Math.min(H * o.second, W * 0.41)) : o.fronts ? (!i && ps.length > 1 ? k * 1.2 : k) : front ? lead : w, bw = slot - g, latin = /^[a-z]/i.test(p.name);
       const len = p.name.replace(/ /g, '').length + (p.name.split(' ').length - 1) * 0.9 + (tileOf(p).lock ? 1.6 : 0); // 세로로 쓴 길이
       const fs = front ? Math.min((bw - 78) / em(p), big(72)) : Math.min(bw * 0.5, big(64), Math.min(H * 0.53, H * 0.6 - from - 4) / (latin ? em(p) : len)), st = box(x, 0, bw, H) + `--fs:${px(fs)};--t:${px(from)};`; x += slot;
       return front ? cell(p, 'bk front', st, cover(p, bw, H, fs), i) : cell(p, 'bk spine' + (latin ? ' lat' : ''), st, `<div class="ar" style="top:auto;height:${px(H * 0.4)}">${art(p, bw, H * 0.4)}</div>${nameTag(p)}`, i);
     }).join('');
   }
   function cover(p, w, h, fs, small) {
-    if (tileOf(p).draw) { const top = small ? 0 : fs * 1.9, left = small ? 0 : 26; return `<div class="ar" style="top:${px(top)};left:${left}px;right:14%">${art(p, w * 0.86 - 26, h - top)}</div>${nameTag(p)}`; }
+    if (tileOf(p).draw || tileOf(p).paper) { const top = small ? 0 : fs * 1.9, left = small ? (tileOf(p).paper ? w * 0.4 : 0) : 26; return `<div class="ar" style="top:${px(top)};left:${left}px;right:14%">${art(p, w * 0.86 - (small ? left : 26), h - top)}</div>${nameTag(p)}`; }
     const it = itemOf(p), say = tileOf(p).lock ? lineOfApp(p) : it.summary || it.title || lineOfApp(p);
-    return `<div class="ar full">${art(p, w, h, fs * 1.4)}</div>${nameTag(p)}<p class="say" style="font-size:${px(small ? 15 : Math.min(25, w * 0.066))}">${esc(sentences(say, 1))}</p>`;
+    return `<div class="ar full${tileOf(p).hush ? ' bare' : ''}">${art(p, w, h, fs * 1.4)}</div>${nameTag(p)}${tileOf(p).hush ? '' : `<p class="say" style="font-size:${px(small ? 15 : Math.min(25, w * 0.066))}">${esc(sentences(say, 1))}</p>`}`;
   }
   // 도구: 책장 칸마다 제 그래프를 켜 둔다
   function minis(ps, x0, y0, W, H) { // 작은 칸: 그림 하나와 아래에 이름. 몇 개든 이 자리에 다 들어가게 줄 수를 고른다
@@ -608,15 +608,15 @@
       if (!n) h = `<p class="done">새 호를 다 읽으셨어요</p>` + bays(dock, 0, 56, W, H - 56, ph || tall ? 2 : 4, {});
       else if (ph) { const top = Math.min(156, H * 0.25), bh = Math.min(H * 0.56, top + (n - 1) * (54 + g)); h = books(iss, W, bh, { lie: 1, lead: n > 1 ? top : 0, most: top }) + bays(dock, 0, bh + g, W, H - bh - g, 2, { small: 1 }); }
       else if (n < 3 && !tall) { const bw = Math.min(n > 1 ? W * PHI : W * 0.5, H * 0.8 * n); h = books(iss, bw, H, { fronts: 1 }) + bays(dock, bw + g * 1.5, 0, W - bw - g * 1.5, H, 2, { small: 1 }); }
-      else { const bh = H * PHI; h = books(iss, W, bh, { lead: 1 - PHI }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
+      else { const bh = H * PHI; h = books(iss, W, bh, tall ? { lead: 1 - PHI } : { lead: 1, spine: 0.3 }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
     }
 else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else if (t.id === 'people') h = desk(t, t.ps, W, H, ph, ph || tall);
-    else if (t.id === 'bio') h = sheet(t.ps, W, H, ph);
+    else if (t.id === 'bio') { const bw = ph ? W : Math.min(W, t.ps.length * H * PHI); h = `<div style="position:absolute;top:0;left:${px((W - bw) / 2)}">${sheet(t.ps, bw, H, ph)}</div>`; }
     else { // 읽을거리는 책, 도구는 책장 칸
       const b = t.ps.filter(isRead), u = t.ps.filter((p) => !isRead(p));
       if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 3 ? 2 : 1, {}); }
-      else { const bw = !u.length ? W : b.length ? W * (b.length > 2 ? (tall ? 0.46 : 1 - PHI) : 0.56) : 0; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > 3 ? 2 : 1, {}); }
+      else { const bw = !u.length ? W : b.length ? W * (b.length > 2 ? (tall ? 0.46 : 1 - PHI) : 0.56) : 0; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3, second: 0.335 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > 3 ? 2 : 1, {}); }
     }
     S.className = `st s-${tab}${anim && !REDUCED ? ' go' : ''}`; S.innerHTML = `<div class="zone" style="${tab === 'all' ? box(mx - (ph ? 12 : 28), 0, W + (ph ? 24 : 56), fh) : box(mx, my, W, H)}">${h}</div>`; if (anim) S.scrollTop = 0;
     clearTimeout(state.go); state.go = setTimeout(() => S.classList.remove('go'), 1200);

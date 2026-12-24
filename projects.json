@@ -628,10 +628,12 @@
       },
       "tile": {
         "line": "따라 하면 되는 AI 사용법",
-        "draw": "prompt",
-        "bg": "#fff",
+        "bg": "#d9cdb9",
         "tone": "dark",
-        "find": "프롬프트 클로드"
+        "find": "프롬프트 클로드",
+        "img": "/icons/tile/aimanual.webp",
+        "pos": "50% 76%",
+        "hush": true
       }
     },
     {
