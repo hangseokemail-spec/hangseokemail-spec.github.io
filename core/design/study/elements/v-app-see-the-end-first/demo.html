@@ -17,20 +17,20 @@ h1{position:absolute;left:44px;top:32px;font:400 58px/72px SerB,'Noto Serif KR',
 .eh{position:absolute;left:1186px;top:202px;font-size:16px;line-height:24px;font-weight:700;color:#b01d16}
 .L{position:absolute;left:436px;width:886px;height:226px;transition:opacity .35s}
 .L button{position:absolute;left:0;top:0;height:54px;padding:0 24px;border:0;background:#10231f;color:#fff;font:700 22px Pretendard;letter-spacing:-.7px;cursor:pointer;border-radius:3px}
-.L button:after{content:"";position:absolute;left:0;top:0;width:886px;height:216px}
+.L+.L button{background:#cfdfdb;color:#10231f;box-shadow:inset 0 0 0 2px #10231f}.L button:after{content:"";position:absolute;left:0;top:0;width:886px;height:216px}
 .L .s{position:absolute;top:2px;font-size:17px;line-height:25px;white-space:nowrap}.L .s b{font-weight:700}
 .L svg{position:absolute;left:0;top:62px;width:740px;height:136px;overflow:visible}
 .L .e{position:absolute;left:750px;top:68px;font:400 50px/60px SerB,serif;letter-spacing:-2.5px;color:#b01d16;white-space:nowrap}.L .e small{font:600 20px Pretendard;letter-spacing:0;margin-left:3px}
 .L .e u{display:block;text-decoration:none;font:500 16px/22px Pretendard;letter-spacing:-.4px;color:#10231f}
 .L .red{transition:opacity .3s}.L text{font:600 16px Pretendard;letter-spacing:-.4px}
-.pick .L{opacity:.2}.pick .L.on{opacity:1}.L.on button{background:#fff;color:#10231f}
+.pick .L{opacity:.2}.pick .L.on{opacity:1}.L.L.on button{background:#fff;color:#10231f;box-shadow:none}
 #bar{position:absolute;left:436px;right:44px;bottom:14px;height:50px;display:flex;align-items:center;font-size:18px;gap:18px;white-space:nowrap}
 #bar button{height:46px;padding:0 20px;border:2px solid #10231f;background:none;font:700 17px Pretendard;color:#10231f;border-radius:3px;cursor:pointer;margin-left:auto;display:none}
 .pick #bar button{display:block}.ex{position:absolute;left:44px;bottom:22px;font-size:15px;color:#24413b}
 </style><body>
 <h1>오늘 신문의 숫자 하나가 틀렸다<br>어떻게 바로잡을까</h1>
 <div class="who"><b>교정</b>이 찾아 6분째 기다린다<br>교정은 <b>고쳐서 다시 보내자</b>고 한다</div>
-<div id="clip"><div id="pap"><canvas id="cv" width="600" height="392"></canvas><h2>전기 요금,<br>내년 1월부터<br><span id="num"><i id="nn">3.2%</i><svg viewBox="0 0 110 58" fill="none" stroke="#c3231b" stroke-width="3.2" stroke-linecap="round"><path d="M88 9C62-2 18 3 6 22c-10 19 22 32 54 30 30-2 48-14 43-28C98 10 70 4 44 7"/></svg></span> <span style="margin-left:8px">오른다</span></h2><p id="pb">한 달에 5만 원을 내던 집이라면 1,150원을 더 낸다. 공장에서 쓰는 전기는 이번에 올리지 않는다. 여름철 할인은 그대로 둔다.</p><p>요금이 오르는 것은 이태 만이다. 연료값이 오른 탓이 크다. 전기를 적게 쓰는 집은 겨울 동안 덜 낸다.</p><div id="fix"></div></div></div>
+<div id="clip"><div id="pap"><canvas id="cv" width="600" height="392"></canvas><h2>전기 요금,<br>내년 1월부터<br><span id="num"><i id="nn">3.2%</i><svg viewBox="0 0 110 58" fill="none" stroke="#c3231b" stroke-width="3.2" stroke-linecap="round"><path d="M88 9C62-2 18 3 6 22c-10 19 22 32 54 30 30-2 48-14 43-28C98 10 70 4 44 7"/><text x="206" y="37" fill="#c3231b" stroke="none" font-family="Pretendard" font-weight="700" font-size="25" transform="rotate(-5 206 37)">2.3%로</text></svg></span> <span style="margin-left:8px">오른다</span></h2><p id="pb">한 달에 5만 원을 내던 집이라면 1,150원을 더 낸다. 공장에서 쓰는 전기는 이번에 올리지 않는다. 여름철 할인은 그대로 둔다.</p><p>요금이 오르는 것은 이태 만이다. 연료값이 오른 탓이 크다. 전기를 적게 쓰는 집은 겨울 동안 덜 낸다.</p><div id="fix"></div></div></div>
 <div id="tk"></div><div class="eh">모레까지 틀리게<br>알고 있을 사람</div><div id="ls"></div>
 <div id="bar"><span id="bt">누르면 바로 시작한다. 시작한 뒤에도 정해진 때까지 바꿀 수 있다.</span><button id="no">다시 고르기</button></div>
 <p class="ex">지어낸 예. 읽는 사람 수는 어림</p>
