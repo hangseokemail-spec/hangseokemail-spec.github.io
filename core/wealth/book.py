@@ -952,6 +952,18 @@ def sync(L, data):
     return n, f'장부에 작업 {n}건 넣음'
 
 
+def _runs(name):
+    """누가 할지(예산판 lean 칸 — B 구독이 먼저인 달이 있다). 못 읽으면 전처럼 API."""
+    try:
+        import importlib.util
+        sp = importlib.util.spec_from_file_location('seoks_api_exec', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'api_exec.py'))
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        return m.runs_line(name)
+    except Exception:  # noqa: BLE001
+        return 'API'
+
+
 def _letter(acc, req, t):
     why = '\n'.join(f'  - {w}' for w in req.get('why') or [])
     return f"""# 자산관리사 판단 요청 — 계좌 {acc} (보유 바뀜)
@@ -960,7 +972,7 @@ def _letter(acc, req, t):
 - 급함: 즉시
 - 할 때: 바로
 - 모델: judge
-- 실행: API
+- 실행: {_runs('판단요청')}
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 8% 안
 - 결과 둘 곳: 비공개 장부 seoks-ledger `wealth/judgments/{acc}/<YYYYMMDD-HHMM>.json` (B가 못 쓰면 드라이브 `AI/자산관리사/판단_B/` — 전략실이 옮김) + hq 결과 편지(보유·숫자 없이)
 - 계좌: {acc} · 지문은 공개 편지에 쓰지 않음(12/14 — 종목 적은 계좌는 대입으로 풀림) → 장부 holdings.json의 이 계좌 `fp`(없으면 `python3 -c "import sys;sys.path.insert(0,'core/wealth');import book"`의 book.fp_of)로 · 처음 바뀐 때 {str(req.get('first'))[:16]} · 마지막 {str(req.get('last'))[:16]}
