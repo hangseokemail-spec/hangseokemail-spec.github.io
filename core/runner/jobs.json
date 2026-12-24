@@ -17269,6 +17269,44 @@
     }
    ],
    "note": "12/25 「추천 포트 판단 시각 매일 아침으로」: 추천 포트 넷을 매일 아침 새 종가(공동 시세 풀 07:10쯤)로 다시 판단, 할 일 없으면 바로 끝. 첫 새 종가 회차만 yfinance 추정치(1~2분). 아침 순서 stock-data 뒤. 08:00 전에 한 번 돌면 됨"
+  },
+  {
+   "name": "fund-read-ask",
+   "lane": "signal",
+   "priority": 6,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부의 어닝콜 목록",
+   "mem_mb": 50,
+   "mem_src": "JSON 세 장(추정)",
+   "timeout_min": 5,
+   "after": [
+    "earnings-collect-fund"
+   ],
+   "cron": [
+    "10 23 * * *"
+   ],
+   "late_ok_min": 180,
+   "cmd": [
+    "python3 fund/engine/read.py ask --write --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/signal/a-takeover/inbox",
+      "fund/engine/read_asked.json"
+     ],
+     "message": "새 어닝콜 읽기 맡김 {kst_date}(서버 fund-read-ask)"
+    }
+   ],
+   "note": "맡길 회사가 없으면 아무것도 쓰지 않는다. 로그의 '전문을 기다림'에 같은 회사가 사흘 넘게 남으면 수집이 막힌 것"
   }
  ],
  "server": {
