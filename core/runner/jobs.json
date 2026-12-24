@@ -1387,7 +1387,7 @@
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "where_why": "키 없음·표준 라이브러리 · 공개된 세 앱(regime·ta·fund)의 답과 서버 시세 풀만 읽음",
-   "mem_mb": 90,
+   "mem_mb": 150,
    "mem_src": "잼 93MB(12/22 클라우드 499곳, CPU 약 1분) — 작은 자리에서 돎",
    "timeout_min": 45,
    "cron": [
@@ -1424,7 +1424,11 @@
     "ta-build"
    ],
    "after_why": "12/23 금융 신선도: 석스 콜 순위표는 타점·펀더멘털 저울의 답을 읽음 — 09:25 정시 칸이 묵은 타점으로 돌던 것. 둘 중 하나가 새로 되면 바로 다시",
-   "own_clone": "pb"
+   "own_clone": "pb",
+   "mem_mb_was": 90,
+   "seat_why": "12/24 21:11~21:48 서버 멈춤: 작은 자리(100MB 아래)에서 10분 넘게 도는 작업이 큰 자리의 무거운 작업(chart-daily)과 겹쳐 두 자리를 모두 쥐어 나머지 작업이 35분 섬 → 큰 자리 전용으로(작은 자리는 몇 분짜리 감시·자료 작업 몫)",
+   "home_first": true,
+   "home_why": "12/24 21:58 석스님 \"컴 켜 있을때는 무거운 작업 컴에서 돌려\": 집 PC가 켜져 있으면 집이 먼저(100초 안에 안 잡으면 서버). 21:11~21:48 서버에서 45분 자리를 쥔 작업"
   },
   {
    "name": "app-fresh",
@@ -6450,7 +6454,7 @@
    "vars": {
     "KIWOOM_MODE": "real"
    },
-   "mem_mb": 60,
+   "mem_mb": 120,
    "mem_src": "추정(표준 라이브러리, 종목 하나씩 — selftest 7천 봉 수 MB)",
    "need_1201": "아니오",
    "lane": "slow",
@@ -6485,7 +6489,9 @@
     "python3 core/data/kr_stocks.py run --site \"$RUNNER_TMP/krsite\" --hub . --mode daily --minutes 45 --push"
    ],
    "timeout_min": 55,
-   "note": "O-stock-국내개별주(12/3 선생님 05:23 \"백테스트에 한국 개별주식도 넣을 수 있으면 넣자\"): 키움 ka10099 전 종목 목록(하루 한 번) + 채운 종목마다 ka10081 최신 한 쪽(오늘 봉은 시간외 20:00 뒤라 20:20) — 지난 수정주가가 바뀌면(분할·증자) 다음 채우기 회차가 처음부터. 남은 시간은 처음 채우기. 가격은 허브 stock-kr 갈래(늘 커밋 하나, kr_stocks.py가 직접 강제 올림) → 배포가 seoks.app/stock/data/kr/, 목록·요약은 허브 main. core/data/PRICES.md 11절"
+   "note": "O-stock-국내개별주(12/3 선생님 05:23 \"백테스트에 한국 개별주식도 넣을 수 있으면 넣자\"): 키움 ka10099 전 종목 목록(하루 한 번) + 채운 종목마다 ka10081 최신 한 쪽(오늘 봉은 시간외 20:00 뒤라 20:20) — 지난 수정주가가 바뀌면(분할·증자) 다음 채우기 회차가 처음부터. 남은 시간은 처음 채우기. 가격은 허브 stock-kr 갈래(늘 커밋 하나, kr_stocks.py가 직접 강제 올림) → 배포가 seoks.app/stock/data/kr/, 목록·요약은 허브 main. core/data/PRICES.md 11절",
+   "mem_mb_was": 60,
+   "seat_why": "12/24 21:11~21:48 서버 멈춤: 작은 자리(100MB 아래)에서 10분 넘게 도는 작업이 큰 자리의 무거운 작업(chart-daily)과 겹쳐 두 자리를 모두 쥐어 나머지 작업이 35분 섬 → 큰 자리 전용으로(작은 자리는 몇 분짜리 감시·자료 작업 몫)"
   },
   {
    "repo": "hangseokemail-spec.github.io",
