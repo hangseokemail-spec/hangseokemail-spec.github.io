@@ -65,8 +65,8 @@ def shares_now(t, R, asof=None):
     """지금 값에 쓸 주식 수: 표지의 실제 발행 주식 수(시가총액)와 희석분을 더한 주식 수(한 주의 가치). 2026-12-24 아스트라와 협의.
     과거 PER 등은 shares()가 돌려주는 그 분기의 희석 평균을 그대로 쓴다. 표지 값이 없거나 재생하는 날보다 뒤의 것이면 앞의 길로 돌아간다."""
     s = shares(t, R); p = pool.px(t); c = cover.data().get(t); f = R[-1]['filed']; old = dict(sh=s, out=None, why='', guess=t != 'BRK-B' and not asof)
-    if not c or not c.get('out') or t == 'BRK-B' or not s or (asof and c['filed'] > asof) or pool._gap(f, c['filed']) > 45 or not -10 <= pool._gap(c.get('end') or c['d'], R[-1]['end']) + (0 if c.get('end') else 45) < 130: return old
-    k = pool._late_split(t, p); e = pool.close(t, R[-1]['end']); a, r, why = cover.choose(t, c, p['sh'] if p else [], k, R[-1].get('bb'), e and e[1])
+    if not c or not c.get('out') or t == 'BRK-B' or not s or (asof and c['filed'] > asof) or pool._gap(f, c['filed']) > 140 or not -100 <= pool._gap(c.get('end') or c['d'], R[-1]['end']) + (0 if c.get('end') else 45) < 130: return old
+    k = pool._late_split(t, p); e = pool.close(t, R[-1]['end']); a, r, why = cover.choose(t, c, p['sh'] if p else [], k, R[-1].get('bb') if pool._gap(f, c['filed']) <= 45 else None, e and e[1])   # 실적 자료가 한 분기 늦은 회사는 새 주식 수를 쓰되, 산 돈의 분기가 달라 매입으로는 설명하지 않는다
     if not why and not .8 < a * r / s < 1.25: why = '공시 첫 장의 주식 수가 이익으로 되돌린 주식 수와 크게 다릅니다'
     return dict(sh=s if why else a * r, out=None if why else a, why=why, guess=False)
 
