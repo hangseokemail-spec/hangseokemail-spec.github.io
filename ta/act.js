@@ -1,5 +1,5 @@
 /* 값 자: 값이 어디면 무엇을 하는지를 한 줄로 그린다. 목록의 작은 자와 종목 화면의 큰 자가 같은 그림이다(석스님 2026-12-23 06:18).
-   색은 셋뿐이다. 빨강 BUY, 회색 HOLD, 파랑 SELL(일부는 옅게). 지금 칸만 칠하고 나머지는 비워 둔다. 점선은 값이 돼도 날짜가 더 필요한 칸이다(석스님 2026-12-23 07:11 알록달록하지 않게).
+   색은 셋뿐이다. 초록 BUY, 노랑 HOLD, 빨강 SELL(일부는 옅게, 석스님 2026-12-24). 지금 칸만 칠하고 나머지는 비워 둔다. 점선은 값이 돼도 날짜가 더 필요한 칸이다(석스님 2026-12-23 07:11 알록달록하지 않게).
    점(큰 자는 검은 선)이 지금 값이고, 그 점이 놓인 칸이 지금 할 일이다. 값과 답은 규칙(engine.py, live.js)이 정한 것을 옮겨 그리기만 한다. */
 const makeAct = ({usd, sgn, esc}) => {
   const COR = {trim: 1, hold: 1}, RUN = {turn: 1, load: 1};
@@ -49,9 +49,21 @@ const makeAct = ({usd, sgn, esc}) => {
     if (z.freshSell) b.splice(0, 2, '마감 보고 SELL', `오늘 장중에 ${u(z.freshSell[0])} 아래로 내려왔습니다. 이대로 마감하면 다음 장에 ${z.freshSell[1]}`);
     return [a, b];
   };
+  /* 종목 화면 맨 위의 한 줄: 답 옆에 막대를 붙여 지금 값이 어느 칸에 있고 어느 값에서 답이 바뀌는지 보인다(석스님 2026-12-24 10:09).
+     칸의 너비는 값에 비례하지 않는다. 경계까지의 거리는 아래 %로 읽는다 */
+  const strip = (z, own) => {
+    const {Z, at} = zones(z, own), pend = own ? z.freshSell : z.freshBuy, W = Z.map((k, i) => k.c === 'lock' ? i === at ? 2.2 : 1.5 : i === at ? k.c === 'some' ? 1.9 : 1.4 : 1.1), S = W.reduce((a, b) => a + b), f0 = inside(Z[at], z.close), f = Z[at].c !== 'lock' ? f0 : f0 > .5 ? Math.max(.62, f0) : Math.min(.38, f0) /* 긴 글자가 바늘에 잘리지 않게 한가운데는 비킨다 */, pc = v => (v / S * 100).toFixed(1) + '%', upto = i => W.slice(0, i).reduce((a, b) => a + b, 0);
+    return `<span class="bar" role="img" aria-label="지금 ${usd(z.close, z.t)}, ${Z[at].w}. ${Z.slice(1).map((k, i) => `${usd(k.lo, z.t)} 아래는 ${Z[i].w}, 위는 ${k.big || k.w}`).join('. ')}"><span class="zs">${Z.map((k, i) => `<i class="${k.c}${i === at ? ' on' : ''}${i === at && pend ? ' pend' : ''}" style="width:${pc(W[i])}${i === at ? `;padding-${f > .5 ? 'right' : 'left'}:${pc(W[i] * (f > .5 ? 1 - f : f))}` : ''}">${k.big ? `<s>${k.big}</s><s>${k.w}</s>` : k.w}</i>`).join('')}</span><u style="left:${pc(upto(at) + W[at] * f)}">지금</u>${Z.slice(1).map((k, i) => `<em style="left:${pc(upto(i + 1))}">${usd(k.lo, z.t)}<small> ${sgn((k.lo / z.close - 1) * 100, 1)}</small></em>`).join('')}</span>`;
+  };
+  const one = (z, half) => {
+    const [a, b] = words(z, half), H = have(z), cor = COR[z.stage], q = H.Z[H.at].w;
+    const A = z.freshBuy || z.state === 'buy' ? half ? '절반만' : cor ? '3분의 2만' : '' : '', B = z.freshSell ? z.freshSell[1].replace(' 팝니다', '') : q === 'SELL' ? '모두' : q === '일부 SELL' ? half ? '절반 남기기' : '3분의 1' : '';
+    const cell = (w, r, t, c, o) => `<div class="on1 ${o ? 'own' : 'new'}${z.own && !o ? ' dim' : ''}"><p><span>${w}</span><b class="${c}">${r[0]}</b>${t && !r[0].includes(t) ? `<small>${t}</small>` : ''}</p>${strip(z, o)}</div>`;
+    return cell('없다면', a, A, none(z).Z[none(z).at].c, 0) + cell('있다면', b, B, H.Z[H.at].c, 1) + '<button type="button" class="more" aria-expanded="false"></button>';
+  };
   /* 하루 보통 움직임 안에 할 일이 바뀌는 값이 있는가. 사기까지, 팔기까지 */
   const nearBuy = z => z.state !== 'buy' && z.door && z.gate > z.close && z.gate / z.close - 1 <= z.vol ? {v: z.gate, d: (z.gate / z.close - 1) / z.vol, g: z.gate / z.close - 1, w: 'BUY'} : null;
   const nearSell = z => { if (z.state === 'avoid') return null; const L = [[z.sell, 'SELL'], ...(RUN[z.stage] && z.cut > z.sell * 1.001 && z.close >= z.cut ? [[z.cut, '일부 SELL']] : [])].map(([v, w]) => ({v, w, g: 1 - v / z.close, d: (1 - v / z.close) / z.vol})).filter(x => x.d >= 0 && x.d <= 1).sort((a, b) => a.g - b.g); return L[0] };
-  return {zones, mark, mini, full, words, nearBuy, nearSell};
+  return {zones, mark, mini, full, words, one, nearBuy, nearSell};
 };
 if (typeof module !== 'undefined') module.exports = makeAct;

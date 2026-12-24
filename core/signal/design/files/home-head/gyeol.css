@@ -1,0 +1,6 @@
+.board-logo{display:flex!important;align-items:center;gap:4px;margin-left:-7px}
+html body a.sk-nav.sk-home{min-height:34px!important;min-width:34px!important;margin:-6px 0!important}
+.board-title{margin-top:12px!important;font-size:27px!important;white-space:nowrap}
+.board-title br{display:none}
+.seats svg{height:138px!important;width:100%!important}
+.seats{margin-top:4px!important}

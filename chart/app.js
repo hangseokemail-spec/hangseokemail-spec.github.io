@@ -837,10 +837,10 @@
        칸마다 언제(● 지금 · ▼ 내려오면 · ▲ 올라가면 · ✕ 종가 이탈)를 색 꼬리표로, 지금 가격에서의 거리를 가운데(지금) 기준 막대로 보인다. */
     const ds = rows.map((r) => (r.price != null && p ? (r.price / p - 1) * 100 : null));
     const dmax = Math.max(5, ...ds.filter((x) => x != null).map(Math.abs));
-    const ic = (r, d) => (/손절|깨지|이탈/.test(r.do + r.when) ? ['x', '✕'] : d == null || Math.abs(d) < 0.05 || /지금/.test(r.when) ? ['now', '●'] : d < 0 ? ['dn', '▼'] : ['up', '▲']);
+    const ic = (r, d) => (/손절|깨지|이탈/.test(r.do + r.when) ? ['x', '✕'] : r.price == null && /올라|반등/.test(r.when) ? ['up', '▲'] : d == null || Math.abs(d) < 0.05 || /지금/.test(r.when) ? ['now', '●'] : d < 0 ? ['dn', '▼'] : ['up', '▲']);
     $('#h-plan').innerHTML = rows.map((r, i) => { const d = ds[i], [k, sym] = ic(r, d), w = d == null ? 0 : Math.max(1.5, Math.abs(d) / dmax * 50);
-      return `<div class="pc ${cls(r.do)}${k === 'now' ? ' now' : ''}"><span class="pc-w ${k}"><i>${sym}</i>${esc(r.when || '')}</span><b class="pc-a">${esc(r.do)}</b>
-        <span class="pc-p"><b>${r.price != null ? usd(r.price) : ''}</b>${d != null && k !== 'now' ? `<small>${sgn(d)}</small>` : ''}</span>
+      return `<div class="pc ${cls(r.do)}${k === 'now' ? ' now' : ''}"><span class="pc-w ${k}"><i>${sym}</i>${esc(r.when || '')}</span><b class="pc-a">${esc(r.do.replace('(확인 중)', ''))}</b>
+        <span class="pc-p"><b>${r.price != null ? usd(r.price) : /확인 중/.test(r.do) ? '확인 중' : ''}</b>${d != null && k !== 'now' ? `<small>${sgn(d)}</small>` : ''}</span>
         ${sh[i] ? `<span class="pc-sh">${esc(sh[i])}</span>` : ''}</div>`; }).join('');
     // 한 종목에 넣을 최대 금액(참고): 손절까지 잃는 돈이 계좌의 1%가 되도록
     const L = levelsOf(d), buys = (L.buy || []).length ? L.buy : [p];
