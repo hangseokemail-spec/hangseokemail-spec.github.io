@@ -5695,7 +5695,11 @@
     "KOBIS_API_KEY",
     "EQUIBLES_KEY",
     "ROIC_KEY",
-    "ANTHROPIC_API_KEY_B"
+    "ANTHROPIC_API_KEY_B",
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_HQ",
+    "TIPRANKS_API_KEY",
+    "TIPRANKS_KEY"
    ],
    "env_map": {
     "GITHUB_TOKEN": "GH_TOKEN"
