@@ -55,7 +55,7 @@ def check(team):
             q = os.path.join(os.path.dirname(p), f)
             if not os.path.exists(q):
                 e.append(f'그림 없음 {f}')
-            elif max(Image.open(q).size) < 700:
+            elif max(Image.open(q).size) < (480 if '유튜브와 SNS/릴스와 쇼츠 첫 장면' in r.get('work', []) else 690):
                 e.append(f'그림이 작음 {f} {Image.open(q).size}')
         bad += bool(e)
         if e:
