@@ -35,16 +35,16 @@
     {
       "id": "play",
       "name": "놀이",
-      "note": "가족이 함께 오르는 99층 탑, 동물 젤리 친구가 팡 터지는 블록팡, 천 조각을 쌓아 추운 친구를 재워 주는 꼬옥, 별빛 아래 오목 모험, 일곱 조각 칠교 섬, 팔도 명소를 도는 마블, 명화 속 다른 곳을 찾는 탐정, 가족이 함께 벌고 모으는 말랑한 도시, 폰을 돌려 몬스터를 사냥하는 헌터 필드, 동물 밴드와 박자를 맞추는 비트 팡팡.",
+      "note": "가족이 함께 오르는 99층 탑, 동물 젤리 친구가 팡 터지는 블록팡, 천 조각을 쌓아 추운 친구를 재워 주는 꼬옥, 별빛 아래 오목 모험, 일곱 조각 칠교 섬, 팔도 명소를 도는 마블, 명화 속 다른 곳을 찾는 탐정, 가족이 함께 벌고 모으는 말랑한 도시, 산길을 달려 성난 괴물을 친구로 만드는 우르릉 사냥단, 폰을 돌려 몬스터를 사냥하는 헌터 필드, 동물 밴드와 박자를 맞추는 비트 팡팡.",
       "subs": [
         {
           "id": "puzzle",
           "name": "퍼즐",
           "ids": [
             "kkook",
+            "art",
             "blockpang",
-            "chilgyo",
-            "art"
+            "chilgyo"
           ]
         },
         {
@@ -60,6 +60,7 @@
           "id": "challenge",
           "name": "도전",
           "ids": [
+            "ururung",
             "gugutop",
             "hunter",
             "beat"
@@ -932,11 +933,11 @@
       "group": "always",
       "tab": "play",
       "shelf": "play",
-      "url": "https://game.seoks.app/kkook/",
+      "url": "https://kkook.seoks.app/",
       "accent": "#2f4a86",
       "source": {
         "type": "static",
-        "label": "휴대폰으로 바로 · 로그인 없이",
+        "label": "휴대폰으로 바로 · 친구와 순위",
         "title": "모험 40판 · 끝없이 하기 · 오늘의 판"
       },
       "statusText": "언제든 놀 수 있어요",
@@ -1100,9 +1101,9 @@
         "line": "우리나라 한 바퀴",
         "img": "/icons/tile/paldo.webp",
         "fg": "/icons/tile/paldo-f.webp",
-        "bg": "#47291f",
-        "tone": "light",
-        "pos": "50% 60%",
+        "bg": "#5fd3ee",
+        "tone": "dark",
+        "pos": "0% 50%",
         "find": "마블 보드게임",
         "face": "song",
         "pop": [
@@ -1186,6 +1187,42 @@
       }
     },
     {
+      "id": "ururung",
+      "name": "우르릉 사냥단",
+      "kind": "3D 액션 게임",
+      "desc": "세 영웅 가운데 하나를 골라 산길을 달리며 연속기를 쓰고, 성난 괴물을 친구로 만드는 액션 게임",
+      "group": "always",
+      "tab": "play",
+      "shelf": "play",
+      "url": "https://ururung.seoks.app/",
+      "accent": "#b4533c",
+      "source": {
+        "type": "static",
+        "label": "휴대폰 세로로 · 혼자 하고 순위 겨루기",
+        "title": "영웅 셋 · 스테이지 셋"
+      },
+      "statusText": "언제든 놀 수 있어요",
+      "cover": {
+        "style": "plain"
+      },
+      "added": "2026-12-24",
+      "tile": {
+        "line": "괴물과 친구 되기",
+        "img": "/icons/tile/ururung.webp",
+        "fg": "/icons/tile/ururung-f.webp",
+        "bg": "#f0b7b4",
+        "tone": "dark",
+        "pos": "50% 60%",
+        "find": "액션 몬스터 사냥 3D 게임",
+        "face": "black",
+        "spine": "/icons/tile/ururung-s.webp",
+        "pop": [
+          1.1,
+          1.0
+        ]
+      }
+    },
+    {
       "id": "hunter",
       "name": "헌터 필드",
       "kind": "몬스터 사냥 게임",
@@ -1211,14 +1248,14 @@
         "line": "몬스터 잡고 키우기",
         "img": "/icons/tile/hunter.webp",
         "fg": "/icons/tile/hunter-f.webp",
-        "bg": "#2b2347",
+        "bg": "#1d3350",
         "tone": "light",
         "pos": "50% 50%",
         "find": "괴물 게임",
         "face": "black",
         "spine": "/icons/tile/hunter-s.webp",
         "pop": [
-          1.12,
+          1.1,
           1
         ]
       }
