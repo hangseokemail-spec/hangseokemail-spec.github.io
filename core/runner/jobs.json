@@ -12864,7 +12864,9 @@
    "commit": {
     "paths": [
      "core/brief/check",
-     "core/series/late_fill.json"
+     "core/series/late_fill.json",
+     "core/notify/out",
+     "core/signal/hq/inbox"
     ],
     "message": "브리프 수치 관문 {kst_date} {kst_hm}(서버 fresh-gate-brief)",
     "theirs": true
