@@ -44,6 +44,8 @@ def check(team):
         if r.get('id') in seen:
             e.append('이름이 겹침')
         seen[r.get('id')] = 1
+        if r.get('team') in ('C', 'D', 'E') and r.get('country') != 'KR':
+            e.append('한국 팀은 country에 KR을 적을 것')
         if '못 찾음' in r.get('chosen', ''):
             e.append('선택받은 근거가 없으면 들이지 않는다')
         if not str(r.get('proof', '')).startswith('http'):
@@ -69,7 +71,7 @@ def check(team):
 
 def public():
     keep = [k for k in NEED if k != 'files'] + ['country', 'proof']
-    out = [{k: r[k] for k in keep if k in r and not (k == 'country' and r['team'] == 'O')} | {'n': len(r['files'])} for _, _, r in rows()]
+    out = [{k: r[k] for k in keep if k in r and not (k == 'country' and r['team'] == 'O' and r[k] != 'KR')} | {'n': len(r['files'])} for _, _, r in rows()]
     with open(os.path.join(H, 'real.jsonl'), 'w', encoding='utf-8') as f:
         f.writelines(json.dumps(r, ensure_ascii=False) + '\n' for r in out)
     print(f'real.jsonl {len(out)}줄')
