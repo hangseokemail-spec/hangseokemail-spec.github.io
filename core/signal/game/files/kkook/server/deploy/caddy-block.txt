@@ -1,0 +1,20 @@
+kkook.seoks.app, kkook.3-34-169-45.sslip.io {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+	}
+	handle /api/* {
+		request_body {
+			max_size 400KB
+		}
+		reverse_proxy 127.0.0.1:18400
+	}
+	handle {
+		root * /opt/game/kkook/www
+		@page path / /index.html /manifest.json
+		header @page Cache-Control no-cache
+		file_server
+	}
+}

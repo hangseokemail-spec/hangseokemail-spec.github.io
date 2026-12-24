@@ -1,15 +1,18 @@
 (function () {
   'use strict';
   const { Game, SHAPES, W, H, TOP, R, masks } = KK, $ = s => document.querySelector(s), app = $('#app'), cv = $('#cv'), g2 = cv.getContext('2d');
-  const VER = 'v1.0.1', FAB = 'img/fabric.jpg';
+  const VER = 'v1.1.0', FAB = 'img/fabric.jpg';
   const HERO = { sheep: { n: '솜이', d: '꼬옥 타임에 빈칸 넷을 솜으로 메워요', f: 9 }, heron: { n: '싹둑이', d: '꼬옥 타임에 막힌 곳을 잘라 줘요', f: 5 }, dragon: { n: '뜨끈이', d: '꼬옥 타임에 세 줄기를 꾹 눌러요', f: 2 }, cat: { n: '실뭉이', d: '꼬옥 타임에 한 칸 실뭉치를 셋 줘요', f: 6 } };
   const blank = { at: 0, stars: {}, hero: 'sheep', best: 0, quilts: [], learn: {}, sfx: true, music: true, calm: false, day: {}, race: null, tech: {} };
   // 이름표: 아이마다 진행을 따로 둔다. 첫 이름표는 예전부터 쓰던 칸(kkook2)을 그대로 쓰고, 이름은 이 기기 밖으로 나가지 않는다
   const TAGS = [{ f: 3, d: '#1c2f57', n: '파랑' }, { f: 0, d: '#6d1512', n: '빨강' }, { f: 2, d: '#0b4a43', n: '초록' }, { f: 1, d: '#8a5a08', n: '노랑' }], slotKey = i => i ? 'kkook2.' + i : 'kkook2';
   const read = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k) || '{}')); } catch (e) { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  let acc = null;   // 들어와 있는 아이디. 서버가 없는 곳에서는 비어 있고 이름표를 쓴다
   const tags = read('kkook.tags', { cur: 0, t: { 0: '' } }); if (!(tags.cur in tags.t)) { tags.cur = 0; tags.t[0] = tags.t[0] || ''; }
-  const fresh = () => JSON.parse(JSON.stringify(blank)), peekSlot = i => read(slotKey(i), fresh()), save = peekSlot(tags.cur), store = () => write(slotKey(tags.cur), save), tagName = i => tags.t[i] || TAGS[i].n + ' 이름표';
+  const fresh = () => JSON.parse(JSON.stringify(blank)), peekSlot = i => read(slotKey(i), fresh()), save = peekSlot(tags.cur), store = () => { write(acc ? Net.slot(acc) : slotKey(tags.cur), save); if (acc) Net.touch(); }, tagName = i => tags.t[i] || TAGS[i].n + ' 이름표';
   function wear(i) { const n = peekSlot(i); tags.cur = i; for (const k in save) delete save[k]; Object.assign(save, n); write('kkook.tags', tags); setCalm(); Snd.on.sfx = save.sfx; Snd.on.music = save.music; }
+  function enterAs(uid) { acc = uid; const n = read(Net.slot(uid), fresh()); for (const k in save) delete save[k]; Object.assign(save, n); setCalm(); Snd.on.sfx = save.sfx; Snd.on.music = save.music; Net.quilt = null; Net.news = []; }
+  Net.merged = (uid, m) => { if (uid === acc) Object.assign(save, m); };
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches; const setCalm = () => FX.calm = reduce || save.calm; setCalm(); Snd.on.sfx = save.sfx; Snd.on.music = save.music;
   const S = Snd.S, buzz = p => { if (!FX.calm && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
 
@@ -39,6 +42,7 @@
   function begin(m) {
     meta = m; const w = KKW[m.v || 0], s = m.stage ? w.stages[m.k] : {}, o = m.stage ? Object.assign({ mode: 'stage' }, s, { hero: save.hero, seed: (Math.random() * 1e9) | 0 }) : { mode: 'endless', hero: save.hero, seed: m.seed || (Math.random() * 1e9) | 0 };
     if (m.stage && save.fail && save.fail[0] === m.v * 8 + m.k && save.fail[1] > 0) { o.charge = 100; o.tick = (o.tick || 1) * (1 + .12 * Math.min(4, save.fail[1])); }
+    if (m.stage && acc && Net.quilt && Net.quilt.done) o.charge = 100;   // 함께 짠 이불의 선물
     g = new Game(o); g.events.length = 0; if (s.first) { g.queue = [...s.first, ...g.queue]; g.cur = null; g.spawn(); }
     if (m.stage && !m.v && !m.k) { g.queue.splice(1, 0, 'sock3', 'pad', 'two'); }
     document.querySelectorAll('#app>.hs').forEach(e => e.remove()); snug = 0; buf = []; trail = []; puffs = []; seen = []; ghosts = []; blooms = []; lastG = ''; app.classList.remove('fever'); slept.clear(); squash.clear(); drops.clear(); pops.clear(); rip = []; fly = []; rel = null; bankT = {}; cover = coverV = 0; aim = null; endT = 0; stop = 0; paused = false; idle = 0; vis.id = 0; FX.clear(); shownScore = -1;
@@ -56,9 +60,9 @@
     raceBar();
   }
   function raceBar() {
-    const m = meta, r = save.race, t = Math.max(0, Math.ceil(m.left)), sec = Math.min(RACE, RACE - m.left), i = Math.floor(sec), gh = r ? r.log[i] + ((r.log[Math.min(RACE, i + 1)] || r.score) - r.log[i]) * (sec - i) : 0, top = Math.max(r ? r.score : 0, g.score, 3000), me = Math.round(g.score / top * 100), he = Math.round(gh / top * 100), k = t + ',' + me + ',' + he;
+    const m = meta, r = m.rival || save.race, t = Math.max(0, Math.ceil(m.left)), sec = Math.min(RACE, RACE - m.left), i = Math.floor(sec), gh = r ? r.log[i] + ((r.log[Math.min(RACE, i + 1)] || r.score) - r.log[i]) * (sec - i) : 0, top = Math.max(r ? r.score : 0, g.score, 3000), me = Math.round(g.score / top * 100), he = Math.round(gh / top * 100), k = t + ',' + me + ',' + he;
     if (k === raceK) return; raceK = k; const el = $('#race'); el.innerHTML = `<b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</b><i class="me" style="width:${Math.max(4, me)}%"></i>${r ? `<i class="he" style="width:${Math.max(4, he)}%"></i>` : ''}`; el.classList.toggle('hot', t <= 10);
-    if (r && gh > 200) { const lead = g.score > gh; if (m.lead !== undefined && lead !== m.lead && T - (m.lt || -9) > 6) { m.lt = T; FX.text(vw / 2, by + cell * 2.4, lead ? '내 기록을 앞질렀어!' : '기록이 앞서가!', Math.min(30, vw * .07), lead ? '#ffe27a' : '#cfe3ff', 1.1); if (lead) S.ready(); } m.lead = lead; }
+    if (r && gh > 200) { const lead = g.score > gh; if (m.lead !== undefined && lead !== m.lead && T - (m.lt || -9) > 6) { m.lt = T; FX.text(vw / 2, by + cell * 2.4, lead ? m.rival ? '친구를 앞질렀어!' : '내 기록을 앞질렀어!' : m.rival ? '친구가 앞서가!' : '기록이 앞서가!', Math.min(30, vw * .07), lead ? '#ffe27a' : '#cfe3ff', 1.1); if (lead) S.ready(); } m.lead = lead; }
   }
 
   // 기술 도감: 솜씨를 부릴 때마다 세고, 1번·10번·50번에 별을 하나씩 준다
@@ -333,7 +337,7 @@
   const starRow = n => `<div class="st">${[1, 2, 3].map(i => `<i class="${n >= i ? 'y' : ''}"></i>`).join('')}</div>`;
   function starsOf() { return [1, g.maxSqueeze >= 5 ? 1 : 0, g.rescued ? 0 : 1]; }
   function win() {
-    const id = meta.v * 8 + meta.k, got = starsOf(), n = got[0] + got[1] + got[2], lines = g.quilt.slice(-10); save.stars[id] = Math.max(save.stars[id] || 0, n); save.at = Math.max(save.at, Math.min(40, id + 1)); if (lines.length) { save.quilts.unshift({ l: lines, w: meta.pal, b: meta.boss }); save.quilts.length = Math.min(24, save.quilts.length); } store();
+    const id = meta.v * 8 + meta.k, got = starsOf(), n = got[0] + got[1] + got[2]; sendPlay({ mode: 'stage', stage: id, stars: n }); const lines = g.quilt.slice(-10); save.stars[id] = Math.max(save.stars[id] || 0, n); save.at = Math.max(save.at, Math.min(40, id + 1)); if (lines.length) { save.quilts.unshift({ l: lines, w: meta.pal, b: meta.boss }); save.quilts.length = Math.min(24, save.quilts.length); } store();
     Snd.music(null); S.win(); const last40 = id >= 39, next = () => { click('#wm', () => map()); click('#wn', () => last40 ? map() : begin({ stage: true, v: Math.floor((id + 1) / 8), k: (id + 1) % 8 })); };
     if (bear()) return bed(got, next);
     page(`<h2>${meta.boss ? '드디어 잠들었어!' : '따뜻하게 덮어 줘'}</h2><div class="tuck"><img id="tk" style="object-position:50% 100%" src="${pal(meta.pal, meta.boss, 'warm')}" alt=""><canvas></canvas></div><div id="res" style="visibility:hidden;width:100%"><div class="stars">${[1, 2, 3].map(i => `<i data-i="${i}"></i>`).join('')}</div><div class="why"><span>재웠어요</span><span>${got[1] ? '다섯 줄 팡' : '다섯 줄<br>한꺼번에!'}</span><span>${g.rescued ? '도움 받았어요' : '혼자 힘으로'}</span></div><div class="row"><button class="fab" id="wm" style="--f:3;--d:#1c2f57">마을</button><button class="fab" id="wn" style="--f:0">${last40 ? '끝!' : '다음'}</button></div></div>`, 'dim');
@@ -353,9 +357,12 @@
     pull.addEventListener('pointerdown', e => { y0 = e.clientY + p * vh * .4; pull.setPointerCapture(e.pointerId); S.hold(); }); pull.addEventListener('pointermove', e => { if (y0 !== null) set((y0 - e.clientY) / (vh * .4)); }); const off = () => { y0 = null; auto = 101; }; pull.addEventListener('pointerup', off); pull.addEventListener('pointercancel', off);
   }
   const FRESH = { laid: null, won: false, lv: 0, dropX: undefined, end: false, lead: undefined, lt: undefined, hi: 0, sec: 0, risk: undefined };
+  // 끝난 판을 기록에 올린다
+  const sendPlay = p => { if (acc) Net.play(Object.assign({ score: g.score, rows: g.rows, multi: g.maxSqueeze, combo: g.comboBest }, p), acc); };
   function over() {
-    Snd.music('title'); const st = meta.stage; let rec = false; if (st) { const id = meta.v * 8 + meta.k; save.fail = [id, save.fail && save.fail[0] === id ? save.fail[1] + 1 : 1]; store(); } if (!st) { rec = g.score > (meta.race ? save.race ? save.race.score : 0 : meta.seed ? save.day[meta.day] || 0 : save.best); if (rec) { if (meta.race) { while (meta.log.length <= RACE) meta.log.push(g.score); save.race = { score: g.score, log: meta.log }; } else if (meta.seed) save.day = { [meta.day]: g.score }; else save.best = g.score; } if (g.quilt.length >= 4) { save.quilts.unshift({ l: g.quilt.slice(-10), w: meta.pal }); save.quilts.length = Math.min(24, save.quilts.length); } store(); }
-    page(`<h2>${st ? '천이 꼭대기까지 찼어' : rec ? '새 기록!' : '이불 완성!'}</h2>${st ? `<div class="tuck"><img src="${hero('worry')}" alt=""></div>` : `<div class="tuck"><canvas></canvas></div><h2 style="font-size:46px">${g.score.toLocaleString('ko')}</h2><p style="margin:6px 0 16px">${g.rows}줄 · 한 번에 ${g.maxSqueeze}줄 · ${g.comboBest}번 연속</p>`}<div class="row"><button class="fab" id="om" style="--f:3;--d:#1c2f57">나가기</button><button class="fab" id="or">한 번 더</button></div>`, 'dim'); if (!st) { const c = ov.querySelector('.tuck canvas'), w = ov.querySelector('.tuck').clientWidth; c.style.width = c.style.height = w + 'px'; flat(fit(c, w, w), g.quilt.slice(-8), w, w); }
+    Snd.music('title'); const st = meta.stage, mode = meta.race ? 'race' : meta.seed ? 'daily' : 'endless', rv = meta.rival, beat = rv && g.score > rv.score; let rec = false; if (meta.race) while (meta.log.length <= RACE) meta.log.push(g.score); sendPlay(st ? { mode: 'stage', stage: meta.v * 8 + meta.k } : { mode, log: meta.log, day: meta.day }); if (st) { const id = meta.v * 8 + meta.k; save.fail = [id, save.fail && save.fail[0] === id ? save.fail[1] + 1 : 1]; store(); } if (!st) { rec = g.score > (meta.race ? save.race ? save.race.score : 0 : meta.seed ? save.day[meta.day] || 0 : save.best); if (rec) { if (meta.race) { save.race = { score: g.score, log: meta.log }; } else if (meta.seed) save.day = { [meta.day]: g.score }; else save.best = g.score; } if (g.quilt.length >= 4) { save.quilts.unshift({ l: g.quilt.slice(-10), w: meta.pal }); save.quilts.length = Math.min(24, save.quilts.length); } store(); }
+    page(`<h2>${st ? '천이 꼭대기까지 찼어' : beat ? '친구를 이겼어!' : rec ? '새 기록!' : rv ? '아깝다, 조금만 더!' : '이불 완성!'}</h2>${st ? `<div class="tuck"><img src="${hero('worry')}" alt=""></div>` : `<div class="tuck"><canvas></canvas></div><h2 style="font-size:46px">${g.score.toLocaleString('ko')}</h2><p style="margin:6px 0 16px">${g.rows}줄 · 한 번에 ${g.maxSqueeze}줄 · ${g.comboBest}번 연속</p>${acc ? '<p class="place"></p>' : ''}`}<div class="row"><button class="fab" id="om" style="--f:3;--d:#1c2f57">나가기</button><button class="fab" id="or">한 번 더</button></div>`, 'dim'); if (!st) { const c = ov.querySelector('.tuck canvas'), w = ov.querySelector('.tuck').clientWidth; c.style.width = c.style.height = w + 'px'; flat(fit(c, w, w), g.quilt.slice(-8), w, w); }
+    const pl = ov.querySelector('.place'); if (pl) Net.push().then(() => Net.rank(mode)).then(r => { if (r.me) pl.innerHTML = `<b>${mode === 'daily' ? '오늘' : '이번 주'} ${r.me.no}등</b> ${r.n}명 가운데`; }).catch(() => { pl.textContent = '인터넷이 이어지면 순위에 올라가요'; });
     click('#om', () => st ? map() : home()); click('#or', () => begin(Object.assign({}, meta, FRESH)));
   }
   function flat(c, lines, w, h) { const n = Math.max(4, lines.length); for (let i = 0; i < n; i++) { const l = lines[i % Math.max(1, lines.length)] || Array(8).fill(9); l.forEach((f, x) => c.drawImage(Art.cell(f, (l[x - 1] === f ? 8 : 0) | (l[x + 1] === f ? 2 : 0) | 5), x * w / 8, i * h / n, w / 8 + .6, h / n + .6)); } c.strokeStyle = '#fff3d6'; c.lineWidth = 3; c.setLineDash([8, 6]); c.strokeRect(7, 7, w - 14, h - 14); }
@@ -363,13 +370,71 @@
     ov.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; save[k] = !save[k]; b.classList.toggle('y', save[k]); store(); Snd.on.sfx = save.sfx; Snd.on.music = save.music; Snd.apply(); setCalm(); })); click('#pr', () => { paused = false; ov.className = ''; ov.innerHTML = ''; Snd.duck(1); last = performance.now(); }); click('#pq', () => { paused = false; meta.stage ? map() : home(); }); click('#pa', () => begin(Object.assign({}, meta, FRESH))); }
   function leave() { g = null; FX.clear(); fly = []; g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, cv.width, cv.height); paused = false; app.classList.remove('playing', 'whale', 'risk'); hand.style.opacity = 0; }
   function home() {
-    leave(); sky('title'); Snd.music('title'); const at = Math.min(39, save.at), v = Math.floor(at / 8), d = new Date(), day = d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
+    if (Net.on && (!acc || Net.lost)) return enter(); leave(); sky('title'); Snd.music('title'); const at = Math.min(39, save.at), v = Math.floor(at / 8), day = KKSave.ymd(Date.now());
     const go = () => begin({ stage: true, v, k: at % 8 }), rest4 = () => { click('#mp', map); click('#en', () => rounds(v, day)); click('#hr', heroes); click('#ql', quilts); click('#dy', techPage); };
-    hillHome(go); rest4();
+    hillHome(go); rest4(); if (acc) { click('#rk', () => ranks()); const p = ov.firstChild, tell = () => { if (p.isConnected) told(p, v); }; tell(); Net.home().then(tell).catch(() => {}); }
+  }
+  // 내 기록을 넘은 친구가 있으면 첫 화면에서 알려 준다
+  function told(p, v) {
+    const n = Net.news[0]; if (!n || p.querySelector('#news')) return; const b = document.createElement('button'); b.id = 'news'; b.innerHTML = '<b></b><span></span><em>다시 도전</em>'; b.firstChild.textContent = n.name; b.children[1].textContent = `${n.mode === 'race' ? '2분 겨루기' : '끝없이'}에서 내 기록을 넘었어요`; p.append(b);
+    b.addEventListener('click', () => { Snd.init(); S.tap(); Net.seen(); if (n.mode === 'race') duel(n.uid, v); else begin({ v }); });
+  }
+  const duel = (of, v, w) => Net.ghost(of, w).then(r => begin({ v: v || 0, race: true, rival: { name: r.name, score: r.score, log: r.log } }));
+  // 이름은 늘 글자로만 넣는다
+  const put = (el, t) => { el.textContent = t; return el; };
+  function enter(join) {
+    leave(); sky('title'); Snd.music('title'); const lost = Net.lost && Net.users.find(u => u.uid === Net.lost), back = Net.users.length && !lost; if (join === undefined) join = !lost && !Net.users.length && !read('kkook.met', {}).y;
+    page(`${back ? BACK : '<i style="height:44px"></i>'}<h2 style="margin-top:-40px">${join ? '새 아이디' : '들어가기'}</h2><form class="login"><label class="nameit fab" style="--f:3;--d:#1c2f57"><span>아이디</span><input name="username" maxlength="10" autocomplete="username" autocapitalize="off" spellcheck="false"></label><label class="nameit fab" style="--f:2;--d:#0b4a43"><span>비밀번호</span><input name="password" type="password" maxlength="40" autocomplete="${join ? 'new' : 'current'}-password"></label><p class="err" role="alert"></p><button class="fab" id="ok" style="--f:0;--d:#6d1512">${join ? '만들기' : '들어가기'}</button></form><p class="hint">${join ? '진짜 이름 말고 별명으로 지어요.<br>비밀번호는 네 글자 이상이에요.' : '한 번 들어오면 이 기기가 기억해요.<br>비밀번호를 잊으면 들어와 있는 다른 기기에서 바꿀 수 있어요.'}</p><button id="sw">${join ? '아이디가 벌써 있어요' : '새 아이디 만들기'}</button>`);
+    const f = ov.querySelector('form'), [a, b] = f.querySelectorAll('input'), err = f.querySelector('.err'), ok = f.querySelector('#ok'); if (lost) { a.value = lost.name; err.textContent = '비밀번호를 한 번만 다시 적어 주세요'; }
+    f.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => e.stopPropagation())); click('.back', who); click('#sw', () => enter(!join));
+    f.addEventListener('submit', e => { e.preventDefault(); if (ok.disabled) return; ok.disabled = true; err.textContent = ''; document.activeElement && document.activeElement.blur(); (join ? Net.join : Net.login)(a.value, b.value).then(() => { write('kkook.met', { y: 1 }); enterAs(Net.cur); const old = leftover(); old.length ? bring(old) : started(); }).catch(x => { ok.disabled = false; err.textContent = x.msg || '잠깐 문제가 생겼어요. 다시 해 주세요'; }); });
+  }
+  const started = () => save.at || new URLSearchParams(location.search).has('home') ? home() : begin({ stage: true, v: 0, k: 0 });
+  // 이름표로 놀던 기록을 새 아이디에 붙인다. 이름표 하나는 한 번만 붙일 수 있다
+  const moved = read('kkook.moved', {}), leftover = () => Object.keys(tags.t).map(Number).filter(i => { const q = peekSlot(i); return !moved[i] && (q.at || q.best || q.race || q.quilts.length); });
+  function bring(ids) {
+    page(`<h2 style="margin-top:4vh">전에 놀던 기록이 있어요</h2><p class="hint">내 것을 누르면 별과 이불이 따라와요.</p><div class="scroll"><div class="tags">${ids.map(i => `<div class="tag">${tagRow(i, peekSlot(i), i, false)}</div>`).join('')}<button id="add">새로 시작할래요</button></div></div>`);
+    ov.querySelectorAll('.nm').forEach(b => { const i = +b.dataset.i; put(b.querySelector('b'), tagName(i)); b.addEventListener('click', () => { const q = KKSave.clean(peekSlot(i)); Object.assign(save, KKSave.merge(q, save)); moved[i] = acc; write('kkook.moved', moved); if (q.race) Net.play({ k: 'oldrace' + i, mode: 'race', score: q.race.score, log: q.race.log, old: true }, acc); if (q.best) Net.play({ k: 'oldendless' + i, mode: 'endless', score: q.best, old: true }, acc); store(); home(); }); }); click('#add', started);
+  }
+  const tagRow = (i, q, c, sel) => { const at = Math.min(39, q.at), n = typeof q.stars === 'number' ? q.stars : Object.values(q.stars).reduce((a, b) => a + b, 0); return `<button class="fab nm ${sel ? 'sel' : ''}" data-i="${i}" style="--f:${TAGS[c % 4].f};--d:${TAGS[c % 4].d}"><img src="img/hero_${HERO[q.hero] ? q.hero : 'sheep'}_${sel ? 'cheer' : 'idle'}.webp" alt=""><b></b><span>${KKW[Math.floor(at / 8)].name} ${at % 8 + 1}판 · 별 ${n}개</span></button>`; };
+  const PEN = i => `<button class="ico pen" data-i="${i}" aria-label="고치기"><svg viewBox="0 0 48 48"><path d="M12 36l3-10 16-16 7 7-16 16zM28 13l7 7"/></svg></button>`;
+  const colorOf = uid => Math.max(0, Net.users.findIndex(u => u.uid === uid)) % 4;
+  function people() {
+    leave(); sky('title'); Snd.music('title'); page(`${acc ? BACK : '<i style="height:44px"></i>'}<h2 style="margin-top:-40px">누가 놀까?</h2><div class="scroll"><div class="tags">${Net.users.map((u, c) => `<div class="tag">${tagRow(u.uid, u, c, u.uid === acc)}${PEN(u.uid)}</div>`).join('')}${Net.users.length < 8 ? '<button id="add">+ 다른 아이디</button>' : ''}</div></div>`);
+    ov.querySelectorAll('.nm').forEach(b => { const u = Net.users.find(x => x.uid === +b.dataset.i); put(b.querySelector('b'), u.name); b.addEventListener('click', () => { if (u.uid !== acc) { Net.use(u.uid); enterAs(u.uid); } home(); }); });
+    ov.querySelectorAll('.pen').forEach(b => b.addEventListener('click', () => account(Net.users.find(u => u.uid === +b.dataset.i)))); click('.back', home); click('#add', () => enter(false));
+  }
+  function account(u) {
+    const c = colorOf(u.uid); page(`${BACK}<h2 style="margin-top:-40px" class="who"></h2><form class="login"><label class="nameit fab" style="--f:${TAGS[c].f};--d:${TAGS[c].d}"><span>새 비밀번호</span><input type="password" maxlength="40" autocomplete="new-password"></label><p class="err" role="alert"></p><button class="fab" id="ok" style="--f:0;--d:#6d1512">비밀번호 바꾸기</button></form><button id="del">이 기기에서 나가기</button>`); put(ov.querySelector('h2'), u.name); click('.back', people);
+    const f = ov.querySelector('form'), i = f.querySelector('input'), err = f.querySelector('.err'); i.addEventListener('keydown', e => e.stopPropagation()); f.addEventListener('submit', e => { e.preventDefault(); err.textContent = ''; Net.pw(u.uid, i.value).then(() => { i.value = ''; err.textContent = '바꿨어요!'; }).catch(x => err.textContent = x.msg); });
+    const del = ov.querySelector('#del'); let sure = 0; del.addEventListener('click', () => { if (!sure++) { del.textContent = '기록은 서버에 남아요. 한 번 더 누르면 나가요'; del.classList.add('sure'); return; } Net.out(u.uid).then(() => { if (acc === u.uid) { acc = null; if (Net.cur) enterAs(Net.cur); } Net.users.length ? people() : enter(false); }).catch(x => { sure = 0; err.textContent = x.msg; }); });
+  }
+  // 순위: 2분, 끝없이, 오늘, 함께
+  const CROWN = '<svg class="crown" viewBox="0 0 48 34"><path d="M4 30 2 8l12 9L24 3l10 14 12-9-2 22z"/></svg>', RK = [['race', '2분'], ['endless', '끝없이'], ['daily', '오늘'], ['quilt', '함께']]; let rkWeek = '';
+  function ranks(m = 'race') {
+    leave(); sky('title'); const p = page(`${BACK}<h2 style="margin-top:-40px">${m === 'quilt' ? '함께 짜는 이불' : '순위'}</h2><div class="tabs">${RK.map(([k, t]) => `<button class="${k === m ? 'y' : ''}" data-m="${k}">${t}</button>`).join('')}</div>${m === 'race' || m === 'endless' ? `<div class="span"><button class="${rkWeek ? '' : 'y'}" data-w="">이번 주</button><button class="${rkWeek ? 'y' : ''}" data-w="all">지금까지</button></div>` : ''}<div class="scroll"><div class="rank"><p class="hint">불러오는 중</p></div></div>`), box = p.querySelector('.rank');
+    click('.back', home); p.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => ranks(b.dataset.m))); p.querySelectorAll('.span button').forEach(b => b.addEventListener('click', () => { rkWeek = b.dataset.w; ranks(m); }));
+    const fail = x => { box.innerHTML = '<p class="hint"></p><button class="fab" id="again">다시</button>'; box.firstChild.textContent = x.msg || '잠깐 문제가 생겼어요'; box.lastChild.addEventListener('click', () => ranks(m)); };
+    if (m === 'quilt') return Net.push().catch(() => {}).then(() => Net.home()).then(r => { if (box.isConnected) together(box, r.quilt); }).catch(fail);
+    Net.push().catch(() => {}).then(() => Net.rank(m, rkWeek)).then(r => {
+      if (!box.isConnected) return; if (!r.list.length) { box.innerHTML = `<p class="hint">${m === 'daily' ? '오늘의 이불은 아직 아무도 안 했어요.' : '아직 아무도 없어요.'}<br>첫 번째가 되어 볼까요?</p><button class="fab" id="again" style="--f:0;--d:#6d1512">도전하기</button>`; click('#again', () => play()); return; }
+      box.innerHTML = r.list.map(x => `<div class="rk ${x.uid === acc ? 'me' : ''} n${x.no}"><i>${x.no}</i><img src="img/hero_${HERO[x.hero] ? x.hero : 'sheep'}_${x.no === 1 ? 'cheer' : 'idle'}.webp" alt=""><div><b></b><span>${x.score.toLocaleString('ko')}</span></div>${m === 'race' && x.uid !== acc ? `<button data-u="${x.uid}">겨루기</button>` : ''}</div>`).join('') + `<button class="fab" id="again" style="--f:0;--d:#6d1512">${r.me ? '다시 도전' : '나도 도전'}</button>`;
+      const cr = Net.crown[m]; box.querySelectorAll('.rk').forEach((e, i) => { put(e.querySelector('b'), r.list[i].name); if (cr && cr.uid === r.list[i].uid) { e.querySelector('div').insertAdjacentHTML('afterbegin', CROWN); e.querySelector('.crown').setAttribute('aria-label', '지난주 1등'); } });
+      box.querySelectorAll('.rk button').forEach(b => b.addEventListener('click', () => { Snd.init(); S.tap(); duel(+b.dataset.u, 0, rkWeek).catch(x => { b.textContent = '다시'; }); })); click('#again', () => play());
+    }).catch(fail);
+    const play = () => { const d = KKSave.ymd(Date.now()); begin(m === 'race' ? { v: 0, race: true } : m === 'daily' ? { v: d % 5, seed: d, day: d } : { v: 0 }); };
+  }
+  // 모두가 채운 줄이 한 칸씩 천이 되어 이불 한 채를 만든다
+  function together(box, q) {
+    const cur = q.rows % q.goal, all = q.rows || 1, CO = 10, RO = q.goal / CO; box.innerHTML = `<p class="big2"><b>${cur}</b> / ${q.goal}줄</p><canvas></canvas><p class="hint">${q.done ? `이번 주에 이불 ${q.done}채를 지었어요!<br>모험을 꼬옥 버튼이 가득 찬 채로 시작해요.` : '누가 채운 줄이든 모두 여기 모여요.<br>한 채를 다 지으면 모험이 쉬워지는 선물!'}</p><div class="by">${q.by.map((b, i) => `<div><canvas></canvas><b></b><span>${b.n}줄</span></div>`).join('')}</div>`;
+    box.querySelectorAll('.by b').forEach((e, i) => put(e, q.by[i].name)); const FC = [0, 1, 3, 2, 6, 7, 5, 4, 8], c0 = box.querySelector('canvas'), w = Math.min(box.clientWidth, 420), s = w / CO, h = s * RO * .62; c0.style.width = w + 'px'; c0.style.height = h + 'px'; const c = fit(c0, w, h), rh = h / RO, own = []; q.by.forEach((b, i) => { for (let k = 0; k < Math.round(b.n / all * cur); k++) own.push(FC[i % 9]); });
+    for (let i = 0; i < q.goal; i++) { const x = i % CO, y = RO - 1 - Math.floor(i / CO), f = own[i]; if (i < cur) { const v = f ?? own[own.length - 1] ?? 0; c.drawImage(Art.cell(v, 0), x * s, y * rh, s + .5, rh + .5); } else { c.fillStyle = 'rgba(12,10,50,.55)'; c.fillRect(x * s + 1, y * rh + 1, s - 2, rh - 2); c.strokeStyle = 'rgba(255,240,214,.35)'; c.lineWidth = 1.4; c.setLineDash([4, 4]); c.strokeRect(x * s + 2.5, y * rh + 2.5, s - 5, rh - 5); } }
+    box.querySelectorAll('.by canvas').forEach((e, i) => { e.style.width = e.style.height = '34px'; fit(e, 34, 34).drawImage(Art.cell(FC[i % 9], 0), 0, 0, 34, 34); });
   }
   function who() {
+    if (Net.on) return people();
     leave(); sky('title'); Snd.music('title'); const ids = Object.keys(tags.t).map(Number), free = [0, 1, 2, 3].find(i => !(i in tags.t));
-    page(`${BACK}<h2 style="margin-top:-40px">누가 놀까?</h2><div class="scroll"><div class="tags">${ids.map(i => { const q = i === tags.cur ? save : peekSlot(i), at = Math.min(39, q.at), n = Object.values(q.stars).reduce((a, b) => a + b, 0); return `<div class="tag"><button class="fab nm ${i === tags.cur ? 'sel' : ''}" data-i="${i}" style="--f:${TAGS[i].f};--d:${TAGS[i].d}"><img src="img/hero_${q.hero}_${i === tags.cur ? 'cheer' : 'idle'}.webp" alt=""><b></b><span>${KKW[Math.floor(at / 8)].name} ${at % 8 + 1}판 · 별 ${n}개</span></button><button class="ico pen" data-i="${i}" aria-label="이름 고치기"><svg viewBox="0 0 48 48"><path d="M12 36l3-10 16-16 7 7-16 16zM28 13l7 7"/></svg></button></div>`; }).join('')}${free === undefined ? '' : '<button id="add">+ 새 이름표</button>'}</div></div>`);
+    page(`${BACK}<h2 style="margin-top:-40px">누가 놀까?</h2><div class="scroll"><div class="tags">${ids.map(i => `<div class="tag">${tagRow(i, i === tags.cur ? save : peekSlot(i), i, i === tags.cur)}${PEN(i)}</div>`).join('')}${free === undefined ? '' : '<button id="add">+ 새 이름표</button>'}</div></div>`);
     ov.querySelectorAll('.nm').forEach(b => { b.querySelector('b').textContent = tagName(+b.dataset.i); b.addEventListener('click', () => { wear(+b.dataset.i); home(); }); });
     ov.querySelectorAll('.pen').forEach(b => b.addEventListener('click', () => rename(+b.dataset.i))); click('.back', home); click('#add', () => rename(free));
   }
@@ -381,7 +446,7 @@
   }
   // 떠 있는 조각을 빈자리로 끌거나 누르면 바로 시작한다
   function hillHome(go) {
-    const p = page(`<h1><small>줄을 채우면 팡!</small>꼬옥!<small>이불공방</small></h1><div class="lay"><canvas></canvas></div><canvas id="pc"></canvas><button id="go">${save.at ? '이어서 놀기' : '놀기'}</button><div class="menu"><button class="fab" id="mp" style="--f:3;--d:#1c2f57">마을</button><button class="fab" id="en" style="--f:7;--d:#3c6a14">기록</button><button class="fab" id="hr" style="--f:6;--d:#3c1457">친구</button><button class="fab" id="ql" style="--f:1;--d:#8a5a08">이불장</button><button class="fab" id="dy" style="--f:2;--d:#0b4a43">기술</button></div><button class="fab" id="who" style="--f:${TAGS[tags.cur].f};--d:${TAGS[tags.cur].d}"><img src="img/hero_${save.hero}_idle.webp" alt=""><b></b></button>`); p.id = 'home'; p.className = 'pg hl'; p.querySelector('#who b').textContent = tagName(tags.cur); click('#who', who);
+    const p = page(`<h1><small>줄을 채우면 팡!</small>꼬옥!<small>이불공방</small></h1><div class="lay"><canvas></canvas></div><canvas id="pc"></canvas><button id="go">${save.at ? '이어서 놀기' : '놀기'}</button><div class="menu"><button class="fab" id="mp" style="--f:3;--d:#1c2f57">마을</button><button class="fab" id="en" style="--f:7;--d:#3c6a14">기록</button><button class="fab" id="hr" style="--f:6;--d:#3c1457">친구</button><button class="fab" id="ql" style="--f:1;--d:#8a5a08">이불장</button><button class="fab" id="dy" style="--f:2;--d:#0b4a43">기술</button></div>${acc ? `<button class="fab" id="rk" style="--f:1;--d:#8a5a08">${CROWN}순위</button>` : ''}<button class="fab" id="who" style="--f:${TAGS[acc ? colorOf(acc) : tags.cur].f};--d:${TAGS[acc ? colorOf(acc) : tags.cur].d}"><img src="img/hero_${save.hero}_idle.webp" alt=""><b></b></button>`); p.id = 'home'; p.className = 'pg hl'; p.querySelector('#who b').textContent = acc ? (Net.users.find(u => u.uid === acc) || { name: '' }).name : tagName(tags.cur); click('#who', who);
     const s = cell, lay = p.querySelector('.lay'), c0 = lay.firstChild, pc = p.querySelector('#pc'), rows = [[2, 2, 5, null, null, 6, 4, 4], [1, 1, 1, 7, null, 6, 6, 1], [6, 5, 5, 7, null, 2, 2, 1]];
     c0.style.width = s * 8 + 'px'; c0.style.height = s * 3 + 'px'; const c = fit(c0, s * 8, s * 3); rows.forEach((l, y) => l.forEach((f, x) => { if (f === null) { c.save(); c.strokeStyle = 'rgba(255,240,214,.85)'; c.lineWidth = 2.4; c.setLineDash([6, 5]); c.beginPath(); c.roundRect(x * s + 3, y * s + 3, s - 6, s - 6, 8); c.stroke(); c.restore(); return; } const at = (a, b) => rows[b] && rows[b][a] === f; c.drawImage(Art.cell(f, (at(x, y - 1) ? 1 : 0) | (at(x + 1, y) ? 2 : 0) | (at(x, y + 1) ? 4 : 0) | (at(x - 1, y) ? 8 : 0)), x * s, y * s, s + .6, s + .6); }));
     const J = [[0, 0], [1, 0], [1, 1], [1, 2]]; pc.style.width = s * 2 + 'px'; pc.style.height = s * 3 + 'px'; Art.piece(fit(pc, s * 2, s * 3), J, masks(J), 0, 0, 0, s, 1, 'calm');
@@ -405,6 +470,13 @@
   function heroes() { page(`${BACK}<h2 style="margin-top:-40px">누구랑 만들까?</h2><div class="scroll"><div class="heroes">${Object.keys(HERO).map(h => `<button class="hero ${h === save.hero ? 'sel' : ''}" data-h="${h}"><img src="img/hero_${h}_${h === save.hero ? 'cheer' : 'idle'}.webp" alt=""><b>${HERO[h].n}</b><span>${HERO[h].d}</span></button>`).join('')}</div></div>`); click('.back', home); ov.querySelectorAll('.hero').forEach(b => b.addEventListener('click', () => { save.hero = b.dataset.h; store(); heroes(); })); }
   function quilts() { page(`${BACK}<h2 style="margin-top:-40px">내가 만든 이불</h2><div class="scroll">${save.quilts.length ? `<div class="quilts">${save.quilts.map(q => `<figure><canvas></canvas>${(KKW.find(w => w.id === q.w) || KKW[0]).name}</figure>`).join('')}</div>` : '<p style="text-align:center;margin-top:20vh">한 판을 깨면<br>여기에 이불이 걸려요</p>'}</div>`); click('.back', home); ov.querySelectorAll('.quilts canvas').forEach((c, i) => { const w = c.clientWidth || 160, h = w * 1.05; c.style.height = h + 'px'; flat(fit(c, w, h), save.quilts[i].l, w, h); }); }
 
-  const im = new Image(); im.onload = () => { sheet = im; layout(); if (Object.keys(tags.t).length > 1) who(); else if (new URLSearchParams(location.search).has('home') || save.at) home(); else begin({ stage: true, v: 0, k: 0 }); }; im.src = FAB; $('#ver').textContent = VER;
-  requestAnimationFrame(frame); window.__kk = { meta: () => meta, tech, get g() { return g; }, begin: m => begin(m), save, home, who, map, heroes, quilts, step: (n, dt = 1 / 60) => { }, get T() { return T; } };
+  // 옛 주소에서 넘어올 때 주소 끝(#move=)에 담겨 온 이름표 기록을 받는다. 바깥에서 온 글이므로 모두 다듬어 쓴다
+  function carried() {
+    const m = /^#move=([\w-]+)$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname + location.search);
+    try { const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); for (let i = 0; i < 4; i++) if (j.s && j.s[i] && !moved[i]) { const had = localStorage.getItem(slotKey(i)); write(slotKey(i), had ? KKSave.merge(peekSlot(i), j.s[i]) : KKSave.clean(j.s[i])); tags.t[i] = tags.t[i] || String((j.t && j.t[i]) || '').slice(0, 6); } write('kkook.tags', tags); } catch (e) {}
+  }
+  const net = Net.boot(), im = new Image(); im.onload = async () => {
+    sheet = im; layout(); carried(); await net; if (Net.on) { if (Net.cur) enterAs(Net.cur); return !acc ? enter() : Net.users.length > 1 ? who() : started(); }
+    if (Object.keys(tags.t).length > 1) who(); else if (new URLSearchParams(location.search).has('home') || save.at) home(); else begin({ stage: true, v: 0, k: 0 }); }; im.src = FAB; $('#ver').textContent = VER;
+  requestAnimationFrame(frame); window.__kk = { meta: () => meta, tech, get g() { return g; }, begin: m => begin(m), save, home, who, ranks, map, heroes, quilts, step: (n, dt = 1 / 60) => { }, get T() { return T; } };
 })();
