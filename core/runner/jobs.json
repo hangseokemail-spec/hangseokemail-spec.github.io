@@ -7406,7 +7406,11 @@
      "futures"
     ],
     "note": "풀 일봉을 읽음 — 07:50 회차가 07:40 풀 뒤"
-   }
+   },
+   "after": [
+    "prices-daily"
+   ],
+   "after_why": "12/24 전략실(편지 20261224-1001): cron 06:36·07:50이 아침 내내 밀려 13~16시에 돎 → 시세 풀 뒤에 바로, cron은 안전망"
   },
   {
    "lane": "signal",
@@ -13227,7 +13231,7 @@
    "nice": 5,
    "mem_mb": 80,
    "mem_src": "잼 — 12/10~12/19 실행 기록 최고 66MB(예전 150은 추정). 100 아래라 작은 자리에서도 돈다",
-   "timeout_min": 4,
+   "timeout_min": 6,
    "skip_if": "test ! -s \"digest/day/$(TZ=Asia/Seoul date +%F)/am.json\"",
    "checkouts": [
     {
@@ -13236,11 +13240,13 @@
     }
    ],
    "cmd": [
-    "LEDGER_DIR=\"$PWD\" python3 \"$RUNNER_TMP/hub/core/brief/tools/importance.py\" compute --date $(TZ=Asia/Seoul date +%F) --kinds am"
+    "LEDGER_DIR=\"$PWD\" python3 \"$RUNNER_TMP/hub/core/brief/tools/importance.py\" compute --date $(TZ=Asia/Seoul date +%F) --kinds am",
+    "LEDGER_DIR=\"$PWD\" python3 \"$RUNNER_TMP/hub/core/brief/tools/importance.py\" recall --date $(TZ=Asia/Seoul date +%F) || echo '다시 꺼내기 실패 — 04:35 회차 것 그대로'"
    ],
    "commit": {
     "paths": [
-     "digest/day"
+     "digest/day",
+     "digest/recall_state.json"
     ],
     "message": "선행·선점 중요도 I {kst_date} {kst_hm}(서버 brain-imp)"
    },
@@ -13250,7 +13256,8 @@
    "skip_if_timeout": 10,
    "lane_why": "12/22 판 실측 I 0장 — main 줄이 새벽에 밀려(04:30 feed-blogs가 05:15 시작, brain-recall 04:35 기록 없음) 05:42 칸이 사라진 것으로 봄. 5초짜리 작업이라 quick 줄로, 칸 늦음 10분까지(05:55 slate 전). 12/22 점선면 차트·AI 뇌 이어받기",
    "audit_daily": true,
-   "audit_daily_why": "12/23 B 실행기(금융 순환 남은 빈 곳 0740, slot_audit만 읽음 — 실행기 동작은 그대로): 05:47·05:50은 am.json이 늦거나 바뀌었을 때 다시 재는 예비 칸(같은 카드면 바로 끝). 판에 붙었는지는 slate imp_status·brain-metrics apply가 따로 본다 — 12/23 05:42 정상, 05:47·05:50은 nd-telegram 실패 회차(05:49~06:08)가 큰 자리를 쥔 사이 사라짐"
+   "audit_daily_why": "12/23 B 실행기(금융 순환 남은 빈 곳 0740, slot_audit만 읽음 — 실행기 동작은 그대로): 05:47·05:50은 am.json이 늦거나 바뀌었을 때 다시 재는 예비 칸(같은 카드면 바로 끝). 판에 붙었는지는 slate imp_status·brain-metrics apply가 따로 본다 — 12/23 05:42 정상, 05:47·05:50은 nd-telegram 실패 회차(05:49~06:08)가 큰 자리를 쥔 사이 사라짐",
+   "chain_why": "12/24 전략실(편지 20261224-0856): brain-recall 05:48 칸이 허브 잠금에 밀려 사라져 05:42 중요도가 다시 꺼내기에 안 들어감 → 여기서 이어 돌림"
   },
   {
    "name": "brain-recall",
@@ -13259,8 +13266,7 @@
    "where": "server",
    "priority": 5,
    "cron": [
-    "35 4 * * 2-6",
-    "48 5 * * 2-6"
+    "35 4 * * 2-6"
    ],
    "late_ok_min": 40,
    "starve_min": 1200,
@@ -16767,6 +16773,7 @@
     "seokonomy-lock",
     "seokonomy-release",
     "fresh-gate-brief",
+    "grok-close-digest",
     "brief-precheck",
     "brief-lock",
     "brief-switch",
