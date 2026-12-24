@@ -93,18 +93,18 @@ def ta(hub, x):
 ENTRY = {'buy': ('up', '사세요'), 'wait': ('mid', '기다리세요'), 'avoid': ('down', '사지 마세요')}
 
 
-def expect(r):
-    """저울이 셈한 예상 수익률 한 줄"""
-    m = re.search(r'(?:해마다|매년) (-?[\d.]+)%', ' '.join(p['text'] for p in ((r.get('scores') or {}).get('buy') or {}).get('parts') or [] if p.get('name') == '값'))
-    return f'지금 주가에 사면 예상 수익률 연 {m[1]}%(기준 9%)' if m else ''
+def expect(g):
+    """저울이 셈한 예상 수익률 한 줄. 문장이 아니라 회사별 파일의 er 칸에서 읽는다(문구가 바뀌어도 빠지지 않게)"""
+    return f"지금 주가에 사면 예상 수익률 연 {g['er'] * 100:.1f}%(기준 9%)" if g.get('er') is not None else ''
 
 
 def fund(hub, x):
     d = load(hub, 'fund/list.json')
     if not d:
         return None
+    each = {t: g for f in glob.glob(os.path.join(hub, 'fund/g*.json')) for t, g in (load(f) or {}).items()}
     return dt.datetime.fromisoformat(d['data_as_of']).astimezone(NY).date().isoformat(), [(r['ticker'], ENTRY[r['entry']][0], ENTRY[r['entry']][1], f"{ENTRY[r['entry']][1]}({r['label']})",
-                                    lines(expect(r), r.get('line'), *(f"{p['name']}: {p['text']}" for p in ((r.get('scores') or {}).get('buy') or {}).get('parts') or []))) for r in d['rows'] if r.get('entry') in ENTRY]
+                                    lines(expect(each.get(r['ticker']) or {}), r.get('line'), *(f"{p['name']}: {p['text']}" for p in ((r.get('scores') or {}).get('buy') or {}).get('parts') or []))) for r in d['rows'] if r.get('entry') in ENTRY]
 
 
 def pb(hub, x):

@@ -1,0 +1,37 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>순위표 왼쪽 끝의 색 띠</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden}
+body{word-break:keep-all;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+#st{position:absolute;left:0;top:0;width:1366px;height:1024px;overflow:hidden;transform-origin:0 0}
+svg{display:block;overflow:visible}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}svg text{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif}
+*{-webkit-tap-highlight-color:transparent}
+
+body,#st{background:#fff;color:#0d0d0d}#s{position:absolute;left:0;top:0}
+</style><div id="st"><svg id="s" width="1366" height="1024"></svg></div><script>const NS='http://www.w3.org/2000/svg';
+function el(p,t,a={},tx){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;p.appendChild(e);return e}
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function walk(seed,n,pts,noise){const r=rng(seed),o=[];let e=0;for(let i=0;i<n;i++){const u=i/(n-1)*(pts.length-1),k=Math.min(pts.length-2,Math.floor(u)),f=u-k,g=f*f*(3-2*f);e=e*.86+(r()-.5)*noise;o.push(pts[k]+(pts[k+1]-pts[k])*g+e)}o[n-1]=pts[pts.length-1];return o}
+const path=(v,x,y)=>v.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(d).toFixed(1)).join('');
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+function fit(){const s=document.getElementById('st'),k=Math.min(innerWidth/1366,innerHeight/1024);s.style.transform=`translate(${(innerWidth-1366*k)/2}px,${(innerHeight-1024*k)/2}px) scale(${k})`}
+addEventListener('resize',fit);fit();
+
+const s=document.getElementById('s');
+// 이름, 하는 일, 점수, 이익 증가%, 이익에 견준 값(배), 이익률%, 한 달 주가%
+const D=[['가람반도체','메모리',91,68,11.2,34,-6.4],['해솔전선','전선',88,44,14.8,13,9.8],['큰바다중공업','조선',84,33,12.1,11,4.2],['한결메모리','저장장치',83,52,9.6,29,-3.1],['누리로봇','공장 로봇',79,31,17.0,18,12.6],['빛고을전기','변압기',77,38,19.3,15,7.7],['미리소재','반도체 소재',72,24,16.4,21,-1.9],['너른조선','선박 엔진',70,19,10.7,9,2.4],['다온바이오','효소',64,12,28.5,14,-8.8],['모아리테일','유통',51,-4,8.3,4,-2.2],['하루식품','식품',47,-9,9.9,6,-5.6],['새봄패션','옷',38,-15,7.1,5,-9.3]];
+const K=[['점수',2,440,v=>v],['이익 증가',3,640,v=>(v>0?'+':'−')+Math.abs(v)+'%'],['PER',4,830,v=>v.toFixed(1)+'배'],['이익률',5,980,v=>v+'%'],['한 달 주가',6,1310,v=>(v>0?'+':'−')+Math.abs(v).toFixed(1)+'%']];
+let k=2;const G=el(s,'g'),T=262,H=61;
+const line=D.map((d,i)=>{const v=walk(300+i*3,40,[0,d[6]*.2,-d[6]*.1,d[6]*.8,d[6]],Math.abs(d[6])*.12+.6);return v.map(u=>u-v[0])});
+function draw(){G.innerHTML='';const key=K.find(a=>a[1]==k),R=D.map((d,i)=>i).sort((a,b)=>k==4?D[a][4]-D[b][4]:D[b][k]-D[a][k]),dn=R.slice(0,6).filter(i=>D[i][6]<0).length;
+el(G,'text',{x:64,y:112,'font-size':74,'font-weight':800,'letter-spacing':-3.5},k==6?'열둘 가운데 다섯만 올랐다':dn?`앞선 여섯 가운데 ${['','하나가','둘이','셋이','넷이','다섯이','여섯이'][dn]} 내렸다`:'앞선 여섯이 모두 올랐다');
+el(G,'text',{x:64,y:154,'font-size':20,fill:'#555'},`${{2:'점수가 높은',3:'이익이 많이 는',4:'PER이 낮은',5:'이익률이 높은',6:'한 달 동안 많이 오른'}[k]} 차례. 왼쪽 띠는 한 달 주가, 빨강이 오른 곳. 점수는 성장, 이익률, 가격을 합한 백 점 만점. 지어낸 예.`);
+el(G,'rect',{x:64,y:T-14,width:266,height:3,fill:'#0d0d0d'});el(G,'text',{x:64,y:T-28,'font-size':18,'font-weight':600},'회사');
+K.forEach(([n,c,x])=>{const w=c==6?290:c==4?150:c==2?90:130,on=c==k,g=el(G,'g',{style:'cursor:pointer'});el(g,'rect',{x:x-w,y:T-62,width:w,height:50,fill:'transparent'});el(g,'rect',{x:x-w,y:T-(on?19:14),width:w,height:on?8:3,fill:'#0d0d0d'});el(g,'text',{x,y:T-30,'font-size':18,'font-weight':on?800:600,'text-anchor':'end'},(on?(c==4?'▲ ':'▼ '):'')+n);g.addEventListener('pointerdown',()=>{k=c;draw()})});
+R.forEach((i,r)=>{const d=D[i],y=T+r*H,up=d[6]>0,c=up?'#d3222a':'#1c57c9',a=Math.min(1,.3+Math.abs(d[6])/18);el(G,'rect',{x:0,y,width:34,height:H+.5,fill:c,opacity:a});
+if(r)[[64,266],...K.map(q=>{const w=q[1]==6?290:q[1]==4?150:q[1]==2?90:130;return [q[2]-w,w]})].forEach(([x,w])=>el(G,'line',{x1:x,x2:x+w,y1:y,y2:y,stroke:'#0d0d0d',opacity:r==6?1:.25,'stroke-width':r==6?2:1}));
+el(G,'text',{x:64,y:y+39,'font-size':24,'font-weight':700},d[0]);el(G,'text',{x:330,y:y+38,'font-size':17,'text-anchor':'end',fill:'#555'},d[1]);
+K.forEach(([n,q,x,f])=>el(G,'text',{x,y:y+40,'font-size':q==k?30:22,'font-weight':q==k?800:500,'text-anchor':'end',fill:q==6?c:'#0d0d0d'},f(d[q])));
+const v=line[i],z=y+H/2;el(G,'path',{d:path(v,j=>1026+j*3.7,u=>z-u*1.8),fill:'none',stroke:c,'stroke-width':2.4})})}
+draw();</script>
+</html>
