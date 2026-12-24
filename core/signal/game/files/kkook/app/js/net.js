@@ -14,6 +14,7 @@ window.Net = (() => {
   function set(r) { N.users = r.users; N.cur = r.cur; N.lost = null; if (r.cur && r.save) { const l = rd(slot(r.cur), null); wr(slot(r.cur), l ? KKSave.merge(l, r.save) : r.save); } keep(); return r; }
   N.boot = async () => { const c = rd('kkook.net', null); try { const r = await api('GET', 'me', null, 3000); if (r.kkook !== 1) throw 0; N.on = true; set(r); for (const u of N.users) if (rd(qk(u.uid), []).length || rd(dk(u.uid), 0)) push(u.uid).catch(() => {}); } catch (e) { if (c && c.users && c.users.length) { N.on = true; N.users = c.users; N.cur = c.cur || c.users[0].uid; } } };
   N.join = (id, pw) => api('POST', 'join', { id, pw }).then(set); N.login = (id, pw) => api('POST', 'login', { id, pw }).then(set);
+  N.rename = (uid, id) => api('POST', 'name', { uid, id }).then(set);
   N.pw = (uid, pw) => api('POST', 'pw', { uid, pw });
   N.use = uid => { N.cur = uid; keep(); api('POST', 'switch', { uid }).then(set).catch(() => {}); };
   N.out = async uid => { await push(uid); const r = await api('POST', 'out', { uid }); for (const k of [slot(uid), qk(uid), dk(uid)]) rm(k); return set(r); };

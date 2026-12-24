@@ -54,6 +54,7 @@ const API = {
   },
   'POST switch'(q, r, b) { const { d, u } = mine(q, b.uid); sql('UPDATE devices SET cur=?,last=? WHERE tok=?').run(u.uid, Date.now(), d.tok); setCookie(r, d.raw); return me(d); },
   'POST out'(q, r, b) { const { d, u } = mine(q, b.uid); sql('DELETE FROM device_users WHERE tok=? AND uid=?').run(d.tok, u.uid); sql('UPDATE devices SET cur=(SELECT MIN(uid) FROM device_users WHERE tok=?1) WHERE tok=?1').run(d.tok); return me(d); },
+  'POST name'(q, r, b) { const { d, u } = mine(q, b.uid), name = nameOf(b.id); checkName(name); count('name:' + u.uid, 10, 36e5); const o = sql('SELECT uid FROM users WHERE nkey=?').get(keyOf(name)); if (o && o.uid !== u.uid) throw new Bad(409, '벌써 있는 아이디예요. 다른 이름으로 지어 볼까요?'); sql('UPDATE users SET name=?,nkey=? WHERE uid=?').run(name, keyOf(name), u.uid); return me(d); },
   async 'POST pw'(q, r, b) { const { u } = mine(q, b.uid); checkPw(b.pw); count('pw:' + u.uid, 10, 36e5); const salt = crypto.randomBytes(16).toString('hex'), pw = (await scrypt(b.pw, salt)).toString('hex'); sql('UPDATE users SET salt=?,pw=? WHERE uid=?').run(salt, pw, u.uid); return { ok: true }; },
   'POST save'(q, r, b) {
     const { d, u } = mine(q, b.uid), now = Date.now(), s = KS.merge(b.save, JSON.parse(u.save)); count('save:' + u.uid, 400, 36e5); setCookie(r, d.raw); const ps = (Array.isArray(b.plays) ? b.plays.slice(0, 60) : []).map(KS.play).filter(Boolean);
