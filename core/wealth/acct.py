@@ -4,26 +4,33 @@
   python3 core/wealth/acct.py sync  --ledger L [--hub H] [--dry]   # 협의체가 새로 쓴 판단 파일을 검사해 추천 기록에 한 줄 더함
   python3 core/wealth/acct.py build --ledger L [--hub H] [--out F] [--no-fetch]   # 화면 자료 view.json
   python3 core/wealth/acct.py check --ledger L                     # 기록이 고쳐지지 않았나
+  python3 core/wealth/acct.py allow --ledger L --jid a2/….json --why "…"   # 다른 협의체(이 회의 틀 밖)가 정한 판단 한 장만 기록할 수 있게 함
 
 이 코드는 추천을 만들지 않는다. 추천은 협의체(core/wealth/acct_watch.py가 열고 Fable이 정함)의 판단 파일에서만 온다. 규칙 글은 JUDGE.md 21절.
 비공개 장부 wealth/acct/ — 종목·비중·계좌는 여기에만 있고, 이 코드의 출력에는 개수만 찍는다.
-  purpose.json    계좌마다의 목적. 항목마다 근거와 '여쭈었나'(asked)
+  purpose.json    계좌마다의 목적. 항목마다 근거와 '여쭈었나'(asked). irp_safe = IRP에서 안전자산으로 확인한 상품 {코드: 근거}
   log.jsonl       추천 기록. 덧붙이기만 한다. 줄마다 앞 줄의 지문(prev)과 제 지문(sha)이 있어 고치거나 지우면 check가 찾는다
+  judged/         추천이 된 판단의 그때 그대로(기록의 jsha와 지문이 같아야 화면에 나감 — 판단 파일을 나중에 고쳐도 이유가 바뀌지 않음)
+  allow.jsonl     회의 틀 밖에서 정한 판단을 넣은 것 {jid, jsha, why, at}. 그 파일 그 내용에만 한 번 통함
+  alt.jsonl       미리 적은 조건의 결과 {id, on, close, ma50, ma200, hit}. 한 번 정해지면 뒤의 시세로 다시 세지 않는다
   answers.jsonl   석스님이 목적의 빈칸에 답하신 것 {id, at, k, v, text, accounts[]}. sync가 purpose.json에 옮긴다
-  decisions.jsonl 회의를 열었지만 그대로 두기로 한 기록
-  meet/           열린 회의(acct_watch.py)
+  decisions.jsonl 회의를 열었지만 그대로 두거나 보류한 기록
+  queue.json · status.json · meet/   신호와 회의(acct_watch.py)
   view.json       화면이 읽는 파생본. 언제든 다시 만들 수 있다
 
 판단 파일 wealth/judgments/<계좌>/<때>.json에서 추천으로 읽는 칸
-  target[{ticker, pct, fit}]  비중(합이 100보다 작으면 나머지는 현금). fit = 왜 이 계좌에 맞는가 한 줄
-  buy_day  사고파는 날(그 시장의 현지 날짜). 기록하는 시각에 아직 그날 장이 끝나지 않았어야 한다 — 지난 가격으로 산 것처럼 적을 수 없게
-  cause{kind, line, num, src, ids[]}  왜 바꾸나 · alt[{on, test: below200, k}] 그날 종가가 조건에 걸리면 비중을 k배만(미리 적은 것만)
-  fit{ok: 닿음|못 미침|모름, line}  이 추천이 계좌의 목적에 닿나 · wrong_before{티커: 처음 이유 가운데 사실로 틀린 것} 20거래일 안에 뒤집을 때
+  target[{ticker, pct, fit}]  비중(소수 둘째 자리까지. 합이 100보다 작으면 나머지는 현금). fit = 왜 이 계좌에 맞는가 한 줄
+  meet  이 추천을 정한 회의. 없으면 allow로 넣은 것만 기록된다
+  buy_day  사고파는 날(그 시장의 현지 날짜). 회의에서 온 추천은 기록하는 시각에서 BUY_H 시간 뒤에 끝나는 첫 장을 코드가 정하고, allow로 넣은 것도 그보다 이르면 안 된다
+  cause{kind, line, num, src, ids[]}  왜 바꾸나 · alt[{on, test: below200, k}] 그날 종가가 조건에 걸리면 비중을 k배만(allow로 넣은 것만)
+  cash_kind 대세 하락(현금 25~35%) | 나눠 사기(첫 몫만 사고 rest_on에 남은 몫을 정함) · cash_why 현금을 남기는 이유
+  fit{ok: 닿음|못 미침|모름, line}  이 추천이 계좌의 목적에 닿나 · wrong_before{티커: {was 처음 이유, fact 틀렸다고 드러난 사실, src 근거}} 20거래일 안에 뒤집을 때
 
 채점 규칙(추천·내 계좌·S&P 500 모두 같게): 원화, 배당은 다시 넣은 것으로, 사고판 금액의 0.1%를 비용으로, 세금은 셋 다 빼지 않음, 넣고 뺀 돈은 수익이 아님.
-추천은 buy_day 종가에 산다. 종가가 앞 종가의 103%를 넘으면 석스님 주문 규칙(지정가)으로도 못 사므로 다음 장으로 넘긴다. 바뀐 종목만 사고팔고 분기마다 비중을 되돌리지 않는다.
+미국 계좌는 미국 거래일로, 국내 계좌는 국내 거래일로 센다. 추천과 S&P 500(SPY)은 같은 규칙으로 산다: buy_day 종가에 사되 종가가 앞 거래일의 103%를 넘으면 다음 장으로 넘긴다
+(종가로 본 모의 체결이고, 장중에 지정가 주문이 체결됐을지는 따지지 않는다). 바뀐 종목만 사고판다. 새로 담는 종목은 그때 가치로 추천 비중까지만 사고, 남는 돈은 추천 비중보다 작아진 종목을 채운다.
 """
-import argparse, datetime as dt, glob, hashlib, json, math, os, re, sys
+import argparse, contextlib, datetime as dt, glob, hashlib, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -36,11 +43,16 @@ COST, CAP = D.COST, 1.03
 SHORT, LONG = 63, 252      # 이 거래일 전에는 앞뒤도 말하지 않음 · 이만큼 쌓이기 전에는 '낫다'고 하지 않음
 FLIP = 20                  # 이 거래일 안에 뒤집으려면 처음 이유가 사실로 틀렸다는 글이 있어야 함
 MAX_ONE = 20               # 한 회사의 상한(%)
+BUY_H = 6.5                # 기록하고 이만큼 뒤에 끝나는 첫 장에서 사고팖 = 화면에 나온 뒤 여섯 시간(석스님이 보시고 주문하실 시간) + 기록이 화면에 닿는 데 넉넉히 반 시간(12/24에 잰 가장 긴 것이 16분)
+BAND_MIN = 2.0             # 우연의 폭은 아무리 좁아도 이만큼(%) — 환율 시각·가격 어림 같은 셈의 오차
 GRADES = ('변화', '해자', '실적', '주가')
 MUST = ('years', 'fall', 'scope')      # 이 가운데 아직 여쭙지 않은 것이 있으면 추천은 '임시'로 표시
+NEED = ('goal', 'years', 'fall', 'products')      # 목적에 이 항목이 비어 있으면 추천을 기록하지 않음
 LEVEL = ('강함', '보통', '약함')
 OK = ('답이 됨', '절반만 답이 됨', '답이 약함')
+FIT = ('닿음', '못 미침', '모름')
 KINDS = ('첫 추천', '실적', '매크로', '시장 국면', '바꿀 신호', '정기 회의', '석스님 말씀')
+CASH_KINDS = ('대세 하락', '나눠 사기')
 CASH = '현금'
 
 
@@ -52,34 +64,109 @@ def lines(L, name):
     return B.read_jsonl(pj(L, name))
 
 
+def digest(o):
+    return hashlib.sha256(json.dumps(o, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:20]
+
+
+def norm(t):
+    """같은 회사를 두 이름으로 적지 않게: BRK.B = BRK-B"""
+    return str(t or '').strip().upper().replace('.', '-')
+
+
+@contextlib.contextmanager
+def lock(L):
+    """한 장부에 두 실행이 함께 쓰지 못하게. 이미 돌고 있으면 바로 끝낸다."""
+    import fcntl
+    import tempfile
+    f = open(os.path.join(tempfile.gettempdir(), 'seoks-acct-' + digest(os.path.realpath(L)) + '.lock'), 'w')
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit('같은 장부에서 이미 돌고 있음')
+    try:
+        yield
+    finally:
+        f.close()
+
+
 # ───────────── 기록 ─────────────
 def sha(row):
-    return hashlib.sha256(json.dumps({k: v for k, v in row.items() if k != 'sha'}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:20]
+    return digest({k: v for k, v in row.items() if k != 'sha'})
 
 
 def verify(rows):
     """→ 앞에서부터 온전한 줄 수. 전체보다 작으면 그 줄부터 고쳐졌거나 빠졌다."""
     prev = ''
     for i, r in enumerate(rows):
-        if r.get('prev') != prev or r.get('sha') != sha(r) or r.get('n') != i + 1:
+        if not isinstance(r, dict) or r.get('prev') != prev or r.get('sha') != sha(r) or r.get('n') != i + 1:
             return i
         prev = r['sha']
     return len(rows)
 
 
 def rewound(L, rows):
-    """깃에 올라간 앞 판이 지금 기록의 앞부분과 같지 않으면 True — 마지막 줄을 지우거나 옛 백업으로 되돌린 것은 지문 사슬만으로는 못 찾는다."""
+    """깃에 올라간 앞 판이 지금 기록의 앞부분과 같지 않으면 True — 마지막 줄을 지우거나 옛 백업으로 되돌린 것은 지문 사슬만으로는 못 찾는다. 깃을 읽지 못한 것도 True(온전한지 모름)."""
     import subprocess
-    try:
-        r = subprocess.run(['git', '-C', L, 'show', 'HEAD:wealth/acct/log.jsonl'], capture_output=True, text=True, timeout=30)
-    except (OSError, subprocess.TimeoutExpired):
+    if not os.path.exists(os.path.join(L, '.git')):
         return False
-    old = [json.loads(x)['sha'] for x in r.stdout.splitlines() if x.strip()] if r.returncode == 0 else []
-    return old != [x.get('sha') for x in rows][:len(old)]
+    try:
+        run = lambda *a: subprocess.run(['git', '-C', L, *a], capture_output=True, text=True, timeout=30)   # noqa: E731
+        if run('rev-parse', '--verify', '-q', 'HEAD').returncode:
+            return True
+        has = run('ls-tree', 'HEAD', '--', 'wealth/acct/log.jsonl')
+        if has.returncode:
+            return True
+        if not has.stdout.strip():
+            return False
+        r = run('show', 'HEAD:wealth/acct/log.jsonl')
+        old = [json.loads(x)['sha'] for x in r.stdout.splitlines() if x.strip()]
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
+        return True
+    return bool(r.returncode) or old != [x.get('sha') for x in rows][:len(old)]
 
 
-def market(rows):
-    return 'KR' if all(D.is_kr(r['t']) for r in rows) else 'US'
+def read_log(L):
+    """→ (온전한 앞부분의 줄들, 전체가 온전한가). 한 줄이라도 깨졌으면 그 줄부터는 버리고 False."""
+    rows, whole = [], True
+    try:
+        with open(pj(L, 'log.jsonl'), encoding='utf-8') as f:
+            text = f.read()
+    except FileNotFoundError:
+        text = ''
+    for ln in text.splitlines():
+        if ln.strip():
+            try:
+                rows.append(json.loads(ln))
+            except ValueError:
+                whole = False
+                break
+    n = verify(rows)
+    return rows[:n], whole and n == len(rows) and not rewound(L, rows)
+
+
+def effective(rows):
+    """사는 날이 되기 전에 다시 정한 추천은 사지 않은 것이므로 뺀다(한 계좌의 줄들)."""
+    out = []
+    for r in rows:
+        while out and out[-1]['buy_day'] >= r['buy_day']:
+            out.pop()
+        out.append(r)
+    return out
+
+
+def judged(L, r):
+    """추천이 된 판단의 그때 그대로. 지문이 다르거나 없으면 None."""
+    j = B.load(pj(L, 'judged', r['id'] + '.json'))
+    return j if isinstance(j, dict) and digest(j) == r.get('jsha') else None
+
+
+def market_of(kind):
+    return 'US' if kind == 'us' else 'KR'
+
+
+def cal_ok(day, mk):
+    """그해의 휴장일 표가 있나 — 없으면 모든 평일을 장이 열린 날로 잘못 센다."""
+    return any(str(x)[:4] == day[:4] for x in PR.calendar().get(mk.lower(), {}).get('closed', {}))
 
 
 def close_at(day, mk):
@@ -92,6 +179,15 @@ def is_open(day, mk):
     return PR.us_open(d) if mk == 'US' else d.weekday() < 5 and day not in PR.calendar().get('kr', {}).get('closed', {})
 
 
+def shift(day, mk, n=1):
+    """day에서 n거래일 뒤(n이 음수면 앞)의 장 열린 날."""
+    d, step = dt.date.fromisoformat(day), 1 if n > 0 else -1
+    while n:
+        d += dt.timedelta(days=step)
+        n -= step * is_open(d.isoformat(), mk)
+    return d.isoformat()
+
+
 def between(a, b, mk):
     """a 다음 날부터 b까지 장이 열린 날 수."""
     d, n = dt.date.fromisoformat(a), 0
@@ -101,13 +197,45 @@ def between(a, b, mk):
     return n
 
 
+def today(mk, now):
+    """그 시장의 현지 날짜."""
+    if mk == 'KR':
+        return now.astimezone(B.KST).date().isoformat()
+    u = now.astimezone(dt.timezone.utc)
+    return (u + dt.timedelta(hours=PR._ny_offset(u.date()))).date().isoformat()
+
+
+def buy_day(kind, now):
+    """기록하는 시각에서 BUY_H 시간이 지나 끝나는 첫 장 — 사람이 유리한 날을 고르지 못하게 코드가 정한다."""
+    mk, d = market_of(kind), (now.date() - dt.timedelta(days=2)).isoformat()
+    while True:
+        d = shift(d, mk)
+        if close_at(d, mk) >= now + dt.timedelta(hours=BUY_H):
+            return d
+
+
 # ───────────── 판단 파일 검사 ─────────────
+def num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def shape(j):
+    """자료형부터 본다 — 모양이 다른 파일 하나가 다른 계좌까지 멈추지 않게."""
+    if not isinstance(j, dict):
+        return ['판단 파일을 읽지 못함']
+    t = j.get('target')
+    if not isinstance(t, list) or not t or not all(isinstance(x, dict) and isinstance(x.get('ticker'), str) and x['ticker'].strip() and num(x.get('pct')) for x in t):
+        return ['비중(target)이 비었거나 모양이 다름']
+    want = {'stocks': list, 'council': list, 'split': list, 'alt': list, 'cause': dict, 'fit': dict, 'wrong_before': dict, 'buy_day': str, 'cash_why': str, 'cash_kind': str, 'rest_on': str}
+    return [f'{k} 칸의 모양이 다름' for k, ty in want.items() if j.get(k) is not None and not isinstance(j[k], ty)]
+
+
 def rows_of(j):
-    return [{'t': str(x.get('ticker')), 'w': x.get('pct'), **({'fit': x['fit']} if x.get('fit') else {})} for x in j.get('target') or [] if isinstance(x, dict)]
+    return [{'t': norm(x.get('ticker')), 'w': x.get('pct'), **({'fit': x['fit']} if x.get('fit') else {})} for x in (j.get('target') if isinstance(j.get('target'), list) else []) if isinstance(x, dict)]
 
 
 def why_of(j):
-    return {str(s.get('ticker')): s['why'] for s in j.get('stocks') or [] if isinstance(s, dict) and isinstance(s.get('why'), dict)}
+    return {norm(s.get('ticker')): s['why'] for s in (j.get('stocks') if isinstance(j.get('stocks'), list) else []) if isinstance(s, dict) and isinstance(s.get('why'), dict)}
 
 
 def why_errors(t, y):
@@ -130,85 +258,128 @@ def seats_errors(j):
     astra = [c for c in j.get('council') or [] if isinstance(c, dict) and re.search(r'아스트라|astra', f"{c.get('seat')} {c.get('model')}", re.I)]
     if not any(str(c.get('verdict') or '').strip() and not re.search(r'불참|빠짐|못 부', str(c['verdict'])) for c in astra):
         bad.append('아스트라 의견이 없음')
+    if j.get('meet') is not None and not any(isinstance(c, dict) and '네온' in str(c.get('model')) and str(c.get('verdict') or '').strip() for c in j.get('council') or []):
+        bad.append('네온 자리의 의견이 없음')
     return bad
 
 
-def errors(j, kind, last, sold, now, sp500, names):
-    """판단 파일 하나를 추천으로 기록해도 되나 → 막는 이유들. kind 계좌 종류, last 앞 추천 줄(없으면 None),
-    sold {티커: (방향, 그 매매를 한 날)} 요즘 사고판 것, names {티커: 이름}. 하나라도 있으면 앞 추천이 그대로 남는다."""
+def purpose_errors(p):
+    have = {i.get('k') for i in p.get('items') or [] if isinstance(i, dict) and str(i.get('v') or '').strip()}
+    miss = [k for k in NEED + (() if p.get('kind') == 'us' else ('scope',)) if k not in have]
+    return [f'계좌의 목적에 빈 항목이 있음({", ".join(miss)})'] if miss else []
+
+
+def cash_errors(j, left, now, mk):
+    """남긴 현금(100분의 1% 단위)이 석스님 기준에 맞나: 평소 0, 대세 하락 때 25~35%, 나눠 사기는 남은 몫을 언제 정할지가 있어야 함."""
+    if left == 0:
+        return []
+    kind = j.get('cash_kind')
+    if not str(j.get('cash_why') or '').strip() or kind not in CASH_KINDS:
+        return ['현금을 남기는 이유(cash_why)와 종류(cash_kind)가 없음']
+    if kind == '대세 하락':
+        return [] if 2500 <= left <= 3500 else ['대세 하락 때 현금은 25~35%']
+    day = str(j.get('rest_on') or '')
+    if not re.fullmatch(r'\d{4}-\d\d-\d\d', day) or not today(mk, now) < day <= (now.date() + dt.timedelta(days=100)).isoformat():
+        return ['나눠 사기는 남은 몫을 정할 날(rest_on, 100일 안)이 있어야 함']
+    return [] if left <= 6000 else ['나눠 사기의 첫 몫이 너무 작음(40% 미만)']
+
+
+def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sold=None):
+    """판단 파일 하나를 추천으로 기록해도 되나 → 막는 이유들. 하나라도 있으면 앞 추천이 그대로 남는다.
+    acc 계좌(kind·items·safe), etfs {국내 ETF 코드: 이름}, day 사는 날, last 앞 추천 줄, base 이미 산 마지막 추천 줄, sold {티커: (방향, 그 매매를 한 날)}."""
     import judge_lint as JL
-    rows = rows_of(j)
-    if not rows:
-        return ['비중이 비었음']
-    if any(not isinstance(r['w'], (int, float)) or isinstance(r['w'], bool) or not math.isfinite(r['w']) or r['w'] <= 0 for r in rows) or len({r['t'] for r in rows}) != len(rows):
-        return ['비중에 숫자가 아니거나 0 이하이거나 겹친 종목이 있음']
-    bad = seats_errors(j) + JL.split_check(j)
-    tot, day = sum(r['w'] for r in rows), str(j.get('buy_day') or '')
-    if tot > 100.01:
+    import ports_council as PC
+    bad = shape(j)
+    if bad:
+        return bad
+    rows, kind, day, sold = rows_of(j), acc['kind'], str(day or ''), sold or {}
+    kr, mk = kind != 'us', market_of(kind)
+    bp = {r['t']: round(r['w'] * 100) for r in rows}      # 1% = 100
+    if len(bp) != len(rows):
+        return ['같은 종목이 두 번 있음']
+    if any(r['w'] <= 0 or abs(r['w'] * 100 - bp[r['t']]) > 1e-6 for r in rows):
+        return ['비중이 0 이하이거나 소수 둘째 자리보다 잘게 적힘']
+    left = 10000 - sum(bp.values())
+    bad = purpose_errors(acc) + seats_errors(j) + JL.split_check(j)
+    if left < 0:
         bad.append('비중 합이 100을 넘음')
-    if tot < 99.99 and not str(j.get('cash_why') or '').strip():
-        bad.append('현금을 남기는 이유(cash_why)가 없음')
-    kr = kind != 'us'
-    if any(D.is_kr(r['t']) != kr for r in rows):
+    bad += cash_errors(j, max(0, left), now, mk)
+    if any(D.is_kr(t) != kr for t in bp):
         bad.append('이 계좌에서 살 수 없는 종목이 있음')
     elif kr:
-        if any(not names.get(r['t']) or re.search(r'레버리지|인버스|2X', names[r['t']], re.I) for r in rows):
-            bad.append('이름을 모르거나 레버리지·인버스인 상품이 있음')
-        if kind == 'irp':
-            safe = set(j.get('safe') or [])
-            if sum(r['w'] for r in rows if r['t'] not in safe) > 70.01:
-                bad.append('IRP 위험자산이 70%를 넘음(안전자산은 safe 칸에 적은 것만 셈)')
+        if not etfs:
+            bad.append('국내 ETF 명단을 읽지 못함')
+        elif any(t not in etfs or re.search(r'레버리지|인버스|2X|곱버스', etfs[t], re.I) for t in bp):
+            bad.append('국내 상장 ETF가 아니거나 레버리지·인버스인 상품이 있음')
+        if kind == 'irp' and sum(w for t, w in bp.items() if t not in (acc.get('safe') or {})) > 7000:
+            bad.append('IRP 위험자산이 70%를 넘음(안전자산은 purpose.json의 irp_safe에 확인해 둔 상품만 셈)')
     else:
-        import ports_council as PC
-        co = [r for r in rows if r['t'] not in PC.ETF_LIKE | {'QQQM'}]
+        co = [t for t in bp if t not in PC.ETF_LIKE | {'QQQM'}]
         if not sp500:
             bad.append('S&P 500 명단을 읽지 못함')
-        elif any(r['t'].replace('.', '-') not in sp500 for r in co):
+        elif any(t not in sp500 for t in co):
             bad.append('S&P 500 밖의 회사가 있음')
-        old = {r['t']: r['w'] for r in (last or {}).get('rows') or []}
-        if any(r['w'] > max(MAX_ONE, old.get(r['t'], 0)) + 0.01 for r in co):
+        old = {r['t']: round(r['w'] * 100) for r in (base or {}).get('rows') or []}
+        if any(bp[t] > max(MAX_ONE * 100, old.get(t, 0)) for t in co):
             bad.append(f'한 회사가 {MAX_ONE}%를 넘음')
     why = why_of(j)
     for r in rows:
         bad += why_errors(r['t'], why.get(r['t']) or {})
-    mk = 'KR' if kr else 'US'
+        if len(str(r.get('fit') or '').strip()) < 10:
+            bad.append(f"{r['t']}: 이 계좌에 맞는 이유(fit)가 없음")
+    f = j.get('fit') or {}
+    if f.get('ok') not in FIT or not str(f.get('line') or '').strip():
+        bad.append('목적에 닿는지(fit)가 없음')
+    good_day = False
     try:
-        if not is_open(day, mk):
+        dt.date.fromisoformat(day)
+        if not cal_ok(day, mk):
+            bad.append('그해의 휴장일 표가 없음')
+        elif not is_open(day, mk):
             bad.append('사는 날(buy_day)이 장이 열리는 날이 아님')
         elif close_at(day, mk) <= now:
             bad.append('사는 날(buy_day)의 장이 이미 끝남 — 지난 가격으로 산 것처럼 적을 수 없음')
-        elif between(now.date().isoformat(), day, mk) > 10:
+        elif close_at(day, mk) < now + dt.timedelta(hours=BUY_H):
+            bad.append(f'사는 날(buy_day)의 장이 {BUY_H:g}시간 안에 끝나 주문할 시간이 모자람')
+        elif between(today(mk, now), day, mk) > 10:
             bad.append('사는 날(buy_day)이 열흘 넘게 남음')
+        else:
+            good_day = True
     except ValueError:
         bad.append('사는 날(buy_day)이 없음')
-        day = ''
-    c = j.get('cause') if isinstance(j.get('cause'), dict) else {}
+    c = j.get('cause') or {}
     if last and (c.get('kind') not in KINDS or not str(c.get('line') or '').strip()):
         bad.append('바꾸는 이유(cause)가 없음')
-    if last:
-        a, b = {r['t']: r['w'] for r in last['rows']}, {r['t']: r['w'] for r in rows}
+    if base:
+        a = {r['t']: round(r['w'] * 100) for r in base['rows']}
         for t, w in a.items():
-            n = b.get(t, 0)
-            if n < w - 0.01 and n > 0 and abs(n / w - 0.5) > 0.03:
+            if 0 < bp.get(t, 0) < w and abs(bp[t] * 2 - w) > 1:
                 bad.append(f'{t}: 줄일 때는 전부 또는 절반')
-        said = j.get('wrong_before') if isinstance(j.get('wrong_before'), dict) else {}
-        for t in set(a) | set(b):
-            side = (b.get(t, 0) > a.get(t, 0)) - (b.get(t, 0) < a.get(t, 0))
-            was = sold.get(t)
-            if side and was and was[0] == -side and day and between(was[1], day, mk) <= FLIP and len(str(said.get(t) or '').strip()) < 15:
-                bad.append(f'{t}: {FLIP}거래일 안에 뒤집으면서 처음 이유의 무엇이 사실로 틀렸는지 적지 않음')
-    for x in j.get('alt') or []:
-        if not (isinstance(x, dict) and x.get('test') in TESTS and isinstance(x.get('k'), (int, float)) and 0 < x['k'] < 1 and str(x.get('on') or '') < (day or '9')):
-            bad.append('미리 적은 조건(alt)의 모양이 다름')
-        elif PR.us_close_kst(dt.date.fromisoformat(x['on'])) <= now:
-            bad.append('미리 적은 조건(alt)의 종가가 이미 나옴')
+        said = j.get('wrong_before') or {}
+        for t in set(a) | set(bp):
+            side, was = (bp.get(t, 0) > a.get(t, 0)) - (bp.get(t, 0) < a.get(t, 0)), sold.get(t)
+            if side and was and was[0] == -side and good_day and between(was[1], day, mk) <= FLIP:
+                x = next((v for k, v in said.items() if norm(k) == t), None)
+                if not (isinstance(x, dict) and all(len(str(x.get(k) or '').strip()) >= n for k, n in (('was', 8), ('fact', 15), ('src', 5)))):
+                    bad.append(f'{t}: {FLIP}거래일 안에 뒤집으면서 처음 이유(was)·틀렸다고 드러난 사실(fact)·근거(src)를 적지 않음')
+    alt = j.get('alt') or []
+    if len(alt) > 1:
+        bad.append('미리 적은 조건(alt)은 하나만')
+    for x in alt[:1]:
+        try:
+            if not (kind == 'us' and isinstance(x, dict) and x.get('test') in TESTS and num(x.get('k')) and 0 < x['k'] < 1 and is_open(x['on'], 'US') and (not day or x['on'] < day)):
+                bad.append('미리 적은 조건(alt)의 모양이나 날짜가 맞지 않음')
+            elif PR.us_close_kst(dt.date.fromisoformat(x['on'])) <= now:
+                bad.append('미리 적은 조건(alt)의 종가가 이미 나옴')
+        except (ValueError, TypeError, KeyError):
+            bad.append('미리 적은 조건(alt)의 모양이나 날짜가 맞지 않음')
     return bad
 
 
 def recent_trades(rows):
-    """한 계좌의 추천 줄들 → {티커: (1 삼 | -1 팖, 그날)} 마지막 매매."""
+    """한 계좌의 추천 줄들 → {티커: (1 삼 | -1 팖, 그날)} 마지막 매매. 사기 전에 대신한 추천은 매매가 아니다."""
     out, prev = {}, {}
-    for r in rows:
+    for r in effective(rows):
         w = {x['t']: x['w'] for x in r['rows']}
         for t in set(prev) | set(w):
             d = w.get(t, 0) - prev.get(t, 0)
@@ -216,6 +387,31 @@ def recent_trades(rows):
                 out[t] = (1 if d > 0 else -1, r['buy_day'])
         prev = w
     return out
+
+
+def bought(rows, now):
+    """이미 사는 날의 장이 끝난 마지막 추천 줄 — 줄이거나 뒤집는 규칙은 실제로 산 것에만 건다."""
+    return next((r for r in reversed(effective(rows)) if close_at(r['buy_day'], r['market']) <= now), None)
+
+
+def check_for(L, hub, a, P, log, now, sp=None):
+    """한 계좌의 판단을 검사하는 데 드는 것들 — 기록할 때와 회의에서 미리 볼 때 같은 것으로."""
+    mine = [r for r in log if r['account'] == a]
+    acc = {**P['accounts'][a], 'safe': P.get('irp_safe') or {}}
+    done = bought(mine, now)
+    return {'acc': acc, 'now': now, 'sp500': sp if sp is not None else sp500() if acc['kind'] == 'us' else set(), 'etfs': None if acc['kind'] == 'us' else kr_etfs(hub), 'last': mine[-1] if mine else None, 'base': done,
+            'sold': recent_trades(mine[:mine.index(done) + 1]) if done else {}}
+
+
+def sp500():
+    import ports_council as PC
+    s = PC.sp500_now()
+    return s if len(s) > 480 else set()
+
+
+def kr_etfs(hub):
+    """{국내 상장 ETF 코드: 이름}"""
+    return {str(x[0]): str(x[1]) for x in (B.load(os.path.join(hub, 'stock', 'data', 'kr_all.json'), {}) or {}).get('etfs') or []}
 
 
 def take_answers(L):
@@ -245,57 +441,88 @@ def names_of(L):
     return out | (B.load(pj(L, 'purpose.json'), {}) or {}).get('names', {})
 
 
-def newest(L, a):
-    """그 계좌의 비중(target)이 든 가장 새 판단 파일 → (jid, 내용) 또는 None."""
+def newest(L, a, after=''):
+    """그 계좌의 비중(target)이 든 가장 새 판단 파일 → (jid, 내용) 또는 None. after(지금 추천의 판단)보다 새것만 본다. 더 새 파일이 깨져 있으면 옛것으로 넘어가지 않고 (jid, None)."""
     for f in sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', a, '*.json')), reverse=True):
-        j = B.load(f, {}) or {}
-        if rows_of(j):
-            return f'{a}/{os.path.basename(f)}', j
+        jid = f'{a}/{os.path.basename(f)}'
+        if jid <= after:
+            return None
+        j = B.load(f)
+        if not isinstance(j, dict):
+            return jid, None
+        if 'target' in j:
+            return jid, j
     return None
 
 
+SAME = ('target', 'cause', 'split', 'fit', 'cash_why', 'cash_kind', 'rest_on', 'wrong_before', 'alt', 'buy_day', 'judge', 'council', 'chair', 'confidence', 'why_all')      # 회의 뼈대와 판단 파일이 같아야 하는 칸
+
+
+def source_errors(L, a, jid, j, log, opened):
+    """이 판단이 어디서 왔나 → (막는 이유, 회의 이름 또는 None, 그 회의가 자료를 본 시각)."""
+    if j.get('meet') is not None:
+        key = str(j['meet'])
+        m = next((m for m in opened if m.get('key') == key), None)
+        if any(r['account'] == a and r.get('meet') == key for r in log):
+            return ['이미 반영한 회의의 결정을 다시 냄'], key, None
+        if not m or m.get('step') != '반영' or a not in (m.get('change') or []):
+            return ['반영할 차례인 회의가 아님'], key, None
+        d = B.load(pj(L, 'meet', key, f'new_{a}.json'), {}) or {}
+        if not d or digest(d) != (m.get('new') or {}).get(a) or any(j.get(k) != d.get(k) for k in SAME) or why_of(j) != why_of(d):
+            return ['협의체 결정과 판단 파일이 다름'], key, None
+        return [], key, m.get('cut') or m['at']
+    if any(a in (m.get('accounts') or []) for m in opened):
+        return ['회의가 열려 있는데 회의를 거치지 않은 판단'], None, None
+    if not any(x.get('jid') == jid and x.get('jsha') == digest(j) for x in lines(L, 'allow.jsonl')):
+        return ['회의를 거치지 않은 판단'], None, None
+    return [], None, j.get('at')
+
+
 def sync(L, hub, now=None, dry=False):
-    """→ (더한 줄, {계좌: 막힌 이유}). 막힌 판단은 held.json에 남아 화면이 '다시 보는 중'이 된다."""
-    import ports_council as PC
-    now = now or B.now()
+    """→ (더한 줄, {계좌: 막힌 이유}). 막힌 판단은 held.json에 남아 화면의 매수 안내가 멈춘다."""
+    log, whole = read_log(L)
+    if not whole:
+        return [], {'기록': {'jid': '', 'why': ['추천 기록이 고쳐졌거나 빠짐 — 새 추천을 더하지 않음']}}
     if not dry:
         take_answers(L)
-    P, log = B.load(pj(L, 'purpose.json'), {}) or {}, lines(L, 'log.jsonl')
-    if verify(log) != len(log) or rewound(L, log):
-        return [], {'기록': ['추천 기록이 고쳐졌거나 빠짐 — 새 추천을 더하지 않음']}
-    sp, names, new, held = None, names_of(L), [], {}
+    P, new, held, opened, sp = B.load(pj(L, 'purpose.json'), {}) or {}, [], {}, meetings(L), None
     for a, p in (P.get('accounts') or {}).items():
-        mine, got = [r for r in log if r['account'] == a], newest(L, a)
-        if not got or any(r['jid'] == got[0] for r in mine):
+        mine = [r for r in log if r['account'] == a]
+        got = newest(L, a, mine[-1]['jid'] if mine else '')
+        if not got:
             continue
         jid, j = got
-        if mine and jid < mine[-1]['jid']:
-            continue
-        if p['kind'] == 'us' and sp is None:
-            sp = PC.sp500_now()
-        bad = errors(j, p['kind'], mine[-1] if mine else None, recent_trades(mine), now, sp, names)
-        if j.get('meet'):      # 회의에서 정한 것을 옮긴 판단 파일은 결정과 한 글자도 달라선 안 됨
-            d = B.load(pj(L, 'meet', str(j['meet']), f'new_{a}.json'), {}) or {}
-            if any(j.get(k) != d.get(k) for k in ('target', 'cause', 'split', 'fit', 'buy_day', 'cash_why', 'safe', 'wrong_before')) or why_of(j) != why_of(d):
-                bad.append('협의체 결정과 판단 파일이 다름')
-        elif any(a in (m.get('accounts') or []) for m in meetings(L)):
-            bad.append('회의가 열려 있는데 회의를 거치지 않은 판단')
+        r = None
+        try:
+            bad = shape(j)
+            if not bad and mine and j.get('meet') is None and [(x['t'], x['w']) for x in rows_of(j)] == [(x['t'], x['w']) for x in mine[-1]['rows']]:
+                continue      # 비중이 지금 추천과 같은 판단은 새 추천이 아님
+            if not bad:
+                bad, meet, cut = source_errors(L, a, jid, j, log, opened)
+            if not bad:
+                if p['kind'] == 'us' and sp is None:
+                    sp = sp500()
+                t = now or B.now()      # 명단을 읽는 동안 장이 끝날 수 있어 기록하기 바로 앞의 시각으로
+                day = buy_day(p['kind'], t) if meet else j.get('buy_day')
+                bad = errors(j, day=day, **check_for(L, hub, a, P, log, t, sp))
+            if not bad:
+                c = {k: v for k, v in (j.get('cause') or {'kind': '첫 추천', 'line': str(j.get('changed') or j.get('headline') or '')}).items() if k != 'meet'}
+                r = {'n': len(log) + 1, 'id': f"{a}-{os.path.basename(jid)[:-5]}", 'account': a, 'logged': t.isoformat(timespec='seconds'), 'cut': D.ts_of(cut or t).isoformat(timespec='seconds'), 'jid': jid, 'jsha': digest(j),
+                     'market': market_of(p['kind']), 'buy_day': day, 'rows': rows_of(j), 'cause': c, **({'meet': meet} if meet else {'allowed': True}),
+                     **{k: j[k] for k in ('alt', 'cash_kind', 'rest_on') if j.get(k)}, 'prev': log[-1]['sha'] if log else ''}
+        except Exception as e:  # noqa: BLE001 한 계좌의 이상한 파일이 다른 계좌를 멈추지 않게
+            bad = [f'검사하다 멈춤({type(e).__name__})']
         if bad:
             held[a] = {'jid': jid, 'why': bad}
             continue
-        rows = rows_of(j)
-        c = j.get('cause') or {'kind': '첫 추천', 'line': str(j.get('changed') or j.get('headline') or '')}
-        r = {'n': len(log) + 1, 'id': f"{a}-{os.path.basename(jid)[:-5]}", 'account': a, 'logged': now.isoformat(timespec='seconds'), 'jid': jid,
-             'market': market(rows), 'buy_day': j['buy_day'], 'rows': rows, 'cause': c, **({'alt': j['alt']} if j.get('alt') else {}), 'prev': log[-1]['sha'] if log else ''}
         r['sha'] = sha(r)
+        if not dry:
+            B.write(pj(L, 'judged', r['id'] + '.json'), j, mode=0o644)
+            B.append_jsonl(pj(L, 'log.jsonl'), r)
         log.append(r)
         new.append(r)
-    if not dry:
-        for r in new:
-            B.append_jsonl(pj(L, 'log.jsonl'), r)
-        if held or os.path.exists(pj(L, 'held.json')):
-            if (B.load(pj(L, 'held.json'), {}) or {}) != held:
-                B.write(pj(L, 'held.json'), held, mode=0o644)
+    if not dry and (B.load(pj(L, 'held.json'), {}) or {}) != held:
+        B.write(pj(L, 'held.json'), held, mode=0o644)
     return new, held
 
 
@@ -317,48 +544,81 @@ def below200(ma, day):
 TESTS = {'below200': below200}
 
 
+def week_ends(ma):
+    """[(그 주의 마지막 거래일, 그날 값 또는 None)] — 달력의 모든 주를 차례로. 자료가 빠진 주는 None이라 앞뒤 주가 이어진 것으로 세지 않는다."""
+    if not ma:
+        return []
+    d, end, out = dt.date.fromisoformat(min(ma)), max(ma), []
+    d += dt.timedelta(days=4 - d.weekday()) if d.weekday() < 5 else dt.timedelta(days=11 - d.weekday())
+    while True:
+        x = d
+        while not PR.us_open(x):
+            x -= dt.timedelta(days=1)
+        if x.isoformat() > end:
+            return out
+        out.append((x.isoformat(), ma.get(x.isoformat())))
+        d += dt.timedelta(days=7)
+
+
 def risk_off(ma):
     """주 마지막 종가로 본 현금 30% 신호의 바뀜 [(날짜, 켜짐?)] — 24·28번: 둘 다 200일선 아래로 두 주 연속이면 켜짐, 종가가 200일선 위로 두 주 연속이면 꺼짐."""
-    wk = []
-    for d in sorted(ma):
-        x = dt.date.fromisoformat(d)
-        nxt = x + dt.timedelta(days=1)
-        while not PR.us_open(nxt):
-            nxt += dt.timedelta(days=1)
-        if nxt.isocalendar()[:2] != x.isocalendar()[:2]:      # 그 주의 마지막 거래일
-            wk.append(d)
-    on, out = False, []
-    for a, b in zip(wk, wk[1:]):
-        if not on and below200(ma, a) and below200(ma, b):
+    wk, on, out = week_ends(ma), False, []
+    for (_, a), (d, b) in zip(wk, wk[1:]):
+        if a is None or b is None:
+            continue
+        if not on and all(v[0] < v[2] and v[1] < v[2] for v in (a, b)):
             on = True
-            out.append((b, True))
-        elif on and all(ma[d][0] > ma[d][2] for d in (a, b)):
+            out.append((d, True))
+        elif on and all(v[0] > v[2] for v in (a, b)):
             on = False
-            out.append((b, False))
+            out.append((d, False))
+    return out
+
+
+def risk_known(ma):
+    """마지막 두 주의 값이 다 있나. 없으면 신호는 '모름'."""
+    wk = week_ends(ma)[-2:]
+    return len(wk) == 2 and all(v is not None for _, v in wk)
+
+
+def settle_alts(L, log, ma):
+    """미리 적은 조건의 종가가 나오면 그 결과를 한 번만 적어 둔다 → {추천 id: 줄}"""
+    out = {}
+    for x in lines(L, 'alt.jsonl'):
+        out.setdefault(x.get('id'), x)
+    for r in log:
+        for x in r.get('alt') or []:
+            hit = TESTS[x['test']](ma, x['on'])
+            if r['id'] not in out and hit is not None:
+                c, m50, m200 = ma[x['on']]
+                out[r['id']] = {'id': r['id'], 'on': x['on'], 'close': c, 'ma50': round(m50, 4), 'ma200': round(m200, 4), 'hit': hit}
+                B.append_jsonl(pj(L, 'alt.jsonl'), out[r['id']])
     return out
 
 
 # ───────────── 채점 ─────────────
-def weights(r, ma):
-    """추천 줄의 실제 비중 — 미리 적은 조건에 걸리면 k배(나머지는 현금). 조건의 종가를 아직 모르면 None."""
+def weights(r, alts):
+    """추천 줄의 실제 비중 — 미리 적은 조건에 걸렸으면 k배(나머지는 현금). 조건의 결과가 아직 없으면 None."""
     w = {x['t']: x['w'] / 100 for x in r['rows']}
-    for x in r.get('alt') or []:
-        hit = TESTS[x['test']](ma, x['on'])
-        if hit is None:
-            return None
-        if hit:
-            w = {t: v * x['k'] for t, v in w.items()}
-    return w
+    if not r.get('alt'):
+        return w
+    got = alts.get(r['id'])
+    if not got:
+        return None
+    return {t: v * r['alt'][0]['k'] for t, v in w.items()} if got['hit'] else w
 
 
 def walk(evs, ticks, px, raw, fx):
-    """추천 한 계좌를 날마다 따라간다. evs [(사는 날, {티커: 비중})], ticks 그 시장이 열린 날들, px 배당을 다시 넣은 종가, raw 그대로의 종가, fx {날: 원/달러 또는 1}.
-    → {날: (원화 가치, {티커·현금·비용: 그날 번 돈}, {티커·현금: 비중})}. 처음 가치 = 1. 시세가 빈 날에서 멈춘다."""
-    units, cash, out, want, prev, plan, k = {}, 0.0, {}, {}, None, [], 0
+    """추천 한 계좌를 날마다 따라간다. evs [(사는 날, {티커: 비중})], ticks 그 시장이 열린 날들(첫 매수 앞 거래일부터), px 배당을 다시 넣은 종가, raw 그대로의 종가, fx {날: 원/달러 또는 1}.
+    → {날짜: (원화 가치, {티커·현금·비용: 그날 번 돈}, {티커·현금: 비중})}. 처음 가치 = 1. 시세가 빈 날에서 멈춘다.
+    filled = 추천 비중 가운데 실제로 산 만큼, want와의 차이가 아직 못 산 몫이다. fill = 남는 돈으로 추천 비중까지 채울, 바뀌지 않은 종목."""
+    units, cash, out, want, filled, fill, prev, k = {}, 0.0, {}, {}, {}, set(), None, 0
     for i, d in enumerate(ticks):
         if not k and evs[0][0] > d:
             continue
         got = {}
+        if d not in fx:
+            return out
         if prev:
             for t, u in units.items():
                 if d not in px.get(t, {}):
@@ -369,36 +629,43 @@ def walk(evs, ticks, px, raw, fx):
             cash = 1 / fx[d]
         while k < len(evs) and evs[k][0] <= d:
             new = evs[k][1]
-            for t in set(want) | set(new):
-                a, b = want.get(t, 0), new.get(t, 0)
-                if b < a - 1e-9 and t in units:      # 줄인 만큼만 판다
+            for t in list(units):
+                b = new.get(t, 0)
+                if b < filled[t] - 1e-9:      # 산 것보다 줄었으면 줄인 만큼만 판다. 아직 못 산 몫은 그냥 사지 않는다
                     if d not in px.get(t, {}):
                         return out
-                    u = units[t] * (1 - b / a)
+                    u = units[t] * (1 - b / filled[t])
                     units[t] -= u
+                    filled[t] = b
                     if b <= 0:
-                        units.pop(t)
+                        units.pop(t), filled.pop(t)
                     v = u * px[t][d]
                     cash += v * (1 - COST)
                     got['비용'] = got.get('비용', 0) - v * COST * fx[d]
-            plan = [(t, new[t] - want.get(t, 0)) for t in new if new[t] > want.get(t, 0) + 1e-9] + [x for x in plan if x[0] in new and new[x[0]] == want.get(x[0])]
+            fill = {t for t in new if filled.get(t, 0) >= new[t] - 1e-9 and want.get(t) == new[t]}
             want, k = new, k + 1
-        if plan:
-            if any(d not in px.get(t, {}) for t in list(units) + [t for t, _ in plan]):
-                return out
+        owe = [t for t in want if want[t] > filled.get(t, 0) + 1e-9]
+        if owe or fill:
+            before = ticks[i - 1] if i else None
+            if any(d not in px.get(t, {}) for t in set(units) | set(owe)) or any(before not in raw.get(t, {}) or d not in raw[t] for t in set(owe) | fill):
+                return out      # 바로 앞 거래일의 종가를 모르면 살 수 있었는지 정할 수 없음
             nav = cash + sum(u * px[t][d] for t, u in units.items())
+            room = {t: max(0.0, nav * want[t] - units.get(t, 0) * px[t][d]) for t in want}
             spend = max(0.0, cash - nav * max(0.0, 1 - sum(want.values())))
-            tot, left = sum(x for _, x in plan), []
-            for t, x in plan:
-                before = max((q for q in raw[t] if q < d), default=None)
-                if before and raw[t][d] > raw[t][before] * CAP:      # 지정가로도 못 삼 → 다음 장에
-                    left.append((t, x))
+            first = sum(room[t] for t in owe)
+            part = min(1.0, spend / first) if first else 0
+            rest = max(0.0, spend - first)
+            low = sum(room[t] for t in fill)
+            pay = {t: room[t] * part for t in owe} | {t: room[t] * min(1.0, rest / low) if low else 0.0 for t in fill}
+            for t, v in pay.items():
+                if raw[t][d] > raw[t][before] * CAP:      # 앞 종가보다 3% 넘게 오른 날은 사지 않고 다음 장에
                     continue
-                v = spend * x / tot
-                units[t] = units.get(t, 0) + v * (1 - COST) / px[t][d]
-                cash -= v
-                got['비용'] = got.get('비용', 0) - v * COST * fx[d]
-            plan = left
+                if v > 1e-12:
+                    units[t] = units.get(t, 0) + v * (1 - COST) / px[t][d]
+                    cash -= v
+                    got['비용'] = got.get('비용', 0) - v * COST * fx[d]
+                filled[t] = want[t]
+                fill.discard(t)
         now = {t: u * px[t][d] for t, u in units.items()} | {CASH: cash}
         out[d] = (sum(now.values()) * fx[d], got, {t: x / sum(now.values()) for t, x in now.items()})
         prev = d
@@ -406,45 +673,73 @@ def walk(evs, ticks, px, raw, fx):
 
 
 def cash_said(L, a):
-    """그 계좌의 현금을 석스님이 알려 주신 때와 금액 [(때, {통화: 금액})] — 없으면 빈 목록(현금을 모르는 계좌)."""
-    out = []
+    """그 계좌의 현금을 석스님이 알려 주신 때와 금액 [(때, {통화: 금액})] — 없으면 빈 목록(현금을 모르는 계좌).
+    같은 금액이 되풀이되면 처음 것만 센다: 장부는 보유만 새로 넣고 현금 칸은 옛 금액을 그대로 옮기는 때가 많아, 되풀이된 금액을 '다시 확인함'으로 볼 수 없다."""
+    got = []
     for p in sorted(glob.glob(os.path.join(L, 'wealth', 'db', 'daily', '*.json'))) + [os.path.join(L, 'wealth', 'db', 'holdings.json')]:
         j = B.load(p, {}) or {}
         v = (((j.get('book') or j).get('accounts') or {}).get(a)) or {}
-        c = {k: float(x) for k, x in (v.get('cash') or {}).items() if isinstance(x, (int, float))}
-        at = v.get('updated') or (os.path.basename(p)[:10] + 'T09:00' if p.endswith('.json') and 'daily' in p else None)
-        if c and at and (not out or out[-1][1] != c):
-            out.append((D.ts_of(at), c))
+        c = {k: float(x) for k, x in (v.get('cash') or {}).items() if num(x)}
+        at = v.get('updated') or (os.path.basename(p)[:10] + 'T09:00' if 'daily' in p else None)
+        if c and at:
+            got.append((D.ts_of(at), c))
+    out = []
+    for t, c in sorted(got, key=lambda x: x[0]):
+        if not out or out[-1][1] != c:
+            out.append((t, c))
     return out
 
 
 def real(r, said, clk, fxs):
-    """장부로 본 실제 계좌 → [(칸, 그 칸의 수익률, {티커: 몫})], 현금을 아나. r은 duel.account_rows의 결과."""
+    """장부로 본 실제 계좌 → 칸마다 {i, r 수익률, g {티커: 몫}, known 현금을 알았나, slack 판 값이나 입금 시각을 몰라 벌어질 수 있는 폭}. r은 duel.account_rows(raw=True)의 결과.
+    달러로 판 돈은 달러 현금으로 남고, 달러가 모자라면 원화를 바꿔 산 것으로 본다. 현금보다 많이 샀으면 그만큼 새로 넣은 돈이다."""
     at = [dt.datetime.fromisoformat(k + 'T15:30').replace(tzinfo=B.KST) for k, _, _ in clk]
-    known = [c for t, c in said if t <= at[0]]
-    cash = dict(known[-1]) if known else None
+    cash = next((dict(c) for t, c in reversed(said) if t <= at[0]), None)
     out = []
     for i in range(1, len(r['pnl']) + 1):
-        f0, f1, flow, base = fxs[clk[i - 1][1]], fxs[clk[i][1]], r['flow'][i - 1], r['base'][i - 1]
+        f0, f1, flow, usd, den = fxs[clk[i - 1][1]], fxs[clk[i][1]], r['flow'][i - 1], r['usd'][i - 1], r['base'][i - 1]
         got = {t: v[i - 1] for t, v in r['by'].items() if v[i - 1]}
-        add = max(0.0, flow)
-        if cash is None:
-            got_cash = next((c for t, c in said if at[i - 1] < t <= at[i]), None)
-        else:
-            usd = cash.get('USD', 0)
-            base += cash.get('KRW', 0) + usd * f0
-            got[CASH] = usd * (f1 - f0)
-            krw = cash.get('KRW', 0) - flow
-            if krw < 0:
-                usd, krw = usd + krw / f1, 0
-            add = max(0.0, -usd * f1)      # 현금보다 많이 샀으면 그만큼 새로 넣은 돈
-            cash = {'KRW': krw, 'USD': max(0.0, usd)}
-            got_cash = next((c for t, c in reversed(said) if at[i - 1] < t <= at[i]), None)
-        if got_cash is not None:
-            cash = dict(got_cash)
-        den = base + add
-        out.append((i, sum(got.values()) / den if den > 0 else 0.0, {t: x / den for t, x in got.items()} if den > 0 else {}))
-    return out, bool(said)
+        add, wide, known = max(0.0, flow), max(-r['lo'][i - 1], r['hi'][i - 1], 0), cash is not None
+        if known:
+            u, k = cash.get('USD', 0), cash.get('KRW', 0)
+            den += k + u * f0
+            got[CASH] = u * (f1 - f0)
+            u, k = u - usd, k - (flow - usd * f1)
+            if u < 0:
+                u, k = 0.0, k + u * f1
+            add = max(0.0, -k)
+            cash = {'KRW': max(0.0, k), 'USD': u}
+        den += add
+        seen = next((c for t, c in reversed(said) if at[i - 1] < t <= at[i]), None)
+        tot = sum(got.values())
+        slack = wide / den if den > 0 else 0.0
+        if seen is not None:
+            if known and den > 0:      # 셈한 현금과 알려 주신 현금의 차이 = 그날 넣거나 뺀 돈. 장 전인지 뒤인지 몰라 생기는 폭
+                gap = abs(seen.get('KRW', 0) + seen.get('USD', 0) * f1 - cash['KRW'] - cash['USD'] * f1)
+                slack += abs(tot / den) * gap / (den + gap)
+            cash = dict(seen)
+        out.append({'i': i, 'r': tot / den if den > 0 else 0.0, 'g': {t: x / den for t, x in got.items()} if den > 0 else {}, 'known': known, 'slack': slack})
+    return out
+
+
+def with_cost(steps, c):
+    """첫날 사는 비용(그날 가치에 대한 몫, 0 이하)을 첫 칸에 더한다 — 추천·실제·S&P 500 모두 이 함수로. 비용을 치르기 전 가치가 100이다."""
+    if not steps or not c:
+        return steps
+    r, g = steps[0]
+    g = {t: x * (1 + c) for t, x in g.items()}
+    g['비용'] = g.get('비용', 0) + c
+    return [(c + r * (1 + c), g)] + steps[1:]
+
+
+def steps_of(nav, ds):
+    out = []
+    for a, b in zip(ds, ds[1:]):
+        v0 = nav[a][0]
+        g = {t: x / v0 for t, x in nav[b][1].items()}
+        out.append((sum(g.values()), g))
+    c = nav[ds[0]][1].get('비용', 0)
+    return with_cost(out, c / (nav[ds[0]][0] - c))
 
 
 def chain(steps):
@@ -462,114 +757,129 @@ def drop(v):
     for x in v:
         top = max(top, x)
         low = min(low, x / top - 1)
-    return round(low * 100, 1)
+    return low * 100
+
+
+def lead(a, b):
+    """a가 b보다 얼마나 앞섰나(로그 %). band와 같은 단위라 시장이 전체로 오르내린 것에 흔들리지 않는다."""
+    return 100 * math.log((a[-1] / a[0]) / (b[-1] / b[0]))
 
 
 def band(a, b):
-    """우연히 벌어질 수 있는 폭(%p) — 두 줄의 하루 차이가 흩어진 크기 × √날 수 × 1.96. 스무 날이 안 되면 None."""
+    """우연히 벌어질 수 있는 폭(로그 %) — 두 줄의 하루 차이가 흩어진 크기 × √날 수 × 1.96. 차이가 며칠씩 이어지면 그만큼 넓힌다(Newey-West). 스무 날이 안 되면 None."""
     d = [math.log(a[i] / a[i - 1]) - math.log(b[i] / b[i - 1]) for i in range(1, len(a))]
-    if len(d) < 20:
+    n = len(d)
+    if n < 20:
         return None
-    m = sum(d) / len(d)
-    return round(1.96 * math.sqrt(sum((x - m) ** 2 for x in d) / (len(d) - 1) * len(d)) * 100, 1)
+    m = sum(d) / n
+    cov = lambda k: sum((d[i] - m) * (d[i - k] - m) for i in range(k, n)) / (n - 1)   # noqa: E731
+    lag = int(4 * (n / 100) ** (2 / 9))
+    v = max(cov(0), cov(0) + 2 * sum((1 - k / (lag + 1)) * cov(k) for k in range(1, lag + 1)))
+    return max(BAND_MIN, 196 * math.sqrt(v * n))
 
 
-def perf(a, log, ctx, L):
-    """추천·실제·S&P 500을 같은 칸에 놓는다. log는 이 계좌의 온전한 추천 줄들."""
-    clk, fxs, bars, ma, books = ctx['clk'], ctx['fxs'], ctx['bars'], ctx['ma'], ctx['books']
-    rules = {'fx': '셋 다 원화로 바꿔 셉니다.', 'div': '배당은 셋 다 다시 넣은 것으로 셉니다.', 'cost': '사고판 금액의 0.1%를 비용으로 뺍니다. 세금은 셋 다 빼지 않았습니다.', 'need': SHORT, 'long': LONG}
-    first = log[0]['buy_day']
-    wait = {'state': '시작 전', 'start': first, 'n': 0, 'days': [], 'rec': [], 'mine': [], 'spy': [], **rules}
-    mk, evs = log[0]['market'], []
-    for r in log:
-        w = weights(r, ma)
+def perf(L, a, log, ctx):
+    """추천·실제·S&P 500을 같은 칸에 놓는다. log는 이 계좌의 온전한 추천 줄들. 미국 계좌의 칸은 미국 거래일, 국내 계좌의 칸은 국내 거래일이다."""
+    mk, fxs, bars, books, nm = log[0]['market'], ctx['fxs'], ctx['bars'], ctx['books'], ctx['names']
+    cl = ctx['cells'][mk]
+    day = (lambda c: c[1]) if mk == 'US' else (lambda c: c[0])
+    evs = []
+    for r in effective(log):
+        w = weights(r, ctx['alts'])
         if w is None:
             break
-        if evs and evs[-1][0] >= r['buy_day']:      # 사기 전에 다시 정한 추천은 앞 것을 대신함
-            evs.pop()
         evs.append((r['buy_day'], w))
-    if not evs or not clk:
+    rules = {'fx': '셋 다 원화로 바꿔 셉니다.', 'div': '배당은 셋 다 다시 넣은 것으로 셉니다.', 'cost': '사고판 금액의 0.1%를 비용으로 뺍니다. 세금은 셋 다 빼지 않았습니다.',
+             'how': '추천은 정한 날의 종가에 산 것으로 셉니다. 그날 3% 넘게 오른 종목은 다음 거래일로 미룹니다.', 'spy_is': 'S&P 500은 이 지수를 따라가는 ETF(SPY)를 같은 날 산 것으로 셉니다.', 'need': SHORT, 'long': LONG}
+    wait = {'state': '시작 전', 'start': (evs[0][0] if evs else effective(log)[0]['buy_day']), 'n': 0, 'days': [], 'rec': [], 'mine': [], 'spy': [], **rules}
+    ticks = [day(c) for c in cl]
+    if not evs or evs[0][0] not in ticks[1:]:
         return wait
-    names = {t for _, w in evs for t in w}
-    px = {t: {d: b['a'] for d, b in (bars.get(t) or {}).items()} for t in names | {'SPY'}}
-    raw = {t: {d: b['c'] for d, b in (bars.get(t) or {}).items()} for t in names}
-    us = sorted(d for d in px['SPY'] if d in ctx['fxd'])
-    last = clk[-1]
-    ticks = [k for k, _, ok in clk if ok] if mk == 'KR' else [d for d in us if d <= last[1]]
-    fx = {k: 1.0 for k in ticks} if mk == 'KR' else ctx['fxd']
-    nav = walk(evs, ticks, px, raw, fx)
-    key = (lambda c: c[0]) if mk == 'KR' else (lambda c: c[1])
-    i0 = next((i for i, c in enumerate(clk) if nav and key(c) >= min(nav)), None)
-    if i0 is None:
+    names, own = {t for _, w in evs for t in w}, (lambda c: c[1]) if mk == 'US' else (lambda c: c[0])
+    ser = lambda t, f, key: {day(c): bars[t][key(c)][f] for c in cl if key(c) in (bars.get(t) or {})}   # noqa: E731
+    fx = {day(c): fxs[c[1]] for c in cl}
+    nav = walk(evs, ticks, {t: ser(t, 'a', own) for t in names}, {t: ser(t, 'c', own) for t in names}, fx if mk == 'US' else dict.fromkeys(ticks, 1.0))
+    sp = walk([(evs[0][0], {'SPY': 1.0})], ticks, {'SPY': ser('SPY', 'a', lambda c: c[1])}, {'SPY': ser('SPY', 'c', lambda c: c[1])}, fx)
+    i0 = ticks.index(evs[0][0])
+    n = 0
+    while i0 + n < len(ticks) and ticks[i0 + n] in nav and ticks[i0 + n] in sp:
+        n += 1
+    if not n:
         return wait
-    # 추천
-    n1 = i0
-    while n1 + 1 < len(clk) and key(clk[n1 + 1]) in nav:
-        n1 += 1
-    order, steps = sorted(nav), []
-    for i in range(i0 + 1, n1 + 1):
-        v0, g = nav[key(clk[i - 1])][0], {}
-        for d in order:
-            if key(clk[i - 1]) < d <= key(clk[i]):
-                for t, x in nav[d][1].items():
-                    g[t] = g.get(t, 0) + x / v0
-        if i == i0 + 1:      # 첫날 사는 비용은 첫 칸에서
-            c0 = nav[key(clk[i0])][1].get('비용', 0)
-            g = {t: x * v0 / (v0 - c0) for t, x in g.items()}
-            g['비용'] = g.get('비용', 0) + c0 / (v0 - c0)
-        steps.append((sum(g.values()), g))
-    rec, rby = chain(steps)
-    # S&P 500
-    s = [px['SPY'].get(u, 0) * fxs[u] for _, u, _ in clk[i0:n1 + 1]]
-    spy = [100.0] + [100 * x / s[0] * (1 - COST) for x in s[1:]]
-    out = {'start': clk[i0][0], 'buy_day': evs[0][0], 'days': [c[0] for c in clk[i0:n1 + 1]], 'rec': [round(x, 3) for x in rec], 'spy': [round(x, 3) for x in spy], 'mine': [], **rules}
-    # 실제 — 산 날의 가격 차이는 첫 칸 앞에서 끝나므로 한 칸 앞에서부터 따라가 현금만 맞춘다
-    mby, known = {}, False
-    if a in books:
-        j0 = max(0, i0 - 1)
-        sub = clk[j0:n1 + 1]
-        r, _ = D.account_rows(books[a], ctx['avgs'].get(a) or [], ctx['fills'], bars, sub, fxs)
-        got, known = real(r, cash_said(L, a), sub, fxs)
-        mine, mby = chain([(x, g) for i, x, g in got if i > i0 - j0])
-        out['mine'] = [round(x, 3) for x in mine]
-        e, start = r['edge'], next((x for x in (r['base'][k] + r['flow'][k] for k in range(i0 - j0 - 1, len(r['base'])) if k >= 0) if x > 0), 0)
-        if start:      # 산 날의 차이는 '종가부터'라는 같은 규칙 때문에 내 수익률에 들어 있지 않고, 그 뒤 매매의 차이는 들어 있음
-            out['fill'] = {'day1': round(sum(e[:i0 - j0]) / start * 100, 2), 'after': round(sum(e[i0 - j0:]) / start * 100, 2)}
-        out['apart'] = apart(L, a, books[a], clk[i0:n1 + 1], fxs, bars, {key(c): nav[key(c)][2] for c in clk[i0:n1 + 1]}, key, ctx['names'])
-    else:
+    n -= 1
+    out = {'start': ticks[i0], 'buy_day': evs[0][0], 'market': mk, **rules}
+    # 실제 계좌 — 산 날의 가격 차이는 첫 칸 앞에서 끝나고 비용만 첫 칸에 넣는다. 한 칸 앞에서부터 따라가 현금을 맞춘다
+    got, r, known, slack = [], None, False, 0.0
+    if a not in books:
         out['mine_why'] = '장부의 매매 기록이 지금 보유와 맞지 않아 실제 수익률을 계산하지 못했습니다.'
-    n = min(len(rec), len(out['mine']) or len(rec)) - 1
-    out['n'], out['cash_known'] = n, known
-    nm = ctx['names']
+    else:
+        r, _ = D.account_rows(books[a], ctx['avgs'].get(a) or [], ctx['fills'], bars, cl[i0 - 1:i0 + n + 1], fxs, raw=True)
+        got = real(r, cash_said(L, a), cl[i0 - 1:i0 + n + 1], fxs)
+        if not got:
+            out['mine_why'] = '보유 종목의 시세가 비어 실제 수익률을 계산하지 못했습니다.'
+        elif len(got) - 1 < n:      # 셋을 모두 같은 날까지만
+            n = len(got) - 1
+            out['cut'] = f'보유 종목의 시세가 {ticks[i0 + n]}까지만 있어 셋 다 그날까지 견줍니다.'
+        known, slack = bool(got) and all(x['known'] for x in got), 100 * sum(x['slack'] for x in got[1:])
+    ds = ticks[i0:i0 + n + 1]
+    (rec, rby), (spy, _) = chain(steps_of(nav, ds)), chain(steps_of(sp, ds))
+    mine, mby = [], {}
+    if got:
+        c = got[0]['g'].get('비용', 0)
+        mine, mby = chain(with_cost([(x['r'], x['g']) for x in got[1:]], c / (1 + got[0]['r'] - c)))
+        e, whole = r['edge'], next((x['i'] for x in got if r['base'][x['i'] - 1] + max(0, r['flow'][x['i'] - 1]) > 0), None)
+        if whole:      # 산 날의 차이는 '종가부터'라는 같은 규칙 때문에 내 수익률에 들어 있지 않고, 그 뒤 매매의 차이는 들어 있음
+            start = r['base'][whole - 1] + max(0, r['flow'][whole - 1])
+            out['fill'] = {'day1': round(e[0] / start * 100, 2), 'after': round(sum(e[1:]) / start * 100, 2)}
+    seg = cl[i0:i0 + n + 1]
+    diff = apart(L, a, books[a], seg, fxs, bars, [nav[d][2] for d in ds], day, nm) if got and known else None
+    out.update(days=ds, rec=[round(x, 3) for x in rec], spy=[round(x, 3) for x in spy], mine=[round(x, 3) for x in mine], n=n, cash_known=known, slack=round(slack, 2), apart=diff or [])
     out['by'] = sorted(({'t': t, 'name': nm.get(t, t), 'rec': round(rby.get(t, 0), 2), 'mine': round(mby.get(t, 0), 2), 'diff': round(rby.get(t, 0) - mby.get(t, 0), 2)}
                         for t in set(rby) | set(mby) if abs(rby.get(t, 0)) + abs(mby.get(t, 0)) >= 0.005), key=lambda x: -abs(x['diff']))
-    out['dd'] = {'rec': drop(rec[:n + 1]), 'spy': drop(spy[:n + 1]), 'mine': drop(out['mine'][:n + 1]) if out['mine'] else None}
-    out['won100'] = {k: round(out[k][n] * 10000) for k in ('rec', 'mine', 'spy') if len(out[k]) > n}
-    out['ready'] = {'short': day_after(clk, i0, SHORT), 'long': day_after(clk, i0, LONG)}
-    out['band'] = {'mine': band(rec[:n + 1], out['mine'][:n + 1]) if out['mine'] else None, 'spy': band(rec[:n + 1], spy[:n + 1])}
-    out['keep'] = kept_as_was(L, a, log[0]['logged'], books.get(a), clk[i0:n1 + 1], fxs, bars)
-    if n >= 1 and out['mine']:      # 날마다의 차이가 추천이 움직인 크기의 10분의 1도 안 되면 추천대로 들고 계신 것
-        go = [rec[i] / rec[i - 1] - 1 for i in range(1, n + 1)]
-        off = [x - (out['mine'][i] / out['mine'][i - 1] - 1) for i, x in enumerate(go, 1)]
-        same = sum(map(abs, off)) <= 0.1 * sum(map(abs, go)) and max(map(abs, off)) < 0.005
-    else:
-        same = False
+    dd = {'rec': drop(rec), 'spy': drop(spy), 'mine': drop(mine) if mine else None}
+    out['dd'] = {k: x if x is None else round(x, 1) for k, x in dd.items()}
+    out['won100'] = {k: round(x[-1] * 10000) for k, x in (('rec', rec), ('mine', mine), ('spy', spy)) if x}
+    out['ready'] = {'short': shift(ds[0], mk, SHORT), 'long': shift(ds[0], mk, LONG)}
+    wide = {'mine': band(rec, mine) if mine else None, 'spy': band(rec, spy)}
+    ahead = {'mine': lead(rec, mine) if mine else None, 'spy': lead(rec, spy)}
+    out['band'], out['lead'] = ({k: x if x is None else round(x, 1) for k, x in o.items()} for o in (wide, ahead))
+    out['keep'] = kept_as_was(L, a, log[0]['logged'], books.get(a), seg, fxs, bars)
+    same = n >= 1 and diff == []      # 날마다의 비중이 추천과 3%p 안으로 같았을 때만
     out['state'] = '같이 가는 중' if same else '기록 짧음' if n < SHORT else '앞뒤만' if n < LONG else '판정 가능'
-    out['ahead'] = verdict(out, n)
+    out['ahead'], out['ahead_why'] = verdict(n, ahead['mine'], wide['mine'], dd, known, slack, same)
     if out['ahead'].endswith('나음'):
         out['note'] = '1년 남짓의 기록으로 본 잠정 평가입니다. 3년은 지나야 실력인지 운인지 가려집니다.'
     return out
 
 
+def verdict(n, ahead, wide, dd, known, slack, same):
+    """추천이 내 계좌보다 어떤가 → (모름 | 비슷함 | 추천이 앞섬 | 내가 앞섬 | 추천이 나음 | 내가 나음, 모르는 이유). '나음'은 LONG이 지나고, 우연의 폭을 넘고, 더 깊이 떨어지지도 않은 때만."""
+    if ahead is None:
+        return '모름', '실제 수익률을 계산하지 못했습니다.'
+    if same:
+        return '모름', '추천대로 들고 계셔서 견줄 차이가 없습니다.'
+    if not known:
+        return '모름', '이 계좌의 현금을 몰라 실제 수익률을 끝까지 맞추지 못했습니다.'
+    if n < SHORT or wide is None:
+        return '모름', f'{SHORT}거래일이 쌓이기 전에는 앞뒤를 말하지 않습니다.'
+    if slack >= abs(ahead):
+        return '모름', '사고판 값을 모르는 매매가 있어 앞뒤가 뒤집힐 수 있습니다.'
+    if abs(ahead) <= wide:
+        return '비슷함', ''
+    won, lost = ('rec', 'mine') if ahead > 0 else ('mine', 'rec')
+    return ('추천이 ' if ahead > 0 else '내가 ') + ('나음' if n >= LONG and dd[won] >= dd[lost] else '앞섬'), ''
+
+
 def kept_as_was(L, a, at, book, clk, fxs, bars):
-    """첫 추천 직전에 들고 있던 것을 그대로 두었다면(처음 = 100). 장부로 알 수 없으면 빈 목록 — '추천에 따라 바꾼 것이 도움이 되었나'의 비교 상대."""
-    if not book or not clk:
+    """첫 추천 직전에 들고 있던 것을 그대로 두었다면(처음 = 100). 보유나 현금을 장부로 알 수 없으면 빈 목록 — '추천에 따라 바꾼 것이 도움이 되었나'의 비교 상대."""
+    t0 = D.ts_of(at)
+    c = next((x for t, x in reversed(cash_said(L, a)) if t <= t0), None)
+    if not book or not clk or c is None:
         return []
-    t0, q = D.ts_of(at), dict(book['first'][1])
+    q = dict(book['first'][1])
     for st in book['steps']:
         if st[0] <= t0:
             q.update({t: n for t, (_, n) in st[2].items()})
-    c = next((x for t, x in reversed(cash_said(L, a)) if t <= t0), {})
 
     def one(t, i, f):
         k, u, _ = clk[i]
@@ -583,10 +893,10 @@ def kept_as_was(L, a, at, book, clk, fxs, bars):
     return [round(100 * x / out[0], 3) for x in out] if out and out[0] > 0 else []
 
 
-def apart(L, a, book, clk, fxs, bars, rec, key, nm):
-    """추천과 다르게 들고 있던 때 [{t, name, side 덜 담음|더 담음, from, to(지금도면 None), avg(%p)}] — 비중 차이가 3%p를 넘은 날이 이어진 동안을 한 줄로."""
+def apart(L, a, book, clk, fxs, bars, rec, day, nm):
+    """추천과 다르게 들고 있던 때 [{t, name, side 덜 담음|더 담음, from, to(지금도면 None), avg(%p)}] — 비중 차이가 3%p를 넘은 날이 이어진 동안을 한 줄로. 시세가 비어 비중을 모르면 None."""
     q, steps, said, days = dict(book['first'][1]), list(book['steps']), cash_said(L, a), []
-    for k, u, _ in clk:
+    for (k, u, _), r in zip(clk, rec):
         at = dt.datetime.fromisoformat(k + 'T15:30').replace(tzinfo=B.KST)
         while steps and steps[0][0] <= at:
             q.update({t: n for t, (_, n) in steps.pop(0)[2].items()})
@@ -595,12 +905,11 @@ def apart(L, a, book, clk, fxs, bars, rec, key, nm):
         for t, n in q.items():
             b = (bars.get(t) or {}).get(k if D.is_kr(t) else u)
             if n > 0 and not b:
-                return []
+                return None
             if n > 0:
                 v[t] = n * b['c'] * (1 if D.is_kr(t) else fxs[u])
         tot = sum(v.values())
-        r = rec[key((k, u, _))]
-        days.append((k, {t: (v.get(t, 0) / tot if tot else 0) * 100 - r.get(t, 0) * 100 for t in set(v) | set(r)}))
+        days.append((day((k, u, _)), {t: (v.get(t, 0) / tot if tot else 0) * 100 - r.get(t, 0) * 100 for t in set(v) | set(r)}))
     out = []
     for t in sorted({t for _, x in days for t in x}):
         run = None
@@ -617,56 +926,41 @@ def apart(L, a, book, clk, fxs, bars, rec, key, nm):
     return sorted(out, key=lambda x: (x['to'] is not None, -abs(x['avg'])))
 
 
-def verdict(p, n):
-    """추천이 내 계좌보다 어떤가: 모름 | 추천이 앞섬 | 내가 앞섬 | 비슷함(우연의 폭 안) | 추천이 나음 | 내가 나음. '나음'은 LONG이 지나고, 폭을 넘고, 더 깊이 떨어지지도 않은 때만."""
-    if not p['mine'] or n < SHORT or p['state'] == '같이 가는 중' or p['band']['mine'] is None:
-        return '모름'
-    d = p['rec'][n] - p['mine'][n]
-    if abs(d) <= p['band']['mine']:
-        return '비슷함'
-    won, lost = ('rec', 'mine') if d > 0 else ('mine', 'rec')
-    sure = n >= LONG and p['cash_known'] and p['dd'][won] >= p['dd'][lost] - 1
-    return ('추천' if d > 0 else '내') + ('이 ' if d > 0 else '가 ') + ('나음' if sure else '앞섬')
-
-
-def day_after(clk, i0, n):
-    """시작 칸에서 n거래일 뒤의 날짜."""
-    if i0 + n < len(clk):
-        return clk[i0 + n][0]
-    return D.ahead(clk[-1][0], i0 + n - len(clk) + 1)[-1]
-
-
 # ───────────── 화면 자료 ─────────────
 def gap(L, a, r, w, ctx, now):
+    """지금 비중과 추천의 차이. 오늘 칸의 종가가 없는 종목이 있으면 계산하지 않고, 현금을 모르면 주식끼리의 비중(part)만 낸다."""
     v = (((B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}).get('accounts') or {}).get(a)) or {}
-    clk, fxs, bars, nm = ctx['clk'], ctx['fxs'], ctx['bars'], ctx['names']
-    if not clk:
-        return {'asof': None, 'cash': None, 'rows': [], 'reason': '시세나 환율을 읽지 못해 지금 비중을 계산하지 못했습니다.'}
-    k, u, _ = clk[-1]
-    val, miss = {}, []
+    us, kr, fxs, bars, nm = ctx['cells']['US'], ctx['cells']['KR'], ctx['fxs'], ctx['bars'], ctx['names']
+    none = {'asof': None, 'cash': None, 'rows': []}
+    if not us or not kr:
+        return {**none, 'reason': '시세나 환율을 읽지 못해 지금 비중을 계산하지 못했습니다.'}
+    u, k = us[-1][1], kr[-1][0]
+    val, c = {}, v.get('cash') or {}
     for h in v.get('holdings') or []:
         t = h['ticker']
-        b = bars.get(t) or {}
-        d = max((x for x in b if x <= (k if D.is_kr(t) else u)), default=None)
-        if d is None:
-            miss.append(t)
-            continue
-        val[t] = val.get(t, 0) + float(h['qty']) * b[d]['c'] * (1 if D.is_kr(t) else fxs[u])
-    c = v.get('cash') or {}
+        b = (bars.get(t) or {}).get(k if D.is_kr(t) else u)
+        if not b:
+            return {**none, 'asof': k if D.is_kr(t) else u, 'reason': '오늘 시세가 빠진 종목이 있어 지금 비중을 계산하지 못했습니다.'}
+        val[norm(t)] = val.get(norm(t), 0) + float(h['qty']) * b['c'] * (1 if D.is_kr(t) else fxs[u])
+    if not val and not c:
+        return {**none, 'reason': '보유 기록이 없습니다.'}
     cash = sum(float(x) * (fxs[u] if q == 'USD' else 1) for q, x in c.items() if q in ('KRW', 'USD'))
-    tot = sum(val.values()) + cash
-    if miss or tot <= 0:
-        return {'asof': k, 'cash': None, 'rows': [], 'reason': '시세가 빠진 종목이 있어 지금 비중을 계산하지 못했습니다.' if miss else '보유 기록이 없습니다.'}
-    now_w = {t: x / tot * 100 for t, x in val.items()}
-    if c:
+    tot, stock = sum(val.values()) + cash, sum(val.values())
+    now_w = {t: x / tot * 100 for t, x in val.items()} if c and tot else {}
+    if c and tot:
         now_w[CASH] = cash / tot * 100
     rec = {t: x * 100 for t, x in (w or {}).items()}
-    if rec and sum(rec.values()) < 99.9:
+    if rec and sum(rec.values()) < 99.995:
         rec[CASH] = 100 - sum(rec.values())
-    rows = [{'t': t, 'name': nm.get(t, t), 'rec': round(rec.get(t, 0), 1) if r else None, 'now': round(now_w.get(t, 0), 1),
-             'diff': round(now_w.get(t, 0) - rec.get(t, 0), 1) if r else None} for t in sorted(set(rec) | set(now_w), key=lambda t: (-rec.get(t, 0), -now_w.get(t, 0)))]
+    one = lambda x: None if x is None else round(x, 1)   # noqa: E731
+    rows = [{'t': t, 'name': nm.get(t, t), 'rec': one(rec.get(t, 0)) if w else None, 'now': one(now_w.get(t, 0)) if c else None, 'part': one(val[t] / stock * 100) if val.get(t) else None,
+             'diff': one(now_w.get(t, 0) - rec.get(t, 0)) if w and c else None} for t in sorted(set(rec) | set(now_w) | set(val), key=lambda t: (-rec.get(t, 0), -val.get(t, 0)))]
     if not r:
         why = ''
+    elif not w:
+        why = '추천에 미리 정한 조건이 있어 그날 종가가 나온 뒤에 비중을 견줍니다.'
+    elif not c:
+        why = '이 계좌의 현금을 몰라 전체에서 차지하는 비중은 계산하지 않았습니다. 주식끼리의 비중만 보여 드립니다.'
     elif close_at(r['buy_day'], r['market']) > now:
         d = dt.date.fromisoformat(r['buy_day'])
         why = f'추천은 {d.month}월 {d.day}일에 사는 것입니다. 그 전이라 지금은 비중이 다릅니다.'
@@ -674,7 +968,7 @@ def gap(L, a, r, w, ctx, now):
         why = '추천과 거의 같게 들고 계십니다.'
     else:
         why = '추천과 다르게 들고 계십니다. 아래 수익률은 두 쪽을 따로 셉니다.'
-    return {'asof': k, 'cash': bool(c), 'rows': rows, 'reason': why}
+    return {'asof': u if all(not D.is_kr(t) for t in val) else k, 'cash': bool(c), 'rows': rows, 'reason': why}
 
 
 def moves(prev, r, nm):
@@ -690,20 +984,21 @@ def earn_days(hub, names, today):
         c = d.get('cols') or []
         for x in d.get('rows') or []:
             x = dict(zip(c, x))
-            if x.get('symbol') in names and x.get('date', '') >= today and x['date'] < out.get(x['symbol'], ('9',))[0]:
-                out[x['symbol']] = (x['date'], (d.get('hour_codes') or {}).get(x.get('hour'), '미정'))
+            t = norm(x.get('symbol'))
+            if t in names and x.get('date', '') >= today and x['date'] < out.get(t, ('9',))[0]:
+                out[t] = (x['date'], (d.get('hour_codes') or {}).get(x.get('hour'), '미정'))
     return out
 
 
 def watch(L, hub, r, j, ctx, now):
-    """이 추천을 바꿀 수 있는 다음 일정과 바꾸는 기준."""
-    out, nm = [], ctx['names']
+    """이 추천을 바꿀 수 있는 다음 일정과 바꾸는 기준. 원천을 못 읽은 것은 '아직'이 아니라 '모름'."""
+    out, nm, st = [], ctx['names'], B.load(pj(L, 'status.json'), {}) or {}
     if not r:
         return out
     why, held = why_of(j), [x['t'] for x in r['rows']]
-    blind = any(re.match('calendar|radar|press|사실', x) for x in (B.load(pj(L, 'status.json'), {}) or {}).get('bad') or [])      # 실적 원천을 못 읽은 동안은 '아직'이라 하지 않음
-    days = earn_days(hub, set(held), now.date().isoformat())
-    for t in held:
+    blind = any(re.match('calendar|radar|press|사실', x) for x in st.get('bad') or [])
+    days = earn_days(hub, set(held), today('US', now))
+    for t in held if r['market'] == 'US' else []:
         d = days.get(t)
         out.append({'date': d and d[0], 'kind': '실적', 't': t, 'what': f'{nm.get(t, t)} 실적 발표' + (f' ({d[1]})' if d and d[1] != '미정' else ''), 'line': (why.get(t) or {}).get('sell') or '',
                     'th': None, 'now': (why.get(t) or {}).get('now') or '', 'asof': r['logged'][:10], 'state': '아직' if d and not blind else '모름'})
@@ -716,7 +1011,7 @@ def watch(L, hub, r, j, ctx, now):
         pct = lambda x: f"{abs(x / m200 - 1) * 100:.1f}% {'위' if x >= m200 else '아래'}"   # noqa: E731
         out.append({'date': None, 'kind': '시장 국면', 't': None, 'what': '현금을 30%로 늘리는 신호',
                     'line': 'S&P 500의 한 주 마지막 종가와 50일선이 모두 200일선 아래인 상태가 2주 이어지면 켜집니다.' if not on else 'S&P 500의 한 주 마지막 종가가 2주 연속 200일선 위로 오면 꺼지고, 주식을 다시 100%로 채웁니다.',
-                    'th': '200일선', 'now': f'종가는 200일선보다 {pct(c)}, 50일선은 {pct(m50)}', 'asof': d, 'state': '닿음' if on else '가까움' if min(c, m50) < m200 * 1.01 else '아직'})
+                    'th': '200일선', 'now': f'종가는 200일선보다 {pct(c)}, 50일선은 {pct(m50)}', 'asof': d, 'state': '모름' if not risk_known(ma) else '닿음' if on else '가까움' if min(c, m50) < m200 * 1.01 else '아직'})
     for e in (B.load(os.path.join(L, 'wealth', 'cal.json'), {}) or {}).get('events') or []:
         if e.get('kind') == 'macro' and e.get('date', '') >= now.date().isoformat():
             out.append({'date': e['date'], 'kind': '매크로', 't': None, 'what': e.get('title') or '', 'line': '숫자가 나오면 다음 회의에서 이 추천에 주는 뜻을 따집니다.', 'th': None, 'now': '', 'asof': None, 'state': '아직'})
@@ -724,7 +1019,7 @@ def watch(L, hub, r, j, ctx, now):
 
 
 def context(L, hub, log, now, fetch=True, bars=None):
-    """시세·시계·장부를 한 번만 읽는다."""
+    """시세·시계·장부를 한 번만 읽는다. cells = 시장마다의 칸 [(한국 날짜, 미국 거래일, 굳었나)]: 미국은 미국 거래일마다 하나(그 장이 끝난 다음 날 15:30까지의 매매를 담음), 국내는 국내 거래일마다 하나."""
     books, bad = D.load_books(L, sold_out=True)
     for a, b in books.items():
         b['id'] = a
@@ -732,30 +1027,34 @@ def context(L, hub, log, now, fetch=True, bars=None):
     start = min([r['buy_day'] for r in log] + [now.date().isoformat()])
     d0 = (dt.date.fromisoformat(start) - dt.timedelta(days=10)).isoformat()
     since = (dt.date.fromisoformat(d0) - dt.timedelta(days=15)).isoformat()
+    last_us = PR.last_us_session(now).isoformat()
     if bars is None:
         bars = D.load_bars(hub, names, since, fetch)
         g = PR.get_daily(['^GSPC'], since=(now.date() - dt.timedelta(days=800)).isoformat(), app='wealth-acct', allow_fetch=fetch).get('^GSPC') or []
-        us = PR.last_us_session(now).isoformat()
-        idx = [(b['date'], b['close']) for b in g if b.get('close') and b['date'] <= us]
+        idx = [(b['date'], b['close']) for b in g if b.get('close') and b['date'] <= last_us]
         # 시세 창고가 비었거나 늦으면 허브가 따로 모아 둔 환율·지수로 — 둘 다 같은 원천의 확정 종가
         fx2, sp2 = D._px_raw(hub, 'FX_USDKRW') or {}, D._px_raw(hub, 'IDX_GSPC') or {}
         if fx2 and max(fx2) > max(bars.get('KRW=X') or {'': 0}):
             bars['KRW=X'] = {d: {'c': c, 'a': c, 'o': c, 'lo': c, 'hi': c} for d, c in fx2.items() if d >= since} | (bars.get('KRW=X') or {})
         if sp2 and max(sp2) > (idx[-1][0] if idx else ''):
-            idx = sorted(({d: c for d, c in sp2.items() if d <= us} | dict(idx)).items())
+            idx = sorted(({d: c for d, c in sp2.items() if d <= last_us} | dict(idx)).items())
     else:
-        idx = sorted((d, b['c']) for d, b in (bars.get('^GSPC') or {}).items())
+        idx = sorted((d, b['c']) for d, b in (bars.get('^GSPC') or {}).items() if d <= last_us)
     fxd, rate, last = {}, bars.get('KRW=X') or {}, None
     for d in sorted(set(rate) | set(bars.get('SPY') or {})):
         last = (d, rate[d]['c']) if d in rate else last
         if last and (dt.date.fromisoformat(d) - dt.date.fromisoformat(last[0])).days <= 4:
             fxd[d] = last[1]
-    clk = []
+    have = lambda u: u in fxd and u in (bars.get('SPY') or {})   # noqa: E731
+    kr, us, d = [], [], shift(d0, 'US', -1)
     for c in D.clock(d0, now):
-        if c[1] not in fxd or c[1] not in (bars.get('SPY') or {}):
+        if not c[2] or not have(c[1]):
             break
-        clk.append(c)
-    return {'books': books, 'bad': bad, 'bars': bars, 'clk': clk, 'fxs': fxd, 'fxd': fxd, 'ma': averages(idx), 'names': names_of(L), 'avgs': D.load_avgs(L),
+        kr.append(c)
+    while (d := shift(d, 'US')) <= last_us and have(d):
+        us.append(((dt.date.fromisoformat(d) + dt.timedelta(days=1)).isoformat(), d, True))
+    ma = averages(idx)
+    return {'books': books, 'bad': bad, 'bars': bars, 'cells': {'US': us, 'KR': kr}, 'fxs': fxd, 'ma': ma, 'alts': settle_alts(L, log, ma), 'names': names_of(L), 'avgs': D.load_avgs(L),
             'fills': B.read_jsonl(os.path.join(L, 'wealth', 'db', 'fills.jsonl'))}
 
 
@@ -764,77 +1063,114 @@ def meetings(L):
     out = []
     for p in sorted(glob.glob(pj(L, 'meet', '*', 'ask.json'))):
         if not os.path.exists(os.path.join(os.path.dirname(p), 'applied.json')):
-            out.append(B.load(p, {}) or {})
+            m = B.load(p)
+            out.append(m if isinstance(m, dict) else {'key': os.path.basename(os.path.dirname(p)), 'accounts': [], 'signals': [], 'at': B.stamp(), 'step': '읽지 못함'})
     return out
+
+
+def paused(hub):
+    return (B.load(os.path.join(hub, 'core', 'wealth', 'acct_gate.json'), {}) or {}).get('paused') is True
+
+
+BROKEN = '추천 기록이 고쳐졌거나 빠졌습니다. 확인이 끝날 때까지 추천과 매수 안내를 멈춥니다.'
+
+
+def state_of(a, r, j, w, whole, off, here, held, kept):
+    """추천 한 줄의 상태와 멈춘 이유 → (state, why). 상태가 '추천'이 아니면 화면은 사라는 안내를 하지 않는다."""
+    last = next((x for x in reversed(kept) if x.get('account') == a and str(x.get('at')) > r['logged']), {})
+    if not whole:
+        return '다시 보는 중', BROKEN
+    if j is None:
+        return '다시 보는 중', '추천의 이유를 적은 글이 기록과 달라 확인하고 있습니다.'
+    if off:
+        return '보류', '추천을 잠시 멈춰 두었습니다.'
+    if here:
+        return '다시 보는 중', '새 소식이 있어 추천이 아직 맞는지 다시 보고 있습니다.'
+    if a in held:
+        return '보류', '새로 정한 내용에 확인할 것이 있어 확인이 끝날 때까지 멈춥니다.'
+    if last.get('held'):
+        return '보류', '지난 회의에서 자료가 모자라 답을 미뤘습니다. 다시 보기 전까지 새로 사지 않습니다.'
+    if w is None:
+        d = dt.date.fromisoformat(r['alt'][0]['on'])
+        return '조건 기다림', f'{d.month}월 {d.day}일 S&P 500 종가를 보고 한 번에 살지, 일부만 살지 정합니다.'
+    return '추천', ''
 
 
 def build(L, hub, now=None, fetch=True, bars=None):
     now = now or B.now()
-    P, log = B.load(pj(L, 'purpose.json'), {}) or {}, lines(L, 'log.jsonl')
-    good = verify(log)
-    safe, ctx = log[:good], None
-    ctx = context(L, hub, safe, now, fetch, bars)
+    P = B.load(pj(L, 'purpose.json'), {}) or {}
+    safe, whole = read_log(L)
+    ctx, off = context(L, hub, safe, now, fetch, bars), paused(hub)
     nm, held, kept, opened = ctx['names'], B.load(pj(L, 'held.json'), {}) or {}, lines(L, 'decisions.jsonl'), meetings(L)
     out = {}
     for a, p in (P.get('accounts') or {}).items():
         mine = [r for r in safe if r['account'] == a]
         r = mine[-1] if mine else None
-        j = B.load(os.path.join(L, 'wealth', 'judgments', r['jid']), {}) or {} if r else {}
-        w = weights(r, ctx['ma']) if r else None
+        was = {x['id']: judged(L, x) for x in mine}
+        j0 = was[r['id']] if r else None
+        j, w = j0 or {}, weights(r, ctx['alts']) if r else None
         here = [m for m in opened if a in (m.get('accounts') or [])]
         ch = [{'at': x['logged'], 'kind': x['cause'].get('kind'), 'cause': {k: x['cause'].get(k) or '' for k in ('line', 'num', 'src')}, 'result': '바꿈', 'status': '반영함', 'means': x['cause'].get('means') or '',
-               'moves': moves(q, x, nm), 'why': jj.get('headline') or '', 'split': jj.get('split') or []}
-              for q, x in zip([None] + mine, mine) for jj in [B.load(os.path.join(L, 'wealth', 'judgments', x['jid']), {}) or {}]]
-        ch += [{'at': x['at'], 'kind': x.get('kind'), 'cause': x.get('cause') or {}, 'result': '그대로', 'status': '반영했고 그대로', 'means': x.get('means') or '', 'moves': [], 'why': x.get('why') or '', 'split': x.get('split') or []}
+               'moves': moves(q, x, nm), 'why': (was[x['id']] or {}).get('headline') or '', 'split': (was[x['id']] or {}).get('split') or []} for q, x in zip([None] + mine, mine)]
+        ch += [{'at': x['at'], 'kind': x.get('kind'), 'cause': x.get('cause') or {}, 'result': '보류' if x.get('held') else '그대로', 'status': '답을 미룸' if x.get('held') else '반영했고 그대로', 'means': x.get('means') or '', 'moves': [], 'why': x.get('why') or '', 'split': x.get('split') or []}
                for x in kept if x.get('account') == a]
         ch += [{'at': m['at'], 'kind': s.get('kind'), 'cause': {k: s.get(k) or '' for k in ('line', 'num', 'src')}, 'result': '보는 중', 'status': '아직 반영 전', 'means': '', 'moves': [], 'why': '', 'split': []}
                for m in here for s in m.get('signals') or [] if a in s.get('accounts', [a])]
-        rec = {'state': '준비 중'}
+        rec = {'state': '준비 중', 'stop': True, 'stop_why': '첫 추천을 정하고 있습니다.'}
         if r:
-            hit = [s for m in here for s in m.get('signals') or [] if a in s.get('accounts', [a])]
-            state = '다시 보는 중' if hit or a in held or good != len(log) else '추천'   # alt 조건의 종가를 기다리는 것은 다시 보는 것이 아님
+            hit = {s.get('t') for m in here for s in m.get('signals') or [] if a in s.get('accounts', [a])}
+            state, stop_why = state_of(a, r, j0, w, whole, off, here, held, kept)
             y = why_of(j)
-            rows = [{'t': x['t'], 'name': nm.get(x['t'], x['t']), 'w': round((w or {}).get(x['t'], x['w'] / 100) * 100, 1), 'fit': x.get('fit') or (y.get(x['t']) or {}).get('fit') or '', 'hit': any(x['t'] == s.get('t') for s in hit)} for x in r['rows']]
+            rows = [{'t': x['t'], 'name': nm.get(x['t'], x['t']), 'w': round((w or {}).get(x['t'], x['w'] / 100) * 100, 1), 'fit': x.get('fit') or '', 'hit': x['t'] in hit} for x in r['rows']]
             days = [x for x in watch(L, hub, r, j, ctx, now) if x['date'] and x['kind'] == '실적']
-            rec = {'state': state, 'id': r['id'], 'jid': r['jid'], 'at': r['logged'], 'date': r['logged'][:10], 'buy_day': r['buy_day'], 'conf': j.get('confidence'), 'headline': j.get('headline') or '',
-                   'fit': j.get('fit') or {'ok': '모름', 'line': ''}, 'rows': rows, 'cash': round(100 - sum(x['w'] for x in rows), 1), 'why': {'tickers': y, 'all': j.get('why_all') or []}, 'split': j.get('split') or [],
-                   'stop': state == '다시 보는 중', 'unasked': [x['label'] for x in p.get('items') or [] if x.get('k') in MUST and not x.get('asked')],
-                   'alt': r.get('alt') or [], 'next': {'date': days[0]['date'], 'what': days[0]['what']} if days else None}
+            alt = [{**x, 'state': '기다림' if w is None else '걸림' if ctx['alts'][r['id']]['hit'] else '안 걸림', 'rows': [{'t': i['t'], 'w': round(i['w'] * x['k'], 1)} for i in r['rows']]} for x in r.get('alt') or []]
+            rec = {'state': state, 'stop': state != '추천', 'stop_why': stop_why, 'id': r['id'], 'jid': r['jid'], 'at': r['logged'], 'date': r['logged'][:10], 'buy_day': r['buy_day'], 'conf': j.get('confidence'), 'headline': j.get('headline') or '',
+                   'fit': j.get('fit') or {'ok': '모름', 'line': ''}, 'rows': rows, 'cash': round(max(0.0, 100 - sum((w or {}).get(x['t'], x['w'] / 100) * 100 for x in r['rows'])), 1), 'why': {'tickers': y, 'all': j.get('why_all') or []}, 'split': j.get('split') or [],
+                   'unasked': [x['label'] for x in p.get('items') or [] if x.get('k') in MUST and not x.get('asked')], 'alt': alt, 'next': {'date': days[0]['date'], 'what': days[0]['what']} if days else None}
         jid = r['jid'] if r else (sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', a, '*.json'))) or [''])[-1].replace(os.path.join(L, 'wealth', 'judgments', ''), '')
         day = re.search(r'/(\d{4})(\d\d)(\d\d)', jid)      # 모든 탭이 함께 읽을 판단 한 건 — 추천이 있으면 추천이 된 판단, 없으면 가장 새 판단
         out[a] = {'judged': {'jid': jid or None, 'date': '-'.join(day.groups()) if day else None}, 'purpose': {k: p.get(k) for k in ('line', 'items')}, 'rec': rec, 'gap': gap(L, a, r, w, ctx, now), 'changes': sorted(ch, key=lambda x: x['at'], reverse=True)[:40],
-                  'watch': watch(L, hub, r, j, ctx, now), 'perf': perf(a, mine, ctx, L) if mine else {'state': '시작 전', 'start': None, 'n': 0, 'days': [], 'rec': [], 'mine': [], 'spy': []}}
-    return {'v': 1, 'made': B.stamp(now), 'accounts': out, **({'broken': '추천 기록이 고쳐졌거나 빠졌습니다. 그 뒤의 추천과 채점은 확인이 끝날 때까지 멈춥니다.'} if good != len(log) else {})}
+                  'watch': watch(L, hub, r, j, ctx, now), 'perf': perf(L, a, mine, ctx) if mine else {'state': '시작 전', 'start': None, 'n': 0, 'days': [], 'rec': [], 'mine': [], 'spy': []}}
+    return {'v': 2, 'made': B.stamp(now), 'accounts': out, **({} if whole else {'broken': BROKEN})}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['sync', 'build', 'check'])
+    ap.add_argument('cmd', choices=['sync', 'build', 'check', 'allow'])
     ap.add_argument('--ledger', required=True)
     ap.add_argument('--hub', default=B.HUB)
     ap.add_argument('--out')
+    ap.add_argument('--jid')
+    ap.add_argument('--why', default='')
     ap.add_argument('--no-fetch', action='store_true')
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args()
     L, hub = os.path.realpath(a.ledger), os.path.realpath(a.hub)
     if a.cmd == 'check':
-        log = lines(L, 'log.jsonl')
-        n = verify(log)
-        back = rewound(L, log)
-        print(f'추천 기록 {len(log)}줄 · ' + ('앞서 올린 기록보다 줄었거나 다름' if back else '온전함' if n == len(log) else f'{n + 1}번째 줄부터 어긋남'))
-        sys.exit(back or n != len(log))
-    if a.cmd == 'sync':
-        new, held = sync(L, hub, dry=a.dry)
-        print(f'추천 기록: 더함 {len(new)} · 막힘 {len(held)}')
-        for x in held.values() if a.dry else []:
-            print('  ' + ' / '.join(x['why'] if isinstance(x, dict) else x))
-        return
-    v = build(L, hub, fetch=not a.no_fetch)
-    p = a.out or pj(L, 'view.json')
-    old = B.load(p, {}) or {}
-    if {**old, 'made': 0} != {**v, 'made': 0}:
-        B.write(p, v, mode=0o644)
-    print(f"계좌별 추천 자료: 계좌 {len(v['accounts'])} · 추천 있음 {sum(x['rec']['state'] != '준비 중' for x in v['accounts'].values())}")
+        log, whole = read_log(L)
+        print(f'추천 기록: 온전한 줄 {len(log)} · ' + ('온전함' if whole else '그 뒤가 고쳐졌거나 빠짐, 또는 깃의 앞 판과 다름'))
+        sys.exit(not whole)
+    with lock(L):
+        if a.cmd == 'allow':
+            j = B.load(os.path.join(L, 'wealth', 'judgments', a.jid or ''))
+            if not isinstance(j, dict) or shape(j) or len(a.why) < 10:
+                sys.exit('읽을 수 있는 판단 파일(--jid 계좌/파일.json)과 어느 협의체가 왜 정했는지(--why)가 있어야 함')
+            B.append_jsonl(pj(L, 'allow.jsonl'), {'jid': a.jid, 'jsha': digest(j), 'why': a.why, 'at': B.stamp()})
+            print('이 판단 한 장을 기록할 수 있게 함. 내용이 바뀌면 다시 해야 함')
+        elif a.cmd == 'sync':
+            if paused(hub):
+                sys.exit('멈춤 칸(acct_gate.json paused)이 켜져 있음')
+            new, held = sync(L, hub, dry=a.dry)
+            print(f'추천 기록: 더함 {len(new)} · 막힘 {len(held)}')
+            for x in held.values() if a.dry else []:
+                print('  ' + ' / '.join(x['why']))
+        else:
+            v = build(L, hub, fetch=not a.no_fetch)
+            p = a.out or pj(L, 'view.json')
+            old = B.load(p, {}) or {}
+            if {**old, 'made': 0} != {**v, 'made': 0}:
+                B.write(p, v, mode=0o644)
+            print(f"계좌별 추천 자료: 계좌 {len(v['accounts'])} · 추천 있음 {sum(x['rec']['state'] != '준비 중' for x in v['accounts'].values())}")
 
 
 if __name__ == '__main__':

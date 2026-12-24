@@ -188,8 +188,9 @@ def window(bars, t, seen, ts):
     return (mid, min(lo), max(hi)) if lo else None
 
 
-def account_rows(book, avgs, fills, bars, clk, fxs):
-    """계좌 하나 → {base 들고 있던 값, flow 그날 산 돈 − 판 돈, pnl 번 돈, lo·hi 폭}(원화, clk[1:]와 같은 칸), 판 가격을 모르는 매매 목록. 시세가 빠진 첫 칸에서 끊는다."""
+def account_rows(book, avgs, fills, bars, clk, fxs, raw=False):
+    """계좌 하나 → {base 들고 있던 값, flow 그날 산 돈 − 판 돈, pnl 번 돈, lo·hi 폭}(원화, clk[1:]와 같은 칸), 판 가격을 모르는 매매 목록. 시세가 빠진 첫 칸에서 끊는다.
+    raw: 들고 있던 값을 실제 종가로 세고 번 돈만 배당을 다시 넣은 비율로 센다(현금과 함께 셀 때 비중이 어긋나지 않게 — acct.py가 씀)."""
     q = dict(book['first'][1])
     steps = list(book['steps'])
 
@@ -202,7 +203,7 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
     at = [dt.datetime.fromisoformat(k + 'T15:30').replace(tzinfo=B.KST) for k, _, _ in clk]
     for st in apply_until(at[0]):
         q.update({t: n for t, (_, n) in st[2].items()})
-    out, unknown, by = {'base': [], 'flow': [], 'pnl': [], 'lo': [], 'hi': [], 'edge': []}, [], {}   # edge = 실제로 사고판 값과 그날 종가의 차이(값을 아는 매매만)
+    out, unknown, by = {'base': [], 'flow': [], 'pnl': [], 'lo': [], 'hi': [], 'edge': [], 'usd': []}, [], {}   # edge = 실제로 사고판 값과 그날 종가의 차이(값을 아는 매매만) · usd = 달러로 산 돈 − 판 돈
 
     def val(t, i, f='a'):
         k, u, settled = clk[i]
@@ -217,9 +218,10 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
         need = [t for t, n in q0.items() if n > 0] + [t for m in moves for t in m[2]]
         if any(val(t, i) is None or val(t, i - 1) is None for t in need):
             break
-        base = sum(n * val(t, i - 1) for t, n in q0.items() if n > 0)
-        got = {t: n * (val(t, i) - val(t, i - 1)) for t, n in q0.items() if n > 0}
-        lo = hi = flow = edge = 0.0
+        start = {t: n * val(t, i - 1, 'c' if raw else 'a') for t, n in q0.items() if n > 0}
+        base = sum(start.values())
+        got = {t: x * (val(t, i) / val(t, i - 1) - 1) for t, x in start.items()}
+        lo = hi = flow = edge = usd = 0.0
         for ts, seen, mv, key in moves:
             for t, (old, new) in mv.items():
                 k = 1 if is_kr(t) else fxs[clk[i][1]]
@@ -243,10 +245,12 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
                 edge += dq * (end - p * k) if known else 0
                 got['비용'] = got.get('비용', 0) - abs(dq) * p * k * COST
                 flow += dq * p * k
+                usd += 0 if is_kr(t) else dq * p
                 q[t] = new
         out['base'].append(round(base))
         out['flow'].append(round(flow))
         out['edge'].append(round(edge))
+        out['usd'].append(round(usd, 2))
         out['pnl'].append(round(sum(got.values())))
         for t, x in got.items():
             by.setdefault(t, {})[i - 1] = round(x)
@@ -415,7 +419,7 @@ def build(L, hub, now=None, fetch=True, bars=None):
     for a, b in books.items():
         r, un = account_rows(b, avgs.get(a) or [], fills, bars, clk, fxs)
         ask += un
-        r.pop('edge')      # 계좌별 추천(acct.py)만 씀
+        r.pop('edge'), r.pop('usd')      # 계좌별 추천(acct.py)만 씀
         acc.append({'id': a, **r})
     us_days = sorted(d for d in bars.get('SPY') or {} if min(starts) <= d <= clk[-1][1])
 
