@@ -2128,6 +2128,10 @@
   },
   {
    "name": "top100-px",
+   "audit_daily_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 07:45·10:15는 skip_if로 끝나는 예비 칸 — 그날 한 번 돌았으면 놓침으로 세지 않음(slot_audit)",
+   "audit_daily": true,
+   "priority_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 우선순위가 없어 12/24 06:40 칸이 08:04에야 돎",
+   "priority": 5,
    "lane": "signal",
    "repo": "top100",
    "checkouts": [
@@ -3742,9 +3746,10 @@
   },
   {
    "name": "ui-probe-brief",
+   "priority_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 메모리 450MB라 큰 자리만 쓰는데 9·10순위 작업에 밀려 12/24 08:33·08:41 칸이 11:22까지 못 돎",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
-   "priority": 7,
+   "priority": 9,
    "cron": [
     "33 8 * * 2-6",
     "41 8 * * 2-6"
@@ -9457,8 +9462,9 @@
   },
   {
    "name": "research-hub",
+   "priority_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 두 자리가 차 있는 오전에 08:50·11:20 칸이 5순위로 밀려 빠짐(14초짜리 작업)",
    "lane": "signal",
-   "priority": 5,
+   "priority": 7,
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "10 6 * * *",
@@ -12794,6 +12800,8 @@
   },
   {
    "name": "fresh-propagate",
+   "priority_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 우선순위가 없어 밀린 정시 칸끼리 겨루면 맨 뒤 — 08:46·09:30 칸이 이틀 연속 빠짐",
+   "priority": 6,
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
@@ -13901,7 +13909,7 @@
   },
   {
    "lane": "quick",
-   "priority": 5,
+   "priority": 7,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {
@@ -13934,6 +13942,7 @@
     }
    ],
    "name": "wealth-ports-watch",
+   "priority_why": "12/24 API 실행기(금융 순환 남은 빈 곳 1310): 장부 잠금·자리 다툼에서 5순위로 밀려 12/24 08:40 칸이 11:22까지 못 돎",
    "cron": [
     "20 7 * * 2-5",
     "40 8 * * 2-5",
