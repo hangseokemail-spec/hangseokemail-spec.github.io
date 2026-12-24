@@ -25,7 +25,7 @@ const rk=[...Array(12)].map(()=>[]);for(let m=0;m<M;m++)[...Array(12).keys()].so
 const px=[-6.4,9.8,-3.1,4.2,12.6,7.7,-1.9,-8.8,2.4,-2.2,-5.6,-9.3],T=248,H=64,X=m=>64+m*68,Y=r=>T+r*H,WX=868;
 const say_=['첫째','둘째','셋째','넷째','다섯째','여섯째','일곱째','여덟째','아홉째','열째','열한째','열두째'];
 const bat=w=>(w.charCodeAt(w.length-1)-44032)%28>0;
-const cnt=['','한','두','세','네','다섯'];function sub(p,a,b){if(a==b)return p.every(q=>q==a)?'한 해 동안 자리가 바뀌지 않았다':'오르내린 끝에 처음 자리로 돌아왔다';const g=a>b?1:-1,st=p.map((q,m)=>m?(p[m-1]-q)*g:0),mx=Math.max(...st),L=st.map((v,m)=>v==mx?m+1:0).filter(Boolean);return `${L.join(', ')}월에 ${cnt[mx]} 계단${L.length>1?'씩':''} ${g>0?'올랐다':'내렸다'}`+(L.length==1?'. 가장 큰 걸음이다':'')}
+const cnt=['','한','두','세','네','다섯'];function sub(p,a,b){if(a==b)return p.every(q=>q==a)?'한 해 동안 자리가 바뀌지 않았다':'오르내린 끝에 처음 자리로 돌아왔다';const g=a>b?1:-1,st=p.map((q,m)=>m?(p[m-1]-q)*g:0),mx=Math.max(...st),L=st.map((v,m)=>v==mx?m+1:0).filter(Boolean);return `${L.join(', ')}월에 ${cnt[mx]} 계단${L.length>1?'씩':''} ${g>0?'올랐다':'내렸다'}`+(L.length==1?'. 한 달에 가장 많이 움직인 때다':'')}
 const G=el(s,'g');let k=1;
 function road(c,w,col,op){const p=rk[c];let d=`M0 ${Y(p[0])}H${X(0)}`;for(let m=1;m<M;m++){const a=X(m-1),b=X(m),q=(a+b)/2;d+=`C${q} ${Y(p[m-1])} ${q} ${Y(p[m])} ${b} ${Y(p[m])}`}d+=`H${WX}`;el(G,'path',{d,fill:'none',stroke:col,'stroke-width':w,opacity:op,'stroke-linejoin':'round'})}
 function draw(){G.innerHTML='';const p=rk[k],a=p[0],b=p[M-1],best=Math.min(...p);
@@ -38,7 +38,7 @@ let bm=1;for(let m=2;m<M;m++)if(Math.abs(p[m]-p[m-1])>Math.abs(p[bm]-p[bm-1]))bm
 el(G,'text',{x:44,y:92,'font-size':64,'font-weight':800,'letter-spacing':-3,fill:'#1b0f0a'},N[k]+(a==b?`, ${b+1}위 그대로`:`, ${a+1}위에서 ${b+1}위로`));
 el(G,'text',{x:46,y:134,'font-size':20,'font-weight':600},sub(p,a,b));
 for(let m=0;m<M;m++)el(G,'text',{x:X(m),y:196,'font-size':17,'text-anchor':'middle','font-weight':600},m+1+'월');
-[['점수',1144],['1월보다',1230],['한 달 주가',1336]].forEach(([t,x])=>el(G,'text',{x,y:196,'font-size':17,'text-anchor':'end','font-weight':600},t));
+[['점수',1144],['순위 변화',1230],['한 달 주가',1336]].forEach(([t,x])=>el(G,'text',{x,y:196,'font-size':17,'text-anchor':'end','font-weight':600},t));
 for(let c=0;c<12;c++){const r=rk[c][M-1],y=Y(r),on=c==k,u=rk[c][0]-r,g=el(G,'g',{style:'cursor:pointer'});el(g,'rect',{x:WX,y:y-H/2,width:1366-WX,height:H,fill:on?'#1b0f0a':'#fff'});const f=on?'#fff':'#1b0f0a';if(!on)el(g,'line',{x1:WX+24,x2:1336,y1:y+H/2,y2:y+H/2,stroke:'#1b0f0a',opacity:.16});
 el(g,'text',{x:WX+48,y:y+9,'font-size':25,'font-weight':800,'text-anchor':'middle',fill:on?'#ff9b80':'#c5300d'},r+1);el(g,'text',{x:WX+78,y:y+9,'font-size':25,'font-weight':on?800:600,fill:f},N[c]);el(g,'text',{x:1144,y:y+9,'font-size':25,'font-weight':700,'text-anchor':'end',fill:f},sc[c][M-1]);el(g,'text',{x:1230,y:y+8,'font-size':21,'text-anchor':'end',fill:f,'font-weight':600},u?(u>0?'▲ ':'▼ ')+Math.abs(u):'그대로');el(g,'text',{x:1336,y:y+8,'font-size':21,'text-anchor':'end','font-weight':600,fill:on?(px[c]>0?'#ff8f8f':'#9cc0ff'):px[c]>0?'#d3222a':'#1c57c9'},(px[c]>0?'+':'−')+Math.abs(px[c]).toFixed(1)+'%');
 g.addEventListener('pointerdown',()=>{k=c;draw()})}
