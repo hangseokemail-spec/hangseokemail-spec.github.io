@@ -5104,7 +5104,7 @@
      "message": "많이 본 리포트 {kst_date} {kst_hm}(서버)"
     }
    ],
-   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/ · 12/7 브리프(C 서버, RUNBOOK 판정 15): 하루 4번 08:47·11:57·21:27·23:27(계약 23:47은 chart-intraday 23:47과 무거운 작업 같은 칸이라 20분 당김, 13~21시 피함) · 12/8 19:01 하루 10편 규칙 — 원문 PDF는 더 받지 않음(목록만 공개 core/reports). 원문은 report-pick이 고른 10편만",
+   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/ · 12/7 브리프(C 서버, RUNBOOK 판정 15): 하루 4번 08:47·11:57·21:27·23:27(계약 23:47은 chart-intraday 23:47과 무거운 작업 같은 칸이라 20분 당김, 13~21시 피함) · 12/8 19:01 하루 10편 규칙 — 원문 PDF는 더 받지 않음(목록만 공개 core/reports). 원문은 report-pick이 고른 10편만 · 12/24 금융 신선도: 허브 기본 사본에서 길게 돌아(한도 20분) 다른 허브 작업을 막을 수 있어 제 사본(rep)",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -5112,7 +5112,8 @@
       "core/kick/core-reports.txt"
      ]
     }
-   ]
+   ],
+   "own_clone": "rep"
   },
   {
    "lane": "signal",
@@ -6670,7 +6671,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs drawdown,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -6679,12 +6680,13 @@
     ],
     "message": "서버 작업 로그 끝 {kst_hm}(서버)"
    },
-   "note": "12/1 O-hq-12월1일판단 ⑤: 깨우기 core/runner/kick/log-tail.txt로만 돎 — deploy-site.log 끝 80줄과 wrangler 기록의 오류 둘레를 허브로(긴 글자열·키 냄새 나는 줄은 가림)",
+   "note": "12/1 O-hq-12월1일판단 ⑤: 깨우기 core/runner/kick/log-tail.txt로만 돎 — deploy-site.log 끝 80줄과 wrangler 기록의 오류 둘레를 허브로(긴 글자열·키 냄새 나는 줄은 가림) · 12/24: 제 사본(ops) — 허브 기본 사본이 막힐 때도 원인을 볼 수 있게",
    "where": "server",
    "where_why": "서버 로그",
    "mem_mb": 20,
    "mem_src": "추정",
-   "priority": 10
+   "priority": 10,
+   "own_clone": "ops"
   },
   {
    "name": "runner-journal",
@@ -11846,7 +11848,8 @@
     }
    ],
    "need_1201": "아니오",
-   "note": "O-hq-리포트10: backlog.json who=gemini(+B가 36시간 안에 못 한 것)를 제미나이로 카드화, 회당 12편. 다 끝나면 할 일 없이 지나감"
+   "note": "O-hq-리포트10: backlog.json who=gemini(+B가 36시간 안에 못 한 것)를 제미나이로 카드화, 회당 12편. 다 끝나면 할 일 없이 지나감 · 12/24 금융 신선도: 허브 기본 사본에서 길게 돌아(한도 110분) 다른 허브 작업을 막을 수 있어 제 사본(gem)",
+   "own_clone": "gem"
   },
   {
    "name": "report-card-import",
