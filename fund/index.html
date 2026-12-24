@@ -119,6 +119,8 @@ body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1
 @media(min-width:1000px) and (max-width:1250px){.rk h1,.solo h1{font-size:28px}.rtop p,.solo .lead{font-size:14.5px;line-height:21px}}
 @media(max-height:560px){body{height:auto;min-height:100dvh;overflow:auto}main{min-height:560px;height:560px}}
 @media(prefers-reduced-motion:no-preference){.seg button{transition:background .16s}}
+.race{width:100%;border-collapse:collapse;font-size:15px}.race th{text-align:left;font-weight:500;padding:3px 0}.race td{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding:3px 0 3px 12px;white-space:nowrap}.race tr:last-child :is(th,td){font-weight:800}.rn{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--sub)}
+@media(min-width:1000px){.trust .col:has(.race){grid-template-rows:48px minmax(0,1fr) 48px auto auto}.trust .col:has(.race) h3:nth-of-type(2){border-top:2px solid var(--ink)}}
 </style></head><body data-v="rank"><i class="edge" aria-hidden="true"></i>
 <header><div class="logo"><a class="home" href="https://seoks.app/" aria-label="가판대로">‹<span> 가판대</span></a><a href="#">펀더멘털 저울</a></div>
 <div class="find"><input id="find" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-label="회사 찾기" placeholder="회사 이름이나 티커"><div id="hits" role="listbox"></div></div></header>
@@ -130,5 +132,5 @@ body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1
 <script src="textfit.js?v=84f20236d6" data-skip="#hits,.nums,header,footer,h1,h2,h3,.pl,.parts,.rk"></script>
 <script src="/core/ui/livequote.js?v=1"></script>
 <script src="band.js?v=95a8675064"></script>
-<script src="app.js?v=e688c90f91"></script>
+<script src="app.js?v=63bbff37bd"></script>
 </body></html>

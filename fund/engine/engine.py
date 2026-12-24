@@ -54,7 +54,11 @@ def shares(t, R, i=-1):
     k = pool._late_split(t, p)
     if t == 'BRK-B': return y[-1][1] * 1500 if y else None
     if y and (dt.date.fromisoformat(R[i]['end']) - D(y[-1][0])).days < 120 and (not s or t in BANK or s < y[-1][1] * k * .92): return y[-1][1] * k
-    if y and s: s = min(s, y[-1][1] * k * 1.06)
+    e = R[i].get('eps'); new = y and (D(R[i]['end']) - D(y[-1][0])).days < 400
+    if new and s and e and abs(e) < .25:   # 분기 주당순이익이 아주 작으면(예: 0.12달러) 반올림과 우선주 배당 때문에 되돌린 주식 수가 크게 틀린다. 앞 분기들의 희석 비율을 발행 주식 수에 곱한다
+        q = [r['sh'] / max((x for x in p['sh'] if x[0] <= r['end']), key=lambda x: x[0])[1] / k for r in R[max(0, (i % len(R)) - 6):i % len(R)] if r.get('sh') and r.get('eps') and abs(r['eps']) >= .25 and any(0 <= (D(r['end']) - D(x[0])).days < 120 for x in p['sh'])]
+        if len(q) >= 2 and .9 < st.median(q) < 1.2: s = y[-1][1] * k * st.median(q)
+    if new and s: s = min(s, y[-1][1] * k * 1.06)   # 발행 주식 수가 몇 해 전 것뿐이면 견주지 않는다
     return s
 
 
@@ -233,7 +237,7 @@ def moat(t, end, cs, asof):
     Q = ('버틸 돈', '고객이 남을 이유', '주주에게 남는 몫'); bad = [Q[i] for i, q in enumerate(r['q']) if q['a'] == 'check'] if r else []
     st = dict(none='아직 어닝콜을 읽지 않음', old='새 분기 어닝콜을 읽기 전', split='두 AI의 답이 갈림', solid='두 AI가 모두 탄탄하다고 봄').get(a) or ((bad[0] + ' 더 확인') if bad else '두 AI 모두 더 확인')
     say = dict(none='두 AI가 아직 어닝콜을 읽지 않았습니다.', old='새 분기 어닝콜을 다시 읽어야 합니다.', split='클로드와 아스트라의 답이 갈렸습니다.', solid='두 AI가 모두 탄탄하다고 봅니다.').get(a) or (f"두 AI 모두 {bad[0]}{'를' if bad[0].endswith('유') else '을'} 더 확인해야 한다고 봅니다." if bad else '두 AI 모두 더 확인해야 한다고 봅니다.')
-    return dict(moat=a == 'solid', read=dict(a=a, st=st, say=say) | ({} if not r or old else {k: r.get(k) for k in ('call', 'who', 'line', 'q', 'against', 'signal', 'up', 'brief', 're')}))
+    return dict(moat=a == 'solid', read=dict(a=a, st=st, say=say) | ({} if not r or old else {k: r.get(k) for k in ('call', 'who', 'line', 'q', 'against', 'signal', 'up', 'brief', 're', 'first')}))
 
 
 def decide(o):

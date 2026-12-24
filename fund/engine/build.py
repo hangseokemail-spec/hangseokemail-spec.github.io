@@ -2,13 +2,13 @@
 """화면이 읽을 자료: index.json(모든 회사 한 줄씩) + g0~g7.json(회사 자세히, 여덟 묶음) + 화면 파일. 발행할 것은 이 12개뿐이다.
 d/<티커>.json은 검사용. 판정은 앱 폴더의 record/<날짜>.json에 남겨 나중에 채점한다."""
 import datetime as dt, hashlib, json, os, shutil
-import band, engine, evolve, model, pool, report, score, when
+import band, engine, evolve, model, pool, report, score, track, when
 from panel import ttm
 
 def reads(r):
     """그날 쓰인 두 AI의 답을 날마다의 기록에 남긴다. a는 맞춘 결과, me는 클로드, as_는 아스트라가 세 물음(버틸 돈, 고객, 주주 몫)에 낸 답."""
     if not r or not r.get('q'): return dict(rd=dict(a=r['a'])) if r else {}
-    return dict(rd=dict(a=r['a'], call=r['call'], me=[q['me'] for q in r['q']], as_=[q['as_'] for q in r['q']]))
+    return dict(rd=dict(a=r['a'], call=r['call'], me=[q['me'] for q in r['q']], as_=[q['as_'] for q in r['q']]) | ({'first': r['first']} if r.get('first') else {}))   # first는 반대 증거를 놓고 다시 답하기 전의 답
 
 
 def r4(x): return round(x, 4) if isinstance(x, float) else [r4(v) for v in x] if isinstance(x, (list, tuple)) else {k: r4(v) for k, v in x.items()} if isinstance(x, dict) else x
@@ -63,12 +63,14 @@ def main(out, public=False):
             log[b['t']] |= dict(sb=s['buy']['value'], ss=s['sell']['value'], ar=s['areas'])   # 영역 점수도 남겨, 나중에 다른 몫으로 매긴 순위를 같은 날 자료로 견준다
     LR.sort(key=lambda r: -r['scores']['buy']['value'] if 'scores' in r else 1)
     json.dump(score.listing(LR, max(max(asof), min(until)), min(asof), now, f'{model.VERSION}/{engine.RULES}'), open(root + '/list.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
-    json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, score=score.VERSION, proof=score.PROOF, of=len(SC), sets=sets, evo=evolve.brief(), rec=report.REC, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    os.makedirs(root + '/record', exist_ok=True); json.dump(dict(rules=engine.RULES, model=model.VERSION, score=score.VERSION, date=today, v=log), open(f'{root}/record/{today}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    try: K = track.update(); tk = dict(n=K['days'][K['at']], since=K['start'], px=K.get('px'), sum=K.get('sum'), missed=K.get('missed'))   # 네 방법의 성적(SCORING.md). 시세 풀에 탈이 나도 화면은 만든다
+    except Exception as e: print('네 방법의 성적을 재지 못함:', repr(e)); tk = None
+    json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, score=score.VERSION, proof=score.PROOF, of=len(SC), sets=sets, evo=evolve.brief(), rec=report.REC, tk=tk, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for i, g in enumerate(G): json.dump(g, open(f'{out}/g{i}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for f in ('index.html', 'app.js', 'band.js', 'textfit.js'): shutil.copyfile(f'{root}/web/{f}', f'{out}/{f}')
     # 주소에 내용 지문을 붙여, 브라우저가 기억한 옛 스크립트가 새 화면과 섞이지 않게 한다
     h = open(out + '/index.html').read()
     for f in ('app.js', 'band.js', 'textfit.js'): h = h.replace(f'src="{f}"', f'src="{f}?v={hashlib.sha256(open(f"{out}/{f}", "rb").read()).hexdigest()[:10]}"')
     open(out + '/index.html', 'w').write(h)
-    os.makedirs(root + '/record', exist_ok=True); json.dump(dict(rules=engine.RULES, model=model.VERSION, score=score.VERSION, date=today, v=log), open(f'{root}/record/{today}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print(len(I), '개 회사,', sum(os.path.getsize(f'{out}/g{i}.json') for i in range(8)) // 1024, 'KB')
