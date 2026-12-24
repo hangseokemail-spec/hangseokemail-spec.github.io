@@ -49,5 +49,8 @@
  "shot": null,
  "demo": "demo.html",
  "by": "Q팀 전환",
- "rebuild": null
+ "rebuild": null,
+ "work": [
+  "그 밖의 앱/빈 화면과 알림"
+ ]
 }

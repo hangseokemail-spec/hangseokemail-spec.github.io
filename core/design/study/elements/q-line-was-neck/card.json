@@ -50,5 +50,9 @@
  "shot": null,
  "demo": "demo.html",
  "by": "Q팀 전환",
- "rebuild": null
+ "rebuild": null,
+ "work": [
+  "어린이 게임/첫 화면과 이름",
+  "수업과 과학/수업 여는 장"
+ ]
 }

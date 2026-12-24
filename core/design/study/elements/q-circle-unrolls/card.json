@@ -47,5 +47,9 @@
  "shot": null,
  "demo": "demo.html",
  "by": "Q팀 누리집",
- "rebuild": null
+ "rebuild": null,
+ "work": [
+  "수업과 과학/과정과 원리",
+  "수업과 과학/세포와 분자"
+ ]
 }
