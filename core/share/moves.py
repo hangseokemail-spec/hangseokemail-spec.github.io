@@ -62,7 +62,7 @@ def version(hub, app):
 
 def earned(facts, on, day):
     """그 회사가 그 무렵 낸 실적 발표의 이름. 열흘 넘게 떨어졌으면 다른 발표로 본다"""
-    got = [(abs(days(f['day'], day)), f['id']) for f in facts if f.get('kind') == 'earn' and f.get('on') == on and f.get('day')]
+    got = [(abs(days(f['day'], day)), f['id']) for f in facts if f.get('kind') == 'earn' and f.get('state') == '발표됨' and f.get('on') == on and f.get('day')]
     return min(got)[1] if got and min(got)[0] <= 10 else None
 
 
@@ -141,12 +141,17 @@ def run(hub, out=HERE, ver=None):
     b, last, d = load(out, 'board.json'), load(out, 'moves_last.json') or {}, load(out, 'moves.json') or {}
     if not b:
         raise SystemExit('게시판이 없습니다')
-    if last.get('made') and clock(last['made']) >= clock(b['made']):
+    old, facts = d.get('moves') or [], (load(out, 'facts.json') or {}).get('facts') or []
+    miss = [m for m in last.get('fresh') or [] if m['n'] > (d.get('seq') or 0)]      # 앞 회차가 moves.json을 못 적고 멈췄으면 그 줄부터 되찾는다
+    old += miss
+    if last.get('made') and clock(last['made']) >= clock(b['made']) and not miss:
         return d, []
-    old = d.get('moves') or []
+    for m in old:                                                 # 실적 발표가 사실 파일에 늦게 들어오면 이름을 뒤에 붙인다. 새 소식이 아니라서 번호는 그대로 둔다
+        if m['app'] == 'radar' and m['to'] and not m.get('fact') and (f := earned(facts, m['on'], m['to']['k'])):
+            m['fact'] = f
     ver = ver or {a: version(hub, a) for a in APPS}
-    got, new = compare(b, last, ver, (load(out, 'facts.json') or {}).get('facts') or [], old)
-    seq, seen = max([d.get('seq') or 0, last.get('seq') or 0]), {m['id'] for m in old}
+    got, new = compare(b, last, ver, facts, old) if not (last.get('made') and clock(last['made']) >= clock(b['made'])) else ([], last['apps'])
+    seq, seen = max(d.get('seq') or 0, last.get('seq') or 0), {m['id'] for m in old}
     fresh = []
     for m in got:
         if m['id'] not in seen:
@@ -158,11 +163,10 @@ def run(hub, out=HERE, ver=None):
         rows = [m for m in fresh if m['app'] == a]
         apps[a] = {'name': (x or GIVERS.get(a) or {}).get('name'), 'root': (x or GIVERS.get(a) or {}).get('root'), 'ok': bool(x) and x['state'] == '정상', 'state': x['state'] if x else '게시판에 없음', 'asof': (x or {}).get('asof'),
                    'until': (x or {}).get('until'), 'at': b['made'], 'n': (x or {}).get('n') or 0, 'new': len(rows), 'bad': None if x and x['state'] == '정상' else (x or {}).get('state') or '게시판에 없음'}
-    d = {'rules': 'moves/1', 'about': '앱의 답이 바뀐 것만 모은 줄. 회의를 여는 신호로만 쓰고, 어느 앱의 답도 바꾸지 않는다. 읽는 법은 moves.py 첫머리', 'made': b['made'], 'seq': seq, 'since': (old or fresh or [{}])[0].get('n'), 'apps': apps,
-         'notes': [m for m in old if days(m['at'], b['made']) <= KEEP] + fresh}
-    d['moves'] = d.pop('notes')
+    rows = [m for m in old if days(m['at'], b['made']) <= KEEP] + fresh
+    d = {'rules': 'moves/1', 'about': '앱의 답이 바뀐 것만 모은 줄. 회의를 여는 신호로만 쓰고, 어느 앱의 답도 바꾸지 않는다. 읽는 법은 moves.py 첫머리', 'made': b['made'], 'seq': seq, 'since': rows[0]['n'] if rows else None, 'apps': apps, 'moves': rows}
+    write(os.path.join(out, 'moves_last.json'), {'made': b['made'], 'seq': seq, 'apps': new, 'fresh': fresh or miss})      # 견준 상태와 새 줄을 먼저 함께 적는다. 여기서 멈춰도 다음 회차가 줄을 되찾는다
     save(out, d)
-    write(os.path.join(out, 'moves_last.json'), {'made': b['made'], 'seq': seq, 'apps': new})
     return d, fresh
 
 
