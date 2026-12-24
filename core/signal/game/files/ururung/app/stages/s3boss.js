@@ -5,7 +5,8 @@ import {shake,boom,hurt,say} from '../combat.js';import {Guard,late,lateRun,keep
 const B=MOVES.boss,CR=[{k:'L',n:'왼 어깨 갑옷',ang:1.25,add:'lines'},{k:'R',n:'오른 어깨 갑옷',ang:-1.25,add:'charge'},{k:'H',n:'이마 뿔',ang:0,add:'rain'}];
 const lump=()=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.6,0),new THREE.MeshLambertMaterial({color:0x5a3038,emissive:0xff4a10,emissiveIntensity:.55,flatShading:true}));return m};
 export class Boss extends Guard{
- constructor(){const g=X.M.bulga;if(!g.fit){fit(g.scene,5);g.fit=1}super({model:g.scene,clips:g.animations,h:5,r:1.8,parts:CR,hp:1033,pats:['sweep','spit','gulp']});this.go=4.6;this.play('roar',B.roar)}
+ constructor(){const g=X.M.bulga;if(!g.fit){fit(g.scene,5);g.fit=1}super({model:g.scene,clips:g.animations,h:5,r:1.8,parts:CR,hp:1033,pats:['sweep','spit','gulp']});for(const m of this.mats)m.userData.u.rim.value.setRGB(1.25,.6,.3); // 어두운 다리가 바닥에 묻히지 않게 주황 테두리
+  this.go=4.6;this.play('roar',B.roar)}
  pts(){const f=fwd(this.yaw),s=V(f.z,0,-f.x);for(const c of this.cr){if(!c.on)continue;const p=c.m.position;this.bone(B.bones[c.k],p);const o=B.off[c.k];p.addScaledVector(s,o[0]).addScaledVector(f,o[2]);p.y+=o[1];this.gem(c,c.k=='L'?-.6:c.k=='R'?.6:0)}}
  faint(){this.gulp=0;this.play('slam',B.down,{fade:.08})}
  calmDown(){super.calmDown();this.gulp=0}

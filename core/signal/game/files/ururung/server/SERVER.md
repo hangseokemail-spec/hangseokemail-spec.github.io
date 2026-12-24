@@ -1,4 +1,4 @@
-# 우르릉 사냥단 v0.5 서버 설치
+# 우르릉 사냥단 v0.6 서버 설치
 
 주소 https://ururung.seoks.app (DNS는 석스님이 12/24에 등록), 임시 주소 https://ururung.3-34-169-45.sslip.io. 꼬옥! 이불공방 서버를 본떴고 딸린 꾸러미가 없다(Node 22 이상, node:sqlite).
 

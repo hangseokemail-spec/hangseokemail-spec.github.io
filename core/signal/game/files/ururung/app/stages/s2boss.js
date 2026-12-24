@@ -2,13 +2,14 @@
 import * as THREE from 'three';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} from '../sound.js';import {BC,BR} from '../level.js';import {shake,boom,hurt,say,num} from '../combat.js';
 import {Guard,late,lateRun,keep,off,rockFall} from '../boss.js';import {shoot} from '../mobs.js';import {blastSoon} from '../brains.js';import {chunk,blade,icicle} from './s2ice.js';
-const PARTS=[{n:'왼 날개',ang:1.25,at:[1.35,2.75,.55],add:'gust'},{n:'오른 날개',ang:-1.25,at:[-1.35,2.75,.55],add:'hail'},{n:'얼음 왕관',ang:0,at:[0,3.9,.6],add:'twin'}];
+const PARTS=[{n:'왼 날개',ang:1.25,at:[1.2,3.5,-.15],lean:-.5,add:'gust'},{n:'오른 날개',ang:-1.25,at:[-1.2,3.5,-.15],lean:.5,add:'hail'},{n:'얼음 왕관',ang:0,at:[0,3.9,.3],lean:0,add:'twin'}];
 export class Boss extends Guard{
  constructor(){const g=X.M.owl.scene;if(!g.userData.fit){fit(g,4.6);g.userData.fit=1}super({model:g,h:4.6,r:1.6,turn:3.2,parts:PARTS,hp:950,size:1,pats:['blades','dive','blades','dive']});this.go=5;this.sp=2.8;this.fl=0;this.alt=.35;this.w1=.5;
   // 뼈 없이 날개를 접고 편다: 몸통에서 먼 점일수록 크게 돈다
   this.un={a:{value:0},b:{value:0}};for(const m of this.mats){const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.uniforms.wa=this.un.a;s.uniforms.wb=this.un.b;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wa,wb;').replace('#include <begin_vertex>','vec3 transformed=vec3(position);float ww=max(0.,abs(position.x)-WX);float sg=sign(position.x);transformed.y+=sin(wa)*ww;transformed.x-=sg*(1.-cos(wa))*ww;transformed.z-=wb*ww;'.replaceAll('WX',this.wx().toFixed(4)))};m.customProgramCacheKey=()=>'owl'}}
  wx(){let w=1;X.M.owl.scene.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();w=o.geometry.boundingBox.max.x}});return w*.34}
- pts(){const wy=Math.sin(this.un.a.value);for(const c of this.cr)if(c.on)c.at[1]=c.k0??=c.at[1];super.pts();for(const c of this.cr)if(c.on&&c.ang){c.m.position.y+=wy*.45}}
+ // 수정은 어깨와 이마에 박혀 있다. 몸이 기울면 함께 기울고, 날개 뿌리는 날갯짓을 조금 따라간다
+ pts(){const b=this.body,a=this.un.a.value;b.updateWorldMatrix(true,false);for(const c of this.cr)if(c.on){this.gem(c,c.lean+Math.sign(c.at[0])*a*.35);const p=c.m.position.set(...c.at);p.y+=c.at[0]?Math.sin(a)*.2:0;b.localToWorld(p);c.m.quaternion.setFromRotationMatrix(b.matrixWorld)}}
  faint(){this.alt=0;this.ghost=0}
  // 날갯짓, 떠 있는 높이, 기울기
  pose(dt){const st=this.st,down=st=='down',air=this.alt>1;this.y+=(this.alt+(down?0:Math.sin(G.t*2.6)*.16)-this.y)*Math.min(1,dt*(down?7:this.fall?16:5));const q=down?0:st=='tame'?1:air?1.25:.55;this.fl+=dt*(down?1:st=='tame'?15:air?17:7);
