@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-24T05:50+09:00",
+ "made": "2026-12-24T15:22+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -133,21 +133,6 @@
    "tickers": []
   },
   {
-   "id": "ix:cc0c134cf45e",
-   "index": "S&P 500",
-   "indexes": [
-    "S&P 500",
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "Who Joined the Nasdaq-100 and S&P 500 as the Reshuffle Went Live, and Who Exited?",
-   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQYXN2TzlIUnlGSzBaVUpTMS1DcW4xemFMU3JycXhPQy1ETjgzZ1JxUHI4NHY3N0U0clR1c042V3Q0WUVtVS14Z2hsLXp5aWozajl0YUtDY1FFdTVmRjVlZk8yZ3JZMUw5YnQ1RU9uTThWd2N6RkZRRno1THpNZEh2ME9iLXdCWFRpOUZYSjdaNzJLMk1rVnhCS2RXNDBNSDZMVXBQMERYcWxsTHJ2ZVNldUdkQ3hIMTFzWWdoTmo0RDVzUQ?oc=5",
-   "src": "kalkine.ca",
-   "pub": "2026-12-22T21:29+09:00",
-   "tickers": []
-  },
-  {
    "id": "ix:508d5569adbc",
    "index": "Nasdaq-100",
    "indexes": [
@@ -178,22 +163,6 @@
    "tickers": [],
    "rerun_of": "ix:b7a50542c41d",
    "pub_seen": "2026-12-22T21:28+09:00"
-  },
-  {
-   "id": "ix:bdfa03dc621b",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "Nasdaq-100 Reshuffle Takes Effect: Five In, Five Out Before Monday's Open",
-   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQQVBScm5hMDNaVm1jVkdKV043cGxoSlUwamlYUzhSYWQ5a21BaXZrSFhZRzNLdVpocmVWY1YyYWhYZFcwQWdiVy1KQmo4N3I3UVIxazBacDd6aTBJYmh6LUZPNkFOT2hzZ3dlNzdTNXZ2Uzk5elp5N0ZYeHhYclFFNkw3dDZ1Mk53YWpPWUNwUnFaMTJpZk9UUmdndEVZLVIyUXIxdUczR0MwdDZW?oc=5",
-   "src": "kalkine.com",
-   "pub": "2026-12-20T05:03+09:00",
-   "tickers": [],
-   "rerun_of": "ix:255498ff40c4",
-   "pub_seen": "2026-12-22T20:26+09:00"
   },
   {
    "id": "ix:dd1127c53796",
@@ -478,20 +447,6 @@
    "tickers": []
   },
   {
-   "id": "ix:3be741ad71b9",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "Nasdaq-100 Reconstitution 2026: Who Joined and Who Left",
-   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPUjlqQ0NSRkxLQlotdzJBdnZ2RG9PTlBoS3F6OG0zVWlPV0NIMmI5bU01N0Y2dV9ucHR1US01T3hCc3Z3V19aX0VwQVNnY3ZxZXROM1pNUFd1SzM0X2hkYnNBSjJqRkFvSTNFUC1hX1BfZ3Ytb3h5WjlXZXBYc2Q3SXZjSTRGUEk?oc=5",
-   "src": "Admirals",
-   "pub": "2026-12-21T23:11+09:00",
-   "tickers": []
-  },
-  {
    "id": "ix:a5fbb9eda5e6",
    "index": "Nasdaq-100",
    "indexes": [
@@ -586,20 +541,6 @@
    "pub_seen": "2026-12-21T21:01+09:00"
   },
   {
-   "id": "ix:2ea7445f8738",
-   "index": "S&P SmallCap 600",
-   "indexes": [
-    "S&P SmallCap 600"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "MIAX Selected to Join S&P SmallCap 600 Index",
-   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOa0NsaDZIMWhmZTVzaWpVRHk4VzRMb3ctY3RtUW9PMUpNNFhWM05tX0lVOXJVbjd4Y2JnMldRb3dXUmV2a3VJaFA2MXBLQ0VqaHZHeEQwZzhuQlBYVHdVVFJReGZxaERiY2lsVjRqN3hGUXlqYXUybk82OVpDS21WRERQQmk2M28xbUVmTU5PRQ?oc=5",
-   "src": "Quantisnow",
-   "pub": "2026-12-21T20:59+09:00",
-   "tickers": []
-  },
-  {
    "id": "ix:51a4011a5dad",
    "index": "Nasdaq-100",
    "indexes": [
@@ -630,20 +571,6 @@
    "pub_seen": "2026-12-21T20:55+09:00"
   },
   {
-   "id": "ix:107d6e0a582b",
-   "index": "S&P SmallCap 600",
-   "indexes": [
-    "S&P SmallCap 600"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "MIAX to Join S&P SmallCap 600 Index on Dec. 22",
-   "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOMEVGQ1FYdndHbThKYWVGM25DTXY4a2t3LVhnT1RDSURnV21oMnBEc0lrTWRZZlQ5SUZ4dFAtZFNXVG53bUFVVTN1R21XUVd2cnZKTTdBYWMzUmRHNXpEbjlvWE5YNHFUNUVSRkRZN1dOdUpVTmd3SnlEUEY3NkdKcWlEVV9ST0tIVGZUT1dVOG1LLVVkbGw2SklB?oc=5",
-   "src": "StockTitan",
-   "pub": "2026-12-21T20:45+09:00",
-   "tickers": []
-  },
-  {
    "id": "ix:38f92f89ff7f",
    "index": "Nasdaq-100",
    "indexes": [
@@ -656,22 +583,6 @@
    "src": "Yahoo Finance",
    "pub": "2026-12-21T20:44+09:00",
    "tickers": []
-  },
-  {
-   "id": "ix:8252fa206a86",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic Shares Fall More Than 2% in Premarket Trading Following Nasdaq-100 Inclusion",
-   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQOEk3SEVDOXRmTmotZGQ0T3VqX2M1TWN0YmM2dGFmTlAycG8tX0RTcWlwaHUzOUdjLTExa2NvZ1ZoVHdnN3B6SE9xNUxxNmlnNnRmanQwc2JQVWpER0xTR3BUOHZKQ2RXY1NDQmdnSm5FTTF0UHUwSHdRNHVoRFNSYjBhRXh6eWJwYXFHUTlzMEs5bEZrbWVMZQ?oc=5",
-   "src": "Yahoo Finance",
-   "pub": "2026-12-17T00:02+09:00",
-   "tickers": [],
-   "rerun_of": "ix:bd940cb3824a",
-   "pub_seen": "2026-12-21T20:40+09:00"
   },
   {
    "id": "ix:7d31206e9b50",
@@ -810,22 +721,6 @@
    "tickers": []
   },
   {
-   "id": "ix:8ba81d782c65",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic Joins the Nasdaq-100 on Monday: What It Means for ANT and QQQ",
-   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOMWZ0SUtkUVh2YnM3YkIwSjNlckZBSWk4LV9UUUVXRTg5M0hyLVVDYmFMYm0zOW9rc3A5S3hRT2JhSUVlSDdhOEFGYVhXcnZMMVNXUW1jUlhnME9relo3WFoycHpnc3dYNDM3QVl3TndvNHFtLW45dDR3TWlRTlVNdVFnOFNHV0M1ZVJrcEFJN1Nyb2E4VHhhc0pnNHlNTngyN1dNcFRacV80QQ?oc=5",
-   "src": "BBN Times",
-   "pub": "2026-12-15T21:00+09:00",
-   "tickers": [],
-   "rerun_of": "ix:ec55b2566889",
-   "pub_seen": "2026-12-21T05:09+09:00"
-  },
-  {
    "id": "ix:4c174e81f286",
    "index": "Nasdaq-100",
    "indexes": [
@@ -903,6 +798,34 @@
    "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPM3JuZjZ2dGpTQjJNZVpaczhmMWVUS0wxYmhkZEFqMWhyV3pSemRLQnhreDlJR3NIdmREbFhpOVRoNlNGLXRrdFE5LWNaVElZdENWLU1UV2c0T0g3eU1BRkYyUlRvNnV3YnZMMXhvcGI5elhKbm44SVlqOHBueXFoa1pDQ1F6aVBobUdZSWZJQnhvN3p6SnJOZm93ZThiem9uV2lSd2FraUF3amVB?oc=5",
    "src": "Nasdaq",
    "pub": "2026-12-20T22:35+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:255498ff40c4",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "정기 변경",
+   "title": "Nasdaq 100 at 27,827: Annual Reshuffle Takes Effect Monday",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQYjc3bndSc2JpcTd4dXk1SGpxODlqZWpWLUk5V1JTamVjRmk3U2JyTWVGY240ZDRiZmZoTEM3N1VtR3BZWkNnd1NROGVsNWhSR1VoTzVMS3ZNWU9Wd0NUc2JZQ0xaRWdvWVZCZ056akZQNUpLV1ZVSmR1X2ozcDlhSzFTN3g4STNvQUJkc1EtaVZiVVNlcVJ3TnIwdmI3R2VPZDBMUWxQdGFkb0tTWTBEVkU4cw?oc=5",
+   "src": "FinanceFeeds",
+   "pub": "2026-12-20T15:53+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:bb9bb3a42288",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic Stock $155: 12 of 35 Nasdaq-100 Adds Rose Day One",
+   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNSHlwSDc0dllIWkZ1N1ZtU2lKdkxvampRa1NCeVFjY19OVnBheGFaLWNqeG5vcmlVcDNWODNrUG1UZGY5NmJsUWhUYWZuSXpHYlJPbGt5cHRya1V0Y0o3YUhfWU9NRk9OWDZmZG1idkRQMmdiQ3NXRDg0Q3oyVW1XU2MyNTZCdThtV093WUxQekZVc1BoVmVCd1ZXXzQ3RlNFOUs4NldFUnBFZ2FSWGQ0LUN6QVdUeWpG?oc=5",
+   "src": "FinanceFeeds",
+   "pub": "2026-12-20T15:53+09:00",
    "tickers": []
   }
  ],
@@ -1931,9 +1854,9 @@
   }
  ],
  "status": {
-  "at": "2026-12-24T05:50+09:00",
+  "at": "2026-12-24T15:22+09:00",
   "ok": true,
-  "raw": 352,
+  "raw": 346,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -1943,12 +1866,12 @@
    "gn:\"set to join S&P 500\"": 10,
    "gn:\"S&P 500\" index changes": 35,
    "gn:\"join the S&P 500\"": 6,
-   "gn:\"Nasdaq-100\" annual reconstitution": 27,
-   "gn:\"added to the Nasdaq-100\"": 60,
-   "gn:\"join the Nasdaq-100\"": 56,
+   "gn:\"Nasdaq-100\" annual reconstitution": 26,
+   "gn:\"added to the Nasdaq-100\"": 62,
+   "gn:\"join the Nasdaq-100\"": 52,
    "gn:\"Dow Jones Industrial Average\" change join replace": 1,
-   "gn:Russell reconstitution": 10,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 7,
+   "gn:Russell reconstitution": 9,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 5,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,

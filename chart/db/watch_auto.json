@@ -1,5 +1,5 @@
 {
-"asof": "2026-12-22",
+"asof": "2026-12-24",
 "tickers": [
 "ARKK",
 "BTAL",
@@ -12,6 +12,7 @@
 "IBIT",
 "IEF",
 "IWM",
+"KODEX",
 "LQD",
 "NET",
 "QQQ",
@@ -26,6 +27,7 @@
 "SOXL",
 "SOXX",
 "SPY",
+"TIGER",
 "TLT",
 "TQQQ",
 "USMV",

@@ -476,7 +476,7 @@ def 표장(d, b):
 def 차트넣기(s, b, x, y, w, h):
     꼴, 이름, 칸, 줄들 = b['차트']
     cd = CategoryChartData()
-    cd.categories = 칸
+    cd.categories = [c + '\u00a0\u00a0' for c in 칸] if 꼴 == '가로' else 칸      # 이름과 막대 사이 틈
     for n, v in 줄들:
         cd.add_series(n, v)
     T = {'선': XL_CHART_TYPE.LINE, '기둥': XL_CHART_TYPE.COLUMN_CLUSTERED, '가로': XL_CHART_TYPE.BAR_CLUSTERED}[꼴]
@@ -525,14 +525,17 @@ def 차트넣기(s, b, x, y, w, h):
     pl.has_data_labels = True
     dl = pl.data_labels
     dl.show_value = True
+    if 꼴 == '가로':          # 막대와 숫자, 막대와 이름 사이를 띄운다
+        dl.number_format, dl.number_format_is_linked = '"\u00a0\u00a0"0', False
     글꼴넣기(dl.font, 36, b['글'], True)
     dl.position = L.OUTSIDE_END
+    dl._element.find(qn('c:txPr')).find(qn('a:bodyPr')).set('wrap', 'none')      # 숫자가 두 줄로 꺾이지 않게
     if 꼴 == '기둥':
         va.maximum_scale = 55
         ca.format.line.fill.background()
         그림자리(ch, 0, .02, 1, .8)
     else:
-        va.maximum_scale = 270
+        va.maximum_scale = 290
         ca.format.line.fill.background()
         그림자리(ch, .27, .02, .73, .94)
     return gf
@@ -580,11 +583,11 @@ def 줄장(d, b):
     땅 = 차[0] + 차[1] * .82                                   # 막대가 서는 바닥
     더, 머리 = [], []
     if b['그림'] == '등':       # 등에서 쏟아진 빛이 바닥을 따라가 마지막 막대로 오른다
-        네모(s, '바닥 빛', 1.0, 땅, 오 - 1.0, .13, b['끝색'])
+        네모(s, '바닥 빛', 1.0, 땅 - .13, 오 - 1.0, .13, b['끝색'])      # 막대 뒤에 깔아 아래 글과 떨어뜨린다
         부분 = 가로등(330)
         온 = [q for _, _, qs in 부분 for q in qs]
         x0, y0, x1, y1 = 테(온)
-        k = (땅 + .13 - .3) / (y1 - y0)
+        k = (땅 - .3) / (y1 - y0)
         for 이름, 물, qs in 부분:
             다각형(s, f'!!그림 {이름}', qs, (k, .28 - x0 * k, .3 - y0 * k), 물)
     else:

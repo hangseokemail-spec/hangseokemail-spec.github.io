@@ -52,20 +52,25 @@ function shot(k){const cv=document.createElement('canvas');cv.width=TW;cv.height
  g=c.createLinearGradient(0,590,0,900);g.addColorStop(0,'#d9b981');g.addColorStop(.12,'#efd5a0');g.addColorStop(1,'#e3bf84');c.fillStyle=g;c.beginPath();c.moveTo(-300,590);for(let x=-300;x<=1000;x+=20)c.lineTo(x,588+Math.sin(x/62)*9+Math.sin(x/23)*3);c.lineTo(1000,1100);c.lineTo(-300,1100);c.fill();
  for(let i=0;i<500;i++){c.fillStyle=R()>.5?'rgba(120,84,40,.16)':'rgba(255,248,225,.35)';c.fillRect(-250+R()*1150,612+R()*460,2.4,2)}
  const dog=(dx,a)=>{c.save();c.globalAlpha=a;c.translate(476+dx,640-(k==4?66:0));const w='#fbf7ee',b='#a5683a';
-  if(k<4)E(4,58,86,10,'rgba(90,60,25,.28)');limb([-62,-6,-100,-22,-96,-62],15,w);
+  {c.save();c.translate(0,54-(k==4?-66:0));c.transform(1,0,.4,-.22,0,0);const q='#c6a064';for(const x of[-56,-34,38,56])limb([x,0,x,-20,x,-40],15,q);E(0,-50,68,30,q);E(72,-84,38,30,q);limb([-62,-56,-96,-70,-94,-112],13,q);c.restore()}limb([-62,-6,-100,-22,-96,-62],15,w);
   for(const[x,z]of k==4?[[-44,-26],[-30,-14],[44,22],[58,10]]:[[-46,0],[-26,4],[34,0],[52,4]])limb([x,16,x+z*.6,36,x+z,54],17,w);E(0,6,68,34,w);E(-22,-4,30,22,b,-.2);
-  E(66,-30,36,32,w);E(50,-34,15,27,b,.42);E(88,-46,12,20,b,-.7);E(91,-20,20,14,w);E(106,-25,7.5,6,'#22201e');E(70,-36,4.8,5.6,'#22201e');E(88,-38,4.4,5.2,'#22201e');c.strokeStyle='#22201e';c.lineWidth=3;c.beginPath();c.arc(94,-15,9,.3,2.6);c.stroke();if(k==4)E(92,0,6.5,11,'#e8707a',.1);limb([38,-10,50,4,66,2],8,'#d8402f');c.restore()};
+  E(66,-30,36,32,w);E(50,-34,15,27,b,.42);E(88,-46,12,20,b,-.7);E(91,-20,20,14,w);E(106,-25,7.5,6,'#22201e');E(70,-36,4.8,5.6,'#22201e');E(88,-38,4.4,5.2,'#22201e');c.strokeStyle='#22201e';c.lineWidth=3;c.beginPath();c.moveTo(80,-9);c.quadraticCurveTo(92,-12,104,-14);c.stroke();if(k==4)E(92,0,6.5,11,'#e8707a',.1);limb([38,-10,50,4,66,2],8,'#d8402f');c.restore()};
  if(P.dog==2)for(let i=0;i<26;i++)dog(-120+i*9,.075);else dog(P.dog*14,1);
  /* 아이 */
- c.save();c.translate(262,470-jump);const sk='#f0bd92',hr='#33231c',sh='#e4472f';if(k<4)E(4,238,84,12,'rgba(90,60,25,.3)');else E(4,238+jump,58,9,'rgba(90,60,25,.24)');if(k<4){}else E(214,234+jump,64,8,'rgba(90,60,25,.2)');
+ c.save();c.translate(262,470-jump);const sk='#f0bd92',hr='#33231c',sh='#e4472f';/* 그림자는 몸을 눕힌 모양이다. 뛰어오르면 발에서 떨어진다 */{c.save();c.translate(0,238+jump);c.transform(1,0,.42,-.24,0,0);const q='#c6a064',j=k==4;for(const m of[-1,1]){limb([m*24,-90,m*(j?52:26),-60,m*(j?54:26),-6],25,q);limb([m*44,-222,m*(78+14*P.arm),-186+86*P.arm,m*(76+22*P.arm),-144+196*P.arm],22,q)}c.fillStyle=q;c.fillRect(-52,-246,104,170);E(0,-308,58,60,q);c.restore()}
  const L=k==4?[[-26,120,-66,150,-50,196],[26,120,74,140,58,186]]:[[-24,120,-28,170,-26,222],[24,120,28,170,26,222]];for(const l of L){limb(l,25,sk);E(l[4]+(l[4]>0?7:-7),l[5]+9,22,12,'#f7f4ea')}
  c.fillStyle='#2c4f86';c.beginPath();c.moveTo(-48,84);c.lineTo(48,84);c.lineTo(k==4?66:52,146);c.lineTo(8,146);c.lineTo(0,122);c.lineTo(-8,146);c.lineTo(k==4?-66:-52,146);c.fill();
  const u=P.arm,ar=s=>[s*44,14,s*(78+14*u),50-86*u,s*(76+22*u),92-196*u];for(const s of[-1,1])limb(ar(s),22,sk);
  c.fillStyle=sh;c.beginPath();c.moveTo(-30,-10);c.quadraticCurveTo(-64,-4,-66+8*u,34-22*u);c.lineTo(-48,42-10*u);c.lineTo(-50,94);c.lineTo(50,94);c.lineTo(48,42-10*u);c.lineTo(66-8*u,34-22*u);c.quadraticCurveTo(64,-4,30,-10);c.closePath();c.fill();c.save();c.clip();c.fillStyle='#fff3df';for(let y=8;y<96;y+=26)c.fillRect(-80,y,160,9);c.restore();
  limb([0,-18,0,-8,0,-2],24,sk);E(0,-72,58,58,hr);c.fillStyle=hr;c.beginPath();c.roundRect(-58,-74,116,56,22);c.fill();E(0,-62,46,47,sk);c.fillStyle=hr;c.beginPath();c.moveTo(-50,-68);c.quadraticCurveTo(-42,-118,4,-116);c.quadraticCurveTo(46,-114,50,-66);c.quadraticCurveTo(30,-84,14,-90);c.quadraticCurveTo(-18,-76,-50,-68);c.fill();
- E(-26,-46,10,7,'rgba(233,98,78,.42)');E(26,-46,10,7,'rgba(233,98,78,.42)');c.strokeStyle='#2a1c16';c.lineWidth=4.5;c.lineCap='round';
- for(const s of[-1,1]){if(P.eye==1)E(s*17,-60,5,6.6,'#2a1c16');else{c.beginPath();P.eye?c.arc(s*17,-56,8,3.5,5.9):c.arc(s*17,-63,8,.3,2.8);c.stroke()}}
- if(P.eye==2){c.fillStyle='#7a2620';c.beginPath();c.arc(0,-42,16,0,3.1416);c.closePath();c.fill();c.fillStyle='#fff';c.fillRect(-11,-42,22,5)}else if(P.eye==0){E(0,-34,7,9,'#7a2620')}else{c.beginPath();c.arc(0,-44,11,.4,2.74);c.stroke()}
+ /* 표정은 셔터가 열린 순간에서 온다. 콧등에는 덜 문지른 선크림이 남았다 */
+ c.strokeStyle='#2a1c16';c.lineWidth=4.5;c.lineCap='round';const ln=(d,w=4.5,f='#2a1c16')=>{c.strokeStyle=f;c.lineWidth=w;c.stroke(new Path2D(d))},ey=(x,y)=>{E(x,y,5,6.6,'#2a1c16');E(x+1,y+2.4,2.2,2.6,'#6b4836')};
+ if(k==0){ey(-12,-63);ey(23,-64);ln('M-20 -77Q-13 -80 -6 -77M15 -81Q24 -87 32 -79',3.4);ln('M-3 -37Q6 -34 15 -39',4)}
+ if(k==1){ey(-19,-58);ey(15,-58);ln('M-27 -72Q-19 -76 -12 -75M9 -75Q16 -76 24 -71',3.4);E(-2,-35,8,9,'#7a2620');E(-2,-30,5,3.4,'#e0786d')}
+ if(k==2){ln('M-25 -60Q-17 -55 -9 -60M9 -61Q17 -56 26 -61');ln('M-24 -76Q-16 -81 -9 -78M9 -78Q17 -81 25 -75',3.4);c.fillStyle='#7a2620';c.fill(new Path2D('M-12 -39Q0 -43 11 -38Q9 -28 -1 -28Q-10 -29 -12 -39Z'));c.fillStyle='#fff';c.fillRect(-7,-40.5,13,3.6)}
+ if(k==3){ey(-8,-56);ey(26,-55);ln('M-16 -72Q-8 -76 -1 -71M18 -71Q26 -75 33 -69',3.4);c.fillStyle='#fffaf0';c.strokeStyle='#7a2620';c.lineWidth=3;const q=new Path2D('M-6 -39Q9 -42 23 -36Q20 -28 7 -30Q-4 -30 -6 -39Z');c.fill(q);c.stroke(q);ln('M-3 -35Q9 -37 20 -33',1.8,'#7a2620')}
+ if(k==4){ln('M-26 -57Q-18 -67 -10 -58M9 -59Q18 -68 27 -56');ln('M-28 -76Q-19 -82 -11 -77M10 -78Q19 -83 28 -74',3.4);c.fillStyle='#7a2620';c.fill(new Path2D('M-18 -43Q2 -40 20 -47Q19 -24 1 -23Q-15 -25 -18 -43Z'));c.fillStyle='#fff';c.fill(new Path2D('M-14 -42Q2 -39 5 -41L5 -35Q-6 -34 -12 -36ZM10 -43L16 -45L15 -38L10 -36Z'));E(2,-27,9,4,'#e0786d')}
+ {const x=[6,-2,0,9,0][k],y=[-52,-47,-49,-46,-51][k];ln(`M${x-3} ${y}q3 3 6 0`,3,'#d08a62');ln(`M${x-7} ${y-5}l11 -3`,5,'rgba(255,255,255,.85)')}
  c.restore();c.restore();
  if(k==0){c.save();c.beginPath();c.rect(28,28,TW-56,TH-56);c.clip();c.lineCap='round'; // 렌즈에 붙은 손가락: 초점이 나가 가장자리만 번진다
   const F=(x,y,w,col,bl)=>{c.shadowColor=col;c.shadowBlur=bl;c.shadowOffsetX=2000;c.strokeStyle='#000';c.lineWidth=w;c.beginPath();c.moveTo(800-2000,-70);c.lineTo(x-2000,y);c.stroke()};

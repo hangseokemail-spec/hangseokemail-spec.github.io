@@ -96,7 +96,7 @@ open(os.path.join(STATE, "pepper"), "w").write("p" * 40)
 class PW(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
-        good = {"/research": "seoks:right", "/album": "dad:fam"}
+        good = {"/research": "seoks:old", "/album": "dad:fam"}
         a = self.headers.get("Authorization") or ""
         u = base64.b64decode(a[6:]).decode() if a.startswith("Basic ") else ""
         self.send_response(204 if good.get(self.path) == u else 401); self.end_headers()
@@ -105,6 +105,20 @@ class PW(http.server.BaseHTTPRequestHandler):
 pws = http.server.ThreadingHTTPServer(("127.0.0.1", 0), PW)
 threading.Thread(target=pws.serve_forever, daemon=True).start()
 os.environ["SA_PWCHECK"] = f"http://127.0.0.1:{pws.server_port}"
+
+
+class RD(http.server.BaseHTTPRequestHandler):   # 실적 레이더 로그인(글로벌 리서치가 함께 쓰는 비밀번호)
+    mode = "ok"
+    def log_message(self, *a): pass
+    def do_POST(self):
+        pw = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["pw"]
+        c = 429 if RD.mode == "busy" else 200 if pw == "right" else 401
+        self.send_response(c); self.end_headers(); self.wfile.write(json.dumps({"ok": c == 200}).encode())
+
+
+rds = http.server.ThreadingHTTPServer(("127.0.0.1", 0), RD)
+threading.Thread(target=rds.serve_forever, daemon=True).start()
+os.environ["SA_RADAR"] = f"http://127.0.0.1:{rds.server_port}/radar/login"
 import importlib
 sa = importlib.import_module("seoks_auth")
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), sa.H)
@@ -127,6 +141,10 @@ c, hd, body = req("research.seoks.app", "/sheets/1.html")
 t("쿠키 없음 → 401 로그인 화면(제목·1년 안내)", c == 401 and "하루 1장 글로벌 리서치" in body.decode() and "1년" in body.decode() and hd.get("X-Seoks-Auth") == "login")
 c, hd, body = req("research.seoks.app", pw="wrong")
 t("틀린 비밀번호 → wrong, 쿠키 없음", c == 401 and json.loads(body).get("wrong") and "Set-Cookie" not in hd)
+t("리서치: Caddy에 남은 옛 비밀번호로는 안 열림", json.loads(req("research.seoks.app", pw="old", xff="4.4.4.4")[2]).get("wrong"))
+RD.mode = "busy"
+t("리서치: 레이더 서비스가 답을 못 하면 503(틀렸다고 하지 않음)", req("research.seoks.app", pw="right", xff="5.5.5.5")[0] == 503)
+RD.mode = "ok"
 c, hd, body = req("research.seoks.app", pw="right", xff="2.2.2.2")
 ck_ = hd.get("Set-Cookie", "")
 t("맞는 비밀번호 → ok + 쿠키 1년 HttpOnly Secure", json.loads(body).get("ok") and "sa_research=" in ck_ and "Max-Age=31536000" in ck_ and "HttpOnly" in ck_ and "Secure" in ck_)

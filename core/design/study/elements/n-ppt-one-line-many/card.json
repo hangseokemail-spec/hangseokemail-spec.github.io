@@ -1,0 +1,170 @@
+{
+ "id": "n-ppt-one-line-many",
+ "name": "크기가 다른 사진 여섯을 줄 하나에 꿴다",
+ "date": "2026-12-24",
+ "made": {
+  "at": "2026-12",
+  "how": "본 책의 소개 날짜(콜로설 2026-12). 나머지 본 것의 때는 values의 본 작품에 적음"
+ },
+ "site": "책 「Art of the New York Subway」 펼침면 외 4점",
+ "url": "https://www.thisiscolossal.com/2026/12/art-of-the-new-york-subway-book-adrian-brune",
+ "saw": "지하철 책은 한 면에 큰 사진 하나를 주고 옆 면에 작은 사진 셋을 세로로 세워 크기로 차례를 만든다. 킴벨미술관 벽은 액자 크기가 달라도 가운데 높이를 맞춘다. 내셔널지오그래픽 올해의 사진 알림 그림은 두 장을 틈 없이 붙여 한 덩어리로 보인다.",
+ "why": "칸의 위아래가 들쭉날쭉해도 눈이나 지평선이 한 줄이면 눈길이 그 줄을 따라 옆으로 간다. 줄이 묶어 주니 크기는 마음껏 달라도 된다.",
+ "use": "수업 도입, 행사 되돌아보기, 답사 기록처럼 사진이 다섯에서 아홉 장이고 모두 버리기 아까울 때. 얼굴이면 눈, 풍경이면 지평선, 과정이면 날아간 길을 줄로 삼는다.",
+ "sk": "one-line-many",
+ "seen": true,
+ "field": "ppt",
+ "first": "화면 높이를 다 차지한 올빼미의 눈 하나",
+ "again": "여섯 마리의 눈이 모두 같은 높이라는 것을 뒤늦게 안다",
+ "sit": [
+  "stage",
+  "persuade",
+  "glance"
+ ],
+ "con": [
+  "one",
+  "process",
+  "image"
+ ],
+ "avoid": "눈이나 지평선이 안 보이는 사진, 표나 화면 갈무리. 사진 셋 이하는 줄이 잘 안 보인다. 열 장이 넘으면 장을 나눈다. 가운데 큰 칸에 약한 사진을 넣으면 장 전체가 죽는다.",
+ "values": {
+  "판형": "16:9, 13.333×7.5인치, 세 장",
+  "짜임": "1장 눈높이: 가로줄 위에서 3.32인치. 칸 (x,위,폭,아래) 0/1.55/1.72/5.05, 1.72/0.62/2.15/6.1, 3.87/0/3.75/7.5, 7.62/1.2/2.35/5.7, 9.97/0.3/1.55/4.75, 11.52/2.05/1.813/6.45. 2장 지평선: 줄 4.42인치, 칸 폭 1.9·1.95·2.2·3.95·1.7·1.633. 3장 날아간 길: 휘는 선 (4.1,2.53)에서 (11.1,1.52)까지, 당기는 점 (5.6,0.05)과 (9.3,-0.35). 칸 사이는 0",
+  "크기비": "가장 큰 칸은 가장 작은 칸 넓이의 4.7배(1장), 6.7배(2장), 13배(3장). 제목 38·30·64pt, 큰 수 44pt, 이름 14~16pt(올빼미는 사진 위 흰 글), 출처 10pt",
+  "글꼴": "Pretendard Black 제목, SemiBold 이름, 자간 -25~-30/1000",
+  "색": "1장 바탕 #F0B71C 글 #14130F, 2장 바탕 #DDE3E6, 3장 바탕 #000000 글 #FFFFFF",
+  "낱말수": "제목과 설명을 합쳐 1장 14, 2장 23, 3장 21 안팎",
+  "앞뒤장": "얼굴로 열고, 견주고, 시간으로 닫는다. 석 장 가운데 하나만 떼어 써도 된다",
+  "사진고르기": "줄이 될 것이 또렷한 사진. 눈 위나 지평선 위에 하늘이 칸 높이의 3분의 1 이상. 큰 칸에는 눈빛이나 색이 가장 센 한 장",
+  "갈아끼우기": "사진을 지우고 새 사진을 놓은 뒤, 가로 안내선(위에서 8.43cm, 2장은 11.23cm)에 맞춰 자르기로 위아래만 민다. 칸은 건드리지 않는다. 2장 글 자리 막과 3장 흰 선은 도형이라 남는다",
+  "본 작품": [
+   "책 Art of the New York Subway 펼침면 셋, 콜로설 2026-12",
+   "킴벨미술관 Photography's First Century 전시장 사진 다섯, 아트블라트 2026-12-05 https://artblart.com/2026/12/05/exhibition-photographys-first-century-masterworks-from-the-bibliotheque-nationale-de-france-at-the-kimbell-art-museum-fort-worth-tx-part-1/",
+   "내셔널지오그래픽 올해의 사진 두 장 묶음, 페타픽셀 2026-11-18 https://petapixel.com/2026/11/18/national-geographic-reveals-its-pictures-of-the-year-for-2026/",
+   "NASA SLS 발표 자료 23쪽, 2026-05 https://ntrs.nasa.gov/api/citations/20260004348/downloads/Final%20-%20JANNAF%202026%20Presentation.pdf",
+   "NASA Artemis II 소개 자료 46쪽, 2026-01 https://smsp-stem.oit.edu/sites/default/files/2026/documents/Artemis%20II%20Slides.pdf"
+  ],
+  "반대 보기": "NASA 소개 자료의 사진 장은 둥근 칸 네다섯을 비슷한 크기로 늘어놓아 무엇을 먼저 볼지 알 수 없다"
+ },
+ "measured": "만든 값(코드로 넣은 것): 칸의 자리와 크기, 두 줄의 높이, 글자 크기, 색. 눈으로 맞춘 것: 사진 속 눈동자와 지평선의 자리이며, 100dpi로 뜬 그림에서 어긋남은 0.1인치 안팎으로 보였다. 붉은스라소니와 너구리는 고개가 기울어 두 눈 가운데를 줄에 두었다. 어림한 것: 낱말수, 본 작품의 배치. 갈아 끼우기 시험: 밝은 사진 여섯과 어두운 사진 다섯을 돌려 넣었다. 1장과 2장은 글을 대부분 바탕색에 놓은 덕에 그대로 읽혔고, 2장 가운데 칸의 흰 글도 막 덕에 읽혔다. 3장은 숫자 밑 설명이 밝은 사진과 겹쳐 흐려져 사진 칸을 내리고 글을 올려 떼어 놓았다. 마구 넣은 사진은 줄이 안 맞아 이야기가 풀린다. 자르기로 맞추는 일은 꼭 해야 한다. 폴더 크기를 맞추느라 사진을 원본의 필요한 둘레만 남기고 줄였고, 큰 올빼미 칸은 1인치에 95화소 안팎이다. 막에 회색 그림자가 끼던 것을 찾아 뺐다. 파이썬으로 만든 도형의 p:style을 지우면 된다. 글꼴은 쓴 글자만 파일에 심었다. 다른 글자로 고치면 그 글자는 다른 글꼴로 보일 수 있다. 12월 24일 파워포인트 2021 편집 창에서 모든 장을 열어 글꼴과 글 자리가 맞는 것을 보았다. 전체 화면 쇼는 보지 않았다.",
+ "shot": "",
+ "demo": "demo.html",
+ "make": null,
+ "by": "N팀 발표 b",
+ "rebuild": null,
+ "art": "발표",
+ "photos": [
+  {
+   "file": "1장 1번",
+   "who": "NASA/Ben Smegelsky",
+   "url": "https://images.nasa.gov/details/KSC-20260313-PH-JBS01_0207",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "1장 2번",
+   "who": "NASA/Ben Smegelsky",
+   "url": "https://images.nasa.gov/details/KSC-20210615-PH-JBS01_0001",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "1장 3번",
+   "who": "NASA",
+   "url": "https://images.nasa.gov/details/KSC-02pd1647",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "1장 4번",
+   "who": "NASA",
+   "url": "https://images.nasa.gov/details/KSC-02pd0542",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "1장 5번",
+   "who": "NASA",
+   "url": "https://images.nasa.gov/details/KSC-98pc1602",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "1장 6번",
+   "who": "NASA",
+   "url": "https://images.nasa.gov/details/KSC-03pd1830",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "2장 1번",
+   "who": "NASA/Kevin Davis",
+   "url": "https://images.nasa.gov/details/KSC-20260411-KED01-0061",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "2장 2번",
+   "who": "NASA",
+   "url": "https://images.nasa.gov/details/iss064e044526",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "2장 3번",
+   "who": "NASA/Harrison Schmitt",
+   "url": "https://images.nasa.gov/details/as17-147-22527",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "2장 4번, 3장 4번",
+   "who": "NASA",
+   "url": "https://images.nasa.gov/details/art002e021278",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "2장 5번",
+   "who": "NASA/JPL-Caltech/ASU/MSSS",
+   "url": "https://images.nasa.gov/details/PIA25970",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음. 제공 기관 이름을 함께 적어야 하며 장에 적어 둠"
+  },
+  {
+   "file": "2장 6번",
+   "who": "NASA/Johns Hopkins APL/SwRI",
+   "url": "https://images.nasa.gov/details/PIA19948",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음. 제공 기관 이름을 함께 적어야 하며 장에 적어 둠"
+  },
+  {
+   "file": "3장 1번",
+   "who": "NASA/Michael DeMocker",
+   "url": "https://images.nasa.gov/details/SLS_MAF_20260401_ArtemisIILaunch_03",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "3장 2번",
+   "who": "NASA/Sam Lott",
+   "url": "https://images.nasa.gov/details/KSC - SLS_03302026_Artemis II Launch wide_2",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "3장 3번",
+   "who": "NASA",
+   "url": "https://images.nasa.gov/details/art002e004437",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "3장 5번",
+   "who": "NASA/Josh Valcarcel",
+   "url": "https://images.nasa.gov/details/DSC_3427",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  },
+  {
+   "file": "3장 6번",
+   "who": "NASA/Kevin Davis",
+   "url": "https://images.nasa.gov/details/KSC-20260411-KED01-0716",
+   "license": "NASA 사진 안내(https://www.nasa.gov/nasa-brand-center/images-and-media/): 일반으로 미국 안에서 저작권 대상이 아니며 출처를 밝히고 교육과 정보에 쓸 수 있다. 쪽에 제3자 저작권 표시 없음"
+  }
+ ],
+ "facts": [
+  "가장 멀어진 거리 252,756마일을 1.609344로 곱해 40만 6771km: https://www.nasa.gov/general/artemis-ii-mission-milestones-an-image-and-video-recap/",
+  "발사 4월 1일, 바다에 내림 4월 10일(미국 시각): 위와 같은 쪽",
+  "동물 이름, 찍은 곳과 때, 지평선 여섯 곳의 때: photos에 적은 NASA 사진 쪽 설명"
+ ],
+ "versus": "1508 발표 자료 38쪽(기록물 사진 여럿)과 이름을 가리고 견줌. 셋 모두 이쪽을 골랐다. 눈 여섯이 한 줄에 놓여 크기가 달라도 흩어지지 않는다는 이유다. 가장 큰 올빼미에만 이름이 없고 제목이 작다는 흠은 고쳤다. 고친 뒤에는 다시 견주지 않았다. 심판은 이름을 가린 AI이고 한 번씩만 봤다. 상대가 회사나 작업실의 발표라 상 받은 포스터만큼 세지는 않다. 사람 눈은 아직 거치지 않았다.",
+ "work": [
+  "발표 PPT/표지와 여는 장",
+  "발표 PPT/과정과 구조"
+ ]
+}

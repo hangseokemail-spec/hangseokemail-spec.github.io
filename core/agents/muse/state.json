@@ -48,7 +48,9 @@
   "m-20261221-nova-새코너",
   "m-grok-x-20261222",
   "m-20261222-가판대-탭디자인",
-  "m-20261222-etf-첫화면"
+  "m-20261222-etf-첫화면",
+  "m-20261223-국면-탭채우기",
+  "m-20261223-레이더-그림설계"
  ],
  "wake_pending": [
   "20261212-muse-polish-weekly",
@@ -79,7 +81,7 @@
   "m-20261224-gem-polish-front",
   "m-20261224-gem-polish-judge"
  ],
- "checked": "2026-12-24T08:27:00+09:00",
+ "checked": "2026-12-24T16:38:58+09:00",
  "seen": {
   "20261212-muse-polish-weekly": "2026-12-19T15:49:40+09:00",
   "m-20261212-gem-polish-judge": "2026-12-19T15:49:40+09:00",
@@ -216,14 +218,28 @@
   },
   "m-20261222-etf-첫화면": {
    "path": "private",
-   "to": "pickle",
-   "at": "2026-12-24T08:27:03+09:00"
+   "to": "dot",
+   "at": "2026-12-24T16:31:57+09:00"
   },
   "m-20261222-가판대-탭디자인": {
    "path": "public",
    "to": "gemini",
    "req": "m-20261222-가판대-탭디자인-sub",
    "at": "2026-12-24T08:27:03+09:00"
+  },
+  "m-20261223-국면-탭채우기": {
+   "path": "public",
+   "to": "gemini",
+   "req": "m-20261223-국면-탭채우기-sub",
+   "at": "2026-12-24T16:31:57+09:00",
+   "done": true,
+   "by": "gemini",
+   "got": "2026-12-24T16:38:58+09:00"
+  },
+  "m-20261223-레이더-그림설계": {
+   "path": "private",
+   "to": "pickle",
+   "at": "2026-12-24T16:31:57+09:00"
   }
  },
  "cmd_wake": [
@@ -304,6 +320,18 @@
    "id": "m-20261222-etf-첫화면",
    "subject": "[지휘:pickle] m-20261222-etf-첫화면",
    "file": "command/pickle/substitute/m-20261222-etf-첫화면.json"
+  },
+  {
+   "to": "dot",
+   "id": "m-20261222-etf-첫화면",
+   "subject": "[지휘:dot] m-20261222-etf-첫화면",
+   "file": "command/dot/substitute/m-20261222-etf-첫화면.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-20261223-레이더-그림설계",
+   "subject": "[지휘:pickle] m-20261223-레이더-그림설계",
+   "file": "command/pickle/substitute/m-20261223-레이더-그림설계.json"
   }
  ],
  "post_head": "d8c323a076a4a504846dc3fb259a16bf78742614"

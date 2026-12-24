@@ -1,11 +1,11 @@
 {
  "금융 앱": {
   "아침 브리프 한 화면": ["d2-six-unit-front", "a4-hairline-front", "s-reed-needles", "s-dark-panel", "w-afri-kaitaka", "a7-usual-band", "p-evening-index-page", "q-headline-carry", "z-econ-world-lane-is-rank", "z-japan-photo-costs-two", "z-award-line-flips-letters"],
-  "종목 하나": ["a3-side-bell", "s-time-to-rank", "q-line-grows", "q-same-day-zoom", "a6-claim-evidence", "a2-verdict-title", "a2-direct-label", "z-econ-world-verdict-tag", "z-econ-en-reason-in-gap"],
+  "종목 하나": ["a3-side-bell", "s-time-to-rank", "q-same-day-zoom", "a6-claim-evidence", "a2-verdict-title", "a2-direct-label", "z-econ-world-verdict-tag", "z-econ-en-reason-in-gap"],
   "실적과 산업 레이더": ["a3-profit-bridge", "s-turn-order", "s-value-speed-loop", "b3-bars-on-table", "b5-same-season", "s-rank-ring", "a6-source-hatch"],
   "시장 국면과 지표판": ["a1-now-on-curve", "s-rate-ribbon", "s-storm-twins", "s-drained-sea", "s-lit-from-now", "a3-heat-map", "a7-tug-band", "z-econ-en-reason-in-gap"],
   "순위와 비교표": ["a2-axis-ledger", "a3-bar-rows", "a3-twelve-grid", "s-number-weather", "a3-period-strip", "a8-taste-rerank", "b3-banded-rank", "z-econ-en-first-gets-page", "z-japan-stamp-the-rows", "z-econ-en-above-below-lastyear"],
-  "자산과 노후 계획": ["s-hold-funnel", "s-fate-pile", "a6-breakeven-handle", "u-land-far-grows", "s-money-rings", "q-notch-dial", "a2-share-band", "q-column-add"]
+  "자산과 노후 계획": ["s-hold-funnel", "s-fate-pile", "a6-breakeven-handle", "u-land-far-grows", "s-money-rings", "q-notch-dial", "a2-share-band"]
  },
  "신문과 잡지": {
   "1면과 표지": ["d2-six-unit-front", "d1-number-rail", "d1-pedestal", "d1-strap-art", "d1-frame-ghost", "d2-headline-in-the-gap", "z-econ-world-title-in-dark-window", "z-econ-en-stairs-are-data"],
@@ -43,7 +43,7 @@
   "처음 배우기": ["c4-gaze-lesson", "c6-body-first", "c7-dye-before-drop"],
   "상점과 모으기": ["w-min-gold-atlas", "u-rt-white-casts", "m-skin-lock", "p-showcard-one-stroke"],
   "이야기 장면": ["c5-step-in", "x-kr1-one-red-word", "x-ball-vessel", "m-two-beat"],
-  "손맛": ["q-gourd-combo", "q-kwang-scale", "q-funny-miss", "q-beat-ahead", "c3-merge-pop", "c3-chain-count", "c3-kind-jump", "m-hitstop-formula"],
+  "손맛": ["q-funny-miss", "q-beat-ahead", "c3-merge-pop", "c3-chain-count", "c3-kind-jump", "m-hitstop-formula"],
   "판 끝과 보상": ["q-egg-candle", "q-drum-hush", "c7-eyes-to-friends", "p-truck-panel-frames", "p-score-two-fields", "m-pearl-black-gap", "t-burst-when-right"],
   "캐릭터와 표정": ["m-one-page", "m-cast-silhouette", "m-small-ladder", "m-two-beat", "m-one-thing", "m-skin-lock", "m-brawl-eyes", "c2-three-tone"]
  },
@@ -67,5 +67,13 @@
   "추천 서가": ["u-rt-below-knee", "u-kid-angle-finds", "w-min-shelf-vanish", "a8-taste-rerank", "p-title-sinks-by-volume", "z-japan-shelf-index", "z-stat-one-empty-vivid", "z-flow-ninth-stands-alone"],
   "수업 도구와 조 짜기": ["w-fea-murre-egg", "p-spinning-word", "v-1-layers-block-light", "u-kr-hung-wall", "v-2-ash-minutes", "v-15-velvet"],
   "빈 화면과 알림": ["n-seam-dot", "o-cut-six", "o-lent-sunlight", "o-gap-is-bell", "p-small-josa-ginkgo"]
+ },
+ "AI 티 빼기": {
+  "앱 화면": [],
+  "게임 화면": [],
+  "캐릭터": [],
+  "글": [],
+  "그림과 카드뉴스": [],
+  "발표": []
  }
 }

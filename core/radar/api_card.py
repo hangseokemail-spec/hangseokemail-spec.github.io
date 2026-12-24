@@ -63,6 +63,7 @@ SYS_EXTRACT = """너는 실적 발표 '사실 장부' 추출기다. 아래 원�
 규칙
 - 사실(facts)은 12개 이하. 하나에 한 가지 사실. 종류 kind: num(이번 분기에 이미 나온 숫자) | said(경영진의 말·판단) | guide(앞으로의 숫자·전망).
 - ko: 한국어 한 문장, 한다체, 원문에 없는 숫자를 만들지 않는다. 회사 이름은 한국어로.
+- 말투: 문장을 '~했다·~이다'로 끝맺는다('~함·~임·관찰됨'이나 '여부'로 끝내지 않는다). 영어를 직역하지 않는다 — organic은 '유기적'이 아니라 회사가 밝힌 정의대로(예: 인수·매각 효과를 뺀 성장률), headwind·tailwind는 '역풍·순풍'이 아니라 무엇이 얼마나 부담·도움이 되는지로, visibility·exposure·momentum·leverage는 문맥에 맞는 우리말로 쓴다. '~로 인한·~를 통해'를 되풀이하지 않는다.
 - quote: 원문에 글자 그대로 있는 영어 구절 3~14단어(15단어 미만). 고치거나 줄임표로 잇지 않는다. loc: 그 구절이 있는 [위치].
 - 아래 '지난 카드'에 '지표 이름(metric)' 목록이 있으면, 같은 지표가 이번 원문에 나올 때 반드시 그 이름 그대로 metric에 쓴다(이름을 바꾸지 않는다). 이번에 안 나온 지표는 억지로 만들지 않는다.
 - 숫자 사실이면 metric(revenue|gross_margin|op_margin|eps|opex|capex|fcf|segment:<이름>|기타 영어 짧게), value(숫자), unit(USD_B|USD_M|%|USD|개월|배 등), period(FY2026Q4처럼).
@@ -147,7 +148,7 @@ def gem_extract(tk, bundle, head, timeout_s=360):
     work = tempfile.mkdtemp(prefix='radar-gem-')
     try:
         open(os.path.join(work, 'source.txt'), 'w', encoding='utf-8').write(f'원문 묶음 — {tk}\n' + bundle)
-        prompt = (SYS_EXTRACT + '\n\n작업 폴더의 source.txt가 원문 묶음이다(줄마다 [위치]). 파일만 읽고 다른 도구·웹은 쓰지 않는다.\n\n'
+        prompt = (SYS_EXTRACT + '\n\n' + AT.say_guide() + '\n\n작업 폴더의 source.txt가 원문 묶음이다(줄마다 [위치]). 파일만 읽고 다른 도구·웹은 쓰지 않는다.\n\n'
                   + head + '\n\n위 원문에서 사실 장부를 JSON으로. 마지막 답으로 JSON 하나만(설명·코드 울타리 없이).')
         res = AT.run_gemini_cli(prompt, 'json', timeout_s, model=model, cwd=work)
     except Exception as e:
@@ -774,6 +775,8 @@ def main():
     if a.new_from and today < a.new_from:
         a.auto = False
     if a.backfill_from and today < a.backfill_from:
+        a.backfill = 0
+    if CA.held('radar/api-card:backfill'):   # 예산판 lean — 지난 분기 메우기만 그 달 쉼(새 콜은 그대로)
         a.backfill = 0
     new = todo_new(L) if a.auto else []
     if a.check:

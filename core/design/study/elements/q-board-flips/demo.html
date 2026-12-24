@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>다른 칸만 뒤집히는 시세판</title>
+<style>*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#c9cdca;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:Pretendard,"Apple SD Gothic Neo",system-ui;color:#191a19}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:ew-resize;outline:0}#old{pointer-events:none}
+#cap{position:fixed;display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;pointer-events:none;letter-spacing:-.01em;white-space:nowrap}#cap span:last-child{color:#4d524f;font-weight:500}
+#tabs{position:fixed;display:flex}#tabs button{flex:1;height:52px;border:0;background:none;padding:0;font:600 14px/1.25 Pretendard,"Apple SD Gothic Neo",system-ui;color:#343836;letter-spacing:-.03em;cursor:pointer;touch-action:manipulation;border-top:3px solid #9fa5a1;border-radius:0}#tabs button i{display:block;font-style:normal;font-weight:500;font-size:13px;letter-spacing:-.01em}#tabs button[aria-pressed=true]{border-top-color:#191a19;color:#000;font-weight:800}#tabs button:focus-visible{outline:2px solid #191a19;outline-offset:-3px}
+@media(min-width:760px){#cap{font-size:15px}#tabs button{font-size:17px;height:60px}#tabs button i{font-size:15px}}</style></head><body>
+<canvas id="c" tabindex="0" role="slider" aria-label="종목 넘기기. 좌우 화살표" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"></canvas><canvas id="old" style="opacity:0"></canvas>
+<div id="cap"><span></span><span>한 칸 2%, 24거래일</span></div><div id="tabs"></div>
+<script>/* 손맛 도우미(Q팀). demo.html 안에 그대로 붙여 넣는다.
+   SM.plain   참이면 '밋밋하게' 판. 바뀌면 SM.on('plain',f)
+   SM.speed   1 | .25  느리게 보기. 시간은 SM.now()와 SM.dt로만 잰다
+   SM.loop(f) 매 장면 f(dt초, 지금ms). SM.wait(ms), SM.ctx()=소리판(누른 뒤에만), SM.buzz(ms)
+   CSS와 WAAPI 움직임은 느리게 보기에 저절로 따라온다 */
+(()=>{const L={};let speed=1,plain=/[?&]plain/.test(location.search),mute=false,t0=performance.now(),v0=0,ac,out,sw;
+const SM=window.SM={get plain(){return plain},get speed(){return speed},get mute(){return mute},
+ calm:matchMedia('(prefers-reduced-motion: reduce)').matches,
+ on(k,f){(L[k]=L[k]||[]).push(f)},now(){return v0+(performance.now()-t0)*speed},
+ loop(f){let p=SM.now();const g=()=>{const n=SM.now();f(Math.min((n-p)/1000,.05),n);p=n;requestAnimationFrame(g)};requestAnimationFrame(g)},
+ wait(ms){const e=SM.now()+ms;return new Promise(r=>{const g=()=>SM.now()>=e?r():requestAnimationFrame(g);g()})},
+ ctx(){if(!ac){ac=new(window.AudioContext||webkitAudioContext)();const c=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=mute?0:.8;out.connect(c);c.connect(ac.destination)}if(ac.state!=='running')ac.resume();return ac},
+ get out(){SM.ctx();return out},
+ buzz(ms){if(plain)return;if(navigator.vibrate)return navigator.vibrate(ms||8);
+  if(!sw){sw=document.createElement('label');sw.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';sw.innerHTML='<input type=checkbox switch>';document.body.append(sw)}sw.click()}};
+const set=d=>{if('speed'in d){v0=SM.now();t0=performance.now();speed=d.speed}if('plain'in d)plain=!!d.plain;if('mute'in d){mute=!!d.mute;if(out)out.gain.value=mute?0:.8}
+ for(const k in d)(L[k]||[]).forEach(f=>f(d[k]))};SM.set=set;
+addEventListener('message',e=>{if(e.data&&e.data.sm)set(e.data.sm)});
+setInterval(()=>{if(speed!==1||SM._s)document.getAnimations().forEach(a=>{if(a.playbackRate!==speed)a.playbackRate=speed});SM._s=speed!==1},30);
+})();
+</script>
+<script>
+const $=s=>document.querySelector(s);
+/* 지어낸 종목 다섯. [이름, 24거래일 전 종가, 그 뒤 날마다 몇 % 달라졌나]. 종가는 호가 단위로 맞추고 등락률은 종가에서 다시 센다 */
+const S=[['달빛전자',112900,[.8,1.9,3.1,2.4,4.2,5.9,5.1,6.8,8.2,7.4,9.1,10.6,9.2,7.9,8.8,10.3,12.1,11.2,12.9,14.2,13.1,11.8,12.6,13.7]],
+['모래해운',23850,[1.2,2.2,.9,-.8,-2.1,-1.2,-3.3,-4.8,-6.1,-5.2,-7.3,-8.8,-10.1,-9.2,-7.8,-8.9,-10.7,-11.6,-10.2,-8.4,-6.9,-7.7,-6.2,-5.1]],
+['고래통신',58300,[-1.1,-2.6,-4.4,-6.1,-7.7,-9.3,-10.4,-9.1,-7.2,-5.3,-3.1,-1.2,1.1,3.2,5.4,7.1,6.2,8.3,10.2,11.4,10.1,12.3,13.6,15.1]],
+['하늘식품',304500,[.3,-.9,-1.4,.2,1.3,2.1,1.2,.4,-1.1,-2.3,-1.7,-.5,1.1,1.9,3.1,2.4,1.2,.6,1.5,2.7,3.3,2.2,1.4,2.1]],
+['솔개항공',41200,[2.1,4.4,6.3,9.1,11.8,14.6,15.3,13.1,10.4,8.2,5.1,3.3,1.2,-1.1,-2.8,-4.1,-3.2,-1.4,.9,2.2,3.4,1.9,.7,-1.2]]
+].map(([n,b,r])=>{const k=b<50000?50:b<200000?100:500,cl=r.map(x=>Math.round(b*(1+x/100)/k)*k),now=cl[23],q=(now/b-1)*100;return{n,h:cl.map(p=>Math.round((p/b-1)*50)),now:now.toLocaleString('ko-KR').padStart(7),q:((q<0?'−':'+')+Math.abs(q).toFixed(1)+'%').padStart(6),s:Math.sign(q)}});
+const NC=24,UP=8,DN=6,C=$('#c'),c=C.getContext('2d'),O=$('#old');
+const COL=['#262826','#e8371f','#ff8d62','#2f63e6','#86b1ff'],rnd=i=>{let x=Math.imul(i^0x9e3779b9,374761393);x=Math.imul(x^x>>>13,1274126177);return((x^x>>>16)>>>0)/4294967296};
+let W,H,D,F=[],idx=0,to=0,dir=1,front,vf=0,run=false,drag=null,auto=1,moved=0;
+/* 판의 모든 조각. v(k)=종목 k일 때 보여 줄 것 */
+function fit(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);for(const x of[C,O]){x.width=W*D;x.height=H*D}
+ const old=F;F=[];const add=(x,y,w,h,t,v,z)=>F.push({x,y,w,h,t,v,z,j:rnd(F.length)*30,cur:null,nx:null,p:0,goal:null});
+ const wide=W>=760,low=H<560,m=wide?36:12,bt=wide?78:64,foot=bt+(low?30:38);let cx,cy,cw,ch;
+ if(!wide){const nw=(W-2*m-6-9)/4,nh=Math.min(nw*1.06,H*.15);for(let i=0;i<4;i++)add(m+3+i*(nw+3),m+3,nw,nh,'n',k=>S[k].n[i],nh*.7);
+  const y=m+nh+9,ph=nh*.56,pw=(W-2*m-6-13*2-5)/13;for(let i=0;i<7;i++)add(m+3+i*(pw+2),y,pw,ph,'d',k=>S[k].now[i],Math.min(ph*.72,pw*1.36));
+  const x0=m+3+7*(pw+2)+7;for(let i=0;i<6;i++)add(x0+i*(pw+2),y,pw,ph,'q',k=>S[k].q[i],Math.min(ph*.56,pw*.86));cx=m+3;cy=y+ph+9;cw=W-2*m-6;ch=H-foot-cy-m*.3}
+ else{const lw=Math.min(W*.34,(H-foot-m)*.62),nw=(lw-3)/2,ty=m+3,all=H-foot-m-10,nh=(all-12)*.36;for(let i=0;i<4;i++)add(m+3+(i%2)*(nw+3),ty+(i>>1)*(nh+3),nw,nh,'n',k=>S[k].n[i],Math.min(nw,nh)*.74);
+  const y=ty+2*nh+9,ph=(all-2*nh-12)*.56,pw=(lw-12)/7;for(let i=0;i<7;i++)add(m+3+i*(pw+2),y,pw,ph,'d',k=>S[k].now[i],Math.min(pw*1.1,ph*.72));
+  const y2=y+ph+3,qh=all-(y2-ty);for(let i=0;i<6;i++)add(m+3+i*((lw+2)/6),y2,(lw+2)/6-2,qh,'q',k=>S[k].q[i],qh*.62);cx=m+3+lw+12;cy=ty;cw=W-m-3-cx;ch=all}
+ const gp=wide?3:1.5,w=(cw+gp)/NC,z=wide?7:5,h=(ch-z+gp)/(UP+DN);
+ for(let i=0;i<NC;i++)for(let r=0;r<UP+DN;r++){const up=r<UP,lv=up?UP-r:r-UP+1;add(cx+i*w,cy+r*h+(up?0:z),w-gp,h-gp,'c',k=>{const v=S[k].h[i];return up?(v==lv?2:v>lv?1:0):(-v==lv?4:-v>lv?3:0)})}
+ board=[m-3,m-3,W-2*m+6,H-foot-m+(wide?0:2),cx,cy+UP*h+z/2-gp/2,cw];
+ for(const f of F){f.cur=f.goal=val(f,to);f.nx=null}front=dir>0?-60:W+60;run=false;idx=to;
+ $('#cap').style.cssText=`left:${m+2}px;right:${m+2}px;top:${H-foot+(low?4:9)}px`;$('#tabs').style.cssText=`left:${m}px;right:${m}px;top:${H-bt+(low?6:0)}px`;base();for(const f of F)put(f);if(!old.length)say()}
+let board,shown=0;
+/* 등락률은 색까지 한 조각이다 */
+function val(f,k){return f.t=='q'?f.v(k)+(S[k].s>0?'u':'d'):f.v(k)}
+function base(){c.setTransform(D,0,0,D,0,0);const G=c.createLinearGradient(0,0,W*.4,H);G.addColorStop(0,'#dcdfdc');G.addColorStop(.5,'#c6cac7');G.addColorStop(1,'#d3d6d3');c.fillStyle=G;c.fillRect(0,0,W,H);
+ const[x,y,w,h]=board;c.fillStyle='#f3f5f3';c.beginPath();c.roundRect(x,y+1.5,w,h,9);c.fill();c.fillStyle='#0c0d0c';c.beginPath();c.roundRect(x,y,w,h,9);c.fill();c.fillStyle='#f4f5f1';c.fillRect(board[4],board[5]-.75,board[6],1.5)}
+/* 조각 반쪽 하나 그리기. up=위쪽 반, sq=접힌 만큼 눌린 높이, sh=그늘 */
+function half(f,v,up,sq,sh){const{x,y,w,h,t}=f,my=y+h/2;c.save();c.beginPath();if(up)c.rect(x-.5,y-.5,w+1,h/2+.5);else c.rect(x-.5,my,w+1,h/2+.5);
+ if(sq<1){c.translate(0,my);c.scale(1,Math.max(.02,sq));c.translate(0,-my);c.beginPath();up?c.rect(x-.5,y-.5,w+1,h/2+.5):c.rect(x-.5,my,w+1,h/2+.5)}c.clip();
+ const r=t=='c'?1.5:t=='n'?6:4;
+ if(t=='c'){c.fillStyle=COL[v];c.beginPath();c.roundRect(x,y,w,h,r);c.fill();c.fillStyle=up?'rgba(255,255,255,.1)':'rgba(0,0,0,.08)';c.fillRect(x,up?y:my,w,h/2)}
+ else{const G=c.createLinearGradient(0,y,0,y+h);if(t=='n'){G.addColorStop(0,'#f7f7f2');G.addColorStop(.49,'#ebece6');G.addColorStop(.5,'#dfe0da');G.addColorStop(1,'#f1f1ec')}else{G.addColorStop(0,'#3b3e3b');G.addColorStop(.5,'#2b2d2b');G.addColorStop(.51,'#222422');G.addColorStop(1,'#303330')}c.fillStyle=G;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
+  const s=t=='q'?v[1]:v,ch=t=='q'?v[0]:v;if(ch!=' '){c.fillStyle=t=='n'?'#121312':t=='q'?(s=='u'?'#ff7a55':'#7fabff'):'#fff';c.font=`${t=='n'?800:700} ${f.z}px Pretendard,"Apple SD Gothic Neo",system-ui`;c.textAlign='center';c.textBaseline='alphabetic';c.fillText(ch,x+w/2,y+h/2+f.z*(t=='n'?.355:.355))}}
+ if(sh){c.fillStyle=`rgba(0,0,0,${sh})`;c.fillRect(x-1,y-1,w+2,h+2)}c.restore()}
+const cut=f=>{c.fillStyle='rgba(0,0,0,.55)';const t=f.t=='c'?.7:f.t=='n'?2:1.4;c.fillRect(f.x,f.y+f.h/2-t/2,f.w,t)};
+function put(f){c.fillStyle='#0c0d0c';c.fillRect(f.x-.6,f.y-.6,f.w+1.2,f.h+1.2);if(f.nx===null){half(f,f.cur,1,1,0);half(f,f.cur,0,1,0);cut(f);return}
+ const e=f.p*f.p,a=e*Math.PI;half(f,f.nx,1,1,.45*(1-e));half(f,f.cur,0,1,.4*e);if(e<.5)half(f,f.cur,1,Math.cos(a),.5*e);else half(f,f.nx,0,-Math.cos(a),.5*(1-e));cut(f)}
+let nb,last=0;function clack(f){if(SM.plain||!SM._on)return;const n=performance.now();if(n-last<(f.t=='c'?13:7))return;last=n;const x=SM.ctx();if(!nb){nb=x.createBuffer(1,900,x.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<900;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/110)}
+ const s=x.createBufferSource(),b=x.createBiquadFilter(),g=x.createGain(),p=x.createStereoPanner();s.buffer=nb;s.playbackRate.value=.85+Math.random()*.35;b.type='bandpass';b.Q.value=1.4;b.frequency.value=f.t=='n'?620:f.t=='c'?2500+Math.random()*700:1500;g.gain.value=f.t=='n'?1.1:f.t=='c'?.24:.4;p.pan.value=(f.x/W-.5)*1.2;s.connect(b);b.connect(g);g.connect(p);p.connect(SM.out);s.start()}
+function say(){const a=S[idx],b=S[to];[...$('#tabs').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==(drag?shown:to)));C.setAttribute('aria-valuenow',to+1);C.setAttribute('aria-valuetext',b.n+b.now+'원'+b.q);
+ const s=a.h.filter((v,i)=>v==b.h[i]).length;$('#cap span').textContent=moved&&a!=b?`${a.n}${(a.n.charCodeAt(3)-44032)%28?'과':'와'} 높이가 같은 날 ${s}일`:'지어낸 종목. 옆으로 밀어 보세요'}
+$('#tabs').innerHTML=S.map(s=>`<button>${s.n}<i>${s.q.trim()}</i></button>`).join('');[...$('#tabs').children].forEach((b,i)=>b.onclick=()=>{auto=0;moved=1;turn(i,i>to?1:-1)});
+function turn(k,d,hold){if(k==to&&!hold){return}if(SM.plain){if(k==to)return;const o=O.getContext('2d');o.setTransform(1,0,0,1,0,0);o.drawImage(C,0,0);O.style.transition='none';O.style.opacity=1;O.getBoundingClientRect();O.style.transition='opacity .3s ease';O.style.opacity=0;idx=to;to=k;for(const f of F){f.cur=f.goal=val(f,k);f.nx=null;put(f)}front=-60;say();return}
+ if(!hold||k!=to){idx=to;to=k;say()}dir=d;front=d>0?W+60:-60;vf=0;run=!hold}
+fit();for(const f of F){f.cur=f.goal=f.t=='c'?0:f.t=='q'?' d':' ';put(f)}addEventListener('resize',()=>{fit()});
+const start=F.length;front=-60;dir=-1;run=false;
+let cancel=false;
+SM.loop(dt=>{if(SM.plain)return;
+ if(run){vf+=((dir>0?-1:1)*W*(W>760?2.5:2.6)-vf)*Math.min(1,dt*9);front+=vf*dt;if(front<-60||front>W+60){run=false;front=Math.max(-60,Math.min(W+60,front));if(cancel){cancel=false;const t=to;to=idx;idx=t;say()}}}
+ /* 막대만 경계를 따른다. 이름, 가격, 등락률은 경계가 절반을 넘을 때 한 묶음으로 넘어가 늘 한 종목만 말한다 */
+ const g=(dir>0?front<W/2:front>W/2)?to:idx;if(g!=shown){shown=g;say()}
+ for(const f of F){const x=f.x+f.w/2+f.j-15,nw=dir>0?x>front:x<front;f.goal=val(f,f.t=='c'?nw?to:idx:g);
+  if(f.nx===null&&f.goal!==f.cur){f.nx=f.goal;f.p=0}
+  if(f.nx!==null){const back=f.goal===f.cur&&f.p<.7;f.p+=(back?-1:1)*dt*1000/(f.t=='c'?165:200);if(SM.calm)f.p=1;if(f.p<=0){f.nx=null;f.p=0}else if(f.p>=1){f.cur=f.nx;f.nx=null;f.p=0;clack(f)}put(f)}}});
+/* 손가락이 경계다. 지나간 자리는 새 종목, 아직 안 지난 자리는 앞 종목 */
+C.onpointerdown=e=>{C.setPointerCapture(e.pointerId);SM._on=1;SM.ctx();auto=0;drag={x:e.clientX,on:0,t:SM.now(),lx:e.clientX,v:0}};
+C.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,t=SM.now();drag.v=drag.v*.6+.4*(e.clientX-drag.lx)/Math.max(.004,(t-drag.t)/1000);drag.t=t;drag.lx=e.clientX;if(SM.plain)return;
+ if(!drag.on){if(Math.abs(dx)<8)return;cancel=false;drag.on=1;drag.d=dx<0?1:-1;moved=1;turn((to+drag.d+5)%5,drag.d,1);drag.g=0}
+ if((dx<0?1:-1)!=drag.d&&Math.abs(dx)>12){const k=idx;to=(k+(dx<0?1:-1)+5)%5;drag.d=dx<0?1:-1;dir=drag.d;say()}
+ const p=Math.min(1,Math.abs(dx)/(Math.min(W,560)*.72));front=dir>0?W+30-(W+60)*p:-30+(W+60)*p};
+C.onpointerup=C.onpointercancel=e=>{const d=drag;drag=null;if(!d)return;if(SM.now()-d.t>90)d.v=0;const dx=d.lx-d.x;if(SM.plain){if(Math.abs(dx)>40){moved=1;turn((to+(dx<0?1:4))%5,1)}return}if(!d.on)return;
+ const p=Math.abs(dx)/(Math.min(W,560)*.72),fast=-dir*d.v>380,back=-dir*d.v<-250;run=true;vf=d.v*1.4;if(!fast&&(p<.3||back)){dir=-dir;cancel=true;const t=to;to=idx;idx=t;say();cancel=false}else SM.buzz(10)};
+C.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){auto=0;moved=1;turn((to+k+5)%5,k)}};
+SM.on('plain',()=>{for(const f of F){f.cur=f.goal=val(f,to);f.nx=null;put(f)}idx=to;front=-60;run=false});
+if(SM.plain)SM.set({plain:1});else{idx=to=0;front=-60;dir=1;/* 빈 판에서 첫 종목이 채워진 뒤 한 번 스스로 넘어간다 */}
+setTimeout(()=>{if(auto&&!SM.calm)turn(1,1)},1500);
+</script></body></html>

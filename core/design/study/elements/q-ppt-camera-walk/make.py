@@ -328,16 +328,16 @@ def mote(S, x, y, r, kind):                        # 따라가는 알갱이. 크
         S.path('!!포도당', [poly([(x+r*1.25*math.cos(math.radians(60*k)), y+r*1.25*math.sin(math.radians(60*k))) for k in range(6)])], 'FFC400', INK, max(1.5, r*.12), alt='포도당 한 알')
 SOFT = {CELL: ('E9F8F0', 'A9DCC8'), SKIN: ('FDE6EE', 'F0A9C4'), 'F08FB4': ('F9BBD2', 'E56C9B'), 'F5A5C0': ('F9C3D4', 'EE8AAC'), 'BFE59A': ('DDF4BE', '9FD477')}
 for _p in list(SOFT): SOFT[mix(_p, AIR, .8)] = tuple(mix(q, AIR, .8) for q in SOFT[_p])
-def minimap(S, cam):
-    """오른쪽 아래 작은 잎 그림. 붉은 네모가 지금 보는 자리"""
-    w, h = 176, 99; x, y, k = 1280-w-28, 720-h-28, w/520; X = lambda u: x+w/2+u*k; Y = lambda v: y+h/2+(v-78)*k
+def minimap(S, cam, at=None):
+    """작은 잎 그림. 붉은 네모가 지금 보는 자리. at을 주면 세포를 덮지 않는 빈 곳에 놓는다"""
+    w, h = 176, 99; (x, y), k = at or (1280-w-28, 720-h-28), w/520; X = lambda u: x+w/2+u*k; Y = lambda v: y+h/2+(v-78)*k
     S.pre('!!작은 지도 바탕', 'rect', (x, y, w, h), AIR, INK, 2, alt='잎 전체에서 지금 보는 자리')
     S.path('!!작은 지도 겉껍질', [poly([(x+1, Y(a)), (x+w-1, Y(a)), (x+w-1, Y(b)), (x+1, Y(b))]) for a, b in ((0, 19), (181, 199))], SKIN, None)
     S.path('!!작은 지도 울타리', [poly([(X(u), Y(22)), (X(u+19), Y(22)), (X(u+19), Y(98)), (X(u), Y(98))]) for u in range(-254, 240, 25) if not 45 < u+10 < 62], mix(CELL, GREEN, .45), None)
     S.path('!!작은 지도 해면', [oval(X(u), Y(v), 13*k, 11*k) for v in (118, 142, 166) for u in range(-240+(v % 4)*4, 250, 31) if not (6 < u < 88 and v > 128 or 34 < u < 74)], mix(CELL, GREEN, .3), None)
     ww = max(12, cam[2]*k); hh = max(12, cam[2]*k*9/16)
     S.pre('!!작은 지도 자리', 'rect', (X(cam[0])-ww/2, min(Y(cam[1])-hh/2, y+h-hh-2), ww, hh), None, HOT, 3.5)
-def stop(world, bg, cam, title, box, size, color, note, m, say=None, bar=None, kind='이산화탄소', pale=False, route=False, tags=(), ms=1800, **k):
+def stop(world, bg, cam, title, box, size, color, note, m, say=None, bar=None, kind='이산화탄소', pale=False, route=False, tags=(), ms=1800, mapat=None, **k):
     S = D.slide(bg, title, box, size, color, note, **k); C = Cam(S, *cam)
     ttl = S.title._element; S.t.remove(ttl)
     for name, subs, f, l, um, hero in world:
@@ -347,7 +347,7 @@ def stop(world, bg, cam, title, box, size, color, note, m, say=None, bar=None, k
     fx = []
     if route:
         a = C.draw('지나온 길', [[('M', ROUTE[0])]+[('L', p) for p in ROUTE[1:]]], None, HOT, 0, lo=5, dash='sysDot', alt='이산화탄소가 지나온 길'); fx.append(('wipe', a, 1300))
-    if bg in (AIR, CELL) and cam[2] < 500: minimap(S, cam)
+    if bg in (AIR, CELL) and cam[2] < 500: minimap(S, cam, mapat)
     mote(S, *C.p(m[:2]), m[2], kind)
     S.t.append(ttl)
     fx.append(('fade', ttl.nvSpPr.cNvPr.get('id'), 350)) if say or route else None
@@ -368,10 +368,10 @@ stop(W, AIR, (62, 199, 88), '기공은 잎의 문이다', (500, 430, 720, 80), 5
      (40, 207, 23), ('이산화탄소 한 알이 들어올 때\n물은 수백 알이 빠져나간다', (500, 545, 720, 100), 30), (20, '0.02mm', 60, 650))
 stop(W, AIR, (46, 143, 150), '문 안쪽은 빈방', (385, 190, 520, 80), 58, INK,
      '세포 사이 빈틈으로 공기가 지난다. 빽빽한 위쪽과 성긴 아래쪽을 견주게 한다.',
-     (41, 163, 23), ('성긴 세포 사이로\n공기가 돌아다닌다', (385, 302, 520, 100), 30), (20, '0.02mm', 740, 596))
+     (41, 163, 23), ('성긴 세포 사이로\n공기가 돌아다닌다', (385, 302, 520, 100), 30), (20, '0.02mm', 740, 596), mapat=(966, 572))
 stop(W, AIR, (77, 60.5, 58), '엽록체는\n벽에 붙어 선다', (490, 170, 400, 160), 52, INK,
      '울타리 세포 하나. 가운데는 물주머니라 비어 보인다. 엽록체가 바깥 벽에 붙을수록 이산화탄소가 물속을 지나는 거리가 짧다.',
-     (58.6, 60.5, 27), ('공기와 가까울수록\n빨리 받는다', (490, 358, 400, 100), 30), (10, '0.01mm', 490, 510))
+     (58.6, 60.5, 27), ('공기와 가까울수록\n빨리 받는다', (490, 358, 400, 100), 30), (10, '0.01mm', 490, 510), mapat=(490, 593))
 stop(W, CELL, (71.2, 60.5, 19), '여기서 당이 된다', (650, 170, 600, 84), 62, INK,
      '초록 원반 더미가 빛을 받아 ATP와 NADPH를 만들고, 이산화탄소는 원반 바깥의 맑은 바탕에서 당으로 묶인다.',
      (65.53, 60.77, 16), ('빛은 초록 원반이 받고\n당은 그 둘레 맑은 곳에서\n만들어진다', (650, 296, 600, 190), 32), (2, '0.002mm', 650, 530))
@@ -383,7 +383,7 @@ G = gut(); BG = 'F3F6F4'; IN2 = '2B0B1E'
 stop(G, BG, (0, 60, 2500), '30m²가 배 속에 접혀 있다', (60, 30, 1160, 76), 50, IN2,
      '다른 그림으로 바꿔도 같은 틀이다. 작은창자 안벽을 썬 그림. 노란 육각형이 포도당이다. 30은 평균 어림이다(BioNumbers 111126).',
      (128, -262, 13), bar=(500, '0.5mm', 60, 650), kind='포도당')
-stop(G, BG, (150, -190, 900), '손가락처럼 솟아 6.5배', (60, 34, 900, 84), 58, IN2,
+stop(G, BG, (150, -218, 900), '손가락처럼 솟아 6.5배', (60, 34, 900, 84), 58, IN2,
      '융털 하나로 다가간다. 가운데 붉은 줄은 핏줄. 포도당이 어디로 들어갈지 묻는다.',
      (122, -120, 24), ('융털 덕에 안벽이 여섯 배 넘게 넓어진다', (60, 142, 900, 50), 30), (100, '0.1mm', 470, 650), kind='포도당')
 stop(G, BG, (184.5, -100, 56), '세포마다 솔이 나서\n다시 13배', (60, 130, 640, 170), 58, IN2,

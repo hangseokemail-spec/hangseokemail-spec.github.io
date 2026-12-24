@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하루의 선을 접으면 봉이 된다</title>
+<style>*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#0c1a24;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:Pretendard,"Apple SD Gothic Neo",system-ui}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;outline:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style></head><body>
+<canvas id="c" tabindex="0" aria-label="스무 날 시세. 좌우 화살표로 하루를 펴고 스페이스로 모두 펴거나 접는다"></canvas><p class="sr" aria-live="polite" id="live"></p>
+<script>/* 손맛 도우미(Q팀). demo.html 안에 그대로 붙여 넣는다.
+   SM.plain   참이면 '밋밋하게' 판. 바뀌면 SM.on('plain',f)
+   SM.speed   1 | .25  느리게 보기. 시간은 SM.now()와 SM.dt로만 잰다
+   SM.loop(f) 매 장면 f(dt초, 지금ms). SM.wait(ms), SM.ctx()=소리판(누른 뒤에만), SM.buzz(ms)
+   CSS와 WAAPI 움직임은 느리게 보기에 저절로 따라온다 */
+(()=>{const L={};let speed=1,plain=/[?&]plain/.test(location.search),mute=false,t0=performance.now(),v0=0,ac,out,sw;
+const SM=window.SM={get plain(){return plain},get speed(){return speed},get mute(){return mute},
+ calm:matchMedia('(prefers-reduced-motion: reduce)').matches,
+ on(k,f){(L[k]=L[k]||[]).push(f)},now(){return v0+(performance.now()-t0)*speed},
+ loop(f){let p=SM.now();const g=()=>{const n=SM.now();f(Math.min((n-p)/1000,.05),n);p=n;requestAnimationFrame(g)};requestAnimationFrame(g)},
+ wait(ms){const e=SM.now()+ms;return new Promise(r=>{const g=()=>SM.now()>=e?r():requestAnimationFrame(g);g()})},
+ ctx(){if(!ac){ac=new(window.AudioContext||webkitAudioContext)();const c=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=mute?0:.8;out.connect(c);c.connect(ac.destination)}if(ac.state!=='running')ac.resume();return ac},
+ get out(){SM.ctx();return out},
+ buzz(ms){if(plain)return;if(navigator.vibrate)return navigator.vibrate(ms||8);
+  if(!sw){sw=document.createElement('label');sw.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';sw.innerHTML='<input type=checkbox switch>';document.body.append(sw)}sw.click()}};
+const set=d=>{if('speed'in d){v0=SM.now();t0=performance.now();speed=d.speed}if('plain'in d)plain=!!d.plain;if('mute'in d){mute=!!d.mute;if(out)out.gain.value=mute?0:.8}
+ for(const k in d)(L[k]||[]).forEach(f=>f(d[k]))};SM.set=set;
+addEventListener('message',e=>{if(e.data&&e.data.sm)set(e.data.sm)});
+setInterval(()=>{if(speed!==1||SM._s)document.getAnimations().forEach(a=>{if(a.playbackRate!==speed)a.playbackRate=speed});SM._s=speed!==1},30);
+})();
+</script>
+<script>
+const cv=document.querySelector('#c'),g=cv.getContext('2d'),F='Pretendard,"Apple SD Gothic Neo",system-ui';
+const BG='#0c1a24',INK='#f2f6f7',SUB='#93a7b1',HAIR='#1d303c',UP='#ff5a4d',DN='#4f9bff';
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,st=(x,a,b)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+/* ---- 지어낸 종목. 하루를 10분마다 찍은 40개 값에서 시가, 고가, 저가, 종가를 바로 뽑는다 ---- */
+const N=20,M=40,DAYS=[];{let s=20261;const r=()=>(s=(s*48271)%2147483647)/2147483647,n=()=>r()+r()+r()-1.5;let p=38400;
+ const dr=[.4,.9,-.5,1.3,-1.5,-.7,.3,-2.1,.8,1.6,2.4,-.6,1.1,-1.3,.2,1.9,-.9,2.6,-1.7,1.4],vo=[1,.8,1.2,.9,1.3,1,.7,1.6,1.1,.9,1.5,1.3,.8,1,.6,1.1,1.4,1.4,1.7,1.2];
+ const D0=[['11월',27,'금'],['11월',30,'월'],...[1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24].map(d=>['12월',d,'화수목금토일월'[(d-1)%7]])];
+ for(let i=0;i<N;i++){p*=1+n()*.007;const o=p,e=p*(1+dr[i]*.014),v=[];let w=0;const br=[];for(let k=0;k<M;k++){br.push(w);w+=n()*.0042*vo[i]}const end=br[M-1];for(let k=0;k<M;k++){const t=k/(M-1),bow=Math.sin(t*Math.PI)*(r()*.0+[-1,1][i*7%3?0:1]*.006*vo[i]);v.push(Math.round((lerp(o,e,t*t*(3-2*t))*(1+br[k]-end*t+bow))/50)*50)}
+  DAYS.push({v,o:v[0],c:v[M-1],h:Math.max(...v),l:Math.min(...v),hi:v.indexOf(Math.max(...v)),li:v.indexOf(Math.min(...v)),d:D0[i]});p=v[M-1]}}
+const LO=Math.min(...DAYS.map(d=>d.l)),HI=Math.max(...DAYS.map(d=>d.h));
+const won=n=>n.toLocaleString('ko-KR');
+/* ---- 자리 ---- */
+let W,H,D,wide,sh,pad,B,dirty=1;
+function fit(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,3);cv.width=W*D;cv.height=H*D;wide=W>H*1.1;sh=H<560;pad=wide?40:18;const t=sh?116:wide?H*.285:H*.30,b=sh?62:wide?92:92;B={x:pad,y:t,w:W-pad*2,h:H-t-b};dirty=1}
+const Y=v=>B.y+(B.h-30)*(1-(v-LO)/(HI-LO));
+/* ---- 접힘: 날마다 u(0 접힌 봉, 1 펼친 선)와 폭 w ---- */
+const S=DAYS.map(()=>({u:1,vu:0,w:1,vw:0}));let all=1,sel=-1,pos=null,look=N-1,bornFold=0,fr=0;
+function goal(i){ // 손가락이 있으면 그 날이 넓게 펴지고, 이웃 날은 가까울수록 반쯤 펴진다
+ if(all)return[1,1];if(pos===null)return[0,1];const d=Math.abs(i+.5-pos),k=cl(1.18-Math.max(0,d-.32)/.55);return[k,1+k*(wide?6.2:9.5)]}
+function layout(){let s=0;const X=[];S.forEach(o=>s+=o.w);let x=B.x;S.forEach(o=>{const w=o.w/s*B.w;X.push([x,w]);x+=w});return X}
+let X=[];
+function step(dt,now){let mv=0;const t=now-wave0;S.forEach((o,i)=>{const[gu,gw]=goal(i);const wait=all===waveTo?t-i*wv:1e9;if(wait<0&&pos===null){mv=1;return}
+  if(SM.calm){o.u=gu;o.w=gw;return}const K=pos===null?210:420,C=pos===null?27:38,n=Math.max(1,Math.ceil(dt/.005)),h=dt/n;for(let k=0;k<n;k++){o.vu+=(K*(gu-o.u)-C*o.vu)*h;o.u+=o.vu*h;o.vw+=(K*(gw-o.w)-C*o.vw)*h;o.w+=o.vw*h}
+  const e=Math.abs(gu-o.u)+Math.abs(gw-o.w)+Math.abs(o.vu)*.02+Math.abs(o.vw)*.02;if(e<.0015){o.u=gu;o.w=gw;o.vu=o.vw=0}else mv=1});return mv}
+let foc=0,wave0=0,waveTo=1,wv=26;
+const T=(s,x,y,size,we,col,al='left',ls=-.03)=>{g.font=`${we} ${size}px ${F}`;g.letterSpacing=size*ls+'px';g.textAlign=al;g.fillStyle=col;g.fillText(s,x,y);return g.measureText(s).width};
+/* ---- 그리기 ---- */
+function day(i){const dimA=lerp(1,.42,foc*(1-cl(S[i].u*1.6)));const d=DAYS[i],o=S[i],u=cl(o.u),[x,w]=X[i],c=x+w/2,col=d.c>=d.o?UP:DN;const lw=w*lerp(.0,1,u),L=c-lw/2;
+ const thin=wide?2:1.6,sw=lerp(wide?2.6:2,cl(w/60,0,1)*1.4+thin,u);
+ // 몸통: 시가와 종가 사이의 네모. 펼친 날에는 옅고 넓게 깔려 있다가 접히면서 좁고 짙어진다
+ const cw=Math.min(w*.70,wide?32:17),bw=lerp(cw,lw,st(u,.12,1)),y0=Y(Math.max(d.o,d.c)),y1=Y(Math.min(d.o,d.c)),big=st(w,40,110),ba=lerp(1,.20*big,st(u,.10,.75));
+ if(ba>.01){g.globalAlpha=ba*dimA;g.fillStyle=col;const h=Math.max(1.5,y1-y0);g.beginPath();g.roundRect(c-bw/2,y0,bw,h,Math.min(2.5,bw/3,h/2));g.fill()}
+ g.globalAlpha=dimA;
+ g.beginPath();for(let k=0;k<M;k++){const px=L+lw*k/(M-1),py=Y(d.v[k]);k?g.lineTo(px,py):g.moveTo(px,py)}g.lineJoin='round';g.lineCap=u<.04?'butt':'round';g.lineWidth=sw;g.strokeStyle=col;g.stroke();
+ g.globalAlpha=1;
+ // 펼친 하루에는 네 값의 줄이 봉의 몸통과 심지로 이어진다
+ return{c,L,lw,u,w,col}}
+function labels(i){const d=DAYS[i],o=S[i],u=cl(o.u),[x,w]=X[i],a=st(u,.55,.95)*st(w,70,wide?170:120);if(a<=0)return;const col=d.c>=d.o?UP:DN,c=x+w/2,L=c-w*u/2,lw=w*u;
+ const P=[['시가',d.o,0],['고가',d.h,d.hi],['저가',d.l,d.li],['종가',d.c,M-1]];g.globalAlpha=a;
+ const f=wide?16:14;let used=[];const top=Y(d.h),bot=Y(d.l);
+ const sh1=d.h===d.o?0:d.h===d.c?3:-1,sl=d.l===d.o?0:d.l===d.c?3:-1;
+ P.forEach(([n,v,k],j)=>{if(j===1&&sh1>=0||j===2&&sl>=0)return;const px=L+lw*k/(M-1),py=Y(v);g.fillStyle=BG;g.beginPath();g.arc(px,py,wide?8:6.5,0,7);g.fill();g.fillStyle=j===1||j===2?INK:col;g.beginPath();g.arc(px,py,wide?5:4,0,7);g.fill()});
+ // 고가나 저가가 시가, 종가와 같으면 점도 이름표도 하나로 묶는다
+ P.forEach(([n,v,k],j)=>{if(j===sh1||j===sl)return;const px=L+lw*(j===1&&sh1>=0?P[sh1][2]:j===2&&sl>=0?P[sl][2]:k)/(M-1),py=Y(v);
+  const s=(j===1&&sh1>=0||j===2&&sl>=0?P[j===1?sh1:sl][0]+'와 ':'')+n+' '+won(v);g.font=`700 ${f}px ${F}`;g.letterSpacing='-.3px';const tw=g.measureText(s).width;let tx,ty;
+  if(j===1){tx=cl(px-tw/2,8,W-tw-8);ty=py-16}else if(j===2){tx=cl(px-tw/2,8,W-tw-8);ty=py+28}else if(j===0){tx=px-tw-12;ty=py+5;if(tx<8){tx=8;ty=py+(d.c>=d.o?-16:28)}}else{tx=px+12;ty=py+5;if(tx+tw>W-8){tx=W-8-tw;ty=py+(d.c>=d.o?28:-16)}}
+  for(let q=0;q<6;q++)for(const b of used)if(Math.abs(b.y-ty)<f*1.25&&tx<b.x+b.w+6&&b.x<tx+tw+6)ty=b.y+(j===2||(j===0||j===3)&&ty>=b.y?1:-1)*f*1.32;
+  used.push({x:tx,y:ty,w:tw});g.fillStyle='rgba(12,26,36,.82)';g.beginPath();g.roundRect(tx-5,ty-f*.98,tw+10,f*1.34,5);g.fill();T(s,tx,ty,f,700,INK,'left',-.02)});g.globalAlpha=1}
+function draw(){g.setTransform(D,0,0,D,0,0);g.fillStyle=BG;g.fillRect(0,0,W,H);X=layout();foc=all?0:Math.max(0,...S.map(o=>cl(o.u)))*(sel>=0||pos!==null||foc>.01&&S.filter(o=>o.u>.1).length<4?1:0);const i=look,d=DAYS[i],ch=(d.c/d.o-1)*100,col=d.c>=d.o?UP:DN;
+ // 오른쪽 위에 큰 값. 날짜와 이름은 왼쪽
+ const big=sh?50:wide?92:Math.min(66,W*.165),ty=sh?56:wide?98:78;T(won(d.c),W-pad+big*.03,ty,big,800,INK,'right',-.055);
+ {const z=(d.c>=d.o?'+':'−')+Math.abs(ch).toFixed(1)+'%',zw=T(z,W-pad,ty+(wide?38:30),wide?24:20,700,col,'right');T('시가보다',W-pad-zw-(wide?9:7),ty+(wide?38:30),wide?18:15,500,SUB,'right')}
+ if(!sh)T(all?'선 한 토막이 하루예요':'누른 날이 선으로 펴져요',wide?W/2-40:pad,wide?ty+38:B.y-(wide?0:44),wide?18:15,500,SUB,wide?'center':'left');
+ T('솔바람제분',pad,ty-big*.42,wide?22:17,700,INK);T('지어낸 종목',pad,ty-big*.42+(wide?24:20),wide?15:13,500,SUB);T(`${d.d[0]} ${d.d[1]}일 ${d.d[2]}요일`,pad,ty+(wide?36:30),wide?20:17,600,INK);
+ for(let k=0;k<4;k++){const y=Math.round(B.y+B.h*k/3)+.5;g.fillStyle=HAIR;g.fillRect(0,y,W,1)}
+ // 전날 종가에서 다음 날 시가까지는 밤새 벌어진 틈
+ g.setLineDash([2,3]);g.lineWidth=1.2;g.strokeStyle='#5c7583';for(let k=1;k<N;k++){const a=Math.min(cl(S[k-1].u),cl(S[k].u));if(a<.3)continue;g.globalAlpha=st(a,.3,1);const[x0,w0]=X[k-1],[x1]=X[k];g.beginPath();g.moveTo(x0+w0,Y(DAYS[k-1].c));g.lineTo(x1,Y(DAYS[k].o));g.stroke()}g.setLineDash([]);g.globalAlpha=1;
+ for(let k=0;k<N;k++)day(k);if(!SM.plain||all===0)labels(sel>=0?sel:look);
+ // 날짜
+ const dy=B.y+B.h+(sh?16:24);let last=-99;for(let k=0;k<N;k++){const[x,w]=X[k],c=x+w/2,on=k===look,e=DAYS[k].d;const far=Math.abs(c-(X[look][0]+X[look][1]/2))>(wide?70:56);if(on||k===0&&far||(c-last>(wide?90:60)&&far&&c<W-pad)){T(k===0||on?e[0].slice(0,-1)+'/'+e[1]:e[1]+'',c,dy,wide?16:15,on?700:500,on?INK:SUB,'center');last=c}}
+ // 접기와 펴기
+ const by=H-(sh?26:wide?34:32),t=S.reduce((a,o)=>a+cl(o.u),0)/N,s=wide?20:18,cx=W/2,gap=wide?74:62;btn=[cx-gap*2,by-26,gap*4,52];
+ [['봉으로 접기',0],['선으로 펴기',1]].forEach(([n,k])=>{T(n,cx+(k?gap:-gap),by+5,s,all===k?700:600,all===k?INK:SUB,'center')});const p=sel<0?t:0;g.fillStyle=INK;const bx=cx+lerp(-gap,gap,p);g.fillRect(bx-(wide?48:43),by+14,wide?96:86,2.5)}
+let btn=[0,0,0,0];
+/* ---- 소리: 봉이 접힐 때마다 짧은 딱. 오른 날은 높고 내린 날은 낮다 ---- */
+const tick=(f,v=.09,w=0)=>{if(!touched||SM.plain)return;const c=SM.ctx(),t=c.currentTime+w,o=c.createOscillator(),q=c.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.7,t+.04);q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0008,t+.06);o.connect(q);q.connect(SM.out);o.start(t);o.stop(t+.07)};
+const pit=i=>320+(DAYS[i].c-LO)/(HI-LO)*420;
+function setAll(k){if(all===k&&pos===null)return;all=k;waveTo=k;wave0=SM.now();pos=null;sel=-1;look=N-1;if(SM.plain)fade();for(let i=0;i<N;i++)tick(pit(i),.05,i*wv/1000+.12);live()}
+const live=()=>{const d=DAYS[look];document.querySelector('#live').textContent=`${d.d[0]} ${d.d[1]}일 시가 ${won(d.o)} 고가 ${won(d.h)} 저가 ${won(d.l)} 종가 ${won(d.c)}`};
+/* ---- 손 ---- */
+let hold=null,touched=0;
+function at(x){ // 펴진 날은 넓으니 지금 놓인 폭으로 날을 찾는다
+ let i=0;while(i<N-1&&x>X[i][0]+X[i][1])i++;return i+cl((x-X[i][0])/X[i][1])}
+function aim(x){ // 손가락 비율로 날을 정한다. 넓이가 바뀌어도 손 밑의 날이 도망가지 않는다
+ const f=cl((x-B.x)/B.w,.0,.9999)*N;const i=Math.floor(f);
+ if(i!==sel){const s0=sel;sel=i;look=i;if(s0>=0||1){tick(pit(i));SM.buzz(5)}live()}
+ pos=SM.plain?i+.5:i+.5+(st(f-i,.0,.22)-1+st(f-i,.78,1))*.5*.9}
+cv.onpointerdown=e=>{touched=1;SM.ctx();cv.setPointerCapture(e.pointerId);const x=e.clientX,y=e.clientY;if(y>btn[1]-6){hold=null;setAll(x<W/2?0:1);dirty=1;return}
+ hold={x,y};if(y>B.y-40){if(all){all=0;waveTo=0;wave0=-1e9}aim(x)}dirty=1};
+cv.onpointermove=e=>{if(hold&&pos!==null){aim(e.clientX);dirty=1}};
+const up=()=>{if(!hold)return;hold=null;if(pos===null)return;pos=null;wave0=-1e9;tick(pit(sel)*.75,.1);sel=-1;dirty=1;if(SM.plain)look=N-1};
+cv.onpointerup=cv.onpointercancel=up;
+let kt=0;cv.onkeydown=e=>{touched=1;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){all=0;waveTo=0;wave0=-1e9;look=cl(look+(e.key==='ArrowLeft'?-1:1),0,N-1);sel=look;pos=look+.5;live();dirty=1}else if(e.key===' '&&!e.repeat){e.preventDefault();setAll(all?0:1);dirty=1}else if(e.key==='Escape'){pos=null;sel=-1;dirty=1}};
+addEventListener('resize',fit);
+/* 밋밋한 판: 선 그림과 봉 그림이 300ms 동안 겹쳐 바뀐다 */
+let fd=0,shot=null;function fade(){shot=document.createElement('canvas');shot.width=cv.width;shot.height=cv.height;shot.getContext('2d').drawImage(cv,0,0);fd=SM.now();S.forEach((o,i)=>{[o.u,o.w]=goal(i);o.vu=o.vw=0})}
+SM.on('plain',()=>{pos=null;sel=-1;all=0;S.forEach((o,i)=>{[o.u,o.w]=goal(i);o.vu=o.vw=0});dirty=1});
+fit();X=layout();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>dirty=1);const born=SM.now();let intro=0;
+if(SM.plain){all=0;S.forEach(o=>{o.u=0})}
+/* 켜지면 스무 날의 선이 왼쪽부터 봉으로 접히고, 가장 크게 움직인 하루가 한 번 펴진다 */
+SM.loop((dt,now)=>{const t=now-born;if(!intro&&t>550&&!SM.plain){intro=1;if(!touched){all=0;waveTo=0;wave0=now}}
+ if(intro===1&&t>1750){intro=2;if(!touched){sel=look=17;pos=17.5;wave0=-1e9;dirty=1}}
+ if(SM.plain){if(pos!==null||sel>=0||dirty){const k=[pos,sel];S.forEach((o,i)=>{o.u=all?1:sel===i&&pos!==null?0:0;o.w=1})}
+  if(dirty||now-fd<330){dirty=0;draw();if(sel>=0&&!all){const[x,w]=X[sel];g.globalAlpha=.10;g.fillStyle=INK;g.fillRect(x,B.y-10,w,B.h+20);g.globalAlpha=1;const d=DAYS[sel],s=`시 ${won(d.o)}  고 ${won(d.h)}  저 ${won(d.l)}  종 ${won(d.c)}`;T(s,W/2,B.y-16,wide?16:13,600,INK,'center')}if(now-fd<300&&shot){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-(now-fd)/300;g.drawImage(shot,0,0);g.globalAlpha=1}}return}
+ const mv=step(dt,now);if(mv||dirty){dirty=0;draw()}});
+</script></body></html>

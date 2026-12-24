@@ -93,7 +93,7 @@ const E=(x,y,a,b,r=0,k=g)=>{k.beginPath();k.ellipse(x,y,a,b,r,0,TAU);k.fill()};
 const tusk=s=>{g.beginPath();g.moveTo(s*24,-146);g.bezierCurveTo(s*30,-84,s*92,-70,s*104,-128);g.bezierCurveTo(s*84,-94,s*56,-104,s*50,-150);g.fill()};
 function mammoth(){const free=doneAt?cl((t-doneAt-160)/260):0,on=(x,y)=>{const X=cx+x*U,Y=GY+y*U;return!cells.some(c=>c.hp>0&&inside(c.P,X,Y))};const face=on(0,-185),nose=on(0,-90),br=SM.plain?0:Math.sin(t/520)*(doneAt?1:.35);
  g.save();g.translate(cx,GY+4+mjump);g.scale(U,U);
- if(doneAt){g.fillStyle='rgba(60,110,150,.22)';g.beginPath();g.ellipse(0,2-mjump/U,140,13,0,0,TAU);g.fill()}
+ if(doneAt){g.fillStyle='rgba(60,110,150,.22)';const q=1+mjump/U*.004;for(const s of[-1,1]){g.beginPath();g.roundRect(s*66-40*q,-3-mjump/U,80*q,11,[3,3,8,8]);g.fill()}}
  const shk=shed&&!doneAt&&!SM.calm?Math.sin(t/24)*6:doneAt&&!SM.plain&&!SM.calm?Math.sin((t-doneAt)/26)*7*Math.max(0,1-Math.max(0,t-doneAt-200)/420)*(t-doneAt>200?1:0):0;g.rotate(shk*.006);g.translate(shk*.5,0);
  const DK='#5b211b',FU='#94402b',LT='#bd5b38',HI='#e07c4a';
  // 발
@@ -109,7 +109,11 @@ function mammoth(){const free=doneAt?cl((t-doneAt-160)/260):0,on=(x,y)=>{const X
  g.fillStyle=HI;g.beginPath();g.moveTo(-50,-262);g.quadraticCurveTo(-58,-312,-14,-316);g.quadraticCurveTo(-24,-304,-12,-300);g.quadraticCurveTo(4,-334,40,-318);g.quadraticCurveTo(22,-308,30,-300);g.quadraticCurveTo(58,-300,58,-268);g.quadraticCurveTo(46,-240,38,-226);g.quadraticCurveTo(30,-250,20,-252);g.quadraticCurveTo(12,-228,-2,-214);g.quadraticCurveTo(-8,-240,-18,-250);g.quadraticCurveTo(-28,-230,-40,-224);g.quadraticCurveTo(-42,-246,-50,-262);g.fill();
  // 눈
  const lx=cl((look.x-cx)/(MW*.5),-1,1)*6.5,ly=cl((look.y-(GY-185*U))/(MH*.5),-1,1)*6,bl=blink<130?Math.abs(blink-65)/65:1,smile=free>.6;
- for(const s of[-1,1]){if(smile){g.strokeStyle='#2a0f12';g.lineWidth=7;g.beginPath();g.arc(s*44,-182,14,Math.PI*1.12,Math.PI*1.88);g.stroke()}else{if(bl>.4){g.fillStyle='#fff';E(s*44,-188,20,22*bl)}if(bl<=.4){g.strokeStyle='#2a0f12';g.lineWidth=6;g.beginPath();g.arc(s*44,-196,16,Math.PI*.2,Math.PI*.8);g.stroke()}else{g.fillStyle='#2a0f12';E(s*44+lx,-188+ly,12.5,14*bl);g.fillStyle='#fff';E(s*44+lx-4,-193+ly,4.4,4.4)}}g.fillStyle='rgba(255,120,110,.75)';E(s*70,-158,15,9)}
+ for(const s of[-1,1]){if(smile){g.strokeStyle='#2a0f12';g.lineWidth=7;g.beginPath();g.arc(s*44,-182,14,Math.PI*1.12,Math.PI*1.88);g.stroke()}else{if(bl>.4){g.fillStyle='#fff';E(s*44,-188,20,22*bl)}if(bl<=.4){g.strokeStyle='#2a0f12';g.lineWidth=6;g.beginPath();g.arc(s*44,-196,16,Math.PI*.2,Math.PI*.8);g.stroke()}else{const wide=t-lastHit<260&&taps;g.fillStyle='#2a0f12';E(s*44+lx,-188+ly,wide?8:12.5,(wide?9:14)*bl);if(!wide){g.fillStyle='#7a4038';E(s*44+lx,-183.5+ly,6.4,5*bl)}
+   // 갇혀 있을 때는 눈꺼풀이 처져 있다. 맞는 순간에는 번쩍 뜬다
+   if(!wide&&!doneAt&&bl>.4){g.save();g.beginPath();g.ellipse(s*44,-188,21,23*bl,0,0,TAU);g.clip();g.fillStyle='#a34a2e';g.beginPath();g.moveTo(s*20,-214);g.lineTo(s*68,-214);g.lineTo(s*68,-186);g.lineTo(s*20,-200);g.fill();g.strokeStyle=DK;g.lineWidth=5;g.beginPath();g.moveTo(s*68,-186);g.lineTo(s*20,-200);g.stroke();g.restore()}}}}
+ // 왼뺨의 진흙 얼룩 셋이 이 녀석의 표시다
+ g.fillStyle='#8a3d29';for(const[x,y,a,b]of[[-74,-160,8,5.5],[-62,-150,4.5,3.4],[-80,-148,3.4,2.8]])E(x,y,a,b,-.3)
  if(free>.3){g.fillStyle='#5a0f1c';g.beginPath();g.ellipse(0,-136,22,20*free,0,0,TAU);g.fill();g.fillStyle='#ff7d86';E(0,-126,13,8*free)}
  // 상아
  for(const s of[-1,1]){g.fillStyle='#fff6df';g.beginPath();g.moveTo(s*24,-146);g.bezierCurveTo(s*30,-84,s*92,-70,s*104,-128);g.bezierCurveTo(s*84,-94,s*56,-104,s*50,-150);g.fill();g.fillStyle='rgba(216,160,110,.45)';g.beginPath();g.moveTo(s*24,-146);g.bezierCurveTo(s*30,-84,s*92,-70,s*104,-128);g.bezierCurveTo(s*88,-82,s*42,-92,s*34,-148);g.fill()}

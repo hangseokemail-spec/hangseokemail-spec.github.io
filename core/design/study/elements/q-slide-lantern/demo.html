@@ -51,7 +51,7 @@ spring(q){q.fillStyle=lin(q,0,0,0,430,[[0,'#5fb4dc'],[1,'#dff2ea']]);q.fillRect(
  for(let i=0;i<9000;i++){const t=Math.pow(rnd(),1.7),y=417+t*400,s=1.2+t*9;blob(q,rnd()*PW,y,s*rr(.6,1.1),s*rr(.5,.8),['#ffe23a','#ffd90f','#fff07a','#f0b90a','#ffe23a','#8a9a1c'][i%6])}
  poly(q,[[528,418],[592,418],[815,800],[325,800]],'#c98d57');poly(q,[[528,418],[545,418],[455,800],[325,800]],'#a86f42');for(let i=0;i<260;i++){const t=rnd(),y=425+t*375,w=32+t*210;blob(q,562+rr(-w,w)*.95,y,2+t*7,1+t*3,i%2?'#e0ab76':'#8f5a34')}
  // 빨간 우산 쓴 아이와 할머니
- const per=(x,y,s,c,h,um)=>{blob(q,x+26*s,y+3*s,58*s,10*s,'#5b341d88');q.fillStyle='#3c2a2a';q.fillRect(x-13*s,y-36*s,10*s,38*s);q.fillRect(x+4*s,y-36*s,10*s,38*s);poly(q,[[x-15*s,y-105*s],[x+15*s,y-105*s],[x+30*s,y-28*s],[x-30*s,y-28*s]],c);blob(q,x,y-122*s,17*s,18*s,'#f0bf98');blob(q,x,y-129*s,20*s,17*s,h);if(um){q.strokeStyle='#4a2a22';q.lineWidth=4*s;q.beginPath();q.moveTo(x+17*s,y-80*s);q.lineTo(x+17*s,y-215*s);q.stroke();for(let k=0;k<6;k++){q.fillStyle=k%2?'#e8432f':'#fff3e8';q.beginPath();q.moveTo(x+17*s,y-222*s);const A=x+17*s+(k-3)*27*s,B=A+27*s;q.quadraticCurveTo(A,y-215*s,A,y-150*s);q.quadraticCurveTo((A+B)/2,y-166*s,B,y-150*s);q.quadraticCurveTo(B,y-215*s,x+17*s,y-222*s);q.fill()}}};
+ const per=(x,y,s,c,h,um)=>{poly(q,[[x-14*s,y],[x+16*s,y+2*s],[x+92*s,y-20*s],[x+84*s,y-30*s],[x+50*s,y-26*s]],'#5b341d88');q.fillStyle='#3c2a2a';q.fillRect(x-13*s,y-36*s,10*s,38*s);q.fillRect(x+4*s,y-36*s,10*s,38*s);poly(q,[[x-15*s,y-105*s],[x+15*s,y-105*s],[x+30*s,y-28*s],[x-30*s,y-28*s]],c);blob(q,x,y-122*s,17*s,18*s,'#f0bf98');blob(q,x,y-129*s,20*s,17*s,h);if(um){q.strokeStyle='#4a2a22';q.lineWidth=4*s;q.beginPath();q.moveTo(x+17*s,y-80*s);q.lineTo(x+17*s,y-215*s);q.stroke();for(let k=0;k<6;k++){q.fillStyle=k%2?'#e8432f':'#fff3e8';q.beginPath();q.moveTo(x+17*s,y-222*s);const A=x+17*s+(k-3)*27*s,B=A+27*s;q.quadraticCurveTo(A,y-215*s,A,y-150*s);q.quadraticCurveTo((A+B)/2,y-166*s,B,y-150*s);q.quadraticCurveTo(B,y-215*s,x+17*s,y-222*s);q.fill()}}};
  per(618,690,1.68,'#2c5f8f','#e9e4df',1);per(530,700,1.2,'#e8432f','#2b1c1b')},
 summer(q){q.fillStyle=lin(q,0,0,PW,PH,[[0,'#19b5c9'],[.6,'#0fa0bd'],[1,'#0b86ad']]);q.fillRect(0,0,PW,PH);
  q.save();q.translate(600,400);q.rotate(-.2);q.translate(-900,-700);for(const y of [330,610,890,1170]){q.fillStyle='#0b5f86';q.fillRect(-100,y-13,2000,26)}
@@ -66,7 +66,12 @@ summer(q){q.fillStyle=lin(q,0,0,PW,PH,[[0,'#19b5c9'],[.6,'#0fa0bd'],[1,'#0b86ad'
   // 등을 대고 누운 아이
   q.lineCap='round';q.strokeStyle=skin;q.lineWidth=r*.19;q.beginPath();q.moveTo(-r*.2,-r*.2);q.lineTo(-r*.86,-r*.42);q.moveTo(r*.2,-r*.2);q.lineTo(r*.86,-r*.42);q.moveTo(-r*.14,r*.4);q.lineTo(-r*.32,r*1.16);q.moveTo(r*.14,r*.4);q.lineTo(r*.32,r*1.16);q.stroke();
   q.fillStyle=suit;q.beginPath();q.roundRect(-r*.31,-r*.42,r*.62,r*.95,r*.2);q.fill();q.fillStyle='#ffffff55';for(let k=0;k<3;k++)q.fillRect(-r*.31,-r*.24+k*r*.22,r*.62,r*.07);
-  blob(q,0,-r*.66,r*.31,r*.32,hair);blob(q,0,-r*.58,r*.23,r*.23,skin);q.fillStyle='#1c2430';q.beginPath();q.roundRect(-r*.2,-r*.65,r*.17,r*.11,4);q.roundRect(r*.03,-r*.65,r*.17,r*.11,4);q.fill();q.strokeStyle='#a4392f';q.lineWidth=r*.035;q.beginPath();q.arc(0,-r*.55,r*.1,.5,2.64);q.stroke();q.restore()};
+  blob(q,0,-r*.66,r*.31,r*.32,hair);blob(q,0,-r*.58,r*.23,r*.23,skin);// 셋이 저마다 다르게 누웠다: 입 벌리고 잠든 아이, 시큰둥한 아이, 물이 튀어 찡그린 아이
+  q.save();q.translate(0,-r*.59);q.scale(r,r);q.lineCap='round';const ln=(d,w,f)=>{q.strokeStyle=f;q.lineWidth=w;q.stroke(new Path2D(d))};
+  if(n==10){q.save();q.rotate(.16);q.fillStyle='#1c2430';q.beginPath();q.roundRect(-.2,-.05,.17,.12,.03);q.roundRect(.03,-.05,.17,.12,.03);q.fill();ln('M-.05 -.02L.05 -.02',.025,'#1c2430');q.restore();blob(q,.03,.155,.042,.05,'#8f2f28');ln('M-.04 .095l.07 -.01',.035,'#fff')}
+  if(n==12){q.fillStyle='#d8392b';q.beginPath();q.roundRect(-.21,-.07,.19,.15,.07);q.roundRect(.02,-.07,.19,.15,.07);q.fill();ln('M-.07 .15L.07 .14',.03,'#8f3a30')}
+  if(n==8){ln('M-.15 -.03L-.05 .01L-.15 .05M.15 -.03L.05 .01L.15 .05',.032,'#2a1a18');ln('M-.08 .15Q-.04 .11 0 .15Q.04 .18 .08 .14',.03,'#8f3a30')}
+  q.restore();q.restore()};
  q.save();tube(430,330,138,'#ff5a45','#fff6ea',10,'#efb78d','#2a1a18','#ffce2e');q.translate(830,540);q.rotate(.7);tube(0,0,116,'#ffd22e','#1f7a52',12,'#e9ab80','#402218','#ff6b8a');q.restore();
  q.save();q.translate(205,690);q.rotate(-.9);tube(0,0,100,'#f38fb0','#fff6ea',8,'#f3c29b','#17120f','#2c56a8');q.restore();
  // 물가와 양산

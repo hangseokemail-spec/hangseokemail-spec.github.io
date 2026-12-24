@@ -26,6 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #who [aria-pressed=true]{color:var(--ink);font-weight:800;border-color:var(--ink)}
 #tab{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--ink)}
 #tab button{flex:1;height:46px;font-weight:600;color:var(--mid)}
+#tab a{flex:1;height:46px;display:grid;place-items:center;font-weight:600;color:var(--mid);text-decoration:none}
 #tab [aria-selected=true]{color:#fff;background:var(--ink);font-weight:800}
 main{padding:0 16px calc(48px + env(safe-area-inset-bottom))}
 #tip{padding:14px 0 4px;min-height:92px}
@@ -61,7 +62,7 @@ h2{font-size:17px;font-weight:800;margin:18px 0 8px}
   <div id="ctl"><button id="slow" aria-pressed="false">느리게</button><button id="all" aria-pressed="false">여섯이 함께</button></div>
   <input id="bar" type="range" min="0" max="1" step="0.001" value="0" aria-label="장면 옮기기"></div>
  <div id="who"></div>
- <div id="tab" role="tablist"><button role="tab" data-t="move">움직임</button><button role="tab" data-t="face">표정</button><button role="tab" data-t="best">뛰어난 요소</button></div>
+ <div id="tab" role="tablist"><button role="tab" data-t="move">움직임</button><button role="tab" data-t="face">표정</button><button role="tab" data-t="best">뛰어난 요소</button><a href="sheet/">시트 110명</a></div>
 </div>
 <main id="list"></main>
 <script src="data.js"></script><script src="rig/rig.js"></script><script src="rig/draw.js"></script>

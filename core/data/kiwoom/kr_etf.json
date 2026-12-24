@@ -1,7 +1,7 @@
 {
- "made": "2026-12-23T16:46+09:00",
+ "made": "2026-12-24T16:32+09:00",
  "ok": true,
- "asof": "2026-12-23",
+ "asof": "2026-12-24",
  "tr": "ka40004",
  "result": {
   "http": 200,
@@ -13,65 +13,65 @@
  "summary": {
   "n": 1207,
   "n_nav": 1206,
-  "active_in_list": 53,
-  "active_n": 53,
+  "active_in_list": 56,
+  "active_n": 56,
   "nav_check": {
-   "compared": 53,
-   "within_0.1pt": 53,
+   "compared": 56,
+   "within_0.1pt": 56,
    "vs": "core/etf/nav.json(ka40003 navetfdispty_rt)"
   },
   "discount_top5": [
    {
-    "code": "423920",
-    "name": "TIGER 미국필라델피아반도체레버리지(합성)",
-    "disp": -2.94
-   },
-   {
-    "code": "0256C0",
-    "name": "1Q 엔비디아고정미국AI반도체",
-    "disp": -2.2
-   },
-   {
-    "code": "0181B0",
-    "name": "HANARO 미국AI메모리반도체TOP4+",
-    "disp": -2.12
-   },
-   {
     "code": "414780",
     "name": "TIGER 차이나과창판STAR50(합성)",
-    "disp": -1.63
+    "disp": -1.74
    },
    {
-    "code": "0190M0",
-    "name": "KIWOOM 미국AI테크하이베타",
-    "disp": -1.6
+    "code": "423920",
+    "name": "TIGER 미국필라델피아반도체레버리지(합성)",
+    "disp": -1.2
+   },
+   {
+    "code": "0132K0",
+    "name": "PLUS 테슬라위클리커버드콜채권혼합",
+    "disp": -1.0
+   },
+   {
+    "code": "396520",
+    "name": "TIGER 차이나반도체FACTSET",
+    "disp": -0.91
+   },
+   {
+    "code": "252670",
+    "name": "KODEX 200선물인버스2X",
+    "disp": -0.9
    }
   ],
   "premium_top5": [
    {
-    "code": "415920",
-    "name": "PLUS 글로벌희토류&전략자원생산기업",
-    "disp": 2.18
+    "code": "0172V0",
+    "name": "1Q 은액티브",
+    "disp": 1.28
    },
    {
-    "code": "0080Y0",
-    "name": "SOL 조선TOP3플러스레버리지",
-    "disp": 1.01
+    "code": "0203S0",
+    "name": "WON 삼성전자현대차채권혼합50",
+    "disp": 0.97
    },
    {
-    "code": "250780",
-    "name": "TIGER 코스닥150선물인버스",
-    "disp": 0.88
+    "code": "418670",
+    "name": "TIGER 글로벌AI사이버보안",
+    "disp": 0.96
    },
    {
-    "code": "0197W0",
-    "name": "SOL SK하이닉스단일종목레버리지",
-    "disp": 0.68
+    "code": "412570",
+    "name": "TIGER 2차전지TOP10레버리지",
+    "disp": 0.9
    },
    {
-    "code": "0195S0",
-    "name": "TIGER SK하이닉스단일종목레버리지",
-    "disp": 0.62
+    "code": "0023A0",
+    "name": "SOL 미국양자컴퓨팅TOP10",
+    "disp": 0.82
    }
   ],
   "note": "거래량 5만 주 이상에서 장 가격이 NAV보다 가장 싸게/비싸게 끝난 ETF — 사실 기록, 투자 권유 아님"
@@ -80,6 +80,6 @@
  "token": {
   "ok": true,
   "cached": true,
-  "exp": "2026-12-23T17:21:19+09:00"
+  "exp": "2026-12-24T17:21:11+09:00"
  }
 }

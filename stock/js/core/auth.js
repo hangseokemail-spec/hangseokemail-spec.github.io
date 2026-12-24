@@ -23,6 +23,31 @@ let backendUrl;
 
 async function sha256hex(s) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
 const idHash = (id) => sha256hex(`ss-acct:${String(id).trim().toLowerCase()}`);
+// 비밀번호만 바꾸기(12/24 석스님 "창 하나로 모든 금융 앱 비번 통일"): 계정 저장소는 한 번 등록한 줄의 비밀번호를 못 바꾸므로
+// 같은 아이디의 다음 줄(차례 1, 2 …)에 새 비밀번호로 등록하고, 옛 줄에는 '옮김' 표시(moved)만 남긴다. 아이디는 그대로다.
+const genHash = (id, g) => (g ? sha256hex(`ss-acct:${String(id).trim().toLowerCase()}#${g}`) : idHash(id));
+const isMoved = (r) => !!(r?.ok && r.box?.moved);
+const MOVED_MSG = '비밀번호가 바뀐 계정이에요. 새 비밀번호로 로그인해 주세요.';
+let movedAway = false, checkedAt = 0;
+/** 이 기기의 로그인이 옛 비밀번호 것이라 풀렸는지(화면이 안내 글을 띄우게) */
+export const wasMoved = () => movedAway;
+/** 계정 저장소에 있는 이 아이디의 줄들 [{g, h, salt, iter}] — 차례대로, 빈 차례에서 멈춤 */
+async function generations(id) {
+  const one = async (g) => { const h = await genHash(id, g), s = await call('salt', { h }); if (s?.ok) return { g, h, salt: s.salt, iter: +s.iter }; if (s?.error === 'none') return null; throw new Error(s?.error || '응답 없음'); };
+  const [g0, g1] = await Promise.all([one(0), one(1)]);
+  const out = [g0, g1].filter(Boolean);
+  for (let g = 2; g1 && g < 50; g++) { const x = await one(g); if (!x) break; out.push(x); }
+  return out;
+}
+/** 옛 비밀번호로 열린 채 남은 로그인을 푼다 — 옛 자료를 다시 올리지 않게 user부터 비움 */
+function dropMoved(h) {
+  movedAway = true;
+  clearTimeout(saveTimer); clearTimeout(pushTimer);
+  user = null; aesKey = null; vault = null; ver = null;
+  const same = (raw) => { try { return JSON.parse(raw).h === h; } catch { return false; } };
+  for (const st of [sessionStorage, localStorage]) if (same(st.getItem(SESS))) st.removeItem(SESS);
+  seoksKeep().then(async (K) => { if (K && same(await K.get(KEEP_APP))) K.del(KEEP_APP); }).catch(() => {});
+}
 async function cfg(path) { const r = await fetch(new URL(`../../config/${path}`, import.meta.url), { cache: 'no-cache' }); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); }
 async function masterAccounts() { try { return (await cfg('accounts.json')).accounts || []; } catch { return []; } }
 function localAccounts() { try { return JSON.parse(localStorage.getItem(LOCAL_ACC) || '[]'); } catch { return []; } }
@@ -88,8 +113,15 @@ async function flush() {
   try {
     const box = await encryptObj(vault);
     localStorage.setItem(key, JSON.stringify(box));
-    if (v && await backend()) { clearTimeout(pushTimer); pushTimer = setTimeout(() => call('push', { h, ver: v, box, at: new Date(at || Date.now()).toISOString() }).catch((e) => console.warn('push', e)), 1500); }
+    if (v && await backend()) { clearTimeout(pushTimer); pushTimer = setTimeout(() => push(h, v, box, at).catch((e) => console.warn('push', e)), 1500); }
   } catch (e) { console.warn('vault save', e); }
+}
+async function push(h, v, box, at) {
+  if (Date.now() - checkedAt > 60000) { // 다른 기기에서 비밀번호를 바꿨으면 옛 줄에 덮어쓰지 않고 다시 로그인하게
+    const r = await call('login', { h, ver: v }); checkedAt = Date.now();
+    if (isMoved(r)) { if (user?.h === h) { dropMoved(h); location.reload(); } return; }
+  }
+  await call('push', { h, ver: v, box, at: new Date(at || Date.now()).toISOString() });
 }
 function startSession(acc, d, remember) {
   ver = d.ver;
@@ -109,6 +141,31 @@ export async function login(id, pw, remember = true) {
   const mAcc = (await masterAccounts()).find((a) => a.h === h);
   let acc = (mAcc && mAcc.salt ? mAcc : null) || localAccounts().find((a) => a.h === h);
   let remote = null;
+  // 0) 비밀번호를 바꾼 적이 있는 아이디면 가장 새 줄부터(12/24). 못 물어보면 이 기기에 남은 기록으로
+  const mRole = mAcc ? { role: 'master', name: mAcc.name } : { role: 'member', name: id };
+  const enter = async (g, d, r) => {
+    user = { h: g.h, name: mAcc ? mAcc.name : (r?.name || id), role: mRole.role };
+    aesKey = await importAes(d.raw); checkedAt = r ? Date.now() : 0; movedAway = false;
+    saveLocalAccount({ h: g.h, salt: g.salt, iter: g.iter, ver: d.ver, ...mRole });
+    try { await openVault(r?.box || null); } catch (e) { return { ok: false, error: e.message }; }
+    startSession(user, d, remember);
+    return { ok: true, user };
+  };
+  let later = null;
+  if (await backend()) { try { later = (await generations(id)).filter((g) => g.g > 0).reverse(); } catch { later = null; } }
+  if (later) {
+    for (const g of later) {
+      const d = await derive(id, pw, g.salt, g.iter), r = await call('login', { h: g.h, ver: d.ver }).catch(() => null);
+      if (r?.error === 'locked') return { ok: false, error: '비밀번호를 여러 번 틀려 15분 동안 잠겼어요.' };
+      if (isMoved(r)) return { ok: false, error: MOVED_MSG };
+      if (r?.ok && r.box) return enter(g, d, r); // 자료가 없는 줄은 바꾸다 끊긴 것이라 건너뜀
+    }
+  } else {
+    for (let n = 9; n > 0; n--) {
+      const h1 = await genHash(id, n), g = localAccounts().find((a) => a.h === h1);
+      if (g) { const d = await derive(id, pw, g.salt, g.iter); if (d.ver === g.ver) return enter(g, d, null); }
+    }
+  }
   try {
     // 마스터 줄에 솔트·검증값이 없으면(remote) 비밀번호 검증은 계정 저장소에서만 — 공개 저장소에 검증값을 두지 않으려고(11/30)
     if (!acc && mAcc && await backend()) { const s = await call('salt', { h }); if (s?.ok) acc = { h, salt: s.salt, iter: +s.iter, role: 'master', name: mAcc.name, remoteOnly: true }; }
@@ -126,14 +183,84 @@ export async function login(id, pw, remember = true) {
         if (remote.error === 'locked') return { ok: false, error: '비밀번호를 여러 번 틀려 15분 동안 잠겼어요.' };
         if (remote.error === 'wrong' || acc.remoteOnly) return bad();
       }
+      if (isMoved(remote)) return { ok: false, error: MOVED_MSG };
     }
   } catch (e) { if (acc.remoteOnly) return { ok: false, error: `계정 저장소에 연결하지 못했어요. ${e.message}` }; remote = null; }
   user = { h, name: acc.role === 'master' ? acc.name : (remote?.name || acc.name || id), role: acc.role === 'master' ? 'master' : 'member' };
+  checkedAt = remote ? Date.now() : 0; movedAway = false;
   aesKey = await importAes(d.raw);
   if (acc.remoteOnly) saveLocalAccount({ h, salt: acc.salt, iter: acc.iter, ver: d.ver, name: user.name, role: user.role });
   try { await openVault(remote?.box || null); } catch (e) { return { ok: false, error: e.message }; }
   startSession(user, d, remember);
   return { ok: true, user };
+}
+
+/** 옛 줄에 '옮김' 표시 → 옛 비밀번호로는 더 열리지 않음. 실패하면 이 기기에 적어 두고 다음에 다시 */
+const PEND = 'ss.oldmark';
+async function markMoved(h, v) {
+  const list = (() => { try { return JSON.parse(localStorage.getItem(PEND) || '[]'); } catch { return []; } })().filter((x) => x.h !== h);
+  if (h) list.push({ h, v });
+  const left = [];
+  for (const x of list) {
+    let ok = false;
+    for (let i = 0; i < 2 && !ok; i++) {
+      try { const r = await call('push', { h: x.h, ver: x.v, box: { moved: 1 }, at: new Date().toISOString() }); ok = !!r?.ok && isMoved(await call('login', { h: x.h, ver: x.v })); } catch { /* 다시 */ }
+    }
+    if (!ok) left.push(x);
+  }
+  if (left.length) localStorage.setItem(PEND, JSON.stringify(left)); else localStorage.removeItem(PEND);
+  return !left.length;
+}
+
+/** 아이디는 그대로 두고 비밀번호만 바꾸기 → {ok, already, oldOpen, need, error}
+ *  이 기기에 로그인돼 있으면 id·pw만, 아니면 지금 비밀번호(cur)도 필요하다(need: 'cur').
+ *  새 줄에 등록 → 자료를 새 열쇠로 올림 → 새 비밀번호로 다시 받아 풀어 보고 똑같은지 비교 → 그 뒤에만 옛 줄을 닫음. */
+export async function changePassword({ id, pw, cur }) {
+  id = String(id || '').trim().toLowerCase(); pw = String(pw || ''); cur = String(cur || '');
+  if (!id) return { ok: false, need: 'id', error: '아이디를 넣어 주세요.' };
+  if (!pw) return { ok: false, error: '새 비밀번호를 넣어 주세요.' };
+  try {
+    if (!(await backend())) return { ok: false, error: '계정 저장소가 연결돼 있지 않아요.' };
+    let gens = await generations(id);
+    if (!gens.length) return { ok: false, need: 'id', error: '이 아이디로 만든 계정이 없어요. 아이디를 확인해 주세요.' };
+    if (!user) await restoreSession();
+    let fresh = user && ver && gens.some((g) => g.h === user.h) ? await call('login', { h: user.h, ver }) : null;
+    if (!fresh?.ok || isMoved(fresh)) {
+      let r = await login(id, pw, true); // 끊긴 뒤 다시 누른 경우 — 이미 새 비밀번호일 수 있음
+      if (!r.ok && cur) r = await login(id, cur, true);
+      if (!r.ok) return { ok: false, need: 'cur', error: cur ? r.error : '이 기기에는 로그인돼 있지 않아요. 지금 비밀번호도 넣어 주세요.' };
+      fresh = await call('login', { h: user.h, ver });
+      if (!fresh?.ok) return { ok: false, error: `계정 저장소가 답하지 않았어요(${fresh?.error || '알 수 없음'}).` };
+    }
+    // 저장소의 가장 새 자료를 풀어 둔다. 못 풀면 옮기지 않는다
+    if (fresh.box) { const rv = await decryptObj(fresh.box); if ((rv._at || 0) > (vault._at || 0)) vault = rv; }
+    const now = gens.find((g) => g.h === user.h) || (gens = await generations(id)).find((g) => g.h === user.h);
+    if ((await derive(id, pw, now.salt, now.iter)).ver === ver) return { ok: true, already: true, oldOpen: !(await markMoved(null)) };
+    clearTimeout(saveTimer); clearTimeout(pushTimer);
+    const plain = JSON.stringify({ ...vault, _at: Date.now() }), old = { h: user.h, ver, key: vaultKey() };
+    const salt = b64(crypto.getRandomValues(new Uint8Array(16))), d = await derive(id, pw, salt, ITER), k2 = await importAes(d.raw);
+    let h = null;
+    for (let g = Math.max(...gens.map((x) => x.g)) + 1, i = 0; i < 3 && !h; g++, i++) {
+      const c = await genHash(id, g), r = await call('register', { h: c, id, email: '', name: fresh.name || id, salt, iter: ITER, ver: d.ver });
+      if (r?.ok) h = c; else if (r?.error !== 'dup') throw new Error(r?.error || '등록 실패');
+    }
+    if (!h) throw new Error('새 자리를 만들지 못했어요');
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const box = { v: 1, iv: b64(iv), ct: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k2, enc.encode(plain)))) };
+    const put = await call('push', { h, ver: d.ver, box, at: new Date().toISOString() });
+    if (!put?.ok) throw new Error(put?.error || '자료를 올리지 못함');
+    const back = await call('login', { h, ver: d.ver });
+    const got = back?.ok && back.box ? dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(back.box.iv) }, k2, unb64(back.box.ct))) : null;
+    if (got !== plain) throw new Error('새 비밀번호로 연 자료가 달라요');
+    const { name, role } = user;
+    user = { h, name, role }; aesKey = k2; vault = JSON.parse(plain); checkedAt = Date.now();
+    localStorage.setItem(vaultKey(), JSON.stringify(box));
+    saveLocalAccount({ h, salt, iter: ITER, ver: d.ver, name, role });
+    startSession(user, d, true);
+    const closed = await markMoved(old.h, old.ver);
+    if (closed) { localStorage.removeItem(old.key); localStorage.setItem(LOCAL_ACC, JSON.stringify(localAccounts().filter((a) => a.h !== old.h))); }
+    return { ok: true, oldOpen: !closed };
+  } catch (e) { return { ok: false, error: `바꾸지 못했어요. 지금 비밀번호와 자료는 그대로예요(${e.message}).` }; }
 }
 
 /** 로그인한 채로 아이디·비밀번호 바꾸기 → {ok, error, h}
@@ -213,7 +340,9 @@ export async function restoreSession() {
     aesKey = await importAes(unb64(s.k));
     ver = s.v || null;
     let box = null;
-    if (ver && await backend()) { try { const r = await call('login', { h: s.h, ver }); if (r?.ok) box = r.box; } catch { /* 오프라인 */ } }
+    if (ver && await backend()) {
+      try { const r = await call('login', { h: s.h, ver }); if (r?.ok) { checkedAt = Date.now(); if (isMoved(r)) { dropMoved(s.h); return null; } box = r.box; } } catch { /* 오프라인 */ }
+    }
     await openVault(box);
     return user;
   } catch { logout(false); return null; }

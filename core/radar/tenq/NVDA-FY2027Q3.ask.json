@@ -16,8 +16,8 @@
   "fact": [
    "엔비디아가 12/10 새벽(한국) 낸 3분기 10-Q(분기 보고서)에 실적 수정은 없었다. 다만 내부통제(회계 숫자를 거르는 사내 장치)는 '효과 없음'으로 평가했고, 지난 회계연도 통제가 괜찮았다던 결론도 거둬들였다. 12/10 주가는 ⟦px:NVDA|d1|pct1⟧, 반도체 ETF(SMH)는 ⟦px:SMH|d1|pct1⟧ 움직였다.",
    "받을 돈(매출채권)은 한 분기에 {ar_qoq.now:pct0} 늘어 {ar.now:eok}가 됐다. 같은 기간 매출은 {rev_qoq.now:pct0} 늘었다. 투자등급 대형 고객에게 결제를 {terms_lo.now:day}에서 1년까지 늦춰 준 영향이다.",
-   "공급 약정(부품을 사기로 미리 약속한 돈)은 {c_supply.prev:eok}에서 {c_supply.now:eok}로, 고객 빚보증 한도는 1분기 {g_total.q1:eok}에서 2분기 보고서 {g_total.prev:eok}, 이번 {g_total.now:eok}로 커졌다. 보증의 대부분({g_sb.now:eok})은 오픈AI가 쓸 오하이오 데이터센터 임차료 몫이다.",
-   "반대로 다 만든 물건(완제품) 재고는 {inv_fin.prev:eok}에서 {inv_fin.now:eok}로 줄었다. 받을 돈 가운데 큰 고객 몇 곳이 차지하는 몫도 {ar_top_sum.prev:pct0}에서 {ar_top_sum.now:pct0}로 낮아졌다."
+   "공급 약정(부품을 사기로 미리 약속한 돈)은 {c_supply.prev:eok}에서 {c_supply.now:eok}로, 고객 빚보증 한도는 1분기 {g_total.q1:eok}에서 2분기 보고서 {g_total.prev:eok}, 이번 {g_total.now:eok}로 커졌다. 보증의 대부분({g_sb.now:eok})은 오픈AI가 쓸 오하이오 데이터센터 임차료 보증이다.",
+   "반대로 다 만든 물건(완제품) 재고는 {inv_fin.prev:eok}에서 {inv_fin.now:eok}로 줄었다. 매출채권 가운데 대형 고객 몇 곳이 차지하는 비중도 {ar_top_sum.prev:pct0}에서 {ar_top_sum.now:pct0}로 낮아졌다."
   ],
   "numrow": [
    {"label": "매출채권(직전 분기 대비)", "tok": "{ar_qoq.now:spct0}"}, {"label": "매출(직전 분기 대비)", "tok": "{rev_qoq.now:spct0}"},
