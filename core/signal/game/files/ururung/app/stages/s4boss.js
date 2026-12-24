@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} from '../sound.js';import {BC,BR} from '../level.js';import {shake,boom,hurt,say,num,hit} from '../combat.js';
 import {Guard,late,lateRun,keep,off} from '../boss.js';import {skin} from '../actor.js';import {blastSoon,lineSoon} from '../brains.js';import {spit} from './s4.js';
-const PARTS=[{n:'왼쪽 이마',ang:.8,at:[1.02,2.8,1],add:'star'},{n:'오른쪽 이마',ang:-.8,at:[-1.02,2.8,1],add:'wave'},{n:'정수리',ang:0,at:[0,4.35,.5],add:'gush'}];
+const PARTS=[{n:'왼쪽 이마',ang:.8,at:[1.02,2.8,1],add:'star'},{n:'오른쪽 이마',ang:-.8,at:[-1.02,2.8,1],add:'wave'},{n:'정수리',ang:0,at:[0,4.05,-.05],add:'gush'}];
 const LEN=8.2;let tentG,tentMap,tentOf;
 // 다리 3D를 길이 1, 바닥 0으로 구워 둔다
 function bake(){const src=X.M.tent;if(tentOf===src)return;tentOf=src;src.scene.updateMatrixWorld(true);src.scene.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position,n=o.geometry.attributes.normal,p=new Float32Array(a.count*3),q=new Float32Array(a.count*3),v=V(),nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).toArray(p,i*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(q,i*3)}

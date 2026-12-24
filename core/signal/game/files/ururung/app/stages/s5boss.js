@@ -10,7 +10,9 @@ export class Boss extends Guard{
  constructor(){const g=X.M.chief;if(!g.fit){fit(g.scene,5.2);g.fit=1}super({model:g.scene,clips:g.animations,h:5.2,r:1.75,parts:CR,hp:1100,pats:['slam','wisp','slam','gold']});this.go=4.2;this.play('roar',B.roar);
   // 방망이는 손에 붙여 두고 몸 크기에 맞춘다
   const b=this.bones.RightHand,v=V();this.g.updateMatrixWorld(true);b.getWorldScale(v);this.old=b.children.filter(o=>o.userData.club);for(const o of this.old)b.remove(o);this.club=club(2);this.club.userData.club=1;this.club.scale.setScalar(2/v.x);this.club.rotation.set(...ROT);b.add(this.club);this.prop=null}
- pts(){const f=fwd(this.yaw),s=V(f.z,0,-f.x);for(const c of this.cr){if(!c.on)continue;const p=c.m.position;this.bone(B.bones[c.k],p);const o=B.off[c.k];p.addScaledVector(s,o[0]*2).addScaledVector(f,o[2]);p.y+=o[1]+(c.k=='H'?.35:.15);this.gem(c,c.k=='L'?-.6:c.k=='R'?.6:0)}}
+ pts(){const f=fwd(this.yaw),s=V(f.z,0,-f.x);for(const c of this.cr){if(!c.on)continue;const p=c.m.position,o=B.off[c.k],D=this.tilt(c.k=='H'?'Head':this.bones.Spine2?'Spine2':'Spine');this.bone(B.bones[c.k],p);p.add(V().addScaledVector(s,o[0]*2).addScaledVector(f,o[2]).add(V(0,o[1]+(c.k=='H'?.35:.15),0)).applyQuaternion(D));this.gem(c,c.k=='L'?-.6:c.k=='R'?.6:0);c.m.quaternion.premultiply(D)}}
+ // 뼈가 똑바로 선 자세에서 얼마나 기울었는지. 수정의 자리와 방향이 함께 기운다
+ tilt(n){const b=this.bones[n];this.bq||={};if(!this.bq[n]){let k=null;this.g.traverse(o=>{if(o.isSkinnedMesh&&!k){const i=o.skeleton.bones.indexOf(b);if(i>=0)k=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(o.skeleton.boneInverses[i]))}});this.bq[n]=k||new THREE.Quaternion()}const y=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),this.yaw);return b.getWorldQuaternion(new THREE.Quaternion()).multiply(this.bq[n]).multiply(y.invert())}
  faint(){this.play('slam',B.down,{fade:.08})}
  calmDown(){super.calmDown();this.body.rotation.y=0;this.y=0;this.take()}
  joy(){this.cycle('joy',.9,.3);later(1.7,()=>this.cycle('idle',.7,.35))}
