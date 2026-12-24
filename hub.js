@@ -411,6 +411,7 @@
   const root = $('#stand'), REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const phone = () => innerWidth <= 600;
   // 여백과 크기(12/24 13:39 석스님: 조금 덜어낸 판과 많이 덜어낸 판의 중간, 비율은 황금 비율). 글자와 사이는 8·13·21·34에서, 나눔은 0.618과 0.382에서 고른다
+  const PAGE = 0.733, SPREAD = 1.465; // 잡지 한 쪽과 펼친 두 쪽의 가로÷세로. 디자인 뱅크의 잡지 여덟 권을 재어 고름(한 쪽 0.68~0.78, 두 쪽 1.35~1.53)
   const PHI = 0.618, MX = 0.077, MY = 0.055, FS = 0.7, POP = 0.84, OBJZ = 0.85; // 둘레 여백(폭·높이의 몇 배), 이름 크기, 만화 주인공과 책상 위 물건의 크기
   const gapOf = () => (phone() ? 8 : innerWidth < innerHeight || innerHeight < 500 ? 13 : 21), big = (n) => n * FS;
   const px = (n) => R1(n) + 'px', box = (x, y, w, h) => `left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)};`;
@@ -438,7 +439,7 @@
     if (T.paper && h - top > 170 && it.title) { const f = Math.min(Math.max(w * 0.105, 15), 34); return `<div class="sk pp" style="top:${px(top + 4)};font-size:${px(w * 0.118)}"><span>SEOKONOMY</span><strong style="font-size:${px(f)};-webkit-line-clamp:${Math.max(2, Math.floor((h - top - w * 0.25) / (f * 1.32)))}">${esc(it.title)}</strong></div>`; }
     if (T.paper) return `<div class="sk" style="font-size:${px(Math.min(w / 8.8, h / 2.2))}">SEOKONOMY</div>`;
     if (DRAW[T.draw]) return drawn(p, w, h, top);
-    const spine = w / h < 0.62 && T.spine, src = spine || (T.wide && w / (h - top) > 1.3 ? T.wide : it.tileImg || T.img);
+    const spine = w / h < 0.76 && T.spine, src = spine || (T.wide && w / (h - top) > 1.3 ? T.wide : it.tileImg || T.img);
     if (T.below || spine || T.wide) st = `top:${px(top)};height:calc(100% - ${px(top)});${st}`;
     const fit = T.fit || (T.airy && w / (h - top) > 1.25 ? 'contain' : '');
     return img(src, 'im ' + fit, st, T.img) + (spine ? '' : img(T.fg, 'fg', `top:${px(top * 0.85)};height:calc(97% - ${px(top * 0.85)})`));
@@ -461,9 +462,9 @@
       }).join('');
     }
     const full = H; if (o.foot) H -= o.foot; // 책등 아래 두 줄
-    const g = gapOf(), slim = o.lead && ps.length > 2 && ps.length * (H * 0.32 + g) < W ? H * 0.32 + g : 0, many = slim ? Math.max(1, Math.min(6 - ps.length, ps.length)) : 1, lead = o.fronts ? 0 : slim ? (W + g - slim * (ps.length - many)) / many : Math.min(W * (o.lead || 0), H * 0.82), from = Math.min(50, H * 0.17), k = Math.min((W + g) / (ps.length + (ps.length > 1 ? 0.2 : 0)), H * 0.82), w = slim || (W + g - lead) / Math.max(1, ps.length - (lead ? 1 : 0)); let x = 0; // 오늘: 책등은 높이의 0.32배, 남는 폭은 앞표지 몫. 새 호가 넷이면 앞표지 둘, 셋이면 셋
+    const g = gapOf(), slim = o.lead && ps.length > 2 && ps.length * (H * 0.31 + g) < W ? H * 0.31 + g : 0, many = slim ? Math.max(1, Math.min(6 - ps.length, ps.length)) : 1, lead = o.fronts ? 0 : slim ? (W + g - slim * (ps.length - many)) / many : Math.min(W * (o.lead || 0), H * 0.82), from = Math.min(50, H * 0.17), k = Math.min((W + g) / (ps.length + (ps.length > 1 ? 0.3 : 0)), H * 0.82), w = slim || (W + g - lead) / Math.max(1, ps.length - (lead ? 1 : 0)); let x = 0; // 오늘: 책등은 높이의 0.31배, 남는 폭은 앞표지 몫. 새 호가 넷이면 앞표지 둘, 셋이면 셋
     return ps.map((p, i) => {
-      const front = o.fronts || (lead && i < many), slot = o.fronts ? (!i && ps.length > 1 ? k * 1.2 : k) : front ? lead : w, bw = slot - g, latin = /^[a-z]/i.test(p.name);
+      const front = o.fronts || (lead && i < many), slot = o.fronts ? (!i && ps.length > 1 ? k * 1.3 : k) : front ? lead : w, bw = slot - g, latin = /^[a-z]/i.test(p.name);
       const len = p.name.replace(/ /g, '').length + (p.name.split(' ').length - 1) * 0.9 + (tileOf(p).lock ? 1.6 : 0); // 세로로 쓴 길이
       const fs = front ? Math.min((bw - 78) / em(p), big(72)) : Math.min(bw * 0.5, big(64), Math.min(H * 0.53, H * 0.6 - from - 4) / (latin ? em(p) : len)), st = box(x, 0, bw, H) + `--fs:${px(fs)};--t:${px(from)};`; x += slot;
       return front ? cell(p, 'bk front' + mv, st, cover(p, bw, H, fs), i) : cell(p, 'bk spine' + (latin ? ' lat' : '') + mv, st, `<div class="ar" style="top:auto;height:${px(H * 0.4)}">${art(p, bw, H * 0.4)}</div>${nameTag(p)}`, i) + (o.foot ? `<p class="cap2" style="${box(x - slot, H, bw, full - H)}--as:${px(Math.min(17, bw / 6.3))}">${esc(aboutOf(p)).replace(/\n/g, '<br>')}</p>` : '');
@@ -483,16 +484,19 @@
   }
   const footOf = (H, n) => { const f = Math.min(24, ((H + gapOf()) / n - gapOf()) * 0.2); return f * 1.75 + asOf(f) * 1.45; }; // 칸의 이름과 설명이 차지하는 높이. 책등 끝을 옆 그림 끝에 맞춘다
   function bays(ps, x0, y0, W, H, k, o = {}) {
-    const n = Math.ceil(ps.length / k); let out = '', q = 0;
-    for (let r = 0; r < n; r++) {
-      const a = ps.slice(q, q + Math.round((ps.length - q) / (n - r)));
+    const n = Math.ceil(ps.length / k), g = gapOf(), base = (H + g) / n - g, rows = []; let out = '', q = 0, y = y0;
+    for (let r = 0; r < n; r++) { const a = ps.slice(q, q + Math.round((ps.length - q) / (n - r))); rows.push(a); q += a.length; }
+    const wide = rows.map((a) => (W + g) / a.length - g), cap = footOf(H, n), pics = H - (n - 1) * g - n * cap, same = o.about && !phone() && innerHeight >= 500, sum = wide.reduce((a, b) => a + b, 0); // 줄마다 칸 수가 달라도 그림의 가로세로 비율은 같게
+    q = 0;
+    rows.forEach((a, r) => {
+      const cw = wide[r], ch = same ? cap + pics * cw / sum : base;
       a.forEach((p, c) => { // 이름은 그림 아래 흰 자리에
-        const g = gapOf(), cw = (W + g) / a.length - g, ch = (H + g) / n - g, up = tileOf(p).top && cw > ch ? `object-position:${tileOf(p).top}` : '';
-        const f = Math.min(o.small ? (phone() ? 16 : 19) : phone() ? 18 : 24, ch * 0.2, (cw - 2) / em(p, 1)), as = o.about ? asOf(f) : 0, h = ch - f * 1.75 - as * 1.45;
-        out += cell(p, 'bay cap' + (o.about ? ' cd' : ''), box(x0 + c * (cw + g), y0 + r * (ch + g), cw, ch) + `--fs:${px(f)};--as:${px(as)};`, `<div class="in" style="height:${px(h)}"><div class="ar">${art(p, cw, h, 0, up)}</div></div>${nameTag(p)}${o.about ? aboutTag(p) : ''}`, q + c);
+        const up = tileOf(p).top && cw > ch ? `object-position:${tileOf(p).top}` : '';
+        const f = Math.min(o.small ? (phone() ? 16 : 19) : phone() ? 18 : 24, base * 0.2, (cw - 2) / em(p, 1)), as = o.about ? asOf(f) : 0, h = ch - f * 1.75 - as * 1.45;
+        out += cell(p, 'bay cap' + (o.about ? ' cd' : ''), box(x0 + c * (cw + g), y, cw, ch) + `--fs:${px(f)};--as:${px(as)};`, `<div class="in" style="height:${px(h)}"><div class="ar">${art(p, cw, h, 0, up)}</div></div>${nameTag(p)}${o.about ? aboutTag(p) : ''}`, q++);
       });
-      q += a.length;
-    }
+      y += ch + g;
+    });
     return out;
   }
   // 놀이: 기울어진 만화 칸. 주인공(tile.fg)은 tile.pop [칸 폭의 몇 배, 칸 높이의 몇 배]만큼 커서 칸 밖으로 나온다
@@ -547,7 +551,7 @@
   }
   // 생명: 서열이 깔린 표지. 앱이 하나여도 늘리지 않고 책 비율(황금 비율)로 가운데에 둔다
   function sheet(ps, W, H, ph) {
-    const g = gapOf(), n = ps.length, w = Math.min((W + g) / n - g, ph ? W : H * 0.728), x0 = (W - n * (w + g) + g) / 2;
+    const g = gapOf(), n = ps.length, w = Math.min((W + g) / n - g, ph ? W : H * PAGE), x0 = (W - n * (w + g) + g) / 2;
     return ps.map((p, i) => { const f = Math.min(ph ? 44 : big(72), w * 0.84 / em(p)), a = Math.min(ph ? 17 : 21, w * 0.045), top = f * 1.55 + a * 1.5 + 14; return cell(p, 'sheet', box(x0 + i * (w + g), 0, w, H) + `--fs:${px(f)};--as:${px(a)};`, `${nameTag(p)}${aboutTag(p)}<div class="ar" style="top:${px(top)}">${art(p, w, H - top)}</div>`, i); }).join('');
   }
   // 전체와 찾기: 갈래마다 이름 목록. 넓은 화면은 찾은 앱만 남고 나머지는 자리에서 흐려진다
@@ -613,7 +617,7 @@
       if (!n) h = `<p class="done">새 호를 다 읽으셨어요</p>` + bays(dock, 0, 56, W, H - 56, ph || tall ? 2 : 4, {});
       else if (ph) { const top = Math.min(156, H * 0.25), bh = Math.min(H * 0.56, top + (n - 1) * (54 + g)); h = books(iss, W, bh, { lie: 1, lead: n > 1 ? top : 0, most: top }) + bays(dock, 0, bh + g, W, H - bh - g, 2, { small: 1 }); }
       else if (n < 3 && !tall) { const bw = Math.min(n > 1 ? W * PHI : W * 0.5, H * 0.8 * n); h = books(iss, bw, H, { fronts: 1 }) + bays(dock, bw + g * 1.5, 0, W - bw - g * 1.5, H, 2, { small: 1 }); }
-      else { const bh = H * PHI; h = books(iss, W, bh, { lead: 1 - PHI }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
+      else { const bh = tall ? H * PHI : Math.max(H * PHI, Math.min(H * 0.7, H - g * 1.4 - ((W + g) / 8 - g) / PAGE - 32)); h = books(iss, W, bh, { lead: 1 - PHI }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
     }
 else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else if (t.id === 'people') h = desk(t, t.ps, W, H, ph, ph || tall);
@@ -621,7 +625,7 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else { // 읽을거리는 책, 도구는 책장 칸
       const b = t.ps.filter(isRead), u = t.ps.filter((p) => !isRead(p));
       if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0, about: 1 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 3 ? 2 : 1, { about: 1 }); }
-      else { const bw = !u.length ? W : b.length ? W * (b.length > 2 ? (tall ? 0.46 : 1 - PHI) : 0.56) : 0; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3, about: 1, foot: b.length > 2 ? footOf(H, u.length > 6 ? (tall ? 4 : 3) : 2) : 0 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > 3 ? 2 : 1, { about: 1 }); }
+      else { const pw = (((H + gapOf()) / 2 - gapOf()) - footOf(H, 2)) * SPREAD, bw = !u.length ? W : !b.length ? 0 : b.length > 2 ? W * (tall ? 0.46 : 1 - PHI) : u.length === 2 && !tall ? Math.max(W * 0.5, Math.min(W * 0.64, W - pw - gapOf() * 1.5)) : W * 0.56; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3, about: 1, foot: b.length > 2 ? footOf(H, u.length > 6 ? (tall ? 4 : 3) : 2) : 0 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > 3 ? 2 : 1, { about: 1 }); }
     }
     S.className = `st s-${tab}${anim && !REDUCED ? ' go' : ''}`; S.innerHTML = `<div class="zone" style="${tab === 'all' ? box(mx - (ph ? 12 : 28), 0, W + (ph ? 24 : 56), fh) : box(mx, my, W, H)}">${h}</div>`; if (anim) S.scrollTop = 0;
     clearTimeout(state.go); state.go = setTimeout(() => S.classList.remove('go'), 1200);
