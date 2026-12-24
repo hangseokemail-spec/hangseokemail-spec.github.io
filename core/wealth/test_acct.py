@@ -211,6 +211,7 @@ g = A.real(RW(base=[0, 100], flow=[100, 0]), AG[:1], CK, dict.fromkeys(FX, 1.0),
 ok('산 뒤에도 옛 현금이 그대로 적혀 있으면 확정하지 않음', g[0]['doubt'] is True or g[1]['doubt'] is True, g)
 g = A.real(RW(base=[0, 100], flow=[100, 0], pnl=[0, 10], by={'AAA': [0, 10]}, blind=[True, False]), AG[:1], CK, dict.fromkeys(FX, 1.0))
 ok('판 값도 가격 범위도 모르면 안다고 하지 않음', [x['known'] for x in g] == [False, True], g)
+ok('근거의 모양이 다르면 안전자산으로 세지 않음', A.safe_why({'1': '근거 글'}, '1') == '' == A.safe_why('x', '1') and A.safe_why({'1': {'src': 'ㄱ'}}, '1') == 'ㄱ')
 bk = {'id': 'a1', 'first': (kst(1), {'AAA': 1.0}), 'steps': []}
 br = {'AAA': {'2027-01-04': {'c': 100, 'a': 50, 'lo': 100, 'hi': 100, 'o': 100}, '2027-01-05': {'c': 110, 'a': 55, 'lo': 110, 'hi': 110, 'o': 110}}}
 one = dict.fromkeys(FX, 1.0)

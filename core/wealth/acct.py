@@ -331,6 +331,12 @@ def cash_errors(j, left, now, mk):
     return [] if left <= 6000 else ['나눠 사기의 첫 몫이 너무 작음(40% 미만)']
 
 
+def safe_why(safe, t):
+    """IRP 안전자산으로 셀 근거 글. 모양이 다르거나 비었으면 ''(위험자산으로 셈)."""
+    x = (safe if isinstance(safe, dict) else {}).get(t)
+    return str((x.get('src') if isinstance(x, dict) else '') or '').strip()
+
+
 def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sold=None):
     """판단 파일 하나를 추천으로 기록해도 되나 → 막는 이유들. 하나라도 있으면 앞 추천이 그대로 남는다.
     acc 계좌(kind·items·safe), etfs {국내 ETF 코드: 이름}, day 사는 날, last 앞 추천 줄, base 이미 산 마지막 추천 줄, sold {티커: (방향, 그 매매를 한 날)}."""
@@ -360,7 +366,7 @@ def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sol
             bad.append('국내 ETF 명단을 읽지 못함')
         elif any(t not in etfs or re.search(r'레버리지|인버스|곱버스|곱하기|[2-9]\s*[X배]', etfs[t], re.I) for t in bp):
             bad.append('국내 상장 ETF가 아니거나 레버리지·인버스인 상품이 있음')
-        if kind == 'irp' and sum(w for t, w in bp.items() if not str(((acc.get('safe') or {}).get(t) or {}).get('src') or '').strip()) > 7000:
+        if kind == 'irp' and sum(w for t, w in bp.items() if not safe_why(acc.get('safe'), t)) > 7000:
             bad.append('IRP 위험자산이 70%를 넘음(안전자산은 purpose.json의 irp_safe에 확인해 둔 상품만 셈)')
     else:
         co = [t for t in bp if t not in PC.ETF_LIKE | {'QQQM'}]

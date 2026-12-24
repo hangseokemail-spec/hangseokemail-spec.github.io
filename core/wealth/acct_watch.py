@@ -269,7 +269,7 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     keep()
     B.write(p(L, 'status.json'), {'at': B.stamp(now), 'open': gate, 'bad': bad, 'waiting': sum(e['state'] == '대기' for e in q.values())}, mode=0o644)
     if not gate:
-        if any(e['state'] == '대기' and e['when'] == 'now' and now - ts(e['found']) < dt.timedelta(days=1) for e in q.values()):
+        if any(e['state'] == '대기' and e['when'] == 'now' for e in q.values()):
             B.alarm(hub, '계좌별추천-급한소식', '추천을 다시 봐야 하는 소식이 왔는데 회의를 저절로 여는 문이 닫혀 있음', '장부 wealth/acct/queue.json에서 대기·now인 신호를 보고 acct_watch.py open으로 회의를 엶. 그동안 그 계좌는 화면에 다시 보는 중으로 나오고 매수 안내가 멈춤', now)
         return None
     busy = {a for m in A.meetings(L) for a in m['accounts']}
@@ -297,6 +297,22 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     key = open_meeting(L, hub, wk if weekly else f'{now:%Y%m%d-%H%M%S}', sorted(accounts), sig, now, ctx, bad, week=wk if weekly else None, weekly=sorted(weekly))
     settle(L, q, weeks, hub, now)
     keep()
+    return key
+
+
+def by_hand(L, hub, accts, why, kind, now, ctx, bad):
+    """손으로 여는 회의. 그 계좌들이 기다리던 신호를 모두 싣는다 — 싣지 않으면 답한 뒤에도 신호가 남아 매수 안내가 풀리지 않는다."""
+    box = B.load(p(L, 'queue.json'), {}) or {}
+    q, weeks, take = box.get('items') or {}, box.get('weeks') or {}, {}
+    settle(L, q, weeks, hub, now)
+    for k, e in q.items():
+        a = k.split('|')[0]
+        if a in accts and e['state'] == '대기':
+            take.setdefault((e['sig']['key'], e['sig']['vid']), {**e['sig'], 'accounts': []})['accounts'].append(a)
+    sig = [{'key': 'hand', 'kind': kind, 'line': why, 'num': '', 'src': '', 't': None, 'accounts': accts}, *take.values()]
+    key = open_meeting(L, hub, f'{now:%Y%m%d-%H%M%S}', accts, sig, now, ctx, bad)
+    settle(L, q, weeks, hub, now)
+    B.write(p(L, 'queue.json'), {'items': q, 'weeks': weeks}, mode=0o644)
     return key
 
 
@@ -673,7 +689,7 @@ def main():
                 sys.exit('계좌와 이유가 있어야 하고, 이미 회의 중인 계좌는 열 수 없음')
             ctx = A.context(L, hub, log, now, not a.no_fetch)
             facts = B.load(os.path.join(hub, 'core', 'share', 'facts.json'), {}) or {}
-            key = open_meeting(L, hub, f'{now:%Y%m%d-%H%M%S}', accts, [{'key': 'hand', 'kind': a.kind, 'line': a.why, 'num': '', 'src': '', 't': None, 'accounts': accts}], now, ctx, problems(facts, ctx, A.sp500(), now))
+            key = by_hand(L, hub, accts, a.why, a.kind, now, ctx, problems(facts, ctx, A.sp500(), now))
             print(f'회의 {key} 열림 · 계좌 {len(accts)}')
 
 

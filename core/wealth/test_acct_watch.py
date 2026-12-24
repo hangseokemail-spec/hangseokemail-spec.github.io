@@ -387,6 +387,13 @@ scan(L, H, T0, [E1])
 ok('문이 닫힌 채 급한 소식이 오면 편지', glob.glob(H + '/core/signal/hq/inbox/*급한소식*'))
 v = A.build(L, H, now=T0, bars=ctx(L, T0)['bars'])['accounts']['a1']['rec']
 ok('그동안 매수 안내는 멈춤', v['stop'] and v['state'] == '다시 보는 중')
+key = W.by_hand(L, H, ['a1'], '실적이 나와 손으로 엶', '실적', at(12, 10), ctx(L, at(12, 10)), [])
+ok('손으로 연 회의에 기다리던 소식이 실림', q(L)['a1|earn:AAA:2026Q4']['state'] == '회의' and len(ask()['signals']) == 2)
+end(L, at(12, 12))
+v = A.build(L, H, now=at(12, 13), bars=ctx(L, at(12, 13))['bars'])['accounts']['a1']['rec']
+ok('답이 나오면 매수 안내가 풀림', not v['stop'], v['stop_why'])
+scan(L, H, at(13, 9), [E1])
+ok('답한 소식은 다시 오르지 않음', q(L)['a1|earn:AAA:2026Q4']['state'] == '끝')
 L, H = world()
 scan(L, H, T0, [E1])
 m = ask()
