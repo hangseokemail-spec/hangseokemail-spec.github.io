@@ -4,12 +4,17 @@
    "slot:brain-pack-research",
    "slot:core-fresh",
    "slot:criteria-judge",
+   "slot:fresh-propagate",
    "slot:fresh-ready",
-   "slot:radar-watch"
+   "slot:radar-watch",
+   "slot:research-hub",
+   "slot:top100-px",
+   "slot:ui-probe-brief",
+   "slot:wealth-ports-watch"
   ]
  },
  "n": {
-  "2026-12-24": 2
+  "2026-12-24": 3
  },
  "last": {
   "radar:flow": "2026-12-23T04:06+09:00",
@@ -27,6 +32,11 @@
   "slot:fresh-ready": "2026-12-24T10:52+09:00",
   "slot:radar-watch": "2026-12-24T10:52+09:00",
   "slot:core-fresh": "2026-12-24T10:52+09:00",
-  "slot:criteria-judge": "2026-12-24T10:52+09:00"
+  "slot:criteria-judge": "2026-12-24T10:52+09:00",
+  "slot:fresh-propagate": "2026-12-24T13:10+09:00",
+  "slot:research-hub": "2026-12-24T13:10+09:00",
+  "slot:top100-px": "2026-12-24T13:10+09:00",
+  "slot:ui-probe-brief": "2026-12-24T13:10+09:00",
+  "slot:wealth-ports-watch": "2026-12-24T13:10+09:00"
  }
 }
