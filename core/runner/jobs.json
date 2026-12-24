@@ -1070,6 +1070,8 @@
   {
    "name": "core-fresh",
    "late_ok_min": 180,
+   "starve_min": 120,
+   "starve_why": "12/25 B 실행기(편지 20261224-1322): 아침 칸은 12/24 순서 목록으로 풀렸으나 12/25 밤 00:15·02:15 칸이 가벼운 자리 180건에 밀려 사라짐 — 2시간 못 돌면 먼저",
    "workflow": "core-fresh.yml",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
