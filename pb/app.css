@@ -224,3 +224,10 @@ body{min-height:460px}.co{grid-template-rows:auto auto minmax(0,1fr);overflow-y:
 @media(max-width:760px){.v2 .oth{padding:14px 16px 24px;overflow:visible}.home span{display:none}}
 @media(min-width:761px){.v2 .ot{gap:8px;padding:0}.v2 .ot h2{font-size:24px}.v2 .ot .ln{grid-auto-rows:minmax(70px,1fr)}.v2 .ot a.c{padding:4px 0}.v2 .ot .w{gap:1px}.v2 .ot .w b{font-size:18px}.v2 .ot .w span,.v2 .ot .w small{font-size:14.5px;line-height:1.4}.v2 .ot em{font-size:22px;padding:4px}.v2 .ot .f a{padding:7px 0;font-size:16px}}
 @media(min-width:1000px){.v2 .ot .f{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}.v2 .ot .f a{grid-template-columns:7em minmax(0,1fr);gap:12px;font-size:15px;line-height:1.4}}
+
+/* 공용 화면 검사(17가지 크기)에서 걸린 곳: 휴대폰의 범위 단추 줄, 좁은 휴대폰의 두 답, 낮은 창의 표, 긴 이름 옆의 답, 그래프 끝의 이름표 */
+@media(max-width:760px){.filt button{padding:0 clamp(2px,1.6vw,9px);font-size:clamp(13px,3.95vw,15px)}.filt .x{padding:0 10px}}
+@media(max-width:350px){.who button[aria-pressed=false] b{white-space:normal;word-break:keep-all}.who button{padding-inline:9px}.who button[aria-pressed=true] b{font-size:20px}}
+@media(max-height:680px) and (min-width:761px){.grid button{padding:4px 9px;gap:2px}.grid button b{font-size:17px}}
+.who1 b{min-width:0}.who1 .pill{flex:none}
+.vf svg,.skc-p>svg{overflow:visible}
