@@ -408,10 +408,9 @@
   /* ---------- 표지 한 칸 그리기 ---------- */
   const root = $('#stand'), REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const phone = () => innerWidth <= 600;
-  // 여백과 크기. mx·my 화면 둘레 여백(폭·높이의 몇 배, 휴대폰은 px), g 칸 사이, fs 이름 크기 배수, pop 만화 주인공 크기, obj 책상 위 물건 크기, cap 이름을 그림 밖에 쓰는지
-  const AIRS = [null, { mx: 0.045, my: 0.035, pm: 12, g: 14, pg: 8, fs: 0.78, pop: 0.88, obj: 0.86 }, { mx: 0.11, my: 0.07, pm: 20, g: 26, pg: 14, fs: 0.6, pop: 0.8, obj: 0.84, cap: 1 }];
-  const AIR = AIRS[+new URLSearchParams(location.search).get('air') || 0] || null;
-  const gapOf = () => (AIR ? (phone() ? AIR.pg : innerWidth < innerHeight || innerHeight < 500 ? AIR.g * 0.6 : AIR.g) : 0), big = (n) => (AIR ? n * AIR.fs : n);
+  // 여백과 크기(12/24 13:39 석스님: 조금 덜어낸 판과 많이 덜어낸 판의 중간, 비율은 황금 비율). 글자와 사이는 8·13·21·34에서, 나눔은 0.618과 0.382에서 고른다
+  const PHI = 0.618, MX = 0.077, MY = 0.055, FS = 0.7, POP = 0.84, OBJZ = 0.85; // 둘레 여백(폭·높이의 몇 배), 이름 크기, 만화 주인공과 책상 위 물건의 크기
+  const gapOf = () => (phone() ? 8 : innerWidth < innerHeight || innerHeight < 500 ? 13 : 21), big = (n) => n * FS;
   const px = (n) => R1(n) + 'px', box = (x, y, w, h) => `left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)};`;
   const widths = {};
   function em(p, cap) { // 이름 폭(글자 크기 1일 때). 글꼴마다 달라 실제로 놓아 보고 잰다. cap은 그림 아래에 쓰는 이름(모두 같은 글꼴)
@@ -455,11 +454,11 @@
     if (o.lie) {
       const g = gapOf(), lead = ps.length > 1 ? o.lead || 0 : Math.min(H, o.most || H), h = Math.min(o.most ? 74 : 1e4, (H - lead + (lead ? 0 : g)) / Math.max(1, ps.length - (lead ? 1 : 0))); let y = 0;
       return ps.map((p, i) => {
-        const L = lead && !i, bh = (L ? lead : h) - (L && ps.length < 2 ? 0 : g), fs = L ? Math.min(big(34) + (AIR ? 4 : 0), W * 0.8 / em(p)) : Math.min(AIR ? 21 : 26, h * 0.46, W * 0.5 / em(p)), st = box(0, y, W, bh) + `--fs:${px(fs)};`; y += bh + g;
+        const L = lead && !i, bh = (L ? lead : h) - (L && ps.length < 2 ? 0 : g), fs = L ? Math.min(26, W * 0.8 / em(p)) : Math.min(21, h * 0.46, W * 0.5 / em(p)), st = box(0, y, W, bh) + `--fs:${px(fs)};`; y += bh + g;
         return L ? cell(p, 'bk front', st, cover(p, W, bh, fs, true), i) : cell(p, 'bk lie', st, `<div class="ar" style="left:56%">${art(p, W * 0.44, bh)}</div>${nameTag(p)}`, i);
       }).join('');
     }
-    const g = gapOf(), lead = o.fronts ? 0 : Math.min(W * (o.lead || 0), H * 0.82), from = Math.min(50, H * 0.17), k = Math.min((W + g) / (ps.length + (ps.length > 1 ? 0.2 : 0)), AIR ? H * 0.82 : 1e4), w = (W + g - lead) / Math.max(1, ps.length - (lead ? 1 : 0)); let x = 0;
+    const g = gapOf(), lead = o.fronts ? 0 : Math.min(W * (o.lead || 0), H * 0.82), from = Math.min(50, H * 0.17), k = Math.min((W + g) / (ps.length + (ps.length > 1 ? 0.2 : 0)), H * 0.82), w = (W + g - lead) / Math.max(1, ps.length - (lead ? 1 : 0)); let x = 0;
     return ps.map((p, i) => {
       const front = o.fronts || (lead && !i), slot = o.fronts ? (!i && ps.length > 1 ? k * 1.2 : k) : front ? lead : w, bw = slot - g, latin = /^[a-z]/i.test(p.name);
       const len = p.name.replace(/ /g, '').length + (p.name.split(' ').length - 1) * 0.9 + (tileOf(p).lock ? 1.6 : 0); // 세로로 쓴 길이
@@ -470,37 +469,32 @@
   function cover(p, w, h, fs, small) {
     if (tileOf(p).draw) { const top = small ? 0 : fs * 1.9, left = small ? 0 : 26; return `<div class="ar" style="top:${px(top)};left:${left}px;right:14%">${art(p, w * 0.86 - 26, h - top)}</div>${nameTag(p)}`; }
     const it = itemOf(p), say = tileOf(p).lock ? lineOfApp(p) : it.summary || it.title || lineOfApp(p);
-    return `<div class="ar full">${art(p, w, h, fs * 1.4)}</div>${nameTag(p)}<p class="say" style="font-size:${px(small ? (AIR ? 15 : 17) : Math.min(AIR ? 23 : 30, w * 0.066))}">${esc(sentences(say, 1))}</p>`;
+    return `<div class="ar full">${art(p, w, h, fs * 1.4)}</div>${nameTag(p)}<p class="say" style="font-size:${px(small ? 15 : Math.min(25, w * 0.066))}">${esc(sentences(say, 1))}</p>`;
   }
   // 도구: 책장 칸마다 제 그래프를 켜 둔다
-  const ph = phone;
   function minis(ps, x0, y0, W, H) { // 작은 칸: 그림 하나와 아래에 이름. 몇 개든 이 자리에 다 들어가게 줄 수를 고른다
     const g = phone() ? 8 : 14, n = ps.length, fit = (k) => { const r = Math.ceil(n / k), w = (W + g) / k - g, h = (H + g) / r - g; return { k, w, h, s: Math.min(w / 1.5, h - 20) }; };
     const B = Array.from({ length: n }, (_, i) => fit(i + 1)).reduce((a, b) => (b.s > a.s ? b : a)), f = Math.max(phone() ? 11 : 13, Math.min(phone() ? 13 : 17, B.h * 0.2, ...ps.map((p) => (B.w - 2) / em(p, 1))));
     return ps.map((p, i) => cell(p, 'bay cap', box(x0 + (i % B.k) * (B.w + g), y0 + Math.floor(i / B.k) * (B.h + g), B.w, B.h) + `--fs:${px(Math.min(f, (B.w - 2) / em(p, 1)))};`, `<div class="in" style="height:${px(B.h - f * 1.55)}">${img(tileOf(p).img, 'im')}${img(tileOf(p).fg, 'fg', 'top:6%;height:92%')}</div>${nameTag(p)}`, 6 + i)).join('');
   }
   function bays(ps, x0, y0, W, H, k, o = {}) {
-    const n = Math.ceil(ps.length / k), two = n === 2 && k === 1; let out = '', q = 0, y = y0;
+    const n = Math.ceil(ps.length / k); let out = '', q = 0;
     for (let r = 0; r < n; r++) {
-      const rh = two && !AIR ? H * (r ? 0.59 : 0.41) : H / n, a = ps.slice(q, q + Math.round((ps.length - q) / (n - r))), w = W / a.length;
-      if (AIR) a.forEach((p, c) => { // 칸을 떼어 놓는다. cap이면 이름은 그림 아래 흰 자리에
-        const g = gapOf(), cw = (W + g) / a.length - g, ch = (H + g) / n - g, x = x0 + c * (cw + g), yy = y0 + r * (ch + g), up = tileOf(p).top && cw > ch ? `object-position:${tileOf(p).top}` : '';
-        const f = Math.min(o.small ? (ph() ? 16 : 19) : big(o.max || 34), ch * 0.2, (cw - (AIR.cap ? 2 : 22)) / em(p, AIR.cap)), top = AIR.cap ? 0 : f * 1.1 + (o.pad || 20) * 0.9, h = AIR.cap ? ch - f * 1.75 : ch;
-        out += cell(p, 'bay' + (AIR.cap ? ' cap' : ''), box(x, yy, cw, ch) + `--fs:${px(f)};`, `<div class="in" style="height:${px(h)}">${AIR.cap ? '' : nameTag(p)}<div class="ar" style="top:${px(top)}">${art(p, cw, h - top, 0, up)}</div></div>${AIR.cap ? nameTag(p) : ''}`, q + c);
+      const a = ps.slice(q, q + Math.round((ps.length - q) / (n - r)));
+      a.forEach((p, c) => { // 이름은 그림 아래 흰 자리에
+        const g = gapOf(), cw = (W + g) / a.length - g, ch = (H + g) / n - g, up = tileOf(p).top && cw > ch ? `object-position:${tileOf(p).top}` : '';
+        const f = Math.min(o.small ? (phone() ? 16 : 19) : phone() ? 18 : 24, ch * 0.2, (cw - 2) / em(p, 1)), h = ch - f * 1.75;
+        out += cell(p, 'bay cap', box(x0 + c * (cw + g), y0 + r * (ch + g), cw, ch) + `--fs:${px(f)};`, `<div class="in" style="height:${px(h)}"><div class="ar">${art(p, cw, h, 0, up)}</div></div>${nameTag(p)}`, q + c);
       });
-      else a.forEach((p, c) => {
-        const f = Math.min(o.max || 34, rh * 0.22, (w - 28) / em(p)), top = f * 1.1 + (o.pad || 20), h = rh - 4, up = tileOf(p).top && w > h ? `object-position:${tileOf(p).top}` : '';
-        out += cell(p, 'bay', box(x0 + c * w, y, w, rh) + `--fs:${px(f)};`, `<div class="in">${nameTag(p)}<div class="ar" style="top:${px(top)}">${art(p, w - 4, h - top, 0, up)}</div></div>`, q + c);
-      });
-      q += a.length; y += rh;
+      q += a.length;
     }
     return out;
   }
   // 놀이: 기울어진 만화 칸. 주인공(tile.fg)은 tile.pop [칸 폭의 몇 배, 칸 높이의 몇 배]만큼 커서 칸 밖으로 나온다
   function comic(t, ps, W, H, ph) {
-    const g = AIR ? gapOf() * (ph ? 0.8 : 0.75) : ph ? 4 : 7, m = AIR ? 3 : ph ? 8 : 16, most = ph ? 4 : 6; let sub = rowsOf(t, ps), rows = [], rest = '';
-    if (AIR && ps.length > 12) { // 게임이 많으면 자주 여는 것만 만화 칸에, 나머지는 아래 작은 칸에 모두
-      const o = state.opens || (state.opens = load(OPENS)), all = sub.flat(), top = [...all].sort((a, b) => (o[b.id] || 0) - (o[a.id] || 0) || all.indexOf(a) - all.indexOf(b)).slice(0, most), S = all.filter((p) => top.includes(p)), hb = H * (ph ? 0.34 : 0.5), y = hb + (ph ? 14 : AIR.g * 1.1);
+    const g = ph ? 8 : 13, m = 3, most = ph ? 4 : 6; let sub = rowsOf(t, ps), rows = [], rest = '';
+    if (ps.length > 12) { // 게임이 많으면 자주 여는 것만 만화 칸에, 나머지는 아래 작은 칸에 모두
+      const o = state.opens || (state.opens = load(OPENS)), all = sub.flat(), top = [...all].sort((a, b) => (o[b.id] || 0) - (o[a.id] || 0) || all.indexOf(a) - all.indexOf(b)).slice(0, most), S = all.filter((p) => top.includes(p)), hb = H * (ph ? 1 - PHI : PHI) - (ph ? 0 : 13), y = hb + (ph ? 13 : 21);
       rest = minis(all.filter((p) => !top.includes(p)), m, y, W - 2 * m, H - y); H = hb; sub = ph ? [S] : [S.slice(0, 3), S.slice(3)];
     }
     if (ph) {
@@ -520,11 +514,11 @@
       a.forEach((p, c) => {
         const L = c ? g / 2 : 0, Rr = c < a.length - 1 ? g / 2 : 0, l0 = xAt(c, 1) + L, r0 = xAt(c + 1, 1) - Rr, l1 = xAt(c, 0) + L, r1 = xAt(c + 1, 0) - Rr, up = r ? g / 2 : 0, dn = r < R - 1 ? g / 2 : 0;
         const Q = [[l0, yAt(r, l0) + up], [r0, yAt(r, r0) + up], [r1, yAt(r + 1, r1) - dn], [l1, yAt(r + 1, l1) - dn]], x = Math.min(l0, l1), y = Math.min(Q[0][1], Q[1][1]), w = Math.max(r0, r1) - x, h = Math.max(Q[2][1], Q[3][1]) - y, T = tileOf(p);
-        const f = Math.min(ph ? (AIR ? 23 : 30) : big(54), h * 0.24, (Math.min(r0, r1) - Math.max(l0, l1)) * 0.8 / em(p)), right = c === a.length - 1 && a.length > 1 && r % 2 === 1, pop = T.fg && T.pop;
+        const f = Math.min(ph ? 23 : big(54), h * 0.24, (Math.min(r0, r1) - Math.max(l0, l1)) * 0.8 / em(p)), right = c === a.length - 1 && a.length > 1 && r % 2 === 1, pop = T.fg && T.pop;
         const wide = T.wide && !pop && !T.closeup && w / h > 1.15;
         out += cell(p, 'pn', box(x, y, w, h) + `clip-path:polygon(${Q.map((q) => px(q[0] - x) + ' ' + px(q[1] - y)).join(',')});`, `<div class="ar">${img(wide ? T.wide : T.img, 'im')}</div>`, i);
         ink += `<path data-ink="${esc(p.id)}" d="M${Q.map((q) => q.map(R1).join(' ')).join('L')}Z"/>`;
-        if (pop) { const q = AIR ? AIR.pop : 1, fw = w * pop[0] * q, fh = h * pop[1] * q; fg += img(T.fg, 'hero', `${box(x + (w - fw) / 2 + (l1 - l0) / 3, y + h * 0.97 - fh, fw, fh)}--i:${i}`).replace('<img', `<img data-for="${esc(p.id)}"`); }
+        if (pop) { const fw = w * pop[0] * POP, fh = h * pop[1] * POP; fg += img(T.fg, 'hero', `${box(x + (w - fw) / 2 + (l1 - l0) / 3, y + h * 0.97 - fh, fw, fh)}--i:${i}`).replace('<img', `<img data-for="${esc(p.id)}"`); }
         const nx = right ? `right:${px(W - Math.min(r0, r1) + f * 0.3)};` : `left:${px(Math.max(l0, l0 + (l1 - l0) * (f * 1.2) / h) + f * 0.3)};`, ny = `top:${px(Math.max(Q[0][1], Q[1][1]) + f * 0.16)};`;
         names += `<span class="nm2" data-for="${esc(p.id)}" style="${nx}${ny}--fs:${px(f)};--i:${i};--r:${(i % 3 - 1) * 1.5}deg">${nameTag(p)}</span>`; i++;
       });
@@ -542,7 +536,7 @@
   function desk(t, ps, W, H, ph, tall) {
     const of = (o) => ps.find((p) => tileOf(p).obj === o), four = ps.length === 4 && DESK.every((d) => of(d[0])), L = four && !myOrder(t.id) ? DESK.map((d) => of(d[0])) : ps, k = tall ? 2 : Math.ceil(ps.length / 2), n = Math.ceil(ps.length / k);
     return L.map((p, i) => {
-      const q = four ? DESK[i][tall ? 2 : 1] : [(i % k + 0.04) / k, (Math.floor(i / k) + 0.05) / n, 0.92 / k, 0.9 / n, [-1.8, 1.4, -1.2][i % 3]], z = AIR ? (ph ? Math.max(AIR.obj, 0.84) : AIR.obj) : 1, w = q[2] * W * z, h = q[3] * H * z, f = Math.min(ph ? (AIR ? 21 : 27) : big(50), (w - 40) / em(p), h * 0.16);
+      const q = four ? DESK[i][tall ? 2 : 1] : [(i % k + 0.04) / k, (Math.floor(i / k) + 0.05) / n, 0.92 / k, 0.9 / n, [-1.8, 1.4, -1.2][i % 3]], z = OBJZ, w = q[2] * W * z, h = q[3] * H * z, f = Math.min(ph ? 21 : big(50), (w - 40) / em(p), h * 0.16);
       return cell(p, 'obj', box((q[0] + q[2] * (1 - z) / 2) * W, (q[1] + q[3] * (1 - z) / 2) * H, w, h) + `--fs:${px(f)};--rot:${q[4]}deg;z-index:${four && i === 3 ? 2 : 1};`, (OBJ[tileOf(p).obj] || OBJ.photo)(p, w, h, f), i);
     }).join('');
   }
@@ -601,34 +595,30 @@
     if (!state.cfg || !state.tab || state.drag) return;
     if (!$('.st', root)) build();
     root.style.height = innerHeight - (parseFloat(getComputedStyle(document.body).paddingTop) || 0) + 'px';
-    const S = $('.st', root), ph = phone(), fw = S.clientWidth, fh = S.clientHeight, mx = AIR ? (ph ? AIR.pm : Math.round(fw * AIR.mx * (innerHeight < 500 ? 0.4 : 1))) : 0, my = AIR ? (ph ? AIR.pm : Math.round(fh * AIR.my)) : 0, W = fw - 2 * mx, H = fh - 2 * my, tall = W < H, G = groups(), hit = state.q ? found(state.q) : null, tab = hit ? 'all' : state.tab, t = G.find((x) => x.id === tab);
+    const S = $('.st', root), ph = phone(), fw = S.clientWidth, fh = S.clientHeight, mx = ph ? 13 : Math.round(fw * MX * (innerHeight < 500 ? 0.4 : 1)), my = ph ? 16 : Math.round(fh * MY), W = fw - 2 * mx, H = fh - 2 * my, tall = W < H, G = groups(), hit = state.q ? found(state.q) : null, tab = hit ? 'all' : state.tab, t = G.find((x) => x.id === tab);
     state.un = new Set(visible().filter(isNew).map((p) => p.id));
     $('.dt', root).textContent = (([, m, d]) => `${+m}월 ${+d}일 ${WD[wdOf(dayKey(Date.now()))]}요일`)(dayKey(Date.now()).split('-'));
     $('.tb', root).innerHTML = tabList().map((x) => `<button type="button" role="tab" class="tab" data-tab="${esc(x.id)}" aria-selected="${!hit && state.tab === x.id}">${esc(x.name)}${x.ps && x.ps.some((p) => state.un.has(p.id)) ? '<i></i>' : ''}</button>`).join('');
     $('.ed', root).hidden = !canEdit() || state.edit; $('.bar', root).hidden = !state.edit; root.classList.toggle('editing', !!state.edit);
-    root.style.setProperty('--mx', mx + 'px'); root.classList.toggle('air', !!AIR);
+    root.style.setProperty('--mx', mx + 'px');
     let h = '';
-    if (tab === 'all') h = index(G, hit, AIR ? W + (ph ? 0 : 56) : W, AIR ? fh : H, ph);
-    else if (tab === 'new' && AIR) { // 안 본 새 호 + 자주 쓰는 앱
+    if (tab === 'all') h = index(G, hit, W + (ph ? 24 : 56), fh, ph);
+    else if (tab === 'new') { // 안 본 새 호 + 자주 쓰는 앱
       const T = (p) => pubTime(p, itemOf(p)) || 0, iss = visible().filter((p) => p.schedule && isRead(p) && state.un.has(p.id)).sort((a, b) => T(b) - T(a)), dock = (state.cfg.dock || []).map(byId).filter((p) => p && !p.hidden).slice(0, 8), n = iss.length, g = gapOf();
-      if (!n) h = `<p class="done">새 호를 다 읽으셨어요</p>` + bays(dock, 0, 56, W, H - 56, ph || tall ? 2 : 4, { max: 30 });
-      else if (ph) { const top = Math.min(156, H * 0.25), bh = Math.min(H * 0.56, top + (n - 1) * (54 + g)); h = books(iss, W, bh, { lie: 1, lead: n > 1 ? top : 0, most: top }) + bays(dock, 0, bh + g, W, H - bh - g, 2, { small: 1, pad: 10 }); }
-      else if (n < 3 && !tall) { const bw = Math.min(W * 0.52, H * 0.8 * n); h = books(iss, bw, H, { fronts: 1 }) + bays(dock, bw + g * 1.5, 0, W - bw - g * 1.5, H, 2, { small: 1, pad: 16 }); }
-      else { const bh = H * (AIR.cap ? 0.62 : 0.7); h = books(iss, W, bh, { lead: 0.34 }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1, pad: 16 }); }
+      if (!n) h = `<p class="done">새 호를 다 읽으셨어요</p>` + bays(dock, 0, 56, W, H - 56, ph || tall ? 2 : 4, {});
+      else if (ph) { const top = Math.min(156, H * 0.25), bh = Math.min(H * 0.56, top + (n - 1) * (54 + g)); h = books(iss, W, bh, { lie: 1, lead: n > 1 ? top : 0, most: top }) + bays(dock, 0, bh + g, W, H - bh - g, 2, { small: 1 }); }
+      else if (n < 3 && !tall) { const bw = Math.min(n > 1 ? W * PHI : W * 0.5, H * 0.8 * n); h = books(iss, bw, H, { fronts: 1 }) + bays(dock, bw + g * 1.5, 0, W - bw - g * 1.5, H, 2, { small: 1 }); }
+      else { const bh = H * PHI; h = books(iss, W, bh, { lead: 1 - PHI }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
     }
-    else if (tab === 'new') { // 최근에 나온 정보지 + 자주 쓰는 앱(projects.json dock)
-      const all = visible(), T = (p) => pubTime(p, itemOf(p)) || 0, iss = all.filter((p) => p.schedule && isRead(p)).sort((a, b) => T(b) - T(a)), dock = (state.cfg.dock || []).map(byId).filter((p) => p && !p.hidden && !iss.includes(p)).slice(0, 8);
-      const bh = ph ? H * 0.54 : tall ? H * 0.66 : H * 0.74;
-      h = books(iss, W, bh, ph ? { lie: 1, lead: Math.min(150, bh * 0.42) } : { lead: 0.36 }) + bays(dock, 0, bh, W, H - bh, ph ? 2 : tall ? 4 : 8, ph ? { max: 21, pad: 10 } : { max: 26, pad: 16 });
-    } else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
+else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else if (t.id === 'people') h = desk(t, t.ps, W, H, ph, ph || tall);
     else if (t.id === 'bio') h = sheet(t.ps, W, H, ph);
     else { // 읽을거리는 책, 도구는 책장 칸
       const b = t.ps.filter(isRead), u = t.ps.filter((p) => !isRead(p));
-      if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 3 ? 2 : 1, { max: 24, pad: 12 }); }
-      else { const bw = !u.length ? W : b.length ? W * (b.length > 2 ? (AIR && tall ? 0.46 : 0.38) : 0.56) : 0; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > 3 ? 2 : 1, { max: 40 }); }
+      if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 3 ? 2 : 1, {}); }
+      else { const bw = !u.length ? W : b.length ? W * (b.length > 2 ? (tall ? 0.46 : 1 - PHI) : 0.56) : 0; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > 3 ? 2 : 1, {}); }
     }
-    S.className = `st s-${tab}${anim && !REDUCED ? ' go' : ''}`; S.innerHTML = AIR ? `<div class="zone" style="${tab === 'all' ? box(ph ? mx : mx - 28, 0, ph ? W : W + 56, fh) : box(mx, my, W, H)}">${h}</div>` : h; if (anim) S.scrollTop = 0;
+    S.className = `st s-${tab}${anim && !REDUCED ? ' go' : ''}`; S.innerHTML = `<div class="zone" style="${tab === 'all' ? box(mx - (ph ? 12 : 28), 0, W + (ph ? 24 : 56), fh) : box(mx, my, W, H)}">${h}</div>`; if (anim) S.scrollTop = 0;
     clearTimeout(state.go); state.go = setTimeout(() => S.classList.remove('go'), 1200);
     document.title = (state.un.size ? `(${state.un.size}) ` : '') + (state.cfg.title || '석스 가판대');
   }
