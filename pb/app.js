@@ -21,10 +21,10 @@ let J, Q = {}, at = 0;                                     // 장중 재료(live
 let eyes = [], place = '', pos = {};                       // pos: 시세가 바뀌어 다시 그려도 보던 쪽을 지킨다
 const sweep = () => { eyes = eyes.filter(([el, o]) => el.isConnected || o.disconnect()) };
 /* 사파리는 여는 따옴표와 괄호 뒤, 소수점 앞뒤에서도 줄을 바꾼다("를 통과하면 " / 사세요"로"). 그런 낱말은 한 덩어리로 묶는다. 넣자마자 묶어야 글자 맞춤(textfit)이 묶인 채로 줄을 나눈다 */
-const GLUE = /\S*(?:[("]\S|\S[)"]|\d\.\d)\S*/g, glue = root => {
+const GLUE = /\S*(?:[("]\S|\S[)"]|\d\.\d|\d%[가-힣])\S*/g, glue = root => {
   const w = document.createTreeWalker(root, 4), N = []; while (w.nextNode()) N.push(w.currentNode);
   for (const n of N) {
-    if (n.data.search(GLUE) < 0 || n.parentElement?.closest('.nb,tf-l,svg,script,style,.tabs,.big')) continue;
+    if (n.data.search(GLUE) < 0 || n.parentElement?.closest('.nb,tf-l,svg,script,style,.tabs,.big') || /flex|grid/.test(getComputedStyle(n.parentElement).display)) continue;   // 나란히 놓는 칸에 묶음이 끼면 자리가 하나 더 생긴다
     const f = document.createDocumentFragment(); let at = 0;
     for (const m of n.data.matchAll(GLUE)) for (const [s, i] of m[0].length < 17 ? [[m[0], m.index]] : [...m[0].matchAll(/[("]\S{1,8}/g)].map(q => [q[0], m.index + q.index])) {
       const b = document.createElement('span'); b.className = 'nb'; b.textContent = s; f.append(n.data.slice(at, i), b); at = i + s.length }
@@ -151,7 +151,7 @@ const now = () => {
     const soon = rs => {                                    // 가까운 순서
       const L = rs.flatMap(r => { const o = flips(r); return o ? [[o, r]] : [] }).sort((a, b) => !!b[0].hit - !!a[0].hit || Math.abs(a[0].gap) - Math.abs(b[0].gap));
       return [B.moat ? '바뀔 곳' : two('답이 바뀔 수 있음', '바뀔 수 있음'), L.length, bar('주가가 조금만 더 움직이면 답이 바뀌는 회사입니다. 가까운 곳부터 보입니다.'), P => { P.querySelectorAll('.filt button').forEach(b => b.onclick = () => { keep.set('set', b.dataset.f); draw(); $(`[data-f="${b.dataset.f}"]`)?.focus() });
-        L.length ? pages($('.fill', P), L.map(([o, r]) => `<a class="go" href="#${esc(r.t)}">${trig(o, `<span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)} · <i class="dot ${r.buy.a}"></i>${word(r, 'buy')}</small></span>`)}</a>`), 74) : $('.fill', P).innerHTML = `<p class="sub">${B.rows[0].buy.next ? '이 범위에는 해당하는 회사가 없습니다.' : '새 순위를 만드는 중입니다. 저녁 7시 전에 채워집니다.'}</p>` }];
+        L.length ? pages($('.fill', P), L.map(([o, r]) => `<a class="go" href="#${esc(r.t)}">${trig(o, `<span class="nm"><b>${esc(r.n)}</b><small>${esc(r.t)} · <i class="dot ${r.buy.a}"></i>${why4(r) ? two(word(r, 'buy'), WAITS[r.w][1] + ' 기다림') : word(r, 'buy')}</small></span>`)}</a>`), innerWidth < 360 ? 116 : innerWidth < 600 ? 86 : 74) : $('.fill', P).innerHTML = `<p class="sub">${B.rows[0].buy.next ? '이 범위에는 해당하는 회사가 없습니다.' : '새 순위를 만드는 중입니다. 저녁 7시 전에 채워집니다.'}</p>` }];
     };
     tabs($('.body'), B.moat ? 'now4' : 'now', [tab(lamp('buy', '사세요'), 'buy', B.moat ? '실적에 비해 주가가 적당하고, 두 AI가 어닝콜을 읽고 탄탄하다고 본 회사입니다.' : '실적에 비해 주가가 적당한 회사입니다. 순위가 높다고 더 오른다는 뜻은 아닙니다.', 'buy'),
       tab(two('가격 기다림', '가격'), 'buy', '아직 비싼 회사입니다. 살 만한 가격에 가까운 곳부터 보입니다.', byGap(wait('price')), 'gap'),

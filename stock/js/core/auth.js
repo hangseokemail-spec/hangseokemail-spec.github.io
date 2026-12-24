@@ -28,6 +28,8 @@ const idHash = (id) => sha256hex(`ss-acct:${String(id).trim().toLowerCase()}`);
 const genHash = (id, g) => (g ? sha256hex(`ss-acct:${String(id).trim().toLowerCase()}#${g}`) : idHash(id));
 const isMoved = (r) => !!(r?.ok && r.box?.moved);
 const MOVED_MSG = '비밀번호가 바뀐 계정이에요. 비밀번호를 바꿀 때 넣은 아이디와 새 비밀번호로 로그인해 주세요.';
+const JOINED_MSG = '두 아이디를 하나로 합쳤어요. 비밀번호를 통일할 때 넣으신 아이디로 로그인해 주세요.';
+// config/accounts.json 표시: retired = 옛 비밀번호로 열리던 첫 줄을 닫음(새 차례 줄만 씀), joined = 다른 아이디로 자료를 옮긴 줄
 let movedAway = false, checkedAt = 0;
 /** 이 기기의 로그인이 옛 비밀번호 것이라 풀렸는지(화면이 안내 글을 띄우게) */
 export const wasMoved = () => movedAway;
@@ -136,9 +138,9 @@ export async function login(id, pw, remember = true) {
   id = String(id || '').trim(); pw = String(pw || '');
   if (!id || !pw) return { ok: false, error: '아이디와 비밀번호를 입력해 주세요.' };
   const h = await idHash(id);
-  const bad = async () => { await new Promise((r) => setTimeout(r, 400)); return { ok: false, error: '아이디나 비밀번호가 맞지 않아요.' }; };
-  // 1) 마스터 → 2) 이 기기에 저장된 계정 → 3) 계정 저장소
   const mAcc = (await masterAccounts()).find((a) => a.h === h);
+  const bad = async () => { await new Promise((r) => setTimeout(r, 400)); return { ok: false, error: mAcc?.joined ? JOINED_MSG : '아이디나 비밀번호가 맞지 않아요.' }; };
+  // 1) 마스터 → 2) 이 기기에 저장된 계정 → 3) 계정 저장소
   let acc = (mAcc && mAcc.salt ? mAcc : null) || localAccounts().find((a) => a.h === h);
   let remote = null;
   // 0) 비밀번호를 바꾼 적이 있는 아이디면 가장 새 줄부터(12/24). 못 물어보면 이 기기에 남은 기록으로
@@ -157,7 +159,7 @@ export async function login(id, pw, remember = true) {
     for (const g of later) {
       const d = await derive(id, pw, g.salt, g.iter), r = await call('login', { h: g.h, ver: d.ver }).catch(() => null);
       if (r?.error === 'locked') return { ok: false, error: '비밀번호를 여러 번 틀려 15분 동안 잠겼어요.' };
-      if (isMoved(r)) return { ok: false, error: MOVED_MSG };
+      if (isMoved(r)) return { ok: false, error: mAcc?.joined ? JOINED_MSG : MOVED_MSG };
       if (r?.ok && r.box) return enter(g, d, r); // 자료가 없는 줄은 바꾸다 끊긴 것이라 건너뜀
     }
   } else {
@@ -183,9 +185,10 @@ export async function login(id, pw, remember = true) {
         if (remote.error === 'locked') return { ok: false, error: '비밀번호를 여러 번 틀려 15분 동안 잠겼어요.' };
         if (remote.error === 'wrong' || acc.remoteOnly) return bad();
       }
-      if (isMoved(remote)) return { ok: false, error: MOVED_MSG };
+      if (isMoved(remote)) return { ok: false, error: mAcc?.joined ? JOINED_MSG : MOVED_MSG };
     }
   } catch (e) { if (acc.remoteOnly) return { ok: false, error: `계정 저장소에 연결하지 못했어요. ${e.message}` }; remote = null; }
+  if (mAcc?.retired) return { ok: false, error: MOVED_MSG }; // 닫은 옛 줄 — 새 차례 줄로만 들어감
   user = { h, name: acc.role === 'master' ? acc.name : (remote?.name || acc.name || id), role: acc.role === 'master' ? 'master' : 'member' };
   checkedAt = remote ? Date.now() : 0; movedAway = false;
   aesKey = await importAes(d.raw);
@@ -355,7 +358,7 @@ export async function restoreSession() {
   try {
     const s = JSON.parse(raw);
     user = { h: s.h, name: s.name, role: s.role };
-    try { const m = (await masterAccounts()).find((a) => a.h === s.h); if (m) user = { ...user, role: 'master', name: m.name }; } catch { /* 오프라인 */ }
+    try { const m = (await masterAccounts()).find((a) => a.h === s.h); if (m?.retired) { dropMoved(s.h); return null; } if (m) user = { ...user, role: 'master', name: m.name }; } catch { /* 오프라인 */ }
     aesKey = await importAes(unb64(s.k));
     ver = s.v || null;
     let box = null;
