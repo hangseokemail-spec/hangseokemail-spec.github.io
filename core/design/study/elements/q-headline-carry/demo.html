@@ -37,51 +37,63 @@ const cv=document.querySelector('canvas'),g=cv.getContext('2d');let W,H,R;
 const fit=()=>{R=Math.min(devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;cv.width=W*R;cv.height=H*R;cv.style.width=W+'px';cv.style.height=H+'px';if(window.layout)layout()};
 
 const A=[ // 지어낸 기사 넷. 같은 낱말이 이어지게 썼다
- {h:'반도체 수출 석_달째 늘었다',d:'11월 수출액 612억 달러. 앞선 달보다 38억 달러 많다.',k:'수출액',v:'612억 달러',c:1,l:[30,29,31,30,33,32,34,33,37,39,38,42,45,44,49,53,52,58,63,61,68,74]},
- {h:'수출은 늘었는데 주가는 왜_쉬나',d:'기대가 먼저 값에 담겼다. 지수는 두 주째 옆으로 걷는다.',k:'지수',v:'2,871',c:0,l:[66,70,74,71,72,69,70,67,69,66,68,67,65,67,66,64,66,65,64,65,64,64]},
- {h:'쉬던 주가 석_달_만에 크게 뛰었다',d:'하루에 3.1% 올랐다. 거래된 돈도 평소의 두 배였다.',k:'지수',v:'2,960',c:1,l:[52,50,51,48,49,47,46,47,45,44,45,43,44,42,43,41,42,41,43,42,58,79]},
- {h:'크게 뛴_건 반도체, 은행은 내렸다',d:'같은 날 은행 묶음은 1.4% 내렸다. 이자 수입 걱정 탓이다.',k:'은행 묶음',v:'1.4% 내림',c:-1,l:[60,61,63,62,64,66,65,67,66,68,69,67,68,66,65,66,63,60,58,55,50,44]}];
+ {h:'반도체 수출 석_달째 늘었다',d:'11월 수출액 612억 달러. 앞선 달보다 38억 달러 많다.',k:'수출액',v:'612억 달러',c:1,l:[30,29,31,30,33,32,34,33,37,39,38,42,45,44,49,53,53,57,56,62,68,74],s:['지난해 2월','333억'],e:['11월','612억']},
+ {h:'수출은 늘었는데 주가는 왜_쉬나',d:'기대가 먼저 값에 담겼다. 지수는 두 주째 옆으로 걷는다.',k:'지수',v:'2,871',c:0,l:[66,70,74,71,72,69,70,67,69,66,68,67,65,67,66,64,66,65,64,65,64,64],s:['한 달 전','2,879'],e:['오늘','2,871']},
+ {h:'쉬던 주가 석_달_만에 크게 뛰었다',d:'하루에 3.1% 올랐다. 거래된 돈도 평소의 두 배였다.',k:'지수',v:'2,960',c:1,l:[52,50,51,48,49,47,46,47,45,44,45,43,44,42,43,41,42,41,43,42,58,79],s:['한 달 전','2,846'],e:['오늘','2,960']},
+ {h:'크게 뛴_건 반도체, 은행은 내렸다',d:'같은 날 은행 묶음은 1.4% 내렸다. 이자 수입 걱정 탓이다.',k:'은행 묶음',v:'1.4% 내림',c:-1,l:[60,61,63,62,64,66,65,67,66,68,69,67,68,66,65,66,63,60,58,55,50,44],s:['한 달 전','1,023'],e:['오늘','986']}];
 const NA=A.length,TR=-34,SPC=215,WT=.9,PIN='#e3262f',BLU='#1e5fd8',INK='#0c1116';
 const mod=(i)=>((i%NA)+NA)%NA;
 const SH=A.map(a=>{const w=a.h.split(' ');return w});
-let P=new Sp(-1,95,17.5),drag=null,lay=[],pair=[],M,mv=0,fadeT=1,plainI=0,plainOld=0,hint=1;
+let P=new Sp(-1,95,17.5),drag=null,lay=[],pair=[],M,mv=0,fadeT=1,press=0,snd=0,plainI=0,plainOld=0,hint=1;
 const cw=ch=>ch=='_'?SPC:D[ch].w+TR;
 function setHead(a,w,h){const n=a.length;let best=null;for(let b=0;b<1<<(n-1);b++){const L=[[]];a.forEach((x,i)=>{L[L.length-1].push(x);if(b>>i&1)L.push([])});const Ls=L.filter(x=>x.length),ws=Ls.map(l=>l.reduce((s,x)=>s+[...x].reduce((q,c)=>q+cw(c),0),0)+(l.length-1)*SPC),mx=Math.max(...ws),k=Math.min(w/(mx-40),h/(Ls.length*935-70)),rag=ws.reduce((s,x)=>s+(mx-x),0)/mx/ws.length;const sc=k*(1-rag*.16);if(!best||sc>best.sc)best={sc,k,Ls}}
  const out=[];let y=0;for(const l of best.Ls){let x=0;l.forEach((wd,i)=>{for(const c of wd){if(c!='_')out.push({c,x:x*best.k,y:y*best.k,k:best.k});x+=cw(c)}x+=SPC});y+=935}return{g:out,h:(y-70)*best.k,k:best.k}}
-// 같은 글자 짝짓기: 가장 긴 이어진 토막부터. 남은 한 글자는 가까운 것끼리
-function link(a,b){const S=a.g.map(q=>q.c),T=b.g.map(q=>q.c),ua=S.map(_=>-1),ub=T.map(_=>-1),rn=[];let R=0;for(;;){let L=0,bi=0,bj=0,bd=1e9;for(let i=0;i<S.length;i++)for(let j=0;j<T.length;j++){let n=0;while(i+n<S.length&&j+n<T.length&&S[i+n]==T[j+n]&&ua[i+n]<0&&ub[j+n]<0)n++;if(!n)continue;const d=Math.hypot(a.g[i].x-b.g[j].x,a.g[i].y-b.g[j].y);if(n>L||n==L&&d<bd){L=n;bi=i;bj=j;bd=d}}if(!L)break;R++;for(let n=0;n<L;n++){ua[bi+n]=bj+n;ub[bj+n]=bi+n;rn[bi+n]=[R,n,bi]}}return{ua,ub,rn}}
-function layout(){const m=Math.max(16,Math.min(W,H)*.042),f=clamp(Math.min(W,H)*.03,15,21),top=m+f*2.1,land=W>H*1.05;const bot=Math.max(H*(land?.27:.24),118),w=W-2*m,h=H-top-bot-f*3.4;M={m,f,top,bot,w,h};lay=SH.map(a=>setHead(a,w,h));pair=A.map((_,i)=>link(lay[i],lay[(i+1)%NA]))}
+// 같은 글자 짝짓기: 가장 긴 이어진 토막부터. 끝말 한 글자(었, 다, 는)는 가까울 때만 남긴다
+function link(a,b){const S=a.g.map(q=>q.c),T=b.g.map(q=>q.c),ua=S.map(_=>-1),ub=T.map(_=>-1),rn=[];let R=0;for(;;){let L=0,bi=0,bj=0,bd=1e9;for(let i=0;i<S.length;i++)for(let j=0;j<T.length;j++){let n=0;while(i+n<S.length&&j+n<T.length&&S[i+n]==T[j+n]&&ua[i+n]<0&&ub[j+n]<0)n++;if(!n)continue;const d=Math.hypot(a.g[i].x-b.g[j].x,a.g[i].y-b.g[j].y);if(n==1&&'었다은는에'.includes(S[i])&&d>a.k*900)continue;if(n>L||n==L&&d<bd){L=n;bi=i;bj=j;bd=d}}if(!L)break;R++;for(let n=0;n<L;n++){ua[bi+n]=bj+n;ub[bj+n]=bi+n;rn[bi+n]=[R,n,bi]}}return{ua,ub,rn}}
+function layout(){const m=Math.max(16,Math.min(W,H)*.042),f=clamp(Math.min(W,H)*.03,15,21),top=m+f*2.1,land=W>H*1.05;const bot=Math.max(H*(land?.27:.24),118),w=W-2*m,h=H-top-bot-f*3.4;M={m,f,top,bot,w,h};lay=SH.map(a=>setHead(a,w,h));pair=A.map((_,i)=>link(lay[i],lay[(i+1)%NA]));pair.forEach((p,i)=>plan(lay[i],lay[(i+1)%NA],p))}
+// 남는 글자 하나가 q일 때 있을 자리. 토막(R)마다 도는 쪽 p.sg가 다르다
+function carry(a,b,pr,n,q){const s=a.g[n],e=b.g[pr.ua[n]],rn=pr.rn[n],h0=a.g[rn[2]],h1=b.g[pr.ua[rn[2]]],lag=pr.lg[rn[0]]+rn[1]*.007,z=clamp((q-.1-lag)/.6,0,1),u=io(z),dx=e.x-s.x,hx=h1.x-h0.x,hy=h1.y-h0.y,far=Math.hypot(hx,hy),bow=SM.calm?0:Math.min(far*.16,M.h*.16)*Math.sin(Math.PI*u)*pr.sg[rn[0]];
+ return{x:s.x+dx*u-(far?hy/far:0)*bow,y:s.y+(e.y-s.y)*u+(far?hx/far:0)*bow,k:s.k+(e.k-s.k)*u,du:z*(1-z)*4,dx,far}}
+// 겹침 셈: 도는 쪽은 화면 밖으로 나가지 않고 서로 덜 덮는 쪽으로. 떠나는 글자는 덮이기 전에 지고, 새 글자는 길이 빈 뒤에 온다
+function plan(a,b,p){const mv=[],R=new Set;a.g.forEach((_,n)=>{if(p.ua[n]>=0){mv.push(n);R.add(p.rn[n][0])}});p.sg={};p.lg={};R.forEach(r=>{p.sg[r]=0;p.lg[r]=(r%4)*.03});
+ const ov=(x,y,k,o,ok)=>Math.max(0,Math.min(x+860*k,o.x+860*ok)-Math.max(x+40*k,o.x+40*ok))*Math.max(0,Math.min(y+930*k,o.y+930*ok)-Math.max(y+50*k,o.y+50*ok));
+ for(let t=0;t<2;t++)R.forEach(r=>{let best=1e18,bs=0,bl=0;for(const lg of[0,.05,.1,.15])for(const sg of[1,-1,.4,-.4,0]){p.sg[r]=sg;p.lg[r]=lg;let c=lg*M.f*M.f*6+(1-Math.abs(sg))*M.f*M.f*2;for(let q=.1;q<.9;q+=.05){const P=mv.map(n=>[n,carry(a,b,p,n,q)]);for(const[n,o]of P)if(p.rn[n][0]==r){c+=(Math.max(0,-o.x)+Math.max(0,o.x+830*o.k-M.w))*900+Math.max(0,-o.y-8)*300;for(const[m,t]of P)if(p.rn[m][0]!=r)c+=ov(o.x,o.y,o.k,t,t.k)}}if(c<best){best=c;bs=sg;bl=lg}}p.sg[r]=bs;p.lg[r]=bl});
+ p.out=a.g.map((s,n)=>{if(p.ua[n]>=0)return 0;let q=.06;for(;q<.5;q+=.02)if(mv.some(m=>{const o=carry(a,b,p,m,q);return ov(s.x,s.y,s.k,o,o.k)>40*s.k*s.k*4000}))break;return Math.max(.12,q)});
+ p.inn=b.g.map((s,n)=>{if(p.ub[n]>=0)return 0;let q=.84;for(;q>.3;q-=.02)if(mv.some(m=>{const o=carry(a,b,p,m,q);return ov(s.x,s.y,s.k,o,o.k)>40*s.k*s.k*4000}))break;return Math.min(q,.72)})}
 const mixc=(a,b,t)=>{const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),x=h(a),y=h(b);return`rgb(${x.map((v,i)=>v+(y[i]-v)*t|0)})`};
 const col=c=>c>0?PIN:c<0?BLU:'#59636d';
 const put=(c,x,y,k,w,sk,sx,al)=>{const G=D[c];g.globalAlpha=al;g.beginPath();const cx=G.w/2;for(const q of G.c)trace(g,q[0],mix(q[1],q[2],w),x,y,k,(X,Y)=>[cx+(X-cx)*sx+(500-Y)*sk,Y]);g.fill()};
 const io=x=>{x=clamp(x,0,1);return x<.5?4*x*x*x:1-(-2*x+2)**3/2};
 function heads(i,q,v){const a=lay[i],b=lay[(i+1)%NA],pr=pair[i],ox=M.m-34*a.k*1,oy=M.top;g.fillStyle=INK;const Wd=M.w;
  // 떠나는 글자: 실낱처럼 야위며 사라진다
- a.g.forEach((s,n)=>{if(pr.ua[n]>=0)return;const u=clamp((q-(s.x/Wd)*.13-(s.y/M.h)*.07)/.4,0,1);if(u>=1)return;put(s.c,M.m-34*s.k+s.x,oy-30*s.k+s.y,s.k,WT*(1-io(u)**.8),0,1-.12*u,1-smooth((u-.62)/.38))});
+ a.g.forEach((s,n)=>{if(pr.ua[n]>=0)return;const e=pr.out[n],t0=Math.min((s.x/Wd)*.1+(s.y/M.h)*.05,e*.4),u=clamp((q-t0)/Math.min(e-t0,.34),0,1);if(u>=1)return;put(s.c,M.m-34*s.k+s.x,oy-30*s.k+s.y,s.k,(WT-.2*press)*(1-io(u)**.8),0,1-.12*u,1-smooth((u-.55)/.45))});
  // 새로 오는 글자: 실낱에서 살이 붙는다
- b.g.forEach((s,n)=>{if(pr.ub[n]>=0)return;const u=clamp((q-.34-(s.x/Wd)*.13-(s.y/M.h)*.09)/.42,0,1);if(u<=0)return;put(s.c,M.m-34*s.k+s.x,oy-30*s.k+s.y,s.k,WT*io(u),0,.88+.12*io(u),smooth(u/.3))});
+ b.g.forEach((s,n)=>{if(pr.ub[n]>=0)return;const t0=Math.max(pr.inn[n],.3+(s.x/Wd)*.1+(s.y/M.h)*.07),u=clamp((q-t0)/Math.min(.4,.97-t0),0,1);if(u<=0)return;put(s.c,M.m-34*s.k+s.x,oy-30*s.k+s.y,s.k,WT*io(u),0,.88+.12*io(u),smooth(u/.3))});
  // 남는 글자: 새 자리로 건너간다. 멀리 갈수록 크게 돌고, 빠를수록 눕고 가늘어진다
- a.g.forEach((s,n)=>{const j=pr.ua[n];if(j<0)return;const e=b.g[j],rn=pr.rn[n],h0=a.g[rn[2]],h1=b.g[pr.ua[rn[2]]],lag=(rn[0]%4)*.022+rn[1]*.003,t0=.12+lag,t1=.8+lag,z=(q-t0)/(t1-t0),u=io(z),du=clamp(z,0,1)*(1-clamp(z,0,1))*4,dx=e.x-s.x,dy=e.y-s.y,hx=h1.x-h0.x,hy=h1.y-h0.y,far=Math.hypot(hx,hy),bow=SM.calm?0:Math.min(far*.16,M.h*.16)*Math.sin(Math.PI*u)*((h0.y+h1.y)/2<lay[i].h/2==hx>0?1:-1);const nx=far?-hy/far:0,ny=far?hx/far:0,k=s.k+(e.k-s.k)*u,x=s.x+dx*u+nx*bow,y=s.y+dy*u+ny*bow;
-  put(s.c,M.m-34*k+x,oy-30*k+y,k,WT-du*Math.min(.34,far/M.w*.55),SM.calm?0:clamp(dx/M.w,-1,1)*du*.3,1,1)})
+ a.g.forEach((s,n)=>{if(pr.ua[n]<0)return;const o=carry(a,b,pr,n,q);put(s.c,M.m-34*o.k+o.x,oy-30*o.k+o.y,o.k,WT-o.du*Math.min(.34,o.far/Wd*.55),SM.calm?0:clamp(o.dx/Wd,-1,1)*o.du*.3,1,1)})
  g.globalAlpha=1}
 function words(i,al){const a=A[i],{m,f}=M,y=H-M.bot;g.globalAlpha=al;g.fillStyle=INK;g.font=`500 ${f}px Pretendard,"Apple SD Gothic Neo",system-ui`;const ws=a.d.split(' ');let L=[''],j=0;for(const w of ws){const t=L[j]?L[j]+' '+w:w;if(g.measureText(t).width>M.w&&L[j])L[++j]=w;else L[j]=t}L.forEach((t,n)=>g.fillText(t,m,y-f*1.45*(L.length-1-n)-f*.2));
- g.font=`700 ${f}px Pretendard,"Apple SD Gothic Neo",system-ui`;g.fillStyle=col(a.c);const t=a.k+' '+a.v;g.fillText(t,W-m-g.measureText(t).width,m+f*.8);g.globalAlpha=1}
-function chart(i,q){const a=A[i],b=A[(i+1)%NA],u=smooth(q),h=M.bot,n=a.l.length,x0=0,x1=W-M.m-10,yy=v=>H-Math.max(h*.1,64)-(v-41)/40*(h-Math.max(h*.1,64))*.86;g.strokeStyle='#c3cbd1';g.lineWidth=1;for(let j=0;j<n;j++){const x=x0+(x1-x0)*j/(n-1);g.beginPath();g.moveTo(x,H);g.lineTo(x,H-(j%5==1?h*.12:h*.05));g.stroke()}
+ g.font=`700 ${f}px Pretendard,"Apple SD Gothic Neo",system-ui`;g.fillStyle=col(a.c);const t=a.k+' '+a.v;g.fillText(t,W-m-g.measureText(t).width,m+f*.8);
+ g.font=`700 ${fs()}px ${FF}`;const lw=lineW(),yb=H-M.bot*.12-9;g.fillText(a.e[1],W-m-g.measureText(a.e[1]).width,a.c<0?yOf(a.l[21])+lw*1.9+fs()*1.25:yOf(a.l[21])-lw*1.9-fs()*.5);g.fillStyle='#59636d';g.font=`600 ${fs()}px ${FF}`;g.fillText(a.s[1],m,a.l[0]<45?Math.min(yOf(a.l[0]),yOf(a.l[1]),yOf(a.l[2]))-lw*.5-8:Math.max(yOf(a.l[0]),yOf(a.l[1]),yOf(a.l[2]))+lw*.5+fs()*1.35);g.fillText(a.s[0],m,yb);g.fillText(a.e[0],W-m-g.measureText(a.e[0]).width,yb);g.globalAlpha=1}
+const FF='Pretendard,"Apple SD Gothic Neo",system-ui',fs=()=>clamp(M.f*.82,12,16),lineW=()=>clamp(Math.min(W,H)*.009,4,7),yOf=v=>{const b=Math.max(M.bot*.12+fs()+24,70);return H-b-(v-30)/51*(M.bot-b-fs()*1.1)*.9};
+function chart(i,q){const a=A[i],b=A[(i+1)%NA],u=smooth(q),h=M.bot,n=a.l.length,x0=0,x1=W-M.m-10,yy=yOf;g.strokeStyle='#c3cbd1';g.lineWidth=1;for(let j=0;j<n;j++){const x=x0+(x1-x0)*j/(n-1);g.beginPath();g.moveTo(x,H);g.lineTo(x,H-(j%5==1?h*.12:h*.05));g.stroke()}
  g.strokeStyle=mixc(col(a.c),col(b.c),u);g.lineWidth=clamp(Math.min(W,H)*.009,4,7);g.lineJoin='round';g.lineCap='round';g.beginPath();let ly;for(let j=0;j<n;j++){const d=clamp((q*1.5-j/(n-1)*.5),0,1),z=smooth(d),v=a.l[j]+(b.l[j]-a.l[j])*z,x=x0+(x1-x0)*j/(n-1);ly=yy(v);j?g.lineTo(x,ly):g.moveTo(x-9,ly)}g.stroke();g.fillStyle=g.strokeStyle;g.beginPath();g.arc(x1,ly,g.lineWidth*1.9,0,7);g.fill()}
 SM.loop((dt,now)=>{g.setTransform(R,0,0,R,0,0);g.globalAlpha=1;g.fillStyle='#e6eaed';g.fillRect(0,0,W,H);
- if(!drag){if(now>420&&P.t<0&&!SM.plain)P.t=0;P.step(dt)}else P.x+=(drag.p-P.x)*(1-Math.exp(-dt*55));
+ if(!drag){if(now>420&&P.t<0&&!SM.plain)P.t=0;P.step(dt);if(snd&&Math.abs(P.x-P.t)<.03){snd=0;paper()}}else P.x=drag.p;press=drag&&drag.mv<8?1:press*Math.exp(-dt*7);
  const {m,f}=M;g.fillStyle=INK;g.font=`700 ${f}px Pretendard,"Apple SD Gothic Neo",system-ui`;g.fillText('오늘 경제',m,m+f*.8);const tw=g.measureText('오늘 경제').width;const cur=SM.plain?plainI:Math.round(P.x);
  for(let i=0;i<NA;i++){const d=Math.abs(((SM.plain?plainI:P.x)-i)%NA),z=clamp(1-Math.min(d,NA-d),0,1);g.fillStyle=INK;g.globalAlpha=.25+.75*z;g.fillRect(m+tw+f*.8+i*f*.75,m+f*.02,f*.22+f*.0,f*.8)}g.globalAlpha=1;
  if(SM.plain){fadeT=Math.min(1,fadeT+dt/.3);const e=smooth(fadeT);const one=(i,al)=>{g.fillStyle=INK;for(const s of lay[i].g)put(s.c,M.m-34*s.k+s.x,M.top-30*s.k+s.y,s.k,WT,0,1,al);words(i,al);g.globalAlpha=al;chart(i,0);g.globalAlpha=1};if(e<1)one(mod(plainOld),1-e);one(mod(plainI),e);return}
  const i=Math.floor(P.x+1e-6),q=clamp(P.x-i,0,1),I=mod(i);chart(I,q);heads(I,q,P.v);words(I,1-smooth(q/.3));if(q>.6)words(mod(i+1),smooth((q-.68)/.28));
- if(hint>.01){const hs='위로 밀면 다음 제목',a=smooth((now-1700)/300)*hint;g.globalAlpha=a;g.font=`600 ${f*.92}px Pretendard,"Apple SD Gothic Neo",system-ui`;const w=g.measureText(hs).width;g.fillStyle=INK;const x=m,y=H-m*.9;g.fillRect(x-f*.5,y-f*1.35,w+f*1,f*1.95);g.fillStyle='#fff';g.fillText(hs,x,y);g.globalAlpha=1;if(P.t>0||drag&&drag.mv>30)hint*=Math.exp(-dt*9)}
+ if(hint>.01){const hs='위로 밀면 다음 제목',a=smooth((now-1700)/300)*hint;g.globalAlpha=a;g.font=`600 ${f*.92}px Pretendard,"Apple SD Gothic Neo",system-ui`;const w=g.measureText(hs).width;g.fillStyle=INK;const x=(W-w)/2,y=H-m*.9;g.fillRect(x-f*.5,y-f*1.35,w+f*1,f*1.95);g.fillStyle='#fff';g.fillText(hs,x,y);g.globalAlpha=1;if(P.t>0||drag&&drag.mv>30)hint*=Math.exp(-dt*9)}
 });
-const go=d=>{if(SM.plain){plainOld=plainI;plainI+=d;fadeT=0;P.x=P.t=plainI;P.v=0;return}P.t=Math.round(P.t)+d;plainI=P.t};
+// 자리 잡는 순간 종이 한 장이 내려앉는 소리 70ms
+const paper=()=>{SM.buzz(6);const c=SM.ctx(),n=c.sampleRate*.07|0,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/60)*(1-i/n)**3;const s=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1900;f.Q.value=.7;v.gain.value=.16;s.connect(f).connect(v).connect(SM.out);s.start()};
+const go=d=>{if(SM.plain){plainOld=plainI;plainI+=d;fadeT=0;P.x=P.t=plainI;P.v=0;return}P.t=Math.round(P.t)+d;P.v+=d*1.2;plainI=P.t;snd=1};
 SM.on('plain',v=>{if(v){plainI=plainOld=Math.max(0,Math.round(P.t));fadeT=1}P.x=P.t=Math.max(0,plainI);P.v=0});if(SM.plain){P.x=P.t=0}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,p0:P.x,p:P.x,mv:0,v:0,lp:P.x,lt:SM.now(),t0:P.t}});
 cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!=drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,d=Math.abs(dy)>Math.abs(dx)?-dy/(H*.55):-dx/(W*.7);drag.mv=Math.max(drag.mv,Math.hypot(dx,dy));if(SM.plain)return void(drag.p=drag.p0+d);drag.p=drag.p0+clamp(d,-1.3,1.3);const n=SM.now();if(n>drag.lt){drag.v=drag.v*.4+.6*(drag.p-drag.lp)/(n-drag.lt)*1000;drag.lp=drag.p;drag.lt=n}});
 const up=e=>{if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null;if(d.mv<8){go(1);return}if(SM.plain){if(Math.abs(d.p-d.p0)>.12)go(d.p>d.p0?1:-1);return}
- if(SM.now()-d.lt>90)d.v=0;P.v=clamp(d.v,-7,7);P.t=clamp(Math.round(P.x+d.v*.16),Math.round(d.p0)-1,Math.round(d.p0)+1);plainI=P.t;SM.buzz(6)};
+ if(SM.now()-d.lt>90)d.v=0;P.v=clamp(d.v,-7,7);P.t=clamp(Math.round(P.x+d.v*.16),Math.round(d.p0)-1,Math.round(d.p0)+1);plainI=P.t;snd=1};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{if(drag){drag=null}});
 addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<8||SM.now()-mv<420)return;mv=SM.now();go(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{if(['ArrowDown','ArrowRight',' '].includes(e.key))go(1);if(['ArrowUp','ArrowLeft'].includes(e.key))go(-1)});

@@ -43,8 +43,8 @@ const fit=()=>{R=Math.min(devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;cv
 const V={우:['y',[1],[]],리:['y',[0],[]],집:['y',[3],[4,5]],에:['y',[1,2],[]],눈:['y',[3],[4,5]],온:['y',[1],[0,2,3]],다:['x',[1],[]],할:['x',[1],[]],머:['x',[3],[2]],니:['y',[0],[]],도:['y',[2],[1]],웃:['y',[1],[2,3]],는:['w',[1],[]]};
 const F={ㅏ:[800,1200,2700],ㅓ:[590,980,2600],ㅔ:[530,1850,2600],ㅣ:[310,2400,3100],ㅗ:[450,820,2700],ㅜ:[340,860,2500],ㅡ:[400,1350,2500]};
 const f0=349.2,hz=n=>f0*2**(n/12); // 바장조. 가락은 오래된 프랑스 민요, 노랫말은 지은 것
-const song=[{rows:[['우리','집에','눈','온다'],['우리 집에','눈 온다']],n:[['우',0,'ㅜ'],['리',0,'ㅣ'],['집',7,'ㅣ'],['에',7,'ㅔ'],['눈',9,'ㅜ'],['온',9,'ㅗ'],['다',7,'ㅏ']]},
- {rows:[['할머','니도','웃는','다'],['할머니도','웃는다']],n:[['할',5,'ㅏ'],['머',5,'ㅓ'],['니',4,'ㅣ'],['도',4,'ㅗ'],['웃',2,'ㅜ'],['는',2,'ㅡ'],['다',0,'ㅏ']]}];
+const song=[{rows:[['우리','집에','눈 온다'],['우리 집에','눈 온다']],n:[['우',0,'ㅜ'],['리',0,'ㅣ'],['집',7,'ㅣ'],['에',7,'ㅔ'],['눈',9,'ㅜ'],['온',9,'ㅗ'],['다',7,'ㅏ']]},
+ {rows:[['할머','니도','웃는다'],['할머니도','웃는다']],n:[['할',5,'ㅏ'],['머',5,'ㅓ'],['니',4,'ㅣ'],['도',4,'ㅗ'],['웃',2,'ㅜ'],['는',2,'ㅡ'],['다',0,'ㅏ']]}];
 const BEAT=640,TR=-20;let ver=0,sy=[],rows=[],swap=new Sp(0,120,20),old=null,cam=new Sp(1,240,30),auto=null,energy=0,touched=0,fl=[],stars=[];
 const box=c=>{const p=mix(c[1],c[2],.8);const x=p.filter((_,i)=>i%2==0),y=p.filter((_,i)=>i%2);return[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]};
 for(const k in D){const v=V[k],ax=v[0]=='y'?1:0;D[k].cut=v[1].map(i=>{const b=box(D[k].c[i]);return(b[ax]+b[ax+2])/2})}
@@ -54,6 +54,8 @@ function layout(){const land=W>H*1.05;rows=song[ver].rows[land?1:0];
 // 자리 잡기: 늘어난 만큼 옆 글자와 아랫줄이 밀리고, 화면을 벗어나면 카메라가 물러난다
 function flow(){const K=SM.plain?0:1;let y=0,mw=0,i=0;const pos=[];for(const r of rows){let x=0,h=0;for(const ch of r){if(ch==' '){x+=230;continue}const s=sy[i++],G=D[s.ch],e=s.e.x*1000*K,ax=V[s.ch][0];pos.push([s,x,y]);x+=G.w+TR+(ax=='y'?0:Math.max(e,-60));if(ax=='y')h=Math.max(h,e)}mw=Math.max(mw,x);y+=940+Math.max(h,-60)}
  return{pos,w:mw-30,h:y-10}}
+// 글자는 지붕 위 하늘 안에만 놓는다
+const HS=()=>W>H*1.05?.8:1,roof=()=>H-Math.max(H*.15,96)-Math.min(W,H*1.1)/100*(1.2+23*HS());
 function base(){let w=0;for(const r of rows){let x=0;for(const ch of r)x+=ch==' '?230:884+TR;w=Math.max(w,x)}return{w,h:rows.length*940}}
 function sing(s,t){s.on=1;s.t0=t;s.sung=1;s.lift.v-=5;s.vo=SM._a?voice(s):null}
 function hush(s,t){if(!s.on)return;s.on=0;if(s.vo)s.vo();s.vo=null;s.e.v=Math.min(s.e.v,0)}
@@ -88,7 +90,7 @@ function scene(now,dt){const h=H*.74;const s=g.createLinearGradient(0,0,0,H*.86)
  g.fillStyle='#234c58';for(let i=0;i<W/u/2.1;i++){const x=i*2.1*u+Math.sin(i*7)*u*.7,h=u*(3+2.4*Math.abs(Math.sin(i*2.7))),y=gy+u*1.5;g.beginPath();g.moveTo(x-u*1.5,y);g.lineTo(x,y-h-u*2.4);g.lineTo(x+u*1.5,y);g.fill()}
  g.fillStyle='#dfeaf0';g.beginPath();g.moveTo(0,H);g.lineTo(0,gy-u*1);g.bezierCurveTo(W*.3,gy-u*5,W*.6,gy+u*3,W,gy-u*3);g.lineTo(W,H);g.fill();
  // 집: 눈 덮인 지붕, 불 켜진 창
- g.save();g.translate(gx,gy-u*1.2);const e=energy;g.fillStyle='#173545';g.fillRect(-u*13,-u*13,u*30,u*13);g.fillStyle='#eef5f7';g.beginPath();g.moveTo(-u*17,-u*12);g.quadraticCurveTo(-u*10,-u*15,-u*8,-u*21);g.quadraticCurveTo(u*2,-u*23,u*12,-u*21);g.quadraticCurveTo(u*14,-u*15,u*21,-u*12);g.quadraticCurveTo(u*2,-u*10.4,-u*17,-u*12);g.fill();
+ g.save();g.translate(gx,gy-u*1.2);g.scale(HS(),HS());const e=energy;g.fillStyle='#173545';g.fillRect(-u*13,-u*13,u*30,u*13);g.fillStyle='#eef5f7';g.beginPath();g.moveTo(-u*17,-u*12);g.quadraticCurveTo(-u*10,-u*15,-u*8,-u*21);g.quadraticCurveTo(u*2,-u*23,u*12,-u*21);g.quadraticCurveTo(u*14,-u*15,u*21,-u*12);g.quadraticCurveTo(u*2,-u*10.4,-u*17,-u*12);g.fill();
  g.fillStyle=`rgb(255,${205+e*25|0},${120+e*50|0})`;g.fillRect(-u*9,-u*9,u*7,u*5.4);g.fillRect(u*7,-u*9,u*6,u*5.4);g.fillRect(-u*.4,-u*9.4,u*5,u*9.4);g.fillStyle='#173545';g.fillRect(-u*5.7,-u*9,u*.4,u*5.4);g.fillRect(-u*9,-u*6.5,u*7,u*.4);g.fillRect(u*9.8,-u*9,u*.4,u*5.4);g.fillRect(u*1.9,-u*9.4,u*.4,u*9.4);
  g.globalAlpha=.22+e*.2;const l=g.createLinearGradient(0,0,0,u*9);l.addColorStop(0,'#ffca70');l.addColorStop(1,'#ffca7000');g.fillStyle=l;g.beginPath();g.moveTo(-u*.4,0);g.lineTo(u*4.6,0);g.lineTo(u*8,u*9);g.lineTo(-u*5,u*9);g.fill();g.restore();
  // 할머니와 아이, 뒷모습. 노래에 맞춰 살짝 흔들린다
@@ -99,10 +101,10 @@ function scene(now,dt){const h=H*.74;const s=g.createLinearGradient(0,0,0,H*.86)
  g.save();g.translate(9.2,0);g.rotate(-sw*1.6);g.fillStyle='#efb23a';g.beginPath();g.moveTo(-2.5,0);g.quadraticCurveTo(-2.6,-5.4,0,-5.8);g.quadraticCurveTo(2.6,-5.4,2.5,0);g.closePath();g.fill();g.fillStyle='#2b6f78';g.beginPath();g.arc(0,-7.4,2.05,0,7);g.fill();g.fillStyle='#f6f3ea';g.beginPath();g.arc(0,-9.6,.85,0,7);g.fill();g.fillRect(-2.05,-7.3,4.1,.9);g.restore();g.restore();
  // 눈
  g.fillStyle='#fff';for(const f of fl){f.y+=dt*(26+44*f.z)*(1-e*.75);f.x+=dt*(Math.sin(now/1400+f.p)*14+e*46*f.z);if(f.y>H+4){f.y=-4;f.x=Math.random()*W}if(f.x>W+4)f.x-=W+8;g.globalAlpha=.35+.5*f.z/1.45;g.beginPath();g.arc(f.x,f.y,f.z*Math.max(1.5,u*.28),0,7);g.fill()}g.globalAlpha=1}
-function draw(S,R0,al,dy,now){const keep=[sy,rows];sy=S;rows=R0;const f=flow(),b=base(),m=Math.max(18,Math.min(W,H)*.05),aw=W-2*m,ah=H-m-Math.max(H*.15,96)-H*.02;const land=W>H*1.05,bh=land?ah:ah;
+function draw(S,R0,al,dy,now){const keep=[sy,rows];sy=S;rows=R0;const f=flow(),b=base(),m=Math.max(18,Math.min(W,H)*.05),aw=W-2*m,ah=roof()-m-H*.012;const land=W>H*1.05,bh=land?ah:ah;
  const k0=Math.min(aw/b.w*(land?.94:.97),bh/b.h);const z=Math.min(1,aw/(f.w*k0),ah/(f.h*k0));cam.t=z;if(S===keep[0])S.k=k0*Math.min(cam.x,z);else S.k=S.k||k0;const k=S.k;
  g.save();g.translate(0,dy);for(const[s,x,y]of f.pos){const X=m-32*k+x*k,Y=m-28*k+y*k+(SM.plain||SM.calm?0:s.lift.x*k*40);s.X=X;s.Y=Y+(dy||0);s.S=k;const hot=s.on||s.e.x>.05&&!SM.plain;
-  g.globalAlpha=al*(s.on?1:s.sung?1:.55);g.fillStyle=s.on?'#ffd479':s.sung?`rgb(255,${248-clamp(s.e.x,0,1)*36|0},${240-clamp(s.e.x,0,1)*119|0})`:'#f3f8fa';g.beginPath();glyph(s,X,Y,k,SM.plain?.62:clamp(s.wt.x,0,1.05));g.fill()}g.restore();g.globalAlpha=1;sy=keep[0];rows=keep[1]}
+  g.globalAlpha=al*(s.on?1:s.sung?1:.78);g.fillStyle=s.on?'#ffd479':s.sung?`rgb(255,${248-clamp(s.e.x,0,1)*36|0},${240-clamp(s.e.x,0,1)*119|0})`:'#f3f8fa';g.beginPath();glyph(s,X,Y,k,SM.plain?.62:clamp(s.wt.x,0,1.05));g.fill()}g.restore();g.globalAlpha=1;sy=keep[0];rows=keep[1]}
 SM.loop((dt,now)=>{g.setTransform(R,0,0,R,0,0);drive(now);let en=0;
  for(const s of sy){if(s.on){en=1;const t=now-s.t0,tg=Math.min(grow(t),7);const d=Math.max(tg,s.pull||0);s.e.v=(d-s.e.x)/Math.max(dt,.004)*.5;s.e.x+=(d-s.e.x)*(1-Math.exp(-dt*26));s.am+=((t>420?30:0)-s.am)*dt*3.2;s.ph+=dt*5.5*6.283;s.wt.t=.98}
   else{s.e.t=0;s.e.step(dt);s.am*=Math.exp(-dt*5);s.ph+=dt*30;s.wt.t=s.sung?.66:.42}s.wt.step(dt);s.lift.step(dt)}
