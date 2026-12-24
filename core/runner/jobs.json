@@ -7668,13 +7668,11 @@
   },
   {
    "name": "disk-survey-1203",
-   "once": "2026-12-23T15:05",
-   "once_until": "2026-12-23T22:00",
+   "once": "2026-12-24T12:41",
+   "once_until": "2026-12-24T23:00",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/disk.py survey --out core/ops/disk_survey_before.json",
-    "python3 core/runner/disk.py clean --hours 24 --prefix a1job --prefix a7job --prefix apix-a",
     "python3 core/runner/disk.py survey --out core/ops/disk_survey.json"
    ],
    "timeout_min": 20,
