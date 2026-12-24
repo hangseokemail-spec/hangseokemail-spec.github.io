@@ -1,0 +1,96 @@
+// 6번 스테이지 「먹빛 서고」: 책장 사이 한지 길 → 등잔 켜진 깊은 서고 → 먹실의 방. 바닥에 그어진 먹선을 쳐서 적 쪽으로 뒤집는다
+import * as THREE from 'three';
+import {G,X,V,rnd,clamp,dirTo,fwd,angd,smooth} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake,hit,near} from '../combat.js';import {reg,aiming} from '../mobs.js';import {dash,leap} from '../brains.js';
+import {Boss} from './s6boss.js';
+// ---------- 도우미 ----------
+const lam=(c,o)=>new THREE.MeshLambertMaterial({color:c,...o}),box=(w,h,d,x=0,y=0,z=0)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),cyl=(a,b,h,x=0,y=0,z=0,n=8)=>new THREE.CylinderGeometry(a,b,h,n).translate(x,y,z);
+// [모양, 빛깔] 여럿을 한 덩어리로
+const paint=(l,o)=>{const p=[],n=[],c=[],k=new THREE.Color;for(const[g,col]of l){const q=g.index?g.toNonIndexed():g;p.push(...q.attributes.position.array);n.push(...q.attributes.normal.array);k.set(col);for(let i=0;i<q.attributes.position.count;i++)c.push(k.r,k.g,k.b)}const g=new THREE.BufferGeometry();for(const[a,v]of[['position',p],['normal',n],['color',c]])g.setAttribute(a,new THREE.Float32BufferAttribute(v,3));return new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,...o}))};
+// ---------- 먹선 ----------
+const INK='#20233c';
+const strokeG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,.5);
+const strokeM=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{u:{value:0},f:{value:0},o:{value:1},l:{value:new THREE.Vector2(1,1)},s:{value:Math.random()*9},t:{value:0}},vertexShader:'varying vec2 v;void main(){v=vec2(position.x,position.z);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform float u,f,o,s,t;uniform vec2 l;varying vec2 v;float h(float x){return fract(sin(x*91.7+s*7.3)*4375.5);}float n(float x){float i=floor(x),r=fract(x);return mix(h(i),h(i+1.),r*r*(3.-2.*r));}
+ void main(){float x=v.x*2.,y=v.y*l.y;float e=.74+.16*n(y*1.6+(x>0.?40.:0.))+.08*n(y*6.+(x>0.?9.:70.));float tip=smoothstep(0.,.5,y)*smoothstep(0.,1.1,u*l.y-y+n(x*5.+3.)*.8);float a=smoothstep(e,e-.07,abs(x))*tip;float br=n(x*13.+17.)*.6+n(x*31.)*.4;a*=1.-.75*smoothstep(.45,.9,br)*smoothstep(.45,1.,v.y);vec3 c=mix(vec3(.018,.02,.05),vec3(.05,.42,.5),f);c=mix(c,mix(vec3(.12,.14,.26),vec3(.75,1.,.95),f),smoothstep(.62,.72,abs(x)/e)*.7);c+=f*.35*smoothstep(.8,1.,sin(y*3.-t*18.));gl_FragColor=vec4(c,a*.95*o);
+#include <colorspace_fragment>
+ }`});
+// 먹이 솟는 기둥 하나
+const jetG=()=>{const l=[[new THREE.LatheGeometry([[1.1,0],[.72,.05],[.4,.2],[.26,.45],[.15,.75],[0,1.05]].map(q=>new THREE.Vector2(...q)),12),'#fff']];for(let i=0;i<6;i++)l.push([new THREE.ConeGeometry(.17,.5+(i%3)*.14,6).translate(0,.25+(i%3)*.07,0).rotateZ(-.55-(i%2)*.2).translate(.42,.02,0).rotateY(i*1.047+.3),'#fff']);return paint(l).geometry};
+export const jet=(c,r,good)=>{const y=rnd(0,6);for(const[k,h,q,d,l]of[[1,3,good?'#2fc4bd':'#262a4a',0,.6],[.62,1.7,good?'#8ffff0':'#4a5388',.5,.46]])X.fx.mesh('inkjet',jetG,null,q,l,(m,t)=>{const u=t<.16?1-(1-t/.16)**3:t>.6?1-((t-.6)/.4)**2:1;m.position.set(c.x+d*Math.cos(y),-.02,c.z+d*Math.sin(y));m.rotation.y=y+t*1.4;m.scale.set(r*k*(.75+t*.5),Math.max(.01,h*u),r*k*(.75+t*.5))},{blending:THREE.NormalBlending,transparent:false,depthWrite:true,rock:1}).sim=true;X.fx.ring(c,r*1.7,good?'#8ffff0':'#4a5180',.35);for(let i=0;i<9;i++){const a=rnd(0,6.28),q=rnd(1,4);X.fx.p(c.x+Math.cos(a)*r*.5,rnd(.4,2.4),c.z+Math.sin(a)*r*.5,Math.cos(a)*q,rnd(4,9),Math.sin(a)*q,rnd(.4,.7),rnd(.3,.55),good?'#8ffff0':'#2a2f52',15)}};
+// 먹선 하나. T 초 뒤 기둥 넷이 차례로 솟는다. 그 전에 치면 붓길이 적 쪽으로 뒤집힌다. onFlip 이 있으면 뒤집힐 때 부른다
+export const lines=[];
+export function inkLine(p,yaw,len,w,T,{onFlip,aim}={}){const m=new THREE.Mesh(strokeG,strokeM()),q=m.material.uniforms,W=X.fx.warn('line',p.clone(),yaw,w,len,T),o={p:p.clone(),yaw,len,t:0,flip:0,n:0,done:new Set};m.position.set(p.x,.07,p.z);m.rotation.y=yaw;m.scale.set(w*.9,1,len);m.renderOrder=7;q.l.value.set(w,len);X.scene.add(m);S.whoosh();lines.push(o);
+ const pr=[];for(let i=0;i<5;i++){const c=p.clone().add(fwd(yaw,len*(i+.5)/5));pr.push({p:c,r:w*.55,strike:f=>o.strike(f)})}X.props.push(...pr);
+ const clean=()=>{X.props=X.props.filter(e=>!pr.includes(e));const i=lines.indexOf(o);if(i>=0)lines.splice(i,1)},off=()=>{for(const e of W)e.kill=1};
+ // 쳤다: 맞은 자리에서 적이 많은 쪽으로 다시 긋는다
+ o.strike=from=>{if(o.flip||o.t<.22||o.t>=T)return;o.flip=1;off();const dx=from.x-p.x,dz=from.z-p.z,al=clamp(dx*Math.sin(yaw)+dz*Math.cos(yaw),.4,len-.4),c=p.clone().add(fwd(yaw,al));let b=null,bn=-9;for(const f of X.foes){if(!f.on)continue;const d=f.pos.distanceTo(c);if(d>len+2)continue;const n=near(f.pos,2).length+(f===X.boss?6:0)-d*.18;if(n>bn){bn=n;b=f}}const to=aim?.()||b?.pos;o.p=c;o.yaw=to?dirTo(c,to):yaw+Math.PI;o.t2=0;m.position.set(c.x,.07,c.z);m.rotation.y=o.yaw;q.f.value=1;q.u.value=0;G.reflect++;S.jar();S.perfect();num(V(c.x,2.3,c.z),'뒤집기!','#8ffff0',1.55);X.fx.star(V(c.x,.8,c.z),3,'#8ffff0',.18);X.fx.ring(c,2.4,'#8ffff0',.35);shake(.2);clean();onFlip?.(o)};
+ let fade=0;X.haz.push({t:9,foe:1,run(dt){o.t+=dt;q.t.value=G.t;
+   if(o.flip){o.t2+=dt;q.u.value=Math.min(1.2,o.t2/.24);while(o.n<4&&o.t2>.26+o.n*.102){const c=o.p.clone().add(fwd(o.yaw,len*(o.n+.75)/4.4));jet(c,w*.62,1);S.rock(o.n%3);if(o.n==0)shake(.25);for(const f of near(c,w*.62+.5))if(!o.done.has(f)){o.done.add(f);hit(f,9,{up:10,kb:3,color:'#8ffff0',from:o.p,size:1.8,stopMs:40})}o.n++}if(o.n<4)return false}
+   else{q.u.value=Math.min(1.2,o.t/T*1.35);while(o.n<4&&o.t>T+o.n*.102){const c=p.clone().add(fwd(yaw,len*(o.n+.5)/4)),me=X.me,dx=me.pos.x-p.x,dz=me.pos.z-p.z,al=dx*Math.sin(yaw)+dz*Math.cos(yaw),ac=dx*Math.cos(yaw)-dz*Math.sin(yaw);jet(c,w*.55);if(o.n==0){S.heavy(.6);clean()}if(al>len*o.n/4-.3&&al<len*(o.n+1)/4+.3&&Math.abs(ac)<w/2+.15&&(me.y||0)<1.6)hurt(c);o.n++}if(o.n<4)return false}
+   fade+=dt;q.o.value=1-fade/.45;if(fade<.45)return false;X.scene.remove(m);m.material.dispose();clean();return true},kill(){off();clean();X.scene.remove(m);m.material.dispose()}});return[{set kill(v){if(o.t<T&&!o.flip)o.t=99,o.n=4,off(),clean()}}]}
+// ---------- 졸개 ----------
+// 까만 털만 옅어지고 눈과 꼬리와 종이 목걸이는 늘 보인다. 등잔이 켜지면 테두리가 크림색으로 드러난다
+let lampT=0;const CREAM=new THREE.Color(0xffe9b8).multiplyScalar(3.4),COOL=new THREE.Color(0xbfe6ff);
+const pounce=dash({reach:6,len:6,w:1.6,T:.8,sp:16,rest:1.25,open:.7});
+reg('cat',{m:'cat',hp:38,tint:'#ffffff',cr:[.22,0,.6,-.3],init(m){m.hd=1;for(const q of m.mts){const f=q.onBeforeCompile;q.transparent=true;q.userData.hd={value:1};q.onBeforeCompile=s=>{f(s);s.uniforms.hd=q.userData.hd;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float hd;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a=mix(hd,1.,smoothstep(.16,.4,max(diffuseColor.r,diffuseColor.g)));')};q.customProgramCacheKey=()=>'inkcat'}},
+ think(m,dt,d,a){pounce(m,dt,d,a);if(m.st=='go'&&d>2.2)m.v.lerp(fwd(a+Math.sin(G.t*1.1+m.ph)*1.5,3.4),Math.min(1,dt*4))},
+ tick(m,dt){const lit=lampT>0,h=!m.on||lit||m.st!='go'||m.open>0||m.flash>.1?1:.16;m.hd+=(h-m.hd)*Math.min(1,dt*(h==1?16:3));for(const q of m.mts){q.userData.hd.value=m.hd;q.userData.u.rim.value.copy(lit?CREAM:COOL)}if(m.hd<.5&&Math.random()<.08)X.fx.p(m.pos.x+rnd(-.4,.4),rnd(.1,.7),m.pos.z+rnd(-.4,.4),0,.6,0,.6,.45,'#2a2f52',0)}});
+// 종이학: 내리꽂다가 한 번 꺾는다. 꺾을 자리와 길도 함께 보인다
+reg('crane',{m:'crane',hp:27,tint:'#d63a45',fly:1.2,cr:[.22,0,.62,-.16],
+ think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*7);const q=d>5.4?4.6:d<3.2?-3.2:1.2;m.v.lerp(fwd(a+Math.sin(G.t*.9+m.ph)*1.3,q),Math.min(1,dt*3));if(m.t<=0)if(d<7.5&&aiming()<4){const k=Math.random()<.5?1:-1;m.st='aim';m.t=.85;m.d1=a+k*.42;const p1=m.pos.clone().add(fwd(m.d1,4));p1.y=0;lim(p1,.4);m.d2=dirTo(p1,X.me.pos);if(p1.distanceTo(X.me.pos)<1)m.d2=m.d1-k*1.1;m.w=[...X.fx.warn('line',m.pos.clone(),m.d1,1.8,4,.85),...X.fx.warn('line',p1,m.d2,1.8,4,1.15),...X.fx.warn('circle',p1,0,.9,0,.95)];S.flap()}else m.t=.35}
+  else if(m.st=='aim'){m.yaw=m.d1;m.pitch=-.35;m.v.multiplyScalar(.82);m.dive=1.2;if(m.t<=0){m.w=null;m.st='rush';m.leg=0;m.t=.25;S.dodge()}}
+  else{const y=m.leg?m.d2:m.d1;m.yaw=y;m.pitch=.35;m.dive=.45;m.v.copy(fwd(y,16));if(Math.random()<.6)X.fx.p(m.pos.x,m.y+.3,m.pos.z,0,0,0,.3,.4,'#fff1d4');if(d<1.15)hurt(m.pos);if(m.t<=0){if(!m.leg){m.leg=1;m.t=.25;S.dodge();X.fx.ring(m.pos,1.2,'#fff1d4',.25,.6)}else{m.st='go';m.t=1.5*rnd(.85,1.15);m.open=.6;m.pitch=0;m.dive=1;m.v.multiplyScalar(.2)}}}}});
+// 책벌레: 책 등딱지로 몸을 말아 데굴데굴 굴러와 찍는다
+reg('worm',{m:'worm',hp:72,tint:'#ffffff',cr:[.24,0,.66,.12],think:leap({far:5.5,T:1,air:.55,h:.7,r:2,rest:1.4,on:m=>X.fx.burst(V(m.pos.x,.5,m.pos.z),10,['#fff1d4','#d8c49a'],{sp:6})}),
+ tick(m,dt){if(m.on&&(m.st=='jump'||m.st=='aim')){m.rl=(m.rl||0)+dt*(m.st=='jump'?24:10);m.b.rotation.x=m.rl%6.283;m.b.position.y+=.12}else m.rl=0;if(m.on&&m.st=='go')m.b.scale.z*=1+Math.sin(G.t*8+m.ph)*.1}});
+// 먹붓: 몸으로 먹선을 긋는다. 끊지 못해도 그은 선을 치면 되돌릴 수 있다
+reg('brush',{m:'brush',hp:85,tint:'#ffffff',heavy:1,cr:[.24,.24,.62,-.2],
+ think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*5);if(d>5)m.v.lerp(fwd(a,2.6),Math.min(1,dt*5));else if(d<2.6)m.v.lerp(fwd(a+Math.PI,1.8),Math.min(1,dt*5));if(m.t<=0&&d<8.5&&aiming()<4){m.st='aim';m.t=1.1;m.dir=a;m.w=inkLine(m.pos.clone().add(fwd(a,.5)),a,8,1.8,1.1)}}
+  else{m.yaw=m.dir+Math.sin(m.t*14)*.35;m.pitch=.35;if(Math.random()<.5)X.fx.p(m.pos.x+rnd(-.5,.5),.2,m.pos.z+rnd(-.5,.5),rnd(-1,1),2,rnd(-1,1),.4,.4,'#2a2f52',9);if(m.t<=0){m.w=null;m.pitch=0;m.st='go';m.t=1.8*rnd(.85,1.15);m.open=1}}}});
+// ---------- 길의 장치 ----------
+const SH=[63.5,67.5,71.5,75.5,79.5,83.5],BK=[109.5,113.5,117.5,121.5];
+const shelfG=(w,h,d)=>{const g=new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),u=g.attributes.uv,k=[d,d,w,w,w,w],r=[h,h,d,d,h,h];for(let f=0;f<6;f++)for(let i=0;i<4;i++){const j=f*4+i;u.setXY(j,u.getX(j)*k[f]/4,u.getY(j)*(f==2?.03:r[f]/4))}return g};
+const lampM=()=>paint([[cyl(.34,.42,.12,0,.06,0,10),'#5d3a26'],[cyl(.07,.09,1.15,0,.65,0,7),'#7a4a2c'],[cyl(.4,.26,.18,0,1.3,0,10),'#c98a3a'],[cyl(.42,.42,.05,0,1.41,0,10),'#ffcf6a']]);
+const stackM=k=>{const C=['#2f4f8e','#b8433c','#efe0bd','#3a3f63','#c98a4e','#4d7a6a'],l=[];let y=0;for(let i=0;i<10;i++){const h=.3+((i*7+k)%3)*.06,w=1.15-((i*5+k)%4)*.08,o=((i*3+k)%5-2)*.05;l.push([box(w,h*.8,.95,o,y+h/2,0),'#f6ead0'],[box(w+.08,h*.14,1,o,y+h*.07,0),C[(i+k)%6]],[box(w+.08,h*.14,1,o,y+h*.93,0),C[(i+k)%6]],[box(.07,h,1,o-w/2-.02,y+h/2,0),C[(i+k)%6]]);y+=h}const m=paint(l);m.userData.top=y;m.castShadow=true;return m};
+let cd=0;
+export default{no:6,name:'먹빛 서고',bgm:'bgm2',files:['cat','crane','worm','brush','snake','snakeb','rock','jar','gate'],par:300,cap:4,
+ curve:u=>2.5*Math.sin(u/15+3.4)+.8*Math.sin(u/6.8),door:155.5,spring:149,mid:88,springColor:0xffd98a,
+ zones:[
+ {a:13,b:28,w:5.4,n:'한지 길',waves:[[['brush',1,1.45,'back'],['cat',4,1.15,'front']],[['cat',5,1.15,'blob'],['crane',4,1,'back']],[['brush',1,1.45,'back'],['worm',2,1.2,'front'],['crane',4,1,'sides']]]},
+ {a:46,b:61,w:5.8,n:'두루마리 마당',waves:[[['crane',6,1,'ring'],['worm',2,1.2,'front']],[['cat',5,1.15,'front'],['brush',2,1.45,'back']],[['worm',3,1.2,'sides'],['cat',4,1.15,'back']]],gift:1},
+ {a:92,b:106,w:5.9,n:'등잔 서고',waves:[[['brush',2,1.45,'back'],['crane',5,1,'front']],[['cat',6,1.15,'ring'],['worm',2,1.2,'front']],[['worm',2,1.2,'sides'],['brush',1,1.45,'back'],['cat',4,1.15,'front']]]},
+ {a:127,b:143,w:6.1,n:'먹물 못가',waves:[[['crane',5,1,'back'],['cat',3,1.15,'front']],[['brush',3,1.45,'back'],['worm',2,1.2,'sides'],['cat',2,1.15,'front']],[['brush',2,1.45,'sides'],['worm',2,1.2,'front'],['crane',4,1,'ring']]],gift:1}],
+ jars:[[8,1],[32,-1],[36,1],[42,-1],[59,1],[87,-1],[90,1],[108,-1],[125,1],[146,-1],[152,1],[152.6,1]],
+ look:{a:{floor:'paper',side:'shelf',form:'wall',mist:'snow',top:0x2c1e2a,mid:0x6b4438,bot:0xe0ad6c,fog:0x7a5440,sun:0xffeccb,si:2.7,hs:0xffe6c4,hg:0x8a6248,hi:1.7,near:19,far:46,lamp:8,floorTint:0xdadff4},
+  b:{floor:'paper',side:'shelf',form:'wall',mist:'snow',top:0x10111f,mid:0x282a44,bot:0x7a5a48,fog:0x322c3c,sun:0xffe0b0,si:2,hs:0xb8c0f0,hg:0x8a6248,hi:1.6,near:17,far:43,lamp:26,floorTint:0xd6cfdc,sideTint:0xb0a8c0}},
+ dress(W){const map=W.mt.a.side.map;map.rotation=W.mt.b.side.map.rotation=Math.PI/2;
+  // 바른 책장: 벽 그림과 같은 그림을 세워 붙인다
+  const mk=t=>{const m=t.clone();m.rotation=0;m.wrapS=m.wrapT=THREE.RepeatWrapping;m.needsUpdate=true;return m},cases=[[],[]],gl=[],lm=[],st=[[],[]];
+  const yawAt=u=>Math.atan2(cx(-u-1)-cx(-u+1),-2);
+  W.rows(-14,154,3.25,(i,u,sd,a,b)=>{const z=-u,wd=hw(z);cases[u>this.mid?1:0].push({u,x:cx(z)+sd*(wd+.95),y:-.05,s:.92+a*.22,r:Math.atan2(cx(z-1.6)+sd*hw(z-1.6)-cx(z+1.6)-sd*hw(z+1.6),-3.2)+(sd>0?Math.PI/2:-Math.PI/2)+Math.PI});if(i%3==1)st[i%2].push({u:u+1.6,x:cx(z-1.6)+sd*(hw(z-1.6)+.15),y:0,s:.35+b*.35,r:a*6})});
+  W.round(20,(i,u,x,a,b)=>{if(u<163)return;cases[1].push({u,x:x*1.02,y:-.05,s:1.25+a*.25,r:Math.atan2(-x,u-167)})});
+  this.cm=[0xffffff,0xb8b0cc].map((c,i)=>new THREE.Mesh(shelfG(3.2,3.4,.9),new THREE.MeshLambertMaterial({map:mk(map),color:c})));W.put(this.cm[0],3.4,cases[0]);W.put(this.cm[1],3.4,cases[1]);W.put(stackM(0),3.4,st[0]);W.put(stackM(3),3.4,st[1]);
+  // 등잔: 싸움터마다 둘. 치면 밝아져 고양이가 드러난다
+  this.lp=[16,25,49,58,68,95,103,130,140].map((u,i)=>{const sd=i%2?1:-1,g=new THREE.Group(),f=new THREE.Mesh(new THREE.ConeGeometry(.2,.6,7).translate(0,1.7,0),new THREE.MeshBasicMaterial({color:0xffb04a})),h=new THREE.Sprite(new THREE.SpriteMaterial({map:W.gl0||(W.gl0=glowT()),color:0xffa040,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));h.position.y=1.7;h.scale.setScalar(2.6);g.add(lampM(),f,h);g.scale.setScalar(1.15);g.position.set(cx(-u)+sd*(hw(-u)-.75),0,-u);W.add(u,g);return{g,f,h,p:g.position,on:0}});
+  // 번갈아 밀려 나오는 책장
+  this.sh=SH.map((u,i)=>{const sd=i%2?1:-1,m=new THREE.Mesh(shelfG(3.4,3,1.5),this.cm[0].material),g=new THREE.Group();m.castShadow=true;g.add(m);const q=new THREE.Mesh(box(3.5,.16,1.6,0,3.05,0),lam(0x6b3f26));g.add(q);g.position.set(cx(-u)+sd*(hw(-u)+1.8),0,-u);W.add(u,g);return{g,u,sd,k:0}});
+  // 넘어지는 책 더미
+  this.bk=BK.map((u,i)=>{const sd=i%2?-1:1,g=new THREE.Group(),m=stackM(i);g.add(m);g.scale.set(1.2,1.25,1.2);g.position.set(cx(-u)+sd*(hw(-u)-.1),0,-u);W.add(u,g);return{g,u,sd,st:0,t:0}});
+  // 떠다니는 종잇장
+  const pg=new THREE.PlaneGeometry(.36,.5,1,3),pp=pg.attributes.position;for(let i=0;i<pp.count;i++)pp.setZ(i,Math.sin(pp.getY(i)*4)*.07);pg.computeVertexNormals();this.pn=22;this.pp=Array.from({length:this.pn},(_,i)=>({x:rnd(-7,7),y:rnd(.8,4),z:rnd(-16,5),s:rnd(0,6),v:rnd(.3,.8)}));this.pm=new THREE.InstancedMesh(pg,new THREE.MeshLambertMaterial({color:0xfff3da,side:THREE.DoubleSide,emissive:0x5a4630}),this.pn);this.pm.frustumCulled=false;W.s.add(this.pm);this.ob=new THREE.Object3D},
+ tick(W,dt,t){const p=X.me?X.me.pos:V(),o=this.ob;this.pp.forEach((q,i)=>{q.y+=Math.sin(t*.7+q.s)*dt*.35;q.x+=Math.sin(t*.4+q.s*2)*dt*q.v;let x=((q.x-p.x+8)%16+16)%16-8,z=((q.z-p.z+17)%23+23)%23-17;o.position.set(p.x+x,q.y,Math.abs(x)<3&&z>-6||X.me&&G.mode!='fight'?p.z-19:p.z+z);o.rotation.set(t*q.v+q.s,t*.5*q.v+q.s,Math.sin(t+q.s)*.6);o.updateMatrix();this.pm.setMatrixAt(i,o.matrix)});this.pm.instanceMatrix.needsUpdate=true;
+  for(const l of this.lp){const f=1+Math.sin(t*13+l.p.x)*.08;l.f.scale.setScalar((l.on>0?1.7:.75)*f);l.h.scale.setScalar((l.on>0?7:2.4)*f);l.h.material.opacity=l.on>0?.75:.4}},
+ kinds:['cat','crane','worm','brush'],
+ boss:()=>new Boss,bossName:['책장 사이를 누비는 먹물 구렁이','먹실'],wonSay:'먹실이가 친구가 됐어요',bossSay:'먹선 셋 가운데 하나라도 쳐서 되돌려요',
+ reset(){lines.length=0;lampT=0;cd=0;for(const l of this.lp){l.on=0;X.props.push({p:l.p,r:.6,strike(){if(l.on>0)return;l.on=lampT=9;S.fire(0);S.ready();X.fx.ball(V(l.p.x,1.8,l.p.z),3.4,'#ffd98a',.45);X.fx.ring(l.p,6,'#ffd98a',.6);if(X.foes.some(f=>f.kind=='cat'&&f.on))num(V(l.p.x,2.8,l.p.z),'고양이가 보여요!','#ffe9b8',1.3)}})}for(const b of this.bk){b.st=0;b.t=0;b.g.rotation.z=0;b.g.visible=true}},
+ enter(i){if(i==0)say('바닥에 먹선이 그어지면 쳐요! 적 쪽으로 뒤집혀요',3.6);if(i==1)say('등잔을 치면 숨은 고양이가 드러나요',2.8)},
+ upd(dt){lampT-=dt;for(const l of this.lp)if(l.on>0)l.on-=dt;const me=X.me;
+  // 초의 반딧불은 바닥을 쓸지 않으므로 가까운 먹선을 대신 쳐 준다
+  const did=me.st=='atk'&&me.did;if(me.k=='cho'&&did&&!cd)for(const o of[...lines]){const dx=me.pos.x-o.p.x,dz=me.pos.z-o.p.z,al=dx*Math.sin(o.yaw)+dz*Math.cos(o.yaw),ac=dx*Math.cos(o.yaw)-dz*Math.sin(o.yaw);if(!o.flip&&al>-1&&al<o.len+1&&Math.abs(ac)<2.2){o.strike(me.pos);break}}cd=did;
+  // 책장: 천천히 밀려 나왔다 들어간다. 닿으면 밀려날 뿐 다치지 않는다
+  for(const[i,s]of this.sh.entries()){if(Math.abs(me.pos.z+s.u)>26)continue;const q=((G.t+i*1.02)%2.04)/2.04,k=smooth(.08,.36,q)*(1-smooth(.62,.9,q)),w=hw(-s.u),x=cx(-s.u)+s.sd*(w+1.8-k*(w*1.12));if(k>.95&&s.k<=.95&&Math.abs(me.pos.z+s.u)<12){S.heavy(.4);X.fx.dust(V(x-s.sd*1.7,0,-s.u),6,.8)}s.k=k;s.g.position.x=x;s.g.position.y=k>.02&&k<.98?Math.abs(Math.sin(G.t*30))*.03:0;
+   for(const o of[me,...X.foes]){if(!o.pos||o===X.boss||o===me&&(me.st=='skill'||me.st=='ult'))continue;const dz=o.pos.z+s.u,dx=o.pos.x-x;if(Math.abs(dz)<1.15&&Math.abs(dx)<2.05){if(1.15-Math.abs(dz)<2.05-Math.abs(dx)&&k>.9)o.pos.z=-s.u+Math.sign(dz||1)*1.15;else o.pos.x=x-s.sd*2.05}}}
+  // 책 더미: 다가가면 흔들리다 길 쪽으로 쓰러진다
+  for(const b of this.bk){const u=-me.pos.z;if(!b.st&&u>b.u-5.2&&u<b.u+2&&G.phase=='walk'){b.st=1;b.t=0;S.warn();const p=V(b.g.position.x,0,b.g.position.z);b.w=X.fx.warn('line',p,-b.sd*Math.PI/2,1.7,4.6,1.15)}if(b.st==1){b.t+=dt;const f=clamp((b.t-.75)/.4,0,1);b.g.rotation.z=b.sd*(f*f*1.5)+(b.t<.75?Math.sin(b.t*26)*.06:0);if(f>=1){b.st=2;b.t=0;S.slam(1);shake(.35);const p=b.g.position;for(let i=1;i<5;i++){const c=V(p.x-b.sd*i,0,p.z);X.fx.dust(c,5,.7);X.fx.burst(V(c.x,.5,c.z),4,['#fff1d4','#d8c49a'],{sp:6,size:.4})}if(Math.abs(me.pos.z-p.z)<1&&(me.pos.x-p.x)*-b.sd<4.9)hurt(p);for(const m of X.foes)if(m.on&&Math.abs(m.pos.z-p.z)<1.2)m.take(30,0,3,8)}}else if(b.st==2){b.t+=dt;if(b.t<.4)b.g.rotation.z=b.sd*(1.5-Math.abs(Math.sin(b.t*8))*.12*(1-b.t*2.5));if(b.t<6&&me.st!='skill'&&me.st!='ult'&&me.st!='dodge'){const p=b.g.position,dz=me.pos.z-p.z,dx=(me.pos.x-p.x)*-b.sd;if(Math.abs(dz)<.75&&dx<3.6&&dx>-1)me.pos.x+=-b.sd*dt*7}}}},
+ warm(){inkLine(V(0,0,-6),0,3,1,.1);jet(V(1,0,-6),1,1);jet(V(-1,0,-6),1)},
+ walk(u,dt,once){if(u>SH[0]-6&&u<SH[5])once('sh',()=>say('책장이 번갈아 나와요! 들어갈 때 지나가요',3));if(u>BK[0]-6&&u<BK[3])once('bk',()=>say('책 더미가 넘어져요! 주황 자리에서 비켜요',3));if(u>this.mid+1)once('in',()=>shout('깊은 서고로','#ffd98a'))}};
+function glowT(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.3,'rgba(255,255,255,.4)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
