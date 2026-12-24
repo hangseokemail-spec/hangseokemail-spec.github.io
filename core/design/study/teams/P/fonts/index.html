@@ -137,6 +137,7 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 </div>
 <div id="cmp" hidden><div class="wrap"><span id="cn"></span><button class="go">나란히 견주기</button><button class="clr">비우기</button></div></div>
 <dialog id="dlg"><div class="wrap"><header><h1>나란히 견주기</h1><button class="close" style="margin-left:auto">닫기</button></header><div class="cg" id="cg"></div></div></dialog>
+<script src="pack.js"></script>
 <script src="data.js"></script>
 <script>
 const D=window.FONTS,$=q=>document.querySelector(q),by=Object.fromEntries(D.fonts.map(f=>[f.id,f])),USES=Object.keys(D.top);
@@ -144,8 +145,7 @@ const keys=Object.keys(D.say),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&
 let S={use:'긴 글',size:{},skin:'',app:false,say:'',open:'',star:[]};
 try{S.star=(JSON.parse(localStorage.getItem('font-star'))||[]).filter(i=>by[i])}catch(e){}
 const SIZE={'긴 글':19,'제목':46,'발표':44,'앱':28,'게임':44,'수업':36,'영상':42,'숫자':38};
-const st=document.createElement('style');if(!window.PACK)st.textContent=D.fonts.filter(f=>!f.pic).map(f=>f.w.map(w=>`@font-face{font-family:"c-${f.id}";src:url(cut/${f.id}-${w}.woff2);font-weight:${w};font-display:swap}`).join('')).join('');document.head.append(st);
-const pic=n=>window.PACK?'data:image/webp;base64,'+PACK.pic[n]:`pic/${n}.webp`;
+const pic=n=>'data:image/webp;base64,'+PACK.pic[n];
 /* 글자 키를 같게: 한글 '밤'의 키를 프리텐다드에 맞춘다 */
 const fit=(f,px)=>px*857/f.h;
 function spec(f,u,px,w,own){

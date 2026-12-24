@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """글꼴 고르는 화면의 자료와 견본을 만든다.
 쓰는 법: python3 글꼴판.py <원본 글꼴 폴더>   (파일 이름은 id-굵기)
-fonts/p1.jsonl, p2.jsonl, p2-짝.jsonl, 널리쓰는.py를 읽어 fonts/data.js 와 fonts/cut/, fonts/pic/ 을 쓴다.
+fonts/p1.jsonl, p2.jsonl, p2-짝.jsonl, 널리쓰는.py를 읽어 fonts/data.js 와 fonts/pack.js 를 쓴다.
+견본은 284개라 pack.js 한 파일에 묶는다(누리집 묶음의 파일 2만 개 한도).
 고쳐도 되는 글꼴은 견본 글자만 추린 조각으로, 고칠 수 없거나 모르는 글꼴은 원본으로 찍은 그림으로 만든다."""
-import io, json, os, sys, glob
+import base64, io, json, os, sys, glob
 from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
@@ -15,6 +16,8 @@ sys.path.insert(0, F)
 import 널리쓰는 as W
 
 RAW = sys.argv[1]
+PACK = {'pic': {}, 'cut': {}}
+keep = lambda kind, name, b: PACK[kind].__setitem__(name, base64.b64encode(b.getvalue()).decode())
 SAY = {
     '제목': '겨울 바다에 닿은 편지',
     '긴 글': '창가에 앉아 오래된 편지를 읽었다. 글씨는 바랬지만 말투는 그대로였다. 밖에는 눈이 내렸고 주전자는 천천히 끓었다. 나는 마지막 줄을 두 번 읽고 나서야 불을 껐다. 답장은 봄에 쓰기로 했다.',
@@ -56,7 +59,7 @@ def cut(data, fid, w):
         c = f['CFF '].cff; c.fontNames = ['Sample-' + fid]; t = c.topDictIndex[0]
         for a in ('FullName', 'FamilyName'):
             if hasattr(t, a): setattr(t, a, 'Sample ' + fid)
-    f.flavor = 'woff2'; f.save(os.path.join(F, 'cut', f'{fid}-{w}.woff2'))
+    f.flavor = 'woff2'; b = io.BytesIO(); f.save(b); keep('cut', f'{fid}-{w}', b)
 
 
 def picture(data, fid, key, text, h):
@@ -82,7 +85,7 @@ def picture(data, fid, key, text, h):
         for v in (t.split(' ') if gap else [t]):
             d.text((x, lh * i + (52 if long else 92)), v, font=im, fill=255, anchor='ls'); x += im.getlength(v) + gap
     out = Image.new('RGBA', I.size, (0, 0, 0, 0)); out.putalpha(I)
-    out.save(os.path.join(F, 'pic', f'{fid}-{list(SAY).index(key)}.webp'), lossless=True)
+    b = io.BytesIO(); out.save(b, 'WEBP', lossless=True); keep('pic', f'{fid}-{list(SAY).index(key)}', b)
     return [w, I.size[1]]
 
 
@@ -122,4 +125,8 @@ mix = [dict(ko=r['ko'], kw=r['ko_weight'], la=r['latin'], lw=r['latin_weight'], 
        for r in map(json.loads, open(os.path.join(F, 'p2-짝.jsonl')))]
 D = dict(say=SAY, top=W.TOP, fonts=out, paid=paid, mix=mix, cdn=W.CDN)
 open(os.path.join(F, 'data.js'), 'w').write('window.FONTS=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n')
+LOAD = '''
+for(const [k,v] of Object.entries(PACK.cut)){const i=k.lastIndexOf('-');document.fonts.add(new FontFace('c-'+k.slice(0,i),Uint8Array.from(atob(v),c=>c.charCodeAt(0)),{weight:k.slice(i+1)}))}
+'''
+open(os.path.join(F, 'pack.js'), 'w').write('window.PACK=' + json.dumps(PACK, separators=(',', ':')) + ';' + LOAD)
 print(len(out), '종, 그림', sum('pic' in r for r in out), '종, 원문 확인', sum(r['lic']['proof'] == '원문' for r in out), '글꼴 파일', sum(r['lic']['proof'] == '글꼴 파일' for r in out), '옮긴 글', sum(r['lic']['proof'] == '옮긴 글' for r in out))
