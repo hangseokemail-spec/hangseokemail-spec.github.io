@@ -4436,7 +4436,10 @@
     "message": "Finnhub 실적 발표 일정 그림자 {kst_date} {kst_hm}(서버) — O-hq-핀허브",
     "theirs": true
    },
-   "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 7일 전~+14일(미국 동부 날짜, 12/8 — 지난 발표 실제치 포함, 화~토 07:45 회차 더함: 밤사이 발표 실제치를 아침 Front '실적·어닝콜'·Desk 실적 표에) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀 · 12/11 전략실: 같은 실행에서 2주 뒤~다음 달 말을 14일씩 나눠 받아 TOP100+레이더 명부만 core/data/earnings_cal_ahead.json(실적 레이더 첫 화면 '실적 발표 달력' 이번 달·다음 달 — 석스님 12/11 20:33 \"실적 발표 달력을 월별로 2달정도\"). 요청 3~5번 더(1.2초 간격) · 12/12 석스님 \"이번 분기 실적을 누적, 1달씩\" — 같은 실행이 core/data/earnings_season.json(실제치 넉 달 누적, 처음 한 번 14일씩 채움)도 씀"
+   "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 7일 전~+14일(미국 동부 날짜, 12/8 — 지난 발표 실제치 포함, 화~토 07:45 회차 더함: 밤사이 발표 실제치를 아침 Front '실적·어닝콜'·Desk 실적 표에) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀 · 12/11 전략실: 같은 실행에서 2주 뒤~다음 달 말을 14일씩 나눠 받아 TOP100+레이더 명부만 core/data/earnings_cal_ahead.json(실적 레이더 첫 화면 '실적 발표 달력' 이번 달·다음 달 — 석스님 12/11 20:33 \"실적 발표 달력을 월별로 2달정도\"). 요청 3~5번 더(1.2초 간격) · 12/12 석스님 \"이번 분기 실적을 누적, 1달씩\" — 같은 실행이 core/data/earnings_season.json(실제치 넉 달 누적, 처음 한 번 14일씩 채움)도 씀 · 12/24 금융 신선도: 우선 없음·아침 순서 밖이라 07:45 칸이 12/23 15:52(487분 밀림), 12/24 11시까지 못 돎 → 우선 8·굶으면 120분에 앞으로·제 사본·아침 순서 stock-data 뒤",
+   "priority": 8,
+   "starve_min": 120,
+   "own_clone": "watch"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -8535,6 +8538,8 @@
    "name": "brief-release",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "own_clone_why": "12/24: 허락 뒤 다시 깨운 공개가 허브 기본 사본을 쥔 긴 작업(fund-daily·ta-build) 뒤에서 30분 기다림 — 짧은 작업들이 쓰는 사본으로",
    "priority": 9,
    "cron": [
     "27 8 * * 2-6"
@@ -16491,6 +16496,122 @@
    "priority": 4,
    "mem_mb": 40,
    "mem_src": "표준 라이브러리, 몇 초(요청 스레드 실측)"
+  },
+  {
+   "name": "share-facts",
+   "lane": "quick",
+   "priority": 8,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "FRED·Finnhub 열쇠와 시세 풀이 서버에만 있음",
+   "mem_mb": 70,
+   "mem_src": "클라우드 1초·40MB 안쪽(추정)",
+   "timeout_min": 6,
+   "cron": [
+    "*/10 21-23 * * 1-5",
+    "*/10 0-8 * * 2-6",
+    "20 9-20/2 * * *",
+    "40 9 * * 2-6"
+   ],
+   "after": [
+    "fh-earnings",
+    "prices-daily",
+    "earnings-watch:changed",
+    "radar-rebuild:changed"
+   ],
+   "late_ok_min": 60,
+   "log_skip": false,
+   "skip_if": "python3 \"$RUNNER_HUB/core/share/facts.py\" due --hub \"$RUNNER_HUB\"",
+   "skip_on": [
+    "cron"
+   ],
+   "env_opt": [
+    "FRED_KEY",
+    "FINNHUB_API_KEY"
+   ],
+   "cmd": [
+    "python3 core/share/facts.py collect --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": {
+    "paths": [
+     "core/share/facts.json"
+    ],
+    "message": "사실 파일(실적·매크로·종가) {kst_date} {kst_hm}(서버)"
+   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/share-facts.txt"
+     ]
+    }
+   ],
+   "note": "12/24 석스님 '정보는 동시에 연동이 되어야 함'. 실적·CPI·PCE·고용·FOMC·지수 종가를 발표 직후 한자리에(core/share/README.md). 할 일이 없으면 skip_if로 건너뜀. 의견과 답은 건드리지 않음",
+   "settle": {
+    "skip": "발표형. 종가는 prices-daily 뒤 풀에서만 읽음"
+   }
+  },
+  {
+   "name": "share-drill",
+   "lane": "quick",
+   "priority": 6,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/top100"
+    },
+    {
+     "repo": "guru13f",
+     "link": "{tmp}/guru13f"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부와 서버 줄 세우기",
+   "mem_mb": 120,
+   "mem_src": "클라우드 5초(추정)",
+   "timeout_min": 10,
+   "cron": [
+    "20 9 * * 0"
+   ],
+   "late_ok_min": 600,
+   "cmd": [
+    "python3 core/share/drill.py run --ledger \"$RUNNER_TMP/ledger\" --guru \"$RUNNER_TMP/guru13f\" --top100 \"$RUNNER_TMP/top100\" --fix"
+   ],
+   "commit": {
+    "paths": [
+     "core/share/drill.json",
+     "core/share/drill.jsonl",
+     "core/signal/finance/inbox"
+    ],
+    "message": "정보 연동 1주 점검 {kst_date} {kst_hm}(서버)"
+   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/share-drill.txt"
+     ]
+    }
+   ],
+   "note": "12/24 석스님 '1주에 한번씩 체크하자.. 문제 있으면 알아서 고칠 수 있게'. 시험용 정보를 임시 사본에 흘려 끝까지 닿는지 보고, 자료 수집 작업(fh-earnings·prices-daily·share-facts·share-board)만 state/queue에 다시 줄 세움. 앱의 답을 만드는 작업은 건드리지 않음",
+   "settle": {
+    "skip": "점검"
+   }
   }
  ],
  "server": {
@@ -16554,6 +16675,8 @@
     "union-room-out",
     "research-sync",
     "research-hub",
+    "fresh-ready",
+    "core-fresh",
     "thesis-cards",
     "thesis-status",
     "gemchat-daily-late",
@@ -16565,11 +16688,14 @@
     "prices-daily",
     "drawdown",
     "stock-data",
+    "fh-earnings",
+    "criteria-judge",
     "macro-us",
     "macro-cmdty",
     "etf-gem-fill",
     "etf-us-changes",
     "etf-board",
+    "radar-watch",
     "agent-tasks",
     "stance-check",
     "stance-decide",
@@ -16586,7 +16712,7 @@
     "bridge-model",
     "deploy-site"
    ],
-   "about": "12/24 B 실행기: 제미나이 아침 일감 둘(gemchat-daily-late·gemchat-push)을 gemini-sheet-sync 앞에 — 목록 밖이라 06:20 칸이 사흘 연달아 08:20~08:42에 나가 브리프 재료로 못 씀 · 12/23 편지 20261223-0638(풍향계): 창을 05:55부터, keys-work 둘을 브리프 다섯 바로 뒤로(06:30 알림 신호가 5분 밀림) · 아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825) · 같은 날 ④: agent-tasks(브리프 윤문·아스트라 검토 일감, 큰 자리)를 macro 뒤로 — 목록 밖이라 req 푸시 뒤 18~20분 밀려 편집 진행이 kick으로 두 번 깨우던 것(편지 20261216-0812). run.py가 아침 창엔 발행용 일감만 돌림 · 12/21 A 신선도: 석코노미 셋(seokonomy-refs 06:40·lock 06:50·release 06:57, 일요일만)을 맨 앞 — 12/20 일요일 lock 정시 칸이 목록 밖이라 밀려 08:22 손 줄세움·release 09:55(공개 3시간 늦음) · 12/22 06:30 A 신선도: research-sync·research-hub(각 몇 초·20MB 이하)를 브리프 다섯 바로 뒤 — 목록 밖이라 06:07 새 장이 올라와도 아침 창 내내 밀려 글로벌 리서치 카드가 어제 날짜로 1시간 남던 것(12/21 07:13, 12/22 06:30 넘어도 안 돎) · 12/22 06:47: log-tail(로그 끝 보기, 20MB)도 브리프 다섯 뒤 — 아침 창에 서버가 밀릴 때 원인을 볼 길이 막혀 있었음 · 12/22 07:25: key-health(키 건강, 40MB·몇 초)도 브리프 다섯 뒤 — 깨움(triggers/key-health 06:13)이 아침 창 내내 밀림. 브리프 다섯이 늘 먼저라 잠금·공개엔 영향 없음 · 12/22 09:50: stock-data를 prices-daily 바로 뒤(06:40 칸이 밀려 사라져 Stock px가 12/18에 멈춤)"
+   "about": "12/24 API 실행기(금융 순환 남은 빈 곳 1052): fresh-ready·core-fresh(research-hub 뒤)·criteria-judge(stock-data 뒤)·radar-watch(etf-board 뒤)를 목록에 — 목록 밖이라 아침 창에서 목록 작업에 늘 밀려 fresh-ready 06:12~06:50 칸이 줍는 창(90분)을 넘겨 사라지고, 다른 셋은 1~3시간 늦음(cron_aged는 아침 순서를 넘지 못함) · 12/24 B 실행기: 제미나이 아침 일감 둘(gemchat-daily-late·gemchat-push)을 gemini-sheet-sync 앞에 — 목록 밖이라 06:20 칸이 사흘 연달아 08:20~08:42에 나가 브리프 재료로 못 씀 · 12/23 편지 20261223-0638(풍향계): 창을 05:55부터, keys-work 둘을 브리프 다섯 바로 뒤로(06:30 알림 신호가 5분 밀림) · 아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825) · 같은 날 ④: agent-tasks(브리프 윤문·아스트라 검토 일감, 큰 자리)를 macro 뒤로 — 목록 밖이라 req 푸시 뒤 18~20분 밀려 편집 진행이 kick으로 두 번 깨우던 것(편지 20261216-0812). run.py가 아침 창엔 발행용 일감만 돌림 · 12/21 A 신선도: 석코노미 셋(seokonomy-refs 06:40·lock 06:50·release 06:57, 일요일만)을 맨 앞 — 12/20 일요일 lock 정시 칸이 목록 밖이라 밀려 08:22 손 줄세움·release 09:55(공개 3시간 늦음) · 12/22 06:30 A 신선도: research-sync·research-hub(각 몇 초·20MB 이하)를 브리프 다섯 바로 뒤 — 목록 밖이라 06:07 새 장이 올라와도 아침 창 내내 밀려 글로벌 리서치 카드가 어제 날짜로 1시간 남던 것(12/21 07:13, 12/22 06:30 넘어도 안 돎) · 12/22 06:47: log-tail(로그 끝 보기, 20MB)도 브리프 다섯 뒤 — 아침 창에 서버가 밀릴 때 원인을 볼 길이 막혀 있었음 · 12/22 07:25: key-health(키 건강, 40MB·몇 초)도 브리프 다섯 뒤 — 깨움(triggers/key-health 06:13)이 아침 창 내내 밀림. 브리프 다섯이 늘 먼저라 잠금·공개엔 영향 없음 · 12/22 09:50: stock-data를 prices-daily 바로 뒤(06:40 칸이 밀려 사라져 Stock px가 12/18에 멈춤)"
   },
   "oom_retry": 1,
   "repos": {

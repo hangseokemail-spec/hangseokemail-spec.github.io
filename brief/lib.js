@@ -187,7 +187,8 @@ function fillNums(s, nums) {
     if (!t) { console.warn('숫자 키 없음', all); return `<b class="n miss" data-miss="${esc(k || all)}">–</b>${unit}`; }
     const tip = [n.asof || n.date ? `기준 ${sdate(n.asof || n.date)}` : '', n.src ? `출처 ${n.src}` : ''].filter(Boolean).join(' · ');
     return `<b class="n num ${t.c}${n.stale ? ' stale' : ''}" title="${esc(tip + (n.stale ? ' · 지난 값' : ''))}" tabindex="0">${esc(t.t)}</b>${String(t.t).endsWith(unit) ? '' : unit}`;   // 값에 이미 붙은 단위를 글이 또 적은 것('161.78엔엔')은 하나만
-  }).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }).replace(/(확인 중<\/b>)(로|를|가|는|와)(?![가-힣])/g, (m, b, j) => b + {로: '으로', 를: '을', 가: '이', 는: '은', 와: '과'}[j])   // 숫자에 맞춰 쓴 조사를 '확인 중'에 맞춤
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 // 숫자 하나 꺼내기(노출 칸처럼 계산에 쓸 때): 숫자 그대로 · '{{nN}}' → nums.nN.v · 못 읽으면 null
 const numVal = (x, nums) => { if (x == null || x === '') return null; if (typeof x === 'number') return x; if (Array.isArray(x)) return x; const k = tokKey(x), n = (nums || {})[k]; const v = n ? (n.v ?? n.value) : x; return Array.isArray(v) ? v : v === '' || v == null || isNaN(v) ? null : Number(v); };
@@ -223,6 +224,7 @@ function mvRows(f) {  // Stock 가격 파일(d0·dd·c) → [[날짜, 종가]…
 }
 async function mvOf(n, edAsof) {
   if (n.mv) return n.mv;
+  if (n.hold || n.mv === null) return null;   // 확인 중이거나 거래일이 빠진 계열 — 다른 파일로 다시 계산하면 옛 값이 뜬다
   const alias = String(n.tok || '').split('|')[0].trim(); if (!alias || /^(card|model):/.test(alias)) return null;
   let a = null; const BB = window.BRIEF_BOARDS;
   if (BB && BB.ser) { try { a = BB.ser(alias); } catch (e) {} }

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """고른 조각만 꺼내 읽는 도구. 창고가 커져도 한 번에 나오는 양은 같다.
+  pick.py --work                         만들 것의 이름과 화면 목록. 처음이면 여기서 시작한다
+  pick.py --work 발표                    그 일의 화면마다 센 것 셋
+  pick.py --work 발표/표지               센 것 넷의 값 전부와 파일, 색의 짝 둘, 한 벌의 틀 둘(값과 파일을 그대로 가져다 쓴다)
   pick.py glance trend --field app       상황×내용에 맞는 요소 여섯, 볼 곳 넷, 재료 넷 (4천 자 안)
   pick.py --get <id> [<id> …]            고른 요소나 틀의 카드 전체와 파일 자리
   pick.py --frames [--field ppt]         작품 한 벌의 틀(색의 짝, 도형, 유지되는 모양, 뼈대) 여섯. 최근 것부터
@@ -97,7 +100,7 @@ def choose(got, n=6, loose=2):
     return out + rest[:min(loose, n - len(out))]
 
 
-ARTS = '캐릭터 사진 일러스트 글자 움직임 영상 정보그림 아름다움 공간 물건 한국미 자연 세계무늬 만화 인기 잡지'.split()
+ARTS = '캐릭터 사진 일러스트 글자 움직임 영상 정보그림 아름다움 공간 물건 한국미 자연 세계무늬 만화 인기 잡지 발표 앱화면 게임화면 색'.split()
 
 
 def arts(a):
@@ -110,11 +113,79 @@ def arts(a):
     print(f'{len(got)}장 가운데 {min(len(got), 8)}장. 자세히는 --get <id>' if got else '맞는 카드가 아직 없음')
 
 
+# 일마다 색과 틀을 찾을 말: (갈래, 환경, 맥락)
+LOOK = {'금융 앱': ('app', '밝은 방', '차분한 보고'), '신문과 잡지': ('mag', '종이', '설명'), '발표 PPT': ('ppt', '큰 무대', '설득'),
+        '수업과 과학': ('ppt', '밝은 방', '설명'), '글과 문서': ('mag', '종이', '차분한 보고'), '어린이 게임': ('game', '밝은 방', '놀이'),
+        '가족 앨범': ('app', '밝은 방', '추모와 기억'), 'AI 작업실': ('app', '어두운 화면', '차분한 보고'), '그 밖의 앱': ('app', '밝은 방', '설명')}
+
+
+def work_ids(all_cards):
+    """일 > 화면 > 카드. 그 일에 맞춰 만든 카드(card.json의 work)가 먼저, 그다음 견주기에서 버틴 것, 최근 것."""
+    by = {c['id']: c for c in all_cards}
+    works = json.load(open(os.path.join(H, 'works.json'), encoding='utf-8'))
+    made = collections.defaultdict(list)
+    for c in all_cards:
+        for at in c.get('work') or []:
+            work, _, screen = at.partition('/')
+            if screen not in works.get(work, {}):
+                raise SystemExit(f"{c['id']}: works.json에 없는 일이다: {at}")
+            made[at].append(c['id'])
+    grade = {}
+    for f in glob.glob(os.path.join(H, 'teams', '*', '등급.json')):
+        g = json.load(open(f, encoding='utf-8'))
+        grade.update({i: k for k, name in enumerate(('앞', '가운데', '안 견줌', '요소만')) for i in g.get(name, [])})
+    for work, screens in works.items():
+        for screen, ids in screens.items():
+            mine = made[f'{work}/{screen}']
+            ids = [i for i in dict.fromkeys(mine + ids) if i in by]
+            screens[screen] = sorted(ids, key=lambda i: (i not in mine, grade.get(i, 2), -fresh(by[i])))
+    return works
+
+
+def works(a):
+    all_cards = cards()
+    by, table = {c['id']: c for c in all_cards}, work_ids(all_cards)
+    want, _, part = a.work.partition('/')
+    hit = [w for w in table if want.replace(' ', '') in w.replace(' ', '')]
+    if not want or not hit:
+        if want:
+            print(f'"{want}"이라는 일은 없음. 이 가운데 고를 것')
+        for w, screens in table.items():
+            print(f"{w}: {', '.join(f'{s} {len(v)}장' for s, v in screens.items())}")
+        return
+    got = [(w, s) for w in hit for s in table[w] if part.replace(' ', '') in s.replace(' ', '')]
+    if not part or not got:
+        for w in hit:
+            for s, ids in table[w].items():
+                print(f"■ {w}/{s}" + ('' if ids else ' 아직 없음'))
+                for i in ids[:3]:
+                    print(f"  [{i}] {by[i]['name'][:44]} | {str(by[i].get('use', ''))[:70]}")
+        return
+    for w, s in got[:2]:
+        print(f'■ {w}/{s}')
+        for i in table[w][s][:4 if len(got) == 1 else 2]:
+            c = by[i]
+            print(f"\n[{i}]{when(c)} {c['name']}\n왜 좋은가: {c['why']}\n쓸 때: {c['use']}\n피할 때: {c['avoid']}")
+            for k, v in (c.get('values') or {}).items():
+                print(f'  {k}: {str(v)[:500]}')
+            print('파일:', ', '.join(f"{c['dir']}/{f}" for f in sorted(os.listdir(os.path.join(H, c['dir']))) if f != 'card.json'))
+        rest = table[w][s][4:]
+        if rest:
+            print('\n더 볼 것(--get):', ', '.join(rest))
+    field, a.env, a.context = LOOK[got[0][0]]
+    a.field = a.field or field
+    print('\n■ 색의 짝')
+    colors(a, 2)
+    print('\n■ 작품 한 벌의 틀(--get으로 자세히)')
+    frames(a, 2)
+    print('\n만든 뒤에는 skills/점검.md로 클로드 티와 회색 보기를 확인한다.')
+
+
 WORDS = {'env': ('환경', '밝은 방|어두운 화면|큰 무대|햇빛 아래|종이'), 'image': ('이미지', '사진|삽화|차트|글자만|캐릭터|물건'),
          'context': ('맥락', '경고|축하|차분한 보고|설득|설명|놀이|추모와 기억|고급|계절')}
 
 
-def colors(a):
+def colors(a, n=4):
     """물은 조건에 많이 맞는 순서. 묻지 않은 조건은 따지지 않고, 하나도 안 맞으면 내지 않는다."""
     ask = {k: getattr(a, k) for k in ('env', 'image', 'context') if getattr(a, k)}
     wrong = [k for k in WORDS if k in ask and ask[k] not in WORDS[k][1].split('|')]
@@ -139,11 +210,20 @@ def colors(a):
         s = 3 * len(hit) + fresh(c) + 3 * (c.get('id') == cell.get('first')) + (c.get('id') in cell.get('also', []))
         got.append((s, newest(c), c, [k for k in ask if k not in hit]))
     names = {'env': '환경', 'image': '이미지', 'context': '맥락'}
-    for s, _, c, miss in sorted(got, key=lambda x: (-x[0], -x[1], x[2]['id']))[:4]:
+    for s, _, c, miss in sorted(got, key=lambda x: (-x[0], -x[1], x[2]['id']))[:n]:
         roles = ', '.join(f"{r.get('role')} {r.get('hex')} {r.get('area')}%" for r in c.get('roles', []))
         print(f"[{c['id']}]{when(c)}{' ※안 맞음: ' + ', '.join(names[m] for m in miss) if miss else ''} {c.get('name', '')[:50]} | {roles[:260]} | 전하는 것: {str(c.get('says', ''))[:110]} | 섞기: {str(c.get('mix', ''))[:120]} | 부딪힘: {str(c.get('clash', ''))[:80]} | 견본 {c.get('sample', '')}")
     if not got:
         print('맞는 색 카드가 아직 없음')
+
+
+def frames(a, n=6):
+    got = [c for c in cards('frames') if not a.field or c.get('field') in (a.field, 'all')]
+    for c in sorted(got, key=lambda c: (-fresh(c), -newest(c), c['id']))[:n]:
+        keep = ', '.join(k.get('what', '') for k in c.get('keep', []))
+        print(f"[{c['id']}]{when(c)} {c.get('name', '')[:60]} | 유지되는 모양: {keep[:120]} | {str(c.get('use', ''))[:110]}")
+    if not got:
+        print('저장된 틀이 아직 없음')
 
 
 def main():
@@ -151,6 +231,7 @@ def main():
     ap.add_argument('sit', nargs='?')
     ap.add_argument('con', nargs='?')
     ap.add_argument('--field', choices=['app', 'ppt', 'game', 'mag'])
+    ap.add_argument('--work', nargs='?', const='')
     ap.add_argument('--get', nargs='+')
     ap.add_argument('--frames', action='store_true')
     ap.add_argument('--how', nargs='?', const='')
@@ -159,6 +240,9 @@ def main():
     for k in ('env', 'image', 'context'):
         ap.add_argument('--' + k)
     a = ap.parse_args()
+    if a.work is not None:
+        works(a)
+        return
     if a.get:
         for c in cards() + cards('frames'):
             if c['id'] in a.get:
@@ -166,12 +250,7 @@ def main():
                 print('파일:', ', '.join(sorted(os.listdir(os.path.join(H, c['dir'])))))
         return
     if a.frames:
-        got = [c for c in cards('frames') if not a.field or c.get('field') in (a.field, 'all')]
-        for c in sorted(got, key=lambda c: (-fresh(c), -newest(c), c['id']))[:6]:
-            keep = ', '.join(k.get('what', '') for k in c.get('keep', []))
-            print(f"[{c['id']}]{when(c)} {c.get('name', '')[:60]} | 유지되는 모양: {keep[:120]} | {str(c.get('use', ''))[:110]}")
-        if not got:
-            print('저장된 틀이 아직 없음')
+        frames(a)
         return
     if a.how is not None:
         got = [m for m in rows('methods.jsonl') if (not a.how or m.get('step') == a.how) and (not a.field or m.get('field') in (a.field, 'all'))]

@@ -635,6 +635,9 @@ def _perf(L):
             d['next'] = duel.changes(L, duel.B.HUB)
         except Exception as e:  # noqa: BLE001
             print(f'바뀐 추천 못 읽음: {type(e).__name__}')
+    a = _load(os.path.join(L, 'wealth', 'acct', 'view.json'))    # 계좌마다의 목적·추천·비교(core/wealth/acct.py, JUDGE.md 21절)
+    if isinstance(a, dict) and isinstance(a.get('accounts'), dict):
+        out['acct'] = a
     return out
 
 

@@ -189,3 +189,22 @@ main:has(>.td){max-width:1302px;padding:16px 32px 24px}
 .td .td-steps li:first-child{border:0;padding-top:0}
 .td .td-left{gap:16px}.td .td-left>:last-child{text-align:right;word-break:keep-all}
 .td .td-left>:first-child{flex:none}
+
+/* 살 종목마다 사는 이유(내 계좌 → 펼치기) */
+.td .td-whys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;padding:4px 0 14px}
+.td .td-why{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.td .td-why h3{display:flex;justify-content:space-between;gap:8px;margin:0;font-size:17px}
+.td .td-why h4{margin:2px 0 0;font-size:15px}
+.td .td-why p,.td .td-why dl,.td .td-why ul{margin:0;padding:0;list-style:none}
+.td .td-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:13px;text-align:center}
+.td .td-grade span{text-align:center!important;border-radius:9px;padding:5px 2px;color:var(--ink);background:color-mix(in srgb,var(--gtext) 9%,transparent)}
+.td .td-grade b{text-align:center!important;display:block;font-size:14px}
+.td .td-grade .td-g3{background:color-mix(in srgb,var(--gtext) 26%,transparent)}
+.td .td-grade .td-g1{background:color-mix(in srgb,var(--sub) 18%,transparent)}
+.td .td-why dt{font-size:14px;font-weight:600;color:var(--gtext)}
+.td .td-why dd{margin:1px 0 8px;font-size:15px;line-height:1.55}
+.td .td-why dl:last-child dd{margin-bottom:0}
+.td .td-anti li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
+.td .td-anti em{font-style:normal;font-size:13px;color:var(--sub);align-self:center}
+.td .td-anti em.td-w{color:var(--ink);font-weight:600}
+.td .td-anti span{grid-column:1/-1}
