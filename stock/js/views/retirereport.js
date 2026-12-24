@@ -1,7 +1,7 @@
 // 노후 설계 새 화면 — 리포트 탭(?only=retire#report): 적어 둔 돈이 계획보다 앞섰는지. 기록은 계획 안(actuals)에 그대로 저장한다.
 import { $, $$, store, toast } from '../ui/dom.js';
 import { esc, fmtPct, dirClass, arrow } from '../ui/format.js';
-import { soft, plot, svgIn, clearChart, tx, spread, drawer, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
+import { soft, verText, plot, svgIn, clearChart, tx, spread, drawer, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
 import { reportData, actualPoints, updateActivePlan } from './plan.js';
 import { aiInto } from './report.js';
 import { flowsOf, run, ageOf } from './retirecalc.js';
@@ -17,7 +17,7 @@ export function initRetireReport(view) {
     <nav class="qs" aria-label="물음">${Q.map(([k, t]) => `<button class="q" type="button" data-q="${k}" aria-pressed="${k === q}"><span>${t}</span><strong></strong><small></small></button>`).join('')}</nav>
     <section class="body"><div class="stage"><div class="sh" id="rrSh"></div><div class="chart" id="rrChart"></div><div class="under" id="rrUnder"${soft()}></div></div>
       <aside><h2>적어 둔 기록</h2><div class="rows" id="rrRows"></div><div class="act one"><button class="nxb" type="button" id="rrAll">기록 모두 보기</button></div></aside></section>
-    <footer class="foot"${soft()}><span>기록은 로그인한 계정에 저장돼 다른 기기에서도 보여요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.</span></footer>
+    <footer class="foot"${soft()}><span>기록은 로그인한 계정에 저장돼 다른 기기에서도 보여요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.${verText()}</span></footer>
   </div>`;
   dRec = drawer(view, { id: 'dwRec', title: '이번 달 모은 돈' });
   dAi = drawer(view, { id: 'dwAi', title: 'Claude 요약' });

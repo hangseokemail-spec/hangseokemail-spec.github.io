@@ -2,7 +2,7 @@
 // 규칙을 만들고 시험하는 계산은 core/finder.js를 그대로 쓴다.
 import { $, $$, el, store, toast } from '../ui/dom.js';
 import { esc, fmtYmKo } from '../ui/format.js';
-import { soft, plot, svgIn, clearChart, tx, nice, drawer, C, P, isNarrow } from '../ui/lab.js';
+import { soft, verText, plot, svgIn, clearChart, tx, nice, drawer, C, P, isNarrow } from '../ui/lab.js';
 import { findStrategies, candSentence, candToBacktest, josa } from '../core/finder.js';
 import { loadUniverse, assetInfo } from '../core/data.js';
 import { ruleBlock, turnHint } from './finder.js';
@@ -105,7 +105,7 @@ function render() {
   };
   const [h, p] = t ? H[q]() : ['이 조건에 맞는 규칙은 없었어요', '얼마나 빠져도 되는지, 얼마나 벌고 싶은지를 조금 넓혀 보세요.'];
   $('#lfH', root).textContent = h; $('#lfP', root).textContent = p;
-  $('#lfSpan', root).textContent = `${fmtYmKo(R.yms[1])}~${fmtYmKo(R.yms[R.yms.length - 1])} · ${R.base === 'USD' ? '달러' : '원화'} 기준`;
+  $('#lfSpan', root).textContent = `${fmtYmKo(R.yms[1])}~${fmtYmKo(R.yms[R.yms.length - 1])} · ${R.base === 'USD' ? '달러' : '원화'} 기준${verText()}`;
   $('#lfAh', root).innerHTML = top.length ? '방식마다 하나씩<small>많이 번 순서</small>' : '이렇게 넓혀 보세요';
   $('#lfRows', root).innerHTML = top.length ? top.map((c) => `<button class="r" type="button" data-p="${esc(c.id)}" aria-pressed="${c.id === pick}"><b>${esc(way(c))}</b><span class="v">${P(c.m.cagr)}</span><small>${esc(nm(c))}, ${when(c)}</small><span class="j ${b ? (c.m.mdd >= b.m.mdd ? 'good' : 'bad') : ''}">${P(c.m.mdd, 0)} 빠짐</span></button>`).join('') : relax();
   $$('[data-p]', root).forEach((x) => { x.onclick = () => { pick = x.dataset.p; $$('[data-p]', root).forEach((y) => y.setAttribute('aria-pressed', String(y === x))); draw(); }; });

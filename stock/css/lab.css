@@ -17,7 +17,13 @@ html.only-lab body, html.only-retire body { background: #fff; }
 :is(html.only-lab, html.only-retire) .app-header .brand { font-size: 18px; font-weight: 700; color: var(--t1); }
 :is(html.only-lab, html.only-retire) .top-tabs button { height: 56px; min-width: 64px; font-size: 17px; font-weight: 600; border-radius: 0; background: none; box-shadow: none; color: var(--t2); border: 0; border-bottom: 3px solid transparent; }
 :is(html.only-lab, html.only-retire) .top-tabs button[aria-selected="true"] { color: var(--me); border-bottom-color: var(--me); }
-:is(html.only-lab, html.only-retire) :is(#themeBtn, .footer-note, .footer-ver) { display: none !important; }
+:is(html.only-lab, html.only-retire) :is(#themeBtn, .footer-note, .footer-ver:not(:has(.ver-new))) { display: none !important; }
+/* 새 버전이 나왔을 때만 화면 아래에 안내와 새로고침 단추를 띄운다 */
+:is(html.only-lab, html.only-retire) .footer-ver { position: fixed; z-index: 60; left: 50%; bottom: 20px; transform: translateX(-50%); margin: 0; padding: 4px 8px 4px 18px; border-radius: 8px; background: #1b1530; color: #fff; font-size: 0; white-space: nowrap; }
+:is(html.only-lab, html.only-retire) .footer-ver b { display: none; }
+:is(html.only-lab, html.only-retire) .footer-ver .ver-new { margin: 0; font-size: 15px; color: #fff; }
+:is(html.only-lab, html.only-retire) .footer-ver .linkbtn { min-width: 44px; min-height: 44px; padding: 0 10px; font-size: 15px; font-weight: 700; color: #fff; text-decoration: underline; }
+@media (max-width: 767px) { :is(html.only-lab, html.only-retire) .footer-ver { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 :is(html.only-lab, html.only-retire) .field:has(> #s_theme), :is(html.only-lab, html.only-retire) label:has(> #s_theme) { display: none; }
 :is(html.only-lab, html.only-retire) .data-stamp { font-size: 15px; color: var(--t3); }
 html.only-retire [data-tab="plan"] { order: -1; }

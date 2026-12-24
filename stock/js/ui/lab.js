@@ -1,4 +1,5 @@
 // 전략 실험실·노후 설계 새 화면이 함께 쓰는 그림(SVG)과 서랍
+import { APP_VERSION } from '../version.js';
 import { $, $$, el } from './dom.js';
 import { esc, fmtMoney, fmtMoneyShort } from './format.js';
 
@@ -171,6 +172,8 @@ export function sliders(host, defs, { input, fit }) {
 window.addEventListener('hashchange', closeDrawer);
 
 /** 점이 많은 그림에서 .bk 글자 뒤에 바탕색을 깐다 */
+/** 화면 맨 아래 버전. 새 버전 안내와 새로고침 단추는 app.js의 #appVer가 따로 띄운다 */
+export const verText = () => ` · 버전 ${APP_VERSION}`;
 /** 좁은 화면의 작은 설명 글은 낱말 가운데에서 끊기지 않게 정렬 맞춤을 끈다 */
 export const soft = () => (isNarrow() ? ' data-textfit="off"' : '');
 function backing(box) {

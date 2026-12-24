@@ -65,12 +65,12 @@ export function renderGoalCards(box, goal, hooks) {
         <div class="gs-stage" ${goal.view === 'num' ? 'hidden' : ''}>
           ${SCALE_SVG}
           <label class="gs-plate l"><span class="gs-lb">현재 가치 <span class="gs-kr" data-kr="today"></span></span><span class="gs-in"><input class="gs-amt" data-amt="today" inputmode="numeric" aria-label="현재 가치"><i>원</i></span></label>
-          <label class="gs-plate r"><span class="gs-flag" aria-hidden="true">${FLAG}목표</span><span class="gs-lb"><span data-then-lb></span> <span class="gs-kr" data-kr="then"></span></span><span class="gs-in"><input class="gs-amt" data-amt="then" inputmode="numeric" aria-label="그때 통장 숫자"><i>원</i></span></label>
+          <label class="gs-plate r"><span class="gs-flag" aria-hidden="true">${FLAG}목표</span><span class="gs-lb"><span data-then-lb></span> <span class="gs-kr" data-kr="then"></span></span><span class="gs-in"><input class="gs-amt" data-amt="then" inputmode="numeric" aria-label="그때 통장 금액"><i>원</i></span></label>
         </div>
         <div class="gs-num" ${goal.view === 'num' ? '' : 'hidden'}>
           <label class="field"><span class="gs-lb">현재 가치 <span class="gs-kr" data-kr="today"></span></span><span class="input-unit"><input class="input num" data-amt="today" inputmode="numeric" aria-label="현재 가치"><span>원</span></span></label>
           <span class="gs-num-eq" aria-hidden="true">=</span>
-          <label class="field gs-num-then"><span class="gs-lb"><span data-then-lb></span> <span class="gs-kr" data-kr="then"></span></span><span class="input-unit"><input class="input num" data-amt="then" inputmode="numeric" aria-label="그때 통장 숫자"><span>원</span></span></label>
+          <label class="field gs-num-then"><span class="gs-lb"><span data-then-lb></span> <span class="gs-kr" data-kr="then"></span></span><span class="input-unit"><input class="input num" data-amt="then" inputmode="numeric" aria-label="그때 통장 금액"><span>원</span></span></label>
         </div>
         <div class="gs-stand-in">
           <label class="field"><span class="gs-lb">기간</span><span class="input-unit"><input class="input num" id="gsYears" inputmode="numeric" value="${S.years}" aria-label="기간(년)"><span>년</span></span></label>
@@ -121,7 +121,7 @@ export function renderGoalCards(box, goal, hooks) {
     $$('[data-amt]', box).forEach((x) => { if (document.activeElement !== x) x.value = won(p[x.dataset.amt]); });
     // 괄호 속 한글 읽기: 지금 넣는 쪽은 정확히, 계산된 쪽은 두 단위로
     $$('[data-kr]', box).forEach((x) => { const k = x.dataset.kr; const v = p[k]; x.textContent = v > 0 ? `(${krRead(v, 'KRW', S.last === k)})` : ''; });
-    $$('[data-then-lb]', box).forEach((x) => { x.textContent = `${yrsLb(y)} 통장 숫자`; });
+    $$('[data-then-lb]', box).forEach((x) => { x.textContent = `${yrsLb(y)} 통장 금액`; });
     plR.classList.toggle('is-goal', C.link === 'scale');
     let t;
     if (!y) t = '같은 해라 금액도 같아요.';
@@ -132,9 +132,9 @@ export function renderGoalCards(box, goal, hooks) {
     // 목표 상자: 목표는 늘 '그때 통장 숫자'
     const G = $('#gsGoal', box);
     if (C.link === 'scale') {
-      G.innerHTML = `<div class="gs-goalbox">${FLAG}<div><b>목표 = ${esc(yrsLb(y))} 통장에 찍힐 ${esc(fmtKRW(p.then))}</b><small>현재 가치 ${esc(fmtKRW(p.today))}을 그대로 지키려면 물가가 오른 만큼 통장 숫자도 커야 해요. 그래서 목표는 오른쪽 접시의 금액으로 잡아요.</small></div><span class="gs-goalarrow" aria-hidden="true">2번에 들어감 →</span></div>`;
+      G.innerHTML = `<div class="gs-goalbox">${FLAG}<div><b>목표 = ${esc(yrsLb(y))} 통장에 찍힐 ${esc(fmtKRW(p.then))}</b><small>현재 가치 ${esc(fmtKRW(p.today))}을 그대로 지키려면 물가가 오른 만큼 통장 금액도 커야 해요. 그래서 목표는 오른쪽 접시의 금액으로 잡아요.</small></div><span class="gs-goalarrow" aria-hidden="true">2번에 들어감 →</span></div>`;
     } else {
-      G.innerHTML = `<div class="gs-goalbox off"><div><b>지금 목표는 직접 넣은 ${esc(fmtKRW(+C.target || 0))}이에요</b><small>저울 금액과 연결이 풀려 있어요.</small></div><button class="btn primary" type="button" id="gsUse">${esc(yrsLb(y))} 통장 숫자 ${esc(fmtKRW(p.then))}을 목표로 ▶</button></div>`;
+      G.innerHTML = `<div class="gs-goalbox off"><div><b>지금 목표는 직접 넣은 ${esc(fmtKRW(+C.target || 0))}이에요</b><small>저울 금액과 연결이 풀려 있어요.</small></div><button class="btn primary" type="button" id="gsUse">${esc(yrsLb(y))} 통장 금액 ${esc(fmtKRW(p.then))}을 목표로 ▶</button></div>`;
       $('#gsUse', G).onclick = () => { const before = structuredClone(C); C.link = 'scale'; afterScale(); hooks.toast('저울의 금액을 목표로 넣었어요.', { label: '되돌리기', fn: () => { Object.assign(C, before); hooks.save(); paintScale(); drawParams(); drawCalc(); } }); flash(); };
     }
   }
@@ -190,7 +190,7 @@ export function renderGoalCards(box, goal, hooks) {
     const v = gi.inp, yrs = gi.years;
     const tgt = $('#gcTarget', box);
     if (document.activeElement !== tgt) tgt.value = won(gi.target);
-    $('#gcTargetWhen', box).textContent = C.ask === 'years' ? (gi.linked ? `${yrsLb(+S.years || 0)} 통장 숫자` : '그때 통장 숫자') : `${yrsLb(yrs)} 통장 숫자`;
+    $('#gcTargetWhen', box).textContent = C.ask === 'years' ? (gi.linked ? `${yrsLb(+S.years || 0)} 통장 금액` : '그때 통장 금액') : `${yrsLb(yrs)} 통장 금액`;
     $('#gcLinkTag', box).hidden = !gi.linked;
     $('#gcTargetNote', box).innerHTML = gi.linked ? '' : '<button class="linkbtn" type="button" id="gcRelink">저울 금액과 다시 연결</button>';
     $('#gcRelink', box)?.addEventListener('click', () => { C.link = 'scale'; afterScale(); flash(); });

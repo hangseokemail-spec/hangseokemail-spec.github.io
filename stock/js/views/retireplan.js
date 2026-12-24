@@ -2,7 +2,7 @@
 // 입력·저장은 plan.js를 그대로 쓰고(내 숫자 고치기 서랍 안), 여기서는 답과 그림, 눈금으로 바꿔 보기만 맡는다.
 import { $, $$, el, store } from '../ui/dom.js';
 import { esc } from '../ui/format.js';
-import { soft, plot, svgIn, clearChart, tx, drawer, sliders, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
+import { soft, verText, plot, svgIn, clearChart, tx, drawer, sliders, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
 import { thisYear } from '../core/plan.js';
 import { loadPx, monthEndSeries } from '../core/data.js';
 import { initPlan, useRetire, planApply, planRefresh } from './plan.js';
@@ -26,7 +26,7 @@ export function initRetirePlan(view) {
     <nav class="qs" aria-label="물음">${Q.map(([k, t]) => `<button class="q" type="button" data-q="${k}" aria-pressed="${k === q}"><span>${t}</span><strong>…</strong><small>계산하는 중</small></button>`).join('')}</nav>
     <section class="body"><div class="stage"><div class="sh" id="rtSh"></div><div class="chart" id="rtChart"></div><div class="under" id="rtUnder"${soft()}></div></div>
       <aside class="slide"><h2>하나만 바꾼다면</h2><div class="sl" id="rtSl"></div><div class="act"><button class="nxb" type="button" id="rtUndo">원래대로</button><button class="nxb main" type="button" id="rtSave">이대로 계획 바꾸기</button></div></aside></section>
-    <footer class="foot"${soft()}><span>금액은 모두 지금 돈이고, 세금과 건강보험료는 빠져 있어요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.</span></footer>
+    <footer class="foot"${soft()}><span>금액은 모두 지금 돈이고, 세금과 건강보험료는 빠져 있어요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.${verText()}</span></footer>
   </div>`;
   const host = el('<div class="rtin"></div>');
   dMine = drawer(view, { id: 'dwMine', title: '내 숫자 고치기', body: host, onOpen: planRefresh });

@@ -396,7 +396,7 @@ def from_pool(hub):
     num = lambda k: [(r['date'], r['value']) for r in s.get(k, [])]
     data = dict(HYG=adj('HYG'), IEF=adj('IEF'), T10Y3M=num('fred:T10Y3M'), ICSA=num('fred:ICSA'))
     spx = [(r['date'], r['close']) for r in b.get('^GSPC', []) if r.get('close')]
-    src = {'SPX': f"공동 시세 풀 ^GSPC({getattr(b.get('^GSPC'), 'src', '없음')})", 'HYG·IEF': '공용 시세 자료 수정종가', 'T10Y3M·ICSA': 'FRED(공동 지표 장부)'}
+    src = {'SPX': f"공용 시세 자료 ^GSPC({getattr(b.get('^GSPC'), 'src', '없음')})", 'HYG·IEF': '공용 시세 자료 수정종가', 'T10Y3M·ICSA': 'FRED(공동 지표 장부)'}
     return spx, data, src
 
 
@@ -485,9 +485,9 @@ def signal(out, track, url=None):
         tr.append(dict(id=f'macro{i + 1}', effect=eff, metric='index:^GSPC', op='>=' if f['side'] == '위' else '<=', value=f['price'], basis='close', days=f['days'],
                        expires=(d + dt.timedelta(days=14)).isoformat(),
                        text=f"S&P 500 종가가 {'이틀 연속 ' if f['days'] == 2 else ''}{f['price']:,.2f} {'이상' if f['side'] == '위' else '이하'}이면 {ro(f['label'])} 바뀝니다({ACTION[e2]})."))
-    src = lambda a: '공동 시세 풀' if a['id'] in ('trend', 'credit') else 'FRED'
+    src = lambda a: '공용 시세 자료' if a['id'] in ('trend', 'credit') else 'FRED'
     item = lambda a: dict(text=al_text(a), value=a['value'], unit=a['unit'], source=src(a), as_of=a['asof'])
-    P = lambda text, v, u: dict(text=text, value=v, unit=u, source='공동 시세 풀 ^GSPC', as_of=out['asof'])
+    P = lambda text, v, u: dict(text=text, value=v, unit=u, source='공용 시세 자료 ^GSPC', as_of=out['asof'])
     known = [a for a in A if a['on'] is not None]
     ev, ct, lo = [], [], out['prob']['low_breaks_first']
     if 'trough' in p:

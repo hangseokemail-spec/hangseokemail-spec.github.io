@@ -218,7 +218,7 @@ class Lock:
 
 def repo_keys(job):
     ks = [f"{job.get('repo', HUB_REPO)}@{job.get('branch', 'main')}" + (f"+{job['own_clone']}" if job.get('own_clone') else '')]
-    ks += [f"{c['repo']}@{c.get('branch', 'main')}" for c in job.get('checkouts', [])]
+    ks += [f"{c['repo']}@{c.get('branch', 'main')}" + (f"+{c['own']}" if c.get('own') else '') for c in job.get('checkouts', [])]
     return sorted(set(ks))
 
 
@@ -713,7 +713,18 @@ def link_or_copy(src, dst):
     return shutil.copy2(src, dst)
 
 
-def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800):
+def ahead(d):
+    """아직 못 올린 내 커밋 수(원격 갈래 기준). 모르면 0."""
+    r = git(['rev-list', '--count', 'FETCH_HEAD..HEAD'], cwd=d, check=False)
+    try:
+        return int((r.stdout or '0').strip() or 0)
+    except ValueError:
+        return 0
+
+
+def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, keep=False):
+    """keep(12/24 계좌별 추천 wealth-acct): 한 번 적으면 고치지 않는 기록을 쓰는 사본 — 올리기가 실패해 남은 내 커밋을 버리지 않고
+    원격 위에 다시 얹는다(옛 장부로 돌아가 다른 값을 적지 않게). 얹다 부딪히면 사본을 그대로 두고 멈춘다(사람이 봐야 함)."""
     d = repo_dir(lane, repo, branch, own)
     base = repo_dir(lane, repo, branch)
     if own and not os.path.isdir(os.path.join(d, '.git')) and os.path.isdir(os.path.join(base, '.git')):
@@ -749,6 +760,15 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800):
         git(['rebase', '--abort'], cwd=d, check=False)
         # 깊이 없이 받으면 가진 커밋까지만 이어 받아 pull --rebase가 성립한다
         git(['fetch', '-q', 'origin', branch], cwd=d, timeout=timeout)
+        if keep and ahead(d):
+            git(['reset', '-q', '--hard', 'HEAD'], cwd=d)   # 커밋 안 된 찌꺼기만 버림
+            git(['clean', '-qfd'], cwd=d)
+            r = git(['rebase', '-q', 'FETCH_HEAD'], cwd=d, check=False)
+            if r.returncode:
+                git(['rebase', '--abort'], cwd=d, check=False)
+                raise RuntimeError(f'{repo}: 못 올린 기록이 원격과 부딪힘 — 사본을 그대로 둠(버리지 않음)')
+            say(f'{repo}: 못 올린 커밋 {ahead(d)}개를 원격 위에 다시 얹음')
+            return d
         git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=d)
         git(['clean', '-qfd'], cwd=d)
     return d
@@ -1313,9 +1333,12 @@ def commit_push(d, specs, ctx, author, push_branch, no_push, logf):
     specs: 커밋 칸 하나 또는 같은 저장소·같은 갈래·같은 theirs인 칸 여럿 — 먼저 모두 커밋한 뒤 한 번에 올린다.
     (12/24 브리프: 첫 칸만 커밋하고 당기면 둘째 칸 파일이 --autostash에 들어가 원격과 부딪히고, -X theirs가 안 먹어 5번 다 실패 → 공개 판이 버려짐)"""
     specs = [specs] if isinstance(specs, dict) else specs
+    first = specs[0]
     specs = [x for x in specs if commit_one(d, x, ctx, author)]
     if not specs:
-        return False, '바뀐 것 없음'
+        if not (first.get('keep_local') and ahead(d)):
+            return False, '바뀐 것 없음'
+        specs = [first]   # 새로 바뀐 것은 없어도 지난번에 못 올린 커밋이 남음 — 올린다
     spec = specs[0]
     env = dict(os.environ, GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1],
                GIT_COMMITTER_NAME=author[0], GIT_COMMITTER_EMAIL=author[1])
@@ -1379,10 +1402,10 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
         os.makedirs(tmp, exist_ok=True)
         try:
             repo = job.get('repo', HUB_REPO)
-            d = ensure_repo(lane, repo, job.get('branch', 'main'), own=job.get('own_clone'))
+            d = ensure_repo(lane, repo, job.get('branch', 'main'), own=job.get('own_clone'), keep=bool(job.get('keep_local')))
             links = {}
             for c in job.get('checkouts', []):
-                cd = ensure_repo(lane, c['repo'], c.get('branch', 'main'))
+                cd = ensure_repo(lane, c['repo'], c.get('branch', 'main'), own=c.get('own'), keep=bool(c.get('keep_local')))
                 link = fill(c['link'], {'tmp': tmp})
                 link = link if os.path.isabs(link) else os.path.join(d, link)
                 os.makedirs(os.path.dirname(link), exist_ok=True)
@@ -1447,9 +1470,13 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                 target = d
                 if spec.get('checkout'):
                     target = links[spec['checkout']][0]
-                    spec = dict(spec, branch=links[spec['checkout']][1].get('branch', 'main'))
+                    c = links[spec['checkout']][1]
+                    spec = dict(spec, branch=c.get('branch', 'main'), keep_local=bool(c.get('keep_local')))
+                else:
+                    spec = dict(spec, keep_local=bool(job.get('keep_local')))
                 groups.setdefault((target, spec.get('branch'), bool(spec.get('theirs'))), []).append(spec)
-            for (target, _, _), specs in groups.items():
+            # 버리면 안 되는 기록(keep_local)을 먼저 커밋·올림 — 다른 칸이 올리다 멈춰도 커밋은 남아 다음 차례가 이어 올린다
+            for (target, _, _), specs in sorted(groups.items(), key=lambda kv: not kv[1][0].get('keep_local')):
                 p, cnote = commit_push(target, specs, ctx, au, push_branch, no_push, logf)
                 pushed = pushed or p
             ok = rc == 0
@@ -1885,7 +1912,7 @@ LIGHT_CHAIN_S = 300  # 작은 자리는 tick이 이만큼 지나면 뒤 작업�
 
 def job_limit(job):
     """작업 하나의 하드 한도(초): timeout_min + 5분. finally(최대 10분)가 있거나 저장소를 처음 받아야 하면(최대 30분) 그만큼 더."""
-    ks = [(job.get('repo', HUB_REPO), job.get('branch', 'main'), job.get('own_clone'))] + [(c['repo'], c.get('branch', 'main'), None) for c in job.get('checkouts', [])]
+    ks = [(job.get('repo', HUB_REPO), job.get('branch', 'main'), job.get('own_clone'))] + [(c['repo'], c.get('branch', 'main'), c.get('own')) for c in job.get('checkouts', [])]
     new = any(not os.path.isdir(os.path.join(repo_dir('', *k), '.git')) for k in ks)
     return (job.get('timeout_min', 30) + 5 + (10 if job.get('finally') else 0) + (30 if new else 0)) * 60
 

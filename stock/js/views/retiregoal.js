@@ -1,7 +1,7 @@
 // 노후 설계 새 화면 — 목표 탭(?only=retire#goal): 얼마를 언제까지, 매달 얼마씩. 저장 모양(ss.goal)과 계산은 goalcalc.js 그대로.
 import { $, $$, el, store, toast } from '../ui/dom.js';
 import { esc } from '../ui/format.js';
-import { soft, plot, svgIn, tx, drawer, sliders, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
+import { soft, verText, plot, svgIn, tx, drawer, sliders, C, wonF as won, keep, isNarrow } from '../ui/lab.js';
 import { fv as fvOf, goalInputs, goalSummary, solve, toToday } from '../core/goalcalc.js';
 import { loadGoal, renderGoalCards } from './goalcards.js';
 
@@ -23,7 +23,7 @@ export function initRetireGoal(view) {
     <nav class="qs" aria-label="물음">${Q.map(([k, t]) => `<button class="q" type="button" data-q="${k}" aria-pressed="${k === q}"><span>${t}</span><strong></strong><small></small></button>`).join('')}</nav>
     <section class="body"><div class="stage"><div class="sh" id="rgSh"></div><div class="chart" id="rgChart"></div><div class="under" id="rgUnder"${soft()}></div></div>
       <aside class="slide"><h2>눈금을 움직여 보세요</h2><div class="sl" id="rgSl"></div><div class="act"><button class="nxb" type="button" id="rgUndo">원래대로</button><button class="nxb main" type="button" id="rgSave">이 목표 저장하기</button></div></aside></section>
-    <footer class="foot"${soft()}><span>세금은 빠져 있어요. 매달 넣는 돈은 그달 끝에 넣는다고 봤어요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.</span></footer>
+    <footer class="foot"${soft()}><span>세금은 빠져 있어요. 매달 넣는 돈은 그달 끝에 넣는다고 봤어요.</span><span>계획을 돕는 계산이에요. 수익을 약속하지 않아요.${verText()}</span></footer>
   </div>`;
   host = el('<div class="rgin"></div>');
   dGoal = drawer(view, { id: 'dwGoal', title: '목표 고치기', body: host, onOpen: cards });
