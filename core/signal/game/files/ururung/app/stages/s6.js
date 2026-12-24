@@ -37,11 +37,13 @@ reg('cat',{m:'cat',hp:38,tint:'#ffffff',cr:[.22,0,.6,-.3],init(m){m.hd=1;for(con
 // 종이학: 내리꽂다가 한 번 꺾는다. 꺾을 자리와 길도 함께 보인다
 reg('crane',{m:'crane',hp:27,tint:'#d63a45',fly:1.2,cr:[.22,0,.62,-.16],
  think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*7);const q=d>5.4?4.6:d<3.2?-3.2:1.2;m.v.lerp(fwd(a+Math.sin(G.t*.9+m.ph)*1.3,q),Math.min(1,dt*3));if(m.t<=0)if(d<7.5&&aiming()<4){const k=Math.random()<.5?1:-1;m.st='aim';m.t=.85;m.d1=a+k*.42;const p1=m.pos.clone().add(fwd(m.d1,4));p1.y=0;lim(p1,.4);m.d2=dirTo(p1,X.me.pos);if(p1.distanceTo(X.me.pos)<1)m.d2=m.d1-k*1.1;m.w=[...X.fx.warn('line',m.pos.clone(),m.d1,1.8,4,.85),...X.fx.warn('line',p1,m.d2,1.8,4,1.15),...X.fx.warn('circle',p1,0,.9,0,.95)];S.flap()}else m.t=.35}
-  else if(m.st=='aim'){m.yaw=m.d1;m.pitch=-.35;m.v.multiplyScalar(.82);m.dive=1.2;if(m.t<=0){m.w=null;m.st='rush';m.leg=0;m.t=.25;S.dodge()}}
-  else{const y=m.leg?m.d2:m.d1;m.yaw=y;m.pitch=.35;m.dive=.45;m.v.copy(fwd(y,16));if(Math.random()<.6)X.fx.p(m.pos.x,m.y+.3,m.pos.z,0,0,0,.3,.4,'#fff1d4');if(d<1.15)hurt(m.pos);if(m.t<=0){if(!m.leg){m.leg=1;m.t=.25;S.dodge();X.fx.ring(m.pos,1.2,'#fff1d4',.25,.6)}else{m.st='go';m.t=1.5*rnd(.85,1.15);m.open=.6;m.pitch=0;m.dive=1;m.v.multiplyScalar(.2)}}}}});
-// 책벌레: 책 등딱지로 몸을 말아 데굴데굴 굴러와 찍는다
-reg('worm',{m:'worm',hp:72,tint:'#ffffff',cr:[.24,0,.66,.12],think:leap({far:5.5,T:1,air:.55,h:.7,r:2,rest:1.4,on:m=>X.fx.burst(V(m.pos.x,.5,m.pos.z),10,['#fff1d4','#d8c49a'],{sp:6})}),
- tick(m,dt){if(m.on&&(m.st=='jump'||m.st=='aim')){m.rl=(m.rl||0)+dt*(m.st=='jump'?24:10);m.b.rotation.x=m.rl%6.283;m.b.position.y+=.12}else m.rl=0;if(m.on&&m.st=='go')m.b.scale.z*=1+Math.sin(G.t*8+m.ph)*.1}});
+  else if(m.st=='aim'){m.yaw=m.d1;m.pitch=-.35;m.v.multiplyScalar(.82);m.dive=1.2;if(m.t<=0){m.st='rush';m.leg=0;m.t=.25;S.dodge()}}
+  else{const y=m.leg?m.d2:m.d1;m.yaw=y;m.pitch=.35;m.dive=.45;m.v.copy(fwd(y,16));if(Math.random()<.6)X.fx.p(m.pos.x,m.y+.3,m.pos.z,0,0,0,.3,.4,'#fff1d4');if(d<1.15)hurt(m.pos);if(m.t<=0){if(!m.leg){m.leg=1;m.t=.25;S.dodge();X.fx.ring(m.pos,1.2,'#fff1d4',.25,.6)}else{m.w=null;m.st='go';m.t=1.5*rnd(.85,1.15);m.open=.6;m.pitch=0;m.dive=1;m.v.multiplyScalar(.2)}}}},
+ // 나는 중에 맞으면 길이 어긋나므로 남은 예고를 거두고 그만둔다
+ tick(m){if(m.on&&m.st=='rush'&&m.dz>0){m.unwarn();m.st='go';m.t=1.2;m.pitch=0;m.dive=1}}});
+// 책벌레: 책 등딱지로 몸을 말아 데굴데굴 굴러와 찍는다. 뛰는 높이는 그림에만 준다(몸의 높이를 올리면 바탕이 공중으로 보고 움직임을 멈춘다)
+reg('worm',{m:'worm',hp:72,tint:'#ffffff',cr:[.24,0,.66,.12],think:leap({far:5.5,T:1,air:.55,h:0,r:2,rest:1.4,on:m=>X.fx.burst(V(m.pos.x,.5,m.pos.z),10,['#fff1d4','#d8c49a'],{sp:6})}),
+ tick(m,dt){if(m.on&&(m.st=='jump'||m.st=='aim')){m.rl=(m.rl||0)+dt*(m.st=='jump'?24:10);m.b.rotation.x=m.rl%6.283;m.b.position.y+=.12+(m.st=='jump'?Math.sin(clamp(1-m.t/.55,0,1)*Math.PI)*.7:0)}else m.rl=0;if(m.on&&m.st=='go')m.b.scale.z*=1+Math.sin(G.t*8+m.ph)*.1}});
 // 먹붓: 몸으로 먹선을 긋는다. 끊지 못해도 그은 선을 치면 되돌릴 수 있다
 reg('brush',{m:'brush',hp:85,tint:'#ffffff',heavy:1,cr:[.24,.24,.62,-.2],
  think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*5);if(d>5)m.v.lerp(fwd(a,2.6),Math.min(1,dt*5));else if(d<2.6)m.v.lerp(fwd(a+Math.PI,1.8),Math.min(1,dt*5));if(m.t<=0&&d<8.5&&aiming()<4){m.st='aim';m.t=1.1;m.dir=a;m.w=inkLine(m.pos.clone().add(fwd(a,.5)),a,8,1.8,1.1)}}
@@ -51,7 +53,7 @@ const SH=[63.5,67.5,71.5,75.5,79.5,83.5],BK=[109.5,113.5,117.5,121.5];
 const shelfG=(w,h,d)=>{const g=new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),u=g.attributes.uv,k=[d,d,w,w,w,w],r=[h,h,d,d,h,h];for(let f=0;f<6;f++)for(let i=0;i<4;i++){const j=f*4+i;u.setXY(j,u.getX(j)*k[f]/4,u.getY(j)*(f==2?.03:r[f]/4))}return g};
 const lampM=()=>paint([[cyl(.34,.42,.12,0,.06,0,10),'#5d3a26'],[cyl(.07,.09,1.15,0,.65,0,7),'#7a4a2c'],[cyl(.4,.26,.18,0,1.3,0,10),'#c98a3a'],[cyl(.42,.42,.05,0,1.41,0,10),'#ffcf6a']]);
 const stackM=k=>{const C=['#2f4f8e','#b8433c','#efe0bd','#3a3f63','#c98a4e','#4d7a6a'],l=[];let y=0;for(let i=0;i<10;i++){const h=.3+((i*7+k)%3)*.06,w=1.15-((i*5+k)%4)*.08,o=((i*3+k)%5-2)*.05;l.push([box(w,h*.8,.95,o,y+h/2,0),'#f6ead0'],[box(w+.08,h*.14,1,o,y+h*.07,0),C[(i+k)%6]],[box(w+.08,h*.14,1,o,y+h*.93,0),C[(i+k)%6]],[box(.07,h,1,o-w/2-.02,y+h/2,0),C[(i+k)%6]]);y+=h}const m=paint(l);m.userData.top=y;m.castShadow=true;return m};
-let cd=0;
+let cd=0,lampSay=0;
 export default{no:6,name:'먹빛 서고',bgm:'bgm2',files:['cat','crane','worm','brush','snake','snakeb','rock','jar','gate'],par:300,cap:4,
  curve:u=>2.5*Math.sin(u/15+3.4)+.8*Math.sin(u/6.8),door:155.5,spring:149,mid:88,springColor:0xffd98a,
  zones:[
@@ -72,7 +74,7 @@ export default{no:6,name:'먹빛 서고',bgm:'bgm2',files:['cat','crane','worm',
   // 등잔: 싸움터마다 둘. 치면 밝아져 고양이가 드러난다
   this.lp=[16,25,49,58,68,95,103,130,140].map((u,i)=>{const sd=i%2?1:-1,g=new THREE.Group(),f=new THREE.Mesh(new THREE.ConeGeometry(.2,.6,7).translate(0,1.7,0),new THREE.MeshBasicMaterial({color:0xffb04a})),h=new THREE.Sprite(new THREE.SpriteMaterial({map:W.gl0||(W.gl0=glowT()),color:0xffa040,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));h.position.y=1.7;h.scale.setScalar(2.6);g.add(lampM(),f,h);g.scale.setScalar(1.15);g.position.set(cx(-u)+sd*(hw(-u)-.75),0,-u);W.add(u,g);return{g,f,h,p:g.position,on:0}});
   // 번갈아 밀려 나오는 책장
-  this.sh=SH.map((u,i)=>{const sd=i%2?1:-1,m=new THREE.Mesh(shelfG(3.4,3,1.5),this.cm[0].material),g=new THREE.Group();m.castShadow=true;g.add(m);const q=new THREE.Mesh(box(3.5,.16,1.6,0,3.05,0),lam(0x6b3f26));g.add(q);g.position.set(cx(-u)+sd*(hw(-u)+1.8),0,-u);W.add(u,g);return{g,u,sd,k:0}});
+  this.sh=SH.map((u,i)=>{const sd=i%2?1:-1,m=new THREE.Mesh(shelfG(3.4,1.3,1.5),this.cm[0].material),g=new THREE.Group();m.castShadow=true;g.add(m);const q=new THREE.Mesh(box(3.5,.16,1.6,0,1.35,0),lam(0x6b3f26));g.add(q);g.position.set(cx(-u)+sd*(hw(-u)+1.8),0,-u);W.add(u,g);return{g,u,sd,k:0}});
   // 넘어지는 책 더미
   this.bk=BK.map((u,i)=>{const sd=i%2?-1:1,g=new THREE.Group(),m=stackM(i);g.add(m);g.scale.set(1.2,1.25,1.2);g.position.set(cx(-u)+sd*(hw(-u)-.1),0,-u);W.add(u,g);return{g,u,sd,st:0,t:0}});
   // 떠다니는 종잇장
@@ -81,16 +83,17 @@ export default{no:6,name:'먹빛 서고',bgm:'bgm2',files:['cat','crane','worm',
   for(const l of this.lp){const f=1+Math.sin(t*13+l.p.x)*.08;l.f.scale.setScalar((l.on>0?1.7:.75)*f);l.h.scale.setScalar((l.on>0?7:2.4)*f);l.h.material.opacity=l.on>0?.75:.4}},
  kinds:['cat','crane','worm','brush'],
  boss:()=>new Boss,bossName:['책장 사이를 누비는 먹물 구렁이','먹실'],wonSay:'먹실이가 친구가 됐어요',bossSay:'먹선 셋 가운데 하나라도 쳐서 되돌려요',
- reset(){lines.length=0;lampT=0;cd=0;for(const l of this.lp){l.on=0;X.props.push({p:l.p,r:.6,strike(){if(l.on>0)return;l.on=lampT=9;S.fire(0);S.ready();X.fx.ball(V(l.p.x,1.8,l.p.z),3.4,'#ffd98a',.45);X.fx.ring(l.p,6,'#ffd98a',.6);if(X.foes.some(f=>f.kind=='cat'&&f.on))num(V(l.p.x,2.8,l.p.z),'고양이가 보여요!','#ffe9b8',1.3)}})}for(const b of this.bk){b.st=0;b.t=0;b.g.rotation.z=0;b.g.visible=true}},
- enter(i){if(i==0)say('바닥에 먹선이 그어지면 쳐요! 적 쪽으로 뒤집혀요',3.6);if(i==1)say('등잔을 치면 숨은 고양이가 드러나요',2.8)},
+ reset(){lines.length=0;lampT=0;cd=0;lampSay=0;for(const l of this.lp){l.on=0;X.props.push({p:l.p,r:.6,strike(){if(l.on>0)return;l.on=lampT=9;S.fire(0);S.ready();X.fx.ball(V(l.p.x,1.8,l.p.z),3.4,'#ffd98a',.45);X.fx.ring(l.p,6,'#ffd98a',.6);if(X.foes.some(f=>f.kind=='cat'&&f.on))num(V(l.p.x,2.8,l.p.z),'고양이가 보여요!','#ffe9b8',1.3)}})}for(const b of this.bk){b.st=0;b.t=0;b.g.rotation.z=0;b.g.position.y=0}},
+ enter(i){if(i==0)say('바닥에 먹선이 그어지면 쳐요! 적 쪽으로 뒤집혀요',3.6);},
  upd(dt){lampT-=dt;for(const l of this.lp)if(l.on>0)l.on-=dt;const me=X.me;
+  if(!lampSay&&G.zone==1&&G.phase=='fight'&&lampT<=0&&X.foes.filter(f=>f.kind=='cat'&&f.on&&f.y<=.1).length>2){lampSay=1;say('등잔을 치면 숨은 고양이가 드러나요',2.8)}
   // 초의 반딧불은 바닥을 쓸지 않으므로 가까운 먹선을 대신 쳐 준다
   const did=me.st=='atk'&&me.did;if(me.k=='cho'&&did&&!cd)for(const o of[...lines]){const dx=me.pos.x-o.p.x,dz=me.pos.z-o.p.z,al=dx*Math.sin(o.yaw)+dz*Math.cos(o.yaw),ac=dx*Math.cos(o.yaw)-dz*Math.sin(o.yaw);if(!o.flip&&al>-1&&al<o.len+1&&Math.abs(ac)<2.2){o.strike(me.pos);break}}cd=did;
   // 책장: 천천히 밀려 나왔다 들어간다. 닿으면 밀려날 뿐 다치지 않는다
   for(const[i,s]of this.sh.entries()){if(Math.abs(me.pos.z+s.u)>26)continue;const q=((G.t+i*1.02)%2.04)/2.04,k=smooth(.08,.36,q)*(1-smooth(.62,.9,q)),w=hw(-s.u),x=cx(-s.u)+s.sd*(w+1.8-k*(w*1.12));if(k>.95&&s.k<=.95&&Math.abs(me.pos.z+s.u)<12){S.heavy(.4);X.fx.dust(V(x-s.sd*1.7,0,-s.u),6,.8)}s.k=k;s.g.position.x=x;s.g.position.y=k>.02&&k<.98?Math.abs(Math.sin(G.t*30))*.03:0;
    for(const o of[me,...X.foes]){if(!o.pos||o===X.boss||o===me&&(me.st=='skill'||me.st=='ult'))continue;const dz=o.pos.z+s.u,dx=o.pos.x-x;if(Math.abs(dz)<1.15&&Math.abs(dx)<2.05){if(1.15-Math.abs(dz)<2.05-Math.abs(dx)&&k>.9)o.pos.z=-s.u+Math.sign(dz||1)*1.15;else o.pos.x=x-s.sd*2.05}}}
   // 책 더미: 다가가면 흔들리다 길 쪽으로 쓰러진다
-  for(const b of this.bk){const u=-me.pos.z;if(!b.st&&u>b.u-5.2&&u<b.u+2&&G.phase=='walk'){b.st=1;b.t=0;S.warn();const p=V(b.g.position.x,0,b.g.position.z);b.w=X.fx.warn('line',p,-b.sd*Math.PI/2,1.7,4.6,1.15)}if(b.st==1){b.t+=dt;const f=clamp((b.t-.75)/.4,0,1);b.g.rotation.z=b.sd*(f*f*1.5)+(b.t<.75?Math.sin(b.t*26)*.06:0);if(f>=1){b.st=2;b.t=0;S.slam(1);shake(.35);const p=b.g.position;for(let i=1;i<5;i++){const c=V(p.x-b.sd*i,0,p.z);X.fx.dust(c,5,.7);X.fx.burst(V(c.x,.5,c.z),4,['#fff1d4','#d8c49a'],{sp:6,size:.4})}if(Math.abs(me.pos.z-p.z)<1&&(me.pos.x-p.x)*-b.sd<4.9)hurt(p);for(const m of X.foes)if(m.on&&Math.abs(m.pos.z-p.z)<1.2)m.take(30,0,3,8)}}else if(b.st==2){b.t+=dt;if(b.t<.4)b.g.rotation.z=b.sd*(1.5-Math.abs(Math.sin(b.t*8))*.12*(1-b.t*2.5));if(b.t<6&&me.st!='skill'&&me.st!='ult'&&me.st!='dodge'){const p=b.g.position,dz=me.pos.z-p.z,dx=(me.pos.x-p.x)*-b.sd;if(Math.abs(dz)<.75&&dx<3.6&&dx>-1)me.pos.x+=-b.sd*dt*7}}}},
+  for(const b of this.bk){const u=-me.pos.z;if(!b.st&&u>b.u-8.5&&u<b.u+2&&G.phase=='walk'){b.st=1;b.t=0;S.warn();const p=V(b.g.position.x,0,b.g.position.z);b.w=X.fx.warn('line',p,-b.sd*Math.PI/2,1.7,4.6,1.15)}if(b.st==1){b.t+=dt;const f=clamp((b.t-.75)/.4,0,1);b.g.rotation.z=b.sd*(f*f*1.5)+(b.t<.75?Math.sin(b.t*26)*.06:0);if(f>=1){b.st=2;b.t=0;S.slam(1);shake(.35);const p=b.g.position;for(let i=1;i<5;i++){const c=V(p.x-b.sd*i,0,p.z);X.fx.dust(c,5,.7);X.fx.burst(V(c.x,.5,c.z),4,['#fff1d4','#d8c49a'],{sp:6,size:.4})}if(Math.abs(me.pos.z-p.z)<1&&(me.pos.x-p.x)*-b.sd<4.9)hurt(p);for(const m of X.foes)if(m.on&&Math.abs(m.pos.z-p.z)<1.2)m.take(30,0,3,8)}}else if(b.st==2){b.t+=dt;if(b.t>6)b.g.position.y=-Math.min(3,(b.t-6)*1.3);if(b.t<.4)b.g.rotation.z=b.sd*(1.5-Math.abs(Math.sin(b.t*8))*.12*(1-b.t*2.5));if(b.t<6&&me.st!='skill'&&me.st!='ult'&&me.st!='dodge'){const p=b.g.position,dz=me.pos.z-p.z,dx=(me.pos.x-p.x)*-b.sd;if(Math.abs(dz)<.75&&dx<3.6&&dx>-1)me.pos.x+=-b.sd*dt*7}}}},
  warm(){inkLine(V(0,0,-6),0,3,1,.1);jet(V(1,0,-6),1,1);jet(V(-1,0,-6),1)},
- walk(u,dt,once){if(u>SH[0]-6&&u<SH[5])once('sh',()=>say('책장이 번갈아 나와요! 들어갈 때 지나가요',3));if(u>BK[0]-6&&u<BK[3])once('bk',()=>say('책 더미가 넘어져요! 주황 자리에서 비켜요',3));if(u>this.mid+1)once('in',()=>shout('깊은 서고로','#ffd98a'))}};
+ walk(u,dt,once){if(u>SH[0]-6&&u<SH[5])once('sh',()=>say('책장이 번갈아 나와요! 들어갈 때 지나가요',3));if(u>BK[0]-9.5&&u<BK[3])once('bk',()=>say('책 더미가 넘어져요! 주황 자리에서 비켜요',3));if(u>this.mid+1)once('in',()=>shout('깊은 서고로','#ffd98a'))}};
 function glowT(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.3,'rgba(255,255,255,.4)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
