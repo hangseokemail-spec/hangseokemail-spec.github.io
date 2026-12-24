@@ -1,0 +1,31 @@
+--- a/편집실/template_v4.html
++++ b/편집실/template_v4.html
+@@ -2092,7 +2092,9 @@
+     else d.innerHTML = `<div class="wt-bb ${it.sty || "say"}${it.f ? " tr" : ""}" style="--fs:${(3.6 * (it.s / .3)).toFixed(2)}">${it.txt ? esc(it.txt) : `<span class="ph">여기에 말을 써요</span>`}</div>`;
+     return d;
+   };
+-  const paint = () => { stage.querySelectorAll(".wt-it").forEach(e => e.remove()); st.items.forEach((it, i) => stage.insertBefore(itemEl(it, i), pen)); showSel(); keep(); };
++  // 다리가 잘린 스티커(half)는 잘린 끝이 칸 바닥 위로 올라오지 않게 붙잡아요
++  const floor = it => { const s = it.t === "st" && STK[it.k]; if (s && s.half) it.y = Math.max(it.y, 1.01 - it.s * PW * s.h / s.w / PH / 2); };
++  const paint = () => { st.items.forEach(floor); stage.querySelectorAll(".wt-it").forEach(e => e.remove()); st.items.forEach((it, i) => stage.insertBefore(itemEl(it, i), pen)); showSel(); keep(); };
+   const showSel = () => { const it = st.items[sel]; selBox.hidden = !it; txt.hidden = !it || it.t !== "bb"; tray.hidden = tab === "bb" && !txt.hidden;   // 말풍선을 고치는 동안은 모양 고르기를 접어요(말풍선 탭을 다시 누르면 새로 붙이기)
+     if (it && it.t === "bb") { inp.value = it.txt || ""; $("#wtSty").querySelectorAll("[data-s]").forEach(b => b.classList.toggle("on", b.dataset.s === (it.sty || "say"))); } };
+   const SPOT = [.3, .7, .5];
+@@ -2107,7 +2109,7 @@
+     else tray.innerHTML = (D.stickers || []).filter(s => s.group === tab).map(s => `<button class="ti" data-s="${s.id}" aria-label="${esc(s.label)}"><img src="${s.src}" alt=""><small>${esc(s.label)}</small></button>`).join("");
+     setPen(tab === "pen");
+     tray.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { const s = STK[b.dataset.s]; const w = s.half ? .24 : s.group === "가족" ? .17 : .27;
+-      add({t: "st", k: s.id, x: .5, y: s.half ? 1 - w * PW * s.h / s.w / PH / 2 + .02 : .6, s: w, f: 0}); });   // 다리가 잘린 스티커(half)는 칸 바닥에 붙여요
++      add({t: "st", k: s.id, x: .5, y: s.half ? 1 - w * PW * s.h / s.w / PH / 2 + .02 : .6, s: w, f: 0}); const it = st.items[sel]; if (s.half && it && it.k === s.id && it.x < .5) { it.f = 1; paint(); } });   // 왼쪽에 서면 칸 안쪽을 봐요   // 다리가 잘린 스티커(half)는 칸 바닥에 붙여요
+     tray.querySelectorAll("[data-p]").forEach(b => b.onclick = () => add({t: "pr", k: b.dataset.p, x: .5, y: .55, s: .14, f: 0}));
+     tray.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { add({t: "bb", sty: b.dataset.b, txt: "", x: .5, y: .24, s: .34, f: 0}); setTimeout(() => inp.focus(), 50); });
+     tray.querySelectorAll(".pc").forEach(b => b.onclick = () => { penC = b.dataset.c; erase = false; drawTray(); });
+@@ -2128,7 +2130,7 @@
+   });
+   stage.addEventListener("pointermove", e => { if (!drag) return; const r = stage.getBoundingClientRect(), it = st.items[sel]; if (!it) return;
+     it.x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width - drag.dx)); it.y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height - drag.dy));
+-    drag.el.style.left = it.x * 100 + "%"; drag.el.style.top = it.y * 100 + "%"; });
++    floor(it); drag.el.style.left = it.x * 100 + "%"; drag.el.style.top = it.y * 100 + "%"; });
+   const end = () => { if (drag) { drag = null; keep(); } };
+   stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+   // 그리기
