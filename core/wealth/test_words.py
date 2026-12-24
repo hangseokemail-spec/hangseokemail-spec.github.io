@@ -32,4 +32,42 @@ with tempfile.TemporaryDirectory() as L:
     assert d['names']['VST']['rooms_3d'] == 5 and d['names']['VST']['rooms_before'] == 0 and d['names']['VST']['bull'] == 1
     assert d['names']['LLY']['pick_new'] and set(d['up']) == {'VST', 'LLY'}, d['up']        # 늘 같은 만큼 나오는 MA는 오르지 않는다
     assert 'SPGI' not in d['names'] and cs['VST'][0]['nums'] == ['용량 1GW'] and 'ZZZ' not in cs
+    assert d['names']['VST']['texts_3d'] == 1 and d['names']['VST']['surged']        # 다섯 방이 옮긴 한 글
+
+# 12/25 아스트라가 짚은 곳
+g = words.finder({**N, 'BRK-B': ('버크셔 해서웨이', 'Berkshire Hathaway Inc.'), 'V': ('비자', 'Visa Inc.')})
+assert g('I like LLY.') == {'LLY'} and g('$LLY.') == {'LLY'} and g('LLY, VST') == {'LLY', 'VST'} and g('VST-AI') == {'VST'}
+assert g('Metaverse') == set() and g('Visas') == set() and g('Meta가 투자') == {'META'} and g('Visa는') == {'V'}
+assert g('BRK.B') == g('$BRK.B') == g('BRK-B') == {'BRK-B'}
+
+
+def book(L, rows, cards=()):
+    by = {}
+    for day, ch, text in rows:
+        by.setdefault(day, []).append({'src': 'tg', 'ch': ch, 'text': text})
+    for day, it in by.items():
+        os.makedirs(f'{L}/digest/clean/{day}-am')
+        json.dump(dict(enumerate(it)), open(f'{L}/digest/clean/{day}-am/index.json', 'w'))
+    for day, c in cards:
+        os.makedirs(f'{L}/digest/day/{day}')
+        json.dump({'cards': [c]}, open(f'{L}/digest/day/{day}/am.json', 'w'))
+
+
+D = lambda i: (now - dt.timedelta(days=i)).strftime('%Y-%m-%d')   # noqa: E731
+long = '일라이 릴리 ' + '내용 ' * 40
+with tempfile.TemporaryDirectory() as L:      # 앞날과 서른 날 밖의 글은 빼고, 비자(티커 V)·BRK.B 카드는 살린다
+    book(L, [(D(i), '방', '글') for i in (-1, 0, 29, 30)], [(D(1), {'syms': ['BRK.B', '000660.KS'], 'stance': 'bull'})])
+    d, _, cs = words.build(L, {'BRK-B': ('버크셔', 'Berkshire Hathaway')}, now)
+    assert d['days'] == [D(29), D(0)] and list(cs) == ['BRK-B']
+with tempfile.TemporaryDirectory() as L:      # 한 달 전 글만 있으면 '요 며칠'은 없다
+    book(L, [(D(25 - i), f'방{k}', '비스트라 계약') for i in range(5) for k in range(5)])
+    d, _, _ = words.build(L, N, now)
+    assert d['new'] == [] and d['up'] == []
+with tempfile.TemporaryDirectory() as L:      # 갑절은 3→6도 되고 10→19는 안 된다. 지정 방은 방마다 처음을 센다(소몽은 소수의견)
+    rows = [(D(i), f'가{k}', '비스트라') for i in range(9) for k in range(6 if i < 3 else 3)]
+    rows += [(D(i), f'나{k}', '마스터카드') for i in range(9) for k in range(19 if i < 3 else 10)]
+    rows += [(D(8), '루팡', long), (D(0), '소수의견', long), (D(8), '소몽', '서비스나우 ' + long[7:]), (D(0), '소수의견', '서비스나우 ' + long[7:])]
+    book(L, rows)
+    d, _, _ = words.build(L, N, now)
+    assert set(d['up']) == {'VST', 'LLY'} and d['names']['LLY']['picks'] == ['소수의견'], d['up']
 print('글 자료 시험 통과')

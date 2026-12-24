@@ -23,7 +23,8 @@ import sys
 HUB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 KST = dt.timezone(dt.timedelta(hours=9))
 MANY = 8
-PICK = ('루팡', '소수의견', '소몽', '이그전', '카리스석스')      # 석스님이 정하신 방(core/data/FLOW.md 2절)
+PICK = {'루팡': '루팡', '소수의견': '소수의견', '소몽': '소수의견', '이그전': '이그전', '카리스석스': '카리스석스'}      # 석스님이 정하신 방 넷(core/data/FLOW.md 2절). 소몽은 소수의견의 다른 이름
+RECENT, NEW_DAYS = 4, 3      # 새 글로 보는 때: 달력으로 나흘 안의 읽은 날 가운데 마지막 사흘(하루 빠지는 날이 있어 하루를 더 봄)
 # 흔한 낱말과 겹쳐 이름만으로는 회사를 가릴 수 없는 것: 티커($META, META)로 적힌 글만 센다
 VAGUE = {'나스닥', '다우', '폭스', 'HP', '블랙스톤', '무디스', '갭', '로스', '타깃', '타겟', '볼', '달러', '비자', '링컨', '넥스트', '코치', '스냅', '게스', '포드', '캐리어', '머크', '코닝', '메타', '블록', '유니티',
          '윈', '키', '풀', '카', '이튼', '허쉬', '돔', '펄', '에코', '링크', '로우스', '쿠퍼', '글로브', '웰타워', '에버레스트', '프린시펄', '오토존', '페어', '인튜이트', '코스타', '듀크', '서던', '엔터지', '이퀴티', '모자이크'}
@@ -42,25 +43,33 @@ def J(p):
         return None
 
 
-TOK = re.compile(r'\$?(?<![A-Za-z0-9.])[A-Z][A-Z.]{0,5}(?![A-Za-z0-9])')
+TOK = re.compile(r'(?<![A-Za-z0-9.])\$?[A-Z]{1,6}(?:[.-][A-Z]{1,3})?(?![A-Za-z0-9])')
+
+
+def pick_of(ch):
+    """지정 방이면 그 이름, 아니면 None."""
+    return next((v for k, v in PICK.items() if k in (ch or '')), None)
 
 
 def finder(names):
     """글 하나에서 회사를 찾는 함수. names = {티커: (한글 이름, 영어 이름)}. 티커는 낱말 단위로, 이름은 그대로 들어 있는지로 본다."""
     tick, lit = {}, []
     for t, (ko, en) in names.items():
-        tick['$' + t] = t
-        if len(t) >= 3 and t not in WORDS:
-            tick[t] = t
+        for w in {t, t.replace('-', '.')}:       # BRK-B와 BRK.B
+            tick['$' + w] = t
+            if len(t) >= 3 and t not in WORDS:
+                tick[w] = t
         for n in {ko} | set(VAGUE_OK.get(t, ())):
             if n and n not in VAGUE and len(n) >= 2:
-                lit.append((n, t, re.compile(r'(?<![가-힣A-Za-z])' + re.escape(n)) if len(n) <= 3 else None))
+                eng = re.fullmatch(r'[A-Za-z][A-Za-z &.]*', n)      # 영어 이름은 낱말째로(Metaverse는 Meta가 아니다)
+                lit.append((n, t, re.compile(r'(?<![A-Za-z])' + re.escape(n) + r'(?![A-Za-z])') if eng else re.compile(r'(?<![가-힣A-Za-z])' + re.escape(n)) if len(n) <= 3 else None))
         en = re.sub(r',?(?: and)? (Inc|Corp|Corporation|Company|Co|Ltd|plc|PLC|Holdings|Group|Incorporated|N\.V)\b\.?.*$', '', en or '').strip()
         if (len(en) >= 6 and ' ' not in en) or len(en) >= 8:
             lit.append((en, t, re.compile(r'(?<![A-Za-z])' + re.escape(en) + r'(?![A-Za-z])')))
 
     def find(text):
-        out = {tick[w] for w in set(TOK.findall(text)) if w in tick}
+        got = set(TOK.findall(text))
+        out = {tick[w] for w in got | {re.split('[.-]', w)[0] for w in got if w not in tick} if w in tick}      # 'LLY-AI'처럼 붙여 쓴 것은 앞쪽으로
         for n, t, r in lit:
             if t not in out and n in text and (r is None or r.search(text)):
                 out.add(t)
@@ -70,23 +79,28 @@ def finder(names):
 
 def raws(L, days, now):
     """[(날짜, 원천, 방, 글)] 소화 앞 단계의 원문. 하루 1,400건 안팎."""
-    first = (now - dt.timedelta(days=days)).strftime('%Y-%m-%d')
+    first, last = (now - dt.timedelta(days=days - 1)).strftime('%Y-%m-%d'), now.strftime('%Y-%m-%d')
     for d in sorted(glob.glob(f'{L}/digest/clean/20*-am')):
         day = os.path.basename(d)[:10]
-        if day >= first:
+        if first <= day <= last:
             for x in (J(f'{d}/index.json') or {}).values():
                 if isinstance(x, dict) and x.get('text'):
                     yield day, x.get('src'), x.get('ch') or '', x['text']
 
 
 def cards(L, days, now):
-    first = (now - dt.timedelta(days=days)).strftime('%Y-%m-%d')
+    first, last = (now - dt.timedelta(days=days - 1)).strftime('%Y-%m-%d'), now.strftime('%Y-%m-%d')
     for p in sorted(glob.glob(f'{L}/digest/day/20*/*m.json')):
-        day = p.split('/')[-2]
+        day = os.path.basename(os.path.dirname(p))
         d = J(p)
-        if day >= first:
+        if first <= day <= last:
             for c in (d.get('cards') if isinstance(d, dict) else d) or []:
                 yield day, c
+
+
+def same(text):
+    """옮긴 글인지 가리는 열쇠: 빈칸·기호를 뺀 앞 80자."""
+    return re.sub(r'\W+', '', text)[:80]
 
 
 def build(L, names, now=None, days=30):
@@ -100,12 +114,14 @@ def build(L, names, now=None, days=30):
         for t in got if len(got) <= MANY else ():       # 회사 이름을 줄줄이 적은 표·목록은 그 회사 이야기가 아니다
             seen.setdefault(t, []).append((day, src, ch, text))
     dl = sorted(dayset)
-    new, old = set(dl[-3:]), set(dl[:-3])
-    cs, n_card = {}, 0
+    edge = (now - dt.timedelta(days=RECENT - 1)).strftime('%Y-%m-%d')
+    new = {d for d in dl[-NEW_DAYS:] if d >= edge}      # 기록이 있는 마지막 사흘이 아니라 정말 요 며칠이어야 한다
+    old = {d for d in dl if d < min(new, default=edge)}
+    cs, n_card, sym = {}, 0, {w: t for t in names for w in (t, t.replace('-', '.'))}
     for day, c in cards(L, days, now):
         n_card += 1
-        for s in {str(s).split('.')[0] for s in c.get('syms') or []}:
-            if s in names:
+        for s in {sym.get(str(s).upper()) for s in c.get('syms') or []}:
+            if s:
                 cs.setdefault(s, []).append(dict(
                     day=day, stance=c.get('stance'), view=c.get('view'), claim=c.get('claim'), conf=c.get('conf'),
                     nums=[f"{n.get('what')} {n.get('v')}{n.get('u') or ''}" for n in (c.get('nums') or [])[:3] if isinstance(n, dict)],
@@ -113,18 +129,19 @@ def build(L, names, now=None, days=30):
     out = {}
     for t in set(seen) | set(cs):
         r = seen.get(t, [])
-        per = lambda ds: sum(len({ch for d, _, ch, _ in r if d == x}) for x in ds) / max(1, len(ds))
+        per = lambda ds: sum(len({(s, ch) for d, s, ch, _ in r if d == x}) for x in ds) / max(1, len(ds))
         a, b = per(new), per(old)
-        picks_new = sorted({ch for d, _, ch, x in r if d in new and len(x) >= 80 and any(p in ch for p in PICK)})
-        picks_old = {ch for d, _, ch, _ in r if d in old and any(p in ch for p in PICK)}
+        picks_old = {pick_of(ch) for d, _, ch, _ in r if d in old}
+        picks_new = sorted({p for d, _, ch, x in r if d in new and len(x) >= 80 and (p := pick_of(ch)) and p not in picks_old})      # 방마다 따로: 한 방이 전에 말했어도 다른 방이 처음 꺼내면 새것
         c = cs.get(t, [])
-        out[t] = dict(rooms_3d=round(a, 1), rooms_before=round(b, 1), surge=round((a + 1) / (b + 1), 2), n=len(r),
-                      pick_new=bool(picks_new) and not picks_old, picks=picks_new, x=sum(1 for q in r if q[1] == 'x'), paid=sum(1 for q in r if q[1] == 'hk'),
+        out[t] = dict(rooms_3d=round(a, 1), rooms_before=round(b, 1), surge=round((a + 1) / (b + 1), 2), surged=a >= 3 and a >= 2 * b, n=len(r),
+                      texts_3d=len({same(x) for d, _, _, x in r if d in new}),      # 옮긴 글을 하나로 친 수. 방 수보다 많이 작으면 한 소식이 퍼진 것
+                      pick_new=bool(picks_new), picks=picks_new, x=sum(1 for q in r if q[1] == 'x'), paid=sum(1 for q in r if q[1] == 'hk'),
                       bull=sum(1 for q in c if q['stance'] == 'bull'), bear=sum(1 for q in c if q['stance'] == 'bear'), cards=len(c))
     # 후보로 올리는 길: 말하는 곳이 갑절 넘게 늘었거나(적어도 하루 세 곳) 지정 방이 처음 꺼냄. 방향은 위원이 읽고 정한다
-    up = sorted((t for t, v in out.items() if (v['surge'] >= 1.8 and v['rooms_3d'] >= 3) or v['pick_new']),
+    up = sorted((t for t, v in out.items() if v['surged'] or v['pick_new']),
                 key=lambda t: (-out[t]['pick_new'], -out[t]['surge'], t))
-    return dict(made=now.isoformat(timespec='minutes'), days=dl, raw=n_raw, n_cards=n_card, names=out, up=up[:25]), seen, cs
+    return dict(made=now.isoformat(timespec='minutes'), days=dl, new=sorted(new), raw=n_raw, n_cards=n_card, names=out, up=up[:25]), seen, cs
 
 
 def universe(hub):
@@ -148,24 +165,25 @@ def main():
     p.add_argument('names', nargs='*')
     p.add_argument('--ledger', required=True)
     p.add_argument('--hub', default=HUB)
-    a = p.parse_args()
+    a = p.parse_intermixed_args()
     names = universe(a.hub)
     d, seen, cs = build(a.ledger, names)
     if a.cmd == 'read':
         for t in a.names:
             print(f"\n# {t} {names.get(t, ('', ''))[0]} {json.dumps(d['names'].get(t), ensure_ascii=False)}\n## 소화 카드")
             for c in sorted(cs.get(t, []), key=lambda c: c['day'], reverse=True)[:30]:
-                print(f"- {c['day']} [{c['stance']} {c['conf']}] {c['claim']} ({'; '.join(c['nums'])}) <{', '.join(x or '' for x in c['src'])}>")
+                print(f"- {c['day']} [{c['stance']} {c['conf']}] {c['claim']}{' (기한 지남)' if c['until'] and str(c['until'])[:10] < d['made'][:10] else ''} ({'; '.join(c['nums'])}) <{', '.join(x or '' for x in c['src'])}>")
             print('## 원문(지정 방·X·유료 기사 먼저, 긴 글 먼저)')
             r, had = [], set()
-            for q in sorted(seen.get(t, []), key=lambda q: (not any(p in q[2] for p in PICK), q[1] == 'tg', -len(q[3]))):
-                if q[3][:60] not in had:
-                    had.add(q[3][:60])
+            for q in sorted(seen.get(t, []), key=lambda q: (not pick_of(q[2]), q[1] == 'tg', -len(q[3]))):
+                key = ' '.join(q[3].split())      # 앞머리만 같고 뒤가 반대인 글을 버리지 않게 전체로 견준다
+                if key not in had:
+                    had.add(key)
                     r.append(q)
             for day, src, ch, text in r[:25]:
                 print(f"- {day} {src}/{ch}: {' '.join(text.split())[:500]}")
         return 0
-    if len(d['days']) < 5 or sum(d['raw'].values()) < 1000:
+    if len(d['new']) < 2 or len(d['days']) < 5 or sum(d['raw'].values()) < 1000:
         print('글 자료: 읽은 날이 모자라 앞 결과를 그대로 둔다', d['days'], d['raw'])
         return 1
     path = f'{a.ledger}/wealth/acct/words.json'

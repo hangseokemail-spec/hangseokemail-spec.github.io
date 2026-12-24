@@ -102,26 +102,29 @@ def load(hub, L):
             put(t, 'indmom', st.median(x))
     note('finviz', (J(f'{L}/snap/finviz/meta.json') or {}).get('fetched_at_kst'), sum('_' in v for v in row.values()))
 
-    n, at = 0, None
-    for name in ('yf_est_sp500', 'yf_est'):
+    est, at = {}, None
+    for name in ('yf_est_sp500', 'yf_est'):      # 두 파일에 다 있는 회사는 더 늦게 받은 쪽 하나만
         d = J(f'{hub}/core/data/{name}.json') or {}
         at = min(filter(None, [at, d.get('at')]), default=None)
         for t, v in (d.get('data') or {}).items():
-            if t not in row:
-                continue
-            tr, rv, ee = ((v.get(k) or {}).get('+1y') or {} for k in ('eps_trend', 'eps_revisions', 'earnings_estimate'))
-            now, old, an = tr.get('current'), tr.get('90daysAgo'), ee.get('numberOfAnalysts') or 0
-            if now is not None and old and old > 0:
-                put(t, 'est90', max(-60, min(60, (now / old - 1) * 100)))
-            if an >= 3:
-                put(t, 'rev30', ((rv.get('upLast30days') or 0) - (rv.get('downLast30days') or 0)) / an)
-                if ee.get('avg') and ee['avg'] > 0 and ee.get('high') is not None and ee.get('low') is not None:
-                    put(t, 'spread', (ee['high'] - ee['low']) / ee['avg'])
-            # 지난해 이익이 0에 가까우면 성장률이 뜻을 잃는다 → 지난해가 흑자일 때만, 150%까지만 센다
-            if ee.get('growth') is not None and (ee.get('yearAgoEps') or 0) > 0:
-                put(t, 'epsg', min(1.5, ee['growth']))
-            n += 1
-    note('est', at, n)
+            when = (str(v.get('got') or ''), str(d.get('at') or ''))
+            if t in row and (t not in est or when >= est[t][0]):
+                est[t] = when, v
+    for t, (_, v) in est.items():
+        tr, rv, ee = ((v.get(k) or {}).get('+1y') or {} for k in ('eps_trend', 'eps_revisions', 'earnings_estimate'))
+        now, old, an = tr.get('current'), tr.get('90daysAgo'), ee.get('numberOfAnalysts') or 0
+        if now is not None and old and old > 0:
+            put(t, 'est90', max(-60, min(60, (now / old - 1) * 100)))
+        if an >= 3:
+            if rv.get('upLast30days') is not None and rv.get('downLast30days') is not None:      # 기록이 없는 것과 아무도 안 바꾼 것은 다르다
+                put(t, 'rev30', (rv['upLast30days'] - rv['downLast30days']) / an)
+            if ee.get('avg') and ee['avg'] > 0 and ee.get('high') is not None and ee.get('low') is not None:
+                put(t, 'spread', (ee['high'] - ee['low']) / ee['avg'])
+        # 지난해 이익이 0에 가까우면 성장률이 뜻을 잃는다 → 지난해가 흑자일 때만, 150%까지만 센다
+        if ee.get('growth') is not None and (ee.get('yearAgoEps') or 0) > 0:
+            put(t, 'epsg', min(1.5, ee['growth']))
+            row[t].setdefault('_', {})['epsg_raw'] = ee['growth']      # 지수 전체 성장률은 자르지 않은 값으로 센다
+    note('est', at, len(est))
 
     n, at = 0, None
     for f in sorted(glob.glob(f'{hub}/fund/g*.json')):
@@ -186,12 +189,10 @@ def load(hub, L):
     return row, src
 
 
-def ranks(row, skip=()):
-    """칸마다 순위를 0~100으로 바꾸고 축마다 평균낸다. skip에 든 원천은 없는 셈 친다(그 원천이 명단을 얼마나 바꾸는지 재려고)."""
+def ranks(row):
+    """칸마다 순위를 0~100으로 바꾸고 축마다 평균낸다."""
     pct = {t: {} for t in row}
-    for k, (_, _, s, up) in COLS.items():
-        if s in skip:
-            continue
+    for k, (_, _, _, up) in COLS.items():
         have = sorted(v[k] for v in row.values() if k in v)
         if len(have) < 5:
             continue
@@ -233,10 +234,18 @@ def grows(row, bar):
     return {t for t, v in row.items() if any(v.get(k) is not None and bar[k] is not None and v[k] > bar[k] for k in ('epsg', 'salesg'))}
 
 
+META = {'finviz': ('mcap', 'fpe'), 'fund': ('rev',), 'est': ('epsg_raw',)}      # 지수 성장률을 세는 데 쓰는 바탕값이 온 곳
+
+
+def without(row, s):
+    """그 원천에서 온 값을 모두 뺀 표. 순위만이 아니라 성장 문턱까지 다시 재려고."""
+    return {t: {**{k: x for k, x in v.items() if k != '_' and COLS[k][2] != s}, '_': {k: x for k, x in v.get('_', {}).items() if k not in META.get(s, ())}} for t, v in row.items()}
+
+
 def index_growth(row):
     """지수 회사들을 한 회사로 합쳤을 때의 성장률. 시가총액으로 평균내면 비싸고 빠른 회사 몇 곳이 문턱을 끌어올려, 작년 매출과 올해 이익의 크기로 잰다."""
     def total(k, base):
-        x = [(v[k], b) for v in row.values() if k in v and (b := base(v.get('_', {}), v[k])) and b > 0]
+        x = [(g, b) for v in row.values() if k in v and (g := v.get('_', {}).get(k + '_raw', v[k])) is not None and (b := base(v.get('_', {}), g)) and b > 0]
         return sum(g * b for g, b in x) / sum(b for _, b in x) if x else None
     return {'epsg': total('epsg', lambda m, g: m['mcap'] / m['fpe'] / (1 + g) if m.get('mcap') and m.get('fpe') and g > -1 else None),
             'salesg': total('salesg', lambda m, g: m['rev'] / (1 + g) if m.get('rev') and g > -1 else None)}
@@ -249,13 +258,18 @@ SAYS = {'pb': ('석스 콜', lambda n: n.get('k') == '사세요', 0), 'fund': ('
 BOARD_H = 26      # 앱끼리 나누는 게시판이 이보다 묵으면 쓰지 않음
 
 
+def young(made, now, hours):
+    """만든 때가 이 시간 안인가. 앞날로 적힌 것, 못 읽는 날짜는 아니다."""
+    try:
+        return dt.timedelta() <= now - dt.datetime.fromisoformat(made) < dt.timedelta(hours=hours)
+    except (TypeError, ValueError):
+        return False
+
+
 def says(hub, sp, now):
     """다른 금융 앱이 사는 쪽으로 답한 S&P 500 회사 → ({티커: [{app, name, say, why, since}]}, 상태). 읽어 볼 후보로만 올리고 점수에는 넣지 않는다."""
     b, out = J(f'{hub}/core/share/board.json') or {}, {}
-    try:
-        ok = dt.timedelta() <= now - dt.datetime.fromisoformat(b['made']) < dt.timedelta(hours=BOARD_H)
-    except (KeyError, TypeError, ValueError):
-        ok = False
+    ok = young(b.get('made'), now, BOARD_H)
     count = dict.fromkeys(SAYS, 0)
     for n in b.get('notes') or [] if ok else []:
         t = n.get('on')
@@ -279,12 +293,14 @@ def build(hub, L, held=(), now=None):
     # 원천을 하나씩 빼고 다시 매겨, 어느 정보가 누구를 명단에 올렸는지 본다
     loo = {}
     for s in list(src):
-        loo[s] = {t: v for t, v in ranks(row, (s,))[1].items() if t in ok}
+        less = without(row, s)
+        left = grows(less, index_growth(less))
+        loo[s] = {t: v for t, v in ranks(less)[1].items() if t in left}
     out = {'made': now.isoformat(timespec='seconds'), 'src': src, 'index_growth': bar, 'n': len(row), 'n_grow': len(ok),
            'thin': sorted(t for t, v in ax.items() if len(v) < NEED), 'profiles': {}, 'rows': {}, 'held': {}}
     # 글에서 올라온 곳(words.py): 숫자 순위에 없어도 위원이 읽는다. 말이 많은 것은 점수가 아니다
     w = J(f'{L}/wealth/acct/words.json') or {}
-    fresh = bool(w.get('made')) and now - dt.datetime.fromisoformat(w['made']) < dt.timedelta(hours=48)
+    fresh = young(w.get('made'), now, 48)
     src['words'] = {'ok': fresh, 'made': w.get('made'), 'n': len(w.get('names') or {})}
     out['words'] = {'made': w.get('made'), 'fresh': fresh, 'names': [{'t': t, 'grows': t in ok, **w['names'][t]} for t in (w.get('up') or []) if fresh]}
     # 다른 앱의 답에서 올라온 곳: 같은 자료를 여러 앱이 나눠 쓰므로(석스 콜은 저울·타점을 합친 답) 앱 수를 표로 세지 않는다
@@ -305,7 +321,7 @@ def build(hub, L, held=(), now=None):
                                 'names': [{'t': t, 's': round(sc[t], 1), 'steady': round(hit[t] / DRAWS, 2)} for t in names]}
         seen.update(names)
         allsc = score(ax, pf['w'])
-        order = sorted(allsc, key=lambda t: -allsc[t])
+        order = top(allsc, len(allsc))      # 성장 문턱과 상관없이 전체에서의 자리(후보 명단의 순서와 다르다)
         out['held'][key] = {t: {'s': round(allsc[t], 1), 'rank': order.index(t) + 1, 'of': len(order), 'grows': t in ok} if t in allsc else None for t in held}
     for t in sorted(seen & set(row)):
         best = sorted(pct[t], key=lambda k: -pct[t][k])
@@ -370,7 +386,7 @@ def main():
     p.add_argument('names', nargs='*')
     p.add_argument('--ledger', required=True)
     p.add_argument('--hub', default=HUB)
-    a = p.parse_args()
+    a = p.parse_intermixed_args()
     if a.cmd == 'pack':
         print(json.dumps(pack(a.hub, a.ledger, a.names), ensure_ascii=False, indent=1))
         return 0
