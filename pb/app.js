@@ -252,8 +252,10 @@ const future = async () => {
 const DEEP = {market: ['매크로', '/regime/'], chart: ['기술적 분석', '/ta/'], company: ['펀더멘털', '/fund/']}, frames = {}, HOME = {regime: 'market', ta: 'chart', fund: 'company', pb: ''};
 /* 사파리는 괄호, 따옴표, 쉼표, % 옆에서도 줄을 바꾼다. 깊은 화면의 문단에서 그런 기호가 든 짧은 마디는 통째로 묶는다 */
 const TIE = /[^\s]*["'()%,.“”‘’][^\s]*/g, tie = root => {
-  const d = root.ownerDocument, W = d.createTreeWalker(root, 4), N = []; for (let n; n = W.nextNode();) if (/["'()%,.“”‘’]/.test(n.data) && n.parentElement.closest('p,li,h1,h2,h3,label') && !n.parentElement.closest('tf-n,svg,button,input') && !/flex|grid/.test(d.defaultView.getComputedStyle(n.parentElement).display)) N.push(n);
-  for (const n of N) { const hit = [...n.data.matchAll(TIE)].filter(m => m[0].length > 1 && m[0].replace(/\u2060/g, '').length <= 14); for (const m of hit.reverse()) { const b = d.createElement('tf-n'); if (n.length > m.index + m[0].length) n.splitText(m.index + m[0].length); const t = m.index ? n.splitText(m.index) : n; t.replaceWith(b); b.append(t) } }
+  const d = root.ownerDocument, W = d.createTreeWalker(root, 4), N = []; for (let n; n = W.nextNode();) if (/["'()%,.“”‘’]/.test(n.data) && n.parentElement.closest('p,li,h1,h2,h3,label') && !n.parentElement.closest('tf-n,svg,button,input') && !n.parentElement.closest('.board li')) N.push(n);
+  for (const n of N) {
+    if (/flex|grid/.test(d.defaultView.getComputedStyle(n.parentElement).display)) { if (n.parentElement.childNodes.length > 1) continue; const box = d.createElement('tf-b'); n.replaceWith(box); box.append(n) }   // 칸으로 나뉜 줄은 글 전체를 한 칸으로 둔 채 그 안에서만 묶는다
+    const hit = [...n.data.matchAll(TIE)].filter(m => m[0].length > 1 && m[0].replace(/\u2060/g, '').length <= 14); for (const m of hit.reverse()) { const b = d.createElement('tf-n'); if (n.length > m.index + m[0].length) n.splitText(m.index + m[0].length); const t = m.index ? n.splitText(m.index) : n; t.replaceWith(b); b.append(t) } }
 };
 const HIDE = {market: '',
   chart: '.home,.logo,#find{display:none!important}header{padding-block:4px!important}#asof{margin-left:0!important}nav{margin-left:auto}header:not(:has(nav [aria-current])){height:0;min-height:0;padding:0!important;border:0;overflow:hidden}',
