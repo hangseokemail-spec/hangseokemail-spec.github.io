@@ -462,13 +462,14 @@ for name in ('sync', 'context', 'build', 'sp500'):
     setattr(A, name, keep_f)
     ok(f'어디서 고장 나든 앞 화면의 안내를 멈춤({name})', B.load(W.p(L, 'view.json'))['accounts']['a1']['rec']['stop'] is True)
 T9 = at(12, 9)
-GOOD = {'notes': [{'on': 'MARKET', 'app': 'stance', 'k': '중립'}]}
+GOOD = {'made': T9.isoformat(), 'notes': [{'on': 'MARKET', 'app': 'stance', 'k': '중립'}]}
 ok('다 읽었으면 막지 않음', W.unread(facts(T9), GOOD, T9) == [])
 old_f = facts(T9)
 old_f['feeds']['radar']['at'] = at(4, 9).isoformat()
 old_m = facts(T9)
 old_m['feeds']['macro']['ok'] = False
 ok('실적이나 대세 답을 못 읽었으면 막음', W.unread(None, GOOD, T9) and W.unread({}, GOOD, T9) and W.unread(old_f, GOOD, T9) and W.unread(facts(T9), None, T9) and W.unread(facts(T9), {'notes': []}, T9))
+ok('게시판이 하루 넘게 묵었거나 만든 때를 모르면 막음', W.unread(facts(T9), {**GOOD, 'made': at(11, 6).isoformat()}, T9) and W.unread(facts(T9), {'notes': GOOD['notes']}, T9))
 ok('토요일에 볼 매크로는 막지 않음', W.unread(old_m, GOOD, T9) == [])
 L, H = world()
 pu = B.load(W.p(L, 'purpose.json'))

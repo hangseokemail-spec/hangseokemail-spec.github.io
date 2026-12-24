@@ -246,6 +246,12 @@ def unread(facts, board, now):
     bad = [x for x in F.stale(facts, now.isoformat()) if x.split(':')[0] in ('calendar', 'radar', 'press')] if isinstance(facts, dict) and isinstance(facts.get('facts'), list) else ['사실 파일을 읽지 못함']
     if not any(n.get('on') == 'MARKET' and n.get('app') == 'stance' and n.get('k') for n in (board.get('notes') if isinstance(board, dict) else None) or []):
         bad.append('대세 협의체의 답을 읽지 못함')
+    try:
+        old = now - ts(board['made']) > dt.timedelta(hours=26)      # 게시판은 날마다 한 번 넘게 새로 만듦
+    except (KeyError, TypeError, ValueError):
+        old = True
+    if old:
+        bad.append('앱끼리 나누는 게시판이 하루 넘게 묵음')
     return bad
 
 
