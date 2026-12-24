@@ -949,7 +949,7 @@ class Ahead(unittest.TestCase):
         text = render.answer(STOCK, s, d, council.fallback(STOCK, s, d), None, self.see(s, d))
         self.assertLess(text.index('사세요'), text.index('답이 바뀌는 때'))
         self.assertLess(text.index('답이 바뀌는 때'), text.index('회사 가치  '))
-        self.assertIn('지금보다 2.0% 낮은 가격, 한 달 안에 하루라도 그럴 가능성', text)
+        self.assertIn('지금보다 2.0% 낮은 가격, 비슷하게 출렁이던 회사가 과거 한 달 안에 이만큼 움직인 일은 100번 중', text)
 
     def test_chance(self):
         v = watch.shake(self.CALM)
