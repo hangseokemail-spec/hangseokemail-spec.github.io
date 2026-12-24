@@ -143,7 +143,9 @@ def main(px, out):
     P["v"] = M.verdict_from(dec, ((P.r12_1.fillna(0) < 0) & (P.r21.fillna(0) < 0)).values)
     B = P[P.v.isin(["매수", "분할매수"])]
     with Pool() as pool:
-        R = pd.concat(pool.map(one, [(t, i, px, list(zip(g.date, g.v))) for i, (t, g) in enumerate(B.groupby("t"))], chunksize=4))
+        got = pool.map(one, [(t, i, px, list(zip(g.date, g.v))) for i, (t, g) in enumerate(B.groupby("t"))], chunksize=4)
+    R = pd.concat([x for x in got if len(x)], ignore_index=True)     # 상장한 지 얼마 안 돼 셀 것이 없는 종목은 빈 표라 날짜 칸이 글자로 바뀜
+    R["date"] = pd.to_datetime(R.date); print("신호 계산 끝", len(R), f"{time.time() - t0:.0f}s", flush=True)
     per = {"앞 2012~2022": ("2012", SPLIT), "앞-1 2012~2017": ("2012", "2018-01-01"), "앞-2 2018~2022": ("2018-01-01", SPLIT), "뒤 2023~": (SPLIT, "2100")}
     res = {"made": pd.Timestamp.now(tz="Asia/Seoul").isoformat(timespec="minutes"), "last": str(R.date.max().date()), "tickers": int(R.t.nunique()), "universe": len(uni),
            "signals": int(len(R.drop_duplicates(["date", "t"]))), "low_now_pct": round(R.drop_duplicates(["date", "t"]).low.mean() * 100, 2), "table": {}, "low_only": {}, "room": {}}
