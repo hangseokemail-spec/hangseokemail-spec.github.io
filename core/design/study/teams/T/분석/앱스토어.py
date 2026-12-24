@@ -36,7 +36,7 @@ def get(u, **p):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument('out'); a.add_argument('--n', type=int, default=40); a.add_argument('--shots', type=int, default=3); a.add_argument('--cc', default='kr', choices=['kr', 'us']); a.add_argument('--only', nargs='*'); a.add_argument('--skip', nargs='*', default=[], help='이미 받은 목록.jsonl. 거기 있는 앱은 다시 뽑지 않는다'); a = a.parse_args()
+    a.add_argument('out'); a.add_argument('--n', type=int, default=40); a.add_argument('--shots', type=int, default=3); a.add_argument('--cc', default='kr', choices=['kr', 'us']); a.add_argument('--only', nargs='*'); a.add_argument('--skip', nargs='*', default=[], help='이미 받은 목록.jsonl. 거기 있는 앱은 다시 뽑지 않는다'); a.add_argument('--hot', nargs='*', default=['free'], choices=['free', 'paid', 'grossing'], help='인기로 볼 순위. 유료 앱은 유료끼리 짝짓는다'); a.add_argument('--words', default='', help='평범한 앱을 찾을 낱말을 더한다(쉼표로)'); a = a.parse_args()
     os.makedirs(f'{a.out}/그림', exist_ok=True); today = dt.date.today(); rows, jobs = [], []; seen = {json.loads(l)['id'][3:] for p in a.skip for l in open(p, encoding='utf-8')}
     chart = {}; todo = {g: v for g, v in GENRES.items() if not a.only or g in a.only}
     for g, (gid, _) in todo.items():
@@ -45,11 +45,11 @@ def main():
             chart[g, k] = [x['id']['attributes']['im:id'] for x in (e if isinstance(e, list) else [e])]
     charted = {i for v in chart.values() for i in v}
     for g, (gid, terms) in todo.items():
-        top = chart[g, 'topfreeapplications']; info = {}
+        top = list(dict.fromkeys(i for k in a.hot for i in chart[g, f'top{k}applications'])); info = {}
         for i in range(0, len(top), 50):
             for x in get('https://itunes.apple.com/lookup', id=','.join(top[i:i + 50]), country=a.cc).json()['results']: info[str(x['trackId'])] = x
         pool = {}
-        for t in terms[a.cc].split(','):
+        for t in dict.fromkeys(filter(None, (terms[a.cc] + ',' + a.words).split(','))):
             for x in get('https://itunes.apple.com/search', term=t, country=a.cc, entity='software', limit=200).json()['results']:
                 if str(gid) in x['genreIds']: pool[str(x['trackId'])] = x
             time.sleep(5)  # 1분에 20번 넘게 물으면 막힌다
@@ -60,14 +60,15 @@ def main():
         hot = [i for i in top if i in info and i not in seen and len(info[i]['screenshotUrls']) >= a.shots][:a.n]
         left, mate, day = [i for i in plain if i not in seen], {}, lambda x: dt.date.fromisoformat(x['releaseDate'][:10]).toordinal()
         for h in sorted(hot, key=lambda i: hashlib.md5(i.encode()).hexdigest()):
-            if left: m = min(left, key=lambda i: abs(day(pool[i]) - day(info[h]))); left.remove(m); mate[m] = h
+            same = [i for i in left if bool(pool[i].get('price')) == bool(info[h].get('price'))]
+            if same: m = min(same, key=lambda i: abs(day(pool[i]) - day(info[h]))); left.remove(m); mate[m] = h
         for side, ids, src in (('인기', hot, info), ('평범', list(mate), pool)):
             for i in ids:
                 seen.add(i); x = src[i]; fs = [f'그림/{i}-{j + 1}.jpg' for j in range(a.shots)]
                 jobs += [(re.sub(r'/\d+x\d+bb\.\w+$', '/1200x1200bb.jpg', u), f'{a.out}/{f}') for u, f in zip(x['screenshotUrls'], fs)]
                 pick = [{'by': '평가수', 'value': x.get('userRatingCount', 0), 'of': f'앱스토어 {a.cc}', 'n': None, 'on': str(today)}]
                 if x.get('userRatingCount'): pick.append({'by': '별점', 'value': round(x['averageUserRating'], 3), 'of': f'앱스토어 {a.cc}', 'n': None, 'on': str(today)})
-                if side == '인기': pick.insert(0, {'by': '순위', 'value': top.index(i) + 1, 'of': f'앱스토어 {a.cc} 무료 {g}', 'n': len(top), 'on': str(today)})
+                if side == '인기': pick[:0] = [{'by': '순위', 'value': chart[g, f'top{k}applications'].index(i) + 1, 'of': f"앱스토어 {a.cc} {dict(free='무료', paid='유료', grossing='매출')[k]} {g}", 'n': len(chart[g, f'top{k}applications']), 'on': str(today)} for k in a.hot if i in chart[g, f'top{k}applications']]
                 rows.append({'id': f'as-{i}', 'side': side, 'group': g, 'pair': f'as-{mate.get(i, i)}', 'name': x['trackName'], 'maker': x['sellerName'], 'url': x['trackViewUrl'].split('?')[0], 'pick': pick,
                              'since': x['releaseDate'][:10], 'updated': x['currentVersionReleaseDate'][:10], 'shot': '스토어 홍보 그림', 'push': None, 'price': x.get('price'), 'files': fs})
         print(g, '찾은 앱', len(pool), '평범 후보', len(plain), '인기 후보', len(hot), flush=True)
