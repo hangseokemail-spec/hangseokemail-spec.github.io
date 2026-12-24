@@ -5,6 +5,7 @@
   disk.py clean  --hours 48 [--dry]                      실행기 사용자 몫 /tmp·<뿌리>/tmp 항목 중 그 시간 넘게 안 바뀐 것 지움
                                                           (지금 열린 파일이 있는 항목은 건너뜀 — /proc/*/fd 확인)
   disk.py dedupe                                          같은 저장소 사본끼리 똑같은 git 객체를 하드 링크로 합침(watch도 매번)
+  disk.py share [--dry]                                   저장소 사본이 백업 거울의 git 객체를 빌려 쓰게 해 겹친 몫을 비움(watch도 매번)
   disk.py watch  --out core/ops/disk.json                매시 df. 80% 넘으면 휴대폰 한 줄(하루 한 번), 90% 넘으면 72시간 지난
                                                           임시 파일 정리 + 허브 core/signal/hq/inbox/ 에 '즉시' 편지(하루 한 번)
 
@@ -227,6 +228,68 @@ def dedupe_clones():
     return {'n': n, 'gb': round(freed / GB, 2)}
 
 
+def share_objects(min_mb=60, dry=False):
+    """저장소 사본들이 백업 거울(<뿌리>/backup/mirror/<저장소>.git)의 git 객체를 빌려 쓰게 함(objects/info/alternates).
+    거울에 있는 객체는 사본에서 덜어 내고, 거울에 없는 것(아직 못 올린 커밋 포함)은 사본에 그대로 남긴다.
+    하드 링크(dedupe_clones)는 묶음(pack)이 똑같아야만 합쳐지는데 사본마다 다르게 받아 거의 안 합쳐졌다(12/24: 사본 22GB 중 절반이 .git).
+    사본을 쓰는 작업이 있으면(저장소 잠금) 건너뛰고 다음 시각에 다시 본다. 거울이 사라지면 runner.ensure_repo가 사본을 새로 받는다."""
+    import fcntl
+    base, rep = os.path.join(ROOT, 'repos', 'all'), {'n': 0, 'gb': 0, 'busy': 0, 'bad': []}
+    hub = 'hangseokemail-spec.github.io'
+    todo = [(os.path.join(base, n), n.split('@')[0], 'repo-' + n) for n in (sorted(os.listdir(base)) if os.path.isdir(base) else [])
+            if '@' in n and not n.endswith('.new')]
+    todo.append((os.path.join(ROOT, 'hub'), hub, 'control'))
+    freed = 0
+    for d, repo, lock in todo:
+        objs = os.path.join(d, '.git', 'objects')
+        src = os.path.join(ROOT, 'backup', 'mirror', repo + '.git', 'objects')
+        if not os.path.isdir(objs) or not os.path.isdir(src):
+            continue
+        alt = os.path.join(objs, 'info', 'alternates')
+        try:
+            with open(alt, encoding='utf-8') as f:
+                linked = src in f.read().split('\n')
+        except OSError:
+            linked = False
+        before = sum(k for k, _ in du_k(objs, 0)[-1:])
+        if before < min_mb * 1024:
+            continue
+        if dry:
+            print(f'(시험) {os.path.basename(d)}: .git 객체 {before // 1024}MB · 거울 빌려 쓰기 {"이미 함" if linked else "아직"}')
+            rep['n'] += 1
+            continue
+        os.makedirs(os.path.join(ROOT, 'state', 'locks'), exist_ok=True)
+        with open(os.path.join(ROOT, 'state', 'locks', lock.replace('/', '_') + '.lock'), 'w') as lf:
+            # 실행기 작업으로 돌 때 이 파일이 든 사본의 잠금은 실행기가 우리 몫으로 이미 쥐고 있다
+            if not (os.environ.get('RUNNER_TMP') and os.path.realpath(d) == os.path.realpath(HUB)):
+                try:
+                    fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except OSError:
+                    rep['busy'] += 1
+                    continue
+            try:
+                # 거울이 정리(gc)될 때도 사본이 기대는 객체를 지우지 않게
+                subprocess.run(['git', '-C', os.path.dirname(src), 'config', 'gc.pruneExpire', 'never'], check=True, capture_output=True)
+                if not linked:
+                    os.makedirs(os.path.dirname(alt), exist_ok=True)
+                    with open(alt, 'a', encoding='utf-8') as f:
+                        f.write(src + '\n')
+                r = subprocess.run(['git', '-C', d, '-c', 'pack.threads=1', '-c', 'pack.windowMemory=64m', '-c', 'core.packedGitLimit=128m',
+                                    '-c', 'core.bigFileThreshold=16m', 'repack', '-a', '-d', '-l', '-q'], capture_output=True, text=True, timeout=1200)
+                ok = r.returncode == 0 and subprocess.run(['git', '-C', d, 'rev-list', '--objects', '--quiet', 'HEAD'], capture_output=True, timeout=600).returncode == 0
+            except (OSError, subprocess.SubprocessError):
+                ok = False
+        after = sum(k for k, _ in du_k(objs, 0)[-1:])
+        freed += before - after
+        rep['n'] += 1
+        if not ok:
+            rep['bad'].append(os.path.basename(d))
+        print(f'{os.path.basename(d)}: .git 객체 {before // 1024}MB → {after // 1024}MB{"" if ok else " (끝까지 못 함)"}', flush=True)
+    rep['gb'] = round(freed / 1024 / 1024, 2)
+    print(f"거울 빌려 쓰기 {rep['n']}개 · {rep['gb']}GB 비움 · 쓰는 중이라 건너뜀 {rep['busy']} · 못 함 {len(rep['bad'])}")
+    return rep
+
+
 def pushed_clean(repo):
     """커밋 안 한 파일·안 올린 커밋·stash가 하나도 없는 사본인가(확인이 안 되면 거짓)."""
     def out(*a):
@@ -314,6 +377,7 @@ def watch(a):
     gb = dead_bundles()
     clones = clean_clones()
     linked = dedupe_clones()
+    shared = share_objects()
     if df('/')['pct'] >= 85:   # npm 내려받기 캐시는 다시 받으면 되는 것(12/23 약 1GB)
         cache = os.path.join(ROOT, 'home', '.npm', '_cacache')
         if os.path.isdir(cache) and not any(o.startswith(cache) for o in open_paths()):
@@ -332,6 +396,8 @@ def watch(a):
         rec['clones'] = clones
     if linked['gb']:
         rec['dedupe'] = linked
+    if shared['gb'] or shared['bad']:
+        rec['share'] = shared
     if d['pct'] >= 90:
         rec['level'] = 'high'
         rec['clean'] = clean(72)
@@ -400,6 +466,7 @@ def main():
     c = sp.add_parser('clean'); c.add_argument('--hours', type=float, default=48); c.add_argument('--dry', action='store_true'); c.add_argument('--prefix', action='append', help='이 이름으로 시작하는 항목만(여러 번)')
     w = sp.add_parser('watch'); w.add_argument('--out', required=True)
     sp.add_parser('dedupe')
+    h = sp.add_parser('share'); h.add_argument('--dry', action='store_true'); h.add_argument('--min-mb', type=int, default=60)
     a = ap.parse_args()
     if a.cmd == 'survey':
         survey(a)
@@ -407,6 +474,8 @@ def main():
         clean(a.hours, a.dry, a.prefix)
     elif a.cmd == 'dedupe':
         dedupe_clones()
+    elif a.cmd == 'share':
+        share_objects(a.min_mb, a.dry)
     else:
         watch(a)
 
