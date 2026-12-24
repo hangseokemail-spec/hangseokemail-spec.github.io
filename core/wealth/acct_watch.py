@@ -171,7 +171,11 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
                 who = {'stance': '대세 협의체', 'regime': '시장국면'}[n['app']]
                 put(q, a, 'app:' + n['app'], 'now' if n['app'] == 'stance' else 'week', n['k'], tell(say('시장 국면', f'{who}의 답이 바뀌었습니다: {n["k"]}')), now, True)
         w = (purpose.get('accounts') or {}).get(a) or {}
-        put(q, a, 'purpose', 'now', digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v'), i.get('asked')] for i in w.get('items') or []]]), tell(say('석스님 말씀', '이 계좌의 목적이 바뀌었습니다.')), now, True)
+        items = w.get('items') or []
+        new, e = digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v')] for i in items]]), q.get(f'{a}|purpose')      # 짐작을 '그대로 맞다'고 확인만 하신 것은 바뀐 것이 아님
+        if e and e['val'] == digest([w.get('kind'), w.get('line'), [[i.get('k'), i.get('v'), i.get('asked')] for i in items]]):      # 확인 여부까지 넣어 셈하던 옛 기준은 조용히 바꿔 적음
+            e['val'] = new
+        put(q, a, 'purpose', 'now', new, tell(say('석스님 말씀', '이 계좌의 목적이 바뀌었습니다.')), now, True)
 
 
 def settle(L, q, weeks, hub, now):
