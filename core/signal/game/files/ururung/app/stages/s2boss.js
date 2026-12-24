@@ -4,7 +4,7 @@ import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} 
 import {Guard,late,lateRun,keep,off,rockFall} from '../boss.js';import {shoot} from '../mobs.js';import {blastSoon} from '../brains.js';import {chunk,blade,icicle} from './s2ice.js';
 const PARTS=[{n:'왼 날개',ang:1.25,at:[1.2,3.5,-.15],lean:-.5,add:'gust'},{n:'오른 날개',ang:-1.25,at:[-1.2,3.5,-.15],lean:.5,add:'hail'},{n:'얼음 왕관',ang:0,at:[0,3.9,.3],lean:0,add:'twin'}];
 export class Boss extends Guard{
- constructor(){const g=X.M.owl.scene;if(!g.userData.fit){fit(g,4.6);g.userData.fit=1}super({model:g,h:4.6,r:1.6,turn:3.2,parts:PARTS,hp:950,size:1,pats:['blades','dive','blades','dive']});this.go=5;this.sp=2.8;this.fl=0;this.alt=.35;this.w1=.5;
+ constructor(){const g=X.M.owl.scene;if(!g.userData.fit){fit(g,4.6);g.userData.fit=1}super({model:g,h:4.6,r:1.6,turn:3.2,parts:PARTS,hp:820,size:1,pats:['blades','dive','blades','dive']});this.go=5;this.sp=2.8;this.fl=0;this.alt=.35;this.w1=.5;
   // 뼈 없이 날개를 접고 편다: 몸통에서 먼 점일수록 크게 돈다
   this.un={a:{value:0},b:{value:0}};for(const m of this.mats){const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.uniforms.wa=this.un.a;s.uniforms.wb=this.un.b;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wa,wb;').replace('#include <begin_vertex>','vec3 transformed=vec3(position);float ww=max(0.,abs(position.x)-WX);float sg=sign(position.x);transformed.y+=sin(wa)*ww;transformed.x-=sg*(1.-cos(wa))*ww;transformed.z-=wb*ww;'.replaceAll('WX',this.wx().toFixed(4)))};m.customProgramCacheKey=()=>'owl'}}
  wx(){let w=1;X.M.owl.scene.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();w=o.geometry.boundingBox.max.x}});return w*.34}

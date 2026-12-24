@@ -16,7 +16,7 @@ export function landUpd(dt){const me=X.me,fx=X.fx;for(const o of X.land){o.t+=dt
 const CR=[{k:'L',n:'왼 어깨',ang:1.25,add:'charge'},{k:'R',n:'오른 어깨',ang:-1.25,add:'ring'},{k:'H',n:'이마',ang:0,add:'sweep'}];
 const B=MOVES.boss;
 export class Boss extends Guard{
- constructor(){const g=X.M.boss;if(!g.fit){fit(g.scene,5.4);g.fit=1}super({model:g.scene,clips:g.animations,h:5.4,parts:CR,pats:['slam','rocks']});for(const b of['LeftHand','RightHand'])this.bones[b].scale.setScalar(1.6);this.bones.Head.scale.setScalar(1.15);this.play('roar',B.roar)}
+ constructor(){const g=X.M.boss;if(!g.fit){fit(g.scene,5.4);g.fit=1}super({model:g.scene,clips:g.animations,h:5.4,parts:CR,hp:840,pats:['slam','rocks']});for(const b of['LeftHand','RightHand'])this.bones[b].scale.setScalar(1.6);this.bones.Head.scale.setScalar(1.15);this.play('roar',B.roar)}
  pts(){const f=fwd(this.yaw),s=V(f.z,0,-f.x);for(const c of this.cr){if(!c.on)continue;const p=c.m.position;this.bone(B.bones[c.k],p);const o=B.off[c.k];p.addScaledVector(s,o[0]).addScaledVector(f,o[2]);p.y+=o[1];this.gem(c,c.k=='L'?-.6:c.k=='R'?.6:0)}}
  faint(){this.play('slam',B.down,{fade:.08})}
  last(){for(const o of[...X.land])drop(o)}
