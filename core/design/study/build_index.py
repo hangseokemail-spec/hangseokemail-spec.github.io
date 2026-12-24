@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """디자인 연구 골라 보기 한 장(index.html)을 만든다.  쓰기: python3 build_index.py [연구 폴더]
-읽는 것: elements/*/card.json, specimens/{app,ppt,game}/*, teams/*/grid-제안.json
+읽는 것: elements/*/card.json, specimens/{app,ppt,game,mag}/*, ai-tells/best/*(세 판을 버틴 발표 자료), frames/*(작품 한 벌의 틀), teams/*/grid-제안.json
 카드가 늘거나 바뀌면 다시 돌린다. 자료는 파일 안에 JSON으로 들어가고 그림은 상대 경로로 필요할 때만 부른다."""
 import json, re, sys, colorsys
 from pathlib import Path
@@ -81,7 +81,7 @@ for f in sorted(ROOT.glob('elements/*/card.json')):
     items.append(it)
 names = {i['id']: i['name'] for i in items}
 
-for kind in ('app', 'ppt', 'game'):
+for kind in ('app', 'ppt', 'game', 'mag'):
     for b in sorted((ROOT / 'specimens' / kind).glob('*')):
         if not b.is_dir() or b.name[0] in '._':
             continue
@@ -91,7 +91,7 @@ for kind in ('app', 'ppt', 'game'):
         for html in many or [b / 'index.html']:
             v = n.get('시안', {}).get(html.name, {}) if many else {}
             sit = str(n.get('상황', '')).split('.')[0].split(':')[0].strip()
-            sit = sit if sit in SIT else ('play' if kind == 'game' else 'glance')
+            sit = sit if sit in SIT else {'game': 'play', 'mag': 'stage' if b.name.startswith(('seokonomy', 'nova-2')) else 'read'}.get(kind, 'glance')
             it = dict(id=kind + '/' + b.name + (f'-{html.stem}' if many else ''), field=kind, sit=[sit], con=[], spec=1, live='', pics=[], vals=[])
             t = re.search(r'<title>([^<]+)', html.read_text()) if html.is_file() else None
             topic = re.sub(r'\(.*?\)', '', str(n.get('내용', ''))).strip()
@@ -110,15 +110,50 @@ for kind in ('app', 'ppt', 'game'):
                 continue
             els = v.get('els') or n.get('els') or []
             it['els'] = [e for e in els if e in names]
-            it['use'] = n.get('물음', '')
-            it['avoid'] = n.get('약한 점', '') if isinstance(n.get('약한 점', ''), str) else ' '.join(n['약한 점'])
-            for k in ('짜임', '첫눈', '누름 수', '다른 상황 판과 무엇이 다른가', '바꾼 것', '장마다 하는 일'):
+            it['use'] = n.get('물음') or n.get('지면', '')
+            weak = n.get('약한 점') or n.get('지는 곳') or ''
+            it['avoid'] = weak if isinstance(weak, str) else ' '.join(weak)
+            for k in ('짜임', '첫눈', '누름 수', '다른 상황 판과 무엇이 다른가', '바꾼 것', '첫 1초', '다시 펼칠 까닭', '바꾼 것과 이유', '바깥 평가로 고침', '장마다 하는 일'):
                 x = v.get(k) or n.get(k)
                 if isinstance(x, list):
                     it['vals'] += [[f'{i}장' if k.startswith('장마다') else f'{k} {i}', s] for i, s in enumerate(x, 1)]
                 elif x:
                     it['vals'].append([k, str(x)])
             items.append(it)
+
+# 상 받은 작품과 세 판을 이어 버틴 발표 자료(L팀). 장마다 버틴 것만 deck.pptx에 있다
+BEST = {'신제품': ('persuade', '주전자는 가만히 있고 해만 돈다', '비교표와 소음, 무게가 빠졌다. 실제로 쓰려면 뒤에 표 한 장을 붙인다'),
+        '회사소개': ('persuade', '네 장 모두 판지가 주인공이다', '연락할 곳과 정할 것을 담은 4장은 다섯 번 고쳐도 져서 뺐다'),
+        '사업보고': ('report', '빵과 접시가 곧 숫자다', '정할 것을 담은 4장은 다섯 번 고쳐도 져서 뺐다. 사업보고 2장의 숫자는 도형이라 값을 바꾸면 다시 그려야 한다'),
+        '수업': ('teach', '빛을 받은 것만 보인다', '표지는 다섯 번 고쳐도 져서 뺐다. 물관과 체관, 확인 문제도 빠졌다'),
+        '연구발표': ('report', '노랑은 볕, 검정은 그늘. 덮인 넓이가 그늘 비율이다', '표지는 온전히 놓은 재즈 포스터에 졌다. 벤치 수치와 분석 방법이 빠졌다'),
+        '행사안내': ('stage', '강이 숫자와 차트와 시간표가 된다', '표지는 온전히 놓은 재즈 포스터에 졌다. 구역 넷과 오는 길이 빠졌다')}
+for n, (sit, idea, weak) in BEST.items():
+    b = ROOT / 'ai-tells/best' / n
+    shots = [p for p in b.glob('*.jpg') if p.stem.isdigit()]
+    if shots:
+        items.append(dict(id='best/' + n, name=f'{n}: {idea}', field='ppt', sit=[sit], con=[], spec=1, live='', use=idea, avoid=weak, els=[],
+                          pics=pics(shots), file=rel(b / 'deck.pptx'), vals=[['시험', '상 받은 작품과 이름을 가리고 견준 세 판을 이어 버텼다. 심판이 AI라서 훌륭하다는 증거는 아니다'], ['폴더', f'ai-tells/best/{n}']]))
+
+# 작품 한 벌의 틀. 상황과 내용이 없으므로 '완성본·틀' 줄에만 선다
+for f in sorted(ROOT.glob('frames/*/card.json')):
+    d, b = json.loads(f.read_text()), f.parent
+    shots = list(b.glob('demo-*.jpg')) or None
+    p = pics(shots) if shots else [[rel(b / 'demo.jpg'), *Image.open(b / 'demo.jpg').size]] if (b / 'demo.jpg').is_file() else []
+    if not p:
+        warn.append(f'{b.name}: 틀 그림이 없어 뺌')
+        continue
+    c, g = d.get('color') or {}, d.get('grid') or {}
+    vals = [['색', ', '.join(f"{x.get('role')} {x.get('hex')} {x.get('area')}%" for x in c.get('roles', []))], ['섞는 법', c.get('mix', '')],
+            ['끝까지 유지하는 것', ', '.join(x.get('what', '') for x in d.get('keep', []))], ['장마다 바뀌는 것', ', '.join(map(str, d.get('change', [])))],
+            ['뼈대', ' · '.join(str(g[k]) for k in ('ratio', 'margin', 'split') if g.get(k))]]
+    it = dict(id=b.name, name=d['name'], field=d['field'], sit=[], con=[], fr=1, site=d.get('site', ''), url=d.get('url', ''), seen=bool(d.get('seen')),
+              use=d.get('use', ''), avoid=d.get('avoid', ''), measured=d.get('measured', ''), pics=p, vals=[[k, str(v)] for k, v in vals if v])
+    if (b / 'demo.html').is_file():
+        it['live'] = rel(b / 'demo.html')
+    if (b / 'demo.pptx').is_file():
+        it['file'] = rel(b / 'demo.pptx')
+    items.append(it)
 
 seen_n = {}
 for it in items:  # 이름이 같은 완성본은 판 번호로 가르고, 작업 메모는 화면에 내지 않는다
@@ -253,7 +288,7 @@ button,a{font:inherit;color:inherit;background:none;border:0;padding:0;text-alig
 const $=s=>document.querySelector(s),D=JSON.parse($('#data').textContent),A=D.items,G=D.grid,BY=Object.fromEntries(A.map(i=>[i.id,i]));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SIT={glance:['훑기','매일 몇 초 훑는 사람에게'],decide:['결정','하나를 정하려는 사람에게'],explore:['탐색','궁금해서 파고드는 사람에게'],read:['읽기','혼자 읽는 사람에게'],report:['보고','이미 아는 회의 참석자에게'],teach:['설명','처음 듣는 사람에게'],persuade:['설득','마음을 움직이고 싶은 사람에게'],stage:['무대','멀리서 보는 사람에게'],play:['놀이','놀면서 만지는 사람에게']};
-const CON={one:['숫자','숫자 하나를'],compare:['비교','둘 이상의 차이를'],trend:['변화','시간에 따른 변화를'],rank:['순위','순위를'],part:['비중','전체 속 비중을'],process:['과정','순서와 과정을'],relation:['관계','관계와 구조를'],place:['위치','위치와 지도를'],range:['범위','확률과 범위를'],list:['목록','목록과 상태를'],text:['긴 글','긴 글을'],image:['사진','사진과 물건을'],spec:['완성본','같은 내용으로 끝까지 만든 완성본을']};
+const CON={one:['숫자','숫자 하나를'],compare:['비교','둘 이상의 차이를'],trend:['변화','시간에 따른 변화를'],rank:['순위','순위를'],part:['비중','전체 속 비중을'],process:['과정','순서와 과정을'],relation:['관계','관계와 구조를'],place:['위치','위치와 지도를'],range:['범위','확률과 범위를'],list:['목록','목록과 상태를'],text:['긴 글','긴 글을'],image:['사진','사진과 물건을'],spec:['완성본','끝까지 만든 완성본과 작품 한 벌의 틀을']};
 const FLD={all:'전체',app:'앱',ppt:'발표',game:'게임',mag:'잡지'};
 const S={sit:'glance',con:'one',f:'all',id:null,page:0,big:false,sl:0};
 const inF=(i,f=S.f)=>f=='all'||i.field==f;
@@ -261,7 +296,7 @@ const inF=(i,f=S.f)=>f=='all'||i.field==f;
 const memo={};
 function list(s,c,f=S.f){const k=s+'.'+c+'.'+f;if(memo[k])return memo[k];
  let o=[];
- if(c=='spec')o=A.filter(i=>i.spec&&(!s||i.sit.includes(s)));
+ if(c=='spec')o=A.filter(i=>(i.spec||i.fr)&&(!s||i.sit.includes(s)));
  else{const cells=Object.keys(G).filter(k=>{const[a,b]=k.split('.');return(!s||a==s)&&(!c||b==c)}).flatMap(k=>G[k]);
   const ids=[...cells.map(x=>x[1][0]),...cells.flatMap(x=>x[1].slice(1)),...A.filter(i=>!i.spec&&(!s||i.sit.includes(s))&&(!c||i.con.includes(c))).map(i=>i.id)];
   o=[...new Set(ids)].map(i=>BY[i]).filter(Boolean);
@@ -282,7 +317,7 @@ function slides(box,i,W,H,big){const P=i.pics,n=P.length,p=P[Math.min(S.sl,n-1)]
   (!big&&n<2&&H-s.h>70?`<p class="say" style="${px(0,s.h+14,W,H-s.h-14)}">${esc(i.use)}</p>`:'')}
 const frame=(i,w)=>`<iframe title="${esc(i.name)}" src="${i.live}" style="transform:scale(${w/1366})"></iframe>`;
 const vert=s=>esc(s).replace(/\d+/g,m=>m.length<3?`<u>${m}</u>`:m);
-const spine=i=>{const m=i.name.match(/^(.*?)(?: —)(.*)$/);return`<span class="sp" style="background:${i.c[0]};color:${i.c[1]}"><span class="t">${m?vert(m[1])+`<i>${vert(m[2])}</i>`:vert(i.name)}</span><span class="f" style="background:${i.c[2]};color:${i.c[3]}">${i.spec?'완성':FLD[i.field]||'모두'}</span></span>`};
+const spine=i=>{const m=i.name.match(/^(.*?)(?: —)(.*)$/);return`<span class="sp" style="background:${i.c[0]};color:${i.c[1]}"><span class="t">${m?vert(m[1])+`<i>${vert(m[2])}</i>`:vert(i.name)}</span><span class="f" style="background:${i.c[2]};color:${i.c[3]}">${i.spec?'완성':i.fr?'틀':FLD[i.field]||'모두'}</span></span>`};
 let pages=[[]];
 function shelf(keep){const el=$('#shelf'),L=list(S.sit,S.con),W=830;
  // 몇 장 안 되면 같은 상황의 다른 디자인을 이어 꽂는다
@@ -343,7 +378,7 @@ function open(from){const i=BY[S.id];S.big=true;$('#big').classList.add('open');
 const pool=()=>{const L=list(S.sit,S.con);return L.length>1?L:pages.flat()};
 function close(){S.big=false;$('#big').classList.remove('open');$('#show').innerHTML='';draw('one');$('#open').focus({preventScroll:true})}
 function step(d){const L=pool(),k=L.findIndex(i=>i.id==S.id);S.id=L[(k+d+L.length)%L.length].id;S.sl=0;if(S.big)open();else draw('one')}
-async function copy(b){const i=BY[S.id],t=`${i.name}\n${(i.spec?'specimens':'elements')}/${i.id}\n`+i.vals.map(v=>v[0]+': '+v[1]).join('\n')+(i.spec?'':`\n쓰면 안 될 때: ${i.avoid}`);let ok=true;
+async function copy(b){const i=BY[S.id],t=`${i.name}\n${i.fr?'frames/':i.spec?(i.id.startsWith('best/')?'ai-tells/':'specimens/'):'elements/'}${i.id}\n`+i.vals.map(v=>v[0]+': '+v[1]).join('\n')+(i.spec?'':`\n쓰면 안 될 때: ${i.avoid}`);let ok=true;
  try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
  b.textContent=ok?'복사했습니다':'복사하지 못했습니다'}
 let sx=null,swiped=false;
@@ -379,6 +414,6 @@ if(document.fonts)document.fonts.ready.then(()=>shelf(true));
 '''
 out = PAGE.replace('/*DATA*/', data).replace('/*TEXTFIT*/', fit)
 (ROOT / 'index.html').write_text(out)
-print(f"요소 {sum('spec' not in i for i in items)}장, 본보기 {sum('spec' in i for i in items)}개, {len(out) // 1024}KB → {ROOT / 'index.html'}")
+print(f"요소 {sum('spec' not in i and 'fr' not in i for i in items)}장, 틀 {sum('fr' in i for i in items)}장, 본보기 {sum('spec' in i for i in items)}개, {len(out) // 1024}KB → {ROOT / 'index.html'}")
 for w in warn:
     print('알림', w)

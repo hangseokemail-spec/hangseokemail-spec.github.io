@@ -54,6 +54,9 @@ class Trace(unittest.TestCase):
         self.assertEqual(T.share_in('도입률은 5.4%이고 매출은 12% 늘었다'), [5.4])
         self.assertEqual(T.share_in('고객의 12%가 쓰고 있다'), [12.0])
         self.assertEqual(T.share_in('기업의 매출이 12% 늘었다'), [])
+        self.assertEqual(T.share_in('고객 가구 가운데 유료 구독이 1월 2.7%에서 11월 6.1%로 늘었다'), [2.7, 6.1])
+        self.assertEqual(T.share_in('AI를 쓰는 기업 비율은 9%다'), [9.0])
+        self.assertEqual(T.share_in('기업 가운데 구독 매출이 큰 곳은 이익이 줄었고 주가가 크게 내려 연초보다 12% 낮다'), [])
 
     def test_map(self):
         ps = T.pieces()
