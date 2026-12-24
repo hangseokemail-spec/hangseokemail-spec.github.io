@@ -180,12 +180,19 @@ def build(o, cfg):
         raise ValueError(f'계산이 틀어진 회사가 {len(broken)}곳입니다({", ".join(broken[:5])})')
     con = {t: ((v.get('read') or {}).get('brief') or '') for i in range(8) for t, v in read(os.path.join(HUB, 'fund', f'g{i}.json')).items()}
     why = {t: v['hchk'] for i in range(8) for t, v in read(os.path.join(HUB, 'fund', f'g{i}.json')).items() if v.get('hchk')}
+    snag = {t: v['gd'][4][1] for i in range(8) for t, v in read(os.path.join(HUB, 'fund', f'g{i}.json')).items() if len(v.get('gd') or []) > 4 and v['gd'][4][0] == 'bad'}
     for r in rows:                                          # 가격은 맞지만 어닝콜 확인이 남은 회사(펀더멘털 why=moat, 12/24 석스님 결정). 화면이 따로 모아 보인다
         x = listed[r['t']]
         if 'buy' in r and r['buy']['a'] == 'wait' and r['f'] == 'wait' and x.get('why') == 'moat':
             r['mt'] = x.get('rd') or '가격은 맞지만 어닝콜 확인이 아직 끝나지 않았습니다.'
             r['ms'] = x.get('rd1')                         # 좁은 칸에 쓰는 짧은 말(브리프)
             r['mk'] = x.get('rk')                          # none·old는 아직 읽지 않음, split·check는 읽었지만 통과 못 함
+        if 'buy' in r and r['buy']['a'] == 'wait' and r['f'] == 'wait' and x.get('why') in council.WAITS:
+            r['w'] = x['why']                              # 무엇을 기다리는지(가격, 어닝콜, 실적). 화면과 텔레그램은 이 말로 나눠 답한다(12/24 석스님)
+            if x['why'] == 'quality' and snag.get(r['t']):
+                r['ws'] = snag[r['t']]                     # 실적에서 걸린 항목 한 문장
+        if 'buy' in r and x.get('buy_px'):
+            r['bp'] = x['buy_px']                          # 살 만한 가격. 거리와 가까운 순서를 셈할 때 쓴다(odd면 화면에 적지 않는다)
         if 'buy' in r and x.get('est'):
             r['est'] = 1                                   # 주식 수를 추정해 계산한 회사. 답과 가격 옆에 "추정"을 적는다
         if 'buy' in r and x.get('hc'):

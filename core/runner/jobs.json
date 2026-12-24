@@ -466,7 +466,36 @@
      "paths": [
       "chart/tools/**",
       "chart/data/model/**"
-     ]
+     ],
+     "exclude": [
+      "chart/tools/tests/**",
+      "chart/tools/api_commit.py",
+      "chart/tools/band_bt.py",
+      "chart/tools/band_bt2.py",
+      "chart/tools/claude_api.py",
+      "chart/tools/grade.py",
+      "chart/tools/ic.py",
+      "chart/tools/intraday.py",
+      "chart/tools/kiwoom_xcheck.py",
+      "chart/tools/live.py",
+      "chart/tools/live_loop.py",
+      "chart/tools/monthly.py",
+      "chart/tools/packets.py",
+      "chart/tools/papers.py",
+      "chart/tools/practice_c.py",
+      "chart/tools/practice_d.py",
+      "chart/tools/retrain_sepa.py",
+      "chart/tools/sayo_api.py",
+      "chart/tools/sell_bt.py",
+      "chart/tools/sepa_test.py",
+      "chart/tools/turn_stats.py",
+      "chart/tools/watch_auto.py",
+      "chart/tools/weekly.py",
+      "chart/tools/weekly_api.py",
+      "chart/tools/xsig_gate.py",
+      "chart/tools/xsig_track.py"
+     ],
+     "exclude_why": "12/24 차트 계산 멈춤 스레드: engine·fetch·top10_hist·sayo가 import하지 않는 백테스트·도구 파일만 올라와도 전 종목을 다시 셈하던 것"
     }
    ],
    "watch_after_ok": "21:00",
