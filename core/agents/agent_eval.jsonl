@@ -86,3 +86,15 @@
 {"at": "2026-12-23T18:47+09:00", "id": "cards-20261223-1p", "who": "pickle", "minutes": 4, "verdict": "채택", "note": "리서치 카드 4장, 숫자 대조 2/2 통과. 고칠 것: 본문에 투자의견이 있는데 '의견 없음'이라 적음, 숫자의 대상(인프라 전체인지 에너지만인지)을 좁혀 적음"}
 {"at": "2026-12-23T18:47+09:00", "id": "cards-20261223-1m", "who": "muse", "minutes": 2, "verdict": "채택", "note": "리서치 카드 4장, 숫자 대조 2/2 통과"}
 {"at": "2026-12-23T18:47+09:00", "id": "cards-20261223-1d", "who": "dot", "minutes": null, "verdict": "늦음", "note": "리서치 카드 일감 결과 없음 — 재촉함"}
+{"at": "2026-12-24T08:27+09:00", "id": "m-20261222-etf-첫화면", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
+{"at": "2026-12-24T08:27+09:00", "id": "m-20261222-가판대-탭디자인", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
+{"at": "2026-12-24T08:29+09:00", "id": "grok-x-20261224", "who": "grok", "minutes": null, "verdict": "안 옴", "note": "[그록X] 20261224 없음 — 06:40까지 없음 · 넘김 grok→gpt(grok-x-20261224-gpt)"}
+{"at": "2026-12-24T16:31+09:00", "id": "m-20261222-etf-첫화면", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-24T16:31+09:00", "id": "m-20261223-국면-탭채우기", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
+{"at": "2026-12-24T16:31+09:00", "id": "m-20261223-레이더-그림설계", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
+{"at": "2026-12-24T16:38+09:00", "id": "m-20261223-국면-탭채우기", "who": "gemini", "minutes": 7, "verdict": null, "note": "뮤즈 보류 대신(공개 길) — 결과 core/agents/tasks/out/m-20261223-국면-탭채우기-sub.gemini.md"}
+{"at": "2026-12-24T17:19+09:00", "id": "m-20261222-etf-첫화면", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
+{"at": "2026-12-24T17:19+09:00", "id": "m-20261223-레이더-그림설계", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-24T17:48+09:00", "id": "hk-hk_20261223_2226", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 38건, 그날 60건"}
+{"at": "2026-12-24T17:48+09:00", "id": "hk-hk_20261224_1744", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 20건, 그날 20건"}
+{"at": "2026-12-24T17:49+09:00", "id": "m-20261223-레이더-그림설계", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}

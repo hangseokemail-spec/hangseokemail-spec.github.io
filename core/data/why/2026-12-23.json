@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-23",
+ "made": "2026-12-24 06:17",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "NVDA",
+   "chg": 4.28,
+   "why": "트럼프 대통령이 AI 칩 수출통제 법안 서명에 유보적인 태도를 보였고, 스페이스X가 내년 약 2,500억 달러어치 칩을 살 것이라는 보도(NYT)가 겹치면서 전날 4.6% 하락분을 되돌렸다.",
+   "src": [
+    "Invezz|https://invezz.com/news/2026/12/23/why-nvidia-shares-are-rebounding-on-wednesday/",
+    "Investing.com|https://www.investing.com/news/stock-market-news/why-is-nvidia-stock-rallying-today-93CH-5102825"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  },
+  {
+   "t": "SMCI",
+   "chg": 5.47,
+   "why": "전날 AI·반도체 급락 뒤 저가 매수세가 들어오며 엔비디아·델 같은 AI 하드웨어 종목과 함께 올랐다. 최근 한 주 상승률은 29%다.",
+   "src": [
+    "24/7 Wall St|https://www.aol.com/articles/super-micro-computer-surged-29-195713000.html"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  },
+  {
+   "t": "DIS",
+   "chg": 2.11,
+   "why": "모건스탠리가 AI 충격에 강한 종목으로 꼽고 니덤이 목표주가를 135달러에서 160달러로 올리면서 장중 134.60달러로 52주 고점을 새로 썼다.",
+   "src": [
+    "Motley Fool|https://www.fool.com/coverage/stock-market-today/2026/12/23/stock-market-midday-dec-23-markets-edge-higher-disney-sets-new-52-week-high/",
+    "MarketBeat|https://www.marketbeat.com/instant-alerts/price-walt-disney-nyse-dis-sets-new-12-month-high-after-analyst-upgrade-2026-12-23/"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  },
+  {
+   "t": "ANT",
+   "chg": 10.91,
+   "why": "제프리스·시티 등이 매수 의견과 목표주가(165달러·185달러)를 재확인하고 새 모델 출시 소식이 더해지면서, 나스닥100 편입 뒤 이틀간의 하락에서 반등했다.",
+   "src": [
+    "GuruFocus|https://www.gurufocus.com/news/9269262/ant-shares-rise-9-as-jefferies-reaffirms-favored-rating",
+    "TalkMarkets|https://talkmarkets.com/article/why-anthropic-shares-are-rallying-over-9-on-wednesday"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  }
+ ],
+ "note": "섹터는 브리프 Chart 탭 몫"
+}

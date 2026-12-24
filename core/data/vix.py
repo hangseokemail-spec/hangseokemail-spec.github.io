@@ -58,8 +58,13 @@ def overlay_pool(off):
             fixed.append((r['date'], c, o))
             r['close'] = o
             r['adjclose'] = o
+    have = {r['date'] for r in rows}
+    lost = [d for d in sorted(off) if rows and rows[0]['date'] < d < rows[-1]['date'] and d not in have]
+    for d in lost:   # 야후가 비운 거래일(12/22)은 공식 종가로 줄을 새로 넣는다 — 빠진 채 두면 하루·1주 변화가 이틀 치로 계산된다
+        rows.append(dict({k: None for k in rows[-1]}, date=d, close=off[d], adjclose=off[d], volume=0, div=0, split=0))
+        fixed.append((d, None, off[d]))
     if fixed:
-        P.write_bars(path, rows)
+        P.write_bars(path, sorted(rows, key=lambda r: r['date']))
     return fixed
 
 
@@ -80,7 +85,10 @@ def build(hub):
             hist.append([d, round(off[d], 2), 'cboe'])
         else:
             hist.append([d, round(c, 2), 'yahoo'])
-    hist = hist[-KEEP:]
+    have = {h[0] for h in hist}
+    if hist:   # 야후가 비운 날(12/22)은 공식값으로 메운다
+        hist += [[d, round(v, 2), 'cboe'] for d, v in off.items() if hist[0][0] < d < hist[-1][0] and d not in have]
+    hist = sorted(hist)[-KEEP:]
     if not hist:
         print('VIX: 풀·야후 모두 비어 카드 그대로')
         return 1

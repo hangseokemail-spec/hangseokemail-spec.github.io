@@ -384,8 +384,9 @@ def state(cfg, asof=None, px=PX, closed=()):
     bear_on, spy_dd = m.bear()
     dd, m12, spy12, n1y = m.stats()
     lv = m.live()
+    dd1 = dd if lv['낙폭'] is None else lv['낙폭']   # ①은 실전 시작 뒤 고점부터(12/24 석스님). 시작 전·시작일 시세 결측이면 더 엄한 전체 고점으로
     trip = {
-        '① 대세 하락 아닌데 −30% 이하': bool(dd <= DD_NORMAL and not bear_on),
+        '① 대세 하락 아닌데 −30% 이하': bool(m._reached(dd1, DD_NORMAL) and not bear_on),
         '② 12개월이 SPY보다 10%p 넘게 뒤짐': bool(m12 is not None and m12 - spy12 < -0.10),
         '③ 1년 권고 40번 초과': bool(n1y is not None and n1y > 40),
     }
@@ -404,7 +405,7 @@ def state(cfg, asof=None, px=PX, closed=()):
         '국면': {'대세 하락(사전 정의)': bear_on, 'SPY 252일 고점 대비 %': round(spy_dd * 100, 1), '낙폭 한도': '−40%' if bear_on else '−30%'},
         '틀릴 조건': {**trip, '실전 시작': LIVE_START, '실전 시작 뒤 모델 낙폭 %': p1(lv['낙폭']), '실전 시작 뒤 고점일': lv['고점일'], '한도 도달 이력': lv['이력'], **({'실전 시작 결측': lv['결측']} if lv.get('결측') else {}),
                   '모델 고점 대비 %': p1(dd), '모델 12개월 %': p1(m12), 'SPY 12개월 %': p1(spy12), '1년 권고 수': n1y,
-                  '① 재는 기준': '2006년부터 돌린 모델 전체 고점(실전 시작 뒤 기준으로 바꿀지는 석스님 확인 대기) — 실전 시작 뒤 낙폭·이력은 모델 값 참고, 실제 계좌 아님'},
+                  '① 재는 기준': ('실전 시작 뒤 모델 고점(12/24 석스님)' if lv['낙폭'] is not None else '모델 전체 고점(실전 시작 뒤 값이 없어 대신 씀)') + ' — 모델 값, 실제 계좌 아님. 전체 고점 대비는 참고로 함께 실음'},
         '경계': edge,
         '주문': orders,
         '_sig': {'held': m.held, 'ax': {t: m.W.get(t) for t in m.axis}, 'tgt': {t: round(w, 4) for t, w in m.tgt.items()}},
@@ -439,9 +440,9 @@ def trip_line(v):
 
 
 def bil_line(v):
-    """규칙이 낸 단기채 몫이 헌장 상한(평시 20%)을 넘는 주에만 한 줄 — 몫은 바꾸지 않음(12/22 D3 확인 대기)."""
+    """규칙이 낸 단기채 몫이 헌장 상한(평시 20%)을 넘는 주에만 한 줄 — 몫은 바꾸지 않음(상한은 이 몫에 적용 안 함, 12/24 석스님)."""
     w = v['모델 몫']['규칙'].get('BIL', 0)
-    return f"단기채 {pct(w)}%는 v2 규칙이 낸 몫 — 헌장의 단기채 상한(20·30%)과 다름, 석스님 확인 대기" if w > 0.20 + 1e-9 else ''
+    return f"단기채 {pct(w)}%는 v2 규칙이 낸 몫 — 헌장의 단기채 상한(20·30%)은 적용하지 않음(12/24 석스님)" if w > 0.20 + 1e-9 else ''
 
 
 def order_sheet(s, transition=False):

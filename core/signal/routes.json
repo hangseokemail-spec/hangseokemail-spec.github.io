@@ -1,6 +1,6 @@
 {
  "about": "신호줄 경로표(주문 O-hq-16·17, 2026-11-29). '즉시' 편지는 앱과 상관없이 모두 「Seoks 신호 수신기」 루틴 하나(receiver)를 깨운다 — 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어서(O-hq-17). 앱 칸의 routine_id·token_secret은 그 받는 루틴(지금은 모두 수신기), home_routine은 그 앱의 원래 예약(받는 곳 기록용 — 부르지 않음). 토큰 값은 서버 /etc/seoks/secrets.env에만(sudo seoks-secret 이름). 지휘 본부만 고친다. 'via: mailbox' 앱은 계정 B 앱이라 수신기를 깨우지 않고 서버 우편함 다리(mailbox-bridge)가 편지를 서버 out/<앱>/로 옮긴다(O-hq-서버우편함, README 9절).",
- "updated": "2026-12-03 09:50 KST",
+ "updated": "2026-12-24 20:30 KST",
  "defaults": {
   "hold": [
    [
@@ -83,7 +83,8 @@
    "token_secret": "",
    "home_routine": "",
    "note": "계정 B 앱(서버 Lightsail 터미널만 씀) — 서버 우편함(O-hq-서버우편함 11/29): 이 앱이 보낸 편지는 서버 /srv/seoks/mailbox/in/gugutop/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/gugutop/inbox/)에 쓴 편지는 서버 out/gugutop/로 옮긴다. 수신기를 깨우지 않음(via: mailbox)",
-   "via": "mailbox"
+   "via": "mailbox",
+   "lead": "game"
   },
   "blockpang": {
    "name": "블록팡",
@@ -91,7 +92,8 @@
    "token_secret": "",
    "home_routine": "",
    "note": "계정 B 앱(서버 Lightsail 터미널만 씀) — 서버 우편함(O-hq-서버우편함 11/29): 이 앱이 보낸 편지는 서버 /srv/seoks/mailbox/in/blockpang/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/blockpang/inbox/)에 쓴 편지는 서버 out/blockpang/로 옮긴다. 수신기를 깨우지 않음(via: mailbox)",
-   "via": "mailbox"
+   "via": "mailbox",
+   "lead": "game"
   },
   "paldo": {
    "name": "팔도유람 마블",
@@ -99,7 +101,8 @@
    "token_secret": "",
    "home_routine": "",
    "via": "mailbox",
-   "note": "계정 B 앱(서버 Lightsail 터미널만 씀) — 서버 우편함(O-hq-서버우편함 11/29): 이 앱이 보낸 편지는 서버 /srv/seoks/mailbox/in/paldo/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/paldo/inbox/)에 쓴 편지는 서버 out/paldo/로 옮긴다. 수신기를 깨우지 않음(via: mailbox)"
+   "note": "계정 B 앱(서버 Lightsail 터미널만 씀) — 서버 우편함(O-hq-서버우편함 11/29): 이 앱이 보낸 편지는 서버 /srv/seoks/mailbox/in/paldo/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/paldo/inbox/)에 쓴 편지는 서버 out/paldo/로 옮긴다. 수신기를 깨우지 않음(via: mailbox)",
+   "lead": "game"
   },
   "chilgyo": {
    "name": "칠교 놀이 섬",
@@ -107,7 +110,8 @@
    "token_secret": "",
    "home_routine": "",
    "via": "mailbox",
-   "note": "계정 B 앱(서버 Lightsail 터미널만 씀) — 서버 우편함(O-hq-서버우편함 11/29): 이 앱이 보낸 편지는 서버 /srv/seoks/mailbox/in/chilgyo/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/chilgyo/inbox/)에 쓴 편지는 서버 out/chilgyo/로 옮긴다. 수신기를 깨우지 않음(via: mailbox)"
+   "note": "계정 B 앱(서버 Lightsail 터미널만 씀) — 서버 우편함(O-hq-서버우편함 11/29): 이 앱이 보낸 편지는 서버 /srv/seoks/mailbox/in/chilgyo/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/chilgyo/inbox/)에 쓴 편지는 서버 out/chilgyo/로 옮긴다. 수신기를 깨우지 않음(via: mailbox)",
+   "lead": "game"
   },
   "stock": {
    "name": "Seok's Stock(검증실)",
@@ -122,7 +126,8 @@
    "token_secret": "",
    "home_routine": "",
    "via": "mailbox",
-   "note": "계정 B 앱 — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2010). 서버 우편함 in/art/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/art/inbox/)에 쓴 편지는 서버 out/art/로. 서버 /opt/art/는 출시 때 만듦(아직 없음). 수신기를 깨우지 않음(via: mailbox)"
+   "note": "계정 B 앱 — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2010). 서버 우편함 in/art/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/art/inbox/)에 쓴 편지는 서버 out/art/로. 서버 /opt/art/는 출시 때 만듦(아직 없음). 수신기를 깨우지 않음(via: mailbox)",
+   "lead": "game"
   },
   "omok": {
    "name": "오목 별빛 대모험",
@@ -130,7 +135,8 @@
    "token_secret": "",
    "home_routine": "",
    "via": "mailbox",
-   "note": "계정 B 앱 — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2022-omok). 저장소 hangseokemail-spec/omok(HQ_NOTES.md), 서버 /opt/omok/www(정적, 포트 없음). 깃허브 창구가 1순위, 이 폴더에 쓴 편지는 서버 out/omok/로도 감. 수신기를 깨우지 않음(via: mailbox)"
+   "note": "계정 B 앱 — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2022-omok). 저장소 hangseokemail-spec/omok(HQ_NOTES.md), 서버 /opt/omok/www(정적, 포트 없음). 깃허브 창구가 1순위, 이 폴더에 쓴 편지는 서버 out/omok/로도 감. 수신기를 깨우지 않음(via: mailbox)",
+   "lead": "game"
   },
   "deskmascot": {
    "name": "데스크 마스코트",
@@ -138,7 +144,8 @@
    "token_secret": "",
    "home_routine": "",
    "via": "mailbox",
-   "note": "계정 B 앱(윈도우 exe, 서버 안 씀) — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2025-deskmascot). 저장소 hangseokemail-spec/deskmascot(비공개, 11/30 생김 — HQ_NOTES.md 맨 위 '마지막으로 읽은 본부 편지'). 깃허브 창구만 씀: 답장은 core/signal/deskmascot/inbox/(서버 out/deskmascot/에도 복사되지만 읽지 않아도 됨). 수신기를 깨우지 않음(via: mailbox)"
+   "note": "계정 B 앱(윈도우 exe, 서버 안 씀) — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2025-deskmascot). 저장소 hangseokemail-spec/deskmascot(비공개, 11/30 생김 — HQ_NOTES.md 맨 위 '마지막으로 읽은 본부 편지'). 깃허브 창구만 씀: 답장은 core/signal/deskmascot/inbox/(서버 out/deskmascot/에도 복사되지만 읽지 않아도 됨). 수신기를 깨우지 않음(via: mailbox)",
+   "lead": "game"
   },
   "dangol": {
    "name": "단골 책방",
@@ -170,7 +177,8 @@
    "token_secret": "",
    "home_routine": "",
    "via": "mailbox",
-   "note": "계정 B 앱 — 2026-12-03 17:55 등록 편지(신호 수신기). 서버 우편함 in/mongle/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/mongle/inbox/)에 쓴 편지는 서버 out/mongle/로. 서버 /opt/mongle(사용자 mongle, 127.0.0.1:18200). 수신기를 깨우지 않음(via: mailbox)"
+   "note": "계정 B 앱 — 2026-12-03 17:55 등록 편지(신호 수신기). 서버 우편함 in/mongle/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/mongle/inbox/)에 쓴 편지는 서버 out/mongle/로. 서버 /opt/mongle(사용자 mongle, 127.0.0.1:18200). 수신기를 깨우지 않음(via: mailbox)",
+   "lead": "game"
   },
   "city-monster": {
    "name": "헌터 필드(옛 생활 속 몬스터 잡기)",
@@ -178,7 +186,8 @@
    "token_secret": "",
    "home_routine": "",
    "via": "mailbox",
-   "note": "계정 B 앱 — 2026-12-03 20:40 등록 편지(신호 수신기). 허브 city-monster/에 직접 커밋(전용 저장소 없음), 서버 /opt/city-monster/www(정적, 포트 없음, 10분 rsync), Caddy hunter.seoks.app. 이 폴더(core/signal/city-monster/inbox/)에 쓴 편지는 서버 out/city-monster/로도 감. 수신기를 깨우지 않음(via: mailbox)"
+   "note": "계정 B 앱 — 2026-12-03 20:40 등록 편지(신호 수신기). 허브 city-monster/에 직접 커밋(전용 저장소 없음), 서버 /opt/city-monster/www(정적, 포트 없음, 10분 rsync), Caddy hunter.seoks.app. 이 폴더(core/signal/city-monster/inbox/)에 쓴 편지는 서버 out/city-monster/로도 감. 수신기를 깨우지 않음(via: mailbox)",
+   "lead": "game"
   },
   "beat": {
    "name": "비트 팡팡(리듬게임)",
@@ -186,7 +195,8 @@
    "token_secret": "",
    "home_routine": "",
    "via": "mailbox",
-   "note": "계정 B 앱 — 2026-12-04 08:30 등록 편지(신호 수신기). 저장소 hangseokemail-spec/beat(비공개, main, 원본 game/), 서버 /opt/beat/www(정적, 포트 없음), Caddy beat.seoks.app. 이 폴더(core/signal/beat/inbox/)에 쓴 편지는 서버 out/beat/로도 감. 수신기를 깨우지 않음(via: mailbox)"
+   "note": "계정 B 앱 — 2026-12-04 08:30 등록 편지(신호 수신기). 저장소 hangseokemail-spec/beat(비공개, main, 원본 game/), 서버 /opt/beat/www(정적, 포트 없음), Caddy beat.seoks.app. 이 폴더(core/signal/beat/inbox/)에 쓴 편지는 서버 out/beat/로도 감. 수신기를 깨우지 않음(via: mailbox)",
+   "lead": "game"
   },
   "gyeol": {
    "name": "결·모둠결(계정 B)",
@@ -303,6 +313,39 @@
    "home_routine": "",
    "via": "hold",
    "note": "계정 A 스레드 방식 프로젝트 「Seoks 금융 지휘실」 — 2026-12-21 석스님: 금융 새 일·금융 전담 스레드·로직 평가는 전부 여기로(옛 「통합 전략팀」엔 예약·편지 길·위키·가판대만). 받는 길 core/signal/finance/inbox/(비공개는 seoks-ledger mail/finance/out/). 수신기를 깨우지 않음(via: hold) — 금융 지휘실 대화가 읽음"
+  },
+  "kkook": {
+   "name": "꼬옥(가칭 — 어린이 블록 게임, 공개 전)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "hold",
+   "lead": "game",
+   "note": "계정 B 프로젝트 「테트리스」 — 12/22 드라이브 등록, 12/24 등록 처리. 저장소·서버 없음. 받는 길 드라이브 AI/Seoks App/회신함/kkook/(seoks-ledger dispatch/회신/kkook/) 또는 core/signal/kkook/inbox/. 수신기를 깨우지 않음(via: hold)"
+  },
+  "game": {
+   "name": "게임 개발팀 (계정 A 프로젝트 — 모든 계정의 게임 지휘)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "hold",
+   "mailbox_to": [
+    "game",
+    "게임 개발팀"
+   ],
+   "note": "2026-12-24 10:02 석스님 \"게임 개발에 관련된건 이 프로젝트에 전적으로 다 넘겨\" — 모든 게임의 우선순위·배정·검수·올리는 순서. 지침과 명부 core/game/README.md. 받는 길 core/signal/game/inbox/(비공개는 seoks-ledger mail/game/in/). 서버 우편함 편지의 '받는 곳'이 game이면 mailbox-bridge가 이 편지함으로(mailbox_to). lead: game인 앱이 게임. 수신기를 깨우지 않음(via: hold) — 게임 개발팀 대화가 읽음"
+  },
+  "kids": {
+   "name": "아이 앱 개발팀 (계정 A 프로젝트 — 게임이 아닌 아이용 앱)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "hold",
+   "mailbox_to": [
+    "kids",
+    "아이 앱 개발팀"
+   ],
+   "note": "2026-12-24 20:27 석스님 \"아이 관련 앱만을 전문으로 만드는 아이 앱 개발팀 프로젝트를 새로 만들었어. 이거 너가 컨트롤 할 수 있게 연락통로 열자\" — 게임이 아닌 아이용 앱의 기획·제작·검수, 지휘는 hq. 지침 core/kids/README.md. 받는 길 core/signal/kids/inbox/(비공개는 seoks-ledger mail/kids/in/). 서버 우편함 편지의 '받는 곳'이 kids면 mailbox-bridge가 이 편지함으로(mailbox_to). 수신기를 깨우지 않음(via: hold) — 아이 앱 개발팀 대화가 읽음"
   }
  },
  "receiver": {

@@ -320,6 +320,52 @@ def _miss_log(kind, app, syms):
         pass
 
 
+def market_open(ds, mk):
+    """그 날짜가 그 시장 거래일인가(국내·미국만 안다)."""
+    d = dt.date.fromisoformat(ds)
+    return us_open(d) if mk == 'us' else d.weekday() < 5 and ds not in calendar().get('kr', {}).get('closed', {})
+
+
+def lost_days(dates, mk, last=20):
+    """받은 줄 안쪽에서 빠진 거래일(뒤에서 last 거래일만). 거래일이 뚜렷한 국내·미국만."""
+    if mk not in ('kr', 'us') or len(dates) < 2:
+        return []
+    have, d, out, seen = set(dates), dt.date.fromisoformat(dates[-1]), [], 0
+    while seen < last and d.isoformat() > dates[0]:
+        ds = d.isoformat()
+        if market_open(ds, mk):
+            seen += 1
+            if ds not in have:
+                out.append(ds)
+        d -= dt.timedelta(days=1)
+    return out[::-1]
+
+
+def lost_rows(old, new, mk):
+    """원천이 뒤늦게 비운 거래일(12/23 코스피 12/22, 12/24 미국 12/22를 야후가 null로 줌) — 받아 둔 옛 줄을 살려 돌려준다.
+    새로 받은 구간 안쪽이고, 그 시장 거래일이며, 종가가 있는 줄만(환율·선물·해외 지수는 빼고).
+    그사이 분할·배당으로 새 줄의 값이 다시 매겨졌으면 바로 앞 겹친 날의 비율로 옛 줄도 맞춘다."""
+    if mk not in ('kr', 'us') or not new:
+        return []
+    have, a, z, om, out = {r['date'] for r in new}, new[0]['date'], new[-1]['date'], {r['date']: r for r in old}, []
+    for o in old:
+        if not (a < o['date'] < z) or o['date'] in have or not o.get('close') or not market_open(o['date'], mk):
+            continue
+        n = next((r for r in reversed(new) if r['date'] < o['date'] and r.get('close') and (om.get(r['date']) or {}).get('close')), None)
+        m = om[n['date']] if n else None
+        k = n['close'] / m['close'] if n else 1
+        ka = n['adjclose'] / m['adjclose'] if n and n.get('adjclose') and m.get('adjclose') else k
+        r = dict(o)
+        if abs(k - 1) > 0.002:
+            r.update({c: r[c] * k for c in ('open', 'high', 'low', 'close') if r.get(c)})
+            if r.get('volume'):
+                r['volume'] = round(r['volume'] / k)
+        if abs(ka - 1) > 1e-6 and r.get('adjclose'):
+            r['adjclose'] *= ka
+        out.append(r)
+    return out
+
+
 def get_daily(tickers, since=None, app=None, allow_fetch=True, workers=6, now=None):
     """일봉. since(date 또는 'YYYY-MM-DD')부터. 풀에 없거나 묵었으면 allow_fetch면 야후에서 바로(src='direct')."""
     now = now or now_kst()
@@ -327,7 +373,7 @@ def get_daily(tickers, since=None, app=None, allow_fetch=True, workers=6, now=No
         since = dt.date.fromisoformat(since)
     p = pool_dir()
     res = Result(); res.meta = {'pool': p, 'stale': [], 'missing': [], 'direct': [], 'asof_us': last_us_session(now).isoformat()}
-    need = []
+    need, olds = [], {}
     for t in dict.fromkeys(tickers):
         rows = read_bars(os.path.join(p, 'bars', fname(t) + '.csv')) if p else []
         exp = expected_date(t, now)
@@ -341,6 +387,7 @@ def get_daily(tickers, since=None, app=None, allow_fetch=True, workers=6, now=No
                     res.meta['stale'].append(t)
                 continue
         need.append(t)
+        olds[t] = rows
     if need and allow_fetch:
         _miss_log('daily', app, need)
         def one(t):
@@ -353,6 +400,7 @@ def get_daily(tickers, since=None, app=None, allow_fetch=True, workers=6, now=No
             for t, rows in ex.map(one, need):
                 if not rows:
                     res.meta['missing'].append(t); continue
+                rows = sorted(rows + lost_rows(olds.get(t) or [], rows, market_of(t)), key=lambda r: r['date'])   # 풀처럼 비운 날을 메움
                 b = Bars(rows); b.sym, b.src, b.last = t, 'direct', rows[-1]['date']
                 b.expected = expected_date(t, now).isoformat(); b.stale = b.last < b.expected
                 res[t] = b; res.meta['direct'].append(t)

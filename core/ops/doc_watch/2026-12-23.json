@@ -1,0 +1,259 @@
+{
+ "date": "2026-12-23",
+ "made_at": "2026-12-23T21:32+09:00",
+ "docs": [
+  "core/NOW.md",
+  "core/brief/RUN-digest.md",
+  "CLAUDE.md",
+  "chart/CLAUDE.md",
+  "core/brief/RUN-front.md",
+  "core/brief/RUN-judge.md",
+  "core/etf/README.md",
+  "core/radar/README.md",
+  "core/regime/README.md",
+  "core/reports/README.md",
+  "core/share/README.md",
+  "stock/CLAUDE.md",
+  "core/design/study/README.md",
+  "core/design/study/ai-tells/best/README.md",
+  "core/skills/seoks-workroom-beat/SKILL.md",
+  "core/toss/README.md",
+  "core/polish/README.md",
+  "core/brief/RUN-weekly.md",
+  "core/evo/find/README.md",
+  "core/evo/README.md",
+  "core/regime/evo/README.md",
+  "core/design/study/skills/SKILL.md",
+  "core/skills/seoks-writing/SKILL.md",
+  "core/design/study/versus/README.md",
+  "core/design/README.md",
+  "ta/README.md",
+  "fund/README.md",
+  "core/pb/README.md",
+  "core/ui/README.md",
+  "tools/GUIDE.md"
+ ],
+ "missing_paths": [
+  {
+   "file": "core/brief/RUN-digest.md",
+   "path": "core/brief/rehearsal/ON"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/aggregate.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/api_commit.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/claude_api.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/engine.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/fab.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/features.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/grade.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/intraday.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/live_loop.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/minervini.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/model.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/retrain_sepa.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/sayo.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/sayo_api.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/sepa_test.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/top10.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/top10_hist.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/toss_check.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/turn_stats.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/universe.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/us_session.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/watch_auto.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/weekly_api.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/xref.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/xsig_gate.py"
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/share/answers/"
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/share/seen/"
+  },
+  {
+   "file": "core/radar/README.md",
+   "path": "radar/memo/"
+  },
+  {
+   "file": "core/reports/README.md",
+   "path": "core/seokonomy/hold/2026-12-12"
+  },
+  {
+   "file": "stock/CLAUDE.md",
+   "path": "core/auth.js"
+  },
+  {
+   "file": "stock/CLAUDE.md",
+   "path": "core/data.js"
+  },
+  {
+   "file": "stock/CLAUDE.md",
+   "path": "core/holdings.js"
+  },
+  {
+   "file": "stock/CLAUDE.md",
+   "path": "tools/agents/gpt_color_brief.md"
+  },
+  {
+   "file": "stock/CLAUDE.md",
+   "path": "tools/toss_check.py"
+  },
+  {
+   "file": "core/design/study/README.md",
+   "path": "tools/color.py"
+  },
+  {
+   "file": "core/design/study/README.md",
+   "path": "tools/eyes.py"
+  },
+  {
+   "file": "core/toss/README.md",
+   "path": "core/toss/live_check.json"
+  },
+  {
+   "file": "core/toss/README.md",
+   "path": "core/toss/shadow_ws.jsonl"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/brief/rehearsal/ON"
+  }
+ ],
+ "untested": [
+  "core/tools/fresh_propagate.py",
+  "fund/engine/capex.py",
+  "fund/engine/extra.py",
+  "fund/engine/pool.py",
+  "core/radar/code_cards.py",
+  "core/radar/events.py"
+ ],
+ "partial": false,
+ "conflicts": [
+  {
+   "file": "core/brief/RUN-front.md",
+   "rule": "윤문은 12/29 판까지 오퍼스가 맡고, 12/30~1/5 판은 소넷이 걸린 곳만 표시하며, 그 뒤에는 쓴 기자만 점검한다.",
+   "clash": "같은 파일의 윤문 절차와 core/brief/RUN-judge.md 2-1절은 날짜 조건 없이 'judge 등급' 윤문 기자가 글을 다시 쓰라고 한다.",
+   "fix": "두 파일의 '윤문 기자' 항목 앞에 '12/29 판까지'를 붙이고, 12/30~1/5 판(work 등급, 표시만)과 1/6 판 이후(쓴 기자 점검만)의 절차를 나눠 적는다."
+  },
+  {
+   "file": "core/evo/find/README.md",
+   "rule": "바꾸려면 겹치지 않는 결과 묶음이 6번 이상(과거 시험을 끝까지 넘은 재료가 들었으면 4번) 있어야 한다.",
+   "clash": "core/regime/evo/README.md는 시장 국면에 '새로 끝난 반등 10번 이상'을 요구한다. find/README.md에는 걸리는 시간 설명에만 10번이 나온다.",
+   "fix": "find/README.md 4절 1번 끝에 '시장 국면은 새로 끝난 반등 10번 이상'이라는 예외를 적는다."
+  }
+ ],
+ "tidy": [
+  {
+   "file": "CLAUDE.md",
+   "what": "글 점검 규칙이 「석스 글 거르기」의 check.py와 core/polish의 plain.py 두 갈래로 나란히 있어 어느 쪽이 기준인지 알기 어렵다.",
+   "fix": "두 줄을 하나로 합쳐 쓰기 전에 읽을 문서, 올리기 전에 돌릴 검사 순서, 서로 어긋날 때 우선할 쪽을 적는다."
+  },
+  {
+   "file": "core/design/study/README.md",
+   "what": "제목의 기간은 12/24 06:30까지인데 7절은 01:00에 멈춘다고 하며 06:30은 바뀌었다고 적었다.",
+   "fix": "제목의 종료 시각을 '12/24 01:00 KST'로 바꾸고 7절의 옛 시각 설명은 지운다."
+  },
+  {
+   "file": "core/brief/RUN-digest.md",
+   "what": "2번 항목은 리포트 카드를 '20쪽↑·미국'으로 설명하지만, 새 규칙은 쪽수와 상관없이 이미 만든 카드를 옮기라고 한다.",
+   "fix": "2번의 '(20쪽↑·미국)' 뒤에 '문을 거쳐 이미 카드가 된 것은 쪽수와 상관없이 옮긴다'를 덧붙인다."
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "what": "tools/engine.py 등 tools/ 경로 여러 개가 없는 경로로 잡혔다.",
+   "fix": "다른 저장소의 경로라면 저장소 이름을 함께 적고, 옮겼거나 지운 파일이라면 새 경로로 고치거나 줄을 지운다."
+  }
+ ],
+ "tests": [
+  {
+   "file": "core/tools/fresh_propagate.py",
+   "test_file": "core/tools/test_fresh_propagate.py",
+   "draft": "import sys, tempfile\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parent))\nimport fresh_propagate as f\n\nwith tempfile.TemporaryDirectory() as d:\n    p = Path(d) / 'a.json'\n    assert f.rj(p, default={'x': 0}) == {'x': 0}\n    f.wj(p, {'x': 1, '이름': '시험'})\n    assert f.rj(p) == {'x': 1, '이름': '시험'}\nprint('ok')\n"
+  },
+  {
+   "file": "core/radar/events.py",
+   "test_file": "core/radar/test_events.py",
+   "draft": "import sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parent))\nimport events as e\n\nassert e.h('a', 'b') == e.h('a', 'b')\nassert e.h('a', 'b') != e.h('a', 'c')\nprint('ok')\n"
+  }
+ ],
+ "cost": {
+  "calls": 1,
+  "usd": 0.1684
+ }
+}

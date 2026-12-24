@@ -65,7 +65,9 @@ def walkforward(ds, years=range(2012, 2027), quick=False):
         out["p_lin"] = lr.predict_proba(sc.transform(te[FEATS].fillna(med)))[:, 1]
         preds.append(out)
         print(Y, "시험", len(te), "학습", len(tr), f"{time.time() - t0:.0f}s", flush=True)
-    return pd.concat(preds)
+    P = pd.concat(preds)
+    P.attrs["rounds"] = 150 if quick else ROUNDS   # 경계를 정한 모델의 나무 수 — save()가 화면 모델과 같은지 본다
+    return P
 
 
 def report(P):
@@ -104,7 +106,7 @@ def verdict_from(dec, phase_down):
 
 def calibrate(P):
     """검증 기간 예측값 → 10분위 경계와 분위별 실제 성적(화면 '과거 같은 점수대 성적')."""
-    cal = {}
+    cal = {"rounds": P.attrs.get("rounds")}
     for tg in TGT:
         p = P["p_" + tg].values
         cuts = np.quantile(p, np.linspace(0.1, 0.9, 9)).tolist()
@@ -166,6 +168,10 @@ def clean(o):
 
 
 def save(models, cal, rep, imp, version=None, extra=None):
+    # 12/24: 화면 모델은 300그루인데 단계 경계는 150그루 예측으로 정해져 '매도'가 두 배 가까이 나왔다(core/council/2026-12-24-chart-bands)
+    used = {tg: m.num_trees() for tg, m in models.items()}
+    if any(n != cal.get("rounds") for n in used.values()):
+        raise SystemExit(f"점수를 내는 모델의 나무 수 {used}와 단계 경계를 정한 나무 수 {cal.get('rounds')}가 달라 저장하지 않음")
     os.makedirs(OUT, exist_ok=True)
     version = version or dt.date.today().isoformat()
     for tg, m in models.items():
@@ -177,11 +183,17 @@ def save(models, cal, rep, imp, version=None, extra=None):
     return meta
 
 
+def _model_text(tg):
+    with open(os.path.join(OUT, f"{tg}.txt"), encoding="utf-8") as f:   # newline 기본값 — CRLF도 LF로 읽힘
+        return f.read()
+
+
 def load():
     """저장된 모델과 그 모델이 배운 특징 목록(FEATS)을 함께 맞춘다 — features.py에 특징을 더해도 지금 모델은 그대로 돈다."""
     global FEATS
     meta = json.load(open(os.path.join(OUT, "meta.json")))
-    models = {tg: lgb.Booster(model_file=os.path.join(OUT, f"{tg}.txt")) for tg in meta["targets"]}
+    # 파일 이름을 넘기지 않고 글자로 읽어 넘긴다 — 윈도우 사본(집 PC)에서 줄바꿈이 CRLF로 바뀌면 LightGBM이 "Model format error"로 죽는다(12/24 heavy 두 번 실패)
+    models = {tg: lgb.Booster(model_str=_model_text(tg)) for tg in meta["targets"]}
     FEATS = list(meta["features"])
     return models, meta
 

@@ -107,10 +107,41 @@ def once_letter(hub, miss, upto):
     return f
 
 
+_BORN = {}
+_STATUS = {}
+
+
+def born_at(hub, name):
+    """작업이 작업표(jobs.json)에 처음 들어간 커밋 시각 — git이 없거나 못 찾으면 None(예전처럼 셈)."""
+    if name in _BORN:
+        return _BORN[name]
+    t = None
+    try:
+        import subprocess
+        r = subprocess.run(['git', 'log', '--format=%cI', '--reverse', '-S', f'"name": "{name}"', '--', 'core/runner/jobs.json'],
+                           cwd=hub, capture_output=True, text=True, timeout=60)
+        first = (r.stdout.split() or [None])[0]
+        t = dt.datetime.fromisoformat(first).astimezone(KST) if first else None
+        # 얕게 받은 사본(서버 실행기 --depth 1)이면 가장 옛 커밋이 '생긴 때'로 나온다 — 그 경계면 모름(None, 예전처럼 셈)
+        sh = os.path.join(hub, '.git', 'shallow')
+        if t and os.path.exists(sh):
+            b = subprocess.run(['git', 'log', '--format=%cI', '--reverse', '-1', '--', 'core/runner/jobs.json'], cwd=hub, capture_output=True, text=True, timeout=30)
+            bound = subprocess.run(['git', 'show', '-s', '--format=%cI'] + open(sh).read().split()[:1], cwd=hub, capture_output=True, text=True, timeout=30).stdout.strip()
+            if bound and t <= dt.datetime.fromisoformat(bound).astimezone(KST) + dt.timedelta(seconds=1):
+                t = None
+        st = (_STATUS.get('jobs') or {}).get(name) or {}
+        if st.get('init'):   # 실행기가 처음 본 때(runner_status에 init이 있으면 그것이 더 정확)
+            t = dt.datetime.fromisoformat(st['init'])
+    except Exception:
+        t = None
+    _BORN[name] = t
+    return t
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--days', type=int, default=7)
-    ap.add_argument('--grep', default='wealth,radar,top100,brief,seokonomy,stance,thesis,earn,criteria,fresh,flow,report-lens,report-card,research-hub,deploy,brain,memory')
+    ap.add_argument('--grep', default='*', help="쉼표로 이름 조각, '*'(기본) = 모든 작업 — 12/24 금융 총점검: 예전 목록에 chart·macro·morning·evo·pb·fund·regime·stock·ta·etf가 없어 실패가 안 보였음")
     ap.add_argument('--md')
     ap.add_argument('--max-per-day', type=float, default=8, help='하루 칸이 이보다 많은 작업(분 단위 감시)은 묶어 도는 게 정상이라 뺌')
     ap.add_argument('--hub', default=HUB)
@@ -119,9 +150,18 @@ def main():
     J = json.load(open(os.path.join(A.hub, 'core/runner/jobs.json')))
     jobs = J['jobs'] if isinstance(J, dict) else J
     st = json.load(open(os.path.join(A.hub, 'core/ops/runner_status.json')))
+    _STATUS.update(st)
     upto = dt.datetime.fromisoformat(st['checked_at'])
     runs = {}
     import runner_log
+    first_seen = {}   # 12/24: 창 앞 기록까지 봐서 '새 작업'인지 가림(주 1회 작업 macro-eia가 새 작업으로 숨던 것)
+    for r in runner_log.rows(A.hub, (upto - dt.timedelta(days=max(A.days + 2, 16))).date().isoformat()):
+        try:
+            t_ = dt.datetime.fromisoformat(r['start'])
+            if r.get('status') != 'missed' and (r['job'] not in first_seen or t_ < first_seen[r['job']]):
+                first_seen[r['job']] = t_
+        except Exception:
+            continue
     for r in runner_log.rows(A.hub, (upto - dt.timedelta(days=A.days + 2)).date().isoformat()):
         try:
             if r.get('status') == 'missed':   # watchdog이 적은 '안 돔' 줄은 실행이 아님
@@ -134,13 +174,19 @@ def main():
     if last and last.tzinfo and last > upto:
         upto = last
     keys = [k for k in A.grep.split(',') if k]
+    every = not keys or '*' in keys
     a = upto - dt.timedelta(days=A.days)
     rows = []
     for j in jobs:
         n = j.get('name', '')
-        if not j.get('cron') or j.get('once') or j.get('where') == 'cloud' or not any(k in n for k in keys):
+        if not j.get('cron') or j.get('where') == 'cloud' or j.get('enabled') is False or not (every or any(k in n for k in keys)):
             continue
-        ss = slots(j, a, upto - dt.timedelta(minutes=j.get('late_ok_min', 90)))
+        a_j = a
+        if not runs.get(n):   # 12/24: 기록에 한 번도 없는 작업은 작업표에 생긴 뒤의 칸만 센다(top100-daily-late가 만들기 전 칸까지 놓침으로 나옴)
+            born = born_at(A.hub, n)
+            if born and born > a_j:
+                a_j = born
+        ss = slots(j, a_j, upto - dt.timedelta(minutes=j.get('late_ok_min', 90)))
         if len(ss) > A.max_per_day * A.days:
             continue
         rr = sorted(runs.get(n, []))
@@ -149,7 +195,7 @@ def main():
             le = ((st.get('jobs') or {}).get(n) or {}).get('last_end')
             seen = max([x[0] for x in rr] + ([dt.datetime.fromisoformat(le)] if le else []), default=None)
             if ss and (seen is None or seen < ss[-1]):
-                rows.append((n, len(ss), [ss[-1]], [], '', ''))
+                rows.append((n, len(ss), [ss[-1]], [], '', '', ''))
             continue
         # audit_daily(12/23 B 실행기 — 금융 순환 남은 빈 곳 0740): 실행기는 칸마다 그대로 돌리되(daily 아님) 뒤 칸이 '예비'인 작업.
         # skip_if·'이미 됨'으로 끝나는 예비 칸이 아침 자리 다툼에 사라져도 그날 한 번 돌았으면 놓침이 아니다(brief-fringe-src 06:15·06:45 등)
@@ -167,22 +213,25 @@ def main():
             if not hit:
                 if not rr or rr[0][0] > s:  # 기록에 한 번도 없거나 첫 실행이 이 칸 뒤 — 새로 만든 작업일 수 있음(따로 셈)
                     never.append(s) if not rr else None
-                    if rr:
-                        continue
+                    if rr:   # 12/24: 작업표에 생긴 시각으로 가림 — 주 1회 작업(macro-eia)의 놓침·실패가 '새 작업'으로 숨던 것
+                        born = born_at(A.hub, n)
+                        if (born is None or born > s) and not (first_seen.get(n) and first_seen[n] < s):
+                            continue
                 miss.append(s)
             elif all(x[1] == 'fail' for x in hit):
                 fail.append(s)
         if miss or fail:
-            rows.append((n, len(ss), miss, fail, ('daily' if j.get('daily') else '예비 칸 — 하루 한 번' if day1 else ''), 'never' if not rr else ''))
+            rows.append((n, len(ss), miss, fail, ('daily' if j.get('daily') else '예비 칸 — 하루 한 번' if day1 else ''), 'never' if not rr else '',
+                         rr[-1][1] if rr else ''))
     rows.sort(key=lambda r: -(len(r[2]) + len(r[3])))
     out = [f'# 정시 칸 놓침 점검 — 기록 {upto:%m-%d %H:%M} KST까지 {A.days}일', '',
-           '| 작업 | 칸 | 놓침 | 실패 | 마지막 놓친 칸 | 비고 |', '|---|---|---|---|---|---|']
-    for n, k, m, f, d, nv in rows:
+           '| 작업 | 칸 | 놓침 | 실패 | 마지막 놓친 칸 | 비고 | 마지막 회차 |', '|---|---|---|---|---|---|---|']
+    for n, k, m, f, d, nv, ls in rows:
         last = max(m + f).strftime('%m-%d %H:%M')
         note = ' · '.join(x for x in (('하루 한 번' if d else ''), ('기록에 한 번도 없음' if nv else '')) if x)
-        out.append(f'| {n} | {k} | {len(m)} | {len(f)} | {last} | {note} |')
+        out.append(f'| {n} | {k} | {len(m)} | {len(f)} | {last} | {note} | {ls or "-"} |')
     if not rows:
-        out.append('| (없음) | | | | | |')
+        out.append('| (없음) | | | | | | |')
     om = once_misses(jobs, runs, upto, A.days)
     out += ['', f'## 한 번 작업(once) 놓침 — 창이 끝났는데 실행 기록 0', '', '| 작업 | once | once_until |', '|---|---|---|']
     out += [f'| {n} | {a} | {b} |' for n, a, b in om] or ['| (없음) | | |']

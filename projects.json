@@ -8,7 +8,7 @@
     {
       "id": "market",
       "name": "금융",
-      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 아침마다 그날 나온 글로벌 리서치를 한 장으로 쌓는 하루 1장 글로벌 리서치(비공개), 일요일 아침 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 지금 미국 시장이 어느 국면인지 가리는 시장 국면, 차트만 보고 살 때와 팔 때를 신호등으로 보는 타점, 회사가 버는 돈에 견줘 지금 값이 맞는지 재는 펀더멘털 저울, 지금 살 회사를 점수순으로 줄 세우는 석스 콜, 분기마다 큰손 구루들이 무엇을 사고팔았는지 보는 구루들의 생각, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계.",
+      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 아침마다 그날 나온 글로벌 리서치를 한 장으로 쌓는 하루 1장 글로벌 리서치(비공개), 일요일 아침 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 지금 미국 시장이 어느 국면인지 가리는 시장 국면, 차트만 보고 살 때와 팔 때를 신호등으로 보는 타점, 회사가 버는 돈에 비해 지금 주가가 적정한지 보는 펀더멘털 저울, 지금 살 회사를 점수순으로 보여 주는 석스 콜, 분기마다 큰손 구루들이 무엇을 사고팔았는지 보는 구루들의 생각, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계.",
       "order": [
         "brief",
         "globaldaily",
@@ -35,15 +35,16 @@
     {
       "id": "play",
       "name": "놀이",
-      "note": "가족이 함께 오르는 99층 탑, 동물 젤리 친구가 팡 터지는 블록팡, 별빛 아래 오목 모험, 일곱 조각 칠교 섬, 팔도 명소를 도는 마블, 명화 속 다른 곳을 찾는 탐정, 가족이 함께 벌고 모으는 말랑한 도시, 폰을 돌려 몬스터를 사냥하는 헌터 필드, 동물 밴드와 박자를 맞추는 비트 팡팡.",
+      "note": "가족이 함께 오르는 99층 탑, 동물 젤리 친구가 팡 터지는 블록팡, 천 조각을 쌓아 추운 친구를 재워 주는 꼬옥, 별빛 아래 오목 모험, 일곱 조각 칠교 섬, 팔도 명소를 도는 마블, 명화 속 다른 곳을 찾는 탐정, 가족이 함께 벌고 모으는 말랑한 도시, 산길을 달려 성난 괴물을 친구로 만드는 우르릉 사냥단, 폰을 돌려 몬스터를 사냥하는 헌터 필드, 동물 밴드와 박자를 맞추는 비트 팡팡.",
       "subs": [
         {
           "id": "puzzle",
           "name": "퍼즐",
           "ids": [
+            "kkook",
+            "art",
             "blockpang",
-            "chilgyo",
-            "art"
+            "chilgyo"
           ]
         },
         {
@@ -59,6 +60,7 @@
           "id": "challenge",
           "name": "도전",
           "ids": [
+            "ururung",
             "gugutop",
             "hunter",
             "beat"
@@ -79,7 +81,7 @@
     {
       "id": "library",
       "name": "서재",
-      "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 따라 하는 AI 사용설명서, AI 동료들이 함께 일하는 작업실.",
+      "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 따라 하며 배우는 AI 잘 쓰는 법, AI 동료들이 함께 일하는 작업실.",
       "order": [
         "nova",
         "dangol",
@@ -174,7 +176,17 @@
         "usMarket": true
       },
       "read": "https://hangseokemail-spec.github.io/core/brief/hub.json 의 summary(공개 때 core/brief/release.py가 판의 카드 요약을 직접 넣음 — 표지는 고정 icons/brief-cover.jpg(projects.json source.cover — hub.json에 cover가 없으면 이것, 12/8 표지 그림실 c2))",
-      "summaryTone": "한다체"
+      "summaryTone": "한다체",
+      "tile": {
+        "line": "오늘 아침 시장",
+        "img": "/icons/tile/brief.webp",
+        "bg": "#0e2b3a",
+        "tone": "light",
+        "pos": "50% 88%",
+        "find": "신문 뉴스 아침",
+        "face": "serif",
+        "about": "아침마다 읽는\n미국 증시 신문"
+      }
     },
     {
       "id": "globaldaily",
@@ -213,7 +225,20 @@
         "time": "06:00"
       },
       "read": "12/12 석스님 요청(글로벌-리서치-브리핑 채널). 리포트 내용이라 공개 저장소에 싣지 않고 석스님만 열리는 서버 주소 research.seoks.app(비밀번호)에 둔다 — 카드·표지에 내용 없음. 표지 Higgsfield(icons/global-daily-cover.webp). 12/16 석스님 \"안 읽었으면 안 읽었다고.. 새로 나왔다고 알림\" — hub 어댑터가 core/research/hub.json(날짜만, 서버 research-hub가 비공개 장부 목록에서 만듦)을 읽어 새 장이면 '새로 나왔어요/아직 안 봤어요'. research.seoks.app의 '가판대' 단추가 ?seen=globaldaily.<읽은 날짜>로 돌아와 여기서도 읽음 처리.",
-      "summaryTone": "한다체"
+      "summaryTone": "한다체",
+      "tile": {
+        "line": "하루 한 장",
+        "img": "/icons/tile/globaldaily.webp",
+        "bg": "#fff",
+        "tone": "dark",
+        "lock": true,
+        "pos": "50% 45%",
+        "find": "증권사 리포트",
+        "below": 1,
+        "wide": "/icons/tile/globaldaily-w.webp",
+        "fit": "contain",
+        "about": "증권사 리포트\n하루 한 장으로"
+      }
     },
     {
       "id": "seokonomy",
@@ -250,7 +275,16 @@
         "time": "07:00"
       },
       "read": "새 틀 /seokonomy/ — index 어댑터(/core/seokonomy/issues/index.json, list issues — S1 6-1). 첫 호 공개(weekly.py release)에서 static → index로 바꿈. 옛 /news/seokonomy/는 deploy_cf.py MOVED가 /seokonomy/로 넘김",
-      "summaryTone": "한다체"
+      "summaryTone": "한다체",
+      "tile": {
+        "line": "한 주의 판정",
+        "paper": true,
+        "bg": "#e2b9a0",
+        "tone": "dark",
+        "find": "주간 신문 경제",
+        "face": "serif",
+        "about": "주말에 읽는\n경제 신문"
+      }
     },
     {
       "id": "guru13f",
@@ -280,7 +314,16 @@
         "kicker": "13F TRACKER"
       },
       "read": "12/10 석스님 결정(실적 레이더 합치기 협의체 — 13F 앱 이름 「구루들의 생각」, 자료실 카드 대신 되살림). 카드 요약은 13F 앱이 stats.json info 줄 summary에 직접 씀(가판대는 받은 대로). 공시 기준일 = 13F 분기 말(info.latest)",
-      "summaryTone": "한다체"
+      "summaryTone": "한다체",
+      "tile": {
+        "line": "큰손이 사고판 것",
+        "draw": "guru",
+        "bg": "#f3efe6",
+        "tone": "dark",
+        "find": "13F 투자자",
+        "face": "song",
+        "about": "투자 대가들이\n사고판 종목"
+      }
     },
     {
       "id": "lab",
@@ -302,6 +345,14 @@
       },
       "cover": {
         "style": "overlay"
+      },
+      "tile": {
+        "line": "전략 시험하기",
+        "draw": "lab",
+        "bg": "#d3ece6",
+        "tone": "dark",
+        "find": "백테스트",
+        "about": "과거 주가로\n시험하는 전략"
       }
     },
     {
@@ -322,6 +373,16 @@
         "title": "비공개 · 잠김",
         "cover": "/icons/wealth-cover.svg",
         "summary": "잔고 화면을 올리면 그 계좌만 놓고 지금 괜찮은지 한 장으로 답하고, 가격과 수익률은 열 때마다 새로 계산한다."
+      },
+      "tile": {
+        "line": "내 자산 한눈에",
+        "draw": "wealth",
+        "bg": "#0f4a3a",
+        "tone": "light",
+        "lock": true,
+        "find": "계좌 돈 장부",
+        "face": "song",
+        "about": "내 계좌를\n한데 모아 점검"
       }
     },
     {
@@ -342,13 +403,22 @@
         "title": "목표 · 노후 · 리포트",
         "cover": "/icons/retire-cover.svg",
         "summary": "목표 금액과 은퇴 뒤 현금 흐름을 맞춰 보고, 아이디로 저장해 두면 다음에 와도 세운 계획을 그대로 이어 볼 수 있다."
+      },
+      "tile": {
+        "line": "은퇴 뒤의 돈",
+        "draw": "retire",
+        "bg": "#ef9a5a",
+        "tone": "dark",
+        "find": "연금 은퇴 목표",
+        "face": "batang",
+        "about": "은퇴 뒤 쓸 돈\n미리 계산"
       }
     },
     {
       "id": "radar",
       "name": "실적 레이더",
       "kind": "실적 분석 도구",
-      "desc": "회사를 검색하면 실적 판정·체인 속 자리·산업 온도가 한 장에 — 어닝콜 해석은 비밀번호",
+      "desc": "회사를 검색하면 실적 판정·공급망 속 위치·산업 온도가 한 장에 — 어닝콜 해석은 비밀번호",
       "group": "always",
       "tab": "market",
       "shelf": "tool",
@@ -358,13 +428,22 @@
         "type": "static",
         "label": "시총 50위 + AI 체인 기업",
         "title": "판정 · 달라진 말 · 체인 · 산업 온도",
-        "summary": "실적이 나오면 좋아졌는지, 그 신호가 AI 인프라에서 활용까지 실 위 어디로 번지는지, 병목은 어디인지 한 화면에서 읽는다.",
+        "summary": "실적이 나오면 좋아졌는지, 그 신호가 AI 인프라에서 활용까지 공급망 어디로 번지는지, 병목은 어디인지 한 화면에서 읽는다.",
         "cover": "icons/radar-cover.svg"
       },
       "cover": {
         "style": "plain"
       },
-      "added": "2026-12-08"
+      "added": "2026-12-08",
+      "tile": {
+        "line": "실적 따라 주가도 올랐나",
+        "draw": "radar",
+        "bg": "#ffd9dc",
+        "tone": "dark",
+        "find": "어닝콜 회사",
+        "face": "black",
+        "about": "기업 실적과\n어닝콜 분석"
+      }
     },
     {
       "id": "regime",
@@ -386,7 +465,15 @@
       "cover": {
         "style": "plain"
       },
-      "added": "2026-12-22"
+      "added": "2026-12-22",
+      "tile": {
+        "line": "지금 어떤 시장",
+        "draw": "regime",
+        "bg": "#e9e5dc",
+        "tone": "dark",
+        "find": "지수 하락 상승 바닥",
+        "about": "상승장인가\n하락장인가"
+      }
     },
     {
       "id": "ta",
@@ -400,7 +487,7 @@
       "accent": "#2fbf71",
       "source": {
         "type": "static",
-        "label": "살 가격과 파는 선을 날마다 계산",
+        "label": "살 가격과 파는 선을 매일 계산",
         "title": "미국 563종목 · 초록·노랑·빨강",
         "summary": "미국 주식의 차트만 보고 지금 사도 되는지, 아니면 얼마를 넘을 때 사고 어디서 파는지 신호등으로 알려 준다.",
         "cover": "icons/ta-cover.svg"
@@ -408,7 +495,16 @@
       "cover": {
         "style": "plain"
       },
-      "added": "2026-12-22"
+      "added": "2026-12-22",
+      "tile": {
+        "line": "살 때와 팔 때",
+        "draw": "ta",
+        "bg": "#14211f",
+        "tone": "light",
+        "find": "차트 매수 매도",
+        "face": "black",
+        "about": "차트로 찾는\n매수·매도 가격"
+      }
     },
     {
       "id": "pb",
@@ -424,13 +520,22 @@
         "type": "static",
         "label": "평일 장이 끝나면 다시 계산",
         "title": "지금 살 회사를 점수순으로",
-        "summary": "미국 회사를 지금 사도 되는지 회사 값과 차트, 시장 상황을 함께 따져 한마디로 답하고 점수가 높은 순서대로 줄 세워 보여 준다.",
+        "summary": "미국 회사를 지금 사도 되는지 기업가치와 차트, 시장 상황을 함께 따져 한마디로 답하고 점수가 높은 순서대로 보여 준다.",
         "cover": "icons/pb-cover.svg"
       },
       "cover": {
         "style": "plain"
       },
-      "added": "2026-12-22"
+      "added": "2026-12-22",
+      "tile": {
+        "line": "지금 사도 될까",
+        "draw": "pb",
+        "bg": "#fff",
+        "tone": "dark",
+        "find": "순위 추천 종목",
+        "face": "black",
+        "about": "지금 사도 되는\n회사 순위"
+      }
     },
     {
       "id": "nova",
@@ -465,7 +570,18 @@
         "sub": "서아가 기획한 주간 과학 교양지"
       },
       "read": "https://hangseokemail-spec.github.io/nova/editions/{file} 의 cover(headline·lead)와 그 머리기사 articles.*.body 전체 — 초등학생 독자에게 남길 한 가지",
-      "summaryTone": "해요체(초등학생 독자용)"
+      "summaryTone": "해요체(초등학생 독자용)",
+      "tile": {
+        "line": "주간 과학 잡지",
+        "img": "/icons/tile/nova.webp",
+        "liveImg": "/nova/assets/img/{d.cover.img}.jpg",
+        "bg": "#14253d",
+        "tone": "light",
+        "pos": "50% 82%",
+        "find": "잡지 과학",
+        "face": "play",
+        "about": "매주 나오는\n과학 잡지"
+      }
     },
     {
       "id": "bioinfo",
@@ -490,21 +606,29 @@
         "title": "바이오인포매틱스",
         "sub": "실습 매뉴얼",
         "foot": "20개 주제 · 시뮬레이터 22종 · 영상 17편"
+      },
+      "tile": {
+        "line": "생명과학 실습",
+        "draw": "bio",
+        "bg": "#dcebe6",
+        "tone": "dark",
+        "find": "유전자 서열 수업",
+        "about": "웹브라우저로 따라 하는\n유전자 탐구 20가지"
       }
     },
     {
       "id": "aimanual",
-      "name": "AI 사용설명서",
+      "name": "AI 잘 쓰는 법",
       "kind": "AI 활용 매뉴얼",
-      "desc": "처음 하는 사람도 번호대로 따라 하는 AI 활용 매뉴얼. 스킬 설치, PPT·한글 문서, 수업 웹앱, 논문·R&E, 학교 업무, AI 수업 영상, GitHub",
+      "desc": "번호대로 따라 하는 카드 49장과 AI를 쓰는 원칙, 프롬프트 350개, 매뉴얼을 한곳에 모은 앱",
       "group": "always",
       "tab": "library",
       "shelf": "read",
       "url": "/ai-manual/",
-      "accent": "#3b5bdb",
+      "accent": "#0b5cad",
       "source": {
         "type": "static",
-        "label": "7개 코스 · 카드 49장 · 화면 녹화 19편",
+        "label": "카드 49장 · 프롬프트 350개 · 매뉴얼",
         "title": "대단해 보이는 것도, 카드 한 장씩이면 된다",
         "summary": "PPT·한글 문서에서 수업 웹앱·논문 지도·학교 업무·수업 영상·GitHub까지 30분짜리 카드로 쪼개 두어, 복사 버튼 요청문과 20초 화면 녹화를 번호대로 따라 하면 처음 하는 사람 손에도 결과물이 남는다."
       },
@@ -512,9 +636,19 @@
       "cover": {
         "style": "aimanual",
         "kicker": "카드 한 장씩 따라 하기",
-        "title": "AI 사용설명서",
-        "sub": "처음 하는 사람도 번호대로 따라 하는 AI 활용",
-        "foot": "7개 코스 · 카드 49장"
+        "title": "AI 잘 쓰는 법",
+        "sub": "따라 하는 카드와 원칙, 프롬프트",
+        "foot": "카드 49장 · 프롬프트 350개"
+      },
+      "tile": {
+        "line": "따라 하면 되는 AI 사용법",
+        "bg": "#d9cdb9",
+        "tone": "dark",
+        "find": "프롬프트 클로드",
+        "about": "번호대로 따라 하는\nAI 사용법",
+        "img": "/icons/tile/aimanual.webp",
+        "pos": "50% 76%",
+        "hush": true
       }
     },
     {
@@ -542,7 +676,19 @@
         "lock": true
       },
       "read": "12/18 석스님 요청(프로젝트 「워크 스페이스 구축」). 잠긴 앱 — 실적 레이더·자산관리사와 같은 비밀번호(/api/radar/login, 기기 1년). 화면 상태는 core/workroom/build_state.py가 공개 허브 기록에서 만든 state.json만 읽는다. 카드 요약은 앱(이 작업)이 직접 쓴 문장.",
-      "summaryTone": "한다체"
+      "summaryTone": "한다체",
+      "tile": {
+        "line": "AI들이 일하는 모습",
+        "img": "/icons/tile/workroom.webp",
+        "bg": "#efe2cd",
+        "tone": "dark",
+        "lock": true,
+        "pos": "50% 52%",
+        "find": "작업",
+        "face": "jua",
+        "top": "50% 5%",
+        "about": "AI들이 일하는\n모습 보기"
+      }
     },
     {
       "id": "gyeol",
@@ -566,6 +712,17 @@
         "title": "결",
         "sub": "나의 결, 우리의 결",
         "foot": "성격 5요인 · 16유형 성향 · 사주"
+      },
+      "tile": {
+        "line": "나를 읽는 검사",
+        "img": "/icons/tile/gyeol.webp",
+        "bg": "#efede6",
+        "tone": "dark",
+        "pos": "16% 100%",
+        "find": "성격 사주 성향",
+        "face": "serif",
+        "obj": "slab",
+        "airy": 1
       }
     },
     {
@@ -591,6 +748,19 @@
         "title": "모둠결",
         "sub": "학생들의 결을 보고 조를 짜요",
         "foot": "검사는 한 번, 조는 활동마다"
+      },
+      "tile": {
+        "line": "조 짜기",
+        "img": "/icons/tile/modum.webp",
+        "bg": "#24503f",
+        "tone": "light",
+        "pos": "50% 50%",
+        "find": "학생 모둠 수업",
+        "below": 1,
+        "wide": "/icons/tile/modum-w.webp",
+        "fit": "contain",
+        "face": "gaegu",
+        "obj": "board"
       }
     },
     {
@@ -610,7 +780,7 @@
         "label": "연도 · 나이 · 장소",
         "title": "비공개 · 석스님만",
         "cover": "/icons/album-cover.webp",
-        "summary": "흩어진 가족 사진을 아이별·나이별로 나란히 놓고 지도 핀으로 장소를 되짚게 해, 같은 나이 때 모습을 한 화면에서 견줘 봐요."
+        "summary": "흩어진 가족 사진을 아이별·나이별로 나란히 놓고 지도 핀으로 장소를 되짚게 해, 같은 나이 때 모습을 한 화면에서 비교해 봐요."
       },
       "statusText": "언제든 열어 볼 수 있어요",
       "cover": {
@@ -618,7 +788,18 @@
         "lock": true
       },
       "read": "12/18 석스님 요청(프로젝트 「아이들의 성장 앨범」). 표지는 힉스필드·제미나이·GPT 시안 셋 중 GPT 기획+GPT Image 2.6 그림(실제 인물 없음). 잠긴 앱 — 카드·표지에 아이 이름·사진·장소 쓰지 않음. 주소는 지금 앨범 샘플(claude.ai 아티팩트, 석스님 계정만 열림) — 서버 앨범 주소가 생기면 바꿈.",
-      "summaryTone": "해요체"
+      "summaryTone": "해요체",
+      "tile": {
+        "line": "사진과 기록",
+        "img": "/icons/tile/album.webp",
+        "bg": "#ecd0ae",
+        "tone": "dark",
+        "lock": true,
+        "pos": "50% 70%",
+        "find": "사진 가족",
+        "face": "pen",
+        "obj": "photo"
+      }
     },
     {
       "id": "travel",
@@ -636,14 +817,24 @@
         "label": "카카오맵 · 가고 싶은 곳 · 코스",
         "title": "누구나 · 코스 짜기",
         "cover": "/icons/travel-cover.webp",
-        "summary": "가고 싶은 곳을 카카오맵에 꽂고 며칠·누구와 갈지 넣으면, 이동 시간을 셈한 코스와 숙소 시간표가 한 장으로 나와요."
+        "summary": "가고 싶은 곳을 카카오맵에 꽂고 며칠·누구와 갈지 넣으면, 이동 시간을 계산한 코스와 숙소 시간표가 한 장으로 나와요."
       },
       "statusText": "누구나 열어요",
       "cover": {
         "style": "plain"
       },
       "read": "12/18 석스님 요청(프로젝트 「여행-후기-앱」). 표지는 지도 그림만(가족 사진·여행지 이름 없음, 핀은 꾸밈). 잠긴 앱 — 카드·표지에 가족·장소·날짜 쓰지 않음. 주소는 claude.ai 아티팩트(석스님 계정만 열림) + 앱 안 비밀번호. / 12/20 석스님 \"여행 지도는 새로운 코스 짜기 연습용 … 개인정보 다 빠지면 공개로\" — 가족 기록(후기·사진)은 성장 앨범 장소로 옮기고 계획만 남긴 공개판, 이름 「여행 계획 세우기」.",
-      "summaryTone": "해요체"
+      "summaryTone": "해요체",
+      "tile": {
+        "line": "코스 짜기",
+        "img": "/icons/tile/travel.webp",
+        "bg": "#1d3529",
+        "tone": "light",
+        "find": "지도 숙소",
+        "face": "hyeon",
+        "spine": "/icons/tile/travel-s.webp",
+        "obj": "map"
+      }
     },
     {
       "id": "dangol",
@@ -668,6 +859,17 @@
         "kicker": "로그인하면 내 서가",
         "title": "단골집",
         "sub": "칸마다 TOP 10 · 매주 새 추천"
+      },
+      "tile": {
+        "line": "이번 주 책과 영화",
+        "img": "/icons/tile/dangol.webp",
+        "bg": "#e2ab66",
+        "tone": "dark",
+        "pos": "50% 100%",
+        "find": "웹툰 드라마 책방 소설",
+        "face": "song",
+        "spine": "/icons/tile/dangol-s.webp",
+        "about": "취향에 맞는\n책과 영화"
       }
     },
     {
@@ -712,6 +914,55 @@
             "color": "#9ad8ff"
           }
         ]
+      },
+      "tile": {
+        "line": "구구단으로 탑 오르기",
+        "img": "/icons/tile/gugutop.webp",
+        "bg": "#33456b",
+        "tone": "light",
+        "pos": "68% 60%",
+        "find": "구구단 게임",
+        "face": "jua"
+      }
+    },
+    {
+      "id": "kkook",
+      "name": "꼬옥! 이불공방",
+      "kind": "블록 쌓기 게임",
+      "desc": "천 조각을 쌓아 줄을 채우고 추운 친구를 재워 주는 아이들 블록 게임",
+      "group": "always",
+      "tab": "play",
+      "shelf": "play",
+      "url": "https://kkook.seoks.app/",
+      "accent": "#2f4a86",
+      "source": {
+        "type": "static",
+        "label": "휴대폰으로 바로 · 친구와 순위",
+        "title": "모험 40판 · 끝없이 하기 · 오늘의 판"
+      },
+      "statusText": "언제든 놀 수 있어요",
+      "cover": {
+        "style": "plain"
+      },
+      "added": "2026-12-24",
+      "tile": {
+        "line": "천 조각 쌓기",
+        "img": "/icons/tile/kkook.webp",
+        "fg": "/icons/tile/kkook-f.webp",
+        "bg": "#14204a",
+        "tone": "light",
+        "pos": "50% 60%",
+        "find": "테트리스 블록 퍼즐 이불",
+        "face": "jua",
+        "ratio": 2.41,
+        "keep": [
+          1080,
+          786,
+          690,
+          400,
+          930,
+          640
+        ]
       }
     },
     {
@@ -737,6 +988,19 @@
         "title": "블록팡",
         "sub": "젤리 친구들이 팡팡 터져요",
         "foot": "친구 7종 · 특수 친구 4종 · 배경음악 6곡"
+      },
+      "tile": {
+        "line": "동물 친구 팡팡",
+        "img": "/icons/tile/blockpang.webp",
+        "fg": "/icons/tile/blockpang-f.webp",
+        "bg": "#c5e4f2",
+        "tone": "dark",
+        "pos": "50% 0%",
+        "find": "퍼즐 게임",
+        "face": "bagel",
+        "ratio": 1.72,
+        "slim": "/icons/tile/blockpang-ft.webp",
+        "slimRatio": 0.61
       }
     },
     {
@@ -762,6 +1026,25 @@
         "title": "오목",
         "sub": "별빛 대모험",
         "foot": "모험 100단계 · 둘이 하기 · 가족 대전"
+      },
+      "tile": {
+        "line": "다섯 알 먼저",
+        "img": "/icons/tile/omok.webp",
+        "bg": "#ecc78c",
+        "tone": "dark",
+        "pos": "20% 88%",
+        "find": "바둑 게임",
+        "face": "gaegu",
+        "spine": "/icons/tile/omok-s.webp",
+        "tall": "/icons/tile/omok-t.webp",
+        "keep": [
+          1408,
+          1803,
+          220,
+          1395,
+          1081,
+          1726
+        ]
       }
     },
     {
@@ -787,6 +1070,17 @@
         "title": "칠교",
         "sub": "놀이 섬",
         "foot": "섬 6곳 · 그림 26가지 · 자유 만들기"
+      },
+      "tile": {
+        "line": "일곱 조각 맞추기",
+        "img": "/icons/tile/chilgyo.webp",
+        "fg": "/icons/tile/chilgyo-f.webp",
+        "bg": "#9bd6f4",
+        "tone": "dark",
+        "pos": "40% 100%",
+        "find": "퍼즐 게임",
+        "face": "jua",
+        "ratio": 1.0
       }
     },
     {
@@ -812,6 +1106,17 @@
         "title": "팔도유람",
         "sub": "마블",
         "foot": "명소 33곳 · 최대 4명 · 명소 퀴즈"
+      },
+      "tile": {
+        "line": "우리나라 한 바퀴",
+        "img": "/icons/tile/paldo2.webp",
+        "fg": "/icons/tile/paldo-f2.webp",
+        "bg": "#5fd3ee",
+        "tone": "dark",
+        "pos": "0% 50%",
+        "find": "마블 보드게임",
+        "face": "song",
+        "ratio": 2.45
       }
     },
     {
@@ -837,6 +1142,27 @@
         "title": "명화",
         "sub": "탐정",
         "foot": "우리나라·동양·서양 155판 · 대전 순위 · 도감"
+      },
+      "tile": {
+        "line": "명화에서 다른 곳 찾기",
+        "img": "/icons/tile/art.webp",
+        "bg": "#8a1a24",
+        "tone": "light",
+        "pos": "50% 50%",
+        "find": "그림 틀린그림 게임",
+        "face": "serif",
+        "spine": "/icons/tile/art-s.webp",
+        "wide": "/icons/tile/art-w.webp",
+        "closeup": 1,
+        "tall": "/icons/tile/art-t.webp",
+        "keep": [
+          896,
+          1200,
+          158,
+          668,
+          745,
+          897
+        ]
       }
     },
     {
@@ -860,7 +1186,54 @@
       "cover": {
         "style": "plain"
       },
-      "added": "2026-12-03"
+      "added": "2026-12-03",
+      "tile": {
+        "line": "가게 열고 돈 벌기",
+        "img": "/icons/tile/mongle.webp",
+        "fg": "/icons/tile/mongle-f.webp",
+        "bg": "#b9dcf7",
+        "tone": "dark",
+        "pos": "50% 40%",
+        "find": "경제 도시 게임",
+        "face": "jua",
+        "ratio": 1.68
+      }
+    },
+    {
+      "id": "ururung",
+      "name": "우르릉 사냥단",
+      "kind": "3D 액션 게임",
+      "desc": "세 영웅 가운데 하나를 골라 산길을 달리며 연속기를 쓰고, 성난 괴물을 친구로 만드는 액션 게임",
+      "group": "always",
+      "tab": "play",
+      "shelf": "play",
+      "url": "https://ururung.seoks.app/",
+      "accent": "#b4533c",
+      "source": {
+        "type": "static",
+        "label": "휴대폰 세로로 · 혼자 하고 순위 겨루기",
+        "title": "영웅 셋 · 스테이지 셋"
+      },
+      "statusText": "언제든 놀 수 있어요",
+      "cover": {
+        "style": "plain"
+      },
+      "added": "2026-12-24",
+      "tile": {
+        "line": "괴물과 친구 되기",
+        "img": "/icons/tile/ururung.webp",
+        "fg": "/icons/tile/ururung-f.webp",
+        "bg": "#f0b7b4",
+        "tone": "dark",
+        "pos": "50% 60%",
+        "find": "액션 몬스터 사냥 3D 게임",
+        "face": "black",
+        "spine": "/icons/tile/ururung-s.webp",
+        "slim": "/icons/tile/ururung-ft.webp",
+        "slimRatio": 0.62,
+        "ratio": 1.27,
+        "lead": 1
+      }
     },
     {
       "id": "hunter",
@@ -883,7 +1256,21 @@
       "cover": {
         "style": "plain"
       },
-      "added": "2026-12-03"
+      "added": "2026-12-03",
+      "tile": {
+        "line": "몬스터 잡고 키우기",
+        "img": "/icons/tile/hunter2.webp",
+        "fg": "/icons/tile/hunter2-f.webp",
+        "bg": "#1d3350",
+        "tone": "light",
+        "pos": "50% 50%",
+        "find": "괴물 게임",
+        "face": "black",
+        "spine": "/icons/tile/hunter2-s.webp",
+        "slim": "/icons/tile/hunter-ft.webp",
+        "slimRatio": 0.84,
+        "ratio": 1.79
+      }
     },
     {
       "id": "beat",
@@ -906,13 +1293,31 @@
       "cover": {
         "style": "plain"
       },
-      "added": "2026-12-04"
+      "added": "2026-12-04",
+      "tile": {
+        "line": "리듬 게임",
+        "img": "/icons/tile/beat.webp",
+        "bg": "#25149a",
+        "tone": "light",
+        "pos": "50% 58%",
+        "find": "음악 노래 게임",
+        "face": "bagel",
+        "tall": "/icons/tile/beat-t.webp",
+        "keep": [
+          1300,
+          858,
+          433,
+          231,
+          867,
+          702
+        ]
+      }
     },
     {
       "id": "fund",
       "name": "펀더멘털 저울",
-      "kind": "기업 값 판정 도구",
-      "desc": "실적에 견준 주가의 값",
+      "kind": "기업가치 판정 도구",
+      "desc": "실적에 비해 주가가 적정한지",
       "group": "always",
       "tab": "market",
       "shelf": "tool",
@@ -922,14 +1327,33 @@
         "type": "static",
         "label": "평일 장이 끝나면 다시 계산",
         "title": "공시와 어닝콜 · 성장·이익률·과거 값",
-        "summary": "회사가 낸 공시와 어닝콜만으로 앞으로 벌 돈을 셈해, 지금 주가가 그에 견줘 알맞은지 비싼지 답하고 얼마면 답이 바뀌는지 보여 준다.",
+        "summary": "회사가 낸 공시와 어닝콜만으로 앞으로 벌 돈을 계산해, 지금 주가가 그에 비해 적정한지 비싼지 답하고 얼마면 답이 바뀌는지 보여 준다.",
         "cover": "icons/fund-cover.svg"
       },
       "cover": {
         "style": "plain"
       },
-      "added": "2026-12-22"
+      "added": "2026-12-22",
+      "tile": {
+        "line": "싼가, 비싼가",
+        "draw": "fund",
+        "bg": "#eef1f5",
+        "tone": "dark",
+        "find": "가치 적정 가격",
+        "face": "batang",
+        "about": "실적으로 따진\n적정 주가"
+      }
     }
   ],
-  "allNote": "만든 것 전부, 자주 나오는 순서로."
+  "allNote": "만든 것 전부, 자주 나오는 순서로.",
+  "dock": [
+    "radar",
+    "regime",
+    "ta",
+    "wealth",
+    "gugutop",
+    "blockpang",
+    "album",
+    "travel"
+  ]
 }

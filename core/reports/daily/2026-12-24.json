@@ -1,0 +1,361 @@
+{
+ "date": "2026-12-24",
+ "at": "2026-12-24T22:30+09:00",
+ "count": 29,
+ "top10": [
+  {
+   "cat": "산업분석",
+   "nid": "47652",
+   "title": "안녕하세요 데일리에요(로봇/방산/조선)",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 2310,
+   "url": "https://stock.naver.com/research/industry/47652"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47656",
+   "title": "항상 엔진을 켜둘게",
+   "broker": "대신증권",
+   "item": "",
+   "views": 2279,
+   "url": "https://stock.naver.com/research/industry/47656"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47649",
+   "title": "[Europe Tracker] 유럽 11월 BEV YoY +61.9%, YTD 점유율 24.2%까지 확대",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 2066,
+   "url": "https://stock.naver.com/research/industry/47649"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47655",
+   "title": "[IBKS Daily] 인터넷/게임",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 1819,
+   "url": "https://stock.naver.com/research/industry/47655"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11734",
+   "title": "Eugenes FICC Update",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 1484,
+   "url": "https://stock.naver.com/research/debenture/11734"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47650",
+   "title": "스페이스 X, 스타십 1·2단 완전 회수 성공",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 1272,
+   "url": "https://stock.naver.com/research/industry/47650"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47653",
+   "title": "요금인하 2.5조원은 여전히 크다",
+   "broker": "하나증권",
+   "item": "",
+   "views": 1150,
+   "url": "https://stock.naver.com/research/industry/47653"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47651",
+   "title": "FDA 허가에서 보험급여까지 RAPID 하게",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 1146,
+   "url": "https://stock.naver.com/research/industry/47651"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47654",
+   "title": "해약환급금준비금, 구조적 할인 요인 완화 기대",
+   "broker": "하나증권",
+   "item": "",
+   "views": 1111,
+   "url": "https://stock.naver.com/research/industry/47654"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47648",
+   "title": "[Europe Tracker] 유럽 자동차 10월: BEV YoY +61.4%, YTD 점유율 23.4%로 확대",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 1062,
+   "url": "https://stock.naver.com/research/industry/47648"
+  }
+ ],
+ "top10_company": [],
+ "all": [
+  {
+   "cat": "산업분석",
+   "nid": "47652",
+   "title": "안녕하세요 데일리에요(로봇/방산/조선)",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 2310,
+   "url": "https://stock.naver.com/research/industry/47652"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47656",
+   "title": "항상 엔진을 켜둘게",
+   "broker": "대신증권",
+   "item": "",
+   "views": 2279,
+   "url": "https://stock.naver.com/research/industry/47656"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47649",
+   "title": "[Europe Tracker] 유럽 11월 BEV YoY +61.9%, YTD 점유율 24.2%까지 확대",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 2066,
+   "url": "https://stock.naver.com/research/industry/47649"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47655",
+   "title": "[IBKS Daily] 인터넷/게임",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 1819,
+   "url": "https://stock.naver.com/research/industry/47655"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11734",
+   "title": "Eugenes FICC Update",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 1484,
+   "url": "https://stock.naver.com/research/debenture/11734"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47650",
+   "title": "스페이스 X, 스타십 1·2단 완전 회수 성공",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 1272,
+   "url": "https://stock.naver.com/research/industry/47650"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47653",
+   "title": "요금인하 2.5조원은 여전히 크다",
+   "broker": "하나증권",
+   "item": "",
+   "views": 1150,
+   "url": "https://stock.naver.com/research/industry/47653"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47651",
+   "title": "FDA 허가에서 보험급여까지 RAPID 하게",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 1146,
+   "url": "https://stock.naver.com/research/industry/47651"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47654",
+   "title": "해약환급금준비금, 구조적 할인 요인 완화 기대",
+   "broker": "하나증권",
+   "item": "",
+   "views": 1111,
+   "url": "https://stock.naver.com/research/industry/47654"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47648",
+   "title": "[Europe Tracker] 유럽 자동차 10월: BEV YoY +61.4%, YTD 점유율 23.4%로 확대",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 1062,
+   "url": "https://stock.naver.com/research/industry/47648"
+  },
+  {
+   "cat": "경제분석",
+   "nid": "14162",
+   "title": "[Global Markets Monitor] 1월 효과(January Effect)를 기대해도 될까",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 948,
+   "url": "https://stock.naver.com/research/economy/14162"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41234",
+   "title": "China Focus-中 기술주 불확실성 확대",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 838,
+   "url": "https://stock.naver.com/research/invest/41234"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41244",
+   "title": "금리 5%위의 산타랠리. 이익이 금리를 이길 수 있을까?",
+   "broker": "대신증권",
+   "item": "",
+   "views": 833,
+   "url": "https://stock.naver.com/research/invest/41244"
+  },
+  {
+   "cat": "경제분석",
+   "nid": "14164",
+   "title": "(매크로 따라잡기) 외환 수급이 주도하는 환율 방향성",
+   "broker": "키움증권",
+   "item": "",
+   "views": 808,
+   "url": "https://stock.naver.com/research/economy/14164"
+  },
+  {
+   "cat": "경제분석",
+   "nid": "14163",
+   "title": "12/24, Kiwoom Morning Letter",
+   "broker": "키움증권",
+   "item": "",
+   "views": 770,
+   "url": "https://stock.naver.com/research/economy/14163"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41237",
+   "title": "중국발 반도체 노이즈의 이면",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 755,
+   "url": "https://stock.naver.com/research/invest/41237"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41236",
+   "title": "12/24, 물가 부담에도 반도체주가 반등한 이유",
+   "broker": "키움증권",
+   "item": "",
+   "views": 755,
+   "url": "https://stock.naver.com/research/invest/41236"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41241",
+   "title": "12월 기말 배당, 삼성전자 주주환원 추정 - 밸류업은 할 수 있는, 하고 싶은 기업이 할 수 있는 것",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 752,
+   "url": "https://stock.naver.com/research/invest/41241"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41242",
+   "title": "AI 투자심리 위축 지속, 비반도체 순환매가 견인하는 KOSPI 반등",
+   "broker": "대신증권",
+   "item": "",
+   "views": 671,
+   "url": "https://stock.naver.com/research/invest/41242"
+  },
+  {
+   "cat": "경제분석",
+   "nid": "14165",
+   "title": "12/24 Weekly Macro : 연말 금융시장 동향과 주요 경제지표 점검",
+   "broker": "키움증권",
+   "item": "",
+   "views": 658,
+   "url": "https://stock.naver.com/research/economy/14165"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41238",
+   "title": "BDC 인사이트 vol.4",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 654,
+   "url": "https://stock.naver.com/research/invest/41238"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11732",
+   "title": "미래대응기금 수요 추정. 더 강해질 연초 효과",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 650,
+   "url": "https://stock.naver.com/research/debenture/11732"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41240",
+   "title": "[EPS LIVE #242] 최근 한 달간 주가 소외 업종은 반도체, 은행, 화장품, 음식료 등",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 634,
+   "url": "https://stock.naver.com/research/invest/41240"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41243",
+   "title": "반등 시도하는 금, 그러나 여전히 제한적일 상단",
+   "broker": "대신증권",
+   "item": "",
+   "views": 624,
+   "url": "https://stock.naver.com/research/invest/41243"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11733",
+   "title": "2027년 상반기 유럽 기간 프리미엄 점검",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 615,
+   "url": "https://stock.naver.com/research/debenture/11733"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41235",
+   "title": "12/24 달러, 인플레 경계에 상승",
+   "broker": "키움증권",
+   "item": "",
+   "views": 593,
+   "url": "https://stock.naver.com/research/invest/41235"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41239",
+   "title": "[IBKS Daily] Start with IBKS(2026.12.24) 코스피, 외국인과 기관 동반 순매수에 반등",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 583,
+   "url": "https://stock.naver.com/research/invest/41239"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41245",
+   "title": "[주간 파생시황] 2026년 12월 21일~23일",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 530,
+   "url": "https://stock.naver.com/research/invest/41245"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11735",
+   "title": "元大金利: 환율과 금리의 판도를 바꾼 Chip Dollar",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 443,
+   "url": "https://stock.naver.com/research/debenture/11735"
+  }
+ ]
+}

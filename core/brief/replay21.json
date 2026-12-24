@@ -1,212 +1,212 @@
 {
- "asof": "2026-12-23",
- "at": "2026-12-23T01:25+09:00",
+ "asof": "2026-12-25",
+ "at": "2026-12-25T03:05+09:00",
  "since": "2026-12-15",
- "editions": 6,
+ "editions": 8,
  "sources": {
-  "vault": 6
+  "vault": 8
  },
  "all": {
   "old": {
    "y5": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
     "wait": 15,
     "nolabel": 0
    },
    "Y4": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 18,
+    "wait": 24,
     "nolabel": 0
    },
    "Y8": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 18,
+    "wait": 24,
     "nolabel": 0
    }
   },
   "new": {
    "y5": {
-    "n": 18,
+    "n": 24,
     "cap": 1,
     "hit": 0,
-    "wait": 15,
+    "wait": 16,
     "nolabel": 0
    },
    "Y4": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 18,
+    "wait": 24,
     "nolabel": 0
    },
    "Y8": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 18,
+    "wait": 24,
     "nolabel": 0
    }
   },
   "used": {
    "y5": {
-    "n": 18,
+    "n": 24,
     "cap": 1,
     "hit": 0,
     "wait": 15,
     "nolabel": 1
    },
    "Y4": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 17,
+    "wait": 23,
     "nolabel": 1
    },
    "Y8": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 17,
+    "wait": 23,
     "nolabel": 1
    }
   },
   "pub": {
    "y5": {
-    "n": 12,
+    "n": 18,
     "cap": 1,
     "hit": 0,
-    "wait": 8,
+    "wait": 11,
     "nolabel": 2
    },
    "Y4": {
-    "n": 12,
+    "n": 18,
     "cap": 0,
     "hit": 0,
-    "wait": 10,
+    "wait": 16,
     "nolabel": 2
    },
    "Y8": {
-    "n": 12,
+    "n": 18,
     "cap": 0,
     "hit": 0,
-    "wait": 10,
+    "wait": 16,
     "nolabel": 2
    }
   },
   "_eds": {
-   "old": 6,
-   "new": 6,
-   "used": 6,
-   "pub": 4
+   "old": 8,
+   "new": 8,
+   "used": 8,
+   "pub": 6
   }
  },
  "common": {
   "old": {
    "y5": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
     "wait": 15,
     "nolabel": 0
    },
    "Y4": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 18,
+    "wait": 24,
     "nolabel": 0
    },
    "Y8": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 18,
+    "wait": 24,
     "nolabel": 0
    }
   },
   "new": {
    "y5": {
-    "n": 18,
+    "n": 24,
     "cap": 1,
     "hit": 0,
-    "wait": 15,
+    "wait": 16,
     "nolabel": 0
    },
    "Y4": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 18,
+    "wait": 24,
     "nolabel": 0
    },
    "Y8": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 18,
+    "wait": 24,
     "nolabel": 0
    }
   },
   "used": {
    "y5": {
-    "n": 18,
+    "n": 24,
     "cap": 1,
     "hit": 0,
     "wait": 15,
     "nolabel": 1
    },
    "Y4": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 17,
+    "wait": 23,
     "nolabel": 1
    },
    "Y8": {
-    "n": 18,
+    "n": 24,
     "cap": 0,
     "hit": 0,
-    "wait": 17,
+    "wait": 23,
     "nolabel": 1
    }
   },
   "pub": {
    "y5": {
-    "n": 12,
+    "n": 18,
     "cap": 1,
     "hit": 0,
-    "wait": 8,
+    "wait": 11,
     "nolabel": 2
    },
    "Y4": {
-    "n": 12,
+    "n": 18,
     "cap": 0,
     "hit": 0,
-    "wait": 10,
+    "wait": 16,
     "nolabel": 2
    },
    "Y8": {
-    "n": 12,
+    "n": 18,
     "cap": 0,
     "hit": 0,
-    "wait": 10,
+    "wait": 16,
     "nolabel": 2
    }
   },
   "_eds": {
-   "old": 6,
-   "new": 6,
-   "used": 6,
-   "pub": 4
+   "old": 8,
+   "new": 8,
+   "used": 8,
+   "pub": 6
   }
  },
- "common_editions": 6,
+ "common_editions": 8,
  "first": {
   "card": {
    "events": 2,
@@ -241,11 +241,11 @@
   "card_no_thr": 0
  },
  "labels": {
-  "want": 76,
-  "preempt": 74,
+  "want": 118,
+  "preempt": 116,
   "replay": 0,
   "bad_lines": 0
  },
- "thr_mapped": 0.974,
+ "thr_mapped": 0.983,
  "_설명": "결정 21번 그림자 재생(slate_replay.py) — 갈래 old 옛 순서·new 현행 점수순·used 실제 배치순·pub 공개 판 1~3위. common=세 갈래가 모두 있는 판만(판정용)·all=전체(운영 기록), cap=포착(방향 무관)·hit=적중, first.card/thr=큰 사건(포착 1)을 가장 이른 판 상위 3에 넣은 횟수(카드·실 두 단위, card_no_thr=실 없는 큰 사건). 숫자만 — 카드·종목 이름 없음. 1/10 월간 판정용."
 }

@@ -1,6 +1,6 @@
 {
  "about": "Claude API 예산·통제판 — 전략실만 고친다(석스님 12/8 22:05 \"api 사용량은 너가 판단해서 지침줘, 너가 컨트롤 할 수 있게\"). 모든 서버 API 호출은 core/tools/claude_api.py를 거치고 이 파일을 매번 읽는다. 숫자를 바꾸면 다음 호출부터 바로 적용.",
- "updated": "2026-12-13 14:50 대행 H6 — 팁랭크스 API 회차별 몫(tipranks_api_calls) 더함, 달러 칸은 그대로",
+ "updated": "2026-12-24 통합 전략팀 — 12월 아끼기 칸(lean) 더함, 다른 달러 칸은 그대로",
  "month_usd": 400,
  "keys": [
   {
@@ -14,6 +14,37 @@
    "cap_usd": 180
   }
  ],
+ "lean": {
+  "about": "그 달에만 걸리는 아끼기 규칙 — 달이 바뀌면 코드가 저절로 안 본다(되돌릴 것 없음). 읽는 곳: core/tools/claude_api.py(hold·key_cap_usd·essential_buckets) · core/tools/api_exec.py(exec) · core/tools/cycle_watch.py(cycle_letters_day). 바로 풀려면 그 달 칸을 지운다.",
+  "2026-12": {
+   "why": "12/24 13:18 석스님 '키 한도는 알아서 해' — 키 A는 이달 한도에 닿아 1/1까지 쉼, B 하나로 버팀. 12/20~24 B 사용의 80%가 API 실행기(일감 이어받기)라 거기부터 줄임. 브리프 승인·금융 판단·질문하기는 그대로, 모델 등급도 그대로.",
+   "key_cap_usd": {
+    "B": 188
+   },
+   "essential_buckets": [
+    "ask"
+   ],
+   "hold": {
+    "hq/role-trial": "모델 시험 — 1월에 이어서",
+    "hq/gem-model-trial": "제미나이 모델 시험 — 1월에 이어서",
+    "radar/qa-deep:backlog": "옛 어닝콜 문답 메우기만 쉼, 새 콜은 그대로",
+    "radar/api-card:backfill": "지난 분기 카드 메우기만 쉼, 새 콜은 그대로"
+   },
+   "exec": {
+    "general": false,
+    "b_first": "판단요청|계좌별.추천",
+    "b_first_wait_min": 90,
+    "b_first_night": {
+     "from": "20:00",
+     "to": "06:00",
+     "wait_min": 30
+    },
+    "b_first_reserve_usd": 7,
+    "letters": false
+   },
+   "cycle_letters_day": 1
+  }
+ },
  "reserve_usd": 40,
  "reserve_for": "급한 몫(발행 마감 직전 재시도·석스님이 직접 시킨 일)만 — 쓰면 hq 편지",
  "daily_soft_usd": 13,

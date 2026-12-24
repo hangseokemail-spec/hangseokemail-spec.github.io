@@ -81,30 +81,31 @@ def ta(hub, x):
     if not d:
         return None
     c = {k: i for i, k in enumerate(d['cols'])}
-    way = {'buy': ('up', '사도 됨'), 'wait': ('mid', '기다리기, 평균선 위'), 'edge': ('mid', '기다리기, 평균선 아래'), 'avoid': ('down', '팔 때')}
+    way = {'buy': ('up', '사도 됨'), 'wait': ('mid', '기다리기, 평균선 위'), 'edge': ('mid', '기다리기, 평균선 아래'), 'avoid': ('down', '위험')}      # 앱과 같은 이름. 차트만 본 답이라 매도 권유가 아니다(12/24 석스님)
 
     def more(r):
         g = lambda k: r[c[k]] if k in c else None  # noqa: E731
         up = g('need') and g('need') > g('close') * 1.0001
-        return lines(f"{money(g('need'))} 위에서 마감해야 살 조건을 다시 봅니다" if up and g('state') != 'buy' else '', f"파는 선 {money(g('sell'))}, 확정 종가 {money(g('close'))}" if g('sell') else '', f"이 상태로 {g('days')}거래일째" if g('days') else '')
+        some = g('stage') == 'trim' and g('state') != 'avoid' and (g('peak') or 0) > (g('sell') or 0)      # ta/act.js have()와 같은 조건
+        return lines('차트만 본 답이라 매도 권유가 아닙니다' if g('state') == 'avoid' else '이미 갖고 있다면 위험 시작(고점에서 내려옴)' if some else '', f"{money(g('need'))} 위에서 마감해야 살 조건을 다시 봅니다" if up and g('state') != 'buy' else '', f"파는 선 {money(g('sell'))}, 확정 종가 {money(g('close'))}" if g('sell') else '', f"이 상태로 {g('days')}거래일째" if g('days') else '')
     return d['asof'], [(r[c['t']], *way[r[c['state']]], way[r[c['state']]][1], more(r)) for r in d['rows'] if r[c['state']] in way]
 
 
 ENTRY = {'buy': ('up', '사세요'), 'wait': ('mid', '기다리세요'), 'avoid': ('down', '사지 마세요')}
 
 
-def expect(r):
-    """저울이 셈한 예상 수익률 한 줄"""
-    m = re.search(r'해마다 (-?[\d.]+)%', ' '.join(p['text'] for p in ((r.get('scores') or {}).get('buy') or {}).get('parts') or [] if p.get('name') == '값'))
-    return f'지금 주가에 사면 예상 수익률 연 {m[1]}%(기준 9%)' if m else ''
+def expect(g):
+    """저울이 셈한 예상 수익률 한 줄. 문장이 아니라 회사별 파일의 er 칸에서 읽는다(문구가 바뀌어도 빠지지 않게)"""
+    return f"지금 주가에 사면 예상 수익률 연 {g['er'] * 100:.1f}%(기준 9%)" if g.get('er') is not None else ''
 
 
 def fund(hub, x):
     d = load(hub, 'fund/list.json')
     if not d:
         return None
+    each = {t: g for f in glob.glob(os.path.join(hub, 'fund/g*.json')) for t, g in (load(f) or {}).items()}
     return dt.datetime.fromisoformat(d['data_as_of']).astimezone(NY).date().isoformat(), [(r['ticker'], ENTRY[r['entry']][0], ENTRY[r['entry']][1], f"{ENTRY[r['entry']][1]}({r['label']})",
-                                    lines(expect(r), r.get('line'), *(f"{p['name']}: {p['text']}" for p in ((r.get('scores') or {}).get('buy') or {}).get('parts') or []))) for r in d['rows'] if r.get('entry') in ENTRY]
+                                    lines(expect(each.get(r['ticker']) or {}), r.get('line'), *(f"{p['name']}: {p['text']}" for p in ((r.get('scores') or {}).get('buy') or {}).get('parts') or []))) for r in d['rows'] if r.get('entry') in ENTRY]
 
 
 def pb(hub, x):
@@ -149,10 +150,21 @@ def guru(hub, x):
     b = next((s for s in d or [] if s.get('sec') == 'brief'), None)
     if not b:
         return None
-    word = {'inflow': '늘린 곳이 더 많음', 'outflow': '줄인 곳이 더 많음', 'split': '늘린 곳과 줄인 곳이 갈림'}
     q = f"{b['p'][:4]}년 {(int(b['p'][5:7]) + 2) // 3}분기"
-    return b['filed'], [(c['k'].replace('.', '-'), None, f"{b['p']} {k}", f"구루 30곳 {q}: 늘림 {c.get('nb')}곳, 줄임 {c.get('ns')}곳", lines(
-        '늘린 곳: ' + ', '.join(b_[0] for b_ in c.get('buy') or []) if c.get('buy') else '', '줄인 곳: ' + ', '.join(b_[0] for b_ in c.get('sell') or []) if c.get('sell') else '')) for k in word for c in b['cards'].get(k) or [] if c.get('k')]
+    mv = next((s['q'].get(b['p'], {}).get('all', {}).get('rows', []) for s in d if s.get('sec') == 'moves'), [])
+    both = {t: r for r in mv if len(r) > 5 for t in (r[0], r[5])}                 # 알파벳처럼 두 종류를 합쳐 센 줄(앱 첫 화면과 같은 수)
+    out, seen = [], set()
+    for kind in ('inflow', 'outflow', 'split'):                                 # 비중 변화 상위 · 산 곳과 판 곳이 갈린 종목. 한 종목이 두 묶음에 들면 한 번만
+        for c in b['cards'].get(kind) or []:
+            if not c.get('k') or c['k'] in seen:
+                continue
+            seen.add(c['k'])
+            out.append((c['k'].replace('.', '-'), None, f"{b['p']} {kind}", f"구루 30곳 {q}: 산 곳 {c.get('nb')}, 판 곳 {c.get('ns')}", lines(
+                '산 곳: ' + ', '.join(r[0] for r in c['buy']) if c.get('buy') else '',
+                '판 곳: ' + ', '.join(r[0] for r in c['sell']) if c.get('sell') else '',
+                f"포트폴리오 비중 변화 합계 {c['score']:+.1f}%p(주가 변화 포함)" if c.get('score') is not None else '',
+                '{0}와 {5}를 합쳐 세면 늘린 곳 {2}, 줄인 곳 {3}'.format(*both[c['k']]) if c['k'] in both else '')))
+    return b['filed'], out
 
 
 def top100(hub, x):
@@ -277,7 +289,7 @@ GIVERS = {
     'fund': dict(name='펀더멘털 저울', way='공시와 어닝콜로 회사의 값을 셈합니다', root='실적·공시', read=fund, late=5, us=True),
     'radar': dict(name='실적 레이더', way='실적과 어닝콜에서 달라진 점을 찾습니다', root='실적·공시', read=radar, late=3),
     'chart': dict(name='차트 시그널', way='주가 흐름과 상대 강도로 매수·매도를 가릅니다', root='주가', read=chart, late=5, us=True),
-    'ta': dict(name='타점', way='차트만 보고 살 가격과 파는 선을 정합니다', root='주가', read=ta, late=5, us=True),
+    'ta': dict(name='타점', way='차트만 보고 살 가격과 파는 선을 정합니다', root='주가', read=ta, late=5, us=True, renamed={'팔 때': '위험'}),
     'pb': dict(name='석스 콜', way='펀더멘털 저울·타점·시장국면을 합쳐 한마디로 답합니다', root='합친 답', read=pb, late=5, us=True, uses=('fund', 'ta', 'regime'), mix=True),
     'etf': dict(name='액티브 ETF', way='국내 운용사가 실제로 늘리고 줄인 것을 셉니다', root='국내 운용사 매매', read=etf, late=5),
     'guru': dict(name='구루들의 생각', way='미국 큰손의 분기 매매를 모읍니다', root='미국 큰손 매매', read=guru, late=140),

@@ -26,7 +26,7 @@ OUT = os.path.join(HUB, 'core', 'agents', 'tasks', 'out')
 KST = dt.timezone(dt.timedelta(hours=9))
 WHO = ('gpt', 'gemini')
 NO_CLI = ('이 세션에는 {miss} CLI가 없습니다. 서버 통로로 돌려 보내지 않습니다(석스님 12/20 "무조건 cli"). '
-          '석스님 PC(Remote Control)에서 허브 폴더를 열고 같은 명령을 돌리세요: python {args}')
+          '켜져 있는 석스님 PC(집 또는 학교 컴퓨터, Remote Control)에서 허브 폴더를 열고 같은 명령을 돌리세요: python {args}')
 
 
 def _mods():

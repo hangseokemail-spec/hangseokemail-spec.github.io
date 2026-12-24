@@ -562,13 +562,14 @@ def cmd_import(a):
     man_p = os.path.join(a.ledger, 'reports', 'cards', 'backlog.json')
     man = jload(man_p, {'items': []})
     by = {x['id']: x for x in man['items']}
+    deep = jload(os.path.join(a.ledger, 'reports', 'deep', 'queue.json'), {}).get('items', {})   # 12/24 계정 B 깊이 읽기(deep.py) — 원문은 비교·채점에 쓰려고 deep.py가 따로 지움
     n = 0
     for p in sorted(glob.glob(os.path.join(a.ledger, 'reports', 'cards', '20*', '*.json'))):
         c = jload(p, None)
         if not isinstance(c, dict) or (c.get('check') or {}).get('imported'):
             continue
         cid = c.get('id') or os.path.basename(p)[:-5]
-        it = by.get(cid)
+        it = by.get(cid) or ({**deep[cid], 'src': f'reports/deep/src/{cid}.txt.gz'} if cid in deep else None)
         src = os.path.join(a.ledger, it['src']) if it else None
         if src and os.path.exists(src):
             txt = gzip.open(src, 'rt', encoding='utf-8').read()
@@ -579,7 +580,8 @@ def cmd_import(a):
             c.setdefault('reader', 'claude-b')
             c.setdefault('made_at', NOW.isoformat(timespec='minutes'))
             if c['check']['ok']:
-                os.remove(src)
+                if cid in by:
+                    os.remove(src)
                 it['status'] = '카드'
             else:
                 it['status'] = '다시(숫자 부족)'
@@ -601,7 +603,7 @@ def cmd_backlog_gemini(a):
     man_p = os.path.join(a.ledger, 'reports', 'cards', 'backlog.json')
     man = jload(man_p, {'items': []})
     stale = (NOW - dt.timedelta(hours=36)).isoformat(timespec='minutes')
-    todo = [x for x in man['items'] if x['status'] in ('대기', '다시(숫자 부족)') and (x.get('who') == 'gemini' or str(man.get('exported_at', '')) < stale)
+    todo = [x for x in man['items'] if x['status'] in ('대기', '다시(숫자 부족)') and (x.get('who') == 'gemini' or str(x.get('handoff') or man.get('exported_at', '')) < (stale[:10] if x.get('handoff') else stale))
             and not os.path.exists(card_path(a.ledger, x['id']))][:a.max]
     n = 0
     for it in todo:

@@ -101,23 +101,7 @@
 .td .td-lookb{border-color:var(--amber)}
 .td .td-lookb .td-t{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 .td .td-lookb h2{margin:0}
-.td .td-acc{display:grid;grid-template-columns:minmax(0,30fr) minmax(0,70fr);gap:20px;padding-block:8px 24px;align-items:stretch}
-.td .td-pick{display:grid;grid-template-rows:repeat(9,1fr);gap:8px}
-.td .td-pick button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left}
-.td .td-pick button span:first-child{line-height:1.35}
-.td .td-pick button small{display:block;font-size:14px;color:var(--sub)}
-.td .td-pick button[aria-pressed=true]{border-color:var(--gtext);background:var(--soft);box-shadow:inset 0 0 0 1px var(--gtext)}
-.td .td-own{display:grid;grid-auto-rows:44px;margin:4px 0 14px}
-.td .td-own li{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 64px 76px;gap:14px;align-items:center;border-top:1px solid var(--line)}
-.td .td-own li:first-child{border:0}
-.td .td-own .td-tr{height:12px;border-radius:6px;background:var(--bg);overflow:hidden}
-.td .td-own .td-tr i{display:block;height:100%;border-radius:6px}
-.td .td-own .td-r{text-align:right}
-.td .td-own .td-hd{font-size:14px;color:var(--sub)}
-.td .td-two{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid var(--line);padding-top:14px}
-.td .td-two h3{font-size:16px;margin-bottom:6px}
 .td .td-dot li:last-child{margin-bottom:0}
-.td .td-nowl{font-size:22px;font-weight:700;line-height:1.4;letter-spacing:-.01em;margin:4px 0 12px}
 .td .td-list button{align-content:start}
 .td .td-tabs3 button{height:56px}
 .td .td-chips button{height:44px;white-space:nowrap}
@@ -131,7 +115,6 @@
 .td .td-not.td-eq b{display:block;line-height:1.5}
 .td .td-not.td-eq>li{display:flex;flex-direction:column;justify-content:flex-start;gap:4px}
 .td .td-not.td-eq .td-cap{margin:0}
-.td .td-pick [aria-pressed=true] .td-tagc{background:var(--card)}
 .td .td-list .td-d{display:flex;gap:8px;align-items:center}
 .td .td-list .td-d .td-tag{display:flex;justify-content:center;padding-inline:0}
 @media(max-width:1250px){
@@ -144,7 +127,6 @@
 }
 .td .td-wait.td-eq>li,.td .td-wait.td-eq>li:first-child,.td .td-wait.td-eq>li:last-child{padding:7px 0}
 @media(min-width:901px){
-  .td .td-acc{min-height:calc(100dvh - 116px)}
   .td .td-qa{height:calc(100dvh - 128px);min-height:640px;align-items:stretch}
   .td .td-qa>.td-box{overflow:auto;position:static;max-height:none}
   .td .td-qa>.td-box:first-child{display:flex;flex-direction:column;overflow:hidden}
@@ -152,21 +134,11 @@
 }
 @media(max-width:900px){
   .td .td-not.td-eq{grid-template-columns:1fr;grid-auto-rows:auto;gap:14px}
-  .td .td-acc{grid-template-columns:minmax(0,1fr)}
-  .td .td-pick{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:1fr}
   .td .td-tiles{grid-template-columns:1fr 1fr}
-  .td .td-two{grid-template-columns:1fr}
   .td .td-say h1{font-size:29px}
 }
 @media(max-width:600px){
   .td .td-tiles{grid-template-columns:1fr}
-  .td .td-pick button{padding:0 12px;min-height:72px}
-  .td .td-pick button{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:10px 12px}
-  .td .td-own{grid-auto-rows:62px}
-  .td .td-own li{grid-template-columns:minmax(0,1fr) 58px 66px;grid-template-rows:auto 12px;gap:4px 10px;align-content:center}
-  .td .td-own .td-tr{grid-row:2;grid-column:1/-1}
-  .td .td-own .td-hd .td-tr{display:none}
-  .td .td-own .td-hd{display:none}
   .td .td-wait.td-eq{grid-auto-rows:auto}
 }
 .td{--x7:light-dark(#C3C6BF,#4A5550);--warn:#7A3A10;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -189,7 +161,6 @@ main:has(>.td){max-width:1302px;padding:16px 32px 24px}
 @media(max-width:900px){
   main:has(>.td){padding:12px 16px 110px}
 }
-.td .td-two+.td-cap{margin-top:14px}
 .td .td-ans .td-th:first-of-type{margin-top:12px}
 .td .status{padding:10px 14px}
 /* 의견이 갈린 곳(12/23 석스님) — 첫 화면·내 계좌·추천·판단 전문이 같은 모양을 쓴다 */
@@ -209,5 +180,31 @@ main:has(>.td){max-width:1302px;padding:16px 32px 24px}
 .sps dd{margin:2px 0 0;word-break:keep-all!important}
 .sps .sp-w{word-break:keep-all!important}
 .sps>tf-j,.sps dl>tf-j,.sps .sp-h tf-j{display:none}
-.td .td-acc+.td-box{margin:0 0 24px}
 @media(max-width:600px){.sps .sp{flex-basis:100%}}
+/* 새로 살 계좌: 살 종목과 사는 날 순서(12/24) */
+.td .td-own small{display:block;font-size:14px;color:var(--sub)}
+.td .td-left{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;margin-bottom:4px}
+.td .td-steps{list-style:none;margin:0 0 12px;padding:0}
+.td .td-steps li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);word-break:keep-all}
+.td .td-steps li:first-child{border:0;padding-top:0}
+.td .td-left{gap:16px}.td .td-left>:last-child{text-align:right;word-break:keep-all}
+.td .td-left>:first-child{flex:none}
+
+/* 살 종목마다 사는 이유(내 계좌 → 펼치기) */
+.td .td-whys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;padding:4px 0 14px}
+.td .td-why{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.td .td-why h3{display:flex;justify-content:space-between;gap:8px;margin:0;font-size:17px}
+.td .td-why h4{margin:2px 0 0;font-size:15px}
+.td .td-why p,.td .td-why dl,.td .td-why ul{margin:0;padding:0;list-style:none}
+.td .td-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:13px;text-align:center}
+.td .td-grade span{text-align:center!important;border-radius:9px;padding:5px 2px;color:var(--ink);background:color-mix(in srgb,var(--gtext) 9%,transparent)}
+.td .td-grade b{text-align:center!important;display:block;font-size:14px}
+.td .td-grade .td-g3{background:color-mix(in srgb,var(--gtext) 26%,transparent)}
+.td .td-grade .td-g1{background:color-mix(in srgb,var(--sub) 18%,transparent)}
+.td .td-why dt{font-size:14px;font-weight:600;color:var(--gtext)}
+.td .td-why dd{margin:1px 0 8px;font-size:15px;line-height:1.55}
+.td .td-why dl:last-child dd{margin-bottom:0}
+.td .td-anti li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
+.td .td-anti em{font-style:normal;font-size:13px;color:var(--sub);align-self:center}
+.td .td-anti em.td-w{color:var(--ink);font-weight:600}
+.td .td-anti span{grid-column:1/-1}

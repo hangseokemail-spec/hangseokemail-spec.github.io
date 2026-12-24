@@ -1,13 +1,14 @@
 {
  "_설명": "core/tools/gaps.py가 만든 빈 칸·낡은 칸 표(O-hq-빈칸채우기). 값·보유는 쓰지 않음. blocked는 원천이 없거나 키가 막힌 칸(손으로 덧붙임 — gaps.py가 지우지 않음).",
- "made_at": "2026-12-17T22:45+09:00",
+ "made_at": "2026-12-24T23:44+09:00",
  "root": "/srv/seoks",
  "summary": {
   "top100": {
-   "빈 값": 86,
+   "빈 값": 87,
    "칸별": {
-    "na": 62,
-    "blocked": 24
+    "na": 60,
+    "blocked": 24,
+    "open": 3
    }
   },
   "guru13f": {
@@ -15,13 +16,13 @@
    "빈 값 1개": 83,
    "빈 값 21개": 31,
    "빈 값 54개": 1,
-   "빈 값 40개": 2,
+   "빈 값 40개": 1,
    "빈 값 3개": 6,
-   "빈 값 27개": 2,
+   "빈 값 27개": 3,
    "빈 값 45개": 3,
    "빈 값 10개": 4,
    "빈 값 9개": 5,
-   "빈 값 47개": 2,
+   "빈 값 47개": 1,
    "빈 값 57개": 2,
    "빈 값 22개": 1,
    "빈 값 81개": 1,
@@ -31,18 +32,16 @@
    "빈 값 30개": 2,
    "빈 값 163개": 1,
    "빈 값 106개": 1,
-   "빈 값 31개": 2,
+   "빈 값 31개": 3,
    "빈 값 58개": 1,
-   "빈 값 48개": 3,
+   "빈 값 48개": 4,
    "빈 값 34개": 1,
    "빈 값 90개": 1,
    "빈 값 87개": 1,
    "빈 값 17개": 2,
    "빈 값 29개": 2,
    "빈 값 15개": 7,
-   "빈 값 49개": 1,
-   "빈 값 33개": 3,
-   "빈 값 5개": 3,
+   "빈 값 5개": 5,
    "빈 값 18개": 2,
    "빈 값 109개": 1,
    "빈 값 56개": 1,
@@ -61,6 +60,7 @@
    "빈 값 75개": 1,
    "빈 값 8개": 6,
    "빈 값 32개": 1,
+   "빈 값 33개": 2,
    "빈 값 41개": 1,
    "빈 값 14개": 1,
    "빈 값 44개": 1,
@@ -70,6 +70,7 @@
    "빈 값 36개": 2,
    "빈 값 107개": 1,
    "빈 값 70개": 1,
+   "빈 값 38개": 1,
    "빈 값 65개": 21,
    "빈 값 64개": 1,
    "빈 값 62개": 1,
@@ -79,13 +80,13 @@
    "빈 값 13개": 4,
    "빈 값 11개": 5,
    "빈 값 7개": 3,
-   "빈 값 4개": 2,
+   "빈 값 4개": 3,
    "빈 값 26개": 1,
    "빈 값 25개": 1,
    "칸별": {
-    "na": 5093,
-    "blocked": 1287,
-    "open": 243
+    "na": 5088,
+    "blocked": 1263,
+    "open": 261
    }
   },
   "brief": {
@@ -95,9 +96,9 @@
    }
   },
   "radar": {
-   "없음": 30,
+   "없음": 3,
    "칸별": {
-    "open": 30
+    "open": 3
    }
   }
  },
@@ -117,15 +118,6 @@
    "why": "빈 값",
    "kind": "na",
    "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "emp",
-   "ticker": "TSM",
-   "why": "빈 값",
-   "kind": "blocked",
-   "kind_why": "직원 수 원천 없음(Finviz·풀 빈 값, 해외 상장사) — 제미나이가 원문 주소를 찾고 숫자는 원문 확인 뒤"
   },
   {
    "app": "top100",
@@ -283,33 +275,6 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
-   "field": "dy",
-   "ticker": "TSLA",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "dy",
-   "ticker": "BRK-A",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "r1m",
-   "ticker": "ANT",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
    "field": "r3m",
    "ticker": "ANT",
    "why": "빈 값",
@@ -436,6 +401,33 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
+   "field": "emp",
+   "ticker": "TSM",
+   "why": "빈 값",
+   "kind": "blocked",
+   "kind_why": "직원 수 원천 없음(Finviz·풀 빈 값, 해외 상장사) — 제미나이가 원문 주소를 찾고 숫자는 원문 확인 뒤"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "TSLA",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "BRK-A",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
    "field": "r1y",
    "ticker": "SKHY",
    "why": "빈 값",
@@ -508,6 +500,15 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "PANW",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
    "field": "eve",
    "ticker": "BAC",
    "why": "빈 값",
@@ -519,6 +520,24 @@
    "file": "top100/data/top100.json",
    "field": "gm",
    "ticker": "BAC",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "UNH",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "UNH",
    "why": "빈 값",
    "kind": "na",
    "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
@@ -535,26 +554,8 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
-   "field": "eve",
-   "ticker": "UNH",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "gm",
-   "ticker": "UNH",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
    "field": "dy",
-   "ticker": "PANW",
+   "ticker": "ANET",
    "why": "빈 값",
    "kind": "na",
    "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
@@ -589,110 +590,11 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
-   "field": "eve",
-   "ticker": "MS",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "gm",
-   "ticker": "MS",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "eve",
-   "ticker": "RY",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "gm",
-   "ticker": "RY",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "eve",
-   "ticker": "WFC",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "gm",
-   "ticker": "WFC",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
    "field": "dy",
    "ticker": "NFLX",
    "why": "빈 값",
    "kind": "na",
    "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "eve",
-   "ticker": "GS",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "gm",
-   "ticker": "GS",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "dy",
-   "ticker": "ANET",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "eve",
-   "ticker": "MUFG",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "gm",
-   "ticker": "MUFG",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
   },
   {
    "app": "top100",
@@ -706,20 +608,92 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "MS",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "MS",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "RY",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "RY",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "WFC",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "WFC",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "GS",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "GS",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "SHOP",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
    "field": "roe",
    "ticker": "DELL",
    "why": "빈 값",
    "kind": "na",
    "kind_why": "자기자본 음수 추정(Finviz·풀 모두 ROE를 비움)"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "pe",
-   "ticker": "GILD",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "적자(EPS≤0) — PER 없음"
   },
   {
    "app": "top100",
@@ -743,7 +717,7 @@
    "app": "top100",
    "file": "top100/data/top100.json",
    "field": "eve",
-   "ticker": "TD",
+   "ticker": "MUFG",
    "why": "빈 값",
    "kind": "na",
    "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
@@ -752,19 +726,10 @@
    "app": "top100",
    "file": "top100/data/top100.json",
    "field": "gm",
-   "ticker": "TD",
+   "ticker": "MUFG",
    "why": "빈 값",
    "kind": "na",
    "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "emp",
-   "ticker": "TD",
-   "why": "빈 값",
-   "kind": "blocked",
-   "kind_why": "직원 수 원천 없음(Finviz·풀 빈 값, 해외 상장사) — 제미나이가 원문 주소를 찾고 숫자는 원문 확인 뒤"
   },
   {
    "app": "top100",
@@ -778,20 +743,11 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
-   "field": "eve",
-   "ticker": "C",
+   "field": "pe",
+   "ticker": "GILD",
    "why": "빈 값",
    "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "gm",
-   "ticker": "C",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+   "kind_why": "적자(EPS≤0) — PER 없음"
   },
   {
    "app": "top100",
@@ -823,8 +779,71 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "C",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "C",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "exch",
+   "ticker": "NVO",
+   "why": "빈 값",
+   "kind": "open",
+   "kind_why": "Finviz 빈 값 — 원인 미확인"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "TD",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "TD",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "emp",
+   "ticker": "TD",
+   "why": "빈 값",
+   "kind": "blocked",
+   "kind_why": "직원 수 원천 없음(Finviz·풀 빈 값, 해외 상장사) — 제미나이가 원문 주소를 찾고 숫자는 원문 확인 뒤"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "exch",
+   "ticker": "APP",
+   "why": "빈 값",
+   "kind": "open",
+   "kind_why": "Finviz 빈 값 — 원인 미확인"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
    "field": "dy",
-   "ticker": "SHOP",
+   "ticker": "APP",
    "why": "빈 값",
    "kind": "na",
    "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
@@ -859,29 +878,20 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
+   "field": "exch",
+   "ticker": "ISRG",
+   "why": "빈 값",
+   "kind": "open",
+   "kind_why": "Finviz 빈 값 — 원인 미확인"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
    "field": "dy",
    "ticker": "ISRG",
    "why": "빈 값",
    "kind": "na",
    "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "eve",
-   "ticker": "CB",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "gm",
-   "ticker": "CB",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
   },
   {
    "app": "guru13f",
@@ -1490,9 +1500,9 @@
    "ticker": "fairfax",
    "why": "빈 값 90개",
    "kinds": {
-    "blocked": 54,
+    "blocked": 51,
     "na": 33,
-    "open": 3
+    "open": 6
    }
   },
   {
@@ -1502,8 +1512,8 @@
    "ticker": "fairfax",
    "why": "빈 값 87개",
    "kinds": {
-    "blocked": 81,
-    "open": 6
+    "blocked": 78,
+    "open": 9
    }
   },
   {
@@ -1604,10 +1614,10 @@
    "file": "guru13f/data/firms/firsteagle.json",
    "field": "buys[][]",
    "ticker": "firsteagle",
-   "why": "빈 값 49개",
+   "why": "빈 값 31개",
    "kinds": {
-    "na": 28,
-    "blocked": 21
+    "na": 22,
+    "blocked": 9
    }
   },
   {
@@ -1615,9 +1625,9 @@
    "file": "guru13f/data/firms/firsteagle.json",
    "field": "sells[][]",
    "ticker": "firsteagle",
-   "why": "빈 값 33개",
+   "why": "빈 값 27개",
    "kinds": {
-    "blocked": 30,
+    "blocked": 24,
     "open": 3
    }
   },
@@ -2539,9 +2549,9 @@
    "file": "guru13f/data/firms/valueact.json",
    "field": "buys[][]",
    "ticker": "valueact",
-   "why": "빈 값 47개",
+   "why": "빈 값 48개",
    "kinds": {
-    "na": 35,
+    "na": 36,
     "blocked": 12
    }
   },
@@ -2772,9 +2782,9 @@
    "file": "guru13f/data/stats.json",
    "field": "rows[].buys3[][]",
    "ticker": "",
-   "why": "빈 값 40개",
+   "why": "빈 값 38개",
    "kinds": {
-    "open": 40
+    "open": 38
    }
   },
   {
@@ -3650,6 +3660,36 @@
   {
    "app": "guru13f",
    "file": "guru13f/data/stats.json",
+   "field": "cards.split[].lag.q_to_filed",
+   "ticker": "",
+   "why": "빈 값 5개",
+   "kinds": {
+    "open": 5
+   }
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "cards.split[].lag.q_to_now",
+   "ticker": "",
+   "why": "빈 값 5개",
+   "kinds": {
+    "open": 5
+   }
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "cards.split[].lag.filed_to_now",
+   "ticker": "",
+   "why": "빈 값 4개",
+   "kinds": {
+    "open": 4
+   }
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
    "field": "by_q.2025-12-31.inflow[].lag.q_to_filed",
    "ticker": "",
    "why": "빈 값 1개",
@@ -3805,34 +3845,6 @@
    "app": "radar",
    "file": "core/radar/universe.json",
    "field": "core",
-   "ticker": "NOW",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "CRWV",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "NBIS",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "SMCI",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
    "ticker": "2317.TW",
    "why": "없음 — 카드 없음"
   },
@@ -3840,168 +3852,7 @@
    "app": "radar",
    "file": "core/radar/universe.json",
    "field": "core",
-   "ticker": "AMKR",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
    "ticker": "005930.KS",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "LITE",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "COHR",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "FN",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "PSTG",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "WDC",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "STX",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "VRT",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "ETN",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "CEG",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "VST",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "INTU",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "ADBE",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "BKNG",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "UBER",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "KKR",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "PGR",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "CVS",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "CI",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "ELV",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "BSX",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "SYK",
-   "why": "없음 — 카드 없음"
-  },
-  {
-   "app": "radar",
-   "file": "core/radar/universe.json",
-   "field": "core",
-   "ticker": "MDT",
    "why": "없음 — 카드 없음"
   }
  ],

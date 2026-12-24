@@ -1,0 +1,45 @@
+// 검사할 앱과 그 앱에서 볼 화면. 새 앱은 여기에 한 묶음을 더하면 검사와 배포 문이 함께 걸린다.
+//  앱 이름과 화면 코드의 자리는 units.json(배포 문 hold.py가 함께 읽는다)
+//  pages 열 주소. (J) => [...]: J('경로')로 자료를 읽어 글이 가장 긴 회사를 고른다
+//  menu  앱 안의 큰 메뉴. pages에 이미 따로 적은 화면이라 다시 누르지 않는다
+//  skip  검사하지 않을 자리. 까닭을 꼭 적는다
+const len = o => typeof o === 'string' ? o.length : o && typeof o === 'object' ? Object.values(o).reduce((a, v) => a + len(v), 0) : 0;
+const top = (rows, k, n = 1) => [...rows].sort((a, b) => k(b) - k(a)).slice(0, n);
+const uniq = a => [...new Set(a.filter(Boolean))];
+// 회사 고르기: 답의 종류마다 글이 가장 긴 하나, 이름이 가장 긴 하나, 값이 가장 비싼 하나(숫자 자릿수)
+const pick = (rows, kind, name, px) => uniq([...uniq(rows.map(kind)).map(k => top(rows.filter(r => kind(r) === k), len)[0].t), top(rows, r => (r[name] || '').length)[0].t, top(rows, r => +r[px] || 0)[0].t]);
+
+module.exports = {
+  pb: {
+    pages: J => ['/pb/', '/pb/#why', ...pick(J('pb/board.json').rows, r => r.buy.a + r.sell.a, 'n', 'px').map(t => '/pb/#' + t), ...J('pb/board.json').later.slice(0, 1).map(r => '/pb/#' + r.t)],
+  },
+  ta: {
+    menu: 'header nav a',
+    pages: J => { const d = J('ta/data/index.json'), i = k => d.cols.indexOf(k), R = d.rows.map(r => ({ t: r[0], n: r[1], state: r[i('state')], stage: r[i('stage')], px: r[i('close')] })); return ['/ta/', '/ta/#record', ...pick(R, r => r.state, 'n', 'px').map(t => '/ta/#' + t), ...uniq(R.map(r => r.stage)).map(s => '/ta/#' + R.find(r => r.stage === s).t).slice(0, 3)]; },
+  },
+  fund: {
+    menu: 'nav a',
+    pages: J => { const R = J('fund/index.json').rows, G = Object.assign({}, ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => J(`fund/g${i}.json`))), ok = R.filter(r => G[r.t]); return ['/fund/', '/fund/#/map', '/fund/#/trust', ...pick(ok.map(r => ({ t: r.t, n: r.n, px: r.price, e: `${r.entry}/${r.holder}`, g: G[r.t] })), r => r.e, 'n', 'px').map(t => '/fund/#' + t.toLowerCase())]; },
+  },
+  regime: {
+    font: 'IBM Plex Sans KR',
+    pages: () => ['/regime/'],
+  },
+  brief: {
+    menu: '.top .tab',
+    pages: J => ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'chart', 'port', 'chart/NVDA', ...pick(J('pb/board.json').rows, r => r.buy.a, 'n', 'px').slice(0, 2).map(t => 'chart/' + t)].map(h => '/brief/#' + h),
+  },
+  // 비공개 시안: node core/ui/gate/gate.js call --dir <묶은 폴더>
+  call: {
+    name: '석스 콜 시안', private: 1, own: [], uses: [],
+    menu: 'header nav a',
+    pages: J => ['/', '/#future', '/#market', '/#company', '/#chart', ...pick(J('board.json').rows, r => r.buy.a, 'n', 'px').map(t => '/#' + t)],
+  },
+  // 석코노미 새 화면: 새 호가 토요일 대기판에만 있어 배포 문이 아니라 --dir로 본다. 폴더 만드는 법은 비공개 장부 seokonomy/n3-fix/layout/gate.sh
+  seokonomy: {
+    name: '석코노미', private: 1, own: [], uses: [],
+    menu: '#tabs button',
+    pages: () => ['cover', 'must', 'only', 'reports', 'power', 'deep3', 'fore', 'fore-read', 'fore-odds', 'fore-cal', 'fore-split', 'fore-score', 'week'].map(h => '/seokonomy/new/#' + h),
+  },
+};
+const U = require('./units.json'); for (const k in U) Object.assign(module.exports[k], U[k]);

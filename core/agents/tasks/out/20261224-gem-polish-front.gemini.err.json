@@ -1,0 +1,13 @@
+{
+ "id": "20261224-gem-polish-front",
+ "to": "gemini",
+ "title": "석스 브리프 윤문 검토 20261224-gem-polish-front",
+ "model": null,
+ "route": "muse(윤문)",
+ "note": null,
+ "started": "2026-12-24T06:41:24+09:00",
+ "finished": "2026-12-24T06:41:26+09:00",
+ "error": "agy 제미나이 주간 12% 아래 → 윤문은 GPT에 안 보내고 뮤즈로 넘김(일감 m-20261224-gem-polish-front)",
+ "tries": 2,
+ "muse": "m-20261224-gem-polish-front"
+}

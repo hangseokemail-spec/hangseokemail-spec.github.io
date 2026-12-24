@@ -1,0 +1,22 @@
+{
+ "id": "20261224-1214-chart-sell-bt",
+ "name": "chart-sell-bt",
+ "by": "브리프 발간 스레드(금융 프로젝트)",
+ "where": "actions",
+ "start": "2026-12-24T12:15:23+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 291,
+ "tail": [
+  "2026 23402 188s",
+  "신호 계산 끝 5117610 232s",
+  "고른 규칙 rr1 신호 94819 235s"
+ ],
+ "paths": [
+  "chart/db/sell_bt"
+ ],
+ "files": [
+  "chart/db/sell_bt/result.json"
+ ],
+ "end": "2026-12-24T12:20:14+09:00"
+}

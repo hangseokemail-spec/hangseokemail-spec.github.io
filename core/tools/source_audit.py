@@ -21,7 +21,7 @@ OUT = os.path.join(ROOT, 'core', 'data', 'audit')
 KST = dt.timezone(dt.timedelta(hours=9))
 
 # 파일마다 허용 지연(일). 'last'가 월(YYYY-MM) 자료면 달 단위로 본다.
-SERIES_LAG = {'us_margin.json': 50, 'us_cot.json': 10, 'tga_daily.json': 5, 'us_short.json': 20,
+SERIES_LAG = {'us_cot.json': 10, 'tga_daily.json': 5, 'us_short.json': 20,
               'ecos_current_account.json': 70, 'ecos_exports.json': 45, 'ecos_m2.json': 75}
 UPDATED_MAX_D = 3      # 파일을 마지막으로 쓴 때(updated·at)가 이보다 오래면 '수집 멈춤 의심'
 UPDATED_MAX_BY = {'us_margin.json': 8}   # 주 1회(금 10:10) 모으는 것 — 12/16 점검: 5일 전이 정상이라 오탐
@@ -45,6 +45,12 @@ def pdate(s):
     return dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3) or 1))
 
 
+def finra_stale(today, ld):
+    """FINRA 증거금(월간)은 다음 달 셋째 주에 나온다 — 25일부터는 지난달 치, 그 전에는 지지난달 치가 있어야 한다(12/23: 날수 50일 잣대가 최신 11월 치를 '오래됨'으로 셈)."""
+    need = today.year * 12 + today.month - 1 - (1 if today.day >= 25 else 2)
+    return ld.year * 12 + ld.month - 1 < need
+
+
 def check_series(today):
     """칸 1 — core/series/*.json: 파일을 쓴 때와 자료 끝 날짜."""
     out = []
@@ -64,9 +70,10 @@ def check_series(today):
         for k, v in items:
             ld = pdate(v)
             lim = SERIES_LAG.get(name, 7 if re.match(r'\d{4}-\d{2}-\d{2}$', str(v)) else 50)
-            if k == 'margin':
-                lim = SERIES_LAG['us_margin.json']
-            if ld and (today - ld).days > lim:
+            if name == 'us_margin.json' or k == 'margin':
+                if ld and finra_stale(today, ld):
+                    out.append({'src': f'series:{name}{":" + k if k else ""}', 'kind': '자료 끝 오래됨', 'why': f'끝 {v} — FINRA 다음 발표분이 안 들어옴'})
+            elif ld and (today - ld).days > lim:
                 out.append({'src': f'series:{name}{":" + k if k else ""}', 'kind': '자료 끝 오래됨', 'why': f'끝 {v} — 허용 {lim}일 넘음({(today - ld).days}일)'})
     return out
 
@@ -85,15 +92,21 @@ def check_flow():
 
 
 def check_fresh():
-    """칸 1 보조 — core/fresh/status.json 정시 감시에서 ok 아닌 것."""
+    """칸 1 보조 — core/fresh/status.json 정시 감시에서 ok 아닌 것. skip은 '이번에 대조 못 함'이라 늦음으로 세지 않는다(다음 회차가 다시 봄)."""
     s = jl(os.path.join(ROOT, 'core', 'fresh', 'status.json'), {}) or {}
     return [{'src': f'fresh:{x.get("id")}', 'kind': '늦음·빠짐', 'why': f'{x.get("app")} 기대 {x.get("expected")} 실제 {x.get("actual")} {x.get("msg") or ""}'.strip()}
-            for x in s.get('items') or [] if x.get('state') not in ('ok', None)]
+            for x in s.get('items') or [] if x.get('state') not in ('ok', 'skip', None)]
 
 
 def runner_jobs():
     s = jl(os.path.join(ROOT, 'core', 'ops', 'runner_status.json'), {}) or {}
     return s.get('checked_at'), s.get('jobs') or {}
+
+
+def disabled_jobs():
+    """core/runner/jobs.json에서 끈 작업(enabled: false) — 옛 실패 횟수가 남아 있어도 문제로 세지 않는다."""
+    s = jl(os.path.join(ROOT, 'core', 'runner', 'jobs.json'), {}) or {}
+    return {x.get('name') for x in s.get('jobs') or [] if x.get('enabled') is False}
 
 
 def check_runner(today):
@@ -103,8 +116,9 @@ def check_runner(today):
     d = pdate(at)
     if not d or (today - d).days > 1:
         out.append({'src': 'runner_status', 'kind': '상태판 멈춤', 'why': f'core/ops/runner_status.json 마지막 {at} — 서버 상태 올리기 확인'})
+    off = disabled_jobs()
     for k, v in sorted(jobs.items()):
-        if (v.get('fail_streak') or 0) >= 2:
+        if k not in off and (v.get('fail_streak') or 0) >= 2:
             out.append({'src': f'job:{k}', 'kind': '연달아 실패', 'why': f'{v.get("fail_streak")}번 연속 · 마지막 성공 {str(v.get("last_ok") or "없음")[:16]}'})
     return out
 
@@ -181,13 +195,34 @@ def gate():
 
 
 def selftest():
+    """저장소의 그날 자료에 기대지 않고 꾸민 자료로 잰다(옛 시험은 자료가 새로 들어오면 깨졌다)."""
+    import tempfile
+    global ROOT
     assert pdate('2026-10') == dt.date(2026, 10, 1) and pdate('2026-12-11 19:19 KST') == dt.date(2026, 12, 11)
-    t = dt.date(2026, 12, 11)
-    s = check_series(t)
-    assert any('us_margin' in x['src'] for x in s), s   # 12/11 실제 사례: FINRA 10월에서 멈춤
-    b = check_blocked(t)
-    assert any('filings-pull' in x['src'] for x in b), b   # 12/10 20:03 막힘 회신
-    print('source_audit selftest 통과 —', len(s), '/', len(b))
+    t = dt.date(2026, 12, 23)
+    assert not finra_stale(t, dt.date(2026, 11, 1)) and not finra_stale(t, dt.date(2026, 10, 1))
+    assert finra_stale(t, dt.date(2026, 9, 1)) and finra_stale(dt.date(2026, 12, 26), dt.date(2026, 10, 1))
+    keep = ROOT
+    with tempfile.TemporaryDirectory() as tmp:
+        def put(rel, obj):
+            p = os.path.join(tmp, rel)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, 'w', encoding='utf-8') as fh:
+                fh.write(obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False))
+        ROOT = tmp
+        try:
+            put('core/series/us_margin.json', {'updated': '2026-12-18', 'last': '2026-09-01'})
+            put('core/runner/jobs.json', {'jobs': [{'name': 'a'}, {'name': 'b', 'enabled': False}]})
+            put('core/ops/runner_status.json', {'checked_at': '2026-12-23', 'jobs': {'a': {'fail_streak': 3}, 'b': {'fail_streak': 19}}})
+            put('core/fresh/status.json', {'items': [{'id': 'x', 'state': 'skip'}, {'id': 'y', 'state': 'warn'}]})
+            put('core/orders/replies/20261220-1000-서버.md', '# 서버 작업 c — 막힘\n')
+            assert [x['src'] for x in check_series(t)] == ['series:us_margin.json']
+            assert [x['src'] for x in check_runner(t)] == ['job:a']
+            assert [x['src'] for x in check_fresh()] == ['fresh:y']
+            assert [x['src'] for x in check_blocked(t)] == ['job:c']
+        finally:
+            ROOT = keep
+    print('source_audit selftest 통과')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,21 @@
+{
+ "id": "20261224-api-brainpack-g",
+ "to": "gpt",
+ "title": "CLI 바로 부르기 20261224-api-brainpack-g",
+ "model": "codex:gpt-6.3-astra",
+ "route": "cli",
+ "note": null,
+ "started": "2026-12-24T08:58:18+09:00",
+ "finished": "2026-12-24T08:59:09+09:00",
+ "where": "cli-now",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "findings": [
+   {
+    "confidence": 0.99,
+    "issue": "05:45에 착수하면 timeout 기준 05:48까지 걸려 05:47 집필이 파일을 못 읽을 수 있음. late_ok_min을 16으로 줄여 05:43까지 착수하도록 제한."
+   }
+  ]
+ }
+}

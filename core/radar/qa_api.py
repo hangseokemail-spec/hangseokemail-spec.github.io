@@ -736,6 +736,13 @@ class Gate:
         self.lock = threading.Lock()
 
     def check_pw(self, pw):
+        """넣은 그대로, 아니면 앞뒤 빈칸을 떼고 전각 글자를 바꿔 한 번 더(12/24 — 아이패드 입력에서 빈칸이 붙는 일)."""
+        import unicodedata
+        pw = pw if isinstance(pw, str) else ''
+        clean = unicodedata.normalize('NFKC', pw).strip()
+        return self._check(pw) or (bool(clean) and clean != pw and self._check(clean))
+
+    def _check(self, pw):
         # 12/10 석스님 비밀번호 바꿈 — 비공개 장부 radar/gate.json(소금+PBKDF2 해시, 평문 없음)이 있으면 그것, 없으면 옛 해시.
         # 서버 radar-sync가 장부 → 자료 폴더(<ledger>)로 복사. 매번 읽으니 파일만 바뀌면 다시 켤 필요 없음.
         g = None
@@ -747,6 +754,35 @@ class Gate:
             d = self.h.pbkdf2_hmac('sha256', (pw or '').encode('utf-8'), bytes.fromhex(g['salt']), int(g.get('iter') or 200000)).hex()
             return self.hmac.compare_digest(d, g['hash'])
         return bool(PW_SHA256) and self.hmac.compare_digest(self.h.sha256((pw or '').encode('utf-8')).hexdigest(), PW_SHA256)
+
+    def setup_ok(self, k):
+        """비밀번호를 잊었을 때의 1회용 링크 — gate.json setup {sha256, until}. 새 비밀번호를 정하면 set_pw가 지운다."""
+        try:
+            s = json.load(open(os.path.join(GATE_DIR, 'radar', 'gate.json'), encoding='utf-8')).get('setup') or {}
+            return (isinstance(k, str) and len(k) >= 40 and dt.datetime.fromisoformat(s['until']) > now()
+                    and self.hmac.compare_digest(self.h.sha256(k.encode()).hexdigest(), s['sha256']))
+        except Exception:  # noqa: BLE001
+            return False
+
+    def has_setup(self):
+        try:
+            return bool(json.load(open(os.path.join(GATE_DIR, 'radar', 'gate.json'), encoding='utf-8')).get('setup'))
+        except Exception:  # noqa: BLE001
+            return False
+
+    def set_pw(self, pw):
+        """새 비밀번호의 소금+해시만 자료 폴더 radar/gate.json에(평문 없음). 서버 작업 radar-sync가 비공개 장부로 옮겨 보관한다."""
+        salt = self.secrets.token_bytes(16)
+        d = {'algo': 'pbkdf2_sha256', 'iter': 310000, 'salt': salt.hex(),
+             'hash': self.h.pbkdf2_hmac('sha256', pw.encode('utf-8'), salt, 310000).hex(),
+             'set': now().isoformat(timespec='seconds'), 'by': 'window', 'note': '금융 앱 비밀번호 창에서 바꿈 — 평문은 어디에도 없음'}
+        p = os.path.join(GATE_DIR, 'radar', 'gate.json')
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        fd = os.open(p + '.new', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o640)
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            json.dump(d, f, ensure_ascii=False)
+        os.chmod(p + '.new', 0o640)
+        os.replace(p + '.new', p)
 
     def make(self):
         exp = str(int(time.time()) + COOKIE_DAYS * 86400)
@@ -780,6 +816,27 @@ class Gate:
     def fail(self, ip):
         with self.lock:
             self.fails.setdefault(ip, []).append(time.time())
+
+
+AUTH_URL = os.environ.get('SEOKS_AUTH_URL', 'http://127.0.0.1:8840/check')
+
+
+def research_opens(pw, ip):
+    """글로벌 리서치 문(seoks-auth)에 새 비밀번호를 실제로 넣어 본다 → 'ok' | 'wrong' | 'unknown'."""
+    import base64
+    req = urllib.request.Request(AUTH_URL, headers={'Host': 'research.seoks.app', 'X-Forwarded-Uri': '/', 'X-Forwarded-For': ip or '127.0.0.1',
+                                                    'Authorization': 'SeoksLogin ' + base64.b64encode(pw.encode('utf-8')).decode()})
+    try:
+        with urllib.request.urlopen(req, timeout=12) as r:
+            j = json.loads(r.read() or b'{}')
+    except urllib.error.HTTPError as e:   # 로그인 성공도 401 + {"ok": true}로 옴(forward_auth)
+        try:
+            j = json.loads(e.read() or b'{}')
+        except ValueError:
+            j = {}
+    except Exception:  # noqa: BLE001
+        j = {}
+    return 'ok' if j.get('ok') else 'wrong' if j.get('wrong') else 'unknown'
 
 
 def cookie_hdr(v):
@@ -843,6 +900,26 @@ class Vault:
         d = self.get()
         k = d.get('key') or ''
         return {'ok': True, 'key_set': bool(k), 'key_tail': k[-4:] if k else '', 'model': (CA.tier(d['model']) if CA is not None and d.get('model') else d.get('model')) or model_name()}
+
+
+def ref_key(state, new=None):
+    """석코노미 원문 링크 열쇠(32바이트 base64) — 12/24 석스님 "비번 하나로": 잠금이 풀린 기기만 넣고 꺼낸다. <state>/seokonomy_refkey(0600), 값은 찍지 않음."""
+    p = os.path.join(state, 'seokonomy_refkey')
+    if new is not None:
+        if not re.fullmatch(r'[A-Za-z0-9+/]{43}=', str(new)):
+            return False
+        old = os.umask(0o077)
+        try:
+            with open(p + '.tmp', 'w') as f:
+                f.write(new)
+            os.replace(p + '.tmp', p)
+        finally:
+            os.umask(old)
+        return True
+    try:
+        return open(p).read().strip() or None
+    except OSError:
+        return None
 
 
 def serve(store, port, allow_origin, gate=None, vault=None):
@@ -1140,6 +1217,33 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 res['_note'] = note
             return self._send(200, res)
 
+        def _passwd_post(self):
+            """POST /api/radar/passwd {pw, cur?} — 금융 앱 비밀번호 창(/password/, 12/24 석스님). 새 값이 지금 값과 같으면 그대로 통과,
+            다르면 1회용 링크 값(k) · 잠금이 풀린 기기(쿠키) · 지금 비밀번호(cur) 가운데 하나가 맞아야 바꾼다(12/24 19:58 석스님 "지금 비번 무시하고"). 틀린 시도는 로그인과 같은 몫으로 센다. 받은 값은 어디에도 찍지 않음."""
+            ip = self._ip()
+            try:
+                b = json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 2000)).decode('utf-8')) or {}
+                pw, cur = b.get('pw') or '', b.get('cur') or ''
+                assert isinstance(pw, str) and isinstance(cur, str) and 4 <= len(pw) <= 100
+            except Exception:  # noqa: BLE001
+                return self._send(400, {'ok': False, 'error': '새 비밀번호를 확인해 주세요'})
+            trusted = gate.setup_ok(b.get('k')) or self._authed()
+            if not trusted and gate.blocked(ip):
+                return self._send(429, {'ok': False, 'error': '여러 번 틀려서 10분 동안 막혔어요'})
+            same = gate.check_pw(pw)
+            if same and gate.setup_ok(b.get('k')):   # 링크는 한 번 쓰면 끝
+                gate.set_pw(pw)
+            if not same:
+                if not trusted and not gate.check_pw(cur):
+                    gate.fail(ip)
+                    return self._send(401, {'ok': False, 'need': 'cur', 'error': '지금 비밀번호가 달라요' if cur else '지금 비밀번호가 필요해요'})
+                try:
+                    gate.set_pw(pw)
+                    assert gate.check_pw(pw)
+                except Exception as e:  # noqa: BLE001
+                    return self._send(500, {'ok': False, 'error': f'서버에 저장하지 못했어요({type(e).__name__})'})
+            return self._send(200, {'ok': True, 'already': same, 'research': research_opens(pw, ip)}, {'Set-Cookie': cookie_hdr(gate.make())})
+
         def do_POST(self):
             u = urllib.parse.urlparse(self.path)
             if '/workroom/' in u.path:
@@ -1176,6 +1280,17 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 return self._send(200, out)
             if u.path.rstrip('/').endswith('/radar/opt'):
                 return self._opt_post()
+            if u.path.rstrip('/').endswith('/radar/refkey'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    k = (json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 500)).decode('utf-8') or '{}') or {}).get('k')
+                except Exception:  # noqa: BLE001
+                    k = None
+                ok = bool(k) and ref_key(store.state, k)
+                return self._send(200 if ok else 400, {'ok': bool(ok)})
+            if gate is not None and u.path.rstrip('/').endswith('/radar/passwd'):
+                return self._passwd_post()
             if gate is None or not u.path.rstrip('/').endswith('/radar/login'):
                 return self._send(404, {'ok': False, 'error': '없는 길'})
             ip = self._ip()
@@ -1207,12 +1322,17 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             if '/workroom/' in path + '/':
                 return self._workroom(path, 'GET')
             if path.endswith('/radar/qa/health') or path.endswith('/radar/health'):
-                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name(),
+                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name(), 'passwd': 2, 'link': bool(gate and gate.has_setup()),   # passwd: 비밀번호 창 길이 켜진 판인지 밖에서 알게
                                         'keys': [n for n, _ in server_keys()]})   # 이름(A·B)만 — 예비 키를 못 읽는 설치를 밖에서 알게(12/23)
             if path.endswith('/radar/me'):
                 # 12/8까지 받은 쿠키는 Path=/api/radar — 여기 오면 같은 값을 /api 전체로 다시 심어 /api/wealth에도 닿게(새 토큰 아님)
                 v = gate.valid(self.headers.get('Cookie')) if gate else None
                 return self._send(200, {'ok': True, 'unlocked': self._authed()}, {'Set-Cookie': cookie_hdr(v)} if v else None)
+            if path.endswith('/radar/refkey'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                k = ref_key(store.state)
+                return self._send(200 if k else 404, {'ok': True, 'k': k} if k else {'ok': False, 'error': '원문 열쇠가 아직 없음'})
             if path.endswith('/radar/opt'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요 — 비밀번호를 먼저'})

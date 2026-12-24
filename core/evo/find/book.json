@@ -1884,6 +1884,17 @@
    "source": "직접 만듦",
    "by": "gpt",
    "week": "20261219"
+  },
+  "44a948": {
+   "id": "44a948",
+   "track": "regime",
+   "name": "닷새 회복 위치",
+   "expr": "(ma(c, 5) - lo(c, 5)) / (hi(c, 5) - lo(c, 5)) if days_lo >= 4 and hi(c, 5) > lo(c, 5) else 0.5",
+   "parts": "",
+   "why": "저점 뒤 닷새 평균이 그 닷새의 위쪽에 있으면 되돌림보다 회복에 가깝다",
+   "source": "아스트라 12/23 답에서 식 해석기가 못 읽던 것",
+   "by": "gpt",
+   "week": "20261219"
   }
  },
  "takes": [
@@ -1973,12 +1984,22 @@
    "no": [
     "(ma(c, 5) - lo(c, 5)) / (hi(c, 5) - lo(c, 5)) if days_lo >= 4 and hi(c, 5) > lo(c, 5) else 0.5: 쓸 수 없는 말: days_lo >= 4 and hi(c, 5) > lo(c, 5)"
    ]
+  },
+  {
+   "who": "gpt",
+   "week": "20261219",
+   "at": "2026-12-24T12:21+09:00",
+   "got": [
+    "44a948"
+   ],
+   "no": []
   }
  ],
  "files": [
   "dot-20261219.md",
   "muse-20261219.md",
   "pickle-20261219.md",
-  "claude-20261219.json"
+  "claude-20261219.json",
+  "gpt-20261219-다시.json"
  ]
 }

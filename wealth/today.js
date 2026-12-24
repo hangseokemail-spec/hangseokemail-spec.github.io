@@ -4,7 +4,7 @@
    줄 중간 주석은 쓰지 않는다(블록 주석만). */
 import { esc } from '../stock/js/ui/format.js';
 import { BOOK, splitsOf, splitHtml } from './book.js?v=20261223q';
-import { answerCard } from './panels.js?v=20261223q';
+import { answerCard } from './panels.js?v=20261224r';
 
 const $ = (s, r = document) => r.querySelector(s);
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
@@ -31,7 +31,8 @@ export function accState(a, S = BOOK.data?.screen, J = BOOK.data?.judgments, now
 }
 /** 맨 위 결론 — 조건이 찬 것(확인 중) > 기한 지난 정리 > 새로 정리할 계좌 > 할 일 없음 */
 export function sayOfScreen(states, S = BOOK.data?.screen, trigs = BOOK.data?.triggers, now = Date.now()) {
-  if (arr(trigs).some((t) => !QUIET.test(String(t.state || t.status || '대기')))) return { cls: 'check', k: '확인 중', h: ['조건을 채운 것이 있어', '확인하고 있습니다.'], p: '확인이 끝나기 전에는 사고팔지 마세요.' };
+  const met = arr(S?.wait).some((w) => { const k = arr(w.c).map((c) => c[0]); return k.length && k.includes('y') && !k.includes('n'); }); /* 아직인 조건이 하나도 없으면 '조건을 채운 것은 없다'고 말하지 않는다 */
+  if ((met && now < new Date(S?.until || 0)) || arr(trigs).some((t) => !QUIET.test(String(t.state || t.status || '대기')))) return { cls: 'check', k: '확인 중', h: ['조건을 채운 것이 있어', '확인하고 있습니다.'], p: '확인이 끝나기 전에는 사고팔지 마세요.' };
   if (!(now < new Date(S?.until || 0))) return { cls: 'check', k: '다시 정리하는 중', h: ['새 정리가 나올 때까지', '사고팔지 마세요.'], p: `${S?.after || ''} 아래는 ${md(S?.at)}에 정리한 내용입니다.`.trim() };
   if (states.some((s) => s.kind !== 'ok')) return { cls: 'check', k: '확인할 계좌가 있음', h: ['판단이 바뀌는 계좌가', '있습니다.'], p: '아래에서 표시가 붙은 계좌를 먼저 봐 주세요.' };
   return { cls: '', k: '매매할 일 없음', h: ['지금 사거나 팔', '조건을 채운 것은 없습니다.'], p: S.next || '' };
@@ -56,8 +57,13 @@ const none = (t) => `<div class="td"><div class="td-box"><h2>${esc(t)}</h2>${cap
 /** 첫 화면에는 아스트라의 반대와 추천 포트의 갈린 의견을, 나머지는 몇 건인지만 — 전부는 내 계좌에 */
 export function frontSplits(accounts, B = BOOK.data) {
   const all = accounts.flatMap((a) => splitsOf(B?.judgments?.[a.id]?.latest, B?.screen).map((x) => ({ ...x, on: `${B?.screen?.accounts?.[a.id]?.name || a.name} · ${x.on}` })));
-  const top = all.filter((x) => /아스트라/.test(x.who));
-  return { top: [...top, ...arr(B?.port_split).map((x) => ({ ...x, on: `추천 ${x.port} 포트 · ${x.on}` }))], rest: all.length - top.length };
+  const top = []; /* 여러 계좌에 같은 의견이면 계좌 이름만 모아 한 번 보인다 */
+  for (const x of all.filter((y) => /아스트라/.test(y.who))) {
+    const [n, ...o] = x.on.split(' · '), on = o.join(' · '), same = top.find((y) => y.on === on && y.who === x.who && y.ours === x.ours && y.say === x.say && y.why === x.why);
+    if (same) same.names.push(n); else top.push({ ...x, on, names: [n] });
+  }
+  const dup = all.filter((y) => /아스트라/.test(y.who)).length;
+  return { top: [...top.map(({ names, ...x }) => ({ ...x, on: `${names.join('·')} · ${x.on}` })), ...arr(B?.port_split).map((x) => ({ ...x, on: `추천 ${x.port} 포트 · ${x.on}` }))], rest: all.length - dup };
 }
 export function recScreen({ accounts, rowsOf }) {
   const S = BOOK.data?.screen; if (!S) return none('아직 정리된 추천이 없습니다.');
@@ -73,19 +79,43 @@ export function recScreen({ accounts, rowsOf }) {
     ${S.vote ? `<div class="td-box td-slim td-nots"><details><summary>위원들 의견 보기</summary><div class="td-vote">${arr(S.vote.r).map(([a, b]) => `<b>${esc(a)}</b><span>${esc(b.replace(/<\/?b>/g, ''))}</span>`).join('')}</div>${cap(esc(S.vote.when))}</details></div>` : ''}</div></div>`;
 }
 
+/** 새로 살 계좌 — 살 종목·주식 수와 사는 날 순서. 숫자는 모두 장부 screen.json의 accounts.<id>.plan에서 온다 */
+const num = (v) => Number(v).toLocaleString('en-US');
+export function planHtml(p, S) {
+  const M = Math.max(...p.rows.map((r) => r.w), 1);
+  return `<div class="td-box td-plan"><h2>${esc(p.title)}</h2>
+    <ul class="td-own" ${OFF}><li class="td-hd"><span>종목</span><span class="td-tr"></span><span class="td-r">비중</span><span class="td-r">주식 수</span></li>${p.rows.map((r) => `<li><span>${esc(S.names?.[r.t] || r.t)}<small class="money">${r.cap ? `지정가 ${Number(r.cap).toLocaleString('en-US', { minimumFractionDigits: 2 })}달러까지` : `${num(Math.round(r.usd))}달러`}</small></span><span class="td-tr"><i style="width:${(r.w * 100 / M).toFixed(1)}%;background:var(--gtext)"></i></span><b class="td-r">${r.w.toFixed(1)}%</b><b class="td-r">${num(r.n)}주</b></li>`).join('')}</ul>
+    ${p.add ? `<p class="td-left" ${OFF}><span>모두 산 뒤</span><span>${esc(p.add)}</span></p>` : ''}<p class="td-left" ${OFF}><span>${esc(p.leftLabel || '사고 남는 돈')}</span><b class="money">${num(Math.round(p.left))}달러</b></p>${cap(esc(p.note))}</div>
+    <div class="td-box"><h2>${esc(p.stepTitle)}</h2><ol class="td-steps" ${OFF}>${arr(p.steps).map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>`;
+}
+/** 살 종목마다 사는 이유 — 장부 screen.json의 why(28일에 살 종목이 있는 계좌에서만). 네 칸 등급 → 변화·해자·지금·비중 → 반대와 답 → 파는 때 */
+export function whyHtml(p, Y, S) {
+  const anti = (L) => `<ul class="td-anti">${arr(L).map((x) => `<li><b>${esc(x.q)}</b><em class="${/약함/.test(x.ok) ? 'td-w' : ''}" ${OFF}>${esc(x.ok)}</em><span>${esc(x.a)}</span></li>`).join('')}</ul>`;
+  const one = (r) => { const w = Y.tickers?.[r.t]; if (!w) return '';
+    return `<section class="td-why"><h3 ${OFF}><span>${esc(S.names?.[r.t] || r.t)}</span><b>${esc(w.w)}%</b></h3><p class="td-grade" ${OFF}>${Object.entries(w.grade).map(([k, v]) => `<span class="td-g${{ 강함: 3, 보통: 2 }[v] || 1}">${esc(k)} <b>${esc(v)}</b></span>`).join('')}</p>
+      <dl>${[['어떤 변화인가', w.change], ['왜 이 회사인가', w.moat], ['왜 지금인가', w.now], [`왜 ${w.w}%인가`, w.size]].map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      <h4>반대 의견과 답</h4>${anti(w.anti)}<dl><dt>파는 때</dt><dd>${esc(w.sell)}</dd></dl></section>`; };
+  return `<div class="td-whys">${p.rows.map(one).join('')}<section class="td-why"><h3><span>계좌 전체에 대한 반대</span></h3>${anti(Y.all)}</section></div>`;
+}
 let cur = null;
 export const pickAcc = (id) => { cur = id; };
-export function mineScreen({ accounts, rowsOf }) {
+/** 계좌별 판단 — 틀(고르는 줄, 결론, 상자 둘)과 세로 길이는 duel.js의 비교 화면들과 같다. id를 주면 고른 계좌를 바꾸지 않고 그 계좌를 그린다(길이 재기용) */
+export function mineScreen({ accounts, rowsOf }, id = null) {
   const S = BOOK.data?.screen; if (!S) return none('아직 정리된 판단이 없습니다.');
-  const a = accounts.find((x) => x.id === cur) || accounts[0]; if (!a) return none('아직 계좌가 없습니다.');
-  cur = a.id;
+  const a = accounts.find((x) => x.id === (id || cur)) || accounts[0]; if (!a) return none('아직 계좌가 없습니다.');
+  if (!id) cur = a.id;
   const s = accState(a), rows = rowsOf(a.id), m = mixOf(S, rows), M = Math.max(40, Math.ceil(Math.max(0, ...rows.map((r) => r.weight * 100)) / 10) * 10);
   const nm = (x) => S.accounts?.[x.id]?.name || x.name, sp = splitsOf(BOOK.data?.judgments?.[a.id]?.latest);
-  return `<div class="td"><div class="td-acc"><div class="td-pick">${accounts.map((x) => `<button type="button" data-acc="${esc(x.id)}" aria-pressed="${x.id === cur}"><span ${OFF}><b>${esc(nm(x))}</b><small>${esc(S.accounts?.[x.id]?.who || '')}</small></span>${tagc(accState(x).tag)}</button>`).join('')}</div>
-    <article class="td-box" id="tdOne"><p class="td-cap" ${OFF}>${esc(nm(a))} · ${dateTag(s)}</p><p class="td-nowl" ${OFF}>${esc(s.now)}</p>
-    <ul class="td-own" ${OFF}><li class="td-hd"><span>보유 종목</span><span></span><span class="td-r">비중</span><span class="td-r">수익률</span></li>${rows.map((r) => `<li><span>${esc(S.names?.[r.key] || r.name)}</span><span class="td-tr"><i style="width:${Math.min(100, r.weight * 1e4 / M).toFixed(1)}%;background:var(--x${axisOf(S, r)})"></i></span><b class="td-r">${(r.weight * 100).toFixed(1)}%</b><span class="td-r ${r.plPct > 0 ? 'td-up' : r.plPct < 0 ? 'td-dn' : ''}">${r.plPct == null ? '–' : `${r.plPct > 0 ? '+' : r.plPct < 0 ? '−' : ''}${Math.abs(r.plPct * 100).toFixed(1)}%`}</span></li>`).join('')}</ul>
-    ${leg(S, [...Array(8).keys()].filter((i) => m[i] >= 0.05))}<div class="td-two"><div><h3>다음에 할 일</h3>${s.next.length ? `<ul class="td-dot">${s.next.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>'}</div><div><h3>하지 않을 일</h3>${s.no.length ? `<ul class="td-dot">${s.no.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>'}</div></div>
-    ${cap(`다음에 할 일은 조건이 채워지고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다. 막대가 꽉 차면 ${M}%입니다.`)}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></article></div>${sp.length ? `<div class="td-box"><h2>의견이 갈린 곳</h2><ul class="sps">${splitHtml(sp)}</ul></div>` : ''}</div>`;
+  const plan = s.kind === 'ok' && !(a.holdings || []).length ? S.accounts?.[a.id]?.plan : null; /* 기한이 지났거나 새 판단이 나오면 옛 주식 수를 보이지 않는다 */
+  const todo = (L) => (L.length ? `<ul class="td-dot">${L.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>정해진 것이 없습니다.</p>');
+  return `<div class="td"><div class="du"><div class="td-pick" role="group" aria-label="계좌">${accounts.map((x) => `<button type="button" data-acc="${esc(x.id)}" aria-pressed="${x.id === a.id}" ${OFF}><b>${esc(nm(x))}</b>${tagc(accState(x).tag)}</button>`).join('')}</div>
+    <div class="td-say du-say"><div><small ${OFF}>${[nm(a), s.who].filter(Boolean).map(esc).join(' · ')} · ${dateTag(s)}</small><h1 ${OFF}>${esc(s.now)}</h1></div></div>
+    <div class="du-body du-chg">${plan ? planHtml(plan, S) : `<div class="td-box"><h2>보유 종목</h2>
+    <ul class="td-own" ${OFF}><li class="td-hd"><span>종목</span><span class="td-tr"></span><span class="td-r">비중</span><span class="td-r">수익률</span></li>${rows.map((r) => `<li><span>${esc(S.names?.[r.key] || r.name)}</span><span class="td-tr"><i style="width:${Math.min(100, r.weight * 1e4 / M).toFixed(1)}%;background:var(--x${axisOf(S, r)})"></i></span><b class="td-r">${(r.weight * 100).toFixed(1)}%</b><span class="td-r ${r.plPct > 0 ? 'td-up' : r.plPct < 0 ? 'td-dn' : ''}">${r.plPct == null ? '–' : `${r.plPct > 0 ? '+' : r.plPct < 0 ? '−' : ''}${Math.abs(r.plPct * 100).toFixed(1)}%`}</span></li>`).join('')}</ul>${cap(`막대가 꽉 차면 ${M}%입니다.<span id="pxAt"></span>`)}</div>
+    <div class="td-box"><h2>나눠 담은 곳</h2><div class="td-mix" ${OFF}>${bar(S, m)}<ul>${m.map((v, i) => [v, i]).filter(([v]) => v >= 0.05).sort((x, y) => y[0] - x[0]).map(([v, i]) => `<li style="--c:var(--x${i})"><span>${esc(axName(S, i))}</span><b class="td-r">${v.toFixed(1)}%</b></li>`).join('')}</ul></div>`}
+    <div class="td-do" ${plan ? OFF : ''}><div><h3>다음에 할 일</h3>${todo(s.next)}</div><div><h3>하지 않을 일</h3>${todo(s.no)}</div></div>
+    ${plan ? '' : cap('다음에 할 일은 조건이 채워지고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다.')}</div></div>
+    <div class="td-box du-foot${sp.length ? '' : ' du-one'}">${plan && S.why?.tickers ? `<details name="du-foot"><summary>왜 이 종목을 사나 · 이유와 반대, 파는 때</summary>${whyHtml(plan, S.why, S)}</details>` : ''}${sp.length ? `<details name="du-foot"><summary>의견이 갈린 곳 ${sp.length}건 · ${esc([...new Set(sp.map((x) => x.who))].join(', '))}</summary><ul class="sps" ${OFF}>${splitHtml(sp)}</ul></details>` : ''}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></div></div></div>`;
 }
 
 /* ------------------------------------------------------------------ 물어보기 */

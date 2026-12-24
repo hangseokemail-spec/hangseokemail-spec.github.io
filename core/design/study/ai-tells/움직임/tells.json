@@ -1,0 +1,2390 @@
+[
+ {
+  "id": "rise-only",
+  "이름": "들어오는 길이 아래에서 위 하나뿐",
+  "갈래": "움직임",
+  "보는법": "들어온 요소가 넷 이상이고 그 80% 이상이 아래에서 올라왔다. 들어온 것이 넷 아래면 빈칸",
+  "수": {
+   "claude": [
+    4,
+    5
+   ],
+   "other_ai": [
+    3,
+    6
+   ],
+   "human_good_old": [
+    0,
+    0
+   ],
+   "human_good_now": [
+    0,
+    10
+   ],
+   "human_plain": [
+    0,
+    1
+   ]
+  },
+  "비율": {
+   "claude": 0.8,
+   "other_ai": 0.5,
+   "human_good_old": null,
+   "human_good_now": 0.0,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    7,
+    11
+   ],
+   "human_good": [
+    0,
+    10
+   ],
+   "human_plain": [
+    0,
+    1
+   ]
+  },
+  "피셔p": 0.003,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "분모가 12 아래",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   1,
+   1
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-05",
+    "ai_claude-09",
+    "ai_claude-20",
+    "ai_claude-30"
+   ],
+   "other_ai": [
+    "ai_other-23",
+    "ai_other-28",
+    "ai_other-29"
+   ],
+   "human_good_old": [],
+   "human_good_now": [],
+   "human_plain": []
+  },
+  "덧붙임": "들어오는 요소가 넷 이상인 화면만 보면 AI 11곳 가운데 7곳, 잘 만든 10곳 가운데 0곳이다. 더 셀 만한 첫 후보다"
+ },
+ {
+  "id": "no-calm",
+  "이름": "움직임 줄이기 설정 무시",
+  "갈래": "움직임",
+  "보는법": "움직임 줄이기 설정을 켜도 들어오기와 끝없는 되풀이의 수가 절반 넘게 남았다. 켜기 전의 수가 셋 아래면 빈칸",
+  "수": {
+   "claude": [
+    3,
+    8
+   ],
+   "other_ai": [
+    9,
+    11
+   ],
+   "human_good_old": [
+    1,
+    1
+   ],
+   "human_good_now": [
+    4,
+    12
+   ],
+   "human_plain": [
+    4,
+    4
+   ]
+  },
+  "비율": {
+   "claude": 0.38,
+   "other_ai": 0.82,
+   "human_good_old": 1.0,
+   "human_good_now": 0.33,
+   "human_plain": 1.0
+  },
+  "합친수": {
+   "ai": [
+    12,
+    19
+   ],
+   "human_good": [
+    5,
+    13
+   ],
+   "human_plain": [
+    4,
+    4
+   ]
+  },
+  "피셔p": 0.155,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "분모가 12 아래",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   1,
+   2
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-09",
+    "ai_claude-22",
+    "ai_claude-30"
+   ],
+   "other_ai": [
+    "ai_other-01",
+    "ai_other-04",
+    "ai_other-07",
+    "ai_other-08",
+    "ai_other-15",
+    "ai_other-23",
+    "ai_other-27",
+    "ai_other-28",
+    "ai_other-29"
+   ],
+   "human_good_old": [
+    "human_good_old-43"
+   ],
+   "human_good_now": [
+    "human_good_now-04",
+    "human_good_now-09",
+    "human_good_now-17",
+    "human_good_now-22"
+   ],
+   "human_plain": [
+    "human_plain-17",
+    "human_plain-28",
+    "human_plain-40",
+    "human_plain-41"
+   ]
+  },
+  "덧붙임": "AI 쪽이 절반을 넘지만 평범한 쪽은 넷뿐이다"
+ },
+ {
+  "id": "smooth-scroll",
+  "이름": "화면 전체의 부드러운 스크롤",
+  "갈래": "움직임",
+  "보는법": "화면 전체에 `scroll-behavior: smooth`가 걸려 있다",
+  "수": {
+   "claude": [
+    9,
+    26
+   ],
+   "other_ai": [
+    6,
+    24
+   ],
+   "human_good_old": [
+    1,
+    22
+   ],
+   "human_good_now": [
+    2,
+    21
+   ],
+   "human_plain": [
+    5,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.35,
+   "other_ai": 0.25,
+   "human_good_old": 0.05,
+   "human_good_now": 0.1,
+   "human_plain": 0.19
+  },
+  "합친수": {
+   "ai": [
+    15,
+    50
+   ],
+   "human_good": [
+    3,
+    43
+   ],
+   "human_plain": [
+    5,
+    26
+   ]
+  },
+  "피셔p": 0.004,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-01",
+    "ai_claude-02",
+    "ai_claude-05",
+    "ai_claude-09",
+    "ai_claude-10",
+    "ai_claude-13",
+    "ai_claude-19",
+    "ai_claude-20",
+    "ai_claude-30"
+   ],
+   "other_ai": [
+    "ai_other-02",
+    "ai_other-04",
+    "ai_other-08",
+    "ai_other-10",
+    "ai_other-15",
+    "ai_other-23"
+   ],
+   "human_good_old": [
+    "human_good_old-29"
+   ],
+   "human_good_now": [
+    "human_good_now-08",
+    "human_good_now-23"
+   ],
+   "human_plain": [
+    "human_plain-13",
+    "human_plain-15",
+    "human_plain-25",
+    "human_plain-34",
+    "human_plain-41"
+   ]
+  }
+ },
+ {
+  "id": "one-curve",
+  "이름": "모두 같은 곡선 하나",
+  "갈래": "움직임",
+  "보는법": "움직이는 요소의 90% 이상이 같은 곡선. 움직이는 요소가 열 아래면 빈칸",
+  "수": {
+   "claude": [
+    6,
+    13
+   ],
+   "other_ai": [
+    5,
+    15
+   ],
+   "human_good_old": [
+    1,
+    3
+   ],
+   "human_good_now": [
+    3,
+    20
+   ],
+   "human_plain": [
+    3,
+    8
+   ]
+  },
+  "비율": {
+   "claude": 0.46,
+   "other_ai": 0.33,
+   "human_good_old": 0.33,
+   "human_good_now": 0.15,
+   "human_plain": 0.38
+  },
+  "합친수": {
+   "ai": [
+    11,
+    28
+   ],
+   "human_good": [
+    4,
+    23
+   ],
+   "human_plain": [
+    3,
+    8
+   ]
+  },
+  "피셔p": 0.08,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "분모가 12 아래",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   0
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-06",
+    "ai_claude-10",
+    "ai_claude-13",
+    "ai_claude-24",
+    "ai_claude-27",
+    "ai_claude-30"
+   ],
+   "other_ai": [
+    "ai_other-03",
+    "ai_other-08",
+    "ai_other-10",
+    "ai_other-12",
+    "ai_other-19"
+   ],
+   "human_good_old": [
+    "human_good_old-42"
+   ],
+   "human_good_now": [
+    "human_good_now-12",
+    "human_good_now-17",
+    "human_good_now-26"
+   ],
+   "human_plain": [
+    "human_plain-06",
+    "human_plain-07",
+    "human_plain-34"
+   ]
+  }
+ },
+ {
+  "id": "hover-shadow",
+  "이름": "얹으면 짙어지는 그림자",
+  "갈래": "움직임",
+  "보는법": "얹었을 때 그림자가 바뀐 것이 둘 이상",
+  "수": {
+   "claude": [
+    5,
+    26
+   ],
+   "other_ai": [
+    7,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    1,
+    21
+   ],
+   "human_plain": [
+    1,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.19,
+   "other_ai": 0.29,
+   "human_good_old": 0.0,
+   "human_good_now": 0.05,
+   "human_plain": 0.04
+  },
+  "합친수": {
+   "ai": [
+    12,
+    50
+   ],
+   "human_good": [
+    1,
+    43
+   ],
+   "human_plain": [
+    1,
+    26
+   ]
+  },
+  "피셔p": 0.002,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-05",
+    "ai_claude-06",
+    "ai_claude-07",
+    "ai_claude-10",
+    "ai_claude-13"
+   ],
+   "other_ai": [
+    "ai_other-04",
+    "ai_other-08",
+    "ai_other-15",
+    "ai_other-21",
+    "ai_other-23",
+    "ai_other-27",
+    "ai_other-28"
+   ],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-23"
+   ],
+   "human_plain": [
+    "human_plain-17"
+   ]
+  }
+ },
+ {
+  "id": "transition-all",
+  "이름": "무엇이든 다 움직이게 걸어 둔 설정",
+  "갈래": "움직임",
+  "보는법": "움직이는 요소의 30% 이상이 `transition-property: all`. 열 아래면 빈칸",
+  "수": {
+   "claude": [
+    3,
+    13
+   ],
+   "other_ai": [
+    5,
+    15
+   ],
+   "human_good_old": [
+    1,
+    3
+   ],
+   "human_good_now": [
+    1,
+    20
+   ],
+   "human_plain": [
+    5,
+    8
+   ]
+  },
+  "비율": {
+   "claude": 0.23,
+   "other_ai": 0.33,
+   "human_good_old": 0.33,
+   "human_good_now": 0.05,
+   "human_plain": 0.62
+  },
+  "합친수": {
+   "ai": [
+    8,
+    28
+   ],
+   "human_good": [
+    2,
+    23
+   ],
+   "human_plain": [
+    5,
+    8
+   ]
+  },
+  "피셔p": 0.075,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "분모가 12 아래",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   0
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-05",
+    "ai_claude-10",
+    "ai_claude-30"
+   ],
+   "other_ai": [
+    "ai_other-01",
+    "ai_other-02",
+    "ai_other-03",
+    "ai_other-08",
+    "ai_other-12"
+   ],
+   "human_good_old": [
+    "human_good_old-42"
+   ],
+   "human_good_now": [
+    "human_good_now-18"
+   ],
+   "human_plain": [
+    "human_plain-06",
+    "human_plain-07",
+    "human_plain-28",
+    "human_plain-34",
+    "human_plain-41"
+   ]
+  }
+ },
+ {
+  "id": "press-mute",
+  "이름": "누른 순간의 답이 없음",
+  "갈래": "움직임",
+  "보는법": "누른 것 가운데 0.12초 안에 색, 크기, 자리, 그림자, 투명도가 바뀐 것이 하나도 없다. 누를 것이 둘 아래면 빈칸",
+  "수": {
+   "claude": [
+    19,
+    22
+   ],
+   "other_ai": [
+    13,
+    20
+   ],
+   "human_good_old": [
+    12,
+    17
+   ],
+   "human_good_now": [
+    9,
+    20
+   ],
+   "human_plain": [
+    13,
+    19
+   ]
+  },
+  "비율": {
+   "claude": 0.86,
+   "other_ai": 0.65,
+   "human_good_old": 0.71,
+   "human_good_now": 0.45,
+   "human_plain": 0.68
+  },
+  "합친수": {
+   "ai": [
+    32,
+    42
+   ],
+   "human_good": [
+    21,
+    37
+   ],
+   "human_plain": [
+    13,
+    19
+   ]
+  },
+  "피셔p": 0.055,
+  "판정": "둬도 된다",
+  "이름표": "둬도 된다",
+  "까닭": "",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   4,
+   4
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-01",
+    "ai_claude-02",
+    "ai_claude-05",
+    "ai_claude-07",
+    "ai_claude-09",
+    "ai_claude-11",
+    "ai_claude-13",
+    "ai_claude-14",
+    "ai_claude-17",
+    "ai_claude-18",
+    "ai_claude-19",
+    "ai_claude-20",
+    "ai_claude-21",
+    "ai_claude-23",
+    "ai_claude-26",
+    "ai_claude-27",
+    "ai_claude-28",
+    "ai_claude-29",
+    "ai_claude-30"
+   ],
+   "other_ai": [
+    "ai_other-03",
+    "ai_other-04",
+    "ai_other-08",
+    "ai_other-10",
+    "ai_other-14",
+    "ai_other-16",
+    "ai_other-17",
+    "ai_other-19",
+    "ai_other-20",
+    "ai_other-23",
+    "ai_other-24",
+    "ai_other-25",
+    "ai_other-27"
+   ],
+   "human_good_old": [
+    "human_good_old-10",
+    "human_good_old-14",
+    "human_good_old-18",
+    "human_good_old-22",
+    "human_good_old-29",
+    "human_good_old-33",
+    "human_good_old-34",
+    "human_good_old-37",
+    "human_good_old-39",
+    "human_good_old-41",
+    "human_good_old-43",
+    "human_good_old-44"
+   ],
+   "human_good_now": [
+    "human_good_now-03",
+    "human_good_now-05",
+    "human_good_now-06",
+    "human_good_now-08",
+    "human_good_now-12",
+    "human_good_now-15",
+    "human_good_now-19",
+    "human_good_now-22",
+    "human_good_now-27"
+   ],
+   "human_plain": [
+    "human_plain-05",
+    "human_plain-12",
+    "human_plain-11",
+    "human_plain-13",
+    "human_plain-16",
+    "human_plain-19",
+    "human_plain-28",
+    "human_plain-32",
+    "human_plain-34",
+    "human_plain-36",
+    "human_plain-35",
+    "human_plain-40",
+    "human_plain-41"
+   ]
+  },
+  "덧붙임": "규칙대로는 둬도 된다이다. 잘 만든 화면에도 흔하다는 뜻일 뿐 권하는 것은 아니다. 얹은 모습과 누른 모습이 같으면 걸린다"
+ },
+ {
+  "id": "default-curve",
+  "이름": "도구가 주는 기본 곡선",
+  "갈래": "움직임",
+  "보는법": "가장 흔한 곡선이 브라우저나 도구의 기본값이다(`ease`, `ease-in-out`, `ease-out`, `ease-in`, `linear`, 테일윈드의 `cubic-bezier(0.4,0,0.2,1)`). 열 아래면 빈칸",
+  "수": {
+   "claude": [
+    13,
+    13
+   ],
+   "other_ai": [
+    13,
+    15
+   ],
+   "human_good_old": [
+    3,
+    3
+   ],
+   "human_good_now": [
+    14,
+    20
+   ],
+   "human_plain": [
+    7,
+    8
+   ]
+  },
+  "비율": {
+   "claude": 1.0,
+   "other_ai": 0.87,
+   "human_good_old": 1.0,
+   "human_good_now": 0.7,
+   "human_plain": 0.88
+  },
+  "합친수": {
+   "ai": [
+    26,
+    28
+   ],
+   "human_good": [
+    17,
+    23
+   ],
+   "human_plain": [
+    7,
+    8
+   ]
+  },
+  "피셔p": 0.071,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "분모가 12 아래",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   0
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-01",
+    "ai_claude-02",
+    "ai_claude-05",
+    "ai_claude-06",
+    "ai_claude-07",
+    "ai_claude-09",
+    "ai_claude-10",
+    "ai_claude-13",
+    "ai_claude-20",
+    "ai_claude-22",
+    "ai_claude-24",
+    "ai_claude-27",
+    "ai_claude-30"
+   ],
+   "other_ai": [
+    "ai_other-01",
+    "ai_other-02",
+    "ai_other-03",
+    "ai_other-04",
+    "ai_other-08",
+    "ai_other-10",
+    "ai_other-12",
+    "ai_other-15",
+    "ai_other-19",
+    "ai_other-20",
+    "ai_other-25",
+    "ai_other-27",
+    "ai_other-28"
+   ],
+   "human_good_old": [
+    "human_good_old-08",
+    "human_good_old-42",
+    "human_good_old-43"
+   ],
+   "human_good_now": [
+    "human_good_now-02",
+    "human_good_now-04",
+    "human_good_now-05",
+    "human_good_now-07",
+    "human_good_now-08",
+    "human_good_now-12",
+    "human_good_now-14",
+    "human_good_now-15",
+    "human_good_now-17",
+    "human_good_now-18",
+    "human_good_now-22",
+    "human_good_now-23",
+    "human_good_now-25",
+    "human_good_now-26"
+   ],
+   "human_plain": [
+    "human_plain-06",
+    "human_plain-07",
+    "human_plain-15",
+    "human_plain-28",
+    "human_plain-34",
+    "human_plain-40",
+    "human_plain-41"
+   ]
+  },
+  "덧붙임": "잘 만든 화면에서도 74%다. 평범한 쪽 분모가 8이라 규칙대로 모른다로 두었다"
+ },
+ {
+  "id": "rise-in",
+  "이름": "아래에서 떠오르며 나타나기",
+  "갈래": "움직임",
+  "보는법": "아래로 8픽셀 이상 내려가 있다가 제자리로 올라오며 들어온 요소가 셋 이상",
+  "수": {
+   "claude": [
+    5,
+    26
+   ],
+   "other_ai": [
+    6,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    3,
+    21
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.19,
+   "other_ai": 0.25,
+   "human_good_old": 0.0,
+   "human_good_now": 0.14,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    11,
+    50
+   ],
+   "human_good": [
+    3,
+    43
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "피셔p": 0.04,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   1,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-02",
+    "ai_claude-05",
+    "ai_claude-09",
+    "ai_claude-20",
+    "ai_claude-30"
+   ],
+   "other_ai": [
+    "ai_other-02",
+    "ai_other-04",
+    "ai_other-15",
+    "ai_other-23",
+    "ai_other-28",
+    "ai_other-29"
+   ],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-02",
+    "human_good_now-03",
+    "human_good_now-22"
+   ],
+   "human_plain": []
+  }
+ },
+ {
+  "id": "hover-lift",
+  "이름": "얹으면 떠오르기",
+  "갈래": "움직임",
+  "보는법": "얹었을 때 위로 1~12픽셀 떠오른 것이 둘 이상",
+  "수": {
+   "claude": [
+    6,
+    26
+   ],
+   "other_ai": [
+    1,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    0,
+    21
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.23,
+   "other_ai": 0.04,
+   "human_good_old": 0.0,
+   "human_good_now": 0.0,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    7,
+    50
+   ],
+   "human_good": [
+    0,
+    43
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "피셔p": 0.011,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-05",
+    "ai_claude-07",
+    "ai_claude-10",
+    "ai_claude-13",
+    "ai_claude-20",
+    "ai_claude-24"
+   ],
+   "other_ai": [
+    "ai_other-27"
+   ],
+   "human_good_old": [],
+   "human_good_now": [],
+   "human_plain": []
+  }
+ },
+ {
+  "id": "blunt-time",
+  "이름": "0.3초와 0.6초",
+  "갈래": "움직임",
+  "보는법": "움직이는 요소의 절반 이상이 꼭 0.3초이거나 0.6초. 열 아래면 빈칸",
+  "수": {
+   "claude": [
+    2,
+    13
+   ],
+   "other_ai": [
+    3,
+    15
+   ],
+   "human_good_old": [
+    0,
+    3
+   ],
+   "human_good_now": [
+    1,
+    20
+   ],
+   "human_plain": [
+    2,
+    8
+   ]
+  },
+  "비율": {
+   "claude": 0.15,
+   "other_ai": 0.2,
+   "human_good_old": 0.0,
+   "human_good_now": 0.05,
+   "human_plain": 0.25
+  },
+  "합친수": {
+   "ai": [
+    5,
+    28
+   ],
+   "human_good": [
+    1,
+    23
+   ],
+   "human_plain": [
+    2,
+    8
+   ]
+  },
+  "피셔p": 0.146,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "분모가 12 아래",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   0
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-05",
+    "ai_claude-09"
+   ],
+   "other_ai": [
+    "ai_other-08",
+    "ai_other-12",
+    "ai_other-15"
+   ],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-06"
+   ],
+   "human_plain": [
+    "human_plain-07",
+    "human_plain-34"
+   ]
+  }
+ },
+ {
+  "id": "breathe",
+  "이름": "끝없이 숨 쉬거나 떠다니기",
+  "갈래": "움직임",
+  "보는법": "가만히 둔 화면에서 24픽셀 이상인 요소가 자리, 크기, 투명도를 한 번에 1.5초 이상 걸려 끝없이 되풀이한다. 돌기만 하는 것과 옆으로 흐르는 띠는 뺀다",
+  "수": {
+   "claude": [
+    4,
+    26
+   ],
+   "other_ai": [
+    8,
+    24
+   ],
+   "human_good_old": [
+    1,
+    22
+   ],
+   "human_good_now": [
+    5,
+    21
+   ],
+   "human_plain": [
+    2,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.15,
+   "other_ai": 0.33,
+   "human_good_old": 0.05,
+   "human_good_now": 0.24,
+   "human_plain": 0.08
+  },
+  "합친수": {
+   "ai": [
+    12,
+    50
+   ],
+   "human_good": [
+    6,
+    43
+   ],
+   "human_plain": [
+    2,
+    26
+   ]
+  },
+  "피셔p": 0.169,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   2,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-02",
+    "ai_claude-07",
+    "ai_claude-22",
+    "ai_claude-30"
+   ],
+   "other_ai": [
+    "ai_other-01",
+    "ai_other-02",
+    "ai_other-07",
+    "ai_other-08",
+    "ai_other-15",
+    "ai_other-20",
+    "ai_other-23",
+    "ai_other-27"
+   ],
+   "human_good_old": [
+    "human_good_old-28"
+   ],
+   "human_good_now": [
+    "human_good_now-04",
+    "human_good_now-14",
+    "human_good_now-23",
+    "human_good_now-25",
+    "human_good_now-27"
+   ],
+   "human_plain": [
+    "human_plain-40",
+    "human_plain-41"
+   ]
+  }
+ },
+ {
+  "id": "pulse-dot",
+  "이름": "맥박 치는 점",
+  "갈래": "움직임",
+  "보는법": "가로세로 16픽셀 이하인 점이 투명도, 크기, 그림자를 끝없이 되풀이한다",
+  "수": {
+   "claude": [
+    2,
+    26
+   ],
+   "other_ai": [
+    5,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    3,
+    21
+   ],
+   "human_plain": [
+    1,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.08,
+   "other_ai": 0.21,
+   "human_good_old": 0.0,
+   "human_good_now": 0.14,
+   "human_plain": 0.04
+  },
+  "합친수": {
+   "ai": [
+    7,
+    50
+   ],
+   "human_good": [
+    3,
+    43
+   ],
+   "human_plain": [
+    1,
+    26
+   ]
+  },
+  "피셔p": 0.227,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-02",
+    "ai_claude-09"
+   ],
+   "other_ai": [
+    "ai_other-03",
+    "ai_other-07",
+    "ai_other-08",
+    "ai_other-23",
+    "ai_other-27"
+   ],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-04",
+    "human_good_now-09",
+    "human_good_now-25"
+   ],
+   "human_plain": [
+    "human_plain-17"
+   ]
+  }
+ },
+ {
+  "id": "stagger-even",
+  "이름": "같은 간격으로 차례차례 들어오기",
+  "갈래": "움직임",
+  "보는법": "들어온 요소나 애니메이션 셋 이상이 0.03~0.3초의 같은 간격으로 차례차례 시작했다(간격의 차이 0.025초 안)",
+  "수": {
+   "claude": [
+    5,
+    26
+   ],
+   "other_ai": [
+    6,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    8,
+    21
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.19,
+   "other_ai": 0.25,
+   "human_good_old": 0.0,
+   "human_good_now": 0.38,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    11,
+    50
+   ],
+   "human_good": [
+    8,
+    43
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "피셔p": 0.443,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-02",
+    "ai_claude-09",
+    "ai_claude-12",
+    "ai_claude-20",
+    "ai_claude-27"
+   ],
+   "other_ai": [
+    "ai_other-02",
+    "ai_other-04",
+    "ai_other-15",
+    "ai_other-23",
+    "ai_other-28",
+    "ai_other-29"
+   ],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-02",
+    "human_good_now-03",
+    "human_good_now-07",
+    "human_good_now-09",
+    "human_good_now-15",
+    "human_good_now-23",
+    "human_good_now-25",
+    "human_good_now-27"
+   ],
+   "human_plain": []
+  }
+ },
+ {
+  "id": "hover-scale",
+  "이름": "얹으면 살짝 커지기",
+  "갈래": "움직임",
+  "보는법": "얹었을 때 그것이나 그 안의 그림이 1.01~1.10배 커진 것이 둘 이상",
+  "수": {
+   "claude": [
+    1,
+    26
+   ],
+   "other_ai": [
+    6,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    5,
+    21
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.04,
+   "other_ai": 0.25,
+   "human_good_old": 0.0,
+   "human_good_now": 0.24,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    7,
+    50
+   ],
+   "human_good": [
+    5,
+    43
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "피셔p": 0.49,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-28"
+   ],
+   "other_ai": [
+    "ai_other-03",
+    "ai_other-04",
+    "ai_other-08",
+    "ai_other-15",
+    "ai_other-23",
+    "ai_other-27"
+   ],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-03",
+    "human_good_now-06",
+    "human_good_now-14",
+    "human_good_now-17",
+    "human_good_now-19"
+   ],
+   "human_plain": []
+  }
+ },
+ {
+  "id": "scroll-reveal",
+  "이름": "스크롤하면 나타나기",
+  "갈래": "움직임",
+  "보는법": "스크롤한 뒤에 들어온 요소가 셋 이상",
+  "수": {
+   "claude": [
+    5,
+    26
+   ],
+   "other_ai": [
+    3,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    6,
+    21
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.19,
+   "other_ai": 0.12,
+   "human_good_old": 0.0,
+   "human_good_now": 0.29,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    8,
+    50
+   ],
+   "human_good": [
+    6,
+    43
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "피셔p": 0.508,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   1,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-02",
+    "ai_claude-05",
+    "ai_claude-09",
+    "ai_claude-20",
+    "ai_claude-30"
+   ],
+   "other_ai": [
+    "ai_other-04",
+    "ai_other-15",
+    "ai_other-28"
+   ],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-03",
+    "human_good_now-07",
+    "human_good_now-09",
+    "human_good_now-23",
+    "human_good_now-25",
+    "human_good_now-28"
+   ],
+   "human_plain": []
+  }
+ },
+ {
+  "id": "gradient-move",
+  "이름": "흐르거나 도는 그라데이션",
+  "갈래": "움직임",
+  "보는법": "투명한 곳이 없는 40픽셀 이상 그라데이션이 돌거나 흐르기를 끝없이 되풀이한다",
+  "수": {
+   "claude": [
+    2,
+    26
+   ],
+   "other_ai": [
+    2,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    3,
+    21
+   ],
+   "human_plain": [
+    2,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.08,
+   "other_ai": 0.08,
+   "human_good_old": 0.0,
+   "human_good_now": 0.14,
+   "human_plain": 0.08
+  },
+  "합친수": {
+   "ai": [
+    4,
+    50
+   ],
+   "human_good": [
+    3,
+    43
+   ],
+   "human_plain": [
+    2,
+    26
+   ]
+  },
+  "피셔p": 0.585,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-02",
+    "ai_claude-10"
+   ],
+   "other_ai": [
+    "ai_other-17",
+    "ai_other-23"
+   ],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-08",
+    "human_good_now-22",
+    "human_good_now-23"
+   ],
+   "human_plain": [
+    "human_plain-38",
+    "human_plain-40"
+   ]
+  }
+ },
+ {
+  "id": "shimmer",
+  "이름": "번쩍 훑는 빛",
+  "갈래": "움직임",
+  "보는법": "투명한 곳이 있는 그라데이션이 옆으로 훑고 지나가는 애니메이션이 있다",
+  "수": {
+   "claude": [
+    1,
+    26
+   ],
+   "other_ai": [
+    0,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    1,
+    21
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.04,
+   "other_ai": 0.0,
+   "human_good_old": 0.0,
+   "human_good_now": 0.05,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    1,
+    50
+   ],
+   "human_good": [
+    1,
+    43
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "피셔p": 0.789,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   1,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-02"
+   ],
+   "other_ai": [],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-27"
+   ],
+   "human_plain": []
+  }
+ },
+ {
+  "id": "bounce",
+  "이름": "끝을 넘어갔다 돌아오는 튕김",
+  "갈래": "움직임",
+  "보는법": "끝을 넘어갔다 돌아오는 곡선(`cubic-bezier`의 y가 1보다 크거나 0보다 작다)이 하나 이상",
+  "수": {
+   "claude": [
+    1,
+    26
+   ],
+   "other_ai": [
+    1,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    2,
+    21
+   ],
+   "human_plain": [
+    1,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.04,
+   "other_ai": 0.04,
+   "human_good_old": 0.0,
+   "human_good_now": 0.1,
+   "human_plain": 0.04
+  },
+  "합친수": {
+   "ai": [
+    2,
+    50
+   ],
+   "human_good": [
+    2,
+    43
+   ],
+   "human_plain": [
+    1,
+    26
+   ]
+  },
+  "피셔p": 0.746,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-02"
+   ],
+   "other_ai": [
+    "ai_other-27"
+   ],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-15",
+    "human_good_now-28"
+   ],
+   "human_plain": [
+    "human_plain-41"
+   ]
+  }
+ },
+ {
+  "id": "count-up",
+  "이름": "숫자 세어 올리기",
+  "갈래": "움직임",
+  "보는법": "숫자만 든 글이 네 번 넘게 커지다가 멈춘다",
+  "수": {
+   "claude": [
+    0,
+    26
+   ],
+   "other_ai": [
+    0,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    1,
+    21
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.0,
+   "human_good_old": 0.0,
+   "human_good_now": 0.05,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    0,
+    50
+   ],
+   "human_good": [
+    1,
+    43
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "피셔p": 1.0,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-25"
+   ],
+   "human_plain": []
+  }
+ },
+ {
+  "id": "type-in",
+  "이름": "타자 치듯 나오는 글",
+  "갈래": "움직임",
+  "보는법": "글이 한두 글자씩 다섯 번 넘게 길어진다",
+  "수": {
+   "claude": [
+    0,
+    26
+   ],
+   "other_ai": [
+    0,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    1,
+    21
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.0,
+   "human_good_old": 0.0,
+   "human_good_now": 0.05,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    0,
+    50
+   ],
+   "human_good": [
+    1,
+    43
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "피셔p": 1.0,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-04"
+   ],
+   "human_plain": []
+  }
+ },
+ {
+  "id": "one-time",
+  "이름": "모두 같은 시간",
+  "갈래": "움직임",
+  "보는법": "움직이는 요소의 80% 이상이 같은 시간. 열 아래면 빈칸",
+  "수": {
+   "claude": [
+    2,
+    13
+   ],
+   "other_ai": [
+    2,
+    15
+   ],
+   "human_good_old": [
+    2,
+    3
+   ],
+   "human_good_now": [
+    2,
+    20
+   ],
+   "human_plain": [
+    4,
+    8
+   ]
+  },
+  "비율": {
+   "claude": 0.15,
+   "other_ai": 0.13,
+   "human_good_old": 0.67,
+   "human_good_now": 0.1,
+   "human_plain": 0.5
+  },
+  "합친수": {
+   "ai": [
+    4,
+    28
+   ],
+   "human_good": [
+    4,
+    23
+   ],
+   "human_plain": [
+    4,
+    8
+   ]
+  },
+  "피셔p": 0.755,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "분모가 12 아래",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   0
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-10",
+    "ai_claude-13"
+   ],
+   "other_ai": [
+    "ai_other-03",
+    "ai_other-12"
+   ],
+   "human_good_old": [
+    "human_good_old-08",
+    "human_good_old-43"
+   ],
+   "human_good_now": [
+    "human_good_now-12",
+    "human_good_now-17"
+   ],
+   "human_plain": [
+    "human_plain-06",
+    "human_plain-07",
+    "human_plain-15",
+    "human_plain-28"
+   ]
+  }
+ },
+ {
+  "id": "no-follow",
+  "이름": "손의 움직임을 듣는 곳이 없음",
+  "갈래": "움직임",
+  "보는법": "손의 움직임을 듣는 곳(`pointermove`, `mousemove`, `touchmove`, 끌기)이 하나도 없고 밀대(`input type=range`)도 없다",
+  "수": {
+   "claude": [
+    14,
+    26
+   ],
+   "other_ai": [
+    3,
+    24
+   ],
+   "human_good_old": [
+    15,
+    22
+   ],
+   "human_good_now": [
+    1,
+    21
+   ],
+   "human_plain": [
+    23,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.54,
+   "other_ai": 0.12,
+   "human_good_old": 0.68,
+   "human_good_now": 0.05,
+   "human_plain": 0.88
+  },
+  "합친수": {
+   "ai": [
+    17,
+    50
+   ],
+   "human_good": [
+    16,
+    43
+   ],
+   "human_plain": [
+    23,
+    26
+   ]
+  },
+  "피셔p": 0.706,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "자가 틀림",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   12,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-05",
+    "ai_claude-06",
+    "ai_claude-07",
+    "ai_claude-10",
+    "ai_claude-11",
+    "ai_claude-12",
+    "ai_claude-13",
+    "ai_claude-14",
+    "ai_claude-20",
+    "ai_claude-21",
+    "ai_claude-23",
+    "ai_claude-24",
+    "ai_claude-26",
+    "ai_claude-30"
+   ],
+   "other_ai": [
+    "ai_other-16",
+    "ai_other-22",
+    "ai_other-29"
+   ],
+   "human_good_old": [
+    "human_good_old-08",
+    "human_good_old-10",
+    "human_good_old-14",
+    "human_good_old-18",
+    "human_good_old-29",
+    "human_good_old-31",
+    "human_good_old-34",
+    "human_good_old-37",
+    "human_good_old-39",
+    "human_good_old-38",
+    "human_good_old-41",
+    "human_good_old-40",
+    "human_good_old-42",
+    "human_good_old-43",
+    "human_good_old-44"
+   ],
+   "human_good_now": [
+    "human_good_now-08"
+   ],
+   "human_plain": [
+    "human_plain-04",
+    "human_plain-05",
+    "human_plain-06",
+    "human_plain-07",
+    "human_plain-10",
+    "human_plain-12",
+    "human_plain-11",
+    "human_plain-13",
+    "human_plain-16",
+    "human_plain-15",
+    "human_plain-19",
+    "human_plain-21",
+    "human_plain-25",
+    "human_plain-28",
+    "human_plain-31",
+    "human_plain-33",
+    "human_plain-34",
+    "human_plain-36",
+    "human_plain-35",
+    "human_plain-38",
+    "human_plain-40",
+    "human_plain-41",
+    "human_plain-42"
+   ]
+  },
+  "덧붙임": "자가 틀렸다. 리액트는 쓰지 않아도 mousemove를 스스로 걸어 두어 리액트 화면이 모두 0으로 나온다. 이 수는 쓰지 않는다"
+ },
+ {
+  "id": "marquee",
+  "이름": "끝없이 흐르는 띠",
+  "갈래": "움직임",
+  "보는법": "창보다 넓은 띠가 옆으로 끝없이 흐른다",
+  "수": {
+   "claude": [
+    1,
+    26
+   ],
+   "other_ai": [
+    0,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    3,
+    21
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.04,
+   "other_ai": 0.0,
+   "human_good_old": 0.0,
+   "human_good_now": 0.14,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    1,
+    50
+   ],
+   "human_good": [
+    3,
+    43
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "피셔p": 0.958,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-20"
+   ],
+   "other_ai": [],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-22",
+    "human_good_now-23",
+    "human_good_now-28"
+   ],
+   "human_plain": []
+  }
+ },
+ {
+  "id": "particles",
+  "이름": "뒤에 깔린 알갱이",
+  "갈래": "움직임",
+  "보는법": "24픽셀 이하인 요소 여덟 이상이 끝없이 움직이거나, 창의 절반을 넘는 그림판이 다른 것 뒤에 깔려 가만히 두어도 바뀐다",
+  "수": {
+   "claude": [
+    3,
+    26
+   ],
+   "other_ai": [
+    2,
+    24
+   ],
+   "human_good_old": [
+    3,
+    22
+   ],
+   "human_good_now": [
+    5,
+    21
+   ],
+   "human_plain": [
+    1,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.12,
+   "other_ai": 0.08,
+   "human_good_old": 0.14,
+   "human_good_now": 0.24,
+   "human_plain": 0.04
+  },
+  "합친수": {
+   "ai": [
+    5,
+    50
+   ],
+   "human_good": [
+    8,
+    43
+   ],
+   "human_plain": [
+    1,
+    26
+   ]
+  },
+  "피셔p": 0.932,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   6,
+   47
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-02",
+    "ai_claude-09",
+    "ai_claude-22"
+   ],
+   "other_ai": [
+    "ai_other-07",
+    "ai_other-27"
+   ],
+   "human_good_old": [
+    "human_good_old-03",
+    "human_good_old-10",
+    "human_good_old-26"
+   ],
+   "human_good_now": [
+    "human_good_now-05",
+    "human_good_now-07",
+    "human_good_now-09",
+    "human_good_now-17",
+    "human_good_now-25"
+   ],
+   "human_plain": [
+    "human_plain-17"
+   ]
+  },
+  "덧붙임": "창의 절반을 넘는 그림판이 있으면 그 앞의 다른 것이 움직여도 걸린다. 많게 나왔을 수 있다"
+ },
+ {
+  "id": "confetti",
+  "이름": "색종이",
+  "갈래": "움직임",
+  "보는법": "받은 HTML이나 스크립트에 `confetti`가 있다",
+  "수": {
+   "claude": [
+    0,
+    26
+   ],
+   "other_ai": [
+    1,
+    24
+   ],
+   "human_good_old": [
+    0,
+    22
+   ],
+   "human_good_now": [
+    5,
+    21
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "비율": {
+   "claude": 0.0,
+   "other_ai": 0.04,
+   "human_good_old": 0.0,
+   "human_good_now": 0.24,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    1,
+    50
+   ],
+   "human_good": [
+    5,
+    43
+   ],
+   "human_plain": [
+    0,
+    26
+   ]
+  },
+  "피셔p": 0.992,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "AI에 절반이 안 됨",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   47
+  ],
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [
+    "ai_other-17"
+   ],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-05",
+    "human_good_now-06",
+    "human_good_now-12",
+    "human_good_now-14",
+    "human_good_now-17"
+   ],
+   "human_plain": []
+  },
+  "덧붙임": "파일 안의 낱말만 보았다. 색종이가 실제로 뿌려지는지는 보지 않았다"
+ },
+ {
+  "id": "no-exit",
+  "이름": "나갈 때의 움직임 없음",
+  "갈래": "움직임",
+  "보는법": "열릴 때는 0.08초 넘게 움직였는데 닫힐 때는 한 번에 사라졌다. 열어 볼 것이 없거나 열릴 때도 안 움직이면 빈칸",
+  "수": {
+   "claude": [
+    0,
+    0
+   ],
+   "other_ai": [
+    0,
+    6
+   ],
+   "human_good_old": [
+    0,
+    0
+   ],
+   "human_good_now": [
+    3,
+    9
+   ],
+   "human_plain": [
+    0,
+    0
+   ]
+  },
+  "비율": {
+   "claude": null,
+   "other_ai": 0.0,
+   "human_good_old": null,
+   "human_good_now": 0.33,
+   "human_plain": null
+  },
+  "합친수": {
+   "ai": [
+    0,
+    6
+   ],
+   "human_good": [
+    3,
+    9
+   ],
+   "human_plain": [
+    0,
+    0
+   ]
+  },
+  "피셔p": 1.0,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "분모가 12 아래",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   0
+  ],
+  "걸린벌": {
+   "claude": [],
+   "other_ai": [],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-06",
+    "human_good_now-26",
+    "human_good_now-27"
+   ],
+   "human_plain": []
+  }
+ },
+ {
+  "id": "cut-jump",
+  "이름": "도중에 끊으면 튐",
+  "갈래": "움직임",
+  "보는법": "도중에 뗐을 때 한 장면(0.034초 안)에 전체 변화의 절반 넘게 튄 것이 하나 이상. 0.1초 이상 걸리는 얹기 움직임이 없으면 빈칸",
+  "수": {
+   "claude": [
+    1,
+    10
+   ],
+   "other_ai": [
+    1,
+    7
+   ],
+   "human_good_old": [
+    0,
+    0
+   ],
+   "human_good_now": [
+    1,
+    1
+   ],
+   "human_plain": [
+    0,
+    2
+   ]
+  },
+  "비율": {
+   "claude": 0.1,
+   "other_ai": 0.14,
+   "human_good_old": null,
+   "human_good_now": 1.0,
+   "human_plain": 0.0
+  },
+  "합친수": {
+   "ai": [
+    2,
+    17
+   ],
+   "human_good": [
+    1,
+    1
+   ],
+   "human_plain": [
+    0,
+    2
+   ]
+  },
+  "피셔p": 1.0,
+  "판정": "모른다",
+  "이름표": "모른다",
+  "까닭": "분모가 12 아래",
+  "잰법": "기계",
+  "잰때": "세기 전에 정한 자",
+  "우리견본": [
+   0,
+   0
+  ],
+  "걸린벌": {
+   "claude": [
+    "ai_claude-20"
+   ],
+   "other_ai": [
+    "ai_other-15"
+   ],
+   "human_good_old": [],
+   "human_good_now": [
+    "human_good_now-14"
+   ],
+   "human_plain": []
+  }
+ }
+]

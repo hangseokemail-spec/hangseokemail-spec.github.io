@@ -1,0 +1,197 @@
+{
+ "date": "2026-12-24",
+ "us_date": "2026-12-23",
+ "us_close_kst": "06:00",
+ "edition": true,
+ "made": "2026-12-24 05:46 KST",
+ "items": [
+  {
+   "id": "tg",
+   "app": "텔레그램(브리프 아침 소화 재료)",
+   "need_by": "04:20",
+   "status": "ok",
+   "detail": "",
+   "at": "03:56",
+   "retry": "nd-telegram",
+   "sev": "high",
+   "used_by": "brief 아침 소화"
+  },
+  {
+   "id": "x_hk",
+   "app": "X 그록 본판 → news-data x_evening(받기 예약 04:35, 12/12 그록 전담)",
+   "need_by": "04:50",
+   "status": "ok",
+   "detail": "2026-12-23 저녁",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "brief 아침 소화"
+  },
+  {
+   "id": "wind",
+   "app": "증시 풍향계 숫자판",
+   "need_by": "06:30",
+   "status": "wait",
+   "detail": "date 2026-12-22",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper,bridge"
+  },
+  {
+   "id": "wind_fg",
+   "app": "CNN 공포·탐욕(06:25 굳힘 — 없으면 전날 값·날짜 표기)",
+   "need_by": "06:25",
+   "status": "wait",
+   "detail": "fg 2026-12-22 · 그날 값 없음 → 전날 값(날짜 표기)으로 굳힘(규칙대로, 수정판 없음)",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "paper,bridge",
+   "no_rev": true,
+   "table_only": true
+  },
+  {
+   "id": "picker",
+   "app": "Picker TOP10 종가 판정",
+   "need_by": "06:45",
+   "status": "wait",
+   "detail": "asof 2026-12-22",
+   "at": "21:04",
+   "retry": "chart-daily",
+   "sev": "high",
+   "used_by": "bridge"
+  },
+  {
+   "id": "picker_all",
+   "app": "Picker 전 종목 기술적 분석(S&P 500 + 상위 100)",
+   "need_by": "06:45",
+   "status": "wait",
+   "detail": "종목 574개 기준일 2026-12-22 · 장중 판 570개(2026-12-18)",
+   "at": null,
+   "retry": "chart-daily",
+   "sev": "mid",
+   "used_by": "picker 화면"
+  },
+  {
+   "id": "fresh:picker_live",
+   "app": "Picker 장중 가격",
+   "need_by": "06:55",
+   "status": "wait",
+   "detail": "late · 있어야 할 날 장중 45분 이내 · 실제 12-24 02:45 60분 전 값",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": ""
+  },
+  {
+   "id": "pool",
+   "app": "공동 시세 풀 일봉",
+   "need_by": "06:30",
+   "status": "wait",
+   "detail": "asof 2026-12-22(기대 2026-12-23) · 묵음 14 · 실패 4 · 장중 마지막 12-24 05:43",
+   "at": "07:48",
+   "retry": "prices-daily",
+   "sev": "mid",
+   "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
+   "no_rev": true
+  },
+  {
+   "id": "px:stock",
+   "app": "Stock 백테스트 가격 날짜",
+   "need_by": "06:55",
+   "status": "bad",
+   "detail": "us_expect 20261222(기대 2026-12-23)",
+   "at": null,
+   "retry": "stock-data",
+   "sev": "mid",
+   "used_by": "stock"
+  },
+  {
+   "id": "px:top100",
+   "app": "TOP100 가격 날짜",
+   "need_by": "07:05",
+   "status": "bad",
+   "detail": "expected 2026-12-22(기대 2026-12-23) · 늦음 0",
+   "at": null,
+   "retry": "top100-daily",
+   "sev": "mid",
+   "used_by": "top100,bridge"
+  },
+  {
+   "id": "grok_main",
+   "app": "그록 X 본판(core/grok/inbox, 04:30까지)",
+   "need_by": "04:50",
+   "status": "ok",
+   "detail": "받음",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "brief 아침 소화"
+  },
+  {
+   "id": "grok_x",
+   "app": "그록 X 반응(브리프 시장 반응 후보)",
+   "need_by": "06:45",
+   "status": "wait",
+   "detail": "확인 파일 없음 — grok-x-pull이 안 돌았거나 실패",
+   "at": null,
+   "retry": "grok-x-pull",
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "research",
+   "app": "하루 1장 글로벌 리서치(research.seoks.app)",
+   "need_by": "06:30",
+   "status": "wait",
+   "detail": "오늘 장 없음 — 예약 「하루 1장 글로벌 리서치」 확인",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "research 화면"
+  },
+  {
+   "id": "radar_handoff",
+   "app": "실적 레이더 어닝콜 묶음(브리프 earn 재료)",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "4시간 전 · 17곳",
+   "at": null,
+   "retry": "radar-rebuild",
+   "sev": "low",
+   "used_by": "brief,seokonomy"
+  },
+  {
+   "id": "radar_flow",
+   "app": "실적 레이더 → 브리프·석코노미·TOP100 고리",
+   "need_by": "07:10",
+   "status": "ok",
+   "detail": "모두 이어짐 · 약함 1",
+   "at": null,
+   "retry": "radar-flow-check",
+   "sev": "mid",
+   "used_by": "brief,seokonomy,top100"
+  },
+  {
+   "id": "earn_judge",
+   "app": "보유 실적 → 종목 표결 준비(자산관리사·브리프)",
+   "need_by": "08:10",
+   "status": "ok",
+   "detail": "곧 실적 0 · 지난 5일 실적 0 · 표결 일감 0 · 밀림 0",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "wealth,brief"
+  }
+ ],
+ "runs": [
+  {
+   "at": "05:46",
+   "mode": "retry",
+   "summary": "bad 2 · ok 6 · wait 8"
+  }
+ ],
+ "retried": [],
+ "summary": "bad 2 · ok 6 · wait 8"
+}

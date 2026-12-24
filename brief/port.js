@@ -3,9 +3,9 @@
    12/12 15:55 석스님 "모델 포트 비공개 아니니까 자물쇠 지우고, '자산관리사 판단' 빼고, 그냥 추천 4. 목적은 클릭하면 보여 주자" —
    자료는 공개 파일 ../core/wealth/ports/picks.json(서버가 /api/wealth/pick의 j·etf_look과 같은 모양으로 씀, 계좌 견줌 칸은 빠짐)을 먼저 읽는다.
    파일이 아직 없으면 예비로 장부 API(/api/wealth/pick, 쿠키가 있는 기기만)를 한 번 보고, 그것도 없으면 '준비 중' 한 줄. 잠금 화면·비밀번호 칸은 없앴다.
-   근거 9칸 순서·이름은 wealth/panels.js와 같게 둔다('fit' = '목적 잣대' — 12/12 석스님 "보유 포트와 궁합 이거 빼라니까 … 이 포트는 내 포트와 전혀 상관없이 목적에 맞게 짰는데"). 칸 원본은 core/wealth/JUDGE.md 14절. */
+   근거 9칸 순서·이름은 wealth/panels.js와 같게 둔다('fit' = '목적 달성' — 12/24 20:13 석스님 "목적 잣대라는 말이 이상하다"로 바꿈, 12/12 석스님 "보유 포트와 궁합 이거 빼라니까 … 이 포트는 내 포트와 전혀 상관없이 목적에 맞게 짰는데"). 칸 원본은 core/wealth/JUDGE.md 14절. */
 (function () {
-  const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '목적 잣대'], ['counter', '반론'], ['break', '깨지는 조건']];
+  const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '목적 달성'], ['counter', '반론'], ['break', '깨지는 조건']];
   const DIRK = {'공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '편집장 포트': 'editor', '바벨': 'barbell', '공격': 'atk2', '방어': 'def2', '노후': 'ret', '올라운드': 'allround'};
   /* 포트 목적 — 자료 칸(purpose·goal·rule)이 있으면 그것, 없으면 core/wealth/ports/20261211.json의 rule(= JUDGE.md 14절 넷)을 그 뜻 그대로 */
   const PURPOSE = {'공격': '수익률 최우선 — 최대 낙폭 -45%까지 감수. 흑자·성장·펀더멘털 좋은 기업만', '방어': 'QQQ 이상 수익 + 시장이 하락할 때 덜 빠지는 방어력. 흑자 기업만',
@@ -328,7 +328,7 @@
   }
   /* 예전 판단(picks 없이 model_ports만) — 백지 협의체 표 */
   function oldTable(M, perf) {
-    return `<h2 class="sec">백지 협의체 포트 <small>방향별로 짠 것</small></h2><div class="po-scroll"><table class="board num"><thead><tr><th>방향</th><th>담는 것</th><th>3년 CAGR</th><th>3년 MDD</th><th>2022 낙폭</th><th>베타</th></tr></thead><tbody>${M.map(m => { const b = m.backtest || {}; return `<tr><td><b>${esc(m.direction || '')}</b>${after(perf, m.direction)}</td><td class="po-l">${arr(m.holdings).map(h => `${tk(h.ticker)} ${esc(h.weight)}`).join(' · ')}</td><td>${p0((b['3y'] || {}).cagr)}</td><td>${p0((b['3y'] || {}).mdd)}</td><td>${p0(b['2022_mdd'])}</td><td>${b.beta ?? '–'}</td></tr>`; }).join('')}</tbody></table></div>`;
+    return `<h2 class="sec">협의체 추천 포트 <small>보유 종목을 따지지 않고 방향별로 새로 짠 것</small></h2><div class="po-scroll"><table class="board num"><thead><tr><th>방향</th><th>담는 것</th><th>3년 CAGR</th><th>3년 MDD</th><th>2022 낙폭</th><th>베타</th></tr></thead><tbody>${M.map(m => { const b = m.backtest || {}; return `<tr><td><b>${esc(m.direction || '')}</b>${after(perf, m.direction)}</td><td class="po-l">${arr(m.holdings).map(h => `${tk(h.ticker)} ${esc(h.weight)}`).join(' · ')}</td><td>${p0((b['3y'] || {}).cagr)}</td><td>${p0((b['3y'] || {}).mdd)}</td><td>${p0(b['2022_mdd'])}</td><td>${b.beta ?? '–'}</td></tr>`; }).join('')}</tbody></table></div>`;
   }
   function when(iso) {
     iso = String(iso || '');
@@ -353,7 +353,7 @@
     const days = [...new Set(lines.flatMap(x => x[1].map(r => r[0])))].sort();
     const vals = lines.flatMap(x => x[1].map(r => r[1] - 100));
     let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); if (hi - lo < 4) { hi += 2; lo -= 2; }
-    const W = 760, H = 260, L = 44, R = 12, Tp = 12, Bt = 26;
+    const W = innerWidth <= 760 ? 330 : 760, H = innerWidth <= 760 ? 210 : 260, L = 44, R = 12, Tp = 12, Bt = 26;
     const X = d => L + (days.length > 1 ? days.indexOf(d) / (days.length - 1) : 0.5) * (W - L - R);
     const Y = v => Tp + (hi - v) / (hi - lo) * (H - Tp - Bt);
     const step = Math.max(1, Math.ceil((hi - lo) / 5));

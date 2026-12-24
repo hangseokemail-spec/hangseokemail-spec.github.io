@@ -7,7 +7,7 @@ import os, sys, json, math, datetime as dt, numpy as np, pandas as pd, talib
 import features as F
 import model as M
 import minervini as MV   # 미너비니 SEPA·시장 꼭지/바닥(2026-11-26)
-from signals import load_csv, detect
+from signals import load_csv, detect, recent
 import aggregate as AG   # AI 판정과 모델이 엇갈릴 때 맞추는 규칙(reconcile)
 import xsig as XS   # 검증된 보조 신호 — 차트 전체 한 곳(2026-12-13, chart/XSIG.md)
 try:   # 변곡점 '참고(검증 미달)' 표시 — xsig와 따로(2026-12-14, chart/TURNPTS.md 14절). 불러오기 실패해도 기존 엔진은 그대로(아스트라 검증 must_fix 2)
@@ -207,11 +207,21 @@ def decile(p, cuts):
     return int(np.searchsorted(cuts, p, side="right") + 1)
 
 
+def hold_low_sells(lv, price):
+    """종가보다 높지 않은 매도가는 틀린 값이라 화면에 내지 않는다(12/24 — 규칙은 그대로, 가리기만).
+    매수가·손절가와 달리 sell은 통째로 비우고(화면의 가격선은 빈 칸을 못 그림) 계산한 값은 sell_hold에 남긴다. 계획 줄은 '확인 중'이 된다."""
+    if any(x is None or x <= r(price) for x in lv["sell"]):
+        lv["sell_hold"], lv["sell"] = lv["sell"], []
+    return lv
+
+
 def make_view_model(d, mdl, lv, price, atr):
     """AI 판정이 없을 때 화면 맨 위: 판정·한 줄·볼 것·계획을 코드로 만든다."""
     v = mdl["verdict"]
     f2 = lambda x: f"{x:,.2f}"
-    b = lv["buy"]; s = lv["sell"]
+    b = lv["buy"]
+    s = [x if x is not None and x > r(price) else None for x in lv.get("sell_hold") or lv["sell"]]   # None = 확인 중
+    sell_step = lambda i, x: f"{i + 1}차 매도" + ("" if x else "(확인 중)")
     sup = lv["supports"][0]["price"] if lv["supports"] else None
     res = lv["resistances"][0]["price"] if lv["resistances"] else None
     if v == "매수":
@@ -224,7 +234,8 @@ def make_view_model(d, mdl, lv, price, atr):
         if res: parts.append(f"{f2(res)} 위로 올라서면 매수")
         act = "지금은 지켜보고, " + ", ".join(parts) + "를 검토합니다" if parts else "지금은 지켜봅니다"
     elif v == "분할매도":
-        act = "보유 중이면 반등 때 " + "·".join(f2(x) for x in s) + "에서 나눠 팝니다"
+        up = "·".join(f2(x) for x in s if x)
+        act = "보유 중이면 반등 때 " + (up + "에서 " if up else "") + "나눠 팝니다"
     else:
         act = f"보유 중이면 정리하고, {f2(lv['recheck'])} 위로 올라서기 전에는 사지 않습니다"
     headline = f"{d['phase']} — {act}."
@@ -244,13 +255,13 @@ def make_view_model(d, mdl, lv, price, atr):
         if v == "매수": plan.append({"when": "지금", "do": "일부 매수", "price": price})
         for i, x in enumerate(b): plan.append({"when": "내려오면", "do": f"{i + 1}차 매수", "price": x})
         plan.append({"when": "종가가 깨지면", "do": "손절", "price": lv["stop"]})
-        for i, x in enumerate(s): plan.append({"when": "올라가면", "do": f"{i + 1}차 매도", "price": x})
+        for i, x in enumerate(s): plan.append({"when": "올라가면", "do": sell_step(i, x), "price": x})
     elif v == "관망":
         if b or sup: plan.append({"when": "내려와 버티면", "do": "분할매수 검토", "price": b[0] if b else sup})
         if res: plan.append({"when": "종가로 넘으면", "do": "매수 검토", "price": res})
         if sup: plan.append({"when": "종가가 깨지면", "do": "보유분 줄이기", "price": (lv["supports"][1]["price"] if b and len(lv["supports"]) > 1 else sup)})
     else:
-        for i, x in enumerate(s): plan.append({"when": "반등하면", "do": f"{i + 1}차 매도", "price": x})
+        for i, x in enumerate(s): plan.append({"when": "반등하면", "do": sell_step(i, x), "price": x})
         if sup: plan.append({"when": "종가가 깨지면", "do": "남은 것 정리", "price": sup})
         plan.append({"when": "종가로 넘으면", "do": "판단 다시", "price": lv["recheck"]})
     return {"src": "model", "verdict": v, "confidence": None, "headline": headline, "watch": watch[:3], "plan": plan, "date": d["asof"]}
@@ -305,11 +316,10 @@ def analyze(x, df, frow, contrib, models_meta, mkt, secs, imp):
            "base_up": r(cal["up20"]["base"] * 100, 1), "base_bottom": r(cal["bottom20"]["base"] * 100, 1), "base_top": r(cal["top20"]["base"] * 100, 1),
            "hist": {"hit": r(tab["rate"] * 100, 1), "ex20": r(tab["ex20"] * 100, 2), "n": tab["n"]},
            "angles": contributions(contrib, frow)}
-    lv = build_levels(df, price, a, verdict, [ma20.iloc[-1], ma50.iloc[-1], ma200.iloc[-1]])
+    lv = hold_low_sells(build_levels(df, price, a, verdict, [ma20.iloc[-1], ma50.iloc[-1], ma200.iloc[-1]]), price)
     # 최근 10거래일 패턴
     pats = []
-    for i, nm, d_, kind in detect(df):
-        if i < n - 10: continue
+    for i, nm, d_, kind in recent(df, 10):
         s = stat_for(nm, mkt["state"], vg)
         valid = bool(s and s.get("t") is not None and abs(s["t"]) >= 2 and s["n"] >= 300)
         pats.append({"date": str(df.index[i].date()), "name": nm, "base": nm.replace("(상승)", "").replace("(하락)", ""), "kind": kind, "dir": d_,
@@ -458,6 +468,36 @@ def run(px_dir, only=None, log=True, daily=False, intraday=False):
     return _finish(px_dir, uni, sel, d, m, log=log, partial=bool(only), full=not only)
 
 
+def too_old(last, day):
+    """마지막 봉이 기준일보다 평일 STALE_BD일 넘게 늦었나(상장 폐지·수집 끊김). 봉이 없어도 True."""
+    return last is None or np.busday_count(last, day) > STALE_BD
+
+
+def file_asof(t):
+    try:
+        with open(os.path.join(ROOT, "data", "t", f"{t}.json")) as f:
+            return json.load(f)["asof"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def merge_index(old, new, dropped, day, asof_of=file_asof):
+    """지난 목록에 이번에 계산한 줄을 덮는다. 이번에 계산되지 않아 남는 줄은 그 종목 기준일을 보고
+    너무 늦으면 빼고(dropped에 더함), 조금 늦으면 old=<기준일>을 단다 — old가 있는 줄은 매수·매도 순위에 올리지 않는다."""
+    new_t, gone, out = {x["t"]: x for x in new}, {x["t"] for x in dropped}, []
+    for x in old:
+        if x["t"] in gone:
+            continue
+        if x["t"] in new_t:
+            out.append(new_t.pop(x["t"])); continue
+        a = asof_of(x["t"])
+        if too_old(a, day):
+            dropped.append({"t": x["t"], "asof": a}); continue
+        x = {k: v for k, v in x.items() if k != "old"}
+        out.append(dict(x, old=a) if a < str(day) else x)
+    return out + list(new_t.values())
+
+
 def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, full=None):
     """full: 전 종목 판인지(부르는 쪽이 명시 — run의 daily 판·티커 없는 판 True, 요청 종목만 False). None이면 not partial.
     참고 표시(ref)는 full일 때만 새로 계산하고, 아니면 지난 ref 중 기준일·버전·판정 상태·마지막 봉이 맞는 것만 이어 쓴다(종목 수로 추정하지 않음).
@@ -492,8 +532,9 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, ful
         if len(core_rs) > 300 and not intraday:   # 전 종목으로 계산한 날만 RS 분포를 남긴다(요청 종목 하나 다시 계산할 때 RS 등급을 매기려고)
             try:   # 석스 Fab·주도주 준비(O-picker-주도주준비도, prereg core/factors/fab) — 사실 숫자·명단·FTD 두 판 + 그림자. 실패해도 맥박은 그대로
                 import fab as FAB
+                import sectors as SEC
                 def _cl(t_):
-                    x_ = F.load_px(px_dir, t_)
+                    x_ = SEC.load_px(px_dir, t_)   # 종가만 읽는다(값은 F.load_px의 close와 같음)
                     return None if x_ is None else x_["close"]
                 mkt["turn"]["fab"] = FAB.attach(mkt["turn"], _cl, uni, str(last_day.date()))
             except Exception as e:
@@ -532,14 +573,15 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, ful
         spy_px = None
     for x in sel:
         tk = x["t"]
-        if tk not in today.index: continue
         df = F.load_px(px_dir, tk)
-        df = df[df.index <= last_day]
+        if df is not None: df = df[df.index <= last_day]
         # 12/10 전략실 판정(Picker 묵은 종목 AES·TECH — 상장 폐지): 마지막 봉이 기준일보다 평일 STALE_BD일 넘게 늦으면
         # 목록·TOP10·기록에서 뺀다(묵은 값으로 오늘 판정을 내지 않음). 뺀 종목과 그 기준일은 index.json dropped_stale에.
-        if df is None or not len(df) or np.busday_count(df.index[-1].date(), last_day.date()) > STALE_BD:
+        # 12/24: 이 검사가 'today에 없으면 건너뜀' 뒤에 있어, 상장 폐지된 AES·TECH가 뺀 목록에 못 들고 지난 index 줄로 되살아났다 → 앞으로 옮김.
+        if too_old(df.index[-1].date() if df is not None and len(df) else None, last_day.date()):
             dropped.append({"t": tk, "asof": str(df.index[-1].date()) if df is not None and len(df) else None})
             continue
+        if tk not in today.index: continue   # 하루~STALE_BD일 늦음 — merge_index가 지난 줄에 old(그 종목 기준일)를 달아 순위에서 뺀다
         try:
             res = analyze(x, df, today.loc[tk], contrib[tk], meta, mkt, secs, imp)
             res["model"]["feats"] = feat_list(tk)
@@ -618,9 +660,7 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, ful
     ip = os.path.join(ROOT, "data", "index.json")
     if partial and os.path.exists(ip):
         old_ix = json.load(open(ip))
-        new_t = {x["t"]: x for x in index}
-        gone = {x["t"] for x in dropped}
-        merged = [new_t.pop(x["t"], x) for x in old_ix["list"] if x["t"] not in gone] + list(new_t.values())
+        merged = merge_index(old_ix["list"], index, dropped, last_day.date())
         ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": merged, "full_asof": old_ix.get("full_asof", old_ix["asof"])}
     else:
         ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": index, "full_asof": str(last_day.date())}
@@ -744,7 +784,7 @@ def build_subset(px_dir, uni, sel):
     for x in sel:
         df = F.load_px(px_dir, x["t"])
         if df is None or len(df) < 60: continue
-        f = F.stock_features(df, m, secs.get(x.get("etf")))
+        f = F.stock_features(df, m, secs.get(x.get("etf")), last=len(sel_dates))
         f = f[f.index.isin(sel_dates)]; f.insert(0, "t", x["t"]); rows.append(f)
     d = pd.concat(rows); d.index.name = "date"; d = d.reset_index()
     # 순위 특징은 전 종목 기준이어야 하므로 직전 index.json 계산값이 없으면 0.5로 둔다
@@ -760,9 +800,19 @@ def build_subset(px_dir, uni, sel):
     return d, m
 
 
+def _steal():
+    """서버가 옆 가상 서버에 CPU를 빼앗긴 시간(초, 리눅스만). 읽지 못하면 None."""
+    try:
+        with open("/proc/stat") as f: return int(f.readline().split()[8]) / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError, AttributeError): return None
+
+
 if __name__ == "__main__":
-    px = sys.argv[1]
-    if "--daily" in sys.argv:
-        run(px, daily=True)
-    else:
-        run(px, sys.argv[2:] or None)
+    import time
+    t0, s0 = time.time(), _steal(); px = sys.argv[1]
+    try:
+        if "--daily" in sys.argv: run(px, daily=True)
+        else: run(px, sys.argv[2:] or None)
+    finally:   # 12/24: 계산이 느려지면(서버 CPU 몫이 바닥나면) 기록에서 바로 보이게
+        w, s1 = time.time() - t0, _steal()
+        print(f"걸린 시간 {w:.0f}초 · CPU {time.process_time():.0f}초" + (f" · 빼앗긴 CPU {s1 - s0:.0f}초" if s0 is not None and s1 is not None else ""), flush=True)

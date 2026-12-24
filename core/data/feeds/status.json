@@ -13,31 +13,31 @@
   "series": 15
  },
  "datagokr-more": {
-  "at": "2026-12-23T16:40:07+09:00",
-  "calls": 383,
+  "at": "2026-12-24T16:29:28+09:00",
+  "calls": 355,
   "deriv": {
    "days": 1,
    "fut_ok": true,
    "incomplete_days": 0,
    "oi_key": "opnint",
    "opt_bf_done": false,
-   "opt_bf_end": "2026-02-26",
-   "opt_bf_rows": 19,
+   "opt_bf_end": "2026-01-29",
+   "opt_bf_rows": 17,
    "opt_bf_stopped": false,
    "opt_days": 1,
    "opt_ok": true,
-   "rows_added": 22
+   "rows_added": 20
   },
   "div": {
    "amt_key": "stckGenrDvdnAmt",
-   "api_total": 71674,
+   "api_total": 71680,
    "codes": 2510,
    "day_key": "dvdnBasDt",
    "fetched": true,
    "incomplete": 0,
-   "new_rows": 71675,
-   "raw_total": 71674,
-   "rows_added": 1
+   "new_rows": 71681,
+   "raw_total": 71680,
+   "rows_added": 6
   },
   "error_sample": [],
   "errors": 0,
@@ -61,40 +61,40 @@
    ],
    "vkospi_name": "코스피 200 변동성지수"
   },
-  "last_ok": "2026-12-23T16:40:07+09:00",
+  "last_ok": "2026-12-24T16:29:28+09:00",
   "ok": true
  },
  "etf-krx-daily": {
-  "at": "2026-12-23T16:33:35+09:00",
-  "basDt": "2026-12-22",
+  "at": "2026-12-24T15:46:54+09:00",
+  "basDt": "2026-12-23",
   "calls": 3,
   "fail_streak": 0,
   "fetched_days": 1,
-  "flows_etfs": 53,
-  "last_ok": "2026-12-23T16:33:35+09:00",
+  "flows_etfs": 55,
+  "last_ok": "2026-12-24T15:46:54+09:00",
   "n": 1206,
   "nav_check": {
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "exact": 0,
-   "match_0.1pct": 40,
+   "match_0.1pct": 41,
    "n": 53,
-   "rate": 75.5,
+   "rate": 77.4,
    "worst": [
-    "0271B0",
-    1.119
+    "412770",
+    1.062
    ]
   },
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2026-12-22T20:16:58+09:00",
-  "calls": 6,
+  "at": "2026-12-24T21:10:56+09:00",
+  "calls": 4,
   "error_sample": [],
   "errors": 0,
-  "events_added": 269,
+  "events_added": 190,
   "fail_streak": 0,
-  "got": 270,
-  "last_ok": "2026-12-22T20:16:58+09:00",
+  "got": 191,
+  "last_ok": "2026-12-24T21:10:56+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -102,15 +102,15 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-23T18:23:32+09:00",
+  "at": "2026-12-25T04:33:58+09:00",
   "blogs": {
    "doctordk": {
-    "bodies": 1,
+    "bodies": 0,
     "channel": "군포금융치료센터",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-23T10:57:36+09:00",
-    "new": 1,
+    "last_post": "2026-12-24T20:03:20+09:00",
+    "new": 0,
     "nick": "의교창(추정)",
     "stale": false
    },
@@ -125,12 +125,12 @@
     "stale": false
    },
    "oilpro1": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "오일전문가",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-16T11:23:03+09:00",
-    "new": 0,
+    "last_post": "2026-12-24T23:43:44+09:00",
+    "new": 1,
     "nick": "오일전문가(임인홍)",
     "stale": false
    },
@@ -139,28 +139,28 @@
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-23T08:22:38+09:00",
+    "last_post": "2026-12-25T00:10:00+09:00",
     "new": 1,
     "nick": "메르",
     "stale": false
    },
    "ssh_fedinsight": {
-    "bodies": 1,
+    "bodies": 0,
     "channel": "매크로 비욘드(성상현)",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-23T08:19:53+09:00",
-    "new": 1,
+    "last_post": "2026-12-24T08:12:57+09:00",
+    "new": 0,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
    "tosoha1": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "이것 또한 지나가리라",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-20T10:00:00+09:00",
-    "new": 0,
+    "last_post": "2026-12-24T23:43:01+09:00",
+    "new": 1,
     "nick": "농구천재",
     "stale": false
    }
@@ -168,26 +168,26 @@
   "blogs_ok": 6,
   "events_added": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-23T18:23:32+09:00",
+  "last_ok": "2026-12-25T04:33:58+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-23T14:21:16+09:00",
+  "at": "2026-12-25T01:53:54+09:00",
   "customs": "ok",
-  "customs_nation": "오늘 받음",
+  "customs_nation": "ok",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
-  "dram_rows_added": 7,
+  "dram_rows_added": 0,
   "error_sample": [
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403"
   ],
   "errors": 2,
   "fail_streak": 0,
-  "last_ok": "2026-12-23T14:21:16+09:00",
+  "last_ok": "2026-12-25T01:53:54+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-22",
    "cxmt": [
@@ -201,18 +201,14 @@
     ],
     [
      16,
-     11.98
-    ],
-    [
-     16,
      8.98
     ]
    ],
-   "date": "2026-12-23",
-   "ddr5_16g_7d": 2.81,
-   "filled": 16,
-   "items": 268,
-   "rows_added": 73
+   "date": "2026-12-24",
+   "ddr5_16g_7d": 3.04,
+   "filled": 0,
+   "items": 271,
+   "rows_added": 0
   },
   "mem_lead_points": 424,
   "mem_public_points": 800,
@@ -221,21 +217,17 @@
     "ddr5": {
      "back_src": "TrendForce(신한투자증권 리포트 그림에서 읽은 값, ±0.2달러)",
      "back_to": "2026-11-27",
-     "date": "2026-12-23",
+     "date": "2026-12-24",
      "from": "2026-12-02",
      "id": "dram:ddr5_16gb_2gx8_4800_5600",
-     "n": 14,
+     "n": 15,
      "name": "DDR5 16Gb(2Gx8) 4800/5600 현물 평균",
      "unit": "달러",
-     "value": 49.833
+     "value": 49.167
     }
    },
    "hist": {
     "ddr5": [
-     [
-      "2023-10-17",
-      4.19
-     ],
      [
       "2023-10-18",
       4.19
@@ -3430,50 +3422,54 @@
      ],
      [
       "2026-12-23",
-      49.833
+      49.5
+     ],
+     [
+      "2026-12-24",
+      49.167
      ]
     ]
    }
   },
   "ok": true,
   "taiwan_rows_added": 0,
-  "vast_rows_added": 7
+  "vast_rows_added": 8
  },
  "feed-macro": {
-  "at": "2026-12-23T18:15:40+09:00",
+  "at": "2026-12-24T19:45:31+09:00",
   "earnings_dates": 0,
   "eps_snapshots": 0,
   "error_sample": [
-   "nasdaq 2026-12-23: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
+   "nasdaq 2026-12-24: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
   ],
   "errors": 1,
   "fail_streak": 0,
   "fred_rows_added": 0,
-  "last_ok": "2026-12-23T18:15:40+09:00",
-  "macro_dates": 13,
+  "last_ok": "2026-12-24T19:45:31+09:00",
+  "macro_dates": 10,
   "nasdaq_failed_days": 11,
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-23T17:54:14+09:00",
+  "at": "2026-12-25T04:54:40+09:00",
   "events_added": 0,
   "fail_streak": 0,
-  "files": 490,
-  "grade_a": 106,
-  "last_ok": "2026-12-23T17:54:14+09:00",
+  "files": 412,
+  "grade_a": 95,
+  "last_ok": "2026-12-25T04:54:40+09:00",
   "ok": true,
-  "with_symbols": 9
+  "with_symbols": 7
  },
  "feed-sec": {
-  "at": "2026-12-23T14:41:34+09:00",
+  "at": "2026-12-24T23:17:55+09:00",
   "cik_added": 0,
   "error_sample": [],
   "errors": 0,
-  "events_added": 47,
+  "events_added": 0,
   "facts_refetched": 0,
   "facts_ver": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-23T14:41:34+09:00",
+  "last_ok": "2026-12-24T23:17:55+09:00",
   "ok": true,
   "q4_fixed": 0,
   "series_rows_added": 0

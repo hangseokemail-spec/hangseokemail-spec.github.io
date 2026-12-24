@@ -54,6 +54,8 @@ def read(sig, now):
         return {'state': 'missing', 'shape': True, 'reason': '국내 종목에서는 급락을 가려내지 못해 판단에 쓰지 않습니다'}
     out = {'state': 'ok', 'entry': sig['verdict']['entry'], 'holder': sig['verdict']['holder'],
            'strength': round(strength(sig), 4), 'weak': strength(sig) < WEAK}
+    if sig['engine'] == 'fundamental' and sig['verdict']['entry'] == 'wait' and any(x.get('id') == 'moat' for x in (sig.get('detail') or {}).get('when') or []):
+        out['moat'] = True                                 # 가격은 맞고 두 AI의 어닝콜 확인만 남았다. 답은 그대로 기다리세요이고 이유를 말할 때만 쓴다
     late = [INPUT.get(x['name'], x['name']) for x in sig['inputs'] if x['stale']]
     if now > contract.parse_time(sig['valid_until']):
         out.update(state='old', reason='판정의 유효 기간이 지났습니다')
@@ -81,6 +83,8 @@ def _entry(r, used):
             return 'avoid', 'fundamental', '회사 실적이나 지금 주가가 기준에 맞지 않습니다. 이럴 때는 시장과 주가 흐름이 좋아도 사지 않습니다.'
         if f['entry'] == 'wait' and f['state'] == 'old':   # 판정하지 못한 것이다. 기다린다고 답이 나오는 것이 아니다
             return 'unknown', 'fundamental', f'회사의 적정 가격을 지금 계산할 수 없어 사라고도 기다리라고도 말할 수 없습니다. {f["reason"]}.'
+        if f.get('moat'):
+            return 'wait', 'fundamental', '가격은 맞지만 두 AI가 어닝콜을 읽고 모두 탄탄하다고 볼 때까지 기다립니다. 주가가 더 내려도 이 확인이 먼저입니다.'
         if f['entry'] == 'wait':
             return 'wait', 'fundamental', '이 회사를 지금 가격에 살 이유가 아직 부족합니다. 주가 흐름과 상관없이 회사부터 봅니다.'
     gone = [k for k in used if r[k]['state'] == 'missing']
@@ -204,6 +208,11 @@ def decide(signals, kind, now, subject_type='stock', stock_market=True):
     if held:
         ans, lead = 'unknown', old[0]
         why = f'{NAME[lead]} 자료가 온전하지 않아 지금은 어떻게 하라고 권하지 않습니다. {r[lead]["reason"]}.'
+
+    # 펀더멘털이 '팔라'의 근거를 다시 확인하는 회사(hc)는 그 근거로 팔라고 하지 않는다
+    hc = (signals.get('fundamental') or {}).get('hc')
+    if kind == 'holder' and hc and lead == 'fundamental' and ans in ('sell', 'trim'):
+        held, ans, why = ans, 'unknown', f'팔아야 한다는 근거를 다시 확인하고 있어 지금은 팔라고 하지 않습니다. {hc}'
 
     conds, date, shut = flips(signals, kind, held or ans, lead, used, today)
     if date:

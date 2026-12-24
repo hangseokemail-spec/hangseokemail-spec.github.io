@@ -1,0 +1,206 @@
+{
+ "id": "radar-HTFL-FY2026Q3-card-v1",
+ "to": "gemini",
+ "title": "실적 레이더 어닝콜 풀이 HTFL-FY2026Q3 카드",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-24T04:25:01+09:00",
+ "result": {
+  "prepared": [
+   {
+    "topic": "실적",
+    "by": "John C.M. Farquhar·Vikram Verghese",
+    "ko": "파쿼(CEO)는 FY2026 3분기 매출이 7,290만 달러로 전년 동기 대비 57% 증가했다고 밝혔다. 미국 매출은 60% 늘어난 6,790만 달러로 11개 분기 만에 가장 빠른 성장세를 기록했고, Plaque 매출 1,180만 달러가 포함됐다. 버기스(CFO)는 해외·기타 매출이 490만 달러, 글로벌 총 과금 건수는 전년 동기 대비 89.5% 증가한 9만 8,155건이라고 설명했다.",
+    "quote": "In the third quarter, total revenue was $72.9 million, up 57% year-over-year",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "전망",
+    "by": "John C.M. Farquhar·Vikram Verghese",
+    "ko": "파쿼와 버기스는 첫 9개월 실적을 근거로 2026년 연간 매출 가이던스를 2억 6,200만~2억 6,400만 달러(전년 대비 49~50% 성장)로 올렸다. 기존 2억 4,600만~2억 5,000만 달러 대비 중간값 기준 1,500만 달러 높인 수치다. 연간 Plaque 매출 전망은 3,600만~3,700만 달러, 연말 활성 계정은 약 1,300곳으로 상향했다.",
+    "quote": "We now expect total revenue of $262 million to $264 million",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "마진",
+    "by": "Vikram Verghese",
+    "ko": "버기스는 3분기 비GAAP 매출총이익률이 83.8%로 전년 동기(76.8%)보다 개선됐다고 밝혔다. 물량 레버리지, 고마진 Plaque 비중 확대, AI 기반 자동화 효율이 영향을 미쳤다. 연간 비GAAP 매출총이익률 가이던스는 전년 대비 550bp 오른 약 82.5%로 높였고, 중기 목표 85%와 2028년 중반 현금흐름 흑자 전환 전망을 유지했다.",
+    "quote": "Third-quarter gross margin reached 83.8%, compared to 76.8% in the third quarter of 2025.",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "수요",
+    "by": "John C.M. Farquhar·Vikram Verghese",
+    "ko": "파쿼는 2025년 역대 최대 규모인 340개 신규 계정이 계획대로 안착하고 있으며, 2026년 신규 계정 활성 수는 340곳을 넘을 것으로 전망했다. Plaque 미국 보험 커버리지 대상은 전체 인구의 약 82%로 확대됐다. 버기스는 FFRCT가 전체 CCTA의 약 33%, Plaque는 약 60%에 적용 가능하며 신규 계정은 완전 활용까지 약 1년이 걸린다고 덧붙였다.",
+    "quote": "plaque now covered for approximately 82% of U.S. lives.",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "제품",
+    "by": "John C.M. Farquhar",
+    "ko": "파쿼는 Roadmap, Plaque, FFRCT, PCI Navigator로 이어지는 통합 AI 플랫폼 강점을 강조했다. 10월 말 TCT 학회에서 P4 임상 결과 발표와 함께 Boston Scientific과의 CT 유도 PCI 계획 협력을 발표했다. 이를 통해 2027년 PCI Navigator 본격 확산을 준비하고 있다고 밝혔다.",
+    "quote": "we announced a collaboration with Boston Scientific to advance CT-guided PCI planning.",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "임상",
+    "by": "John C.M. Farquhar",
+    "ko": "파쿼는 11월 AHA에서 발표한 6,000명 이상 대상 DECIDE 등록 연구 1년 결과, Plaque 관리군에서 주요 심혈관 사건이 34%, 심근경색이 절반으로 줄었다고 밝혔다. 90일 내 목표 LDL-C 도달률은 50%로 CCTA 단독군(35%)을 앞섰다. TCT에서 공개된 P4 임상은 시술 시간 중앙값을 27%, 조영제 사용량을 약 12% 줄였다고 설명했다.",
+    "quote": "34% fewer major CVD events and half the rate of heart attack",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "신시장",
+    "by": "John C.M. Farquhar",
+    "ko": "파쿼는 고위험 무증상 시장 진입이 약 60억 달러 규모 기회이며 미국 전체 시장(TAM)을 약 110억 달러로 넓힌다고 밝혔다. 관상동맥 석회화 대상 Refine CAC(30억 달러)와 심근경색·PCI 이력자 대상 Rewrite CAD(10억 달러)는 2026년 4분기에 등록을 시작한다. Amgen과 함께하는 Evolve Plaque(20억 달러)는 2027년 1분기 등록 예정이다.",
+    "quote": "expanding into the high-risk asymptomatic market represents our third wave of growth.",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "비용",
+    "by": "Vikram Verghese",
+    "ko": "버기스는 3분기 비GAAP 영업비용이 매출의 90.7%인 6,610만 달러(SG&A 3,930만 달러, R&D 2,680만 달러)로 전년 동기(100.9%) 대비 낮아졌다고 밝혔다. 비GAAP 영업손실은 500만 달러로 전년(1,110만 달러)보다 절반 이상 줄었고, 비GAAP 순손실은 270만 달러(주당 0.03달러)를 기록했다. 분기 말 현금 및 투자 자산은 2억 5,300만 달러다.",
+    "quote": "we ended the quarter with $253 million in cash, cash equivalents, and investments.",
+    "loc": "prepared#3"
+   }
+  ],
+  "claims": [
+   {
+    "topic": "성장률",
+    "dir": "up",
+    "text": "3분기 매출 7,290만 달러(전년 대비 57%↑), 미국 매출 60%↑로 11개 분기 내 최고 속도 달성",
+    "quote": "In the third quarter, total revenue was $72.9 million, up 57% year-over-year",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "Plaque",
+    "dir": "up",
+    "text": "Plaque 연말 활성 계정 약 1,300곳 예상, 미국 보험 커버리지 대상 인구 82%로 확대",
+    "quote": "we now expect approximately 1,300 PLAC activated accounts by year end.",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "신규 계정",
+    "dir": "up",
+    "text": "2026년 신규 계정 활성 수가 2025년 역대 최대 기록인 340곳을 상회할 전망",
+    "quote": "we now expect new account activations in 2026 to exceed the 340",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "FFRCT",
+    "dir": "up",
+    "text": "4건의 무작위 대조 임상(RCT)을 기반으로 기존·신규 계정 모두 견조한 활용률 유지",
+    "quote": "It's backed by a wealth of clinical data, most notably four randomized control trials",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "수익성",
+    "dir": "up",
+    "text": "비GAAP 매출총이익률 83.8%(전년 대비 +700bp 수준) 및 2028년 중반 현금흐름 흑자 전환 확신",
+    "quote": "we have increased confidence in achieving cash flow profitability by mid-2028.",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "임상",
+    "dir": "up",
+    "text": "DECIDE 1년 결과에서 Plaque 관리군이 CCTA 단독군 대비 주요 심혈관 사건 34% 감소",
+    "quote": "34% fewer major CVD events and half the rate of heart attack",
+    "loc": "prepared#2"
+   }
+  ],
+  "changed": [
+   {
+    "kind": "up",
+    "text": "연간 매출 가이던스가 2억 4,600만~2억 5,000만 달러에서 2억 6,200만~2억 6,400만 달러로 중간값 기준 1,500만 달러 상향됐다.",
+    "quote": "We now expect total revenue of $262 million to $264 million",
+    "loc": "prepared#3",
+    "prev_quote": "deliver total revenue of 246 million to 250 million, representing 40% to 42%",
+    "prev_loc": "prepared#2"
+   },
+   {
+    "kind": "up",
+    "text": "연간 Plaque 매출 가이던스가 2,900만~3,100만 달러(활성 계정 1,250곳)에서 3,600만~3,700만 달러(약 1,300곳)로 올라갔고 보험 커버리지는 78%에서 82%로 늘었다.",
+    "quote": "We're increasing our plaque-specific revenue outlook to $36 million to $37 million.",
+    "loc": "prepared#3",
+    "prev_quote": "PLAC revenue outlook to a range of $29 million to $31 million.",
+    "prev_loc": "prepared#2"
+   },
+   {
+    "kind": "new",
+    "text": "TCT 학회에서 Boston Scientific과의 CT 유도 PCI 계획 협력 및 P4 무작위 대조 임상 결과를 새로 발표했다.",
+    "quote": "we announced a collaboration with Boston Scientific to advance CT-guided PCI planning.",
+    "loc": "prepared#2",
+    "prev_quote": null,
+    "prev_loc": null
+   },
+   {
+    "kind": "gone",
+    "text": "지난 분기 질의응답에서 다룬 특허 소송 및 법무부 CID 조사 관련 질문과 해명은 이번 분기 콜에서 언급되지 않았다.",
+    "quote": null,
+    "loc": null,
+    "prev_quote": "we don't have any update beyond what's already been shared.",
+    "prev_loc": "qa#7.4"
+   }
+  ],
+  "guide": [
+   {
+    "item": "FY2026 연간 매출",
+    "value": "2억 6,200만~2억 6,400만 달러 (전년 대비 49~50% 성장)",
+    "vs_prev": "올림",
+    "quote": "We now expect total revenue of $262 million to $264 million",
+    "loc": "prepared#3"
+   },
+   {
+    "item": "FY2026 Plaque 매출",
+    "value": "3,600만~3,700만 달러",
+    "vs_prev": "올림",
+    "quote": "We're increasing our plaque-specific revenue outlook to $36 million to $37 million.",
+    "loc": "prepared#3"
+   },
+   {
+    "item": "연말 Plaque 활성 계정 수",
+    "value": "약 1,300곳",
+    "vs_prev": "올림",
+    "quote": "we now expect approximately 1,300 PLAC activated accounts by year end.",
+    "loc": "prepared#2"
+   },
+   {
+    "item": "FY2026 비GAAP 매출총이익률",
+    "value": "약 82.5% (전년 대비 +550bp)",
+    "vs_prev": "올림",
+    "quote": "raising our full-year non-GAAP gross margin guidance to approximately 82.5%, up 550 basis points",
+    "loc": "prepared#3"
+   },
+   {
+    "item": "중기 비GAAP 매출총이익률 목표",
+    "value": "85%",
+    "vs_prev": "유지",
+    "quote": "We remain confident in our midterm non-GAAP gross margin target of 85%.",
+    "loc": "prepared#2"
+   },
+   {
+    "item": "현금흐름 흑자 전환 시점",
+    "value": "2028년 중반",
+    "vs_prev": "유지",
+    "quote": "we have increased confidence in achieving cash flow profitability by mid-2028.",
+    "loc": "prepared#3"
+   }
+  ],
+  "watch": [
+   "2026년 4분기 연말 Plaque 활성 계정 1,300곳 달성 및 연간 매출 2억 6,200만~2억 6,400만 달러 부합 여부",
+   "2026년 4분기 Refine CAC·Rewrite CAD 등록 개시 및 2027년 1분기 Amgen Evolve Plaque 등록 착수 일정",
+   "2027년 1분기 계약 기반 Plaque 평균판매단가(ASP) 인상(컨센서스 대비 10% 소폭 상회 예상) 및 4분기 콜의 FY2027 공식 가이던스"
+  ],
+  "tone": {
+   "supply": null,
+   "guide_dir": "raise",
+   "note": "매출 57% 증가에 힘입어 연간 매출 가이던스를 1,500만 달러 높였다.",
+   "say": "Plaque 확산과 임상 근거가 성장을 뒷받침한다.",
+   "risk_new": [
+    "4분기 연말 휴가철 계절성과 전년 동기 높은 기저로 FFRCT 성장률 둔화 가능성",
+    "2026년 Plaque 계약 단가 인상이 마무리돼 4분기 가격은 전분기 대비 보합 전망",
+    "AI 자율 처리 효과 확대 속에서도 분석 인력·고객성공팀 충원에 따른 비용 상쇄"
+   ]
+  }
+ }
+}

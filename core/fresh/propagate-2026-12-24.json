@@ -1,0 +1,65 @@
+{
+ "about": "늦게 온 수치를 낸 판에 다시 채운 기록(core/tools/fresh_propagate.py)",
+ "runs": [
+  {
+   "at": "08:46",
+   "kind": "wind",
+   "app": "증시 풍향계",
+   "changes": [
+    {
+     "what": "VIX 종가",
+     "from": 15.81,
+     "to": 15.68
+    },
+    {
+     "what": "VIX 등락%",
+     "from": -8.88,
+     "to": -9.63
+    }
+   ],
+   "date_us": "2026-12-23",
+   "text_fixed": 0,
+   "numbind_fields": 2,
+   "numbind_error": "numbind render 남은 것: 못 채움 ['wind.headline: ⟦r:풍향계/값|1⟧', 'wind.points[0].t: ⟦r:풍향계/값|1⟧'] · 바뀐 칸 []"
+  },
+  {
+   "at": "08:46",
+   "kind": "wind",
+   "app": "증시 풍향계",
+   "changes": [
+    {
+     "what": "달러인덱스",
+     "from": 106.336,
+     "to": 106.352
+    }
+   ],
+   "date_us": "2026-12-23",
+   "what": "달러인덱스 굳은 값"
+  },
+  {
+   "at": "13:43",
+   "kind": "brief",
+   "app": "석스 브리프",
+   "changes": [
+    {
+     "key": "ndx",
+     "tok": "ndx",
+     "label": "나스닥 100",
+     "from": "하루 늦은 값",
+     "to": "기준일 값",
+     "asof_from": null,
+     "asof_to": "2026-12-23"
+    },
+    {
+     "key": "n84",
+     "tok": "wti|d1|pct1",
+     "label": "WTI 변화 폭",
+     "from": -3.66,
+     "to": -3.72,
+     "asof_from": "2026-12-23",
+     "asof_to": "2026-12-23"
+    }
+   ]
+  }
+ ]
+}

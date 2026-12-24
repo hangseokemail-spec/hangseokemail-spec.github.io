@@ -1,0 +1,86 @@
+{"id": "c01", "둘다": ["lip-button", "tagline", "howto-text", "plain-title", "same-round"], "갈림": [], "기계": ["dark-neon"], "못셈": []}
+{"id": "c02", "둘다": ["grad-bg", "lip-button", "blob-char", "front-smile", "center-stack", "tagline", "mode-cards", "scatter", "plain-title", "same-round"], "갈림": [], "기계": [], "못셈": []}
+{"id": "c03", "둘다": ["emoji-label", "tagline", "no-place", "howto-text", "plain-title"], "갈림": ["lip-button", "mode-cards"], "기계": [], "못셈": []}
+{"id": "c04", "둘다": ["emoji-label", "tagline", "mode-cards", "no-place", "howto-text", "plain-title"], "갈림": [], "기계": [], "못셈": []}
+{"id": "c05", "둘다": ["blob-char", "front-smile", "mode-cards", "no-place", "howto-text", "plain-title", "same-round"], "갈림": ["soft-shadow-card"], "기계": [], "못셈": []}
+{"id": "c06", "둘다": ["center-stack", "mode-cards", "no-place", "howto-text"], "갈림": ["tagline"], "기계": [], "못셈": []}
+{"id": "c07", "둘다": ["blob-char", "front-smile", "tagline", "mode-cards", "howto-text", "plain-title"], "갈림": ["same-round"], "기계": [], "못셈": []}
+{"id": "c08", "둘다": ["lip-button", "blob-char", "front-smile", "mode-cards", "howto-text", "cheer", "plain-title", "title-fx", "same-round"], "갈림": [], "기계": [], "못셈": []}
+{"id": "c09", "둘다": ["lip-button", "mode-cards", "howto-text", "plain-title", "title-fx", "same-round"], "갈림": ["soft-shadow-card"], "기계": [], "못셈": []}
+{"id": "c10", "둘다": ["lip-button", "center-stack", "mode-cards", "plain-title", "same-round"], "갈림": ["blob-char", "howto-text"], "기계": [], "못셈": []}
+{"id": "c11", "둘다": ["lip-button", "front-smile", "center-stack", "howto-text", "plain-title", "title-fx"], "갈림": [], "기계": [], "못셈": []}
+{"id": "c12", "둘다": ["lip-button", "front-smile", "center-stack", "mode-cards", "howto-text", "plain-title", "title-fx", "same-round"], "갈림": ["blob-char"], "기계": [], "못셈": []}
+{"id": "h01", "둘다": [], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h02", "둘다": [], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h03", "둘다": [], "갈림": [], "기계": [], "못셈": []}
+{"id": "h04", "둘다": ["grad-bg"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h05", "둘다": ["no-place"], "갈림": [], "기계": [], "못셈": []}
+{"id": "h06", "둘다": ["scatter"], "갈림": ["glow"], "기계": [], "못셈": []}
+{"id": "h07", "둘다": [], "갈림": [], "기계": [], "못셈": []}
+{"id": "h08", "둘다": ["no-place", "plain-title"], "갈림": ["center-stack"], "기계": ["many-hues"], "못셈": []}
+{"id": "h09", "둘다": [], "갈림": ["blob-char"], "기계": ["purple"], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h10", "둘다": [], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h11", "둘다": [], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h12", "둘다": ["grad-bg", "front-smile"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h13", "둘다": ["lip-button", "no-place", "same-round"], "갈림": ["soft-shadow-card"], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h14", "둘다": ["grad-bg", "scatter"], "갈림": ["glow"], "기계": ["purple"], "못셈": []}
+{"id": "h15", "둘다": ["emoji-label"], "갈림": [], "기계": ["dark-neon"], "못셈": []}
+{"id": "h16", "둘다": [], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h17", "둘다": ["mode-cards"], "갈림": [], "기계": ["dark-neon"], "못셈": []}
+{"id": "h18", "둘다": [], "갈림": ["glow"], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h19", "둘다": [], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h20", "둘다": ["title-fx"], "갈림": [], "기계": ["many-hues"], "못셈": []}
+{"id": "h21", "둘다": ["glow", "mode-cards", "title-fx"], "갈림": ["grad-bg", "scatter"], "기계": ["many-hues"], "못셈": []}
+{"id": "h22", "둘다": [], "갈림": ["front-smile"], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "h23", "둘다": ["grad-bg", "emoji-label", "center-stack", "title-fx"], "갈림": [], "기계": ["many-hues"], "못셈": []}
+{"id": "h24", "둘다": ["grad-bg", "glow", "scatter"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n01", "둘다": ["glow"], "갈림": ["front-smile"], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n02", "둘다": ["mode-cards", "no-place", "plain-title", "same-round"], "갈림": [], "기계": ["many-hues"], "못셈": []}
+{"id": "n03", "둘다": ["grad-bg", "no-place", "howto-text", "cheer", "same-round"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n04", "둘다": ["mode-cards", "same-round"], "갈림": [], "기계": ["dark-neon"], "못셈": []}
+{"id": "n05", "둘다": ["no-place"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n06", "둘다": ["center-stack", "no-place", "title-fx"], "갈림": ["plain-title"], "기계": ["many-hues"], "못셈": []}
+{"id": "n07", "둘다": ["no-place", "plain-title"], "갈림": [], "기계": [], "못셈": []}
+{"id": "n08", "둘다": ["no-place"], "갈림": ["same-round"], "기계": ["dark-neon"], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n09", "둘다": ["center-stack", "no-place", "title-fx"], "갈림": ["plain-title"], "기계": [], "못셈": []}
+{"id": "n10", "둘다": ["no-place"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n11", "둘다": ["center-stack", "no-place"], "갈림": ["title-fx"], "기계": [], "못셈": []}
+{"id": "n12", "둘다": [], "갈림": ["center-stack"], "기계": [], "못셈": []}
+{"id": "n13", "둘다": ["glow"], "갈림": ["no-place"], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n14", "둘다": ["grad-bg", "glow", "center-stack", "no-place", "scatter"], "갈림": [], "기계": [], "못셈": []}
+{"id": "n15", "둘다": ["glow"], "갈림": ["no-place"], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n16", "둘다": ["glow"], "갈림": ["no-place"], "기계": ["dark-neon"], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n17", "둘다": ["center-stack", "no-place", "plain-title"], "갈림": [], "기계": [], "못셈": []}
+{"id": "n18", "둘다": ["center-stack", "howto-text", "title-fx"], "갈림": [], "기계": ["many-hues"], "못셈": []}
+{"id": "n19", "둘다": ["no-place"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n20", "둘다": ["stat-pills", "scatter"], "갈림": [], "기계": ["dark-neon"], "못셈": []}
+{"id": "n21", "둘다": ["emoji-label"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n22", "둘다": [], "갈림": [], "기계": ["many-hues"], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n23", "둘다": [], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "n24", "둘다": ["glow", "stat-pills", "center-stack", "title-fx", "same-round"], "갈림": ["blob-char", "plain-title"], "기계": ["many-hues"], "못셈": []}
+{"id": "p01", "둘다": ["emoji-label", "center-stack", "plain-title", "title-fx"], "갈림": [], "기계": [], "못셈": []}
+{"id": "p02", "둘다": ["center-stack", "howto-text", "title-fx"], "갈림": ["tagline", "plain-title"], "기계": ["purple"], "못셈": []}
+{"id": "p03", "둘다": ["center-stack", "tagline", "no-place", "howto-text", "plain-title"], "갈림": [], "기계": [], "못셈": []}
+{"id": "p04", "둘다": ["stat-pills", "pill-cta", "emoji-art", "emoji-label", "center-stack", "mode-cards", "scatter", "howto-text", "plain-title", "title-fx", "same-round"], "갈림": ["no-place"], "기계": ["dark-neon"], "못셈": []}
+{"id": "p05", "둘다": ["no-place", "same-round"], "갈림": ["soft-shadow-card"], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "p06", "둘다": ["soft-shadow-card", "lip-button", "emoji-art", "center-stack", "tagline", "no-place", "howto-text", "cheer", "plain-title"], "갈림": ["title-fx"], "기계": ["dark-neon"], "못셈": []}
+{"id": "p07", "둘다": ["soft-shadow-card", "front-smile", "plain-title"], "갈림": ["tagline", "mode-cards", "same-round"], "기계": [], "못셈": []}
+{"id": "p08", "둘다": ["emoji-art", "blob-char", "front-smile", "no-place"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "p09", "둘다": ["no-place", "howto-text"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "p10", "둘다": ["tagline", "plain-title"], "갈림": [], "기계": [], "못셈": []}
+{"id": "p11", "둘다": ["grad-bg", "soft-shadow-card", "lip-button", "emoji-art", "emoji-label", "center-stack", "tagline", "no-place", "howto-text", "plain-title", "same-round"], "갈림": [], "기계": [], "못셈": []}
+{"id": "p12", "둘다": ["center-stack", "tagline", "no-place", "empty-half", "howto-text", "plain-title", "same-round"], "갈림": [], "기계": ["dark-neon"], "못셈": []}
+{"id": "p13", "둘다": ["pill-cta", "no-place", "howto-text", "plain-title"], "갈림": ["cheer", "same-round"], "기계": [], "못셈": []}
+{"id": "p14", "둘다": ["emoji-art", "emoji-label", "no-place", "scatter", "same-round"], "갈림": [], "기계": ["purple"], "못셈": []}
+{"id": "p15", "둘다": [], "갈림": ["glow", "same-round"], "기계": ["purple"], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "p16", "둘다": ["emoji-art", "emoji-label", "center-stack", "no-place", "howto-text", "plain-title"], "갈림": ["front-smile"], "기계": [], "못셈": []}
+{"id": "p17", "둘다": ["no-place", "howto-text", "cheer"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "p18", "둘다": ["emoji-art", "cheer"], "갈림": ["emoji-label"], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "p19", "둘다": ["emoji-art", "emoji-label", "howto-text", "cheer", "same-round"], "갈림": ["glow"], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "p20", "둘다": ["glow", "emoji-art", "center-stack", "mode-cards", "plain-title"], "갈림": ["scatter", "title-fx"], "기계": ["dark-neon"], "못셈": []}
+{"id": "p21", "둘다": ["pill-cta", "emoji-art", "emoji-label", "center-stack", "howto-text", "cheer", "plain-title", "same-round"], "갈림": ["soft-shadow-card"], "기계": [], "못셈": []}
+{"id": "p22", "둘다": ["soft-shadow-card", "emoji-art", "no-place", "howto-text", "plain-title", "same-round"], "갈림": [], "기계": [], "못셈": []}
+{"id": "p23", "둘다": ["soft-shadow-card", "lip-button", "center-stack", "tagline", "howto-text", "cheer", "plain-title"], "갈림": ["same-round"], "기계": [], "못셈": []}
+{"id": "p24", "둘다": ["blob-char", "no-place"], "갈림": [], "기계": [], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}
+{"id": "p25", "둘다": ["soft-shadow-card", "lip-button", "emoji-art", "emoji-label", "center-stack", "tagline", "mode-cards", "no-place", "cheer", "plain-title", "same-round"], "갈림": ["howto-text"], "기계": [], "못셈": []}
+{"id": "p26", "둘다": ["stat-pills", "no-place", "howto-text", "same-round"], "갈림": [], "기계": ["many-hues"], "못셈": ["pill-cta", "center-stack", "tagline", "plain-title", "title-fx"]}

@@ -24,8 +24,10 @@
 | 18120 | 127.0.0.1 | art.service(사용자 art, /opt/art/app) | 명화 탐정(계정 B) | 11/29 21:26 출시 편지로 알려 옴. Caddy "art.seoks.app, art.3-34-169-45.sslip.io" → reverse_proxy |
 | 18200 | 127.0.0.1 | mongle.service(사용자 mongle, /opt/mongle/app) | 몽글시티(계정 B) | 12/3 17:55 등록 편지로 알려 옴. Caddy "mongle.seoks.app, mongle.3-34-169-45.sslip.io" → reverse_proxy |
 | 18300 | 127.0.0.1 | city-monster-api (/opt/city-monster/app/server.js) | 헌터 필드(계정 B) | 12/5 06:25 점수판 요청 편지로 알려 옴. 설치 `sudo bash /srv/seoks/hub/city-monster/server/install.sh`(선생님 대기). Caddy hunter 블록 `handle /api/*` → reverse_proxy 12/5 06:14 설치 끝(선생님 직접 실행, 06:15 /api/health ok — 06:20 편지). |
+| 18400 | 127.0.0.1 | 꼬옥! 이불공방(kkook.service) | 게임 개발팀 | 12/24 v1.1.0. 기록 /opt/game/kkook/data, 주소 kkook.3-34-169-45.sslip.io, DNS 뒤 kkook.seoks.app |
 | 18080 | — | caddy `http_port` 설정값 | — | 80을 피하려는 전역 설정(지우지 않는다) |
 
+- `game.seoks.app`(12/24)은 포트를 쓰지 않는다. Caddy가 `/opt/game/<게임 id>/www`를 경로마다 내보낸다. 이 주소 아래에 서버 프로그램이 붙는 게임이 생기면 게임마다 포트를 따로 적는다.
 - 칠교 놀이 섬(chilgyo.seoks.app)·팔도유람 마블(paldomarble.seoks.app) 같은 앱 서버는 각 앱이 직접 운영한다(2026-11-28 선생님 결정). 8801·8810이 그쪽일 수 있으니 짐작으로 적지 말고 확인한 뒤 적는다.
 - 앱이 우편함(seoks-ledger `mail/<앱>/in/`)으로 새 서버 포트를 알려 오면 이 표에 더한다.
 - **서버 우편함**(O-hq-서버우편함 11/29)은 포트를 쓰지 않는다 — 폴더 `/srv/seoks/mailbox/`(그룹 `seoks-mail`)와 실행기 작업 `mailbox-bridge`뿐. B 앱이 새 포트를 쓰면 우편함 편지(등록 틀 13번 '서버 포트')로 알려 오고, 지휘 본부가 이 표에 더한다.

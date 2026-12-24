@@ -6,6 +6,21 @@
 <title>석코노미</title>
 <meta name="description" content="일요일 07:00 한 번. 한 주 · 깊이 · 겹쳐 읽기 · 세 산업 · 길목 · 공부.">
 <meta name="theme-color" content="#edf1f2">
+<script>
+/* 가장 새 호에 새 글(issues/n3/<토>.json)이 있으면 새 화면 new/로 보낸다. 지난 호를 고르거나 ?old면 이 화면에 머문다 */
+(() => {
+  const ISS = '../core/seokonomy/issues/', el = document.documentElement, show = () => el.style.visibility = '';
+  const day = () => (location.hash.split('/')[1] || ''), old = /^\?old\b/.test(location.search);
+  let newest = null;
+  const move = () => { if (newest && (day() ? day() === newest : !old)) { location.replace('new/'); return true; } };
+  addEventListener('hashchange', move);
+  if (!day() && !old) { el.style.visibility = 'hidden'; setTimeout(show, 2500); }
+  fetch(ISS + 'index.json', {cache: 'no-cache'}).then(r => r.json()).then(x => {
+    const d = x.issues.map(i => i.date).sort().pop();
+    return fetch(ISS + 'n3/' + d + '.json', {method: 'HEAD', cache: 'no-cache'}).then(r => { if (r.ok && /json/.test(r.headers.get('content-type') || '')) newest = d; });
+  }).catch(() => {}).then(() => { if (!move()) show(); });
+})();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A1426'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-weight='900' font-size='34' fill='%23f3ead4'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -240,7 +255,7 @@ ol.v3-refs a{color:var(--ink);text-decoration:underline;text-decoration-color:va
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=6" data-all data-skip="#pop,nav.tabs,#v3pw,ol.v3-refs,.v3-react,.v3-wli,.v3-chip,.v3-more,.v3-cn,h1.v3-title,.v3-side h3,.v3-tbl,.v3-th,.v3-wh,.v3-flow b,.sk-ver" defer></script>
 <script src="../brief/lib.js?v=16"></script>
-<script src="v3.js?v=25"></script>
+<script src="v3.js?v=26"></script>
 <script src="weekly.js?v=21"></script>
 <!-- 떠 있는 가판대 단추는 12/13 석스님 지시로 뺌 — 머리줄 ‹ 가판대가 늘 있음 -->
 </body>

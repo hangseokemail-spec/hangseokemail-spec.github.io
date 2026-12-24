@@ -27,7 +27,8 @@ SKIP_DIRS = {'.git', '.github', '__pycache__', 'node_modules'}
 # 화면 코드(html·js)에서 이 경로를 읽는 곳이 없음을 확인함(12/11 grep). 화면이 읽는 core/ui·brief·data·series·thesis·bridge·etf·model(s)·seokonomy·radar·fresh·reports·assets는 그대로.
 HUB_INTERNAL = ['core/signal', 'core/orders', 'core/agents', 'core/b', 'core/claims', 'core/runner', 'core/council', 'core/ops',
                 'core/tools', 'core/heavy', 'core/kick', 'core/decisions', 'core/projects', 'core/skills', 'core/wealth', 'core/fusion',
-                'core/notify', 'core/mp', 'core/storage', 'core/factors']
+                'core/notify', 'core/mp', 'core/storage', 'core/factors',
+                'core/design/study/sources']   # 12/24 디자인 연구 원자료 약 980개. Pages는 파일 2만 개까지라(12/24 묶음 18,767개) 화면이 읽지 않는 것부터 뺀다
 # 안쪽 폴더 중 화면이 읽는 공개 파일 — 묶음에 남긴다(12/11 브리프 Port '운용 기록' · 12/12 15:55 석스님 "모델 포트 비공개 아니니까"로 공개한
 # 추천 명세 picks.json — 여기 빠져 있어 seoks.app Port 탭이 '준비 중'만 보였음, 12/22 실제 화면 확인에서 찾음)
 HUB_INTERNAL_KEEP = ['core/wealth/ports/track.json', 'core/wealth/ports/picks.json']
@@ -256,6 +257,13 @@ def main():
 
 def build_and_deploy(a, site, tmpdirs):
     copy_tree(a.hub, site)
+    # 화면 문(12/24 석스님 "내보내기 전에 점검해"): 겹침·잘림 검사를 통과하지 못한 앱은 화면 코드만 앞 판으로 둔다. 자료는 그대로 나간다
+    sys.path.insert(0, os.path.join(a.hub, 'core/ui/gate'))
+    try:
+        import hold
+        hold.apply(site)
+    except Exception as e:  # noqa: BLE001
+        print(f'::warning::화면 문을 돌리지 못함(배포는 계속): {type(e).__name__}')
     # 석스 브리프 Chart 탭 종목 창: Picker 원본을 view.html로 복사(MOVED가 /chart/index.html을 넘김 쪽으로 덮기 전에 — 12/7 지휘 본부)
     _cv = os.path.join(site, 'chart', 'index.html')
     if os.path.isfile(_cv):
@@ -304,9 +312,11 @@ def build_and_deploy(a, site, tmpdirs):
     for kp, b in keep.items():
         os.makedirs(os.path.dirname(kp), exist_ok=True)
         open(kp, 'wb').write(b)
+    design = os.path.join(site, 'core', 'design', 'study')   # 연구 카드·기록 글은 화면이 읽지 않음(12/24 파일 2만 개 한도)
+    out = {'뺀것', '뺀-것', '버린것', '미완', '견주기'}   # 팀이 거르며 뺀 견본. 어느 화면도 부르지 않는다
     for root, _, files in os.walk(site):
         for f in files:
-            if os.path.splitext(f)[1].lower() in NO_SERVE_EXT:
+            if os.path.splitext(f)[1].lower() in NO_SERVE_EXT or (root.startswith(design) and (f in ('card.json', 'spec.json') or f.endswith(('.md', '.jsonl')) or out & set(root.split(os.sep)))):
                 os.remove(os.path.join(root, f))
     for n in NOT_SERVED:
         q = os.path.join(site, *n.split('/'))

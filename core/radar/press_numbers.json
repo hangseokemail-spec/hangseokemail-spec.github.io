@@ -2025,9 +2025,93 @@
     "op_margin": 5.1,
     "v": 2
    }
+  },
+  "HTFL": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-11-12",
+    "url": "https://www.sec.gov/Archives/edgar/data/1464521/000146452126000171/htfl-20261112xex99_1.htm",
+    "at": "2026-12-23T22:39+09:00",
+    "period_end": "2026-09-30",
+    "rev_label": "Total revenue",
+    "adj_label": "non-GAAP net loss per share",
+    "revenue_m": 72.9,
+    "rev_yoy": 57,
+    "gm": 83.5,
+    "op_margin": -18.9,
+    "v": 2
+   }
+  },
+  "NTRA": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-11-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/1604821/000160482126000032/ntra-20260930xex991.htm",
+    "at": "2026-12-23T22:39+09:00",
+    "period_end": "2026-09-30",
+    "rev_label": "Total revenues",
+    "adj_label": null,
+    "revenue_m": 794.0,
+    "rev_yoy": 34.1,
+    "op_margin": -8.6,
+    "v": 2
+   }
+  },
+  "PODD": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-11-04",
+    "url": "https://www.sec.gov/Archives/edgar/data/1145197/000114519726000190/podd2026-09x30ex991.htm",
+    "at": "2026-12-23T22:39+09:00",
+    "period_end": "2026-09-30",
+    "rev_label": "Revenue",
+    "adj_label": "Adjusted earnings per diluted share",
+    "eps_gaap": 2.03,
+    "eps_adj": 1.99,
+    "revenue_m": 842.0,
+    "rev_yoy": 19.2,
+    "gm": 75.1,
+    "op_margin": 22.5,
+    "v": 2
+   }
+  },
+  "CGNX": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-11-04",
+    "url": "https://www.sec.gov/Archives/edgar/data/851205/000085120526000079/a10042026-xex991xq32026ear.htm",
+    "at": "2026-12-23T22:39+09:00",
+    "period_end": "2026-10-04",
+    "rev_label": "Revenue",
+    "adj_label": "Adjusted EPS (Diluted)",
+    "eps_gaap": 0.5,
+    "eps_adj": 0.53,
+    "revenue_m": 313.0,
+    "rev_yoy": 13,
+    "op_margin": 32.3,
+    "v": 2
+   }
+  },
+  "ALNY": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-10-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1178670/000117867026000074/alny2026q3earningsrelease.htm",
+    "at": "2026-12-23T22:40+09:00",
+    "period_end": "2026-09-30",
+    "rev_label": "Total revenues",
+    "adj_label": "Non-GAAP Net income per common share — diluted",
+    "eps_gaap": 15.72,
+    "eps_adj": 16.26,
+    "revenue_m": 1458.1,
+    "rev_yoy": 17,
+    "gm": 75.2,
+    "op_margin": 23.7,
+    "v": 2
+   }
   }
  },
- "at": "2026-12-20T23:20+09:00",
+ "at": "2026-12-23T22:40+09:00",
  "source": "SEC 8-K EX-99.1·6-K 보도자료(공개) → 숫자만 Claude API 추출·원문 대조",
  "note": "레이더 숫자 칸·시장 예상 대비 성적표의 조정 EPS·외국 회사 콜 분기 매출. revenue_m은 백만 달러. core/radar/press_eps.py"
 }

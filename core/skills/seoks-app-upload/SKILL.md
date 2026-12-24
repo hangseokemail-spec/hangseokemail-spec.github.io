@@ -120,7 +120,7 @@ description: "만든 앱·게임을 출시하거나 업데이트할 때 사용 �
 - 한 줄 소개: <40자 안>
 ```
 **`## 가판대 카드` 칸은 이 낱말 그대로 반드시 넣는다**(12/5 석스님 — 서버가 그대로 카드에 올린다. 업데이트 편지에 빠지면 되묻는 편지가 오고, 새 앱은 조용히 빠진다). 바뀐 게 없는 작은 고침이면 `카드 문구: 그대로` 한 줄. 규칙 원본 허브 `core/signal/README.md` 2-1절.
-**① 깃허브(기본 — 서버 터미널이 필요 없다)**: 허브 저장소 `hangseokemail-spec/hangseokemail-spec.github.io`(공개)의 `core/signal/hq/inbox/<YYYYMMDD-HHMM>-<id>-<등록 또는 업데이트>.md`.
+**① 깃허브(기본 — 서버 터미널이 필요 없다)**: 허브 저장소 `hangseokemail-spec/hangseokemail-spec.github.io`(공개)의 `core/signal/hq/inbox/<YYYYMMDD-HHMM>-<id>-<등록 또는 업데이트>.md`. **게임 업데이트 편지는 `core/signal/game/inbox/`로**(게임 개발팀, 12/24 석스님 — 카드 칸은 거기서도 읽힌다). 새 게임 등록은 카드·주소가 필요하니 hq로 보내고 게임 개발팀에도 한 줄.
 - 대화에 깃허브 연결이 있으면 `add_repo`(push)로 붙여 그 파일 하나만 커밋·푸시(`git pull --rebase` 먼저, 신원 hangseokemail-spec / hangseokemail-spec@users.noreply.github.com). 허브의 다른 파일은 고치지 않는다.
 - 없으면 크롬으로 `https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/new/main/core/signal/hq/inbox` → 파일 이름 칸에 `<YYYYMMDD-HHMM>-<id>-등록.md` → 본문 붙여 넣기 → "Commit changes"(main에 바로).
 - 1분 뒤 그 주소에 파일이 보이면 끝. 공개 저장소라 키·비밀번호·아이 이름·학교는 절대 쓰지 않는다(비공개가 필요하면 ②로 `- 비공개: 예`).

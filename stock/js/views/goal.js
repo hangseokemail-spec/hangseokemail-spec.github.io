@@ -80,7 +80,7 @@ function drawPath() {
   const stepOf = (len) => (len > 240 ? 12 : len > 60 ? 3 : 1);
   const pts = (arr) => { const len = arr.length - 1, st = stepOf(len); return arr.map((v, m) => [x(m), v]).filter((_, m) => m % st === 0 || m === len); };
   const series = [
-    { name: cmps.length ? '지금 조건' : '통장 숫자', color: css('--series-1'), area: !cmps.length, data: pts(bal), width: 2.5 },
+    { name: cmps.length ? '지금 조건' : '통장 금액', color: css('--series-1'), area: !cmps.length, data: pts(bal), width: 2.5 },
     { name: cmps.length ? '넣은 돈(지금 조건)' : '넣은 돈', color: css('--text-3'), data: pts(paid), width: 1.5 },
     ...cmps.map((c) => ({ name: c.label, color: c.color, data: pts(c.bal), width: 2.2 })),
     { name: '목표', color: css('--accent'), dashed: true, width: 1.5, data: [[0, T], [x(nMax), T]] },

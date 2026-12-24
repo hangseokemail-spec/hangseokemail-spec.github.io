@@ -1,0 +1,192 @@
+{
+ "rank": 7,
+ "title": "근원 PCE 3년 만에 최고, S&P500은 유가 하락에 반등",
+ "axis": [],
+ "off_axis": true,
+ "window": "macro",
+ "thr": "rates-liquidity",
+ "sector": "기타",
+ "lead": null,
+ "follow": false,
+ "index_change": {
+  "index": "S&P 500",
+  "tier": "major",
+  "kinds": [
+   "편출"
+  ]
+ },
+ "card": "cl:2026-12-24:us-intraday-1223-calm",
+ "cards": [
+  "cl:2026-12-24:us-intraday-1223-calm",
+  "cl:2026-12-24:us-close-1222-chips-only",
+  "cl:2026-12-24:core-pce-34-three-year-high",
+  "cl:2026-12-24:pce-services-took-over",
+  "cl:2026-12-24:jan-hike-85-march-next",
+  "cl:2026-12-24:oil-drops-no-iran-plan",
+  "cl:2026-12-24:gulf-attacks-continue",
+  "cl:2026-12-24:yearend-funding-watch"
+ ],
+ "fact": [
+  "미국의 11월 근원 PCE 물가는 1년 전보다 ⟦card:cl:2026-12-24:core-pce-34-three-year-high#1⟧ 올라 3년 만에 가장 높은 상승률을 기록했다. 상승률은 넉 달 연속 높아졌다. 전월 대비 상승률은 발표치가 시장 예상과 같았지만, 반올림하기 전 수치는 ⟦card:cl:2026-12-24:core-pce-34-three-year-high#2⟧로 한 단계 높게 발표될 뻔했다. 전년 대비 상승률은 어제 이 지면에서 소개한 예상치보다 높았지만, 예상치 자체가 집계 기관마다 달랐다. 식품과 에너지를 포함한 전체 PCE 상승률은 ⟦card:cl:2026-12-24:core-pce-34-three-year-high#3⟧로 10월보다 낮아졌다.",
+  "물가 부담에도 S&P500은 12/23 ⟦spx|last|num0⟧로 올라 전날 하락분을 모두 만회했다(⟦spx|d1|pct1⟧). 트럼프 대통령이 이란을 당장 공격할 계획이 없다고 말하면서 WTI가 급락해(⟦wti|d1|pct1⟧) 투자심리가 개선됐다. 미국 원유 재고가 예상과 달리 늘어난 것도 유가 하락 요인이었다. 전날 급락한 엔비디아(⟦px:NVDA|d1|pct1⟧) 등 반도체주의 반등도 지수를 끌어올렸다. 반면 10년물 국채 금리는 소폭 올랐다.",
+  "PCE 발표 뒤 시장이 반영한 1/27 FOMC의 금리 인상 확률은 ⟦card:cl:2026-12-24:jan-hike-85-march-next#1⟧다. 현재 정책금리는 ⟦card:cl:2026-12-24:jan-hike-85-march-next#3⟧다. 12월 PCE는 회의 다음 날인 1/28에 나오므로, 11월 수치가 연준이 1월 회의 전에 확인하는 마지막 PCE다.",
+  "S&P 500의 편입·편출은 12/21 장 시작 전에 이미 끝났다. 셰니어 에너지(LNG)와 로이반트 사이언시스(ROIV)가 들어가고 모자이크(MOS)와 알렉산드리아(ARE)가 빠졌으며, 모자이크는 S&P 스몰캡600으로 옮겼다. SS&C 테크놀로지스(SSNC)는 12/22 S&P 미드캡400에 편입됐다. 모두 12/23 전에 끝난 변경이어서 이날 반등의 이유로 볼 수는 없다."
+ ],
+ "numrow": [
+  {
+   "label": "11월 근원 PCE 전년비",
+   "tok": "⟦card:cl:2026-12-24:core-pce-34-three-year-high#1⟧"
+  },
+  {
+   "label": "S&P500 하루 등락(12/23)",
+   "tok": "⟦spx|d1|pct1⟧"
+  },
+  {
+   "label": "WTI 하루 등락(12/23)",
+   "tok": "⟦wti|d1|pct1⟧"
+  },
+  {
+   "label": "1월 FOMC 인상 확률",
+   "tok": "⟦card:cl:2026-12-24:jan-hike-85-march-next#1⟧"
+  }
+ ],
+ "meaning": "12/23 반등을 물가 걱정이 끝났다는 신호로 보기는 어렵다. 투자자들은 높은 물가와 1월 금리 인상을 이미 예상하고 있었다. 전월비가 예상에서 벗어나지 않은 데다 유가까지 급락하자 이번 물가를 새로운 악재로 받아들이지 않았다고 추정된다. 물가가 안정됐다고 봤다면 장기 금리도 내렸을 가능성이 크지만 10년물 금리는 오히려 소폭 올랐다. 채권 투자자가 물가를 아직 경계한다고 볼 수 있다. 다만 위험자산 선호가 살아나 국채 수요가 줄어도 금리는 오르므로, 하루 움직임만으로 단정하기는 이르다. 칩 규제가 약해질 수 있다는 기대로 반도체주가 반등한 것도 영향을 줬으니 상승을 유가 하나로 설명할 수는 없다. 미·중 휴전 연장은 마감 10분 전에 나와 이날 주가에는 일부만 반영됐다.\n\n유가 하락의 효과를 크게 보기 어려운 이유는 물가를 끌어올리는 품목이 바뀌었기 때문이다. 11월 에너지 가격은 내렸는데도 근원 물가의 상승률은 높아졌다. 근원 PCE 상승률에 서비스가 기여한 폭은 ⟦card:cl:2026-12-24:pce-services-took-over#1⟧로 대부분을 차지했고, 주거비를 뺀 서비스 물가는 최근 석 달 동안 연율 ⟦card:cl:2026-12-24:pce-services-took-over#2⟧의 속도로 올랐다. 서비스 요금은 인건비 비중이 커서 유가가 내려도 곧바로 낮아지지 않는다. 전기요금도 한 달 새 ⟦card:cl:2026-12-24:pce-services-took-over#3⟧ 올랐다. 게다가 유가는 당장 공격할 계획이 없다는 발언에 내렸을 뿐이고, 걸프 해역에서는 12/22에도 LNG 운반선이 발사체에 맞았다. 유가 하락은 전체 물가를 낮출 수 있어도 연준이 중시하는 근원 물가까지 낮추기에는 부족하다.\n\n그래서 시장의 관심은 1월 인상 여부에서 3월에도 올릴지로 넘어갔다. 1월 인상은 대부분 반영됐지만 3월까지의 인상이 얼마나 반영됐는지는 1월 회의의 인상 확률만으로 알 수 없다. 주가와 금리는 인상 자체보다 연준이 회의 뒤 추가 인상을 얼마나 열어 두는지에 더 크게 반응할 것이다. 연준이 1월 한 번만 올리고 멈출 근거도 있다. 11월의 전월비 상승 속도가 1년 내내 이어진다고 계산하면 연간 상승률은 지금의 전년비보다 낮아진다. 이 속도가 12월에도 유지되면 3월 인상 전망은 약해진다. 연말에는 단기자금 시장도 확인해야 한다. 하루짜리 담보대출 금리인 SOFR와 연준이 은행에 주는 이자율의 차이는 ⟦card:cl:2026-12-24:yearend-funding-watch#1⟧로 아직 안정적이다. 그러나 지난해 연말에는 이 차이가 ⟦card:cl:2026-12-24:yearend-funding-watch#2⟧까지 벌어졌다. 올해도 급격히 벌어지면 금리 전망이 그대로여도 빚을 내 투자한 자금부터 줄어들 수 있다.",
+ "link": "9위에서 다룬 기업 주문과 주택 판매 감소는 연준이 추가 인상을 망설일 이유가 된다. 서비스 물가가 계속 오르는데 경기까지 약해지면 연준은 3월에 더 어려운 선택을 해야 한다.",
+ "wrong_if": "1/13 발표되는 12월 소비자물가에서 주거비를 뺀 서비스 물가가 뚜렷하게 둔화하거나 1/27 FOMC가 금리를 동결하면, 서비스 물가 때문에 1월 이후 추가 인상까지 논의될 것이라는 전망은 빗나간다. 반대로 이란을 둘러싼 충돌로 유가가 12/22 종가를 넘어서면 에너지가 다시 물가를 끌어올리는 요인이 된다.",
+ "src": [
+  {
+   "name": "야후 파이낸스(11월 PCE·1월 인상 확률)",
+   "url": "https://finance.yahoo.com/economy/policy/articles/pce-inflation-comes-hotter-expected-143330501.html",
+   "grade": "B"
+  },
+  {
+   "name": "하나증권 박승진(근원 PCE 전월비·주거 제외 서비스)",
+   "url": "https://t.me/globaletfi/23288",
+   "grade": "C"
+  },
+  {
+   "name": "@zerohedge(근원 PCE 세부)",
+   "url": "https://x.com/zerohedge/status/2135732618842845687",
+   "grade": "C"
+  },
+  {
+   "name": "YIELD & SPREAD(PCE 품목별 기여)",
+   "url": "https://t.me/yieldnspread/6974",
+   "grade": "C"
+  },
+  {
+   "name": "로이터(이란 발언과 유가) — BOE리포트 전재",
+   "url": "https://boereport.com/2026/12/23/oil-prices-fall-after-trump-says-no-immediate-plan-on-iran/",
+   "grade": "B"
+  },
+  {
+   "name": "양파농장(미국 원유 재고)",
+   "url": "https://t.me/Onionfarmer/18946",
+   "grade": "C"
+  },
+  {
+   "name": "@fulllleverage(정책금리·근원 PCE)",
+   "url": "https://x.com/fulllleverage/status/2135732724317237365",
+   "grade": "C"
+  },
+  {
+   "name": "S&P 다우존스 지수(셰니어·로이반트 편입, 모자이크·알렉산드리아 제외)",
+   "url": "https://www.prnewswire.com/news-releases/cheniere-energy-and-roivant-sciences-set-to-join-sp-500-others-to-join-sp-midcap-400-and-sp-smallcap-600-302958354.html",
+   "grade": "A"
+  },
+  {
+   "name": "S&P 다우존스 지수(SS&C 미드캡400 편입)",
+   "url": "https://press.spglobal.com/2026-12-16-SS-C-Technologies-Holdings-Set-to-Join-S-P-MidCap-400-KBR-and-Miami-International-Holdings-to-Join-S-P-SmallCap-600",
+   "grade": "A"
+  },
+  {
+   "name": "미국 주식 인사이더(걸프 LNG 운반선 공격)",
+   "url": "https://t.me/insidertracking/72319",
+   "grade": "C"
+  },
+  {
+   "name": "YIELD & SPREAD(연말 단기자금)",
+   "url": "https://t.me/yieldnspread/6971",
+   "grade": "C"
+  },
+  {
+   "name": "인베즈(12/23 엔비디아 반등 이유)",
+   "url": "https://invezz.com/news/2026/12/23/why-nvidia-shares-are-rebounding-on-wednesday/",
+   "grade": "C"
+  }
+ ],
+ "conf": 72,
+ "by": "창문-1",
+ "research": 1,
+ "gloss": {
+  "근원 PCE": "미국인이 실제로 쓴 돈으로 잰 물가에서 식품과 에너지를 뺀 것. 연준이 가장 중시한다.",
+  "FOMC": "미국 연준이 기준금리를 정하는 회의. 한 해에 여덟 번 열린다.",
+  "SOFR": "미국 국채를 담보로 하루 동안 돈을 빌릴 때 내는 금리. 급등하면 단기자금이 부족하다는 신호다.",
+  "연율": "짧은 기간의 상승 속도가 1년 동안 이어진다고 보고 환산한 비율."
+ },
+ "grid": {
+  "title": "근원 PCE 3년 만에 최고, S&P500 반등",
+  "big": "⟦card:cl:2026-12-24:core-pce-34-three-year-high#1⟧",
+  "big_label": "11월 근원 PCE 전년비",
+  "one": "유가 급락에 주가는 반등했지만 물가는 이제 에너지보다 서비스가 끌어올린다. 1월 금리 인상은 대부분 반영돼 시장의 관심은 3월로 넘어갔다.",
+  "dir": "up"
+ },
+ "short": {
+  "core": "근원 물가 상승률이 3년 만에 가장 높았지만 S&P500은 반등했다. 1월 금리 인상은 대부분 반영돼 시장의 관심은 3월로 넘어갔다.",
+  "lines": [
+   {
+    "t": "11월 근원 PCE는 1년 전보다 ⟦card:cl:2026-12-24:core-pce-34-three-year-high#1⟧ 올라 상승률이 넉 달 연속 높아졌다. 전월비가 예상에 부합했고 유가까지 급락해(⟦wti|d1|pct1⟧) 주식 투자자들은 새 악재로 받아들이지 않았다고 추정된다.",
+    "ref": {
+     "p": [
+      "fact:0",
+      "fact:1",
+      "meaning:0"
+     ],
+     "s": [
+      0,
+      1,
+      4
+     ]
+    }
+   },
+   {
+    "t": "근원 상승률 가운데 ⟦card:cl:2026-12-24:pce-services-took-over#1⟧가 서비스에서 나왔다. 서비스 요금은 인건비 비중이 커서 유가가 내려도 곧바로 낮아지지 않는다. 10년물 금리가 조금 오른 것도 채권시장의 경계가 남아 있다는 신호일 수 있다.",
+    "ref": {
+     "p": [
+      "meaning:1",
+      "meaning:0"
+     ],
+     "s": [
+      3
+     ]
+    }
+   },
+   {
+    "t": "1/27 FOMC의 인상 확률은 ⟦card:cl:2026-12-24:jan-hike-85-march-next#1⟧다. 인상 자체보다 연준이 3월 추가 인상을 얼마나 열어 두는지에 주가와 금리가 더 크게 반응할 것이다.",
+    "ref": {
+     "p": [
+      "fact:2",
+      "meaning:2"
+     ],
+     "s": [
+      0
+     ]
+    }
+   }
+  ],
+  "caution": {
+   "t": "11월의 전월비 상승 속도가 1년 내내 이어진다면 연간 상승률은 지금보다 낮아진다. 12월에도 이 속도에 그치면 3월 인상 전망은 약해진다.",
+   "ref": {
+    "p": "meaning:2",
+    "s": []
+   }
+  },
+  "next": {
+   "t": "1/13 소비자물가에서 주거비를 뺀 서비스 물가가 뚜렷하게 둔화하거나 1/27 FOMC가 금리를 동결하면, 3월 추가 인상까지 논의될 것이라는 전망은 빗나간다.",
+   "ref": {
+    "p": "wrong_if",
+    "s": []
+   }
+  }
+ }
+}

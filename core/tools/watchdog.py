@@ -273,7 +273,8 @@ def last_slots(job, now, n=4, days=95):
     return out
 
 
-SILENT_MIN_H = 6      # 몇 분마다 도는 작업도 이만큼은 조용해야 알림
+SILENT_MIN_H = 6      # 실패·기록 없음 — 몇 분마다 도는 작업도 이만큼은 조용해야 알림
+SILENT_WAIT_H = 24    # 마지막 결과가 성공(ok·skip)인 작업 — 하루 안쪽은 자리가 차서 밀린 것(12/23 헛경보 21개 중 13개: 아침 창·낮 밀림에 잠깐 못 돈 잦은 작업)
 SILENT_AGAIN_D = 7    # 같은 작업만 남아 있으면 이 날마다 다시
 
 
@@ -303,7 +304,10 @@ def check_silent(hub, state, now, memo):
         s = sts.get(lane if lanes is None or lane in lanes else 'main', {}).get(n) or {}
         ok = _ts(s.get('last_ok')) or _ts(s.get('init')) or seen
         sl = last_slots(j, now)
-        if len(sl) == 4 and ok < sl[3] and now - ok > dt.timedelta(hours=SILENT_MIN_H):
+        if n == 'watchdog':
+            continue   # 이 검사가 도는 것 자체가 살아 있다는 뜻
+        wait = SILENT_WAIT_H if s.get('last_ok') and s.get('last_status') in ('ok', 'skip') else SILENT_MIN_H
+        if len(sl) == 4 and ok < sl[3] and now - ok > dt.timedelta(hours=wait):
             bad.append((n, f'{ok:%m-%d %H:%M}' if s.get('last_ok') else '없음', s.get('last_status') or '기록 없음'))
     names = [b[0] for b in bad]
     for n in [x for x in first if x not in jobs]:
@@ -478,6 +482,16 @@ def selftest():
     assert check_silent(hub4, st4, t7 + dt.timedelta(hours=1), memo)['ok'] is True, '같은 것은 되풀이 안 함'
     r = check_silent(hub4, st4, t7 + dt.timedelta(days=5), memo)
     assert r['ok'] is False and set(memo['names']) == {'d', 'new', 'q', 'mv'}, memo
+    # 12/23 헛경보 — 마지막이 성공이면 하루까지는 밀린 것, 실패면 6시간, watchdog 자신은 안 셈
+    hub5, st5 = tempfile.mkdtemp(), tempfile.mkdtemp()
+    os.makedirs(os.path.join(hub5, 'core', 'runner'))
+    json.dump({'jobs': [J('late', '*/2 * * * *'), J('skp', '*/10 * * * *'), J('bad', '*/2 * * * *'), J('watchdog', '23,53 * * * *')]}, open(os.path.join(hub5, 'core', 'runner', 'jobs.json'), 'w'))
+    S5 = lambda x: {'last_ok': '2026-12-23T04:28:00+09:00', 'last_status': x}
+    json.dump({'jobs': {'late': S5('ok'), 'skp': S5('skip'), 'bad': S5('fail'), 'watchdog': S5('ok')}}, open(os.path.join(st5, 'state-main.json'), 'w'))
+    t8, memo = dt.datetime(2026, 12, 23, 14, 40, tzinfo=KST), {}
+    assert check_silent(hub5, st5, t8, memo)['ok'] is False and memo['names'] == ['bad'], memo
+    check_silent(hub5, st5, t8 + dt.timedelta(hours=15), memo)
+    assert set(memo['names']) == {'bad', 'late', 'skp'}, '하루가 넘으면 진짜 멈춤으로 봄'
     with open(os.path.join(st4, 'log', '2026-12-22.jsonl'), 'w') as f:
         f.write(json.dumps({'job': 'd', 'start': '2026-12-22T06:38:00+09:00', 'sec': 1800, 'status': 'fail', 'deferred': True, 'retry_at': '2026-12-22T08:45+09:00'}) + '\n')
     res, sent = run(hub4, st4, t7, cards_fn=good)

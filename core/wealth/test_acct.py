@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+"""acct.py 시험 — 가짜 장부·가짜 시세로(공개 저장소라 실제 보유 없음). python3 core/wealth/test_acct.py"""
+import copy, datetime as dt, json, os, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import acct as A  # noqa: E402
+import wbase as B  # noqa: E402
+
+NOW = dt.datetime(2026, 12, 14, 12, 0, tzinfo=B.KST)
+SP = {'AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF'}
+OKN = []
+
+
+def ok(name, cond, got=''):
+    OKN.append(name)
+    if not cond:
+        raise SystemExit(f'실패: {name} {got}')
+
+
+def us_days(a, n):
+    d, out = dt.date.fromisoformat(a), []
+    while len(out) < n:
+        if A.is_open(d.isoformat(), 'US'):
+            out.append(d.isoformat())
+        d += dt.timedelta(days=1)
+    return out
+
+
+def why():
+    return {'change': 'ㄱ', 'moat': 'ㄴ', 'now': 'ㄷ', 'size': 'ㄹ', 'sell': 'ㅁ', 'grade': dict.fromkeys(A.GRADES, '보통'), 'anti': [{'q': '반대', 'a': '답', 'ok': '답이 됨'}]}
+
+
+FIT = '이 계좌의 목적에 맞는 이유 한 줄입니다'
+ITEMS = [{'k': k, 'label': k, 'v': '값', 'asked': True} for k in ('goal', 'years', 'fall', 'products', 'scope')]
+ETFS = {'379800': 'KODEX 미국S&P500', '456600': '안전한 채권혼합', '122630': 'KODEX 레버리지'}
+
+
+def J(w, buy='2026-12-14', **k):
+    return {'judge': 'Claude Fable 5.2', 'council': [{'seat': '아스트라', 'model': 'gpt-6.3-astra', 'verdict': '찬성'}], 'split': [], 'headline': '시험',
+            'target': [{'ticker': t, 'pct': x, 'fit': FIT} for t, x in w.items()], 'fit': {'ok': '닿음', 'line': '한 줄'}, 'stocks': [{'ticker': t, 'why': why()} for t in w], 'buy_day': buy, **k}
+
+
+def errs(j, last=None, sold=None, kind='us', now=NOW, safe=(), items=ITEMS):
+    return A.errors(j, {'kind': kind, 'items': items, 'safe': dict.fromkeys(safe, {'src': '근거'})}, now, SP, ETFS, j.get('buy_day'), last, last, sold)
+
+
+W5 = dict.fromkeys(('AAA', 'BBB', 'CCC', 'DDD', 'EEE'), 20)
+base = errs(J(W5))
+ok('바른 판단은 막히지 않음', base == [], base)
+
+
+def blocked(name, word, *a, **k):
+    e = errs(*a, **k)
+    ok(name, any(word in x for x in e), e)
+
+
+blocked('Fable이 아니면 막힘', 'Fable', J(W5, judge='Claude Opus 5.6'))
+blocked('아스트라가 없으면 막힘', '아스트라', J(W5, council=[{'seat': '네온', 'verdict': '찬성'}]))
+blocked('아스트라 불참이면 막힘', '아스트라', J(W5, council=[{'seat': '아스트라', 'verdict': '불참'}]))
+blocked('S&P 500 밖은 막힘', 'S&P 500 밖', J({**W5, 'EEE': 10, 'ZZZ': 10}))
+blocked('한 회사 20% 초과는 막힘', '20%를 넘음', J({'AAA': 30}))
+blocked('미국 계좌에 ETF는 막힘', 'ETF가 들어', J({**dict.fromkeys(('AAA', 'BBB', 'CCC', 'DDD'), 20), 'SPY': 20}))
+blocked('주식 종류만 다른 같은 회사는 합쳐서 셈', '20%를 넘음', J({**dict.fromkeys(('AAA', 'BBB', 'CCC'), 20), 'GOOG': 20, 'GOOGL': 20}))
+AT = [{'on': '2026-12-14', 'test': 'below200', 'k': 0.7}]
+blocked('조건은 첫 추천에만', '첫 추천에만', J(W5, buy='2026-12-15', alt=AT, cause={'kind': '실적', 'line': 'ㄱ'}), {'rows': [{'t': t, 'w': 20} for t in W5]})
+ok('의견 글에 오류라는 말이 있다고 불참은 아님', errs(J(W5, council=[{'seat': '아스트라', 'verdict': '찬성. 오류는 발견되지 않음, 빠짐없이 봄'}])) == [])
+ok('조건에 걸리면 현금 30%', errs(J(W5, buy='2026-12-15', alt=AT)) == [], errs(J(W5, buy='2026-12-15', alt=AT)))
+blocked('조건으로 현금 90%를 남기지는 못함', '25~35%', J(W5, buy='2026-12-15', alt=[{**AT[0], 'k': 0.1}]))
+blocked('지난 날에 산 것처럼 적으면 막힘', '이미 끝남', J(W5, buy='2026-12-11'))
+blocked('사는 날이 없으면 막힘', 'buy_day)이 없음', J(W5, buy=''))
+blocked('쉬는 날은 막힘', '열리는 날이 아님', J(W5, buy='2026-12-19'))
+blocked('현금 이유가 없으면 막힘', 'cash_why', J({'AAA': 20}))
+W35 = {**dict.fromkeys(('AAA', 'BBB', 'CCC'), 20), 'DDD': 10}
+OFF = {'cash_kind': '대세 하락', 'cash_why': '신호가 켜짐'}
+ok('대세 하락이면 현금 30%', errs(J(W35, **OFF)) == [], errs(J(W35, **OFF)))
+blocked('평소처럼 10%를 현금으로 두면 막힘', '25~35%', J({**W5, 'EEE': 10}, **OFF))
+blocked('나눠 사기는 남은 몫을 정할 날이 있어야 함', 'rest_on', J(dict.fromkeys(W5, 10), cash_kind='나눠 사기', cash_why='첫 몫'))
+ok('나눠 사기', errs(J(dict.fromkeys(W5, 10), cash_kind='나눠 사기', cash_why='첫 몫', rest_on='2027-01-08')) == [])
+blocked('100을 아주 조금 넘어도 막힘', '잘게', J({**W5, 'EEE': 20.005}))
+blocked('같은 회사를 두 이름으로 적으면 막힘', '두 번', J({'BRK.B': 20, 'BRK-B': 20, 'AAA': 20, 'BBB': 20, 'CCC': 20}))
+blocked('이 계좌에 맞는 이유가 없으면 막힘', 'fit', J(W5, target=[{'ticker': t, 'pct': 20} for t in W5]))
+blocked('목적에 닿는지가 없으면 막힘', '목적에 닿는지', J(W5, fit=None))
+blocked('목적이 비어 있으면 막힘', '빈 항목', J(W5), items=ITEMS[1:])
+blocked('종가까지 여섯 시간이 안 남으면 막힘', '주문할 시간', J(W5), now=dt.datetime(2026, 12, 15, 0, 30, tzinfo=B.KST))
+blocked('조건을 두 번 겹쳐 적으면 막힘', '하나만', J(W5, buy='2026-12-15', alt=[{'on': '2026-12-14', 'test': 'below200', 'k': 0.7}] * 2))
+for name, x in {'글자 비중': {'target': [{'ticker': 'AAA', 'pct': '20'}]}, '목록이 아닌 이유': {'stocks': 'x'}, '숫자 회의': {'council': 3}, '글로 적은 원인': {'cause': '실적'}, '조건이 글': {'alt': ['x']}}.items():
+    ok(f'모양이 달라도 멈추지 않고 막음: {name}', errs({**J(W5), **x}) != [])
+ok('휴장일 표가 없는 해는 막음', not A.cal_ok('2031-01-02', 'US'))
+blocked('이유가 덜 차면 막힘', '이유 글이 빠짐', J(W5, stocks=[{'ticker': t, 'why': {**why(), 'sell': ''}} for t in W5]))
+blocked('이미 나온 종가로 조건을 걸면 막힘', '이미 나옴', J(W5, alt=[{'on': '2026-12-11', 'test': 'below200', 'k': 0.7}]))
+blocked('국내 계좌에 미국 종목은 막힘', '살 수 없는', J(W5), kind='pension')
+blocked('IRP 위험자산 70% 초과는 막힘', '70%를 넘음', J({'379800': 80, '456600': 20}), kind='irp', safe=['456600'])
+blocked('안전자산으로 확인하지 않은 상품은 위험자산으로 셈', '70%를 넘음', J({'379800': 60, '456600': 40}, safe=['456600']), kind='irp')
+ok('IRP 70% 안', errs(J({'379800': 70, '456600': 30}, buy='2026-12-15'), kind='irp', safe=['456600']) == [], errs(J({'379800': 70, '456600': 30}), kind='irp', safe=['456600']))
+blocked('국내 개별 주식은 막힘', 'ETF가 아니거나', J({'005930': 100}), kind='pension')
+blocked('레버리지 상품은 막힘', 'ETF가 아니거나', J({'122630': 100}), kind='isa')
+last = {'rows': [{'t': t, 'w': 20} for t in W5]}
+MORE = {'CCC': 20, 'DDD': 20, 'EEE': 20}
+cause = {'kind': '실적', 'line': '시험'}
+blocked('이유 없이 바꾸면 막힘', 'cause', J({'AAA': 20, 'FFF': 20, **MORE}), last)
+blocked('어중간하게 줄이면 막힘', '전부 또는 절반', J({'AAA': 15, 'BBB': 20, 'FFF': 5, **MORE}, cause=cause), last)
+blocked('절반 비슷하게도 막힘', '전부 또는 절반', J({'AAA': 10.5, 'BBB': 20, 'FFF': 9.5, **MORE}, cause=cause), last)
+ok('절반으로 줄이기는 됨', errs(J({'AAA': 10, 'BBB': 20, 'FFF': 10, **MORE}, cause=cause), last) == [])
+SWAP = {'AAA': 20, 'FFF': 20, **MORE}
+blocked('스무 날 안에 뒤집으면 막힘', '뒤집으면서', J(SWAP, cause=cause), last, {'BBB': (1, '2026-12-10')})
+blocked('글만 길고 근거가 없으면 뒤집기 막힘', '뒤집으면서', J(SWAP, cause=cause, wrong_before={'BBB': {'was': '계약이 이어진다고 봄', 'fact': '회사가 그 계약의 해지를 공시함'}}), last, {'BBB': (1, '2026-12-10')})
+ok('사실로 틀렸다는 근거가 있으면 뒤집기 됨', errs(J(SWAP, cause=cause, wrong_before={'BBB': {'was': '계약이 이어진다고 봄', 'fact': '회사가 그 계약의 해지를 공시함', 'src': 'https://x.y'}}), last, {'BBB': (1, '2026-12-10')}) == [])
+RR = lambda d, *t: {'buy_day': d, 'market': 'US', 'rows': [{'t': x, 'w': 20} for x in t]}   # noqa: E731
+ok('사기 전에 바꾼 추천은 매매로 세지 않음', A.recent_trades([RR('2026-12-01', 'AAA'), RR('2026-12-10', 'BBB'), RR('2026-12-10', 'AAA', 'CCC')]) == {'AAA': (1, '2026-12-01'), 'CCC': (1, '2026-12-10')})
+
+# 기록
+log, prev = [], ''
+for i in range(3):
+    r = {'n': i + 1, 'x': i, 'prev': prev}
+    r['sha'] = prev = A.sha(r)
+    log.append(r)
+ok('온전한 기록', A.verify(log) == 3)
+bad = copy.deepcopy(log); bad[1]['x'] = 9
+ok('고친 줄부터 멈춤', A.verify(bad) == 1)
+ok('빠진 줄부터 멈춤', A.verify([log[0], log[2]]) == 1)
+
+# 따라가기
+T0, *T = us_days('2026-12-11', 6)
+flat = dict.fromkeys([T0] + T, 1.0)
+
+
+def go(evs, raw, fx=flat):
+    raw = {t: {T0: next(iter(v.values())), **v} for t, v in raw.items()}
+    return A.walk(evs, [T0] + T, raw, raw, {T0: 1.0, **fx})
+
+
+P = {'AAA': dict(zip(T, (10, 11, 12, 12, 12))), 'BBB': dict(zip(T, (100, 100, 100, 110, 121)))}
+n = go([(T[0], {'AAA': 1.0})], P)
+ok('사고 오른 만큼 번다', abs(n[T[2]][0] - 0.999 * 1.2) < 1e-9, n[T[2]][0])
+n = go([(T[0], {'AAA': 0.7})], P)
+ok('70%만 사면 나머지는 현금', abs(n[T[2]][0] - (0.3 + 0.7 * 0.999 * 1.2)) < 1e-9, n[T[2]][0])
+J3 = {'AAA': dict(zip(T, (10, 11, 11.1, 12, 12)))}
+n = go([(T[1], {'AAA': 1.0})], J3)
+ok('종가가 3% 넘게 뛰면 다음 장에 삼', abs(n[T[1]][0] - 1) < 1e-12 and abs(n[T[3]][0] - 0.999 * 12 / 11.1) < 1e-9, n)
+n = go([(T[0], {'AAA': 0.5, 'BBB': 0.5}), (T[2], {'BBB': 1.0})], P)
+a = 0.5 * 0.999 * 1.2 * 0.999      # AAA를 판 돈
+b = 0.5 * 0.999
+ok('판 돈으로 바꿔 삼', abs(n[T[4]][0] - (b * 1.21 + a * 0.999 * 1.21)) < 1e-9, n[T[4]][0])
+ok('날마다 번 돈의 합 = 가치의 변화', all(abs(n[y][0] - n[x][0] - sum(n[y][1].values())) < 1e-12 for x, y in zip(T, T[1:])))
+n = go([(T[0], {'AAA': 1.0}), (T[2], {'AAA': 0.5})], P)
+ok('절반 팔면 절반이 현금', abs(n[T[2]][0] - 0.999 * 1.2 * (1 - 0.0005)) < 1e-9, n[T[2]][0])
+n = go([(T[0], {'AAA': 0.5})], P, dict(zip(T, (1000, 1100, 1100, 1100, 1100))))
+ok('환율이 오르면 달러 현금도 오름', n[T[1]][1][A.CASH] > 0 and abs(n[T[1]][0] - 1.1 * (0.5 + 0.5 * 0.999 * 1.1)) < 1e-9)
+ok('시세가 빈 날에서 멈춤', max(go([(T[0], {'AAA': 1.0})], {'AAA': {T[0]: 10, T[1]: 11}})) == T[1])
+S5 = lambda *v: dict(zip(T, v))   # noqa: E731
+n = go([(T[0], {'AAA': 0.2, 'BBB': 0.8}), (T[1], {'AAA': 0.1, 'BBB': 0.8})], {'AAA': {T0: 100, **S5(104, 104, 114.4, 114.4, 114.4)}, 'BBB': S5(*[100] * 5)})
+ok('못 산 몫을 줄여도 남은 주문은 이어짐', abs(n[T[1]][2]['AAA'] - 0.1) < 0.001, n[T[1]][2])
+n = go([(T[0], {'AAA': 0.2, 'BBB': 0.8}), (T[1], {'AAA': 0.3, 'BBB': 0.6, 'CCC': 0.1})], {'AAA': {T0: 100, **S5(104, 104, 104, 104, 104)}, 'BBB': S5(*[100] * 5), 'CCC': S5(*[100] * 5)})
+ok('기다리던 종목과 새 종목을 추천 비중대로 삼', all(abs(n[T[1]][2][t] - w) < 0.002 for t, w in (('AAA', .3), ('BBB', .6), ('CCC', .1))), n[T[1]][2])
+FIVE = dict.fromkeys(('AAA', 'BBB', 'CCC', 'DDD', 'EEE'), 0.2)
+n = go([(T[0], FIVE), (T[2], {**{t: .2 for t in FIVE if t != 'AAA'}, 'FFF': .2})], {'AAA': S5(100, 200, 200, 200, 200), **{t: S5(*[100] * 5) for t in ('BBB', 'CCC', 'DDD', 'EEE', 'FFF')}})
+ok('새로 담는 종목은 그때 가치의 추천 비중까지만, 남는 돈은 모자란 종목으로', all(abs(n[T[2]][2][t] - 0.2) < 0.002 for t in ('BBB', 'FFF')) and n[T[2]][2][A.CASH] < 0.002, n[T[2]][2])
+ok('바로 앞 거래일 종가를 모르면 체결을 정하지 않음', A.walk([(T[1], {'AAA': 1.0})], [T0] + T, {'AAA': {T[1]: 120, T0: 100}}, {'AAA': {T[1]: 120, T0: 100}}, flat) == {})
+n = go([(T[0], FIVE), (T[2], {'BBB': .1, 'CCC': .2, 'DDD': .2, 'EEE': .2}, True)], {**{t: S5(100, 50, 50, 50, 50) for t in ('AAA', 'BBB')}, **{t: S5(*[100] * 5) for t in ('CCC', 'DDD', 'EEE')}})
+ok('대세 하락의 현금 30%는 채점에서도 30%', abs(n[T[2]][2][A.CASH] - 0.3) < 0.001, n[T[2]][2])
+v, by = A.chain([(0.1, {'x': 0.06, 'y': 0.04}), (-0.05, {'x': -0.05})])
+ok('몫을 더하면 전체 수익률', abs(sum(by.values()) - (v[-1] - 100)) < 1e-9)
+ok('가장 깊은 하락', abs(A.drop([100, 120, 90, 130]) + 25) < 1e-9)
+
+# 현금 30% 신호
+D260 = us_days('2025-10-01', 300)
+up = [(d, 100 + i * .1) for i, d in enumerate(D260[:260])]
+ok('오르는 시장에서는 꺼짐', A.risk_off(A.averages(up)) == [])
+ok('거래일 하나가 빠지면 200일선을 셈하지 않음', set(A.averages(up[:220])) == {d for d, _ in up[199:220]} and not set(A.averages(up[:100] + up[101:220])))
+sat = up[:215] + [('2026-08-08', 3000.0)] + up[215:260]
+ok('장이 쉰 날의 줄이 끼면 셈하지 않음', dt.date(2026, 8, 8).weekday() == 5 and '2026-08-08' not in A.averages(sorted(sat)) and not [d for d in A.averages(sorted(sat)) if d > '2026-08-08'])
+zero = [(up[0][0], 0.0)] + up[1:230]
+ok('맨 앞의 틀린 값도 그 값이 든 200일을 버림', min(A.averages(zero)) == up[200][0])
+dn = up + [(d, 90 - i * .5) for i, d in enumerate(D260[260:])]
+sw = A.risk_off(A.averages(dn))
+ok('두 주 연속 아래면 켜짐', len(sw) == 1 and sw[0][1] is True, sw)
+Wk = lambda *d: {x: (90, 95, 100) for x in d}   # noqa: E731
+ok('가운데 주가 빠지면 두 주 연속으로 세지 않고 모름', A.risk_off(Wk('2027-01-08', '2027-01-22')) == [] and not A.risk_known(Wk('2027-01-08', '2027-01-22')) and len(A.risk_off(Wk('2027-01-08', '2027-01-15'))) == 1)
+
+# 판정
+V = lambda n, ahead=20.0, wide=3.0, dd=(-5, -9), known=True, slack=0.0, same=False: A.verdict(n, ahead, wide, {'rec': dd[0], 'mine': dd[1]}, known, slack, same)[0]   # noqa: E731
+ok('석 달 전에는 모름', V(62) == '모름')
+ok('석 달 뒤에는 앞섬까지만', V(63) == '추천이 앞섬')
+ok('일 년 뒤에야 나음', V(252) == '추천이 나음')
+ok('내가 이기면 그렇게 말함', V(252, -20.0, dd=(-9, -5)) == '내가 나음')
+ok('우연의 폭 안이면 비슷함', V(252, wide=25) == '비슷함')
+ok('조금이라도 더 깊이 떨어졌으면 나음이라 하지 않음', V(252, dd=(-10.9, -10.0)) == '추천이 앞섬')
+ok('현금을 모르면 앞뒤를 말하지 않음', V(252, known=False) == '모름')
+ok('판 값을 몰라 뒤집힐 수 있으면 모름', V(252, 5.0, slack=20.0) == '모름' and V(252, 3.0, 2.0, slack=2.0) == '모름' and V(252, 1.0, 3.0, slack=0.5) == '비슷함')
+import math  # noqa: E402
+sway = [100.0]
+for i in range(252):
+    sway.append(sway[-1] * math.exp(0.011 if i % 2 == 0 else -0.009))
+up2 = [100 * 2 ** (i / 252) for i in range(253)]
+two = [x * y / 100 for x, y in zip(sway, up2)]
+ok('시장이 두 배가 되어도 앞선 크기와 폭이 같음', abs(A.lead(sway, [100.0] * 253) - A.lead(two, up2)) < 1e-6 and abs(A.band(sway, [100.0] * 253) - A.band(two, up2)) < 1e-6)
+ok('날마다 같은 작은 차이에도 폭은 0이 아님', A.band([100 * 1.0001 ** i for i in range(253)], [100.0] * 253) == A.BAND_MIN)
+hug = [100.0]
+for i in range(252):
+    hug.append(hug[-1] * math.exp(0.01 if i // 10 % 2 == 0 else -0.01))
+ok('차이가 여러 날 이어지면 폭이 넓어짐', A.band(hug, [100.0] * 253) > 1.5 * 196 * 0.01 * math.sqrt(252))
+
+# 실제 계좌의 현금과 환율
+CK = [('2027-01-05', '2027-01-04', True), ('2027-01-06', '2027-01-05', True), ('2027-01-07', '2027-01-06', True)]
+FX = {'2027-01-04': 1000.0, '2027-01-05': 1000.0, '2027-01-06': 1100.0}
+RW = lambda **k: {'base': [0, 0], 'flow': [0, 0], 'usd': [0, 0], 'pnl': [0, 0], 'lo': [0, 0], 'hi': [0, 0], 'by': {}, **k}   # noqa: E731
+kst = lambda d, h=9: dt.datetime(2027, 1, d, h, tzinfo=B.KST)   # noqa: E731
+g = A.real(RW(base=[100_000, 0], flow=[-100_000, 0], usd=[-100, 0]), [(kst(4), {'KRW': 0})], CK, FX)
+ok('달러로 판 돈은 달러 현금으로 남아 환율을 따라감', abs(g[1]['r'] - 0.1) < 1e-9 and g[1]['known'], g)
+g = A.real(RW(base=[100, 110], pnl=[10, 0], by={'AAA': [10, 0]}), [(kst(7), {'KRW': 900})], CK, FX)
+ok('나중에 안 현금으로 앞을 안다고 하지 않음', [x['known'] for x in g] == [False, False])
+g = A.real(RW(base=[100, 0], pnl=[10, 0], by={'AAA': [10, 0]}), [(kst(4), {'KRW': 900}), (kst(6), {'KRW': 0})], CK, dict.fromkeys(FX, 1.0))
+ok('장 전에 뺐다면 달라졌을 만큼을 폭으로 셈', abs(g[0]['slack'] - math.log(1.1 / 1.01)) < 1e-9, g)
+g = A.real(RW(base=[100_000, 0], flow=[-100_000, 0], lo=[-10_000, 0], hi=[10_000, 0]), [(kst(4), {'KRW': 900_000}), (kst(6), {'KRW': 100_000})], CK, dict.fromkeys(FX, 1.0))
+ok('판 값도 뺀 돈도 모르면 판정하지 못할 만큼 넓힘', g[0]['slack'] >= 9)
+g = A.real(RW(), [(kst(4), {'KRW': 100_000}), (kst(7), {'USD': 100 * 0.99, 'KRW': 0})], CK, {'2027-01-04': 1000.0, '2027-01-05': 1100.0, '2027-01-06': 1100.0})
+ok('언제 환전했는지 모르면 그동안의 환율 차이를 폭에 넣음', g[1]['slack'] >= 0.099, g)
+AG = [(kst(4), {'KRW': 100}), (kst(6), {'KRW': 100})]
+g = A.real(RW(base=[0, 100], flow=[100, 0]), AG[:1], CK, dict.fromkeys(FX, 1.0), AG[1:])
+ok('산 뒤에도 옛 현금이 그대로 적혀 있으면 확정하지 않음', g[0]['doubt'] is True or g[1]['doubt'] is True, g)
+g = A.real(RW(base=[0, 100], flow=[100, 0], pnl=[0, 10], by={'AAA': [0, 10]}, blind=[True, False]), AG[:1], CK, dict.fromkeys(FX, 1.0))
+ok('판 값도 가격 범위도 모르면 안다고 하지 않음', [x['known'] for x in g] == [False, True], g)
+ok('근거의 모양이 다르면 안전자산으로 세지 않음', A.safe_why({'1': '근거 글'}, '1') == '' == A.safe_why('x', '1') and A.safe_why({'1': {'src': 'ㄱ'}}, '1') == 'ㄱ')
+bk = {'id': 'a1', 'first': (kst(1), {'AAA': 1.0}), 'steps': []}
+br = {'AAA': {'2027-01-04': {'c': 100, 'a': 50, 'lo': 100, 'hi': 100, 'o': 100}, '2027-01-05': {'c': 110, 'a': 55, 'lo': 110, 'hi': 110, 'o': 110}}}
+one = dict.fromkeys(FX, 1.0)
+g = A.real(A.D.account_rows(bk, [], [], br, CK[:2], one, raw=True)[0], [(kst(1), {'KRW': 100})], CK[:2], one)
+ok('배당을 되돌린 주가로 현금 비중을 어그러뜨리지 않음', abs(g[0]['r'] - 0.05) < 1e-9, g)
+
+A.sp500 = lambda: SP
+# 처음부터 끝까지: 전액 현금 계좌가 추천대로 산 경우 → 같이 가는 중
+L = tempfile.mkdtemp()
+
+
+def wr(f, o):
+    f = os.path.join(L, 'wealth', f)
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    with open(f, 'w') as h:
+        h.write(o if isinstance(o, str) else json.dumps(o, ensure_ascii=False))
+
+
+days = us_days('2026-12-01', 22)
+bar = lambda c: {'c': float(c), 'a': float(c), 'o': float(c), 'lo': float(c), 'hi': float(c)}   # noqa: E731
+BR = {'KRW=X': {d: bar(1000) for d in days}, 'SPY': {d: bar(100 + i * .1) for i, d in enumerate(days)}, 'AAA': {d: bar(10 * 1.01 ** i) for i, d in enumerate(days)}, 'BBB': {d: bar(20 * 0.995 ** i) for i, d in enumerate(days)},
+      '^GSPC': {d: bar(5000 + i) for i, d in enumerate(us_days('2026-01-02', 251))}}
+END = dt.datetime(2026, 12, 29, 16, 0, tzinfo=B.KST)
+buy = '2026-12-14'
+
+
+def world(trade, paid=1.0):
+    """12/14 종가로 trade {티커: 원}만큼 산 계좌. 처음엔 원화 1천만 원."""
+    c0 = 10_000_000
+    held = {t: w / (BR[t][buy]['c'] * 1000) for t, w in trade.items()}
+    left = c0 - sum(trade.values())
+    wr('db/accounts.json', {'accounts': [{'id': 'a1'}]})
+    wr('db/daily/2026-12-10.json', {'date': '2026-12-10', 'accounts': {'a1': {'holdings': [], 'cash': {'KRW': c0}, 'updated': '2026-12-10T09:00+09:00'}}})
+    wr('db/changes.jsonl', json.dumps({'ts': '2026-12-15T08:00+09:00', 'account': 'a1', 'fp_after': 'x', 'diff': [{'ticker': t, 'before': 0, 'after': q} for t, q in held.items()]}))
+    after = {'a1': {'holdings': [{'ticker': t, 'qty': q, 'avg': BR[t][buy]['c'] * paid, 'cur': 'USD'} for t, q in held.items()], 'cash': {'KRW': left}, 'updated': '2026-12-15T08:00+09:00'}}
+    wr('db/daily/2026-12-15.json', {'date': '2026-12-15', 'accounts': after})
+    wr('db/holdings.json', {'accounts': after})
+    wr('db/fills.jsonl', '')
+    wr('acct/purpose.json', {'accounts': {'a1': {'kind': 'us', 'line': '시험', 'items': []}}})
+    j = J({'AAA': 50, 'BBB': 50})
+    r = {'n': 1, 'id': 'a1-x', 'account': 'a1', 'logged': '2026-12-14T12:00:00+09:00', 'jid': 'a1/20261214-1200.json', 'market': 'US', 'buy_day': buy,
+         'jsha': A.digest(j), 'rows': [{'t': 'AAA', 'w': 50}, {'t': 'BBB', 'w': 50}], 'cause': {'kind': '첫 추천', 'line': ''}, 'prev': ''}
+    r['sha'] = A.sha(r)
+    wr('acct/log.jsonl', json.dumps(r, ensure_ascii=False) + '\n')
+    wr('judgments/' + r['jid'], j)
+    wr('acct/judged/a1-x.json', j)
+    return A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']
+
+
+x = world({'AAA': 5_000_000, 'BBB': 5_000_000})
+q = x['perf']
+ok('추천대로 사면 같이 가는 중', q['state'] == '같이 가는 중', (q['state'], q['rec'][-3:], q['mine'][-3:]))
+ok('추천대로 산 실제 계좌도 같은 비용을 냄(판에 박은 듯 같은 성적)', abs(q['rec'][-1] - q['mine'][-1]) < 0.01, (q['rec'], q['mine']))
+ok('칸은 미국 거래일', q['days'][0] == buy and q['days'] == [d for d in days if buy <= d < '2026-12-29'], q['days'])
+want = 100 * 0.999 * (0.5 * BR['AAA'][q_d := max(d for d in days if d < '2026-12-29')]['c'] / BR['AAA'][buy]['c'] + 0.5 * BR['BBB'][q_d]['c'] / BR['BBB'][buy]['c'])
+ok('추천의 수익률이 손으로 센 값과 같음', abs(q['rec'][-1] - want) < 0.01, (q['rec'][-1], want))
+x = world({'AAA': 2_000_000})
+q = x['perf']
+ok('덜 사면 현금까지 넣어 셈', abs(q['mine'][-1] - 100 * (0.8 + 0.2 * 0.999 * BR['AAA'][q_d]['c'] / BR['AAA'][buy]['c'])) < 0.05, q['mine'][-1])
+ok('종목별 몫의 합 = 추천과 실제의 차이', abs(sum(y['diff'] for y in q['by']) - (q['rec'][-1] - q['mine'][-1])) < 0.05, (q['by'], q['rec'][-1], q['mine'][-1]))
+ok('기록이 짧으면 앞뒤를 말하지 않음', q['state'] == '기록 짧음' and q['ahead'] == '모름', (q['state'], q['n'], q['rec'], q['mine']))
+ok('처음 그대로 두었다면(전액 현금)은 제자리', set(q['keep']) == {100.0}, q['keep'])
+ok('지금 비중과의 차이', next(y for y in x['gap']['rows'] if y['t'] == 'BBB')['diff'] == -50.0)
+ok('다르게 든 기간이 나옴', {(y['t'], y['side'], y['to']) for y in q['apart']} == {('AAA', '덜 담음', None), ('BBB', '덜 담음', None), (A.CASH, '더 담음', None)}, q['apart'])
+ok('종가에 샀으면 산 값의 차이는 0', q['fill'] == {'day1': 0.0, 'after': 0.0}, q.get('fill'))
+q2 = world({'AAA': 2_000_000}, 1.01)['perf']
+ok('종가보다 1% 비싸게 산 것은 따로 적고 내 수익률은 그대로', abs(q2['fill']['day1'] + 1.0) < 0.03 and q2['mine'] == q['mine'], q2['fill'])
+wr('acct/purpose.json', {'accounts': {a: {'kind': 'us', 'line': '시험', 'items': [{'k': 'years', 'label': '기간', 'v': '10년', 'asked': False}]} for a in ('a1', 'a2')}})
+wr('acct/answers.jsonl', json.dumps({'id': 'x1', 'at': '2026-12-25T09:00+09:00', 'k': 'years', 'v': '20년', 'text': '20년', 'accounts': ['a1', 'a2']}, ensure_ascii=False))
+ok('한 번의 답이 여러 계좌에 들어가고 한 번만 반영', A.take_answers(L) == A.take_answers(L) and len(B.load(A.pj(L, 'purpose.json'))['answered']) == 1 and all(x['items'][0]['v'] == '20년' and x['items'][0]['asked'] for x in B.load(A.pj(L, 'purpose.json'))['accounts'].values()))
+v = A.build(L, B.HUB, now=END, bars={})
+ok('시세가 없어도 화면 자료는 나옴', v['accounts']['a1']['gap']['rows'] == [] and v['accounts']['a1']['perf']['state'] == '시작 전')
+wr('acct/log.jsonl', open(os.path.join(L, 'wealth/acct/log.jsonl')).read().replace('"w": 50', '"w": 40'))
+v = A.build(L, B.HUB, now=END, bars=BR)
+ok('기록이 고쳐지면 알리고 멈춤', v.get('broken') and v['accounts']['a1']['rec']['state'] == '준비 중')
+world({'AAA': 2_000_000})
+wr('judgments/a1/20261214-1200.json', {'headline': '나중에 고친 글'})
+v = A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']['rec']
+ok('판단 파일을 나중에 고쳐도 화면의 이유는 그대로', v['headline'] == '시험' and v['state'] == '추천' and not v['stop'], v['state'])
+wr('acct/judged/a1-x.json', {'headline': '고친 글'})
+v = A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']['rec']
+ok('굳혀 둔 판단이 기록과 다르면 매수 안내를 멈춤', v['stop'] and v['state'] == '다시 보는 중')
+world({'AAA': 2_000_000})
+with open(os.path.join(L, 'wealth/acct/log.jsonl'), 'a') as h:
+    h.write('{"n": 2, "id"')
+v = A.build(L, B.HUB, now=END, bars=BR)
+ok('마지막 줄이 반만 적혀도 모든 매수 안내를 멈춤', v.get('broken') and v['accounts']['a1']['rec']['stop'] and A.sync(L, B.HUB, NOW)[0] == [])
+
+c = A.context(L, B.HUB, [], dt.datetime(2027, 1, 2, 9, tzinfo=B.KST), bars=BR)['cells']
+ok('국내 장이 쉬는 날에도 미국 거래일은 한 칸', '2026-12-31' in [x[1] for x in c['US']] and '2026-12-31' not in [x[0] for x in c['KR']] and len({x[1] for x in c['US']}) == len(c['US']), c)
+
+# 기록하기: 회의 밖의 판단은 하나씩 넣은 것만
+world({'AAA': 2_000_000})
+wr('acct/log.jsonl', '')
+wr('acct/purpose.json', {'accounts': {a: {'kind': 'us', 'line': '시험', 'items': ITEMS} for a in ('a1', 'a2')}})
+jj = {**J(W5), 'account': 'a1', 'at': '2026-12-14T11:00+09:00'}
+wr('judgments/a1/20261214-1300.json', jj)
+new, held = A.sync(L, B.HUB, NOW)
+ok('회의를 거치지 않은 판단은 기록하지 않음', new == [] and '회의를 거치지 않은 판단' in held['a1']['why'], held)
+B.append_jsonl(A.pj(L, 'allow.jsonl'), {'jid': 'a1/20261214-1300.json', 'jsha': A.digest(jj)})
+wr('judgments/a1/20261214-1300.json', {**jj, 'headline': '넣은 뒤에 고침'})
+ok('넣은 뒤에 내용을 고치면 기록하지 않음', A.sync(L, B.HUB, NOW)[0] == [])
+wr('judgments/a1/20261214-1300.json', jj)
+def allowed(x, **k):
+    B.append_jsonl(A.pj(L, 'allow.jsonl'), {'jid': 'a1/20261214-1300.json', 'jsha': A.digest(x), **k})
+    wr('judgments/a1/20261214-1300.json', x)
+    return A.sync(L, B.HUB, NOW, dry=True)
+
+
+for name, word, x, k in (('다른 계좌의 판단은 넣어도 막힘', '다른 계좌', {**jj, 'account': 'a2'}, {}), ('판단한 때가 없으면 막힘', '판단한 때', {k: v for k, v in jj.items() if k != 'at'}, {}),
+                         ('아직 오지 않은 때면 막힘', '판단한 때', {**jj, 'at': '2026-12-20T11:00+09:00'}, {}), ('사흘 지난 판단은 막힘', '사흘', {**jj, 'at': '2026-12-10T11:00+09:00'}, {}),
+                         ('늦은 날을 고르면 이유가 있어야 함', '첫 장보다 늦은', {**jj, 'buy_day': '2026-12-17'}, {})):
+    n_, h_ = allowed(x, **k)
+    ok(name, n_ == [] and word in h_['a1']['why'][0], h_)
+ok('이유를 적으면 늦은 날도 됨', len(allowed({**jj, 'buy_day': '2026-12-17'}, day_why='석스님이 그날 환전해 사신다고 하심')[0]) == 1)
+wr('judgments/a1/20261214-1300.json', jj)
+wr('judgments/a2/20261214-1300.json', '{"target": [')
+new, held = A.sync(L, B.HUB, NOW)
+ok('깨진 파일은 그 계좌만 멈춤', [r['account'] for r in new] == ['a1'] and '읽지 못함' in held['a2']['why'][0] and new[0]['cut'].startswith('2026-12-14T11:00'), held)
+ok('같은 판단을 두 번 기록하지 않음', A.sync(L, B.HUB, NOW)[0] == [] and len(A.read_log(L)[0]) == 1)
+ALT = {'id': 'z', 'alt': [{'on': '2026-12-11', 'test': 'below200', 'k': 0.7}], 'rows': [{'t': 'AAA', 'w': 100}]}
+ok('조건의 결과를 모르면 비중을 정하지 않음', A.weights(ALT, {}) is None)
+A.settle_alts(L, [ALT], {'2026-12-11': (90, 95, 100)})
+ok('조건의 결과는 한 번 적으면 뒤의 시세로 바뀌지 않음', A.weights(ALT, A.settle_alts(L, [ALT], {})) == {'AAA': 0.7} == A.weights(ALT, A.settle_alts(L, [ALT], {'2026-12-11': (110, 95, 100)})))
+rows = [json.loads(x) for x in open(A.pj(L, 'alt.jsonl'))]
+ok('조건의 결과는 지문으로 이어짐', A.read_alts(L, [ALT])[1] and not A.unsound(L, [ALT]))
+for name, x in (('답만 고치면', {'hit': False}), ('종가를 고치면', {'close': 101})):
+    wr('acct/alt.jsonl', json.dumps({**rows[0], **x}) + '\n')
+    ok(f'조건의 결과에서 {name} 찾아냄', A.unsound(L, [ALT]) == ['alt.jsonl'] and A.settle_alts(L, [ALT], {'2026-12-11': (90, 95, 100)}) == {})
+x = {**rows[0], 'hit': False}
+wr('acct/alt.jsonl', json.dumps({**x, 'sha': A.sha(x)}) + '\n')
+ok('지문까지 맞춰 고쳐도 숫자와 답이 어긋나면 찾아냄', not A.read_alts(L, [ALT])[1])
+os.remove(A.pj(L, 'alt.jsonl'))
+A.settle_alts(L, [ALT], {'2026-12-11': (90, 95, 100)}, dry=True)
+ok('멈춤 칸이 켜지면 조건의 결과도 적지 않음', not os.path.exists(A.pj(L, 'alt.jsonl')))
+R0 = {'rows': [{'t': 'AAA', 'w': 50}, {'t': 'BBB', 'w': 50}], 'alt': ALT['alt'], 'id': 'z'}
+T2 = lambda *w, **k: {'target': [{'ticker': t, 'pct': x} for t, x in w], **k}   # noqa: E731
+hit = {'z': {'hit': True}}
+L2 = [{'n': i + 1, 'id': str(i), 'account': 'a1', 'market': 'US', 'buy_day': d, 'rows': [{'t': 'AAA', 'w': w}]} for i, (d, w) in enumerate((('2026-12-01', 10), ('2026-12-14', 20)))]
+cb = lambda day: A.check_for(L, B.HUB, 'a1', {'accounts': {'a1': {'kind': 'us', 'items': ITEMS}}}, L2, NOW, SP, day)['base']['rows'][0]['w']   # noqa: E731
+ok('오늘 밤 살 것도 내일 추천의 견줄 상대가 되고, 같은 날이면 대신함', cb('2026-12-15') == 20 and cb('2026-12-14') == 10)
+ok('차례만 다른 것은 같은 추천', A.same_as(T2(('BBB', 50), ('AAA', 50), alt=ALT['alt']), R0, hit))
+ok('줄어든 뒤에 원래 비중을 내면 다른 추천', not A.same_as(T2(('AAA', 50), ('BBB', 50)), R0, hit) and A.same_as(T2(('AAA', 35), ('BBB', 35)), R0, hit))
+LG = [{**R0, 'n': 1, 'account': 'a1', 'market': 'US', 'buy_day': '2026-12-14', 'id': 'z'}]
+A.read_alts, keep = (lambda L, log: (hit, True)), A.read_alts
+c = A.check_for(L, B.HUB, 'a1', {'accounts': {'a1': {'kind': 'us', 'items': ITEMS}}}, LG, dt.datetime(2026, 12, 16, tzinfo=B.KST), SP)
+ok('조건에 걸려 덜 산 것을 기준으로 절반을 셈', c['base']['rows'] == [{'t': 'AAA', 'w': 35.0}, {'t': 'BBB', 'w': 35.0}], c['base'])
+A.read_alts = lambda L, log: ({}, True)
+ok('조건의 결과를 모르면 바꾸지 못함', '아직 없어' in A.errors(J(W5), **A.check_for(L, B.HUB, 'a1', {'accounts': {'a1': {'kind': 'us', 'items': ITEMS}}}, LG, dt.datetime(2026, 12, 16, tzinfo=B.KST), SP))[0])
+A.read_alts = keep
+ok('한 자리로 줄여도 합은 100', abs(sum(A.tenths({**dict.fromkeys('abcd', 16.67), 'e': 16.66, 'f': 16.66}).values()) - 100) < 1e-9 and A.tenths({'a': 99.95, 'b': 0.05})['b'] in (0.0, 0.1))
+H = tempfile.mkdtemp()
+ok('문 파일이 없으면 멈춘 것으로 봄', A.paused(H))
+os.makedirs(H + '/core/wealth')
+for t, want in (('{"open":false,"paused":tru', True), ('{"open": false}', True), ('{}', True), ('{"open": false, "paused": false}', False), ('{"open": false, "paused": "true"}', True)):
+    with open(H + '/core/wealth/acct_gate.json', 'w') as h:
+        h.write(t)
+    ok(f'문 파일 {t}', A.paused(H) is want)
+avg = lambda *v: [{'AAA': x} for x in v]   # noqa: E731
+ok('같은 수량 변화가 두 번이고 값이 다르면 산 값을 모름', A.D.buy_price(avg((1, 100), (2, 100), (1, 100), (2, 110)), 'AAA', 1, 2) is None and A.D.buy_price(avg((1, 100), (2, 110)), 'AAA', 1, 2) == 120)
+world({'AAA': 2_000_000})
+for f, o in (('decisions.jsonl', '{"account": "a1", "held"'), ('held.json', '{'), ('queue.json', '[1,'), ('meet/x/ask.json', '{"key"'), ('queue.json', '{"items": [1]}'), ('queue.json', '{"items": {"a1|x": 1}}'), ('meet/x/applied.json', 'null'), ('held.json', '[]')):
+    wr('acct/' + f, o)
+    v = A.build(L, B.HUB, now=END, bars=BR)
+    ok(f'깨진 {f}를 없는 것으로 치지 않음', v['accounts']['a1']['rec']['stop'] and v.get('broken') and A.sync(L, B.HUB, NOW)[0] == [])
+    os.remove(A.pj(L, f))
+ok('고치면 다시 나옴', not A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']['rec']['stop'])
+SG = {'val': 1, 'found': 'x', 'sig': {'key': 'x', 'vid': 'v'}}
+wr('acct/queue.json', {'items': {'a1|x': {**SG, 'state': '대기', 'when': 'now'}, 'a1|y': {'val': 1, 'found': 'x', 'state': '끝', 'when': 'now'}}})
+v = A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']['rec']
+ok('급한 소식이 기다리는 동안은 매수 안내를 멈춤', v['stop'] and v['state'] == '다시 보는 중')
+wr('acct/queue.json', {'items': {'a1|x': {**SG, 'state': '대기', 'when': 'week'}}})
+ok('토요일에 볼 소식은 안내를 멈추지 않음', not A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']['rec']['stop'])
+wr('acct/purpose.json', {'accounts': {'a1': {'kind': 'us', 'items': [{'k': 'years', 'v': '1', 'asked': False}]}, 'a2': 'x'}})
+v = A.build(L, B.HUB, now=END, bars=BR)
+ok('목적 자료가 이상한 계좌만 멈추고 나머지는 나옴', v['accounts']['a2']['rec']['stop'] and v['wrong'] and v['accounts']['a1']['rec']['id'] == 'a1-x' and v['accounts']['a1']['rec']['unasked'][0] == 'years')
+v = A.build(L, B.HUB, now=dt.datetime(2027, 1, 8, 9, tzinfo=B.KST), bars=BR)['accounts']['a1']
+ok('시세가 멈추면 멈췄다고 말하고 지금 비중을 내지 않음', '멈춰' in v['perf']['cut'] and v['gap']['rows'] == [], v['perf'].get('cut'))
+world({'AAA': 2_000_000})
+wr('acct/purpose.json', {'accounts': {'a1': {'kind': 'us', 'items': ITEMS}}})
+base = json.loads(open(A.pj(L, 'log.jsonl')).read())
+lr = {**base, 'alt': [{'on': '2026-12-11', 'test': 'below200', 'k': 0.7}], 'cause': {'kind': '첫 추천', 'line': '글 속의\u2028줄 나눔'}}
+wr('acct/log.jsonl', json.dumps({**lr, 'sha': A.sha(lr)}, ensure_ascii=False) + '\n')
+ok('글 속의 다른 줄 나눔 글자에 기록이 끊기지 않음', A.read_log(L)[1])
+G2 = {**BR, '^GSPC': {d: bar(300 - i * .5) for i, d in enumerate(us_days('2026-01-02', 251))}}
+wr('acct/queue.json', '{"items"')
+v = A.build(L, B.HUB, now=END, bars=G2)
+ok('다른 파일이 깨져 있으면 조건의 결과도 적지 않음', v.get('broken') and not os.path.exists(A.pj(L, 'alt.jsonl')))
+os.remove(A.pj(L, 'queue.json'))
+v = A.build(L, B.HUB, now=END, bars=G2)['accounts']['a1']
+ok('고치면 조건의 결과를 적고 줄인 비중을 보임', v['rec']['alt'][0]['state'] == '걸림' and v['rec']['rows'][0]['w'] == 35.0 and v['changes'][0]['moves'][0]['b'] == 35.0, v['rec'])
+os.remove(A.pj(L, 'alt.jsonl'))
+world({'AAA': 2_000_000})
+if os.path.exists(A.pj(L, 'view.json')):
+    os.remove(A.pj(L, 'view.json'))
+hh = lambda h, m=0, d=14: dt.datetime(2026, 12, d, h, m, tzinfo=B.KST)   # noqa: E731
+v = A.build(L, B.HUB, now=hh(23), bars=BR)
+ok('여섯 시간 넘게 남았으면 보여 드림', not v['accounts']['a1']['rec']['stop'])
+B.write(A.pj(L, 'view.json'), v)
+ok('일찍 보여 드린 것은 장이 끝날 때까지 그대로', not A.build(L, B.HUB, now=hh(3, 0, 15), bars=BR)['accounts']['a1']['rec']['stop'])
+os.remove(A.pj(L, 'view.json'))
+v = A.build(L, B.HUB, now=hh(0, 30, 15), bars=BR)['accounts']['a1']['rec']
+ok('늦게 나왔으면 그 장에는 사라고 하지 않음', v['stop'] and '여섯 시간' in v['stop_why'])
+ok('그 장이 끝나면 다시 보여 드림', not A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR)['accounts']['a1']['rec']['stop'])
+v = A.build(L, B.HUB, now=hh(2, 0, 17), bars=BR)['accounts']['a1']['rec']
+ok('사는 날이 지난 뒤에 풀려도 마감 네 시간 전이면 멈춤', v['stop'] and '여섯 시간' in v['stop_why'], v['stop_why'])
+for x in ({'accounts': {'a1': None}}, {'accounts': {'a1': {'rec': {'id': 'a1-x', 'since': '어제'}}}}, [1]):
+    B.write(A.pj(L, 'view.json'), x)
+    ok('앞 화면 자료가 이상해도 새로 만듦', not A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR)['accounts']['a1']['rec']['stop'])
+os.remove(A.pj(L, 'view.json'))
+for x in (set(), SP - {'AAA'}):
+    A.sp500 = lambda: x
+    ok('명단에서 추천 종목을 확인하지 못하면 멈춤', '명단' in A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR)['accounts']['a1']['rec']['stop_why'])
+A.sp500 = lambda: SP
+late = lambda t, n=1: {**BR, t: {d: x for d, x in BR[t].items() if d < A.shift('2026-12-15', 'US', 1 - n)}}   # noqa: E731
+at7 = lambda br, d=16, **k: A.build(L, B.HUB, now=hh(7, 0, d), bars=br, **k)['accounts']['a1']['rec']   # noqa: E731
+ok('시세가 다 있으면 보여 드림', not at7(BR)['stop'])
+v = at7(BR)
+ok('사는 날이 지났으면 지금 주문할 장의 날짜와 끝나는 때를 냄', (v['buy_day'], v['order_day'], v['order_close'][:16]) == ('2026-12-14', '2026-12-16', '2026-12-17T06:00'), v)
+ok('장이 끝나자마자 종가가 없으면 멈춤', A.build(L, B.HUB, now=hh(6, 5, 16), bars=late('AAA'))['accounts']['a1']['rec']['stop'])
+ok('담긴 종목의 새 종가가 없으면 멈춤', '추천 종목의 새 종가' in at7(late('AAA'))['stop_why'])
+ok('지수의 새 종가가 없으면 멈춤', 'S&P 500의 새 종가' in at7(late('^GSPC'))['stop_why'])
+v = A.build(L, B.HUB, now=hh(16), bars=BR)
+B.write(A.pj(L, 'view.json'), v)
+ok('아홉 시간 쉬었다 돌아오면 처음 보여 드리는 것으로 셈', '여섯 시간' in A.build(L, B.HUB, now=hh(1, 0, 15), bars=BR)['accounts']['a1']['rec']['stop_why'])
+v = A.build(L, B.HUB, now=hh(23, 45).replace(microsecond=500000), bars=BR)
+B.write(A.pj(L, 'view.json'), v)
+ok('멈춘 화면의 때는 이어받지 않음', v['accounts']['a1']['rec']['since'] is None and A.build(L, B.HUB, now=hh(0, 45, 15), bars=BR)['accounts']['a1']['rec']['stop'])
+B.write(A.pj(L, 'view.json'), A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR))
+A.stop_view(A.pj(L, 'view.json'), '고장', hh(8, 0, 15))
+v = B.load(A.pj(L, 'view.json'))
+ok('새 화면을 못 만들면 앞 화면을 멈춤', v['broken'] == '고장' and v['accounts']['a1']['rec']['stop'] and v['accounts']['a1']['rec']['rows'])
+B.write(A.pj(L, 'view.json'), [1])
+A.stop_view(A.pj(L, 'view.json'), '고장', hh(8, 0, 15))
+ok('앞 화면을 못 읽어도 멈춘 화면을 적음', B.load(A.pj(L, 'view.json'))['broken'] == '고장')
+os.remove(A.pj(L, 'view.json'))
+for x in ({}, {'items': {}}, {'items': {'a1|x': SG}}):
+    wr('acct/status.json', {'at': 'x', 'ran': True})
+    wr('acct/queue.json', x)
+    ok('신호 줄이 비워지면 멈춤', A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR).get('broken'))
+os.remove(A.pj(L, 'queue.json'))
+wr('acct/status.json', {'at': 'x', 'ran': False})
+ok('첫 실행이 다른 까닭으로 멈췄던 것은 줄이 없어진 것이 아님', not A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR).get('broken'))
+wr('acct/status.json', {'at': 'x'})
+ok('돌기 시작한 뒤 신호 줄이 없어지면 멈춤', A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR).get('broken'))
+os.remove(A.pj(L, 'status.json'))
+import subprocess  # noqa: E402
+G = tempfile.mkdtemp()
+os.makedirs(G + '/wealth/acct')
+g = lambda *a: subprocess.run(['git', '-C', G, '-c', 'user.name=t', '-c', 'user.email=t@t', *a], check=True, capture_output=True)   # noqa: E731
+with open(G + '/wealth/acct/log.jsonl', 'w') as h:
+    h.writelines(json.dumps(r) + '\n' for r in log)
+g('init'), g('add', '-A'), g('commit', '-m', 'x')
+ok('마지막 줄을 지우면 찾아냄', A.rewound(G, log[:2]) and not A.rewound(G, log) and not A.rewound(G, log + [{'sha': 'y'}]))
+print(f'계좌별 추천 시험 {len(OKN)}개 통과')

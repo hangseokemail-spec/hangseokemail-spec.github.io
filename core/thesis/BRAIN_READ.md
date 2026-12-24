@@ -19,7 +19,7 @@
 
 ## 2. 정보지별 길
 - **브리프**: 그대로(RUN-judge 1-4가 사건·유동성·예측 장부에 남김). 점검은 그 장부 + slate `imp_status`.
-- **글로벌 리서치**(예약 05:47): 서버 `brain-pack-research` 05:43이 그날 아침 소화 카드 앞 12장으로 `core/thesis/brain_pack/research/<날>.md`를 만든다. 예약은 집필 전에 이 파일을 읽고, 쓰면 `python3 core/thesis/brain_read.py used --pub research --ed <날> --where … --ids … --how … --log <장부>/research/brain_used.jsonl`. 파일이 없으면 직접 `pack --pub research --ed <날> --from-am <장부> --md`.
+- **글로벌 리서치**(예약 05:47): 서버 `brain-pack-research` 05:27(늦어도 05:43 시작)이 그날 아침 소화 카드 앞 12장으로 `core/thesis/brain_pack/research/<날>.md`를 만든다. 예약은 집필 전에 이 파일을 읽고, 쓰면 `python3 core/thesis/brain_read.py used --pub research --ed <날> --where … --ids … --how … --log <장부>/research/brain_used.jsonl`. 파일이 없으면 직접 `pack --pub research --ed <날> --from-am <장부> --md`.
 - **석코노미**: 재료 묶음(`week_pack.py`, 금 23:00·토 07:50)의 `brain.memory` 칸. 쓰면 `used --pub seokonomy --ed <토>`.
 - **구루 13F**: 분기 갱신(2·5·8·11월 18일) 해설을 쓸 때 `pack --pub guru13f --ed <날> --text "<그 분기 큰 흐름 한 줄>" --md`.
 
@@ -30,8 +30,8 @@
 | 다지기 | 매일 23:30 같은 회차 | 시험 통과 → 그림자 고리, 7일 뒤 재시험(밤 3건까지) |
 | 잊기 | 매일 23:30 같은 회차 | 감쇠(단기 10일·장기 26주, 발표 간격 맞춤), 0 아래는 보관함 |
 | 다시 재기 | 매일 23:55 · 토 01:40 · 매달 1일 22:10 | brain-metrics 지표 · memory-journal 주간 일지 · memory-monthly 보관함 전부 다시 시험 |
-| 읽기 | 브리프 화~토 05:42~05:50 · 리서치 매일 05:43 · 석코노미 금 23:00·토 07:50 · 13F 분기 | 위 2절 |
+| 읽기 | 브리프 화~토 05:42~05:50 · 리서치 매일 05:27 · 석코노미 금 23:00·토 07:50 · 13F 분기 | 위 2절 |
 | 빠짐 점검 | 매일 10:30 | brain-use-check → `brain_use_status.json`, 빠지면 hq 편지 '-brain-기억빠짐'(같은 빠짐은 한 번) |
 
-빠졌을 때 다시 돌리기: 브리프 순서(I)는 `core/runner/kick/brain-imp.txt` 내용을 바꿔 올림(판 잠기기 전만). 리서치·석코노미 묶음은 `brain-pack-research`·`seokonomy-pack-sat`를 같은 방법으로 깨운다.
+빠졌을 때 다시 돌리기: 브리프 순서(I)는 `core/runner/kick/brain-imp.txt` 내용을 바꿔 올림(판 잠기기 전만). 석코노미 묶음은 `core/runner/kick/seokonomy-pack-sat.txt`를 같은 방법으로 바꾼다. 리서치 묶음은 깨우기 파일이 없어, 집필 전이면 위 2절의 `pack` 명령을 직접 돌린다.
 공개 저장소 — 기록에는 주제 글을 남기지 않고 글자 수만(카드 내용은 비공개 장부 몫), 보유·비중은 읽지도 쓰지도 않는다.

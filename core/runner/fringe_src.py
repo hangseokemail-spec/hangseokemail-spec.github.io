@@ -8,7 +8,7 @@
 
 읽는 곳: `digest/day/<날짜>/triage/fringe.json`({ed, fringe:[{id,title,link,…}]} — 아침 소화 5단계 brief_select.py fringe 결과).
 없으면 `digest/day/<날짜>/gist.json`의 fringe 카드 src url.
-12/23: 텔레그램 글은 끼워 넣기 화면(embed), X 글은 공개 oEmbed로 본문을 받고, PDF는 글자를 뽑는다(pdftotext → pypdf).
+12/23: 텔레그램 글은 끼워 넣기 화면(embed, 비거나 틀뿐이면 미리보기 t.me/s/<방>/<번호>), X 글은 공개 oEmbed로 본문을 받고, PDF는 글자를 뽑는다(pdftotext → pypdf).
 본문이 짧거나(200자 미만) 글자가 깨졌으면 ok가 아니라 bad로 적고 까닭을 남긴다(편지 20261222-0718 ③ — 깨진 PDF·빈 화면이 모두 ok였음).
 쓰는 곳: `fringe-src/<n>.txt`(태그 걷은 본문, 60KB까지) + `fringe-src/index.json`([{n,id,title,link,ok,bad,kind,bytes,why}]) + `fringe-src/done`.
 brief-clean(03:40~04:20)은 변방을 고르기 전(소화 04:50)이라 거기 넣지 않고 소화 뒤 따로 돈다.
@@ -112,18 +112,41 @@ TG = re.compile(r'https?://t\.me/(?:s/)?([A-Za-z0-9_]+)/(\d+)')
 XP = re.compile(r'https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/[^/]+/status/\d+')
 
 
-def tg_text(page):
-    """텔레그램 끼워 넣기 화면에서 글 본문만(답글로 인용한 앞 글은 뺌)."""
+def tg_text(page, post=None):
+    """텔레그램 끼워 넣기·미리보기 화면에서 글 본문만(답글로 인용한 앞 글은 뺌).
+    post('<방>/<번호>')를 주면 미리보기(t.me/s/…)에서 그 글 칸만 잘라 읽는다 — 앞뒤 다른 글이 섞이지 않게."""
+    if post:
+        i = page.find(f'data-post="{post}"')
+        if i < 0:
+            return ''
+        j = page.find('data-post="', i + 12)
+        page = page[i:j if j > 0 else None]
     m = re.search(r'(?s)<div class="tgme_widget_message_text js-message_text"[^>]*>(.*?)</div>\s*(?:</div>|<div|<a|<span)', page)
     return text_of(m.group(1).replace('<br', '\n<br'), 'html') if m else ''
+
+
+TG_SHELL = re.compile(r'View in Telegram|If you have Telegram|Post not found|Preview channel')
+
+
+def tg_fetch(ch, n):
+    """끼워 넣기 화면 → 비거나 껍데기면 미리보기 t.me/s/<방>/<번호>(12/23 판단 편지 2 — 끼워 넣기 틀만 받고 ok로 적던 것)."""
+    raw, _, _ = get(f'https://t.me/{ch}/{n}?embed=1&mode=tme', MAX * 4)
+    t = tg_text(raw.decode('utf-8', 'replace'))
+    if len(re.sub(r'\s', '', t)) >= 20 and not TG_SHELL.search(t):
+        return t
+    try:
+        raw, _, _ = get(f'https://t.me/s/{ch}/{n}', MAX * 8)
+        t2 = tg_text(raw.decode('utf-8', 'replace'), f'{ch}/{n}')
+    except Exception:  # noqa: BLE001 — 미리보기가 막혀도 앞 결과로 판정
+        t2 = ''
+    return t2 if len(t2) > len(t) and not TG_SHELL.search(t2) else ('' if TG_SHELL.search(t) else t)
 
 
 def fetch(url):
     """→ (본문, 갈래). 갈래 telegram·x는 원래 짧은 글이라 20자면 됨."""
     m = TG.match(url)
     if m:
-        raw, _, _ = get(f'https://t.me/{m[1]}/{m[2]}?embed=1&mode=tme', MAX * 4)
-        return tg_text(raw.decode('utf-8', 'replace')), 'telegram'
+        return tg_fetch(m[1], m[2]), 'telegram'
     raw, ct, end = (b'', '', url) if XP.match(url) else get(url, PDF_MAX)
     if XP.match(end):   # t.co로 온 X 글도
         q = urllib.parse.urlencode({'omit_script': 1, 'url': XP.match(end)[0]})

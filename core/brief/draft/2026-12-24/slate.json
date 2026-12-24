@@ -1,0 +1,1433 @@
+{
+ "ed": "2026-12-24",
+ "rank_ctx": {
+  "mode": "auto",
+  "fill": 58.65
+ },
+ "asks": [],
+ "index_watch": [
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "편입"
+   ],
+   "n": 4,
+   "tickers": [],
+   "rep": {
+    "title": "A Carmaker, a Hotel Group and a Household Brands Giant Join the Nasdaq-100",
+    "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNQzZNYnZtMDlnMlBPWEF4Vm4tVGtTUUZsRGtsOUkyOVplZFkzbEhpUVUxbWR6SlN4aHlfeVhwcWZEbkpmNFNPcGRnbjY4LS1xeWhocUpHM2hvQk1NSV9sN0ZQamc4akcyVG1NOW1zdDhUZXU1NUIxZWxQeVR4bjFkMWoxMXFMQzJYS0JUcGNLYW9nenpIdDJpSFZpOW90TU5vR0ZxdEN6SXdqWFRCaFBJS0FocEJ2SHYxa1RWS3hKRXFlanFaNXJFOA?oc=5",
+    "src": "PR Newswire",
+    "pub": "2026-12-22T23:00+09:00",
+    "kind": "편입"
+   }
+  },
+  {
+   "index": "S&P 500",
+   "tier": "major",
+   "kinds": [
+    "편출"
+   ],
+   "n": 1,
+   "tickers": [],
+   "rep": {
+    "title": "Mosaic Company stock moves to S&P SmallCap 600 after S&P 500 exit",
+    "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOZ09ub0p3OFRfNThmYkEyUHR2OVFIZkl6MTBWV0JuZGxraUlXRWRKTnQwb3YwSk1LX0x4MzRQY1BmX3l6WEphNHI2cEFOOWtQdC1GN3ljREMwU1dzNjFCeXVneGJrRzVhX25ZYkl5aFdHXzNBZ091eUY0TncxRkptR2gyd0xHNG0tbWQ0M0NYbW9fcEVNY1htSU1uZjhwbUtHOTJGdEo0VVRyZmk0M0p6dTU3VUxlcHRTa2ZERU1pdHc3M2R0ZVptZlNSWHZSajdINFE?oc=5",
+    "src": "AD HOC NEWS",
+    "pub": "2026-12-23T06:10+09:00",
+    "kind": "편출"
+   }
+  },
+  {
+   "index": "S&P MidCap 400",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "n": 1,
+   "tickers": [],
+   "rep": {
+    "title": "SS&C Technologies Joins the S&P MidCap 400 Index",
+    "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE84QmFIY3NjYndtTlZacEpVSll2a3lrdXNET0Q3azhSS015eDFSM3FUcHA0S3pZbFh2YXQ0SVhYZUxpaEJGa1JhZ2ZhLUtDNkFHNmpLSWRPTThZRDF4QkhBNmJ0RTdoSHBCWENZU05xckw3bjRoZnU1OU1MSWhLVUk?oc=5",
+    "src": "Yahoo Finance Australia",
+    "pub": "2026-12-22T23:00+09:00",
+    "kind": "편입"
+   }
+  }
+ ],
+ "index_ids": [
+  "ix:0bdec5dab156",
+  "ix:5e345f8dd43e",
+  "ix:962aae713db5",
+  "ix:d54cbe985a43",
+  "ix:d7bdd682b67d",
+  "ix:efca37935681"
+ ],
+ "index_ids_at": "2026-12-24T05:53+09:00",
+ "items": [
+  {
+   "card": "cl:2026-12-24:trendforce-ai-server-cut",
+   "title": "AI 서버의 성장 시계가 2028년에 멈칫한다 — 트렌드포스가 출하 증가율을 2026년 31~32%, 2027년 28~29%, 2028년 약 8%로 봤다. 수출통제와 중국 원격 임대 제한, 중간선거 뒤 텍사스·조지아의 정책 변화, 조립이 오래 걸리는 랙 서버가 이유다. 2027년 하반기부터 시장 심리에 부담이 되는지가 관건이다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "export-control"
+   ],
+   "score": 86,
+   "conf": 84,
+   "research": false,
+   "desk": "축-ai",
+   "why": "관심 업종 ai",
+   "syms": [
+    "NVDA",
+    "DELL",
+    "SMCI",
+    "VRT"
+   ],
+   "members": [
+    "tg0071",
+    "tg0737",
+    "tg1255",
+    "tg0477"
+   ],
+   "lead": "NVDA",
+   "sector": "정책",
+   "impact": 22,
+   "rank_score": 91.538,
+   "I": 100.0,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "rank": 1,
+   "merge_with": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12
+   ],
+   "merge_strong": true,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-23:essd-lead-time-export",
+     "date": "2026-12-23",
+     "claim": "수출통제가 처음으로 저장장치 수요 숫자에 찍히기 시작했다 — 메리츠 양승수는 기업용 SSD 리드타임이 12주에서 1분기 균형 수준인 8주로 줄 것으로 봤고 이유로 수출규제 강화를 들었다. 반대로 HDD는 50주에서 ",
+     "stance": "neutral",
+     "A": 0.5116,
+     "I": 83.4,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "SNDK",
+      "STX",
+      "WDC",
+      "export-control",
+      "memory-cycle"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:match-act-service-revenue",
+     "date": "2026-12-23",
+     "claim": "장비사에는 새 장비보다 수리 매출이 더 아프다 — 이미 판 장비의 정비·공정 조정·소프트웨어 갱신까지 허가 대상이 될 수 있어 중국 매출이 25~35%인 KLA·AMAT·램리서치의 꾸준한 서비스 매출이 걸렸다. 12",
+     "stance": "bear",
+     "A": 0.4935,
+     "I": 81.9,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AMAT",
+      "KLAC",
+      "LRCX",
+      "export-control",
+      "semi.guide"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:nvda-gpu-lease-model",
+     "date": "2026-12-23",
+     "claim": "엔비디아가 칩을 파는 회사에서 빌려주는 회사로 한 발 옮긴다 — 젠슨 황은 수출통제가 걱정되는 거래에서는 소유권을 쥔 채 GPU를 임대하고 위치와 사용을 끝까지 추적하겠다고 했다. 통제에 답하면서 반복 매출까지 만든",
+     "stance": "neutral",
+     "A": 0.47,
+     "I": 80.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "NVDA",
+      "ai-monetization",
+      "export-control"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-24:dram-spot-no-buyers",
+   "title": "가격을 깎아도 D램을 사려는 사람이 없다 — DDR5 현물은 12월 초보다 16% 내렸고 서버용 32GB 모듈도 한 주 새 6.4% 빠져 평균 1,300달러다. 트렌드포스는 연말 재고 처분과 더 내릴 것이라는 기대가 겹쳤다고 봤다. 낸드는 고점 22달러에서 9달러대로 내려온 뒤 바닥을 다지는 기미가 있다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle"
+   ],
+   "score": 78,
+   "conf": 84,
+   "research": false,
+   "desk": "축-semi",
+   "why": "관심 업종 semi",
+   "syms": [
+    "MU",
+    "SNDK",
+    "005930",
+    "000660"
+   ],
+   "members": [
+    "tg0578",
+    "tg0729",
+    "tg0793",
+    "tg0897"
+   ],
+   "lead": "MU",
+   "sector": "금융",
+   "impact": 19,
+   "rank_score": 84.908,
+   "I": 95.2,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "rank": 2,
+   "merge_with": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12
+   ],
+   "merge_strong": false,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-23:essd-lead-time-export",
+     "date": "2026-12-23",
+     "claim": "수출통제가 처음으로 저장장치 수요 숫자에 찍히기 시작했다 — 메리츠 양승수는 기업용 SSD 리드타임이 12주에서 1분기 균형 수준인 8주로 줄 것으로 봤고 이유로 수출규제 강화를 들었다. 반대로 HDD는 50주에서 ",
+     "stance": "neutral",
+     "A": 0.5116,
+     "I": 83.4,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "SNDK",
+      "STX",
+      "WDC",
+      "export-control",
+      "memory-cycle"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-24:oracle-openai-half-backlog",
+   "title": "오라클의 수주잔고 절반은 오픈AI의 약속이다 — S&P가 그렇게 추정하면서 오픈AI가 돈을 예상보다 빨리 태워 2028년에 자금 압박을 받을 수 있다고 봤다. 고객 선급금과 공급사 대출로 비용의 절반쯤을 나눴지만, 오픈AI가 못 내면 오라클 같은 인프라 회사가 빈자리를 메워야 한다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "ai-monetization"
+   ],
+   "score": 72,
+   "conf": 74,
+   "research": true,
+   "desk": "축-ai",
+   "why": "선점 구제",
+   "syms": [
+    "ORCL"
+   ],
+   "members": [
+    "tg0134",
+    "tg0086"
+   ],
+   "lead": "ORCL",
+   "sector": "금융",
+   "impact": 14,
+   "rank_score": 83.077,
+   "I": 100.0,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "기업",
+   "crit": [
+    15,
+    "실적·정책 이벤트"
+   ],
+   "rank": 3,
+   "merge_with": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12
+   ],
+   "merge_strong": false,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-23:essd-lead-time-export",
+     "date": "2026-12-23",
+     "claim": "수출통제가 처음으로 저장장치 수요 숫자에 찍히기 시작했다 — 메리츠 양승수는 기업용 SSD 리드타임이 12주에서 1분기 균형 수준인 8주로 줄 것으로 봤고 이유로 수출규제 강화를 들었다. 반대로 HDD는 50주에서 ",
+     "stance": "neutral",
+     "A": 0.5116,
+     "I": 83.4,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "SNDK",
+      "STX",
+      "WDC",
+      "export-control",
+      "memory-cycle"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:match-act-service-revenue",
+     "date": "2026-12-23",
+     "claim": "장비사에는 새 장비보다 수리 매출이 더 아프다 — 이미 판 장비의 정비·공정 조정·소프트웨어 갱신까지 허가 대상이 될 수 있어 중국 매출이 25~35%인 KLA·AMAT·램리서치의 꾸준한 서비스 매출이 걸렸다. 12",
+     "stance": "bear",
+     "A": 0.4935,
+     "I": 81.9,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AMAT",
+      "KLAC",
+      "LRCX",
+      "export-control",
+      "semi.guide"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:nvda-gpu-lease-model",
+     "date": "2026-12-23",
+     "claim": "엔비디아가 칩을 파는 회사에서 빌려주는 회사로 한 발 옮긴다 — 젠슨 황은 수출통제가 걱정되는 거래에서는 소유권을 쥔 채 GPU를 임대하고 위치와 사용을 끝까지 추적하겠다고 했다. 통제에 답하면서 반복 매출까지 만든",
+     "stance": "neutral",
+     "A": 0.47,
+     "I": 80.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "NVDA",
+      "ai-monetization",
+      "export-control"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-24:taiwan-orders-nov-record",
+   "title": "수출통제 소식에도 대만으로 가는 주문서는 더 두꺼워졌다 — 11월 수출주문이 1,309억8천만 달러로 1년 전보다 79.4% 늘어 역대 가장 크고 가장 빨랐다. 전자제품은 104.9% 늘었다. 미국 클라우드 회사의 자체 칩 주문과 랙째 파는 서버가 끌었다. 12월은 약 1,231억 달러로 증가율이 61.6%로 낮아질 전망이다.",
+   "axis": [
+    "semi",
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "foundry-packaging",
+    "ai-capex"
+   ],
+   "score": 78,
+   "conf": 84,
+   "research": false,
+   "desk": "축-semi",
+   "why": "선점 구제",
+   "syms": [
+    "TSM",
+    "NVDA",
+    "AVGO"
+   ],
+   "members": [
+    "tg0490"
+   ],
+   "lead": "TSM",
+   "sector": "금융",
+   "impact": 22,
+   "rank_score": 78.462,
+   "I": 80.0,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "rank": 4,
+   "merge_with": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12
+   ],
+   "merge_strong": false,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-23:nvda-gpu-lease-model",
+     "date": "2026-12-23",
+     "claim": "엔비디아가 칩을 파는 회사에서 빌려주는 회사로 한 발 옮긴다 — 젠슨 황은 수출통제가 걱정되는 거래에서는 소유권을 쥔 채 GPU를 임대하고 위치와 사용을 끝까지 추적하겠다고 했다. 통제에 답하면서 반복 매출까지 만든",
+     "stance": "neutral",
+     "A": 0.47,
+     "I": 80.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "NVDA",
+      "ai-monetization",
+      "export-control"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:burry-sells-nvda-calls",
+     "date": "2026-12-23",
+     "claim": "엔비디아를 역발상으로 샀던 마이클 버리가 며칠 만에 내렸다 — 엔비디아 콜옵션을 모두 팔아 포지션이 없다고 밝혔고, 팔란티어는 208달러대에서 다시 공매도했다. 12월 중순 풋을 접고 콜을 샀던 그가 남긴 베팅은 비",
+     "stance": "bear",
+     "A": 0.3507,
+     "I": 71.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "CRWD",
+      "NVDA",
+      "PANW",
+      "PLTR",
+      "sector-rotation",
+      "security-platform"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-24:memory-lta-7-years",
+   "title": "빅테크가 메모리를 2033년 몫까지 미리 잡는다 — 삼성전자와 SK하이닉스가 장기공급계약을 5년에서 7년으로 늘리고 있고 마이크론도 같다. 마이크론의 잔여 계약 금액은 한 분기 만에 1,340억에서 1,720억 달러로 불었다. 현물 가격은 빠지는데 큰손은 2028년 뒤까지 부족하다고 본다. 다만 매년 갱신하는 조건이라 얼마나 단단한지는 두고 봐야 한다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle"
+   ],
+   "score": 90,
+   "conf": 82,
+   "research": false,
+   "desk": "축-semi",
+   "why": "선점 구제",
+   "syms": [
+    "MU",
+    "005930",
+    "000660"
+   ],
+   "members": [
+    "tg0024",
+    "tg0068",
+    "tg0069",
+    "tg0354",
+    "tg0489",
+    "tg0500",
+    "tg0780"
+   ],
+   "lead": "005930.KS",
+   "sector": "금융",
+   "impact": 9,
+   "rank_score": 77.527,
+   "I": 78.9,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "rank": 5,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12
+   ],
+   "merge_strong": false,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-23:essd-lead-time-export",
+     "date": "2026-12-23",
+     "claim": "수출통제가 처음으로 저장장치 수요 숫자에 찍히기 시작했다 — 메리츠 양승수는 기업용 SSD 리드타임이 12주에서 1분기 균형 수준인 8주로 줄 것으로 봤고 이유로 수출규제 강화를 들었다. 반대로 HDD는 50주에서 ",
+     "stance": "neutral",
+     "A": 0.5116,
+     "I": 83.4,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "SNDK",
+      "STX",
+      "WDC",
+      "export-control",
+      "memory-cycle"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-24:china-rare-earth-ban-weighed",
+   "title": "중국의 맞대응 후보에 희토류 전면 수출 금지가 올랐다 — 로이터 소식통 두 명에 따르면 새 제한을 폭넓게 검토하고, 중국산 희토류가 든 외국산 칩 장비까지 통제하는 안도 있다. 실제로 하기로 했는지는 확인되지 않았다. 중국은 자석용 희토류 정제의 91%를 쥐고 있고, 멈춰 둔 0.1% 규제의 유예는 1/10 끝난다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": "china",
+   "thr": [
+    "export-control",
+    "win-china"
+   ],
+   "score": 94,
+   "conf": 88,
+   "research": false,
+   "desk": "창문-2",
+   "why": "대장 업종",
+   "syms": [
+    "MP",
+    "USAR",
+    "ASML",
+    "AMAT"
+   ],
+   "members": [
+    "tg0029",
+    "tg0415",
+    "tg0468",
+    "tg0517",
+    "tg1251",
+    "x1393"
+   ],
+   "lead": "MP",
+   "sector": "정책",
+   "impact": 14,
+   "rank_score": 74.288,
+   "I": 65.5,
+   "quiet": false,
+   "quiet_loose": true,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "lead_group": "통신 장비",
+   "rank": 6,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    11,
+    12
+   ],
+   "merge_strong": false,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-23:essd-lead-time-export",
+     "date": "2026-12-23",
+     "claim": "수출통제가 처음으로 저장장치 수요 숫자에 찍히기 시작했다 — 메리츠 양승수는 기업용 SSD 리드타임이 12주에서 1분기 균형 수준인 8주로 줄 것으로 봤고 이유로 수출규제 강화를 들었다. 반대로 HDD는 50주에서 ",
+     "stance": "neutral",
+     "A": 0.5116,
+     "I": 83.4,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "SNDK",
+      "STX",
+      "WDC",
+      "export-control",
+      "memory-cycle"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:match-act-service-revenue",
+     "date": "2026-12-23",
+     "claim": "장비사에는 새 장비보다 수리 매출이 더 아프다 — 이미 판 장비의 정비·공정 조정·소프트웨어 갱신까지 허가 대상이 될 수 있어 중국 매출이 25~35%인 KLA·AMAT·램리서치의 꾸준한 서비스 매출이 걸렸다. 12",
+     "stance": "bear",
+     "A": 0.4935,
+     "I": 81.9,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AMAT",
+      "KLAC",
+      "LRCX",
+      "export-control",
+      "semi.guide"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:nvda-gpu-lease-model",
+     "date": "2026-12-23",
+     "claim": "엔비디아가 칩을 파는 회사에서 빌려주는 회사로 한 발 옮긴다 — 젠슨 황은 수출통제가 걱정되는 거래에서는 소유권을 쥔 채 GPU를 임대하고 위치와 사용을 끝까지 추적하겠다고 했다. 통제에 답하면서 반복 매출까지 만든",
+     "stance": "neutral",
+     "A": 0.47,
+     "I": 80.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "NVDA",
+      "ai-monetization",
+      "export-control"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "tg:somong-weekly-20261220-anthropic-ndx",
+   "title": "소수의견은 빅테크 가운데 앤트로픽이 올해 수익률 1위·신고가로 올라선 반면 엔비디아는 꼴찌여서 AI 주도권이 칩에서 모델·소프트웨어 쪽으로 옮겨 가는 모습이라 보고, 앤트로픽의 나스닥100 편입이 IGV 같은 소프트웨어 ETF로 패시브 자금을 끌어들여 소프트웨어 업종 수급을 받쳐 줄 것으로 본다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-monetization",
+    "sector-rotation"
+   ],
+   "score": 72,
+   "conf": 70,
+   "research": true,
+   "desk": "축-ai",
+   "why": "지수 변경",
+   "syms": [
+    "ANT",
+    "IGV",
+    "NVDA",
+    "MSFT"
+   ],
+   "members": [],
+   "lead": "ANTHROPIC",
+   "sector": "기타",
+   "impact": 12,
+   "rank_score": 61.758,
+   "I": 58.9,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "index_change": {
+    "index": "Nasdaq-100",
+    "tier": "major",
+    "kinds": [
+     "편입"
+    ],
+    "tickers": [],
+    "n": 4,
+    "rep": {
+     "title": "A Carmaker, a Hotel Group and a Household Brands Giant Join the Nasdaq-100",
+     "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNQzZNYnZtMDlnMlBPWEF4Vm4tVGtTUUZsRGtsOUkyOVplZFkzbEhpUVUxbWR6SlN4aHlfeVhwcWZEbkpmNFNPcGRnbjY4LS1xeWhocUpHM2hvQk1NSV9sN0ZQamc4akcyVG1NOW1zdDhUZXU1NUIxZWxQeVR4bjFkMWoxMXFMQzJYS0JUcGNLYW9nenpIdDJpSFZpOW90TU5vR0ZxdEN6SXdqWFRCaFBJS0FocEJ2SHYxa1RWS3hKRXFlanFaNXJFOA?oc=5",
+     "src": "PR Newswire",
+     "pub": "2026-12-22T23:00+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 7,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    11,
+    12
+   ],
+   "merge_strong": false,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-23:essd-lead-time-export",
+     "date": "2026-12-23",
+     "claim": "수출통제가 처음으로 저장장치 수요 숫자에 찍히기 시작했다 — 메리츠 양승수는 기업용 SSD 리드타임이 12주에서 1분기 균형 수준인 8주로 줄 것으로 봤고 이유로 수출규제 강화를 들었다. 반대로 HDD는 50주에서 ",
+     "stance": "neutral",
+     "A": 0.5116,
+     "I": 83.4,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "SNDK",
+      "STX",
+      "WDC",
+      "export-control",
+      "memory-cycle"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:match-act-service-revenue",
+     "date": "2026-12-23",
+     "claim": "장비사에는 새 장비보다 수리 매출이 더 아프다 — 이미 판 장비의 정비·공정 조정·소프트웨어 갱신까지 허가 대상이 될 수 있어 중국 매출이 25~35%인 KLA·AMAT·램리서치의 꾸준한 서비스 매출이 걸렸다. 12",
+     "stance": "bear",
+     "A": 0.4935,
+     "I": 81.9,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AMAT",
+      "KLAC",
+      "LRCX",
+      "export-control",
+      "semi.guide"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:nvda-gpu-lease-model",
+     "date": "2026-12-23",
+     "claim": "엔비디아가 칩을 파는 회사에서 빌려주는 회사로 한 발 옮긴다 — 젠슨 황은 수출통제가 걱정되는 거래에서는 소유권을 쥔 채 GPU를 임대하고 위치와 사용을 끝까지 추적하겠다고 했다. 통제에 답하면서 반복 매출까지 만든",
+     "stance": "neutral",
+     "A": 0.47,
+     "I": 80.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "NVDA",
+      "ai-monetization",
+      "export-control"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-24:us-intraday-1223-calm",
+   "title": "12/23 미국장은 반도체 충격을 하루 만에 털고 조용히 올랐다(장중) — 동부 12:35 S&P500은 7,338.08(+0.27%), 다우는 +0.22%였고 VIX는 16.32로 내렸다. 유가가 3% 넘게 빠진 덕이다. 장비주는 달라 램리서치는 5.78% 더 밀렸다. 12/24는 동부 오후 1시에 일찍 닫고 12/25는 쉰다.",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [
+    "sector-rotation",
+    "rates-liquidity"
+   ],
+   "score": 84,
+   "conf": 80,
+   "research": false,
+   "desk": "창문-2",
+   "why": "지수 변경",
+   "syms": [
+    "LRCX",
+    "NVDA"
+   ],
+   "members": [],
+   "lead": "LRCX",
+   "sector": "에너지",
+   "impact": 16,
+   "rank_score": 61.212,
+   "I": 45.5,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "전략",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "index_change": {
+    "index": "S&P 500",
+    "tier": "major",
+    "kinds": [
+     "편출"
+    ],
+    "tickers": [],
+    "n": 1,
+    "rep": {
+     "title": "Mosaic Company stock moves to S&P SmallCap 600 after S&P 500 exit",
+     "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOZ09ub0p3OFRfNThmYkEyUHR2OVFIZkl6MTBWV0JuZGxraUlXRWRKTnQwb3YwSk1LX0x4MzRQY1BmX3l6WEphNHI2cEFOOWtQdC1GN3ljREMwU1dzNjFCeXVneGJrRzVhX25ZYkl5aFdHXzNBZ091eUY0TncxRkptR2gyd0xHNG0tbWQ0M0NYbW9fcEVNY1htSU1uZjhwbUtHOTJGdEo0VVRyZmk0M0p6dTU3VUxlcHRTa2ZERU1pdHc3M2R0ZVptZlNSWHZSajdINFE?oc=5",
+     "src": "AD HOC NEWS",
+     "pub": "2026-12-23T06:10+09:00",
+     "kind": "편출"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 8,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    11,
+    12
+   ],
+   "merge_strong": false,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-23:match-act-service-revenue",
+     "date": "2026-12-23",
+     "claim": "장비사에는 새 장비보다 수리 매출이 더 아프다 — 이미 판 장비의 정비·공정 조정·소프트웨어 갱신까지 허가 대상이 될 수 있어 중국 매출이 25~35%인 KLA·AMAT·램리서치의 꾸준한 서비스 매출이 걸렸다. 12",
+     "stance": "bear",
+     "A": 0.4935,
+     "I": 81.9,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AMAT",
+      "KLAC",
+      "LRCX",
+      "export-control",
+      "semi.guide"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:nvda-gpu-lease-model",
+     "date": "2026-12-23",
+     "claim": "엔비디아가 칩을 파는 회사에서 빌려주는 회사로 한 발 옮긴다 — 젠슨 황은 수출통제가 걱정되는 거래에서는 소유권을 쥔 채 GPU를 임대하고 위치와 사용을 끝까지 추적하겠다고 했다. 통제에 답하면서 반복 매출까지 만든",
+     "stance": "neutral",
+     "A": 0.47,
+     "I": 80.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "NVDA",
+      "ai-monetization",
+      "export-control"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:burry-sells-nvda-calls",
+     "date": "2026-12-23",
+     "claim": "엔비디아를 역발상으로 샀던 마이클 버리가 며칠 만에 내렸다 — 엔비디아 콜옵션을 모두 팔아 포지션이 없다고 밝혔고, 팔란티어는 208달러대에서 다시 공매도했다. 12월 중순 풋을 접고 콜을 샀던 그가 남긴 베팅은 비",
+     "stance": "bear",
+     "A": 0.3507,
+     "I": 71.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "CRWD",
+      "NVDA",
+      "PANW",
+      "PLTR",
+      "sector-rotation",
+      "security-platform"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-24:trump-chip-bill-trade-war",
+   "title": "만장일치로 올라온 칩 법안 앞에서 트럼프가 망설인다 — WSJ에 이 법이 대규모 무역전쟁과 그 이상을 부를 수 있고 칩 시장이 무너지고 있다고 했다. 블랙웰 이후 최첨단 칩만 막고 나머지는 팔게 하자는 쪽이다. 서명할지는 두고 보자고만 했다. 규제의 세기를 정하는 일이 의회에서 대통령 한 사람에게 넘어갔다.",
+   "axis": [
+    "semi",
+    "ai"
+   ],
+   "off_axis": false,
+   "window": "policy",
+   "thr": [
+    "export-control",
+    "win-policy"
+   ],
+   "score": 94,
+   "conf": 88,
+   "research": false,
+   "desk": "축-semi",
+   "why": "매크로·지정학",
+   "syms": [
+    "NVDA",
+    "AMD",
+    "LRCX",
+    "AMAT",
+    "KLAC",
+    "ASML"
+   ],
+   "members": [
+    "tg0031",
+    "tg0035",
+    "tg0063",
+    "tg0542",
+    "tg0559",
+    "tg0636",
+    "tg1100"
+   ],
+   "lead": "NVDA",
+   "sector": "정책",
+   "impact": 22,
+   "rank_score": 72.665,
+   "I": 56.1,
+   "quiet": false,
+   "quiet_loose": true,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "rank": 9,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    11,
+    12
+   ],
+   "merge_strong": true,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-23:essd-lead-time-export",
+     "date": "2026-12-23",
+     "claim": "수출통제가 처음으로 저장장치 수요 숫자에 찍히기 시작했다 — 메리츠 양승수는 기업용 SSD 리드타임이 12주에서 1분기 균형 수준인 8주로 줄 것으로 봤고 이유로 수출규제 강화를 들었다. 반대로 HDD는 50주에서 ",
+     "stance": "neutral",
+     "A": 0.5116,
+     "I": 83.4,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "SNDK",
+      "STX",
+      "WDC",
+      "export-control",
+      "memory-cycle"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:match-act-service-revenue",
+     "date": "2026-12-23",
+     "claim": "장비사에는 새 장비보다 수리 매출이 더 아프다 — 이미 판 장비의 정비·공정 조정·소프트웨어 갱신까지 허가 대상이 될 수 있어 중국 매출이 25~35%인 KLA·AMAT·램리서치의 꾸준한 서비스 매출이 걸렸다. 12",
+     "stance": "bear",
+     "A": 0.4935,
+     "I": 81.9,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AMAT",
+      "KLAC",
+      "LRCX",
+      "export-control",
+      "semi.guide"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:nvda-gpu-lease-model",
+     "date": "2026-12-23",
+     "claim": "엔비디아가 칩을 파는 회사에서 빌려주는 회사로 한 발 옮긴다 — 젠슨 황은 수출통제가 걱정되는 거래에서는 소유권을 쥔 채 GPU를 임대하고 위치와 사용을 끝까지 추적하겠다고 했다. 통제에 답하면서 반복 매출까지 만든",
+     "stance": "neutral",
+     "A": 0.47,
+     "I": 80.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "NVDA",
+      "ai-monetization",
+      "export-control"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-24:ai-intrusions-457",
+   "title": "AI 해킹이 두 달 만에 열 배로 늘어 방어할 사람이 부족하다 — 크라우드스트라이크가 센 AI 침입은 9월 42건에서 11월 457건이 됐다. 소포스의 긴급 대응 85%에 AI가 끼어 있었다. 최상위 보안회사는 수십만 달러 선금을 내겠다는 고객도 돌려보낸다. 수요가 공급을 넘어선 업종은 가격을 올릴 수 있다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform"
+   ],
+   "score": 84,
+   "conf": 84,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "관심 업종 cyber",
+   "syms": [
+    "CRWD",
+    "PANW",
+    "ZS"
+   ],
+   "members": [
+    "tg0032",
+    "tg0160",
+    "hk0011"
+   ],
+   "lead": "CRWD",
+   "sector": "금융",
+   "impact": 15,
+   "rank_score": 68.927,
+   "I": 61.7,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "rank": 10,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-23:burry-sells-nvda-calls",
+     "date": "2026-12-23",
+     "claim": "엔비디아를 역발상으로 샀던 마이클 버리가 며칠 만에 내렸다 — 엔비디아 콜옵션을 모두 팔아 포지션이 없다고 밝혔고, 팔란티어는 208달러대에서 다시 공매도했다. 12월 중순 풋을 접고 콜을 샀던 그가 남긴 베팅은 비",
+     "stance": "bear",
+     "A": 0.3507,
+     "I": 71.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "CRWD",
+      "NVDA",
+      "PANW",
+      "PLTR",
+      "sector-rotation",
+      "security-platform"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:cyber-pause-1222",
+     "date": "2026-12-23",
+     "claim": "사고가 날 때마다 오르던 보안주가 12/22에는 쉬었다 — 장중 팔로알토 -1.13%, 크라우드스트라이크 -1.27%, 클라우드플레어 -2.59%로 전날 신고가 행진에서 물러섰다. 반도체보다는 덜 빠졌지만, 버리의 ",
+     "stance": "bear",
+     "A": 0.1363,
+     "I": 57.3,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "CRWD",
+      "NET",
+      "PANW",
+      "S",
+      "security-platform"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:kansas-ai-hack-emergency",
+     "date": "2026-12-23",
+     "claim": "AI 에이전트의 해킹이 주정부 비상사태로 이어졌다 — 캔자스 주지사가 12/21 노동부 공격을 AI가 주도한 사이버 공격으로 부르며 재난 비상사태를 선포하고 실업급여 청구 기한을 면제했다. 사회보장번호와 은행 정보까",
+     "stance": "bull",
+     "A": 0.1115,
+     "I": 55.9,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "CRWD",
+      "PANW",
+      "ZS",
+      "security-platform",
+      "win-policy"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-24:chip-parts-lead-times",
+   "title": "칩 공장의 병목이 부품과 웨이퍼로 내려왔다 — 식각·증착 장비에 들어가는 가스 조절기 납기가 15~16주에서 50~60주로 늘었고, 프로브카드 부품도 18~20주를 넘는다. 글로벌웨이퍼스는 내년 물량이 거의 다 팔려 여섯 달 치 선금을 받았다. 메모리 현물이 내려도 증설 주문은 식지 않았다는 증거다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "foundry-packaging",
+    "memory-cycle"
+   ],
+   "score": 66,
+   "conf": 76,
+   "research": true,
+   "desk": "축-ai",
+   "why": "대장 업종",
+   "syms": [
+    "AMAT",
+    "LRCX",
+    "MU",
+    "FORM"
+   ],
+   "members": [
+    "hk0002",
+    "hk0022",
+    "tg0580"
+   ],
+   "lead": "AMAT",
+   "sector": "에너지",
+   "impact": 18,
+   "rank_score": 67.708,
+   "I": 70.8,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "lead_group": "통신 장비",
+   "rank": 11,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    12
+   ],
+   "merge_strong": false,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-23:essd-lead-time-export",
+     "date": "2026-12-23",
+     "claim": "수출통제가 처음으로 저장장치 수요 숫자에 찍히기 시작했다 — 메리츠 양승수는 기업용 SSD 리드타임이 12주에서 1분기 균형 수준인 8주로 줄 것으로 봤고 이유로 수출규제 강화를 들었다. 반대로 HDD는 50주에서 ",
+     "stance": "neutral",
+     "A": 0.5116,
+     "I": 83.4,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "SNDK",
+      "STX",
+      "WDC",
+      "export-control",
+      "memory-cycle"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-23:match-act-service-revenue",
+     "date": "2026-12-23",
+     "claim": "장비사에는 새 장비보다 수리 매출이 더 아프다 — 이미 판 장비의 정비·공정 조정·소프트웨어 갱신까지 허가 대상이 될 수 있어 중국 매출이 25~35%인 KLA·AMAT·램리서치의 꾸준한 서비스 매출이 걸렸다. 12",
+     "stance": "bear",
+     "A": 0.4935,
+     "I": 81.9,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AMAT",
+      "KLAC",
+      "LRCX",
+      "export-control",
+      "semi.guide"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-24:durable-goods-capex-cool",
+   "title": "성장률 4.3% 뒤에서 기업 주문은 식었다 — 11월 내구재 주문이 1.6% 줄어 예상 0.7% 감소보다 나빴고, 운송을 뺀 주문도 늘 것이라던 예상과 달리 0.2% 줄었다. 핵심 자본재 주문은 1.5% 감소했다는 집계다. 소비와 서비스가 끄는 경기에서 설비투자가 먼저 약해졌다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "score": 70,
+   "conf": 80,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "대장 업종",
+   "syms": [
+    "CAT",
+    "XLI"
+   ],
+   "members": [
+    "tg0119",
+    "x1397"
+   ],
+   "lead": "CAT",
+   "sector": "소비",
+   "impact": 21,
+   "rank_score": 66.5,
+   "I": 63.0,
+   "quiet": false,
+   "quiet_loose": true,
+   "cls": "매크로",
+   "crit": [
+    15,
+    "실적·정책 이벤트"
+   ],
+   "lead_group": "생명과학 장비·서비스",
+   "rank": 12,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11
+   ],
+   "merge_strong": false,
+   "recall": []
+  }
+ ],
+ "min_off": 0,
+ "off_n": 2,
+ "fixes": [
+  {
+   "out": "cl:2026-12-24:banks-pay-for-cyber",
+   "in": "cl:2026-12-24:oracle-openai-half-backlog",
+   "why": "선점 구제"
+  },
+  {
+   "out": "cl:2026-12-24:server-makers-diversion-probe",
+   "in": "cl:2026-12-24:taiwan-orders-nov-record",
+   "why": "선점 구제"
+  },
+  {
+   "out": "cl:2026-12-24:euv-share-nvda",
+   "in": "cl:2026-12-24:memory-lta-7-years",
+   "why": "선점 구제"
+  },
+  {
+   "out": "cl:2026-12-24:us-intraday-1223-calm",
+   "in": "tg:somong-weekly-20261220-anthropic-ndx",
+   "why": "지수 변경"
+  },
+  {
+   "out": "cl:2026-12-24:match-asml-10pct-rbc",
+   "in": "cl:2026-12-24:us-intraday-1223-calm",
+   "why": "지수 변경"
+  },
+  {
+   "index": "S&P MidCap 400",
+   "why": "지수 변경을 넣을 자리 없음 — 편집 진행이 손으로(RUN-front 맨 위 상자)"
+  }
+ ],
+ "shadow": {
+  "used": [
+   "cl:2026-12-24:trendforce-ai-server-cut",
+   "cl:2026-12-24:dram-spot-no-buyers",
+   "cl:2026-12-24:oracle-openai-half-backlog",
+   "cl:2026-12-24:taiwan-orders-nov-record",
+   "cl:2026-12-24:memory-lta-7-years",
+   "cl:2026-12-24:china-rare-earth-ban-weighed",
+   "tg:somong-weekly-20261220-anthropic-ndx",
+   "cl:2026-12-24:us-intraday-1223-calm",
+   "cl:2026-12-24:trump-chip-bill-trade-war",
+   "cl:2026-12-24:ai-intrusions-457",
+   "cl:2026-12-24:chip-parts-lead-times",
+   "cl:2026-12-24:durable-goods-capex-cool"
+  ],
+  "new": [
+   "cl:2026-12-24:trendforce-ai-server-cut",
+   "cl:2026-12-24:dram-spot-no-buyers",
+   "cl:2026-12-24:oracle-openai-half-backlog",
+   "cl:2026-12-24:taiwan-orders-nov-record",
+   "cl:2026-12-24:memory-lta-7-years",
+   "cl:2026-12-24:match-asml-10pct-rbc",
+   "cl:2026-12-24:china-rare-earth-ban-weighed",
+   "cl:2026-12-24:trump-chip-bill-trade-war",
+   "cl:2026-12-24:ai-intrusions-457",
+   "cl:2026-12-24:chip-parts-lead-times",
+   "cl:2026-12-24:durable-goods-capex-cool",
+   "cl:2026-12-24:us-intraday-1223-calm"
+  ],
+  "blend": [
+   "cl:2026-12-24:trendforce-ai-server-cut",
+   "cl:2026-12-24:dram-spot-no-buyers",
+   "cl:2026-12-24:match-asml-10pct-rbc",
+   "cl:2026-12-24:china-rare-earth-ban-weighed",
+   "cl:2026-12-24:trump-chip-bill-trade-war",
+   "cl:2026-12-24:ai-intrusions-457",
+   "cl:2026-12-24:chip-parts-lead-times",
+   "cl:2026-12-24:durable-goods-capex-cool",
+   "cl:2026-12-24:euv-share-nvda",
+   "cl:2026-12-24:server-makers-diversion-probe",
+   "cl:2026-12-24:us-intraday-1223-calm",
+   "cl:2026-12-24:banks-pay-for-cyber"
+  ],
+  "old": [
+   "cl:2026-12-24:trump-chip-bill-trade-war",
+   "cl:2026-12-24:spacex-250bn-nvda-2027",
+   "cl:2026-12-24:china-rare-earth-ban-weighed",
+   "cl:2026-12-24:core-pce-34-three-year-high",
+   "cl:2026-12-24:us-intraday-1223-calm",
+   "cl:2026-12-24:ai-intrusions-457",
+   "cl:2026-12-24:banks-pay-for-cyber",
+   "cl:2026-12-24:pce-services-took-over",
+   "cl:2026-12-24:durable-goods-capex-cool",
+   "cl:2026-12-24:match-asml-10pct-rbc",
+   "cl:2026-12-24:db-survey-cyber-top-risk",
+   "cl:2026-12-24:euv-share-nvda"
+  ],
+  "spread": [
+   "cl:2026-12-24:starship-double-catch",
+   "cl:2026-12-24:core-pce-34-three-year-high",
+   "cl:2026-12-24:memory-lta-7-years",
+   "cl:2026-12-24:trump-chip-bill-trade-war",
+   "cl:2026-12-24:spacex-250bn-nvda-2027",
+   "cl:2026-12-24:iran-drone-jetson",
+   "cl:2026-12-24:china-rare-earth-ban-weighed",
+   "cl:2026-12-24:pjm-16gw-short",
+   "cl:2026-12-24:moderna-merck-priority",
+   "cl:2026-12-24:quantum-crypto-anthropic",
+   "cl:2026-12-24:ant-swing-jefferies-165",
+   "cl:2026-12-24:nvda-guarantor-risk"
+  ],
+  "random": [
+   "cl:2026-12-24:memory-per-2x",
+   "cl:2026-12-24:chip-bill-four-paths",
+   "cl:2026-12-24:new-home-sales-562k",
+   "cl:2026-12-24:iran-drone-jetson",
+   "cl:2026-12-24:db-survey-cyber-top-risk",
+   "cl:2026-12-24:trendforce-ai-server-cut",
+   "cl:2026-12-24:openai-listing-90bn",
+   "cl:2026-12-24:ecb-ai-offbalance-38tn",
+   "cl:2026-12-24:us-israel-iran-chem",
+   "cl:2026-12-24:caterpillar-worst-since-2018",
+   "cl:2026-12-24:metr-anthropic-control",
+   "cl:2026-12-24:bigtech-buys-old-nuclear"
+  ],
+  "applied": true,
+  "scored": 65,
+  "cands": 65,
+  "asks": [],
+  "imp_status": {
+   "ok": true,
+   "why": null,
+   "measured": 65,
+   "filled": 0,
+   "cands": 65,
+   "top3_measured": 3,
+   "top3": 3,
+   "input_match": true,
+   "applied": true
+  }
+ },
+ "required": [
+  "ai",
+  "cyber",
+  "macro",
+  "semi"
+ ],
+ "off_sectors": [
+  "소비",
+  "에너지"
+ ],
+ "merge": [
+  {
+   "ranks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12
+   ],
+   "cards": [
+    "cl:2026-12-24:trendforce-ai-server-cut",
+    "cl:2026-12-24:dram-spot-no-buyers",
+    "cl:2026-12-24:oracle-openai-half-backlog",
+    "cl:2026-12-24:taiwan-orders-nov-record",
+    "cl:2026-12-24:memory-lta-7-years",
+    "cl:2026-12-24:china-rare-earth-ban-weighed",
+    "tg:somong-weekly-20261220-anthropic-ndx",
+    "cl:2026-12-24:us-intraday-1223-calm",
+    "cl:2026-12-24:trump-chip-bill-trade-war",
+    "cl:2026-12-24:chip-parts-lead-times",
+    "cl:2026-12-24:durable-goods-capex-cool"
+   ],
+   "why": [
+    "같은 실 ai-capex",
+    "같은 실 ai-monetization",
+    "같은 실 export-control",
+    "같은 실 foundry-packaging",
+    "같은 실 memory-cycle",
+    "같은 실 rates-liquidity",
+    "같은 실 sector-rotation",
+    "주인공 NVDA"
+   ],
+   "strong": true,
+   "strong_pairs": {
+    "1": [
+     9
+    ],
+    "9": [
+     1
+    ]
+   }
+  }
+ ],
+ "week_windows": [
+  "macro",
+  "policy"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(적용일 뒤 0.5·min(130,score+파급력)/1.3+0.5·I, I 없으면 그날 I 중앙값 — core/thesis/imp_weights.json brief).",
+ "input_status": {
+  "files": [
+   {
+    "path": "am.json",
+    "state": "ok",
+    "cards": 70
+   }
+  ],
+  "cards": 12,
+  "memos": 0
+ },
+ "imp_status": {
+  "ok": true,
+  "why": null,
+  "measured": 65,
+  "filled": 0,
+  "cands": 65,
+  "top3_measured": 3,
+  "top3": 3,
+  "input_match": true,
+  "applied": true
+ }
+}

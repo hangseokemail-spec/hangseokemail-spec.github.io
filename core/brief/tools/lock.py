@@ -222,7 +222,7 @@ META_KEYS = re.compile(r'(^|\.)(by|seat|seats|pid|id|ed|no|link|url|src|cards|ca
 
 # ───────────── 검사 (계약 3·4·6·7·9절) ─────────────
 MISSING = '[숫자 빠짐]'
-HARD = ('front 대기판 없음', '손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line')  # 잠금을 막는 것
+HARD = ('front 대기판 없음', '손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line', '옛 시세')  # 잠금을 막는 것('옛 시세'는 px_gate.py)
 
 
 def tlen(t):
@@ -705,6 +705,35 @@ def fred_fresh(res):
         res['warns'].append(f'feed-macro 깨우기 실패: {type(e).__name__}')
 
 
+def px_gate(nums, asof, res, doc=None):
+    """옛 시세 관문(px_gate.py, 12/24 제13호가 12/22 종가로 잠긴 뒤). 풀이 늦으면 막고, 종목 하나만 늦으면 SINGLE_UNTIL 뒤부터 그 칸만 비운다.
+    풀이 없는 자리(클라우드)와 견본 판은 건너뜀 — 거기서는 숫자를 채우지 않는다."""
+    if SRC_SAMPLE or not NUMFILL or not NUMFILL.pool_here():
+        return
+    import px_gate as G  # noqa: E402 — 같은 폴더
+    if not REH and not SRC_ASOF and asof != G.expected(ED):
+        res['errors'].insert(0, f'{G.HARD} — 판 기준일 {asof}가 직전 미국 거래일 {G.expected(ED)}와 다름')
+    pool, single = G.check(nums, asof)
+    if pool:
+        res['errors'].insert(0, f'{G.HARD}(풀) — 기준일 {asof}, 풀 {", ".join(pool)}')
+        res.setdefault('checks', {})['px_late'] = pool
+    if (pool or single) and not REH and not arg('--src') and G.wake(NOW):
+        print('옛 시세 — prices-daily를 다시 깨움')
+    if not pool:
+        G.pin(nums, asof)
+    gone = G.drop_moves(nums, asof)
+    if gone:
+        res['warns'].append(f'변화 폭 창을 뺌(최근 거래일이 빠진 계열) — {", ".join(gone)}')
+    names = ', '.join(sorted(set(single.values())))
+    if single and ('--deadline' in A or (not pool and (NOW.date().isoformat() > ED or NOW.strftime('%H:%M') >= G.SINGLE_UNTIL))):
+        G.hold(nums, single)
+        res['warns'].append(f'{len(single)}칸을 확인 중으로 비움 — 기준일 {asof}, {names}')
+        for p in G.held_lines(doc or {}, single):
+            res['errors'].append(f'확인 중이 문장 가운데 들어감 {p} — 그 수치를 말하는 문장을 고칠 것(값이 오면 fresh-propagate가 채움)')
+    elif single and not pool:
+        res['errors'].insert(0, f'{G.HARD}(종목) — 기준일 {asof}, {names} · {G.SINGLE_UNTIL}까지 기다림')
+
+
 def cmd_pre():
     if skip_day():
         return 0
@@ -713,6 +742,9 @@ def cmd_pre():
     res['src'] = where
     res['fp'] = fp_of(front, brief)   # 결정 7번 — 잠글 때 이 지문과 같아야 '검사본 = 잠금본'
     fred_fresh(res)
+    px = {'errors': [], 'warns': []}
+    px_gate({}, SRC_ASOF or TD.get('asof'), px)
+    res['warns'] += [f'{e} · 원고는 고칠 것 없음, 시세가 들어오면 잠금' for e in px['errors']]
     save_check(res, 'pre')
     report(res, f"잠금 전 검사 {ED}{' (시험)' if REH else ''} ({where})")
     return 0 if res['ok'] else 1
@@ -756,6 +788,7 @@ def lock_doc(front, brief, where, state, sd=None):
             ln = f'숫자 빠짐(사실 칸) hot[{i}] — 토큰을 못 채움'
             if not any(x.startswith(f'숫자 빠짐(사실 칸) front.hot[{i}]') for x in res['errors']):
                 res['errors'].append(ln)
+    px_gate(doc['nums'], doc['asof'], res, doc)
     res['checks']['missing'] = sum(t.count(MISSING) for _, t in texts([doc['front'], doc['brief']]))
     if res['checks']['missing']:
         res['checks']['nums'] = 'bad'
@@ -847,7 +880,10 @@ def cmd_lock():
     save_check(res, 'lock')
     report(res, f"잠금 {ED}{' (시험)' if REH else ''}")
     if hard and '--allow' not in A:
-        print(f'막음({len(hard)}): 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 잠그지 않는다 — 편집 진행이 고쳐 대기판을 다시 쓰면 다음 시도에 잠금')
+        if all(e.startswith('옛 시세') for e in hard):
+            print(f'막음({len(hard)}): 옛 시세로는 잠그지 않는다 — 시세가 들어오면 다음 시도에 잠금')
+        else:
+            print(f'막음({len(hard)}): 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 잠그지 않는다 — 편집 진행이 고쳐 대기판을 다시 쓰면 다음 시도에 잠금')
         return 1
     doc['locked_at'] = NOW.isoformat(timespec='minutes')
     doc['snap'] = snap_now(doc.get('asof'))
@@ -873,7 +909,7 @@ def snap_now(asof):
         old = jload(lp) if os.path.exists(lp) else None
         # 12/23: 편집장이 아침 차트 갱신 전에 만든 파일은 기준일이 하루 늦어 버려졌다(대장 업종 이름 빈 칸, 12/19·12/22 판) → 기준일이 판과 다르면 다시 만든다
         stale = not isinstance(old, dict) or str(old.get('asof') or '')[:10] != str(asof or '')[:10]
-        if stale and not REH:
+        if stale and not REH and not arg('--out'):
             import subprocess
             r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lead_sector.py'), '--date', ED],
                                timeout=120, check=False, capture_output=True, text=True)

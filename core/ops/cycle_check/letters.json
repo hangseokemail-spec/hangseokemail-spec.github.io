@@ -1,43 +1,42 @@
 {
  "keys": {
-  "2026-12-23": [
-   "lag:MU",
-   "radar:flow",
-   "slot:brain-imp",
-   "slot:brain-recall",
-   "slot:brief-clean-x",
-   "slot:brief-fringe-src",
-   "slot:radar-api-card",
-   "stack:council-shift:2026-W52",
-   "stance:MU"
+  "2026-12-24": [
+   "slot:brain-pack-research",
+   "slot:core-fresh",
+   "slot:criteria-judge",
+   "slot:fresh-propagate",
+   "slot:fresh-ready",
+   "slot:radar-watch",
+   "slot:research-hub",
+   "slot:top100-px",
+   "slot:ui-probe-brief",
+   "slot:wealth-ports-watch"
   ]
  },
  "n": {
-  "2026-12-23": 3
+  "2026-12-24": 3
  },
  "last": {
-  "slot:wealth-fresh": "2026-12-22T01:26+09:00",
-  "slot:flow-check": "2026-12-22T01:26+09:00",
   "radar:flow": "2026-12-23T04:06+09:00",
   "lag:MU": "2026-12-23T00:52+09:00",
   "stance:MU": "2026-12-23T00:52+09:00",
   "stack:council-shift:2026-W52": "2026-12-23T00:52+09:00",
-  "radargold:rdef": "2026-12-22T01:26+09:00",
-  "slot:fresh-ready-feed": "2026-12-21T11:25+09:00",
-  "slot:wealth-trigger-watch": "2026-12-21T11:25+09:00",
-  "slot:top100-earn-watch": "2026-12-21T11:25+09:00",
-  "slot:top100-quotes": "2026-12-22T01:26+09:00",
-  "slot:flow-late": "2026-12-22T01:26+09:00",
-  "slot:toss-kr-flow": "2026-12-22T01:26+09:00",
-  "slot:seoks-flow-sync": "2026-12-22T03:49+09:00",
-  "slot:report-card": "2026-12-22T03:49+09:00",
-  "slot:wealth-ports-watch": "2026-12-22T03:49+09:00",
   "slot:brief-clean-x": "2026-12-23T07:40+09:00",
   "etf:HANARO": "2026-12-22T18:59+09:00",
   "stack:brief-shape": "2026-12-22T18:59+09:00",
   "slot:radar-api-card": "2026-12-23T04:06+09:00",
   "slot:brain-imp": "2026-12-23T07:40+09:00",
   "slot:brief-fringe-src": "2026-12-23T07:40+09:00",
-  "slot:brain-recall": "2026-12-23T07:40+09:00"
+  "slot:brain-recall": "2026-12-23T07:40+09:00",
+  "slot:brain-pack-research": "2026-12-24T07:52+09:00",
+  "slot:fresh-ready": "2026-12-24T10:52+09:00",
+  "slot:radar-watch": "2026-12-24T10:52+09:00",
+  "slot:core-fresh": "2026-12-24T10:52+09:00",
+  "slot:criteria-judge": "2026-12-24T10:52+09:00",
+  "slot:fresh-propagate": "2026-12-24T13:10+09:00",
+  "slot:research-hub": "2026-12-24T13:10+09:00",
+  "slot:top100-px": "2026-12-24T13:10+09:00",
+  "slot:ui-probe-brief": "2026-12-24T13:10+09:00",
+  "slot:wealth-ports-watch": "2026-12-24T13:10+09:00"
  }
 }

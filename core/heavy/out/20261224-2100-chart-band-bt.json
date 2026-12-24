@@ -1,0 +1,22 @@
+{
+ "id": "20261224-2100-chart-band-bt",
+ "name": "chart-band-bt",
+ "by": "새 기준 찾기 스레드 — 차트 시그널 단계 경계",
+ "where": "actions",
+ "start": "2026-12-24T20:58:02+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 771,
+ "tail": [
+  "2025 25855",
+  "2026 23402",
+  "23 {'fix': True, 'rank': True, 'both': False} 711s"
+ ],
+ "paths": [
+  "chart/db/band_bt"
+ ],
+ "files": [
+  "chart/db/band_bt/result.json"
+ ],
+ "end": "2026-12-24T21:10:52+09:00"
+}

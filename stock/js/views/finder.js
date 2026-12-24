@@ -52,7 +52,7 @@ function readOpt() {
   const p = (id) => $(`${id} button[aria-pressed="true"]`, root)?.dataset.v;
   return { targetCagr: v('#fTarget') || 10, maxMdd: Math.abs(v('#fMdd')) || 20, maxTurnover: Math.max(0, v('#fTurn')) || 0, years: +p('#fYears') || 15, market: p('#fMkt') || 'US', allowLev: $('#fLev', root).checked };
 }
-function turnHint(v) {
+export function turnHint(v) {
   if (!v) return '비우면 제한 없음 · 100% = 1년에 전체를 한 번 바꾸는 정도';
   return v >= 150 ? '매달 바꾸는 규칙까지' : v >= 80 ? '1년에 전체를 한 번 바꾸는 정도까지' : v >= 35 ? '분기~반기에 조금씩 바꾸는 규칙까지' : '거의 매매하지 않는 규칙만';
 }
@@ -125,11 +125,11 @@ function spark(values, w = 120, h = 34) {
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 }
 /** 그대로 따라 할 수 있는 행동 규칙 + 과거에 몇 번 사고팔았나 + 지금 상태 */
-function ruleBlock(c, halfY) {
+export function ruleBlock(c, halfY) {
   const r = candRule(c);
   const yrs = Math.round(((c.values?.length || 1) - 1) / 12) || halfY * 2;
   const stat = c.timing && c.nOut != null && c.timing.signal !== 'each'
-    ? `<p class="rc-stat">지난 ${yrs}년 동안 ${c.nOut ? `피신 <b>${c.nOut}번</b>, 피신해 있던 기간 합계 <b>${c.outMonths}개월</b>` : '한 번도 피신하지 않았어요'}${c.nowIn != null ? ` · <span class="rc-now ${c.nowIn ? 'in' : 'out'}">${fmtYm(c.nowYm)} 말 기준 ${c.nowIn ? '투자하는 때' : '피신해 있을 때'}</span>` : ''}</p>` : '';
+    ? `<p class="rc-stat">지난 ${yrs}년 동안 ${c.nOut ? `대피 <b>${c.nOut}번</b>, 대피해 있던 기간 합계 <b>${c.outMonths}개월</b>` : '한 번도 대피하지 않았어요'}${c.nowIn != null ? ` · <span class="rc-now ${c.nowIn ? 'in' : 'out'}">${fmtYm(c.nowYm)} 말 기준 ${c.nowIn ? '투자하는 때' : '대피해 있을 때'}</span>` : ''}</p>` : '';
   return `<p class="rc-rule">${esc(r.title)}</p>
     <ol class="rc-steps">${r.steps.map((x) => `<li><b>${esc(x.k)}</b><span>${x.fx ? `${formulaHtml(x.fx, esc)}${esc(x.after)}` : esc(x.t)}${x.doc ? metricDocHtml(x.doc, esc) : ''}</span></li>`).join('')}</ol>${stat}`;
 }

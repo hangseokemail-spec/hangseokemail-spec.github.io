@@ -145,8 +145,9 @@ def fire(a, st, rels, metas):
     return 'failed'
 
 
-STATE_WORD = {'fired': '대장 깨움', 'gap': '곧 대장 깨움', 'deferred': '08:45 뒤 대장 깨움(발행 보호 시간)',
-              'capped': '오늘 깨우기 상한 — 정기 처리', 'dry': '시험', 'none': '전달'}
+STATE_WORD = {'fired': '맡을 AI에게 바로 전했어요. 곧 시작해요.', 'gap': '몇 분 안에 맡을 AI에게 전할게요.',
+              'deferred': '지금은 아침 신문을 만드는 시간(화~토 04:20~08:45)이라 08:45가 지나면 전할게요.',
+              'capped': '오늘 바로 전할 수 있는 횟수를 다 썼어요. 말씀은 적어 두었고, 다음 정기 확인 때 처리해요.', 'dry': '시험이에요.', 'none': '전했어요.'}
 
 
 def ack(a, orders, how):
@@ -156,10 +157,10 @@ def ack(a, orders, how):
         chat = load(os.path.join(a.state, 'union_relay.json'), {}).get('chat_id')
         if not chat:
             return 'no-chat'
-        lines = [f'받음 · {now():%H:%M} · 작업실 명령 {len(orders)}건']
+        lines = [f'받음 · {now():%H:%M} · 작업실에서 시키신 일 {len(orders)}건을 받았어요.']
         for o in orders:
-            lines.append(f'→ {o.get("project") or "새 일"} · 대장 {o.get("lead_name") or o.get("lead")}: {o["text"][:80]}')
-        lines.append(STATE_WORD.get(how, '대장 깨우기가 지금 안 돼 다시 해 볼게요(장부 지시서에는 남김).'))
+            lines.append(f'· {o.get("project") or "새 일"}: {o["text"][:80]}\n  맡는 AI: {o.get("lead_name") or o.get("lead")}')
+        lines.append(STATE_WORD.get(how, '지금은 전하지 못했어요. 말씀은 적어 두었고 다시 전해 볼게요.'))
         r = UR.send(chat, '\n'.join(lines))
         return 'ok' if r.get('ok') else 'fail'
     except Exception as e:  # noqa: BLE001

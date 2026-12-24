@@ -35,7 +35,9 @@ COMMON_N = 30           # Active ETF 공통 보유 상위 몇 개
 BASKET = ["SPY", "VOO", "VTI", "QQQ", "DIA", "IWM", "RSP", "SMH", "SOXX", "XLK", "XLF", "XLV", "XLE", "XLI", "XLY", "XLP",
           "XLU", "XLB", "XLC", "XLRE", "TLT", "IEF", "SHY", "HYG", "LQD", "GLD", "SLV", "USO", "IBIT", "ARKK", "SCHD",
           "VIG", "TQQQ", "SOXL", "EFA", "EEM"]
-NOT_STOCK = {"USD", "KRW", "CASH", "ETF", "AI", "N-A"}
+NOT_STOCK = {"USD", "KRW", "CASH", "ETF", "AI", "N-A",
+             "KODEX", "TIGER", "KBSTAR", "KOSEF", "HANARO"}   # 국내 ETF 상표(12/24: 'KODEX 200' 같은 이름의 첫 낱말이 티커로 들어갔음)
+KR_BRAND = NOT_STOCK | {"RISE", "ACE", "SOL", "PLUS", "KIWOOM", "TIME", "1Q", "WON"}   # 뒤에 이름이 이어질 때만 국내 ETF로 본다(혼자면 미국 티커일 수 있음)
 
 
 def jload(p, default=None):
@@ -90,11 +92,17 @@ def _from_port(p):
         if isinstance(h, dict):
             out.append(h.get("ticker"))
     for k in ("in", "add"):
-        for z in p.get(k) or []:
+        v = p.get(k) or []
+        if isinstance(v, str):   # 12/24: 'in'이 글자 하나짜리 문자열이면 글자마다 티커로 읽혀 E·G·R 같은 가짜가 들어갔음
+            v = [v]
+        for z in v:
             if isinstance(z, dict):
                 out.append(z.get("ticker") or z.get("key"))
             elif isinstance(z, str):
-                out.append(z.split()[0].split("(")[0] if z.split() else z)
+                w0 = z.split()
+                if len(w0) > 1 and w0[0].upper() in KR_BRAND:
+                    continue
+                out.append(w0[0].split("(")[0] if w0 else z)
     return out
 
 

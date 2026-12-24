@@ -151,6 +151,7 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
 > - 기자·의장·바깥 AI의 의견을 '한쪽에서는, 다른 쪽에서는' 하고 늘어놓지 않는다. 반대 근거는 인정하고 답한다. 짜임은 현상 → 원인 → 평가 → 반대 근거와 답 → 내일 볼 것.
 > - 말투 때문에 근거에 없는 단정이나 새 판단을 넣지 않는다. 확신의 세기는 판단 칸(stance·확률)과 같게 둔다. 사고팔라는 말은 넣지 않는다.
 > - `cal_look`·`desk_reads`·`signals`처럼 사실을 전하는 칸은 기사체(2절)다.
+> - **되풀이된 실수(12/24 판)**: 주식 쪽 조건은 맞았고 금리 쪽은 어긋났다 → 주식 조건은 충족됐지만 금리 조건은 충족되지 않았다 · 어제 꼽은 시한은 바로잡는다 → 시한을 꼽았던 어제 설명은 바로잡는다 · ~ 여부가 고비다 → 관건이다 · 분명한 것은 ~라는 사실이다 → 하려는 말을 바로 쓴다 · (조건판) ~라는 해석을 고친다 → 판단을 바꾼다.
 > - 다 쓰면 편집장이 스스로 소리 내어 읽듯 한 번 다시 읽고 `python3 core/polish/plain.py --warn-only H/front.json H/brief.json`에 걸린 문장을 고친 뒤 윤문으로 넘긴다. 윤문 기자의 자리와 기간은 RUN-front 5-1절과 같다.
 
 **판이 먼저다**: 08:12가 되면 된 것만 넣고, 하나도 안 됐으면 원래 원고 그대로 낸다. 08:18 마지막 푸시와 08:20 잠금은 늦추지 않는다.
@@ -182,6 +183,7 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
 3. `core/seokonomy/cards/` 커밋·푸시(신원 `hangseokemail-spec`, `git pull --rebase` 먼저). 시험 모드 판은 카드를 쓰지 않는다.
 
 ## 4-2. 다른 앱이 본 것 읽기 (08:20 잠금 뒤 → 08:40, 12/24 판부터 · 석스님 12/23 "무조건 수용은 아니고 일단 이런 정보가 있다는건 서로 알 수 있게")
+- 실적·매크로 발표·지수 종가 같은 **사실**은 쓰기 전에 봐도 된다: `python3 core/share/facts.py tell <다룰 티커들> --as brief`(**꼭 한 번**, 받은 기록이 `core/share/seen/told/`에 남으니 함께 커밋. 의견 없음, 모든 앱이 같은 값). 의견은 아래 차례를 지킨다.
 - 오늘 판을 잠근 **뒤에** 읽는다. 그날 판과 소식 순서는 이것 때문에 바뀌지 않는다(한 달 평가 기간의 잣대도 그대로). 규칙은 `core/share/README.md`.
 1. `python3 core/share/board.py read brief --of H/brief.json` (저장을 마친 총평 파일이 있어야 열린다. 그 자리에서 다시 모으므로 오늘 아침 것까지 보인다)
 2. 남길 말이 있을 때만 `python3 core/share/board.py answer brief …`(안 남겨도 된다). 사실이 틀린 곳을 찾았으면 원자료를 확인하고 5-2절(RUN-front 낮 개정판) 길로 고친다.

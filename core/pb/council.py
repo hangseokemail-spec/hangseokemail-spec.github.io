@@ -17,6 +17,9 @@ SEATS = {
     'astra': '반론석. 규칙이 고른 답이 틀렸다면 가장 그럴듯한 이유를 찾는다. 찾지 못하면 찾지 못했다고 한다.',
     'neon': '근거석. 세 앱이 댄 근거가 그 판정을 정말 뒷받침하는지, 같은 사실을 두 번 세지 않았는지, 말하는 기간이 서로 다른 것을 의견 차이로 잘못 읽지 않았는지 본다.',
 }
+# "기다리세요"는 무엇을 기다리는지로 나눠 말한다(12/24 석스님이 카드에서 "이유별로 나누기"). 답과 채점은 wait 하나 그대로이고 말만 다르다.
+# 이유는 펀더멘털 줄의 why: price 가격, moat 두 AI의 어닝콜 확인, quality 매출·이익률·현금 항목. pb/app.js의 WAITS와 같은 말
+WAITS = {'price': '가격을 기다리세요', 'moat': '어닝콜을 기다리세요', 'quality': '실적을 기다리세요'}
 WORDS = {'entry': {'buy': '사세요', 'wait': '기다리세요', 'avoid': '사지 마세요', 'unknown': '답을 미룹니다'},
          'holder': {'hold': '계속 가져가세요', 'trim': '일부만 파세요', 'sell': '파세요', 'unknown': '답을 미룹니다'}}
 OPINIONS = {k: [x for x in v if x != 'unknown'] for k, v in WORDS.items()}
@@ -92,7 +95,7 @@ def fallback(subject, signals, d):
         if d['answer'] == 'wait' and len(d['shut']) > 1:
             line = ', '.join(policy.NAME[k] for k in d['shut']) + ' 양쪽이 모두 좋아질 때까지 기다립니다.' if len(d['shut']) == 2 else '세 가지가 모두 좋아질 때까지 기다립니다.'
         elif d['answer'] == 'wait':
-            line = first[0] if first else d['why']
+            line = first[0] if first and not d['engines'][d['lead']].get('moat') else d['why']
         elif lead['verdict'].get(d['kind']) != d['answer']:   # 따른 앱의 말과 답의 세기가 다르면 그 앱의 문장을 앞세우지 않는다
             line = d['why']
         else:

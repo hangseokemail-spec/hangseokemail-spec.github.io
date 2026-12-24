@@ -181,17 +181,22 @@ def main():
         assert len(sheets(nd)) == 3 and '오류가 풀렸습니다' in sheets(nd)[-1] and s.get('전환 대기') and not s.get('판정 오류'), sheets(nd)
 
     def trip_midweek():
-        # 주중 급락으로 '평시 −30%'가 새로 켜짐 → 한 줄 한 번, 그 주 주문표에도 같은 줄
+        # 주중 급락으로 '평시 −30%'(실전 시작 12/21 종가 뒤 고점부터, 12/24 석스님)가 새로 켜짐 → 한 줄 한 번, 그 주 주문표에도 같은 줄
         b, out, nd = fresh('trip', start)
-        drop = {t: -0.05 for t in ('SMH', 'QQQ', 'XLV', 'XLP', 'USMV')}
+        drop = {t: -0.14 for t in ('SMH', 'QQQ', 'XLV', 'XLP', 'USMV')}
+        make_px(b + '/px', '2026-12-22', drift=drop)
+        run(b + '/px', '2026-12-23T06:55', out, nd)
+        x = json.load(open(out))['v2']['틀릴 조건']
+        sh = sheets(nd)     # 이만큼 빠지면 ②(SPY보다 뒤짐)는 켜져 한 줄 나감 — ①은 아직
+        assert len(sh) == 1 and '새로 켜짐: ②' in sh[0] and '①' not in sh[0] and x['모델 고점 대비 %'] < -30 < x['실전 시작 뒤 모델 낙폭 %'], ('전체 고점 −30%로는 안 켜짐', sh, x)
         make_px(b + '/px', '2026-12-23', drift=drop)
         run(b + '/px', '2026-12-24T06:55', out, nd)
         sh = sheets(nd)
-        assert len(sh) == 1 and '새로 켜짐: ①' in sh[0] and '주문 아님' in sh[0], sh
-        make_px(b + '/px', '2026-12-24', drift=drop)
+        assert len(sh) == 2 and '새로 켜짐: ①' in sh[1] and '주문 아님' in sh[1], sh
+        make_px(b + '/px', '2026-12-24', drift=drop, mult={(t, '2026-12-24'): 0.58 / 0.44 for t in drop})   # 12/24는 제자리
         run(b + '/px', '2026-12-25T06:55', out, nd)
         sh = sheets(nd)
-        assert len(sh) == 2 and '틀릴 조건 켜짐: ①' in sh[1] and '축 70' not in sh[1], sh[-1]
+        assert len(sh) == 3 and '틀릴 조건 켜짐: ①' in sh[2] and '축 70' not in sh[2], sh[-1]
 
     def missing_one():
         b, out, nd = fresh('miss', start)

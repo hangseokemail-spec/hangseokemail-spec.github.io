@@ -29,24 +29,24 @@
    "name": "seoks-app-upload",
    "src": "core/skills/seoks-app-upload/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "54dd51cc68e0",
-   "bytes": 17158,
+   "sha": "aebfd74aa462",
+   "bytes": 17398,
    "accounts": "B"
   },
   {
    "name": "seoks-aws-server",
    "src": "core/skills/seoks-aws-server/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "820fe5821451",
-   "bytes": 15045,
+   "pan": "2026-12-24",
+   "sha": "21cd4785540e",
+   "bytes": 15590,
    "accounts": "AB"
   },
   {
    "name": "seoks-cli-agents",
    "src": "core/skills/seoks-cli-agents/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "367063ed411a",
-   "bytes": 4607,
+   "pan": "2026-12-24",
+   "sha": "f548cba3e2e4",
+   "bytes": 5906,
    "accounts": "AB"
   },
   {
@@ -60,9 +60,9 @@
   {
    "name": "seoks-design",
    "src": "core/skills/seoks-design/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "4210282e327a",
-   "bytes": 12725,
+   "pan": "2026-12-24",
+   "sha": "bd09d89e082c",
+   "bytes": 14008,
    "accounts": "AB"
   },
   {
@@ -92,17 +92,17 @@
   {
    "name": "seoks-hq-contact",
    "src": "core/skills/seoks-hq-contact/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "4054aa2b043d",
-   "bytes": 7813,
+   "pan": "2026-12-24",
+   "sha": "8c91b349ac12",
+   "bytes": 8196,
    "accounts": "AB"
   },
   {
    "name": "seoks-hub-register",
    "src": "core/skills/seoks-hub-register/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "d99d25b5ec22",
-   "bytes": 8934,
+   "sha": "7b7c914b042e",
+   "bytes": 8975,
    "accounts": "AB"
   },
   {
@@ -124,9 +124,9 @@
   {
    "name": "seoks-storage",
    "src": "core/skills/seoks-storage/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "9b03d29d74eb",
-   "bytes": 4391,
+   "pan": "2026-12-24",
+   "sha": "aa4a8203a1cd",
+   "bytes": 4454,
    "accounts": "AB"
   },
   {
@@ -181,8 +181,8 @@
    "name": "seoks-handover",
    "src": "core/b/skills/seoks-handover/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "1cd374ea5d41",
-   "bytes": 6009,
+   "sha": "4e495d95b8aa",
+   "bytes": 6061,
    "accounts": "B"
   }
  ]

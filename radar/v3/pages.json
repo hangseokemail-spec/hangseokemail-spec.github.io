@@ -1,6 +1,6 @@
 {
  "v": 1,
- "about": "실적 레이더 새 형식(회사 7탭) 주소 — 티커 → 페이지. 탭: #p1 실적 · #p4 어닝콜 · #p6 선 · #p7 면",
+ "about": "실적 레이더 새 형식(회사 9탭) 주소 — 티커 → 페이지. 탭: #p1 한눈에 · #p4 경영진 발언 · #p6 공급사·고객사 · #p7 산업 연결도",
  "pages": {
   "005930.KS": {
    "url": "/radar/v3/c/005930.KS.html",
@@ -36,6 +36,11 @@
    "url": "/radar/v3/c/ADI.html",
    "fq": "FY2026Q4",
    "call_date": "2026-11-24"
+  },
+  "ALNY": {
+   "url": "/radar/v3/c/ALNY.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
   },
   "AMAT": {
    "url": "/radar/v3/c/AMAT.html",
@@ -162,6 +167,11 @@
    "fq": "FY2026Q3",
    "call_date": "2026-11-09"
   },
+  "CGNX": {
+   "url": "/radar/v3/c/CGNX.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-04"
+  },
   "CI": {
    "url": "/radar/v3/c/CI.html",
    "fq": "FY2026Q3",
@@ -286,6 +296,11 @@
    "url": "/radar/v3/c/HSBC.html",
    "fq": "FY2026Q3",
    "call_date": "2026-10-27"
+  },
+  "HTFL": {
+   "url": "/radar/v3/c/HTFL.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-12"
   },
   "IBM": {
    "url": "/radar/v3/c/IBM.html",
@@ -432,6 +447,11 @@
    "fq": "FY2027Q2",
    "call_date": "2026-12-01"
   },
+  "NTRA": {
+   "url": "/radar/v3/c/NTRA.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-05"
+  },
   "NVDA": {
    "url": "/radar/v3/c/NVDA.html",
    "fq": "FY2027Q3",
@@ -486,6 +506,11 @@
    "url": "/radar/v3/c/PM.html",
    "fq": "FY2026Q3",
    "call_date": "2026-10-21"
+  },
+  "PODD": {
+   "url": "/radar/v3/c/PODD.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-04"
   },
   "PSTG": {
    "url": "/radar/v3/c/PSTG.html",

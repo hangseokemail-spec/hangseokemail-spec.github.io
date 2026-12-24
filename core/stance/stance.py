@@ -60,6 +60,11 @@ SEATS = (('gpt', '아스트라', '반론', 'gpt-6.3-astra'), ('gemini', '네온'
 INDEXES = ('S&P500', '나스닥100')   # index_moves가 내는 칸
 MEASURABLE = ('SPY', 'QQQ', '^GSPC', '^NDX', 'vix', '^vix', 'hy', 'fg', 'a50', 'dgs10', 'dgs2')   # invalid_if what — measure_now가 읽는 것
 PROMPT_MAX = 60000   # 자리 요청 재료 글자 한도 — 넘으면 실적 카드부터 줄임(중간에서 자르지 않음)
+REQUIRED = ('gpt', 'gemini')   # 프로젝트 지침: Fable(최종 판단)·아스트라·네온이 반드시 앉음 — 평소 회차는 하나라도 빠지면 '잠정'(판단은 내되 확정·반영만 미룸).
+#   12/24 13:42 석스님(급한 날 카드 답): "일단 남은 위원끼리 확정하고.. 향후 다른 ai의 의견을 받아서 전체 의견이 달라진다면 나한테 바로 알리고 수정한거 올리면 됨"
+#   → 급한 날(±2.5%·무효 조건)은 남은 위원끼리 확정 + recheck(빠진 위원), 돌아온 회차에서 국면·방향이 달라지면 '[대세 고침]' 카드(텔레그램), 같으면 카드 없음
+PENDING_DAYS = 14    # 다 못 본 결론(잠정·recheck)을 찾아 거슬러 보는 날 수 — 확정될 때까지 다음 회차가 다시 엶
+STALE_H = 72         # 처음 잠정 뒤 이 시간이 지나거나 잠정이 2번 이어지면 전략실에 경보(시간만으로 확정하지는 않음)
 SECTORS = ('XLK', 'SMH', 'XLC', 'XLY', 'XLF', 'XLI', 'XLE', 'XLV', 'XLP', 'XLU', 'XLB', 'XLRE')
 
 
@@ -349,6 +354,51 @@ def opened(hub, day):
     return load(sdir(hub, 'open', f'{day}.json'))
 
 
+def provisional_before(hub, day, same=False):
+    """다 못 본 마지막 결정 — day 앞(same이면 그날도) PENDING_DAYS일 안의 가장 최근 결정이 잠정(provisional)이거나
+    급한 날 확정하며 빠진 자리를 남긴 것(recheck)이면 그 결정(dict), 아니면 None. 확정될 때까지 매 회차가 다시 엶(기간이 지나도 풀리지 않게 넉넉히)."""
+    d0 = dt.date.fromisoformat(day)
+    for i in range(0 if same else 1, PENDING_DAYS + 1):
+        lg = load(sdir(hub, 'log', f'{(d0 - dt.timedelta(days=i)).isoformat()}.json'))
+        if isinstance(lg, dict):
+            return lg if (lg.get('provisional') or lg.get('recheck')) else None
+    return None
+
+
+def provisional_run(hub, day):
+    """day 앞으로 이어진 잠정 결정 수와 그 첫 날."""
+    d0, n, first = dt.date.fromisoformat(day), 0, None
+    for i in range(0, PENDING_DAYS + 1):
+        lg = load(sdir(hub, 'log', f'{(d0 - dt.timedelta(days=i)).isoformat()}.json'))
+        if not isinstance(lg, dict):
+            continue
+        if not lg.get('provisional'):
+            break
+        n, first = n + 1, lg.get('day')
+    return n, first
+
+
+def emergency(op):
+    """급한 날(지수 ±BIG%·무효 조건 닿음) — 자리가 빠져도 남은 위원끼리 확정(12/24 석스님), 빠진 위원은 recheck로 남겨 돌아오면 다시 봄.
+    무효 조건은 check가 남긴 논리값(inv_hit)으로 봄 — 옛 기록만 why 글로."""
+    op = op or {}
+    inv = op['inv_hit'] if 'inv_hit' in op else any(str(w).startswith('무효 조건') for w in op.get('why') or [])
+    return _big(op.get('moves')) or bool(inv)
+
+
+def _alarm(hub, name, what, todo, t):
+    sys.path.insert(0, os.path.join(hub, 'core', 'wealth'))
+    import wbase as B  # noqa
+    return B.task_file(hub, 'hq', f'{name}-{t:%m%d}', f"""# 대세 협의체 — {what} ({t:%Y-%m-%d %H:%M})
+- 보낸 곳: 서버 core/stance/stance.py(자동) · 받는 곳: hq · 급함: 즉시 · 종류: 경보
+- {what}.
+- 할 일: {todo}
+
+## 막힌 것
+없음
+""", t)
+
+
 def _big(mv):
     """지수 큰 날인가 — 지수 두 칸만 봄(다른 항목이 섞여도 지수 급변으로 치지 않음)."""
     return any(isinstance(v, dict) and v.get('chg') is not None and abs(v['chg']) >= BIG for v in ((mv or {}).get(k) for k in INDEXES))
@@ -405,11 +455,23 @@ def check(hub, t=None, day=None, force=None, dry=False, L=None):
     if big:
         why.append('실적 큰 날: ' + ' · '.join(f"{x['t']}" + (f"({x['reported'][5:]} 장 뒤 발표)" if x.get('reported') else '') + (f" {x['move']:+.1f}%" if x.get('move') is not None else '')
                                            + (f" 안내 {x['guide_gap']:+.1f}%" if x.get('guide_gap') is not None else '') for x in big))
+    pv = provisional_before(hub, day.isoformat(), same=True)
+    if pv:
+        why.append(f"{'잠정 결론' if pv.get('provisional') else '급한 날 빠진 자리'} 다시 확정: log/{pv['day']}.json"
+                   f"(빠진 자리 {', '.join(pv.get('missing') or pv.get('recheck') or [])})")
+        n, first = provisional_run(hub, day.isoformat())
+        try:
+            old = (t - dt.datetime.fromisoformat(f'{first}T07:00+09:00')).total_seconds() / 3600 if first else 0
+        except ValueError:
+            old = 0
+        if not dry and (n >= 2 or old >= STALE_H):
+            _alarm(hub, '대세-잠정-길어짐', f'대세 결론이 {n}번 잠정({first}부터 {old:.0f}시간) — 앱은 그 앞 확정 판단을 그대로 씀',
+                   '네온 자리를 먼저 살려(한도·CLI) 다시 소집. 앞 확정 판단의 valid_until이 지났거나 무효 조건에 닿았으면 그 판단에 기댄 새 자동 반영을 멈출지 정함. 시간만으로 잠정을 확정하지 않음', t)
     if t.weekday() == 5 and not why:
         why.append('토요일 정기(포트 협의체 앞)')
     if force:
         why.append(f'손으로 열기: {force}')
-    rec = {'day': day.isoformat(), 'checked_at': stamp(t), 'moves': mv, 'why': why, 'earn_big': big, 'radar_wait': wait}
+    rec = {'day': day.isoformat(), 'checked_at': stamp(t), 'moves': mv, 'why': why, 'earn_big': big, 'radar_wait': wait, 'inv_hit': bool(inv)}
     if not why:
         print(f'대세 협의체 {day}: 열지 않음 — ' + ' · '.join(f"{k} {v['chg']:+.2f}%" if v.get('chg') is not None else f'{k} 없음'
                                                        for k, v in mv.items()))
@@ -898,6 +960,26 @@ def decide(hub, day, t=None, force=False, dry=False):
         write(sdir(hub, 'seats', f'{day}.json'), {'day': day, 'at': stamp(t), 'seats': seats})
     note = ('' if ok else f"레이더 콜 풀이 대기: {', '.join(miss)} — 숫자·가이던스만으로 정하고 log에 '콜 풀이 대기'로 적는다. ")
     rel = f'core/stance'
+    gone = [n for w, n, _r, _m in SEATS if w in REQUIRED and (seats.get(w) or {}).get('state') != '참석']
+    prov = bool(gone) and not emergency(op)   # 급한 날은 남은 위원끼리 확정(12/24 석스님)
+    if gone:   # 잠정으로 가기 전에 다른 PC에서 그 자리를 먼저 다시 불러 봄
+        note += ("빠진 자리를 먼저 다시 부른다(seoks-cli-agents): " + ("아스트라는 집 PC → 학교 PC(생명과학연구실) 순서로 codex에 같은 물음(`core/stance/ask/" + day + ".md`)을 하고 "
+                 f"답을 `{rel}/seats/{day}.json`의 gpt 칸(state '참석', by 'codex@집|학교')에 넣는다. " if '아스트라' in gone else '')
+                 + ("네온은 집 PC agy로만 부른다(학교 PC agy엔 투자 내용을 보내지 않음 — 학교 보안 프로그램). " if '네온' in gone else '')
+                 + "다시 불러 모두 앉았으면 잠정이 아니라 평소대로 확정한다. ")
+    pv = provisional_before(hub, day)
+    if pv and prov:
+        note += f"앞 회차의 잠정 결론 `{rel}/log/{pv['day']}.json`이 있지만 이번에도 꼭 앉을 자리가 빠져 **잠정을 이어 간다**(changed에 '잠정 유지 — {pv['day']}부터' 한 줄). "
+    elif pv:
+        note += f"앞 회차의 다 못 본 결론 `{rel}/log/{pv['day']}.json`을 함께 읽고, 이번에 확정한다(유지·수정 어느 쪽이든 changed에 '잠정 {pv['day']} → 확정' 한 줄). "
+
+    if prov:
+        note += (f"**꼭 앉아야 할 자리({', '.join(gone)})가 빠졌다 — 이번 결론은 잠정이다.** `{rel}/current.json`은 고치지 않고 `{rel}/log/{day}.json` 한 파일만 쓰며, "
+                 f"거기에 \"provisional\": true, \"missing\": {json.dumps(gone, ensure_ascii=False)}를 더한다. 서버는 잠정 결론을 앱 비중·매수·매도 답에 반영하지 않고, 다음 회차가 다시 열어 확정한다. ")
+    if gone and not prov:
+        note += (f"다시 불러도 {', '.join(gone)}이 빠지면, 급한 날(지수 ±{BIG}% 또는 무효 조건)이라 **남은 위원끼리 확정한다**(석스님 12/24) — 평소대로 두 파일을 쓰고 "
+                 f"\"recheck\": {json.dumps(gone, ensure_ascii=False)}를 더하며, changed 끝에 '(빠진 위원: {', '.join(gone)} — 돌아오면 다시 봄)'을 붙인다. ")
+    two = f'`{rel}/log/{day}.json` 한 파일만' if prov else f'`{rel}/current.json`과 `{rel}/log/{day}.json` 두 파일만'
     title = f'대세 협의체 결정 {day}'
     body = f"""# {title} (자동 — 서버 core/stance/stance.py decide)
 - 보낸 곳: hq(서버 코드)
@@ -908,9 +990,10 @@ def decide(hub, day, t=None, force=False, dry=False):
 - 상한: 웹 검색 3회 · 계정 B 사용량 약 4% 안 · API 0
 - 자리: {', '.join(came) or '없음'} 참석 · {len(SEATS) - len(came)}자리 불참
 - 할 일: 먼저 `core/future/MOTTO.md`(석스님의 기본 모토)를 읽는다. JUDGE.md 17절대로 Fable 자리가 시장 대세를 정한다. 허브 `{rel}/dossier/{day}.md`(재료 — 펀더는 실적 레이더 중심)·`{rel}/seats/{day}.json`(자리 의견, '불참'이면 그 자리 없이)·`{rel}/current.json`(지금 대세)을 읽고, 자리 의견은 받되 독립으로 판단한다. {note}
-  **`{rel}/current.json`과 `{rel}/log/{day}.json` 두 파일만** 같은 내용으로 쓴다: {{"day":"{day}","at","by":"fable"|"opus×2","phase":"{'|'.join(PHASES)}","direction":"{'|'.join(DIRS)}","conf":정수,"changed":"바뀐 점 한 줄(유지면 '유지 — 까닭')","why":{{"fund","senti","macro","all"}},"valid_until":"YYYY-MM-DD","invalid_if":[{{"what":"SPY|QQQ|^GSPC|^NDX|vix|hy|fg|a50|dgs10","op":"<|>","value":숫자,"text":"쉬운 말"}}],"confirm_if":["…"],"alarm":"","seats":{{"gpt":"한 줄","gemini":"한 줄","muse":"한 줄"}},"next":"다음 협의체(토 07:00 정기 또는 조건)"}}.
-  invalid_if는 코드가 재는 숫자 2~4개(stance.py measure_now가 읽는 what만). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2'. 행동 요령·트리거·알림·화면은 건드리지 않는다 — 반영은 서버 apply가 낸 다음 일감(Opus).
+  **{two}** 같은 내용으로 쓴다: {{"day":"{day}","at","by":"fable"|"opus×2","phase":"{'|'.join(PHASES)}","direction":"{'|'.join(DIRS)}","conf":정수,"changed":"바뀐 점 한 줄(유지면 '유지 — 까닭')","why":{{"fund","senti","macro","all"}},"valid_until":"YYYY-MM-DD","invalid_if":[{{"what":"SPY|QQQ|^GSPC|^NDX|vix|hy|fg|a50|dgs10","op":"<|>","value":숫자,"text":"쉬운 말"}}],"confirm_if":["…"],"alarm":"","seats":{{"gpt":"한 줄","gemini":"한 줄","muse":"한 줄"}},"next":"다음 협의체(토 07:00 정기 또는 조건)"}}.
+  invalid_if는 코드가 재는 숫자 2~4개(stance.py measure_now가 읽는 what만). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2' — Fable도 꼭 앉는 자리라 이때는 잠정(provisional true, missing에 'Fable', current.json은 그대로). 행동 요령·트리거·알림·화면은 건드리지 않는다 — 반영은 서버 apply가 낸 다음 일감(Opus).
 - 지킬 것: 공개 허브라 보유·계좌·비중을 쓰지 않는다(시장 판단만). 시장 폭 숫자(상승·하락 종목 수·50일선 위 비율)를 글에 쓰면 그 줄의 기준일(dossier '시장 내부' asof)을 함께 적는다 — 판정일보다 앞선 날이면 'MM/DD 기준'으로(12/22 B 지적: 12/18 판정 글에 12/17 줄). 커밋 뒤 `python3 core/stance/stance.py lint --day {day}` 0.
+- 실적·매크로 발표·지수 종가 같은 사실은 판단 전에 `python3 core/share/facts.py tell --as stance`로 꼭 한 번 본다(의견 없음. 받은 기록 `core/share/seen/told/`도 커밋).
 - 결정을 커밋한 **뒤에** 다른 앱이 본 것을 읽는다(`core/share/README.md`): `python3 core/share/board.py read stance --of {rel}/log/{day}.json` → `core/share/seen/` 커밋. 남길 말이 있을 때만 `board.py answer stance …`(`core/share/answers/` 커밋). 이것 때문에 방금 낸 결정을 바꾸지 않는다.
 
 ## 막힌 것
@@ -924,6 +1007,12 @@ def decide(hub, day, t=None, force=False, dry=False):
     op['task'] = os.path.relpath(p, hub) if p else op.get('task') or '이미 있음'
     op['decided_ask_at'] = stamp(t)
     op['seats_came'] = came
+    op['provisional'] = gone if prov else []    # 다시 돌 때마다 새로 적음(옛 잠정 표시가 남지 않게)
+    op['recheck'] = gone if (gone and not prov) else []
+    # 급한 날 빠진 위원 없이 확정한 결론을, 그 위원이 돌아온 이번 회차가 다시 봄 — 국면·방향이 달라지면 카드가 '[대세 고침]'으로 바로 알림, 같으면 카드 없음
+    op['revisit'] = ({'day': pv['day'], 'phase': pv.get('phase'), 'direction': pv.get('direction'), 'missing': pv.get('recheck')}
+                     if pv and pv.get('recheck') and not gone else None)
+    op['cur_before'] = load(sdir(hub, 'current.json'), {}) or {}   # 잠정 회차에 current가 바뀌면 apply가 되돌림
     write(sdir(hub, 'open', f'{day}.json'), op)
     print(f'{day}: 결정 일감 {"씀" if p else "이미 있음"} · 참석 {len(came)}/{len(SEATS)}')
     return op
@@ -960,9 +1049,21 @@ def lint(hub, day=None):
         lg = load(sdir(hub, 'log', f'{day}.json'))
         if not isinstance(lg, dict):
             bad.append(f'log/{day}.json 없음·못 읽음')
+        elif lg.get('provisional'):   # 잠정은 current를 안 바꿈 — log 모양 + 빠진 자리가 기록과 같은지 + current가 그대로인지
+            bad = [x for x in bad if x != 'day'] + bad_fields(lg)
+            if lg.get('provisional') is not True:
+                bad.append('provisional(true)')
+            if lg.get('day') != day:
+                bad.append('log day')
+            want = (opened(hub, day) or {}).get('provisional')
+            if not lg.get('missing') or (want and sorted(lg['missing']) != sorted(want)):
+                bad.append(f"missing(빠진 자리 {', '.join(want or []) or '?'})")
+            before = (opened(hub, day) or {}).get('cur_before')
+            if before is not None and before != cur:
+                bad.append('잠정인데 current.json이 바뀜')
         elif any(lg.get(k) != cur.get(k) for k in ('day', 'phase', 'direction', 'conf', 'valid_until', 'invalid_if')):
             bad.append(f'current와 log/{day}가 다름')
-        if cur.get('day') != day:
+        if cur.get('day') != day and not (isinstance(lg, dict) and lg.get('provisional')):
             bad.append('day')
     print('대세 모양: ' + ('좋음' if not bad else '고칠 것 ' + ', '.join(bad)))
     return len(bad)
@@ -981,6 +1082,19 @@ def apply(hub, L, day, t=None, dry=False):
     op = opened(hub, day) or {}
     dec = load(sdir(hub, 'log', f'{day}.json'))
     if not dec:
+        return None
+    if not dec.get('provisional') and dec.get('by') not in (None, 'fable'):   # Fable도 꼭 앉는 자리 — Opus 둘이 대신 정한 것은 잠정
+        op = dict(op, provisional=['Fable'])
+    if dec.get('provisional') or op.get('provisional'):   # 잠정 — 앱 비중·매수·매도 답·카드에 반영하지 않음(다음 회차가 확정)
+        # 서버가 직접 지킴(12/24 아스트라): 기록(open)이 잠정인데 log에 표시가 빠졌거나, current.json까지 바뀌었으면 되돌리고 경보
+        before = op.get('cur_before')
+        cur = load(sdir(hub, 'current.json'), {}) or {}
+        if not dry and before is not None and before != cur:
+            write(sdir(hub, 'current.json'), before)
+            _alarm(hub, '대세-잠정인데-current-바뀜', f'{day} 잠정 회차에서 current.json이 바뀌어 서버가 되돌림', 'log만 쓰게 한 결정 일감을 다시 보고, 되돌린 current가 맞는지 확인', t)
+        if not dry and not dec.get('provisional'):
+            _alarm(hub, '대세-잠정표시-빠짐', f'{day} 네온이 빠진 잠정 회차인데 log에 provisional이 없음 — 반영을 멈춤', f'core/stance/log/{day}.json에 "provisional": true와 missing을 넣음(판단은 바꾸지 않음)', t)
+        print(f"{day}: 잠정 결론(빠진 자리 {', '.join(dec.get('missing') or op.get('provisional') or [])}) — 반영·카드 안 함")
         return None
     if {'phase', 'direction'} & set(bad_fields(dec)):   # 국면·방향이 틀이 아니면 행동 요령·카드로 넘기지 않음
         print(f'{day}: 결정 모양이 틀림({", ".join(bad_fields(dec))}) — 반영·카드 멈춤')
@@ -1043,6 +1157,10 @@ def card(hub, L, day, t=None, dry=False, force=False):
         return None
     if op.get('no_card') and not force:   # 늦게 정한 지난 판(12/20 — 12/18 회차): 카드·푸시 안 보냄
         return None
+    rv = op.get('revisit') or {}
+    fixed = bool(rv) and (rv.get('phase'), rv.get('direction')) != (cur.get('phase'), cur.get('direction'))
+    if rv and not fixed and not force:   # 빠졌던 위원이 돌아와 다시 봤는데 전체 의견이 같음 — 따로 알리지 않음(석스님 12/24)
+        return None
     sent = load(os.path.join(L, 'wealth', 'stance', day, 'card.json'), {}) or {}
     todo = load(os.path.join(L, 'wealth', 'stance', day, 'todo.json'))
     late = stamp(t) >= stamp(_when(op.get('applied_at') or cur.get('at'), t) + dt.timedelta(minutes=CARD_WAIT_MIN))
@@ -1056,10 +1174,13 @@ def card(hub, L, day, t=None, dry=False, force=False):
     if sent.get('first') and todo:
         kind = 'table'
     text = card_text(cur, todo) if kind != 'table' else '[대세] 계좌별 지금 할 일 (앞 카드에 이어)\n' + card_text(cur, todo).split('계좌별 지금 할 일', 1)[-1]
+    if fixed and kind != 'table':
+        text = (f"[대세 고침] {rv.get('day')}에 {', '.join(rv.get('missing') or [])} 없이 정한 결론({rv.get('phase')}·{rv.get('direction')})을 "
+                f"빠졌던 위원의 의견까지 받아 다시 봤더니 바뀌었습니다. 고친 결론은 아래와 같습니다.\n") + text
     rid = B.alert_id('stance', day, kind)
     rec = {'id': rid, 'at': stamp(t), 'send_at': stamp(t), 'src': 'stance', 'kind': 'stance', 'target': f'stance:{day}',
-           'level': 'strong' if cur.get('alarm') or ('유지' not in str(cur.get('changed') or '')) else 'mid', 'loud': bool(cur.get('alarm')),
-           'title': f"대세 {cur.get('phase')} · {cur.get('direction')} · 확신 {cur.get('conf')}%",
+           'level': 'strong' if fixed or cur.get('alarm') or ('유지' not in str(cur.get('changed') or '')) else 'mid', 'loud': bool(cur.get('alarm')) or fixed,
+           'title': (f"[대세 고침] {rv.get('phase')}·{rv.get('direction')} → " if fixed else '') + f"대세 {cur.get('phase')} · {cur.get('direction')} · 확신 {cur.get('conf')}%",
            'push': f"{cur.get('changed') or ''} · 근거 펀더/센티/매크로 · 무효 조건 " + ' / '.join(
                str(c.get('text') or '') for c in cur.get('invalid_if') or [] if isinstance(c, dict))[:150],
            'tg': text, 'url': '/wealth/#act'}
@@ -1176,6 +1297,25 @@ def selftest():
     print('selftest 통과')
 
 
+def verify(hub, day, t, dry=False):
+    """재확정 회차가 끝났는지(12/27 14:55 한 번짜리): 네온 참석 · 확정 log · current 일치 · 반영 일감. 안 됐으면 전략실 경보."""
+    op, lg = opened(hub, day) or {}, load(sdir(hub, 'log', f'{day}.json'))
+    cur = load(sdir(hub, 'current.json'), {}) or {}
+    miss = []
+    if '네온' not in (op.get('seats_came') or []):
+        miss.append('네온 참석')
+    if not isinstance(lg, dict) or lg.get('provisional'):
+        miss.append('확정 log')
+    elif cur.get('day') != day:
+        miss.append('current 일치')
+    if not op.get('apply_task'):
+        miss.append('반영 일감')
+    print(f"대세 재확정 {day}: " + ('끝' if not miss else '안 된 것 ' + ', '.join(miss)))
+    if miss and not dry:
+        _alarm(hub, '대세-재확정-안끝남', f"{day} 재확정 회차가 안 끝남({', '.join(miss)})", '28일 09:20 가족 계좌 계산 전에 네온을 다시 불러 확정·반영. 안 되면 계산은 앞 확정 판단으로 하고 그 사실을 보고에 적음', t)
+    return 1 if miss else 0
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
     hub = os.path.abspath(arg('--hub', HUB0))
@@ -1201,6 +1341,8 @@ def main():
         card(hub, L, day, t, dry, force=True)
     elif cmd == 'lint':
         sys.exit(1 if lint(hub, day) else 0)
+    elif cmd == 'verify':
+        sys.exit(verify(hub, day, t, dry))
     elif cmd == 'tick':
         if tick(hub, L, t, dry, arg('--only')) == 'wait' and not dry:
             sys.exit(75)   # 풀 대기 — 실행기 retry가 15분 뒤 다시(jobs.json stance-check)

@@ -96,7 +96,7 @@ SYS_BRIEF = ('너는 미국 기업 실적 콜을 읽고 한국 개인 투자자(
              '한 줄은 완결된 한국어 문장(한다체), 40~80자. 매수·매도 권유 금지. 주어진 자료 밖의 숫자·사실을 지어내지 않는다. '
              'JSON만: {"lines": ["…", "…", "…"], "tag": "수요↑|공급 부족|마진 압박|위험|혼조 중 하나"}')
 
-SYS_MONTH = ('너는 실적 레이더의 월간 총평을 쓰는 수석 애널리스트다. 독자는 한국 개인 투자자이고 병목 투자(공급이 모자란 곳)와 AI 인프라→AI 활용 흐름을 본다. '
+SYS_MONTH = ('너는 실적 레이더의 월간 총평을 쓰는 수석 애널리스트다. 독자는 한국 개인 투자자이고 병목 투자(공급이 부족한 곳)와 AI 인프라→AI 활용 흐름을 본다. '
              '주어진 회사 카드 요지(숫자·주장·달라진 말·가이던스·경고)만 근거로, 그 달까지 나온 어닝콜 결과를 종합한다. '
              '구체적으로: 어디가 좋은가(회사·마디 이름과 근거), 어디가 문제인가, 어떤 위험이 커지는가, 병목이 어디에 있고 어디로 옮겨 가는가, 다음 달 확인할 것. '
              '항목마다 근거 회사 이름을 붙인다. 지어낸 숫자 금지, 매수·매도 권유 금지, 한다체. '
@@ -104,7 +104,7 @@ SYS_MONTH = ('너는 실적 레이더의 월간 총평을 쓰는 수석 애널�
              '"bottleneck": ["…"], "watch": ["…"]} — 목록마다 3~6개, 각 60~120자.')
 
 
-SYS_WEEK = ('너는 실적 레이더의 주간 총평을 쓰는 수석 애널리스트다. 독자는 한국 개인 투자자이고 병목 투자(공급이 모자란 곳)와 AI 인프라→AI 활용 흐름을 본다. '
+SYS_WEEK = ('너는 실적 레이더의 주간 총평을 쓰는 수석 애널리스트다. 독자는 한국 개인 투자자이고 병목 투자(공급이 부족한 곳)와 AI 인프라→AI 활용 흐름을 본다. '
             '총평은 그 달 1일부터 이번 주까지 나온 어닝콜을 누적해서 본다(달이 바뀌면 처음부터). 주어진 회사 카드 요지만 근거로 쓴다. '
             '"이번 주 새 발표"를 먼저 읽고, 그것이 이달 앞서 나온 발표들과 합쳐 전체 그림을 어떻게 바꾸는지(강해짐·약해짐·새로 생김)를 말한다. '
             '지난주 총평이 주어지면 그 판단에서 이번 주에 바뀐 것을 분명히 적는다. '
@@ -117,7 +117,7 @@ SYS_WEEK = ('너는 실적 레이더의 주간 총평을 쓰는 수석 애널리
 SYS_ONE = ('너는 신문사 논설위원이다. 아래 주간 총평을 읽고 독자가 이번 주에 기억할 것 하나를 골라 쓴다. 한 사람의 의견이며 여러 의견을 늘어놓지 않는다. '
            '비즈니스 경제지 사설의 말투(한다체, 단정문)로 쓰고 직역체·비유·줄표를 쓰지 않는다. 총평에 없는 사실·숫자·판단을 넣지 않고 매수·매도를 권하지 않는다. '
            '그림(chart)은 그 한 문장을 증명하는 것 하나만 고른다. 값은 코드가 회사 실적에서 넣으니 종류와 티커만 적는다: '
-           '{"kind":"fcf","t":[견줄 두 곳]}=분기 잉여현금흐름 다섯 분기, {"kind":"d1x","t":[3~5곳]}=발표 다음 날 주가(S&P500 대비), {"kind":"yoy","t":[3~6곳]}=분기 매출 성장률. title은 그림이 보여 주는 결론을 38자 이내 문장으로. '
+           '{"kind":"fcf","t":[비교할 두 곳]}=분기 잉여현금흐름 다섯 분기, {"kind":"d1x","t":[3~5곳]}=발표 다음 날 주가(S&P500 대비), {"kind":"yoy","t":[3~6곳]}=분기 매출 성장률. title은 그림이 보여 주는 결론을 38자 이내 문장으로. '
            'title은 그림에 나온 기업만 말하고 업종 전체로 넓히지 않는다. d1x는 S&P500과의 차이이므로 주가가 내렸다고 쓰지 않고 시장에 뒤졌다고 쓴다. 이익률은 매출총이익률인지 영업이익률인지 적고, 주가가 움직인 이유를 사실처럼 단정하지 않는다. '
            'JSON만: {"line":"완결된 한 문장, 40자 안팎","lead":"왜 그렇게 보는지 110~140자","counter":"반대 근거 60~110자",'
            '"three":[{"k":"강해진 것","n":"대표 숫자와 단위(예 146%)","u":"무엇의 값인지 20자 이내","s":"45자 이내 한 문장"},{"k":"약해진 것","n":"","u":"","s":""},{"k":"다음 주 확인할 것","n":"","u":"","s":""}],"chart":{"kind":"","t":[],"title":""}}')
@@ -196,7 +196,7 @@ def do_week(R, friday, final=False):
     month = m0.strftime('%Y-%m')
     end = friday + dt.timedelta(days=1)   # 금요일 장 뒤 발표까지(한국 토요일 아침)
     C = R.get('companies') or {}
-    allm = [c for c in C.values() if c.get('status') == 'reported' and c.get('call_date') and m0.isoformat() <= c['call_date'][:10] < end.isoformat()]
+    allm = [c for c in C.values() if not c.get('scout') and c.get('status') == 'reported' and c.get('call_date') and m0.isoformat() <= c['call_date'][:10] < end.isoformat()]
     new = [c for c in allm if c['call_date'][:10] >= start.isoformat()]
     if not allm:
         print(f'week {friday}: 이달 발표 없음 — 건너뜀')
@@ -299,7 +299,7 @@ def do_month(R, month):
             pass
     C = R.get('companies') or {}
     end = (dt.date.fromisoformat(month + '-01') + dt.timedelta(days=32)).replace(day=1)
-    rep = [c for c in C.values() if c.get('status') == 'reported' and c.get('call_date') and c['call_date'] < end.isoformat()]
+    rep = [c for c in C.values() if not c.get('scout') and c.get('status') == 'reported' and c.get('call_date') and c['call_date'] < end.isoformat()]
     rep.sort(key=lambda c: (c.get('chain') or '', c.get('node') or '', c.get('mcap_rank') or 999))
     user = json.dumps({'기준 달': month, '회사 수': len(rep), '회사 카드': [dict(card_digest(c, short=True), 마디=chain_of(c)) for c in rep]}, ensure_ascii=False)
     j = jfrom(ask(tier('judge'), motto.guide('radar').strip() + '\n\n' + SYS_MONTH, user, 12000))

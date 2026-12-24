@@ -337,7 +337,7 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
 .w1-gc .w1-h h2{font-size:17px}
 .w1-gd{max-width:178px;width:100%;margin:0 auto}
 .w1-gd svg{display:block;width:100%;height:auto}
-.w1-gdw{max-width:190px}
+.w1-gdw{max-width:190px}.w1-gc .w1-h small{white-space:nowrap}
 .w1-gv{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 1px}
 .w1-gv>b{font-size:30px;font-weight:900;line-height:1;letter-spacing:-.03em}
 .w1-gv small{color:var(--mute);font-size:12px}

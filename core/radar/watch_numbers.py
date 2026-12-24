@@ -464,17 +464,17 @@ def thresholds(cur, prev, prev2, guide, prev_guide, risk, tk):
         hits.append({'code': 'guide_lower', 'rank': 1, 'ko': f'다음 분기 매출 전망 중간값({eok(g["mid"])})이 지난번 전망({eok(pg["mid"])})보다 낮다.',
                      'detail': {'mid': g['mid'], 'prev_mid': pg['mid']}})
     elif g and cur.get('revenue') and g['mid'] < cur['revenue']:
-        hits.append({'code': 'guide_lower', 'rank': 1, 'ko': f'회사는 다음 분기 매출이 이번 분기({eok(cur["revenue"])})보다 적은 {eok(g["mid"])} 안팎일 거라고 내다봤다.',
+        hits.append({'code': 'guide_lower', 'rank': 1, 'ko': f'회사는 다음 분기 매출이 이번 분기({eok(cur["revenue"])})보다 적은 {eok(g["mid"])} 안팎일 것으로 전망했다.',
                      'detail': {'mid': g['mid'], 'actual': cur['revenue']}})
     dio, ddays = cur.get('dio'), cur.get('dio_qoq_days')
     if ddays is not None and ddays >= 10:
-        hits.append({'code': 'inventory_days', 'rank': 4, 'ko': f'재고가 팔리기까지 걸리는 날수(재고일수)가 {dio:.0f}일로 지난 분기보다 {ddays:.0f}일 늘었다.',
+        hits.append({'code': 'inventory_days', 'rank': 4, 'ko': f'재고가 팔리는 데 걸리는 기간(재고일수)이 {dio:.0f}일로 지난 분기보다 {ddays:.0f}일 늘었다.',
                      'detail': {'dio': dio, 'chg': ddays}})
     gap, pgap = cur.get('rpo_gap_pp'), (prev or {}).get('rpo_gap_pp')
     if gap is not None and pgap is not None and gap != 0 and pgap != 0 and (gap > 0) != (pgap > 0):
         ry, rv = cur.get('rpo_yoy_pct'), cur.get('revenue_yoy_pct')
-        ko = (f'이미 계약됐지만 아직 매출로 안 잡힌 돈(RPO)이 다시 매출보다 빨리 늘었다. RPO는 1년 전보다 {ry:.0f}%, 매출은 {rv:.0f}% 늘었다.' if gap > 0 else
-              f'이미 계약됐지만 아직 매출로 안 잡힌 돈(RPO)이 매출보다 느리게 늘기 시작했다. RPO는 1년 전보다 {ry:.0f}%, 매출은 {rv:.0f}% 늘었다.')
+        ko = (f'계약은 했지만 아직 매출로 잡히지 않은 금액(RPO)의 증가율이 다시 매출 증가율을 앞질렀다. 1년 전 대비 RPO는 {ry:+.0f}%, 매출은 {rv:+.0f}%다.' if gap > 0 else
+              f'계약은 했지만 아직 매출로 잡히지 않은 금액(RPO)의 증가율이 매출 증가율을 밑돌기 시작했다. 1년 전 대비 RPO는 {ry:+.0f}%, 매출은 {rv:+.0f}%다.')
         hits.append({'code': 'rpo_gap_flip', 'rank': 5, 'ko': ko, 'detail': {'gap': gap, 'prev_gap': pgap}})
     if risk and risk.get('new'):
         hits.append({'code': 'risk_new', 'rank': 6, 'ko': f'연차 보고서(10-K)의 위험 요인에 작년에 없던 문단이 {risk["new"]}개 생겼다.',

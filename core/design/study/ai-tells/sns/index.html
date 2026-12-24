@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI스러움을 재어 보니</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font:19px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#141414;background:#dfe6ea;word-break:keep-all;overflow:hidden}
+main{height:100dvh;max-width:1500px;margin:auto;padding:30px 36px 18px;display:grid;grid-template-columns:400px 1fr;grid-template-rows:1fr auto;gap:0 44px}
+h1{font-size:46px;line-height:1.18;font-weight:800;letter-spacing:-.02em}
+aside{display:flex;flex-direction:column;gap:20px;min-height:0}aside p{font-size:19px}
+.ex{margin-top:auto;font-size:18px}.ex b{display:block;margin-bottom:6px;font-size:19px}.ex table{width:100%;border-collapse:collapse}.ex td{padding:5px 0;vertical-align:top}.ex td:first-child{width:104px}
+.r{display:grid;grid-template-columns:262px 1fr;gap:18px;align-items:center;min-height:0}
+#rows{display:grid;grid-auto-rows:1fr;min-height:0;align-items:center}
+.nm{text-align:right;line-height:1.25;font-weight:600}
+.tr{position:relative;height:30px;margin:0 66px 0 46px}.tr:before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:#b4c1c8}
+.ln{position:absolute;top:10px;height:10px;background:#d6330f}.no .ln{background:#7f8f98}
+.h,.a{position:absolute;top:4px;width:22px;height:22px;border-radius:50%;margin-left:-11px}.h{background:#dfe6ea;border:4px solid #141414}.a{background:#d6330f}.no .a{background:#5c6b73}
+.tr span{position:absolute;top:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:30px;font-size:18px}
+.sub{align-self:end;font-weight:800;font-size:21px;padding-left:315px}
+.key{display:flex;gap:26px;padding:0 0 4px 315px;font-size:17px}.key i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:7px}
+section{display:grid;grid-template-rows:auto 1fr;min-height:0}
+nav{grid-column:1/3;display:flex;gap:4px;align-items:center;margin-top:14px;border-top:2px solid #141414;padding-top:8px}
+nav button{font:inherit;font-weight:600;border:0;background:none;color:#141414;min-height:46px;padding:0 18px;cursor:pointer}
+nav button[aria-current=true]{background:#141414;color:#fff}nav small{margin-left:auto;font-size:16px}
+@media(max-width:900px){body{overflow:auto}main{display:block;height:auto;padding:20px 16px 90px}h1{font-size:34px}section{margin-top:26px;display:block}#rows{display:block}.r{grid-template-columns:1fr;gap:2px;margin:12px 0}.nm{text-align:left}.sub,.key{padding-left:0}.sub{margin-top:22px}.ex{margin-top:20px}.tr{margin:0 60px 0 42px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#dfe6ea;margin:0;padding:6px 8px}nav button{padding:0 11px}nav small{display:none}}
+</style></head><body><main><aside id="s"></aside><section><div class="key"><span><i style="background:#d6330f"></i>AI가 만든 것</span><span><i style="border:4px solid #141414"></i>사람이 만든 것</span></div><div id="rows"></div></section><nav id="n"></nav></main>
+<script>
+const V=[
+{t:'글',h:'낱말보다<br>정리하는 버릇에서<br>갈린다',p:['최신 클로드 둘과 GPT에게 사람 블로그 글의 제목 40개를 주고 똑같이 써 달라고 했다. AI 글 120편과 2022년 전 사람 글 800편을 견줬다.','목록과 번호, 이모지가 가장 뚜렷했다. 굵은 글씨는 오히려 사람이 더 많이 쓴다.'],
+ ex:`<b>「면역력 높이는 음식 3가지」에 고른 것</b><table><tr><td>오퍼스</td><td>마늘, 버섯, 요거트</td></tr><tr><td>소넷</td><td>마늘, 버섯, 요거트</td></tr><tr><td>GPT</td><td>브로콜리, 요거트, 달걀</td></tr><tr><td>사람</td><td>생선, 단백질, 다크 초콜릿</td></tr></table>`,
+ g:'글',y:[['줄 머리 점·줄표 목록','점이나 줄표로 단 목록'],['줄 머리 번호','번호를 단 줄'],['줄 머리 이모지','줄 앞의 이모지'],['오늘은 ~ 알아보겠습니다','“오늘은 ~ 알아보겠습니다”'],['콜론으로 여는 문장','“주의:”처럼 콜론으로 열기'],['화살표','화살표']],n:[['굵은 글씨 표시(**)','굵은 글씨'],['느낌표(2번 이상)','느낌표 두 번 이상'],['A가 아니라 B','“A가 아니라 B”'],['다양한(2번 이상)','“다양한” 두 번 이상'],['긴 줄표(—)','긴 줄표(—)']],f:'AI 120편, 사람 800편'},
+{t:'카드뉴스',h:'빈자리마다<br>아이콘과 상자를<br>붙인다',p:['한국 블로그에 올라온 그림이다. AI 쪽은 파일 이름에 챗GPT나 제미나이가 남은 144장, 사람 쪽은 2022년 전 144장이다.','가장 튼튼한 결과는 아이콘 줄 하나다. 나머지는 요즘 유행이 섞였을 수 있다.'],
+ ex:`<b>도구마다 다르다</b><table><tr><td>챗GPT</td><td>한 낱말만 튀는 색 56%, 제목 위 작은 이름표 44%</td></tr><tr><td>제미나이</td><td>짙은 바탕 20%, 빛 번짐 16%</td></tr></table>`,
+ g:'한국 카드뉴스·표지',y:[['아이콘 줄','항목마다 붙인 아이콘'],['한 낱말만 튀는 색','한 낱말만 튀는 색'],['빈틈없이 찬 정보','빈틈없이 찬 정보'],['둥근 카드 여럿','둥근 상자 셋 이상'],['맨 아래 한 줄 결론','맨 아래 한 줄 결론'],['누런 종이 바탕','누런 종이 바탕']],n:[['위의 작은 이름표','제목 위 작은 이름표'],['짙은 바탕','짙은 바탕'],['콜론이나 물음 제목','콜론이나 물음으로 쓴 제목'],['보라·파랑 그라데이션','보라·파랑 그라데이션']],f:'AI 144장, 사람 144장'},
+{t:'사진',h:'잘 찍은 사진만<br>찍는다',p:['새 AI가 만든 사진 102장과 2022년 전 사람 사진 91장을 견줬다. 틀린 손이나 글자는 AI 102장 가운데 한 장뿐이었다.','AI 쪽은 잘 나온 것을 골라 올린 그림이 많다. 사람 쪽은 주로 인스타그램 사진이다.'],
+ ex:`<b>사람 쪽에 더 많은 것</b>어긋나거나 흔들리거나 플래시가 터진, 막 찍은 티다. 사람 사진은 40%, AI 사진은 8%였다.`,
+ g:'사진',y:[['정중앙에 하나','한가운데에 하나'],['잡지 모델 같은 고른 얼굴','모델처럼 고른 얼굴'],['어질러진 것 없는 배경','어질러진 것 없는 배경'],['배경 흐림','뒤가 흐린 배경'],['영화 색 보정','영화 같은 색'],['연출된 극적인 장면','연출된 극적인 장면']],n:[['밝고 옅은 곳에 누런 기운','누런 기운'],['짙은 색(평균 채도 0.45 위)','짙은 색'],['아주 어두운 화면','아주 어두운 화면'],['청록과 주황 맞세움','청록과 주황 맞세움']],f:'AI 102장, 사람 91장. 아래 넷은 AI 440장, 사람 480장'},
+{t:'발표',h:'클로드 발표는<br>뼈대가 똑같다',p:['클로드 오퍼스가 아무 디자인 주문 없이 만든 12벌과 2022년 전 사람 발표 57벌을 견줬다.','다른 AI가 만든 15벌에는 이 특징이 드물었다. AI 전체보다는 클로드의 버릇에 가깝다.'],
+ ex:`<b>특징마다 전후 보기</b><a href="../" style="color:inherit">클로드가 만든 PPT의 특징</a>에서 그 특징만 뺀 장을 나란히 볼 수 있다.`,
+ g:'PPT',y:[['문장으로 쓴 결론 제목','모두 문장으로 쓴 제목'],['사진이 한 장도 없음','사진이 한 장도 없음'],['글꼴이 하나뿐','글꼴이 하나뿐'],['색 바탕 표지에 밝은 본문','짙은 표지에 흰 본문'],['머리 꼴 되풀이','늘 같은 제목 자리']],n:[['차트 왼쪽, 글 칸 오른쪽','왼쪽 차트, 오른쪽 글'],['짙은 남색이 바탕색 노릇','짙은 남색 중심'],['그라데이션','그라데이션'],['둥근 네모 카드','둥근 상자']],f:'AI 12벌, 사람 57벌'}];
+let D;const $=i=>document.getElementById(i),pc=c=>Math.round(100*c[0]/c[1]);
+function row(g,[k,l],no){const x=D.find(o=>o['갈래']==g&&o['이름']==k);if(!x)throw Error(k);const a=pc(x.ai),h=pc(x['사람']),hi=Math.max(a,h),lo=Math.min(a,h),t=v=>v==a?`<span style="color:${no?'#46545b':'#b3270a'}">${v}%</span>`:`<span>${v}%</span>`;
+ const at=(v,side)=>t(v).replace('<span','<span data-s')&&t(v).replace(/^<span( style=")?/,(m,s)=>`<span style="${side=='r'?`left:calc(${v}% + 17px)`:`right:calc(${100-v}% + 17px)`};${s?'':'"'}`);
+ const lowText=at(lo,'l');
+ return`<div class="r ${no?'no':''}"><div class="nm">${l}</div><div class="tr" role="img" aria-label="${l}: AI ${a}%, 사람 ${h}%" title="AI ${x.ai.join('/')} · 사람 ${x['사람'].join('/')}"><div class="ln" style="left:${lo}%;width:${hi-lo}%"></div><div class="h" style="left:${h}%"></div><div class="a" style="left:${a}%"></div>${lowText}${at(hi,'r')}</div></div>`}
+function go(i){const v=V[i];$('s').innerHTML=`<h1>${v.h}</h1>${v.p.map(p=>`<p>${p}</p>`).join('')}<div class="ex">${v.ex}</div>`;
+ $('rows').innerHTML='<div class="sub">AI에 훨씬 잦은 것</div>'+v.y.map(r=>row(v.g,r)).join('')+'<div class="sub">차이가 작거나 사람이 더 많은 것</div>'+v.n.map(r=>row(v.g,r,1)).join('');
+ $('n').innerHTML=V.map((w,j)=>`<button aria-current="${j==i}" onclick="go(${j})">${w.t}</button>`).join('')+`<small>${v.f}. 세는 법과 한계는 정의.md</small>`;history.replaceState(0,'','#'+(i+1))}
+fetch('자료.json').then(r=>r.json()).then(d=>{D=d['특징'];go(Math.min(3,Math.max(0,(+location.hash.slice(1)||1)-1)))});
+</script><!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+<script src="/core/ui/textfit.js?v=5" data-all defer></script>
+</body></html>

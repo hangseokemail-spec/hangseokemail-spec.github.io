@@ -218,7 +218,7 @@ class Lock:
 
 def repo_keys(job):
     ks = [f"{job.get('repo', HUB_REPO)}@{job.get('branch', 'main')}" + (f"+{job['own_clone']}" if job.get('own_clone') else '')]
-    ks += [f"{c['repo']}@{c.get('branch', 'main')}" for c in job.get('checkouts', [])]
+    ks += [f"{c['repo']}@{c.get('branch', 'main')}" + (f"+{c['own']}" if c.get('own') else '') for c in job.get('checkouts', [])]
     return sorted(set(ks))
 
 
@@ -701,10 +701,61 @@ def drop_stale_locks(d):
             pass
 
 
-def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800):
+def link_or_copy(src, dst):
+    """사본 베끼기: git 객체(한번 쓰면 안 바뀜)는 하드 링크로 나눠 쓰고, 나머지는 복사(12/24 디스크 90%)."""
+    sep = os.sep
+    if f'{sep}.git{sep}objects{sep}' in src and f'{sep}objects{sep}info{sep}' not in src:
+        try:
+            os.link(src, dst)
+            return dst
+        except OSError:
+            pass
+    return shutil.copy2(src, dst)
+
+
+def ahead(d):
+    """아직 못 올린 내 커밋 수(원격 갈래 기준). 모르면 0."""
+    r = git(['rev-list', '--count', 'FETCH_HEAD..HEAD'], cwd=d, check=False)
+    try:
+        return int((r.stdout or '0').strip() or 0)
+    except ValueError:
+        return 0
+
+
+def lost_alternate(d):
+    """백업 거울의 객체를 빌려 쓰는 사본(disk.py share, 12/24)인데 그 거울이 사라졌나 — 그러면 사본을 새로 받아야 한다."""
+    try:
+        with open(os.path.join(d, '.git', 'objects', 'info', 'alternates'), encoding='utf-8') as f:
+            return any(p.strip() and not os.path.isdir(p.strip()) for p in f)
+    except OSError:
+        return False
+
+
+def own_sparse(d, repo, own):
+    """작업용 따로 사본(own_clone)에는 큰 그림 파일을 펼치지 않는다(12/24 디스크 90%). own_full 에 적힌 사본(배포)은 전부 펼침."""
+    conf = (SERVER.get('repos') or {}).get(repo) or {}
+    ex = conf.get('own_sparse_exclude')
+    if not ex or own in conf.get('own_full', []):
+        return
+    want = ['/*'] + ['!' + x for x in (conf.get('sparse_exclude') or []) + ex]
+    try:
+        with open(os.path.join(d, '.git', 'info', 'sparse-checkout'), encoding='utf-8') as f:
+            if f.read().split() == want:
+                return
+    except OSError:
+        pass
+    git(['sparse-checkout', 'set', '--no-cone', *want], cwd=d, timeout=1800)
+
+
+def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, keep=False):
+    """keep(12/24 계좌별 추천 wealth-acct): 한 번 적으면 고치지 않는 기록을 쓰는 사본 — 올리기가 실패해 남은 내 커밋을 버리지 않고
+    원격 위에 다시 얹는다(옛 장부로 돌아가 다른 값을 적지 않게). 얹다 부딪히면 사본을 그대로 두고 멈춘다(사람이 봐야 함)."""
     d = repo_dir(lane, repo, branch, own)
     base = repo_dir(lane, repo, branch)
-    if own and not os.path.isdir(os.path.join(d, '.git')) and os.path.isdir(os.path.join(base, '.git')):
+    if lost_alternate(d):
+        say(f'{os.path.basename(d)}: 빌려 쓰던 백업 거울이 없어 새로 받음')
+        shutil.rmtree(d, ignore_errors=True)
+    if own and not os.path.isdir(os.path.join(d, '.git')) and os.path.isdir(os.path.join(base, '.git')) and not lost_alternate(base):
         # 처음 한 번은 이미 받아 둔 사본의 .git을 베낌(새로 받기보다 싸다) — 아래 fetch·reset이 최신으로 맞춤
         tmp = d + '.new'
         shutil.rmtree(tmp, ignore_errors=True)
@@ -712,7 +763,8 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800):
         try:
             if not bl.ok:
                 raise RuntimeError('다른 작업이 쓰는 중')
-            shutil.copytree(os.path.join(base, '.git'), os.path.join(tmp, '.git'), symlinks=True, ignore=shutil.ignore_patterns('*.lock', 'rebase-*', 'tmp_*'))
+            shutil.copytree(os.path.join(base, '.git'), os.path.join(tmp, '.git'), symlinks=True, ignore=shutil.ignore_patterns('*.lock', 'rebase-*', 'tmp_*'),
+                            copy_function=link_or_copy)
             git(['rev-parse', '--verify', '-q', 'HEAD^{tree}'], cwd=tmp)
             shutil.rmtree(d, ignore_errors=True)
             os.rename(tmp, d)
@@ -725,17 +777,31 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800):
         os.makedirs(os.path.dirname(d), exist_ok=True)
         shutil.rmtree(d, ignore_errors=True)
         ex = ((SERVER.get('repos') or {}).get(repo) or {}).get('sparse_exclude')
+        ref = ['--reference-if-able', root('backup', 'mirror', repo + '.git')]   # 처음부터 백업 거울의 객체를 빌려 써 새로 쌓지 않는다(12/24)
         if ex:  # 쓰지 않는 큰 폴더는 안 받는다(비원뿔 sparse — 나머지는 그대로)
-            git(['clone', '-q', '--depth', '1', '--no-checkout', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+            git(['clone', '-q', *ref, '--depth', '1', '--no-checkout', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
             git(['sparse-checkout', 'set', '--no-cone', '/*'] + ['!' + x for x in ex], cwd=d)
             git(['checkout', '-q', branch], cwd=d, timeout=1800)
         else:
-            git(['clone', '-q', '--depth', '1', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+            git(['clone', '-q', *ref, '--depth', '1', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+        if own:
+            own_sparse(d, repo, own)
     elif fresh:
         drop_stale_locks(d)
         git(['rebase', '--abort'], cwd=d, check=False)
+        if own:
+            own_sparse(d, repo, own)
         # 깊이 없이 받으면 가진 커밋까지만 이어 받아 pull --rebase가 성립한다
         git(['fetch', '-q', 'origin', branch], cwd=d, timeout=timeout)
+        if keep and ahead(d):
+            git(['reset', '-q', '--hard', 'HEAD'], cwd=d)   # 커밋 안 된 찌꺼기만 버림
+            git(['clean', '-qfd'], cwd=d)
+            r = git(['rebase', '-q', 'FETCH_HEAD'], cwd=d, check=False)
+            if r.returncode:
+                git(['rebase', '--abort'], cwd=d, check=False)
+                raise RuntimeError(f'{repo}: 못 올린 기록이 원격과 부딪힘 — 사본을 그대로 둠(버리지 않음)')
+            say(f'{repo}: 못 올린 커밋 {ahead(d)}개를 원격 위에 다시 얹음')
+            return d
         git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=d)
         git(['clean', '-qfd'], cwd=d)
     return d
@@ -1275,15 +1341,15 @@ def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     return rc, tail
 
 
-def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
-    """바뀐 것만 커밋하고 pull --rebase 뒤 올린다. (올렸나, 메모)"""
+def commit_one(d, spec, ctx, author):
+    """spec.paths에서 바뀐 것만 커밋(올리지는 않음). 커밋했으면 True."""
     for p in spec.get('paths', ['.']):
         git(['add', '-A', '--', p], cwd=d, check=False)
     # API 비용 장부(claude_api가 호출마다 한 줄)는 작업표에 안 적어도 늘 같이 싣는다 — 빠지면 pull --rebase가 막힘(12/12 radar-weekly)
     if spec.get('paths') and os.path.isdir(os.path.join(d, 'core', 'ops', 'ask', 'ledger')):
         git(['add', '-A', '--', 'core/ops/ask/ledger'], cwd=d, check=False)
     if git(['diff', '--cached', '--quiet'], cwd=d, check=False).returncode == 0:
-        return False, '바뀐 것 없음'
+        return False
     msg = fill(spec.get('message', '서버 작업 {name} {kst_date} {kst_hm}'), ctx)
     if spec.get('message_cmd'):
         r = subprocess.run(['bash', '-c', spec['message_cmd']], cwd=d, capture_output=True, text=True)
@@ -1292,9 +1358,26 @@ def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
     env = dict(os.environ, GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1],
                GIT_COMMITTER_NAME=author[0], GIT_COMMITTER_EMAIL=author[1])
     subprocess.run(['git', 'commit', '-q', '-m', msg + '\n\n(서버 실행기 core/runner)'], cwd=d, env=env, check=True)
+    return True
+
+
+def commit_push(d, specs, ctx, author, push_branch, no_push, logf):
+    """바뀐 것만 커밋하고 pull --rebase 뒤 올린다. (올렸나, 메모)
+    specs: 커밋 칸 하나 또는 같은 저장소·같은 갈래·같은 theirs인 칸 여럿 — 먼저 모두 커밋한 뒤 한 번에 올린다.
+    (12/24 브리프: 첫 칸만 커밋하고 당기면 둘째 칸 파일이 --autostash에 들어가 원격과 부딪히고, -X theirs가 안 먹어 5번 다 실패 → 공개 판이 버려짐)"""
+    specs = [specs] if isinstance(specs, dict) else specs
+    first = specs[0]
+    specs = [x for x in specs if commit_one(d, x, ctx, author)]
+    if not specs:
+        if not (first.get('keep_local') and ahead(d)):
+            return False, '바뀐 것 없음'
+        specs = [first]   # 새로 바뀐 것은 없어도 지난번에 못 올린 커밋이 남음 — 올린다
+    spec = specs[0]
+    env = dict(os.environ, GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1],
+               GIT_COMMITTER_NAME=author[0], GIT_COMMITTER_EMAIL=author[1])
     branch = spec.get('branch') or ctx['branch']
     if no_push:
-        logf.write(git(['show', '--stat', '--format=%s', 'HEAD'], cwd=d).stdout[:3000])
+        logf.write(git(['log', '--stat', '--format=%s', f'-{len(specs)}'], cwd=d).stdout[:3000])
         return False, '커밋만(--no-push)'
     if push_branch:  # 시험용: 다른 갈래로만
         git(['push', '-q', '-f', 'origin', f'HEAD:refs/heads/{push_branch}'], cwd=d)
@@ -1304,7 +1387,7 @@ def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
         r1 = git(pull, cwd=d, check=False)
         r2 = git(['push', '-q', 'origin', f'HEAD:{branch}'], cwd=d, check=False) if r1.returncode == 0 else None
         if r2 is not None and r2.returncode == 0:
-            for c in spec.get('post', []):
+            for c in [c for x in specs for c in x.get('post', [])]:
                 subprocess.run(['bash', '-c', fill(c, ctx)], cwd=d, env=env, stdout=logf, stderr=subprocess.STDOUT)
             return True, '올림'
         bad = r1 if r1.returncode else r2
@@ -1352,10 +1435,10 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
         os.makedirs(tmp, exist_ok=True)
         try:
             repo = job.get('repo', HUB_REPO)
-            d = ensure_repo(lane, repo, job.get('branch', 'main'), own=job.get('own_clone'))
+            d = ensure_repo(lane, repo, job.get('branch', 'main'), own=job.get('own_clone'), keep=bool(job.get('keep_local')))
             links = {}
             for c in job.get('checkouts', []):
-                cd = ensure_repo(lane, c['repo'], c.get('branch', 'main'))
+                cd = ensure_repo(lane, c['repo'], c.get('branch', 'main'), own=c.get('own'), keep=bool(c.get('keep_local')))
                 link = fill(c['link'], {'tmp': tmp})
                 link = link if os.path.isabs(link) else os.path.join(d, link)
                 os.makedirs(os.path.dirname(link), exist_ok=True)
@@ -1413,15 +1496,21 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
             if job.get('finally'):
                 run_script(job['finally'], cwd, env, 10, logf)
             ctx['out'] = read_outputs(out_file)
-            pushed, cnote = False, ''
+            pushed, cnote, groups = False, '', {}
             for spec in ([job['commit']] if isinstance(job.get('commit'), dict) else job.get('commit') or []):
                 if rc != 0 and not spec.get('always'):
                     continue
                 target = d
                 if spec.get('checkout'):
                     target = links[spec['checkout']][0]
-                    spec = dict(spec, branch=links[spec['checkout']][1].get('branch', 'main'))
-                p, cnote = commit_push(target, spec, ctx, au, push_branch, no_push, logf)
+                    c = links[spec['checkout']][1]
+                    spec = dict(spec, branch=c.get('branch', 'main'), keep_local=bool(c.get('keep_local')))
+                else:
+                    spec = dict(spec, keep_local=bool(job.get('keep_local')))
+                groups.setdefault((target, spec.get('branch'), bool(spec.get('theirs'))), []).append(spec)
+            # 버리면 안 되는 기록(keep_local)을 먼저 커밋·올림 — 다른 칸이 올리다 멈춰도 커밋은 남아 다음 차례가 이어 올린다
+            for (target, _, _), specs in sorted(groups.items(), key=lambda kv: not kv[1][0].get('keep_local')):
+                p, cnote = commit_push(target, specs, ctx, au, push_branch, no_push, logf)
                 pushed = pushed or p
             ok = rc == 0
             note = '' if ok else (tail[-1] if tail else f'끝 상태 {rc}')[:160]
@@ -1856,7 +1945,7 @@ LIGHT_CHAIN_S = 300  # 작은 자리는 tick이 이만큼 지나면 뒤 작업�
 
 def job_limit(job):
     """작업 하나의 하드 한도(초): timeout_min + 5분. finally(최대 10분)가 있거나 저장소를 처음 받아야 하면(최대 30분) 그만큼 더."""
-    ks = [(job.get('repo', HUB_REPO), job.get('branch', 'main'), job.get('own_clone'))] + [(c['repo'], c.get('branch', 'main'), None) for c in job.get('checkouts', [])]
+    ks = [(job.get('repo', HUB_REPO), job.get('branch', 'main'), job.get('own_clone'))] + [(c['repo'], c.get('branch', 'main'), c.get('own')) for c in job.get('checkouts', [])]
     new = any(not os.path.isdir(os.path.join(repo_dir('', *k), '.git')) for k in ks)
     return (job.get('timeout_min', 30) + 5 + (10 if job.get('finally') else 0) + (30 if new else 0)) * 60
 

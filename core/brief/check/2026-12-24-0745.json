@@ -1,0 +1,101 @@
+{
+ "ok": false,
+ "errors": [
+  "[B] front.hot[0].research: 재조사 항목당 3회 넘음(6)",
+  "[B] front.hot[2].research: 재조사 항목당 3회 넘음(5)",
+  "[B] front.hot[4].research: 재조사 항목당 3회 넘음(5)",
+  "[B] front.hot[].research: 재조사 판당 30회 넘음",
+  "[B] fig.Front 숫자 칸·큰 차트 us10y: 기준일 2026-12-22 ≠ 판 2026-12-23",
+  "[B] fig.Desk 시장 카드 us10y: 기준일 2026-12-22 ≠ 판 2026-12-23",
+  "[B] fig.Desk 사건 확률 fomc_next: 그림 끝 2026-12-23 ≠ 목록 갱신 2026-12-24",
+  "[B] fig.Flow 보조판 채권 변동성 MOVE: 1주 변화 -7.55 ≠ 그림 -1.513",
+  "[B] fig.Flow 보조판 VIX 기간구조(9일÷3개월): 1주 변화 -0.343 ≠ 그림 -0.283",
+  "[B] fig.미국 증시 현황 지수 vix: 현황 종가 15.81 ≠ Front 숫자 칸 15.75 — 같은 날 두 화면 숫자가 다름(원천 차)",
+  "[B] fig.Brief 위험 바늘(계기판): 자료 2026-12-22 ≠ 판 2026-12-23",
+  "[B] fig.Brief 시장 체력 막대: 자료 2026-12-22 ≠ 판 2026-12-23",
+  "[B] fig.섹터 흐름 막대·기간 막대 12줄: 자료 2026-12-22 ≠ 판 2026-12-23"
+ ],
+ "warns": [
+  "[B] brief.signals[0].why: RSP d5에 배당락(주당 0.807달러) — 값만 +3.40%, 배당 더하면 +3.78%. 방향을 해석할 때 배당을 뺀 하락으로 읽지 말 것",
+  "글 기준(어색한 표현): '모자란' @ front.hot[0].grid.one → 부족하다",
+  "글 기준(어색한 표현): '값까지' @ brief.ifthen[2].if → 가격까지",
+  "글 기준(긴 문장): '79곳' @ front.meaning.fork.text → 70자 넘는 문장 79개 — 가장 긴 곳 front.meaning.fork.text(122자)",
+  "fred 지난 값 — DFF 2026-12-21 (기준일 2026-12-23 전날 2026-12-22까지 필요) · feed-macro 다시 깨움"
+ ],
+ "stats": {
+  "hot": 9,
+  "off_axis": 2,
+  "street": 0,
+  "preds": 1,
+  "tokens": 235,
+  "checks_b": true,
+  "numfill_b": true
+ },
+ "checks": {
+  "nums": "ok",
+  "bare": 0,
+  "missing": 0,
+  "banned": 0,
+  "off_axis": 2,
+  "street_diff": 0,
+  "fringe": "ok",
+  "blind": true,
+  "predict": "ok",
+  "contra": "ok",
+  "ifthen": "ok",
+  "preds_n": 1,
+  "exdiv": 1,
+  "peak": 0,
+  "card_repeat": 0,
+  "lead_dup": 0,
+  "off_sectors": [
+   "기타",
+   "산업"
+  ],
+  "conf_missing": 0,
+  "stale": 0,
+  "horizon": 0,
+  "gloss": 0,
+  "style": 0,
+  "comment": 0,
+  "layout2": {
+   "hot": 9,
+   "grid": 9,
+   "short": 9,
+   "short_len": [
+    556,
+    543,
+    528,
+    508,
+    529,
+    546,
+    547,
+    570,
+    505
+   ],
+   "level": "fail",
+   "why_len": 2508,
+   "why_med5": 2323,
+   "issues": 0
+  },
+  "index_watch": {
+   "groups": 3,
+   "missing": 0,
+   "level": "fail"
+  },
+  "etf_late": 0,
+  "lens_date": "ok",
+  "chart_bad": 0,
+  "figure_bad": 9,
+  "write_lint": 0,
+  "fred_late": [
+   "DFF 2026-12-21"
+  ]
+ },
+ "src": "core/brief/hold/2026-12-24",
+ "fp": "b7f8dd1e6dad6285",
+ "at": "2026-12-24T07:45+09:00",
+ "edition": "2026-12-24",
+ "mode": "pre",
+ "rehearsal": false
+}

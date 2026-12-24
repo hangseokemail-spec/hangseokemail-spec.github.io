@@ -1,19 +1,19 @@
 {
  "rules": "evo/2",
- "made": "2026-12-23T12:51:29+09:00",
+ "made": "2026-12-24T19:18:42+09:00",
  "apps": {
   "brief": {
    "name": "석스 브리프",
    "what": "소식 고르기와 순서",
-   "today": "적음",
-   "asof": "2026-12-23",
-   "logged": 2,
+   "today": "이미 적음",
+   "asof": "2026-12-24",
+   "logged": 3,
    "graded": 0,
    "generation": 1,
-   "alive": 11,
+   "alive": 17,
    "dead": 0,
    "memory": 1.0,
-   "priced": 0.82,
+   "priced": 0.83,
    "answer": "지금 방법 그대로",
    "ready": [],
    "rows": [
@@ -34,7 +34,7 @@
       "mem": 0.3
      },
      "gen": 1,
-     "same": 0.94,
+     "same": 0.88,
      "days": 0,
      "score": null,
      "versus": {
@@ -54,7 +54,7 @@
       "mem": 1.0
      },
      "gen": 1,
-     "same": 0.88,
+     "same": 0.75,
      "days": 0,
      "score": null,
      "versus": {
@@ -74,7 +74,7 @@
       "score": 1.0
      },
      "gen": 1,
-     "same": 0.44,
+     "same": 0.47,
      "days": 0,
      "score": null,
      "versus": {
@@ -94,7 +94,7 @@
       "lead": 1.0
      },
      "gen": 1,
-     "same": 0.45,
+     "same": 0.44,
      "days": 0,
      "score": null,
      "versus": {
@@ -114,7 +114,7 @@
       "quiet": 1.0
      },
      "gen": 1,
-     "same": 0.17,
+     "same": 0.16,
      "days": 0,
      "score": null,
      "versus": {
@@ -134,7 +134,7 @@
       "fresh": 1.0
      },
      "gen": 1,
-     "same": 0.12,
+     "same": 0.06,
      "days": 0,
      "score": null,
      "versus": {
@@ -154,7 +154,7 @@
       "source": 1.0
      },
      "gen": 1,
-     "same": 0.31,
+     "same": 0.26,
      "days": 0,
      "score": null,
      "versus": {
@@ -174,7 +174,7 @@
       "logic": 1.0
      },
      "gen": 1,
-     "same": 0.19,
+     "same": 0.2,
      "days": 0,
      "score": null,
      "versus": {
@@ -194,7 +194,7 @@
       "many": 1.0
      },
      "gen": 1,
-     "same": 0.17,
+     "same": 0.22,
      "days": 0,
      "score": null,
      "versus": {
@@ -222,7 +222,7 @@
       "many": 1.0
      },
      "gen": 1,
-     "same": 0.56,
+     "same": 0.62,
      "days": 0,
      "score": null,
      "versus": {
@@ -233,6 +233,129 @@
       "by": [],
       "sure": false,
       "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "x_2391b3",
+     "w": {
+      "x_2391b3": 1.0
+     },
+     "gen": 1,
+     "same": 0.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "now+x_2391b3",
+     "w": {
+      "now": 0.7,
+      "x_2391b3": 0.3
+     },
+     "gen": 1,
+     "same": 0.88,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "x_eec742",
+     "w": {
+      "x_eec742": 1.0
+     },
+     "gen": 1,
+     "same": 0.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "now+x_eec742",
+     "w": {
+      "now": 0.7,
+      "x_eec742": 0.3
+     },
+     "gen": 1,
+     "same": 0.88,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "x_36b408",
+     "w": {
+      "x_36b408": 1.0
+     },
+     "gen": 1,
+     "same": 0.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "now+x_36b408",
+     "w": {
+      "now": 0.7,
+      "x_36b408": 0.3
+     },
+     "gen": 1,
+     "same": 0.88,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
       "better": false
      }
     }
@@ -435,9 +558,9 @@
   "radar": {
    "name": "실적 레이더",
    "what": "발표한 회사의 판정",
-   "today": "적음",
-   "asof": "2026-12-23",
-   "logged": 2,
+   "today": "이미 적음",
+   "asof": "2026-12-24",
+   "logged": 3,
    "graded": 0,
    "generation": 1,
    "alive": 10,
@@ -464,7 +587,7 @@
       "mem": 0.3
      },
      "gen": 1,
-     "same": 1.0,
+     "same": 0.94,
      "days": 0,
      "score": null,
      "versus": {
@@ -484,7 +607,7 @@
       "mem": 1.0
      },
      "gen": 1,
-     "same": 0.6,
+     "same": 0.61,
      "days": 0,
      "score": null,
      "versus": {
@@ -504,7 +627,7 @@
       "promise": 1.0
      },
      "gen": 1,
-     "same": 0.37,
+     "same": 0.43,
      "days": 0,
      "score": null,
      "versus": {
@@ -544,7 +667,7 @@
       "guide": 1.0
      },
      "gen": 1,
-     "same": 0.36,
+     "same": 0.38,
      "days": 0,
      "score": null,
      "versus": {
@@ -564,7 +687,7 @@
       "speed": 1.0
      },
      "gen": 1,
-     "same": 0.6,
+     "same": 0.62,
      "days": 0,
      "score": null,
      "versus": {
@@ -584,7 +707,7 @@
       "clean": 1.0
      },
      "gen": 1,
-     "same": 0.32,
+     "same": 0.34,
      "days": 0,
      "score": null,
      "versus": {
@@ -604,7 +727,7 @@
       "react": 1.0
      },
      "gen": 1,
-     "same": 0.2,
+     "same": 0.23,
      "days": 0,
      "score": null,
      "versus": {
@@ -631,7 +754,7 @@
       "react": 1.0
      },
      "gen": 1,
-     "same": 0.8,
+     "same": 0.81,
      "days": 0,
      "score": null,
      "versus": {
@@ -651,8 +774,8 @@
    "name": "액티브 ETF",
    "what": "여러 운용사가 함께 든 회사의 순서",
    "today": "이미 적음",
-   "asof": "2026-12-22",
-   "logged": 1,
+   "asof": "2026-12-23",
+   "logged": 2,
    "graded": 0,
    "generation": 1,
    "alive": 7,
@@ -679,7 +802,7 @@
       "mem": 0.3
      },
      "gen": 1,
-     "same": 0.62,
+     "same": 0.69,
      "days": 0,
      "score": null,
      "versus": {
@@ -719,7 +842,7 @@
       "weight": 1.0
      },
      "gen": 1,
-     "same": 0.5,
+     "same": 0.6,
      "days": 0,
      "score": null,
      "versus": {
@@ -739,7 +862,7 @@
       "buying": 1.0
      },
      "gen": 1,
-     "same": 0.28,
+     "same": 0.26,
      "days": 0,
      "score": null,
      "versus": {
@@ -783,7 +906,7 @@
       "rare": 1.0
      },
      "gen": 1,
-     "same": 0.5,
+     "same": 0.48,
      "days": 0,
      "score": null,
      "versus": {
@@ -802,9 +925,9 @@
   "ports": {
    "name": "추천 포트",
    "what": "담은 회사의 비중",
-   "today": "적음",
-   "asof": "2026-12-23",
-   "logged": 2,
+   "today": "이미 적음",
+   "asof": "2026-12-24",
+   "logged": 3,
    "graded": 0,
    "generation": 1,
    "alive": 13,
@@ -851,7 +974,7 @@
       "mem": 1.0
      },
      "gen": 1,
-     "same": 0.78,
+     "same": 0.77,
      "days": 0,
      "score": null,
      "versus": {
@@ -1080,9 +1203,9 @@
   "chart": {
    "name": "차트",
    "what": "매수·매도 판정",
-   "today": "적음",
-   "asof": "2026-12-22",
-   "logged": 2,
+   "today": "이미 적음",
+   "asof": "2026-12-23",
+   "logged": 3,
    "graded": 0,
    "generation": 1,
    "alive": 9,
@@ -1109,7 +1232,7 @@
       "mem": 0.3
      },
      "gen": 1,
-     "same": 0.74,
+     "same": 0.75,
      "days": 0,
      "score": null,
      "versus": {
@@ -1129,7 +1252,7 @@
       "mem": 1.0
      },
      "gen": 1,
-     "same": 0.32,
+     "same": 0.35,
      "days": 0,
      "score": null,
      "versus": {
@@ -1149,7 +1272,7 @@
       "strong": 1.0
      },
      "gen": 1,
-     "same": 0.26,
+     "same": 0.25,
      "days": 0,
      "score": null,
      "versus": {
@@ -1209,7 +1332,7 @@
       "dip": 1.0
      },
      "gen": 1,
-     "same": 0.1,
+     "same": 0.14,
      "days": 0,
      "score": null,
      "versus": {
@@ -1229,7 +1352,7 @@
       "far200": 1.0
      },
      "gen": 1,
-     "same": 0.11,
+     "same": 0.12,
      "days": 0,
      "score": null,
      "versus": {
@@ -1274,7 +1397,7 @@
   "pb": {
    "name": "석스 콜·타점·펀더멘털 저울",
    "what": "뇌 기억을 더한 순서",
-   "today": "적음",
+   "today": "고를 것이 2개뿐",
    "asof": "2026-12-22",
    "logged": 2,
    "graded": 0,
@@ -1405,9 +1528,9 @@
   "stance": {
    "name": "대세 협의체",
    "what": "시장 방향",
-   "today": "적음",
-   "asof": "2026-12-22",
-   "logged": 2,
+   "today": "이미 적음",
+   "asof": "2026-12-23",
+   "logged": 3,
    "graded": 0,
    "generation": 1,
    "alive": 11,
@@ -1554,7 +1677,7 @@
       "calm": 1.0
      },
      "gen": 1,
-     "same": 0.65,
+     "same": 0.61,
      "days": 0,
      "score": null,
      "versus": {
@@ -1574,7 +1697,7 @@
       "wide": 1.0
      },
      "gen": 1,
-     "same": 0.93,
+     "same": 0.95,
      "days": 0,
      "score": null,
      "versus": {
@@ -1641,9 +1764,9 @@
   "criteria": {
    "name": "판단 기준",
    "what": "안전층에서 나오고 들어가는 때",
-   "today": "적음",
-   "asof": "2026-12-22",
-   "logged": 2,
+   "today": "이미 적음",
+   "asof": "2026-12-23",
+   "logged": 3,
    "graded": 0,
    "generation": 1,
    "alive": 12,
@@ -1811,7 +1934,7 @@
       "calm": 1.0
      },
      "gen": 1,
-     "same": 0.85,
+     "same": 0.89,
      "days": 0,
      "score": null,
      "versus": {
@@ -1831,7 +1954,7 @@
       "wide": 1.0
      },
      "gen": 1,
-     "same": 0.43,
+     "same": 0.45,
      "days": 0,
      "score": null,
      "versus": {
@@ -1899,9 +2022,9 @@
   "wind": {
    "name": "증시 풍향계",
    "what": "시장 점수",
-   "today": "적음",
-   "asof": "2026-12-22",
-   "logged": 2,
+   "today": "이미 적음",
+   "asof": "2026-12-23",
+   "logged": 3,
    "graded": 0,
    "generation": 1,
    "alive": 9,
@@ -1948,7 +2071,7 @@
       "turn": 1.0
      },
      "gen": 1,
-     "same": 0.9,
+     "same": 0.86,
      "days": 0,
      "score": null,
      "versus": {
@@ -2008,7 +2131,7 @@
       "calm": 1.0
      },
      "gen": 1,
-     "same": 0.59,
+     "same": 0.56,
      "days": 0,
      "score": null,
      "versus": {
@@ -2074,7 +2197,7 @@
       "mem": 1.0
      },
      "gen": 1,
-     "same": 0.95,
+     "same": 0.96,
      "days": 0,
      "score": null,
      "versus": {
@@ -2096,7 +2219,7 @@
    "name": "석스 콜",
    "where": "core/pb/evo",
    "alive": 20,
-   "logged": 1,
+   "logged": 2,
    "graded": 0
   },
   "regime": {
@@ -2115,7 +2238,7 @@
    "name": "타점",
    "where": "ta/evo",
    "found": true,
-   "logged": 1
+   "logged": 3
   }
  }
 }

@@ -1,25 +1,25 @@
 {
- "at": "2026-12-23T16:33+09:00",
+ "at": "2026-12-24T15:46+09:00",
  "ok": true,
- "basDt": "2026-12-22",
+ "basDt": "2026-12-23",
  "n": 1206,
  "op": "GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2",
  "calls": 3,
  "fetched_days": [
-  "2026-12-22"
+  "2026-12-23"
  ],
- "server_files": 17,
+ "server_files": 18,
  "missing_fields": [],
- "flows_etfs": 53,
+ "flows_etfs": 55,
  "nav_check": {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "n": 53,
-  "match_0.1pct": 40,
+  "match_0.1pct": 41,
   "exact": 0,
-  "rate": 75.5,
+  "rate": 77.4,
   "worst": [
-   "0271B0",
-   1.119
+   "412770",
+   1.062
   ]
  },
  "traffic_limit": "공공데이터포털 개발계정 기본 하루 10,000건(오퍼레이션마다) — 이 작업은 하루 약 3~20건",

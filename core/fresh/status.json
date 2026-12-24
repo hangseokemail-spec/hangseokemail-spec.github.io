@@ -1,14 +1,14 @@
 {
- "checked_at": "2026-12-23 18:22 KST",
- "ok": true,
+ "checked_at": "2026-12-25 06:48 KST",
+ "ok": false,
  "items": [
   {
    "id": "wind",
    "app": "증시 풍향계",
    "owner": "다른 계정 · 현황판 프로젝트",
    "retry": null,
-   "expected": "2026-12-22",
-   "actual": "2026-12-22",
+   "expected": "2026-12-24",
+   "actual": "2026-12-24",
    "state": "ok",
    "msg": ""
   },
@@ -27,18 +27,17 @@
    "app": "Seok's Picker 판정",
    "owner": "이 저장소 · chart-daily 액션",
    "retry": "chart-daily.yml",
-   "expected": "2026-12-22",
-   "actual": "2026-12-22",
-   "state": "ok",
-   "msg": "",
-   "made": "12-23 11:03"
+   "expected": "2026-12-24",
+   "actual": "2026-12-23",
+   "state": "late",
+   "msg": "1거래일 늦음"
   },
   {
    "id": "picker_live",
    "app": "Picker 장중 가격",
    "owner": "이 저장소 · chart-live 액션",
    "retry": "chart-live.yml",
-   "actual": "12-23 05:51",
+   "actual": "12-25 02:41",
    "expected": "장 밖(검사 안 함)",
    "state": "ok",
    "msg": ""
@@ -48,27 +47,27 @@
    "app": "Seok's Stock 시세",
    "owner": "이 저장소 · stock-data 액션",
    "retry": "stock-data.yml",
-   "expected": "2026-12-22",
-   "actual": "2026-12-22",
-   "state": "ok",
-   "msg": ""
+   "expected": "2026-12-24",
+   "actual": "2026-12-23",
+   "state": "late",
+   "msg": "1거래일 늦음"
   },
   {
    "id": "top100_daily",
    "app": "TOP100 일봉",
    "owner": "다른 계정 · TOP100 프로젝트(daily.yml)",
    "retry": null,
-   "expected": "2026-12-22",
-   "actual": "2026-12-22",
-   "state": "ok",
-   "msg": ""
+   "expected": "2026-12-24",
+   "actual": "2026-12-23",
+   "state": "late",
+   "msg": "1거래일 늦음"
   },
   {
    "id": "top100_live",
    "app": "TOP100 장중 가격",
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
-   "actual": "12-23 07:34",
+   "actual": "12-25 03:17",
    "expected": "장 밖(검사 안 함)",
    "state": "ok",
    "msg": ""
@@ -78,8 +77,8 @@
    "app": "TOP100 가격 날짜",
    "owner": "다른 계정 · TOP100 프로젝트(top100-quotes·top100-daily)",
    "retry": null,
-   "expected": "2026-12-22",
-   "actual": "2026-12-22",
+   "expected": "2026-12-24",
+   "actual": "2026-12-24",
    "state": "ok",
    "msg": ""
   },
@@ -88,8 +87,8 @@
    "app": "TOP100 화면 가격 날짜",
    "owner": "지휘 본부(deploy-site) · TOP100",
    "retry": null,
-   "expected": "2026-12-22",
-   "actual": "2026-12-22",
+   "expected": "2026-12-24",
+   "actual": "2026-12-24",
    "state": "ok",
    "msg": ""
   },
@@ -98,17 +97,17 @@
    "app": "공동 시세 풀 일봉",
    "owner": "허브 · 서버 prices-daily(O-hq-공동시세풀 — 앱별 시세 줄은 전환 뒤 뺌, core/data/PRICES.md 6절)",
    "retry": "prices-daily",
-   "expected": "2026-12-22",
-   "actual": "2026-12-22",
-   "state": "ok",
-   "msg": ""
+   "expected": "2026-12-24",
+   "actual": "2026-12-23",
+   "state": "late",
+   "msg": "1거래일 늦음"
   },
   {
    "id": "pool_live",
    "app": "공동 시세 풀 장중",
    "owner": "허브 · 서버 prices-live(O-hq-공동시세풀)",
    "retry": "prices-live",
-   "actual": "12-23 05:49",
+   "actual": "12-25 02:42",
    "expected": "장 밖(검사 안 함)",
    "state": "ok",
    "msg": ""
@@ -119,47 +118,47 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "7,318.07",
-   "expected": "2026-12-22",
+   "actual": "7,430.93",
+   "expected": "2026-12-24",
    "msg": "",
    "owner": "wind",
-   "pub": "2026-12-22"
+   "pub": "2026-12-24"
   },
   {
    "id": "content:wind:vix",
    "app": "증시 풍향계 · VIX",
    "kind": "content",
-   "state": "skip",
+   "state": "ok",
    "sev": "high",
-   "actual": "17.35",
-   "expected": "2026-12-22",
-   "msg": "기준 시세(^VIX 2026-12-22) 없음 — 확인 못 함",
+   "actual": "14.82",
+   "expected": "2026-12-24",
+   "msg": "",
    "owner": "wind",
-   "pub": "2026-12-22"
+   "pub": "2026-12-24"
   },
   {
    "id": "content:wind:us10y",
    "app": "증시 풍향계 · 미 10년물",
    "kind": "content",
-   "state": "skip",
+   "state": "ok",
    "sev": "high",
-   "actual": "5.01",
-   "expected": "2026-12-22",
-   "msg": "기준 시세(^TNX 2026-12-22) 없음 — 확인 못 함",
+   "actual": "5.03",
+   "expected": "2026-12-24",
+   "msg": "",
    "owner": "wind",
-   "pub": "2026-12-22"
+   "pub": "2026-12-24"
   },
   {
    "id": "content:wind:kospi",
    "app": "증시 풍향계 · 코스피",
    "kind": "content",
-   "state": "skip",
+   "state": "ok",
    "sev": "high",
-   "actual": "5,173.41",
-   "expected": "2026-12-22",
-   "msg": "기준 시세(^KS11 2026-12-22) 없음 — 확인 못 함",
+   "actual": "5,246.43",
+   "expected": "2026-12-24",
+   "msg": "",
    "owner": "wind",
-   "pub": "2026-12-22"
+   "pub": "2026-12-24"
   },
   {
    "id": "content:wind:fg",
@@ -167,142 +166,146 @@
    "kind": "content",
    "state": "ok",
    "sev": "mid",
-   "actual": "2026-12-22",
-   "expected": "2026-12-22",
+   "actual": "2026-12-24",
+   "expected": "2026-12-24",
    "msg": "",
    "owner": "wind",
-   "pub": "2026-12-22"
+   "pub": "2026-12-24"
   }
  ],
  "prices": [
   {
    "ticker": "NVDA",
    "state": "ok",
-   "newest": "2026-12-22",
+   "newest": "2026-12-23",
    "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-22",
-     "close": 134.93
+     "date": "2026-12-23",
+     "close": 140.81
     },
     "Stock": {
-     "date": "2026-12-22",
-     "close": 134.93
+     "date": "2026-12-23",
+     "close": 140.81
     },
     "TOP100": {
-     "date": "2026-12-22",
-     "close": 134.93
+     "date": "2026-12-23",
+     "close": 140.81
     }
    }
   },
   {
    "ticker": "AAPL",
    "state": "ok",
-   "newest": "2026-12-22",
+   "newest": "2026-12-23",
    "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-22",
-     "close": 341.54
+     "date": "2026-12-23",
+     "close": 342.43
     },
     "Stock": {
-     "date": "2026-12-22",
-     "close": 341.54
+     "date": "2026-12-23",
+     "close": 342.43
     },
     "TOP100": {
-     "date": "2026-12-22",
-     "close": 341.54
+     "date": "2026-12-23",
+     "close": 342.43
     }
    }
   },
   {
    "ticker": "MSFT",
    "state": "ok",
-   "newest": "2026-12-22",
+   "newest": "2026-12-23",
    "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-22",
-     "close": 458.91
+     "date": "2026-12-23",
+     "close": 460.21
     },
     "Stock": {
-     "date": "2026-12-22",
-     "close": 458.91
+     "date": "2026-12-23",
+     "close": 460.21
     },
     "TOP100": {
-     "date": "2026-12-22",
-     "close": 458.91
+     "date": "2026-12-23",
+     "close": 460.21
     }
    }
   },
   {
    "ticker": "TSM",
    "state": "ok",
-   "newest": "2026-12-22",
+   "newest": "2026-12-23",
    "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-22",
-     "close": 347.09
+     "date": "2026-12-23",
+     "close": 349.85
     },
     "Stock": {
-     "date": "2026-12-22",
-     "close": 347.09
+     "date": "2026-12-23",
+     "close": 349.85
     },
     "TOP100": {
-     "date": "2026-12-22",
-     "close": 347.09
+     "date": "2026-12-23",
+     "close": 349.85
     }
    }
   },
   {
    "ticker": "AVGO",
    "state": "ok",
-   "newest": "2026-12-22",
+   "newest": "2026-12-23",
    "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-22",
-     "close": 388.94
+     "date": "2026-12-23",
+     "close": 399.65
     },
     "Stock": {
-     "date": "2026-12-22",
-     "close": 388.94
+     "date": "2026-12-23",
+     "close": 399.65
     },
     "TOP100": {
-     "date": "2026-12-22",
-     "close": 388.94
+     "date": "2026-12-23",
+     "close": 399.65
     }
    }
   },
   {
    "ticker": "LLY",
    "state": "ok",
-   "newest": "2026-12-22",
+   "newest": "2026-12-23",
    "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-12-22",
-     "close": 1321.72
+     "date": "2026-12-23",
+     "close": 1329.23
     },
     "Stock": {
-     "date": "2026-12-22",
-     "close": 1321.72
+     "date": "2026-12-23",
+     "close": 1329.23
     },
     "TOP100": {
-     "date": "2026-12-22",
-     "close": 1321.72
+     "date": "2026-12-23",
+     "close": 1329.23
     }
    }
   }
  ],
- "retry": [],
+ "retry": [
+  "chart-daily.yml",
+  "prices-daily",
+  "stock-data.yml"
+ ],
  "content_warn": [],
- "summary": "모두 최신"
+ "summary": "늦음 4 · 주의 0"
 }

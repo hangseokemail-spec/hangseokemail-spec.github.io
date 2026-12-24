@@ -193,6 +193,7 @@ def analyst_diverge():
 
 
 SURPRISE_SIG = 'v1'   # 깊이 주제 신호. 한 달 평가 동안 v1, v2(|추정 EPS| 0.10달러 미만은 뺌)는 depth_topics_shadow에 나란히 — 1/22에 'v2'로(12/22 다12)
+SURPRISE_TABLE = 'v1'   # 편집장이 읽는 표. 1/21까지 공식은 옛 표(v1), 새 표(v2 — 명부 회사만)는 shadow/<토>-surprise.json에만 — 1/22에 'v2'로(12/23 다12)
 EPS_MIN, REV_MIN = 0.10, 1e8
 
 
@@ -202,8 +203,25 @@ def _named():
     return {str(r.get('ticker') or '').upper() for r in U.get('entries') or [] if isinstance(r, dict)} - {''}
 
 
+def surprise_table_v1(sat):
+    """옛 표(12/22 전 공식) 그대로 — 그 주 모든 줄에서 |서프라이즈| 큰 순 10. 한 달 평가 동안 숫자를 바꾸지 않으려고 셈·칸을 고치지 않는다."""
+    E = load(P('core', 'data', 'earnings_season.json'), {}) or {}
+    cols = E.get('cols') or []
+    if not E.get('rows'):
+        return {'missing': '실적 판 없음(core/data/earnings_season.json)'}
+    days, out = set(week_days(sat)), []
+    for r in E['rows']:
+        x = dict(zip(cols, r))
+        if x.get('date') not in days or x.get('epsEstimate') in (None, 0) or x.get('epsActual') is None:
+            continue
+        s = (x['epsActual'] - x['epsEstimate']) / abs(x['epsEstimate']) * 100
+        out.append({'t': x['symbol'], 'date': x['date'], 'surprise': round(s, 1)})
+    out.sort(key=lambda z: -abs(z['surprise']))
+    return {'n': len(out), 'big': out[:10]}
+
+
 def surprise_week(sat):
-    """→ (표, 신호 v1, 신호 v2). 표 = 명부(레이더·TOP100) 회사만 원값 순 10 + 명부 밖 큰 회사 3(12/22 — 추정 EPS 0.02달러짜리 초소형주가 다 차지하던 것)."""
+    """→ (새 표 v2, 신호 v1, 신호 v2). 표 = 명부(레이더·TOP100) 회사만 원값 순 10 + 명부 밖 큰 회사 3(12/22 — 추정 EPS 0.02달러짜리 초소형주가 다 차지하던 것)."""
     E = load(P('core', 'data', 'earnings_season.json'), {}) or {}
     cols = E.get('cols') or []
     if not E.get('rows'):
@@ -399,7 +417,9 @@ def main(A):
     pool['lead_vs_est'], sigs['추정'] = lead_vs_est(sat)
     pool['etf_week'], sigs['ETF'] = etf_week(sat)
     pool['analyst_diverge'], sigs['애널리스트'] = analyst_diverge()
-    pool['surprise_week'], s1, s2 = surprise_week(sat)
+    table2, s1, s2 = surprise_week(sat)
+    table1 = surprise_table_v1(sat)
+    pool['surprise_week'] = table1 if SURPRISE_TABLE == 'v1' else table2
     sigs['서프라이즈'] = s1 if SURPRISE_SIG == 'v1' else s2
     pool['index_events'] = index_events(sat)
     pool['global_tags'] = global_tags(ledger, sat)
@@ -420,6 +440,14 @@ def main(A):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(pool, f, ensure_ascii=False, indent=1)
+    try:   # 서프라이즈 표 비교(다12) — 공식 묶음 밖에만. 못 써도 공식·뒤 저장은 그대로
+        txt = json.dumps({'sat': sat, 'official': SURPRISE_TABLE, 'note': '비교 기록 — 편집장 재료가 아님', 'v1': table1, 'v2': table2}, ensure_ascii=False, indent=1)
+        sp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(out))), 'shadow', f'{sat}-surprise.json')
+        os.makedirs(os.path.dirname(sp), exist_ok=True)
+        with open(sp, 'w', encoding='utf-8') as f:
+            f.write(txt)
+    except Exception as e:  # noqa: BLE001
+        print(f'서프라이즈 표 비교 기록 못 씀(공식 묶음은 그대로): {type(e).__name__}', file=sys.stderr)
     if shadow is not None:
         try:   # 공식 폴더(week/) 밖 — week_pack은 week/<토>-pool.json만 읽는다
             sp = arg(A, '--shadow') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(out))), 'shadow', f'{sat}-depth.json')

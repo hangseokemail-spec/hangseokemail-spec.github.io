@@ -132,6 +132,7 @@ def handoff(new, path, at=None, days=30):
         items.append({
             't': tk, 'ko': co.get('ko'), 'call_date': co.get('call_date'), 'fq': co.get('fq'), 'period': co.get('period'),
             'chain': co.get('chain'), 'node': co.get('node'), 'rank': co.get('mcap_rank'),
+            **({'scout': co['scout']} if co.get('scout') else {}),   # 변화 관찰 기업 — 추천 후보가 아니라 변화의 흔적을 읽는 자료
             'verdict': {'tag': None, 'label': None, 'line': v.get('line'), 'why': v.get('why')},
             'left': [x.get('text') for x in co.get('left') or [] if x.get('text')][:3],
             'changed': [{'kind': x.get('kind'), 'text': x.get('text')} for x in co.get('changed') or [] if x.get('text')][:4],

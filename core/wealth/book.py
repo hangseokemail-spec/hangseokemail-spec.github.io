@@ -197,6 +197,10 @@ def _date(v):
     return s if re.match(r'^\d{4}-\d{2}-\d{2}$', s) else None
 
 
+def _line(v):
+    return re.sub(r'\s+', ' ', re.sub(r'[\x00-\x1f<>]', ' ', str(v or ''))).strip()
+
+
 def check_post(raw):
     """POST /api/wealth/book 본문 검사 → 정리한 작업(op). 틀리면 Reject."""
     try:
@@ -220,6 +224,24 @@ def check_post(raw):
         if ch not in ('done', 'skip', 'later'):
             raise Reject('choice는 done·skip·later')
         return {'op': 'action', 'trigger': tid, 'choice': ch, 'note': _name(body.get('note'))[:200]}
+    if body.get('op') == 'answer':   # 12/24 계좌의 목적에 답하신 것 → 장부 wealth/acct/answers.jsonl(acct.take_answers가 purpose.json에 옮김)
+        k, v = str(body.get('k') or ''), _line(body.get('v'))
+        ids = body.get('accounts')
+        if not re.match(r'^[a-z_]{1,20}$', k):
+            raise Reject('목적 칸 이름이 틀림')
+        if not v or len(v) > 200:
+            raise Reject('답은 1~200자')
+        if not isinstance(ids, list) or not ids or len(ids) > 30 or not all(isinstance(x, str) and ACC_RE.match(x) for x in ids):
+            raise Reject('답을 넣을 계좌가 틀림')
+        return {'op': 'answer', 'k': k, 'v': v, 'text': (_line(body.get('text')) or v)[:300], 'accounts': sorted(set(ids))}
+    if body.get('op') == 'fill':     # 12/24 주문표를 어디까지 했는지(입금·환전 확인, 종목마다 산 주식 수) → 장부 wealth/acct/fills.jsonl. 보유는 바꾸지 않는다
+        acc, rec, done = str(body.get('account') or ''), str(body.get('rec') or ''), body.get('done') or {}
+        if not ACC_RE.match(acc) or not re.match(r'^[A-Za-z0-9_\-]{1,60}$', rec):
+            raise Reject('계좌나 추천 id가 틀림')
+        if not isinstance(done, dict) or len(done) > MAX_ROWS:
+            raise Reject('산 주식 수 모양이 틀림')
+        return {'op': 'fill', 'account': acc, 'rec': rec, 'paid': bool(body.get('paid')), 'fx': bool(body.get('fx')), 'end': bool(body.get('end')),
+                'done': {_ticker(t, '산 종목'): _num(n, '산 주식 수', neg=False) for t, n in done.items()}}
     if body.get('op') == 'qa':   # JUDGE 12절 물어보기 — 질문만(공개 쪽엔 id만)
         q = re.sub(r'[\x00-\x08\x0b-\x1f]', '', str(body.get('text') or '')).strip()
         if not q:
@@ -264,7 +286,8 @@ def check_post(raw):
         op['rows'] = out
     else:
         tr = body.get('trades')
-        if not isinstance(tr, list) or not tr or len(tr) > MAX_ROWS:
+        only_cash = tr == [] and isinstance(body.get('cash'), dict) and any(k in CUR and v not in (None, '') for k, v in body['cash'].items())   # 주식은 그대로, 남은 현금만
+        if not isinstance(tr, list) or (not tr and not only_cash) or len(tr) > MAX_ROWS:
             raise Reject(f'trades는 1~{MAX_ROWS}줄 목록')
         out = []
         for i, t in enumerate(tr):
@@ -485,6 +508,15 @@ def apply_post(data, op):
             b['actions'] = ([{k: v for k, v in rec.items() if k != 'op'}] + list(b.get('actions') or []))[:50]
             _write(P['mirror'], b)
             return {'ok': True, 'action': {k: v for k, v in rec.items() if k != 'op'}}
+        if op['op'] in ('answer', 'fill'):
+            known = {x.get('id') for x in b['accounts'].get('accounts') or []}
+            if not set(op['accounts'] if op['op'] == 'answer' else [op['account']]) <= known:
+                raise Reject('장부에 없는 계좌')
+            rec = {**op, 'at': t, **({'id': f'{now():%Y%m%d-%H%M%S}-{os.urandom(3).hex()}'} if op['op'] == 'answer' else {})}
+            _append(P['ops'], rec)
+            _replay(b, [rec])
+            _write(P['mirror'], b)
+            return {'ok': True, op['op']: _bare(rec), 'answers': b.get('answers') or [], 'fills': b.get('fills') or {}}
         if op['op'] == 'ack':
             _append(P['ops'], {**op, 'at': t})
             b.setdefault('acks', {})[op['id']] = t
@@ -583,7 +615,8 @@ def build_mirror(L):
             'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
             'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L),
-            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'screen': _screen(L), 'port_split': _port_split(), 'synced_at': stamp()}
+            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'screen': _screen(L), 'port_split': _port_split(),
+            'answers': _jsonl(os.path.join(L, 'wealth', 'acct', 'answers.jsonl'), tail=60), 'fills': _fills(_jsonl(os.path.join(L, 'wealth', 'acct', 'fills.jsonl'), tail=300)), 'synced_at': stamp()}
 
 
 def _ma_levels(L):
@@ -627,6 +660,17 @@ def _perf(L):
         out['score'] = {k: s[k] for k in ('line', 'month', 'periods', 'curves', 'decisions', 'start', 'asof_us', 'scoreboard_line', 'made') if k in s}
     if isinstance(m, dict):
         out['model'] = {k: m[k] for k in ('ports', 'lines', 'pending', 'asof_us', 'made', 'compare') if k in m}
+    d = _load(os.path.join(L, 'wealth', 'score', 'duel.json'))   # 추천 포트와 내 계좌 비교(core/wealth/duel.py)
+    if isinstance(d, dict):
+        out['duel'] = d
+        try:                                            # 바뀐 추천은 계산을 기다리지 않고 판단 파일에서 바로(12/23 석스님 "즉시성")
+            import duel
+            d['next'] = duel.changes(L, duel.B.HUB)
+        except Exception as e:  # noqa: BLE001
+            print(f'바뀐 추천 못 읽음: {type(e).__name__}')
+    a = _load(os.path.join(L, 'wealth', 'acct', 'view.json'))    # 계좌마다의 목적·추천·비교(core/wealth/acct.py, JUDGE.md 21절)
+    if isinstance(a, dict) and isinstance(a.get('accounts'), dict):
+        out['acct'] = a
     return out
 
 
@@ -687,10 +731,23 @@ def _acks(L):
     return {a.get('id'): a.get('at') for a in _jsonl(os.path.join(L, 'wealth', 'acks.jsonl'), tail=200) if a.get('id')}
 
 
+def _bare(op):
+    return {k: v for k, v in op.items() if k not in ('op', 'oid')}
+
+
+def _fills(rows):
+    """계좌마다 가장 나중에 적은 주문 진행 하나."""
+    return {r['account']: r for r in rows if r.get('account')}
+
+
 def _replay(doc, ops):
     for op in ops:
         try:
-            if op.get('op') == 'account':
+            if op.get('op') == 'answer':
+                doc['answers'] = (list(doc.get('answers') or []) + [_bare(op)])[-60:]
+            elif op.get('op') == 'fill':
+                doc['fills'] = {**(doc.get('fills') or {}), op['account']: _bare(op)}
+            elif op.get('op') == 'account':
                 add_account(doc['accounts'], op)
             elif op.get('op') == 'apply':
                 ch, _, _, _ = apply_op(doc['holdings'], op, op.get('at'))
@@ -854,6 +911,11 @@ def sync(L, data):
                     with open(os.path.join(L, 'wealth', 'actions.jsonl'), 'a', encoding='utf-8') as f:
                         f.write(json.dumps({k: v for k, v in op.items() if k not in ('op', 'oid')}, ensure_ascii=False) + '\n')
                     n += 1
+                elif op.get('op') in ('answer', 'fill'):
+                    os.makedirs(os.path.join(L, 'wealth', 'acct'), exist_ok=True)
+                    with open(os.path.join(L, 'wealth', 'acct', op['op'] + 's.jsonl'), 'a', encoding='utf-8') as f:
+                        f.write(json.dumps(_bare(op), ensure_ascii=False) + '\n')
+                    n += 1
                 elif op.get('op') == 'diary':
                     _diary().to_ledger(L, op)
                     n += 1
@@ -941,6 +1003,18 @@ def sync(L, data):
     return n, f'장부에 작업 {n}건 넣음'
 
 
+def _runs(name):
+    """누가 할지(예산판 lean 칸 — B 구독이 먼저인 달이 있다). 못 읽으면 전처럼 API."""
+    try:
+        import importlib.util
+        sp = importlib.util.spec_from_file_location('seoks_api_exec', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'api_exec.py'))
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        return m.runs_line(name)
+    except Exception:  # noqa: BLE001
+        return 'API'
+
+
 def _letter(acc, req, t):
     why = '\n'.join(f'  - {w}' for w in req.get('why') or [])
     return f"""# 자산관리사 판단 요청 — 계좌 {acc} (보유 바뀜)
@@ -949,7 +1023,7 @@ def _letter(acc, req, t):
 - 급함: 즉시
 - 할 때: 바로
 - 모델: judge
-- 실행: API
+- 실행: {_runs('판단요청')}
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 8% 안
 - 결과 둘 곳: 비공개 장부 seoks-ledger `wealth/judgments/{acc}/<YYYYMMDD-HHMM>.json` (B가 못 쓰면 드라이브 `AI/자산관리사/판단_B/` — 전략실이 옮김) + hq 결과 편지(보유·숫자 없이)
 - 계좌: {acc} · 지문은 공개 편지에 쓰지 않음(12/14 — 종목 적은 계좌는 대입으로 풀림) → 장부 holdings.json의 이 계좌 `fp`(없으면 `python3 -c "import sys;sys.path.insert(0,'core/wealth');import book"`의 book.fp_of)로 · 처음 바뀐 때 {str(req.get('first'))[:16]} · 마지막 {str(req.get('last'))[:16]}

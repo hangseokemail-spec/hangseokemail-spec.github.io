@@ -176,7 +176,7 @@ def _base(tk, e, home, ko):
     en = e.get('en') or tk
     al = sorted({x for x in (tk.lower(), en.lower(), name, name.replace(' ', '')) if x})
     return {'ticker': tk, 'ko': name, 'en': en, 'alias': al, 'chain': chain, 'node': node, 'mcap_rank': e.get('rank') if e.get('group') != 'core' else None,
-            'sector_ko': None, 'next_date': None, 'group': e.get('group'), 'status': 'pending', **({'also': e['also']} if e.get('also') else {})}
+            'sector_ko': None, 'next_date': None, 'group': e.get('group'), 'status': 'pending', **({'also': e['also']} if e.get('also') else {}), **({'scout': e['scout']} if e.get('scout') else {})}
 
 
 def apply(out, hub=None, cc=None, add_missing=True, ledger=None):
@@ -240,7 +240,7 @@ def apply(out, hub=None, cc=None, add_missing=True, ledger=None):
         n['src'] = 'SEC XBRL(코드 카드)'
         warns = V.warnings_from(n)
         v = V.verdict_of(n, {}, warns, [])
-        v['note'] = 'AI 0 — 경영진 발언·질의응답 요지는 아직 없다'
+        v['note'] = '공시 숫자로만 만든 카드 — 경영진 발언·질의응답 요지는 아직 없다'
         if late:
             v['note'] += f' · {late[5:7].lstrip("0")}/{late[8:].lstrip("0")} 발표한 분기 실적은 SEC 표에 아직 없다(10-Q 반영 전이거나 태그가 다름)'
         rx = None
@@ -271,7 +271,7 @@ def apply(out, hub=None, cc=None, add_missing=True, ledger=None):
     # 마디 온도·개수 다시(코드 카드도 넣어서)
     node_temp = {}
     for co in comp.values():
-        if co.get('status') == 'reported' and co.get('chain') and co.get('signal'):
+        if co.get('status') == 'reported' and co.get('chain') and co.get('signal') and not co.get('scout'):
             node_temp.setdefault(f"{co['chain']}/{co['node']}", []).append(co['signal']['score'])
     nt = {}
     for k, ss in node_temp.items():

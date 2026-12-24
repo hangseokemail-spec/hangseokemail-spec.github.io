@@ -181,6 +181,38 @@
    ],
    "timeout_min": 12,
    "note": "2026-12-19 집 PC 시험 길 — 집에서만 돎(Actions면 not home), args로 시험 이름. 결과 core/home/probe_out/<id>.txt"
+  },
+  "chart-sell-bt": {
+   "cmd": "pip install -q TA-Lib lightgbm ta pandas-ta-classic scikit-learn pandas numpy && cd chart/tools && (PICKER_FETCH_BUDGET=3600 python3 fetch.py /tmp/chart_px || true) && python3 -W ignore sell_bt.py /tmp/chart_px ../db/sell_bt/seeds.json && cd ../.. && git checkout -q -- chart/db/log chart/data core/data",
+   "paths": [
+    "chart/db/sell_bt"
+   ],
+   "timeout_min": 180,
+   "note": "2026-12-24 Picker 1차 매도가 규칙 겨루기 — 협의체 안건 core/council/2026-12-24-chart-sell-line. 야후 20년 시세, 비밀값 없음, 결과만 적음. 시세 받기가 고쳐 놓는 기록은 되돌림(안 그러면 결과를 올리는 git pull이 막힘)"
+  },
+  "chart-band-bt": {
+   "cmd": "pip install -q TA-Lib lightgbm ta pandas-ta-classic scikit-learn pandas numpy && cd chart/tools && (PICKER_FETCH_BUDGET=3600 python3 fetch.py /tmp/chart_px || true) && python3 -W ignore band_bt.py /tmp/chart_px ../db/band_bt/result.json && cd ../.. && git checkout -q -- chart/db/log chart/data core/data",
+   "paths": [
+    "chart/db/band_bt"
+   ],
+   "timeout_min": 180,
+   "note": "2026-12-24 차트 시그널 10단계 나누는 법 겨루기 — 안건 core/council/2026-12-24-chart-bands. 야후 20년 시세, 비밀값 없음, 결과만 적음"
+  },
+  "chart-band-bt2": {
+   "cmd": "pip install -q TA-Lib lightgbm ta pandas-ta-classic scikit-learn pandas numpy && cd chart/tools && (PICKER_FETCH_BUDGET=3600 python3 fetch.py /tmp/chart_px || true) && python3 -W ignore band_bt2.py /tmp/chart_px ../db/band_bt/result2.json && cd ../.. && git checkout -q -- chart/db/log chart/data core/data",
+   "paths": [
+    "chart/db/band_bt"
+   ],
+   "timeout_min": 180,
+   "note": "2026-12-24 차트 시그널 단계 경계 2차 시험(아스트라 요구) — 안건 core/council/2026-12-24-chart-bands"
+  },
+  "chart-engine-same": {
+   "cmd": "pip install -q TA-Lib lightgbm ta pandas-ta-classic scikit-learn pandas numpy && git fetch -q --depth 1 origin claude/project-thread-azw3le:cand && git show cand:chart/tools/tests/engine_same.py > chart/tools/tests/engine_same.py && (cd chart/tools && PICKER_FETCH_BUDGET=3600 python3 fetch.py /tmp/chart_px) && python3 -W ignore chart/tools/tests/engine_same.py /tmp/chart_px --old HEAD --new cand --out chart/db/engine_same.json",
+   "paths": [
+    "chart/db/engine_same.json"
+   ],
+   "timeout_min": 100,
+   "note": "2026-12-24 금융 차트 계산 스레드 — 계산 속도 고침이 결과를 바꾸지 않았는지 실제 시세로 옛 코드와 새 코드를 끝까지 돌려 견줌"
   }
  }
 }

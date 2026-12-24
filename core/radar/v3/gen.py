@@ -62,7 +62,7 @@ MET.update({  # 12/19 핵심 숫자가 2개 이하이던 회사들의 콜 지표
     'segment:cgm': ('연속혈당측정기 매출 성장률', 'CGM growth'), 'segment:medical_devices': ('의료기기 매출 성장률', 'Medical Devices growth'),
     'segment:semiconductor_systems': ('반도체 장비 매출', 'Semi Systems'), 'segment:repatha': ('레파타 매출', 'Repatha'),
     'segment:royalty': ('로열티 매출', 'Royalty'), 'net_card_fees_growth': ('카드 연회비 성장률', 'Net card fees growth'),
-    'organic_base_fee_growth': ('유기적 기본 수수료 성장률', 'Organic base fee growth'), 'nii_ex_markets_yoy': ('순이자이익 증가율(시장 부문 제외)', 'NII ex-Markets'),
+    'organic_base_fee_growth': ('기본보수 성장률(자금 순유입 기준)', 'Organic base fee growth'), 'nii_ex_markets_yoy': ('순이자이익 증가율(시장 부문 제외)', 'NII ex-Markets'),
     'segment:power_ebitda_margin': ('전력 부문 EBITDA 마진', 'Power EBITDA margin'), 'segment:electrification_equipment_backlog': ('전기화 장비 수주 잔고', 'Electrification backlog'),
     'segment:hiv': ('HIV 치료제 매출', 'HIV'), 'segment:innovative_medicine': ('제약 부문 매출', 'Innovative Medicine'),
     'gdv_growth': ('총결제금액 성장률', 'GDV growth'), 'cross_border_volume_growth': ('해외 결제 성장률', 'Cross-border growth'),
@@ -626,12 +626,12 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         if lq and pq and pq.get(key):
             return r1((lq[key] / pq[key] - 1) * 100), lq
         return n.get({'inv': 'inv_yoy', 'ar': 'ar_yoy'}[key]), None
-    for key, nm in (('ar', '외상값(매출채권)'), ('inv', '재고')):
+    for key, nm in (('ar', '매출채권'), ('inv', '재고')):
         gv, lq = gy(key)
         ry = (lq or {}).get('yoy') if lq else cur.get('yoy')
         if gv is not None and ry is not None:
             d = ((100 + gv) / (100 + ry) - 1) * 100 if ry > -100 else gv - ry     # 늘어난 뒤 크기로 견줌
-            S(f'{nm.split("(")[0]}{josa(nm.split("(")[0], "이", "가")} 매출보다 20% 넘게 더 불어나면(1년 전과 견줘)', f"{nm.split('(')[0]} {gv:+.0f}% · 매출 {ry:+.0f}%" + (f" ({lq['lab']})" if lq and lq['fq'] != C['fq'] else ''), d >= 20, d >= 10)
+            S(f'{nm.split("(")[0]}{josa(nm.split("(")[0], "이", "가")} 매출보다 20% 넘게 더 늘면(1년 전 대비)', f"{nm.split('(')[0]} {gv:+.0f}% · 매출 {ry:+.0f}%" + (f" ({lq['lab']})" if lq and lq['fq'] != C['fq'] else ''), d >= 20, d >= 10)
     if n.get('guide_dir'):
         S('회사가 다음 분기 전망을 낮추면', {'raise': '올림', 'cut': '내림', 'keep': '유지'}.get(n['guide_dir'], n['guide_dir']), n['guide_dir'] == 'cut', n['guide_dir'] == 'keep')
     if kdef.get('signals') and kdef.get('fq', C['fq']) == C['fq']:
@@ -743,7 +743,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         if peers:
             parts.append(f"같은 업종 회사는 {'·'.join(peers[:4])}" + (f" 등 {len(peers)}곳" if len(peers) > 4 else ''))
         rep = [L for L in links if L.get('yoy') is not None]
-        bits = ([f"{len(acc)}곳은 성장이 빨라지는 중"] if acc else []) + ([f"{len(tight)}곳은 공급이 모자란다고 말했다"] if tight else [])
+        bits = ([f"{len(acc)}곳은 성장이 빨라지는 중"] if acc else []) + ([f"{len(tight)}곳은 공급이 부족하다고 말했다"] if tight else [])
         tail = f" 숫자가 나온 {len(rep)}곳 가운데 {('이고, ' if len(bits) > 1 and not tight else ', ').join(bits)}{'' if tight else '이다'}." if rep and bits else ''
         line1 = (', '.join(parts) + '.' if parts else '') + tail
     reads = list(kdef.get('reads') or []) if kdef.get('fq', C['fq']) == C['fq'] else []
@@ -754,12 +754,12 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         if cust:
             reads.append(['고객 쪽', f"고객 {len(cust)}곳 — " + ', '.join(f"{L['ko']} {L['yoy']:+.0f}%" if L.get('yoy') is not None else L['ko'] for L in cust[:4]) + (' 등' if len(cust) > 4 else '') + '. 고객 성장이 꺾이면 이 회사 주문도 따라 꺾인다.'])
         if sup:
-            reads.append(['공급 쪽', f"사 오는 곳 {len(sup)}곳 매출 " + ' · '.join(f"{L['ko']} {L['yoy']:+.0f}%" for L in sup[:4]) + (' 등' if len(sup) > 4 else '') + (f" — {len([L for L in sup if L.get('tight')])}곳이 '공급이 모자란다'고 말함." if any(L.get('tight') for L in sup) else '.')])
+            reads.append(['공급 쪽', f"사 오는 곳 {len(sup)}곳 매출 " + ' · '.join(f"{L['ko']} {L['yoy']:+.0f}%" for L in sup[:4]) + (' 등' if len(sup) > 4 else '') + (f" — {len([L for L in sup if L.get('tight')])}곳은 공급이 부족하다고 말했다." if any(L.get('tight') for L in sup) else '.')])
         if riv and cur.get('yoy') is not None:
             faster = [L for L in riv if L['yoy'] > cur['yoy']]
-            reads.append(['경쟁 쪽', f"같은 시장 {len(riv)}곳 중 {len(faster)}곳이 {ko0}({cur['yoy']:+.0f}%)보다 빨리 컸다" + (f": {', '.join(L['ko'] for L in faster)}." if faster else '.')])
+            reads.append(['경쟁 쪽', f"같은 시장 {len(riv)}곳 중 {len(faster)}곳의 성장률이 {ko0}({cur['yoy']:+.0f}%)보다 높다" + (f": {', '.join(L['ko'] for L in faster)}." if faster else '.')])
         if after:
-            reads.append(['그 뒤 발표', f"{ko0} 발표 뒤에 {', '.join(L['ko'] for L in after[:5])}{' 등' if len(after) > 5 else ''}{josa(after[min(4, len(after) - 1)]['ko'], '이', '가')} 실적을 냈다 — 이 선은 그 숫자로 다시 그려졌다."])
+            reads.append(['그 뒤 발표', f"{ko0} 발표 뒤에 {', '.join(L['ko'] for L in after[:5])}{' 등' if len(after) > 5 else ''}{josa(after[min(4, len(after) - 1)]['ko'], '이', '가')} 실적을 냈다. 연결도에도 그 숫자를 반영했다."])
     # ── 면 ──
     nt = R.get('node_temp') or {}
     steps = []
@@ -794,7 +794,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
          'call_line': fx(C.get('call_line')), 'prep': prep, 'qs': qs, 'qa_call': C.get('qa_call'), 'next_date': C.get('next_date'),
          'links': links, 'line1': line1, 'reads': reads[:4], 'after': [L['ko'] for L in after],
          'chain': {'id': (ch or {}).get('id'), 'name': (ch or {}).get('name'), 'q': (ch or {}).get('question')}, 'web': webd,
-         'tenq': C.get('tenq'), 'top100': C.get('group') == 'top100', 'built': R.get('built_at'),
+         'tenq': C.get('tenq'), **({'scout': C['scout']} if C.get('scout') else {}), 'top100': C.get('group') == 'top100', 'built': R.get('built_at'),
          'src': {'xbrl': bool(xq), 'cards': [c['call_date'] for c in cs]}}
     return D
 
@@ -921,7 +921,7 @@ def front(R, chains, web, out_list, pyoy=None, nxt=None):
                      'fq': c.get('fq'), 'yoy': pyoy[t] if pyoy.get(t) is not None else (((c.get('history') or [{}])[-1].get('yoy') if n.get('rev_yoy') is None else n.get('rev_yoy')) if c.get('status') == 'reported' else None), 'verdict': (c.get('verdict') or {}).get('label'),
                      'vtag': (c.get('verdict') or {}).get('tag'), 'd1x': (c.get('reaction') or {}).get('d1_excess'), 'state': (c.get('signal') or {}).get('state'),
                      'page': t in out_list, 'nlinks': len(c.get('links') or []),
-                     'al': [x for x in [c.get('en')] + list(c.get('alias') or []) if x], 'top': c.get('group') == 'top100'})
+                     **({'sc': 1} if c.get('scout') else {}), 'al': [x for x in [c.get('en')] + list(c.get('alias') or []) if x], 'top': c.get('group') == 'top100'})
     nt = R.get('node_temp') or {}
     chs = []
     for ch in chains['chains']:
@@ -931,7 +931,7 @@ def front(R, chains, web, out_list, pyoy=None, nxt=None):
             for nd in st['nodes']:
                 cos = [{'t': tk, 'ko': R['companies'][tk].get('ko'), 'yoy': pyoy.get(tk) if pyoy.get(tk) is not None else (R['companies'][tk].get('numbers') or {}).get('rev_yoy'),
                         'state': (R['companies'][tk].get('signal') or {}).get('state'), 'tight': (R['companies'][tk].get('signal') or {}).get('short_supply'),
-                        'page': tk in out_list}
+                        'page': tk in out_list, **({'sc': 1} if R['companies'][tk].get('scout') else {})}
                        for tk in nd.get('tickers', []) if tk in R['companies'] and R['companies'][tk].get('status') == 'reported']
                 row.append({'id': nd['id'], 'name': nd['name'], 'role': nd.get('role'), 'temp': nt.get(f"{ch['id']}/{nd['id']}"), 'cos': cos, 'me': False})
             steps.append(row)
@@ -1061,8 +1061,8 @@ def preview(D, rows, est_cur, today):
     if len(ys) >= 3:
         d_ = ys[-1] - sum(ys[:-1]) / len(ys[:-1])   # 마지막 분기 ↔ 앞 분기들 평균
         dp = ys[-1] - ys[-2]                          # 마지막 분기 ↔ 바로 앞 분기
-        tail = (' — 빨라지는 흐름.' if dp > 2 else ' — 흐름은 빨라졌지만 이번 분기엔 직전보다 느려짐.' if dp < -2 else ' — 빨라진 뒤 비슷하게 유지.') if d_ > 2 else \
-               (' — 느려지는 흐름.' if dp < -2 else ' — 흐름은 느려졌지만 이번 분기엔 직전보다 빨라짐.' if dp > 2 else ' — 느려진 뒤 비슷하게 유지.') if d_ < -2 else ' — 비슷한 흐름.'
+        tail = (' — 빨라지는 흐름.' if dp > 2 else ' — 앞선 분기 평균보다는 높지만 직전 분기보다는 낮아졌다.' if dp < -2 else ' — 빨라진 뒤 비슷하게 유지.') if d_ > 2 else \
+               (' — 느려지는 흐름.' if dp < -2 else ' — 앞선 분기 평균보다는 낮지만 직전 분기보다는 높아졌다.' if dp > 2 else ' — 느려진 뒤 비슷하게 유지.') if d_ < -2 else ' — 비슷한 흐름.'
         L.append(f"최근 {len(ys)}분기 매출 성장률 " + ' → '.join(f'{y:+.0f}%' for y in ys) + tail)
     if rev_e and not okr:
         L.insert(1 if N['status'] == 'out' else 0, f"시장 예상 매출은 {f0k(rev_e)}억 달러(참고) — 회사 발표 숫자와 같은 기준인지 대조 전이라 성장률로 바꾸지 않았다.")
@@ -1272,7 +1272,7 @@ def main():
     ftpl = open(os.path.join(HERE, 'front.html'), encoding='utf-8').read()
     open(os.path.join(a.out, 'index.html'), 'w', encoding='utf-8').write(ftpl.replace('/*__F__*/{}', json.dumps(F, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
     if not a.private:  # 다른 앱(브리프·TOP100·석코노미)이 새 틀 주소를 찾는 목록 — 숫자 없이 주소·분기만
-        pg = {'v': 1, 'about': '실적 레이더 새 형식(회사 7탭) 주소 — 티커 → 페이지. 탭: #p1 실적 · #p4 어닝콜 · #p6 선 · #p7 면',
+        pg = {'v': 1, 'about': '실적 레이더 새 형식(회사 9탭) 주소 — 티커 → 페이지. 탭: #p1 한눈에 · #p4 경영진 발언 · #p6 공급사·고객사 · #p7 산업 연결도',
               'pages': {t: {'url': f'/radar/v3/c/{t}.html', 'fq': R['companies'][t].get('fq'), 'call_date': (R['companies'][t].get('call_date') or '')} for t in sorted(ok)}}
         json.dump(pg, open(os.path.join(a.out, 'pages.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f'v3: 회사 {len(ok)}곳 · 첫 화면 → {a.out}' + (f' · 실패 {len(bad)}: ' + ' | '.join(f'{k}: {v}' for k, v in bad.items()) if bad else ''))

@@ -68,7 +68,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `cmd` `finally` | bash 줄들(`set -eo pipefail` 한 스크립트로) · 성공·실패와 상관없이 마지막에 |
 | `env` `env_opt` `env_map` `vars` | 꼭 필요한 비밀값 이름 · 있으면 넣는 이름 · 다른 이름으로 넣기(`GITHUB_TOKEN←GH_TOKEN`) · 비밀 아닌 고정값 |
 | `timeout_min` | 시간 한도(넘으면 묶음째 끔) |
-| `commit` | `{paths, message, always, theirs, checkout, post, message_cmd}` — 바뀐 것만 커밋·올림. message 안 `{kst_date} {kst_hm} {utc} {utc_date} {out:이름|기본}` |
+| `commit` | `{paths, message, always, theirs, checkout, post, message_cmd}` — 바뀐 것만 커밋·올림. 칸이 여럿이면 모두 커밋한 뒤 한 번에 올림(12/24, 시험 `test_commit_push.py`). message 안 `{kst_date} {kst_hm} {utc} {utc_date} {out:이름|기본}` |
 | `min_gap_min` `max_per_day` | 감시·뒤 잇기로 도는 횟수 조절(배포: 5분 간격·하루 30번 + 정시 6번 — 12/1 10→30) |
 | watch 칸의 `gap_min` | 그 감시만 바뀌었을 때의 간격(분). 배포: 화면·코드 5분, 자료만 바뀐 것 30분(12/19). 여러 칸이 밀렸으면 가장 짧은 것 |
 | `own_clone` | 그 작업만 쓰는 저장소 사본을 따로 둠(값은 이름) — 긴 작업이 저장소 잠금을 쥐어도 안 기다림(배포 12/19 · 장부를 쓰는 짧은 중계 넷은 `relay` 한 벌을 함께, 12/22) |

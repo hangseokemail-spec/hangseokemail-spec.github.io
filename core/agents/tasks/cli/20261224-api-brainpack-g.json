@@ -1,0 +1,14 @@
+{
+ "id": "20261224-api-brainpack-g",
+ "to": [
+  "gpt"
+ ],
+ "rules": "review",
+ "want": "json",
+ "timeout_min": 7,
+ "title": "CLI 바로 부르기 20261224-api-brainpack-g",
+ "prompt": "서버 작업 시각표 변경 검토. 결함만 다섯 줄 안에. 작업: 05:47에 시작하는 집필 예약이 읽을 파일을 만드는 서버 작업. 입력(아침 카드)은 05:05~05:25에 들어옴. 실행기는 매분 자리마다 하나씩 고르고, 감시·줄세움이 정시 칸보다 앞서며, 정시 칸은 max(10, late_ok_min*0.5)분 넘게 밀리면 감시와 같은 차례로 올라감. timeout 3분. 기존: cron 05:43, late_ok_min 4(한 번도 못 돎). 변경:\n-    \"43 5 * * *\"\n+    \"27 5 * * *\"\n-   \"late_ok_min\": 4,\n+   \"late_ok_min\": 18,\n",
+ "model": "gpt-6.3-astra",
+ "via": "cli",
+ "made": "2026-12-24T08:58+09:00"
+}

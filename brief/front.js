@@ -9,6 +9,8 @@
 (() => {
 const DAY = 864e5, dn = s => Date.parse(s + 'T00:00:00Z') / DAY, iso = d => new Date(d).toISOString().slice(0, 10), kst = t => new Date(t.getTime() + 9 * 36e5);
 const C = {ink: '#14232e', mute: '#5b6b75', up: '#c62f2f', dn: '#2456c8', rule: '#cbd5d9', hair: '#e6ecee'};
+// 답의 색 [글자와 선, 구역 바탕]: 산다 초록, 기다린다 노랑, 줄이거나 사지 않는다 빨강(석스님 2026-12-24, 타점과 펀더멘털 저울도 같다). 오름과 내림은 C.up·C.dn 그대로
+const ANS = {buy: ['#0b8a4b', '#e6f4ec'], wait: ['#8a5f00', '#fdf3da'], stop: ['#d6332a', '#fbecea']};
 const n0 = v => Math.round(v).toLocaleString('en-US'), sg = (v, d = 1) => pct(v, d);
 
 /* ---------- 그림 도우미(실적·ETF도 같이 씀) ---------- */
@@ -36,11 +38,12 @@ function bars(rows, o = {}) {
 // 글이 넘치면 글자를 한 단씩 줄이고(lo까지), 그래도 넘치면 덜 급한 것(.opt)을 뒤에서부터 숨기고, 끝으로 14px까지 줄인다 — 칸 안 스크롤을 만들지 않는다
 function fit(box, hi = 17, lo = 14) {
   if (!box || !box.clientHeight) return; const over = () => box.scrollHeight > box.clientHeight + 1;
-  box.classList.remove('spill'); box.querySelectorAll('.opt').forEach(x => x.hidden = false);
+  box.classList.remove('spill', 'tight'); box.querySelectorAll('.opt').forEach(x => x.hidden = false);
   const size = f => box.style.setProperty('--fs', f + 'px');
   for (let f = hi; f >= lo; f -= .5) { size(f); if (!over()) return; }
   for (const x of [...box.querySelectorAll('.opt')].reverse()) { const h = box.scrollHeight; x.hidden = true; if (!over()) return; if (box.scrollHeight === h) x.hidden = false; }   // 숨겨도 높이가 안 줄면(옆 단이 더 길면) 그대로 보인다
   for (let f = lo - .5; f >= 14; f -= .5) { size(f); if (!over()) return; }
+  box.classList.add('tight'); if (!over()) return;   // 먼저 줄 사이와 칸 여백을 줄인다
   box.classList.add('spill');   // 끝내 안 들어가는 날: 못 읽는 글이 생기느니 그 칸만 굴린다
 }
 const ask = fn => { let t; const go = () => { clearTimeout(t); t = setTimeout(fn, 60); }; return go; };
@@ -109,9 +112,9 @@ const stOf = f => f.stance && f.stance.entry ? f.stance : f.n_alarm == null ? {e
 function gates(V, e, latest, close) {
   if (latest && V && Array.isArray(V.flips) && Math.abs(dn(V.asof) - dn(String(e.asof).slice(0, 10))) <= 4) {
     const up = V.flips.filter(f => f.side === '위' && f.price > close).sort((a, b) => a.price - b.price)[0], lo = V.flips.filter(f => f.side === '아래' && f.price < close).sort((a, b) => b.price - a.price)[0], st = V.stance || {};
-    const buy = f => !!f && stOf(f).entry === 'buy', act = f => { const n = stOf(f); return n.holder !== 'hold' && n.holder !== st.holder ? '줄입니다' : n.entry === 'buy' ? (st.entry === 'buy' ? '계속 삽니다' : '새로 삽니다') : n.entry === 'avoid' ? '사지 않습니다' : st.entry === 'buy' ? '새로 사기를 멈춥니다' : '계속 기다립니다'; }, d = f => f.days > 1 ? ` ${['', '', '이틀', '사흘'][f.days] || f.days + '일'}` : ' 하루';
-    return {V, st, up: up && {p: up.price, h: up.id === 'bottom' ? '바닥 확인' : '추세 상승', a: act(up), n: `위에서${d(up)}`, buy: buy(up)},
-      lo: lo && {p: lo.price, h: lo.id === 'deadcat' ? '헛반등' : '추세 하락', a: act(lo), n: `아래에서${d(lo)}`}, mid: st.entry === 'buy' ? '이 사이에서는 그대로 삽니다' : st.entry === 'avoid' ? '이 사이에서는 사지 않습니다' : '이 사이에서는 기다립니다'};
+    const buy = f => !!f && stOf(f).entry === 'buy', act = f => { const n = stOf(f); return n.holder !== 'hold' && n.holder !== st.holder ? '줄입니다' : n.entry === 'buy' ? (st.entry === 'buy' ? '계속 삽니다' : '새로 삽니다') : n.entry === 'avoid' ? '사지 않습니다' : st.entry === 'buy' ? '새로 사기를 멈춥니다' : '계속 기다립니다'; }, tone = s => /줄입니다|사지 않습니다/.test(s) ? 'stop' : /(새로|계속) 삽니다/.test(s) ? 'buy' : 'wait', d = f => f.days > 1 ? ` ${['', '', '이틀', '사흘'][f.days] || f.days + '일'}` : ' 하루';
+    return {V, st, up: up && {p: up.price, h: up.id === 'bottom' ? '바닥 확인' : '추세 상승', a: act(up), k: tone(act(up)), n: `위에서${d(up)}`, buy: buy(up)},
+      lo: lo && {p: lo.price, h: lo.id === 'deadcat' ? '헛반등' : '추세 하락', a: act(lo), k: tone(act(lo)), n: `아래에서${d(lo)}`}, mid: st.entry === 'buy' ? '이 사이에서는 그대로 삽니다' : st.entry === 'avoid' ? '이 사이에서는 사지 않습니다' : '이 사이에서는 기다립니다'};
   }
   const R = ((e.brief || {}).ifthen || []).filter(r => r && r.series === 'spx' && r.value), up = R.filter(r => /^>/.test(r.op) && r.value > close).sort((a, b) => a.value - b.value)[0], lo = R.filter(r => /^</.test(r.op) && r.value < close).sort((a, b) => b.value - a.value)[0];
   const g = r => r && {p: r.value, h: '판단을 바꿀 선', a: '', n: `${sdate(r.by)}까지`}; return {up: g(up), lo: g(lo), mid: ''};
@@ -122,36 +125,39 @@ function mainChart(px, G, EV, pick) {
   return (W, H) => {
     const sm = W < 620, B = 30, all = px.slice(sm ? -34 : -58), close = all[all.length - 1][1], vs = all.map(p => p[1]).concat([G.up && G.up.p, G.lo && G.lo.p].filter(Boolean));
     let lo = Math.min(...vs), hi = Math.max(...vs); if (hi === lo) { hi += Math.max(1, hi * .01); lo -= Math.max(1, lo * .01); } const pad = (hi - lo) * .1; lo -= pad * 1.7; hi += pad * 1.3;
+    const cu = ANS[G.up && G.up.k] || [C.up, '#fbecea'], cl = ANS[G.lo && G.lo.k] || [C.dn, '#e9effb'];   // 답이 없는 지난 호의 선은 오름과 내림의 색
     const nx = W * (sm ? .52 : .63), yb = H - B, GL = 46, X = i => GL + i / (all.length - 1) * (nx - GL), Y = v => 8 + (hi - v) / (hi - lo) * (yb - 8), ny = Y(close); let g = '';
     const step = [50, 100, 200, 250, 500].find(s => (hi - lo) / s <= 6) || 1000;
     for (let v = Math.ceil(lo / step) * step; v < hi; v += step) { const y = Y(v); if (y > 14 && y < yb - 8) g += L(GL, y, nx, y, C.hair, 1) + T(0, y + 5, n0(v), {s: 14, w: 500, f: '#6d7d86'}); }
-    if (G.up) g += `<rect x="${nx}" y="0" width="${W - nx}" height="${Y(G.up.p).toFixed(1)}" fill="#fbecea"/>`;
-    if (G.lo) g += `<rect x="${nx}" y="${Y(G.lo.p).toFixed(1)}" width="${W - nx}" height="${(yb - Y(G.lo.p)).toFixed(1)}" fill="#e9effb"/>`;
+    if (G.up) g += `<rect x="${nx}" y="0" width="${W - nx}" height="${Y(G.up.p).toFixed(1)}" fill="${cu[1]}"/>`;
+    if (G.lo) g += `<rect x="${nx}" y="${Y(G.lo.p).toFixed(1)}" width="${W - nx}" height="${(yb - Y(G.lo.p)).toFixed(1)}" fill="${cl[1]}"/>`;
     // 달 표시
     let mo = ''; all.forEach((p, i) => { const m = p[0].slice(5, 7); if (m !== mo) { if (mo && X(i) < nx - 40) g += L(X(i), yb, X(i), yb + 5, '#9aa7ae', 1) + T(X(i) + 4, yb + 19, +m + '월', {f: C.mute}); mo = m; } });
     // 일정 자리: 오늘 뒤는 날짜 간격이 아니라 차례대로 같은 간격, 아래 카드와 같은 번호
     const cw = (W - nx) / Math.max(1, EV.length), x0 = nx + Math.max(cw / 2, sm ? 0 : 94), ex = i => EV.length > 1 ? x0 + (W - Math.min(cw / 2, 40) - x0) * i / (EV.length - 1) : x0;   // 첫 줄이 지금 값의 글을 가르지 않게
-    EV.forEach((q, i) => { const x = ex(i), on = i === pick; g += L(x, 0, x, yb, on ? C.ink : '#b9c5ca', on ? 1.5 : 1, on ? '' : 'stroke-dasharray="2 5"'); });
+    const box = [], TB = (x, y, t, o) => { const s = o.s || 14, w = [...String(t)].reduce((a, c) => a + (/[가-힣]/.test(c) ? .9 : c === ' ' ? .28 : .6), 0) * s; box.push([o.a === 'end' ? x - w : x, o.a === 'end' ? x : x + w, y - s, y + s * .35]); return T(x, y, t, o); };   // 일정의 세로선은 글이 있는 자리에서 끊는다
+    g += '<!--ev-->';
     g += L(0, yb, W, yb, '#9aa7ae', 1) + L(nx, 0, nx, yb, C.ink, 1);
     // 답이 바뀌는 선은 지난 흐름 위로도 끝까지 그어 어디쯤이었는지 보인다
-    const gate = (q, c, top) => { if (!q) return; const y = Y(q.p), r = (q.p / close - 1) * 100; g += L(GL, y, nx, y, c, 1.4, 'stroke-dasharray="6 5"') + L(nx, y, W, y, c, 2.6);
-      const t1 = q.a ? `${q.h}. ${q.a}` : q.h, t2 = `${n0(q.p)} ${q.n}`, s1 = sm ? 14.5 : 18, bg = c === C.up ? (top ? '#fbecea' : 1) : top ? 1 : '#e9effb', a = top ? [y - 34, y - 12] : [y + 25, y + 47];
+    const gate = (q, up, top) => { if (!q) return; const [c, tint] = up ? cu : cl, dir = up ? C.up : C.dn; const y = Y(q.p), r = (q.p / close - 1) * 100; g += L(GL, y, nx, y, c, 1.4, 'stroke-dasharray="6 5"') + L(nx, y, W, y, c, 2.6);
+      const t1 = q.a ? `${q.h}. ${q.a}` : q.h, t2 = `${n0(q.p)} ${q.n}`, s1 = sm ? 14.5 : 18, bg = up === top ? tint : 1, a = top ? [y - 34, y - 12] : [y + 25, y + 47];
       // 지금 값에서 그 선까지 남은 거리: 점에서 선까지 굵은 막대와 값
-      if (Math.abs(y - ny) > 12) g += L(nx, ny, nx, y, c, 5, 'stroke-opacity=".85"'); g += T(nx + 12, top ? y - 12 : y + 25, sg(r), {s: sm ? 15 : 18, w: 820, f: c, h: bg});
-      if (sm && q.a) { g += T(W - 8, a[0] - (top ? 18 : 0), q.h, {a: 'end', s: s1, w: 800, f: c}) + T(W - 8, a[0] + (top ? 0 : 18), q.a, {a: 'end', s: 14, w: 700, f: c}) + T(W - 8, a[1] + (top ? 0 : 18), n0(q.p), {a: 'end', s: 14, f: c}); return; }
-      g += T(W - 12, a[0], t1, {a: 'end', s: s1, w: 800, f: c, h: bg}) + T(W - 12, a[1], t2, {a: 'end', s: 15, f: c, h: bg}); };
+      if (Math.abs(y - ny) > 12) g += L(nx, ny, nx, y, dir, 5, 'stroke-opacity=".85"'); g += TB(nx + 12, top ? y - 12 : y + 25, sg(r), {s: sm ? 15 : 18, w: 820, f: dir, h: bg});
+      if (sm && q.a) { g += TB(W - 8, a[0] - (top ? 18 : 0), q.h, {a: 'end', s: s1, w: 800, f: c}) + TB(W - 8, a[0] + (top ? 0 : 18), q.a, {a: 'end', s: 14, w: 700, f: c}) + TB(W - 8, a[1] + (top ? 0 : 18), n0(q.p), {a: 'end', s: 14, f: c}); return; }
+      g += TB(W - 12, a[0], t1, {a: 'end', s: s1, w: 800, f: c, h: bg}) + TB(W - 12, a[1], t2, {a: 'end', s: 15, f: c, h: bg}); };
     const roomUp = G.up && Y(G.up.p) > (sm ? 58 : 46), hp = `<path d="M${all.map((p, i) => X(i).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="${C.ink}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
-    gate(G.up, C.up, roomUp || !G.up); gate(G.lo, C.dn, G.lo && yb - Y(G.lo.p) < (sm ? 78 : 64));   // 바닥에 붙은 선은 글을 선 위에
-    if (G.mid && G.up && G.lo && Y(G.lo.p) - Y(G.up.p) > 40) g += T(W - (sm ? 8 : 12), sm ? ny + 20 : (Y(G.up.p) + Y(G.lo.p)) / 2 + 5, G.mid, {a: 'end', s: sm ? 14 : 15.5, w: 650, f: '#2c3d48', h: 1});
+    gate(G.up, true, roomUp || !G.up); gate(G.lo, false, !!G.lo && yb - Y(G.lo.p) < (sm ? 78 : 64));   // 바닥에 붙은 선은 글을 선 위에
+    if (G.mid && G.up && G.lo && Y(G.lo.p) - Y(G.up.p) > 40) g += TB(W - (sm ? 8 : 12), sm ? ny + 20 : (Y(G.up.p) + Y(G.lo.p)) / 2 + 5, G.mid, {a: 'end', s: sm ? 14 : 15.5, w: 650, f: '#2c3d48', h: 1});
     g += hp;
     const val = all.map(p => p[1]), ih = val.indexOf(Math.max(...val)), il = val.indexOf(Math.min(...val)), lab = i => `${+all[i][0].slice(5, 7)}월 ${+all[i][0].slice(8, 10)}일 ${n0(val[i])}`, an = i => X(i) < 70 ? 'start' : X(i) > nx - 70 ? 'end' : 'middle';
     if (ih < all.length - 3) g += `<circle cx="${X(ih)}" cy="${Y(val[ih])}" r="3.5" fill="${C.ink}"/>` + T(X(ih), Y(val[ih]) - 10, lab(ih), {a: an(ih), h: 1, f: '#2c3d48'});
     if (il < all.length - 1) g += `<circle cx="${X(il)}" cy="${Y(val[il])}" r="3.5" fill="${C.ink}"/>` + T(X(il), Y(val[il]) + 21, lab(il), {a: an(il), h: 1, f: '#2c3d48'});
     const up2 = G.lo && Y(G.lo.p) > ny ? Math.max(0, Math.min(25 - (Y(G.lo.p) - ny), G.up ? ny - Y(G.up.p) - 18 : 99)) : 0;   // 아래 선에 바짝 붙은 날은 값과 날짜를 위로 올린다
-    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? T(nx + 12, ny - 3, n0(close), {s: 15, w: 800, h: 1}) : T(nx + 14, ny + 2 - up2, n0(close), {s: 17, w: 800, h: 1}) + T(nx + 14, ny + 19 - up2, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
+    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? TB(nx + 12, ny - 3, n0(close), {s: 15, w: 800, h: 1}) : TB(nx + 14, ny + 2 - up2, n0(close), {s: 17, w: 800, h: 1}) + TB(nx + 14, ny + 19 - up2, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
     if (!sm && EV[pick]) { const a = ex(pick), b = W / EV.length * (pick + .5), m = H + 6; g += `<path d="M${a.toFixed(1)} ${yb}V${m}H${b.toFixed(1)}V${H + 22}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>`; }   // 고른 번호와 아래 카드를 한 줄로 잇는다
     EV.forEach((q, i) => { const x = ex(i), on = i === pick; g += `<g data-e="${i}" style="cursor:pointer"><circle cx="${x.toFixed(1)}" cy="${yb}" r="${on ? 13 : 11}" fill="${on ? C.ink : '#fff'}" stroke="${on ? C.ink : '#7a8992'}" stroke-width="1.5"/>` + T(x, yb + 5, i + 1, {a: 'middle', w: 800, f: on ? '#fff' : C.ink}) + '</g>'; });
-    return g;
+    let ev = ''; EV.forEach((q, i) => { const x = ex(i), on = i === pick; let y = 0; box.filter(b => b[0] - 5 < x && x < b[1] + 5).map(b => [b[2] - 3, b[3] + 3]).concat([[yb, yb]]).sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { if (a > y + 2) ev += L(x, y, x, a, on ? C.ink : '#b9c5ca', on ? 1.5 : 1, on ? '' : 'stroke-dasharray="2 5"'); y = Math.max(y, b); }); });
+    return g.replace('<!--ev-->', ev);
   };
 }
 
@@ -179,11 +185,12 @@ const trendOf = (t, asof) => (RT[t] = RT[t] || get(`../ta/data/t/${encodeURIComp
 function recOf(PB, TM) {
   if (!PB || !Array.isArray(PB.rows) || !validDay(PB.asof)) return null;
   const A = Object.fromEntries(PB.rows.map(r => [r.t, r])), K = Object.fromEntries((PB.later || []).map(r => [r.t, r]));   // 둘을 합치면 S&P 500 전부(core/pb/sp500.py)
-  const FV = {buy: '값 맞음', wait: '수치 확인 필요', avoid: '값 비쌈'}, row = (t, sub) => ({t, n: (A[t] || K[t]).n, sub, px: (A[t] || {}).px, risk: !!A[t] && A[t].buy.a === 'buy' && A[t].c === 'avoid'});   // 차트가 꺾였다는 표시는 석스 콜(pb/app.js risky)의 판정 그대로
+  const FV = {buy: '주가 적정', wait: '수치 확인 필요', avoid: '주가 비쌈'}, row = (t, sub) => ({t, n: (A[t] || K[t]).n, sub, px: (A[t] || {}).px, mt: (A[t] || {}).mt || '', ms: (A[t] || {}).ms || '', risk: !A[t] || A[t].buy.a !== 'buy' ? '' : PB.crash && A[t].cr > PB.crash ? '급락 위험 높은 편' : A[t].c === 'avoid' ? '주가 흐름 나쁨' : ''});   // 차트가 꺾였다는 표시는 석스 콜(pb/app.js risky)의 판정 그대로
   // 12/22 19:54 석스님: 여기에는 시총 200위 안의 회사만(순위 모두 보기는 S&P 500 전부). 명단은 석스 콜의 sets, 200위가 아직 없으면 50위로
   const S = PB.sets || {}, cap = Array.isArray(S.top200) && S.top200.length > 60 ? 200 : Array.isArray(S.top50) && S.top50.length ? 50 : 0, big = new Set(cap ? S['top' + cap] : []), inB = t => !cap || big.has(t);
-  const buy = PB.rows.filter(r => r.buy && r.buy.a === 'buy' && inB(r.t)).sort((a, b) => a.buy.rank - b.buy.rank), okT = TM && Array.isArray(TM.rows) && TM.asof === PB.asof;
-  return {asof: PB.asof, cap, val: buy.map(r => row(r.t, Math.round(r.buy.v) + '점')), trd: okT ? TM.rows.filter(r => (A[r[0]] || K[r[0]]) && inB(r[0])).map(r => row(r[0], A[r[0]] ? FV[A[r[0]].f] || '' : '값 못 잼')) : null};
+  // 12/24 석스님: "사세요"는 두 AI가 어닝콜을 읽고 모두 탄탄하다고 본 회사에만. mt는 가격은 맞고 그 확인이 남은 회사(나누는 법은 pb/app.js의 near와 같다)
+  const by = f => PB.rows.filter(r => r.buy && inB(r.t) && f(r)).sort((a, b) => a.buy.rank - b.buy.rank), buy = by(r => r.buy.a === 'buy' && !r.mt), near = by(r => r.mt && r.buy.a !== 'avoid'), okT = TM && Array.isArray(TM.rows) && TM.asof === PB.asof;
+  return {asof: PB.asof, cap, val: buy.map(r => row(r.t, Math.round(r.buy.v) + '점')), near: near.map(r => row(r.t, '')), out: PB.rows.filter(r => r.buy && r.buy.a === 'buy' && !r.mt && !inB(r.t)).length, trd: okT ? TM.rows.filter(r => (A[r[0]] || K[r[0]]) && inB(r[0])).map(r => row(r[0], A[r[0]] ? A[r[0]].mt ? '가격은 맞음, 확인 중' : FV[A[r[0]].f] || '' : '주가 판단 보류')) : null};
 }
 const partWord = v => v === 1 ? '전부' : v === .5 ? '절반' : Math.abs(v - 2 / 3) < .01 ? '3분의 2' : Math.abs(v - 1 / 3) < .01 ? '3분의 1' : Math.round(v * 100) + '%';
 
@@ -217,8 +224,8 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
     : latest && hb && G.V && G.up ? `${esc(dayWord(hb.d, now))} ${/새벽|아침/.test(hourWord(hb.t)) ? '아침' : /^\d|밤/.test(hb.t) && !/낮/.test(hourWord(hb.t)) ? '밤' : ''} ${esc(josa(short(hb.what), '이', '가'))} 고비입니다.<br>${G.st.entry === 'buy' ? (G.lo ? `${josa(n0(G.lo.p), '이', '가')} 깨지기 전에는 지수를 사도 됩니다` : '지금은 지수를 새로 사도 됩니다') : G.up.buy ? `${josa(n0(G.up.p), '을', '를')} 넘기 전에는 지수를 새로 사지 않습니다` : '아직은 지수를 새로 사지 않습니다'}`
     : fillNums(s0[0] || line, N);
   const EN = {buy: '삽니다', wait: '새로 사지 않고 기다립니다', avoid: '사지 않습니다'}, HO = {hold: '그대로 둡니다', trim: '줄입니다', sell: '팝니다'};
-  const todo = G.V ? [...(M.headline || !hb || !G.up ? [['지수', EN[G.st.entry] || '기다립니다']] : []), ['주가가 적정한 회사', '아래 석스 콜의 비중만큼'], ['보유 주식', HO[G.st.holder] || '그대로 둡니다'], ['다시 볼 때', hb ? `${dayWord(/^\d/.test(hb.t) && +hb.t.slice(0, 2) > 7 || hb.t === '밤' ? iso((dn(hb.d) + 1) * DAY) : hb.d, now)} 아침, 새 종가로` : '내일 아침, 새 종가로']]
-    : [['그날의 눈', ({bullish: '강세', bull: '강세', positive: '긍정', neutral: '중립', bearish: '약세', bear: '약세', negative: '부정', cautious: '조심'})[M.stance] || esc(M.stance || '중립')], ['S&P 500', close ? n0(close) : '–'], ['그날의 국면', esc(String(((e.brief || {}).regime || {}).name || '–').split(/\s[—–]\s/)[0])]];
+  const todo = G.V ? [...(M.headline || !hb || !G.up ? [['지수', EN[G.st.entry] || '기다립니다']] : []), ['주가가 적정한 회사', '아래 석스 콜의 비중만큼', 1], ['보유 주식', HO[G.st.holder] || '그대로 둡니다'], ['다시 볼 때', hb ? `${dayWord(/^\d/.test(hb.t) && +hb.t.slice(0, 2) > 7 || hb.t === '밤' ? iso((dn(hb.d) + 1) * DAY) : hb.d, now)} 아침, 새 종가로` : '내일 아침, 새 종가로']]
+    : [['그날의 전망', ({bullish: '강세', bull: '강세', positive: '긍정', neutral: '중립', bearish: '약세', bear: '약세', negative: '부정', cautious: '조심'})[M.stance] || esc(M.stance || '중립')], ['S&P 500', close ? n0(close) : '–'], ['그날의 국면', esc(String(((e.brief || {}).regime || {}).name || '–').split(/\s[—–]\s/)[0])]];
   const cn = F.contra && (F.contra.text || F.contra);
   const fkD = /(\d{1,2}\/\d{1,2})\([월화수목금토일]\)/.exec((M.fork && M.fork.text) || ''), fkN = fkD ? `${fkD[1]} 종가의 갈림길` : '다음 갈림길';
   const usd = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits: v >= 1000 ? 0 : 2, maximumFractionDigits: v >= 1000 ? 0 : 2});
@@ -226,11 +233,11 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   let cal = ''; try { cal = latest && BB && BB.cal ? BB.cal(F.cal_look) : ''; } catch (err) { console.warn('[첫 장] 일정 달력', err); }   // 이번 주 큰 지표와 실적 전부는 창으로
   const hx = (okPx ? '<button type="button" class="fr-hot" data-ta>S&amp;P 500 봉 차트 ›</button>' : '') + (cal ? '<button type="button" class="fr-hot" data-cal>이번 주 일정 전체 ›</button>' : '') + (o.earnN ? `<a class="fr-hot" href="#earn${day}">최근 7일 어닝콜 ${o.earnN}건 ›</a>` : ''), hd = hx ? o.head.replace(/<\/p>\s*$/, `<span class="fr-hs">${hx}</span></p>`) : o.head;
   el.innerHTML = `${hd}<div class="nf">
-    <header class="nf-lead"><h1 class="nf-h" data-textfit="off">${h1 || '총평 빠짐'}</h1><dl class="nf-do">${todo.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></header>
+    <header class="nf-lead"><h1 class="nf-h" data-textfit="off">${String(h1 || '총평 빠짐').replace(/<br>/g, ' <br>')}</h1></header>
     <div class="nf-mid">
       <section class="nf-main" aria-label="S&amp;P 500과 다가오는 일정">${okPx ? ch('nf-ch', 'S&P 500 석 달 흐름과 판단이 바뀌는 선') : '<div class="empty">지수 흐름을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'}
-        ${EV.length ? `<ol class="nf-ev" style="--n:${EV.length}">${EV.map((q, i) => `<li><button type="button" data-e="${i}" aria-pressed="false"${q.gone ? ' class="gone"' : ''} data-textfit="off"><span class="a"><i>${i + 1}</i><b class="num">${+q.d.slice(5, 7)}/${+q.d.slice(8)}</b><em>${wkd(q.d)}</em><u>${q.gone ? '지남' : ['오늘', '내일', '모레'][dn(q.d) - dn(now)] || `${dn(q.d) - dn(now)}일 뒤`}</u></span><span class="w">${esc(short(q.what))}</span></button></li>`).join('')}</ol>` : ''}</section>
-      <aside class="nf-side" aria-live="polite"></aside>
+        ${EV.length ? `<ol class="nf-ev" style="--n:${EV.length}">${EV.map((q, i) => `<li><button type="button" data-e="${i}" aria-pressed="false"${q.gone ? ' class="gone"' : ''} data-textfit="off"><span class="a"><i>${i + 1}</i><b class="num">${+q.d.slice(5, 7)}/${+q.d.slice(8)}</b><em>${wkd(q.d)}</em><u>${q.gone ? '지남' : ['오늘', '내일', '모레'][dn(q.d) - dn(now)] || `${dn(q.d) - dn(now)}일 뒤`}</u></span><span class="w">${esc(short(q.what)).replace(/·(?=\S)/g, '\u2060·\u200b')}</span></button></li>`).join('')}</ol>` : ''}</section>
+      <div class="nf-r"><aside class="nf-side" aria-live="polite"></aside><dl class="nf-do">${todo.map(([a, b, c]) => `<div><dt>${a}</dt><dd${c ? ' data-call' : ''}>${b}</dd></div>`).join('')}</dl></div>
     </div>
     <div class="nf-low">
       <section class="nf-c nf-mv"><h2 data-textfit="off">${mv ? esc(mv.t) : '어제 움직인 것'}</h2>${mv ? `<p class="sb">${esc(sdate(asof))} 하루 등락률</p>` + ch('nf-bar', '하루 등락률') : '<p class="note">이 판에는 하루 등락률 자료가 부족합니다.</p>'}</section>
@@ -245,13 +252,19 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   if (latest) { const box = el.querySelector('.nf-buy'), live = () => my === seq && box.isConnected;
     const fail = err => { if (err) console.warn('[석스 콜]', err); RP = null; if (live()) box.innerHTML = '<h2>석스 콜</h2><p>답을 읽지 못했습니다. <a href="/pb/">석스 콜에서 직접 보기</a></p>'; };
     recLoad().then(a => { if (!live()) return; const q = recOf(...a); if (!q) return fail(); let turn = 0;
-      const draw = async (k, focus) => { const me = ++turn, v = k === 'val', all = q[k], L4 = (all || []).slice(0, innerWidth >= 1100 && innerHeight < 860 ? 3 : 4), X = await Promise.all(L4.map(r => trendOf(r.t, q.asof))); if (!live() || me !== turn) return;
-        const pt = X.map(x => x && Array.isArray(x.share) && isFinite(x.share[1]) ? +x.share[1] : null), one = pt.length && pt[0] > 0 && pt.every(p => p === pt[0]) ? partWord(pt[0]) : '';
-        const line = (r, i) => { const p = pt[i], x = X[i] || {}, px = x.close || r.px, sub = [r.sub, one || r.risk ? '' : p == null ? '몫 미확인' : p > 0 ? partWord(p) : ''].filter(Boolean).join(', ');
-          return `<tr><th><a href="/${v ? 'pb' : 'ta'}/#${encodeURIComponent(r.t)}">${esc(r.n)}</a> <small>${esc(sub)}</small></th>${r.risk ? '<td colspan="2" class="rk">차트 하락 전환</td>' : p === 0 ? '<td colspan="2" class="rk">차트는 아직 대기</td>' : `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="num sl">${x.line > 0 ? usd(x.line) : '–'}</td>`}</tr>`; };
+      const dd = el.querySelector('[data-call]'); if (dd && !q.val.length) dd.textContent = q.out ? `'사세요' ${q.out}곳 외에는 기다립니다` : '아직 사지 않고 기다립니다'; else if (dd && q.near.length) dd.textContent = `'사세요' ${q.val.length + q.out}곳 외에는 기다립니다`;
+      const draw = async (k, focus) => { const me = ++turn, v = k === 'val', all = q[k], near = v ? q.near : [], room = innerWidth >= 1100 && innerHeight < 860 ? 3 : innerWidth >= 1100 && innerHeight >= 950 ? 5 : 4, L4 = (all || []).slice(0, near.length ? room - 1 : room), N4 = near.slice(0, L4.length ? room - 1 - L4.length : room), X = await Promise.all(L4.map(r => trendOf(r.t, q.asof))); if (!live() || me !== turn) return;
+        const pt = X.map(x => x && Array.isArray(x.share) && isFinite(x.share[1]) ? +x.share[1] : null), one = pt.length && !L4.some(r => r.mt) && pt[0] > 0 && pt.every(p => p === pt[0]) ? partWord(pt[0]) : '';
+        const line = (r, i) => { const p = pt[i], x = X[i] || {}, px = x.close || r.px, sub = [r.sub, one || r.risk || r.mt ? '' : p == null ? '몫 미확인' : p > 0 ? partWord(p) : ''].filter(Boolean).join(', ');
+          return `<tr><th><a href="/${v ? 'pb' : 'ta'}/#${encodeURIComponent(r.t)}">${esc(r.n)}</a> <small>${esc(sub)}</small></th>${r.risk ? `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="rk">${r.risk}</td>` : p === 0 ? '<td colspan="2" class="rk">차트는 아직 대기</td>' : `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="num sl">${x.line > 0 ? usd(x.line) : '–'}</td>`}</tr>`; };
+        const wait = r => `<tr class="mt"><th><a href="/pb/#${encodeURIComponent(r.t)}">${esc(r.n)}</a>${r.px > 0 ? ` <small class="num">${usd(r.px)}</small>` : ''}</th><td colspan="2">${esc(r.ms || r.mt.replace(/^두 AI가 (?=아직)/, ''))}</td></tr>`, nearH = `<tr class="nh"><th>가격은 맞음, 확인 중 ${near.length}곳</th><th colspan="2">어닝콜 확인</th></tr>`;
+        const table = !L4.length && near.length ? `<table data-textfit="off"><thead>${nearH}</thead><tbody>${N4.map(wait).join('')}</tbody></table>`
+          : L4.length ? `<table data-textfit="off"><thead><tr><th>${v ? `사세요 ${all.length}곳` : `고른 ${all.length}곳`}${one ? `, 새로 살 비중 ${one}` : ''}</th><th>${esc(sdate(q.asof))} 종가</th><th>${L4.every(r => r.risk) ? '주의할 점' : '파는 선'}</th></tr></thead><tbody>${L4.map(line).join('')}${near.length ? nearH + N4.map(wait).join('') : ''}</tbody></table>`
+          : `<p>${all ? '오늘은 조건에 맞는 회사가 없습니다.' : '추세 자료의 날짜가 아직 순위와 맞지 않습니다. 맞춰지면 보여 드립니다.'}</p>`;
         box.innerHTML = `<div class="hd"><h2 data-textfit="off">석스 콜</h2><div role="group">${[['val', '주가가 적정한'], ['trd', '추세를 탄']].map(([x, n]) => `<button type="button" data-k="${x}" aria-pressed="${x === k}">${n}</button>`).join('')}</div></div>
-          ${L4.length ? `<table data-textfit="off"><thead><tr><th>${v ? `사세요 ${all.length}곳` : `고른 ${all.length}곳`}${one ? `, 새로 살 비중 ${one}` : ''}</th><th>${esc(sdate(q.asof))} 종가</th><th>파는 선</th></tr></thead><tbody>${L4.map(line).join('')}</tbody></table>` : `<p>${all ? '오늘은 조건에 맞는 회사가 없습니다.' : '추세 자료의 날짜가 아직 순위와 맞지 않습니다. 맞춰지면 보여 드립니다.'}</p>`}
-          <p class="ft" data-textfit="off">${v ? `${q.cap ? `시총 ${q.cap}위 안 ` : ''}'사세요' 회사를 종합 점수(100점 만점)가 높은 순으로 정리했습니다.` : `${q.cap ? `시총 ${q.cap}위 안에서 ` : ''}추세 규칙 10개 가운데 많이 충족한 순서입니다. 주가는 비쌀 수 있습니다.`} <a href="/${v ? 'pb' : 'ta'}/">순위 모두 보기</a></p>`;
+          ${table}
+          <p class="ft" data-textfit="off">${v && L4.length && q.out ? `'사세요'는 시총 ${q.cap}위 밖에도 ${q.out}곳 있습니다. 확인 중인 회사도 확인을 통과하면 바뀝니다.` : near.length && !L4.length && q.out ? `확인을 통과하면 '사세요'로 바뀝니다. 지금 '사세요' ${q.out}곳은 시총 ${q.cap}위 밖입니다.` : near.length ? `${L4.length ? '' : "지금 '사세요'는 없습니다. "}두 AI가 어닝콜을 읽고 모두 탄탄하다고 보면 '사세요'로 바뀝니다.` : v ? `${q.cap ? `시총 ${q.cap}위 안 ` : ''}'사세요' 회사를 종합 점수(100점 만점)가 높은 순으로 정리했습니다.` : `${q.cap ? `시총 ${q.cap}위 안에서 ` : ''}추세 규칙을 많이 충족한 순서입니다. 주가는 비쌀 수 있습니다.`} <a href="/${v ? 'pb' : 'ta'}/">순위 모두 보기</a></p>`;
+        if (innerWidth >= 1100) for (let m = box.querySelectorAll('tr.mt'), i = m.length - 1; i >= (L4.length ? 0 : 1) && box.scrollHeight > box.clientHeight + 1; i--) m[i].remove();   // 확인 상태가 긴 문장이면 줄 수를 줄인다
         box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => draw(b.dataset.k, 1).catch(fail)); if (focus) box.querySelector(`[data-k="${k}"]`).focus({preventScroll: true}); };
       return draw('val'); }).catch(fail); }
   const side = el.querySelector('.nf-side'), main = el.querySelector('.nf-ch');
@@ -263,11 +276,11 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   const fill = i => { side.innerHTML = sideHtml(EV[i]); glue(side); if (typeof mvBind === 'function') mvBind(side, N, e.asof); };
   // 12/22 석스님: 날짜를 눌러도 글씨 크기가 같게 — 일정 다섯을 모두 칸에 넣어 보고, 가장 긴 것이 들어가는 크기 하나로 모두 쓴다
   let sz = {k: '', f: 18};
-  const sideSize = () => { const k = side.clientWidth + 'x' + side.clientHeight; if (k === sz.k) return sz.f; let f = 18;
+  const sideSize = () => { const k = side.clientWidth + 'x' + side.parentElement.clientHeight; if (k === sz.k) return sz.f; let f = 18;
     // 덜 급한 풀이(.opt)는 숨긴 채로 잰다 — 풀이는 들어갈 때만 보이고, 글씨 크기는 본문(제목·갈림)으로 정한다
     if (EV.length > 1) { for (let i = 0; i < EV.length && f > 14; i++) { fill(i); side.querySelectorAll('.opt').forEach(x => x.hidden = true); while (f > 14) { side.style.setProperty('--fs', f + 'px'); if (side.scrollHeight <= side.clientHeight + 1) break; f -= .5; } } fill(pick); }
     sz = {k, f}; return f; };
-  const paint = ask(() => { if (el.classList.contains('on')) { if (innerWidth >= 1100) { const f = sideSize(); fit(side, f, f); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
+  const paint = ask(() => { if (el.classList.contains('on')) { const hh = el.querySelector('.nf-h'); hh.style.fontSize = ''; if (innerWidth >= 1100) { for (let f = 33; f > 22 && hh.scrollWidth > hh.clientWidth + 1; f--) hh.style.fontSize = f - 1 + 'px'; const f = sideSize(); fit(side, f, f); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
   const go = i => { pick = i; el.querySelectorAll('.nf-ev button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); fill(i); if (main) { plot(main, mainChart(px, G, EV, i)); } paint(); };
   go(pick); if (mv) plot(el.querySelector('.nf-bar'), bars(mv.rows, {name: 118}));
   el.querySelector('.nf-main').addEventListener('click', ev => { const b = ev.target.closest('[data-e]'); if (b) return go(+b.dataset.e); if (ev.target.closest('.nf-ch')) taOpen(asof); });
