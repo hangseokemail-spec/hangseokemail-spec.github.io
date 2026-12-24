@@ -228,6 +228,28 @@ def dedupe_clones():
     return {'n': n, 'gb': round(freed / GB, 2)}
 
 
+def trim_control(min_mb=700):
+    """조종 사본(<뿌리>/hub)은 실행기 자체가 읽으므로 거울에 기대지 않는다 — 이틀 지난 옛 객체만 덜어 냄. 비운 KB를 돌려줌."""
+    import fcntl
+    d = os.path.join(ROOT, 'hub')
+    objs = os.path.join(d, '.git', 'objects')
+    before = sum(k for k, _ in du_k(objs, 0)[-1:])
+    if before < min_mb * 1024:
+        return 0
+    with open(os.path.join(ROOT, 'state', 'locks', 'control.lock'), 'w') as lf:
+        try:
+            fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            g = ['git', '-C', d, '-c', 'pack.threads=1', '-c', 'pack.windowMemory=64m', '-c', 'core.bigFileThreshold=16m']
+            for a in (['reflog', 'expire', '--expire=2.days', '--expire-unreachable=2.days', '--all'], ['gc', '-q', '--prune=2.days.ago']):
+                subprocess.run(g + a, check=True, capture_output=True, timeout=900)
+        except (OSError, subprocess.SubprocessError) as e:
+            print(f'조종 사본 덜기는 다음에({type(e).__name__})')
+            return 0
+    after = sum(k for k, _ in du_k(objs, 0)[-1:])
+    print(f'조종 사본 .git 객체 {before // 1024}MB → {after // 1024}MB', flush=True)
+    return before - after
+
+
 def share_objects(min_mb=60, dry=False):
     """저장소 사본들이 백업 거울(<뿌리>/backup/mirror/<저장소>.git)의 git 객체를 빌려 쓰게 함(objects/info/alternates).
     거울에 있는 객체는 사본에서 덜어 내고, 거울에 없는 것(아직 못 올린 커밋 포함)은 사본에 그대로 남긴다.
@@ -235,11 +257,9 @@ def share_objects(min_mb=60, dry=False):
     사본을 쓰는 작업이 있으면(저장소 잠금) 건너뛰고 다음 시각에 다시 본다. 거울이 사라지면 runner.ensure_repo가 사본을 새로 받는다."""
     import fcntl
     base, rep = os.path.join(ROOT, 'repos', 'all'), {'n': 0, 'gb': 0, 'busy': 0, 'bad': []}
-    hub = 'hangseokemail-spec.github.io'
     todo = [(os.path.join(base, n), n.split('@')[0], 'repo-' + n) for n in (sorted(os.listdir(base)) if os.path.isdir(base) else [])
             if '@' in n and not n.endswith('.new')]
-    todo.append((os.path.join(ROOT, 'hub'), hub, 'control'))
-    freed = 0
+    freed = 0 if dry else trim_control()
     for d, repo, lock in todo:
         objs = os.path.join(d, '.git', 'objects')
         src = os.path.join(ROOT, 'backup', 'mirror', repo + '.git', 'objects')
@@ -377,7 +397,7 @@ def watch(a):
     gb = dead_bundles()
     clones = clean_clones()
     linked = dedupe_clones()
-    shared = {'gb': 0, 'bad': []}   # 12/24 20:42 시험이 한 번 실패해 원인을 찾을 때까지 끔
+    shared = share_objects()
     if df('/')['pct'] >= 85:   # npm 내려받기 캐시는 다시 받으면 되는 것(12/23 약 1GB)
         cache = os.path.join(ROOT, 'home', '.npm', '_cacache')
         if os.path.isdir(cache) and not any(o.startswith(cache) for o in open_paths()):
