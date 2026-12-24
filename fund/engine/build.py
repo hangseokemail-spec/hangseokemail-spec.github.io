@@ -63,8 +63,8 @@ def main(out, public=False):
             log[b['t']] |= dict(sb=s['buy']['value'], ss=s['sell']['value'], ar=s['areas'])   # 영역 점수도 남겨, 나중에 다른 몫으로 매긴 순위를 같은 날 자료로 견준다
     LR.sort(key=lambda r: -r['scores']['buy']['value'] if 'scores' in r else 1)
     json.dump(score.listing(LR, max(max(asof), min(until)), min(asof), now, f'{model.VERSION}/{engine.RULES}'), open(root + '/list.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
-    os.makedirs(root + '/record', exist_ok=True); json.dump(dict(rules=engine.RULES, model=model.VERSION, score=score.VERSION, date=today, v=log), open(f'{root}/record/{today}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-    try: K = track.update(); tk = dict(n=K['days'][K['at']], since=K['start'], px=K.get('px'), sum=K.get('sum'), missed=K.get('missed'))   # 네 방법의 성적(SCORING.md). 시세 풀에 탈이 나도 화면은 만든다
+    os.makedirs(root + '/record', exist_ok=True); json.dump(dict(rules=engine.RULES, model=model.VERSION, score=score.VERSION, date=track.day(), v=log), open(f'{root}/record/{track.day()}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    try: tk = track.brief(track.update())   # 네 방법의 성적(SCORING.md). 시세 풀에 탈이 나도 화면은 만든다
     except Exception as e: print('네 방법의 성적을 재지 못함:', repr(e)); tk = None
     json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, score=score.VERSION, proof=score.PROOF, of=len(SC), sets=sets, evo=evolve.brief(), rec=report.REC, tk=tk, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for i, g in enumerate(G): json.dump(g, open(f'{out}/g{i}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
