@@ -3943,7 +3943,9 @@
      "repo": "hangseokemail-spec.github.io",
      "paths": [
       "core/signal/hq/inbox/*.md",
-      "core/signal/hq/inbox/done/*.md"
+      "core/signal/hq/inbox/done/*.md",
+      "core/signal/game/inbox/*.md",
+      "core/signal/game/inbox/done/*.md"
      ]
     }
    ],

@@ -83,7 +83,7 @@
 | 창고 | 깃허브 = 코드·작은 자료(최근 90일). Actions 실행기·raw 주소는 됨, **Pages 배포만 실패** — 화면은 seoks.app(Cloudflare)으로만 | `core/storage/README.md` |
 | 화면 | Cloudflare **seoks.app** — 배포 3중 길(12/20 석스님): 1순위 GitHub Actions `deploy-site.yml`(푸시 즉시·10분 살피기) → 2순위 서버 `deploy-site`(25분 넘게 안 나가면, `core/tools/deploy_standby.py`) → 3순위 집 PC(45분), 꼬리표 `by` actions·server·home, 급하면 `deploy_standby.py kick`. 새 자동 작업도 1·2·3순위와 넘김 시간을 작업표에 같이 적는다. 여러 저장소 main을 모아 올림. 지난 주소는 `MOVED`가 넘김(/desk/·/news/·/seoks/·/chart/ → /brief/, /news/seokonomy/ → /seokonomy/, /shelf/ → /radar/). 배포는 wrangler 힙 768MB·실패 드러내기, 묶음에서 허브 안쪽 기록·.py 뺌(`HUB_INTERNAL`) | `core/tools/deploy_cf.py` |
 | 영구 보관 | 구글 드라이브 `AI/원장 보관/`(원본), `AI/Seoks App/원장/`(사본), 비공개 `seoks-ledger`(원장). 30일 지난 허브 안쪽 기록은 `hub-archive`(일 03:40)가 드라이브 `AI/원장 보관/허브/`로 | storage README 6절 |
-- 계정 B 관리판 `core/b/README.md` — B는 개별 앱(게임 등) 작업실 + 보조 연산(0-2절).
+- 계정 B 관리판 `core/b/README.md` — B는 개별 앱(게임 등) 작업실 + 보조 연산(0-2절). 게임의 지휘는 게임 개발팀 `core/game/README.md`(12/24 석스님).
 
 ## 2. 프로젝트(대화 창) — 규칙 원본은 `core/projects/<이름>.md`
 | 프로젝트 | 맡는 것 | 규칙 |
@@ -264,6 +264,7 @@
 | Seoks 금융 지휘실 (finance) | A(스레드 방식 새 프로젝트, 12/21 개설) | **금융 일 전부** — 금융 앱 연계 점검·로직 평가(뇌·가중치·추천·기사 셀렉션, 12/22~1/21 한 달 평가)·신선도·포트 v2·브리프 화면·점선면(brief-chart 합침)·메모리·ETF 원천·가판대 금융 탭 8장 관리·새 모델 점검 고칠 안. 금융 예약 자체는 옛 프로젝트(hq)에 남고 결과·막힘 편지는 이 길로 | 허브·seoks-ledger(인수인계 command/a-return/20261221-A복귀-인수인계.md 2·7절) | `core/signal/finance/inbox/` · 비공개 seoks-ledger `mail/finance/out/` |
 | 최고의 금융 앱 개발 (finance-apps) | A | 금융 앱 글·짜임 — 석코노미 새 짜임·시안, 한 회사 깊게 예보, 자산관리사 추천 글 틀, 글 스킬 (나눔은 0-1절) | 허브 | `core/signal/finance-apps/inbox/` |
 | 디자인팀 (design) | A(프로젝트 「디자인팀」) | 모든 앱·PPT·문서 디자인의 기준·검사·시안(일하는 법 0-3절). 매일 배우는 앱 디자이너(~2027-01-22)·PPT 전문가(~01-03)를 예약 「매일 디자인 배우기」 하나로 합침(12/24부터 11:23) | 허브 / 매일 디자인 배우기 | `core/signal/design/inbox/` · 비공개 seoks-ledger `mail/design/out/` |
+| 게임 개발팀 (game) | A(프로젝트 「게임 개발팀」, 12/24 개설) | **모든 계정의 게임 지휘** — 우선순위·배정·검수·올리는 순서, 게임 명부, 게임성 플레이북. 디자인은 디자인팀과 협의, 서버·예약·편지 길은 전략실 | 허브 `core/game/README.md` + 게임 저장소들 | `core/signal/game/inbox/` · 비공개 seoks-ledger `mail/game/in/` |
 | 실적 레이더 정보 순환 고치기 (radarflow) | B(프로젝트 「실적 레이더 정보 순환 고치기」) | 금융 순환 P0 고침 — 분기 맞댐·판정 확정 뒤 한 번·공개 판정 차단, 서버 radar-flow-check(07:10·21:10) → `core/ops/radar_flow.json` · 인수 카드 `core/radar/HANDOVER-금융순환.md` · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 허브 `core/radar/` | `core/signal/hq/inbox/`로 보고 |
 | 금융 데이터 신선도 관리실 (fresh) | A(프로젝트 「석스 금융 데이터 신선도 관리실」) | 금융 앱 자료가 제때 갱신되는지 장부 25줄(기존 점검은 읽기만, 감시자 감시) — 12/21 20:00까지 a-takeover가 점검 대행 · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 읽기만 / A 09:20·13:20·18:20·22:20 | `core/signal/fresh/inbox/` |
 | 계정 A 업무 이어받기 (a-takeover) | B(프로젝트 「계정 A 업무 이어받기」 — 12/20 석스님: 금융은 계정 A 새 금융 프로젝트로, 작업실은 A 「워크 스페이스 구축」, 성장 앨범은 이 프로젝트에서 계속, 인수인계 비공개 장부 command/a-return/) | 계정 A 업무를 계정 B에서 받아 처리하는 사람 창구(스레드마다 일 하나). **A 한도 중에만 한시 전략실 대행(12/21 20:00 이번 대행 끝 — 지휘는 계정 A로 돌아옴, 다음은 LIMIT.json이 켜질 때만) — 그 뒤엔 계정 A가 다시 맡음** — hq 즉시 편지는 서버가 B 실행기(즉시)로 돌림(`signal_watch.hq_route`), 듀엣 A 몫은 HANDOFF `duet-share`, b-duet 장부 몫도 여기로(12/20) | 허브·seoks-ledger / 예약 아직 없음 | `core/signal/a-takeover/inbox/` |
@@ -275,12 +276,13 @@
 | 석스 브리프 수정 보완 (brief-chart) | **A 「Seoks 금융 지휘실」(finance)로 합침(12/21)** — 석스님 12/20 21:28 "금융의 로직 파트"; 계정 B 쪽 예약·서버 chart-xsig-monthly는 그대로 돌고 편지는 finance가 읽음 | 브리프 화면 수정·차트 기술적 분석 개선 한 길('검증된 보조 신호') | 허브 chart/ (chart/XSIG.md·chart/MONTHLY.md 2-4) / 서버 chart-xsig-monthly | core/signal/brief-chart/inbox/ |
 | 기업 서재 (top100) | A | TOP100·13F · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | top100-work·top100·guru13f | `core/signal/top100/`·`guru13f/inbox/` |
 | Nova (nova) | A(「서아 신문」) | 서아 주간 과학지 /nova/ — 질문 서버 Lightsail nova_ask | hangseokemail-spec/nova / 금 22:00 | `core/signal/nova/inbox/` · 드라이브 `AI/Seoks App/회신함/nova/` |
-| 계정 B 게임들 (gugutop 등) | B | 개별 게임 앱 | 각 앱 / 서버 우편함 | 서버 `out/<앱>/` |
+| 계정 B 게임들 (gugutop 등) | B | 개별 게임 앱 — **지휘는 게임 개발팀(game), 명부 `core/game/README.md`** | 각 앱 / 서버 우편함 | 서버 `out/<앱>/` |
 | GPT (gpt) | 외부 | 코덱스 CLI(서버·텔레그램 창구)·웹 ChatGPT | 지침 `core/agents/AGENTS.md`·`WEB.md` | 서버 `out/gpt/` |
 | 제미나이 (gemini) | 외부 | agy·제미나이 채팅 — 이중 수집·조사 | 지침 `core/agents/GEMINI.md`·`WEB.md` | 서버 `out/gemini/` |
 | 탐구 슈퍼앱 (inquiry) | A(프로젝트 「과학 탐구 매니저」) | 과학 대회 주제 추천 → 보고서·발표·교수 연결 | hangseokemail-spec/inquiry(비공개) | `core/signal/inquiry/inbox/` · 드라이브 `AI/Seoks App/회신함/inquiry/` |
 | 단골집 (dangol) | B(「만화, 판타지 소설, 도서 추천앱」) | 맞춤 서가 /dangol/ (별점만 열쇠, 회원은 각자 서가, 성인용) | 허브 `dangol/`(vault.json 암호화) / 일 20:41 trig_01DqtKhMAWMr9xX85MLfEXME | `core/signal/dangol/inbox/` |
 | 몬스터 사냥 (monster-hunt) | B(「몬스터 사냥」) | 폰 세로 액션 게임 — 시험판 뒤 범위 결정 | 없음 | 드라이브 `AI/Seoks App/회신함/monster-hunt/` |
+| 꼬옥(가칭, kkook) | B(「테트리스」) | 휴대폰 세로 어린이 블록 게임 — 12/22 비공개 첫 판 v0.1, 지휘는 game | 없음 | 드라이브 `AI/Seoks App/회신함/kkook/` |
 | 몽글시티 (mongle) | B(「힐링 게임」) | 가족 경제 놀이 https://mongle.seoks.app/ | hangseokemail-spec/mongle(비공개) · 127.0.0.1:18200 | `core/signal/mongle/inbox/` |
 | 헌터 필드 (city-monster) | B(「헌터」) | 아이용 몬스터 사냥 https://hunter.seoks.app/ (제자리 방식, 걷기 AR 끔 `WALK_ON=false`, 점수판 127.0.0.1:18300) | 허브 `city-monster/` → 서버 /opt/city-monster/ | `core/signal/city-monster/inbox/` |
 | 비트 팡팡 (beat) | B(「리듬게임」) | 가족 리듬게임 https://beat.seoks.app/ — 최신 상용곡은 안 넣음 | hangseokemail-spec/beat(비공개) · /opt/beat/www | `core/signal/beat/inbox/` |
