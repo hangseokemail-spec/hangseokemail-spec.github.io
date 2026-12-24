@@ -1,0 +1,44 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>접힌 줄자로 본 섹터 강도</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#eceef2;color:#15171c;font-family:Pretendard,'Noto Sans KR',sans-serif}svg{position:absolute;inset:0;display:block}text{font-family:Pretendard,'Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums}</style></head><body><svg id="s"></svg><script>
+// [이름, 표, 상태, 한 주 앞까지, 어제까지, 오늘까지] 지수보다 앞선 폭(%), 한 달 전 = 0.  A = [하루, 한 주] 지수보다 앞선 폭
+// 눈금은 값에 맞춰 스스로 늘고 준다. 제목 두 줄(HD)은 날마다 새로 쓴다.
+const R=[["통신서비스","XLC","계속 앞섰다",8.17,8.63,9.99,1.25,1.68],["에너지","XLE","올라서기 시작했다",-5.7,-5.31,-3.54,1.87,2.29],["기술","XLK","오늘 꺾였다",2.19,6.51,4.47,-1.91,2.24],["산업재","XLI","한 주 사이 꺾였다",1.99,0.57,0.76,0.19,-1.2],["임의소비재","XLY","한 주 사이 꺾였다",1.25,-1.53,-0.7,0.84,-1.92],["부동산","XLRE","한 주 사이 꺾였다",2.66,-1.78,-0.73,1.07,-3.3],["소재","XLB","밀리다 오늘 반등",-0.52,-4.23,-3.78,0.46,-3.28],["유틸리티","XLU","밀리다 오늘 반등",-1.7,-4.9,-3.98,0.97,-2.32],["금융","XLF","밀리다 오늘 반등",-3.05,-4.98,-4.1,0.93,-1.08],["헬스케어","XLV","밀리다 오늘 반등",-0.58,-5.19,-4.57,0.65,-4.01],["필수소비재","XLP","밀리다 오늘 반등",-2.65,-8.41,-7.33,1.19,-4.8]],M=[-0.38,6.17,5.98],HD=['통신서비스가 앞서고 에너지가 올라선다.','기술은 오늘 꺾였다.'];
+const RED=['#f3a6a0','#e2504a','#b30f18'],BLU=['#a9c3f2','#4b80e0','#0f3fae'];
+const s=document.getElementById('s'),f=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d);
+const T=(x,y,t,z,o='')=>`<text x="${x}" y="${y}" font-size="${z}" ${o}>${t}</text>`;
+function draw(){
+ const W=innerWidth,H=innerHeight,c=W<700,x0=c?78:236,x1=c?W-66:1046,top=c?46:222,bot=H-(c?8:58),rh=(bot-top)/R.length,mn=Math.min(0,...R.flatMap(r=>r.slice(3,6))),mx=Math.max(0,...R.flatMap(r=>r.slice(3,6))),pad=(mx-mn)*.04,lo=mn-pad,hi=mx+pad,st=[1,2,4,5,10,20].find(k=>(hi-lo)/k<=(c?6:11))||40,X=v=>x0+(v-lo)/(hi-lo)*(x1-x0),th=c?7.4:17,lv=c?7.4:17;
+ let g='';
+ for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){if(!v)continue;const near=Math.abs(X(v)-X(0))<(c?0:78);g+=`<path d="M${X(v)} ${top-6}V${bot}" stroke="#15171c" stroke-opacity=".1"/>`;if(!c&&!near)g+=T(X(v),top-16,f(v,0)+'%',15,`text-anchor="middle" fill="${v>0?'#b30f18':'#0f3fae'}"`)}
+ g+=`<path d="M${X(0)} ${top-(c?8:12)}V${bot}" stroke="#15171c" stroke-width="${c?1.5:3}"/>`;
+ g+=c?T(X(0),top-12,'S&amp;P 500',13,'text-anchor="middle" font-weight="700"'):T(X(0),top-44,'S&amp;P 500',19,'text-anchor="middle" font-weight="800"')+T(X(0),top-22,`한 달 ${f(M[2])}%`,15,'text-anchor="middle"');
+ R.forEach((r,i)=>{
+  const y0=top+rh*i,p=[0,r[3],r[4],r[5]],seg=[];let L=0,pd=0;
+  for(let k=0;k<3;k++){const d=Math.sign(p[k+1]-p[k])||pd;if(pd&&d!=pd)L++;seg.push([p[k],p[k+1],d,L,k]);pd=d}
+  const n=L+1,yy=l=>y0+(rh-n*lv)/2+l*lv;
+  if(i&&r[2]!=R[i-1][2]&&!c)g+=`<path d="M40 ${y0}H${W-40}" stroke="#15171c" stroke-opacity=".35"/>`;
+  // 접힌 끝이 곧 값의 자리다. 위 가닥은 비스듬히 끝나고 아래 가닥이 그 끝에서 되돌아 나온다
+  const wd=j=>Math.min(th,Math.abs(X(seg[j][1])-X(seg[j][0])));
+  seg.forEach(([a,b,d,l,k],j)=>{const y=yy(l),C=(d>0?RED:BLU)[k],A=X(a),B=X(b),nx=seg[j+1],pv=seg[j-1];
+   const fo=nx&&nx[3]>l?Math.min(wd(j),wd(j+1)):0,fi=pv&&l>pv[3]?Math.min(wd(j),wd(j-1)):0;
+   g+=`<path d="M${A} ${y}L${B-d*fo} ${y}L${B} ${y+th}L${A+d*fi} ${y+th}Z" fill="${C}"/>`;
+   if(fi)g+=`<path d="M${A} ${y}h${d*Math.max(fi,Math.abs(B-A)-fo)}" stroke="#15171c" stroke-opacity=".5"/>`});
+  const q=seg[2],ex=X(r[5]),ey=yy(q[3]);
+  g+=`<path d="M${ex} ${ey-(c?2:5)}V${ey+th+(c?2:5)}" stroke="#15171c" stroke-width="${c?3:5}"/>`;
+  const cy=y0+rh/2,col=v=>v>0?'#b30f18':'#0f3fae';
+  if(c){g+=T(8,cy+5,r[0],13,'font-weight="700"')+T(W-8,cy+5,f(r[5]),14,`text-anchor="end" font-weight="800" fill="${col(r[5])}"`)}
+  else{g+=T(40,cy+1,r[0],22,'font-weight="800"')+T(40,cy+21,r[2],15,'fill-opacity=".78"');
+   [[r[6],1128,20,600],[r[7],1220,20,600],[r[5],1326,26,800]].forEach(([v,x,z,w])=>g+=T(x,cy+8,f(v),z,`text-anchor="end" font-weight="${w}" fill="${col(v)}"`))}
+ });
+ if(c)g+=T(8,20,'한 달 동안 지수보다',16,'font-weight="800"')+T(W-8,20,'한 달 %',13,'text-anchor="end"');
+ else{
+  g+=T(40,82,HD[0],42,'font-weight="800" letter-spacing="-1.4"')+T(40,132,HD[1],42,'font-weight="800" letter-spacing="-1.4"');
+  g+=T(1326,64,'한 달 전 0에서 줄자를 편다.',17,'text-anchor="end"')+T(1326,89,'S&amp;P 500보다 앞서면 오른쪽 빨강, 밀리면 접혀 왼쪽 파랑.',17,'text-anchor="end"');
+  let x=806;[['앞 3주',0,98],['그다음 나흘',1,132],['오늘(22일)',2,0]].forEach(([t,k,w])=>{g+=`<rect x="${x}" y="112" width="24" height="9" fill="${RED[k]}"/><rect x="${x}" y="121" width="24" height="9" fill="${BLU[k]}"/>`+T(x+32,127,t,16,'font-weight="600"');x+=w});
+  g+=`<path d="M1183 109V133" stroke="#15171c" stroke-width="5"/>`+T(1194,127,'지금 자리',16,'font-weight="600"');
+  g+=T(1128,top-16,'하루',16,'text-anchor="end" font-weight="700"')+T(1220,top-16,'한 주',16,'text-anchor="end" font-weight="700"')+T(1326,top-16,'한 달',16,'text-anchor="end" font-weight="700"');
+  g+=T(40,H-20,`오른쪽 숫자도 모두 S&amp;P 500보다 앞선 폭(%). 지수 자체는 하루 ${f(M[0],2)}%, 한 주 ${f(M[1],2)}%. 섹터 ETF 열한 개와 SPY, 배당을 더한 종가, 2026년 11월 20일부터 12월 22일까지 21거래일. 자료: 야후 파이낸스`,14,'fill-opacity=".8"');
+ }
+ s.setAttribute('width',W);s.setAttribute('height',H);s.innerHTML=g}
+addEventListener('resize',draw);draw();
+</script></body></html>

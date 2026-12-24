@@ -5,3 +5,8 @@
 - 받아 둔 원본: 프로젝트 파일 `잡지연구/원본/<자리>.tar`(비공개. 공개 저장소에 넣지 않는다).
 - 견본 글꼴: Pretendard, Noto Serif KR, Black Han Sans, Song Myung, Jua, Hahmlet, Archivo, Bodoni Moda.
 - 배운 것: 받기 전에 장부부터 쓰게 하니 열다섯 자리가 모두 끝났다. 자리 하나에 21만~36만 토큰, 9~28분이 들었다.
+
+## 디자인 뱅크 채우기 (12/24 11:38부터)
+- 첫 묶음: 발표 다섯(fading-script, work-before-words, winner-flips, names-are-bars, same-ruler-back), 신문 둘(price-line-border, issues-by-nearness). 버린 것 둘은 `teams/Z/버린것.md`. 사실 확인 `teams/Z/사실확인-3.md`.
+- 둘째 묶음(하는 중): 표지부터 맺음까지 한 벌 둘(set-box-line, set-coin)의 사실 확인, 신문 표와 차트가 섞인 면, 글로벌 리서치 한 장.
+- 만드는 코드와 사진은 프로젝트 파일 `발표연구/만든코드/`. 지시는 `teams/Z/발표/공통.md`, `teams/Z/신문/공통.md`.
