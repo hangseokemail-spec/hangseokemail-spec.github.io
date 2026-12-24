@@ -16864,6 +16864,51 @@
    "note": "12/24 아스트라 검토: 27일 14:55 네온 참석·확정 log·current 일치·반영 일감을 확인, 안 됐으면 전략실 경보(28일 09:20 가족 계좌 계산 전). 27일 뒤 지움",
    "est_min": 2,
    "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)"
+  },
+  {
+   "name": "top100-daily-late",
+   "lane": "main",
+   "repo": "top100",
+   "checkouts": [
+    {
+     "repo": "top100",
+     "branch": "data",
+     "link": "d"
+    }
+   ],
+   "cron": [
+    "25 8 * * 2-6",
+    "45 10 * * 2-6"
+   ],
+   "author": [
+    "top100-bot",
+    "top100-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "if python3 -c \"import json,sys,os;sys.path.insert(0,os.environ['RUNNER_HUB']+'/core/data');import prices as P;h=json.load(open('d/health.json'));e=P.last_us_session().isoformat();sys.exit(0 if h.get('expected')==e and not h.get('late') else 3)\"; then echo '늦은 종목 없음 — 건너뜀'; else cd scripts && DATA_DIR=../d SITE_DIR=.. RERANK=0 python update_daily.py && DATA_DIR=../d SITE_DIR=.. FORCE=1 python update_quotes.py; fi"
+   ],
+   "timeout_min": 30,
+   "commit": {
+    "checkout": "d",
+    "paths": [
+     "."
+    ],
+    "message": "일봉 {utc_date}"
+   },
+   "need_1201": "꼭",
+   "mem_measured": "RSS 198MB·묶음 201MB(35초)",
+   "heavy": false,
+   "where": "server",
+   "mem_mb": 200,
+   "mem_src": "잼 RSS 198MB",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ]
+   },
+   "late_ok_min": 60,
+   "priority": 7,
+   "note": "12/24 금융 신선도: 06:52 top100-daily가 야후에 전날 종가가 덜 올라온 때 돌아 15종목이 하루 늦은 채 남음(health.json late) — 그 뒤 다시 받는 회차가 없었음. 08:25·10:45에 늦은 종목이 있을 때만 다시 받음(40초, 낮 heavy 미룸 없이)"
   }
  ],
  "server": {
