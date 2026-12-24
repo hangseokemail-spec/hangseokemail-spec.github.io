@@ -34,3 +34,4 @@ PR: #127(합침), 2차는 새 PR (갈래 claude/project-thread-bsxvff)
 - 새 카드 열한 장: 금리 길(s-rate-flight), 네 작물(s-half-the-field), 원소 이름(s-names-on-rod), 피라미드(s-equal-slabs), 한강 얼음(s-river-ice), 콘센트(s-same-word), 동전(s-coin-spear), 동해 해일(s-wave-beams), 뒤집은 달(s-inside-out), 뒷걸음 행성(s-back-step), 반딧불이(s-light-beat).
 - 뺀 것: s-road-behind. 달리는 사람이 겹쳐 이름표가 가려지고 다른 열한 장보다 약했다.
 - 이어서 금융 지표와 차트 그림만 그린다. 화면 짜임은 Y팀(y-app-*)이 맡았으니 그쪽 짜임과 겹치지 않는다.
+- 금융 그림 아홉 장(s-fin-*): 해마다의 봉우리에 채운 물, 오늘에 가까울수록 높은 기둥 열 줄, 접히는 줄자 섹터 강도, 메워진 금리 골짜기, 눌린 역레포, 국채를 산 쪽의 땅, 넓이가 주가인 네모, 올라선 환율 바닥, 물가 갈래의 땅. 자료가 바뀔 때 어디를 손봐야 하는지는 카드 values의 '자료가바뀔때'에 있다. 셈 코드는 프로젝트 파일 design-study/정보그림/3차/금융-셈코드.tgz.
