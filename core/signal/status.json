@@ -1,26 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T22:56:57+09:00",
+ "updated": "2026-12-24T23:10:22+09:00",
  "letters": {
-  "core/b/inbox/20261223-app-fresh-chart-daily.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T09:28:17+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8M6rJMTYrL6npAGvz"
-  },
-  "core/b/inbox/20261223-0930-해석실-deep-20261223.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T09:36:27+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk4sLuwyeQQ56o9SfVL"
-  },
-  "core/signal/hq/inbox/20261223-2330-finance-apps-해석실-night-빠졌으면-A가-쓰기.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:36:27+09:00",
-   "again": "2026-12-24T00:00:19+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNta9YCUgectTqWc8zx"
-  },
   "core/signal/hq/inbox/20261223-0933-a-takeover-앨범-디스크-회신.md": {
    "app": "hq",
    "status": "fired",
@@ -468,6 +449,24 @@
    "status": "fired",
    "at": "2026-12-24T22:56:57+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5VwqNcsUoJCreSYpF"
+  },
+  "core/signal/game/inbox/20261224-2300-b-여섯-게임-보는맛-2차-결과.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-24T23:10:22+09:00"
+  },
+  "core/signal/hq/inbox/20261224-2259-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-24T23:10:22+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNvbViVhcSbzGYQPcTt"
+  },
+  "core/signal/hq/inbox/20261224-2300-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-24T23:10:22+09:00",
+   "not_before": "2026-12-24T23:15:22+09:00",
+   "note": "5분 간격"
   }
  }
 }
