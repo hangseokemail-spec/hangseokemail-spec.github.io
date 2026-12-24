@@ -135,3 +135,9 @@ mark{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);fon
 
 @media(max-width:600px){h2,.big,.tot b,.apps .n b,.facts b{letter-spacing:0}.split:not(:has(.ans)) .tabs{gap:4px}.split:not(:has(.ans)) .tabs button{font-size:14px}}@media(max-width:350px){.split:not(:has(.ans)) .tabs button{font-size:12.5px}.row .nm small{white-space:normal}}
 .big .gs{font-size:.5em;font-weight:700;margin-left:8px;padding:2px 8px;border:1.5px solid currentColor;border-radius:8px;vertical-align:middle}
+
+/* 넓은 모니터: 바깥 여백이 커져도 왼쪽 칸의 글 자리를 줄이지 않는다. 시장의 한마디는 늘 한 줄(12/24 석스님 "평은 한줄로") */
+@media(min-width:1536px){.split{grid-template-columns:calc(var(--pad) + 433px) minmax(0,1fr)}}
+.side>div:has(>.word),.page>div:has(>.word){container-type:inline-size}.word{white-space:nowrap;font-size:min(clamp(38px,3.7vw,52px),calc(100cqi / var(--n) / .94))}
+.gauge .sub span{white-space:nowrap}.gauge .sub{gap:8px}
+@media(max-width:999px){.word{font-size:min(36px,calc(100cqi / var(--n) / .94))}}@media(max-width:600px){.word{font-size:28px}}
