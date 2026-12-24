@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>석스 브리프 — 정확한 사실 위에 더 큰 의미</title>
+<meta name="description" content="화~토 08:30 한 번. 이번 주 볼 것·총평(Front), 핫이슈 8(핫이슈), 증시·산업 풍향계·맥박(Brief), 지표 모음 — 시세·메모리·메모리 선행·섹터 강도·심리·유동성(Desk), 실적, Active ETF, 리포트로 본 논리(Lens), 매수·매도 TOP10(Chart), 추천 포트 4(Model Port).">
+<meta name="theme-color" content="#edf1f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314232e'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-weight='900' font-size='34' fill='%23c9a85a'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,600&family=Noto+Serif+KR:wght@600;900&display=swap">
+<link rel="stylesheet" href="brief.css?v=38">
+<!-- 12/12 석스님 단순화(탭마다 한 쪽): 탭별 스타일은 따로 — 계획서 core/council/2026-12-12-brief-simplify/final.md -->
+<link rel="stylesheet" href="css/onepage.css?v=5">
+<link rel="stylesheet" href="css/hot.css?v=4">
+<link rel="stylesheet" href="css/w1.css?v=10">
+<link rel="stylesheet" href="css/desk1.css?v=10">
+<link rel="stylesheet" href="css/lcp.css?v=12">
+<link rel="stylesheet" href="css/nu.css?v=16">
+<link rel="stylesheet" href="/core/ui/answer.css?v=1">
+<link rel="stylesheet" href="css/frame.css?v=10">
+<link rel="stylesheet" href="css/phone.css?v=5">
+</head>
+<body>
+
+<header class="top">
+  <div class="bar">
+    <a class="back" href="/">‹ 가판대</a>
+    <span class="brand bf-mast">Seoks <i>Brief</i><small id="edno"></small></span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-v="front" aria-selected="true">Front</button>
+    <button class="tab" role="tab" data-v="hot" aria-selected="false">핫이슈</button>
+    <button class="tab" role="tab" data-v="brief" aria-selected="false">Brief</button>
+    <button class="tab" role="tab" data-v="desk" aria-selected="false">Desk</button>
+    <button class="tab" role="tab" data-v="earn" aria-selected="false">실적</button>
+    <button class="tab" role="tab" data-v="etf" aria-selected="false"><span class="tl">Active&nbsp;</span>ETF</button>
+    <!-- 12/22 19:56 석스님: Lens는 탭에서 뺌. 기록(core/brief/lens/)과 매일 밤 추적(서버 report-lens)은 그대로 돌고, 주소 #lens로는 열린다 -->
+    <button class="tab" role="tab" data-v="chart" aria-selected="false">Chart</button>
+    <button class="tab" role="tab" data-v="port" aria-selected="false" title="추천 포트 4 — 공격·방어·노후·올라운드"><span class="tl">Model&nbsp;</span>Port</button>
+  </nav>
+    <label class="arch arch-r"><span>지난 호</span><select id="arch" aria-label="지난 호 보기"><option>최신 호</option></select></label>
+</header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head=".back"></script>
+
+<main>
+<section class="view on" id="v-front" role="tabpanel"><div class="empty">오늘 판을 불러오는 중입니다.</div></section>
+<section class="view" id="v-hot" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
+<section class="view" id="v-brief" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
+<section class="view" id="v-desk" role="tabpanel"><div id="v-desk-in"><div class="empty">불러오는 중입니다.</div></div></section>
+<section class="view" id="v-earn" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
+<section class="view" id="v-etf" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
+<section class="view" id="v-lens" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
+<section class="view" id="v-flow" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
+<section class="view" id="v-chart" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
+<section class="view" id="v-port" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
+</main>
+<div id="pop" role="dialog" aria-live="polite"></div>
+
+<!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+<script src="/core/ui/textfit.js?v=7" data-phone="left" data-words data-all data-skip=".bf-tile" data-nowrap="all" defer></script>
+<script src="lib.js?v=20"></script>
+<script src="app.js?v=114"></script>
+<script src="fold.js?v=3" defer></script>
+<!-- 12/12 18:49 석스님: 떠 있는 가판대 단추는 넣지 않는다 — 머리줄 단추로 충분(home.js는 위 머리줄 모드로만) -->
+</body>
+</html>

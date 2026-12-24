@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>석스 콜</title>
+<meta name="claude:search" content="S&P 500 회사 가운데 350여 곳을 지금 사도 되는지 종합 점수로 줄 세운 화면. 회사 가치(펀더멘털), 주가 흐름(차트), 시장 상황(매크로) 세 가지를 합친다. 지금 뭐 살까, 종합 점수, 순위, S&P 500, 나스닥100, 시총 50위.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="app.css?v=1f1a3008">
+</head>
+<body>
+<header>
+  <a class="home" href="/" aria-label="가판대로">‹<span>가판대</span></a>
+  <a class="logo" href="#now" aria-label="석스 콜, 순위로">석스 <i>콜</i></a>
+  <form id="find" role="search">
+    <input id="q" type="search" placeholder="종목 찾기" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 찾기" role="combobox" aria-expanded="false" aria-controls="hits">
+    <ul id="hits" role="listbox" hidden></ul>
+  </form>
+  <span id="asof"></span>
+  <nav><a href="#now" data-v="now">순위</a><a href="#why" data-v="why">시장</a></nav>
+</header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head="header .home"></script>
+<main id="main"><p class="load">순위를 불러오는 중입니다.</p></main>
+<script src="live.js?v=485d18d8"></script>
+<script src="/core/share/others.js?v=1"></script>
+<script src="app.js?v=461a2d72"></script>
+<!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+<script src="/core/ui/textfit.js?v=5" data-all data-skip="header,h1,h2,.big,.row,.pn,.tabs,.filt,.mix,.eq,.warn,.tg,.fls,.apps,table" defer></script>
+</body>
+</html>
