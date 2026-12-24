@@ -434,3 +434,72 @@ tf-n{white-space:nowrap}
 /* 깊이 탭: 한 단, 왼쪽 맞춤. 제목은 띠에 있으니 칸 안에서 되풀이하지 않음 */
 .art.nw .tx p{text-align:left;text-wrap:pretty}.sec:is(.art.nw .sec) .tx{columns:auto!important;column-count:1!important}.art.nw sup{font-size:calc(14px*var(--k,1));line-height:0}
 .art.nw .tt{min-height:0}.art.nw .tt h2{display:none}.art.nw .tt .btn{margin-left:auto}@media (min-width:900px){.art.nw .sec{position:relative}.art.nw .tt{position:absolute;right:var(--p);top:20px}.art.nw .sec:has(.tt .btn:not([hidden])) .ld{padding-right:calc(128px*var(--k,1))}}
+
+/* 12/24 디자인팀 넷째 점검: 글자 12% 큰 아이패드에서 어긋난 자리 */
+/* 1 이번 주 핵심: 오른쪽 첫 카드 위아래 여백 */
+@media (min-width:1240px) and (min-height:870px){.tt3 strong{line-height:1.3}.tt3 u,.tt3 em{line-height:1.36;margin-top:3px}}
+/* 2 산업별 판단: 200일 숫자의 시작 자리 */
+@media (min-width:1240px){.pn{grid-template-columns:160px minmax(0,1fr)!important;justify-content:stretch!important}}
+/* 3 확률: 아래 세 칸의 첫 줄과 끝 줄, 겹친 선, 세 번에 */
+@media (min-width:1240px) and (min-height:870px){.ob .do,.ob .ch,.ob .wy{justify-content:space-between;padding-block:14px 12px}.ob .wy{border-top:0}.ob .wy section p+h3{margin-top:10px}.ob .wy section+section{padding-top:12px}}
+/* 4 큰 확률 막대: 평소 눈금 */
+.abg .tr>u{height:auto;margin:0 0 0 -1.5px;width:3px}
+/* 5 지수 전망, 일정: 날짜를 바꿔도 제목 자리는 그대로 */
+@media (min-width:1240px) and (min-height:870px){.det{gap:8px;justify-content:flex-start}.det .qs{margin-block:auto}.det .qs+.wy{margin-bottom:auto}}
+/* 6 대응 화면 이름표와 제목 줄바꿈 */
+@media (min-width:761px){.todo li{grid-template-columns:166px minmax(0,1fr)}.todo li>b{white-space:nowrap}.abg.one span{text-wrap:balance}}
+/* 7 예보 창: 평소 54%를 한 줄로 */
+.od.al li{grid-template-columns:minmax(0,1fr) auto!important}.od.al em{white-space:nowrap}.od.al li>span{text-align:left;letter-spacing:-.03em}
+/* 8 세로 */
+@media (min-width:761px) and (max-width:1239px){.dt{height:68px;padding-block:0}.fo .dt,.dt:has(.seg){flex-wrap:nowrap}.pwb .ph{flex-wrap:nowrap;gap:6px}.pwb .ph b{font-size:calc(18px*var(--k,1));white-space:nowrap}.pwb .ph .pl{white-space:nowrap}.pick button{padding-inline:12px}.pick button span{white-space:nowrap;letter-spacing:-.05em}.cs .mid,.es .mid{min-height:calc(100dvh - 319px);align-items:stretch}}
+@media (min-width:761px) and (max-width:1239px){.bd9 th:nth-child(1){width:118px}.bd9 th:nth-child(2),.bd9 th:nth-child(3){width:164px}.bd9 th:nth-child(5){width:200px}.bd9 td:nth-child(2){padding-right:18px!important}}
+/* 9 휴대폰 */
+@media (max-width:760px){.tcb u{white-space:nowrap;flex:none}.rb li{grid-template-columns:166px minmax(0,1fr) 56px}.rb li span{white-space:nowrap}.rt .pan{padding-block:18px!important;align-items:center}}
+/* 글이 긴 날은 오른쪽 칸의 간격을 좁힌다 */
+@media (min-width:1240px) and (min-height:870px){.fo .det.tight9{gap:2px}.fo .det.tight9 .fk{gap:5px}.fo .det.tight9 .fk div{padding:6px 13px}.fo .det.tight9 .fk p,.fo .det.tight9>p:not(.wh){line-height:1.4}.fo .det.tight9 .qs{gap:5px}.fo .det.tight9 .qs li{padding-top:5px;row-gap:5px}.fo .det.tight9 .qs+.fk{margin-top:7px}}
+/* 낮은 컴퓨터 창: 자세히 보기 창 안에서 밀어 보고, 여백을 줄인다 */
+@media (min-width:761px) and (max-height:760px){#ov .bx0.sh{max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden;padding-block:16px}#ov .bx0.sh .shb{min-height:0;overflow:auto;gap:18px 28px}#ov{padding:12px}}
+/* 11인치 세로: 큰 판단은 한 줄에 하나, 표는 근거 칸을 넓게, 글 단추는 두 줄로 */
+@media (min-width:761px) and (max-width:959px){.pwb{grid-template-columns:minmax(0,1fr)!important}.pw .bd9{table-layout:fixed}.pw .bd9 th:nth-child(1){width:16%}.pw .bd9 th:nth-child(2),.pw .bd9 th:nth-child(3){width:20%}.pw .bd9 th:nth-child(4){width:26%}.dt:has(.ps){flex-wrap:wrap;height:auto;row-gap:8px;padding-block:12px}.pw .bd9 .bar b{font-size:calc(14px*var(--k,1));letter-spacing:-.04em}.dt .seg.ps{flex:0 0 auto}.seg.ps button{padding-inline:11px}}
+/* 세로 태블릿: 확률 단추는 두 줄로 */
+@media (min-width:761px) and (max-width:959px){.pick:not(.p3){grid-template-columns:repeat(2,minmax(0,1fr))}.pick:not(.p3) button{border-top:1px solid var(--line)}.ox .lab{text-align:left}}
+@media (min-width:761px) and (max-width:799px){.pw .bd9 th:nth-child(1){width:15%}.pw .bd9 th:nth-child(2),.pw .bd9 th:nth-child(3){width:22%}.pw .bd9 th:nth-child(4){width:23%}.pw .bd9 .bar b{font-size:calc(13px*var(--k,1))}}
+@media (min-width:761px) and (max-width:799px){.ox .lab{display:grid;gap:2px}.ox .lab>*{justify-self:start;white-space:nowrap}.ax .t{font-size:calc(13.5px*var(--k,1))}.ax .t b,.ax .st{font-size:calc(15px*var(--k,1))}}
+/* 12/24 디자인팀 다시 보기 */
+/* 지수 전망: 날짜를 바꿔도 제목 자리는 그대로 */
+@media (min-width:1240px) and (min-height:870px){.fo .det.tight9 h2{margin-top:6px}}
+@media (min-width:1240px) and (min-height:870px) and (max-height:900px){.fo .det.tight9 h2{margin-top:4px}}
+/* 11인치 세로 */
+@media (min-width:761px) and (max-width:959px){.rx .r1{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}.rx .r1>*+*{border-left:0!important;padding-left:0!important}.dots{gap:5px 6px!important}.tw2 header span,.tw2 header p,.tw2 header small{white-space:nowrap;letter-spacing:-.05em}.tw2 header b{font-size:calc(38px*var(--k,1))!important}}
+@media (min-width:761px) and (max-width:1239px){.hb h1{text-wrap:balance}}
+
+/* ---------- 표지 ---------- */
+.cvr{--cw:#8d1930;--cp:#E3BCC4;--cd:#6e1022;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--g)}
+.cvm{position:relative;display:block;width:100%;min-height:720px;background:var(--card);border-radius:16px;overflow:hidden;text-align:left;color:var(--ink);letter-spacing:-.03em;padding:0;border:0}
+.cvm i,.cvs i{font-style:normal}.cvt{position:absolute;left:28px;top:30px}.cvt small{display:block;font-size:calc(17px*var(--k,1));font-weight:700;color:var(--cw);margin-bottom:8px}.cvt strong{display:block;font-size:calc(64px*var(--k,1));line-height:1.2}
+.cva,.cvb{position:absolute;bottom:0;width:50%}.cva{left:0;height:calc(95.5%*var(--r)/100);background:var(--cp);color:var(--cd);display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 26px 28px}.cvb{left:50%;height:95.5%;background:var(--cw);color:#fff;padding:22px 20px 0 24px}
+.cva i,.cva small,.cvn i,.cvn small{display:block;font-size:calc(19px*var(--k,1));line-height:1.35;font-weight:700}.cva b{font-size:calc(72px*var(--k,1));line-height:1.02;font-weight:800;letter-spacing:-.06em}
+.cvn{position:absolute;left:24px;bottom:26px}.cvn b{display:block;font-size:calc(124px*var(--k,1));line-height:1;font-weight:800;letter-spacing:-.06em;margin-left:-4px}
+.cvb>strong{display:block;font-size:calc(26px*var(--k,1));line-height:1.3;font-weight:800;letter-spacing:-.04em;margin-bottom:12px}
+.cvr dl,.cvr dd{margin:0}.cvb dl div{border-top:1px solid rgba(255,255,255,.4);padding:9px 0 10px}.cvr dt{font-size:calc(15px*var(--k,1));line-height:1.35;font-weight:600;color:#fff}.cvr dd{font-size:calc(18px*var(--k,1));line-height:1.4;font-weight:700;word-break:keep-all;text-wrap:balance}
+.cvb>em{position:absolute;left:0;right:0;bottom:calc(var(--r)*1%);border-top:2px dashed rgba(255,255,255,.8);height:0;font-style:normal}.cvb>em span{position:absolute;left:24px;top:9px;font-size:calc(18px*var(--k,1));font-weight:700;white-space:nowrap}
+.cvf{display:none}.cvl{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:var(--g)}
+.cvl .pan{display:grid;grid-template-columns:188px minmax(0,1fr);gap:22px;align-items:stretch;text-align:left;padding:18px 22px}
+.cvg{display:flex;flex-direction:column;min-height:0}.cvg>small{font-size:calc(14.5px*var(--k,1));font-weight:700;color:var(--ink);margin-bottom:8px;white-space:nowrap}.cvs{flex:1;min-height:128px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
+.cvs span{height:var(--h);display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 9px 9px;background:var(--cp);color:var(--cd);letter-spacing:-.05em}.cvs span+span{background:var(--cw);color:#fff}.cvs i{font-size:calc(13.5px*var(--k,1));font-weight:700;line-height:1.3;white-space:nowrap}.cvs b{font-size:calc(26px*var(--k,1));line-height:1.1;font-weight:800}
+.cvx{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0;word-break:keep-all}.cvx strong,.cvx em{text-wrap:balance}.cvx strong{font-size:calc(21px*var(--k,1));line-height:1.36}.cvx u{text-decoration:none;font-size:calc(16px*var(--k,1));line-height:1.55;color:var(--ink2)}.cvx em{font-style:normal;font-size:calc(16px*var(--k,1));line-height:1.5;font-weight:700;color:var(--cw)}
+@media (min-width:1240px) and (min-height:870px){.cvr{height:calc(100dvh - 147px)}.cvm{min-height:0}}
+@media (min-width:1240px) and (min-height:870px) and (max-height:930px){.cvt strong{font-size:calc(58px*var(--k,1))}.cvb{padding-top:16px}.cvb>strong{font-size:calc(24px*var(--k,1));margin-bottom:8px}.cvb dl div{padding:6px 0 7px}.cvr dd{font-size:calc(17px*var(--k,1))}.cvl .pan{padding-block:14px}.cvs{min-height:0}}
+@media (min-width:761px){.cvs i{font-size:calc(14px*var(--k,1))}}
+@media (min-width:761px) and (max-width:1239px){.cvm{min-height:820px}.cvt strong{font-size:calc(54px*var(--k,1))}.cvn b{font-size:calc(104px*var(--k,1))}.cvl .pan{grid-template-columns:160px minmax(0,1fr);gap:16px;padding:16px 18px}.cvx strong{font-size:calc(19px*var(--k,1))}.cvs b{font-size:calc(23px*var(--k,1))}}
+@media (max-width:760px){.cvr{grid-template-columns:minmax(0,1fr)}.cvm{min-height:0;aspect-ratio:3/4}.cvt{left:16px;top:16px}.cvt small{font-size:calc(13.5px*var(--k,1));margin-bottom:4px}.cvt strong{font-size:calc(38px*var(--k,1))}.cvb{padding:14px 10px 0 14px}.cvb>strong{font-size:calc(17px*var(--k,1))}.cvb dl{display:none}.cva{padding:0 0 14px 16px}.cva i,.cva small,.cvn i,.cvn small{font-size:calc(13.5px*var(--k,1))}.cva b{font-size:calc(42px*var(--k,1))}.cvn{left:14px;bottom:14px}.cvn b{font-size:min(calc(66px*var(--k,1)),17vw)}.cvb>em span{left:14px;top:7px;font-size:min(calc(12.5px*var(--k,1)),3.2vw);letter-spacing:-.06em}
+.cvf{display:block;background:var(--card);border-radius:16px;padding:4px 18px}.cvf div{padding:12px 0}.cvf div+div{border-top:1px solid var(--line)}.cvf dt{color:var(--cw);font-size:calc(14px*var(--k,1))}.cvf dd{font-size:calc(16.5px*var(--k,1));text-wrap:wrap}
+.cvl{grid-template-rows:none}.cvl .pan{grid-template-columns:128px minmax(0,1fr);gap:14px;padding:16px}.cvg{justify-content:flex-start}.cvs{flex:none;height:140px}.cvs b{font-size:calc(20px*var(--k,1))}.cvs i{font-size:calc(12.5px*var(--k,1));letter-spacing:-.045em}.cvs span{padding-left:6px}.cvx{justify-content:flex-start}.cvx strong{font-size:calc(18px*var(--k,1))}.cvx u,.cvx em{font-size:calc(15px*var(--k,1))}}
+/* 세로 아이패드: 글자를 키워도 큰 숫자가 막대를 넘지 않게, 아래가 비지 않게 */
+@media (min-width:761px) and (max-width:1239px){.cvn b{font-size:calc(86px*var(--k,1))}.cvb>em span{font-size:calc(15.5px*var(--k,1));letter-spacing:-.05em}.cvm{min-height:max(820px,calc(100dvh - 191px))}.cvr{align-items:stretch}}
+/* 11인치 세로: 큰 막대를 한 줄 전체로 */
+@media (min-width:761px) and (max-width:959px){.cvr{grid-template-columns:minmax(0,1fr)}.cvm{min-height:680px}.cvl{grid-template-rows:none}.cvl .pan{grid-template-columns:200px minmax(0,1fr)}.cvs{min-height:150px}}
+
+/* 세로 태블릿(12/24 디자인팀): 큰 막대를 한 줄 전체로, 세 소식은 그 아래. 13인치 세로에서는 한 화면에 다 들어온다 */
+@media (min-width:761px) and (max-width:1239px) and (orientation:portrait){.cvr{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}.cvm{min-height:740px}.cvt strong{font-size:calc(72px*var(--k,1))}.cvn b{font-size:calc(112px*var(--k,1))}.cvl{grid-template-rows:none}.cvl .pan{grid-template-columns:200px minmax(0,1fr);padding-block:14px}.cvs{min-height:112px}}
+@media (min-width:1000px) and (max-width:1239px) and (orientation:portrait){.cvm{min-height:max(620px,calc(100dvh - 680px))}.cvt{top:24px}.cvt strong{font-size:calc(62px*var(--k,1))}.cvs{min-height:80px}.cvb dl div{padding:7px 0 8px}}

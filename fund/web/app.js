@@ -36,7 +36,9 @@
       const B = $('.qs', box) ? [$('.body', box), ...$$('.mo,.mo li', box)] : box.matches('.trust') ? $$('.rtop,.col,.col>ul,.col li', box) : []; if ([...B].some(over)) box.classList.add('tall'); };
     watch(main, fit); fit(); document.fonts?.ready.then(() => { if (box.isConnected) { k = ''; fit(); } });
   }
-  const settle = root => { cols(root); $$('ul.pl,ol.pl', root).forEach(paged); roomy(root); };
+  // "4%입니다"가 % 뒤에서 줄이 갈라지지 않게 보이지 않는 이음표를 넣는다
+  const glue = root => { const w = document.createTreeWalker(root, 4); for (let n; n = w.nextNode();) if (/[%)][가-힣]/.test(n.data) && !n.parentElement.closest('svg')) n.data = n.data.replace(/([%)])(?=[가-힣])/g, '$1\u2060'); };
+  const settle = root => { glue(root); cols(root); $$('ul.pl,ol.pl', root).forEach(paged); roomy(root); };
 
   // 점수 탭: 결론, 다섯 가지 이유(좋음·보통·나쁨), 점수 자. 이유의 글은 engine/score.py grades
   const GD = { good: '좋음', mid: '보통', bad: '나쁨', mix: '엇갈림' }, GN = ['지금 주가', '성장', '이익률', '과거와 비교', '문제 있나'];
@@ -126,7 +128,7 @@
   // 옆 칸의 점수 줄은 단추 위에서 끝나야 한다. 모자라면 괄호 설명, 시작 점수, 설명, 가격 자 순서로 뺀다
   function fitSide() {
     const u = $('#sd ul'); if (!u) return; const free = () => u.clientHeight - [...u.children].reduce((s, e) => s + (e.offsetHeight ? e.offsetHeight + gap : 0), 8 - gap); let gap = 6;
-    for (const c of ['', 'f1', 'f1 f2', 'f1 f2 f3', 'f1 f2 f3 f4', 'f1 f2 f3 f4 f5']) { u.className = c; if (c.length > 8) gap = 4; if (free() >= 0) break; }
+    for (const c of ['', 'f1', 'f1 f2', 'f1 f2 f3', 'f1 f2 f3 f4', 'f1 f2 f3 f4 f5']) { u.className = c; gap = c.length > 8 ? 4 : c === 'f1 f2' ? 3 : 6; if (free() >= 0) break; }
   }
   document.fonts?.ready.then(fitSide);
 

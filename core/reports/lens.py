@@ -300,15 +300,20 @@ def compact(card):
             'tags': card.get('tags'), 'tickers': card.get('tickers'), 'stance': card.get('stance'),
             # 12/9 19:58 석스님 "가지고 온 정보 누락하지 마 … 수집한건 알뜰하게 우리 점선면으로" — 6판 카드의 깊은 칸도 장부 판단에
             'flow': [{'head': f.get('head'), 'body': f.get('body')} for f in (card.get('flow') or [])][:7],
-            'assumptions': card.get('assumptions'), 'us_take': card.get('us_take'), 'risks': card.get('risks')}
+            'assumptions': card.get('assumptions'), 'us_take': card.get('us_take'), 'risks': card.get('risks'),
+            # 12/24 계정 B 깊이 읽기: 시장이 놓친 변화·반대 근거도 장부 판단의 재료로(결론은 장부가 따로 낸다)
+            **({k: [x.get(f) for x in card['deep'].get(k) or []] for k, f in (('missed', 'change'), ('against', 'what'))} if isinstance(card.get('deep'), dict) else {})}
 
 
 def deep_today(ledger, cards):
     """5판(12/9 19:29 석스님 "매일 1~2개만 깊이 있게 인뎁스처럼 브리프에 넣어줘"): 가장 최근 고른 날의 1~2편 카드 → 브리프 Lens 탭 맨 위 '오늘의 인뎁스'.
     카드에 있는 우리 말·확인된 숫자만(원문 문장 없음). 모델을 부르지 않는다(토큰 0)."""
-    for p in sorted(glob.glob(os.path.join(ledger, 'reports', 'daily10', '20*.json')), reverse=True)[:4]:
+    fs = {os.path.basename(p) for k in (('daily10',), ('deep', 'day')) for p in glob.glob(os.path.join(ledger, 'reports', *k, '20*.json'))}
+    for p in [os.path.join(ledger, 'reports', 'daily10', f) for f in sorted(fs, reverse=True)[:4]]:
         U = {k for k, v in used_load().items() if v.get('date') != TODAY}   # 12/12 12:45 석스님: 어제 낸 인뎁스를 오늘 다시 내지 않음(4·5호가 같았음)
-        picks = [r for r in jload(p, {}).get('picks', []) if r.get('id') in cards and r.get('screen') and r.get('id') not in U]   # 4판 이후(국내·글로벌 판정을 거친) 것만
+        b = jload(os.path.join(ledger, 'reports', 'deep', 'day', os.path.basename(p)), {}).get('read', [])   # 12/24: 그날 계정 B가 깊이 읽은 것 먼저
+        picks = [{'id': i, 'screen': {'by': 'b'}} for i in b if i in cards and i not in U]
+        picks += [r for r in jload(p, {}).get('picks', []) if r.get('id') in cards and r.get('screen') and r.get('id') not in U and r.get('id') not in b]   # 4판 이후(국내·글로벌 판정을 거친) 것만
         if not picks:
             continue
         out = []

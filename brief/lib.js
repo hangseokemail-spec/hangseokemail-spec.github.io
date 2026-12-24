@@ -92,11 +92,18 @@ function gloss(root) {
       if (!out.length) return;
       out.push(txt.slice(cursor));
       const frag = document.createDocumentFragment();
-      out.forEach(x => { if (typeof x === 'string') frag.appendChild(document.createTextNode(x)); else { const b = document.createElement('button'); b.className = 'term'; b.type = 'button'; b.dataset.k = x.k; b.textContent = x.k; frag.appendChild(b); } });
+      out.forEach(x => { if (typeof x === 'string') frag.appendChild(document.createTextNode(x)); else { const b = document.createElement('button'); b.className = 'term'; b.type = 'button'; b.dataset.k = x.k; b.textContent = x.k;
+        const t = frag.lastChild, m = t && t.nodeType === 3 && t.nodeValue.match(/[(\[‘“'"]$/);   // 여는 괄호와 단추는 한 줄에(단추 앞에서 줄이 갈라진다)
+        if (m) { const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; t.nodeValue = t.nodeValue.slice(0, -1); w.append(m[0], b); frag.appendChild(w); } else frag.appendChild(b); } });
+      frag.querySelectorAll('.term').forEach(b => { const n = b.nextSibling, m = n && n.nodeType === 3 && n.nodeValue.match(/^[.,)\]’”'"]{1,2}/); if (!m) return; const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; b.replaceWith(w); w.append(b, m[0]); n.nodeValue = n.nodeValue.slice(m[0].length); });   // 단추 바로 뒤의 쉼표·마침표도 한 줄에
       node.parentNode.replaceChild(frag, node);
     });
   });
 }
+// 글자만 키워 보여 주는 화면(아이패드 Claude 앱은 약 1.12배, 상자 크기는 그대로): 실제로 그려진 글자를 재서 그 배율을 --tz에 두고, 칸 너비를 같은 배율로 넓힌다(css/phone.css의 .tz)
+const textScale = () => { const el = document.createElement('span'), c = document.createElement('canvas').getContext('2d'), w = '가나다라마바사아자차0123456789'; el.textContent = w; el.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;letter-spacing:0;font:400 40px sans-serif'; document.body.append(el); c.font = '400 40px sans-serif';
+  const k = el.getBoundingClientRect().width / c.measureText(w).width, z = k > 1.03 && k < 2 ? k : 1; el.remove(); document.documentElement.style.setProperty('--tz', z.toFixed(3)); document.documentElement.classList.toggle('tz', z > 1); };
+textScale(); addEventListener('resize', textScale); addEventListener('load', textScale);
 const pop = $('#pop');
 document.addEventListener('click', ev => {
   const t = ev.target.closest('.term');
@@ -106,7 +113,8 @@ document.addEventListener('click', ev => {
   pop.classList.add('on');
   const r = t.getBoundingClientRect(), w = pop.offsetWidth;
   pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + scrollX - 10)) + 'px';
-  pop.style.top = (r.bottom + scrollY + 8) + 'px';
+  const h = pop.offsetHeight, dn = r.bottom + 8, up = r.top - h - 8, y = Math.max(8, Math.min(innerHeight - h - 8, dn + h <= innerHeight - 8 || up < 8 ? dn : up));   // 아래에 자리가 없으면 낱말 위로
+  pop.style.top = (y + scrollY) + 'px';
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') pop.classList.remove('on'); });
 
@@ -251,7 +259,8 @@ async function numPop(el, n, label, edAsof) {
   pop.classList.add('on', 'mv');
   const r = el.getBoundingClientRect(), w = pop.offsetWidth;
   pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + scrollX - 10)) + 'px';
-  pop.style.top = (r.bottom + scrollY + 8) + 'px';
+  const h = pop.offsetHeight, dn = r.bottom + 8, up = r.top - h - 8, y = Math.max(8, Math.min(innerHeight - h - 8, dn + h <= innerHeight - 8 || up < 8 ? dn : up));   // 아래에 자리가 없으면 낱말 위로
+  pop.style.top = (y + scrollY) + 'px';
   return true;
 }
 // 숫자줄 칸(data-nk="nN")을 누를 수 있게 — 시세 계열이 아닌 칸(카드 숫자)은 그대로 둔다

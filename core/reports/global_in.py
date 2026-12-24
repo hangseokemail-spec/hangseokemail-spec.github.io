@@ -369,14 +369,14 @@ def cmd_run(a):
             if (ym, it['Name']) in used:
                 item['dest_name'] = os.path.splitext(it['Name'])[0] + f'_{md5[:6]}' + os.path.splitext(it['Name'])[1]
             used[(ym, item.get('dest_name') or it['Name'])] = md5
-            if kind == 'macro':
+            if kind in ('macro', 'note', 'other'):   # 12/24: 종목 노트도 계정 B가 깊이 읽을 후보라 원문을 서버에 둔다(deep.py)
                 rel = os.path.join('global', ym, md5[:8] + '_' + re.sub(r'[\\/]', ' ', it['Name']))
                 dst = os.path.join(STORE, rel)
                 if not a.dry:
                     os.makedirs(os.path.dirname(dst), exist_ok=True)
                     shutil.copyfile(local, dst)
                 item['server_pdf'] = rel
-            elif kind == 'note':
+            if kind == 'note':
                 rating, target = rating_target(head) if len(tt) == 1 else (None, None)   # 여러 종목이면 어느 회사 숫자인지 몰라 비움
                 item['rating'], item['target'] = rating, target
                 if not a.dry:
