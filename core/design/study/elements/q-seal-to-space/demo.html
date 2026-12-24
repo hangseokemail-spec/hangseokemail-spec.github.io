@@ -29,13 +29,13 @@ const cv=document.getElementById('c'),X=cv.getContext('2d'),F='Pretendard,"Apple
 const cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,eo=t=>1-(1-t)**3;
 const NY=452,GOOD=160,PERF=60;let S=1,OX=0,OY=0,VW=390,VH=660,dpr=1,DOT;
 const HT=[230,250,320,420,540,700,900,1150,1450,1800,2200,2650,3150,3700];
-const LAND=[[330,'갈매기까지'],[700,'연까지'],[1150,'구름까지'],[1800,'열기구까지'],[2650,'비행기까지'],[3150,'달까지'],[3700,'토성까지']];
+const LAND=[[330,'갈매기까지'],[670,'연까지'],[1110,'구름까지'],[1740,'열기구까지'],[2560,'비행기까지'],[3040,'달까지'],[3600,'토성까지']];
 /* 무대 넷: 하늘 아래, 하늘 위, 물, 관중석, 공 두 색 */
 const ST=[{a:[226,252,236],b:[84,200,232],w:[36,150,190],s:[255,120,140],p:'#ff4d4d',q:'#ffffff'},
 {a:[255,214,120],b:[255,126,92],w:[214,72,92],s:[190,50,92],p:'#ff7a00',q:'#ffe14a'},
 {a:[64,150,190],b:[14,62,110],w:[10,60,104],s:[20,38,84],p:'#ffd21f',q:'#fff6c4'},
 {a:[40,214,164],b:[8,18,44],w:[8,40,66],s:[14,24,58],p:'#ffffff',q:'#ff5aa8'}];
-let now=0,last=0,mode='rest',combo=0,best=0,topH=0,stage=0,sv=0,b=0,H=230,T=950,t0=0,cam=0,look=0,auto=0,early=0,stop=0,shake=0,sq=0,vq=0,clap=0,face=0,parts=[],trail=[],shards=[],word=null,pop=0,ring=0,bx=0,rot=0,vr=0,seen=0,label=null,wob=0,fx=0,fy=0,fvx=0,fvy=0,missT=0,crowd=[],lean=0,close=0;
+let now=0,last=0,mode='rest',combo=0,best=0,topH=0,runH=0,stage=0,sv=0,b=0,H=230,T=950,t0=0,cam=0,look=0,auto=0,early=0,stop=0,shake=0,sq=0,vq=0,clap=0,face=0,parts=[],trail=[],shards=[],word=null,pop=0,ring=0,bx=0,rot=0,vr=0,seen=0,label=null,wob=0,fx=0,fy=0,fvx=0,fvy=0,missT=0,crowd=[],lean=0,close=0;
 const r0=()=>SM.plain?25:25+Math.min(combo,14)*1.35;
 function size(){const w=innerWidth,h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=w*dpr;cv.height=h*dpr;S=Math.min(w/390,h/660);VW=w/S;VH=h/S;OX=(VW-390)/2;OY=VH-660;last=SM.now();
  DOT=document.createElement('canvas');const k=Math.max(6,Math.round(9*S*dpr));DOT.width=DOT.height=k*2;const g=DOT.getContext('2d');g.fillStyle='#fff';for(const[x,y]of[[.5,.5],[1.5,1.5]]){g.beginPath();g.arc(x*k,y*k,k*.2,0,7);g.fill()}
@@ -49,11 +49,11 @@ let on=false;function hitSnd(n,perf){if(!on)return;const f=SM.plain?294:hz(Math.
 function whistle(v,f){if(!on||SM.plain)return;const a=SM.ctx();if(!wh){wh=a.createOscillator();wg=a.createGain();wg.gain.value=0;wh.type='sine';wh.connect(wg).connect(SM.out);wh.start()}wh.frequency.setTargetAtTime(f,a.currentTime,.02);wg.gain.setTargetAtTime(v,a.currentTime,.03)}
 /* 규칙 */
 const lvl=()=>combo<5?0:combo<9?1:combo<13?2:3;
-function fly(){H=SM.plain?230:HT[Math.min(combo,HT.length-1)];T=SM.plain?1050:Math.min(1050+combo*95,2300);t0=now;mode='fly';look=0;vr=(R()<.5?-1:1)*(3+combo*.7);seen=0;bx=(R()-.5)*Math.min(150,30+combo*12);sq=1;vq=0}
+function fly(){if(!combo)runH=0;H=SM.plain?230:HT[Math.min(combo,HT.length-1)];T=SM.plain?1050:Math.min(1050+combo*72,1700);t0=now;mode='fly';look=0;vr=(R()<.5?-1:1)*(3+combo*.7);seen=0;bx=(R()-.5)*Math.min(150,30+combo*12);sq=1;vq=0}
 /* 코에 닿을 때의 빠르기를 정해 두어 아무리 높아도 마지막 0.4초는 눈으로 읽힌다 */
 function height(t){const h=T/2,v=Math.min(.78+combo*.03,1.15);let r=t<h?t:T-t;if(t>T)return-(t-T)*v*.62;const k=r/h,a=k*k*k-2*k*k+k,c=-2*k*k*k+3*k*k,vs=t<h?Math.max(v,H/h*1.9):Math.min(v,H/h*1.5);return a*vs*h+c*H}
 function hit(e){const p=Math.abs(e)<=PERF,edge=Math.abs(e)>110;combo++;const o=stage;stage=lvl();best=Math.max(best,combo);hitSnd(combo-1,p);clap=now;face=p?2:edge?3:1;b=0;
- if(!SM.plain){stop=p?52+Math.min(combo,12)*4:26;if(!SM.calm)shake=p?3+Math.min(combo,12)*.35:1.5;SM.buzz(p?14:7);pop=1;ring=now;lean=0;const q=ST[stage],n=(p?12:6)+Math.min(combo,12);for(let i=0;i<n;i++){const a=-PI*(.08+.84*R()),v=130+R()*(180+combo*14);parts.push({x:195,y:NY-6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:3+R()*4,c:[q.p,q.q,'#fff'][i%3],t:now,d:500+R()*350,s:p&&i%2})}
+ if(!SM.plain){stop=p?52+Math.min(combo,12)*4:26;if(!SM.calm)shake=p?3+Math.min(combo,12)*.35:1.5;if(on)SM.buzz(p?14:7);pop=1;ring=now;lean=0;const q=ST[stage],n=(p?12:6)+Math.min(combo,12);for(let i=0;i<n;i++){const a=-PI*(.08+.84*R()),v=130+R()*(180+combo*14);parts.push({x:195,y:NY-6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:3+R()*4,c:[q.p,q.q,'#fff'][i%3],t:now,d:500+R()*350,s:p&&i%2})}
   word={w:p?'딱':edge?'아슬아슬':'좋아',t:now,p};if(stage>o){stage;for(const c of crowd)c.j=now+c.o*200}}
  fly()}
 function tap(){last=now;if(auto){auto=0;if(mode==='fly'){combo=0;stage=0}on=true;try{SM.ctx()}catch(e){}if(mode==='rest'){fly();b=0}return}
@@ -63,7 +63,7 @@ function tap(){last=now;if(auto){auto=0;if(mode==='fly'){combo=0;stage=0}on=true
  if(mode==='fly'&&stop<=0){const e=now-t0-T;if(e>=-GOOD)return hit(e);if(e>-520){early=now;vq=6;tone(150,120,.07,.1)}}}
 function miss(){mode='bonk';missT=now;face=4;const n=combo;fx=195+bx*0;fy=NY-r0()*.4;fvx=(R()<.5?-1:1)*150;fvy=-330;whistle(0,300);if(on){tone(210,90,.22,.35,'triangle');tone(150,60,.3,.25,'sine',.12)}SM.buzz(20);
  if(!SM.plain&&n){const k=numSize(n),c=document.createElement('canvas');c.width=380;c.height=300;const g=c.getContext('2d');num(g,190,150,n,k);for(let i=0;i<6;i++)for(let j=0;j<5;j++)shards.push({c,sx:i*63.3,sy:j*60,x:5+i*63.3,y:NUMY-150+j*60,vx:(i-2.5)*32+(R()-.5)*60,vy:-60-R()*130,a:0,va:(R()-.5)*5,t:now+j*18})}
- word={w:n>9?'우주까지 갔다':n>3?'잘했다':'어이쿠',t:now,m:1}}
+ const far=LAND.filter(l=>runH>=l[0]).pop();word={w:far?far[1]+' 갔다':n>3?'잘했다':'어이쿠',t:now,m:1}}
 const NUMY=214,numSize=n=>SM.plain?64:Math.min(170+n*9,280);
 function num(g,x,y,n,k){g.textAlign='center';g.textBaseline='middle';g.font=`900 ${k}px ${F}`;g.fillStyle='#fff';g.fillText(n,x,y+k*.04,366)}
 cv.onpointerdown=e=>{e.preventDefault();tap()};addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)tap()});
@@ -71,7 +71,7 @@ cv.onpointerdown=e=>{e.preventDefault();tap()};addEventListener('keydown',e=>{if
 function step(dt){now=SM.now();const rd=dt;if(stop>0){stop-=dt*1000;t0+=dt*1000;dt=0}
  sv+=((SM.plain?0:stage)-sv)*(1-Math.exp(-6*rd));pop*=Math.exp(-9*rd);shake*=Math.exp(-13*rd);
  for(let i=0;i<2;i++){vq+=(-420*sq-15*vq)*rd/2;sq+=vq*rd/2}
- if(mode==='fly'){const t=now-t0;const pb=b;b=height(t);rot+=vr*dt;const down=t>T/2;look+=((down?1:0)-look)*(1-Math.exp(-7*dt));topH=Math.max(topH,b);
+ if(mode==='fly'){const t=now-t0;const pb=b;b=height(t);rot+=vr*dt;const down=t>T/2;look+=((down?1:0)-look)*(1-Math.exp(-7*dt));topH=Math.max(topH,b);runH=Math.max(runH,b);
   if(!down&&!SM.plain)for(const[h,w]of LAND)if(pb<h&&b>=h&&h>300&&H-h<700&&h>(label?.h||0)){label={h,w,t:now};if(on)tone(hz(9),hz(12),.16,.1,'triangle')}
   const left=T-t;if(down&&on)whistle(left>0&&left<T*.42?.012+combo*.0035:0,hz(Math.min(combo,16))*(1+Math.max(0,left)/520));else whistle(0,900);
   if(combo>=5&&left<620&&left>-60&&!SM.plain){const beat=Math.floor(left/205);if(beat!==fly.b&&on&&!auto){tone(74,48,.1,.32)}fly.b=beat;close+=(1-close)*(1-Math.exp(-7*rd))}else close*=Math.exp(-9*rd);
@@ -82,7 +82,7 @@ function step(dt){now=SM.now();const rd=dt;if(stop>0){stop-=dt*1000;t0+=dt*1000;
    if(mode==='toss'&&now-missT>=520){face=0;mode='fly';fly();hitSnd(0)}}
   if(mode==='float'){fx=cl(fx+Math.sin(now/900)*.1,40,350);if(now-missT>1500&&face===4)face=0}
   b*=Math.exp(-10*rd)}
- const sy=NY-r0()-b,want=mode==='fly'?Math.max(0,b-mix(170,285,look)):0;cam+=(want-cam)*(1-Math.exp(-(mode==='fly'?26:7)*rd));if(mode==='fly'&&want<=0&&cam<2)cam=0;
+ const sy=NY-r0()-b,want=mode==='fly'?Math.max(0,b-mix(170,285,look)):0;cam+=(want-cam)*(1-Math.exp(-(mode==='fly'?36:7)*rd));if(mode==='fly'&&want<=0&&cam<2)cam=0;
  if(face&&face<4&&now-clap>520)face=0;
  for(const p of parts){p.vy+=620*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>now-p.t<p.d);for(const s of shards)if(now>s.t){s.vy+=1300*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.a+=s.va*dt}shards=shards.filter(s=>s.y<760);trail=trail.filter(p=>now-p.t<330)}
 const ballX=t=>195+Math.sin(cl(t/T,0,1)*PI)*bx;

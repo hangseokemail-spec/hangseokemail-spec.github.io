@@ -41,9 +41,9 @@ let W,H,S,X0,Y0,D,bg;               // S 배율, (X0,Y0) 입 끝
 const LV=[{d:228,v:430},{d:165,v:440},{d:280,v:480},{d:200,v:500,bob:16},{d:310,v:540},{d:245,v:560,bob:24}];
 const BUG=['#ffd23f','#ff7a3d','#ff5fa2','#5fd0ff','#f4f0e2','#ff4d4d'];
 const SKIN=['#8fd43a','#ffc928','#ff8330','#ff6cab','#42bdf2','#f1ead2','#f2483f'];
-let lv=0,skin=0,prev=0,wave=1,got=0,best=null,st='idle',L=0,t0=0,down=false,res=null,mark=null,lastIn=0,bugT=0,slap=0,slapV=0,gulp=9,parts=[],rack=[],loose=[],bare=0,look={x:0,y:-1},auto=true,bugA=0,wig=0,wigV=0;
+let dd=LV[0].d,lv=0,skin=0,prev=0,wave=1,got=0,best=null,st='idle',L=0,t0=0,down=false,res=null,mark=null,lastIn=0,bugT=0,slap=0,slapV=0,gulp=9,parts=[],rack=[],loose=[],bare=0,look={x:0,y:-1},auto=true,bugA=0,wig=0,wigV=0;
 const R=27; // 벌레 반지름
-const bugD=n=>{const l=LV[lv%6];return l.d+(l.bob?Math.sin(n/520)*l.bob:0)};
+const bugD=n=>{const l=LV[lv%6];return dd+(l.bob?Math.sin(n/520)*l.bob:0)};
 function leaf(x,y,len,rot,c1,c2,cut){g.save();g.translate(x,y);g.rotate(rot);const w=len*.42;g.shadowColor='rgba(0,20,22,.45)';g.shadowBlur=22*S;g.shadowOffsetY=9*S;
  const gr=g.createLinearGradient(0,0,len,0);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.beginPath();g.moveTo(0,0);
  if(cut){for(const s of[-1,1]){const a=[];for(let i=0;i<=5;i++)a.push(i/5);if(s>0)a.reverse();for(const k of a){const p=Math.sin(Math.PI*Math.min(1,k*.86+.1))**.7*w*s;const x1=len*k;if(s<0){g.quadraticCurveTo(x1-len*.1,p*1.12,x1+len*.03,p);if(k<1)g.quadraticCurveTo(x1+len*.02,p*.5,x1+len*.05,p*.42)}else{g.lineTo(x1+len*.05,p*.42);g.quadraticCurveTo(x1+len*.02,p*.5,x1+len*.03,p);g.quadraticCurveTo(x1-len*.1,p*1.12,x1-len*.13,p*.8)}}}}
@@ -143,7 +143,7 @@ function release(){if(st!='shoot')return;const n=SM.now(),d=bugD(n),lo=d-R-9-L,h
   if(!SM.plain){noise(2400,{d:.04,g:.25});if(res.near){tone(880,{to:640,d:.22,t:'triangle',g:.16});
    if(bare<2&&!auto){const k=bare?10:lv%6;bare++;res.took=true;loose.push({k,x:X0,y:Y0-(d+(bare==1?18:3))*S,t:n,i:rack.length});rack.push(null)}}else tone(330,{to:220,d:.2,t:'triangle',g:.12})}}
  }
-function nextBug(){if(st=='eat'){prev=skin;skin=lv%6+1;wave=SM.plain?1:0;lv++;bare=0;mark=null;bugT=SM.now()}}
+function nextBug(){if(st=='eat'){prev=skin;skin=lv%6+1;wave=SM.plain?1:0;lv++;if(lv<6)dd=LV[lv].d;else{const o=dd,m=310-(LV[lv%6].bob||0);do dd=160+Math.random()*(m-160);while(Math.abs(dd-o)<30)}bare=0;mark=null;bugT=SM.now()}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();snd=true;SM.ctx();lastIn=SM.now();if(sleep){sleep=false}if(st=='miss'&&SM.plain&&SM.now()-t0<300)return;start();down=true});
 addEventListener('pointerup',()=>{down=false;lastIn=SM.now();release()});addEventListener('pointercancel',()=>{down=false;release()});
 addEventListener('keydown',e=>{if(e.code=='Space'&&!e.repeat){snd=true;SM.ctx();lastIn=SM.now();sleep=false;start()}});addEventListener('keyup',e=>{if(e.code=='Space'){lastIn=SM.now();release()}});
@@ -181,7 +181,7 @@ function draw(n){g.setTransform(D,0,0,D,0,0);g.drawImage(bg,0,0,W,H);
  cham(n);
  for(const p of parts){g.globalAlpha=1-p.t/.7;el(p.x,p.y,p.r*S*(1-p.t*.7));fill(p.c)}g.globalAlpha=1;
  // 글
- const pad=18*S;if(got||best!=null){const L2=W>H;const x=W-pad;txt(got,x,34*S,40*S,'#fff',{a:'right',w:900});g.font=`900 ${40*S}px ${F}`;const w=g.measureText(got).width;txt('잡음',x-w-7*S,39*S,15*S,'#c9f5e2',{a:'right',w:700});if(best!=null)txt('가장 아깝게 '+best+'칸',x,66*S,14*S,'#ffe24d',{a:'right',w:700})}
+ const pad=18*S;if(got||best!=null){const L2=W>H;const x=W-pad;txt(got,x,34*S,40*S,'#fff',{a:'right',w:900});g.font=`900 ${40*S}px ${F}`;const w=g.measureText(got).width;txt('잡은 벌레',x-w-8*S,38*S,17*S,'#c9f5e2',{a:'right',w:700});if(best!=null)txt('가장 가까이 '+best+'칸',x,68*S,17*S,'#ffe24d',{a:'right',w:700})}
  if(got<1&&!(res&&n-t0<900)){const p=st=='shoot'?1:0;txt(p?'벌레에 닿을 때 떼요':'꾹 눌러 혀를 뻗어요',W>H?X0+150*S:X0+34*S,Y0-(W>H?90:62)*S,(W>H?26:20)*S,'#fff',{a:'left',s:'rgba(7,56,58,.75)',sw:7*S})}
 }
 size();

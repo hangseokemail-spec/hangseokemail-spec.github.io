@@ -40,7 +40,8 @@ const txt=(s,x,y,z,c,o={})=>{g.font=`${o.w||800} ${z}px ${F}`;g.textAlign=o.a||'
 let W,H,S,D,bg,CX,GAP,dirty=9;
 const SOCK=P('M-18 0H18V48C18 57 23 60 35 62C52 65 54 90 35 92H4C-12 92 -18 82 -18 68Z'),TOE=P('M36 60C56 64 57 92 35 93H30C40 84 40 70 30 61Z'),HEEL=P('M-19 58C-6 60 0 76 -1 93C-14 92 -20 82 -19 58Z');
 // 바탕, 무늬색, 무늬, 코와 뒤꿈치
-const KIND=[['#ff4b3e','#fff','줄','#ffd02e'],['#ff4b3e','#fff','점','#ffd02e'],['#1746a2','#ffd02e','점','#ff7eb0'],['#1746a2','#ffd02e','번개','#ff7eb0'],['#ffd02e','#e0452c','체크','#1746a2'],['#ffd02e','#e0452c','줄','#1746a2'],['#ff8fbd','#8a1746','하트','#fff'],['#ff8fbd','#8a1746','점','#fff'],['#17a37b','#fff7d6','번개','#ff7a2f'],['#17a37b','#fff7d6','줄','#ff7a2f'],['#fff','#17a3c4','체크','#17a3c4'],['#fff','#17a3c4','하트','#17a3c4']];
+const KIND=[['#ff4b3e','#fff','줄','#ffd02e'],['#ff4b3e','#fff','점','#ffd02e'],['#1746a2','#ffd02e','점','#ff7eb0'],['#1746a2','#ffd02e','번개','#ff7eb0'],['#ffd02e','#e0452c','체크','#1746a2'],['#ffd02e','#e0452c','줄','#1746a2'],['#ff8fbd','#8a1746','하트','#fff'],['#ff8fbd','#8a1746','점','#fff'],['#17a37b','#fff7d6','번개','#ff7a2f'],['#17a37b','#fff7d6','줄','#ff7a2f'],['#fff','#17a3c4','체크','#17a3c4'],['#fff','#17a3c4','하트','#17a3c4'],
+['#ff4b3e','#fff','체크','#ffd02e'],['#1746a2','#ffd02e','줄','#ff7eb0'],['#ffd02e','#e0452c','하트','#1746a2'],['#ff8fbd','#8a1746','줄','#fff'],['#17a37b','#fff7d6','점','#ff7a2f'],['#fff','#17a3c4','번개','#17a3c4']];
 function pat(k){const[,c,p]=KIND[k];g.fillStyle=g.strokeStyle=c;if(p=='줄')for(let y=16;y<96;y+=17)g.fillRect(-20,y,80,8);
  if(p=='점')for(let j=0;j<6;j++)for(let i=0;i<5;i++){el(-13+i*15+(j%2)*7.5,17+j*14,4);g.fill()}
  if(p=='번개'){g.lineWidth=6;g.lineJoin='miter';for(let y=20;y<100;y+=19){g.beginPath();for(let i=0;i<9;i++)g.lineTo(-22+i*10,y+(i%2?-6:5));g.stroke()}}
@@ -56,21 +57,23 @@ const starPath=()=>{g.beginPath();const v=[];for(let i=0;i<10;i++){const a=-Math
 function star(dry){g.save();g.scale(1+.0*dry,1);g.lineJoin='round';starPath();g.lineWidth=15;g.strokeStyle=dry>.5?'#ffce1f':'#cfa02c';g.stroke();const gr=g.createRadialGradient(-14,-16,4,0,0,56);gr.addColorStop(0,dry>.5?'#fff6b0':'#f0cf6a');gr.addColorStop(.55,dry>.5?'#ffd931':'#cfa02c');gr.addColorStop(1,dry>.5?'#ffb800':'#b0841f');fill(gr);g.setLineDash([5,5]);g.lineWidth=2;g.strokeStyle=dry>.5?'#d98500':'#8a6312';g.save();g.scale(.84,.84);starPath();g.stroke();g.restore();g.setLineDash([]);
  g.fillStyle='#5a3200';for(const s of[-1,1]){if(dry>.5){g.strokeStyle='#5a3200';g.lineWidth=3.4;g.lineCap='round';g.beginPath();g.arc(s*11,-1,5,Math.PI,0);g.stroke()}else{el(s*11,-1,3.4);g.fill()}}g.strokeStyle='#5a3200';g.lineWidth=3;g.lineCap='round';g.beginPath();dry>.5?g.arc(0,5,7,.15,Math.PI-.15):g.arc(0,14,5,Math.PI+.3,-.3);g.stroke();if(dry>.5){g.fillStyle='rgba(255,110,90,.55)';for(const s of[-1,1]){el(s*22,7,5.5,4);g.fill()}}g.restore()}
 // 손님: 0 토끼 1 문어 2 개구리. 원점은 얼굴 가운데
-function guest(w,n,glad){const bl=n%3100<120,ey=(x,y,r)=>{if(glad){g.strokeStyle='#26304a';g.lineWidth=4;g.lineCap='round';g.beginPath();g.arc(x,y+2,r,Math.PI,0);g.stroke()}else if(bl){g.strokeStyle='#26304a';g.lineWidth=3.5;g.beginPath();g.moveTo(x-r,y);g.lineTo(x+r,y);g.stroke()}else{el(x,y,r,r*1.15);fill('#26304a');el(x-r*.3,y-r*.4,r*.36);fill('#fff')}};
+function guest(w,n,glad,dr=0){const bl=n%3100<120,ey=(x,y,r)=>{if(glad){g.strokeStyle='#26304a';g.lineWidth=4;g.lineCap='round';g.beginPath();g.arc(x,y+2,r,Math.PI,0);g.stroke()}else if(bl){g.strokeStyle='#26304a';g.lineWidth=3.5;g.beginPath();g.moveTo(x-r,y);g.lineTo(x+r,y);g.stroke()}else{el(x,y,r,r*1.15);fill('#26304a');el(x-r*.3,y-r*.4,r*.36);fill('#fff')}};
  const mouth=y=>{g.beginPath();if(glad){g.moveTo(-10,y);g.quadraticCurveTo(0,y+20,10,y);g.closePath();fill('#a3213f')}else{g.arc(0,y,5,.2,Math.PI-.2);line('#26304a',3)}},cheek=(x,y)=>{for(const s of[-1,1]){el(s*x,y,7,5);fill('rgba(255,90,110,.45)')}};
- if(w==0){const a=Math.sin(n/420)*.07+(glad?Math.sin(n/70)*.12:0);for(const s of[-1,1]){g.save();g.translate(s*17,-30);g.rotate(s*.16+a);el(0,-34,13,40);fill('#fff');el(0,-32,6.5,29);fill('#ffb3c6');g.restore()}el(0,0,46,41);fill('#fff');g.save();el(0,0,46,41);g.clip();el(10,34,60,30);fill('rgba(120,150,210,.22)');g.restore();ey(-17,-4,5.5);ey(17,-4,5.5);el(0,6,5,3.6);fill('#ff7f9d');mouth(13);cheek(30,9)}
+ if(w==0){const a=Math.sin(n/420)*.07+(glad?Math.sin(n/70)*.12:0);for(const s of[-1,1]){g.save();g.translate(s*17,-30);g.rotate(s*(.16+dr*1.02)+a*(1-dr*.5));el(0,-34,13,40);fill('#fff');el(0,-32,6.5,29);fill('#ffb3c6');g.restore()}el(0,0,46,41);fill('#fff');g.save();el(0,0,46,41);g.clip();el(10,34,60,30);fill('rgba(120,150,210,.22)');g.restore();ey(-17,-4,5.5);ey(17,-4,5.5);el(0,6,5,3.6);fill('#ff7f9d');mouth(13);cheek(30,9)}
  if(w==1){for(let i=0;i<6;i++){const s=i<3?-1:1,k=i%3,a=Math.sin(n/300+i)*5+(glad?Math.sin(n/60+i)*7:0);g.strokeStyle='#e4502f';g.lineCap='round';g.lineWidth=15-k;g.beginPath();g.moveTo(s*(14+k*9),24);g.quadraticCurveTo(s*(26+k*15),52+a,s*(40+k*13),36-k*13+a);g.stroke()}el(0,-6,45,45);fill('#ff7a52');g.save();el(0,-6,45,45);g.clip();el(-16,-32,15,8,-.5);fill('rgba(255,255,255,.4)');el(12,36,60,26);fill('rgba(170,20,40,.2)');g.restore();ey(-16,0,6);ey(16,0,6);mouth(13);cheek(31,12)}
  if(w==2){for(const s of[-1,1]){el(s*24,-32,17);fill('#6cc644');el(s*24,-34,11);fill('#fff')}el(0,4,52,38);fill('#6cc644');g.save();el(0,4,52,38);g.clip();el(0,42,54,30);fill('#d8f3a0');g.restore();ey(-24,-33,5.5);ey(24,-33,5.5);g.beginPath();g.moveTo(-26,8);g.quadraticCurveTo(0,glad?34:20,26,8);line('#1f5b22',4);cheek(36,2)}}
 const NAME=['토끼','문어','개구리'];
-const LEVELS=[{w:0,a:[0,2,4],d:[1,3,5]},{w:1,a:[6,9,3],d:[7,8,2]},{w:2,a:[11,5,8],d:[10,4,9]}];
+const LEVELS=[{w:0,a:[0,2,4],d:[1,3,5]},{w:1,a:[6,9,3],d:[7,8,2]},{w:2,a:[11,5,8],d:[10,4,9]},
+// 넷째 판부터 색이 같은 짝끼리 나란히 걸리고 바구니의 양말이 여덟
+{w:0,a:[0,1,8],d:[12,9,16,3,2]},{w:1,a:[6,7,10],d:[15,11,17,4,5]},{w:2,a:[2,3,5],d:[13,4,14,10,11]}];
 let li=0,score=0,cur,next,st='play',t0=0,off=0,offV=0,snapTo=null,drag=null,parts=[],fly=[],gust=0,sink=0,sinkV=0,rope=[0,0],skip=1,wt=0,ev=0,press=0,clicks=0,tipN=0;
 const Y1=96,Y2=274; // 두 줄의 높이
 const sag=(x,y,a)=>{const u=cl(x/(W/S));return y+a*4*u*(1-u)};
-function mk(i){const L=LEVELS[i%3],bl=[];const all=[...L.a,...L.d];const ord=[3,0,4,2,5,1];ord.forEach((o,j)=>bl.push({k:all[o],j,x:0,y:0,a:(j*37%50-25)/90,av:0,y0:0,v:0,gone:false,sh:0,born:-1}));
+function mk(i){const L=LEVELS[i<6?i:3+i%3],bl=[];const all=[...L.a,...L.d];const ord=all.length>6?[3,0,6,4,1,7,5,2]:[3,0,4,2,5,1];ord.forEach((o,j)=>bl.push({k:all[o],j,x:0,y:0,a:(j*37%50-25)/90,av:0,y0:0,v:0,gone:false,sh:0,born:-1}));
  return{w:L.w,pairs:L.a.map(k=>({k,a:{r:0,v:0},b:{r:0,v:0},on:false})),bin:bl,left:9,stars:[],n:0,dig:[],owner:1,pops:[]}}
 const PA='#ff4b3e',PB='#ffffff',Z1=()=>cl(GAP/68,.8,1.08);
 const slotX=(i,b)=>CX+((i*2+b)-2.5)*GAP;
-const BX=[-134,-26,82,-80,28,136],bx=j=>CX+BX[j]*.96,by=j=>(j<3?466:502)+sink*(st=='win'||st=='next'?1.6:1);
+const BX=[-134,-26,82,-80,28,136],BX8=[-142,-59,24,107,-104,-21,62,140],bx=j=>CX+(cur.bin.length>6?BX8:BX)[j]*.96,by=j=>(j<cur.bin.length/2?466:502)+sink*(st=='win'||st=='next'?1.6:1);
 const pegX=i=>CX-136+i*34,pegY=()=>530+sink;
 function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;S=Math.min(H/660,W/372);const w=W/S;CX=w/2;GAP=Math.min(76,(w-20)/6);for(const k in cache)delete cache[k];
  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const o=g;g=bg.getContext('2d');g.scale(D*S,D*S);const h=H/S;seed=21;
@@ -134,7 +137,7 @@ function step(dt,n){const L=cur;
 function ropeLine(y,a,w0,b=0,k=1){const w=W/S;g.lineCap='round';g.beginPath();for(let i=0;i<=24*k;i++){const x=w*i/24;g.lineTo(x,sag(x,y,a)+Math.sin(i/24*Math.PI)*b)}line('rgba(20,50,90,.22)',5);g.save();g.translate(0,-2);g.stroke();g.restore();line('#fff7e2',3.6);g.setLineDash([3,7]);line('#d8b98a',3.6);g.setLineDash([])}
 function lineOf(L,ox,n,main){const w=Math.sin(n/60)*rope[0]*.12;L.pairs.forEach((p,i)=>{for(const b of[0,1]){const x=slotX(i,b)+ox,y=sag(x,Y1,14)+(main?w:0);if(x<-80||x>W/S+80)continue;if(b&&!p.on){if(main&&st=='play'){g.save();g.translate(x,y);g.scale(-Z1(),Z1());g.globalAlpha=.75;g.setLineDash([6,6]);line('#fff',2.6,SOCK);g.setLineDash([]);g.fillStyle='rgba(255,255,255,.22)';g.fill(SOCK);g.restore()}continue}
   const q=b?p.b:p.a;g.save();g.translate(x,y);g.rotate(q.r*.6);sock(p.k,b?-1:1,Z1());g.restore();peg(x,y,q.r*.3,b?PA:PB)}})}
-function drawGuest(L,x,y,n,glad,z=1){g.save();g.translate(x,y);g.scale(z,z);guest(L.w,n,glad);g.restore()}
+function drawGuest(L,x,y,n,glad,z=1){g.save();g.translate(x,y);g.scale(z,z);guest(L.w,n,glad,st=='win'||st=='next'?back(cl((wt-200)/320)):0);g.restore()}
 function basket(L,n){const y=sink,cx=CX;g.save();g.translate(0,y);el(cx+16,640,176,20);fill('rgba(0,50,40,.28)');
  el(cx,518,164,20);fill('#8c5426');g.restore();
  // 손님은 바구니 안에서 내다본다
@@ -145,7 +148,7 @@ function basket(L,n){const y=sink,cx=CX;g.save();g.translate(0,y);el(cx+16,640,1
  for(let q=0;q<7;q++)for(let i=-8;i<9;i++){const x=cx+i*22+(q%2?11:0),yy=540+q*18;g.fillStyle=(i+q)%2?'rgba(120,60,10,.22)':'rgba(255,240,190,.28)';g.beginPath();g.roundRect(x-10,yy-7,20,14,6);g.fill()}g.restore();
  rr(cx-172,508,344,24,12);r=g.createLinearGradient(0,508,0,532);r.addColorStop(0,'#ffd085');r.addColorStop(1,'#c77c33');g.fillStyle=r;g.fill();g.strokeStyle='rgba(120,60,10,.35)';g.lineWidth=2;for(let i=-10;i<11;i++){g.beginPath();g.moveTo(cx+i*16-5,530);g.lineTo(cx+i*16+5,510);g.stroke()}g.restore();
  for(let i=0;i<L.left;i++)peg(pegX(i),pegY(),0,i%2?PA:PB,1.12)}
-function digits(ox,n,al){const L=cur,s=String(score),sz=112,z=1+(L.bump||0)*.12;g.font=`900 ${sz}px ${F}`;const w=[...s].map(c=>g.measureText(c).width+6),tot=w.reduce((a,b)=>a+b,0);let x=CX-tot/2+ox;const C=['#ff4b3e','#1746a2','#17a37b','#ff7eb0'];[...s].forEach((c,i)=>{const cx=x+w[i]/2,last=i==s.length-3;g.save();g.translate(cx,Y2+186);g.scale(z,z);g.rotate(Math.sin(n/500+i)*.03+(last?(L.bump||0)*.18*Math.sin(n/28):0));g.globalAlpha=al;txt(c,0,0,sz,C[i%4],{w:900,s:'#fff',sw:16});g.restore();x+=w[i]})}
+function digits(ox,n,al){const L=cur,s=String(score),sz=112,z=1+(L.bump||0)*.12;g.font=`900 ${sz}px ${F}`;const w=[...s].map(c=>g.measureText(c).width+6),tot=w.reduce((a,b)=>a+b,0);let x=CX-tot/2+ox;const C=['#ff4b3e','#1746a2','#17a37b','#ff7eb0'];[...s].forEach((c,i)=>{const cx=x+w[i]/2,last=i==s.length-3;g.save();g.translate(cx,Y2+176);g.scale(z,z);g.rotate(Math.sin(n/500+i)*.03+(last?(L.bump||0)*.18*Math.sin(n/28):0));g.globalAlpha=al;txt(c,0,0,sz,C[i%4],{w:900,s:'#fff',sw:16});g.restore();x+=w[i]})}
 function draw(n){g.setTransform(D,0,0,D,0,0);g.drawImage(bg,0,0,W,H);g.scale(S,S);const w=W/S,L=cur,T=wt;
  const o2=off>PEEK()?(off-PEEK())*w/(w-PEEK()):0;
  // 위 줄
@@ -156,7 +159,7 @@ function draw(n){g.setTransform(D,0,0,D,0,0);g.drawImage(bg,0,0,W,H);g.scale(S,S
  if((st=='win'||st=='next')&&(L.rope||SM.plain)){const al=SM.plain?cl(T/300):1,k=SM.plain?1:cl((n-L.rope)/200);g.globalAlpha=al;g.save();g.translate(-o2,0);if(k>0){g.save();if(k<1){g.beginPath();g.rect(0,0,w*k,1e3);g.clip()}ropeLine(Y2,16,0,Math.sin(n/50)*(rope[1]*.12+(k<1?30*(1-k):0)),k<1?1:2.4);g.restore()}
   L.stars.forEach((s,i)=>{if(!s.on)return;const x=sx(L.stars.filter(q=>q.on).length<3&&!SM.plain?i:i),y=sag(x,Y2,16)+Math.sin(n/50)*rope[1]*.12;const f=s.fl||0;if(!f)return;g.save();const e=out3(f);g.translate(mix(CX,x,e),mix(500,y,e)-Math.sin(f*Math.PI)*30);g.rotate(s.r*.5+(1-e)*4);g.translate(0,56);const z=s.z*mix(.4,1,e);g.scale(z*(1+(s.dry?.03:0)),z);star(s.dry);if(!s.dry&&f>=1)for(let q=0;q<3;q++){const u=((n+q*330)%900)/900;g.globalAlpha=1-u;el(q*22-22,50+u*u*60,3.4,5);fill('#eafaff')}g.restore();if(s.p>0)peg(x-22,y+4+Math.abs(s.r)*6,s.r*.3,PB,1.05);if(s.p>1)peg(x+22,y+4,s.r*.3,PA,1.05)});
   for(let i=0;i<3;i++)if(!L.stars[i].on&&k>=1&&st=='next'){const x=sx(i),y=sag(x,Y2,16)+56;g.save();g.translate(x,y);g.setLineDash([7,8]);starPath();line('rgba(255,255,255,.8)',3);g.setLineDash([]);g.restore()}
-  if(SM.plain||T>520){const q=SM.plain?1:back(cl((T-520)/260));g.save();g.translate(CX,Y2+186);g.scale(q,q);g.translate(-CX,-Y2-186);digits(0,n,al);g.restore()}
+  if(SM.plain||T>520){const q=SM.plain?1:back(cl((T-520)/260));g.save();g.translate(CX,Y2+176);g.scale(q,q);g.translate(-CX,-Y2-176);digits(0,n,al);g.restore()}
   g.restore();
   for(const p of L.pops){const q=cl((T-p.t)/220),c=pc(p.i);peg(mix(p.x,c[0],q),mix(p.y,c[1],out3(q))-Math.sin(q*Math.PI)*46,q*TAU,p.i%2?PA:PB,1.1)}g.globalAlpha=1}
  basket(L,n);

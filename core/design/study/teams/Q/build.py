@@ -6,8 +6,8 @@
 import html, json, os, re, shutil, sys
 H = os.path.dirname(os.path.abspath(__file__)); E = os.path.join(H, '../../elements')
 G = [('앨범', 'tear-day tear-mend light-carries tilt-years slide-lantern vowel-hold fold-focus chapter-walk meets-younger'),
-     ('금융 화면', 'headline-carry deposit-lands same-day-zoom column-add line-grows gap-opens notch-dial press-leans line-folds-candle button-becomes-sheet board-flips tide-mark'),
-     ('아이 게임', 'seal-to-space crane-ship button-monsters pot-answers tongue-tape pegs-hang-stars drum-hush egg-candle tower-sinks crack-then-break line-swims beat-ahead funny-miss kwang-scale gourd-combo chalk-drift'),
+     ('금융 화면', 'headline-carry deposit-lands same-day-zoom gap-opens notch-dial press-leans line-folds-candle button-becomes-sheet board-flips tide-mark'),
+     ('아이 게임', 'seal-to-space crane-ship button-monsters pot-answers tongue-tape pegs-hang-stars drum-hush egg-candle tower-sinks crack-then-break line-swims beat-ahead funny-miss chalk-drift'),
      ('매일 여는 앱', 'digits-pass chore-lights-tree hold-to-promise line-was-neck'),
      ('내려 보는 누리집', 'scroll-cooling night-door letters-become-data circle-unrolls dust-gathers cloud-parts lantern-wave'),
      ('발표', 'bar-opens-next wheel-stops batchim-push ppt-wheel-list ppt-camera-walk ppt-one-bar-stays ppt-row-becomes-page')]
