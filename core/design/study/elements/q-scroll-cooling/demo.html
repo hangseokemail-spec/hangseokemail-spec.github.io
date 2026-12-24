@@ -228,7 +228,7 @@ function draw(p,ms){
  const M=mul(Pj,Vw),sx=cx/W*2-1,sy=1-py/H*2;for(let i=0;i<4;i++){M[i*4]+=sx*M[i*4+3];M[i*4+1]+=sy*M[i*4+3]}
  const fy=(M[13]/M[15]*.5+.5)*H+.02*unit;
  if(at('crack',p)>0)crackBake(1024);gl.viewport(0,0,cv.width,cv.height);
- const tm=calm?0:ms/1000%600,com=P=>{gl.useProgram(P.p);gl.uniform1f(P.u('T'),T);gl.uniform1f(P.u('door'),door);gl.uniform1f(P.u('crack'),at('crack',p));gl.uniform1f(P.u('time'),tm);gl.uniform1f(P.u('hzy'),time0?0:1);gl.uniform1f(P.u('K'),dpr);gl.uniform2f(P.u('res'),W,H);P.u('M')&&gl.uniformMatrix4fv(P.u('M'),false,M)};
+ const tm=calm?0:ms/1000%600,com=P=>{gl.useProgram(P.p);gl.uniform1f(P.u('T'),T);gl.uniform1f(P.u('door'),door);gl.uniform1f(P.u('crack'),at('crack',p));gl.uniform1f(P.u('time'),tm);gl.uniform1f(P.u('hzy'),time0||calm?0:1);gl.uniform1f(P.u('K'),dpr);gl.uniform2f(P.u('res'),W,H);P.u('M')&&gl.uniformMatrix4fv(P.u('M'),false,M)};
  const still=p===last&&ring<.01,full=()=>{ // 항아리를 먼저 그려 가려진 벽은 셈하지 않는다
   com(POT);tx(POT,'tex',tex,0);tx(POT,'mt',TN,1);tx(POT,'ct',TC,2);gl.uniform3f(POT.u('eye'),0,ey,dist);gl.uniform1f(POT.u('rot'),at('rot',p)-.12);gl.uniform1f(POT.u('ring'),calm?0:ring);pot(POT);back()},
  pot=P=>{gl.bindBuffer(gl.ARRAY_BUFFER,vb);attr(P,'a',3,8,0);attr(P,'n',3,8,3);attr(P,'t',2,8,6);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.enable(gl.CULL_FACE);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0);gl.disable(gl.CULL_FACE)},
