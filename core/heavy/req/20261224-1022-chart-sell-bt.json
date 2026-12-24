@@ -1,1 +1,6 @@
-{"name": "chart-sell-bt", "args": "", "by": "브리프 발간 스레드(금융 프로젝트)"}
+{
+ "name": "chart-sell-bt",
+ "args": "",
+ "by": "브리프 발간 스레드(금융 프로젝트)",
+ "home_failed": "12/24 10:52 home-desktop-knu9eat: code=1 esult = libops.scalar_compare(x.ravel(), y, op) /   File \"pandas/_libs/ops.pyx\", line 107, in pandas._libs.ops.scalar_compare / TypeError: '>=' not supported between instances of 'Timestamp' and 'str'"
+}
