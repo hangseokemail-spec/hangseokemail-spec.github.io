@@ -3,5 +3,9 @@
  "why": "queue",
  "slot": "",
  "changed": [],
- "at": "2026-12-24T23:25:22+09:00"
+ "at": "2026-12-24T23:25:22+09:00",
+ "home_failed": "RuntimeError: 끝 코드 1 |     ^^^^^^^^^^^^^^\n    import resource\nModuleNotFoundError: No module named 'resource'",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-24T23:26:32+09:00",
+ "sec": 38
 }
