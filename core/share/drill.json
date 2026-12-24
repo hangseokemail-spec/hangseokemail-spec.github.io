@@ -1,10 +1,16 @@
 {
- "made": "2026-12-24T13:16:50+09:00",
+ "made": "2026-12-24T13:39:45+09:00",
  "ok": false,
  "tried": 106,
  "untested": [],
  "lost": [],
  "bad": [
+  {
+   "kind": "사실 원천",
+   "app": "facts",
+   "product": "calendar",
+   "why": "사실 파일의 원천 calendar: 못 읽음(실적표가 비었거나 모양이 달라짐, 마지막으로 읽은 때 2026-12-24T11:41)"
+  },
   {
    "kind": "일정 어긋남",
    "app": "macro_days",
@@ -18,7 +24,9 @@
    "why": "고용 2027-01-08 발표가 FRED 일정에 없음. 원천에서 확인해 macro_days.json을 고쳐야 함"
   }
  ],
- "queued": {},
+ "queued": {
+  "사실 원천:facts:calendar": "fh-earnings"
+ },
  "cleared": [],
  "lag": {},
  "waiting": {},
