@@ -24,18 +24,25 @@ function berry(){const V=new Map,R=y=>{const t=y/H;return t<.7?1.6+5.9*Math.pow(
  lf.forEach(q=>V.set(K(...q),'g'));const T=up(0,0);for(let i=1;i<5;i++)for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])V.set(K(a+(i>3?1:0),T+i,b),'s');return V}
 function face(X,a,col,edge,ao){const pt=l=>{X.beginPath();l.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill()};
  X.fillStyle=edge;pt(a);const m=[(a[0][0]+a[2][0])/2,(a[0][1]+a[2][1])/2];X.fillStyle=col;pt(a.map(p=>[m[0]+(p[0]-m[0])*.86,m[1]+(p[1]-m[1])*.86]));if(ao>.01){X.fillStyle=`rgba(96,0,40,${ao})`;pt(a)}}
-function cube(X,V,x,y,z,k,free){const t=C[k],p=(a,b,d)=>P(x+a,y+b,z+d),has=(a,b,c)=>!free&&V.has(K(a,b,c));let o=0;
- if(!free){for(let i=1;i<7;i++)if(has(x+i,y+i,z)||has(x,y+i,z+i)||has(x,y+i,z))o+=k=='w'||k=='p'?.03:.045;o=Math.min(.26,o)}
+function cube(X,V,x,y,z,k,free,sh=0){const t=C[k],p=(a,b,d)=>P(x+a,y+b,z+d),has=(a,b,c)=>!free&&V.has(K(a,b,c));let o=0;
+ if(!free){for(let i=1;i<7;i++)if(has(x+i,y+i,z)||has(x,y+i,z+i)||has(x,y+i,z))o+=k=='w'||k=='p'?.03:.045;o=Math.min(.26,o)+sh}
  if(!has(x,y+1,z))face(X,[p(0,1,0),p(1,1,0),p(1,1,1),p(0,1,1)],t[0],mix(t[0],t[2],.4),o);
  if(!has(x,y,z+1))face(X,[p(0,1,1),p(1,1,1),p(1,0,1),p(0,0,1)],t[1],mix(t[1],t[2],.65),o);
  if(!has(x+1,y,z))face(X,[p(1,1,1),p(1,1,0),p(1,0,0),p(1,0,1)],t[2],mix(t[2],'#4a0620',.3),o*.8)}
 const STAR=['....#....','...###...','...###...','#########','.#######.','..#####..','..#####..','.###.###.','.#.....#.'];
 function Game(cv,pose){
- const X=cv.getContext('2d'),B=document.createElement('canvas'),Y=B.getContext('2d');let k,ox,oy,W,Hh;
+ const X=cv.getContext('2d'),B=document.createElement('canvas'),Y=B.getContext('2d'),F=document.createElement('canvas');let cav=null,k,ox,oy,W,Hh;
  let V=berry(),lv=0,fly=[],rest=[],hole=[204,356],aim=null,pull=null,ball=null,win=0,flash=0,t0=performance.now(),touched=0,shake=0;
  const Q=[[195,626],[62,742],[328,742]];
  function bake(){B.width=780;B.height=1100;Y.setTransform(2,0,0,2,0,0);const L=[];for(const[q,v]of V){const[x,y,z]=q.split(',').map(Number);if(!V.has(K(x,y+1,z))||!V.has(K(x,y,z+1))||!V.has(K(x+1,y,z)))L.push([x+z+y,x,y,z,v])}
-  L.sort((a,b)=>a[0]-b[0]);for(const q of L)cube(Y,V,q[1],q[2],q[3],q[4])}
+  L.sort((a,b)=>a[0]-b[0]);
+  // 파인 속은 깊을수록 어둡다. 앞쪽 아랫입술은 따로 구워 별 앞에 덮는다
+  const Z=F.getContext('2d');F.width=780;F.height=1100;Z.setTransform(2,0,0,2,0,0);
+  for(const q of L){let h=0,f=0;if(cav&&q[4]!='g'&&q[4]!='s'){const s=P(q[1]+.5,q[2]+.5,q[3]+.5),r=Math.hypot(s[0]-cav[0],s[1]-cav[1])/CR,e=depth(q[1],q[2],q[3]);if(r<1){q[4]=r>.87?'w':r>.7?'p':'r';h=r>.7?0:.6+.2*(1-r)}f=s[1]>cav[1]+CR*.45&&r>.76}
+   cube(Y,V,q[1],q[2],q[3],q[4],0,h);if(f)cube(Z,V,q[1],q[2],q[3],q[4],0,h)}}
+ const CR=97,CD=7;
+ // 별이 밀고 나오며 속이 사발처럼 파인다: 겉 빨강, 분홍, 하양이 계단으로 보인다
+ function carve(){cav=[Math.max(185,Math.min(212,hole[0])),Math.max(338,Math.min(356,hole[1])),CD];const o=[];for(const[q,v]of V){if(v=='s')continue;const[x,y,z]=q.split(',').map(Number),s=P(x+.5,y+.5,z+.5),r=Math.hypot(s[0]-cav[0],s[1]-cav[1])/CR,e=depth(x,y,z);if(r<(v=='g'?.92:1)&&e>(r>.7?CD+3+28*(r-.7):CD)){V.delete(q);o.push([r,x,y,z,v])}}return o}
  const depth=(x,y,z)=>.82*x+.742*y+.9*z;
  function dig(h,n){const c=LIM[n][0],A=[];for(const[q,v]of V){if(v!=c&&!(c=='r'&&v=='y'))continue;const[x,y,z]=q.split(',').map(Number),s=P(x+.5,y+.5,z+.5),d=Math.hypot(s[0]-h[0],s[1]-h[1]),e=depth(x,y,z);if(e<8||d>[74,54,37][n])continue;A.push([d,x,y,z,v])}
   A.sort((a,b)=>a[0]-b[0]);const o=A.slice(0,LIM[n][1]*1.0);o.forEach(([,x,y,z])=>V.delete(K(x,y,z)));return o}
@@ -55,6 +62,8 @@ function Game(cv,pose){
   // 접시
   el(204,520,186,66,'rgba(150,50,0,.35)');el(195,504,182,64,'#d3dfe6');el(195,494,182,64,'#fff');el(195,496,150,49,'#e6eef2');el(195,499,147,47,'#f8fbfd');el(205,500,92,26,'rgba(150,20,60,.30)');
   const sx=shake?Math.sin(now/14)*shake:0;shake*=.86;if(shake<.3)shake=0;X.drawImage(B,sx,0,390,550);
+  if(win){const g=pose?1:Math.min(1,(now-win)/520),e=1+2.2*Math.pow(g-1,3)+1.2*Math.pow(g-1,2),c=X.createRadialGradient(cav[0],cav[1],10,cav[0],cav[1],80);c.addColorStop(0,'rgba(255,190,60,.6)');c.addColorStop(1,'rgba(255,120,40,0)');el(cav[0],cav[1],80,80,c);
+   star(cav[0]-3,cav[1]+2-10*e,4+11*e,Math.sin(T*1.6)*.04-.06);X.drawImage(F,sx,0,390,550)}
   rest.forEach(f=>piece(f,1));
   // 노리는 줄: 굵은 구슬이 과녁까지 이어진다
   const rp=Q[0],st=pull||rp;let tg=null;
@@ -69,18 +78,17 @@ function Game(cv,pose){
   if(ball){const f=ball.f,x=ball.a[0]+(ball.b[0]-ball.a[0])*f,y=ball.a[1]+(ball.b[1]-ball.a[1])*f;for(let i=4;i>0;i--){const g=Math.max(0,f-i*.07);el(ball.a[0]+(ball.b[0]-ball.a[0])*g,ball.a[1]+(ball.b[1]-ball.a[1])*g,30-i*4,30-i*4,`rgba(255,255,255,${.75-i*.13})`)}orb(x,y,43-12*f,lv)}
   if(flash>0){const r=(1-flash)*96+24;X.save();X.translate(...hole);X.fillStyle=`rgba(255,255,255,${flash})`;X.beginPath();for(let i=0;i<24;i++){const a=i*TAU/24,q=i%2?r*.62:r*1.15;X.lineTo(Math.cos(a)*q,Math.sin(a)*q)}X.fill();X.restore()}
   fly.forEach(f=>piece(f));
-  if(win){const g=pose?1:Math.min(1,(now-win)/520),e=1+2.2*Math.pow(g-1,3)+1.2*Math.pow(g-1,2);star(hole[0]-(hole[0]-190)*g,hole[1]-(hole[1]-222)*g,4+17*e,Math.sin(T*1.6)*.06-.08);
-   if(g==1){X.fillStyle='#14245f';rr(60,690,270,88,44);X.fill();X.fillStyle='#3d62f5';rr(60,680,270,88,44);X.fill();X.fillStyle='#fff';X.font=`900 38px ${FONT}`;X.textAlign='center';X.textBaseline='middle';X.fillText('또 할래',195,727)}}
+  if(win){if(pose||now-win>520){X.fillStyle='#14245f';rr(60,690,270,88,44);X.fill();X.fillStyle='#3d62f5';rr(60,680,270,88,44);X.fill();X.fillStyle='#fff';X.font=`900 38px ${FONT}`;X.textAlign='center';X.textBaseline='middle';X.fillText('또 할래',195,727)}}
   // 처음부터
   X.fillStyle='#8a2f00';rr(318,58,56,56,18);X.fill();X.strokeStyle='#ffd96b';X.lineWidth=6;X.lineCap='round';X.beginPath();X.arc(346,87,13,-.6,4.2);X.stroke();X.fillStyle='#ffd96b';X.beginPath();X.moveTo(346,67);X.lineTo(362,73);X.lineTo(350,85);X.fill()}
  const rr=(x,y,w,h,r)=>{X.beginPath();X.roundRect(x,y,w,h,r)};
  function piece(f,sh){if(sh)el(f.x+4,f.y+9,13*f.s,5*f.s,'rgba(140,40,60,.35)');X.save();X.translate(f.x,f.y);X.rotate(f.a);X.scale(f.s,f.s);const o=P(.5,.5,.5);X.translate(-o[0],-o[1]);cube(X,V,0,0,0,f.k,1);X.restore()}
- function step(){if(ball){ball.f+=.055;if(ball.f>=1){const h=ball.b;ball=null;if(top(h)==LIM[lv][0]){const o=dig(h,lv);hole=h;burst(o,h);flash=1;shake=7;bake();snd(180,.25,'square',.09,60);snd(700+lv*200,.3,'triangle',.12,1300);if(lv<2)lv++;else{win=performance.now();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.3),i*110))}}else{shake=4;snd(140,.15)}}}
+ function step(){if(ball){ball.f+=.055;if(ball.f>=1){const h=ball.b;ball=null;if(top(h)==LIM[lv][0]){const o=dig(h,lv);hole=h;burst(o,h);flash=1;shake=7;bake();snd(180,.25,'square',.09,60);snd(700+lv*200,.3,'triangle',.12,1300);if(lv<2)lv++;else{burst(carve().filter((q,i)=>i%7==0),h);bake();win=performance.now();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.3),i*110))}}else{shake=4;snd(140,.15)}}}
   flash=Math.max(0,flash-.07);fly=fly.filter(f=>{f.vy+=.55;f.x+=f.vx;f.y+=f.vy;f.a+=f.w;if(f.vy>0&&f.y>f.g-20&&f.x>40&&f.x<350&&rest.length<9){f.y=Math.max(478,Math.min(536,f.g-30));f.a*=.3;f.s=Math.min(f.s,1.3);rest.push(f);return 0}return f.y<1200})}
- function reset(){V=berry();lv=0;fly=[];rest=[];hole=[204,356];ball=null;win=0;pull=null;bake()}
+ function reset(){V=berry();cav=null;lv=0;fly=[];rest=[];hole=[204,356];ball=null;win=0;pull=null;bake()}
  function size(){const d=Math.min(3,devicePixelRatio||1)*(innerWidth>600?2:1);W=cv.clientWidth*d;Hh=cv.clientHeight*d;if(!W)return 0;cv.width=W;cv.height=Hh;k=Math.min(W/390,Hh/844);ox=(W-390*k)/2;oy=(Hh-844*k)/2;return 1}
  if(pose==1){const h=[204,356];dig(h,0).length;V=berry();const o=dig(h,0);hole=h;burst(o,h);fly=fly.filter((f,i)=>i%2||i>40);for(let i=0;i<15;i++)fly.forEach(f=>{f.vy+=.42;f.x+=f.vx*.86;f.y+=f.vy*.86;f.a+=f.w});lv=1;flash=.3}
- if(pose==2){hole=[204,372];[0,1,2].forEach(n=>dig(hole,n));win=1;[[72,488,1.3,.2,'r'],[112,522,1.1,.6,'p'],[318,496,1.4,.1,'r'],[286,528,1.1,.9,'w'],[250,536,1.2,.4,'r'],[338,518,.9,.3,'y'],[156,540,1,.5,'p']].forEach(q=>rest.push({x:q[0],y:q[1],s:q[2],a:q[3],k:q[4]}))}
+ if(pose==2){hole=[204,372];[0,1,2].forEach(n=>dig(hole,n));carve();win=1;[[72,488,1.3,.2,'r'],[112,522,1.1,.6,'p'],[318,496,1.4,.1,'r'],[286,528,1.1,.9,'w'],[250,536,1.2,.4,'r'],[338,518,.9,.3,'y'],[156,540,1,.5,'p']].forEach(q=>rest.push({x:q[0],y:q[1],s:q[2],a:q[3],k:q[4]}))}
  bake();
  const paint=()=>{if(size())draw(performance.now())};
  if(pose){t0=performance.now()-900;document.fonts.ready.then(paint);addEventListener('resize',paint);paint();return}

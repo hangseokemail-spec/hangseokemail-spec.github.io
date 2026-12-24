@@ -6,7 +6,7 @@
 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:Pretendard,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 .m{cursor:grab}.m.s{transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
 .pul{animation:pu 1.5s ease-in-out infinite}@keyframes pu{50%{opacity:.35}}
-.hint{animation:hi 2.6s cubic-bezier(.5,0,.3,1) infinite}@keyframes hi{0%,12%{transform:none;opacity:0}22%{opacity:1;transform:none}70%{transform:translate(42px,-258px);opacity:1}85%,100%{transform:translate(42px,-258px);opacity:0}}
+.hint,.drag{animation:hi 2.4s cubic-bezier(.45,0,.3,1) infinite}@keyframes hi{0%,14%,100%{transform:none}62%,80%{transform:translate(7px,-46px)}}.way path{animation:wa 1.2s linear infinite}.way path:nth-child(2){animation-delay:.2s}.way path:nth-child(3){animation-delay:.4s}@keyframes wa{0%,60%,100%{opacity:1}30%{opacity:.6}}
 .rdy{animation:rd .9s ease-in-out infinite}@keyframes rd{50%{transform:translateY(-6px)}}
 .go .tk{transition:transform 1.5s cubic-bezier(.6,0,.9,.5);transform:translate(620px,-358px)}
 @media (max-width:600px){html,body{background:#fff}.st{position:fixed;inset:0;width:auto;height:auto;transform:none;display:block}.ph{display:none}.ph.live{display:block;width:100%;height:100%;border-radius:0;box-shadow:none}}
@@ -82,14 +82,16 @@ function make(el,pose){const id='q'+N++,$=s=>el.querySelector('.'+s);
   G.innerHTML=`<g class="sh">${sh}</g><g class="m">${f(b[0],b[1],0)}</g>`;g.append(G);const m=G.lastChild;G.dataset.i=i;
   if(pose){if(pose==1&&i==n){m.style.transform='translate(-46px,-176px)';hand(296,392)}return}
   const A=P(b[0],b[1],0),Q=P(a[0],a[1],D),d=[Q[0]-A[0],Q[1]-A[1]];let s0,x=0,y=0;const mv=()=>m.style.transform=`translate(${x}px,${y}px)`;
-  m.onpointerdown=e=>{s0=pt(e);m.classList.remove('s');m.setPointerCapture(e.pointerId);$('hd').innerHTML='';snd(330,.1)};
+  m.onpointerdown=e=>{s0=pt(e);m.classList.remove('s');m.setPointerCapture(e.pointerId);$('hd').innerHTML='';el.querySelectorAll('.drag').forEach(q=>q.classList.remove('drag'));snd(330,.1)};
   m.onpointermove=e=>{if(!s0)return;const q=pt(e);x=q[0]-s0[0];y=q[1]-s0[1];mv()};
   m.onpointerup=m.onpointercancel=()=>{if(!s0)return;s0=0;m.classList.add('s');if(i==n&&Math.hypot(x-d[0],y-d[1])<110){[x,y]=d;mv();n++;setTimeout(()=>{G.remove();inn();ghost();btn();to=HT[n]+(n<3?0:0)},260);[392,494,587].slice(0,n).forEach((f,i)=>setTimeout(()=>snd(f,.22),i*90))}else{x=y=0;mv();snd(160,.12)}}})};
  const hand=(x,y,c='')=>$('hd').innerHTML=`<g transform="translate(${x} ${y})" pointer-events="none"><g class="${c}"><path d="M-10 6a10 10 0 0 1 20 0V34c4-7 17-6 18 3c5-5 16-3 17 5c6-3 15 0 15 8V72c0 19-13 32-32 32H22C7 104-2 96-10 84L-29 57c-6-10 6-18 13-10L-10 54Z" fill="#fff" stroke="${I}" stroke-width="4.500" stroke-linejoin="round"/><path d="M28 38V54M45 44V58" stroke="${I}" stroke-width="4" stroke-linecap="round"/></g></g>`;
+ // 쥔 손: 손가락 넷을 말아 소파 팔걸이를 잡는다. 화살촉 셋은 놓을 자리까지의 짧은 길
+ const grab=(x,y)=>{$('hd').innerHTML=`<g pointer-events="none">${[[212,486],[216,458],[220,430]].map(([a,b])=>`<path d="M${a-19} ${b+10}L${a} ${b-9}L${a+19} ${b+10}" fill="none" stroke="#fff" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g><g class="way" pointer-events="none">${[[212,486],[216,458],[220,430]].map(([a,b])=>`<path d="M${a-19} ${b+10}L${a} ${b-9}L${a+19} ${b+10}" fill="none" stroke="#e8412c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g><g transform="translate(${x} ${y})" pointer-events="none"><g class="hint"><g transform="scale(.86)" stroke="${I}" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"><path d="M-34 14C-36-6-14-10-10 4C-8-12 14-13 17 2C21-10 40-9 42 5C48-4 63 0 62 13V44C62 72 46 88 20 88H10C-8 88-20 80-30 66L-52 38C-60 26-46 14-36 24L-30 31Z" fill="#fff"/><path d="M-10 4V24M17 2V23M42 5V24" fill="none"/><path d="M-30 31L-22 42" fill="none"/></g></g></g>`;[...el.querySelectorAll('.it>g')].find(g=>g.dataset.i==0).lastChild.classList.add('drag')};
  const pt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.firstChild.getScreenCTM().inverse());return[q.x,q.y]};
  const start=k=>{n=k;to=lv=HT[k];inn();ghost();btn();items();fill(1)};start(pose==1?2:pose==2?3:0);
  $('btn').onclick=()=>{if(n<3||pose)return;const s=el.firstChild;s.classList.add('go');[262,330,392,523].forEach((f,i)=>setTimeout(()=>snd(f,.25),i*120));setTimeout(()=>{s.classList.remove('go');lv=0;start(0)},1900)};
- if(live){hand(128,610,'hint');up();el._s=()=>n}}
+ if(live){grab(150,630);up();el._s=()=>n}}
 let AC;const snd=(f,d=.12)=>{try{AC=AC||new AudioContext;const o=AC.createOscillator(),v=AC.createGain(),n=AC.currentTime;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.14,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(v).connect(AC.destination);o.start();o.stop(n+d)}catch(e){}};
 document.querySelectorAll('.ph').forEach((e,i)=>make(e,i));
 </script></html>

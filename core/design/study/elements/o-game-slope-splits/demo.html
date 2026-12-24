@@ -37,11 +37,13 @@ const town=(f1,f2,w,n,seedN)=>{let s='';for(let i=0;i<n;i++){const x=i*w,h=60+((
 const button=(t,x,y,r,w)=>w?`<g><rect x="${x-w/2}" y="${y-r+10}" width="${w}" height="${2*r}" rx="${r}" fill="#a55a00" stroke="${INK}" stroke-width="5"/></g><g><g><rect x="${x-w/2}" y="${y-r}" width="${w}" height="${2*r}" rx="${r}" fill="#ffd21f" stroke="${INK}" stroke-width="5"/><text x="${x}" y="${y+14}" text-anchor="middle" font-size="40" font-weight="900" fill="${INK}">${t}</text></g></g>`:`<circle cx="${x}" cy="${y+11}" r="${r}" fill="#a55a00" stroke="${INK}" stroke-width="5"/><g><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd21f" stroke="${INK}" stroke-width="5"/><path d="M${x-r*.62} ${y-r*.45}A${r*.8} ${r*.8} 0 0 1 ${x} ${y-r*.8}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><text x="${x}" y="${y+16}" text-anchor="middle" font-size="46" font-weight="900" fill="${INK}">${t}</text></g>`;
 const GAP=118,PITS=[760,1420,1980,2560],END=3150; // 끊긴 곳까지의 거리
 function pit(u){ // u: 위쪽 끝, 아래쪽 끝은 u-GAP
- const f0=p(u),b0=p(u,0,1),f1=p(u-GAP),b1=p(u-GAP,0,1),bx=p(u-DX/CA,0,1);let s=poly([f1,b1,b0,f0,dn(f0,700),dn(f1,700)],'#4b1a55');
+ const f0=p(u),b0=p(u,0,1),f1=p(u-GAP),b1=p(u-GAP,0,1),bx=p(u-DX/CA,0,1);let s=poly([f1,b1,b0,f0,dn(f0,700),dn(f1,700)],'#2b0d38');
  // 안쪽 벽과 층
- [[34,'#5f2560'],[92,'#3f1449']].forEach(([y,c])=>s+=poly([dn(b1,y),dn(bx,y),dn(bx,y+22),dn(b1,y+22)],c));
+ [[34,'#401648'],[92,'#331040']].forEach(([y,c])=>s+=poly([dn(b1,y),dn(bx,y),dn(bx,y+22),dn(b1,y+22)],c));
  s+=poly([f1,b1,dn(b1,700),dn(f1,700)],'#ff9a7a')+[34,90,150].map(y=>poly([dn(f1,y),dn(b1,y),dn(b1,y+20),dn(f1,y+20)],'#e8705f')).join('');
- s+=`<path d="M${f1}L${b1}L${b0}L${f0}V${f0[1]+700}H${f1[0]}Z" fill="url(#pit)"/><path d="M${b1}V${b1[1]+500}M${f0}V${f0[1]+600}M${f1}V${f1[1]+600}M${b1}L${b0}" stroke="${INK}" stroke-width="4.500" fill="none"/>`;return s}
+ s+=`<path d="M${f1}L${b1}L${b0}L${f0}V${f0[1]+700}H${f1[0]}Z" fill="url(#pit)"/><path d="M${b1}V${b1[1]+500}M${f0}V${f0[1]+600}M${f1}V${f1[1]+600}M${b1}L${b0}" stroke="${INK}" stroke-width="4.500" fill="none"/>`;
+ const band=(q,w)=>{let a='',n=0;for(let y=18;y<700;y+=34)a+=`L${q[0]+w*(n++%2?.62:1.25)} ${q[1]+y}`;return`<path d="M${q[0]} ${q[1]}${a}L${q[0]} ${q[1]+700}Z" fill="#ffc48f" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round"/>`+[46,130,205].map((y,i)=>`<path d="M${q[0]+w*.3} ${q[1]+y}v${24+i*6}" stroke="#ff8a6e" stroke-width="7" stroke-linecap="round"/>`).join('')};
+ return s+band(f0,26)+band(f1,-26)}
 function road(u0,u1){const T=30;let s=poly([p(u0),p(u1),dn(p(u1),T),dn(p(u0),T)],'#d9485a')+poly([p(u0),p(u1),p(u1,0,1),p(u0,0,1)],'#fff0d9')+poly([p(u0),p(u1),dn(p(u1),9),dn(p(u0),9)],'#ff7d75');
  return s+`<path d="M${p(u1)}L${p(u0)}V${p(u0)[1]+T}" fill="none" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round"/><path d="M${p(u0)}L${p(u0,0,1)}L${p(u1,0,1)}" fill="none" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round"/>`}
 function make(el,pose){
@@ -51,9 +53,9 @@ function make(el,pose){
  const $=s=>el.querySelector('.'+s),sv=el.firstChild;$('t1').innerHTML=town('#ff9c86','#f98a7c',74,26,5);$('t2').innerHTML=town('#f4776f','#e4626a',104,22,3);
  $('me').innerHTML=`<g>${melon}</g>`;$('go').innerHTML='<g></g>';$('k').innerHTML=button('뛰기',292,716,68);
  const me=$('me').firstChild,go=$('go').firstChild,rl=el.querySelector('.rl');let d,jt,gap,hits,state,spin,sq,got,last;
- const coins=[];PITS.forEach(P=>{for(let i=0;i<5;i++){const t=i/4;coins.push([P-50+GAP+90-t*(GAP+150),70+Math.sin(t*3.14)*92])}});
+ const coins=[];PITS.forEach(P=>{for(let i=0;i<5;i++){const t=i/4;coins.push([P+GAP+90-t*(GAP+150),70+Math.sin(t*3.14)*130])}});
  const reset=()=>{d=0;jt=-1;gap=0;hits=0;state='run';spin=0;sq=0;got=new Set;last='';$('fx').innerHTML='';me.style.display=go.style.display='';$('hud').style.display='';$('k').innerHTML=button('뛰기',292,716,68)};reset();
- const J=.86,hgt=t=>t<0?0:Math.sin(t/J*Math.PI)*106;let gUp=null;
+ const J=.9,JH=150,hgt=t=>t<0?0:Math.sin(t/J*Math.PI)*JH;let gUp=null;
  function draw(now){ // 거위가 선 자리는 u=0. 내리막은 u가 작아지는 쪽
   $('t1').setAttribute('transform',`translate(${-420+(d*.10)%222} ${600-((d*.10)%222)*.84})`);$('t2').setAttribute('transform',`translate(${-420+(d*.22)%312} ${780-((d*.22)%312)*.84})`);
   let s=poly([p(-900),p(900),[900,1500],[-900,1500]],'#4a1d57');
@@ -65,7 +67,7 @@ function make(el,pose){
   const e=-(END-d);if(e>-700){const q=p(e,0,.8);s+=`<path d="M${q}v-150" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${q}v-150" stroke="#fff" stroke-width="5"/><path d="M${q[0]} ${q[1]-150}h-92l20 26-20 26h92Z" fill="#ffd21f" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round"/>`}
   $('w').innerHTML=s;
   $('co').innerHTML=coins.map(([w,v],i)=>{const u=-(w-d);if(got.has(i)||u<-420||u>300)return'';return seed(...p(u,v,.4))}).join('');
-  const h=hgt(jt),mu=240-gap,mh=138+Math.abs(Math.sin(now/170))*(pose?0:9);const m=p(mu,mh,.5);
+  const h=hgt(jt),mu=240-gap+h*.27,mh=138+Math.abs(Math.sin(now/170))*(pose?0:9);const m=p(mu,mh,.5);
   me.setAttribute('transform',`translate(${m[0]} ${m[1]}) rotate(-14)`);rl.setAttribute('transform',`rotate(${-d*.42})`);
   // 튀는 흙과 빠르기 줄: 지나온 쪽(오른쪽 위)에만
   let f='';for(const[u,v,r]of[[96,8,12],[120,26,7],[70,4,8]]){const q=p(mu-gap*0-u+10+Math.sin(now/60+u)*6,v,.5);f+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="#fff0d9" stroke="${INK}" stroke-width="3.500"/>`}
@@ -92,7 +94,7 @@ function make(el,pose){
     coins.forEach(([w,v],i)=>{if(!got.has(i)&&w-d<20&&w-d>-30&&Math.abs(v-30-hgt(jt))<92){got.add(i);sn(880+(i%5)*110,.1)}});
     if(jt<0&&sq<=0&&PITS.some(P=>d>P+14&&d<P+GAP-14)){sq=.9;jt=.12;hits++;gap+=40;sn(140,.3,60);if(hits>2){state='lose';go.style.display='none';$('k').innerHTML=button('또 달려',195,708,44,270)}}
     if(d>END-20){finish();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>sn(f,.28),i*110))}if(state=='run'||state=='lose')draw(n)}}requestAnimationFrame(loop)})(0)}
- else if(pose==1){d=PITS[0]+GAP/2+4;jt=J*.52;got=new Set([0,1,2]);draw(0);$('k').classList.add('dn')}else finish()}
+ else if(pose==1){d=PITS[0]+GAP/2+4;jt=J*.5;got=new Set([0,1,2,3]);draw(0);$('k').classList.add('dn')}else finish()}
 let AC;const sn=(f,d=.12,to)=>{try{AC=AC||new AudioContext;const o=AC.createOscillator(),v=AC.createGain(),n=AC.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);v.gain.setValueAtTime(.13,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(v).connect(AC.destination);o.start();o.stop(n+d)}catch(e){}};
 document.querySelectorAll('.ph').forEach((e,i)=>make(e,i));
 </script></html>

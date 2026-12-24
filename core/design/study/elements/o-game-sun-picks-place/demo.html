@@ -11,12 +11,11 @@ button{position:absolute;border:0;padding:0;background:none;font:inherit;color:i
 
 :root{--rim:#042733}body{background:#1F8C88;font-family:J,Pretendard,sans-serif}
 .nm{position:absolute;left:45px;width:300px;top:62px;text-align:center;font-size:46px;line-height:1;color:#5B2A00;pointer-events:none;transition:opacity .15s}.sh{position:absolute;left:115px;top:118px;width:160px;height:34px;pointer-events:none;transition:opacity .15s}.mv .nm,.mv .sh{opacity:0}
-.go{left:125px;width:140px;height:140px;border-radius:50%;background:#FFC91F;color:#5B2A00;font-size:54px;line-height:134px;text-align:center;box-shadow:0 12px 0 #C97F00,0 12px 0 7px #06303D;transition:transform .08s,box-shadow .08s,top .35s,left .35s,width .35s,height .35s,line-height .35s,border-radius .35s}
+.go{left:85px;width:220px;height:96px;border-radius:48px;background:#FFC91F;color:#5B2A00;font-size:56px;line-height:92px;text-align:center;box-shadow:0 12px 0 #C97F00,0 12px 0 7px #06303D;transition:transform .08s,box-shadow .08s}
 .go.on{transform:translateY(9px);box-shadow:0 3px 0 #C97F00,0 3px 0 7px #06303D}
-.in .go{left:85px;width:220px;height:96px;line-height:92px;border-radius:48px;font-size:56px}
 .bk{left:18px;width:64px;height:64px;border-radius:50%;background:#fff;top:60px;opacity:0;pointer-events:none;transition:opacity .2s}.in .bk{opacity:1;pointer-events:auto}.in .nm{left:70px;width:250px}
 .tn{width:60px;height:60px;top:0;transition:opacity .15s}.tn svg{width:60px;height:60px}.in .tn,.mv .tn{opacity:0;pointer-events:none}
-.f{position:absolute;width:92px;height:92px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);left:262px;top:470px;pointer-events:none}.tr{position:absolute;left:0;top:0;width:390px;height:844px;pointer-events:none}
+.f{position:absolute;width:92px;height:92px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);left:262px;top:428px;pointer-events:none}.tr{position:absolute;left:0;top:0;width:390px;height:844px;pointer-events:none}
 </style></head><body><div id="all"></div>
 <script>
 // 휴대폰 한 대 = 폭 390짜리 무대. 넓은 화면에서는 세 대를 나란히, 진짜 휴대폰에서는 살아 있는 한 대만 꽉 채운다.
@@ -59,7 +58,7 @@ g.enable(g.SCISSOR_TEST);const q=192;for(let y=0;y<Hh;y+=q)for(let x=0;x<W;x+=q)
 const keep=(c)=>{const n=document.createElement('canvas');n.width=c.width;n.height=c.height;n.getContext('2d').drawImage(c,0,0);return n};
 
 const all=document.getElementById('all');
-all.innerHTML=[0,1,2].map(i=>`<div class="p${i?'':' live'}"><div class="st"><canvas></canvas><div class="nm"></div><svg class="sh" viewBox="0 0 160 34"></svg>${i==1?'<svg class="tr" viewBox="0 0 390 844"><path d="M66 520A152 152 0 0 1 300 500" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 17"/></svg><i class="f"></i>':''}
+all.innerHTML=[0,1,2].map(i=>`<div class="p${i?'':' live'}"><div class="st"><canvas></canvas><div class="nm"></div><svg class="sh" viewBox="0 0 160 34"></svg>${i==1?'<svg class="tr" viewBox="0 0 390 844"><path d="M66 478A152 152 0 0 1 300 458" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 17"/></svg><i class="f"></i>':''}
 <button class="tn" style="left:14px" aria-label="왼쪽"><svg viewBox="0 0 60 60"><path d="M36 14L20 30L36 46" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="tn" style="right:14px" aria-label="오른쪽"><svg viewBox="0 0 60 60"><path d="M24 14L40 30L24 46" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="go">가자!</button><button class="bk" aria-label="뒤로"><svg viewBox="0 0 64 64"><path d="M38 16L22 32L38 48" fill="none" stroke="#0B5261" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`).join('');fit();
 const draw=Eng(`// u0 = 돌린 각도, 한 칸의 px, 행성 가운데 y, 해 가운데 y / u1 = 해 반지름, 다가간 정도
 const float RR=3.05;vec3 LP=vec3(-1.6,8.2,5.4);const float PS=1.5;
@@ -101,7 +100,7 @@ vec3 mat(float id,vec3 p,vec3 n,out float em){em=0.;vec3 q=gq,e=gl;int k=gk;
  if(id<11.){float l=length(q);vec3 w=q/l;float ph=acos(clamp(w.z,-1.,1.));float a=atan(q.x,q.y)+.09*sin(ph*7.);float s=PI/3.;k=int(mod(floor(a/s+.5)+6.,6.));
   vec3 g=k==0?H(0x5CC46A):k==1?H(0xF4FBFF):k==2?H(0xFF8FA6):k==3?H(0x6A4A5E):k==4?H(0x2FA06A):H(0xFFD27A);vec3 g2=k==0?H(0x86DC7C):k==1?H(0xD3ECF6):k==2?H(0xFFB0BF):k==3?H(0x7F5A6C):k==4?H(0x49B878):H(0xF7BC58);
   float t=sin(ph*17.+2.*sin(a*6.));g=mix(g,g2,step(.55,t));if(k==3&&abs(sin(ph*6.+3.*sin(a*9.)))<.10)return H(0xFF7A2A);
-  float am=abs(a-(floor(a/s)+.5)*s)*sin(ph);if(am<.030)return H(0x3CC4D8);// 나라 사이로 흐르는 물
+  float am=abs(a-(floor(a/s)+.5)*s)*sin(ph);if(am<.030||ph<.115)return ph<.075?H(0x8BE6EA):H(0x3CC4D8);// 나라 사이로 흐르는 물
   float rd=abs(ph-.56+.03*sin(a*6.));if(rd<.045)return H(0xFFF7DE);return g;}
  if(id<20.5)return H(0x9A9488);if(id<21.5)return mix(H(0xFFFFFF),H(0xF0382E),step(.5,mod(e.y*2.7+.10,1.)));
  if(id<22.5)return H(0xFFFFFF);if(id<23.5){em=1.;return H(0xFFD75A);}if(id<24.5)return H(0xF0382E);if(id<25.5)return H(0xFFF6E2);
@@ -129,9 +128,9 @@ vec4 px(vec2 s){float A=.16;vec3 up=vec3(0,cos(A),-sin(A)),rd=vec3(0,-sin(A),-co
 const N=['등대 마을','얼음 산','놀이 언덕','불 산','나무 집 숲','모래성'],G=[3,1,4,0,2,5],S=Math.PI/3;
 const shell='M0-13C12-13 16-2 14 4L4 13H-4L-14 4C-16-2-12-13 0-13Z',rib='M0-9V9M-6-8L-3 9M6-8L3 9';
 const ph=[...document.querySelectorAll('.st')].map(st=>({st,cv:st.querySelector('canvas'),nm:st.querySelector('.nm'),sh:st.querySelector('.sh'),go:st.querySelector('.go'),bk:st.querySelector('.bk')}));
-const top0=()=>Math.round((H-844)*.35),cy0=()=>H-218+Math.min(38,Math.max(0,(800-H)*.4)),ks=()=>Math.min(1,(cy0()-186)/372);
+const top0=()=>Math.round((H-844)*.35),cy0=()=>H-262+Math.min(38,Math.max(0,(800-H)*.4)),ks=()=>Math.min(1,(cy0()-186)/372);
 function show(p,s,k,aa){const z=s.z,e=z*z*(3-2*z);const b0=65.6*ks(),b1=Math.min(145.6,(H-296-130)/2.65),px=b0+(b1-b0)*e,pt=[cy0()-3.05*b0,H-296+Math.min(38,Math.max(0,(800-H)*.4))],cy=pt[0]+(pt[1]-pt[0])*e+3.05*px;const g=draw&&draw(390,H,k,aa,[s.a,px,cy,62+e*30],[132+e*40,z,0,0]);if(g){const c=p.cv;if(c.width!==g.width||c.height!==g.height){c.width=g.width;c.height=g.height}c.getContext('2d').drawImage(g,0,0)}
-p.st.classList.toggle('in',z>.5);p.st.querySelectorAll('.tn').forEach(b=>b.style.top=cy0()-312*ks()+'px');p.go.style.top=(z>.5?H-34-124:cy0()-70)+'px';p.go.textContent=z>.5?'놀자!':'가자!'}
+p.st.classList.toggle('in',z>.5);p.st.querySelectorAll('.tn').forEach(b=>b.style.top=cy0()-312*ks()+'px');p.go.style.top=H-34-124+'px';p.go.textContent=z>.5?'놀자!':'가자!'}
 function lab(p,k){p.nm.textContent=N[k];p.sh.innerHTML=[0,1,2,3,4].map(i=>`<g transform="translate(${16+i*32} 16)"><path d="${shell}" fill="${i<G[k]?'#fff':'none'}" stroke="#B06A00" stroke-width="2.5"/>${i<G[k]?`<path d="${rib}" stroke="#B06A00" stroke-width="2" fill="none" stroke-linecap="round"/>`:''}</g>`).join('')}
 const kOf=a=>((Math.round(a/S))%6+6)%6;
 // 멈춰 있는 두 대: 돌리는 중, 다가간 뒤
