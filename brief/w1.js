@@ -423,7 +423,7 @@
         <section class="w1-col w1-gc" aria-label="심리"><header class="w1-h"><h2>심리</h2><button type="button" class="w1-more" data-more="tc">자세히 ›</button></header>${sentCol(BB, SM)}</section>
         ${hidePulse ? '' : `<section class="w1-col w1-gc" aria-label="맥박"><header class="w1-h"><h2>맥박</h2><button type="button" class="w1-more" data-more="pulse">자세히 ›</button></header>${pulseMini(BB)}</section>`}
       </div>
-      <p class="w1-vd"><b>총평</b><span data-g>${verdict(BB, SM, b, M)}</span></p>
+      <p class="w1-vd"><b>총평</b><span data-g>${verdict(BB, SM, b, M).replace(/ · /g, "\u00a0· ")}</span></p>
       <section class="w1-col w1-icol" aria-label="산업 풍향계"><header class="w1-h"><h2>산업 풍향계</h2><small>바람이 어디로 부나${b && b.date ? ` · 약 145개 세부 산업 · 시가총액 가중 · ${esc(short(b.date))} 마감` : ''}</small><button type="button" class="w1-more" data-more="ind">자세히 ›</button></header>${indCol(b, M)}<div class="w1-isub">${nhChips(nh)}<div class="w1-wind">${secChips(BB)}</div></div></section>
       <div class="w1-foot">
         <section class="w1-sg"><p class="w1-lab">신호 <small>눈여겨볼 것 · 누르면 이유</small></p>${sig.length ? `<ol>${sig.map((x, i) => `<li><button type="button" data-sig="s${i}"><span class="num">${i + 1}</span>${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
