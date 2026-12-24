@@ -2,7 +2,7 @@
 // 입력·상태·저장은 backtest.js를 그대로 쓰고(조건 서랍 안), 여기서는 답과 그림만 맡는다.
 import { $, $$, el, toast } from '../ui/dom.js';
 import { fmtNum, fmtYmKo, esc, dirClass, arrow } from '../ui/format.js';
-import { soft, plot, clearChart, svgIn, tx, nice, drawer, closeDrawer, C, P, won, keep, isNarrow } from '../ui/lab.js';
+import { soft, verText, plot, clearChart, svgIn, tx, nice, drawer, closeDrawer, C, P, won, keep, isNarrow } from '../ui/lab.js';
 import { initBacktest, useLab, btState, btSay, btHistory, btLoadHistory, btCompareHistory, btRun, btDetail } from './backtest.js';
 import { annualReturns } from '../core/metrics.js';
 import { josa } from '../core/finder.js';
@@ -25,7 +25,7 @@ export function initLabBacktest(view) {
     <nav class="qs" aria-label="물음">${Q.map(([k, t]) => `<button class="q" type="button" data-q="${k}" aria-pressed="${k === q}"><span>${t}</span><strong>…</strong><small>계산하는 중</small></button>`).join('')}</nav>
     <section class="body"><div class="stage"><div class="sh" id="lbSh" data-textfit="off"></div><div class="chart" id="lbChart"></div><div class="under" id="lbUnder"${soft()}></div></div>
       <aside><h2 id="lbAh">이렇게 바꿨다면</h2><div class="rows" id="lbRows"></div></aside></section>
-    <footer class="foot"${soft()}><span>과거 성적이 앞으로의 수익을 보장하지 않아요. 투자 권유가 아니에요.</span><span>시세 야후 파이낸스 · 네이버 증권</span></footer>
+    <footer class="foot"${soft()}><span>과거 성적이 앞으로의 수익을 보장하지 않아요. 투자 권유가 아니에요.</span><span>시세 야후 파이낸스 · 네이버 증권${verText()}</span></footer>
   </div>`;
   dCond = drawer(view, { id: 'dwCond', title: '조건 바꾸기', body: host, onClose: () => { if (btState().stale) btRun(); } });
   dHist = drawer(view, { id: 'dwHist', title: '지난 시험' });
