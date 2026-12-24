@@ -1,26 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T21:49:51+09:00",
+ "updated": "2026-12-24T22:16:55+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261223-0858-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:02:38+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtAzWYbjDzge43U6Lq"
-  },
-  "core/signal/hq/inbox/20261223-1020-finance-apps-해석실-deep-빠졌으면-A가-쓰기.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:09:06+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNsuwQ8R5Z49yqdgnAo"
-  },
-  "core/signal/hq/inbox/20261223-2220-finance-apps-해석실-claim-빠졌으면-A가-쓰기.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:14:10+09:00",
-   "again": "2026-12-23T23:01:48+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtUhst9r5bAqssUncw"
-  },
   "core/signal/hq/inbox/20261223-0909-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -475,6 +456,21 @@
    "status": "fired",
    "at": "2026-12-24T21:49:51+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/a-takeover/inbox/20261224-2230-game-우르릉-4번-5번-스테이지.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-24T22:16:55+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261224-2231-game-우르릉-6번-7번-스테이지.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-24T22:16:55+09:00"
+  },
+  "core/signal/game/inbox/20261224-2210-game-오목-칠교-헌터-검토-결과.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-24T22:16:55+09:00"
   }
  }
 }

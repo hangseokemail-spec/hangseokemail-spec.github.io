@@ -466,7 +466,36 @@
      "paths": [
       "chart/tools/**",
       "chart/data/model/**"
-     ]
+     ],
+     "exclude": [
+      "chart/tools/tests/**",
+      "chart/tools/api_commit.py",
+      "chart/tools/band_bt.py",
+      "chart/tools/band_bt2.py",
+      "chart/tools/claude_api.py",
+      "chart/tools/grade.py",
+      "chart/tools/ic.py",
+      "chart/tools/intraday.py",
+      "chart/tools/kiwoom_xcheck.py",
+      "chart/tools/live.py",
+      "chart/tools/live_loop.py",
+      "chart/tools/monthly.py",
+      "chart/tools/packets.py",
+      "chart/tools/papers.py",
+      "chart/tools/practice_c.py",
+      "chart/tools/practice_d.py",
+      "chart/tools/retrain_sepa.py",
+      "chart/tools/sayo_api.py",
+      "chart/tools/sell_bt.py",
+      "chart/tools/sepa_test.py",
+      "chart/tools/turn_stats.py",
+      "chart/tools/watch_auto.py",
+      "chart/tools/weekly.py",
+      "chart/tools/weekly_api.py",
+      "chart/tools/xsig_gate.py",
+      "chart/tools/xsig_track.py"
+     ],
+     "exclude_why": "12/24 차트 계산 멈춤 스레드: engine·fetch·top10_hist·sayo가 import하지 않는 백테스트·도구 파일만 올라와도 전 종목을 다시 셈하던 것"
     }
    ],
    "watch_after_ok": "21:00",
@@ -1428,7 +1457,9 @@
    "mem_mb_was": 90,
    "seat_why": "12/24 21:11~21:48 서버 멈춤: 작은 자리(100MB 아래)에서 10분 넘게 도는 작업이 큰 자리의 무거운 작업(chart-daily)과 겹쳐 두 자리를 모두 쥐어 나머지 작업이 35분 섬 → 큰 자리 전용으로(작은 자리는 몇 분짜리 감시·자료 작업 몫)",
    "home_first": true,
-   "home_why": "12/24 21:58 석스님 \"컴 켜 있을때는 무거운 작업 컴에서 돌려\": 집 PC가 켜져 있으면 집이 먼저(100초 안에 안 잡으면 서버). 21:11~21:48 서버에서 45분 자리를 쥔 작업"
+   "home_why": "12/24 21:58 석스님 \"컴 켜 있을때는 무거운 작업 컴에서 돌려\": 집 PC가 켜져 있으면 집이 먼저(100초 안에 안 잡으면 서버). 21:11~21:48 서버에서 45분 자리를 쥔 작업",
+   "min_gap_min": 45,
+   "gap_why": "12/24 금융 신선도: 하루 17번(뒤따름·줄세움마다 10분씩, CPU 4,900초로 서버 1위) → 마지막 시작 45분 안의 뒤따름·줄세움은 묶어서 한 번(정시 칸은 그대로)"
   },
   {
    "name": "app-fresh",
