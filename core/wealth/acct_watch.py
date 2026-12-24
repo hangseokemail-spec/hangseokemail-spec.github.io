@@ -158,12 +158,10 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
                 for a in fresh:
                     put(q, a, f'crash:{t}:{n}', 'now', 1, say('바꿀 신호', f'{nm.get(t, t)}: 하루에 {abs(c):.0f}% 떨어졌습니다. 회사에 무슨 일이 있었는지 확인합니다.', f'{c:.0f}%', t=t), now)
             d = n
-    for x in pledges:      # 산 이유가 깨지는 조건(pledges.py) — 닿은 때만 세우고, 못 잰 때는 앞 값을 그대로 둠
-        if isinstance(x.get('ok'), bool):
-            for a in x.get('accounts') or []:
-                if a in recs:
-                    hit = x['ok'] and not x.get('handled')
-                    put(q, a, f"pledge:{x['id']}", 'now', hit, say('바꿀 신호', f"{nm.get(x['ticker'], x['ticker'])}: 산 이유가 깨지는 조건에 닿았습니다. {x['text']}", x['now'], t=x['ticker']) if hit else None, now, hit and ts(x['since']) <= cut_of(recs[a]))
+    for x in pledges:      # 산 이유가 깨지는 조건(pledges.py). n = 닿은 횟수라, 두 검사 사이에 닿았다 풀려도 남는다. 추천을 정한 때보다 앞서 닿았어도 그 회의가 봤다는 증거가 없으니 기준으로만 삼지 않는다(본 것은 약정에 handled로 적음)
+        for a in x.get('accounts') or [] if x.get('n') else []:
+            if a in recs:
+                put(q, a, f"pledge:{x['id']}", 'now', x['n'], say('바꿀 신호', f"{nm.get(x['ticker'], x['ticker'])}: 산 이유가 깨지는 조건에 닿았습니다{'' if x.get('live') else '(지금은 풀렸거나 이미 다룸)'}. {x['text']}", x['now'], t=x['ticker']), now)
     for a, r in recs.items():
         done, x = A.close_at(r['buy_day'], r['market']) <= now, ctx['alts'].get(r['id'])
         if done and r.get('alt') and x and x['hit']:

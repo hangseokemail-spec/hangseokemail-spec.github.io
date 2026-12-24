@@ -79,17 +79,70 @@ with tempfile.TemporaryDirectory() as d:
     put({'ticker': 'AAA', 'status': '확정', 'conditions': [{'kind': 'eps_cut', 'value': 5}]})
     ok({b['ticker'] for b in P.measure(L, hub, now(26), F)[1]} == {'AAA', 'BBB'}, '옛 칸으로 적힌 약정은 조용히 넘어가지 않음')
 
-    # 계좌별 추천의 회의로 이어짐
-    q, rec = {}, {'a1': {'logged': '2026-12-24T09:00+09:00', 'rows': [{'t': 'AAA'}], 'market': 'US', 'buy_day': '2027-01-01', 'id': 'r'}}
-    row = {'id': 'p1', 'ticker': 'AAA', 'accounts': ['a1', 'a9'], 'text': '문장', 'now': '값', 'since': '2026-12-24T10:00+09:00'}
-    sig = lambda r: W.signals(q, now(24, 12), {}, rec, {'ma': {}, 'names': {}, 'bars': {}, 'alts': {}}, {}, {}, set(), {'a1': set()}, (), [r])   # noqa: E731
-    sig({**row, 'ok': True})
-    ok([k for k in q if 'pledge' in k] == ['a1|pledge:p1'] and q['a1|pledge:p1']['state'] == '대기' and q['a1|pledge:p1']['when'] == 'now', '추천 뒤에 닿은 약정 → 바로 회의')
-    sig({**row, 'ok': None})
-    ok(q['a1|pledge:p1']['state'] == '대기', '못 잰 회차는 그대로 둠')
-    q.clear()
-    sig({**row, 'ok': True, 'since': '2026-12-24T08:00+09:00'})
-    ok(q['a1|pledge:p1']['state'] == '끝', '추천을 정할 때 이미 닿아 있던 것은 기준으로만')
+    # 한 줄이 틀려도, 파일 하나가 깨져도 나머지는 잼 · 문장이 같아도 재는 것이 다르면 다른 줄
+    put({'ticker': 'AAA', 'breaks': [br([{'type': 'ma', 'ticker': 'AAA', 'ma': 0, 'op': '<'}]), br([eps('AAA')]), br([eps('AAA', -500)]), br([eps('AAA')])]})
+    json.dump({'ticker': [], 'breaks': []}, open(os.path.join(L, 'wealth/why/ZZ.json'), 'w'))
+    rows, bad = P.measure(L, hub, now(24), F)
+    ok([r['ok'] for r in rows] == [None, True, False, True] and len({r['id'] for r in rows}) == 4 and {b['ticker'] for b in bad} == {'AAA', 'BBB', 'ZZ'}, '틀린 줄만 떼어 냄')
+    os.remove(os.path.join(L, 'wealth/why/ZZ.json'))
+
+    # 재지 못한 것도 알림에 셈
+    put(card)
+    ok(any('묵음' in b['why'] for b in P.run(L, hub, now(27), F=blind)[1]) and mail('약정자료없음') == 2, '자료가 없어 못 잰 약정을 알림(24일과 27일에 한 장씩)')
+
+    # 편지를 못 쓰면 다음 회차에 다시 씀
+    os.remove(os.path.join(L, 'wealth/turn/pledge_state.json'))
+    real = B.task_file
+
+    def broke(*a, **k):
+        raise OSError
+    B.task_file = broke
+    try:
+        P.run(L, hub, now(24, 20), F=F)
+        ok(False, '편지 실패가 드러나야 함')
+    except OSError:
+        pass
+    finally:
+        B.task_file = real
+    ok(len(P.run(L, hub, now(24, 21), F=F)[0]) == 1 and not P.run(L, hub, now(24, 22), F=F)[0], '편지를 쓸 때까지 다시')
+
+    # 계좌별 추천의 회의로 이어짐 — 재는 코드의 상태를 그대로 넘김
+    rec = {'a1': {'logged': '2026-12-24T23:00+09:00', 'rows': [{'t': 'AAA'}], 'market': 'US', 'buy_day': '2027-01-01', 'id': 'r'}}
+    hit, calm = F, {**F, 'est': {'AAA': E(current=1, **{'30daysAgo': 1})}}
+    H = [0]
+    sp = os.path.join(L, 'wealth/turn/pledge_state.json')
+
+    def step(*fs, see=True, q=None):
+        for f in fs:
+            H[0] += 1
+            P.run(L, hub, now(24) + dt.timedelta(minutes=30 * H[0]), F=f)
+        if see:
+            W.signals(q, now(25), {}, rec, {'ma': {}, 'names': {}, 'bars': {}, 'alts': {}}, {}, {}, set(), {'a1': set()}, (), json.load(open(sp))['rows'])
+        e = [v for x, v in q.items() if '|pledge:' in x]
+        return e[0] if e else None
+    for fs, want, why in (((calm,), None, '닿지 않으면 없음'), ((hit,), '대기', '추천을 정하기 전에 닿은 것도 회의가 봐야 함'), ((hit, calm), '대기', '두 검사 사이에 닿았다 풀려도 남음'), ((hit, blind), '대기', '닿은 뒤 못 재도 남음')):
+        if os.path.exists(sp):
+            os.remove(sp)
+        e = step(*fs, q={})
+        ok((e or {}).get('state') == want, why)
+        ok(want is None or e['when'] == 'now', '바로 여는 회의')
+    os.remove(sp)
+    q = {}
+    e = step(hit, q=q)
+    e['state'] = '끝'
+    ok(step(hit, hit, blind, hit, q=q)['state'] == '끝', '회의가 끝났고 그대로 닿아 있으면 다시 열지 않음')
+    ok(step(calm, hit, q=q)['state'] == '대기', '풀렸다가 다시 닿으면 회의도 다시')
+
+# 1.0 → 0.8은 정확히 −20%, 100 → 80도
+edge = {**F, 'est': {'AAA': E(current=.8, **{'30daysAgo': 1.0})}, 'bars': {'AAA': run_of([100, 80])}}
+ok(j([eps('AAA')], f=edge)['ok'] is True and j([{'type': 'from_high', 'ticker': 'AAA', 'value': 20}], f=edge)['ok'] is True, '문턱에 꼭 맞으면 닿음')
+ok(j([eps('BBB', -20, '>=')])['ok'] is True and j([eps('CCC', -20, '>=')])['ok'] is None and j([eps('CCC', 0, '<')])['ok'] is None, '적자에서의 방향')
+gone = {**F, 'open': lambda t, d: d != '2026-12-23', 'bars': {'AAA': [('2026-12-21', 90), ('2026-12-24', 80)]}}
+ok(j([cl('AAA', '<', 95, days=2)], f=gone)['ok'] is None and j([cl('AAA', '<', 95, days=2)], f={**gone, 'open': lambda t, d: d not in ('2026-12-22', '2026-12-23')})['ok'] is True, '거래일이 빠지면 못 잼, 쉬는 날이면 이어진 것')
+ok(j([{**lag, 'since': '2026-12-08'}], f={**F, 'bars': {k: run_of([1, 2], T - dt.timedelta(days=15)) + ([(T.isoformat(), 1)] if k == 'AAA' else [('2026-12-23', 1)]) for k in ('AAA', 'BBB')}})['ok'] is None, '함께 있는 마지막 날이 오래되면 못 잼')
+for b in (br([{**w, 'tickers': 'AAA'}]), br([{**w, 'tickers': ['AAA', 'AAA']}]), br([cl('AAA', '<', 1, days=1.9)]), br([eps('AAA')], handled={'at': '2026-12-30', 'until': '2027-01-05', 'by': 'x'}), br([eps('AAA')], handled={'at': '2026-12-20', 'until': '2026-12-10', 'by': 'x'})):
+    ok(P.judge(b, F).get('broken'), f'모양이 틀림: {b}')
+ok(j([eps('ZZZ')]).get('blind') and not j([{'type': 'ma', 'ticker': 'AAA', 'ma': 50, 'op': '<'}]).get('blind'), '자료가 없는 것은 안내를 멈출 일, 상장 초기의 이동평균은 아님')
 
 if '--ledger' in sys.argv:
     for f in glob.glob(os.path.join(sys.argv[sys.argv.index('--ledger') + 1], 'wealth/why/*.json')):

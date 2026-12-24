@@ -46,6 +46,7 @@ FLIP = 20                  # 이 거래일 안에 뒤집으려면 처음 이유�
 MAX_ONE = 20               # 한 회사의 상한(%)
 SAME_CO = {'GOOG': 'GOOGL', 'FOX': 'FOXA', 'NWS': 'NWSA', 'BRK-A': 'BRK-B'}      # 주식 종류만 다른 같은 회사
 BUY_H = 6.5                # 기록하고 이만큼 뒤에 끝나는 첫 장에서 사고팖 = 화면에 나온 뒤 여섯 시간(석스님이 보시고 주문하실 시간) + 기록이 화면에 닿는 데 넉넉히 반 시간(12/24에 잰 가장 긴 것이 16분)
+PLEDGE_H = 3             # 산 이유가 깨지는 조건을 잰 지(한 시간에 두 번) 이보다 오래되면 매수 안내를 멈춤
 SHOW_H = 6.5              # 사도 된다고 보여 드린 때부터 장이 끝날 때까지 적어도 이만큼 = 여섯 시간 + 화면에 닿는 시간
 OLD_H = 5      # 화면 자료의 만든 때가 이보다 오래되면 화면이 매수 안내를 감춤(시간)
 BAND_MIN = 3.0             # 우연의 폭은 아무리 좁아도 이만큼(%) — 환율 시각·가격 어림 같은 셈의 오차
@@ -316,10 +317,10 @@ def is_company(t):
     """개별 회사의 주식이라고 확인되나 — 기본 정보에 ETF가 아니라고 적혀 있고 하는 일(업종)이 있거나, 나스닥100 명단에 있음. ETF로 적혀 있거나 이름이 펀드이거나 모르면 아님."""
     import companies
     x = companies.get([t]).get(t) or {}
-    nd = (B.load(os.path.join(B.HUB, 'core', 'data', 'index_members.json'), {}) or {}).get('ndx100') or []
+    nd = {norm(n) for n in (B.load(os.path.join(B.HUB, 'core', 'data', 'index_members.json'), {}) or {}).get('ndx100') or [] if isinstance(n, str)}
     if x.get('etf') is True or x.get('industry_ko') == '펀드' or re.search(r'\b(fund|etf|etn)\b', str(x.get('name') or ''), re.I):
         return False
-    return x.get('etf') is False and bool(str(x.get('industry') or '').strip()) or t in {norm(n) for n in nd}
+    return x.get('etf') is False and bool(str(x.get('industry') or '').strip(' -—')) or len(nd) >= 90 and t in nd      # 나스닥100은 규정상 회사만 들어가고 ETF는 들어갈 수 없어, 갓 상장해 기본 정보가 없는 회사는 이 명단으로 확인한다
 
 
 def also_errors(p):
@@ -328,7 +329,7 @@ def also_errors(p):
     x = p.get('also') if isinstance(p, dict) else None
     if x is None:
         return []
-    if not isinstance(x, dict) or 'etf' in x and not (num(x['etf']) and 0 < x['etf'] <= 100 and round(x['etf'], 2) == x['etf']) or not isinstance(x.get('names', []), list) or any(not isinstance(t, str) or not t.strip() for t in x.get('names', [])):
+    if not isinstance(x, dict) or set(x) - {'etf', 'names', 'src'} or 'etf' in x and not (num(x['etf']) and 0 < x['etf'] <= 100 and round(x['etf'], 2) == x['etf']) or not isinstance(x.get('names', []), list) or any(not isinstance(t, str) or not t.strip() for t in x.get('names', [])):
         return ['계좌 목적의 예외(also)의 모양이 다름']
     odd = [t for t in map(norm, x.get('names', [])) if t in PC.ETF_LIKE | US_ETF or not is_company(t)]
     return [f'계좌 목적의 예외(also)에 개별 회사로 확인되지 않는 것이 있음({", ".join(odd)})'] if odd else []
@@ -355,7 +356,7 @@ def us_errors(b, p, sp):
         bad.append('미국 계좌에는 S&P 500 안의 회사만 담음(ETF가 들어 있음)')
     elif any(t not in US_ETF for t in fund):
         bad.append('담을 수 없는 ETF가 있음(채권·금·배당 ETF는 뺌)')
-    elif round(sum(b[t] for t in fund) * 100) > round(cap * 100):      # 추천 비중과 같은 100분의 1% 단위
+    elif sum(b[t] for t in fund) > cap + 1e-4:      # 소수를 더할 때 생기는 찌꺼기만 눈감음
         bad.append(f'ETF의 합이 {cap:g}%를 넘음')
     if not sp:
         bad.append('S&P 500 명단을 읽지 못함')
@@ -629,7 +630,7 @@ SPX_MIN = 480
 
 def full(s):
     """S&P 500 명단이 온전한가 — 일부만 읽혔으면 빈 것으로 돌려 멈추게 한다."""
-    s = {t for t in s if isinstance(t, str) and t.strip()}
+    s = {norm(t.strip()) for t in s if isinstance(t, str) and t.strip()}
     return s if len(s) > SPX_MIN else set()
 
 
@@ -869,6 +870,22 @@ def blind(r, ctx, now, old=None):
         return 'S&P 500의 새 종가를 받지 못해 시장이 크게 꺾였는지 확인하지 못했습니다. 확인이 끝날 때까지 멈춥니다.'
     if any(missed(t, D.ts_of(r.get('cut') or r['logged']), ctx['bars'], now) for t in {x['t'] for y in (r, old) if y for x in y['rows']}):
         return '추천 종목의 새 종가를 받지 못해 크게 떨어진 종목이 있는지 확인하지 못했습니다. 확인이 끝날 때까지 멈춥니다.'
+    return ''
+
+
+def unpledged(L, a, now):
+    """산 이유가 깨지는 조건(pledges.py, 매시 두 번)을 제대로 재고 있지 않으면 그 이유. 아직 잴 때가 아닌 것(상장 초기의 이동평균)과 협의체가 이미 다룬 것은 뺀다."""
+    if not os.path.isdir(os.path.join(L, 'wealth', 'why')):
+        return ''
+    d = B.load(os.path.join(L, 'wealth', 'turn', 'pledge_state.json'), {})
+    try:
+        ok = dt.timedelta(minutes=-5) <= now - D.ts_of(d['at']) <= dt.timedelta(hours=PLEDGE_H) and isinstance(d['rows'], list)
+    except (KeyError, TypeError, ValueError):
+        ok = False
+    if not ok:
+        return '산 이유가 아직 맞는지 재는 일이 멈춰 있어, 다시 잴 때까지 멈춥니다.'
+    if any(x.get('blind') and not x.get('handled') and a in (x.get('accounts') or []) for x in d['rows']):
+        return '산 이유가 깨졌는지 확인할 자료가 비어 있어, 확인이 끝날 때까지 멈춥니다.'
     return ''
 
 
@@ -1274,12 +1291,15 @@ def apart(book, clk, fxs, bars, rec, cashes, day, nm):
 
 # ───────────── 화면 자료 ─────────────
 def tenths(w):
-    """{이름: %}를 소수 첫째 자리로 — 합이 100인 것은 반올림한 뒤에도 100이 되게 나머지가 큰 것부터 올린다."""
+    """{이름: %}를 소수 첫째 자리로 — 합이 100인 것은 반올림한 뒤에도 100이 되게 나머지가 큰 것부터 올린다. ETF의 합은 올리지 않는다(상한에 꼭 맞춘 비중이 화면에서 넘지 않게)."""
     if not w or abs(sum(w.values()) - 100) > 0.01:
         return {t: round(x, 1) for t, x in w.items()}
     low = {t: math.floor(x * 10 + 1e-6) for t, x in w.items()}
-    for t in sorted(w, key=lambda t: low[t] - w[t] * 10)[:1000 - sum(low.values())]:
-        low[t] += 1
+    left, fund = 1000 - sum(low.values()), [t for t in w if t in US_ETF]
+    room = math.floor(sum(w[t] for t in fund) * 10 + 1e-6) - sum(low[t] for t in fund)
+    for t in sorted(w, key=lambda t: low[t] - w[t] * 10):
+        if left > 0 and (t not in fund or room > 0):
+            low[t], left, room = low[t] + 1, left - 1, room - (t in fund)
     return {t: x / 10 for t, x in low.items()}
 
 
@@ -1512,7 +1532,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
         if r:
             hit = {s.get('t') for m in here for s in m.get('signals') or [] if a in s.get('accounts', [a])}
             state, stop_why = state_of(a, r, j0, w, whole, off, here, held, kept, a in fresh)
-            why = state == '추천' and (halt or blind(r, ctx, now, bought(mine, now)))
+            why = state == '추천' and (halt or blind(r, ctx, now, bought(mine, now)) or unpledged(L, a, now))
             if why:
                 state, stop_why = '보류', why
             if state == '추천' and r['market'] == 'US' and us_errors({x['t']: x['w'] for x in r['rows']}, p, can):

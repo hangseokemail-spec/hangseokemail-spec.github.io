@@ -82,12 +82,26 @@ ok('비중 검사도 온전한 명단으로만', A.us_errors({'QQQ': 100}, {'als
 ok('상한은 100분의 1%까지만 적고 넘으면 막힘', A.also_errors({'also': {'etf': 39.9999995}}) and A.us_errors({'QQQ': 40.01, 'AAA': 20}, {'also': {'etf': 40}}, SP) != [])
 import companies as CO_
 get_ = CO_.get
-for what_, x_, want_ in (('모르면 아님', {'etf': None, 'industry': 'X'}, False), ('업종이 없으면 아님', {'etf': False, 'industry': ''}, False), ('이름이 펀드면 아님', {'etf': False, 'industry': 'Asset Management', 'name': 'ABC Secured Lending Fund'}, False), ('회사', {'etf': False, 'industry': 'X', 'name': 'Abc Inc'}, True)):
+for what_, x_, want_ in (('모르면 아님', {'etf': None, 'industry': 'X'}, False), ('업종이 없으면 아님', {'etf': False, 'industry': ''}, False), ('업종 자리에 줄만 있으면 아님', {'etf': False, 'industry': '-'}, False), ('이름이 펀드면 아님', {'etf': False, 'industry': 'Asset Management', 'name': 'ABC Secured Lending Fund'}, False), ('회사', {'etf': False, 'industry': 'X', 'name': 'Abc Inc'}, True)):
     CO_.get = lambda ts, x_=x_: {t: x_ for t in ts}
     ok('개별 회사인가: ' + what_, A.is_company('ZQX') is want_)
 CO_.get = lambda ts: {t: {'etf': True, 'industry': 'X'} for t in ts}
 ok('ETF로 적혀 있으면 나스닥100 명단에 있어도 아님', A.is_company('AAPL') is False)
 CO_.get = get_
+ok('예외에 모르는 칸이 있으면 무효', A.also_errors({'also': {'etf': 50, 'namez': ['ZZZ']}}) and not A.also_errors({'also': {'etf': 50, 'src': {'by': '석스님'}}}))
+ok('같은 회사를 여러 모양으로 적어 명단을 채울 수 없음', A.full(['MSFT' + ' ' * i for i in range(481)]) == set())
+ok('소수 셋째 자리로도 상한을 못 넘음', A.us_errors({'QQQ': 40.004}, {'also': {'etf': 40}}, SP) != [] and A.us_errors({'QQQ': 13.4, 'SPY': 13.3, 'SMH': 13.3}, {'also': {'etf': 40}}, SP) == [])
+t_ = A.tenths({'QQQ': 20.05, 'SPY': 19.95, 'AAPL': 15.03, 'MSFT': 15.03, 'NVDA': 15.02, 'AMZN': 14.92})
+ok('한 자리로 줄여도 ETF 합이 상한을 안 넘고 전체는 100', round(t_['QQQ'] + t_['SPY'], 6) == 40 and abs(sum(t_.values()) - 100) < 1e-9, t_)
+with tempfile.TemporaryDirectory() as d_:
+    ok('약정이 없는 장부에서는 묻지 않음', A.unpledged(d_, 'a1', NOW) == '')
+    os.makedirs(d_ + '/wealth/why')
+    os.makedirs(d_ + '/wealth/turn')
+    ok('약정을 잰 기록이 없으면 멈춤', '멈춰 있어' in A.unpledged(d_, 'a1', NOW))
+    for h_, row_, want_ in ((1, {}, ''), (4, {}, '멈춰 있어'), (-1, {}, '멈춰 있어'), (1, {'blind': True}, '비어 있어'), (1, {'blind': True, 'handled': {'by': 'x'}}, ''), (1, {'blind': True, 'accounts': ['a2']}, '')):
+        json.dump({'at': (NOW - dt.timedelta(hours=h_)).isoformat(), 'rows': [{'accounts': ['a1'], **row_}]}, open(d_ + '/wealth/turn/pledge_state.json', 'w'))
+        got_ = A.unpledged(d_, 'a1', NOW)
+        ok(f'약정 감시와 매수 안내 {h_} {row_}', want_ in got_ if want_ else got_ == '', got_)
 ok('예외의 모양이 다르면 예외 없음', A.also({'also': {'etf': '50', 'names': 'ZZZ'}}) == (0, set()) and A.also({}) == (0, set()))
 ok('명단을 못 읽으면 예외도 없음', A.us_ok({'also': ALSO}, set()) == set() and {'ZZZ', 'QQQ', 'AAA'} <= A.us_ok({'also': ALSO}, SP))
 blocked('미국 계좌에 ETF는 막힘', 'ETF가 들어', J({**dict.fromkeys(('AAA', 'BBB', 'CCC', 'DDD'), 20), 'SPY': 20}))

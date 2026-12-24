@@ -69,7 +69,7 @@ def finder(names):
 
     def find(text):
         got = set(TOK.findall(text))
-        out = {tick[w] for w in got | {re.split('[.-]', w)[0] for w in got if w not in tick} if w in tick}      # 'LLY-AI'처럼 붙여 쓴 것은 앞쪽으로
+        out = {tick[w] for w in got | {x for w in got if w not in tick for x in re.split('[.-]', w)} if w in tick}      # 'LLY-VST'처럼 붙여 쓴 것은 하나씩
         for n, t, r in lit:
             if t not in out and n in text and (r is None or r.search(text)):
                 out.add(t)
@@ -99,8 +99,8 @@ def cards(L, days, now):
 
 
 def same(text):
-    """옮긴 글인지 가리는 열쇠: 빈칸·기호를 뺀 앞 80자."""
-    return re.sub(r'\W+', '', text)[:80]
+    """옮긴 글인지 가리는 열쇠: 빈칸·기호를 뺀 앞 80자. 숫자의 부호는 남긴다(+10%와 -10%는 다른 글)."""
+    return re.sub(r'(?![+-]\d)\W', '', text)[:80]
 
 
 def build(L, names, now=None, days=30):

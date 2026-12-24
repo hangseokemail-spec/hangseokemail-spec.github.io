@@ -31,26 +31,36 @@ NEED = {'close': 'ticker op value', 'from_high': 'ticker value', 'ma': 'ticker m
 
 
 class Unknown(Exception):
-    """잴 수 없음 — 이유가 그대로 상태에 적힌다."""
+    """잴 수 없음 — 이유가 그대로 상태에 적힌다. 이러면 그 종목을 든 계좌의 매수 안내가 멈춘다(acct.py)."""
+
+
+class NotYet(Unknown):
+    """고장이 아니라 아직 잴 때가 아님(상장한 지 얼마 안 된 종목의 이동평균처럼). 매수 안내를 멈추지 않는다."""
 
 
 def num(v):
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else None
 
 
+def near(v):
+    """1.0 → 0.8이 −19.999…%가 되어 −20%에 안 닿는 일이 없게 소수의 찌꺼기를 턴다."""
+    return round(v, 9)
+
+
 def day(s):
     return dt.date.fromisoformat(str(s)[:10])
 
 
-def shape(b):
-    """조건 한 줄의 모양이 맞나 → 틀린 점들."""
+def shape(b, today=None):
+    """조건 한 줄의 모양이 맞나 → 틀린 점들. today를 주면 앞날에 다뤘다고 적힌 것도 틀린 것으로 본다."""
     if not isinstance(b, dict) or not str(b.get('text') or '').strip():
         return ['문장(text)이 없음']
     bad = []
     h = b.get('handled')
     if h is not None:
         try:
-            day(h['at']), day(h['until'])
+            if day(h['at']) > day(h['until']) or today and day(h['at']) > today:
+                bad.append('handled의 날짜가 앞날이거나 뒤바뀜')
             if not str(h.get('by') or '').strip():
                 bad.append('handled에 근거(by)가 없음')
         except (KeyError, TypeError, ValueError):
@@ -74,8 +84,11 @@ def shape(b):
             bad.append(f'{ty}: {", ".join(lack)} 없음')
         if 'op' in NEED[ty].split() and x.get('op') not in OPS:
             bad.append(f'{ty}: op가 틀림')
-        if any(k in NEED[ty].split() and num(x.get(k)) is None for k in ('value', 'days', 'ma')) or 'days' in x and (num(x['days']) is None or x['days'] < 1):
-            bad.append(f'{ty}: 숫자가 아닌 칸이 있음')
+        count = [x[k] for k in ('days', 'ma') if k in x]
+        if 'value' in NEED[ty].split() and num(x.get('value')) is None or any(num(n) is None or n < 1 or n != int(n) for n in count):
+            bad.append(f'{ty}: 숫자가 아니거나 1보다 작은 칸이 있음')
+        if any(not isinstance(x.get(k), str) for k in ('ticker', 'vs', 'axis', 'id', 'is', 'account') if k in NEED[ty].split()) or ty == 'weight' and not (isinstance(x.get('tickers'), list) and all(isinstance(t, str) and t for t in x['tickers']) and len(set(x['tickers'])) == len(x['tickers'])):
+            bad.append(f'{ty}: 이름이 글자(겹치지 않는 목록)가 아님')
         if ty.startswith('eps') and x.get('period') not in PERIOD:
             bad.append(f'{ty}: period는 0y 또는 +1y')
         for k in ('since', 'until'):
@@ -84,6 +97,17 @@ def shape(b):
             except ValueError:
                 bad.append(f'{ty}: {k} 날짜가 틀림')
     return bad
+
+
+def straight(F, t, r):
+    """종가들이 장이 열린 날을 하나도 빠뜨리지 않고 이어지나. 빠진 날이 있으면 '며칠 연속'이나 이동평균을 잴 수 없다."""
+    is_open = F.get('open')
+    if is_open:
+        a, z, have = day(r[0][0]), day(r[-1][0]), {d for d, _ in r}
+        gone = [d for i in range((z - a).days) if (d := (a + dt.timedelta(days=i)).isoformat()) not in have and is_open(t, d)]
+        if gone:
+            raise Unknown(f'{t} {gone[-1]} 종가가 빠짐')
+    return [c for _, c in r]
 
 
 def bars(F, t):
@@ -116,26 +140,28 @@ def one(x, F):
         n, r = int(x.get('days') or 1), bars(F, x['ticker'])
         if len(r) < n:
             raise Unknown(f'종가가 {len(r)}일치뿐')
-        return all(op(c, v) for _, c in r[-n:]), f'종가 {r[-1][1]:g} ({r[-1][0]})'
+        return all(op(c, v) for c in straight(F, x['ticker'], r[-n:])), f'종가 {r[-1][1]:g} ({r[-1][0]})'
     if ty == 'from_high':
-        n, r = int(x.get('days') or 1), [c for _, c in bars(F, x['ticker'])]
+        n, r = int(x.get('days') or 1), bars(F, x['ticker'])
         if len(r) < n:
             raise Unknown(f'종가가 {len(r)}일치뿐')
+        r = straight(F, x['ticker'], r[-n - 251:])
         dd = [(r[i] / max(r[max(0, i - 251):i + 1]) - 1) * 100 for i in range(len(r) - n, len(r))]
-        return all(d <= -abs(v) for d in dd), f'고점보다 {dd[-1]:.1f}%'
+        return all(near(d) <= -abs(v) for d in dd), f'고점보다 {dd[-1]:.1f}%'
     if ty == 'ma':
-        n, r = int(x['ma']), [c for _, c in bars(F, x['ticker'])]
+        n, r = int(x['ma']), bars(F, x['ticker'])
         if len(r) < n:
-            raise Unknown(f'상장한 지 {len(r)}거래일이라 {n}일선이 아직 없음')
-        m = sum(r[-n:]) / n
-        return op(r[-1], m), f'종가 {r[-1]:g} · {n}일선 {m:.2f}'
+            raise (NotYet if (F['today'] - day(r[0][0])).days < n * 2 else Unknown)(f'상장한 지 {len(r)}거래일이라 {n}일선이 아직 없음')
+        r = straight(F, x['ticker'], r[-n:])
+        m = sum(r) / n
+        return op(near(r[-1]), near(m)), f'종가 {r[-1]:g} · {n}일선 {m:.2f}'
     if ty == 'lag':
         a, b = dict(bars(F, x['ticker'])), dict(bars(F, x['vs']))
         both = sorted(d for d in set(a) & set(b) if d >= x['since'])
-        if len(both) < 2 or (day(both[0]) - day(x['since'])).days > CLOSE_DAYS:
+        if len(both) < 2 or (day(both[0]) - day(x['since'])).days > CLOSE_DAYS or (today - day(both[-1])).days > CLOSE_DAYS:
             raise Unknown('두 종목을 견줄 날이 모자람')
         g = ((a[both[-1]] / a[both[0]]) - (b[both[-1]] / b[both[0]])) * 100
-        return g <= v, f'차이 {g:+.1f}%p ({both[0]}부터)'
+        return near(g) <= v, f'차이 {g:+.1f}%p ({both[0]}부터)'
     if ty == 'eps':
         e = est(F, x, 'eps_trend')
         a, b = num(e.get('current')), num(e.get(f"{int(x['days'])}daysAgo"))
@@ -143,10 +169,10 @@ def one(x, F):
             raise Unknown(f"{int(x['days'])}일 전 추정이 없음")
         now = f"{PERIOD[x['period']]} 주당이익 {b:g} → {a:g}"
         if b < 0:      # 적자에서는 %의 뜻이 달라짐 — 적자가 줄면 아님, 커지면 사람이 봄
-            if v < 0 and a >= b:
-                return False, now
+            if v < 0 <= a - b or a < b and v > 0:      # 나아졌으면 % 는 0 이상, 나빠졌으면 0 아래라 답이 정해지는 때
+                return op(0, v), now
             raise Unknown(now + ' (앞 값이 적자라 %로 견줄 수 없음)')
-        return op((a - b) / b * 100, v), f'{now} ({(a - b) / b * 100:+.0f}%)'
+        return op(near((a - b) / b * 100), v), f'{now} ({(a - b) / b * 100:+.0f}%)'
     if ty == 'eps_level':
         a = num(est(F, x, 'eps_trend').get('current'))
         if a is None:
@@ -170,29 +196,32 @@ def one(x, F):
         raise Unknown('달러와 원이 섞인 계좌라 비중을 셀 수 없음')
     val = {t: q * bars(F, t)[-1][1] for t, q in rows.items()}
     w = sum(val.get(t, 0) for t in x['tickers']) / sum(val.values()) * 100
-    return op(w, v), f'비중 {w:.1f}% (현금 빼고)'
+    return op(near(w), v), f'비중 {w:.1f}% (현금 빼고)'
 
 
 def judge(b, F):
     """조건 한 줄 → {'ok': True 닿음 | False 아님 | None 못 잼, 'now'}. 못 재는 것이 섞여도 나머지로 답이 정해지면 그 답."""
-    bad = shape(b)
+    bad = shape(b, F['today'])
     if bad:
-        return {'ok': None, 'now': ' · '.join(bad), 'broken': True}
+        return {'ok': None, 'now': ' · '.join(bad), 'broken': True, 'blind': True}
     if 'verify' not in b:
         d = day(b['hand']['when'])
         return {'ok': F['today'] >= d, 'now': f"{d}에 직접 볼 조건", 'hand': True}
-    ors, said = [], []
+    ors, said, soft = [], [], True
     for g in b['verify']:
         got = []
         for x in g:
             try:
                 ok, now = one(x, F)
             except Unknown as e:
-                ok, now = None, str(e)
+                ok, now, soft = None, str(e), soft and isinstance(e, NotYet)
+            except Exception as e:  # noqa: BLE001 — 한 줄이 틀려도 나머지 약정은 재야 함
+                ok, now, soft = None, f'재다가 멈춤({type(e).__name__})', False
             got.append(ok)
             said.append(now)
         ors.append(False if False in got else None if None in got else True)
-    return {'ok': True if True in ors else None if None in ors else False, 'now': ' / '.join(dict.fromkeys(said))}
+    ok = True if True in ors else None if None in ors else False
+    return {'ok': ok, 'now': ' / '.join(dict.fromkeys(said)), **({'blind': True} if ok is None and not soft else {})}
 
 
 def facts(L, hub, want, now):
@@ -214,7 +243,13 @@ def facts(L, hub, want, now):
                       and CC.close_ts(CC.sym_market(k), day(x['date'])) + dt.timedelta(minutes=CC.SETTLE_MIN) <= now]
         except Exception:  # noqa: BLE001 — 없으면 그 조건만 '못 잼'
             got[t] = []
-    return {'today': now.date(), 'bars': got, 'est': e.get('data') or {}, 'est_at': at,
+    def is_open(t, d):
+        try:
+            return CC.is_open(CC.sym_market(pool_sym(t, hub)), day(d))
+        except (KeyError, ValueError):      # 휴장일 표가 없는 해는 빠진 날인지 알 수 없음
+            return False
+    return {'today': now.date(), 'open': is_open,
+            'bars': got, 'est': e.get('data') or {}, 'est_at': at,
             'axes': (B.load(os.path.join(hub, 'core', 'thesis', 'status.json'), {}) or {}).get('axes') or {},
             'hold': {a: {t: r['qty'] for t, r in v.items()} for a, v in B.holdings(L).items()}}
 
@@ -224,8 +259,9 @@ def cards(L, held):
     out = []
     for f in sorted(glob.glob(os.path.join(L, 'wealth', 'why', '*.json'))):
         j, n = B.load(f, None), os.path.basename(f)[:-5]
-        if not isinstance(j, dict):
-            out.append((n, None))
+        if not isinstance(j, dict) or not isinstance(j.get('ticker'), str):
+            if not n.startswith('_'):
+                out.append((n, None))
         elif j.get('ticker') in held and not n.startswith('_'):
             out.append((n, j))
     return out
@@ -239,7 +275,7 @@ def tickers(js, hold):
                 for x in g if isinstance(g, list) else []:
                     if isinstance(x, dict):
                         s |= {x[k] for k in ('ticker', 'vs') if isinstance(x.get(k), str)}
-                        if x.get('type') == 'weight':
+                        if x.get('type') == 'weight' and isinstance(x.get('account'), str):
                             s |= set(hold.get(x.get('account')) or {})
     return s
 
@@ -249,7 +285,7 @@ def measure(L, hub, now, F=None):
     held = B.held_tickers(H)
     cs = cards(L, held)
     F = F or facts(L, hub, tickers([j for _, j in cs], H), now)
-    rows, bad = [], []
+    rows, bad, used = [], [], {}
     for t in sorted(set(held) - {j['ticker'] for _, j in cs if j}):
         bad.append({'ticker': t, 'why': '약정이 없음'})
     for n, j in cs:
@@ -259,7 +295,9 @@ def measure(L, hub, now, F=None):
         for b in j['breaks']:
             r = judge(b, F)
             text = b.get('text') if isinstance(b, dict) else ''
-            rid = hashlib.sha256(json.dumps([n, text], ensure_ascii=False).encode()).hexdigest()[:12]
+            rid = hashlib.sha256(json.dumps([n, text, *[b.get(k) for k in ('verify', 'hand')]] if isinstance(b, dict) else [n, str(b)], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]      # 문장이 같아도 재는 것이 다르면 다른 줄
+            used[rid] = used.get(rid, 0) + 1
+            rid += f'-{used[rid]}' if used[rid] > 1 else ''
             h = b.get('handled') if isinstance(b, dict) and not r.get('broken') else None
             rows.append({'id': rid, 'ticker': j['ticker'], 'accounts': held[j['ticker']], 'state': j.get('state') or '초안', 'text': text, **r,
                          **({'handled': h} if h and now.date() <= day(h['until']) else {})})
@@ -268,33 +306,48 @@ def measure(L, hub, now, F=None):
     return rows, bad
 
 
+def track(o, r, now):
+    """앞 상태 o에 이번에 잰 것 r을 이어 붙인다.
+
+    live = 지금 닿아 있고 아직 다루지 않음. n = 그렇게 된 횟수. 다시 닿을 때마다 하나 오르므로, 두 검사 사이에 닿았다 풀려도 회의가 놓치지 않는다(acct_watch.signals).
+    """
+    r['n'], was = o.get('n', 0), o.get('live', False)
+    if r['ok'] is None:      # 잠깐 못 잰 사이에 풀린 것으로 보지 않음
+        r.update(live=was, told=o.get('told', False), **({'since': o['since']} if o.get('since') else {}))
+        return r
+    r['live'] = bool(r['ok'] and not r.get('handled'))
+    if r['ok']:
+        r['since'] = (o.get('since') if o.get('touch') else None) or B.stamp(now)
+        r['touch'] = True
+    if r['live'] and not was:
+        r['n'] += 1
+    r['told'] = r['live'] and was and o.get('told', False)
+    return r
+
+
 def run(L, hub, now=None, dry=False, F=None):
-    """재고, 상태를 적고, 새로 닿은 것과 재지 못하는 것을 전략실에 알린다 → (새로 닿은 줄들, 못 재는 것들)."""
+    """재고, 상태를 적고, 새로 닿은 것과 재지 못하는 것을 전략실에 알린다 → (새로 닿은 줄들, 고칠 것과 못 잰 것들)."""
     now = now or B.now()
     p = os.path.join(L, 'wealth', 'turn', 'pledge_state.json')
     old = {r['id']: r for r in (B.load(p, {}) or {}).get('rows') or []}
     rows, bad = measure(L, hub, now, F)
-    new = []
-    for r in rows:
-        o = old.get(r['id']) or {}
-        if r['ok'] is None and o.get('since'):      # 잠깐 못 잰 사이에 풀린 것으로 보지 않음
-            r['since'], r['told'] = o['since'], o.get('told', False)
-        elif r['ok']:
-            r['since'] = o.get('since') or B.stamp(now)
-            r['told'] = o.get('told', False)
-        if r['ok'] and r.get('handled'):      # 다룬 기한이 지나도 닿아 있으면 다시 알림
-            r['told'] = False
-        elif r['ok'] and not r['told']:
-            r['told'] = True
-            new.append(r)
+    rows = [track(old.get(r['id']) or {}, r, now) for r in rows]
+    new = [r for r in rows if r['live'] and not r['told']]
+    dark = [r for r in rows if r.get('blind') and not r.get('broken') and not r.get('handled')]
     if not dry:
-        B.write(p, {'at': B.stamp(now), 'rows': rows, 'bad': bad}, mode=0o644)
+        keep = lambda: B.write(p, {'at': B.stamp(now), 'rows': rows, 'bad': bad}, mode=0o644)   # noqa: E731
+        keep()      # 편지를 쓰다 멈춰도 닿은 것은 남고, told가 거짓이라 다음 회차에 다시 씀
         say = '장부 wealth/turn/pledge_state.json'
         if new:      # 공개 편지라 종목 이름은 적지 않음
-            B.task_file(hub, 'hq', f'자산관리사-약정닿음-{new[0]["id"]}', B.alarm_body(f'약정 조건 {len(new)}개에 새로 닿음', f'{say}에서 since가 {new[0]["since"]}인 줄을 보고, 숫자를 둘째 원천으로 확인한 뒤 그 계좌의 협의체를 엶(acct_watch.py open). 휴대폰 알림은 나가지 않았고, 사고파는 것은 협의체만 정함. 이미 다룬 조건이면 그 약정 줄에 handled를 적음', now), now)
+            B.task_file(hub, 'hq', f'자산관리사-약정닿음-{new[0]["id"]}-{new[0]["n"]}', B.alarm_body(f'약정 조건 {len(new)}개에 새로 닿음', f'{say}에서 live가 참인 줄을 보고, 숫자를 둘째 원천으로 확인한 뒤 그 계좌의 협의체를 엶(acct_watch.py open). 휴대폰 알림은 나가지 않았고, 사고파는 것은 협의체만 정함. 이미 다룬 조건이면 그 약정 줄에 handled를 적음', now), now)
+            for r in new:
+                r['told'] = True
+            keep()
         if bad:
-            B.task_file(hub, 'hq', f'자산관리사-약정못잼-{now:%G-W%V}', B.alarm_body(f'재지 못하는 약정 {len(bad)}개', f'{say}의 bad를 보고 장부 wealth/why/의 그 줄을 채움(모양은 core/wealth/pledges.py 머리)', now), now)
-    return new, bad
+            B.task_file(hub, 'hq', f'자산관리사-약정못잼-{now:%G-W%V}', B.alarm_body(f'고쳐야 할 약정 {len(bad)}개', f'{say}의 bad를 보고 장부 wealth/why/의 그 줄을 채움(모양은 core/wealth/pledges.py 머리)', now), now)
+        if dark:
+            B.task_file(hub, 'hq', f'자산관리사-약정자료없음-{now:%Y%m%d}', B.alarm_body(f'자료가 없거나 견줄 수 없어 재지 못한 약정 {len(dark)}개', f'{say}에서 blind가 참인 줄의 now를 보고 시세나 이익 추정을 채우거나, 숫자로 견줄 수 없는 것이면 협의체가 직접 보고 handled를 적음. 그동안 그 종목을 든 계좌의 매수 안내는 멈춤', now), now)
+    return new, bad + [{'ticker': r['ticker'], 'why': f"{r['text']}: {r['now']}"} for r in dark]
 
 
 def main():

@@ -66,6 +66,18 @@ def num(v):
         return None
 
 
+OLD = dt.datetime.min.replace(tzinfo=KST)
+
+
+def _when(s):
+    """'2026-12-24' · '2026-12-24 11:10 KST' · 시간대가 붙은 시각 → 견줄 수 있는 때. 못 읽으면 None."""
+    try:
+        d = dt.datetime.fromisoformat(str(s).replace(' KST', ''))
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=KST)
+
+
 def load(hub, L):
     """원천을 한 번씩 읽어 {티커: {칸: 값}}과 원천 상태를 돌려준다. 못 읽은 원천은 숨기지 않고 상태에 적는다."""
     sp = (J(f'{hub}/core/data/index_members.json') or {}).get('sp500') or []
@@ -107,8 +119,10 @@ def load(hub, L):
         d = J(f'{hub}/core/data/{name}.json') or {}
         at = min(filter(None, [at, d.get('at')]), default=None)
         for t, v in (d.get('data') or {}).items():
-            when = (str(v.get('got') or ''), str(d.get('at') or ''))
-            if t in row and (t not in est or when >= est[t][0]):
+            if t not in row or not isinstance(v, dict):
+                continue
+            when = _when(v.get('got')) or _when(d.get('at')) or OLD, _when(d.get('at')) or OLD
+            if (t not in est or when >= est[t][0]):
                 est[t] = when, v
     for t, (_, v) in est.items():
         tr, rv, ee = ((v.get(k) or {}).get('+1y') or {} for k in ('eps_trend', 'eps_revisions', 'earnings_estimate'))
@@ -229,9 +243,15 @@ def top(sc, n=TOP):
     return sorted(sc, key=lambda t: (-sc[t], t))[:n]
 
 
+def _raw(v, k):
+    """순위를 매기려고 150%에서 자른 값 말고 실제 성장률. 지수도 회사도 이 값으로 견준다."""
+    x = v.get('_', {}).get(k + '_raw')
+    return v[k] if x is None else x
+
+
 def grows(row, bar):
     """석스님 12/23 "이 모든 것의 성장성이 지수 평균 성장률보다는 큰 것만 선정" — 내년 이익이나 지난 1년 매출이 지수보다 빨리 느는가."""
-    return {t for t, v in row.items() if any(v.get(k) is not None and bar[k] is not None and v[k] > bar[k] for k in ('epsg', 'salesg'))}
+    return {t for t, v in row.items() if any(v.get(k) is not None and bar[k] is not None and _raw(v, k) > bar[k] for k in ('epsg', 'salesg'))}
 
 
 META = {'finviz': ('mcap', 'fpe'), 'fund': ('rev',), 'est': ('epsg_raw',)}      # 지수 성장률을 세는 데 쓰는 바탕값이 온 곳
@@ -245,7 +265,7 @@ def without(row, s):
 def index_growth(row):
     """지수 회사들을 한 회사로 합쳤을 때의 성장률. 시가총액으로 평균내면 비싸고 빠른 회사 몇 곳이 문턱을 끌어올려, 작년 매출과 올해 이익의 크기로 잰다."""
     def total(k, base):
-        x = [(g, b) for v in row.values() if k in v and (g := v.get('_', {}).get(k + '_raw', v[k])) is not None and (b := base(v.get('_', {}), g)) and b > 0]
+        x = [(g, b) for v in row.values() if k in v and (g := _raw(v, k)) is not None and (b := base(v.get('_', {}), g)) and b > 0]
         return sum(g * b for g, b in x) / sum(b for _, b in x) if x else None
     return {'epsg': total('epsg', lambda m, g: m['mcap'] / m['fpe'] / (1 + g) if m.get('mcap') and m.get('fpe') and g > -1 else None),
             'salesg': total('salesg', lambda m, g: m['rev'] / (1 + g) if m.get('rev') and g > -1 else None)}
@@ -276,7 +296,8 @@ def says(hub, sp, now):
         if n.get('app') not in SAYS or t not in sp:
             continue
         name, hit, days = SAYS[n['app']]
-        new = bool(n.get('was')) and str(n.get('since') or '') >= (now.date() - dt.timedelta(days=days)).isoformat()      # was가 없으면 바뀐 것이 아니라 처음 적힌 답
+        since = _when(n.get('since'))
+        new = bool(n.get('was')) and since is not None and 0 <= (now.date() - since.astimezone(KST).date()).days <= days      # was가 없으면 바뀐 것이 아니라 처음 적힌 답
         if hit(n) and (not days or new):
             count[n['app']] += 1
             out.setdefault(t, []).append({'app': n['app'], 'name': name, **{k: n.get(k) for k in ('say', 'why', 'since')}})
