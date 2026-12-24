@@ -43,9 +43,9 @@
 
   /* Active ETF 큰 창: 이름과 값이 한 줄, 막대는 그 아래. 닫기는 늘 오른쪽 위에 */
   .nt .ae1-bx{position:relative;background:var(--card)}
-  .nt .ae1-ovt{margin-right:92px;padding-right:0;border-bottom:0;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
+  .nt .ae1-ovt{overflow:visible;border-bottom:0;gap:10px}.nt .ae1-ovt .tbs{display:flex;flex:1 1 0;min-width:0;gap:6px;overflow-x:auto;scrollbar-width:none}.nt .ae1-ovt .tbs::-webkit-scrollbar{display:none}
   .nt .ae1-ovb{border-top:1px solid var(--rule)}
-  .nt .ae1-ovt .x{position:absolute;right:14px;top:10px;box-shadow:none}
+  .nt .ae1-ovt .x{position:static;margin:0;box-shadow:none}
   .nt .ae1-ovb .ae-cm .ae-bar{height:auto;min-height:54px;grid-template-columns:22px 60px minmax(0,1fr) auto;grid-template-rows:auto 6px;gap:5px 8px;align-content:center}
   .nt .ae1-ovb .ae-cm .ae-bar .g{grid-column:1/-1;grid-row:2;height:6px}
   .nt .ae1-ovb .ae-bar .t{white-space:nowrap}
@@ -95,3 +95,41 @@
 @media (min-width:761px){.hn-l .v small,.hn-l .t{text-wrap:balance}}
 /* 시장을 이긴 상품: 긴 상품 이름이 한 줄에 들어가게 한 줄로 세운다 */
 @media (min-width:1300px){.nt .ae1-ovb .ae-win .ae-list.many{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 글자만 키워 보여 주는 아이패드(12/24 21:27 석스님 "선이랑 글자가 겹치잖아") ----------
+   --tz는 lib.js가 잰 글자 배율(보통 1, 아이패드 Claude 앱 1.12). 칸 너비는 이 배율로 넓히고, 줄 높이는 글이 필요한 만큼을 먼저 준다. */
+:root{--tz:1}
+.ae1-ovt .tbs{display:contents}@media (max-width:760px){.nt .ae1-ovt .tbs{display:flex}}
+@media (min-width:1100px){
+  /* Front */
+  .nf-r .nf-do{grid-auto-rows:auto;align-content:stretch}
+  .tz .nf-mid{grid-template-columns:minmax(0,1fr) calc(351px*var(--tz))}.tz .nf-low{grid-template-columns:350px minmax(0,1fr) calc(351px*var(--tz))}
+  .nf{grid-template-rows:48px minmax(0,1fr) minmax(min-content,clamp(226px,31.2dvh,340px))}
+  .tz .nf-ev em{display:none}.tz .nf-ev button{padding-inline:10px}
+  .tz .nf-buy{padding-inline:15px}.tz .nf-buy th,.tz .nf-buy td{padding-left:5px}.tz .nf-buy small{margin-left:1px}.tz .nf-buy .hd button{padding:0 10px}.nf-buy td.rk{white-space:normal;word-break:keep-all}
+  /* 핫이슈: 줄 높이는 글이 필요한 만큼, 남는 자리만 고르게. 모자라면 지면이 길어진다 */
+  .hn-l{grid-auto-rows:minmax(min-content,1fr)}#v-hot .hn{height:auto;min-height:max(560px,var(--body))}#v-hot .hn>.hn-d{height:0;min-height:100%;box-sizing:border-box}
+  .tz .hn{grid-template-columns:minmax(0,35.5%) minmax(0,1fr)}.tz .hn-l .t{font-size:15.5px;line-height:1.32}.tz .hn-l .v b{font-size:17.5px}.tz .hn-l .v small{font-size:13px;line-height:1.25}.tz .hn-l button{padding-block:3px;column-gap:9px}
+  .hn-f div{min-width:min-content}.tz .hn-f div:first-child b{font-size:31px}.tz .hn-f{gap:10px 20px}
+  /* 실적 */
+  .ne-d{grid-auto-rows:minmax(min-content,96px)}.tz .ne-d{grid-auto-rows:minmax(min-content,1fr)}
+  .tz .ne-p button{font-size:13px;letter-spacing:-.03em}.tz .ne-d li{grid-template-columns:calc(68px*var(--tz)) minmax(0,1fr);gap:8px}
+  /* Active ETF 큰 창 */
+  .tz .nt .ae1-bx{--rh:42px}
+  .nt .ae1-ovb .ae-bar .t{white-space:nowrap}.nt .ae1-ovb .ae-bar{grid-template-columns:24px calc(58px*var(--tz)) minmax(0,1.5fr) minmax(30px,1fr) calc(124px*var(--tz))}
+  .nt .ae1-ovb .ae-etf-b .ae-bar{grid-template-columns:24px calc(58px*var(--tz)) minmax(0,1.9fr) minmax(24px,1fr) calc(58px*var(--tz));gap:8px}
+  .tz .nt .ae1-ovb .ae-bar .nm{font-size:14px;line-height:1.15}
+  .nt .ae1-ovb .ae-win .ae-list>.ae-row{grid-template-columns:minmax(0,1fr) calc(64px*var(--tz)) calc(68px*var(--tz))}.nt .ae1-ovb .ae-row .num{white-space:nowrap}
+  /* Chart */
+  #v-chart .ch-main{grid-template-columns:calc(204px*var(--tz)) minmax(0,1fr) calc(204px*var(--tz))}
+  #v-chart .cr-row{grid-template-columns:calc(18px*var(--tz)) calc(60px*var(--tz)) minmax(0,1fr) calc(64px*var(--tz));gap:0 4px;padding-right:6px}
+  #v-chart .cr-row .rk{white-space:nowrap}#v-chart .cr-tk .tk{white-space:nowrap}#v-chart .cr-tk small{letter-spacing:-.02em}
+  #v-chart.on:has(.cp-fold[open]){height:auto;min-height:calc(100dvh - 75px)}#v-chart:has(.cp-fold[open]) .ch-main{flex:none;height:auto}#v-chart:has(.cp-fold[open]) .cp{overflow:visible}#v-chart:has(.cp-fold[open]) .cp-chart{flex:none;height:560px}
+  /* Model Port: 이름 하나가 낱말 가운데서 갈라지지 않을 만큼 칸을 준다 */
+  .tz #v-port .po-card .po-g{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}#v-port .po-gw .lab,#v-port .po-gw .lab *{white-space:nowrap}.tz #v-port .po-gw .lab{gap:6px;font-size:13px}.tz #v-port .po-gw .lab *{font-size:12.5px}.tz #v-port .po-n9 .po-c{padding:2px 6px;gap:0}.tz #v-port .po-n9 .po-c b{font-size:13.5px;letter-spacing:-.03em;white-space:nowrap}
+  .po-day{grid-template-columns:calc(64px*var(--tz)) minmax(0,1fr)}.po-day h3{white-space:nowrap}
+}
+@media (min-width:1100px) and (max-width:1300px){#v-port .po-n9 .po-c b{letter-spacing:-.03em;font-size:13.5px}#v-port .po-card .po-g{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  .hn{grid-template-columns:minmax(0,35.5%) minmax(0,1fr)}.hn-l .t{font-size:15px;line-height:1.32}.hn-l .v b{font-size:17px}.hn-l .v small{font-size:13px}.hn-l button{padding-block:3px;column-gap:8px}.hn-f div:first-child b{font-size:29px}}
+@media (min-width:1100px) and (max-height:940px){.nf{grid-template-rows:44px minmax(0,1fr) minmax(min-content,clamp(214px,29dvh,272px))}}
+@media (min-width:1100px) and (max-height:829px){.nf{grid-template-rows:44px minmax(0,1fr) minmax(min-content,240px)}}

@@ -38,5 +38,5 @@ addEventListener('hashchange', () => { shut(); const o = document.querySelector(
 addEventListener('keydown', e => { if (e.key !== 'Tab') return; const seen = x => x.getClientRects().length > 0, d = [...document.querySelectorAll('.view.on [role=dialog][aria-modal=true]')].filter(seen).pop(); if (!d) return;
   const f = [...d.querySelectorAll('a[href],button:not([disabled]),select,input,summary,[tabindex="0"]')].filter(seen); if (!f.length) { e.preventDefault(); return; }
   const i = f.indexOf(document.activeElement), out = i < 0 && !(d.contains(document.activeElement) && !e.shiftKey); if (out || (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } });
- addEventListener('resize', later); later();
+ addEventListener('resize', later); document.addEventListener('toggle', later, true); document.addEventListener('click', later); later();   // 칸 안의 글을 펴면 단추가 덮는 높이도 다시 잰다
 })();
