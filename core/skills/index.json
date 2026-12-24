@@ -29,8 +29,8 @@
    "name": "seoks-app-upload",
    "src": "core/skills/seoks-app-upload/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "54dd51cc68e0",
-   "bytes": 17158,
+   "sha": "aebfd74aa462",
+   "bytes": 17398,
    "accounts": "B"
   },
   {
@@ -93,8 +93,8 @@
    "name": "seoks-hq-contact",
    "src": "core/skills/seoks-hq-contact/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "4054aa2b043d",
-   "bytes": 7813,
+   "sha": "d525ae733e9c",
+   "bytes": 7986,
    "accounts": "AB"
   },
   {
@@ -181,8 +181,8 @@
    "name": "seoks-handover",
    "src": "core/b/skills/seoks-handover/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "1cd374ea5d41",
-   "bytes": 6009,
+   "sha": "4e495d95b8aa",
+   "bytes": 6061,
    "accounts": "B"
   }
  ]

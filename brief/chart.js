@@ -109,7 +109,7 @@
     return `<div class="cr-list">${L.map((z, i) => { const b = (z.buy || []).filter(v => v != null);
       return row(z.t, i, 'buy', `${z.n || z.t} · ${z.tier === 'cand' ? `후보(판정 ${z.v || '-'})` : `판정 ${z.v || '-'}`}${b.length ? ` · 매수 ${b.map(money).join('~')}` : ''}${z.stop != null ? ` · 손절 ${money(z.stop)}` : ''}`, d1Of(z.t), z.close, z.tier === 'cand' ? '후보' : '확신 높음'); }).join('')}</div>`;
   }
-  const sellL = () => ((C.idx || {}).list || []).filter(x => !x.auto && SELL.includes(x.v) && x.pr != null)   /* 자동 차트 종목(ETF 등, 12/11)은 매도 목록 밖 */
+  const sellL = () => ((C.idx || {}).list || []).filter(x => !x.auto && !x.old && SELL.includes(x.v) && x.pr != null)   /* 자동 차트 종목(ETF 등, 12/11)과 시세가 하루라도 늦은 종목(old, 12/24)은 매도 목록 밖 */
     .sort((a, b) => (SELL.indexOf(a.v) - SELL.indexOf(b.v)) || ((a.pct ?? 50) - (b.pct ?? 50))).slice(0, 10);
   function sellRows() {
     const L = sellL(); if (!L.length) return '<p class="empty">오늘 매도 판정 종목이 없습니다.</p>';
@@ -265,6 +265,8 @@
   }
   /* 가운데 차트는 타점의 개별 차트(ta/chart.js)를 그대로 쓴다(석스님 2026-12-24 09:47). 가격표와 색은 브리프의 판단만 싣는다. 타점의 답(chart.s, numbers)은 넘기지 않는다 */
   const SHORT = {'남은 것 정리': '정리', '보유분 줄이기': '줄이기', '분할매수 검토': '분할 검토', '판단 다시': '다시 판단'};
+  /* 종가보다 낮게 나온 매도가는 엔진이 값을 비운다. 선이 빠진 이유를 한 줄로 알린다 */
+  const heldOf = d => { const q = ((d.view || {}).plan || []).filter(r => r.price == null && /매도/.test(r.do)).map(r => r.do.replace('(확인 중)', '')); return q.length ? ` ${q.join(', ')} 가격은 확인 중입니다.` : ''; };
   const tagsOf = d => { const p0 = d.chart.c[d.chart.c.length - 1], COL = {buy: 'var(--ans-buy)', sell: 'var(--ans-sell)', stop: '#495057', look: '#5b6b75'};
     return planOf(d).filter(q => Math.abs(q.p / p0 - 1) >= 5e-4).map(q => [q.p, `${SHORT[q.t] || q.t} ${pct((q.p / p0 - 1) * 100, 1)}`, COL[q.k], '#fff']); };
   const nowOf = d => { const p0 = d.chart.c[d.chart.c.length - 1], q = planOf(d).find(x => Math.abs(x.p / p0 - 1) < 5e-4); return q ? [`지금 ${q.t}`, q.k === 'buy' ? 'var(--ans-buy)' : q.k === 'sell' ? 'var(--ans-sell)' : 'var(--ink)', '#fff'] : null; };
@@ -308,7 +310,7 @@
     if (x && (x.sig || []).length) extra.push(['신호', `<b>${esc(x.sig.join(', '))}</b>${x.r1 != null ? `. 최근 한 달 ${pct(x.r1, 1)}` : ''}`]);
     box.innerHTML = `<header class="cp-h"><b class="cp-tk">${esc(t)}</b><span class="cp-n">${esc(d.name || '')}${d.sector ? ` · ${esc(d.sector)}` : ''}</span><span class="cp-v ${vc}">${esc(v.verdict || '')}</span>${window.XSIG ? XSIG.tags(d.xsig) + XSIG.refChip(d.ref, t) : ''}
         <span class="cp-px num">${money(d.price)} <small>${esc(sdate(d.asof))} 종가</small></span><a class="ch-open" href="#chart/${encodeURIComponent(t)}">종목 화면 ›</a></header>
-      ${v.headline ? `<p class="cp-hl" data-g>${esc(v.headline)}</p>` : ''}
+      ${v.headline ? `<p class="cp-hl" data-g>${esc(v.headline)}${heldOf(d)}</p>` : ''}
       <div class="cp-chart ck"></div>
       <details class="cp-fold"${C.open ? ' open' : ''}><summary><b>왜 ${kind === 'buy' ? '매수' : '매도'} 후보인가</b><span>${gist(d)}</span><i></i></summary>
       <div class="cp-ev"><div>${pkWhy(d, kind, extra)}</div><div><h4>각도별 힘 <small>초록 유리, 빨강 불리</small></h4>${pkAng(d)}</div></div></details>`;
@@ -343,7 +345,7 @@
   }
   /* 종목 화면: 석스님 2026-12-23 08:09 "수정한걸로"로 새로 짠 stock.js. 전에는 chart/view.html을 iframe으로 띄웠다(지금은 '지표 자세히'로 연다) */
   let SJ = null;
-  const stockJs = () => window.BRIEF_STOCK ? Promise.resolve() : SJ = SJ || new Promise((ok, no) => { const x = document.createElement('script'); x.src = '/brief/stock.js?v=10'; x.onload = ok; x.onerror = () => { SJ = null; no(new Error('stock.js')); }; document.head.append(x); });
+  const stockJs = () => window.BRIEF_STOCK ? Promise.resolve() : SJ = SJ || new Promise((ok, no) => { const x = document.createElement('script'); x.src = '/brief/stock.js?v=11'; x.onload = ok; x.onerror = () => { SJ = null; no(new Error('stock.js')); }; document.head.append(x); });
   async function stock(el, t) { await stockJs(); return window.BRIEF_STOCK.show(el, String(t).toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '')); }
   async function show(el, t) {
     if (t) return stock(el, t);
