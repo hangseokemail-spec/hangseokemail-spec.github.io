@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,haz,lasting} from '../state.js';import {S} from '../sound.js';import {BC,BR} from '../level.js';import {shake,boom,hurt,say,num,flash,shout} from '../combat.js';
 import {Guard,late,lateRun,keep,off} from '../boss.js';import {shoot} from '../mobs.js';import {skin} from '../actor.js';import {blastSoon} from '../brains.js';import {chase,paint} from './s7.js';
-const PARTS=[{n:'이마 구슬',ang:0,at:[0,2.62,-.2]},{n:'등 비늘',ang:0,at:[0,2,-3]},{n:'여의주',ang:0,at:[0,.75,1.75]}];
+const PARTS=[{n:'이마 구슬',ang:0,at:[0,2.85,.12]},{n:'등 비늘',ang:0,at:[0,2,-3]},{n:'여의주',ang:0,at:[0,.75,1.75]}];
 const N=9,GAP=1.28;let bG,bM;
 const segMesh=()=>{if(bG?.src!==X.M.dragonb){let o;X.M.dragonb.scene.updateMatrixWorld(true);X.M.dragonb.scene.traverse(q=>{if(q.isMesh)o=q});const src=o.geometry,p=new Float32Array(src.attributes.position.count*3),n=new Float32Array(p.length),v=V(),nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);for(let i=0;i<src.attributes.position.count;i++){v.fromBufferAttribute(src.attributes.position,i).applyMatrix4(o.matrixWorld).toArray(p,i*3);v.fromBufferAttribute(src.attributes.normal,i).applyMatrix3(nm).normalize().toArray(n,i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('uv',src.attributes.uv);g.setIndex(src.index);g.center();g.rotateY(Math.PI/2);bG=g;bG.src=X.M.dragonb;bM=o.material}return bG};
 // 다리와 꼬리 끝은 코드로
