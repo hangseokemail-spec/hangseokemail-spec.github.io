@@ -183,11 +183,17 @@ def save(models, cal, rep, imp, version=None, extra=None):
     return meta
 
 
+def _model_text(tg):
+    with open(os.path.join(OUT, f"{tg}.txt"), encoding="utf-8") as f:   # newline 기본값 — CRLF도 LF로 읽힘
+        return f.read()
+
+
 def load():
     """저장된 모델과 그 모델이 배운 특징 목록(FEATS)을 함께 맞춘다 — features.py에 특징을 더해도 지금 모델은 그대로 돈다."""
     global FEATS
     meta = json.load(open(os.path.join(OUT, "meta.json")))
-    models = {tg: lgb.Booster(model_file=os.path.join(OUT, f"{tg}.txt")) for tg in meta["targets"]}
+    # 파일 이름을 넘기지 않고 글자로 읽어 넘긴다 — 윈도우 사본(집 PC)에서 줄바꿈이 CRLF로 바뀌면 LightGBM이 "Model format error"로 죽는다(12/24 heavy 두 번 실패)
+    models = {tg: lgb.Booster(model_str=_model_text(tg)) for tg in meta["targets"]}
     FEATS = list(meta["features"])
     return models, meta
 

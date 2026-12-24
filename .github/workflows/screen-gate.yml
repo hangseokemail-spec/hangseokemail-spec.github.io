@@ -1,0 +1,157 @@
+name: 화면 문(겹침·잘림 검사)
+# 2026-12-24 석스님 "이런일 다시는 생기지 않게 내보내기 전에 점검해". 쓰는 법과 규칙은 core/ui/gate/README.md
+#  - PR·main 푸시에서 화면 코드(html, js, css)가 바뀐 앱만 크롬과 사파리 엔진으로 검사한다. 자료(json)만 바뀐 푸시에는 돌지 않는다
+#  - 통과하지 못한 앱은 배포기(deploy_cf.py → hold.py)가 앞 화면을 그대로 둔다. 자료와 다른 앱은 멈추지 않는다
+#  - 하루 두 번은 그날 자료로 모든 앱을 본다. 이때는 막지 않고 screen-gate 갈래의 last/에 적기만 한다
+on:
+  pull_request:
+    paths: &paths
+      - "core/ui/**"
+      - "core/share/**"
+      - "home.js"
+      - "pb/*.html"
+      - "pb/*.js"
+      - "pb/*.css"
+      - "ta/*.html"
+      - "ta/*.js"
+      - "ta/*.css"
+      - "fund/*.html"
+      - "fund/*.js"
+      - "regime/*.html"
+      - "brief/**"
+      - ".github/workflows/screen-gate.yml"
+  push:
+    branches: [main]
+    paths: *paths
+  schedule:
+    - cron: "10 0 * * *"    # 09:10 KST 아침 자료가 나간 뒤
+    - cron: "20 11 * * *"   # 20:20 KST 저녁 자료가 나간 뒤
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "모든 앱을 다시 검사(yes)"
+        default: "yes"
+      allow:
+        description: "급한 고침: 검사 없이 내보낼 앱 이름(pb, ta, fund, regime, brief)"
+        default: ""
+      why:
+        description: "급한 까닭(allow를 쓸 때 꼭)"
+        default: ""
+permissions:
+  contents: write
+  actions: write
+  issues: write
+  pull-requests: write
+concurrency:
+  group: screen-gate-${{ github.event_name == 'pull_request' && github.ref || github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+env:
+  WATCH: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.allow == '') }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      apps: ${{ steps.p.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 장부 받기
+        run: |
+          git clone -q --depth 1 -b screen-gate "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/led" || mkdir -p "$RUNNER_TEMP/led"
+          python3 core/ui/gate/test_hold.py
+      - id: p
+        env:
+          ALLOW: ${{ inputs.allow }}
+        run: |
+          if [ -n "$ALLOW" ]; then a='[]'; elif [ "$WATCH" = true ]; then a=$(python3 core/ui/gate/hold.py hash | python3 -c 'import json,sys; print(json.dumps(list(json.load(sys.stdin))))'); else a=$(python3 core/ui/gate/hold.py need --ledger "$RUNNER_TEMP/led"); fi
+          echo "검사할 앱: $a"; echo "apps=$a" >> "$GITHUB_OUTPUT"
+  check:
+    needs: plan
+    if: needs.plan.outputs.apps != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+        engine: [chromium, webkit]
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            /tmp/screen-gate-fonts
+          key: screen-gate-1.63.0-${{ matrix.engine }}
+      - name: 브라우저
+        run: |
+          npm i --prefix "$RUNNER_TEMP/pw" -s playwright@1.63.0
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps ${{ matrix.engine }} > /dev/null
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: 검사기 스스로 시험(짚으신 네 화면은 걸리고 멀쩡한 화면은 안 걸리는지)
+        run: node core/ui/gate/selftest.js --engine ${{ matrix.engine }}
+      - name: 지금 나가 있는 화면 받기(전부터 있던 곳과 견주기)
+        run: |
+          git clone -q --depth 1 -b screen-gate "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/led" || true
+          g="$RUNNER_TEMP/led/good/${{ matrix.app }}"; [ -d "$g" ] || g="$GITHUB_WORKSPACE"
+          echo "GOOD=$g" >> "$GITHUB_ENV"
+      - name: 검사
+        run: |
+          rc=0; node core/ui/gate/gate.js ${{ matrix.app }} --engine ${{ matrix.engine }} --part ${{ matrix.part }}/3 --good "$GOOD" --out "$RUNNER_TEMP/out" > "$RUNNER_TEMP/log.txt" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/log.txt"; [ -f "$RUNNER_TEMP/out/report.md" ] && head -c 60000 "$RUNNER_TEMP/out/report.md" >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" = 1 ] && echo "::error::화면이 겹치거나 잘린 곳이 새로 생김. 위 목록과 그림 묶음을 본다" || true
+          [ "$WATCH" = true ] || exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 화면-${{ matrix.app }}-${{ matrix.engine }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/out
+          retention-days: 5
+          compression-level: 1
+          if-no-files-found: ignore
+  record:
+    needs: [plan, check]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.apps != '[]'
+        with:
+          path: ${{ runner.temp }}/all
+      - name: 장부에 적기
+        env:
+          GATE_PARTS: "6"
+          ALLOW: ${{ inputs.allow }}
+          WHY: ${{ inputs.why }}
+          TOK: ${{ github.token }}
+          MAIN: ${{ github.ref == 'refs/heads/main' && '--main' || '' }}
+        run: |
+          R="https://x-access-token:$TOK@github.com/$GITHUB_REPOSITORY.git"; mkdir -p "$RUNNER_TEMP/all"
+          for i in 1 2 3 4 5; do
+            L="$RUNNER_TEMP/led$i"
+            git clone -q --depth 1 -b screen-gate "$R" "$L" || { git init -q -b screen-gate "$L"; git -C "$L" remote add origin "$R"; echo "화면 문의 장부. 손으로 고치지 않는다. 설명은 main의 core/ui/gate/README.md" > "$L/README.md"; }
+            cp "$L/good.json" "$RUNNER_TEMP/before.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/before.json"
+            if [ -n "$ALLOW" ]; then python3 core/ui/gate/hold.py allow "$ALLOW" --why "$WHY" --ledger "$L"; else python3 core/ui/gate/hold.py record "$RUNNER_TEMP/all" --ledger "$L" $MAIN; fi
+            cd "$L"; git config user.name "hangseokemail-spec"; git config user.email "hangseokemail-spec@users.noreply.github.com"
+            git add -A; git diff --cached --quiet && { cd - >/dev/null; break; }
+            git commit -qm "화면 문 $GITHUB_EVENT_NAME ${GITHUB_SHA:0:8}"; git push -q origin screen-gate && { cd - >/dev/null; break; }
+            cd - >/dev/null; sleep $((i * 4))
+          done
+          echo "LED=$L" >> "$GITHUB_ENV"; cmp -s "$L/good.json" "$RUNNER_TEMP/before.json" || echo "NEW=1" >> "$GITHUB_ENV"
+      - name: 막힌 것 알리기
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 core/ui/gate/tell.py --ledger "$LED" $([ "$WATCH" = true ] && echo --watch)
+      - name: 새로 통과한 화면 내보내기
+        if: env.NEW == '1' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-site.yml/dispatches" -f ref=main

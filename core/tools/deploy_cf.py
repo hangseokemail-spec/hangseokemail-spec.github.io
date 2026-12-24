@@ -257,6 +257,13 @@ def main():
 
 def build_and_deploy(a, site, tmpdirs):
     copy_tree(a.hub, site)
+    # 화면 문(12/24 석스님 "내보내기 전에 점검해"): 겹침·잘림 검사를 통과하지 못한 앱은 화면 코드만 앞 판으로 둔다. 자료는 그대로 나간다
+    sys.path.insert(0, os.path.join(a.hub, 'core/ui/gate'))
+    try:
+        import hold
+        hold.apply(site)
+    except Exception as e:  # noqa: BLE001
+        print(f'::warning::화면 문을 돌리지 못함(배포는 계속): {type(e).__name__}')
     # 석스 브리프 Chart 탭 종목 창: Picker 원본을 view.html로 복사(MOVED가 /chart/index.html을 넘김 쪽으로 덮기 전에 — 12/7 지휘 본부)
     _cv = os.path.join(site, 'chart', 'index.html')
     if os.path.isfile(_cv):
