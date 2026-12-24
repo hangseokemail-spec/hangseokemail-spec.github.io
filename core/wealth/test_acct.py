@@ -151,7 +151,7 @@ END = dt.datetime(2026, 12, 29, 16, 0, tzinfo=B.KST)
 buy = '2026-12-14'
 
 
-def world(trade):
+def world(trade, paid=1.0):
     """12/14 종가로 trade {티커: 원}만큼 산 계좌. 처음엔 원화 1천만 원."""
     c0 = 10_000_000
     held = {t: w / (BR[t][buy]['c'] * 1000) for t, w in trade.items()}
@@ -159,7 +159,7 @@ def world(trade):
     wr('db/accounts.json', {'accounts': [{'id': 'a1'}]})
     wr('db/daily/2026-12-10.json', {'date': '2026-12-10', 'accounts': {'a1': {'holdings': [], 'cash': {'KRW': c0}, 'updated': '2026-12-10T09:00+09:00'}}})
     wr('db/changes.jsonl', json.dumps({'ts': '2026-12-15T08:00+09:00', 'account': 'a1', 'fp_after': 'x', 'diff': [{'ticker': t, 'before': 0, 'after': q} for t, q in held.items()]}))
-    after = {'a1': {'holdings': [{'ticker': t, 'qty': q, 'avg': BR[t][buy]['c'], 'cur': 'USD'} for t, q in held.items()], 'cash': {'KRW': left}, 'updated': '2026-12-15T08:00+09:00'}}
+    after = {'a1': {'holdings': [{'ticker': t, 'qty': q, 'avg': BR[t][buy]['c'] * paid, 'cur': 'USD'} for t, q in held.items()], 'cash': {'KRW': left}, 'updated': '2026-12-15T08:00+09:00'}}
     wr('db/daily/2026-12-15.json', {'date': '2026-12-15', 'accounts': after})
     wr('db/holdings.json', {'accounts': after})
     wr('db/fills.jsonl', '')
@@ -184,6 +184,13 @@ ok('종목별 몫의 합 = 추천과 실제의 차이', abs(sum(y['diff'] for y 
 ok('기록이 짧으면 앞뒤를 말하지 않음', q['state'] == '기록 짧음' and q['ahead'] == '모름', (q['state'], q['n'], q['rec'], q['mine']))
 ok('처음 그대로 두었다면(전액 현금)은 제자리', set(q['keep']) == {100.0}, q['keep'])
 ok('지금 비중과의 차이', next(y for y in x['gap']['rows'] if y['t'] == 'BBB')['diff'] == -50.0)
+ok('다르게 든 기간이 나옴', {(y['t'], y['side'], y['to']) for y in q['apart']} == {('AAA', '덜 담음', None), ('BBB', '덜 담음', None), (A.CASH, '더 담음', None)}, q['apart'])
+ok('종가에 샀으면 산 값의 차이는 0', q['fill'] == {'day1': 0.0, 'after': 0.0}, q.get('fill'))
+q2 = world({'AAA': 2_000_000}, 1.01)['perf']
+ok('종가보다 1% 비싸게 산 것은 따로 적고 내 수익률은 그대로', abs(q2['fill']['day1'] + 1.0) < 0.03 and q2['mine'] == q['mine'], q2['fill'])
+wr('acct/purpose.json', {'accounts': {a: {'kind': 'us', 'line': '시험', 'items': [{'k': 'years', 'label': '기간', 'v': '10년', 'asked': False}]} for a in ('a1', 'a2')}})
+wr('acct/answers.jsonl', json.dumps({'id': 'x1', 'at': '2026-12-25T09:00+09:00', 'k': 'years', 'v': '20년', 'text': '20년', 'accounts': ['a1', 'a2']}, ensure_ascii=False))
+ok('한 번의 답이 여러 계좌에 들어가고 한 번만 반영', A.take_answers(L) == 1 and A.take_answers(L) == 0 and all(x['items'][0]['v'] == '20년' and x['items'][0]['asked'] for x in B.load(A.pj(L, 'purpose.json'))['accounts'].values()))
 v = A.build(L, B.HUB, now=END, bars={})
 ok('시세가 없어도 화면 자료는 나옴', v['accounts']['a1']['gap']['rows'] == [] and v['accounts']['a1']['perf']['state'] == '시작 전')
 wr('acct/log.jsonl', open(os.path.join(L, 'wealth/acct/log.jsonl')).read().replace('"w": 50', '"w": 40'))

@@ -202,7 +202,7 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
     at = [dt.datetime.fromisoformat(k + 'T15:30').replace(tzinfo=B.KST) for k, _, _ in clk]
     for st in apply_until(at[0]):
         q.update({t: n for t, (_, n) in st[2].items()})
-    out, unknown, by = {'base': [], 'flow': [], 'pnl': [], 'lo': [], 'hi': []}, [], {}
+    out, unknown, by = {'base': [], 'flow': [], 'pnl': [], 'lo': [], 'hi': [], 'edge': []}, [], {}   # edge = 실제로 사고판 값과 그날 종가의 차이(값을 아는 매매만)
 
     def val(t, i, f='a'):
         k, u, settled = clk[i]
@@ -219,7 +219,7 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
             break
         base = sum(n * val(t, i - 1) for t, n in q0.items() if n > 0)
         got = {t: n * (val(t, i) - val(t, i - 1)) for t, n in q0.items() if n > 0}
-        lo = hi = flow = 0.0
+        lo = hi = flow = edge = 0.0
         for ts, seen, mv, key in moves:
             for t, (old, new) in mv.items():
                 k = 1 if is_kr(t) else fxs[clk[i][1]]
@@ -240,11 +240,13 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
                         hi += b
                     unknown.append({'account': book['id'], 'ticker': t, 'side': 'sell' if dq < 0 else 'buy', 'qty': abs(dq), 'from': seen.isoformat()[:10], 'to': ts.isoformat()[:10], 'capture': key})
                 got[t] = got.get(t, 0) + dq * (end - p * k)
+                edge += dq * (end - p * k) if known else 0
                 got['비용'] = got.get('비용', 0) - abs(dq) * p * k * COST
                 flow += dq * p * k
                 q[t] = new
         out['base'].append(round(base))
         out['flow'].append(round(flow))
+        out['edge'].append(round(edge))
         out['pnl'].append(round(sum(got.values())))
         for t, x in got.items():
             by.setdefault(t, {})[i - 1] = round(x)
@@ -413,6 +415,7 @@ def build(L, hub, now=None, fetch=True, bars=None):
     for a, b in books.items():
         r, un = account_rows(b, avgs.get(a) or [], fills, bars, clk, fxs)
         ask += un
+        r.pop('edge')      # 계좌별 추천(acct.py)만 씀
         acc.append({'id': a, **r})
     us_days = sorted(d for d in bars.get('SPY') or {} if min(starts) <= d <= clk[-1][1])
 
