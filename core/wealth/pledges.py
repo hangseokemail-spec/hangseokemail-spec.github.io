@@ -28,6 +28,7 @@ import wbase as B  # noqa: E402
 
 EST_DAYS = 4          # 이익 추정 자료가 이보다 묵으면 모름
 CLOSE_DAYS = 5        # 마지막 종가가 이보다 묵으면 모름(연휴 포함)
+GRACE_D = 7           # 새로 산 것이 확인된 종목에 약정을 적을 말미(일). 그 안에는 편지로만 알림
 LATE_H = 6            # 장이 끝나고 이만큼 지났는데 그날 종가가 없으면 모름
 NAME = r'[A-Z0-9][A-Z0-9.^=-]*'
 OPS = {'>': lambda a, b: a > b, '>=': lambda a, b: a >= b, '<': lambda a, b: a < b, '<=': lambda a, b: a <= b}
@@ -57,13 +58,26 @@ def day(s):
     return dt.date.fromisoformat(str(s)[:10])
 
 
-def handled_error(b, today=None):
+def K(t):
+    """티커를 한 모양으로. 약정의 BRK.B와 보유의 BRK-B는 같은 회사다."""
+    return str(t).strip().upper().replace('.', '-')
+
+
+def after(a, b):
+    """때 a가 b보다 뒤인가. 둘 다 시각까지 적혔으면 시각으로, 하나라도 날짜뿐이면 날짜로 견준다."""
+    if len(str(a)) > 10 and len(str(b)) > 10:
+        a, b = (x if x.tzinfo else x.replace(tzinfo=B.KST) for x in (dt.datetime.fromisoformat(str(t)) for t in (a, b)))
+        return a > b
+    return day(a) > day(b)
+
+
+def handled_error(b, now=None):
     """이미 다뤘다는 표시(handled)가 틀렸나 → 틀린 점. 틀리면 그 표시만 없는 것으로 보고 조건은 그대로 잰다."""
     h = b.get('handled') if isinstance(b, dict) else None
     if h is None:
         return ''
     try:
-        if day(h['at']) > day(h['until']) or today and day(h['at']) > today:
+        if after(h['at'], h['until']) or now and after(h['at'], now):
             return 'handled의 날짜가 앞날이거나 뒤바뀜'
         return '' if str(h.get('by') or '').strip() else 'handled에 근거(by)가 없음'
     except (KeyError, TypeError, ValueError, AttributeError):
@@ -104,7 +118,7 @@ def _shape(b):
         count = [x[k] for k in ('days', 'ma') if k in x]
         if 'value' in NEED[ty].split() and num(x.get('value')) is None or any(num(n) is None or n < 1 or n != int(n) for n in count):
             bad.append(f'{ty}: 숫자가 아니거나 1보다 작은 칸이 있음')
-        if any(not isinstance(x.get(k), str) for k in ('axis', 'id', 'is', 'account') if k in NEED[ty].split()) or ty == 'weight' and not (isinstance(x.get('tickers'), list) and len({str(t) for t in x['tickers']}) == len(x['tickers'])):
+        if any(not isinstance(x.get(k), str) for k in ('axis', 'id', 'is', 'account') if k in NEED[ty].split()) or ty == 'weight' and not (isinstance(x.get('tickers'), list) and len({K(t) for t in x['tickers']}) == len(x['tickers'])):
             bad.append(f'{ty}: 이름이 글자(겹치지 않는 목록)가 아님')
         if any(not isinstance(t, str) or not re.fullmatch(NAME, t) for t in [x[k] for k in ('ticker', 'vs') if k in x] + (x['tickers'] if ty == 'weight' and isinstance(x.get('tickers'), list) else [])):
             bad.append(f'{ty}: 티커가 아닌 것이 있음')
@@ -127,6 +141,14 @@ def straight(F, t, r):
         if gone:
             raise Unknown(f'{t} {gone[-1]} 종가가 빠짐')
     return [c for _, c in r]
+
+
+def young(F, t, r, n):
+    """n일치 종가가 없는 것이 상장한 지 얼마 안 돼서인가. 전에 더 앞날의 종가를 본 적이 있으면 자료의 앞부분이 사라진 것이다."""
+    seen = (F.get('first') or {}).get(t)
+    if seen and r[0][0] > seen:
+        raise Unknown(f'{t} {seen}부터 있던 종가의 앞부분이 사라짐')
+    return (F['today'] - day(r[0][0])).days < n * 2
 
 
 def bars(F, t):
@@ -167,6 +189,8 @@ def one(x, F):
         n, r = int(x.get('days') or 1), bars(F, x['ticker'])
         if len(r) < n:
             raise Unknown(f'종가가 {len(r)}일치뿐')
+        if len(r) < n + 251:
+            young(F, x['ticker'], r, n)
         r = straight(F, x['ticker'], r[-n - 251:])
         dd = [(X(r[i]) / X(max(r[max(0, i - 251):i + 1])) - 1) * 100 for i in range(len(r) - n, len(r))]
         return all(d <= -abs(X(v)) for d in dd), f'고점보다 {float(dd[-1]):.1f}%'
@@ -174,7 +198,7 @@ def one(x, F):
         n, r = int(x['ma']), bars(F, x['ticker'])
         if len(r) < n:
             straight(F, x['ticker'], r)      # 가운데 빠진 날이 있으면 새로 상장한 것이 아니라 자료가 빈 것
-            raise (NotYet if (F['today'] - day(r[0][0])).days < n * 2 else Unknown)(f'상장한 지 {len(r)}거래일이라 {n}일선이 아직 없음')
+            raise (NotYet if young(F, x['ticker'], r, n) else Unknown)(f'상장한 지 {len(r)}거래일이라 {n}일선이 아직 없음')
         r = straight(F, x['ticker'], r[-n:])
         m = sum(map(X, r)) / n
         return op(X(r[-1]), m), f'종가 {r[-1]:g} · {n}일선 {float(m):.2f}'
@@ -218,7 +242,7 @@ def one(x, F):
     if len({t.isdigit() or t[:1].isdigit() for t in rows}) > 1:
         raise Unknown('달러와 원이 섞인 계좌라 비중을 셀 수 없음')
     val = {t: X(q) * X(bars(F, t)[-1][1]) for t, q in rows.items()}
-    w = sum(val.get(t, 0) for t in x['tickers']) / sum(val.values()) * 100
+    w = sum(val.get(K(t), 0) for t in x['tickers']) / sum(val.values()) * 100
     return op(w, X(v)), f'비중 {float(w):.1f}% (현금 빼고)'
 
 
@@ -283,18 +307,25 @@ def facts(L, hub, want, now):
     return {'today': now.date(), 'open': is_open, 'last': last,
             'bars': got, 'est': e.get('data') or {}, 'est_at': at,
             'axes': (B.load(os.path.join(hub, 'core', 'thesis', 'status.json'), {}) or {}).get('axes') or {},
-            'hold': {a: {t: r['qty'] for t, r in v.items()} for a, v in B.holdings(L).items()}}
+            'hold': {a: {t: r['qty'] for t, r in v.items()} for a, v in books(L).items()}}
+
+
+def books(L):
+    """장부의 보유 → {계좌: {티커: 줄}}. 티커는 한 모양으로."""
+    return {a: {K(t): r for t, r in v.items()} for a, v in B.holdings(L).items()}
 
 
 def cards(L, held):
-    """들고 있는 종목의 약정들 → [(파일 이름, 약정)]. 읽지 못한 파일은 약정 자리에 None."""
-    out = []
+    """들고 있는 종목의 약정들 → [(파일 이름, 약정)]. 읽지 못하거나 파일 이름과 다른 티커가 적힌 것은 약정 자리에 None."""
+    out, held = [], {K(t) for t in held}
     for f in sorted(glob.glob(os.path.join(L, 'wealth', 'why', '*.json'))):
         j, n = B.load(f, None), os.path.basename(f)[:-5]
         if not isinstance(j, dict) or not isinstance(j.get('ticker'), str):
             if not n.startswith('_'):
                 out.append((n, None))
-        elif j.get('ticker') in held and not n.startswith('_'):
+        elif K(n) in held and K(j['ticker']) != K(n):
+            out.append((n, None))
+        elif K(j['ticker']) in held and not n.startswith('_'):
             out.append((n, j))
     return out
 
@@ -312,18 +343,33 @@ def tickers(js, hold):
     return s
 
 
-def measure(L, hub, now, F=None):
-    H = B.holdings(L)
+def measure(L, hub, now, F=None, mem=None):
+    """mem = 회차를 넘어 기억할 것(run이 상태 파일에 적음): first 종목마다 본 가장 앞날의 종가, pairs 계좌와 종목을 처음 본 날('' = 재기 시작할 때부터 있던 것), had 약정을 재던 종목, void 앞날이 적혀 버린 표시."""
+    mem = {} if mem is None else mem
+    H = books(L)
     held = B.held_tickers(H)
     cs = cards(L, held)
     F = F or facts(L, hub, tickers([j for _, j in cs], H), now)
-    rows, bad, used = [], [], {}
-    for t in sorted(set(held) - {j['ticker'] for _, j in cs if j}):
-        bad.append({'ticker': t, 'why': NONE, 'accounts': held[t]})      # 새로 산 종목은 아직 없을 수 있어 안내는 멈추지 않고 편지로만
+    F, first = {**F, 'first': mem.get('first') or {}}, dict(mem.get('first') or {})
+    for t, r in F['bars'].items():
+        if r:
+            first[t] = min(first.get(t, r[0][0]), r[0][0])
+    pairs, seen = mem.get('pairs'), {}
+    for t, x in held.items():
+        for a in x:
+            seen[f'{a}|{t}'] = (pairs or {}).get(f'{a}|{t}', '' if pairs is None else now.date().isoformat())
+    mem.update(first=first, pairs={**(pairs or {}), **seen})
+    rows, bad, used, lost = [], [], {}, set(mem.get('had') or [])
+    for t in sorted(set(held) - {K(j['ticker']) for _, j in cs if j} - {K(n) for n, j in cs if not j}):
+        late = [a for a in held[t] if t in lost or not (d := seen[f'{a}|{t}']) or (now.date() - day(d)).days > GRACE_D]
+        if late:
+            bad.append({'ticker': t, 'why': GONE if t in lost else NONE, 'accounts': late, 'blind': True})
+        if len(late) < len(held[t]):      # 새로 산 것이 확인된 계좌만 말미를 줌. 추천을 나눠 사는 중에 막히지 않게
+            bad.append({'ticker': t, 'why': f'새로 산 종목에 약정이 없음({GRACE_D}일 안에 적음)', 'accounts': [a for a in held[t] if a not in late]})
     everyone = sorted({a for x in held.values() for a in x})
     for n, j in cs:
         if j is None or not isinstance(j.get('breaks'), list) or not j['breaks']:
-            bad.append({'ticker': n, 'why': '약정 파일을 읽지 못하거나 깨지는 조건이 없음', 'blind': True, 'accounts': held.get(j['ticker'] if j else n) or everyone})
+            bad.append({'ticker': n, 'why': '약정 파일을 읽지 못하거나 깨지는 조건이 없음', 'blind': True, 'accounts': held.get(K(j['ticker'] if j else n)) or everyone})
             continue
         for b in j['breaks']:
             r = judge(b, F)
@@ -331,9 +377,13 @@ def measure(L, hub, now, F=None):
             rid = hashlib.sha256(json.dumps([n, text, *[b.get(k) for k in ('verify', 'hand')]] if isinstance(b, dict) else [n, str(b)], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]      # 문장이 같아도 재는 것이 다르면 다른 줄
             used[rid] = used.get(rid, 0) + 1
             rid += f'-{used[rid]}' if used[rid] > 1 else ''
-            wrong = handled_error(b, now.date())
+            wrong, mark = handled_error(b, B.stamp(now)), hashlib.sha256(json.dumps([rid, b.get('handled') if isinstance(b, dict) else None], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
+            if mark in (mem.get('void') or []):
+                wrong = '앞날로 잘못 적었던 handled를 고치지 않음'
+            elif wrong and not handled_error(b):      # 앞날이라는 것만 틀림. 그날이 와도 저절로 살아나지 않게 기억함
+                mem.setdefault('void', []).append(mark)
             h = b.get('handled') if isinstance(b, dict) and not r.get('broken') and not wrong else None
-            rows.append({'id': rid, 'ticker': j['ticker'], 'accounts': held[j['ticker']], 'state': j.get('state') or '초안', 'text': text, **r,
+            rows.append({'id': rid, 'ticker': K(j['ticker']), 'accounts': held[K(j['ticker'])], 'state': j.get('state') or '초안', 'text': text, **r,
                          **({'handled': h} if h and now.date() <= day(h['until']) else {})})
             if r.get('broken'):
                 bad.append({'ticker': j['ticker'], 'why': f'{text}: {r["now"]}'})
@@ -343,7 +393,7 @@ def measure(L, hub, now, F=None):
 
 
 def hits(L):
-    """약정에 닿은 기록 → ([{hit 번호, id 약정, ticker, accounts 그때 들고 있던 계좌, at, text, now, told, done}], 온전한가). 덧붙이기만 하는 파일이라 읽지 못하는 줄이 있으면 온전하지 않다."""
+    """약정에 닿은 기록 → ([{hit 번호, id 약정, ticker, accounts 그때 들고 있던 계좌, at, text, now, told, done}], 온전한가). 덧붙이기만 하는 파일이라 읽지 못하는 줄이 있거나, 상태 파일에 적어 둔 수보다 줄이 적으면(파일이 사라지거나 잘림) 온전하지 않다."""
     out, whole, p = {}, True, os.path.join(L, *HITS)
     try:
         with open(p, encoding='utf-8') as f:
@@ -360,10 +410,11 @@ def hits(L):
         pass
     except (OSError, ValueError, KeyError, TypeError):
         whole = False
-    return list(out.values()), whole
+    want = (B.load(os.path.join(L, 'wealth', 'turn', 'pledge_state.json'), {}) or {}).get('hits') or 0
+    return list(out.values()), whole and len(out) >= want
 
 
-V, NONE = 2, '약정이 없음'
+V, NONE, GONE = 2, '약정이 없음', '재던 약정 파일이 사라짐'
 HITS = ('wealth', 'turn', 'pledge_hits.jsonl')
 
 
@@ -371,7 +422,7 @@ def track(o, r):
     """앞 상태 o에 이번에 잰 것 r을 이어 붙인다 → (줄, 이번에 새로 닿았나). live = 지금 닿아 있고 아직 다루지 않음."""
     was = o.get('live', False)
     if r['ok'] is None:      # 잠깐 못 잰 사이에 풀린 것으로 보지 않음
-        return {**r, 'live': was, **({'since': o['since']} if o.get('since') else {})}, False
+        return {**r, 'live': was, **{k: o[k] for k in ('since', 'touch') if o.get(k)}}, False
     r = {**r, 'live': bool(r['ok'] and not r.get('handled')), **({'touch': True} if r['ok'] else {})}
     if r['ok'] and o.get('touch') and o.get('since'):
         r['since'] = o['since']
@@ -384,35 +435,42 @@ def run(L, hub, now=None, dry=False, F=None):
     p = os.path.join(L, 'wealth', 'turn', 'pledge_state.json')
     past = B.load(p, {}) or {}
     old = {r['id']: r for r in past.get('rows') or []}
-    rows, bad = measure(L, hub, now, F)
-    had = {r['ticker'] for r in old.values()} | {b['ticker'] for b in past.get('bad') or [] if b.get('gone')}
-    for b in bad:      # 재던 약정이 파일째 사라짐. 새로 산 종목에 아직 약정이 없는 것과 다름
-        if b['why'] == NONE and b['ticker'] in had:
-            b.update(why='재던 약정 파일이 사라짐', gone=True, blind=True)
+    mem = {k: past[k] for k in ('first', 'pairs', 'void', 'had') if k in past}
+    mem['had'] = sorted({K(r['ticker']) for r in old.values()} | {K(b['ticker']) for b in past.get('bad') or [] if b.get('blind') and b.get('why') != NONE} | set(mem.get('had') or []))
+    rows, bad = measure(L, hub, now, F, mem)
     fresh, done = [], {r['text'] for r in rows if r.get('handled') or r['ok']}
     if past.get('v') != V:      # 앞 모양의 상태에 닿음으로 적힌 것은 회의가 봤는지 알 수 없으니 기록으로 옮김
         fresh = [{'hit': f"{r['id']}-{now:%Y%m%d%H%M%S}", 'at': B.stamp(now), **{k: r.get(k) or '' for k in ('id', 'ticker', 'text', 'now')}, 'accounts': r.get('accounts') or []} for r in old.values() if r.get('ok') is True and r.get('text') not in done]
+        for r in old.values():      # 지금도 닿아 있는 것은 아래에서 새로 닿은 것으로 적히게
+            r.pop('live', None)
+    said, whole = hits(L)
     for i, r in enumerate(rows):
         rows[i], new = track(old.get(r['id']) or {}, r)
         if new:
             fresh.append({'hit': f"{r['id']}-{now:%Y%m%d%H%M%S}", 'at': B.stamp(now), **{k: r[k] for k in ('id', 'ticker', 'accounts', 'text', 'now')}})
         if rows[i].get('touch'):
             rows[i].setdefault('since', B.stamp(now))
+        if whole and rows[i].get('live') and not new:      # 닿아 있는 동안 그 종목을 새로 산 계좌에도 따로 한 줄
+            told = {a for h in said if h['id'] == r['id'] and not h.get('done') and not after(rows[i].get('since') or h['at'], h['at']) for a in h['accounts']}
+            more = [a for a in r['accounts'] if a not in told]
+            if more:
+                fresh.append({'hit': f"{r['id']}-{now:%Y%m%d%H%M%S}", 'at': B.stamp(now), **{k: r[k] for k in ('id', 'ticker', 'text', 'now')}, 'accounts': more})
     dark = [r for r in rows if r.get('blind') and not r.get('broken') and not r.get('handled')]
-    said, whole = hits(L)
     new = [h for h in said if not h['told']] + fresh
     if not whole:
-        bad.append({'ticker': '', 'why': '닿은 기록(wealth/turn/pledge_hits.jsonl)에 읽지 못하는 줄이 있음. 깃의 앞 판에서 되살림'})
+        bad.append({'ticker': '', 'why': '닿은 기록(wealth/turn/pledge_hits.jsonl)이 사라졌거나 읽지 못하는 줄이 있음. 깃의 앞 판에 있던 줄을 지금 파일 앞에 붙여 되살림'})
     if not dry:
         for h in fresh:      # 상태보다 먼저 적음. 여기서 멈추면 다음 회차에 한 번 더 적힐 뿐 빠지지 않음
             B.append_jsonl(os.path.join(L, *HITS), h)
-        B.write(p, {'v': V, 'at': B.stamp(now), 'rows': rows, 'bad': bad}, mode=0o644)
+        B.write(p, {'v': V, 'at': B.stamp(now), 'rows': rows, 'bad': bad, 'hits': max(past.get('hits') or 0, len(said)) + len(fresh), **mem}, mode=0o644)
+        if not whole:
+            B.task_file(hub, 'hq', f'자산관리사-약정기록깨짐-{now:%Y%m%d}', B.alarm_body('약정에 닿은 기록이 사라졌거나 깨져 매수 안내를 모두 멈춤', '장부 wealth/turn/pledge_hits.jsonl을 깃의 앞 판과 견줘 빠진 줄을 지금 파일 앞에 붙임', now), now)
         say = '장부 wealth/turn/pledge_state.json'
         if new and whole:      # 공개 편지라 종목 이름은 적지 않음. 편지를 못 쓰면 told가 남지 않아 풀린 뒤에도 다음 회차에 다시 씀
             B.task_file(hub, 'hq', f'자산관리사-약정닿음-{new[0]["hit"]}', B.alarm_body(f'약정 조건 {len(new)}개에 새로 닿음', '장부 wealth/turn/pledge_hits.jsonl의 마지막 줄들을 보고, 숫자를 둘째 원천으로 확인한 뒤 그 계좌의 협의체를 엶(acct_watch.py open). 휴대폰 알림은 나가지 않았고, 사고파는 것은 협의체만 정함. 이미 다룬 조건이면 그 약정 줄에 handled를 적음', now), now)
             B.append_jsonl(os.path.join(L, *HITS), {'told': [h['hit'] for h in new], 'at': B.stamp(now)})
         seen = {r['id']: r['handled']['at'] for r in rows if r.get('handled')}
-        over = [h['hit'] for h in said if not h.get('done') and h['id'] in seen and day(h['at']) <= day(seen[h['id']])]
+        over = [h['hit'] for h in said if not h.get('done') and h['id'] in seen and not after(h['at'], seen[h['id']])]
         if over and whole:
             B.append_jsonl(os.path.join(L, *HITS), {'done': over, 'at': B.stamp(now)})
         if bad:

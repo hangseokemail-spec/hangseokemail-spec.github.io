@@ -95,7 +95,7 @@ with tempfile.TemporaryDirectory() as d:
     for c in ({'ticker': 'AAA', 'breaks': []}, {'ticker': 'AAA', 'breaks': 1}, []):
         put(c)
         P.tickers([j_ for _, j_ in P.cards(L, {'AAA': ['a1']})], {})
-        ok([b['accounts'] for b in P.measure(L, hub, now(24), F)[1] if b.get('blind')] == [['a1']], f'깨진 약정 파일: {c}')
+        ok([b['accounts'] for b in P.measure(L, hub, now(24), F)[1] if b.get('blind') and b['ticker'] == 'AAA'] == [['a1']], f'깨진 약정 파일: {c}')
     sp0 = os.path.join(L, 'wealth/turn/pledge_state.json')
     os.path.exists(sp0) and os.remove(sp0)
     put(card)
@@ -103,7 +103,7 @@ with tempfile.TemporaryDirectory() as d:
     os.remove(os.path.join(L, 'wealth/why/AAA.json'))
     for h in (16, 17):
         P.run(L, hub, now(24, h), F=F)
-        ok([b['ticker'] for b in json.load(open(sp0))['bad'] if b.get('blind')] == ['AAA'], '재던 약정이 사라짐')
+        ok([b['ticker'] for b in json.load(open(sp0))['bad'] if b.get('blind') and b['why'] == P.GONE] == ['AAA'], '재던 약정이 사라짐')
     os.remove(sp0)
 
     # 재지 못한 것도 알림에 셈
@@ -179,6 +179,91 @@ with tempfile.TemporaryDirectory() as d:
     with open(hf, 'a') as f:
         f.write('{\n')
     ok(not P.hits(L)[1] and any('pledge_hits' in b['why'] for b in P.run(L, hub, now(24, 4), F=calm)[1]), '기록이 깨지면 드러남')
+
+# 아스트라 5차에서 드러난 길
+with tempfile.TemporaryDirectory() as d:
+    L, hub = os.path.join(d, 'L'), os.path.join(d, 'hub')
+    for x in ('wealth/why', 'wealth/db'):
+        os.makedirs(os.path.join(L, x))
+    sp, hf = os.path.join(L, 'wealth/turn/pledge_state.json'), os.path.join(L, *P.HITS)
+    own = lambda **k: json.dump({'accounts': {a: {'rows': [{'ticker': t, 'qty': 1} for t in ts]} for a, ts in k.items()}}, open(os.path.join(L, 'wealth/db/holdings.json'), 'w'))   # noqa: E731
+    put = lambda c, n='AAA': json.dump(c, open(os.path.join(L, f'wealth/why/{n}.json'), 'w'))   # noqa: E731
+    go = lambda day, h=9, f=F: P.run(L, hub, dt.datetime(2026, 12, day, h, tzinfo=B.KST), F=f)   # noqa: E731
+    state = lambda: json.load(open(sp))   # noqa: E731
+    blind = lambda: {(b['ticker'], a) for b in state()['bad'] if b.get('blind') for a in b['accounts']}   # noqa: E731
+    calm = {**F, 'est': {'AAA': E(current=1, **{'30daysAgo': 1})}}
+    card = {'ticker': 'AAA', 'breaks': [br([eps('AAA')])]}
+    own(a1=['AAA'])
+    put(card)
+    os.makedirs(os.path.dirname(sp))
+    go(20)
+    s_ = state()
+    [s_.pop(k) for k in ('v', 'hits', 'pairs', 'first', 'had')]
+    json.dump(s_, open(sp, 'w'))
+    os.remove(hf)
+    go(20, 10)
+    ok([x['accounts'] for x in P.hits(L)[0]] == [['a1']] and P.hits(L)[1], '앞 판에서 닿아 있던 것은 새 판의 기록으로 넘어옴')
+    own(a1=['AAA'], a2=['AAA'])
+    go(20, 11)
+    go(20, 12)
+    ok([x['accounts'] for x in P.hits(L)[0]] == [['a1'], ['a2']] and len({x['hit'] for x in P.hits(L)[0]}) == 2, '닿아 있는 동안 새로 산 계좌에도 한 번 따로 적음')
+    keep = open(hf).read()
+    os.remove(hf)
+    ok(not P.hits(L)[1], '닿은 기록이 사라지면 온전하지 않음')
+    go(20, 13)
+    go(20, 14)
+    ok(not P.hits(L)[1] and any('기록깨짐' in f for f in os.listdir(os.path.join(hub, 'core/signal/hq/inbox'))), '다음 회차가 돌아도 저절로 정상이 되지 않고 알림')
+    open(hf, 'w').write(keep)
+    ok(P.hits(L)[1], '되살리면 풀림')
+
+    # 약정이 없는 종목 — 처음부터 있던 것은 멈추고, 새로 산 것이 확인된 계좌만 말미를 줌
+    os.remove(sp)
+    own(a1=['AAA', 'BBB'])
+    go(20, 15, calm)
+    ok(blind() == {('BBB', 'a1')}, '재기 시작할 때부터 약정이 없으면 멈춤')
+    own(a1=['AAA', 'BBB'], a2=['BBB', 'CCC'])
+    go(20, 16, calm)
+    ok(blind() == {('BBB', 'a1')} and any('새로 산' in b['why'] and b['accounts'] == ['a2'] for b in state()['bad']), '새로 산 계좌는 말미 안에는 편지로만')
+    go(28, 9, {**calm, 'today': dt.date(2026, 12, 28)})
+    ok(blind() >= {('BBB', 'a2'), ('CCC', 'a2')}, '말미가 지나면 멈춤')
+    own(a1=['AAA'], a2=[])
+    put([])
+    go(28, 10, calm)
+    os.remove(os.path.join(L, 'wealth/why/AAA.json'))
+    go(28, 11, calm)
+    ok(blind() == {('AAA', 'a1')} and P.GONE in str(state()['bad']), '깨진 약정 파일을 지워도 풀리지 않음')
+    put({**card, 'ticker': 'AAB'})
+    go(28, 12, calm)
+    ok(blind() == {('AAA', 'a1')}, '파일 이름과 다른 티커가 적힌 약정')
+    os.remove(os.path.join(L, 'wealth/why/AAA.json'))
+
+    own(a1=['BRK-B'])
+    put({'ticker': 'BRK.B', 'breaks': [br([cl('AAA', '<', 1)])]}, 'BRK-B')
+    os.remove(sp)
+    go(20, 9, calm)
+    ok(not blind() and [r['ticker'] for r in state()['rows']] == ['BRK-B'], '점과 붙임표는 같은 회사')
+    os.remove(os.path.join(L, 'wealth/why/BRK-B.json'))
+
+    # 앞날이 적힌 표시는 그날이 와도 저절로 살아나지 않음 · 시각까지 견줌
+    own(a1=['AAA'])
+    os.remove(sp)
+    mark = lambda at: put({**card, 'breaks': [br([eps('AAA')], handled={'at': at, 'until': '2027-01-05', 'by': 'x'})]})   # noqa: E731
+    mark('2026-12-23')
+    go(22, 9)
+    go(23, 9)
+    ok('handled' not in state()['rows'][0], '앞날로 잘못 적은 표시')
+    mark('2026-12-23T20:00:00+09:00')
+    go(23, 10)
+    ok('handled' not in state()['rows'][0], '같은 날 뒤 시각도 앞날')
+    mark('2026-12-23T09:30:00+09:00')
+    go(23, 11)
+    ok(state()['rows'][0].get('handled') and all(h.get('done') == (h['at'] <= '2026-12-23T09:30') or not h.get('done') for h in P.hits(L)[0]), '바로 적으면 받아들임')
+    young = {**F, 'bars': {'AAA': run_of([100, 90, 80])}}
+    put({'ticker': 'AAA', 'breaks': [br([{'type': 'ma', 'ticker': 'AAA', 'ma': 50, 'op': '<'}])]})
+    go(24, 9, young)
+    a_ = state()['rows'][0].get('blind')
+    go(24, 10, {**F, 'bars': {'AAA': run_of([90, 80])}})
+    ok(not a_ and state()['rows'][0].get('blind'), '종가 앞부분이 사라진 것은 새로 상장한 것이 아님')
 
 # 1.0 → 0.8은 정확히 −20%, 100 → 80도
 edge = {**F, 'est': {'AAA': E(current=.8, **{'30daysAgo': 1.0})}, 'bars': {'AAA': run_of([100, 80])}}
