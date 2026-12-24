@@ -1532,7 +1532,8 @@
    "commit": {
     "paths": [
      "pb/future/log",
-     "pb/future/dist"
+     "pb/future/dist",
+     "pb/future/px.json"
     ],
     "message": "석스 콜 두 답 기록 {kst_date} {kst_hm}(서버)",
     "theirs": true
@@ -1583,11 +1584,15 @@
    "late_ok_min": 180,
    "cmd": [
     "python3 core/pb/board.py build",
-    "python3 core/pb/evo/arena.py || echo '비중 후보 채점 실패(점수판은 그대로 올림)'"
+    "python3 core/pb/evo/arena.py || echo '비중 후보 채점 실패(점수판은 그대로 올림)'",
+    "python3 core/pb/extra.py || echo '화면 근거 자료 실패(앞 것을 그대로 둠)'",
+    "python3 core/pb/future.py || echo '미래 탭 자료 실패(앞 것을 그대로 둠)'"
    ],
    "commit": {
     "paths": [
      "pb/board.json",
+     "pb/extra.json",
+     "pb/future.json",
      "pb/evo.json",
      "core/pb/evo/log"
     ],
