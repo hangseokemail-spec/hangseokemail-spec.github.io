@@ -1,11 +1,15 @@
 (function () {
   'use strict';
   const { Game, SHAPES, W, H, TOP, R, masks } = KK, $ = s => document.querySelector(s), app = $('#app'), cv = $('#cv'), g2 = cv.getContext('2d');
-  const VER = 'v0.9', KEY = 'kkook2', FAB = 'img/fabric.jpg';
+  const VER = 'v1.0', FAB = 'img/fabric.jpg';
   const HERO = { sheep: { n: '솜이', d: '꼬옥 타임에 빈칸 넷을 솜으로 메워요', f: 9 }, heron: { n: '싹둑이', d: '꼬옥 타임에 막힌 곳을 잘라 줘요', f: 5 }, dragon: { n: '뜨끈이', d: '꼬옥 타임에 세 줄기를 꾹 눌러요', f: 2 }, cat: { n: '실뭉이', d: '꼬옥 타임에 한 칸 실뭉치를 셋 줘요', f: 6 } };
   const blank = { at: 0, stars: {}, hero: 'sheep', best: 0, quilts: [], learn: {}, sfx: true, music: true, calm: false, day: {}, race: null, tech: {} };
-  let save = Object.assign({}, blank); try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+  // 이름표: 아이마다 진행을 따로 둔다. 첫 이름표는 예전부터 쓰던 칸(kkook2)을 그대로 쓰고, 이름은 이 기기 밖으로 나가지 않는다
+  const TAGS = [{ f: 3, d: '#1c2f57', n: '파랑' }, { f: 0, d: '#6d1512', n: '빨강' }, { f: 2, d: '#0b4a43', n: '초록' }, { f: 1, d: '#8a5a08', n: '노랑' }], slotKey = i => i ? 'kkook2.' + i : 'kkook2';
+  const read = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k) || '{}')); } catch (e) { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const tags = read('kkook.tags', { cur: 0, t: { 0: '' } }); if (!(tags.cur in tags.t)) { tags.cur = 0; tags.t[0] = tags.t[0] || ''; }
+  const fresh = () => JSON.parse(JSON.stringify(blank)), peekSlot = i => read(slotKey(i), fresh()), save = peekSlot(tags.cur), store = () => write(slotKey(tags.cur), save), tagName = i => tags.t[i] || TAGS[i].n + ' 이름표';
+  function wear(i) { const n = peekSlot(i); tags.cur = i; for (const k in save) delete save[k]; Object.assign(save, n); write('kkook.tags', tags); setCalm(); Snd.on.sfx = save.sfx; Snd.on.music = save.music; }
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches; const setCalm = () => FX.calm = reduce || save.calm; setCalm(); Snd.on.sfx = save.sfx; Snd.on.music = save.music;
   const S = Snd.S, buzz = p => { if (!FX.calm && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
 
@@ -363,9 +367,21 @@
     const go = () => begin({ stage: true, v, k: at % 8 }), rest4 = () => { click('#mp', map); click('#en', () => rounds(v, day)); click('#hr', heroes); click('#ql', quilts); click('#dy', techPage); };
     hillHome(go); rest4();
   }
+  function who() {
+    leave(); sky('title'); Snd.music('title'); const ids = Object.keys(tags.t).map(Number), free = [0, 1, 2, 3].find(i => !(i in tags.t));
+    page(`${BACK}<h2 style="margin-top:-40px">누가 놀까?</h2><div class="scroll"><div class="tags">${ids.map(i => { const q = i === tags.cur ? save : peekSlot(i), at = Math.min(39, q.at), n = Object.values(q.stars).reduce((a, b) => a + b, 0); return `<div class="tag"><button class="fab nm ${i === tags.cur ? 'sel' : ''}" data-i="${i}" style="--f:${TAGS[i].f};--d:${TAGS[i].d}"><img src="img/hero_${q.hero}_${i === tags.cur ? 'cheer' : 'idle'}.webp" alt=""><b></b><span>${KKW[Math.floor(at / 8)].name} ${at % 8 + 1}판 · 별 ${n}개</span></button><button class="ico pen" data-i="${i}" aria-label="이름 고치기"><svg viewBox="0 0 48 48"><path d="M12 36l3-10 16-16 7 7-16 16zM28 13l7 7"/></svg></button></div>`; }).join('')}${free === undefined ? '' : '<button id="add">+ 새 이름표</button>'}</div></div>`);
+    ov.querySelectorAll('.nm').forEach(b => { b.querySelector('b').textContent = tagName(+b.dataset.i); b.addEventListener('click', () => { wear(+b.dataset.i); home(); }); });
+    ov.querySelectorAll('.pen').forEach(b => b.addEventListener('click', () => rename(+b.dataset.i))); click('.back', home); click('#add', () => rename(free));
+  }
+  function rename(i) {
+    const old = i in tags.t; page(`${BACK}<h2 style="margin-top:-40px">${old ? '이름 고치기' : '새 이름표'}</h2><div class="nameit fab" style="--f:${TAGS[i].f};--d:${TAGS[i].d}"><input maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="이름"></div><p class="hint">이름은 이 기기에만 남아요.<br>비워 두면 「${TAGS[i].n} 이름표」가 돼요.</p><button class="fab" id="ok" style="--f:0;--d:#6d1512">좋아!</button>${old && Object.keys(tags.t).length > 1 ? '<button id="del">이 이름표 지우기</button>' : ''}`);
+    const inp = ov.querySelector('input'); inp.value = tags.t[i] || ''; const ok = () => { const set = { sfx: save.sfx, music: save.music, calm: save.calm }; tags.t[i] = inp.value.trim().slice(0, 6); if (old) { write('kkook.tags', tags); who(); } else { write(slotKey(i), Object.assign(fresh(), set)); wear(i); home(); } };
+    click('.back', who); click('#ok', ok); inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) ok(); });
+    const del = ov.querySelector('#del'); let sure = 0; if (del) del.addEventListener('click', () => { if (!sure++) { del.textContent = '별과 이불이 모두 사라져요. 한 번 더 누르면 지워요'; del.classList.add('sure'); return; } delete tags.t[i]; try { localStorage.removeItem(slotKey(i)); } catch (e) {} if (tags.cur === i) wear(Number(Object.keys(tags.t)[0])); else write('kkook.tags', tags); who(); });
+  }
   // 떠 있는 조각을 빈자리로 끌거나 누르면 바로 시작한다
   function hillHome(go) {
-    const p = page(`<h1><small>줄을 채우면 팡!</small>꼬옥!<small>이불공방</small></h1><div class="lay"><canvas></canvas></div><canvas id="pc"></canvas><button id="go">${save.at ? '이어서 놀기' : '놀기'}</button><div class="menu"><button class="fab" id="mp" style="--f:3;--d:#1c2f57">마을</button><button class="fab" id="en" style="--f:7;--d:#3c6a14">기록</button><button class="fab" id="hr" style="--f:6;--d:#3c1457">친구</button><button class="fab" id="ql" style="--f:1;--d:#8a5a08">이불장</button><button class="fab" id="dy" style="--f:2;--d:#0b4a43">기술</button></div>`); p.id = 'home'; p.className = 'pg hl';
+    const p = page(`<h1><small>줄을 채우면 팡!</small>꼬옥!<small>이불공방</small></h1><div class="lay"><canvas></canvas></div><canvas id="pc"></canvas><button id="go">${save.at ? '이어서 놀기' : '놀기'}</button><div class="menu"><button class="fab" id="mp" style="--f:3;--d:#1c2f57">마을</button><button class="fab" id="en" style="--f:7;--d:#3c6a14">기록</button><button class="fab" id="hr" style="--f:6;--d:#3c1457">친구</button><button class="fab" id="ql" style="--f:1;--d:#8a5a08">이불장</button><button class="fab" id="dy" style="--f:2;--d:#0b4a43">기술</button></div><button class="fab" id="who" style="--f:${TAGS[tags.cur].f};--d:${TAGS[tags.cur].d}"><img src="img/hero_${save.hero}_idle.webp" alt=""><b></b></button>`); p.id = 'home'; p.className = 'pg hl'; p.querySelector('#who b').textContent = tagName(tags.cur); click('#who', who);
     const s = cell, lay = p.querySelector('.lay'), c0 = lay.firstChild, pc = p.querySelector('#pc'), rows = [[2, 2, 5, null, null, 6, 4, 4], [1, 1, 1, 7, null, 6, 6, 1], [6, 5, 5, 7, null, 2, 2, 1]];
     c0.style.width = s * 8 + 'px'; c0.style.height = s * 3 + 'px'; const c = fit(c0, s * 8, s * 3); rows.forEach((l, y) => l.forEach((f, x) => { if (f === null) { c.save(); c.strokeStyle = 'rgba(255,240,214,.85)'; c.lineWidth = 2.4; c.setLineDash([6, 5]); c.beginPath(); c.roundRect(x * s + 3, y * s + 3, s - 6, s - 6, 8); c.stroke(); c.restore(); return; } const at = (a, b) => rows[b] && rows[b][a] === f; c.drawImage(Art.cell(f, (at(x, y - 1) ? 1 : 0) | (at(x + 1, y) ? 2 : 0) | (at(x, y + 1) ? 4 : 0) | (at(x - 1, y) ? 8 : 0)), x * s, y * s, s + .6, s + .6); }));
     const J = [[0, 0], [1, 0], [1, 1], [1, 2]]; pc.style.width = s * 2 + 'px'; pc.style.height = s * 3 + 'px'; Art.piece(fit(pc, s * 2, s * 3), J, masks(J), 0, 0, 0, s, 1, 'calm');
@@ -389,6 +405,6 @@
   function heroes() { page(`${BACK}<h2 style="margin-top:-40px">누구랑 만들까?</h2><div class="scroll"><div class="heroes">${Object.keys(HERO).map(h => `<button class="hero ${h === save.hero ? 'sel' : ''}" data-h="${h}"><img src="img/hero_${h}_${h === save.hero ? 'cheer' : 'idle'}.webp" alt=""><b>${HERO[h].n}</b><span>${HERO[h].d}</span></button>`).join('')}</div></div>`); click('.back', home); ov.querySelectorAll('.hero').forEach(b => b.addEventListener('click', () => { save.hero = b.dataset.h; store(); heroes(); })); }
   function quilts() { page(`${BACK}<h2 style="margin-top:-40px">내가 만든 이불</h2><div class="scroll">${save.quilts.length ? `<div class="quilts">${save.quilts.map(q => `<figure><canvas></canvas>${(KKW.find(w => w.id === q.w) || KKW[0]).name}</figure>`).join('')}</div>` : '<p style="text-align:center;margin-top:20vh">한 판을 깨면<br>여기에 이불이 걸려요</p>'}</div>`); click('.back', home); ov.querySelectorAll('.quilts canvas').forEach((c, i) => { const w = c.clientWidth || 160, h = w * 1.05; c.style.height = h + 'px'; flat(fit(c, w, h), save.quilts[i].l, w, h); }); }
 
-  const im = new Image(); im.onload = () => { sheet = im; layout(); if (new URLSearchParams(location.search).has('home') || save.at) home(); else begin({ stage: true, v: 0, k: 0 }); }; im.src = FAB; $('#ver').textContent = VER;
-  requestAnimationFrame(frame); window.__kk = { meta: () => meta, tech, get g() { return g; }, begin: m => begin(m), save, home, map, heroes, quilts, step: (n, dt = 1 / 60) => { }, get T() { return T; } };
+  const im = new Image(); im.onload = () => { sheet = im; layout(); if (Object.keys(tags.t).length > 1) who(); else if (new URLSearchParams(location.search).has('home') || save.at) home(); else begin({ stage: true, v: 0, k: 0 }); }; im.src = FAB; $('#ver').textContent = VER;
+  requestAnimationFrame(frame); window.__kk = { meta: () => meta, tech, get g() { return g; }, begin: m => begin(m), save, home, who, map, heroes, quilts, step: (n, dt = 1 / 60) => { }, get T() { return T; } };
 })();
