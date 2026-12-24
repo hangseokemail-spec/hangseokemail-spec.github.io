@@ -72,7 +72,7 @@ function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.
 const RY=()=>Y0-6*S,RX=i=>W>H?X0+(150+i*52)*S:Math.min(X0+(98+i*40)*S,W+99);
 addEventListener('resize',()=>{size();dirty=9});
 const CH={body:P('M-6 -3C8 -7 22 4 32 20C42 38 52 48 66 56C94 78 118 116 124 162C104 158 84 158 72 166C116 196 128 300 88 386C70 420 20 420 4 388C-40 336 -56 246 -34 186C-56 168 -58 130 -45 96C-40 60 -28 8 -6 -3Z'),
- crest:P('M66 56C94 78 118 116 124 162C104 158 84 158 72 166C54 136 50 92 66 56Z'),mouth:P('M-7 2C-27 38 -28 84 -6 112C0 119 8 120 14 114'),belly:P('M-34 186C-56 246 -40 336 4 388C30 400 20 330 2 290C-12 254 -16 214 -34 186Z')};
+ crest:P('M66 56C94 78 118 116 124 162C104 158 84 158 72 166C54 136 50 92 66 56Z'),mouth:P('M-7 2C-27 38 -31 80 -22 104C-19 112 -21 119 -27 123'),mouthG:P('M-7 2C-27 38 -28 84 -6 112C0 119 8 120 14 114'),mouthS:P('M-7 2C-27 38 -31 78 -26 98C-24 108 -31 118 -39 119'),belly:P('M-34 186C-56 246 -40 336 4 388C30 400 20 330 2 290C-12 254 -16 214 -34 186Z')};
 function hex(c){return[1,3,5].map(i=>parseInt(c.substr(i,2),16))}
 const dk=(c,k)=>{const a=hex(c);return`rgb(${a.map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k))})`};
 function tail(c,w){g.strokeStyle=c;g.lineCap='round';let px=70,py=372;for(let i=1;i<=46;i++){const k=i/46,a=-2.55+k*11.2,r=62*(1-k)**.9+5,x=132+Math.cos(a)*r,y=318+Math.sin(a)*r;if(i==1){px=84;py=338}g.lineWidth=mix(30,7,k)+w;g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke();px=x;py=y}}
@@ -96,14 +96,17 @@ function cham(n){g.save();g.translate(X0,Y0);g.scale(S*.82,S*.82);const q=slap;g
  // 삼킨 것이 목을 넘어간다
  if(gulp<1){const y=60+gulp*170;g.globalAlpha=1-gulp;el(-30+gulp*16,y,24,20);fill(dk(B,.3));g.globalAlpha=1}
  // 입
- const ch=st=='shoot'?1:0;g.strokeStyle=dk(cc,-.55);g.lineWidth=3.4;g.lineCap='round';g.stroke(CH.mouth);if(st!='idle'||L>2){el(0,5,12+ch*2,8);fill('#7c1636')}else{el(8,16,2.4);fill(dk(cc,-.5))}
- // 볼
- g.globalAlpha=.5+cl(q)*.5;el(-22,104,11+q*7,9+q*6);fill('#ff7d8b');g.globalAlpha=1;
+ const ch=st=='shoot'?1:0;g.strokeStyle=dk(cc,-.55);g.lineWidth=3.4;g.lineCap='round';g.stroke(gulp<1||st=='eat'?CH.mouthG:q>.12||n-dazed<900?CH.mouthS:CH.mouth);if(st!='idle'||L>2){el(0,5,12+ch*2,8);fill('#7c1636')}else{el(8,16,2.4);fill(dk(cc,-.5))}
+ // 턱 밑 비늘 셋과 눈 뒤 줄무늬가 이 카멜레온의 표시다. 혀에 맞으면 비늘이 벌어진다
+ for(const[x,y,r]of[[-31,58,4.6],[-37,74,5.6],[-36,92,4]]){el(x-q*3,y,r+q*2,r*1.25,.2);fill(dk(cc,.42))}
+ g.strokeStyle=dk(cc,-.34);g.lineCap='round';for(const[a,b,w]of[[92,112,7],[100,124,5.5],[106,136,4]]){g.lineWidth=w;g.beginPath();g.moveTo(a-54,b+2);g.quadraticCurveTo(a-38,b+4,a-26,b-10);g.stroke()}
  // 눈: 원뿔처럼 튀어나온 눈
  g.save();g.translate(17,70);const er=1+q*.12;g.scale(er,er);el(1,3,35,34);fill(dk(cc,-.25));el(0,0,32);fill(dk(cc,.14));g.strokeStyle=dk(cc,-.2);g.lineWidth=2;for(const r of[27,22]){el(look.x*3,look.y*3,r);g.stroke()}
  const ex=look.x*8,ey=look.y*8;el(ex,ey,17);fill('#fff');
  if(n-dazed<340&&!SM.plain){g.strokeStyle='#12292b';g.lineWidth=4;g.beginPath();for(let i=0;i<=30;i++){const a=i/30*TAU*1.9+n/90,r=i/30*13;g.lineTo(ex+Math.cos(a)*r,ey+Math.sin(a)*r)}g.stroke()}
- else{const s=st=='shoot'?6.5:9.5;el(ex+look.x*5,ey+look.y*5,s);fill('#12292b');el(ex+look.x*5-3,ey+look.y*5-4,2.8);fill('#fff')}
+ else{const s=st=='shoot'?6.5:9.5;el(ex+look.x*5,ey+look.y*5,s);fill('#12292b');el(ex+look.x*5,ey+look.y*5+s*.34,s*.5,s*.4);fill('#3c6a66')}
+ // 힘을 줄 때와 맞고 난 뒤에는 눈꺼풀이 내려온다
+ if(st=='shoot'||st=='miss'&&!(n-dazed<340)){g.save();el(0,0,32);g.clip();g.translate(ex,ey);g.rotate(st=='shoot'?.32:-.3);g.fillStyle=dk(cc,.02);g.fillRect(-40,-50,80,st=='shoot'?41:38);g.strokeStyle=dk(cc,-.5);g.lineWidth=3.4;g.beginPath();g.moveTo(-17,st=='shoot'?-9:-12);g.lineTo(17,st=='shoot'?-9:-12);g.stroke();g.restore()}
  if(st=='idle'&&n%3600<110){el(ex,ey,18);fill(dk(cc,.14));g.strokeStyle=dk(cc,-.45);g.lineWidth=3;g.beginPath();g.moveTo(ex-12,ey);g.lineTo(ex+12,ey);g.stroke()}
  g.restore();g.restore()}
 function tongue(n){if(L<3)return;const len=L*S,w=mix(22,17,cl(L/360))*S,k=wig;g.save();g.translate(X0,Y0+slap*8);
@@ -126,10 +129,10 @@ function bug(n,x,y,st2){const c=BUG[lv%6],far=res&&!res.hit&&st=='miss'&&!res.ne
  g.save();g.translate(x,y);g.scale(S*1.28,S*1.28);const a=g.createRadialGradient(0,0,8,0,0,78);a.addColorStop(0,'rgba(255,250,190,.75)');a.addColorStop(1,'rgba(255,250,190,0)');g.fillStyle=a;g.fillRect(-80,-80,160,160);
  g.rotate(bugA);const f=sleep?0:Math.sin(n/16);for(const s of[-1,1]){g.save();g.scale(s,1);g.rotate(-.5+f*.35);el(27,-9,20,10);fill('rgba(255,255,255,.72)');g.restore()}
  g.strokeStyle='#22282c';g.lineWidth=3;g.lineCap='round';const kick=near?Math.sin(n/30)*5:0;for(const s of[-1,1]){g.beginPath();g.moveTo(s*8,16);g.lineTo(s*(10+kick),26);g.lineTo(s*(15+kick),27);g.stroke()}
- el(0,2,22,21);fill(dk(c,-.25));el(-1,0,21,20);fill(c);g.save();el(-1,0,21,20);g.clip();g.fillStyle='rgba(40,26,20,.82)';g.fillRect(-30,8,60,5);g.fillRect(-30,16,60,5);g.restore();el(-9,-12,6,3.4,-.6);fill('rgba(255,255,255,.5)');
+ el(0,2,22,21);fill(dk(c,-.25));el(-1,0,21,20);fill(c);g.save();el(-1,0,21,20);g.clip();g.fillStyle='rgba(40,26,20,.82)';g.fillRect(-30,8,60,5);g.fillRect(-30,16,60,5);g.restore();
  // 얼굴
  const e=sleep?'z':near?'!':far?'^':'o';for(const s of[-1,1]){if(e=='z'||e=='^'){g.strokeStyle='#22282c';g.lineWidth=2.6;g.beginPath();g.arc(s*8.5,e=='z'?-5:-1,4.5,e=='z'?0:Math.PI,e=='z'?Math.PI:0);g.stroke()}else{el(s*8.5,-3,near?8:6.5);fill('#fff');el(s*8.5,-3+(st=='shoot'||near?2.5:0),near?2.4:3.4);fill('#22282c')}}
- if(near){el(0,8,4,5);fill('#5b1a22')}else{g.strokeStyle='#22282c';g.lineWidth=2.4;g.beginPath();g.arc(0,3,far?6:4,.2,Math.PI-.2);g.stroke()}
+ g.strokeStyle='#22282c';g.lineWidth=2.4;g.lineCap=g.lineJoin='round';if(near){rr(-7,5,14,8,2.5);fill('#fff');g.stroke();g.beginPath();g.moveTo(-7,9);g.lineTo(7,9);g.moveTo(-2.4,5);g.lineTo(-2.4,13);g.moveTo(2.4,5);g.lineTo(2.4,13);g.stroke()}else if(far){g.beginPath();g.moveTo(1,8);g.quadraticCurveTo(2,17,6,16.5);g.quadraticCurveTo(10,15,8,6);g.closePath();fill('#e8324f');g.beginPath();g.moveTo(-5,7);g.quadraticCurveTo(3,10,10,4);g.stroke()}else if(sleep){el(2,8,2.6,3.2);fill('#22282c')}else{g.beginPath();if(st=='shoot'){g.moveTo(-6,9);g.lineTo(-2,6.5);g.lineTo(2,9);g.lineTo(6,6.5)}else{const s=lv%2?-1:1;g.moveTo(-s*3,8);g.lineTo(s*6,[7,9.5,5.5][lv%3])}g.stroke()}
  if(bare<2){g.save();g.translate(0,-3);GLASS();g.restore()}
  if(bare<1){g.save();g.translate(0,-15);HAT[lv%6]();g.restore()}else{g.strokeStyle='#22282c';g.lineWidth=2;for(const s of[-1,0,1]){g.beginPath();g.moveTo(s*3,-19);g.quadraticCurveTo(s*5,-27,s*8,-28-Math.abs(s-1));g.stroke()}}
  if(near){g.fillStyle='#bdf0ff';for(const s of[-1,1]){el(s*(26+(n%400)/40),-16-(n%400)/60,2.6,4.6,s*.7);fill('#bdf0ff')}}
