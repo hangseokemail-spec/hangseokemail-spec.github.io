@@ -61,7 +61,11 @@ window.__scan = function (opt) {
   }
 
   /* 1. 잘림: 칸이 자르거나(넘친 글을 숨김) 화면 바닥과 옆이 자른 글 */
-  for (const x of T) if (/(^|[^\w])(undefined|NaN|\[object )/.test(x.s) && !x.gone) add('막음', '빈 값이 글자로 나옴', x.p, x.s, 0, x.r);
+  for (const x of T) if (/(^|[^\w.])(undefined|NaN|null|[-+−]?Infinity|\[object )(?![\w.])|\[object /.test(x.s) && !x.gone) add('막음', '빈 값이 글자로 나옴', x.p, x.s, 0, x.r);
+  for (const h of document.querySelectorAll('h1,h2')) { // 자리는 있는데 글이 없는 제목
+    if (h.textContent.trim() || h.querySelector('img,svg,canvas,input') || !see(h) || skip(h)) continue;
+    const q = h.getBoundingClientRect(); if (q.width > 8 && q.height > 8 && q.bottom > 0 && q.top < innerHeight) add('막음', '제목이 비어 있음', h, '(빈 제목)', 0, { l: q.left, t: q.top, r: q.right, b: q.bottom });
+  }
   const once = new Set(), first = k => !once.has(k) && once.add(k);
   for (const x of T) {
     const { r, c, p, s } = x, w = r.r - r.l, h = r.b - r.t; let gone = false;
@@ -175,7 +179,7 @@ window.__scan = function (opt) {
         if (nar.test(a.c) && !/[\p{L}\p{N}]["']$/u.test(head)) add('막음', '여는 괄호 뒤에서 줄이 갈라짐', b.p, show, 0, box);
         else if (end.test(b.c)) add('막음', '줄이 문장 부호로 시작함', b.p, show, 0, box);
         else if (dig.test(a.c) && dig.test(b.c)) add('막음', '숫자 가운데서 줄이 갈라짐', b.p, show, 0, box);
-        else if (wordc.test(a.c) && wordc.test(b.c) || end.test(a.c) && wordc.test(b.c) && !/[,;:]/.test(a.c) || dig.test(b.c) && /[$₩+−-]/.test(a.c)) { if (isLab || rest <= 2) add('막음', '낱말 가운데서 줄이 갈라짐', b.p, show, 0, box); else if (head.length === 1 && a.c !== b.c && false) ; else bad++, first('m' + at(B)) && add('알림', '문단 속 낱말이 줄에서 갈라짐', b.p, show, 0, box); }
+        else if (wordc.test(a.c) && wordc.test(b.c) || end.test(a.c) && wordc.test(b.c) && !/[,;:…]/.test(a.c) || dig.test(b.c) && /[$₩+−-]/.test(a.c)) { if (isLab || rest <= 2) add('막음', '낱말 가운데서 줄이 갈라짐', b.p, show, 0, box); else if (head.length === 1 && a.c !== b.c && false) ; else bad++, first('m' + at(B)) && add('알림', '문단 속 낱말이 줄에서 갈라짐', b.p, show, 0, box); }
       } else if (B.closest('button,[role=tab]') && txt.length <= 5) add('막음', '짧은 단추 글이 두 줄이 됨', b.p, show, 0, box);
       else if (txt.length <= 9 && first('s' + at(B))) add('알림', '짧은 글이 두 줄이 됨', b.p, show, 0, box);
     }

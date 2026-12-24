@@ -19,7 +19,7 @@ module.exports = {
   },
   fund: {
     menu: 'nav a',
-    pages: J => { const R = J('fund/index.json').rows, G = Object.assign({}, ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => J(`fund/g${i}.json`))), ok = R.filter(r => G[r.t]); return ['/fund/', '/fund/#/map', '/fund/#/trust', ...pick(ok.map(r => ({ t: r.t, n: r.n, px: r.price, e: r.entry + r.holder, g: G[r.t] })), r => r.e, 'n', 'px').map(t => '/fund/#' + t.toLowerCase())]; },
+    pages: J => { const R = J('fund/index.json').rows, G = Object.assign({}, ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => J(`fund/g${i}.json`))), ok = R.filter(r => G[r.t]); return ['/fund/', '/fund/#/map', '/fund/#/trust', ...pick(ok.map(r => ({ t: r.t, n: r.n, px: r.price, e: `${r.entry}/${r.holder}`, g: G[r.t] })), r => r.e, 'n', 'px').map(t => '/fund/#' + t.toLowerCase())]; },
   },
   regime: {
     font: 'IBM Plex Sans KR',

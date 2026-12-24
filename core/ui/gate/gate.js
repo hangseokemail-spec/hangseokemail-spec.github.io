@@ -68,7 +68,7 @@ async function visit(br, app, url, sn, live, old) {
       let r = null; try { if (!await f.evaluate(() => !!window.__scan)) await f.evaluate(SCAN); r = await f.evaluate(o => window.__scan(o), { skip: cfg.skip }); } catch (e) { if (!/Target|detached|navigat|destroyed/i.test(e.message)) errs.push(`검사 오류 ${app} ${url} ${sn}: ${e.message.slice(0, 300)}`); continue; }
       pop = pop || r.pop; const key = r.sig + r.pop; if (sigs.has(key)) continue; sigs.add(key); n++;
       const id = `${app}-${ENG}-${sn}-${String(res.length).padStart(4, '0')}`, rec = { app, url, size: sn, live: !!live, trail: trail.join(' › '), frame: f === pg.mainFrame() ? '' : new URL(f.url()).pathname, out: r.out, id, texts: r.n }; res.push(rec);
-      const bad = r.out.some(o => o.lv === '막음'); if (old) continue; if (bad || trail.length <= 1 && !opt('noshot')) { rec.shot = id + '.jpg'; let off = [0, 0]; if (rec.frame) { const b = await (await f.frameElement()).boundingBox().catch(() => null); if (b) off = [b.x, b.y]; } rec.off = off; await pg.screenshot({ path: path.join(OUT, rec.shot), type: 'jpeg', quality: 72 }).catch(() => { }); }
+      const bad = r.out.some(o => o.lv === '막음'); if (old) continue; if (bad || trail.length <= 1 && !opt('noshot')) { rec.shot = id + '.jpg'; let off = [0, 0]; if (rec.frame) { const b = await (await f.frameElement()).boundingBox().catch(() => null); if (b) off = [b.x, b.y]; } rec.off = off; const low = r.out.some(o => o.lv === '막음' && o.box && o.box[1] + o.box[3] + off[1] > z.h); await pg.screenshot({ path: path.join(OUT, rec.shot), type: 'jpeg', quality: 72, fullPage: low }).catch(() => { }); }
     }
     return pop;
   };
