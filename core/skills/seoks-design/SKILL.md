@@ -5,7 +5,7 @@ description: 석스님의 앱·게임·웹 화면·신문·문서·슬라이드�
 
 # 석스 디자인 — 누가 봐도 한 번 더 보게 되는 것
 
-> 판 2026-12-24 · 원본: 허브 `core/skills/seoks-design/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-design/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-24 · 원본: 허브 `core/skills/seoks-design/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoks-design/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 석스님 2026-12-18 20:14: "앞으로 내가 만드는 모든 것들의 우선 순위에 디자인을 넣어줘. 최대한 미적이고, 실용성이 있는.. 누가 봐도 한번 더 보게 되는 그런 류의 세심한 디자인 … 디자인적 요소는 항상 최대한 다양한 ai들이 모여서 협업해.. fable, 아스트라 정도는 아니고 그 아래 오퍼스, 네온 급이면 충분 … 뮤즈랑 다른 에이전트들 다 불러서 최근 트렌드 파악하고 감성 있게."
 

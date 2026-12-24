@@ -5,7 +5,7 @@ description: "앱에서 그림·음악·목소리·효과음·영상을 새로 �
 
 # 공용 자료실
 
-> 판 2026-12-22 · 원본: 허브 `core/skills/shared-asset-library/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/shared-asset-library/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-22 · 원본: 허브 `core/skills/shared-asset-library/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/shared-asset-library/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 모든 앱의 그림·음악·목소리·효과음·영상은 한 곳에 모아 같이 쓴다. **규칙 원본은 허브 `core/assets/README.md`** — 읽을 수 있으면 그것을 따르고, 못 읽으면 아래만 지킨다.
 

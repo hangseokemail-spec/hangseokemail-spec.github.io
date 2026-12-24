@@ -5,7 +5,7 @@ description: "만든 앱·게임을 출시하거나 업데이트할 때 사용 �
 
 # 앱 출시 (깃허브 → 서버 → DNS → 정식 주소 확인 → 전략실에 알리기)
 
-> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-app-upload/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-app-upload/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-app-upload/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoks-app-upload/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 석스님(선생님)의 계정 B 프로젝트가 만든 앱을 세상에 내놓는 한 흐름이다. **1~5(올리고 DNS 부탁)에서 멈추고 기다렸다가, 선생님이 "DNS 했어"라고 하면 6부터 이어서** 정식 주소를 확인하고 전략실에 편지를 보낸다. 업데이트는 1·2 → 4 → 7이다.
 모든 글은 한국어로, 선생님이라고 부른다. 질문은 꼭 필요할 때 한 번에 묶어서 한다.

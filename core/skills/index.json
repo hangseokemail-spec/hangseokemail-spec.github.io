@@ -5,160 +5,160 @@
    "name": "market-turning-points",
    "src": "core/skills/market-turning-points/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "0bbedaee66cf",
-   "bytes": 13170,
+   "sha": "15d513b8f73e",
+   "bytes": 13239,
    "accounts": "A"
   },
   {
    "name": "minervini-sepa",
    "src": "core/skills/minervini-sepa/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "4a7fcde19c41",
-   "bytes": 9109,
+   "sha": "a2a83ef51dfa",
+   "bytes": 9178,
    "accounts": "A"
   },
   {
    "name": "seoa-magazine",
    "src": "core/skills/seoa-magazine/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "111f32f3d792",
-   "bytes": 4501,
+   "sha": "8a60de02c485",
+   "bytes": 4570,
    "accounts": "A"
   },
   {
    "name": "seoks-app-upload",
    "src": "core/skills/seoks-app-upload/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "aebfd74aa462",
-   "bytes": 17398,
+   "sha": "5b9df030fc01",
+   "bytes": 17467,
    "accounts": "B"
   },
   {
    "name": "seoks-aws-server",
    "src": "core/skills/seoks-aws-server/SKILL.md",
    "pan": "2026-12-24",
-   "sha": "9d6ed3cfd152",
-   "bytes": 15240,
+   "sha": "b9561cc269d5",
+   "bytes": 15309,
    "accounts": "AB"
   },
   {
    "name": "seoks-cli-agents",
    "src": "core/skills/seoks-cli-agents/SKILL.md",
    "pan": "2026-12-24",
-   "sha": "352b90dab8d4",
-   "bytes": 5458,
+   "sha": "52be98f67738",
+   "bytes": 5527,
    "accounts": "AB"
   },
   {
    "name": "seoks-compute",
    "src": "core/skills/seoks-compute/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "aebc73d25fc7",
-   "bytes": 4879,
+   "sha": "3bc414c70cb0",
+   "bytes": 4948,
    "accounts": "AB"
   },
   {
    "name": "seoks-design",
    "src": "core/skills/seoks-design/SKILL.md",
    "pan": "2026-12-24",
-   "sha": "28358d7187b2",
-   "bytes": 13236,
+   "sha": "4b85d8c0e5cd",
+   "bytes": 13305,
    "accounts": "AB"
   },
   {
    "name": "seoks-dev",
    "src": "core/skills/seoks-dev/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "398cfc5c6f4d",
-   "bytes": 5406,
+   "sha": "afaf245f9305",
+   "bytes": 5475,
    "accounts": "A"
   },
   {
    "name": "seoks-finance-system-first",
    "src": "core/skills/seoks-finance-system-first/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "a72b3f7e7195",
-   "bytes": 2067,
+   "sha": "88a6b7806e2a",
+   "bytes": 2136,
    "accounts": "AB"
   },
   {
    "name": "seoks-growth-log",
    "src": "core/skills/seoks-growth-log/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "b37b37548b1d",
-   "bytes": 4485,
+   "sha": "c8c07e8c3731",
+   "bytes": 4554,
    "accounts": "AB"
   },
   {
    "name": "seoks-hq-contact",
    "src": "core/skills/seoks-hq-contact/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "d525ae733e9c",
-   "bytes": 7986,
+   "sha": "c7daf679b895",
+   "bytes": 8055,
    "accounts": "AB"
   },
   {
    "name": "seoks-hub-register",
    "src": "core/skills/seoks-hub-register/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "d99d25b5ec22",
-   "bytes": 8934,
+   "sha": "315ca694046b",
+   "bytes": 9044,
    "accounts": "AB"
   },
   {
    "name": "seoks-schedule-attach",
    "src": "core/skills/seoks-schedule-attach/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "098f7eb513d5",
-   "bytes": 5735,
+   "sha": "83713f587b75",
+   "bytes": 5804,
    "accounts": "B"
   },
   {
    "name": "seoks-start",
    "src": "core/skills/seoks-start/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "04c58f0e8e80",
-   "bytes": 9950,
+   "sha": "3029d92b4f7a",
+   "bytes": 10019,
    "accounts": "AB"
   },
   {
    "name": "seoks-storage",
    "src": "core/skills/seoks-storage/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "9b03d29d74eb",
-   "bytes": 4391,
+   "sha": "37c102fb4025",
+   "bytes": 4460,
    "accounts": "AB"
   },
   {
    "name": "seoks-watch",
    "src": "core/skills/seoks-watch/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "08b5eb8b379f",
-   "bytes": 2945,
+   "sha": "d0010406cbd5",
+   "bytes": 3014,
    "accounts": "A"
   },
   {
    "name": "seoks-workroom-beat",
    "src": "core/skills/seoks-workroom-beat/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "e7e01238e5f6",
-   "bytes": 4140,
+   "sha": "059b24642c80",
+   "bytes": 4209,
    "accounts": "AB"
   },
   {
    "name": "seoks-writing",
    "src": "core/skills/seoks-writing/SKILL.md",
    "pan": "2026-12-23",
-   "sha": "807e23c8970d",
-   "bytes": 6133,
+   "sha": "b82165386b6e",
+   "bytes": 6271,
    "accounts": "AB"
   },
   {
    "name": "shared-asset-library",
    "src": "core/skills/shared-asset-library/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "d35f4f786725",
-   "bytes": 2140,
+   "sha": "a23c30a551e6",
+   "bytes": 2209,
    "accounts": "B"
   },
   {

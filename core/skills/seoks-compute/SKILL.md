@@ -5,7 +5,7 @@ description: "석스님 일을 새로 시작하거나 큰 작업(협의체·코�
 
 # 연산 배분 — 계정 A는 본진, 나머지는 A의 연산 보조
 
-> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-compute/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-compute/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-compute/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoks-compute/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 석스님(12/8): "하나만 다 써서 거기서 돌아가는 일이 멈추지 않도록 … 계정 A를 메인으로, 다른 계정들은 이 계정을 위한 연산 보조 장치로 적극 활용해." · (12/9): "2가지 상위 연산 모델은 너랑 능력치가 비슷하니 … 기획이나 코드 검토, 아이디어 차용, 자료 분석, 소스 검색 등 다양한 분야에서 적극 활용해봐" · (12/20): "각자 잘하는 쪽으로 … 한쪽에 몰아서 쓰지 않고 골고루 … 클로드가 기획 … 내가 특정한 일은 다른 아이를 기획으로."
 

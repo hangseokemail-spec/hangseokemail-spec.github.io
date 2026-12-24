@@ -5,7 +5,7 @@ description: 석스님(선생님)의 어느 계정·어느 프로젝트에서든
 
 # 전략실 연락 — 어느 계정·프로젝트에서든 Seoks 지휘 본부와 잇기
 
-> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-hq-contact/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-hq-contact/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-hq-contact/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoks-hq-contact/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 선생님(석스님)은 여러 claude.ai 계정과 프로젝트를 쓴다. 지휘 본부(전략실)는 계정 A의 프로젝트 「Seoks App(통합 전략팀)」이고, 모든 프로젝트의 명부와 구조는 허브 저장소 `hangseokemail-spec/hangseokemail-spec.github.io`의 `core/WIKI.md`(석스 로직 위키)에 있다. 이 스킬은 지금 대화(어느 계정이든)에서 전략실로 편지를 보내고, 온 답장을 읽는다. 모든 글은 한국어로만 쓴다.
 

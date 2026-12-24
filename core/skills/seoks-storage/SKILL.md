@@ -5,7 +5,7 @@ description: "석스님 작업에서 파일·자료·기록을 어디에 저장�
 
 # 저장 규칙 — 세 층 (선생님 결정 2026-11-30)
 
-> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-storage/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-storage/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-storage/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoks-storage/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 깃허브는 작업용일 뿐 영구 보관소가 아니다(무료·계정이 묶일 수 있음 — 11/28부터 Actions·Pages·raw 주소가 막힘). 자세한 원본은 허브 core/storage/README.md — 이 스킬과 다르면 그쪽이 이긴다. 영구 원본은 구글 드라이브(5TB). 한국어로, 선생님이라고 부른다.
 
