@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} from '../sound.js';import {BC,BR} from '../level.js';import {shake,boom,hurt,say,num,hit} from '../combat.js';
 import {Guard,late,lateRun,keep,off} from '../boss.js';import {skin} from '../actor.js';import {blastSoon,lineSoon} from '../brains.js';import {spit} from './s4.js';
-const PARTS=[{n:'왼쪽 이마',ang:.8,at:[1.35,2.75,1.15],add:'star'},{n:'오른쪽 이마',ang:-.8,at:[-1.35,2.75,1.15],add:'wave'},{n:'정수리',ang:0,at:[0,4.35,.5],add:'gush'}];
+const PARTS=[{n:'왼쪽 이마',ang:.8,at:[1.02,2.8,1],add:'star'},{n:'오른쪽 이마',ang:-.8,at:[-1.02,2.8,1],add:'wave'},{n:'정수리',ang:0,at:[0,4.35,.5],add:'gush'}];
 const LEN=8.2;let tentG,tentMap,tentOf;
 // 다리 3D를 길이 1, 바닥 0으로 구워 둔다
 function bake(){const src=X.M.tent;if(tentOf===src)return;tentOf=src;src.scene.updateMatrixWorld(true);src.scene.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position,n=o.geometry.attributes.normal,p=new Float32Array(a.count*3),q=new Float32Array(a.count*3),v=V(),nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).toArray(p,i*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(q,i*3)}
@@ -11,7 +11,8 @@ function bake(){const src=X.M.tent;if(tentOf===src)return;tentOf=src;src.scene.u
 class Leg{constructor(i){this.i=i;this.u={th:{value:.1},cu:{value:.4},wv:{value:.2},tm:{value:i*1.7}};const m=skin(tentMap),f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);for(const k in this.u)s.uniforms['l_'+k]=this.u[k];
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float l_th,l_cu,l_wv,l_tm;vec4 bend(vec3 p){float n=max(0.,p.y)/12.,y=0.,z=0.,x=0.,a=0.;for(int i=0;i<12;i++){float s=(float(i)+.5)/12.*max(0.,p.y);a=l_th*smoothstep(0.,.2,s)+l_cu*s*s+l_wv*s*sin(s*5.-l_tm*2.6);y+=cos(a)*n;z+=sin(a)*n;x+=sin(s*4.-l_tm*1.9)*l_wv*.5*n*s*2.;}return vec4(x,y+min(0.,p.y),z,a);}')
     .replace('#include <beginnormal_vertex>','vec3 objectNormal=normal;vec4 bq=bend(position);objectNormal=vec3(normal.x,normal.y*cos(bq.w)-normal.z*sin(bq.w),normal.z*cos(bq.w)+normal.y*sin(bq.w));')
-    .replace('#include <begin_vertex>','vec3 transformed=vec3(position.x+bq.x,bq.y-position.z*sin(bq.w),bq.z+position.z*cos(bq.w));')};m.customProgramCacheKey=()=>'tentleg';
+    .replace('#include <begin_vertex>','vec3 transformed=vec3(position.x+bq.x,bq.y-position.z*sin(bq.w),bq.z+position.z*cos(bq.w));');s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(vViewPosition.z<9.5&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<smoothstep(9.5,8.,vViewPosition.z)*2.-.5)discard;') // 카메라 바로 앞의 다리는 비쳐 보이게
+  };m.customProgramCacheKey=()=>'tentleg';
   this.m=new THREE.Mesh(tentG,m);this.m.frustumCulled=false;this.g=new THREE.Group();this.g.add(this.m);X.scene.add(this.g);this.p=this.g.position;this.yaw=0;this.st='home';this.t=0;this.y=0;this.ty=0;this.th=.1;this.cu=.4;this.wv=.22;this.flash=0;this.len=5.4;this.gr=1.15;this.L=5.4}
  set(st,t=9){this.st=st;this.t=t}
  upd(dt,rdt,k=9){const u=this.u;u.tm.value+=dt*(this.fast||1);for(const n of['th','cu','wv'])u[n].value+=(this[n]-u[n].value)*Math.min(1,dt*(this.sp||k));this.y+=(this.ty-this.y)*Math.min(1,dt*9);this.len+=(this.L-this.len)*Math.min(1,dt*8);this.p.y=this.y;this.g.rotation.y=this.yaw;this.gr+=((this.st=='stuck'||this.st=='rise'?.62:1.15)-this.gr)*Math.min(1,dt*9);this.m.scale.set(this.len*this.gr,this.len,this.len*this.gr);this.flash=Math.max(0,this.flash-rdt*7);this.m.material.userData.u.fl.value=this.flash;this.t-=dt}

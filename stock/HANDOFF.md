@@ -268,7 +268,7 @@
 | `js/core/factors.js` | 팩터 목록 FACTORS, factorValue, **rankPool**(후보 거르기 → 시총 상위 50 → 점수, 복합은 순위 평균) · pickWeights(같게/시총/변동성/매출 비례 + 상한) · capWeights. 엔진 runRank와 전략 찾기 rankPick이 같이 씀 |
 | `js/core/goalcalc.js` | 저울 환산, 네 질문 풀이(올림·대안), 구간 수익률과 같은 한 가지 수익률 |
 | `js/views/assets.js` | 내 자산 화면 |
-| `config/accounts.json` | 마스터 계정(h, salt, iter 310000, ver, role master, name 석스). 해시만 들어 있다. |
+| `config/accounts.json` | 마스터 표시(h, role, name, remote). 확인용 값은 두지 않고 계정 저장소에만 둔다(12/24). `retired` = 닫은 옛 줄, `joined` = 다른 아이디로 합친 줄. |
 | `config/backend.json` | 계정 저장소 웹 앱 주소(2026-11-21 연결) |
 | `data/` | 시세 DB(8절) |
 | `tools/fetch_data.py`, `tools/universe_seed.py` | 시세 수집기, 종목 목록 |
@@ -405,7 +405,7 @@
 - 설정에서 암호화된 내보내기/가져오기(exportVault/importVault)
 
 ### 보안 규칙 (반드시 지킨다)
-- 비밀번호와 키 원문을 공개 저장소에 커밋하지 않는다. accounts.json에는 해시·salt·검증값만 넣는다. 시험 스크립트 로그인도 환경변수(`SS_ID`, `SS_PW`)로 한다.
+- 비밀번호와 키 원문을 공개 저장소에 커밋하지 않는다. accounts.json에는 아이디 해시와 표시만 넣는다(salt·검증값 금지). 시험 스크립트 로그인도 환경변수(`SS_ID`, `SS_PW`)로 한다.
 - Claude API 키는 계정 vault에만 암호화해 둔다. 백업 파일, 공유 링크, URL에는 넣지 않는다.
 - 개인 보유 종목과 계획은 저장소에 커밋하지 않는다. 공유 링크에는 보유 종목이 없다.
 - 한국투자증권 앱 키·시크릿은 공개 페이지에 넣지 않는다. GitHub Secrets/Actions에만 둔다.

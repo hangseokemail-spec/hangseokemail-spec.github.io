@@ -236,7 +236,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
     <header class="nf-lead"><h1 class="nf-h" data-textfit="off">${String(h1 || '총평 빠짐').replace(/<br>/g, ' <br>')}</h1></header>
     <div class="nf-mid">
       <section class="nf-main" aria-label="S&amp;P 500과 다가오는 일정">${okPx ? ch('nf-ch', 'S&P 500 석 달 흐름과 판단이 바뀌는 선') : '<div class="empty">지수 흐름을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'}
-        ${EV.length ? `<ol class="nf-ev" style="--n:${EV.length}">${EV.map((q, i) => `<li><button type="button" data-e="${i}" aria-pressed="false"${q.gone ? ' class="gone"' : ''} data-textfit="off"><span class="a"><i>${i + 1}</i><b class="num">${+q.d.slice(5, 7)}/${+q.d.slice(8)}</b><em>${wkd(q.d)}</em><u>${q.gone ? '지남' : ['오늘', '내일', '모레'][dn(q.d) - dn(now)] || `${dn(q.d) - dn(now)}일 뒤`}</u></span><span class="w">${esc(short(q.what))}</span></button></li>`).join('')}</ol>` : ''}</section>
+        ${EV.length ? `<ol class="nf-ev" style="--n:${EV.length}">${EV.map((q, i) => `<li><button type="button" data-e="${i}" aria-pressed="false"${q.gone ? ' class="gone"' : ''} data-textfit="off"><span class="a"><i>${i + 1}</i><b class="num">${+q.d.slice(5, 7)}/${+q.d.slice(8)}</b><em>${wkd(q.d)}</em><u>${q.gone ? '지남' : ['오늘', '내일', '모레'][dn(q.d) - dn(now)] || `${dn(q.d) - dn(now)}일 뒤`}</u></span><span class="w">${esc(short(q.what)).replace(/·(?=\S)/g, '\u2060·\u200b')}</span></button></li>`).join('')}</ol>` : ''}</section>
       <div class="nf-r"><aside class="nf-side" aria-live="polite"></aside><dl class="nf-do">${todo.map(([a, b, c]) => `<div><dt>${a}</dt><dd${c ? ' data-call' : ''}>${b}</dd></div>`).join('')}</dl></div>
     </div>
     <div class="nf-low">

@@ -9,7 +9,7 @@ export default{no:1,name:'밤나무 숲',files:['boss','mob','burr','bat','toad'
  {a:93,b:108,w:5.4,n:'박쥐 굴',waves:[[['bat',4,1,'left'],['bat',4,1,'right']],[['burr',3,1.05,'left'],['bat',5,1,'right']],[['mob',4,1.05,'front'],['bat',4,1,'back'],['roll',2,1.05,'back',.7]]]},
  {a:126,b:142,w:6,n:'두꺼비 광장',waves:[[['mob',8,.72,'front'],['toad',1,1.7,'back']],[['toad',2,1.7,'sides'],['burr',3,1.05,'back']],[['king',1,2.5,'blob'],['mob',4,.72,'front']]],gift:1}],
  jars:[[8,-1],[31,1],[33,-1],[40,1],[67,-1],[86,1],[111,1],[119,-1],[146,1],[152,1],[152.6,-1]],
- look:{a:{floor:'path',side:'grass',form:'hill',mist:'leaf',top:0x5f8fd6,mid:0xffc99a,bot:0xfff0cf,fog:0xf0c79e,sun:0xffe3b8,si:3.1,hs:0xc6dcff,hg:0x7f8f55,near:20,far:52},
+ look:{a:{floor:'path',floorTint:0xcfe0c4,side:'grass',form:'hill',mist:'leaf',top:0x5f8fd6,mid:0xffc99a,bot:0xfff0cf,fog:0xf0c79e,sun:0xffe3b8,si:3.1,hs:0xc6dcff,hg:0x7f8f55,near:20,far:52},
   b:{floor:'cave',side:'cave',form:'wall',mist:'spark',top:0x0b1030,mid:0x131a48,bot:0x1d2a63,fog:0x141b45,sun:0xa9c0ff,si:2.1,hs:0x7f95ff,hg:0x274a63,near:15,far:40,lamp:13}},
  dress(W){const pine=[],rock=[],glow=[];
   W.rows(-15,MID-1,1.75,(i,u,sd)=>{const h=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)},a=h(i,sd),b=h(i*3,sd+5),off=2+a*1.3;pine.push({u:u+b,x:cx(-u)+sd*(hw(-u)+off),y:.35,s:.75+b*.5,r:a*6.28});if(i%2)pine.push({u:u+a,x:cx(-u)+sd*(hw(-u)+5+b*4),y:.8,s:.95+a*.55,r:b*6.28})});

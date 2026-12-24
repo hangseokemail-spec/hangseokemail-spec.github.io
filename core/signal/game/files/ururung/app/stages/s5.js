@@ -56,7 +56,7 @@ const post=()=>paint([[cyl(.07,.09,3.4,0,1.7,0,6),WD],[box(1.1,.09,.09,.45,3.3,0
 const tent=(a,b)=>{const l=[];for(let i=0;i<8;i++){const g=new THREE.ConeGeometry(2.1,1.15,8,1,true,i/8*6.283,.7854);l.push([g.rotateY(.3927).translate(0,2.75,0),i%2?a:b]);l.push([new THREE.CylinderGeometry(2.08,2.08,.34,8,1,true,i/8*6.283,.7854).rotateY(.3927).translate(0,2.02,0),i%2?b:a])}for(const x of[-1.35,1.35])for(const z of[-1.35,1.35])l.push([cyl(.07,.08,2.2,x,1.1,z,6),WD]);l.push([box(2.6,.7,1,0,.45,.9),WD],[box(2.7,.08,1.1,0,.84,.9),'#c98a4e']);for(let i=0;i<5;i++)l.push([box(.36,.16,.7,-.95+i*.48,.96,.9),i%2?CRM:'#f2b25a']);l.push([new THREE.SphereGeometry(.16,8,6).translate(0,3.4,0),GLD]);return paint(l,{side:THREE.DoubleSide})};
 const jarG=()=>paint([[new THREE.LatheGeometry([[0,0],[.3,0],[.52,.4],[.5,.72],[.3,.92],[.34,1]].map(q=>new THREE.Vector2(...q)),10),'#6a3a2a'],[cyl(.38,.4,.1,0,1.03,0,10),'#8a5038']]);
 const kite=()=>paint([[box(1.1,1.4,.06,0,2.5,0),CRM],[new THREE.CylinderGeometry(.3,.3,.08,16).rotateX(Math.PI/2).translate(0,2.5,.02),RED],[box(1.12,.2,.07,0,3.1,0),BLU],[cyl(.05,.06,1.9,0,.95,0,6),WD]]);
-export default{no:5,name:'도깨비 장터',bgm:'bgm',files:['gob','hat','drum','candy','chief','pine','rock','jar','gate'],par:300,cap:4,
+export default{no:5,name:'도깨비 장터',bgm:'bgm5',files:['gob','hat','drum','candy','chief','pine','rock','jar','gate'],par:300,cap:4,
  curve:u=>2.7*Math.sin(u/14+.6)+.8*Math.sin(u/6.6+1),door:155.5,spring:149,mid:88,springColor:0xffd45a,
  zones:[
  {a:13,b:28,w:5.4,n:'도깨비불 고개',waves:[[['gob',4,1.25,'front']],[['gob',5,1.25,'blob'],['hat',3,1.2,'back']],[['gob',5,1.25,'ring'],['hat',3,1.2,'sides'],['drum',1,1.3,'back']]]},
@@ -64,8 +64,8 @@ export default{no:5,name:'도깨비 장터',bgm:'bgm',files:['gob','hat','drum',
  {a:92,b:106,w:5.9,n:'등불 골목',waves:[[['hat',4,1.2,'sides'],['drum',3,1.3,'back']],[['candy',2,1.6,'front'],['gob',5,1.25,'back']],[['gob',5,1.25,'blob'],['drum',2,1.3,'sides'],['hat',3,1.2,'back']]]},
  {a:127,b:143,w:6.1,n:'씨름판 앞',waves:[[['gob',7,1.25,'blob'],['hat',2,1.2,'back']],[['candy',2,1.6,'sides'],['drum',2,1.3,'back'],['gob',4,1.25,'front']],[['drum',2,1.3,'sides'],['candy',1,1.6,'back'],['hat',4,1.2,'ring'],['gob',4,1.25,'front']]],gift:1}],
  jars:[[8,-1],[32,1],[37,-1],[42,1],[66,1],[78,-1],[88.5,1],[111,1],[120,-1],[146,1],[146.7,1],[152,-1]],
- look:{a:{floor:'fest',side:'night',form:'hill',mist:'fire',top:0x0a1236,mid:0x1e2f6e,bot:0x5a5aa8,fog:0x27336e,sun:0xd8e2ff,si:2.7,hs:0x9fb4ff,hg:0x8a6a5a,hi:1.9,near:19,far:48,lamp:10},
-  b:{floor:'fest',side:'night',form:'hill',mist:'ember',top:0x160c34,mid:0x40235e,bot:0x7a4068,fog:0x3c2450,sun:0xffd8b0,si:2.7,hs:0xb8a8ff,hg:0xa86a48,hi:2,near:18,far:46,lamp:18}},
+ look:{a:{heap:['#e8553d','#ffd95a','#5aa2dc','#f3ead2'],floor:'fest',side:'night',form:'hill',mist:'fire',top:0x0a1236,mid:0x1e2f6e,bot:0x5a5aa8,fog:0x27336e,sun:0xd8e2ff,si:2.7,hs:0x9fb4ff,hg:0x8a6a5a,hi:1.9,near:19,far:48,lamp:10},
+  b:{heap:['#e8553d','#ffd95a','#5aa2dc','#f3ead2'],floor:'fest',side:'night',form:'hill',mist:'ember',top:0x160c34,mid:0x40235e,bot:0x7a4068,fog:0x3c2450,sun:0xffd8b0,si:2.7,hs:0xb8a8ff,hg:0xa86a48,hi:2,near:18,far:46,lamp:18}},
  dress(W){const pn=[],ps=[],ln=[],t1=[],t2=[],jr=[],kt=[],gl=[];
   W.rows(-14,this.mid-4,4.4,(i,u,sd,a,b)=>{pn.push({u:u+b*2,x:cx(-u)+sd*(hw(-u)+3+a*5),y:.4,s:.8+b*.6,r:a*6})});
   const lamp=(u,sd,s=1)=>{const x=cx(-u)+sd*(hw(-u)+.75);ps.push({u,x,y:0,s:1,r:sd>0?Math.PI:0});ln.push({u,x:x-sd*.85,y:2.25,s,r:u});gl.push([x-sd*.85,2.75,-u])};

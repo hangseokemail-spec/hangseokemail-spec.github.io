@@ -50,7 +50,7 @@ export const S={
  heat(v){heat=v;if(!A)return;const t=now();mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(vol(),t,.25);lp.frequency.cancelScheduledValues(t);lp.frequency.setTargetAtTime(LP[v],t,v>1?.12:.5)},
  cave(k){if(rev)rev.gain.setTargetAtTime(k*.5,now(),.4)},duck,
  // 곡에서 지금 어디인지: 박 번호와 그 박 안에서의 자리
- beat(){if(!A||!src||now()<t0)return{n:0,f:(performance.now()/408)%1};let p=now()-t0-(A.outputLatency||0);if(p>L1)p=L0+(p-L0)%(L1-L0);let i=DB.length-2;for(let a=0,b=DB.length-1;a<b-1;){const m=(a+b)>>1;if(DB[m]<=p)i=a=m;else b=i=m,i=a}const q=(p-DB[i])/((DB[i+1]||DB[i]+1.63)-DB[i])*4;return{n:i*4+Math.floor(q),f:((q%1)+1)%1,bar:DB[i+1]?DB[i+1]-DB[i]:1.63}},
+ beat(){if(!A||!src||now()<t0)return{n:0,f:(performance.now()/408)%1,bar:1.63};let p=now()-t0-(A.outputLatency||0);if(p>L1)p=L0+(p-L0)%(L1-L0);let i=DB.length-2;for(let a=0,b=DB.length-1;a<b-1;){const m=(a+b)>>1;if(DB[m]<=p)i=a=m;else b=i=m,i=a}const q=(p-DB[i])/((DB[i+1]||DB[i]+1.63)-DB[i])*4;return{n:i*4+Math.floor(q),f:((q%1)+1)%1,bar:DB[i+1]?DB[i+1]-DB[i]:1.63}},
  // --- 휘두르기와 맞히기 ---
  slash(n=0){const p=J();noise(.1,1500*p+n*220,6200*p,.48,{q:.9});noise(.05,5200,2400,.16,{type:'highpass'});tone(note(5+n)*2,.09,.05,{type:'triangle',at:.012})},
  swing(){noise(.2,260*J(),1100,.8,{q:1.1});noise(.12,900,300,.3,{at:.06})},
@@ -76,6 +76,7 @@ export const S={
  dodge(){noise(.17,800,3800,.5,{q:1.2})},perfect(){duck(-8,.8);tone(note(20),.6,.24);tone(note(22),.8,.18,{at:.06});noise(.6,6500,900,.1,{q:2})},
  hurt(){if(!A)return;duck(-9,.5);tone(196,.24,.5,{type:'square',to:82,dest:drive});noise(.12,1300,300,.4,{type:'lowpass'})},
  roar(){duck(-8,.9);tone(104,.9,.6,{type:'sawtooth',to:46,dest:drive});noise(.9,520,150,.6,{type:'lowpass'})},
+ heap(){if(!once('heap',90))return;noise(.22,1400*J(),3800,.2,{q:.7});noise(.12,500,260,.16,{at:.02})},
  warn(){if(!once('warn',160))return;tone(note(14),.08,.2,{type:'square'});tone(note(14),.08,.2,{type:'square',at:S16})},
  shoot(){if(!once('shoot',70))return;noise(.08,2600,1200,.16);tone(620,.09,.1,{to:360,type:'triangle'})},flap(){noise(.12,500,240,.18)},
  jar(){noise(.2,4200,1200,.4,{type:'highpass'});noise(.12,900,300,.3);tone(note(12),.12,.1,{type:'triangle'})},

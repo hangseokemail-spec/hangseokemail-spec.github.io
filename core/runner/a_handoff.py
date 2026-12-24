@@ -41,6 +41,7 @@ until = 창 끝(월 20:00), since = 마지막 맥박, set_by = auto 로 채운�
   · 늘 B가 하는 몫(12/24 석스님 "지금 연산을 b와 잘 나눠서 쓰도록.. 무거운거 혼자 다하지 말고"): job에 "share_from"(KST 시각)이 있으면
     A 한도 표시와 상관없이 그 시각 뒤 회차부터 제시각에 B 일감으로 쓴다. 그 A 예약은 꺼 둔다. 되돌리기 = share_from을 지우고 A 예약을 켠다.
     창 끝 마무리(A 복귀)도 이 몫은 취소하지 않는다.
+    '실행: B만'으로 써서 유료 API 실행기가 대신 하지 않는다(12/24 — 급하지 않은 몫이라 B가 막히면 기다린다).
   · job "at"은 "HH:MM" 하나 또는 목록(하루 여러 번 — 시각마다 한 장, 파일 이름에 시각이 들어 겹치지 않음).
 """
 import argparse, datetime as dt, json, os, re, sys
@@ -174,7 +175,7 @@ def body(job, at, now, lim):
             f'- 보낸 곳: hq(서버 signal-watch · a_handoff.py)\n'
             f'- 할 때: {when}\n'
             f'- 급함: 즉시\n'
-            f'- 실행: B 먼저(막히면 API 실행기)\n'
+            f'- 실행: {"B 먼저(막히면 API 실행기)" if lim or not shared(job, at) else "B만"}\n'
             f'- 모델: {job.get("model", "judge")}\n'
             f'- 결과 둘 곳: {job.get("result", "core/b/results/<날짜>/").replace("<날짜>", day).replace("<시각>", hm)}\n'
             f'- 까닭: {why}'
