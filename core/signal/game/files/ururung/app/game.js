@@ -1,22 +1,29 @@
-// 우르릉 사냥단 1번 스테이지: 화면, 자료 받기, 되풀이, 카메라, 손
+// 우르릉 사냥단: 화면, 자료 받기, 되풀이, 카메라, 손
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {$,V,rnd,clamp,calm,fresh,G,X,inp,later,runLater,clearLater,runHaz,cutHaz,fit} from './state.js';
-import {FX,Trail} from './fx.js';import {S} from './sound.js';import {Actor,skin} from './actor.js';import {World,BC,BU,cx,lim,ZONES} from './level.js';
+import {$,V,rnd,clamp,calm,fresh,G,X,ENV,inp,later,runLater,clearLater,runHaz,cutHaz,fit} from './state.js';
+import {FX,Trail} from './fx.js';import {S} from './sound.js';import {Actor,skin} from './actor.js';import {World,ST,useStage,cx,lim} from './level.js';
 import {HERO,WEAPON} from './moves.js';import {ATK,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,dropCombo,resetCombat} from './combat.js';
-import {landUpd,Boss,drop as dropLand} from './boss.js';import {ui,uiTick,buildHud,heroHud} from './ui.js';import {stageUpd,resetStage,pick,bossIn} from './stage.js';import {showEnd,showTitle,initMenu} from './menu.js';import {view} from './view.js';
+import {ui,uiTick,buildHud,heroHud} from './ui.js';import {stageUpd,resetStage,pick,bossIn} from './stage.js';import {showEnd,showTitle,initMenu} from './menu.js';import {view} from './view.js';
 const rn=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio||1,2);rn.setPixelRatio(PR);rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFShadowMap;rn.toneMapping=THREE.NoToneMapping;
-const scene=X.scene=new THREE.Scene(),cam=X.cam=new THREE.PerspectiveCamera(46,1,.1,140),world=X.world=new World(scene),fx=X.fx=new FX(scene);
+const scene=X.scene=new THREE.Scene(),cam=X.cam=new THREE.PerspectiveCamera(46,1,.1,140),fx=X.fx=new FX(scene);
 const size=()=>{rn.setSize(X.W,X.H,false);cam.aspect=X.W/X.H;cam.updateProjectionMatrix();fx.pm.uniforms.h.value=X.H*PR*1.15};view(size);
 // ---------- 자료 받기 ----------
 window.createImageBitmap=undefined; // 게시 화면의 보안 규칙 때문에 그림을 옛 방식으로 읽는다
 const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
-const files=['gaon','woong','cho','boss','mob','burr','bat','toad','pine','rock','jar','gate'];
-async function load(){let n=0;await Promise.all(files.map(async f=>{const b=(await import('./assets/'+f+'.js')).default;X.M[f]=await L.parseAsync(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,'');$('#bar i').style.width=(++n/files.length*100)+'%'}))}
+const TEAM=['gaon','woong','cho'];let world=null;
+async function load(files){let n=0;const l=files.filter(f=>!X.M[f]);await Promise.all(l.map(async f=>{const b=(await import('./assets/'+f+'.js')).default;X.M[f]=await L.parseAsync(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,'');$('#bar i').style.width=(++n/l.length*100)+'%'}))}
+// 스테이지를 바꾼다: 앞 스테이지의 땅과 몬스터를 치우고, 새 자료를 받아 세상을 다시 세운다
+export async function setStage(no){if(ST?.no===no)return;$('#load').hidden=false;$('#bar i').style.width='0';const mode=G.mode;G.mode='load';
+ try{const s=(await import(`./stages/s${no}.js`)).default;await load(s.files);
+  if(world){clearAll();world.dispose();world=null}
+  for(const k in X.M)if(!TEAM.includes(k)&&!s.files.includes(k)){X.M[k].scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}});delete X.M[k]}
+  useStage(s);world=X.world=new World(scene);world.dress();buildHud();$('#stn').textContent=`${s.no}번 스테이지 ${s.name}`;await warm(s)}
+ finally{G.mode=mode;$('#load').hidden=true}}
 const heroes={},trails={};let sel='gaon';
 function mkHero(k){const g=X.M[k],h=HERO[k],m=g.scene;fit(m,h.h);const a=new Actor(m,Object.fromEntries(g.animations.map(c=>[c.name,c])),h.h);a.k=k;a.H=h;a.v=V();a.st='idle';a.inv=a.hurtT=a.dcd=0;a.y=0;WEAPON[k](a,skin);scene.add(a.g);trails[k]=new Trail(scene,h.c);return heroes[k]=a}
 // ---------- 한 판의 처음과 끝 ----------
-export function clearAll(){for(const q in trails)trails[q].clear();for(const f of X.foes)if(f.g)scene.remove(f.g);for(const s of X.seeds)scene.remove(s.m);for(const s of X.shots)scene.remove(s.m);for(const s of X.drops)scene.remove(s.m);for(const j of X.jars)scene.remove(j.g);if(X.boss)for(const c of X.boss.cr)scene.remove(c.m);for(const o of[...X.land])dropLand(o);if(X.me)endLan(false);X.foes=[];X.seeds=[];X.shots=[];X.drops=[];X.jars=[];X.balls=[];cutHaz(true);X.boss=null;clearLater();for(const e of fx.live)e.t=1;world.reset();dropCombo();document.body.classList.remove('dark')}
+export function clearAll(){for(const q in trails)trails[q].clear();for(const f of X.foes)if(f.g)scene.remove(f.g);for(const s of X.seeds)scene.remove(s.m);for(const s of X.shots)scene.remove(s.m);for(const s of X.drops)scene.remove(s.m);for(const j of X.jars)scene.remove(j.g);X.boss?.gone();if(X.me)endLan(false);X.foes=[];X.seeds=[];for(const o of X.props)if(o.m)scene.remove(o.m);X.props=[];X.shots=[];X.drops=[];X.jars=[];X.balls=[];cutHaz(true);X.boss=null;clearLater();for(const e of fx.live)e.t=1;world?.reset();dropCombo();document.body.classList.remove('dark')}
 export function begin(k){clearAll();Object.assign(G,fresh());resetCombat();sel=k;for(const q in heroes)heroes[q].g.visible=q==k;const m=X.me=heroes[k];X.trail=trails[k];Object.assign(m,{hp:5,st:'idle',hurtT:0,dcd:0,inv:0,y:0,lastSlot:-1,lastT:-9,pf:1,rdy:0});initSkills(m);m.v.set(0,0,0);m.pos.set(0,0,1);m.yaw=m.tyaw=Math.PI;m.cycle('idle',1,.1);G.mode='fight';G.hi=4;resetStage();S.heat(1);camP.set(0,8,11);look.set(0,1,-1);$('#ui').hidden=false;$('#ui').classList.remove('cine');foot.visible=true;heroHud();ui();uiTick();say('길을 따라 앞으로 가요',2.4);later(1,()=>G.zone<0&&$('#fwd').classList.add('on'))}
 export function title(k=sel){clearAll();sel=k;X.me=null;Object.assign(G,fresh());G.mode='title';S.heat(0);foot.visible=false;$('#ui').hidden=true;$('#fwd').classList.remove('on');for(const q in heroes)heroes[q].y=0;world.reset();choose(k,true);showTitle(k)}
 const SLOT={gaon:['woong','cho'],woong:['gaon','cho'],cho:['woong','gaon']};
@@ -34,11 +41,11 @@ export function step(rdt){if(G.pause)return;
  if(m){m.hurtT=Math.max(0,m.hurtT-dt);m.inv=Math.max(0,m.inv-dt);m.dcd=Math.max(0,m.dcd-dt);const mv=Math.hypot(inp.x,inp.y),play=G.mode=='fight';
   if(play||G.mode=='tame'||G.mode=='intro'){
    if(m.st=='skill'||m.st=='ult')skillUpd(dt);else if(m.st=='dodge'||m.st=='hurt'){m.sT-=dt;if(m.sT<=0)m.st='idle'}else if(play)ATK[m.k](dt);if(play)slotsUpd(dt);
-   if(m.st=='idle'||(m.st=='chg'&&mv>.2)){if(mv>.15&&play){const s=m.H.sp*(m.st=='chg'?.36:1);m.v.lerp(ta.set(inp.x*s,0,inp.y*s),1-Math.exp(-16*dt));if(m.st=='idle'){m.tyaw=Math.atan2(inp.x,inp.y);m.cycle('run',m.H.rr,.09);if((G.t*6|0)!=((G.t-rdt)*6|0))fx.dust(m.pos,2,.15)}}else{m.v.multiplyScalar(Math.exp(-14*dt));if(m.st=='idle')m.cycle(G.mode=='tame'?'joy':'idle',1,.14)}}else if(m.st!='skill')m.v.multiplyScalar(Math.exp(-(m.st=='dodge'?4.2:8)*dt))
+   if(m.st=='idle'||(m.st=='chg'&&mv>.2)){if(mv>.15&&play){const s=m.H.sp*ENV.sp*(m.st=='chg'?.36:1);m.v.lerp(ta.set(inp.x*s,0,inp.y*s),1-Math.exp(-16*ENV.grip*dt));if(m.st=='idle'){m.tyaw=Math.atan2(inp.x,inp.y);m.cycle('run',m.H.rr,.09);if((G.t*6|0)!=((G.t-rdt)*6|0))fx.dust(m.pos,2,.15)}}else{m.v.multiplyScalar(Math.exp(-14*ENV.grip*dt));if(m.st=='idle')m.cycle(G.mode=='tame'?'joy':'idle',1,.14)}}else if(m.st!='skill')m.v.multiplyScalar(Math.exp(-(m.st=='dodge'?4.2:8)*dt))
    else if(!m.sk?.def.mv)m.v.multiplyScalar(Math.exp(-8*dt));}
   else m.v.multiplyScalar(.9);
   m.pos.addScaledVector(m.v,dt);lim(m.pos,.45);if(m.hurtT>.05)m.flash=Math.max(m.flash,.25+.25*Math.sin(G.t*22));foot.position.set(m.pos.x,.055,m.pos.z);foot.material.color.set(m.H.c);
-  if(G.phase=='boss'||X.land.length)landUpd(dt);else if(m.st!='skill'&&m.st!='ult')m.y*=Math.exp(-14*dt)}
+  if(X.boss?.floor)X.boss.floor(dt);else if(m.st!='skill'&&m.st!='ult')m.y*=Math.exp(-14*dt)}
  for(const k in heroes){const h=heroes[k];if(!h.g.visible&&h!==m)continue;if(!m&&h.to)h.pos.lerp(h.to,1-Math.exp(-9*rdt));if(!m&&h.showing&&h.done){h.showing=0;h.cycle('idle',1,.2)}h.update(dt,rdt);if(h===m&&h.tipA){h.tipA.getWorldPosition(ta);h.tipB.getWorldPosition(tb);X.trail.push(ta,tb,['atk','slam','skill'].includes(h.st),rdt)}else trails[k].clear()}
  for(const f of[...X.foes])f===X.boss?f.upd(G.mode=='tame'||G.mode=='end'?dt:fdt,rdt):f.upd(f.on?fdt:dt,rdt);X.foes=X.foes.filter(f=>!f.dead);
  G.dk+=((G.dark||(m?.st=='skill'?.3:0))-G.dk)*Math.min(1,rdt*13);ballsUpd(dt);if(m){shotsUpd(fdt);dropsUpd(dt)}fx.update(G.stop>0?rdt*.35:rdt,dt);
@@ -67,12 +74,12 @@ document.addEventListener('visibilitychange',()=>{off();inp.atk=false;if(documen
 const keys={},kd=()=>{inp.x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);inp.y=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);const l=Math.hypot(inp.x,inp.y);if(l>1){inp.x/=l;inp.y/=l}};
 addEventListener('keydown',e=>{if(e.repeat||!X.me||e.target.tagName=='INPUT')return;keys[e.code]=1;kd();const c=e.code;if(c=='KeyJ'||c=='Space'){e.preventDefault();inp.atk=true;inp.atkT=G.t}if(c=='KeyL'||c=='ShiftLeft')dodge();if(c=='KeyU'||c=='Digit1')skill(0);if(c=='KeyI'||c=='Digit2')skill(1);if(c=='KeyO'||c=='Digit3')skill(2);if(c=='Escape')pause(!G.pause)});addEventListener('keyup',e=>{keys[e.code]=0;if(X.me)kd();if(e.code=='KeyJ'||e.code=='Space')inp.atk=false});
 addEventListener('contextmenu',e=>e.preventDefault());for(const n of['gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault());
-buildHud();initMenu({begin,title,choose,pause});
+initMenu({begin,title,choose,pause,setStage});
 // 불러오는 동안 모든 스킬과 졸개, 보스를 한 번씩 꺼내 그림과 셰이더를 미리 만든다. 놀이 중에 처음 나올 때 멈칫하지 않게
-async function warm(){const done=new Set,ready=()=>{scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.map&&!done.has(m.map)){done.add(m.map);if(m.map.image)rn.initTexture(m.map)}});rn.compile(scene,cam)},wait=()=>new Promise(r=>setTimeout(r));
- try{for(const k of['gaon','woong','cho']){begin(k);G.zone=9;G.phase='fight';G.wave=0;['mob','burr','roll','bat','toad','king'].forEach((q,i)=>X.foes.push(new Mob(i-2.5,-4-i%2,q,1)));if(k=='gaon'){const b=X.boss=new Boss;b.pts()}ready();if(X.boss){for(const c of X.boss.cr)scene.remove(c.m);scene.remove(X.boss.g);X.boss=null}
-  for(const i of[0,0,0,1,1,1,2]){G.ult=1;for(const s of X.me.sl)s.cd=0;skill(i);for(let n=0;n<(i==2?90:16);n++){step(1/30);if(n%6==3)ready()}await wait()}rn.render(scene,cam)}}catch(e){console.warn('미리 준비',e)}
- for(const q of['#cut','#link','#praise'])$(q).classList.remove('fly');$('#say').classList.remove('on');for(const d of $('#nums').children){d.style.cssText='display:none';d.getAnimations().forEach(a=>a.cancel())}}
-try{await load();for(const k of['gaon','woong','cho'])mkHero(k);world.dress();await warm();title('gaon');$('#load').hidden=true;import('./assets/bgm.js').catch(()=>{})}catch(e){$('#load b').textContent='그림을 받지 못했어요. 새로고침해 주세요';console.error(e)}
-window.__g={cx,G,X,heroes,inp,dodge,skill,scene,rn,cam,fx,world,step,begin,title,bossIn,render:()=>rn.render(scene,cam),get me(){return X.me},get boss(){return X.boss},get foes(){return X.foes}};
+let hot=false;async function warm(st){const done=new Set,ready=()=>{scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.map&&!done.has(m.map)){done.add(m.map);if(m.map.image)rn.initTexture(m.map)}});rn.compile(scene,cam)},wait=()=>new Promise(r=>setTimeout(r));
+ try{for(const k of hot?[TEAM[0]]:TEAM){begin(k);G.zone=9;G.phase='fight';G.wave=0;st.kinds.forEach((q,i)=>X.foes.push(new Mob(i-2.5,-4-i%2,q,1)));if(k=='gaon'){const b=X.boss=st.boss();b.pts();ready();b.gone();X.boss=null}st.warm?.();ready();
+  for(const i of hot?[0]:[0,0,0,1,1,1,2]){G.ult=1;for(const s of X.me.sl)s.cd=0;skill(i);for(let n=0;n<(i==2?90:16);n++){step(1/30);if(n%6==3)ready()}await wait()}rn.render(scene,cam)}hot=true}catch(e){console.warn('미리 준비',e)}
+ clearAll();for(const q of['#cut','#link','#praise'])$(q).classList.remove('fly');$('#say').classList.remove('on');for(const d of $('#nums').children){d.style.cssText='display:none';d.getAnimations().forEach(a=>a.cancel())}}
+try{await load(TEAM);for(const k of TEAM)mkHero(k);const q=+new URLSearchParams(location.search).get('s');await setStage(q>=1&&q<=9?q:1);title('gaon');import('./assets/bgm.js').catch(()=>{})}catch(e){$('#load').hidden=false;$('#load b').textContent='그림을 받지 못했어요. 새로고침해 주세요';console.error(e)}
+window.__g={cx,G,X,heroes,inp,dodge,skill,scene,rn,cam,fx,get world(){return world},get ST(){return ST},setStage,ENV,step,begin,title,bossIn,render:()=>rn.render(scene,cam),get me(){return X.me},get boss(){return X.boss},get foes(){return X.foes}};
 requestAnimationFrame(frame);

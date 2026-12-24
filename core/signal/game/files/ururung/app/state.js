@@ -8,7 +8,9 @@ export const S16=.102; // 배경 음악(1분에 147박)의 16분음 하나. 여�
 export const calm={on:matchMedia('(prefers-reduced-motion: reduce)').matches||(()=>{try{return localStorage.ururung_calm==='1'}catch{return false}})()};
 export const fresh=()=>({mode:'load',t:0,stop:0,slow:0,slowT:0,shake:0,fk:0,time:0,charms:new Set,hurt:0,combo:0,comboT:0,best:0,kills:0,chains:0,fin:0,tricks:0,perfects:0,answers:0,reflect:0,jars:0,falls:0,ult:0,foeT:1,dark:0,dk:0,zone:-1,phase:'walk',left:0,wave:0,order:[],rules:new Set,rule:null,zoom:0,lo:-999,hi:4});
 export const G=fresh();
-export const X={me:null,boss:null,foes:[],seeds:[],balls:[],shots:[],haz:[],land:[],jars:[],drops:[],M:{},scene:null,cam:null,fx:null,world:null,W:0,H:0};
+// 스테이지가 바꾸는 바닥 사정. 모두 1이면 1번 스테이지와 똑같다. grip 영웅이 멈추고 도는 힘, sp 영웅 빠르기, drag 몬스터가 밀리다 멈추는 힘, kb 밀려나는 힘, grav 몬스터가 떨어지는 힘
+export const ENV={};export const envReset=()=>Object.assign(ENV,{grip:1,sp:1,drag:1,kb:1,grav:1});envReset();
+export const X={me:null,boss:null,foes:[],seeds:[],balls:[],shots:[],haz:[],land:[],props:[],jars:[],drops:[],M:{},scene:null,cam:null,fx:null,world:null,W:0,H:0};
 export const inp={x:0,y:0,atk:false,atkT:-9};
 const soon=[];
 export const later=(t,f)=>{soon.push({t,f})};
