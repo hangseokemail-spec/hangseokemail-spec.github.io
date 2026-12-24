@@ -3451,14 +3451,14 @@
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-25T02:50:17+09:00",
+  "at": "2026-12-25T03:29:56+09:00",
   "events_added": 0,
   "fail_streak": 0,
-  "files": 438,
-  "grade_a": 99,
-  "last_ok": "2026-12-25T02:50:17+09:00",
+  "files": 412,
+  "grade_a": 95,
+  "last_ok": "2026-12-25T03:29:56+09:00",
   "ok": true,
-  "with_symbols": 9
+  "with_symbols": 7
  },
  "feed-sec": {
   "at": "2026-12-24T23:17:55+09:00",
