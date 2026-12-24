@@ -129,3 +129,6 @@ mark{background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);fon
 @media(max-width:600px){.split:not(:has(.ans)) :is(#tab0,#tab1,#tab2) small{display:inline;font-size:12px}}
 .con2{display:none}@media(max-height:860px) and (min-width:601px){.side .con{display:none}.con2{display:block;margin-top:14px;font-size:15px;line-height:1.5}.con2 b{display:block}}
 @media(max-width:600px){.side .con{display:none}.con2{display:block;margin-top:12px;font-size:15px;line-height:1.5}.con2 b{display:block}}
+
+/* 휴대폰: 탭 이름이 화면 끝에서 반만 보이지 않게 여덟 개를 한 줄에(12/24 석스님 "글자 깨지는데.. 디테일하게") */
+@media(max-width:600px){.split:not(:has(.ans)) .tabs{gap:3px;justify-content:space-between;padding-inline:0}.split:not(:has(.ans)) .tabs button{padding-inline:0;font-size:13px;letter-spacing:-.06em;word-spacing:.1em}.split:not(:has(.ans)) .tabs :is(small,.dot),.split:not(:has(.ans)) :is(#tab0,#tab1,#tab2) small{display:none}}
