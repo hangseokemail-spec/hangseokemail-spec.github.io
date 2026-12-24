@@ -1,12 +1,12 @@
 {
  "_설명": "core/tools/gaps.py가 만든 빈 칸·낡은 칸 표(O-hq-빈칸채우기). 값·보유는 쓰지 않음. blocked는 원천이 없거나 키가 막힌 칸(손으로 덧붙임 — gaps.py가 지우지 않음).",
- "made_at": "2026-12-23T22:42+09:00",
+ "made_at": "2026-12-24T23:44+09:00",
  "root": "/srv/seoks",
  "summary": {
   "top100": {
-   "빈 값": 86,
+   "빈 값": 87,
    "칸별": {
-    "na": 59,
+    "na": 60,
     "blocked": 24,
     "open": 3
    }
@@ -16,13 +16,13 @@
    "빈 값 1개": 83,
    "빈 값 21개": 31,
    "빈 값 54개": 1,
-   "빈 값 40개": 2,
+   "빈 값 40개": 1,
    "빈 값 3개": 6,
-   "빈 값 27개": 2,
+   "빈 값 27개": 3,
    "빈 값 45개": 3,
    "빈 값 10개": 4,
    "빈 값 9개": 5,
-   "빈 값 47개": 2,
+   "빈 값 47개": 1,
    "빈 값 57개": 2,
    "빈 값 22개": 1,
    "빈 값 81개": 1,
@@ -32,18 +32,16 @@
    "빈 값 30개": 2,
    "빈 값 163개": 1,
    "빈 값 106개": 1,
-   "빈 값 31개": 2,
+   "빈 값 31개": 3,
    "빈 값 58개": 1,
-   "빈 값 48개": 3,
+   "빈 값 48개": 4,
    "빈 값 34개": 1,
    "빈 값 90개": 1,
    "빈 값 87개": 1,
    "빈 값 17개": 2,
    "빈 값 29개": 2,
    "빈 값 15개": 7,
-   "빈 값 49개": 1,
-   "빈 값 33개": 3,
-   "빈 값 5개": 3,
+   "빈 값 5개": 5,
    "빈 값 18개": 2,
    "빈 값 109개": 1,
    "빈 값 56개": 1,
@@ -62,6 +60,7 @@
    "빈 값 75개": 1,
    "빈 값 8개": 6,
    "빈 값 32개": 1,
+   "빈 값 33개": 2,
    "빈 값 41개": 1,
    "빈 값 14개": 1,
    "빈 값 44개": 1,
@@ -71,6 +70,7 @@
    "빈 값 36개": 2,
    "빈 값 107개": 1,
    "빈 값 70개": 1,
+   "빈 값 38개": 1,
    "빈 값 65개": 21,
    "빈 값 64개": 1,
    "빈 값 62개": 1,
@@ -80,13 +80,13 @@
    "빈 값 13개": 4,
    "빈 값 11개": 5,
    "빈 값 7개": 3,
-   "빈 값 4개": 2,
+   "빈 값 4개": 3,
    "빈 값 26개": 1,
    "빈 값 25개": 1,
    "칸별": {
-    "na": 5093,
-    "blocked": 1281,
-    "open": 249
+    "na": 5088,
+    "blocked": 1263,
+    "open": 261
    }
   },
   "brief": {
@@ -590,6 +590,24 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "NFLX",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "CRWD",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
    "field": "eve",
    "ticker": "MS",
    "why": "빈 값",
@@ -604,24 +622,6 @@
    "why": "빈 값",
    "kind": "na",
    "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "dy",
-   "ticker": "CRWD",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "dy",
-   "ticker": "NFLX",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
   },
   {
    "app": "top100",
@@ -698,24 +698,6 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
-   "field": "eve",
-   "ticker": "MUFG",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "gm",
-   "ticker": "MUFG",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
    "field": "r3y",
    "ticker": "GEV",
    "why": "빈 값",
@@ -730,6 +712,24 @@
    "why": "빈 값",
    "kind": "na",
    "kind_why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "MUFG",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "MUFG",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
   },
   {
    "app": "top100",
@@ -879,10 +879,19 @@
    "app": "top100",
    "file": "top100/data/top100.json",
    "field": "exch",
-   "ticker": "PFE",
+   "ticker": "ISRG",
    "why": "빈 값",
    "kind": "open",
    "kind_why": "Finviz 빈 값 — 원인 미확인"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "ISRG",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
   },
   {
    "app": "guru13f",
@@ -1605,10 +1614,10 @@
    "file": "guru13f/data/firms/firsteagle.json",
    "field": "buys[][]",
    "ticker": "firsteagle",
-   "why": "빈 값 49개",
+   "why": "빈 값 31개",
    "kinds": {
-    "na": 28,
-    "blocked": 21
+    "na": 22,
+    "blocked": 9
    }
   },
   {
@@ -1616,9 +1625,9 @@
    "file": "guru13f/data/firms/firsteagle.json",
    "field": "sells[][]",
    "ticker": "firsteagle",
-   "why": "빈 값 33개",
+   "why": "빈 값 27개",
    "kinds": {
-    "blocked": 30,
+    "blocked": 24,
     "open": 3
    }
   },
@@ -2540,9 +2549,9 @@
    "file": "guru13f/data/firms/valueact.json",
    "field": "buys[][]",
    "ticker": "valueact",
-   "why": "빈 값 47개",
+   "why": "빈 값 48개",
    "kinds": {
-    "na": 35,
+    "na": 36,
     "blocked": 12
    }
   },
@@ -2773,9 +2782,9 @@
    "file": "guru13f/data/stats.json",
    "field": "rows[].buys3[][]",
    "ticker": "",
-   "why": "빈 값 40개",
+   "why": "빈 값 38개",
    "kinds": {
-    "open": 40
+    "open": 38
    }
   },
   {
@@ -3646,6 +3655,36 @@
    "why": "빈 값 1개",
    "kinds": {
     "open": 1
+   }
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "cards.split[].lag.q_to_filed",
+   "ticker": "",
+   "why": "빈 값 5개",
+   "kinds": {
+    "open": 5
+   }
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "cards.split[].lag.q_to_now",
+   "ticker": "",
+   "why": "빈 값 5개",
+   "kinds": {
+    "open": 5
+   }
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "cards.split[].lag.filed_to_now",
+   "ticker": "",
+   "why": "빈 값 4개",
+   "kinds": {
+    "open": 4
    }
   },
   {
