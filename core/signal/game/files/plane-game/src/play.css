@@ -43,7 +43,11 @@ h2{font:400 clamp(28px,4.4vh,38px)/1.15 var(--f)}
 #turn img{height:34vh;animation:rot 1.8s infinite alternate ease-in-out}#turn b{font:400 30px/1.2 var(--f)}@keyframes rot{from{rotate:-70deg}to{rotate:0deg}}
 @media (prefers-reduced-motion:reduce){.big .on,#turn img{animation:none}}
 #ui.cover{padding:0;background:#0f4aa8}#ui.two{background:#f3cf62}
-.pic{position:absolute;inset:0;margin:0 auto;max-width:78vh;background:15% bottom/cover}
+.pic{position:absolute;inset:0;margin:0 auto;max-width:78vh;background:35% bottom/cover}
 .cover h1{position:absolute;left:max(6vw,calc(50vw - 36vh));top:calc(env(safe-area-inset-top) + 4.5vh);text-align:left;font-size:min(22vw,13vh);line-height:.98;color:#fff6df;-webkit-text-stroke:0;text-shadow:.045em .045em 0 #0a2470}.cover h1 span{font-size:.74em}
 .two h1{color:#94122a;text-shadow:none}
 .cover .go{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 3.5vh);width:min(330px,82vw)}
+.tile:before,.go:before{content:"";position:absolute;inset:0;background:url(art/hanji.webp) 0 0/256px;pointer-events:none}
+.go{position:relative}.cover .go{position:absolute}
+.home:before{content:"";position:absolute;inset:0;max-width:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke='%23fff6df' stroke-width='2'%3E%3Cpath d='M16 0v32M0 16h32M0 0l32 32M32 0L0 32'/%3E%3Cpath d='M16 6l10 10-10 10L6 16z'/%3E%3C/svg%3E") center top/32px;opacity:.13;pointer-events:none;-webkit-mask:linear-gradient(#000,#000 9%,transparent 24%,transparent 80%,#000);mask:linear-gradient(#000,#000 9%,transparent 24%,transparent 80%,#000)}
+.home>*{position:relative}

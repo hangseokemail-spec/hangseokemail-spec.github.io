@@ -32,7 +32,7 @@ const zone = d => { let i = 0; while (i < ZONES.length - 1 && d >= ZONES[i + 1][
 const alt = d => { const i = zone(d); if (i === ZONES.length - 1) return ZONES[i][1] + (d - ZONES[i][0]) * 100; const a = ZONES[i], b = ZONES[i + 1]; return lerp(a[1], b[1], (d - a[0]) / (b[0] - a[0])) };
 const say = m => m < 1000 ? Math.round(m) + 'm' : (m < 100000 ? (m / 1000).toFixed(1) : Math.round(m / 1000).toLocaleString()) + 'km';
 // 보기용 기록. 실제 게임에서는 가족의 최고 높이가 선다
-const FLAGS = [[2050, '가', '#ff3d7f'], [5300, '나', '#12b886'], [9300, '다', '#ffd21f']];
+const FLAGS = [[2050, '가', '#ff8a1f'], [5300, '나', '#12b886'], [9300, '다', '#ffd21f']];
 // 적: 0 벌(작음) 1 박쥐 2 가오리 3 매(덤빔) 4 방패연(쏨) 5 복어(큼, 터짐). RX·RY 는 맞는 넓이, KB 는 맞을 때 밀려나는 거리
 const HP = [2, 7, 9, 10, 26, 68], RX = [25, 33, 40, 42, 54, 87], RY = [25, 27, 32, 46, 64, 82], KB = [10, 6, 4, 4, 1.6, 1], NL = () => Math.round(W / 78), LANE = i => (i + .5) * W / NL();
 
@@ -79,9 +79,9 @@ document.addEventListener('visibilitychange', () => { P = null; if (document.hid
 let held = false;
 
 function launch() { S.mode = 'play'; S.sq = 1.35; S.boost = 1; S.shake = .5; Snd.dash(); banner(S.z); burst(S.x, S.y + 30, ['#fff', '#bcd0ff'], 14, 260) }
-function dash(free) { if (S.mode !== 'play' || S.dash > 0 || (S.gauge < 100 && !free)) return; S.gauge = 0; S.dash = 1.7; S.stop = .085; S.sq = 1.4; S.shake = Math.max(S.shake, .8); S.flash = .5; Snd.dash(); S.rings.push({ x: S.x, y: S.y, r: 20, a: 1 }) }
+function dash(free) { if (S.mode !== 'play' || S.dash > 0 || (S.gauge < 100 && !free)) return; S.gauge = 0; S.dash = 1.7; S.stop = .085; S.sq = 1.4; S.shake = Math.max(S.shake, .8); Snd.dash(); S.rings.push({ x: S.x, y: S.y, r: 20, a: 1 }) }
 function banner(i) { S.z = i; S.banner = { t: 0, z: i }; if (i) Snd.stage() }
-function text(x, y, s, c = '#fff', z = 20) { F(z); const m = Math.min(W / 2, g.measureText(s).width * .62 + 10); S.txt.push({ x: cl(x, m, W - m), y, s, c, z, t: 0 }); if (S.txt.length > 14) S.txt.shift() }
+function text(x, y, s, c = '#fff', z = 20) { F(z); const m = Math.min(W / 2, g.measureText(s).width * .62 + 10); x = cl(x, m, W - m); for (let k = 0; k < 4 && S.txt.some(q => q.t < .5 && Math.abs(q.y - y) < 34 && Math.abs(q.x - x) < 130); k++) y -= 34; S.txt.push({ x, y, s, c, z, t: 0 }); if (S.txt.length > 14) S.txt.shift() }
 function burst(x, y, cols, n, v = 320, up = 0) { for (let i = 0; i < n; i++) { const a = R(6.283), k = R(v, v * .25); S.bits.push({ x, y, vx: Math.cos(a) * k, vy: Math.sin(a) * k - up, r: R(6.28), vr: R(12, -12), f: R(6.28), vf: R(16, 7), s: R(11, 4), c: cols[i % cols.length], t: 0, l: R(1.1, .55), tri: i % 2 }) } if (S.bits.length > 260) S.bits.splice(0, S.bits.length - 260) }
 function gauge(n) { if (S.dash > 0) n *= .2; const b = S.gauge; S.gauge = Math.min(100, S.gauge + n); if (b < 100 && S.gauge === 100) S.arm = .1 }
 
@@ -123,22 +123,25 @@ function row() {
   return w;
 }
 // 발사 장치 일곱(기본 다트에 더해진다)과 도움 물건 넷. 같은 장치를 또 먹으면 3단계까지 세진다
-const WEP = { fan: ['부채', '#7ac51f'], ddak: ['왕딱지', '#4a63e0'], bolt: ['번개', '#ffb21f'], boom: ['부메랑', '#12b8a4'], rocket: ['폭죽', '#ff4a2a'], pin: ['팔랑개비', '#e0349a'], ribbon: ['리본 빛줄기', '#38b6ff'] };
-const HELP = { shield: ['연꽃 방패', '#ff8ac0'], magnet: ['자석', '#9a5cff'], star: ['별 돌진', '#ffd21f'], bell: ['방울', '#ffd21f'] };
+const WEP = { fan: ['부채', '#7ac51f'], ddak: ['왕딱지', '#4a63e0'], bolt: ['번개', '#ffb21f'], boom: ['부메랑', '#12b8a4'], rocket: ['폭죽', '#ff4a2a'], pin: ['팔랑개비', '#ffc21f'], ribbon: ['리본 빛줄기', '#38b6ff'] };
+const HELP = { shield: ['연꽃 방패', '#12b8a4'], magnet: ['자석', '#9a5cff'], star: ['별 돌진', '#ffd21f'], bell: ['방울', '#ffd21f'] };
 const ART = { fan: 'it_fan', ddak: 'it_ddak', bolt: 'it_bolt', boom: 'it_boom', rocket: 'it_rocket', pin: 'it_pin', ribbon: 'it_ribbon', shield: 'it_shield', magnet: 'it_magnet', star: 'it_star', bell: 'it_bell' };
 function pickItem() { const W1 = Object.keys(WEP), n = S.itemN = (S.itemN || 0) + 1; if (n === 1 || n % 2 === 0) { if (S.wep && S.wl < 3 && R() < .4) return S.wep; const o = W1.filter(k => k !== S.wep && k !== S.lastW); return S.lastW = o[R(o.length) | 0] } const h = Object.keys(HELP).filter(k => k !== S.lastH && !(k === 'shield' && S.shield)); return S.lastH = h[R(h.length) | 0] }
 function take(k) {
   const w = WEP[k], c = (w || HELP[k])[1], n = (w || HELP[k])[0]; S.sq = 1.4; S.zoom = Math.max(S.zoom, .5); S.rings.push({ x: S.x, y: S.y, r: 16, a: 1.2, s: 1 }); burst(S.x, S.y, [c, '#fff', '#ffe14a'], 26, 460); Snd.item(Object.keys(ART).indexOf(k)); buzz(25);
   if (w) { S.wl = S.wep === k ? Math.min(3, S.wl + 1) : Math.max(1, S.wep ? S.wl : 1); S.wep = k; S.wt = 0; text(W / 2, H * .42, n + (S.wl > 1 ? ' ' + S.wl + '단계!' : '!'), c, 38) }
-  else { text(W / 2, H * .42, n + '!', c, 36); if (k === 'shield') S.shield = 1; if (k === 'magnet') S.magnet = 10; if (k === 'star') { S.gauge = 100; S.arm = .15 } if (k === 'bell') { S.balls = []; S.cols = []; S.flash = .35; Snd.bell(); for (let i = 0; i < 3; i++) S.rings.push({ x: S.x, y: S.y, r: 20 + i * 60, a: 1.6, s: 1 }); wave(S.x, S.y - 160, 420, { n: 0, r: 0 }, 14 + S.pow * 4) } }
+  else { text(W / 2, H * .42, n + '!', c, 36); if (k === 'shield') S.shield = 1; if (k === 'magnet') S.magnet = 10; if (k === 'star') { S.gauge = 100; S.arm = .15 } if (k === 'bell') { S.balls = []; S.cols = []; flash(.35); Snd.bell(); for (let i = 0; i < 3; i++) S.rings.push({ x: S.x, y: S.y, r: 20 + i * 60, a: 1.6, s: 1 }); wave(S.x, S.y - 160, 420, { n: 0, r: 0 }, 14 + S.pow * 4) } }
 }
-const near1 = (x, y, not, far = 1e9) => { let b = null, bd = far; for (const f of S.foes) if (!f.dead && !f.away && f.y > 0 && f.y < S.y + 10 && !(not && not.includes(f))) { const d = Math.hypot(f.x - x, f.y - y); if (d < bd) { bd = d; b = f } } return b };
-const bossHit = (n, x, y, big) => { const b = S.boss; if (!b || b.y < 20 || b.hp <= 0) return; b.hp -= n; if (S.t - (b.lit ?? -9) > .2) { b.lit = S.t; b.hit = 1 } b.sq = .96; Snd.hit(1); S.sparks.push({ x, y, z: big ? 60 : 34, t: 0, r: R(1.5) }); burst(x, y, ['#fff', b.B.c[0]], 2, 240); gauge(.35); const fo = Math.ceil(b.hp / b.max * 3); if (fo < b.fold && fo > 0) { b.fold = fo; b.torn = 1; S.stop = .12; S.shake = 1; S.zoom = 1; Snd.boom(); burst(b.x, b.y, b.B.c, 50, 620); for (let i = 0; i < 4; i++) S.pick.push({ x: b.x + R(90, -90), y: b.y, vx: R(120, -120), vy: -160, r: 0 }); if (fo === 1) S.items.push({ x: b.x, y: b.y + 30, k: pickItem(), t: 0 }) } };
+// 번쩍임은 화면 전체와 보스를 합쳐 0.5초에 한 번까지만(1초에 두 번). 아이들 눈을 지키는 줄이라 풀지 않는다
+const flare = () => S.t - (S.flareT ?? -9) >= .5 && (S.flareT = S.t, true), flash = a => { if (flare()) S.flash = a };
+const inn = f => f.y > TOP + 64; // 위쪽 표시 줄 아래로 내려온 적만 맞는다
+const near1 = (x, y, not, far = 1e9) => { let b = null, bd = far; for (const f of S.foes) if (!f.dead && !f.away && inn(f) && f.y < S.y + 10 && !(not && not.includes(f))) { const d = Math.hypot(f.x - x, f.y - y); if (d < bd) { bd = d; b = f } } return b };
+const bossHit = (n, x, y, big) => { const b = S.boss; if (!b || b.y < 20 || b.hp <= 0) return; b.hp -= n; if (!b.cr && flare()) b.hit = 1; if (S.t - (b.sqT ?? -9) > .4) { b.sqT = S.t; b.sq = .94 } Snd.hit(1); S.sparks.push({ x, y, z: big ? 60 : 34, t: 0, r: R(1.5) }); burst(x, y, ['#fff', b.B.c[0]], 2, 240); gauge(.35); const fo = Math.ceil(b.hp / b.max * 3); if (fo < b.fold && fo > 0) { b.fold = fo; b.torn = 1; { const o = Art[b.B.art]; if (!b.cr) b.cr = Crack.make(o, cl(x - b.x, -o.w * .2, o.w * .2), o.h * .12); b.cr.stage = 3 - fo; b.cr.t = 0; Snd.crack() } S.stop = .12; S.shake = 1; S.zoom = 1; Snd.boom(); burst(b.x, b.y, b.B.c, 50, 620); for (let i = 0; i < 4; i++) S.pick.push({ x: b.x + R(90, -90), y: b.y, vx: R(120, -120), vy: -160, r: 0 }); if (fo === 1) S.items.push({ x: b.x, y: b.y + 30, k: pickItem(), t: 0 }) } };
 const inBoss = (x, y, e = 0) => { const b = S.boss; return b && b.y > 20 && Math.abs(b.x - x) < b.B.rx + e && Math.abs(b.y - y) < b.B.ry + e };
 function weapon(dt) {
   const k = S.wep, L = S.wl, P2 = S.pow; if (!k || S.dash > 0) { S.beam = 0; return } S.wt -= dt;
-  if (k === 'pin') { S.orb += dt * (4.2 + L * .5); const n = L + 1, rr = 74; for (let i = 0; i < n; i++) { const a = S.orb + i / n * 6.28, x = S.x + Math.cos(a) * rr, y = S.y - 30 + Math.sin(a) * rr; for (const b of S.balls) if (b.s && Math.hypot(b.x - x, b.y - y) < 30) { b.dead = 1; burst(b.x, b.y, ['#ff2d78', '#fff'], 5, 220) } if (S.wt <= 0) { for (const f of S.foes) if (!f.dead && !f.away && Math.hypot(f.x - x, f.y - y) < RX[f.k] + 26) hit(f, 4 + P2 * 2, null, x, y); if (inBoss(x, y, 20)) bossHit(4 + P2, x, y) } } if (S.wt <= 0) { S.wt = .16; for (const d of n > 2 ? [-1, 0, 1] : [-1, 1]) if ((S.pinN = (S.pinN || 0) + 1) % 2) S.shots.push({ x: S.x + d * 40, y: S.y - 40, vx: d * 90, vy: -760, p: P2, kind: 'pin' }) } return }
-  if (k === 'ribbon') { S.beam = 14 + L * 7; if (S.wt <= 0) { S.wt = .09; const w = S.beam, top = S.boss && Math.abs(S.boss.x - S.x) < S.boss.B.rx ? S.boss.y : 0; Snd.beam(); for (const f of S.foes) if (!f.dead && !f.away && f.y < S.y - 20 && f.y > -20 && Math.abs(f.x - S.x) < RX[f.k] + w * .6) hit(f, 1 + P2 * .7 + L * .4, null, f.x, f.y + RY[f.k] * .5); if (top) bossHit(1 + P2 * .7 + L * .4, S.x, top + 40) } return }
+  if (k === 'pin') { S.orb += dt * (4.2 + L * .5); const n = L + 1, rr = 74; for (let i = 0; i < n; i++) { const a = S.orb + i / n * 6.28, x = S.x + Math.cos(a) * rr, y = S.y - 30 + Math.sin(a) * rr; for (const b of S.balls) if (b.s && Math.hypot(b.x - x, b.y - y) < 30) { b.dead = 1; burst(b.x, b.y, ['#ff2d78', '#fff'], 5, 220) } if (S.wt <= 0) { for (const f of S.foes) if (!f.dead && !f.away && inn(f) && Math.hypot(f.x - x, f.y - y) < RX[f.k] + 26) hit(f, 4 + P2 * 2, null, x, y); if (inBoss(x, y, 20)) bossHit(4 + P2, x, y) } } if (S.wt <= 0) { S.wt = .16; for (const d of n > 2 ? [-1, 0, 1] : [-1, 1]) if ((S.pinN = (S.pinN || 0) + 1) % 2) S.shots.push({ x: S.x + d * 40, y: S.y - 40, vx: d * 90, vy: -760, p: P2, kind: 'pin' }) } return }
+  if (k === 'ribbon') { S.beam = 14 + L * 7; if (S.wt <= 0) { S.wt = .09; const w = S.beam, top = S.boss && Math.abs(S.boss.x - S.x) < S.boss.B.rx ? S.boss.y : 0; Snd.beam(); for (const f of S.foes) if (!f.dead && !f.away && f.y < S.y - 20 && inn(f) && Math.abs(f.x - S.x) < RX[f.k] + w * .6) hit(f, 1 + P2 * .7 + L * .4, null, f.x, f.y + RY[f.k] * .5); if (top) bossHit(1 + P2 * .7 + L * .4, S.x, top + 40) } return }
   if (S.wt > 0) return;
   if (k === 'fan') { S.wt = .34; const n = 3 + L * 2; for (let i = 0; i < n; i++) { const a = (i / (n - 1) - .5) * 1.5; S.shots.push({ x: S.x, y: S.y - 34, vx: Math.sin(a) * 760, vy: -Math.cos(a) * 760, p: P2 + 1, kind: 'fan', l: .55 }) } Snd.fire('fan') }
   if (k === 'ddak') { S.wt = .62 - L * .08; const n = L > 2 ? 2 : 1; for (let i = 0; i < n; i++) S.shots.push({ x: S.x + (n > 1 ? (i - .5) * 60 : 0), y: S.y - 42, vx: 0, vy: -640, p: 5 + P2 * 2 + L * 2, big: 1, got: [], kind: 'ddak', z: 1 + L * .16 }); S.kick = 1.6; Snd.fire('ddak') }
@@ -151,7 +154,7 @@ const curve = (t, a) => { for (let i = 1; i < a.length; i++) if (t < a[i][0]) re
 const speed = () => DF().sp * curve(age(), [[0, 170], [10, 180], [20, 215], [40, 270], [60, 325], [90, 390]]) * (S.dash > 0 ? 3 : 1);
 const every = () => DF().gap * curve(age(), [[0, 1.2], [10, 1.3], [20, 1.3], [40, 1.15], [60, 1.02], [90, .88]]);
 
-const FC = { wide: '#12b886', pow: '#ff3d7f', rate: '#ff8a1f' };
+const FC = { wide: '#12b886', pow: '#7a4fe0', rate: '#ff8a1f' };
 // 연쇄: 마지막 겹이 터지면 색종이가 퍼져 옆 적의 겹도 벗긴다. 가까이서 터뜨릴수록 넓게 퍼진다
 function wave(x, y, r, ch, p) { S.waves.push({ x, y, r, ch, p, t: .06 }) }
 const buzz = n => { try { navigator.vibrate && navigator.vibrate(n) } catch (e) {} };
@@ -159,7 +162,7 @@ const stop = (t, gap = .12) => { if (S.t - (S.lastStop || -9) > gap) { S.stop = 
 function kill(f, dashed, ch) {
   if (f.dead) return; f.dead = 1; ch = ch || { n: 0, r: 0 }; ch.n++; ch.x = f.x; ch.y = f.y; ch.t = .22; if (!S.chains.includes(ch)) S.chains.push(ch); S.kills++; S.combo++; S.comboT = 1.6;
   const d = S.y - f.y, m = dashed ? 1 : d < 120 ? 5 : d < 190 ? 3 : d < 300 ? 2 : 1, huge = f.k === 5, big = m >= 5 || f.k >= 3, c = Art.tint[f.k]; if (m > 1) S.lift = Math.max(S.lift || 0, m * .1);
-  if (huge) { shatter(f, ch); wave(f.x, f.y, 270, ch, 99); S.stop = .15; S.lastStop = S.t; S.shake = 1; S.zoom = 1; S.flash = .55; S.balls = S.balls.filter(b => b.t > 0); for (let i = 0; i < 3; i++) S.rings.push({ x: f.x, y: f.y, r: 20 + i * 46, a: 1.5 - i * .2, s: 1 }); text(f.x, f.y, '펑!', '#ffe14a', 62); Snd.boom(); buzz(60); gauge(16); for (let i = 0; i < 6; i++) S.pick.push({ x: f.x + R(60, -60), y: f.y, vx: R(140, -140), vy: -200, r: 0 }) }
+  if (huge) { shatter(f, ch); wave(f.x, f.y, 270, ch, 99); S.stop = .15; S.lastStop = S.t; S.shake = 1; S.zoom = 1; flash(.55); S.balls = S.balls.filter(b => b.t > 0); for (let i = 0; i < 3; i++) S.rings.push({ x: f.x, y: f.y, r: 20 + i * 46, a: 1.5 - i * .2, s: 1 }); text(f.x, f.y, '펑!', '#ffe14a', 62); Snd.boom(); buzz(60); gauge(16); for (let i = 0; i < 6; i++) S.pick.push({ x: f.x + R(60, -60), y: f.y, vx: R(140, -140), vy: -200, r: 0 }) }
   else {
     if (ch.n === 1) ch.r = m >= 5 ? 130 : m === 3 ? 108 : m === 2 ? 84 : 0; if (ch.r && !dashed) wave(f.x, f.y, ch.r, ch);
     // 맞은 적은 구겨진 채 튕겨 날아가 다른 적을 친다
@@ -169,7 +172,7 @@ function kill(f, dashed, ch) {
   }
   if (f.item) { S.items.push({ x: f.x, y: f.y, k: f.item, t: 0 }); S.rings.push({ x: f.x, y: f.y, r: 14, a: 1.3, s: 1 }) }
   Snd.pop(S.combo, big);
-  burst(f.x, f.y, [c, Art.lit(c, .45), '#fff', c], huge ? 34 : f.k > 1 || f.cr ? 5 : big ? 14 : 10, huge ? 760 : big ? 480 : 340);
+  burst(f.x, f.y, [c, Art.lit(c, .45), c, Art.lit(c, -.2)], huge ? 34 : f.k > 1 || f.cr ? 5 : big ? 14 : 10, huge ? 760 : big ? 480 : 340);
   S.rings.push({ x: f.x, y: f.y, r: 12, a: 1, s: big }); S.sparks.push({ x: f.x, y: f.y, z: huge ? 190 : big ? 92 : 58, t: 0, r: R(1.5) });
   if (f.go && !dashed) { text(f.x, f.y, '받아쳤다!', '#ffe14a', 32); gauge(14) } else if (m >= 5 && !dashed && !huge) { text(f.x, f.y, '코앞!', '#ffe14a', 28); gauge(7) }
   gauge(1.7); if (!huge && R() < .22 + f.k * .1) S.pick.push({ x: f.x, y: f.y, vx: R(60, -60), vy: -120, r: 0 });
@@ -187,14 +190,14 @@ function shatter(f, ch) {
   if (f.k > 2) S.bow.push({ x: f.x, y: f.y, k: f.k, t: 0, d: f.x < W / 2 ? -1 : 1 });
 }
 function hit(f, n, ch, x = f.x, y = f.y) {
-  const lay = Math.ceil(f.hp / f.max * 3), c = Art.tint[f.k]; f.hp -= n; if (!f.cr && S.t - (f.lit ?? -9) > .2) { f.lit = S.t; f.hit = 1 } f.sq = f.k === 5 ? .95 : f.k === 4 ? .9 : .8; if (!f.go) f.y -= KB[f.k]; S.sparks.push({ x, y, z: 30, t: 0, r: R(1.5) });
+  const lay = Math.ceil(f.hp / f.max * 3), c = Art.tint[f.k]; f.hp -= n; if (!f.cr && S.t - (f.lit ?? -9) > .5 && (f.k < 4 || flare())) { f.lit = S.t; f.hit = 1 } if (f.k < 4) f.sq = .8; else if (S.t - (f.sqT ?? -9) > .4) { f.sqT = S.t; f.sq = f.k === 5 ? .93 : .88 } if (!f.go) f.y -= KB[f.k]; S.sparks.push({ x, y, z: 30, t: 0, r: R(1.5) });
   if (f.hp <= 0) return kill(f, 0, ch); Snd.hit(f.k > 3); { const g3 = 3 - Math.ceil(f.hp / f.max * 3); if (g3 > 0) crack(f, g3, x, y) }
   if (Math.ceil(f.hp / f.max * 3) < lay) { burst(x, y, [c, '#fffaf0'], 4, 300); f.sq = f.k > 3 ? .84 : .64; S.shake = Math.min(1, S.shake + .12); stop(.02, .09) } else burst(x, y, ['#fff', c], 2, 220);
 }
 function hurt() {
   if (S.dash > 0 || S.safe > 0 || S.mode !== 'play' || S.glide > 0 || S.win) return;
-  if (S.shield) { S.shield = 0; S.safe = 1.2; S.stop = .06; S.shake = .7; Snd.guard(); burst(S.x, S.y, ['#ff8ac0', '#fff'], 26, 420); S.rings.push({ x: S.x, y: S.y, r: 24, a: 1.5, s: 1 }); text(S.x, S.y - 70, '방패가 막았다!', '#ffb0d6', 26); S.balls = S.balls.filter(b => b.t > 0); return }
-  S.hurts++; S.stop = .1; S.shake = 1; S.flash = .5; S.combo = 0; Snd.tear(); burst(S.x, S.y, ['#fff', '#dfe6ff', '#bcd0ff'], 26, 420);
+  if (S.shield) { S.shield = 0; S.safe = 1.2; S.stop = .06; S.shake = .7; Snd.guard(); burst(S.x, S.y, ['#12b8a4', '#fff'], 26, 420); S.rings.push({ x: S.x, y: S.y, r: 24, a: 1.5, s: 1 }); text(S.x, S.y - 70, '방패가 막았다!', '#9ff5e6', 26); S.balls = S.balls.filter(b => b.t > 0); return }
+  S.hurts++; S.stop = .1; S.shake = 1; flash(.5); S.combo = 0; Snd.tear(); burst(S.x, S.y, ['#fff', '#dfe6ff', '#bcd0ff'], 26, 420);
   S.wide > 1 && S.wide--; if (S.wl > 1) S.wl--;
   for (const f of S.foes) f.away = 1; S.balls = []; S.gates = []; S.cols = []; S.wind = null; buzz(80);
   if (S.lives <= 0) return end();
@@ -258,7 +261,7 @@ function tick(dt) {
   if (S.comboT > 0 && (S.comboT -= dt) <= 0) S.combo = 0;
 
   if (S.glide > 0) {
-    if ((S.glide -= dt) <= 0) { S.glide = 0; S.safe = 1.4; S.sq = 1.4; S.flash = .5; Snd.gate(); text(S.x, S.y - 80, '다시 접었다!', '#ffe14a', 30); burst(S.x, S.y, ['#fff', '#ffe14a', '#f03a24'], 24, 420); S.nextRow = .7 }
+    if ((S.glide -= dt) <= 0) { S.glide = 0; S.safe = 1.4; S.sq = 1.4; flash(.5); Snd.gate(); text(S.x, S.y - 80, '다시 접었다!', '#ffe14a', 30); burst(S.x, S.y, ['#fff', '#ffe14a', '#f03a24'], 24, 420); S.nextRow = .7 }
   } else {
     // 발사: 기본 다트는 늘 나가고, 발사 장치가 그 위에 더해진다
     if (S.dash <= 0 && !S.win && (S.fire -= dt) <= 0) {
@@ -302,12 +305,12 @@ function tick(dt) {
     }
     if (S.dash > 0 && f.y > S.y - 120 - (f.k === 5 ? 60 : 0) && Math.abs(f.x - S.x) < 125 + (f.k === 5 ? 40 : 0)) kill(f, 1); else if (Math.abs(f.x - S.x) < RX[f.k] * .62 + 13 && Math.abs(f.y - S.y) < RY[f.k] * .62 + 15) hurt(); if (f.y > H + 90) f.dead = 1
   }
-  for (const w of S.waves) if ((w.t -= dt) <= 0) { w.dead = 1; S.rings.push({ x: w.x, y: w.y, r: 20, a: .8, s: w.p }); for (const f of S.foes) if (!f.dead && !f.away && f.y > -20 && Math.hypot(f.x - w.x, f.y - w.y) < w.r + RX[f.k] * .4) hit(f, w.p || Math.ceil(Math.min(f.max, 14) * .5), w.ch) }
-  for (const q of S.fly) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; q.r += q.vr * dt; if (q.x < 16 || q.x > W - 16) { q.vx *= -1; q.x = cl(q.x, 16, W - 16) } if (q.t > .06) for (const f of S.foes) if (!f.dead && !f.away && f.y > -30 && q.last !== f && Math.hypot(f.x - q.x, f.y - q.y) < RX[f.k] + 20) { q.last = f; q.vx = -q.vx * .7 + R(120, -120); stop(.03, .1); hit(f, 5 + S.pow * 2, q.ch, (f.x + q.x) / 2, (f.y + q.y) / 2); if (--q.n <= 0) q.dead = 1; break } if (q.t > 1.1 || q.y < -60) q.dead = 1 }
+  for (const w of S.waves) if ((w.t -= dt) <= 0) { w.dead = 1; S.rings.push({ x: w.x, y: w.y, r: 20, a: .8, s: w.p }); for (const f of S.foes) if (!f.dead && !f.away && inn(f) && Math.hypot(f.x - w.x, f.y - w.y) < w.r + RX[f.k] * .4) hit(f, w.p || Math.ceil(Math.min(f.max, 14) * .5), w.ch) }
+  for (const q of S.fly) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; q.r += q.vr * dt; if (q.x < 16 || q.x > W - 16) { q.vx *= -1; q.x = cl(q.x, 16, W - 16) } if (q.t > .06) for (const f of S.foes) if (!f.dead && !f.away && inn(f) && q.last !== f && Math.hypot(f.x - q.x, f.y - q.y) < RX[f.k] + 20) { q.last = f; q.vx = -q.vx * .7 + R(120, -120); stop(.03, .1); hit(f, 5 + S.pow * 2, q.ch, (f.x + q.x) / 2, (f.y + q.y) / 2); if (--q.n <= 0) q.dead = 1; break } if (q.t > 1.1 || q.y < -60) q.dead = 1 }
   for (const q of S.shards) {
     q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 900 * dt; q.r += q.vr * dt; if (q.t > 1.3 || q.y > H + 120) { q.dead = 1; continue } if (q.t < .07 || q.t > .8) continue;
     const sx = q.x, sy = q.y;
-    for (const f of S.foes) if (!f.dead && !f.away && f.y > -30 && Math.hypot(f.x - sx, f.y - sy) < RX[f.k] + 14) {
+    for (const f of S.foes) if (!f.dead && !f.away && inn(f) && Math.hypot(f.x - sx, f.y - sy) < RX[f.k] + 14) {
       q.dead = 1; burst(sx, sy, ['#fffaf0', Art.tint[f.k]], 5, 260);
       // 셋째로 이어진 것부터는 성한 적도 바로 부서진다. 복어는 늘 한 단계씩만
       if (f.k !== 5 && (f.cr || q.ch.n >= 3)) { stop(.034, .1); f.hp = 0; crack(f, 1, sx, sy); kill(f, 0, q.ch) } else { hit(f, Math.ceil(f.max * (f.k === 5 ? .1 : .34)), q.ch, sx, sy) } break;
@@ -316,15 +319,15 @@ function tick(dt) {
   for (const b of S.bow) { b.t += dt; b.y += (b.t < .45 ? 34 : -120) * dt; b.x += b.d * (26 + b.t * 90) * dt; if (b.t > 1.7) b.dead = 1 }
   for (const c of S.chains) if ((c.t -= dt) <= 0) { c.dead = 1; if (c.n >= 3) { text(W / 2, H * .27, `한 번에 ${c.n}장!`, '#ffe14a', 24 + Math.min(20, c.n * 2)); S.bestCh = Math.max(S.bestCh, c.n); S.shake = Math.min(1, S.shake + c.n * .1); gauge(c.n * .8) } }
   for (const s of S.shots) {
-    if (s.home) { let b = null, bd = 1e9; for (const f of S.foes) if (!f.dead && !f.away && f.y > 0 && f.y < S.y - 20) { const d = Math.hypot(f.x - s.x, f.y - s.y); if (d < bd) { bd = d; b = f } } if (b) { const a = Math.atan2(b.y - s.y, b.x - s.x), q = Math.min(1, dt * 9); s.vx += (Math.cos(a) * 820 - s.vx) * q; s.vy += (Math.sin(a) * 820 - s.vy) * q } else if (S.boss) { const q = Math.min(1, dt * 7), a = Math.atan2(S.boss.y - s.y, S.boss.x - s.x); s.vx += (Math.cos(a) * 820 - s.vx) * q; s.vy += (Math.sin(a) * 820 - s.vy) * q } else s.vy -= 900 * dt }
+    if (s.home) { let b = null, bd = 1e9; for (const f of S.foes) if (!f.dead && !f.away && inn(f) && f.y < S.y - 20) { const d = Math.hypot(f.x - s.x, f.y - s.y); if (d < bd) { bd = d; b = f } } if (b) { const a = Math.atan2(b.y - s.y, b.x - s.x), q = Math.min(1, dt * 9); s.vx += (Math.cos(a) * 820 - s.vx) * q; s.vy += (Math.sin(a) * 820 - s.vy) * q } else if (S.boss) { const q = Math.min(1, dt * 7), a = Math.atan2(S.boss.y - s.y, S.boss.x - s.x); s.vx += (Math.cos(a) * 820 - s.vx) * q; s.vy += (Math.sin(a) * 820 - s.vy) * q } else s.vy -= 900 * dt }
     if (s.back) { s.t += dt; s.vy += 1500 * dt; s.vx -= s.d * 420 * dt; if (s.vy > 0) { if (!s.turn) { s.turn = 1; s.got = [] } s.vx += (S.x - s.x) * 5 * dt; if (s.y > S.y - 10) s.dead = 1 } } if (s.l && (s.l -= dt) <= 0) s.dead = 1;
     s.y += s.vy * dt; s.x += s.vx * dt; if ((s.y < -40 && !s.back) || s.x < -40 || s.x > W + 40 || s.y > H + 40) s.dead = 1; const e = s.big ? 20 * (s.z || 1) : 0;
-    for (const f of S.foes) if (!f.dead && !f.away && Math.abs(f.x - s.x) < RX[f.k] + 4 + e && Math.abs(f.y - s.y) < RY[f.k] * .8 + e) { if (s.big) { if (s.got.includes(f)) continue; s.got.push(f); stop(.025, .1); hit(f, s.p, null, s.x, s.y); continue } s.dead = 1; if (s.kind === 'rocket') { boomAt(s); break } hit(f, s.p, null, s.x, s.y); break }
+    for (const f of S.foes) if (!f.dead && !f.away && inn(f) && Math.abs(f.x - s.x) < RX[f.k] + 4 + e && Math.abs(f.y - s.y) < RY[f.k] * .8 + e) { if (s.big) { if (s.got.includes(f)) continue; s.got.push(f); stop(.025, .1); hit(f, s.p, null, s.x, s.y); continue } s.dead = 1; if (s.kind === 'rocket') { boomAt(s); break } hit(f, s.p, null, s.x, s.y); break }
     if (!s.dead && !s.bs && inBoss(s.x, s.y)) { if (s.big) s.bs = 1; else s.dead = 1; if (s.kind === 'rocket') boomAt(s); else bossHit(s.p, s.x, s.y, s.big) } if (s.turn && s.bs === 1) s.bs = s.turn = 2;
   }
-  if (S.boss) { const b = S.boss; b.t += dt; b.hit = Math.max(0, b.hit - dt * 9); b.sq += (1 - b.sq) * Math.min(1, dt * 12); b.y += (b.B.y + TOP - b.y) * Math.min(1, dt * 1.6); b.x = W / 2 + Math.sin(b.t * .8) * (W / 2 - b.B.rx - 14); if (S.dash > 0) { b.hp -= 95 * dt; if (S.t - (b.lit ?? -9) > .2) { b.lit = S.t; b.hit = 1 } }
+  if (S.boss) { const b = S.boss; b.t += dt; if (b.cr) b.cr.t += dt; b.hit = Math.max(0, b.hit - dt * 9); b.sq += (1 - b.sq) * Math.min(1, dt * 12); b.y += (b.B.y + TOP - b.y) * Math.min(1, dt * 1.6); b.x = W / 2 + Math.sin(b.t * .8) * (W / 2 - b.B.rx - 14); if (S.dash > 0) { b.hp -= 95 * dt; if (!b.cr && flare()) b.hit = 1 }
     think(b, dt);
-    if (b.hp <= 0) { S.boss = null; S.bossDone = true; S.zoom = 1; Snd.boom(1); buzz(120); S.stop = .4; S.shake = 1; S.flash = .8; S.balls = []; S.cols = []; for (let i = 0; i < 4; i++) S.rings.push({ x: b.x + R(80, -80), y: b.y + R(40, -40), r: 10 + i * 30, a: 1.5, s: 1 }); burst(b.x, b.y, [...b.B.c, '#ffe14a', '#ff3d7f', '#12b886'], 150, 760); text(W / 2, H * .4, '활짝 펴졌다!', '#ffe14a', 36); for (const f of S.foes) kill(f, 1); S.nextRow = 2.4; S.nextGate = 1.2; if (S.lv >= 0) { S.win = 2.6; Snd.win() } else { S.lives = Math.min(DF().life, S.lives + 1); Snd.stage() } } }
+    if (b.hp <= 0) { S.boss = null; S.bossDone = true; S.zoom = 1; Snd.boom(1); buzz(120); S.stop = .4; S.shake = 1; flash(.8); S.balls = []; S.cols = []; for (let i = 0; i < 4; i++) S.rings.push({ x: b.x + R(80, -80), y: b.y + R(40, -40), r: 10 + i * 30, a: 1.5, s: 1 }); burst(b.x, b.y, [...b.B.c, '#ffe14a', '#ff8a1f', '#12b886'], 150, 760); text(W / 2, H * .4, '활짝 펴졌다!', '#ffe14a', 36); for (const f of S.foes) kill(f, 1); S.nextRow = 2.4; S.nextGate = 1.2; if (S.lv >= 0) { S.win = 2.6; Snd.win() } else { S.lives = Math.min(DF().life, S.lives + 1); Snd.stage() } } }
   for (const c of S.cols) { if (c.t > 0) { c.t -= dt; if (c.t <= 0) { c.on = .34; Snd.strike(); S.shake = Math.max(S.shake, .6) } } else if ((c.on -= dt) <= 0) c.dead = 1; else if (Math.abs(S.x - c.x) < c.w + 6) hurt() }
   for (const q of S.items) { q.t += dt; q.y = Math.min(q.y + 92 * dt, H + 60); q.x = cl(q.x + Math.sin(q.t * 2.4) * 46 * dt, 34, W - 34); const d = Math.hypot(q.x - S.x, q.y - S.y); if (d < 120) { q.x += (S.x - q.x) * Math.min(1, dt * 6); q.y += (S.y - q.y) * Math.min(1, dt * 6) } if (d < 46) { q.dead = 1; take(q.k) } if (q.y > H + 50) q.dead = 1 }
   for (const b of S.balls) {
@@ -334,7 +337,7 @@ function tick(dt) {
     if (!b.near && b.y > S.y + 14 && b.min < (b.s ? 58 : 74)) { b.near = 1; S.near++; S.slow = .16; S.lift = .5; gauge(b.s ? 9 : b.min < 50 ? 26 : 18); Snd.graze(); text(S.x, S.y - 58, b.min < 50 ? '스쳤다!' : '아슬아슬!', '#7dffb0', 27); burst(S.x + (b.x > S.x ? 26 : -26), S.y, ['#7dffb0', '#fff'], 9, 240) }
     if (b.y > H + 60 || b.x < -40 || b.x > W + 40) b.dead = 1;
   }
-  for (const G of S.gates) { G.y += (150 + S.dist * .008) * dt; if (!G.done && G.y > S.y - 24) { G.done = 1; const c = S.x < W / 2 ? G.l : G.r; if (c[2]) take(c[0]); else if (c[0] === 'wide') S.wide = Math.min(5, S.wide + 1); else if (c[0] === 'pow') S.pow++; else if (c[0] === 'rate') S.rate = Math.min(2, S.rate * 1.22); S.sq = 1.4; S.shake = Math.max(S.shake, .4); Snd.gate(); if (!c[2]) text(S.x, S.y - 66, c[1] + '!', '#ffe14a', 30); burst(S.x, S.y, ['#fff', '#ffe14a'], 18, 380); S.rings.push({ x: S.x, y: S.y, r: 16, a: 1, s: 1 }); for (const f of S.foes) if (f.y > S.y - 90) f.dead = 1 } if (G.y > H + 80) G.dead = 1 }
+  for (const G of S.gates) { if (G.done) { G.out += dt; if (G.out > .2) G.dead = 1 } G.y += (150 + S.dist * .008) * dt; if (!G.done && G.y > S.y - 24) { G.done = 1; G.out = 0; const c = S.x < W / 2 ? G.l : G.r; if (c[2]) take(c[0]); else if (c[0] === 'wide') S.wide = Math.min(5, S.wide + 1); else if (c[0] === 'pow') S.pow++; else if (c[0] === 'rate') S.rate = Math.min(2, S.rate * 1.22); S.sq = 1.4; S.shake = Math.max(S.shake, .4); Snd.gate(); if (!c[2]) text(S.x, S.y - 66, c[1] + '!', '#ffe14a', 30); burst(S.x, S.y, ['#fff', '#ffe14a'], 18, 380); S.rings.push({ x: S.x, y: S.y, r: 16, a: 1, s: 1 }); for (const f of S.foes) if (f.y > S.y - 90) f.dead = 1 } if (G.y > H + 80) G.dead = 1 }
   for (const p of S.pick) { p.r += dt * 5; if (p.piece) { p.y += p.vy * dt } else { p.vy = Math.min(190, p.vy + 420 * dt); p.x = cl(p.x + p.vx * dt, 14, W - 14); p.y += p.vy * dt } const d = Math.hypot(p.x - S.x, p.y - S.y), m = S.dash > 0 || S.magnet > 0 || S.win ? 340 : 84; if (d < m) { p.x += (S.x - p.x) * Math.min(1, dt * 14); p.y += (S.y - p.y) * Math.min(1, dt * 14) } if (d < 26) { p.dead = 1; S.sc++; gauge(2); Snd.pick(S.combo) } if (p.y > H + 30) p.dead = 1 }
   for (const k of ['cols', 'items', 'waves', 'chains', 'foes', 'shots', 'balls', 'gates', 'pick', 'fly', 'shards', 'bow']) S[k] = S[k].filter(o => !o.dead);
 }
@@ -356,6 +359,7 @@ function sky() {
   const i = zone(S.dist), n = ZONES[Math.min(ZONES.length - 1, i + 1)], z = ZONES[i], t = n === z ? 0 : cl((S.dist - n[0] + 500) / 500, 0, 1), G = g.createLinearGradient(0, 0, 0, H);
   G.addColorStop(0, Art.mix(z[4], n[4], t)); G.addColorStop(1, Art.mix(z[5], n[5], t)); g.fillStyle = G; g.fillRect(-20, -20, W + 40, H + 40);
   const im = k => Art.bg['bg' + k], d = S.dist;
+  if (Art.hanji) { const t = Art.hanji, o = d * .3 % t.h; g.globalAlpha = .32; for (let y = o - t.h; y < H; y += t.h) for (let x = 0; x < W; x += t.w) g.drawImage(t.img, x, y, t.w + .5, t.h + .5); g.globalAlpha = 1 }
   const dark = cl((d - 4600) / 2600, 0, 1); if (dark > 0) { for (const s of stars) { const y = (s[1] * H + d * .12 * s[2]) % H; g.globalAlpha = dark * (.55 + .45 * Math.sin(S.t * 2 + s[3])); g.fillStyle = '#fff'; g.fillRect(s[0], y, s[2], s[2] * (S.dash > 0 ? 9 : 1)) } g.globalAlpha = 1 }
   const au = cl(1 - Math.abs(d - 9500) / 1700, 0, 1); if (au > 0) for (let k = 0; k < 3; k++) { g.globalAlpha = au * .34; g.fillStyle = ['#2cffb0', '#26d3ff', '#c04dff'][k]; g.beginPath(); for (let x = -10; x <= W + 10; x += 20) g.lineTo(x, H * (.16 + k * .1) + Math.sin(x * .013 + S.t * .7 + k * 2) * 42); for (let x = W + 10; x >= -10; x -= 20) g.lineTo(x, H * (.4 + k * .1) + Math.sin(x * .016 + S.t * .5 + k) * 60); g.fill() } g.globalAlpha = 1;
   // 떠나온 동네
@@ -363,13 +367,14 @@ function sky() {
   const cd = cl(1 - (d - 3300) / 1500, 0, 1) * cl((d + 400) / 700, 0, 1); if (cd > 0) for (let k = 0; k < 9; k++) { const o = Art.clouds[k % Art.clouds.length], par = .5 + (k % 3) * .42, y = ((k * 197 + d * par) % (H + 260)) - 130, x = k % 2 ? W - 14 + (k * 31 % 46) : 14 - (k * 23 % 46); g.globalAlpha = cd * (.55 + (k % 3) * .2); { const z = .5 + (k % 3) * .28; spr(o, x, y, 0, (k % 2 ? 1 : -1) * z, z) } } g.globalAlpha = 1;
   if (d > 9900 && Art.station) { const y = (d - 9900) * .16 - 130; if (y < H + 160) spr(Art.station, W * .66, y, -.22) }
   if (S.lv < 0 && S.mode !== 'menu') for (let k = S.passed; k < FLAGS.length; k++) { const f = FLAGS[k], y = S.y - (f[0] - d) * 1.1; if (y > -60) { g.globalAlpha = .9; g.fillStyle = f[2]; for (let x = 0; x < W; x += 22) g.fillRect(x, y, 13, 3); g.globalAlpha = 1; label(f[1] + ' 기록 ' + say(alt(f[0])), W - 12, y - 16, 17, f[2], 0, 'right') } }
-  const sp = S.dash > 0 ? 1 : S.boost || 0; if (sp > 0) { g.fillStyle = '#fff'; for (let i = 0; i < 26; i++) { const x = (i * 67.3) % W, l = 90 + i % 5 * 40, y = (i * 131 + S.t * 2300) % (H + 260) - 200; g.globalAlpha = .5 * sp; g.beginPath(); g.moveTo(x - 2.4, y + l); g.lineTo(x, y); g.lineTo(x + 2.4, y + l); g.fill() } g.globalAlpha = 1 }
+  const sp = S.dash > 0 ? 1 : S.boost || 0; if (sp > 0) { g.fillStyle = '#fff'; for (let i = 0; i < 26; i++) { const x = (i * 67.3) % W, l = 90 + i % 5 * 40, y = (i * 131 + S.t * 1300) % (H + 260) - 200; g.globalAlpha = .2 * sp; g.beginPath(); g.moveTo(x - 2.4, y + l); g.lineTo(x, y); g.lineTo(x + 2.4, y + l); g.fill() } g.globalAlpha = 1 }
 }
 function hero() {
-  const out = S.mode === 'over', gl = S.glide > 0 || out, bl = S.safe > 0 && S.dash <= 0 && (S.t * 14 | 0) % 2; if (bl) g.globalAlpha = .55;
+  if (S.mode === 'menu') return;
+  const out = S.mode === 'over', gl = S.glide > 0 || out, bl = S.safe > 0 && S.dash <= 0; if (bl) g.globalAlpha = .72 + Math.sin(S.t * 12) * .2;
   const torn = S.glide > 1.34, y = S.y + Math.sin(S.sway * 3) * 3 - (S.mode === 'menu' ? H * .02 : 0) - (S.win > 0 && S.win < 1.5 ? (1.5 - S.win) ** 2 * H * .55 : 0) - (S.mode === 'clear' ? H : 0) + (S.kick || 0) * 3 + (out ? S.over * S.over * 60 : 0), sy = S.sq, sx = 1 / Math.sqrt(sy);
-  if (S.shield) { g.globalAlpha = .3 + Math.sin(S.t * 5) * .06; g.fillStyle = '#ff8ac0'; g.beginPath(); g.arc(S.x, y, 62, 0, 7); g.fill(); g.globalAlpha = 1; for (let i = 0; i < 8; i++) { const a = S.t * 1.6 + i * .785; Art.poly(g, [[S.x + Math.cos(a) * 74, y + Math.sin(a) * 74], [S.x + Math.cos(a - .28) * 58, y + Math.sin(a - .28) * 58], [S.x + Math.cos(a + .28) * 58, y + Math.sin(a + .28) * 58]], i % 2 ? '#ffb0d6' : '#ff6fb0') } }
-  if (S.dash > 0) { const f = 1 + Math.sin(S.t * 60) * .1; for (const [w, h, c] of [[64, 210, '#ff5a1f'], [44, 156, '#ffd21f'], [22, 100, '#fff']]) Art.poly(g, [[S.x - w / 2, y + 10], [S.x, y + h * f], [S.x + w / 2, y + 10], [S.x, y - 40]], c) }
+  if (S.shield) { g.globalAlpha = .3 + Math.sin(S.t * 5) * .06; g.fillStyle = '#5fe0cf'; g.beginPath(); g.arc(S.x, y, 62, 0, 7); g.fill(); g.globalAlpha = 1; for (let i = 0; i < 8; i++) { const a = S.t * 1.6 + i * .785; Art.poly(g, [[S.x + Math.cos(a) * 74, y + Math.sin(a) * 74], [S.x + Math.cos(a - .28) * 58, y + Math.sin(a - .28) * 58], [S.x + Math.cos(a + .28) * 58, y + Math.sin(a + .28) * 58]], i % 2 ? '#eafffb' : '#12b8a4') } }
+  if (S.dash > 0) { const f = 1 + Math.sin(S.t * 15) * .08; for (const [w, h, c] of [[64, 210, '#ff5a1f'], [44, 156, '#ffd21f'], [22, 100, '#fff']]) Art.poly(g, [[S.x - w / 2, y + 10], [S.x, y + h * f], [S.x + w / 2, y + 10], [S.x, y - 40]], c) }
   else if (!gl && S.mode === 'play') for (const s of [-1, 1]) Art.poly(g, [[S.x + s * 20 - 4, y + 11], [S.x + s * 21, y + 33 + R(12)], [S.x + s * 20 + 4, y + 11]], '#ffd21f');
   // 꼬리는 몸보다 늦게(약 0.25초) 따라와 두 번 흔들린다
   const e = S.tail[6], a = Math.atan2(S.x - e.x, 52), t = Art.tail; g.save(); g.translate(S.x - S.lean * 8, y + (gl ? 14 : 17)); g.rotate(a + Math.sin(S.sway * 7) * .05); g.scale(1, S.dash > 0 ? 1.15 : 1); g.drawImage(t.img, -t.w / 2, 0, t.w, t.h); g.restore();
@@ -383,7 +388,7 @@ function hero() {
 const RED = '#ff1f5a';
 function lane(x, w, e, from = 0) {
   g.save(); g.beginPath(); g.rect(x - w, from, w * 2, H - from); g.clip(); g.globalAlpha = .52 + e * .22; g.fillStyle = RED; g.fillRect(x - w, from, w * 2, H);
-  g.globalAlpha = .5 + e * .3; g.fillStyle = '#fff'; for (let y = from + (S.t * 260) % 62 - 62; y < H; y += 62) { g.beginPath(); g.moveTo(x - w, y); g.lineTo(x, y + w * .7); g.lineTo(x + w, y); g.lineTo(x + w, y + 11); g.lineTo(x, y + w * .7 + 11); g.lineTo(x - w, y + 11); g.fill() } g.restore();
+  g.globalAlpha = .5 + e * .3; g.fillStyle = '#fff'; for (let y = from + (S.t * 110) % 62 - 62; y < H; y += 62) { g.beginPath(); g.moveTo(x - w, y); g.lineTo(x, y + w * .7); g.lineTo(x + w, y); g.lineTo(x + w, y + 11); g.lineTo(x, y + w * .7 + 11); g.lineTo(x - w, y + 11); g.fill() } g.restore();
   g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(x - w - 3, from, 3, H); g.fillRect(x + w, from, 3, H); g.fillStyle = '#3a0418'; g.fillRect(x - w - 5, from, 2, H); g.fillRect(x + w + 3, from, 2, H);
   if (!from) { const z = (S.t * 10 | 0) % 2 ? 50 : 42; label('!', x, 130 + TOP, z, '#fff'); }
 }
@@ -395,16 +400,16 @@ function danger() {
   for (const b of S.balls) if (b.t <= 0 && !b.s) { g.globalAlpha = .5; g.fillStyle = '#fff'; g.beginPath(); g.arc(b.x, b.y, 38, 0, 7); g.fill(); g.globalAlpha = 1; g.strokeStyle = RED; g.lineWidth = 5; g.beginPath(); g.arc(b.x, b.y, 35, 0, 7); g.stroke(); spr(Art.ball, b.x + 4, b.y - 30, -.5 + Math.sin(b.k * 3) * .06, 1 + Math.sin(b.k * 5) * .05) }
 }
 function draw() {
-  g.setTransform(K, 0, 0, K, 0, 0); const q = still ? 0 : S.shake ** 2 * 8; g.save(); g.translate(Math.sin(S.t * 91) * q, Math.cos(S.t * 77) * q); if (S.zoom > 0 && !still) { const z = 1 + S.zoom * .035; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2) }
+  g.setTransform(K, 0, 0, K, 0, 0); const q = still ? 0 : S.shake ** 2 * (S.dash > 0 ? 4 : 7); g.save(); g.translate(Math.sin(S.t * 91) * q, Math.cos(S.t * 77) * q); if (S.zoom > 0 && !still) { const z = 1 + S.zoom * .035; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2) }
   sky();
-  for (const G of S.gates) for (const [o, x] of [[G.l, W * .25], [G.r, W * .75]]) { const near = !G.done && (S.x < W / 2) === (x < W / 2), c = o[2] ? WEP[o[0]][1] : FC[o[0]]; g.save(); g.translate(x, G.y); if (G.done) g.globalAlpha = .25; g.globalAlpha *= near ? .95 : .6; Art.poly(g, [[-90, -36], [90, -36], [-90, 36]], c); Art.poly(g, [[90, -36], [90, 36], [-90, 36]], Art.lit(c, -.2)); g.globalAlpha = 1; if (o[2]) { const m = Art[ART[o[0]]]; if (m) spr(m, -56, 0, 0, 1.15); label(o[1].replace(' 빛줄기', ''), 20, 1, o[1].length > 3 && o[0] !== 'ribbon' ? 24 : 29) } else label(o[1], 0, 1, near ? 34 : 29); g.restore() }
+  for (const G of S.gates) for (const [o, x] of [[G.l, W * .25], [G.r, W * .75]]) { const near = !G.done && (S.x < W / 2) === (x < W / 2), c = o[2] ? WEP[o[0]][1] : FC[o[0]]; g.save(); g.translate(x, G.y); const al = G.done ? Math.max(0, 1 - G.out / .2) : 1; g.globalAlpha = al * (near || G.done ? .95 : .6); Art.poly(g, [[-90, -36], [90, -36], [-90, 36]], c); Art.poly(g, [[90, -36], [90, 36], [-90, 36]], Art.lit(c, -.2)); g.globalAlpha = al; if (o[2]) { const m = Art[ART[o[0]]]; if (m) spr(m, -56, 0, 0, 1.15); label(o[1].replace(' 빛줄기', ''), 20, 1, o[1].length > 3 && o[0] !== 'ribbon' ? 24 : 29) } else label(o[1], 0, 1, near ? 34 : 29); g.restore() }
   for (const b of S.balls) if (b.t > 0) lane(b.x, 24, cl(1 - b.t, 0, 1));
   for (const c of S.cols) if (c.t > 0) lane(c.x, c.w, cl(1.1 - c.t, 0, 1));
-  for (const p of S.pick) { if (p.piece) { g.globalAlpha = .35; g.fillStyle = '#ffe14a'; g.beginPath(); g.arc(p.x, p.y, 24 + Math.sin(S.t * 8) * 3, 0, 7); g.fill(); g.globalAlpha = 1 } const s = p.piece ? 1.5 : .85; spr(Art.sheet, p.x, p.y, p.r * .4, s * Math.cos(p.r), s) }
-  if (S.boss) { const b = S.boss, sq = b.sq * (1 + Math.sin(b.t * 2.4) * .02), o = Art[b.B.art], ro = b.kind === 'pin' ? b.r : Math.sin(b.t * .8) * .06, jx = b.fold < 2 ? Math.sin(S.t * 50) * 2 : 0; spr(o, b.x + jx, b.y, ro, 1 / sq, sq); if (b.hit > .1) lite(o, b.x + jx, b.y, ro, 1 / sq, sq, b.hit * .4); const y = 86 + TOP; g.fillStyle = '#0a1550'; g.fillRect(45, y, W - 90, 16); g.fillStyle = '#ff9f1f'; g.fillRect(48, y + 3, (W - 96) * Math.max(0, b.hp / b.max), 10); g.fillStyle = '#0a1550'; for (const q of [1, 2]) g.fillRect(48 + (W - 96) * q / 3 - 1, y, 3, 16) }
+  for (const p of S.pick) { if (p.piece) { g.globalAlpha = .35; g.fillStyle = '#ffe14a'; g.beginPath(); g.arc(p.x, p.y, 24 + Math.sin(S.t * 8) * 3, 0, 7); g.fill(); g.globalAlpha = 1 } const s = p.piece ? 1.5 : .85; if (!p.piece) { g.save(); g.translate(p.x, p.y); g.rotate(p.r * .4); g.scale(Math.cos(p.r), 1); g.fillStyle = '#3b2417'; g.fillRect(-12, -12, 24, 24); g.fillStyle = '#ffd21f'; g.fillRect(-9, -9, 18, 18); Art.poly(g, [[9, -9], [9, 9], [-9, 9]], '#ff9f1f'); g.restore() } else spr(Art.sheet, p.x, p.y, p.r * .4, s * Math.cos(p.r), s) }
+  if (S.boss) { const b = S.boss, sq = b.sq * (1 + Math.sin(b.t * 2.4) * .02), o = Art[b.B.art], ro = b.kind === 'pin' ? b.r : Math.sin(b.t * .8) * .06, jx = b.fold < 2 ? Math.sin(S.t * 16) * 3 : 0; if (b.cr) { g.save(); g.translate(b.x + jx, b.y); g.rotate(ro); g.scale(1 / sq, sq); Crack.draw(g, o, b.cr); g.restore() } else spr(o, b.x + jx, b.y, ro, 1 / sq, sq); if (b.hit > .1) lite(o, b.x + jx, b.y, ro, 1 / sq, sq, b.hit * .4); }
   for (const f of S.foes) if (f.dv && f.aim > 0 && !f.away) { if (f.lock) lane(f.x, 20, 1, f.y + 30); else { g.globalAlpha = .55; g.fillStyle = RED; g.fillRect(f.x - 4, f.y + 30, 8, H); g.fillStyle = '#fff'; g.fillRect(f.x - 1, f.y + 30, 2, H); g.globalAlpha = 1 } }
   for (const f of S.foes) {
-    const o = (f.hp < f.max * .55 && Art.open[f.k]) || Art.foes[f.k], sq = f.sq, fl = f.k === 4 ? 1 : 1 + Math.sin(f.w * (f.k ? 1 : 2.4)) * (f.k === 5 ? .025 : .09), low = 1 - Math.max(0, f.hp / f.max), s = f.k === 5 ? 1 + low * .22 : 1, r = Math.sin(f.w * .5) * (f.k === 4 ? .09 : .05), jx = f.k === 5 && low > .5 ? Math.sin(S.t * 70) * 3 * low : 0, st = f.go ? 1.25 : 1;
+    const o = (f.hp < f.max * .55 && Art.open[f.k]) || Art.foes[f.k], sq = f.sq, fl = f.k === 4 ? 1 : 1 + Math.sin(f.w * (f.k ? 1 : 2.4)) * (f.k === 5 ? .025 : .09), low = 1 - Math.max(0, f.hp / f.max), s = f.k === 5 ? 1 + low * .22 : 1, r = Math.sin(f.w * .5) * (f.k === 4 ? .09 : .05), jx = f.k === 5 && low > .5 ? Math.sin(S.t * 17) * 3 * low : 0, st = f.go ? 1.25 : 1;
     if (f.item) { const a = S.t * 5; g.strokeStyle = '#ffe14a'; g.lineWidth = 5; g.beginPath(); g.arc(f.x, f.y, 44 + Math.sin(a) * 3, 0, 7); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke() }
     if (f.cr) { const e = Math.max(0, .12 - f.cr.t) * 60; g.save(); g.translate(f.x + jx + Math.sin(S.t * 90) * e, f.y); g.rotate(r); g.scale(fl * s / sq / Math.sqrt(st), s * sq * st); Crack.draw(g, o, f.cr); g.restore() } else spr(o, f.x + jx, f.y, r, fl * s / sq / Math.sqrt(st), s * sq * st); if (f.item) spr(Art[ART[f.item]], f.x, f.y + RY[f.k] + 12, 0, .62); if (f.hit > .15) lite(o, f.x + jx, f.y, r, fl * s / sq, s * sq * st, f.hit * .45)
   }
@@ -429,23 +434,25 @@ function draw() {
   if (S.kick > .55 && S.mode === 'play' && S.dash <= 0) Art.poly(g, [[S.x - 14, S.y - 37], [S.x, S.y - 66], [S.x + 14, S.y - 37], [S.x, S.y - 30]], S.wep ? Art.lit(WEP[S.wep][1], .5) : '#fff3b0');
   hero();
   for (const q of S.sparks) { const e = q.t / .11, z = q.z * (.55 + e * .6); g.save(); g.translate(q.x, q.y); g.rotate(q.r); g.globalAlpha = 1 - e * .6; g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * .7854, r = i % 2 ? z * .16 : z * (i % 4 ? .62 : 1) * .6; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.fill(); g.restore() }
-  for (const r of S.rings) { g.globalAlpha = Math.min(1, r.a); g.strokeStyle = '#fff'; g.lineWidth = (r.s ? 12 : 7) * Math.min(1, r.a); g.beginPath(); for (let i = 0; i <= 10; i++) { const a = i / 10 * 6.283; g.lineTo(r.x + Math.cos(a) * r.r, r.y + Math.sin(a) * r.r) } g.stroke() } g.globalAlpha = 1;
+  for (const r of S.rings) { g.globalAlpha = Math.min(r.s ? .7 : .55, r.a); g.strokeStyle = '#fff'; g.lineWidth = (r.s ? 9 : 5) * Math.min(1, r.a); g.beginPath(); for (let i = 0; i <= 10; i++) { const a = i / 10 * 6.283; g.lineTo(r.x + Math.cos(a) * r.r, r.y + Math.sin(a) * r.r) } g.stroke() } g.globalAlpha = 1;
   for (const b of S.bits) { g.save(); g.translate(b.x, b.y); g.rotate(b.r); const c = Math.cos(b.f); g.scale(c, 1); g.globalAlpha = Math.min(1, (b.l - b.t) * 4); g.fillStyle = c > 0 ? b.c : Art.lit(b.c, -.25); g.beginPath(); g.moveTo(-b.s, -b.s); g.lineTo(b.s, -b.s); if (!b.tri) g.lineTo(b.s, b.s); g.lineTo(-b.s, b.s); g.fill(); g.restore() } g.globalAlpha = 1;
   danger();
   for (const t of S.txt) { const e = t.t < .1 ? .5 + t.t * 7 : Math.max(1, 1.2 - (t.t - .1) * 2); g.save(); g.translate(t.x, t.y - t.t * 46); g.scale(e, e); g.globalAlpha = Math.min(1, (.8 - t.t) * 4); label(t.s, 0, 0, t.z, t.c); g.restore() }
   g.restore();
-  if (S.flash > 0 && !still) { g.globalAlpha = S.flash * .6; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.globalAlpha = 1 }
+  if (S.flash > 0 && !still) { g.globalAlpha = S.flash * .34; g.fillStyle = '#ffe9b8'; g.fillRect(0, 0, W, H); g.globalAlpha = 1 }
   hud();
 }
 function hud() {
   if (S.mode !== 'play') return; const a = alt(S.dist), T = TOP;
   if (S.lv < 0) label(say(a), 14, 32 + T, 34, '#fff', 0, 'left');
-  else { label(S.lv + 1 + '판', 14, 30 + T, 28, '#fff', 0, 'left'); const x = 78, w = W - 78 - 78, y = 27 + T; g.fillStyle = '#0a1550'; g.fillRect(x - 3, y - 3, w + 6, 14); g.fillStyle = '#7dffb0'; g.fillRect(x, y, w * S.prog, 8); const o = Art[BOSS[STAGES[S.lv].boss].art]; spr(o, x + w, y + 4, 0, 40 / o.w); spr(Art.hero, x + w * S.prog, y + 4, .5, .3) }
+  else { label(S.lv + 1 + '판', 14, 30 + T, 28, '#fff', 0, 'left'); }
+  // 가는 길 줄. 보스가 나오면 같은 자리가 보스 체력 줄이 된다
+  if (S.lv >= 0 || S.boss) { const b = S.boss, end = S.lv < 0, x = end ? 128 : 78, w = W - x - 78, y = 27 + T, p = b ? Math.max(0, b.hp / b.max) : S.prog, o = Art[(b ? b.B : BOSS[STAGES[S.lv].boss]).art], th = b ? 14 : 8; g.fillStyle = '#0a1550'; g.fillRect(x - 3, y - 3 - (th - 8) / 2, w + 6, th + 6); g.fillStyle = b ? '#ff9f1f' : '#7dffb0'; g.fillRect(x, y - (th - 8) / 2, w * p, th); if (b) { g.fillStyle = '#0a1550'; for (const q of [1, 2]) g.fillRect(x + w * q / 3 - 1, y - 3, 3, 14) } spr(o, x + w, y + 4, 0, 40 / o.w); if (!b) spr(Art.hero, x + w * p, y + 4, .5, .3) }
   for (let i = 0; i < DF().life; i++) { g.globalAlpha = i < S.lives ? 1 : .28; spr(Art.hero, 28 + i * 31, 64 + T, 0, .3) } g.globalAlpha = 1;
   label(S.sc + '장', 34 + DF().life * 31, 64 + T, 16, '#fff', 1, 'left');
-  if (S.combo > 3) label(S.combo + '연속', W - 14, (S.boss ? 122 : 92) + T, 22, '#ffe14a', 0, 'right');
+  if (S.combo > 3) label(S.combo + '연속', W - 14, 92 + T, 22, '#ffe14a', 0, 'right');
   if (S.glide > 0) label('다람쥐 활공!', W / 2, H * .3, 30, '#ffe14a');
-  const full = S.gauge >= 100, w = Math.min(230, W - 150), x = W / 2 - w / 2, y = H - 38 - BOT; g.fillStyle = '#0a1550'; g.fillRect(x - 4, y - 4, w + 8, 20); g.fillStyle = full ? ((S.t * 8 | 0) % 2 ? '#fff' : '#ffe14a') : '#ff8a1f'; g.fillRect(x, y, w * (S.dash > 0 ? cl(S.dash / 1.7, 0, 1) : S.gauge / 100), 12);
+  const full = S.gauge >= 100, w = Math.min(230, W - 150), x = W / 2 - w / 2, y = H - 38 - BOT; g.fillStyle = '#0a1550'; g.fillRect(x - 4, y - 4, w + 8, 20); g.fillStyle = full ? '#ffe14a' : '#ff8a1f'; g.fillRect(x, y, w * (S.dash > 0 ? cl(S.dash / 1.7, 0, 1) : S.gauge / 100), 12); spr(Art.it_star, x - 6, y + 6, 0, full ? .66 + Math.sin(S.t * 6) * .06 : .56);
   if (S.wep) { const o = Art[ART[S.wep]], bx = 38, by = H - 44 - BOT; g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, 25, 0, 7); g.fill(); g.strokeStyle = WEP[S.wep][1]; g.lineWidth = 4; g.stroke(); spr(o, bx, by, 0, .8); for (let i = 0; i < 3; i++) { g.fillStyle = i < S.wl ? '#ffe14a' : '#0a1550'; g.strokeStyle = '#0a1550'; g.lineWidth = 2; g.beginPath(); g.arc(bx - 13 + i * 13, by + 29, 5, 0, 7); g.fill(); g.stroke() } }
   if (S.magnet > 0) { spr(Art.it_magnet, W - 34, H - 42 - BOT, 0, .75 + (S.magnet < 2 && (S.t * 8 | 0) % 2 ? .12 : 0)) }
   if (S.tm < 5 && S.lv === 0 && !S.gnd01) label('손가락을 좌우로 밀어요', W / 2, S.y + 74, 22, '#ffe14a'); else if (S.tm < 13 && S.near < 1 && S.lv <= 0 && !S.boss) label('터뜨리고 스칠수록 돌진이 차요', W / 2, y - 22, 16, '#fff', 1);
