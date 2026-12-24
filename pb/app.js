@@ -21,10 +21,10 @@ let J, Q = {}, at = 0;                                     // 장중 재료(live
 let eyes = [], place = '', pos = {};                       // pos: 시세가 바뀌어 다시 그려도 보던 쪽을 지킨다
 const sweep = () => { eyes = eyes.filter(([el, o]) => el.isConnected || o.disconnect()) };
 /* 사파리는 여는 따옴표와 괄호 뒤, 소수점 앞뒤에서도 줄을 바꾼다("를 통과하면 " / 사세요"로"). 그런 낱말은 한 덩어리로 묶는다. 넣자마자 묶어야 글자 맞춤(textfit)이 묶인 채로 줄을 나눈다 */
-const GLUE = /\S*(?:[("]\S|\S[)"]|\d\.\d)\S*/g, glue = root => {
+const GLUE = /\S*(?:[("]\S|\S[)"]|\d\.\d|\d%[가-힣])\S*/g, glue = root => {
   const w = document.createTreeWalker(root, 4), N = []; while (w.nextNode()) N.push(w.currentNode);
   for (const n of N) {
-    if (n.data.search(GLUE) < 0 || n.parentElement?.closest('.nb,tf-l,svg,script,style,.tabs,.big')) continue;
+    if (n.data.search(GLUE) < 0 || n.parentElement?.closest('.nb,tf-l,svg,script,style,.tabs,.big,.go') || /flex|grid/.test(getComputedStyle(n.parentElement).display)) continue;   // 나란히 놓는 칸에 묶음이 끼면 자리가 하나 더 생긴다
     const f = document.createDocumentFragment(); let at = 0;
     for (const m of n.data.matchAll(GLUE)) for (const [s, i] of m[0].length < 17 ? [[m[0], m.index]] : [...m[0].matchAll(/[("]\S{1,8}/g)].map(q => [q[0], m.index + q.index])) {
       const b = document.createElement('span'); b.className = 'nb'; b.textContent = s; f.append(n.data.slice(at, i), b); at = i + s.length }
