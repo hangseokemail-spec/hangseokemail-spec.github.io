@@ -175,19 +175,19 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-24T19:53:51+09:00",
+  "at": "2026-12-25T01:53:54+09:00",
   "customs": "ok",
   "customs_nation": "ok",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
-  "dram_rows_added": 7,
+  "dram_rows_added": 0,
   "error_sample": [
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403"
   ],
   "errors": 2,
   "fail_streak": 0,
-  "last_ok": "2026-12-24T19:53:51+09:00",
+  "last_ok": "2026-12-25T01:53:54+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-22",
    "cxmt": [
@@ -206,9 +206,9 @@
    ],
    "date": "2026-12-24",
    "ddr5_16g_7d": 3.04,
-   "filled": 2,
+   "filled": 0,
    "items": 271,
-   "rows_added": 70
+   "rows_added": 0
   },
   "mem_lead_points": 424,
   "mem_public_points": 800,
