@@ -48,19 +48,28 @@ def count(asof, L):
     return N, {k: {'kind': 'bars', 'unit': '%', 'asof': asof, 'items': [{'name': n, 'v': round(float(v)), **({'hot': True} if h else {})} for n, v, h in S]} for k, S in G.items()}, B['near_years']
 
 
+def many(by, log):
+    """실제로 답한 기자의 수를 '여섯 명'처럼. 빠진 기자가 있는 물음에 여덟이라고 쓰지 않는다."""
+    n = len({s['id'] for s in log['staff']} & set(by)); w = ('없음', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'); return f'{w[n]} 명' if 0 < n < len(w) else f'{n}명'
+
+
 def build(asof):
     here = os.path.dirname(os.path.abspath(__file__)); src = json.load(open(os.path.join(here, f'why-{asof}.json'), encoding='utf-8')); log = json.load(open(os.path.join(HUB, 'core', 'fore', 'log', asof + '.json'), encoding='utf-8'))
     L = {i['id'].split('/')[-1]: i for i in log['items']}; N, G, years = count(asof, L); half = lambda v: f(int(v * 100 + .5))  # noqa: E731
     for k, i in L.items():
         N['p_' + k.replace('.', '_')] = half(i['p'])
+        N['n_' + k.replace('.', '_')] = many(i['by'], log)
         if i.get('base') is not None:
             N['b_' + k.replace('.', '_')] = half(i['base'])
         for w, v in i['by'].items():
             N[f'{w}_' + k.replace('.', '_')] = half(v); N[f'hit_{w}_' + k.replace('.', '_')], N[f'miss_{w}_' + k.replace('.', '_')] = f(100 * (1 - v) ** 2), f(100 * v ** 2)
 
-    F = src['trust']['first']; done = [json.loads(x) for x in open(os.path.join(HUB, 'core', 'fore', 'settled.jsonl'), encoding='utf-8')] if src['trust']['scored'] else []; r = next((x for x in done if x['id'] == f"{asof}/{F['id'].split('/')[-1]}"), None)
+    F = src['trust']['first']; done = [json.loads(x) for x in open(os.path.join(HUB, 'core', 'fore', 'settled.jsonl'), encoding='utf-8')] if src['trust']['scored'] else []; r = next((x for x in done if x['id'] == (F['id'] if F['id'][:4].isdigit() else f"{asof}/{F['id'].split('/')[-1]}")), None)
     if src['trust']['scored']:      # 첫 채점: 벌점은 채점 기록에서만 센다
-        name = {'desk': '데스크', 'avg': '여덟 명의 평균', **{x['id']: x['name'] for x in log['staff']}}; P = {'desk': r['p'], **r['by']}
+        if r is None:
+            raise SystemExit(f'채점 기록에 없는 예보: {F["id"]}. 앞 호의 것이면 "2026-12-21/pce_nov"처럼 호의 날짜까지 적을 것')
+        old = json.load(open(os.path.join(HUB, 'core', 'fore', 'log', r['issued'] + '.json'), encoding='utf-8')); N['first_n'] = many(r['by'], old)      # 채점한 호의 명단으로 센다
+        name = {'desk': '데스크', 'avg': N['first_n'] + '의 평균', **{x['id']: x['name'] for x in old['staff']}}; P = {'desk': r['p'], **r['by']}
         F.update(hit=r['hit'], value=r['value'], scores=sorted(({'by': k, 'name': name[k], 'p': v, 'score': round(100 * (v - r['hit']) ** 2, 1)} for k, v in P.items() if k in name), key=lambda x: x['score'])); N.update({'first_' + x['by']: f(x['score'], 1) for x in F['scores']})
 
     def fill(o):
