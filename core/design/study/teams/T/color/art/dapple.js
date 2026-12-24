@@ -28,11 +28,12 @@ function draw(c, p) {
   scene(c, p.sh);
   // 잎 사이로 든 볕: 모양은 하나, 색만 다른 같은 장면을 그 안에 그린다
   const L = document.createElement('canvas'), s = 2; L.width = W * s; L.height = H * s; const q = L.getContext('2d'); q.scale(s, s); scene(q, p.li);
-  const M = document.createElement('canvas'); M.width = W * s; M.height = H * s; const m = M.getContext('2d'), r = rng(52); m.scale(s, s); m.filter = 'blur(8px)';
-  for (let i = 0; i < 180; i++) { const t = r(), x = 930 - t * 880 + (r() - .5) * 260, y = 60 + t * 860 + (r() - .5) * 420, z = 7 + Math.pow(r(), 2) * 40; dot(m, x, y, z, '#fff', z * (.55 + r() * .3), -.7); }
-  for (let i = 0; i < 9; i++) dot(m, 560 + (i * 71) % 300, 330 + (i * 97) % 420, 44, '#fff', 26, -.7);
-  m.globalCompositeOperation = 'destination-out'; m.filter = 'blur(2.500px)';
-  m.globalCompositeOperation = 'source-in'; m.filter = 'none'; m.setTransform(1, 0, 0, 1, 0, 0); m.drawImage(L, 0, 0);
+  const r = rng(52), S = soft(W, H, 4, (m) => {
+    for (let i = 0; i < 180; i++) { const t = r(), x = 930 - t * 880 + (r() - .5) * 260, y = 60 + t * 860 + (r() - .5) * 420, z = 7 + Math.pow(r(), 2) * 40; dot(m, x, y, z, '#fff', z * (.55 + r() * .3), -.7); }
+    for (let i = 0; i < 9; i++) dot(m, 560 + (i * 71) % 300, 330 + (i * 97) % 420, 44, '#fff', 26, -.7);
+  }, 1.5);
+  const M = document.createElement('canvas'); M.width = W * s; M.height = H * s; const m = M.getContext('2d'); m.imageSmoothingQuality = 'high'; m.drawImage(S, 0, 0, M.width, M.height);
+  m.globalCompositeOperation = 'source-in'; m.drawImage(L, 0, 0);
   c.drawImage(M, 0, 0, W, H);
   T.lh = 1.24; T(c, '오후 네 시,\n자전거가 먼저 와 있었다', 60, 92, 48, p.ink, 'Gowun Batang', 700, 'left', -.03); T.lh = 1.3;
   T(c, '2026년 여름 앨범 열두째 장', 870, 984, 21, p.ink, 'Pretendard', 600, 'right');

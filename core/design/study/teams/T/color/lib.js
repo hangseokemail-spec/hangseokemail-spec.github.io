@@ -32,3 +32,8 @@ function grain(c, W, H, a = .05, seed = 9) {
   for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = r() < .5 ? 0 : 255; d.data[i + 3] = r() * 255 * a; } x.putImageData(d, 0, 0);
   c.save(); c.fillStyle = c.createPattern(n, 'repeat'); c.fillRect(0, 0, W, H); c.restore();
 }
+// 흐린 것은 작은 그림에 모두 그린 뒤 한 번만 흐리게 해서 키운다. 하나씩 흐리면 화면이 몇 초씩 멈춘다
+function soft(W, H, b, f, k = 3) {
+  const m = () => { const n = document.createElement('canvas'); n.width = Math.ceil(W / k); n.height = Math.ceil(H / k); return n; }, a = m(), z = m(), x = a.getContext('2d'), y = z.getContext('2d');
+  x.scale(1 / k, 1 / k); f(x); y.filter = `blur(${b / k}px)`; y.drawImage(a, 0, 0); return z;
+}
