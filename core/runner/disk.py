@@ -6,6 +6,8 @@
                                                           (지금 열린 파일이 있는 항목은 건너뜀 — /proc/*/fd 확인)
   disk.py dedupe                                          같은 저장소 사본끼리 똑같은 git 객체를 하드 링크로 합침(watch도 매번)
   disk.py share [--dry]                                   저장소 사본이 백업 거울의 git 객체를 빌려 쓰게 해 겹친 몫을 비움(watch도 매번)
+  disk.py rest [--dry]                                    드물게 도는 작업의 따로 사본에서 작업 파일을 치움(.git은 남김 — 다음 회차가 다시 펼침)
+  disk.py growth                                          쌓이는 원인별 크기를 하루 한 번 적고 하루에 얼마나 느는지 계산(core/ops/disk_growth.json)
   disk.py offload [--dry] [--urgent]                       core/ops/offload.json 목록만 드라이브로 옮기고 확인된 것만 비움(70%·90%·목표 50%)
   disk.py watch  --out core/ops/disk.json                매시 df. 80% 넘으면 휴대폰 한 줄(하루 한 번), 90% 넘으면 72시간 지난
                                                           임시 파일 정리 + 허브 core/signal/hq/inbox/ 에 '즉시' 편지(하루 한 번)
@@ -253,6 +255,102 @@ def trim_control(min_mb=700):
     return before - after
 
 
+def load_conf(path=None):
+    with open(path or os.path.join(HUB, 'core', 'ops', 'offload.json'), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def refresh_mirrors(repos):
+    """사본이 빌려 쓰는 거울을 매시간 최신으로 — 거울이 하루 묵으면 그날 새 커밋이 사본마다 한 벌씩 쌓인다(12/24: 허브 하루 0.2GB × 사본 11개).
+    거울에서는 아무것도 버리지 않는다(기하 묶기는 작은 팩을 합치기만 함). 03시 백업이 도는 때는 건너뜀."""
+    g = ['git', '-c', 'pack.threads=1', '-c', 'pack.windowMemory=64m', '-c', 'core.packedGitLimit=128m', '-c', 'core.bigFileThreshold=16m',
+         '-c', 'gc.auto=0', '-c', 'maintenance.auto=false']
+    bad = []
+    if now().hour == 3:
+        return bad
+    for r in repos:
+        d = os.path.join(ROOT, 'backup', 'mirror', r + '.git')
+        if not os.path.isdir(d):
+            continue
+        try:
+            # 낱개로 풀지 않고 팩으로 받아야 사본 쪽 낱개가 덜린다(prune-packed는 팩에 든 것만 봄)
+            subprocess.run(g + ['-C', d, 'config', 'fetch.unpackLimit', '1'], check=True, capture_output=True, timeout=30)
+            subprocess.run(g + ['-C', d, 'remote', 'update', '--prune'], check=True, capture_output=True, timeout=300, env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
+            if sum(n.endswith('.pack') for n in os.listdir(os.path.join(d, 'objects', 'pack'))) > 40:
+                subprocess.run(g + ['-C', d, 'repack', '-d', '-q', '--geometric=2'], check=True, capture_output=True, timeout=600)
+        except (OSError, subprocess.SubprocessError):
+            bad.append(r)
+    if bad:
+        print('거울 새로 고침 못 함:', ', '.join(bad))
+    return bad
+
+
+def rest_clones(conf, dry=False):
+    """드물게 도는 작업의 따로 사본(own_clone)에서 작업 파일만 치운다. .git(거울을 빌려 써서 작음)은 남으므로 다음 회차에 runner.ensure_repo가
+    그대로 다시 펼친다. conf['rest']에 적힌 이름은 그 시간 넘게, 작업표에 없는 이름은 하루 넘게 쉰 것만. 안 올린 커밋·바뀐 파일이 있으면 손대지 않는다."""
+    import fcntl
+    base, rep = os.path.join(ROOT, 'repos', 'all'), {'n': 0, 'gb': 0, 'kept': []}
+    with open(os.path.join(HUB, 'core', 'runner', 'jobs.json'), encoding='utf-8') as f:
+        jobs = json.load(f)['jobs']
+    known = {j.get('own_clone') for j in jobs} | {c.get('own') for j in jobs for c in j.get('checkouts', [])}
+    for n in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        d, own = os.path.join(base, n), n.rpartition('+')[2]
+        g = os.path.join(d, '.git')
+        if '+' not in n or n.endswith('.new') or os.path.realpath(d) == os.path.realpath(HUB) or not os.path.isdir(g) or os.listdir(d) == ['.git']:
+            continue
+        hours = conf['rest'].get(own) if own in known else 24
+        used = max((os.path.getmtime(p) for p in (os.path.join(g, x) for x in ('index', 'HEAD', 'FETCH_HEAD', 'logs/HEAD')) if os.path.exists(p)), default=time.time())
+        if not hours or used > time.time() - hours * 3600:
+            continue
+        os.makedirs(os.path.join(ROOT, 'state', 'locks'), exist_ok=True)
+        with open(os.path.join(ROOT, 'state', 'locks', 'repo-' + n.replace('/', '_') + '.lock'), 'w') as lf:
+            try:
+                fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                continue
+            if not pushed_clean(d, ignored=True) or any(o == d or o.startswith(d + '/') for o in open_paths()):
+                rep['kept'].append(n)
+                continue
+            kb = 0
+            for x in os.listdir(d):
+                if x == '.git':
+                    continue
+                p = os.path.join(d, x)
+                kb += sum(k for k, _ in du_k(p, 0)[-1:])
+                if not dry:
+                    shutil.rmtree(p, ignore_errors=True) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
+            rep['n'] += 1
+            rep['gb'] += kb / 1024 / 1024
+            print(f"{'(시험) ' if dry else ''}쉬는 사본 {n}: 작업 파일 {kb // 1024}MB 치움", flush=True)
+    rep['gb'] = round(rep['gb'], 2)
+    print(f"쉬는 사본 {rep['n']}개 · {rep['gb']}GB · 바뀐 것이 있어 남김 {rep['kept']}")
+    return rep
+
+
+def growth(conf, out):
+    """쌓이는 원인별 크기를 날짜마다 한 줄(60일). 최근 7일로 하루에 얼마나 느는지와 70%까지 며칠 남았는지를 계산해 빨리 느는 것을 돌려준다."""
+    try:
+        with open(out, encoding='utf-8') as f:
+            days = json.load(f)['days']
+    except (OSError, ValueError, KeyError):
+        days = {}
+    d, row = df('/'), {}
+    for c in conf['causes']:
+        row[c['name']] = round(sum(sum(k for k, _ in du_k(os.path.join(ROOT, p), 0)[-1:]) for p in c['paths']) / 1024 / 1024, 2)
+    row['전체'] = d['used_gb']
+    days[f'{now():%Y-%m-%d}'] = row
+    days = dict(sorted(days.items())[-60:])
+    keys = list(days)
+    first = next(k for k in keys if (dt.date.fromisoformat(keys[-1]) - dt.date.fromisoformat(k)).days <= 7)
+    span = (dt.date.fromisoformat(keys[-1]) - dt.date.fromisoformat(first)).days
+    per = {k: round((v - days[first][k]) / span, 2) for k, v in row.items() if k in days[first]} if span else {}
+    room, all_ = d['total_gb'] * conf['start_pct'] / 100 - d['used_gb'], per.get('전체', 0)
+    rec = {'at': now().strftime('%Y-%m-%d %H:%M'), 'per_day_gb': per, 'days_to_start': max(0, round(room / all_)) if all_ > 0.01 else None, 'days': days}
+    write(out, rec)
+    lim = {c['name']: c for c in conf['causes']}
+    return [f"{k} {row[k]}GB(하루 {per.get(k, 0):+}GB, 한도 {lim[k]['limit_gb']}GB) — {lim[k]['rule']}" for k in lim if row[k] > lim[k]['limit_gb']]
+
+
 def share_objects(min_mb=60, dry=False, budget=None):
     """저장소 사본들이 백업 거울(<뿌리>/backup/mirror/<저장소>.git)의 git 객체를 빌려 쓰게 함(objects/info/alternates).
     거울에 있는 객체는 사본에서 덜어 내고, 거울에 없는 것(아직 못 올린 커밋 포함)은 사본에 그대로 남긴다.
@@ -320,14 +418,16 @@ def share_objects(min_mb=60, dry=False, budget=None):
     return rep
 
 
-def pushed_clean(repo):
-    """커밋 안 한 파일·안 올린 커밋·stash가 하나도 없는 사본인가(확인이 안 되면 거짓)."""
+def pushed_clean(repo, ignored=False):
+    """커밋 안 한 파일·안 올린 커밋·stash가 하나도 없는 사본인가(확인이 안 되면 거짓). ignored면 git이 무시하는 파일(__pycache__ 말고)도 본다."""
     def out(*a):
-        r = subprocess.run(['git', '-C', repo, *a], capture_output=True, text=True, timeout=300)
+        r = subprocess.run(['git', '--no-optional-locks', '-C', repo, *a], capture_output=True, text=True, timeout=300)
         if r.returncode != 0:
             raise RuntimeError(a[0])
         return r.stdout.strip()
     try:
+        if ignored and any(x.startswith('!!') and '__pycache__' not in x for x in out('status', '--porcelain', '--ignored').splitlines()):
+            return False
         return not (out('status', '--porcelain') or out('log', '--oneline', '-1', 'HEAD', '--branches', '--not', '--remotes')
                     or out('stash', 'list'))
     except Exception:
@@ -396,14 +496,14 @@ def looks_secret(path):
         return True
 
 
-def offload(dry=False, urgent=None, conf_path=None):
+def offload(dry=False, urgent=None, conf_path=None, routine=False):
     """core/ops/offload.json 목록만: 캐시는 비우고, 오래된 파일은 드라이브로 옮긴다(올림 → md5 대조가 맞은 것만 서버에서 지움).
-    70%를 넘으면 시작하고 90%면 더 가까운 날짜까지. 50% 아래로 내려가면 멈춘다. 확인이 안 된 파일은 하나도 지우지 않는다."""
-    with open(conf_path or os.path.join(HUB, 'core', 'ops', 'offload.json'), encoding='utf-8') as f:
-        conf = json.load(f)
+    70%를 넘으면 시작하고 90%면 더 가까운 날짜까지. 50% 아래로 내려가면 멈춘다. 확인이 안 된 파일은 하나도 지우지 않는다.
+    routine(하루 한 번): 사용률과 상관없이 days 지난 것을 옮기고, 캐시는 cache_keep_mb를 넘은 것만 비운다 — 차고 나서 치우지 않게."""
+    conf = load_conf(conf_path)
     pct = df('/')['pct']
     rep = {'pct': pct, 'urgent': pct >= conf['urgent_pct'] if urgent is None else urgent, 'moved': 0, 'gb': 0, 'kept_secret': 0, 'unverified': 0, 'items': []}
-    if pct < conf['start_pct'] and not dry:
+    if pct < conf['start_pct'] and not dry and not routine:
         return rep
     opened, me, total = open_paths(), os.getuid(), 0
 
@@ -417,12 +517,14 @@ def offload(dry=False, urgent=None, conf_path=None):
         if not p or any(o == p or o.startswith(p + '/') for o in opened):
             continue
         size = sum(k for k, _ in du_k(p, 0)[-1:]) * 1024
+        if pct < conf['start_pct'] and size < conf.get('cache_keep_mb', 0) * 1024 ** 2:
+            continue
         if not dry:
             shutil.rmtree(p, ignore_errors=True)
         total += size
         rep['items'].append({'path': c['path'], 'cache': True, 'gb': round(size / GB, 2)})
     for m in conf['move']:
-        if not dry and df('/')['pct'] < conf['goal_pct']:
+        if not dry and not routine and df('/')['pct'] < conf['goal_pct']:
             break
         p = inside(m['path'])
         if not p:
@@ -543,20 +645,21 @@ def watch(a):
     t = now()
     gb = dead_bundles()
     clones = clean_clones()
+    conf = load_conf()
+    refresh_mirrors(conf['mirror_hourly'])
     linked = dedupe_clones()
     shared = share_objects(budget=600)
-    if df('/')['pct'] >= 85:   # npm 내려받기 캐시는 다시 받으면 되는 것(12/23 약 1GB)
-        cache = os.path.join(ROOT, 'home', '.npm', '_cacache')
-        if os.path.isdir(cache) and not any(o.startswith(cache) for o in open_paths()):
-            shutil.rmtree(cache, ignore_errors=True)
-    moved = offload() if df('/')['pct'] >= 70 else None
-    d = df('/')
+    rested = rest_clones(conf)
     state_p = os.path.join(ROOT, 'state', 'disk_watch.json')
     try:
         state = json.load(open(state_p))
     except Exception:
         state = {}
     today = t.strftime('%Y-%m-%d')
+    routine = state.get('routine') != today   # 하루 한 번은 덜 찼어도 날짜 지난 것을 옮긴다
+    state['routine'] = today
+    moved = offload(routine=routine) if routine or df('/')['pct'] >= conf['start_pct'] else None
+    d = df('/')
     rec = {'at': t.strftime('%Y-%m-%d %H:%M'), **d, 'level': 'ok'}
     if gb:
         rec['dead_bundles_gb'] = gb
@@ -566,12 +669,25 @@ def watch(a):
         rec['dedupe'] = linked
     if shared['gb'] or shared['bad']:
         rec['share'] = shared
+    if rested['n']:
+        rec['rest'] = rested
     if moved:
         rec['offload'] = moved
         if (moved['urgent'] and d['pct'] >= 50 or d['pct'] >= 70) and state.get('offload_stuck') != today:
             # 목록만으로 못 내려감 — 억지로 지우지 않고 무엇이 큰지 알린다(하루 한 번)
             state['offload_stuck'] = today
             stuck_letter(t, moved, d)
+    if routine:
+        over = growth(conf, os.path.join(HUB, 'core', 'ops', 'disk_growth.json'))
+        week = t.strftime('%G-%V')
+        if over and state.get('grow_week') != week:   # 규칙이 있는데도 한도를 넘은 원인 — 한 주에 한 번만 편지(휴대폰은 안 울림)
+            state['grow_week'] = week
+            p = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox', f'{t:%Y%m%d-%H%M}-서버-쌓이는-원인.md')
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, 'w', encoding='utf-8') as f:
+                f.write('# 서버에서 정한 크기를 넘어 쌓이는 자리가 있습니다\n\n- 보낸 곳: 서버 disk-watch\n- 받는 곳: hq\n- 급함: 다음 정기\n'
+                        '- 할 일: 아래 자리를 만드는 작업을 고치거나, 정말 필요한 크기면 core/ops/offload.json의 limit_gb를 올린다.\n'
+                        + ''.join(f'  - {x}\n' for x in over) + '- 읽을 파일: core/ops/disk_growth.json, core/storage/README.md 1-1절\n- 마감: 없음\n- 회신 받을 곳: core/orders/replies/\n')
     if d['pct'] >= 90:
         rec['level'] = 'high'
         rec['clean'] = clean(72)
@@ -591,6 +707,16 @@ def watch(a):
                 f"core/ops/disk.json을 보고 큰 것을 찾아(disk-survey 작업의 once 값을 바꿔 다시 돌리면 core/ops/disk_survey.json) 원인 작업을 고친다.\n"
                 f"- 읽을 파일: core/ops/disk.json, core/runner/disk.py, core/skills/seoks-storage/SKILL.md\n- 마감: 없음\n"
                 f"- 회신 받을 곳: core/orders/replies/\n")
+        if after['pct'] >= 95 and state.get('high95') != today:
+            # 12/24 금융 신선도: 90% 편지는 하루 한 통이라 더 차도 알림이 없었다 — 95%를 넘으면 그날 한 통 더(모든 작업이 멈추기 직전)
+            state['high95'] = today
+            notify(f"서버 디스크 {after['pct']}%(남은 {after['free_gb']}GB) — 95% 넘음, 곧 모든 작업이 멈춤")
+            p95 = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox', f"{t:%Y%m%d-%H%M}-서버-디스크95-{int(after['pct'])}.md")
+            os.makedirs(os.path.dirname(p95), exist_ok=True)
+            open(p95, 'w', encoding='utf-8').write(
+                f"# 서버 디스크 {after['pct']}% — 95% 넘음(남은 {after['free_gb']}GB)\n\n- 보낸 곳: 서버 disk-watch\n- 받는 곳: hq\n- 급함: 즉시\n"
+                f"- 할 일: 가득 차면 실행기·배포·브리프가 모두 멈춘다. core/ops/disk.json·disk_survey.json에서 큰 자리를 보고, 다시 받을 수 있는 것(저장소 사본·캐시)부터 비운다. 원본은 지우지 않는다.\n"
+                f"- 읽을 파일: core/ops/disk.json, core/runner/disk.py\n- 마감: 1시간 안\n- 회신 받을 곳: core/orders/replies/\n")
     elif d['pct'] >= 80:
         rec['level'] = 'warn'
         if state.get('warn') != today:
@@ -641,6 +767,8 @@ def main():
     w = sp.add_parser('watch'); w.add_argument('--out', required=True)
     sp.add_parser('dedupe')
     o = sp.add_parser('offload'); o.add_argument('--dry', action='store_true'); o.add_argument('--urgent', action='store_true')
+    r = sp.add_parser('rest'); r.add_argument('--dry', action='store_true')
+    sp.add_parser('growth')
     h = sp.add_parser('share'); h.add_argument('--dry', action='store_true'); h.add_argument('--min-mb', type=int, default=60)
     a = ap.parse_args()
     if a.cmd == 'survey':
@@ -651,6 +779,10 @@ def main():
         dedupe_clones()
     elif a.cmd == 'offload':
         offload(a.dry, True if a.urgent else None)
+    elif a.cmd == 'rest':
+        rest_clones(load_conf(), a.dry)
+    elif a.cmd == 'growth':
+        print(growth(load_conf(), os.path.join(HUB, 'core', 'ops', 'disk_growth.json')) or '한도를 넘은 자리 없음')
     elif a.cmd == 'share':
         share_objects(a.min_mb, a.dry)
     else:

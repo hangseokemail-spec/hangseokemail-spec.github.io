@@ -5,8 +5,10 @@
   sudo python3 tidy_root.py --go <이름> <경로>...   묶음(tar.gz) 하나로 드라이브 'AI/Seoks App/서버 보관/옛 백업/<이름>.tar.gz'에 올리고,
                                                    드라이브의 md5가 같을 때만 서버에서 지움
 
+  sudo python3 tidy_root.py --auto [--go]           /opt·/root의 옛 백업을 스스로 고름(아래 picks) — 서버 예약 seoks-tidy.timer가 일요일마다
+
 키·토큰으로 보이는 파일이 하나라도 있으면 그 경로는 통째로 건너뛰고 이름만 알린다(이미 묶인 tgz는 안을 들여다본다). 열려 있는 파일이 있어도 건너뛴다."""
-import hashlib, os, pwd, shutil, subprocess, sys, tarfile, tempfile
+import glob, hashlib, os, pwd, re, shutil, subprocess, sys, tarfile, tempfile, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'runner'))
 import disk as D  # noqa: E402
 
@@ -30,12 +32,29 @@ def secrets_in(path):
     return bad
 
 
+OLD = re.compile(r'^(.*?(?:\.bak|[-_.]before|(?:^|[-_.])backup|-bak|^deploy))[-_.].*\d')   # 뒤에 판·날짜가 붙은 것만(그냥 backup 폴더는 쓰는 중일 수 있다)
+
+
+def picks(dirs, days=3):
+    """같은 자리·같은 이름 갈래의 백업 가운데 가장 새것 하나는 늘 남기고, 나머지 중 days일 지난 것만. 하나뿐인 백업은 고르지 않는다."""
+    groups = {}
+    for d in dirs:
+        for n in os.listdir(d):
+            m, p = OLD.match(n), os.path.join(d, n)
+            if m and not os.path.islink(p):
+                groups.setdefault((d, m.group(1)), []).append((os.lstat(p).st_ctime, p))
+    cut = time.time() - days * 86400
+    return sorted(p for g in groups.values() for t, p in sorted(g)[:-1] if t < cut)
+
+
 def seoks(*a):
     return subprocess.run(['sudo', '-H', '-u', 'seoks', 'rclone', *a], capture_output=True, text=True, cwd='/')
 
 
 def main():
-    go, a = sys.argv[1] == '--go', [x for x in sys.argv[1:] if x != '--go']
+    go, a = '--go' in sys.argv, [x for x in sys.argv[1:] if x not in ('--go', '--auto')]
+    if '--auto' in sys.argv:
+        a = [time.strftime('%Y%m%d-auto'), *picks([d for d in glob.glob('/opt/*') + glob.glob('/opt/game/*') + ['/opt', '/root'] if os.path.isdir(d)])]
     name, paths = a[0], [os.path.realpath(p) for p in a[1:]]
     opened, take = D.open_paths(), []
     for p in paths:
