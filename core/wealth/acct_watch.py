@@ -28,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
 import acct as A  # noqa: E402
+import acct_signs as S  # noqa: E402
 import pledges as PL  # noqa: E402
 import ports_council as PC  # noqa: E402
 
@@ -183,6 +184,20 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
         put(q, a, 'purpose', 'now', new, tell(say('석스님 말씀', '이 계좌의 목적이 바뀌었습니다.')), now, True)
 
 
+def signs(L, q, recs, names, ctx, board, box, now, moves=None):
+    """다른 앱의 답, 글에서 나온 큰 소식, 보유 변화를 줄에 세운다(기준은 acct_signs.py)."""
+    say = lambda kind, line, num='', src='', t=None: {'kind': kind, 'line': line, 'num': num, 'src': src, 't': t}   # noqa: E731
+    books = (B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}).get('accounts') or {}
+    for a, r in recs.items():
+        cut, x = cut_of(r), S.now_of(books.get(a) or {}, ctx, D.is_kr, A.norm)
+        S.apps(q, a, names[a], board, now, put, say, ctx['names'], S.ruled(moves))
+        S.radar(q, a, names[a], board, cut, now, put, say, ctx['names'])
+        S.news(q, a, names[a], box, cut, now, put, say)
+        w = A.weights(r, ctx['alts'])
+        x['fp'] = A.held_now(L, a)[0]
+        S.hold(q, a, x, {t: v * 100 for t, v in w.items()} if w else None, now, put, say)
+
+
 def settle(L, q, weeks, hub, now):
     """회의 파일과 줄을 맞춘다. 회의 밖에서 정해 허락받은 추천이 보고 정한 소식(allow의 saw)도, 그 추천이 기록된 뒤에 끝난 것으로 한다. 줄을 쓰기 전에 멈췄어도 회의 파일에서 되살아나고, 끝난 회의의 신호는 결과에 따라 끝이거나 다시 대기가 된다."""
     done_by = {r['jid']: r['jsha'] for r in A.read_log(L)[0] if r.get('allowed')}
@@ -297,13 +312,16 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     box = B.load(p(L, 'queue.json'), {}) or {}
     q, weeks = box.get('items') or {}, box.get('weeks') or {}
     signals(q, now, {'facts': (facts.get('facts') or []) + more}, recs, ctx, purpose, board, inside, mine, {a for m in A.meetings(L) for a in m['accounts']}, PL.hits(L)[0])
+    names = {a: mine[a] | {t for t in A.held_now(L, a)[1] if not D.is_kr(t)} for a in recs}
+    box_news = B.load(os.path.join(L, 'share', 'news.json'))
+    signs(L, q, recs, names, ctx, board, box_news, now, B.load(os.path.join(hub, 'core', 'share', 'moves.json')))
     settle(L, q, weeks, hub, now)
     gone = {t: A.missed(t, min(cut_of(recs[a]) for a in mine if t in mine[a]), ctx['bars'], now) for t in set().union(*mine.values())}
     holes = {t for t, x in gone.items() if x}
     late = [n for n in [ctx['expect']['US']] if not ctx['ma'] or max(ctx['ma']) < n]      # 지수도 함께 봄
     if any(now - A.close_at(n, 'US') >= dt.timedelta(hours=12) for n in late) or any(now - A.close_at(n, 'KR' if D.is_kr(t) else 'US') >= dt.timedelta(hours=12) for t, x in gone.items() for n in x):
         B.alarm(hub, '계좌별추천-시세빠짐', '지수나 추천 종목의 종가가 반나절 넘게 비어 그 계좌의 매수 안내를 멈춤', '장부 wealth/acct/status.json을 보고 시세 창고(core/data/prices.py)에 빠진 날을 채움', now)
-    bad = problems(facts, ctx, inside, now, holes, lost)
+    bad = problems(facts, ctx, inside, now, holes, lost) + S.news_bad(box_news, now)
     keep = lambda: B.write(p(L, 'queue.json'), {'items': q, 'weeks': weeks}, mode=0o644)   # noqa: E731
     keep()
     B.write(p(L, 'status.json'), {'at': B.stamp(now), 'open': gate, 'bad': bad, 'waiting': sum(e['state'] == '대기' for e in q.values()), 'ran': True}, mode=0o644)
@@ -317,7 +335,8 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     for a in purpose.get('accounts') or {}:
         if a not in weeks and now - sat >= dt.timedelta(hours=16):
             weeks[a] = wk      # 처음 켠 때가 토요일이 아니면 다음 토요일부터
-        if a in busy:
+        e = q.get(f'{a}|hold')
+        if a in busy or e and e['state'] == '대기' and now - ts(e['found']) < dt.timedelta(minutes=S.QUIET_MIN):      # 여러 종목을 이어서 고치시는 중일 수 있음
             continue
         if weeks.get(a) != wk and now - sat < dt.timedelta(days=5):
             weekly.add(a)      # 그날 서버가 쉬었거나 그 계좌가 회의 중이었으면 뒤에라도 엶
@@ -366,7 +385,9 @@ RULES = """석스님 기준(어기면 반영되지 않는다)
 - 스무 거래일 안에 산 것을 팔거나 판 것을 다시 사려면 처음 이유의 무엇이 사실로 틀렸는지 있어야 한다.
 - 계좌의 목적(목표·기간·견딜 하락·담을 수 있는 것)에 맞춘다. asked가 false인 항목은 아직 석스님께 여쭙지 못한 짐작이니 그것에 기대어 위험을 키우지 않는다.
 - 다른 앱의 답은 자료일 뿐이다. 답이 바뀌었다는 사실만으로 추천을 바꾸지 않는다. 바꾸지 않는 것도 이유가 있어야 한다.
-- 자료의 bad에 있는 원천은 읽지 못한 것이다. 소식이 없는 것으로 치지 않는다."""
+- 자료 맨 위의 bad는 확인되지 않은 자료다. 소식이 없는 것으로 치지 않고, 그것이 답을 바꿀 수 있으면 보류한다.
+- news의 sure가 소문인 것은 아직 확인되지 않았다. 그것만으로 추천을 바꾸지 않는다.
+- 바꾸거나 첫 추천이면 이유는 이 계좌의 목표에 견줘 왜 필요한지부터 적는다."""
 
 
 def dossier(L, hub, accounts, sig, now, ctx, bad):
@@ -380,7 +401,9 @@ def dossier(L, hub, accounts, sig, now, ctx, bad):
         tick |= {x['t'] for x in (r or {}).get('rows') or []} | ({x['t'] for x in g['rows'] if x['t'] != A.CASH})
         out[a] = {'kind': P['accounts'][a]['kind'], 'purpose': {k: P['accounts'][a].get(k) for k in ('line', 'items', 'also')}, 'rec': r and {k: r.get(k) for k in ('id', 'buy_day', 'rows', 'alt', 'cash_kind', 'rest_on', 'cause')},
                   'why': A.why_of((A.judged(L, r) if r else None) or {}), 'now': g, 'trades': [[t, *v] for t, v in A.recent_trades([x for x in log if x['account'] == a], ctx['alts']).items()]}
-    look = ''
+    look, box = '', B.load(os.path.join(L, 'share', 'news.json'))
+    bad = bad + [x for x in S.news_bad(box, now) if x not in bad]
+    told = [{k: x.get(k) for k in ('on', 'line', 'sure', 'big', 'dir', 'first_at', 'roots', 'rooms', 'src')} for x in (box or {}).get('items') or [] if isinstance(x, dict) and set(x.get('on') or []) & tick] if isinstance(box, dict) else []
     try:
         got = subprocess.run([sys.executable, os.path.join(hub, 'core', 'share', 'board.py'), 'look', *sorted(tick), 'MARKET'], capture_output=True, text=True, timeout=120, cwd=hub)
         look = got.stdout[:60000]
@@ -388,7 +411,7 @@ def dossier(L, hub, accounts, sig, now, ctx, bad):
             bad = bad + ['다른 앱의 자료를 읽지 못함']
     except (OSError, subprocess.TimeoutExpired):
         bad = bad + ['다른 앱의 자료를 읽지 못함']
-    return {'at': B.stamp(now), 'accounts': out, 'signals': sig, 'bad': bad, 'irp_safe': P.get('irp_safe') or {}, 'ports': [{'port': x['port'], 'holdings': [[h['ticker'], h['weight']] for h in x['holdings']]} for x in PC.ports_of(L, hub)[0]], 'look': look}
+    return {'bad': bad, 'at': B.stamp(now), 'accounts': out, 'signals': sig, 'news': told, 'irp_safe': P.get('irp_safe') or {}, 'ports': [{'port': x['port'], 'holdings': [[h['ticker'], h['weight']] for h in x['holdings']]} for x in PC.ports_of(L, hub)[0]], 'look': look}
 
 
 def request(L, rid, who, prompt):
@@ -464,7 +487,7 @@ def plan_errors(m, dec, recs):
     return bad
 
 
-ORDER = ('cash_kind', 'cash_why', 'rest_on', 'wrong_before', 'review')
+ORDER = ('cash_kind', 'cash_why', 'rest_on', 'wrong_before', 'review', 'pitch', 'review_after')
 
 
 def changing(dec):
@@ -477,7 +500,9 @@ DEC = {'sha': '<ask.json의 sha>', 'by': '실제로 정한 모델 이름(Fable�
        'fit': {'ok': '닿음|못 미침|모름', 'line': '목적에 닿는지 한 문장'}, 'wrong_before': {'티커': {'was': '스무 거래일 안에 뒤집을 때: 처음 이유', 'fact': '틀렸다고 드러난 사실', 'src': '근거 주소'}},
        'stocks': [{'ticker': '…', 'why': {'w': 20, 'grade': {'변화': '강함|보통|약함', '해자': '', '실적': '', '주가': ''}, 'change': '', 'moat': '', 'now': '', 'size': '', 'anti': [{'q': '가장 센 반대', 'a': '답', 'ok': '답이 됨|절반만 답이 됨|답이 약함'}], 'sell': '틀렸다고 볼 신호'}}],
        'split': [{'who': '아스트라|네온', 'on': '무엇을', 'ours': '우리 결정', 'say': '그 자리의 의견', 'why': '근거', 'not_taken': '채택하지 않은 이유'}],
-       'review': {'verdict': '가진 종목 전체에 대한 총평 한 문장(종목을 가진 계좌는 꼭 적음. 그대로·보류여도 적음. 현금뿐이면 이 칸을 뺌)', 'body': '두세 문장', 'good': [{'t': '좋은 점', 'on': ['티커']}], 'weak': [{'t': '아쉬운 점', 'on': []}], 'caution': [{'t': '주의할 점', 'on': []}], 'check': [{'t': '확인할 날짜·숫자', 'on': []}], 'do': []}, 'confidence': 0}]}
+       'review': {'verdict': '가진 종목 전체에 대한 총평 한 문장(종목을 가진 계좌는 꼭 적음. 그대로·보류여도 적음. 현금뿐이면 이 칸을 뺌)', 'body': '두세 문장', 'good': [{'t': '좋은 점', 'on': ['티커']}], 'weak': [{'t': '아쉬운 점', 'on': []}], 'caution': [{'t': '주의할 점', 'on': []}], 'check': [{'t': '확인할 날짜·숫자', 'on': []}], 'do': []},
+       'review_after': '추천대로 다 산 뒤에 바로 보여 드릴 총평. review와 같은 모양(바꿈·첫 추천일 때)',
+       'pitch': {'need': '석스님이 보시는 첫 줄: 이 계좌의 목표에 견줘 왜 이 구성이 필요한가(140자 안)', 'points': ['어떤 점 때문인가 두세 줄(90자 안, 숫자와 함께)'], 'cost': '그 대신 포기하는 것이나 감수할 것(110자 안)'}, 'confidence': 0}]}
 
 
 def task(L, hub, key, what, todo, model, now):

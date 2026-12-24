@@ -39,8 +39,11 @@ ITEMS = [{'k': k, 'label': k, 'v': '값', 'asked': True} for k in ('goal', 'year
 ETFS = {'379800': 'KODEX 미국S&P500', '456600': '안전한 채권혼합', '122630': 'KODEX 레버리지'}
 
 
+PITCH = {'need': '이 계좌의 목표에 닿으려면 이익이 빨리 느는 회사가 필요합니다', 'points': ['매출이 한 해 30% 늘었습니다', '빚보다 현금이 많아 버틸 힘이 있습니다'], 'cost': '한 해에 30% 넘게 빠질 수 있습니다'}
+
+
 def J(w, buy='2026-12-14', **k):
-    return {'judge': 'Claude Fable 5.2', 'council': [{'seat': '아스트라', 'model': 'gpt-6.3-astra', 'verdict': '찬성'}], 'split': [], 'headline': '시험',
+    return {'judge': 'Claude Fable 5.2', 'council': [{'seat': '아스트라', 'model': 'gpt-6.3-astra', 'verdict': '찬성'}], 'split': [], 'headline': '시험', 'pitch': PITCH,
             'target': [{'ticker': t, 'pct': x, 'fit': FIT} for t, x in w.items()], 'fit': {'ok': '닿음', 'line': '한 줄'}, 'stocks': [{'ticker': t, 'why': why()} for t in w], 'buy_day': buy, **k}
 
 
@@ -51,6 +54,7 @@ def errs(j, last=None, sold=None, kind='us', now=NOW, safe=(), items=ITEMS):
 W5 = dict.fromkeys(('AAA', 'BBB', 'CCC', 'DDD', 'EEE'), 20)
 base = errs(J(W5))
 ok('바른 판단은 막히지 않음', base == [], base)
+ok('추천의 핵심이 없거나 길거나 숫자가 없으면 막음', all(any('핵심' in x for x in errs(J(W5, pitch=v))) for v in (None, {**PITCH, 'need': '가' * 141}, {**PITCH, 'points': ['숫자가 없는 이유 한 줄입니다'] * 2}, {**PITCH, 'points': PITCH['points'][:1]}, {**PITCH, 'cost': ''})))
 
 
 def blocked(name, word, *a, **k):
@@ -438,6 +442,14 @@ fact({'kind': 'earn', 'on': 'AAA', 'state': '발표됨', 'in_at': '2026-12-14T20
 ok('회의가 자료를 본 뒤에 나온 실적은 못 본 것으로 침', '실적' in adv(kept=k_)['why'][0])
 fact()
 ok('열흘이 지나면 낡음', adv(26)['stale'])
+aft_ = {**rj, 'review_after': {**REV, 'verdict': '산 뒤의 총평'}}
+wr('acct/judged/zz.json', aft_)
+rr['jsha'] = A.digest(aft_)
+hold(5)
+ok('추천대로 다 사면 미리 적어 둔 총평이 바로 새 보유 기준으로 보임', adv(done=True)['verdict'] == '산 뒤의 총평' and not adv(done=True)['stale'], adv(done=True))
+ok('추천과 다르면 앞 총평이 낡았다고 보임', adv()['verdict'] == REV['verdict'] and any('보유' in x for x in adv()['why']))
+ok('산 뒤의 총평도 모양을 갖춰야 함', any('추천대로 산 뒤의' in x for x in errs(J(W5, review_after={**REV, 'weak': []}))))
+hold(3)
 far_ = {**rj, 'review': {**REV, 'seen': '2026-12-31T09:00:00+09:00'}}
 wr('acct/judged/zz.json', far_)
 rr['jsha'] = A.digest(far_)

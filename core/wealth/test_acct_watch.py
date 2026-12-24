@@ -100,6 +100,18 @@ ok('같은 실적으로 두 번 열지 않음', scan(L, H, at(12, 10), [E1]) is 
 q = [B.load(f) for f in glob.glob(L + '/wealth/council-req/*.json')]
 ok('아스트라와 네온에게 물음', sorted(x['to'] for x in q) == ['gemini', 'gpt'])
 
+L0, H0 = world()
+own = lambda **v: B.write(L0 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': t, 'qty': n, 'avg': 10, 'cur': 'USD'} for t, n in v.items()], 'cash': {'KRW': 0}}}})   # noqa: E731
+own(**dict.fromkeys(W5, 1))
+scan(L0, H0, T0)
+own(**dict.fromkeys(W5, 1), FFF=1)
+ok('추천과 다르게 산 것을 찾아도 이어서 고치시는 동안은 기다림', scan(L0, H0, at(12, 9, 5)) is None and scan(L0, H0, at(12, 9, 20)) is None and B.load(W.p(L0, 'queue.json'))['items']['a1|hold']['state'] == '대기')
+ok('스무 분 뒤 회의가 열리고 이유가 적힘', scan(L0, H0, at(12, 9, 26)) and '사고파셨습니다' in str(A.meetings(L0)[0]) and '보유 변화' in str(A.meetings(L0)[0]))
+d0 = W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), ['확인되지 않은 것'])
+ok('확인되지 않은 자료가 회의 자료 맨 위에 옴', list(d0)[0] == 'bad' and '확인되지 않은 것' in d0['bad'] and any('news.json' in x for x in d0['bad']))
+B.write(L0 + '/share/news.json', {'made': T0.isoformat(), 'items': [{'id': 'n1', 'on': ['AAA'], 'line': '큰 고객이 떠남', 'sure': '소문', 'big': '토요일'}, {'id': 'n2', 'on': ['ZZZ'], 'line': '남의 소식'}]})
+ok('그 계좌 종목의 소식만 회의 자료에 넣음', [x['line'] for x in W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), [])['news']] == ['큰 고객이 떠남'])
+
 ask = lambda: A.meetings(L)[0]   # noqa: E731
 
 
@@ -136,8 +148,11 @@ ok('공개 일감에 종목·계좌가 없음', len(inbox()) == 1 and not any(x 
 new = [('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 20), ('FFF', 20)]
 
 
+PITCH = {'need': '이 계좌의 목표에 닿으려면 이익이 빨리 느는 회사가 필요합니다', 'points': ['매출이 한 해 30% 늘었습니다', '빚보다 현금이 많아 버틸 힘이 있습니다'], 'cost': '한 해에 30% 넘게 빠질 수 있습니다'}
+
+
 def dec(rows=new, result='바꿈', **k):
-    return {'sha': ask()['sha'], 'by': 'fable', 'accounts': [{'account': 'a1', 'result': result, 'cause': {'kind': '실적', 'line': '매출 전망을 낮춤', 'num': '10%', 'src': '', 'ids': []}, 'means': '뜻', 'why': '이유', 'review': REV,
+    return {'sha': ask()['sha'], 'by': 'fable', 'accounts': [{'account': 'a1', 'result': result, 'cause': {'kind': '실적', 'line': '매출 전망을 낮춤', 'num': '10%', 'src': '', 'ids': []}, 'means': '뜻', 'why': '이유', 'review': REV, 'pitch': PITCH,
             'target': [{'ticker': t, 'pct': w, 'fit': FIT} for t, w in rows], 'stocks': [why(t) for t, _ in rows], 'split': [], 'fit': {'ok': '모름', 'line': 'ㅎ'}, 'confidence': 60, **k}]}
 
 
