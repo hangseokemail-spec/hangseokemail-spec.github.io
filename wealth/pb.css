@@ -1305,3 +1305,4 @@
 #pb .mw .ap1{margin:0;padding:6px 0}#pb .pf .side .mw>summary{min-height:40px}#pb .pf .side .su+.mw{margin-top:8px}
 @media(min-width:761px){#pb .rest>div{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 #pb #drawer .shr2 input{flex:none;width:22px;height:22px;margin:0;padding:0}#pb #drawer .shr2 label{justify-content:flex-start}#pb #drawer h3{margin-top:18px}
+#pb #drawer .hl{margin:10px 0;padding:10px 12px;border-radius:8px;background:#fff3cd;font-size:15px;line-height:1.45}
