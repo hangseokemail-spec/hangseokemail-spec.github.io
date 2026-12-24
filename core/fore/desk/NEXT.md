@@ -28,3 +28,18 @@
 - 매수 조건은 한 문장으로 정하고 결론, 반론, 할 일에 똑같이 쓴다.
 - 엔비디아 원고의 숫자 이름표에서 `c_win`은 저평가 사례의 횟수다. AI의 답은 `aia_`, `aic_`로 적는다.
 - 반론은 원고 셋을 한 물음지로 묶어 아스트라에게 한 번 받는다. 이번에는 한 시간 안에 왔다.
+
+## 12월 28일 종가로 채점하는 순서 (12월 29일 화요일 아침, 한국시간)
+1. **시세**: 석스님 컴퓨터에서 프로젝트 폴더 `forecast/pc/fetch_fore.py`를 `BT_OUT=<결과 폴더> python fetch_fore.py`로 돌리고, 나온 `fore_data.zip`을 `/mnt/project-files/fore_data_1228.zip`으로 올린다(약 3분, 키 없음). ^GSPC의 마지막 날이 2026-12-28이어야 한다. 앞의 zip을 덮지 않는다.
+2. **준비**: 허브 `fore-app`을 받고 `origin/main`을 합친다. `export FORE_ZIP=/mnt/project-files/fore_data_1228.zip`
+3. **채점**: `python3 core/fore/engine.py settle`. 결과는 `core/fore/settled.jsonl`에 붙는다. 이미 채점한 줄은 건너뛰므로 다시 돌려도 된다. `--asof`는 붙이지 않는다. `log/`는 고치지 않는다.
+4. **확인**: 첫 호의 1주 물음 14개가 모두 있는지 본다. id는 모두 `2026-12-21/<이름>.1w`다.
+   - S&P 500: spx_up, spx_big_up, spx_big_dn, spx_newlow
+   - 공포지수: vix20
+   - 업종과 지수의 차이: semi_rel, soft_rel, energy_rel, small_rel, defen_rel
+   - 그 밖: oil_rise, y10_rise, krw_dn, gold_up
+
+   업종 줄(sector)이 함께 붙거나, 기한이 남은 "닿는다" 물음이 먼저 닿아 붙을 수 있다. 14개에는 세지 않는다. 하나라도 비면 그 종목의 12월 28일 값이 zip에 있는지 본다.
+5. **화면 자료**: `python3 core/fore/engine.py build`, `python3 fore/stamp.py`, `python3 outlook/stamp.py`, 시험, `fore-app`에 커밋과 푸시. seoks.app 공개와 PR 49 병합은 하지 않는다.
+6. **말하기**: 데스크, 여덟 명의 평균, 기자마다의 벌점(0이 가장 좋다)을 평소 비율의 벌점과 견준다. 14개는 같은 한 주의 물음이라 서로 묶여 움직이므로, 실력이 드러났다고 쓰지 않는다. 석코노미에는 1월 2일 호의 `trust`에 넣는다. 12월 26일 호는 고치지 않는다.
+7. **다음**: 이번 호의 1주 물음 14개는 12월 31일 종가(한국시간 1월 1일 아침)로 같은 순서로 채점한다. id는 `2026-12-24/<이름>.1w`다.
