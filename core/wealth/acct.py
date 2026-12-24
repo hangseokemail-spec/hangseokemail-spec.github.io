@@ -43,6 +43,7 @@ COST, CAP = D.COST, 1.03
 SHORT, LONG = 63, 252      # 이 거래일 전에는 앞뒤도 말하지 않음 · 이만큼 쌓이기 전에는 '낫다'고 하지 않음
 FLIP = 20                  # 이 거래일 안에 뒤집으려면 처음 이유가 사실로 틀렸다는 글이 있어야 함
 MAX_ONE = 20               # 한 회사의 상한(%)
+SAME_CO = {'GOOG': 'GOOGL', 'FOX': 'FOXA', 'NWS': 'NWSA', 'BRK-A': 'BRK-B'}      # 주식 종류만 다른 같은 회사
 BUY_H = 6.5                # 기록하고 이만큼 뒤에 끝나는 첫 장에서 사고팖 = 화면에 나온 뒤 여섯 시간(석스님이 보시고 주문하실 시간) + 기록이 화면에 닿는 데 넉넉히 반 시간(12/24에 잰 가장 긴 것이 16분)
 BAND_MIN = 2.0             # 우연의 폭은 아무리 좁아도 이만큼(%) — 환율 시각·가격 어림 같은 셈의 오차
 GRADES = ('변화', '해자', '실적', '주가')
@@ -315,12 +316,20 @@ def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sol
             bad.append('IRP 위험자산이 70%를 넘음(안전자산은 purpose.json의 irp_safe에 확인해 둔 상품만 셈)')
     else:
         co = [t for t in bp if t not in PC.ETF_LIKE | {'QQQM'}]
+        if len(co) != len(bp):
+            bad.append('미국 계좌에는 S&P 500 안의 회사만 담음(ETF가 들어 있음)')
         if not sp500:
             bad.append('S&P 500 명단을 읽지 못함')
         elif any(t not in sp500 for t in co):
             bad.append('S&P 500 밖의 회사가 있음')
         old = {r['t']: round(r['w'] * 100) for r in (base or {}).get('rows') or []}
-        if any(bp[t] > max(MAX_ONE * 100, old.get(t, 0)) for t in co):
+        def one(b):      # 구글(GOOGL·GOOG)처럼 주식 종류만 다른 것은 한 회사로 합쳐서
+            out = {}
+            for t, w in b.items():
+                out[SAME_CO.get(t, t)] = out.get(SAME_CO.get(t, t), 0) + w
+            return out
+        was = one(old)
+        if any(w > max(MAX_ONE * 100, was.get(t, 0)) for t, w in one({t: bp[t] for t in co}).items()):
             bad.append(f'한 회사가 {MAX_ONE}%를 넘음')
     why = why_of(j)
     for r in rows:
@@ -371,6 +380,8 @@ def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sol
                 bad.append('미리 적은 조건(alt)의 모양이나 날짜가 맞지 않음')
             elif PR.us_close_kst(dt.date.fromisoformat(x['on'])) <= now:
                 bad.append('미리 적은 조건(alt)의 종가가 이미 나옴')
+            elif not 2500 <= 10000 - sum(bp.values()) * x['k'] <= 3500:
+                bad.append('미리 적은 조건(alt)에 걸렸을 때 남는 현금은 25~35%')
         except (ValueError, TypeError, KeyError):
             bad.append('미리 적은 조건(alt)의 모양이나 날짜가 맞지 않음')
     return bad
@@ -414,8 +425,8 @@ def kr_etfs(hub):
     return {str(x[0]): str(x[1]) for x in (B.load(os.path.join(hub, 'stock', 'data', 'kr_all.json'), {}) or {}).get('etfs') or []}
 
 
-def take_answers(L):
-    """석스님이 화면이나 대화에서 답하신 목적(answers.jsonl: {id, at, k, v, text, accounts[]})을 purpose.json에 옮긴다. 한 번의 답이 여러 계좌에 함께 들어간다 → 바뀐 답 수."""
+def take_answers(L, dry=False):
+    """석스님이 화면이나 대화에서 답하신 목적(answers.jsonl: {id, at, k, v, text, accounts[]})을 purpose.json에 옮긴다. 한 번의 답이 여러 계좌에 함께 들어간다 → 답까지 넣은 목적."""
     P, n = B.load(pj(L, 'purpose.json'), {}) or {}, 0
     done = P.setdefault('answered', [])
     for x in lines(L, 'answers.jsonl'):
@@ -428,9 +439,9 @@ def take_answers(L):
                     i.update(v=v, asked=True, src={'date': str(x['at'])[:10], 'by': '석스님', 'text': str(x.get('text') or v)[:300]})
         done.append(x['id'])
         n += 1
-    if n:
+    if n and not dry:
         B.write(pj(L, 'purpose.json'), P, mode=0o644)
-    return n
+    return P
 
 
 def names_of(L):
@@ -458,8 +469,17 @@ def newest(L, a, after=''):
 SAME = ('target', 'cause', 'split', 'fit', 'cash_why', 'cash_kind', 'rest_on', 'wrong_before', 'alt', 'buy_day', 'judge', 'council', 'chair', 'confidence', 'why_all')      # 회의 뼈대와 판단 파일이 같아야 하는 칸
 
 
-def source_errors(L, a, jid, j, log, opened):
+def source_errors(L, a, jid, j, log, opened, kind='us', now=None):
     """이 판단이 어디서 왔나 → (막는 이유, 회의 이름 또는 None, 그 회의가 자료를 본 시각)."""
+    now = now or B.now()
+    if str(j.get('account') or '') != a or not jid.startswith(a + '/'):
+        return ['다른 계좌의 판단 파일'], None, None
+    try:
+        late = D.ts_of(j['at']) > now
+    except (KeyError, TypeError, ValueError):
+        late = True
+    if late:
+        return ['판단한 때(at)가 없거나 아직 오지 않은 때임'], None, None
     if j.get('meet') is not None:
         key = str(j['meet'])
         m = next((m for m in opened if m.get('key') == key), None)
@@ -473,8 +493,13 @@ def source_errors(L, a, jid, j, log, opened):
         return [], key, m.get('cut') or m['at']
     if any(a in (m.get('accounts') or []) for m in opened):
         return ['회의가 열려 있는데 회의를 거치지 않은 판단'], None, None
-    if not any(x.get('jid') == jid and x.get('jsha') == digest(j) for x in lines(L, 'allow.jsonl')):
+    ok = next((x for x in reversed(lines(L, 'allow.jsonl')) if x.get('jid') == jid and x.get('jsha') == digest(j)), None)
+    if not ok:
         return ['회의를 거치지 않은 판단'], None, None
+    if D.ts_of(j['at']) < now - dt.timedelta(days=3):
+        return ['사흘이 지난 판단 — 새 자료로 다시 정해야 함'], None, None
+    if str(j.get('buy_day') or '') > buy_day(kind, now) and len(str(ok.get('day_why') or '').strip()) < 10:
+        return ['살 수 있는 첫 장보다 늦은 날을 고른 이유(--day-why)가 없음'], None, None
     return [], None, j.get('at')
 
 
@@ -483,9 +508,7 @@ def sync(L, hub, now=None, dry=False):
     log, whole = read_log(L)
     if not whole:
         return [], {'기록': {'jid': '', 'why': ['추천 기록이 고쳐졌거나 빠짐 — 새 추천을 더하지 않음']}}
-    if not dry:
-        take_answers(L)
-    P, new, held, opened, sp = B.load(pj(L, 'purpose.json'), {}) or {}, [], {}, meetings(L), None
+    P, new, held, opened, sp = take_answers(L, dry), [], {}, meetings(L), None
     for a, p in (P.get('accounts') or {}).items():
         mine = [r for r in log if r['account'] == a]
         got = newest(L, a, mine[-1]['jid'] if mine else '')
@@ -498,7 +521,7 @@ def sync(L, hub, now=None, dry=False):
             if not bad and mine and j.get('meet') is None and [(x['t'], x['w']) for x in rows_of(j)] == [(x['t'], x['w']) for x in mine[-1]['rows']]:
                 continue      # 비중이 지금 추천과 같은 판단은 새 추천이 아님
             if not bad:
-                bad, meet, cut = source_errors(L, a, jid, j, log, opened)
+                bad, meet, cut = source_errors(L, a, jid, j, log, opened, p['kind'], now)
             if not bad:
                 if p['kind'] == 'us' and sp is None:
                     sp = sp500()
@@ -1142,6 +1165,7 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--jid')
     ap.add_argument('--why', default='')
+    ap.add_argument('--day-why', default='', help='살 수 있는 첫 장보다 늦은 날을 고른 이유')
     ap.add_argument('--no-fetch', action='store_true')
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args()
@@ -1153,9 +1177,9 @@ def main():
     with lock(L):
         if a.cmd == 'allow':
             j = B.load(os.path.join(L, 'wealth', 'judgments', a.jid or ''))
-            if not isinstance(j, dict) or shape(j) or len(a.why) < 10:
-                sys.exit('읽을 수 있는 판단 파일(--jid 계좌/파일.json)과 어느 협의체가 왜 정했는지(--why)가 있어야 함')
-            B.append_jsonl(pj(L, 'allow.jsonl'), {'jid': a.jid, 'jsha': digest(j), 'why': a.why, 'at': B.stamp()})
+            if not isinstance(j, dict) or shape(j) or len(a.why) < 10 or str(j.get('account')) != (a.jid or '').split('/')[0]:
+                sys.exit('그 계좌의 읽을 수 있는 판단 파일(--jid 계좌/파일.json)과 어느 협의체가 왜 정했는지(--why)가 있어야 함')
+            B.append_jsonl(pj(L, 'allow.jsonl'), {'jid': a.jid, 'jsha': digest(j), 'why': a.why, **({'day_why': a.day_why} if a.day_why else {}), 'at': B.stamp()})
             print('이 판단 한 장을 기록할 수 있게 함. 내용이 바뀌면 다시 해야 함')
         elif a.cmd == 'sync':
             if paused(hub):

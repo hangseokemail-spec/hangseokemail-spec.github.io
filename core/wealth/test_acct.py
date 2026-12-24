@@ -60,6 +60,11 @@ blocked('아스트라가 없으면 막힘', '아스트라', J(W5, council=[{'sea
 blocked('아스트라 불참이면 막힘', '아스트라', J(W5, council=[{'seat': '아스트라', 'verdict': '불참'}]))
 blocked('S&P 500 밖은 막힘', 'S&P 500 밖', J({**W5, 'EEE': 10, 'ZZZ': 10}))
 blocked('한 회사 20% 초과는 막힘', '20%를 넘음', J({'AAA': 30}))
+blocked('미국 계좌에 ETF는 막힘', 'ETF가 들어', J({**dict.fromkeys(('AAA', 'BBB', 'CCC', 'DDD'), 20), 'SPY': 20}))
+blocked('주식 종류만 다른 같은 회사는 합쳐서 셈', '20%를 넘음', J({**dict.fromkeys(('AAA', 'BBB', 'CCC'), 20), 'GOOG': 20, 'GOOGL': 20}))
+AT = [{'on': '2026-12-14', 'test': 'below200', 'k': 0.7}]
+ok('조건에 걸리면 현금 30%', errs(J(W5, buy='2026-12-15', alt=AT)) == [], errs(J(W5, buy='2026-12-15', alt=AT)))
+blocked('조건으로 현금 90%를 남기지는 못함', '25~35%', J(W5, buy='2026-12-15', alt=[{**AT[0], 'k': 0.1}]))
 blocked('지난 날에 산 것처럼 적으면 막힘', '이미 끝남', J(W5, buy='2026-12-11'))
 blocked('사는 날이 없으면 막힘', 'buy_day)이 없음', J(W5, buy=''))
 blocked('쉬는 날은 막힘', '열리는 날이 아님', J(W5, buy='2026-12-19'))
@@ -263,7 +268,7 @@ q2 = world({'AAA': 2_000_000}, 1.01)['perf']
 ok('종가보다 1% 비싸게 산 것은 따로 적고 내 수익률은 그대로', abs(q2['fill']['day1'] + 1.0) < 0.03 and q2['mine'] == q['mine'], q2['fill'])
 wr('acct/purpose.json', {'accounts': {a: {'kind': 'us', 'line': '시험', 'items': [{'k': 'years', 'label': '기간', 'v': '10년', 'asked': False}]} for a in ('a1', 'a2')}})
 wr('acct/answers.jsonl', json.dumps({'id': 'x1', 'at': '2026-12-25T09:00+09:00', 'k': 'years', 'v': '20년', 'text': '20년', 'accounts': ['a1', 'a2']}, ensure_ascii=False))
-ok('한 번의 답이 여러 계좌에 들어가고 한 번만 반영', A.take_answers(L) == 1 and A.take_answers(L) == 0 and all(x['items'][0]['v'] == '20년' and x['items'][0]['asked'] for x in B.load(A.pj(L, 'purpose.json'))['accounts'].values()))
+ok('한 번의 답이 여러 계좌에 들어가고 한 번만 반영', A.take_answers(L) == A.take_answers(L) and len(B.load(A.pj(L, 'purpose.json'))['answered']) == 1 and all(x['items'][0]['v'] == '20년' and x['items'][0]['asked'] for x in B.load(A.pj(L, 'purpose.json'))['accounts'].values()))
 v = A.build(L, B.HUB, now=END, bars={})
 ok('시세가 없어도 화면 자료는 나옴', v['accounts']['a1']['gap']['rows'] == [] and v['accounts']['a1']['perf']['state'] == '시작 전')
 wr('acct/log.jsonl', open(os.path.join(L, 'wealth/acct/log.jsonl')).read().replace('"w": 50', '"w": 40'))
@@ -290,13 +295,26 @@ A.sp500 = lambda: SP
 world({'AAA': 2_000_000})
 wr('acct/log.jsonl', '')
 wr('acct/purpose.json', {'accounts': {a: {'kind': 'us', 'line': '시험', 'items': ITEMS} for a in ('a1', 'a2')}})
-jj = {**J(W5), 'at': '2026-12-14T11:00+09:00'}
+jj = {**J(W5), 'account': 'a1', 'at': '2026-12-14T11:00+09:00'}
 wr('judgments/a1/20261214-1300.json', jj)
 new, held = A.sync(L, B.HUB, NOW)
 ok('회의를 거치지 않은 판단은 기록하지 않음', new == [] and '회의를 거치지 않은 판단' in held['a1']['why'], held)
 B.append_jsonl(A.pj(L, 'allow.jsonl'), {'jid': 'a1/20261214-1300.json', 'jsha': A.digest(jj)})
 wr('judgments/a1/20261214-1300.json', {**jj, 'headline': '넣은 뒤에 고침'})
 ok('넣은 뒤에 내용을 고치면 기록하지 않음', A.sync(L, B.HUB, NOW)[0] == [])
+wr('judgments/a1/20261214-1300.json', jj)
+def allowed(x, **k):
+    B.append_jsonl(A.pj(L, 'allow.jsonl'), {'jid': 'a1/20261214-1300.json', 'jsha': A.digest(x), **k})
+    wr('judgments/a1/20261214-1300.json', x)
+    return A.sync(L, B.HUB, NOW, dry=True)
+
+
+for name, word, x, k in (('다른 계좌의 판단은 넣어도 막힘', '다른 계좌', {**jj, 'account': 'a2'}, {}), ('판단한 때가 없으면 막힘', '판단한 때', {k: v for k, v in jj.items() if k != 'at'}, {}),
+                         ('아직 오지 않은 때면 막힘', '판단한 때', {**jj, 'at': '2026-12-20T11:00+09:00'}, {}), ('사흘 지난 판단은 막힘', '사흘', {**jj, 'at': '2026-12-10T11:00+09:00'}, {}),
+                         ('늦은 날을 고르면 이유가 있어야 함', '첫 장보다 늦은', {**jj, 'buy_day': '2026-12-17'}, {})):
+    n_, h_ = allowed(x, **k)
+    ok(name, n_ == [] and word in h_['a1']['why'][0], h_)
+ok('이유를 적으면 늦은 날도 됨', len(allowed({**jj, 'buy_day': '2026-12-17'}, day_why='석스님이 그날 환전해 사신다고 하심')[0]) == 1)
 wr('judgments/a1/20261214-1300.json', jj)
 wr('judgments/a2/20261214-1300.json', '{"target": [')
 new, held = A.sync(L, B.HUB, NOW)
