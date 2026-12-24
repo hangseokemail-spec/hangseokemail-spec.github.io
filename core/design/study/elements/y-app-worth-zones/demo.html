@@ -1,0 +1,47 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>값의 길이 내려와 오늘의 자에 닿는다</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden}
+body{word-break:keep-all;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+#st{position:absolute;left:0;top:0;width:1366px;height:1024px;overflow:hidden;transform-origin:0 0}
+svg{display:block;overflow:visible}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}svg text{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif}
+
+body,#st{background:#f7f8f6;color:#161a18}#s{position:absolute;left:0;top:0;touch-action:none}
+#n{position:absolute;left:48px;top:44px;width:270px}#n h1{font-size:34px;font-weight:700;letter-spacing:-1px}#n p{font-size:18px;line-height:1.5;color:#4c544f;margin-top:8px}
+#v{position:absolute;left:48px;top:632px;width:280px;color:#0b8a4b}#v b{font-size:104px;line-height:1;font-weight:800;letter-spacing:-5px}#v p{font-size:22px;line-height:1.4;font-weight:600;margin-top:12px;color:#161a18}
+#w{position:absolute;left:48px;right:48px;bottom:34px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px}#w div{border-top:2px solid #161a18;padding-top:12px;display:grid;grid-template-columns:1fr auto;row-gap:2px}
+#w b{font-size:20px}#w i{font-style:normal;font-size:20px;font-weight:700}#w p{grid-column:1/3;font-size:17px;line-height:1.45;color:#4c544f}
+</style><div id="st"><svg id="s" width="1366" height="1024"></svg><div id="n"><h1>해솔전선</h1><p>전선과 변압기를 만드는 회사.<br>지어낸 예.</p></div>
+<div id="v"><b id="vb">싸다</b><p id="vp"></p></div>
+<div id="w"><div><b>주문</b><i style="color:#0b8a4b">늘었다</i><p>받아 둔 일감이 2년 4개월분</p></div><div><b>이익률</b><i style="color:#0b8a4b">올랐다</i><p>9.1%에서 12.8%로, 네 분기 연속</p></div><div><b>빚</b><i style="color:#8a5f00">더 확인</i><p>공장을 짓느라 한 해 사이 1.4배</p></div><div><b>판단이 바뀔 조건</b><i >구리 값</i><p>톤당 1만 3천 달러를 넘어 머물면</p></div></div></div>
+<script>const NS='http://www.w3.org/2000/svg';
+function el(p,t,a={},tx){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;p.appendChild(e);return e}
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function walk(seed,n,pts,noise){const r=rng(seed),o=[];let e=0;for(let i=0;i<n;i++){const u=i/(n-1)*(pts.length-1),k=Math.min(pts.length-2,Math.floor(u)),f=u-k,g=f*f*(3-2*f);e=e*.86+(r()-.5)*noise;o.push(pts[k]+(pts[k+1]-pts[k])*g+e)}o[n-1]=pts[pts.length-1];return o}
+const path=(v,x,y)=>v.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(d).toFixed(1)).join('');
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+function fit(){const s=document.getElementById('st'),k=Math.min(innerWidth/1366,innerHeight/1024);s.style.transform=`translate(${(innerWidth-1366*k)/2}px,${(innerHeight-1024*k)/2}px) scale(${k})`}
+addEventListener('resize',fit);fit();
+
+const s=document.getElementById('s'),L=356,R=1318,lo=0,hi=75000,X=p=>L+(p-lo)/(hi-lo)*(R-L),T=70,B=700,N=261,Y=i=>T+i/(N-1)*(B-T);
+const fair=walk(5,N,[31000,33000,36000,38000,43000,48000,51000],0),pr=walk(14,N,[27000,42000,45000,33000,29000,52000,63000,45000,39700],3400);
+const df=el(s,'defs');const pt=el(df,'pattern',{id:'h',width:9,height:9,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});el(pt,'rect',{width:9,height:9,fill:'#f6dcd8'});el(pt,'rect',{width:3,height:9,fill:'#e0897f'});
+const band=(a,b,f)=>el(s,'path',{d:fair.map((v,i)=>(i?'L':'M')+(a==null?L:X(v*a))+' '+Y(i)).join('')+fair.map((v,i)=>'L'+(b==null?R:X(fair[N-1-i]*b))+' '+Y(N-1-i)).join('')+'Z',fill:f});
+band(null,.8,'#d2ecdb');band(.8,1.2,'#fbeec4');band(1.2,null,'url(#h)');
+const F=fair[N-1],P=pr[N-1],ry=B,rh=126;
+const Z=['#0b8a4b','#d49500','#d6332a'].map(c=>el(s,'rect',{y:ry,height:rh,fill:c}));
+[2022,2023,2024,2025,2026].forEach((y,k)=>{const yy=T+(k+.02)*(B-T)/5;el(s,'text',{x:L-14,y:yy+6,'text-anchor':'end','font-size':17,fill:'#4c544f'},y);el(s,'line',{x1:L,x2:R,y1:yy,y2:yy,stroke:'#fff','stroke-width':1.5})});
+el(s,'text',{x:L+14,y:T-20,'font-size':18,'font-weight':600,fill:'#0b6b3b'},'제값보다 20% 넘게 싼 곳');el(s,'text',{x:X(31000),y:T-20,'font-size':18,'font-weight':600,fill:'#7a5400','text-anchor':'middle'},'제값 언저리');
+el(s,'text',{x:R-14,y:T-20,'font-size':18,'font-weight':600,fill:'#b02c24','text-anchor':'end'},'20% 넘게 비싼 곳');
+el(s,'path',{d:pr.map((v,i)=>(i?'L':'M')+X(v).toFixed(1)+' '+Y(i).toFixed(1)).join(''),fill:'none',stroke:'#161a18','stroke-width':3,'stroke-linejoin':'round'});
+const pb=el(s,'rect',{x:L,y:ry+14,height:44,fill:'#161a18'}),pt2=el(s,'text',{x:X(P)-14,y:ry+45,fill:'#fff','font-size':25,'font-weight':700,'text-anchor':'end'},'지금 값 '+won(P)+'원');
+const fb=el(s,'rect',{x:L,y:ry+68,height:44,fill:'#fff'}),ft=el(s,'text',{x:X(F)-14,y:ry+99,fill:'#161a18','font-size':25,'font-weight':700,'text-anchor':'end'},'제값 '+won(F)+'원');
+
+[10000,20000,30000,40000,50000,60000,70000].forEach(p=>{el(s,'line',{x1:X(p),x2:X(p),y1:ry+rh,y2:ry+rh+9,stroke:'#161a18','stroke-width':2});el(s,'text',{x:X(p),y:ry+rh+32,'text-anchor':'middle','font-size':18,fill:'#4c544f'},p/10000+'만')});
+const g=el(s,'g');const ln=el(g,'line',{x1:L,x2:R,stroke:'#161a18','stroke-width':1.5,'stroke-dasharray':'5 5'}),dt=el(g,'circle',{r:9,fill:'#161a18',stroke:'#fff','stroke-width':3});
+function show(i){const p=pr[i],q=fair[i],e=[L,X(q*.8),X(q*1.2),R];Z.forEach((z,k)=>{z.setAttribute('x',e[k]);z.setAttribute('width',e[k+1]-e[k])});pb.setAttribute('width',X(p)-L);fb.setAttribute('width',X(q)-L);pt2.setAttribute('x',X(p)-14);ft.setAttribute('x',X(q)-14);pt2.textContent=(i==N-1?'지금 값 ':'그날 값 ')+won(p)+'원';ft.textContent='제값 '+won(q)+'원';const r=pr[i]/fair[i]-1,y=Y(i),[t,c]=r<-.2?['싸다','#0b8a4b']:r<=.2?['제값','#8a5f00']:['비싸다','#d6332a'];
+ln.setAttribute('y1',y);ln.setAttribute('y2',y);dt.setAttribute('cx',X(pr[i]));dt.setAttribute('cy',y);const b=document.getElementById('vb');b.textContent=t;b.style.color=c;b.style.fontSize=t.length>2?'88px':'104px';
+const yr=2022+Math.floor(i/(N-1)*4.999),mo=Math.floor(i/(N-1)*59.9)%12+1;document.getElementById('vp').textContent=(i==N-1?'지금 값이 제값보다 ':`${yr}년 ${mo}월에는 제값보다 `)+(Math.abs(r)*100).toFixed(1)+(r<0?'% 낮다':'% 높다')}
+show(N-1);const mv=e=>{if(e.type=='pointermove'&&e.pointerType!='mouse'&&!e.buttons)return;const m=s.getBoundingClientRect(),k=1024/m.height,y=(e.clientY-m.top)*k,x=(e.clientX-m.left)*k;show(x>L-60&&y>=T&&y<B?Math.round((y-T)/(B-T)*(N-1)):N-1)};s.addEventListener('pointermove',mv);s.addEventListener('pointerdown',mv);
+</script>
+</html>
