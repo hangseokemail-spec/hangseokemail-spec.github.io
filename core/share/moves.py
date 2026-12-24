@@ -12,8 +12,9 @@
   asof · at     자료 날짜 · 바뀐 것을 처음 본 시각
   why · url     첫 근거 한 줄 · 앱 화면
   rule          회사 사정이 아니라 앱의 계산법이 바뀌어 달라졌다고 보는 줄이면 그 이유. 이런 줄로는 회의를 열지 않는다
+  mixed         계산법이 바뀐 날이지만 그 무렵 실적도 낸 회사라 rule로 지우지 않은 줄. 근거를 보고 가린다
   code          계산 코드가 함께 바뀌었지만 답이 무더기로 바뀌지는 않은 줄. 사람이나 AI가 근거를 보고 가린다
-  fix           같은 날짜의 종가를 고쳐 다시 셈한 줄. 고친 뒤의 답이 맞는 답이다
+  fix           같은 날짜의 종가로 다시 셈했는데 코드는 그대로이고 답만 달라진 줄(대개 종가를 고친 때). 고친 뒤의 답이 맞는 답이다
   by            다른 앱을 합친 답(석스 콜)이면 재료가 된 줄의 id들. 같은 바뀜을 두 번 세지 않게 한다
   fact          실적에서 나온 줄이면 facts.json의 그 발표 이름"""
 import datetime as dt
@@ -65,6 +66,11 @@ def earned(facts, on, day):
     return min(got)[1] if got and min(got)[0] <= 10 else None
 
 
+def moved(facts, on, day):
+    """그 무렵(닷새 안) 실적을 낸 회사인가. 계산법이 바뀐 날이라도 회사 사정이 함께 바뀌었을 수 있다"""
+    return any(f.get('kind') == 'earn' and f.get('on') == on and f.get('state') == '발표됨' and f.get('day') and 0 <= days(f['day'], day) <= 5 for f in facts)
+
+
 def compare(b, last, ver, facts, old):
     """게시판 한 장과 앞서 본 답을 견준다. (바뀐 줄들, 새로 적을 '앞서 본 답')을 준다"""
     now, new, had, out = b['made'], {}, last.get('apps') or {}, []
@@ -101,7 +107,7 @@ def compare(b, last, ver, facts, old):
         for on in gone:
             rows.append((on, None, was[on], None, False))
         flips = sum(1 for r in rows if r[4])
-        usual, code, vers = (p or {}).get('usual') or [], p and p.get('code') != ver[app]['code'], p and p.get('ver') != ver[app]['ver']
+        usual, code, vers = (p or {}).get('usual') or [], bool(p and (p.get('code') != ver[app]['code'] or p.get('pend'))), p and p.get('ver') != ver[app]['ver']
         flood = flips >= FLOOD and flips > 3 * (statistics.median(usual) if usual else 0)
         same = bool(APPS[app].get('price') and p and p.get('asof') == a['asof'])
         rule = ('앱이 적은 규칙 판이 바뀜' if vers and flips else '계산 코드가 바뀐 뒤 답이 한꺼번에 바뀜' if code and flood
@@ -112,8 +118,12 @@ def compare(b, last, ver, facts, old):
             src = [x for x in recent + out if x['app'] in uses(app) and x['on'] in (on, MARKET) and (x['turn'] or x.get('gone'))] if GIVERS[app].get('mix') else []
             if src:
                 m['by'] = [x['id'] for x in src]
-            why = rule or ('재료로 쓰는 앱의 계산법이 바뀜' if src and all(x.get('rule') for x in src) else None)
-            if why:
+            own = [x for x in src if x['on'] == on]                 # 시장 전체 줄은 이름만 달고, 계산법 탓으로 돌리는 근거로는 쓰지 않는다
+            why = rule or ('재료로 쓰는 앱의 계산법이 바뀜' if own and all(x.get('rule') for x in own) else None)
+            sure = same or bool(own) and all(x.get('rule') for x in own)   # 같은 날짜의 자료면 계산법 때문인 것이 분명하다. 무더기로 바뀐 날은 그 속에 진짜 변화가 섞일 수 있다
+            if why and not sure and moved(facts, on, a['asof']):
+                m['mixed'] = why
+            elif why:
                 m['rule'] = why
             elif code:
                 m['code'] = True
@@ -123,7 +133,7 @@ def compare(b, last, ver, facts, old):
             out.append({**m, **({'fact': f} if f else {})})
         said = {on: {**{x: n[x] for x in ('k', 'd', 'say')}} for on, n in mine.items()}
         said.update({on: {**v, 'gone': True} for on, v in was.items() if on not in mine})
-        new[app] = {'asof': a['asof'], **ver[app], 'usual': (usual + [flips])[-20:] if not p or p.get('asof') != a['asof'] else usual, 'said': said}
+        new[app] = {'asof': a['asof'], **ver[app], 'pend': bool(code and not flips and p and p.get('asof') == a['asof']), 'usual': (usual + [flips])[-20:] if not p or p.get('asof') != a['asof'] else usual, 'said': said}
     return out, new
 
 
@@ -148,7 +158,7 @@ def run(hub, out=HERE, ver=None):
         rows = [m for m in fresh if m['app'] == a]
         apps[a] = {'name': (x or GIVERS.get(a) or {}).get('name'), 'root': (x or GIVERS.get(a) or {}).get('root'), 'ok': bool(x) and x['state'] == '정상', 'state': x['state'] if x else '게시판에 없음', 'asof': (x or {}).get('asof'),
                    'until': (x or {}).get('until'), 'at': b['made'], 'n': (x or {}).get('n') or 0, 'new': len(rows), 'bad': None if x and x['state'] == '정상' else (x or {}).get('state') or '게시판에 없음'}
-    d = {'rules': 'moves/1', 'about': '앱의 답이 바뀐 것만 모은 줄. 회의를 여는 신호로만 쓰고, 어느 앱의 답도 바꾸지 않는다. 읽는 법은 moves.py 첫머리', 'made': b['made'], 'seq': seq, 'apps': apps,
+    d = {'rules': 'moves/1', 'about': '앱의 답이 바뀐 것만 모은 줄. 회의를 여는 신호로만 쓰고, 어느 앱의 답도 바꾸지 않는다. 읽는 법은 moves.py 첫머리', 'made': b['made'], 'seq': seq, 'since': (old or fresh or [{}])[0].get('n'), 'apps': apps,
          'notes': [m for m in old if days(m['at'], b['made']) <= KEEP] + fresh}
     d['moves'] = d.pop('notes')
     save(out, d)

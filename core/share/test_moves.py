@@ -79,8 +79,13 @@ def test_rule(tmp):
     got = f.step('2026-12-24', fund={k: MID for k in many}, pb={**many, 'T5': MID})
     assert all(m.get('rule') for m in got if m['app'] == 'fund')
     assert next(m for m in got if m['app'] == 'pb').get('rule'), '재료의 계산법이 바뀐 것이면 합친 답도 그렇다'
+    B.write(os.path.join(f.out, 'facts.json'), {'facts': [{'id': 'earn:T2:x', 'kind': 'earn', 'on': 'T2', 'day': '2026-12-24', 'state': '발표됨'}]})
+    f.ver['fund']['ver'] = 'v2'
+    got = f.step('2026-12-24', 1, fund={**{k: MID for k in many}, 'T2': UP})
+    assert 'rule' not in got[0] and got[0]['mixed'], '막 실적을 낸 회사는 지우지 않는다'
+    f.ans['fund']['T2'] = UP
     f.ver['fund']['ver'] = 'v1'
-    assert f.step('2026-12-25', fund={**{k: MID for k in many}, 'T1': UP})[0]['rule'] == '앱이 적은 규칙 판이 바뀜'
+    assert f.step('2026-12-25', fund={**{k: MID for k in many}, 'T2': UP, 'T1': UP})[0]['rule'] == '앱이 적은 규칙 판이 바뀜'
 
 
 def test_gone(tmp):
