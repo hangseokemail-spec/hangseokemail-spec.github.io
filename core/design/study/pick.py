@@ -100,7 +100,7 @@ def choose(got, n=6, loose=2):
     return out + rest[:min(loose, n - len(out))]
 
 
-ARTS = '캐릭터 사진 일러스트 글자 움직임 영상 정보그림 아름다움 공간 물건 한국미 자연 세계무늬 만화 인기 잡지 발표 앱화면 게임화면 색'.split()
+ARTS = '캐릭터 사진 일러스트 글자 움직임 영상 정보그림 아름다움 공간 물건 한국미 자연 세계무늬 만화 인기 잡지 발표 앱화면 게임화면 색 티'.split()
 
 
 def arts(a):
@@ -142,6 +142,20 @@ def work_ids(all_cards):
     return works
 
 
+TELLS = {'발표 PPT': '', '수업과 과학': '', '금융 앱': '앱', '가족 앨범': '앱', 'AI 작업실': '앱', '그 밖의 앱': '앱', '어린이 게임': '게임'}
+
+
+def tells(work):
+    """그 일에서 AI처럼 보이게 만드는 것 가운데 세어서 빼기로 정한 것(ai-tells/). 아직 세지 않은 일이면 아무것도 내지 않는다."""
+    p = os.path.join(H, 'ai-tells', TELLS.get(work, '없음'), 'tells.json')
+    if not os.path.exists(p):
+        return
+    print('\n■ 이러면 AI가 만든 것처럼 보인다')
+    for t in json.load(open(p, encoding='utf-8')):
+        if t.get('판정') == '빼기':
+            print(f"- {t['이름']} → {t['대신']}")
+
+
 def works(a):
     all_cards = cards()
     by, table = {c['id']: c for c in all_cards}, work_ids(all_cards)
@@ -172,6 +186,9 @@ def works(a):
         rest = table[w][s][4:]
         if rest:
             print('\n더 볼 것(--get):', ', '.join(rest))
+    if got[0][0] not in LOOK:  # 'AI 티 빼기'는 만들 일이 아니라서 색과 틀이 없다
+        return
+    tells(got[0][0])
     field, a.env, a.context = LOOK[got[0][0]]
     a.field = a.field or field
     print('\n■ 색의 짝')

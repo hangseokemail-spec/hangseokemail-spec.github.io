@@ -44,9 +44,9 @@
   {
    "name": "seoks-cli-agents",
    "src": "core/skills/seoks-cli-agents/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "367063ed411a",
-   "bytes": 4607,
+   "pan": "2026-12-24",
+   "sha": "352b90dab8d4",
+   "bytes": 5458,
    "accounts": "AB"
   },
   {
@@ -60,9 +60,9 @@
   {
    "name": "seoks-design",
    "src": "core/skills/seoks-design/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "4210282e327a",
-   "bytes": 12725,
+   "pan": "2026-12-24",
+   "sha": "28358d7187b2",
+   "bytes": 13236,
    "accounts": "AB"
   },
   {

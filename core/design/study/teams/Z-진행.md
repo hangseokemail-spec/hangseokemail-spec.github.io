@@ -8,5 +8,5 @@
 
 ## 디자인 뱅크 채우기 (12/24 11:38부터)
 - 첫 묶음: 발표 다섯(fading-script, work-before-words, winner-flips, names-are-bars, same-ruler-back), 신문 둘(price-line-border, issues-by-nearness). 버린 것 둘은 `teams/Z/버린것.md`. 사실 확인 `teams/Z/사실확인-3.md`.
-- 둘째 묶음(하는 중): 표지부터 맺음까지 한 벌 둘(set-box-line, set-coin)의 사실 확인, 신문 표와 차트가 섞인 면, 글로벌 리서치 한 장.
+- 둘째 묶음: 한 벌 둘(set-box-line, set-coin), 신문 속면 둘(rows-are-the-chart, sentence-that-forks). 사실 확인 4, 5. forks는 월스트리트저널 1면과 견줘 졌다(생각 그물처럼 보임). 석유 가지만 떼어 쓰는 것이 세다.
 - 만드는 코드와 사진은 프로젝트 파일 `발표연구/만든코드/`. 지시는 `teams/Z/발표/공통.md`, `teams/Z/신문/공통.md`.
