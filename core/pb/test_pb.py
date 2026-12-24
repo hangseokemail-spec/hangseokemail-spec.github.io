@@ -1079,5 +1079,28 @@ class Ranking(unittest.TestCase):
         self.assertNotIn('list', resolve.parse('엔비디아 점수 몇 점?', uni))
 
 
+class ScreenFiles(unittest.TestCase):
+    """화면이 점수판 곁에서 읽는 자료(extra.py)와 미래 탭의 셈(future.py)"""
+
+    def test_extra_covers_the_board(self):
+        import extra
+        b, d = extra.read(extra.HUB, 'pb/board.json'), extra.build()
+        self.assertEqual(d['asof'], b['asof'])
+        for t, x in d['rows'].items():
+            self.assertEqual((len(x['gd']), len(x['tx'])), (5, 5), t)
+        self.assertGreaterEqual(len(d['market']['chart']), 100)
+        self.assertTrue({'entry', 'low', 'forecast', 'cos'} <= set(d['rec']))
+        self.assertNotRegex(extra.basis('PER 15배(지난 4분기, 2026년 9월)'), '2026')
+
+    def test_worse_future_never_earns_more(self):
+        import future
+        good, bad = ([10.] * 10, 100.), ([5.] * 10, 50.)
+        self.assertGreater(future.rate(*good, 120), future.rate(*bad, 120))
+        self.assertEqual(future.limit(good, bad, 1000), 0.)       # 애초에 9%를 못 벌면 확률을 따질 것이 없다
+        self.assertIsNone(future.limit(good, good, 100))
+        p = future.limit(good, bad, 120)
+        self.assertTrue(p is None or 0 <= p <= 1)
+
+
 if __name__ == '__main__':
     unittest.main()

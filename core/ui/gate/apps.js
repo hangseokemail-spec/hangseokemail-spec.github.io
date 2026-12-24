@@ -11,7 +11,7 @@ const pick = (rows, kind, name, px) => uniq([...uniq(rows.map(kind)).map(k => to
 
 module.exports = {
   pb: {
-    pages: J => ['/pb/', '/pb/#why', ...pick(J('pb/board.json').rows, r => r.buy.a + r.sell.a, 'n', 'px').map(t => '/pb/#' + t), ...J('pb/board.json').later.slice(0, 1).map(r => '/pb/#' + r.t)],
+    pages: J => ['/pb/', '/pb/#future', '/pb/#market', '/pb/#company', '/pb/#chart', ...pick(J('pb/board.json').rows, r => r.buy.a + r.sell.a, 'n', 'px').map(t => '/pb/#' + t), ...J('pb/board.json').later.slice(0, 1).map(r => '/pb/#' + r.t)],
   },
   ta: {
     menu: 'header nav a',
@@ -22,12 +22,20 @@ module.exports = {
     pages: J => { const R = J('fund/index.json').rows, G = Object.assign({}, ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => J(`fund/g${i}.json`))), ok = R.filter(r => G[r.t]); return ['/fund/', '/fund/#/map', '/fund/#/trust', ...pick(ok.map(r => ({ t: r.t, n: r.n, px: r.price, e: `${r.entry}/${r.holder}`, g: G[r.t] })), r => r.e, 'n', 'px').map(t => '/fund/#' + t.toLowerCase())]; },
   },
   regime: {
-    font: 'IBM Plex Sans KR',
-    pages: () => ['/regime/'],
+    menu: '#tabs button',
+    pages: () => ['', '?in=call'].flatMap(q => ['now', 'why', 'past', 'trust'].map(h => `/regime/${q}#${h}`)),
   },
   brief: {
     menu: '.top .tab',
     pages: J => ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'chart', 'port', 'chart/NVDA', ...pick(J('pb/board.json').rows, r => r.buy.a, 'n', 'px').slice(0, 2).map(t => 'chart/' + t)].map(h => '/brief/#' + h),
+  },
+  // 잠긴 앱: 문에서는 비밀번호 화면만 본다. 내용은 out.json을 넣은 폴더로 따로 본다: gate.js mapfull --dir <폴더>
+  map: {
+    pages: () => ['/map/'],
+  },
+  mapfull: {
+    name: '노선도 내용', private: 1, own: [], uses: [],
+    pages: () => ['', 'way', 'l1', 'a18', 'a5', 'life', 'life1', 'life2', 'acct', 'sched', 'sched1', 'sched2', 'sched3', 'rule', 'hole', 'hole1', 'more'].map(h => '/#' + h),
   },
   // 비공개 시안: node core/ui/gate/gate.js call --dir <묶은 폴더>
   call: {

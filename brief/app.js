@@ -327,7 +327,7 @@ async function showLens(date, active) {
   $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
 async function showPort(active) {
-  await need('port.js?v=22');
+  await need('port.js?v=23');
   if (!active()) return;
   if (window.BRIEF_PORT) return window.BRIEF_PORT.show($('#v-port'));
   $('#v-port').innerHTML = failBox('Model Port 화면을 불러오지 못했습니다.');

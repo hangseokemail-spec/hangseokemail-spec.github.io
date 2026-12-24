@@ -1,6 +1,6 @@
 {
  "how": "meaning.basis",
- "why_hash": "5f656bf6dc87",
+ "why_hash": "63de1d2b55b9",
  "basis": {
   "cl:2026-12-25:trump-will-sign-chip-bill": {
    "rank": 3,
@@ -58,16 +58,12 @@
     "⟦card:cl:2026-12-25:memory-lta-break-point#3⟧"
    ],
    "concl": {
-    "last": "620bd408fe3e",
+    "last": "5ea978599d46",
     "one": "35ad305ad5e6",
     "dir": "down",
     "stance": null
    }
   }
  },
- "missing_at_snap": [
-  "cl:2026-12-25:us-close-1224-seven-week-high",
-  "cl:2026-12-25:gdpnow-halved-078",
-  "cl:2026-12-25:double-tightening-debate"
- ]
+ "missing_at_snap": []
 }

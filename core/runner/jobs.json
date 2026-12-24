@@ -45,13 +45,18 @@
    ],
    "after": [
     "pb-board",
-    "chart-daily"
+    "chart-daily",
+    "ta-build",
+    "fund-daily",
+    "regime-daily",
+    "radar-rebuild:changed"
    ],
    "after_why": "12/23: 09:50 회차가 정시 칸이라 밀려 묵은 표시가 낮까지 남음 — 석스 콜이나 차트가 새 종가로 바뀌면 바로 다시 모음(20초)",
    "late_ok_min": 180,
    "cmd": [
     "python3 core/share/board.py build --guru \"$RUNNER_TMP/guru13f\" --top100 \"$RUNNER_TMP/top100\"",
-    "python3 core/share/board.py check --fix"
+    "python3 core/share/board.py check --fix",
+    "python3 core/share/moves.py run"
    ],
    "commit": {
     "paths": [
@@ -59,7 +64,9 @@
      "core/share/detail.json",
      "core/share/log",
      "core/share/status.json",
-     "core/signal/finance/inbox"
+     "core/signal/finance/inbox",
+     "core/share/moves.json",
+     "core/share/moves_last.json"
     ],
     "message": "금융 앱 정보 게시판 {kst_date} {kst_hm}(서버)",
     "always": true
@@ -72,7 +79,9 @@
     "note": "09:50 회차는 06:40 시세가 굳은 뒤"
    },
    "starve_min": 180,
-   "starve_why": "12/23 코디네이터: 묵은 종가 작업(타점·저울·국면·석스 콜) 다음으로 먼저 — 08:52 줄 세운 것이 09:13까지 시작 못 함"
+   "starve_why": "12/23 코디네이터: 묵은 종가 작업(타점·저울·국면·석스 콜) 다음으로 먼저 — 08:52 줄 세운 것이 09:13까지 시작 못 함",
+   "min_gap_min": 10,
+   "after_why2": "12/25 석스님 \"바로 회의를 열게 하는 시그널\" — 타점·저울·국면·레이더 답이 바뀌면 바로 바뀐 답 모음(moves.py), 10분 안 여러 번이면 한 번(게시판 스레드)"
   },
   {
    "name": "share-private",
@@ -104,6 +113,161 @@
    "note": "share-board와 같은 틀, 재배포할 수 없는 글로벌 리서치와 자산관리사의 읽은 표시만. 모두 비공개 장부에만. 손 실행 core/runner/kick/share-private.txt",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   }
+  },
+  {
+   "name": "finance-map",
+   "lane": "quick",
+   "priority": 6,
+   "nice": 10,
+   "repo": "seoks-ledger",
+   "checkouts": [
+    {
+     "repo": "seoks",
+     "link": "{tmp}/seoks"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/top100"
+    },
+    {
+     "repo": "guru13f",
+     "link": "{tmp}/guru13f"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부에 쓰고 잠금 서버의 자료 폴더에 놓음",
+   "mem_mb": 70,
+   "mem_src": "클라우드 5초(추정)",
+   "timeout_min": 5,
+   "cron": [
+    "12,42 * * * *"
+   ],
+   "late_ok_min": 60,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "brief/chart.js",
+      "brief/front.js",
+      "brief/models.js",
+      "brief/port.js",
+      "chart/tools/engine.py",
+      "chart/tools/features.py",
+      "chart/tools/model.py",
+      "core/brief/RUN-judge.md",
+      "core/brief/RUN-weekly.md",
+      "core/brief/tools/brief_select.py",
+      "core/brief/tools/importance.py",
+      "core/brief/tools/lead_sector.py",
+      "core/brief/tools/lock.py",
+      "core/brief/tools/px_gate.py",
+      "core/brief/tools/release.py",
+      "core/brief/tools/week.py",
+      "core/criteria/engine/judge.py",
+      "core/criteria/engine/ledger_orders.py",
+      "core/criteria/engine/port_v2.py",
+      "core/data/flow.py",
+      "core/data/macro_more.py",
+      "core/data/prices.py",
+      "core/etf/board.py",
+      "core/evo/apps.py",
+      "core/evo/arena.py",
+      "core/evo/find/README.md",
+      "core/evo/find/change.py",
+      "core/evo/find/find.py",
+      "core/future/map.json",
+      "core/future/trace_future.py",
+      "core/pb/blend.py",
+      "core/pb/board.py",
+      "core/pb/config.json",
+      "core/pb/policy.py",
+      "core/radar/crosscheck.py",
+      "core/radar/rebuild.py",
+      "core/radar/stage0.py",
+      "core/radar/v2_build.py",
+      "core/regime/engine.py",
+      "core/reports/card.py",
+      "core/reports/daily10.py",
+      "core/runner/jobs.json",
+      "core/seokonomy/tools/next_scan.py",
+      "core/seokonomy/tools/week_pack.py",
+      "core/seokonomy/tools/week_pool.py",
+      "core/share/givers.py",
+      "core/stance/stance.py",
+      "core/thesis/BRAIN_READ.md",
+      "core/thesis/brain_read.py",
+      "core/thesis/imp_weights.json",
+      "core/thesis/memory.py",
+      "core/wealth/acct.py",
+      "core/wealth/acct_gate.json",
+      "core/wealth/acct_watch.py",
+      "core/wealth/alert_gate.json",
+      "core/wealth/break_rules.py",
+      "core/wealth/cond_check.py",
+      "core/wealth/ports_council.py",
+      "core/wealth/ports_watch.py",
+      "core/wealth/scout.py",
+      "core/wealth/trigger_watch.py",
+      "fund/engine/engine.py",
+      "fund/engine/guide.py",
+      "fund/engine/moat.json",
+      "fund/engine/model.py",
+      "fund/engine/pool.py",
+      "ta/data.py",
+      "ta/engine.py",
+      "ta/rules.py",
+      "ta/stage.py",
+      "core/map/build.py",
+      "core/map/inbox/*.json",
+      "projects.json",
+      "core/runner/kick/finance-map.txt"
+     ]
+    },
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "finance-map/map.json"
+     ]
+    },
+    {
+     "repo": "guru13f",
+     "paths": [
+      "pipeline/collect_13f.py",
+      "pipeline/moves.py"
+     ]
+    },
+    {
+     "repo": "seoks",
+     "paths": [
+      "scripts/liq2.py",
+      "scripts/wind.py"
+     ]
+    },
+    {
+     "repo": "top100",
+     "paths": [
+      "scripts/radar_link.py",
+      "scripts/rerank.py",
+      "scripts/senti_log.py"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/map/build.py\" --hub \"$RUNNER_HUB\" --ledger . --repo seoks=\"$RUNNER_TMP/seoks\" --repo top100=\"$RUNNER_TMP/top100\" --repo guru13f=\"$RUNNER_TMP/guru13f\" --copy /srv/seoks/state/radar-data"
+   ],
+   "commit": {
+    "paths": [
+     "finance-map/out.json",
+     "finance-map/state.json",
+     "finance-map/todo.json",
+     "finance-map/apps/*.md"
+    ],
+    "message": "금융 앱 노선도 {kst_date} {kst_hm}(서버 finance-map)"
+   },
+   "note": "12/25 석스님 '금융앱이 신설되거나 어떤 로직이 변경되면 즉시 이 노선도에 반영'. 근거 코드, 알림(core/map/inbox), 가판대 등록이 바뀌면 바로. 설명 core/map/README.md",
+   "settle": {
+    "skip": "점검"
    }
   },
   {
@@ -222,7 +386,8 @@
    ],
    "cron": [
     "42 6 * * 2-6",
-    "30 22 * * 1-5"
+    "30 22 * * 1-5",
+    "30 2 * * 2-6"
    ],
    "priority": 5,
    "mem_mb": 180,
@@ -244,7 +409,8 @@
     "always": true
    },
    "where": "server",
-   "note": "새 판 3번(12/2): SEC 공시 → 사건(8-K 실적·10-Q·10-K·Form 4), 새 실적이 나온 회사만 companyfacts → 분기 지표(capex·매출·영업현금흐름·재고·RPO). 06:42 = 장 마감 뒤 실적, 22:30 = 미국 낮 공시 · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
+   "note": "새 판 3번(12/2): SEC 공시 → 사건(8-K 실적·10-Q·10-K·Form 4), 새 실적이 나온 회사만 companyfacts → 분기 지표(capex·매출·영업현금흐름·재고·RPO). 06:42 = 장 마감 뒤 실적, 22:30 = 미국 낮 공시 · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
+   "cron_why": "12/25 게시판 스레드: 장중 공시도 — 02:30 한 번 더(40분 한도·180MB라 장중 한 번만)"
   },
   {
    "name": "feed-macro",
@@ -1070,6 +1236,8 @@
   {
    "name": "core-fresh",
    "late_ok_min": 180,
+   "starve_min": 120,
+   "starve_why": "12/25 B 실행기(편지 20261224-1322): 아침 칸은 12/24 순서 목록으로 풀렸으나 12/25 밤 00:15·02:15 칸이 가벼운 자리 180건에 밀려 사라짐 — 2시간 못 돌면 먼저",
    "workflow": "core-fresh.yml",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -1375,7 +1543,8 @@
    "commit": {
     "paths": [
      "pb/future/log",
-     "pb/future/dist"
+     "pb/future/dist",
+     "pb/future/px.json"
     ],
     "message": "석스 콜 두 답 기록 {kst_date} {kst_hm}(서버)",
     "theirs": true
@@ -1426,11 +1595,15 @@
    "late_ok_min": 180,
    "cmd": [
     "python3 core/pb/board.py build",
-    "python3 core/pb/evo/arena.py || echo '비중 후보 채점 실패(점수판은 그대로 올림)'"
+    "python3 core/pb/evo/arena.py || echo '비중 후보 채점 실패(점수판은 그대로 올림)'",
+    "python3 core/pb/extra.py || echo '화면 근거 자료 실패(앞 것을 그대로 둠)'",
+    "python3 core/pb/future.py || echo '미래 탭 자료 실패(앞 것을 그대로 둠)'"
    ],
    "commit": {
     "paths": [
      "pb/board.json",
+     "pb/extra.json",
+     "pb/future.json",
      "pb/evo.json",
      "core/pb/evo/log"
     ],
@@ -4602,7 +4775,9 @@
    "name": "alpaca-news",
    "lane": "signal",
    "cron": [
-    "10 8,20 * * *"
+    "10 8,20 * * *",
+    "10 23 * * 1-5",
+    "10 0-6 * * 2-6"
    ],
    "late_ok_min": 120,
    "cmd": [
@@ -4620,7 +4795,8 @@
    "note": "O-hq-알파카: 알파카 /v1beta1/news(지난번 뒤 새 기사, 최대 500건) → 사건 장부 kind alpaca_news(비공개, 등급 C, metrics.shadow) — Paper 편집국이 get_events(kinds='alpaca_news')로 쓸 수 있는 그림자 피드, 지금 화면·앱에 안 씀. 상태는 core/data/feeds/status.json feed-alpaca-news · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "cron_why": "12/25 게시판 스레드: 미국 장중 소식이 아침까지 기다림 → 정규장(KST 23:30~06:00) 동안 매시 10분"
   },
   {
    "lane": "signal",
@@ -5032,9 +5208,7 @@
    "timeout_min": 4,
    "est_min": 2,
    "name": "toss-live-probe",
-   "cron": [
-    "10 3 25 12 *"
-   ],
+   "cron": [],
    "cmd": [
     "python3 core/toss/live_probe.py --out core/toss/live_probe.json"
    ],
@@ -5045,7 +5219,7 @@
     "message": "장중 시세 지연 재기 {kst_date} {kst_hm}(서버)"
    },
    "priority": 10,
-   "note": "12/23 석스님 '최대한 땡겨.. 모든 금융앱 동일': 웹소켓·토스 현재가·야후·서버 창구가 몇 초 늦나 재기. 깨우기 core/runner/kick/toss-live-probe.txt, 토스 프로그램을 켠 첫 미국 장(12/25 03:00 마감) 뒤 한 번만 정시 — 결과 본 뒤 cron 지울 것",
+   "note": "12/23 석스님 '최대한 땡겨.. 모든 금융앱 동일': 웹소켓·토스 현재가·야후·서버 창구가 몇 초 늦나 재기. 깨우기 core/runner/kick/toss-live-probe.txt 로만 돈다(정시 없음 — 장중 지연은 데몬이 5분마다 스스로 잼)",
    "need_1201": "아니오",
    "settle": {
     "skip": "장중 재기 — 굳는 시각 점검 밖"
@@ -16822,7 +16996,7 @@
    "need_1201": "아니오",
    "name": "wealth-acct",
    "cron": [
-    "17 * * * *",
+    "17,47 * * * *",
     "50 6 * * 2-6",
     "45 17 * * 1-5",
     "5 8 * * 6"
@@ -16877,7 +17051,15 @@
     }
    ],
    "where_why": "비공개 장부(계좌·보유)를 읽고 쓰므로 서버에서만. 공개 허브엔 장부 경로만 적은 일감",
-   "note": "12/24 계좌별 추천 엔진(허브 PR 186·장부 PR 22 합쳐짐): 기록(sync)→신호 scan→회의 tick→화면 자료. 장부는 자기 사본(own wealth)+keep_local — alt.jsonl은 한 번 적으면 고치지 않는 기록이라 올리기가 실패해도 다음 차례가 옛 장부로 돌아가지 않고 남은 커밋을 원격 위에 얹어 올림(test_keep_local). 장부 칸은 always(도중에 멈춰도 적은 것은 커밋). 자기가 쓰는 wealth/acct·council-req는 감시하지 않음(자기 자신을 다시 부르지 않게). · 12/24 한도 10→20분(정시 회차 515초 — 한도에 끊기면 멈춘 화면을 못 적음)"
+   "note": "12/24 계좌별 추천 엔진(허브 PR 186·장부 PR 22 합쳐짐): 기록(sync)→신호 scan→회의 tick→화면 자료. 장부는 자기 사본(own wealth)+keep_local — alt.jsonl은 한 번 적으면 고치지 않는 기록이라 올리기가 실패해도 다음 차례가 옛 장부로 돌아가지 않고 남은 커밋을 원격 위에 얹어 올림(test_keep_local). 장부 칸은 always(도중에 멈춰도 적은 것은 커밋). 자기가 쓰는 wealth/acct·council-req는 감시하지 않음(자기 자신을 다시 부르지 않게). · 12/24 한도 10→20분(정시 회차 515초 — 한도에 끊기면 멈춘 화면을 못 적음)",
+   "after": [
+    "wealth-book:changed",
+    "share-facts:changed",
+    "share-board:changed",
+    "wealth-triggers:changed"
+   ],
+   "min_gap_min": 10,
+   "after_why": "12/25 계좌별 추천 스레드: 보유 저장·새 사실·바뀐 답·약정에 닿은 일 뒤 바로(바뀐 때만), 보유 고친 뒤 20분 기다림 회의를 위해 매시 17·47분"
   },
   {
    "lane": "quick",
@@ -17028,6 +17210,103 @@
    "need_1201": "아니오",
    "note": "12/24 23:08 석스님 \"글로벌 리포트 b한테 맡기기로 했잖아..깊이있게 읽는거..\" — 17시대에 후보를 계정 B 일감으로 넘기고, 6시간 안에 안 끝나면 서버가 두 편을 메움. 채점표와 판정(1/22) 일감도 씀. 절차 core/reports/DEEP.md, 시험 core/reports/test_deep.py",
    "seat_why": "12/24 금융 신선도: 메우는 날은 agy로 길게(한도 60분) 돎 — 작은 자리는 몇 분짜리 몫이라 큰 자리 전용(21:11 pb-board가 작은 자리를 35분 쥐어 서버가 멈춘 일)"
+  },
+  {
+   "name": "wealth-ports-daily",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "cron": [
+    "50 6 * * 2-6",
+    "*/10 7-10 * * 2-6",
+    "0 11 * * 2-6"
+   ],
+   "late_ok_min": 9,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/ports/daily/**/verdict.json"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/wealth-ports-daily.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/wealth/ports_daily.py tick --ledger \"$RUNNER_TMP/ledger\" --hub ."
+   ],
+   "timeout_min": 10,
+   "mem_mb": 90,
+   "min_gap_min": 8,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/ports",
+      "wealth/council-req"
+     ],
+     "message": "추천 포트 아침 판단 {kst_date} {kst_hm}(서버 wealth-ports-daily)"
+    },
+    {
+     "paths": [
+      "core/wealth/ports",
+      "core/b/inbox",
+      "core/signal/hq/inbox",
+      "core/agents/tasks/req"
+     ],
+     "message": "추천 포트 아침 판단 {kst_date} {kst_hm}(서버 wealth-ports-daily)"
+    }
+   ],
+   "note": "12/25 「추천 포트 판단 시각 매일 아침으로」: 추천 포트 넷을 매일 아침 새 종가(공동 시세 풀 07:10쯤)로 다시 판단, 할 일 없으면 바로 끝. 첫 새 종가 회차만 yfinance 추정치(1~2분). 아침 순서 stock-data 뒤. 08:00 전에 한 번 돌면 됨"
+  },
+  {
+   "name": "fund-read-ask",
+   "lane": "signal",
+   "priority": 6,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부의 어닝콜 목록",
+   "mem_mb": 50,
+   "mem_src": "JSON 세 장(추정)",
+   "timeout_min": 5,
+   "after": [
+    "earnings-collect-fund"
+   ],
+   "cron": [
+    "10 23 * * *"
+   ],
+   "late_ok_min": 180,
+   "cmd": [
+    "python3 fund/engine/read.py ask --write --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/signal/a-takeover/inbox",
+      "fund/engine/read_asked.json"
+     ],
+     "message": "새 어닝콜 읽기 맡김 {kst_date}(서버 fund-read-ask)"
+    }
+   ],
+   "note": "맡길 회사가 없으면 아무것도 쓰지 않는다. 로그의 '전문을 기다림'에 같은 회사가 사흘 넘게 남으면 수집이 막힌 것"
   }
  ],
  "server": {
@@ -17105,6 +17384,7 @@
     "prices-daily",
     "drawdown",
     "stock-data",
+    "wealth-ports-daily",
     "fh-earnings",
     "criteria-judge",
     "macro-us",

@@ -1333,6 +1333,20 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
                 k = ref_key(store.state)
                 return self._send(200 if k else 404, {'ok': True, 'k': k} if k else {'ok': False, 'error': '원문 열쇠가 아직 없음'})
+            if path.endswith('/radar/map'):   # 금융 앱 노선도(/map/). 자료는 서버 작업 finance-map이 놓는다(core/map/build.py --copy)
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    with open(os.path.join(store.L, 'finance-map', 'out.json'), encoding='utf-8') as f:
+                        out = json.load(f)
+                except (OSError, ValueError):
+                    return self._send(503, {'ok': False, 'error': '노선도 자료가 아직 없음'})
+                try:   # 고장 감시 상태. 없으면 화면이 '받지 못함'으로 보인다
+                    with open(os.path.join(store.L, 'finance-map', 'health.json'), encoding='utf-8') as f:
+                        health = json.load(f)
+                except (OSError, ValueError):
+                    health = None
+                return self._send(200, {'ok': True, 'map': out, 'health': health})
             if path.endswith('/radar/opt'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요 — 비밀번호를 먼저'})

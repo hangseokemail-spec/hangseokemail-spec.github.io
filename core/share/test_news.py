@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""python3 core/share/test_news.py — 지어낸 글과 지어낸 답으로 묶기, 세기, 답 검사, 되풀이, 멈춤을 확인한다. AI는 부르지 않는다"""
+import json
+import os
+import re
+import tempfile
+
+import news as N
+
+NAMES = {'AAA': ('에이전자', 'Aaa Electronics'), 'BBB': ('비비제약', 'Bbb Pharma'), 'CCC': ('씨씨은행', 'Ccc Bank')}
+NOW = '2026-12-24T09:00:00+09:00'
+
+
+def finder(names):
+    return lambda s: {t for t, (ko, _) in names.items() if ko in s or re.search(rf'\b{t}\b', s)}
+
+
+def same(s):
+    return re.sub(r'\W', '', s)[:80]
+
+
+def put(p, d):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(d, open(p, 'w'), ensure_ascii=False)
+
+
+def raw(L, day, *xs):
+    put(f'{L}/digest/clean/{day}-am/index.json', {f'tg{i}': {'src': 'tg', 'ch': c, 'time': f'{day} 03:0{i}', 'text': t, 'link': f'https://t.me/{c}/{i}', 'url': u} for i, (c, t, u) in enumerate(xs)})
+
+
+def cards(L, day, *cs):
+    put(f'{L}/digest/day/{day}/am.json', {'made_at': f'{day}T05:50:00+09:00', 'cards': [{'event_id': f'cl:{day}:{i}', 'claim': c, 'syms': y, 'src': [{'name': n, 'url': u} for n, u in s], 'members': m} for i, (c, y, s, m) in enumerate(cs)]})
+
+
+class AI:
+    """미리 정한 답을 차례로. 물은 글을 남긴다"""
+    def __init__(self, *a):
+        self.a, self.q = list(a), []
+
+    def __call__(self, step, system, user):
+        self.q.append((step, user))
+        x = self.a.pop(0)
+        if step == '가리기' and isinstance(x, list):              # 따로 적지 않으면 나머지 글은 모두 건너뛴 것으로
+            x = {'stories': x, 'skip': list(range(1, 50))}
+        if isinstance(x, Exception):
+            raise x
+        return json.dumps(x, ensure_ascii=False)
+
+
+def go(L, ai, now=NOW, events=lambda k, s: []):
+    return N.run(L, now, out=f'{L}/share', ask=ai, events=events, names=NAMES, finder=finder, same=same)
+
+
+def first(**k):
+    return {'items': [1], 'on': ['AAA'], 'line': '에이전자가 전망을 낮췄다', 'kind': '전망', 'big': '바로', 'sure': '보도', 'dir': '나쁨', 'fact_day': '2026-12-23', 'origin': ['로이터'], 'same_as': None, 'why': '이익이 줄어듦', **k}
+
+
+def ok(i, **k):
+    return {'id': i, 'keep': True, 'on': ['AAA'], 'big': '바로', 'sure': '보도', 'dir': '나쁨', 'line': '에이전자가 전망을 낮췄다', 'why': '매출의 큰 몫', **k}
+
+
+def test_once(L):
+    """같은 기사를 세 방이 옮기면 뿌리 하나, 방 셋. 다시 돌려도 다시 묻지 않는다"""
+    t = '로이터에 따르면 에이전자가 전망을 낮췄다'
+    raw(L, '2026-12-24', ('방1', t, 'https://reuters.com/a'), ('방2', t + ' 큰일', 'https://reuters.com/a?utm_source=x'), ('방3', t, ''), ('방4', '비비제약 이야기', ''))
+    ai = AI([first(items=[2])], [ok('s1')])
+    d, new, _ = go(L, ai)
+    s = d['stories'][0]
+    assert new == 4 and ai.q[0][1].count('로이터에 따르면') == 1, '옮긴 글은 한 번만 묻는다'
+    assert (s['roots'], s['rooms_n'], s['checked'], s['big']) == (1, 3, True, '바로') and s['src'][0]['url']
+    assert d['count']['2026-12-24']['바로'] == 1
+    ai = AI()
+    d2, new, _ = go(L, ai, '2026-12-24T10:00:00+09:00')
+    assert new == 0 and ai.q == [] and d2['stories'][0]['n'] == s['n'] and d2['seq'] == d['seq']
+
+
+def test_cards(L):
+    """소화 카드끼리는 같은 기사를 근거로 들어도 합치지 않고, 카드에 든 원문은 따로 묻지 않는다"""
+    raw(L, '2026-12-24', ('방1', '에이전자 소식', ''), ('방2', '비비제약 소식', 'https://x.org/1'))
+    cards(L, '2026-12-24', ('에이전자가 공장을 닫았다', ['AAA'], [('어느신문', 'https://x.org/1')], ['tg0']), ('비비제약이 허가를 받았다', ['BBB'], [('어느신문', 'https://x.org/1')], []))
+    ai = AI([])
+    go(L, ai)
+    q = ai.q[0][1]
+    assert '1. ' in q and '2. ' in q and '3. ' not in q and '에이전자 소식' not in q
+
+
+def test_verify(L):
+    """원문에 없는 회사, 숫자, 출처는 지우고, 근거 없는 '확인'은 낮춘다"""
+    raw(L, '2026-12-24', ('방1', '에이전자가 직원을 300명 줄인다는 말이 돈다', ''))
+    d, _, dropped = go(L, AI([first(on=['AAA', 'CCC', 'ZZZ'], line='에이전자가 직원 9,000명을 줄인다', sure='확인', origin=['블룸버그']), first(on=['BBB']), first(items=[9])], [ok('s1', sure='확인', line='에이전자 직원 7,000명 감축')]))
+    s = d['stories'][0]
+    assert s['on'] == ['AAA'] and dropped == 2 and len(d['stories']) == 1
+    assert '9,000' not in s['line'] and '300명' in s['line'], '없는 숫자를 쓴 문장은 원문으로 바꾼다'
+    assert s['sure'] == '소문' and s['origins'] == [], '두 번째 확인도 확실함을 올리지 못한다'
+    assert d['count']['2026-12-24'] == {'바로': 0, '바로(소문)': 1, '토요일': 0, '참고': 0}
+
+
+def test_grow(L):
+    """소문이 보도로 바뀌면 같은 이야기의 rev와 n이 오르고 다시 확인한다. 달라진 것이 없으면 그대로"""
+    raw(L, '2026-12-23', ('방1', '에이전자 매각설', ''))
+    d, *_ = go(L, AI([first(sure='소문', origin=[], line='에이전자 매각설', kind='인수')], [ok('s1', sure='소문', line='에이전자 매각설')]), '2026-12-23T09:00:00+09:00')
+    raw(L, '2026-12-24', ('방2', '로이터: 에이전자 매각 합의', 'https://reuters.com/b'))
+    ai = AI([first(same_as='s1', line='에이전자 매각 합의', kind='인수')], [ok('s1', line='에이전자 매각 합의')])
+    d, *_ = go(L, ai)
+    s, = d['stories']
+    assert 's1 · AAA · 에이전자 매각설 (소문' in ai.q[0][1] and len(ai.q) == 2
+    assert (s['rev'], s['n'], s['sure'], s['line'], s['first_at'][:10]) == (2, 2, '보도', '에이전자 매각 합의', '2026-12-23')
+    raw(L, '2026-12-25', ('방3', '블룸버그도 에이전자 매각 합의 전함', ''))
+    d, *_ = go(L, AI([first(same_as='s1', origin=['블룸버그'], line='에이전자 매각 합의')]), '2026-12-25T09:00:00+09:00')
+    assert (d['stories'][0]['rev'], d['seq'], d['stories'][0]['roots']) == (2, 2, 2), '뿌리만 늘고 새 신호는 아니다'
+
+
+def test_doubt(L):
+    """두 번째 확인에서 아니라고 하면 '바로'에서 내린다"""
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 소식', ''))
+    d, *_ = go(L, AI([first()], [{'id': 's1', 'keep': False, 'why': '이름이 비슷한 다른 회사'}]))
+    assert d['stories'][0]['big'] == '참고' and d['stories'][0]['checked']
+
+
+def test_stop(L):
+    """AI가 멈추면 못 읽은 글을 본 것으로 치지 않고, 정상이 아니라고 적고, 다음 회차에 이어 간다"""
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 소식', ''))
+    d, *_ = go(L, AI(RuntimeError('한도')))
+    assert d['stories'] == [] and not d['feeds']['judge']['ok'] and '한도' in d['feeds']['judge']['bad']
+    d, *_ = go(L, AI([first()], RuntimeError('한도')))
+    assert d['stories'][0]['checked'] is False and not d['feeds']['judge']['ok'], '확인 못 한 바로는 확인 전으로 남는다'
+    n = d['seq']
+    d, *_ = go(L, AI([ok('s1')]), '2026-12-24T10:00:00+09:00')
+    assert d['stories'][0]['checked'] and d['feeds']['judge']['ok'] and d['stories'][0]['n'] == n + 1, '확인이 늦게 끝나면 새 번호로 다시 넘긴다'
+
+
+def test_skip(L):
+    """AI가 답에서 빠뜨린 글은 다시 묻고, 세 번 물어도 없으면 못 읽은 글로 적는다"""
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 소식', ''), ('방2', '비비제약 소식', ''))
+    for h in (9, 10, 11):
+        ai = AI({'stories': [], 'skip': [1] if h == 9 else []})
+        d, *_ = go(L, ai, f'2026-12-24T{h:02d}:00:00+09:00')
+        assert not d['feeds']['judge']['ok']
+        assert ('2. ' in ai.q[0][1]) == (h == 9), '답한 글은 다시 묻지 않는다'
+    d, new, _ = go(L, AI(), '2026-12-24T12:00:00+09:00')
+    assert '답이 없던 글 1건' in d['feeds']['judge']['bad'] and new == 0
+
+
+def test_doubt_later(L):
+    """확인된 이야기에 반대 소문이 붙어도 문장과 확실함은 그대로 두고 의심만 적어 새 번호를 준다. 취소 보도는 다시 확인한다"""
+    raw(L, '2026-12-23', ('방1', '로이터: 에이전자 매각 합의', ''))
+    go(L, AI([first(line='에이전자 매각 합의', dir='좋음')], [ok('s1', line='에이전자 매각 합의', dir='좋음')]), '2026-12-23T09:00:00+09:00')
+    raw(L, '2026-12-24', ('방2', '에이전자 매각이 깨졌다는 말', ''))
+    d, *_ = go(L, AI([first(same_as='s1', line='에이전자 매각이 깨졌다는 말', sure='소문', origin=[], dir='나쁨')]))
+    s, = d['stories']
+    assert (s['line'], s['sure'], s['n'], s['checked'], s['doubt']['sure']) == ('에이전자 매각 합의', '보도', 2, True, '소문')
+    raw(L, '2026-12-25', ('방1', '로이터: 에이전자 매각 무산', ''))
+    d, *_ = go(L, AI([first(same_as='s1', line='에이전자 매각 무산', cancel=True, dir='나쁨')], [ok('s1', line='에이전자 매각 무산')]), '2026-12-25T09:00:00+09:00')
+    s, = d['stories']
+    assert s['cancel'] and s['checked'] and s['line'] == '에이전자 매각 무산' and s['n'] == 3
+
+
+def test_crash(L):
+    """이야기는 적고 상태를 못 적은 채 멈춰도 같은 글로 이야기를 또 만들지 않는다"""
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 소식', ''))
+    go(L, AI([first()], [ok('s1')]))
+    os.remove(f'{L}/share/news_state.json')
+    d, new, _ = go(L, AI(), '2026-12-24T10:00:00+09:00')
+    assert new == 0 and len(d['stories']) == 1
+
+
+def test_card_out(L):
+    """회사가 없는 카드에 묶인 원문은 따로 읽는다"""
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 공장 화재', ''))
+    cards(L, '2026-12-24', ('아시아 공장에 불이 났다', [], [], ['tg0']))
+    ai = AI([])
+    go(L, ai)
+    assert '에이전자 공장 화재' in ai.q[0][1]
+
+
+def test_feeds(L):
+    """원천이 멈추면 그 이름으로 적는다. 뉴스와 공시는 목표 주가 같은 제목을 빼고 읽는다"""
+    raw(L, '2026-12-21', ('방1', '옛글 에이전자', ''))
+    ev = {'alpaca_news': [{'id': 'w1', 'known_at': '2026-12-23T20:00:00Z', 'syms': ['AAA'], 'title': 'Aaa Price Target Raised', 'metrics': {}}, {'id': 'w2', 'known_at': '2026-12-23T21:00:00Z', 'syms': ['AAA'], 'title': 'Aaa to buy Bbb', 'url': 'https://benzinga.com/1', 'metrics': {'source': 'benzinga'}}],
+          '8k': [{'id': 'k1', 'known_at': '2026-12-23T22:00:00Z', 'syms': ['BBB'], 'url': 'https://www.sec.gov/x', 'metrics': {'items': '5.02,9.01'}}, {'id': 'k2', 'known_at': '2026-12-23T22:00:00Z', 'syms': ['BBB'], 'metrics': {'items': '5.07'}}], '8k_earnings': [{'id': 'k3', 'known_at': '2026-12-23T22:00:00Z', 'syms': ['CCC'], 'metrics': {'items': '2.02,3.02'}}]}
+    ai = AI([])
+    d, new, _ = go(L, ai, events=lambda k, s: ev.get(k, []))
+    f = d['feeds']
+    assert not f['am']['ok'] and not f['tg']['ok'] and f['wire']['ok'] and f['sec']['ok'] and f['wire']['n'] == 1 and f['sec']['n'] == 2
+    assert 'Price Target' not in ai.q[0][1] and '이사·임원 변동' in ai.q[0][1]
+
+
+def test_paper(L):
+    """되돌려 볼 때 물음을 파일로 남기고, 답을 넣으면 같은 자리에서 이어진다"""
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 소식', ''))
+    box, n = f'{L}/box', 0
+    for a in ([first()], [ok('s1')]):
+        try:
+            go(L, N.paper(box))
+            raise AssertionError
+        except N.Wait as e:
+            put(str(e), {'stories': a, 'skip': []} if n == 0 else a)
+            n += 1
+    d, *_ = N.run(L, NOW, out=f'{L}/share', ask=N.paper(box), replay=True, events=lambda k, s: [], names=NAMES, finder=finder, same=same)
+    assert n == 2 and d['stories'][0]['checked']
+
+
+def test_second(L):
+    """두 번째 답이 비었거나 판단을 미루면 확인된 것으로 치지 않는다. 같은 일을 둘로 적었으면 합친다"""
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 매각', ''), ('방2', '블룸버그: 에이전자 팔린다', ''))
+    two = [first(items=[2], line='에이전자 매각'), first(items=[1], line='에이전자 팔린다', origin=['블룸버그'])]
+    d, *_ = go(L, AI(two, [{'id': 's1'}, {'id': 's2', 'keep': None}]))
+    assert [s['checked'] for s in d['stories']] == [False, False] and not d['feeds']['judge']['ok']
+    d, *_ = go(L, AI([ok('s1', line='에이전자 매각'), ok('s2', dup='s1')]), '2026-12-24T10:00:00+09:00')
+    a, b = sorted(d['stories'], key=lambda s: s['id'])
+    assert a['big'] == '바로' and a['roots'] == 2 and b['out'] and b['dup'] == 's1' and d['count']['2026-12-24']['바로'] == 1
+
+
+def test_words(L):
+    """숫자는 단위까지 보고, 출처 이름은 낱말째로 본다"""
+    assert not N.nums('매출 30억 달러, 5% 증가') - N.nums('$3 billion revenue, up 5 percent', True)
+    assert N.nums('매출 30% 증가') - N.nums('매출 30억, 이익 5% 증가', True)
+    assert not N.known('SEC', 'the sector is') and N.known('SEC', 'the sec said') and N.norm('www.reuters.com') == '로이터'
+    assert not N.OFFICIAL.search('news.einfomax.co.kr') and N.OFFICIAL.search('sec.gov') and N.OFFICIAL.search('investor.aaa.com')
+    assert N.NOISE.search('Aaa Cuts Guidance, Reiterates EPS') and N.EVENT.search('Aaa Cuts Guidance')
+
+
+def test_later(L):
+    """AI가 닷새 멈췄다가 돌아와도 그사이 글을 읽는다. 아직 오지 않은 시각의 글은 읽지 않는다"""
+    raw(L, '2026-12-19', ('방1', '로이터: 에이전자 첫 소식', ''))
+    go(L, AI(RuntimeError('한도')), '2026-12-19T09:00:00+09:00')
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 새 소식', ''))
+    ai = AI([])
+    d, *_ = go(L, ai)
+    assert '첫 소식' in ai.q[0][1] and '새 소식' in ai.q[0][1] and d['feeds']['judge']['ok']
+
+
+def test_public(L):
+    """누구나 볼 수 있는 기사나 공시가 있는 이야기만 공개해도 된다"""
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 소식', 'https://reuters.com/a'), ('방2', '한경: 비비제약 소식', 'https://www.hankyung.com/a'))
+    d, *_ = go(L, AI([first(items=[1], big='토요일', on=['AAA', 'BBB']), first(items=[2], big='토요일', on=['AAA', 'BBB'])]))
+    assert {s['on'][0]: s['open'] for s in d['stories']} == {'AAA': True, 'BBB': False}
+
+
+if __name__ == '__main__':
+    for name, t in list(globals().items()):
+        if name.startswith('test_'):
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(f'{d}/share')
+                t(d)
+            print('통과', name)

@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-25 06:48 KST",
+ "checked_at": "2026-12-25 07:42 KST",
  "ok": false,
  "items": [
   {
@@ -98,16 +98,16 @@
    "owner": "허브 · 서버 prices-daily(O-hq-공동시세풀 — 앱별 시세 줄은 전환 뒤 뺌, core/data/PRICES.md 6절)",
    "retry": "prices-daily",
    "expected": "2026-12-24",
-   "actual": "2026-12-23",
-   "state": "late",
-   "msg": "1거래일 늦음"
+   "actual": "2026-12-24",
+   "state": "ok",
+   "msg": ""
   },
   {
    "id": "pool_live",
    "app": "공동 시세 풀 장중",
    "owner": "허브 · 서버 prices-live(O-hq-공동시세풀)",
    "retry": "prices-live",
-   "actual": "12-25 02:42",
+   "actual": "12-25 03:01",
    "expected": "장 밖(검사 안 함)",
    "state": "ok",
    "msg": ""
@@ -303,9 +303,8 @@
  ],
  "retry": [
   "chart-daily.yml",
-  "prices-daily",
   "stock-data.yml"
  ],
  "content_warn": [],
- "summary": "늦음 4 · 주의 0"
+ "summary": "늦음 3 · 주의 0"
 }
