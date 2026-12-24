@@ -1,7 +1,13 @@
 {
  "_설명": "채점할 날이 지난 결정과 답 기한이 지난 권고. core-decisions 액션이 매일 다시 만든다.",
- "made": "2026-12-22 12:45 KST",
+ "made": "2026-12-24 14:01 KST",
  "to_grade": [
+  {
+   "id": "D-model_book-2026-11-26-1",
+   "app": "model_book",
+   "review_on": "2026-12-24",
+   "metric": "Keel 최대 낙폭 − SPY 최대 낙폭(%p), Alpha 누적 − QQQ 누적(%p)"
+  },
   {
    "id": "D-paper-2026-12-01-1",
    "app": "paper",
