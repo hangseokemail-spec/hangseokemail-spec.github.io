@@ -104,6 +104,7 @@ const gauges = n => `<ul class="gau">${CHECK(n).map(([ok, a, b], i) => { const [
   return `<li class="${ok ? 'y' : 'n'}"><i aria-label="${ok ? '맞음' : '아님'}">${ok ? '✓' : '✕'}</i><b>${a}</b><span>${w} <strong>${i === 1 ? b.replace('한 달 ', '') : b}</strong></span><div class="g"><u style="left:${Math.min(p, c)}%;width:${Math.abs(p - c)}%"></u><s style="left:${c}%"></s><em style="left:${p}%"></em></div><div class="ge"><span>${sgn(lo, 0)}</span><span style="left:${c}%">기준 ${cut ? sgn(cut, 0) : '0%'}</span><span>${hi ? sgn(hi, 0) : ''}</span></div></li>` }).join('')}</ul>`;
 /* 점 100개 가운데 몇 개 */
 const dots100 = (v, c, cols = 10) => { const k = Math.round(v * 100), rows = 100 / cols; return `<svg class="d100 ${c}" viewBox="0 0 ${cols} ${rows}" role="img" aria-label="100번 중 ${k}번">${Array.from({length: 100}, (_, i) => `<circle cx="${i % cols + .5}" cy="${Math.floor(i / cols) + .5}" r=".38"${i < k ? ' class="y"' : ''}/>`).join('')}</svg>` };
+let openRuler = false;                                     // 가격 자는 접어 두고 누르면 편다(석스님 2026-12-24 "한 줄로 간단하게")
 const stock = async t => {
   const my = ++seq; let o;
   try { o = await json(`data/t/${encodeURIComponent(t)}.json`) } catch (e) {
@@ -121,12 +122,13 @@ const stock = async t => {
   /* 맨 위: 갖고 있지 않은 사람과 가진 사람의 할 일을 한 그림에. 바늘 아래 칸이 지금 할 일이다 */
   const hero = () => {
     const {px, chg} = o.live || {px: n.close, chg: n.chg}, el = $('.top'), row = IX0.rows.find(r => r[0] === t), full = (row && row[1] === t ? row[2] : row?.[1]) || o.subject.name, k = o.detail.trend?.market, was = o.live?.was; place();
-    el.innerHTML = `<div class="hd"><h1>${esc(full)}${full === t ? '' : ` <small>${esc(t)}</small>`}</h1><p class="px"><b>${usd(px, t)}</b><span>${chg > 0 ? '▲' : chg < 0 ? '▼' : ''} ${sgn(chg * 100, 2)}</span></p><p class="at">${o.live && !o.live.plain ? `${o.live.done ? '오늘 종가' : '한국 시각 ' + taLive.clock(o.live.at) + ' 시세'}로 낸 답. ${was ? `<b>어제는 "${was[+(own || !!z.freshSell)]}"였습니다.</b>` : '어제와 답이 같습니다.'}` : `${day(o.inputs[0].as_of)} 종가로 내린 판단`}</p><button type="button" id="mine" aria-pressed="${own}">${own ? '✓ 내 종목' : '내 종목에 추가'}</button></div><div class="full"></div>`;
+    el.innerHTML = `<div class="hd"><h1>${esc(full)}${full === t ? '' : ` <small>${esc(t)}</small>`}</h1><p class="px"><b>${usd(px, t)}</b><span class="${chg > 0 ? 'rise' : chg < 0 ? 'fall' : ''}">${chg > 0 ? '▲' : chg < 0 ? '▼' : ''} ${sgn(chg * 100, 2)}</span></p><p class="at">${o.live && !o.live.plain ? `${o.live.done ? '오늘 종가' : '한국 시각 ' + taLive.clock(o.live.at) + ' 시세'}로 낸 답. ${was ? `<b>어제는 "${was[+(own || !!z.freshSell)]}"였습니다.</b>` : '어제와 답이 같습니다.'}` : `${day(o.inputs[0].as_of)} 종가로 내린 판단`}</p><button type="button" id="mine" aria-pressed="${own}">${own ? '✓ 내 종목' : '내 종목에 추가'}</button></div><div class="one">${ACT.one(z, k && !k.on)}</div><div class="full" hidden></div>`;
     $('#mine').onclick = () => { own = !own; own ? held.add(t) : held.delete(t); keep.set('held', [...held]); draw(); $('#mine').focus() };
-    const b = $('.full', el); watch(b, () => ACT.full(b, z, ACT.words(z, k && !k.on)));
+    const b = $('.full', el), x = $('.more', el), put = () => { b.hidden = !openRuler; x.setAttribute('aria-expanded', openRuler); x.textContent = openRuler ? '접기 ▴' : '가격별로 보기 ▾'; if (openRuler) ACT.full(b, z, ACT.words(z, k && !k.on)) };
+    x.onclick = () => { openRuler = !openRuler; put() }; put(); watch(b, () => openRuler && ACT.full(b, z, ACT.words(z, k && !k.on)));
   };
   const list = () => {
-    const sc = o.scores?.buy, g = o.detail.trend, Q = seoksChart.reads(o, SPY), L = [['차트', '<div class="ck"></div>', P => { chart?.destroy(); chart = seoksChart($('.ck', P), o, {size: 'full', spy: SPY, gate: () => { const q = ACT.zones(z, true); return {gate: z.gate, door: z.door, cut: q.Z.length === 3 && q.at === 2 ? z.cut : 0} }}) }], ...(g ? TR.list(o, wideNow.matches, SPY, CHECK(o.detail.numbers)) : []),
+    const sc = o.scores?.buy, g = o.detail.trend, Q = seoksChart.reads(o, SPY), L = [['차트', '<div class="ck"></div>', P => { chart?.destroy(); chart = seoksChart($('.ck', P), o, {size: 'full', tuck: true, spy: SPY, gate: () => { const q = ACT.zones(z, true); return {gate: z.gate, door: z.door, cut: q.Z.length === 3 && q.at === 2 ? z.cut : 0} }}) }], ...(g ? TR.list(o, wideNow.matches, SPY, CHECK(o.detail.numbers)) : []),
       ...(sc ? [['점수', scored(o)]] : []),
       ['지표', `${tally(Q)}<div class="fill"></div>`, P => pages($('.fill', P), Q.map(x => `<div class="ind"><b>${x.name}</b><span class="lean ${LEAN[x.dir][0]}">${LEAN[x.dir][1]}</span><em>${x.value}</em><p>${x.say}</p></div>`), 96, 340)],
       ...(wideNow.matches ? [['이유와 주문', `<div class="wo"><section><h2>${own ? '새로 산다면 ' : ''}왜 "${COLOR[LIGHT[n.state]]}"인가</h2><p class="sub">판정은 기술적 분석만으로 합니다. 네 가지가 모두 맞으면 BUY, 종가가 200일 평균보다 3% 넘게 낮으면 SELL, 그 밖에는 HOLD입니다.</p>${gauges(n)}</section><section><h2>주문은 이렇게</h2><ol class="how">${how(n, t)}</ol></section></div>`]] : [
