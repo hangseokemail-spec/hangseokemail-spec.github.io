@@ -11,7 +11,7 @@ const pick = (rows, kind, name, px) => uniq([...uniq(rows.map(kind)).map(k => to
 
 module.exports = {
   pb: {
-    pages: J => ['/pb/', '/pb/#why', ...pick(J('pb/board.json').rows, r => r.buy.a + r.sell.a, 'n', 'px').map(t => '/pb/#' + t), ...J('pb/board.json').later.slice(0, 1).map(r => '/pb/#' + r.t)],
+    pages: J => ['/pb/', '/pb/#future', '/pb/#market', '/pb/#company', '/pb/#chart', ...pick(J('pb/board.json').rows, r => r.buy.a + r.sell.a, 'n', 'px').map(t => '/pb/#' + t), ...J('pb/board.json').later.slice(0, 1).map(r => '/pb/#' + r.t)],
   },
   ta: {
     menu: 'header nav a',
