@@ -10,6 +10,8 @@ import json, os, re, sys
 import numpy as np
 from case import HUB, josa, px, rebounds
 
+sys.path.insert(0, os.path.join(HUB, 'core', 'fore'))
+from engine import sessions  # noqa: E402
 START = np.datetime64('1985-01-01')
 f = lambda v, k=0: f'{v:,.{k}f}'  # noqa: E731
 
@@ -32,10 +34,21 @@ def drops(d, x, days, level):
             'hold': p(hold), 'near': p(near), 'near_n': times(d, near), 'top': 100 * np.mean([vol[i] >= vol[-1] for i in I]), 'ma': x[-200:].mean(), 'is_rough': bool(vol[-1] >= b), 'is_below': bool(gap[-1] < 0), 'near_years': sorted({str(d[i])[:4] for i in near})}
 
 
-def count(asof, L):
-    N = {}; d, x = px('_GSPC', asof); s = L['spx_newlow.6m']; A = drops(d, x, 126, s['resolve']['level'] / x[-1] - 1); ds, xs = px('SMH', asof); B = drops(ds, xs, 63, -.2)
-    if not (A['is_rough'] and A['is_below'] and B['is_below']):
-        raise SystemExit('변동성이 높고 200일 평균 아래라는 문장을 고칠 것')
+def count(asof, L, sure=None, ask=None):
+    """sure: 원고가 서 있는 전제 {spx: above|below, semi: above|below}. 시세와 다르면 멈춘다(문장이 틀린 채 나가지 않게)."""
+    sure = {'spx': 'below', 'semi': 'below', **(sure or {})}
+    N = {}; d, x = px('_GSPC', asof); ds, xs = px('SMH', asof)
+    # ask: 어느 물음의 하락 폭과 기간으로 셀지. 원고에 없으면 첫 호의 물음(여섯 달 저점, 석 달 20%)
+    if ask:
+        def one(day, p, q):
+            q = L[q]; return drops(day, p, sessions(asof, q['due']), q['resolve']['level'] / p[-1] - 1)
+        A, B = one(d, x, ask['spx']), one(ds, xs, ask['semi'])
+        for n, p, q in (('nl', x, ask['spx']), ('sd', xs, ask['semi'])):
+            N[n + '_drop'] = f(-(L[q]['resolve']['level'] / p[-1] - 1) * 100)
+    else:
+        A = drops(d, x, 126, L['spx_newlow.6m']['resolve']['level'] / x[-1] - 1); B = drops(ds, xs, 63, -.2)
+    if not A['is_rough'] or any(S['is_below'] != (sure[k] == 'below') for k, S in (('spx', A), ('semi', B))):
+        raise SystemExit(f'변동성이나 200일 평균의 위아래가 원고의 전제({sure})와 다르다. 문장을 고칠 것')
     for n, S in (('nl', A), ('sd', B)):
         N.update({f'{n}_{k}': f(v) for k, v in S.items() if isinstance(v, (int, float, np.floating))})
     E = [(i, l) for i, _, l in rebounds(d, x) if i + 126 < len(x)]; k = sum(x[i + 1:i + 127].min() < l for i, l in E); N['reb_n'], N['reb_broke'], N['reb_pct'] = f(len(E)), f(k), f(100 * k / len(E))
@@ -44,7 +57,7 @@ def count(asof, L):
     if r[-1] / r[-64] - 1 >= -.10:
         raise SystemExit('반도체가 석 달 동안 크게 뒤졌다는 문장을 고칠 것')
     F = np.array([r[i + 63] / r[i] - 1 for i in I]); N['lag_win'], N['lag_n'], N['lag_lo'], N['lag_hi'] = f(100 * np.mean(F > 0)), f(times(a, I)), f(-100 * np.quantile(F, .1)), f(100 * np.quantile(F, .9))
-    G = {'rough': [('변동성이 낮은 때', A['calm'], 0), ('중간', A['mid'], 0), ('높은 때(지금)', A['rough'], 1)], 'semi200': [('200일 평균 위', B['above'], 0), ('200일 평균 아래(지금)', B['below'], 1)]}
+    G = {'rough': [('변동성 낮음', A['calm'], 0), ('중간', A['mid'], 0), ('높음(현재)', A['rough'], 1)], **{n: [('200일 평균 위' + '(현재)' * (not S['is_below']), S['above'], not S['is_below']), ('200일 평균 아래' + '(현재)' * S['is_below'], S['below'], S['is_below'])] for n, S in (('spx200', A), ('semi200', B))}}
     return N, {k: {'kind': 'bars', 'unit': '%', 'asof': asof, 'items': [{'name': n, 'v': round(float(v)), **({'hot': True} if h else {})} for n, v, h in S]} for k, S in G.items()}, B['near_years']
 
 
@@ -55,7 +68,12 @@ def many(by, log):
 
 def build(asof):
     here = os.path.dirname(os.path.abspath(__file__)); src = json.load(open(os.path.join(here, f'why-{asof}.json'), encoding='utf-8')); log = json.load(open(os.path.join(HUB, 'core', 'fore', 'log', asof + '.json'), encoding='utf-8'))
-    L = {i['id'].split('/')[-1]: i for i in log['items']}; N, G, years = count(asof, L); half = lambda v: f(int(v * 100 + .5))  # noqa: E731
+    L = {i['id'].split('/')[-1]: i for i in log['items']}; N, G, years = count(asof, L, src.pop('assume', None), src.pop('ask', None)); half = lambda v: f(int(v * 100 + .5))  # noqa: E731
+    if src.get('keep'):      # 이번 호에서 다시 묻지 않은 전망은 앞 호의 확률을 그대로 쓴다(p0_, b0_)
+        for i in json.load(open(os.path.join(HUB, 'core', 'fore', 'log', src.pop('keep') + '.json'), encoding='utf-8'))['items']:
+            k = i['id'].split('/')[-1].replace('.', '_'); N['p0_' + k] = half(i['p'])
+            if i.get('base') is not None:
+                N['b0_' + k] = half(i['base'])
     for k, i in L.items():
         N['p_' + k.replace('.', '_')] = half(i['p'])
         N['n_' + k.replace('.', '_')] = many(i['by'], log)

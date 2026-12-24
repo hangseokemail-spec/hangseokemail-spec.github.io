@@ -97,33 +97,35 @@ def count(asof, F):
     for k, S in P.items():
         N[f'{k}_n'], N[f'{k}_up'], N[f'{k}_less'], N[f'{k}_med'], N[f'{k}_eps'] = f(len(S)), f(sum(s['b'] > 0 for s in S)), f(sum(s['b'] < s['a'] for s in S)), f(np.median([s['b'] for s in S])), f(np.median([s['a'] for s in S]))
     N['hike_more'] = f(len(P['hike']) - int(N['hike_less']))
-    F['q_hike'] = sum(s['b'] > 0 for s in P['hike']) / len(P['hike']); G['hike'] = {'kind': 'pair', 'unit': '%', 'al': '이익', 'bl': '주가', 'items': [{'name': f'{n} {len(P[k])}번', 'a': round(float(np.median([s['a'] for s in P[k]])), 1), 'b': round(float(np.median([s['b'] for s in P[k]])), 1), 'hot': k == 'hike'} for k, n in (('hike', '금리를 올린'), ('free', '올리지 않은'))]}
+    F['q_hike'] = sum(s['b'] > 0 for s in P['hike']) / len(P['hike']); G['hike'] = {'kind': 'pair', 'unit': '%', 'al': '이익', 'bl': '주가', 'items': [{'name': f'{n} {len(P[k])}번', 'a': round(float(np.median([s['a'] for s in P[k]])), 1), 'b': round(float(np.median([s['b'] for s in P[k]])), 1), 'hot': k == 'hike'} for k, n in (('hike', '금리 인상'), ('free', '그 밖의'))]}
     # 4. 내년 말 지수 = 그때 보는 다음 해 이익 × 값(PER)
     fwd = F['fs_px'] / F['pe_now']; pe = last / fwd; N['fwd'] = f(fwd); N['pe_today'] = f(pe, 1); N['pe_even'] = f(last / F['eps28'], 1); N['pe_even_drop'] = f((1 - last / F['eps28'] / pe) * 100); tgt = F['eps28'] * pe; N['target'] = f(round(tgt, -2)); N['target_up'] = f((round(tgt, -2) / last - 1) * 100, 0)
     rows = [F['eps27'], (F['eps27'] + F['eps28']) // 2, F['eps28']]; cols = [15, 16, round(pe, 1), 19]
-    G['grid'] = {'kind': 'grid', 'unit': '', 'base': round(last), 'rows': [f'{n} {r:.0f}달러' for r, n in zip(rows, ('이익이 멈추면', '절반만 늘면', '예상대로면'))], 'cols': [f'{n} {c_:g}배' for c_, n in zip(cols, ('크게 깎임', '더 깎임', '지금 값', '9월 말 값'))], 'cells': [[int(round(r * (pe if j == 2 else c_), -1)) for j, c_ in enumerate(cols)] for r in rows], 'mark': {'row': 2, 'col': 2}, 'corner': '2028년 이익 / PER'}
+    G['grid'] = {'kind': 'grid', 'unit': '', 'base': round(last), 'rows': [f'{n} {r:.0f}달러' for r, n in zip(rows, ('증가 멈춤', '절반만 증가', '전망치 달성'))], 'cols': [f'{n} {c_:g}배' for c_, n in zip(cols, ('크게 하락', '소폭 하락', '현재', '9월 말'))], 'cells': [[int(round(r * (pe if j == 2 else c_), -1)) for j, c_ in enumerate(cols)] for r in rows], 'mark': {'row': 2, 'col': 2}, 'corner': '2028년 이익 / PER'}
     # 도중에 저점을 다시 깬 비율, 빌리는 값, 공포지수의 두 달
-    G['broke'] = {'kind': 'bars', 'unit': '%', 'items': [{'k': n, 'v': round(100 * int(N[f'reb_{k}_broke']) / int(N[f'reb_{k}_n'])), 'hot': k == 'no'} for k, n in (('no', '침체가 오지 않은 때'), ('in', '이미 침체 중이던 때'), ('new', '1년 안에 침체가 온 때'))], 'cap': '절반을 되찾은 뒤 1년 안에 앞선 저점을 다시 깬 비율'}
+    G['broke'] = {'kind': 'bars', 'unit': '%', 'items': [{'k': n, 'v': round(100 * int(N[f'reb_{k}_broke']) / int(N[f'reb_{k}_n'])), 'hot': k == 'no'} for k, n in (('no', '침체가 오지 않은 때'), ('in', '이미 침체 중이던 때'), ('new', '1년 안에 침체가 온 때'))], 'cap': '절반을 회복한 뒤 1년 안에 직전 저점을 다시 깬 비율'}
     rt, rv = fred('DFII10', asof); ym = {}
     for a, b in zip(rt, rv):
         ym.setdefault(str(a)[:7], []).append(b)
     if rv[(rt >= np.datetime64('2009-01-01')) & (rt < np.datetime64('2026-01-01'))].max() >= rv[-1]:
         raise SystemExit('물가를 뺀 금리: 2009~2025년 최고라는 문장을 고칠 것')
-    N['real10'] = f(rv[-1], 2); G['real'] = {'kind': 'line', 'unit': '%', 'series': [{'name': '물가를 뺀 10년 금리', 'hot': True, 'points': [[k, round(float(np.mean(v)), 2)] for k, v in ym.items()]}], 'cap': '달마다의 평균, 2003년부터'}
+    N['real10'] = f(rv[-1], 2); G['real'] = {'kind': 'line', 'unit': '%', 'series': [{'name': '10년 만기 실질금리', 'hot': True, 'points': [[k, round(float(np.mean(v)), 2)] for k, v in ym.items()]}], 'cap': '월평균, 2003년부터'}
     N['y10'] = f(fred('DGS10', asof)[1][-1], 2)
     # 5. 확률의 셈
     r = F['rec27'] / 100; hi, lo_ = r * F['q_new'] + (1 - r) * F['q_no'], r * F['q_new'] + (1 - r) * F['q_hike']; N['m_hi'], N['m_lo'] = f(hi * 100), f(lo_ * 100); k = F['q_cross']; N['m_cross'] = f((k * F['q_new'] + (1 - k) * (F['q_no'] + F['q_hike']) / 2) * 100)
     # 6. 9월 말부터 누가 내렸나
     I = []
-    for s, n in (('SMH', '반도체'), ('SPY', 'S&P 500'), ('RSP', '같은 크기로 담은 500곳'), ('XLP', '생활필수품')):
+    for s, n in (('SMH', '반도체'), ('SPY', 'S&P 500'), ('RSP', 'S&P 500 동일가중'), ('XLP', '필수소비재')):
         dd, a = px(s, asof, 'adjclose'); b = a[dd <= np.datetime64(F['q_start'])][-1]; v = (a[-1] / b - 1) * 100; I.append({'k': n, 'v': round(float(v), 1), 'hot': s == 'SMH'}); N['since_' + s] = f(abs(v), 1); _, c_ = px(s, asof); N['back_' + s] = f((c_[-252:].max() / c_[-1] - 1) * 100)
     G['who'] = {'kind': 'bars', 'unit': '%', 'items': I}
     # 7. 공포지수: 막 가라앉은 뒤와 줄곧 잔잔하던 뒤
-    dv, v = px('_VIX', asof); ok = [i for i in range(22, len(v) - 21) if 16 <= v[i] <= 18 and dv[i] >= np.datetime64('1990-02-01')]; hitv = lambda S: 100 * np.mean([v[i + 1:i + 22].max() >= 20 for i in S]); hot = [i for i in ok if v[i - 21:i].max() >= 24]; calm = [i for i in ok if v[i - 21:i].max() < 20]  # noqa: E731
+    dv, v = px('_VIX', asof); mid = int(v[-1] + .5); N['vix_lo'], N['vix_hi'] = f(mid - 1), f(mid + 1); ok = [i for i in range(22, len(v) - 21) if mid - 1 <= v[i] <= mid + 1 and dv[i] >= np.datetime64('1990-02-01')]; hitv = lambda S: 100 * np.mean([v[i + 1:i + 22].max() >= 20 for i in S]); hot = [i for i in ok if v[i - 21:i].max() >= 24]; calm = [i for i in ok if v[i - 21:i].max() < 20]  # noqa: E731
+    if v[-22:-1].max() < 24:
+        raise SystemExit('공포지수가 막 가라앉았다는 문장을 고칠 것')
     clumps = lambda S: sum(1 for j, i in enumerate(S) if j == 0 or dv[i] - dv[S[j - 1]] > np.timedelta64(30, 'D'))  # noqa: E731
     N['vix'] = f(v[-1]); N['vix_top'] = f(v[-24:].max()); N['vix_hot'], N['vix_calm'], N['vix_n'] = f(hitv(hot)), f(hitv(calm)), f(clumps(hot))
     G['vixline'] = {'kind': 'line', 'unit': '', 'series': [{'name': '공포지수', 'hot': True, 'points': [[str(a), round(float(b), 1)] for a, b in zip(dv[-45:], v[-45:])]}], 'lines': [{'name': '20', 'v': 20}]}
-    G['vix'] = {'kind': 'bars', 'unit': '%', 'items': [{'k': '한 달 내내 잔잔했던 뒤', 'v': round(hitv(calm))}, {'k': '방금 가라앉은 뒤(지금)', 'v': round(hitv(hot)), 'hot': True}]}
+    G['vix'] = {'kind': 'bars', 'unit': '%', 'items': [{'k': '한 달 내내 안정된 뒤', 'v': round(hitv(calm))}, {'k': '급락한 직후(현재)', 'v': round(hitv(hot)), 'hot': True}]}
     return N, G
 
 
@@ -136,6 +138,13 @@ def build(asof):
         P[it['id'].split('/')[-1]] = it; n = it['id'].split('/')[-1].replace('.', '_'); N['p_' + n], N['n_' + n] = f'{it["p"] * 100:.0f}', f'{(1 - it["p"]) * 100:.0f}'
         if it.get('base') is not None:
             N['b_' + n] = f'{it["base"] * 100:.0f}'
+    # 이번 호에서 기자에게 다시 묻지 않은 전망은 앞 호의 확률을 그대로 쓴다(원고의 keep: 앞 호의 날짜). 이름은 p0_, b0_로 시작한다
+    K = {}
+    if src.get('keep'):
+        for it in json.load(open(os.path.join(HUB, 'core', 'fore', 'log', src['keep'] + '.json'), encoding='utf-8'))['items']:
+            q = it['id'].split('/')[-1]; K[q] = it; n = q.replace('.', '_'); N['p0_' + n] = f'{it["p"] * 100:.0f}'
+            if it.get('base') is not None:
+                N['b0_' + n] = f'{it["base"] * 100:.0f}'
     used = set()
 
     def fill(o):
@@ -161,7 +170,7 @@ def build(asof):
         return {**g, 'asof': g.get('asof', asof)}
     G = json.loads(json.dumps(G))
     for r in src['reports']:
-        r = fill(r); st = r['stance']; q = P[st.pop('q')]; st.update(p=q['p'], base=q.get('base'), due=q['due'], id=q['id'])
+        r = fill(r); st = r['stance']; q = (K if st.pop('keep', False) else P)[st.pop('q')]; st.update(p=q['p'], base=q.get('base'), due=q['due'], id=q['id'])
         for x in [*r['reasons'], r.get('road'), r['other']]:
             if x:
                 x['src'] = [ids[k] for k in x['src']]; x['fig'] = figure(x['fig'])
@@ -169,7 +178,7 @@ def build(asof):
             r['math'] = {'claim': r['math']['title'], 'rows': [{'what': m['k'], 'v': m['v'], 'how': m['how']} for m in r['math']['rows']], 'text': ['%s: %s.' % (m['k'], m['how']) for m in r['math']['rows']]}
         r['turn'] = [{'what': t['what'], 'now': t['now'], 'line': t['line'], 'p': int(t['then']) / 100, 'text': t['why'] + '.'} for t in r['turn']]
         if r['kind'] == 'year':
-            r['views'] = [{'name': v['name'], 'num': f'{v["num"]:,}', 'date': v['date'], 'view': '%s %.0f%%' % ('지금보다 위로' if v['num'] > float(N['spx'].replace(',', '')) else '아래로', abs(v['num'] / float(N['spx'].replace(',', '')) - 1) * 100)} for v in src['views']]; r['views_text'] = fill(src['views_text'])
+            r['views'] = [{'name': v['name'], 'num': f'{v["num"]:,}', 'date': v['date'], 'view': '%.0f%% %s' % (abs(v['num'] / float(N['spx'].replace(',', '')) - 1) * 100, '상승' if v['num'] > float(N['spx'].replace(',', '')) else '하락')} for v in src['views']]; r['views_text'] = fill(src['views_text'])
         r['sources'] = [{'name': s['name'], 'url': s['url']} for s in src['sources'].values()]; out.append(r)
     dst = os.path.join(HUB, 'outlook', 'case', asof + '.json'); os.makedirs(os.path.dirname(dst), exist_ok=True)
     json.dump({'schema': 'fore.case/1', 'asof': asof, 'cases': out}, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(dst, len(out), '편'); idle = [k for k in src['facts'] if k not in used and k not in ('fs_px', 'pe_now', 'q_start', 'real10')]

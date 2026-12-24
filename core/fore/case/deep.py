@@ -27,7 +27,12 @@ def lag(asof, line=-.12, n=60, near=-.10, gap=63):
     for i in range(n + 1, len(m)):
         if rel[i] <= line and m[i] / m[max(0, i - 251):i + 1].max() - 1 > near and i - last > gap:
             ev.append(i); last = i
-    a, b = ({d: v for d, v in zip(*series(t))} for t in ('SMH', 'SPY')); k = sorted(d for d in a if d in b); now = a[k[-1]] / a[k[-1 - n]] - b[k[-1]] / b[k[-1 - n]]  # 오늘 값은 날마다의 종가로(시세 묶음보다 하루 새것)
+    a, b = ({d: v for d, v in zip(*series(t))} for t in ('SMH', 'SPY'))
+    for t, v in (('SMH', a), ('SPY', b)):  # 허브의 종가와 시세 묶음 가운데 늦은 날까지 있는 쪽으로 잇는다
+        z, end = px(t, asof), max(v); v.update({d: c for d, c in zip(z[0].astype(str), z[1]) if d > end})
+        for d in [d for d in v if d > asof]:
+            del v[d]
+    k = sorted(d for d in a if d in b); now = a[k[-1]] / a[k[-1 - n]] - b[k[-1]] / b[k[-1 - n]]
     out = {'now': now, 'day': k[-1], 'n': len(ev), 'rows': []}
     for h in (63, 126):
         d = s[h:] / s[:-h] - m[h:] / m[:-h]; r = [s[i + h] / s[i] - m[i + h] / m[i] for i in ev if i + h < len(m)]; out[h] = {'win': sum(v > 0 for v in r), 'n': len(r), 'med': float(np.median(r)), 'base': float((d > 0).mean())}
@@ -119,10 +124,11 @@ def funnel():
 
 
 def against(t, since='2025-09-12', line=-.04):
-    """고른 회사가 하루 line 넘게 빠진 날에 버틴 회사: 시가총액 200위 안에서 석스 콜이 "사세요"인 곳만, 그날들의 평균 수익 순(배당은 뺌). 쏠림을 막는 반대쪽 눈이다."""
+    """고른 회사가 하루 line 넘게 빠진 날에 버틴 회사: 시가총액 200위 안에서 펀더멘털이 "사세요"이거나 "가격은 맞지만 더 확인"인 곳만(12/24부터 "사세요"는 두 AI의 어닝콜 읽기까지 통과한 곳뿐이라 가격이 맞는 곳을 함께 본다), 그날들의 평균 수익 순(배당은 뺌). 쏠림을 막는 반대쪽 눈이다."""
     b = load('pb/board.json'); big = set(b['sets']['top200']); C = lambda x: dict(zip(*series(x))); me = C(t); D = sorted(d for d in me if d >= since); bad = [(a, z) for a, z in zip(D, D[1:]) if me[z] / me[a] - 1 <= line]; R = []  # noqa: E731
+    fit = {r['ticker'] for r in load('fund/list.json')['rows'] if r.get('entry') == 'buy' or str(r.get('label')).startswith('가격은 맞지만')}
     for r in b['rows']:
-        if r['t'] == t or r['t'] not in big or (r.get('buy') or {}).get('a') != 'buy':
+        if r['t'] == t or r['t'] not in big or r['t'] not in fit:
             continue
         try:
             c = C(r['t'])

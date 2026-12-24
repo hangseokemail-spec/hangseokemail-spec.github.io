@@ -88,8 +88,10 @@ def main():
     seats.HERE = keep
     # 9. 설득하는 글: 낸 확률과 같고, 빈 자리표시가 없고, 근거마다 약한 곳과 출처와 그림이 있다
     hub = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
+    locked = lambda day: {x['id']: x for d in {day, *kept(day)} for x in json.load(open(os.path.join(hub, 'core', 'fore', 'log', f'{d}.json'), encoding='utf-8'))['items']}  # noqa: E731  앞 호를 그대로 둔 글은 앞 호에 잠근 확률과 견준다
+    kept = lambda day: {k for m in ('', 'why-') if (k := json.load(open(os.path.join(hub, 'core', 'fore', 'case', f'{m}{day}.json'), encoding='utf-8')).get('keep'))}  # noqa: E731
     for n in sorted(f for f in os.listdir(os.path.join(hub, 'outlook', 'case')) if f[0] == '2'):  # 깊은 글과 확률의 이유는 아래에서 따로
-        raw = open(os.path.join(hub, 'outlook', 'case', n), encoding='utf-8').read(); C = json.loads(raw); L = {x['id']: x for x in json.load(open(os.path.join(hub, 'core', 'fore', 'log', n), encoding='utf-8'))['items']}
+        raw = open(os.path.join(hub, 'outlook', 'case', n), encoding='utf-8').read(); C = json.loads(raw); L = locked(n[:10])
         assert not re.search(r'\{\w+\}', raw) and '—' not in raw
         for c in C['cases']:
             assert c['stance']['p'] == L[c['stance']['id']]['p'] and 3 <= len(c['reasons']) <= 5 and c['other']['why_not'] and c['wrong_if'] and c['turn']
@@ -102,7 +104,7 @@ def main():
         raw = open(os.path.join(hub, 'outlook', 'case', n), encoding='utf-8').read(); c = json.loads(raw); L = {x['id'].split('/')[-1]: x for x in json.load(open(os.path.join(hub, 'core', 'fore', 'log', n[4:]), encoding='utf-8'))['items']}; ok = {s['n'] for s in c['src']}
         assert not re.search(r'\{\w+\}', raw) and '—' not in raw and 3 <= len(c['odds']) <= 5 and len(c['split']) == 3 and sum(d['n'] for d in c['trust']['due']) == len(L)
         for x in c['odds']:
-            h, q = x['id'].split('/'); i = L[f'{q}.{h}']
+            h, q = x['id'].split('/'); i = locked(n[4:14])[f"{x.get('keep') or n[4:14]}/{q}.{h}"]
             assert x['why'] and x['against'] and x['act'] and x['flip']['line'] and x['same'] == (abs(i['p'] - i['base']) < .05) and set(x['against_src']).union(*(w['src'] for w in x['why'])) <= ok and f'{int(i["p"] * 100 + .5)}%' in x['h']
         assert all(s['lo']['p'] < s['p'] < s['hi']['p'] and s['due'] and s['tell'] for s in c['split'])
     sys.path.insert(0, os.path.join(hub, 'core', 'fore', 'case')); from case import josa
