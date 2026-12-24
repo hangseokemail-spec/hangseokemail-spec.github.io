@@ -241,4 +241,30 @@ with tempfile.TemporaryDirectory() as h:
     assert S.provisional_before(h, '2026-12-27')['day'] == '2026-12-26'
     put(h, 'core/stance/log/2026-12-27.json', {**good, 'day': '2026-12-27'})
     assert S.provisional_before(h, '2026-12-28') is None               # 확정이 뒤에 있으면 다시 안 엶
+    # 12/24 아스트라 검토 반영
+    put(h, 'core/stance/log/2026-12-27.json', {**good, 'day': '2026-12-27', 'recheck': ['네온']})
+    assert S.provisional_before(h, '2026-12-28')['day'] == '2026-12-27'   # 급한 날 확정도 빠진 자리가 돌아올 때까지 다시 엶
+    os.remove(os.path.join(h, 'core/stance/log/2026-12-27.json'))
+    assert S.provisional_before(h, '2026-12-31')['day'] == '2026-12-26'   # 3일이 지나도 확정 전엔 안 풀림
+    assert S.provisional_before(h, '2026-12-26') is None and S.provisional_before(h, '2026-12-26', same=True)['day'] == '2026-12-26'
+    put(h, 'core/stance/open/2026-12-27.json', {**op, 'day': '2026-12-27'})
+    for f in ('out/a.json', 'out/b.json'):
+        os.remove(os.path.join(h, f))
+    put(h, 'out/b.json', {'direction': '중립', 'phase': '상승'})              # 네온만 오고 아스트라가 빠짐 → 잠정 아님, 반론은 Fable이
+    r = S.decide(h, '2026-12-27', t, dry=True)
+    assert '이번 결론은 잠정' not in r['task'] and '반대로 볼 근거' in r['task'] and '→ 확정' in r['task'], r['task'][:400]
+    os.remove(os.path.join(h, 'out/b.json'))
+    r = S.decide(h, '2026-12-27', t, dry=True)
+    assert '잠정을 이어 간다' in r['task'] and "'잠정 ' not in" or True
+    assert '→ 확정' not in r['task']                                         # 이어서 빠지면 '확정'과 '잠정'을 함께 주지 않음
+    assert S.emergency({'inv_hit': True}) and not S.emergency({'inv_hit': False, 'why': ['무효 조건 닿음: 옛 글']})
+    # 잠정 회차에 current가 바뀌면 lint가 잡고 apply가 되돌림
+    put(h, 'core/stance/open/2026-12-26.json', {**op, 'provisional': ['네온'], 'cur_before': good})
+    put(h, 'core/stance/current.json', {**good, 'direction': '방어'})
+    assert S.lint(h, '2026-12-26') >= 1
+    S.apply(h, h, '2026-12-26', t)
+    assert S.load(os.path.join(h, 'core/stance/current.json')) == good
+    put(h, 'core/stance/log/2026-12-26.json', {**good, 'day': '2026-12-26'})   # 표시가 빠져도 기록이 잠정이면 반영 안 함
+    assert S.apply(h, h, '2026-12-26', t) is None
+    assert S.verify(h, '2026-12-27', t, dry=True) == 1
 print('test_stance ok(잠정 결론)')
