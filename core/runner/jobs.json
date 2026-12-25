@@ -4157,7 +4157,8 @@
    "mem_mb": 450,
    "mem_src": "추정(크롬 한 창)",
    "need_1201": "아니오",
-   "note": "12/22 금융 일감 20261221-2040: 금융 탭 카드 수(projects.json)·상태 글 ↔ 일정과 발행 자료로 계산한 기대"
+   "note": "12/22 금융 일감 20261221-2040: 금융 탭 카드 수(projects.json)·상태 글 ↔ 일정과 발행 자료로 계산한 기대",
+   "stay_server": "집 PC에 playwright 없음(12/25 큰 자리 진단)"
   },
   {
    "name": "fin-watch",
@@ -5151,7 +5152,9 @@
    "mem_src": "추정 100~250MB",
    "vars": {
     "BACKUP_KEEP_DAYS": "1"
-   }
+   },
+   "starve_min": 1500,
+   "starve_why": "12/25 큰 자리 진단: heavy·250MB·우선 0이라 09:00 미룸이 풀린 뒤에도 하루 종일 져서 그날 백업이 안 됨"
   },
   {
    "name": "backup-drive",
@@ -7153,7 +7156,8 @@
     "message": "실행기 자체 기록 {kst_hm}(서버 runner-journal)",
     "theirs": true
    },
-   "note": "12/23 금융 신선도: 08:35 뒤 허브 쪽 작업(타점·시장국면·저울·레이더)이 차례에 안 오르는 까닭을 실행기 자체 기록으로 봄. 깨울 때만(core/runner/kick/runner-journal.txt). 긴 글자(키 꼴)·key=값은 가림."
+   "note": "12/23 금융 신선도: 08:35 뒤 허브 쪽 작업(타점·시장국면·저울·레이더)이 차례에 안 오르는 까닭을 실행기 자체 기록으로 봄. 깨울 때만(core/runner/kick/runner-journal.txt). 긴 글자(키 꼴)·key=값은 가림.",
+   "stay_server": "서버 journal을 읽는 작업이라 서버에서만 됨(12/25 큰 자리 진단)"
   },
   {
    "name": "seoks-fg",
@@ -8264,7 +8268,8 @@
    "mem_src": "추정",
    "note": "12/24 석스님 \"쌓이는 이유는 정해져 있으니 코드화 시켜서 자동으로 비우는 방법\": 원인마다 규칙(core/ops/offload.json, core/storage/README.md 1-1절)을 매시간 돌림. 오래 걸릴 수 있어 허브 공용 사본 잠금을 쥐지 않게 ops 사본으로 · 12/19 전략실 — nova 편지 20261217-2030(석스님 12/17 \"필요없는건 바로바로 정리 … 50% 넘으면 드라이브 백업\"): 50% 넘으면 하루 한 번 48시간 지난 임시 파일 정리·조사(disk_survey.json)·backup-drive 깨우기. 옛 줄: O-hq-서버공간(12/3 선생님 '이 공간을 효율적으로'): 매시 df — 80% 휴대폰 한 줄(하루 한 번), 90% 72시간 지난 임시 파일 자동 정리 + core/signal/hq/inbox 즉시 편지(하루 한 번). 목표 60% 아래. 괜찮을 땐 6시간마다만 기록 · 12/22: 87%인데 09:13 칸이 밀려 안 돎 — 우선 9·90분 굶음 방지(몇 초짜리)",
    "priority": 9,
-   "starve_min": 90
+   "starve_min": 90,
+   "stay_server": "집 PC(윈도우)에 fcntl이 없어 실패(12/25 큰 자리 진단)"
   },
   {
    "name": "dg-key-retry",
@@ -10239,7 +10244,8 @@
      ]
     }
    ],
-   "note": "12/22 매매 일기: 장부 wealth/diary/log.jsonl(화면 /wealth/diary/와 텔레그램 PB가 적은 것, wealth-book이 옮김)을 20·60거래일 뒤 시장과 견줘 채점 → scores.json. 규칙은 core/wealth/diary.py 머리. 거울은 wealth-book이 5분 안에 다시 만듦. 토큰 0, 출력에는 건수만"
+   "note": "12/22 매매 일기: 장부 wealth/diary/log.jsonl(화면 /wealth/diary/와 텔레그램 PB가 적은 것, wealth-book이 옮김)을 20·60거래일 뒤 시장과 견줘 채점 → scores.json. 규칙은 core/wealth/diary.py 머리. 거울은 wealth-book이 5분 안에 다시 만듦. 토큰 0, 출력에는 건수만",
+   "stay_server": "집 PC(윈도우)에 fcntl이 없어 실패(12/25 17:21, 큰 자리 진단)"
   },
   {
    "name": "wealth-port-sync",

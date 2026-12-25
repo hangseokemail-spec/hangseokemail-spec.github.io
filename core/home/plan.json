@@ -460,8 +460,8 @@
    "private": false
   },
   "ui-probe-market": {
-   "pc": true,
-   "why": "",
+   "pc": false,
+   "why": "집 PC에 playwright 없음(12/25 큰 자리 진단)",
    "private": false
   },
   "fin-watch": {
@@ -841,8 +841,8 @@
    "private": false
   },
   "runner-journal": {
-   "pc": true,
-   "why": "",
+   "pc": false,
+   "why": "서버 journal을 읽는 작업이라 서버에서만 됨",
    "private": false
   },
   "seoks-fg": {
@@ -999,8 +999,8 @@
    "private": false
   },
   "disk-watch": {
-   "pc": true,
-   "why": "",
+   "pc": false,
+   "why": "12/25 큰 자리 진단: 집 PC(윈도우)에 fcntl이 없어 실패 → 되찾기 되풀이",
    "private": true,
    "pool": true,
    "ledger": true
@@ -1218,8 +1218,8 @@
    "private": true
   },
   "wealth-diary": {
-   "pc": true,
-   "why": "",
+   "pc": false,
+   "why": "12/25 큰 자리 진단: 집 PC(윈도우)에 fcntl이 없어 17:21 실패",
    "private": true
   },
   "wealth-port-sync": {
