@@ -415,7 +415,9 @@
    },
    "where": "server",
    "note": "새 판 3번(12/2): SEC 공시 → 사건(8-K 실적·10-Q·10-K·Form 4), 새 실적이 나온 회사만 companyfacts → 분기 지표(capex·매출·영업현금흐름·재고·RPO). 06:42 = 장 마감 뒤 실적, 22:30 = 미국 낮 공시 · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
-   "cron_why": "12/25 게시판 스레드: 장중 공시도 — 02:30 한 번 더(40분 한도·180MB라 장중 한 번만)"
+   "cron_why": "12/25 게시판 스레드: 장중 공시도 — 02:30 한 번 더(40분 한도·180MB라 장중 한 번만)",
+   "starve_min": 180,
+   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞"
   },
   {
    "name": "feed-macro",
@@ -1236,7 +1238,9 @@
    "where": "server",
    "where_why": "가벼움",
    "mem_mb": 30,
-   "mem_src": "추정"
+   "mem_src": "추정",
+   "home_first": true,
+   "home_why": "12/25 10:5x 서버 작은 자리 밀림(49개) — 키·서버 풀이 필요 없는 가벼운 작업은 집 PC 먼저(석스님 \"켜져있는 컴 우선\")"
   },
   {
    "name": "core-fresh",
@@ -1582,7 +1586,9 @@
     "message": "석스 콜 장중 재료 {kst_date} {kst_hm}(서버)",
     "theirs": true
    },
-   "note": "석스님 12/23 05:13 '석스콜 종목들 시세가 하루 단위면 안되고 그것보다는 짧아야' — 어제까지의 합계를 적어 두면 화면(pb/live.js)이 1~2분마다 받는 시세로 답을 다시 계산. ta-build(06:50·07:55)·fund-daily·pb-board 뒤. 점수판의 답을 되살리지 못하면 앞 파일을 두고 실패로 끝남. 손 실행 core/runner/kick/pb-live.txt"
+   "note": "석스님 12/23 05:13 '석스콜 종목들 시세가 하루 단위면 안되고 그것보다는 짧아야' — 어제까지의 합계를 적어 두면 화면(pb/live.js)이 1~2분마다 받는 시세로 답을 다시 계산. ta-build(06:50·07:55)·fund-daily·pb-board 뒤. 점수판의 답을 되살리지 못하면 앞 파일을 두고 실패로 끝남. 손 실행 core/runner/kick/pb-live.txt",
+   "home_first": true,
+   "home_why": "12/25 10:5x 서버 작은 자리 밀림(49개) — 키·서버 풀이 필요 없는 가벼운 작업은 집 PC 먼저(석스님 \"켜져있는 컴 우선\")"
   },
   {
    "name": "pb-board",
@@ -4735,7 +4741,9 @@
     "reads": [
      "us_equity"
     ]
-   }
+   },
+   "starve_min": 120,
+   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -4879,7 +4887,9 @@
    "note": "O-hq-무료원천3(12/3 선생님 05:12 \"1번 바로 진행해\"): 미국 재무부 FiscalData DTS operating_cash_balance(키 없음) → TGA 닫는 잔고 일별(10억 달러) core/series/tga_daily.json(2015~, 12/3 실행기가 백필해 둠 — 이 작업은 마지막 날 −14일부터 증분). 서버 /srv/seoks/data/macro/tga/ 90일. 실패해도 끝 상태 0(status.json에 오류). 풍향계 순유동성 일별판 그림자 재료(O-seoks-무료원천그림자). DTS는 미 동부 다음 영업일 16시쯤 올라옴 → 06:40 본판, 19:40 다시(늦게 올라온 날 줍기 — 둘 다 돌아도 호출 3번)",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "starve_min": 180,
+   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞"
   },
   {
    "lane": "signal",
@@ -5816,7 +5826,9 @@
     "covered_by": [
      "prices-daily"
     ]
-   }
+   },
+   "starve_min": 120,
+   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -5965,7 +5977,9 @@
    "where_why": "공개 미리보기 t.me/s/getfeed — 로그인 없음, 가벼움",
    "mem_mb": 30,
    "mem_src": "추정",
-   "note": "선생님 11/29 '텔레그램에서 받아보자'. 글은 비공개 seoks-ledger reports/telegram/getfeed/<날짜>.jsonl, 리포트 링크는 links.json · 12/24 석스님 \"시간을 전체적으로 당겨\": 시각 ['17 * * * *'](21시 무거운 작업 몰림 앞으로)"
+   "note": "선생님 11/29 '텔레그램에서 받아보자'. 글은 비공개 seoks-ledger reports/telegram/getfeed/<날짜>.jsonl, 리포트 링크는 links.json · 12/24 석스님 \"시간을 전체적으로 당겨\": 시각 ['17 * * * *'](21시 무거운 작업 몰림 앞으로)",
+   "home_first": true,
+   "home_why": "12/25 10:5x 서버 작은 자리 밀림(49개) — 키·서버 풀이 필요 없는 가벼운 작업은 집 PC 먼저(석스님 \"켜져있는 컴 우선\")"
   },
   {
    "name": "tg-getfeed-pdf",
@@ -7651,7 +7665,9 @@
    ],
    "after_why": "12/24 전략실(편지 20261224-1001): cron 06:36·07:50이 아침 내내 밀려 13~16시에 돎 → 시세 풀 뒤에 바로, cron은 안전망",
    "priority": 9,
-   "priority_why": "12/25 B 실행기(실적 흐름 아침 확인, PR 346): prices-daily 뒤 바로 돌게 했어도(12/24 after) 우선순위가 없고 아침 순서 목록 밖이라 09:22까지 못 돎 — 목록의 macro-cmdty 뒤에 넣고 9"
+   "priority_why": "12/25 B 실행기(실적 흐름 아침 확인, PR 346): prices-daily 뒤 바로 돌게 했어도(12/24 after) 우선순위가 없고 아침 순서 목록 밖이라 09:22까지 못 돎 — 목록의 macro-cmdty 뒤에 넣고 9",
+   "starve_min": 120,
+   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞"
   },
   {
    "lane": "signal",
@@ -16333,7 +16349,9 @@
    "where": "server",
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "12/19 earnings 편지(20:58 서버 작업 3건) — 석스님 20:35 \"이건 해야 하는 거니까 그냥 하면 됨\", 20:38 \"삼성전자는 dart에서 받으면 됨 … 우리나라 기업은 다 거기 있음\": core/radar/kr_fin.py(OpenDART fnlttSinglAcntAll 1순위 + 네이버 증권 분기 재무 1% 대조, 키 이름 DART_API_KEY는 dart_pull·stock-fund와 같은 서버 비밀값). 레이더 티커 꼬리 .KS·.KQ + SKHY→000660 → core/radar/kr_fin.json → v3/gen.py가 4분기 넘으면 보통 회사 페이지로. 하루 두 번(07:20·19:50), 지금 한 번(once), 분기보고서 마감 무렵(2·5·8·11월 중순)엔 하루 4번으로 늘릴 수 있음. 끝나면 radar-rebuild after에 kr-fin:changed"
+   "note": "12/19 earnings 편지(20:58 서버 작업 3건) — 석스님 20:35 \"이건 해야 하는 거니까 그냥 하면 됨\", 20:38 \"삼성전자는 dart에서 받으면 됨 … 우리나라 기업은 다 거기 있음\": core/radar/kr_fin.py(OpenDART fnlttSinglAcntAll 1순위 + 네이버 증권 분기 재무 1% 대조, 키 이름 DART_API_KEY는 dart_pull·stock-fund와 같은 서버 비밀값). 레이더 티커 꼬리 .KS·.KQ + SKHY→000660 → core/radar/kr_fin.json → v3/gen.py가 4분기 넘으면 보통 회사 페이지로. 하루 두 번(07:20·19:50), 지금 한 번(once), 분기보고서 마감 무렵(2·5·8·11월 중순)엔 하루 4번으로 늘릴 수 있음. 끝나면 radar-rebuild after에 kr-fin:changed",
+   "starve_min": 180,
+   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞"
   },
   {
    "name": "radar-api-card-1219b",
