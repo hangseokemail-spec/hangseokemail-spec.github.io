@@ -154,8 +154,11 @@ def top100(hub, ledger):
     d, names = load(hub, 'core/data/analyst_view.json'), set((((load(hub, 'core/share/board.json') or {}).get('apps') or {}).get('top100') or {}).get('names') or [])
     if not d or not d.get('data') or not names:
         return None
-    day = d['at'][:10]
-    px = {r['t']: r.get('price') for r in (load(hub, 'fund/index.json') or {}).get('rows') or []}
+    fund = load(hub, 'fund/index.json') or {}
+    old, day = d['at'][:10], max(d['at'][:10], str(fund.get('price_d') or '')[:10])          # 의견과 주가 가운데 나중 날짜로 적는다
+    if (dt.date.fromisoformat(day) - dt.date.fromisoformat(old)).days > 9:                   # 주가만 새것이고 의견이 묵었으면 적지 않는다
+        return None
+    px = {r['t']: r.get('price') for r in fund.get('rows') or []}
     deal, mem, rows = (load(hub, 'core/data/fh_insider.json') or {}).get('data') or {}, memory(hub, day), []
     score = lambda v: (v['buy'] - v['sell']) / v['n']  # noqa: E731
     for t, x in sorted(d['data'].items()):

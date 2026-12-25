@@ -167,6 +167,30 @@ def test_exam_does_not_leak():
     assert out[0] == out[1] and '마지막' not in ' '.join(out[0][1])
 
 
+def test_seats_by_first():
+    """앱을 나누고 자리를 주는 차례도 1차 점수로만"""
+    out = []
+    for flip in (1, -1):
+        c = {str(n): {'id': str(n), 'track': 'stock', 'first': {'ok': True, 'add': .01 * n, 'by': {'20': {'t': n}, '60': {'t': 2}}}, 'final': {'ok': True, 'add': .01 * n * flip, 'by': {'20': {'t': 5 * flip}, '60': {'t': 1}}}} for n in range(1, 5)}
+        find.assign({'cands': c})
+        out.append({k: v['apps'] for k, v in c.items()})
+    assert out[0] == out[1]
+
+
+def test_mended_answer_is_read_again():
+    import tempfile
+    old, find.BOX = find.BOX, tempfile.mkdtemp()
+    put = lambda s: open(f'{find.BOX}/gpt-20261226.json', 'w').write(s)  # noqa: E731
+    try:
+        book = {'cands': {}}
+        put('{"cands": [')
+        assert find.unread(book) and find.collect(book, '20261226') == 0 and not find.unread(book)          # 깨진 채로는 한 번만
+        put('{"cands": [{"track": "stock", "name": "a", "expr": "ret(c,33)"}]}')
+        assert find.collect(book, '20261226') == 1 and not find.unread(book) and not book['broken']
+    finally:
+        find.BOX = old
+
+
 def test_unlisted():
     import tempfile
     at, d = lambda t: dt.datetime.fromisoformat(t + '+09:00'), tempfile.mkdtemp()  # noqa: E731

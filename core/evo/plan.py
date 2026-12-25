@@ -32,12 +32,22 @@ WORD = {
     'exit3': '3% 빠지면 나오기', 'exit5': '5% 빠지면 나오기', 'exit8': '8% 빠지면 나오기', 'slow': '5% 빠지면 나와 천천히 돌아오기', 'turn': '꼭지 점수'}
 
 
+class Unread(ValueError):
+    """파일이 있는데 읽을 수 없음. '없음'이나 0개와 섞지 않는다"""
+
+
 def load(*p, empty=None):
+    """없으면 빈 것, 깨졌으면 Unread"""
     try:
         with open(os.path.join(*p), encoding='utf-8') as f:
             return json.load(f)
-    except (OSError, ValueError):
+    except OSError:
         return {} if empty is None else empty
+    except ValueError as e:
+        raise Unread(os.path.basename(p[-1])) from e
+
+
+UNREAD = {'name': '이 앱의 기록', 'state': '기록을 읽지 못함, 확인 필요', 'late': True, 'next': None, 'what': None}
 
 
 def lines(pattern):
@@ -81,7 +91,7 @@ def monthly(day, n):
 def title(app, gene, cands):
     """방법 하나를 사람이 읽을 이름으로"""
     w = gene['w']
-    word = lambda k: '지금 방법' if k == 'now' else '바꾸기 전 방법' if k == 'prev' else (cands.get(k[2:]) or {}).get('name', k) if k.startswith('x_') else WORD.get(f'{app}.{k}') or WORD.get(k) or k  # noqa: E731
+    word = lambda k: '지금 방법' if k == 'now' else '바꾸기 전 방법' if k == 'prev' else (cands.get(k[2:]) or {}).get('name', '새 기준') if k.startswith('x_') else WORD.get(f'{app}.{k}') or WORD.get(k) or k  # noqa: E731
     if gene['id'] == 'all':
         return WORD['all'] + ' 보기'
     keys = sorted(w, key=lambda k: -abs(w[k]))
@@ -97,7 +107,7 @@ def mark(v, need):
     if not v or not v.get('blocks'):
         return {'done': 0, 'need': need, 'say': '아직 결과 없음'}
     d = v.get('diff') or 0
-    return {'done': v['blocks'], 'need': need, 'diff': d, 'say': '지금보다 나음' if d > 0 else '지금보다 못함' if d < 0 else '지금과 같음'}
+    return {'done': v['blocks'], 'need': need, 'diff': d, 'say': ('지금보다 나음' if v.get('sure') else '지금보다 나음, 아직 확실하지 않음') if d > 0 else '지금보다 못함' if d < 0 else '지금과 같음'}
 
 
 def arena(hub, root, key, span, cands, today, shut):
@@ -106,10 +116,15 @@ def arena(hub, root, key, span, cands, today, shut):
     log = lines(os.path.join(root, 'log', key, '*.jsonl'))
     if not log:
         return {'rows': [], 'logged': 0, 'graded': 0}
-    how = span['how']
-    begin = max(log[0]['made'][:10], log[0]['asof'])
-    if how == 'time':
-        begin = log[WARM]['asof'] if len(log) > WARM else ahead(today, WARM + 1 - len(log), shut)
+    if not s.get('rows'):
+        raise Unread('status.json')                                 # 기록은 있는데 겨루기 결과가 없다
+    if s.get('since'):                                              # 규칙을 바꾼 앱은 새 답으로 적은 날부터 다시 센다
+        log = [x for x in log if x['asof'] >= s['since'][:10]]
+    begin = max(log[0]['made'][:10], log[0]['asof']) if log else today
+    if span['how'] == 'time' and len(log) <= WARM:
+        begin = ahead(log[-1]['asof'] if log else today, WARM + 1 - len(log), shut)
+    elif span['how'] == 'time':
+        begin = log[WARM]['asof']
     out, first = [], None
     for r in s.get('rows') or []:
         if r['id'] in KEEP:
@@ -118,13 +133,15 @@ def arena(hub, root, key, span, cands, today, shut):
         need = v.get('need') or (4 if span['span'] >= 40 or any(k.startswith('x_') for k in r['w']) else 6)
         out.append({'name': title(key, r, cands), 'state': '실전에서 겨루는 중', 'new': any(k.startswith('x_') for k in r['w']) or r.get('gen', 1) > 1, **mark(v, need)})
         gap = max(span['span'], 63) if key == 'guru' else span['span']                # 큰손의 공시는 석 달에 한 번
-        day = ahead(today if v.get('blocks') else begin, (need - v.get('blocks', 0) - 1) * gap + span['span'], shut)
+        left, last = max(0, need - v.get('blocks', 0)), v.get('last')
+        day = ahead(last, left * gap + span['span'], shut) if last else ahead(begin, (left - 1) * gap + span['span'], shut)      # 이미 지난 날을 빼지 않으면 날마다 하루씩 밀린다
+        day = sunday(max(day, today))                                                 # 바꾸는 일은 매달 첫 일요일에만 한다
         first = min(first or day, day)
     if s.get('lost'):
         out.append({'name': '바꾸기 전 방법', 'state': '기록이 끊김, 늦음', 'new': True, 'done': 0, 'need': None, 'say': '되돌릴 수 있게 다시 적어야 함', 'late': True})
     out.sort(key=lambda x: (-x['done'], -(x.get('diff') or 0), not x['new']))
     graded = s.get('graded') or 0
-    return {'rows': out, 'logged': len(log), 'graded': graded, 'dead': s.get('dead') or 0, 'first': first, 'grade': None if graded else ahead(begin, span['span'], shut), 'ready': len(s.get('ready') or [])}
+    return {'rows': out, 'logged': s.get('logged') or len(log), 'graded': graded, 'dead': s.get('dead') or 0, 'first': first, 'grade': None if graded else max(today, ahead(begin, span['span'], shut)), 'ready': len(s.get('ready') or [])}
 
 
 def hands(cfg, hub, ledger, today):
@@ -195,7 +212,7 @@ def pbrank(hub, today, shut):
     if not rows:
         return []
     return [{'name': f'펀더멘털과 타점을 섞는 비율 {len(rows)}가지', 'state': '실전에서 겨루는 중', 'new': True, 'done': n, 'need': 4, 'say': '아직 결과 없음' if not n else f"{sum((r.get('versus') or {}).get('r60', 0) > 0 for r in rows)}가지가 지금보다 나음",
-             'next': ahead(p.get('since') or today, 240, shut), 'what': '바꿀 수 있는 첫날'}]
+             'next': sunday(max(today, ahead(p.get('since') or today, 240, shut))), 'what': '바꿀 수 있는 첫날'}]
 
 
 def table(hub, ledger=None, now=None, history=()):
@@ -204,7 +221,13 @@ def table(hub, ledger=None, now=None, history=()):
     today = now.date().isoformat()
     cfg = load(HERE, 'plan_apps.json')
     S = cfg['shared']
-    book = load(hub, 'core/evo/find/book.json').get('cands') or {}
+    out, bad, torn = {}, [], False
+    try:
+        book = load(hub, 'core/evo/find/book.json').get('cands')
+        torn = not isinstance(book, dict)
+    except Unread:
+        torn = True
+    book = {} if torn else book
     shut = set((load(hub, 'core/calendar.json').get('us') or {}).get('closed') or {})
     spans, track = settings(hub)
     pub, prv = os.path.join(hub, 'core/evo'), os.path.join(ledger or '', 'wealth/evo')
@@ -213,15 +236,19 @@ def table(hub, ledger=None, now=None, history=()):
         if not c.get('first'):
             wait.setdefault(c['track'], []).append(c['name'])
     sat, sun, top = weekday(today, 5), weekday(today, 6), sunday(today)
-    out, bad = {}, []
     for app, c in cfg['apps'].items():
         try:
             out[app] = one(app, c, S, book, spans, track, wait, hub, ledger, pub, prv, today, shut, sat, sun, top, history)
         except Exception as e:  # noqa: BLE001 — 한 앱의 자료 모양이 바뀌어도 나머지는 보인다
             bad.append(app)
-            out[app] = {'judge': c.get('judge'), 'bad': f'기록을 읽지 못함({type(e).__name__})', 'cands': [], 'next': [], 'changed': []}
+            out[app] = {'judge': c.get('judge'), 'bad': f'기록을 읽지 못함({type(e).__name__})', 'cands': [dict(UNREAD)], 'next': [], 'changed': []}
+    if torn:
+        bad.append('book')
+        for x in out.values():
+            if 'waiting' in x:                                      # 새 기준을 찾는 앱은 후보가 0개인 것이 아니라 모르는 것이다
+                x['cands'].insert(0, {**UNREAD, 'name': '새로 찾은 기준'})
     return {'made': now.isoformat(timespec='minutes'), 'apps': out, 'bad': bad,
-            'sum': {'tried': sum(1 for c in book.values() if c.get('first')), 'passed': sum(1 for c in book.values() if (c.get('final') or {}).get('ok')), 'waiting': sum(map(len, wait.values())),
+            'sum': {**({'bad': '새 기준 장부를 읽지 못해 시험한 수를 알 수 없음'} if torn else {}), 'tried': sum(1 for c in book.values() if c.get('first')), 'passed': sum(1 for c in book.values() if (c.get('final') or {}).get('ok')), 'waiting': sum(map(len, wait.values())),
                     'live': sum(x.get('live_n', 0) for x in out.values()), 'late': sum(k.get('late', False) for x in out.values() for k in x['cands'])}}
 
 
@@ -296,7 +323,7 @@ def one(app, c, S, book, spans, track, wait, hub, ledger, pub, prv, today, shut,
     changed += [{'d': h['at'][:10], 'what': h['what']} for h in history if h.get('id') == app and h.get('kind') == '알림']
     seen, keep = set(), []
     for x in sorted(nxt, key=lambda x: x['d']):
-        if (x['d'], x['what']) not in seen:
+        if x['d'] >= today and (x['d'], x['what']) not in seen:
             seen.add((x['d'], x['what']))
             keep.append(x)
     r.update(cands=cands, live_n=sum(x['state'].startswith(('실전', '화면')) for x in cands), dropped=dead, logged=a.get('logged'), graded=a.get('graded'), next=keep[:6], changed=sorted(changed, key=lambda x: x['d'], reverse=True)[:5])
