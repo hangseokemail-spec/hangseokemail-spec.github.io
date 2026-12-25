@@ -890,7 +890,7 @@ def sync(L, hub, now=None, dry=False):
     P, new, held, opened, sp = take_answers(L, dry), [], {}, meetings(L), None      # own = 그 판단이 본 보유(회의면 회의를 연 때, 회의 밖이면 지금). 기록한 뒤의 거래를 이것에 견줌
     seeded = (B.load(pj(L, 'queue.json'), {}) or {}).get('items') or {} if ran(L) else None
     for a, p in (P.get('accounts') or {}).items():
-        if p.get('watch'):      # 추천을 내지 않고 지켜보기만 하는 계좌(새로 넣을 돈이 없음)
+        if p.get('watch'):      # 추천을 내지 않고 지켜보기만 하는 계좌
             continue
         mine = [r for r in log if r['account'] == a]
         got = newest(L, a, mine[-1]['jid'] if mine else '')
