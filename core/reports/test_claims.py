@@ -75,6 +75,24 @@ def test_astra():
     assert K.second('c', new, card, lambda *a: [{'n': 0, 'same': '예'}])[0]['take'] and not K.second('c', new, card, lambda *a: [{'n': 0, 'same': '아니오'}])[0]['take'] and not K.second('c', new, card, lambda *a: [])[0]['take']
 
 
+def test_astra2():
+    """두 번째 점검에서 뚫린 것"""
+    def why(line, what, v, u, ko, per='2026년 3분기', thesis='요지', **k):
+        c = {'date': '2026-12-20', 'thesis': thesis, 'tickers': ['AAA'], 'nums': [{'id': 'n1', 'what': what, 'value': v, 'unit': u, 'period': per, 'kind': 'actual', 'ko': ko, 'verified': True}]}
+        return K.judge(x(line=line, **{'on': 'AAA', **k}), c, ['AAA'], '', '2026-12-25').get('code') or ''
+    assert '부호' in why('영업이익률은 +12%다.', '영업이익률', '-12', '%', '영업이익률 -12%') and '부호' in why('영업이익률은 -12%다.', '영업이익률', '12', '%', '영업이익률 12%')
+    assert why('영업이익률이 12% 적자를 냈다.', '영업이익률', '-12', '%', '영업이익률 -12%') == '' and '단위' in why('영업이익률은 12%p다.', '영업이익률', '12', '%', '영업이익률 12%')
+    assert '옮김' in why('매출이 12% 늘었다.', '매출 증가율', '12', '%', '매출 12% 증가', thesis='분기 매출이 12% 늘었다.')
+    for say in ('사라.', '사세요.', '팔아라.', '파십시오.'):
+        assert '팔라는' in why(f'매출이 12% 줄었지만 지금 이 주식을 {say}', '매출 증감률', '-12', '%', '매출 12% 감소'), say
+    assert not K.TRADE.search('일자리 12만 개가 사라졌다. 회사라고 다르지 않다.')
+    assert why('채권의 공정가치 평가손실은 12억원에 그쳤다.', '채권 공정가치 평가손실', '12', '억원', '평가손실 12억원') == '' and why('영업 마진은 12%다.', '영업이익률', '12', '%', '영업이익률 12%') == ''
+    assert why('미국 10년물 국채금리는 4%다.', '미국 10Y 국채금리', '4', '%', '국채금리 4%', per='2026-11', on=K.MARKET, topic='금리·물가') == ''
+    assert K.house(['삼성증권']) == '증권사'
+    y = {'on': ['AAA'], 'line': 'ㄱ', 'nums': [], 'take': True, 'kind': '사실', 'lean': '좋게'}
+    assert not K.second('c', [y], {}, lambda *a: [{'n': 0, 'same': '아니오'}, {'n': 0, 'same': '예'}])[0]['take']
+
+
 def test_until():
     with tempfile.TemporaryDirectory() as top:
         K.write(os.path.join(top, 'data/TSM.json'), {'meta': {'next_earn': '2027-01-14'}})
@@ -158,18 +176,20 @@ def test_run():
         assert priv['cards']['20261222-aaaaaa']['fail'] == K.MAXTRY and len(priv['rows']) == 3, '못 물으면 앞의 줄을 지우지 않고, 세 번까지만 다시 묻는다'
         assert not priv['ok'] and '세 번' in priv['bad'] and all(p.get('off') for p in K.lane().items(L)), '카드가 바뀌었는데 다시 못 봤으면 옛 줄을 가리고, 실패를 정상으로 적지 않는다'
         assert K.todo(L, NOW + dt.timedelta(days=1), priv)[0], '이튿날 한 번 더 묻는다'
-        open(os.path.join(L, 'share/reports.json'), 'w').write('{"rows": [')
-        try:
-            go()
-            raise AssertionError('깨진 장부를 덮어썼다')
-        except SystemExit:
-            assert open(os.path.join(L, 'share/reports.json')).read() == '{"rows": ['
+        for broken in ('{"rows": [', '[]', 'false', '{}'):
+            open(os.path.join(L, 'share/reports.json'), 'w').write(broken)
+            try:
+                go()
+                raise AssertionError('깨진 장부를 덮어썼다')
+            except SystemExit:
+                assert open(os.path.join(L, 'share/reports.json')).read() == broken
 
 
 if __name__ == '__main__':
     test_judge()
     test_twist()
     test_astra()
+    test_astra2()
     test_until()
     test_sides()
     test_tag()
