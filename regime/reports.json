@@ -1,6 +1,6 @@
 {
  "rules": "regime-reports/1",
- "made": "2026-12-25T14:07:38+09:00",
+ "made": "2026-12-25T20:21:44+09:00",
  "asof": "2026-12-24",
  "ok": true,
  "none_against": false,
@@ -39,7 +39,7 @@
  },
  "watch": null,
  "trial": {
-  "start": null,
+  "start": "2026-12-24",
   "done": 0,
   "of": 6,
   "mean": null,
