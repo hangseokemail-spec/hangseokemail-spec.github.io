@@ -1,11 +1,11 @@
 {
  "rules": "evo/2",
- "made": "2026-12-25T10:01:32+09:00",
+ "made": "2026-12-25T11:09:16+09:00",
  "apps": {
   "brief": {
    "name": "석스 브리프",
    "what": "소식 고르기와 순서",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-25",
    "logged": 4,
    "graded": 0,
@@ -558,7 +558,7 @@
   "radar": {
    "name": "실적 레이더",
    "what": "발표한 회사의 판정",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-25",
    "logged": 4,
    "graded": 0,
@@ -773,7 +773,7 @@
   "etf": {
    "name": "액티브 ETF",
    "what": "여러 운용사가 함께 든 회사의 순서",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-24",
    "logged": 3,
    "graded": 0,
@@ -925,7 +925,7 @@
   "ports": {
    "name": "추천 포트",
    "what": "담은 회사의 비중",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-25",
    "logged": 4,
    "graded": 0,
@@ -1203,7 +1203,7 @@
   "chart": {
    "name": "차트",
    "what": "매수·매도 판정",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-24",
    "logged": 4,
    "graded": 0,
@@ -1528,7 +1528,7 @@
   "stance": {
    "name": "대세 협의체",
    "what": "시장 방향",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-24",
    "logged": 4,
    "graded": 0,
@@ -1764,7 +1764,7 @@
   "criteria": {
    "name": "판단 기준",
    "what": "안전층에서 나오고 들어가는 때",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-24",
    "logged": 4,
    "graded": 0,
@@ -2022,7 +2022,7 @@
   "wind": {
    "name": "증시 풍향계",
    "what": "시장 점수",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-24",
    "logged": 4,
    "graded": 0,
@@ -2208,6 +2208,179 @@
       "by": [],
       "sure": false,
       "need": 6,
+      "better": false
+     }
+    }
+   ]
+  },
+  "top100": {
+   "name": "기업 TOP100",
+   "what": "증권가 의견을 보는 법",
+   "today": "적음",
+   "asof": "2026-12-23",
+   "logged": 1,
+   "graded": 0,
+   "generation": 1,
+   "alive": 8,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 0.93,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 0.28,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.06,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "skill",
+     "w": {
+      "skill": 1.0
+     },
+     "gen": 1,
+     "same": 0.18,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "turn",
+     "w": {
+      "turn": 1.0
+     },
+     "gen": 1,
+     "same": 0.04,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "room",
+     "w": {
+      "room": 1.0
+     },
+     "gen": 1,
+     "same": 0.06,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "inside",
+     "w": {
+      "inside": 1.0
+     },
+     "gen": 1,
+     "same": 0.1,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "mem": 1.0,
+      "skill": 1.0,
+      "turn": 1.0,
+      "room": 1.0,
+      "inside": 1.0
+     },
+     "gen": 1,
+     "same": 0.11,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "sure": false,
+      "need": 4,
       "better": false
      }
     }
