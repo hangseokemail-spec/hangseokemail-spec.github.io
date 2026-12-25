@@ -5,6 +5,7 @@ import os
 import tempfile
 
 import effect as E
+E.MOVED = {}                                # 여기서는 두 앱을 모두 시험한다
 
 NOW = '2026-12-24T09:00:00+09:00'
 
