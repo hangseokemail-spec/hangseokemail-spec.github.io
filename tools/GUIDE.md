@@ -85,6 +85,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 과학 | nova | Nova | /nova/ | 금 22:00(`publishAt`) | Nova 예약(nova 저장소) |
 | 과학 | bioinfo | 바이오인포 매뉴얼 | /bioinfo-manual/ | 언제든(수업용 실습 매뉴얼 20주제, 104단계마다 영상·시뮬레이터 22종, 물어보기 단추 — 12/4 등록 편지로 명부·숫자 갱신) | bioinfo-manual 저장소 |
 | AI | aimanual | AI 잘 쓰는 법 | /ai-manual/ | 언제든(카드 49장·원칙·프롬프트 350개·매뉴얼) | ai-manual 저장소(2026-12-24 옛 `ai-guide/`와 합침. `/ai-guide/`는 새 앱으로 이어 주기만 함) |
+| 서재 | reading | 독서기록장 | https://book.seoks.app/ (AWS 서버) | 언제든(아이디로 들어감) — `static`, `lock`. 그림은 `icons/tile/reading.webp`와 길게 서는 책등 `reading-long.webp`(12/25 14:56 석스님 "길게") | 아이 앱 개발팀. 서버 book.service(18430), 코드는 비공개 |
 | 서재 | workroom | AI 작업실 | /workroom/ | 언제든(잠김 — 실적 레이더·자산관리사와 같은 비밀번호 `/api/radar/login`, 기기 1년. 아이패드 가로 한 장, 상태는 서버 `workroom-state`가 `core/workroom/build_state.py`로 2분마다 — 공개 허브 기록만) — `static`, `noAI`, 표지 `icons/workroom-cover.webp`(Higgsfield, lock) | 프로젝트 「워크 스페이스 구축」(이 저장소 `workroom/`·`core/workroom/`). 12/18 등록. 머리에 '‹ 가판대' 링크가 있어 떠 있는 단추 없음 |
 | (폐간) | question | Seok's Question | (없음 — /question/·/curious/는 홈으로 302) | — | **2026-11-29 선생님 결정으로 폐간**(토큰이 많이 든다고 하심, 12:51 "호기심 탭 없애주고.. 가판대에서 질문 다 지워줘. 이거 폐간") — projects.json에서 호기심 탭·카드를 뺌(summaries.json 줄은 기록으로 둠), `curious/` 지움, 배포 묶음 `CLOSED`(core/tools/deploy_cf.py)로 주소 닫음. 허브 `question/` 폴더는 지우지 않음(선생님 몫) — 주문 O-hq-질문폐간 |
 | 사람 | gyeol | 결 | /gyeol/ | 언제든(성향 검사 도구 — 3.11: 내 결·관계·'미래 엿보기'(오늘·주·달·2027 총평), 해석 먼저·근거는 접기) | gyeol 저장소(계정 B 프로젝트 '결', 12/4 등록 편지). AI 풀이는 앱 서버 결 AI 중계(gyeol-ai, 127.0.0.1:8820, 서버는 앱 몫) |

@@ -27,6 +27,7 @@
 | 18400 | 127.0.0.1 | 꼬옥! 이불공방(kkook.service) | 게임 개발팀 | 12/24 v1.1.0. 기록 /opt/game/kkook/data, 주소 kkook.3-34-169-45.sslip.io, DNS 뒤 kkook.seoks.app |
 | 18410 | 127.0.0.1 | 우르릉 사냥단(ururung.service) | 게임 개발팀 | 12/24 v0.5. 기록 /opt/game/ururung/data, 주소 ururung.seoks.app, 임시 ururung.3-34-169-45.sslip.io |
 | 18420 | 127.0.0.1 | 종이비행단(plane.service) | 게임 개발팀 | 12/25 v1.0.0. 기록 /opt/game/plane/data, 주소 plane.seoks.app, 임시 plane.3-34-169-45.sslip.io |
+| 18430 | 127.0.0.1 | 독서기록장(book.service) | 아이 앱 개발팀 | 12/25 v1. 주소 book.seoks.app, 설치 /opt/book, 매시 37분 book-drive.timer가 드라이브로 사본을 보냄 |
 | 18080 | — | caddy `http_port` 설정값 | — | 80을 피하려는 전역 설정(지우지 않는다) |
 
 - `game.seoks.app`(12/24)은 포트를 쓰지 않는다. Caddy가 `/opt/game/<게임 id>/www`를 경로마다 내보낸다. 이 주소 아래에 서버 프로그램이 붙는 게임이 생기면 게임마다 포트를 따로 적는다.
