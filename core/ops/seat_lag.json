@@ -1,117 +1,111 @@
 {
- "at": "2026-12-25T19:39+09:00",
+ "at": "2026-12-25T19:41+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 29,
+ "waiting": 30,
  "late": [
   {
    "job": "radar-ko",
    "why": "watch",
    "since": "2026-12-12T09:41+09:00",
-   "min": 19317
+   "min": 19319
   },
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7908
+   "min": 7910
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7758
+   "min": 7761
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 963
+   "min": 966
   },
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-25T10:55+09:00",
-   "min": 523
-  },
-  {
-   "job": "wealth-council-gemini",
-   "why": "cron",
-   "since": "2026-12-25T11:38+09:00",
-   "min": 480
+   "min": 525
   },
   {
    "job": "egzion-pickle",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 480
+   "min": 482
   },
   {
    "job": "freeze",
    "why": "cron",
    "since": "2026-12-25T11:44+09:00",
-   "min": 475
+   "min": 477
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-25T11:46+09:00",
-   "min": 473
+   "min": 475
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-25T12:30+09:00",
-   "min": 428
+   "min": 431
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T13:43+09:00",
-   "min": 355
+   "min": 357
   },
   {
    "job": "stock-data",
    "why": "watch",
    "since": "2026-12-25T14:27+09:00",
-   "min": 311
+   "min": 314
   },
   {
    "job": "regime-reports",
    "why": "queue",
    "since": "2026-12-25T15:36+09:00",
-   "min": 242
+   "min": 245
   },
   {
    "job": "wealth-diary",
    "why": "cron",
    "since": "2026-12-25T17:21+09:00",
-   "min": 137
+   "min": 139
   },
   {
    "job": "macro-eia",
    "why": "cron",
    "since": "2026-12-25T17:28+09:00",
-   "min": 130
+   "min": 132
   },
   {
    "job": "gemchat-push",
    "why": "watch",
    "since": "2026-12-25T18:29+09:00",
-   "min": 69
+   "min": 71
   },
   {
    "job": "pb-evo",
    "why": "after",
    "since": "2026-12-25T18:44+09:00",
-   "min": 55
+   "min": 57
   },
   {
    "job": "radar-briefs",
    "why": "watch",
    "since": "2026-12-25T19:03+09:00",
-   "min": 35
+   "min": 37
   }
  ],
  "letter_at": "2026-12-25T18:56+09:00"
