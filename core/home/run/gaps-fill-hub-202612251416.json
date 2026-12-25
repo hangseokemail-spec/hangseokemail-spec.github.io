@@ -1,0 +1,9 @@
+{
+ "job": "gaps-fill-hub",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/series/registry.json,core/agents/tasks/out/20261209-gem-gaps-*"
+ ],
+ "at": "2026-12-25T14:17:58+09:00"
+}
