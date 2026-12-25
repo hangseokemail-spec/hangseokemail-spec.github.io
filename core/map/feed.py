@@ -106,7 +106,7 @@ def collect(hub, ledger, repos, st, hist, now):
     # 매크로 뷰
     for r in rows(os.path.join(ledger, 'wealth/bigview/view_log.jsonl')):
         ax = view_name(ledger, r.get('key'))
-        add('v|%s|%s|%s|%s' % (r.get('day'), r.get('key'), r.get('from'), r.get('to')), r.get('at') or '%sT12:00+09:00' % r.get('day'), '뷰', 'future', '%s: %s → %s' % (ax, pct(r.get('from')), pct(r.get('to'))), ' '.join(x for x in (r.get('why'), r.get('src') and '본 것: %s' % r['src']) if x), r.get('by'), None, True)
+        add('v|%s|%s|%s|%s' % (r.get('day'), r.get('key'), r.get('from'), r.get('to')), r.get('at') or '%sT12:00+09:00' % r.get('day'), '뷰', 'future', '%s: %s → %s' % (ax, pct(r.get('from')), pct(r.get('to'))), ' '.join(x for x in (r.get('why'), r.get('src') and '본 것: %s' % (r['src'].get('from') if isinstance(r['src'], dict) else r['src'])) if x), r.get('by'), None, True)
 
     # 추천. 사실만 적는다
     g = {}

@@ -256,10 +256,15 @@ def bigview(hub, ledger, now):
         late, near = V.due(v, now.date())
     except Exception as e:  # noqa: BLE001 뷰가 깨져도 노선도는 나간다
         return dict(live=False, axes=[], bad=type(e).__name__)
-    axes = [dict(id=a['id'], name=a['name'], where=a['where'], money=a['money'], traces=a['traces'],
-                 parts=[dict(t=p['claim'], p=p['p'], why=p.get('why_none'), at=p['checked'], late='%s#%s' % (a['id'], p['id']) in late) for p in a['parts']],
+    axes = [dict(id=a['id'], name=a['name'], where=a['where'], money=a['money'], traces=a['traces'], say=a.get('say'), why=a.get('why') or [], against=a.get('against') or [],
+                 parts=[dict(k='%s#%s' % (a['id'], p['id']), t=p['claim'], p=p['p'], why=p.get('why_none'), at=p['checked'], late='%s#%s' % (a['id'], p['id']) in late) for p in a['parts']],
                  wrong=[{k: x.get(k) for k in ('if', 'by', 'hit')} for x in sorted(a['wrong'], key=lambda x: x['by'])]) for a in v['axes']]
-    return dict(live=bool(v.get('locked')), line=v['line'], axes=axes, late=len(late), near=len(near), bad=None)
+    try:
+        day = V.feed(ledger, now)   # 날마다 무엇을 보고 뷰가 바뀌었나
+    except Exception as e:  # noqa: BLE001 날마다의 기록이 깨져도 축은 보인다
+        print('매크로 뷰의 날마다 기록: %s %s' % (type(e).__name__, e), file=sys.stderr)
+        day = dict(days=[], log=[], bad=True)
+    return dict(live=bool(v.get('locked')), line=v['line'], say=v.get('say'), floor=v.get('floor'), differ=v.get('differ') or [], day=day, axes=axes, late=len(late), near=len(near), bad=None)
 
 
 def plan(hub, ledger, now, hist):
