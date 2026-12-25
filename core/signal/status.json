@@ -1,19 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T18:45:23+09:00",
+ "updated": "2026-12-25T19:03:10+09:00",
  "letters": {
-  "core/b/inbox/20261225-1325-금융-침투율-다.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T13:23:34+09:00",
-   "not_before": "2026-12-25T13:24:34+09:00",
-   "note": "1분 간격"
-  },
-  "core/signal/a-takeover/inbox/20261225-1325-game-구구탑-3D-새-몸-넷.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T13:44:23+09:00"
-  },
   "core/signal/design/inbox/20261225-1327-a-takeover-구구탑-3D-마지막-묶음-고친-것.md": {
    "app": "design",
    "status": "no-route",
@@ -441,6 +429,16 @@
    "at": "2026-12-25T18:45:23+09:00",
    "not_before": "2026-12-26T00:05:00+09:00",
    "note": "하루 상한 40"
+  },
+  "core/signal/a-takeover/inbox/20261225-1859-game-구구탑-3D-달토끼-새-머리.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T19:03:10+09:00"
+  },
+  "core/signal/design/inbox/20261225-1857-a-takeover-구구탑-3D-1층-고친-그림-다섯-장.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T19:03:10+09:00"
   }
  }
 }
