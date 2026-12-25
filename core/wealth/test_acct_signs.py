@@ -36,36 +36,44 @@ def board(day, **d):
 step = lambda t, d: A.shift(d, 'US')   # noqa: E731
 
 
-def play(*days, rule=frozenset(), cut='2026-12-18'):
+D_ = ['2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28']      # 금 월 화 수 목 (금요일은 성탄절) 월
+
+
+def play(*days, rule=frozenset(), cut='2026-12-18', px=None):
     q = {}
     for i, (day, d) in enumerate(days):
-        b = board(day, **d) if isinstance(day, str) else {**board('', **d), 'apps': {'pb': {'asof': day[0]}, 'ta': {'asof': day[1]}, 'fund': {'asof': day[0]}}}
-        S.apps(q, 'a1', {'AAA'}, b, NOW + dt.timedelta(hours=i), W.put, say, NM, rule, 'r1', cut, step)
+        S.apps(q, 'a1', {'AAA'}, board(day, **d), NOW + dt.timedelta(hours=i), W.put, say, NM, rule, 'r1', cut, step, lambda t, d: (px or {}).get(d))
     return q
 
 
-UP, DOWN = {'pb': 'up', 'ta': 'up', 'fund': 'up'}, {'pb': 'down', 'ta': 'down', 'fund': 'up'}
-D_ = ['2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28']      # 금 월 화 수 목 (금요일은 성탄절) 월
+UP, DOWN = {'pb': 'up', 'ta': 'up', 'fund': 'up'}, {'pb': 'down', 'ta': 'up', 'fund': 'down'}
+FLAT, ROSE = dict.fromkeys(D_, 10.0), {d: 10.0 + i for i, d in enumerate(D_)}
+CALL = 'app-call:AAA'
 ok('회의가 본 자료에서 이미 나빴던 답은 기준으로만', not wait(play((D_[0], DOWN), (D_[1], DOWN), (D_[2], DOWN))))
-ok('처음 봤을 때 나빠도 회의 뒤의 자료면 두 거래일째에 바로', not wait(play((D_[1], DOWN))) and wait(play((D_[1], DOWN), (D_[2], DOWN))) == {'app-down:AAA': 'now'})
+ok('처음 봤을 때 나빠도 회의 뒤의 자료면 두 거래일째에 바로', not wait(play((D_[1], DOWN))) and wait(play((D_[1], DOWN), (D_[2], DOWN))) == {CALL: 'now'})
 ok('하루만 나빠졌다가 돌아오면 열지 않음', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], UP), (D_[3], DOWN))))
 ok('같은 날 자료를 여러 번 읽어도 하루', not wait(play((D_[0], UP), *[(D_[1], DOWN)] * 5)))
-ok('두 거래일 이어지면 바로', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN))) == {'app-down:AAA': 'now'})
-ok('쉬는 날을 사이에 두고 이어진 것도 이어진 것', wait(play((D_[3], UP), (D_[4], DOWN), (D_[5], DOWN), cut=D_[3])) == {'app-down:AAA': 'now'})
+ok('두 거래일 이어지고 주가가 오르지 않았으면 바로', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), px=FLAT)) == {CALL: 'now'})
+ok('그동안 주가가 올랐으면 토요일', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), px=ROSE)) == {CALL: 'week'})
+ok('주가를 모르면 비싸진 것으로 짐작하지 않음', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), px={D_[2]: 9})) == {CALL: 'now'})
+ok('견주는 주가는 마지막으로 괜찮았던 날의 것', wait(play((D_[0], UP), (D_[1], UP), (D_[2], DOWN), (D_[3], DOWN), px={D_[0]: 5, D_[1]: 12, D_[3]: 10})) == {CALL: 'now'})
+ok('쉬는 날을 사이에 두고 이어진 것도 이어진 것', wait(play((D_[3], UP), (D_[4], DOWN), (D_[5], DOWN), cut=D_[3])) == {CALL: 'now'})
 ok('사이가 빈 두 날은 이어진 것이 아님', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[4], DOWN))) and not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], {'ta': 'down'}), (D_[3], DOWN))))
-ok('두 앱의 자료가 같은 날일 때만 셈', not wait(play((D_[0], UP), ((D_[2], D_[1]), DOWN), ((D_[2], D_[2]), DOWN), ((D_[3], D_[2]), DOWN))) and wait(play((D_[0], UP), ((D_[2], D_[1]), DOWN), ((D_[2], D_[2]), DOWN), ((D_[3], D_[3]), DOWN))))
 ok('묵은 자료가 다시 와도 세지 않음', not wait(play((D_[0], UP), (D_[2], DOWN), (D_[1], DOWN))))
 ok('타점만 나빠지면 열지 않음', not wait(play((D_[0], UP), (D_[1], {**UP, 'ta': 'down'}), (D_[2], {**UP, 'ta': 'down'}))))
-ok('저울만 나빠지면 토요일', wait(play((D_[0], UP), (D_[1], {**UP, 'fund': 'down'}), (D_[2], {**UP, 'fund': 'down'}))) == {'app-value:AAA': 'week'})
+ok('타점이 없어도 석스 콜만으로 엶', wait(play((D_[0], {'pb': 'up'}), (D_[1], {'pb': 'down'}), (D_[2], {'pb': 'down'}))) == {CALL: 'now'})
+ok('석스 콜과 저울이 함께 나빠져도 한 번만', list(wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN)))) == [CALL])
+ok('석스 콜이 다루지 않는 회사는 저울로 봄', wait(play((D_[0], {'fund': 'up'}), (D_[1], {'fund': 'down'}), (D_[2], {'fund': 'down'}))) == {'app-value:AAA': 'now'})
 ok('거둔 답은 바뀐 것이 아님', not wait(play((D_[0], UP), (D_[1], {'ta': 'down'}), (D_[2], {'ta': 'down'}))))
-r_ = frozenset({('pb', 'AAA'), ('ta', 'AAA')})
-ok('계산법이 바뀌어 나빠진 답으로는 열지 않음', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), rule=r_)))
-ok('하나라도 회사 사정이면 엶', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), rule=frozenset({('pb', 'AAA')}))))
-ok('이번에 달라진 앱의 답이 계산법 때문이면 열지 않음', not wait(play((D_[0], {**UP, 'pb': 'down'}), (D_[1], DOWN), (D_[2], DOWN), rule=frozenset({('ta', 'AAA')}))))
-q_ = {'a1|earn:AAA:x': {'val': 1, 'state': '끝', 'when': 'now', 'found': NOW.isoformat(), 'sig': {'t': 'AAA'}}}
-for d_, x_ in ((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN)):
-    S.apps(q_, 'a1', {'AAA'}, board(d_, **x_), NOW, W.put, say, NM, frozenset(), 'r1', D_[0], step)
-ok('실적으로 회의를 연 회사라도 두 앱이 함께 나빠지면 바로', wait(q_) == {'app-down:AAA': 'now'})
+ok('계산법이 바뀌어 나빠진 답으로는 열지 않음', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), rule=frozenset({('pb', 'AAA')}))))
+q_ = play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), (D_[3], UP), (D_[4], UP), (D_[5], DOWN))
+ok('좋아졌다가 하루 나빠진 것은 새 신호가 아님', len(wait(q_)) == 1 and q_['a1|' + CALL]['val'] == 1)
+tb = lambda d, day=D_[4]: board(day, ta=d)      # noqa: E731
+ok('살 때 타점이 나쁘면 조심스럽게, 좋으면 강하게', S.tone([('AAA', 0, 20)], tb('down'), D_[4])['AAA']['lv'] == '조심스럽게' and S.tone([('AAA', None, 20)], tb('up'), D_[4])['AAA']['lv'] == '강하게')
+ok('팔 때는 거꾸로', S.tone([('AAA', 20, 0)], tb('down'), D_[4])['AAA'] == {'side': '매도', 'lv': '강하게', 'line': '차트로도 위험 구간입니다.'} and S.tone([('AAA', 20, 10)], tb('up'), D_[4])['AAA']['lv'] == '조심스럽게')
+ok('사고팔 것이 없거나 묵은 타점이면 말하지 않음', S.tone([('AAA', 19, 20)], tb('down'), D_[4]) == {} and S.tone([('AAA', 0, 20)], tb('down'), D_[5]) == {} and S.tone([('AAA', 0, 20)], {}, D_[4]) == {})
+u_ = {d: (c, 0, 100) for d, c in zip(['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22'], [101, 99, 101, 99, 98, 101, 102])}
+ok('S&P 500 200일선: 이틀 연속만 세고, 다시 이틀 위로 올라와야 꺼짐', A.under200(u_) == [('2026-12-18', True), ('2026-12-22', False)] and A.under200({k: v for k, v in u_.items() if k != '2026-12-18'}) == [])
 mv = [{'n': 1, 'app': 'ta', 'on': 'AAA', 'turn': True, 'rule': '판'}, {'n': 2, 'app': 'ta', 'on': 'AAA', 'turn': True}, {'n': 3, 'app': 'pb', 'on': 'AAA', 'turn': True, 'rule': '판'}, {'n': 4, 'app': 'pb', 'on': 'AAA', 'turn': False}]
 ok('마지막으로 방향이 바뀐 줄만 봄', S.ruled({'moves': mv}) == {('pb', 'AAA')} and S.ruled(None) == set())
 
