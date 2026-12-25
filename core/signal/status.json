@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-26T07:15:45+09:00",
+ "updated": "2026-12-26T08:29:34+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-1836-game-구구탑-3D-가온-달토끼-sprint-넣음.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T18:37:51+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261225-1845-game-구구단-풍선-레이저-물수제비-의견.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T18:44:28+09:00"
-  },
   "core/b/inbox/20261225-1843-A한도-vooy-take.md": {
    "app": "b",
    "status": "deferred",
@@ -480,6 +470,19 @@
    "at": "2026-12-26T07:15:45+09:00",
    "not_before": "2026-12-28T20:00:00+09:00",
    "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261226-0828-경보-브리프-brief-lock.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-26T08:29:34+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261226-0810-A한도-fin-etf.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-26T08:29:34+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk4up1B74b4fsnro4vU"
   }
  }
 }
