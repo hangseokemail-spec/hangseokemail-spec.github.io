@@ -813,7 +813,7 @@ function 배우기(L){
 }
 const 취향몫 = (w, L) => { const b = 엔진.점수(칸으로(w), L.T).by; return b.종류 + b.작가; };
 /* 칸마다 열 편. 규칙의 자리부터 채우되 닮은 작품은 뒤로 밀고, 다섯째 자리에 취향 밖 작품 한 편을 둔다 */
-function 새고르기(sec, good, all, pins, L){
+function 새고르기(sec, good, all, pins, L, reference){
   const rules = (D.rules || {})[sec] || [], G = new Set(good.map(c => c.id)), 맞 = (b, g) => matchRule(W[b.w.id], g.match);
   const list = all.map(c => ({w: 칸으로(W[c.id]), sc: c.adj * 20, c})), 취 = Object.fromEntries(list.map(b => [b.w.id, 취향몫(W[b.w.id], L)]));
   const 한도 = (b, out, 느슨) => !(b.w.by && out.filter(o => o.w.who.some(n => b.w.who.includes(n))).length >= 2) && (느슨 || rules.every(g => !맞(b, g) || out.filter(o => 맞(o, g)).length < g.max));
@@ -830,7 +830,7 @@ function 새고르기(sec, good, all, pins, L){
   }
   뽑기(out, list, {이름: "점수", 맞나: b => G.has(b.w.id)}, TOP_N, 한도); 뽑기(out, list, {이름: "점수", 맞나: b => G.has(b.w.id), 느슨: 1}, TOP_N, 한도); 뽑기(out, list, {이름: "점수", 느슨: 1}, TOP_N, 한도);
   const 밖것 = out.find(o => o.자리 === "취향 밖"), 나머지 = out.filter(o => o !== 밖것).sort((a, b) => b.sc - a.sc).map(o => o.w.id);
-  if (밖것){ 나머지.splice(SHOW_N - 1, 0, 밖것.w.id); S.explore[sec] = 밖것.w.id; }
+  if (밖것){ 나머지.splice(SHOW_N - 1, 0, 밖것.w.id); if (!reference) S.explore[sec] = 밖것.w.id; }
   return 나머지;
 }
 function 뽑기(out, list, z, n, 한도){ // 이미 고른 것까지 견주어 engine.js로 하나씩 더한다
@@ -839,6 +839,245 @@ function 뽑기(out, list, z, n, 한도){ // 이미 고른 것까지 견주어 e
     if (!r) return; r.원.자리 = z.이름; out.push(r.원);
   }
 }
+const VIDEO_CREATOR_VETO = true;
+const videoSection = sec => SEC[sec]?.kind === "video";
+function videoBelongs(w, sec){
+  const o = w?.origin;
+  if (!w?.video || !videoSection(sec) || w.section !== sec || !o || o.hold || !o.original || !o.id ||
+      (w.tmdb && w.tmdb !== o.id) || !Array.isArray(o.countries) || !o.countries.length ||
+      !/^[a-z]{2,3}$/.test(o.lang) || ["xx","und","mul"].includes(o.lang)) return false;
+  if (!o.countries.every(c=>typeof c==="string" && /^[A-Z]{2}$/.test(c))) return false;
+  const kr = o.lang === "ko", movie = o.kind === "movie";
+  if (o.format && (["tvSpecial","tvEpisode","tvShort"].includes(o.format) ||
+      ["tvSeries","tvMiniSeries"].includes(o.format) === movie)) return false;
+  if (!movie && o.kind !== "tv" || w.medium !== (movie ? "영화" : "드라마") && w.medium !== "애니메이션") return false;
+  if (o.primary && (o.primary === "한국") !== kr) return false;
+  return o.countries.some(c => (c === "KR") === kr)
+    && sec === (kr ? "k" : "f") + (movie ? "movie" : "drama");
+}
+function videoCreators(w){
+  if (Array.isArray(w.creators)) return [...new Set(w.creators
+    .filter(p=>p?.id && (p.role==="director" || p.role==="writer")).map(p=>p.id))];
+  const text = (w.author || "").trim();
+  if (/^(원제|TMDB)/.test(text)) return [];
+  const names = new Set();
+  const add = s => s.split(/[·,\/]/).map(n => n.trim()).filter(Boolean).forEach(n => names.add(n));
+  // 앞쪽 공동 감독, '이름 연출·이름 극본', '방송사 · 배우 · 극본 이름'을 구별한다.
+  const directors = text.match(/^([^·,]+(?:[·,]\s*[^·,]+)*)\s+감독(?:\s|$)/);
+  if (directors && !/\s·\s/.test(directors[1])) add(directors[1]);
+  for (const part of text.replaceAll("연출·극본","극본").split(/\s*·\s*/)){
+    const m = part.match(/^(?:감독|연출|극본|각본|작가)\s+(.+)$/) || part.match(/^(.+?)\s+(?:감독|연출|극본|각본|작가)$/);
+    if (m) add(m[1]);
+  }
+  return [...names];
+}
+// 분류가 누락된 재빌드에서는 같은 기기에서 검증한 동일 판만 복구한다.
+// 식별용 포스터 경로와 작품 메타데이터만 보관한다. 별점·취향과 분리한다.
+const videoData=new WeakMap();
+function checkVideoData(){
+  if (videoData.has(D)) return videoData.get(D);
+  const key="dangol.video.origins.v1", saved=store.get(key)||{}, next={};
+  let missing=0,reused=0;
+  for (const w of D.works){
+    if (!w.video) continue;
+    const old=saved[w.id], edition=JSON.stringify([w.title,w.year,w.medium,w.tmdb||null,w.poster]);
+    if (!w.origin && w.poster && old?.edition===edition && old.origin && videoBelongs({...w,origin:old.origin},old.section)){
+      w.origin=old.origin; w.section=old.section; reused++;
+    }
+    if (videoBelongs(w,w.section)){
+      if (w.poster) next[w.id]={edition,origin:w.origin,section:w.section};
+    } else if (!w.origin?.hold) missing++;
+  }
+  if (Object.keys(next).length) store.set(key,next);
+  const state={missing,reused,empty:missing>0 && !D.works.some(w=>w.video && videoBelongs(w,w.section))};
+  videoData.set(D,state); return state;
+}
+function showVideoNotice(){
+  const {missing,reused}=checkVideoData();
+  const note=[missing ? "제작국·원어 확인이 필요한 "+missing+"편은 추천에서 뺐어요. 자료가 갱신되면 다시 열어 주세요." : "",
+    reused ? "이 기기에서 앞서 분류를 확인한 "+reused+"편을 불러왔어요." : ""].filter(Boolean);
+  if (note.length) $("#board").insertAdjacentHTML("afterbegin",'<p class="pnote" role="status" style="padding:14px var(--side) 0">'+note.join(" ")+'</p>');
+}
+
+// #520의 태그 벡터·별점·감쇠 계산을 영상 기록으로만 학습한다.
+// 여러 역할로 참여한 사람도 한 작품에서 한 번만 배우도록 인물 키를 분리한다.
+// 공통 엔진의 종류 계산과 같은 벡터에서 0인 성분만 생략한다.
+const videoVectors=new WeakMap();
+function videoVector(w){
+  if (videoVectors.has(w)) return videoVectors.get(w);
+  const box=칸으로(w), keys=[], weights=[];
+  box.m.forEach((weight,i)=>{if (weight){ keys.push(i); weights.push(weight); }});
+  const value={box:{...box,m:weights},keys};
+  videoVectors.set(w,value);return value;
+}
+function tagScore(w,t,m){
+  const {box,keys}=videoVector(w);
+  return 엔진.점수(box,{...t,m:keys.map(i=>m[i])}).by.종류;
+}
+function videoCenter(t){
+  // 태그 신호 중앙값을 바탕점에 맞춰 높은 별점이 몰려도 백분율이 포화되지 않게 한다.
+  const a=D.works.filter(w=>w.video && videoBelongs(w,w.section)).map(w=>tagScore(w,t,t.m)).sort((a,b)=>a-b);
+  if (!a.length) return 0;
+  return Math.max(0,(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2);
+}
+function videoLearn(){
+  checkVideoData();
+  const events=[], seen=new Set(), dislikes=new Map();
+  for (const [id,r] of Object.entries(S.ratings)){
+    const w=W[id];
+    if (!w?.video || !r || r.deleted) continue;
+    if (r.status==="skip"){ if (!activeRating(id)) continue; }
+    else seen.add(w.ip);
+    if (r.status!=="skip" && 싫음(r)) for (const key of videoCreators(w)){
+      if (!dislikes.has(key)) dislikes.set(key,new Set());
+      dislikes.get(key).add(w.ip||id);
+    }
+    if (r.status==="read" && !r.stars) continue;
+    const k=r.status==="dismissed" ? "no" : r.status==="skip" ? "skip" : "read";
+    events.push({w:칸으로(w),k,s:k==="read" && r.stars!==3 ? r.stars : undefined,u:r.at});
+  }
+  const opts={...단골값,반응:{...단골값.반응,no:-1,skip:SKIP_SIG}};
+  const tags=Object.keys(태그번), answers=tags.map(t=>clamp(basePref(t),-1,1));
+  const notes=tags.map(()=>0);
+  for (const n of S.talk.notes) if (!n.off) for (const [list,sign] of [[n.more,1],[n.less,-1]]){
+    for (const key of list||[]) tags.forEach((t,i)=>{ if (t.includes(key)) notes[i]+=sign*.35; });
+  }
+  const m=answers.map((x,i)=>clamp(x+notes[i],-1,1));
+  const trained=엔진.배움(events,{m},Date.now(),opts);
+  const people=new Map();
+  for (const {w,e,g} of trained.ev){
+    if (!g || e.k==="skip") continue;
+    for (const key of videoCreators(W[w.id])){
+      const p=people.get(key)||{sum:0,weight:0};
+      p.sum+=g;p.weight+=Math.abs(g);people.set(key,p);
+    }
+  }
+  const prior=opts.물음권/(opts.물음권+trained.n);
+  return {trained,center:videoCenter(trained),answers:answers.map(x=>x*prior),notes:m.map((x,i)=>(x-answers[i])*prior),
+    people,seen,bad:new Map([...dislikes].map(([k,v])=>[k,v.size])),cache:new Map(),lists:new Map()};
+}
+function videoScore(w,L){
+  const v=L.video;
+  if (v.cache.has(w.id)) return v.cache.get(w.id);
+  const people=videoCreators(w),by=people.map(k=>v.people.get(k)).filter(Boolean);
+  const person=by.reduce((s,p)=>s+p.sum/(.5+p.weight),0)/Math.max(1,by.length);
+  const tags=m=>tagScore(w,v.trained,m);
+  const answer=tags(v.answers),talk=tags(v.notes),total=tags(v.trained.m);
+  const extras=scoreExtras(w,0),s=단골값.기울기;
+  // 기여도는 #520의 pct 변환 전 취향 원점수다. 최종 %는 한 번만 변환한다.
+  const parts={기본:단골값.바탕,눈금:-s*v.center,답변:s*answer,평가:s*(total-answer-talk),창작자:s*단골값.작가*person,대화:s*talk,기타:extras};
+  const raw=Object.values(parts).reduce((a,b)=>a+b,0);
+  const avoid=videoVector(w).keys.some(i=>v.trained.m[i]<-.1);
+  const item={raw,parts,people,avoid};
+  v.cache.set(w.id,item);return item;
+}
+function videoAllowed(w,sec,L,filter=false){
+  if (!videoBelongs(w,sec) || !ageOK(w) || w.dated || w.read && !MEMBER ||
+      activeRating(w.id) || L.video.seen.has(w.ip)) return false;
+  if (filter && (GENRE_ONLY[S.vf.genre] && !GENRE_ONLY[S.vf.genre].includes(sec) || !vfMatch(w))) return false;
+  return !VIDEO_CREATOR_VETO || !videoScore(w,L).people.some(n => L.video.bad.get(n)>=2);
+}
+function videoPool(sec,L,filter=false){
+  return D.works.filter(w => videoAllowed(w,sec,L,filter)).map(w => {
+    const {raw,people,avoid} = videoScore(w,L);
+    return {id:w.id,raw,people,avoid,key:rankKey(w,raw)};
+  });
+}
+function videoQuota(){
+  const names = new Map(), ips = new Set();
+  return c => {
+    const ip = W[c.id].ip;
+    if (ips.has(ip) || c.people.some(n => names.get(n)>=2)) return false;
+    ips.add(ip); for (const n of c.people) names.set(n,(names.get(n)||0)+1);
+    return true;
+  };
+}
+// 공통 엔진의 중복·유사도 감점과 묶음 규칙을 유지한다. 배우는 한도에 포함하지 않는다.
+function videoTen(sec,L,filter=false,fresh=false){
+  const salt=S.videoRoll?.[sec];
+  const signature=JSON.stringify([sec,filter&&S.vf.genre,filter&&S.vf.ott,!!fresh,salt?.seed,salt?.week]);
+  const cache=L.video.lists;
+  if (cache.has(signature)) return cache.get(signature);
+  const pool=videoPool(sec,L,filter),past=S.history.filter(h=>h.id!==roundId());
+  const recent=fresh?[]:past.slice(-3),since=past.at(-1)?.ver || past.at(-1)?.id?.slice(1) || "";
+  const roll=salt?.week===roundId() && salt.genre===(filter?S.vf.genre:"") && salt.ott===(filter?S.vf.ott:"") ? salt : null;
+  let seed=roll?.seed||1;
+  const jitter=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)*.3;
+  const appeared=(h,id)=>h.sections[sec]?.some(x=>x.id===id);
+  const chosen=new Set(MEMBER?[]:D.chosen||[]);
+  for (const c of pool){
+    const hits=recent.filter(h=>appeared(h,c.id)).length;
+    const repeats=c.people.length ? recent.filter(h=>h.sections[sec]?.some(x=>
+      x.id!==c.id && W[x.id]?.video && videoCreators(W[x.id]).some(n=>c.people.includes(n)))).length : 0;
+    const rotation=fresh?0:-ROT_PEN*hits-.2*repeats-(recent.length&&appeared(recent.at(-1),c.id)?LAST_PEN:0)
+      +(!hits&&past.some(h=>appeared(h,c.id))?COMEBACK:0);
+    c.adj=c.key+rotation+(W[c.id].added>since?NEW_BONUS:0)+(chosen.has(W[c.id].title)?CHOSEN_BONUS:0)
+      +(roll?jitter()-(roll.prev.includes(c.id) ? .65 : 0):0);
+  }
+  pool.sort((a,b)=>a.raw-b.raw||b.adj-a.adj);
+  const size=pool.length<5?0:Math.max(1,Math.min(Math.ceil(pool.length/3),pool.length-9));
+  const pin=c=>!MEMBER && PIN.has(c.id);
+  const outside=new Set(pool.slice(0,size).filter(c=>!pin(c)));
+  const rules=filter?[]:D.rules?.[sec]||[], match=(b,g)=>matchRule(W[b.c.id],g.match);
+  const list=pool.map(c=>{
+    const box=칸으로(W[c.id]);
+    // 닮음의 이진 특징만 전달한다. 모든 후보 쌍의 긴 영벡터 순회를 피한다.
+    const o=videoVector(W[c.id]).keys;
+    return {c,w:{id:c.id,key:box.key,by:c.people[0],o},sc:c.adj*20};
+  }).sort((a,b)=>b.sc-a.sc);
+  const slots=[{이름:"고정",n:Math.min(9,list.filter(b=>pin(b.c)).length),맞나:b=>pin(b.c),느슨:1}];
+  const exploreValue=b=>{
+    const c=b.c,q=videoQuality(W[c.id]);
+    return .3*q.rev+.1*q.pop-.2*pct(c.raw)+20*(c.adj-c.key)
+      -(c.avoid?200:0)-(/[가-힣]/.test(W[c.id].title)?0:100);
+  };
+  slots.push({이름:"탐색",n:1,맞나:b=>outside.has(b.c),값:exploreValue,느슨:1});
+  const preferred=b=>chosen.has(W[b.c.id].title)||pct(b.c.raw)>=55;
+  const regular=b=>!outside.has(b.c);
+  const allowed=(b,out,loose)=>!b.c.people.some(n=>out.filter(x=>x.c.people.includes(n)).length>=2)
+    && (loose||rules.every(g=>!match(b,g)||out.filter(x=>match(x,g)).length<g.max));
+  for(const g of rules){
+    for(const good of [true,false]) slots.push({이름:g.name,n:g.min,맞나:b=>regular(b)&&match(b,g)&&(!good||preferred(b)),rule:g});
+  }
+  slots.push({이름:"선호",n:10,맞나:b=>regular(b)&&preferred(b)},
+    {이름:"점수",n:10,맞나:regular,느슨:1},{이름:"추가 탐색",n:1,맞나:b=>outside.has(b.c),느슨:1});
+  // 앞서 채운 묶음별 자리를 중복 집계하지 않는다.
+  const out=[];
+  for (const z of slots){
+    if (out.length>=TOP_N) break;
+    const n=z.rule ? z.n-out.filter(x=>match(x,z.rule)).length : z.n;
+    if (n>0) 뽑기(out,list,z,n,allowed);
+  }
+  const extra=out.find(b=>b.자리==="탐색");
+  const ids=out.filter(b=>b!==extra).sort((a,b)=>b.sc-a.sc).map(b=>b.c.id);
+  if (extra) ids.splice(SHOW_N-1,0,extra.c.id);
+  const result={ids,explore:extra?.c.id,pool};
+  cache.set(signature,result);return result;
+}
+function videoShelf(sec,L,fresh=false,save=true){
+  if (checkVideoData().empty) return [];
+  const {ids,explore} = videoTen(sec,L,false,fresh || S.history.some(h=>h.id===roundId() && h.fresh));
+  const top = ids.slice(0,SHOW_N), bench = ids.slice(SHOW_N);
+  if (S.shown[sec]?.join()!==top.join() || S.bench[sec]?.join()!==bench.join() || S.explore[sec]!==explore){
+    S.shown[sec]=top; S.bench[sec]=bench;
+    if (explore) S.explore[sec]=explore; else delete S.explore[sec];
+    if (save) saveState();
+  }
+  return ids;
+}
+function rerollVideo(sec,L){
+  if (checkVideoData().empty){ toast("영상 분류 자료가 갱신되면 다시 열어 주세요."); return; }
+  const {genre,ott}=S.vf, filter=!!(genre||ott);
+  const {ids}=videoTen(sec,L,filter);
+  S.videoRoll ||= {};
+  S.videoRoll[sec]={week:roundId(),genre,ott,prev:ids.slice(0,SHOW_N),
+    seed:Math.floor(Math.random()*4294967296)};
+  if (!filter) videoShelf(sec,L);
+  saveState(); renderAll();
+  const n=videoTen(sec,L,filter).ids.length;
+  toast(n<TOP_N ? `이 조건에 맞는 작품은 ${n}편이에요.` : `${SEC[sec].name} 칸을 다시 골랐어요.`);
+}
+
 function learn(){
   const L = {tag:{}, author:{}, ip:{}};
   for (const id in S.ratings){
@@ -854,15 +1093,22 @@ function learn(){
     for (const t of n.more || []) L.tag[t] = (L.tag[t] || 0) + 0.35;
     for (const t of n.less || []) L.tag[t] = (L.tag[t] || 0) - 0.35;
   }
-  return 배우기(L);
+  배우기(L);
+  let video;
+  Object.defineProperty(L,"video",{get(){return video ??= videoLearn();}});
+  return L;
 }
 function learnedTag(tag, L){
   let v = 0;
   for (const k in L.tag){ if (k === tag || (k.length > 1 && tag.includes(k)) || (tag.length > 1 && k.includes(tag))) v += L.tag[k]; }
   return clamp(v, -1.2, 1.2);
 }
-function rawScore(w, L){
+function rawScore(w, L, bookReference=false){
+  if (w.video && !bookReference) return videoScore(w,L).raw;
   let raw = 단골값.바탕 + 단골값.기울기 * 취향몫(w, L) + (L.ip[w.ip] || 0) * 0.5;
+  return scoreExtras(w,raw);
+}
+function scoreExtras(w,raw){
   if (w.checked) raw += 0.05;
   const pk = !MEMBER && (PICK[w.id] || NOTE[w.id]);
   if (pk) raw += (pk.badge === "찰떡" || pk.badge === "강력 추천" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1) * (PICK[w.id] ? 1 : 0.6);
@@ -913,7 +1159,37 @@ const isOut = (id, A) => !!A[id] || !!activeRating(id) || !!(W[id] && (W[id].dat
 const POOL_PCT = 62, TOP_N = 10, SHOW_N = 5;
 const TASTE_W = 0.6, REV_W = 0.3, POP_W = 0.1;  // 2026-12-03 선생님 답: 취향 60 · 평점 30 · 화제성 10
 const hasQ = w => w.rev != null || w.pop != null;
-function blend(w, raw){ return TASTE_W * pct(raw) + REV_W * (w.rev ?? 60) + POP_W * (w.pop ?? 50); }
+// 주간 수집이 빠진 빌드도 기한이 지난 값과 같이 처리한다.
+function weeklyQuality(w){
+  const {imdb,country,net}=w.weekly||{};
+  const current=date=>{
+    const elapsed=Date.now()-Date.parse(date+"T00:00:00+09:00");
+    return elapsed>=0 && elapsed<15*DAY;
+  };
+  const [day,r,n]=Array.isArray(imdb)?imdb:[];
+  const known=current(day) && Number.isFinite(r) && r>=1 && r<=10 && Number.isSafeInteger(n) && n>0;
+  const rev=known ? Math.round(70+(10*r-70)*n/(n+500)) : 70;
+  const valid=x=>x && current(x.week) && Number.isInteger(x.rank) && x.rank>=1 && x.rank<=10;
+  const kr=valid(country), world=valid(net);
+  // 차트 밖과 미수집은 중립. 같은 흥행을 한국과 세계에서 두 번 가산하지 않는다.
+  const pop=50+Math.max(kr?4*(11-country.rank):0,world?2*(11-net.rank):0);
+  return {rev,pop,known,kr:!!kr,world:!!world};
+}
+function weeklyDisplay(w){
+  const {rev,pop,known,kr,world}=weeklyQuality(w);
+  const {imdb,country,net}=w.weekly||{};
+  const lines=[known ? 'IMDb '+imdb[0]+' '+imdb[1]+'/10 ('+imdb[2].toLocaleString("ko-KR")+'표), 표본 보정 후 '+rev+'점' : '최근 평점 없음, 기준 70점'];
+  if (kr) lines.push('넷플릭스 한국 '+country.week+' '+country.rank+'위');
+  if (world) lines.push('넷플릭스 세계 '+net.category+' '+net.week+' '+net.rank+'위'+
+    (net.weekly_hours_viewed?' ('+net.weekly_hours_viewed.toLocaleString("ko-KR")+'시간)':''));
+  if (!kr&&!world) lines.push('확인된 주간 순위 없음, 기준 50점');
+  return {...w,rev,pop,scoreNote:lines.join(" · ")+" · Information courtesy of IMDb (https://www.imdb.com). Used with permission."};
+}
+const videoQuality = weeklyQuality;
+function blend(w, raw){
+  const q=w.video ? videoQuality(w) : w;
+  return TASTE_W * pct(raw) + REV_W * (q.rev ?? 60) + POP_W * (q.pop ?? 50);
+}
 function inPool(w, raw){ return (D.chosen || []).includes(w.title) || pct(raw) >= POOL_PCT; }
 function rankKey(w, raw){ return blend(w, raw) / 20; }
 /* ── 나이(2026-12-03 v2.2 선생님 지시): 첫 질문에서 초등·중고등·성인을 고르면 그 나이에 맞는 작품만 후보로 쓴다.
@@ -924,20 +1200,24 @@ const ageNum = w => w.age === "전체" ? 0 : parseInt(w.age, 10) || (w.video ? 1
 // 성인용 서가: 어린이 태그 작품은 후보로 쓰지 않는다
 const ageOK = w => !w.tags.includes("어린이");
 const ageLabel = w => w.age === "전체" ? "전체" : w.age ? `${w.age}세` : "";
-function candidates(sec, L, A, skip, filt){
+function candidates(sec, L, A, skip, filt, bookReference=false){
+  if (videoSection(sec) && !bookReference) return videoPool(sec,L).filter(c=>!skip.has(c.id)&&(!filt||filt(W[c.id]))).sort((a,b)=>b.key-a.key);
   const usedIp = new Set([...skip].map(id => W[id] && W[id].ip));
   return D.works
     .filter(w => w.section === sec && ageOK(w) && !ratedOut(w) && !(w.read && !MEMBER) && !w.dated && !activeRating(w.id) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip) && (!filt || filt(w)))
-    .map(w => { const raw = rawScore(w, L); return {id:w.id, raw, key: rankKey(w, raw)}; })
+    .map(w => { const raw = rawScore(w,L,bookReference);
+      const key=bookReference ? (TASTE_W*pct(raw)+REV_W*(w.rev??60)+POP_W*(w.pop??50))/20 : rankKey(w,raw);
+      return {id:w.id,raw,key}; })
     .sort((a,b) => b.key - a.key);
 }
 const pinsOf = (sec, A) => MEMBER ? [] : [...PIN].filter(id => W[id] && W[id].section === sec && !isOut(id, A));
-function otherShown(sec){
+function otherShown(sec,reference=S.bookLinks?.[S.history.at(-1)?.id]){
   const out = new Set();
-  for (const s of D.sections){ if (s.id !== sec) for (const id of (S.shown[s.id] || (D.picks[s.id] || []).map(p => p.id))) out.add(id); }
+  for (const s of D.sections){ if (s.id !== sec) for (const id of (reference?.[s.id] || S.shown[s.id] || (D.picks[s.id] || []).map(p => p.id))) out.add(id); }
   return out;
 }
 function shelfOf(sec, L, A){
+  if (videoSection(sec)) return videoShelf(sec,L).slice(0,SHOW_N);
   // 손으로 고른 추천이 바뀌면(다시 추천을 누르지 않은 칸만) 새 목록으로 맞추고, 새로 들어온 작품에 '새로' 표시
   const sig = (D.picks[sec] || []).map(p => p.id).join(",");
   S.picksSig = S.picksSig || {};
@@ -1023,24 +1303,51 @@ function pickTen(sec, good, all, pins){
   const adj = Object.fromEntries(all.map(c => [c.id, c.adj]));
   return pick.sort((a, b) => (adj[b] ?? -99) - (adj[a] ?? -99));
 }
-function weeklyShelf(sec, L, A, recent, sinceDate, fresh){
+function weeklyShelf(sec, L, A, recent, sinceDate, fresh, reference){
+  if (videoSection(sec) && !reference) return videoShelf(sec,L,fresh,false);
   const CH = new Set(MEMBER ? [] : D.chosen || []);
   const lr = recent[recent.length - 1], lastShelf = new Set(lr && lr.sections[sec] ? lr.sections[sec].map(x => x.id) : []);
   const seen = id => recent.reduce((k, r) => k + (r.sections[sec] && r.sections[sec].some(x => x.id === id) ? 1 : 0), 0);
   // 한 번 추천했다가 고르지 않은 작품도 버리지 않는다: 최근 3회차에 없었으면 조금 올려 다시 꽂는다(2026-12-03 선생님 지시)
   // 며칠 사이 보여 드린 작가의 다른 작품은 회차마다 4점(0.2×20)씩 뒤로
   const 작가본 = w => { const who = 칸으로(w).who; return who.length ? recent.reduce((k, r) => k + ((r.sections[sec] || []).some(x => x.id !== w.id && W[x.id] && 칸으로(W[x.id]).who.some(n => who.includes(n))) ? 1 : 0), 0) : 0; };
-  const ever = new Set(S.history.flatMap(h => (h.sections[sec] || []).map(x => x.id)));
-  const all = candidates(sec, L, A, otherShown(sec))
+  const ever = new Set(S.history.flatMap(h => reference && S.bookLinks?.[h.id]?.[sec] || (h.sections[sec] || []).map(x => x.id)));
+  const all = candidates(sec,L,A,otherShown(sec,reference),null,!!reference)
     .map(c => ({...c, adj: c.key + (CH.has(W[c.id].title) ? CHOSEN_BONUS : 0) + (W[c.id].added && W[c.id].added > sinceDate ? NEW_BONUS : 0)
       + (fresh ? 0 : - ROT_PEN * seen(c.id) - 0.2 * Math.min(3, 작가본(W[c.id])) - (lastShelf.has(c.id) ? LAST_PEN : 0) + (ever.has(c.id) && !seen(c.id) ? COMEBACK : 0))}))
     .sort((a, b) => b.adj - a.adj);
   const good = all.filter(c => CH.has(W[c.id].title) || pct(c.raw) >= 55);
-  return 새고르기(sec, good, all, pinsOf(sec, A), L);
+  return 새고르기(sec, good, all, pinsOf(sec, A), L, reference);
 }
+// #520은 지난주 영상과 원작이 같은 책을 뺀다. 이 비교에만 #520의 노출 ID를
+// 유지한다. 실제 영상 서가, 지난 추천, 대화에는 이 값을 표시하지 않는다.
+function bookReferences(L,A,recent,since,fresh){
+  const prev=S.bookLinks?.[S.history.at(-1)?.id]||{};
+  const refs=Object.fromEntries(secsOf("video").map(({id})=>[id,prev[id]||S.shown[id]||[]]));
+  const weeks=recent.map(h=>{
+    const sections={...h.sections};
+    for (const [sec,ids] of Object.entries(S.bookLinks?.[h.id]||{})) sections[sec]=ids.map(id=>({id}));
+    return {...h,sections};
+  });
+  for (const {id:sec} of secsOf("video")){
+    const ids=(!fresh&&!S.history.length)
+      ? candidates(sec,L,A,otherShown(sec,refs),null,true).map(c=>c.id)
+      : weeklyShelf(sec,L,A,weeks,since,fresh,refs);
+    refs[sec]=ids.slice(0,SHOW_N);
+  }
+  return refs;
+}
+
 function runRound(fresh){
+  checkVideoData();
   const rid = roundId();
-  if (!fresh && S.history.some(h => h.id === rid)) return null;
+  if (!fresh && S.history.some(h => h.id === rid)){
+    const L=learn();
+    S.bookLinks ||= {};
+    S.bookLinks[rid] ??= Object.fromEntries(secsOf("video").map(({id})=>[id,[...(S.shown[id]||[])]]));
+    for (const {id} of secsOf("video")) videoShelf(id,L);
+    return null;
+  }
   if (fresh) S.history = S.history.filter(h => h.id !== rid);
   const L = learn(), A = computeArchive();
   const first = !S.history.length;
@@ -1050,15 +1357,18 @@ function runRound(fresh){
   const rec = {id: rid, ver: (D.version || "").slice(0, 10), at: Date.now(), sections: {}, out: {}, bench: {}};
   let changed = 0;
   const score = id => pct(rawScore(W[id], L));
+  let refs;
   for (const s of D.sections){
     const sec = s.id;
-    const old = shelfOf(sec, L, A).slice();
+    if (videoSection(sec) && checkVideoData().empty){ rec.sections[sec]=[]; rec.bench[sec]=[]; rec.out[sec]=[]; continue; }
+    if (!refs && videoSection(sec)) refs=bookReferences(L,A,recent,sinceDate,fresh);
+    const old = videoSection(sec) ? (S.shown[sec]||[]).filter(id=>videoAllowed(W[id],sec,L)) : shelfOf(sec,L,A).slice();
     const before = new Set(last && last.sections[sec] ? last.sections[sec].map(x => x.id) : old);
     let cur = old;
     const outs = [];
-    if (fresh || !first || (last && !last.sections[sec])){
+    if (videoSection(sec) || fresh || !first || (last && !last.sections[sec])){
       const top = weeklyShelf(sec, L, A, recent, sinceDate, fresh);
-      if (top.length){ cur = top.slice(0, SHOW_N); S.bench[sec] = top.slice(SHOW_N); rec.bench[sec] = S.bench[sec].slice(); }
+      if (top.length || videoSection(sec)){ cur = top.slice(0, SHOW_N); S.bench[sec] = top.slice(SHOW_N); rec.bench[sec] = S.bench[sec].slice(); }
       for (const id of new Set([...before, ...old])){
         if (cur.includes(id) || !W[id]) continue;
         const r = S.ratings[id] && !S.ratings[id].deleted ? S.ratings[id] : null;
@@ -1073,12 +1383,14 @@ function runRound(fresh){
     rec.out[sec] = outs;
   }
   rec.changed = changed; if (fresh) rec.fresh = D.reset || true;
+  if (refs){ S.bookLinks ||= {}; S.bookLinks[rid]=refs; }
   S.history.push(rec); S.history.sort((a, b) => a.at - b.at);
   saveState();
   return rec;
 }
 
 function reroll(sec){
+  if (videoSection(sec)) return rerollVideo(sec,learn());
   const L = learn(), A = computeArchive();
   const prev = new Set(S.shown[sec] || []);
   const all = candidates(sec, L, A, otherShown(sec));
@@ -1112,7 +1424,7 @@ function bestTraits(w, L){
 const josa = (t, a, b) => { const c = String(t).replace(/[^가-힣]+$/, "").slice(-1).charCodeAt(0); return t + (c >= 0xac00 && (c - 0xac00) % 28 ? a : b); };
 const fromNames = t => t.from.slice(0, 2).join("·");
 function auto(w, L){
-  const tr = bestTraits(w, L);
+  const tr = bestTraits(w, w.video ? {tag:{}} : L);
   const hook = tr.length ? `좋아하신 ${fromNames(tr[0])}에서 보인 '${tr[0].name}' 결이 이 작품에도 있어요.` : (w.forWhom ? `${w.forWhom}에게 맞는 작품이에요.` : w.intro);
   const why = [w.intro];
   for (const t of tr.slice(0, 2)) why.push(`${josa(fromNames(t), "을", "를")} 좋아하신 취향 가운데 '${t.name}'에 닿아 있어요.`);
@@ -1124,7 +1436,17 @@ function plainCopy(w){
   const caution = [w.mood >= 4 ? "분위기가 어두운 편이에요." : "", w.entry >= 3 ? "처음 몇 장은 진입 장벽이 있어요." : "", /연재 중|미완/.test(w.status) ? "아직 완결되지 않았어요." : ""].filter(Boolean).join(" ") || "첫 질문 답과 별점으로 고른 작품이에요.";
   return {hook: w.forWhom ? `${w.forWhom}에게 맞는 작품이에요.` : w.intro, why: [w.intro], moment: "", caution, proof: w.buzz || ""};
 }
-function copyFor(w, L){ return MEMBER ? plainCopy(w) : (PICK[w.id] || NOTE[w.id] || auto(w, L)); }
+function copyFor(w, L){
+  const c = MEMBER ? plainCopy(w) : (PICK[w.id] || NOTE[w.id] || auto(w, L));
+  if (!w.video) return c;
+  const parts=videoScore(w,L).parts;
+  const detail=Object.entries(parts).filter(([,n])=>Math.abs(n)>=.005)
+    .map(([k,n])=>k+" "+(n>0?"+":"")+n.toFixed(2)).join(" · ");
+  const reason="취향 "+pct(rawScore(w,L))+"점 (변환 전 "+rawScore(w,L).toFixed(2)+" · "+detail+"). 종합 "+blend(w,rawScore(w,L)).toFixed(1)+"점.";
+  const names=[...new Set((w.creators||[]).filter(p=>p.role==="director"||p.role==="writer").map(p=>p.name))];
+  const credit=names.length ? ["연출·극본 "+names.slice(0,5).join(", ")+(names.length>5?" 외":"")] : [];
+  return {...c,why:[reason,...credit,...(c.why||[])],proof:""};
+}
 function badgeFor(w, raw, sec){
   if (PIN.has(w.id) && !MEMBER) return "강력 추천";
   if (S.explore[sec] === w.id && !PICK[w.id]) return "새로운 도전";
@@ -1172,7 +1494,7 @@ function renderHistory(){
       if (ra && rb) return ra.rank - rb.rank; if (ra) return -1; if (rb) return 1;
       return seen.get(a) - seen.get(b);
     });
-    for (const id of order) if (W[id]) rows.push({id, sec});
+    for (const id of order) if (W[id] && (!videoSection(sec) || videoBelongs(W[id],sec))) rows.push({id,sec});
   }
   const head = `<tr><th class="work" scope="col">작품</th>${histSec === "all" ? `<th scope="col">칸</th>` : ""}${H.map((h, i) => `<th scope="col">${i + 1}회<br>${md(h.id)}</th>`).join("")}<th scope="col">내 기록</th></tr>`;
   const body = rows.map(({id, sec}) => {
@@ -1225,7 +1547,7 @@ function openSheet(id){
       </div>
     </div>`;
   if (S.filled[id]){ delete S.filled[id]; saveState(); }
-  if (isVideo(w)) $("#sheetBody").innerHTML = videoSheetHTML(w, L, raw, c, r, facts, rateForm);
+  if (isVideo(w)) $("#sheetBody").innerHTML = videoSheetHTML(weeklyDisplay(w), L, raw, c, r, facts, rateForm);
   else $("#sheetBody").innerHTML = `
     <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
     <p class="sheet__badge">${esc(badgeFor(w, raw, sec))}</p>
@@ -1390,13 +1712,13 @@ function aiContext(){
   if (arch.length) lines.push(`보관함(낮은 평가와 결이 비슷해 뺀 작품): ${arch.map(id => cleanTitle(W[id].title)).join(", ")}`);
   lines.push("지금 서가(칸별 순위, 배지, 일치도, 핵심):");
   D.sections.forEach(s => {
-    const ids = (S.shown[s.id] || (D.picks[s.id] || []).map(p => p.id)).filter(id => W[id]);
+    const ids = videoSection(s.id)?shelfOf(s.id,L,A):(S.shown[s.id] || (D.picks[s.id] || []).map(p => p.id)).filter(id => W[id]);
     lines.push(`[${s.name}]`);
     ids.forEach((id, i) => { const w = W[id]; lines.push(`${i + 1}. 「${cleanTitle(w.title)}」 ${w.author}${w.platform ? " · " + w.platform : ""} · ${badgeFor(w, rawScore(w, L), s.id)} · ${pct(rawScore(w, L))}% · ${keysFor(w, L).join(" / ")}`); });
   });
   lines.push("단골 책방 DB의 다른 후보(칸, 제목, 작가, 연재처, 태그, 소개, 일치도):");
   D.works.forEach(w => {
-    if (w.dated) return;
+    if (w.dated || w.video && !videoAllowed(w,w.section,L)) return;
     const tag = w.read ? "이미 읽음" : (S.ratings[w.id] && !S.ratings[w.id].deleted) ? "기록 있음" : A[w.id] ? "보관함" : "";
     lines.push(`- ${secName(w.section)} | 「${cleanTitle(w.title)}」 | ${w.author}${w.platform ? " | " + w.platform : ""} | ${(w.tags || []).join(",")} | ${(w.intro || "").slice(0, 70)} | ${pct(rawScore(w, L))}%${w.rev != null ? " | 리뷰 " + w.rev : ""}${w.pop != null ? " | 인기 " + w.pop : ""}${tag ? " | " + tag : ""}`);
   });
@@ -1621,23 +1943,14 @@ function renderFilter(){
   el.querySelector(".vbar").scrollLeft = x;
 }
 function benchOf(sec, L, A, shown){
+  if (videoSection(sec)) return videoShelf(sec,L).filter(id=>!shown.includes(id)).slice(0,TOP_N-shown.length);
   const out = [], need = TOP_N - shown.length, ips = new Set(shown.map(id => W[id] && W[id].ip));
   for (const id of (S.bench[sec] || [])){ if (out.length >= need) break; if (W[id] && !isOut(id, A) && !shown.includes(id) && !ips.has(W[id].ip)){ out.push(id); ips.add(W[id].ip); } }
   if (out.length < need) for (const c of candidates(sec, L, A, new Set([...shown, ...out]))){ if (out.length >= need) break; if (!ips.has(W[c.id].ip)){ out.push(c.id); ips.add(W[c.id].ip); } }
   return out;
 }
-function filteredTop(sec, L, A, n){
-  const want = TOP_N, top = candidates(sec, L, A, new Set(), vfMatch), pick = [], ips = new Set();
-  for (const c of top){ if (pick.length >= want) break; if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); pick.push(c.id); } }
-  if (pick.length < want){
-    // 조건에 딱 맞는 게 모자라면 가까운 결(같은 볼 곳 → 장르 태그가 겹치는 것 → 점수순)로 10개를 채우고 '비슷한 결'로 표시
-    const g = S.vf.genre, o = S.vf.ott;
-    const rest = candidates(sec, L, A, new Set(pick)).filter(c => !pick.includes(c.id))
-      .map(c => ({...c, near: (o && (W[c.id].ott || []).includes(o) ? 2 : 0) + (g ? genreNear(W[c.id], g) : 0)}))
-      .sort((a, b) => b.near - a.near || b.key - a.key);
-    for (const c of rest){ if (pick.length >= want) break; if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); pick.push(c.id); NEAR.add(c.id); } }
-  }
-  return pick.slice(0, n || SHOW_N);
+function filteredTop(sec,L,A,n){
+  return videoTen(sec,L,true).ids.slice(0,n || SHOW_N);
 }
 /* ── 영상 탭 화면(12/25): 포스터는 TMDB 원본 주소를 그대로 부른다(shelf.json poster, 장부 docs/dangol/tools/posters.py가 넣음).
    고르는 셈은 책과 같은 함수(shelfOf·filteredTop·benchOf)를 쓰고, 여기서는 보여 주기만 한다. ── */
@@ -1716,7 +2029,7 @@ function videoSheetHTML(w, L, raw, c, r, facts, rateForm){
     <details class="vs__w"${r ? " open" : ""}><summary>감상평 남기기</summary>${rateForm}</details>`;
 }
 function renderBoard(L, A){
-  if (S.mode === "video") return renderVideoBoard(L, A);
+  if (S.mode === "video"){ renderVideoBoard(L,A); showVideoNotice(); return; }
   const filt = false, only = false, secs = secsOf(S.mode); NEAR = new Set();
   $("#board").innerHTML = secs.map(s => {
     const open = !!S.expand[s.id];
@@ -1754,6 +2067,17 @@ function renderRoundNote(){
   el.innerHTML = `<div><span>${last.fresh ? `${D.appVersion || "v2.0"} 새 취향으로 칸마다 10개를 다시 골라 ${last.changed}개를 바꿨어요. 전에 추천했던 작품도 후보에 그대로 있어요.` : `${md(last.id)} 주 새 추천으로 ${last.changed}개를 바꿨어요.`} 바뀐 작품에는 '새로' 표시가 있어요.</span><button type="button" data-history="all">지난 추천과 비교</button></div>`;
 }
 function freshList(L, A){
+  if (S.mode==="video"){
+    const ver=Date.parse((D.version||"").slice(0,10)), quotas=new Map();
+    return D.works.filter(w=>videoAllowed(w,w.section,L,true) && w.added && w.added>(D.baseline||"")
+        && Date.parse(w.added)<=ver && ver-Date.parse(w.added)<=20*DAY)
+      .map(w=>({w,...videoScore(w,L)})).filter(c=>pct(c.raw)>=55).sort((a,b)=>b.raw-a.raw)
+      .filter(c=>{
+        const sec=c.w.section;
+        if (!quotas.has(sec)) quotas.set(sec,videoQuota());
+        return quotas.get(sec)({id:c.w.id,people:c.people});
+      }).slice(0,12);
+  }
   const base = D.baseline || "", ver = (D.version || "").slice(0, 10);
   const days = d => (Date.parse(ver) - Date.parse(d)) / 864e5;
   return D.works.filter(w => inMode(w.id) && ageOK(w) && !ratedOut(w) && w.added && w.added > base && days(w.added) <= 20 && !w.read && !w.dated && !activeRating(w.id) && !A[w.id])
