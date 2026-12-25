@@ -17215,6 +17215,25 @@
    "once": "2026-12-25T11:15"
   },
   {
+   "name": "pool-probe-1225",
+   "lane": "main",
+   "cmd": [
+    "POOL_TAG=pool python3 \"$RUNNER_HUB/core/home/pool_sync.py\" probe"
+   ],
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "timeout_min": 3,
+   "mem_mb": 40,
+   "priority": 9,
+   "late_ok_min": 60,
+   "once": "2026-12-25T11:50",
+   "where": "server",
+   "heavy": false,
+   "stay_server": "서버 토큰으로 릴리스 권한을 보는 한 번짜리",
+   "note": "한 번짜리(12/25): 서버 GITHUB_TOKEN으로 seoks-ledger 릴리스 'pool'을 만들고 작은 첨부를 올렸다 지울 수 있는지 봄 — 되면 pool-pack 등록, 안 되면 드라이브 길. 돌고 나면 지움"
+  },
+  {
    "name": "report-deep",
    "lane": "signal",
    "priority": 8,
