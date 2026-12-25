@@ -1,0 +1,7 @@
+// 어려움 재기: node dev/meas.js <app 폴더> <스테이지들 1,2> <난이도들 0,1,2> <몇 판씩> [영웅들] [끼운 스킬 "0,1;0,3"]
+// 한 판마다 한 줄(JSON)을 적는다. 어려움 = 맞은 수 + 쓰러짐 × 3. 레벨은 처음 닿을 때쯤의 레벨
+const {spawn}=require('child_process'),path=require('path'),os=require('os');
+const[app,ss,ds,n,hs='gaon,woong,cho',sk='']=process.argv.slice(2),LV=[0,1,4,7,9,11,13,15,16,18,19],jobs=[];
+for(let r=0;r<+n;r++)for(const s of ss.split(','))for(const d of ds.split(','))for(const h of hs.split(','))for(const e of sk?sk.split(';'):[''])jobs.push({s:+s,d:+d,h,e,p:r%2?.4:.7});
+const one=j=>new Promise(ok=>{const c=spawn('node',[path.join(__dirname,'bot.js'),j.h,'420',j.p],{cwd:require('fs').mkdtempSync(path.join(os.tmpdir(),'ms-')),env:{...process.env,GD:app,ST:j.s,DF:j.d,LV:LV[j.s],SK:j.e}});let o='';const t=setTimeout(()=>c.kill(),240000);c.stdout.on('data',b=>o+=b);c.stderr.on('data',b=>o+=b);c.on('close',()=>{clearTimeout(t);const b=/^([\d.]+) intro\|boss/m.exec(o),m=/^(끝|시간 끝) (\{.*?\})( |$)/m.exec(o),e=m?JSON.parse(m[2]):{},bad=o.split('\n').filter(l=>/rror|Failed/.test(l)&&!/AudioParam/.test(l))[0];console.log(JSON.stringify({s:j.s,d:j.d,h:j.h,e:j.e,win:m?.[1]=='끝'?1:0,t:Math.round(e.t||0),b:b?Math.round((e.t||0)-b[1]):0,hurt:e.hurt,falls:e.falls,hp:e.hp,k:(e.hurt||0)+3*(e.falls||0),err:bad}));ok()})});
+(async()=>{await Promise.all([...Array(+(process.env.P||4))].map(async()=>{while(jobs.length)await one(jobs.shift())}))})();
