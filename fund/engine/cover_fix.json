@@ -18,6 +18,11 @@
   "dil": 263788000,
   "src": "주당순이익 주석 WeightedAverageNumberOfSharesIssuedBasic / WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/1739940/000173994026000071/ci-20260930.htm | 기본 평균을 다른 항목 이름으로 적어 cover.py가 읽지 못함"
  },
+ "EL": {
+  "filed": "2026-11-02",
+  "bal": 362330460,
+  "src": "회사 발표의 기본 평균 주식 수 3억 6,330만 주(자기 주식을 뺀 수) | https://www.elcompanies.com/en/news-and-media/newsroom/press-releases/2026/11-02-2026-110046663 | 재무상태표에서 두 종류 가운데 한 종류만 읽어(1억 1,451만 주), 나머지 종류가 우연히 자기 주식 수와 비슷해 섞인 것으로 잘못 봄. 첫 장의 수 3억 6,233만 주는 평균과 0.3% 차이라 맞음"
+ },
  "SJM": {
   "filed": "2026-11-24",
   "basic": 106900000,
