@@ -17477,7 +17477,8 @@
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger",
+     "own": "long"
     },
     {
      "repo": "top100",
@@ -17547,7 +17548,7 @@
    "need_1201": "아니오",
    "note": "12/25 10:50 석스님 '리포트의 내용이 top100, 시장 국면 판단에도 전달되게 … 수용할만 하면 넣으라는 말이고'. 기준 core/reports/claims.py(SYS·judge), 설명 core/reports/DEEP.md 5절, 시험 core/reports/test_claims.py. 새 카드가 없으면 하루 한 번 상태만 보내고 AI는 부르지 않음. 첫 회차 33편에 2~3달러 어림, 그 뒤 하루 몇 편",
    "own_clone": "watch",
-   "own_why": "첫 회차 30~40분 — 허브 기본 사본을 쥐지 않게",
+   "own_why": "12/25 13:06~13:26 긴 작업(share-check 9분·wealth-scout)이 장부·허브 기본 사본 잠금을 쥐어 wealth-book(자산관리사 화면 장부 거울)이 20분 밀림 → 긴 장부 작업은 함께 쓰는 제 사본 long으로",
    "mem_why": "첫 회차가 길어 작은 자리(12/25 밀림)를 막지 않게 큰 자리로. 하루 몇 편이 되면 90으로",
    "priority_why": "12/25 11:5x 금융: 기다리는 화면(TOP100·석스 콜·저울)이 이 결과 뒤 — 큰 자리 차례 앞으로"
   },
@@ -17768,7 +17769,8 @@
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger",
+     "own": "long"
     }
    ],
    "where": "server",
@@ -17820,7 +17822,9 @@
    ],
    "note": "12/25 10:50 석스님 \"유료기사 x, 텔레그램 글 정보 중 확인된건 들어가게 해\". 원문과 맞춘 소식만 앱으로 보냄. 새 소식이 없으면 AI를 부르지 않음. 한 회차 물음 30번이 상한",
    "starve_min": 60,
-   "priority_why": "12/25 11:5x 금융: 기다리는 화면(TOP100·석스 콜·저울)이 이 결과 뒤 — 큰 자리 차례 앞으로"
+   "priority_why": "12/25 11:5x 금융: 기다리는 화면(TOP100·석스 콜·저울)이 이 결과 뒤 — 큰 자리 차례 앞으로",
+   "own_clone": "long",
+   "own_why": "12/25 13:06~13:26 긴 작업(share-check 9분·wealth-scout)이 장부·허브 기본 사본 잠금을 쥐어 wealth-book(자산관리사 화면 장부 거울)이 20분 밀림 → 긴 장부 작업은 함께 쓰는 제 사본 long으로"
   },
   {
    "name": "fund-heard",
@@ -17831,7 +17835,8 @@
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger",
+     "own": "long"
     }
    ],
    "where": "server",
@@ -17886,7 +17891,9 @@
     }
    ],
    "note": "12/25 10:50 석스님 \"펀더멘털 저울에 유료기사 x, 텔레그램 글 정보 중 확인된건 들어가게 해\". share-check가 보낸 확인된 소식이 추정을 흔드는지 judge 등급에 묻고 화면에 붙임. 답은 바꾸지 않음. 새 소식이 없으면 AI를 부르지 않음. 한 회차 물음 12번이 상한. 크론은 저울이 새로 계산된 뒤(09:05, 17:50)",
-   "starve_min": 120
+   "starve_min": 120,
+   "own_clone": "long",
+   "own_why": "12/25 13:06~13:26 긴 작업(share-check 9분·wealth-scout)이 장부·허브 기본 사본 잠금을 쥐어 wealth-book(자산관리사 화면 장부 거울)이 20분 밀림 → 긴 장부 작업은 함께 쓰는 제 사본 long으로"
   },
   {
    "name": "wealth-scout",
@@ -17897,7 +17904,8 @@
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger",
+     "own": "long"
     }
    ],
    "where": "server",
@@ -17934,7 +17942,9 @@
    "note": "12/25 「계좌 목적에 맞는 추천」 스레드(PR 316): 글 묶기(words.py) 다음 후보 찾기(scout.py, JUDGE.md 22절). 하루 한 번 09:30 — 아침 창 뒤, 협의체 12/27 08:40 전에 26일 회차가 돎. 명단은 추천이 아님",
    "starve_min": 20,
    "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞",
-   "priority_why": "12/25 12:44 깨움이 34분 줄에서 밀림(작은 자리를 우선 7~10의 잦은 작업이 차지) — 하루 한 번 몇 분짜리"
+   "priority_why": "12/25 12:44 깨움이 34분 줄에서 밀림(작은 자리를 우선 7~10의 잦은 작업이 차지) — 하루 한 번 몇 분짜리",
+   "own_clone": "long",
+   "own_why": "12/25 13:06~13:26 긴 작업(share-check 9분·wealth-scout)이 장부·허브 기본 사본 잠금을 쥐어 wealth-book(자산관리사 화면 장부 거울)이 20분 밀림 → 긴 장부 작업은 함께 쓰는 제 사본 long으로"
   },
   {
    "name": "seat-lag",
@@ -17973,7 +17983,8 @@
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger",
+     "own": "long"
     }
    ],
    "where": "server",
@@ -18020,7 +18031,9 @@
    ],
    "note": "앞서 물은 소식은 다시 묻지 않아 새 소식이 없으면 AI를 부르지 않는다. 판단은 judge 등급",
    "starve_min": 240,
-   "after_why": "12/25 게시판 스레드: 원문과 맞춘 문장을 써야 해서 share-news → share-check → share-effect"
+   "after_why": "12/25 게시판 스레드: 원문과 맞춘 문장을 써야 해서 share-news → share-check → share-effect",
+   "own_clone": "long",
+   "own_why": "12/25 13:06~13:26 긴 작업(share-check 9분·wealth-scout)이 장부·허브 기본 사본 잠금을 쥐어 wealth-book(자산관리사 화면 장부 거울)이 20분 밀림 → 긴 장부 작업은 함께 쓰는 제 사본 long으로"
   },
   {
    "name": "lines-replay-1225",
