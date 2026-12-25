@@ -1,6 +1,6 @@
 // 8번 스테이지 「태엽 궁」: 푸른 새벽의 궁 마당 → 아래로 톱니가 도는 태엽실 → 큰 시계 마당. 바닥의 큰 판이 돌아 적을 실어 나르고, 가운데 태엽을 치면 홱 거꾸로 돈다
 import * as THREE from 'three';
-import {G,X,DIFF,V,rnd,clamp,smooth,dirTo,fwd,angd,calm} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim,BC,BR} from '../level.js';import {say,shout,num,boom,hurt,hit,shake,near} from '../combat.js';import {reg,aiming} from '../mobs.js';import {off} from '../boss.js';import {flame} from '../hazards.js';
+import {G,X,DIFF,V,rnd,clamp,smooth,dirTo,fwd,angd,calm} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim,BC,BR} from '../level.js';import {say,shout,num,boom,hurt,hit,shake,near} from '../combat.js';import {reg,aiming} from '../mobs.js';import {off} from '../boss.js';import {flame,safe} from '../hazards.js';
 import {Boss} from './s8boss.js';
 // 놋쇠 맞는 소리: 쨍. 낮은 k 는 작은 것, 높은 k 는 큰 것
 let cT=0;export const clang=(k=1)=>{const n=performance.now();if(n-cT<45)return;cT=n;const{tone,noise}=S.raw,f=1250/k*rnd(.95,1.06);tone(f,.34*k,.1,{type:'triangle'});tone(f*2.76,.24*k,.055);tone(f*5.4,.1,.03);noise(.03,7000,3500,.13)};
@@ -31,7 +31,8 @@ function discs(dt){for(const d of D){d.cd=Math.max(0,d.cd-dt);d.w+=(d.w0-d.w)*(1
 // ---------- 피할 것 네 가지의 생김새 ----------
 export const cogLook=()=>obj('k_cog'),dropLook=()=>{const m=obj('k_drop');m.scale.setScalar(1.25);m.position.y=-.6;const g=new THREE.Group();g.add(m);return g};
 const RUST='#5fcf8c',BRASS='#d8a84a';
-let FR=[];const fires=(c,o)=>{const l=FR.slice().sort((a,b)=>Math.abs(a.p.z-X.me.pos.z)-Math.abs(b.p.z-X.me.pos.z));for(let i=0;i<(G.df==2?2:1);i++){const f=l[i*2];f&&flame(f.p,f.yaw,{len:f.len,w:1.6,T:1.1,life:.8,foes:15})}};
+// 바탕의 피할 자리 재기는 화로의 줄을 모르므로 여기서 다시 잰다. 둘이 좁으면 하나, 하나도 좁으면 쉰다
+let FR=[];const fires=(c,o)=>{const l=FR.slice().sort((a,b)=>Math.abs(a.p.z-X.me.pos.z)-Math.abs(b.p.z-X.me.pos.z));let q=[l[0],G.df==2&&l[2]].filter(Boolean);while(q.length&&safe(X.me.pos,3.5,p=>q.some(f=>Math.abs(p.z-f.p.z)<1.15))<.45)q.pop();for(const f of q){flame(f.p,f.yaw,{len:f.len,w:1.6,T:1.1,life:.8,foes:15})}};
 // ---------- 졸개 ----------
 const kid=(m,n)=>m['_'+n]??=m.b.getObjectByName(n);
 const stopAll=(m,w)=>{for(const e of m.w8||[])e.kill=1;m.w8=null;if(m.h8){drop(m.h8);m.h8=null}};
