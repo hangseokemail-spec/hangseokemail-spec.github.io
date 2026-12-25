@@ -359,3 +359,4 @@
 {"rel": "core/signal/hq/inbox/20261225-1323-a-takeover-디자인팀-깨우기-부탁.md", "at": "2026-12-25T13:28:16+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1023-A한도-radar-all.md", "at": "2026-12-25T13:33:46+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1331-b-결과.md", "at": "2026-12-25T13:39:09+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-0010-받는길없음.md", "at": "2026-12-25T13:49:04+09:00", "app": "hq", "status": "fired", "http": 200}
