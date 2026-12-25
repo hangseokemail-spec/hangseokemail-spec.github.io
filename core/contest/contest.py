@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 import argparse, datetime as dt, glob, hashlib, json, math, os, random, secrets, statistics as st, sys, tempfile
 ARMS = ("base", "ask", "good", "stack")
 SETS, SIZE, HORIZONS, MAIN = 50, 5, (5, 20), 20
+SPREAD = 1.8                                                                 # 한 묶음에서 가장 출렁이는 곳이 가장 잔잔한 곳의 몇 배까지인가
 BIG = .15                                                                    # 뺀 곳이 나머지보다 15%p 넘게 덜 벌면 "크게 다칠 곳을 막음"
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -38,7 +39,7 @@ def make(root, sector, px, date, seed=None):
     for s in sorted(set(sector.values())):
         m = [n for n in vol if sector[n] == s]; rng.shuffle(m)
         m = sorted(m[:len(m) // SIZE * SIZE], key=vol.get)
-        groups += [m[i:i + SIZE] for i in range(0, len(m), SIZE)]
+        groups += [m[i:i + SIZE] for i in range(0, len(m), SIZE) if vol[m[i + SIZE - 1]] <= SPREAD * vol[m[i]]]
     if len(groups) < SETS: sys.exit(f"묶음이 모자랍니다: {len(groups)}")
     q = {"week": date, "seed": seed, "universe_sha": sha(canon(sector)), "universe_n": len(vol), "sector": {n: sector[n] for n in vol},
          "ask": f"앞으로 {MAIN}거래일 동안 나머지 넷보다 덜 벌 것 같은 하나를 고르세요.",

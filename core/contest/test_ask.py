@@ -28,9 +28,12 @@ def main():
         ask.filings_of = lambda *a: None
         ask.run(week, root, False); n = len(sent)
         assert n == 5, n                                                                              # ask 1, good 2(한 번 틀림), stack 2(한 번 이어 받음)
-        again = sent[-1]; assert again["container"] == "box1" and again["messages"][1]["content"][0]["signature"] == "S" and again["messages"][1]["content"][1]["input"] == {"query": "가"}
-        assert sent[1]["tools"] == sent[-1]["tools"] and "[쌓은 자료]" not in sent[1]["messages"][0]["content"]
-        C.verify(root); assert [r["arm"] for r in C.chain(root)] == ["base", "ask", "good", "stack"]
+        again = next(b for b in sent if len(b["messages"]) > 1); assert again["container"] == "box1" and again["messages"][1]["content"][0]["signature"] == "S" and again["messages"][1]["content"][1]["input"] == {"query": "가"}
+        g, k = (next(b["messages"][0]["content"] for b in sent[1:] if ("[쌓은 자료]\n" in b["messages"][0]["content"]) == z) for z in (False, True))
+        cut = g.index("그리고 앞으로 20거래일"); assert k.startswith(g[:cut]) and k.endswith(g[cut:]) and all(b["tools"] == sent[0]["tools"] for b in sent)   # 다른 것은 쌓은 자료뿐
+        assert not any(w in k for w in ("사세요", "사지 마세요", "그대로 둘 때"))
+        u = C.load(f"{root}/weeks/{week}/stack.json")["used"]; assert u["turns"] == 2 and u["in"] == 20, u
+        C.verify(root); assert sorted(r["arm"] for r in C.chain(root)) == sorted(C.ARMS)
         ask.run(week, root, False); assert len(sent) == n                                              # 다시 돌려도 또 묻지 않는다
         CA.plan_call = lambda m, b: (CA.tier("work"), "낮춤")
         try: ask.call(CA.Meter("t", "t", ledger=False), "good", "x"); raise RuntimeError("낮은 모델로 물었음")

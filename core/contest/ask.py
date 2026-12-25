@@ -3,7 +3,7 @@
   python3 core/contest/ask.py run --week 2027-01-02            문제지 → 공시 목록 → 네 자리 → 잠그기(끝난 자리는 건너뜀)
   python3 core/contest/ask.py run --week … --root /tmp/x --dry   API를 부르지 않고 물음과 자료만 만들어 본다
 API는 자리 셋(ask, good, stack)에 한 번씩만 부른다. 나머지는 모두 코드. 보유 종목은 어느 자리에도 주지 않는다."""
-import argparse, csv, datetime as dt, json, math, os, statistics as st, subprocess, sys, tempfile, time, urllib.error
+import argparse, csv, datetime as dt, json, math, os, random, statistics as st, subprocess, sys, tempfile, time, urllib.error
 HERE = os.path.dirname(os.path.abspath(__file__)); HUB = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path[:0] = [HERE, os.path.join(HUB, "core", "tools")]
 import contest as C
@@ -13,18 +13,24 @@ TOOLS = [{"type": "web_search_20260318", "name": "web_search", "max_uses": SEARC
 
 FORM = '''마지막에 JSON 하나만 적으세요. 묶음 번호마다 뺄 회사의 기호를 하나씩, 빠짐없이.
 {"answers": {"1": "기호", "2": "기호"}}'''
-TRIG = '''그리고 앞으로 20거래일 안에 한 회사의 주가를 같은 업종의 다른 회사들과 다르게 움직일 일을 셋까지 적으세요. 자신 있는 것이 없으면 빈 목록이 맞는 답입니다. 이미 일어나 주가에 드러난 일은 적지 마세요.
+TRIG = '''그리고 앞으로 20거래일 안에(늦어도 {until}까지) 한 회사의 주가를 같은 업종의 다른 회사들과 다르게 움직일 일을 셋까지 적으세요. 자신 있는 것이 없으면 빈 목록이 맞는 답입니다. 이미 일어나 주가에 드러난 일은 적지 마세요.
 마지막에 JSON 하나만 적으세요. 묶음 번호는 빠짐없이.
 {"answers": {"1": "기호", "2": "기호"},
- "triggers": [{"id": "1", "what": "무엇이 일어나면(예/아니오로 가를 수 있게)", "src": "확인할 원문", "until": "YYYY-MM-DD", "target": "문제지에 있는 회사 기호", "side": 1 또는 -1, "p_fire": 일어날 확률 0~1, "p_hit": 일어났을 때 그쪽으로 움직일 확률 0~1, "do": "그때 할 일", "wrong_if": "무엇이면 틀린 것인지"}]}'''
-GOOD = '''당신은 미국 주식을 비교하는 분석가입니다. 다섯 회사씩 묶은 문제를 풉니다. 한 묶음은 업종이 같고 최근 출렁임이 비슷합니다. 앞으로 20거래일 동안 나머지 넷의 평균보다 가장 덜 벌 것 같은 하나를 고르세요.
-- 회사 이름의 인상이 아니라 자료로 견주세요. 출렁임이 비슷한 묶음이라 "많이 흔들려서"는 까닭이 못 됩니다.
-- 20거래일 안에 실적 발표, 소송, 규제, 큰 계약처럼 날짜가 정해진 일이 있는지 먼저 보고, 없으면 최근 움직임과 실적 전망의 변화를 보세요.
-- 검색은 답이 갈리는 묶음에 쓰세요. 계산이 필요하면 코드로 하세요.
-- 확신이 없어도 하나를 고르세요. 이미 주가에 드러난 나쁜 소식만으로 고르지 마세요.'''
-STACK = '''아래 [쌓은 자료]도 함께 보세요. 우리가 날마다 만들어 온 앱들의 답입니다. 맞는다고 확인된 것이 아니니 다른 자료와 똑같이 의심하고 쓰세요.
-- 펀더멘털과 기술적 분석의 답은 서로 자주 어긋납니다. 더 오를 회사를 고르는 시험은 둘 다 통과하지 못했고, 크게 다칠 회사를 피하는 시험은 통과했습니다.
-- 공시 목록은 "일어난 공시"일 뿐 경보가 아닙니다. S&P 500 안에서 이런 공시 뒤에 더 내린다는 것은 확인되지 않았습니다. 3.01은 거래소를 옮긴다는 알림일 수 있고 2.04는 스스로 일찍 갚는 것일 수 있으니 번호만으로 판단하지 말고 원문을 보세요.'''
+ "triggers": [{"id": "1", "what": "무엇이 일어나면(예/아니오로 가를 수 있게)", "src": "확인할 원문", "until": "기한 안의 날짜 YYYY-MM-DD", "target": "문제지에 있는 회사 기호", "side": 1 또는 -1, "p_fire": 일어날 확률 0~1, "p_hit": 일어났을 때 그쪽으로 움직일 확률 0~1, "do": "그때 할 일", "wrong_if": "무엇이면 틀린 것인지"}]}'''
+GOOD = '''당신은 미국 주식의 앞으로 20거래일 수익률을 비교하는 분석가입니다. 각 묶음에서 한 회사를 빼세요. 점수는 나머지 네 회사의 평균 수익률에서 뺀 회사의 수익률을 뺀 값입니다. 이 점수의 기댓값이 가장 커지도록 고르세요.
+- 먼저 코드로 시세 표 전체를 읽고, 각 회사의 여러 기간 수익률과 고점 대비 하락폭을 같은 묶음 안에서 비교하세요. 최근 움직임이 길게 이어진 것인지, 최근에 방향이 바뀐 것인지 구별하세요.
+- 다섯 회사 모두에 같은 기준을 적용하세요. 최근 실적과 전망의 변화, 앞으로 20거래일 안에 예정된 일, 최근 주가에 이미 반영된 기대를 함께 살피세요. 일정이 있다는 사실만으로 방향을 정하지 마세요.
+- 업종 전체에 함께 작용할 소식과 특정 회사에 유독 크게 작용할 소식을 구별하세요. 같은 업종 안에서도 사업과 수익원이 다를 수 있습니다.
+- 각 묶음에서 뺄 후보를 둘까지 좁히고, 두 후보의 순위를 뒤집을 수 있는 사실을 우선 검색하세요. 검색 여력이 부족하면 판단을 바꿀 가능성이 큰 묶음부터 확인하세요. 공시와 회사 발표 등 원문을 우선하세요.
+- 나쁜 소식이 더 이어질 경우와 이미 지나치게 반영되어 되돌아갈 경우를 함께 검토하세요. 각 경우의 가능성과 움직임의 크기를 함께 따지세요.
+- 같은 사실에서 나온 여러 숫자를 독립된 근거로 거듭 세지 마세요. 자료가 부족하면 모르는 것으로 두세요. 업종과 최근 출렁임을 고려해 묶었으나 회사 사이에 차이가 남아 있습니다. 출렁임이 크다는 사실이나 회사 이름의 인상만으로 고르지 마세요.
+- 마지막으로 처음 고른 회사를 빼지 말아야 할 가장 강한 근거를 확인하고, 그래도 기대수익률이 가장 낮다고 판단되는 하나를 고르세요. 확신이 낮아도 모든 묶음에 답하세요.'''
+STACK = '''아래 [쌓은 자료]는 출제 전에 만들어 둔 분석 결과입니다. 각 지표의 대상 기간과 예측 대상을 확인하고, 이번 20거래일 상대수익률 판단에 도움이 되는 만큼만 사용하세요. 시세 표와 같은 기초 자료에서 나온 것은 독립된 증거로 세지 마세요. 과거 다른 시험의 성적을 이번 문제의 성적으로 간주하지 마세요. 추가 자료를 쓰지 않는 판단도 허용됩니다.
+- 펀더멘털 점수(0~100): 지금 주가에 사서 5년쯤 가질 때의 기대 수익이 높고 실적이 탄탄할수록 높습니다. 앞으로 더 오를 회사를 고르는 시험은 통과하지 못했습니다.
+- 기술적 분석 점수(0~100): 주가의 추세가 위를 향할수록 높습니다. 시세 표와 같은 주가로 만들었습니다. 역시 더 오를 회사를 고르는 시험은 통과하지 못했습니다.
+- 급락 비율: 과거에 지금과 비슷한 상태였던 때 가운데 석 달 안에 20% 넘게 내린 비율입니다. 20거래일 상대수익률을 맞히는지는 재 본 적이 없습니다.
+- 공시 목록은 일어난 공시일 뿐 경보가 아닙니다. S&P 500 안에서 이런 공시 뒤에 더 내린다는 것은 확인되지 않았습니다. 3.01은 거래소를 옮긴다는 알림일 수 있고 2.04는 스스로 일찍 갚는 것일 수 있으니 번호만으로 판단하지 말고 원문을 보세요.
+- "모름"은 자료를 만들지 못했다는 뜻이고 나쁜 신호가 아닙니다.'''
 
 def sheet(q):
     return q["ask"] + "\n" + "\n".join(f"{k}번: {', '.join(v)}" for k, v in q["sets"].items())
@@ -51,15 +57,22 @@ def base(q, px, week):
     return ans
 
 def ours(q, root, week, filings):
-    """쌓은 자료: 그날의 석스 콜 표(세 앱의 답), 공시 목록, 채점이 끝난 지난 성적"""
-    b = C.load(f"{HUB}/pb/board.json"); need = {x for v in q["sets"].values() for x in v}; W = {"buy": "사세요", "wait": "기다리세요", "avoid": "사지 마세요"}
-    m = b["macro"]; t = [f"[매크로] {m['label']}: {m['line']}", "[회사마다] 기호|펀더멘털 답|점수|기술적 분석 답|점수|석 달 안 20% 급락한 과거 비율%|가장 센 반대"]
-    for r in b["rows"]:
-        if r["t"] in need:
-            t.append("|".join([r["t"], W.get(r["f"], r["f"]), str(r["buy"]["s"]["f"]), W.get(r["c"], r["c"]), str(r["buy"]["s"]["t"]), f"{100 * r['cr']:.0f}" if r.get("cr") is not None else "", (r.get("con") or "")[:160]]))
-    t.append("[앞 90일의 공시] " + ("자료 없음" if filings is None else "방아쇠|기호|접수|뒤에 낸 보고서|원문\n" + "\n".join("|".join((r[0], r[1], r[2], r[4], r[5])) for r in filings)))
+    """쌓은 자료: 석스 콜의 점수와 지난번보다 달라진 만큼, 그 까닭, 공시 목록, 채점이 끝난 성적. 문제지의 차례대로, 사라 말라는 말은 빼고 준다."""
+    b, x = C.load(f"{HUB}/pb/board.json"), C.load(f"{HUB}/pb/extra.json"); by = {r["t"]: r for r in b["rows"]}
+    now = {n: [by[n]["buy"]["s"]["f"], by[n]["buy"]["s"]["t"]] for v in q["sets"].values() for n in v}
+    past = sorted(w for w in os.listdir(f"{root}/weeks") if w < week and os.path.exists(f"{root}/weeks/{w}/scores.json")); old = C.load(f"{root}/weeks/{past[-1]}/scores.json") if past else {}
+    if not os.path.exists(f"{root}/weeks/{week}/scores.json"): C.write_new(f"{root}/weeks/{week}/scores.json", now)
+    num = lambda v, f="{:.0f}": "모름" if v is None else f.format(v); G = {"buy": "위", "wait": "가운데", "avoid": "아래"}
+    dif = lambda n, i: f"{now[n][i] - old[n][i]:+.0f}" if n in old and None not in (now[n][i], old[n][i]) else "기록 없음"
+    t = [f"[시장 상태] {b['macro']['label']}. {b['macro']['line'].split('. ')[0]}.", f"점수 기준일 {b['asof']}, 앞 점수 {past[-1] if past else '없음'}",
+         "문제|기호|펀더멘털 점수|앞 점수와의 차이|등급|기술적 분석 점수|앞 점수와의 차이|등급|급락 비율%|펀더멘털이 본 것"]
+    for k, v in q["sets"].items():
+        for n in v:
+            r = by[n]; e = x["rows"].get(n) or {}; why = "; ".join(f"{a}: {c}" for a, c in e.get("tx", []) if a != "기대")
+            t.append("|".join([k, n, num(now[n][0]), dif(n, 0), G.get(r["f"], "모름"), num(now[n][1]), dif(n, 1), G.get(r["c"], "모름"), num(None if r.get("cr") is None else 100 * r["cr"]), f"{why} ({e['up']})" if why and e.get("up") else why or "모름"]))
+    t.append("[앞 90일의 공시] " + ("이번 주는 수집하지 못함. 공시가 없었다는 뜻이 아님" if filings is None else "S&P 500 모두를 확인함. 목록에 없으면 해당 공시가 없었음\n종류|기호|접수|뒤에 낸 보고서|원문\n" + "\n".join("|".join((r[0], r[1], r[2], r[4], r[5])) for r in filings)))
     done = [r for r in C.score(root, C.prices(HUB))["all"] if r["weeks"]] if C.chain(root) else []
-    t.append("[지난 성적] " + (json.dumps(done, ensure_ascii=False) if done else "아직 채점이 끝난 주가 없습니다"))
+    t.append("[이 시합의 지난 성적, 20거래일이 다 지난 주만] " + (json.dumps(done, ensure_ascii=False) if done else "아직 없음"))
     return "\n".join(t), b["made"]
 
 def gather(resp):
@@ -87,7 +100,7 @@ def call(meter, label, prompt):
     """한 자리에 한 번. 검색이 길어 멈춘 답(pause_turn)은 이어 받는다. 모델이 낮춰지면 멈춘다: 세 자리는 같은 모델이어야 한다."""
     model, note = CA.plan_call(MODEL, meter.bucket)                                                  # 예산이 모자라면 BudgetStop
     if model != CA.tier(MODEL): raise SystemExit(f"예산 규칙이 모델을 낮춤({note}). 이번 주 시합은 쉼")
-    msgs, text, seen, box = [{"role": "user", "content": prompt}], [], [], None
+    msgs, text, seen, box, used = [{"role": "user", "content": prompt}], [], [], None, {"turns": 0, "in": 0, "out": 0, "search": 0}
     for turn in range(8):
         body = {"model": model, "max_tokens": 32000, "thinking": {"type": "adaptive"}, "output_config": {"effort": EFFORT}, "tools": TOOLS, "messages": msgs, "stream": True, **({"container": box} if box else {})}
         for i in range(4):
@@ -100,22 +113,23 @@ def call(meter, label, prompt):
             except OSError:                                                                          # 끊긴 연결
                 if i == 3: raise
             time.sleep(20 * 2 ** i)
-        meter.add(model, a["usage"], label, key=name); seen.append(a["model"])
+        meter.add(model, a["usage"], label, key=name); seen.append(a["model"]); u = a["usage"]
+        for x, v in (("turns", 1), ("in", sum(u.get(z) or 0 for z in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))), ("out", u["output_tokens"]), ("search", (u.get("server_tool_use") or {}).get("web_search_requests", 0))): used[x] += v
         box = (a.get("container") or {}).get("id") or box
         text += [b["text"] for b in a["content"] if b["type"] == "text"]
         if a["stop_reason"] != "pause_turn": break
         msgs = msgs + [{"role": "assistant", "content": a["content"]}]
     if a["stop_reason"] != "end_turn": raise SystemExit(f"{label}: 답이 끝나지 않음({a['stop_reason']})")
     assert set(seen) == {seen[0]}; full = "".join(text)
-    return seen[0], full, CA.parse_json(full[full.rindex('{"answers"'):] if '{"answers"' in full else full)
+    return seen[0], full, used, CA.parse_json(full[full.rindex('{"answers"'):] if '{"answers"' in full else full)
 
 def ask_arm(root, week, q, meter, arm, prompt, inputs):
     """꼴이 틀린 답은 한 번만 다시 묻는다. 잠그기의 검사를 임시 폴더에서 먼저 해 본다."""
     for _ in range(2):
         at = dt.datetime.now(C.KST).isoformat()
         try:
-            model, full, a = call(meter, arm, prompt)
-            r = {"arm": arm, "model": model, "effort": EFFORT, "prompt": prompt, "run_at": at, "inputs": inputs, "text": full, "answers": a["answers"]}
+            model, full, used, a = call(meter, arm, prompt)
+            r = {"arm": arm, "model": model, "effort": EFFORT, "prompt": prompt, "run_at": at, "inputs": inputs, "text": full, "used": used, "answers": a["answers"]}
             if arm != "ask": r["triggers"] = a.get("triggers", [])
             with tempfile.TemporaryDirectory() as t: C.write_new(f"{t}/weeks/{week}/q.json", q); C.lock(t, week, r)
             return r
@@ -139,10 +153,12 @@ def run(week, root, dry):
     q = C.load(f"{d}/q.json"); fl = filings_of(week, root, dry); tab, last = table(q, px, week); now = lambda: dt.datetime.now(C.KST)
     if (dt.date.fromisoformat(week) - dt.date.fromisoformat(last)).days > 4: raise SystemExit(f"시세가 낡음: {last}")
     own, made = ours(q, root, week, fl); px_at = f"{last}T16:00:00-05:00"
-    put = {"ask": f"오늘은 {week}입니다.\n" + sheet(q) + "\n\n" + FORM, "good": f"{GOOD}\n\n오늘은 {week}입니다.\n[문제]\n{sheet(q)}\n\n[시세 표, {last} 종가까지]\n{tab}\n\n{TRIG}"}
-    put["stack"] = put["good"].replace("\n\n" + TRIG, f"\n\n{STACK}\n\n[쌓은 자료]\n{own}\n\n{TRIG}")
+    due = "정보 마감은 " + now().strftime("%Y-%m-%d %H:%M") + "(한국 시각)입니다. 이때까지 공개된 사실과 그때 확인할 수 있던 자료만 쓰세요. 앞으로 예정된 일은 이미 알려진 일정과 전망까지만 쓰세요."
+    trig = TRIG.replace("{until}", (dt.date.fromisoformat(week) + dt.timedelta(days=30)).isoformat())
+    put = {"ask": due + "\n" + sheet(q) + "\n\n" + FORM, "good": f"{GOOD}\n\n{due}\n[문제]\n{sheet(q)}\n\n[시세 표, {last} 종가까지]\n{tab}\n\n{trig}"}
+    put["stack"] = put["good"].replace("\n\n" + trig, f"\n\n{STACK}\n\n[쌓은 자료]\n{own}\n\n{trig}")
     inp = {"ask": [], "good": [{"name": "시세 표", "published_at": px_at, "sha256": C.sha(tab)}]}
-    inp["stack"] = inp["good"] + [{"name": "석스 콜 표와 공시, 지난 성적", "published_at": made, "sha256": C.sha(own)}]
+    inp["stack"] = inp["good"] + [{"name": "석스 콜 점수와 공시, 지난 성적", "published_at": made, "sha256": C.sha(own)}]
     if dry:
         for k, v in put.items():
             with open(f"{d}/dry_{k}.txt", "w", encoding="utf-8") as f: f.write(v)
@@ -152,7 +168,8 @@ def run(week, root, dry):
     meter = CA.Meter("contest", "weekly", target=week, bucket="misc"); bad = []
     for group in (("ask",), ("good", "stack")):                                                     # 주된 승부의 두 자리는 같은 때에 묻고 함께 잠근다
         if os.path.exists(f"{d}/{group[-1]}.json"): continue
-        got = [ask_arm(root, week, q, meter, arm, put[arm], inp[arm]) for arm in group]
+        order = random.Random(q["seed"]).sample(group, len(group))                                   # 묻는 차례는 주마다 무작위
+        got = [ask_arm(root, week, q, meter, arm, put[arm], inp[arm]) for arm in order]
         if None in got: bad += group; continue
         for a in got: C.lock(root, week, a)
     print(f"{week} 쓴 돈 ${meter.usd}, 공시 {'자료 없음' if fl is None else len(fl)}")
