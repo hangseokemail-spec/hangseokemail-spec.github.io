@@ -3,5 +3,9 @@
  "why": "cron",
  "slot": "17:20",
  "changed": [],
- "at": "2026-12-25T17:20:39+09:00"
+ "at": "2026-12-25T17:20:39+09:00",
+ "home_failed": "RuntimeError: 끝 코드 1 |   File \"C:\\Users\\user\\seoks-hq\\src\\hangseokemail-spec.github.io@main\\core\\wealth\\book.py\", line 26, in <module>\n    import fcntl\nModuleNotFoundError: No module named 'fcntl'",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T17:21:29+09:00",
+ "sec": 7
 }
