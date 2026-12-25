@@ -31,6 +31,7 @@
 """
 import datetime as dt
 import glob
+import importlib.util
 import json
 import os
 import re
@@ -39,6 +40,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB0 = os.path.abspath(os.path.join(HERE, '..', '..'))
 KST = dt.timezone(dt.timedelta(hours=9))
+_sp = importlib.util.spec_from_file_location('radar_ref', os.path.join(HUB0, 'core', 'share', 'radar_ref.py'))   # 길(sys.path)에 core/share를 넣으면 같은 이름의 facts.py가 core/data 것을 가린다
+radar_ref = importlib.util.module_from_spec(_sp)   # 실적 참고 칸(radar/latest.json, 사실만)
+_sp.loader.exec_module(radar_ref)
 
 BIG = 2.5            # 지수 큰 날 ±%
 EARN_MOVE = 7.0      # 실적 큰 날 — 시간외(또는 다음 날) ±%
@@ -63,6 +67,7 @@ SEATS = (('gpt', '아스트라', '반론', 'gpt-6.3-astra'), ('gemini', '네온'
 INDEXES = ('S&P500', '나스닥100')   # index_moves가 내는 칸
 MEASURABLE = ('SPY', 'QQQ', '^GSPC', '^NDX', 'vix', '^vix', 'hy', 'fg', 'a50', 'dgs10', 'dgs2')   # invalid_if what — measure_now가 읽는 것
 PROMPT_MAX = 60000   # 자리 요청 재료 글자 한도 — 넘으면 실적 카드부터 줄임(중간에서 자르지 않음)
+REF_MAX = 30000      # 그 가운데 실적 참고(radar/latest.json)가 쓸 수 있는 몫
 REQUIRED = ('gpt', 'gemini')   # 프로젝트 지침: Fable(최종 판단)·아스트라·네온이 반드시 앉음 — 평소 회차는 하나라도 빠지면 '잠정'(판단은 내되 확정·반영만 미룸).
 #   12/24 13:42 석스님(급한 날 카드 답): "일단 남은 위원끼리 확정하고.. 향후 다른 ai의 의견을 받아서 전체 의견이 달라진다면 나한테 바로 알리고 수정한거 올리면 됨"
 #   → 급한 날(±2.5%·무효 조건)은 남은 위원끼리 확정 + recheck(빠진 위원), 돌아온 회차에서 국면·방향이 달라지면 '[대세 고침]' 카드(텔레그램), 같으면 카드 없음
@@ -809,6 +814,12 @@ def prev_stance(hub, day, t=None):
     return old or '없음'
 
 
+def ref_of(hub, day, fund):
+    """실적 참고 칸 — 최근 7일 밖의 회사까지 넓게(radar/latest.json). 사실만이고 판정은 없다. 요지가 있는 '펀더' 카드와 같은 콜은 뺀다."""
+    rep = fund.get('reported') or [] if isinstance(fund, dict) else []
+    return radar_ref.block(hub, day, {(x.get('t'), x.get('call_date')) for x in rep if x.get('요지')})
+
+
 def blanks(D):
     """재료에서 비어 나간 칸. '없음'은 찾아보고 없던 것이라 빼고, 값이 비었거나 읽지 못한 칸만 센다."""
     def empty(v):
@@ -867,6 +878,10 @@ def dossier(hub, day, t=None, dry=False, L=None):
             D[k] = f() if L and not dry else was.get(k) or '없음(장부 없이 묶음)'
         except (Exception, SystemExit) as e:  # noqa: BLE001
             D[k] = f'없음({type(e).__name__})'
+    try:
+        D['실적 참고'] = ref_of(hub, day, D.get('펀더'))
+    except Exception as e:  # noqa: BLE001
+        D['실적 참고'] = f'없음({type(e).__name__})'
     D['빈칸'] = blanks(D)
     if dry:
         print(json.dumps(D, ensure_ascii=False, indent=1)[:3000])
@@ -925,6 +940,12 @@ def dossier_md(D):
     else:
         L.append(f'- {b}')
     L.append(f"\n## 다른 앱이 보낸 정보\n- {_j(D.get('다른 앱이 보낸 정보'))}")
+    v = D.get('실적 참고')
+    if isinstance(v, dict):
+        L.append(f"\n## 실적 참고 — {v.get('회사 수')}곳(지난 분기 {v.get('지난 분기 회사 수')}곳)\n- {v.get('읽는 법')}")
+        L += ['- ' + radar_ref.line(r, short=True) for r in v.get('회사') or []]
+    elif v:
+        L.append(f'\n## 실적 참고\n- {v}')
     return '\n'.join(L) + '\n'
 
 
@@ -937,6 +958,23 @@ ROLE = {
 
 
 def material(D):
+    """자리 요청에 넣는 재료 JSON — 앞서 쓰던 재료를 그대로 두고, 남는 글자 안에서만 실적 참고를 맨 뒤에 붙인다(다른 칸을 밀어내지 않게)."""
+    out, v = core_material(D), D.get('실적 참고')
+    if not isinstance(v, dict) or not v.get('회사') or len(out) >= PROMPT_MAX:
+        return out
+    room, rs = min(REF_MAX, PROMPT_MAX - len(out)) - 200, []
+    for r in (radar_ref.line(x, short=True) for x in v['회사']):   # 새 발표부터, 회사마다 짧은 한 줄
+        room -= len(json.dumps(r, ensure_ascii=False)) + 2
+        if room < 0:
+            break
+        rs.append(r)
+    if not rs:
+        return out
+    ref = dict(v, 회사=rs, **({'뺀 회사 수(글자 한도)': len(v['회사']) - len(rs)} if len(rs) < len(v['회사']) else {}))
+    return out[:-1] + ', "실적 참고": ' + json.dumps(ref, ensure_ascii=False) + '}'
+
+
+def core_material(D):
     """자리 요청에 넣는 재료 JSON — 한도를 넘으면 오래된 실적 카드부터 요지를 줄이고 빼서 다른 네 칸(센티·매크로…)이 잘리지 않게."""
     M = {k: D.get(k) for k in ('day', 'why_open', '빈칸', 'moves', 'prev_stance', '펀더', '센티', '매크로', '시장 내부', '우리 해석', '글과 리포트', '장기기억')}
     out = json.dumps(M, ensure_ascii=False)
