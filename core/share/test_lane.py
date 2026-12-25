@@ -46,6 +46,27 @@ def test_stale():
         assert len(N.take(L, 'fund', NOW)) == n, s
 
 
+def test_together():
+    """여러 작업이 함께 보내도 하나도 잃지 않는다. 윈도에서 쓰는 잠금도 흉내 내 같은 길로 확인한다"""
+    import subprocess
+    import sys
+    import types
+    L = ledger()
+    one = "import sys, test_lane as T; [T.N.put(sys.argv[1], 'reports', [{**T.X, 'id': f'r:{sys.argv[2]}-{i}'}], T.NOW) for i in range(5)]"
+    ps = [subprocess.Popen([sys.executable, '-c', one, L, str(k)], cwd=N.HERE, stdout=subprocess.DEVNULL) for k in range(4)]
+    assert all(p.wait() == 0 for p in ps) and len(N.items(L)) == 20
+    log, real = [], N.fcntl
+    sys.modules['msvcrt'] = types.SimpleNamespace(LK_NBLCK=1, LK_UNLCK=0, locking=lambda f, how, n: log.append(how))
+    N.fcntl = None
+    try:
+        with N.lock(L):
+            assert log == [1]
+        assert log == [1, 0]
+    finally:
+        N.fcntl = real
+        del sys.modules['msvcrt']
+
+
 def test_shape():
     assert N.bad(X) == [] and N.bad(NEWS) == []
     for k, v in (('id', ''), ('on', []), ('on', 'AAA'), ('kind', '글'), ('sure', '소문'), ('line', '지금 사야 할 회사로 꼽혔다고 한다.'), ('nums', [{'what': '매출', 'v': '120', 'u': '%', 'period': '2027'}]), ('nums', [{'what': '매출', 'v': 1, 'u': '%'}]), ('nums', None),
@@ -138,7 +159,8 @@ def test_table():
     assert (row()['used'], row()['put']) == (0, 0)                  # 앞 판을 반영한 것은 새 판의 반영이 아니다
 
 
-for k, f in list(globals().items()):
-    if k.startswith('test_'):
-        f()
-        print('통과', k)
+if __name__ == '__main__':
+    for k, f in list(globals().items()):
+        if k.startswith('test_'):
+            f()
+            print('통과', k)

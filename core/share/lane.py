@@ -33,10 +33,11 @@ import os
 import re
 import sys
 import tempfile
+import time
 
 try:
     import fcntl
-except ImportError:                                               # 윈도(집 PC). 거기서는 한 작업씩만 돈다
+except ImportError:                                               # 윈도(집 PC)는 msvcrt로 잠근다
     fcntl = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -104,13 +105,27 @@ FIELDS = ('about', 'on', 'kind', 'line', 'why', 'dir', 'sure', 'day', 'seen', 'p
 
 @contextlib.contextmanager
 def lock(L):
-    """같은 장부에 두 작업이 함께 적지 않게. 자물쇠 파일은 장부 밖에 둔다"""
-    if not fcntl:
-        yield
-        return
-    with open(os.path.join(tempfile.gettempdir(), 'lane-' + hashlib.sha256(os.path.realpath(L).encode()).hexdigest()[:12] + '.lock'), 'w') as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
-        yield
+    """한 컴퓨터에서 같은 장부에 두 작업이 함께 적지 않게. 자물쇠 파일은 장부 밖에 둔다. 집 PC와 서버가 함께 도는 것은 작업표가 막는다"""
+    with open(os.path.join(tempfile.gettempdir(), 'lane-' + hashlib.sha256(os.path.realpath(L).encode()).hexdigest()[:12] + '.lock'), 'a+') as f:
+        if fcntl:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            yield
+            return
+        import msvcrt
+        f.seek(0)
+        for n in range(240):
+            try:
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                if n == 239:
+                    raise
+                time.sleep(.5)
+        try:
+            yield
+        finally:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 SAME = ('on', 'line', 'why', 'dir', 'nums', 'part', 'sure', 'seen', 'src', 'open', 'roots', 'origins')
