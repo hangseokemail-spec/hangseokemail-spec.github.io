@@ -269,6 +269,12 @@ def main():
                 runjobs.start(cfg, st, ME)
             except Exception as e:  # noqa: BLE001
                 st['runner'] = f'{type(e).__name__}: {str(e)[:300]}'
+        if cfg.get('gate', True) and st.get('rank') == 1:   # 6단계 — 화면 문 검사·배포를 집 PC가 먼저(12/25 석스님 "빠르게 해야 하는것들 이 자체 컴에서 먼저")
+            try:
+                import gate_home
+                gate_home.start(cfg, st, ME)
+            except Exception as e:  # noqa: BLE001
+                st['gate'] = f'{type(e).__name__}: {str(e)[:300]}'
         if cfg.get('deploy'):    # 5단계 — seoks.app 배포 3순위(Actions·서버가 deploy_grace_min분 넘게 못 내보낼 때만)
             try:
                 import deploy
