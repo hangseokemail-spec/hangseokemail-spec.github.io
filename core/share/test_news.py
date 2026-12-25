@@ -424,7 +424,14 @@ def test_turn(L):
     d, *_ = go(L, ai, '2026-12-24T11:00:00+09:00')
     if ai.a:
         d, *_ = go(L, AI(ai.a[0], [late]), '2026-12-24T12:00:00+09:00')
-    assert d['stories'][0]['line'] == '에이전자 계약 90억 원' and len(d['stories'][0]['next']) == 1
+    assert d['stories'][0]['line'] == '에이전자 계약 90억 원' and 'next' not in d['stories'][0], '더 늦은 정정이 반영되면 앞선 정정은 버린다'
+
+
+def test_copied(L):
+    """확인용 원문이 줄어도 원문을 옮긴 문장이라는 표시는 풀리지 않는다"""
+    v = {'on': ['AAA'], 'line': '원문을 그대로 옮긴 문장', 'raw': False, 'copied': True, 'kind': '계약', 'big': '바로', 'sure': '보도', 'dir': '좋음', 'fact_day': None, 'cancel': False, 'why': '', 'proof': [], 'origins': [], 'rooms': []}
+    s = {**v, 'id': 's1', 'checked': False, 'texts': ['다른 글'], 'src': []}
+    assert N.second(ok('s1', line='없는 숫자 77억 원'), s, finder(NAMES), NAMES)['copied']
 
 
 def test_card_story(L):

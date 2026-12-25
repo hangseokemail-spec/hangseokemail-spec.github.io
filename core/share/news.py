@@ -594,7 +594,7 @@ def add_story(d, v, its, same_as, now):
         take(d, s, v, e, now)
         s['texts'] = trim(s['texts'] + e['texts'])
     else:
-        s.setdefault('next', []).append({'v': v, 'e': e})
+        s.setdefault('next', []).append({'v': v, 'e': e, 'k': f"{now} {len(s.get('next') or []):03d}"})      # k는 들어온 차례
         s['items'] = list(dict.fromkeys(s['items'] + e['items']))[-40:]
     return s
 
@@ -628,7 +628,7 @@ def second(x, s, find, names):
     sure = max(x['sure'], v['sure'], key=SURE.index)
     sure = '보도' if sure == '확인' and not ok else sure            # 회사를 바로잡았으면 앞 회사의 발표는 근거가 아니다
     good = fits(line, blob, v['fact_day'])
-    return {**{k: v[k] for k in ('kind', 'fact_day', 'origins', 'rooms')}, 'on': on, 'proof': ok, 'line': line if good else v['line'], 'raw': False if good else v['raw'], 'copied': copied(line if good else v['line'], texts or []), 'big': x['big'], 'sure': sure, 'dir': pick(x.get('dir'), DIR, v['dir']), 'cancel': bool(v['cancel'] or s.get('cancel')) and x['cancel'], 'why': ' '.join(str(x.get('why') or v['why']).split())[:240]}
+    return {**{k: v[k] for k in ('kind', 'fact_day', 'origins', 'rooms')}, 'on': on, 'proof': ok, 'line': line if good else v['line'], 'raw': False if good else v['raw'], 'copied': copied(line, texts or []) if good else v['copied'], 'big': x['big'], 'sure': sure, 'dir': pick(x.get('dir'), DIR, v['dir']), 'cancel': bool(v['cancel'] or s.get('cancel')) and x['cancel'], 'why': ' '.join(str(x.get('why') or v['why']).split())[:240]}
 
 
 def twin_of(d, s, x, v):
@@ -642,7 +642,8 @@ def settle(d, s, x, v, now):
         if s.get('asked', 0) + 1 < TRIES:
             return False
         twin = None
-    e = {k: s[k] for k in ('origins', 'rooms', 'items', 'src', 'first_at', 'pub')} if fresh else s['next'].pop(0)['e']
+    e = {k: s[k] for k in ('origins', 'rooms', 'items', 'src', 'first_at', 'pub')} if fresh else s['next'][0]['e']
+    turn = '' if fresh else s['next'].pop(0)['k']
     s.pop('asked', None)
     if fresh:
         s.pop('texts', None)
@@ -663,6 +664,7 @@ def settle(d, s, x, v, now):
         renew(d, s, now)                                          # 확인 전 번호를 이미 읽어 간 쪽이 확인된 것을 놓치지 않게
     elif v:
         take(d, s, v, e, now)
+        s['next'] = [c for c in s['next'] if c['k'] > turn or c['v']['cancel']]      # 더 늦은 정정이 반영됐으면 그보다 먼저 온 숫자로 되돌아가지 않는다. 취소는 남겨 확인한다
     for o in (s, twin or s):
         if not o.get('next'):
             o.pop('next', None)
