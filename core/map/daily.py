@@ -9,7 +9,7 @@
   - 하나라도 막혔거나 아스트라가 모르겠다고 한 칸은 checked를 찍지 않는다. 화면에 '확인 중'으로 남고 다음 날 다시 본다.
   - 연결, 새 앱, 약한 곳을 더하거나 빼는 일은 하지 않고 finance-map/daily.json에 적어 주인에게 남긴다.
 결과는 장부 finance-map/daily.json, 노선도에는 점검 기록 한 줄. 내용은 비공개라 화면에 찍지 않는다."""
-import argparse, copy, datetime as dt, glob, json, os, re, sys, tempfile, time
+import argparse, copy, datetime as dt, json, os, re, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -131,15 +131,18 @@ def astra(rid, text, minutes):
     with open(os.path.join(HERE, '../models/roles.json'), encoding='utf-8') as f:
         t = f.read()
     model = sorted(set(re.findall(r'gpt-[\d.]+-astra', t)), key=lambda s: [int(x) for x in re.findall(r'\d+', s)])
-    try:
-        msg = cli_now.run({'id': rid, 'to': ['gpt'], 'rules': 'review', 'want': 'json', 'timeout_min': minutes, 'title': '노선도 설명 맞추기', 'prompt': text, 'job': 'map-daily', **({'model': model[-1]} if model else {})}, ['gpt']).get('gpt')
-        d = B.load(os.path.join(cli_now.OUT, rid + '.gpt.json'))
-        if not d or 'result' not in d:
-            raise RuntimeError(str((B.load(os.path.join(cli_now.OUT, rid + '.gpt.err.json')) or {}).get('error') or msg)[:160])
-        return d['result']
-    finally:   # 물음과 답에 비공개 글이 있어 공개 저장소의 사본에 남기지 않는다
-        for p in glob.glob(os.path.join(cli_now.OUT, rid + '.*')) + glob.glob(os.path.join(cli_now.CLI_DIR, rid + '.*')):
-            os.remove(p)
+    # 물음과 답에 비공개 글이 있다. 다른 작업이 함께 쓰는 공개 저장소 사본에 잠시라도 두지 않게 임시 폴더에서 주고받는다
+    keep = cli_now.OUT, cli_now.CLI_DIR
+    with tempfile.TemporaryDirectory() as d:
+        cli_now.OUT, cli_now.CLI_DIR = os.path.join(d, 'out'), os.path.join(d, 'cli')
+        try:
+            msg = cli_now.run({'id': rid, 'to': ['gpt'], 'rules': 'review', 'want': 'json', 'timeout_min': minutes, 'title': '노선도 설명 맞추기', 'prompt': text, 'job': 'map-daily', **({'model': model[-1]} if model else {})}, ['gpt']).get('gpt')
+            r = B.load(os.path.join(cli_now.OUT, rid + '.gpt.json'))
+            if not r or 'result' not in r:
+                raise RuntimeError(str((B.load(os.path.join(cli_now.OUT, rid + '.gpt.err.json')) or {}).get('error') or msg)[:160])
+            return r['result']
+        finally:
+            cli_now.OUT, cli_now.CLI_DIR = keep
 
 
 def run(hub, ledger, repos, ask=astra, only=None, minutes=60, now=None):
