@@ -850,10 +850,23 @@ def roll(fdir, today=None, write=True, scores=None, force=False, origins=None):
 
 
 def _lock(fdir):
-    """frames/ 쓰기는 한 번에 하나(채점·잇기·수정안 반영) — 프로세스 끝날 때 풀림(4-1)."""
-    import fcntl
-    fh = open(os.path.join(fdir, '.lock'), 'w')
-    fcntl.flock(fh, fcntl.LOCK_EX)
+    """frames/ 쓰기는 한 번에 하나(채점·잇기·수정안 반영) — 프로세스 끝날 때 풀림(4-1). 윈도우(집 PC)는 msvcrt."""
+    fh = open(os.path.join(fdir, '.lock'), 'a+')
+    try:
+        import fcntl
+        fcntl.flock(fh, fcntl.LOCK_EX)
+    except ImportError:
+        import msvcrt
+        import time
+        fh.seek(0)
+        for _ in range(600):
+            try:
+                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                time.sleep(1)
+        else:
+            raise SystemExit('frames/.lock을 10분 동안 못 잡음 — 다른 채점이 도는 중')
     globals()['_LOCK_FH'] = fh
 
 
