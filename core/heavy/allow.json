@@ -213,6 +213,14 @@
    ],
    "timeout_min": 100,
    "note": "2026-12-24 금융 차트 계산 스레드 — 계산 속도 고침이 결과를 바꾸지 않았는지 실제 시세로 옛 코드와 새 코드를 끝까지 돌려 견줌"
+  },
+  "seokonomy_screen": {
+   "cmd": "pip install -q playwright && python3 -m playwright install --with-deps chromium && python3 core/seokonomy/tools/screen_hold.py",
+   "paths": [
+    "core/seokonomy/check"
+   ],
+   "timeout_min": 20,
+   "note": "2026-12-25 석코노미 대기판 화면 검사 — 크로미움이 없는 자리에서 보냄. req에 home_failed를 넣어 깃허브에서만 돌린다"
   }
  }
 }

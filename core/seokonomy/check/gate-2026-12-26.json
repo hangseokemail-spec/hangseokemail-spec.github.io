@@ -107,20 +107,20 @@
   },
   "length": {
    "week": {
-    "p": 1904,
+    "p": 1900,
     "est": 293,
-    "reader": 3661,
+    "reader": 3672,
     "est_share": 0.13,
     "p_share": 0.52,
     "est_n": 1,
-    "column": 2197,
-    "changed": 461,
+    "column": 2193,
+    "changed": 476,
     "box": 254
    },
    "next": {
-    "p": 3027,
+    "p": 3010,
     "est": 434,
-    "reader": 7587,
+    "reader": 7568,
     "est_share": 0.13,
     "p_share": 0.4,
     "est_n": 2
@@ -146,10 +146,10 @@
      "overlap": 0,
      "rate": 0.0,
      "pair_sent": 12,
-     "pair_in_brief": 5,
-     "pair_rate": 0.417,
-     "fresh_pairs": 7,
-     "new_num_sent": 8
+     "pair_in_brief": 4,
+     "pair_rate": 0.333,
+     "fresh_pairs": 8,
+     "new_num_sent": 9
     },
     "next": {
      "sent": 136,
