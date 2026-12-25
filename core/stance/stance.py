@@ -422,6 +422,9 @@ def check(hub, t=None, day=None, force=None, dry=False, L=None):
     t = t or now()
     P, LG = _mods(hub)
     day = dt.date.fromisoformat(day) if day else session_of(P, t)
+    if day > t.date():   # 12/27 재확정 작업이 prices-daily에 이어 12/25 08:19에 먼저 돌아, 이틀 뒤 회의가 빈 재료로 열렸던 일
+        print(f'대세 협의체 {day}: 아직 오지 않은 날 — 열지 않음')
+        return None
     if opened(hub, day.isoformat()) and not force:
         print(f'대세 협의체 {day}: 이미 열림')
         return None
@@ -927,6 +930,8 @@ def ask(hub, day, t=None, dry=False):
     ids, reqs = {}, []
     for who, name, role, model in SEATS:
         rid = f'{stem}-stance-{who}'
+        if any(glob.glob(os.path.join(hub, 'core', 'agents', *q, f'{h}{rid}.*')) for q, h in ((('tasks', 'req'), ''), (('tasks', 'out'), ''), (('muse', 'req'), 'm-'))):
+            rid += f'-{t:%m%d%H%M}'   # 같은 날을 다시 물으면 앞 물음의 답을 새 답으로 읽지 않게
         ids[who] = rid
         r = {'id': rid, 'to': who, 'kind': 'council', 'rules': 'work', 'want': 'json', 'job': 'council_seats',
              'title': f'대세 협의체 {day} — {name} {role}', 'deadline': op.get('decide_at'), 'timeout_min': 40,
