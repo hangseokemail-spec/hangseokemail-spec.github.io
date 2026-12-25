@@ -155,4 +155,33 @@ rows = S.with_adj([row('2026-12-18', 98.0), row(W[0], 100.0), row(W[1], 100.0, 2
 p = S.patch_of(rows, got({r[0]: r[1] for r in rows[1:]}), W)
 z = [r[4] * p[r[0]][0] * p[r[0]][2] / r[1] for r in rows[1:]]
 assert max(z) - min(z) < 1e-12, z
-print('예비 시세 시험: 15가지 통과')
+# ⑯ F3: 보정 방식을 적어 두지 않은 원천은 짐작하지 않고 '모름'(분할·배당 뒤에 받은 값은 바꾸지 않음)
+assert S.basis_of('alpaca') == 'raw' and S.basis_of('kiwoom') is None and S.basis_of('새원천') is None and S.basis_of('kiwoom', True) == 'split'
+assert all(s in S.BASIS for s in P.ALT_SRCS), '새 예비 원천은 BASIS에 보정 방식을 적는다'
+# ⑰ F2: 서버 길(시장국면 from_pool)은 시험 안에서 원천으로 나가지 않는다. 풀이 새것이면 기준과 같은 수정종가, 묵었으면 비어서 답을 못 냄(같음이 아니라 partial)
+sys.path.insert(0, os.path.join(HUB, 'core', 'regime'))
+import engine as RE  # noqa: E402
+with tempfile.TemporaryDirectory() as t:
+    import datetime as dt
+    os.makedirs(os.path.join(t, 'bars'))
+    ds, d = [], P.expected_date('HYG', P.now_kst())
+    while len(ds) < 30:
+        if P.market_open(d.isoformat(), 'us'):
+            ds.append(d.isoformat())
+        d -= dt.timedelta(days=1)
+    ds = ds[::-1]
+    put = lambda n: [P.write_bars(os.path.join(t, 'bars', P.fname(s) + '.csv'), [dict(date=x, open=1.0, high=1.0, low=1.0, close=100.0 + i, adjclose=99.0 + i * .9, volume=1.0, div=0, split=0) for i, x in enumerate(ds[:n])]) for s in ('^GSPC', 'HYG', 'IEF')]
+    old = os.environ.get('PRICE_POOL_DIR')
+    os.environ['PRICE_POOL_DIR'] = t
+    try:
+        put(30)
+        with S.offline():
+            spx, data, _ = RE.from_pool(HUB)
+        assert len(spx) == 30 and [c for _, c in data['HYG']] == [r[4] for r in S.tail_bars(os.path.join(t, 'bars', 'HYG.csv'))], data['HYG'][-3:]
+        put(27)                                   # 사흘 묵은 풀: 야후로 나가 메우지 않고 빈다
+        with S.offline():
+            spx, data, _ = RE.from_pool(HUB)
+        assert spx == [] and data['HYG'] == [] and not os.path.exists(os.path.join(t, 'misses'))
+    finally:
+        os.environ.pop('PRICE_POOL_DIR') if old is None else os.environ.update(PRICE_POOL_DIR=old)
+print('예비 시세 시험: 17가지 통과')

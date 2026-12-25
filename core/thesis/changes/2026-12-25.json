@@ -6,7 +6,41 @@
    "frame": "F-ai-capex",
    "kind": "기울기",
    "before": null,
-   "after": "강세"
+   "after": "강세",
+   "first_data": "자료가 없다가 이어져 처음 판정된 것 — 이날 기준을 넘은 것이 아님"
+  },
+  {
+   "line": "L-mem-3",
+   "frame": "F-mem-cycle",
+   "from": "dram:ddr5_16gb_spot",
+   "to": "dram:ddr5_rdimm_32gb_4800_5600",
+   "lag": "2~6주",
+   "before": "자료 없음",
+   "after": "켜짐",
+   "dir": "내림",
+   "toward": "기본",
+   "rival": "서버로 생산을 돌리는 중이라 소비자 칩과 서버 모듈이 반대로 갈 수 있다",
+   "first_data": "자료가 없다가 이어져 처음 판정된 것 — 이날 기준을 넘은 것이 아님"
+  },
+  {
+   "line": "L-ai-1",
+   "frame": "F-ai-capex",
+   "from": "twse:서버 조립(콴타·위윈·폭스콘) 월매출 전년 대비",
+   "to": "빅테크 설비투자 다음 분기 변화",
+   "lag": "0~1분기",
+   "before": "자료 없음",
+   "after": "켜짐",
+   "dir": "내림",
+   "toward": "기본",
+   "rival": "출하 시점이 분기마다 몰려 한두 달 흔들림은 의미가 없다",
+   "first_data": "자료가 없다가 이어져 처음 판정된 것 — 이날 기준을 넘은 것이 아님"
+  },
+  {
+   "frame": "F-ai-capex",
+   "kind": "기울기",
+   "before": "강세",
+   "after": "기본",
+   "first_data": "자료가 없다가 이어져 처음 판정된 것 — 이날 기준을 넘은 것이 아님"
   }
  ]
 }

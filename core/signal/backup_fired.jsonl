@@ -365,3 +365,14 @@
 {"rel": "core/signal/hq/inbox/20261225-1257-a-takeover-구구탑-3D-셋째-판-답-재촉.md", "at": "2026-12-25T14:04:22+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1217-A한도-order-exec.md", "at": "2026-12-25T14:04:22+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1023-A한도-radar-all.md", "at": "2026-12-25T14:34:19+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1450-finance-apps-시합-켜기.md", "at": "2026-12-25T14:59:26+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1451-finance-apps-가판대-세카드-내리기.md", "at": "2026-12-25T14:59:26+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1217-안끝남-order-exec.md", "at": "2026-12-25T15:08:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-0845-share-소식-되돌려보기.md", "at": "2026-12-25T15:32:46+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-0900-자산관리사-시세환율-실주소.md", "at": "2026-12-25T15:32:46+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-0935-fresh-cycle-watch-실패.md", "at": "2026-12-25T15:32:46+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1013-금융-장부-읽을거리-확인.md", "at": "2026-12-25T15:32:46+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1015-fin-오늘탭조사.md", "at": "2026-12-25T15:32:46+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1025-금융-추천-회의-자료.md", "at": "2026-12-25T15:32:46+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1035-금융-수집코드-헛시각-훑기.md", "at": "2026-12-25T15:32:46+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1535-b-결과.md", "at": "2026-12-25T15:47:45+09:00", "app": "hq", "status": "fired", "http": 200}

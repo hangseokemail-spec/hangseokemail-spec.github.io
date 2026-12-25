@@ -1,56 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T14:43:10+09:00",
+ "updated": "2026-12-25T15:14:28+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261225-1115-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-25T11:21:32+09:00",
-   "not_before": "2026-12-25T11:26:32+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/a-takeover/inbox/20261225-1121-design-구구탑-3D-물음-셋-답.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T11:23:47+09:00"
-  },
-  "core/b/inbox/20261225-1100-금융-저울-소식-확인-3.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T11:25:51+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk9FyJqwqcoSaAzEgy8"
-  },
-  "core/b/inbox/20261225-1110-금융-돈버는-회사-1.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:25:51+09:00",
-   "not_before": "2026-12-25T11:26:51+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1103-계좌별-추천-다른-AI-의견-받기-20261227.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:25:51+09:00",
-   "not_before": "2026-12-25T11:26:51+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1122-wealth-협의체확인-2026-12-25-37e0e5.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:25:51+09:00",
-   "not_before": "2026-12-25T11:26:51+09:00",
-   "note": "1분 간격"
-  },
-  "core/signal/a-takeover/inbox/20261225-1130-game-구구탑-3D-쾅에서-지킬-것.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T11:25:51+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261225-1128-game-구구탑-3D-몸-둘과-문-그림-올림.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T11:40:53+09:00"
-  },
   "core/signal/a-takeover/inbox/20261225-1130-game-구구탑-3D-손맛-기준과-확인-목록.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -464,6 +415,55 @@
    "app": "game",
    "status": "no-route",
    "at": "2026-12-25T14:43:10+09:00"
+  },
+  "core/signal/game/inbox/20261225-1504-a-takeover-우르릉-새-곡-셋-부탁.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-25T15:06:17+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1450-finance-apps-시합-켜기.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T15:06:17+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261225-1451-finance-apps-가판대-세카드-내리기.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T15:06:17+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261225-1504-a-takeover-우르릉-새-곡-셋-부탁.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T15:06:17+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6uAMZyDkGfpNmBEPt"
+  },
+  "core/signal/hq/inbox/20261225-1217-안끝남-order-exec.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T15:14:28+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261225-1403-finance-예비시세-시험-마무리.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T15:14:28+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6kEbDyVL33RubRPvm"
+  },
+  "core/b/inbox/20261225-1406-finance-집PC-화면검사-건너뜀-고치기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T15:14:28+09:00",
+   "not_before": "2026-12-25T15:15:28+09:00",
+   "note": "1분 간격"
+  },
+  "core/b/inbox/20261225-1420-finance-노선도-매크로뷰-만드는법-화면.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T15:14:28+09:00",
+   "not_before": "2026-12-25T15:15:28+09:00",
+   "note": "1분 간격"
   }
  }
 }
