@@ -44,6 +44,21 @@ def test_sides():
     assert K.one_sided([row('좋게')], NOW, '/x') and not K.one_sided([row('좋게'), row('나쁘게')], NOW, '/x')
 
 
+def test_tag():
+    with tempfile.TemporaryDirectory() as hub:
+        card = {**CARD, 'nums': [{**CARD['nums'][0], 'id': 'n1', 'kind': 'actual'}, {**CARD['nums'][0], 'id': 'n2', 'kind': 'estimate'}, {**CARD['nums'][0], 'id': 'n3', 'kind': 'actual'}]}
+        row = {'id': '20261222-aaaaaa-1', 'rev': 1, 'card': '20261222-aaaaaa', 'on': [K.MARKET], 'take': True, 'date': '2026-12-22', 'nums': ['n1', 'n2', 'n3']}
+        x = {'series': 'fred:UNRATE', 'period': '2026-11'}
+        n = []
+        ask = lambda *a: n.append(1) or {f"{row['id']}/n1": x, f"{row['id']}/n2": x, f"{row['id']}/n3": {**x, 'series': 'fred:없음'}}   # noqa: E731
+        go = lambda: K.tag([row], {row['card']: card}, NOW, hub, ask)   # noqa: E731
+        go()
+        assert not n and 'tags' not in row, '통계 목록이 없으면 묻지 않는다'
+        K.write(os.path.join(hub, 'core/regime/series.json'), {'count': {'fred:UNRATE': '실업률'}})
+        go(), go()
+        assert len(n) == 1 and {k: v for k, v in row['tags'].items() if k != 'ver'} == {'n1': x}, '전망치와 목록에 없는 이름은 달지 않는다'
+
+
 def test_run():
     with tempfile.TemporaryDirectory() as d:
         L, hub, top = (os.path.join(d, k) for k in ('L', 'hub', 'top'))
@@ -98,5 +113,6 @@ def test_run():
 if __name__ == '__main__':
     test_judge()
     test_sides()
+    test_tag()
     test_run()
     print('통과')

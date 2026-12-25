@@ -188,6 +188,38 @@ def number(n):
     return {'what': str(n.get('what')) + (f'({v})' if rest else ''), 'v': float(got[0].replace(',', '').replace('−', '-')), 'u': u, 'period': per}
 
 
+SYS_SERIES = """시장 이야기를 받치는 숫자마다 어느 통계인지 이름표를 답니다. 통계 목록에 꼭 맞는 것이 있을 때만 답니다. 같은 통계라도 미국 전체가 아니라 일부 지역이나 업종이면 달지 않습니다. 헷갈리면 답에서 뺍니다. 틀린 이름표보다 빈칸이 낫습니다.
+이미 발표된 통계의 전망치에는 fred:로 시작하는 이름을 달지 않습니다. period는 그 통계가 가리키는 달(분기면 마지막 달)입니다. 달을 알 수 없으면 답에서 뺍니다.
+JSON 하나만 답합니다: {"<숫자 이름>": {"series": "목록의 id", "period": "YYYY-MM"}}. 맞는 것이 없으면 {}입니다."""
+
+
+def untagged(rows, now, hub, full=False):
+    """이름표를 달 시장 줄. 통계 목록이 아직 없으면 할 일도 없다"""
+    lib = (load(hub, 'core', 'regime', 'series.json') or {}).get('count')
+    ver = hashlib.sha256(json.dumps(lib, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:8]
+    wait = [r for r in rows if lib and r['on'] == [MARKET] and live(r, now, hub) and (r.get('tags') or {}).get('ver') != f"{ver}{r['rev']}"]
+    return (lib, ver, wait) if full else wait
+
+
+def tag(rows, cs, now, hub, ask):
+    """시장국면이 세는 통계(core/regime/series.json의 count)의 이름표. 목록이 생기거나 바뀌면 살아 있는 시장 줄에 다시 단다. 좋다 나쁘다는 받는 쪽이 앞 발표와 견줘 정한다"""
+    lib, ver, wait = untagged(rows, now, hub, True)
+    if not wait:
+        return
+    ids = {str(x.get('id') if isinstance(x, dict) else x) for x in lib}
+    nums = {f"{r['id']}/{n['id']}": {**n, '리포트 날짜': r['date']} for r in wait for n in (cs.get(r['card']) or {}).get('nums') or [] if n.get('id') in r['nums']}
+    show = {k: {f: n.get(f) for f in ('what', 'value', 'unit', 'period', 'kind', 'ko', '리포트 날짜')} for k, n in nums.items()}
+    got = ask('시장-통계', SYS_SERIES, f'[통계 목록]\n{json.dumps(lib, ensure_ascii=False)}\n\n[숫자]\n{json.dumps(show, ensure_ascii=False)}') if nums else {}
+    if not isinstance(got, dict):
+        raise ValueError('답 모양이 다름')
+    for r in wait:
+        r['tags'] = {'ver': f"{ver}{r['rev']}"}
+        for i in r['nums']:
+            k, x = f"{r['id']}/{i}", got.get(f"{r['id']}/{i}")
+            if isinstance(x, dict) and k in nums and x.get('series') in ids and re.fullmatch(r'20\d\d-(0[1-9]|1[0-2])', str(x.get('period'))) and not (x['series'].startswith('fred:') and nums[k].get('kind') != 'actual'):
+                r['tags'][i] = {'series': x['series'], 'period': x['period']}
+
+
 def one_sided(rows, now, hub):
     """지금 살아 있는 시장 이야기에 좋은 근거나 나쁜 근거 가운데 한쪽이 하나도 없나. 받는 앱이 '반대쪽도 봤는데 없었다'를 알게"""
     leans = {r['lean'] for r in rows if r['on'] == [MARKET] and live(r, now, hub)}
@@ -202,7 +234,7 @@ def parcel(r, c, now, hub):
     who = r['on'][0]
     return {'id': r['id'], 'about': {MARKET: '시장', SECTOR: '업종'}.get(who, '회사'), 'on': [] if who in (MARKET, SECTOR) else r['on'], 'kind': '리포트', 'line': r['line'], 'why': r['why'] or '리포트에서 새로 나온 내용',
             'dir': {'좋게': '좋음', '나쁘게': '나쁨'}.get(r['lean'], '모름'), 'sure': '확인' if r['kind'] == '사실' else '의견', 'day': r['date'], 'seen': '리포트 원문', 'part': r['part'],
-            'nums': [x for x in (number(ns[i]) for i in r['nums'] if i in ns) if x], 'roots': 1, **({**r['market'], 'house': r['broker'] or '모름'} if r.get('market') else {}), 'src': [{'name': r['broker'] or '모름', 'ref': f"reports/cards/{r['date'][:7]}/{r['card']}.json"}]}
+            'nums': [{**x, **(r.get('tags') or {}).get(i, {})} for i in r['nums'] if i in ns and (x := number(ns[i]))], 'roots': 1, **({**r['market'], 'house': r['broker'] or '모름'} if r.get('market') else {}), 'src': [{'name': r['broker'] or '모름', 'ref': f"reports/cards/{r['date'][:7]}/{r['card']}.json"}]}
 
 
 def notes(rows, now, hub):
@@ -265,6 +297,12 @@ def run(L, hub, top, now, ask, out=None):
             seq += 1
             rows.append({'id': rid, 'n': seq, 'rev': (o['rev'] + 1) if o else 1, **x, 'card': cid, 'broker': c.get('broker'), 'date': c['date'], 'at': at})
         done[cid] = {'mark': mark(c), 'at': at, 'n': len(new), 'take': sum(x['take'] for x in new), 'lost': len(got) - len(new)}
+    try:
+        tag(rows, cs, now, hub, ask)
+    except Wait:
+        raise
+    except Exception as e:  # noqa: BLE001 — 이름표는 다음 회차에 다시 단다. 고른 내용은 그대로 보낸다
+        print('통계 이름표를 달지 못함', type(e).__name__)
     left = len(todo(L, now, {'cards': done})[0])
     if left:
         bad.append(f'아직 고르지 못한 리포트 {left}편')
@@ -333,7 +371,7 @@ def main():
     if x.do == 'check-due':                                          # 새것이 없는 날도 한 번은 보내 멈춘 날과 가른다. 실적이 나와 내릴 줄이 있어도 할 일이다
         hub, st, sent = x.hub or HUB, load(x.ledger, 'share', 'reports.json') or {}, load(x.ledger, 'share', 'lane', 'out', 'reports.json') or {}
         shown = {r['id'] for r in sent.get('items') or [] if not r.get('off')}
-        return 1 if (sent.get('today') or {}).get('day') != now.date().isoformat() or todo(x.ledger, now, st)[0] or shown != {r['id'] for r in st.get('rows') or [] if live(r, now, hub)} else 0
+        return 1 if (sent.get('today') or {}).get('day') != now.date().isoformat() or todo(x.ledger, now, st)[0] or untagged(st.get('rows') or [], now, hub) or shown != {r['id'] for r in st.get('rows') or [] if live(r, now, hub)} else 0
     if x.answers and not x.dry:
         raise SystemExit('되돌려 볼 때는 --dry로 결과를 쓸 폴더를 정합니다')
     try:
