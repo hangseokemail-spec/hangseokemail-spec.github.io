@@ -63,6 +63,7 @@ def _same(t, R, asof):
     b = _ex(t)['b'] if t in extra() else basis().get(t)
     if not b or (asof and asof < b['at']): return
     E = sorted(b['q'])
+    if R and _gap(E[-1], R[-1]['end']) > 400: return   # 오래전에 쓰기를 멈춘 매출 항목이 골라진 것(DTE는 2018년에 끝난 항목). 견줄 최근 분기가 없다
     for r in R:
         if r.get('gap') or r['filed'] > b['at']: continue
         if r['end'] < E[0]: r['old'] = bool(b['brk']); continue
