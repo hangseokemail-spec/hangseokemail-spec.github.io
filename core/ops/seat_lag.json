@@ -1,21 +1,21 @@
 {
- "at": "2026-12-26T03:32+09:00",
+ "at": "2026-12-26T03:36+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 9,
+ "waiting": 7,
  "late": [
   {
    "job": "media-tmdb",
    "why": "watch",
    "since": "2026-12-25T21:28+09:00",
-   "min": 363
+   "min": 368
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T22:11+09:00",
-   "min": 321
+   "min": 325
   }
  ],
  "letter_at": "2026-12-26T03:05+09:00"
