@@ -48,17 +48,36 @@ def ensure_pw(log):
     if rc:
         raise RuntimeError('npm i playwright 실패: ' + o[-400:])
     npx = (shutil.which('npx.cmd') or shutil.which('npx'))
+    global CHANNEL
     for eng in ENGINES:   # 하나씩(둘을 함께 깔면 잠금에 걸린 일이 있음, 12/25) — 이미 깔린 엔진은 playwright가 건너뜀
         for i in range(2):
-            rc, o = sh([npx, '--prefix', PW, 'playwright', 'install', eng], cwd=PW, timeout=1800)
+            # 받기 한도 30초가 집 회선에서 모자람(12/25 12:06 chrome-win64.zip 30초 넘김) → 10분
+            rc, o = sh([npx, '--prefix', PW, 'playwright', 'install', eng], cwd=PW, timeout=1800, env={'PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT': '600000'})
             log.write(o[-2000:])
             if rc == 0:
                 break
             time.sleep(20)
+        if rc and eng == 'chromium' and installed_chrome():
+            CHANNEL = 'chrome'      # 깔린 크롬으로 크롬 몫 — 검사는 그대로
+            log.write('테스트용 크롬을 못 받아 깔린 크롬(channel chrome)으로 검사\n')
+            continue
         if rc:
             raise RuntimeError(f'playwright install {eng} 실패: ' + o[-400:])
-    open(mark, 'w').close()
+    if not CHANNEL:
+        open(mark, 'w').close()
     return True
+
+
+CHANNEL = ''
+
+
+def installed_chrome():
+    for p in (os.path.join(os.environ.get('ProgramFiles', r'C:\Program Files'), 'Google', 'Chrome', 'Application', 'chrome.exe'),
+              os.path.join(os.environ.get('ProgramFiles(x86)', r'C:\Program Files (x86)'), 'Google', 'Chrome', 'Application', 'chrome.exe'),
+              os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Google', 'Chrome', 'Application', 'chrome.exe')):
+        if os.path.exists(p):
+            return True
+    return False
 
 
 def ledger(log):
@@ -120,7 +139,7 @@ def one(app, eng, led, out, log_lines, src):
         t0 = time.time()
         try:
             rc, o = sh(['node', 'core/ui/gate/gate.js', app, '--engine', eng, '--good', good, '--out', od], cwd=src, timeout=GATE_MAX_S,
-                       env={'NODE_PATH': os.path.join(PW, 'node_modules'), 'GATE_SITES': SITES_JSON})
+                       env={'NODE_PATH': os.path.join(PW, 'node_modules'), 'GATE_SITES': SITES_JSON, **({'GATE_CHANNEL': CHANNEL} if CHANNEL and eng == 'chromium' else {})})
         except subprocess.TimeoutExpired:
             log_lines.append(f'{app} {eng}: {GATE_MAX_S}초 넘어 끊음 — {"한 번 더" if not i else "포기"}')
             continue
