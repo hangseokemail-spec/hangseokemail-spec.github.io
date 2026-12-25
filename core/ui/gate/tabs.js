@@ -84,17 +84,73 @@ const judge = L => {
   }
   return out;
 };
+/* 페이지 안에서 돈다. 큰 메뉴(main) 말고 화면 안에 보이는 탭 줄을 모두 찾는다. 이름표(role=tablist)나 nav가 없어도, 나란한 단추 가운데 하나만 눌린 줄이면 탭 줄로 본다(weak).
+   links: 이 앱 안의 다른 화면으로 가는 링크를 놓인 자리마다 하나씩. picks: 링크가 아닌데 누를 수 있는 같은 줄이 넷 넘게 늘어선 자리 */
+const rows = main => {
+  const see = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 4, pop = '[role=dialog],dialog,[popover],[role=listbox]';
+  const name = e => (e.getAttribute('aria-label') || e.textContent).trim().replace(/\s+/g, ' ').replace(/\s*\d+$/, '').slice(0, 24), here = e => { const a = e.closest('a[href]'); if (!a) return true; const u = new URL(a.href, location.href); return u.origin === location.origin && u.pathname === location.pathname; };
+  const on = e => ['aria-selected', 'aria-pressed', 'aria-current'].some(k => e.hasAttribute(k) && e.getAttribute(k) !== 'false'), M = new Set(main), used = new Set(), out = []; window.__rows = {};
+  const put = (r, weak) => {
+    const I = [...r.querySelectorAll('[role=tab],a[href],button')].filter(e => see(e) && here(e) && !/^(‹|›|←|→|이전|다음|뒤로|닫기)/.test(name(e)) && name(e)); if (I.length < 2 || I.length > 9 || I.some(e => used.has(e)) || r.closest(pop)) return;
+    const N = I.map(name); const same = N.filter(n => M.has(n)).length; if (same > N.length / 2 && same > M.size / 2) { I.forEach(e => used.add(e)); return; }
+    if (weak && (I.filter(on).length !== 1 || N.some(n => n.length > 14) /* 회사 목록 */ || I.some(e => e.parentElement !== r))) return; I.forEach(e => used.add(e)); const k = N.join('·').replace(/\d+/g, ''); if (!window.__rows[k]) { window.__rows[k] = I; out.push({ k, names: N, weak }); }
+  };
+  for (const r of document.querySelectorAll('[role=tablist],nav')) if (see(r)) put(r, false);
+  for (const r of new Set([...document.querySelectorAll('[aria-selected=true],[aria-pressed=true],[aria-current]')].map(e => e.parentElement))) if (see(r)) put(r, true);
+  const sg = e => { const s = []; for (let a = e, i = 0; a && i < 3; a = a.parentElement, i++) s.push(a.tagName + '.' + (a.getAttribute('class') || '').split(/\s+/)[0]); return s.join('<'); }, links = {}, picks = {};
+  for (const a of document.querySelectorAll('a[href*="#"]')) { if (!see(a) || used.has(a) || !here(a) || M.has(name(a)) || a.closest(pop)) continue; const h = new URL(a.href).hash; if (h.length < 2 || document.getElementById(decodeURIComponent(h.slice(1))) || links[sg(a)]) continue; links[sg(a)] = h; }
+  const G = new Map(); for (const e of document.querySelectorAll('main *,body>:not(header):not(nav) *')) { if (G.has(e) || e.closest('a[href],' + pop) || used.has(e) || getComputedStyle(e).cursor !== 'pointer' || !e.parentElement || getComputedStyle(e.parentElement).cursor === 'pointer' || !see(e)) continue; const k = sg(e); (G.get(k) || G.set(k, []).get(k)).push(e); }
+  window.__picks = {}; for (const [k, L] of G) if (L.length > 3) { window.__picks[k] = L[0]; picks[k] = 1; }
+  return { rows: out, links: Object.values(links), picks: Object.keys(picks) };
+};
+const words = () => { const o = {}; for (const w of document.body.innerText.split(/\s+/)) if (w.length > 1) o[w] = 1; return Object.keys(o); };
+const alike = (a, b) => { const B = new Set(b); return a.filter(w => B.has(w)).length / Math.max(1, Math.min(a.length, b.length)); };
+
+/* 안쪽 화면(종목, 회사, 계좌)의 탭 줄까지 스스로 찾아 들어가 잰다. 2026-12-25: 큰 메뉴만 눌러서, 화면의 41%가 빈 타점 '추세' 탭을 놓쳤다.
+   L은 walk가 돌려준 것, hashes는 apps.js에 적힌 화면. 같은 모양의 탭 줄은 화면 둘까지만 잰다. 탭 줄마다 한 묶음을 돌려준다 */
+const inner = async (pg, sel, calm, shot, L, hashes = [], max = 8) => {
+  const root = L.root, main = L.main, count = {}, out = [], src = `(${rows})(${JSON.stringify(main)})`, look = () => pg.evaluate(src), fsrc = `(${find})(${JSON.stringify(sel || '')})`;
+  const step = async s => {
+    if (s.hash) await pg.evaluate(h => { if (location.hash === h) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; }, s.hash);
+    else if (s.main != null) { await pg.goto(root, { waitUntil: 'load' }); await calm(pg); await pg.evaluate(fsrc); await pg.evaluate(i => window.__tab[i]?.click(), s.main); }
+    else { await look(); await pg.evaluate(s => (s.pick ? window.__picks[s.pick] : window.__rows[s.k]?.[s.i])?.click(), s); }
+    await calm(pg);
+  };
+  const home = new URL(root), go = async S => { for (const s of S) await step(s); return new URL(pg.url()).pathname === home.pathname; };
+  const Q = [...hashes.map(h => [{ hash: h }]), ...L.weak.map(i => [{ main: i }]), ...L.links.map(h => [{ hash: h }]), ...(hashes.length || L.links.length ? [] : L.picks.map(([i, k]) => [{ main: i }, { pick: k }]))], seen = new Set(), did = new Set();
+  for (let q = 0; q < Q.length && q < 40 && out.length < max; q++) {
+    const S = Q[q], id = JSON.stringify(S); if (seen.has(id)) continue; seen.add(id); if (!await go(S)) { await pg.goto(root, { waitUntil: 'load' }); await calm(pg); continue; }
+    for (const r of (await look()).rows) {
+      const at = decodeURIComponent(new URL(pg.url()).hash); if (L.known.has(r.k) || (count[r.k] || 0) >= 2 || out.length >= max || did.has(at + r.k)) continue; did.add(at + r.k); count[r.k] = (count[r.k] || 0) + 1;
+      const g = [], W = []; let ok = true;
+      for (let i = 0; i < r.names.length; i++) {
+        let now = await look(); if (!now.rows.some(x => x.k === r.k)) { await go(S); now = await look(); if (!now.rows.some(x => x.k === r.k)) { ok = g.length > 1; break; } }
+        await step({ k: r.k, i }); if (new URL(pg.url()).pathname !== home.pathname) { await pg.goto(root, { waitUntil: 'load' }); await calm(pg); await go(S); continue; }
+        now = await look(); await pg.evaluate(k => { window.__tab = window.__rows[k] || []; }, r.k); W.push(await pg.evaluate(words));
+        /* 차트의 기간이나 단위를 고르는 단추: 눌러도 글이 거의 그대로다. 탭이 아니므로 더 재지 않는다 */
+        if (r.weak && i === 1 && alike(W[0], W[1]) > .6) { ok = false; break; }
+        g.push({ name: `${r.names[0]}~${r.names[r.names.length - 1]} › ${r.names[i]}`, m: await pg.evaluate(measure) }); g[g.length - 1].shot = shot ? await shot() : null;
+        for (const x of now.rows) if (x.k !== r.k && !L.known.has(x.k) && !count[x.k] && S.length < 3) Q.splice(q + 1, 0, [...S, { k: r.k, i }]);
+      }
+      if (ok && g.length > 1) { g.screen = at; out.push(g); } await go(S);
+    }
+  }
+  return out;
+};
+
 /* 한 앱의 모든 탭을 차례로 누르며 잰다. 탭 안의 작은 탭(role=tablist)도 같은 화면이므로 함께 잰다 */
 const walk = async (pg, sel, calm, shot) => {
-  const L = [], src = `(${find})(${JSON.stringify(sel || '')})`, path0 = new URL(pg.url()).pathname, N = await pg.evaluate(src);
+  const L = Object.assign([], { root: pg.url(), main: [], known: new Set(), links: [], picks: [], weak: [] }), src = `(${find})(${JSON.stringify(sel || '')})`, path0 = new URL(pg.url()).pathname, N = await pg.evaluate(src);
   const take = async name => { const m = await pg.evaluate(measure); L.push({ name, m, shot: shot ? await shot(L.length) : null }); };
-  if (N.main.length < 2) return L;
+  if (N.main.length < 2) return L; L.main = N.main; const own = L.own = new Set(await pg.evaluate(() => window.__tab.map(e => e.closest('a[href]')?.hash).filter(Boolean)));
+  /* 이 탭에 보이는 안쪽 화면으로 가는 길을 적어 둔다. inner가 따라간다 */
+  const note = async i => { const R = await pg.evaluate(`(${rows})(${JSON.stringify(N.main)})`); for (const r of R.rows) if (!r.weak) L.known.add(r.k); else if (!L.weak.includes(i)) L.weak.push(i); for (const h of R.links) if (!own.has(h) && !L.links.includes(h)) L.links.push(h); for (const k of R.picks) if (!L.picks.some(p => p[1] === k)) L.picks.push([i, k]); };
   for (let i = 0; i < N.main.length; i++) {
     await pg.evaluate(src); const ok = await pg.evaluate(i => { const e = window.__tab[i]; if (!e) return 0; e.click(); return 1; }, i); if (!ok) continue; await calm(pg);
     if (new URL(pg.url()).pathname !== path0) { await pg.goBack().catch(() => { }); await calm(pg); continue; }
-    const S = (await pg.evaluate(src)).sub; await take(N.main[i]);
+    const S = (await pg.evaluate(src)).sub; await take(N.main[i]); await note(i);
     for (let j = 1; j < S.length && j < 9; j++) { await pg.evaluate(src); if (!await pg.evaluate(j => { const e = window.__sub[j]; if (!e || e.getAttribute('aria-selected') === 'true') return 0; e.click(); return 1; }, j)) continue; await calm(pg); await pg.evaluate(src); await take(N.main[i] + ' › ' + S[j]); }
   }
   return L;
 };
-module.exports = { LIM, find, measure, blank, judge, walk };
+module.exports = { LIM, find, measure, blank, judge, walk, inner };
