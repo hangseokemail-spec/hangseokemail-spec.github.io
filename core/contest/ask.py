@@ -64,7 +64,7 @@ def ours(q, root, week, filings):
     if not os.path.exists(f"{root}/weeks/{week}/scores.json"): C.write_new(f"{root}/weeks/{week}/scores.json", now)
     num = lambda v, f="{:.0f}": "모름" if v is None else f.format(v); G = {"buy": "위", "wait": "가운데", "avoid": "아래"}
     dif = lambda n, i: f"{now[n][i] - old[n][i]:+.0f}" if n in old and None not in (now[n][i], old[n][i]) else "기록 없음"
-    t = [f"[시장 상태] {b['macro']['label']}. {b['macro']['line'].split('. ')[0]}.", f"점수 기준일 {b['asof']}, 앞 점수 {past[-1] if past else '없음'}",
+    t = [f"[시장 상태] {b['macro']['label']}. {b['macro']['line'].split('. ')[0]}.", f"점수 기준일 {b['asof']}, 앞 점수 {past[-1] if past else '없음'}, 급락 비율의 S&P 500 전체 값 {num(b.get('crash') and 100 * b['crash'])}%",
          "문제|기호|펀더멘털 점수|앞 점수와의 차이|등급|기술적 분석 점수|앞 점수와의 차이|등급|급락 비율%|펀더멘털이 본 것"]
     for k, v in q["sets"].items():
         for n in v:
