@@ -570,6 +570,7 @@ def state(cfg, asof=None, px=PX, closed=()):
         '① 대세 하락 아닌데 −30% 이하': bool(m._reached(dd1, DD_NORMAL) and not bear_on),
         '② 12개월이 SPY보다 10%p 넘게 뒤짐': bool(m12 is not None and m12 - spy12 < -0.10),
         '③ 1년 권고 40번 초과': bool(n1y is not None and n1y > 40),
+        '④ 대세 하락 중 −40% 이하': bool(m._reached(dd1, DD_BEAR) and bear_on),   # 헌장 대세 하락 한도(12/25 석스님 카드 '−40%로 두기') — 전엔 이력에만 적고 알리지 않음
     }
     p1 = lambda x: None if x is None else round(x * 100, 1)   # noqa: E731
     return {
@@ -945,7 +946,7 @@ def div_check(cfg, s_v2, asof, px=PX):
     return bad, note
 
 
-def hold_sheet(asof, bad, nxt):
-    return (f"[포트 v2] {asof} 종가 판정 확인 중 — 아직 사고팔지 마세요\n"
+def hold_sheet(asof, bad, nxt, name='포트 v2'):
+    return (f"[{name}] {asof} 종가 판정 확인 중 — 아직 사고팔지 마세요\n"
             + '\n'.join(f"· {b}" for b in bad)
             + f"\n확인이 끝나면 주문표를 다시 보냅니다(체결 예정 {nxt} 종가).")
