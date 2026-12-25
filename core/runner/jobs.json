@@ -18198,6 +18198,38 @@
    ],
    "where_why": "공동 풀(시세·customs 등)이 서버에만 — 코드만(토큰 0). 실제 core/thesis/memory는 안 건드림(임시 폴더)",
    "note": "a-takeover 가중치 조절 전담 12/25: 문턱 조합 4개를 2025-06-01~2026-12-20 하루씩 병렬. 15일마다 중간 저장."
+  },
+  {
+   "name": "etf-flow-backfill-1225",
+   "lane": "prices",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "공공데이터포털 키 DATA_GO_KR_KEY는 서버에만(계정당 하나 — 새 이름 안 만듦)",
+   "env": [
+    "DATA_GO_KR_KEY"
+   ],
+   "priority": 6,
+   "cron": [
+    "0 4 1 1 *"
+   ],
+   "once": "2026-12-25T14:18",
+   "once_until": "2026-12-25T23:30",
+   "late_ok_min": 600,
+   "nice": 15,
+   "mem_mb": 90,
+   "timeout_min": 25,
+   "cmd": [
+    "python3 core/data/etf_flow_rank.py backfill --sec 1200"
+   ],
+   "commit": {
+    "paths": [
+     "core/data/feeds/status.json"
+    ],
+    "message": "ETF 자금 흐름 순위 메우기(한 번) {kst_date} {kst_hm}(서버)",
+    "theirs": true,
+    "always": true
+   },
+   "note": "12/25 장기기억 다섯 잇기 스레드 부탁(신선도 B가 넣음) — 공공데이터 약 600번(하루 한도 10,000). 결과 확인 뒤 그 스레드가 지움 요청"
   }
  ],
  "server": {
