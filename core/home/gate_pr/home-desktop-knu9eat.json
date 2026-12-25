@@ -8,6 +8,15 @@
  "lines": [
   "15:05 CPU 29.0% · 남은 메모리 13.3GB · 그 밖 9% · blender 8% · chrome 2% · claude 0% · git 0%",
   "15:07 CPU 35.7% · 남은 메모리 11.6GB · chrome 18% · 그 밖 9% · python 1% · claude 0% · git 0%",
-  "15:09 CPU 35.4% · 남은 메모리 11.1GB · chrome 16% · 그 밖 5% · blender 0% · claude 0% · codex 0%"
+  "15:09 CPU 35.4% · 남은 메모리 11.1GB · chrome 16% · 그 밖 5% · blender 0% · claude 0% · codex 0%",
+  "15:11 CPU 31.0% · 남은 메모리 10.7GB · chrome 9% · blender 8% · codex 7% · 그 밖 6% · claude 1%",
+  "15:14 CPU 21.1% · 남은 메모리 11.5GB · chrome 10% · 그 밖 5% · claude 1% · node 0%",
+  "15:16 CPU 33.3% · 남은 메모리 11.9GB · chrome 16% · 그 밖 8% · codex 1% · node 1% · claude 1%",
+  "brief chromium 2/6: 끝 코드 0 · 708초",
+  "brief chromium 3/6: 끝 코드 0 · 732초",
+  "brief chromium 1/6: 끝 코드 0 · 737초",
+  "15:18 CPU 65.4% · 남은 메모리 11.9GB · chrome 69% · 그 밖 9% · node 5% · claude 0%",
+  "15:20 CPU 100.0% · 남은 메모리 10.8GB · chrome 167% · 그 밖 16% · blender 5% · node 1% · claude 1%",
+  "brief chromium 4/6: 끝 코드 0 · 208초"
  ]
 }

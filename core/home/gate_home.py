@@ -315,14 +315,16 @@ def load_watch(lines, stop):
     while not stop.is_set():
         try:
             cpu, free = runjobs.load_now()
-            by = {}
+            by, gpu = {}, ''
             if os.name == 'nt':
+                g = sh(['powershell', '-NoProfile', '-Command', "(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine | Where-Object {$_.Name -like '*engtype_3D*' -or $_.Name -like '*Compute*' -or $_.Name -like '*Cuda*'} | Measure-Object UtilizationPercentage -Sum).Sum"], timeout=60)[1].strip()
+                gpu = f' · 그래픽 {g}%' if g.isdigit() else ''
                 for l in sh(['powershell', '-NoProfile', '-Command', ps], timeout=60)[1].splitlines():
                     n, _, v = l.strip().rpartition(' ')
                     if v.isdigit() and n.lower() not in ('_total', 'idle'):
                         k = next((k for k in KNOWN if k in n.lower()), '그 밖')
                         by[k] = by.get(k, 0) + int(v)
-            lines.append(f'{dt.datetime.now(T.KST):%H:%M} CPU {cpu}% · 남은 메모리 {free}GB' + ''.join(f' · {k} {v // (os.cpu_count() or 1)}%' for k, v in sorted(by.items(), key=lambda x: -x[1])[:5]))
+            lines.append(f'{dt.datetime.now(T.KST):%H:%M} CPU {cpu}% · 남은 메모리 {free}GB{gpu}' + ''.join(f' · {k} {v // (os.cpu_count() or 1)}%' for k, v in sorted(by.items(), key=lambda x: -x[1])[:5]))
         except Exception as e:  # noqa: BLE001
             lines.append(f'바쁨을 못 잼 {type(e).__name__}')
         stop.wait(120)
