@@ -1,0 +1,45 @@
+/* 자산관리사 3차 글자 값(12월 25일 디자인팀). app.css 맨 뒤에 불러 쓴다. 크기는 여기 다섯 단만 쓴다 */
+:root{--t1:36px;--t2:24px;--t3:20px;--t4:16px;--t5:14px}
+@media(min-width:1900px){:root{--t1:46px;--t2:30px;--t3:23px;--t4:18px;--t5:16px}}
+@media(max-height:760px) and (min-width:1100px){:root{--t1:32px;--t2:21px;--t3:18px;--t4:15px;--t5:14px}}
+@media(max-width:640px){:root{--t1:27px;--t2:21px;--t3:18px;--t4:16px;--t5:14px}}
+#pb,#src{font-variant-numeric:tabular-nums;letter-spacing:0}
+/* 1단 답 */
+#pb h1,#pb .sum>strong{font-size:calc(var(--t1)*var(--z));font-weight:800;line-height:1.22;letter-spacing:-.03em}
+/* 2단 결론 */
+#pb .now h3,#pb .ry h3:not(.h4){font-size:calc(var(--t2)*var(--z));font-weight:800;line-height:1.3;letter-spacing:-.02em}
+/* 3단 물음과 둘째 숫자 */
+#pb .tk h3,#pb .h4,#pb .chk b,#pb .sl b,#pb .fall b,#pb .goal strong,#pb .rt0 b>span:last-child,#src h3{font-size:calc(var(--t3)*var(--z))!important;font-weight:800;line-height:1.3;letter-spacing:-.02em}
+/* 4단 본문, 값, 이름 */
+#pb .lead,#pb .now p,#pb .sum p:not(.nt),#pb .tk p,#pb .tk dl,#pb .hq,#pb .hh b,#pb .well b,#pb .ry .md,#pb .ry .ne p,#pb .ry li p,#pb .ry li b,#pb .ry dd,#pb .ry dt,#pb .li button,#pb .do .li button,#pb .en button,#pb .rail b,#pb .tabs button,#pb .top b,#pb .rt0 b,#pb .mvt td,#pb .past td,#pb .res td,#pb .stp p,#pb .sl,#pb .seg p,#pb .gk .gh,#pb .lnk,#pb .lnk2,#pb .keys b,#src p,#src td{font-size:calc(var(--t4)*var(--z))!important}
+#pb .lead,#pb .now p,#pb .ry .md,#pb .ry .ne p,#src p{line-height:1.5}
+#pb .tk p,#pb .tk dl,#pb .hq,#pb .ry li p,#pb .ry dd,#pb .ry dt{line-height:1.36!important}
+#pb .hh b,#pb .well b,#pb .ry li b{font-weight:700;line-height:1.35}
+/* 5단 이름표, 단위, 날짜 */
+#pb h2,#pb small,#pb .say small,#pb .nt,#pb .top em,#pb .sc,#pb .sw button,#pb th,#pb .hx,#pb .hh i,#pb .chk span,#pb .chk small,#pb .en b,#pb .keys span,#pb .seg u,#pb .fall,#pb .key,#pb .ch text,#pb .ch text.e,#pb .gc text,#pb .gc text.e,#pb .sq text{font-size:calc(var(--t5)*var(--z))!important}
+#pb h2{font-weight:700;line-height:1.4}
+#pb .nt,#pb .hx{line-height:1.4!important}
+/* 오늘 아홉 칸: 굵은 세로줄을 빼고 물음을 앞세운다 */
+#pb .hq{order:1;border:0;padding:0;margin:2px 0 0;font-weight:600;color:var(--ink)}
+#pb .hx{order:2;color:var(--sub);margin-top:1px}
+#pb .well .hx{color:#38363c}
+/* 금액 가리기: 숫자가 짧아져도 단추는 제자리 */
+#pb .sum>strong,#pb .say small:has(.eye){display:flex;align-items:center;justify-content:space-between}
+#pb .eye{margin:-10px -9px -10px 0;flex:none}
+#pb .day .keys b{font-size:calc(var(--t5)*var(--z))!important}
+/* 종목이 일곱인 계좌: 오른쪽 줄 높이를 내용만큼 잡고, 비중과 흔들림 네 줄은 같은 높이로 */
+@media(min-width:1100px){
+ #pb .an .ad{grid-template-rows:auto auto minmax(0,1fr) auto}
+ #pb .an .en{grid-template-rows:auto!important;grid-auto-rows:auto}
+ #pb .an .en button{min-height:40px}
+ #pb .an .lf{grid-template-rows:auto minmax(190px,1fr) auto auto}#pb .an .lf .fig{min-height:0}
+}
+/* 낮은 창 */
+@media(max-height:760px) and (min-width:1100px){
+ #pb .tk p,#pb .tk dl,#pb .hq,#pb .hx{line-height:1.27!important}
+ #pb .hl button{padding:2px 0 1px}#pb .hx{margin-top:0}
+ #pb .day .rt0 small,#pb .day .fall{line-height:1.35}
+}
+/* 휴대폰: 원형이 높이 0으로 사라지지 않게 */
+@media(max-width:640px){#pb .day .dl #fig:not(:has(.co)),#pb .an .lf #fig:not(:has(.co)){height:300px!important}}
+#pb .rnm{font-weight:700}
