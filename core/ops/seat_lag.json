@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T23:01+09:00",
+ "at": "2026-12-25T23:05+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,121 +9,121 @@
    "job": "pb-evo",
    "why": "after",
    "since": "2026-12-25T18:44+09:00",
-   "min": 257
+   "min": 261
   },
   {
    "job": "prices-doctor",
    "why": "queue",
    "since": "2026-12-25T19:41+09:00",
-   "min": 200
+   "min": 204
   },
   {
    "job": "radar-code-cards",
    "why": "watch",
    "since": "2026-12-25T20:12+09:00",
-   "min": 169
+   "min": 172
   },
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-25T20:26+09:00",
-   "min": 155
+   "min": 158
   },
   {
    "job": "pb-future-log",
    "why": "cron",
    "since": "2026-12-25T20:26+09:00",
-   "min": 155
+   "min": 158
   },
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2026-12-25T20:26+09:00",
-   "min": 155
+   "min": 158
   },
   {
    "job": "radar-briefs",
    "why": "watch",
    "since": "2026-12-25T20:41+09:00",
-   "min": 140
+   "min": 144
   },
   {
    "job": "core-orders",
    "why": "watch",
    "since": "2026-12-25T20:45+09:00",
-   "min": 136
+   "min": 139
   },
   {
    "job": "criteria-judge",
    "why": "after",
    "since": "2026-12-25T20:56+09:00",
-   "min": 125
+   "min": 128
   },
   {
    "job": "rise-relay",
    "why": "cron",
    "since": "2026-12-25T21:02+09:00",
-   "min": 119
+   "min": 123
   },
   {
    "job": "stock-data",
    "why": "cron",
    "since": "2026-12-25T21:02+09:00",
-   "min": 118
-  },
-  {
-   "job": "lines-daily",
-   "why": "after",
-   "since": "2026-12-25T21:03+09:00",
-   "min": 118
+   "min": 122
   },
   {
    "job": "etf-us-changes",
    "why": "after",
    "since": "2026-12-25T21:02+09:00",
-   "min": 118
+   "min": 122
+  },
+  {
+   "job": "lines-daily",
+   "why": "after",
+   "since": "2026-12-25T21:03+09:00",
+   "min": 121
   },
   {
    "job": "report-sync",
    "why": "cron",
    "since": "2026-12-25T21:09+09:00",
-   "min": 112
+   "min": 116
   },
   {
    "job": "media-tmdb",
    "why": "watch",
    "since": "2026-12-25T21:28+09:00",
-   "min": 93
+   "min": 97
   },
   {
    "job": "radar-rebuild",
    "why": "after",
    "since": "2026-12-25T21:41+09:00",
-   "min": 80
+   "min": 84
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2026-12-25T21:41+09:00",
-   "min": 80
+   "min": 84
   },
   {
    "job": "now",
    "why": "watch",
    "since": "2026-12-25T21:43+09:00",
-   "min": 78
+   "min": 81
   },
   {
    "job": "backup-repos",
    "why": "queue",
    "since": "2026-12-25T21:48+09:00",
-   "min": 73
+   "min": 77
   },
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2026-12-25T21:56+09:00",
-   "min": 64
+   "min": 68
   }
  ],
  "letter_at": "2026-12-25T23:01+09:00"
