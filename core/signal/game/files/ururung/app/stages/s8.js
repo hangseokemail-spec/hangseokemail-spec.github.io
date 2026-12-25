@@ -94,7 +94,7 @@ const WV=[
  [[[['ctop',4,1.32,'lanes']],[['cbell',1,1.55,'back'],['cmouse',4,1.25,'front']],[['ctop',4,1.32,'ring'],['cmoth',4,1.28,'back']]],
   [[['ctop',4,1.32,'lanes'],['cmouse',3,1.25,'back']],[['cbell',2,1.55,'back'],['ctop',4,1.32,'front']],[['cbell',1,1.55,'back'],['cmouse',4,1.25,'front'],['cmoth',5,1.28,'ring']]],
   [[['ctop',5,1.32,'lanes'],['cmoth',4,1.28,'back']],[['cbell',2,1.55,'back'],['ctop',5,1.32,'front'],['cmouse',3,1.25,'back']],[['cbell',2,1.55,'sides'],['cmouse',5,1.25,'front'],['cmoth',5,1.28,'ring']]]]];
-export default{no:8,name:'태엽 궁',bgm:'bgm3',files:['cmouse','ctop','cbell','cmoth','jjk','k_pillar','k_gear','k_gearb','k_wall','k_tower','k_lamp','k_key','k_bob','k_cog','k_drop','k_fire','k_bridge','jar','gate','k_gate'],gate:'k_gate',lm:LM,par:300,cap:4,
+export default{no:8,name:'태엽 궁',bgm:'bgm8',files:['cmouse','ctop','cbell','cmoth','jjk','k_pillar','k_gear','k_gearb','k_wall','k_tower','k_lamp','k_key','k_bob','k_cog','k_drop','k_fire','k_bridge','jar','gate','k_gate'],gate:'k_gate',lm:LM,par:300,cap:4,
  curve:u=>2.6*Math.sin(u/19+.6)+.6*Math.sin(u/8.1+1),door:155.5,spring:149,mid:88,midGate:false,springColor:0xffe0a0,
  zones:[{a:13,b:28,w:5.4,n:'새벽 앞마당',...W3(0),haz:[['roll',{gap:5.4,look:cogLook,w:1.9,sp:8.5,T:1.05,foes:18,col:BRASS}],['fall',{gap:6,look:dropLook,r:1.5,col:BRASS,hard:1}]]},
   {a:46,b:62,w:6,n:'해시계 마당',...W3(1),gift:1,haz:[['ooze',{gap:4.6,n:2,r:1.8,T:1.1,life:3.4,col:RUST}],['roll',{gap:8,look:cogLook,w:1.7,T:1.1,foes:16,col:BRASS,hard:1}]]},

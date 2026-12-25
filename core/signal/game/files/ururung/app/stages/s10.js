@@ -66,7 +66,7 @@ let mrk;
 const shoot5=()=>{const h=new THREE.Shape();for(let i=0;i<10;i++){const a=i*.6283,k=i%2?.42:.85;h[i?'lineTo':'moveTo'](Math.sin(a)*k,Math.cos(a)*k)}return new THREE.ExtrudeGeometry(h,{depth:.22,bevelSize:.12,bevelThickness:.12,bevelSegments:2}).translate(0,0,-.11)};let s5,s5m,rk0;
 const FALL=['fall',{gap:4.6,r:1.4,col:'#ffd84a',look:()=>new THREE.Mesh(s5||=shoot5(),s5m||=new THREE.MeshLambertMaterial({color:0xffcf3a,emissive:0x9a6a10}))}],ROLLM=['roll',{gap:6.4,w:1.9,sp:8,col:'#f2ead0',look:()=>(rk0||=moonRock()).clone()}],OOZ=['ooze',{gap:5.5,r:1.5,life:3,col:'#b8ec5a'}];
 export const FR=[['우르소리',3.2],['하얀깃',3.1],['쇠먹이',3.4],['여덟발이',3.1],['뚝딱이',3.3],['먹실',2.8],['마루',2.9]];
-export default{no:10,name:'그믐달 마루',bgm:'bgm7',heapGap:[68,80],files:['star','mjar','primrose','haetae','moonset','fox','mob','rabbit','ember','crab','gob','cat','sheep','jar','gate'],par:300,cap:4,
+export default{no:10,name:'그믐달 마루',bgm:'bgm10',heapGap:[68,80],files:['star','mjar','primrose','haetae','moonset','fox','mob','rabbit','ember','crab','gob','cat','sheep','jar','gate'],par:300,cap:4,
  curve:u=>2.8*Math.sin(u/18+.6)+.8*Math.sin(u/8.2),door:155.5,spring:149.5,mid:62,springColor:0xcfe0ff,
  zones:[
  {a:13,b:28,w:5.6,n:'억새 들머리',haz:[FALL],waves:[[['star',4,1,'front']],[['star',5,1,'lanes'],['mjar',1,1.15,'back']],[['mjar',3,1.15,'front'],['star',4,1,'sides']]],hard:[[['star',4,1,'front'],['mjar',1,1.15,'back']],[['mjar',4,1.15,'sides']],[['star',4,1,'ring'],['haetae',1,1.5,'back']]],easy:[[['star',4,1,'front']],[['star',4,1,'lanes']],[['mjar',2,1.15,'front'],['star',3,1,'sides']]]},

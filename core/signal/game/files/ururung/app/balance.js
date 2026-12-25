@@ -3,13 +3,13 @@
 // 예고 시간과 판정은 바꾸지 않는다
 // hi 는 「상」에서만 바꿔 쓰는 값
 export const BAL={
- 1:{mob:.8,boss:.93,pace:.6,calm:2,hi:{mob:.86,boss:.95,pace:.65}},
- 2:{mob:.97,boss:1,pace:.6,calm:2,hi:{pace:.8}},
+ 1:{mob:.8,boss:.93,pace:.6,calm:2,hi:{mob:.8,boss:.9,pace:.55}},
+ 2:{mob:.97,boss:1,pace:.6,calm:2,hi:{mob:.93,pace:.65}},
  3:{mob:1.25,boss:1.05,pace:2.4,calm:-1,hi:{mob:1,boss:.96,pace:.8,calm:1}},
- 4:{mob:.93,boss:1,pace:.65,calm:1,hi:{mob:.88,boss:.95,calm:2}},
- 5:{mob:1.15,boss:1,pace:1.6,hi:{mob:1.2,pace:2.4,calm:-1}},
- 6:{mob:1.05,boss:1,pace:1.25,hi:{boss:.97,pace:1.4,calm:-1}},
- 7:{mob:.97,boss:.98,pace:.7,hi:{mob:1,boss:.95,pace:1}},
- 8:{mob:.98,boss:.98,pace:.9,hi:{mob:1,boss:.95,pace:1.05}},
+ 4:{mob:.95,boss:1,pace:.72,calm:1,hi:{mob:.85,boss:.88,pace:.5,calm:2}},
+ 5:{mob:1.15,boss:1,pace:1.6,hi:{mob:1.28,pace:2.6,calm:-1}},
+ 6:{mob:1.05,boss:1,pace:1.25,hi:{mob:1.15,pace:1.8,calm:-2}},
+ 7:{mob:.95,boss:.97,pace:.65,calm:1,hi:{mob:1,boss:.95,pace:1,calm:0}},
+ 8:{mob:1,boss:1,pace:1.05,hi:{mob:1,boss:.95,pace:1.05}},
  9:{mob:1.1,boss:1.03,pace:3,calm:-3,hi:{boss:.96}},
  10:{mob:1,boss:1,pace:1.2,hi:{pace:1.15}}};
