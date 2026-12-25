@@ -406,3 +406,5 @@
 {"rel": "core/b/inbox/20261225-1632-신선도-큰자리-밀린작업-진단.md", "at": "2026-12-25T19:32:39+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1937-A한도-command-pickup.md", "at": "2026-12-25T19:44:15+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1946-b-결과.md", "at": "2026-12-25T19:50:55+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-2014-노선도-점검-빠짐.md", "at": "2026-12-25T20:21:22+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-2016-노선도-점검-빠짐.md", "at": "2026-12-25T20:21:22+09:00", "app": "hq", "status": "fired", "http": 200}
