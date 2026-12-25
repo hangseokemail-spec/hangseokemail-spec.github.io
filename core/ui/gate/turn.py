@@ -16,13 +16,14 @@
 집 PC에 맡기는 조건(하나라도 어긋나면 깃허브가 한다)
   - 선점에 이 앱이 이 코드의 해시로 적혀 있다(또는 더 새 커밋의 판을 재고 있다)
   - 선점을 FRESH_MIN분 안에 새로 적었다. 재는 동안 6분마다 새로 적으므로, 그보다 오래됐으면 PC가 꺼진 것이다
-  - 그 회차가 아직 끝나지 않았고, 이 앱이 든 줄(브리프, 그 밖)의 지난번 결과가 실패가 아니다
+  - 그 회차가 아직 끝나지 않았고, 시작한 지 15분(브리프는 30분)이 안 됐고, 이 앱이 든 줄(브리프, 그 밖)의 지난번 결과가 실패가 아니다
 """
 import datetime as dt, json, os, subprocess, sys, time
 
 import hold
 
 FRESH_MIN, ALIVE_MIN, WAIT_S, BUSY_S, AGAIN_MIN = 15, 14, 180, 480, 60
+LONG_MIN = {'brief': 30}     # 한 바퀴가 이보다 오래 걸리면 집이 느린 것이라 깃허브도 함께 잰다. 그 밖의 줄은 15분
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
@@ -63,6 +64,10 @@ def home(s, app, want, ct=0):
             why = f"{w}가 {app}이 든 줄을 끝까지 재지 못함: {(r or {}).get('why', '결과 없음')[:80]}"
             continue
         mine = [c for c in held if c['by'] == w and app in LANE(c, r) and not (r.get('end') and r.get('run') == c.get('run'))]
+        slow = LONG_MIN.get(r.get('lane'), 15)
+        if any(took(c) > slow for c in mine):
+            why = f'{w}가 {slow}분 넘게 재고 있어 깃허브도 잼'
+            continue
         for c in mine:
             if c['apps'].get(app) == want or app in c['apps'] and ct and c.get('ct', 0) > ct:
                 return '맡김', f"{w}가 {c.get('at')}부터 {app}을 재는 중"
@@ -71,6 +76,12 @@ def home(s, app, want, ct=0):
         if w in alive:
             return '기다림', f'{w}가 켜져 있고 아직 잡지 않음'
     return '깃허브', why
+
+
+def took(c):
+    """이 회차가 시작한 지 몇 분. run은 '<커밋>-<시작 초>'다."""
+    n = str(c.get('run', '')).rpartition('-')[2]
+    return (time.time() - int(n)) / 60 if n.isdigit() else 0
 
 
 def LANE(c, r):
