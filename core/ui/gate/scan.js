@@ -8,7 +8,9 @@ window.__scan = function (opt) {
   const at = e => { const p = e.parentElement; return (p && p !== document.body && p !== document.documentElement ? nm(p) + '>' : '') + nm(e); };
   const skip = opt.skip ? e => !!e.closest(opt.skip) : () => false;
   const alpha = c => { if (!c || c === 'transparent') return 0; const m = c.match(/^rgba\(.*,\s*([\d.]+)\)$/) || c.match(/\/\s*([\d.]+)\s*\)$/); return m ? +m[1] : 1; };
-  const shown = new Map(), vis = e => { if (!e || e === document.documentElement) return true; if (shown.has(e)) return shown.get(e); const s = cs(e); const v = s.display !== 'none' && +s.opacity > .08 && (s.display === 'contents' || s.contentVisibility !== 'hidden') && vis(e.parentElement); shown.set(e, v); return v; };
+  /* 뒤집는 카드의 돌아선 면은 눈에 보이지 않는다. 3차원으로 이어진 조상의 회전까지 곱해 앞을 보는지 가른다 */
+  const away = e => { if (cs(e).backfaceVisibility !== 'hidden') return false; let m = new DOMMatrix(), a = e; do { const t = cs(a).transform; if (t !== 'none') m = new DOMMatrix(t).multiply(m); a = a.parentElement; } while (a && cs(a).transformStyle === 'preserve-3d'); return m.m33 < 0; };
+  const shown = new Map(), vis = e => { if (!e || e === document.documentElement) return true; if (shown.has(e)) return shown.get(e); const s = cs(e); const v = s.display !== 'none' && +s.opacity > .08 && (s.display === 'contents' || s.contentVisibility !== 'hidden') && !away(e) && vis(e.parentElement); shown.set(e, v); return v; };
   const see = e => vis(e) && cs(e).visibility === 'visible' && e.checkVisibility(); // 접힌 details 속은 checkVisibility만 안다
   const X = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l), Y = (a, b) => Math.min(a.b, b.b) - Math.max(a.t, b.t), cut = (a, b) => ({ l: Math.max(a.l, b.l), t: Math.max(a.t, b.t), r: Math.min(a.r, b.r), b: Math.min(a.b, b.b) });
   const R4 = r => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });

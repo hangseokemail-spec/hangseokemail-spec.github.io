@@ -1,0 +1,92 @@
+name: 화면 문(앱 하나)
+# screen-gate.yml이 앱마다 부른다. 여섯 조각을 재고, 다 끝나면 이 앱의 결과만 장부에 적고 바로 내보낸다
+on:
+  workflow_call:
+    inputs:
+      app:
+        type: string
+        required: true
+      watch:
+        type: boolean
+        default: false
+env:
+  WATCH: ${{ inputs.watch }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            /tmp/screen-gate-fonts
+          key: screen-gate-1.63.0-${{ matrix.engine }}
+      - name: 브라우저
+        run: |
+          npm i --prefix "$RUNNER_TEMP/pw" -s playwright@1.63.0
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps ${{ matrix.engine }} > /dev/null
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: 검사기 스스로 시험(짚으신 네 화면은 걸리고 멀쩡한 화면은 안 걸리는지)
+        run: node core/ui/gate/selftest.js --engine ${{ matrix.engine }}
+      - name: 지금 나가 있는 화면 받기(전부터 있던 곳과 견주기)
+        run: |
+          git clone -q --depth 1 -b screen-gate "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/led" || true
+          g="$RUNNER_TEMP/led/good/${{ inputs.app }}"; [ -d "$g" ] || g="$GITHUB_WORKSPACE"
+          echo "GOOD=$g" >> "$GITHUB_ENV"
+      - name: 검사
+        env:
+          GATE_LIVE: "1"   # 브리프가 읽는 seoks·top100 자료를 실제 주소에서 받는다. 없으면 차트가 빈 채로 통과한다
+        run: |
+          rc=0; node core/ui/gate/gate.js ${{ inputs.app }} --engine ${{ matrix.engine }} --part ${{ matrix.part }}/3 --good "$GOOD" --out "$RUNNER_TEMP/out" > "$RUNNER_TEMP/log.txt" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/log.txt"; [ -f "$RUNNER_TEMP/out/report.md" ] && head -c 60000 "$RUNNER_TEMP/out/report.md" >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" = 1 ] && echo "::error::화면이 겹치거나 잘린 곳이 새로 생김. 위 목록과 그림 묶음을 본다" || true
+          [ "$WATCH" = true ] || exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 화면-${{ inputs.app }}-${{ matrix.engine }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/out
+          overwrite: true
+          retention-days: 5
+          compression-level: 1
+          if-no-files-found: ignore
+  record:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GATE_APP: ${{ inputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: 화면-${{ inputs.app }}-*
+          path: ${{ runner.temp }}/all
+      - name: 장부에 적기
+        env:
+          GATE_PARTS: "6"
+          TOK: ${{ github.token }}
+        run: bash core/ui/gate/note.sh "$RUNNER_TEMP/all" ${{ github.ref == 'refs/heads/main' && '--main' || '' }}
+      - name: 막힌 것 알리기
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 core/ui/gate/tell.py --ledger "$LED" $([ "$WATCH" = true ] && echo --watch)
+      - name: 새로 통과한 화면 내보내기
+        if: env.NEW == '1' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-site.yml/dispatches" -f ref=main

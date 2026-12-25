@@ -50,6 +50,9 @@ node core/ui/gate/gate.js any --dir <폴더> --only tabs           # 비공개 �
 - 통과하지 못한 앱은 배포기가 **그 앱의 화면 코드만 앞 판으로 두고** 자료(json)와 다른 앱은 그대로 내보낸다. 급한 자료 갱신은 멈추지 않는다. 지금 붙잡힌 앱은 `https://seoks.app/screen-gate.json`에 나온다.
 - 지금 나가 있는 화면에 이미 있던 곳은 막지 않고 "전부터 있던 곳"으로 적는다. 새로 생기거나 더 심해진 것만 막는다. 그 목록은 고칠 때마다 줄인다.
 - PR에서 통과한 코드는 병합하면 바로 나간다. main에 바로 올린 코드는 검사가 끝날 때까지(3~12분) 앞 화면이 보인다.
+- **누가 재나**: 집 PC(`core/home/gate_home.py`)가 켜져 있고 재는 중이면 main은 집 PC에 맡기고, 못 믿을 때는 깃허브가 한다(`turn.py`에 조건). 집 PC가 맡았다가 꺼지면 15분마다 도는 줍기가 잇는다. 누가 재든 통과 표가 없으면 나가지 않는다. PR은 늘 깃허브가 잰다.
+- **앱마다 따로 나간다**: 한 앱의 여섯 조각이 끝나면 다른 앱을 기다리지 않고 적고 내보낸다(`screen-gate-app.yml`).
+- 브리프가 읽는 seoks·top100 자료는 `GATE_LIVE=1`이면 실제 주소에서 받는다(집 PC는 `GATE_SITES`로 사본을 준다). 받지 못하면 통과시키지 않는다.
 - 하루 두 번(09:10, 20:20) 그날 자료로 모든 앱을 다시 본다. 자료가 길어져 깨진 곳은 막지 않고 `screen-gate` 갈래의 `last/<앱>.json`에 적고, 처음 보는 것이면 이슈로 알린다.
 - 통과한 화면은 푸시마다 `screen-gate-settle.yml`이 바로 "마지막으로 통과한 판"으로 적는다. 그래야 한 앱의 새 코드가 검사를 기다리는 동안 공용 `home.js`까지 옛것으로 돌아가 다른 앱을 함께 붙잡는 일이 없다(12/25에 겪음).
 - 정말 급하면: `gh api -X POST repos/hangseokemail-spec/hangseokemail-spec.github.io/actions/workflows/screen-gate.yml/dispatches -f ref=main -f 'inputs[allow]=pb' -f 'inputs[why]=이유'`. 이유가 장부에 남는다.
@@ -66,6 +69,8 @@ node core/ui/gate/gate.js any --dir <폴더> --only tabs           # 비공개 �
 | `tabs.js` | 탭을 차례로 눌러 끝나는 자리, 빈칸, 탭 줄, 사라진 글을 견준다. 고치면 `selftest.js`를 돌린다 |
 | `cases/` | 석스님이 짚으신 네 화면(bad)과 멀쩡한 화면(good). 새로 짚으신 것이 있으면 **고치기 전에** 여기에 한 장 더한다 |
 | `hold.py` · `test_hold.py` | 통과한 화면만 내보내는 자물쇠와 그 시험 |
+| `turn.py` · `test_turn.py` | 집 PC에 맡길지 깃허브가 할지 정하는 것과 그 시험 |
+| `note.sh` | 장부에 적고 올리는 것. 여러 앱이 함께 적어도 서로 지우지 않게 밀리면 새 장부에 다시 적는다 |
 | `tell.py` | 막힌 것을 이슈와 PR에 알리는 것 |
 
 ## 왜 전에는 놓쳤나
