@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); HUB = os.path.normpath(os.pat
 sys.path[:0] = [HERE, os.path.join(HUB, "core", "tools")]
 import contest as C
 import claude_api as CA
+FIRST = "2027-01-02"                                                                                  # 이 앞의 주는 연습이라 practice/에 두고 성적에 넣지 않는다
 MODEL, EFFORT, SEARCHES = "judge", "high", 12
 TOOLS = [{"type": "web_search_20260318", "name": "web_search", "max_uses": SEARCHES}, {"type": "code_execution_20260521", "name": "code_execution"}]
 
@@ -177,4 +178,4 @@ def run(week, root, dry):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(); p.add_argument("do", choices=["run"]); p.add_argument("--week", default=last_sat())
-    p.add_argument("--root", default=f"{HERE}/data"); p.add_argument("--dry", action="store_true"); a = p.parse_args(); run(a.week, a.root, a.dry)
+    p.add_argument("--root"); p.add_argument("--dry", action="store_true"); a = p.parse_args(); run(a.week, a.root or f"{HERE}/{'practice' if a.week < FIRST else 'data'}", a.dry)
