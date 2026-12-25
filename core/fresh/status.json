@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-25 13:11 KST",
+ "checked_at": "2026-12-26 00:19 KST",
  "ok": true,
  "items": [
   {
@@ -31,7 +31,7 @@
    "actual": "2026-12-24",
    "state": "ok",
    "msg": "",
-   "made": "12-25 08:11"
+   "made": "12-25 21:35"
   },
   {
    "id": "picker_live",
@@ -68,7 +68,7 @@
    "app": "TOP100 장중 가격",
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
-   "actual": "12-25 11:32",
+   "actual": "12-25 14:43",
    "expected": "장 밖(검사 안 함)",
    "state": "ok",
    "msg": ""
