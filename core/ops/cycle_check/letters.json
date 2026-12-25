@@ -1,25 +1,25 @@
 {
  "keys": {
-  "2026-12-25": [
-   "b:20261225-1015-fin-오늘탭조사.md",
-   "slot:agy-usage",
-   "slot:card-check",
-   "slot:cycle-watch",
-   "slot:egzion-pickle",
-   "slot:freeze",
-   "slot:index-watch",
-   "slot:prices-doctor",
-   "slot:radar-code-cards",
-   "slot:radar-press",
-   "slot:radar-watch",
-   "slot:report-backlog-gemini",
-   "slot:top100-fund",
-   "slot:toss-stream-report",
-   "slot:ui-probe-market"
+  "2026-12-26": [
+   "slot:alpaca-live",
+   "slot:chart-intraday",
+   "slot:earnings-collect",
+   "slot:etf-board",
+   "slot:etf-funetf-rise",
+   "slot:etf-us-changes",
+   "slot:feed-blogs",
+   "slot:fv-insider",
+   "slot:kr-stocks-daily",
+   "slot:kr-stocks-fill",
+   "slot:macro-more-short",
+   "slot:report-card",
+   "slot:role-trial",
+   "slot:seoks-fg",
+   "slot:top100-earn-watch"
   ]
  },
  "n": {
-  "2026-12-25": 1
+  "2026-12-26": 1
  },
  "last": {
   "slot:brain-pack-research": "2026-12-24T07:52+09:00",
@@ -45,6 +45,21 @@
   "slot:card-check": "2026-12-25T14:36+09:00",
   "slot:toss-stream-report": "2026-12-25T14:36+09:00",
   "slot:report-backlog-gemini": "2026-12-25T14:36+09:00",
-  "b:20261225-1015-fin-오늘탭조사.md": "2026-12-25T14:36+09:00"
+  "b:20261225-1015-fin-오늘탭조사.md": "2026-12-25T14:36+09:00",
+  "slot:chart-intraday": "2026-12-26T01:55+09:00",
+  "slot:etf-us-changes": "2026-12-26T01:55+09:00",
+  "slot:seoks-fg": "2026-12-26T01:55+09:00",
+  "slot:feed-blogs": "2026-12-26T01:55+09:00",
+  "slot:kr-stocks-fill": "2026-12-26T01:55+09:00",
+  "slot:alpaca-live": "2026-12-26T01:55+09:00",
+  "slot:etf-board": "2026-12-26T01:55+09:00",
+  "slot:macro-more-short": "2026-12-26T01:55+09:00",
+  "slot:fv-insider": "2026-12-26T01:55+09:00",
+  "slot:etf-funetf-rise": "2026-12-26T01:55+09:00",
+  "slot:kr-stocks-daily": "2026-12-26T01:55+09:00",
+  "slot:top100-earn-watch": "2026-12-26T01:55+09:00",
+  "slot:earnings-collect": "2026-12-26T01:55+09:00",
+  "slot:report-card": "2026-12-26T01:55+09:00",
+  "slot:role-trial": "2026-12-26T01:55+09:00"
  }
 }
