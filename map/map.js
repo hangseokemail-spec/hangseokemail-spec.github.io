@@ -378,6 +378,8 @@ function planView(box) { // 앱마다 새 기준을 찾고, 시험하고, 바꾸
   ${C.length ? `<h4 class="pg">겨루거나 시험하는 후보 <i>${C.length}</i></h4><ul class="pc${C.length > 9 ? ' many' : ''}">${C.map(cd).join('')}</ul>` : `<p class="cap">지금 겨루는 후보가 없습니다.</p>`}
   ${v.waiting?.length ? `<p class="pw"><b>과거 시험을 기다리는 기준</b> ${v.waiting.map(esc).join(', ')}</p>` : ''}
   ${nx.length ? `<ol class="pn">${nx.slice(0, 5).map(n => `<li><b>${esc(md2(n.d))}</b><span>${esc(n.what)}</span></li>`).join('')}</ol>` : ''}</section></div></div>`;
+  const pl = box.querySelector('.pl'), on = pl?.querySelector('[aria-current],[aria-pressed="true"],[aria-selected="true"],.on'); // 휴대폰에서는 앱 줄이 옆으로 넘어가, 고른 앱이 보이게 맞춘다
+  if (on) pl.scrollLeft = on.offsetLeft - pl.offsetLeft - 16;
 }
 function ruleView(box) {
   if (X.plan && !state.seg) return planView(box);

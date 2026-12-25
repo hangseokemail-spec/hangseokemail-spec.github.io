@@ -191,7 +191,7 @@ def bulk_letter(name, n, of, part, t):
 
 허브 뿌리에서 부르고, `L`은 seoks-ledger 경로다.
 1. `python3 core/reports/deep.py list --ledger L --part {name}-{n}`으로 후보의 앞머리를 본다. 목록에는 아직 남은 것만 나온다.
-2. 읽을 것을 고른다. **미국 시장 전체(신용, 금리·물가, 고용·소비, 기업 이익, 수급·심리)를 다루거나, 회사 목록 `https://raw.githubusercontent.com/hangseokemail-spec/top100/main/data/reports.json`에 있는 회사를 숫자로 다룬 것만** 읽는다. 시장이 나빠진다는 근거를 든 리포트도 빠뜨리지 않는다. 해당하는 것이 없으면 한 편도 읽지 않아도 된다.
+2. 읽을 것을 고른다. **미국 시장 전체(신용, 금리·물가, 고용·소비, 기업 이익, 수급·심리)나 미국의 한 업종을 숫자로 다루거나, 회사 목록 `https://raw.githubusercontent.com/hangseokemail-spec/top100/main/data/reports.json`에 있는 회사를 숫자로 다룬 것만** 읽는다. 시장이 나빠진다는 근거를 든 리포트도 빠뜨리지 않는다. 해당하는 것이 없으면 한 편도 읽지 않아도 된다.
 3. `deep.py text --ledger L <id>`로 원문을 끝까지 읽고 카드를 쓴다. 틀은 `core/reports/card.py`의 `SYS_CARD` 그대로에 `"id"`와 `"reader": "claude-b"`를 더한다. `deep` 칸은 쓰지 않는다. 회사 이름은 `tickers`에 미국 티커로 꼭 적는다.
 4. `deep.py check --ledger L <id>`가 '통과'할 때까지 고친다. 원문에 없는 숫자는 뺀다. 통과하면 카드에 검사한 지문이 남는다. 그 뒤에 카드를 고쳤으면 다시 검사한다.
 5. `reports/deep/bulk/{name}-{n}.json`에 `{{"read": ["<id>"], "skip": {{"<id>": "안 읽은 이유 한 줄"}}, "tokens": 쓴 토큰 합계}}`를 남기고 커밋, `git pull --rebase` 뒤 푸시한다. 목록에 나온 것은 하나도 빠짐없이 read나 skip에 한 번씩 적는다.

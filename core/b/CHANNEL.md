@@ -4,7 +4,7 @@
 
 ## 0. B 실행기 회차 요약 (12/22 — 이 열 줄이 먼저, 까닭·예외는 아래 해당 줄)
 1. `python3 core/b/a_forward.py run --push` — A 일감은 a-takeover로 넘긴다. A 일감은 직접 하지 않는다(a-takeover가 내려 준 것·`*-A한도-*`·서버 자동 일감·계정 B 자기 일만).
-2. 일감 본문을 읽기 전에 선점: `core/tools/claim.py take b-<파일> --by "<이름 HH:MM>"`. 1이면 읽지 않고 다음으로.
+2. 일감 본문을 읽기 전에 선점: `core/tools/claim.py take b-<파일> --by "<이름 HH:MM 세션 끝 6자>"`(같은 분에 깨어난 두 회차가 이름이 같으면 둘 다 통과한다 — 12/25 11:58 실제로 겹침). 1이면 읽지 않고 다음으로.
 3. 작업실 한 줄(시작·끝·막힘). curl이 403이면 `python3 core/workroom/beat.py cb … --push`.
 4. 30분마다 같은 `--by`로 다시 take, 큰 단계 앞마다 `claim.py mine`(3이면 멈춤).
 5. 닿는 곳이 다르다: 정기 = seoks.app·그림 주소 되고 add_repo 없음 / 즉시 = add_repo 되고 seoks.app은 때에 따라 다름(12/22 열림 — curl 한 번으로 확인). 못 닿으면 선점을 풀고 맞는 회차나 `- 실행: API`로 바꾼다.

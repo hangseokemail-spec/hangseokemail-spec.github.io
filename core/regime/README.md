@@ -10,6 +10,7 @@ S&P 500이 지금 **추세 상승 / 추세 하락 / 데드캣 반등 / 변곡점
 | `validate.py` | 1929년부터 하루씩 다시 판정해 채점. `regime/history.json`(화면 성적표)과 `track.json`(`signal`이 근거로 싣는 연도별 성적표)을 만든다 |
 | `arena.py`·`rivals.json` | 규칙 겨루기. 지금 규칙과 살아남은 규칙들이 같은 반등을 뒤에서 함께 판정한다. `today()`는 엔진이 날마다 불러 `verdict.json`의 `rivals`에 넣고, `run`은 주 1회 26개 나라에서 새로 끝난 반등을 채점해 `regime/arena.json`을 쓴다 |
 | `evo/` | 자연선택(번식·졸업 시험) 연구 코드와 시험 규칙·결과. 서버에서는 돌지 않는다(numpy 필요) |
+| `reports.py`·`series.json`·`test_reports.py`·`REPORTS.md` | 글로벌 리포트의 근거를 판단 옆에 놓고 나란히 채점한다. 판정은 바꾸지 않는다. 규칙은 REPORTS.md |
 | `test_engine.py` | 네트워크 없이 도는 시험 |
 | `/regime/index.html` | 화면. 두 JSON만 읽는다. 종가가 5일 넘게 묵으면 맨 위에 경고 |
 

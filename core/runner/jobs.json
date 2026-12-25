@@ -7714,6 +7714,61 @@
   {
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
+   "name": "regime-reports",
+   "where_why": "리포트 내용은 비공개 장부에만, 공식 통계는 서버의 공동 지표 장부에",
+   "mem_mb": 80,
+   "mem_src": "JSON 몇 장과 지표 CSV(추정)",
+   "timeout_min": 5,
+   "after": [
+    "report-claims:changed"
+   ],
+   "cron": [
+    "40 9 * * *",
+    "50 19 * * *"
+   ],
+   "late_ok_min": 150,
+   "late_why": "예측은 미국 장이 열리기 전에만 남긴다(23시 뒤에는 스스로 남기지 않음)",
+   "cmd": [
+    "python3 core/regime/reports.py run --hub . --ledger \"$RUNNER_TMP/ledger\" --record"
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "share/regime",
+      "share/lane"
+     ],
+     "message": "리포트 근거를 시장 국면과 비교 {kst_date} {kst_hm}(서버 regime-reports)"
+    },
+    {
+     "paths": [
+      "regime/reports.json"
+     ],
+     "message": "시장 국면의 리포트 근거 {kst_date} {kst_hm}(서버)"
+    }
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/regime-reports.txt"
+     ]
+    }
+   ],
+   "note": "12/25 10:50 석스님 '리포트의 내용이 top100, 시장 국면 판단에도 전달되게'. 국면의 답은 바꾸지 않고 나란히 채점(core/regime/REPORTS.md). AI를 부르지 않음"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "need_1201": "아니오",
    "nice": 15,
@@ -16764,6 +16819,92 @@
    "mem_src": "표준 라이브러리, 몇 초(요청 스레드 실측)"
   },
   {
+   "name": "future-public",
+   "cron": [
+    "35 19 * * *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/future/trace_future.py\" public --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "future/public.jsonl",
+     "future/public_status.json"
+    ],
+    "message": "와 있는 미래 공개 원천 {kst_date}(future-public)",
+    "theirs": true
+   },
+   "lane": "quick",
+   "repo": "seoks-ledger",
+   "home_first": true,
+   "timeout_min": 10,
+   "late_ok_min": 240,
+   "priority": 4,
+   "mem_mb": 60,
+   "mem_src": "표준 라이브러리, 공개 원천 읽기(요청 스레드)",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/future-public.txt"
+     ]
+    }
+   ],
+   "note": "12/25 노선도 스레드(PR 381): 하루 한 번 19:35(밤 future-trace 20:05와 겹치지 않게), 집 PC 먼저, AI·키 안 씀. future-trace에 붙이지 않음 — 원천이 다 막히면 실패로 끝나 collect까지 막지 않게. 감시: public_status.json at 하루 넘게 묵거나 sources ok false가 절반 넘으면 노선도 '와 있는 미래' 늦음"
+  },
+  {
+   "name": "pool-pack-full",
+   "cron": [
+    "30 3 * * *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/home/pool_sync.py\" pack --full --root \"$RUNNER_ROOT\""
+   ],
+   "timeout_min": 30,
+   "mem_mb": 150,
+   "mem_src": "tar를 임시 파일로 흘려 씀(추정)",
+   "late_ok_min": 600,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/pool-pack-full.txt"
+     ]
+    }
+   ],
+   "lane": "slow",
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "stay_server": "서버 디스크의 자료 풀 원본을 묶어 올림",
+   "where": "server",
+   "heavy": false,
+   "priority": 5,
+   "note": "자료 풀을 켜진 PC로(12/25 석스님 11:27 '각자 자체컴에서 처리'): core/home/pool_sync.py — 비공개 장부 릴리스 'pool' 첨부, 지문 sha256. PC는 worker가 10분마다 받음. 12/25 11:52 pool-probe로 서버 토큰 릴리스 권한 확인됨"
+  },
+  {
+   "name": "pool-pack",
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/home/pool_sync.py\" pack --delta --root \"$RUNNER_ROOT\""
+   ],
+   "timeout_min": 8,
+   "mem_mb": 60,
+   "mem_src": "바뀐 파일만(시간당 1,600개쯤)",
+   "late_ok_min": 15,
+   "lane": "quick",
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "stay_server": "서버 디스크의 자료 풀 원본을 묶어 올림",
+   "where": "server",
+   "heavy": false,
+   "priority": 5,
+   "note": "자료 풀을 켜진 PC로(12/25 석스님 11:27 '각자 자체컴에서 처리'): core/home/pool_sync.py — 비공개 장부 릴리스 'pool' 첨부, 지문 sha256. PC는 worker가 10분마다 받음. 12/25 11:52 pool-probe로 서버 토큰 릴리스 권한 확인됨"
+  },
+  {
    "name": "future-week",
    "cron": [
     "10 21 * * 6"
@@ -17178,62 +17319,6 @@
    "keep_why": "12/25 10:16 98종목 일봉이 12/24→12/23으로 되돌아감(야후가 하루 늦은 봉을 줌) → 돌리기 전 날짜를 적고, 뒤로 간 종목은 이전 봉을 지킴(core/data/top100_keep.py)"
   },
   {
-   "name": "top100-restore-1225",
-   "lane": "main",
-   "repo": "top100",
-   "checkouts": [
-    {
-     "repo": "top100",
-     "branch": "data",
-     "link": "d"
-    }
-   ],
-   "author": [
-    "top100-bot",
-    "top100-bot@users.noreply.github.com"
-   ],
-   "cmd": [
-    "python3 \"$RUNNER_HUB/core/data/top100_keep.py\" restore d e391c12 && python3 \"$RUNNER_HUB/core/data/top100_keep.py\" ok d \"$(python3 -c \"import sys,os;sys.path.insert(0,os.environ['RUNNER_HUB']+'/core/data');import prices as P;print(P.last_us_session().isoformat())\")\" ; true"
-   ],
-   "timeout_min": 5,
-   "commit": {
-    "checkout": "d",
-    "paths": [
-     "."
-    ],
-    "message": "일봉 되살리기 {utc_date}(12/25 10:16 되돌림, top100_keep restore)"
-   },
-   "need_1201": "꼭",
-   "heavy": false,
-   "where": "server",
-   "mem_mb": 60,
-   "mem_src": "잼 RSS 198MB",
-   "late_ok_min": 60,
-   "priority": 9,
-   "note": "한 번짜리: data 갈래 e391c12(12/25 10:01, 늦음 0)의 봉이 지금보다 새것인 종목만 되살림. 돌고 나면 jobs.json에서 지움",
-   "keep_why": "12/25 10:16 98종목 일봉이 12/24→12/23으로 되돌아감(야후가 하루 늦은 봉을 줌) → 돌리기 전 날짜를 적고, 뒤로 간 종목은 이전 봉을 지킴(core/data/top100_keep.py)",
-   "once": "2026-12-25T11:15"
-  },
-  {
-   "name": "pool-probe-1225",
-   "lane": "main",
-   "cmd": [
-    "POOL_TAG=pool python3 \"$RUNNER_HUB/core/home/pool_sync.py\" probe"
-   ],
-   "env": [
-    "GITHUB_TOKEN"
-   ],
-   "timeout_min": 3,
-   "mem_mb": 40,
-   "priority": 9,
-   "late_ok_min": 60,
-   "once": "2026-12-25T11:50",
-   "where": "server",
-   "heavy": false,
-   "stay_server": "서버 토큰으로 릴리스 권한을 보는 한 번짜리",
-   "note": "한 번짜리(12/25): 서버 GITHUB_TOKEN으로 seoks-ledger 릴리스 'pool'을 만들고 작은 첨부를 올렸다 지울 수 있는지 봄 — 되면 pool-pack 등록, 안 되면 드라이브 길. 돌고 나면 지움"
-  },
-  {
    "name": "report-deep",
    "lane": "signal",
    "priority": 8,
@@ -17312,7 +17397,7 @@
   {
    "name": "report-claims",
    "lane": "signal",
-   "priority": 8,
+   "priority": 9,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {
@@ -17388,7 +17473,8 @@
    "note": "12/25 10:50 석스님 '리포트의 내용이 top100, 시장 국면 판단에도 전달되게 … 수용할만 하면 넣으라는 말이고'. 기준 core/reports/claims.py(SYS·judge), 설명 core/reports/DEEP.md 5절, 시험 core/reports/test_claims.py. 새 카드가 없으면 하루 한 번 상태만 보내고 AI는 부르지 않음. 첫 회차 33편에 2~3달러 어림, 그 뒤 하루 몇 편",
    "own_clone": "watch",
    "own_why": "첫 회차 30~40분 — 허브 기본 사본을 쥐지 않게",
-   "mem_why": "첫 회차가 길어 작은 자리(12/25 밀림)를 막지 않게 큰 자리로. 하루 몇 편이 되면 90으로"
+   "mem_why": "첫 회차가 길어 작은 자리(12/25 밀림)를 막지 않게 큰 자리로. 하루 몇 편이 되면 90으로",
+   "priority_why": "12/25 11:5x 금융: 기다리는 화면(TOP100·석스 콜·저울)이 이 결과 뒤 — 큰 자리 차례 앞으로"
   },
   {
    "name": "wealth-ports-daily",
@@ -17601,7 +17687,7 @@
   },
   {
    "lane": "signal",
-   "priority": 8,
+   "priority": 9,
    "nice": 10,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
@@ -17658,7 +17744,8 @@
     }
    ],
    "note": "12/25 10:50 석스님 \"유료기사 x, 텔레그램 글 정보 중 확인된건 들어가게 해\". 원문과 맞춘 소식만 앱으로 보냄. 새 소식이 없으면 AI를 부르지 않음. 한 회차 물음 30번이 상한",
-   "starve_min": 60
+   "starve_min": 60,
+   "priority_why": "12/25 11:5x 금융: 기다리는 화면(TOP100·석스 콜·저울)이 이 결과 뒤 — 큰 자리 차례 앞으로"
   },
   {
    "name": "fund-heard",

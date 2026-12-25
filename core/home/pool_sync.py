@@ -116,19 +116,24 @@ def tgz(base, since=None):
     return out, n
 
 
-def pack(root, full=False):
+def pack(root, full=False, delta=False):
     base = os.path.join(root, 'data')
     st_p = os.path.join(root, 'state', 'pool_pack.json')
     st = json.load(open(st_p)) if os.path.exists(st_p) else {}
     t0, t_start, rel = now(), time.time(), release()
     A = assets(rel)
     idx = json.loads(get_asset(A['pool-index.json'])) if 'pool-index.json' in A else {}
-    full = full or not idx.get('full') or idx['full']['at'][:10] != t0.date().isoformat() or not st.get('t')
+    if delta and (not idx.get('full') or not st.get('t')):
+        print('전체 묶음이 아직 없음 — 전체 회차(pool-pack-full)를 기다림')
+        return 0
+    full = full or (not delta and (not idx.get('full') or idx['full']['at'][:10] != t0.date().isoformat() or not st.get('t')))
     since = None if full else st['t'] - 5
     data, n = tgz(base, since)
     if not full and n == 0:
         os.remove(data)
-        print('바뀐 파일 없음')
+        idx['at'] = t0.isoformat(timespec='seconds')   # 바뀐 것이 없어도 '지금까지 맞음'을 알림 — PC가 묵었다고 보지 않게
+        upload(rel, 'pool-index.json', json.dumps(idx, ensure_ascii=False, indent=1).encode(), 'application/json')
+        print('바뀐 파일 없음 — 묶음 시각만 고침')
         return 0
     name = f"pool-{'full' if full else 'd'}-{t0:%Y%m%d%H%M}.tgz"
     upload(rel, name, data)
@@ -166,7 +171,7 @@ def state(dest):
         return {'ok': False, 'why': '아직 안 받음'}
     try:
         age = (now() - dt.datetime.fromisoformat(s['index_at'])).total_seconds() / 60
-    except (KeyError, ValueError):
+    except (KeyError, ValueError, TypeError):
         age = 1e9
     if s.get('ok') and age > STALE_MIN:
         s.update(ok=False, why=f'서버 묶음이 {age:.0f}분 묵음')
@@ -207,7 +212,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     if a[:1] == ['pack']:
-        sys.exit(pack(opt('--root', os.environ.get('RUNNER_ROOT', '/srv/seoks')), '--full' in a))
+        sys.exit(pack(opt('--root', os.environ.get('RUNNER_ROOT', '/srv/seoks')), '--full' in a, '--delta' in a))
     if a[:1] == ['pull']:
         r = pull(opt('--dest'))
         print(json.dumps(r, ensure_ascii=False))

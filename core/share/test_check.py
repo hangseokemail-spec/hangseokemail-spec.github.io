@@ -114,6 +114,7 @@ def test_not_party():
     assert C.party(w, ['AAA'], n, d('NEW YORK, Dec. 24, 2026 (GLOBE NEWSWIRE) -- Alpha Corp today announced a deal.')) == '회사 발표'
     assert C.party(w, ['AAA'], n, d('NEW YORK (GLOBE NEWSWIRE) -- Smith Law Firm reminds investors in Alpha Corp of a class action.')) is None
     assert C.party(w, ['AAA'], n, d('NEW YORK (GLOBE NEWSWIRE) -- Beta Inc today announced a deal with a rival.')) is None
+    assert C.party('https://www.prnewswire.com/1', ['AAA'], n, d('PR Newswire - News provided by Alpha. WILMINGTON, Del., Dec. 22, 2026 /PRNewswire/ -- Alpha (NYSE: AAA) today announced')) == '회사 발표'
     m = 'https://www.moodys.com/1'
     assert C.party(m, ['AAA'], n, d('We expect the sector to grow.'), '에이사 매출이 는다.') is None and C.party(m, ['AAA'], n, d("Moody's downgrades Alpha rating to Baa1"), '에이사 신용등급을 낮췄다.') == '당사자 발표'
     o = 'https://openai.com/1'
@@ -132,7 +133,7 @@ def test_denied():
 
 def test_second_look():
     L, st, *_ = go([story()], [ans()], yes=False)
-    assert 'ok' not in st['items']['s1'] and not lane.items(L)
+    assert 'ok' not in st['items']['s1'] and not lane.items(L) and '마지막 확인' in st['items']['s1']['say']
 
 
 def test_both_pages():
@@ -159,9 +160,12 @@ def test_both_pages():
 def test_passed():
     """옮긴 구절이 원문에 있고, 숫자가 그 안에 있고, 다섯 가지가 모두 맞아야 통과한다"""
     a = {'quotes': [BODY[:95]], **{k: True for k in C.SAME}}
-    assert C.passed(a, LINE, BODY)
+    assert not C.passed(a, LINE, BODY)
     for x in ({**a, 'quotes': []}, {**a, 'quotes': ['Alpha Corp said it doubled the outlook to $12 billion from $10 billion.']}, {**a, 'quotes': ['More text about the company and its products']}, {**a, 'when': False}, {**a, 'sure': None}, {**a, 'quotes': 'x'}):
-        assert not C.passed(x, LINE, BODY), x
+        assert C.passed(x, LINE, BODY), x
+    down = 'Alpha Corp sales fell and the change was -12% in the year.'
+    for x in ({**a, 'quotes': [down.replace('-12', '+12')]},):
+        assert C.passed(x, '에이사 매출 변화가 +12%였다.', down), x
 
 
 def test_exam():
@@ -250,6 +254,11 @@ def test_url():
     for u in ('http://127.0.0.1/a', 'http://localhost/a', 'file:///etc/passwd', 'https://t.me/a', 'https://www.wsj.com/a', 'http://169.254.169.254/x', 'http://a.internal/x'):
         assert not C.fine(u), u
     assert C.fine('https://www.sec.gov/a')
+
+
+def test_clean():
+    for a, b in (('https://a.com/x?share_id=9&id=3&utm_source=t#top', 'https://a.com/x?id=3'), ('https://x.com/nvidia/status/1?s=20', 'https://x.com/nvidia/status/1'), ('https://u:p@a.com/x', 'https://a.com/x'), ('https://www.sec.gov/ix?doc=/Archives/edgar/data/1/a.htm', 'https://www.sec.gov/ix?doc=/Archives/edgar/data/1/a.htm')):
+        assert C.clean(a) == b, C.clean(a)
 
 
 def test_apply():
