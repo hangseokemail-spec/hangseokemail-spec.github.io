@@ -1,87 +1,87 @@
 {
- "at": "2026-12-26T01:46+09:00",
+ "at": "2026-12-26T01:50+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 19,
+ "waiting": 23,
  "late": [
   {
    "job": "pb-evo",
    "why": "after",
    "since": "2026-12-25T18:44+09:00",
-   "min": 422
+   "min": 426
   },
   {
    "job": "prices-doctor",
    "why": "queue",
    "since": "2026-12-25T19:41+09:00",
-   "min": 365
+   "min": 368
   },
   {
    "job": "etf-us-changes",
    "why": "after",
    "since": "2026-12-25T21:02+09:00",
-   "min": 283
+   "min": 287
   },
   {
    "job": "media-tmdb",
    "why": "watch",
    "since": "2026-12-25T21:28+09:00",
-   "min": 257
+   "min": 261
   },
   {
    "job": "backup-repos",
    "why": "queue",
    "since": "2026-12-25T21:48+09:00",
-   "min": 237
+   "min": 241
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T22:11+09:00",
-   "min": 215
+   "min": 218
   },
   {
    "job": "indicator-scout-collect",
    "why": "after",
    "since": "2026-12-25T22:27+09:00",
-   "min": 198
+   "min": 202
   },
   {
    "job": "late-fill-collect",
    "why": "after",
    "since": "2026-12-25T22:27+09:00",
-   "min": 198
+   "min": 202
   },
   {
    "job": "sec-boards",
    "why": "after",
    "since": "2026-12-25T22:45+09:00",
-   "min": 180
+   "min": 184
   },
   {
    "job": "wealth-co-need",
    "why": "watch",
    "since": "2026-12-25T23:25+09:00",
-   "min": 140
+   "min": 144
   },
   {
    "job": "core-orders",
    "why": "watch",
    "since": "2026-12-26T00:12+09:00",
-   "min": 93
+   "min": 97
   },
   {
    "job": "now",
    "why": "watch",
    "since": "2026-12-26T00:12+09:00",
-   "min": 93
+   "min": 97
   },
   {
    "job": "agents-sync",
    "why": "watch",
    "since": "2026-12-26T00:31+09:00",
-   "min": 74
+   "min": 78
   }
  ],
  "letter_at": "2026-12-26T01:03+09:00"
