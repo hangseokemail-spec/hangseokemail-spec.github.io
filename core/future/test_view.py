@@ -89,6 +89,11 @@ with tempfile.TemporaryDirectory() as t:
     with open(os.path.join(V.base(t), 'look', '2027-01-04-am.json'), 'w') as f:
         json.dump(J, f)
     assert st(10)[0] == '확인 중' and V.health(t, M(13)) == ['2027-01-03 뷰 점검을 맺지 않음', '매주 점검이 밀린 갈래: b#x, b#y, c#x, c#y'][:1] and '오늘 저녁 점검이 없음' in V.health(t, M(22))
+    hub = tempfile.mkdtemp()   # 계정 B가 쉬는 동안: 아침·저녁 점검은 늦음이 아니고, 끝나면 다시 본다. 맺음은 계속 본다
+    os.makedirs(os.path.join(hub, 'core/a'))
+    with open(os.path.join(hub, 'core/a/LIMIT.json'), 'w', encoding='utf-8') as f:
+        json.dump({'b_hold': {'since': '2027-01-04T08:00+09:00', 'until': '2027-01-04T22:30+09:00'}}, f)
+    assert '오늘 저녁 점검이 없음' not in V.health(t, M(22), hub) and '오늘 저녁 점검이 없음' in V.health(t, M(23), hub)
     with open(os.path.join(V.base(t), 'day.jsonl'), 'w') as f:
         f.write(json.dumps({'day': '2027-01-04', 'line': '그대로'}) + '\n')
     assert st(23)[0] == '그대로' and '2027-01-04' not in ' '.join(V.health(t, M(10, 5)))

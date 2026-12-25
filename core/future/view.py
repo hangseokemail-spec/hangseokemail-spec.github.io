@@ -271,12 +271,22 @@ def feed(L, now=None, n=14):
     return {'days': out, 'log': [r for r in log if r['from'] != r['to']][::-1][:30]}
 
 
-def health(L, now=None):
-    """점검이 멈춘 곳. 아침 회차는 12:30, 저녁 회차는 21:30, 하루의 맺음은 다음 날 09:00까지"""
+def resting(now, hub=None):
+    """계정 B가 쉬는 동안인가(core/a/LIMIT.json의 b_hold). 그동안은 일감을 내지 않고, 밤 회차가 하루치를 모아 한 번 견준다"""
+    h = read(os.path.join(hub or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'), 'core/a/LIMIT.json'), {})
+    h = h.get('b_hold') if isinstance(h, dict) else None
+    try:
+        return dt.datetime.fromisoformat(h['since']) <= now < dt.datetime.fromisoformat(h['until'])
+    except (TypeError, KeyError, ValueError):
+        return False
+
+
+def health(L, now=None, hub=None):
+    """점검이 멈춘 곳. 아침 회차는 12:30, 저녁 회차는 21:30, 하루의 맺음은 다음 날 09:00까지. B가 쉬는 동안은 맺음만 본다"""
     now = now or now_()
     d, y, hm = now.date(), now.date() - dt.timedelta(days=1), now.strftime('%H:%M')
     lk, bad = looks(L, d.isoformat()), []
-    if d > START:
+    if d > START and not resting(now, hub):
         bad += [f'오늘 {ROUNDS[r]} 점검이 없음' for r, t in (('am', '12:30'), ('pm', '21:30')) if hm >= t and r not in lk]
     if y >= START and hm >= '09:00' and y.isoformat() not in {r['day'] for r in rows(os.path.join(base(L), 'day.jsonl'))}:
         bad.append(f'{y} 뷰 점검을 맺지 않음')
@@ -388,7 +398,9 @@ def main():
     else:
         d = today().isoformat()
         title, T = (f'아침 뷰 점검 {d}', AM) if a.round == 'am' else (f'먼저 본 변화 찾기 {d}', TASK)
-        if a.task:
+        if a.task and resting(now_(), a.hub):
+            print('계정 B가 쉬는 동안이라 일감을 내지 않음')
+        elif a.task:
             sys.path.insert(0, os.path.join(a.hub, 'core', 'wealth'))
             import wbase as B
             print('일감 ' + ('씀' if B.task_file(a.hub, 'b', title, T.format(title=title, day=d)) else '이미 있음'))
