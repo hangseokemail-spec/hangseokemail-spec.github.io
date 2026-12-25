@@ -1,15 +1,17 @@
 {
- "at": "2026-12-25T12:06:24+09:00",
- "sha": "2d07ec2ef148",
+ "at": "2026-12-25T12:10:31+09:00",
+ "sha": "e739bb33b633",
  "by": "home-desktop-knu9eat",
  "apps": [
   "pb",
+  "ta",
   "fund",
+  "regime",
   "brief",
   "map"
  ],
  "ok": false,
- "why": "RuntimeError: playwright install chromium 실패: t (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\n",
+ "why": "RuntimeError: playwright install webkit 실패: t (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\n",
  "lines": [],
- "log_tail": "cess.processTimers (node:internal/timers:618:7)\nError: Request to https://storage.googleapis.com/chrome-for-testing-public/153.0.8010.12/win64/chrome-win64.zip timed out after 30000ms\n    at ClientRequest.<anonymous> (C:\\Users\\user\\seoks-hq\\pw\\node_modules\\playwright-core\\lib\\coreBundle.js:8793:15)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\nError: Request to https://storage.googleapis.com/chrome-for-testing-public/153.0.8010.12/win64/chrome-win64.zip timed out after 30000ms\n    at ClientRequest.<anonymous> (C:\\Users\\user\\seoks-hq\\pw\\node_modules\\playwright-core\\lib\\coreBundle.js:8793:15)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\n"
+ "log_tail": "eues:90:21)\nError: Request to https://playwright.download.prss.microsoft.com/dbazure/download/playwright/builds/webkit/2359/webkit-win64.zip timed out after 600000ms\n    at ClientRequest.<anonymous> (C:\\Users\\user\\seoks-hq\\pw\\node_modules\\playwright-core\\lib\\coreBundle.js:8793:15)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\nError: Request to https://playwright.download.prss.microsoft.com/dbazure/download/playwright/builds/webkit/2359/webkit-win64.zip timed out after 600000ms\n    at ClientRequest.<anonymous> (C:\\Users\\user\\seoks-hq\\pw\\node_modules\\playwright-core\\lib\\coreBundle.js:8793:15)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\n"
 }
