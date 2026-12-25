@@ -34,7 +34,7 @@ SPEC = {
     'research': [dict(n='글로벌 리서치 모으기', j='research-hub', age_h=30)],
     'future':   [dict(n='이미 와 있는 미래 지도', f='h:core/future/map.json', k='locked', age_h=9 * 24),
                  dict(n='먼저 본 변화 일감', j='future-first', age_h=30),          # 12/25 매크로 뷰 스레드
-                 dict(n='먼저 본 변화 답', kind='first'), dict(n='매크로 뷰 갈래 점검', kind='view8')],
+                 dict(n='먼저 본 변화 답', kind='first'), dict(n='매크로 뷰 점검', kind='view_health')],
     'radar':    [dict(n='실적 레이더 화면', f='h:radar/latest.json', k='built', age_h=26), dict(n='레이더 다시 만들기', j='radar-rebuild', age_h=26)],
     'fund':     [dict(n='펀더멘털 저울 가격 기준일', f='h:fund/index.json', k='price_d', want='us', due='09:30')],
     'ta':       [dict(n='타점 기준일', f='h:ta/data/index.json', k='asof', want='us', due='08:15')],
@@ -268,16 +268,19 @@ def check_one(c, hub, ledger, root, now):
         if not d.get('items') and not d.get('none'):
             return dict(r, state='고장', why=f"{c['n']}: {day.isoformat()} 답의 items·none이 둘 다 빔", plain=f"{c['n']}{josa(c['n'], '이', '가')} 비어 있습니다.")
         return dict(r, got=day.isoformat(), state='정상', why=f"{c['n']}: {day.isoformat()} 답 있음")
-    if c.get('kind') == 'view8':      # 장부 wealth/bigview/view.json 갈래마다 checked 8일
+    if c.get('kind') == 'view_health':   # 12/25 매크로 뷰 스레드: core/future/view.py health(아침 12:30·저녁 21:30·전날 맺음 09:00·매주 8일)
         if not ledger:
             return dict(r, state='모름', why=f"{c['n']}: 장부를 붙이지 않은 자리")
-        d = jload(os.path.join(ledger, 'wealth', 'bigview', 'view.json'))
-        if not isinstance(d, dict):
-            return dict(r, state='모름', why=f"{c['n']}: view.json 없음")
-        rows = [dict(p, key=f"{a.get('id')}#{p.get('id')}") for a in d.get('axes') or [] for p in a.get('parts') or []]   # view.py parts()와 같은 모양
-        old = [x['key'] for x in rows if not ts(x.get('checked')) or (now - ts(x.get('checked'))).days > 8]
-        return dict(r, state='늦음' if old else '정상', why=f"{c['n']}: " + (f"점검이 밀린 갈래 {', '.join(old[:5])}" if old else f'{len(rows)}갈래 모두 8일 안'),
-                    **({'plain': f"매크로 뷰 갈래 {len(old)}곳의 점검이 8일 넘게 밀렸습니다."} if old else {}))
+        try:
+            import importlib.util
+            sp = importlib.util.spec_from_file_location('future_view', os.path.join(hub, 'core', 'future', 'view.py'))
+            V = importlib.util.module_from_spec(sp)
+            sp.loader.exec_module(V)
+            bad = V.health(ledger, now)
+        except Exception as e:  # noqa: BLE001
+            return dict(r, state='모름', why=f"{c['n']}: 점검을 못 돌림({type(e).__name__}: {str(e)[:80]})")
+        return dict(r, state='늦음' if bad else '정상', why=f"{c['n']}: " + (' · '.join(bad) if bad else '멈춘 곳 없음'),
+                    **({'plain': f"매크로 뷰 점검이 멈췄습니다: {bad[0]}" + (f" 외 {len(bad) - 1}건" if len(bad) > 1 else '')} if bad else {}))
     if 'j' in c:
         last, streak = job_state(root, hub, c['j'])
         r['got'] = last.isoformat(timespec='minutes') if last else None
@@ -454,7 +457,12 @@ def merge_issues(items, extra, prev, now, hub='.'):
             done.append(dict(v, until=at))
     order = {'급함': 0, '오늘': 1, '지켜봄': 2}
     issues.sort(key=lambda i: (order.get(i['lv'], 9), str(i['since'])))
+    LOG.extend([dict(ev='open', key=k, id=v.get('id'), what=v.get('what'), since=v.get('since'), until=None, by=v.get('by')) for k, v in cur.items() if k not in old] +
+               [dict(ev='close', key=k, id=v.get('id'), what=v.get('what'), since=v.get('since'), until=at, by=v.get('by')) for k, v in old.items() if k not in cur])
     return issues, done
+
+
+LOG = []   # 열리고 풀린 문제 — health.json 옆 health_log.jsonl에 한 줄씩(노선도가 고장 기록을 날짜별로, 12/25 노선도 스레드). 값·계좌 없음
 
 
 WATCHERS = {'cycle-watch': '금융 순환 점검', 'app-fresh': '앱 마감 지킴이', 'seat-lag': '자리 밀림 감시', 'fin-watch': '금융 아침 확인 마감',
@@ -539,7 +547,11 @@ def main():
                        'issues': issues, 'done': done, 'devices': devices(hub, root, now)},
                       open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
             os.replace(tmp, hp)
-            print(f"health.json: 문제 {len(issues)} · 오늘 풀림 {len(done)}")
+            if LOG and prev:      # 첫 회차(앞 기록 없음)는 모두 '열림'으로 쌓지 않음
+                with open(os.path.join(os.path.dirname(hp), 'health_log.jsonl'), 'a', encoding='utf-8') as f:
+                    for e in LOG:
+                        f.write(json.dumps(dict(at=at, **e), ensure_ascii=False) + '\n')
+            print(f"health.json: 문제 {len(issues)} · 오늘 풀림 {len(done)} · 기록 {len(LOG)}줄")
     print(f"자료 기준일 점검 {at} — " + ' · '.join(f'{k} {v}' for k, v in n.items()))
     for x in sorted(items, key=lambda x: -RANK[x['state']]):
         if x['state'] != '정상' or mode == 'check':

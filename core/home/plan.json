@@ -1,7 +1,7 @@
 {
  "_설명": "core/home/plan.py가 쓴 판정 — pc 참이면 켜진 PC가 먼저, 거짓이면 why가 서버에 남는 이유. private 참이면 공개 자료 전용 PC(학교 PC 등)는 안 잡음",
- "at": "2026-12-25T13:38+09:00",
- "n_pc": 190,
+ "at": "2026-12-25T13:51+09:00",
+ "n_pc": 191,
  "n_server": 241,
  "jobs": {
   "share-board": {
@@ -2215,6 +2215,12 @@
    "private": true
   },
   "future-first": {
+   "pc": true,
+   "why": "",
+   "private": true,
+   "ledger": true
+  },
+  "future-look": {
    "pc": true,
    "why": "",
    "private": true,

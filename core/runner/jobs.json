@@ -141,7 +141,7 @@
    "mem_src": "클라우드 5초(추정)",
    "timeout_min": 5,
    "cron": [
-    "12,42 * * * *"
+    "*/10 * * * *"
    ],
    "late_ok_min": 60,
    "watch": [
@@ -178,6 +178,10 @@
       "core/evo/find/find.py",
       "core/future/map.json",
       "core/future/trace_future.py",
+      "core/future/view.py",
+      "core/map/build.py",
+      "core/map/feed.py",
+      "core/map/inbox/*.json",
       "core/pb/blend.py",
       "core/pb/board.py",
       "core/pb/config.json",
@@ -190,6 +194,7 @@
       "core/reports/card.py",
       "core/reports/daily10.py",
       "core/runner/jobs.json",
+      "core/runner/kick/finance-map.txt",
       "core/seokonomy/tools/next_scan.py",
       "core/seokonomy/tools/week_pack.py",
       "core/seokonomy/tools/week_pool.py",
@@ -203,10 +208,10 @@
       "core/wealth/acct_gate.json",
       "core/wealth/acct_signs.py",
       "core/wealth/acct_watch.py",
-      "core/wealth/pledges.py",
       "core/wealth/alert_gate.json",
       "core/wealth/break_rules.py",
       "core/wealth/cond_check.py",
+      "core/wealth/pledges.py",
       "core/wealth/ports_council.py",
       "core/wealth/ports_watch.py",
       "core/wealth/scout.py",
@@ -214,23 +219,25 @@
       "fund/engine/engine.py",
       "fund/engine/guide.py",
       "fund/engine/moat.json",
-      "fund/engine/read.py",
       "fund/engine/model.py",
       "fund/engine/pool.py",
+      "fund/engine/read.py",
+      "projects.json",
       "ta/data.py",
       "ta/engine.py",
       "ta/rules.py",
-      "ta/stage.py",
-      "core/map/build.py",
-      "core/map/inbox/*.json",
-      "projects.json",
-      "core/runner/kick/finance-map.txt"
+      "ta/stage.py"
      ]
     },
     {
      "repo": "seoks-ledger",
      "paths": [
-      "finance-map/map.json"
+      "finance-map/map.json",
+      "wealth/acct/log.jsonl",
+      "wealth/bigview/day.jsonl",
+      "wealth/bigview/look/**",
+      "wealth/bigview/view.json",
+      "wealth/bigview/view_log.jsonl"
      ]
     },
     {
@@ -275,7 +282,8 @@
    "starve_min": 30,
    "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞",
    "home_first": true,
-   "priority_why": "12/25 석스님이 노선도를 모니터링 도구로 씀 — 24분 밀림(11:53~12:17)"
+   "priority_why": "12/25 석스님이 노선도를 모니터링 도구로 씀 — 24분 밀림(11:53~12:17)",
+   "cron_why": "12/25 13:38 석스님 \"어떤 변화라도 생긴다면 즉시 노선도에 기록해\" — 노선도 스레드 부탁으로 12·42분 → 10분마다(1분 안쪽, 켜진 PC 먼저)"
   },
   {
    "name": "finance-map-put",
@@ -1765,7 +1773,8 @@
      "core/evo/genes.json",
      "core/evo/status.json",
      "core/signal/finance/inbox",
-     "core/b/inbox"
+     "core/b/inbox",
+     "core/map/inbox"
     ],
     "message": "금융 앱 자연선택 기록 {kst_date} {kst_hm}(서버)",
     "always": true
@@ -1896,7 +1905,8 @@
       "core/evo/change",
       "core/b/inbox",
       "core/agents/grokchat/board.md",
-      "core/signal/finance/inbox"
+      "core/signal/finance/inbox",
+      "core/map/inbox"
      ],
      "message": "새 판단 기준 찾기 {kst_date} {kst_hm}(서버)",
      "always": true
@@ -17541,7 +17551,8 @@
     },
     {
      "paths": [
-      "core/ops/ask/ledger"
+      "core/ops/ask/ledger",
+      "core/map/inbox"
      ],
      "message": "리포트 고르기 비용 {kst_date} {kst_hm}(서버)"
     }
@@ -18148,6 +18159,31 @@
    "mem_mb": 40,
    "mem_src": "표준 라이브러리, 몇 초(매크로 뷰 스레드)",
    "note": "12/25 매크로 뷰 스레드(석스님 13:17 '더 집중해서 세상을 관찰'): 계정 B가 날마다 '먼저 본 변화'를 찾게 하는 일감 — 저녁 카드 묶음 18:25 뒤. AI 안 부름, 장부 안 읽음(--ledger는 아무 경로), 같은 날 여러 번 돌아도 일감 한 번. 감시: 장부 wealth/bigview/first/in/<날짜>.json 다음 날 09:00까지 없거나 JSON 아니면 늦음, items·none 둘 다 비면 고장 · view.json 갈래별 checked 8일 넘으면 늦음"
+  },
+  {
+   "name": "future-look",
+   "cron": [
+    "40 9 * * *"
+   ],
+   "cmd": [
+    "python3 core/future/view.py day --round am --ledger \"$RUNNER_TMP\" --hub . --task"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/b/inbox"
+     ],
+     "message": "매크로 뷰 아침 점검 일감 {kst_date}(서버 future-look)",
+     "theirs": true
+    }
+   ],
+   "lane": "quick",
+   "timeout_min": 5,
+   "late_ok_min": 180,
+   "priority": 5,
+   "mem_mb": 40,
+   "mem_src": "표준 라이브러리, 몇 초(매크로 뷰 스레드)",
+   "note": "12/25 매크로 뷰 스레드(석스님 13:38 \"매일 브리프 … 석코노미, 등등 뭔가를 보면서 거대뷰가 바뀌면 바로바로 노선도에 체크해\"): 아침 몫 — 브리프 잠근 뒤(일요일은 석코노미 뒤) 계정 B 일감. 몇 초, AI 안 부름, 같은 날 한 번. 감시는 view.py health"
   }
  ],
  "server": {
