@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T14:02:10+09:00",
+ "updated": "2026-12-25T14:03:13+09:00",
  "letters": {
-  "core/b/inbox/20261225-1110-금융-돈버는-회사-3.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T11:21:32+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/b/inbox/20261225-1110-금융-큰소식-확인-되돌려보기.md": {
    "app": "b",
    "status": "fired",
@@ -465,6 +459,11 @@
    "status": "fired",
    "at": "2026-12-25T14:02:10+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5S2gFb1VzpNt8awLP"
+  },
+  "core/signal/a-takeover/inbox/20261225-1406-finance-집PC-화면검사-건너뜀-고치기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:03:13+09:00"
   }
  }
 }
