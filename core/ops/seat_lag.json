@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T10:27+09:00",
+ "at": "2026-12-25T10:36+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,121 +9,121 @@
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7356
+   "min": 7365
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7206
+   "min": 7215
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 411
+   "min": 420
   },
   {
    "job": "feed-sec",
    "why": "cron",
    "since": "2026-12-25T07:55+09:00",
-   "min": 151
+   "min": 160
   },
   {
    "job": "kiwoom-us",
    "why": "cron",
    "since": "2026-12-25T08:00+09:00",
-   "min": 146
+   "min": 155
   },
   {
    "job": "kr-fin",
    "why": "cron",
    "since": "2026-12-25T08:00+09:00",
-   "min": 146
+   "min": 155
   },
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-25T08:05+09:00",
-   "min": 142
+   "min": 151
   },
   {
    "job": "egzion-pickle",
    "why": "cron",
    "since": "2026-12-25T08:05+09:00",
-   "min": 142
+   "min": 151
   },
   {
    "job": "freeze",
    "why": "watch",
    "since": "2026-12-25T08:05+09:00",
-   "min": 142
+   "min": 151
   },
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-25T08:05+09:00",
-   "min": 142
+   "min": 151
   },
   {
    "job": "macro-more-daily",
    "why": "after",
    "since": "2026-12-25T08:10+09:00",
-   "min": 136
+   "min": 146
   },
   {
    "job": "gem-model-trial",
    "why": "cron",
    "since": "2026-12-25T08:10+09:00",
-   "min": 136
+   "min": 146
   },
   {
    "job": "alpaca-daily",
    "why": "cron",
    "since": "2026-12-25T08:12+09:00",
-   "min": 134
+   "min": 143
   },
   {
    "job": "gemchat-pull",
    "why": "cron",
    "since": "2026-12-25T08:12+09:00",
-   "min": 134
+   "min": 143
   },
   {
    "job": "egzion-res",
    "why": "cron",
    "since": "2026-12-25T08:12+09:00",
-   "min": 134
+   "min": 143
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-25T08:15+09:00",
-   "min": 131
+   "min": 140
   },
   {
    "job": "pb-live",
    "why": "cron",
    "since": "2026-12-25T08:15+09:00",
-   "min": 131
+   "min": 140
   },
   {
    "job": "core-decisions",
    "why": "cron",
    "since": "2026-12-25T08:15+09:00",
-   "min": 131
+   "min": 140
   },
   {
    "job": "morning-audit",
    "why": "cron",
    "since": "2026-12-25T08:15+09:00",
-   "min": 131
+   "min": 140
   },
   {
    "job": "macro-tga-daily",
    "why": "cron",
    "since": "2026-12-25T08:15+09:00",
-   "min": 131
+   "min": 140
   }
  ],
  "letter_at": "2026-12-25T10:11+09:00"
