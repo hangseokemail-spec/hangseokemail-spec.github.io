@@ -52,7 +52,7 @@ def world(open_=True):
     wr(L, 'wealth/db/accounts.json', {'accounts': [{'id': 'a1'}, {'id': 'a2'}]})
     wr(L, 'wealth/db/holdings.json', {'accounts': {k: {'holdings': [{'ticker': 'AAA', 'qty': 1, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 1000}} for k in acc}})
     wr(L, 'wealth/db/daily/2027-01-02.json', {'date': '2027-01-02', 'accounts': {}})
-    j = {'target': [{'ticker': t, 'pct': 20, 'fit': FIT} for t in W5], 'stocks': [why(t) for t in W5]}
+    j = {'at': at(4, 12).isoformat(), 'judge': 'Claude Fable', 'council': [{'seat': '아스트라', 'verdict': '찬성'}, {'seat': '네온', 'verdict': '찬성', 'answered': at(4, 11).isoformat()}], 'target': [{'ticker': t, 'pct': 20, 'fit': FIT} for t in W5], 'stocks': [why(t) for t in W5]}
     r = {'n': 1, 'jsha': A.digest(j), 'id': 'a1-x', 'account': 'a1', 'logged': at(4, 12).isoformat(), 'jid': 'a1/20270104-1200.json', 'market': 'US', 'buy_day': '2027-01-04', 'rows': [{'t': t, 'w': 20} for t in W5], 'cause': {'kind': '첫 추천', 'line': ''}, 'prev': ''}
     r['sha'] = A.sha(r)
     B.append_jsonl(os.path.join(L, 'wealth/acct/log.jsonl'), r)

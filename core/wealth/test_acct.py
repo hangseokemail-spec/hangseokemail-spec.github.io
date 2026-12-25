@@ -42,11 +42,11 @@ ETFS = {'379800': 'KODEX 미국S&P500', '456600': '안전한 채권혼합', '122
 PITCH = {'need': '이 계좌의 목표에 닿으려면 이익이 빨리 느는 회사가 필요합니다', 'points': ['매출이 한 해 30% 늘었습니다', '빚보다 현금이 많아 버틸 힘이 있습니다'], 'cost': '한 해에 30% 넘게 빠질 수 있습니다'}
 
 
-NEON = {'seat': '네온', 'model': '네온', 'verdict': '찬성'}
+NEON = {'seat': '네온', 'model': '네온', 'verdict': '찬성', 'answered': '2026-12-01T08:00:00+09:00'}
 
 
 def J(w, buy='2026-12-14', **k):
-    return {'judge': 'Claude Fable 5.2', 'council': [{'seat': '아스트라', 'model': 'gpt-6.3-astra', 'verdict': '찬성'}, NEON], 'split': [], 'headline': '시험', 'pitch': PITCH,
+    return {'at': '2026-12-01T09:00:00+09:00', 'judge': 'Claude Fable 5.2', 'council': [{'seat': '아스트라', 'model': 'gpt-6.3-astra', 'verdict': '찬성'}] + ([] if k.get('pending') else [NEON]), 'split': [], 'headline': '시험', 'pitch': PITCH,
             'target': [{'ticker': t, 'pct': x, 'fit': FIT} for t, x in w.items()], 'fit': {'ok': '닿음', 'line': '한 줄'}, 'stocks': [{'ticker': t, 'why': why()} for t in w], 'buy_day': buy, **k}
 
 
@@ -82,18 +82,23 @@ only_ = [{'seat': '아스트라', 'model': 'gpt-6.3-astra', 'verdict': '찬성'}
 blocked('네온이 없는데 말하지 않으면 막힘', '네온의 의견이 없음', J(W5, council=only_))
 blocked('네온이 불참이라고만 적어도 막힘', '네온의 의견이 없음', J(W5, council=only_ + [{**NEON, 'verdict': '불참'}]))
 ok('네온을 기다린다고 적으면 잠정으로 기록할 수 있음', errs(J(W5, council=only_, pending='네온')) == [], errs(J(W5, council=only_, pending='네온')))
-blocked('네온이 답했으면 잠정이 아님', '기다리는 중', J(W5, pending='네온'))
+blocked('네온이 답했으면 잠정이 아님', '기다리는 중', J(W5, council=only_ + [NEON], pending='네온'))
 blocked('아스트라는 기다릴 수 없음', '아스트라', J(W5, council=[NEON], pending='아스트라'))
-for x_ in ('답할 수 없음', '-', ['찬성'], True, '한도에 걸려 답하지 못함', '  불참  ', '응답 없음'):
+for x_ in ('답할 수 없음', '-', ['찬성'], True, '한도에 걸려 답하지 못함', '  불참  ', '응답 없음', '현재 미응답', '대기 중', '아직 답변을 받지 못함'):
     blocked(f'말하지 않은 의견은 참석이 아님 {x_}', '네온의 의견이 없음', J(W5, council=only_ + [{**NEON, 'verdict': x_}]))
     blocked(f'아스트라도 같음 {x_}', '아스트라 의견이 없음', J(W5, council=[{**only_[0], 'verdict': x_}, NEON]))
 ok('본문에 나오는 같은 말은 의견으로 셈', all(A.spoke(x_) for x_ in ('찬성', '반대', '바꾸는 쪽에 찬성. 실적 발표 때 회사가 전망에 답할 수 없다고 한 점은 걱정', '빠짐없이 확인했고 찬성')))
+for x_ in (None, '', True, '2026-12-01', '2026-12-01T08:00:00', '2026-12-01T09:00:01+09:00'):
+    blocked(f'네온의 답을 받은 때가 없거나 판단보다 늦으면 막힘 {x_}', '받은 때', J(W5, council=only_ + [{**NEON, 'verdict': '비중에 동의함', 'answered': x_}]))
+for s_, m_ in (('네온', 'gpt-6.3-astra'), ('아스트라', '네온'), ('아스트라·네온', '')):
+    blocked(f'한 줄로 두 자리를 채우지 못함 {s_}', '의견이 없음', J(W5, council=[{**NEON, 'seat': s_, 'model': m_}]))
+blocked('회의에서도 네온 불참은 의견이 아님', '네온 자리', J(W5, council=only_ + [{**NEON, 'verdict': '불참'}], meet='m'))
 blocked('회의에서 정한 것은 잠정이 될 수 없음', '잠정', J(W5, council=only_, pending='네온', meet='m'))
 blocked('아스트라 불참이면 막힘', '아스트라', J(W5, council=[{'seat': '아스트라', 'verdict': '불참'}]))
 blocked('S&P 500 밖은 막힘', 'S&P 500 밖', J({**W5, 'EEE': 10, 'ZZZ': 10}))
 blocked('한 종목 10% 미만은 막힘', '10%에 못 미침(EEE)', J({'AAA': 20, 'BBB': 20, 'CCC': 20, 'DDD': 20, 'EEE': 5, 'FFF': 15}))
-ok('하한은 담는 돈 가운데의 몫으로, 한 회사의 두 주식은 합쳐서 봄', A.small_ones({'AAA': 1000, 'BBB': 9000}) == [] and A.small_ones({'AAA': 999, 'BBB': 9001}) == ['AAA'] and A.small_ones({'AAA': 700, 'BBB': 6300}) == []
-   and A.small_ones({'GOOG': 500, 'GOOGL': 500, 'BBB': 9000}) == [] and A.small_ones({'379810': 9500, '390390': 500}) == ['390390'])
+ok('하한은 담는 돈 가운데의 몫으로, 두 주식을 나눠 담아도 티커마다 봄', A.small_ones({'AAA': 1000, 'BBB': 9000}) == [] and A.small_ones({'AAA': 999, 'BBB': 9001}) == ['AAA'] and A.small_ones({'AAA': 700, 'BBB': 6300}) == []
+   and A.small_ones({'GOOG': 500, 'GOOGL': 500, 'BBB': 9000}) == ['GOOG', 'GOOGL'] and A.small_ones({'379810': 9500, '390390': 500}) == ['390390'])
 blocked('한 회사 20% 초과는 막힘', '20%를 넘음', J({'AAA': 30}))
 ALSO = {'etf': 50, 'names': ['ZZZ']}
 def errs2(w, also=ALSO, **k):
@@ -411,6 +416,16 @@ put_(old_, p_)
 v = A.build(L, B.HUB, now=SAT, bars=BR)['accounts']['a1']
 ok('잠정은 비중과 이유를 보이고 매수 안내는 닫음', v['rec']['state'] == '잠정' and v['rec']['stop'] is True and v['rec']['headline'] == '잠정의 이유' and v['rec']['pitch'] and v['rec']['why']['tickers'] and v['rec']['order_day'] is None and v['rec']['since'] is None and '12월 28일' in v['rec']['stop_why'], v['rec'])
 ok('잠정은 산 것으로 세지 않음', A.bought([old_, p_], END)['id'] == 'a1-x' and [y['id'] for y in A.effective([old_, p_, f_])] == ['a1-x', 'a1-f'] and A.effective([p_]) == [])
+LATE = dt.datetime(2026, 12, 29, 1, tzinfo=B.KST)
+v = A.build(L, B.HUB, now=LATE, bars=BR)['accounts']['a1']['rec']
+ok('그날 장에 늦은 잠정은 그날 안내가 열린다고 말하지 않음', v['state'] == '잠정' and v['stop'] and '사지 않습니다' in v['stop_why'], v['stop_why'])
+only1_ = J({'AAA': 50, 'BBB': 50}, buy='2026-12-28', council=only_)
+put_(old_, line_(2, 'q', only1_, old_['sha'], '2026-12-26T14:00:00+09:00'))
+v = A.build(L, B.HUB, now=SAT, bars=BR)['accounts']['a1']['rec']
+ok('검사가 생기기 전에 네온 없이 기록된 추천도 안내하지 않음', v['state'] == '보류' and v['stop'] and not v['headline'] and '세 자리' in v['stop_why'], v)
+put_(old_, line_(2, 'q', jp_, old_['sha'], '2026-12-26T14:00:00+09:00'))
+ok('기록과 판단의 잠정이 다르면 안내하지 않음', A.build(L, B.HUB, now=SAT, bars=BR)['accounts']['a1']['rec']['state'] == '보류')
+put_(old_, p_)
 v = A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']
 ok('확정하지 못한 채 사는 날이 지나도 안내를 열지 않음', v['rec']['stop'] is True and v['rec']['order_day'] is None and '사지 않습니다' in v['rec']['stop_why'], v['rec'])
 put_(old_)
@@ -428,7 +443,17 @@ at_ = lambda: A.check_for(L, B.HUB, 'a1', P_, [old_], END, SP, '2026-12-29')    
 wr('db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': 'AAA', 'qty': 3}]}}})
 ok('가진 것이 있으면 앞 추천에 견줌', at_()['base']['id'] == 'a1-x' and at_()['sold'])
 wr('db/holdings.json', {'accounts': {'a1': {'holdings': []}}})
-ok('안내가 멈춰 있어 사지 않으셨으면 앞 추천을 산 것으로 치지 않음', at_()['base'] is None and at_()['sold'] == {} and at_()['last']['id'] == 'a1-x', at_()['base'])
+ok('샀다가 다 파신 계좌는 비어 있어도 앞 추천을 산 것으로 봄', at_()['base']['id'] == 'a1-x' and at_()['sold'], at_()['base'])
+c0_ = open(L + '/wealth/db/changes.jsonl').read()
+wr('db/changes.jsonl', json.dumps({'ts': '2026-12-13T09:00+09:00', 'account': 'a1', 'fp_before': 'x', 'fp_after': ''}))
+ok('기록한 뒤로 가진 것이 한 번도 없으면 앞 추천을 산 것으로 치지 않음', at_()['base'] is None and at_()['sold'] == {} and at_()['last']['id'] == 'a1-x', at_()['base'])
+ok('사는 날 바로 뒤에는 장부가 늦을 수 있어 산 것으로 봄', A.unbought(L, 'a1', [old_], {}, dt.datetime(2026, 12, 18, 9, tzinfo=B.KST)) == [])
+os.remove(L + '/wealth/db/changes.jsonl')
+ok('보유 변화 기록을 못 읽으면 산 것으로 봄', at_()['base'])
+wr('db/changes.jsonl', c0_)
+n_ = [{'id': 'A', 'buy_day': '2026-12-01', 'market': 'US', 'rows': [{'t': 'AAA', 'w': 100}]}, {'id': 'B', 'buy_day': '2026-12-10', 'market': 'US', 'rows': [{'t': 'BBB', 'w': 100}], 'unbought': ['A']}]
+ok('사지 않은 추천은 다음 추천을 산 뒤에도 되살아나지 않음', A.recent_trades(n_) == {'BBB': (1, '2026-12-10')} and A.bought(n_, END)['id'] == 'B' and len(A.effective(n_)) == 2)
+ok('첫 추천이 잠정이면 확정이 첫 추천임', A.check_for(L, B.HUB, 'a1', P_, [p_], SUN, SP, '2026-12-28')['last'] is None)
 wr('db/holdings.json', w0_)
 put_(old_, p_, f_)
 wr('acct/purpose.json', {'accounts': {'a1': {**P_['accounts']['a1'], 'watch': '지켜보기만 합니다'}}})
@@ -488,6 +513,9 @@ for name, word, x, k in (('다른 계좌의 판단은 넣어도 막힘', '다른
                          ('늦은 날을 고르면 이유가 있어야 함', '첫 장보다 늦은', {**jj, 'buy_day': '2026-12-17'}, {})):
     n_, h_ = allowed(x, **k)
     ok(name, n_ == [] and word in h_['a1']['why'][0], h_)
+jw_ = {**jj, 'council': [x for x in jj['council'] if '네온' not in str(x.get('model'))], 'pending': '네온'}
+n_, h_ = allowed(jw_)
+ok('네온을 기다리는 판단은 allow 뒤 잠정으로 기록됨', len(n_) == 1 and n_[0]['pending'] == '네온', h_)
 ok('이유를 적으면 늦은 날도 됨', len(allowed({**jj, 'buy_day': '2026-12-17'}, day_why='석스님이 그날 환전해 사신다고 하심')[0]) == 1)
 wr('judgments/a1/20261214-1300.json', jj)
 wr('judgments/a2/20261214-1300.json', '{"target": [')
