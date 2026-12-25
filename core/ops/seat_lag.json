@@ -1,39 +1,39 @@
 {
- "at": "2026-12-26T08:17+09:00",
+ "at": "2026-12-26T08:24+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 19,
+ "waiting": 15,
  "late": [
   {
    "job": "radar-flow-check",
    "why": "after",
    "since": "2026-12-26T06:46+09:00",
-   "min": 90
+   "min": 97
   },
   {
    "job": "card-sync",
    "why": "watch",
    "since": "2026-12-26T07:12+09:00",
-   "min": 64
+   "min": 71
   },
   {
    "job": "grok-x-pull",
    "why": "queue",
    "since": "2026-12-26T07:26+09:00",
-   "min": 51
+   "min": 57
   },
   {
    "job": "wealth-ma-levels",
    "why": "after",
    "since": "2026-12-26T07:44+09:00",
-   "min": 33
+   "min": 40
   },
   {
-   "job": "fresh-propagate",
+   "job": "share-facts",
    "why": "after",
-   "since": "2026-12-26T07:44+09:00",
-   "min": 33
+   "since": "2026-12-26T07:49+09:00",
+   "min": 34
   }
  ],
  "letter_at": "2026-12-26T07:11+09:00"
