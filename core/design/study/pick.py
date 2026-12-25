@@ -29,6 +29,8 @@ def show(real, n):
         print(f"  빼어난 점: {r['why']}")
         for t in r['parts']:
             print(f"  {t['what']}: {t['value']} / 해석: {t['read']}")
+        if r.get('make'):
+            print(f"  옮겨 쓰는 법: {r['make']}")
 
 
 def tells(work, screen):
