@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T16:42:38+09:00",
+ "updated": "2026-12-25T16:47:23+09:00",
  "letters": {
-  "core/signal/design/inbox/20261225-1223-a-takeover-구구탑-3D-셋째-판-싸움-장면.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-25T12:30:19+09:00"
-  },
-  "core/signal/game/inbox/20261225-1118-a-takeover-구구탑-3D-그림-방향-바뀜.md": {
-   "app": "game",
-   "status": "no-route",
-   "at": "2026-12-25T12:30:19+09:00"
-  },
   "core/signal/game/inbox/20261225-1223-a-takeover-구구탑-3D-셋째-판-싸움-장면.md": {
    "app": "game",
    "status": "no-route",
@@ -456,6 +446,17 @@
    "app": "kids",
    "status": "no-route",
    "at": "2026-12-25T16:42:38+09:00"
+  },
+  "core/signal/design/inbox/20261225-1700-a-takeover-구구탑-3D-2층-3층-새-몸.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T16:47:23+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1643-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T16:47:23+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7FRm2RhMRsvqPsxSk"
   }
  }
 }
