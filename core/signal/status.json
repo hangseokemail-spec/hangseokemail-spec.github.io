@@ -1,29 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T20:18:12+09:00",
+ "updated": "2026-12-25T20:26:46+09:00",
  "letters": {
-  "core/b/inbox/20261225-1420-finance-노선도-매크로뷰-만드는법-화면.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T15:14:28+09:00",
-   "not_before": "2026-12-25T15:15:28+09:00",
-   "note": "1분 간격"
-  },
-  "core/signal/a-takeover/inbox/20261225-1523-game-구구탑-3D-스킬-성장-가방-제작-덧붙임.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T16:18:25+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261225-1523-game-구구탑-3D-영웅-장비-레벨-직업-같이하기.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T16:18:25+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261225-1535-game-구구탑-3D-새-몸-여덟.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T16:18:25+09:00"
-  },
   "core/signal/a-takeover/inbox/20261225-1553-game-구구탑-3D-쾅-새얼굴.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -453,6 +431,28 @@
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-25T20:18:12+09:00",
+   "not_before": "2026-12-26T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/a-takeover/inbox/20261225-2030-design-구구탑-3D-올렸습니다.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T20:26:46+09:00"
+  },
+  "core/signal/design/inbox/20261225-2020-a-takeover-구구탑-3D-1층-고친-둘.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T20:26:46+09:00"
+  },
+  "core/signal/finance/inbox/20261225-2023-노선도-점검-빠짐.md": {
+   "app": "finance",
+   "status": "no-route",
+   "at": "2026-12-25T20:26:46+09:00"
+  },
+  "core/signal/hq/inbox/20261225-2023-노선도-점검-빠짐.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-25T20:26:46+09:00",
    "not_before": "2026-12-26T00:05:00+09:00",
    "note": "하루 상한 40"
   }
