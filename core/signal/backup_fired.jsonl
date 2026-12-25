@@ -365,3 +365,5 @@
 {"rel": "core/signal/hq/inbox/20261225-1257-a-takeover-구구탑-3D-셋째-판-답-재촉.md", "at": "2026-12-25T14:04:22+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1217-A한도-order-exec.md", "at": "2026-12-25T14:04:22+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1023-A한도-radar-all.md", "at": "2026-12-25T14:34:19+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1450-finance-apps-시합-켜기.md", "at": "2026-12-25T14:59:26+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1451-finance-apps-가판대-세카드-내리기.md", "at": "2026-12-25T14:59:26+09:00", "app": "hq", "status": "fired", "http": 200}
