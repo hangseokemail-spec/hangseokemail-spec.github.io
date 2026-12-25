@@ -412,3 +412,6 @@ h3,.tk dt{text-wrap:balance}
 .tk4>.todo{grid-column:1/-1}.tk4>.none{grid-column:1/-1;grid-row:auto;display:block}
 .ho{grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}@media(max-width:640px){.ho{grid-auto-rows:auto}}
 #pb .tr.few{grid-template-rows:auto;align-content:start}
+
+/* 추천이 나온 계좌: 종목마다 담는 이유 */
+#pb .rs dt,#pb .rs dd{padding:3px 0;font-size:calc(var(--t5)*var(--z));line-height:1.4}
