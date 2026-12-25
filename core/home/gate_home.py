@@ -162,8 +162,12 @@ def push_status(me, res, lines):
     """집 화면 검사 결과 한 장을 허브 core/home/gate/<기기>.json에(앱마다·끝날 때만 — 화면 코드가 바뀐 때만 도니 잦지 않음)."""
     try:
         body = dict(res, lines=lines[-20:])
+        try:
+            body['log_tail'] = open(os.path.join(WORK, 'gate.log'), encoding='utf-8', errors='replace').read()[-1500:]
+        except OSError:
+            pass
         T.push_files({f'core/home/gate/{me}.json': json.dumps(body, ensure_ascii=False, indent=1, default=str).encode()},
-                     f"집 화면 검사 {res.get('sha', '')[:8]} {', '.join(res.get('done') or []) or '시작'}", tries=3)
+                     f"집 화면 검사 {res.get('sha', '')[:8]} {', '.join(res.get('done') or []) or ('실패' if res.get('ok') is False else '시작')}", tries=8)
     except Exception:  # noqa: BLE001
         pass
 
