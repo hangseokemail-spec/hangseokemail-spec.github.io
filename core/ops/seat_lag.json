@@ -1,57 +1,51 @@
 {
- "at": "2026-12-26T02:54+09:00",
+ "at": "2026-12-26T02:57+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 13,
+ "waiting": 11,
  "late": [
   {
    "job": "etf-us-changes",
    "why": "after",
    "since": "2026-12-25T21:02+09:00",
-   "min": 351
+   "min": 355
   },
   {
    "job": "media-tmdb",
    "why": "watch",
    "since": "2026-12-25T21:28+09:00",
-   "min": 326
+   "min": 329
   },
   {
    "job": "backup-repos",
    "why": "queue",
    "since": "2026-12-25T21:48+09:00",
-   "min": 306
+   "min": 309
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T22:11+09:00",
-   "min": 283
+   "min": 286
   },
   {
    "job": "wealth-co-need",
    "why": "watch",
    "since": "2026-12-25T23:25+09:00",
-   "min": 208
+   "min": 211
   },
   {
    "job": "agents-sync",
    "why": "watch",
    "since": "2026-12-26T00:31+09:00",
-   "min": 142
+   "min": 146
   },
   {
    "job": "slate-replay",
    "why": "after",
    "since": "2026-12-26T01:30+09:00",
-   "min": 84
-  },
-  {
-   "job": "radar-briefs",
-   "why": "watch",
-   "since": "2026-12-26T02:14+09:00",
-   "min": 40
+   "min": 87
   }
  ],
  "letter_at": "2026-12-26T01:03+09:00"
