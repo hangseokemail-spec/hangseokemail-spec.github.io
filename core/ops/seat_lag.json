@@ -1,111 +1,111 @@
 {
- "at": "2026-12-25T18:35+09:00",
+ "at": "2026-12-25T18:46+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 31,
+ "waiting": 35,
  "late": [
   {
    "job": "radar-ko",
    "why": "watch",
    "since": "2026-12-12T09:41+09:00",
-   "min": 19253
+   "min": 19264
   },
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7844
+   "min": 7855
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7694
+   "min": 7705
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 900
+   "min": 910
   },
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-25T10:55+09:00",
-   "min": 459
+   "min": 470
   },
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 416
+   "min": 427
   },
   {
    "job": "egzion-pickle",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 416
+   "min": 427
   },
   {
    "job": "freeze",
    "why": "cron",
    "since": "2026-12-25T11:44+09:00",
-   "min": 411
+   "min": 422
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-25T11:46+09:00",
-   "min": 409
+   "min": 420
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-25T12:30+09:00",
-   "min": 365
+   "min": 376
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2026-12-25T13:29+09:00",
-   "min": 305
+   "min": 316
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T13:43+09:00",
-   "min": 291
+   "min": 302
   },
   {
    "job": "stock-data",
    "why": "watch",
    "since": "2026-12-25T14:27+09:00",
-   "min": 248
+   "min": 259
   },
   {
    "job": "regime-reports",
    "why": "queue",
    "since": "2026-12-25T15:36+09:00",
-   "min": 179
+   "min": 189
   },
   {
    "job": "wealth-diary",
    "why": "cron",
    "since": "2026-12-25T17:21+09:00",
-   "min": 73
+   "min": 84
   },
   {
    "job": "macro-eia",
    "why": "cron",
    "since": "2026-12-25T17:28+09:00",
-   "min": 66
+   "min": 77
   },
   {
    "job": "report-card",
    "why": "after",
    "since": "2026-12-25T17:36+09:00",
-   "min": 59
+   "min": 70
   }
  ],
  "letter_at": "2026-12-25T16:50+09:00"
