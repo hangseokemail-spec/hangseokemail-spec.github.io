@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-26T00:23:44+09:00",
+ "updated": "2026-12-26T00:28:04+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-1736-game-구구탑-3D-초롱-마법봉-완성.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T17:36:11+09:00"
-  },
   "core/b/inbox/20261225-1737-글로벌리포트-깊이읽기.md": {
    "app": "b",
    "status": "fired",
@@ -464,6 +459,13 @@
    "app": "duet",
    "status": "no-route",
    "at": "2026-12-26T00:23:44+09:00"
+  },
+  "core/signal/hq/inbox/20261226-0023-받는길없음.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-26T00:28:04+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
   }
  }
 }
