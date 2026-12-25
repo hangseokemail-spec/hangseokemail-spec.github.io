@@ -1,0 +1,9 @@
+{
+ "job": "digest-sync",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "seoks-ledger@main:digest/kick.txt,digest/inbox/*.json,digest/inbox/*.jsonl"
+ ],
+ "at": "2026-12-25T19:16:12+09:00"
+}
