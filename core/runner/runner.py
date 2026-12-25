@@ -1924,6 +1924,22 @@ def home_ask(name, stamp, r):
                          url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3)
 
 
+def server_take(name, stamp, job, now):
+    """집 선점 자리(core/claims/runner-<작업>-<시각>.json)를 서버 몫으로 씀 — 원격에 이미 있으면 'dup'(집이 먼저). 못 밀면 그대로 진행(서버가 한다)."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
+        import tasks as HT
+        key = home_key(name, stamp)
+        body = {'key': key, 'by': 'server', 'at': now.isoformat(timespec='seconds'),
+                'until': (now + dt.timedelta(minutes=int(job.get('timeout_min', 30)) + 15)).isoformat(timespec='seconds'), 'why': '집 PC가 안 잡아 서버가 이어받음'}
+        with time_limit(60, '서버 이어받기 선점'):
+            return HT.push_files({f'core/claims/{key}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'서버가 이어받음: {name} {stamp}',
+                                 unless=f'core/claims/{key}.json', url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3)
+    except (Exception, TickTimeout) as e:   # noqa: BLE001
+        say('서버 이어받기 선점 실패(그대로 서버가 돎)', mask(str(e)))
+        return 'err'
+
+
 def home_check(job, js, now):
     """집에 물어본 작업의 지금 — 'wait'(집이 도는 중·답 기다림) · 'done'(집에서 끝남, 기록 옮김) · 'back'(서버가 한다)."""
     hr, name = js['home_run'], job['name']
@@ -1944,8 +1960,19 @@ def home_check(job, js, now):
         held = False
     if not mk.get('home_failed') and (held or now < dt.datetime.fromisoformat(hr['asked']) + dt.timedelta(seconds=HOME_ASK_S)):
         return 'wait'
+    if not mk.get('home_failed') and not c:
+        # 서버가 이어받기 전에 같은 선점 파일을 원격에 '없을 때만' 씀(unless) — 집이 마지막 순간 잡았으면 'dup'이라 기다림.
+        # 서버 한 대 안에서만 통하던 잠금을 두 컴퓨터가 함께 보는 잠금으로(12/25 코디네이터 — 회의·저장이 두 번 돌지 않게)
+        if server_take(name, hr['stamp'], job, now) == 'dup':
+            return 'wait'
     js.pop('home_run')
-    js['pending'] = {'why': hr['why'], 'changed': hr.get('changed', []), 'at': now.isoformat(), 'home_tried': True, **({'slot': hr['slot']} if hr.get('slot') else {})}
+    say(f'집 PC가 {HOME_ASK_S}초 안에 안 잡음 — 서버가 이어받음: {name}')
+    try:   # 넘김 기록 — 어느 작업을 집이 안 잡아 서버가 이어받았나(노선도 devices·하루 집계가 읽음)
+        with open(root('state', 'log', 'home-takeback.jsonl'), 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'job': name, 'asked': hr['asked'], 'took_back': now.isoformat(timespec='seconds'), 'why': 'home_failed' if mk.get('home_failed') else 'no_claim'}, ensure_ascii=False) + '\n')
+    except OSError:
+        pass
+    js['pending'] = {'why': hr['why'], 'changed': hr.get('changed', []), 'at': now.isoformat(), 'home_tried': True, 'took_back': now.isoformat(timespec='seconds'), **({'slot': hr['slot']} if hr.get('slot') else {})}
     return 'back'
 
 

@@ -1,8 +1,8 @@
 {
  "_설명": "core/home/plan.py가 쓴 판정 — pc 참이면 켜진 PC가 먼저, 거짓이면 why가 서버에 남는 이유. private 참이면 공개 자료 전용 PC(학교 PC 등)는 안 잡음",
- "at": "2026-12-25T11:20+09:00",
- "n_pc": 59,
- "n_server": 364,
+ "at": "2026-12-25T11:34+09:00",
+ "n_pc": 144,
+ "n_server": 279,
  "jobs": {
   "share-board": {
    "pc": false,
@@ -10,8 +10,8 @@
    "private": false
   },
   "share-private": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "finance-map": {
@@ -70,13 +70,13 @@
    "private": false
   },
   "chart-sectors": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "chart-watch-auto": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "chart-sayo-flags": {
@@ -156,7 +156,7 @@
   },
   "core-orders": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼",
    "private": false
   },
   "stock-add-ticker": {
@@ -245,13 +245,13 @@
    "private": false
   },
   "gaps-fill-top100": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "gaps-fill-13f": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "gaps-fill-hub": {
@@ -260,8 +260,8 @@
    "private": false
   },
   "seoks-macro-db": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "freeze": {
@@ -275,38 +275,38 @@
    "private": false
   },
   "top100-px": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "top100-cal": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "top100-senti-log": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "top100-fund": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "top100-light-update": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "companies-pool": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "top100-alt-shadow": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "top100-quotes": {
@@ -416,7 +416,7 @@
   },
   "deploy-kick": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "deploy-watch": {
@@ -440,13 +440,13 @@
    "private": false
   },
   "fin-watch": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "a-late": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼",
    "private": false
   },
   "mailbox-bridge": {
@@ -460,8 +460,8 @@
    "private": false
   },
   "cover-watch": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "card-check": {
@@ -476,17 +476,17 @@
   },
   "agent-post-sync": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "grok-x-pull": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "grok-main-pull": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "grok-close-digest": {
@@ -515,8 +515,8 @@
    "private": true
   },
   "fh-weekly": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "alpaca-daily": {
@@ -565,8 +565,8 @@
    "private": true
   },
   "toss-master": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "toss-us-close": {
@@ -595,13 +595,13 @@
    "private": true
   },
   "toss-kr-close": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "toss-kr-flow": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "core-reports": {
@@ -615,18 +615,18 @@
    "private": true
   },
   "kis-us-news": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "kis-kr-funds": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "kis-kr-view": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "mp-probe": {
@@ -695,8 +695,8 @@
    "private": true
   },
   "stock-toss-check": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "mp-probe2": {
@@ -715,18 +715,18 @@
    "private": true
   },
   "report-univ": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "report-feeds": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "report-sync": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "etf-board": {
@@ -795,8 +795,8 @@
    "private": false
   },
   "prices-archive": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "prices-doctor": {
@@ -810,13 +810,13 @@
    "private": false
   },
   "runner-journal": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "seoks-fg": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "top100-earn-watch": {
@@ -870,8 +870,8 @@
    "private": false
   },
   "digest-sync": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "probe-keys-1203": {
@@ -885,8 +885,8 @@
    "private": true
   },
   "macro-ecos": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "media-tmdb": {
@@ -895,8 +895,8 @@
    "private": true
   },
   "media-kobis": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "macro-cmdty": {
@@ -965,8 +965,8 @@
    "private": true
   },
   "now": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "earnings-collect": {
@@ -986,7 +986,7 @@
   },
   "earnings-watch": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "radar-call-chase": {
@@ -1000,18 +1000,18 @@
    "private": true
   },
   "brief-clean": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "brief-clean-x": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "brief-fringe-src": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "drawdown": {
@@ -1070,8 +1070,8 @@
    "private": true
   },
   "seokonomy-agents": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "seokonomy-lock": {
@@ -1106,12 +1106,12 @@
   },
   "radar-qa-deep": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "radar-links": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "earnings-collect-radar8": {
@@ -1150,13 +1150,13 @@
    "private": true
   },
   "research-file": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "research-sweep": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-score": {
@@ -1170,8 +1170,8 @@
    "private": true
   },
   "wealth-diary": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-port-sync": {
@@ -1190,13 +1190,13 @@
    "private": false
   },
   "wealth-daily": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-turn": {
    "pc": false,
-   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
    "private": true
   },
   "wealth-push": {
@@ -1210,23 +1210,23 @@
    "private": true
   },
   "wealth-scoreboard": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-duel": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-perf": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-turn-bt": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-council-gemini": {
@@ -1245,8 +1245,8 @@
    "private": true
   },
   "wealth-beta": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-ma-levels": {
@@ -1255,8 +1255,8 @@
    "private": true
   },
   "wealth-etf-look": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "radar-candidates": {
@@ -1270,8 +1270,8 @@
    "private": true
   },
   "radar-api-card": {
-   "pc": true,
-   "why": "",
+   "pc": false,
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "radar-rebuild": {
@@ -1286,7 +1286,7 @@
   },
   "radar-api-card-test": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "radar-watch-test": {
@@ -1311,12 +1311,12 @@
   },
   "radar-monthly": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "radar-briefs": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "agy-install": {
@@ -1365,8 +1365,8 @@
    "private": false
   },
   "gemini-report": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "gemini-sheet-sync": {
@@ -1401,7 +1401,7 @@
   },
   "report-backlog-export": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "report-backlog-gemini": {
@@ -1410,8 +1410,8 @@
    "private": true
   },
   "report-card-import": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "probe-datagokr-1208": {
@@ -1420,8 +1420,8 @@
    "private": true
   },
   "fv-insider": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "sec-boards": {
@@ -1430,23 +1430,23 @@
    "private": false
   },
   "peer-ideas": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "peer-ideas-collect": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "indicator-scout": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "indicator-scout-collect": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "gem-model-trial": {
@@ -1455,8 +1455,8 @@
    "private": true
   },
   "routing-review": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "role-trial": {
@@ -1480,13 +1480,13 @@
    "private": false
   },
   "radar-consensus": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "radar-press": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "numcheck-daily": {
@@ -1520,13 +1520,13 @@
    "private": true
   },
   "frame-score": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "frames-patch-apply": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "lines-daily": {
@@ -1540,8 +1540,8 @@
    "private": false
   },
   "fresh-propagate-wind": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "fresh-gate-brief": {
@@ -1550,23 +1550,23 @@
    "private": false
   },
   "seoks-shadow-free": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "chart-kiwoom-xcheck": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "hq-letter-api": {
-   "pc": true,
-   "why": "",
+   "pc": false,
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "api-exec": {
-   "pc": true,
-   "why": "",
+   "pc": false,
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "datagokr-more-probe": {
@@ -1595,13 +1595,13 @@
    "private": true
   },
   "brain-imp": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "brain-recall": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "recall-diag": {
@@ -1665,8 +1665,8 @@
    "private": true
   },
   "filings-pull": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "chart-sig": {
@@ -1680,13 +1680,13 @@
    "private": false
   },
   "hub-archive": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "results-media": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "wealth-ports-watch": {
@@ -1701,12 +1701,12 @@
   },
   "wealth-ports-weekly": {
    "pc": false,
-   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "why": "두 컴퓨터가 함께 보는 잠금(서버 이어받기 선점, 12/25)이 26일 07:20 회의를 한 번 넘길 때까지 서버 — 회의가 두 번 열리거나 저장이 부딪치지 않게(추천 포트 스레드)",
    "private": true
   },
   "wealth-ports-council": {
    "pc": false,
-   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "why": "두 컴퓨터가 함께 보는 잠금(서버 이어받기 선점, 12/25)이 26일 07:20 회의를 한 번 넘길 때까지 서버 — 회의가 두 번 열리거나 저장이 부딪치지 않게(추천 포트 스레드)",
    "private": true
   },
   "wealth-ports-track": {
@@ -1715,18 +1715,18 @@
    "private": true
   },
   "tr-assets": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "tr-usage": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "tr-event": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "analyst-score": {
@@ -1735,8 +1735,8 @@
    "private": false
   },
   "report-prune": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "report-gpt-ask": {
@@ -1761,7 +1761,7 @@
   },
   "radar-weekly": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "radar-yf": {
@@ -1781,7 +1781,7 @@
   },
   "union-plain-try": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "union-room-out": {
@@ -1845,18 +1845,18 @@
    "private": true
   },
   "seokonomy-earn-drift": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "seokonomy-judge": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "src-ledger": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "seokonomy-refs": {
@@ -1865,13 +1865,13 @@
    "private": false
   },
   "seokonomy-eval": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "seokonomy-review": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "hk-pickle-pull": {
@@ -1910,18 +1910,18 @@
    "private": true
   },
   "rise-relay": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "etf-funetf-rise": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "etf-src-probe": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "etf-gem-fill": {
@@ -1935,23 +1935,23 @@
    "private": true
   },
   "top100-rank": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "radar-api-card-1219": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "filings-pull-1219": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "dart-pull-1219": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "kr-fin": {
@@ -1961,7 +1961,7 @@
   },
   "radar-api-card-1219b": {
    "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "criteria-judge": {
@@ -1975,18 +1975,18 @@
    "private": false
   },
   "criteria-ledger": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "cycle-watch": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "album-ps-1220": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "brain-episodes": {
@@ -2000,23 +2000,23 @@
    "private": false
   },
   "silicon-index": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "album-ps-1223": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "future-trace": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "future-week": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "share-facts": {
@@ -2055,8 +2055,8 @@
    "private": false
   },
   "top100-restore-1225": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "report-deep": {
@@ -2065,23 +2065,23 @@
    "private": true
   },
   "report-claims": {
-   "pc": true,
-   "why": "",
+   "pc": false,
+   "why": "AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음",
    "private": true
   },
   "wealth-ports-daily": {
    "pc": false,
-   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "why": "두 컴퓨터가 함께 보는 잠금(서버 이어받기 선점, 12/25)이 26일 07:20 회의를 한 번 넘길 때까지 서버 — 회의가 두 번 열리거나 저장이 부딪치지 않게(추천 포트 스레드)",
    "private": true
   },
   "fund-read-ask": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "a-copy-check": {
-   "pc": false,
-   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "share-news": {

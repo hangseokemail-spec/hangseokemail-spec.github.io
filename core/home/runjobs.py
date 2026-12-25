@@ -71,6 +71,52 @@ def slots(cfg):
     return int(n) if n else max(1, min(4, (os.cpu_count() or 4) // 4))
 
 
+def load_now():
+    """(CPU 사용 %, 남은 메모리 GB) — 윈도우는 GetSystemTimes 0.5초 차이·GlobalMemoryStatusEx, 리눅스는 /proc. 못 재면 (None, None)."""
+    try:
+        if os.name == 'nt':
+            import ctypes
+            import time as _t
+            k = ctypes.windll.kernel32
+            F = ctypes.c_ulonglong
+
+            def tm():
+                i, ke, u = F(), F(), F()
+                k.GetSystemTimes(ctypes.byref(i), ctypes.byref(ke), ctypes.byref(u))
+                return i.value, ke.value + u.value
+            i0, t0 = tm(); _t.sleep(0.5); i1, t1 = tm()
+            cpu = 100.0 * (1 - (i1 - i0) / max(1, t1 - t0))
+
+            class M(ctypes.Structure):
+                _fields_ = [('len', ctypes.c_ulong), ('load', ctypes.c_ulong), ('total', F), ('avail', F), ('pt', F), ('pa', F), ('vt', F), ('va', F), ('ve', F)]
+            m = M(); m.len = ctypes.sizeof(M)
+            k.GlobalMemoryStatusEx(ctypes.byref(m))
+            return round(cpu, 1), round(m.avail / 2**30, 1)
+        import time as _t
+
+        def st():
+            v = [int(x) for x in open('/proc/stat').readline().split()[1:]]
+            return v[3] + v[4], sum(v)
+        i0, t0 = st(); _t.sleep(0.5); i1, t1 = st()
+        av = next(int(l.split()[1]) for l in open('/proc/meminfo') if l.startswith('MemAvailable'))
+        return round(100.0 * (1 - (i1 - i0) / max(1, t1 - t0)), 1), round(av / 2**20, 1)
+    except Exception:  # noqa: BLE001
+        return None, None
+
+
+def roomy(cfg):
+    """새 작업을 더 잡아도 되나 — CPU가 cpu_max_pct(기본 70) 아래이고 남은 메모리가 free_min_gb(기본 6) 위일 때만.
+    석스님이 PC를 쓰시는 중에 느려지지 않게(12/25 11:27 "가장 적극적으로 활용해" — 남는 만큼은 다 씀)."""
+    cpu, free = load_now()
+    if cpu is None:
+        return True, ''
+    if cpu > float(cfg.get('cpu_max_pct') or 70):
+        return False, f'CPU {cpu:.0f}% — 새로 안 잡음'
+    if free < float(cfg.get('free_min_gb') or 6):
+        return False, f'남은 메모리 {free}GB — 새로 안 잡음'
+    return True, f'CPU {cpu:.0f}% · 남은 메모리 {free}GB'
+
+
 def on_battery():
     """노트북이 전원에 안 꽂혀 있으면 참(윈도우만 잼, 못 재면 거짓)."""
     if os.name != 'nt':
@@ -111,6 +157,11 @@ def start(cfg, st, me=T.ME):
         st['runner'] += ' · 전원 안 꽂힘 — 새로 안 잡음'
         return
     if len(run) >= n:
+        return
+    ok, why = roomy({**cfg, **dev})
+    if why:
+        st['runner'] += ' · ' + why
+    if not ok:
         return
     J, P, have = jobs(), HP.load(), secret_names()
     took = []

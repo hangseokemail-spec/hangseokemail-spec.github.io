@@ -4,7 +4,8 @@
 기본값은 'PC 먼저'다. 아래 이유가 하나라도 있으면 서버에 남고, 그 이유를 한 줄로 적는다.
   · 작업표에 home_first: false(+home_why)나 stay_server(이유 글)가 있음
   · 배포·감시처럼 서버 한 곳이 맡기로 한 것(NEVER)
-  · 몇 초짜리 가벼운 작업(작은 자리, mem_mb < 100) — PC에 묻는 커밋 두 번이 일보다 큼. home_first: true면 PC
+  · 30분보다 자주 도는 가벼운 감시 — 회차마다 커밋 세 번·최대 100초 늦어짐. 그보다 드문 가벼운 작업은 PC 먼저(12/25 11:27 석스님)
+  · AI 답을 기다리는 작업(Claude 키) — 옮겨도 빨라지지 않음
   · 서버 디스크에만 있는 자료(시세·지표 풀, $RUNNER_ROOT·/srv)를 읽음 — 코드가 부르는 모듈을 따라가 찾음
   · 아침 발행 순서(server.morning.order)에 든 것 — 순서를 서버 한 곳에서 지킴. home_first: true면 PC
 비공개(private): 비공개 장부(seoks-ledger)를 받거나 비밀값(env)을 쓰는 작업 — 공개 자료만 맡는 PC(학교 PC·이름 모르는 PC)는 잡지 않는다.
@@ -21,6 +22,9 @@ NEVER = {'deploy-site': '배포는 Actions·서버·집 배포 바퀴(core/home/
          'runner-log': '서버 실행기 자체 기록을 올림', 'log-tail': '서버 실행기 자체 기록을 올림', 'seat-lag': '서버 자리 밀림을 잼',
          'fresh-map': '서버 상태 폴더의 노선도 상태(health.json)를 씀', 'signal-watch': '서버 장부로 편지 깨움 중복을 막음',
          'watchdog': '서버 자체 감시', 'key-health': '서버 키 점검', 'gh-secret-put': '서버 키를 Actions로 옮김'}
+HOLD = {n: '두 컴퓨터가 함께 보는 잠금(서버 이어받기 선점, 12/25)이 26일 07:20 회의를 한 번 넘길 때까지 서버 — 회의가 두 번 열리거나 저장이 부딪치지 않게(추천 포트 스레드)'
+        for n in ('wealth-ports-weekly', 'wealth-ports-council', 'wealth-ports-daily')}
+AI_KEYS = ('ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B')
 PRIVATE_REPOS = {'seoks-ledger'}
 ROOT_PAT = re.compile(r'RUNNER_ROOT|SEOKS_DATA_DIR|/srv/|\bledger\.root\(|^\s*(?:import ledger|from ledger import|import numfill|from numfill import)', re.M)
 CMD_PY = re.compile(r'(?:^|[\s"\'/])((?:core|tools|scripts|pipeline|engine|ta|src)/[\w./-]+\.py)')
@@ -76,6 +80,25 @@ def private(job):
     return bool(job.get('private') or job.get('env') or job.get('env_opt') or reps & PRIVATE_REPOS)
 
 
+def busy(job):
+    """30분보다 자주 도나 — 정시 칸이 하루 48번 넘거나, 빠른 감시(fast_watch)거나, min_gap_min < 30인 watch."""
+    if job.get('fast_watch'):
+        return True
+    n = 0
+    for c in job.get('cron') or []:
+        f = c.split()
+        if len(f) < 5:
+            continue
+        cnt = lambda x, top: (top // int(x.split('/')[1]) if '/' in x else len(x.split(',')) if x != '*' else top)
+        try:
+            n = max(n, cnt(f[0], 60) * (cnt(f[1], 24) if '-' not in f[1] else int(f[1].split('-')[1]) - int(f[1].split('-')[0].split('/')[0]) + 1))
+        except ValueError:
+            n = max(n, 48)
+    if n > 48:
+        return True
+    return bool(job.get('watch')) and (job.get('min_gap_min') or 0) < 30 and not job.get('cron')
+
+
 def decide(job, morning=()):
     """(PC 먼저인가, 서버에 남는 이유 또는 '')."""
     n = job['name']
@@ -83,6 +106,8 @@ def decide(job, morning=()):
         return False, '꺼진 작업'
     if n in NEVER:
         return False, NEVER[n]
+    if n in HOLD:
+        return False, HOLD[n]
     if job.get('stay_server'):
         return False, str(job['stay_server'])
     if job.get('home_first') is False:
@@ -95,8 +120,10 @@ def decide(job, morning=()):
         return True, ''
     if n in morning:
         return False, '아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴'
-    if (job.get('mem_mb') or 0) < 100 and not job.get('heavy'):
-        return False, '몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼'
+    if set(job.get('env') or []) & set(AI_KEYS) and not job.get('heavy'):
+        return False, 'AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음'
+    if (job.get('mem_mb') or 0) < 100 and not job.get('heavy') and busy(job):
+        return False, '30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼'
     if job.get('workflow') and not job.get('cmd'):
         return False, 'Actions 작업'
     return True, ''
