@@ -38,11 +38,11 @@ BATCH, CHARS = 28, 18000   # 한 번에 묻는 묶음 수와 글자 수
 TRIES = 3                # AI가 답에서 빠뜨린 글을 다시 묻는 횟수. 넘으면 못 읽은 글로 적는다
 FILE = 2400              # 공시에서 읽는 글자 수
 SPAN = 15 * 60           # 한 회차에 새로 묻기 시작하는 시간(초). 넘으면 남은 글은 다음 회차로 넘긴다. 서버가 시간 초과로 멈추면 적은 것까지 잃는다
-CALLS = 30               # 하루에 묻는 횟수. 넘으면 남겨 두고 feeds.judge에 밀린 수를 적는다
+CALLS = 45               # 하루에 묻는 횟수. 넘으면 남겨 두고 feeds.judge에 밀린 수를 적는다
 KINDS = ('실적', '전망', '계약', '규제', '소송', '경영진', '인수', '제품', '수요', '자금', '회계', '기타')
 BIG, SURE, DIR = ('바로', '토요일', '참고'), ('확인', '보도', '소문'), ('좋음', '나쁨', '엇갈림', '모름')
 OFFICIAL = re.compile(r'(\.gov(\.[a-z]{2})?$|\.go\.kr$|\.europa\.eu$|(^|\.)(businesswire|prnewswire|globenewswire)\.com$|^(ir|investors?|newsroom)\.)')
-ROOM = re.compile(r'(^|\.)(t\.me|x\.com|twitter\.com|youtube\.com|youtu\.be|blog\.naver\.com|threads\.(net|com)|reddit\.com)$')
+ROOM = re.compile(r'(^|\.)(t\.me|x\.com|twitter\.com|youtube\.com|youtu\.be|blog\.naver\.com|threads\.(net|com)|reddit\.com|t\.co|is\.gd|bit\.ly|buly\.kr|naver\.me|tinyurl\.com|vo\.la|han\.gl|url\.kr|me2\.kr)$')      # 방과 줄인 주소. 어느 매체인지 알려 주지 않는다
 SAME_SRC = {'reuters': '로이터', 'bloomberg': '블룸버그', 'wsj': '월스트리트저널', 'wall street journal': '월스트리트저널', '월스트리트 저널': '월스트리트저널', 'ft': '파이낸셜타임스', '파이낸셜 타임스': '파이낸셜타임스', 'financial times': '파이낸셜타임스', 'cnbc': 'CNBC',
             'the information': '디인포메이션', 'theinformation': '디인포메이션', '더인포메이션': '디인포메이션', 'axios': '악시오스', 'nikkei': '닛케이', '니케이': '닛케이', 'hankyung': '한국경제', '한경': '한국경제', 'benzinga': '벤징가', 'nytimes': '뉴욕타임스', 'nyt': '뉴욕타임스', 'sec': 'SEC', 'barrons': '배런스', "barron's": '배런스'}
 # 회사에 새로 일어난 일이 아닌 뉴스 제목(목표 주가, 옵션, 장중 등락 목록). AI에게 묻기 전에 뺀다
@@ -735,6 +735,7 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
                 seen[it['i']] = today
                 unread.discard(it['i'])
     todo = batches(groups([it for it in new if it['i'] in unread], same))
+    todo.sort(key=lambda b: sorted(lead(g)['at'] for g in b)[len(b) // 2], reverse=True)      # 밀렸을 때는 요즘 글이 많은 묶음부터
 
     def keep():
         """한 번 물을 때마다 적는다. 중간에 멈춰도 이미 물은 글을 다시 묻지 않는다"""
