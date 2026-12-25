@@ -936,7 +936,6 @@
         "bg": "#b5d5cf",
         "tone": "dark",
         "pos": "50% 10%",
-        "lock": true,
         "hush": true,
         "find": "책탑 독서 감상문 책읽기"
       }
