@@ -175,6 +175,18 @@ def say(who, sha, rows, rid=None):
     B.write(f'{L}/wealth/council-out/{rid}.{who}.json', {'id': rid, 'result': json.dumps({'sha': sha, 'accounts': rows})})
 
 
+LONG = '1 | 어떤 회사 | 이익 전망이 올라가고 있습니다 | 전망이 내려가면 틀림 | https://x.y'
+
+
+def mine(rows, by='Claude Fable 5.2', mail=True, **k):
+    """Fable이 먼저 적은 의견과 뮤즈·피클의 메일 답."""
+    m = ask()
+    B.write(W.p(L, 'meet', m['key'], 'seat_fable.json'), {'who': 'fable', 'by': by, 'at': m['at'], 'sha': m['sha'], 'accounts': rows, **k})
+    for w in W.O.MAIL if mail else ():
+        B.write(W.p(L, 'meet', m['key'], f'in_{w}.json'), {'who': w, 'id': m['out'][w], 'at': m['at'], 'raw': LONG})
+
+
+STAY = [{'account': 'a1', 'result': '그대로', 'why': '아직 이유가 살아 있음'}]
 ok('답이 없으면 기다림', W.tick(L, H, at(12, 11)) == ['의견'])
 say('gpt', '옛 자료', [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
 ok('다른 자료를 보고 한 답은 받지 않음', W.tick(L, H, at(12, 12, 30)) == ['의견'])
@@ -194,10 +206,20 @@ for name, x in {'아스트라가 네온 자리까지': {**QUOTA, 'model': '아�
     B.write(f"{L}/wealth/council-out/{ask()['ids']['gemini']}.sub.json", x)
     ok(f'네온을 대신한 답을 받지 않음: {name}', W.tick(L, H, at(12, 14)) == ['의견'])
 B.write(f"{L}/wealth/council-out/{ask()['ids']['gemini']}.sub.json", {**QUOTA, 'model': '제미나이 채팅'})
+ok('Fable이 먼저 의견을 적지 않으면 초안으로 가지 않음', W.tick(L, H, at(12, 14)) == ['의견'])
+mine(STAY, by='Claude Opus 5.6', mail=False)
+ok('Fable이 아닌 의견은 돌려보냄', W.tick(L, H, at(12, 14)) == ['멈춤'] and ask()['step'] == '의견')
+mine(STAY, sha='옛 자료', mail=False)
+ok('다른 자료를 보고 쓴 의견도 돌려보냄', W.tick(L, H, at(12, 14)) == ['멈춤'])
+mine(STAY, mail=False)
+B.write(W.p(L, 'meet', key, 'in_muse.json'), {'who': 'muse', 'id': ask()['out']['muse'], 'at': at(12, 11).isoformat(), 'raw': LONG})
+t9 = W.ts(ask()['at'])
+ok('다른 AI의 답은 세 시간까지만 기다림', W.O.wait(W.O.heard(L, H, f'wealth/acct/meet/{key}', ask()['out'], t9), t9, t9 + dt.timedelta(hours=2.9)) and not W.O.wait(W.O.heard(L, H, f'wealth/acct/meet/{key}', ask()['out'], t9), t9, t9 + dt.timedelta(hours=3)))
 ok('늦게 온 첫 답도 같은 자료면 받고, 네온을 대신한 답은 이름을 남김', W.tick(L, H, at(12, 14)) == ['초안'] and B.load(W.p(L, 'meet', key, 'seat_neon.json'))['instead'] == '제미나이 채팅')
+ok('Fable의 처음 의견을 굳히고, 안 온 의견은 답 없음으로 적음', B.load(W.p(L, 'meet', key, 'first_fable.json'))['accounts'] == STAY and {w: x['state'] for w, x in B.load(W.p(L, 'meet', key, 'outside.json')).items()} == {'muse': '답함', 'pickle': '답 없음', 'grok': '답 없음'})
 inbox = lambda: sorted(glob.glob(H + '/core/b/inbox/*.md'))   # noqa: E731
 txt = ''.join(open(f).read() for f in inbox())
-ok('공개 일감에 종목·계좌가 없음', len(inbox()) == 1 and not any(x in txt for x in W5 + ['a1', 'FFF']), txt)
+ok('공개 일감에 종목·계좌가 없음', len(inbox()) == 5 and all('- 바로 B: 예' in open(f).read() for f in inbox()) and not any(x in txt for x in W5 + ['a1', 'FFF']), txt)
 
 new = [('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 20), ('FFF', 20)]
 
@@ -205,9 +227,14 @@ new = [('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 20), ('FFF', 20)]
 PITCH = {'need': '이 계좌의 목표에 닿으려면 이익이 빨리 느는 회사가 필요합니다', 'points': ['매출이 한 해 30% 늘었습니다', '빚보다 현금이 많아 버틸 힘이 있습니다'], 'cost': '한 해에 30% 넘게 빠질 수 있습니다'}
 
 
+NEON_NO = {'who': '네온(제미나이 채팅)', 'on': 'AAA를 파는 것', 'ours': '전부 판다', 'say': '더 지켜본다', 'why': '한 번의 실적으로는 부족하다고 봤습니다.', 'not_taken': '회사가 스스로 한 해 전망을 낮춰 기다릴 이유가 사라졌습니다.'}
+ASTRA_NO = {**NEON_NO, 'who': '아스트라'}
+HEARD = [{'who': w, 'say': '이익 전망이 올라간다고 봄', 'took': '받아들이지 않음', 'why': '원문에서 확인하지 못했습니다.'} for w in ('뮤즈', '피클')]
+
+
 def dec(rows=new, result='바꿈', **k):
-    return {'sha': ask()['sha'], 'by': 'fable', 'accounts': [{'account': 'a1', 'result': result, 'cause': {'kind': '실적', 'line': '매출 전망을 낮춤', 'num': '10%', 'src': '', 'ids': []}, 'means': '뜻', 'why': '이유', 'review': REV, 'pitch': PITCH,
-            'target': [{'ticker': t, 'pct': w, 'fit': FIT} for t, w in rows], 'stocks': [why(t) for t, _ in rows], 'split': [], 'fit': {'ok': '모름', 'line': 'ㅎ'}, 'confidence': 60, **k}]}
+    return {'sha': ask()['sha'], 'by': 'fable', 'heard': HEARD, 'accounts': [{'account': 'a1', 'result': result, 'cause': {'kind': '실적', 'line': '매출 전망을 낮춤', 'num': '10%', 'src': '', 'ids': []}, 'means': '뜻', 'why': '이유', 'review': REV, 'pitch': PITCH,
+            'target': [{'ticker': t, 'pct': w, 'fit': FIT} for t, w in rows], 'stocks': [why(t) for t, _ in rows], 'split': [ASTRA_NO, NEON_NO], 'turned': '회사가 한 해 전망을 낮춘 것을 듣고 바꿨습니다.', 'fit': {'ok': '모름', 'line': 'ㅎ'}, 'confidence': 60, **k}]}
 
 
 mp = lambda n: W.p(L, 'meet', key, n)   # noqa: E731
@@ -218,9 +245,12 @@ ok('산 지 스무 거래일 안에 뒤집는 초안도 미리 걸림', W.tick(L
 n0 = len(inbox())
 W.tick(L, H, at(12, 15, 6))
 ok('같은 초안으로 두 번 부탁하지 않음', len(inbox()) == n0)
-SPLIT = [{'who': '아스트라', 'on': 'AAA를 파는 것', 'ours': '전부 판다', 'say': '한 분기 더 본다', 'why': '재고가 줄면 다음 분기에 돌아설 수 있다고 봤습니다.', 'not_taken': '회사가 스스로 한 해 전망을 낮춰 기다릴 이유가 사라졌습니다.'}]
+SPLIT = [{'who': '아스트라', 'on': 'AAA를 파는 것', 'ours': '전부 판다', 'say': '한 분기 더 본다', 'why': '재고가 줄면 다음 분기에 돌아설 수 있다고 봤습니다.', 'not_taken': '회사가 스스로 한 해 전망을 낮춰 기다릴 이유가 사라졌습니다.'}, NEON_NO]
 dec0 = dec
 dec = lambda *a, **k: dec0(*a, **{'split': SPLIT, 'wrong_before': {'AAA': {'was': '한 해 매출 전망이 지켜진다고 봄', 'fact': '회사가 한 해 매출 전망을 스스로 낮춤', 'src': 'https://x.y'}}, **k})   # noqa: E731
+for name, bad in {'네온이 반대했는데 적지 않음': dec(split=[SPLIT[0]]), '처음 의견을 바꾼 이유가 없음': dec(turned=''), '뮤즈의 의견을 어떻게 했는지 없음': {**dec(), 'heard': []}}.items():
+    B.write(mp('draft.json'), bad)
+    ok(f'돌려보냄: {name}', W.tick(L, H, at(12, 15, 8)) == ['멈춤'] and len(B.load(mp('errors.json'))['errors']) == 1, B.load(mp('errors.json')))
 B.write(mp('draft.json'), dec())
 ok('바꾸는 초안은 아스트라의 검토를 받음', W.tick(L, H, at(12, 15, 10)) == ['검토'] and ask()['ids']['gpt'].endswith('review1'), B.load(mp('errors.json')))
 B.write(mp('draft.json'), dec([('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 20), ('GGG', 20)]))
@@ -242,6 +272,7 @@ say('gpt', ask()['review_sha'], [{'account': 'a1', 'ok': '찬성', 'against': '�
 ok('찬성하면 반영으로', W.tick(L, H, at(12, 15, 50)) == ['반영'], ask())
 sk = B.load(mp('new_a1.json'))
 ok('검토한 비중이 그대로 넘어감', [(x['ticker'], x['pct']) for x in sk['target']] == CASH and '찬성' in sk['council'][0]['verdict'] and sk['council'][1]['model'] == '제미나이 채팅(네온 대신)')
+ok('Fable의 처음 의견과 다른 AI의 의견이 판단 파일에 남음', '아직 이유가' in sk['council'][2]['first'] and sk['council'][2]['turned'] and [(x['who'], x['state'], x.get('took')) for x in sk['heard']] == [('뮤즈', '답함', '받아들이지 않음'), ('피클', '답 없음', '받아들이지 않음'), ('그록', '답 없음', None)], sk['heard'])
 W.step(L, back, '검토', at(12, 15, 50))
 ok('반영 단계를 적기 전에 멈췄어도 같은 자리에서 이어짐', W.tick(L, H, at(12, 15, 51)) == ['반영'] and [(x['ticker'], x['pct']) for x in B.load(mp('new_a1.json'))['target']] == CASH)
 sk = B.load(mp('new_a1.json'))
@@ -312,6 +343,7 @@ say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}
 v = A.build(L, B.HUB, now=at(13, 9, 10), bars=ctx(L, at(13, 9, 10))['bars'])['accounts']['a1']
 ok('회의 중에는 그 종목이 다시 보는 중', v['rec']['state'] == '다시 보는 중' and next(x for x in v['rec']['rows'] if x['t'] == 'BBB')['hit'] and v['changes'][0]['result'] == '보는 중')
 say('gemini', ask()['sha'], neon)
+mine(STAY)
 W.tick(L, H, at(13, 13))
 B.write(mp('draft.json'), dec(result='그대로'))
 W.tick(L, H, at(13, 14))
@@ -692,6 +724,7 @@ measure(at(12, 10, 5), 7)      # 회의 중에 풀렸다가 다시 닿음
 key = ask()['key']
 say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
 say('gemini', ask()['sha'], neon)
+mine(STAY)
 W.tick(L, H, at(12, 10, 10))
 B.write(mp('draft.json'), dec(result='그대로'))
 W.tick(L, H, at(12, 10, 12))
@@ -701,6 +734,7 @@ ok('새로 닿은 것으로 다시 회의', bool(key))
 key = ask()['key']
 say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
 say('gemini', ask()['sha'], neon)
+mine(STAY)
 W.tick(L, H, at(12, 10, 20))
 B.write(mp('draft.json'), dec(result='그대로'))
 W.tick(L, H, at(12, 10, 22))
