@@ -5,5 +5,11 @@
  "changed": [
   "fh-earnings"
  ],
- "at": "2026-12-25T18:41:38+09:00"
+ "at": "2026-12-25T18:41:38+09:00",
+ "done": "2026-12-25T18:43:00+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T18:42:51+09:00",
+ "sec": 9
 }
