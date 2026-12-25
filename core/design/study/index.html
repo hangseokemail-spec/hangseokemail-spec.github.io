@@ -122,7 +122,7 @@ const name=r=>r==='korea'?'한국':r==='new'?'새로 들어온 것':r==='all'?'�
 
 // 지난번에 「새로 들어온 것」을 연 뒤에 들어온 작품. 60점이 안 되면 가장 최근 것으로 채운다
 let NEW=new Set,fresh=0,last=0,base0,first;
-const KEY='seoks-bank-seen-v1',day=t=>new Date(t*6e4).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+const KEY='seoks-bank-seen-v1',day=t=>new Date(t*6e4).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
 function news(){const a=W.filter(w=>w.in).sort((x,y)=>y.in-x.in||y.s-x.s);last=a[0]?.in||0;
   if(base0==null){try{base0=+localStorage.getItem(KEY)||0}catch{base0=0}first=!base0;base0||=Math.floor(new Date().setHours(0,0,0,0)/6e4)}
   fresh=a.filter(w=>w.in>base0).length;NEW=new Set(a.slice(0,Math.max(60,fresh)))}
