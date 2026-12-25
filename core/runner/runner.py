@@ -807,15 +807,56 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, k
         if keep and ahead(d):
             git(['reset', '-q', '--hard', 'HEAD'], cwd=d)   # 커밋 안 된 찌꺼기만 버림
             git(['clean', '-qfd'], cwd=d)
-            r = git(['rebase', '-q', 'FETCH_HEAD'], cwd=d, check=False)
-            if r.returncode:
-                git(['rebase', '--abort'], cwd=d, check=False)
+            if not keep_rebase(d, repo):
                 raise RuntimeError(f'{repo}: 못 올린 기록이 원격과 부딪힘 — 사본을 그대로 둠(버리지 않음)')
             say(f'{repo}: 못 올린 커밋 {ahead(d)}개를 원격 위에 다시 얹음')
             return d
         git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=d)
         git(['clean', '-qfd'], cwd=d)
     return d
+
+
+def keep_rebase(d, repo):
+    """못 올린 내 커밋을 원격 위에 다시 얹는다. 부딪히면 버리지 않고 풀어 본다(12/26 08:0x wealth-acct가 새벽 내내 부딪혀 멈춤):
+    먼저 내 커밋을 패치로 상태 폴더에 남기고(rescue/), .jsonl(한 번 적으면 고치지 않는 기록)은 원격 줄 + 내 새 줄로 합치고,
+    그 밖의 파일은 원격 판을 둔다 — 다음 회차가 합친 기록에서 다시 계산한다. 그래도 안 되면 False(사본 그대로)."""
+    stamp = time.strftime('%Y%m%d-%H%M%S')
+    try:
+        bk = root('state', 'rescue', f'{repo}-{stamp}')
+        os.makedirs(bk, exist_ok=True)
+        git(['format-patch', '-q', '-o', bk, 'FETCH_HEAD..HEAD'], cwd=d, check=False)
+    except OSError:
+        pass
+    env_editor = dict(os.environ, GIT_EDITOR='true', GIT_TERMINAL_PROMPT='0')
+    r = git(['rebase', '-q', 'FETCH_HEAD'], cwd=d, check=False)
+    for _ in range(50):
+        if not r.returncode:
+            return True
+        bad = [x for x in (git(['diff', '--name-only', '--diff-filter=U'], cwd=d, check=False).stdout or '').split('\n') if x]
+        if not bad:
+            break
+        for f in bad:
+            ours = git(['show', f':2:{f}'], cwd=d, check=False)    # 원격(얹을 바탕)
+            theirs = git(['show', f':3:{f}'], cwd=d, check=False)  # 내 커밋
+            if f.endswith('.jsonl') and not ours.returncode and not theirs.returncode:
+                have = ours.stdout.splitlines()
+                seen = set(have)
+                body = have + [ln for ln in theirs.stdout.splitlines() if ln not in seen]
+                with open(os.path.join(d, f), 'w', encoding='utf-8') as fh:
+                    fh.write('\n'.join(body) + '\n')
+                git(['add', '--', f], cwd=d, check=False)
+            elif not ours.returncode:
+                git(['checkout', '--ours', '--', f], cwd=d, check=False)
+                git(['add', '--', f], cwd=d, check=False)
+            else:
+                git(['rm', '-q', '--', f], cwd=d, check=False)
+        say(f'{repo}: 부딪힌 파일 {len(bad)}개 풀어 얹음(.jsonl 합침, 나머지 원격 판) — 내 커밋 사본 state/rescue/{repo}-{stamp}')
+        p = subprocess.run(['git', '-c', 'core.editor=true', 'rebase', '--continue'], cwd=d, capture_output=True, text=True, env=env_editor, timeout=600)
+        if p.returncode and 'nothing to commit' in (p.stdout + p.stderr):
+            p = subprocess.run(['git', 'rebase', '--skip'], cwd=d, capture_output=True, text=True, env=env_editor, timeout=600)
+        r = p
+    git(['rebase', '--abort'], cwd=d, check=False)
+    return False
 
 
 def remote_heads(jobs):
