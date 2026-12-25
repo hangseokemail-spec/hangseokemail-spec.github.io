@@ -252,7 +252,7 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False, sh_x=1, 
               gsrc=None if not G or (G['y0'] is None and G['g'] is None) else dict(call=G['call'], y0=G['y0'], g=G['g'], beat=G['beat'], item=(G.get('src') or G['gsrc'])['g'].get('item'), value=(G.get('src') or G['gsrc'])['g'].get('value'), item2=G['gsrc']['g'].get('item') if G.get('gsrc') else None, value2=G['gsrc']['g'].get('value') if G.get('gsrc') else None))
     g5 = math.prod(1 + x[1] for x in gs) ** .2 - 1; j = max(3, i - 20); y = (i - j) / 4; past = ttm(R, j, 'rev'); o['g5'] = g5; o['g5past'] = (f['rev'] / past) ** (1 / y) - 1 if past and past > 0 and y >= 3 and not R[j - 3].get('old') else None
     o['g5lo'] = math.prod(1 + x[0] for x in gs) ** .2 - 1; o['g5hi'] = math.prod(1 + x[2] for x in gs) ** .2 - 1
-    if cni <= 0 or f['m'] <= .02 or min(ms) <= 0: return o | dict(kind='loss', status='partial', reason='아직 이익이 없거나 너무 적어서 이익으로 가치를 평가할 수 없습니다')
+    if cni <= 0 or f['m'] <= .02 or min(ms) <= 0: return o | dict(kind='loss', status='partial', reason='지금은 흑자지만 적자였던 해가 많아, 평소 이익률로 계산하면 앞으로의 이익이 0 아래로 나옵니다. 이익으로는 가치를 평가할 수 없습니다' if cni > 0 and f['m'] > .02 else '아직 이익이 없거나 너무 적어서 이익으로 가치를 평가할 수 없습니다')
     # 자기 과거 중간 PER(일회성을 걷어 낸 이익 기준)
     cp = []
     for h in H[-121:]:
