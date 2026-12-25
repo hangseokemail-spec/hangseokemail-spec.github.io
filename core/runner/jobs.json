@@ -118,7 +118,7 @@
   {
    "name": "finance-map",
    "lane": "quick",
-   "priority": 6,
+   "priority": 8,
    "nice": 10,
    "repo": "seoks-ledger",
    "checkouts": [
@@ -136,7 +136,7 @@
     }
    ],
    "where": "server",
-   "where_why": "비공개 장부에 쓰고 잠금 서버의 자료 폴더에 놓음",
+   "where_why": "12/25 나눔: 만들기는 켜진 PC 먼저(장부에 out.json), 서버 자료 폴더에 놓기는 finance-map-put",
    "mem_mb": 70,
    "mem_src": "클라우드 5초(추정)",
    "timeout_min": 5,
@@ -257,7 +257,7 @@
     }
    ],
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/map/build.py\" --hub \"$RUNNER_HUB\" --ledger . --repo seoks=\"$RUNNER_TMP/seoks\" --repo top100=\"$RUNNER_TMP/top100\" --repo guru13f=\"$RUNNER_TMP/guru13f\" --copy /srv/seoks/state/radar-data"
+    "python3 \"$RUNNER_HUB/core/map/build.py\" --hub \"$RUNNER_HUB\" --ledger . --repo seoks=\"$RUNNER_TMP/seoks\" --repo top100=\"$RUNNER_TMP/top100\" --repo guru13f=\"$RUNNER_TMP/guru13f\""
    ],
    "commit": {
     "paths": [
@@ -273,7 +273,35 @@
     "skip": "점검"
    },
    "starve_min": 30,
-   "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞"
+   "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞",
+   "home_first": true,
+   "priority_why": "12/25 석스님이 노선도를 모니터링 도구로 씀 — 24분 밀림(11:53~12:17)"
+  },
+  {
+   "name": "finance-map-put",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 노선도 결과를 놓음",
+   "cmd": [
+    "test -s finance-map/out.json && mkdir -p /srv/seoks/state/radar-data/finance-map && cp finance-map/out.json /srv/seoks/state/radar-data/finance-map/out.json.tmp && mv /srv/seoks/state/radar-data/finance-map/out.json.tmp /srv/seoks/state/radar-data/finance-map/out.json"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "finance-map/out.json"
+     ]
+    }
+   ],
+   "cron": [
+    "14,44 * * * *"
+   ],
+   "mem_mb": 20,
+   "timeout_min": 2,
+   "late_ok_min": 30,
+   "note": "12/25 노선도 스레드: finance-map이 어디서 만들든(집 PC·서버·스레드) 장부 finance-map/out.json이 바뀌면 서버 자료 폴더에 놓기만"
   },
   {
    "name": "bridge-model",
@@ -17444,8 +17472,8 @@
    ],
    "timeout_min": 60,
    "nice": 12,
-   "mem_mb": 110,
-   "mem_src": "추정(표준 라이브러리와 API 부름)",
+   "mem_mb": 60,
+   "mem_src": "요청 스레드 실측 최대 54MB·CPU 10초(대부분 AI 답 기다림)",
    "commit": [
     {
      "checkout": "{tmp}/ledger",

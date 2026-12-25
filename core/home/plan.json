@@ -1,8 +1,8 @@
 {
  "_설명": "core/home/plan.py가 쓴 판정 — pc 참이면 켜진 PC가 먼저, 거짓이면 why가 서버에 남는 이유. private 참이면 공개 자료 전용 PC(학교 PC 등)는 안 잡음",
- "at": "2026-12-25T11:57+09:00",
- "n_pc": 69,
- "n_server": 357,
+ "at": "2026-12-25T12:19+09:00",
+ "n_pc": 70,
+ "n_server": 358,
  "jobs": {
   "share-board": {
    "pc": false,
@@ -15,8 +15,13 @@
    "private": true
   },
   "finance-map": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "finance-map-put": {
    "pc": false,
-   "why": "서버 실행기 상태 폴더·/srv 경로를 직접 봄(명령: state)",
+   "why": "서버 자료 폴더(/srv/seoks/state/radar-data)에 노선도 결과를 놓음",
    "private": true
   },
   "bridge-model": {
@@ -919,6 +924,11 @@
    "pc": false,
    "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
    "private": false
+  },
+  "regime-reports": {
+   "pc": false,
+   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "private": true
   },
   "regime-arena": {
    "pc": true,
