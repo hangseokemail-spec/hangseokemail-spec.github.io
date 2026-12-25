@@ -112,7 +112,7 @@
 | 실적 레이더 | /radar/ | 허브 `core/radar/`(비공개 원본 seoks-ledger `radar/`) | 서버 `radar-rebuild`(바뀌면 바로 + 11:05·23:55) → `radar/index.html`·`updates.json`·`handoff.json`(어닝콜 묶음 — 브리프·TOP100·석코노미가 읽음). 어닝콜 해석만 비밀번호, API 키는 서버 금고 하나. API `/api/radar/*` → 서버 `seoks-radar-api`(127.0.0.1:8830) |
 | 증시 풍향계 | 화면은 브리프 Brief 탭(/seoks/는 /brief/로 넘김) | seoks | 화~토 05:56 코멘트, 가중치 일 10:47 · 유동성 점수(`scripts/liq2.py` 6지표 3개월 변화 백분위, 11지표 판은 그림자로 표시) · Flow 숫자는 공동 풀 먼저(`scripts/flowpool.py`·`data/pool_map.json`, 서버 `seoks-flow-sync`, 신선도 `data/runs/flow_fresh.json`) |
 | Seok's Picker | 화면은 브리프 Chart 탭(/chart/는 넘김) | 허브 `chart/` + 서버 picker-api(`/calc`·`/quote`) | 판정 chart-daily 06:35·07:45, 주간 토 10:43 코드만(`chart-weekly`), 월간 2일 10:37, 장중 chart-live·intraday · 새 기술적 분석은 '검증된 보조 신호' 한 길(`chart/XSIG.md`, 등록부 `chart/data/xsig_registry.json`, 월 1회 관문·그림자·자동 올림/내림) · 변곡점(매수·매도 시점) 신호 12/13 회차 33개 통과 0 → 표시 0·그림자 1(`chart/TURNPTS.md`) |
-| 석스 콜(옛 이름 사 말아) | /pb/ · 가판대 금융 '도구'(`shelf:"tool"`) | 허브 `pb/`(화면)·`core/pb/`(계산, README·BLEND.md) | 서버 `pb-board` 화~토 09:25·매일 18:40 → `pb/board.json`, 날마다 기록 `core/pb/evo/log/`. 키 없음. 손 실행 `core/runner/kick/pb-board.txt` · **'사세요'는 클로드와 아스트라가 어닝콜을 따로 읽고 모두 탄탄하다고 본 회사만**(규칙 v1.2, 12/24 05:59 석스님 — 펀더멘털 저울과 함께, `fund/README.md`) |
+| 석스 콜(옛 이름 사 말아) | /pb/ · 가판대 금융 '도구'(`shelf:"tool"`) | 허브 `pb/`(화면)·`core/pb/`(계산, README·BLEND.md) | 서버 `pb-board` 화~토 09:25·매일 18:40 → `pb/board.json`, 날마다 기록 `core/pb/evo/log/`. 키 없음. 손 실행 `core/runner/kick/pb-board.txt` · **'사세요'는 클로드와 아스트라가 어닝콜을 따로 읽고 모두 탄탄하다고 본 회사만**(규칙 v1.2, 12/24 05:59 석스님 — 펀더멘털 저울과 함께, `fund/README.md`) · 화면 다섯: 콜·미래·매크로·펀더멘털·기술적 분석(시장 국면·타점·저울을 안에 담음, 세 앱의 주소와 채점은 그대로) · 순위는 펀더멘털 50%와 성장·이익률 50%, 차트와 매크로는 순위에 넣지 않음(`core/pb/BLEND.md`) · "기다리세요"는 가격·어닝콜·실적 가운데 무엇을 기다리는지 나눠 말함(12/24 21:56 석스님) |
 | Seok's Stock | /stock/ · 가판대 「전략 실험실」 `/stock/?only=lab#backtest`(백테스트·전략 찾기만, 로그인 창 없음) · 「노후 설계」 `/stock/?only=retire#plan`(목표·노후·리포트, 로그인, 입력은 Stock 계정 저장소에 암호화) | 허브 `stock/` | 시세 매일(서버) |
 | TOP100 | /top100/ | top100-work(비공개) → top100 | **순위 = Finviz 화면 순위 그대로(12/20 석스님 "핀비즈 기준 … 심플하게" — 주식마다 한 칸, 100위 안 주식만, 같은 회사 두 주식은 한 줄이라 98줄 안팎, 토 09:20 `top100-rank`·`scripts/rerank.py`)** · 보고서 갱신 월~토 10:23·22:53(상위 50) · 표 시세 `top100-px`(화~토 06:40, 공동 풀) · 실적 칸 `top100-fund`(07:35, Finviz·공동 풀) · 어닝콜은 레이더만 읽음(`data/radar_link.json`) · 보고서 절차서에 기본 모토(12/23, `core/future/MOTTO.md`) 들어감 — 순위·숫자·화면은 그대로 |
 | 구루 13F | /guru13f/ | guru13f — 구루 30곳(1·4·12·20분기 상위 10곳씩 + 채움) | 2·5·8·11월 18일 10:23 — 순서 guru13f `doc/분기갱신_절차.md`(코드 `pipeline/`, 글은 분기 1회 `pipeline/copy/<분기말>.json`) · 산 곳·판 곳은 주식 수가 2% 넘게 늘거나 준 구루만 셈, 전체를 다시 낸 정정 공시는 더하지 않고 바꿈(12/24) · 절차서에 기본 모토(12/23) |
@@ -139,7 +139,7 @@
 
 ### 3-2. 석코노미 — 일요일 주간지
 - **발행**: 일 07:00 — **제작한 쪽(계정 A ⑥ 통과 직후)이 공개 요청(`core/publish/req/`) → 전략실 승인기 허락(`publish/ok/`, 전략실만 씀) → 멈춤(`publish/stop/`)·내리기(`publish/down/`) 없으면 스스로 잠금·공개**(12/20 석스님, hq.md 공통 규칙). 서버 `seokonomy-lock` 일 06:50·`seokonomy-release` 06:57은 예비. 판 키·경로는 그 주 토요일(`core/seokonomy/hold/<토>/`·`issues/<토>.json`·`issues/index.json`). 제작은 **계정 B**(토 08:35 1차), 계정 A ⑥이 일 05:00~06:30 반론·윤문 반영. 주간 묶음은 서버 `seokonomy-week`·`seokonomy-pool`.
-- **탭 다섯**: 한 주 · 깊이 · 겹쳐 읽기 · 세 산업 · 길목.
+- **탭 다섯**: 한 주 · 깊이 · 겹쳐 읽기 · 세 산업 · 길목. 12/26 호부터 새 글이 있으면 새 화면(`seokonomy/new/`), 없으면 옛 화면(12/24 22:31 석스님, `core/seokonomy/PLAN.md` 「새 화면」).
 - **규칙 원본은 `core/seokonomy/SPEC.md` 한 장** — 다른 문서(EDITOR.md·PLAN.md·RUN-weekly.md·prompts/)는 이것을 가리킨다.
 - **발행 전 검사**: 관문 `gate_v3`·문장 사전 `style_v3`·화면 `screen_v3`(`core/seokonomy/tools/`) + 품질 채점 두 자리(페이블 + 안티그래비티).
 - **원문 번호 링크**: 원고의 꼬리표 `[@…]` → `refs_auto.py`가 번호를 달고 → `refs_lock.mjs`로 잠금.
@@ -236,6 +236,7 @@
 - **한경 프리미엄(12/14~ 피클 전담 시험)**: 피클 17:40·22:20 → 드라이브 `AI/원장 보관/뉴스/한경/hk_<날짜>_<시각>.json` → 서버 `hk-pickle-pull`(17:52·18:02·22:32·22:47) 검사·합침 → news-data `hankyung_evening.json`+`hk_passes` → 집 컴퓨터 18:07 회차는 건너뜀(예비). 이상하면 hq 편지 → 재지시, 두 번째면 위임 중지. `core/hk/README.md`.
 - **이그전 서재(12/17~)**: 텔레그램 이그전 방 + 블로그 egzion(RSS) + 글 속 링크(KB 리포트 PDF 포함) → news-data `data/archive/egzion/`(posts.json·INDEX.md), nd-telegram 끝·서버 `egzion-pickle` 07:55·18:55 갱신. 못 연 링크는 드라이브 `AI/원장 보관/뉴스/이그전 링크/req_*` → 피클 08:10·19:10 → `res_*` → 08:45·19:45 합침. 규칙 `core/egzion/README.md`.
 - **글로벌 리서치**: 피클이 매주 목 드라이브 `AI/원장 보관/리포트/글로벌/<YYYY>/<MM>/` → duet 「글로벌 리서치 주간 읽기」 `주간정리_<목>` → 연결 예약(5절) 카드 → 석코노미·브리프 대장 업종 talk. 받은 날 → 다음 날 아침 1장(화~토), 소화된 원문은 `글로벌/반영완료/<YYYY-MM>`, 그 주에 못 쓴 원문은 월 07:15 휴지통(`core/research/files.py`). 원문 재배포 금지.
+- **글로벌 리포트 깊이 읽기**: 계정 B가 매일 두세 편을 끝까지 읽어 카드로 남기고, 6시간 안에 못 끝내면 서버가 두 편을 대신 읽는다. 토큰도 함께 적고, 의미가 있는지는 2027-01-22와 03-26에 미리 정한 기준으로 판정한다(12/24 석스님, `core/reports/DEEP.md`).
 - **어닝콜 전문**: 시총 1~100, 회사별 최근 4개 분기 — 규칙 `core/earnings/README.md`. 원문 드라이브 `AI/경제 리포트함/어닝콜/<YYYY>Q<n>/`, 정리본 seoks-ledger `digest/calls/`. 수집은 서버 `earnings-collect` 한 곳, 크롬은 `_missing.json` 빈 칸 메우기만.
 - 실적 숫자: 원천 수집은 서버 feed-sec(클라우드 작업실은 SEC·야후·나스닥이 403). XBRL 함정(매출 개념 섞임·재작성 역산 오류·분할 EPS·10-Q 늦음) 주의, 체인은 YoY보다 달러 비율로.
 - **X 글**: 외국어 글은 '원본 보기'로 원문을 담고 `lang`에 원문 언어(news-data `tools/x_collect.js`). 꼭 지켜볼 계정 @Rocketesla_KR(최근 24시간 글 전부 `watch: true`), 영어 몫 0.65(`tools/x_merge.py`). X를 쓰는 다른 앱도 같은 잣대, 합친 묶음을 먼저.
