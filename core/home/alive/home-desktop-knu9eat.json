@@ -1,14 +1,11 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-26T07:53:00+09:00",
+ "at": "2026-12-26T07:59:07+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
  "slots": 8,
- "busy": [
-  "stock-toss-check",
-  "wealth-duel"
- ],
+ "busy": [],
  "paused": false,
  "secrets": [
   "CLOUDFLARE_ACCOUNT_ID",
@@ -19,5 +16,5 @@
  "runner": true,
  "pool_ok": false,
  "pool_at": "2026-12-26T05:52:42+09:00",
- "pool_why": "서버 묶음이 120분 묵음"
+ "pool_why": "서버 묶음이 126분 묵음"
 }
