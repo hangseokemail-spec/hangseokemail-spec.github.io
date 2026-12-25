@@ -172,8 +172,15 @@ def test_unlisted():
     at, d = lambda t: dt.datetime.fromisoformat(t + '+09:00'), tempfile.mkdtemp()  # noqa: E731
     assert find.unlisted(at('2027-01-02T10:00'), d) is None and find.unlisted(at('2027-01-02T19:10'), d) == 'chart/db/xsig/prereg/2027-01.json' and find.unlisted(at('2026-12-25T19:10'), d) is None
     os.makedirs(f'{d}/chart/db/xsig/prereg')
-    open(f'{d}/chart/db/xsig/prereg/2027-01.json', 'w').close()
-    assert find.unlisted(at('2027-01-03T10:00'), d) is None
+    f = f'{d}/chart/db/xsig/prereg/2027-01.json'
+    for body, ok in (('', False), ('{}', False), ('{"candidates": []}', True)):          # 0바이트 파일은 등록한 것이 아니다
+        with open(f, 'w', encoding='utf-8') as h:
+            h.write(body)
+        assert (find.unlisted(at('2027-01-03T10:00'), d) is None) == ok
+    assert find.sent(f) and not find.sent(f + 'x')
+    os.makedirs(f'{d}/chart/db/xsig/prereg/done')
+    os.replace(f, f'{d}/chart/db/xsig/prereg/done/2027-01.json')
+    assert find.sent(f)
 
 
 def test_change():

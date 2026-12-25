@@ -152,8 +152,8 @@ def chart(hub, today):
             n = v.get('n') or v.get('events') or 0
             rows.append({'name': s['name'], 'state': '화면에 표시 중' if s['status'] == 'shown' else '화면에 내지 않고 기록 중', 'done': n, 'need': 300, 'say': f"{n}건 채점" if n else '아직 결과 없음',
                          'next': str(s.get('review_after') or '')[:10] or None, 'what': '올릴지 내릴지 정함'})
-    if today[8:] >= '03' and today >= '2027-01' and not os.path.exists(os.path.join(hub, f'chart/db/xsig/prereg/{today[:7]}.json')):
-        rows.insert(0, {'name': '이번 달에 시험할 새 차트 신호', 'state': '등록되지 않음, 늦음', 'late': True, 'next': None, 'what': None})
+    if today[8:] >= '03' and today >= '2027-01' and not isinstance(load(hub, f'chart/db/xsig/prereg/{today[:7]}.json').get('candidates'), list):
+        rows.insert(0, {'name': '이번 달에 시험할 새 차트 신호', 'state': '등록되지 않았거나 비어 있음, 늦음', 'late': True, 'next': None, 'what': None})
     m = load(hub, 'chart/db/model_decisions.json', empty=[])
     changed = [{'d': x['date'], 'what': '판정 모델을 새로 학습한 것으로 바꿈' if x.get('adopted') else '다시 학습한 판정 모델이 지금보다 못해 쓰지 않음'} for x in m[-2:]]
     dead = sum(s.get('status') in ('rejected', 'retired') for s in reg.get('signals') or [])
