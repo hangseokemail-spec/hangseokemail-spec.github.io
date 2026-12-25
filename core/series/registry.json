@@ -1287,6 +1287,18 @@
    "note": "EPSS 고위험 CVE 수 — 빠른 편입 2026-12-11 그림자 cyber.epss (core/factors/scout/20261211-결과-서버.md)"
   },
   {
+   "id": "ercot:gas_ia_mw",
+   "stage": "관찰",
+   "src": "ercot",
+   "unit": "MW(연결계약 체결 가스발전)",
+   "freq": "월",
+   "axis": [
+    "ai"
+   ],
+   "history": "2023-06~(ERCOT GIS Report 월별 첫 판)",
+   "note": "ERCOT 가스 연결계약 — 빠른 편입 2026-12-25 그림자 ai.ergis (core/factors/scout/20261225-결과.md)"
+  },
+  {
    "id": "etfflow:f5_ai_semi",
    "stage": "관찰",
    "src": "datagokr",
