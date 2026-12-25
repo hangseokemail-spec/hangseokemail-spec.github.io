@@ -288,7 +288,7 @@
 | GPT (gpt) | 외부 | 코덱스 CLI(서버·텔레그램 창구)·웹 ChatGPT | 지침 `core/agents/AGENTS.md`·`WEB.md` | 서버 `out/gpt/` |
 | 제미나이 (gemini) | 외부 | agy·제미나이 채팅 — 이중 수집·조사 | 지침 `core/agents/GEMINI.md`·`WEB.md` | 서버 `out/gemini/` |
 | 탐구 슈퍼앱 (inquiry) | A(프로젝트 「과학 탐구 매니저」) | 과학 대회 주제 추천 → 보고서·발표·교수 연결 | hangseokemail-spec/inquiry(비공개) | `core/signal/inquiry/inbox/` · 드라이브 `AI/Seoks App/회신함/inquiry/` |
-| 단골집 (dangol) | B(「만화, 판타지 소설, 도서 추천앱」) | 맞춤 서가 /dangol/ (별점만 열쇠, 회원은 각자 서가, 성인용) | 허브 `dangol/`(vault.json 암호화) / 일 20:41 trig_01DqtKhMAWMr9xX85MLfEXME | `core/signal/dangol/inbox/` |
+| 단골집 (dangol) | B(「만화, 판타지 소설, 도서 추천앱」) | 맞춤 서가 /dangol/ (로그인해야 열림, 성인용) | 화면 허브 `dangol/`, 자료·문서 seoks-ledger `docs/dangol/` / 일 20:41 trig_01DqtKhMAWMr9xX85MLfEXME | `core/signal/dangol/inbox/` |
 | 몬스터 사냥 (monster-hunt) | B(「몬스터 사냥」) | 폰 세로 액션 게임 — 시험판 뒤 범위 결정 | 없음 | 드라이브 `AI/Seoks App/회신함/monster-hunt/` |
 | 꼬옥(가칭, kkook) | B(「테트리스」) | 휴대폰 세로 어린이 블록 게임 — 12/22 비공개 첫 판 v0.1, 지휘는 game | 없음 | 드라이브 `AI/Seoks App/회신함/kkook/` |
 | 몽글시티 (mongle) | B(「힐링 게임」) | 가족 경제 놀이 https://mongle.seoks.app/ | hangseokemail-spec/mongle(비공개) · 127.0.0.1:18200 | `core/signal/mongle/inbox/` |
