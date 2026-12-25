@@ -22,6 +22,8 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import card as C  # noqa: E402 (원문 대조 뒤 바뀌었는지 보는 지문)
 HUB = os.path.normpath(os.path.join(HERE, '..', '..'))
 KST = dt.timezone(dt.timedelta(hours=9))
 RULES = 'claims/4'                                  # 기준을 바꾸면 올린다. 앞 기준으로 고른 카드를 모두 다시 본다
@@ -124,8 +126,8 @@ def second(cid, new, c, ask):
 
 
 def good(c, now):
-    """써도 되는 카드인가: 원문 대조를 지났고 날짜가 있는 날이며 앞날이 아니다"""
-    return bool(isinstance(c, dict) and c.get('thesis') and (c.get('check') or {}).get('ok') is True and '' < real_day(c.get('date')) <= now.date().isoformat())
+    """써도 되는 카드인가: 원문 대조를 지난 뒤 바뀌지 않았고 날짜가 있는 날이며 앞날이 아니다"""
+    return bool(isinstance(c, dict) and c.get('thesis') and C.sealed(c) and '' < real_day(c.get('date')) <= now.date().isoformat())
 
 
 def cards(L, now):

@@ -51,7 +51,10 @@ for x in c[:2]:
     C.jsave(C.card_path(L, x), mk(x)); assert D.problems(mk(x), D.src_text(L, x)) == []
 assert D.cmd_close(A(read=c[0])) == 1                       # 토큰 없이는 못 닫음
 tk = json.dumps({x: {'total': 50000, 'how': '문맥차'} for x in c[:2]})
+assert D.cmd_close(A(read=','.join([c[0]] * 3), tokens=tk)) == 1            # 같은 것을 여러 번 적어도 한 편이다
 assert D.cmd_close(A(read=','.join(c[:2]), tokens=tk)) == 0
+k = C.jload(C.card_path(L, c[0]), {}); assert C.sealed(k)                   # 통과한 내용의 지문이 남고, 그 뒤 고치면 쓰지 않는다
+k['nums'][0]['value'] = '99'; assert not C.sealed(k) and not C.sealed({**k, 'check': {'ok': True}})
 C.cmd_import(types.SimpleNamespace(ledger=L))               # 서버 검사·색인: 원문 글은 남고 숫자는 확인됨
 assert C.jload(C.card_path(L, c[0]), {})['check']['ok'] and D.src_text(L, c[0])
 C.cmd_import(types.SimpleNamespace(ledger=L))
@@ -91,4 +94,29 @@ got = [k for k, r in q['items'].items() if r.get('bulk')]
 assert len(new) == 3 and len(got) == 26 and all('- 바로 B: 예' in x and '리포트-' not in x.replace('밀린리포트-', '') for x in new) and D.bulk_asked(q) is None
 assert len(D.candidates(L, q, clock[0])) == 14 and not {r['id'] for r in D.candidates(L, q, clock[0])} & set(got)
 assert D.problems(mk(got[0], deep=False), D.src_text(L, got[0]), True) == [] and D.problems(mk(got[0]), D.src_text(L, got[0]), True)
+# 묶음의 끝: 넘긴 것이 아니라 카드와 결과 파일로 가린다
+for x in set(os.listdir(inb)) - before:
+    os.remove(f'{inb}/{x}')
+part, t0 = q['bulk']['1225']['parts'], clock[0]
+C.jsave(L + '/reports/deep/queue.json', q)
+step = lambda h: D.bulk_check(L, q, t0 + dt.timedelta(hours=h))  # noqa: E731
+step(1); assert not os.listdir(inb) or not [x for x in os.listdir(inb) if '밀린' in x]
+a1 = part['1']['ids']
+C.jsave(C.card_path(L, a1[0]), mk(a1[0], deep=False))
+C.jsave(L + '/reports/deep/bulk/1225-1.json', {'read': a1[:2] * 2, 'skip': {x: '한국 이야기' for x in a1[2:]}})
+assert D.stamp(L, a1[0], True) == []
+step(2)                                                                    # 카드 없이 읽었다고 적은 한 편만 다시 넘긴다
+assert part['1']['left'] == [a1[1]] and part['1']['tries'] == 2 and [x for x in os.listdir(inb) if '밀린리포트-1-다시2' in x] and part['2']['tries'] == 1
+step(3); assert part['1']['tries'] == 2
+C.jsave(C.card_path(L, a1[1]), mk(a1[1], deep=False)); D.stamp(L, a1[1], True); step(3); assert part['1']['end'] and part['1']['read'] == sorted(a1[:2])
+for h in (4.1, 8.2, 12.3):
+    step(h)
+assert part['2']['end'] and part['2']['back'] == part['2']['ids'] and not q['items'][part['2']['ids'][0]].get('bulk') and part['2']['tries'] == 3
+# 넘긴 날이 안 끝났으면, 새 리포트가 앞에 끼어도 넘긴 것은 묶음에 들어가지 않는다
+L = root + '/L3'
+idx = {f'{i:032d}'[::-1]: {'date': '2026-12-24', 'broker': '스티펠', 'title': f'리포트-{i}', 'pages': 5, 'kind': 'macro', 'tickers': [], 'at': clock[0].isoformat(), 'server_pdf': 'x.pdf'} for i in range(20)}
+C.jsave(L + '/reports/global/index.json', {'items': idx})
+q = D.queue(L); D.offer(L, q, clock[0]); day = set(q['days']['2027-01-22']['cands'])
+C.jsave(L + '/reports/global/index.json', {'items': {**idx, **{f'{i:032d}'[::-1]: {**idx['0' * 32], 'pages': 20, 'tickers': ['NVDA']} for i in range(50, 70)}}})
+D.bulk(L, q, clock[0], 'x'); assert len(day) == 14 and not day & {k for k, r in q['items'].items() if r.get('bulk')} and len([1 for r in q['items'].values() if r.get('bulk')]) == 26
 print('통과')
