@@ -17,6 +17,7 @@ import argparse, datetime as dt, glob, hashlib, json, os, re, subprocess, sys, t
 KST = dt.timezone(dt.timedelta(hours=9))
 LIVE = ('답', '문', '회의')   # 판단에 닿는 연결
 GOAL = 'acct'
+HOW = ('make', 'read', 'when', 'move', 'drop', 'use')   # 매크로 뷰를 만들고 바꾸는 규칙의 묶음
 
 
 def load(p, d=None):
@@ -242,6 +243,40 @@ def live(hub, span, now):
     return out
 
 
+def howto(v):
+    """뷰를 만들고 바꾸는 규칙(view.json의 how). 돌려주는 것은 (묶음 목록, 틀린 이유). 하나라도 틀리면 모두 비운다. 반쪽만 보이면 없는 규칙으로 읽힌다"""
+    h = v.get('how')
+    if not h:
+        return [], None
+    word = lambda x: isinstance(x, str) and bool(x.strip())   # noqa: E731
+    if not isinstance(h, list):
+        return [], 'how가 목록이 아님'
+    ids = [g.get('id') if isinstance(g, dict) else None for g in h]
+    if sorted(map(str, ids)) != sorted(HOW):
+        return [], 'how의 묶음이 여섯(%s)이 아님' % ', '.join(HOW)
+    for g in h:
+        if not word(g.get('h')) or not isinstance(g.get('items'), list) or not g['items']:
+            return [], 'how %s: 제목이나 규칙이 비었음' % g['id']
+        for i, x in enumerate(g['items'], 1):
+            if not isinstance(x, dict) or not word(x.get('t')) or x.get('s') not in ('지금 씀', '정하지 않음'):
+                return [], 'how %s의 %d째 규칙: 글(t)이나 상태(s)가 틀림' % (g['id'], i)
+            if x['s'] == '정하지 않음' and not word(x.get('propose')):
+                return [], 'how %s의 %d째 규칙: 정하지 않은 조건에 제안(propose)이 없음' % (g['id'], i)
+    return [dict(id=g['id'], h=g['h'], items=[{k: x[k] for k in ('t', 's', 'propose') if x.get(k)} for x in g['items']]) for g in h], None
+
+
+def lastruns(V, ledger, now):
+    """회차마다 마지막으로 뷰와 견준 때와 한 사람, 마지막으로 하루를 맺은 때. 한 번도 안 돌았으면 비어 있다"""
+    runs, ends = {}, V.rows(os.path.join(V.base(ledger), 'day.jsonl'))
+    d = now.date()
+    while d >= V.START and len(runs) < len(V.ROUNDS):
+        for r, j in V.looks(ledger, d.isoformat()).items():
+            runs.setdefault(V.ROUNDS[r], dict(day=j.get('day'), at=j.get('at'), by=j.get('by')))
+        d -= dt.timedelta(days=1)
+    e = max(ends, key=lambda x: str(x.get('at') or x.get('day')), default=None)
+    return dict(runs=runs, end=e and {k: e.get(k) for k in ('day', 'at', 'by')})
+
+
 def bigview(hub, ledger, now):
     """매크로 뷰의 축(비공개 장부 wealth/bigview/view.json). 손으로 옮기지 않는다. 모양이 틀리면 축을 비우고 이유를 적는다. 확정(locked) 전에는 초안이다"""
     v = load(os.path.join(ledger, 'wealth/bigview/view.json'))
@@ -260,11 +295,14 @@ def bigview(hub, ledger, now):
                  parts=[dict(k='%s#%s' % (a['id'], p['id']), t=p['claim'], p=p['p'], why=p.get('why_none'), at=p['checked'], late='%s#%s' % (a['id'], p['id']) in late) for p in a['parts']],
                  wrong=[{k: x.get(k) for k in ('if', 'by', 'hit')} for x in sorted(a['wrong'], key=lambda x: x['by'])]) for a in v['axes']]
     try:
-        day = V.feed(ledger, now)   # 날마다 무엇을 보고 뷰가 바뀌었나
+        day = dict(V.feed(ledger, now), **lastruns(V, ledger, now))   # 날마다 무엇을 보고 뷰가 바뀌었나
     except Exception as e:  # noqa: BLE001 날마다의 기록이 깨져도 축은 보인다
         print('매크로 뷰의 날마다 기록: %s %s' % (type(e).__name__, e), file=sys.stderr)
         day = dict(days=[], log=[], bad=True)
-    return dict(live=bool(v.get('locked')), line=v['line'], say=v.get('say'), floor=v.get('floor'), differ=v.get('differ') or [], day=day, axes=axes, late=len(late), near=len(near), bad=None)
+    how, howbad = howto(v)
+    if howbad:
+        print('매크로 뷰를 만들고 바꾸는 규칙: %s' % howbad, file=sys.stderr)
+    return dict(live=bool(v.get('locked')), line=v['line'], say=v.get('say'), floor=v.get('floor'), differ=v.get('differ') or [], day=day, axes=axes, late=len(late), near=len(near), how=how, howbad=howbad, bad=None)
 
 
 def plan(hub, ledger, now, hist):
@@ -428,6 +466,8 @@ def build(hub, ledger, repos, now=None):
         m['macro'].update(bigview(hub, ledger, now))
         if m['macro'].get('bad'):
             todo.append(dict(id='future', why='매크로 뷰를 읽지 못함: ' + m['macro']['bad'], files=['core/future/view.py']))
+        if m['macro'].get('howbad'):
+            todo.append(dict(id='future', why='매크로 뷰를 만들고 바꾸는 규칙을 읽지 못함: ' + m['macro']['howbad'], files=['core/map/build.py']))
     m['plan'] = plan(hub, ledger, now, hist)
     if not m['plan']:
         todo.append(dict(id='evo', why='진화 계획표를 만들지 못함', files=['core/evo/plan.py']))
