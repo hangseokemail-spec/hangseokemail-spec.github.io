@@ -13208,7 +13208,13 @@
     "message": "연결 고리 상태 {kst_date} {kst_hm}(서버)"
    },
    "where_why": "공동 풀(dram·twse·customs·krx·sec·fred·시세)을 읽음 — 코드만(토큰 0)",
-   "note": "D-hq-2026-12-09-2 연결 고리 사전(core/thesis/LINES.md·lines.json): 고리마다 trigger 판정 → 공개 lines_status.json(상태·since·방향만, 값 없음)과 상태가 바뀐 날만 changes/<날짜>.json. 아침 순서표(server.morning.order)에 넣지 않음 — 06:50은 풀 갱신 뒤 가벼운 작업(작은 자리, nice 10·2분). 첫 회차는 바뀜 기록 없이 상태만 세움. 판 기울기는 frame_score.py line(L-…) 문법."
+   "note": "D-hq-2026-12-09-2 연결 고리 사전(core/thesis/LINES.md·lines.json): 고리마다 trigger 판정 → 공개 lines_status.json(상태·since·방향만, 값 없음)과 상태가 바뀐 날만 changes/<날짜>.json. 아침 순서표(server.morning.order)에 넣지 않음 — 06:50은 풀 갱신 뒤 가벼운 작업(작은 자리, nice 10·2분). 첫 회차는 바뀜 기록 없이 상태만 세움. 판 기울기는 frame_score.py line(L-…) 문법.",
+   "after": [
+    "feed-industry:changed",
+    "kis-kr-funds:changed",
+    "etf-flow-backfill-1225:changed"
+   ],
+   "after_why": "12/25 장기기억 다섯 잇기 스레드 부탁(신선도 B가 넣음): 업종·신용융자/예탁금·ETF 흐름 새 자료가 들어오면 연결 고리를 그 뒤 바로 다시 셈"
   },
   {
    "name": "fresh-propagate",
