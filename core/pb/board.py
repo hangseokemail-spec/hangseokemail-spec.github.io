@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""종합 점수판: 펀더멘털 앱이 답하는 S&P 500 회사 모두에 '사 말아'를 묻고, 시기별 가중치로 점수를 매겨 순서대로 세운다.
+"""종합 점수판: 펀더멘털 앱이 답하는 S&P 500 회사 모두에 '사 말아'를 묻고, 점수를 매겨 순서대로 세운다.
 
     python3 core/pb/board.py build [--csv 폴더] [--out pb] [--log core/pb/evo/log]
 
-답은 텔레그램과 똑같이 policy.py가 정한다. 화면(pb/index.html)과 텔레그램의 "지금 뭐 사?"가 이 결과를 읽는다.
-날마다의 세 점수와 시기는 evo/log에 쌓아, 가중치 후보들을 태어난 뒤의 날로만 채점하는 데 쓴다. 보유 내용은 다루지 않는다.
+답은 텔레그램과 똑같이 policy.py가 정하고, 순서는 펀더멘털 점수와 변화 점수로 세운다(blend.place). 차트는 순서가 아니라 어떻게 살지만 정한다. 화면(pb/index.html)과 텔레그램의 "지금 뭐 사?"가 이 결과를 읽는다.
+날마다의 점수와 시기는 evo/log에 쌓아, 순서를 세우는 후보들을 태어난 뒤의 날로만 채점하는 데 쓴다. 보유 내용은 다루지 않는다.
 """
 import argparse
 import contextlib
@@ -28,7 +28,7 @@ import words  # noqa: E402
 KST = dt.timezone(dt.timedelta(hours=9))
 BOARD = os.path.join(HUB, 'pb', 'board.json')
 GENES = os.path.join(HERE, 'evo', 'genes.json')
-MADE_OF = ('g5', 'mg', 'pp', 'mom', 'slope', 'gap50', 'high', 'vol')   # 비중과 다른 눈으로 고르는 후보의 재료(evo/arena.py EYES)
+MADE_OF = ('g5', 'mg', 'pp', 'mom', 'slope', 'gap50', 'high', 'vol', 'er')   # 비중과 다른 눈으로 고르는 후보의 재료(evo/arena.py EYES)
 ANSWERS = ('buy', 'wait', 'avoid')
 FRESH = 4                                                  # 점수판이 이 날수보다 묵었으면 점수를 말하지 않는다
 MARKET = {'type': 'market', 'ticker': '^GSPC', 'name': '미국 주식시장'}
@@ -81,25 +81,32 @@ def season(macro, csv=None):
             'name': stress_name(day['stress']), 'parts': [{'name': n, 'value': round(v * 100)} for n, v in zip(names, day['parts'])]}
 
 
-def scores(d, signals, w):
+def areas(sig):
+    """펀더멘털 결과의 점수 조각에서 영역 점수를 되살린다. 점수판에 없는 회사(S&P 500 밖)를 물었을 때 쓴다"""
+    p = {x['name']: 100 * x['points'] / x['max'] for x in sig['scores']['buy']['parts']}
+    return {'growth': p['성장'], 'margin': p['이익률']}
+
+
+def scores(d, signals, w, area=None):
     """한 종목의 종합 점수(살 때 또는 팔 때). 답을 미뤘거나 앱의 점수가 없으면 None"""
     side, key = ('buy', 'entry') if d['kind'] == 'entry' else ('sell', 'holder')
     if d['answer'] == 'unknown':
         return None
     try:
         s = {'f': signals['fundamental']['scores'][side]['value'], 't': signals['technical']['scores'][side]['value'],
-             'm': (blend.MACRO if side == 'buy' else blend.MACRO_SELL)[signals['macro']['verdict'][key]]}
+             'm': (blend.MACRO if side == 'buy' else blend.MACRO_SELL)[signals['macro']['verdict'][key]],
+             'n': blend.change(area or areas(signals['fundamental']), side)}
     except (KeyError, TypeError):
         return None
     return {**blend.place(w, s), 's': s}
 
 
-def one(subject, sig, w, now):
+def one(subject, sig, w, now, area=None):
     row = {'t': subject['ticker'], 'n': subject['name']}
     for kind, side in (('entry', 'buy'), ('holder', 'sell')):
         d = policy.decide(sig, kind, now)
         c = council.fallback(subject, sig, d)
-        x = scores(d, sig, w)
+        x = scores(d, sig, w, area)
         if x is None:
             why = d['why'].replace(f'{policy.NAME["fundamental"]} 자료가 온전하지 않아 지금 행동을 권하지 않습니다. ', '').replace('회사의 적정 가격을 지금 계산할 수 없어 사라고도 기다리라고도 말할 수 없습니다. ', '')
             row.setdefault('later', why if d['answer'] == 'unknown' else f'답은 "{council.WORDS[kind][d["answer"]]}"지만 점수를 매길 자료가 다 모이지 않아 순위에서 뺐습니다.')
@@ -113,7 +120,7 @@ def one(subject, sig, w, now):
         f, ta = sig['fundamental'], sig['technical']
         n = ta.get('detail', {}).get('numbers', {})
         row.update(px=n.get('close'), chg=n.get('chg'), fl=f['verdict']['label'], tl=ta['verdict']['label'],
-                   say=[f['verdict']['line'], ta['verdict']['line']], f=f['verdict']['entry'], c=ta['verdict']['entry'],
+                   say=[f['verdict']['line'], ta['verdict']['line']], f=f['verdict']['entry'], fh=f['verdict']['holder'], c=ta['verdict']['entry'],
                    cr=(ta.get('detail', {}).get('risk') or {}).get('rate'))      # 이만큼 출렁이는 회사가 석 달 안에 20% 넘게 빠진 비율
     else:
         row.pop('buy', None), row.pop('sell', None)
@@ -125,7 +132,7 @@ def made_of(f, t):
     over = lambda a, b: a / b - 1 if a and b else None  # noqa: E731
     c = watch.closes(f['t'])
     v = {'g5': f.get('g5'), 'mg': f.get('m'), 'pp': f.get('pp'), 'mom': t.get('mom'), 'slope': t.get('slope200'),
-         'gap50': over(t.get('close'), t.get('sma50')), 'high': over(t.get('close'), t.get('high252')), 'vol': watch.shake(c) if c else None}
+         'gap50': over(t.get('close'), t.get('sma50')), 'high': over(t.get('close'), t.get('high252')), 'vol': watch.shake(c) if c else None, 'er': f.get('er')}
     return [None if v[k] is None else round(v[k], 4) for k in MADE_OF] + [f.get('s')]
 
 
@@ -171,7 +178,7 @@ def build(o, cfg):
     rows, broken = [], []
     for s in subjects:
         try:
-            rows.append(one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now))
+            rows.append(one(s, {'macro': macro, **{k: engines.held_back(k, s, cfg, v.get(s['ticker'])) for k, v in got.items()}}, w, now, listed[s['ticker']].get('ar')))
         except Exception as e:                              # 한 회사의 계산이 틀어져도 나머지는 싣는다. 많이 틀어지면 코드가 잘못된 것이라 멈춘다
             broken.append(s['ticker'])
             print(f'{s["ticker"]}: 점수를 매기지 못함 {type(e).__name__} {e}', file=sys.stderr)
@@ -218,7 +225,7 @@ def build(o, cfg):
     except (OSError, ValueError, KeyError) as e:
         print(f'시총 200위 명단을 만들지 못했습니다: {e}', file=sys.stderr)
     out = {'schema': 'pb.board/1', 'made': now.isoformat(timespec='seconds'), 'asof': z['date'], 'policy': policy.VERSION, 'gene': gene['id'],
-           'season': z, 'weights': {k: round(v, 4) for k, v in w.items()},
+           'season': z, 'weights': {**dict.fromkeys('ftm', 0), **{k: round(v, 4) for k, v in w.items()}},      # 옛 화면과 자료 점검이 세 칸을 읽으므로 쓰지 않는 점수는 0으로 남긴다
            'macro': {'entry': macro['verdict']['entry'], 'holder': macro['verdict']['holder'], 'label': macro['verdict']['label'], 'line': macro['verdict']['line']},
            'crash': next((x['detail']['risk']['base'] for x in got['technical'].values() if (x.get('detail') or {}).get('risk')), None),      # 같은 비율의 S&P 500 전체 값
            'moat': any('rd' in x for x in listed.values()),      # 펀더멘털이 두 AI의 어닝콜 확인을 사세요의 조건으로 쓰는가
@@ -235,9 +242,10 @@ def record(out, folder, extra):
             old = [x for x in f if json.loads(x)['date'] != out['asof']]
     z = out['season']
     row = {'date': out['asof'], 'policy': out['policy'], 'gene': out['gene'], 'm': out['macro']['entry'], **{k: z[k] for k in ('above', 'rough', 'bear', 'stress')},
-           'cols': ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v', 'sa', 'sf', 'sc', *MADE_OF, 'sector'],
+           'cols': ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v', 'sa', 'sf', 'sc', *MADE_OF, 'sector', 'n', 'ok', 'way', 'w'],      # n: 변화 점수, way: 사세요를 옮기는 방법(once·split), w: 기다리는 이유(두 달 뒤 나머지 절반을 살지 채점할 때 쓴다), ok: 가격이 맞는 회사(사세요이거나 어닝콜 확인만 남음). 채점은 이 무리에서 한다
            'rows': [[r['t'], r['px'], r['buy']['s']['f'], r['buy']['s']['t'], r['f'], r['c'], r['buy']['a'], r['buy']['v'],
-                     r['sell']['a'], r['sell']['s']['f'], r['sell']['s']['t'], *extra[r['t']]] for r in out['rows']]}
+                     r['sell']['a'], r['sell']['s']['f'], r['sell']['s']['t'], *extra[r['t']],
+                     r['buy']['s']['n'], int(r['buy']['a'] == 'buy' or bool(r.get('mt'))), council.how('entry', r['buy']['a'], r['c'], r.get('cr'), out.get('crash')), r.get('w')] for r in out['rows']]}
     write(path, ''.join(old) + json.dumps(row, ensure_ascii=False, separators=(',', ':')) + '\n')
 
 
@@ -252,10 +260,15 @@ def load(now, path=BOARD):
 
 def standing(table, signals, d):
     """지금 답한 종목의 종합 점수와, 점수판에서 답이 같은 회사들 가운데 몇 위인지. 점수판이 없거나 점수를 매길 수 없으면 None"""
-    x = scores(d, signals, table['weights']) if table and 'fundamental' in d['used'] else None
-    if x is None:
+    if not table or 'fundamental' not in d['used'] or 'n' not in table['weights']:      # 옛 점수판(12/24까지)은 순서를 정하는 법이 달라 견주지 않는다
         return None
     side, t = 'buy' if d['kind'] == 'entry' else 'sell', signals['fundamental']['subject']['ticker']
+    mine = next((r['buy']['s']['n'] for r in table['rows'] if r['t'] == t), None)       # 변화 점수는 주가가 움직여도 그대로라 점수판의 값을 쓴다
+    x = scores(d, signals, table['weights'])
+    if x is None:
+        return None
+    if mine is not None:
+        x = {**blend.place(table['weights'], s := {**x['s'], 'n': mine if side == 'buy' else round(100 - mine, 1)}), 's': s}
     rest = [r for r in table['rows'] if r['t'] != t and r[side]['a'] == d['answer']]
     return {**x, 'rank': 1 + sum(r[side]['v'] > x['value'] for r in rest), 'of': len(rest) + 1,
             'season': table['season']['name'], 'weights': table['weights']}

@@ -893,11 +893,22 @@ def take_answers(L, dry=False):
     return P
 
 
+def was_held_of(j):
+    """첫 추천인데 이미 가진 계좌면, 판단이 적은 전의 비중(was) {티커: %}. 없으면 빈 것."""
+    w = (j or {}).get('was')
+    return {norm(t): x for t, x in w.items()} if isinstance(w, dict) and all(num(x) and 0 < x <= 100 for x in w.values()) else {}
+
+
 def names_of(L):
     out = dict((B.load(os.path.join(L, 'wealth', 'screen.json'), {}) or {}).get('names') or {})
     for v in ((B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}).get('accounts') or {}).values():
         for h in v.get('holdings') or []:
             out.setdefault(h['ticker'], h.get('name') or h['ticker'])
+    for r in read_log(L)[0]:      # 새로 담는 종목은 앞의 두 명단에 없음
+        for s in (judged(L, r) or {}).get('stocks') or []:
+            if isinstance(s, dict) and s.get('ticker') and s.get('name'):
+                t = str(s['ticker'])
+                out.setdefault(norm(t), s['name'] if t[:1].isdigit() else f"{s['name']} ({t})")
     return out | (B.load(pj(L, 'purpose.json'), {}) or {}).get('names', {})
 
 
@@ -1664,8 +1675,9 @@ def goals_now(L, ctx):
         return {'retire': {'reason': f'목표를 셈하지 못했습니다({type(e).__name__}).'}, 'kids': {}}
 
 
-def moves(prev, r, nm, alts):
+def moves(prev, r, nm, alts, had={}):      # had = 첫 기록이면 그 판단이 적은, 전에 갖고 있던 비중
     a, b = (target_of(x, alts) or {y['t']: y['w'] for y in x['rows']} if x else {} for x in (prev, r))
+    a = a or had
     return [{'t': t, 'name': nm.get(t, t), 'a': a.get(t, 0), 'b': b.get(t, 0)} for t in list(b) + [t for t in a if t not in b] if a.get(t, 0) != b.get(t, 0)]
 
 
@@ -1845,7 +1857,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
         g = gap(L, a, r, w, ctx, now)
         here = [m for m in opened if a in (m.get('accounts') or [])]
         ch = [{'at': x['logged'], 'kind': x['cause'].get('kind'), 'cause': {k: x['cause'].get(k) or '' for k in ('line', 'num', 'src')}, 'result': '바꿈', 'status': '확정 전' if x.get('pending') else '잠정안을 확정함' if q and q.get('pending') else '반영함', 'means': x['cause'].get('means') or '',
-               'moves': moves(q, x, nm, ctx['alts']), 'why': (was[x['id']] or {}).get('headline') or '', 'split': (was[x['id']] or {}).get('split') or []} for q, x in zip([None] + mine, mine)]
+               'moves': moves(q, x, nm, ctx['alts'], {} if q else was_held_of(was[x['id']])), 'why': (was[x['id']] or {}).get('headline') or '', 'split': (was[x['id']] or {}).get('split') or []} for q, x in zip([None] + mine, mine)]
         ch += [{'at': x['at'], 'kind': x.get('kind'), 'cause': x.get('cause') or {}, 'result': '보류' if x.get('held') else '그대로', 'status': '답을 미룸' if x.get('held') else '반영했고 그대로', 'means': x.get('means') or '', 'moves': [], 'why': x.get('why') or '', 'split': x.get('split') or []}
                for x in kept if x.get('account') == a]
         ch += [{'at': m['at'], 'kind': s.get('kind'), 'cause': {k: s.get(k) or '' for k in ('line', 'num', 'src')}, 'result': '보는 중', 'status': '아직 반영 전', 'means': '', 'moves': [], 'why': '', 'split': [], 't': nm.get(s.get('t'), s.get('t'))}
@@ -1984,6 +1996,9 @@ def main():
             saw = {x.strip() for x in a.saw.split(',') if x.strip()} - {'none'}
             if wait and not a.saw.strip() or saw - {tag(e) for e in wait} or saw and len(a.saw_why.strip()) < 10:
                 sys.exit('협의체가 실제로 읽은 급한 소식을 이름@번호로 --saw에(그 뒤 같은 이름으로 새 소식이 왔으면 번호가 달라 막힘. 새 소식은 다시 읽고 정함), 근거를 --saw-why에 적음(읽지 않은 소식은 계속 기다리고 매수 안내도 멈춰 있음. 하나도 안 읽었으면 --saw none). 기다리는 소식:\n' + '\n'.join(f"  {tag(e)}: {e['sig']['line']}" for e in wait))
+            if a.dry:
+                print('이 판단 한 장은 넣을 수 있음(--dry라 적지 않음)')
+                return
             B.append_jsonl(pj(L, 'allow.jsonl'), {'jid': a.jid, 'jsha': digest(j), 'why': a.why, **({'saw': [[e['sig']['key'], e['sig']['vid']] for e in wait if tag(e) in saw], 'saw_why': a.saw_why} if saw else {}), **({'day_why': a.day_why} if a.day_why else {}), 'at': B.stamp()})
             print('이 판단 한 장을 기록할 수 있게 함. 내용이 바뀌면 다시 해야 함')
         elif a.cmd == 'sync':
