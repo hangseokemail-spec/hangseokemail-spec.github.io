@@ -1,0 +1,66 @@
+{
+ "v": 1,
+ "about": "추천 포트 협의체에 참고 의견을 내는 AI가 읽는 물음(답하는 법은 core/grok/ORDERS.md). 공개 모델 포트이고 누구의 보유도 아님",
+ "sess": "2026-12-24",
+ "ports": [
+  {
+   "port": "공격",
+   "purpose": "5년 최대 낙폭 −45% 안",
+   "tickers": [
+    "NVDA",
+    "MU",
+    "AVGO",
+    "TSM",
+    "PLTR",
+    "LLY",
+    "ANET",
+    "APH"
+   ]
+  },
+  {
+   "port": "방어",
+   "purpose": "QQQ보다 덜 빠지고 덜 뒤처짐",
+   "tickers": [
+    "LLY",
+    "WMT",
+    "APH",
+    "BRK-B",
+    "XOM",
+    "ABBV",
+    "AVGO",
+    "RTX",
+    "SGOV"
+   ]
+  },
+  {
+   "port": "노후",
+   "purpose": "연 8~10%·낙폭 −10% 안",
+   "tickers": [
+    "SGOV",
+    "SHY",
+    "BRK-B",
+    "WMT",
+    "ABBV",
+    "XOM",
+    "KO",
+    "JPM"
+   ]
+  },
+  {
+   "port": "올라운드",
+   "purpose": "시장만큼 벌고 덜 빠짐(베타 0.7~1.1)",
+   "tickers": [
+    "NVDA",
+    "AVGO",
+    "MSFT",
+    "GOOGL",
+    "LLY",
+    "WMT",
+    "BRK-B",
+    "XOM",
+    "APH",
+    "SGOV"
+   ]
+  }
+ ]
+}
