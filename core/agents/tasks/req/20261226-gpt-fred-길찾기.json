@@ -1,0 +1,9 @@
+{
+ "id": "20261226-gpt-fred-길찾기",
+ "to": "gpt",
+ "rules": "work",
+ "want": "md",
+ "timeout_min": 30,
+ "title": "macro-eia: EIA 주간 원유 계열을 키 없이 받는 살아 있는 길 찾기",
+ "prompt": "# 목적\n미국 EIA 주간 원유 계열 6개(WCESTUS1 원유 상업 재고, WCSSTUS1 SPR, WGTSTUS1 휘발유 재고, WDISTUS1 정제유 재고, WCRFPUS2 원유 생산, WPULEUS3 정유 가동률)를 **키 없이** 받을 수 있는 지금 살아 있는 길을 찾는다.\n\n# 사정\n- 우리 서버(서울 Lightsail)에서 api.eia.gov는 12/24부터 Akamai 403.\n- 예비로 쓰던 https://fred.stlouisfed.org/graph/fredgraph.csv?id=<ID>&cosd=<날짜> (User-Agent 'seoks-macro/1.0')는 12/26 08:15 집 PC(한국)와 08:20 GitHub Actions(미국) 둘 다에서 25초 시간 초과. 서버에서는 404.\n- 코드 자리: 허브 core/data/feed_eia.py fred_rows(), 시험 core/data/fred_probe.py, 결과 core/ops/fred_probe.json.\n\n# 할 일 순서\n1. 웹 검색으로 FRED fredgraph.csv가 최근 바뀌었는지(주소, 필요한 머리말, 막힌 UA, 장애) 확인한다. 출처 주소와 날짜를 적는다.\n2. 키 없이 같은 주간 값을 주는 다른 길을 찾는다(예: FRED의 다른 CSV 주소, EIA의 공개 xls/csv 파일(예: ir.eia.gov/wpsr 표, eia.gov/dnav/pet/hist_xls/<ID>w.xls), 그 밖의 공개 미러). 각각 실제 주소 틀과 같은 ID·단위인지 적는다.\n3. 우리 코드에 맞는 가장 좋은 길 하나와 예비 하나를 고른다.\n\n# 건드리면 안 되는 것\n파일을 고치지 않는다(안만 낸다). 키·비밀번호를 쓰지 않는다. 보유 종목·비중 언급 없음.\n\n# 결과 모양\n마크다운: 1) FRED에 무슨 일이 있나(근거 주소) 2) 후보 길 표(주소 틀·키 필요 여부·ID 맞음·주간 갱신 시각) 3) 고른 길과 fred_rows()를 어떻게 바꿀지 10줄 안의 파이썬 초안.\n\n# 끝 확인·마감\n후보 길마다 주소가 실제로 열리는지 확인한 방법을 적는다. 마감 2026-12-26 12:00 KST."
+}
