@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T20:58:46+09:00",
+ "updated": "2026-12-25T21:13:15+09:00",
  "letters": {
-  "core/signal/design/inbox/20261225-1640-a-takeover-구구탑-3D-1층-완성-묶음.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-25T16:29:35+09:00"
-  },
   "core/signal/design/inbox/20261225-1655-a-takeover-구구탑-3D-묶음에-더함.md": {
    "app": "design",
    "status": "no-route",
@@ -456,6 +451,13 @@
    "app": "a-takeover",
    "status": "no-route",
    "at": "2026-12-25T20:58:46+09:00"
+  },
+  "core/signal/hq/inbox/20261225-2110-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-25T21:13:15+09:00",
+   "not_before": "2026-12-26T00:05:00+09:00",
+   "note": "하루 상한 40"
   }
  }
 }
