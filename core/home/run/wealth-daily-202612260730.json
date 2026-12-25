@@ -1,0 +1,7 @@
+{
+ "job": "wealth-daily",
+ "why": "cron",
+ "slot": "07:30",
+ "changed": [],
+ "at": "2026-12-26T07:30:33+09:00"
+}
