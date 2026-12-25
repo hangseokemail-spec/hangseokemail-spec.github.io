@@ -170,6 +170,11 @@ d0 = W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), ['확인되지 않�
 ok('확인되지 않은 자료가 회의 자료 맨 위에 옴', list(d0)[0] == 'bad' and '확인되지 않은 것' in d0['bad'] and any('news.json' in x for x in d0['bad']))
 B.write(L0 + '/share/news.json', {'made': T0.isoformat(), 'stories': [{'id': 'n1', 'on': ['AAA'], 'line': '큰 고객이 떠남', 'sure': '소문', 'big': '토요일'}, {'id': 'n2', 'on': ['ZZZ'], 'line': '남의 소식'}]})
 ok('그 계좌 종목의 소식만 회의 자료에 넣음', [x['line'] for x in W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), [])['news']] == ['큰 고객이 떠남'])
+ok('큰 뷰와 밀려날 조짐 표를 못 읽으면 알림', sum('읽지 못함' in x and ('방향 축' in x or '밀려날' in x) for x in d0['bad']) == 2 and d0['view'] is None and d0['fade'] == {}, d0['bad'])
+B.write(L0 + '/wealth/bigview/view.json', {'state': '초안', 'axes': [{'id': 'work'}]})
+B.write(L0 + '/wealth/acct/fade.json', {'rows': {'AAA': {'ask': '대신할 수 있나'}, 'ZZZ': {'ask': '남의 회사'}}})
+d1 = W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), [])
+ok('큰 뷰와 담긴 회사의 조짐만 회의 자료에 실림', d1['view']['state'] == '초안' and list(d1['fade']) == ['AAA'] and not any('방향 축' in x or '밀려날' in x for x in d1['bad']), d1['fade'])
 
 ask = lambda: A.meetings(L)[0]   # noqa: E731
 

@@ -1920,8 +1920,40 @@ def home_ask(name, stamp, r):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
     import tasks as HT
     body = {'job': name, 'why': r[0], 'slot': r[1].strftime('%H:%M') if r[1] else '', 'changed': r[2], 'at': now_kst().isoformat(timespec='seconds')}
+    # 12/25 main이 아니라 기계 갈래 home-run에(넘김 표시·선점·끝 표시 커밋 셋이 main을 붐비게 해 서버 커밋이 밀리던 것)
     return HT.push_files({f'core/home/run/{name}-{stamp}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'집 PC 먼저: {name} {stamp}(서버)',
-                         url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3)
+                         url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3, branch=HT.HR)
+
+
+_HR = {'t': 0.0, 'files': {}}
+
+
+def hr_view(now_s=None):
+    """home-run 갈래의 넘김 표시·선점(20초마다 한 번 받음, 못 받으면 앞의 것). 상태 잠금 안에서 불리므로 짧게."""
+    t = now_s or time.time()
+    if t - _HR['t'] > 20:
+        _HR['t'] = t
+        try:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
+            import tasks as HT
+            with time_limit(30, '집 갈래 읽기'):
+                f = HT.branch_files(['core/home/run', 'core/claims'], url=repo_url(HUB_REPO), repo=root('repos', 'home-view.git'), timeout=20)
+            if f is not None:
+                _HR['files'] = f
+        except (Exception, TickTimeout) as e:  # noqa: BLE001
+            say('집 갈래 읽기 실패(앞의 것으로)', mask(str(e)))
+    return _HR['files']
+
+
+def hr_json(rel):
+    """home-run 갈래에서 먼저, 없으면 main 사본에서(갈래로 옮기기 전 표시)."""
+    b = hr_view().get(rel)
+    if b is not None:
+        try:
+            return json.loads(b)
+        except ValueError:
+            return None
+    return jload(root('hub', *rel.split('/')))
 
 
 def server_take(name, stamp, job, now):
@@ -1943,7 +1975,7 @@ def server_take(name, stamp, job, now):
 def home_check(job, js, now):
     """집에 물어본 작업의 지금 — 'wait'(집이 도는 중·답 기다림) · 'done'(집에서 끝남, 기록 옮김) · 'back'(서버가 한다)."""
     hr, name = js['home_run'], job['name']
-    mk = jload(root('hub', 'core', 'home', 'run', f"{name}-{hr['stamp']}.json")) or {}
+    mk = hr_json(f"core/home/run/{name}-{hr['stamp']}.json") or {}
     if mk.get('done'):
         js.pop('home_run')
         js['last_end'], js['last_status'] = mk['done'], mk.get('status', 'ok')
@@ -1953,7 +1985,7 @@ def home_check(job, js, now):
         write_log({'job': name, 'lane': lane_of(job), 'why': hr['why'], 'slot': (hr.get('slot') or '')[11:16] or None, 'start': mk.get('start', hr['asked']), 'end': mk['done'],
                    'sec': mk.get('sec'), 'status': mk.get('status', 'ok'), 'pushed': bool(mk.get('pushed')), 'seat': mk.get('where', 'home')})
         return 'done'
-    c = jload(root('hub', 'core', 'claims', home_key(name, hr['stamp']) + '.json')) or {}
+    c = hr_json(f"core/claims/{home_key(name, hr['stamp'])}.json") or {}
     try:
         held = str(c.get('by', '')).startswith('home') and dt.datetime.fromisoformat(c['until']) > now
     except (KeyError, ValueError):
