@@ -516,6 +516,22 @@ def parcel(r, c, now, hub):
             'nums': [{**x, **(r.get('tags') or {}).get(i, {})} for i in r['nums'] if i in ns and (x := number(ns[i]))], 'roots': 1, **({**r['market'], 'house': house(r['broker'])} if r.get('market') else {}), 'src': [{'name': house(r['broker']), 'ref': f"reports/cards/{r['date'][:7]}/{r['card']}.json"}]}
 
 
+
+def stamp(p, c, L, was):
+    """처음 읽은 기록(원문 번호, 지문, 읽은 때와 모델, 확인)과 숫자마다의 쪽수를 붙인다. 이미 보낸 줄에는 붙이지 않는다. 뜻이 그대로인데 판이 올라 받은 앱이 모두 다시 답하게 된다"""
+    o = was.get(p['id'])
+    if p.get('off') or not c or o and not o.get('off') and not o.get('read') and all(o.get(k) == v for k, v in p.items() if k not in ('id', 'open')):
+        return p
+    cid = p['id'].rsplit('-', 1)[0]
+    raw, at = source(L, cid), {}
+    for n in c.get('nums') or []:
+        if type(n.get('p')) is int and (x := number(n)):
+            at.setdefault((x['what'], x['v'], x['u']), f"p{n['p']}")
+    sha = {'sha': hashlib.sha256(raw.encode()).hexdigest()[:16]} if raw else {}
+    return {**p, 'nums': [{**x, 'loc': loc} if (loc := at.get((x['what'], x['v'], x['u']))) else x for x in p['nums']],
+            'read': {'id': cid, **sha, **{k: str(c[f]) for k, f in (('at', 'made_at'), ('by', 'reader')) if c.get(f)}, 'ok': '코드' if p['nums'] else 'AI'}}
+
+
 def notes(rows, now, hub):
     """TOP100 기업 화면에 붙일 줄. 회사마다 새것부터 여섯"""
     out = {}
@@ -619,8 +635,10 @@ def run(L, hub, top, now, ask, out=None):
     done = {k: v for k, v in done.items() if k in cs}
     note = ' · '.join(dict.fromkeys(bad)) or None
     show, one = notes(rows, now, hub), not bad and one_sided(rows, now, hub)
-    was = {x['id'] for x in ((load(L, 'share', 'lane', 'out', 'reports.json') or {}).get('items') or []) if not x.get('off')}
-    box = [p for p in (parcel(r, cs.get(r['card']) or load(L, 'reports', 'cards', r['date'][:7], r['card'] + '.json'), now, hub) for r in rows) if not p.get('off') or p['id'] in was]
+    sent = {x['id']: x for x in ((load(L, 'share', 'lane', 'out', 'reports.json') or {}).get('items') or [])}
+    was = {i for i, x in sent.items() if not x.get('off')}
+    card = lambda r: cs.get(r['card']) or load(L, 'reports', 'cards', r['date'][:7], r['card'] + '.json')   # noqa: E731
+    box = [stamp(p, card(r), L, sent) for r in rows if not (p := parcel(r, card(r), now, hub)).get('off') or p['id'] in was]
     box += [{'id': i, 'off': True} for i in sorted(was - {p['id'] for p in box})]          # 카드가 바뀌어 사라진 줄
     odd = [p['id'] for p in box if lane().bad(p)]                                                # 하나가 틀에 안 맞는다고 나머지까지 못 보내지 않게
     if odd:
