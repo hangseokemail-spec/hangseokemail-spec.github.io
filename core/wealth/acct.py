@@ -56,7 +56,7 @@ BAND_MIN = 3.0             # 우연의 폭은 아무리 좁아도 이만큼(%) �
 UNBOUGHT_D = 5             # 사는 날 뒤 이만큼의 거래일이 지나도 보유가 비어 있으면 그 추천은 사지 않으신 것
 SAY_SHORT = 25            # 이보다 짧은 글에 그런 말이 있으면 의견이 아님. 긴 글은 첫머리가 그 말일 때만
 WAIT_FOR = '네온'          # 이 자리의 의견만 나중에 받을 수 있음(12/25 석스님: 추천을 하루 먼저 보고 판단하심). 받을 때까지 '잠정'이고 매수 안내는 열지 않음
-NO_SAY = (r'불참|빠짐(?!없)|못 부|못 불|미응답|응답 ?없|(?:답변?|응답|회신|의견)[이은을도]? ?(?:아직 )?(?:없(?!는|이)|오지 않|받지 못|못 받|듣지 못|못 들|대기|기다리)|(?:답변?|응답|참석|의견을 낼) ?할? 수 (?:없|가 없)'
+NO_SAY = (r'불참|빠짐(?!없)|못 부|못 불|미응답|미회신|미답변|무응답|응답 ?없|(?:답변?|응답|회신|의견)[이은을도]? ?(?:아직 )?(?:없(?!는|이)|오지 않|받지 못|못 받|듣지 못|못 들|대기|기다리)|(?:답변?|응답|참석|의견을 낼) ?할? 수 (?:없|가 없)'
           r'|(?:답변?|응답|참석)하지 (?:못|않)|한도(?:에 걸|를 다|가 다|로 (?:못|답))|대기 ?중')      # 의견을 내지 않았다는 말
 GRADES = ('변화', '해자', '실적', '주가')
 MUST = ('years', 'fall', 'scope')      # 이 가운데 아직 여쭙지 않은 것이 있으면 추천은 '임시'로 표시
@@ -251,15 +251,28 @@ def held_rows(rows):
     return [r for r in effective(rows) if r.get('id') not in out]
 
 
+def last_held(L, a):
+    """보유 변화 기록에서 그 계좌에 가진 것이 있던 마지막 때. 없으면 None. 기록을 읽지 못하면 그대로 오류를 낸다."""
+    with open(os.path.join(L, 'wealth', 'db', 'changes.jsonl'), encoding='utf-8') as h:
+        got = [json.loads(x) for x in h if x.strip()]
+    return max((D.ts_of(c['ts']) for c in got if c.get('account') == a and (c.get('fp_before') != '' or c.get('fp_after') != '')), default=None)      # 지문이 비지 않았거나 적히지 않은 변화 = 가진 것이 있던 때
+
+
+def had_since(L, a, at):
+    """그때 뒤로 가진 것이 있었나. 기록을 읽지 못하면 있었던 것으로 본다."""
+    try:
+        last = last_held(L, a)
+        return last is not None and last > D.ts_of(at)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return True
+
+
 def unbought(L, a, mine, own, now):
     """기록한 뒤 지금까지 그 계좌에 가진 것이 한 번도 없던 추천의 id들. 지금 비어 있어도 그 사이에 보유가 있었으면(사셨다가 다 파심) 산 것이고, 보유 변화 기록을 읽지 못하면 산 것으로 본다. 사신 것이 장부에 늦게 적힐 수 있어 사는 날 뒤로 UNBOUGHT_D거래일이 지나야 사지 않은 것으로 친다."""
     if own != {}:
         return []
-    f = os.path.join(L, 'wealth', 'db', 'changes.jsonl')
     try:
-        with open(f, encoding='utf-8') as h:
-            got = [json.loads(x) for x in h if x.strip()]
-        last = max((D.ts_of(c['ts']) for c in got if c.get('account') == a and (c.get('fp_before') != '' or c.get('fp_after') != '')), default=None)      # 지문이 비지 않았거나 적히지 않은 변화 = 가진 것이 있던 때
+        last = last_held(L, a)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return []
     return [r['id'] for r in held_rows(mine) if (last is None or D.ts_of(r['logged']) > last) and close_at(shift(r['buy_day'], r['market'], UNBOUGHT_D), r['market']) <= now]
@@ -1601,6 +1614,8 @@ def gap(L, a, r, w, ctx, now):
         why = '사고판 뒤의 현금을 아직 몰라 주식끼리의 비중만 보여 드립니다. 남은 현금을 알려 주시면 전체 비중을 계산합니다.'
     elif not c:
         why = '이 계좌의 현금을 몰라 전체에서 차지하는 비중은 계산하지 않았습니다. 주식끼리의 비중만 보여 드립니다.'
+    elif r.get('pending'):
+        why = f"추천이 아직 잠정이라 비중을 견주어만 보여 드립니다. {r['pending']}의 의견을 듣고 확정하기 전에는 사거나 팔지 않습니다."
     elif close_at(r['buy_day'], r['market']) > now:
         d = dt.date.fromisoformat(r['buy_day'])
         why = f'추천은 {d.month}월 {d.day}일에 사는 것입니다. 그 전이라 지금은 비중이 다릅니다.'
@@ -1822,7 +1837,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
         j, w = j0 or {}, weights(r, ctx['alts']) if r else None
         g = gap(L, a, r, w, ctx, now)
         here = [m for m in opened if a in (m.get('accounts') or [])]
-        ch = [{'at': x['logged'], 'kind': x['cause'].get('kind'), 'cause': {k: x['cause'].get(k) or '' for k in ('line', 'num', 'src')}, 'result': '바꿈', 'status': '확정 전' if x.get('pending') else '반영함', 'means': x['cause'].get('means') or '',
+        ch = [{'at': x['logged'], 'kind': x['cause'].get('kind'), 'cause': {k: x['cause'].get(k) or '' for k in ('line', 'num', 'src')}, 'result': '바꿈', 'status': '확정 전' if x.get('pending') else '잠정안을 확정함' if q and q.get('pending') else '반영함', 'means': x['cause'].get('means') or '',
                'moves': moves(q, x, nm, ctx['alts']), 'why': (was[x['id']] or {}).get('headline') or '', 'split': (was[x['id']] or {}).get('split') or []} for q, x in zip([None] + mine, mine)]
         ch += [{'at': x['at'], 'kind': x.get('kind'), 'cause': x.get('cause') or {}, 'result': '보류' if x.get('held') else '그대로', 'status': '답을 미룸' if x.get('held') else '반영했고 그대로', 'means': x.get('means') or '', 'moves': [], 'why': x.get('why') or '', 'split': x.get('split') or []}
                for x in kept if x.get('account') == a]
@@ -1863,7 +1878,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
             y = why_of(j)
             prev = next((target_of(x, ctx['alts']) for x in reversed(held_rows(mine)) if x['n'] < r['n'] and x['buy_day'] < r['buy_day']), None)
             qty, share = own_qty(L, a), {x['t']: x['now'] for x in g['rows']}
-            loud = SG.tone([(t, SG.side((w.get(t) or 0) * 100, None if prev is None else prev.get(t, 0), share.get(t), (r.get('own') or qty).get(t, 0) if r.get('own') != {} else 0, qty.get(t, 0))) for t in sorted({*w, *qty} - {CASH})], talk, ctx['expect']['US']) if r['market'] == 'US' and w and qty is not None else {}
+            loud = SG.tone([(t, SG.side((w.get(t) or 0) * 100, None if prev is None else prev.get(t, 0), share.get(t), (r.get('own') or qty).get(t, 0) if r.get('own') != {} else 0, qty.get(t, 0))) for t in sorted({*w, *qty} - {CASH})], talk, ctx['expect']['US']) if state == '추천' and r['market'] == 'US' and w and qty is not None and not (qty == {} and had_since(L, a, r['logged'])) else {}      # 멈췄거나 잠정이면, 또 추천을 정한 뒤 사셨다가 다 파셨으면 사라는 말에 힘을 싣지 않음
             pct = {x['t']: (w or {}).get(x['t'], x['w'] / 100) * 100 for x in r['rows']}
             if r.get('alt') and ctx['alts'].get(r['id'], {}).get('hit'):
                 pct = shares(own, r['alt'][0]['k'])
