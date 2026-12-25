@@ -411,3 +411,5 @@
 {"rel": "core/signal/hq/inbox/20261225-2023-노선도-점검-빠짐.md", "at": "2026-12-25T20:31:16+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-2028-b-결과.md", "at": "2026-12-25T20:36:59+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-2033-b-결과.md", "at": "2026-12-25T20:42:45+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1850-A한도-digest-pm.md", "at": "2026-12-25T20:48:25+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-2043-A한도-vooy-take.md", "at": "2026-12-25T20:48:25+09:00", "app": "b", "status": "fired", "http": 200}
