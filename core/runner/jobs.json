@@ -16952,8 +16952,10 @@
    "stay_server": "서버 디스크의 자료 풀 원본을 묶어 올림",
    "where": "server",
    "heavy": false,
-   "priority": 5,
-   "note": "자료 풀을 켜진 PC로(12/25 석스님 11:27 '각자 자체컴에서 처리'): core/home/pool_sync.py — 비공개 장부 릴리스 'pool' 첨부, 지문 sha256. PC는 worker가 10분마다 받음. 12/25 11:52 pool-probe로 서버 토큰 릴리스 권한 확인됨"
+   "priority": 8,
+   "note": "자료 풀을 켜진 PC로(12/25 석스님 11:27 '각자 자체컴에서 처리'): core/home/pool_sync.py — 비공개 장부 릴리스 'pool' 첨부, 지문 sha256. PC는 worker가 10분마다 받음. 12/25 11:52 pool-probe로 서버 토큰 릴리스 권한 확인됨",
+   "starve_min": 30,
+   "priority_why": "12/25 깨움 두 번이 큰 자리에서 report-claims·share-check(우선 9) 뒤로 밀림 — 집 PC가 자료 풀을 받으려면 첫 전체 묶음이 있어야 함"
   },
   {
    "name": "pool-pack",
@@ -17889,7 +17891,7 @@
   {
    "name": "wealth-scout",
    "lane": "signal",
-   "priority": 7,
+   "priority": 8,
    "nice": 10,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
@@ -17930,8 +17932,9 @@
     "message": "계좌별 후보 찾기 {kst_date} {kst_hm}(서버 wealth-scout)"
    },
    "note": "12/25 「계좌 목적에 맞는 추천」 스레드(PR 316): 글 묶기(words.py) 다음 후보 찾기(scout.py, JUDGE.md 22절). 하루 한 번 09:30 — 아침 창 뒤, 협의체 12/27 08:40 전에 26일 회차가 돎. 명단은 추천이 아님",
-   "starve_min": 90,
-   "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞"
+   "starve_min": 20,
+   "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞",
+   "priority_why": "12/25 12:44 깨움이 34분 줄에서 밀림(작은 자리를 우선 7~10의 잦은 작업이 차지) — 하루 한 번 몇 분짜리"
   },
   {
    "name": "seat-lag",
