@@ -3,13 +3,14 @@
   "jobs": [
     {
       "id": "grok",
-      "name": "그록 받기·평가",
-      "at": "04:35",
+      "name": "그록 평가·다음 지시",
+      "at": "09:20",
       "model": "judge",
-      "result": "각 원래 자리(news-data·core/grok) + 요약 core/b/results/<날짜>/A한도-grok.md",
+      "result": "core/grok/ORDERS.md·score.jsonl + 요약 core/b/results/<날짜>/A한도-grok.md",
       "todo": [
-        "core/grok/README.md·ORDERS.md를 읽고 그 순서대로 오늘 본판을 찾는다. 서버 grok-main-pull이 이미 합쳤으면(inbox/done·score.jsonl `evaluated: false`) 합치기는 건너뛰고 평가 글만 ORDERS.md '지난 회차 평가'에 쓴다.",
-        "네 자리 어디에도 없으면 hq 편지로 '그록 앱 실행이 안 남았음'(대안 함께)."
+        "합치기·옮기기는 서버 grok-main-pull이 새벽에 끝낸다. 본판은 core/grok/inbox/done/<날짜-iso>.json. 거기 없고 inbox에 있으면 `python3 core/grok/pull_main.py run --nd <news-data 사본>`으로 합친다. 둘 다 없으면 드라이브 `AI/Seoks App/그록수집/`과 지메일(README '길')을 보고, 없으면 hq 편지로 '그록 앱 실행이 안 남았음'(대안 함께).",
+        "core/grok/README.md(12/15 절)와 ORDERS.md를 읽고 본판을 평가한다. ORDERS.md 세 곳을 모두 고친다: ① '★ 다음 회차 꼭 할 것' 칸을 새로 쓰고 판 시각을 지금으로 ② '지난 회차 평가' 맨 위에 한 줄 ③ core/grok/score.jsonl의 오늘 줄에 평가 칸을 채우고 `evaluated: true`. 앞날에 `evaluated: false`가 남아 있으면 그 줄도 같이.",
+        "그록은 다음 날 04:00에 이 파일을 읽는다. 이 회차 안에서 끝내고 올린다(기다리거나 내일로 미루지 않음)."
       ],
       "share_from": "2026-12-25T00:00+09:00"
     },

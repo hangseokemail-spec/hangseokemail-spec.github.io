@@ -140,7 +140,21 @@ def side_branch():
     return True
 
 
+DAILY = re.compile(r"^b-\d{8}-\d{4}-A한도-")
+DAILY_TTL = 90
+
+
+def cap_ttl(k, ttl):
+    """매일 도는 몫(A한도 일감)은 선점을 90분으로 자른다 — 12/25 그록 일감을 잡은 회차가 23시간을 걸고 멈춰
+    뒤 회차가 아무도 못 이어받았다. 살아 있는 세션은 30분마다 같은 이름으로 다시 불러 늘린다."""
+    if DAILY.match(safe_key(k)) and ttl > DAILY_TTL:
+        print(f"선점 시간을 {ttl}분에서 {DAILY_TTL}분으로 줄임(매일 도는 몫) — 더 걸리면 30분마다 다시 take")
+        return DAILY_TTL
+    return ttl
+
+
 def take(k, me, ttl, nogit):
+    ttl = cap_ttl(k, ttl)
     if not nogit:
         if side_branch():
             return 6
