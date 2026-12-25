@@ -5,7 +5,7 @@
   lane.py put  <보내는 이> --file 새것.json --ledger L      보내기. 틀에 맞지 않으면 하나도 넣지 않고 이유를 말한다
                                                             목록 대신 {"ok":…, "day":…, "items":[…]}이면 items 말고는 그날의 상태로 out/<보내는 이>.json 머리의 today에 적는다. 새것이 없는 날도 보낸다. none_against true는 반대쪽 근거를 읽고도 고르지 못한 날
   lane.py take <받는 앱> --ledger L [--on NVDA …] [--all]   아직 답하지 않은 것을 JSON으로 받는다(받은 기록이 남는다)
-  lane.py used <받는 앱> <이름> --did 반영|참고|안씀 --where "어느 칸" --why "한 줄" --ledger L
+  lane.py used <받는 앱> <이름> --rev <받은 판> --did 반영|참고|안씀 --where "어느 칸" --why "한 줄" --ledger L
   lane.py table --ledger L [--write]                        앱마다 냄·받음·씀을 한 표로
 
 보내는 것 하나(put 파일은 이것의 목록)
@@ -14,9 +14,11 @@
   kind  소식 | 리포트 | 변화 | 기억
   line  사실과 숫자만으로 쓴 한국어 한 문장      why 이 앱들이 따져 볼 점 한 문장
   dir   좋음 | 나쁨 | 엇갈림 | 모름     sure 확인 | 보도 | 의견(증권사나 전문가의 전망)
-  day   그 일이나 리포트의 날짜        seen 무엇으로 맞춰 봤나: 공시 | 회사 발표 | 정부 발표 | 기사 원문 | 리포트 원문
+  day   그 일이나 리포트의 날짜        seen 무엇으로 맞춰 봤나: 공시 | 회사 발표 | 정부 발표 | 당사자 발표(신용평가사 등) | 측정 기관 | 기사 원문 | 리포트 원문
+        확인은 셋 중 하나: 당사자의 원문 · 직접 취재한 언론사 둘 이상 · 등록된 측정 기관이 되풀이해 재는 값. 나머지 기사는 보도
   nums  숫자 목록 [{what 무엇, v 값(수), u 단위('%'·'달러'·'백만 달러'·'배' …), period 어느 기간('2026Q4'·'FY2027'·'2027'·'2026-11')}]. 숫자가 없는 일이면 []
   part  성장 | 이익률 | 경쟁력 | 위험 | 재무 | 수요 | 시장 | 기타      roots 서로 다른 처음 출처의 수(옮긴 방은 세지 않음)
+  origins (소식) 처음 알린 곳의 이름 목록. 로이터를 인용한 기사만 있으면 ["로이터"] 하나
   src   [{name, url 또는 ref}]. ref는 비공개 원문이 있는 장부 안의 자리        open 공개 화면에 line을 그대로 실어도 되면 true(리포트와 유료 기사는 늘 false)
   topic 시장 항목만: 신용 | 금리·물가 | 고용·소비 | 기업 이익 | 수급·심리. 시장국면이 셈에 넣으려면 꼭 있어야 한다(없으면 참고로만). 시장 항목의 dir은 미국 주식시장에 좋은지 나쁜지
   house (선택) 증권사 이름 하나      due, measure (선택) 전망일 때 언제, 어느 지표의 어느 값으로 가릴지. 이미 나온 숫자면 비움
@@ -38,7 +40,7 @@ RULES, KEEP = 'lane/1', 60
 ABOUT, KIND, DIR, SURE = ('회사', '시장', '업종'), ('소식', '리포트', '변화', '기억'), ('좋음', '나쁨', '엇갈림', '모름'), ('확인', '보도', '의견')
 TOPIC = ('신용', '금리·물가', '고용·소비', '기업 이익', '수급·심리')
 PART = ('성장', '이익률', '경쟁력', '위험', '재무', '수요', '시장', '기타')
-SEEN, DID = ('공시', '회사 발표', '정부 발표', '기사 원문', '리포트 원문'), ('반영', '참고', '안씀')
+SEEN, DID = ('공시', '회사 발표', '정부 발표', '당사자 발표', '측정 기관', '기사 원문', '리포트 원문'), ('반영', '참고', '안씀')
 TRADE = re.compile(r'(사야|팔아야|매수(하|를 권)|매도(하|를 권)|비중을? ?(늘|줄|확대|축소)|담아야|덜어 ?내|목표 ?주가)')
 # 받는 앱: 어떤 것을 받나(kind, about). use는 언제 쓰나. 규칙으로만 계산하는 앱은 날마다의 답이 아니라 규칙을 새로 찾을 때 읽는다
 TO = {
@@ -51,6 +53,7 @@ TO = {
     'wealth': dict(name='계좌별 추천', want={(k, a) for k in KIND for a in ABOUT}, use='회의마다'),
     **{a: dict(name=GIVERS[a]['name'], want={('리포트', '업종'), ('변화', '업종'), ('리포트', '시장')}, use='규칙 찾을 때') for a in ('chart', 'ta', 'etf', 'guru', 'wind', 'criteria')},
 }
+FROM = ('news', 'reports', 'future', 'research', 'moves')                # 보내는 이. 새로 보낼 곳이 생기면 여기에 먼저 적는다
 OWN = {'radar': '실적 원문', 'brief': '글과 리포트 원문', 'seokonomy': '글과 리포트 원문', 'future': '글과 리포트 원문', 'research': '리포트 원문'}      # 원문을 직접 읽어 이 길로 받지 않는 앱
 EDGE = {'seokonomy': 'seoko', 'wealth': 'acct'}                       # 노선도(finance-map)에서 쓰는 이름
 
@@ -70,6 +73,7 @@ def bad(x):
     out += ['on'] if not isinstance(on, list) or any(not re.fullmatch(r'[A-Z][A-Z0-9.-]{0,6}', str(t)) for t in on) or x.get('about') == '회사' and not on else []
     out += ['nums'] if not isinstance(x.get('nums'), list) or any(not isinstance(v, dict) or isinstance(v.get('v'), bool) or not isinstance(v.get('v'), (int, float)) or not all(str(v.get(k) or '').strip() for k in ('what', 'u', 'period')) for v in x['nums']) else []
     out += ['roots'] if isinstance(x.get('roots'), bool) or not isinstance(x.get('roots'), int) or x['roots'] < 1 else []
+    out += ['origins'] if x.get('origins') is not None and (not isinstance(x['origins'], list) or any(not isinstance(o, str) or not o.strip() for o in x['origins'])) else []
     out += ['line'] if not 10 <= len(line) <= 300 or TRADE.search(line) else []
     out += ['why'] if not str(x.get('why') or '').strip() else []
     out += ['src'] if not isinstance(src, list) or not src or any(not isinstance(s, dict) or not s.get('name') or not (s.get('url') or s.get('ref')) for s in src) else []
@@ -81,23 +85,35 @@ def bad(x):
             out.append(k)
     out += ['topic'] if x.get('topic') is not None and (x['topic'] not in TOPIC or x.get('about') != '시장') else []
     out += [k for k in ('house', 'due', 'measure') if x.get(k) is not None and not (isinstance(x[k], str) and x[k].strip())]
+    out += ['seen'] if x.get('kind') == '소식' and x.get('seen') == '리포트 원문' else []      # 증권사 리포트로는 소식을 확인할 수 없다
     out += ['open'] if x.get('open') and x.get('kind') == '리포트' else []      # 리포트 내용은 공개할 수 없다
     out += ['to'] if any(a not in TO for a in x.get('to') or []) else []
     return out
 
 
-FIELDS = ('about', 'on', 'kind', 'line', 'why', 'dir', 'sure', 'day', 'seen', 'part', 'nums', 'roots', 'src', 'topic', 'house', 'due', 'measure', 'to', 'until')
+FIELDS = ('about', 'on', 'kind', 'line', 'why', 'dir', 'sure', 'day', 'seen', 'part', 'nums', 'roots', 'origins', 'src', 'topic', 'house', 'due', 'measure', 'to', 'until')
+
+
+def matched(L, frm, x):
+    """확인됐거나 공개해도 된다는 소식은 원문과 맞춘 기록(check.json)에 같은 문장과 등급으로 있어야 한다"""
+    if x.get('kind') != '소식' or x.get('off') or x.get('sure') != '확인' and not x.get('open'):
+        return True
+    c = ((load(place(L), 'check.json') or {}).get('items') or {}).get(x['id'].removeprefix('news:')) or {}
+    return frm == 'news' and c.get('ok') is True and all(c.get(k) == x.get(k) for k in ('line', 'sure', 'seen', 'open'))
 
 
 def put(L, frm, new, now, today=None):
     """(넣은 수, 고친 수). 하나라도 틀리면 아무것도 넣지 않는다"""
-    wrong = [f"{(x or {}).get('id') if isinstance(x, dict) else x}: {', '.join(b)}" for x in new if (b := bad(x))]
+    if frm not in FROM:
+        raise ValueError(f"보내는 이 이름: {', '.join(FROM)}")
+    wrong = [f"{(x or {}).get('id') if isinstance(x, dict) else x}: {', '.join(b)}" for x in new if (b := bad(x) or ([] if matched(L, frm, x) else ['원문과 맞춘 기록 없음']))]
     ids = [x['id'] for x in new if isinstance(x, dict) and x.get('id')]
     if wrong or len(ids) != len(set(ids)):
         raise ValueError(' / '.join(wrong) or '같은 id가 두 번')
     p = home(L, 'out', f'{frm}.json')
     d = load(p) or {'rules': RULES, 'from': frm, 'seq': 0, 'items': []}
     old, fresh, fixed = {x['id']: x for x in d['items']}, 0, 0
+    last = {**(d.get('last') or {}), **{i: x['rev'] for i, x in old.items()}}      # 오래돼 지운 것도 판 번호는 이어 간다. 1부터 다시 세면 받는 앱이 이미 답한 것으로 안다
     for x in new:
         o = old.get(x['id'])
         if x.get('off'):
@@ -110,8 +126,9 @@ def put(L, frm, new, now, today=None):
             continue
         d['seq'] += 1
         fresh, fixed = fresh + (not o), fixed + bool(o)
-        old[x['id']] = {'id': x['id'], 'n': d['seq'], 'rev': o['rev'] + 1 if o else 1, 'at': now, **v}
-    d.update(made=now, today=today, items=sorted((x for x in old.values() if days(x['at'][:10], now[:10]) <= KEEP), key=lambda x: x['n']))
+        old[x['id']] = {'id': x['id'], 'n': d['seq'], 'rev': last.get(x['id'], 0) + 1, 'at': now, **v}
+    last.update({i: x['rev'] for i, x in old.items()})
+    d.update(made=now, today=today, last=last, items=sorted((x for x in old.values() if days(x['at'][:10], now[:10]) <= KEEP), key=lambda x: x['n']))
     write(p, d)
     return fresh, fixed
 
@@ -139,13 +156,15 @@ def log(L, app, what):
 
 
 def take(L, app, now, on=(), every=False):
-    """아직 답하지 않은 것. 받은 뒤 거둔 것은 off로 한 번 알려 준다"""
+    """아직 답하지 않은 것. 받았던 것을 거두거나 받을 앱에서 빼면 off로 한 번 알려 준다"""
     took, used, out = log(L, app, 'took'), log(L, app, 'used'), []
     for x in items(L):
         k = f"{x['from']}/{x['id']}"
-        if not fits(app, x) or on and not set(on) & set(x['on']) or not every and used.get(k, 0) >= x['rev']:
+        if x.get('off') or not fits(app, x):                      # 거둔 것은 기한이나 --on과 상관없이 받았던 앱에 알린다
+            if (k in took or k in used) and used.get(k, 0) < x['rev']:
+                out.append({**{f: x.get(f) for f in ('id', 'from', 'n', 'rev', 'on', 'at')}, 'off': True})
             continue
-        if x.get('off') and k not in took and k not in used or x.get('until') and x['until'] < now[:10] and not every:
+        if on and not set(on) & set(x['on']) or not every and (used.get(k, 0) >= x['rev'] or x.get('until') and x['until'] < now[:10]):
             continue
         out.append(x)
     new = {f"{x['from']}/{x['id']}": x['rev'] for x in out if took.get(f"{x['from']}/{x['id']}") != x['rev']}
@@ -153,11 +172,18 @@ def take(L, app, now, on=(), every=False):
     return out
 
 
-def use(L, app, name, did, where, why, now):
+def use(L, app, name, rev, did, where, why, now):
+    """받은 판(rev)에만 답한다. 그사이 새 판이 왔으면 그것은 다음에 다시 온다"""
     x = next((x for x in items(L) if name in (x['id'], f"{x['from']}/{x['id']}")), None)
-    if app not in TO or did not in DID or not x or not fits(app, x) or not (why or '').strip() or did == '반영' and not (where or '').strip():
+    if app not in TO or did not in DID or not x or not (why or '').strip() or did == '반영' and not (where or '').strip():
         raise ValueError('앱·이름·did를 확인하고, 반영이면 where를, 늘 why를 적습니다')
-    add(home(L, 'used', f'{app}.jsonl'), {'at': now, 'app': app, 'from': x['from'], 'id': x['id'], 'rev': x['rev'], 'did': did, 'where': where, 'why': why})
+    k = f"{x['from']}/{x['id']}"
+    if type(rev) is not int or log(L, app, 'took').get(k) != rev:
+        raise ValueError('마지막으로 받은 판(rev)이 아닙니다. take로 다시 받아 그 rev를 적습니다')
+    last = next((r for r in reversed(rows(home(L, 'used', f'{app}.jsonl'))) if (r['from'], r['id']) == (x['from'], x['id'])), {})
+    if (last.get('rev'), last.get('did'), last.get('where'), last.get('why')) == (rev, did, where, why):
+        return                                                     # 같은 답을 두 번 적지 않는다. 답을 고치면 새 줄로 남고 마지막 것을 센다
+    add(home(L, 'used', f'{app}.jsonl'), {'at': now, 'app': app, 'from': x['from'], 'id': x['id'], 'rev': rev, 'did': did, 'where': where, 'why': why})
 
 
 def table(L, hub, now):
@@ -177,7 +203,7 @@ def table(L, hub, now):
             key = lambda x: f"{x['from']}/{x['id']}"  # noqa: E731
             did = {(u['from'], u['id']): u['did'] for u in rows(home(L, 'used', f'{a}.jsonl'))}
             r.update(use=TO[a]['use'], came=len(mine), took=sum(took.get(key(x), 0) >= x['rev'] or used.get(key(x), 0) >= x['rev'] for x in mine), used=sum(used.get(key(x), 0) >= x['rev'] for x in mine),
-                     put=sum(did.get((x['from'], x['id'])) == '반영' for x in mine))
+                     put=sum(did.get((x['from'], x['id'])) == '반영' and used.get(key(x), 0) >= x['rev'] for x in mine))
             wait = [x for x in mine if used.get(key(x), 0) < x['rev'] and days(x['at'][:10], now[:10]) > (8 if TO[a]['use'] != '날마다' else 2)]
             gap += ['보내 온 것이 없음'] if not mine else ['한 번도 받지 않음'] if not took else []
             gap += [f'받고 답하지 않은 것 {len(wait)}건'] if wait else []
@@ -197,6 +223,7 @@ def main():
     a.add_argument('--ledger', required=True)
     for k in ('file', 'did', 'where', 'why', 'hub', 'now'):
         a.add_argument(f'--{k}')
+    a.add_argument('--rev', type=int)
     a.add_argument('--on', nargs='*', default=[])
     a.add_argument('--all', action='store_true')
     a.add_argument('--write', action='store_true')
@@ -217,7 +244,7 @@ def main():
         elif x.do == 'take':
             print(json.dumps(take(x.ledger, x.who, now, x.on, x.all), ensure_ascii=False, indent=1))
         elif x.do == 'used':
-            use(x.ledger, x.who, x.name, x.did, x.where, x.why, now)
+            use(x.ledger, x.who, x.name, x.rev, x.did, x.where, x.why, now)
         else:
             d = table(x.ledger, x.hub or HUB, now)
             if x.write:

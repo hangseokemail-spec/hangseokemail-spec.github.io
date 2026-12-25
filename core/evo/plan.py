@@ -120,6 +120,8 @@ def arena(hub, root, key, span, cands, today, shut):
         gap = max(span['span'], 63) if key == 'guru' else span['span']                # 큰손의 공시는 석 달에 한 번
         day = ahead(today if v.get('blocks') else begin, (need - v.get('blocks', 0) - 1) * gap + span['span'], shut)
         first = min(first or day, day)
+    if s.get('lost'):
+        out.append({'name': '바꾸기 전 방법', 'state': '기록이 끊김, 늦음', 'new': True, 'done': 0, 'need': None, 'say': '되돌릴 수 있게 다시 적어야 함', 'late': True})
     out.sort(key=lambda x: (-x['done'], -(x.get('diff') or 0), not x['new']))
     graded = s.get('graded') or 0
     return {'rows': out, 'logged': len(log), 'graded': graded, 'dead': s.get('dead') or 0, 'first': first, 'grade': None if graded else ahead(begin, span['span'], shut), 'ready': len(s.get('ready') or [])}
@@ -144,9 +146,14 @@ def chart(hub, today):
     for s in reg.get('signals') or []:
         if s.get('status') in ('shadow', 'shown'):
             v = s.get('live') or {}
+            if s.get('track') == 'council':                                 # 서버가 채점하지 않고 회의가 판정한다
+                rows.append({'name': s['name'], 'state': '화면에 내지 않고 기록 중', 'say': '공포 국면이 새로 세 번 오면 회의에서 다시 판정', 'next': None, 'what': None})
+                continue
             n = v.get('n') or v.get('events') or 0
             rows.append({'name': s['name'], 'state': '화면에 표시 중' if s['status'] == 'shown' else '화면에 내지 않고 기록 중', 'done': n, 'need': 300, 'say': f"{n}건 채점" if n else '아직 결과 없음',
                          'next': str(s.get('review_after') or '')[:10] or None, 'what': '올릴지 내릴지 정함'})
+    if today[8:] >= '03' and today >= '2027-01' and not os.path.exists(os.path.join(hub, f'chart/db/xsig/prereg/{today[:7]}.json')):
+        rows.insert(0, {'name': '이번 달에 시험할 새 차트 신호', 'state': '등록되지 않음, 늦음', 'late': True, 'next': None, 'what': None})
     m = load(hub, 'chart/db/model_decisions.json', empty=[])
     changed = [{'d': x['date'], 'what': '판정 모델을 새로 학습한 것으로 바꿈' if x.get('adopted') else '다시 학습한 판정 모델이 지금보다 못해 쓰지 않음'} for x in m[-2:]]
     dead = sum(s.get('status') in ('rejected', 'retired') for s in reg.get('signals') or [])
@@ -267,7 +274,7 @@ def one(app, c, S, book, spans, track, wait, hub, ledger, pub, prv, today, shut,
         cands, nxt = cands + x, nxt + n
     elif app == 'regime':
         cands += regime(hub)
-        cands += [{'name': x['name'], 'state': '과거 시험을 모두 통과, 실전에 넣을 차례', 'new': True, 'done': 0, 'need': 10, 'say': '아직 결과 없음'} for x in book.values() if x['track'] == 'regime' and (x.get('final') or {}).get('ok')]
+        cands += [{'name': x['name'], 'state': '실전에서 겨루는 중', 'new': True, 'done': 0, 'need': 10, 'say': '아직 결과 없음'} for x in book.values() if x['track'] == 'regime' and (x.get('final') or {}).get('rule') and x['final'].get('ok') and x['name'] not in {h['name'] for h in cands}]      # arena.scouts()가 이 장부에서 바로 읽는다
     elif app == 'pb':
         cands = cands[:1] + pbrank(hub, today, shut) + cands[1:]
     elif app == 'future':

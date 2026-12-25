@@ -31,17 +31,60 @@ def test_judge():
         got = j(bad)
         assert not got['take'] and word in got['code'], (bad, got)
     assert '앞선 숫자' in j(x(), '2026-12-23')['code'] and j(x(), '2026-12-17')['take']
-    assert j(x(nums=['n3'], line='회사는 2분기 매출을 680억달러로 내다봤다.', kind='전망'))['take'], '회사 전망은 목표주가가 아니다'
-    assert j(x(line='2026년 3분기 낸드 매출의 약 75%가 기업용 SSD에서 나왔다.'))['take'], '날짜는 숫자로 세지 않는다'
+    assert j(x(nums=['n3'], line='2분기에는 680억달러어치를 팔 것으로 회사가 예상했다.', kind='전망'))['take'], '회사 전망은 목표주가가 아니다'
+    assert j(x(line='2026년 1분기 낸드 매출의 약 75%가 기업용 SSD에서 나왔다.'))['take'], '날짜는 숫자로 세지 않는다'
     assert j(x(on='ZZZ')) is None and j(x(kind='소문')) is None and j(x(checks={})) is None
     assert not j(x(take=False))['take']
     assert '주제' in j(x(on=K.MARKET))['code'] and '가릴지' in j(x(on=K.MARKET, kind='전망', topic='신용'))['code']
     assert j(x(on=K.MARKET, kind='전망', topic='신용', due='2027-03-31', measure='하이일드 스프레드'))['take']
 
 
+def test_twist():
+    ns = [{'id': 'n1', 'what': '기업용 SSD 비중', 'value': '75', 'unit': '%', 'period': 'FY27 1분기', 'kind': 'actual', 'verified': True, 'ko': 'FY27 1분기 낸드 매출에서 기업용 SSD가 차지한 비중은 75%로 증가했다.'}]
+    card = {'date': '2026-12-22', 'nums': ns + [{**ns[0], 'id': 'n2', 'what': '12개월 뒤 값', 'value': '250', 'unit': '달러', 'kind': 'target', 'ko': '250달러로 봤다.'}]}
+    why = lambda line, **k: K.judge(x(line=line, **{'nums': ['n1'], **k}), card, ['MU'], '').get('code') or ''   # noqa: E731
+    assert why('낸드에서 기업용 SSD의 몫이 2027 회계연도 1분기에 75%까지 늘었다.') == ''
+    assert '방향' in why('낸드에서 기업용 SSD의 몫이 75%로 줄었다.')
+    assert '기간' in why('낸드에서 기업용 SSD의 몫이 2027년 4분기에 75%까지 늘었다.')
+    assert '단위' in why('기업용 SSD에서 번 돈이 75억달러로 늘었다.')
+    assert '옮김' in why(ns[0]['ko'])
+    for bad in ('적정가치를 75달러로 봤다.', '앞으로 75% 더 오를 여지가 있다.', '투자등급을 매입으로 올렸고 비중은 75%다.'):
+        assert '목표주가' in why(bad), bad
+    assert '목표주가' in why('일 년 뒤 250달러가 된다고 봤다.', nums=['n2'])
+    assert not K.TARGET.search('투자등급 회사채 발행이 늘었다.') and not K.TARGET.search('자사주 매입으로 주식 수가 줄었다.')
+    # 글만 틀린 줄은 한 번 고쳐 쓴다. 고쳐도 틀리면 빠진다
+    one = lambda line: K.rewrite('c', [K.judge(x(line=ns[0]['ko'], nums=['n1']), card, ['MU'], '')], card, ['MU'], {}, lambda *a: [{'n': 0, 'line': line}])[0]   # noqa: E731
+    assert one('낸드에서 기업용 SSD의 몫이 1분기에 75%까지 늘었다.')['take'] and not one('75억달러로 줄었다.')['take']
+
+
+def test_until():
+    with tempfile.TemporaryDirectory() as top:
+        K.write(os.path.join(top, 'data/TSM.json'), {'meta': {'next_earn': '2027-01-14'}})
+        assert K.until(top, 'TSM', '2026-12-22') == '2027-01-14' and K.until(top, 'TSM', '2027-01-20') == '2027-03-06' and K.until(top, 'ZZ', '2026-12-22') == '2027-02-05'
+        r = {'on': ['TSM'], 'take': True, 'date': '2026-12-22', 'until': '2027-01-14'}
+        assert K.live(r, NOW, top) and not K.live(r, NOW.replace(year=2027, month=1, day=14), top)
+        K.write(os.path.join(top, 'core/radar/period/TSM.json'), {'announced': '2026-12-22'})
+        assert not K.live(r, NOW, top), '발표한 날의 리포트는 발표 전 글일 수 있다'
+
+
 def test_sides():
     row = lambda lean: {'on': [K.MARKET], 'lean': lean, 'take': True, 'date': '2026-12-22'}   # noqa: E731
     assert K.one_sided([row('좋게')], NOW, '/x') and not K.one_sided([row('좋게'), row('나쁘게')], NOW, '/x')
+
+
+def test_tag():
+    with tempfile.TemporaryDirectory() as hub:
+        card = {**CARD, 'nums': [{**CARD['nums'][0], 'id': 'n1', 'kind': 'actual'}, {**CARD['nums'][0], 'id': 'n2', 'kind': 'estimate'}, {**CARD['nums'][0], 'id': 'n3', 'kind': 'actual'}]}
+        row = {'id': '20261222-aaaaaa-1', 'rev': 1, 'card': '20261222-aaaaaa', 'on': [K.MARKET], 'take': True, 'date': '2026-12-22', 'nums': ['n1', 'n2', 'n3']}
+        x = {'series': 'fred:UNRATE', 'period': '2026-11'}
+        n = []
+        ask = lambda *a: n.append(1) or {f"{row['id']}/n1": x, f"{row['id']}/n2": x, f"{row['id']}/n3": {**x, 'series': 'fred:없음'}}   # noqa: E731
+        go = lambda: K.tag([row], {row['card']: card}, NOW, hub, ask)   # noqa: E731
+        go()
+        assert not n and 'tags' not in row, '통계 목록이 없으면 묻지 않는다'
+        K.write(os.path.join(hub, 'core/regime/series.json'), {'count': {'fred:UNRATE': '실업률'}})
+        go(), go()
+        assert len(n) == 1 and {k: v for k, v in row['tags'].items() if k != 'ver'} == {'n1': x}, '전망치와 목록에 없는 이름은 달지 않는다'
 
 
 def test_run():
@@ -97,6 +140,9 @@ def test_run():
 
 if __name__ == '__main__':
     test_judge()
+    test_twist()
+    test_until()
     test_sides()
+    test_tag()
     test_run()
     print('통과')

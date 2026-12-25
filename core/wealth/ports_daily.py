@@ -21,6 +21,7 @@ import datetime as dt
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -120,23 +121,37 @@ def flips(old, new):
             for k in NAMES if (old.get(k) or {}).get('level') in LV and (new.get(k) or {}).get('level') in LV and old[k]['level'] != new[k]['level']]
 
 
+def proven(c):
+    """공개 매체(등급 A·B)의 근거가 하나라도 있는 카드인가. X·텔레그램·블로그뿐이면 아직 확인 안 된 말."""
+    return c.get('fact') != '소문' and any(isinstance(s, dict) and s.get('grade') in ('A', 'B') for s in c.get('src') or [])
+
+
+def src_name(s):
+    """근거 이름 — X·텔레그램은 방 이름을 싣지 않는다(비공개 방의 이름이 판단 글로 나가지 않게)."""
+    if s.get('grade') in ('A', 'B'):
+        return s.get('name')
+    return {'tg': '텔레그램', 'x': 'X'}.get(str(s.get('src_key') or '').split(':')[0], '등급 낮은 웹')
+
+
 def news_of(L, tickers, since, today, per=4):
     """정보원 소화 카드 가운데 담은 종목이 든 것 — {티커: [한 일…]}과 그날의 큰 줄거리."""
-    rows, seen, gist = [], set(), []
+    rows, seen, gist, cards = [], set(), [], {}
     for d in sorted(glob.glob(os.path.join(L, 'digest', 'day', '20*'))):
         day = os.path.basename(d)
         if not since < day <= today:
             continue
         for f in ('am.json', 'pm.json'):
             for c in (B.load(os.path.join(d, f), {}) or {}).get('cards') or []:
+                cards[c.get('event_id')] = c
                 hit = [t for t in c.get('syms') or [] if t in tickers]
                 if hit and c.get('event_id') not in seen:
                     seen.add(c.get('event_id'))
                     rows.append((c.get('score') or 0, day, hit, c))
-        gist = [x.get('text') for x in (B.load(os.path.join(d, 'gist.json'), {}) or {}).get('lines') or []] or gist
+        gist = [('' if x.get('cards') and all(proven(cards.get(i) or {}) for i in x['cards']) else '[미확인 섞임] ') + str(x.get('text') or '')
+                for x in (B.load(os.path.join(d, 'gist.json'), {}) or {}).get('lines') or []] or gist
     out = {}
     for sc, day, hit, c in sorted(rows, key=lambda r: -r[0]):
-        one = {'day': day, 'say': ('[소문] ' if c.get('fact') == '소문' else '') + (c.get('claim') or ''), 'src': [s.get('name') for s in c.get('src') or [] if isinstance(s, dict)][:2]}
+        one = {'day': day, 'say': ('[소문] ' if c.get('fact') == '소문' else '' if proven(c) else '[미확인] ') + (c.get('claim') or ''), 'src': list(dict.fromkeys(src_name(s) for s in c.get('src') or [] if isinstance(s, dict)))[:2]}
         free = [t for t in hit if len(out.get(t, [])) < per]
         if free:   # 여러 종목에 걸린 소식은 한 번만 싣고 나머지는 이름만
             out.setdefault(free[0], []).append({**one, 'also': [t for t in hit if t != free[0]]})
@@ -220,7 +235,8 @@ def make_pack(L, hub, sess, t, old_pub):
 
 FIRST_FROM = '2026-12-28'   # 이 종가 판단부터 first가 필수(12/25 10:50 석스님 — 셋이 따로 의견을 내고 페이블이 정한다)
 FRAME = {'sess': '', 'by': 'fable|opus', 'seats': {'gpt': '참석|미도착', 'gemini': '참석|미도착'},
-         'first': {k: '다른 의견을 열기 전에 고른 답(유지|토요 안건|급한 회의)' for k in ('공격', '방어', '노후', '올라운드')}, 'stance_used': '대세 협의체의 답을 반영했는지와 그 이유 한두 문장',
+         'first': {k: '다른 의견을 열기 전에 고른 답(유지|토요 안건|급한 회의)' for k in ('공격', '방어', '노후', '올라운드')},
+         'turned': {'first와 최종 답이 다른 포트': '무엇을 듣고 바꿨나 한 문장(같으면 빈칸)'}, 'at': '지금 시각(ISO, +09:00)', 'stance_used': '대세 협의체의 답을 반영했는지와 그 이유 한두 문장',
          'ports': [{'port': '공격|방어|노후|올라운드', 'stance': '유지|토요 안건|급한 회의', 'new': '지난번 판단 뒤 새로 나온 것 한 문장(없으면 "새로 나온 것이 없다")',
                     'why': '그래서 왜 그대로 두나, 또는 왜 회의에 올리나 — 두세 문장', 'watch': '이 판단이 바뀌는 때 한 문장',
                     'src': ['근거 자료 이름과 날짜'], 'split': [{'who': '아스트라', 'say': '그 자리의 의견', 'why': '그 근거', 'not_taken': '채택하지 않은 이유'}]}]}
@@ -246,36 +262,79 @@ def task_body(sess, title, api=False):
     rel = f'wealth/ports/daily/{sess}'
     return (f"# {title} (자동 — 서버 core/wealth/ports_daily.py)\n- 보낸 곳: hq(서버 코드)\n- 받는 곳: b\n- 급함: 즉시\n- 할 때: 바로\n- 모델: top\n"
             + ('- 실행: API\n' if api else '') +
-            f"- 상한: 웹 검색 4회 · 15분 · 계정 B 사용량 약 2% 안\n- 참조(비공개 장부): `{rel}/pack.json`\n"
+            f"- 상한: 웹 검색 8회 · 15분 · 계정 B 사용량 약 2% 안\n- 참조(비공개 장부): `{rel}/pack.json`\n"
             f"- 할 일: `core/future/MOTTO.md`와 JUDGE.md 14절 '매일 아침 다시 보기'를 읽는다. 장부 `{rel}/pack.json`(미국 {sess} 종가로 다시 잰 근거 9칸·달라진 칸·"
             f"종목 등락·이익 추정·빼는 조건·새 소식·실적 일정)**만 먼저 읽고 네 답을 first에 정해 둔 다음**, `wealth/council-out/daily-{sess}-gpt.gpt.json`(아스트라)과 `wealth/council-out/daily-{sess}-gem.gemini.json`(네온) 의견을 연다(없으면 5분만 기다리고 '미도착'으로). "
             f"포트 넷마다 하나를 정해 `{rel}/verdict.json` **한 파일만** 쓴다. 이미 있으면 아무것도 하지 않고 끝낸다. 틀: {json.dumps({**FRAME, 'sess': sess}, ensure_ascii=False)}\n"
             "  - **유지**: 새로 나온 것이 넣은 이유를 깨지 않는다. **토요 안건**: 지금은 두지만 토요일 협의체가 다시 봐야 한다. "
             "**급한 회의**: 토요일까지 기다리면 손해가 분명한 새 사실(회사 전망 하향, 규제 확정, 사고)이 나왔다 — 서버가 그날 협의체를 연다. 이 자리에서 구성과 비중은 바꾸지 않는다.\n"
             f"  - {ORDER}\n  - {PC.STANCE_ASK} 자리는 stance_used다. 화면에 그대로 나온다.\n"
-            "  - 지난번 판단(last_time)을 베끼지 않는다. 새 종가와 새 소식을 보고 다시 쓰되, 새로 나온 것이 없으면 없다고 쓴다. 큰 소식은 원문을 웹에서 한 번 확인한다. 숫자는 pack이나 원문에 있는 것만.\n"
-            "  - 아스트라나 네온의 의견이 결정과 다르면 split을 채운다. 비면 빈 목록. first와 최종 답이 다르면 무엇을 듣고 바꿨는지 why에 적는다.\n"
+            "  - 지난번 판단(last_time)을 베끼지 않는다. 새 종가와 새 소식을 보고 다시 쓰되, 새로 나온 것이 없으면 없다고 쓴다. 큰 소식은 원문을 웹에서 한 번 확인한다. **[미확인]·[소문]·[미확인 섞임]이 붙은 소식은 공개 매체의 원문을 웹에서 찾아 확인했을 때만 쓰고, src에 그 매체와 날짜를 적는다. 못 찾으면 쓰지 않는다.** X나 텔레그램 글의 요지, 방 이름, '전언'은 화면 글과 src에 옮기지 않는다. 예전에 나온 추산을 새 소식처럼 쓰지 않는다. 숫자는 pack이나 원문에 있는 것만.\n"
+            "  - 아스트라나 네온의 의견이 결정과 다르면 split을 채운다. 비면 빈 목록. first와 최종 답이 다르면 무엇을 듣고 바꿨는지 turned에 포트마다 한 문장으로 적는다. seats는 실제로 답 파일을 읽었을 때만 '참석'.\n"
             "  - 글은 브리프 화면에 그대로 나온다: 경제지 말투, 처음 보는 사람이 알아듣는 말, 회사 이름 옆에 티커, 칸·방아쇠 번호(P9 등) 금지, 계좌나 석스님 보유 이야기 금지.\n"
             f"  - 올리기 전에 `python3 core/wealth/ports_daily.py check --ledger <장부> --hub . --sess {sess}` 통과. 올리면 서버가 화면에 싣는다.\n"
             "- 지킬 것: 이 일감과 결과 편지에 티커·비중을 쓰지 않는다. 공개 파일은 건드리지 않는다.\n")
 
 
-def verdict_errors(v, sess):
+UNPROVEN = ('전언', '텔레그램', 't.me', 'x.com', '[미확인', '[소문')   # 화면 글과 근거에 나오면 안 되는 말
+SEAT_OK, BY_OK = ('참석', '미도착', '불참'), re.compile(r'(claude[- ])?(fable|opus)[-. 0-9×]*')
+SPLIT_OUT = ('who', 'on', 'ours', 'say', 'why', 'not_taken')
+SEAT_FILES = (('gpt', 'gpt', '아스트라'), ('gemini', 'gem', '네온'))
+
+
+def seat_errors(v, sess, L, rows):
+    """판단에 적은 참석·반대 의견이 실제 답 파일과 맞나."""
+    bad, seats, done = [], v.get('seats') if isinstance(v.get('seats'), dict) else {}, PC.when(v.get('at'))
+    for who, tail, name in SEAT_FILES:
+        j = B.load(os.path.join(L, 'wealth', 'council-out', f'daily-{sess}-{tail}.{who}.json'))
+        came = PC.when(j.get('finished') or j.get('at')) if isinstance(j, dict) else None
+        for box in ('result', 'data'):
+            if isinstance(j, dict) and box in j and not j.get('ports'):
+                j = PC._parse(j[box]) or j
+        said = {o['port']: o['stance'] for o in (j.get('ports') if isinstance(j, dict) and isinstance(j.get('ports'), list) else [])
+                if isinstance(o, dict) and o.get('port') in PC.PORTS and o.get('stance') in STANCE}
+        if seats.get(who) == '참석' and len(said) != len(PC.PORTS):
+            bad.append(f'{name}: 넷에 답한 파일이 없는데 참석으로 적음')
+        if len(said) != len(PC.PORTS):
+            continue
+        if seats.get(who) != '참석':
+            if not (came and done and came > done):
+                bad.append(f'{name}: 답이 와 있는데 읽지 않음')
+            continue
+        for x in rows:
+            sp = x.get('split') if isinstance(x.get('split'), list) else []
+            if x.get('port') in said and said[x['port']] != x.get('stance') and not any(isinstance(r, dict) and name in str(r.get('who')) for r in sp):
+                bad.append(f"{x['port']}: {name}의 의견이 다른데 split에 없음")
+    return bad
+
+
+def verdict_errors(v, sess, L=None):
     if not isinstance(v, dict):
         return ['판단 파일을 읽지 못함']
     bad, rows = [], [x for x in v.get('ports') or [] if isinstance(x, dict)] if isinstance(v.get('ports'), list) else []
     if v.get('sess') != sess:
         bad.append('sess가 기준 종가 날짜와 다름')
-    if not str(v.get('by') or '').strip():
-        bad.append('by(누가 판단했나)가 비었음')
+    if not BY_OK.fullmatch(str(v.get('by') or '').strip().lower()):   # by와 seats도 공개 파일로 나간다
+        bad.append('by(누가 판단했나)가 fable이나 opus로 시작하는 모델 이름이 아님')
+    st = v.get('seats') or {}
+    if not isinstance(st, dict) or any(k not in ('gpt', 'gemini') or x not in SEAT_OK for k, x in st.items()):
+        bad.append('seats에는 gpt·gemini의 참석·미도착만 적음')
     if sess >= FIRST_FROM:
         f1 = v.get('first')
         if not isinstance(f1, dict) or any(f1.get(k) not in STANCE for k in PC.PORTS):
             bad.append('first(다른 의견을 보기 전에 고른 답)가 포트마다 없음')
+        else:
+            tn = v.get('turned') if isinstance(v.get('turned'), dict) else {}
+            bad += [f"{x['port']}: 처음 답과 달라졌는데 turned에 이유가 없음" for x in rows
+                    if x.get('port') in PC.PORTS and f1[x['port']] != x.get('stance') and len(str(tn.get(x['port']) or '').strip()) < 8]
+        if not PC.when(v.get('at')):
+            bad.append('at(판단한 시각)이 비었음')
+        if L:
+            bad += seat_errors(v, sess, L, rows)
     su = v.get('stance_used')
     if not isinstance(su, str) or not 15 <= len(su.strip()) <= 260:
         bad.append('stance_used(대세 협의체의 답을 반영했나와 이유)가 15~260자가 아님')
-    elif any(w in su for w in PT.PRIVATE_WORDS):
+    elif PT.private(su):
         bad.append('stance_used: 계좌·보유 이야기가 섞임')
     for k in PC.PORTS:
         if sum(1 for x in rows if x.get('port') == k) != 1:
@@ -297,8 +356,10 @@ def verdict_errors(v, sess):
         if not isinstance(sp, list) or not all(isinstance(r, dict) and all(str(r.get(f) or '').strip() for f in ('who', 'say', 'why', 'not_taken')) for r in sp):
             bad.append(f'{k}: split 칸이 덜 채워짐')
         txt = json.dumps(x, ensure_ascii=False)
-        if any(w in txt for w in PT.PRIVATE_WORDS):
+        if PT.private(txt):
             bad.append(f'{k}: 계좌·보유 이야기가 섞임')
+        if any(w in txt for w in UNPROVEN):
+            bad.append(f'{k}: 확인하지 않은 말(전언·텔레그램·X 글)이 섞임 — 공개 원문으로 바꾸거나 뺌')
     return bad
 
 
@@ -331,12 +392,16 @@ def hand_on(L, hub, sess, rows, t):
     return True
 
 
-def seat_ask(hub, sess, pack):
+def seat_ask(hub, sess, pack, t):
     """그록이 토요일 04시 본판에서 읽는 공개 물음 — 목적과 종목만(비중·보유 없음). 우리 판단은 싣지 않는다(끌려가지 않게)."""
     ports = [{'port': p['port'], 'purpose': p['ruler'], 'tickers': [f['t'] for f in p['fund']]} for p in pack.get('ports') or []]
     if len(ports) == len(PC.PORTS):
-        B.write(os.path.join(hub, 'core', 'wealth', 'ports', 'seat_ask.json'), {
+        p = os.path.join(hub, 'core', 'wealth', 'ports', 'seat_ask.json')
+        was = B.load(p, {}) or {}
+        same = {x['port']: x['tickers'] for x in was.get('ports') or []} == {x['port']: x['tickers'] for x in ports}
+        B.write(p, {
             'v': 1, 'about': '추천 포트 협의체에 참고 의견을 내는 AI가 읽는 물음(답하는 법은 core/grok/ORDERS.md). 공개 모델 포트이고 누구의 보유도 아님',
+            'since': was.get('since') if same else B.stamp(t),   # 이 구성이 된 때 — 이보다 앞서 쓴 답은 회의가 세지 않는다
             'sess': sess, 'ports': ports}, mode=0o644)
 
 
@@ -345,7 +410,7 @@ def publish(L, hub, sess, v, t):
     pack = B.load(os.path.join(d, 'pack.json'), {}) or {}
     pk = {p['port']: p for p in pack.get('ports') or []}
     nxt, closed = ahead(sess)
-    rows = [{**{f: x.get(f) for f in ('port', 'stance', 'new', 'why', 'watch', 'src')}, 'split': x.get('split') or [],
+    rows = [{**{f: x.get(f) for f in ('port', 'stance', 'new', 'why', 'watch', 'src')}, 'split': [{f: r[f] for f in SPLIT_OUT if r.get(f)} for r in x.get('split') or []],
              'flips': (pk.get(x['port']) or {}).get('flips') or []} for x in sorted(v['ports'], key=lambda x: PC.PORTS.index(x['port']))]
     at = v.get('at')
     try:   # 판단 쪽이 적은 시각은 자료를 만든 뒤, 지금보다 앞일 때만 믿는다
@@ -359,7 +424,7 @@ def publish(L, hub, sess, v, t):
            'stance': {**{k: ((pack.get('market') or {}).get('stance') or {}).get(k) for k in ('direction', 'at', 'expired')}, 'used': v.get('stance_used')}, 'ports': rows, 'next': nxt, 'closed': closed}
     hand_on(L, hub, sess, rows, t)
     B.write(pub_path(hub), doc, mode=0o644)
-    seat_ask(hub, sess, pack)
+    seat_ask(hub, sess, pack, t)
     print(f'{sess}: 화면에 실음 · 유지 {sum(x["stance"] == "유지" for x in rows)} · 토요 안건 {sum(x["stance"] == "토요 안건" for x in rows)} · 급한 회의 {sum(x["stance"] == "급한 회의" for x in rows)}')
 
 
@@ -381,7 +446,7 @@ def tick(L, hub, t=None, est=True):
     vp, ap = os.path.join(d, 'verdict.json'), os.path.join(d, 'ask.json')
     if os.path.exists(vp):
         v = B.load(vp)
-        bad = verdict_errors(v, sess)
+        bad = verdict_errors(v, sess, L)
         if not bad:
             publish(L, hub, sess, v, t)
             return 'publish'
@@ -444,7 +509,7 @@ def main():
         return 0
     if cmd == 'check':
         sess = arg('--sess') or last_session(t)
-        bad = verdict_errors(B.load(os.path.join(ddir(L, sess), 'verdict.json')), sess)
+        bad = verdict_errors(B.load(os.path.join(ddir(L, sess), 'verdict.json')), sess, L)
         print('\n'.join(bad) or '통과')
         return 1 if bad else 0
     print(__doc__)

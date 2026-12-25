@@ -331,3 +331,47 @@ D = {'moves': {'S&P500': {'chg': None}}, '펀더': {'reported': [], '레이더 �
 assert S.blanks(D) == ['S&P500 등락', '펀더 · reported', '센티 · putcall', '매크로', '상대 강도 안건'], S.blanks(D)
 assert '비어 있는 칸' in S.dossier_md({'day': '2026-12-27', '빈칸': S.blanks(D), **D})
 print('test_stance ok(빈칸)')
+
+# 아직 오지 않은 날의 회의는 손으로 열어도 열리지 않는다(12/25). 같은 날을 다시 물으면 새 번호로 묻는다
+with tempfile.TemporaryDirectory() as h:
+    assert S.check(h, dt.datetime.fromisoformat('2026-12-25T08:19+09:00'), '2026-12-27', force='다시 확정') is None and not S.opened(h, '2026-12-27')
+    put(h, 'core/stance/dossier/2026-12-27.json', {'day': '2026-12-27'})
+    put(h, 'core/agents/tasks/out/20261227-stance-gpt.gpt.json', {})
+    ids = S.ask(h, '2026-12-27', dt.datetime.fromisoformat('2026-12-27T08:41+09:00'))['ids']
+    assert ids['gpt'] == '20261227-stance-gpt-12270841' and ids['gemini'] == '20261227-stance-gemini', ids
+print('test_stance ok(먼저 열림 막기)')
+
+# 페이블도 다른 의견을 보기 전에 자기 답을 먼저 적는다(12/25 석스님 "협의체는 아스트라, 페이블, 네온이 각각 의견 내고,, 최종 결정을 페이블이 하는걸로")
+with tempfile.TemporaryDirectory() as h:
+    put(h, 'core/stance/dossier/2026-12-27.json', {'day': '2026-12-27'})
+    op = S.ask(h, '2026-12-27', dt.datetime.fromisoformat('2026-12-27T08:41+09:00'))
+    box = [f for f in os.listdir(os.path.join(h, 'core', 'b', 'inbox')) if '페이블-의견' in f]
+    body = open(os.path.join(h, 'core', 'b', 'inbox', box[0]), encoding='utf-8').read()
+    assert len(box) == 1 and op['fable_id'] in body and '모델: top' in body and '바로 B: 예' in body
+    lg = {'day': '2026-12-27', 'at': '2026-12-27T09:50+09:00', 'phase': '상승', 'direction': '공격'}
+    first = {'who': 'fable', 'id': op['fable_id'], 'by': 'claude-fable-5-2', 'at': '2026-12-27T09:00:00+09:00', 'phase': '상승', 'direction': '공격'}
+    assert S.first_bad(h, op, lg)                                           # 첫 의견이 없으면 걸림
+    put(h, S.first_path('2026-12-27'), first)
+    assert S.first_bad(h, op, lg) == []
+    assert S.first_bad(h, op, {**lg, 'direction': '중립'}) and not S.first_bad(h, op, {**lg, 'direction': '중립', 'turned': '스프레드를 다시 봄'})
+    for bad in ({'id': '옛 번호'}, {'by': 'opus'}, {'at': '2026-12-27T10:00:00+09:00'}, {'at': '2026-12-27T08:00:00+09:00'}, {'phase': '모름'}):
+        put(h, S.first_path('2026-12-27'), {**first, **bad})
+        assert S.first_bad(h, op, lg), bad
+    assert S.first_bad(h, {'day': '2026-12-20'}, lg) == []                   # 옛 회차는 보지 않음
+
+# 쉬는 날 회의에는 마지막 거래일 종가를 싣되 '큰 날'로 다시 세지 않는다
+mv = {'S&P500': {'date': '2026-12-24', 'chg': 3.0}}
+assert not S.emergency({'day': '2026-12-27', 'moves': mv, 'inv_hit': False}) and S.emergency({'day': '2026-12-24', 'moves': mv, 'inv_hit': False})
+print('test_stance ok(페이블 첫 의견·쉬는 날)')
+
+# 아스트라 점검(12/25): 비공개 글이 결정문에 옮겨지면 걸리고, 한 방이 여러 장을 써도 방향은 하나로 센다. 지난 잠정 회차가 새 확정을 되돌리지 않는다
+with tempfile.TemporaryDirectory() as h, tempfile.TemporaryDirectory() as L:
+    put(L, 'wealth/stance/2026-12-27/words.json', {'cards': [{'claim': '하이퍼스케일러가 내년 설비투자를 크게 줄인다는 내부 메모가 돈다', 'rooms': ['어느 비밀방']}]})
+    assert S.leaked(L, '2026-12-27', {'why': {'all': '하이퍼스케일러가 내년 설비투자를 크게 줄인다는 말이 있다'}}) and S.leaked(L, '2026-12-27', {'changed': '어느 비밀방에서 봄'})
+    assert S.leaked(L, '2026-12-27', {'why': {'all': '금리가 다시 올랐다'}}) == [] == S.leaked(None, '2026-12-27', {'why': {}})
+    put(h, 'core/stance/open/2026-12-22.json', {'day': '2026-12-22', 'provisional': ['네온'], 'cur_before': {'day': '2026-12-19', 'direction': '수비'}})
+    put(h, 'core/stance/log/2026-12-22.json', {'day': '2026-12-22', 'provisional': True, 'missing': ['네온'], 'by': 'fable'})
+    put(h, 'core/stance/current.json', {'day': '2026-12-24', 'direction': '공격'})
+    S.apply(h, L, '2026-12-22', dt.datetime.fromisoformat('2026-12-24T10:00+09:00'))
+    assert S.load(os.path.join(h, 'core/stance/current.json'))['direction'] == '공격'
+print('test_stance ok(아스트라 점검)')
