@@ -17307,6 +17307,51 @@
     }
    ],
    "note": "맡길 회사가 없으면 아무것도 쓰지 않는다. 로그의 '전문을 기다림'에 같은 회사가 사흘 넘게 남으면 수집이 막힌 것"
+  },
+  {
+   "name": "a-copy-check",
+   "lane": "signal",
+   "priority": 3,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "25 23 * * *"
+   ],
+   "late_ok_min": 240,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/a/HANDOFF.json",
+      "core/a/trigger_prints.json",
+      "core/runner/kick/a-copy-check.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/a/copy_check.py check --ledger \"$RUNNER_TMP/ledger\" --hub . --letter"
+   ],
+   "timeout_min": 5,
+   "nice": 10,
+   "where": "server",
+   "mem_mb": 40,
+   "est_min": 1,
+   "min_gap_min": 30,
+   "own_clone": "watch",
+   "commit": {
+    "paths": [
+     "core/ops/copy_check.json",
+     "core/ops/copy_check.md",
+     "core/signal/hq/inbox"
+    ],
+    "message": "넘김 지시문 대조 {kst_date} {kst_hm}(서버 a-copy-check)"
+   },
+   "note": "12/25 코디네이터 「B로 옮긴 일의 지시문이 최신인지」: 넘김표(core/a/HANDOFF.json)가 B가 못 읽는 A 예약 id만 가리키거나, 장부 사본이 없거나, 원본 고친 시각(core/a/trigger_prints.json)이 사본 '원본 맞춘 때'보다 뒤면 고장. 새 고장이 생긴 날만 hq 편지. 읽기만 해 1분 안."
   }
  ],
  "server": {
