@@ -111,6 +111,9 @@ def do_earnings(hub, k):
         print('실적 일정 실패 — 오늘 건너뜀:', err)
         return 0
     rows = (j or {}).get('earningsCalendar') or []
+    if not rows:   # 12/25: 앞뒤 3주에 0건은 정상일 수 없음 — 지난 일정을 빈 표와 새 시각으로 덮지 않음
+        print('실적 일정 0건 — 지난 파일 그대로')
+        return 0
     cols = ['date', 'symbol', 'hour', 'epsEstimate', 'revenueEstimate', 'epsActual', 'revenueActual', 'quarter', 'year']
     keep = []
     for r in rows:

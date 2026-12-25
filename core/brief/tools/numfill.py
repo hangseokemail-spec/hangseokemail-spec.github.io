@@ -175,7 +175,9 @@ def load_rows(series, asof):
             rows = [(x['date'], float(x['close'])) for x in b if x.get('close') is not None]
         elif src == 'fred':
             import ledger
-            got = ledger.get_series([series], since=(dt.date.fromisoformat(asof) - dt.timedelta(days=420)).isoformat())[series]
+            # 12/25: asof가 '9999-12-31'처럼 앞날이면 창 시작도 앞날이 되어 늘 0건이었다(연결 고리 '자료 없음') — 창 시작은 오늘보다 뒤로 가지 않게
+            end = min(dt.date.fromisoformat(asof), dt.date.today() + dt.timedelta(days=1))
+            got = ledger.get_series([series], since=(end - dt.timedelta(days=420)).isoformat())[series]
             rows = []
             for x in got:
                 try:
