@@ -7783,6 +7783,8 @@
    "need_1201": "아니오",
    "nice": 15,
    "name": "macro-more-daily",
+   "priority": 9,
+   "priority_why": "12/25 B 실행기(실적 흐름 아침 확인): prices-daily 뒤 바로 돌게 했어도(12/24 after) 우선순위가 없고 아침 순서 목록 밖이라 09:22까지 못 돎 — 목록의 macro-cmdty 뒤에 넣고 9",
    "where_why": "키 없음·표준 라이브러리 · 서버 시세 풀 일봉을 읽음",
    "mem_mb": 250,
    "mem_src": "추정(종목 600개 × 4년 일봉을 한 번에 읽음, 12/3 로컬 15초)",
