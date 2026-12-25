@@ -94,8 +94,15 @@ def lean():
 
 def is_first(name, ln=None):
     """이번 달 'B 먼저' 일감인가(b_first)."""
+    if is_booking(name):
+        return True
     pat = (lean() if ln is None else ln).get('b_first')
     return bool(pat and re.search(pat, name))
+
+
+def is_booking(name):
+    """계정 B 정기 예약을 대신하는 일감인가(해석실 night·claim·miss·deep, 예약대타). 12/25 19:54 석스님 "토큰이 부족하다면 서버가 쥐고 있는 api키 활용해서 b가 할 예약은 차질없이 마무리 해줘"."""
+    return bool(re.search(r'-해석실-(night|claim|miss|deep)-\d{8}$|-예약대타-', name))
 
 
 def first_wait(ln, posted):
@@ -185,7 +192,7 @@ def why_take(name, text):
     try:   # 서버 키가 모두 막힌 동안은 이어받지 않는다 — 호출해도 한도 오류뿐, B 즉시 회차가 잡는다(12/25 계정 A 편지 1925, core/agents/api_down.py)
         sys.path.insert(0, os.path.join(HERE, '..', 'agents'))
         import api_down
-        if api_down.live():
+        if api_down.live() and not is_booking(name):   # 계정 B 정기 예약은 뺀다 — 12/25 막힌 것은 A 키와 우리 예산 선(B 188달러)이었고 B 키 자체의 거절 기록은 없음
             return None
     except Exception:  # noqa: BLE001
         pass
