@@ -59,6 +59,7 @@ USAGE = os.path.join(HERE, 'feeds', 'usage.json')
 TYPES = ('event', 'report', 'blog', 'fringe', 'gist')
 AXES = ('ai', 'semi', 'cyber')
 STANCES = ('bull', 'bear', 'neutral')
+FACTS = ('발표', '보도', '소문')   # 회사·정부가 직접 낸 것 / 언론·증권사가 확인해 전한 것 / 이름 없는 출처나 방에서만 도는 말(12/25)
 STANCE_ALIAS = {'긍정': 'bull', '부정': 'bear', '중립': 'neutral', 'positive': 'bull', 'negative': 'bear'}
 VIEWS = ('up', 'keep', 'down', 'new', 'none')
 VIEW_ALIAS = {'상향': 'up', '유지': 'keep', '하향': 'down', '신규': 'new', '없음': 'none', '': 'none'}
@@ -528,6 +529,9 @@ def _norm_brief(c, typed):
             warn.append(f'stance 모름: {st}')
             st = None
         c['stance'] = st
+    if c.get('fact') not in (None, '') + FACTS:
+        warn.append(f"fact 모름: {c['fact']}")
+        c['fact'] = None
     src = c.get('src')
     if isinstance(src, dict):
         src = [src]
@@ -971,7 +975,7 @@ def _selftest_brief(ev):
     assert old['type'] == 'report' and old['axis'] == [] and old['conf'] is None and old['src'] == [] and old['report'] is None
     assert '_typed' not in old
     n = put_cards([{'event_id': 'cl:t:hbm', 'type': 'event', 'claim': 'HBM 가격이 또 올랐다', 'conf': 130, 'score': '72',
-                    'axis': ['semi', 'bio'], 'thr': ['memory-cycle', 'new:hbm4', 'new:x', 'new:y', 'zzz'], 'stance': '긍정',
+                    'axis': ['semi', 'bio'], 'thr': ['memory-cycle', 'new:hbm4', 'new:x', 'new:y', 'zzz'], 'stance': '긍정', 'fact': '소문',
                     'src': [{'name': '갑', 'src_key': 'report:갑증권', 'grade': 'A'}, {'name': '을', 'src_key': 'news:을일보'}],
                     'members': ['news:n1'], 'nums': [{'label': 'HBM', 'value': '23.5', 'unit': '%', 'asof': '2026-12-07'}]}])
     assert n == 1, n
@@ -981,8 +985,9 @@ def _selftest_brief(ev):
     assert c['nums'][0]['v'] == '23.5' and c['nums'][0]['u'] == '%' and any('모르는 실' in w for w in c['_warn'])
     assert card_src_keys(c) == ['report:갑증권', 'news:을일보']
     # 새 실은 같은 날 다음 카드에서도 2개를 넘지 않는다
-    put_cards([{'event_id': 'cl:t:2', 'type': 'event', 'claim': 'x', 'thr': ['new:z', 'new:hbm4']}])
+    put_cards([{'event_id': 'cl:t:2', 'type': 'event', 'claim': 'x', 'thr': ['new:z', 'new:hbm4'], 'fact': '풍문'}])
     assert get_cards(ids=['card:cl:t:2'])[0]['thr'] == ['new:hbm4']
+    assert c['fact'] == '소문' and get_cards(ids=['card:cl:t:2'])[0]['fact'] is None
     # report 칸 통과·view 이름 바꾸기, 리포트 A 하루 5편
     reps = [{'event_id': f'report:a{i}', 'type': 'report', 'grade': 'A', 'cls': '산업', 'claim': f'논지 {i}',
              'report': {'broker': '병증권', 'title': 't', 'view': '상향', 'read': 'full'}} for i in range(7)]

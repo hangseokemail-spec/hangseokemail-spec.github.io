@@ -43,4 +43,15 @@ $('#gate').addEventListener('submit', async e => {
   b.disabled = false;
 });
 load();
+/* 열어 둔 화면도 1분마다 상태만 다시 읽는다. 노선도 자체가 새로 나왔으면 첫 화면을 볼 때만 새로 연다 */
+let miss = 0;
+async function beat() {
+  if (window.FMAP || !window.MAPLIVE || $('#app').hidden || document.hidden) return;
+  let j; try { const r = await fetch('/api/radar/map?only=health', { cache: 'no-store' }); if (r.status === 401) return ask(); j = r.ok ? await r.json() : null; } catch { j = null; }
+  const b = j?.built || j?.map?.built;
+  if (b && b !== window.MAP.x.built && !$('#sheet').open && ['', '#now'].includes(location.hash)) return location.reload();
+  miss = j ? 0 : miss + 1;
+  window.MAPLIVE(j ? j.health : undefined, miss > 1);
+}
+setInterval(beat, 6e4); document.addEventListener('visibilitychange', beat);
 })();

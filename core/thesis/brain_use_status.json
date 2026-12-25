@@ -1,13 +1,13 @@
 {
- "date": "2026-12-24",
- "at": "2026-12-24T22:35+09:00",
+ "date": "2026-12-25",
+ "at": "2026-12-25T10:39+09:00",
  "pubs": {
   "brief": {
    "read": true,
    "used": 0,
    "imp": {
     "ok": true,
-    "measured": 65,
+    "measured": 61,
     "why": null
    },
    "episodes": true,
@@ -16,11 +16,9 @@
    "missing": []
   },
   "research": {
-   "read": false,
+   "read": true,
    "used": 0,
-   "missing": [
-    "read"
-   ]
+   "missing": []
   }
  },
  "history": [
@@ -31,6 +29,10 @@
      "read"
     ]
    }
+  },
+  {
+   "date": "2026-12-25",
+   "missing": {}
   }
  ],
  "told": [

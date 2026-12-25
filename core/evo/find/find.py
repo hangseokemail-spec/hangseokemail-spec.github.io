@@ -25,7 +25,7 @@ import expr as X  # noqa: E402
 
 BOOK, STATE, BOX = os.path.join(HERE, 'book.json'), os.path.join(HERE, 'state.json'), os.path.join(HERE, 'in')
 KST = dt.timezone(dt.timedelta(hours=9))
-APPS = {'brief': 'move', 'seokonomy': 'stock', 'radar': 'stock', 'etf': 'stock', 'ports': 'stock', 'chart': 'stock', 'pb': 'stock', 'wealth': 'stock',
+APPS = {'brief': 'move', 'seokonomy': 'stock', 'radar': 'stock', 'etf': 'stock', 'ports': 'stock', 'chart': 'stock', 'pb': 'stock', 'wealth': 'stock', 'top100': 'stock', 'guru': 'stock',
         'stance': 'market', 'wind': 'market', 'criteria': 'market'}
 SHORT = ('chart', 'etf')                                    # 한 달 뒤를 보는 앱. 나머지 종목 앱은 두세 달 뒤를 본다
 SEATS, EACH, BRED = 4, 10, 3                                # 갈래마다 함께 겨루는 새 재료 수, AI 하나가 한 번에 낼 수 있는 수, 컴퓨터가 갈래마다 섞는 수

@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""claims.py 시험 — 지어낸 카드와 답으로. AI를 부르지 않는다."""
+import copy
+import datetime as dt
+import json
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import claims as K  # noqa: E402
+
+NOW = dt.datetime(2026, 12, 25, 12, tzinfo=K.KST)
+CARD = {'thesis': '가', 'date': '2026-12-22', 'broker': '어느증권', 'title': '비밀 제목', 'check': {'ok': True}, 'tickers': ['MU', 'ZZZ', 'NVDA'], 'us_take': [{'who': '마이크론(MU)'}],
+        'nums': [{'id': 'n1', 'what': '기업용 SSD 비중', 'value': '75', 'unit': '%', 'period': '1분기', 'kind': 'actual', 'ko': '기업용 SSD가 낸드 매출의 약 75%를 차지했다.', 'verified': True},
+                 {'id': 'n2', 'what': '목표주가', 'value': '1,000', 'ko': '목표주가는 1,000달러다.', 'kind': 'target', 'verified': True},
+                 {'id': 'n3', 'what': '회사의 2분기 매출 전망', 'value': '680', 'ko': '회사는 2분기 매출을 680억달러로 내다봤다.', 'kind': 'target', 'verified': True},
+                 {'id': 'n4', 'what': '점유율', 'value': '30', 'ko': '점유율은 30%다.', 'kind': 'actual', 'verified': False}]}
+OK = {'숫자': '예', '원문': '예', '날짜': '예', '새로움': '예', '이해관계': '모름'}
+
+
+def x(**kw):
+    return {**{'on': 'MU', 'kind': '사실', 'part': '수요', 'lean': '좋게', 'line': '1분기 낸드 매출의 약 75%가 기업용 SSD에서 나왔다.', 'nums': ['n1'], 'checks': dict(OK), 'take': True, 'why': '화면에 없는 숫자'}, **kw}
+
+
+def test_judge():
+    j = lambda a, day='': K.judge(a, CARD, ['MU', 'NVDA'], day)   # noqa: E731
+    assert j(x())['take'] and 'code' not in j(x())
+    for bad, word in ((x(nums=['n4'], line='점유율은 30%다.'), '확인된 숫자'), (x(nums=[]), '확인된 숫자'), (x(nums=['n2'], line='1,000달러로 봤다.'), '목표주가'), (x(line='1분기 낸드 매출의 약 80%가 기업용 SSD에서 나왔다.'), '80'),
+                      (x(line='기업용 SSD 수요가 강하다.'), '숫자가 없음'), (x(line='기업용 SSD 비중이 75%라 매수할 만하다.'), '팔라는'), (x(checks={**OK, '새로움': '아니오'}), '다섯 기준'), (x(checks={**OK, '원문': '모름'}), '다섯 기준')):
+        got = j(bad)
+        assert not got['take'] and word in got['code'], (bad, got)
+    assert '앞선 숫자' in j(x(), '2026-12-23')['code'] and j(x(), '2026-12-17')['take']
+    assert j(x(nums=['n3'], line='회사는 2분기 매출을 680억달러로 내다봤다.', kind='전망'))['take'], '회사 전망은 목표주가가 아니다'
+    assert j(x(line='2026년 3분기 낸드 매출의 약 75%가 기업용 SSD에서 나왔다.'))['take'], '날짜는 숫자로 세지 않는다'
+    assert j(x(on='ZZZ')) is None and j(x(kind='소문')) is None and j(x(checks={})) is None
+    assert not j(x(take=False))['take']
+    assert '주제' in j(x(on=K.MARKET))['code'] and '가릴지' in j(x(on=K.MARKET, kind='전망', topic='신용'))['code']
+    assert j(x(on=K.MARKET, kind='전망', topic='신용', due='2027-03-31', measure='하이일드 스프레드'))['take']
+
+
+def test_sides():
+    row = lambda lean: {'on': [K.MARKET], 'lean': lean, 'take': True, 'date': '2026-12-22'}   # noqa: E731
+    assert K.one_sided([row('좋게')], NOW, '/x') and not K.one_sided([row('좋게'), row('나쁘게')], NOW, '/x')
+
+
+def test_run():
+    with tempfile.TemporaryDirectory() as d:
+        L, hub, top = (os.path.join(d, k) for k in ('L', 'hub', 'top'))
+        put = lambda *p, o: K.write(os.path.join(*p), o)   # noqa: E731
+        put(L, 'reports/cards/2026-12/20261222-aaaaaa.json', o=CARD)
+        os.makedirs(os.path.join(L, 'wealth'))
+        put(top, 'data/reports.json', o={'MU': {}, 'NVDA': {}})
+        put(top, 'data/MU.json', o={'ko': '마이크론', 'points': [['가', '지금 화면의 글']]})
+        put(hub, 'core/radar/period/MU.json', o={'announced': '2026-12-17'})
+        seen, answer = [], [x(), x(line='낸드 이야기', take=False, checks={**OK, '새로움': '아니오'}, why='이미 화면에 있음'), x(on=K.MARKET, part='시장', line='낸드 매출의 약 75%가 기업용이다.', topic='기업 이익')]
+
+        def ask(cid, system, user):
+            seen.append(user)
+            if isinstance(answer, Exception):
+                raise answer
+            return copy.deepcopy(answer)
+        go = lambda now=NOW: K.run(L, hub, top, now, ask)   # noqa: E731
+        go()
+        priv, pub = K.load(L, 'share/reports.json'), K.load(top, 'data/report_notes.json')
+        assert '지금 화면의 글' in seen[0] and 'ZZZ, ' not in seen[0].split('\n')[0]
+        assert priv['ok'] and len(priv['rows']) == 3 and len(pub['companies']['MU']) == 1 and pub['companies']['MU'][0]['broker'] == '어느증권'
+        assert priv['one_sided'] and K.load(L, 'share/lane/out/reports.json')['today']['none_against'] is True
+        assert [(p['topic'], p['house']) for r in priv['rows'] if r['on'] == [K.MARKET] for p in [K.parcel(r, CARD, NOW, hub)]] == [('기업 이익', '어느증권')]
+        text = json.dumps(pub, ensure_ascii=False)
+        assert '비밀 제목' not in text and '화면에 없는 숫자' not in text and 'aaaaaa' not in text and '기업용이다' not in text and set(pub['companies']['MU'][0]) == set(K.PUBLIC)
+        box = {p['on'][0] if p['on'] else p['about']: p for p in K.lane().items(L)}
+        assert set(box) == {'MU', '시장'} and box['MU']['nums'] == [{'what': '기업용 SSD 비중', 'v': 75.0, 'u': '%', 'period': '1분기'}] and box['MU']['open'] is False
+        assert [p['id'] for p in K.lane().take(L, 'top100', NOW.isoformat())] == [box['MU']['id']] and [p['about'] for p in K.lane().take(L, 'regime', NOW.isoformat())] == ['시장']
+        assert not K.lane().log(L, 'top100', 'used'), '화면이 아직 안 읽으면 반영으로 적지 않는다'
+        open(os.path.join(top, 'index.html'), 'w').write("fetch('data/report_notes.json')")
+        ns = [r['n'] for r in priv['rows']]
+        go()
+        assert len(seen) == 1 and [r['n'] for r in K.load(L, 'share/reports.json')['rows']] == ns, '바뀌지 않은 카드는 다시 묻지 않는다'
+        put(L, 'reports/cards/2026-12/20261222-aaaaaa.json', o={**CARD, 'thesis': '나'})
+        answer[0]['line'] = '낸드 매출의 약 75%를 기업용 SSD가 냈다.'
+        go()
+        assert len(K.lane().log(L, 'top100', 'used')) == 1 and not K.lane().take(L, 'top100', NOW.isoformat())
+        r = next(r for r in K.load(L, 'share/reports.json')['rows'] if '기업용 SSD가' in r['line'])
+        assert r['rev'] == 2 and r['n'] > max(ns), '고친 줄은 새 번호'
+        put(hub, 'core/radar/period/MU.json', o={'announced': '2027-03-20'})
+        assert K.todo(L, NOW, K.load(L, 'share/reports.json'))[0] == []
+        go()
+        assert not K.load(top, 'data/report_notes.json')['companies'] and {p['about']: bool(p.get('off')) for p in K.lane().items(L)} == {'회사': True, '시장': False}, '새 실적이 나오면 회사 줄은 내린다'
+        put(L, 'reports/cards/2026-12/20261222-aaaaaa.json', o={**CARD, 'thesis': '다'})
+        answer = RuntimeError('끊김')
+        for n in range(5):
+            go()
+        priv = K.load(L, 'share/reports.json')
+        assert priv['cards']['20261222-aaaaaa']['fail'] == K.MAXTRY and len(priv['rows']) == 3, '못 물으면 앞의 줄을 지우지 않고, 세 번까지만 다시 묻는다'
+
+
+if __name__ == '__main__':
+    test_judge()
+    test_sides()
+    test_run()
+    print('통과')

@@ -459,7 +459,7 @@ export function pickTab() {
 }
 /* 바뀐 기록(12/11 20:29 석스님 — 빼고 넣은 까닭을 자세히, JUDGE 13절 '포트 운용') */
 /* 12/16 석스님 01:53 — 주마다 '협의체 결정' 줄(유지여도), 자리별 한 줄 요지는 접기(JUDGE 14절 port_councils[]) */
-const SEAT_NAME = { muse: '뮤즈 · 심리', gemini: '제미나이 · 매크로', gpt: '아스트라 · 반론' };
+const SEAT_NAME = { fable: '페이블 · 처음 의견', gpt: '아스트라 · 반론', gemini: '네온 · 매크로', muse: '뮤즈 · 심리', grok: '그록 · X 반응', pickle: '피클 · 해외 리포트' };
 function councilRow(c) {
   const L = arr(c.lines);
   const head = L.map((x) => `${x.port} ${x.stance}`).join(' · ');

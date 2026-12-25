@@ -607,9 +607,20 @@ def main():
         sh = sheets(nd); s = json.load(open(out))
         assert sh[-1].startswith('[전환] 포트 v2 → v2.1') and '맞출 몫' in sh[-1] and s['v2']['맞춤'] and s['보낸 점검일']['규칙'] == 'v2.1', sh[-1]
 
-    def judge_cmd(b, out, cur, now, *extra, nd=None):
+    def judge_cmd(b, out, cur, now, *extra, nd=None, env=None):
         cmd = [sys.executable, os.path.join(HERE, 'judge.py'), '--cur', cur, '--now', now, '--px', b + '/px', '--out', out] + (['--notify-dir', nd] if nd else []) + list(extra)
-        return subprocess.run(cmd, capture_output=True, env=SIM_ENV, text=True)
+        return subprocess.run(cmd, capture_output=True, env={**SIM_ENV, **(env or {})}, text=True)
+
+    def proj_copy(tag, add=(), drop=()):
+        # 휴장 달력을 잘못 적은 사본(실제 projects.json은 건드리지 않음)
+        j = json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8'))
+        c = [d for d in j['usMarketClosed'] if d not in drop] + list(add)
+        f = f'/tmp/simv2/proj-{tag}.json'
+        json.dump({'usMarketClosed': c}, open(f, 'w'))
+        return {'JUDGE_PROJECTS': f}
+
+    def held_why(out):
+        return ' '.join((json.load(open(out)).get('확인 중') or {}).get('까닭') or [])
 
     def sent_1231(tag):
         # 12/31 전환표를 정상으로 보낸 상태(체결 1/4)
@@ -677,17 +688,114 @@ def main():
         put_back(b + '/px', 'XLV', keep)
         add_days(b + '/px', [4])
         run(b + '/px', '2027-01-05T08:10', out, nd, cur)
-        assert judge_cmd(b, out, cur, '2027-01-05T09:00', '--fill-ok', '--fill-missed').returncode == 1
+        assert judge_cmd(b, out, cur, '2027-01-05T09:00', '--fill-ok', '--fill-missed').returncode != 0
         assert judge_cmd(b, out, cur, '2027-01-05T09:00', '--fill-missed').returncode == 0
         assert judge_cmd(b, out, cur, '2027-01-05T09:01', '--fill-missed').returncode == 1   # 두 번은 없음
         run(b + '/px', '2027-01-05T09:20', out, nd, cur)
         s = json.load(open(out)); sh = sheets(nd)
-        assert not s.get('확인 중') and '넣지 않음' in sh[-1] and '다음 점검일' in sh[-1], sh[-1]
+        assert not s.get('확인 중') and '미체결 또는 일부 체결' in sh[-1] and '다음 점검일' in sh[-1], sh[-1]
         add_days(b + '/px', [1, 1, 1, 1])
         run(b + '/px', '2027-01-09T08:30', out, nd, cur)
         sh = sheets(nd)
-        assert '[맞춤]' in sh[-1] and '넣지 않음' in sh[-1] and '[유지]' not in sh[-1], sh[-1]
+        assert '[맞춤]' in sh[-1] and '미체결 또는 일부 체결' in sh[-1] and '[유지]' not in sh[-1], sh[-1]
         assert not json.load(open(out)).get('맞춤 대기')
+
+    def v21_early_repeat():
+        # 4차 시험 3: 체결 전 설정 오류 → 체결일 뒤에도 오류 → --hold로 갈래 바뀜 → 복구: 처음 막힌 시각을 기억해 체결 확인
+        b, out, nd, cur = sent_1231('v21p')
+        broken = b + '/broken.json'
+        open(broken, 'w').write('{')
+        assert judge_cmd(b, out, broken, '2027-01-04T10:00', nd=nd).returncode != 0
+        add_days(b + '/px', [4])
+        assert judge_cmd(b, out, broken, '2027-01-05T08:10', nd=nd).returncode != 0
+        assert judge_cmd(b, out, cur, '2027-01-05T08:20', '--hold', '경계 사례 시험 실패', nd=nd).returncode == 1
+        run(b + '/px', '2027-01-05T09:00', out, nd, cur)
+        assert '체결 전에' in held_why(out) and '새 주문 없음' not in sheets(nd)[-1], sheets(nd)[-1]
+
+    def v21_hold_ok_before_cut():
+        # 4차 시험 4: 체결 전 --hold → 체결 마감 전 정상 복구 → '앞서 보낸 표 그대로' 한 번, 대기 없음
+        b, out, nd, cur = sent_1231('v21g4')
+        assert judge_cmd(b, out, cur, '2027-01-04T10:00', '--hold', '경계 사례 시험 실패', nd=nd).returncode == 1
+        run(b + '/px', '2027-01-04T11:00', out, nd, cur)
+        s = json.load(open(out)); sh = sheets(nd)
+        assert not s.get('확인 중') and not s.get('체결 확인 대기') and '앞서 보낸 이 점검일 주문표 그대로' in sh[-1], sh[-1]
+        n = len(sh)
+        run(b + '/px', '2027-01-04T11:30', out, nd, cur)
+        assert len(sheets(nd)) == n
+
+    def v21_fill_ok_no_revive():
+        # 4차 시험 5: 설정 오류(보류 기록만) → 체결일 뒤 막힘 → --fill-ok → 다음 회차들에 같은 대기가 되살아나지 않음
+        b, out, nd, cur = sent_1231('v21q')
+        broken = b + '/broken.json'
+        open(broken, 'w').write('{')
+        judge_cmd(b, out, broken, '2027-01-04T10:00', nd=nd)
+        add_days(b + '/px', [4])
+        run(b + '/px', '2027-01-05T08:30', out, nd, cur)
+        assert '체결 전에' in held_why(out)
+        assert judge_cmd(b, out, cur, '2027-01-05T09:00', '--fill-ok').returncode == 0
+        run(b + '/px', '2027-01-05T09:20', out, nd, cur)
+        s = json.load(open(out))
+        assert not s.get('확인 중') and not s.get('체결 확인 대기') and '확인 끝' in sheets(nd)[-1], sheets(nd)[-1]
+        add_days(b + '/px', [1])
+        run(b + '/px', '2027-01-06T08:30', out, nd, cur)
+        assert not json.load(open(out)).get('확인 중')
+
+    def v21_fill_ok_refused():
+        # 4차 시험 7: 대기 없음·체결일 종가 확정 전 --fill-ok는 실패, 상태 그대로
+        b, out, nd, cur = sent_1231('v21r')
+        s0 = open(out).read()
+        assert judge_cmd(b, out, cur, '2027-01-01T09:00', '--fill-ok').returncode == 1 and open(out).read() == s0
+        assert judge_cmd(b, out, cur, '2027-01-04T10:00', '--hold', '경계 사례 시험 실패', nd=nd).returncode == 1
+        s1 = open(out).read()
+        assert judge_cmd(b, out, cur, '2027-01-04T10:10', '--fill-ok').returncode == 1 and open(out).read() == s1
+        assert judge_cmd(b, out, cur, '2027-01-05T06:10', '--fill-missed').returncode == 1   # 동부 16:10 — 종가 확정(16:15) 전
+        assert json.load(open(out)).get('체결 확인 대기')
+
+    def v21_after_cut():
+        # 4차 시험 8·9·11: 동부 16:05(한국 1/5 06:05) — 체결 마감 뒤 복구는 '앞서 보낸 표 그대로' 금지, 첫 전환표도 금지, 보류표에 체결일 약속 없음
+        b, out, nd, cur = sent_1231('v21l')
+        keep = drop_last(b + '/px', 'XLV')
+        run(b + '/px', '2027-01-01T09:30', out, nd, cur)
+        put_back(b + '/px', 'XLV', keep)
+        run(b + '/px', '2027-01-05T06:05', out, nd, cur)
+        sh = sheets(nd)
+        assert json.load(open(out)).get('확인 중') and '앞서 보낸 이 점검일' not in sh[-1] and '체결 예정' not in sh[-1] and '아직 사고팔지 마세요' in sh[-1], sh[-1]
+        b, out, nd = from_normal('v21l2')
+        add_days(b + '/px', [4, 1, 1, 1])
+        run(b + '/px', '2027-01-05T06:05', out, nd, cur)
+        sh = sheets(nd)
+        assert json.load(open(out)).get('확인 중') and '체결 시각' in held_why(out) and not any(x.startswith('[전환]') or '[전환]' in x.split('\n')[0] for x in sh[-1:]), sh[-1]
+
+    def v21_state_gone():
+        # 4차 시험 10: 정식 상태 파일이 사라짐 → 전환표·일반 표 모두 금지, 되살리라는 한 장
+        b, out, nd = from_normal('v21m')
+        cur = cur21('2026-12-31')
+        add_days(b + '/px', [4, 1, 1, 1])
+        os.remove(out)
+        r = judge_cmd(b, out, cur, '2027-01-01T08:30', nd=nd, env={'JUDGE_STATE_REQUIRED': '1'})
+        sh = sheets(nd)
+        assert r.returncode == 1 and not os.path.exists(out) and '상태 파일' in sh[-1] and '[전환]' not in sh[-1], (r.returncode, sh[-1:])
+
+    def v21_bad_calendar():
+        # 4차 시험 12·15: 12/31을 휴장으로 잘못 적음, 2027-01-01만 빠짐 → 달력 확인으로 막음
+        for tag, kw in (('v21o', {'add': ['2026-12-31']}), ('v21o2', {'drop': ['2027-01-01']})):
+            b, out, nd = from_normal(tag)
+            cur = cur21('2026-12-31')
+            add_days(b + '/px', [4, 1, 1, 1])
+            r = judge_cmd(b, out, cur, '2027-01-01T08:30', nd=nd, env=proj_copy(tag, **kw))
+            assert r.returncode == 0 and '휴장 달력' in held_why(out), (tag, r.stdout[-300:], r.stderr[-300:])
+
+    def v21_old_sent_unknown():
+        # 4차 시험 13(3차 6): 옛 상태 — 보낸 기록에 규칙 없음, 기준 판과 보낸 판이 다름 → 일반 표 금지
+        b, out, nd = from_normal('v21old')
+        cur = cur21('2026-12-31')
+        x = json.load(open(out))
+        x['보낸 점검일'].pop('규칙', None)
+        x['기준 판'] = {**x['기준 판'], 'asof': '2026-12-17'}
+        json.dump(x, open(out, 'w'), ensure_ascii=False)
+        add_days(b + '/px', [4, 1, 1, 1])
+        run(b + '/px', '2027-01-01T08:30', out, nd, cur)
+        assert '규칙을 알 수 없음' in held_why(out), held_why(out)
 
     def v21_prefill_ok_before():
         # 체결 전에 풀리면 '확인 끝 — 앞서 보낸 표 그대로'가 나가고 체결 확인 대기는 사라짐
@@ -845,6 +953,12 @@ def main():
         s = json.load(open(out)); sh = sheets(nd)
         assert not s['v2']['점검일'] and s['v2']['국면']['단계'] == 0 and -14 < s['v2']['국면']['단계 재는 값 %'] < -10, s['v2']['국면']
         assert s.get('확인 중') and sh and '배당' in sh[-1] and 'SPY' in sh[-1], sh
+        # 4차 시험 14: 다음 날 SPY가 경계에서 멀어져도 지난 날짜의 배당 확인은 남음
+        add_days(b + '/px', [1])
+        f = os.path.join(b + '/px', 'SPY.json'); x = json.load(open(f)); x['c'][-1] = round(x['c'][-1] * 1.12, 4); json.dump(x, open(f, 'w'))
+        run(b + '/px', '2026-12-23T08:10', out, nd, cur21('2026-12-21'))
+        s = json.load(open(out))
+        assert s.get('확인 중') and '2026-12-21' in (s.get('SPY 단계 배당 확인 대기') or []), (s.get('SPY 단계 배당 확인 대기'), s.get('확인 중'))
 
     def v21_bear_limit_alert():
         # 12/25 석스님 카드 '−40%로 두기' — 대세 하락 중 모델 낙폭(실전 시작 뒤)이 −40%에 닿으면 알림이 실제로 나가는지
@@ -894,12 +1008,12 @@ def main():
                      (v21_regress_restore, '포트 v2.1 — 보낸 뒤 자료 되돌아감·복구 → 1/8까지 전환표 한 장(2차 3)'), (v21_first_row_gone, '포트 v2.1 — SPY 12/31 줄 빠짐 → 막음(2차 5)'),
                      (v21_back_to_v2, '포트 v2.1 — 보낸 뒤 v2로 되돌리면 막음(2차 6)'), (v21_late_then_ok, '포트 v2.1 — 주중 SPY 늦음 → 확인 끝 한 줄(2차 7)'),
                      (v21_hold_no_false_ok, '포트 v2.1 — 아직 막혔는데 확인 끝 안 냄(3차 1)'), (v21_prefill_hold, '포트 v2.1 — 체결 전 막힘 뒤 체결 확인 전엔 막음(3차 2)'),
-                     (v21_prefill_ok_before, '포트 v2.1 — 체결 전에 풀리면 앞서 보낸 표 그대로'), (v21_prefill_cmd_hold, '포트 v2.1 — 체결 전 --hold 뒤에도 체결 확인(4차 G)'), (v21_prefill_early, '포트 v2.1 — 체결 전 설정 못 읽음 뒤에도 체결 확인(4차 H)'), (v21_fill_missed, '포트 v2.1 — 안 샀으면 --fill-missed → 다음 점검일 맞춤표(4차 I)'), (v21_accept_refused, '포트 v2.1 — 빈 줄·역전환은 사람 풂도 거절(3차 4·5)'),
+                     (v21_prefill_ok_before, '포트 v2.1 — 체결 전에 풀리면 앞서 보낸 표 그대로'), (v21_prefill_cmd_hold, '포트 v2.1 — 체결 전 --hold 뒤에도 체결 확인(4차 G)'), (v21_prefill_early, '포트 v2.1 — 체결 전 설정 못 읽음 뒤에도 체결 확인(4차 H)'), (v21_fill_missed, '포트 v2.1 — 안 샀으면 --fill-missed → 다음 점검일 맞춤표(4차 I)'), (v21_early_repeat, '포트 v2.1 — 오류가 이어져도 처음 막힌 시각 기억(4차 3)'), (v21_hold_ok_before_cut, '포트 v2.1 — 체결 마감 전 복구는 앞서 보낸 표 그대로(4차 4)'), (v21_fill_ok_no_revive, '포트 v2.1 — --fill-ok 뒤 대기 안 되살아남(4차 5)'), (v21_fill_ok_refused, '포트 v2.1 — 대기 없음·종가 확정 전 --fill-ok 거절(4차 7)'), (v21_after_cut, '포트 v2.1 — 체결 마감 뒤 지난 표 안내·첫 표 금지(4차 8·9·11)'), (v21_state_gone, '포트 v2.1 — 정식 상태 파일 없음 → 막음(4차 10)'), (v21_bad_calendar, '포트 v2.1 — 12/31 휴장 잘못·1/1 빠짐 → 막음(4차 12·15)'), (v21_old_sent_unknown, '포트 v2.1 — 옛 보낸 기록 규칙 모름 → 막음(4차 13)'), (v21_accept_refused, '포트 v2.1 — 빈 줄·역전환은 사람 풂도 거절(3차 4·5)'),
                      (v21_past_asof_and_print, '포트 v2.1 — 지난 판정 정식 실행·막힌 날 미리보기(3차 7·10)'), (v21_spy_zero_midweek, '포트 v2.1 — 주중 SPY 값 0 → 막음(3차 8)'),
                      (v21_nonotify_then_live, '포트 v2.1 — 알림 없는 회차 뒤 정식 회차에 확인 끝(3차 12)')):
         check(name, fn)   # '정상' 장면 결과(12/25 v2 표)에서 이어 감
     check(*next(x for x in scenes if x[1] is ledger_tables))
-    print(f'{len(scenes) + 19 - bad}/{len(scenes) + 19} 통과')
+    print(f'{len(scenes) + 27 - bad}/{len(scenes) + 27} 통과')
     return 1 if bad else 0
 
 

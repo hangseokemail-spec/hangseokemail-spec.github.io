@@ -1346,6 +1346,8 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                         health = json.load(f)
                 except (OSError, ValueError):
                     health = None
+                if 'only=health' in (u.query or ''):   # 열어 둔 화면이 1분마다 부른다
+                    return self._send(200, {'ok': True, 'built': out.get('built'), 'health': health})
                 return self._send(200, {'ok': True, 'map': out, 'health': health})
             if path.endswith('/radar/opt'):
                 if gate is None or not self._authed():

@@ -32,6 +32,7 @@ PX = os.path.join(HUB, 'stock', 'data', 'px')
 CUR = os.path.join(HUB, 'core', 'criteria', 'current.json')
 STATE = os.path.join(HUB, 'core', 'criteria', 'state.json')
 NOTIFY = os.path.join(HUB, 'core', 'notify', 'out')
+PROJ = os.environ.get('JUDGE_PROJECTS') or os.path.join(HUB, 'projects.json')   # 휴장 달력 — 가상 회차만 사본을 씀(달력 잘못 시험)
 HOLDF = os.path.join(HUB, 'core', 'criteria', 'hold.json')   # 어느 갈래든 '확인 중'이 나가 있으면 여기 한 곳에 — 계좌 표가 이것을 보고 거둠(아스트라 12/22 ③)
 RULES_V = 1
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -358,7 +359,7 @@ def judge(asof=None, px=PX, cur_path=CUR):
     if not cur.get('portfolio_v2'):
         return judge_v1(asof, px, cur_path)
     import port_v2 as V
-    closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
+    closed = set(json.load(open(PROJ, encoding='utf-8')).get('usMarketClosed', []))
     v = V.state(cur['portfolio_v2'], asof, px, closed)
     try:
         out = judge_v1(asof, px, cur_path)
@@ -372,7 +373,7 @@ def judge(asof=None, px=PX, cur_path=CUR):
 
 def judge_v1(asof=None, px=PX, cur_path=CUR):
     cur = json.load(open(cur_path, encoding='utf-8'))
-    closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
+    closed = set(json.load(open(PROJ, encoding='utf-8')).get('usMarketClosed', []))
     spy_m = load_px('SPY', px)
     dates = sorted(d for d in spy_m if d >= dt.date(2015, 1, 2))
     if asof:
@@ -641,7 +642,10 @@ def read_hold(a):
 
 
 def set_hold(a, now, kind, why, day):
-    write_json(hold_path(a), {'확인 중': True, '갈래': kind, '까닭': why, '날': day, 'at': now.astimezone(KST).isoformat(timespec='minutes')})
+    old = read_hold(a) or {}
+    at = now.astimezone(KST).isoformat(timespec='minutes')
+    first = (old.get('처음 보류') or old.get('at')) if old.get('확인 중') else None   # 이어진 보류는 처음 막힌 시각을 지킴(체결 전이었는지 판단, 아스트라 4차 2-1)
+    write_json(hold_path(a), {'확인 중': True, '갈래': kind, '까닭': why, '날': day, 'at': at, '처음 보류': first or at})
 
 
 def clear_hold(a):
@@ -658,12 +662,41 @@ def sheet_file(nd, now, key, dedupe=True):
     return os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-{key}-기준판-주문표.md")
 
 
-def fill_pending(snt0, exp):
-    """보낸 맞춤 표(전환·맞춤·권고)의 체결일 전에 막혔는지 — 그렇다면 체결 확인 대기(아스트라 12/25 3차 2-2·4차 G·H)."""
-    fill = (snt0 or {}).get('체결일')
-    if (snt0 or {}).get('맞춤') and fill and str(exp) < fill:
-        return {'판정일': snt0['asof'], '체결일': fill}
-    return None
+def fill_cut(fill):
+    """체결일 정규장 마감(미국 동부 16:00, UTC 시각) — 이 뒤로는 그 표대로 체결할 수 없음(아스트라 4차 2-3). 종가 확정(16:15)과 따로 봄."""
+    from zoneinfo import ZoneInfo
+    d = dt.date.fromisoformat(fill)
+    return dt.datetime(d.year, d.month, d.day, 16, 0, tzinfo=ZoneInfo('America/New_York')).astimezone(dt.timezone.utc)
+
+
+def fill_closed(now, fill):
+    return now.astimezone(dt.timezone.utc) >= fill_cut(fill)
+
+
+def fill_key(snt0):
+    return f"{(snt0 or {}).get('asof')}|{(snt0 or {}).get('체결일')}"
+
+
+def pending_fill(prev, h, at=None):
+    """보낸 맞춤 표(전환·맞춤·권고)의 체결 마감 전에 '사고팔지 마세요'가 나갔는지 — 그렇다면 체결 확인 대기.
+    상태에 적힌 대기, 또는 보류 기록(hold.json, 갈래 가리지 않음)의 처음 보류 시각으로 앎(아스트라 3차 2-2·4차 G·H·P). 사람이 확인한 것(체결 확인 완료)은 되살리지 않음."""
+    prev = prev or {}
+    if prev.get('체결 확인 대기'):
+        return prev['체결 확인 대기']
+    snt = prev.get('보낸 점검일') or {}
+    fill = snt.get('체결일')
+    if not snt.get('맞춤') or not fill or prev.get('체결 확인 완료') == fill_key(snt):
+        return None
+    p = {'판정일': snt['asof'], '체결일': fill}
+    if at is not None:
+        return p if at.astimezone(dt.timezone.utc) < fill_cut(fill) else None
+    if not h or not h.get('확인 중'):
+        return None
+    t0 = h.get('처음 보류') or h.get('at')
+    try:
+        return p if dt.datetime.fromisoformat(t0).astimezone(dt.timezone.utc) < fill_cut(fill) else None
+    except Exception:  # noqa: BLE001 — 막힌 시각을 모르면 사람 확인 쪽
+        return p
 
 
 def early_hold(a, now, why):
@@ -693,7 +726,7 @@ def error_hold(a, now, exp, prev0, kind, why):
     set_hold(a, now, kind, why, str(exp))
     if prev0:   # 지난 state를 읽지 못했으면 덮어쓰지 않음
         prev0['판정 오류'] = key
-        p = None if prev0.get('체결 확인 대기') else fill_pending(prev0.get('보낸 점검일'), exp)
+        p = None if prev0.get('체결 확인 대기') else pending_fill(prev0, None, at=now)
         if p:
             prev0['체결 확인 대기'] = p   # 체결 전 '사고팔지 마세요' — 체결일이 지나면 실제 체결 여부 확인 전까지 막음(4차 G)
         write_json(a.out, prev0)
@@ -754,19 +787,29 @@ def main():
     ap.add_argument('--px', default=PX, help='종가 폴더(가상 회차 시험용)')
     ap.add_argument('--notify-dir', default=None, help='주문표 폴더(가상 회차 시험용)')
     ap.add_argument('--accept-board', action='store_true', help='사람이 확인한 뒤에만: 기준 판을 오늘 다시 돌린 마지막 점검일 판으로 바꿈(어긋남 막힘 풀기)')
-    ap.add_argument('--fill-ok', action='store_true', help='사람이 실제 계좌 체결 여부를 확인한 뒤에만: 체결 전 보류 기록(체결 확인 대기)을 풂')
-    ap.add_argument('--fill-missed', action='store_true', help='사람이 실제 계좌에 그 표를 넣지 않았음을 확인했을 때: 체결 확인 대기를 풀고 다음 점검일에 규칙 몫 맞춤표를 냄')
+    ap.add_argument('--fill-ok', action='store_true', help='체결일 종가 확정 뒤, 보낸 표대로 전부 체결됐음을 확인했을 때: 체결 확인 대기를 풂')
+    ap.add_argument('--fill-missed', action='store_true', help='체결일 종가 확정 뒤, 미체결 또는 일부 체결을 확인했을 때: 대기를 풀고 다음 점검일에 규칙 몫 맞춤표를 냄')
     ap.add_argument('--hold', metavar='까닭', help="판정하지 않고 '확인 중' 한 장만(서버에서 경계 사례 시험이 실패했을 때) — 끝 코드 1")
     a = ap.parse_args()
+    acts = [x for x in ('accept_board', 'fill_ok', 'fill_missed', 'hold') if getattr(a, x)]
+    if len(acts) > 1:
+        ap.error('--accept-board·--fill-ok·--fill-missed·--hold는 하나만')
+    if a.print:   # 미리보기는 읽기만 — 상태·보류 기록·알림을 건드리지 않음(아스트라 4차 3-5)
+        if acts:
+            ap.error('--print와 상태를 바꾸는 명령은 함께 쓸 수 없음')
+        a.no_notify = True
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(KST)
     if now.tzinfo is None:
         now = now.replace(tzinfo=KST)
     hold, past = None, False
+    if a.out == STATE and not os.path.exists(a.out) or os.environ.get('JUDGE_STATE_REQUIRED') and not os.path.exists(a.out):
+        early_hold(a, now, '정식 상태 파일(state.json)이 없음 — 마지막으로 보낸 기록을 되살려야 함(전환표·일반 표 모두 내지 않음)')   # 아스트라 4차 2-4
+        return 1
     try:   # 설정·휴장 달력·SPY 종가가 깨져도 조용히 멈추지 않고 '확인 중'(아스트라·네온 12/22 ③)
         cur_doc = json.load(open(a.cur, encoding='utf-8'))
         if cur_doc.get('portfolio_v2'):
             import port_v2 as V
-            closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
+            closed = set(json.load(open(PROJ, encoding='utf-8')).get('usMarketClosed', []))
             if not any(str(d).startswith(str(now.year)) for d in closed):
                 raise ValueError(f'projects.json usMarketClosed에 {now.year}년 휴장일이 없음')
             exp = V.last_confirmed_day(now.astimezone(dt.timezone.utc), closed)
@@ -785,28 +828,33 @@ def main():
             except Exception as e:  # noqa: BLE001
                 early_hold(a, now, f'지난 상태 파일({os.path.basename(a.out)})을 못 읽음({type(e).__name__}) — 사람이 고쳐야 함')
                 return 1
+            if (a.out == STATE or os.environ.get('JUDGE_STATE_REQUIRED')) and prev0.get('v') == 2 and not prev0.get('보낸 점검일') and not prev0.get('기준 판'):
+                early_hold(a, now, '상태 파일에 기준 판과 보낸 기록이 모두 없음 — 사람 확인 필요')
+                return 1
         if last is None:
             early_hold(a, now, 'SPY 종가 파일을 못 읽음')
             return 1
         if a.hold:
             error_hold(a, now, exp, prev0, 'hold', a.hold)
             return 1
-        if a.fill_ok and a.fill_missed:
-            print('--fill-ok(샀음)와 --fill-missed(안 삼)는 하나만')
-            return 1
         if a.fill_ok or a.fill_missed:
-            p0 = prev0.pop('체결 확인 대기', None)
+            p0 = pending_fill(prev0, read_hold(a))
             if p0 is None:
-                print('체결 확인 대기가 없음 — 바꾼 것 없음')
+                print('체결 확인 대기가 없음 — 바꾼 것 없음', file=sys.stderr)
                 return 1
-            if a.fill_missed:   # 안 샀으면 계좌는 옛 판 — 다음 점검일에 규칙 몫으로 한 번에 맞춤(4차 I)
+            if exp.isoformat() < p0['체결일']:   # 체결일 종가가 확정된 뒤에만 실제 체결 여부를 받음(4차 2-2)
+                print(f"{p0['체결일']} 종가가 아직 확정되지 않음 — 체결 결과는 그 뒤에 확인", file=sys.stderr)
+                return 1
+            prev0.pop('체결 확인 대기', None)
+            prev0['체결 확인 완료'] = f"{p0['판정일']}|{p0['체결일']}"   # hold.json에서 같은 대기가 되살아나지 않게
+            if a.fill_missed:   # 안 샀거나 일부만 샀으면 계좌는 옛 판 — 다음 점검일에 규칙 몫으로 한 번에 맞춤(4차 I)
                 t = now.astimezone(KST).strftime('%m/%d %H:%M')
                 prev0['맞춤 대기'] = t
-                prev0['맞춤 까닭'] = f"{p0['판정일']} 표를 계좌에 넣지 않음"
+                prev0['맞춤 까닭'] = f"{p0['판정일']} 표({p0['체결일']} 체결)가 미체결 또는 일부 체결"
                 if prev0.get('확인 중'):
                     prev0['사람 풂'] = t
             write_json(a.out, prev0)
-            print('체결 확인 대기 풂', '(안 삼 — 다음 점검일 맞춤표)' if a.fill_missed else '(샀음)', p0)
+            print('체결 확인 대기 풂', '(미체결·일부 — 다음 점검일 맞춤표)' if a.fill_missed else '(전부 체결)', p0)
             return 0
         try:
             s = judge(asof, px=a.px, cur_path=a.cur)
@@ -834,8 +882,10 @@ def main():
                 why = '마지막으로 보낸 표의 규칙을 알 수 없음'
             elif r_old and r_old != r_new and not ((r_old, r_new) == ('v2', 'v2.1') and st0 and s['asof'] >= st0):
                 why = f'예정하지 않은 규칙 바뀜({r_old} → {r_new})'
+            elif ob.get('규칙') == 'v2.1' and r_new != 'v2.1':
+                why = '이미 받아들인 v2.1 기준 판을 v2로 되돌릴 수 없음'
             else:
-                h = V.holes(pv, dt.date.fromisoformat(since), exp + dt.timedelta(days=1), closed, a.px)   # 마지막 거래일까지 원본 종가
+                h = V.holes(pv, dt.date.fromisoformat(since) - dt.timedelta(days=1), exp + dt.timedelta(days=1), closed, a.px)   # 기준 판 날부터 마지막 거래일까지 원본 종가(4차 3-2)
                 if h:
                     why = V.hole_text(since, h)
             if why:
@@ -878,7 +928,7 @@ def main():
             bad.append(f"판정일 {a.asof}이 확정된 마지막 거래일 {exp}과 다름 — 지난 판정 주문표는 내지 않음(미리보기는 --no-notify)")
         if start == '2026-12-31':   # 이번 전환의 달력(12/31 판정 → 1/4 체결)을 그대로 확인(3차 3-4)
             d31 = dt.date(2026, 12, 31)
-            if '2027-01-01' not in closed or not V.is_week_last(d31, closed) or trading_days(d31 + dt.timedelta(days=1), 0, closed) != dt.date(2027, 1, 4):
+            if d31.isoformat() in closed or '2027-01-01' not in closed or not V.is_week_last(d31, closed) or trading_days(d31 + dt.timedelta(days=1), 0, closed) != dt.date(2027, 1, 4):
                 bad.append('휴장 달력 확인 필요 — 12/31 판정·1/4 체결이 아님(projects.json usMarketClosed)')
         if snt0.get('asof') and snt0['asof'] > today:   # 기준 판 유무와 따로 늘 봄
             bad.append(f"종가 자료가 보낸 점검일({snt0['asof']})보다 앞({today})으로 되돌아감 — 사람 확인 필요")
@@ -956,17 +1006,14 @@ def main():
                 error_hold(a, now, exp, prev0, 'daily-' + type(e).__name__, f'날마다 확인 코드 오류({type(e).__name__}: {str(e)[:120]})')
                 raise
         # 보낸 표의 체결 전에 막혔으면, 체결일이 지난 뒤엔 사람이 실제 체결 여부를 확인할 때까지 막음(3차 2-2 — 안내대로 안 샀으면 계좌는 옛 판)
-        pend = prev0.get('체결 확인 대기')
-        h0 = read_hold(a)
-        if not pend and h0 and h0.get('확인 중') and h0.get('갈래') == 'early' and h0.get('at'):
-            try:   # 설정·상태를 못 읽은 날(early_hold)은 상태 파일을 못 건드림 — 그 '확인 중'이 체결 전이었는지 여기서 봄(4차 H)
-                t0 = dt.datetime.fromisoformat(h0['at'])
-                pend = fill_pending(snt0, V.last_confirmed_day(t0.astimezone(dt.timezone.utc), closed))
-            except Exception:  # noqa: BLE001 — 모르면 막는 쪽
-                pend = {'판정일': snt0.get('asof') or '?', '체결일': snt0.get('체결일') or '0000-00-00'} if snt0.get('맞춤') else None
-        if pend and exp.isoformat() >= pend['체결일']:
-            bad.append(f"{pend['판정일']} 표({pend['체결일']} 종가 체결) 체결 전에 '사고팔지 마세요'가 나갔음 — 실제 계좌 체결 여부 확인 필요"
-                       "(샀으면 --fill-ok, 안 샀으면 --fill-missed)")
+        # 설정·상태를 못 읽은 날·--hold·판정 오류도 같은 원칙 — 보류 기록의 처음 보류 시각이 체결 마감 전이면 대기(4차 G·H·P)
+        pend = pending_fill(prev0, read_hold(a))
+        if pend and fill_closed(now, pend['체결일']):
+            bad.append(f"{pend['판정일']} 표({pend['체결일']} 종가 체결)의 체결 전에 '사고팔지 마세요'가 나갔음 — 실제 계좌 체결 여부 확인 필요. "
+                       "체결일 종가 확정 뒤, 표대로 전부 체결했으면 --fill-ok, 미체결·일부 체결이면 --fill-missed")
+        # 아직 보내지 않은 표인데 체결 마감(동부 16:00)이 이미 지남 — 지나간 종가에 체결하라는 표는 내지 않음(4차 2-3 L)
+        if live_send and s['v2']['점검일'] and s['asof'] == exp.isoformat() and s.get('체결일') and fill_closed(now, s['체결일']) and snt0.get('asof') != s['asof']:
+            bad.append(f"{s['asof']} 표의 체결 시각({s['체결일']} 동부 16:00)이 지남 — 지난 주문표는 내지 않음(사람 확인)")
         # 점검일이거나, 확정된 마지막 거래일이 점검일인데 자료가 늦은 경우 → 내보내기 전 확인. 모르면 막는다.
         if not past and (s['v2']['점검일'] or (V.is_week_last(exp, closed) and (last is None or last < exp))):
             cross = {}
@@ -985,13 +1032,14 @@ def main():
             oks, bad = oks2 + oks, bad2 + bad
         bad = list(dict.fromkeys(bad))
         oks = list(dict.fromkeys(oks))
-        fill = snt0.get('체결일')
-        if not pend and bad and snt0.get('맞춤') and fill and exp.isoformat() < fill:
-            pend = {'판정일': snt0['asof'], '체결일': fill}
-        elif pend and not bad and exp.isoformat() < pend['체결일']:
+        if not pend and bad:
+            pend = pending_fill(prev0, None, at=now)
+        elif pend and not bad and not fill_closed(now, pend['체결일']):
             pend = None   # 체결 전에 풀림 — '확인 끝, 앞서 보낸 표 그대로'가 나감
         if pend:
             s['체결 확인 대기'] = pend
+        if prev0.get('체결 확인 완료') and prev0['체결 확인 완료'] == fill_key(snt0):
+            s['체결 확인 완료'] = prev0['체결 확인 완료']   # 그 표가 바뀔 때까지 들고 감(보류 기록에서 되살아나지 않게)
         s['v2']['확인'] = {'통과': not bad, '확인': oks, '막음': bad}
         if True:
             if bad:
@@ -1143,7 +1191,7 @@ def main():
             put_text(f, txt + '\n')
             print('주문표', f)
     # 표를 먼저 쓰고 상태는 나중(①) — 그 사이 멈추면 다음 회차가 표를 다시 냄(한 장 더 갈 수는 있어도 안 나가지는 않음)
-    if s.get('v') == 2 and (changed or fixed) and not can_send:
+    if s.get('v') == 2 and (changed or fixed or trip_new) and not can_send:
         print('알림을 보낼 수 없는 회차(--no-notify 등) — 보낼 표·확인 끝이 있어 상태 파일·보류 기록을 건드리지 않음')
         return 0
     write_json(a.out, s)

@@ -147,6 +147,41 @@ def pb(hub, ledger):
     return d['date'], [{'id': r[0], 't': [r[0]], 'now': r[at['v']], 'fund': r[at['f']], 'ta': r[at['c']], 'mem': mem(r[0])} for r in d['rows'] if r[at['a']] == 'buy']
 
 
+def top100(hub, ledger):
+    """순위는 시가총액이라 답이 아니다. 화면에 보여 주는 증권가 의견의 평균을 지금 답으로 삼아, 잘 맞힌 증권사만 보거나 최근 바뀐 쪽을 보는 것이 더 나은지 겨룬다."""
+    d = load(hub, 'core/data/analyst_view.json')
+    if not d or not d.get('data'):
+        return None
+    day = d['at'][:10]
+    px = {r['t']: r.get('price') for r in (load(hub, 'fund/index.json') or {}).get('rows') or []}
+    deal, mem, rows = (load(hub, 'core/data/fh_insider.json') or {}).get('data') or {}, memory(hub, day), []
+    score = lambda v: (v['buy'] - v['sell']) / v['n']  # noqa: E731
+    for t, x in sorted(d['data'].items()):
+        a, top, i = x.get('all') or {}, x.get('top') or {}, deal.get(t) or {}
+        if a.get('n', 0) >= 3:                                                    # 의견이 셋도 안 되면 평균이라 할 수 없다
+            rows.append({'id': t, 't': [t], 'now': round(score(a), 3), 'mem': mem(t), 'skill': round(score(top), 3) if top.get('n') else None, 'turn': x.get('chg90'),
+                         'room': round(a['pt'] / px[t] - 1, 3) if a.get('pt') and px.get(t) else None, 'inside': i['buy_n'] - i['sell_n'] if None not in (i.get('buy_n'), i.get('sell_n')) else None})
+    return day, rows
+
+
+def guru(hub, ledger):
+    """분기마다 한 번, 큰손들의 매매가 공시된 뒤. 화면이 앞세우는 '비중 변화의 합'이 지금 답이다. 큰손의 자료가 장부에만 있어 비공개 쪽에 적는다."""
+    at = os.path.join(ledger or '', 'snap/guru13f/data')
+    info = {x.get('sec'): x for x in load(at, 'stats.json') or []} if ledger else {}
+    if not info.get('brief') or not info.get('info'):
+        return None
+    best = {f['id'] for f in info['info']['firms'] if f['rank'] <= 10}
+    day, mem, rows = info['brief']['filed'], memory(hub, '9'), []             # 공시는 석 달 전 것이라도 적는 날의 기억으로 본다
+    for s in load(at, 'stocks.json') or []:
+        step = {f: h[-1] - h[-2] for f, h in s['h'].items() if len(h) > 1}
+        act = {f: a for f, a in s['a'].items() if a and a[-1] in 'NARS'}
+        if s.get('px') and len(act) >= 3:
+            buy = [f for f, a in act.items() if a[-1] in 'NA']
+            rows.append({'id': s['k'].replace('.', '-'), 't': [s['k'].replace('.', '-')], 'now': round(sum(step.values()), 3), 'mem': mem(s['k']), 'count': 2 * len(buy) - len(act),
+                         'fresh': sum(act[f][-1] == 'N' for f in buy), 'skill': round(sum(step[f] for f in act if f in best and f in step), 3), 'again': sum(len(act[f]) > 1 and act[f][-2] in 'NA' for f in buy)})
+    return day, rows
+
+
 def wealth(hub, ledger):
     """비공개. 계좌마다의 마지막 판단을 회사별로 모은다. 집계 폴더(all)와 가장 새 판단보다 아흐레 넘게 묵은 판단은 뺀다."""
     if not ledger:
@@ -250,8 +285,10 @@ APPS = {
     'ports': dict(name='추천 포트', what='담은 회사의 비중', read=ports, how='weight', k=4, span=40, late=12),
     'chart': dict(name='차트', what='매수·매도 판정', read=chart, how='rise', k=15, span=20, late=5),
     'pb': dict(name='석스 콜·타점·펀더멘털 저울', what='뇌 기억을 더한 순서', read=pb, how='rise', k=10, span=60, late=5),
+    'top100': dict(name='기업 TOP100', what='증권가 의견을 보는 법', read=top100, how='rise', k=10, span=60, late=9),
     'stance': dict(name='대세 협의체', what='시장 방향', read=stance, how='time', k=1, span=10, late=5),
     'criteria': dict(name='판단 기준', what='안전층에서 나오고 들어가는 때', read=criteria, how='time', k=1, span=10, late=5, guard=True),
     'wind': dict(name='증시 풍향계', what='시장 점수', read=wind, how='time', k=1, span=10, late=5),
+    'guru': dict(name='구루들의 생각', what='큰손이 산 회사의 순서', read=guru, how='rise', k=10, span=60, late=140, private=True),
     'wealth': dict(name='자산관리사', what='회사별 판단', read=wealth, how='rise', k=4, span=40, late=9, guard=True, private=True),
 }

@@ -80,7 +80,7 @@ def c_fresh(L, H, now, out):
 def c_slots(H, out):
     try:
         r = subprocess.run([sys.executable, os.path.join(H, 'core/tools/slot_audit.py'), '--days', '2', '--hub', H],
-                           capture_output=True, text=True, timeout=300)
+                           capture_output=True, text=True, timeout=180)   # 12/25: cycle_watch가 이 도구를 240초에 끊는다 — 그보다 짧아야 나머지 점검이라도 남음
         txt = r.stdout
     except Exception as e:
         gap(out, 'slots:error', f'slot_audit 실행 실패 {type(e).__name__}', 'slot_audit.py 고침')
