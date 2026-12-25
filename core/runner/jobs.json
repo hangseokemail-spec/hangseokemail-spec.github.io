@@ -18244,16 +18244,17 @@
   {
    "name": "brain-gate-backtest-1225",
    "lane": "slow",
+      "own_clone": "long",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
-   "once": "2026-12-25T14:30",
-   "once_until": "2026-12-25T20:00",
+   "once": "2026-12-25T17:45",
+   "once_until": "2026-12-25T19:30",
    "nice": 15,
    "mem_mb": 500,
    "mem_src": "추정(밤 재생 90MB × 4 병렬 + 여유)",
-   "timeout_min": 180,
+   "timeout_min": 32,
    "cmd": [
-    "mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && for c in now days2 shadow1 nobasket; do timeout 170m python3 core/thesis/gate_backtest.py run --cfg $c --out core/b/results/2026-12-25/brain-gate-$c.json > core/b/results/2026-12-25/brain-gate-$c.log 2>&1 & done; wait; python3 core/thesis/gate_backtest.py report core/b/results/2026-12-25/brain-gate-now.json core/b/results/2026-12-25/brain-gate-days2.json core/b/results/2026-12-25/brain-gate-shadow1.json core/b/results/2026-12-25/brain-gate-nobasket.json --md core/b/results/2026-12-25/brain-gate-backtest.md --json core/b/results/2026-12-25/brain-gate-backtest.json"
+    "mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && for c in now days2 shadow1 nobasket; do timeout 26m python3 core/thesis/gate_backtest.py run --cfg $c --step 4 --out core/b/results/2026-12-25/brain-gate-$c.json > core/b/results/2026-12-25/brain-gate-$c.log 2>&1 & done; wait; python3 core/thesis/gate_backtest.py report core/b/results/2026-12-25/brain-gate-now.json core/b/results/2026-12-25/brain-gate-days2.json core/b/results/2026-12-25/brain-gate-shadow1.json core/b/results/2026-12-25/brain-gate-nobasket.json --md core/b/results/2026-12-25/brain-gate-backtest.md --json core/b/results/2026-12-25/brain-gate-backtest.json"
    ],
    "commit": {
     "paths": [
@@ -18264,11 +18265,11 @@
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger", "own": "long"
     }
    ],
    "where_why": "공동 풀(시세·customs 등)이 서버에만 — 코드만(토큰 0). 실제 core/thesis/memory는 안 건드림(임시 폴더)",
-   "note": "a-takeover 가중치 조절 전담 12/25: 문턱 조합 4개를 2025-06-01~2026-12-20 하루씩 병렬. 15일마다 중간 저장."
+   "note": "a-takeover 가중치 조절 전담 12/25: 문턱 조합 4개를 2025-06-01~2026-12-20 하루씩 병렬. 15일마다 중간 저장. 17:40 다시 잡음: 14:30 칸이 허브·장부 공용 사본 잠금을 못 잡아 안 돎 → long 사본, 4일 간격, 26분(18:20 fund-heard 전에 끝)."
   },
   {
    "name": "prices-swap-test",
