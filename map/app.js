@@ -11,7 +11,7 @@ function toMap(o) {
     const a = { n: n.short, v: n.vert, full: n.name, s: n.stage, no: n.no, id: n.id, does: n.q, one: n.one, now: n.now, calc: n.calc, weak: n.weak, judge: n.judge, changed: n.changed, pending: n.pending, url: n.url, all: n.weight.all, goal: n.weight.goal, end: n.id === 'acct' ? 1 : 0, in: [], from: [], cut: [] };
     o.edges.filter(e => e.t === n.id && !e.back).forEach(e => {
       const ok = e.st === 'ok' ? 1 : 0, f = byId[e.f];
-      if (f.kind === 'mat' && (LIVE.includes(e.r) || e.r === '화면')) ms(e.f).forEach(m => { a.in.push([m, ok, e.r === '화면' ? 1 : 0]); got[i].add(m); });
+      if (f.kind === 'mat' && (LIVE.includes(e.r) || e.r === '화면')) ms(e.f).forEach(m => { a.in.push([m, ok, e.r === '화면' ? 1 : 0, e.thin ? 1 : 0]); got[i].add(m); });
       else if (f.kind === 'app' && LIVE.includes(e.r) && f.idx < i) { const k = [...got[f.idx]]; if (k.length) a.from.push([f.idx, k, ok, e.thin ? 1 : 0]); k.forEach(m => got[i].add(m)); }
     });
     return a;

@@ -12,7 +12,7 @@ const j = (w, a, b) => w + (jong(w) ? a : b);
 const cell = A.map(() => Array(N).fill(null));
 A.forEach((a, i) => {
   const put = (m, v) => { const o = cell[i][m]; if (!o || v.ok > o.ok || (v.ok === o.ok && (!v.show && o.show || v.thin < o.thin || (v.thin === o.thin && v.path.length < o.path.length)))) cell[i][m] = v; };
-  (a.in || []).forEach(([m, ok, show]) => put(m, { show, via: 0, ok, thin: 0, at: -1, path: [], bad: ok ? -1 : 0 }));
+  (a.in || []).forEach(([m, ok, show, thin]) => put(m, { show, via: 0, ok, thin: thin ? 1 : 0, at: thin ? 0 : -1, path: [], bad: ok ? -1 : 0 }));
   (a.from || []).forEach(([p, ms, ok, th]) => ms.forEach(m => {
     const s = cell[p][m]; if (!s) throw Error(`${a.n}: ${A[p].n}에 ${D.mats[m]}이 없습니다`);
     put(m, { via: 1, ok: s.ok && ok ? 1 : 0, thin: s.thin || th ? 1 : 0, at: s.thin ? s.at : th ? s.path.length : -1, path: [...s.path, p], bad: !s.ok ? s.bad : ok ? -1 : s.path.length + 1 });
@@ -90,13 +90,13 @@ function routes(box, cols, { flip, f, on, plain }) {
   // 자료 이름 자리, 앱 이름 자리
   const la = flip ? (longM + .3) * f * 1.2 * K + 14 + f * .75 : pad + (longM + .5) * f * K * .97 + 14;
   const lb = flip ? pad + (longA + 1.7) * f * .93 * K + 16 : plain ? 0 : (f * 2.85 + longA * f * 1.24) * K + 22;
-  const endA = flip ? Math.max(76, 74 * K) : plain ? 92 : Math.min(Math.max(190, W * .165), 380);
-  const mg = plain ? 66 : flip ? Math.max(46, L * .07) : Math.max(84, W * .085);
+  const endA = flip ? Math.max(76, 74 * K) : plain ? (L < 360 ? 80 : 92) : Math.min(Math.max(190, W * .165), 380);
+  const mg = plain ? (L < 360 ? 40 : 66) : flip ? Math.max(46, L * .07) : Math.max(84, W * .085);
   const a0 = la, a1 = L - endA - mg, sg = plain ? 0 : flip ? .35 : .55, st = Math.max(...cols.map(c => c.s));
   const pit = (a1 - a0) / (cols.length + sg * (st + 1));
   const ca = i => a0 + pit * (i + .5 + sg * (cols[i].s + .5));
   const rh = (C - lb - (flip ? pad : 6)) / N, cb = m => lb + rh * (m + .5);
-  const t = Math.min(Math.max(rh * .17, 8), 15), r = Math.min(pit * .36, rh * .3, 19);
+  const t = Math.min(Math.max(rh * .17, 6), 15), r = Math.max(Math.min(pit * .36, rh * .3, 19), Math.min(8, pit * .45));
   const T = Math.min(rh * (flip ? .74 : .66), 74), bMid = flip ? C / 2 : lb + (C - lb) / 2, tb = m => bMid + (m - (N - 1) / 2) * T;
   const aE = L - endA, notch = plain ? 18 : flip ? 18 : 34;
 
@@ -445,7 +445,8 @@ function render() {
     loop(map, f);
   } else if (state.view === 'way') {
     const l = state.line != null ? line[state.line] : null, g = by('ok'), th = by('thin'), ct = by('cut');
-    if (!l) say(th.length ? '글은 요약으로만 계좌에 닿습니다' : '자료가 계좌까지 닿는 길', `계좌까지 굵게 닿는 자료는 ${NUM[N]} 가운데 <b>${g.map(x => x.n).join(', ')}</b>뿐입니다.${lost ? ` <b>확인 못 한 연결 ${lost}곳.</b>` : ''}${th.length ? ` ${NUM[th.length]}은 요약이나 신호만 전해집니다.` : ''}`);
+    const names = v => v.map(x => esc(x.n)).join(', ');
+    if (!l) say(th.some(x => x.m === 0) ? '글은 요약으로만 계좌에 닿습니다' : `${NUM[N]} 중 ${NUM[g.length]}${jong(NUM[g.length]) ? "이" : "가"} 계좌에 닿습니다`, `${th.length ? `<b>${names(th)}</b>${jong(th[th.length - 1].n) ? '은' : '는'} 요약이나 신호만 전해집니다.` : ''}${ct.length ? ` <b>${names(ct)}</b>${jong(ct[ct.length - 1].n) ? '은' : '는'} 계좌에 닿지 않습니다.` : ''}${lost ? ` <b>확인 못 한 연결 ${lost}곳.</b>` : ''}`);
     else say(`${esc(l.n)}: ${l.reach === 'cut' ? `${A[l.end].full}에서 끊깁니다` : l.reach === 'ok' ? `앱 ${l.col.length}곳에 쓰입니다` : `${A[l.full].full}까지만 제대로 갑니다`}`, `쓰는 앱: ${l.col.filter(i => !cell[i][l.m].thin).map(i => A[i].n).join(', ')}.${l.col.some(i => cell[i][l.m].thin) ? ` 약하게 닿는 앱: ${l.col.filter(i => cell[i][l.m].thin).map(i => A[i].n).join(', ')}.` : ''}`);
     key(['direct', 'via', 'show', 'none', 'thin', 'stop', 'fix', 'half', ...unk]);
     if (mode === 'p') {
