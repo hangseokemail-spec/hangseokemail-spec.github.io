@@ -1,17 +1,19 @@
 {
- "at": "2026-12-25T09:09+09:00",
+ "at": "2026-12-25T10:05+09:00",
  "prints_at": "2026-12-25T09:09+09:00",
  "prints_fresh": true,
  "jobs": 42,
  "bad": 0,
- "warn": 1,
+ "warn": 2,
  "items": [
   {
    "job": "grok",
-   "state": "정상",
+   "state": "주의",
    "copies": [],
    "problems": [],
-   "warns": [],
+   "warns": [
+    "허브 문서 없음: core/grok/score.json"
+   ],
    "notes": []
   },
   {
