@@ -175,3 +175,4 @@ em{flex:none}
 body.tall .nowg{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}body.phone .nowg{grid-template-columns:1fr;height:auto}body.tall .ipan,body.phone .ipan{order:-1;border-left:0;padding:0;overflow:visible}body.tall .ipan>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 28px}body.tall .bd{gap:14px 24px;min-height:560px}
 @media(max-width:599px){.bd{grid-template-columns:1fr;grid-template-rows:none}.bd section[class]{grid-column:1;grid-row:auto}.bd section>div{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.nt span{white-space:normal}.nt{padding:.3em .5em}body.tall .nowg{height:auto}body.tall .bd{gap:12px 14px}body.phone .nt span{white-space:nowrap}}
+@media(max-width:360px){.bd section>div{grid-template-columns:1fr}.nt{padding:.45em .7em}}
