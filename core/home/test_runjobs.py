@@ -32,7 +32,7 @@ def main():
     sh('git', 'init', '-q', '--bare', '-b', 'main', origin)
     sh('git', '-C', origin, 'config', 'uploadpack.allowFilter', 'true')
     for d in ('core/tools', 'core/home'):
-        shutil.copytree(os.path.join(HUB, d), os.path.join(seed, d), ignore=shutil.ignore_patterns('__pycache__', 'probe_out', 'run'))
+        shutil.copytree(os.path.join(HUB, d), os.path.join(seed, d), ignore=shutil.ignore_patterns('__pycache__', 'probe_out', 'run', 'alive', 'plan.json'))
     for d in ('core/claims', 'core/runner', 'data', 'core/home/run'):
         os.makedirs(os.path.join(seed, d), exist_ok=True)
         open(os.path.join(seed, d, '.keep'), 'w').close()
