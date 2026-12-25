@@ -27,7 +27,7 @@ def at(s):
 
 
 def verdict(sess, **st):
-    return {'sess': sess, 'by': 'fable', 'at': sess, 'seats': {'gpt': '참석'}, 'stance_used': '대세 협의체의 답은 중립이고 구성을 지키는 판단과 맞는다.', 'ports': [
+    return {'sess': sess, 'by': 'fable', 'at': sess, 'seats': {'gpt': '참석'}, 'first': dict.fromkeys(('공격', '방어', '노후', '올라운드'), '유지'), 'stance_used': '대세 협의체의 답은 중립이고 구성을 지키는 판단과 맞는다.', 'ports': [
         {'port': k, 'stance': st.get(k, '유지'), 'new': '새로 나온 것이 없다.', 'why': '이익 전망이 그대로이고 넣은 이유를 깨는 소식이 나오지 않았다. 지금 구성을 지킨다.',
          'watch': '이익 전망이 내려가면 다시 본다.', 'src': ['시험 자료 12/24'], 'split': []} for k in ('공격', '방어', '노후', '올라운드')]}
 
@@ -52,6 +52,10 @@ for what, edit in (('빠진 포트', lambda v: v['ports'].pop()), ('없는 결�
     v = verdict('2026-12-24')
     edit(v)
     ok(D.verdict_errors(v, '2026-12-24'), what + '은 막아야 함')
+v = verdict('2026-12-28')
+ok(D.verdict_errors(v, '2026-12-28') == [], '처음 의견을 적은 판단')
+v.pop('first')
+ok(D.verdict_errors(v, '2026-12-28'), '다른 의견을 보기 전의 답이 없으면 막음')
 ok(D.verdict_errors(None, '2026-12-24') and D.verdict_errors({'ports': 'x'}, '2026-12-24'), '깨진 파일')
 
 # 달라진 칸

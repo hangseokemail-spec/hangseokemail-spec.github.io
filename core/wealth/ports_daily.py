@@ -218,7 +218,9 @@ def make_pack(L, hub, sess, t, old_pub):
     return out
 
 
-FRAME = {'sess': '', 'by': 'fable|opus', 'seats': {'gpt': '참석|미도착'}, 'stance_used': '대세 협의체의 답을 반영했는지와 그 이유 한두 문장',
+FIRST_FROM = '2026-12-28'   # 이 종가 판단부터 first가 필수(12/25 10:50 석스님 — 셋이 따로 의견을 내고 페이블이 정한다)
+FRAME = {'sess': '', 'by': 'fable|opus', 'seats': {'gpt': '참석|미도착', 'gemini': '참석|미도착'},
+         'first': {k: '다른 의견을 열기 전에 고른 답(유지|토요 안건|급한 회의)' for k in ('공격', '방어', '노후', '올라운드')}, 'stance_used': '대세 협의체의 답을 반영했는지와 그 이유 한두 문장',
          'ports': [{'port': '공격|방어|노후|올라운드', 'stance': '유지|토요 안건|급한 회의', 'new': '지난번 판단 뒤 새로 나온 것 한 문장(없으면 "새로 나온 것이 없다")',
                     'why': '그래서 왜 그대로 두나, 또는 왜 회의에 올리나 — 두세 문장', 'watch': '이 판단이 바뀌는 때 한 문장',
                     'src': ['근거 자료 이름과 날짜'], 'split': [{'who': '아스트라', 'say': '그 자리의 의견', 'why': '그 근거', 'not_taken': '채택하지 않은 이유'}]}]}
@@ -230,10 +232,10 @@ ORDER = ('보는 순서: ① 추세와 최근 흐름, 돈이 몰리는 곳 ② �
          '과거는 비슷한 거시 상황에서 사람들이 어떻게 움직였는지를 볼 때만 끌어온다. 방어와 노후는 목적(덜 떨어지기, 연금)을 먼저 본다.')
 
 
-def gpt_prompt(pack):
+def seat_prompt(pack, seat='아스트라(로직 반론)'):
     sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
     import motto
-    return ('너는 추천 포트 넷을 매일 아침 다시 보는 자리의 아스트라(로직 반론)다. ' + motto.guide('ports')
+    return (f'너는 추천 포트 넷을 매일 아침 다시 보는 자리의 {seat}다. ' + motto.guide('ports')
             + '\n\n포트마다 유지 / 토요 안건(지금은 두고 토요일 협의체에서 다시 논의) / 급한 회의(토요일까지 기다리면 손해가 분명한 새 사실) 가운데 하나를 고르고, '
             '근거에서 결론으로 건너뛴 곳과 이미 가격에 반영된 것을 짚는다. 가격만으로 판다 금지, 현금 권고 금지. ' + ORDER + ' ' + PC.STANCE_ASK + ' JSON만 답한다:\n'
             + json.dumps({'stance_used': '', 'ports': [{'port': '', 'stance': '', 'why': '두 문장', 'risk': '틀릴 조건'}]}, ensure_ascii=False)
@@ -246,13 +248,13 @@ def task_body(sess, title, api=False):
             + ('- 실행: API\n' if api else '') +
             f"- 상한: 웹 검색 4회 · 15분 · 계정 B 사용량 약 2% 안\n- 참조(비공개 장부): `{rel}/pack.json`\n"
             f"- 할 일: `core/future/MOTTO.md`와 JUDGE.md 14절 '매일 아침 다시 보기'를 읽는다. 장부 `{rel}/pack.json`(미국 {sess} 종가로 다시 잰 근거 9칸·달라진 칸·"
-            f"종목 등락·이익 추정·빼는 조건·새 소식·실적 일정)과 `wealth/council-out/daily-{sess}-gpt.gpt.json`(아스트라 의견 — 없으면 5분만 기다리고 '미도착'으로)을 읽고 "
+            f"종목 등락·이익 추정·빼는 조건·새 소식·실적 일정)**만 먼저 읽고 네 답을 first에 정해 둔 다음**, `wealth/council-out/daily-{sess}-gpt.gpt.json`(아스트라)과 `wealth/council-out/daily-{sess}-gem.gemini.json`(네온) 의견을 연다(없으면 5분만 기다리고 '미도착'으로). "
             f"포트 넷마다 하나를 정해 `{rel}/verdict.json` **한 파일만** 쓴다. 이미 있으면 아무것도 하지 않고 끝낸다. 틀: {json.dumps({**FRAME, 'sess': sess}, ensure_ascii=False)}\n"
             "  - **유지**: 새로 나온 것이 넣은 이유를 깨지 않는다. **토요 안건**: 지금은 두지만 토요일 협의체가 다시 봐야 한다. "
             "**급한 회의**: 토요일까지 기다리면 손해가 분명한 새 사실(회사 전망 하향, 규제 확정, 사고)이 나왔다 — 서버가 그날 협의체를 연다. 이 자리에서 구성과 비중은 바꾸지 않는다.\n"
             f"  - {ORDER}\n  - {PC.STANCE_ASK} 자리는 stance_used다. 화면에 그대로 나온다.\n"
             "  - 지난번 판단(last_time)을 베끼지 않는다. 새 종가와 새 소식을 보고 다시 쓰되, 새로 나온 것이 없으면 없다고 쓴다. 큰 소식은 원문을 웹에서 한 번 확인한다. 숫자는 pack이나 원문에 있는 것만.\n"
-            "  - 아스트라 의견이 결정과 다르면 split을 채운다. 비면 빈 목록.\n"
+            "  - 아스트라나 네온의 의견이 결정과 다르면 split을 채운다. 비면 빈 목록. first와 최종 답이 다르면 무엇을 듣고 바꿨는지 why에 적는다.\n"
             "  - 글은 브리프 화면에 그대로 나온다: 경제지 말투, 처음 보는 사람이 알아듣는 말, 회사 이름 옆에 티커, 칸·방아쇠 번호(P9 등) 금지, 계좌나 석스님 보유 이야기 금지.\n"
             f"  - 올리기 전에 `python3 core/wealth/ports_daily.py check --ledger <장부> --hub . --sess {sess}` 통과. 올리면 서버가 화면에 싣는다.\n"
             "- 지킬 것: 이 일감과 결과 편지에 티커·비중을 쓰지 않는다. 공개 파일은 건드리지 않는다.\n")
@@ -266,6 +268,10 @@ def verdict_errors(v, sess):
         bad.append('sess가 기준 종가 날짜와 다름')
     if not str(v.get('by') or '').strip():
         bad.append('by(누가 판단했나)가 비었음')
+    if sess >= FIRST_FROM:
+        f1 = v.get('first')
+        if not isinstance(f1, dict) or any(f1.get(k) not in STANCE for k in PC.PORTS):
+            bad.append('first(다른 의견을 보기 전에 고른 답)가 포트마다 없음')
     su = v.get('stance_used')
     if not isinstance(su, str) or not 15 <= len(su.strip()) <= 260:
         bad.append('stance_used(대세 협의체의 답을 반영했나와 이유)가 15~260자가 아님')
@@ -325,6 +331,15 @@ def hand_on(L, hub, sess, rows, t):
     return True
 
 
+def seat_ask(hub, sess, pack):
+    """그록이 토요일 04시 본판에서 읽는 공개 물음 — 목적과 종목만(비중·보유 없음). 우리 판단은 싣지 않는다(끌려가지 않게)."""
+    ports = [{'port': p['port'], 'purpose': p['ruler'], 'tickers': [f['t'] for f in p['fund']]} for p in pack.get('ports') or []]
+    if len(ports) == len(PC.PORTS):
+        B.write(os.path.join(hub, 'core', 'wealth', 'ports', 'seat_ask.json'), {
+            'v': 1, 'about': '추천 포트 협의체에 참고 의견을 내는 AI가 읽는 물음(답하는 법은 core/grok/ORDERS.md). 공개 모델 포트이고 누구의 보유도 아님',
+            'sess': sess, 'ports': ports}, mode=0o644)
+
+
 def publish(L, hub, sess, v, t):
     d = ddir(L, sess)
     pack = B.load(os.path.join(d, 'pack.json'), {}) or {}
@@ -344,6 +359,7 @@ def publish(L, hub, sess, v, t):
            'stance': {**{k: ((pack.get('market') or {}).get('stance') or {}).get(k) for k in ('direction', 'at', 'expired')}, 'used': v.get('stance_used')}, 'ports': rows, 'next': nxt, 'closed': closed}
     hand_on(L, hub, sess, rows, t)
     B.write(pub_path(hub), doc, mode=0o644)
+    seat_ask(hub, sess, pack)
     print(f'{sess}: 화면에 실음 · 유지 {sum(x["stance"] == "유지" for x in rows)} · 토요 안건 {sum(x["stance"] == "토요 안건" for x in rows)} · 급한 회의 {sum(x["stance"] == "급한 회의" for x in rows)}')
 
 
@@ -394,8 +410,9 @@ def tick(L, hub, t=None, est=True):
         subprocess.run([sys.executable, os.path.join(HERE, 'ports_track.py'), 'run', '--ledger', L, '--hub', hub, '--dry'], check=True)
         pack = make_pack(L, hub, sess, t, old)
         B.write(os.path.join(d, 'pack.json'), pack, mode=0o644)
-        B.write(os.path.join(L, 'wealth', 'council-req', f'daily-{sess}-gpt.json'),
-                {'id': f'daily-{sess}-gpt', 'to': 'gpt', 'kind': 'council', 'want': 'json', 'prompt': gpt_prompt(pack)}, mode=0o644)
+        for tail, to, seat in (('gpt', 'gpt', '아스트라(로직 반론)'), ('gem', 'gemini', '네온(매크로와 과거 사례)')):
+            B.write(os.path.join(L, 'wealth', 'council-req', f'daily-{sess}-{tail}.json'),
+                    {'id': f'daily-{sess}-{tail}', 'to': to, 'kind': 'council', 'want': 'json', 'prompt': seat_prompt(pack, seat)}, mode=0o644)
         title = f'추천 포트 아침 판단 {sess}'
         B.task_file(hub, 'b', title, task_body(sess, title), t)
         B.write(ap, {'sess': sess, 'at': B.stamp(t)}, mode=0o644)

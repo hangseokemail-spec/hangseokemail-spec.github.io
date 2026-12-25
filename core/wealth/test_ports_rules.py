@@ -183,13 +183,15 @@ def t_council():
     ok(PC.agenda(r[0])[0]['head'] == '교체 검토', 'P9 둘 이상 → 안건 맨 앞 교체 검토')
     PC.ask(L, hub, key, t)
     ok(os.path.exists(os.path.join(L, 'wealth', 'council-req', f"ports-{key.replace('-', '').lower()}-gem.json")), '제미나이 자리 요청(장부)')
-    mreq = glob.glob(os.path.join(hub, 'core', 'agents', 'tasks', 'req', '*-muse.json'))
-    ok(mreq and '"w"' not in open(mreq[0]).read(), '뮤즈 요청엔 비중 없음')
+    mreq = open(os.path.join(PC.cdir(L, key), 'ask_muse.txt')).read()
+    ok('AAA' in mreq and '%)' not in mreq, '뮤즈에게 보낼 글엔 종목만, 비중 없음')
+    asked = {os.path.basename(f) for f in glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md'))}
+    ok(len(asked) == 2 and not any('AAA' in open(os.path.join(hub, 'core', 'b', 'inbox', f)).read() for f in asked), '페이블 의견·다른 AI 의견 일감(티커 없음)')
     PC.tick(L, hub, t=t + dt.timedelta(days=8))
-    inbox = glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md'))
+    inbox = [f for f in glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md')) if '협의체-결정' in f]
     ok(len(inbox) == 1 and '모델: top' in open(inbox[0]).read() and 'AAA' not in open(inbox[0]).read(), '마감 뒤 결정 일감(top, 티커 없음)')
     seats = [json.load(open(f))['state'] for f in glob.glob(os.path.join(PC.cdir(L, key), 'seat_*.json'))]
-    ok(seats.count('불참') == 3, '안 온 자리는 불참')
+    ok(seats.count('불참') == 6, '안 온 자리는 불참')
     shutil.rmtree(hub); shutil.rmtree(L)
 
 

@@ -14346,6 +14346,7 @@
     {
      "paths": [
       "core/b/inbox",
+      "core/signal/hq/inbox",
       "core/wealth/ports/council.json",
       "core/seokonomy/week"
      ],
@@ -14354,7 +14355,8 @@
     {
      "checkout": "{tmp}/ledger",
      "paths": [
-      "wealth/ports/council"
+      "wealth/ports/council",
+      "wealth/council-req"
      ],
      "message": "추천 포트 협의체 자리 의견·안건 순서·반영 뼈대 {kst_date} {kst_hm}(서버 wealth-ports-council)"
     }
