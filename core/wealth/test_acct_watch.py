@@ -100,6 +100,15 @@ ok('같은 실적으로 두 번 열지 않음', scan(L, H, at(12, 10), [E1]) is 
 q = [B.load(f) for f in glob.glob(L + '/wealth/council-req/*.json')]
 ok('아스트라와 네온에게 물음', sorted(x['to'] for x in q) == ['gemini', 'gpt'])
 
+Ls, Hs = world()
+sc_ = {'made': at(12, 8).isoformat(), 'src': {'finviz': {'ok': True}, 'fund': {'ok': False}}, 'profiles': {'core': {'name': '시험', 'accounts': ['a1'], 'names': [{'t': f'X{i}', 's': 90 - i, 'steady': 1.0} for i in range(20)]}}, 'rows': {f'X{i}': {'ko': '회사', 'axes': {'moat': 1}, 'words': None} for i in range(20)}, 'held': {'core': {'AAA': {'rank': 8}}}, 'apps': {'names': [{'t': 'X3', 'said': [{'app': 'ta', 'say': '사도 됨'}]}]}}
+B.write(W.p(Ls, 'scout.json'), sc_)
+scan(Ls, Hs, T0, [E1])
+d_ = B.load(W.p(Ls, 'meet', A.meetings(Ls)[0]['key'], 'dossier.json'))
+ok('회의 자료에 그 계좌의 후보 명단이 저절로 붙음', [x['t'] for x in d_['scout']['accounts']['a1']['names']] == [f'X{i}' for i in range(W.SCOUT_N)] and d_['scout']['accounts']['a1']['held']['AAA']['rank'] == 8 and d_['scout']['apps'] == [['X3', [['ta', '사도 됨']]]] and any('fund' in x for x in d_['bad']), d_['scout'])
+ok('명단이 없는 계좌에는 붙이지 않고 없다고도 하지 않음', W.scouted(Ls, ['a2'], T0) == (None, []))
+ok('낡았거나 깨진 명단은 붙이지 않고 못 읽었다고 적음', all(x is None and y for x, y in (W.scouted(Ls, ['a1'], at(15, 8)), W.scouted(L, ['a1'], T0))))
+
 Ld, Hd = world()
 hd_ = B.load(Ld + '/wealth/db/holdings.json')
 B.write(Ld + '/wealth/db/holdings.json', {'accounts': {**hd_['accounts'], 'a1': {'holdings': [{'ticker': 'AAA'}], 'cash': {}}}})

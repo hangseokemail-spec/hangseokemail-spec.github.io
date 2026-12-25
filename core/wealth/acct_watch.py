@@ -398,10 +398,32 @@ RULES = """석스님 기준(어기면 반영되지 않는다)
 - 평소 주식 100%. 대세 하락이나 쇼크가 사실로 확인된 때만 현금 25~35%(cash_kind 대세 하락). 팔 때는 전부 또는 절반을 한 번에. 살 때는 첫 몫으로 최종의 절반을 사는 것이 석스님의 기본이다(cash_kind 나눠 사기, 남은 몫을 정할 날 rest_on). 한 번에 다 사는 추천이면 그 이유를 size에 적는다.
 - 스무 거래일 안에 산 것을 팔거나 판 것을 다시 사려면 처음 이유의 무엇이 사실로 틀렸는지 있어야 한다.
 - 계좌의 목적(목표·기간·견딜 하락·담을 수 있는 것)에 맞춘다. asked가 false인 항목은 아직 석스님께 여쭙지 못한 짐작이니 그것에 기대어 위험을 키우지 않는다.
+- 후보 명단(scout)은 숫자로 추린 읽어 볼 회사일 뿐 추천이 아니다. 점수의 순서로 고르지 말고, 바꾸거나 첫 추천이면 지금 담은 회사와 견주어 더 나은 곳이 있는지 원문으로 확인한다.
 - 다른 앱의 답은 자료일 뿐이다. 답이 바뀌었다는 사실만으로 추천을 바꾸지 않는다. 바꾸지 않는 것도 이유가 있어야 한다.
 - 자료 맨 위의 bad는 확인되지 않은 자료다. 소식이 없는 것으로 치지 않고, 그것이 답을 바꿀 수 있으면 보류한다.
 - news의 sure가 소문인 것은 아직 확인되지 않았다. 그것만으로 추천을 바꾸지 않는다.
 - 바꾸거나 첫 추천이면 이유는 이 계좌의 목표에 견줘 왜 필요한지부터 적는다."""
+
+
+SCOUT_N, SCOUT_H = 15, 50      # 계좌마다 붙일 후보 수 · 명단이 이보다(시간) 오래되면 붙이지 않음(매일 09:30에 새로 만듦)
+
+
+def scouted(L, accounts, now):
+    """매일 뽑는 후보 명단(scout.py) → (계좌마다 읽어 볼 회사와 지금 가진 회사의 자리, 못 읽은 까닭). 명단이 있는 계좌(미국 개별)만. 추천이 아니라 읽어 볼 회사이고, 다른 앱의 답은 점수와 따로 둔다."""
+    s = B.load(p(L, 'scout.json'))
+    try:
+        if now - ts(s['made']) > dt.timedelta(hours=SCOUT_H):
+            return None, ['후보 명단(scout.json)이 이틀 넘게 새로 나오지 않음']
+        out = {}
+        for k, x in s['profiles'].items():
+            for a in set(x['accounts']) & set(accounts):
+                rows = [{'t': n['t'], 'score': n['s'], 'steady': n.get('steady'), **{c: s['rows'][n['t']].get(c) for c in ('ko', 'industry', 'axes', 'good', 'bad', 'fund')},
+                         'texts': {c: (s['rows'][n['t']].get('words') or {}).get(c) for c in ('n', 'surged', 'bull', 'bear')}} for n in x['names'][:SCOUT_N]]
+                out[a] = {'why': x['name'], 'names': rows, 'held': (s.get('held') or {}).get(k) or {}}
+        lost = [f'후보 명단이 못 읽은 원천: {n}' for n, v in s['src'].items() if not v.get('ok')]
+        return ({'made': s['made'], 'accounts': out, 'apps': [[n['t'], [[v.get('app'), v.get('say')] for v in n.get('said') or []]] for n in (s.get('apps') or {}).get('names') or []]} if out else None), lost if out else []
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None, ['후보 명단(scout.json)을 읽지 못함']
 
 
 def dossier(L, hub, accounts, sig, now, ctx, bad):
@@ -425,7 +447,8 @@ def dossier(L, hub, accounts, sig, now, ctx, bad):
             bad = bad + ['다른 앱의 자료를 읽지 못함']
     except (OSError, subprocess.TimeoutExpired):
         bad = bad + ['다른 앱의 자료를 읽지 못함']
-    return {'bad': bad, 'at': B.stamp(now), 'accounts': out, 'signals': sig, 'news': told, 'irp_safe': P.get('irp_safe') or {}, 'ports': [{'port': x['port'], 'holdings': [[h['ticker'], h['weight']] for h in x['holdings']]} for x in PC.ports_of(L, hub)[0]], 'look': look}
+    cand, lost = scouted(L, accounts, now)
+    return {'bad': bad + lost, 'at': B.stamp(now), 'accounts': out, 'signals': sig, 'news': told, 'scout': cand, 'irp_safe': P.get('irp_safe') or {}, 'ports': [{'port': x['port'], 'holdings': [[h['ticker'], h['weight']] for h in x['holdings']]} for x in PC.ports_of(L, hub)[0]], 'look': look}
 
 
 def request(L, rid, who, prompt):
