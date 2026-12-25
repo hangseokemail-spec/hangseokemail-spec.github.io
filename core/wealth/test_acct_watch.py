@@ -100,6 +100,13 @@ ok('같은 실적으로 두 번 열지 않음', scan(L, H, at(12, 10), [E1]) is 
 q = [B.load(f) for f in glob.glob(L + '/wealth/council-req/*.json')]
 ok('아스트라와 네온에게 물음', sorted(x['to'] for x in q) == ['gemini', 'gpt'])
 
+Ld, Hd = world()
+hd_ = B.load(Ld + '/wealth/db/holdings.json')
+B.write(Ld + '/wealth/db/holdings.json', {'accounts': {**hd_['accounts'], 'a1': {'holdings': [{'ticker': 'AAA'}], 'cash': {}}}})
+ok('보유를 못 읽은 계좌는 회의를 열지 않고 소식을 줄에 둠', scan(Ld, Hd, T0, [E1]) is None and not A.meetings(Ld) and '읽지 못한 계좌 1개' in str(B.load(W.p(Ld, 'status.json'))['bad']) and B.load(W.p(Ld, 'queue.json'))['items']['a1|earn:AAA:2026Q4']['state'] == '대기')
+B.write(Ld + '/wealth/db/holdings.json', hd_)
+ok('보유를 다시 읽으면 바로 열림', scan(Ld, Hd, at(12, 9, 30), [E1]) and A.meetings(Ld)[0]['own']['a1'] == {'AAA': 1.0})
+
 L0, H0 = world()
 own = lambda **v: B.write(L0 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': t, 'qty': n, 'avg': 10, 'cur': 'USD'} for t, n in v.items()], 'cash': {'KRW': 0}}}})   # noqa: E731
 own(**dict.fromkeys(W5, 1))
@@ -243,6 +250,10 @@ for name_, was_, now_ in (('더 샀으면', {'AAA': 10}, 15), ('없던 것을 �
     n_, held_ = len(A.lines(Lc, 'log.jsonl')), B.load(W.p(Lc, 'held.json')) or {}
     if was_ is None:
         ok(name_ + ' 기록하지 않음', n_ == 1 and '회의를 연 때의 보유' in str(held_['a1']['why']), held_)
+        W.tick(Lc, H, at(12, 16, 12))
+        scan(Lc, H, at(12, 16, 13))
+        it_ = B.load(W.p(Lc, 'queue.json'))['items']['a1|earn:AAA:2026Q4']
+        ok(name_ + ' 회의를 보류로 닫고 소식을 줄로 돌려놓음', not A.meetings(Lc) and it_['state'] == '대기' and it_['tries'] == 1, it_)
         continue
     ok(name_ + ' 회의를 연 때의 수량으로 적음', n_ == 2 and A.lines(Lc, 'log.jsonl')[1]['own'] == was_, held_)
     scan(Lc, H, at(12, 16, 12))
