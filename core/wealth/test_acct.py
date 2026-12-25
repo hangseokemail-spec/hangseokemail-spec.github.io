@@ -766,6 +766,8 @@ ok('첫 실행이 다른 까닭으로 멈췄던 것은 줄이 없어진 것이 �
 wr('acct/status.json', {'at': 'x'})
 ok('돌기 시작한 뒤 신호 줄이 없어지면 멈춤', A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR).get('broken'))
 os.remove(A.pj(L, 'status.json'))
+ok('첫 추천이어도 이미 가진 계좌면 전 비중과 견줌', A.moves(None, {'rows': [{'t': 'AAA', 'w': 22}, {'t': 'BBB', 'w': 78}], 'alt': []}, {}, {}, A.was_held_of({'was': {'AAA': 20, 'BBB': 78, 'CCC': 2}})) == [{'t': 'AAA', 'name': 'AAA', 'a': 20, 'b': 22}, {'t': 'CCC', 'name': 'CCC', 'a': 2, 'b': 0}])
+ok('전 비중이 숫자가 아니면 쓰지 않음', A.was_held_of({'was': {'AAA': '20'}}) == A.was_held_of(None) == A.was_held_of({'was': [1]}) == {})
 import subprocess  # noqa: E402
 G = tempfile.mkdtemp()
 os.makedirs(G + '/wealth/acct')
