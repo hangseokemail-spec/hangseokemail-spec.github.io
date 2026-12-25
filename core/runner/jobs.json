@@ -18108,6 +18108,31 @@
    "heavy": false,
    "priority": 8,
    "note": "한 번짜리(12/25): 집 PC 화면 검사가 webkit 묶음을 MS CDN에서 10분 넘게 못 받음 → 서버가 공식 CDN에서 받아 장부 릴리스 'pool'에 pw-* 첨부(sha256). 집은 gate_home.from_mirror로 씀. 돌면 지움(판이 바뀌면 다시 등록)"
+  },
+  {
+   "name": "future-first",
+   "cron": [
+    "40 18 * * *"
+   ],
+   "cmd": [
+    "python3 core/future/view.py day --ledger \"$RUNNER_TMP\" --hub . --task"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/b/inbox"
+     ],
+     "message": "먼저 본 변화 일감 {kst_date}(서버 future-first)",
+     "theirs": true
+    }
+   ],
+   "lane": "quick",
+   "timeout_min": 5,
+   "late_ok_min": 180,
+   "priority": 5,
+   "mem_mb": 40,
+   "mem_src": "표준 라이브러리, 몇 초(매크로 뷰 스레드)",
+   "note": "12/25 매크로 뷰 스레드(석스님 13:17 '더 집중해서 세상을 관찰'): 계정 B가 날마다 '먼저 본 변화'를 찾게 하는 일감 — 저녁 카드 묶음 18:25 뒤. AI 안 부름, 장부 안 읽음(--ledger는 아무 경로), 같은 날 여러 번 돌아도 일감 한 번. 감시: 장부 wealth/bigview/first/in/<날짜>.json 다음 날 09:00까지 없거나 JSON 아니면 늦음, items·none 둘 다 비면 고장 · view.json 갈래별 checked 8일 넘으면 늦음"
   }
  ],
  "server": {
