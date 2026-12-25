@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T09:15:53+09:00",
+ "updated": "2026-12-25T09:25:53+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261223-1458-서버-디스크-91.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T14:59:41+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtbdqV3NeRBJBsVedJ"
-  },
   "core/signal/hq/inbox/20261223-0740-지수차집합.md": {
    "app": "hq",
    "status": "fired",
@@ -464,6 +458,12 @@
    "status": "fired",
    "at": "2026-12-25T09:15:53+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk838868oi3ZYZTQDWg"
+  },
+  "core/signal/hq/inbox/20261225-0455-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T09:25:53+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNvUot74VRcBkizEA8K"
   }
  }
 }
