@@ -330,6 +330,8 @@ def main():
         with open(a.file, 'w', encoding='utf-8') as f:
             json.dump(j, f, ensure_ascii=False, indent=1)
     print(f"고침 {len(fixed)}{' (씀)' if a.fix and fixed else ''}: {', '.join(fixed) or '-'} · 막음 {len(block)}: {', '.join(block) or '-'}")
+    if not block:
+        print('다음 차례(JUDGE.md 20절): 이 파일을 저장한 뒤 다른 앱의 의견을 board.py read wealth로 읽는다. 빠뜨리면 정보 점검에 걸린다')
     sys.exit(1 if block else 0)
 
 

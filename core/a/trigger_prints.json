@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-25T09:09+09:00",
+ "items": {
+  "trig_019wcgM5ADZbEonDDQ6uruvG": {
+   "updated_at": "2026-12-24T04:50:29Z",
+   "enabled": false,
+   "cron": "CRON_TZ=Asia/Seoul 23 10 * * 1-6"
+  },
+  "trig_018sTSpLZn7QL3x5988a4PG5": {
+   "updated_at": "2026-12-24T04:50:30Z",
+   "enabled": false,
+   "cron": "CRON_TZ=Asia/Seoul 53 22 * * 1-6"
+  },
+  "trig_01LcdmcVHzfJPheHL6kGfiyN": {
+   "updated_at": "2026-12-24T04:50:30Z",
+   "enabled": false,
+   "cron": "CRON_TZ=Asia/Seoul 37 21 * * 3,6"
+  },
+  "trig_01QiD1nXAA3KZwZhMPRyShL6": {
+   "updated_at": "2026-12-24T14:10:28Z",
+   "enabled": false,
+   "cron": "CRON_TZ=Asia/Seoul 35 4 * * *"
+  },
+  "trig_01UWLHNPNA5akqCti6owrU6N": {
+   "updated_at": "2026-12-24T14:10:48Z",
+   "enabled": true,
+   "cron": "CRON_TZ=Asia/Seoul 50 4 * * 1-6"
+  },
+  "trig_014EVVUEU3zrzFWQRwvbWdMY": {
+   "updated_at": "2026-12-24T14:10:28Z",
+   "enabled": false,
+   "cron": "CRON_TZ=Asia/Seoul 41 17 * * *"
+  },
+  "trig_01KotVEhCDoMrmxFRT23pYCQ": {
+   "updated_at": "2026-12-21T20:49:07Z",
+   "enabled": true,
+   "cron": "CRON_TZ=Asia/Seoul 43 18,20 * * 2-6"
+  }
+ },
+ "about": "계정 A 예약 원본의 고친 시각·켜짐·일정(지시문 글은 넣지 않음). copy_check.py stamp로 씀."
+}

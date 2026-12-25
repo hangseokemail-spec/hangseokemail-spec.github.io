@@ -26,14 +26,17 @@
 .skc-r{display:flex;flex-wrap:wrap;gap:0 12px;min-height:22px;color:var(--ks);font-size:14px}.skc-r b{color:var(--ki);font-weight:600}.skc-r .u,.skc-r .u b{color:var(--ku)}.skc-r .d,.skc-r .d b{color:var(--kd)}
 .skc-r i{display:inline-block;width:14px;border-top:3px solid;vertical-align:4px;margin-right:5px}
 .skc-p{flex:1;min-height:120px;position:relative;margin-top:4px}.skc-p svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;font-family:inherit}.skc-p svg.pan{cursor:grabbing}
-.skc text{paint-order:stroke;stroke:var(--kb);stroke-width:0;stroke-linejoin:round}.skc text.h{stroke-width:4px}
+.skc text{paint-order:stroke;stroke:var(--kb);stroke-width:0;stroke-linejoin:round}.skc text.h{stroke-width:4px}.skc.slim text.h{stroke-width:7px}
 .skc-m{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.skc-p svg *{pointer-events:none}
 .skc-t{position:absolute;z-index:3;top:2px;max-width:min(66%,420px);padding:7px 11px;border-radius:6px;background:color-mix(in oklab,var(--kb) 97%,transparent);border:1px solid var(--kl);color:var(--ki);font-size:14px;line-height:1.45;word-break:keep-all;pointer-events:none;-webkit-user-select:none;user-select:none}.skc-t[hidden]{display:none}.skc-t p{margin:0}.skc-t span{color:var(--ks)}.skc-t b{font-weight:700}.skc-t .u{color:var(--ku)}.skc-t .d{color:var(--kd)}
+.skc .skc-v{position:absolute;padding:0;border-radius:4px;touch-action:manipulation}.skc .skc-v:hover{box-shadow:0 0 0 1.5px var(--ks)}.skc .skc-v:focus-visible{outline-offset:1px}
 .skc-n{color:var(--ks);font-size:13px;padding-top:2px}.skc-n[hidden]{display:none}
 .skc-c{display:flex;flex-wrap:wrap;gap:0 2px;align-items:center;margin-top:4px}.skc-c>span{color:var(--ks);width:52px;flex:none}
 .skc-c button{min-height:44px;padding:0 10px;border-radius:6px;color:var(--ks);font-weight:500;white-space:nowrap}.skc-c button i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;opacity:.4}.skc-c button[aria-pressed=true]{background:var(--kp);color:var(--ki);font-weight:600}.skc-c button[aria-pressed=true] i{opacity:1}
-.skc.tuck .skc-k{display:none;position:absolute;left:0;right:0;bottom:0;background:var(--kb);border-top:1px solid var(--kl);padding:10px 0 4px;z-index:2}.skc.tuck .skc-k.on{display:block}.skc.tuck .skc-c>span{width:100%}
-.skc.slim .skc-b{gap:0 2px}.skc.slim .skc-g button,.skc.slim .skc-x{padding:0 9px}
+.skc.tuck .skc-b{order:-2}.skc.tuck .skc-k{display:none;order:-1;border-bottom:1px solid var(--kl);padding:0 0 6px;margin-bottom:6px}.skc.tuck .skc-k.on{display:block}
+.skc.slim .skc-b{gap:0 2px;order:-2}.skc.slim .skc-g button,.skc.slim .skc-x{padding:0 8px}.skc.slim .skc-p svg{touch-action:pan-y}
+/* 지표 고르기는 차트를 덮지 않게 차트 위에 놓는다. 휴대폰에서는 이름이 잘리지 않게 칸을 맞춘다 */
+.skc.slim .skc-k{border:0;padding:0;margin:0}.skc.slim .skc-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:2px;margin-top:4px}.skc.slim .skc-c>span{grid-column:1/-1;width:auto;font-size:13px;line-height:18px}.skc.slim .skc-c button{min-height:36px;padding:0 4px;font-size:13px;letter-spacing:-.04em;text-align:left}.skc.slim .skc-c button i{width:8px;height:8px;margin-right:4px}
 .skc-s{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--kl);padding-left:20px}
 .skc-s h3{margin:0;font-size:14px;font-weight:600;color:var(--ks);padding:6px 0 4px}.skc-s>div{display:flex;flex-direction:column;border-top:1px solid var(--kl);flex:0 1 auto;min-height:0;margin:0 -8px;padding:0 8px}
 .skc-f{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;min-height:32px;padding:3px 0;text-align:left}.skc-f b{font-weight:600;text-align:right}.skc-f .u{color:var(--ku)}.skc-f .d{color:var(--kd)}.skc-f>span{color:var(--ks)}
@@ -42,9 +45,12 @@
 .skc-w{margin-top:auto;border-top:1px solid var(--kl);padding-top:10px;min-height:92px;font-size:15px;line-height:1.5}.skc-w b{display:block}
 .skc.mini{cursor:pointer}.skc.mini .skc-p{margin:0;min-height:0}.skc.mini svg{cursor:pointer;touch-action:auto}
 .skc-d,.skc-d *{box-sizing:border-box}.skc-d{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:16px max(24px,env(safe-area-inset-right)) 16px max(24px,env(safe-area-inset-left));margin:0;background:var(--bg,light-dark(#fff,#121411));color:var(--ink,light-dark(#10130f,#f1f3ee));overflow:hidden}
-.skc-d[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}.skc-d header{display:flex;align-items:center;gap:16px 36px;padding:0 0 8px;margin:0;border:0;background:none;position:static}.skc-d h2{margin:0;font-size:24px;line-height:1.3;font-weight:700;letter-spacing:-.02em}.skc-d header button{margin-left:auto;min-height:44px;padding:0 18px;border-radius:6px;border:0;background:var(--ink,light-dark(#10130f,#f1f3ee));color:var(--bg,light-dark(#fff,#121411));font:inherit;font-weight:700;cursor:pointer}
+.skc-d[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}.skc-d header{display:flex;align-items:center;gap:16px 36px;padding:0 0 8px;margin:0;border:0;background:none;position:static}.skc-d h2{margin:0;font-size:24px;line-height:1.3;font-weight:700;letter-spacing:-.02em}.skc-d header button{margin-left:auto;flex:none;white-space:nowrap;min-height:44px;padding:0 18px;border-radius:6px;border:0;background:var(--ink,light-dark(#10130f,#f1f3ee));color:var(--bg,light-dark(#fff,#121411));font:inherit;font-weight:700;cursor:pointer}
 @media(max-height:860px){.skc-s .skc-w{display:none}.skc-s button.skc-f{min-height:27px}.skc-d{padding-top:8px;padding-bottom:8px}}
-@media(max-width:600px){.skc-d{padding:10px 14px}.skc-d h2{font-size:20px}}`;
+@media(max-width:600px){.skc-d{padding:10px 14px}.skc-d h2{font-size:18px;min-width:0}.skc-d header{gap:12px}}
+/* 휴대폰의 큰 창: 지표 고르기를 열면 차트를 누르지 않고 창 안을 밀어 읽는다 */
+@media(max-width:600px),(max-width:999px) and (max-height:559px){.skc-d{overflow:auto}.skc-d[open]{grid-template-rows:auto auto;align-content:start}.skc-d header{position:sticky;top:-10px;z-index:4;background:inherit}.skc-d>div,.skc-d .skc,.skc-d .skc-m{height:auto;min-height:0}.skc-d .skc-p{flex:none;height:max(300px,calc(100dvh - 290px))}}
+@media(max-width:1500px){.skc-d .skc-h p:first-child,.skc-d .skc-h p:last-child{display:none}}`;
 
   /* ── 계산 ── 앞부분의 모자란 칸은 null */
   const last = a => a[a.length - 1], nz = v => v != null && Number.isFinite(v), lastI = a => { let i = a.length - 1; while (i > 0 && !nz(a[i])) i--; return i }, ok = a => a[lastI(a)], f1 = z => z.toFixed(1), p0 = v => Math.round(v) + '';
@@ -135,9 +141,9 @@
       return !nz(I.sb[i]) ? [0, '없음', '봉이 부족해 그리지 못합니다.'] : c > a ? [1, '구름 위', '구름이 아래에서 받칩니다. ' + x] : c < b ? [-1, '구름 아래', '구름이 위에서 누릅니다. ' + x] : [0, '구름 속', '방향이 정해지지 않은 구간입니다. ' + x] }},
     sup: {n: '슈퍼트렌드', over: 1, c: 'var(--ku)', say: (I, C, u, f) => { const s = last(I.sd), n = I.sd.length - 1; let k = 0; while (k < n && I.sd[n - k] === s) k++;
       return s ? [s, s > 0 ? '오름' : '내림', `${f(last(I.st))}${s > 0 ? ' 아래로 끝나면 내림으로' : ' 위로 끝나면 오름으로'} 바뀝니다. 지금 방향은 ${k}${u === '달' ? '개월' : u === '일' ? '거래일' : '주'}째입니다.`] : [0, '없음', '봉이 모자랍니다.'] }},
-    sr: {n: '지지와 저항', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const c = last(C.c), a = I.lev.find(g => g.up), b = I.lev.find(g => !g.up), w = g => f(g.p) + (g.k > 1 ? `(${g.k}번)` : '');
+    sr: {n: '지지와 저항', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const c = last(C.c), a = I.lev.find(g => g.up), b = I.lev.find(g => !g.up), w = g => f(g.p) + (g.k > 1 ? `(${g.k}번)\u2060` : '');
       const x = a ? a.p / c - 1 : null, y = b ? 1 - b.p / c : null;
-      return [0, a && b ? x < y ? '저항이 가까움' : '지지가 가까움' : a ? '위에 저항만' : b ? '아래에 지지만' : '없음', `${a ? '위로 막힌 가격 ' + w(a) : '위로 막힌 가격이 없습니다'}, ${b ? '아래로 받친 가격 ' + w(b) : '아래쪽 지지 가격이 없습니다'}${b ? '입니다.' : '.'}`] }},
+      return [0, a && b ? x < y ? '저항이 가까움' : '지지가 가까움' : a ? '위에 저항만' : b ? '아래에 지지만' : '없음', `${a ? '위쪽 저항 가격 ' + w(a) : '위쪽 저항 가격이 없습니다'}, ${b ? '아래쪽 지지 가격 ' + w(b) : '아래쪽 지지 가격이 없습니다'}${b ? '입니다.' : '.'}`] }},
     vp: {n: '매물대', over: 1, c: 'var(--ks)', say: (I, C, u, f) => { const n = C.c.length, p = profile(C, Math.max(0, n - 250), n), c = last(C.c), d = c / p.peak - 1;
       return [Math.abs(d) < .01 ? 0 : d > 0 ? 1 : -1, f(p.peak), Math.abs(d) < .01 ? '거래가 가장 많았던 가격에 있습니다.' : d > 0 ? '거래가 가장 많았던 가격보다 높습니다. 그때 산 사람 대부분이 이익을 보고 있습니다.' : '거래가 가장 많았던 가격보다 낮습니다. 본전에 팔려는 물량이 위에 있습니다.'] }},
     fib: {n: '피보나치', over: 1, c: 'var(--k60)', say: (I, C, u, f) => { const n = C.c.length, a = Math.max(0, n - 130), H = C.h.slice(a), L = C.l.slice(a), hi = Math.max(...H), lo = Math.min(...L), r = H.indexOf(hi) > L.indexOf(lo) ? (hi - last(C.c)) / (hi - lo) : (last(C.c) - lo) / (hi - lo), up = H.indexOf(hi) > L.indexOf(lo);
@@ -147,7 +153,7 @@
     vol: {n: '거래량', c: 'var(--ks)', say: (I, C, w) => { const old = w !== '일' || last(C.v) == null, n = C.c.length - (old ? 1 : 0), r = C.v[n - 1] / I.v20[n - 1], u = C.c[n - 1] >= C.c[n - 2];   // 주봉과 월봉의 마지막은 아직 끝나지 않은 봉이라 그 앞을 본다
       return !nz(r) ? NO : [r > 1.5 ? u ? 1 : -1 : 0, `${{일: old ? '전날 ' : '', 주: '지난주 ', 달: '지난달 '}[w]}평소의 ${r.toFixed(1)}배`, r > 1.5 ? u ? '거래가 크게 늘며 올랐습니다.' : '거래가 크게 늘며 내렸습니다.' : r < .7 ? '거래가 평소보다 적습니다. 이 움직임은 신뢰도가 떨어집니다.' : '거래가 평소 수준입니다.'] }},
     rsi: {n: 'RSI', c: 'var(--irsi)', say: (I, C, u) => { const r = last(I.rsi), d = diverge(C, I);
-      return !nz(r) ? NO : [d || (r > 50 ? 1 : -1), p0(r) + (d ? ', 엇갈림' : ''), d < 0 ? '가격은 더 높은 고점을 찍었는데 RSI는 낮아졌습니다. 상승세가 약해지고 있습니다.' : d > 0 ? '가격은 더 낮은 저점을 찍었는데 RSI는 높아졌습니다. 하락세가 약해지고 있습니다.' : r > 70 ? '많이 올라 과열로 보는 구간입니다. 상승세는 강합니다.' : r < 30 ? '많이 내려 과매도로 보는 구간입니다. 하락세가 강합니다.' : r > 50 ? '오르는 힘이 더 셉니다.' : '내리는 힘이 더 셉니다.'] }},
+      return !nz(r) ? NO : [d || (r > 50 ? 1 : -1), p0(r) + (d ? ', 엇갈림' : ''), d < 0 ? '가격은 더 높은 고점을 찍었는데 RSI는 낮아졌습니다. 상승세가 약해지고 있습니다.' : d > 0 ? '가격은 더 낮은 저점을 찍었는데 RSI는 높아졌습니다. 하락세가 약해지고 있습니다.' : r > 70 ? '많이 올라 과열로 보는 구간입니다. 상승세는 강합니다.' : r < 30 ? '많이 내려 과매도로 보는 구간입니다. 하락세가 강합니다.' : r > 50 ? '매수세가 더 강합니다.' : '매도세가 더 강합니다.'] }},
     macd: {n: 'MACD', c: 'var(--imacd)', say: I => { const h = last(I.hist), m = last(I.macd);
       return !nz(h) ? NO : [h > 0 && m > 0 ? 1 : h < 0 && m < 0 ? -1 : 0, h > 0 ? '시그널 위' : '시그널 아래', h > 0 ? m > 0 ? '상승세이고 속도도 빨라지고 있습니다.' : '하락세지만 하락 속도는 느려지고 있습니다.' : m > 0 ? '상승세지만 속도는 느려지고 있습니다.' : '하락세이고 속도도 빨라지고 있습니다.'] }},
     sto: {n: '스토캐스틱', c: 'var(--isto)', say: (I, C, u) => { const k = last(I.k), d = last(I.d), w = `최근 14${u === '달' ? '개월' : u} 가격 범위의`;
@@ -155,13 +161,13 @@
     adx: {n: 'ADX', c: 'var(--iadx)', say: I => { const a = last(I.adx), u = last(I.pdi) > last(I.mdi);
       return !nz(a) ? NO : [a > 20 ? u ? 1 : -1 : 0, p0(a), a > 20 ? u ? '상승 추세가 뚜렷합니다.' : '하락 추세가 뚜렷합니다.' : '뚜렷한 추세 없이 오르내립니다.'] }},
     dis: {n: '이격도', c: 'var(--idis)', say: (I, C, u) => { const r = last(I.dis), q = I.dis.filter(nz), p = q.filter(x => x < r).length / q.length;
-      return !nz(r) ? NO : [r > 100 ? 1 : -1, r.toFixed(1), `20${u} 평균보다 ${Math.abs(r - 100).toFixed(1)}% ${r > 100 ? '높습니다' : '낮습니다'}.${p > .95 ? ' 이 차트에서 가장 벌어진 편입니다.' : p < .05 ? ' 이 차트에서 가장 낮은 편입니다.' : ''}`] }},
+      return !nz(r) ? NO : [r > 100 ? 1 : -1, r.toFixed(1), `20${u} 평균보다 ${Math.abs(r - 100).toFixed(1)}% ${r > 100 ? '높습니다' : '낮습니다'}.${p > .95 ? ' 이 차트에서 가장 높은 편입니다.' : p < .05 ? ' 이 차트에서 가장 낮은 편입니다.' : ''}`] }},
     obv: {n: 'OBV', c: 'var(--iobv)', say: (I, C, w) => { const u = ok(I.obv) > ok(I.obvm);
       return [u ? 1 : -1, u ? '시그널 위' : '시그널 아래', u ? '오른 봉에 거래가 더 많이 몰렸습니다.' : '내린 봉에 거래가 더 많이 몰렸습니다.'] }},
     mfi: {n: 'MFI', c: 'var(--imfi)', say: I => { const r = ok(I.mfi);
       return !nz(r) ? NO : [r > 50 ? 1 : -1, p0(r), r > 80 ? '돈이 한꺼번에 들어와 과열로 보는 구간입니다.' : r < 20 ? '돈이 한꺼번에 빠져 과매도로 보는 구간입니다.' : r > 50 ? '들어온 돈이 더 많습니다.' : '빠져나간 돈이 더 많습니다.'] }},
     rs: {n: '시장 대비', c: 'var(--ki)', say: (I, C, u) => { const n = lastI(I.rs) + 1, k = {일: 63, 주: 13, 달: 3}[u], r = nz(I.rs[n - 1]) && nz(I.rs[n - 1 - k]) ? (I.rs[n - 1] / I.rs[n - 1 - k] - 1) * 100 : null;
-      return r == null ? [0, '없음', '견줄 시장 자료가 없습니다.'] : [r > 0 ? 1 : -1, sg(r), r > 0 ? '석 달 동안 S&P 500보다 강했습니다.' : '석 달 동안 S&P 500보다 약했습니다.'] }},
+      return r == null ? [0, '없음', '비교할 시장 자료가 없습니다.'] : [r > 0 ? 1 : -1, sg(r), r > 0 ? '석 달 동안 S&P 500보다 강했습니다.' : '석 달 동안 S&P 500보다 약했습니다.'] }},
     atr: {n: '변동폭', c: 'var(--iatr)', say: (I, C, u) => { const a = last(I.atr), q = I.atr.filter(nz), p = q.filter(x => x < a).length / q.length;
       return !nz(a) ? NO : [0, a.toFixed(1) + '%', `${u === '일' ? '하루' : u === '주' ? '한 주' : '한 달'}에 보통 이만큼 움직입니다. ${p > .8 ? '이 차트에서 변동성이 가장 큰 때입니다.' : p < .2 ? '이 차트에서 변동성이 가장 작은 때입니다.' : '평소 수준입니다.'}`] }}};
   // 시그널 선(본선을 한 번 더 평균한 선)은 어느 지표든 같은 회색 실선이고 이름표가 붙는다. 새 지표에 시그널 선이 생기면 여기에 한 줄 더한다
@@ -226,7 +232,7 @@
 
   const store = {get: d => { try { return {...d, ...JSON.parse(localStorage.getItem('seoks.chart') || '{}')} } catch (e) { return d } }, set: v => { try { localStorage.setItem('seoks.chart', JSON.stringify(v)) } catch (e) { } }};
   const SPAN = {d: [[65, '3개월'], [130, '6개월'], [252, '1년']], w: [[52, '1년'], [156, '3년'], [260, '5년']], m: [[36, '3년'], [60, '5년'], [120, '10년']]}, FIRST = {d: 130, w: 156, m: 120};
-  const WORD = {B: ['BUY', 'var(--kgo)'], W: ['HOLD', 'var(--kslow)'], E: ['HOLD', 'var(--kslow)'], A: ['SELL', 'var(--kstop)']};
+  const WORD = {B: ['BUY', 'var(--kgo)'], W: ['HOLD', 'var(--kslow)'], E: ['HOLD', 'var(--kslow)'], A: ['위험', 'var(--kstop)']};
   const style = () => { if (!document.querySelector('style[data-skc]')) { const s = document.createElement('style'); s.dataset.skc = ''; s.textContent = CSS; document.head.append(s) } };
   let serial = 0;
 
@@ -234,11 +240,12 @@
     style();
     const mini = opt.size === 'mini', cid = 'skc' + ++serial; let o = data;
     const saved = mini ? {} : store.get({}), known = (saved.on || ['ma', 'sr', 'vol', 'rsi', 'macd']).filter(k => IND[k]);
-    let on = new Set(mini ? ['ma', 'vol', 'rsi'] : known), log = !!saved.log, tf = !mini && frame(o.chart, saved.tf) ? saved.tf || 'd' : 'd', n = 0, end = 0, sel = 'ma', room = 9, raf = 0, dead = false;
+    let on = new Set(mini ? ['ma', 'vol', 'rsi'] : known), log = !!saved.log, tf = !mini && frame(o.chart, saved.tf) ? saved.tf || 'd' : 'd', n = 0, end = 0, sel = 'ma', room = 9, held = opt.held ??= {p: null}, raf = 0, dead = false;
     const root = document.createElement('div'); root.className = 'skc' + (mini ? ' mini' : ''); el.replaceChildren(root);
     const $ = q => root.querySelector(q), $$ = q => [...root.querySelectorAll(q)], T = () => o.subject.ticker, f = v => money(v, T());
     const C = () => frame(day_(o), tf), I = () => { const S = spy_(opt.spy); return of(C(), S ? frame(S, tf) : null) };
     const save = () => mini || store.set({on: [...on], log, tf});
+    const first = () => !mini && el.clientWidth && el.clientWidth < 640 ? SPAN[tf][0][0] : FIRST[tf];   // 휴대폰에서는 봉이 보이게 짧은 기간부터
     const size = k => { n = Math.min(k, C().c.length); end = C().c.length };
     const btn = (at, on_, t) => `<button type="button" ${at} aria-pressed="${on_}">${t}</button>`;
 
@@ -248,20 +255,20 @@
       const chip = k => btn(`data-i="${k}"`, on.has(k), `<i style="background:${IND[k].c}"></i>${IND[k].n}`);
       root.innerHTML = `<div class="skc-m">${wide && !opt.head ? '<div class="skc-h"></div>' : ''}<div class="skc-b"><div class="skc-g" role="group" aria-label="봉 하나의 기간">${[['d', '일봉'], ['w', '주봉'], ['m', '월봉']].filter(([k]) => frame(o.chart, k)).map(([k, t]) => btn(`data-t="${k}"`, tf === k, slim ? t[0] : t)).join('')}</div>
         <div class="skc-g" role="group" aria-label="보이는 기간">${SPAN[tf].map(([k, t]) => btn(`data-n="${k}"`, n === Math.min(k, C().c.length), t)).join('')}</div>
-        <div class="skc-e">${slim ? '' : btn('data-log class="skc-x"', log, '로그 눈금')}${tuck ? '<button type="button" class="skc-x" data-k aria-expanded="false">지표 고르기</button>' : ''}${opt.inside ? '' : '<button type="button" class="skc-x" data-big>크게</button>'}</div></div>
+        <div class="skc-e">${slim ? '' : btn('data-log class="skc-x"', log, '로그 눈금')}${tuck ? '<button type="button" class="skc-x" data-k aria-expanded="false">' + (slim ? '지표' : '지표 고르기') + '</button>' : ''}${opt.inside ? '' : '<button type="button" class="skc-x" data-big>크게</button>'}</div></div>
         <p class="skc-r" data-a></p><p class="skc-r" data-b></p><div class="skc-p"><svg tabindex="0" role="img" aria-label="${esc(o.subject.name)} 차트. ${day_(o).live ? '지금' : '종가'} ${f(last(day_(o).c))}"></svg><div class="skc-t" data-textfit="off" aria-live="polite" hidden></div></div><p class="skc-n" hidden>${opt.tags ? '▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 화면의 판단과 다를 수 있습니다.' : '▲ ▼는 그 지표 하나만 본 매수·매도 신호입니다. 타점의 판단과 다를 수 있습니다.'}</p>
         ${wide ? '' : `<div class="skc-k"><div class="skc-c" role="group" aria-label="봉 위에 겹칠 지표"><span>봉 위</span>${KEYS.filter(k => IND[k].over).map(chip).join('')}</div><div class="skc-c" role="group" aria-label="아래 칸에 넣을 지표"><span>아래 칸</span>${KEYS.filter(k => !IND[k].over).map(chip).join('')}</div></div>`}</div>
         ${wide ? '<div class="skc-s"></div>' : ''}`; if (opt.head) opt.head.innerHTML = '';
-      $$('[data-t]').forEach(b => b.onclick = () => { tf = b.dataset.t; size(FIRST[tf]); save(); shell(); draw() });
+      $$('[data-t]').forEach(b => b.onclick = () => { tf = b.dataset.t; size(first()); save(); shell(); draw() });
       $$('[data-n]').forEach(b => b.onclick = () => { size(+b.dataset.n); draw() });
       $$('.skc-c [data-i]').forEach(b => b.onclick = () => flip(b.dataset.i));
       if ($('[data-log]')) $('[data-log]').onclick = e => { log = !log; e.currentTarget.setAttribute('aria-pressed', log); save(); draw() };
-      if ($('[data-k]')) $('[data-k]').onclick = e => { const q = $('.skc-k').classList.toggle('on'); e.currentTarget.setAttribute('aria-expanded', q); e.currentTarget.textContent = q ? '닫기' : '지표 고르기' };
+      if ($('[data-k]')) $('[data-k]').onclick = e => { const q = $('.skc-k').classList.toggle('on'); e.currentTarget.setAttribute('aria-expanded', q); e.currentTarget.textContent = q ? '닫기' : root.classList.contains('slim') ? '지표' : '지표 고르기'; draw() };
       if ($('[data-big]')) $('[data-big]').onclick = () => big();
       side(); hands();
     };
     const flip = k => { sel = k;
-      if (on.has(k)) on.delete(k); else { on.add(k); const L = [...on].filter(x => !IND[x].over); if (!IND[k].over) L.slice(0, Math.max(0, L.length - room)).forEach(x => on.delete(x)) }   // 자리가 모자라면 먼저 켠 것부터 뺀다
+      if (on.has(k)) on.delete(k); else { on.add(k); const L = [...on].filter(x => !IND[x].over); if (!IND[k].over) L.slice(0, Math.max(0, L.length - Math.max(1, room))).forEach(x => on.delete(x)) }   // 자리가 모자라면 먼저 켠 것부터 뺀다
       save(); $$('.skc-c [data-i]').forEach(b => b.setAttribute('aria-pressed', on.has(b.dataset.i))); side(k); draw() };
     const side = foc => { const s = $('.skc-s'), h = opt.head || $('.skc-h'); if (!s) return; const c = C(), i = I(), u = UNIT[tf], A = {'1': ['u', '▲ '], '-1': ['d', '▼ '], '0': ['', '']};
       if (h) h.innerHTML = facts(c, i, tf, f).map(([a, v, d]) => `<p><span>${a}</span><b class="${A[d][0]}">${A[d][1]}${v}</b></p>`).join('');
@@ -271,7 +278,7 @@
       if (foc) s.querySelector(`[data-i=${foc}]`)?.focus({preventScroll: true}) };
     const big = () => { const d = document.createElement('dialog'); d.className = 'skc-d'; d.setAttribute('aria-label', `${o.subject.name} 차트`);
       d.innerHTML = `<header><h2>${esc(o.subject.name)}${o.subject.name === T() ? '' : ' ' + esc(T())}</h2><div class="skc-h"></div><button type="button">닫기</button></header><div></div>`; document.body.append(d); d.showModal();
-      const k = kid = seoksChart(d.lastElementChild, o, {...opt, tuck: false, size: 'full', inside: true, head: d.querySelector('.skc-h')}); d.querySelector('header button').onclick = () => d.close(); d.onclose = () => { k.destroy(); kid = null; d.remove(); if (!dead && !mini) { const s = store.get({}); on = new Set((s.on || [...on]).filter(x => IND[x])); log = !!s.log; if (s.tf !== tf && frame(o.chart, s.tf)) { tf = s.tf; size(FIRST[tf]) } shell(); draw() } } };
+      const k = kid = seoksChart(d.lastElementChild, o, {...opt, tuck: false, size: 'full', inside: true, head: d.querySelector('.skc-h')}); d.querySelector('header button').onclick = () => d.close(); d.onclose = () => { k.destroy(); kid = null; d.remove(); if (!dead && !mini) { const s = store.get({}); on = new Set((s.on || [...on]).filter(x => IND[x])); log = !!s.log; if (s.tf && s.tf !== tf && frame(o.chart, s.tf)) { tf = s.tf; size(first()) } shell(); draw() } } };
 
     const hits = k => { const c = C(), i = I(), m = i.hit ??= {}; return m[k] ??= arrows(k, c, i, tf) };
     let G = null;                                          // 마지막으로 그린 자리: 십자선이 쓴다
@@ -283,18 +290,19 @@
       const L_ = c_.c.length, small = W < 480, fs = mini ? 12 : 13; if (mini) { n = Math.min(L_, Math.max(45, Math.min(130, Math.round(W / 4.6)))); end = L_ }
       n = Math.min(L_, Math.max(20, n)); end = Math.max(n, Math.min(end, L_));
       const k0 = end - n, ahead = on.has('ich') && !mini ? Math.min(LAG, Math.round(n * .22)) : 0, N = n;
-      const R = mini ? 52 : small ? opt.tagw ? 106 : 78 : opt.tagw || 94, xh = 20, TT = mini ? 4 : 14, ribbon = tf === 'd' && c_.s && !mini ? 8 : 0;
-      const minP = mini ? 90 : Math.max(150, H * (root.classList.contains('tuck') && !small ? .55 : .4)), PH = mini ? Math.max(34, Math.min(62, H * .17)) : small ? 60 : Math.min(104, Math.max(70, H * .125));
-      room = opt.tags && H < 300 ? 0 : Math.max(1, Math.floor((H - xh - ribbon - minP) / PH));
+      const gap_ = mini ? 3 : opt.tags ? small ? 14 : 24 : 6, R = mini ? 52 : (small ? opt.tagw ? H < 340 ? 134 : 118 : 92 : Math.max(opt.tagw || 0, 104)) + gap_ - 6, xh = 20, TT = mini ? 4 : 14, ribbon = tf === 'd' && c_.s && !mini ? 8 : 0;
+      const minP = mini ? 90 : Math.max(150, H * (root.classList.contains('tuck') ? small ? .52 : opt.tags ? .62 : .55 : .4)), PH = mini ? Math.max(34, Math.min(62, H * .17)) : small ? 60 : opt.tags ? Math.min(92, Math.max(64, H * .115)) : Math.min(104, Math.max(70, H * .125));
+      room = (opt.tags || !mini) && H < 300 ? 0 : Math.max(1, Math.floor((H - xh - ribbon - minP) / PH));
       const panes = [...on].filter(k => !IND[k].over).slice(mini || !room ? 0 : -room).slice(0, room), PB = H - xh - panes.length * PH - ribbon - (ribbon ? 8 : 0), B = PB - 6;
       const PW = W - R, step = PW / (N + ahead), x = i => (i + .5) * step, bw = Math.max(1, step * .7), cut = a => a.slice(k0, end);
       const [O, Hh, Ll, X, V, D] = ['o', 'h', 'l', 'c', 'v', 't'].map(k => cut(c_[k])), P = Object.fromEntries(Object.entries(i_).filter(([, a]) => Array.isArray(a) && a.length >= L_).map(([k, a]) => [k, a.slice(k0, end + (k === 'sa' || k === 'sb' ? ahead : 0))]));
       const rise = i => X[i] >= O[i] ? 'var(--ku)' : 'var(--kd)', num = o.detail?.numbers || {}, now = last(c_.c);
       let lo = Math.min(...Ll), hi = Math.max(...Hh); const r0 = hi - lo;
       const tags = [[now, ...(opt.now?.() || [c_.live ? '지금' : '종가', 'var(--ki)', 'var(--kb)'])]], own_ = opt.tags ? opt.tags() : null, up = !own_ && opt.gate ? opt.gate() : null; if (own_) tags.push(...own_);    // 값표의 말은 값 자(act.js)와 같다
-      if (num.sell && !own_) tags.push([num.sell, '아래면 SELL', 'var(--kstop)', 'var(--kon)']); if (up?.cut && !mini) tags.push([up.cut, '아래면 일부', 'var(--ksome)', 'var(--kon)']);
+      if (num.sell && !own_) tags.push([num.sell, '아래면 위험', 'var(--kstop)', 'var(--kon)']); if (up?.cut && !mini) tags.push([up.cut, '아래면 일부', 'var(--ksome)', 'var(--kon)']);
       if (!own_ && (up ? up.gate : num.need > now * 1.0001)) tags.push((up ? up.door : num.earliest != null && num.earliest <= 1) ? [up ? up.gate : num.need, '위면 BUY', 'var(--kgo)', 'var(--kon)'] : [up ? up.gate : num.need, num.earliest == null ? '넘어도 아직' : `${num.earliest}일 더 HOLD`, 'var(--kslow)', 'var(--kon)']);
-      tags.forEach(([p]) => { if (p > hi && p < hi + r0 * .35) hi = p; if (p < lo && p > lo - r0 * .35) lo = p });
+      const key_ = p => p === now ? 'now' : p, lit = p => !!own_ && held.p === key_(p);   // 눌러 둔 가격표. 지금 값은 장중에 바뀌므로 이름으로 기억한다
+      tags.forEach(([p]) => { if (p > hi && (p < hi + r0 * .35 || lit(p))) hi = p; if (p < lo && (p > lo - r0 * .35 || lit(p))) lo = p });
       const lg = log && lo > 0 && !mini, F = lg ? Math.log : v => v, U = lg ? Math.exp : v => v; { const a = F(lo), b = F(hi), p = (b - a || 1) * (mini ? .04 : .07); lo = U(a - p); hi = U(b + p) }
       const y = p => TT + (F(hi) - F(p)) / (F(hi) - F(lo)) * (B - TT), inv = Y => U(F(hi) - (Y - TT) / (B - TT) * (F(hi) - F(lo)));
       const path = (a, Y) => { let p = '', pen = 0; a.forEach((q, i) => { if (!nz(q)) return pen = 0; p += (pen ? 'L' : 'M') + f1(x(i)) + ' ' + f1(Y(q)); pen = 1 }); return p };
@@ -311,10 +319,11 @@
       const Z = tags.map(([p, a, col, ink]) => ({p, a, col, ink, y0: Math.min(B - 4, Math.max(TT + 4, y(p))), off: p > hi ? ' ↑' : p < lo ? ' ↓' : ''})).sort((a, b) => a.y0 - b.y0), slimT = !mini && opt.tags && tags.length * 40 > B - 4, th = mini ? 20 : slimT ? 22 : 40;   // 자리가 낮으면 가격표를 한 줄로
       Z.forEach((z, i) => z.y = i ? Math.max(z.y0, Z[i - 1].y + th) : Math.max(z.y0, th / 2 + 1)); for (let i = Z.length - 1, m = B - th / 2 + 4; i >= 0; i--) { Z[i].y = Math.min(Z[i].y, m); m = Z[i].y - th }
       const raw = (hi - lo) / (mini ? 3 : Math.max(4, Math.min(9, (B - TT) / 62))), e10 = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map(k => k * e10).find(k => k >= raw);
-      for (let p = Math.ceil(lo / st) * st, py = 1e9; p < hi; p += st) { const Y = y(p); if (py - Y < 24) continue; py = Y; g += `<line x1="0" x2="${PW}" y1="${f1(Y)}" y2="${f1(Y)}" stroke="var(--kg)"/>`; if (Y > 10 && Z.every(z => Math.abs(z.y - Y) > th / 2 + 9)) g += tx(PW + (mini ? 5 : 8), Y + 4, short(p)) }
+      for (let p = Math.ceil(lo / st) * st, py = 1e9; p < hi; p += st) { const Y = y(p); if (py - Y < 24) continue; py = Y; g += `<line x1="0" x2="${PW}" y1="${f1(Y)}" y2="${f1(Y)}" stroke="var(--kg)"/>`; if (Y > 10 && Z.every(z => Math.abs(z.y - Y) > th / 2 + 9)) g += tx(PW + (mini ? 5 : gap_ + 2), Y + 4, short(p)) }
 
       // 봉 뒤에 까는 것
       let b_ = '', lab = '';
+      if (own_) [...Z].sort((a, b) => lit(a.p) - lit(b.p)).forEach(z => { if (z.off) return; const on_ = lit(z.p); b_ += `<path d="M0 ${f1(z.y0)}H${PW}" fill="none" stroke="${on_ ? z.col : 'var(--ks)'}" stroke-width="${on_ ? 2.6 : 1}"${on_ ? '' : ` opacity=".45"${z.p === now ? ' stroke-dasharray="2 4"' : ''}`}/>` });   // 추천 가격의 선은 봉을 가리지 않게 봉 뒤에 둔다. 평소에는 연한 회색, 눌러 둔 것만 제 색
       if (on.has('vp')) { const p = profile(c_, k0, end), m = Math.max(...p.q); p.q.forEach((q, i) => { const a = y(p.lo + (i + 1) * p.w), w = q / m * PW * .3; b_ += `<rect x="${f1(PW - w)}" y="${f1(a + 1)}" width="${f1(w)}" height="${f1(Math.max(1, y(p.lo + i * p.w) - a - 2))}" fill="var(--ks)" opacity="${q === m ? .42 : .18}"/>` }) }
       if (on.has('mk')) gaps(c_, i_).forEach(q => { if (q.i >= end) return; const a = Math.max(0, x(q.i - k0)); b_ += `<rect x="${f1(a)}" y="${f1(y(q.b))}" width="${f1(PW - a)}" height="${f1(Math.max(2, y(q.a) - y(q.b)))}" fill="var(--${q.u ? 'ku' : 'kd'})" opacity=".13"/>`; if (y(q.a) > TT && y(q.b) < B) lab += tx(PW - 6, (y(q.a) + y(q.b)) / 2 + 4, '빈틈', 'text-anchor="end" class="h"') });
       if (on.has('ich')) b_ += area(P.sa, P.sb, 'var(--kc)', .2) + ln(P.sa, 'var(--kc)', 1.2) + ln(P.sb, 'var(--kc)', 1.2, y, 'stroke-dasharray="4 3"') + ln(P.tk, 'var(--ka)', 1.4) + ln(P.kj, 'var(--kj)', 1.4);
@@ -323,22 +332,23 @@
       const thin = bw > 4 ? 1.4 : 1; let wick = {u: '', d: ''}, body = {u: '', d: ''};
       for (let i = 0; i < N; i++) { const q = X[i] >= O[i] ? 'u' : 'd', a = y(Math.max(O[i], X[i])), b = Math.max(1.2, y(Math.min(O[i], X[i])) - a); wick[q] += `M${f1(x(i))} ${f1(y(Hh[i]))}V${f1(y(Ll[i]))}`; body[q] += `M${f1(x(i) - bw / 2)} ${f1(a)}h${f1(bw)}v${f1(b)}h-${f1(bw)}z` }
       for (const q of 'ud') b_ += `<path d="${wick[q]}" stroke="var(--k${q})" stroke-width="${thin}"/><path d="${body[q]}" fill="var(--k${q})"/>`;
-      const mas = MA.filter(m => mini ? ['m20', 'm60', 'm200'].includes(m[0]) : true); if (on.has('ma')) mas.forEach(([k, , w]) => b_ += ln(P[k], maCol(k), mini ? Math.min(w, 2) : w)); else if (tf === 'd') b_ += ln(P.m200, 'var(--ki)', 2.6);
+      const mas = MA.filter(m => mini ? ['m20', 'm60', 'm200'].includes(m[0]) : true); if (on.has('ma')) mas.forEach(([k, , w]) => b_ += ln(P[k], maCol(k), mini ? Math.min(w, 2) : own_ ? Math.min(w, 1.6) : w, y, own_ ? 'opacity=".6"' : '')); else if (tf === 'd') b_ += ln(P.m200, 'var(--ki)', 2.6);
       if (on.has('sup')) [1, -1].forEach(d => b_ += ln(P.st.map((p, i) => P.sd[i] === d ? p : null), `var(--${d > 0 ? 'ku' : 'kd'})`, 2.4));
       const ends = mini ? [] : [[Hh.indexOf(Math.max(...Hh)), Hh, '최고', -7], [Ll.indexOf(Math.min(...Ll)), Ll, '최저', 17]].map(([i, a, w, dy]) => ({x: x(i), y: Math.min(y(a[i]) + dy, B - 1), s: `${w} ${money(a[i], t)}`}));
-      let ly = -99; if (on.has('sr')) i_.lev.forEach((q, j) => { if (q.p > hi || q.p < lo || small && j && i_.lev[j - 1].up === q.up) return; b_ += `<line x1="0" x2="${PW}" y1="${f1(y(q.p))}" y2="${f1(y(q.p))}" stroke="var(--ks)" stroke-width="1.4" stroke-dasharray="10 5"/>`; const Y = y(q.p) + (q.up ? -5 : 15), far = ends.some(e => e.x < 210 && Math.abs(e.y - Y) < 16); if (Math.abs(Y - ly) < 15) return; ly = Y; lab += tx(far ? PW - 6 : 4, Y, `${q.up ? '저항' : '지지'} ${short(q.p)}${q.k > 1 ? `, ${q.k}번` : ''}`, `class="h" font-weight="600"${far ? ' text-anchor="end"' : ''}`) });
+      let ly = -99; if (on.has('sr')) i_.lev.forEach((q, j) => { if (q.p > hi || q.p < lo || small && j && i_.lev[j - 1].up === q.up) return; b_ += `<line x1="0" x2="${PW}" y1="${f1(y(q.p))}" y2="${f1(y(q.p))}" stroke="var(--ks)" ${own_ ? 'stroke-width="1" stroke-dasharray="3 6" opacity=".5"' : 'stroke-width="1.4" stroke-dasharray="10 5"'}/>`; const Y = y(q.p) + (q.up || y(q.p) + 15 > B - 2 ? -5 : 15), by_ = ends.filter(e => Math.abs(e.y - Y) < 16), far = by_.some(e => e.x < 210); if (Math.abs(Y - ly) < 15 || small && far && by_.some(e => e.x > PW - 190)) return; ly = Y; lab += tx(far ? PW - 6 : 4, Y, `${q.up ? '저항' : '지지'} ${short(q.p)}${q.k > 1 ? `, ${q.k}번` : ''}`, `class="h" font-weight="600"${far ? ' text-anchor="end"' : ''}`) });
       if (on.has('mk')) { crosses(i_).forEach(q => { const i = q.i - k0; if (i < 0 || i >= N) return; const Y = q.u ? Math.min(y(Ll[i]) + 12, B - 24) : Math.max(y(Hh[i]) - 12, TT + 24), e = x(i) < 40 ? 'start' : x(i) > PW - 40 ? 'end' : 'middle'; lab += `<path d="M${f1(x(i))} ${f1(Y)}l-6 ${q.u ? 10 : -10}h12z" fill="var(--${q.u ? 'ku' : 'kd'})"/>` + tx(x(i), Y + (q.u ? 23 : -14), q.u ? '골든' : '데드', `class="h" font-weight="700" text-anchor="${e}"`) }) }
-      if (opt.lines && tf === 'd') { const at = d => c_.t.indexOf(d) - k0; opt.lines.forEach(([d1, p1, d2, p2, w]) => { const i = at(d1), j = at(d2); if (i === j || c_.t.indexOf(d1) < 0 || j < 0) return; const s = Math.log(p2 / p1) / (j - i), v = q => p1 * Math.exp(s * (q - i)), a = Math.max(0, i), m = Math.min(j, N - 1); let p = ''; for (let q = a; q <= m; q++) p += (p ? 'L' : 'M') + f1(x(q)) + ' ' + f1(y(v(q))); b_ += `<path d="${p}" fill="none" stroke="var(--kln,#8a6a4a)" stroke-width="2.2"/>`; let e = Math.max(a, m - Math.round(N * .16)); while (e > a && (v(e) > hi || v(e) < lo)) e--; const low_ = w === '지지선', Y = y(v(e)) + (low_ ? 17 : -8); if (Y > 12 && Y < B) lab += `<text class="h" x="${f1(x(e))}" y="${f1(Y)}" text-anchor="${low_ ? 'middle' : 'end'}" font-size="13" font-weight="700" fill="var(--kln,#8a6a4a)">${w}</text>` }) }
-      ends.forEach(q => { lab += `<text class="h" x="${f1(q.x)}" y="${f1(q.y)}" text-anchor="${q.x > PW * .7 ? 'end' : q.x < PW * .3 ? 'start' : 'middle'}" font-size="13" font-weight="700" fill="var(--ki)">${q.s}</text>` });
-      Z.forEach(z => { if (!z.off) b_ += `<path d="M0 ${f1(z.y0)}H${PW}" fill="none" stroke="${z.col}" stroke-width="${z.p === now ? 1 : own_ ? 1.5 : 2}" stroke-dasharray="${z.p === now ? '2 4' : '8 4'}"/>` });
+      if (opt.lines && tf === 'd') { const at = d => c_.t.indexOf(d) - k0; opt.lines.forEach(([d1, p1, d2, p2, w]) => { const i = at(d1), j = at(d2); if (i === j || c_.t.indexOf(d1) < 0 || j < 0) return; const s = Math.log(p2 / p1) / (j - i), v = q => p1 * Math.exp(s * (q - i)), a = Math.max(0, i), m = Math.min(j, N - 1); let p = ''; for (let q = a; q <= m; q++) p += (p ? 'L' : 'M') + f1(x(q)) + ' ' + f1(y(v(q))); b_ += `<path d="${p}" fill="none" stroke="var(--kln,#8a6a4a)" ${own_ ? 'stroke-width="1.4" opacity=".6"' : 'stroke-width="2.2"'}/>`; let e = Math.max(a, m - Math.round(N * .16)); while (e > a && (v(e) > hi || v(e) < lo)) e--; const low_ = w === '지지선', Y = y(v(e)) + (low_ ? 17 : -8); if (Y > 12 && Y < B && !ends.some(z => Math.abs(z.y - Y) < 15 && Math.abs(z.x - x(e)) < 110) && !(low_ && small && x(e) < 170 && Math.abs(ly - Y) < 15)) lab += `<text class="h" x="${f1(x(e))}" y="${f1(Y)}" text-anchor="${low_ ? 'middle' : 'end'}" font-size="13" font-weight="700" fill="var(--kln,#8a6a4a)">${w}</text>` }) }
+      ends.forEach(q => { const w = q.s.length * 8.6, a = q.x > PW * .7 ? 'end' : q.x < PW * .3 ? 'start' : 'middle', X_ = a === 'start' ? q.x : Math.max(q.x, a === 'end' ? w : w / 2);   // 좁은 차트에서 글자가 왼쪽 밖으로 잘리지 않게
+        lab += `<text class="h" x="${f1(X_)}" y="${f1(q.y)}" text-anchor="${a}" font-size="13" font-weight="700" fill="var(--ki)">${q.s}</text>` });
+      Z.forEach(z => { if (!z.off && !own_) b_ += `<path d="M0 ${f1(z.y0)}H${PW}" fill="none" stroke="${z.col}" stroke-width="${z.p === now ? 1 : 2}" stroke-dasharray="${z.p === now ? '2 4' : '8 4'}"/>` });
       g += `<g clip-path="url(#${cid})">${b_}</g>${lab}`;
       /* 지금 값만 꽉 찬 딱지, 사고파는 값은 옅은 바탕에 색 글자 */
-      const soft = z => z.p === now ? z.col : `color-mix(in oklab,${z.col} 13%,var(--kb))`, tone = z => z.p === now ? z.ink : z.col === 'var(--ksome)' ? 'var(--kstop)' : z.col === 'var(--kslow)' ? 'var(--kslowt)' : z.col;
-      Z.forEach(z => { const X_ = PW + (mini ? 3 : 6); if (!z.off && Math.abs(z.y - z.y0) > 1) g += `<path d="M${PW} ${f1(z.y0)}L${X_} ${f1(z.y)}" stroke="${z.col}" stroke-width="1.5"/>`;
+      const soft = z => z.p === now || lit(z.p) ? z.col : `color-mix(in oklab,${z.col} 13%,var(--kb))`, tone = z => z.p === now || lit(z.p) ? z.ink : z.col === 'var(--ksome)' ? 'var(--kstop)' : z.col === 'var(--kslow)' ? 'var(--kslowt)' : z.col;
+      Z.forEach(z => { const X_ = PW + gap_, on_ = lit(z.p); if (!z.off && (own_ || Math.abs(z.y - z.y0) > 1)) g += `<path d="M${PW} ${f1(z.y0)}L${X_} ${f1(z.y)}" ${own_ && !on_ ? 'stroke="var(--ks)" stroke-width="1" opacity=".6"' : `stroke="${z.col}" stroke-width="${on_ ? 2.6 : 1.5}"`}/>`;
         g += mini ? `<rect x="${X_}" y="${f1(z.y - 9)}" width="${R - 3}" height="18" rx="3" fill="${soft(z)}"/><text x="${X_ + 4}" y="${f1(z.y + 4)}" font-size="12" font-weight="700" fill="${tone(z)}" style="stroke:none">${Math.abs(z.p) >= 1000 ? money(z.p, t) : z.p.toFixed(1)}${z.off.trim()}</text>`
-          : slimT ? `<rect x="${X_}" y="${f1(z.y - 10)}" width="${R - 6}" height="20" rx="4" fill="${soft(z)}"/><text x="${X_ + 6}" y="${f1(z.y + 4)}" font-size="12" fill="${tone(z)}">${z.a.replace(/^지금 | [+−]?[\d.]+%$/g, '')} <tspan font-weight="700">${money(z.p, t)}</tspan></text>`
-          : `<rect x="${X_}" y="${f1(z.y - 18)}" width="${R - 6}" height="36" rx="4" fill="${soft(z)}"/><text x="${X_ + (small ? 4 : 8)}" y="${f1(z.y - 4)}" font-size="${small ? 11 : 12}" fill="${tone(z)}">${z.a}${z.off}</text><text x="${X_ + 8}" y="${f1(z.y + 12)}" font-size="${money(z.p, t).length > 8 ? 13 : 15}" font-weight="700" fill="${tone(z)}">${money(z.p, t)}</text>` });
-      if (ribbon) { const s = c_.s.slice(k0, end); for (let i = 0, j; i < N; i = j) { for (j = i; j < N && WORD[s[j]]?.[0] === WORD[s[i]]?.[0]; j++); if (WORD[s[i]]) g += `<rect x="${f1(i * step)}" y="${PB}" width="${f1((j - i) * step)}" height="${ribbon}" fill="${WORD[s[i]][1]}"/>` } if (!small) g += tx(PW + 8, PB + 9, '그날의 답') }
+          : slimT ? `<rect x="${X_}" y="${f1(z.y - 10)}" width="${R - gap_}" height="20" rx="4" fill="${soft(z)}"/><text x="${X_ + 6}" y="${f1(z.y + 4)}" font-size="12" fill="${tone(z)}">${z.a.replace(/^지금 | [+−]?[\d.]+%$/g, '')} <tspan font-weight="700">${money(z.p, t)}</tspan></text>`
+          : `<rect x="${X_}" y="${f1(z.y - 18)}" width="${R - gap_}" height="36" rx="4" fill="${soft(z)}"/><text x="${X_ + (small ? 4 : 8)}" y="${f1(z.y - 4)}" font-size="${small ? 11 : 12}" fill="${tone(z)}">${z.a}${z.off}</text><text x="${X_ + 8}" y="${f1(z.y + 12)}" font-size="${money(z.p, t).length > 8 ? 13 : 15}" font-weight="700" fill="${tone(z)}">${money(z.p, t)}</text>` });
+      if (ribbon) { const s = c_.s.slice(k0, end); for (let i = 0, j; i < N; i = j) { for (j = i; j < N && WORD[s[j]]?.[0] === WORD[s[i]]?.[0]; j++); if (WORD[s[i]]) g += `<rect x="${f1(i * step)}" y="${PB}" width="${f1((j - i) * step)}" height="${ribbon}" fill="${WORD[s[i]][1]}"/>` } if (!small) g += tx(PW + gap_ + 2, PB + 9, '그날의 답') }
 
       // 아래 칸
       const read = {}, marks_ = [], told_ = (k, i) => read[k]?.(i) || (read[k] && c_.live && k0 + i === L_ - 1 ? '전날 ' + read[k](i - 1) : read[k]?.(i));
@@ -348,7 +358,7 @@
         const guide = (p, w = p) => { q += `<line x1="0" x2="${PW}" y1="${f1(Y(p))}" y2="${f1(Y(p))}" stroke="var(--kl)" stroke-dasharray="3 3"/>`; side_.push([Y(p), w]) }, val = (...a) => i => a.map(([b, fn]) => nz(b[i]) ? fn(b[i]) : '').filter(Boolean).join(', ');
         const bars = (a, cl, op, z0 = 0) => { const A = {}; a.forEach((p, i) => { if (nz(p)) { const e = cl(i, p); A[e] = (A[e] || '') + `M${f1(x(i) - bw / 2)} ${f1(Y(z0))}V${f1(Y(p))}h${f1(bw)}V${f1(Y(z0))}z` } }); Object.entries(A).forEach(([c, d]) => q += `<path d="${d}" fill="${c}" opacity="${op}"/>`) };
         const sigL = () => { const a = P[SIG[k][0]], v = last(a); L(a, 'var(--ksig)', 2); if (nz(v)) sigY = Y(v) };
-        const two = p => (p < 0 ? '−' : '') + Math.abs(p).toFixed(Math.abs(p) >= 100 ? 0 : 2);
+        const two = p => (p < 0 ? '−' : '') + Math.abs(p).toFixed(Math.abs(p) >= 100 ? 0 : small && Math.abs(p) >= 10 ? 1 : 2);
         if (k === 'vol') { l1 = 0; h1 = Math.max(...V) || 1; bars(V, i => rise(i), .6); L(P.v20, 'var(--ki)', 1.3); read[k] = val([V, vol_], [P.v20, p => '20평균 ' + vol_(p)]) }
         if (k === 'rsi' || k === 'mfi') { [l1, h1] = [0, 100]; const m = k === 'rsi' ? [30, 70] : [20, 80]; q += `<rect width="${PW}" y="${f1(Y(m[1]))}" height="${f1(Y(m[0]) - Y(m[1]))}" fill="var(--kp)"/>`; m.forEach(p => guide(p)); L(P[k], col); read[k] = val([P[k], p => p.toFixed(1)]) }
         if (k === 'sto') { [l1, h1] = [0, 100]; guide(20); guide(80); sigL(); L(P.k, col, 2); read[k] = val([P.k, p => key(col, 'K ' + p0(p))], [P.d, p => key('var(--ksig)', '시그널(D) ' + p0(p))]) }
@@ -360,17 +370,24 @@
         if (k === 'atr') { rng(P.atr, [0]); L(P.atr, col); read[k] = val([P.atr, p => p.toFixed(1) + '%']) }
         if (!mini && !quiet() && RULE[k]) { const X_ = hits(k), z_ = small ? 4.5 : 5.5, e = X_[X_.length - 1], A = P[RULE[k].a];
           X_.forEach(({i, u}) => { const j = i - k0; if (j < 0 || j >= N) return; const Y_ = u ? Math.min(b0 - z_ * 1.7, Y(A[j]) + 5) : Math.max(a0 + z_ * 1.7, Y(A[j]) - 5); marks_.push({k, i, x: x(j), y: Y_ + (u ? 1 : -1) * z_ * .9}); mark += `<path d="M${f1(x(j))} ${f1(Y_)}l${-z_} ${f1((u ? 1 : -1) * z_ * 1.7)}h${2 * z_}z" fill="var(--k${u ? 'u' : 'd'})" stroke="var(--kb)" stroke-width="1.5" paint-order="stroke"/>` });
-          told = `<text x="${W}" y="${f1(t0 + 16)}" font-size="13" text-anchor="end" class="h" fill="var(--ks)">${small ? '' : '마지막 신호 '}${e ? `<tspan font-weight="700" fill="var(--k${e.u ? 'u' : 'd'})">${e.u ? '▲ 매수' : '▼ 매도'}</tspan> ${tf === 'd' ? '' : c_.t[e.i].slice(2, 4) + '.'}${+c_.t[e.i].slice(5, 7)}.${+c_.t[e.i].slice(8)}` : small ? '' : '없음'}</text>` }
+          told = `<text x="${W}" y="${f1(t0 + 16)}" font-size="13" text-anchor="end" class="h" fill="var(--ks)">${small ? '' : '마지막 신호 '}${e ? `<tspan font-weight="700" fill="var(--k${e.u ? 'u' : 'd'})">${e.u ? '▲ 매수' : '▼ 매도'}</tspan> ${tf === 'd' || W < 300 ? '' : c_.t[e.i].slice(2, 4) + '.'}${+c_.t[e.i].slice(5, 7)}.${+c_.t[e.i].slice(8)}` : small ? '' : '없음'}</text>` }
         g += `<line x1="0" x2="${W}" y1="${f1(t0)}" y2="${f1(t0)}" stroke="var(--kl)"/>${q}${mark}${told}`;
-        g += mini ? (z ? tx(PW + 5, t0 + PH / 2 + 4, `RSI ${p0(last(P.rsi))}`) : tx(PW + 5, t0 + PH / 2 + 4, '거래량')) : `<text x="0" y="${f1(t0 + 16)}" font-size="13" font-weight="700" fill="${k === 'vol' ? 'var(--ki)' : col}" class="h">${IND[k].n}<tspan dx="7" font-weight="500" fill="var(--ki)" data-v="${k}">${told_(k, N - 1) ?? '자료 없음'}</tspan></text>`;
-        if (!mini) side_.forEach(([Y_, w]) => g += tx(PW + 8, Y_ + 4, w));
-        if (!mini && sigY != null) { const Y_ = Math.min(b0 - 2, Math.max(a0 + 2, sigY)); g += `<text x="${PW + (side_.some(([s]) => Math.abs(s - Y_) < 15) ? 30 : 8)}" y="${f1(Y_ + 4)}" font-size="12" font-weight="700" fill="var(--ksig)">시그널</text>` }
+        g += mini ? (z ? tx(PW + 5, t0 + PH / 2 + 4, `RSI ${p0(last(P.rsi))}`) : tx(PW + 5, t0 + PH / 2 + 4, '거래량')) : `<text x="0" y="${f1(t0 + 16)}" font-size="13" font-weight="700" fill="${k === 'vol' ? 'var(--ki)' : col}" class="h">${small && k === 'macd' ? '' : IND[k].n}<tspan dx="${small && k === 'macd' ? 0 : 7}" font-weight="500" fill="var(--ki)" data-v="${k}">${told_(k, N - 1) ?? '자료 없음'}</tspan></text>`;
+        if (!mini) { if (side_.length === 2) { const [p, q_] = side_, gap = Math.abs(p[0] - q_[0]), m = (15 - gap) / 2; if (m > 0) { const d = p[0] > q_[0] ? m : -m; p[0] += d; q_[0] -= d } } side_.forEach(([Y_, w]) => g += tx(PW + gap_ + 2, Y_ + 4, w)) } // 좁은 칸에서 두 눈금 글자가 포개지지 않게
+        if (!mini && sigY != null) { const Y_ = Math.min(b0 - 2, Math.max(told ? t0 + 30 : a0 + 2, sigY)); g += `<text x="${PW + (side_.some(([s]) => Math.abs(s - Y_) < 15) ? gap_ + 24 : gap_ + 2)}" y="${f1(Y_ + 4)}" font-size="12" font-weight="700" fill="var(--ksig)">시그널</text>` }
       });
       if (mini && W > 200) { let X_ = 2; g += mas.map(([k, m]) => { const s = `<line x1="${X_}" x2="${X_ + 10}" y1="10" y2="10" stroke="${maCol(k)}" stroke-width="2.5"/><text class="h" x="${X_ + 13}" y="14" font-size="12" fill="var(--ks)">${m}일</text>`; X_ += m > 99 ? 50 : 42; return s }).join(''); if (c_.live && c_.at && PW - X_ > 60) g += `<text class="h" x="${PW - 4}" y="14" text-anchor="end" font-size="12" fill="var(--ks)">장중 ${c_.at}</text>` }
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g + '<g data-cur visibility="hidden"></g>'; if ($('.skc-t')) $('.skc-t').hidden = true;
+      if (own_) press(Z, PW + gap_, R - gap_, slimT ? 20 : 36, key_, t);
       G = {x, step, N, k0, PW, R, H, bot, TT, B, y, inv, D, O, Hh, Ll, X, V, P, read, told_, t, W, xh, panes, marks: marks_}; tell(N - 1); if (box.clientHeight !== H) return draw();
       $$('[data-n]').forEach(b => b.setAttribute('aria-pressed', end === L_ && n === Math.min(+b.dataset.n, L_)));
     };
+    // 가격표마다 투명한 단추를 겹친다. 누르면 그 가격의 선만 제 색으로 진해지고, 다시 누르면 풀린다. 쥐, 손가락, 자판이 모두 같은 길로 간다
+    const press = (Z, X_, w, h, key_, t) => { const p_ = $('.skc-p'), had = [...p_.querySelectorAll('.skc-v')];
+      Z.forEach((z, i) => { const b = had[i] || p_.appendChild(Object.assign(document.createElement('button'), {type: 'button', className: 'skc-v'})), k = key_(z.p), up = held.p === k;
+        b.style.cssText = `left:${f1(X_)}px;top:${f1(z.y - h / 2)}px;width:${f1(w)}px;height:${h}px`; b.dataset.p = k; b.setAttribute('aria-pressed', up); b.setAttribute('aria-label', `${z.a} ${money(z.p, t)}, 이 가격의 선 진하게 보기`);
+        b.onclick = () => { held.p = up ? null : k; draw() } });
+      had.slice(Z.length).forEach(b => b.remove()) };
     const date = d => tf === 'm' ? `${d.slice(0, 4)}년 ${+d.slice(5, 7)}월` : `${d.slice(0, 4)}.${+d.slice(5, 7)}.${+d.slice(8)}`;
     const tell = i => { const a = $('[data-a]'); if (!a || !G) return; const {D, O, Hh, Ll, X, k0, P, read, t} = G, pv = i + k0 ? C().c[i + k0 - 1] : null, ch = pv ? (X[i] / pv - 1) * 100 : 0, s = tf === 'd' && C().s ? WORD[C().s[k0 + i]] : null, k = ch > 0 ? 'u' : ch < 0 ? 'd' : '', slim = root.classList.contains('slim');
       const lv = C().live && k0 + i === C().c.length - 1, hm = day_(o).at;
@@ -401,16 +418,17 @@
         if (!two) see(e) };
       s.onpointerup = s.onpointercancel = e => { pt.delete(e.pointerId); if (pt.size < 2) two = null; drag = null; s.classList.remove('pan'); if (e.pointerType !== 'mouse') off() };
       // 아이패드: 길게 누를 때 뜨는 글자 고르기, 돋보기, 메뉴를 막는다
-      s.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault() }, {passive: false}); s.oncontextmenu = e => e.preventDefault();
+      s.addEventListener('touchstart', e => { if (e.cancelable && (!root.classList.contains('slim') || e.touches.length > 1)) e.preventDefault() }, {passive: false});   // 휴대폰에서는 위아래로 밀면 쪽이 움직인다
+      s.oncontextmenu = e => e.preventDefault();
       s.onpointerleave = e => { if (!drag && e.pointerType === 'mouse') off() };
       s.onwheel = e => { if (!G) return; e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { end = Math.max(n, Math.min(C().c.length, end + Math.round(e.deltaX / G.step))); draw() } else zoom(e.deltaY > 0 ? 1.12 : .89, pos(e)[0]) };
       s.onkeydown = e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d && G) { e.preventDefault(); cross((at < 0 ? G.N : at) + d) } if (e.key === 'Escape' && at >= 0) { e.stopPropagation(); off() } if ('+-='.includes(e.key) && G) zoom(e.key === '-' ? 1.15 : .87, G.PW) }; s.onblur = off };
 
     if (mini) { root.onclick = big; root.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); big() } } }
-    size(FIRST[tf]); shell(); let was = el.clientWidth >= 1080 ? 2 : el.clientWidth < 640 ? 0 : 1; paint();
+    size(first()); shell(); let was = el.clientWidth >= 1080 ? 2 : el.clientWidth < 640 ? 0 : 1; paint();
     const ro = new ResizeObserver(() => { const w = el.clientWidth >= 1080 ? 2 : el.clientWidth < 640 ? 0 : 1; if (!mini && w !== was) { was = w; shell() } draw() }); ro.observe(el);
     return {draw, open: big, set: d => { if (d.subject.ticker === T() && !mini) { const tail = end >= C().c.length; o = d; kid?.set(d); if (tail) end = C().c.length; if (at >= 0) late = true; else { side(); draw() } return }   // 보던 자리는 그대로. 손으로 짚고 있으면 뗀 뒤에 그린다
-      o = d; kid?.set(d); if (!frame(o.chart, tf)) tf = 'd'; size(FIRST[tf]); shell(); draw() }, destroy: () => { dead = true; ro.disconnect(); cancelAnimationFrame(raf); root.remove() }};
+      if (d.subject.ticker !== T()) held.p = null; o = d; kid?.set(d); if (!frame(o.chart, tf)) tf = 'd'; size(first()); shell(); draw() }, destroy: () => { dead = true; ro.disconnect(); cancelAnimationFrame(raf); root.remove() }};
   };
   seoksChart.reads = reads; seoksChart.calc = calc; seoksChart.arrows = arrows; seoksChart.RULE = RULE; seoksChart.overlap = overlap; seoksChart.NEAR = NEAR; window.seoksChart = seoksChart;
 })();

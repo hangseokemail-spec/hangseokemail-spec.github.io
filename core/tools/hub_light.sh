@@ -10,6 +10,6 @@ git clone -q --depth 1 --filter=blob:none --no-checkout -b main "${HUB_URL:-http
 cd "$D"
 git sparse-checkout set --no-cone '/*.md' '/*.json' '/core/*.md' '/core/a/' '/core/b/' '!/core/b/results/' \
   '/core/signal/' '/core/tools/' '/core/runner/' '/core/claims/' '/core/models/' '/core/decisions/' '/core/projects/' \
-  '/core/orders/' '/core/agents/*.md' '/core/agents/*.json' '/core/agents/collab/' '/core/workroom/*.py' '/core/workroom/live/'
+  '/core/orders/' '/core/ops/done/' '/core/agents/*.md' '/core/agents/*.json' '/core/agents/collab/' '/core/workroom/*.py' '/core/workroom/live/'
 git checkout -q main
 echo "받음: $D ($(du -sh . | cut -f1))"

@@ -11,7 +11,7 @@
   3) **3일 넘게 이어질 때만**(선생님 11/29 18:03 "한 3일정도 연속으로 정보가 안오면 얘기해") — 거부가 3일째이거나, 키를 쓰는 작업이 3일 넘게 성공이 없으면 허브 core/signal/hq/inbox/에 '급함: 즉시' 편지 → 서버 감시가 신호 수신기를 깨우고,
      수신기가 휴대폰에 한 줄 알림(core/signal/README.md 8절). 공개 요약 core/ops/keyhealth.json(이름·상태·만료일만).
 """
-import datetime as dt, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import datetime as dt, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 KST = ZoneInfo('Asia/Seoul')
@@ -51,6 +51,9 @@ INFO = {
     'NAVER': ('네이버 검색 API(뉴스·블로그, 앱 「Seoks App」)', 'sudo seoks-secret NAVER_CLIENT_ID · NAVER_CLIENT_SECRET', 'NAVER API HUB(네이버 클라우드 플랫폼 콘솔) > 인증 키 — ID 10자·Secret 40자'),
     'TMDB_API_KEY': ('TMDB API 키(v3, 단골 책방 영상)', 'sudo seoks-secret TMDB_API_KEY', 'themoviedb.org > 설정 > API > API 키(짧은 v3 키)'),
     'KOBIS_API_KEY': ('KOBIS 오픈API 키(영화진흥위원회, 단골 책방 영상)', 'sudo seoks-secret KOBIS_API_KEY', 'kobis.or.kr/kobisopenapi > 키 발급/조회'),
+    'TELEGRAM_BOT_TOKEN': ('텔레그램 봇 토큰(알림·카드)', 'sudo seoks-secret TELEGRAM_BOT_TOKEN', '텔레그램 @BotFather > /mybots > API Token'),
+    'TELEGRAM_HQ': ('텔레그램 봇 토큰(전략실)', 'sudo seoks-secret TELEGRAM_HQ', '텔레그램 @BotFather > /mybots > API Token'),
+    'TIPRANKS_API_KEY': ('TipRanks API 키', 'sudo seoks-secret TIPRANKS_API_KEY', 'TipRanks 계정 > API'),
     'TG': ('텔레그램 세션(Paper 수집)', 'Paper 편집국에 다시 로그인 요청', 'news-data config/tg_session.enc'),
 }
 # 키를 쓰는 서버 작업(연속 실패를 키 문제 후보로 볼 때)
@@ -280,6 +283,16 @@ def c_dart(v):
     return ('ok' if s in ('000', '013', '020') else 'bad' if s in ('010', '011', '012', '901') else 'err'), f'DART 상태 {s} · {shape}'
 
 
+def c_telegram(v):  # 12/24 금융 신선도: 매일 열쇠 확인에 텔레그램이 빠져 있던 것 — getMe 한 번(보내는 것 없음)
+    if not re.match(r'^\d+:[\w-]{30,}$', v):
+        return 'skip', '봇 토큰 모양이 아님(채팅 번호 등) — 확인 안 함'
+    try:
+        code, _h, _b = http(f"https://api.telegram.org/bot{v}/getMe")
+    except Exception:  # noqa
+        return 'err', None
+    return by_status(code, bad_codes=(401, 404)), None
+
+
 def c_toss():
     sys.path.insert(0, os.path.join(HUB, 'core', 'toss'))
     from toss import Toss, TossError
@@ -406,6 +419,19 @@ def run_checks():
                 out['NAVER'] = {'status': st, 'expires': None, **({'why': why} if why else {})}
             except Exception as e:  # noqa
                 out['NAVER'] = {'status': 'err', 'expires': None, 'why': type(e).__name__}
+    for name in ('TELEGRAM_BOT_TOKEN', 'TELEGRAM_HQ'):
+        v = (env.get(name) or '').strip()
+        if v and v not in seen_vals:
+            try:
+                st, why = c_telegram(v)
+            except Exception as e:  # noqa
+                st, why = 'err', type(e).__name__
+            out[name] = {'status': st, 'expires': None, **({'why': why} if why else {})}
+            seen_vals[v] = name
+    for name in ('TIPRANKS_API_KEY', 'TIPRANKS_KEY'):
+        if (env.get(name) or '').strip():
+            out[name] = {'status': 'skip', 'expires': None, 'why': '공개된 확인 주소가 없어 값이 있는지만 봄 — TipRanks 자료가 비면 확인'}
+            break
     if env.get('ONESIGNAL_KEY') and (used is None or 'ONESIGNAL_KEY' in used):
         out['ONESIGNAL_KEY'] = {'status': 'skip', 'expires': None, 'why': '앱 아이디 없이 확인 길 없음 — 풍향계 알림이 안 오면 확인'}
     return out

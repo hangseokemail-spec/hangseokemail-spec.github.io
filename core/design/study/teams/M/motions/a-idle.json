@@ -1,9 +1,0 @@
-{"id": "a-idle", "name": "가만히 서서 숨쉬기", "cat": "대기", "loop": true, "dur": 3.2, "travel": 0, "prop": null, "fx": [], "timing": "들숨 1.3초, 멈춤 0.3초, 날숨 1.6초. 1분에 약 19번", "point": "가슴, 어깨, 손의 정점이 0.1~0.2초씩 어긋난다. 발은 움직이지 않는다", "wrong": "몸 전체를 세로로 늘였다 줄이는 것. 풍선처럼 보인다", "vary": "지침은 2.0초에 가슴 폭 두 배, 잠든 때는 4.0초, 긴장은 폭을 반으로", "seen": "지식", "src": [],
- "keys":[
-  {"t": 0, "n": "날숨 끝", "hip": [0, 0.955], "lean": 1, "chest": 2, "head": 2, "armF": [6, 12], "armB": [2, 14], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1, "rot": 0, "face": "neutral", "ease": "io"},
-  {"t": 0.22, "n": "가슴이 먼저", "hip": [0, 0.959], "lean": 0, "chest": 0, "head": 1, "armF": [6, 12], "armB": [2, 14], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1, "rot": 0, "face": "neutral", "ease": "io"},
-  {"t": 0.42, "n": "들숨 정점", "hip": [0, 0.965], "lean": -1, "chest": -2, "head": -1, "armF": [10, 16], "armB": [6, 18], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1.01, "rot": 0, "face": "neutral", "ease": "io"},
-  {"t": 0.52, "n": "잠깐 멈춤", "hip": [0, 0.965], "lean": -1, "chest": -2, "head": -2, "armF": [10, 17], "armB": [6, 19], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1.01, "rot": 0, "face": "neutral", "ease": "io"},
-  {"t": 0.78, "n": "날숨", "hip": [0.005, 0.957], "lean": 1, "chest": 1, "head": 1, "armF": [8, 14], "armB": [4, 16], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1, "rot": 0, "face": "neutral", "ease": "io"},
-  {"t": 1, "n": "처음으로", "hip": [0, 0.955], "lean": 1, "chest": 2, "head": 2, "armF": [6, 12], "armB": [2, 14], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1, "rot": 0, "face": "neutral", "ease": "io"}
- ]}

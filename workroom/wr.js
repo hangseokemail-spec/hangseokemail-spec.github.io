@@ -548,7 +548,7 @@ function fx(c, prev, st, room) {
 const EMO = {
   proud: { seq: [['check', .5], ['joy', 1.3]], ic: '✨', c: '#D97706', fx: 'hop1', why: '일을 잘 끝냄 — 뿌듯' },
   party: { seq: [['joy', .8], ['dance', 1.2], ['wave', .6]], ic: '🎉', c: '#DB2777', fx: 'hop2', why: '연달아 끝냄 — 신바람', burst: 8 },
-  cheer: { seq: [['stretch', .6], ['point', .8]], ic: '💪', c: '#EA580C', fx: 'pump', why: '일 시작 — 으쌰 화이팅' },
+  cheer: { seq: [['stretch', .6], ['point', .8]], ic: '💪', c: '#EA580C', fx: 'pump', why: '일 시작 — 으쌰 파이팅' },
   stuck: { seq: [['think', 1.8]], ic: '💦', c: '#0284C7', fx: 'tilt', why: '막힘 — 끙끙' },
   phew:  { seq: [['think', .4], ['stretch', .6], ['nod', .6]], ic: '😮‍💨', c: '#059669', fx: 'hop1', why: '막힘 풀림 — 휴우' },
   night: { seq: [['yawn', .9], ['cocoa', 1.3]], ic: '☕', c: '#7C3AED', fx: '', why: '늦은 밤 일 — 졸려도 집중' },
@@ -908,14 +908,14 @@ function blockRows(all, steps) {
   const ago = t => { const m = Math.max(0, (Date.now() - new Date(t)) / 60000); return !t ? '' : m < 60 ? Math.round(m) + '분째' : Math.floor(m / 60) + '시간째'; };
   const rows = all.filter(c => c.st.state === 'wait').map(c => ({ who: c.m.id, name: nmOf(c), me: needsMe(c), why: c.st.why || (needsMe(c) ? '석스님 손' : '답 기다림'), task: c.st.task || '', note: c.st.waiting_on || '', t: c.st.since || c.st.last }));
   // 12/20 석스님 "일을 받았고 작업을 하고 있으면 다 잡혀야": 받고 30분 넘게 새 보고가 없는 '작업 중' AI도 같은 빨간 띠로(서버 stale = 분)
-  for (const c of all.filter(c => c.st.state === 'work' && +c.st.stale > 0)) rows.push({ who: c.m.id, name: nmOf(c), me: false, why: '보고 끊김', task: String(c.st.task || '').replace(/^보고 \d+분 없음 — /, ''), note: c.st.stale + '분째 새 보고 없음 — 받은 일이라 하는 중으로 둠', t: c.st.since || c.st.last });
+  for (const c of all.filter(c => c.st.state === 'work' && +c.st.stale > 0)) rows.push({ who: c.m.id, name: nmOf(c), me: false, why: '보고 끊김', task: String(c.st.task || '').replace(/^보고 \d+분 없음 — /, ''), note: c.st.stale + '분째 새 보고 없음 — 받은 일이 있어 하는 중으로 표시', t: c.st.since || c.st.last });
   for (const x of steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait'))) rows.push({ who: x.who, name: x.who ? NM(x.who) : '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
   // 12/19 석스님 "안 멈췄는데 왜 멈췄다고" — 서버 일감 통로가 통째로 멈춘 것은 AI마다 경고하지 않고 한 줄로(누구 잘못인지 분명히)
   const pr = rows.filter(r => r.why === '통로 멈춤');
   if (pr.length) {
     const lo = data?.pipe?.last_out, lod = lo ? new Date(lo) : null, hm = lod && !isNaN(lod) ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(lod) : '';   // 12/19 점검 ④: UTC 문자열도 서울 시각으로
     const n = data?.pipe?.waiting || pr.length;
-    rows.splice(0, rows.length, ...rows.filter(r => r.why !== '통로 멈춤'), { who: 'pipe', name: pr.map(r => r.name).join('·'), me: false, why: '일감 통로 멈춤', task: 'AI 잘못 아님 — 서버 쪽 멈춤', note: `받은 일 ${n}건 대기${hm ? ' · ' + hm + ' 뒤로 결과 없음' : ''} · 살아나면 바로 돎`, t: pr.map(r => r.t).sort()[0] });
+    rows.splice(0, rows.length, ...rows.filter(r => r.why !== '통로 멈춤'), { who: 'pipe', name: pr.map(r => r.name).join('·'), me: false, why: '일감 통로 멈춤', task: 'AI 문제가 아니라 서버가 멈춤', note: `받은 일 ${n}건 대기${hm ? ' · ' + hm + ' 이후로 결과 없음' : ''} · 살아나면 바로 처리`, t: pr.map(r => r.t).sort()[0] });
   }
   rows.sort((a, b) => (b.me - a.me) || String(a.t).localeCompare(String(b.t)));
   const el = $('#blockband');
@@ -1005,7 +1005,7 @@ for (const col of ['#colL']) {
 
 /* ---------- 방 모니터 ---------- */
 function useBar(st) {
-  const u = st.use; if (!u || u.pct == null) return '사용량 모름 — 계정이 아직 남기지 않음';
+  const u = st.use; if (!u || u.pct == null) return '사용량 모름 — 계정에 아직 기록이 없음';
   return `${Math.round(u.pct)}% 씀${u.label ? ' · ' + esc(u.label) : ''}<div class="ub"><i style="width:${Math.min(100, u.pct)}%"></i></div>`;
 }
 function openMon(id, focus) {
@@ -1016,7 +1016,7 @@ function detail(st) {
   if (st.orders?.length) h += `<details class="dt" open><summary>석스님 명령 ${st.orders.length}건</summary>${st.orders.map(o => `<div class="od"><s>${ago(o.at)}${o.project ? ' · ' + esc(o.project) : ''}${o.state ? ' · ' + esc(o.state) : ''}</s>${esc(o.text)}</div>`).join('')}</details>`;
   if (st.ask) h += `<details class="dt"${st.state === 'work' || st.state === 'wait' ? ' open' : ''}><summary>받은 지시${st.asker ? ' — ' + esc(st.asker) + '에게서' : ''}</summary><div class="tx">${esc(st.ask)}</div></details>`;
   if (st.doing) h += `<details class="dt" open><summary>지금 하는 중</summary><div class="tx">${esc(st.doing)}</div></details>`;
-  if (st.result) h += `<details class="dt"><summary>내놓은 결과 앞부분</summary><div class="tx">${esc(st.result)}</div></details>`;
+  if (st.result) h += `<details class="dt"><summary>결과 앞부분</summary><div class="tx">${esc(st.result)}</div></details>`;
   return h;
 }
 function renderMon() {
@@ -1025,7 +1025,7 @@ function renderMon() {
   $('#monpic').style.backgroundImage = `url(img/top/${r.id}.webp?v=3)`;
   $('#monh').textContent = r.name;
   const w = occ.filter(c => c.st.state === 'work').length;
-  $('#monsub').textContent = occ.length ? `${occ.length}명 · 일하는 ${w}명${occ.some(c => c.path.length) ? ' · 오는 중 있음' : ''}` : '지금 비어 있습니다';
+  $('#monsub').textContent = occ.length ? `${occ.length}명 · 일하는 ${w}명${occ.some(c => c.path.length) ? ' · 오는 동료 있음' : ''}` : '지금 비어 있습니다';
   $('#mstage').style.backgroundImage = `url(img/room/${r.id}.webp?v=3)`;
   $('#mstage').innerHTML = occ.map((c, i) => {
     const p = poseOf(c, c.st);
@@ -1050,7 +1050,7 @@ function renderMon() {
         ${st.today ? `<dt>오늘</dt><dd>보고 ${st.today.n}줄 · 끝낸 일 ${st.today.done}건</dd>` : ''}
         <dt>연산</dt><dd>${useBar(st)}</dd>
         <dt>근거</dt><dd>${esc(st.src || '시연')}</dd>
-        <dt>깨우는 길</dt><dd>${esc(c.m.wake || '')}</dd>
+        <dt>깨우는 방법</dt><dd>${esc(c.m.wake || '')}</dd>
       </dl>
       ${detail(st)}
       ${steps ? `<div class="stp">${steps}</div>` : ''}
@@ -1131,7 +1131,7 @@ let srvOrders = null;          // 서버가 아는 명령(상태 포함)
 let leadMap = jget(LK);        // 프로젝트 이름 → 대장 id
 function mergedEvents() {
   const mine = (srvOrders || orders()).slice(-6).map(x => ({ at: x.at, who: 'me', text: `명령${x.project ? ' [' + x.project + ']' : ''} → ${chars[x.lead]?.m.name || x.lead_name || '대장'} — ${x.text} (${x.state || (x.via === 'queued' ? '보내는 중' : '접수')})` }));
-  const q = jget(OB).map(x => ({ at: x.at, who: 'me', text: `명령 → ${chars[x.lead]?.m.name || '대장'} — ${x.text} (서버 길 기다리는 중, 자동으로 보냄)` }));
+  const q = jget(OB).map(x => ({ at: x.at, who: 'me', text: `명령 → ${chars[x.lead]?.m.name || '대장'} — ${x.text} (서버 연결을 기다리는 중, 연결되면 자동으로 보냄)` }));
   return [...mine, ...q, ...(data?.events || [])].sort((a, b) => new Date(b.at) - new Date(a.at));
 }
 const projNames = () => (data?.projects || []).map(p => p.name);
@@ -1146,7 +1146,7 @@ function fillTo() {
 }
 function renderLast() {
   const L = srvOrders || orders(), o = L.at(-1), q = jget(OB);
-  if (q.length) { $('#clast').innerHTML = `<b style="color:var(--work)">보내는 중 ${q.length}</b> 서버 길이 켜지면 자동으로`; return; }
+  if (q.length) { $('#clast').innerHTML = `<b style="color:var(--work)">보내는 중 ${q.length}</b> 서버가 연결되면 자동으로`; return; }
   $('#clast').innerHTML = o ? `<b>${esc(o.state || '접수')}</b> ${ago(o.at)} · ${esc(o.text)}` : '';
 }
 async function api(path, body) {
@@ -1199,7 +1199,7 @@ $('#cmd').addEventListener('submit', async e => {
       setTimeout(pullOrders, 70000);
     } catch (err) {
       const q = jget(OB); q.push(body); jset(OB, q);
-      toast('서버 길이 잠깐 안 닿아 이 기기에 담아 뒀어요 — 닿는 대로 자동으로 보냅니다');
+      toast('서버에 잠깐 연결되지 않아 이 기기에 저장해 뒀어요 — 연결되는 대로 자동으로 보냅니다');
     }
   }
   pullOrders(); renderLast(); renderCards();
@@ -1272,7 +1272,7 @@ function awayIdle(S) {
     const st = S[id];
     if (!st || !(IDLE.includes(st.state) || (st.state === 'off' && liveList(st).length)) || limSleep(st) || !busy.has(POOLOF(id))) continue;   // 본체가 off여도 동시 일이 살아 있으면 분신은 그림
     const who = Object.keys(S).filter(o => o !== id && POOLOF(o) === POOLOF(id) && (BUSY.includes(S[o].state) || liveList(S[o]).length)).map(o => chars[o]?.m.name).filter(Boolean);
-    S[id] = { ...st, state: 'off', away: true, task: '같은 계정' + (who.length ? '(' + who.join('·') + ')' : '') + '이 다른 방에서 일하는 중 — 쉬는 자리에서 빠짐', src: (st.src ? st.src + ' · ' : '') + '같은 계정 묶음 규칙' };
+    S[id] = { ...st, state: 'off', away: true, task: '같은 계정' + (who.length ? '(' + who.join('·') + ')' : '') + '이 다른 방에서 일하는 중 — 휴게실에는 표시하지 않음', src: (st.src ? st.src + ' · ' : '') + '같은 계정 묶음 규칙' };
   }
 }
 function applyData(d, instant) {
@@ -1295,7 +1295,7 @@ function applyData(d, instant) {
   for (const j of d.join || []) addMember(j, false);
   for (const id in ACC) { const M = d.members?.[id]; noteModel(id, M?.model); for (const a of M?.also || []) noteModel(id, a.model); }
   const S = {};
-  for (const id in chars) if (!chars[id].m.clone) S[id] = d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' });
+  for (const id in chars) if (!chars[id].m.clone) S[id] = d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 방법: ' + chars[id].m.wake } : { state: 'off' });
   awayIdle(S);
   for (const id in S) { try { apply(id, S[id], instant); } catch (e) { wrErr(e, id); } }   // 12/21 한 캐릭터 오류가 화면 전체를 멈추지 않게
   try { syncClones(instant); } catch (e) { wrErr(e, '분신'); }
@@ -1317,8 +1317,8 @@ async function poll(first) {
 /* ---------- 시연 엔진 ---------- */
 const DEMO_P = [
   { id: 'd1', name: '석코노미 12/19호', steps: ['증권가 리포트 모으기', '산업 구조 초안', '인뎁스 초안', '숫자 대조', '윤문', '검수', '표지', '발행 잠금'] },
-  { id: 'd2', name: '실적 레이더 갱신', steps: ['새 어닝콜 받기', '문답 나누기', '한국어 풀이', '카드 다시 짓기', '화면 반영'] },
-  { id: 'd3', name: 'AI 작업실 1주차', steps: ['이름표 5개', '상태 장부', '배정 코드', '구독 전용 막기', '화면 잇기', '시험'] },
+  { id: 'd2', name: '실적 레이더 갱신', steps: ['새 어닝콜 받기', '문답 나누기', '한국어 풀이', '카드 다시 만들기', '화면 반영'] },
+  { id: 'd3', name: 'AI 작업실 1주차', steps: ['이름표 5개', '상태 장부', '배정 코드', '구독 전용 막기', '화면 연결', '시험'] },
 ];
 const DK = { d1: ['research', 'write', 'write', 'archive', 'write', 'code', 'art', 'deliver'], d2: ['archive', 'code', 'write', 'code', 'code'], d3: ['code', 'archive', 'code', 'code', 'code', 'research'] };
 const DREPO = { code: [['hangseokemail-spec.github.io', 'core/workroom/dispatch.py'], ['hangseokemail-spec.github.io', 'radar/v2/render.py'], ['seoks-ledger', 'workroom/book.json'], ['hangseokemail-spec.github.io', 'workroom/wr.js']] };
@@ -1471,7 +1471,7 @@ $('#joinf').addEventListener('submit', e => {
   const kst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
   const path = `core/workroom/join/${kst}-${id}.json`;
   $('#jgh').href = `https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/new/main?filename=${encodeURIComponent(path)}&value=${encodeURIComponent(JSON.stringify(j, null, 1) + '\n')}`;
-  $('#j2msg').textContent = `${name}가 이 기기에서는 바로 들어왔습니다. 다른 기기와 서버 배정에도 올리려면 아래 단추로 깃허브 새 파일 화면을 열고 'Commit changes'를 한 번 누르세요. 그 뒤 서버가 2분 안에 상태 파일에 넣고, ${$('#jwake').value} 길로 깨웁니다.`;
+  $('#j2msg').textContent = `${name}가 이 기기에서는 바로 들어왔습니다. 다른 기기와 서버 배정에도 반영하려면 아래 단추로 깃허브 새 파일 화면을 열고 'Commit changes'를 한 번 누르세요. 그 뒤 서버가 2분 안에 상태 파일에 넣고, ${$('#jwake').value} 길로 깨웁니다.`;
   setTimeout(() => { $('#modal').hidden = false; $('#step1').hidden = true; $('#step2').hidden = false; }, 2600);
 });
 
@@ -1545,7 +1545,7 @@ function bellPaint(on) {   // 12/21 석스님 "좌우로 미는 형식이든 좀
   const b = $('#bell'); if (!b) return;
   b.setAttribute('aria-checked', on); b.classList.toggle('on', on);
   b.querySelector('.ts').textContent = on ? '켜짐' : '꺼짐';
-  b.title = on ? '누르면 이 기기 알림을 끕니다' : '누르면 승인실 질문을 이 기기로 알림';
+  b.title = on ? '누르면 이 기기 알림을 끕니다' : '누르면 승인실 질문을 이 기기로 알려 드립니다';
 }
 async function bellState() {
   const b = $('#bell'); if (!b) return;
@@ -1607,7 +1607,7 @@ async function start() {
 async function gate() {
   if (LOCAL) return start();
   let ok = false;
-  try { const r = await fetch('/api/radar/me', { credentials: 'same-origin', cache: 'no-store' }); ok = r.ok && (await r.json()).unlocked; } catch (e) { $('#lockmsg').textContent = '잠금 서버에 닿지 못했어요 — 잠시 뒤 다시 열어 주세요'; }
+  try { const r = await fetch('/api/radar/me', { credentials: 'same-origin', cache: 'no-store' }); ok = r.ok && (await r.json()).unlocked; } catch (e) { $('#lockmsg').textContent = '잠금 서버에 연결하지 못했어요 — 잠시 뒤 다시 열어 주세요'; }
   if (ok) return start();
   $('#lock').hidden = false; setTimeout(() => $('#pw').focus(), 80);
 }
@@ -1620,7 +1620,7 @@ $('#lockf').addEventListener('submit', async e => {
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok) { $('#pw').value = ''; $('#lock').hidden = true; start(); }
     else $('#lockmsg').textContent = j.error || '비밀번호가 달라요';
-  } catch (err) { $('#lockmsg').textContent = '잠금 서버에 닿지 못했어요'; }
+  } catch (err) { $('#lockmsg').textContent = '잠금 서버에 연결하지 못했어요'; }
 });
 gate();
 

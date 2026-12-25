@@ -331,7 +331,7 @@ def registry_ref(reg=None):
         'criteria_num': CRIT, 'window': WINDOW, 'gap': GAP, 'rare_qtrs': 40, 'legend': '참고(검증 미달)',
         'fixed': '정식 검증 미달. 결과를 본 뒤 정한 참고 기준입니다. 2026.12.11 자료',
         'live_note': '2026-12-14 이후 실제 성적은 정식 판정 전까지 화면에 내지 않습니다(정식 검증을 흐리지 않게).',
-        'cells_note': "'비슷한 종목 대비'는 같은 날 RSI·200일선 거리·12-1 모멘텀·20일 변동성·신저가·급락·52주 낙폭이 비슷한 종목과 견준 값(통제 뒤)이에요. 위 장벽 = 다음 날 시가 + 2×ATR20, 20거래일 안.",
+        'cells_note': "'비슷한 종목 대비'는 같은 날 RSI·200일선 거리·12-1 모멘텀·20일 변동성·신저가·급락·52주 낙폭이 비슷한 종목과 비교한 값(통제 뒤)이에요. 위 장벽 = 다음 날 시가 + 2×ATR20, 20거래일 안.",
         'items': [
             {'id': 'buy_ref', 'label': '분할매수', 'title': '분할매수 참고', 'sub': '공포 뒤 낙폭주', 'shape': 'diamond', 'pos': 'below',
              'judge': 'panic_rebound_loser', 'judge_ok': ['shadow'], 'src': KINDS['buy_ref'],

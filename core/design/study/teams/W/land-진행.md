@@ -1,5 +1,0 @@
-- 끝남 w-land-dune-crest: 모래언덕의 능선: 선 하나로 두 비탈. 다음: 없음
-- 끝남 w-land-venus-minutes: 비너스의 띠: 1분을 세로줄 하나로. 다음: 없음
-- w-land-hot-rings 끝. 다음 w-land-two-seas
-- w-land-aurora-wait 끝. 다음 w-land-hot-rings
-- w-land-haze-steps 끝. 다음 w-land-aurora-wait

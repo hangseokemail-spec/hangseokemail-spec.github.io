@@ -104,6 +104,10 @@ def todo(L, new_from, backlog, only=None):
 
 def run(a):
     L = os.path.abspath(a.ledger)
+    sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+    import claude_api as CA
+    if CA.held('radar/qa-deep:backlog'):   # 예산판 lean — 옛 콜 메우기만 그 달 쉼(새 콜은 그대로)
+        a.backlog = 0
     only = set(x.strip() for x in (a.only or '').split(',') if x.strip())
     keys, n_new, log = todo(L, a.new_from, a.backlog, only)
     print(f'할 일 {len(keys)}콜(새 {n_new}):', ' '.join(keys[:30]))
@@ -111,8 +115,6 @@ def run(a):
         return 1 if keys else 0
     if a.dry or not keys:
         return 0
-    sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
-    import claude_api as CA
     ds = os.path.join(L, 'radar', 'calls_ko', 'deep')
     today = D.datetime.now(KST).date().isoformat()
     t0, done = D.datetime.now(), 0

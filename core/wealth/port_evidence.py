@@ -33,6 +33,14 @@ def jl(p, d=None):
         return d
 
 
+def _tail(t, last):
+    if not os.environ.get('PX_TAIL'):
+        return {}
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import wbase
+    return wbase.px_tail(t, last)
+
+
 def px(t):
     """종가 [(날짜, 값)] — stock/data/px(d0 + dd 누적 일수, c 종가)."""
     f = jl(os.path.join(HUB, 'stock', 'data', 'px', f'{t}.json'))
@@ -43,7 +51,8 @@ def px(t):
     for step, c in zip(f.get('dd') or [], f['c'][1:]):
         d = d + dt.timedelta(days=step)
         out.append((d, c))
-    return out
+    d0, c0 = out[-1]
+    return out + [(dt.date.fromisoformat(k), c0 * m) for k, m in _tail(t, d0.isoformat()).items()]
 
 
 def tech(t, spy):
@@ -63,7 +72,8 @@ def load_pool():
     y = (jl(os.path.join(HUB, 'core', 'data', 'yf_est.json'), {}) or {})
     u = jl(os.path.join(HUB, 'core', 'data', 'companies', 'us_profile.json'), {}) or {}
     U = {r[0]: dict(zip(u.get('cols') or [], r)) for r in u.get('rows') or []}
-    return y.get('data') or {}, str(y.get('at') or '')[:10], U
+    import break_rules as BR
+    return (*BR.over_now(HUB, y.get('data') or {}, str(y.get('at') or '')[:10]), U)
 
 
 def wavg(rows, key, w):
@@ -153,8 +163,8 @@ def cells(p, bench, Y, yat, U, techs):
     bt = p.get('backtest') or {}
     b5, b3, beta = bt.get('5y') or {}, bt.get('3y') or {}, bt.get('beta')
     q = (bench or {}).get('QQQ') or {}
-    # 'fit' 칸 = 목적 잣대(12/12 석스님 "보유 포트와 궁합 이거 빼라니까 … 이 포트는 내 포트와 전혀 상관없이 목적에 맞게 짰는데") —
-    # 석스님 보유와 견주지 않고, 그 포트를 짠 목적의 잣대(JUDGE.md 14절 넷)를 과거 성적으로 지키나만 본다. 칸 이름(키)은 옛 판과 맞추려 그대로.
+    # 'fit' 칸 = 목적 달성(12/12 석스님 "보유 포트와 궁합 이거 빼라니까 … 이 포트는 내 포트와 전혀 상관없이 목적에 맞게 짰는데") —
+    # 석스님 보유와 견주지 않고, 그 포트를 짠 목적의 기준(JUDGE.md 14절 넷)을 과거 성적으로 지키나만 본다. 칸 이름(키)은 옛 판과 맞추려 그대로.
     if title == '공격':
         m = b5.get('mdd')
         E['fit'] = {'level': 'g' if m is not None and m > -45 else 'r', 'text': f'목적 기준(5년 낙폭 -45% 안) — 5년 최대 낙폭 {m}% · 베타 {beta}', 'asof': '2026-12-10'}

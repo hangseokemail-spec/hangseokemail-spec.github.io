@@ -3,8 +3,8 @@
    안전 규칙: 정리한 뒤 새 판단이 나왔거나(newer) 보유가 바뀌었거나(moved) 정리의 기한이 지났으면(late) '할 일 없음'이라고 말하지 않는다.
    줄 중간 주석은 쓰지 않는다(블록 주석만). */
 import { esc } from '../stock/js/ui/format.js';
-import { BOOK, splitsOf, splitHtml } from './book.js?v=20261223q';
-import { answerCard } from './panels.js?v=20261223q';
+import { BOOK, splitsOf, splitHtml } from './book.js?v=20261225b';
+import { answerCard } from './panels.js?v=20261225c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
@@ -88,6 +88,15 @@ export function planHtml(p, S) {
     ${p.add ? `<p class="td-left" ${OFF}><span>모두 산 뒤</span><span>${esc(p.add)}</span></p>` : ''}<p class="td-left" ${OFF}><span>${esc(p.leftLabel || '사고 남는 돈')}</span><b class="money">${num(Math.round(p.left))}달러</b></p>${cap(esc(p.note))}</div>
     <div class="td-box"><h2>${esc(p.stepTitle)}</h2><ol class="td-steps" ${OFF}>${arr(p.steps).map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>`;
 }
+/** 살 종목마다 사는 이유 — 장부 screen.json의 why(28일에 살 종목이 있는 계좌에서만). 네 칸 등급 → 변화·해자·지금·비중 → 반대와 답 → 파는 때 */
+export function whyHtml(p, Y, S) {
+  const anti = (L) => `<ul class="td-anti">${arr(L).map((x) => `<li><b>${esc(x.q)}</b><em class="${/약함/.test(x.ok) ? 'td-w' : ''}" ${OFF}>${esc(x.ok)}</em><span>${esc(x.a)}</span></li>`).join('')}</ul>`;
+  const one = (r) => { const w = Y.tickers?.[r.t]; if (!w) return '';
+    return `<section class="td-why"><h3 ${OFF}><span>${esc(S.names?.[r.t] || r.t)}</span><b>${esc(w.w)}%</b></h3><p class="td-grade" ${OFF}>${Object.entries(w.grade).map(([k, v]) => `<span class="td-g${{ 강함: 3, 보통: 2 }[v] || 1}">${esc(k)} <b>${esc(v)}</b></span>`).join('')}</p>
+      <dl>${[['어떤 변화인가', w.change], ['왜 이 회사인가', w.moat], ['왜 지금인가', w.now], [`왜 ${w.w}%인가`, w.size]].map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      <h4>반대 의견과 답</h4>${anti(w.anti)}<dl><dt>파는 때</dt><dd>${esc(w.sell)}</dd></dl></section>`; };
+  return `<div class="td-whys">${p.rows.map(one).join('')}<section class="td-why"><h3><span>계좌 전체에 대한 반대</span></h3>${anti(Y.all)}</section></div>`;
+}
 let cur = null;
 export const pickAcc = (id) => { cur = id; };
 /** 계좌별 판단 — 틀(고르는 줄, 결론, 상자 둘)과 세로 길이는 duel.js의 비교 화면들과 같다. id를 주면 고른 계좌를 바꾸지 않고 그 계좌를 그린다(길이 재기용) */
@@ -106,7 +115,7 @@ export function mineScreen({ accounts, rowsOf }, id = null) {
     <div class="td-box"><h2>나눠 담은 곳</h2><div class="td-mix" ${OFF}>${bar(S, m)}<ul>${m.map((v, i) => [v, i]).filter(([v]) => v >= 0.05).sort((x, y) => y[0] - x[0]).map(([v, i]) => `<li style="--c:var(--x${i})"><span>${esc(axName(S, i))}</span><b class="td-r">${v.toFixed(1)}%</b></li>`).join('')}</ul></div>`}
     <div class="td-do" ${plan ? OFF : ''}><div><h3>다음에 할 일</h3>${todo(s.next)}</div><div><h3>하지 않을 일</h3>${todo(s.no)}</div></div>
     ${plan ? '' : cap('다음에 할 일은 조건이 채워지고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다.')}</div></div>
-    <div class="td-box du-foot${sp.length ? '' : ' du-one'}">${sp.length ? `<details name="du-foot"><summary>의견이 갈린 곳 ${sp.length}건 · ${esc([...new Set(sp.map((x) => x.who))].join(', '))}</summary><ul class="sps" ${OFF}>${splitHtml(sp)}</ul></details>` : ''}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></div></div></div>`;
+    <div class="td-box du-foot${sp.length ? '' : ' du-one'}">${plan && S.why?.tickers ? `<details name="du-foot"><summary>왜 이 종목을 사나 · 이유와 반대, 파는 때</summary>${whyHtml(plan, S.why, S)}</details>` : ''}${sp.length ? `<details name="du-foot"><summary>의견이 갈린 곳 ${sp.length}건 · ${esc([...new Set(sp.map((x) => x.who))].join(', '))}</summary><ul class="sps" ${OFF}>${splitHtml(sp)}</ul></details>` : ''}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></div></div></div>`;
 }
 
 /* ------------------------------------------------------------------ 물어보기 */

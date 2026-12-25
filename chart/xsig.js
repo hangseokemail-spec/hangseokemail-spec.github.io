@@ -43,8 +43,8 @@
       ${s.plain ? `<p class="xsig-plain">${e(s.plain)}</p>` : ''}
       ${s.what ? `<p><b>무엇인가</b> ${e(s.what)}</p>` : ''}${s.how ? `<p><b>어떻게 읽나</b> ${e(s.how)}</p>` : ''}
       ${rows.length ? `<table class="xsig-tb"><tr><th>검증(앞으로 N거래일 SPY 대비)</th><th>표본 안 2004~16</th><th>표본 밖 2017~</th></tr>${rows.map(r => `<tr><td>${e(r[0])}</td><td>${tn(r[1].is)}</td><td>${tn(r[1].oos)}</td></tr>`).join('')}</table>` : ''}
-      ${ev.years_pos != null ? `<p class="xsig-sm">해마다 같은 방향(+)인 해 ${Math.round(ev.years_pos * 100)}%</p>` : ev.years_neg != null ? `<p class="xsig-sm">해마다 같은 방향(−)인 해 ${Math.round(ev.years_neg * 100)}%</p>` : ''}
-      ${s.why_status ? `<p><b>지금 상태인 까닭</b> ${e(s.why_status)}</p>` : ''}
+      ${ev.years_pos != null ? `<p class="xsig-sm">같은 방향(+)이었던 해 ${Math.round(ev.years_pos * 100)}%</p>` : ev.years_neg != null ? `<p class="xsig-sm">같은 방향(−)이었던 해 ${Math.round(ev.years_neg * 100)}%</p>` : ''}
+      ${s.why_status ? `<p><b>지금 상태인 이유</b> ${e(s.why_status)}</p>` : ''}
       ${s.limits ? `<p class="xsig-sm"><b>한계</b> ${e(s.limits)}</p>` : ''}
       ${s.formula ? `<p class="xsig-sm"><b>계산</b> ${e(s.formula)} (원문 Pine 대신 설명 기준 자체 구현)</p>` : ''}
       ${s.shadow_start ? `<p class="xsig-sm">그림자 시작 ${e(s.shadow_start)} · 다음 판정 ${e(s.review_after || '')}${s.live ? ` · 실시간 사건 ${e(s.live.n)}건, ${tn([s.live.coef, s.live.t])}` : ''}</p>` : ''}
@@ -195,7 +195,7 @@
       ${it.bundle ? `<details class="xref-bd"><summary>${e(it.bundle.title || '묶음 기술 통계(통제 전)')} <span>표시용 참고 · 판정·검정 수에 안 넣음</span></summary><div class="xref-bt" data-textfit="off">
         <span><em>사건</em>${n0(it.bundle.events.n)}건 · ${e(it.bundle.qtrs)}개 분기</span><span><em>위 장벽 먼저</em>${e(it.bundle.events.up_first)}% <small>평소 ${e(it.bundle.all_days.up_first)}%</small></span>
         <span><em>아래 장벽 먼저</em>${e(it.bundle.events.dn_first)}% <small>평소 ${e(it.bundle.all_days.dn_first)}%</small></span><span><em>20일 SPY 초과(비용 뺀)</em>${pp(it.bundle.events.p1_net, 3)}% <small>평소 ${pp(it.bundle.all_days.p1_net, 3)}%</small></span>
-        <span><em>원인 둘 이상 겹친 날</em>${e(it.bundle.multi_cause_share)}%</span></div><p class="xsig-sm">${e(it.bundle.note)} · 통제 전 날것이라 위 원인별 숫자와 견주지 않고, 두 평균의 작은 차이에도 뜻을 두지 않아요.</p></details>` : ''}
+        <span><em>원인 둘 이상 겹친 날</em>${e(it.bundle.multi_cause_share)}%</span></div><p class="xsig-sm">${e(it.bundle.note)} · 통제 전 원자료라 위 원인별 숫자와 비교하지 않고, 두 평균의 작은 차이에도 의미를 두지 않아요.</p></details>` : ''}
       <p class="xref-fx">${e(R.fixed)}</p>
       ${on}${later.length ? `<p class="xsig-sm" data-textfit="off">표시 중 다시 켜진 원인(연장·가산 없음): ${later.map(([s, d]) => `${e((it.causes.find(c => c.id === s) || {}).name || s)} ${d.filter(z => z !== x.on_day).map(e).join('·')}`).join(' / ')}</p>` : ''}
     </section>`;
@@ -287,7 +287,7 @@
       <p class="xsig-sm">이번 회차 후보: ${e(rd.by || '')}</p>
       ${R.display !== 'on' ? '<p class="xsig-off">지금 꼬리표 표시는 꺼져 있습니다(등록부 display).</p>' : ''}
       ${[...by('shown'), ...by('shadow'), ...by('retired')].map(one).join('') || ''}
-      ${rej.length ? `<details class="xsig-rej"><summary>기각한 ${rej.length}개와 까닭</summary><ul>${rej.map(s => `<li><b>${e(s.name)}</b> (${e((s.source || {}).picked_by || '')}) — ${e(s.why_status)}${s.source && s.source.url ? ` <a href="${e(s.source.url)}" target="_blank" rel="noopener">원문</a>` : ''}</li>`).join('')}</ul></details>` : ''}
+      ${rej.length ? `<details class="xsig-rej"><summary>기각한 ${rej.length}개와 이유</summary><ul>${rej.map(s => `<li><b>${e(s.name)}</b> (${e((s.source || {}).picked_by || '')}) — ${e(s.why_status)}${s.source && s.source.url ? ` <a href="${e(s.source.url)}" target="_blank" rel="noopener">원문</a>` : ''}</li>`).join('')}</ul></details>` : ''}
       ${(R.rounds || []).filter(x => x.kind === 'turnpts').map(x => turn(x, R) + vote(x, R)).join('')}
       ${practice(R)}
       ${refStatus(R)}

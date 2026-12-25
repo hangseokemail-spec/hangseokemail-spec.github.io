@@ -23,6 +23,7 @@
   claude_api 등급으로 부르고 장부에 rjob·slot을 남긴다(성적표 core/tools/routing_review.py가 job×자리로 묶음).
 쓰는 법(명령):
   python3 core/tools/claude_api.py status        # 이번 달 키별·오늘 합계, 다음 호출이 쓸 키
+  python3 core/tools/claude_api.py held <앱/일>   # 이번 달 쉬는 일이면 끝 코드 0(서버 skip_if에 쓴다)
   python3 core/tools/claude_api.py ping [등급]    # 아주 짧은 시험 호출(기본 fast, 1센트 안)
 """
 import datetime as dt, glob, http.client, json, os, random, re, ssl, sys, time, urllib.error, urllib.request
@@ -71,10 +72,24 @@ def budget():
         for n, _, c in ks:
             KEY_CAP[n] = c
             KEY_HARD.setdefault(n, 200.0)
+        for n, c in (lean(b).get('key_cap_usd') or {}).items():   # 그 달만 다른 몫 — 나머지는 꼭 필요한 일(essential)에 남김
+            if n in KEY_CAP:
+                KEY_CAP[n] = float(c)
     MONTH_TOTAL = float(b.get('month_usd') or MONTH_TOTAL)
     al = b.get('alarm') or {}
     DAY_ALERT, MONTH_ALERT = float(al.get('day_usd') or DAY_ALERT), float(al.get('month_usd') or MONTH_ALERT)
     return b
+
+
+def lean(b=None):
+    """예산판 lean 칸 — 그 달에만 걸리는 아끼기 규칙({'2026-12': {...}}). 달이 바뀌면 저절로 풀린다. 없으면 {}."""
+    b = budget() if b is None else b
+    return (b.get('lean') or {}).get(now().strftime('%Y-%m')) or {}
+
+
+def held(name, b=None):
+    """이번 달 쉬는 일인가 — name은 '앱/일'(예 'hq/role-trial', 메우기는 'radar/qa-deep:backlog')."""
+    return name in (lean(b).get('hold') or {})
 
 
 def bucket_spent(bucket, month=None):
@@ -592,6 +607,9 @@ def _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, 
         model = None
     if bucket:
         meter.bucket = bucket
+    if held(f'{meter.app}/{meter.job}'):
+        raise BudgetStop(f'{meter.app}/{meter.job} — 이번 달은 쉼(예산판 lean.hold)')
+    must = urgent or meter.bucket in (lean().get('essential_buckets') or [])   # 사람이 기다리는 일은 마지막 몫까지
     model, note = plan_call(model, meter.bucket)
     if note:
         meter.notes.append(note)
@@ -603,7 +621,7 @@ def _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, 
             b['thinking'] = th
         i = 0
         while i < tries:
-            kname, kval = pick_key(urgent, skip)
+            kname, kval = pick_key(must, skip)
             try:
                 with _req('/v1/messages', b, kval, timeout=timeout) as r:
                     text, usage, stop = _read_stream(r)
@@ -855,6 +873,8 @@ def _main(argv):
         for k, v in (b.get('buckets_usd') or {}).items():
             print(f"  칸 {k}: ${bucket_spent(k):.2f}/{v.get('cap')} ({v.get('tier')}{'·batch' if v.get('batch') else ''})")
         return 0
+    if cmd == 'held':
+        return 0 if len(argv) > 2 and held(argv[2]) else 1
     if cmd == 'ping':
         t = argv[2] if len(argv) > 2 else 'fast'
         m = Meter('hq', 'ping')

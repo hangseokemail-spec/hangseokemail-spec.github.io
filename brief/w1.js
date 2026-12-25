@@ -33,6 +33,8 @@
   const newHighOf = d => once('nh' + d, () => get(`../core/data/newhigh/${d}.json`)
     .then(x => x && x.date === d && Array.isArray(x.sectors) && Array.isArray(x.top40) ? x : null))
     .catch(() => null);
+  // 구간 이름이 제 칸의 호를 넘어 옆 이름과 붙지 않게 글자 크기를 맞춘다
+  const zfs = (t, span, r) => { const n = [...String(t)].reduce((a, c) => a + (c === ' ' ? .28 : .92), 0); return Math.max(10.5, Math.min(16, (span / 100 * Math.PI * r - 5 + .8 * [...String(t)].length) / n)).toFixed(1); };
   const zoneWords = () => once('wz', () => need('wind.js?v=15').then(() => true).catch(() => false));   // 앱 화면은 띄우지 않고 구간 이름 함수만
   // 지난 호(12/12 석스님 19:32 "그때 당시 값으로"): CUT = 판 기준일(미국 장 날짜). 최신 판이면 ''(지금과 똑같이).
   let CUT = '';
@@ -79,9 +81,9 @@
     const arcs = zs.map((z, k) => { const [x1, y1] = pt(bd[k] + .4, r), [x2, y2] = pt(bd[k + 1] - .4, r);
       return `<path d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" stroke="${z.color}" stroke-width="${sw}" fill="none" opacity="${on(k) ? 1 : .38}"/>`; }).join('');
     const labs = zs.map((z, k) => { const [x1, y1] = pt(bd[k] + .4, r), [x2, y2] = pt(bd[k + 1] - .4, r);
-      return `<path id="w1gz${k}" d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" fill="none" stroke="none"/><text fill="#14232e" font-size="13" font-weight="800" dy="4.5"><textPath href="#w1gz${k}" startOffset="50%" text-anchor="middle">${esc(zw(z.name))}</textPath></text>`; }).join('');
+      return `<path id="w1gz${k}" d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" fill="none" stroke="none"/><text fill="#14232e" font-size="${zfs(zw(z.name), bd[k + 1] - bd[k], r)}" letter-spacing="-.8" font-weight="800" dy="5.5"><textPath href="#w1gz${k}" startOffset="50%" text-anchor="middle">${esc(zw(z.name))}</textPath></text>`; }).join('');
     const nd = v == null ? '' : (() => { const [x, y] = pt(v, r - sw / 2 - 8); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#14232e" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="10" fill="#14232e"/><circle cx="${cx}" cy="${cy}" r="4" fill="#9c7a2b"/>`; })();
-    return `<svg viewBox="0 0 340 190" class="w1-gsvg" role="img" aria-label="풍향계 ${v ?? ''}점">${arcs}${labs}<text x="${cx}" y="188" fill="#5b6b75" font-size="16.5" text-anchor="middle">심리와 돈의 흐름을 합친 0~100 점수</text><text x="${pt(0, r)[0]}" y="${cy + 14}" fill="#5b6b75" font-size="11" text-anchor="middle">0</text><text x="${pt(100, r)[0]}" y="${cy + 14}" fill="#5b6b75" font-size="11" text-anchor="middle">100</text>${nd}</svg>`;
+    return `<svg viewBox="22 16 296 160" class="w1-gsvg" role="img" aria-label="풍향계 ${v ?? ''}점">${arcs}${labs}<text x="${pt(0, r)[0]}" y="${cy + 14}" fill="#5b6b75" font-size="15" text-anchor="middle">0</text><text x="${pt(100, r)[0]}" y="${cy + 14}" fill="#5b6b75" font-size="15" text-anchor="middle">100</text>${nd}</svg>`;
   }
 
   /* ---------- ① 증시 풍향계 ---------- */
@@ -205,7 +207,7 @@
     if (!b || !(b.ind_top || []).length) return '<p class="w1-miss">산업 풍향계 자료가 아직 없습니다. 자세히 ›에서 풍향계 앱을 보세요.</p>';
     const ko = x => (x && M && M.IND_KO && M.IND_KO[x]) || x || '';
     const top = b.ind_top.slice(0, 5), bot = (b.ind_bottom || []).slice(0, 5), mx = Math.max(.5, ...top.concat(bot).map(x => Math.abs(x.chg || 0)));
-    const row = x => `<li><span class="w1-in">${esc(ko(x.name))}<small>${esc(x.sector || '')}</small></span><span class="w1-ib"><i class="${x.chg >= 0 ? 'u' : 'd'}" style="width:${(Math.abs(x.chg || 0) / mx * 100).toFixed(1)}%"></i></span><b class="num ${cls(x.chg)}">${sgn(x.chg, 2, '%')}</b></li>`;
+    const row = x => `<li><span class="w1-in">${esc(ko(x.name))} <small>${esc(x.sector || '')}</small></span><span class="w1-ib"><i class="${x.chg >= 0 ? 'u' : 'd'}" style="width:${(Math.abs(x.chg || 0) / mx * 100).toFixed(1)}%"></i></span><b class="num ${cls(x.chg)}">${sgn(x.chg, 2, '%')}</b></li>`;
     return `<div class="w1-i2"><div><p class="w1-lab up">돈이 몰린 곳 5</p><ol class="w1-ind">${top.map(row).join('')}</ol></div>
       <div><p class="w1-lab dn">돈이 빠진 곳 5</p><ol class="w1-ind">${bot.map(row).join('')}</ol></div></div>`;
   }
@@ -322,7 +324,7 @@
     let s = '', from = 0;
     FG_Z.forEach((z, k) => { const to = Math.min(100, z[0]) / 100, [x0, y0] = P(from, R), [x1, y1] = P(to, R), [x2, y2] = P(to, r), [x3, y3] = P(from, r);
       s += `<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="${cols[k]}" stroke="#fff" stroke-width="2"/>`;
-      if (to - from > .12) { const [tx, ty] = P((from + to) / 2, (R + r) / 2); s += `<text x="${tx}" y="${ty + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="${ink[k]}">${z[1]}</text>`; }
+      if (to - from > .12) { const [tx, ty] = P((from + to) / 2, (R + r) / 2); s += `<text x="${tx}" y="${ty + 4.5}" text-anchor="middle" font-size="${z[1].length > 2 ? 12.5 : 14}" font-weight="800" fill="${ink[k]}">${z[1]}</text>`; }
       from = to; });
     // AAII = 반원 바깥 테두리의 금색 ◆(12/20 아스트라·네온 같은 의견) · 왼쪽 끝 옅은 점선 = 3년 평균 −1표준편차 아래(공포 극단 띠)
     { const lo = PHI(-1), [p0x, p0y] = P(0, R + 9), [p1x, p1y] = P(lo, R + 9); s += `<path d="M${p0x} ${p0y}A${R + 9} ${R + 9} 0 0 1 ${p1x.toFixed(1)} ${p1y.toFixed(1)}" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-dasharray="3 3" opacity=".45"/>`; }
@@ -418,12 +420,12 @@
     el.innerHTML = `${head(e)}${PB}<div class="w1b${past ? ' w1-pst' : ''}">
       <section class="w1-reg" aria-label="지금 국면"><p class="w1-k">지금 국면</p><div><h1 data-textfit="off">${esc(R.name || '판단 빠짐')}</h1>${R.why || R.line ? `<p data-g>${fillNums(R.why || R.line, N)}</p>` : ''}</div></section>
       <div class="w1-four${hidePulse ? ' w1-3g' : ''}">
-        <section class="w1-col w1-gc" aria-label="증시 풍향계"><header class="w1-h"><h2>증시 풍향계</h2><button type="button" class="w1-more" data-more="wind">자세히 ›</button></header>${windMini(BB)}</section>
+        <section class="w1-col w1-gc" aria-label="증시 풍향계"><header class="w1-h"><h2>증시 풍향계</h2><small>심리와 돈의 흐름</small><button type="button" class="w1-more" data-more="wind">자세히 ›</button></header>${windMini(BB)}</section>
         <section class="w1-col w1-gc" aria-label="유동성"><header class="w1-h"><h2>유동성</h2><button type="button" class="w1-more" data-more="lq">자세히 ›</button></header>${liqCol(BB)}</section>
         <section class="w1-col w1-gc" aria-label="심리"><header class="w1-h"><h2>심리</h2><button type="button" class="w1-more" data-more="tc">자세히 ›</button></header>${sentCol(BB, SM)}</section>
         ${hidePulse ? '' : `<section class="w1-col w1-gc" aria-label="맥박"><header class="w1-h"><h2>맥박</h2><button type="button" class="w1-more" data-more="pulse">자세히 ›</button></header>${pulseMini(BB)}</section>`}
       </div>
-      <p class="w1-vd"><b>총평</b><span data-g>${verdict(BB, SM, b, M)}</span></p>
+      <p class="w1-vd"><b>총평</b><span data-g>${verdict(BB, SM, b, M).replace(/ · /g, "\u00a0· ")}</span></p>
       <section class="w1-col w1-icol" aria-label="산업 풍향계"><header class="w1-h"><h2>산업 풍향계</h2><small>바람이 어디로 부나${b && b.date ? ` · 약 145개 세부 산업 · 시가총액 가중 · ${esc(short(b.date))} 마감` : ''}</small><button type="button" class="w1-more" data-more="ind">자세히 ›</button></header>${indCol(b, M)}<div class="w1-isub">${nhChips(nh)}<div class="w1-wind">${secChips(BB)}</div></div></section>
       <div class="w1-foot">
         <section class="w1-sg"><p class="w1-lab">신호 <small>눈여겨볼 것 · 누르면 이유</small></p>${sig.length ? `<ol>${sig.map((x, i) => `<li><button type="button" data-sig="s${i}"><span class="num">${i + 1}</span>${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
@@ -465,7 +467,7 @@
   const FIT = ['f1', 'f2', 'f3', 'f4'];
   function fitBrief(el) {
     const run = () => { if (!el.isConnected || !el.classList.contains('on')) return; el.classList.remove(...FIT); if (innerWidth < 1100) return;
-      for (const c of FIT) { if (document.documentElement.scrollHeight <= innerHeight + 1) break; el.classList.add(c); } };
+      const ic = el.querySelector('.w1-icol'); for (const c of FIT) { if (document.documentElement.scrollHeight <= innerHeight + 1 && (!ic || ic.scrollHeight <= ic.clientHeight + 1)) break; el.classList.add(c); } };
     run(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(run, 60)); setTimeout(run, 900);
     if (!window.__w1Fit) { window.__w1Fit = true; let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const v = document.getElementById('v-brief'); if (v && v.classList.contains('on') && v.querySelector('.w1b')) fitBrief(v); }, 150); }); }
   }
@@ -549,7 +551,7 @@
       for (let j = J[0]; j <= i; j++) { const v = a[j]; if (v == null || isNaN(v)) continue; if (b0 == null) b0 = v; P.push([j, v / b0 * 100]); }
       return {k, nm, col, P, raw: a};
     }).filter(x => x.P.length > 1);
-    const W = 1000, H = 330, l = 62, r = IXS.length ? 58 : 18, t = 16, bstrip = 16, b = 50, w = W - l - r, h = H - t - b;
+    const ph = innerWidth <= 760, W = ph ? 340 : 1000, H = ph ? 250 : 330, l = ph ? 34 : 62, r = IXS.length ? ph ? 40 : 58 : 18, t = 16, bstrip = 16, b = 50, w = W - l - r, h = H - t - b;
     const t0 = Date.parse(ds[J[0]]), X = tt => l + (tt - t0) / Math.max(1, tEnd - t0) * w;
     let lo = Math.min(...J.map(j => vals[j])), hi = Math.max(...J.map(j => vals[j])); if (hi === lo) { hi += 1; lo -= 1; }
     const pad = (hi - lo) * .08; lo -= pad; hi += pad; const Y = v => t + h - (v - lo) / (hi - lo) * h;
@@ -559,10 +561,10 @@
     if (lo < 0 && hi > 0) grid += `<line x1="${l}" x2="${l + w}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#9aa8b0" stroke-dasharray="4 4"/>`;
     // 달 눈금
     const mons = []; let pm = ''; J.forEach(j => { const m = ds[j].slice(0, 7); if (m !== pm) { mons.push(j); pm = m; } });
-    const mstep = Math.max(1, Math.ceil(mons.length / 9));
+    const mstep = Math.max(1, Math.ceil(mons.length / (ph ? 5 : 9)));
     const xl = mons.filter((_, k) => k % mstep === 0).map(j => { const x = X(Date.parse(ds[j])); return x < l + 20 ? '' : `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${t + h}" y2="${t + h + 4}" stroke="#9aa8b0"/><text x="${x.toFixed(1)}" y="${t + h + bstrip + 20}" font-size="13" fill="#5b6b75" text-anchor="middle">${ds[j].slice(2, 4)}.${+ds[j].slice(5, 7)}</text>`; }).join('');
     const path = J.map((j, k) => `${k ? 'L' : 'M'}${X(Date.parse(ds[j])).toFixed(1)} ${Y(vals[j]).toFixed(1)}`).join('');
-    const dots = J.length <= 70 ? J.map(j => `<circle cx="${X(Date.parse(ds[j])).toFixed(1)}" cy="${Y(vals[j]).toFixed(1)}" r="3" fill="#14232e"/>`).join('') : '';
+    const dots = J.length <= 70 ? J.map(j => `<circle cx="${X(Date.parse(ds[j])).toFixed(1)}" cy="${Y(vals[j]).toFixed(1)}" r="${ph ? 2 : 3}" fill="#14232e"/>`).join('') : '';
     // 점수 띠(그날 점수 1~5 색 — 지표 칸 알약과 같은 색)
     let strip = ''; if (sc) { const V = sp.V; for (let k = 0; k < J.length; k++) { const j = J[k], s = sc[j]; if (s == null) continue; const x1 = X(Date.parse(ds[j])), x2 = k + 1 < J.length ? X(Date.parse(ds[J[k + 1]])) : x1 + 2; const rr = Math.min(5, Math.max(1, Math.round(s)));
       strip += `<rect x="${x1.toFixed(1)}" y="${t + h + 6}" width="${Math.max(1, x2 - x1).toFixed(1)}" height="${bstrip - 6}" fill="${V[rr - 1][0]}"/>`; } }

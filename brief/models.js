@@ -45,7 +45,7 @@ function rmCard(k, p, s) {
     <div class="mix">${donut(rows, color)}<table class="hold" data-g><tbody>
       ${rows.map(x => `<tr><td><i class="dot" style="background:${color[x.t]}"></i><b>${esc(x.t)}</b> <span class="nm">${esc(RHN[x.t] || NAMES[x.t] || '')}</span></td><td class="w num">${fmt(x.plan, 0)}%</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="note" style="margin:10px 0 0">낙폭 단계 <b>${esc(p.stage)}</b>(규칙 고점 대비 −${fmt(p.model_drawdown * 100, 1)}%, 경고 −${fmt(cap * p.warn, 1)}% · 위험 −${fmt(cap * p.stop, 1)}%). ${rmTrig(k, s)}. ${kdate(D.rm.today.date)} 마감 기준 다음 장 비중.</p>
+    <p class="note" style="margin:10px 0 0">낙폭 단계 <b>${esc(p.stage)}</b>(모의 운용 자산의 고점 대비 −${fmt(p.model_drawdown * 100, 1)}%, 경고 −${fmt(cap * p.warn, 1)}% · 위험 −${fmt(cap * p.stop, 1)}%). ${rmTrig(k, s)}. ${kdate(D.rm.today.date)} 마감 기준 다음 장 비중.</p>
   </article>`;
 }
 function rmChart() {
@@ -98,7 +98,7 @@ async function showModel() {
     ${ks.map(k => `<div class="rm-why" data-k="${k}" hidden style="--c:${RM[k].c}"><h3>${k} · ${RM[k].ko} <small>목표 연 ${fmt(P[k].target * 100, 0)}% · 최대 낙폭 −${fmt(P[k].cap * 100, 0)}%</small></h3><ul class="reasons">
       <li><b>무엇을 사나</b> ${esc(P[k].logic)}</li>
       <li><b>언제 바꾸나</b> ${rmTrig(k, s)}.</li>
-      <li><b>낙폭 방어</b> 규칙 고점 대비 −${fmt(P[k].cap * P[k].warn * 100, 1)}%에서 투자 비중 절반, −${fmt(P[k].cap * P[k].stop * 100, 1)}%에서 ${k === 'Keel' ? '주식 0%' : '노출 4분의 1'}. 추세가 20거래일 이어지면 방어를 풀고 고점을 다시 정한다. 지금 단계 <b>${esc(P[k].stage)}</b>(고점 대비 −${fmt(P[k].model_drawdown * 100, 1)}%).</li>
+      <li><b>낙폭 방어</b> 모의 운용 자산의 고점 대비 −${fmt(P[k].cap * P[k].warn * 100, 1)}%에서 투자 비중 절반, −${fmt(P[k].cap * P[k].stop * 100, 1)}%에서 ${k === 'Keel' ? '주식 0%' : '노출 4분의 1'}. 추세가 20거래일 이어지면 방어를 풀고 고점을 다시 정한다. 지금 단계 <b>${esc(P[k].stage)}</b>(고점 대비 −${fmt(P[k].model_drawdown * 100, 1)}%).</li>
       <li><b>검증(2007~)</b> 연 ${fmt(P[k].validation.oos[0] * 100, 1)}% · 최대 낙폭 −${fmt(P[k].validation.oos[1] * 100, 1)}%, 최근 10년 연 ${fmt(P[k].validation.ten[0] * 100, 1)}%</li></ul></div>`).join('')}
         <h2 class="sec">기간별 성적 <small>1개월부터 지수와 같은 기간으로 비교 · 실전 기록</small></h2>
     <table class="board num"><thead><tr><th>이름</th>${PER.map(([k, n]) => `<th class="${k === '1Y' ? 'opt' : ''}">${n}</th>`).join('')}</tr></thead><tbody>
@@ -107,14 +107,14 @@ async function showModel() {
           return `<td class="${q === '1Y' ? 'opt' : ''}"><b class="${cls(x.m)}">${pct(x.m * 100)}</b><small class="${cls(g)}"> ${(g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g).toFixed(2)}%p</small></td>`; }).join('')}</tr>`; }).join('')}
       ${['SPY', 'QQQ'].map(b => `<tr><td><i class="dot" style="background:${RM[b].c}"></i><b>${nm(b)}</b></td>${PER.map(([q]) => { const x = (P[ks[0]].periods || {})[q]; return `<td class="${q === '1Y' ? 'opt' : ''} ${x ? cls(x[b]) : ''}">${x ? pct(x[b] * 100) : '–'}</td>`; }).join('')}</tr>`).join('')}
     </tbody></table>
-    <p class="note">${(() => { const d = ((P[ks[0]].periods || {})['1M'] || {}).days || 0; return d < 21 ? `실전이 ${L ? kdate(L.start) : ''} 시작이라 1개월이 지나기 전(지금 ${d}거래일)에는 시작 이후 성적이다. ` : ''; })()}%p는 비교 지수보다 앞서거나(+) 뒤진(−) 정도. 2007년부터 검증하면 ${ks.map(k => { const v = P[k].validation || {}; return `${k}${k === 'Keel' ? '은' : '는'} ${v.bench === 'QQQ' ? '나스닥을' : 'S&amp;P를'} 이긴 달이 ${fmt((v.mwin || 0) * 100, 0)}%, 열 달에 한 번은 ${fmt(Math.abs((v.mp10 || 0) * 100), 1)}%p 넘게 뒤졌다`; }).join(' · ')}. 추세가 꺾이면 현금으로 피했다가 늦게 돌아오는 구조라 반등 초반 한두 달은 지수에 뒤지기 쉽다. 그 범위보다 크게 <b>3달 연속</b> 뒤지면 분기를 기다리지 않고 설정을 다시 고른다.${(() => { const M = T.monthly || {}, ms = Object.keys(M).sort().slice(-3); return ms.length ? ' 최근 월 성적(비교 지수 대비): ' + ms.map(m => `${m.slice(5)}월 ` + ks.map(k => { const x = M[m][k]; return x ? `${k} ${(x.gap > 0 ? '+' : x.gap < 0 ? '−' : '') + Math.abs(x.gap * 100).toFixed(1)}%p${x.out_band ? '(범위 밖)' : ''}` : ''; }).join(', ')).join(' / ') : ''; })()}</p>
+    <p class="note">${(() => { const d = ((P[ks[0]].periods || {})['1M'] || {}).days || 0; return d < 21 ? `실전이 ${L ? kdate(L.start) : ''} 시작이라 1개월이 지나기 전(지금 ${d}거래일)에는 시작 이후 성적이다. ` : ''; })()}%p는 비교 지수보다 앞서거나(+) 뒤진(−) 정도. 2007년부터 검증하면 ${ks.map(k => { const v = P[k].validation || {}; return `${k}${k === 'Keel' ? '은' : '는'} ${v.bench === 'QQQ' ? '나스닥을' : 'S&amp;P를'} 이긴 달이 ${fmt((v.mwin || 0) * 100, 0)}%, 열 달에 한 번은 ${fmt(Math.abs((v.mp10 || 0) * 100), 1)}%p 넘게 뒤졌다`; }).join(' · ')}. 추세가 꺾이면 현금으로 옮겼다가 늦게 재진입하는 구조라 반등 초반 한두 달은 지수에 뒤지기 쉽다. 그 범위보다 크게 <b>3달 연속</b> 뒤지면 분기를 기다리지 않고 설정을 다시 고른다.${(() => { const M = T.monthly || {}, ms = Object.keys(M).sort().slice(-3); return ms.length ? ' 최근 월 성적(비교 지수 대비): ' + ms.map(m => `${m.slice(5)}월 ` + ks.map(k => { const x = M[m][k]; return x ? `${k} ${(x.gap > 0 ? '+' : x.gap < 0 ? '−' : '') + Math.abs(x.gap * 100).toFixed(1)}%p${x.out_band ? '(범위 밖)' : ''}` : ''; }).join(', ')).join(' / ') : ''; })()}</p>
     <h2 class="sec">지수와 수익률 비교 <small>같은 날 10만 달러에서 출발 · 검증은 2007년부터 모의</small></h2>
     <table class="board num"><thead><tr><th>이름</th><th>총자산</th><th>누적</th><th class="opt">최대 낙폭</th><th class="opt">주식 비중</th><th>2007~ 연수익</th><th class="opt">2007~ 최대 낙폭</th></tr></thead><tbody>
       ${ks.concat(['SPY', 'QQQ']).map(k => { const n = navOf(k), r = n ? (n[n.length - 1] / n[0] - 1) * 100 : null, p = P[k], h = p ? [p.validation.oos[0], p.validation.oos[1]] : hv(k);
         return `<tr><td><i class="dot" style="background:${RM[k].c}"></i><b>${nm(k)}</b></td><td>${n ? usd(n[n.length - 1] * 1000) : '–'}</td><td class="${cls(r)}"><b>${pct(r)}</b></td><td class="opt">${n ? pct(-mddOf(n)) : '–'}</td><td class="opt">${p ? fmt(p.exposure * 100, 0) + '%' : '100%'}</td>
         <td>${h ? fmt(h[0] * 100, 1) + '%' : '–'}${p ? ` <small>/ 목표 ${fmt(p.target * 100, 0)}%</small>` : ''}</td><td class="opt">${h ? '−' + fmt(h[1] * 100, 1) + '%' : '–'}${p ? ` <small>/ 한도 −${fmt(p.cap * 100, 0)}%</small>` : ''}</td></tr>`; }).join('')}
     </tbody></table>
-    <h2 class="sec">보유 변화 <small>미국 장 마감 기준 다음 장 비중 · 최근이 위 · ▲ 새로·늘림 ▼ 줄임·뺌</small></h2>
+    <h2 class="sec">보유 변화 <small>미국 장 마감 기준 다음 장 비중 · 최근이 위 · ▲ 신규·확대 ▼ 축소·제외</small></h2>
     <div class="rm-hv2">${days.map((d, i) => `<div class="rm-day"><div class="rm-date num">${sdate(d)}</div>${ks.map(k => `<div class="rm-cell" style="--c:${RM[k].c}"><b>${k}</b>${hchips(d, days[i + 1], k)}</div>`).join('')}</div>`).join('') || '<p class="note">기록이 쌓이는 중이다.</p>'}</div>
     <h2 class="sec">수익률 비교 그래프 <small>세 모델과 S&amp;P 500·나스닥 100 · 실전 / 2007년부터 검증</small></h2>
     <div class="chartbox"><div class="ctl"><div class="legend">${['Keel', 'Alpha', 'Spinnaker', 'SPY', 'QQQ'].map(k => `<span><i style="background:${k === 'QQQ' ? 'repeating-linear-gradient(90deg,#3d4f5c 0 7px,transparent 7px 11px)' : RM[k].c};${k.length > 3 ? '' : 'opacity:.55'}"></i>${nm(k)}</span>`).join('')}</div>
@@ -126,7 +126,7 @@ async function showModel() {
       <li><b>분기마다</b> 모델마다 후보 설정을 그날까지의 자료로 다시 채점해, 낙폭 한도의 85%를 넘는 후보는 빼고 지금보다 연수익이 1%p 넘게 나을 때만 바꾼다.</li>
       <li><b>반기마다</b> 1·7월에 실전 수익과 낙폭 사용률을 목표와 비교해 보고한다. 규칙의 범위를 넓히는 일은 검증을 통과하고 선생님 승인을 받은 뒤에만 한다.</li></ul>
       ${(T.changes || []).length ? `<h4>설정 변경 기록</h4><ul>${T.changes.slice().reverse().map(c => `<li>${sdate(c.date)} ${esc(c.portfolio)} — ${esc(c.why)}</li>`).join('')}</ul>` : ''}</div></details>
-    <details class="fold"><summary>체결 방식</summary><div class="in" data-g><ul><li>미국 종가로 신호를 보고 다음 장 비중을 정한다. 실전 추적은 그 비중에 다음 날 실제 ETF 수익률을 곱하고, 바뀐 비중만큼 0.05%를 비용으로 뺀다.</li><li>Spinnaker만 레버리지 ETF(TQQQ)를 쓴다. Keel·Alpha는 레버리지·인버스를 쓰지 않는다.</li><li>12/1까지 협의체가 굴리던 옛 모델 둘(Alpha·Keel)의 기록은 저장소 core/model/에 그대로 남아 있다.</li></ul></div></details>`;
+    <details class="fold"><summary>체결 방식</summary><div class="in" data-g><ul><li>미국 종가로 신호를 보고 다음 장 비중을 정한다. 실전 추적은 그 비중에 다음 날 실제 ETF 수익률을 곱하고, 바뀐 비중만큼 0.05%를 비용으로 뺀다.</li><li>Spinnaker만 레버리지 ETF(TQQQ)를 쓴다. Keel·Alpha는 레버리지·인버스를 쓰지 않는다.</li><li>12/1까지 협의체가 운용하던 옛 모델 둘(Alpha·Keel)의 기록은 저장소 core/model/에 그대로 남아 있다.</li></ul></div></details>`;
   const note = () => { $('#rm-chn').textContent = (D.rmMode || 'live') === 'hist' ? '로그 눈금 · 2007년 첫 거래일 100 · 분기마다 설정을 다시 고르며 운용한 모의 성과(비용 반영)' : (L && L.dates.length < 4 ? '실전은 이제 막 시작했다. 거래일이 쌓이면 선이 길어진다.' : '12/1 종가 100 · 실제 ETF 수익률로 매일 덧붙인다'); };
   el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { D.rmMode = b.dataset.rm; el.querySelectorAll('[data-rm]').forEach(x => x.setAttribute('aria-pressed', x === b)); rmChart(); note(); });
   el.querySelectorAll('.rm-sw button').forEach(b => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true';
@@ -149,7 +149,7 @@ const aeDisp = v => v == null ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${fm
 function aeNavLine(e) {
   const n = AE_NAV && AE_NAV.etfs && AE_NAV.etfs[e.code];
   if (!n || n.disp == null) return '';
-  return `<p class="ae-nav">괴리율 <b class="${n.disp > 0 ? 'up' : n.disp < 0 ? 'down' : ''}">${aeDisp(n.disp)}</b> · NAV ${n.nav != null ? fmt(n.nav, 0) + '원' : '–'} · 종가 ${n.close != null ? fmt(n.close, 0) + '원' : '–'} <small>(${AE_WD(n.d)} · +면 NAV보다 비싸게, −면 싸게 거래됨)</small></p>`;
+  return `<p class="ae-nav">괴리율 <b class="${n.disp > 0 ? 'up' : n.disp < 0 ? 'down' : ''}">${aeDisp(n.disp)}</b> · NAV ${n.nav != null ? fmt(n.nav, 0) + '원' : '–'} · 종가 ${n.close != null ? fmt(n.close, 0) + '원' : '–'} <small>(${AE_WD(n.d)} · 플러스면 NAV보다 비싸게, 마이너스면 싸게 거래됨)</small></p>`;
 }
 function aeNavBox(b) {
   const N = AE_NAV && AE_NAV.etfs; if (!N) return '';
@@ -311,7 +311,7 @@ function aeBeat(b, k) {
 }
 function aeWin(b) {
   const bn = b.bench[AE_ST.bench], k = AE_ST.per, bv = bn && bn.ret ? bn.ret[k] : null;
-  if (bv == null) return `<p class="note">수익률 자료(토스증권 일봉)가 아직 없다 — 서버 etf-board가 돌면 채워진다.</p>`;
+  if (bv == null) return `<p class="note">수익률 자료(토스증권 일봉)가 아직 없다. 다음 자료 갱신 때 채워진다.</p>`;
   const {n, win} = aeBeat(b, k);
   const rows = aeAgg(win).slice(0, 10);
   return `<p>${AE_P[k]} 동안 ${esc(bn.name)}(${aePct(bv)}${k === 'max' || k === 'ytd' ? ', 올해 상장했거나 200일이 안 된 ETF는 그 ETF 첫날부터 같은 기간으로 비교' : ''})을 이긴 상품 <b>${win.length}개</b> / ${n}개</p>
@@ -350,7 +350,7 @@ async function showEtf(day) {
   let AEN = '';   // 첫 화면 설명: '자료 설명' 창 맨 위에 넣는다
   const ovHtml = () => {
     const e = b.etfs.find(x => x.code === AE_ST.etf) || b.etfs[0]; AE_ST.etf = e && e.code;
-    const tabs = `<div class="ae1-ovt">${[['house', '운용사별'], ['etf', 'ETF별'], ['win', '시장을 이긴 상품'], ['flow', '보유 증감 전체'], ['common', '많이 담은 회사'], ...((b.newcomers || []).length ? [['new', '새 ETF']] : []), ['note', '자료 설명']].map(([k, n]) => `<button data-ov="${k}" aria-pressed="${k === ov}">${n}</button>`).join('')}${back.length ? '<button class="bk" aria-label="뒤로 — 좀 전에 보던 것">‹ 뒤로</button>' : ''}<button class="x" aria-label="닫기">닫기</button></div>`;
+    const tabs = `<div class="ae1-ovt"><div class="tbs">${[['house', '운용사별'], ['etf', 'ETF별'], ['win', '시장을 이긴 상품'], ['flow', '보유 증감 전체'], ['common', '많이 담은 회사'], ...((b.newcomers || []).length ? [['new', '새 ETF']] : []), ['note', '자료 설명']].map(([k, n]) => `<button data-ov="${k}" aria-pressed="${k === ov}">${n}</button>`).join('')}${back.length ? '<button class="bk" aria-label="뒤로 — 좀 전에 보던 것">‹ 뒤로</button>' : ''}</div><button class="x" aria-label="닫기">닫기</button></div>`;
     const body = ov === 'house' ? aeHouse(b)
       : ov === 'etf' ? `<h2 class="sec">ETF별 <small>목록에서 누르면 바뀐다</small></h2><label class="ae-lab">ETF 고르기 <select id="ae-pick">${b.etfs.map(x => `<option value="${esc(x.code)}" ${x.code === AE_ST.etf ? 'selected' : ''}>${x.new ? '[NEW] ' : ''}${esc(x.name)}</option>`).join('')}</select></label>${e ? aeEtfCard(e, b) : ''}`
       : ov === 'win' ? `<h2 class="sec">시장을 이긴 상품만 <small>무엇을 담고 있나</small></h2><p class="ae-asof">수익률 ${aePriceDay(b)} 종가까지 · 보유 ${aeHoldDay(b)}</p><div class="ae-seg" data-k="bench">${Object.entries(b.bench).map(([k, v]) => `<button data-v="${k}" aria-pressed="${k === AE_ST.bench}">${esc(v.name)} 기준</button>`).join('')}</div><div class="ae-seg" data-k="per">${Object.entries(AE_P).map(([k, v]) => `<button data-v="${k}" aria-pressed="${k === AE_ST.per}">${v}</button>`).join('')}</div>${aeWin(b)}`
@@ -401,7 +401,7 @@ async function showEtf(day) {
       m.onclick = () => { const on = x.parentNode.classList.toggle('all'); x.parentNode.querySelectorAll('button').forEach(z => { z.textContent = on ? '접기' : '모두 보기'; z.setAttribute('aria-expanded', on); }); };
       x.querySelector('h4').append(m); });
     const pk = $('#ae-pick'); if (pk) pk.onchange = () => { keep(); AE_ST.etf = pk.value; D.aeOvTop = 0; draw(); };
-    const tb = el.querySelector('.ae1-ovt'), on = tb && tb.querySelector('[aria-pressed=true]'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - 14;   // 폰: 지금 탭이 보이게
+    const tb = el.querySelector('.ae1-ovt .tbs'), on = tb && tb.querySelector('[aria-pressed=true]'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - 14;   // 폰: 지금 탭이 보이게
     const bk = el.querySelector('.ae1-ovt .bk'); if (bk) bk.onclick = ev => { ev.stopPropagation(); const s = back.pop(); if (!s) return; ov = s.ov; AE_ST.etf = s.etf; AE_ST.house = s.house; D.aeOvTop = s.top; D.aeOvK = s.ov; draw(); };
     const o = el.querySelector('.ae1-ov');
     if (o) { o.onclick = ev => { if (ev.target === o || ev.target.closest('.ae1-ovt .x')) { ov = ''; back.length = 0; draw(); } };

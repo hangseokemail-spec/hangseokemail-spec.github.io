@@ -345,7 +345,7 @@
   }
   /* 종목 화면: 석스님 2026-12-23 08:09 "수정한걸로"로 새로 짠 stock.js. 전에는 chart/view.html을 iframe으로 띄웠다(지금은 '지표 자세히'로 연다) */
   let SJ = null;
-  const stockJs = () => window.BRIEF_STOCK ? Promise.resolve() : SJ = SJ || new Promise((ok, no) => { const x = document.createElement('script'); x.src = '/brief/stock.js?v=12'; x.onload = ok; x.onerror = () => { SJ = null; no(new Error('stock.js')); }; document.head.append(x); });
+  const stockJs = () => window.BRIEF_STOCK ? Promise.resolve() : SJ = SJ || new Promise((ok, no) => { const x = document.createElement('script'); x.src = '/brief/stock.js?v=14'; x.onload = ok; x.onerror = () => { SJ = null; no(new Error('stock.js')); }; document.head.append(x); });
   async function stock(el, t) { await stockJs(); return window.BRIEF_STOCK.show(el, String(t).toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '')); }
   async function show(el, t) {
     if (t) return stock(el, t);
@@ -355,7 +355,8 @@
     const asof = (C.t10 || {}).asof || (C.idx || {}).asof;
     const lv = C.live && C.live.at && Object.values(C.live.q || {}).some(q => q[2] && nyDay(q[2]) > asofD()) ? `, 장중 ${new Date(C.live.at).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})}` : '';
     const mv = moves(), ins = insList();
-    el.innerHTML = `<div class="ch-bar">${form()}<p class="ch-date">${esc(sdate(asof))} 종가 판정${esc(lv)}. 추세와 상대 강도로 낸 신호이며 투자 권유가 아닙니다.</p>${window.XSIG ? XSIG.link() : ''}</div>
+    el.innerHTML = `<div class="ch-bar">${form()}<div class="ch-say"><p class="ch-date">${esc(sdate(asof))} 종가 판정${esc(lv)}. 추세와 상대 강도로 낸 신호이며 투자 권유가 아닙니다.</p>
+      <p class="ch-mean">‘매도’는 주가 하락을 예측하는 신호가 아닙니다. 앞으로 20거래일 동안 S&amp;P 500보다 수익률이 낮을 것으로 모델이 판단했다는 뜻입니다.</p></div>${window.XSIG ? XSIG.link() : ''}</div>
       <div class="ch-main">
         <section class="cr-side buy"><h2 class="sec">매수 TOP10</h2>${buyRows()}</section>
         <section class="cp" aria-live="polite"></section>

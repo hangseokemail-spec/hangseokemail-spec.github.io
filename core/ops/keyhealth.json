@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-24T07:57:43+09:00",
+ "checked_at": "2026-12-25T07:50:41+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ALPHAVANTAGE_KEY": {
@@ -17,7 +17,7 @@
   },
   "DART_API_KEY": {
    "status": "ok",
-   "why": "DART 상태 000 · 길이 40자, 40자 16진수 있음"
+   "why": "DART 상태 013 · 길이 40자, 40자 16진수 있음"
   },
   "DATA_GO_KR_KEY": {
    "status": "ok",
@@ -62,6 +62,13 @@
   },
   "SEC_UA": {
    "status": "ok"
+  },
+  "TELEGRAM_BOT_TOKEN": {
+   "status": "ok"
+  },
+  "TIPRANKS_API_KEY": {
+   "status": "skip",
+   "why": "공개된 확인 주소가 없어 값이 있는지만 봄 — TipRanks 자료가 비면 확인"
   },
   "TMDB_API_KEY": {
    "status": "ok"

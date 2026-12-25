@@ -1,1 +1,0 @@
-- 끝: 여섯 장 모두(sumaksae-swell, brick-hills, najeon-petals, mirror-hatch, crown-dalgae, kkotsal-lights). 다음 없음

@@ -293,8 +293,8 @@ B.pulse = () => {
       <div class="bars" aria-label="구간별 급락 확률">${RISK_ORDER.map(k => { const x = S.top[k] || {}; return `<div class="${k === band ? 'on' : ''}"><span class="n">${k}</span><span class="tr"><i style="width:${(x.dd5 || 0) / mx * 100}%"></i></span><b class="num">${fmt(x.dd5, 0)}%</b></div>`; }).join('')}<div class="base"><span class="n">평소</span><span class="tr"><i style="width:${base.dd5 / mx * 100}%"></i></span><b class="num">${fmt(base.dd5, 0)}%</b></div></div>
       <div class="why"><p class="lab">지금 켜진 신호 · 점수 ${fmt(t.top_score, 0)}/100</p><div class="its">${Object.entries(TI).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="${v > 0 ? 'on' : ''}">${esc(k)} <b class="num">${fmt(v, 0)}</b></span>`).join('')}</div>
         <p class="f num">${F['분산일(25일, SPY·QQQ 중 많은 쪽)'] != null ? `분산일 25일 중 ${fmt(F['분산일(25일, SPY·QQQ 중 많은 쪽)'], 0)}번 · ` : ''}${F['50일선 위 종목%'] != null ? `50일선 위 종목 ${fmt(F['50일선 위 종목%'], 0)}% · ` : ''}${F['방어−공격 섹터 20일%'] != null ? `방어−공격 섹터 20일 ${pct(F['방어−공격 섹터 20일%'], 1)} · ` : ''}SPY 50일선 ${F['SPY 50일선 위'] ? '위' : '아래'} · 바닥 신호 ${fmt(t.bottom_score, 0)}(${esc(t.bottom_band || '')})</p></div>
-      <details class="bf-how" style="margin-top:8px;font-size:13.5px;line-height:1.7;color:var(--ink2)"><summary style="cursor:pointer;font-weight:800">어떻게 읽나</summary><p style="margin:6px 0 0">'심각'이 가장 높은 단계라 확률은 최고 ${fmt(mx, 0)}%다(점수만 ${fmt(t.top_score, 0)}/100에서 오르내림). 이 점수는 <b>오를지 내릴지는 맞히지 못한다</b>(20일 뒤 오른 비율이 어느 구간이든 61~74%). 대신 <b>과거 이 구간에서 20거래일 안에 −5% 넘게 빠진 비율</b>은 구간에 따라 차이가 난다 — 정상·주의·경계는 평소와 비슷하고, ${['위험', '심각'].every(k => S.top[k] && Number.isFinite(S.top[k].dd5)) ? `위험 ${fmt(S.top['위험'].dd5, 0)}%·심각 ${fmt(S.top['심각'].dd5, 0)}%로 평소 ${fmt(base.dd5, 0)}%의 ${fmt(S.top['위험'].dd5 / base.dd5, 1)}배·${fmt(S.top['심각'].dd5 / base.dd5, 1)}배다` : '위험·심각에서 평소보다 높다'}. 그래서 경고등은 위험·심각에서만 켜진다. 검증: ${esc((S.from || '').slice(0, 4))}~${esc((S.to || '').slice(0, 4))}년 주 1회 ${fmt(base.n, 0)}번(Picker 엔진).</p></details>
-      <p class="bf-so">${['위험', '심각'].includes(band) ? `방향은 모른다 · 과거 이 구간에서 20거래일 안에 −5% 넘게 빠진 비율이 평소의 ${fmt(r, 1)}배 → ${band === '심각' ? '이 표시만으로 팔지는 않아요. 정해 둔 비중·종목 상한을 넘었는지 확인해요.' : '이 표시만으로 팔지는 않아요. 정해 둔 날에 하던 매수는 계획대로 해요.'}` : '급락 비율이 평소 수준 → 이것만으로 비중을 바꿀 이유는 적다'}</p>
+      <details class="bf-how" style="margin-top:8px;font-size:13.5px;line-height:1.7;color:var(--ink2)"><summary style="cursor:pointer;font-weight:800">어떻게 읽나</summary><p style="margin:6px 0 0">'심각'이 가장 높은 단계여서 이 비율은 ${fmt(mx, 0)}%를 넘지 않는다(지금 점수는 100점 만점에 ${fmt(t.top_score, 0)}점). 이 점수는 <b>오를지 내릴지는 맞히지 못한다</b>(20일 뒤 오른 비율이 어느 구간이든 61~74%). 대신 <b>과거 이 구간에서 20거래일 안에 5% 넘게 빠진 비율</b>은 구간에 따라 차이가 난다 — 정상·주의·경계는 평소와 비슷하고, ${['위험', '심각'].every(k => S.top[k] && Number.isFinite(S.top[k].dd5)) ? `위험 ${fmt(S.top['위험'].dd5, 0)}%·심각 ${fmt(S.top['심각'].dd5, 0)}%로 평소 ${fmt(base.dd5, 0)}%의 ${fmt(S.top['위험'].dd5 / base.dd5, 1)}배·${fmt(S.top['심각'].dd5 / base.dd5, 1)}배다` : '위험·심각에서 평소보다 높다'}. 그래서 경고등은 위험·심각에서만 켜진다. 검증: ${esc((S.from || '').slice(0, 4))}~\u200b${esc((S.to || '').slice(0, 4))}년 주 1회 ${fmt(base.n, 0)}번(Picker 엔진).</p></details>
+      <p class="bf-so">${['위험', '심각'].includes(band) ? `방향은 모른다 · 과거 이 구간에서 20거래일 안에 5% 넘게 빠진 비율이 평소의 ${fmt(r, 1)}배 → ${band === '심각' ? '이 표시만으로 팔지는 않아요. 정해 둔 비중·종목 상한을 넘었는지 확인해요.' : '이 표시만으로 팔지는 않아요. 정해 둔 날에 하던 매수는 계획대로 해요.'}` : '급락 비율이 평소 수준 → 이것만으로 비중을 바꿀 이유는 적다'}</p>
     </section>`;
   }
   let both = '';
@@ -456,7 +456,7 @@ function oddsChart(id, q) {
   const lastK = h[h.length - 1][1] || h[h.length - 1][2] || {}, top = Object.keys(lastK).sort((x, y) => lastK[y] - lastK[x])[0];
   const pts = h.map(r => [r[0], (r[1] || {})[top] ?? (r[2] || {})[top]]).filter(p => p[1] != null);
   const OK = {hike25: '0.25%p 인상', 'hike50+': '0.5%p 이상 인상', hold: '동결', cut25: '0.25%p 인하', 'cut50+': '0.5%p 이상 인하', yes: '예'};
-  B.chartOpen(`${q} — ${OK[top] || top}`, pts, {kind: 'prob', dp: 0}, null, '칼시(없으면 폴리마켓) 하루 한 번 기록 · core/series/event_odds.json');
+  B.chartOpen(`${q} — ${OK[top] || top}`, pts, {kind: 'prob', dp: 0}, null, '칼시(없으면 폴리마켓) 확률을 하루 한 번 기록');
 }
 function secChart(etf) {
   const s = (((B.d || {}).sec || {}).list || []).find(x => x.etf === etf), spy = (((B.d || {}).sec || {}).list || []).find(x => x.etf === 'SPY'); if (!s) return;
@@ -465,7 +465,7 @@ function secChart(etf) {
   const o = chartBox();
   o.innerHTML = `<div class="bx"><button class="x" aria-label="닫기">닫기</button><p class="h"><b>${esc(s.s)} (${esc(s.etf)})</b> <small>기간별 수익률 · 회색 = S&amp;P 500</small></p>
     <div class="bars">${P.map(([n, k]) => `<div class="br"><span class="n">${n}</span><span class="tr"><i class="${(s[k] || 0) >= 0 ? 'u' : 'd'}" style="width:${Math.abs(s[k] || 0) / M * 50}%;${(s[k] || 0) >= 0 ? 'left:50%' : `right:50%`}"></i>${spy ? `<i class="sp" style="width:${Math.abs(spy[k] || 0) / M * 50}%;${(spy[k] || 0) >= 0 ? 'left:50%' : 'right:50%'}"></i>` : ''}</span><b class="num ${cls(s[k])}">${pct(s[k], 1)}</b></div>`).join('')}</div>
-    <p class="nt">200일선 ${s.above200 ? '위' : '아래'}(${pct(s.d200, 1)}) · ${esc(sdate(((B.d || {}).sec || {}).asof || ''))} 기준 · chart/data/sectors.json</p></div>`;
+    <p class="nt">200일선 ${s.above200 ? '위' : '아래'}(${pct(s.d200, 1)}) · ${esc(sdate(((B.d || {}).sec || {}).asof || ''))} 기준</p></div>`;
   o.classList.add('on');
 }
 
@@ -529,7 +529,7 @@ function dkHealth(turn, past) {
     <p class="big"><b class="num">${k}</b><span>/ ${n}</span><em>${LEAD_WORD(k, n)}</em></p>
     <div class="chips">${held.concat(lost).map(chip).join('')}</div>
     <p class="so">${so}</p>${line}
-    <details class="dk-why"><summary>어떻게 계산하나</summary><div><p>대장주 = 시가총액 상위 100곳 가운데 최근 1년 상대 강도(RS) 90 이상인 종목을 강한 순으로 최대 15개. 그날 종가가 최근 50거래일 평균보다 위면 버팀(빨강), 아래면 꺾임(회색) — 하루 등락이 아니라 평균에서 얼마나 떨어져 있는지를 본다. 아래 선은 S&amp;P 500 종목 가운데 50일선 위에 있는 비율(시장 폭, 가운데 선 = 50%). 대장주는 Picker 엔진(chart/data/market_turn.json), 시장 폭은 공용 시세 데이터로 계산(core/series/us_breadth.json).</p></div></details></section>`;
+    <details class="dk-why"><summary>어떻게 계산하나</summary><div><p>대장주 = 시가총액 상위 100곳 가운데 최근 1년 상대 강도(RS) 90 이상인 종목을 강한 순으로 최대 15개. 그날 종가가 최근 50거래일 평균보다 위면 버팀(빨강), 아래면 꺾임(회색) — 하루 등락이 아니라 평균에서 얼마나 떨어져 있는지를 본다. 아래 선은 S&amp;P 500 종목 가운데 50일선 위에 있는 비율(시장 폭, 가운데 선 = 50%). 대장주는 Picker 엔진이 고르고, 시장 폭은 공용 시세 자료로 계산한다.</p></div></details></section>`;
 }
 function dkLead(e, N) {
   // 12/15 고침: 판 snap.lead는 2판 묶음({v:2, lead, chase, streak, axes …}) — 예전엔 snap을 그대로 읽어 업종 이름이 비었다(대장 업종 칸이 빈 상자)
@@ -589,7 +589,7 @@ B.deskAfter = (el, e) => {
     B.secSort = {k, d: S.k === k ? -S.d : -1}; const w = el.querySelector('.dk-secw'); if (!w) return; w.innerHTML = dkSec(!!B.cut, dkLead(e, (e && e.nums) || {})); B.bind(w); bindSort(); });
   bindSort();
   const slot = el.querySelector('#dk-flow'), cut = B.cut, miss = () => { slot.innerHTML = '<p class="note">심리·유동성 지표를 읽지 못했습니다.</p>'; slot.parentElement.classList.add('nof'); };   // 못 읽은 날은 섹터 강도 표가 끝선까지 내려온다
-  need('w1.js?v=19').then(() => window.BRIEF_W1 && window.BRIEF_W1.deskFlow ? window.BRIEF_W1.deskFlow(slot, cut) : false)
+  need('w1.js?v=23').then(() => window.BRIEF_W1 && window.BRIEF_W1.deskFlow ? window.BRIEF_W1.deskFlow(slot, cut) : false)
     .then(ok => { if (!ok && slot) miss(); else if (slot && typeof gloss === 'function') gloss(slot); })
     .catch(() => { if (slot) miss(); });
 };
@@ -675,16 +675,21 @@ B.earnPage = async (el, e, active = () => true) => {
   const callHtml = o => { const s0 = surpOf(o.t, o.cd), re = o.re && fin(o.re.d1) ? o.re.d1 : null; return `<p class="m">미국 ${esc(sdate(o.cd))} 설명회, ${esc(o.period || '')}</p><h3>${esc(o.ko || nm(o.t))}${tk(o.t, o.ko || nm(o.t))}${o.tag ? ', ' + esc(o.tag) : ''}</h3>${s0 ? `<p class="sp num">예상과 비교하면 주당순이익 ${s0.eps}, 매출 ${s0.rev}</p>` : ''}<ol>${(o.lines.length > 2 || !o.line ? o.lines : [o.line].concat(o.lines)).slice(0, 6).map((l, i) => `<li${i > 2 ? ' class="opt"' : ''}>${esc(l)}</li>`).join('')}</ol>${re == null ? '' : `<p class="re">발표 다음 날 주가 <span class="${cls(re)}">${pct(re, 1)}</span></p>`}<p class="ne-lk"><a href="${K.c(o.t)}">어닝콜 풀이</a>${K.t(o.t) ? `<a href="${K.t(o.t)}">기업 분석</a>` : ''}</p>`; };
   const d1 = dys[0], ttl = d1 ? (d1[0] === ref ? `오늘은 ${FR.josa(nm(d1[1][0][0]), '이', '가')} 실적을 발표합니다` : `다음 발표는 ${+d1[0].slice(5, 7)}월 ${+d1[0].slice(8)}일 ${nm(d1[1][0][0])}입니다`) : '다가오는 발표';
   if (!SPS) { el.innerHTML = `${e && typeof head === 'function' ? head(e) : ''}<div class="empty">S&amp;P 500 명단을 읽지 못해 실적을 고를 수 없습니다. 잠시 뒤 다시 열어 주세요. <a href="/radar/">실적 레이더에서 보기</a></div>`; return; }
+  const names = (a, k) => a.slice(0, k).map(x => lk(x[0])).join(', ') + (a.length > k ? ` <span class="m">외 ${a.length - k}곳</span>` : '');
   el.innerHTML = `${e && typeof head === 'function' ? head(e) : ''}<div class="ne">
-    <section aria-label="다가오는 발표"><h2 data-textfit="off">${esc(ttl)}</h2><p class="sb">S&amp;P 500 회사, 매출이 큰 순서. 날짜는 한국 기준이며 바뀔 수 있습니다.</p>${dys.length ? `<ul class="ne-d" data-textfit="off">${dys.map(([d0, a]) => `<li><b>${+d0.slice(5, 7)}/${+d0.slice(8)}<small>${wk(d0)}</small></b><span>${a.slice(0, 3).map(x => lk(x[0])).join(', ')}${a.length > 3 ? ` <span class="m">외 ${a.length - 3}곳</span>` : ''}</span></li>`).join('')}</ul>` : '<p class="note">날짜가 잡힌 큰 발표가 없습니다.</p>'}<p class="ne-lk"><a href="/radar/v3/#f1">발표 일정 전체</a><a href="/radar/">실적 레이더</a></p></section>
-    <section aria-label="예상과 얼마나 달랐나"><h2 data-textfit="off">${many ? `${mth} 낸 ${many}곳 가운데 ${good}곳이 예상을 넘었습니다` : '예상과 얼마나 달랐나'}</h2><p class="sb">주당순이익과 예상치의 차이. ${many > show.length ? `매출이 큰 ${show.length}곳, ` : ''}30%를 넘는 막대는 // 로 줄였습니다.</p>${show.length ? FR.ch('ne-b', '주당순이익과 예상치의 차이') : '<p class="note">이 기간에 나온 실적이 없습니다.</p>'}</section>
+    <section aria-label="다가오는 발표"><h2 data-textfit="off">${esc(ttl)}</h2><p class="sb">S&amp;P 500 회사, 매출이 큰 순서. 날짜는 한국 기준이며 바뀔 수 있습니다.</p>${dys.length ? `<ul class="ne-d" data-textfit="off">${dys.map(([d0, a]) => `<li><b>${+d0.slice(5, 7)}/${+d0.slice(8)}<small>${wk(d0)}</small></b><span>${names(a, 3)}</span></li>`).join('')}</ul>` : '<p class="note">날짜가 잡힌 큰 발표가 없습니다.</p>'}<p class="ne-lk"><a href="/radar/v3/#f1">발표 일정 전체</a><a href="/radar/">실적 레이더</a></p></section>
+    <section aria-label="예상과 얼마나 달랐나"><h2 data-textfit="off">${many ? `${mth} 낸 ${many}곳 가운데 ${good}곳이 예상을 넘었습니다` : '예상과 얼마나 달랐나'}</h2><p class="sb">주당순이익과 예상치의 차이. ${many > show.length ? `매출이 큰 ${show.length}곳, ` : ''}30%를 넘는 막대는 빗금으로 줄여 그렸습니다.</p>${show.length ? FR.ch('ne-b', '주당순이익과 예상치의 차이') : '<p class="note">이 기간에 나온 실적이 없습니다.</p>'}</section>
     <section aria-label="어닝콜 핵심 요약"><h2 data-textfit="off">어닝콜 핵심 요약</h2><p class="sb">S&amp;P 500 회사의 최근 설명회 ${cs.length}건. 녹취록을 요약해 정리한 글입니다.</p>${cs.length ? `<div class="ne-p" role="group">${cs.map((o, i) => `<button type="button" data-c="${i}" aria-pressed="${!i}">${esc(o.ko || nm(o.t))}${tk(o.t, o.ko || nm(o.t))}</button>`).join('')}</div><div class="ne-c" aria-live="polite"></div>` : '<p class="note">정리된 어닝콜이 아직 없습니다.</p>'}</section></div>`;
   if (show.length) el.querySelector('.ne-b').style.setProperty('--n', show.length);
-  if (show.length) FR.plot(el.querySelector('.ne-b'), FR.bars(show.map(o => [nmT(o.t), o.x]), {cap: 30, name: 172}));
+  if (show.length) FR.plot(el.querySelector('.ne-b'), FR.bars(show.map(o => [innerWidth < 360 ? nm(o.t) : nmT(o.t), o.x]), {cap: 30, name: 172}));
   const box = el.querySelector('.ne-c'), pickC = i => { box.innerHTML = callHtml(cs[i]); FR.glue(box); el.querySelectorAll('[data-c]').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (typeof gloss === 'function') gloss(box); refit(); };
+  // 날짜 줄이 칸을 넘치면 가장 높은 줄부터 회사 이름을 하나씩 덜어 '외 N곳'으로 넘긴다
+  const ul = el.querySelector('.ne-d'), fitD = FR.ask(() => { if (!ul || !ul.isConnected) return; const S = [...ul.querySelectorAll('li>span')], K = dys.map(([, a]) => Math.min(3, a.length)); S.forEach((x, i) => x.innerHTML = names(dys[i][1], K[i])); if (innerWidth < 1100) return;
+    for (let n = 0; n < 40 && ul.scrollHeight > ul.clientHeight + 1; n++) { let m = -1; S.forEach((x, i) => { if (K[i] > 1 && (m < 0 || x.offsetHeight > S[m].offsetHeight)) m = i; }); if (m < 0) break; S[m].innerHTML = names(dys[m][1], --K[m]); } });
   if (B.earnRO) B.earnRO.disconnect();
   const refit = FR.ask(() => { if (box && box.isConnected && innerWidth >= 1100) FR.fit(box, 17.5); });
-  if (box) { el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => pickC(+b.dataset.c)); pickC(0); B.earnRO = new ResizeObserver(refit); B.earnRO.observe(box); }
+  if (box) { el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => pickC(+b.dataset.c)); pickC(0); B.earnRO = new ResizeObserver(() => { refit(); fitD(); }); B.earnRO.observe(box); }
+  fitD();
   B.bind(el); if (typeof gloss === 'function') gloss(el);
 };
 window.BRIEF_BOARDS = B;

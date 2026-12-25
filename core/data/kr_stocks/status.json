@@ -1,15 +1,19 @@
 {
- "made": "2026-12-24T04:16+09:00",
+ "made": "2026-12-25T04:10+09:00",
  "mode": "fill",
  "ok": true,
- "list": "오늘 이미 받음",
- "calls": 0,
- "token": {},
- "minutes": 2.1,
+ "list": "코스피 934 · 코스닥 1841",
+ "calls": 1,
+ "token": {
+  "ok": true,
+  "cached": true,
+  "exp": "2026-12-25T17:35:17+09:00"
+ },
+ "minutes": 4.2,
  "universe": {
   "live": 2775,
   "ready": 2775,
-  "delisted": 4,
+  "delisted": 5,
   "common": 2664,
   "pref": 111
  },
@@ -17,22 +21,22 @@
   "daily": 0,
   "daily_new": 0,
   "adjusted": 0,
-  "filled": 0,
-  "fill_rows": 0,
-  "pages": 0,
+  "filled": 1,
+  "fill_rows": 1,
+  "pages": 1,
   "fails": 0,
   "skipped_time": 0
  },
  "fails": [],
  "fill_eta": null,
- "rows_per_page": null,
+ "rows_per_page": 1.0,
  "shadow": {
   "today": {
-   "day": "2026-12-24",
-   "n": 837,
-   "match": 459,
-   "rate": 0.5484,
-   "diff_n": 378,
+   "day": "2026-12-25",
+   "n": 840,
+   "match": 461,
+   "rate": 0.5488,
+   "diff_n": 379,
    "top": [
     {
      "k": "052690",
@@ -106,10 +110,10 @@
     }
    ]
   },
-  "days": 21,
-  "rate_7d": 0.5744,
+  "days": 22,
+  "rate_7d": 0.5782,
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },
- "publish": "바뀐 것 없음"
+ "publish": "올림 5707b3eb"
 }

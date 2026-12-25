@@ -1,6 +1,6 @@
 {
  "about": "신호줄 경로표(주문 O-hq-16·17, 2026-11-29). '즉시' 편지는 앱과 상관없이 모두 「Seoks 신호 수신기」 루틴 하나(receiver)를 깨운다 — 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어서(O-hq-17). 앱 칸의 routine_id·token_secret은 그 받는 루틴(지금은 모두 수신기), home_routine은 그 앱의 원래 예약(받는 곳 기록용 — 부르지 않음). 토큰 값은 서버 /etc/seoks/secrets.env에만(sudo seoks-secret 이름). 지휘 본부만 고친다. 'via: mailbox' 앱은 계정 B 앱이라 수신기를 깨우지 않고 서버 우편함 다리(mailbox-bridge)가 편지를 서버 out/<앱>/로 옮긴다(O-hq-서버우편함, README 9절).",
- "updated": "2026-12-24 10:15 KST",
+ "updated": "2026-12-24 20:30 KST",
  "defaults": {
   "hold": [
    [
@@ -254,9 +254,9 @@
    "token_secret": "SIG_TOKEN_b",
    "home_routine": "",
    "hold": [],
-   "gap_min": 2,
-   "max_per_day": 24,
-   "note": "2026-12-08 석스님 \"즉시 깨우기로 가자\" — core/b/inbox/ 일감이 올라오면 계정 B의 API 트리거 루틴 「B 실행기 — 즉시」를 깨움(석스님이 계정 B claude.ai/code/routines에서 만들고 토큰을 서버 SIG_TOKEN_b로 — core/b/CHANNEL.md 1-1절). routine_id가 비면 칸만(no-route). 정기 B 실행기는 안전망으로 남김."
+   "gap_min": 1,
+   "max_per_day": 60,
+   "note": "2026-12-08 석스님 \"즉시 깨우기로 가자\" — core/b/inbox/ 일감이 올라오면 계정 B의 API 트리거 루틴 「B 실행기 — 즉시」를 깨움(석스님이 계정 B claude.ai/code/routines에서 만들고 토큰을 서버 SIG_TOKEN_b로 — core/b/CHANNEL.md 1-1절). routine_id가 비면 칸만(no-route). 정기 B 실행기는 안전망으로 남김. · 12/25 10:50 석스님 \"무거운 작업들 다 b로 넘겨.. 연산력 빠르게 쓰더라도 병렬로 동시에 빠르게\" → 간격 2→1분·하루 24→60번(일감 한 장마다 B 세션 하나가 따로 떠서 동시에 돎, 선점으로 겹침 막음)"
   },
   "assistant": {
    "name": "나를 위한 에이전트",
@@ -334,6 +334,18 @@
     "게임 개발팀"
    ],
    "note": "2026-12-24 10:02 석스님 \"게임 개발에 관련된건 이 프로젝트에 전적으로 다 넘겨\" — 모든 게임의 우선순위·배정·검수·올리는 순서. 지침과 명부 core/game/README.md. 받는 길 core/signal/game/inbox/(비공개는 seoks-ledger mail/game/in/). 서버 우편함 편지의 '받는 곳'이 game이면 mailbox-bridge가 이 편지함으로(mailbox_to). lead: game인 앱이 게임. 수신기를 깨우지 않음(via: hold) — 게임 개발팀 대화가 읽음"
+  },
+  "kids": {
+   "name": "아이 앱 개발팀 (계정 A 프로젝트 — 게임이 아닌 아이용 앱)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "hold",
+   "mailbox_to": [
+    "kids",
+    "아이 앱 개발팀"
+   ],
+   "note": "2026-12-24 20:27 석스님 \"아이 관련 앱만을 전문으로 만드는 아이 앱 개발팀 프로젝트를 새로 만들었어. 이거 너가 컨트롤 할 수 있게 연락통로 열자\" — 게임이 아닌 아이용 앱의 기획·제작·검수, 지휘는 hq. 지침 core/kids/README.md. 받는 길 core/signal/kids/inbox/(비공개는 seoks-ledger mail/kids/in/). 서버 우편함 편지의 '받는 곳'이 kids면 mailbox-bridge가 이 편지함으로(mailbox_to). 수신기를 깨우지 않음(via: hold) — 아이 앱 개발팀 대화가 읽음"
   }
  },
  "receiver": {

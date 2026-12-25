@@ -189,5 +189,6 @@ def say(o, day):
         return f'{day(o["by"])} {o["what"]}: {o["then"]}.'
     far = [f'지금보다 {abs(o["gap"]) * 100:.1f}% {"높은" if o["gap"] > 0 else "낮은"} 가격'] if o['gap'] is not None else []
     if o['p'] is not None:
-        far.append('한 달 안에 하루라도 그럴 가능성 ' + ('1% 미만' if o['p'] < .01 else f'{o["p"] * 100:.0f}%'))
+        # 앞날의 확률로 읽히지 않게, 과거에 닿은 횟수라고 적는다(12/24 석스님 "2% 그럴 가능성이라는 게 무슨 말이야")
+        far.append('비슷하게 출렁이던 회사가 과거 한 달 안에 이만큼 움직인 일은 100번 중 ' + ('1번이 안 됨' if o['p'] < .01 else f'{o["p"] * 100:.0f}번'))
     return f'{o["what"]}{" (" + ", ".join(far) + ")" if far else ""}: {o["then"]}.'

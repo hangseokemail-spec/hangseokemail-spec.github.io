@@ -1,0 +1,10 @@
+{
+ "job": "chart-watch-auto",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/wealth/ports/**,chart/tools/watch_auto.py",
+  "seoks-ledger@main:wealth/db/holdings.json,wealth/judgments/**,wealth/etf_look.json"
+ ],
+ "at": "2026-12-25T13:42:36+09:00"
+}

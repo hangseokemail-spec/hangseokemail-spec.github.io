@@ -1,0 +1,22 @@
+{
+ "id": "20261224-1317-chart-sell-bt6",
+ "name": "chart-sell-bt",
+ "by": "브리프 발간 스레드 — 신호마다 똑같이 센 차이도 냄",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-24T13:25:58+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 832,
+ "tail": [
+  "2026 23402 803s",
+  "신호 계산 끝 5783298 822s",
+  "고른 규칙 rr1 신호 94878 828s"
+ ],
+ "paths": [
+  "chart/db/sell_bt"
+ ],
+ "files": [
+  "chart\\db\\sell_bt\\seeds.json"
+ ],
+ "end": "2026-12-24T13:39:50+09:00"
+}

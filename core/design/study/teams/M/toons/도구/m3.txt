@@ -1,9 +1,0 @@
-monchkv|https://www.sekiguchi.co.jp/assets/img/common/common_bnr_monchhichi.jpg
-princess6|https://static.wikia.nocookie.net/catchteeniepin/images/b/b4/S6E02_-_The_Royal_Princess_Teeniepings_greeting_Maya_and_Marylou.jpg/revision/latest
-star5|https://static.wikia.nocookie.net/catchteeniepin/images/2/28/S5E01_-_Royal_Star_Teeniepings_Group_Photo.png/revision/latest
-s7poster|https://static.wikia.nocookie.net/catchteeniepin/images/8/8d/S7_Korean_Poster_1.jpg/revision/latest
-heartsping7|https://static.wikia.nocookie.net/catchteeniepin/images/e/e9/Heartsping_S7_Normal_Render_3.png/revision/latest
-minmon|https://static.wikia.nocookie.net/despicableme/images/8/82/Minions_%26_Monsters_Eyeballs_Poster.jpg/revision/latest
-goatp|https://static.wikia.nocookie.net/sonypicturesanimation/images/e/e5/GOAT_official_poster.jpg/revision/latest
-gogoping|https://static.wikia.nocookie.net/catchteeniepin/images/0/04/Gogoping_Render_1.png/revision/latest
-badguys|https://static.wikia.nocookie.net/dreamworks/images/d/da/The_Bad_Guys_franchise.jpg/revision/latest

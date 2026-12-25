@@ -1,9 +1,0 @@
-{"id": "a-pickup", "name": "줍기", "cat": "물건 다루기", "loop": false, "dur": 0.9, "travel": 0, "prop": "book", "propPath": [{"t": 0, "xy": [0.46, 0.05]}, {"t": 0.5, "at": "handF"}], "fx": [], "timing": "내려가기 0.4초, 쥐기 0.07초, 올라오기 0.35초", "point": "눈, 손, 몸 순서로 물건에 간다. 손이 닿기 전 0.09초를 늦춘다", "wrong": "무릎을 편 채 허리만 접는 것. 물건 바로 위에 서서 줍는 것", "vary": "게임 조작이면 닿기까지 0.12초, 모두 0.3초로 줄이고 이동은 막지 않는다", "seen": "지식", "src": [],
- "keys":[
-  {"t": 0, "n": "눈이 먼저", "hip": [0, 0.95], "lean": 4, "chest": 2, "head": 18, "armF": [4, 12], "armB": [2, 14], "footF": [0.12, 0, 0], "footB": [-0.14, 0, 0], "sq": 1, "rot": 0, "face": "curious", "ease": "io"},
-  {"t": 0.36, "n": "굽혀 내려감", "hip": [-0.14, 0.6], "lean": 52, "chest": 18, "head": -10, "armF": [34, 52], "armB": [8, 22], "footF": [0.12, 0, 0], "footB": [-0.14, 0.04, -14], "sq": 1, "rot": 0, "face": "curious", "ease": "out"},
-  {"t": 0.46, "n": "손이 닿음", "hip": [-0.13, 0.53], "lean": 58, "chest": 20, "head": -12, "armF": [37, 55], "armB": [2, 30], "footF": [0.12, 0, 0], "footB": [-0.14, 0.05, -18], "sq": 1, "rot": 0, "face": "curious", "ease": "hold"},
-  {"t": 0.54, "n": "쥠", "hip": [-0.13, 0.53], "lean": 58, "chest": 20, "head": -6, "armF": [37, 55], "armB": [2, 30], "footF": [0.12, 0, 0], "footB": [-0.14, 0.05, -18], "sq": 1, "rot": 0, "face": "curious", "ease": "io"},
-  {"t": 0.8, "n": "들고 폄", "hip": [0, 0.9], "lean": 10, "chest": 2, "head": 6, "armF": [10, 51], "armB": [-4, 14], "footF": [0.12, 0, 0], "footB": [-0.14, 0, 0], "sq": 1, "rot": 0, "face": "joy", "ease": "out"},
-  {"t": 1, "n": "들여다봄", "hip": [0, 0.955], "lean": 0, "chest": 0, "head": 12, "armF": [2, 87], "armB": [2, 14], "footF": [0.12, 0, 0], "footB": [-0.14, 0, 0], "sq": 1, "rot": 0, "face": "joy", "ease": "io"}
- ]}

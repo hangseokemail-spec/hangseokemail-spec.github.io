@@ -1,3 +1,0 @@
-// node imgs.js <주소>  : 쪽에 있는 큰 그림의 주소와 크기, 대체 글
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();try{const p=await b.newPage({viewport:{width:1366,height:1024}});await p.goto(process.argv[2],{waitUntil:'domcontentloaded',timeout:30000});await p.waitForTimeout(2500);for(let i=0;i<6;i++){await p.mouse.wheel(0,1500);await p.waitForTimeout(350)}
-for(const x of await p.evaluate(()=>[...document.images].filter(i=>i.naturalWidth>500).map(i=>`${i.naturalWidth}x${i.naturalHeight} ${i.currentSrc} | ${(i.alt||'').slice(0,80)}`)))console.log(x)}catch(e){console.log(e.message.split('\n')[0])}await b.close()})()

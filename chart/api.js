@@ -23,7 +23,7 @@
   const MODELS = [
     { id: 'claude-fable-5-2', name: '페이블 5.2', note: '가장 깊게 — 비쌈', p: { in: 10, out: 50, cw: 12.5, cr: 1 } },
     { id: 'claude-opus-5-6', name: '오퍼스 5.6', note: '깊게 — 지금 기본', p: { in: 4, out: 20, cw: 5, cr: 0.2 } },
-    { id: 'claude-sonnet-5-6', name: '소네트 5.6', note: '빠르고 오퍼스의 절반 값', p: { in: 2, out: 10, cw: 2.5, cr: 0.1 } },
+    { id: 'claude-sonnet-5-6', name: '소네트 5.6', note: '빠르고 오퍼스의 절반 가격', p: { in: 2, out: 10, cw: 2.5, cr: 0.1 } },
     { id: 'claude-haiku-5-5', name: '하이쿠 5.5', note: '가장 싸고 빠름 — 판정엔 비추천', p: { in: 0.1, out: 0.5, cw: 0.125, cr: 0.01 } },
   ];
   const PM = Object.fromEntries(MODELS.map((m) => [m.id, m]));
@@ -140,7 +140,7 @@
       <!-- 1. 판정 단추 비밀번호: 사요? 마요? 폐지(2026-12-02, O-picker-사요폐지)로 뺌 — 기술적 분석 즉시 계산(/calc)은 비밀번호가 필요 없음 -->
       <section class="api-sec" id="api-sec-key"><h3>1. 질문하기</h3>
         <p class="hint">종목 화면 아래 '물어보기'는 <b>서버 공용 키</b>로 Claude를 불러요 — 키를 넣을 필요 없어요(하루 쓸 수 있는 횟수가 정해져 있어요).</p>
-        ${k.ck ? `<div class="api-row"><span class="hint">예전에 이 기기에 넣어 둔 키는 서버 길이 안 될 때만 써요.</span><button type="button" class="api-btn sub" data-api="forget">이 기기에서 지우기</button></div>` : ''}
+        ${k.ck ? `<div class="api-row"><span class="hint">예전에 이 기기에 넣어 둔 키는 서버로 연결되지 않을 때만 써요.</span><button type="button" class="api-btn sub" data-api="forget">이 기기에서 지우기</button></div>` : ''}
         <div class="api-msg" id="api-keymsg"></div>
         <label class="api-m"><span><b>질문 답변 모델</b><small>이 기기에서만</small></span><select id="api-askm">${MODELS.map((m) => `<option value="${m.id}"${am === m.id ? ' selected' : ''}>${m.name} · 입력 $${m.p.in}/출력 $${m.p.out}</option>`).join('')}</select></label>
         <label class="api-f sm"><span>질문할 때 앞 대화</span><span class="api-two">최근 <input type="number" min="0" max="20" id="api-hist" value="${k.hist ?? 6}"> 번까지만 함께 보내기</span></label>
@@ -206,7 +206,7 @@
   const urgBox = (tk) => `<details class="api-urg"><summary>급한 사건이면 — 긴급 재판정 요청</summary>
       <div class="api-urg-b"><input type="text" class="urg-why" data-tk="${esc(tk)}" maxlength="120" placeholder="이유 한 줄(예: 실적 발표 뒤 −9%, 인수 발표)">
       <button type="button" class="sy-req-btn sub" data-sayo-urgent="${esc(tk)}">긴급 재판정 요청</button></div>
-      <p class="hint">코드가 지난 판정 뒤 실적·인수 같은 큰 사건, ±7% 급등락, 주요 공시가 있었는지 먼저 보고, 이어서 한 명이 '원판정을 뒤집을 새 근거인가'를 심사해요. 통과하면 바로 화면 판정이 바뀌고, 거절되면 이유를 남기고 다음 정시(화~토 06:35)에 반영해요. 같은 종목은 하루 한 번.</p></details>`;
+      <p class="hint">지난 판정 뒤 실적·인수 같은 큰 사건, ±7% 급등락, 주요 공시가 있었는지 자동으로 먼저 확인하고, 이어서 담당 한 명이 '원판정을 뒤집을 새 근거인가'를 심사해요. 통과하면 바로 화면 판정이 바뀌고, 거절되면 이유를 남기고 다음 정시(화~토 06:35)에 반영해요. 같은 종목은 하루 한 번.</p></details>`;
   function sayoBox(tk, again, need) {
     const R = runs()[tk];
     if (R) return `<div class="api-run" id="api-run" data-tk="${esc(tk)}">${progressHtml(R)}</div>`;
@@ -217,7 +217,7 @@
       const when = need && need.when;
       const head = au ? '<b>아침 자동 갱신이 지금 다시 판정하는 중이에요.</b> 끝나면 이 탭에 새 판정이 떠요.'
         : need && need.need ? `<b>다시 볼 이유가 생겼어요</b> — ${need.why.map(esc).join(' · ')}. ${esc(when || '정기 자동 갱신')}이 다시 판정해요.`
-        : '<b>지금 판정이 최신이에요.</b> 실적·큰 기사·새 분기 보고서·손절선 이탈 같은 일이 생기면 매일 아침 코드가 찾아 정기 자동 갱신이 다시 판정해요. 가격만 움직이는 건 위 \'지금 가격 기준 판정\'이 바로 맞춰 줘요.';
+        : '<b>지금 판정이 최신이에요.</b> 실적·큰 기사·새 분기 보고서·손절선 이탈 같은 일이 생기면 매일 아침 자동으로 찾아 정기 자동 갱신 때 다시 판정해요. 가격만 움직이는 건 위 \'지금 가격 기준 판정\'이 바로 맞춰 줘요.';
       return `<div class="api-go api-auto"><p class="api-why">${head}</p>${urgBox(tk)}${nopk}</div>`;
     }
     return `<div class="api-go">
@@ -369,7 +369,7 @@
         } catch (e) { if (e.name === 'AbortError') throw e; srvErr = '서버에 닿지 못함'; }
         if (!done) throw new Error(srvErr);   // 12/22 석스님 — 기기 옛 키로 넘기지 않음(서버가 A→B)
       }
-      if (!done) throw new Error('서버 공용 키 길은 seoks.app에서만 열려요');
+      if (!done) throw new Error('서버 공용 키는 seoks.app에서만 쓸 수 있어요');
       if (!done) {
       const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: CH(), signal: ASK.ctrl.signal,
         body: JSON.stringify({ model, max_tokens: 2000, stream: true, system: sys, messages: hist }) });

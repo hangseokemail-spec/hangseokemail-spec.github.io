@@ -106,7 +106,8 @@ export function saveSettings(patch) {
   return s;
 }
 export function applyTheme(s = settings()) {
-  const dark = s.theme === 'dark' || (s.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const c = document.documentElement.classList, fixed = c.contains('only-lab') || c.contains('only-retire'); // 전략 실험실·노후 설계는 늘 밝은 화면
+  const dark = !fixed && (s.theme === 'dark' || (s.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches));
   if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
   if (s.updown === 'global') document.documentElement.dataset.updown = 'global'; else delete document.documentElement.dataset.updown;
   const lb = document.getElementById('themeLb'); if (lb) lb.textContent = dark ? '밝게' : '어둡게';

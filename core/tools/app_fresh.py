@@ -24,12 +24,20 @@ KST = dt.timezone(dt.timedelta(hours=9))
 
 # 앱 이름, 작업, 파일, 날짜 꺼내기, 마감(KST 시:분), 앞 작업
 APPS = [
+    # 12/24 석스님 "내일 브리프 오늘처럼 늦으면 안 돼": 브리프 08:20 잠금의 앞 단계 — 늦으면 줄 세움 + 전략실 경보(hq)
+    dict(app='시세 풀(브리프)', job='prices-daily', file='core/data/prices/status.json', key=('daily', 'us', 'asof'), due='07:05', hq=True,
+         risk='브리프는 시세 풀이 직전 미국 거래일 종가가 아니면 잠그지 않음(px_gate) — 08:20 잠금이 밀림'),
+    dict(app='석스 브리프', job='brief-lock', file='core/brief/locked/{day}.json', key=('asof',), due='08:26', hq=True,
+         risk='08:30 발행이 늦어짐 — core/brief/check/·runner_log에서 잠금이 왜 안 됐는지 봄'),
     dict(app='Stock 시세', job='stock-data', file='stock/data/meta.json', key=('us_expect',), due='07:40'),
     dict(app='시장국면', job='regime-daily', file='regime/verdict.json', key=('asof',), due='08:00'),
     dict(app='차트 시그널', job='chart-daily', file='chart/data/top10.json', key=('asof',), due='08:00'),
     dict(app='타점', job='ta-build', file='ta/data/index.json', key=('asof',), due='08:15'),
     dict(app='펀더멘털 저울', job='fund-daily', file='fund/index.json', key=('price_d',), due='09:30'),
     dict(app='석스 콜', job='pb-board', file='pb/board.json', key=('asof',), due='09:55', needs=['ta-build', 'fund-daily']),
+    # 12/25 PR 315·339: pb-board가 같은 회차에 함께 쓰는 두 파일 — board만 새로 되고 이 둘이 옛 날짜로 남는 것을 잡음(줄 세움은 pb-board 한 번으로 묶임)
+    dict(app='석스 콜 더 보기', job='pb-board', file='pb/extra.json', key=('asof',), due='09:55', needs=['ta-build', 'fund-daily']),
+    dict(app='석스 콜 미래 그림', job='pb-board', file='pb/future.json', key=('asof',), due='09:55', needs=['ta-build', 'fund-daily']),
 ]
 GRACE_B = dt.timedelta(minutes=60)
 MAX_QUEUE = 2
@@ -53,10 +61,29 @@ def norm(v):
     return s[:10]
 
 
-def expected(hub):
+def expected(hub, now=None):
+    """기대 미국 날짜 = 시세 풀이 적은 기대와 달력으로 구한 직전 미국 거래일 가운데 늦은 쪽(12/24: 풀이 아예 안 돌면 옛 기대가 남아 '괜찮음'으로 보이던 것)."""
     st = jload(os.path.join(hub, 'core', 'data', 'prices', 'status.json'), {}) or {}
     us = (st.get('daily') or {}).get('us') or {}
-    return norm(us.get('expected')), norm(us.get('asof')), us.get('at')
+    exp = norm(us.get('expected'))
+    try:
+        import sys
+        sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+        import prices as P  # noqa
+        cal = P.last_us_session(now).isoformat() if now else None
+        if cal and (not exp or cal > exp):
+            exp = cal
+    except Exception:  # noqa: BLE001 — 달력을 못 읽으면 풀의 기대만
+        pass
+    return exp, norm(us.get('asof')), us.get('at')
+
+
+def pick(hub, a, day):
+    d = jload(os.path.join(hub, a['file'].format(day=day)), {}) or {}
+    v = d
+    for k in a['key']:
+        v = v.get(k) if isinstance(v, dict) else None
+    return norm(v)
 
 
 def job_state(root, job):
@@ -85,17 +112,13 @@ def main():
     out_p = os.path.join(A.hub, 'core', 'ops', 'app_fresh.json')
     prev = jload(out_p, {}) or {}
     mem = prev.get('mem', {}) if prev.get('day') == day else {}
-    exp, pool_asof, pool_at = expected(A.hub)
+    exp, pool_asof, pool_at = expected(A.hub, now)
     rows, stale_jobs = [], set()
     if now.isoweekday() not in (2, 3, 4, 5, 6) or not exp:
         rows = []
     else:
         for a in APPS:
-            d = jload(os.path.join(A.hub, a['file']), {}) or {}
-            v = d
-            for k in a['key']:
-                v = v.get(k) if isinstance(v, dict) else None
-            got = norm(v)
+            got = pick(A.hub, a, day)
             if got and got >= exp:
                 rows.append(dict(app=a['app'], job=a['job'], got=got, ok=True))
                 continue
@@ -104,12 +127,11 @@ def main():
         for a in APPS:
             if a['job'] not in stale_jobs:
                 continue
-            d = jload(os.path.join(A.hub, a['file']), {}) or {}
-            got = norm(d.get(a['key'][0]))
+            got = pick(A.hub, a, day)
             hh, mm = map(int, a['due'].split(':'))
             due = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
             r = dict(app=a['app'], job=a['job'], got=got, ok=False, due=a['due'], late=now > due)
-            if pool_asof and pool_asof < exp:
+            if a['job'] not in ('prices-daily', 'brief-lock') and pool_asof and pool_asof < exp:
                 r['why'] = f'시세 풀이 아직 {pool_asof}(기대 {exp})'
             elif now > due:
                 m = mem.setdefault(a['job'], {'queued': 0, 'b': False})
@@ -119,6 +141,8 @@ def main():
                     r['why'] = '도는 중'
                 elif queued:
                     r['why'] = '줄 서 있음'
+                elif a['job'] == 'brief-lock':
+                    r['why'] = '잠금 안 됨(잠금 작업이 08:59까지 3분마다 다시 해 봄)'
                 elif wait:
                     r['why'] = '앞 작업 기다림: ' + ', '.join(wait)
                 elif m['queued'] < MAX_QUEUE and A.mode == 'run' and A.root:
@@ -131,6 +155,16 @@ def main():
                     r['why'] = '마감 지남(run이면 줄 세움)'
                 else:
                     r['why'] = '줄 세우기 두 번 다 씀'
+                if a.get('hq') and not m.get('hq') and A.mode == 'run':   # 브리프 사슬은 마감 지나면 바로 전략실 경보(B 일감 60분을 기다리지 않음)
+                    p = os.path.join(A.hub, 'core', 'signal', 'hq', 'inbox', f'{now:%Y%m%d-%H%M}-경보-브리프-{a["job"]}.md')
+                    os.makedirs(os.path.dirname(p), exist_ok=True)
+                    with open(p, 'w', encoding='utf-8') as f:
+                        f.write(f'# 경보: {a["app"]}가 {a["due"]}에도 {got or "없음"}(기대 {exp}) — 브리프 08:30 위험\n\n'
+                                f'- 보낸 곳: 서버 app-fresh(core/tools/app_fresh.py) · 받는 곳: hq · 급함: 즉시 · 종류: 경보\n'
+                                f'- 지금 상태: {r["why"]}\n- 위험: {a["risk"]}\n'
+                                f'- 할 일: core/ops/logtail.txt(지금 도는 작업·잠금)와 runner_log로 무엇이 막는지 보고, 막는 작업이 허브 기본 사본을 쥐었으면 그 뒤에 이 작업을 바로 세움. 키·판단 기준은 바꾸지 않음.\n')
+                    m['hq'] = True
+                    r['hq'] = os.path.relpath(p, A.hub)
                 if now > due + GRACE_B and not m['b'] and A.mode == 'run':
                     p = os.path.join(A.hub, 'core', 'b', 'inbox', f'{now:%Y%m%d}-app-fresh-{a["job"]}.md')
                     if not os.path.exists(p):

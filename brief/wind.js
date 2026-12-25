@@ -396,7 +396,7 @@
       caption(root);
       root.querySelectorAll('.wtab').forEach(b => b.addEventListener('click', () => setTimeout(() => caption(root), 0)));
     } catch (e) {
-      root.querySelector('#view').innerHTML = `<p class="wload">풍향계 화면을 불러오지 못했습니다(${String(e).slice(0, 60)}). 잠시 뒤 다시 열어 주세요.</p>`;
+      root.querySelector('#view').innerHTML = `<p class="wload">풍향계 화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>`;
     }
   }
 

@@ -1,0 +1,52 @@
+{
+ "rules": "regime-reports/1",
+ "made": "2026-12-25T14:07:38+09:00",
+ "asof": "2026-12-24",
+ "ok": true,
+ "none_against": false,
+ "seen": 34,
+ "up": 1,
+ "down": 1,
+ "flat": 0,
+ "facts": [
+  {
+   "topic": "고용·소비",
+   "name": "구인 건수",
+   "side": 1,
+   "v": 7739.0,
+   "prev": 7525.0,
+   "on": "2026-10-01",
+   "how": "level"
+  },
+  {
+   "topic": "고용·소비",
+   "name": "비농업 고용 증가",
+   "side": -1,
+   "v": -6.0,
+   "prev": 144.0,
+   "on": "2026-11-01",
+   "how": "diff"
+  }
+ ],
+ "z": 0.0,
+ "test": {
+  "hold": 32.02,
+  "bottom": 26.945,
+  "down": 17.435,
+  "deadcat": 11.8,
+  "up": 11.32,
+  "top": 0.48
+ },
+ "watch": null,
+ "trial": {
+  "start": null,
+  "done": 0,
+  "of": 6,
+  "mean": null,
+  "gain": null,
+  "gain_without_best": null,
+  "note": null,
+  "wrong": [],
+  "ready": false
+ }
+}

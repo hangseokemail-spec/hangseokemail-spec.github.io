@@ -26,7 +26,7 @@ const GLOSS = {
   'ETF': '여러 종목을 한데 묶어 주식처럼 사고팔 수 있게 만든 상품.',
   '지정가': '"이 가격까지 내려오면 산다(올라오면 판다)"처럼 가격을 정해 두는 주문. 그 가격에 이르지 않으면 체결되지 않는다.',
   '시장가': '가격을 정하지 않고 지금 시장 가격에 바로 사고파는 주문. 모델에서는 다음 장이 열릴 때 가격(시가)으로 체결한다.',
-  '시가': '그날 장이 처음 열릴 때의 값.',
+  '시가': '그날 장이 처음 열릴 때의 가격.',
   '종가': '그날 장이 닫힐 때의 가격. 손절과 신호는 종가로 판정한다.',
   '손절': '가격이 정해 둔 선 아래로 내려가면 더 큰 손실을 막으려고 파는 것.',
   '반일장': '미국 공휴일 앞뒤로 오후 1시에 일찍 닫는 날. 거래가 적어 가격이 왜곡되기 쉽다.',
@@ -57,7 +57,7 @@ const GLOSS = {
   '선행 PER': '주가가 내년 예상 이익의 몇 배인지. 낮을수록 이익에 비해 싸다.',
   '영업이익률': '매출에서 본업으로 남긴 이익의 비율. 높을수록 수익성이 좋다.',
   '약세장': '고점에서 20% 넘게 떨어진 상태.',
-  '시장 폭': '오른 종목과 내린 종목이 얼마나 고르게 퍼져 있는지. 지수가 내려도 오른 종목이 많으면 폭은 넓다.',
+  '시장 폭': '상승이 얼마나 많은 종목에 퍼져 있는지. 지수가 내려도 오른 종목이 많으면 폭이 넓다고 한다.',
   '현금성': '가격이 거의 안 변하고 바로 현금으로 바꿀 수 있는 자산(SGOV 같은 초단기 국채).',
   '국면': '모든 앱의 결과를 모아 정한 오늘의 시장 대응 자세. 공격·확대·중립·축소·방어 다섯 단계.',
 };
@@ -92,11 +92,18 @@ function gloss(root) {
       if (!out.length) return;
       out.push(txt.slice(cursor));
       const frag = document.createDocumentFragment();
-      out.forEach(x => { if (typeof x === 'string') frag.appendChild(document.createTextNode(x)); else { const b = document.createElement('button'); b.className = 'term'; b.type = 'button'; b.dataset.k = x.k; b.textContent = x.k; frag.appendChild(b); } });
+      out.forEach(x => { if (typeof x === 'string') frag.appendChild(document.createTextNode(x)); else { const b = document.createElement('button'); b.className = 'term'; b.type = 'button'; b.dataset.k = x.k; b.textContent = x.k;
+        const t = frag.lastChild, m = t && t.nodeType === 3 && t.nodeValue.match(/[(\[‘“'"]$/);   // 여는 괄호와 단추는 한 줄에(단추 앞에서 줄이 갈라진다)
+        if (m) { const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; t.nodeValue = t.nodeValue.slice(0, -1); w.append(m[0], b); frag.appendChild(w); } else frag.appendChild(b); } });
+      frag.querySelectorAll('.term').forEach(b => { const o = b.parentNode === frag ? null : b.parentNode, n = (o || b).nextSibling, m = n && n.nodeType === 3 && n.nodeValue.match(/^[.,)\]’”'"]{1,2}/); if (!m) return; if (o) { o.append(m[0]); n.nodeValue = n.nodeValue.slice(m[0].length); return; } const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; b.replaceWith(w); w.append(b, m[0]); n.nodeValue = n.nodeValue.slice(m[0].length); });   // 단추 바로 뒤의 쉼표·마침표도 한 줄에
       node.parentNode.replaceChild(frag, node);
     });
   });
 }
+// 글자만 키워 보여 주는 화면(아이패드 Claude 앱은 약 1.12배, 상자 크기는 그대로): 실제로 그려진 글자를 재서 그 배율을 --tz에 두고, 칸 너비를 같은 배율로 넓힌다(css/phone.css의 .tz)
+const textScale = () => { const el = document.createElement('span'), c = document.createElement('canvas').getContext('2d'), w = '가나다라마바사아자차0123456789'; el.textContent = w; el.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;letter-spacing:0;font:400 40px sans-serif'; document.body.append(el); c.font = '400 40px sans-serif';
+  const k = el.getBoundingClientRect().width / c.measureText(w).width, z = k > 1.03 && k < 2 ? k : 1; el.remove(); document.documentElement.style.setProperty('--tz', z.toFixed(3)); document.documentElement.classList.toggle('tz', z > 1); };
+textScale(); addEventListener('resize', textScale); addEventListener('load', textScale);
 const pop = $('#pop');
 document.addEventListener('click', ev => {
   const t = ev.target.closest('.term');
@@ -106,7 +113,8 @@ document.addEventListener('click', ev => {
   pop.classList.add('on');
   const r = t.getBoundingClientRect(), w = pop.offsetWidth;
   pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + scrollX - 10)) + 'px';
-  pop.style.top = (r.bottom + scrollY + 8) + 'px';
+  const h = pop.offsetHeight, dn = r.bottom + 8, up = r.top - h - 8, y = Math.max(8, Math.min(innerHeight - h - 8, dn + h <= innerHeight - 8 || up < 8 ? dn : up));   // 아래에 자리가 없으면 낱말 위로
+  pop.style.top = (y + scrollY) + 'px';
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') pop.classList.remove('on'); });
 
@@ -120,7 +128,7 @@ function dial(segs, v, showLabels) {
   segs.forEach(g => {
     const [x0, y0] = P(from, R), [x1, y1] = P(g.to, R), [x2, y2] = P(g.to, r), [x3, y3] = P(from, r);
     s += `<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="${g.color}" stroke="#fff" stroke-width="2"/>`;
-    if (showLabels && g.label) { const [tx, ty] = P((from + g.to) / 2, (R + r) / 2); s += `<text x="${tx}" y="${ty + 4.5}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${g.ink || '#14232e'}" font-family="Pretendard Variable,sans-serif">${g.label}</text>`; }
+    if (showLabels && g.label) { const [tx, ty] = P((from + g.to) / 2, (R + r) / 2); s += `<text x="${tx}" y="${ty + 4.5}" text-anchor="middle" font-size="14" font-weight="800" fill="${g.ink || '#14232e'}" font-family="Pretendard Variable,sans-serif">${g.label}</text>`; }
     from = g.to;
   });
   if (!showLabels && segs.ends) { s += `<text x="${cx - (R + r) / 2}" y="${cy + 14}" text-anchor="middle" font-size="11" fill="#5b6b75">${segs.ends[0]}</text><text x="${cx + (R + r) / 2}" y="${cy + 14}" text-anchor="middle" font-size="11" fill="#5b6b75">${segs.ends[1]}</text>`; }
@@ -149,8 +157,8 @@ const STANCE_SEGS = Object.assign(STANCE.map((n, i) => ({to: (i + 1) / 5, color:
 // 12/10 석스님 5번: '3년 중 87%' 같은 숫자 대신 뜻으로 — 값은 백분위(최근 3년 날들 가운데 순위)라 '높은 편·위쪽 끝 근처'처럼 순위 말로
 const POS3Y = (p, pre) => p == null || isNaN(p) ? '' : `${pre ? pre + ' ' : '최근 3년 '}${p >= 90 ? '위쪽 끝 근처' : p >= 70 ? '높은 편' : p > 30 ? '중간쯤' : p > 10 ? '낮은 편' : '아래쪽 끝 근처'}`;
 window.POS3Y = POS3Y;
-const windLine = p => p >= 80 ? `${POS3Y(p)}의 날씨다. 과거엔 이 구간 뒤 석 달 성적이 가장 좋았다.` : p >= 50 ? '평범한 구간이다. 석 달 뒤를 특별히 좋게도 나쁘게도 보지 않는다.' : '바람이 약한 쪽이다. 다만 과거엔 이 구간도 석 달 뒤 평균은 플러스였다.';
-const RISK_LINE = {'정상': '꺾일 신호가 거의 없다.', '주의': '꺾일 신호가 조금 보인다.', '경계': '하락 전환 신호가 늘고 있다. 신규 매수는 조심.', '위험': '고점에서 하락 전환할 신호가 많다. 앞으로 2~4주는 조심.', '심각': '하락 전환 신호가 크게 켜졌다. 주식을 줄일 때.'};
+const windLine = p => p >= 80 ? `${POS3Y(p)}의 점수다. 과거엔 이 구간 뒤 석 달 성적이 가장 좋았다.` : p >= 50 ? '평범한 구간이다. 석 달 뒤를 특별히 좋게도 나쁘게도 보지 않는다.' : '바람이 약한 쪽이다. 다만 과거엔 이 구간도 석 달 뒤 평균은 플러스였다.';
+const RISK_LINE = {'정상': '하락 전환 신호가 거의 없다.', '주의': '하락 전환 신호가 조금 보인다.', '경계': '하락 전환 신호가 늘고 있다. 신규 매수는 조심.', '위험': '고점에서 하락 전환할 신호가 많다. 앞으로 2~4주는 조심.', '심각': '하락 전환 신호가 크게 켜졌다. 주식을 줄일 때.'};
 
 /* ---------- 숫자 끼우기(화면 쪽) — 글 속 {{nN}}을 판의 nums에서 꺼내 그린다. AI는 숫자를 쓰지 않는다(계약 판정 7) ----------
    nums.nN = {v, unit, asof, src} (+ 있으면 tok '⟦series|measure|fmt⟧' · text 미리 만든 글) — numfill 출력 {value,date}도 받아 준다. */
@@ -187,7 +195,8 @@ function fillNums(s, nums) {
     if (!t) { console.warn('숫자 키 없음', all); return `<b class="n miss" data-miss="${esc(k || all)}">–</b>${unit}`; }
     const tip = [n.asof || n.date ? `기준 ${sdate(n.asof || n.date)}` : '', n.src ? `출처 ${n.src}` : ''].filter(Boolean).join(' · ');
     return `<b class="n num ${t.c}${n.stale ? ' stale' : ''}" title="${esc(tip + (n.stale ? ' · 지난 값' : ''))}" tabindex="0">${esc(t.t)}</b>${String(t.t).endsWith(unit) ? '' : unit}`;   // 값에 이미 붙은 단위를 글이 또 적은 것('161.78엔엔')은 하나만
-  }).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }).replace(/(확인 중<\/b>)(로|를|가|는|와)(?![가-힣])/g, (m, b, j) => b + {로: '으로', 를: '을', 가: '이', 는: '은', 와: '과'}[j])   // 숫자에 맞춰 쓴 조사를 '확인 중'에 맞춤
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 // 숫자 하나 꺼내기(노출 칸처럼 계산에 쓸 때): 숫자 그대로 · '{{nN}}' → nums.nN.v · 못 읽으면 null
 const numVal = (x, nums) => { if (x == null || x === '') return null; if (typeof x === 'number') return x; if (Array.isArray(x)) return x; const k = tokKey(x), n = (nums || {})[k]; const v = n ? (n.v ?? n.value) : x; return Array.isArray(v) ? v : v === '' || v == null || isNaN(v) ? null : Number(v); };
@@ -195,7 +204,7 @@ const numVal = (x, nums) => { if (x == null || x === '') return null; if (typeof
    진짜 값은 서버의 numfill.py가 넣는다. 같은 토큰은 같은 nN. */
 function mockFill(e) {
   const map = {}, nums = Object.assign({}, e.nums || {}); let i = 0;
-  const walk = x => typeof x === 'string' ? x.replace(/⟦[^⟧]*⟧/g, t => { if (!map[t]) { map[t] = 'm' + (++i); nums[map[t]] = {v: '—', unit: '', asof: e.asof, src: '시험 판(숫자는 확정할 때 numfill이 넣음)', tok: t}; } return `{{${map[t]}}}`; })
+  const walk = x => typeof x === 'string' ? x.replace(/⟦[^⟧]*⟧/g, t => { if (!map[t]) { map[t] = 'm' + (++i); nums[map[t]] = {v: '—', unit: '', asof: e.asof, src: '시험 판(숫자는 발행할 때 채워짐)', tok: t}; } return `{{${map[t]}}}`; })
     : Array.isArray(x) ? x.map(walk) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'nums' ? v : walk(v)])) : x;
   const out = walk(e); out.nums = nums; out._mock = i; return out;
 }
@@ -223,6 +232,7 @@ function mvRows(f) {  // Stock 가격 파일(d0·dd·c) → [[날짜, 종가]…
 }
 async function mvOf(n, edAsof) {
   if (n.mv) return n.mv;
+  if (n.hold || n.mv === null) return null;   // 확인 중이거나 거래일이 빠진 계열 — 다른 파일로 다시 계산하면 옛 값이 뜬다
   const alias = String(n.tok || '').split('|')[0].trim(); if (!alias || /^(card|model):/.test(alias)) return null;
   let a = null; const BB = window.BRIEF_BOARDS;
   if (BB && BB.ser) { try { a = BB.ser(alias); } catch (e) {} }
@@ -249,7 +259,8 @@ async function numPop(el, n, label, edAsof) {
   pop.classList.add('on', 'mv');
   const r = el.getBoundingClientRect(), w = pop.offsetWidth;
   pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + scrollX - 10)) + 'px';
-  pop.style.top = (r.bottom + scrollY + 8) + 'px';
+  const h = pop.offsetHeight, dn = r.bottom + 8, up = r.top - h - 8, y = Math.max(8, Math.min(innerHeight - h - 8, dn + h <= innerHeight - 8 || up < 8 ? dn : up));   // 아래에 자리가 없으면 낱말 위로
+  pop.style.top = (y + scrollY) + 'px';
   return true;
 }
 // 숫자줄 칸(data-nk="nN")을 누를 수 있게 — 시세 계열이 아닌 칸(카드 숫자)은 그대로 둔다

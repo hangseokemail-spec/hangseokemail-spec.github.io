@@ -147,6 +147,33 @@ def fetch(key, sid, route, old):
     raise RuntimeError(' / '.join(errs) or '0건')
 
 
+def fred_rows(sid, old):
+    """EIA 길이 막힐 때(12/24 서버 IP에 Akamai 403 'Access Denied') 두 번째 원천: FRED가 같은 EIA 주간 계열을 같은 id·같은
+    주(금요일)·같은 단위로 올린다. 키 없이 fredgraph.csv, 최근 2년만 받아 지난 값에 덧붙임(빈칸만 채우고 옛 값은 그대로)."""
+    since = (now_kst().date() - dt.timedelta(days=730)).isoformat()
+    url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={since}'
+    req = urllib.request.Request(url, headers={'User-Agent': 'seoks-macro/1.0'})  # FRED는 Accept 머리말·Mozilla UA를 막음(macro_us.py 12/3)
+    CALLS['fred'] = CALLS.get('fred', 0) + 1
+    with urllib.request.urlopen(req, timeout=25) as r:
+        lines = r.read().decode('utf-8', 'replace').splitlines()
+    got = {}
+    for ln in lines[1:]:
+        p, _, v = ln.partition(',')
+        if len(p) == 10 and fnum(v) is not None:
+            got[p] = fnum(v)
+    if not got:
+        raise RuntimeError('FRED 0건')
+    if old and max(got) < max(old):
+        raise RuntimeError(f'FRED 최근 주 {max(got)}가 가진 값({max(old)})보다 옛날')
+    if old:  # 같은 주 값이 EIA 값과 1% 넘게 다르면 다른 계열·단위로 보고 쓰지 않음
+        same = [k for k in got if k in old][-4:]
+        if not same or any(abs(got[k] - old[k]) > 0.01 * max(abs(old[k]), 1) for k in same):
+            raise RuntimeError('FRED 값이 EIA 지난 값과 안 맞음(' + ', '.join(same) + ')')
+    merged = dict(old)
+    merged.update({k: v for k, v in got.items() if k not in old or k > max(old)})
+    return sorted((p, v) for p, v in merged.items() if p >= START)
+
+
 def build(rows):
     """[[주, 값, 5년평균, 대비%, 전주 변화]] — 5년 평균은 364k일 전 ±3일 주 값 5개 평균."""
     idx = {dt.date.fromisoformat(p): v for p, v in rows}
@@ -213,7 +240,16 @@ def main():
                 continue
             try:
                 old = {r[0]: r[1] for r in ((series.get(sid) or {}).get('rows') or [])}
-                rows, partial = fetch(key, sid, route, old)
+                try:
+                    rows, partial = fetch(key, sid, route, old)
+                except Exception as e:
+                    if not old:
+                        raise
+                    try:   # 12/25: 403뿐 아니라 404·503 등 어떤 EIA 오류든 FRED를 한 번 더 본다
+                        rows, partial = fred_rows(sid, old), False  # 지난 값이 있어야 5년 평균이 이어짐
+                    except Exception as f:
+                        raise RuntimeError('EIA ' + scrub(e)[:80] + ' · FRED ' + scrub(f)[:80])
+                    status.setdefault('fred', {})[sid] = 'EIA ' + scrub(e)[:60] + ' → FRED로 받음'
                 if partial:
                     status.setdefault('partial', []).append(sid)
                 r5 = build(rows)
@@ -229,8 +265,12 @@ def main():
         if 'WCESTUS1' in series:
             res['m17'] = m17(series['WCESTUS1']['rows'])
             res['last_week'] = series['WCESTUS1']['last_week']
-        res['made'] = t
+        if status['ok']:   # 하나도 못 받았으면 만든 시각을 새로 찍지 않는다(12/25 — 시각만 보는 감시가 11번 실패를 놓침)
+            res['made'] = t
+        res['tried'] = t
     status['calls'] = CALLS['eia']
+    if CALLS.get('fred'):
+        status['calls_fred'] = CALLS['fred']
     res['status'] = status
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + '.tmp'

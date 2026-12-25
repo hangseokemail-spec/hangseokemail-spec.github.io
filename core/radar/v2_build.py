@@ -136,7 +136,7 @@ def warnings_from(n):
         v = n.get(k)
         # 매출이 몇 배로 느는 회사는 %p 차이가 커 보여도 실제로는 같이 는 것(+387% 대 +366% = 1.04배) — 늘어난 뒤 크기로도 10% 넘게 벌어져야 경고(12/23)
         if v is not None and v - ry >= 10 and ry > -100 and (100 + v) / (100 + ry) >= 1.1:
-            w.append(f'{josa(name, "이", "가")} 매출보다 {v - ry:.0f}%p 빨리 늘어남(전년 대비 {name} {fmt_pct(v)}, 매출 {fmt_pct(ry)})')
+            w.append(f'{josa(name, "이", "가")} 매출보다 {v - ry:.0f}%p 빠르게 증가(전년 대비 {name} {fmt_pct(v)}, 매출 {fmt_pct(ry)})')
     return w
 
 
@@ -188,9 +188,9 @@ def verdict_of(n, tone, warns, changed, guide=None):
     said = (gd in ('raise', 'lower') and not n.get('guide_dir')
             and not any(g.get('vs_prev') == {'raise': '올림', 'lower': '내림'}[gd] for g in guide or []))   # 숫자 대조 없이 모델이 붙인 말투 딱지에서만 온 방향(12/22 — 근거 줄 없이 '전망을 내림'으로 단정하던 것). 점수·why는 그대로
     if gd == 'raise':
-        good.append(('전망 올림', '말투는 전망 올림 쪽(숫자 대조 없음)' if said else '전망을 올림'))
+        good.append(('전망 올림', '전망 상향에 가까운 발언(숫자로는 미확인)' if said else '전망 상향'))
     if gd == 'lower':
-        bad.append(('전망 내림', '말투는 전망 내림 쪽(숫자 대조 없음)' if said else '전망을 내림'))
+        bad.append(('전망 내림', '전망 하향에 가까운 발언(숫자로는 미확인)' if said else '전망 하향'))
     if ry is not None and rp is not None:
         if ry - rp > 2:
             good.append((f'성장 빨라짐({fmt_pct(rp)}→{fmt_pct(ry)})', f'매출 성장 {fmt_pct(rp)}→{fmt_pct(ry)}로 빨라짐'))
@@ -199,11 +199,11 @@ def verdict_of(n, tone, warns, changed, guide=None):
     bp = n.get('gm_chg_bp')
     if bp is not None:
         if bp >= 50:
-            good.append((f'이익률 오름(+{bp / 100:.1f}%p)', f'이익률 {bp / 100:.1f}%p 오름'))
+            good.append((f'이익률 오름(+{bp / 100:.1f}%p)', f'이익률 {bp / 100:.1f}%p 상승'))
         elif bp <= -50:
-            bad.append((f'이익률 내림(−{abs(bp) / 100:.1f}%p)', f'이익률 {abs(bp) / 100:.1f}%p 깎임'))
+            bad.append((f'이익률 내림(−{abs(bp) / 100:.1f}%p)', f'이익률 {abs(bp) / 100:.1f}%p 하락'))
     if warns:
-        bad.append(('재고·채권 경고', '재고·채권이 매출보다 빨리 늚'))
+        bad.append(('재고·채권 경고', '재고·매출채권이 매출보다 빠르게 증가'))
     # 새 위험(changed kind risk)은 거의 모든 콜에 하나씩 나와 판정을 흐려 판정에는 안 넣음 — 화면 '달라진 말'에서 보임(12/8)
     tag = 'good' if good and not bad else ('bad' if bad and not good else 'mixed')
     label = {'good': '좋아짐', 'bad': '나빠짐', 'mixed': '섞임'}[tag]
@@ -371,9 +371,9 @@ def api_verdict(v, co):
         x = next((x for x in svd if x.get('verdict') == want and x.get('item')), None)
         return x.get('item') if x else ''
     if up and not any(w.startswith('전망 올림') for w in why):
-        good.append((f'전망 올림 {up}', f"전망을 올림({gname('올림')}{f' 외 {up - 1}개' if up > 1 else ''})"))
+        good.append((f'전망 올림 {up}', f"전망 상향({gname('올림')}{f' 외 {up - 1}개' if up > 1 else ''})"))
     if dn and not any(w.startswith('전망 내림') for w in why):
-        bad.append((f'전망 내림 {dn}', f"전망을 내림({gname('내림')}{f' 외 {dn - 1}개' if dn > 1 else ''})"))
+        bad.append((f'전망 내림 {dn}', f"전망 하향({gname('내림')}{f' 외 {dn - 1}개' if dn > 1 else ''})"))
     if beat > miss:
         good.append((f'약속보다 잘함 {beat}', f"지난 전망을 넘김({sname('beat')}{f' 외 {beat - 1}개' if beat > 1 else ''})"))
     elif miss > beat:

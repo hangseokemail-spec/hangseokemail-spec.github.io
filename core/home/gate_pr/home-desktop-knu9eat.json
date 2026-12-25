@@ -1,0 +1,13 @@
+{
+ "at": "2026-12-25T15:31:14+09:00",
+ "by": "home-desktop-knu9eat",
+ "pr": 444,
+ "sha": "76b8794976d3",
+ "state": "success",
+ "why": "통과: map",
+ "lines": [
+  "15:31 CPU 13.5% · 남은 메모리 17.6GB · 그래픽 0% · 그 밖 5% · chrome 0% · git 0%",
+  "map webkit: 끝 코드 0 · 11초",
+  "map chromium: 끝 코드 0 · 12초"
+ ]
+}
