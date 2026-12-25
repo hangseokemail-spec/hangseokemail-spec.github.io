@@ -5,5 +5,11 @@
  "changed": [
   "seoks-ledger@main:reports/cards/20*"
  ],
- "at": "2026-12-25T17:50:18+09:00"
+ "at": "2026-12-25T17:50:18+09:00",
+ "done": "2026-12-25T17:50:47+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T17:50:36+09:00",
+ "sec": 11
 }
