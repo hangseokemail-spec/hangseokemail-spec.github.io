@@ -11,7 +11,7 @@
  5 기대는 판단 수, 멈추면 닿는 곳을 연결에서 센다
 원본의 글은 이 프로그램이 고치지 않는다. 공개 저장소이므로 글·내용을 여기에 적지 않는다.
 """
-import argparse, datetime as dt, glob, hashlib, json, os, re, subprocess, sys
+import argparse, datetime as dt, glob, hashlib, json, os, re, subprocess, sys, urllib.parse, urllib.request
 
 KST = dt.timezone(dt.timedelta(hours=9))
 LIVE = ('답', '문', '회의')   # 판단에 닿는 연결
@@ -56,14 +56,33 @@ class Src:
         t = self.text(p)
         return None if t is None else hashlib.sha256(t.encode()).hexdigest()[:12]
 
-    def last(self, p):
-        """그 파일을 마지막으로 고친 커밋(때, 제목)"""
-        f = self.path(p)
-        if not f:
+    def last(self, p, keep):
+        """그 파일을 마지막으로 고친 커밋(때, 제목). keep은 지난번에 알아낸 것(파일 지문별)"""
+        f, h = self.path(p), self.print(p)
+        if not f or not h:
             return None
-        o = subprocess.run(['git', '-C', os.path.dirname(f), 'log', '-1', '--format=%cI|%s', '--', os.path.basename(f)], capture_output=True, text=True)
-        a = o.stdout.strip().split('|', 1)
-        return dict(at=dt.datetime.fromisoformat(a[0]).astimezone(KST).isoformat(timespec='minutes'), what=a[1]) if len(a) == 2 else None
+        d, z = os.path.dirname(f), None
+        run = lambda *a: subprocess.run(['git', '-C', d, *a], capture_output=True, text=True).stdout.strip()   # noqa: E731
+        if run('rev-parse', '--is-shallow-repository') == 'false':
+            a = run('log', '-1', '--format=%cI|%s', '--', os.path.basename(f)).split('|', 1)
+            return dict(at=self.kst(a[0]), what=a[1]) if len(a) == 2 else None
+        # 서버 사본에는 마지막 커밋 하나뿐이라 git log가 모든 파일을 '방금 바뀜'으로 답한다. 깃허브에 묻고, 못 들으면 비워 둔다
+        if (keep.get(p) or {}).get('h') != h:
+            keep.pop(p, None)
+            r, _, q = p.partition(':') if re.match(r'^\w+:', p) else ('hangseokemail-spec.github.io', '', p)
+            try:
+                u = 'https://api.github.com/repos/hangseokemail-spec/%s/commits?per_page=1&path=%s' % (r, urllib.parse.quote(q))
+                with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'finance-map'}), timeout=10) as o:
+                    z = json.load(o)[0]['commit']
+                keep[p] = dict(h=h, at=self.kst(z['committer']['date']), what=z['message'].split('\n')[0])
+            except (OSError, ValueError, LookupError, TypeError) as x:
+                print(' 바뀐 때를 듣지 못함', p, x)
+        z = keep.get(p)
+        return dict(at=z['at'], what=z['what']) if z else None
+
+    @staticmethod
+    def kst(t):
+        return dt.datetime.fromisoformat(t.replace('Z', '+00:00')).astimezone(KST).isoformat(timespec='minutes')
 
 
 def check(src, e):
@@ -232,6 +251,7 @@ def build(hub, ledger, repos, now=None):
     st = load(os.path.join(base, 'state.json'), {}) or {}
     pr, hist = st.setdefault('prints', {}), st.setdefault('history', [])
     names = {n['id']: n['name'] for n in m['nodes']}
+    keep = st.setdefault('last', {})
     todo = []
 
     # 1 연결 대조
@@ -297,13 +317,13 @@ def build(hub, ledger, repos, now=None):
             for p in ch:
                 if q['files'].get(p) != cur[p]:
                     q['files'][p] = cur[p]
-                    c = src.last(p) or {}
+                    c = src.last(p, keep) or {}
                     hist.append(dict(at=at, kind='코드', id=n['id'], what=c.get('what') or '근거 코드가 바뀜', file=p, commit=c.get('at')))
             todo.append(dict(id=n['id'], why='근거 코드가 바뀜', files=ch))
         else:
             pend.pop(n['id'], None)
         n['pending'] = pend.get(n['id'], {}).get('at')
-        last = [x for x in (src.last(p) for p in n.get('code') or []) if x]
+        last = [x for x in (src.last(p, keep) for p in n.get('code') or []) if x]
         n['changed'] = max(last, key=lambda x: x['at']) if last else None
 
     # 3 변경 알림
