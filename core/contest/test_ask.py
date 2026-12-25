@@ -20,7 +20,7 @@ def main():
                          ({"type": "server_tool_use", "id": "x", "name": "web_search", "input": {}}, [{"type": "input_json_delta", "partial_json": '{"query": '}, {"type": "input_json_delta", "partial_json": '"가"}'}])], "pause_turn", container={"id": "box1"})
             else:
                 q = C.load(f"{root}/weeks/{week}/q.json"); a = {"answers": {k: v[0] for k, v in q["sets"].items()}, "triggers": []}
-                if "[시세 표" in p and not broken: broken.append(1); a["answers"]["1"] = "없는회사"       # 꼴이 틀린 첫 답
+                if "[시세 표" in p and "[쌓은 자료]" not in p and not broken: broken.append(1); a["answers"]["1"] = "없는회사"       # 꼴이 틀린 첫 답
                 t = "설명 {괄호} 뒤에\n" + json.dumps(a, ensure_ascii=False)
                 r = sse([({"type": "text", "text": ""}, [{"type": "text_delta", "text": t[:30]}, {"type": "text_delta", "text": t[30:]}])], "end_turn")
             return contextlib.nullcontext(r)
