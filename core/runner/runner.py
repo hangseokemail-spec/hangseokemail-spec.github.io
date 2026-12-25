@@ -1155,6 +1155,8 @@ def due(lane, job, js, heads, now, since=None):
         old = js.get('pending') or {}
         keep = old.get('changed', []) if old.get('why') == 'watch' else []  # 한도로 밀린 몫과 합침(급한 감시 표시를 잃지 않게)
         js['pending'] = {'why': 'watch', 'changed': sorted(set(keep + ch)), 'at': now.isoformat()}
+        if old.get('home_tried'):  # 12/25 신선도 B: 집 PC에서 넘겨받은 작업은 새 변화가 와도 다시 집에 넘기지 않음(finance-map 넘겨받자마자 다시 넘김 되풀이)
+            js['pending']['home_tried'] = True
         night = watch_night(job, js, now)
         if night:
             js['pending'].update(not_before=night.isoformat(), night=True)
@@ -1166,7 +1168,10 @@ def due(lane, job, js, heads, now, since=None):
         if ok_at and ok_at > js.get('after_seen', {}).get(an, js.get('init', '')):
             skip_why = s.get('last_ok_why') in job.get('after_skip_why', [])  # 앞 작업이 이 이유로 돌았으면 따라 돌지 않음(11/29 Picker 편지 — 코드 푸시(watch)로 돈 chart-daily 뒤 Claude API 판정 막기)
             if dt.datetime.fromisoformat(ok_at) > now - dt.timedelta(hours=6) and not skip_why and pinned_ok(job, now):
+                ht = (js.get('pending') or {}).get('home_tried')
                 js['pending'] = {'why': 'after', 'changed': [an], 'at': now.isoformat()}
+                if ht:  # 위와 같은 까닭 — 넘겨받은 표시를 잃지 않게
+                    js['pending']['home_tried'] = True
             js.setdefault('after_seen', {})[an] = ok_at
     if js.get('pending'):
         nb = js['pending'].get('not_before')
