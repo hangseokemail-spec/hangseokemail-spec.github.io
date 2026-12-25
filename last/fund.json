@@ -1,11 +1,297 @@
 {
- "at": "2026-12-25T12:01:24+09:00",
+ "at": "2026-12-25T12:15:28+09:00",
  "main": false,
- "commit": "38fa654a836f",
+ "commit": "2b28bf6cf58b",
  "hash": "0c9fffebd342c1f9",
  "ok": false,
  "parts": 3,
  "list": [
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "div.nm>p.co",
+   "b": "div.nm>p.co",
+   "n": 122,
+   "known": false,
+   "sizes": {
+    "아이폰-375-낮음": 2,
+    "아이폰-390-높음": 2,
+    "아이폰-390": 50,
+    "아이폰-클로드앱": 68
+   },
+   "ex": [
+    {
+     "size": "아이폰-375-낮음",
+     "url": "/fund/",
+     "trail": "9티로우 프라이스TROW · 자산운용$95.1$193더 확인고객이 남을 ",
+     "live": false,
+     "t": "티로우 프라이스",
+     "t2": "",
+     "px": 18,
+     "box": [
+      16,
+      74,
+      97,
+      15
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-chromium-아이폰-375-낮음-0011.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "말줄임",
+   "a": "p.co>span",
+   "b": "div.nm>p.co",
+   "n": 22,
+   "known": false,
+   "sizes": {
+    "아이폰-375-낮음": 2,
+    "아이폰-390-높음": 2,
+    "아이폰-390": 18
+   },
+   "ex": [
+    {
+     "size": "아이폰-375-낮음",
+     "url": "/fund/",
+     "trail": "9티로우 프라이스TROW · 자산운용$95.1$193더 확인고객이 남을 ",
+     "live": false,
+     "t": "TROW",
+     "t2": "",
+     "px": 18,
+     "box": [
+      113,
+      76,
+      44,
+      11
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-chromium-아이폰-375-낮음-0011.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg>text",
+   "b": "svg>path",
+   "n": 9,
+   "known": false,
+   "sizes": {
+    "아이패드-사파리": 1,
+    "아이패드11": 2,
+    "윈도우-낮음": 1,
+    "윈도우-1690": 1,
+    "아이폰-390": 2,
+    "아이폰-클로드앱": 2
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/fund/#adi",
+     "trail": "과거 수준",
+     "live": false,
+     "t": "70배",
+     "t2": "",
+     "px": 8.9,
+     "box": [
+      1164,
+      355,
+      0,
+      14
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-chromium-아이패드-사파리-0510.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg#ruler>text",
+   "b": "svg#ruler>path",
+   "n": 9,
+   "known": false,
+   "sizes": {
+    "아이패드-홈화면앱": 1,
+    "아이폰-375-낮음": 1,
+    "아이폰-390-높음": 1,
+    "아이패드-클로드앱": 1,
+    "아이패드-사파리": 1,
+    "아이폰-320": 1,
+    "아이폰-390": 1,
+    "아이폰-430": 1,
+    "윈도우-작음": 1
+   },
+   "ex": [
+    {
+     "size": "아이패드-홈화면앱",
+     "url": "/fund/#panw",
+     "trail": "가격",
+     "live": false,
+     "t": "비싼 가격",
+     "t2": "",
+     "px": 1.5,
+     "box": [
+      1251,
+      394,
+      0,
+      15
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-chromium-아이패드-홈화면앱-0615.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "li>span",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이패드11": 1
+   },
+   "ex": [
+    {
+     "size": "아이패드11",
+     "url": "/fund/#adi",
+     "trail": "어닝콜",
+     "live": false,
+     "t": "1분기 / 매출",
+     "t2": "",
+     "px": 0,
+     "box": [
+      28,
+      367,
+      46,
+      56
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "fund-chromium-아이패드11-0509.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "큰 빈칸",
+   "a": "탭 한눈에",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "세로-아이패드11": 1
+   },
+   "ex": [
+    {
+     "size": "세로-아이패드11",
+     "url": "/fund/",
+     "trail": "한눈에",
+     "live": false,
+     "t": "화면 한 장의 49%, 784×512px",
+     "t2": "",
+     "px": 49,
+     "box": [
+      28,
+      552,
+      784,
+      512
+     ],
+     "shot": "fund-chromium-세로-아이패드11-탭1.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "탭의 세로 길이가 다름",
+   "a": "탭 얼마나 믿을까",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "세로-아이패드11": 1
+   },
+   "ex": [
+    {
+     "size": "세로-아이패드11",
+     "url": "/fund/",
+     "trail": "얼마나 믿을까",
+     "live": false,
+     "t": "1542px, 다른 탭은 1099px",
+     "t2": "",
+     "px": 443,
+     "box": [
+      0,
+      1099,
+      834,
+      443
+     ],
+     "shot": "fund-chromium-세로-아이패드11-탭2.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "큰 빈칸",
+   "a": "탭 얼마나 믿을까",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "세로-아이패드11": 1
+   },
+   "ex": [
+    {
+     "size": "세로-아이패드11",
+     "url": "/fund/",
+     "trail": "얼마나 믿을까",
+     "live": false,
+     "t": "화면 한 장의 20%, 400×432px",
+     "t2": "",
+     "px": 20,
+     "box": [
+      412,
+      1112,
+      400,
+      432
+     ],
+     "shot": "fund-chromium-세로-아이패드11-탭2.jpg",
+     "frame": ""
+    }
+   ]
+  },
   {
    "engine": "chromium",
    "lv": "알림",
@@ -39,7 +325,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-클로드앱-0010.jpg",
+     "shot": "fund-chromium-아이폰-클로드앱-0012.jpg",
      "frame": ""
     }
    ]
@@ -74,7 +360,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드11-0048.jpg",
+     "shot": "fund-chromium-아이패드11-0047.jpg",
      "frame": ""
     }
    ]
@@ -110,7 +396,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-클로드앱-0010.jpg",
+     "shot": "fund-chromium-아이폰-클로드앱-0012.jpg",
      "frame": ""
     }
    ]
@@ -145,7 +431,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이폰-320-0589.jpg",
+     "shot": "fund-chromium-아이폰-320-0586.jpg",
      "frame": ""
     }
    ]
@@ -186,7 +472,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드-클로드앱-0543.jpg",
+     "shot": "fund-chromium-아이패드-클로드앱-0546.jpg",
      "frame": ""
     }
    ]
@@ -228,7 +514,7 @@
       0,
       0
      ],
-     "shot": "fund-chromium-아이패드-사파리-0654.jpg",
+     "shot": "fund-chromium-아이패드-사파리-0656.jpg",
      "frame": ""
     }
    ]
@@ -266,263 +552,6 @@
    ]
   },
   {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "div.nm>p.co",
-   "b": "div.nm>p.co",
-   "n": 109,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 7,
-    "아이폰-390": 2,
-    "아이폰-375-낮음": 50,
-    "아이폰-390-높음": 50
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/fund/",
-     "trail": "9티로우 프라이스TROW · 자산운용$95.1$193더 확인고객이 남을 ",
-     "live": false,
-     "t": "티로우 프라이스",
-     "t2": "",
-     "px": 8.5,
-     "box": [
-      16,
-      74,
-      97,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이폰-320-0010.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "p.co>span",
-   "b": "div.nm>p.co",
-   "n": 25,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 2,
-    "아이폰-320": 5,
-    "아이폰-390-높음": 18
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
-     "url": "/fund/",
-     "trail": "9티로우 프라이스TROW · 자산운용$98.1$193더 확인고객이 남을 ",
-     "live": true,
-     "t": "TROW",
-     "t2": "",
-     "px": 3,
-     "box": [
-      113,
-      76,
-      44,
-      11
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이폰-390-0013.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "svg#ruler>text",
-   "b": "svg#ruler>path",
-   "n": 9,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 2,
-    "아이폰-320": 1,
-    "아이폰-390": 2,
-    "아이폰-430": 1,
-    "윈도우-작음": 1,
-    "아이패드11": 1,
-    "아이폰-클로드앱": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/fund/#panw",
-     "trail": "가격",
-     "live": true,
-     "t": "비싼 가격",
-     "t2": "",
-     "px": 2,
-     "box": [
-      1251,
-      422,
-      0,
-      15
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이패드-사파리-0664.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "svg>text",
-   "b": "svg>path",
-   "n": 8,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 1,
-    "아이패드-홈화면앱": 1,
-    "윈도우-1555": 1,
-    "윈도우-2560": 1,
-    "아이폰-375-낮음": 2,
-    "아이폰-390-높음": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/fund/#adi",
-     "trail": "과거 수준",
-     "live": false,
-     "t": "70배",
-     "t2": "",
-     "px": 9,
-     "box": [
-      1174,
-      370,
-      0,
-      13
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이패드-클로드앱-낮음-0547.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "짧은 글이 두 줄이 됨",
-   "a": "div>dt",
-   "b": "",
-   "n": 6,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 6
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/fund/#panw",
-     "trail": "이렇게 되면",
-     "live": false,
-     "t": "가격이 맞는 / 선",
-     "t2": "",
-     "px": 0,
-     "box": [
-      16,
-      412,
-      69,
-      42
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이폰-320-0689.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "말줄임",
-   "a": "button.row>span.vd",
-   "b": "button.row>span.vd",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/fund/",
-     "trail": "기다리세요201",
-     "live": false,
-     "t": "이익률이 평소보다 높음",
-     "t2": "",
-     "px": 8.2,
-     "box": [
-      154,
-      507,
-      116,
-      13
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "fund-chromium-아이폰-320-0090.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "큰 빈칸",
-   "a": "탭 얼마나 믿을까",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "세로-아이패드13": 1
-   },
-   "ex": [
-    {
-     "size": "세로-아이패드13",
-     "url": "/fund/",
-     "trail": "얼마나 믿을까",
-     "live": false,
-     "t": "화면 한 장의 16%, 976×192px",
-     "t2": "",
-     "px": 16,
-     "box": [
-      28,
-      186,
-      976,
-      192
-     ],
-     "shot": "fund-chromium-세로-아이패드13-탭2.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
    "engine": "webkit",
    "lv": "알림",
    "k": "말줄임",
@@ -531,14 +560,14 @@
    "n": 88,
    "known": false,
    "sizes": {
-    "아이폰-클로드앱": 2,
     "아이폰-390": 36,
+    "아이폰-클로드앱": 2,
     "아이폰-320": 34,
     "아이폰-430": 16
    },
    "ex": [
     {
-     "size": "아이폰-클로드앱",
+     "size": "아이폰-390",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$95.1$193더 확인고객이 남을 ",
      "live": false,
@@ -555,7 +584,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-클로드앱-0011.jpg",
+     "shot": "fund-webkit-아이폰-390-0010.jpg",
      "frame": ""
     }
    ]
@@ -590,7 +619,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드11-0047.jpg",
+     "shot": "fund-webkit-아이패드11-0046.jpg",
      "frame": ""
     }
    ]
@@ -604,12 +633,12 @@
    "n": 22,
    "known": false,
    "sizes": {
-    "아이폰-클로드앱": 2,
-    "아이폰-390": 20
+    "아이폰-390": 20,
+    "아이폰-클로드앱": 2
    },
    "ex": [
     {
-     "size": "아이폰-클로드앱",
+     "size": "아이폰-390",
      "url": "/fund/",
      "trail": "9티로우 프라이스TROW · 자산운용$95.1$193더 확인고객이 남을 ",
      "live": false,
@@ -626,7 +655,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-클로드앱-0011.jpg",
+     "shot": "fund-webkit-아이폰-390-0010.jpg",
      "frame": ""
     }
    ]
@@ -667,7 +696,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-클로드앱-0544.jpg",
+     "shot": "fund-webkit-아이패드-클로드앱-0538.jpg",
      "frame": ""
     }
    ]
@@ -704,7 +733,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0584.jpg",
+     "shot": "fund-webkit-아이폰-320-0590.jpg",
      "frame": ""
     }
    ]
@@ -746,7 +775,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이패드-사파리-0651.jpg",
+     "shot": "fund-webkit-아이패드-사파리-0658.jpg",
      "frame": ""
     }
    ]
@@ -782,7 +811,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-430-0593.jpg",
+     "shot": "fund-webkit-아이폰-430-0581.jpg",
      "frame": ""
     }
    ]
@@ -819,7 +848,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0805.jpg",
+     "shot": "fund-webkit-아이폰-320-0798.jpg",
      "frame": ""
     }
    ]
@@ -833,12 +862,12 @@
    "n": 4,
    "known": false,
    "sizes": {
-    "아이폰-클로드앱": 2,
-    "아이폰-390": 2
+    "아이폰-390": 2,
+    "아이폰-클로드앱": 2
    },
    "ex": [
     {
-     "size": "아이폰-클로드앱",
+     "size": "아이폰-390",
      "url": "/fund/",
      "trail": "10슈퍼마이크로SMCI · AI 서버 제조$27.7$144기다리세요현금이",
      "live": false,
@@ -855,7 +884,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-클로드앱-0004.jpg",
+     "shot": "fund-webkit-아이폰-390-0004.jpg",
      "frame": ""
     }
    ]
@@ -890,7 +919,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0540.jpg",
+     "shot": "fund-webkit-아이폰-320-0547.jpg",
      "frame": ""
     }
    ]
@@ -925,7 +954,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-1131.jpg",
+     "shot": "fund-webkit-아이폰-320-1142.jpg",
      "frame": ""
     }
    ]
@@ -992,7 +1021,7 @@
       0,
       0
      ],
-     "shot": "fund-webkit-아이폰-320-0866.jpg",
+     "shot": "fund-webkit-아이폰-320-0855.jpg",
      "frame": ""
     }
    ]
