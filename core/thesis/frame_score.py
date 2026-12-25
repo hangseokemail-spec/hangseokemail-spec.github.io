@@ -1179,6 +1179,10 @@ if __name__ == '__main__':
             rl = [] if '--no-roll' in a else roll(d, td)
             if rl:
                 freeze(d)   # 저절로 이은 새 rev를 같은 회차에 보관본으로(최초 예측 고정)
+                at = dt.datetime.now(KST).isoformat(timespec='minutes')
+                with open(os.path.join(d, 'roll_log.jsonl'), 'a', encoding='utf-8') as fh:   # 이은 것·안 이은 까닭을 장부에 남김
+                    for fid, rv, why in rl:
+                        fh.write(json.dumps({'at': at, 'frame': fid, 'new_rev': rv, 'why': why}, ensure_ascii=False) + '\n')
             print('채점한 면', len(new), '이은 면', json.dumps(rl, ensure_ascii=False), json.dumps(public_summary(d), ensure_ascii=False))
     else:
         print(__doc__)
