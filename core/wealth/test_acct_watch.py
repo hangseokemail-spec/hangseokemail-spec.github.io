@@ -731,6 +731,10 @@ ok('기다리는 소식을 이름과 번호로 보여 줌', v1 != v2 and f'purpo
 B.write(os.path.join(L, 'wealth', 'judgments', r['jid']), {**jj_, 'account': 'a1', 'headline': '고침'})
 ok('기록된 판단을 고쳐 다시 넣을 수 없음', '새 이름' in cli('allow', '--jid', r['jid'], '--why', '시험으로 정한 협의체 판단', '--saw', 'none'))
 B.write(os.path.join(L, 'wealth', 'judgments', r['jid']), jj_)
+old_ = 'a1/20200101-0000.json'
+B.write(os.path.join(L, 'wealth', 'judgments', old_), {**jj_, 'account': 'a1'})
+ok('기록된 추천보다 앞선 이름은 읽히지 않으니 넣을 때 막음', '뒤의 이름' in cli('allow', '--jid', old_, '--why', '시험으로 정한 협의체 판단', '--saw', 'none'))
+os.remove(os.path.join(L, 'wealth', 'judgments', old_))
 ok('읽은 뒤 바뀐 소식은 옛 번호로 닫지 못함', allow_(f'purpose@{v1}').startswith('막힘') and allow_('purpose').startswith('막힘') and '기록할 수 있게' in allow_(f'purpose@{v2}'), (allow_(f'purpose@{v1}'), allow_(f'purpose@{v2}')))
 ok('허락에는 읽은 번호가 적힘', A.lines(L, 'allow.jsonl')[-1]['saw'] == [['purpose', v2]])
 # 산 이유가 깨지는 조건: 닿음 → 멈춤 → 회의 → 답 → 풀림 → 다시 닿음까지 실제 코드로 이어 봄

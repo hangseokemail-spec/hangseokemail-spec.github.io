@@ -519,10 +519,14 @@ for name, word, x, k in (('다른 계좌의 판단은 넣어도 막힘', '다른
 jw_ = {**jj, 'council': [x for x in jj['council'] if '네온' not in str(x.get('model'))], 'pending': '네온'}
 n_, h_ = allowed(jw_)
 ok('네온을 기다리는 판단은 allow 뒤 잠정으로 기록됨', len(n_) == 1 and n_[0]['pending'] == '네온', h_)
-w_ = [{**n_[0], 'logged': '2026-12-14T10:30:00+09:00'}]
+w_ = [{**n_[0], 'cut': '2026-12-14T10:30:00+09:00'}]
 B.append_jsonl(A.pj(L, 'allow.jsonl'), {'jid': 'a1/x.json', 'jsha': A.digest(jj)})
 se_ = lambda log: A.source_errors(L, 'a1', 'a1/x.json', jj, log, [], 'us', NOW)[0]      # noqa: E731
-ok('잠정보다 먼저 받은 네온의 답으로는 확정하지 못함', '앞섬' in str(se_(w_)) and se_([{**w_[0], 'logged': '2026-12-14T09:30:00+09:00'}]) == [], se_(w_))
+ok('잠정보다 먼저 받은 네온의 답으로는 확정하지 못함', '앞섬' in str(se_(w_)) and se_([{**w_[0], 'cut': '2026-12-14T09:30:00+09:00', 'logged': '2026-12-14T23:00:00+09:00'}]) == [], se_(w_))      # 기록이 한 시간 늦어도 정한 때보다 뒤의 답이면 됨
+nx_ = next(c for c in jj['council'] if '네온' in str(c.get('model')))
+two_ = {**jj, 'council': [c for c in jj['council'] if c is not nx_] + [{**nx_, 'answered': '2026-12-14T08:00:00+09:00'}, {**nx_, 'verdict': '이번에는 불참'}]}
+B.append_jsonl(A.pj(L, 'allow.jsonl'), {'jid': 'a1/x.json', 'jsha': A.digest(two_)})
+ok('앞서 받은 의견과 뒤에 온 불참을 섞어 확정하지 못함', '앞섬' in str(A.source_errors(L, 'a1', 'a1/x.json', two_, [{**w_[0], 'cut': '2026-12-14T09:30:00+09:00'}], [], 'us', NOW)[0]))
 ok('이유를 적으면 늦은 날도 됨', len(allowed({**jj, 'buy_day': '2026-12-17'}, day_why='석스님이 그날 환전해 사신다고 하심')[0]) == 1)
 wr('judgments/a1/20261214-1300.json', jj)
 wr('judgments/a2/20261214-1300.json', '{"target": [')
