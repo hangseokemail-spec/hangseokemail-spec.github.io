@@ -58,7 +58,7 @@ export default zoned({no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','shee
  {a:92,b:107,w:6,n:'하늘 누각',
   fl:{tex:'jade',tint:0xb890c0,cover:.78},md:{top:0x2a1a50,mid:0x8a4a90,bot:0xffb0c0,fog:0x8a5a98,sun:0xffe8f0,si:2.8,hs:0xf0d0ff,hg:0x9a7098},waves:[[['ttoad',2,1.5,'sides'],['rain',3,1.15,'back']],[['mdrum',2,1.3,'back'],['rain',4,1.15,'ring']],[['rain',3,1.15,'sides'],['ttoad',1,1.5,'blob'],['mdrum',1,1.3,'back'],['sheep',2,1.15,'front']]],
   hard:[[['ttoad',2,1.5,'sides'],['rain',4,1.15,'back']],[['mdrum',2,1.3,'back'],['monkey',1,1.3,'blob'],['rain',3,1.15,'sides']],[['rain',4,1.15,'ring'],['ttoad',2,1.5,'sides'],['mdrum',1,1.3,'back']]],
-  haz:[[breath({mouth:P.dragonmouth,w:1.9,len:7.5}),{gap:5.5}]]},
+  haz:[[breath({mouth:P.dragonmouth,mode:'sweep',w:1.7,len:8}),{gap:5.5}]]},
  {a:127,b:143,w:6.2,n:'천둥 마당',
   fl:{tex:'cave',tint:0x98a8d8,cover:.62},md:{top:0x080c28,mid:0x1c2a60,bot:0x5a70b8,fog:0x2a3a74,sun:0xc8dcff,si:2.5,hs:0x98b8ff,hg:0x4a6890},waves:[[['tbat',5,1,'lanes'],['sheep',4,1.15,'front']],[['ttoad',2,1.55,'back'],['monkey',2,1.3,'sides'],['tbat',4,1,'front']],[['ttoad',1,1.55,'back'],['mdrum',1,1.3,'back'],['tbat',5,1,'ring'],['sheep',3,1.15,'front']]],
   hard:[[['tbat',6,1,'lanes'],['rain',2,1.15,'back']],[['ttoad',2,1.55,'back'],['mdrum',2,1.3,'sides'],['tbat',4,1,'front']],[['ttoad',2,1.55,'back'],['monkey',1,1.3,'back'],['rain',3,1.15,'ring'],['tbat',4,1,'sides']]],

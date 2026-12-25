@@ -21,8 +21,10 @@ const tc=new THREE.Color;const KEY=['top','mid','bot','fog','sun','hs','hg'];
 function light(W,md,k){const dm=1-.72*G.dk,un=W.sky.material.uniforms,to=(c,q,d=1)=>{if(md[q]!=null)c.lerp(tc.copy(md['_'+q]||=new THREE.Color(md[q])).multiplyScalar(d),k)};to(un.a.value,'top',dm);to(un.b.value,'mid',dm);to(un.c.value,'bot',dm);to(W.top.fog.color,'fog',dm);to(W.sun.color,'sun');to(W.hem.color,'hs');to(W.hem.groundColor,'hg');if(md.si!=null)W.sun.intensity+=(md.si*(1-.75*G.dk)-W.sun.intensity)*k;if(md.hi!=null)W.hem.intensity+=(md.hi*(1-.62*G.dk)-W.hem.intensity)*k;if(md.lamp!=null)W.lamp.intensity+=(md.lamp*(1-G.dk)-W.lamp.intensity)*k}
 // ---------- 피할 것: 바탕의 넷(../hazards.js)에 보태는 것. 자료에는 haz:[[breath({…}),{gap:5}]] 처럼 적는다 ----------
 let Z=null;const clampA=(a,b,m)=>b+clamp(Math.atan2(Math.sin(a-b),Math.cos(a-b)),-m,m);
-// 싸움터 옆에 세운 입에서 뿜는다. mouth 는 +z 를 보는 3D(바닥이 0), at 은 [[싸움터 길이의 몇 할, 어느 쪽]], 나머지는 flame 에 그대로
-export const breath=({mouth,at=[[.3,-1],[.72,1]],...o})=>Object.assign(()=>{const me=X.me,q=Z?.mouths?.slice().sort((a,b)=>Math.abs(a.p.z-me.pos.z)-Math.abs(b.p.z-me.pos.z))[0];if(!q)return;flame(q.p.clone(),clampA(dirTo(q.p,me.pos),q.yaw,.55),{len:7.5,w:1.8,T:1.15,...o})},{mouth,at});
+// 싸움터 옆에 세운 입에서 뿜는다. mode 없으면 영웅을 겨누어 한 번, twice 두 번, sweep 비질하듯 셋, cross 모든 입이 곧게 한꺼번에.
+// mouth 는 +z 를 보는 3D(바닥이 0), at 은 [[싸움터 길이의 몇 할, 어느 쪽]], 나머지는 flame 에 그대로
+export const breath=({mouth,at=[[.3,-1],[.72,1]],mode,...o})=>Object.assign(()=>{const me=X.me,l=Z?.mouths?.slice().sort((a,b)=>Math.abs(a.p.z-me.pos.z)-Math.abs(b.p.z-me.pos.z));if(!l)return;const q=l[0],aim=()=>clampA(dirTo(q.p,me.pos),q.yaw,.55),go=(m,y,x)=>flame(m.p.clone(),y,{len:7.5,w:1.8,T:1.15,...o,...x}),wait=(t,f)=>X.haz.push({t,foe:1,hz:1,kill(){},f(){if(G.phase=='fight')f()}});
+ if(mode=='cross')for(const m of l)go(m,m.yaw,{len:hw(m.p.z)*2});else{const y=aim();if(mode=='sweep'){const s=Math.random()<.5?-1:1;[-1,0,1].forEach((i,n)=>n?wait(n*.4,()=>go(q,y+i*s*.42,{life:.45})):go(q,y+i*s*.42,{life:.45}))}else{go(q,y);if(mode=='twice')wait(1,()=>go(q,aim(),{T:1}))}}},{mouth,at});
 // 바닥에서 솟는 물기둥이나 김. 셋이 영웅 쪽으로 차례로 다가온다
 export const geyser=({n=3,r=1.25,T=1.1,col='#bff4ff'}={})=>()=>{const me=X.me,a=rnd(0,6.28);for(let i=0;i<n;i++){const c=V(me.pos.x+Math.sin(a)*(n-1-i)*r*2,0,me.pos.z+Math.cos(a)*(n-1-i)*r*2),t=T+i*.306;lim(c,.7);const w=X.fx.warn('circle',c,0,r,0,t);X.haz.push({t,foe:1,hz:1,f(){if(G.phase!='fight')return;X.fx.pillar(c,r*.8,5,col,.5);X.fx.ring(c,r*1.4,'#ffffff',.3);S.whoosh();for(let k=0;k<12;k++){const q=rnd(0,6.28);X.fx.p(c.x+Math.cos(q)*r*.4,.2,c.z+Math.sin(q)*r*.4,Math.cos(q)*2,rnd(6,11),Math.sin(q)*2,.7,.5,k%2?col:'#ffffff',16)}if(me.pos.distanceTo(c)<r+.1&&(me.y||0)<1.6)hurt(c);for(const f of X.foes)if(f.on&&f!==X.boss&&f.pos.distanceTo(c)<r+f.r*.6)f.take(6,rnd(0,6.28),1,9)},kill(){for(const e of w)e.kill=1}})}};
 // 영웅 둘레 4미터에 피할 자리가 35%보다 적으면 새 공격을 시작하지 않는다. 졸개는 ST.cap 만 보므로 거기서 0을 준다
@@ -32,6 +34,7 @@ export function zoned(s){const wrap=(k,f)=>{const o=s[k];s[k]=function(...a){o?.
  Object.defineProperty(s,'cap',{get:()=>room()?cap:-1});
  wrap('dress',function(W){for(const z of this.zones){if(z.fl)for(const f of[].concat(z.fl))ground(W,z,f);const h=z.haz?.find(h=>h[0].mouth)?.[0];z.mouths=null;if(h)z.mouths=h.at.map(([k,sd])=>{const u=z.a+(z.b-z.a)*k,x=cx(-u)+sd*(hw(-u)+.3),m=h.mouth();m.position.set(x,m.position.y,-u);m.rotation.y=-sd*Math.PI/2;W.add(u,m);return{p:V(x-sd*.7,0,-u),yaw:-sd*Math.PI/2}});z.deco?.(W,z)}});
  wrap('tick',function(W){const u=X.me?-X.me.pos.z:-99;for(const z of this.zones){if(!z.md)continue;const k=smooth(z.a-9,z.a-1,u)*(1-smooth(z.b+1,z.b+9,u));if(k>.01)light(W,z.md,k)}});
+ wrap('upd',()=>{for(const f of X.foes)if(!f.on&&f.w0){for(const e of f.w0)e.kill=1;f.w0=null}}); // 뛰다가 풀려난 졸개의 예고
  wrap('enter',function(i){Z=this.zones[i]});return s}
 // 졸개가 뛰거나 돌진하다 뜨거나 맞으면 공격과 예고를 함께 거둔다. tick 에서 부른다
 export const halt=(m,keep=()=>{})=>{if(m.w)m.w0=m.w;const b=m.fly?m.fly+.3:.05;if(m.on&&m.st!='go'&&m.st!='rest'&&(m.y>b||m.t<-.1||m.dz>.15&&m.st!='aim')){for(const e of m.w0||[])e.kill=1;m.w=m.w0=null;m.st='go';m.t=rnd(.6,1);m.dive=1;m.pitch=0;keep(m)}};
