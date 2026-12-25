@@ -949,4 +949,4 @@ def div_check(cfg, s_v2, asof, px=PX):
 def hold_sheet(asof, bad, nxt, name='포트 v2'):
     return (f"[{name}] {asof} 종가 판정 확인 중 — 아직 사고팔지 마세요\n"
             + '\n'.join(f"· {b}" for b in bad)
-            + f"\n확인이 끝나면 주문표를 다시 보냅니다(체결 예정 {nxt} 종가).")
+            + "\n확인이 끝나면 앞서 보낸 주문표가 아직 유효한지와 다음에 할 일을 다시 알립니다.")   # 지키지 못할 체결일 약속은 쓰지 않음(아스트라 4차 2-5)
