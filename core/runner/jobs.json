@@ -18244,7 +18244,7 @@
   {
    "name": "brain-gate-backtest-1225",
    "lane": "slow",
-      "own_clone": "long",
+   "own_clone": "long",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "once": "2026-12-25T17:45",
@@ -18265,7 +18265,8 @@
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger", "own": "long"
+     "link": "{tmp}/ledger",
+     "own": "long"
     }
    ],
    "where_why": "공동 풀(시세·customs 등)이 서버에만 — 코드만(토큰 0). 실제 core/thesis/memory는 안 건드림(임시 폴더)",
@@ -18282,11 +18283,9 @@
     "40 11 3 * *"
    ],
    "late_ok_min": 1440,
-   "once": "2026-12-25T14:20",
-   "once_until": "2026-12-25T23:30",
    "mem_mb": 330,
    "mem_src": "클라우드에서 잰 가장 큰 프로세스 283MB(--workers 1), 12/25 다시 잼 274MB·139초",
-   "timeout_min": 40,
+   "timeout_min": 90,
    "cmd": [
     "python3 core/data/test_swap.py",
     "python3 core/data/swap_test.py run --hub . --src kiwoom || echo '키움은 TOP100·Bridge만 있어 모자란 것이 정상'",
@@ -18306,8 +18305,7 @@
     ]
    ],
    "note": "야후가 막혀 예비 시세로 바꿔도 앱의 답이 같은지 달마다 한 번 — core/data/PRICES.md 12절. 12/25 예비 시세 시험 스레드 부탁(신선도 B가 넣음, PR 430), 첫 회차 once. always: 시험이 모자라(partial, 끝 코드 1)도 결과를 올려 까닭을 보게",
-   "priority": 6,
-   "priority_why": "12/25 오늘 첫 회차만 앞으로(밀림 45분) — 첫 회차 뒤 빼도 됨"
+   "timeout_why": "12/25 16:29~17:09 서버에서 40분에 앱 셋을 다 돌지 못하고 끊김(클라우드는 2분쯤). 매월 한 번이라 넉넉히. 또 끊기면 서버에서 빼고 PC·클라우드에서 장부 pool 묶음으로 돌림"
   },
   {
    "name": "share-recheck",

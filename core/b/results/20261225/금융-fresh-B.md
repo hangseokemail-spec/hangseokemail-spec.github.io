@@ -12,3 +12,4 @@
 - 16:28 · 노선도 15:17 뒤 멈춤(석스님 지적) · 원인: 집 PC no_claim 넘김·되찾기 되풀이 + 공용 사본(seoks-ledger 등) 잠금을 큰 자리 긴 작업이 쥠 · 고침: finance-map 서버 한 곳(home_first false·plan pc false)·starve_min 20(fefc3a441), finance-map·finance-map-put 제 사본 own_clone map(dd7ab44e3), log-tail 깨움 — 노선도 스레드에 알림
 - 16:33 큰 자리 멈춤 확인: 15:15:48~16:16:37 fund-daily(큰 자리, 시간 초과 60분 실패)가 쥠 — 돌던 중 15:23 저울 코드 푸시로 '규칙이 바뀌어 다시 만듦'. 16:16 뒤 자리 풀림. 따로 11:32~11:44 집 넘김 뒤 스무 작업이 다시 못 도는 일은 서버 기록 진단 일감(core/b/inbox/20261225-1632-…, 실행: API)으로 보냄 · log-tail 목록에 아홉 작업 더함(06809bb30, 서버가 아직 옛 목록으로 돌림)
 - 16:45 log-tail 목록에 brain-gate-backtest-1225 더함(다른 스레드가 직접 올림, 오늘 결과 뒤 뺌 — 협의체 뒤 줄과 함께 정리)
+- 17:42 prices-swap-test: 서버 16:29~17:09 40분 제한에 끊김(결과는 클라우드에서 채움, 예비 시세 스레드) → once·once_until·priority 뺌, 매월 3일 회차 timeout 90분
