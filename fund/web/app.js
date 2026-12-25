@@ -37,7 +37,7 @@
     watch(main, fit); fit(); document.fonts?.ready.then(() => { if (box.isConnected) { k = ''; fit(); } });
   }
   // "4%입니다"가 % 뒤에서 줄이 갈라지지 않게 보이지 않는 이음표를 넣는다
-  const glue = root => { const w = document.createTreeWalker(root, 4); for (let n; n = w.nextNode();) if (/[%)][가-힣]/.test(n.data) && !n.parentElement.closest('svg')) n.data = n.data.replace(/([%)])(?=[가-힣])/g, '$1\u2060'); };
+  const glue = root => { const w = document.createTreeWalker(root, 4); for (let n; n = w.nextNode();) if (/[%)][가-힣]|\d\.\d/.test(n.data) && !n.parentElement.closest('svg')) n.data = n.data.replace(/([%)])(?=[가-힣])/g, '$1\u2060').replace(/(\d\.)(?=\d)/g, '$1\u2060'); };
   const settle = root => { glue(root); cols(root); $$('ul.pl,ol.pl', root).forEach(paged); roomy(root); };
 
   // 점수 탭: 결론, 다섯 가지 이유(좋음·보통·나쁨), 점수 자. 이유의 글은 engine/score.py grades
