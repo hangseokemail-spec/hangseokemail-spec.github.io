@@ -158,15 +158,14 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:12px 10p
 @media(min-width:1000px) and (max-height:860px){.chk li{padding:9px 0}.stock .gap{margin-top:8px}}
 
 /* 넓은 화면: 뒤 탭도 칸이 남는 높이를 나눠 채운다(석스님 12/23 "화면을 충분히 쓰는 건 모든 앱 동일") */
-@media(min-width:1000px){
+@media(min-width:1000px),(min-width:700px) and (min-height:900px){
 .panel>:is(.bars,.vd2){max-height:none}.panel>.bars u,.sigs .bars u,.two.sc2 .bars u,.wy u{height:clamp(16px,46%,40px)}.panel .ax{height:clamp(16px,50%,40px)}
 .wo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;margin-top:6px}.wo>section{display:flex;flex-direction:column;min-height:0}.wo .how{flex:1;display:grid;margin-top:12px}.wo .how li{display:grid;align-content:center;padding-block:8px}.wo .how li::before{top:50%;transform:translateY(-50%)}
 .gau{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(64px,1fr);margin-top:12px}.gau li{border-top:1px solid var(--line);display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:0 8px;align-content:space-evenly;align-items:baseline;font-size:17px}.gau i{font-style:normal;font-weight:700}.gau b{font-weight:600}.gau li>span{color:var(--soft);font-size:15px}.gau strong{font-size:21px;font-weight:700;letter-spacing:0;margin-left:6px;color:var(--ink)}.gau .y{--c:var(--go)}.gau .n{--c:var(--mid)}
 .g{grid-column:2/-1;position:relative;height:6px;background:var(--line)}.g u{position:absolute;inset-block:0;background:var(--c)}.g s{position:absolute;inset-block:-5px;width:2px;margin-left:-1px;background:var(--ink)}.g em{position:absolute;top:-4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}
 .ge{grid-column:2/-1;position:relative;display:flex;justify-content:space-between;font-size:13px;color:var(--soft);line-height:1.3}.ge span:nth-child(2){position:absolute;transform:translateX(-50%);color:var(--ink);font-weight:600}
-.d100{display:block;fill:var(--line)}.d100 .y{fill:var(--c)}.d100.all{--c:var(--soft)}
 .pst{flex:1;min-height:0;display:grid;grid-template:auto minmax(0,1fr)/repeat(4,minmax(0,1fr));gap:12px 32px;margin-top:10px}.pst h3{grid-column:span 2;border-top:1px solid var(--line);padding-top:10px}.pst>div{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}.pst svg{width:100%;height:100%;min-height:0}.pst p{display:flex;gap:10px;align-items:baseline;justify-content:center;white-space:nowrap}.pst p b{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.1}.pst p span{color:var(--soft);font-weight:500}
-.sco{flex:1;min-height:0}.sco>div{display:flex;flex-direction:column;min-height:0}.vd2 li:last-child:nth-child(odd){grid-column:1/-1}.sco .part{flex:1;display:grid}.sco .part li{align-content:center}
+.sco{flex:1;min-height:0}.sco>div{display:flex;flex-direction:column;min-height:0}.vd2 li:last-child:nth-child(odd){grid-column:1/-1}.sco .part{flex:1;display:grid}.sco .part li{align-content:center}.sco .part b,.sco .part em{font-size:20px}.part u{position:relative;height:clamp(8px,2.4vh,26px)}
 .sigs,.sigs .two>div{flex:1;display:flex;flex-direction:column}.sigs .two{flex:1}.sigs .bars{flex:1}
 .panel>.was{flex:none;max-width:none}.trd{flex:1;min-height:0}.trd>div{display:flex;flex-direction:column}.trd table{flex:1;height:1px}.trd td{font-size:18px}.trd td+td{font-size:24px;font-weight:700;letter-spacing:-.02em}.trd .bars{flex:1;align-content:space-evenly}.trd .bars u{height:clamp(24px,9vh,90px)}.trd .bars span,.trd .bars em{font-size:18px}.two.sc2{flex:1}.two.sc2>div{display:flex;flex-direction:column}.two.sc2 .bars{flex:1}
 .panel:has(.tri)>.two{flex:1}.panel:has(.tri)>.two>div{display:flex;flex-direction:column}.tri{flex:1}.tri u{height:clamp(9px,22%,18px)}.tri li,.tri div{align-items:center}.tri div{height:100%;align-content:space-evenly}
@@ -175,7 +174,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:12px 10p
 @media(min-width:1000px) and (max-height:950px){.stock .curve svg{height:74px}}
 
 /* ── 넓은 화면의 공통 틀(석스님 2026-12-24 "탭마다 세로 길이 통일"): 제목 줄 84px, 본문은 224px에서 시작해 화면 끝 14px 앞에서 끝난다. 두 단의 경계는 모든 탭에서 같다 ── */
-@media(min-width:1000px){
+@media(min-width:1000px),(min-width:700px) and (min-height:900px){
 .panel:has(>.hdr){display:grid;grid-template-rows:84px minmax(0,1fr);gap:12px;padding-top:15px;overflow:hidden}
 .hdr{display:flex;justify-content:space-between;gap:48px;min-height:0}.hdr>div:first-child{flex:1}.hdr h2{font-size:27px;line-height:34px;display:flex;align-items:center;gap:12px;white-space:nowrap}.hdr h2 small{font-size:17px;font-weight:500;color:var(--soft);letter-spacing:0}.hdr h2 .dot{width:14px;height:14px}.hdr .sub{font-size:15px;line-height:22px;margin-top:5px;max-width:none}
 .hdx{flex:none;display:flex;align-items:flex-start}.hdx:empty{display:none}.hdx:has(.dist){width:calc(50% - 24px)}.hdx .dist{width:100%;margin-top:14px}.hdx .lg{margin:8px 0 0}.pn[data-pn]{height:34px;gap:0;margin-left:auto}.pn[data-pn] button{width:44px;height:44px;margin-block:-5px}.pn[data-pn] span{min-width:60px;font-size:15px;font-weight:500}
@@ -193,12 +192,12 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:12px 10p
 }
 @media(min-width:1000px) and (max-width:1240px){.hdr h2{font-size:23px}.hdr .sub{font-size:14px;line-height:20px}.near .say1{display:none}.rkb .say10{white-space:normal;font-size:15px}}
 /* 휴대폰: 성적표의 짧은 탭도 화면 끝까지 고르게 편다. 목록의 작은 글은 자르지 않고 두 줄로 */
-@media(max-width:999px){
+@media(max-width:699px),(max-width:999px) and (max-height:899px){
 body:has(.rec){display:flex;flex-direction:column}body:has(.rec) main{flex:1;display:flex;flex-direction:column}.rec{flex:1}
 .rec .panel>:is(.bars,.lim,.vd,.two){flex:1 0 auto;align-content:space-evenly;max-height:none}.rec .panel>:is(.lim,.vd){display:grid;align-content:stretch}.rec .panel>.lim li{display:grid;align-content:center;font-size:17px}.rec .vd li{align-content:center}
 .rec .two{display:flex;flex-direction:column}.rec :is(.two,.panel)>div:not(.two){flex:1 0 auto;display:flex;flex-direction:column}.rec :is(.two,.panel)>div>:is(.bars,.tri,table){flex:1 0 auto;align-content:space-evenly}.rec .sumup>div{justify-content:space-evenly}.rec .sumup .lead{font-size:18px}
-.pick .nm small{white-space:normal;line-height:1.25}
 }
+@media(max-width:999px){.pick .nm small{white-space:normal;line-height:1.25}}
 @media(max-width:999px) and (max-height:700px){.rec .panel{padding-top:8px;padding-bottom:12px!important}.rec .panel h2{font-size:18px;line-height:1.25}.rec .bars{gap:4px}.rec .bars u{height:13px}.rec .panel .plain{font-size:14px;line-height:1.45;margin-top:8px;padding-top:8px}.rec .panel .sub{font-size:13px;line-height:1.4}.rec .vd li{padding-block:5px}}
 
 /* 종목 화면: 답은 한 줄, 나머지 자리는 차트(석스님 2026-12-24 09:47) */
@@ -234,3 +233,31 @@ body{height:auto;min-height:100dvh}main{min-width:0}header{position:relative}#fi
 @media(min-width:1000px) and (max-width:1400px){.pick .ten{gap:2px}.pick .ten i{width:4px}}
 @media(min-width:1000px) and (max-width:1240px){.pick .ten{display:none}}
 @media(min-width:1000px) and (max-width:1100px){.pick:has(>.rk){grid-template-columns:26px minmax(0,1fr) auto 46px}.pick:has(>.rk) svg{display:none}.on1 .bar .zs i{font-size:12px;padding:0;letter-spacing:-.02em}.on1{gap:8px}.on1 p small{font-size:13px}}
+
+/* ── 탭의 세로 길이(석스님 2026-12-24·25 "탭별 페이지의 세로 길이 통일"): 폭 700px부터 모든 탭이 아래의 같은 줄에서 끝나고, 그 높이를 내용으로 채운다 ── */
+.d100{display:block;width:100%;fill:var(--line)}.d100 .y{fill:var(--c)}.d100.all{--c:var(--soft)}.d100 .p{fill:var(--bg);stroke:var(--ink);stroke-width:.1}.d100.two2c{fill:var(--down)}
+.mn{position:relative;height:110px;margin:8px 0}.mn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.mn path{fill:none;vector-effect:non-scaling-stroke;stroke-width:2;stroke-linejoin:round}.mn .p{stroke:var(--ink)}.mn .l{stroke:var(--c);stroke-dasharray:6 4}.mn i{position:absolute;left:98%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}
+.tcs .d100{max-width:420px;margin:8px 0}.part u s{position:absolute;inset:0;background:var(--panel)}.part u i{position:relative}.part u:has(s){background:none}
+.fg{grid-column:2;display:grid;gap:6px;margin-top:10px}.fg p{display:grid;grid-template-columns:5.6em minmax(0,1fr) max-content;gap:0 12px;align-items:center;font-size:15px}.vd .fg span{color:var(--soft);font-size:15px;white-space:nowrap}.fg em{min-width:5.6em;font-style:normal;font-weight:700;text-align:right;white-space:nowrap}
+.fg q{quotes:none;position:relative;height:14px;display:block}.fg q>s{position:absolute;inset:0;background:var(--panel)}.fg q>u{position:absolute;inset-block:0;left:0;background:var(--c,var(--mid))}.fg .sg{display:flex;gap:3px}.fg .sg s{position:static;flex:1}.fg .sg .y{background:var(--soft)}.fg .iv2 u{background:var(--mid)}.fg .iv2 b{position:absolute;inset-block:-3px;width:2px;margin-left:-1px;background:var(--ink)}.fg .iv2 i{position:absolute;top:-2px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.qty{display:grid;gap:18px;margin-top:18px}.qty .bars{margin-top:10px}.qty .bars li{grid-template-columns:8em minmax(0,1fr) 6.4em}.qty em{white-space:nowrap}.tk{position:relative;height:18px}.tk s,.tk u{position:absolute;inset-block:0;left:0}.tk s{right:0;background:var(--panel)}.bars .tk u{height:auto}
+.hp{display:flex;align-items:center}
+@media(min-width:601px) and (min-height:560px),(min-width:1000px){.page>.panel,.side>.panel{border-bottom:1px solid var(--line);padding-bottom:6px}.page{padding-bottom:12px}.stock>.side{padding-bottom:12px}}
+@media(min-width:1000px),(min-width:700px) and (min-height:900px){
+.stock .panel:has(.tc3){overflow:hidden}
+.tc3{flex:1;min-height:0;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.tc3 .tc{display:flex;flex-direction:column;min-height:0}.tc3 .tc h3{font-size:17px;color:var(--ink)}.tc3 :is(.mn,.d100){flex:1;height:auto;min-height:60px}.tc3 .d100{margin:10px 0}.tc3 .four{flex:1;align-content:space-evenly;font-size:18px}.tc3 .four i{width:22px;height:22px}.tc3 .tc .sub{font-size:15px}
+.ax[style*="--z"]{background-position:var(--z) 0}.pm .ax u{position:absolute;inset-block:0;height:auto!important}.bd.trd .bars.pm li{grid-template-columns:6em minmax(0,1fr) 5.4em}.pm em,.trade b{white-space:nowrap}.bd.trd .d100{flex:1;min-height:0;margin-top:8px}.bd.trd .bars u{height:clamp(18px,30%,44px)}
+.bd .vd{grid-auto-rows:minmax(min-content,1fr)}.bd .vd2 li{padding:10px 0;align-content:center}.fg q{height:clamp(12px,1.9vh,22px)}.fg .iv2 i{top:-3px;height:calc(100% + 6px)}
+.wo .how li{font-size:18px}.stock .trade{white-space:nowrap;grid-template-columns:7em 7em 6em minmax(0,1fr) 6.6em;gap:0 18px;height:100%;margin:0}.when{position:relative;height:clamp(12px,34%,26px)}.when s,.when u{position:absolute;inset-block:0}.when s{inset-inline:0;background:var(--panel)}.when u{background:var(--c);min-width:3px}
+.qty{flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}.qty section{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;min-height:0}.qty .bars{flex:1;align-content:space-evenly;font-size:18px}.tk{height:clamp(22px,5vh,54px)}
+}
+/* 세로로 든 아이패드 */
+@media(min-width:700px) and (max-width:999px) and (min-height:900px){.panel:has(>.hdr){grid-template-rows:auto minmax(0,1fr)}.hdr h2{font-size:23px;white-space:normal}.hdr .sub{font-size:14px;line-height:20px}.hdr{gap:20px}.bd.c2,.bd.q4{column-gap:28px}.wo{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);gap:16px}.tc3{gap:20px}.vd2{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.part u{display:block}.two.sco{grid-template-columns:1fr 1fr}.pst{gap:12px 18px}.pst p b{font-size:24px}.qty{gap:24px}.qty .bars li{grid-template-columns:6.6em minmax(0,1fr) 4.6em;gap:10px}.qty .bars{font-size:16px}.bd.trd .bars li{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3em;gap:12px}}
+.four em{margin-left:auto;font-style:normal;white-space:nowrap;color:var(--ink);font-weight:700}
+/* 휴대폰 성적표의 짧은 탭도 화면 끝까지 */
+@media(max-width:699px),(max-width:999px) and (max-height:899px){.page.rec{display:flex;flex-direction:column}.rec>.panel{flex:1 0 auto}}
+@media(min-width:1000px) and (max-height:800px){.bd .vd2 li{padding:3px 0}.bd .vd2 b{font-size:17px;line-height:1.3}.bd .vd2 span{font-size:14px;line-height:1.35}.vd2 i{height:22px}.vd2 .fg{gap:2px;margin-top:3px}.vd2 .fg p{font-size:14px;line-height:1.3}.vd2 .fg q{height:10px}}
+@media(min-width:1000px) and (max-width:1240px){.gd .ind{gap:3px 6px}.gd .ind b{white-space:nowrap;font-size:15px;letter-spacing:-.01em}.gd .ind em{font-size:14px;white-space:nowrap}.gd .ind .lean{min-width:0;padding:2px 6px;font-size:13px}.gd .ind p{font-size:14px}}
+@media(min-width:1000px) and (min-height:1150px){.sco .part b,.sco .part em{font-size:26px}.sco .part span{font-size:20px}.part u{height:90px}.gd .ind{font-size:21px}.gd .ind p{font-size:21px;line-height:1.5}.wo .how li{font-size:27px;padding-left:44px}.tc3 .four{font-size:22px}.tc3 .tc h3{font-size:20px}.tc3 .tc .sub,.ends{font-size:18px}.bd.trd .bars u{height:min(8vh,100px)}.bd .vd2 b{font-size:24px}.bd .vd2 span{font-size:20px}.vd2 .fg{gap:12px}.vd2 .fg p{font-size:18px}.fg q{height:38px}}
+@media(min-width:1000px) and (max-height:930px){.bd .vd2 li{padding:4px 0}}
+@media(min-width:1800px) and (min-height:1150px){.rkb .pick:has(>.rk){grid-template-columns:28px minmax(0,1fr) 230px auto 58px}.rkb .pick svg{width:230px;height:72px}}
