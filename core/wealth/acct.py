@@ -258,11 +258,12 @@ def last_held(L, a):
     return max((D.ts_of(c['ts']) for c in got if c.get('account') == a and (c.get('fp_before') != '' or c.get('fp_after') != '')), default=None)      # 지문이 비지 않았거나 적히지 않은 변화 = 가진 것이 있던 때
 
 
-def had_since(L, a, at):
-    """그때 뒤로 가진 것이 있었나. 기록을 읽지 못하면 있었던 것으로 본다."""
+def had_since(L, a, at, t):
+    """그때 뒤로 그 종목을 가진 적이 있었나. 기록을 읽지 못하면 있었던 것으로 본다."""
     try:
-        last = last_held(L, a)
-        return last is not None and last > D.ts_of(at)
+        with open(os.path.join(L, 'wealth', 'db', 'changes.jsonl'), encoding='utf-8') as h:
+            got = [json.loads(x) for x in h if x.strip()]
+        return any(norm(d['ticker']) == t and (d.get('before', d.get('from')) or d.get('after', d.get('to'))) for c in got if c.get('account') == a and D.ts_of(c['ts']) > D.ts_of(at) for d in c.get('diff') or [])
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return True
 
@@ -589,6 +590,12 @@ def spoke(x):
     return bool(re.match(r'(조건부 ?)?(찬성|반대|동의)', x)) or not re.search(NO_SAY, x) if len(x) <= SAY_SHORT else not re.match(r'(?:(?:현재|아직|이번에는?|네온[은이]?|아스트라[는가]?|위원[은이]?)[ ,:]*)*(?:' + NO_SAY + r')(?!한|던|는|했던)', x)
 
 
+def said(c, j):
+    """그 줄이 의견인가. 회의 밖에서 사람이 옮겨 적는 판단은 "찬성"이나 "반대"로 시작해야만 의견으로 센다(답을 못 받았다는 말은 끝없이 많아 하나씩 막을 수 없음). 회의의 답은 정해진 답(예·아니요·바꿈…)을 코드가 옮기므로 글만 본다."""
+    v = c.get('verdict')
+    return spoke(v) if j.get('meet') is not None else isinstance(v, str) and bool(re.match(r'(조건부 ?)?(찬성|반대)(?!도 | ?(?:의견)?[이은]? ?(?:없|못|모름|미정|여부))', v.strip()))
+
+
 def seat_rows(j, who):
     """그 위원의 줄들. 자리(seat)와 모델(model)을 함께 보고, 두 위원의 이름이 섞인 줄은 누구의 것도 아니다 — 한 줄로 두 자리를 채우지 못하게."""
     name = {'아스트라': r'아스트라|astra|gpt', '네온': r'네온|neon|제미나이|gemini'}
@@ -615,12 +622,12 @@ def seats_errors(j):
     who = str(j.get('judge') or '')
     if not re.search(r'fable|페이블', who, re.I) or re.search(r'\bnot\b|아님|아닌|빠짐|불참|없', who, re.I):
         bad.append('Fable이 정한 판단이 아님')
-    astra = [c for c in seat_rows(j, '아스트라') if spoke(c.get('verdict'))]
+    astra = [c for c in seat_rows(j, '아스트라') if said(c, j)]
     if not astra:
         bad.append('아스트라 의견이 없음')
     elif j.get('meet') is None and not any(answered(c, j) for c in astra):
         bad.append('아스트라의 답을 받은 때(answered)가 없거나 판단한 때와 맞지 않음')
-    neon, wait = [c for c in seat_rows(j, '네온') if spoke(c.get('verdict'))], j.get('pending')
+    neon, wait = [c for c in seat_rows(j, '네온') if said(c, j)], j.get('pending')
     if j.get('meet') is not None:      # 회의의 줄은 코드가 위원이 낸 답 파일에서 옮겨 적은 것
         if not neon:
             bad.append('네온 자리의 의견이 없음')
@@ -945,7 +952,7 @@ def source_errors(L, a, jid, j, log, opened, kind='us', now=None):
     if str(j.get('fp') or '') != held_now(L, a)[0]:
         return ['판단할 때 본 보유(fp)와 지금 보유가 다름 — 지금 보유로 다시 정해야 함'], None, None
     wait = next((r for r in reversed(log) if r['account'] == a), {})
-    if wait.get('pending') and not j.get('pending') and not any(spoke(c.get('verdict')) and answered(c, j) and D.ts_of(c['answered']) > D.ts_of(wait['cut'] if wait.get('allowed') else wait['logged']) for c in seat_rows(j, wait['pending'])):      # 잠정을 확정하는 답은 그 잠정을 정한 때보다 뒤에 온 것이어야 함(의견과 때를 한 줄에서 봄). 회의 밖의 잠정은 판단한 때(cut)가 정한 때
+    if wait.get('pending') and not j.get('pending') and not any(said(c, j) and answered(c, j) and D.ts_of(c['answered']) > D.ts_of(wait['cut'] if wait.get('allowed') else wait['logged']) for c in seat_rows(j, wait['pending'])):      # 잠정을 확정하는 답은 그 잠정을 정한 때보다 뒤에 온 것이어야 함(의견과 때를 한 줄에서 봄). 회의 밖의 잠정은 판단한 때(cut)가 정한 때
         return [f"{wait['pending']}의 답이 잠정 추천을 정한 때보다 앞섬 — 이번 추천을 보고 한 답이 아님"], None, None
     hold = ((B.load(pj(L, 'queue.json'), {}) or {}).get('items') or {}).get(f'{a}|hold') or {}
     if hold.get('state') == '대기' and ['hold', hold['sig']['vid']] not in (ok.get('saw') or []):      # 새 추천이 기록되면 앞 추천에 견준 보유 변화는 끝나므로, 읽고 정한 것만
@@ -1878,7 +1885,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
             y = why_of(j)
             prev = next((target_of(x, ctx['alts']) for x in reversed(held_rows(mine)) if x['n'] < r['n'] and x['buy_day'] < r['buy_day']), None)
             qty, share = own_qty(L, a), {x['t']: x['now'] for x in g['rows']}
-            loud = SG.tone([(t, SG.side((w.get(t) or 0) * 100, None if prev is None else prev.get(t, 0), share.get(t), (r.get('own') or qty).get(t, 0) if r.get('own') != {} else 0, qty.get(t, 0))) for t in sorted({*w, *qty} - {CASH})], talk, ctx['expect']['US']) if state == '추천' and r['market'] == 'US' and w and qty is not None and not (qty == {} and had_since(L, a, r['logged'])) else {}      # 멈췄거나 잠정이면, 또 추천을 정한 뒤 사셨다가 다 파셨으면 사라는 말에 힘을 싣지 않음
+            loud = SG.tone([(t, SG.side((w.get(t) or 0) * 100, None if prev is None else prev.get(t, 0), share.get(t), (r.get('own') or qty).get(t, 0) if r.get('own') != {} else 0, qty.get(t, 0))) for t in sorted({*w, *qty} - {CASH}) if qty.get(t) or not had_since(L, a, r['logged'], t)], talk, ctx['expect']['US']) if state == '추천' and r['market'] == 'US' and w and qty is not None else {}      # 멈췄거나 잠정이면, 또 추천을 정한 뒤 사셨다가 다 파셨으면 사라는 말에 힘을 싣지 않음
             pct = {x['t']: (w or {}).get(x['t'], x['w'] / 100) * 100 for x in r['rows']}
             if r.get('alt') and ctx['alts'].get(r['id'], {}).get('hit'):
                 pct = shares(own, r['alt'][0]['k'])
