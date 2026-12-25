@@ -14478,7 +14478,8 @@
       "core/b/inbox",
       "core/signal/hq/inbox",
       "core/wealth/ports/council.json",
-      "core/seokonomy/week"
+      "core/seokonomy/week",
+      "core/map/inbox"
      ],
      "message": "추천 포트 협의체 결정·반영 일감(서버 wealth-ports-council) {kst_date} {kst_hm}"
     },
@@ -17604,7 +17605,8 @@
       "core/wealth/ports",
       "core/b/inbox",
       "core/signal/hq/inbox",
-      "core/agents/tasks/req"
+      "core/agents/tasks/req",
+      "core/map/inbox"
      ],
      "message": "추천 포트 아침 판단 {kst_date} {kst_hm}(서버 wealth-ports-daily)"
     }

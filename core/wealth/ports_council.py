@@ -1332,6 +1332,24 @@ def apply(L, hub, key, t=None, dry=False, dec=None):
 SPLIT_OUT = ('who', 'on', 'ours', 'say', 'why', 'not_taken')
 
 
+def map_note(hub, name, what, why, by, at, t, kind='추천'):
+    """노선도 '바뀐 것'에 한 줄(core/map/README.md, 12/25 13:38 석스님) — 공개 폴더라 종목·비중은 적지 않는다. 같은 이름은 한 번만."""
+    d = os.path.join(hub, 'core', 'map', 'inbox')
+    if glob.glob(os.path.join(d, f'*-추천포트-{name}.json')):
+        return None
+    p = os.path.join(d, f'{t:%Y%m%d-%H%M}-추천포트-{name}.json')
+    B.write(p, {'app': 'ports', 'kind': kind, 'at': at, 'what': what, 'why': why, 'by': by, 'live': True}, mode=0o644)
+    return p
+
+
+def said_line(rows, words):
+    """'공격 비중 조정, 방어·노후 그대로' 꼴 — 같은 답끼리 묶음."""
+    by = {}
+    for x in rows:
+        by.setdefault(words.get(x.get('stance'), x.get('stance')), []).append(str(x.get('port')))
+    return ', '.join(f"{'·'.join(v)} {k}" for k, v in by.items())
+
+
 def publish(L, hub, key, t=None, dry=False):
     """공개 core/wealth/ports/council.json — 주마다 결정 한 줄(추천 포트 넷은 공개 모델 포트). 석코노미 일요판·브리프가 읽음."""
     t = t or B.now()
@@ -1369,6 +1387,9 @@ def publish(L, hub, key, t=None, dry=False):
         sat = sat_of_key(key).isoformat()
         B.write(os.path.join(hub, 'core', 'seokonomy', 'week', f'{sat}-council.json'),
                 {'sat': sat, 'what': '추천 포트 주간 협의체 결정 한 줄(core/wealth/ports/council.json 그 주 줄)', **rec}, mode=0o644)
+    a = B.load(os.path.join(cdir(L, key), 'ask.json'), {}) or {}
+    map_note(hub, f"{key}{'-' + str(a['round']) if (a.get('round') or 1) > 1 else ''}", f"추천 포트 {'임시' if '-adhoc' in key else '토요'} 회의의 결정: {said_line(dec.get('ports') or [], {'유지': '그대로', '비중': '비중 조정', '교체': '종목 교체'})}.",
+             '위원들의 의견을 듣고 페이블이 정함. 이유와 반대 의견은 자산관리사와 브리프 화면에 있음', '추천 포트 협의체', B.stamp(when(rec['at']) or t), t)
     print(f'{key}: 공개 결정 한 줄 — {rec["line"]}')
     return rec
 
@@ -1793,6 +1814,9 @@ def selftest_must():
         publish(L5, h5, K, at(13, 3), dry=dry)
         assert os.path.exists(pub) == want
     assert '안쪽 메모' not in open(pub, encoding='utf-8').read() and B.load(pub)['split'][0]['who'] == '아스트라'
+    note = glob.glob(os.path.join(h5, 'core/map/inbox/*.json'))
+    publish(L5, h5, K, at(13, 4))
+    assert len(note) == 1 == len(glob.glob(os.path.join(h5, 'core/map/inbox/*.json'))) and '공격·방어·노후·올라운드 그대로' in B.load(note[0])['what'], '노선도에 한 번만 알림'
     # 한 회의의 깨진 파일이 다른 회의를 멈추지 않음
     L4, h4 = tempfile.mkdtemp(), tempfile.mkdtemp()
     for k_, o in (('2026-W40', ['x']), ('2026-W41', {'deadline': '2027-01-01T11:00+09:00'})):
