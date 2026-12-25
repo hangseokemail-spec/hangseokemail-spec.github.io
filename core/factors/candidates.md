@@ -98,7 +98,9 @@
 | X33 | Vercel AI SDK(npm `ai`) 주간 내려받기 4·13주 변화 | + (IGV·QQQ·NET 1~8주) | npm 다운로드 API | 개발 설치가 출시·API 사용료보다 먼저 | 표시 전용 2026-12-22 — 가족 p 0.291, 부호도 예상과 반대(−). 2027-03 다시 (`scout/20261222-결과.md`) |
 | X34 | vLLM(PyPI) 주간 내려받기 4·13주 변화 | + (NVDA·SMH·ORCL 1~8주) | ClickPy 공개 조회 | 자체 추론 배포가 GPU 사용보다 먼저 | 표시 전용 2026-12-22 — 가족 p 0.717, 앞뒤 절반 뒤집힘. 2027-03 다시 (`scout/20261222-결과.md`) |
 | X35 | NCC 월별 랜섬웨어 피해 · Indeed 생성형 AI 구인 비중 · Fiserv 소상공인 지수 | + | NCC 보도 · hiring-lab · Fiserv | 보안 예산 / AI 채용 / 실물 소비 | 못 받음 2026-12-22 — NCC 서버 403(같은 성격 X4), 생성형 AI 파일은 2025-08 삭제(X10이 대신), Fiserv는 약관이 자동 수집 금지 (`scout/20261222-결과.md`) |
-| — | OpenRouter 토큰(12/15 탐사 1·7) | — | OpenRouter | — | X12와 같음 — 못 받음(과거 일별 공개 없음), 다시 안 봄 |
+| X36 | ERCOT GIS 연결계약 체결 가스발전 용량 1·3개월 변화(그림자 `ai.ergis`) | + (PWR·GEV·ETN 1~3개월) | ERCOT GIS Report 15933(키 없음, 풀 `ercot:gas_ia_mw`) | 연결계약이 발전설비 투자보다 먼저 | 빠른 편입 2026-12-25 — 가족 p 0.086(기준 0.09에 가까움), 예상(+)과 같음, 2026-01 급증에 크게 기댐. 수집은 PR #499 합친 뒤 (`scout/20261225-결과.md`) |
+| X37 | EIA-930 PJM 가스발전 전년비·4주 변화 | + (VST·NRG·XLU 1~8주) | EIA-930 여섯 달 묶음 CSV(키 없음) | 가스발전 물량이 발전사 실적보다 먼저 | 표시 전용 2026-12-25 — 가족 p 0.563. 2027-03 다시 (`scout/20261225-결과.md`) |
+| — | OpenRouter 토큰(12/15 탐사 1·7) | — | OpenRouter | — | X12와 같음 — 못 받음. 12/25 확인: 일별 상위 50개 자료가 새로 생겼으나 계정 API 키 필요 |
 (Polymarket 거시/금리 확률은 위 E1·E2·S7과 같음 — 따로 두지 않음)
 
 - **아무도 안 읽는 계열 15개(12/9 B 일감 1935 — 쓰게 할지/끌지 전략실 판정)**: fred:BAMLC0A0CM(IG 스프레드) · CPIAUCSL · DTWEXBGS(달러 지수 — 풍향계 liq2.py는 FRED 직접) · GACDFSA066MSFRBPHI(필라델피아 연준) · ICSA(실업수당) · RSAFS(소매판매) · UNRATE · VXVCLS(VIX 3개월 — 12/3 팩터 시험 sim만) · ecos:m2 · macro_more:us_mmf · macro_more:aaii(풍향계는 시트판 us_sentiment.json을 읽음) · edgar_form4 · eps_revision · kr_credit_deposit · series:vast.ai(12/10 첫 줄, X8). 결과 core/b/results/20261210/쓰는곳-장부.md

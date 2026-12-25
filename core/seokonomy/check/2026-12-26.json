@@ -1,0 +1,37 @@
+{
+ "ok": true,
+ "errors": [],
+ "warns": [
+  "v3 ③숫자 nums — 손 숫자(tok 없음) 172/172칸: nx_n1, nx_n10, nx_n100, nx_n101, nx_n102, nx_n104, nx_n105, nx_n106 — 풀·카드 토큰으로, 없으면 먼저 공동 풀에 (경고 — token_rule.json strict_from부터 실패)"
+ ],
+ "gate_v3": {
+  "fails": 0,
+  "warns": 1
+ },
+ "stats": {
+  "mode": "thin",
+  "numbers": {
+   "places": 184,
+   "keys": 172,
+   "nums": 172,
+   "undefined": 0,
+   "numlink_fail": 0,
+   "numlink_warn": 14,
+   "hand": 172,
+   "tok_err": 0
+  },
+  "keep": {
+   "checks": 3,
+   "new": 7
+  },
+  "parts": [
+   "week",
+   "next"
+  ]
+ },
+ "src": "core/seokonomy/hold/2026-12-26/seokonomy.json",
+ "at": "2026-12-25T21:14+09:00",
+ "date": "2026-12-26",
+ "mode": "pre",
+ "rehearsal": false
+}

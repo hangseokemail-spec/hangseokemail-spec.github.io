@@ -191,10 +191,13 @@
   },
   "gpt_general": {
    "what": "GPT가 할 수 있는 일(일반)",
-   "primary": "dot",
-   "alt": "gpt:gpt-6.3-astra",
+   "primary": "gpt:gpt-6.3-astra",
+   "alt": "pickle",
    "note": "12/19 석스님 \"dot은 gpt니까 gpt가 할 수 있는거 다 할 수 있으니 적극 활용\"",
-   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
+   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)",
+   "paused": {
+    "dot": "2026-12-25 — 12/23 11:07 뒤 지휘 9건 무응답(듀엣 A 매일 점검). 답이 오면 primary를 dot으로 되돌림"
+   }
   }
  },
  "log": [
