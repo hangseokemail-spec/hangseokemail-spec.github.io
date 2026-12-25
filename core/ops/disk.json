@@ -1,79 +1,22 @@
 {
- "at": "2026-12-26 00:24",
+ "at": "2026-12-26 01:23",
  "total_gb": 57.1,
  "used_gb": 37.5,
  "free_gb": 19.6,
  "pct": 65.6,
- "level": "over50",
+ "level": "ok",
  "dedupe": {
-  "n": 1202,
-  "gb": 0.02
+  "n": 873,
+  "gb": 0.01
  },
  "share": {
-  "n": 3,
-  "gb": 0.18,
+  "n": 2,
+  "gb": 0.13,
   "busy": 1,
   "bad": []
  },
- "offload": {
-  "pct": 65.6,
-  "urgent": false,
-  "moved": 36,
-  "gb": 0.01,
-  "kept_secret": 102,
-  "unverified": 0,
-  "items": [
-   {
-    "path": "share/reports",
-    "files": 0,
-    "gb": 0.0
-   },
-   {
-    "path": "home/.gemini/antigravity-cli/brain",
-    "files": 0,
-    "gb": 0.0
-   },
-   {
-    "path": "home/.gemini/antigravity-cli/conversations",
-    "files": 0,
-    "gb": 0.0
-   },
-   {
-    "path": "home/.codex/sessions",
-    "files": 0,
-    "gb": 0.0
-   },
-   {
-    "path": "home/.claude/projects",
-    "files": 36,
-    "gb": 0.01,
-    "moved": 36
-   },
-   {
-    "path": "logs",
-    "files": 0,
-    "gb": 0.0
-   }
-  ],
-  "after": 65.6
- },
- "clean": {
-  "n": 13,
-  "gb": 0.01,
-  "skipped_open": 0
- },
- "after": {
-  "total_gb": 57.1,
-  "used_gb": 37.5,
-  "free_gb": 19.6,
-  "pct": 65.6
- },
  "goal": "50% 아래(12/17 석스님)",
  "hist": [
-  {
-   "at": "2026-12-21 14:04",
-   "pct": 78.7
-  },
   {
    "at": "2026-12-22 01:01",
    "pct": 82.1
@@ -260,6 +203,10 @@
   },
   {
    "at": "2026-12-26 00:24",
+   "pct": 65.6
+  },
+  {
+   "at": "2026-12-26 01:23",
    "pct": 65.6
   }
  ]
