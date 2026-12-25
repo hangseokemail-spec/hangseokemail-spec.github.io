@@ -1,7 +1,7 @@
 {
 "about": "지표 풀 마지막 한 줄(서버 core-fresh가 냄 — core/fresh/series_latest.py). 클라우드 세션은 ledger 대신 이 파일을 읽는다. 여기에도 없으면 \"클라우드에서 못 읽음(원천 확인 요청)\"으로 쓴다.",
-"made": "2026-12-25T07:42:27+09:00",
-"summary": "지표 1043개 · 없음 10개 · 읽기 오류 0개 · 시세 0개",
+"made": "2026-12-25T13:11:29+09:00",
+"summary": "지표 1051개 · 없음 10개 · 읽기 오류 0개 · 시세 0개",
 "series": {
 "cboe:vix1d": {
 "date": "2026-12-23",
@@ -225,9 +225,27 @@
 "known_at": "2026-12-24",
 "rev": 0
 },
+"fred:BUSLOANS": {
+"date": "2026-11-01",
+"value": 3018.5557,
+"known_at": "2026-12-19",
+"rev": 0
+},
+"fred:CP": {
+"date": "2026-07-01",
+"value": 4424.05,
+"known_at": "2026-12-24",
+"rev": 0
+},
 "fred:CPIAUCSL": {
 "date": "2026-11-01",
 "value": 337.196,
+"known_at": "2026-12-10",
+"rev": 0
+},
+"fred:CPILFESL": {
+"date": "2026-11-01",
+"value": 340.732,
 "known_at": "2026-12-10",
 "rev": 0
 },
@@ -247,6 +265,24 @@
 "date": "2026-12-24",
 "value": 4.85,
 "known_at": "2026-12-25T04:59:54+09:00",
+"rev": 0
+},
+"fred:DRBLACBS": {
+"date": "2026-07-01",
+"value": 1.27,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"fred:DRCCLACBS": {
+"date": "2026-07-01",
+"value": 2.83,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"fred:DRTSCILM": {
+"date": "2026-10-01",
+"value": 1.7,
+"known_at": "2026-11-03",
 "rev": 0
 },
 "fred:DTWEXBGS": {
@@ -273,6 +309,12 @@
 "known_at": "2026-12-24",
 "rev": 0
 },
+"fred:JTSJOL": {
+"date": "2026-10-01",
+"value": 7739.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
 "fred:M2SL": {
 "date": "2026-11-01",
 "value": 23623.4,
@@ -283,6 +325,12 @@
 "date": "2026-12-18",
 "value": -0.438,
 "known_at": "2026-12-23",
+"rev": 0
+},
+"fred:PAYEMS": {
+"date": "2026-11-01",
+"value": 159209.0,
+"known_at": "2026-12-17",
 "rev": 0
 },
 "fred:PCEPILFE": {
