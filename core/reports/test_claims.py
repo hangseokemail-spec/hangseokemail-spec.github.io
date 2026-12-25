@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claims as K  # noqa: E402
 
 NOW = dt.datetime(2026, 12, 25, 12, tzinfo=K.KST)
-CARD = {'thesis': '가', 'date': '2026-12-22', 'broker': '하나증권', 'title': '비밀 제목', 'check': {'ok': True}, 'tickers': ['MU', 'ZZZ', 'NVDA'], 'us_take': [{'who': '마이크론(MU)'}],
+CARD = {'thesis': '가', 'date': '2026-12-22', 'broker': '하나증권', 'title': '비밀 제목', 'check': {'ok': True, 'imported': '2026-12-22'}, 'tickers': ['MU', 'ZZZ', 'NVDA'], 'us_take': [{'who': '마이크론(MU)'}],
         'nums': [{'id': 'n1', 'what': 'MU 기업용 SSD 비중', 'value': '75', 'unit': '%', 'period': '1분기', 'kind': 'actual', 'ko': '기업용 SSD가 낸드 매출의 약 75%를 차지했다.', 'verified': True},
                  {'id': 'n2', 'what': '목표주가', 'value': '1,000', 'ko': '목표주가는 1,000달러다.', 'kind': 'target', 'verified': True},
                  {'id': 'n3', 'what': 'MU의 2분기 매출 전망', 'value': '680', 'ko': '회사는 2분기 매출을 680억달러로 내다봤다.', 'kind': 'target', 'verified': True},
@@ -59,7 +59,7 @@ def test_twist():
 
 def test_astra():
     """아스트라가 12/25에 뚫어 보인 것"""
-    card = {'date': '2026-12-20', 'thesis': '가', 'check': {'ok': True}, 'tickers': ['AAA', 'BBB'], 'nums': [{'id': 'n1', 'what': 'AAA 매출 증가율', 'value': '12', 'unit': '%', 'period': '2026년 3분기', 'kind': 'actual', 'ko': '3분기 매출이 12% 증가', 'verified': True}]}
+    card = {'date': '2026-12-20', 'thesis': '가', 'check': {'ok': True, 'imported': '2026-12-22'}, 'tickers': ['AAA', 'BBB'], 'nums': [{'id': 'n1', 'what': 'AAA 매출 증가율', 'value': '12', 'unit': '%', 'period': '2026년 3분기', 'kind': 'actual', 'ko': '3분기 매출이 12% 증가', 'verified': True}]}
     why = lambda line, **k: K.judge(x(line=line, **{'on': 'AAA', **k}), card, ['AAA', 'BBB'], '', '2026-12-25').get('code') or ''   # noqa: E731
     assert why('2026년 3분기에 판 금액, 곧 매출이 12% 늘었다.') == ''
     for line in ('분기 매출이 12% 늘어 TP는 USD250이다.', '3분기 매출이 12% 늘어 BUY와 Overweight를 유지했다.', '3분기 매출이 12% 늘어 적정가를 높여 잡았다.'):
@@ -69,10 +69,48 @@ def test_astra():
     macro = dict(on=K.MARKET, kind='전망', topic='금리·물가', measure='소비자물가')
     assert '가릴지' in why('매출이 12% 늘 것으로 봤다.', due='2026-12-22', **macro) and '가릴지' in why('매출이 12% 늘 것으로 봤다.', due='2027-99-99', **macro)
     assert K.house('어느증권 / 목표주가 250달러') == '증권사' and not K.TARGET.search('Best Buy의 재고가 25pt 줄었다.')
-    for bad in ({'date': '2027-12-25'}, {'date': '2026-99-99'}, {'check': {'ok': False}}, {'check': None}, {'thesis': ''}):
+    for bad in ({'date': '2027-12-25'}, {'date': '2026-99-99'}, {'check': {'ok': False}}, {'check': None}, {'check': {'ok': True}}, {'check': {'ok': True, 'seal': '옛것'}}, {'thesis': ''}):
         assert not K.good({**card, **bad}, NOW), bad
     new = [K.judge(x(line='2026년 3분기에 매출이 12% 늘었다.', on='AAA'), card, ['AAA'], '')]
     assert K.second('c', new, card, lambda *a: [{'n': 0, 'same': '예'}])[0]['take'] and not K.second('c', new, card, lambda *a: [{'n': 0, 'same': '아니오'}])[0]['take'] and not K.second('c', new, card, lambda *a: [])[0]['take']
+
+
+def test_astra2():
+    """두 번째 점검에서 뚫린 것"""
+    def why(line, what, v, u, ko, per='2026년 3분기', thesis='요지', **k):
+        c = {'date': '2026-12-20', 'thesis': thesis, 'tickers': ['AAA'], 'nums': [{'id': 'n1', 'what': what, 'value': v, 'unit': u, 'period': per, 'kind': 'actual', 'ko': ko, 'verified': True}]}
+        return K.judge(x(line=line, **{'on': 'AAA', **k}), c, ['AAA'], '', '2026-12-25').get('code') or ''
+    assert '부호' in why('영업이익률은 +12%다.', '영업이익률', '-12', '%', '영업이익률 -12%') and '부호' in why('영업이익률은 -12%다.', '영업이익률', '12', '%', '영업이익률 12%')
+    assert why('영업이익률이 12% 적자를 냈다.', '영업이익률', '-12', '%', '영업이익률 -12%') == '' and '단위' in why('영업이익률은 12%p다.', '영업이익률', '12', '%', '영업이익률 12%')
+    assert '옮김' in why('매출이 12% 늘었다.', '매출 증가율', '12', '%', '매출 12% 증가', thesis='분기 매출이 12% 늘었다.')
+    for say in ('사라.', '사세요.', '팔아라.', '파십시오.'):
+        assert '팔라는' in why(f'매출이 12% 줄었지만 지금 이 주식을 {say}', '매출 증감률', '-12', '%', '매출 12% 감소'), say
+    assert not K.TRADE.search('일자리 12만 개가 사라졌다. 회사라고 다르지 않다.')
+    assert why('채권의 공정가치 평가손실은 12억원에 그쳤다.', '채권 공정가치 평가손실', '12', '억원', '평가손실 12억원') == '' and why('영업 마진은 12%다.', '영업이익률', '12', '%', '영업이익률 12%') == ''
+    assert why('미국 10년물 국채금리는 4%다.', '미국 10Y 국채금리', '4', '%', '국채금리 4%', per='2026-11', on=K.MARKET, topic='금리·물가') == ''
+    assert K.house(['삼성증권']) == '증권사'
+    y = {'on': ['AAA'], 'line': 'ㄱ', 'nums': [], 'take': True, 'kind': '사실', 'lean': '좋게'}
+    assert not K.second('c', [y], {}, lambda *a: [{'n': 0, 'same': '아니오'}, {'n': 0, 'same': '예'}])[0]['take']
+
+
+def test_event():
+    """숫자 없는 큰 사건은 원문에서 확인된 것만, 누가 사고팔았다는 사실은 권유로 보지 않는다"""
+    c = {'date': '2026-12-20', 'thesis': '가', 'tickers': ['AAA', 'BBB'], 'nums': []}
+    e = x(on='AAA', nums=[], event='계약', line='2026년 12월 최대 고객과 맺은 공급 계약이 해지됐다.', checks={**OK, '숫자': '아니오'}, lean='나쁘게')
+    j = lambda **k: K.judge({**e, **k}, {**c, 'why_now': '2026-12'}, ['AAA'], '', '2026-12-25')   # noqa: E731
+    src = 'On December 3, AAA said its largest customer terminated the\nsupply agreement. 3 million units'
+    g = {'n': 0, 'found': '예', 'quote': 'its largest customer terminated the supply agreement', 'when': 'On December 3', 'date': '2026-12-03'}
+    go = lambda src=src, row=None, **k: K.events('c', [row or j()], c, lambda *a: [{**g, **k}], src)[0]   # noqa: E731
+    assert j()['take'] and go()['take'] and go()['proof']['date'] == '2026-12-03'
+    for bad in (dict(found='아니오'), dict(quote='its largest customer cancelled the supply agreement'), dict(date='2026-11-03'), dict(date=''), dict(date='2027-12-03'), dict(when='last week'), dict(src='')):
+        assert not go(**bad)['take'], bad
+    assert not go(row=j(line='2026년 12월 700만 대짜리 공급 계약이 해지됐다.'))['take']
+    assert not K.events('c', [j()], c, lambda *a: [g, {**g, 'found': '아니오'}], src)[0]['take']
+    assert not j(event='소문')['take'] and not j(kind='전망')['take'] and not j(line='계약 해지로 목표주가가 내려갔다.')['take'] and not j(checks={**e['checks'], '날짜': '아니오'})['take']
+    for ok in ('12월 첫 주에 기관이 반도체주를 순매수했다.', '최고경영자가 11월에 보유 주식을 매도했다.', '신용매수 잔고가 2년 동안 늘었다.', '외국인 매도세가 약해졌다.', '연기금이 매수한 주식이 늘었다.'):
+        assert not K.TRADE.search(K.FLOW.sub(' ', ok)), ok
+    for no in ('기관이 매수했으니 지금 매수하라.', '기관을 따라 순매수해야 한다.', '매도해야 한다.', '순매수 추천 종목이다.', '비중을 늘려라.', '투자자는 매수할 만하다.'):
+        assert K.TRADE.search(K.FLOW.sub(' ', no)), no
 
 
 def test_until():
@@ -158,18 +196,21 @@ def test_run():
         assert priv['cards']['20261222-aaaaaa']['fail'] == K.MAXTRY and len(priv['rows']) == 3, '못 물으면 앞의 줄을 지우지 않고, 세 번까지만 다시 묻는다'
         assert not priv['ok'] and '세 번' in priv['bad'] and all(p.get('off') for p in K.lane().items(L)), '카드가 바뀌었는데 다시 못 봤으면 옛 줄을 가리고, 실패를 정상으로 적지 않는다'
         assert K.todo(L, NOW + dt.timedelta(days=1), priv)[0], '이튿날 한 번 더 묻는다'
-        open(os.path.join(L, 'share/reports.json'), 'w').write('{"rows": [')
-        try:
-            go()
-            raise AssertionError('깨진 장부를 덮어썼다')
-        except SystemExit:
-            assert open(os.path.join(L, 'share/reports.json')).read() == '{"rows": ['
+        for broken in ('{"rows": [', '[]', 'false', '{}'):
+            open(os.path.join(L, 'share/reports.json'), 'w').write(broken)
+            try:
+                go()
+                raise AssertionError('깨진 장부를 덮어썼다')
+            except SystemExit:
+                assert open(os.path.join(L, 'share/reports.json')).read() == broken
 
 
 if __name__ == '__main__':
     test_judge()
     test_twist()
     test_astra()
+    test_astra2()
+    test_event()
     test_until()
     test_sides()
     test_tag()

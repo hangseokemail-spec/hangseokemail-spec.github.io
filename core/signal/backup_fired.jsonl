@@ -345,3 +345,5 @@
 {"rel": "core/signal/hq/inbox/20261225-1113-아침점검.md", "at": "2026-12-25T11:21:24+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1115-a-takeover-구구탑-3D-디자인팀-컨펌-급함.md", "at": "2026-12-25T11:21:24+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1115-b-결과.md", "at": "2026-12-25T11:21:24+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1140-b-결과.md", "at": "2026-12-25T11:45:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1137-A한도-command-pickup.md", "at": "2026-12-25T11:45:42+09:00", "app": "b", "status": "fired", "http": 200}

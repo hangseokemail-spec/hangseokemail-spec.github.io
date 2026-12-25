@@ -119,6 +119,11 @@ def stories(news, old, now):
     return {**{i: s for i, s in old.items() if days(s['at'][:10], now) >= N.KEEP}, **{s['id']: {k: s[k] for k in KEEP if k in s} for s in news['stories']}}
 
 
+def said(s):
+    """물을 때 본 문장과 방향. 판 번호가 그대로여도 원문과 다시 맞춘 뒤 이것이 달라지면 옛 판단을 쓰지 않는다"""
+    return [s['line'], s['dir'], s['sure']]
+
+
 def question(app, part, ans):
     q = []
     for i, (t, s) in enumerate(part, 1):
@@ -174,7 +179,7 @@ def public(app, now_, seen, ans, now):
             continue
         for t in s['on']:
             v = seen.get(f"{app}:{t}:{s['id']}")
-            v = v if v and t in ans and (v['rev'], v['base']) == (s['rev'], ans[t]['base']) else None
+            v = v if v and t in ans and (v['rev'], v['base'], v.get('said')) == (s['rev'], ans[t]['base'], said(s)) else None
             if t in ans and (days(known(s), now) <= LIVE[app] or hard(s)) and (r := row(app, s, v)):
                 rows.setdefault(t, []).append(r)
     return {t: sorted(v, key=lambda r: ORDER.index(r['check'])) for t, v in sorted(rows.items())}
@@ -189,7 +194,7 @@ def told(L, ans, seen, cur, rows, now):
             say = ('참고', None, '거둔 소식이라 표시도 뺌')
         elif not on and ans:
             say = ('안씀', None, '석스 콜이 다루지 않는 회사')
-        elif s and on and all(x.get(k) == s.get(k) for k in ('line', 'on', 'dir', 'sure')) and all(a and (a['rev'], a['base']) == (s['rev'], ans[t]['base']) for t, a in zip(on, v)):
+        elif s and on and all(x.get(k) == s.get(k) for k in ('line', 'on', 'dir', 'sure')) and all(a and (a['rev'], a['base'], a.get('said')) == (s['rev'], ans[t]['base'], said(s)) for t, a in zip(on, v)):
             up = any(r['id'] == i for t in on for r in rows.get(t) or [])
             say = ('반영' if up else '참고', '답 옆의 소식 표시' if up else None, ' / '.join(f"{t} {a['check']}. {a['why']}" for t, a in zip(on, v)))
         else:
@@ -236,10 +241,10 @@ def run(L, hub, now, ask, out=None):
                 a, turn = ans[app].get(t), days(known(s), now) // (LIVE[app] + 1)        # 기간이 지날 때마다 다시 묻는다
                 if not a or turn and not hard(s):
                     continue
-                mark, v = {'rev': s['rev'], 'base': a['base'], 'turn': turn}, seen.get(f"{app}:{t}:{s['id']}")
+                mark, v = {'rev': s['rev'], 'base': a['base'], 'turn': turn, 'said': said(s)}, seen.get(f"{app}:{t}:{s['id']}")
                 if v and v['check'] == '끝남':
                     mark['turn'] = v['turn']                          # 끝난 일은 소식이나 답의 이유가 달라질 때만 다시 묻는다
-                if not v or any(v[k] != x for k, x in mark.items()):
+                if not v or any(v.get(k) != x for k, x in mark.items()):
                     todo[app].append((t, s, mark))
         todo[app].sort(key=lambda x: (not hard(x[1]), x[1]['big'] != '바로', known(x[1])))      # 확인된 악재부터, 오래 기다린 것부터
     line = [(app, v[i:i + BATCH]) for app, v in todo.items() for i in range(0, len(v), BATCH)]

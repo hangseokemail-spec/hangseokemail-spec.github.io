@@ -96,10 +96,13 @@ def test_top100_public():
     d = tempfile.mkdtemp()
     put = lambda p, v: (os.makedirs(os.path.dirname(f'{d}/{p}'), exist_ok=True), json.dump(v, open(f'{d}/{p}', 'w')))  # noqa: E731
     put('core/data/analyst_view.json', {'at': '2027-01-04 20:00', 'data': {t: {'all': {'n': 5, 'buy': 3, 'sell': 1, 'pt': pt}} for t, pt in (('A', 110), ('B', 150), ('C', 120), ('Z', 999))}})
-    put('fund/index.json', {'rows': [{'t': t, 'price': 100} for t in 'ABCZ']})
+    put('fund/index.json', {'price_d': '2027-01-05', 'rows': [{'t': t, 'price': 100} for t in 'ABCZ']})
     assert apps.top100(d, None) is None
     put('core/share/board.json', {'apps': {'top100': {'names': ['A', 'B', 'C']}}})
     assert {r['id']: r['room'] for r in apps.top100(d, None)[1]} == {'A': 0, 'C': .5, 'B': 1}
+    assert apps.top100(d, None)[0] == '2027-01-05'                                       # 의견보다 새 주가를 썼으면 주가의 날짜로
+    put('fund/index.json', {'price_d': '2027-01-25', 'rows': []})
+    assert apps.top100(d, None) is None                                                  # 의견이 묵으면 적지 않는다
     shutil.rmtree(d)
 
 
