@@ -1,6 +1,6 @@
 {
  "rules": "evo/3",
- "made": "2026-12-25T13:02:55+09:00",
+ "made": "2026-12-25T15:06:34+09:00",
  "apps": {
   "brief": {
    "name": "석스 브리프",
@@ -1454,14 +1454,14 @@
    ]
   },
   "pb": {
-   "name": "석스 콜·타점·펀더멘털 저울",
+   "name": "석스 콜·펀더멘털 저울",
    "what": "뇌 기억을 더한 순서",
-   "today": "고를 것이 2개뿐",
-   "asof": "2026-12-22",
-   "logged": 2,
+   "today": "적음",
+   "asof": "2026-12-24",
+   "logged": 1,
    "graded": 0,
    "generation": 1,
-   "alive": 6,
+   "alive": 5,
    "dead": 0,
    "memory": 1.0,
    "priced": 1.0,
@@ -1506,28 +1506,7 @@
       "fund": 1.0
      },
      "gen": 1,
-     "same": 0.0,
-     "days": 0,
-     "score": null,
-     "versus": {
-      "days": 0,
-      "blocks": 0,
-      "diff": null,
-      "every": null,
-      "by": [],
-      "last": null,
-      "sure": false,
-      "need": 4,
-      "better": false
-     }
-    },
-    {
-     "id": "ta",
-     "w": {
-      "ta": 1.0
-     },
-     "gen": 1,
-     "same": 0.95,
+     "same": 0.5,
      "days": 0,
      "score": null,
      "versus": {
@@ -1548,7 +1527,7 @@
       "mem": 1.0
      },
      "gen": 1,
-     "same": 0.11,
+     "same": 0.17,
      "days": 0,
      "score": null,
      "versus": {
@@ -1568,11 +1547,10 @@
      "w": {
       "now": 1.0,
       "fund": 1.0,
-      "ta": 1.0,
       "mem": 1.0
      },
      "gen": 1,
-     "same": 0.5,
+     "same": 0.7,
      "days": 0,
      "score": null,
      "versus": {
@@ -2309,7 +2287,7 @@
   "top100": {
    "name": "기업 TOP100",
    "what": "증권가 의견을 보는 법",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-24",
    "logged": 1,
    "graded": 0,
@@ -2491,8 +2469,8 @@
   "pb": {
    "name": "석스 콜",
    "where": "core/pb/evo",
-   "alive": 20,
-   "logged": 3,
+   "alive": 8,
+   "logged": 0,
    "graded": 0
   },
   "regime": {
