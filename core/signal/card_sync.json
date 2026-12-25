@@ -1,15 +1,16 @@
 {
- "since": "20261218-1213",
+ "since": "20261218-1226",
  "done": {
   "20261222-1246-pb-사말아-카드등록.md": "반영 (같음)",
   "20261222-2222-top100-새화면.md": "projects.json에 top100 없음(등록 전 — 본부 등록 때 씀)",
   "20261225-0951-finance-apps-석스콜-새화면.md": "projects.json에 finance-apps 없음(등록 전 — 본부 등록 때 씀)",
-  "20261225-1210-finance-apps-석스콜-순위에서-차트를-뺌.md": "projects.json에 finance-apps 없음(등록 전 — 본부 등록 때 씀)"
+  "20261225-1210-finance-apps-석스콜-순위에서-차트를-뺌.md": "projects.json에 finance-apps 없음(등록 전 — 본부 등록 때 씀)",
+  "20261225-1220-finance-자산관리사새화면.md": "projects.json에 finance 없음(등록 전 — 본부 등록 때 씀)"
  },
  "asked": {
   "nova:2026-12-04|제4호": "2026-12-05 07:42",
   "app:beat": "2026-12-19 21:59",
   "app:gyeol": "2026-12-22 01:57"
  },
- "last_run": "2026-12-25 12:13"
+ "last_run": "2026-12-25 12:26"
 }

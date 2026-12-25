@@ -5,7 +5,7 @@ start(cfg, st, me): worker.py가 바퀴마다 부름 — 올라온 지 40초 안
 run <일감 파일>   : 뒤에서 도는 몫 — CLI를 부르고 run.py와 같은 모양(write_result)으로 결과를 써서 바로 푸시, 선점 지움.
 올리기는 허브 사본(hub/ — launch.py가 30초마다 원격 그대로 되돌림)을 건드리지 않고 seoks-hq/push.git(빈 저장소)에서 커밋을 만들어 민다.
 실패하면 err.json(tries 1)과 서버 깨우기(core/runner/kick/agent-tasks.txt)를 같이 올려 서버가 한 번 더 한다."""
-import datetime as dt, glob, json, os, random, shutil, socket, subprocess, sys, tempfile, time
+import re, datetime as dt, glob, json, os, random, shutil, socket, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.dirname(os.path.dirname(HERE))
@@ -118,8 +118,21 @@ def call(args, cwd, env, timeout, data=None):
     return p.returncode, o.decode('utf-8', 'replace'), e.decode('utf-8', 'replace')
 
 
+_MASK = [(re.compile(r'(?i)(token|key|secret|password|authorization)(["\']?\s*[:=]\s*)\S+'), r'\1\2***'),
+         (re.compile(r'https?://[^@\s/]+@'), 'https://***@'), (re.compile(r'\b(gh[pousr]_|github_pat_|sk-)[A-Za-z0-9_\-]{8,}'), '***'),
+         (re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+'), '***@***')]
+
+
 def tail(text, n=4):
-    return '\n'.join([l for l in text.splitlines() if l.strip() and not any(w in l.lower() for w in ('token', 'key', 'http', '@', 'account'))][-n:])[-300:]
+    """끝 n줄 — 줄은 버리지 않고 민감한 부분만 가림(12/25: '@'가 든 줄을 통째로 버려 오류가 빈칸으로 남던 것)."""
+    out = []
+    for l in text.splitlines():
+        if not l.strip():
+            continue
+        for pat, rep in _MASK:
+            l = pat.sub(rep, l)
+        out.append(l)
+    return '\n'.join(out[-n:])[-300:]
 
 
 def effort(model):

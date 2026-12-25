@@ -131,14 +131,24 @@ def lock(L):
 SAME = ('on', 'line', 'why', 'dir', 'nums', 'part', 'sure', 'seen', 'src', 'open', 'roots', 'origins')
 
 
+def held(c, s):
+    """이 이야기에 쓸 수 있는 원문 확인 기록. 지금 판의 것만 쓰되, 확인된 악재는 새 판을 맞출 때까지 앞 판을 둔다(새 글이 붙었다고 사라지지 않게). 취소·부인이면 없다"""
+    if not c or s.get('cancel') or s.get('out'):
+        return None
+    if c.get('ok') is True and c.get('rev') == s.get('rev'):
+        return c
+    old = c.get('prev') if c.get('rev') == s.get('rev') else c if c.get('ok') is True else c.get('prev')
+    return old if old and old.get('ok') is True and (old['sure'], old['dir']) == ('확인', '나쁨') and c.get('say') != '당사자나 당국이 부인' else None
+
+
 def matched(L, frm, x):
     """확인됐거나 공개해도 된다는 소식은 원문과 맞춘 기록(check.json)에 같은 문장과 등급으로 있어야 한다"""
     if x.get('kind') != '소식' or x.get('off') or x.get('sure') != '확인' and not x.get('open'):
         return True
     i, d = x['id'].removeprefix('news:'), load(place(L), 'check.json') or {}
     c, s = (d.get('items') or {}).get(i) or {}, next((s for s in (load(place(L), 'news.json') or {}).get('stories') or [] if s['id'] == i), None)
-    if s and (s.get('cancel') or s.get('out') or s.get('rev') != c.get('rev')):      # 그사이 취소됐거나 새 판이 왔다. 한 달이 지나 지워진 것은 그대로 쓴다
-        return False
+    if s:                                                         # 그사이 취소됐거나 새 판이 왔으면 막는다. 한 달이 지나 지워진 것은 그대로 쓴다
+        c = held(c, s) or {}
     return frm == 'news' and d.get('rules') == CHECK and c.get('ok') is True and all(c.get(k) == x.get(k) for k in SAME)
 
 

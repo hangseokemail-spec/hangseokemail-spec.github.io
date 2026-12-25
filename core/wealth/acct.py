@@ -773,7 +773,8 @@ def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sol
     if base:
         a = {r['t']: round(r['w'] * 100) for r in base['rows']}
         for t, w in a.items():
-            if 0 < bp.get(t, 0) < w and abs(bp[t] * 2 - w) > 1:
+            room = t == 'QQQM' and sum(max(0, y - a.get(x, 0)) for x, y in bp.items() if x != t) >= w - bp.get(t, 0)      # 회사로 채우고 남은 몫이라, 덜어 낸 만큼 다른 종목을 살 때만 일부를 팔 수 있음
+            if 0 < bp.get(t, 0) < w and abs(bp[t] * 2 - w) > 1 and not room:
                 bad.append(f'{t}: 줄일 때는 전부 또는 절반(절반이 {MIN_ONE}%에 못 미치면 전부)')
         said = j.get('wrong_before') or {}
         for t in set(a) | set(bp):

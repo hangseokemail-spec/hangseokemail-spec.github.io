@@ -1303,11 +1303,35 @@
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
+   "id": "fred:BUSLOANS",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "은행의 기업 대출(월간)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:CP",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "미국 기업 세후 이익(분기)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
    "id": "fred:CPIAUCSL",
    "stage": "관찰",
    "src": "fred",
    "freq": "원천 주기",
    "note": "소비자물가(CPI)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:CPILFESL",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "근원 소비자물가",
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
@@ -1332,6 +1356,30 @@
    "src": "fred",
    "freq": "원천 주기",
    "note": "미 2년물 금리",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:DRBLACBS",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "기업 대출 연체율(분기)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:DRCCLACBS",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "신용카드 연체율(분기)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:DRTSCILM",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "대기업 대출 기준을 조인 은행 비율(분기)",
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
@@ -1367,6 +1415,14 @@
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
+   "id": "fred:JTSJOL",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "구인 건수",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
    "id": "fred:M2SL",
    "stage": "관찰",
    "src": "fred",
@@ -1380,6 +1436,14 @@
    "src": "fred",
    "freq": "원천 주기",
    "note": "시카고 연준 금융여건지수(주간)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:PAYEMS",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "비농업 고용",
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {

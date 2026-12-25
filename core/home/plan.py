@@ -56,6 +56,7 @@ def _mods(path, seen, depth=0):
 
 
 POOL_LIBS = {'core/data/ledger.py', 'core/data/prices.py', 'core/data/numfill.py'}
+LEDGER_PAT = re.compile(r'seoks-ledger|\bLEDGER(?:_DIR)?\b|SEOKS_LEDGER|repos/all/')
 STATE_PAT = re.compile(r'RUNNER_ROOT|SEOKS_DATA_DIR|/srv/')
 WRITE_PAT = re.compile(r'\b(?:put_series|put_events|put_calendar|write_bars)\(')
 
@@ -106,6 +107,25 @@ def reads_root(job):
     if not kind and any(os.path.relpath(p, HUB) in POOL_LIBS for p in seen):
         hit, kind = 'core/data', 'pool'
     return (True, hit, kind) if kind else (False, '', '')
+
+
+def reads_ledger(job):
+    """따로 받지 않은 비공개 장부를 읽는가(명령·따라간 모듈에 장부 자리) — 참이면 PC는 장부 사본을 받아야만 돌림(runjobs.ledger_ro, 못 받으면 서버로)."""
+    if any(c.get('repo') == 'seoks-ledger' for c in job.get('checkouts', [])) or job.get('repo') == 'seoks-ledger':
+        return False
+    txt = ' '.join(job.get('cmd', []))
+    if LEDGER_PAT.search(txt):
+        return True
+    seen = set()
+    for p in CMD_PY.findall(txt):
+        _mods(os.path.join(HUB, p), seen)
+    for p in seen:
+        try:
+            if LEDGER_PAT.search(open(p, encoding='utf-8', errors='replace').read()):
+                return True
+        except OSError:
+            pass
+    return False
 
 
 def private(job):
@@ -177,7 +197,8 @@ def build(jobs_path=None):
     for j in d['jobs']:
         h, why = decide(j, morning)
         rr, _, kind = reads_root(j) if h else (False, '', '')
-        out[j['name']] = {'pc': h, 'why': why, 'private': private(j) or kind == 'pool', **({'pool': True} if kind == 'pool' else {})}
+        led = h and reads_ledger(j)
+        out[j['name']] = {'pc': h, 'why': why, 'private': private(j) or kind == 'pool' or led, **({'pool': True} if kind == 'pool' else {}), **({'ledger': True} if led else {})}
     return {'_설명': 'core/home/plan.py가 쓴 판정 — pc 참이면 켜진 PC가 먼저, 거짓이면 why가 서버에 남는 이유. private 참이면 공개 자료 전용 PC(학교 PC 등)는 안 잡음',
             'at': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'),
             'n_pc': sum(v['pc'] for v in out.values()), 'n_server': sum(not v['pc'] for v in out.values()), 'jobs': out}

@@ -191,6 +191,22 @@ def test_mended_answer_is_read_again():
         find.BOX = old
 
 
+def test_late_tells_empty_week_and_broken_file():
+    import tempfile
+    d, old = tempfile.mkdtemp(), (find.STATE, find.BOOK, find.BOX)
+    find.STATE, find.BOOK, find.BOX = f'{d}/s.json', f'{d}/b.json', d
+    now = dt.datetime(2026, 12, 30, 19, tzinfo=find.KST)
+    week, month = find.due(now - dt.timedelta(days=3))
+    try:
+        for tested, broken, n in ((3, {}, 0), (0, {}, 1), (3, {'gpt.json': 'x'}, 1), (3, {'gone.json': 'x'}, 0)):
+            find.save(find.STATE, {'since': '20261219', 'since_month': '202612', 'at': now.isoformat(), 'weeks': {week: {'done': 'x', 'tested': tested}}, 'months': {month: {'done': 'x'}}})
+            find.save(find.BOOK, {'cands': {}, 'broken': broken})
+            open(f'{d}/gpt.json', 'w').close()
+            assert len(find.late(now)) == n, find.late(now)
+    finally:
+        find.STATE, find.BOOK, find.BOX = old
+
+
 def test_unlisted():
     import tempfile
     at, d = lambda t: dt.datetime.fromisoformat(t + '+09:00'), tempfile.mkdtemp()  # noqa: E731
