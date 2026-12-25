@@ -1,27 +1,21 @@
 {
- "at": "2026-12-26T08:36+09:00",
+ "at": "2026-12-26T08:42+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 9,
+ "waiting": 10,
  "late": [
-  {
-   "job": "grok-x-pull",
-   "why": "queue",
-   "since": "2026-12-26T07:26+09:00",
-   "min": 70
-  },
   {
    "job": "wealth-ma-levels",
    "why": "after",
    "since": "2026-12-26T07:44+09:00",
-   "min": 52
+   "min": 58
   },
   {
-   "job": "wealth-daily",
-   "why": "cron",
-   "since": "2026-12-26T08:04+09:00",
-   "min": 31
+   "job": "wealth-co-need",
+   "why": "watch",
+   "since": "2026-12-26T08:09+09:00",
+   "min": 32
   }
  ],
  "letter_at": "2026-12-26T07:11+09:00"
