@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T14:03:13+09:00",
+ "updated": "2026-12-25T14:06:04+09:00",
  "letters": {
   "core/b/inbox/20261225-1110-금융-큰소식-확인-되돌려보기.md": {
    "app": "b",
@@ -417,13 +417,6 @@
    "not_before": "2026-12-25T13:56:35+09:00",
    "note": "수신기 3분 간격"
   },
-  "core/b/inbox/20261225-1347-A한도-nova-make.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T14:02:10+09:00",
-   "not_before": "2026-12-25T14:05:10+09:00",
-   "note": "수신기 3분 간격"
-  },
   "core/signal/a-takeover/inbox/20261225-1357-game-구구탑-3D-시험판-파일까지-만들기.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -464,6 +457,12 @@
    "app": "a-takeover",
    "status": "no-route",
    "at": "2026-12-25T14:03:13+09:00"
+  },
+  "core/b/inbox/20261225-1347-A한도-nova-make.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T14:06:04+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5heYPDUjr8u6ujWJ8"
   }
  }
 }
