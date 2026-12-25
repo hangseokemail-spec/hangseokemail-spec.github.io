@@ -187,11 +187,33 @@ def t_council():
     ok('AAA' in mreq and '%)' not in mreq, '뮤즈에게 보낼 글엔 종목만, 비중 없음')
     asked = {os.path.basename(f) for f in glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md'))}
     ok(len(asked) == 2 and not any('AAA' in open(os.path.join(hub, 'core', 'b', 'inbox', f)).read() for f in asked), '페이블 의견·다른 AI 의견 일감(티커 없음)')
+    # 다시 묻기 — 같은 날 같은 안건은 그대로, 안건이 바뀌면 새 번호·새 일감이고 앞 회차 파일은 비켜 둔다
+    d, box = PC.cdir(L, key), os.path.join(hub, 'core', 'b', 'inbox')
+    first = json.load(open(os.path.join(d, 'ask.json')))
+    ok(PC.ask(L, hub, key, t) is None and json.load(open(os.path.join(d, 'ask.json'))) == first, '같은 날 같은 안건은 다시 묻지 않음')
+    ok(all('claim.py take' in open(os.path.join(box, f)).read() and 'sent_' in open(os.path.join(box, f)).read() for f in asked if '다른-AI' in f), '메일은 차례를 잡은 실행기만 보냄')
+    for f in ('agenda.json', 'decision.json', 'plan.json', 'applied.json', 'seat_gpt.json'):
+        B.write(os.path.join(d, f), {'old': 1}, mode=0o644)
+    PC.queue(L, [{'port': r[0]['ports'][0]['port'], 'trig': [{'code': 'X1', 'why': '새 사고'}]}], t, key)
+    PC.dossier(L, hub, key, t)
+    PC.ask(L, hub, key, t)
+    again = json.load(open(os.path.join(d, 'ask.json')))
+    ok(again['round'] == 2 and not set(again['ids'].values()) & set(first['ids'].values()), '안건이 바뀌면 새 번호')
+    ok(not any(os.path.exists(os.path.join(d, f)) for f in ('agenda.json', 'decision.json', 'plan.json', 'applied.json', 'seat_gpt.json'))
+       and glob.glob(os.path.join(d, 'before-*', 'decision.json')) and glob.glob(os.path.join(d, 'before-*', 'ask.json')), '앞 회차 파일은 옆 폴더로')
+    ok(len(glob.glob(os.path.join(box, '*2회차*'))) == 2, '새 회차 일감 두 장')
+    ad = PC.ask(L, hub, t=t + dt.timedelta(days=5), adhoc='시험', week=key)[0]
+    ok(ad['week'].startswith(key + '-adhoc-') and json.load(open(os.path.join(L, 'wealth/ports/council', ad['week'], 'dossier.json')))['us_window'] == r[0]['us_window'], '다시 여는 회의는 원래 주의 자료 창')
+    shutil.rmtree(PC.cdir(L, ad['week']))
     PC.tick(L, hub, t=t + dt.timedelta(days=8))
     inbox = [f for f in glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md')) if '협의체-결정' in f]
     ok(len(inbox) == 1 and '모델: top' in open(inbox[0]).read() and 'AAA' not in open(inbox[0]).read(), '마감 뒤 결정 일감(top, 티커 없음)')
     seats = [json.load(open(f))['state'] for f in glob.glob(os.path.join(PC.cdir(L, key), 'seat_*.json'))]
     ok(seats.count('불참') == 6, '안 온 자리는 불참')
+    sat = dt.datetime(2027, 1, 9, 9, 15, tzinfo=B.KST)
+    B.write(os.path.join(L, 'wealth/ports/council', PC.week_key(sat.date()), 'ask.json'), ['x'], mode=0o644)
+    PC.tick(L, hub, t=sat)
+    ok(True, '깨진 ask.json이 있어도 차례가 끝까지 돎')
     shutil.rmtree(hub); shutil.rmtree(L)
 
 
