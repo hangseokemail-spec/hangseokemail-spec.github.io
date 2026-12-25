@@ -1,6 +1,6 @@
 // 보스의 바탕. 스테이지의 보스는 Guard 를 이어받아 공격과 움직임만 더한다(쓰는 법 STAGES.md)
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,angd,later,cutHaz} from './state.js';import {S} from './sound.js';import {Actor} from './actor.js';import {BC,BR} from './level.js';
+import {G,X,DIFF,V,rnd,clamp,dirTo,fwd,angd,later,cutHaz} from './state.js';import {S} from './sound.js';import {Actor} from './actor.js';import {BC,BR,ST} from './level.js';
 import {num,stop,shake,flash,boom,hurt,say,slowmo} from './combat.js';import {crystal,Mob} from './mobs.js';import {ui} from './ui.js';
 export const HP=980;
 // 상대가 낸 예약. 상대만 느려지는 기술을 함께 받고, 수정이 깨지면 함께 거둔다
@@ -12,7 +12,7 @@ export function keep(p,m){const d=off(p);if(d>BR-m){p.x=BC.x+(p.x-BC.x)/d*(BR-m)
 export function saved(t){num(V(X.me.pos.x,2.6,X.me.pos.z),t,'#ffe36b',1.35);S.perfect();X.fx.ring(X.me.pos,2.6,'#ffe36b',.35);G.answers++}
 export class Guard extends Actor{
  // {model 3D, clips 동작들, h 키, r 몸 반지름, turn 도는 빠르기, parts 수정 [{n 이름, ang 몸 앞에서 몇 라디안 쪽, at [옆,위,앞] 자리}], hp, size 수정 크기}
- constructor({model,clips=[],h=5.4,r=1.75,turn=2.8,parts=[],hp=HP,size=1.05,pats=[]}){super(model,Object.fromEntries(clips.map(c=>[c.name,c])),h);this.turn=turn;this.v=V();this.on=true;this.r=r;this.y=0;this.pos.set(BC.x,0,BC.z-3.2);this.pat=pats.slice();this.i=0;this.t=2.3;this.st='intro';this.fresh=null;X.scene.add(this.g);
+ constructor({model,clips=[],h=5.4,r=1.75,turn=2.8,parts=[],hp=HP,size=1.05,pats=[],hard,easy}){hp*=DIFF[G.df].hp*(ST.bal?.boss||1);super(model,Object.fromEntries(clips.map(c=>[c.name,c])),h);this.turn=turn;this.v=V();this.on=true;this.r=r;this.y=0;this.pos.set(BC.x,0,BC.z-3.2);this.pat=pats.slice();this.i=0;this.hardK=G.df==2&&hard;this.easyK=G.df==0&&easy;this.nn=0;this.t=2.3;this.st='intro';this.fresh=null;X.scene.add(this.g);
   this.cr=parts.map(c=>{const m=crystal(size),q=new THREE.Group();q.add(m);X.scene.add(q);return{ang:0,...c,m:q,hp,max:hp,on:true}})}
  // 수정을 몸의 제자리에 붙인다. 뼈를 따라가게 하려면 다시 쓴다
  pts(){const f=fwd(this.yaw),s=V(f.z,0,-f.x);for(const c of this.cr)if(c.on){c.m.position.copy(this.pos).addScaledVector(s,c.at[0]).addScaledVector(f,c.at[2]);c.m.position.y=this.y+c.at[1];this.gem(c)}}
@@ -30,7 +30,8 @@ export class Guard extends Actor{
  tame(){this.st='tame';this.on=false;this.t=9;G.mode='tame';document.querySelector('#ui').classList.add('cine');this.calmDown();for(const f of X.foes)if(f!==this&&f.on)f.free();slowmo(.2,1.1);S.heat(0);later(1.5,()=>{S.friend();this.joy?.();for(let i=0;i<5;i++)later(i*.204,()=>{X.fx.pillar(V(this.pos.x+rnd(-3,3),0,this.pos.z+rnd(-3,3)),.9,6,['#ffe36b','#7ff5ea','#ff9bc8'][i%3],.9);X.fx.flower(V(this.pos.x+rnd(-2.6,2.6),rnd(3.5,5.5),this.pos.z+rnd(-1,2)),2.4,['#ffe36b','#ff9bc8','#7ff5ea'][i%3],.9)})});later(4.1,()=>X.onWin?.())}
  // 걷다가 때가 되면 공격한다. go 는 얼마나 가까이 오는지, sp 는 빠르기
  walk(dt,d,a){this.tyaw=a;if(d>(this.go||4.2)){this.cycle('walk',1.1);this.pos.addScaledVector(fwd(this.yaw),dt*(this.sp||2.6))}else this.cycle('idle',1);if(this.t<=0)this.attack(this.next(),d,a)}
- next(){const k=this.fresh||this.pat[this.i++%this.pat.length];this.fresh=null;this.st='act';S.warn();return k}
+ // 상은 둘째 차례부터 세 번에 한 번 새 공격(hard)을 쓰고, 하는 한 공격(easy)을 건너뛴다
+ next(){let k=this.fresh||this.pat[this.i++%this.pat.length];this.fresh=null;if(this.hardK&&this.nn++%3==1)k=this.hardK;for(let n=0;this.easyK&&k==this.easyK&&n<9;n++)k=this.pat[this.i++%this.pat.length];this.st='act';S.warn();return k}
  upd(dt,rdt){const me=X.me,P=me.pos,p=this.pos,d=p.distanceTo(P),a=dirTo(p,P);this.t-=dt;this.aim=this.pick(P);
   if(this.st=='intro'){this.tyaw=0;if(this.t<=0){this.st='walk';this.t=.5}}
   else if(this.st=='down'){if(this.t<=0){this.st='walk';this.t=.5}}

@@ -22,6 +22,7 @@ async function play(){const n=++songN,a=A;try{const m=await import(`./assets/${s
    for(let c=0;c<buf.numberOfChannels;c++){const x=buf.getChannelData(c),r=buf.sampleRate,n=r*.05|0,a=Math.round(L0*r),b=Math.round(L1*r);for(let i=0;i<n;i++){const k=i/n;x[b-n+i]=x[b-n+i]*Math.cos(k*Math.PI/2)+x[a-n+i]*Math.sin(k*Math.PI/2)}}
    src=A.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=L0;src.loopEnd=L1;src.connect(mus);t0=now()+.05;src.start(t0)}catch(e){console.warn('음악',e)}}
 export const S={
+ raw:{tone,noise,note}, // 스테이지마다 제 소리를 만들 때
  song(k='bgm'){if(k==song)return;song=k;if(A)play()},
  async start(){if(A)return wake();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}hush();try{A=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'})}catch{return}
   // 아이폰은 만든 자리에서 한 번 더 깨우고 빈 소리를 하나 내야 확실히 열린다
