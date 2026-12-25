@@ -93,6 +93,26 @@ def test_astra2():
     assert not K.second('c', [y], {}, lambda *a: [{'n': 0, 'same': '아니오'}, {'n': 0, 'same': '예'}])[0]['take']
 
 
+def test_event():
+    """숫자 없는 큰 사건은 원문에서 확인된 것만, 누가 사고팔았다는 사실은 권유로 보지 않는다"""
+    c = {'date': '2026-12-20', 'thesis': '가', 'tickers': ['AAA', 'BBB'], 'nums': []}
+    e = x(on='AAA', nums=[], event='계약', line='2026년 12월 최대 고객과 맺은 공급 계약이 해지됐다.', checks={**OK, '숫자': '아니오'}, lean='나쁘게')
+    j = lambda **k: K.judge({**e, **k}, {**c, 'why_now': '2026-12'}, ['AAA'], '', '2026-12-25')   # noqa: E731
+    src = 'On December 3, AAA said its largest customer terminated the\nsupply agreement. 3 million units'
+    g = {'n': 0, 'found': '예', 'quote': 'its largest customer terminated the supply agreement', 'when': 'On December 3', 'date': '2026-12-03'}
+    go = lambda src=src, row=None, **k: K.events('c', [row or j()], c, lambda *a: [{**g, **k}], src)[0]   # noqa: E731
+    assert j()['take'] and go()['take'] and go()['proof']['date'] == '2026-12-03'
+    for bad in (dict(found='아니오'), dict(quote='its largest customer cancelled the supply agreement'), dict(date='2026-11-03'), dict(date=''), dict(date='2027-12-03'), dict(when='last week'), dict(src='')):
+        assert not go(**bad)['take'], bad
+    assert not go(row=j(line='2026년 12월 700만 대짜리 공급 계약이 해지됐다.'))['take']
+    assert not K.events('c', [j()], c, lambda *a: [g, {**g, 'found': '아니오'}], src)[0]['take']
+    assert not j(event='소문')['take'] and not j(kind='전망')['take'] and not j(line='계약 해지로 목표주가가 내려갔다.')['take'] and not j(checks={**e['checks'], '날짜': '아니오'})['take']
+    for ok in ('12월 첫 주에 기관이 반도체주를 순매수했다.', '최고경영자가 11월에 보유 주식을 매도했다.', '신용매수 잔고가 2년 동안 늘었다.', '외국인 매도세가 약해졌다.', '연기금이 매수한 주식이 늘었다.'):
+        assert not K.TRADE.search(K.FLOW.sub(' ', ok)), ok
+    for no in ('기관이 매수했으니 지금 매수하라.', '기관을 따라 순매수해야 한다.', '매도해야 한다.', '순매수 추천 종목이다.', '비중을 늘려라.', '투자자는 매수할 만하다.'):
+        assert K.TRADE.search(K.FLOW.sub(' ', no)), no
+
+
 def test_until():
     with tempfile.TemporaryDirectory() as top:
         K.write(os.path.join(top, 'data/TSM.json'), {'meta': {'next_earn': '2027-01-14'}})
@@ -190,6 +210,7 @@ if __name__ == '__main__':
     test_twist()
     test_astra()
     test_astra2()
+    test_event()
     test_until()
     test_sides()
     test_tag()
