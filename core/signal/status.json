@@ -1,23 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T20:26:46+09:00",
+ "updated": "2026-12-25T20:40:56+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-1553-game-구구탑-3D-쾅-새얼굴.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T16:18:25+09:00"
-  },
-  "core/signal/design/inbox/20261225-1517-a-takeover-구구탑-3D-새-캐릭터-둘.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-25T16:18:25+09:00"
-  },
-  "core/signal/hq/inbox/20261225-1600-b-노선도-매크로뷰-화면.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T16:18:25+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/signal/hq/inbox/20261225-1605-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -453,6 +437,23 @@
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-25T20:26:46+09:00",
+   "not_before": "2026-12-26T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/a-takeover/inbox/20261225-2043-design-구구탑-3D-같이-하기와-로그인-먼저.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T20:40:56+09:00"
+  },
+  "core/signal/design/inbox/20261225-2035-a-takeover-구구단-여섯-게임-그림-확인.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T20:40:56+09:00"
+  },
+  "core/signal/hq/inbox/20261225-2033-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-25T20:40:56+09:00",
    "not_before": "2026-12-26T00:05:00+09:00",
    "note": "하루 상한 40"
   }
