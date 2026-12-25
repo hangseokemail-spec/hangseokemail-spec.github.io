@@ -7879,6 +7879,8 @@
    "need_1201": "아니오",
    "nice": 15,
    "name": "regime-reports",
+   "priority": 9,
+   "starve_min": 120,
    "where_why": "리포트 내용은 비공개 장부에만, 공식 통계는 서버의 공동 지표 장부에",
    "mem_mb": 80,
    "mem_src": "JSON 몇 장과 지표 CSV(추정)",
