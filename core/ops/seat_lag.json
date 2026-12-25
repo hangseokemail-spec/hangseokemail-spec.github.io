@@ -1,63 +1,63 @@
 {
- "at": "2026-12-25T12:00+09:00",
+ "at": "2026-12-25T12:06+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 38,
+ "waiting": 48,
  "late": [
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7449
+   "min": 7455
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7299
+   "min": 7305
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 504
+   "min": 511
   },
   {
    "job": "agent-post-sync",
    "why": "watch",
    "since": "2026-12-25T08:55+09:00",
-   "min": 184
-  },
-  {
-   "job": "tg-getfeed",
-   "why": "cron",
-   "since": "2026-12-25T10:55+09:00",
-   "min": 64
+   "min": 190
   },
   {
    "job": "pb-live",
    "why": "cron",
    "since": "2026-12-25T10:56+09:00",
-   "min": 63
+   "min": 70
+  },
+  {
+   "job": "tg-getfeed",
+   "why": "cron",
+   "since": "2026-12-25T10:55+09:00",
+   "min": 70
   },
   {
    "job": "report-lens",
    "why": "after",
    "since": "2026-12-25T11:10+09:00",
-   "min": 49
+   "min": 56
   },
   {
    "job": "report-claims",
    "why": "after",
    "since": "2026-12-25T11:21+09:00",
-   "min": 38
+   "min": 44
   },
   {
    "job": "workroom-order",
    "why": "queue",
    "since": "2026-12-25T11:21+09:00",
-   "min": 38
+   "min": 44
   }
  ],
  "letter_at": "2026-12-25T10:11+09:00"
