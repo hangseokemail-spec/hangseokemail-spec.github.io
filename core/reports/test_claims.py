@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """claims.py 시험 — 지어낸 카드와 답으로. AI를 부르지 않는다."""
 import copy
+import gzip
 import datetime as dt
 import json
 import os
 import sys
 import tempfile
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claims as K  # noqa: E402
@@ -241,7 +243,24 @@ def test_run():
                 assert open(os.path.join(L, 'share/reports.json')).read() == broken
 
 
+
+def test_stamp():
+    """새 줄에는 원문 번호와 쪽수를 붙이고, 이미 보낸 줄은 그대로 둬 판이 오르지 않게 한다"""
+    c = {**CARD, 'made_at': '2026-12-22T09:00+09:00', 'reader': 'x', 'nums': [{**CARD['nums'][0], 'p': 3}]}
+    r = {'id': '20261222-aaaaaa-123456', 'card': '20261222-aaaaaa', 'on': ['MU'], 'line': '낸드 매출의 약 75%가 기업용이다.', 'why': '수요가 기업 쪽으로 옮겨 감', 'lean': '좋게', 'kind': '사실', 'part': '성장', 'date': '2026-12-22', 'broker': '하나증권', 'nums': ['n1'], 'take': True, 'hide': False, 'checks': OK, 'until': '2027-12-31'}
+    with tempfile.TemporaryDirectory() as L, mock.patch.object(K, 'live', lambda *a: True):
+        os.makedirs(os.path.join(L, 'reports/deep/src'))
+        with gzip.open(os.path.join(L, 'reports/deep/src/20261222-aaaaaa.txt.gz'), 'wt', encoding='utf-8') as f:
+            f.write('[p 3] 75%')
+        p = K.parcel(r, c, NOW, '.')
+        q = K.stamp(p, c, L, {})
+        assert q['nums'][0]['loc'] == 'p3' and q['read']['id'] == '20261222-aaaaaa' and len(q['read']['sha']) == 16 and q['read']['ok'] == '코드' and not K.lane().bad(q)
+        assert K.stamp(p, c, L, {p['id']: p}) == p                                    # 전에 기록 없이 보낸 줄
+        assert K.stamp(p, c, L, {p['id']: {**p, 'line': '옛 글'}})['read'] and K.stamp(p, c, L, {p['id']: q})['read']
+
+
 if __name__ == '__main__':
+    test_stamp()
     test_judge()
     test_twist()
     test_astra()

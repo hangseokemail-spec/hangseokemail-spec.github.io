@@ -103,6 +103,66 @@ def run_kr_funds(k, o):
     out = (j or {}).get('output') or []
     o.put('kr_funds', today(), out, failed=f)
     print('증시자금', len(out) if isinstance(out, list) else 1)
+    try:
+        print('증시자금 장부', funds_to_pool(k, o, out))
+    except Exception as e:  # noqa: BLE001 — 장부가 막혀도 본 수집(kr_funds.json)은 그대로
+        print('증시자금 장부 실패', type(e).__name__, str(e)[:120])
+
+
+FUNDS_SERIES = {'kis:credit_loan': 'crdt_loan_rmnd', 'kis:cust_deposit': 'cust_dpmn_amt'}   # 신용융자 잔고·고객예탁금(억원)
+FUNDS_WANT = 300   # 장부에 이만큼(거래일) 있으면 과거를 더 부르지 않음 — 고리 L-kr-2가 최근 252개 백분위를 봄
+
+
+def funds_rows(rows):
+    """한투 줄들 → {YYYY-MM-DD: 줄}. 두 값이 모두 양수인 날만."""
+    m = {}
+    for r in rows if isinstance(rows, list) else []:
+        d = str(r.get('bsop_date') or '')
+        try:
+            ok = all(float(r[c]) > 0 for c in FUNDS_SERIES.values())
+        except (KeyError, TypeError, ValueError):
+            ok = False
+        if len(d) == 8 and d.isdigit() and ok:
+            m[f'{d[:4]}-{d[4:6]}-{d[6:]}'] = r
+    return m
+
+
+def funds_to_pool(k, o, out, max_calls=5):
+    """서버 장부에 신용융자·예탁금을 잇는다(12/25 장기기억 고리 L-kr-2). 값은 서버에만.
+    지난날은 ① 원장에 쌓인 날짜별 kr_funds.json ② 날짜를 앞으로 옮겨 가며 다시 부른 값(한 번 100거래일)으로 채운다."""
+    import glob
+    import json
+    from datetime import timedelta
+    sys.path.insert(0, os.path.join(HERE, '..', 'data'))
+    import ledger
+    have = {r['date'] for r in ledger.get_series(['kis:credit_loan'])['kis:credit_loan']}
+    m = {}
+    if len(have) < FUNDS_WANT:
+        for p in sorted(glob.glob(os.path.join(o.ledger or '', 'snap', 'kis', '20??-??-??', 'kr_funds.json'))) if o.ledger else []:
+            try:
+                m.update(funds_rows(json.load(open(p, encoding='utf-8')).get('data')))
+            except (OSError, ValueError):
+                continue
+    m.update(funds_rows(out))
+    calls = 0
+    while m and len(have | set(m)) < FUNDS_WANT and calls < max_calls:
+        first = min(have | set(m))
+        day = (datetime.strptime(first, '%Y-%m-%d') - timedelta(days=1)).strftime('%Y%m%d')
+        calls += 1
+        try:
+            more = funds_rows(k.get('FHKST649100C0', {'FID_INPUT_DATE_1': day}).get('output'))
+        except KisError as e:
+            print('증시자금 지난날', day, str(e)[:100])
+            break
+        older = {d: r for d, r in more.items() if d < first}
+        if not older:   # 날짜 칸이 먹지 않거나 더 옛날 값이 없음
+            print('증시자금 지난날', day, '더 옛 값 없음')
+            break
+        m.update(older)
+    n = 0
+    for sid, col in FUNDS_SERIES.items():
+        n += ledger.put_series(sid, [{'date': d, 'value': float(m[d][col])} for d in sorted(m)])
+    return {'new': n, 'days': len(have | set(m)), 'from': min(have | set(m), default=None), 'calls': calls}
 
 
 def run_kr_view(k, o):

@@ -23,12 +23,13 @@ def ans(i=1, **k):
     return {'id': f's{i}', 'found': True, 'how': '같은 일', 'dir': '좋음', 'docs': [{'no': 1, 'by': '당사자', 'origin': None}], 'on': ['AAA'], 'line': LINE, 'nums': [{'what': '매출 전망', 'v': 120, 'u': '억 달러', 'period': 'FY2027'}, {'what': '없는 숫자', 'v': 77, 'u': '%', 'period': '2027'}], 'part': '성장', 'why': '성장 추정과 견줄 것', **k}
 
 
-def again(u, yes=True):
-    """마지막 확인을 하는 AI 흉내. 시험 문제는 모두 맞힌다"""
+def again(u, yes=True, on=None):
+    """마지막 확인을 하는 AI 흉내. 시험 문제는 모두 맞힌다. on을 주면 구절에 근거가 있다고 답할 티커(주지 않으면 나온 회사 모두)"""
     out = []
-    for i, body in re.findall(r'\[([\w~]+)\] 문장: .*?\n원문: (.*?)(?=\n\n\[|\Z)', u, re.S):
+    for i, head, body in re.findall(r'\[([\w~]+)\] 문장: (.*?)\n원문: (.*?)(?=\n\n\[|\Z)', u, re.S):
         good = C.EXAM[int(i[1:])][4] if i[0] == 'e' else yes
-        out.append({'id': i, 'quotes': [body[:300]], **{k: good for k in C.SAME}})
+        co = [t.split()[0] for t in m[1].split(', ')] if (m := re.search(r'\n나온 회사: (.*)', head)) else []
+        out.append({'id': i, 'quotes': [body[:300]], **{k: good for k in C.SAME}, 'on': co if on is None else [t for t in co if t in on]})
     return json.dumps(out)
 
 
@@ -348,6 +349,85 @@ def test_apply():
     for b, c in ((story(rev=2, open=True), st), (story(open=True), None), (story(open=True), {**st, 'rules': 'check/1'}), (story(open=True), {'rules': C.RULES, 'items': {'s1': {'rev': 1, 'ok': False}}})):
         x = C.apply({'stories': [b]}, c)['stories'][0]
         assert not x['open'] and not x['checked']                 # 맞추지 못한 이야기는 화면에도 판단에도 쓰지 않는다
+
+
+
+def test_old_rev_day():
+    """앞 판의 문장을 쓸 때는 날짜도 앞 판의 것이다(확인 기록에 그때 발생일을 둔다)"""
+    bad = dict(sure='확인', dir='나쁨')
+    L, *_ = go([story(fact_day='2026-12-10', **bad)], [ans(dir='나쁨')])
+    st = go([story(rev=2, fact_day='2026-12-24', **bad)], [{}], L, now='2026-12-25T13:00:00+09:00')[1]
+    x = [x for x in lane.items(L) if not x.get('off')]
+    assert [(y['line'], y['day']) for y in x] == [(LINE, '2026-12-10')] and st['items']['s1']['prev']['day'] == '2026-12-10'
+    assert C.apply({'stories': [story(rev=2, fact_day='2026-12-24', **bad)]}, st)['stories'][0]['fact_day'] == '2026-12-10'
+
+
+def test_final_on():
+    """마지막 확인에 회사 목록을 넘기고, 구절에 근거가 있다고 답한 티커만 남긴다. 하나도 없으면 보내지 않는다"""
+    def one(keep):
+        L, sent = go([], [])[0], []
+        json.dump({'stories': [story(on=['AAA', 'BBB'])]}, open(f'{L}/share/news.json', 'w'))
+        st = C.run(L, NOW, lambda step, s, u: sent.append(u) or (again(u, on=keep) if s == C.AGAIN else json.dumps([ans(on=['AAA', 'BBB'])])), lambda u, ua: (u, BODY), [], NAMES, 'ua')[0]
+        return L, st['items']['s1'], sent
+    L, c, sent = one(['AAA'])
+    assert c['on'] == ['AAA'] and lane.items(L)[0]['on'] == ['AAA'] and any('나온 회사: AAA 에이사, BBB 비사' in u for u in sent if '원문의 성격' in u)
+    L, c, _ = one([])
+    assert 'ok' not in c and '(on)' in c['say'] and not lane.items(L)
+
+
+def test_clean_rooms():
+    """공개 주소에는 기사 번호만 남는다. 방·채널·모임·초대 꼬리표는 떼고, 번호 칸에 든 이름도 뗀다. 같은 글인지는 따로 가린다(cid=100과 101은 둘)"""
+    u = 'https://press.example.com/article/42?'
+    for k in ('room', 'channel', 'group', 'ch', 'chat', 'invite', 'chat_id', 'thread'):
+        assert C.clean(u + k + '=PrivateAlpha') == u[:-1] and 'PrivateAlpha' not in C.ident(u + k + '=PrivateAlpha'), k
+    assert C.clean('https://a.com/?id=PrivateAlpha') == 'https://a.com/' and C.clean('https://www.x.co.kr/news/articleView.html?idxno=123&page=2') == 'https://www.x.co.kr/news/articleView.html?idxno=123'
+    a, b = (f'https://press.example.com/view?cid={i}' for i in (100, 101))
+    assert C.clean(a) != C.clean(b) and C.ident(a) != C.ident(b) and C.clean('https://p.com/v?cid=nl_daily') == 'https://p.com/v'
+    assert C.ident('https://P.com/v/?b=1&a=2&utm_source=x') == C.ident('https://p.com/v?a=2&b=1')
+
+
+def test_exam_missing():
+    """시험 답에서 빠진 번호는 맞힌 것이 아니라 틀린 것이다"""
+    right = lambda step, s, u: json.dumps([x for x in json.loads(again(u)) if C.EXAM[int(x['id'][1:])][4]])  # noqa: E731
+    assert C.exam(right) == [i for i, e in enumerate(C.EXAM) if not e[4]]
+    assert C.exam(lambda step, s, u: again(u)) == [] and C.exam(lambda step, s, u: '[]') == list(range(len(C.EXAM)))
+
+
+def test_send_moved():
+    """보내는 사이 한 건의 판이 바뀌어도 목록을 다시 만들어 보내고, 거두는 것은 다른 항목의 오류에 밀리지 않는다"""
+    import copy
+    L, *_ = go([story(1), story(2)], [ans(1), ans(2)])
+    box = {'stories': [story(1, cancel=True), story(2), story(3)]}
+    st = json.load(open(f'{L}/share/check.json'))
+    st['items']['s3'] = copy.deepcopy(st['items']['s2'])
+    now = copy.deepcopy(box)
+    now['stories'][2]['rev'] = 2
+    json.dump(now, open(f'{L}/share/news.json', 'w'))
+    C.send(L, box, st, '2026-12-25T13:00:00+09:00')
+    x = {y['id']: y for y in lane.items(L)}
+    assert x['news:s1'].get('off') and not x['news:s2'].get('off') and 'news:s3' not in x
+    real = lane.put                                                 # 매번 다른 한 건이 걸려도 거두는 것은 나간다
+    lane.put = lambda L_, f, new, now_, today=None: (_ for _ in ()).throw(ValueError('x')) if len(new) > 1 or not new[0].get('off') and new[0]['id'] == 'news:s2' else real(L_, f, new, now_, today)
+    try:
+        L, *_ = go([story(1), story(2)], [ans(1), ans(2)])
+        json.dump({'stories': [story(1, cancel=True), story(2)]}, open(f'{L}/share/news.json', 'w'))
+        r = C.send(L, json.load(open(f'{L}/share/news.json')), json.load(open(f'{L}/share/check.json')), '2026-12-25T13:00:00+09:00')
+    finally:
+        lane.put = real
+    x = {y['id']: y for y in lane.items(L)}
+    assert x['news:s1'].get('off') and r[2] == 1
+
+
+
+def test_sister_outlets():
+    """같은 운영사의 다른 나라 주소나 언어판은 따로 취재한 둘로 세지 않는다"""
+    other = 'The company lifted its forecast for 2027 sales to $12 billion, up from $10 billion, executives told us in an interview. ' + 'Different words fill this second page entirely. ' * 12
+    two = [{'no': i, 'by': '직접 취재', 'origin': None} for i in (1, 2)]
+    for a, b, sure in (('https://www.caixin.com/1', 'https://www.caixinglobal.com/1', '보도'), ('https://www.handelsblatt.com/1', 'https://www.handelsblatt.de/1', '보도'), ('https://www.joongang.co.kr/1', 'https://koreajoongangdaily.joins.com/1', '보도'), ('https://www.axios.com/1', 'https://www.cnbc.com/1', '확인')):
+        p = {a: BODY, b: other}
+        c = go([story(src=[{'name': 'x', 'url': u} for u in p], items=[])], [ans(docs=two)], get=lambda u, ua: (u, p[u]))[1]['items']['s1']
+        assert c['sure'] == sure, (a, b, c['sure'])
+    assert not C.kin('https://www.ft.com/1', 'https://www.microsoft.com/1') and C.kin('https://www.ft.com/1', 'https://www.ftchinese.com/1')
 
 
 for k, f in list(globals().items()):

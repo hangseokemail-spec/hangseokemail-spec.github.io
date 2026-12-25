@@ -1287,6 +1287,188 @@
    "note": "EPSS 고위험 CVE 수 — 빠른 편입 2026-12-11 그림자 cyber.epss (core/factors/scout/20261211-결과-서버.md)"
   },
   {
+   "id": "etfflow:f5_ai_semi",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "억원",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 5일 순유입 합 추정 — AI·반도체. 값은 서버에만(공공누리 4유형)"
+  },
+  {
+   "id": "etfflow:f5_bio",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "억원",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 5일 순유입 합 추정 — 바이오·헬스케어. 값은 서버에만(공공누리 4유형)"
+  },
+  {
+   "id": "etfflow:f5_broad",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "억원",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 5일 순유입 합 추정 — 대표지수·성장. 값은 서버에만(공공누리 4유형)"
+  },
+  {
+   "id": "etfflow:f5_consumer",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "억원",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 5일 순유입 합 추정 — 소비·콘텐츠·플랫폼. 값은 서버에만(공공누리 4유형)"
+  },
+  {
+   "id": "etfflow:f5_dividend_value",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "억원",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 5일 순유입 합 추정 — 배당·가치. 값은 서버에만(공공누리 4유형)"
+  },
+  {
+   "id": "etfflow:f5_power",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "억원",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 5일 순유입 합 추정 — 전력·에너지. 값은 서버에만(공공누리 4유형)"
+  },
+  {
+   "id": "etfflow:f5_robot_space",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "억원",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 5일 순유입 합 추정 — 로봇·우주·방산·자율주행. 값은 서버에만(공공누리 4유형)"
+  },
+  {
+   "id": "etfflow:rank_ai_semi",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "위",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 테마별 5일 순유입 순위 — AI·반도체(일곱 테마 가운데, 순유입이 0 이하면 맨 뒤). core/data/etf_flow_rank.py"
+  },
+  {
+   "id": "etfflow:rank_bio",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "위",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 테마별 5일 순유입 순위 — 바이오·헬스케어(일곱 테마 가운데, 순유입이 0 이하면 맨 뒤). core/data/etf_flow_rank.py"
+  },
+  {
+   "id": "etfflow:rank_broad",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "위",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 테마별 5일 순유입 순위 — 대표지수·성장(일곱 테마 가운데, 순유입이 0 이하면 맨 뒤). core/data/etf_flow_rank.py"
+  },
+  {
+   "id": "etfflow:rank_consumer",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "위",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 테마별 5일 순유입 순위 — 소비·콘텐츠·플랫폼(일곱 테마 가운데, 순유입이 0 이하면 맨 뒤). core/data/etf_flow_rank.py"
+  },
+  {
+   "id": "etfflow:rank_dividend_value",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "위",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 테마별 5일 순유입 순위 — 배당·가치(일곱 테마 가운데, 순유입이 0 이하면 맨 뒤). core/data/etf_flow_rank.py"
+  },
+  {
+   "id": "etfflow:rank_power",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "위",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 테마별 5일 순유입 순위 — 전력·에너지(일곱 테마 가운데, 순유입이 0 이하면 맨 뒤). core/data/etf_flow_rank.py"
+  },
+  {
+   "id": "etfflow:rank_robot_space",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "위",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 1년(12/25 채움)",
+   "note": "국내 액티브 ETF 테마별 5일 순유입 순위 — 로봇·우주·방산·자율주행(일곱 테마 가운데, 순유입이 0 이하면 맨 뒤). core/data/etf_flow_rank.py"
+  },
+  {
    "id": "fred:BAMLC0A0CM",
    "stage": "관찰",
    "src": "fred",
@@ -1581,6 +1763,32 @@
    ],
    "history": "2019-01~(hiring-lab/ai-tracker, CC BY 4.0)",
    "note": "미국 AI 구인 공고 비중 — 빠른 편입 2026-12-11 그림자 ai.aijob (core/factors/scout/20261211-결과.md)"
+  },
+  {
+   "id": "kis:credit_loan",
+   "stage": "관찰",
+   "src": "kis",
+   "unit": "억원",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 300거래일(12/25 채움)",
+   "note": "국내 신용융자 잔고 — 한투 증시자금 종합. 두 값의 비율이 고리 L-kr-2의 재료(core/thesis/lines.py credit_deposit). 값은 서버에만"
+  },
+  {
+   "id": "kis:cust_deposit",
+   "stage": "관찰",
+   "src": "kis",
+   "unit": "억원",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "최근 약 300거래일(12/25 채움)",
+   "note": "국내 고객예탁금 — 한투 증시자금 종합. 두 값의 비율이 고리 L-kr-2의 재료(core/thesis/lines.py credit_deposit). 값은 서버에만"
   },
   {
    "id": "krx_deriv:k200_pc_vol",

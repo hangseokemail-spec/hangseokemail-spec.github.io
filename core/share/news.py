@@ -549,7 +549,13 @@ def renew(d, s, now):
     s.update({'n': d['seq'], 'rev': s['rev'] + 1, 'at': now})
 
 
+CORR = re.compile(r'정정|바로잡|correct(?:ion|ed|s)?\b', re.I)
 FIXED = re.compile(r'정정|수정|변경|상향|하향|낮[추췄]|높[이였]|올[리렸]|내[리렸]|늘[리렸]|줄[이였]|에서\s*[\d$]')
+
+
+def marked(it):
+    """본문 지문으로 고쳐짐을 보는 글: 카드와 통신사 기사(E:, 공시 빼고 — 같은 번호로 본문만 정정될 수 있다)"""
+    return bool(it.get('card') or (str(it.get('i', '')).startswith('E:') and not it.get('sec')))
 
 
 def weigh(s, v):
@@ -557,6 +563,7 @@ def weigh(s, v):
     against = v['cancel'] != bool(s.get('cancel')) or {v['dir'], s['dir']} == {'좋음', '나쁨'}
     a, b = nums(s['line']), nums(v['line'])
     fixed = not v['raw'] and bool(b - a) and (not a or bool(a - b) or bool(FIXED.search(v['line'])))      # 숫자가 정정됐거나 처음 나왔을 때. 표현만 달라진 것은 새 신호가 아니다
+    fixed = fixed or (not v['raw'] and v['line'] != s['line'] and bool(CORR.search(v['line'])))      # 숫자는 같아도 제품·지역·상대방을 바로잡은 정정(12/25 아스트라 4 — '중국향'→'일본향')
     moved = bool(v['fact_day'] and s['fact_day'] and v['fact_day'] != s['fact_day'])
     change = against or fixed or moved or RANK[v['big']] < RANK[s['big']] or RANK[v['sure']] < RANK[s['sure']] or bool(set(v['on']) - set(s['on']))
     return RANK[v['sure']] > RANK[s['sure']], against, change
@@ -707,7 +714,7 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
     back = days(st['full'], now) + 1 if st.get('full') else LOOK     # 모든 원천을 다 읽은 마지막 날부터. AI나 원천이 며칠 멈췄어도 그사이 글을 빠뜨리지 않는다
     items, feeds = gather(L, names, find, now, events, min(max(back, LOOK), 10))
     mark = {it['i']: hashlib.sha256(it['text'].encode()).hexdigest()[:8] for it in items}
-    new = [it for it in items if it['i'] not in seen or (it.get('card') and marks.setdefault(it['i'], mark[it['i']]) != mark[it['i']])]      # 같은 이름의 카드라도 글이 고쳐졌으면 다시 읽는다
+    new = [it for it in items if it['i'] not in seen or (marked(it) and marks.setdefault(it['i'], mark[it['i']]) != mark[it['i']])]      # 같은 이름의 카드나 같은 번호의 통신사 기사라도 글이 고쳐졌으면 다시 읽는다(12/25 아스트라 16)
     for it in new:
         seen.pop(it['i'], None)
         if it.get('sec'):
@@ -809,7 +816,7 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
                 if i in done or tries[k] >= TRIES:
                     seen[k] = today
                     unread.discard(k)
-                    if k in mark and it.get('card'):
+                    if k in mark and marked(it):
                         marks[k] = mark[k]
                     if i not in done:
                         lost[k] = today
