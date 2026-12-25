@@ -1,0 +1,130 @@
+{
+ "at": "2026-12-25T10:11+09:00",
+ "state": "고장",
+ "warn_min": 30,
+ "alarm_min": 45,
+ "waiting": 39,
+ "late": [
+  {
+   "job": "gh-secret-put",
+   "why": "watch",
+   "since": "2026-12-20T07:51+09:00",
+   "min": 7340
+  },
+  {
+   "job": "signal-watch",
+   "why": "watch",
+   "since": "2026-12-20T10:20+09:00",
+   "min": 7191
+  },
+  {
+   "job": "backup-repos",
+   "why": "cron",
+   "since": "2026-12-25T03:35+09:00",
+   "min": 396
+  },
+  {
+   "job": "top100-daily",
+   "why": "cron",
+   "since": "2026-12-25T07:55+09:00",
+   "min": 136
+  },
+  {
+   "job": "feed-sec",
+   "why": "cron",
+   "since": "2026-12-25T07:55+09:00",
+   "min": 136
+  },
+  {
+   "job": "kiwoom-us",
+   "why": "cron",
+   "since": "2026-12-25T08:00+09:00",
+   "min": 131
+  },
+  {
+   "job": "kr-fin",
+   "why": "cron",
+   "since": "2026-12-25T08:00+09:00",
+   "min": 131
+  },
+  {
+   "job": "wealth-council-gemini",
+   "why": "cron",
+   "since": "2026-12-25T08:05+09:00",
+   "min": 126
+  },
+  {
+   "job": "egzion-pickle",
+   "why": "cron",
+   "since": "2026-12-25T08:05+09:00",
+   "min": 126
+  },
+  {
+   "job": "freeze",
+   "why": "watch",
+   "since": "2026-12-25T08:05+09:00",
+   "min": 126
+  },
+  {
+   "job": "tg-getfeed",
+   "why": "cron",
+   "since": "2026-12-25T08:05+09:00",
+   "min": 126
+  },
+  {
+   "job": "macro-more-daily",
+   "why": "after",
+   "since": "2026-12-25T08:10+09:00",
+   "min": 121
+  },
+  {
+   "job": "gem-model-trial",
+   "why": "cron",
+   "since": "2026-12-25T08:10+09:00",
+   "min": 121
+  },
+  {
+   "job": "alpaca-daily",
+   "why": "cron",
+   "since": "2026-12-25T08:12+09:00",
+   "min": 118
+  },
+  {
+   "job": "gemchat-pull",
+   "why": "cron",
+   "since": "2026-12-25T08:12+09:00",
+   "min": 118
+  },
+  {
+   "job": "egzion-res",
+   "why": "cron",
+   "since": "2026-12-25T08:12+09:00",
+   "min": 118
+  },
+  {
+   "job": "pb-live",
+   "why": "cron",
+   "since": "2026-12-25T08:15+09:00",
+   "min": 116
+  },
+  {
+   "job": "core-decisions",
+   "why": "cron",
+   "since": "2026-12-25T08:15+09:00",
+   "min": 116
+  },
+  {
+   "job": "morning-audit",
+   "why": "cron",
+   "since": "2026-12-25T08:15+09:00",
+   "min": 116
+  },
+  {
+   "job": "macro-tga-daily",
+   "why": "cron",
+   "since": "2026-12-25T08:15+09:00",
+   "min": 116
+  }
+ ],
+ "letter_at": "2026-12-25T10:11+09:00"
+}

@@ -31,6 +31,11 @@ ok(!O(night, { fills: { a1: { rec: 'r1', paid: true, done: {} } } }).open, '환�
 ok(!O(night, { fills: { a1: { rec: 'r0', paid: true, fx: true, done: { AAA: 6 } } } }).fill.done.AAA, '지난 추천의 기록은 쓰지 않음');
 ok(!O(night, { s: { top: { at: '2027-02-28T09:20+09:00' } }, fills: { a1: { rec: 'r1', paid: true, fx: true, done: {} } } }).open, '새 종가로 다시 계산하기 전');
 
+/* 멈춘 계좌에는 장부의 지난 이유와 갈린 의견을 되살리지 않는다 */
+{ const S = { why: { tickers: { AAA: { change: '옛 이유' } } } }, sp = [{ who: '아스트라', on: 'AAA', say: '반대', ours: '담음' }];
+  ok(P.whyFrom({ stop: true }, S, 'AAA') === null && P.whyFrom({ stop: false }, S, 'AAA').change === '옛 이유', '멈춘 계좌의 옛 이유');
+  ok(!P.splitsFrom({ stop: true, split: sp }, { split: sp }, S).length && P.splitsFrom({ stop: false, split: sp }, null, S).length, '멈춘 계좌의 갈린 의견'); }
+
 /* 1. 자료가 다섯 시간 넘게 늦음 */
 ok(O(night, { p: { made: iso(night - 4.9 * H) } }).show, '네 시간 54분 전 자료');
 for (const [k, made] of [['여섯 시간 전 자료', iso(night - 6 * H)], ['만든 때가 없음', undefined], ['읽을 수 없는 때', '어제'], ['앞날의 자료', iso(night + 3 * H)]]) {

@@ -10,6 +10,9 @@ import wbase as B  # noqa: E402
 NOW = dt.datetime(2026, 12, 14, 12, 0, tzinfo=B.KST)
 SP = {'AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF'}
 OKN = []
+REAL_CO = A.is_company
+A.is_company = lambda t: t == 'ZZZ' or REAL_CO(t)      # 시험용 회사
+A.SPX_MIN = 3
 
 
 def ok(name, cond, got=''):
@@ -36,8 +39,11 @@ ITEMS = [{'k': k, 'label': k, 'v': '값', 'asked': True} for k in ('goal', 'year
 ETFS = {'379800': 'KODEX 미국S&P500', '456600': '안전한 채권혼합', '122630': 'KODEX 레버리지'}
 
 
+PITCH = {'need': '이 계좌의 목표에 닿으려면 이익이 빨리 느는 회사가 필요합니다', 'points': ['매출이 한 해 30% 늘었습니다', '빚보다 현금이 많아 버틸 힘이 있습니다'], 'cost': '한 해에 30% 넘게 빠질 수 있습니다'}
+
+
 def J(w, buy='2026-12-14', **k):
-    return {'judge': 'Claude Fable 5.2', 'council': [{'seat': '아스트라', 'model': 'gpt-6.3-astra', 'verdict': '찬성'}], 'split': [], 'headline': '시험',
+    return {'judge': 'Claude Fable 5.2', 'council': [{'seat': '아스트라', 'model': 'gpt-6.3-astra', 'verdict': '찬성'}], 'split': [], 'headline': '시험', 'pitch': PITCH,
             'target': [{'ticker': t, 'pct': x, 'fit': FIT} for t, x in w.items()], 'fit': {'ok': '닿음', 'line': '한 줄'}, 'stocks': [{'ticker': t, 'why': why()} for t in w], 'buy_day': buy, **k}
 
 
@@ -48,6 +54,18 @@ def errs(j, last=None, sold=None, kind='us', now=NOW, safe=(), items=ITEMS):
 W5 = dict.fromkeys(('AAA', 'BBB', 'CCC', 'DDD', 'EEE'), 20)
 base = errs(J(W5))
 ok('바른 판단은 막히지 않음', base == [], base)
+ok('조건에 걸려 줄인 비중은 합이 정한 몫을 넘지 않음', A.shares({'A': 20, 'B': 20, 'C': 20, 'D': 20, 'E': 10.01, 'F': 5.01, 'G': 4.98}, .7) == {'A': 14, 'B': 14, 'C': 14, 'D': 14, 'E': 7, 'F': 3.5, 'G': 3.48})
+ok('만류하는 말은 조언에 쓸 수 있음', not A.advice_errors({'verdict': '총평 한 문장', 'body': '지금은 매수 시기가 아닙니다.', 'good': [], 'weak': [{'t': 'ㄱ'}], 'caution': [{'t': 'ㄴ'}], 'check': [], 'do': []}))
+h_ = A.hush({'state': '있음', 'at': 'x', 'verdict': '오늘 밤 QQQ에 남은 현금의 절반을 넣으세요.', 'body': 'QQQ', 'good': [{'t': 'QQQ'}], 'weak': [{'t': 'QQQ'}], 'caution': [{'t': 'QQQ'}], 'check': [{'t': 'QQQ'}], 'do': [], 'split': ['QQQ']})
+Z_ = '오늘 밤 QQQ에 남은 현금의 절반을 넣으세요'
+q_ = A.quiet({'rec': {'state': '보류', 'id': 'i', 'headline': Z_, 'pitch': {'need': Z_}, 'fit': {'ok': '예', 'line': Z_}, 'split': [{'say': Z_}], 'why': {'tickers': {'AAA': {'sell': Z_}}, 'all': [Z_]}, 'rows': [{'t': 'AAA', 'w': 5, 'fit': Z_, 'memo': Z_}], 'alt': [{'k': .7, 'memo': Z_, 'rows': [{'t': 'AAA', 'w': 3, 'x': Z_}]}], 'next': {'what': 'a', 'x': Z_}, '새칸': Z_},
+              'changes': [{'at': 'x', 'kind': '실적', 'result': y, 'cause': {'line': Z_, 'num': Z_, 'src': Z_}, 'means': Z_, 'why': Z_, 'split': [{'say': Z_}], 't': 'AAA', 'moves': [{'t': 'AAA', 'a': 1, 'b': 2, 'x': Z_}]} for y in ('바꿈', '그대로', '보는 중')] + [{'at': 'x', 'kind': Z_}, {'at': 'x', 'kind': '실적', 'result': '보는 중', 't': 'QQQ 지금 매수'}],
+              'watch': [{'kind': '실적', 'what': 'AAA 실적', 'line': Z_, 'now': Z_}, {'kind': '매크로', 'line': '정해진 말'}, {'kind': '새 종류', 'line': Z_, 'now': Z_}], 'advice': {'state': '있음', 'verdict': Z_, 'body': Z_, 'split': [Z_]}})
+ok('멈춘 화면에는 어느 칸에도 사람이 쓴 글이 없음', 'QQQ' not in str(q_) and q_['rec']['rows'][0]['w'] == 5 and 'AAA' in q_['changes'][2]['cause']['line'] and '정해진 말' not in str(q_['watch']) and q_['watch'][1]['line'], q_)
+q_ = A.quiet({'rec': {'state': '준비 중', 'next': {'what': Z_, 'x': Z_}}, 'watch': [{'kind': '시장 국면', 'what': Z_, 'now': '지금 사세요 QQQ'}, {'kind': '실적', 't': Z_, 'what': Z_}, {'kind': '시장 국면', 'line': '주식을 다시 100%로 채웁니다.', 'now': '종가는 200일선보다 3.1% 위, 50일선은 2.0% 위', 'state': '닿음'}, {'kind': '매크로', 'what': '지금 사세요'}]})
+ok('추천 번호가 없어도 다음 일정의 글을 거르고, 시장 국면은 숫자와 상태만', 'QQQ' not in str(q_) and '100%' not in str(q_) and '사세요' not in str(q_) and q_['watch'][2]['now'].startswith('종가는') and q_['watch'][0]['now'] == '' and q_['watch'][1]['what'] == '담은 종목 실적 발표', q_)
+ok('멈춘 동안에는 사람이 쓴 문장을 모두 거둠', 'QQQ' not in str(h_) and h_['at'] == 'x' and A.hush({'state': '없음'}) == {'state': '없음'})
+ok('추천의 핵심이 없거나 길거나 숫자가 없으면 막음', all(any('핵심' in x for x in errs(J(W5, pitch=v))) for v in (None, {**PITCH, 'need': '가' * 141}, {**PITCH, 'points': ['숫자가 없는 이유 한 줄입니다'] * 2}, {**PITCH, 'points': PITCH['points'][:1]}, {**PITCH, 'cost': ''})))
 
 
 def blocked(name, word, *a, **k):
@@ -60,6 +78,67 @@ blocked('아스트라가 없으면 막힘', '아스트라', J(W5, council=[{'sea
 blocked('아스트라 불참이면 막힘', '아스트라', J(W5, council=[{'seat': '아스트라', 'verdict': '불참'}]))
 blocked('S&P 500 밖은 막힘', 'S&P 500 밖', J({**W5, 'EEE': 10, 'ZZZ': 10}))
 blocked('한 회사 20% 초과는 막힘', '20%를 넘음', J({'AAA': 30}))
+ALSO = {'etf': 50, 'names': ['ZZZ']}
+def errs2(w, also=ALSO, **k):
+    return A.errors(J(w, **k), {'kind': 'us', 'items': ITEMS, 'also': also}, NOW, SP, ETFS, '2026-12-14')
+C3 = {'AAA': 20, 'BBB': 20, 'ZZZ': 10}
+ok('목적에 적은 계좌는 ETF 50%와 S&P 500 밖 회사도 담음', errs2({**C3, 'QQQ': 30, 'SMH': 20}) == [], errs2({**C3, 'QQQ': 30, 'SMH': 20}))
+ok('ETF 합이 상한을 넘으면 막힘', any('50%를 넘음' in x for x in errs2({'AAA': 20, 'BBB': 20, 'ZZZ': 5, 'QQQ': 55})))
+ok('채권 ETF는 막힘', any('담을 수 없는 ETF' in x for x in errs2({**C3, 'CCC': 20, 'DDD': 20, 'SGOV': 10})))
+ok('레버리지 ETF는 막힘', errs2({**C3, 'CCC': 20, 'DDD': 20, 'TQQQ': 10}) != [])
+ok('적지 않은 회사는 여전히 막힘', any('S&P 500 밖' in x for x in errs2({**C3, 'CCC': 20, 'DDD': 20, 'YYY': 10})))
+ok('허락한 회사도 20%까지', any('20%를 넘음' in x for x in errs2({'AAA': 20, 'BBB': 20, 'CCC': 20, 'ZZZ': 40})))
+for bad_ in ({'etf': '잘못', 'names': ['ZZZ']}, {'etf': 40, 'names': '잘못'}, {'names': ['ZZZ', None]}, {'etf': 0}, {'etf': 101}, {'names': ['TQQQ']}, {'names': ['EDV']}, {'names': ['QQQ']}, ['글']):
+    ok(f'예외가 하나라도 틀리면 통째로 무효이고 계좌가 막힘 {bad_}', A.also({'also': bad_}) == (0, set()) and A.also_errors({'also': bad_}) and any('also' in x for x in errs2(W5, also=bad_)))
+ok('스페이스X는 회사로 확인됨', A.also({'also': {'names': ['SPCX', 'ANT']}}) == (0, {'SPCX', 'ANT'}))
+ok('상한을 낮추면 앞 비중도 막힘', A.us_errors({'QQQ': 40, 'AAA': 20}, {'also': {'etf': 40}}, SP) == [] and A.us_errors({'QQQ': 40, 'AAA': 20}, {'also': {'etf': 10}}, SP) == ['ETF의 합이 10%를 넘음'])
+ok('명단이 일부만 읽히면 없는 것으로 봄', A.full({'AAA'}) == set() and A.full(SP) == SP and A.full(['AAA'] * 9 + [None]) == set())
+ok('비중 검사도 온전한 명단으로만', A.us_errors({'QQQ': 100}, {'also': {'etf': 100}}, {'AAA'}) == ['S&P 500 명단을 읽지 못함'] and A.us_ok({}, {'AAA'}) == set())
+ok('상한은 100분의 1%까지만 적고 넘으면 막힘', A.also_errors({'also': {'etf': 39.9999995}}) and A.us_errors({'QQQ': 40.01, 'AAA': 20}, {'also': {'etf': 40}}, SP) != [])
+import companies as CO_
+get_ = CO_.get
+for what_, x_, want_ in (('모르면 아님', {'etf': None, 'industry': 'X'}, False), ('업종이 없으면 아님', {'etf': False, 'industry': ''}, False), ('업종 자리에 줄만 있으면 아님', {'etf': False, 'industry': '-'}, False), ('업종 자리에 탭만 있으면 아님', {'etf': False, 'industry': '\t'}, False), ('이름이 펀드면 아님', {'etf': False, 'industry': 'Asset Management', 'name': 'ABC Secured Lending Fund'}, False), ('회사', {'etf': False, 'industry': 'X', 'name': 'Abc Inc'}, True)):
+    CO_.get = lambda ts, x_=x_: {t: x_ for t in ts}
+    ok('개별 회사인가: ' + what_, A.is_company('ZQX') is want_)
+CO_.get = lambda ts: {t: {'etf': True, 'industry': 'X'} for t in ts}
+ok('ETF로 적혀 있으면 나스닥100 명단에 있어도 아님', A.is_company('AAPL') is False)
+CO_.get = get_
+ok('예외에 모르는 칸이 있으면 무효', A.also_errors({'also': {'etf': 50, 'namez': ['ZZZ']}}) and not A.also_errors({'also': {'etf': 50, 'src': {'by': '석스님'}}}))
+ok('같은 회사를 여러 모양으로 적어 명단을 채울 수 없음', A.full(['MSFT' + ' ' * i for i in range(481)]) == set())
+ok('소수 셋째 자리로도 상한을 못 넘음', A.us_errors({'QQQ': 40.004}, {'also': {'etf': 40}}, SP) != [] and A.us_errors({'QQQ': 13.4, 'SPY': 13.3, 'SMH': 13.3}, {'also': {'etf': 40}}, SP) == [])
+t_ = {'QQQ': 39.99, 'GOOG': 10.06, 'GOOGL': 9.94, 'AAPL': 15.01, 'MSFT': 15.0, 'NVDA': 10.0}
+ok('화면으로 나가는 비중이 검사한 비중과 같음', A.cents(t_) == t_ and A.cents({'a': 100 * .1 * 3}) == {'a': 30.0})
+SAFE_ = {k: {'src': '근거'} for k in ('S1', 'S2', 'S3')}
+KR_ = {'R1': 35.05, 'R2': 34.95, 'S1': 10.03, 'S2': 10.03, 'S3': 9.94}
+ok('안전자산의 근거가 사라지면 앞서 통과한 IRP 추천도 막힘', A.kr_errors(KR_, 'irp', SAFE_, dict.fromkeys(KR_, 'ㄱ')) == [] and '70%' in A.kr_errors(KR_, 'irp', {}, dict.fromkeys(KR_, 'ㄱ'))[0] and A.kr_errors(KR_, 'isa', {}, {}) != [])
+ok('명단은 티커의 모양인 것만 셈', A.full([f'!{i}' for i in range(500)]) == set() and A.names_in(['BRK.B', 'A', '', None, 'a b']) == {'BRK-B', 'A'})
+ok('오래된 명단은 쓰지 않음', A.listed(B.now().date()) and not A.listed('2020-01-01') and not A.listed(None))
+RV_ = {'verdict': '총평 한 문장', 'body': '두세 문장으로', 'good': [], 'weak': [{'t': '아쉬움'}], 'caution': [{'t': '주의'}], 'check': [], 'do': []}
+for say_ in ('TQQQ를 지금 추가 매수하세요.', '비중을 줄이시는 것이 좋습니다.', '반도체를 더 담으세요.', '지금은 팔아야 합니다.', '지금이 살 때입니다.', '일부 매도를 권합니다.'):
+    ok('총평에 사고팔라는 말은 못 씀: ' + say_, A.advice_errors({**RV_, 'body': say_}) and A.advice_errors({**RV_, 'weak': [{'t': say_}]}))
+for say_ in ('구글은 검색 광고의 비중이 큽니다.', '회사가 자사주를 사들이는 속도가 줄었습니다.', '주가가 1년 최고가에서 20% 떨어졌습니다. 이익 전망은 그대로입니다.', '투자한 돈이 매출로 돌아오는지 2월 실적에서 봅니다.', '기관이 많이 산 종목이라 한꺼번에 팔릴 때 흔들림이 큽니다.'):
+    ok('사실을 적은 글은 막지 않음: ' + say_, A.advice_errors({**RV_, 'body': say_}) == [])
+with tempfile.TemporaryDirectory() as d_:
+    ok('약정 폴더가 통째로 없어도 멈춤', '멈춰 있어' in A.unpledged(d_, 'a1', NOW))
+    os.makedirs(d_ + '/wealth/why')
+    os.makedirs(d_ + '/wealth/turn')
+    ok('약정을 잰 기록이 없으면 멈춤', '멈춰 있어' in A.unpledged(d_, 'a1', NOW))
+    for h_, row_, want_ in ((1, {}, ''), (4, {}, '멈춰 있어'), (-1, {}, '멈춰 있어'), (1, {'blind': True}, '비어 있어'), (1, {'blind': True, 'handled': {'by': 'x'}}, ''), (1, {'blind': True, 'accounts': ['a2']}, '')):
+        json.dump({'v': 2, 'at': (NOW - dt.timedelta(hours=h_)).isoformat(), 'rows': [{'accounts': ['a1'], **row_}], 'bad': []}, open(d_ + '/wealth/turn/pledge_state.json', 'w'))
+        got_ = A.unpledged(d_, 'a1', NOW)
+        ok(f'약정 감시와 매수 안내 {h_} {row_}', want_ in got_ if want_ else got_ == '', got_)
+    st_ = lambda **k: json.dump({'v': 2, 'at': NOW.isoformat(), 'rows': [], 'bad': [], **k}, open(d_ + '/wealth/turn/pledge_state.json', 'w'))   # noqa: E731
+    st_(bad=[{'ticker': 'AAA', 'blind': True, 'accounts': ['a1']}])
+    ok('깨진 약정 파일도 그 종목을 든 계좌만 멈춤', '비어 있어' in A.unpledged(d_, 'a1', NOW) and A.unpledged(d_, 'a2', NOW) == '')
+    st_(v=1)
+    ok('앞 모양의 상태는 믿지 않음', '멈춰 있어' in A.unpledged(d_, 'a1', NOW))
+    st_()
+    B.append_jsonl(d_ + '/wealth/turn/pledge_hits.jsonl', {'hit': 'h1', 'id': 'p', 'ticker': 'AAA', 'at': '2026-12-20T10:00+09:00', 'accounts': ['a1']})
+    ok('닿았는데 회의 줄에 아직 없으면 멈춤', '닿은 종목' in A.unpledged(d_, 'a1', NOW) and A.unpledged(d_, 'a1', NOW, {'a1|pledge:h1': {}}) == '' and A.unpledged(d_, 'a2', NOW) == '')
+    open(d_ + '/wealth/turn/pledge_hits.jsonl', 'a').write('{깨짐\n')
+    ok('닿은 기록이 깨지면 모두 멈춤', '멈춰 있어' in A.unpledged(d_, 'a2', NOW))
+ok('예외의 모양이 다르면 예외 없음', A.also({'also': {'etf': '50', 'names': 'ZZZ'}}) == (0, set()) and A.also({}) == (0, set()))
+ok('명단을 못 읽으면 예외도 없음', A.us_ok({'also': ALSO}, set()) == set() and {'ZZZ', 'QQQ', 'AAA'} <= A.us_ok({'also': ALSO}, SP))
 blocked('미국 계좌에 ETF는 막힘', 'ETF가 들어', J({**dict.fromkeys(('AAA', 'BBB', 'CCC', 'DDD'), 20), 'SPY': 20}))
 blocked('주식 종류만 다른 같은 회사는 합쳐서 셈', '20%를 넘음', J({**dict.fromkeys(('AAA', 'BBB', 'CCC'), 20), 'GOOG': 20, 'GOOGL': 20}))
 AT = [{'on': '2026-12-14', 'test': 'below200', 'k': 0.7}]
@@ -231,6 +310,8 @@ ok('배당을 되돌린 주가로 현금 비중을 어그러뜨리지 않음', a
 A.sp500 = lambda: SP
 # 처음부터 끝까지: 전액 현금 계좌가 추천대로 산 경우 → 같이 가는 중
 L = tempfile.mkdtemp()
+A.PLEDGE_H = 24 * 400      # 약정을 재는 일이 멈췄을 때는 위에서 봤음
+B.write(L + '/wealth/turn/pledge_state.json', {'v': 2, 'at': '2026-12-01T00:00:00+09:00', 'rows': [], 'bad': []})
 
 
 def wr(f, o):
@@ -317,7 +398,7 @@ ok('국내 장이 쉬는 날에도 미국 거래일은 한 칸', '2026-12-31' in
 world({'AAA': 2_000_000})
 wr('acct/log.jsonl', '')
 wr('acct/purpose.json', {'accounts': {a: {'kind': 'us', 'line': '시험', 'items': ITEMS} for a in ('a1', 'a2')}})
-jj = {**J(W5), 'account': 'a1', 'at': '2026-12-14T11:00+09:00'}
+jj = {**J(W5), 'account': 'a1', 'at': '2026-12-14T11:00+09:00', 'fp': A.held_now(L, 'a1')[0]}
 wr('judgments/a1/20261214-1300.json', jj)
 new, held = A.sync(L, B.HUB, NOW)
 ok('회의를 거치지 않은 판단은 기록하지 않음', new == [] and '회의를 거치지 않은 판단' in held['a1']['why'], held)
@@ -339,9 +420,102 @@ for name, word, x, k in (('다른 계좌의 판단은 넣어도 막힘', '다른
 ok('이유를 적으면 늦은 날도 됨', len(allowed({**jj, 'buy_day': '2026-12-17'}, day_why='석스님이 그날 환전해 사신다고 하심')[0]) == 1)
 wr('judgments/a1/20261214-1300.json', jj)
 wr('judgments/a2/20261214-1300.json', '{"target": [')
+w_ = B.load(L + '/wealth/db/holdings.json')
+for x_, what_ in ((None, '파일이 없음'), ({'accounts': {'a1': {'cash': {}}}}, '보유 칸이 없음'), ({'accounts': {'a1': {'holdings': [{'ticker': 'AAA', 'qty': '두 주'}]}}}, '수량이 글자'),
+                  *(({'accounts': {'a1': {'holdings': [{'ticker': 'AAA', 'qty': 10}, y_]}}}, f'이상한 줄 {y_}') for y_ in ({'ticker': 'AAA', 'qty': -3}, {'ticker': 'AAA', 'qty': -10}, {'ticker': 'BBB'}, {'ticker': 'BBB', 'qty': None}, {'ticker': 'BBB', 'qty': 'nan'}))):
+    os.remove(L + '/wealth/db/holdings.json') if x_ is None else wr('db/holdings.json', x_)
+    n_, h_ = A.sync(L, B.HUB, NOW)
+    ok(f'보유를 모르면 추천을 기록하지 않음({what_})', n_ == [] and '읽지 못해 기록하지' in h_['a1']['why'][0] and not A.read_log(L)[0], h_)
+for x_, w2_ in (([], {}), ([{'ticker': 'AAA', 'qty': '0'}, {'ticker': 'BBB', 'qty': '2'}], {'BBB': 2.0})):
+    wr('db/holdings.json', {'accounts': {'a1': {'holdings': x_}}})
+    ok(f'판단한 뒤 보유가 바뀌었으면 기록하지 않음 {w2_}', '지금 보유가 다름' in A.sync(L, B.HUB, NOW, dry=True)[1]['a1']['why'][0])
+    ok(f'정한 때의 보유를 함께 적음 {w2_}', allowed({**jj, 'fp': A.held_now(L, 'a1')[0]})[0][0]['own'] == w2_)
+wr('db/holdings.json', w_)
+wr('judgments/a1/20261214-1300.json', jj)
+hq_ = {'val': 1, 'state': '대기', 'when': 'now', 'found': '2026-12-14T10:00+09:00', 'sig': {'key': 'hold', 'vid': 'v1'}}
+wr('acct/queue.json', {'items': {'a1|purpose': {**hq_, 'state': '끝'}, 'a2|purpose': {**hq_, 'state': '끝'}, 'a1|hold': hq_}})
+ok('읽지 않은 보유 변화가 있으면 기록하지 않음', '읽지 않은 보유 변화' in str(A.sync(L, B.HUB, NOW, dry=True)[1]['a1']['why']), A.sync(L, B.HUB, NOW, dry=True))
+ok('읽었다고 적으면 기록', len(allowed(jj, saw=[['hold', 'v1']])[0]) == 1)
+os.remove(A.pj(L, 'queue.json'))
 new, held = A.sync(L, B.HUB, NOW)
 ok('깨진 파일은 그 계좌만 멈춤', [r['account'] for r in new] == ['a1'] and '읽지 못함' in held['a2']['why'][0] and new[0]['cut'].startswith('2026-12-14T11:00'), held)
 ok('같은 판단을 두 번 기록하지 않음', A.sync(L, B.HUB, NOW)[0] == [] and len(A.read_log(L)[0]) == 1)
+ja_ = {**jj, 'at': '2026-12-14T11:20+09:00', 'cause': {'kind': '정기 회의', 'line': '다시 보고 그대로 둠', 'num': '3', 'src': '시험'}}
+wr('judgments/a1/20261214-1310.json', ja_)
+ok('비중이 같은 판단은 저절로 기록하지 않음', A.sync(L, B.HUB, NOW, dry=True)[0] == [])
+B.append_jsonl(A.pj(L, 'allow.jsonl'), {'jid': 'a1/20261214-1310.json', 'jsha': A.digest(ja_)})
+ok('협의체가 그대로 두기로 해 넣으면 비중이 같아도 기록', len(A.sync(L, B.HUB, NOW, dry=True)[0]) == 1, A.sync(L, B.HUB, NOW, dry=True))
+aa_ = {**ja_, 'alt': [{'on': '2026-12-18', 'test': 'below200', 'k': 0.7}]}
+wr('judgments/a1/20261214-1310.json', aa_)
+B.append_jsonl(A.pj(L, 'allow.jsonl'), {'jid': 'a1/20261214-1310.json', 'jsha': A.digest(aa_)})
+ok('줄어든 뒤 같은 원안과 조건을 다시 넣어도 100%로 돌아가지 않음(조건은 첫 추천에만)', A.sync(L, B.HUB, NOW, dry=True)[0] == [] and '첫 추천에만' in str(A.sync(L, B.HUB, NOW, dry=True)[1]['a1']['why']))
+os.remove(L + '/wealth/judgments/a1/20261214-1310.json')
+# 가진 종목에 대한 조언
+REV = {'verdict': '반도체에 쏠려 있습니다', 'body': '세 종목이 같은 때에 오르내립니다', 'good': [{'t': '이익이 빠르게 늠', 'on': ['AAA']}], 'weak': [{'t': '한 산업에 몰림'}], 'caution': [{'t': '실적 발표'}], 'check': [], 'do': [{'t': '새 돈은 다른 산업에'}]}
+ok('조언의 모양', A.advice_errors(REV) == [] and A.advice_errors({**REV, 'weak': []}) and A.advice_errors({**REV, 'do': ['글']}) and A.advice_errors(None))
+hold = lambda q: wr('db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': 'AAA', 'qty': q}]}}})   # noqa: E731
+H9 = tempfile.mkdtemp()
+fact = lambda *f: B.write(H9 + '/core/share/facts.json', {'facts': list(f)})   # noqa: E731
+mine_ = []
+adv = lambda d=15, **k: A.advice(L, H9, 'a1', k.pop('kept', []), dt.datetime(2026, 12, d, 12, 0, tzinfo=B.KST), mine_, **k)   # noqa: E731
+fact()
+hold(0)
+ok('현금뿐이면 조언이 없음', adv() == {'state': '없음'}, adv())
+hold(3)
+ok('조언이 아직 없음', adv() == {'state': '아직'}, adv())
+rj = {**jj, 'at': '2026-12-14T11:30+09:00', 'review': REV, 'fp': A.held_now(L, 'a1')[0]}
+wr('judgments/a1/20261214-1330.json', rj)
+ok('추천으로 기록되지 않은 판단의 조언은 싣지 않음', adv() == {'state': '아직'})
+rr = {'n': 1, 'id': 'zz', 'jid': 'a1/20261214-1330.json', 'jsha': A.digest(rj), 'logged': '2026-12-14T11:40:00+09:00'}
+wr('acct/judged/zz.json', {**rj, 'headline': '고침'})
+mine_.append(rr)
+ok('기록과 다른 사본의 조언도 싣지 않음', adv() == {'state': '아직'})
+wr('acct/judged/zz.json', rj)
+ok('보유가 같으면 조언을 보이되 사람이 쓴 권고안은 보내지 않음', adv()['stale'] is False and adv()['do'] == [] and adv()['weak'] == REV['weak'], adv())
+mine_.append({'n': 2, 'id': 'yy', 'jid': 'a1/20261214-1500.json', 'jsha': 'x', 'logged': rr['logged']})
+ok('같은 초에 새 추천이 나와도 앞 조언은 낡음', adv()['stale'] and '새로 정해' in adv()['why'][0])
+mine_.pop()
+k_ = [{'account': 'a1', 'rec_n': 1, 'at': '2026-12-14T21:00:00+09:00', 'review': {**REV, 'fp': rj['fp'], 'seen': '2026-12-14T19:00:00+09:00'}}]
+fact({'kind': 'earn', 'on': 'AAA', 'state': '발표됨', 'in_at': '2026-12-14T20:00+09:00'})
+ok('회의가 자료를 본 뒤에 나온 실적은 못 본 것으로 침', '실적' in adv(kept=k_)['why'][0])
+fact()
+ok('열흘이 지나면 낡음', adv(26)['stale'])
+aft_ = {**rj, 'review_after': {**REV, 'verdict': '산 뒤의 총평'}}
+wr('acct/judged/zz.json', aft_)
+rr['jsha'] = A.digest(aft_)
+hold(5)
+ok('추천대로 다 사면 미리 적어 둔 총평이 바로 새 보유 기준으로 보임', adv(done=True)['verdict'] == '산 뒤의 총평' and not adv(done=True)['stale'], adv(done=True))
+r_ = {'id': 'r1', 'market': 'US', 'buy_day': '2026-12-11'}
+g_ = lambda *v: {'cash': 1, 'rows': [{'t': t, 'now': n, 'diff': d} for t, n, d in v]}   # noqa: E731
+w_, t_ = {'AAA': .98, 'BBB': .02}, NOW
+ok('작은 몫이라도 아직 안 산 종목이 있거나 추천 밖의 종목이 있으면 다 산 것이 아님', not A.all_bought(r_, w_, g_(('AAA', 100, 2), ('BBB', 0, -2)), 'f', None, t_) and not A.all_bought(r_, w_, g_(('AAA', 96, -2), ('BBB', 2, 0), ('CCC', 2, 2)), 'f', None, t_))
+ok('다 산 뒤에는 주가만 움직여도 다 산 것, 수량이 바뀌면 다시 셈', A.all_bought(r_, w_, g_(('AAA', 98, 0), ('BBB', 2, 0)), 'f', None, t_) and A.all_bought(r_, w_, g_(('AAA', 90, -8), ('BBB', 10, 8)), 'f', ('r1', 'f'), t_) and not A.all_bought(r_, w_, g_(('AAA', 90, -8), ('BBB', 10, 8)), 'g', ('r1', 'f'), t_))
+ok('추천과 다르면 앞 총평이 낡았다고 보임', adv()['verdict'] == REV['verdict'] and any('보유' in x for x in adv()['why']))
+ok('산 뒤의 총평도 모양을 갖춰야 함', any('추천대로 산 뒤의' in x for x in errs(J(W5, review_after={**REV, 'weak': []}))))
+hold(3)
+far_ = {**rj, 'review': {**REV, 'seen': '2026-12-31T09:00:00+09:00'}}
+wr('acct/judged/zz.json', far_)
+rr['jsha'] = A.digest(far_)
+fact({'kind': 'earn', 'on': 'AAA', 'state': '발표됨', 'in_at': '2026-12-14T20:00+09:00'})
+ok('회의 밖 판단이 적은 본 때(seen)는 믿지 않음', '실적' in adv()['why'][0] and any('열흘' in y or '10일' in y for y in adv(26)['why']), adv(26))
+wr('acct/judged/zz.json', rj)
+rr['jsha'] = A.digest(rj)
+ok('앞날에 봤다고 적힌 회의 기록은 낡은 것', adv(kept=[{**k_[0], 'review': {**k_[0]['review'], 'seen': '2026-12-31T09:00:00+09:00'}}])['stale'])
+fact({'kind': 'earn', 'on': 'AAA', 'state': '발표됨', 'in_at': '2026-12-14T20:00+09:00'})
+ok('담은 회사의 실적이 나오면 낡음', '실적' in adv()['why'][0])
+fact({'kind': 'earn', 'on': 'BBB', 'state': '발표됨', 'in_at': '2026-12-14T20:00+09:00'})
+ok('갖지 않은 회사의 실적은 상관없음', not adv()['stale'])
+hold(4)
+ok('추천을 정할 때의 보유를 적고, 장부를 못 읽으면 빈 것으로 적지 않음', A.own_qty(L, 'a1') == {'AAA': 4} and A.own_qty(L, '없는 계좌') is None and A.own_qty(L + '/없음', 'a1') is None, A.own_qty(L, 'a1'))
+ok('보유가 바뀌면 낡음', adv()['stale'] and adv()['weak'] == REV['weak'])
+B.write(A.pj(L, 'sv.json'), {'accounts': {'a1': {'rec': {}, 'advice': {'state': '있음', 'stale': False, 'why': [], 'do': REV['do']}}, 'a2': {'rec': {}, 'advice': {'state': '있음', 'why': 1, 'do': REV['do']}}, 'a3': 3}})
+A.stop_view(A.pj(L, 'sv.json'), '고장', NOW)
+x = B.load(A.pj(L, 'sv.json'))['accounts']['a1']['advice']
+y = B.load(A.pj(L, 'sv.json'))['accounts']['a2']
+ok('화면을 못 만들면 권고안도 멈추고, 앞 자료가 깨져 있어도 멈춤을 적음', x['stale'] and x['do'] == [] and x['why'] and y['rec']['stop'] and y['advice']['do'] == [])
+os.remove(A.pj(L, 'sv.json'))
+os.remove(A.pj(L, 'judged', 'zz.json'))
+os.remove(os.path.join(L, 'wealth', 'judgments', 'a1', '20261214-1330.json'))
 ALT = {'id': 'z', 'alt': [{'on': '2026-12-11', 'test': 'below200', 'k': 0.7}], 'rows': [{'t': 'AAA', 'w': 100}]}
 ok('조건의 결과를 모르면 비중을 정하지 않음', A.weights(ALT, {}) is None)
 A.settle_alts(L, [ALT], {'2026-12-11': (90, 95, 100)})
@@ -372,7 +546,6 @@ ok('조건에 걸려 덜 산 것을 기준으로 절반을 셈', c['base']['rows
 A.read_alts = lambda L, log: ({}, True)
 ok('조건의 결과를 모르면 바꾸지 못함', '아직 없어' in A.errors(J(W5), **A.check_for(L, B.HUB, 'a1', {'accounts': {'a1': {'kind': 'us', 'items': ITEMS}}}, LG, dt.datetime(2026, 12, 16, tzinfo=B.KST), SP))[0])
 A.read_alts = keep
-ok('한 자리로 줄여도 합은 100', abs(sum(A.tenths({**dict.fromkeys('abcd', 16.67), 'e': 16.66, 'f': 16.66}).values()) - 100) < 1e-9 and A.tenths({'a': 99.95, 'b': 0.05})['b'] in (0.0, 0.1))
 H = tempfile.mkdtemp()
 ok('문 파일이 없으면 멈춘 것으로 봄', A.paused(H))
 os.makedirs(H + '/core/wealth')
@@ -434,11 +607,17 @@ for x in ({'accounts': {'a1': None}}, {'accounts': {'a1': {'rec': {'id': 'a1-x',
 os.remove(A.pj(L, 'view.json'))
 for x in (set(), SP - {'AAA'}):
     A.sp500 = lambda: x
-    ok('명단에서 추천 종목을 확인하지 못하면 멈춤', '명단' in A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR)['accounts']['a1']['rec']['stop_why'])
+    ok('명단에서 추천 종목을 확인하지 못하면 멈춤', '담을 수 있는 범위' in A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR)['accounts']['a1']['rec']['stop_why'])
 A.sp500 = lambda: SP
 late = lambda t, n=1: {**BR, t: {d: x for d, x in BR[t].items() if d < A.shift('2026-12-15', 'US', 1 - n)}}   # noqa: E731
 at7 = lambda br, d=16, **k: A.build(L, B.HUB, now=hh(7, 0, d), bars=br, **k)['accounts']['a1']['rec']   # noqa: E731
 ok('시세가 다 있으면 보여 드림', not at7(BR)['stop'])
+m_, A.holdings_mark = A.holdings_mark, lambda L: ''
+ok('보유 장부의 지문을 못 읽으면 그 계좌를 멈춤', at7(BR)['stop'])
+i_ = iter(range(99))
+A.holdings_mark = lambda L: str(next(i_))
+ok('장부가 계속 바뀌면 멈춤', at7(BR)['stop'])
+A.holdings_mark = m_
 v = at7(BR)
 ok('사는 날이 지났으면 지금 주문할 장의 날짜와 끝나는 때를 냄', (v['buy_day'], v['order_day'], v['order_close'][:16]) == ('2026-12-14', '2026-12-16', '2026-12-17T06:00'), v)
 ok('장이 끝나자마자 종가가 없으면 멈춤', A.build(L, B.HUB, now=hh(6, 5, 16), bars=late('AAA'))['accounts']['a1']['rec']['stop'])

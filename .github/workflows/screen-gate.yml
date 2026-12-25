@@ -19,6 +19,9 @@ on:
       - "fund/*.js"
       - "regime/*.html"
       - "brief/**"
+      - "map/*.html"
+      - "map/*.js"
+      - "map/*.css"
       - ".github/workflows/screen-gate.yml"
   push:
     branches: [main]
@@ -44,7 +47,8 @@ permissions:
   pull-requests: write
 concurrency:
   group: screen-gate-${{ github.event_name == 'pull_request' && github.ref || github.event_name }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+  # main의 검사는 끝까지 둔다. 푸시가 잦은 시간에 서로 끊으면 아무 앱도 통과 표를 받지 못한다(2026-12-25 08:46~09:00에 네 번 끊김)
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   WATCH: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.allow == '') }}
 jobs:

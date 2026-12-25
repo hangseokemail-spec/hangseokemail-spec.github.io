@@ -54,6 +54,20 @@ def test_crash(tmp):
     open(os.path.join(f.out, 'moves_last.json'), 'w').write(keep)
     d, new = M.run(tmp, out=f.out, ver=f.ver)
     assert new == [] and len(d['moves']) == 1
+    keep = open(os.path.join(f.out, 'moves.json')).read()
+    assert len(f.step('2026-12-24', fund={'AAA': UP})) == 1
+    open(os.path.join(f.out, 'moves.json'), 'w').write(keep)           # 견준 상태는 적었는데 줄을 못 적고 멈춘 때
+    f.step('2026-12-25', fund={'AAA': UP})
+    assert [(m['n'], m['to']['k']) for m in f.d['moves']] == [(1, '사지 마세요'), (2, '사세요')], '빠진 줄을 되찾는다'
+    for day, x in (('2026-12-26', DOWN), ('2026-12-27', UP)):               # 두 번 이어서 못 적어도 첫 줄까지 되찾는다
+        if day == '2026-12-26':
+            keep = open(os.path.join(f.out, 'moves.json')).read()
+        f.step(day, fund={'AAA': x})
+        open(os.path.join(f.out, 'moves.json'), 'w').write(keep)
+    f.step('2026-12-28')
+    assert [m['n'] for m in f.d['moves']] == [1, 2, 3, 4]
+    old = M.aged({'made': 'x', 'apps': {'a': {'ok': True, 'state': '정상', 'until': '2026-12-24T06:00+09:00'}}}, '2026-12-25T06:00:00+09:00')
+    assert not old['apps']['a']['ok'], '게시판이 멈추면 읽을 때 정상이 아니라고 본다'
 
 
 def test_words(tmp):
@@ -115,7 +129,7 @@ def test_radar(tmp):
     """새 실적 콜만. 묵은 콜이 뒤늦게 들어온 것은 세지 않는다"""
     f = Feed(tmp)
     f.step('2026-12-23', radar={'AAA': (None, '2026-09-20')})
-    B.write(os.path.join(f.out, 'facts.json'), {'facts': [{'id': 'earn:CCC:FY27Q1', 'kind': 'earn', 'on': 'CCC', 'day': '2026-12-24'}, {'id': 'earn:CCC:FY26Q4', 'kind': 'earn', 'on': 'CCC', 'day': '2026-09-24'}]})
+    B.write(os.path.join(f.out, 'facts.json'), {'facts': [{'id': 'earn:CCC:FY27Q1', 'kind': 'earn', 'on': 'CCC', 'state': '발표됨', 'day': '2026-12-24'}, {'id': 'earn:CCC:FY26Q4', 'kind': 'earn', 'on': 'CCC', 'state': '발표됨', 'day': '2026-09-24'}, {'id': 'earn:CCC:FY27Q2', 'kind': 'earn', 'on': 'CCC', 'state': '예정', 'day': '2026-12-24'}]})
     got = f.step('2026-12-25', radar={'AAA': (None, '2026-09-20'), 'BBB': (None, '2026-08-01'), 'CCC': (None, '2026-12-24')})
     assert [(m['on'], m['from'], m['fact']) for m in got] == [('CCC', None, 'earn:CCC:FY27Q1')]
 

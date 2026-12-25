@@ -1,4 +1,19 @@
 {
  "about": "늦게 온 수치를 낸 판에 다시 채운 기록(core/tools/fresh_propagate.py)",
- "runs": []
+ "runs": [
+  {
+   "at": "08:57",
+   "kind": "wind",
+   "app": "증시 풍향계",
+   "changes": [
+    {
+     "what": "달러인덱스",
+     "from": 106.112,
+     "to": 106.064
+    }
+   ],
+   "date_us": "2026-12-24",
+   "what": "달러인덱스 굳은 값"
+  }
+ ]
 }

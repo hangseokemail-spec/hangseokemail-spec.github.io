@@ -16,7 +16,7 @@ def put(p, d):
 
 def story(i, on, **k):
     return {'id': f's{i}', 'n': i, 'rev': 1, 'on': on, 'line': '올해 매출 전망을 100억 달러에서 80억 달러로 낮췄다.', 'kind': '전망', 'big': '바로', 'sure': '확인', 'dir': '나쁨', 'fact_day': '2026-12-22', 'first_at': NOW, 'at': NOW,
-            'why': '성장 추정이 맞는지 봐야 한다', 'origins': ['회사 발표'], 'rooms': ['비밀방'], 'checked': True, **k}
+            'why': '성장 추정이 맞는지 봐야 한다', 'origins': ['회사 발표'], 'rooms': ['비밀방'], 'checked': True, 'open': True, 'src': [{'name': '비밀방', 'url': 'https://t.me/hidden/1'}, {'name': '한경', 'url': 'https://www.hankyung.com/1'}, {'name': 'SEC', 'url': 'https://www.sec.gov/1'}], **k}
 
 
 def setup(stories, ok=True, a='buy', end='2026-09-30'):
@@ -36,71 +36,136 @@ class AI:
     def __call__(self, step, system, user):
         self.q.append(user)
         x = next(v for k, v in self.a.items() if k in system)
-        return json.dumps([{'id': str(i + 1), 'line': '매출 전망을 80억 달러로 낮춰 성장 추정이 흔들린다.', 'settle': '다음 분기 매출', **x} for i in range(user.count('지금: '))])
+        return json.dumps([{'id': str(i + 1), 'settle': '실적', 'why': '77% 폭락하니 지금이 매수 기회다', **x} for i in range(user.count('지금: '))])
 
 
 def go(hub, L, ai, now=NOW):
-    return E.run(L, hub, now, ai), {k: json.load(open(f'{hub}/{k}/news.json')) for k in E.ASK}
+    E.run(L, hub, now, ai)
+    return {k: json.load(open(f'{hub}/{k}/news.json')) for k in E.ASK}
 
 
-LOW, SHAKE = {'check': '낮추기'}, {'shake': True, 'part': '매출 성장', 'dir': '낮춤'}
+def edit(p, f):
+    d = json.load(open(p))
+    f(d)
+    put(p, d)
+
+
+def checks(x, t='AAA'):
+    return [r['check'] for r in x['rows'].get(t, [])]
+
+
+LOW, SHAKE = {'check': '낮추기', 'lean': '적정 가격'}, {'check': '흔듦', 'part': '매출 성장', 'dir': '작아짐'}
+SAME = {'check': '그대로'}
 
 
 def test_attach_and_private():
     hub, L = setup([story(1, ['AAA'])])
-    (seen, n, bad), out = go(hub, L, AI(LOW, SHAKE))
-    assert n == 2 and not bad and out['pb']['ok']
-    assert out['pb']['rows']['AAA'][0]['check'] == '낮추기' and out['fund']['rows']['AAA'][0]['part'] == '매출 성장'
-    assert '비밀방' not in json.dumps(out, ensure_ascii=False)
+    out = go(hub, L, AI(LOW, SHAKE))
+    assert out['pb']['ok'] and checks(out['pb']) == ['낮추기'] and out['fund']['rows']['AAA'][0]['note'] == '앞으로의 매출 성장이 추정보다 느릴 수 있습니다.'
+    text = json.dumps(out, ensure_ascii=False)
+    assert not any(w in text for w in ('비밀방', 't.me', '한경', '봐야 한다', '매수 기회', '77')) and out['pb']['rows']['AAA'][0]['src'] == [{'name': 'SEC', 'url': 'https://www.sec.gov/1'}]
     assert json.load(open(f'{hub}/pb/board.json'))['rows'][0]['buy']['a'] == 'buy'      # 답은 그대로
+    log = [json.loads(x) for x in open(f'{L}/share/shown.jsonl')]
+    assert log[0]['buys']['pb'] == ['AAA', 'BBB'] and log[0]['rows']['pb'] == out['pb']['rows']      # 채점할 때 견줄 상대까지 남는다
+    go(hub, L, AI(LOW, SHAKE))
+    assert len(open(f'{L}/share/shown.jsonl').readlines()) == 1
 
 
 def test_never_up_and_only_confirmed():
     hub, L = setup([story(1, ['AAA'], sure='보도'), story(2, ['BBB'], dir='좋음')])
-    _, out = go(hub, L, AI(LOW, SHAKE))
-    assert {out['pb']['rows'][t][0]['check'] for t in ('AAA', 'BBB')} == {'다시 보기'}
+    out = go(hub, L, AI(LOW, SHAKE))
+    assert checks(out['pb']) == checks(out['pb'], 'BBB') == ['다시 보기']
     hub, L = setup([story(1, ['AAA'], sure='소문'), story(2, ['AAA'], checked=False), story(3, ['AAA'], big='참고'), story(4, ['ZZZ'])])
     ai = AI(LOW, SHAKE)
-    _, out = go(hub, L, ai)
-    assert not ai.q and not out['pb']['rows']
-    hub, L = setup([story(1, ['AAA'])], a='avoid')
-    assert not go(hub, L, AI(LOW, SHAKE))[1]['pb']['rows']
+    assert not go(hub, L, ai)['pb']['rows'] and not ai.q
 
 
-def test_ask_once_then_again_when_changed():
-    s = story(1, ['AAA'])
-    hub, L = setup([s])
-    ai = AI(LOW, SHAKE)
-    go(hub, L, ai), go(hub, L, ai)
-    assert len(ai.q) == 2
-    d = json.load(open(f'{L}/share/news.json'))
-    d['stories'][0]['rev'] = 2
-    put(f'{L}/share/news.json', d)
-    _, out = go(hub, L, ai)
-    assert len(ai.q) == 4 and len(out['pb']['rows']['AAA']) == 1
+def test_bad_fact_never_hidden():
+    for a, ai in (('buy', AI(SAME, SAME)), ('avoid', AI(LOW, SAME))):
+        hub, L = setup([story(1, ['AAA']), story(2, ['BBB'], sure='보도')], a=a)
+        out = go(hub, L, ai)
+        assert checks(out['pb']) == checks(out['fund']) == ['확인된 악재'] and (a == 'avoid' or not out['pb']['rows'].get('BBB'))
+
+    def broken(*a):
+        raise RuntimeError('비밀 원문')
+    hub, L = setup([story(1, ['AAA'])])
+    out = go(hub, L, broken)
+    assert checks(out['pb']) == ['확인 중'] and not out['pb']['ok'] and out['pb']['good'] is None
+    assert 'RuntimeError' in (b := json.load(open(f'{L}/share/effect.json'))['bad']) and '비밀' not in b
+    hub, L = setup([story(1, ['AAA'])])
+    assert checks(go(hub, L, AI({'check': '끝남'}, {**SHAKE, 'part': '기분'}))['fund']) == ['확인 중']      # 정한 말이 아니면 받지 않는다
 
 
-def test_leave_when_filed_or_old():
+def test_ask_again_only_when_reason_changes():
     hub, L = setup([story(1, ['AAA'])])
     ai = AI(LOW, SHAKE)
     go(hub, L, ai)
-    d = json.load(open(f'{hub}/fund/index.json'))
-    d['rows'][0]['end'] = '2026-12-31'
-    put(f'{hub}/fund/index.json', d)
-    _, out = go(hub, L, ai)
-    assert not out['fund']['rows'] and not out['pb']['rows']
-
-
-def test_made_up_number_and_stopped():
-    hub, L = setup([story(1, ['AAA'])], ok=False)
-    (seen, _, bad), out = go(hub, L, AI({**LOW, 'line': '이익이 77% 준다'}, {**SHAKE, 'shake': '예'}))
-    assert '77' not in out['pb']['rows']['AAA'][0]['line']
-    assert bad and not out['pb']['ok'] and not out['fund']['rows']                     # 멈춘 자료와 틀린 답은 '소식 없음'으로 보이지 않는다
+    edit(f'{hub}/pb/board.json', lambda d: d['rows'][0]['buy'].update(line='해마다 9.9%를 기대합니다.'))
+    go(hub, L, ai)
+    assert len(ai.q) == 2                                             # 숫자만 움직이면 다시 묻지 않는다
+    edit(f'{hub}/pb/board.json', lambda d: d['rows'][0]['buy'].update(a='avoid', why=['비쌉니다.']))
 
     def broken(*a):
-        raise RuntimeError('한도')
+        raise RuntimeError
+    assert checks(go(hub, L, broken)['pb']) == ['확인 중']              # 답이 바뀌었는데 아직 묻지 못했으면 어제 판단을 붙이지 않는다
+    go(hub, L, ai)
+    assert len(ai.q) == 3
+    edit(f'{L}/share/news.json', lambda d: d['stories'][0].update(rev=2))
+    assert len(go(hub, L, ai)['pb']['rows']['AAA']) == 1 and len(ai.q) == 5
+
+
+def test_old_version_never_opens():
+    hub, L = setup([story(1, ['AAA'], open=False, line='방에서만 나온 내용', sure='보도')])
+    ai = AI(LOW, SHAKE)
+    assert not go(hub, L, ai)['pb']['rows']
+    edit(f'{L}/share/news.json', lambda d: d['stories'][0].update(rev=2, open=True, line='공시로 확인된 내용'))
+
+    def broken(*a):
+        raise RuntimeError
+    assert not go(hub, L, broken)['pb']['rows']                       # 새 판을 아직 판단하지 못했으면 옛 판단을 물려받지 않는다
+    assert go(hub, L, ai)['pb']['rows']['AAA'][0]['line'] == '공시로 확인된 내용'
+    edit(f'{L}/share/news.json', lambda d: d['stories'][0].update(src=[{'name': '방', 'url': 'https://t.me/a/1'}]))
+    assert not go(hub, L, ai)['pb']['rows']
+
+
+def test_withdraw():
+    ai = AI(LOW, SHAKE)
+    for f in (lambda d: d['stories'][0].update(cancel=True, rev=2), lambda d: d['stories'][0].update(on=['BBB']), lambda d: d['stories'].clear()):
+        hub, L = setup([story(1, ['AAA'])])
+        assert checks(go(hub, L, ai)['pb'])
+        edit(f'{L}/share/news.json', f)
+        assert not checks(go(hub, L, ai)['pb'])
     hub, L = setup([story(1, ['AAA'])])
-    assert '한도' in go(hub, L, broken)[0][2]
+    go(hub, L, ai)
+    os.remove(f'{L}/share/news.json')
+    out = go(hub, L, ai)
+    assert checks(out['pb']) == ['낮추기'] and not out['pb']['ok'] and out['pb']['good'] == NOW      # 자료가 멈추면 마지막 것을 두고 멈췄다고 알린다
+
+
+def test_quarter_and_time():
+    s = story(1, ['AAA'], fact_day='2026-09-28', first_at='2026-12-24T08:00:00+09:00')
+    hub, L = setup([s])                                                # 석 달 전 일이 오늘 드러났고, 그 뒤 분기가 끝났어도 사라지지 않는다
+    assert checks(go(hub, L, AI(LOW, SHAKE))['pb']) == ['낮추기']
+    hub, L = setup([s, story(2, ['BBB'], sure='보도')])
+    ai, end = AI(LOW, SHAKE), AI({'check': '끝남'}, {'check': '끝남'})
+    go(hub, L, ai)
+    edit(f'{L}/share/news.json', lambda d: d.update(made='2027-02-01T08:00:00+09:00', stories=[]))      # news.py가 한 달 지난 이야기를 지운 뒤
+    n, out = len(ai.q), go(hub, L, ai, '2027-02-01T09:00:00+09:00')
+    assert checks(out['pb']) == ['낮추기'] and len(ai.q) == n + 1 and not checks(out['pb'], 'BBB') and checks(out['fund'], 'BBB') == ['흔듦']
+    edit(f'{hub}/fund/index.json', lambda d: d['rows'][0].update(end='2026-12-31'))
+    assert not checks(go(hub, L, end, '2027-02-02T09:00:00+09:00')['fund'])
+    n = len(end.q)
+    go(hub, L, end, '2027-06-20T09:00:00+09:00')
+    assert not any('저울' in q or '해마다' in q and '답: ' not in q for q in end.q[n:])      # 끝난 일은 기간이 또 지나도 다시 묻지 않는다
+
+
+def test_urgent_first_and_fair():
+    many = [story(i, ['AAA'], sure='보도') for i in range(1, 120)] + [story(200, ['BBB'])]
+    hub, L = setup(many)
+    ai = AI(LOW, SHAKE)
+    out = go(hub, L, ai)
+    assert len(ai.q) == E.CALLS and checks(out['pb'], 'BBB') == ['낮추기'] and checks(out['fund'], 'BBB') == ['흔듦'] and not out['pb']['ok']
+    assert sum('답: ' in q for q in ai.q) == E.CALLS // 2
 
 
 if __name__ == '__main__':

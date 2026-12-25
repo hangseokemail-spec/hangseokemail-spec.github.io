@@ -1,0 +1,425 @@
+#!/usr/bin/env python3
+"""금융 앱 노선도 — 원본(비공개 장부 finance-map/map.json)을 코드와 맞춰 보고 화면·앱이 읽는 out.json을 만든다.
+
+  python3 core/map/build.py --ledger <장부> [--hub .] [--repo seoks=<폴더>] [--repo top100=<폴더>] [--repo guru13f=<폴더>] [--copy <폴더>]
+
+하는 일
+ 1 연결마다 적힌 대조 규칙(파일 + 정규식)을 지금 코드에서 확인한다 → ok / 어긋남 / 못 봄
+ 2 앱마다 근거 코드의 지문을 뜨고, 앞과 다르면 그 칸을 '확인 중'으로 두고 고칠 일감(todo.json)을 쓴다
+ 3 가판대 금융 탭에 새 앱이 생기면 알아채고, 다른 스레드가 core/map/inbox/*.json에 적은 변경 알림을 싣는다
+ 4 결과 파일에서 지금의 답과 만든 때를, 코드에서 기준 숫자와 도는 시각을 읽는다. 다른 앱의 결과를 새로 읽는 코드가 생기면 새 연결로 알아챈다
+ 5 기대는 판단 수, 멈추면 닿는 곳을 연결에서 센다
+원본의 글은 이 프로그램이 고치지 않는다. 공개 저장소이므로 글·내용을 여기에 적지 않는다.
+"""
+import argparse, datetime as dt, glob, hashlib, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
+
+KST = dt.timezone(dt.timedelta(hours=9))
+LIVE = ('답', '문', '회의')   # 판단에 닿는 연결
+GOAL = 'acct'
+
+
+def load(p, d=None):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return d
+
+
+def save(p, x):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    t = p + '.tmp'
+    with open(t, 'w', encoding='utf-8') as f:
+        json.dump(x, f, ensure_ascii=False, indent=1)
+    os.replace(t, p)
+
+
+class Src:
+    def __init__(self, roots):
+        self.roots, self.c, self.deaf, self.t0 = roots, {}, 0, time.monotonic()
+
+    def path(self, p):
+        r, _, q = p.partition(':') if re.match(r'^\w+:', p) else ('hub', '', p)
+        root = self.roots.get(r)
+        return os.path.join(root, q) if root else None
+
+    def text(self, p):
+        if p not in self.c:
+            try:
+                with open(self.path(p) or '', encoding='utf-8') as f:
+                    self.c[p] = f.read()
+            except (OSError, UnicodeDecodeError):
+                self.c[p] = None
+        return self.c[p]
+
+    def print(self, p):
+        t = self.text(p)
+        return None if t is None else hashlib.sha256(t.encode()).hexdigest()[:12]
+
+    def last(self, p, keep):
+        """그 파일을 마지막으로 고친 커밋(때, 제목). keep은 지난번에 알아낸 것(파일 지문별)"""
+        f, h = self.path(p), self.print(p)
+        if not f or not h:
+            return None
+        d, z = os.path.dirname(f), None
+        run = lambda *a: subprocess.run(['git', '-C', d, *a], capture_output=True, text=True).stdout.strip()   # noqa: E731
+        if run('rev-parse', '--is-shallow-repository') == 'false':
+            a = run('log', '-1', '--format=%cI|%s', '--', os.path.basename(f)).split('|', 1)
+            return dict(at=self.kst(a[0]), what=a[1]) if len(a) == 2 else None
+        # 서버 사본에는 마지막 커밋 하나뿐이라 git log가 모든 파일을 '방금 바뀜'으로 답한다. 깃허브에 묻고, 못 들으면 비워 둔다
+        if (keep.get(p) or {}).get('h') != h and self.deaf < 3 and time.monotonic() - self.t0 < 60:   # 잇달아 못 들으면 그만, 한 회차에 묻는 데 1분까지
+            keep.pop(p, None)
+            r, _, q = p.partition(':') if re.match(r'^\w+:', p) else ('hangseokemail-spec.github.io', '', p)
+            try:
+                u = 'https://api.github.com/repos/hangseokemail-spec/%s/commits?per_page=1&path=%s' % (r, urllib.parse.quote(q))
+                with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'finance-map'}), timeout=5) as o:
+                    z = json.load(o)[0]['commit']
+                keep[p] = dict(h=h, at=self.kst(z['committer']['date']), what=z['message'].split('\n')[0])
+            except (OSError, ValueError, LookupError, TypeError) as x:
+                self.deaf += 1
+                print(' 바뀐 때를 듣지 못함', p, x)
+        z = keep.get(p) or {}
+        return dict(at=z['at'], what=z['what']) if z.get('h') == h else None
+
+    @staticmethod
+    def kst(t):
+        return dt.datetime.fromisoformat(t.replace('Z', '+00:00')).astimezone(KST).isoformat(timespec='minutes')
+
+
+def check(src, e):
+    """대조 규칙 → (상태, 줄). 끊김은 '없음' 규칙이 깨지면 이어진 것으로 보임."""
+    st, at = 'ok', []
+    for c in e.get('ck') or []:
+        t = src.text(c['p'])
+        if t is None:
+            if 'no' in c:   # '없어야 함' 규칙은 파일이 아직 없으면 맞은 것
+                continue
+            return 'none', [c['p']]
+        m = re.search(c.get('has') or c['no'], t)
+        if m:
+            at.append('%s:%d' % (c['p'], t[:m.start()].count('\n') + 1))
+        else:
+            at.append(c['p'])
+        if bool(m) != ('has' in c):
+            st = 'off'
+    return (st if e.get('ck') else 'none'), at
+
+
+def pull(src, v):
+    """코드에 적힌 기준 숫자. 없으면 None"""
+    g = re.search(v[3], src.text(v[2]) or '', re.M)
+    return re.sub(r'\.0$', '', g.group(1)) if g else None
+
+
+def when(crons):
+    """서버 작업의 시각을 읽는 말로"""
+    day, out = {'*': '매일', '1-5': '월~금', '2-6': '화~토', '2-5': '화~금', '6': '토', '0': '일'}, []
+    for c in crons or []:
+        a = c.split()
+        if len(a) != 5 or a[2] != '*' or a[3] != '*':
+            out.append(c)
+            continue
+        mi, h, d = a[0], a[1], day.get(a[4], a[4])
+        t = '%02d:%02d' % (int(h), int(mi)) if mi.isdigit() and h.isdigit() else ' · '.join('%02d:%02d' % (int(x), int(mi)) for x in h.split(',')) if mi.isdigit() and re.match(r'^[\d,]+$', h) else ('매시 ' if h == '*' else h.replace(',', ', ').replace('-', '~') + '시 ') + ('1분마다' if mi == '*' else mi.split('/')[-1] + '분마다' if '/' in mi else mi.replace(',', '·') + '분')
+        out.append((d + ' ' if not (d == '매일' and t.startswith('매시')) else '') + t)
+    return out
+
+
+def reach(edges, a):
+    """a가 멈추면 판단이 흔들리는 칸(거쳐서 닿는 곳 포함)"""
+    seen, q = [], [a]
+    while q:
+        x = q.pop(0)
+        for e in edges:
+            if e['f'] == x and e['r'] in LIVE and e['t'] not in seen and e['t'] != a:
+                seen.append(e['t']); q.append(e['t'])
+    return seen
+
+
+def hm(s):
+    return str(s or '')[:16].replace('T', ' ')
+
+
+def answers(hub, repos):
+    """앱마다 지금의 답 한 줄. 못 읽으면 비운다(지어내지 않음)."""
+    J = lambda p, r=hub: load(os.path.join(r, p), {}) or {}
+    out = {}
+
+    def put(k, f):
+        try:
+            v = f()
+            if v:
+                out[k] = v
+        except Exception as x:
+            print('답을 읽지 못함', k, repr(x)[:120], file=sys.stderr)
+
+    def cnt(rows, key):
+        c = {}
+        for r in rows.values() if isinstance(rows, dict) else rows:
+            c[r.get(key)] = c.get(r.get(key), 0) + 1
+        return c
+
+    def _regime():
+        v = J('regime/verdict.json'); return dict(a=v['label'], s='경보 %s/4' % v.get('n_alarm', len(v.get('alarms') or [])), d=v.get('asof'), tone=v.get('stance'))
+
+    def _stance():
+        v = J('core/stance/current.json'); return dict(a=' · '.join(str(x) for x in (v.get('phase'), v.get('direction')) if x), s='확신 %s, %s까지' % (v.get('conf'), hm(v.get('valid_until'))[:10]), d=v.get('day'))
+
+    def say(c, names):
+        return ' · '.join('%s %d' % (n, c[k]) for k, n in names if c.get(k))
+
+    BWA = (('buy', '사세요'), ('wait', '기다리세요'), ('avoid', '사지 마세요'))
+
+    def _pb():
+        v = J('pb/board.json'); return dict(a=say(cnt([r['buy'] for r in v['rows']], 'a'), BWA) + ' · 답 없음 %d' % max(0, len((J('fund/index.json').get('rows') or [])) - len(v['rows'])), d=v.get('asof'))
+
+    def _fund():
+        v = J('fund/index.json'); c = cnt(v['rows'], 'entry'); return dict(a=say(c, (BWA[0], BWA[1], ('avoid', '비쌉니다'), (None, '답 없음'))), d=v.get('price_d'))
+
+    def _ta():
+        v = J('ta/data/index.json'); return dict(a='시장 스위치 ' + ('켜짐' if v['market']['on'] else '꺼짐, %d일째' % v['market']['days']), d=v.get('asof'))
+
+    def _chart():
+        v = J('chart/data/index.json'); c = cnt(v['list'], 'v'); return dict(a=say(c, [(k, k) for k in ('매수', '분할매수', '관망', '분할매도', '매도')]), d=v.get('asof'))
+
+    def _crit():
+        v = J('core/criteria/state.json'); a = (v.get('v2') or {}); return dict(a='중심 ' + ', '.join('%s %s' % (k, x.get('단계')) for k, x in (a.get('축') or {}).items()), d=v.get('asof'))
+
+    def _wind():
+        v = load(os.path.join(repos.get('seoks', ''), 'data/wind.json'), {}) or {}; x = v['w'][-1]
+        z = [q for q in v['zones'] if x >= q['from']][-1]; return dict(a='%s점, %s' % (x, z['name']), d=v['dates'][-1])
+
+    def _brief():
+        v = J('core/brief/editions/index.json'); L = v if isinstance(v, list) else v.get('editions') or v.get('list') or []; x = max(str(q.get('edition')) for q in L); return dict(a='%d월 %d일 판' % (int(x[5:7]), int(x[8:10])), d=x[:10])
+
+    def _radar():
+        v = J('radar/latest.json'); return dict(a='%d곳 정리' % v['n'], d=hm(v.get('built'))[:10])
+
+    def _etf():
+        v = J('core/etf/board.json'); return dict(d=v.get('asof'), a='%s개 가운데 %s개가 오늘 자료' % (v.get('n') or len(v.get('etfs') or []), v.get('n_same_day')))
+
+    def _gate():
+        v = J('core/wealth/acct_gate.json'); return dict(a='소식이 오면 회의 열기 ' + ('켜짐' if v.get('open') else '꺼짐'))
+
+    def _agate():
+        v = J('core/wealth/alert_gate.json'); return dict(a='휴대폰 알림 ' + ('켜짐' if v.get('open') else '꺼짐'))
+
+    def _bregime():
+        v = J('core/brief/editions/index.json'); L = v if isinstance(v, list) else v.get('editions') or v.get('list') or []; x = max(str(q.get('edition')) for q in L)
+        return dict(a=J('core/brief/editions/%s.json' % x)['brief']['regime']['name'], d=x[:10])
+
+    def _turn():
+        v = J('chart/data/market_turn.json')['turn']; return dict(a='%s점, %s' % (v['top_score'], v['top_band']), d=v.get('asof'))
+
+    for k, f in dict(brief_regime=_bregime, turn=_turn, brief=_brief, regime=_regime, stance=_stance, pb=_pb, fund=_fund, ta=_ta, chart=_chart, criteria=_crit, wind=_wind, radar=_radar, etf=_etf, acct=_gate, alert=_agate).items():
+        put(k, f)
+    return out
+
+
+def live(hub, span, now):
+    """자연선택과 기억이 지금 어디까지 왔나"""
+    ev = (load(os.path.join(hub, 'core/evo/status.json'), {}) or {}).get('apps') or {}
+    out = dict(evo=[], mem={})
+    for k, v in ev.items():
+        sp = span.get(k)
+        need = 4 if sp and sp >= 40 else 6
+        left = max(0, (sp or 0) * need - (v.get('graded') or 0))
+        d, n = now.date(), left
+        while n > 0:   # 거래일을 평일로 어림
+            d += dt.timedelta(days=1)
+            n -= d.weekday() < 5
+        out['evo'].append(dict(id=k, name=v.get('name'), what=v.get('what'), logged=v.get('logged'), graded=v.get('graded'), alive=v.get('alive'), need=need, span=sp, first=d.isoformat() if sp else None, ready=v.get('ready') or []))
+    mem = os.path.join(hub, 'core/thesis/memory')
+    L = (load(os.path.join(mem, 'long.json'), {}) or {}).get('lines') or {}
+    out['mem']['long'] = dict(n=len(L), hand=sum(x.get('origin') == 'hand' for x in L.values()))
+    for k in ('short', 'trials', 'misses'):
+        try:
+            with open(os.path.join(mem, k + '.jsonl'), encoding='utf-8') as f:
+                out['mem'][k] = dict(n=sum(1 for x in f if x.strip()))
+        except OSError:
+            pass
+    return out
+
+
+def build(hub, ledger, repos, now=None):
+    now = now or dt.datetime.now(KST)
+    at = now.isoformat(timespec='minutes')
+    base = os.path.join(ledger, 'finance-map')
+    m = load(os.path.join(base, 'map.json'))
+    if not m:
+        raise SystemExit('finance-map/map.json을 읽지 못함')
+    src = Src(dict(repos, hub=hub))
+    st = load(os.path.join(base, 'state.json'), {}) or {}
+    pr, hist = st.setdefault('prints', {}), st.setdefault('history', [])
+    names = {n['id']: n['name'] for n in m['nodes']}
+    keep = st.setdefault('last', {})
+    todo = []
+
+    # 1 연결 대조
+    for e in m['edges']:
+        e['st'], e['at'] = check(src, e)
+        k = 'e:%s>%s' % (e['f'], e['t'])
+        old = pr.get(k)
+        if old not in (None, e['st']) and 'none' not in (old, e['st']):
+            hist.append(dict(at=at, kind='연결', id=e['f'], to=e['t'], what='%s → %s: %s' % (names[e['f']], names[e['t']], ('이어진 것으로 보임' if e['r'] == '끊김' else '코드에서 사라짐') if e['st'] == 'off' else '다시 맞음')))
+        if e['st'] != 'none' or old is None:
+            pr[k] = e['st']
+        if e['st'] == 'off':
+            todo.append(dict(id=e['f'], to=e['t'], why='연결이 원본과 다름', at=e['at']))
+
+    # 회의를 여는 신호도 코드와 대조한다
+    for k in ('now', 'week', 'none'):
+        for x in (m.get('sig') or {}).get(k) or []:
+            x['st'], x['at'] = check(src, x)
+            if x['st'] == 'off':
+                todo.append(dict(id=GOAL, why='회의 신호가 원본과 다름: ' + x['t'], files=x['at']))
+                if pr.get('s:' + x['t']) not in (None, 'off'):
+                    hist.append(dict(at=at, kind='신호', id=GOAL, what=x['t'] + (': 이제 회의 신호가 됨' if k == 'none' else ': 회의 신호에서 빠짐')))
+            pr['s:' + x['t']] = x['st']
+
+    # 2 근거 코드 지문 — 원본에 checked가 새로 찍히면 확인한 것으로 봄
+    seen = st.setdefault('checked', {})
+    cron = {x['name']: x.get('cron') or [] for x in (load(os.path.join(hub, 'core/runner/jobs.json'), {}) or {}).get('jobs') or []}
+    for n in m['nodes']:
+        cur = {p: src.print(p) for p in n.get('code') or []}
+        k = 'n:' + n['id']
+        ok = pr.get(k)
+        if ok is None or n.get('checked') and n['checked'] != seen.get(n['id']):
+            pr[k] = ok = {p: h for p, h in cur.items() if h}
+            if n.get('checked'):
+                seen[n['id']] = n['checked']
+            st.setdefault('pending', {}).pop(n['id'], None)
+        for p, h in cur.items():
+            if h and p not in ok:
+                ok[p] = h
+        # 시각과 기준 숫자는 코드에서 다시 뽑는다
+        n['cron'] = [dict(job=j, t=c) for j in n.get('jobs') or [] for c in when(cron.get(j))]
+        n['vals'] = [dict(n=v[1], v=pull(src, v), u=v[4]) for v in m.get('vals') or [] if v[0] == n['id']]
+        for key, name, val in [('c:' + n['id'], '도는 시각', ' · '.join(x['t'] for x in n['cron']))] + [('v:%s:%s' % (n['id'], v['n']), v['n'], v['v']) for v in n['vals']]:
+            old = pr.get(key)
+            if val is None:
+                todo.append(dict(id=n['id'], why='기준 숫자를 코드에서 찾지 못함: ' + name))
+            elif old not in (None, val):
+                hist.append(dict(at=at, kind='기준', id=n['id'], what='%s: %s → %s' % (name, old, val)))
+            pr[key] = val if val is not None else old
+        # 다른 앱의 결과를 새로 읽기 시작하면 새 연결로 본다
+        text = '\n'.join(src.text(p) or '' for p in n.get('code') or [])
+        for o in m['nodes']:
+            if o['id'] != n['id'] and o.get('out') and re.search(r'(?<![A-Za-z0-9_])' + re.escape(o['out']), text) and not any(e['f'] == o['id'] and e['t'] == n['id'] for e in m['edges']) and [o['id'], n['id']] not in (m.get('nolink') or []):
+                key = 'n>%s>%s' % (o['id'], n['id'])
+                if key not in pr:
+                    pr[key] = 1
+                    hist.append(dict(at=at, kind='연결', id=o['id'], to=n['id'], what='%s의 결과를 %s의 코드가 읽음. 노선도에 없던 연결' % (names[o['id']], names[n['id']])))
+                todo.append(dict(id=o['id'], to=n['id'], why='노선도에 없는 연결로 보임', files=[o['out']]))
+        ch = [p for p, h in cur.items() if h and ok.get(p) != h]
+        pend = st.setdefault('pending', {})
+        if ch:
+            q = pend.setdefault(n['id'], dict(at=at, files={}))
+            for p in ch:
+                if q['files'].get(p) != cur[p]:
+                    q['files'][p] = cur[p]
+                    c = src.last(p, keep) or {}
+                    hist.append(dict(at=at, kind='코드', id=n['id'], what=c.get('what') or '근거 코드가 바뀜', file=p, commit=c.get('at')))
+            todo.append(dict(id=n['id'], why='근거 코드가 바뀜', files=ch))
+        else:
+            pend.pop(n['id'], None)
+        n['pending'] = pend.get(n['id'], {}).get('at')
+        last = [src.last(p, keep) for p in n.get('code') or [] if src.text(p) is not None]   # 하나라도 못 들었으면 더 늦은 때를 놓칠 수 있어 비워 둔다
+        n['changed'] = max(last, key=lambda x: x['at']) if last and all(last) else None
+
+    # 3 변경 알림
+    got, notes = st.setdefault('notes', []), st.setdefault('asks', [])
+    alias = {k: n['id'] for n in m['nodes'] for k in (n['name'], n.get('short'), n.get('card')) if k}
+    alias['자산관리사'] = alias['금융 앱 정보 게시판'] = GOAL   # 게시판에서 가린 신호는 계좌 회의로 간다
+    for f in sorted(glob.glob(os.path.join(hub, 'core/map/inbox/*.json'))):
+        b = os.path.basename(f)
+        x = load(f)
+        if b in got or not x:
+            continue
+        got.append(b)
+        for y in x if isinstance(x, list) else [x]:
+            i = alias.get(y.get('app'), y.get('app'))
+            hist.append(dict(at=at, kind='알림', id=i, what=y.get('what'), why=y.get('why'), file=y.get('file'), by=y.get('by'), live=y.get('live')))
+            notes.append(dict(id=i, at=at, why=('바꿨다는 알림' if i in names else '노선도에 없는 앱') + ('' if y.get('live') else '. 아직 켜지 않음'), what=y.get('what'), files=[b]))
+    # 원본의 그 칸에 새 checked가 찍히면 반영한 것으로 본다
+    done = {n['id']: str(n.get('checked') or '') for n in m['nodes']}
+    st['asks'] = notes = [x for x in notes if done.get(x['id'], '') < x['at']]
+    todo += notes
+
+    # 가판대 금융 탭에 새로 생긴 앱
+    known = set(m.get('outside') or []) | {n['id'] for n in m['nodes']} | {n.get('card') for n in m['nodes']}
+    met = st.setdefault('cards', [])
+    for p in (load(os.path.join(hub, 'projects.json'), {}) or {}).get('projects') or []:
+        if p.get('tab') == 'market' and p['id'] not in known:
+            todo.append(dict(id=p['id'], why='가판대에 있는데 노선도에 없는 앱', files=['projects.json']))
+            if p['id'] not in met:
+                met.append(p['id'])
+                hist.append(dict(at=at, kind='새 앱', id=p['id'], what='%s: 노선도에 아직 없음' % p.get('name')))
+
+    # 4 지금의 답, 5 무게
+    ans = answers(hub, repos)
+    E = m['edges']
+    for n in m['nodes']:
+        i = n['id']
+        n['now'] = ans.get(i) or (dict(a=n['still']) if n.get('still') else None)
+        r = reach(E, i)
+        n['weight'] = dict(direct=sorted({e['t'] for e in E if e['f'] == i and e['r'] in LIVE}), all=r, goal=GOAL in r or i == GOAL, given='기록 전')
+    kind = {n['id']: n.get('kind') for n in m['nodes']}
+    for n in m['nodes']:
+        n['weight'] = {k: [x for x in v if kind.get(x) == 'app'] if isinstance(v, list) else v for k, v in n['weight'].items()}
+    # 앱마다 '내 앱에 걸린 바뀐 것': 내 앱과, 내가 받거나 넘기는 앱
+    for n in m['nodes']:
+        n['near'] = near = sorted({e['f'] for e in E if e['t'] == n['id'] and e['r'] in LIVE} | {e['t'] for e in E if e['f'] == n['id'] and e['r'] in LIVE})
+        n['news'] = [h for h in hist[::-1] if n['id'] in (h.get('id'), h.get('to')) or h.get('id') in near][:12]
+    m['say'] = {k: v for k, v in ans.items() if k not in {n['id'] for n in m['nodes']}}
+    m['live'] = live(hub, m.get('span') or {}, now)
+    st['history'] = hist[-400:]
+    m.update(built=at, history=hist[-60:][::-1], todo=todo,
+             sum=dict(nodes=len(m['nodes']), edges=len(E), ok=sum(e['st'] == 'ok' and e['r'] != '끊김' for e in E), cut=sum(e['r'] == '끊김' for e in E), off=sum(e['st'] == 'off' for e in E), unseen=sum(e['st'] == 'none' for e in E), pending=sum(bool(n['pending']) for n in m['nodes'])))
+    return m, st, todo
+
+
+def sheet(m, n):
+    """앱 담당이 일을 시작할 때 읽는 한 장(장부 finance-map/apps/<앱>.md)"""
+    name = {x['id']: ('앱 %s ' % x['no'] if x.get('kind') == 'app' else '') + x['name'] for x in m['nodes']}
+    E, i, w = m['edges'], n['id'], n['weight']
+    who = lambda h: name.get(h.get('id'), h.get('id'))   # noqa: E731
+    row = lambda e, k: '- %s (%s) %s' % (name[e[k]], e['r'], e.get('w') or '')   # noqa: E731
+    L = ['# %s' % name[i], '', n.get('q') or '', '', '계좌 추천에 %s. 멈추면 함께 흔들리는 앱: %s' % ('닿음' if w['goal'] else '닿지 않음', ', '.join(name[x] for x in w['all']) or '없음'), '',
+         '## 내 앱에 걸린 바뀐 것'] + (['- %s %s: %s%s' % (hm(h['at']), who(h), h.get('what'), '' if h.get('live', True) else ' (아직 켜지 않음)') for h in n['news']] or ['- 없음'])
+    L += ['', '## 고칠 것'] + (['- %s: %s' % (t['why'], ', '.join(t.get('files') or t.get('at') or [])) for t in m['todo'] if i in (t.get('id'), t.get('to'))]
+                            + ['- 끊%s %s. %s' % (h['no'], h['t'], h['fix']) for h in m.get('holes') or [] if i in (h.get('to'), h.get('f'))]
+                            + ['- 약%s %s. %s' % (x[2], x[0], x[1]) for x in n.get('weak') or [] if len(x) > 2] or ['- 없음'])
+    L += ['', '## 받는 것'] + [row(e, 'f') for e in E if e['t'] == i] + ['', '## 넘기는 곳'] + [row(e, 't') for e in E if e['f'] == i]
+    return '\n'.join(L) + '\n'
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument('--hub', default='.'); a.add_argument('--ledger', required=True)
+    a.add_argument('--repo', action='append', default=[]); a.add_argument('--copy'); a.add_argument('--dry', action='store_true')
+    a = a.parse_args()
+    repos = dict(x.split('=', 1) for x in a.repo)
+    m, st, todo = build(a.hub, a.ledger, repos)
+    print(json.dumps(m['sum'], ensure_ascii=False))
+    for t in todo:
+        print(' 고칠 곳', json.dumps(t, ensure_ascii=False))
+    if a.dry:
+        return
+    b = os.path.join(a.ledger, 'finance-map')
+    old = load(os.path.join(b, 'out.json')) or {}
+    same = lambda x: json.dumps({k: v for k, v in x.items() if k != 'built'}, ensure_ascii=False, sort_keys=True)
+    if a.copy:
+        save(os.path.join(a.copy, 'finance-map', 'out.json'), m)
+    if same(old) != same(m):   # 바뀐 것이 있을 때만 장부에 씀
+        save(os.path.join(b, 'out.json'), m); save(os.path.join(b, 'state.json'), st); save(os.path.join(b, 'todo.json'), dict(at=m['built'], todo=todo))
+    os.makedirs(os.path.join(b, 'apps'), exist_ok=True)
+    for n in m['nodes']:
+        f, t = os.path.join(b, 'apps', n['id'] + '.md'), sheet(m, n)
+        if not os.path.exists(f) or open(f, encoding='utf-8').read() != t:
+            with open(f, 'w', encoding='utf-8') as o:
+                o.write(t)
+
+
+if __name__ == '__main__':
+    main()

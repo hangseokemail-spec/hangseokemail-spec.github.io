@@ -473,6 +473,9 @@ tf-n{white-space:nowrap}
 @media (min-width:761px) and (max-width:959px){.rx .r1{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}.rx .r1>*+*{border-left:0!important;padding-left:0!important}.dots{gap:5px 6px!important}.tw2 header span,.tw2 header p,.tw2 header small{white-space:nowrap;letter-spacing:-.05em}.tw2 header b{font-size:calc(38px*var(--k,1))!important}}
 @media (min-width:761px) and (max-width:1239px){.hb h1{text-wrap:balance}}
 
+.s4w .pk span{margin-left:12px;font-weight:550;color:var(--mute)}
+@media (max-width:760px){.s4w .pk span{display:block;margin:2px 0 0}.csx.k-t .tu,.csx.k-t .tu thead,.csx.k-t .tu tbody{display:block;width:100%}.csx.k-t .tu tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 84px;gap:0 10px;padding:8px 0;border-bottom:1px solid #cfd8dc;align-items:center}.csx.k-t .tu th,.csx.k-t .tu td{border:0;padding:3px 0;height:auto;width:auto}.csx.k-t .tu td:first-child{grid-column:1/-1}.csx.k-t .tu th:first-child{display:none}.csx.k-t .tu td b.hi,.csx.k-t .tu td b.lo{font-size:20px!important;letter-spacing:-.04em}}
+
 /* ---------- 표지 ---------- */
 .cvr{--cw:#8d1930;--cp:#E3BCC4;--cd:#6e1022;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--g)}
 .cvm{position:relative;display:block;width:100%;min-height:720px;background:var(--card);border-radius:16px;overflow:hidden;text-align:left;color:var(--ink);letter-spacing:-.03em;padding:0;border:0}

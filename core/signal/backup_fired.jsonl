@@ -319,3 +319,9 @@
 {"rel": "core/signal/hq/inbox/20261224-2300-b-결과.md", "at": "2026-12-24T23:08:57+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-0111-a-takeover-안전망.md", "at": "2026-12-25T01:16:31+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-0753-wealth-협의체확인-2026-12-25-22ef5f.md", "at": "2026-12-25T07:58:57+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-0558-b-결과.md", "at": "2026-12-25T08:45:54+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-0803-b-결과.md", "at": "2026-12-25T08:45:54+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-0822-b-결과.md", "at": "2026-12-25T08:45:54+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261224-2240-해석실-night-20261224.md", "at": "2026-12-25T08:51:20+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-0937-A한도-command-pickup.md", "at": "2026-12-25T09:42:24+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-0850-A한도-fin-flow.md", "at": "2026-12-25T09:57:07+09:00", "app": "b", "status": "fired", "http": 200}
