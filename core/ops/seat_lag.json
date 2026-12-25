@@ -1,34 +1,28 @@
 {
- "at": "2026-12-26T03:01+09:00",
+ "at": "2026-12-26T03:05+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 9,
+ "waiting": 6,
  "late": [
   {
    "job": "etf-us-changes",
    "why": "after",
    "since": "2026-12-25T21:02+09:00",
-   "min": 359
+   "min": 363
   },
   {
    "job": "media-tmdb",
    "why": "watch",
    "since": "2026-12-25T21:28+09:00",
-   "min": 333
-  },
-  {
-   "job": "backup-repos",
-   "why": "queue",
-   "since": "2026-12-25T21:48+09:00",
-   "min": 313
+   "min": 337
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T22:11+09:00",
-   "min": 290
+   "min": 294
   }
  ],
- "letter_at": "2026-12-26T01:03+09:00"
+ "letter_at": "2026-12-26T03:05+09:00"
 }
