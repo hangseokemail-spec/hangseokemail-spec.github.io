@@ -141,13 +141,20 @@ def follow_hit(ln, asof):
             continue
         tot += 1
         hit += (xv * sg > 0) == (yv > 0)
+    # 12/25 아스트라: 56일 신호 창 + 마지막 신호의 시차 결과까지 자료가 있어야 익음(창이 asof를 넘으면 덜 익음)
+    last_need = (dt.date.fromisoformat(d1) + dt.timedelta(days=int(lag * M.DAILY_GAP) + 3)).isoformat()
+    if last_need > asof or not ry or ry[-1][0] < last_need:
+        return None
     return (hit, tot) if tot >= 8 else None
 
 
 def report(files, md, js, asof):
     m5 = L.load_json(os.path.join(HERE, 'memory', 'm5.json'), {}) or {}
-    f_sh = (m5.get('adopted_p_shadow_0.09') or {}).get('mean', 0.088)
-    f_fo = m5.get('formal_p0.05_halves', 0.05)
+    # 12/25 아스트라: 두 스키마(m5_real·gate.m5) 다 읽고, 없으면 조용히 기본값 대신 '없음'을 표에 남김
+    f_sh = (m5.get('adopted_p_shadow_0.09') or {}).get('mean') or m5.get('new_shadow_pass')
+    f_fo = m5.get('formal_p0.05_halves') or m5.get('new_formal_p_pass')
+    m5_src = 'memory/m5.json' if f_sh is not None and f_fo is not None else '없음 — 기본값 0.088·0.05'
+    f_sh, f_fo = f_sh if f_sh is not None else 0.088, f_fo if f_fo is not None else 0.05
     rows = []
     for f in files:
         r = json.load(open(f, encoding='utf-8'))
@@ -156,33 +163,45 @@ def report(files, md, js, asof):
         single = sum(1 for t in tests if len(t.get('srcs') or []) < 2)
         share = single / len(tests) if tests else 0
         fpr = share * (f_fo if c['single_formal'] else f_sh) + (1 - share) * f_sh
+        uniq = {(p['from'], p['to']) for p in passed}
         hits = [follow_hit(p, asof) for p in passed]
         ripe = [h for h in hits if h]
         hr = sum(h for h, _ in ripe) / sum(t for _, t in ripe) if ripe else None
         lab = r['label'] + (f" (중간까지 {r['until']})" if r.get('partial') else '')
-        rows.append({'cfg': r['cfg'], 'label': lab, 'tests': len(tests), 'single_src_share': round(share, 3), 'passed': len(passed),
+        rows.append({'cfg': r['cfg'], 'label': lab, 'tests': len(tests), 'single_src_share': round(share, 3), 'passed': len(passed), 'passed_unique': len(uniq),
+                     'passed_unique_nonbasket': len({(p['from'], p['to']) for p in passed if not p.get('basket')}),
+                     'complete': not r.get('partial') and r['n_errors'] == 0,
                      'passed_basket': sum(1 for p in passed if p.get('basket')), 'ripe': len(ripe),
-                     'follow8w_hit': None if hr is None else round(hr, 3), 'false_pass_est': round(fpr, 3),
+                     'follow8w_hit': None if hr is None else round(hr, 3), 'false_pass_est': round(fpr, 4), '_fpr': fpr,
                      'errors': r['n_errors'], 'sec': r['sec'], 'lines': passed})
-    ok = [x for x in rows if x['false_pass_est'] <= 0.05]
-    best = max(ok, key=lambda x: (x['passed'] - x['passed_basket'], x['follow8w_hit'] or 0)) if ok else None
-    rec = (f"거짓 통과 5% 안에서 굳는 고리를 가장 많이 내는 것: {best['label']}(통과 {best['passed']}, 바구니 쌍 뺀 {best['passed'] - best['passed_basket']})"
-           if best else '거짓 통과 5% 안에 드는 조합 없음 — 출처 둘 이상 흔적은 어느 조합이든 그림자 문턱(0.088)이라 5%를 넘음')
-    out = {'made': dt.datetime.now(M.KST).isoformat(timespec='minutes'), 'asof': asof, 'm5': {'shadow': f_sh, 'formal': f_fo},
+    # 12/25 아스트라: 반올림 전 값으로 판정, 완주·오류 0만 후보, 고유 쌍(바구니 뺀)으로 셈
+    ok = [x for x in rows if x['_fpr'] <= 0.05 and x['complete']]
+    best = max(ok, key=lambda x: (x['passed_unique_nonbasket'], x['follow8w_hit'] or 0)) if ok else None
+    if best:
+        rec = f"거짓 통과 5% 안에서 굳는 고리를 가장 많이 내는 것: {best['label']}(고유 쌍 {best['passed_unique']}, 바구니 뺀 {best['passed_unique_nonbasket']})"
+    else:
+        near = sorted([x for x in rows if x['complete']], key=lambda x: (x['_fpr'], -x['passed_unique_nonbasket']))
+        rec = ('거짓 통과 5% 안에 드는 완주 조합 없음 — 출처 둘 이상 흔적은 어느 조합이든 그림자 문턱(M5 0.088)이라 섞으면 5%를 넘음. '
+               + (f"가장 가까운 것: {near[0]['label']}(추정 {near[0]['_fpr']:.2%}, 고유 쌍 바구니 뺀 {near[0]['passed_unique_nonbasket']})" if near else '완주한 조합도 없음'))
+    for x in rows:
+        x.pop('_fpr', None)
+    out = {'m5_src': m5_src, 'made': dt.datetime.now(M.KST).isoformat(timespec='minutes'), 'asof': asof, 'm5': {'shadow': f_sh, 'formal': f_fo},
            'rows': rows, 'recommend': rec}
     if js:
         os.makedirs(os.path.dirname(js), exist_ok=True)
         json.dump(out, open(js, 'w'), ensure_ascii=False, indent=1)
     lines = ['# 장기기억 굳는 문턱 넷 — 지난 자료로 견주기 (a-takeover, 편지 20261225-1054)', '',
              f"기간 {rows[0]['label'] and json.load(open(files[0]))['since']}~{json.load(open(files[0]))['until']} · 하루씩 scan→decay→replay(임시 폴더, 실제 기억 안 건드림) · 공동 풀만.", '',
-             '| 조합 | 시험 간 수 | 한 갈래 비율 | 통과 | 그중 ETF·구성종목 쌍 | 뒤 8주 익은 수 | 뒤 8주 적중률 | 거짓 통과(추정) | 오류 날 |',
-             '|---|---|---|---|---|---|---|---|---|']
+             '| 조합 | 시험 간 수 | 한 갈래 비율 | 통과(번) | 고유 쌍 | 바구니 뺀 고유 쌍 | 뒤 8주 익은 수 | 뒤 8주 같은 방향 비율 | 거짓 통과(추정) | 완주 |',
+             '|---|---|---|---|---|---|---|---|---|---|']
     for x in rows:
-        lines.append(f"| {x['label']} | {x['tests']} | {x['single_src_share']:.0%} | {x['passed']} | {x['passed_basket']} | {x['ripe']} | "
-                     f"{'—' if x['follow8w_hit'] is None else format(x['follow8w_hit'], '.0%')} | {x['false_pass_est']:.1%} | {x['errors']} |")
+        lines.append(f"| {x['label']} | {x['tests']} | {x['single_src_share']:.0%} | {x['passed']} | {x['passed_unique']} | {x['passed_unique_nonbasket']} | {x['ripe']} | "
+                     f"{'—' if x['follow8w_hit'] is None else format(x['follow8w_hit'], '.0%')} | {x['false_pass_est']:.2%} | {'예' if x['complete'] else '아니오(오류 ' + str(x['errors']) + ')'} |")
     lines += ['', f'**권고**: {rec}', '',
               f"- 거짓 통과는 무작위 쌍 M5(memory/m5.json: 그림자 {f_sh}, 공식 {f_fo})를 그 조합의 한 갈래 비율로 섞은 추정 — 다시 재지 않음.",
               '- 뒤 8주 적중은 간이판(20관측 변화 부호 × 고리 부호 = 시차 뒤 변화 부호, 날마다, 표본 8 미만·자료 끝 넘으면 덜 익음). 동전 50%가 기준.',
+              '- **한계(아스트라 반론 12/25, 이번 표에 못 고침)**: ① 통과 = 그림자 후보 첫 통과까지 — 모의에 기전·맞수 한 줄 채우기가 없어 공식 승격은 못 셈. ② 사람 고리·판(frames)·종목 모집단은 지금 것을 과거에 씀(수치만 그날까지 자름) — 역사 성능이 아니라 지금 틀로 지난 수치를 다시 돈 것. ③ 카드·탐사 흔적이 7일 창에서 같은 자료를 날마다 다시 세어 날 2·3의 차이가 독립 증거 날수보다 실행 횟수에 가까울 수 있음. ④ 거짓 통과는 단발 문 M5를 섞은 추정 — scan 선별·반복 시험까지 포함한 전체 절차의 귀무 모의는 아님. ⑤ 뒤 8주는 20관측 변화 부호 간이판(고리의 tf·trigger 안 씀), 겹치는 표본이라 독립 8개가 아님.',
+              '- 그래서 이 표는 **문턱을 바꿀 근거가 아니라 다음 검증의 출발점**: 바꾸기 전 ③ 독립 증거 날수(사건 id·관측일로 한 번만), ④ 전체 절차 귀무 모의를 먼저.',
               '- 문턱은 바꾸지 않음(A가 아스트라 검증과 함께 적용). 종목 비중·계좌 없음.']
     if md:
         os.makedirs(os.path.dirname(md), exist_ok=True)
