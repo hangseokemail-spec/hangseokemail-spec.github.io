@@ -1,10 +1,10 @@
 {
- "made": "2026-12-25T11:54:05+09:00",
+ "made": "2026-12-25T12:13:05+09:00",
  "seq": 553,
  "apps": {
   "fund": {
    "asof": "2026-12-24",
-   "code": "22e1b9d791a4",
+   "code": "dddc8cfb7755",
    "ver": "fund-1.1/v1.3|fs-1",
    "pend": true,
    "usual": [
@@ -8384,7 +8384,7 @@
   },
   "regime": {
    "asof": "2026-12-24",
-   "code": "73dce3203199",
+   "code": "94c8acf070cc",
    "ver": null,
    "pend": true,
    "usual": [
@@ -8439,9 +8439,9 @@
   },
   "pb": {
    "asof": "2026-12-24",
-   "code": "1d2a2c9261d3",
+   "code": "a4e7864a6c6e",
    "ver": "pb.policy/7|g1-stress-low60",
-   "pend": false,
+   "pend": true,
    "usual": [
     0,
     9,
