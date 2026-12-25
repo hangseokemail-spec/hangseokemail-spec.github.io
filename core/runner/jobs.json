@@ -283,7 +283,9 @@
    "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞",
    "home_first": true,
    "priority_why": "12/25 석스님이 노선도를 모니터링 도구로 씀 — 24분 밀림(11:53~12:17)",
-   "cron_why": "12/25 13:38 석스님 \"어떤 변화라도 생긴다면 즉시 노선도에 기록해\" — 노선도 스레드 부탁으로 12·42분 → 10분마다(1분 안쪽, 켜진 PC 먼저)"
+   "cron_why": "12/25 13:38 석스님 \"어떤 변화라도 생긴다면 즉시 노선도에 기록해\" — 노선도 스레드 부탁으로 12·42분 → 10분마다(1분 안쪽, 켜진 PC 먼저)",
+   "min_gap_min": 5,
+   "gap_why": "12/25 신선도 B: 감시 경로(jobs.json·core/map/inbox)가 자주 바뀌어 몰릴 때 1~3분마다 돌고 집 PC 넘김·갈래 커밋이 셋씩 생김 — 몰린 변화만 5분 안 한 번으로(처음 변화·정시 10분 칸은 그대로)"
   },
   {
    "name": "finance-map-put",
@@ -7007,7 +7009,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -13206,7 +13208,13 @@
     "message": "연결 고리 상태 {kst_date} {kst_hm}(서버)"
    },
    "where_why": "공동 풀(dram·twse·customs·krx·sec·fred·시세)을 읽음 — 코드만(토큰 0)",
-   "note": "D-hq-2026-12-09-2 연결 고리 사전(core/thesis/LINES.md·lines.json): 고리마다 trigger 판정 → 공개 lines_status.json(상태·since·방향만, 값 없음)과 상태가 바뀐 날만 changes/<날짜>.json. 아침 순서표(server.morning.order)에 넣지 않음 — 06:50은 풀 갱신 뒤 가벼운 작업(작은 자리, nice 10·2분). 첫 회차는 바뀜 기록 없이 상태만 세움. 판 기울기는 frame_score.py line(L-…) 문법."
+   "note": "D-hq-2026-12-09-2 연결 고리 사전(core/thesis/LINES.md·lines.json): 고리마다 trigger 판정 → 공개 lines_status.json(상태·since·방향만, 값 없음)과 상태가 바뀐 날만 changes/<날짜>.json. 아침 순서표(server.morning.order)에 넣지 않음 — 06:50은 풀 갱신 뒤 가벼운 작업(작은 자리, nice 10·2분). 첫 회차는 바뀜 기록 없이 상태만 세움. 판 기울기는 frame_score.py line(L-…) 문법.",
+   "after": [
+    "feed-industry:changed",
+    "kis-kr-funds:changed",
+    "etf-flow-backfill-1225:changed"
+   ],
+   "after_why": "12/25 장기기억 다섯 잇기 스레드 부탁(신선도 B가 넣음): 업종·신용융자/예탁금·ETF 흐름 새 자료가 들어오면 연결 고리를 그 뒤 바로 다시 셈"
   },
   {
    "name": "fresh-propagate",
@@ -13954,7 +13962,9 @@
    "where_why": "허브 파일만 읽음 — 코드만(토큰 0)",
    "note": "D-hq-2026-12-09-3: 석코노미 Verdict '이번 주 기억 일지' 세 칸(새로 생긴 연결·접은 연결·고쳐 본 연결 + 지켜보는 흔적 상위 7) → core/thesis/memory/journal/<날짜>.json. 아침 창 순서표에 넣지 않아 09:00(seokonomy-lock 09:50 전). 첫 회 12/12(빈 일지), 내용이 차는 첫 회 12/19.",
    "enabled": true,
-   "on_why": "12/23 켬·토 09:00→01:40(점선면 차트·AI 뇌 이어받기, 석스님 12/23 \"장기기억 로직은 모든 정보지에 동일하게… 주기, 시스템 점검\"): 12/9부터 꺼진 채 한 번도 안 돌아 석코노미 '이번 주 기억 일지'가 늘 비어 있었고, 09:00은 집필(토 08:35)·재료 묶음(07:50) 뒤라 그 주 판에 못 들어감. 금 23:30 밤 재생 뒤 01:40 → 07:50 묶음(brain_read journal 칸)이 읽음."
+   "on_why": "12/23 켬·토 09:00→01:40(점선면 차트·AI 뇌 이어받기, 석스님 12/23 \"장기기억 로직은 모든 정보지에 동일하게… 주기, 시스템 점검\"): 12/9부터 꺼진 채 한 번도 안 돌아 석코노미 '이번 주 기억 일지'가 늘 비어 있었고, 09:00은 집필(토 08:35)·재료 묶음(07:50) 뒤라 그 주 판에 못 들어감. 금 23:30 밤 재생 뒤 01:40 → 07:50 묶음(brain_read journal 칸)이 읽음.",
+   "home_first": true,
+   "home_why_1225": "12/25 신선도 B(일감 6): 허브 파일만 읽고 쓰며 비밀값·장부·서버 서비스 필요 없음 — plan.py가 모듈 안 서버 경로 줄을 잘못 잡아 서버로 남았던 것"
   },
   {
    "name": "brain-pack-research",
@@ -14737,7 +14747,9 @@
    },
    "where": "server",
    "need_1201": "아니오",
-   "note": "석스님 12/12 19:31 \"gpt한테 블랙록 등 해외 유명 기관이 최근 1개월 이내 발행한 리포트들 있다면 다운 받아서 리포트함에 채워넣으라고 얘기해 놔.. 맘껏 써먹어야지\"(19:35 등록 승인) — 매주 토 20:20 GPT 일감 한 장(<날짜>-gpt-해외리포트, 최근 30일 공개 PDF 주소). 첫 장은 12/12 19:33 전략실 채팅이 직접 냄. core/reports/gpt_hunt.py · 12/13: 월 12:20으로 — 받은 것이 새 주 흐름(월 오후 받음 → 화 아침 장)에 들게"
+   "note": "석스님 12/12 19:31 \"gpt한테 블랙록 등 해외 유명 기관이 최근 1개월 이내 발행한 리포트들 있다면 다운 받아서 리포트함에 채워넣으라고 얘기해 놔.. 맘껏 써먹어야지\"(19:35 등록 승인) — 매주 토 20:20 GPT 일감 한 장(<날짜>-gpt-해외리포트, 최근 30일 공개 PDF 주소). 첫 장은 12/12 19:33 전략실 채팅이 직접 냄. core/reports/gpt_hunt.py · 12/13: 월 12:20으로 — 받은 것이 새 주 흐름(월 오후 받음 → 화 아침 장)에 들게",
+   "home_first": true,
+   "home_why_1225": "12/25 신선도 B(일감 6): 허브 파일만 읽고 쓰며 비밀값·장부·서버 서비스 필요 없음 — plan.py가 모듈 안 서버 경로 줄을 잘못 잡아 서버로 남았던 것"
   },
   {
    "name": "report-gpt-fetch",
@@ -18157,6 +18169,103 @@
    "mem_mb": 40,
    "mem_src": "표준 라이브러리, 몇 초(매크로 뷰 스레드)",
    "note": "12/25 매크로 뷰 스레드(석스님 13:38 \"매일 브리프 … 석코노미, 등등 뭔가를 보면서 거대뷰가 바뀌면 바로바로 노선도에 체크해\"): 아침 몫 — 브리프 잠근 뒤(일요일은 석코노미 뒤) 계정 B 일감. 몇 초, AI 안 부름, 같은 날 한 번. 감시는 view.py health"
+  },
+  {
+   "name": "brain-gate-backtest-1225",
+   "lane": "slow",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "once": "2026-12-25T14:30",
+   "once_until": "2026-12-25T20:00",
+   "nice": 15,
+   "mem_mb": 500,
+   "mem_src": "추정(밤 재생 90MB × 4 병렬 + 여유)",
+   "timeout_min": 180,
+   "cmd": [
+    "mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && for c in now days2 shadow1 nobasket; do timeout 170m python3 core/thesis/gate_backtest.py run --cfg $c --out core/b/results/2026-12-25/brain-gate-$c.json > core/b/results/2026-12-25/brain-gate-$c.log 2>&1 & done; wait; python3 core/thesis/gate_backtest.py report core/b/results/2026-12-25/brain-gate-now.json core/b/results/2026-12-25/brain-gate-days2.json core/b/results/2026-12-25/brain-gate-shadow1.json core/b/results/2026-12-25/brain-gate-nobasket.json --md core/b/results/2026-12-25/brain-gate-backtest.md --json core/b/results/2026-12-25/brain-gate-backtest.json"
+   ],
+   "commit": {
+    "paths": [
+     "core/b/results/2026-12-25"
+    ],
+    "message": "뇌 굳는 문턱 넷 지난 자료 견주기 결과 {kst_hm}(서버 — 편지 a-takeover 20261225-1054)"
+   },
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where_why": "공동 풀(시세·customs 등)이 서버에만 — 코드만(토큰 0). 실제 core/thesis/memory는 안 건드림(임시 폴더)",
+   "note": "a-takeover 가중치 조절 전담 12/25: 문턱 조합 4개를 2025-06-01~2026-12-20 하루씩 병렬. 15일마다 중간 저장."
+  },
+  {
+   "name": "etf-flow-backfill-1225",
+   "lane": "prices",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "공공데이터포털 키 DATA_GO_KR_KEY는 서버에만(계정당 하나 — 새 이름 안 만듦)",
+   "env": [
+    "DATA_GO_KR_KEY"
+   ],
+   "priority": 6,
+   "cron": [
+    "0 4 1 1 *"
+   ],
+   "once": "2026-12-25T14:18",
+   "once_until": "2026-12-25T23:30",
+   "late_ok_min": 600,
+   "nice": 15,
+   "mem_mb": 90,
+   "timeout_min": 25,
+   "cmd": [
+    "python3 core/data/etf_flow_rank.py backfill --sec 1200"
+   ],
+   "commit": {
+    "paths": [
+     "core/data/feeds/status.json"
+    ],
+    "message": "ETF 자금 흐름 순위 메우기(한 번) {kst_date} {kst_hm}(서버)",
+    "theirs": true,
+    "always": true
+   },
+   "note": "12/25 장기기억 다섯 잇기 스레드 부탁(신선도 B가 넣음) — 공공데이터 약 600번(하루 한도 10,000). 결과 확인 뒤 그 스레드가 지움 요청"
+  },
+  {
+   "name": "prices-swap-test",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "예비 시세(알파카·키움)와 공동 시세 풀이 서버에만 있음 · 원천 호출 0 · 키 없음",
+   "nice": 15,
+   "cron": [
+    "40 11 3 * *"
+   ],
+   "late_ok_min": 1440,
+   "once": "2026-12-25T14:20",
+   "once_until": "2026-12-25T23:30",
+   "mem_mb": 330,
+   "mem_src": "클라우드에서 잰 가장 큰 프로세스 283MB(--workers 1), 12/25 다시 잼 274MB·139초",
+   "timeout_min": 40,
+   "cmd": [
+    "python3 core/data/test_swap.py",
+    "python3 core/data/swap_test.py run --hub . --src kiwoom || echo '키움은 TOP100·Bridge만 있어 모자란 것이 정상'",
+    "python3 core/data/swap_test.py run --hub . --src alpaca"
+   ],
+   "commit": {
+    "paths": [
+     "core/data/swap"
+    ],
+    "message": "예비 시세 바꿔 보기 {kst_date}(서버)",
+    "always": true
+   },
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "note": "야후가 막혀 예비 시세로 바꿔도 앱의 답이 같은지 달마다 한 번 — core/data/PRICES.md 12절. 12/25 예비 시세 시험 스레드 부탁(신선도 B가 넣음, PR 430), 첫 회차 once. always: 시험이 모자라(partial, 끝 코드 1)도 결과를 올려 까닭을 보게"
   }
  ],
  "server": {

@@ -1,63 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T13:53:35+09:00",
+ "updated": "2026-12-25T14:06:04+09:00",
  "letters": {
-  "core/b/inbox/20261225-1100-금융-저울-소식-확인-1.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T11:07:40+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8EZwaNR1417LstQm6"
-  },
-  "core/b/inbox/20261225-1105-노선도-구루-주식분할.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1105-노선도-레이더-30일창.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1100-금융-저울-소식-확인-2.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T11:21:32+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8h1vH1RJjN4riVFLx"
-  },
-  "core/b/inbox/20261225-1105-노선도-미래-빈분야-원천.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T11:21:32+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261225-1105-노선도-예비시세-달마다-시험.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T11:21:32+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261225-1105-노선도-차트-매도쏠림과-단계경계.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T11:21:32+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261225-1110-금융-돈버는-회사-2.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T11:21:32+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261225-1110-금융-돈버는-회사-3.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T11:21:32+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/b/inbox/20261225-1110-금융-큰소식-확인-되돌려보기.md": {
    "app": "b",
    "status": "fired",
@@ -472,6 +416,53 @@
    "at": "2026-12-25T13:53:35+09:00",
    "not_before": "2026-12-25T13:56:35+09:00",
    "note": "수신기 3분 간격"
+  },
+  "core/signal/a-takeover/inbox/20261225-1357-game-구구탑-3D-시험판-파일까지-만들기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1358-design-구구탑-3D-그림-합격.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1400-finance-앱끼리정보-이어받기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1402-finance-아스트라-지적-앱끼리정보-3번.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1405-finance-한번읽고-나눠쓰기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1420-design-안쪽-화면-탭-높이.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1400-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T14:02:10+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5S2gFb1VzpNt8awLP"
+  },
+  "core/signal/a-takeover/inbox/20261225-1406-finance-집PC-화면검사-건너뜀-고치기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:03:13+09:00"
+  },
+  "core/b/inbox/20261225-1347-A한도-nova-make.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T14:06:04+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5heYPDUjr8u6ujWJ8"
   }
  }
 }
