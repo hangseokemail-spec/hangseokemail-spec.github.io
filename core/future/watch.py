@@ -16,10 +16,11 @@ import sys
 
 KST = dt.timezone(dt.timedelta(hours=9))
 STAGES = ('너무 이름', '넘어가는 중', '이미 지남', '멈춤', '지켜봄')
+AXES = ('work', 'permit', 'machine', 'space', 'life', '없음')     # 큰 그림의 다섯 축(장부 wealth/bigview/view.json). 맞는 축이 없으면 '없음'
 SIGNS = ('cost', 'rule', 'keep', 'own_money', 'new_buyers')
-FIELD = ('id', 'name', 'of', 'why_of', 'lo', 'hi', 'methods', 'prev', 'stage', 'signs', 'next', 'drop', 'keys', 'firms')
+FIELD = ('id', 'name', 'of', 'why_of', 'lo', 'hi', 'methods', 'prev', 'stage', 'signs', 'next', 'drop', 'keys', 'axis', 'firms')
 FIRM = ('t', 'name', 'sp500', 'mcap_b', 'mcap_at', 'share', 'against')
-CORE = ('buy', 'x10')     # 가까이 볼 회사에만 꼭 있어야 하는 칸: 살 신호, 10배가 되려면 필요한 것
+CORE = ('buy', 'x10', 'cap')     # 가까이 볼 회사에만 꼭 있어야 하는 칸: 살 신호, 10배가 되려면 필요한 것, 가격 상한
 
 
 def today():
@@ -62,6 +63,8 @@ def check(d):
             bad.append(f'{n}: 서로 다른 방법이 둘보다 적음(하나뿐이면 one_method에 이유)')
         if f.get('stage') not in STAGES:
             bad.append(f"{n}: 단계 {f.get('stage')}를 모름")
+        if 'axis' in f and f['axis'] not in AXES:
+            bad.append(f"{n}: 축 {f['axis']}를 모름")
         if f.get('stage') == '넘어가는 중' and hi is not None and (hi < 0.5 or lo > 12):
             bad.append(f'{n}: {lo}~{hi}%는 넘어가는 구간이 아님')
         bad += [f'{n}: 조짐 {k}가 없음' for k in SIGNS if k not in (f.get('signs') or {})]
@@ -73,6 +76,10 @@ def check(d):
             bad += [f'{m}: {k} 칸이 없음' for k in FIRM if k not in c]
             if c.get('core'):
                 bad += [f'{m}: {k} 칸이 비었음' for k in CORE if not c.get(k)]
+                cap = c.get('cap') or {}
+                px = cap.get('px') if isinstance(cap, dict) else None
+                if cap and not (isinstance(px, (int, float)) and not isinstance(px, bool) and px > 0 and cap.get('why')):
+                    bad.append(f'{m}: 가격 상한에 달러 값이나 셈한 근거가 없음')
                 for b in c.get('buy') or []:
                     if not (_day(b.get('by')) and b.get('what') and b.get('src')):
                         bad.append(f'{m}: 살 신호에 숫자, 기한, 자료 가운데 빠진 것이 있음')
