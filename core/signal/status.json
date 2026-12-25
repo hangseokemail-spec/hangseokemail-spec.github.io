@@ -1,22 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T22:05:07+09:00",
+ "updated": "2026-12-25T22:18:14+09:00",
  "letters": {
-  "core/signal/kids/inbox/20261225-1655-a-takeover-책탑-추천-첫판.md": {
-   "app": "kids",
-   "status": "no-route",
-   "at": "2026-12-25T16:57:27+09:00"
-  },
-  "core/signal/design/inbox/20261225-1705-a-takeover-구구탑-3D-대장-둘-새-몸.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-25T17:01:15+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261225-1710-game-구구단-풍선-바로-만들기.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T17:08:32+09:00"
-  },
   "core/signal/a-takeover/inbox/20261225-1709-game-구구탑-3D-쾅-활-완성.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -469,6 +454,23 @@
    "at": "2026-12-25T22:05:07+09:00",
    "not_before": "2026-12-26T00:05:00+09:00",
    "note": "하루 상한 40"
+  },
+  "core/signal/a-takeover/inbox/20261225-2212-금융-침투율-목록-이어서.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T22:18:14+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-2215-finance-글소식-밀린글-확인.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T22:18:14+09:00"
+  },
+  "core/signal/b/inbox/20261225-2230-hq-공지-아스트라에-맡기기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T22:18:14+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
   }
  }
 }
