@@ -1,7 +1,7 @@
 // 10번의 규칙 「내 그림자」: 내가 친 자리에서 1초 뒤 달그림자가 같은 공격을 한 번 더 한다(피해 4할)
 // heroes.js 의 area 와 strip 이 X.echo, X.echoL 을 부른다. 보스가 그림자를 빼앗으면(foe) 그 공격이 나에게 온다
 import * as THREE from 'three';
-import {G,X,V,S16,rnd} from '../state.js';import {S} from '../sound.js';import {near,along,hit,num,say} from '../combat.js';import {ST} from '../level.js';import {blastSoon} from '../brains.js';
+import {G,X,V,S16,rnd} from '../state.js';import {S} from '../sound.js';import {near,along,hit,num,hurt,boom} from '../combat.js';import {ST} from '../level.js';import {lateRun} from '../boss.js';
 export const DLY=S16*10,K=.4;const SV='#dfe8ff';
 export const sh={on:false,foe:false,n:0};
 let q=[],rec=[],rt=0,busy=0,gh={},cd=0,fc=0;
@@ -19,7 +19,7 @@ const snap=(me,b)=>{const a=new Float32Array(b.A.length*7);b.A.forEach((o,i)=>{o
 export function reset(){q=[];rec=[];rt=0;busy=0;cd=0;fc=0;sh.on=true;sh.foe=false;sh.n=0;for(const k in gh){const g=gh[k].g;g.visible=false;g.removeFromParent()}if(rg){rg.count=0;rg.removeFromParent()}}
 const add=o=>{if(ST.no!=10){X.echo=X.echoL=null;return}if(busy||!sh.on||G.mode!='fight')return;const l=q.at(-1);
  // 빼앗긴 그림자는 내가 친 자리를 주황으로 물들이고 1초 뒤 나를 친다. 치고 물러나면 피한다
- if(sh.foe){if(G.t-fc>1.75){fc=G.t;const c=V(X.me.pos.x*.55+o.p.x*.45,0,X.me.pos.z*.55+o.p.z*.45);blastSoon(c,1.75,DLY,{k:.2,on:()=>{X.fx.slash(c,rnd(0,6),{r:2.2,color:'#5a62d8',life:.26,ang:3.6,y:.8});S.slash(2)}})}return}
+ if(sh.foe){if(G.t-fc>1.75){fc=G.t;const c=V(X.me.pos.x*.55+o.p.x*.45,0,X.me.pos.z*.55+o.p.z*.45);const w=X.fx.warn('circle',c,0,1.75,0,DLY),off=()=>{for(const e of w)e.kill=1};let t=0;lateRun(9,dt=>{if(!sh.foe){off();return true}t+=dt;if(t<DLY)return false;boom(c,1.5,.2);X.fx.slash(c,rnd(0,6),{r:2.2,color:'#5a62d8',life:.26,ang:3.6,y:.8});S.slash(2);if(X.me.pos.distanceTo(c)<1.9&&(X.me.y||0)<1.6)hurt(c);return true},off)}return}
  // 잇따라 치는 것은 한 번으로 모은다
  if(l&&l.t>DLY-.16&&l.L===o.L&&Math.hypot(l.p.x-o.p.x,l.p.z-o.p.z)<1.1){l.d+=o.d;l.r=Math.max(l.r,o.r);l.up=Math.max(l.up,o.up);return}q.push({...o,t:DLY})};
 export const hook=()=>{X.echo=(p,r,d,o)=>add({p:V(p.x,0,p.z),r,d:d.call?14:d,up:o.up||0});X.echoL=(p,yaw,L,r,d,o)=>add({p:V(p.x,0,p.z),yaw,L,r,d:d.call?d({}):d,up:o.up||0})};
