@@ -376,3 +376,4 @@
 {"rel": "core/b/inbox/20261225-1025-금융-추천-회의-자료.md", "at": "2026-12-25T15:32:46+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1035-금융-수집코드-헛시각-훑기.md", "at": "2026-12-25T15:32:46+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1535-b-결과.md", "at": "2026-12-25T15:47:45+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1537-A한도-command-pickup.md", "at": "2026-12-25T15:56:27+09:00", "app": "b", "status": "fired", "http": 200}
