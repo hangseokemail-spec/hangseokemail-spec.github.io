@@ -4,7 +4,7 @@ import { BOOK } from './book.js?v=20261225b';
 import { orderOf, sayToday, splitsFrom } from './pb.js?v=20261225g';
 import { loadCos } from './colink.js?v=20261211b';
 import { collect, loadPx, loadPorts } from './look/data.js?v=2';
-import { screen } from './look/view.js?v=3';
+import { screen } from './look/view.js?v=4';
 
 const TAB = { today: 'today', acc: 'account', why: 'advice', goal: 'goal', perf: 'score' }, BACK = Object.fromEntries(Object.entries(TAB).map(([a, b]) => [b, a]));
 let host = null, S = null, C = null, px = null, ports = null, cos = null, want = '', at = null; /* at = 보던 계좌. 주문 순서를 보고 돌아와도 그 계좌 그대로 */
