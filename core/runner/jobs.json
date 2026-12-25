@@ -214,6 +214,7 @@
       "fund/engine/engine.py",
       "fund/engine/guide.py",
       "fund/engine/moat.json",
+      "fund/engine/read.py",
       "fund/engine/model.py",
       "fund/engine/pool.py",
       "ta/data.py",
