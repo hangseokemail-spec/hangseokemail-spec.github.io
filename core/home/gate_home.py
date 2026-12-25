@@ -177,20 +177,24 @@ def sites(log):
 SITES_JSON = '{}'
 
 
-def one(app, eng, led, out, log_lines, src):
+PARTS = {'brief': 6}     # 12/25 13:10 브리프 전체가 크롬만 19분 — 조각으로 나눠 동시에(Actions도 조각으로 잼). 없으면 1
+
+
+def one(app, eng, led, out, log_lines, src, part=None):
     good = os.path.join(led, 'good', app)
     good = good if os.path.isdir(good) else src
-    od = os.path.join(out, f'{app}-{eng}')
+    od = os.path.join(out, f'{app}-{eng}' + (f'-{part[0]}' if part else ''))
+    name = f'{app} {eng}' + (f' {part[0]}/{part[1]}' if part else '')
     for i in range(2):
         shutil.rmtree(od, ignore_errors=True)
         t0 = time.time()
         try:
-            rc, o = sh(['node', 'core/ui/gate/gate.js', app, '--engine', eng, '--good', good, '--out', od], cwd=src, timeout=GATE_MAX_S,
+            rc, o = sh(['node', 'core/ui/gate/gate.js', app, '--engine', eng, *(['--part', f'{part[0]}/{part[1]}'] if part else []), '--good', good, '--out', od], cwd=src, timeout=GATE_MAX_S,
                        env={'NODE_PATH': os.path.join(PW, 'node_modules'), 'GATE_SITES': SITES_JSON, **({'GATE_CHANNEL': CHANNEL} if CHANNEL and eng == 'chromium' else {})})
         except subprocess.TimeoutExpired:
-            log_lines.append(f'{app} {eng}: {GATE_MAX_S}초 넘어 끊음 — {"한 번 더" if not i else "포기"}')
+            log_lines.append(f'{name}: {GATE_MAX_S}초 넘어 끊음 — {"한 번 더" if not i else "포기(Actions 줍기가 15분 안에 이어 잼)"}')
             continue
-        log_lines.append(f'{app} {eng}: 끝 코드 {rc} · {time.time() - t0:.0f}초')
+        log_lines.append(f'{name}: 끝 코드 {rc} · {time.time() - t0:.0f}초')
         return rc
     return 9
 
@@ -260,8 +264,9 @@ def run(me, sha):
                 shutil.rmtree(out, ignore_errors=True)
                 res['done'], res['rcs'] = [], {}
                 # 앱 하나의 두 엔진이 끝나면 그 앱부터 장부에 적고 바로 배포(12/25 코디네이터 — 다섯 앱이 다 끝나길 기다리지 않게)
-                with cf.ThreadPoolExecutor(max_workers=4) as ex:
-                    fut = {a: [ex.submit(one, a, e, led, os.path.join(out, a), lines, src) for e in ENGINES] for a in apps}
+                with cf.ThreadPoolExecutor(max_workers=8) as ex:
+                    fut = {a: [ex.submit(one, a, e, led, os.path.join(out, a), lines, src, *([(i, PARTS[a])] if PARTS.get(a, 1) > 1 else []))
+                               for e in ENGINES for i in range(1, PARTS.get(a, 1) + 1)] for a in apps}
                     left = dict(fut)
                     while left:
                         for a, fs in list(left.items()):
@@ -269,7 +274,7 @@ def run(me, sha):
                                 left.pop(a)
                                 res['rcs'][a] = [f.result() for f in fs]
                                 rc, o = sh([PY, 'core/ui/gate/hold.py', 'record', os.path.join(out, a), '--ledger', led, '--main'], cwd=src,
-                                           env={'GATE_PARTS': str(len(ENGINES)), 'GITHUB_SHA': sha})
+                                           env={'GATE_PARTS': str(len(ENGINES) * PARTS.get(a, 1)), 'GITHUB_SHA': sha, 'GATE_APP': a})
                                 lines.append(f'{a} 적음: ' + T.tail(o, 3))
                                 res['ledger'] = push_ledger(led, sha, log)
                                 res['done'].append(a)
@@ -351,9 +356,10 @@ def run_pr(me, num, sha):
                 SITES_JSON = sites(log)
                 out = os.path.join(WORK, 'out-pr')
                 shutil.rmtree(out, ignore_errors=True)
-                with cf.ThreadPoolExecutor(max_workers=4) as ex:
-                    rcs = {(a, e): ex.submit(one, a, e, led, os.path.join(out, a), lines, src) for a in apps for e in ENGINES}
-                bad = sorted({a for (a, e), f in rcs.items() if f.result()})
+                with cf.ThreadPoolExecutor(max_workers=8) as ex:
+                    rcs = {(a, e, i): ex.submit(one, a, e, led, os.path.join(out, a), lines, src, *([(i, PARTS[a])] if PARTS.get(a, 1) > 1 else []))
+                           for a in apps for e in ENGINES for i in range(1, PARTS.get(a, 1) + 1)}
+                bad = sorted({k[0] for k, f in rcs.items() if f.result()})
                 ok, why = not bad, ('막힘: ' + ', '.join(bad) if bad else '통과: ' + ', '.join(apps))
             else:
                 ok, why = True, '바뀐 화면 없음(모두 통과한 판)'
