@@ -110,7 +110,8 @@
 
   /* ---------- 그리기 ---------- */
   let ST = null;   // 지금 화면 상태 {el, e, cells, N, cur, mode}
-  const wide = () => innerWidth >= 1100, MAXN = 12;
+  // 목록과 요약을 함께 보이는 창: 넓은 창(옆으로 나란히)과 세로 아이패드(위아래로, css/tall.css와 같은 조건)
+  const TALL = matchMedia('(min-width:761px) and (max-width:1099px) and (min-height:900px)'), wide = () => innerWidth >= 1100 || TALL.matches, MAXN = 12;
   const dress = (root) => { if (window.BRIEF_FRONT) window.BRIEF_FRONT.glue(root); if (typeof gloss === 'function') gloss(root); if (typeof mvBind === 'function') mvBind(root, ST.N, ST.e.asof); };
   function modal(html, label) {
     const el = ST.el; let m = el.querySelector('.hx-modal');
