@@ -417,3 +417,4 @@
 {"rel": "core/signal/hq/inbox/20261225-2114-b-결과-리포트고르기.md", "at": "2026-12-25T21:18:19+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1937-A한도-command-pickup.md", "at": "2026-12-25T21:18:19+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-2117-A한도-order-exec.md", "at": "2026-12-25T21:24:00+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-2141-A한도-gmail-daily.md", "at": "2026-12-25T21:54:00+09:00", "app": "b", "status": "fired", "http": 200}
