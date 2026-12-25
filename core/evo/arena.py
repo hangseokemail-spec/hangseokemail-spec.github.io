@@ -21,6 +21,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, 'find'))
 import apps  # noqa: E402
 import find  # noqa: E402
+import tell  # noqa: E402
 
 RULES = 'evo/3'                                         # 2 = 검증 기준(find/README.md 4절)을 통과하면 바꾼다(12/24 석스님). 3 = 시세가 없는 것의 셈과 규칙이 바뀐 날의 경계(12/25)
 UTC, KST = dt.timezone.utc, dt.timezone(dt.timedelta(hours=9))
@@ -558,6 +559,8 @@ def main():
     new = run(o.hub, o.ledger, now, o.only, o.only_private)
     old = apps.load(where) or {}
     write(where, {'rules': RULES, 'made': now, 'apps': {**old.get('apps', {}), **new}, **({} if o.only_private else {'others': others(o.hub)})})
+    if not o.only_private:
+        tell.daily(o.hub, now, old.get('apps', {}), new)
     bad = [s['name'] for s in new.values() if s['today'].startswith(('읽기 실패', '멈춤'))]
     bad += [s['name'] + '(바꾸기 전 답이 적히지 않음)' for s in new.values() if s.get('lost')]
     if bad:

@@ -279,6 +279,28 @@ def test_private():
     assert 'wealth' not in d['apps'] and not os.path.exists(os.path.join(A.HERE, 'log', 'wealth'))
 
 
+def test_tell():
+    """새로 한 일이 있는 회차만 노선도에 한 장. 막힌 앱은 처음 막힌 날에만 알린다"""
+    import tell
+    d, now = tempfile.mkdtemp(), '2026-12-25T19:10:05+09:00'
+    s = lambda today, graded=0, ready=(): {'name': '브리프', 'today': today, 'graded': graded, 'ready': list(ready)}  # noqa: E731
+    assert not tell.daily(d, now, {'a': s('이미 적음')}, {'a': s('이미 적음')})
+    assert not tell.daily(d, now, {'a': s('재료 없음')}, {'a': s('재료 없음')})
+    assert tell.daily(d, now, {'a': s('적음')}, {'a': s('재료 없음')}) and tell.daily(d, now, {'a': s('이미 적음', 1)}, {'a': s('이미 적음', 2)})
+    assert tell.daily(d, now, {}, {'a': s('적음', 3, ['mem'])})
+    x = json.load(open(os.path.join(d, 'core/map/inbox/20261225-1910-겨루기-채점.json')))
+    assert x['kind'] == '점검' and x['at'] == '2026-12-25T19:10+09:00' and '3건' in x['res'] and '앞선 후보' in x['res']
+    for n, stage in ((33, 'first'), (0, 'final')):
+        tell.trial(d, now, stage, {'tested': n, 'passed': n // 3})
+    assert len(os.listdir(os.path.join(d, 'core/map/inbox'))) == 3
+    shutil.rmtree(d)
+
+
+def test_pb_pool():
+    """석스 콜은 '사세요'가 적은 날에도 순위를 매기는 회사로 겨룬다"""
+    assert len(A.apps.pb(A.HUB, None)[1]) >= 2 * A.apps.APPS['pb']['k']
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):

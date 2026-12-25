@@ -20,8 +20,10 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import expr as X  # noqa: E402
+import tell  # noqa: E402
 
 BOOK, STATE, BOX = os.path.join(HERE, 'book.json'), os.path.join(HERE, 'state.json'), os.path.join(HERE, 'in')
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -365,12 +367,14 @@ def tick(cache, ledger, now, fetch=True):
                 if job == 'first':
                     C = [c for c in book['cands'].values() if c.get('week') == week]
                     S['weeks'][week].update(done=now.isoformat(timespec='minutes'), tested=len(C), passed=sum(c['first']['ok'] for c in C))
+                    tell.trial(HUB, now.isoformat(), 'first', S['weeks'][week])
             elif job == 'final':
                 r = exam('final')
                 assign(book)
                 save(BOOK, book)
                 import change
                 S['months'].setdefault(month, {}).update(done=now.isoformat(timespec='minutes'), tested=len(r), passed=sum(c['final']['ok'] for c in r), asked=change.propose(HUB, ledger, month, now))
+                tell.trial(HUB, now.isoformat(), 'final', S['months'][month])
         except Exception as e:
             bad.append(f'{job}: {type(e).__name__} {str(e)[:160]}')
         keep()

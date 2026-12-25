@@ -167,6 +167,7 @@ def letters(hub, ledger, home, path, d, now):
     else:
         todo = f"3. {d['how']}\n4. 제안 파일 state를 done으로.\n" if d.get('how') else f"""3. 앱이 답을 만드는 코드에 이 방법을 넣는다. 그 앱의 지침과 시험을 따른다. **바꾸기 전 답은 prev라는 이름으로 계속 계산해** core/evo/apps.py의 그 앱 줄에 넣는다(되돌릴 때 쓴다).
 4. `python3 core/evo/arena.py switched {d['app']} {d['gene']}` → 제안 파일 state를 done으로.
+5. 노선도에 알린다: 같은 커밋에 core/map/inbox/ 한 장(형식 core/map/README.md, kind는 로직). 무엇을 왜 바꿨는지 두 문장으로.
 """
         box = os.path.join(hub, 'core/b/inbox')
         text = f"""# {d['name']} 규칙 바꾸기: {d['gene']}

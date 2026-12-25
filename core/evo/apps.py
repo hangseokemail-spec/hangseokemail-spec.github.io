@@ -140,12 +140,13 @@ def chart(hub, ledger):
 
 
 def pb(hub, ledger):
-    """석스 콜·타점·펀더멘털 저울: 석스 콜이 '사세요'라고 한 회사 안에서 세 앱의 점수에 뇌 기억을 더해 본다."""
+    """석스 콜과 펀더멘털 저울: 석스 콜이 순위를 매기는 회사 안에서 점수에 뇌 기억을 더해 본다. '사세요'만 넣으면 살 때를 기다리는 날에는 비교할 회사가 없다.
+    타점은 매수 강도만 정하므로(12/25 석스님) 순서를 겨루는 재료에 넣지 않는다."""
     d = last_line(os.path.join(hub, 'core/pb/evo/log/*.jsonl'))
     if not d:
         return None
     at, mem = {c: i for i, c in enumerate(d['cols'])}, memory(hub, d['date'])
-    return d['date'], [{'id': r[0], 't': [r[0]], 'now': r[at['v']], 'fund': r[at['f']], 'ta': r[at['c']], 'mem': mem(r[0])} for r in d['rows'] if r[at['a']] == 'buy']
+    return d['date'], [{'id': r[0], 't': [r[0]], 'now': r[at['v']], 'fund': r[at['f']], 'mem': mem(r[0])} for r in d['rows'] if (r[at['ok']] if 'ok' in at else r[at['a']] == 'buy')]
 
 
 def top100(hub, ledger):
@@ -294,7 +295,7 @@ APPS = {
     'etf': dict(name='액티브 ETF', what='여러 운용사가 함께 든 회사의 순서', read=etf, how='rise', k=8, span=20, late=5),
     'ports': dict(name='추천 포트', what='담은 회사의 비중', read=ports, how='weight', k=4, span=40, late=12),
     'chart': dict(name='차트', what='매수·매도 판정', read=chart, how='rise', k=15, span=20, late=5),
-    'pb': dict(name='석스 콜·타점·펀더멘털 저울', what='뇌 기억을 더한 순서', read=pb, how='rise', k=10, span=60, late=5),
+    'pb': dict(name='석스 콜·펀더멘털 저울', what='뇌 기억을 더한 순서', read=pb, how='rise', k=10, span=60, late=5),
     'top100': dict(name='기업 TOP100', what='증권가 의견을 보는 법', read=top100, how='rise', k=10, span=60, late=9),
     'stance': dict(name='대세 협의체', what='시장 방향', read=stance, how='time', k=1, span=10, late=5),
     'criteria': dict(name='판단 기준', what='안전층에서 나오고 들어가는 때', read=criteria, how='time', k=1, span=10, late=5, guard=True),
