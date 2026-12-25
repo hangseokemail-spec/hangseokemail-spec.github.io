@@ -220,4 +220,21 @@ assert [n for n, _, _ in H.plan(d, t('2026-12-28T10:30'))].count('20261228-1023-
 for n in ('20261229-1023-A한도-radar-all.md', '20261229-1217-A한도-order-exec.md'):
     open(os.path.join(d, 'core', 'b', 'inbox', n), 'w', encoding='utf-8').write('- 할 때: 바로\n')
 assert H.close_plan(d, t('2026-12-28T20:10'))[0] == ['20261229-1217-A한도-order-exec.md']; ok += 1
+# 13) 늘 B가 하는 몫이 150분 넘게 안 닫히면 본부에 편지 한 장(12/25 그록 — 결과가 초안 PR에만 있었음)
+d = hub('')
+hp = os.path.join(d, 'core', 'a', 'HANDOFF.json')
+h = json.load(open(hp, encoding='utf-8'))
+for j in h['jobs']:
+    if j['id'] == 'radar-all':
+        j['share_from'] = '2026-12-24T18:00+09:00'
+json.dump(h, open(hp, 'w', encoding='utf-8'), ensure_ascii=False)
+n = '20261225-1023-A한도-radar-all.md'; ip = os.path.join(d, 'core', 'b', 'inbox', n)
+assert H.run(d, t('2026-12-25T10:30'), say=lambda *a: None) == [n]; ok += 1
+open(os.path.join(d, 'core', 'b', 'inbox', '20261225-1217-A한도-order-exec.md'), 'w').write('늘 B 몫이 아님\n')
+assert H.unfinished(d, t('2026-12-25T12:50')) == [] and [x[1] for x in H.unfinished(d, t('2026-12-25T15:30'))] == [n]; ok += 1
+H.run(d, t('2026-12-25T15:30'), say=lambda *a: None)
+lp = os.path.join(d, 'core', 'signal', 'hq', 'inbox', '20261225-1023-안끝남-radar-all.md')
+assert '- 급함: 즉시' in open(lp, encoding='utf-8').read() and H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
+os.remove(lp); open(ip, 'a', encoding='utf-8').write('- 처리: 끝\n')
+assert H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')
