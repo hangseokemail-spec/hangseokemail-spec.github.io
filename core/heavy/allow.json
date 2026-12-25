@@ -221,6 +221,14 @@
    ],
    "timeout_min": 20,
    "note": "2026-12-25 석코노미 대기판 화면 검사 — 크로미움이 없는 자리에서 보냄. req에 home_failed를 넣어 깃허브에서만 돌린다"
+  },
+  "fred-probe": {
+   "cmd": "python3 core/data/fred_probe.py",
+   "paths": [
+    "core/ops/fred_probe.json"
+   ],
+   "timeout_min": 5,
+   "note": "2026-12-26 macro-eia: 서버 IP에서 EIA 403·FRED 404 — 집 PC·Actions에서 FRED 주간 원유 계열이 받히는지(키 없음, 값 없이 코드·날짜만)"
   }
  }
 }
