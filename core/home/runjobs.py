@@ -5,7 +5,7 @@ start(cfg, st, me): worker.py가 바퀴마다 — 서버가 올린 표시 core/h
 run <일감 파일>   : 서버 runner.py run_job과 같은 차례 — 사본 최신으로 → skip_if → cmd → 커밋·푸시 → 표시 파일에 done·where. 안 되면 home_failed(서버가 다음 바퀴에 돈다).
 작업 사본은 seoks-hq/src/<저장소>@<갈래>, 캐시는 seoks-hq/cache, 비밀값은 seoks-hq/secrets.env(그 작업 env에 적힌 이름만 넘김 — 없으면 안 잡음).
 서버 작업표의 배포(deploy-site)는 여기서 잡지 않는다(NEVER) — 집 배포는 따로 도는 3순위 바퀴 core/home/deploy.py(12/20 석스님, 12/19 11:15 공지를 바꿈)."""
-import datetime as dt, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
+import datetime as dt, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -17,6 +17,8 @@ OWNER, HUB_REPO = 'hangseokemail-spec', 'hangseokemail-spec.github.io'
 AUTHOR = {'news-data': ('seoks-paper-bot', 'seoks-paper-bot@users.noreply.github.com'), 'news': ('seoks-paper-bot', 'seoks-paper-bot@users.noreply.github.com')}
 NEVER = {'deploy-site'}
 FRESH_MIN = 10
+# 12/25 석스님 "켜져있는 컴 우선" — 집이 도중에 꺼져도 서버가 몇 분 안에 이어받게: 선점은 짧게 잡고 도는 동안 늘린다
+CLAIM_MIN, RENEW_S, RENEW_MISS = 12, 240, 2
 
 
 def now():
@@ -63,7 +65,7 @@ def start(cfg, st, me=T.ME):
             st['runner'] = f"skip-secret {job['name']}: {', '.join(miss)}"
             continue
         key, ttl = 'runner-' + os.path.basename(p)[:-5], int(job.get('timeout_min', 30)) + 15
-        r = subprocess.run([T.PY, 'core/tools/claim.py', 'take', key, '--by', me, '--ttl', str(ttl)], cwd=HUB, capture_output=True, timeout=180, creationflags=NOWIN,
+        r = subprocess.run([T.PY, 'core/tools/claim.py', 'take', key, '--by', me, '--ttl', str(CLAIM_MIN)], cwd=HUB, capture_output=True, timeout=180, creationflags=NOWIN,
                            env=dict(os.environ, PYTHONUTF8='1'))
         if r.returncode:
             continue
@@ -132,14 +134,22 @@ def pips():
     open(mark, 'w').write(h)
 
 
-def bash(script, cwd, env, timeout, log):
+def bash(script, cwd, env, timeout, log, stop=None):
     import worker
     exe = worker.bash_path()
     if not exe:
         raise RuntimeError('Git Bash 없음')
     p = subprocess.Popen([exe, '-c', script], cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, creationflags=NOWIN)
+    end = time.time() + timeout
     try:
-        return p.wait(timeout)
+        while True:      # 선점을 잃으면(서버가 이어받음) 바로 멈춘다 — 두 곳이 같은 일을 올리지 않게
+            try:
+                return p.wait(min(5, max(0.1, end - time.time())))
+            except subprocess.TimeoutExpired:
+                if stop is not None and stop.is_set():
+                    raise
+                if time.time() >= end:
+                    raise
     except subprocess.TimeoutExpired:
         if os.name == 'nt':
             subprocess.run(['taskkill', '/F', '/T', '/PID', str(p.pid)], capture_output=True, creationflags=NOWIN)
@@ -198,7 +208,9 @@ def do(job, mk, log):
         cwd = os.path.join(d, job.get('cwd', ''))
         if job.get('skip_if') and mk.get('why') in job.get('skip_on', ['cron', 'after', 'queue', 'once']) and bash(job['skip_if'], cwd, env, 90, log) == 0:
             return 'skip', False
-        rc = bash('set -eo pipefail\n' + '\n'.join(job['cmd']) + '\n', cwd, env, int(job.get('timeout_min', 30)) * 60, log)
+        rc = bash('set -eo pipefail\n' + '\n'.join(job['cmd']) + '\n', cwd, env, int(job.get('timeout_min', 30)) * 60, log, stop=STOP)
+        if STOP.is_set():
+            raise RuntimeError('선점을 늘리지 못해 멈춤(서버가 이어받음)')
         pushed = False
         for spec in ([job['commit']] if isinstance(job.get('commit'), dict) else job.get('commit') or []):
             if rc and not spec.get('always'):
@@ -216,9 +228,28 @@ def do(job, mk, log):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+STOP = threading.Event()
+
+
+def renew(key, me):
+    """도는 동안 RENEW_S마다 선점을 CLAIM_MIN분으로 늘린다. 잇달아 RENEW_MISS번 못 늘리면 STOP — 서버가 곧 이어받으므로 집은 멈춘다."""
+    miss = 0
+    while not STOP.wait(RENEW_S):
+        try:
+            r = subprocess.run([T.PY, 'core/tools/claim.py', 'take', key, '--by', me, '--ttl', str(CLAIM_MIN)], cwd=HUB, capture_output=True, timeout=120,
+                               creationflags=NOWIN, env=dict(os.environ, PYTHONUTF8='1'))
+            miss = 0 if r.returncode == 0 else miss + 1
+        except Exception:  # noqa: BLE001
+            miss += 1
+        if miss >= RENEW_MISS:
+            STOP.set()
+
+
 def run_one(jp):
     w = T.jload(jp)
     job, mk, t0 = w['job'], dict(w['mark']), now()
+    rt = threading.Thread(target=renew, args=(w['key'], w['me']), daemon=True)
+    rt.start()
     lp = os.path.join(WORK, f"{job['name']}.log")
     try:
         try:
@@ -230,6 +261,11 @@ def run_one(jp):
             tail = [l for l in open(lp, encoding='utf-8', errors='replace').read().splitlines() if l.strip()] if os.path.exists(lp) else []
             mk['home_failed'] = f'{type(e).__name__}: {T.tail(str(e))}' + (' | ' + T.tail('\n'.join(tail), 3) if tail else '')
             msg = f"집 PC 작업: {job['name']} 안 됨 → 서버로"
+        lost = STOP.is_set()
+        STOP.set()       # 끝 기록을 올리기 전에 선점 늘리기를 멈춤(지운 선점을 다시 만들지 않게)
+        rt.join(130)
+        if lost and not mk.get('home_failed') and not mk.get('done'):
+            mk['home_failed'] = '선점을 늘리지 못함 — 서버가 이어받음'
         mk.update(where=w['me'], start=t0.isoformat(timespec='seconds'), sec=round((now() - t0).total_seconds()))
         old = [f'core/home/run/{f}' for f in os.listdir(os.path.join(HUB, 'core', 'home', 'run')) if re.search(r'-(\d{8})\d{4}\.json$', f)
                and re.search(r'-(\d{8})\d{4}\.json$', f)[1] < f'{t0 - dt.timedelta(days=3):%Y%m%d}']

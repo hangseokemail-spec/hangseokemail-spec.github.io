@@ -243,9 +243,12 @@ def main():
                 try:
                     rows, partial = fetch(key, sid, route, old)
                 except Exception as e:
-                    if not old or 'HTTP 403' not in str(e):
+                    if not old:
                         raise
-                    rows, partial = fred_rows(sid, old), False  # 지난 값이 있어야 5년 평균이 이어짐
+                    try:   # 12/25: 403뿐 아니라 404·503 등 어떤 EIA 오류든 FRED를 한 번 더 본다
+                        rows, partial = fred_rows(sid, old), False  # 지난 값이 있어야 5년 평균이 이어짐
+                    except Exception as f:
+                        raise RuntimeError('EIA ' + scrub(e)[:80] + ' · FRED ' + scrub(f)[:80])
                     status.setdefault('fred', {})[sid] = 'EIA ' + scrub(e)[:60] + ' → FRED로 받음'
                 if partial:
                     status.setdefault('partial', []).append(sid)
@@ -262,7 +265,9 @@ def main():
         if 'WCESTUS1' in series:
             res['m17'] = m17(series['WCESTUS1']['rows'])
             res['last_week'] = series['WCESTUS1']['last_week']
-        res['made'] = t
+        if status['ok']:   # 하나도 못 받았으면 만든 시각을 새로 찍지 않는다(12/25 — 시각만 보는 감시가 11번 실패를 놓침)
+            res['made'] = t
+        res['tried'] = t
     status['calls'] = CALLS['eia']
     if CALLS.get('fred'):
         status['calls_fred'] = CALLS['fred']

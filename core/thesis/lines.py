@@ -82,11 +82,13 @@ def raw_rows(name, asof):
             numfill = None
         if numfill:
             sp = numfill.spec_of(name)
-            if sp:
+            if sp and not str(sp['series']).startswith('fred:'):
                 rows = list(numfill.load_rows(sp['series'], '9999-12-31')[0])
-            elif ':' in name:
+            elif ':' in name or sp:
+                # 12/25: fred는 load_rows가 asof-420일부터만 읽어 asof '9999-12-31'이면 늘 0건 → 12/9부터 '자료 없음'. 풀에서 통째로 읽음
+                sid = sp['series'] if sp else name
                 import ledger   # 풀 오류(파일 깨짐 등)는 삼키지 않는다 — 전부 '자료 없음'으로 덮어쓰지 않게
-                for x in ledger.get_series([name]).get(name) or []:
+                for x in ledger.get_series([sid]).get(sid) or []:
                     try:
                         rows.append((str(x['date'])[:10], float(x['value'])))
                     except (TypeError, ValueError):

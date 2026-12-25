@@ -77,6 +77,9 @@ blocked('Fable이 아니면 막힘', 'Fable', J(W5, judge='Claude Opus 5.6'))
 blocked('아스트라가 없으면 막힘', '아스트라', J(W5, council=[{'seat': '네온', 'verdict': '찬성'}]))
 blocked('아스트라 불참이면 막힘', '아스트라', J(W5, council=[{'seat': '아스트라', 'verdict': '불참'}]))
 blocked('S&P 500 밖은 막힘', 'S&P 500 밖', J({**W5, 'EEE': 10, 'ZZZ': 10}))
+blocked('한 종목 10% 미만은 막힘', '10%에 못 미침(EEE)', J({'AAA': 20, 'BBB': 20, 'CCC': 20, 'DDD': 20, 'EEE': 5, 'FFF': 15}))
+ok('하한은 담는 돈 가운데의 몫으로, 한 회사의 두 주식은 합쳐서 봄', A.small_ones({'AAA': 1000, 'BBB': 9000}) == [] and A.small_ones({'AAA': 999, 'BBB': 9001}) == ['AAA'] and A.small_ones({'AAA': 700, 'BBB': 6300}) == []
+   and A.small_ones({'GOOG': 500, 'GOOGL': 500, 'BBB': 9000}) == [] and A.small_ones({'379810': 9500, '390390': 500}) == ['390390'])
 blocked('한 회사 20% 초과는 막힘', '20%를 넘음', J({'AAA': 30}))
 ALSO = {'etf': 50, 'names': ['ZZZ']}
 def errs2(w, also=ALSO, **k):

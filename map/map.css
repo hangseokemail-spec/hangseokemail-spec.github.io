@@ -122,7 +122,7 @@ em.brk{background:#d0021b;border-color:#d0021b;color:#fff;min-width:0;padding:0 
 #app{max-width:max(1700px,calc(1500px*var(--u)));margin:0 auto}
 .top{flex-wrap:nowrap}.top h1{flex:1 1 0;min-width:0}
 body.tall .top{flex-direction:column-reverse;gap:12px}body.tall .top h1,body.phone .top h1{flex:none}
-.stn,.fixt{background:#fff}.nil{color:var(--mute)}.news{color:var(--mute)}
+.fixt{background:#fff}.nil{color:var(--mute)}.news{color:var(--mute)}
 .cap b{color:var(--ink)}
 .life>.fill{flex:1}
 .sub{margin-top:-4px}
