@@ -11,7 +11,7 @@
  5 기대는 판단 수, 멈추면 닿는 곳을 연결에서 센다
 원본의 글은 이 프로그램이 고치지 않는다. 공개 저장소이므로 글·내용을 여기에 적지 않는다.
 """
-import argparse, datetime as dt, glob, hashlib, json, os, re, subprocess, sys, urllib.parse, urllib.request
+import argparse, datetime as dt, glob, hashlib, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 
 KST = dt.timezone(dt.timedelta(hours=9))
 LIVE = ('답', '문', '회의')   # 판단에 닿는 연결
@@ -36,7 +36,7 @@ def save(p, x):
 
 class Src:
     def __init__(self, roots):
-        self.roots, self.c, self.deaf = roots, {}, 0
+        self.roots, self.c, self.deaf, self.t0 = roots, {}, 0, time.monotonic()
 
     def path(self, p):
         r, _, q = p.partition(':') if re.match(r'^\w+:', p) else ('hub', '', p)
@@ -67,12 +67,12 @@ class Src:
             a = run('log', '-1', '--format=%cI|%s', '--', os.path.basename(f)).split('|', 1)
             return dict(at=self.kst(a[0]), what=a[1]) if len(a) == 2 else None
         # 서버 사본에는 마지막 커밋 하나뿐이라 git log가 모든 파일을 '방금 바뀜'으로 답한다. 깃허브에 묻고, 못 들으면 비워 둔다
-        if (keep.get(p) or {}).get('h') != h and self.deaf < 3:   # 잇달아 못 들으면 이번에는 그만 묻는다(작업 제한 5분)
+        if (keep.get(p) or {}).get('h') != h and self.deaf < 3 and time.monotonic() - self.t0 < 60:   # 잇달아 못 들으면 그만, 한 회차에 묻는 데 1분까지
             keep.pop(p, None)
             r, _, q = p.partition(':') if re.match(r'^\w+:', p) else ('hangseokemail-spec.github.io', '', p)
             try:
                 u = 'https://api.github.com/repos/hangseokemail-spec/%s/commits?per_page=1&path=%s' % (r, urllib.parse.quote(q))
-                with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'finance-map'}), timeout=10) as o:
+                with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'finance-map'}), timeout=5) as o:
                     z = json.load(o)[0]['commit']
                 keep[p] = dict(h=h, at=self.kst(z['committer']['date']), what=z['message'].split('\n')[0])
             except (OSError, ValueError, LookupError, TypeError) as x:
@@ -324,8 +324,8 @@ def build(hub, ledger, repos, now=None):
         else:
             pend.pop(n['id'], None)
         n['pending'] = pend.get(n['id'], {}).get('at')
-        last = [x for x in (src.last(p, keep) for p in n.get('code') or []) if x]
-        n['changed'] = max(last, key=lambda x: x['at']) if last else None
+        last = [src.last(p, keep) for p in n.get('code') or [] if src.text(p) is not None]   # 하나라도 못 들었으면 더 늦은 때를 놓칠 수 있어 비워 둔다
+        n['changed'] = max(last, key=lambda x: x['at']) if last and all(last) else None
 
     # 3 변경 알림
     got, notes = st.setdefault('notes', []), st.setdefault('asks', [])

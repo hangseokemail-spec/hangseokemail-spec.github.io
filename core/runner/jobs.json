@@ -214,6 +214,7 @@
       "fund/engine/engine.py",
       "fund/engine/guide.py",
       "fund/engine/moat.json",
+      "fund/engine/read.py",
       "fund/engine/model.py",
       "fund/engine/pool.py",
       "ta/data.py",
@@ -270,7 +271,9 @@
    "note": "12/25 석스님 '금융앱이 신설되거나 어떤 로직이 변경되면 즉시 이 노선도에 반영'. 근거 코드, 알림(core/map/inbox), 가판대 등록이 바뀌면 바로. 설명 core/map/README.md",
    "settle": {
     "skip": "점검"
-   }
+   },
+   "starve_min": 30,
+   "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞"
   },
   {
    "name": "bridge-model",
@@ -10247,7 +10250,9 @@
      ]
     }
    ],
-   "min_gap_min": 10
+   "min_gap_min": 10,
+   "starve_min": 40,
+   "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞"
   },
   {
    "name": "wealth-scoreboard",
@@ -17419,7 +17424,9 @@
    ],
    "note": "12/25 석스님 '바로 회의를 열게 하는 시그널은 누가 보는거지?'. 새 글이 없으면 AI를 부르지 않고 바로 끝남. 하루 물음 30번이 상한, 하루 0.5달러 안팎 어림",
    "env_why": "SEC_UA는 꼭 넘김(없으면 공시를 안 읽고 SEC 원천을 비정상으로 적음, 12/25 게시판 스레드)",
-   "timeout_why": "첫 회차는 사흘 치 — 코드가 15분에 새 물음을 멈추고 다음 회차로 넘김"
+   "timeout_why": "첫 회차는 사흘 치 — 코드가 15분에 새 물음을 멈추고 다음 회차로 넘김",
+   "starve_min": 45,
+   "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞"
   },
   {
    "name": "wealth-scout",
@@ -17464,7 +17471,93 @@
     ],
     "message": "계좌별 후보 찾기 {kst_date} {kst_hm}(서버 wealth-scout)"
    },
-   "note": "12/25 「계좌 목적에 맞는 추천」 스레드(PR 316): 글 묶기(words.py) 다음 후보 찾기(scout.py, JUDGE.md 22절). 하루 한 번 09:30 — 아침 창 뒤, 협의체 12/27 08:40 전에 26일 회차가 돎. 명단은 추천이 아님"
+   "note": "12/25 「계좌 목적에 맞는 추천」 스레드(PR 316): 글 묶기(words.py) 다음 후보 찾기(scout.py, JUDGE.md 22절). 하루 한 번 09:30 — 아침 창 뒤, 협의체 12/27 08:40 전에 26일 회차가 돎. 명단은 추천이 아님",
+   "starve_min": 90,
+   "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞"
+  },
+  {
+   "name": "seat-lag",
+   "lane": "quick",
+   "priority": 10,
+   "nice": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "*/5 * * * *"
+   ],
+   "late_ok_min": 5,
+   "cmd": [
+    "python3 core/runner/seat_lag.py run --state \"$RUNNER_ROOT/state\" --hub ."
+   ],
+   "timeout_min": 2,
+   "where": "server",
+   "mem_mb": 20,
+   "est_min": 1,
+   "own_clone": "watch",
+   "starve_min": 10,
+   "commit": {
+    "paths": [
+     "core/ops/seat_lag.json",
+     "core/signal/hq/inbox"
+    ],
+    "message": "자리 밀림 감시 {kst_hm}(서버 seat-lag)"
+   },
+   "note": "12/25 09:22~10:01 작은 자리 작업이 40분 가까이 안 돈 일(노선도 스레드가 먼저 알아챔) 뒤: 상태 파일의 기다림(pending.at·queue 파일)이 30분 넘으면 늦음, 45분이나 셋 넘으면 고장+hq 편지(2시간에 한 장). 읽기만, 몇 초. 결과는 노선도 health에도 씀"
+  },
+  {
+   "name": "share-effect",
+   "lane": "signal",
+   "priority": 8,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부의 소식과 Claude 키는 서버에만",
+   "mem_mb": 80,
+   "mem_src": "JSON 세 장(추정)",
+   "timeout_min": 20,
+   "after": [
+    "share-news",
+    "pb-board"
+   ],
+   "cron": [
+    "20 10 * * 2-6",
+    "20 20 * * *"
+   ],
+   "late_ok_min": 180,
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/share/effect.py run --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "share/effect.json",
+      "share/effect.jsonl",
+      "share/shown.jsonl"
+     ],
+     "message": "큰 소식이 앱의 답에 닿는지 확인 {kst_date} {kst_hm}(서버 share-effect)"
+    },
+    {
+     "paths": [
+      "pb/news.json",
+      "fund/news.json"
+     ],
+     "message": "석스 콜·저울의 큰 소식 확인 {kst_date} {kst_hm}(서버 share-effect)"
+    }
+   ],
+   "note": "앞서 물은 소식은 다시 묻지 않아 새 소식이 없으면 AI를 부르지 않는다. 판단은 judge 등급",
+   "starve_min": 240
   }
  ],
  "server": {

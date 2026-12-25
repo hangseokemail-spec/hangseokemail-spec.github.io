@@ -8,7 +8,8 @@
 ```json
 {"app": "pb", "what": "무엇이 바뀌었나 한 문장", "why": "왜 바꿨나 한 문장", "file": "core/pb/policy.py", "by": "바꾼 스레드 이름", "live": true}
 ```
-- `app`은 앱 이름표: radar research chart ta fund top100 etf guru future brief seoko regime wind criteria stance pb ports acct alert. 새 앱이면 새 이름을 적는다.
+- `app`은 앱 이름표: radar research chart ta fund top100 etf guru future brief seoko regime wind criteria stance pb ports acct alert. 새 앱이면 새 이름을 적는다. pb는 석스 콜이다. 자산관리사의 계좌별 추천(`core/wealth/acct*.py`, `wealth/pb.js`)은 acct, 추천 포트 넷은 ports로 적는다.
+- 이 폴더는 공개다. 계좌, 보유, 가족, 연금 같은 개인 사정은 적지 않는다.
 - 여러 건이면 `[{…}, {…}]`로 한 파일에 담는다. `app`에 앱 이름을 한글로 적어도 된다.
 - `live`는 지금 켜졌으면 true, 만들기만 했으면 false.
 - 공개 저장소다. 보유 종목, 비중, 금액, 계좌, 가족 이야기는 적지 않는다.
