@@ -1155,6 +1155,8 @@ def due(lane, job, js, heads, now, since=None):
         old = js.get('pending') or {}
         keep = old.get('changed', []) if old.get('why') == 'watch' else []  # 한도로 밀린 몫과 합침(급한 감시 표시를 잃지 않게)
         js['pending'] = {'why': 'watch', 'changed': sorted(set(keep + ch)), 'at': now.isoformat()}
+        if old.get('home_tried'):  # 12/25 신선도 B: 집 PC에서 넘겨받은 작업은 새 변화가 와도 다시 집에 넘기지 않음(finance-map 넘겨받자마자 다시 넘김 되풀이)
+            js['pending']['home_tried'] = True
         night = watch_night(job, js, now)
         if night:
             js['pending'].update(not_before=night.isoformat(), night=True)
@@ -1166,7 +1168,10 @@ def due(lane, job, js, heads, now, since=None):
         if ok_at and ok_at > js.get('after_seen', {}).get(an, js.get('init', '')):
             skip_why = s.get('last_ok_why') in job.get('after_skip_why', [])  # 앞 작업이 이 이유로 돌았으면 따라 돌지 않음(11/29 Picker 편지 — 코드 푸시(watch)로 돈 chart-daily 뒤 Claude API 판정 막기)
             if dt.datetime.fromisoformat(ok_at) > now - dt.timedelta(hours=6) and not skip_why and pinned_ok(job, now):
+                ht = (js.get('pending') or {}).get('home_tried')
                 js['pending'] = {'why': 'after', 'changed': [an], 'at': now.isoformat()}
+                if ht:  # 위와 같은 까닭 — 넘겨받은 표시를 잃지 않게
+                    js['pending']['home_tried'] = True
             js.setdefault('after_seen', {})[an] = ok_at
     if js.get('pending'):
         nb = js['pending'].get('not_before')
@@ -1920,8 +1925,40 @@ def home_ask(name, stamp, r):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
     import tasks as HT
     body = {'job': name, 'why': r[0], 'slot': r[1].strftime('%H:%M') if r[1] else '', 'changed': r[2], 'at': now_kst().isoformat(timespec='seconds')}
+    # 12/25 main이 아니라 기계 갈래 home-run에(넘김 표시·선점·끝 표시 커밋 셋이 main을 붐비게 해 서버 커밋이 밀리던 것)
     return HT.push_files({f'core/home/run/{name}-{stamp}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'집 PC 먼저: {name} {stamp}(서버)',
-                         url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3)
+                         url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3, branch=HT.HR)
+
+
+_HR = {'t': 0.0, 'files': {}}
+
+
+def hr_view(now_s=None):
+    """home-run 갈래의 넘김 표시·선점(20초마다 한 번 받음, 못 받으면 앞의 것). 상태 잠금 안에서 불리므로 짧게."""
+    t = now_s or time.time()
+    if t - _HR['t'] > 20:
+        _HR['t'] = t
+        try:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
+            import tasks as HT
+            with time_limit(30, '집 갈래 읽기'):
+                f = HT.branch_files(['core/home/run', 'core/claims'], url=repo_url(HUB_REPO), repo=root('repos', 'home-view.git'), timeout=20)
+            if f is not None:
+                _HR['files'] = f
+        except (Exception, TickTimeout) as e:  # noqa: BLE001
+            say('집 갈래 읽기 실패(앞의 것으로)', mask(str(e)))
+    return _HR['files']
+
+
+def hr_json(rel):
+    """home-run 갈래에서 먼저, 없으면 main 사본에서(갈래로 옮기기 전 표시)."""
+    b = hr_view().get(rel)
+    if b is not None:
+        try:
+            return json.loads(b)
+        except ValueError:
+            return None
+    return jload(root('hub', *rel.split('/')))
 
 
 def server_take(name, stamp, job, now):
@@ -1943,7 +1980,7 @@ def server_take(name, stamp, job, now):
 def home_check(job, js, now):
     """집에 물어본 작업의 지금 — 'wait'(집이 도는 중·답 기다림) · 'done'(집에서 끝남, 기록 옮김) · 'back'(서버가 한다)."""
     hr, name = js['home_run'], job['name']
-    mk = jload(root('hub', 'core', 'home', 'run', f"{name}-{hr['stamp']}.json")) or {}
+    mk = hr_json(f"core/home/run/{name}-{hr['stamp']}.json") or {}
     if mk.get('done'):
         js.pop('home_run')
         js['last_end'], js['last_status'] = mk['done'], mk.get('status', 'ok')
@@ -1953,18 +1990,15 @@ def home_check(job, js, now):
         write_log({'job': name, 'lane': lane_of(job), 'why': hr['why'], 'slot': (hr.get('slot') or '')[11:16] or None, 'start': mk.get('start', hr['asked']), 'end': mk['done'],
                    'sec': mk.get('sec'), 'status': mk.get('status', 'ok'), 'pushed': bool(mk.get('pushed')), 'seat': mk.get('where', 'home')})
         return 'done'
-    c = jload(root('hub', 'core', 'claims', home_key(name, hr['stamp']) + '.json')) or {}
+    c = hr_json(f"core/claims/{home_key(name, hr['stamp'])}.json") or {}
     try:
         held = str(c.get('by', '')).startswith('home') and dt.datetime.fromisoformat(c['until']) > now
     except (KeyError, ValueError):
         held = False
     if not mk.get('home_failed') and (held or now < dt.datetime.fromisoformat(hr['asked']) + dt.timedelta(seconds=HOME_ASK_S)):
         return 'wait'
-    if not mk.get('home_failed') and not c:
-        # 서버가 이어받기 전에 같은 선점 파일을 원격에 '없을 때만' 씀(unless) — 집이 마지막 순간 잡았으면 'dup'이라 기다림.
-        # 서버 한 대 안에서만 통하던 잠금을 두 컴퓨터가 함께 보는 잠금으로(12/25 코디네이터 — 회의·저장이 두 번 돌지 않게)
-        if server_take(name, hr['stamp'], job, now) == 'dup':
-            return 'wait'
+    # (12/25 11:50 되돌림) 원격 선점 푸시를 여기서 하면 상태 잠금을 쥔 채 작업마다 최대 60초 — 차례 보기가 통째로 멈춤.
+    # 두 컴퓨터 잠금은 PC 쪽이 맡음: runjobs는 HOME_TAKE_S 안의 표시만 잡는다(서버 이어받기보다 먼저 끝남).
     js.pop('home_run')
     say(f'집 PC가 {HOME_ASK_S}초 안에 안 잡음 — 서버가 이어받음: {name}')
     try:   # 넘김 기록 — 어느 작업을 집이 안 잡아 서버가 이어받았나(노선도 devices·하루 집계가 읽음)

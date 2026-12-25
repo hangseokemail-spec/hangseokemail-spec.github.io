@@ -116,19 +116,24 @@ def tgz(base, since=None):
     return out, n
 
 
-def pack(root, full=False):
+def pack(root, full=False, delta=False):
     base = os.path.join(root, 'data')
     st_p = os.path.join(root, 'state', 'pool_pack.json')
     st = json.load(open(st_p)) if os.path.exists(st_p) else {}
     t0, t_start, rel = now(), time.time(), release()
     A = assets(rel)
     idx = json.loads(get_asset(A['pool-index.json'])) if 'pool-index.json' in A else {}
-    full = full or not idx.get('full') or idx['full']['at'][:10] != t0.date().isoformat() or not st.get('t')
+    if delta and (not idx.get('full') or not st.get('t')):
+        print('전체 묶음이 아직 없음 — 전체 회차(pool-pack-full)를 기다림')
+        return 0
+    full = full or (not delta and (not idx.get('full') or idx['full']['at'][:10] != t0.date().isoformat() or not st.get('t')))
     since = None if full else st['t'] - 5
     data, n = tgz(base, since)
     if not full and n == 0:
         os.remove(data)
-        print('바뀐 파일 없음')
+        idx['at'] = t0.isoformat(timespec='seconds')   # 바뀐 것이 없어도 '지금까지 맞음'을 알림 — PC가 묵었다고 보지 않게
+        upload(rel, 'pool-index.json', json.dumps(idx, ensure_ascii=False, indent=1).encode(), 'application/json')
+        print('바뀐 파일 없음 — 묶음 시각만 고침')
         return 0
     name = f"pool-{'full' if full else 'd'}-{t0:%Y%m%d%H%M}.tgz"
     upload(rel, name, data)
@@ -166,7 +171,7 @@ def state(dest):
         return {'ok': False, 'why': '아직 안 받음'}
     try:
         age = (now() - dt.datetime.fromisoformat(s['index_at'])).total_seconds() / 60
-    except (KeyError, ValueError):
+    except (KeyError, ValueError, TypeError):
         age = 1e9
     if s.get('ok') and age > STALE_MIN:
         s.update(ok=False, why=f'서버 묶음이 {age:.0f}분 묵음')
@@ -203,11 +208,56 @@ def pull(dest):
     return s
 
 
+PW_CDN = 'https://cdn.playwright.dev/dbazure/download/playwright'
+
+
+def pw_mirror(ver, engines=('webkit', 'chromium'), plat='win64'):
+    """playwright 공식 CDN에서 윈도우 엔진 묶음을 받아 릴리스 첨부 pw-<엔진>-<판>-<플랫폼>.zip으로 올림(12/25 집 회선이 MS CDN에서 10분 넘게 끊김).
+    PC(gate_home.ensure_pw)는 공식 길이 막힐 때만 이 첨부를 sha256로 확인한 뒤 PLAYWRIGHT_DOWNLOAD_HOST로 씀 — 내용은 공식 파일 그대로."""
+    bj = json.loads(urllib.request.urlopen(urllib.request.Request(f'https://cdn.jsdelivr.net/npm/playwright-core@{ver}/browsers.json',
+                                                                  headers={'User-Agent': 'seoks-pool'}), timeout=60).read())
+    revs = {b['name']: b['revision'] for b in bj['browsers']}
+    want = []
+    for e in engines:
+        if e == 'chromium':
+            want += [('chromium', revs['chromium'], f'chromium-{plat}.zip'), ('chromium', revs['chromium'], f'chromium-headless-shell-{plat}.zip')]
+        else:
+            want.append((e, revs[e], f'{e}-{plat}.zip'))
+    if 'winldd' in revs:
+        want.append(('winldd', revs['winldd'], f'winldd-{plat}.zip'))
+    rel = release()
+    have = assets(rel)
+    out = []
+    for eng, rev, fn in want:
+        name = f'pw-{eng}-{rev}-{fn.replace(eng + "-", "", 1) if fn.startswith(eng + "-") else fn}'
+        if name in have and name + '.sha256' in have:
+            out.append({'name': name, 'have': True})
+            continue
+        fd, tmp = tempfile.mkstemp(suffix='.zip')
+        os.close(fd)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f'{PW_CDN}/builds/{eng}/{rev}/{fn}', headers={'User-Agent': 'seoks-pool'}), timeout=900) as r, open(tmp, 'wb') as f:
+                while True:
+                    c = r.read(1 << 20)
+                    if not c:
+                        break
+                    f.write(c)
+            h = sha(tmp)
+            upload(rel, name, tmp, 'application/zip')
+            upload(rel, name + '.sha256', json.dumps({'sha': h, 'path': f'builds/{eng}/{rev}/{fn}', 'ver': ver}).encode(), 'application/json')
+            out.append({'name': name, 'mb': round(os.path.getsize(tmp) / 1e6, 1), 'sha': h[:12]})
+        except urllib.error.HTTPError as e:
+            out.append({'name': name, 'skip': e.code})     # 그 판에 없는 묶음(예: headless-shell)은 건너뜀
+        finally:
+            os.remove(tmp)
+    return out
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     if a[:1] == ['pack']:
-        sys.exit(pack(opt('--root', os.environ.get('RUNNER_ROOT', '/srv/seoks')), '--full' in a))
+        sys.exit(pack(opt('--root', os.environ.get('RUNNER_ROOT', '/srv/seoks')), '--full' in a, '--delta' in a))
     if a[:1] == ['pull']:
         r = pull(opt('--dest'))
         print(json.dumps(r, ensure_ascii=False))
@@ -218,6 +268,9 @@ if __name__ == '__main__':
         back = get_asset(up)
         call(f"{API}/releases/assets/{up['id']}", 'DELETE', accept='*/*')
         print(json.dumps({'ok': back.startswith(b'probe'), 'release': rel.get('id'), 'tag': TAG}))
+        sys.exit(0)
+    if a[:1] == ['pw-mirror']:
+        print(json.dumps(pw_mirror(opt('--ver', '1.63.0')), ensure_ascii=False))
         sys.exit(0)
     if a[:1] == ['state']:
         print(json.dumps(state(opt('--dest')), ensure_ascii=False))

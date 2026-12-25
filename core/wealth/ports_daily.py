@@ -430,6 +430,8 @@ def publish(L, hub, sess, v, t):
     hand_on(L, hub, sess, rows, t)
     B.write(pub_path(hub), doc, mode=0o644)
     seat_ask(hub, sess, pack, t)
+    PC.map_note(hub, f'아침-{sess}', f"추천 포트 아침 판단({int(sess[5:7])}월 {int(sess[8:])}일 종가): {PC.said_line(rows, {'유지': '그대로', '토요 안건': '토요일 회의에서 다시 봄', '급한 회의': '오늘 임시 회의를 엶'})}.",
+                '새 종가와 새 소식으로 넷을 다시 봄. 구성은 회의에서만 바뀜', '추천 포트 아침 판단', B.stamp(PC.when(doc['at']) or t), t)
     print(f'{sess}: 화면에 실음 · 유지 {sum(x["stance"] == "유지" for x in rows)} · 토요 안건 {sum(x["stance"] == "토요 안건" for x in rows)} · 급한 회의 {sum(x["stance"] == "급한 회의" for x in rows)}')
 
 

@@ -53,6 +53,7 @@
 - `band/<티커>.json`(fund.band/1, engine/band.py)과 `band.js`: 주가 위로 PER·PBR·PSR 배수 선이 지나간다. 석스 콜도 같은 파일을 쓴다(`Band.draw(svg, 너비, 높이, 자료, 'pe')`, 설명 글은 `Band.note`). PER·PSR은 그때까지 공시된 지난 4분기, PBR은 지난 분기 말 자기자본 기준이다.
 - Fwd PER은 `core/data/yf_est*.json`의 다음 회계연도 추정(증권사 평균, 일회성 비용을 뺀 이익)이다. 보여 주기만 하고 점수와 판정에는 넣지 않는다. 과거 추정치가 없어 `fwd_log`에 달마다 하나씩 쌓는다. 열흘 넘게 묵으면 그리지 않는다.
 - 회사 자료의 `when`(engine/when.py, `signal`에서는 `detail.when`): `{to: buy|careful|sell, ans, what, now, line, gap, near, when}`. 값 하나만 바꿔 `decide`를 다시 돌려 답이 뒤집히는 선이다. 한 가지로 안 되면 `both`가 붙은 줄이 함께 바뀌는 자리를 적는다. `near`가 작을수록 가깝다.
+- 보류한 회사의 `hold`(engine/held.py): head 한 줄, need 확인할 것, when 언제, off 아직 믿을 수 없는 확인 항목(도장은 na), warn 믿지 않을 숫자. 자세한 자료가 없는 회사(`st: unsupported`)는 index.json의 `h`와 `d`. 새 보류 이유를 만들면 held.py에도 적는다(tests/test_held.py가 잡는다).
 - 확인 도장 `checks[].st`: pass 통과, care 주의(선에 바짝 붙음, 또는 혼자서는 답을 바꾸지 않는 잉여현금 적자), fail 탈락, na 자료 없음.
 
 ## 점수와 순위 (fs-1, engine/score.py)

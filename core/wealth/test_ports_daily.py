@@ -161,6 +161,9 @@ v2 = copy.deepcopy(v)
 v2['at'] = '2026-12-30T00:00+09:00'
 D.publish(L, hub, S, v2, t)
 ok(json.load(open(D.pub_path(hub)))['at'] == D.B.stamp(t), '앞날 시각은 믿지 않음')
+import glob  # noqa: E402
+_m = glob.glob(os.path.join(hub, 'core/map/inbox/*.json'))
+ok(len(_m) == 1 and json.load(open(_m[0]))['kind'] == '추천' and '토요일 회의에서 다시 봄' in json.load(open(_m[0]))['what'], '노선도 바뀐 것에 한 줄만')
 
 # 새 추정 겹쳐 읽기
 import break_rules as BR  # noqa: E402

@@ -332,6 +332,26 @@ assert S.blanks(D) == ['S&P500 등락', '펀더 · reported', '센티 · putcall
 assert '비어 있는 칸' in S.dossier_md({'day': '2026-12-27', '빈칸': S.blanks(D), **D})
 print('test_stance ok(빈칸)')
 
+# 실적 참고: 넓은 묶음의 사실만 맨 뒤에 붙고, 앞서 쓰던 재료는 한 글자도 바뀌지 않는다(12/25)
+with tempfile.TemporaryDirectory() as h:
+    it = lambda t, d: {'t': t, 'ko': t, 'call_date': d, 'period': '3분기', 'verdict': {'line': '잠긴판정', 'why': ['잠긴판정']}, 'left': ['우리해석'],   # noqa: E731
+                       'changed': [{'kind': 'up', 'text': f'{t} 달라짐'}], 'said_vs_done': [{'item': '매출', 'verdict': 'beat'}], 'numbers': {'gm': 50.0}}
+    put(h, 'radar/latest.json', {'items': [it('MU', '2026-12-17'), it('KO', '2026-10-20'), it('OLD', '2026-09-01'), it('NEXT', '2026-12-29')]})
+    fund = {'reported': [{'t': 'MU', 'call_date': '2026-12-17', '요지': ['가']}]}
+    v = S.ref_of(h, '2026-12-27', fund)
+    assert [(r['t'], r['때']) for r in v['회사']] == [('KO', '최근 분기'), ('OLD', '지난 분기')], v     # 이미 실은 MU와 아직 안 온 NEXT는 빠진다
+    D = {'day': '2026-12-27', '펀더': fund, '실적 참고': v}
+    base, out = S.core_material(D), S.material(D)
+    assert out.startswith(base[:-1]) and json.loads(out)['실적 참고']['회사 수'] == 2 and '실적 참고' not in base
+    assert not any(w in out + S.dossier_md(D) for w in ('잠긴판정', '우리해석', 'beat', '"up"')) and '2026-10-20 발표' in S.dossier_md(D)
+    many = dict(v, 회사=[dict(v['회사'][0], t=f'T{i}') for i in range(2000)])
+    big = S.material({**D, '실적 참고': many})
+    assert len(big) <= len(base) + S.REF_MAX and json.loads(big)['실적 참고']['뺀 회사 수(글자 한도)'] > 0
+    full = {**D, '센티': {'x': '가' * (S.PROMPT_MAX - len(base) - 100)}, '실적 참고': many}
+    assert S.material(full) == S.core_material(full)                      # 자리가 없으면 붙이지 않는다
+    assert S.material({**D, '실적 참고': '없음(x)'}) == base and '없음' in S.ref_of(os.path.join(h, '없는곳'), '2026-12-27', fund)
+print('test_stance ok(실적 참고)')
+
 # 아직 오지 않은 날의 회의는 손으로 열어도 열리지 않는다(12/25). 같은 날을 다시 물으면 새 번호로 묻는다
 with tempfile.TemporaryDirectory() as h:
     assert S.check(h, dt.datetime.fromisoformat('2026-12-25T08:19+09:00'), '2026-12-27', force='다시 확정') is None and not S.opened(h, '2026-12-27')

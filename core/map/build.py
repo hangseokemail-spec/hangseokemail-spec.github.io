@@ -8,6 +8,7 @@
  2 앱마다 근거 코드의 지문을 뜨고, 앞과 다르면 그 칸을 '확인 중'으로 두고 고칠 일감(todo.json)을 쓴다
  3 가판대 금융 탭에 새 앱이 생기면 알아채고, 다른 스레드가 core/map/inbox/*.json에 적은 변경 알림을 싣는다
  4 결과 파일에서 지금의 답과 만든 때를, 코드에서 기준 숫자와 도는 시각을 읽는다. 다른 앱의 결과를 새로 읽는 코드가 생기면 새 연결로 알아챈다
+ 6 바뀐 것과 점검 기록을 모은다(feed.py)
  5 기대는 판단 수, 멈추면 닿는 곳을 연결에서 센다
 원본의 글은 이 프로그램이 고치지 않는다. 공개 저장소이므로 글·내용을 여기에 적지 않는다.
 """
@@ -241,6 +242,31 @@ def live(hub, span, now):
     return out
 
 
+def bigview(hub, ledger, now):
+    """매크로 뷰의 축(비공개 장부 wealth/bigview/view.json). 손으로 옮기지 않는다. 모양이 틀리면 축을 비우고 이유를 적는다. 확정(locked) 전에는 초안이다"""
+    v = load(os.path.join(ledger, 'wealth/bigview/view.json'))
+    if not v:
+        return dict(live=False, axes=[], bad='원본이 없거나 깨짐')
+    sys.path.insert(0, os.path.join(hub, 'core/future'))
+    try:
+        import view as V
+        wrong = V.check(v)
+        if wrong:
+            return dict(live=False, axes=[], bad=wrong[0])
+        late, near = V.due(v, now.date())
+    except Exception as e:  # noqa: BLE001 뷰가 깨져도 노선도는 나간다
+        return dict(live=False, axes=[], bad=type(e).__name__)
+    axes = [dict(id=a['id'], name=a['name'], where=a['where'], money=a['money'], traces=a['traces'], say=a.get('say'), why=a.get('why') or [], against=a.get('against') or [],
+                 parts=[dict(k='%s#%s' % (a['id'], p['id']), t=p['claim'], p=p['p'], why=p.get('why_none'), at=p['checked'], late='%s#%s' % (a['id'], p['id']) in late) for p in a['parts']],
+                 wrong=[{k: x.get(k) for k in ('if', 'by', 'hit')} for x in sorted(a['wrong'], key=lambda x: x['by'])]) for a in v['axes']]
+    try:
+        day = V.feed(ledger, now)   # 날마다 무엇을 보고 뷰가 바뀌었나
+    except Exception as e:  # noqa: BLE001 날마다의 기록이 깨져도 축은 보인다
+        print('매크로 뷰의 날마다 기록: %s %s' % (type(e).__name__, e), file=sys.stderr)
+        day = dict(days=[], log=[], bad=True)
+    return dict(live=bool(v.get('locked')), line=v['line'], say=v.get('say'), floor=v.get('floor'), differ=v.get('differ') or [], day=day, axes=axes, late=len(late), near=len(near), bad=None)
+
+
 def plan(hub, ledger, now, hist):
     """앱마다 새 기준을 어떻게 찾고, 시험하고, 바꾸나(core/evo/plan.py). 못 만들어도 노선도는 나간다"""
     sys.path.insert(0, os.path.join(hub, 'core/evo'))
@@ -249,6 +275,17 @@ def plan(hub, ledger, now, hist):
         return {k: v for k, v in pl.table(hub, ledger, now, hist).items() if k != 'made'}   # 시각만 다르면 장부에 다시 쓰지 않게
     except Exception as e:   # noqa: BLE001
         print('진화 계획표: %s %s' % (type(e).__name__, e), file=sys.stderr)
+        return None
+
+
+def feed(hub, ledger, repos, st, hist, now):
+    """바뀐 것과 점검 기록. 못 모아도 노선도는 나간다"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import feed as F
+        return F.collect(hub, ledger, repos, st, hist, now)
+    except Exception as e:   # noqa: BLE001
+        print('바뀐 것: %s %s' % (type(e).__name__, e), file=sys.stderr)
         return None
 
 
@@ -342,15 +379,18 @@ def build(hub, ledger, repos, now=None):
     got, notes = st.setdefault('notes', []), st.setdefault('asks', [])
     alias = {k: n['id'] for n in m['nodes'] for k in (n['name'], n.get('short'), n.get('card')) if k}
     alias['자산관리사'] = alias['금융 앱 정보 게시판'] = GOAL   # 게시판에서 가린 신호는 계좌 회의로 간다
-    for f in sorted(glob.glob(os.path.join(hub, 'core/map/inbox/*.json'))):
-        b = os.path.basename(f)
+    # 공개 폴더에 못 적는 것(추천, 결정, 석스님 생각에 닿는 점검)은 비공개 장부의 같은 모양 폴더에서 읽는다
+    for f in sorted(glob.glob(os.path.join(hub, 'core/map/inbox/*.json'))) + sorted(glob.glob(os.path.join(base, 'inbox/*.json'))):
+        b = ('장부/' if f.startswith(base) else '') + os.path.basename(f)
         x = load(f)
         if b in got or not x:
             continue
         got.append(b)
         for y in x if isinstance(x, list) else [x]:
             i = alias.get(y.get('app'), y.get('app'))
-            hist.append(dict(at=at, kind='알림', id=i, what=y.get('what'), why=y.get('why'), file=y.get('file'), by=y.get('by'), live=y.get('live')))
+            hist.append(dict(at=at, kind='알림', id=i, what=y.get('what'), why=y.get('why'), file=y.get('file'), by=y.get('by'), live=y.get('live'), sort=y.get('kind'), res=y.get('res'), when=y['at'] if re.match(r'\d{4}-\d\d-\d\dT\d\d:\d\d\+09:00$', str(y.get('at'))) and y['at'] <= at else None))
+            if y.get('kind') in ('점검', '고장', '감시', '추천', '결정', '뷰'):   # 기록만 하면 되는 일. 원본을 고칠 것이 없다
+                continue
             notes.append(dict(id=i, at=at, why=('바꿨다는 알림' if i in names else '노선도에 없는 앱') + ('' if y.get('live') else '. 아직 켜지 않음'), what=y.get('what'), files=[b]))
     # 원본의 그 칸에 새 checked가 찍히면 반영한 것으로 본다
     done = {n['id']: str(n.get('checked') or '') for n in m['nodes']}
@@ -384,12 +424,17 @@ def build(hub, ledger, repos, now=None):
         n['news'] = [h for h in hist[::-1] if n['id'] in (h.get('id'), h.get('to')) or h.get('id') in near][:12]
     m['say'] = {k: v for k, v in ans.items() if k not in {n['id'] for n in m['nodes']}}
     m['live'] = live(hub, m.get('span') or {}, now)
+    if m.get('macro'):
+        m['macro'].update(bigview(hub, ledger, now))
+        if m['macro'].get('bad'):
+            todo.append(dict(id='future', why='매크로 뷰를 읽지 못함: ' + m['macro']['bad'], files=['core/future/view.py']))
     m['plan'] = plan(hub, ledger, now, hist)
     if not m['plan']:
         todo.append(dict(id='evo', why='진화 계획표를 만들지 못함', files=['core/evo/plan.py']))
     else:
         for e in m['live']['evo']:   # 첫날은 계획표가 휴장일까지 넣고 센 값으로
             e['first'] = (m['plan']['apps'].get(e['id']) or {}).get('first') or e['first']
+    m['feed'] = feed(hub, ledger, repos, st, hist, now)
     st['history'] = hist[-400:]
     m.update(built=at, history=hist[-60:][::-1], todo=todo,
              sum=dict(nodes=len(m['nodes']), edges=len(E), ok=sum(e['st'] == 'ok' and e['r'] != '끊김' for e in E), cut=sum(e['r'] == '끊김' for e in E), off=sum(e['st'] == 'off' for e in E), unseen=sum(e['st'] == 'none' for e in E), pending=sum(bool(n['pending']) for n in m['nodes'])))

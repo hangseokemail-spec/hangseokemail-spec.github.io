@@ -247,8 +247,19 @@ def alternatives(px, ma, n_alarm=None):
         else:
             d = max(math.log(x / (P * (1 - kw.get('DROP', DROP)))), 0.0); v = vol20(px, i)
             k = decide(0, False, None, 1 - math.erf(d / (v * math.sqrt(63)) / math.sqrt(2)) if v > 0 and x < P else 0.0)
-        out.append(dict(text=text, id=k, label=LABEL[k], entry=stance(k, n_alarm)[0]))
+        out.append(dict(text=text, id=k, label=LABEL[k], entry=stance(k, n_alarm)[0], **({'drop': round(100 * kw['DROP'])} if 'DROP' in kw else {})))
     return out
+
+
+def drops(out):
+    """하락 기준만 10, 12, 15%로 바꿨을 때 오늘 자리의 이름과 새 돈의 답. alternatives에서 그대로 옮길 뿐이고 내보내는 답(verdict)은 바꾸지 않는다. 기준 하나라도 빠졌으면 None"""
+    by = {a['drop']: a for a in out['alternatives'] if a.get('drop')}
+    if not {12, 15} <= set(by):
+        return None
+    k = out['pending'] or out['verdict']          # 다른 기준의 답은 이틀 확인을 거치지 않은 오늘 자리다. 견줄 때는 이쪽도 오늘 자리로
+    rows = [dict(pct=10, id=k, label=LABEL[k], entry=stance(k, out['n_alarm'])[0])]
+    rows += [dict(pct=n, **{f: by[n][f] for f in ('id', 'label', 'entry')}) for n in (12, 15)]
+    return dict(rows=rows, split=len({r['id'] for r in rows}) > 1, split_entry=len({r['entry'] for r in rows}) > 1)
 
 
 def edge(out, hub, days=10):
@@ -302,7 +313,7 @@ def scores(out, trans):
     n = {k: int(raw[k]) for k in LABEL}
     for k in sorted(LABEL, key=lambda k: n[k] - raw[k])[:100 - sum(n.values())]:      # 반올림해도 합이 100
         n[k] += 1
-    return [dict(id=k, label=LABEL[k], score=n[k]) for k in sorted(LABEL, key=lambda k: -raw[k])]
+    return [dict(id=k, label=LABEL[k], score=n[k], raw=raw[k]) for k in sorted(LABEL, key=lambda k: -raw[k])]
 
 
 def danger(a, grid):
@@ -377,6 +388,7 @@ def build(dates, px, data, src=None, now=None):
                                   retraced=round((r['close'] - r['trough']) / (r['peak'] - r['trough']), 3)) if r['mode'] else {})),
                alarms=r['alarms'], n_alarm=r['n_alarm'], flips=fl, what_if=w, sources=src or {},
                chart=[[h['date'], round(h['close'], 1), h['ma200'] and round(h['ma200'], 1), k, h['n_alarm']] for h, k in zip(H, nm)])
+    out['drops'] = drops(out)
     out['one_liner'] = short(out) if out['usable'] else f'종가가 {age}일 전 것이라 지금 국면을 말할 수 없습니다. 자료 수집부터 확인해야 합니다.'
     return out
 

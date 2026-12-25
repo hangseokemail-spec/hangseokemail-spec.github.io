@@ -1,7 +1,7 @@
 {
- "at": "2026-12-22T08:20+09:00",
+ "at": "2026-12-25T14:54+09:00",
  "_설명": "지표 등록부(core/series/registry.json) 계열마다 원천 주소 — 규칙으로 만듦(fill_gaps.py series-urls). sec는 SEC companyfacts(CIK는 core/data/symbols.json), 키가 필요한 원천(ecos·customs)은 키 없는 기본 주소와 통계·품목 code만.",
- "n": 1082,
+ "n": 1090,
  "missing": [
   "cboe:vix1d",
   "census:c30_datacenter",
@@ -45,8 +45,24 @@
   "eia930:dom_night",
   "eia930:erco_demand",
   "epss:hi_count",
+  "etfflow:f5_ai_semi",
+  "etfflow:f5_bio",
+  "etfflow:f5_broad",
+  "etfflow:f5_consumer",
+  "etfflow:f5_dividend_value",
+  "etfflow:f5_power",
+  "etfflow:f5_robot_space",
+  "etfflow:rank_ai_semi",
+  "etfflow:rank_bio",
+  "etfflow:rank_broad",
+  "etfflow:rank_consumer",
+  "etfflow:rank_dividend_value",
+  "etfflow:rank_power",
+  "etfflow:rank_robot_space",
   "hood:margin_book",
   "indeed:ai_share_us",
+  "kis:credit_loan",
+  "kis:cust_deposit",
   "krx_deriv:k200_pc_vol",
   "krx_deriv:k200f_basis",
   "krx_deriv:k200f_oi",
@@ -369,8 +385,20 @@
    "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
    "src": "fred"
   },
+  "fred:BUSLOANS": {
+   "url": "https://fred.stlouisfed.org/series/BUSLOANS",
+   "src": "fred"
+  },
+  "fred:CP": {
+   "url": "https://fred.stlouisfed.org/series/CP",
+   "src": "fred"
+  },
   "fred:CPIAUCSL": {
    "url": "https://fred.stlouisfed.org/series/CPIAUCSL",
+   "src": "fred"
+  },
+  "fred:CPILFESL": {
+   "url": "https://fred.stlouisfed.org/series/CPILFESL",
    "src": "fred"
   },
   "fred:DFF": {
@@ -383,6 +411,18 @@
   },
   "fred:DGS2": {
    "url": "https://fred.stlouisfed.org/series/DGS2",
+   "src": "fred"
+  },
+  "fred:DRBLACBS": {
+   "url": "https://fred.stlouisfed.org/series/DRBLACBS",
+   "src": "fred"
+  },
+  "fred:DRCCLACBS": {
+   "url": "https://fred.stlouisfed.org/series/DRCCLACBS",
+   "src": "fred"
+  },
+  "fred:DRTSCILM": {
+   "url": "https://fred.stlouisfed.org/series/DRTSCILM",
    "src": "fred"
   },
   "fred:DTWEXBGS": {
@@ -401,12 +441,20 @@
    "url": "https://fred.stlouisfed.org/series/ICSA",
    "src": "fred"
   },
+  "fred:JTSJOL": {
+   "url": "https://fred.stlouisfed.org/series/JTSJOL",
+   "src": "fred"
+  },
   "fred:M2SL": {
    "url": "https://fred.stlouisfed.org/series/M2SL",
    "src": "fred"
   },
   "fred:NFCI": {
    "url": "https://fred.stlouisfed.org/series/NFCI",
+   "src": "fred"
+  },
+  "fred:PAYEMS": {
+   "url": "https://fred.stlouisfed.org/series/PAYEMS",
    "src": "fred"
   },
   "fred:PCEPILFE": {

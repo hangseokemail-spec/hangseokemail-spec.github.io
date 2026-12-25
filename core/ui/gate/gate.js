@@ -13,6 +13,8 @@ const TY = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf
 const FC = path.join(os.tmpdir(), 'screen-gate-fonts'); fs.mkdirSync(FC, { recursive: true });
 const GOOD = opt('good') ? path.resolve(opt('good')) : null; // 지금 나가 있는 화면 코드. 같은 자료로 견주어 전부터 있던 것은 막지 않는다
 const J = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+/* GATE_LIVE=1: GATE_SITES에 없는 다른 저장소 자료는 누구나 보는 실제 주소에서 한 번 받아 쓴다. 비공개 저장소의 열쇠가 필요 없고, 이미 공개된 것만 그림에 남는다 */
+const LIVE = new Map(), live = p => { if (!LIVE.has(p)) LIVE.set(p, (async () => { for (let i = 0; i < 4; i++) { try { const r = await fetch(HOST + encodeURI(p), { headers: { 'user-agent': 'Mozilla/5.0 (seoks screen-gate)' }, signal: AbortSignal.timeout(20000) }); if (r.ok) return Buffer.from(await r.arrayBuffer()); if (r.status === 404) return null; } catch { } await sleep(800 * 2 ** i); } throw Object.assign(new Error('실제 주소의 자료를 못 받음 ' + p), { infra: 1 }); })()); return LIVE.get(p); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* 장중 상태를 흉내 낼 때 쓰는 시세: 종가에서 조금 움직인 값 */
@@ -20,11 +22,14 @@ let PX = null; const px = () => { if (PX) return PX; PX = {}; try { for (const r
 const nextOpen = () => { let d; try { d = new Date(J('pb/live.json').next + 'T15:30:00Z'); } catch { d = new Date(); } return d; }; // 뉴욕 오전 장중
 
 const mem = new Map();
+// 12/25 GATE_SITES='{"/seoks/":"<seoks 사본>","/top100/gh-data/":"<top100 data 갈래>","/top100/":"<top100 사본>"}' — 다른 저장소 자료도 실제처럼(브리프 S&P 500 차트가 빈 채로 통과하던 것). 없으면 예전처럼 허브만.
+const SITES = Object.entries(JSON.parse(process.env.GATE_SITES || '{}')).sort((a, b) => b[0].length - a[0].length);
 async function serve(rt, st) {
   const u = rt.request().url();
   if (u.startsWith(HOST + '/')) {
     let p = decodeURIComponent(new URL(u).pathname); if (/^\/api\//.test(p)) return rt.fulfill({ status: 503, body: '{}' });
-    let f = path.join(ROOT, p); if (st.old) { const g = path.join(GOOD, p.endsWith('/') ? p + 'index.html' : p); if (fs.existsSync(g) && fs.statSync(g).isFile()) f = g; } if (!f.startsWith(ROOT) && !st.old || f.includes('..')) return rt.abort(); 
+    if (process.env.GATE_LIVE && /^\/(seoks|top100)\//.test(p) && !DIR && !SITES.some(([k]) => p.startsWith(k))) { try { const b = await live(p); if (!b) st.miss.add(p); return await rt.fulfill(b ? { body: b, contentType: TY[p.split('.').pop()] || 'application/octet-stream' } : { status: 404, body: '' }); } catch (e) { if (e.infra && !now.infra) { now.infra = 1; console.log(e.message); } return rt.abort().catch(() => { }); } }
+    let f = path.join(ROOT, p); const sub = SITES.find(([k]) => p.startsWith(k)); if (sub) f = path.join(sub[1], p.slice(sub[0].length)); if (st.old) { const g = path.join(GOOD, p.endsWith('/') ? p + 'index.html' : p); if (fs.existsSync(g) && fs.statSync(g).isFile()) f = g; } if (!f.startsWith(ROOT) && !st.old && !sub || f.includes('..')) return rt.abort(); 
     try { if (fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); return await rt.fulfill({ body: fs.readFileSync(f), contentType: TY[f.split('.').pop()] || 'application/octet-stream' }); } catch { st.miss.add(p); return rt.fulfill({ status: 404, body: '' }).catch(() => { }); }
   }
   if (st.live && u.includes('/quote?t=')) { const at = Math.floor(nextOpen() / 1000), q = {}; decodeURIComponent(u.split('?t=')[1]).split(',').forEach((t, i) => { const c = px()[t]; if (c) { const m = 1 + [.031, -.028, .012, -.041][i % 4]; q[t] = [+(c * m).toFixed(2), +((m - 1) * 100).toFixed(2), at, c, c, +(c * Math.max(1, m) * 1.004).toFixed(2), +(c * Math.min(1, m) * .996).toFixed(2)]; } }); return rt.fulfill({ body: JSON.stringify({ q }), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); }
@@ -81,10 +86,14 @@ async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 �
   if (url.startsWith('탭 ')) {
     url = url.slice(2).trim();
     try {
-      await start(); const L = await TAB.walk(pg, cfg.tabs || cfg.menu, async q => { await calm(q); await cold(q); }, old || re ? null : async i => { const s = `${app}-${ENG}-${sn}-탭${i}.jpg`; await pg.screenshot({ path: path.join(OUT, s), type: 'jpeg', quality: 72, fullPage: true }).catch(() => { }); return s; });
-      const O = TAB.judge(L), stop = cfg.even; for (const o of O) if (stop && !(o.no && o.k === '큰 빈칸')) o.lv = '막음';
-      L.forEach((x, i) => res.push({ app, url, size: sn, live: !!live, tab: 1, trail: x.name, frame: '', out: O.filter(o => o.i === i), id: `${app}-${sn}-탭${i}`, texts: 0, shot: x.shot }));
-      if (!old && !re) tabs.push({ app, size: sn, w: z.w, h: z.h, list: L.map(x => ({ name: x.name, end: x.m.end, part: x.blank ? Math.round(x.blank.view * 100) : 0, box: x.blank?.box, shot: x.shot })) });
+      await start(); let sh = 0; const still = async q => { await calm(q); await cold(q); }, snap = old || re ? null : async () => { const s = `${app}-${ENG}-${sn}-탭${sh++}.jpg`; await pg.screenshot({ path: path.join(OUT, s), type: 'jpeg', quality: 72, fullPage: true }).catch(() => { }); return s; }, L = await TAB.walk(pg, cfg.tabs || cfg.menu, still, snap);
+      /* 안쪽 화면은 빨리 보는 크기와 세로·PC 크기에서만(크기를 골라 부르면 늘). 주소는 apps.js의 pages와 화면에 보이는 링크에서 모은다 */
+      const me = new URL(HOST + url), deep = L.length > 1 && (z.quick || z.tabs || opt('size')) ? await TAB.inner(pg, cfg.tabs || cfg.menu, still, snap, L, cfg.pages(J).map(u => new URL(HOST + u)).filter(u => u.pathname === me.pathname && u.search === me.search && u.hash.length > 1 && !L.own.has(u.hash)).map(u => u.hash)) : [];
+      for (const G of [L, ...deep]) {
+        const at = G.screen || '', O = TAB.judge(G), stop = cfg.even; for (const o of O) if (stop && !(o.no && o.k === '큰 빈칸')) o.lv = '막음';
+        G.forEach((x, i) => res.push({ app, url, size: sn, live: !!live, tab: 1, trail: (at ? at + ' ' : '') + x.name, frame: '', out: O.filter(o => o.i === i), id: `${app}-${sn}-${at}탭${i}`, texts: 0, shot: x.shot }));
+        if (!old && !re) tabs.push({ app, at, size: sn, w: z.w, h: z.h, list: G.map(x => ({ name: x.name, end: x.m.end, part: x.blank ? Math.round(x.blank.view * 100) : 0, box: x.blank?.box, shot: x.shot })) });
+      }
     } catch (e) { if (e.infra) now.infra = 1; console.log(`탭 높이를 못 잼 ${app} ${sn}: ${e.message.slice(0, 160)}`); if (cfg.even) errs.push(`검사 오류 ${app} 탭 높이 ${sn}: ${e.message.slice(0, 200)}`); }
     return cx.close().catch(() => { });
   }
@@ -111,7 +120,9 @@ async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 �
   if (opt('only') === 'tabs') jobs.splice(0, jobs.length, ...jobs.filter(j => j[1].startsWith('탭 ')));
   if (opt('part')) { const [i, m] = opt('part').split('/').map(Number); jobs.splice(0, jobs.length, ...jobs.filter((_, k) => k % m === i - 1)); }
   if (!jobs.length) { console.error('볼 화면이 없다'); process.exit(2); } const total = jobs.length, jobs0 = [...jobs];
-  const br = await (ENG === 'webkit' ? webkit : chromium).launch(); const all = () => Promise.all(Array.from({ length: JOBS }, async () => { let j; while (j = jobs.shift()) await visit(br, ...j); })); await all();
+  // 12/25 GATE_CHANNEL=chrome: 집 PC에 깔린 크롬으로(테스트용 크롬 받기가 막힐 때)
+  const br = await (ENG === 'webkit' ? webkit : chromium).launch(ENG !== 'webkit' && process.env.GATE_CHANNEL ? { channel: process.env.GATE_CHANNEL } : {});
+  const all = () => Promise.all(Array.from({ length: JOBS }, async () => { let j; while (j = jobs.shift()) await visit(br, ...j); })); await all();
   if (GOOD) { const k = new Set(now.filter(r => r.out.some(o => o.lv === '막음')).map(r => JSON.stringify([r.app, (r.tab ? '탭 ' : '') + r.url, r.size, r.live, true]))); jobs.push(...[...k].map(x => JSON.parse(x))); await all(); }
   // 새로 걸린 것은 그 화면을 한 번 더 연다. 다시 열어 안 나오면 그리는 중에 잡힌 것이라 막지 않고 알림으로 남긴다
   { const F = fresh(now, GOOD ? was : null), k = new Set(now.filter(r => r.out.some(o => F.has(gkey(r.app, o)))).map(r => JSON.stringify([r.app, (r.tab ? '탭 ' : '') + r.url, r.size, r.live]))); for (const x of k) { const j = JSON.parse(x); jobs.push([...j, false, true]); if (GOOD) jobs.push([...j, true]); } await all(); }

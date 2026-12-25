@@ -88,10 +88,19 @@ for x_ in ('답할 수 없음', '-', ['찬성'], True, '한도에 걸려 답하�
     blocked(f'말하지 않은 의견은 참석이 아님 {x_}', '네온의 의견이 없음', J(W5, council=only_ + [{**NEON, 'verdict': x_}]))
     blocked(f'아스트라도 같음 {x_}', '아스트라 의견이 없음', J(W5, council=[{**only_[0], 'verdict': x_}, NEON]))
 ok('본문에 나오는 같은 말은 의견으로 셈', all(A.spoke(x_) for x_ in ('찬성', '반대', '바꾸는 쪽에 찬성. 실적 발표 때 회사가 전망에 답할 수 없다고 한 점은 걱정', '빠짐없이 확인했고 찬성', '경영진이 답하지 못한 수요 둔화 문제가 있어 비중을 줄이자', '실적 발표에 불참한 경영진의 태도가 걱정이라 반대', '불참한 경영진의 태도가 걱정이라 비중을 줄이는 쪽이 낫습니다', '찬성. 답 없는 위험이 하나 있음')))
+for x_ in ('확인 못함', 'timeout', '비중에 이견 없음', '찬성 여부 모름', '반대 의견 없음', '찬성도 반대도 못 정함'):
+    blocked(f'찬성이나 반대로 답하지 않은 것은 의견이 아님 {x_}', '네온의 의견이 없음', J(W5, council=only_ + [{**NEON, 'verdict': x_}]))
+ok('찬성·반대로 시작하면 의견', all(A.said({'verdict': x_}, {}) for x_ in ('찬성. 비중 그대로', '반대. 실적 발표 대기 중', '조건부 찬성: 1월에 다시 봄', '찬성')))
+h_ = tempfile.mkdtemp()
+os.makedirs(h_ + '/wealth/db')
+ok('보유 기록을 못 읽으면 가진 적이 있었던 것으로 봄', A.had_since(h_, 'a1', '2026-12-26T14:00:00+09:00', 'AAA'))
+with open(h_ + '/wealth/db/changes.jsonl', 'w') as f_:
+    f_.write(json.dumps({'ts': '2026-12-29T09:00:00+09:00', 'account': 'a1', 'diff': [{'ticker': 'AAA', 'before': 0, 'after': 10}]}) + '\n' + json.dumps({'ts': '2026-12-30T09:00:00+09:00', 'account': 'a1', 'diff': [{'ticker': 'AAA', 'before': 10, 'after': 0}]}) + '\n')
+ok('샀다가 다 판 종목만 가진 적이 있음', [A.had_since(h_, *x_) for x_ in (('a1', '2026-12-26T14:00:00+09:00', 'AAA'), ('a1', '2026-12-26T14:00:00+09:00', 'BBB'), ('a2', '2026-12-26T14:00:00+09:00', 'AAA'), ('a1', '2026-12-31T00:00:00+09:00', 'AAA'))] == [True, False, False, False])
 blocked('다른 모델이 답한 네온 자리는 네온이 아님', '네온의 의견이 없음', J(W5, council=only_ + [{**NEON, 'model': 'Claude Opus'}]))
 blocked('아스트라도 답을 받은 때가 있어야 함', '아스트라의 답을 받은 때', J(W5, council=[{**only_[0], 'answered': None}, NEON]))
 for x_ in (None, '', True, '2020-12-01T08:00:00+09:00', '2026-12-01', '2026-12-01T08:00:00', '2026-12-01T09:00:01+09:00'):
-    blocked(f'네온의 답을 받은 때가 없거나 판단보다 늦으면 막힘 {x_}', '받은 때', J(W5, council=only_ + [{**NEON, 'verdict': '비중에 동의함', 'answered': x_}]))
+    blocked(f'네온의 답을 받은 때가 없거나 판단보다 늦으면 막힘 {x_}', '받은 때', J(W5, council=only_ + [{**NEON, 'verdict': '찬성. 비중에 동의함', 'answered': x_}]))
 for s_, m_ in (('네온', 'gpt-6.3-astra'), ('아스트라', '네온'), ('아스트라·네온', '')):
     blocked(f'한 줄로 두 자리를 채우지 못함 {s_}', '의견이 없음', J(W5, council=[{**NEON, 'seat': s_, 'model': m_}]))
 blocked('회의에서도 네온 불참은 의견이 아님', '네온 자리', J(W5, council=only_ + [{**NEON, 'verdict': '불참'}], meet='m'))
@@ -203,6 +212,9 @@ MORE = {'CCC': 20, 'DDD': 20, 'EEE': 20}
 cause = {'kind': '실적', 'line': '시험'}
 blocked('이유 없이 바꾸면 막힘', 'cause', J({'AAA': 20, 'FFF': 20, **MORE}), last)
 blocked('어중간하게 줄이면 막힘', '전부 또는 절반', J({'AAA': 15, 'BBB': 20, 'FFF': 5, **MORE}, cause=cause), last)
+q_ = {**last, 'rows': [{'t': 'QQQM', 'w': 40}, {'t': 'AAA', 'w': 20}, {'t': 'BBB', 'w': 20}, {'t': 'CCC', 'w': 20}]}
+half_ = lambda w: [x for x in errs(J(w, cause=cause), q_) if '전부 또는 절반' in x]      # noqa: E731
+ok('QQQM은 덜어 낸 만큼 다른 종목을 살 때만 일부를 팔 수 있음', not half_({'QQQM': 30, 'AAA': 20, 'BBB': 20, 'CCC': 20, 'DDD': 10}) and half_({'QQQM': 30, 'AAA': 20, 'BBB': 20, 'CCC': 20}) and half_({'QQQM': 40, 'AAA': 15, 'BBB': 20, 'CCC': 20, 'DDD': 5}))
 blocked('절반 비슷하게도 막힘', '전부 또는 절반', J({'AAA': 10.5, 'BBB': 20, 'FFF': 9.5, **MORE}, cause=cause), last)
 ok('절반으로 줄이기는 됨', errs(J({'AAA': 10, 'BBB': 20, 'FFF': 10, **MORE}, cause=cause), last) == [])
 SWAP = {'AAA': 20, 'FFF': 20, **MORE}
@@ -470,6 +482,11 @@ ok('확정하면 그날의 매수 안내가 열림', v['rec']['state'] == '추�
 put_(line_(1, 'p', jp_, '', '2026-12-26T14:00:00+09:00', pending='네온'))
 v = A.build(L, B.HUB, now=SAT, bars=BR)
 ok('첫 추천이 잠정이어도 화면이 만들어짐', not v.get('wrong') and v['accounts']['a1']['perf']['start'] == '2026-12-28', v.get('wrong'))
+ok('살 것이 있는 잠정은 매수 안내를 열 날을 말함', '매수 안내를 엽니다' in v['accounts']['a1']['rec']['stop_why'], v['accounts']['a1']['rec']['stop_why'])
+js_ = J({'AAA': 50, 'BBB': 50}, buy='2026-12-28', pending='네온', headline='그대로 두는 이유', was={'AAA': 50, 'BBB': 50})
+put_(line_(1, 's', js_, '', '2026-12-26T14:00:00+09:00', pending='네온'))
+v = A.build(L, B.HUB, now=SAT, bars=BR)
+ok('지금 비중 그대로인 잠정은 거래가 없다고 말함', '거래가 없습니다' in v['accounts']['a1']['rec']['stop_why'], v['accounts']['a1']['rec']['stop_why'])
 wr('acct/log.jsonl', keep_['log.jsonl'])
 v = A.build(L, B.HUB, now=END, bars={})
 ok('시세가 없어도 화면 자료는 나옴', v['accounts']['a1']['gap']['rows'] == [] and v['accounts']['a1']['perf']['state'] == '시작 전')
@@ -757,6 +774,8 @@ ok('첫 실행이 다른 까닭으로 멈췄던 것은 줄이 없어진 것이 �
 wr('acct/status.json', {'at': 'x'})
 ok('돌기 시작한 뒤 신호 줄이 없어지면 멈춤', A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR).get('broken'))
 os.remove(A.pj(L, 'status.json'))
+ok('첫 추천이어도 이미 가진 계좌면 전 비중과 견줌', A.moves(None, {'rows': [{'t': 'AAA', 'w': 22}, {'t': 'BBB', 'w': 78}], 'alt': []}, {}, {}, A.was_held_of({'was': {'AAA': 20, 'BBB': 78, 'CCC': 2}})) == [{'t': 'AAA', 'name': 'AAA', 'a': 20, 'b': 22}, {'t': 'CCC', 'name': 'CCC', 'a': 2, 'b': 0}])
+ok('전 비중이 숫자가 아니면 쓰지 않음', A.was_held_of({'was': {'AAA': '20'}}) == A.was_held_of(None) == A.was_held_of({'was': [1]}) == {})
 import subprocess  # noqa: E402
 G = tempfile.mkdtemp()
 os.makedirs(G + '/wealth/acct')

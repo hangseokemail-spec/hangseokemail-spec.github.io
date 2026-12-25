@@ -7,6 +7,7 @@ AI는 숫자를 치지 않는다. 글에는 토큰만 쓴다:
                              소화 카드 nums의 N번째(1부터, 원문 숫자 그대로) 또는 report{} 칸
     ⟦radar:<티커>|<칸>|fmt⟧ · ⟦radar:<티커>@<콜 날짜>|<칸>|fmt⟧
                              실적 레이더 넘김 묶음(radar/handoff.json) 숫자 — 칸 revenue(백만 달러)·rev_yoy·rev_yoy_prev·gm·op_margin·eps·d1·d5·d1_excess
+                             묶음(최근 30일)에 없는 회사는 회사마다 가장 새 콜(radar/latest.json)에서 찾고, 출처에 발표일과 90일 넘은 '지난 분기'를 붙임
                              (12/20 석스님 "이미 있는거에서 가져와야지" — 실적 숫자는 레이더 값을 부름, 손으로 다시 적지 않음)
     ⟦fact:<id>|fmt⟧          회사 원문 숫자 공동 풀(core/data/facts/<KEY>.json) — 보도자료·공시·설명회·운용사 전망(12/22). 발표일이 기준일 뒤면 거절
     (⟦model:…⟧ 계열은 2026-12-08 석스님 '모델 셋 폐지'로 없앰 — 만나면 '모델 셋 폐지(12/8)'로 거절)
@@ -31,6 +32,7 @@ AI는 숫자를 치지 않는다. 글에는 토큰만 쓴다:
 import argparse
 import bisect
 import datetime as dt
+import importlib.util
 import json
 import os
 import re
@@ -371,6 +373,8 @@ def resolve_card(body, idx):
 
 # ── 실적 레이더 숫자(radar/handoff.json) ──
 RADAR_PATH = os.path.join(HUB, 'radar', 'handoff.json')
+RADAR_WIDE = os.path.join(HUB, 'radar', 'latest.json')   # 회사마다 가장 새 콜. 30일 묶음에 없을 때만 봄
+RADAR_OLD = 90   # 발표 뒤 이 날수가 넘으면 '지난 분기'(core/share/radar_ref.py OLD와 같음)
 RADAR_NUM = {'revenue': ('numbers', '백만 달러'), 'rev_yoy': ('numbers', '%'), 'rev_yoy_prev': ('numbers', '%'), 'gm': ('numbers', '%'),
              'op_margin': ('numbers', '%'), 'eps': ('numbers', '달러'), 'd1': ('reaction', '%'), 'd5': ('reaction', '%'), 'd1_excess': ('reaction', '%')}
 _RADAR = {}
@@ -404,7 +408,32 @@ def _radar_pick(head, asof=None, path=None):
     return (max(its, key=lambda x: x.get('call_date') or '') if its else None), None
 
 
-def resolve_radar(body, asof=None, path=None):
+def _radar_src(it, wide, asof):
+    """출처 표기. 넓은 묶음에서 온 값은 오늘 소식으로 읽히지 않게 발표일을 붙인다. 30일 묶음의 표기는 그대로."""
+    s = f"실적 레이더 {it.get('ko') or it.get('t')} {it.get('period') or ''}".strip()
+    if not wide:
+        return s
+    call = str(it.get('call_date') or '')
+    try:
+        old = (dt.date.fromisoformat(asof[:10] if asof else dt.date.today().isoformat()) - dt.date.fromisoformat(call)).days > RADAR_OLD
+    except ValueError:
+        old = False
+    return f"{s}({call} 발표{', 지난 분기' if old else ''})"
+
+
+def _later(day, n):
+    """평일 n일 뒤. 미국 휴장일은 모르므로 부르는 쪽이 여유를 둔다. 날짜를 못 읽으면 None."""
+    try:
+        d = dt.date.fromisoformat(str(day))
+    except ValueError:
+        return None
+    while n:
+        d += dt.timedelta(days=1)
+        n -= d.weekday() < 5
+    return d.isoformat()
+
+
+def resolve_radar(body, asof=None, path=None, wide=None):
     """radar:<티커>[@콜 날짜]|<칸>|fmt → num. 콜 날짜가 asof 뒤면 거절(미래 값 안 새게)."""
     parts = [x.strip() for x in body[len('radar:'):].split('|')]
     if len(parts) not in (2, 3) or not parts[0] or parts[1] not in RADAR_NUM:
@@ -415,15 +444,35 @@ def resolve_radar(body, asof=None, path=None):
     it, err = _radar_pick(head, asof, path)
     if err:
         return None, err
+    far = False
+    if not it and (wide or not path):   # 30일 묶음에 없는 회사·콜
+        it, err = _radar_pick(head, asof, wide or RADAR_WIDE)
+        far = bool(it)
+        if err:
+            return None, f'레이더 카드 없음 {head}({err})'
     if not it:
         return None, f'레이더 카드 없음 {head}'
+    if far and not isinstance(it.get('call_date'), str):
+        return None, f'레이더 카드 {head} 발표일이 없음'
     if asof and str(it.get('call_date') or '') > asof:
         return None, f"레이더 카드 {head} 콜 날짜 {it.get('call_date')}가 기준일 {asof} 뒤"
     box, unit = RADAR_NUM[field]
-    v = (it.get(box) or {}).get(field)
+    if far and field == 'eps':   # 달러가 아닌 회사의 EPS에 '달러'를 붙이지 않는다
+        sp = importlib.util.spec_from_file_location('radar_ref', os.path.join(HUB, 'core', 'share', 'radar_ref.py'))   # 길에 넣으면 core/share/facts.py가 core/data/facts.py를 가린다
+        radar_ref = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(radar_ref)
+        if not radar_ref.usd_eps(it):
+            return None, f'레이더 값 {head}.eps는 달러가 아닌 보고 통화 — 쓰지 않음'
+    b = it.get(box) if isinstance(it.get(box), dict) else {}
+    if box == 'reaction' and asof:   # 발표 뒤의 주가는 그날이 지나야 쓴다(11/17 판에 11/18의 등락이 채워지던 틈)
+        d1 = b.get('d1_date')                                     # 첫날 날짜가 없으면 휴장일을 모르므로 쓰지 않는다
+        seen = d1 if field != 'd5' else _later(d1, 5)             # 다섯째 거래일 = 첫날 뒤 네 거래일 + 휴장 하루 여유
+        if not isinstance(seen, str) or seen > asof:
+            return None, f'레이더 값 {head}.{field}는 {seen or "날짜 모름"}의 주가 — 기준일 {asof}에는 아직 없던 값이라 쓰지 않음'
+    v = b.get(field)
     if not isinstance(v, (int, float)) or isinstance(v, bool):
         return None, f'레이더 값 {head}.{field} 비었음'
-    d = (it.get('numbers') or {}).get('period_end') if box == 'numbers' else it.get('call_date')
+    d = b.get('period_end') if box == 'numbers' else it.get('call_date')
     if fmt in ('pct1', 'pct2'):
         nd = 1 if fmt == 'pct1' else 2
         text, shown, unit = f'{"+" if v > 0 else ""}{v:.{nd}f}%', round(v, nd), '%'
@@ -431,7 +480,7 @@ def resolve_radar(body, asof=None, path=None):
         nd = {'num0': 0, 'num1': 1, 'num2': 2, 'usd': 2, 'krw': 1, 'bp': 0}.get(fmt, 1)
         shown = round(v, nd)
         text = f'{v:,.{nd}f}' + ('%' if unit == '%' else '')
-    return {'v': shown, 'unit': unit, 'asof': d, 'src': f"실적 레이더 {it.get('ko') or it.get('t')} {it.get('period') or ''}".strip(),
+    return {'v': shown, 'unit': unit, 'asof': d, 'src': _radar_src(it, far, asof),
             'label': f"{it.get('t')} {field}", 'd': text, 'fmt': fmt, 'call_date': it.get('call_date')}, None
 
 
@@ -876,11 +925,14 @@ def selftest():
     assert bare_numbers('금리가 0.25%p 내렸고 3만 명이 늘었다, 4.5') == ['0.25%p', '3만', '4.5']
     rp = os.path.join(tmp, 'handoff.json')
     json.dump({'items': [{'t': 'MU', 'ko': '마이크론', 'call_date': '2026-12-17', 'period': 'FY2027 1분기',
-                          'numbers': {'revenue': 63613.0, 'rev_yoy': 366.3, 'gm': 86.7, 'period_end': '2026-12-03'}, 'reaction': {'d1': -6.2}}]}, open(rp, 'w'))
+                          'numbers': {'revenue': 63613.0, 'rev_yoy': 366.3, 'gm': 86.7, 'period_end': '2026-12-03'}, 'reaction': {'d1': -6.2, 'd1_date': '2026-12-18'}}]}, open(rp, 'w'))
     rn, re_ = resolve_radar('radar:MU|rev_yoy|pct1', '2026-12-19', rp)
     assert not re_ and rn['d'] == '+366.3%' and rn['asof'] == '2026-12-03' and '마이크론' in rn['src'], (rn, re_)
     assert resolve_radar('radar:MU|revenue|num0', '2026-12-19', rp)[0]['d'] == '63,613'
     assert resolve_radar('radar:MU|d1|pct1', '2026-12-19', rp)[0]['asof'] == '2026-12-17'
+    assert resolve_radar('radar:MU|d1|pct1', '2026-12-17', rp)[0] is None and resolve_radar('radar:MU|gm|pct1', '2026-12-17', rp)[0]   # 발표 날 판에 다음 날 주가를 싣지 않는다
+    json.dump({'items': [{'t': 'MU', 'call_date': '2026-12-24', 'reaction': {'d1': -6.2}}]}, open(rp + 'nd', 'w'))
+    assert '날짜 모름' in resolve_radar('radar:MU|d1|pct1', '2026-12-25', rp + 'nd')[1]      # 첫날 날짜가 없으면 휴장일을 첫 거래일로 세지 않고 거절
     assert '뒤' in resolve_radar('radar:MU|gm|pct1', '2026-12-10', rp)[1]          # 미래 값 거절
     assert resolve_radar('radar:MU|bogus|pct1', None, rp)[1] and resolve_radar('radar:ZZ|gm|pct1', None, rp)[1]
     assert resolve_radar('radar:MU|gm|pct1|x', None, rp)[1]                         # 칸 넷 이상 거절
@@ -888,6 +940,16 @@ def selftest():
                          {'t': 'MU', 'call_date': '2026-12-17', 'numbers': {'gm': 86.7}}]}, open(rp + '2', 'w'))
     assert resolve_radar('radar:MU|gm|num1', '2026-12-01', rp + '2')[0]['v'] == 50.0   # 기준일 이하 가장 최근 콜
     assert '못 읽음' in resolve_radar('radar:MU|gm|num1', None, rp + 'none')[1]
+    json.dump({'items': [{'t': 'MU', 'call_date': '2026-12-17', 'numbers': {'gm': 1.0}},
+                         {'t': 'KO', 'ko': '코카콜라', 'call_date': '2026-10-20', 'period': '2026 3분기', 'numbers': {'gm': 61.5}}]}, open(rp + 'w', 'w'))
+    wide = lambda b, d: resolve_radar(b, d, rp, rp + 'w')   # noqa: E731
+    assert wide('radar:MU|gm|num1', '2026-12-19') == resolve_radar('radar:MU|gm|num1', '2026-12-19', rp)   # 30일 묶음에 있으면 값과 출처 그대로
+    assert wide('radar:KO|gm|num1', '2026-12-19')[0]['v'] == 61.5 and wide('radar:KO|gm|num1', '2026-12-19')[0]['src'] == '실적 레이더 코카콜라 2026 3분기(2026-10-20 발표)'
+    assert wide('radar:KO|gm|num1', '2027-01-18')[0]['src'].endswith('(2026-10-20 발표)') and wide('radar:KO|gm|num1', '2027-01-19')[0]['src'].endswith('지난 분기)')   # 90일까지는 최근
+    json.dump({'items': [{'t': 'SAP', 'call_date': '2026-10-21', 'numbers': {'eps': 1.94}}, {'t': 'V', 'call_date': '2026-10-27', 'numbers': {'eps': 3.1, 'revenue': 9}}]}, open(rp + 'e', 'w'))
+    assert '보고 통화' in resolve_radar('radar:SAP|eps|usd', '2026-12-19', rp, rp + 'e')[1] and resolve_radar('radar:V|eps|usd', '2026-12-19', rp, rp + 'e')[0]['v'] == 3.1
+    assert '뒤' in wide('radar:KO|gm|num1', '2026-10-01')[1] and '없음' in wide('radar:ZZ|gm|num1', None)[1]
+    assert '없음' in resolve_radar('radar:ZZ|gm|num1', None, rp, rp + 'none')[1]
     import facts
     fdir, facts.DIR = facts.DIR, os.path.join(tmp, 'facts')
     try:

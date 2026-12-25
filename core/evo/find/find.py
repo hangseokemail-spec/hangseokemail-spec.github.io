@@ -20,8 +20,10 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import expr as X  # noqa: E402
+import tell  # noqa: E402
 
 BOOK, STATE, BOX = os.path.join(HERE, 'book.json'), os.path.join(HERE, 'state.json'), os.path.join(HERE, 'in')
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -49,18 +51,18 @@ def save(path, d):
 
 # ── 날마다의 겨루기가 부르는 둘 ──
 def live(app):
-    """이 앱에서 지금 함께 겨룰 후보. 마지막 시험까지 넘은 것 가운데 가장 많이 보탠 것부터"""
+    """이 앱에서 지금 함께 겨룰 후보. 마지막 시험까지 넘은 것 가운데 1차에서 많이 보탠 것부터"""
     c = [c for c in load(BOOK, {'cands': {}})['cands'].values() if app in c.get('apps', ()) and (c.get('final') or {}).get('ok')]
-    return sorted(c, key=lambda c: -c['final']['add'])[:SEATS]
+    return sorted(c, key=lambda c: (-((c.get('first') or c['final']).get('add') or 0), c['id']))[:SEATS]
 
 
 def assign(book):
     """앱마다 각각의 방식이 있어야 한다(12/23 석스님). 새 재료 하나는 앱 하나(종목 앱은 둘)에만 보낸다. 재료가 잘 맞힌 기간이 앱이 보는 기간과 같은 곳, 새 재료가 적은 곳부터.
-    한 번 정한 자리는 옮기지 않는다"""
+    한 번 정한 자리는 옮기지 않는다. 마지막 시험에서는 넘었는지만 보고, 차례와 자리는 1차 점수로 정한다"""
     C = [c for c in book['cands'].values() if (c.get('final') or {}).get('ok')]
-    for c in sorted((c for c in C if 'apps' not in c), key=lambda c: (-c['final']['add'], c['id'])):
+    for c in sorted((c for c in C if 'apps' not in c), key=lambda c: (-((c.get('first') or c['final']).get('add') or 0), c['id'])):
         mine = [a for a, t in APPS.items() if t == c['track']]
-        by = {int(k): (v or {}).get('t', 0) for k, v in (c['final'].get('by') or {}).items()}
+        by = {int(k): (v or {}).get('t', 0) for k, v in ((c.get('first') or c['final']).get('by') or {}).items()}
         short = by.get(20, 0) >= by.get(60, 0)
         busy = lambda a: sum(a in x.get('apps', ()) for x in C)  # noqa: E731
         c['apps'] = sorted(mine, key=lambda a: (busy(a) >= SEATS, c['track'] == 'stock' and (a in SHORT) != short, busy(a), mine.index(a)))[:2 if c['track'] == 'stock' else 1]
@@ -126,21 +128,34 @@ def take(book, text, who, week):
     return got
 
 
-def collect(book, week):
-    """받은 답 폴더(in/)의 새 파일. 이름은 <누구>-<주>.json 또는 .md"""
-    done, n = set(book.setdefault('files', [])), 0
+def unread(book):
+    """아직 받지 않은 답 파일 [(이름, 글, 지문)]. 읽지 못한 파일은 내용이 바뀌면 같은 이름이어도 다시 읽는다"""
+    out = []
     for p in sorted(glob.glob(os.path.join(BOX, '*'))):
         f = os.path.basename(p)
-        if f in done or f.startswith('.'):
+        if f in book.get('files', []) or f.startswith('.'):
             continue
-        with open(p, encoding='utf-8') as h:
+        with open(p, encoding='utf-8', errors='replace') as h:
             text = h.read()
+        k = hashlib.sha1(text.encode()).hexdigest()[:10]
+        if book.get('broken', {}).get(f) != k:
+            out.append((f, text, k))
+    return out
+
+
+def collect(book, week):
+    """받은 답 폴더(in/)의 새 파일. 이름은 <누구>-<주>.json 또는 .md"""
+    n = 0
+    for f, text, k in unread(book):
         try:
             n += len(take(book, text, f.split('-')[0], (re.search(r'20\d{6}', f) or [week])[0]))
         except ValueError as e:
             print(f, '읽지 못함', e)
             book.setdefault('takes', []).append({'who': f.split('-')[0], 'week': week, 'got': [], 'no': [str(e)[:200]]})
-        book['files'].append(f)
+            book.setdefault('broken', {})[f] = k
+            continue
+        book.setdefault('files', []).append(f)
+        book.get('broken', {}).pop(f, None)
     return n
 
 
@@ -223,7 +238,7 @@ def jobs(S, book, now):
     begun = S.get('since', '')
     if week >= begun and not w.get('asked'):
         out.append('ask')
-    if any(os.path.basename(p) not in book.get('files', []) for p in glob.glob(os.path.join(BOX, '*'))):
+    if unread(book):
         out.append('collect')
     test = dt.datetime.strptime(week, '%Y%m%d').replace(tzinfo=KST) + dt.timedelta(days=1, hours=14)
     if week >= begun and now >= test and not w.get('done'):
@@ -284,6 +299,7 @@ def ask_all(S, book, week, now):
 ## 할 일
 1. `python3 core/evo/find/ask.py claude`가 찍는 물음에 답한다. 웹 검색으로 논문·깃허브·X·스레드·블로그를 직접 찾아본다.
    그 전에 `python3 core/share/board.py look <티커>… MARKET`으로 앱들이 서로 다르게 본 회사와 이유를 읽고, 우리 기준이 무엇을 놓쳤나 떠올린다. 다른 앱의 답을 그대로 재료로 쓰지 않는다. 엇갈린 회사는 core/share/log에 있다.
+   `python3 core/evo/find/heard.py read --ledger <장부>`로 다른 앱이 원문과 맞춰 보고 보낸 리포트 내용도 한 번 읽는다(여섯 앱 몫을 한꺼번에. 원문은 다시 읽지 않는다). 업종이나 시장에서 되풀이되는 원인을 식으로 옮길 때만 쓰고, 그 문장이나 증권사 이름은 공개 저장소에 옮기지 않는다. 후보를 다 적은 뒤 떠올리는 데 쓴 것만 파일에 적어 `heard.py done --ledger <장부> --file <파일>`로 답하고 장부 `share/lane`을 올린다.
 2. 깃허브 코드는 라이선스를 확인하고 읽기만 한다. 실행하지 않는다. SNS의 수익률 주장은 근거로 쓰지 않는다.
 3. 답 JSON을 위 파일에 그대로 저장해 올린다. 시험은 서버가 일요일에 한다.
 4. 스레드·메일로 묻는 AI의 답({week}-새기준찾기)이 지메일에 와 있는데 in/에 없으면 함께 옮긴다(파일 이름 <muse|pickle|dot|grok>-{week}.md).
@@ -352,12 +368,14 @@ def tick(cache, ledger, now, fetch=True):
                 if job == 'first':
                     C = [c for c in book['cands'].values() if c.get('week') == week]
                     S['weeks'][week].update(done=now.isoformat(timespec='minutes'), tested=len(C), passed=sum(c['first']['ok'] for c in C))
+                    tell.trial(HUB, now.isoformat(), 'first', S['weeks'][week])
             elif job == 'final':
                 r = exam('final')
                 assign(book)
                 save(BOOK, book)
                 import change
                 S['months'].setdefault(month, {}).update(done=now.isoformat(timespec='minutes'), tested=len(r), passed=sum(c['final']['ok'] for c in r), asked=change.propose(HUB, ledger, month, now))
+                tell.trial(HUB, now.isoformat(), 'final', S['months'][month])
         except Exception as e:
             bad.append(f'{job}: {type(e).__name__} {str(e)[:160]}')
         keep()
@@ -380,6 +398,10 @@ def late(now):
     week, month = due(now - dt.timedelta(days=3))
     out = [f'{week} 주 1차 시험이 끝나지 않음'] if week >= S['since'] and not S['weeks'].get(week, {}).get('done') else []
     out += [f'{month} 마지막 시험이 끝나지 않음'] if month >= S['since_month'] and not S['months'].get(month, {}).get('done') else []
+    w = S['weeks'].get(week, {})
+    if w.get('done') and not w.get('tested'):
+        out.append(f'{week} 주에 새로 시험한 후보가 하나도 없음')
+    out += [f'읽지 못한 답 파일 core/evo/find/in/{f}(고쳐서 같은 이름으로 다시 올릴 것)' for f in load(BOOK, {}).get('broken') or {} if os.path.exists(os.path.join(BOX, f))]
     if S.get('at') and now - dt.datetime.fromisoformat(S['at']) > dt.timedelta(days=8):
         out.append('여드레 넘게 돌지 않음')
     return out

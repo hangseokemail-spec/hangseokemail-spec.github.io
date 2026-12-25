@@ -8,7 +8,7 @@
   pass/<앱>-<해시>.json   이 화면 코드는 통과했다는 표. PR에서 통과해도 적히므로 병합하면 기다림 없이 나간다
   good/<앱>/…            마지막으로 통과한 화면 코드의 사본
   good.json              {앱: {hash, at, commit, by}}
-  last/<앱>.json         마지막 검사 결과(걸린 곳 목록)
+  last/<앱>.json         main의 마지막 검사 결과(걸린 곳 목록). PR의 것은 last-pr/
   seen/<앱>.json · news.json   하루 두 번 살필 때 지금까지 본 곳과, 이번에 처음 본 곳
 
 쓰는 법: hold.py hash | need [--ledger 폴더] | record <결과 폴더> --ledger 폴더 [--main] | allow <앱> --why "까닭" --ledger 폴더 | apply <묶음 폴더> [--ledger 폴더]
@@ -59,6 +59,12 @@ def passed(led, root, app):
     return os.path.isfile(os.path.join(led, 'pass', f'{app}-{code_hash(root, app)}.json'))
 
 
+def when():
+    """지금 이 사본의 커밋 시각(초). 못 읽으면 0."""
+    r = subprocess.run(['git', 'log', '-1', '--format=%ct'], cwd=HUB, capture_output=True, text=True)
+    return int(r.stdout.strip() or 0) if r.returncode == 0 else 0
+
+
 def keep_good(led, root, app, by, commit):
     d = os.path.join(led, 'good', app)
     shutil.rmtree(d, ignore_errors=True)
@@ -66,7 +72,7 @@ def keep_good(led, root, app, by, commit):
         os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True)
         shutil.copyfile(os.path.join(root, f), os.path.join(d, f))
     g = load(os.path.join(led, 'good.json'), {})
-    g[app] = dict(hash=code_hash(root, app), at=now(), commit=commit, by=by)
+    g[app] = dict(hash=code_hash(root, app), at=now(), commit=commit, by=by, ct=when())
     save(os.path.join(led, 'good.json'), g)
 
 
@@ -126,18 +132,22 @@ def apply(site, led=None):
 
 def record(results, led, main):
     """검사 결과 폴더들(result.json)을 모아 장부에 적는다. 한 앱의 모든 조각이 막음 0이고 끝까지 돌았을 때만 통과."""
-    R, L = {}, {}
+    R, L, E = {}, {}, {}
+    if os.environ.get('GATE_APP'):   # 한 앱만 적는 자리. 조각이 하나도 안 왔어도 '끝까지 못 잼'으로 적는다
+        R[os.environ['GATE_APP']], L[os.environ['GATE_APP']] = [], []
     for p in glob.glob(os.path.join(results, '**', 'result.json'), recursive=True):
         r = load(p, None)
         if not r:
             continue
         for a, x in r['apps'].items():
             R.setdefault(a, []).append(x['block'] == 0 and x['screens'] > 0 and not r['infra'] and not r['broken'])
+            E.setdefault(a, []).append(not r['infra'] and not r['broken'])
             L.setdefault(a, []).extend(dict(engine=r['engine'], lv=g['lv'], k=g['k'], a=g['a'], b=g['b'], n=g['n'], known=g['known'], sizes=g['sizes'], ex=g['ex'][:1]) for g in r['list'] if g['app'] == a)
     want, commit = int(os.environ.get('GATE_PARTS', '1')), os.environ.get('GITHUB_SHA', '')[:12]
     for a in sorted(R):
         ok = len(R[a]) >= want and all(R[a])
-        save(os.path.join(led, 'last', f'{a}.json'), dict(at=now(), main=main, commit=commit, hash=code_hash(HUB, a), ok=ok, parts=len(R[a]), list=L[a]))
+        # main이 아닌 갈래의 결과는 따로 둔다. 섞이면 main의 막힌 판을 이미 쟀는지 알 수 없다
+        save(os.path.join(led, 'last' if main else 'last-pr', f'{a}.json'), dict(at=now(), main=main, commit=commit, hash=code_hash(HUB, a), ok=ok, parts=len(R[a]), ended=len(R[a]) >= want and all(E.get(a, [])), where='actions' if os.environ.get('GITHUB_ACTIONS') else 'home', list=L[a]))
         if ok:
             save(os.path.join(led, 'pass', f'{a}-{code_hash(HUB, a)}.json'), dict(at=now(), by='검사', commit=commit))
         print(a, '통과' if ok else f'통과 못 함(조각 {len(R[a])}/{want})')
@@ -165,12 +175,16 @@ def news(led, apps):
 
 def settle(led, commit):
     """main에 있는 화면 코드 가운데 통과한 것을 '마지막으로 통과한 판'으로 삼는다."""
-    H, _ = held(led, HUB)
+    H, good = held(led, HUB)
+    ct = when()
     for a in UNITS:   # 문을 처음 세울 때(또는 새 앱을 더할 때) 이미 나가 있던 판
         if a not in load(os.path.join(led, 'good.json'), {}):
             save(os.path.join(led, 'pass', f'{a}-{code_hash(HUB, a)}.json'), dict(at=now(), by='처음 나가 있던 판'))
             keep_good(led, HUB, a, '처음 나가 있던 판', commit)
     for a in UNITS:
+        # 오래 걸린 검사가 끝나며 옛 사본으로 적을 때, 그 사이 새로 통과한 다른 앱의 판을 옛것으로 되돌리지 않는다(12/25)
+        if ct and good.get(a, {}).get('ct', 0) > ct:
+            continue
         if a not in H and passed(led, HUB, a) and load(os.path.join(led, 'good.json'), {}).get(a, {}).get('hash') != code_hash(HUB, a):
             keep_good(led, HUB, a, '검사', commit)
             print(a, '새 판을 통과한 판으로 삼음')

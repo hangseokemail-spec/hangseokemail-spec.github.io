@@ -2979,6 +2979,11 @@
        "max": 1
       },
       {
+       "path": "weights.n",
+       "min": 0,
+       "max": 1
+      },
+      {
        "path": "weights.t",
        "min": 0,
        "max": 1

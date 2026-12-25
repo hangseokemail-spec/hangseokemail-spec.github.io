@@ -56,6 +56,7 @@ def _mods(path, seen, depth=0):
 
 
 POOL_LIBS = {'core/data/ledger.py', 'core/data/prices.py', 'core/data/numfill.py'}
+LEDGER_PAT = re.compile(r'seoks-ledger|\bLEDGER(?:_DIR)?\b|SEOKS_LEDGER|repos/all/')
 STATE_PAT = re.compile(r'RUNNER_ROOT|SEOKS_DATA_DIR|/srv/')
 WRITE_PAT = re.compile(r'\b(?:put_series|put_events|put_calendar|write_bars)\(')
 
@@ -108,6 +109,25 @@ def reads_root(job):
     return (True, hit, kind) if kind else (False, '', '')
 
 
+def reads_ledger(job):
+    """따로 받지 않은 비공개 장부를 읽는가(명령·따라간 모듈에 장부 자리) — 참이면 PC는 장부 사본을 받아야만 돌림(runjobs.ledger_ro, 못 받으면 서버로)."""
+    if any(c.get('repo') == 'seoks-ledger' for c in job.get('checkouts', [])) or job.get('repo') == 'seoks-ledger':
+        return False
+    txt = ' '.join(job.get('cmd', []))
+    if LEDGER_PAT.search(txt):
+        return True
+    seen = set()
+    for p in CMD_PY.findall(txt):
+        _mods(os.path.join(HUB, p), seen)
+    for p in seen:
+        try:
+            if LEDGER_PAT.search(open(p, encoding='utf-8', errors='replace').read()):
+                return True
+        except OSError:
+            pass
+    return False
+
+
 def private(job):
     reps = {job.get('repo', '')} | {c.get('repo', '') for c in job.get('checkouts', [])}
     return bool(job.get('private') or job.get('env') or job.get('env_opt') or reps & PRIVATE_REPOS)
@@ -130,6 +150,10 @@ def busy(job):
     if n > 48:
         return True
     return bool(job.get('watch')) and (job.get('min_gap_min') or 0) < 30 and not job.get('cron')
+
+
+def explicit_light(job):
+    return job.get('home_first') is True
 
 
 def decide(job, morning=()):
@@ -157,8 +181,9 @@ def decide(job, morning=()):
         return False, '아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴'
     if set(job.get('env') or []) & set(AI_KEYS) and not job.get('heavy'):
         return False, 'AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음'
+    # (12/25 13:4x) 가벼운 작업도 PC 먼저 — 넘김 표시·선점·끝 표시를 main이 아닌 기계 갈래 home-run으로 옮겨 main 커밋 몰림이 없어짐
     if (job.get('mem_mb') or 0) < 100 and not job.get('heavy') and busy(job):
-        return False, '30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼'
+        return False, '30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼'
     if job.get('workflow') and not job.get('cmd'):
         return False, 'Actions 작업'
     return True, ''
@@ -171,7 +196,8 @@ def build(jobs_path=None):
     for j in d['jobs']:
         h, why = decide(j, morning)
         rr, _, kind = reads_root(j) if h else (False, '', '')
-        out[j['name']] = {'pc': h, 'why': why, 'private': private(j) or kind == 'pool', **({'pool': True} if kind == 'pool' else {})}
+        led = h and reads_ledger(j)
+        out[j['name']] = {'pc': h, 'why': why, 'private': private(j) or kind == 'pool' or led, **({'pool': True} if kind == 'pool' else {}), **({'ledger': True} if led else {})}
     return {'_설명': 'core/home/plan.py가 쓴 판정 — pc 참이면 켜진 PC가 먼저, 거짓이면 why가 서버에 남는 이유. private 참이면 공개 자료 전용 PC(학교 PC 등)는 안 잡음',
             'at': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'),
             'n_pc': sum(v['pc'] for v in out.values()), 'n_server': sum(not v['pc'] for v in out.values()), 'jobs': out}

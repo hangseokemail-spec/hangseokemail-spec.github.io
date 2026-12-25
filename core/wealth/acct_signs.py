@@ -121,8 +121,8 @@ def apps(q, a, names, board, now, put, say, nm, rule=None, rid='', cut='', step=
 
 def side(rec, was, now_, had, qty):
     """아직 하지 않은 매매의 방향 → '매수' | '매도' | None. rec 추천 비중, was 앞 추천의 비중(앞 추천이 없으면 None), now_ 지금 비중(현금을 모르면 None), had 추천을 정한 때의 수량, qty 지금 수량.
-    주가가 움직여 비중만 달라진 것과 이미 사고파신 것은 방향이 없다."""
-    if rec and qty <= had and (not qty or (was is None or rec > was) and now_ is not None and now_ < rec - NEAR):
+    주가가 움직여 비중만 달라진 것과 이미 사고파신 것(추천을 정한 뒤 다 파신 것도)은 방향이 없다."""
+    if rec and qty <= had and (not qty and not had or (was is None or rec > was) and now_ is not None and now_ < rec - NEAR):
         return '매수'
     if qty and qty >= had and (not rec or (was is None or rec < was) and now_ is not None and now_ > rec + NEAR):
         return '매도' if had else None      # 추천을 정한 뒤에 사신 것은 파는 추천이 없었음

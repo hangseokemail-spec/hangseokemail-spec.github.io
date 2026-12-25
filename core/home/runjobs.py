@@ -17,6 +17,7 @@ OWNER, HUB_REPO = 'hangseokemail-spec', 'hangseokemail-spec.github.io'
 AUTHOR = {'news-data': ('seoks-paper-bot', 'seoks-paper-bot@users.noreply.github.com'), 'news': ('seoks-paper-bot', 'seoks-paper-bot@users.noreply.github.com')}
 NEVER = {'deploy-site'}
 FRESH_MIN = 10
+HOME_TAKE_S = 70   # 서버는 100초 뒤 이어받음 — 그보다 30초 앞에서만 잡아 두 곳에서 함께 돌지 않게(서버 쪽 원격 선점은 차례 보기를 멈춰 뺌)
 # 12/25 석스님 "켜져있는 컴 우선" — 집이 도중에 꺼져도 서버가 몇 분 안에 이어받게: 선점은 짧게 잡고 도는 동안 늘린다
 CLAIM_MIN, RENEW_S, RENEW_MISS = 12, 240, 2
 
@@ -170,16 +171,23 @@ def start(cfg, st, me=T.ME):
         return
     J, P, have = jobs(), HP.load(), secret_names()
     took = []
-    for p in sorted(glob.glob(os.path.join(HUB, 'core', 'home', 'run', '*.json'))):
+    marks = {os.path.basename(p): T.jload(p, {}) for p in glob.glob(os.path.join(HUB, 'core', 'home', 'run', '*.json'))}   # 옮기기 전 main 표시
+    hr = T.branch_files(['core/home/run'], timeout=40) or {}      # 12/25부터 서버는 home-run 갈래에 올림
+    for k, b in hr.items():
+        try:
+            marks[os.path.basename(k)] = json.loads(b)
+        except ValueError:
+            pass
+    for p in sorted(marks):
         if len(run) + len(took) >= n:
             break
-        mk = T.jload(p, {})
+        mk = marks[p]
         job = J.get(mk.get('job'))
         try:
             age = (now() - dt.datetime.fromisoformat(mk['at'])).total_seconds() / 60
         except (KeyError, ValueError):
             continue
-        if mk.get('done') or mk.get('home_failed') or not -2 < age < FRESH_MIN:
+        if mk.get('done') or mk.get('home_failed') or not -2 < age < HOME_TAKE_S / 60:
             continue
         if not job or job['name'] in NEVER or not re.fullmatch(re.escape(job['name']) + r'-\d{12}', os.path.basename(p)[:-5]):
             continue
@@ -193,9 +201,7 @@ def start(cfg, st, me=T.ME):
         key, ttl = 'runner-' + os.path.basename(p)[:-5], int(job.get('timeout_min', 30)) + 15
         if key in run:
             continue
-        r = subprocess.run([T.PY, 'core/tools/claim.py', 'take', key, '--by', me, '--ttl', str(CLAIM_MIN)], cwd=HUB, capture_output=True, timeout=180, creationflags=NOWIN,
-                           env=dict(os.environ, PYTHONUTF8='1'))
-        if r.returncode:
+        if take_hr(key, me) != 'ok':      # 먼저 올린 쪽만(home-run 갈래에 그 선점 파일이 없을 때만 씀)
             continue
         ap = os.path.join(WORK, 'active', key + '.json')
         T.jdump({'key': key, 'job': job['name'], 't': time.time(), 'ttl_s': ttl * 60, 'repos': sorted(rs)}, ap)
@@ -248,9 +254,12 @@ def repo(name, branch='main'):
 
 
 def link(src, dst):
+    src, dst = os.path.normpath(src), os.path.normpath(dst)   # 12/25 '…/seoks'의 '/seoks'를 mklink가 옵션으로 읽어 실패('스위치가 틀립니다')
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if os.name == 'nt':     # 관리자 권한이 필요 없는 폴더 연결
-        subprocess.run(['cmd', '/c', 'mklink', '/J', dst, src], capture_output=True, check=True, creationflags=NOWIN)
+        r = subprocess.run(['cmd', '/c', 'mklink', '/J', dst, src], capture_output=True, creationflags=NOWIN)
+        if r.returncode:
+            raise RuntimeError(f'폴더 연결 실패({os.path.basename(dst)}): ' + (r.stdout + r.stderr).decode('cp949', 'replace').strip()[:200])
     else:
         os.symlink(src, dst)
 
@@ -314,6 +323,46 @@ def commit(d, spec, job, ctx, branch):
     raise RuntimeError('올리기 실패: ' + T.tail(why))
 
 
+LEDGER_REPO = 'seoks-ledger'
+_RO = threading.Lock()
+_RO_AT = [0.0]
+
+
+def ledger_ro():
+    """작업이 따로 받지 않고 읽기만 하는 장부 사본(서버의 $RUNNER_ROOT/repos/all/seoks-ledger@main 자리) — 3분마다 새로 받음.
+    12/25: 석스 콜 점수판이 집에서 장부의 어닝콜 카드 없이 만들어져 ABT·AVGO·STX 답이 틀림 → 이 사본을 서버와 같은 자리·환경변수로 줌."""
+    d = os.path.join(BASE, 'src', 'ro', f'{LEDGER_REPO}@main')
+    with _RO:
+        if time.time() - _RO_AT[0] > 180 or not os.path.isdir(os.path.join(d, '.git')):
+            if not os.path.isdir(os.path.join(d, '.git')):
+                shutil.rmtree(d, ignore_errors=True)
+                os.makedirs(os.path.dirname(d), exist_ok=True)
+                git(BASE, 'clone', '-q', '-c', 'core.autocrlf=input', '-c', 'core.longpaths=true', '--depth', '1', url(LEDGER_REPO), d)
+            else:
+                git(d, 'fetch', '-q', '--depth', '20', 'origin', 'main')
+                git(d, 'reset', '-q', '--hard', 'FETCH_HEAD')
+            _RO_AT[0] = time.time()
+    return d
+
+
+def HP_load():
+    try:
+        sys.path.insert(0, HERE)
+        import plan as HP
+        return HP.load()
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def public_only():
+    try:
+        sys.path.insert(0, HERE)
+        import plan as HP
+        return bool(HP.dev_cfg(T.jload(os.path.join(HERE, 'config.json')) or {}, T.ME).get('public_only'))
+    except Exception:  # noqa: BLE001
+        return True
+
+
 def do(job, mk, log):
     """(상태 ok|skip, 올렸나)."""
     import worker
@@ -331,9 +380,25 @@ def do(job, mk, log):
             links[c['link']] = (cd, c.get('branch', 'main'))
         os.makedirs(os.path.join(BASE, 'cache'), exist_ok=True)
         os.makedirs(os.path.join(WORK, 'root'), exist_ok=True)
+        led = {}
+        for c in job.get('checkouts', []):    # 장부를 받는 작업은 그 사본을 LEDGER로(뒤 명령이 LEDGER 없이 집의 다른 장부 폴더를 읽지 않게, 12/25 pb-board future.py)
+            if c['repo'] == LEDGER_REPO and not led:
+                p = fill(c['link'], ctx)
+                led = {k: fwd(p if os.path.isabs(p) else os.path.join(d, p)) for k in ('LEDGER', 'LEDGER_DIR', 'SEOKS_LEDGER_DIR', 'SEOKS_LEDGER')}
+        if not public_only() and not any(c['repo'] == LEDGER_REPO for c in job.get('checkouts', [])) and job.get('repo') != LEDGER_REPO:
+            need = (HP_load().get(job['name']) or {}).get('ledger')
+            try:
+                ro = ledger_ro()
+                dst = os.path.join(WORK, 'root', 'repos', 'all', f'{LEDGER_REPO}@main')
+                if not os.path.lexists(dst):
+                    link(ro, dst)
+                led = {k: fwd(ro) for k in ('LEDGER', 'LEDGER_DIR', 'SEOKS_LEDGER_DIR', 'SEOKS_LEDGER')}
+            except Exception as e:  # noqa: BLE001
+                # 장부를 읽는지 판정표가 다 알지 못함(하위 프로세스로 부르는 엔진 등) — 못 받으면 늘 멈추고 서버로(need는 기록만)
+                raise RuntimeError(f'비공개 장부를 받지 못해 멈춤(서버가 이어받음{", 판정표도 장부 읽음" if need else ""}): ' + T.tail(str(e)))
         keep = {k: v for k, v in worker.shim_env().items() if not re.search(r'KEY|TOKEN|SECRET|PASS|CRED', k, re.I)}
         hub = d if job.get('repo', HUB_REPO) == HUB_REPO else repo(HUB_REPO)
-        env = dict(keep, **secrets(job)[0], LANG='C.UTF-8', LC_ALL='C.UTF-8', TZ='UTC', CI='true', PYTHONUNBUFFERED='1', GIT_TERMINAL_PROMPT='0', RUNNER_HUB=fwd(hub),
+        env = dict(keep, **led, **secrets(job)[0], LANG='C.UTF-8', LC_ALL='C.UTF-8', TZ='UTC', CI='true', PYTHONUNBUFFERED='1', GIT_TERMINAL_PROMPT='0', RUNNER_HUB=fwd(hub),
                    RUNNER_ROOT=fwd(os.path.join(WORK, 'root')), RUNNER_TMP=fwd(tmp), RUNNER_CACHE=fwd(os.path.join(BASE, 'cache')), RUNNER_WHY=mk.get('why', ''), RUNNER_SLOT=mk.get('slot', ''),
                    RUNNER_DOW=str(t0.isoweekday()), RUNNER_CHANGED=' '.join(mk.get('changed') or []), RUNNER_LANE=job.get('lane', 'main'), RUNNER_JOB=job['name'], RUNNER_WHERE='home',
                    **{k: str(v) for k, v in (job.get('vars') or {}).items()})
@@ -364,14 +429,24 @@ def do(job, mk, log):
 STOP = threading.Event()
 
 
+def claim_body(key, me, ttl_min):
+    t = now()
+    return json.dumps({'key': key, 'by': me, 'at': t.isoformat(timespec='seconds'), 'until': (t + dt.timedelta(minutes=ttl_min)).isoformat(timespec='seconds')},
+                      ensure_ascii=False, indent=1).encode()
+
+
+def take_hr(key, me):
+    """'ok' 내가 잡음 · 'dup' 이미 있음 · 그 밖 오류. main이 아니라 home-run 갈래(커밋 몰림을 피함, 12/25)."""
+    return T.push_files({f'core/claims/{key}.json': claim_body(key, me, CLAIM_MIN)}, f'선점: {key} ({me})', branch=T.HR, unless=f'core/claims/{key}.json', tries=4)
+
+
 def renew(key, me):
     """도는 동안 RENEW_S마다 선점을 CLAIM_MIN분으로 늘린다. 잇달아 RENEW_MISS번 못 늘리면 STOP — 서버가 곧 이어받으므로 집은 멈춘다."""
     miss = 0
     while not STOP.wait(RENEW_S):
         try:
-            r = subprocess.run([T.PY, 'core/tools/claim.py', 'take', key, '--by', me, '--ttl', str(CLAIM_MIN)], cwd=HUB, capture_output=True, timeout=120,
-                               creationflags=NOWIN, env=dict(os.environ, PYTHONUTF8='1'))
-            miss = 0 if r.returncode == 0 else miss + 1
+            r = T.push_files({f'core/claims/{key}.json': claim_body(key, me, CLAIM_MIN)}, f'선점 늘림: {key}', branch=T.HR, tries=3)
+            miss = 0 if r == 'ok' else miss + 1
         except Exception:  # noqa: BLE001
             miss += 1
         if miss >= RENEW_MISS:
@@ -400,9 +475,11 @@ def run_one(jp):
         if lost and not mk.get('home_failed') and not mk.get('done'):
             mk['home_failed'] = '선점을 늘리지 못함 — 서버가 이어받음'
         mk.update(where=w['me'], start=t0.isoformat(timespec='seconds'), sec=round((now() - t0).total_seconds()))
-        old = [f'core/home/run/{f}' for f in os.listdir(os.path.join(HUB, 'core', 'home', 'run')) if re.search(r'-(\d{8})\d{4}\.json$', f)
-               and re.search(r'-(\d{8})\d{4}\.json$', f)[1] < f'{t0 - dt.timedelta(days=3):%Y%m%d}']
-        ok = T.push_files({w['path']: json.dumps(mk, ensure_ascii=False, indent=1).encode()}, f'{msg} {now():%m/%d %H:%M}', drop=[f"core/claims/{w['key']}.json", *old])
+        cut = f'{t0 - dt.timedelta(days=3):%Y%m%d}'
+        have = T.branch_files(['core/home/run', 'core/claims'], timeout=40) or {}
+        old = [p for p in have if re.search(r'-(\d{8})\d{4}\.json$', p) and re.search(r'-(\d{8})\d{4}\.json$', p)[1] < cut]
+        ok = T.push_files({w['path']: json.dumps(mk, ensure_ascii=False, indent=1).encode()}, f'{msg} {now():%m/%d %H:%M}', drop=[f"core/claims/{w['key']}.json", *old],
+                          branch=T.HR)
         with open(os.path.join(WORK, 'log.txt'), 'a', encoding='utf-8') as f:
             f.write(f"{now():%m-%d %H:%M:%S} {msg} {mk['sec']}초 · 올리기 {ok} {mk.get('home_failed', '')}\n")
     finally:

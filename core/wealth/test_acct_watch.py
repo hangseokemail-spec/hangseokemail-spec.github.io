@@ -107,13 +107,18 @@ scan(Ls, Hs, T0, [E1])
 d_ = B.load(W.p(Ls, 'meet', A.meetings(Ls)[0]['key'], 'dossier.json'))
 ok('회의 자료에 그 계좌의 후보 명단이 저절로 붙음', [x['t'] for x in d_['scout']['accounts']['a1']['names']] == [f'X{i}' for i in range(W.SCOUT_N)] and d_['scout']['accounts']['a1']['held']['AAA']['rank'] == 8 and d_['scout']['apps'] == [['X3', [['ta', '사도 됨']]]] and any('fund' in x for x in d_['bad']), d_['scout'])
 ok('글에서 갑자기 많이 나온 회사는 숫자 순위에 없어도 글과 함께 붙음', d_['scout']['words'][0]['t'] == 'YYY' and sorted(d_['scout']['said']) == ['AAA', 'X1', 'YYY'], d_['scout'])
+sc_['future'] = {'names': [{'t': 'FFF', 'grows': False, 'seats': [{'piece': '로봇', 'share': None, 'against': '반대'}]}]}
+sc_['rows']['FFF'] = {'ko': '앞날', 'fund': '사지 마세요', 'er': 5.0, 'pb': '사지 마세요'}
+B.write(W.p(Ls, 'scout.json'), sc_)
+f_ = W.scouted(Ls, ['a1'], T0)[0]['future']
+ok('판을 바꿀 변화의 회사는 순위에 없어도 저울·석스 콜의 답과 함께 붙음', [(x['t'], x['er'], x['pb'], x['seats'][0]['against']) for x in f_] == [('FFF', 5.0, '사지 마세요', '반대')], f_)
 sc_['etf'] = {'name': '은퇴', 'note': '참고', 'names': [{'t': '379810'}], 'mix': [{'t': '0104H0'}], 'held': {'381180': None}}
 sc_['memory'] = {'note': '근거로 세지 않음', 'on': {'379810': ['지난 일'], 'AAA': ['지난 일'], 'ZZZ': ['남의 일']}}
 Lk = world()[0]
 B.write(W.p(Lk, 'scout.json'), sc_)
 k5, l5 = W.scouted(Lk, ['a5'], T0)
 k9, _ = W.scouted(Lk, ['a9', 'a1'], T0)
-ok('연금 계좌에는 국내 ETF 명단이 붙고, 섞은 상품은 IRP에만', k5['accounts']['a5']['names'] == [{'t': '379810'}] and 'mix' not in k5['accounts']['a5'] and k9['accounts']['a9']['mix'] and not k5['words'] and l5 == [], (k5, l5))
+ok('연금 계좌에는 국내 ETF 명단이 붙고, 섞은 상품은 IRP에만', k5['accounts']['a5']['names'] == [{'t': '379810'}] and 'mix' not in k5['accounts']['a5'] and k9['accounts']['a9']['mix'] and not k5['words'] and not k5['future'] and l5 == [], (k5, l5))
 ok('장기기억은 이름이 오른 것만, 근거로 세지 말라는 말과 함께', k5['memory'] == {'note': '근거로 세지 않음', 'on': {'379810': ['지난 일']}} and sorted(k9['memory']['on']) == ['379810', 'AAA'], k9['memory'])
 sc_['etf'], sc_['src']['kr_etf'] = None, {'ok': False}
 B.write(W.p(Lk, 'scout.json'), sc_)
@@ -165,6 +170,11 @@ d0 = W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), ['확인되지 않�
 ok('확인되지 않은 자료가 회의 자료 맨 위에 옴', list(d0)[0] == 'bad' and '확인되지 않은 것' in d0['bad'] and any('news.json' in x for x in d0['bad']))
 B.write(L0 + '/share/news.json', {'made': T0.isoformat(), 'stories': [{'id': 'n1', 'on': ['AAA'], 'line': '큰 고객이 떠남', 'sure': '소문', 'big': '토요일'}, {'id': 'n2', 'on': ['ZZZ'], 'line': '남의 소식'}]})
 ok('그 계좌 종목의 소식만 회의 자료에 넣음', [x['line'] for x in W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), [])['news']] == ['큰 고객이 떠남'])
+ok('큰 뷰와 밀려날 조짐 표를 못 읽으면 알림', sum('읽지 못함' in x and ('방향 축' in x or '밀려날' in x) for x in d0['bad']) == 2 and d0['view'] is None and d0['fade'] == {}, d0['bad'])
+B.write(L0 + '/wealth/bigview/view.json', {'state': '초안', 'axes': [{'id': 'work'}]})
+B.write(L0 + '/wealth/acct/fade.json', {'rows': {'AAA': {'ask': '대신할 수 있나'}, 'ZZZ': {'ask': '남의 회사'}}})
+d1 = W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), [])
+ok('큰 뷰와 담긴 회사의 조짐만 회의 자료에 실림', d1['view']['state'] == '초안' and list(d1['fade']) == ['AAA'] and not any('방향 축' in x or '밀려날' in x for x in d1['bad']), d1['fade'])
 
 ask = lambda: A.meetings(L)[0]   # noqa: E731
 
@@ -214,6 +224,10 @@ ok('다른 자료를 보고 쓴 의견도 돌려보냄', W.tick(L, H, at(12, 14)
 mine(STAY, mail=False)
 B.write(W.p(L, 'meet', key, 'in_muse.json'), {'who': 'muse', 'id': ask()['out']['muse'], 'at': at(12, 11).isoformat(), 'raw': LONG})
 t9 = W.ts(ask()['at'])
+with tempfile.TemporaryDirectory() as h_:
+    W.O.ask(h_, h_, 'k1', 'meet/k1', {'muse': 'k1-muse', 'pickle': 'k1-pickle'}, None, at(12, 11), ['a5'])
+    b_ = ''.join(open(os.path.join(r_, f_), encoding='utf-8').read() for r_, _, fs_ in os.walk(h_) for f_ in fs_ if f_.endswith('.md'))
+ok('메일은 차례를 잡은 실행기만 보내고 보낸 기록을 남김', all(x_ in b_ for x_ in ('claim.py take <일감 번호>', '끝 코드가 0일 때만', '`meet/k1/sent_<자리>.json`의 id가', '`ask_*.json`과 `sent_*.json` 말고')) and '{rel}' not in b_)
 ok('다른 AI의 답은 세 시간까지만 기다림', W.O.wait(W.O.heard(L, H, f'wealth/acct/meet/{key}', ask()['out'], t9), t9, t9 + dt.timedelta(hours=2.9)) and not W.O.wait(W.O.heard(L, H, f'wealth/acct/meet/{key}', ask()['out'], t9), t9, t9 + dt.timedelta(hours=3)))
 ok('늦게 온 첫 답도 같은 자료면 받고, 네온을 대신한 답은 이름을 남김', W.tick(L, H, at(12, 14)) == ['초안'] and B.load(W.p(L, 'meet', key, 'seat_neon.json'))['instead'] == '제미나이 채팅')
 ok('Fable의 처음 의견을 굳히고, 안 온 의견은 답 없음으로 적음', B.load(W.p(L, 'meet', key, 'first_fable.json'))['accounts'] == STAY and {w: x['state'] for w, x in B.load(W.p(L, 'meet', key, 'outside.json')).items()} == {'muse': '답함', 'pickle': '답 없음', 'grok': '답 없음'})

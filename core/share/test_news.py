@@ -503,10 +503,55 @@ def test_private(L):
             except SystemExit as e:
                 assert '공개 저장소' in str(e)
 
+
+def test_wire_changed(L):
+    """같은 번호의 통신사 기사 본문이 고쳐지면 다시 읽는다(12/25 아스트라 16)"""
+    w = lambda t: {'alpaca_news': [{'id': 'w1', 'known_at': '2026-12-23T21:00:00Z', 'syms': ['AAA'], 'title': 'Aaa to buy Bbb', 'summary': t, 'url': 'https://benzinga.com/1', 'metrics': {'source': 'benzinga'}}]}
+    ev = w('Aaa agreed to buy Bbb for $10 billion')
+    go(L, AI([]), events=lambda k, s: ev.get(k, []))
+    assert go(L, AI(), '2026-12-24T10:00:00+09:00', events=lambda k, s: ev.get(k, []))[1] == 0
+    ev = w('Correction: Aaa agreed to buy Bbb for $6 billion')
+    ai = AI([])
+    _, new, _ = go(L, ai, '2026-12-24T11:00:00+09:00', events=lambda k, s: ev.get(k, []))
+    assert new == 1 and '$6 billion' in ai.q[0][1]
+
+
+def test_fixed_words():
+    """숫자가 같아도 제품·지역·상대가 정정되면 새 판으로(12/25 아스트라 4). 정정 없이 표현만 바뀌면 그대로"""
+    b = dict(on=['AAA'], kind='사건', big='바로', sure='확인', dir='나쁨', fact_day='2026-12-24', cancel=False, why='x', raw=False, copied=False)
+    old = {**b, 'line': '에이전자가 중국향 제품 출하를 중단했다.'}
+    assert N.weigh(old, {**b, 'line': '에이전자가 일본향 제품 출하를 중단했다. 앞선 보도를 정정한다.'})[2] is True
+    assert N.weigh(old, {**b, 'line': '에이전자는 중국향 제품 출하를 멈췄다.'})[2] is False
+
+
+def test_glance_mark(L):
+    """훑고 넘긴 통신사 본문이 고쳐지면 한 번만 다시 훑고, 그 뒤엔 같은 본문으로 다시 훑지 않는다(12/25 아스트라 반론 6)"""
+    w = lambda t: {'alpaca_news': [{'id': 'w1', 'known_at': '2026-12-23T21:00:00Z', 'syms': ['AAA'], 'title': 'Aaa history of returns', 'summary': t, 'url': 'https://benzinga.com/1', 'metrics': {'source': 'benzinga'}}]}
+    ev = w('first body')
+    ai = AI([])
+    ai.read = []
+    go(L, ai, events=lambda k, s: ev.get(k, []))
+    ev = w('second body')
+    for h in ('10', '11', '12'):
+        ai = AI([])
+        ai.read = []
+        go(L, ai, f'2026-12-24T{h}:00:00+09:00', events=lambda k, s: ev.get(k, []))
+        assert hasattr(ai, 'g') == (h == '10'), h
+
+
+def test_glance_limit(L):
+    """하루 묻는 횟수를 다 썼으면 훑기도 묻지 않는다(반론 6)"""
+    ev = lambda k, s: [{'id': 'w1', 'known_at': '2026-12-23T22:00:00Z', 'syms': ['AAA'], 'title': 'Aaa wins deal', 'metrics': {}}] if k == 'alpaca_news' else []  # noqa: E731
+    N.write(f'{L}/share/news_state.json', {'calls': {'2026-12-24': N.CALLS}})
+    ai = AI([])
+    go(L, ai, events=ev)
+    assert not hasattr(ai, 'g') and not ai.q
+
+
 if __name__ == '__main__':
     for name, t in list(globals().items()):
         if name.startswith('test_'):
             with tempfile.TemporaryDirectory() as d:
                 os.makedirs(f'{d}/share')
-                t(d)
+                t(d) if t.__code__.co_argcount else t()
             print('통과', name)

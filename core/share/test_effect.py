@@ -43,7 +43,7 @@ class AI:
 def matched(L, now):
     """원문과 모두 맞았다고 치는 check.py의 결과"""
     ss = (E.load(f'{L}/share/news.json') or {}).get('stories') or []
-    put(f'{L}/share/check.json', {'rules': E.C.RULES, 'made': now, 'ok': True, 'items': {s['id']: {'rev': s['rev'], 'ok': True, **{k: s[k] for k in ('line', 'on', 'why', 'sure', 'dir', 'open', 'origins', 'src')}} for s in ss if s['sure'] != '소문'}})
+    put(f'{L}/share/check.json', {'rules': E.C.RULES, 'made': now, 'ok': True, 'items': {s['id']: {'rev': s['rev'], 'ok': True, **{k: s[k] for k in ('line', 'on', 'why', 'sure', 'dir', 'open', 'origins', 'src')}, **({'seen': '공시', 'part': '성장', 'nums': [], 'roots': 1})} for s in ss if s['sure'] != '소문'}})
 
 
 def go(hub, L, ai, now=NOW, match=True):
@@ -149,16 +149,37 @@ def test_needs_match():
 def test_receipt():
     """석스 콜이 실제로 본 판만 썼다고 적는다"""
     hub, L = setup([story(1, ['AAA'])])
-    x = {'id': 'news:s1', 'about': '회사', 'on': ['AAA'], 'kind': '소식', 'line': story(1, ['AAA'])['line'], 'why': '볼 점', 'dir': '나쁨', 'sure': '확인', 'day': '2026-12-22', 'seen': '공시', 'part': '성장', 'nums': [], 'roots': 1, 'src': [{'name': 'SEC', 'url': 'https://www.sec.gov/1'}], 'open': True}
-    send = lambda x: (put(f'{L}/share/check.json', {'items': {'s1': {'ok': True, **{k: x[k] for k in ('line', 'sure', 'seen', 'open')}}}}), E.lane.put(L, 'news', [x], NOW))  # noqa: E731
+    x = {'id': 'news:s1', 'about': '회사', 'on': ['AAA'], 'kind': '소식', 'line': story(1, ['AAA'])['line'], 'why': story(1, ['AAA'])['why'], 'dir': '나쁨', 'sure': '확인', 'day': '2026-12-22', 'seen': '공시', 'part': '성장', 'nums': [], 'roots': 1, 'src': story(1, ['AAA'])['src'], 'origins': story(1, ['AAA'])['origins'], 'open': True}
+    send = lambda x: (put(f'{L}/share/check.json', {'rules': E.C.RULES, 'items': {'s1': {'ok': True, 'rev': 1, **{k: x.get(k) for k in E.lane.SAME}}}}), E.lane.put(L, 'news', [x], NOW))  # noqa: E731
     send(x)
     go(hub, L, lambda *a: '[]')
     assert E.lane.log(L, 'pb', 'used') == {}                       # AI가 답하지 못했으면 다음에 다시 받는다
     go(hub, L, lambda *a: json.dumps([{'id': '1', 'check': '낮추기', 'lean': '적정 가격', 'settle': '실적', 'why': '이유'}]))
     assert E.lane.log(L, 'pb', 'used') == {'news/news:s1': 1} and E.lane.rows(f'{L}/share/lane/used/pb.jsonl')[0]['did'] == '반영'
     send({**x, 'line': '올해 매출 전망을 다시 100억 달러로 올렸다.'})      # 판단하는 사이에 온 새 판에는 옛 판단으로 답하지 않는다
-    go(hub, L, lambda *a: '[]')
+    go(hub, L, lambda *a: '[]', match=False)
     assert E.lane.log(L, 'pb', 'used') == {'news/news:s1': 1} and E.lane.take(L, 'pb', NOW)[0]['rev'] == 2
+
+
+def test_reread():
+    """판 번호가 그대로여도 원문과 다시 맞춰 문장이나 방향이 바뀌면 옛 판단을 떼고 다시 묻는다"""
+    hub, L = setup([story(1, ['AAA'])])
+    assert checks(go(hub, L, AI(LOW, SHAKE))['pb']) == ['낮추기']
+    edit(f'{L}/share/check.json', lambda d: d['items']['s1'].update(dir='좋음', line='올해 매출 전망을 다시 100억 달러로 올렸다.'))
+    ai = AI(LOW, SHAKE)
+    ai.a = {'': LOW}
+    assert '낮추기' not in checks(go(hub, L, lambda *a: ai.q.append(1) or '[]', match=False)['pb']) and ai.q
+
+
+def test_bad_fact_does_not_expire():
+    """확인된 악재는 기간이 지나도 새 분기가 오기 전에는 AI의 '끝남'으로 지워지지 않는다"""
+    s, end = story(1, ['AAA']), AI({'check': '끝남'}, {'check': '끝남'})
+    for now in ('2027-01-25T09:00:00+09:00', '2027-04-26T09:00:00+09:00'):          # 석스 콜 31일 뒤, 저울 121일 뒤
+        hub, L = setup([s])
+        out = go(hub, L, end, now)
+        assert checks(out['pb']) == ['확인 중'] and checks(out['fund']) == ['확인 중'], (now, out)
+    edit(f'{hub}/fund/index.json', lambda d: d['rows'][0].update(end='2026-12-31'))
+    assert not checks(go(hub, L, end, now)['fund'])
 
 
 def test_withdraw():
@@ -210,6 +231,67 @@ def test_moved_app_is_not_asked():
         E.MOVED = {}
     assert checks(out['pb']) == ['낮추기'] and len(ai.q) == 1 and out['fund']['moved'] == 'fund/heard.json'
     assert not out['fund']['ok'] and not out['fund']['rows']            # 옮긴 뒤에 빈 줄을 '소식 없음'으로 읽지 않게
+
+
+def test_cancel_while_asking():
+    """묻는 사이 취소된 소식은 공개 파일에 쓰지 않고, 쓰인 것만 사용 기록으로(12/25 아스트라 5)"""
+    hub, L = setup([story(1, ['AAA'])])
+    ai = AI(LOW, SHAKE)
+
+    def ask(*a):
+        r = ai(*a)
+        edit(f'{L}/share/news.json', lambda d: d['stories'][0].update(cancel=True))
+        return r
+    matched(L, NOW)
+    E.run(L, hub, NOW, ask)
+    assert not json.load(open(f'{hub}/pb/news.json'))['rows']
+
+
+def test_fresh_only_sender_and_failure():
+    """반론 1: 리포트의 report:s1 취소가 글 소식 s1을 가리지 않는다. 반론 4: 쓰기 전에 못 읽으면 ok=False. 반론 5: 같은 판에서 공개가 꺼지면 내보내지 않는다"""
+    hub, L = setup([story(1, ['AAA'])])
+    os.makedirs(f'{L}/share/lane/out', exist_ok=True)
+    put(f'{L}/share/lane/out/reports.json', {'from': 'reports', 'items': [{'id': 'report:s1', 'off': True, 'n': 1, 'rev': 2, 'at': NOW}]})
+    x = go(hub, L, AI(LOW, SHAKE))
+    assert x['pb']['rows'].get('AAA') and x['pb']['ok']
+    put(f'{L}/share/lane/out/news.json', {'from': 'news', 'items': [{'id': 'news:s1', 'off': True, 'n': 1, 'rev': 2, 'at': NOW}]})
+    assert not E.fresh_only(L, {'s1': story(1, ['AAA'])}, NOW)[0]
+    os.remove(f'{L}/share/lane/out/news.json')
+    real = E.C.apply
+    E.C.apply = lambda *a: (_ for _ in ()).throw(OSError('x'))
+    try:
+        got, why = E.fresh_only(L, {'s1': story(1, ['AAA'])}, NOW)
+    finally:
+        E.C.apply = real
+    assert got == {} and why
+    hub, L = setup([story(1, ['AAA'])])
+    ai = AI(LOW, SHAKE)
+
+    def ask(*a):
+        r = ai(*a)
+        edit(f'{L}/share/news.json', lambda d: d['stories'][0].update(open=False))
+        edit(f'{L}/share/check.json', lambda d: d['items']['s1'].update(open=False))
+        return r
+    matched(L, NOW)
+    E.run(L, hub, NOW, ask)
+    assert not json.load(open(f'{hub}/pb/news.json'))['rows'].get('AAA')
+
+
+def test_dry_not_in_hub():
+    """되돌려 본 결과·물음 파일을 공개 저장소에 쓰지 않는다(12/25 아스트라 8)"""
+    for args in (['--answers', '/tmp/a.json', '--dry', os.path.join(E.HUB, 'x')], ['--answers', os.path.join(E.HUB, 'a.json'), '--dry', '/tmp/x']):
+        E.sys.argv = ['effect.py', 'run', '--ledger', '/tmp/none', *args]
+        try:
+            E.main()
+            raise AssertionError(args)
+        except SystemExit as e:
+            assert '공개 저장소' in str(e), e
+
+
+def test_official_x():
+    """등록된 회사 공식 X 게시물은 출처로 남기고, 다른 X 주소는 뺀다(12/25 아스트라 15)"""
+    g = E.sources({'src': [{'name': '@nvidia', 'url': 'https://x.com/nvidia/status/1'}, {'name': '누구', 'url': 'https://x.com/someone/status/2'}]})
+    assert [x['url'] for x in g] == ['https://x.com/nvidia/status/1'], g
 
 
 if __name__ == '__main__':

@@ -167,6 +167,46 @@ def test_exam_does_not_leak():
     assert out[0] == out[1] and '마지막' not in ' '.join(out[0][1])
 
 
+def test_seats_by_first():
+    """앱을 나누고 자리를 주는 차례도 1차 점수로만"""
+    out = []
+    for flip in (1, -1):
+        c = {str(n): {'id': str(n), 'track': 'stock', 'first': {'ok': True, 'add': .01 * n, 'by': {'20': {'t': n}, '60': {'t': 2}}}, 'final': {'ok': True, 'add': .01 * n * flip, 'by': {'20': {'t': 5 * flip}, '60': {'t': 1}}}} for n in range(1, 5)}
+        find.assign({'cands': c})
+        out.append({k: v['apps'] for k, v in c.items()})
+    assert out[0] == out[1]
+
+
+def test_mended_answer_is_read_again():
+    import tempfile
+    old, find.BOX = find.BOX, tempfile.mkdtemp()
+    put = lambda s: open(f'{find.BOX}/gpt-20261226.json', 'w').write(s)  # noqa: E731
+    try:
+        book = {'cands': {}}
+        put('{"cands": [')
+        assert find.unread(book) and find.collect(book, '20261226') == 0 and not find.unread(book)          # 깨진 채로는 한 번만
+        put('{"cands": [{"track": "stock", "name": "a", "expr": "ret(c,33)"}]}')
+        assert find.collect(book, '20261226') == 1 and not find.unread(book) and not book['broken']
+    finally:
+        find.BOX = old
+
+
+def test_late_tells_empty_week_and_broken_file():
+    import tempfile
+    d, old = tempfile.mkdtemp(), (find.STATE, find.BOOK, find.BOX)
+    find.STATE, find.BOOK, find.BOX = f'{d}/s.json', f'{d}/b.json', d
+    now = dt.datetime(2026, 12, 30, 19, tzinfo=find.KST)
+    week, month = find.due(now - dt.timedelta(days=3))
+    try:
+        for tested, broken, n in ((3, {}, 0), (0, {}, 1), (3, {'gpt.json': 'x'}, 1), (3, {'gone.json': 'x'}, 0)):
+            find.save(find.STATE, {'since': '20261219', 'since_month': '202612', 'at': now.isoformat(), 'weeks': {week: {'done': 'x', 'tested': tested}}, 'months': {month: {'done': 'x'}}})
+            find.save(find.BOOK, {'cands': {}, 'broken': broken})
+            open(f'{d}/gpt.json', 'w').close()
+            assert len(find.late(now)) == n, find.late(now)
+    finally:
+        find.STATE, find.BOOK, find.BOX = old
+
+
 def test_unlisted():
     import tempfile
     at, d = lambda t: dt.datetime.fromisoformat(t + '+09:00'), tempfile.mkdtemp()  # noqa: E731
@@ -229,6 +269,27 @@ def test_same_value():
     got = data.pct_now(v, w.day_maker('spy', v.used, stock=False), w.days, w.days[i])
     raw = [v(w.day_maker('spy', v.used, stock=False)(w.days[j])) for j in range(i - 755, i + 1, 5)]
     assert abs(got - (sum(x < raw[-1] for x in raw[:-1]) / len(raw[:-1]))) < .01
+
+
+
+def test_heard():
+    """여섯 앱 몫을 한 번에 받고, 쓴 것만 그대로 나머지는 안씀으로 답한다. 받지 않은 것을 적으면 아무것도 남기지 않는다"""
+    import tempfile
+    from unittest import mock
+    import heard as H
+    t = '2026-12-25T15:00:00+09:00'
+    it = [{'id': f'rep{i}', 'from': 'reports', 'rev': 1, 'kind': '리포트', 'about': '업종', 'on': ['x'], 'line': f'내용 {i}', 'day': '2026-12-25'} for i in (1, 2)]
+    with tempfile.TemporaryDirectory() as L, mock.patch.object(H.lane, 'items', lambda *a, **k: it), mock.patch.object(H.lane, 'matched', lambda *a: True):
+        os.mkdir(os.path.join(L, 'wealth'))
+        got = H.read(L, t)
+        assert len(got) == 2 and got[0]['apps'] == H.APPS and len(H.APPS) == 6
+        for bad in ({'name': 'reports/none', 'app': 'wind', 'did': '참고', 'why': 'x'}, {'name': 'reports/rep1', 'app': 'wind', 'did': '반영', 'why': 'x'}):
+            try:
+                H.done(L, [bad], t)
+                raise SystemExit('막지 못함')
+            except ValueError:
+                assert not H.lane.log(L, 'wind', 'used')
+        assert H.done(L, [{'name': 'reports/rep1', 'app': 'wind', 'did': '참고', 'why': '떠올림'}], t) == 12 and H.done(L, [], t) == 0
 
 
 if __name__ == '__main__':
