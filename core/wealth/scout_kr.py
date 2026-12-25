@@ -51,7 +51,7 @@ def pick(rows, held=()):
 
 def measure(px, base, semi):
     """[(날짜, 값)] → 반년·1년 수익률, 1년 최대 낙폭(1년이 안 됐으면 fall은 비우고 그동안의 낙폭을 fall_short에), 잣대 둘과의 상관. 날이 모자란 칸은 비운다."""
-    px, ret = px[-YEAR - 1:], lambda p: {b[0]: b[1] / a[1] - 1 for a, b in zip(p, p[1:])}
+    px, ret = px[-YEAR - 1:], lambda p: {(a[0], b[0]): b[1] / a[1] - 1 for a, b in zip(p, p[1:])}      # 하루가 빠진 쪽의 이틀 치를 다른 쪽의 하루 치와 견주지 않게 시작일과 끝나는 날이 모두 같은 것만
     v = [x[1] for x in px]
     out = {'days': len(v), 'half': None, 'year': None, 'fall': None, 'with_ndx': None, 'with_semi': None}
     if len(v) > HALF:

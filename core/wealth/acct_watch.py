@@ -430,11 +430,21 @@ SCOUT_N, SCOUT_H = 15, 50      # 계좌마다 붙일 후보 수 · 명단이 이
 KR_ACCTS = ('a5', 'a6', 'a7', 'a8', 'a9')
 
 
+def scout_ok(L, now):
+    """쓸 수 있는 후보 명단 또는 None — 묵었거나 때가 앞날인 것은 회의에도 바깥 AI에게 묻는 글에도 쓰지 않는다."""
+    s = B.load(p(L, 'scout.json'))
+    try:
+        return s if dt.timedelta(minutes=-5) <= now - ts(s['made']) <= dt.timedelta(hours=SCOUT_H) else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def scouted(L, accounts, now):
     """매일 뽑는 후보 명단(scout.py) → (계좌마다 읽어 볼 회사와 지금 가진 회사의 자리, 못 읽은 까닭). 미국 개별 계좌에는 회사, 연금·ISA·IRP에는 국내 상장 ETF. 추천이 아니라 읽어 볼 회사이고, 다른 앱의 답은 점수와 따로 둔다."""
     s = B.load(p(L, 'scout.json'))
     try:
-        if now - ts(s['made']) > dt.timedelta(hours=SCOUT_H):
+        ts(s['made'])      # 읽지 못한 것과 묵은 것을 가려 적음
+        if not scout_ok(L, now):
             return None, ['후보 명단(scout.json)이 이틀 넘게 새로 나오지 않음']
         out = {}
         for k, x in s['profiles'].items():
@@ -510,6 +520,13 @@ def seat(j, sha, want, step, more=()):
     return {'accounts': rows, 'sha': sha} if sorted(str(x.get('account')) for x in rows) == sorted(want) else None
 
 
+def ask_fable(L, hub, key, sha, now, n=0):
+    """Fable 자리의 독립 의견을 맡긴다. n = 다시 부탁하는 횟수(이미 파일이 있으면 아무것도 하지 않으므로 겹쳐도 됨)."""
+    task(L, hub, key, '페이블 의견' + (f' {n + 1}번째' if n else ''), '`core/future/MOTTO.md`와 JUDGE.md 21절을 읽고, 장부 `{rel}/dossier.json`만 본 채 Fable의 독립 의견을 `{rel}/seat_fable.json` **한 파일에만** 쓴다. 중요한 숫자는 원문(공시·회사 발표)에서 확인해도 된다. '
+         '**다른 자리의 의견(`seat_*`·`in_*`·`ask_*`·`council-out`)은 열지 않는다.** 최종으로 정하는 일은 다른 일감이다. 이미 파일이 있으면 아무것도 하지 않는다. Fable이 안 되면 쓰지 않고 끝낸다. 자료를 믿을 수 없는 계좌는 result를 보류로. 모양: '
+         + json.dumps({'who': 'fable', 'by': '실제로 쓴 모델 이름', 'at': '지금 시각(ISO, +09:00)', 'sha': sha, **FRAME}, ensure_ascii=False).replace('"a1"', '"dossier.json의 계좌 이름"').replace('{', '{{').replace('}', '}}'), 'top', now)
+
+
 def open_meeting(L, hub, key, accounts, sig, now, ctx, bad, week=None, weekly=()):
     base, n = key, 1
     while os.path.exists(p(L, 'meet', key)):
@@ -527,11 +544,9 @@ def open_meeting(L, hub, key, accounts, sig, now, ctx, bad, week=None, weekly=()
     for w, rid in ids.items():
         request(L, rid, w, q)
     rel, out = f'wealth/acct/meet/{key}', {w: f'acct-{key.lower()}-{w}' for w in O.MAIL}
-    task(L, hub, key, '페이블 의견', '`core/future/MOTTO.md`와 JUDGE.md 21절을 읽고, 장부 `{rel}/dossier.json`만 본 채 Fable의 독립 의견을 `{rel}/seat_fable.json` **한 파일에만** 쓴다. 중요한 숫자는 원문(공시·회사 발표)에서 확인해도 된다. '
-         '**다른 자리의 의견(`seat_*`·`in_*`·`ask_*`·`council-out`)은 열지 않는다.** 최종으로 정하는 일은 다른 일감이다. 이미 파일이 있으면 아무것도 하지 않는다. Fable이 안 되면 쓰지 않고 끝낸다. 자료를 믿을 수 없는 계좌는 result를 보류로. 모양: '
-         + json.dumps({'who': 'fable', 'by': '실제로 쓴 모델 이름', 'at': '지금 시각(ISO, +09:00)', 'sha': sha, **FRAME}, ensure_ascii=False).replace('"a1"', '"dossier.json의 계좌 이름"').replace('{', '{{').replace('}', '}}'), 'top', now)
+    ask_fable(L, hub, key, sha, now)
     try:
-        O.ask(L, hub, key, rel, out, B.load(p(L, 'scout.json')), now, accounts)
+        O.ask(L, hub, key, rel, out, scout_ok(L, now), now, accounts)
     except Exception as e:  # noqa: BLE001 참고 의견을 못 물어도 회의는 열림
         B.alarm(hub, f'계좌별추천-다른AI-{key}', f'계좌별 추천 회의에서 다른 AI에게 의견을 묻지 못함({type(e).__name__})', 'core/wealth/outside.py를 고침. 회의는 그 의견 없이 나아감', now)
     at = now.isoformat(timespec='seconds')
@@ -727,7 +742,12 @@ def advance(L, hub, m, now, live=False):
         for w, got in (('gpt', a), ('gemini', n)):
             if not got:
                 again(L, m, now, w)
-        f = fable_seat(L, m)
+        f, last = fable_seat(L, m), m['asked'].get('fable') or m['at']
+        if f is None and m['again'].get('fable', 0) < 2 and now - ts(last) >= dt.timedelta(hours=AGAIN_H):      # 맡은 쪽이 모델을 못 써 파일 없이 끝났을 수 있음
+            n_ = m['again'].get('fable', 0) + 1
+            m['asked']['fable'], m['again']['fable'] = B.stamp(now), n_
+            B.write(d('ask.json'), m, mode=0o644)
+            ask_fable(L, hub, key, m['sha'], now, n_)
         if isinstance(f, str):      # 틀린 모양으로 쓴 의견은 버리고 다시 쓰게 함. 다른 의견은 아직 아무에게도 보이지 않음
             return stop(L, hub, m, [f], now, B.load(d('seat_fable.json')), 'seat_fable.json')
         got = O.heard(L, hub, f'wealth/acct/meet/{key}', m.get('out') or {}, now, ts(m['at']))
@@ -871,7 +891,7 @@ def finish(L, hub, m, dec, now):
     new = {x['account']: skeleton(L, m, x, now, dec.get('heard')) for x in ch}
     for a, s in new.items():
         B.write(p(L, 'meet', key, f'new_{a}.json'), s, mode=0o644)
-    task(L, hub, key, '반영', '장부 `{rel}/new_*.json`은 협의체 결정을 코드가 옮긴 판단 파일의 뼈대다. Opus가 계좌마다 `wealth/judgments/<계좌>/<YYYYMMDD-HHMM>.json`을 만든다: 뼈대의 칸은 **한 글자도 바꾸지 말고** 그대로 두고, 사는 날(buy_day)과 조건(alt)은 쓰지 않으며, 앱이 쓰는 나머지 칸(headline·verdict·changed·stocks의 name·call·line·me·next_check 등, JUDGE.md 2절)만 결정에 맞춰 채운다. '
+    task(L, hub, key, '반영', '장부 `{rel}/new_*.json`은 협의체 결정을 코드가 옮긴 판단 파일의 뼈대다. Opus가 계좌마다 `wealth/judgments/<계좌>/<YYYYMMDD-HHMM>.json`을 만든다(같은 이름이 이미 있으면 덮지 말고 다음 분의 이름으로): 뼈대의 칸은 **한 글자도 바꾸지 말고** 그대로 두고, 사는 날(buy_day)과 조건(alt)은 쓰지 않으며, 앱이 쓰는 나머지 칸(headline·verdict·changed·stocks의 name·call·line·me·next_check 등, JUDGE.md 2절)만 결정에 맞춰 채운다. '
          '글은 core/polish/STYLE.md. `python3 core/wealth/judge_lint.py check <파일> --fix`를 통과시킨 뒤 장부에 올린다. 숫자가 틀려 보이면 고치지 말고 hq 편지로 되묻는다.', 'judge', now)
     step(L, m, '반영', now, change=list(new), new={a: digest(s) for a, s in new.items()}, results=res)
     return m['step']

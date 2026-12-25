@@ -39,7 +39,7 @@ step = lambda t, d: A.shift(d, 'US')   # noqa: E731
 D_ = ['2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28']      # 금 월 화 수 목 (금요일은 성탄절) 월
 
 
-def play(*days, rule=frozenset(), cut='2026-12-18', px=None):
+def play(*days, rule=None, cut='2026-12-18', px=None):
     q = {}
     for i, (day, d) in enumerate(days):
         S.apps(q, 'a1', {'AAA'}, board(day, **d), NOW + dt.timedelta(hours=i), W.put, say, NM, rule, 'r1', cut, step, lambda t, d: (px or {}).get(d))
@@ -65,7 +65,9 @@ ok('타점이 없어도 석스 콜만으로 엶', wait(play((D_[0], {'pb': 'up'}
 ok('석스 콜과 저울이 함께 나빠져도 한 번만', list(wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN)))) == [CALL])
 ok('석스 콜이 다루지 않는 회사는 저울로 봄', wait(play((D_[0], {'fund': 'up'}), (D_[1], {'fund': 'down'}), (D_[2], {'fund': 'down'}))) == {'app-value:AAA': 'now'})
 ok('거둔 답은 바뀐 것이 아님', not wait(play((D_[0], UP), (D_[1], {'ta': 'down'}), (D_[2], {'ta': 'down'}))))
-ok('계산법이 바뀌어 나빠진 답으로는 열지 않음', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), rule=frozenset({('pb', 'AAA')}))))
+ok('계산법이 바뀌어 나빠진 답으로는 열지 않음', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), rule={('pb', 'AAA'): D_[1]})))
+ok('나빠지기 전에 있었던 계산법 변경은 이번 소식을 가리지 않음', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), rule={('pb', 'AAA'): '2026-11-20'})) == {CALL: 'now'})
+ok('석스 콜이 그만 다루는 회사는 저울을 봄', S.called({'a1|seen:call:AAA': {'val': {'from': '2026-12-20', 'last': ''}}}, 'a1', 'AAA', '2026-12-22') and not S.called({'a1|seen:call:AAA': {'val': {'from': '2026-12-01', 'last': ''}}}, 'a1', 'AAA', '2026-12-22'))
 ok('묵은 정상 답이 다시 와도 이어지던 날을 지우지 않음', wait(play((D_[0], UP), (D_[1], DOWN), (D_[0], UP), (D_[2], DOWN))) == {CALL: 'now'})
 ok('두 날 모두 회의가 본 자료면 새 소식이 아님', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), cut=D_[2])))
 ok('휴장일에 찍힌 자료는 하루로 세지 않음', not wait(play(('2026-12-24', UP), ('2026-12-25', DOWN), ('2026-12-28', DOWN), cut='2026-12-23')))
@@ -89,7 +91,7 @@ ok("새 추천이 나와도 앞에서 이미 답한 '사지 마세요'는 다시
 u_ = {d: (c, 0, 100) for d, c in zip(['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22'], [101, 99, 101, 99, 98, 101, 102])}
 ok('S&P 500 200일선: 이틀 연속만 세고, 다시 이틀 위로 올라와야 꺼짐', A.under200(u_) == [('2026-12-18', True), ('2026-12-22', False)] and A.under200({k: v for k, v in u_.items() if k != '2026-12-18'}) == [])
 mv = [{'n': 1, 'app': 'ta', 'on': 'AAA', 'turn': True, 'rule': '판'}, {'n': 2, 'app': 'ta', 'on': 'AAA', 'turn': True}, {'n': 3, 'app': 'pb', 'on': 'AAA', 'turn': True, 'rule': '판'}, {'n': 4, 'app': 'pb', 'on': 'AAA', 'turn': False}]
-ok('마지막으로 방향이 바뀐 줄만 봄', S.ruled({'moves': mv}) == {('pb', 'AAA')} and S.ruled(None) == set())
+ok('마지막으로 방향이 바뀐 줄만 봄', S.ruled({'moves': mv}) == {('pb', 'AAA'): ''} and S.ruled(None) == {})
 
 
 def item(**k):

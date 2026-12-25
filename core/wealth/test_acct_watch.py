@@ -219,7 +219,7 @@ ok('늦게 온 첫 답도 같은 자료면 받고, 네온을 대신한 답은 �
 ok('Fable의 처음 의견을 굳히고, 안 온 의견은 답 없음으로 적음', B.load(W.p(L, 'meet', key, 'first_fable.json'))['accounts'] == STAY and {w: x['state'] for w, x in B.load(W.p(L, 'meet', key, 'outside.json')).items()} == {'muse': '답함', 'pickle': '답 없음', 'grok': '답 없음'})
 inbox = lambda: sorted(glob.glob(H + '/core/b/inbox/*.md'))   # noqa: E731
 txt = ''.join(open(f).read() for f in inbox())
-ok('공개 일감에 종목·계좌가 없음', len(inbox()) == 5 and all('- 바로 B: 예' in open(f).read() for f in inbox()) and not any(x in txt for x in W5 + ['a1', 'FFF']), txt)
+ok('공개 일감에 종목·계좌가 없음', len([y for y in inbox() if '번째' not in open(y).read()]) == 5 and txt.count('페이블 의견 2번째') == 1 and len(inbox()) <= 7 and all('- 바로 B: 예' in open(f).read() for f in inbox()) and not any(x in txt for x in W5 + ['a1', 'FFF']), txt)
 
 new = [('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 20), ('FFF', 20)]
 
