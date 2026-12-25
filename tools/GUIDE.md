@@ -84,7 +84,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | (폐간) | bios | 바이오스 | (없음 — /bios/는 홈으로 넘김) | — | **2026-11-29 선생님 결정으로 폐간** — projects.json에서 뺌(summaries.json 줄은 기록으로 둠), 예약 4개는 지휘 본부가 끔. 11:09 "지난호 주소도 다 없애줘"로 배포 묶음·deploy-site·신호줄에서도 뺌(주문 O-hq-바이오스폐간-2) |
 | 과학 | nova | Nova | /nova/ | 금 22:00(`publishAt`) | Nova 예약(nova 저장소) |
 | 과학 | bioinfo | 바이오인포 매뉴얼 | /bioinfo-manual/ | 언제든(수업용 실습 매뉴얼 20주제, 104단계마다 영상·시뮬레이터 22종, 물어보기 단추 — 12/4 등록 편지로 명부·숫자 갱신) | bioinfo-manual 저장소 |
-| AI | aimanual | AI 잘 쓰는 법 | /ai-manual/ | 언제든(카드 49장·원칙·프롬프트 350개·매뉴얼) | ai-manual 저장소(2026-12-24 옛 `ai-guide/`와 합침. `/ai-guide/`는 새 앱으로 이어 주기만 함) |
+| (내림) | aimanual | AI 잘 쓰는 법(12/25 16:31 석스님 "가판대에서 빼" — `hidden: true`, 지우면 다시 나옴. 앱은 그대로) | /ai-manual/ | 언제든(카드 49장·원칙·프롬프트 350개·매뉴얼) | ai-manual 저장소(2026-12-24 옛 `ai-guide/`와 합침. `/ai-guide/`는 새 앱으로 이어 주기만 함) |
 | 서재 | reading | 독서기록장 | https://book.seoks.app/ (AWS 서버) | 언제든(누구나 아이디를 만들어 들어감) — `static`. 그림은 `icons/tile/reading.webp`와 길게 서는 책등 `reading-long.webp`(12/25 14:56 석스님 "길게") | 아이 앱 개발팀. 서버 book.service(18430), 코드는 비공개 |
 | 서재 | workroom | AI 작업실 | /workroom/ | 언제든(잠김 — 실적 레이더·자산관리사와 같은 비밀번호 `/api/radar/login`, 기기 1년. 아이패드 가로 한 장, 상태는 서버 `workroom-state`가 `core/workroom/build_state.py`로 2분마다 — 공개 허브 기록만) — `static`, `noAI`, 표지 `icons/workroom-cover.webp`(Higgsfield, lock) | 프로젝트 「워크 스페이스 구축」(이 저장소 `workroom/`·`core/workroom/`). 12/18 등록. 머리에 '‹ 가판대' 링크가 있어 떠 있는 단추 없음 |
 | (폐간) | question | Seok's Question | (없음 — /question/·/curious/는 홈으로 302) | — | **2026-11-29 선생님 결정으로 폐간**(토큰이 많이 든다고 하심, 12:51 "호기심 탭 없애주고.. 가판대에서 질문 다 지워줘. 이거 폐간") — projects.json에서 호기심 탭·카드를 뺌(summaries.json 줄은 기록으로 둠), `curious/` 지움, 배포 묶음 `CLOSED`(core/tools/deploy_cf.py)로 주소 닫음. 허브 `question/` 폴더는 지우지 않음(선생님 몫) — 주문 O-hq-질문폐간 |
@@ -92,7 +92,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 사람 | modum | 모둠결 | /gyeol/modum/#/ | 언제든(결의 학교판, 조 짜기) | gyeol 저장소 `modum/` |
 | 사람 | album | 성장 앨범 | https://album.seoks.app/ (AWS 서버, Caddy 비밀번호 잠금 — 12/18 앨범 샘플 아티팩트에서 바꿈) | 언제든 — `static`, `noAI`, 표지 `icons/album-cover.webp`(lock — 힉스필드 Soul Cinema·제미나이 Nano Banana 3·GPT Image 2.6 시안 셋 중 GPT안, 실제 인물 없음) | 프로젝트 「아이들의 성장 앨범」. 12/18 등록. 카드·표지에 아이 이름·사진·장소를 쓰지 않는다 |
 | 사람 | travel | 여행 계획 세우기(옛 여행 지도) | https://travel.seoks.app/ (서버 core/travel, 12/20부터 누구나 보는 공개판 — 가족 기록은 뺌, 코스 저장·받기만 열쇠, 카카오맵) | 언제든 — `static`, `noAI`, 표지 `icons/travel-cover.webp`(lock — 한국 지도 그림과 쪽지만) | 프로젝트 「여행-후기-앱」. 12/18 등록. 카드·표지에 가족 사진·장소·날짜를 쓰지 않는다 |
-| 사람 | dangol | 단골집(옛 단골 책방, 12/3 v2.1 이름 바꿈) | /dangol/ | 언제든(누구나 보는 맞춤 서가·별점만 열쇠·회원 로그인, 성인용, 서가는 매주 월요일·새 작품은 2주마다) | 이 저장소 `dangol/` 작업(원본은 선생님 드라이브) — 카드에 작품 이름은 쓰지 않는다 |
+| 사람 | dangol | 단골집(옛 단골 책방, 12/3 v2.1 이름 바꿈) | /dangol/ | 언제든(12/25 자물쇠 표시·누구나 보는 맞춤 서가·별점만 열쇠·회원 로그인, 성인용, 서가는 매주 월요일·새 작품은 2주마다) | 이 저장소 `dangol/` 작업(원본은 선생님 드라이브) — 카드에 작품 이름은 쓰지 않는다 |
 | 놀이 | gugutop | 구구탑 | https://gugutop.seoks.app/ | 언제든(가족 전용 · 입장 암호) | 구구탑 프로젝트(서버 설치·운영은 구구탑이 독립적으로 — 11/28 선생님 결정). 11/28 16:00 https 확인, 같은 날 옛 주소 http://3.34.169.45/ 에서 교체 |
 | 놀이 | blockpang | 블록팡 | https://blockpang.seoks.app/ | 언제든(동물 젤리 친구 맞추기 퍼즐, 휴대폰용 — 11/28 19시 테트리스에서 새 판으로 바뀌어 카드·표지 갱신) | 구구탑 프로젝트(구구탑 서버에 올림, 서버는 구구탑 몫 — 11/28 선생님 요청으로 등록, O-hq-10). 11/28 19:09 blockpang.seoks.app 열려 주소 교체(옛 sslip.io 주소에서) |
 | 놀이 | omok | 오목 별빛 대모험 | /omok/ | 언제든(초등학생 오목 게임) | omok 저장소 |

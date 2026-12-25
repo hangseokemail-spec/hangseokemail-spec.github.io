@@ -1,56 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T16:18:25+09:00",
+ "updated": "2026-12-25T16:36:17+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-1202-game-구구탑-3D-둘째판-답과-아이폰-기준.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T12:04:13+09:00"
-  },
-  "core/signal/design/inbox/20261225-1158-a-takeover-구구탑-3D-네-장면-봐-주세요.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-25T12:04:13+09:00"
-  },
-  "core/signal/game/inbox/20261225-1158-a-takeover-구구탑-3D-둘째-판-네-장면.md": {
-   "app": "game",
-   "status": "no-route",
-   "at": "2026-12-25T12:04:13+09:00"
-  },
-  "core/signal/hq/inbox/20261225-1119-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T12:04:13+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-1148-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T12:04:13+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-1204-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T12:04:13+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk82haJToPiBRzKxCxo"
-  },
-  "core/b/inbox/20261225-1112-금융-저울-리츠-계산법.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T12:09:45+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8uZUQcecEbMRs3iDJ"
-  },
-  "core/signal/a-takeover/inbox/20261225-1204-game-구구탑-3D-음악-한-곡.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T12:09:45+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261225-1207-design-구구탑-3D-둘째-판-답.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T12:09:45+09:00"
-  },
   "core/b/inbox/20261225-1112-금융-저울-보험-계산법.md": {
    "app": "b",
    "status": "fired",
@@ -461,6 +412,51 @@
    "status": "fired",
    "at": "2026-12-25T16:18:25+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/a-takeover/inbox/20261225-1626-game-구구탑-3D-장비-모양-열개.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1627-game-구구탑-3D-무기-쥐는-동작-덧붙임.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1627-game-구구탑-3D-손과-도구가-붙어-있게.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1630-kids-독서추천-자료조사.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1635-kids-공통-추천엔진.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/design/inbox/20261225-1640-a-takeover-구구탑-3D-1층-완성-묶음.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/design/inbox/20261225-1655-a-takeover-구구탑-3D-묶음에-더함.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T16:30:23+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1631-game-구구탑-3D-직업-짝과-새-몸-답.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:36:17+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1632-design-게임아이템-모으기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:36:17+09:00"
   }
  }
 }
