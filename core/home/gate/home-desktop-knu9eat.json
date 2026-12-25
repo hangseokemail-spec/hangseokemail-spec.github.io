@@ -1,15 +1,30 @@
 {
- "at": "2026-12-25T12:33:47+09:00",
- "sha": "79ee25105390",
+ "at": "2026-12-25T12:58:31+09:00",
+ "sha": "0efd5ae9cbcb",
  "by": "home-desktop-knu9eat",
  "apps": [
-  "ta",
-  "fund",
-  "brief",
   "map"
  ],
- "ok": false,
- "why": "RuntimeError: playwright install webkit 실패: t (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\n",
- "lines": [],
- "log_tail": "eues:90:21)\nError: Request to https://playwright.download.prss.microsoft.com/dbazure/download/playwright/builds/webkit/2359/webkit-win64.zip timed out after 600000ms\n    at ClientRequest.<anonymous> (C:\\Users\\user\\seoks-hq\\pw\\node_modules\\playwright-core\\lib\\coreBundle.js:8793:15)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\nError: Request to https://playwright.download.prss.microsoft.com/dbazure/download/playwright/builds/webkit/2359/webkit-win64.zip timed out after 600000ms\n    at ClientRequest.<anonymous> (C:\\Users\\user\\seoks-hq\\pw\\node_modules\\playwright-core\\lib\\coreBundle.js:8793:15)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\n"
+ "done": [
+  "map"
+ ],
+ "rcs": {
+  "map": [
+   0,
+   0
+  ]
+ },
+ "ledger": "ok",
+ "deploy": {
+  "at": "2026-12-25T13:07:26+09:00",
+  "by": "home-desktop-knu9eat",
+  "ok": true,
+  "sec": 139
+ },
+ "lines": [
+  "map chromium: 끝 코드 0 · 14초",
+  "map webkit: 끝 코드 0 · 15초",
+  "map 적음: map 통과\nmap 새 판을 통과한 판으로 삼음"
+ ],
+ "log_tail": "code 404 body '<!DOCTYPE HTML>\n<html lang=\"en\">\n    <head>\n        <meta charset=\"utf-8\">\n        <title>Error response</title>\n    </head>\n    <body>\n        <h1>Error response</h1>\n        <p>Error code: 404</p>\n        <p>Message: File not found.</p>\n        <p>Error code explanation: 404 - Nothing matches the given URI.</p>\n    </body>\n</html>\n'. URL: http://127.0.0.1:50105/builds/ffmpeg/1011/ffmpeg-win64.zip\n    at IncomingMessage.handleError (C:\\Users\\user\\seoks-hq\\pw\\node_modules\\playwright-core\\lib\\coreBundle.js:32551:23)\n    at IncomingMessage.emit (node:events:526:24)\n    at endReadableNT (node:internal/streams/readable:2147:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\nError: Download failed: server returned code 404 body '<!DOCTYPE HTML>\n<html lang=\"en\">\n    <head>\n        <meta charset=\"utf-8\">\n        <title>Error response</title>\n    </head>\n    <body>\n        <h1>Error response</h1>\n        <p>Error code: 404</p>\n        <p>Message: File not found.</p>\n        <p>Error code explanation: 404 - Nothing matches the given URI.</p>\n    </body>\n</html>\n'. URL: http://127.0.0.1:50105/builds/ffmpeg/1011/ffmpeg-win64.zip\n    at IncomingMessage.handleError (C:\\Users\\user\\seoks-hq\\pw\\node_modules\\playwright-core\\lib\\coreBundle.js:32551:23)\n    at IncomingMessage.emit (node:events:526:24)\n    at endReadableNT (node:internal/streams/readable:2147:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n"
 }
