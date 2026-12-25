@@ -155,12 +155,13 @@ def tga(hub, backfill=False):
         jsave(p, {'_설명': '미국 재무부 TGA(재무부 일반계정) 닫는 잔고 일별 — FiscalData DTS operating_cash_balance(키 없음). 단위 10억 달러(FRED WTREGEN 주간과 같은 단위). '
                            '2022-04 전은 Federal Reserve Account / Treasury General Account (TGA) 줄. 그림자 재료(O-hq-무료원천3) — 점수에 안 씀',
                   'id': 'treasury:tga_daily', 'unit': '10억 달러', 'src': 'U.S. Treasury FiscalData — Daily Treasury Statement',
-                  'made': st['at'], 'first': rs[0][0] if rs else None, 'last': rs[-1][0] if rs else None, 'n': len(rs),
+                  'made': st['at'] if got else cur.get('made'), 'tried': st['at'],   # 12/25: 0건이면 새 시각을 찍지 않음
+                  'first': rs[0][0] if rs else None, 'last': rs[-1][0] if rs else None, 'n': len(rs),
                   'rows': [[d, v] for d, v in rs]}, indent=None)
         jsave(os.path.join(data_root('tga', now_kst().strftime('%Y-%m-%d')), 'tga.json'),
               {'made': st['at'], 'since': since, 'rows': sorted(got.items())}, indent=None)
         prune(data_root('tga'))
-        st.update(ok=bool(rs), first=rs[0][0] if rs else None, last=rs[-1][0] if rs else None, n=len(rs),
+        st.update(ok=bool(got), first=rs[0][0] if rs else None, last=rs[-1][0] if rs else None, n=len(rs),
                   last_value=rs[-1][1] if rs else None)
         if rs:   # 묵음: 마지막 날이 평일 4일 넘게 지났으면
             lag = (now_kst().date() - dt.date.fromisoformat(rs[-1][0])).days
@@ -353,6 +354,13 @@ def odds(hub):
         h = [r for r in hist.get(k, []) if r[0] != day]
         h.append([day, (o.get('kalshi') or {}).get('p'), (o.get('polymarket') or {}).get('p')])
         hist[k] = h[-120:]
+    if not out and cur.get('events'):   # 12/25: 모두 실패면 지난 확률과 그 시각을 그대로 두고 실패만 적는다
+        jsave(p, {**cur, 'errors': errs, 'tried': t0.isoformat(timespec='minutes')}, indent=1)
+        write_status(hub, 'odds', {'at': t0.isoformat(timespec='minutes'), 'ok': False, 'events': [], 'errors': errs,
+                                   'calls': {'kalshi': CALLS['kalshi'], 'polymarket': CALLS['polymarket']}})
+        log_calls(hub, 'macro-event-odds')
+        print('사건 확률: 모두 실패 — 지난 판 그대로')
+        return 1
     flags = [dict(f, event=k) for k, o in out.items() for f in o.get('flags') or []]
     jsave(p, {'_설명': '시장이 보는 매크로 사건 확률 — Kalshi(trade-api/v2 공개 읽기)·Polymarket(gamma-api) 중 FOMC·미국 경기침체·CPI만(정치·선거·스포츠 안 받음). '
                        '확률 0~1(Kalshi 호가 가운데, Polymarket outcomePrices). 두 곳이 10%p 넘게 다르면 flags. 그림자 재료(O-hq-무료원천3) — 점수에 안 씀',
