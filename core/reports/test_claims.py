@@ -192,8 +192,13 @@ def test_run():
         assert not K.lane().log(L, 'top100', 'used'), '화면이 아직 안 읽으면 반영으로 적지 않는다'
         open(os.path.join(top, 'index.html'), 'w').write("fetch('data/report_notes.json')")
         ns = [r['n'] for r in priv['rows']]
+        box = os.path.join(hub, 'core/map/inbox')
+        said = K.load(box, os.listdir(box)[0])
+        assert [y['app'] for y in said] == ['top100', 'regime'] and '회사 1곳에 1줄' in said[0]['what'] and '시장 이야기 1줄' in said[1]['what'] and '비밀' not in str(said)
+        os.remove(os.path.join(box, os.listdir(box)[0]))
         go()
         assert len(seen) == 1 and [r['n'] for r in K.load(L, 'share/reports.json')['rows']] == ns, '바뀌지 않은 카드는 다시 묻지 않는다'
+        assert not os.listdir(box), '새로 본 것이 없으면 적지 않는다'
         put(L, 'reports/cards/2026-12/20261222-aaaaaa.json', o={**CARD, 'thesis': '나'})
         answer[0]['line'] = '낸드 매출의 약 75%를 기업용 SSD가 냈다.'
         go()

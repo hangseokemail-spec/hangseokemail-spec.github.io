@@ -525,6 +525,14 @@ def notes(rows, now, hub):
     return out
 
 
+def diary(rows, asked, show, now, hub):
+    """노선도 '바뀐 것'에 회차마다 남기는 줄(core/map/README.md). 공개 폴더라 건수만 적는다"""
+    n = {k: sum(1 for r in rows if live(r, now, hub) and r['on'] == [k]) for k in (MARKET, SECTOR)}
+    base = {'kind': '자료', 'at': now.isoformat(timespec='minutes'), 'why': '받아들일 만한 내용만 골라 근거로 쓰려고', 'file': 'core/reports/claims.py', 'by': '글로벌 리포트 매일 깊이 읽기(서버)', 'live': True}
+    return [{**base, 'app': 'top100', 'what': f'증권사 리포트 {asked}편을 새로 살펴, 지금 회사 {len(show)}곳에 {sum(map(len, show.values()))}줄을 보여 줌'},
+            {**base, 'app': 'regime', 'what': f'증권사 리포트 {asked}편을 새로 살펴, 지금 시장 이야기 {n[MARKET]}줄과 업종 이야기 {n[SECTOR]}줄을 참고 자료로 보냄'}]
+
+
 def todo(L, now, st):
     old = (now.date() - dt.timedelta(days=LIVE)).isoformat()
     done, cs = st.get('cards') or {}, cards(L, now, {r['card'] for r in st.get('rows') or [] if r['take'] and r['date'] >= old})      # 화면에 있는 줄의 카드는 45일이 지나도 다시 본다
@@ -627,6 +635,8 @@ def run(L, hub, top, now, ask, out=None):
         write(pub, {'rules': RULES, 'about': '증권사 리포트에서 기준을 지나 받아들인 내용(허브 core/reports/claims.py). 우리 말 한 문장', 'made': at, 'ok': not bad, 'companies': show})
     # 장부를 맨 나중에 쓴다. 앞에서 멈추면 다음 회차가 같은 일을 다시 한다
     write(priv, {'rules': RULES, 'about': '리포트에서 받아들인 내용과 뺀 내용(core/reports/claims.py). 공개 저장소에 옮기지 않는다', 'made': at, 'ok': not bad, 'bad': note, 'seq': seq, 'cards': done, 'one_sided': one, 'rows': rows})
+    if asked and not out:
+        write(os.path.join(hub, 'core', 'map', 'inbox', f'{now:%Y%m%d-%H%M}-리포트고르기.json'), diary(rows, asked, show, now, hub))
     page = os.path.join(top, 'index.html')
     if not out and os.path.exists(page) and 'report_notes.json' in open(page, encoding='utf-8').read():       # 화면이 이 파일을 읽을 때만 '반영'이라고 적는다
         lines = {x['line'] for v in show.values() for x in v}
