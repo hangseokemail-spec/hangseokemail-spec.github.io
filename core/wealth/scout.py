@@ -308,6 +308,22 @@ def says(hub, sp, now):
     return out, {'ok': ok, 'made': b.get('made'), 'n': count}
 
 
+def ahead(hub, L, sp):
+    """판을 바꿀 변화에서 돈을 버는 자리에 선 S&P 500 회사 → ({티커: [자리]}, 상태). 밀려나는 자리와 관심 없는 변화는 뺀다(core/future/firms.py). 읽어 볼 후보로만 올리고 점수에는 넣지 않는다."""
+    sys.path.insert(0, os.path.join(hub, 'core', 'future'))
+    try:
+        import firms as F
+        d = J(f'{L}/future/firms.json')
+        wrong = F.check(d)
+        if wrong:
+            return {}, {'ok': False, 'why': wrong[0]}
+        every = F.names(L)
+        out = {t: [{k: x.get(k) for k in ('piece', 'verdict', 'seat', 'role', 'share', 'share_at', 'against')} for x in v] for t, v in every.items() if t in sp}
+        return out, {'ok': bool(out), 'made': d.get('made'), 'n': len(out), 'outside': len(every) - len(out)}
+    except Exception as e:  # noqa: BLE001 못 읽어도 명단은 나가고, 회의 자료에 못 읽었다고 적힘
+        return {}, {'ok': False, 'why': type(e).__name__}
+
+
 def build(hub, L, held=(), now=None):
     now = now or dt.datetime.now(KST)
     row, src = load(hub, L)
@@ -331,7 +347,11 @@ def build(hub, L, held=(), now=None):
     # 다른 앱의 답에서 올라온 곳: 같은 자료를 여러 앱이 나눠 쓰므로(석스 콜은 저울·타점을 합친 답) 앱 수를 표로 세지 않는다
     app, src['apps'] = says(hub, set(row), now)
     out['apps'] = {'made': src['apps']['made'], 'fresh': src['apps']['ok'], 'names': [{'t': t, 'grows': t in ok, 'said': v} for t, v in sorted(app.items())]}
-    seen = set(held) | {x['t'] for x in out['words']['names']} | set(app)
+    # 판을 바꿀 변화에서 올라온 곳: 지금 이익의 순위에 없어도 위원이 읽는다
+    fut, src['future'] = ahead(hub, L, set(row))
+    out['future'] = {'made': src['future'].get('made'), 'names': [{'t': t, 'grows': t in ok, 'seats': v} for t, v in sorted(fut.items())]}
+    call = {n.get('on'): n.get('say') for n in (J(f'{hub}/core/share/board.json') or {}).get('notes') or [] if n.get('app') == 'pb'} if src['apps']['ok'] else {}      # 석스 콜의 답. 사지 말라는 답도 후보 옆에 적는다
+    seen = set(held) | {x['t'] for x in out['words']['names']} | set(app) | set(fut)
     for key, pf in PROFILES.items():
         sc = score(cut, pf['w'])
         names = top(sc)
@@ -350,7 +370,7 @@ def build(hub, L, held=(), now=None):
         out['held'][key] = {t: {'s': round(allsc[t], 1), 'rank': order.index(t) + 1, 'of': len(order), 'grows': t in ok} if t in allsc else None for t in held}
     for t in sorted(seen & set(row)):
         best = sorted(pct[t], key=lambda k: -pct[t][k])
-        out['rows'][t] = {**row[t].get('_', {}), 'axes': {a: round(v) for a, v in ax[t].items()},
+        out['rows'][t] = {**row[t].get('_', {}), 'pb': call.get(t), 'axes': {a: round(v) for a, v in ax[t].items()},
                           'good': [[COLS[k][1], round(pct[t][k])] for k in best[:4]], 'words': (w.get('names') or {}).get(t) if fresh else None, 'bad': [[COLS[k][1], round(pct[t][k])] for k in best[::-1][:3]],
                           'raw': {k: round(v, 4) for k, v in row[t].items() if k != '_'}}
     return out
@@ -451,7 +471,7 @@ def save(L, d):
     old = [x for x in (open(log, encoding='utf-8').read().splitlines() if os.path.exists(log) else []) if x.strip()]
     if not any(json.loads(x)['day'] == day for x in old[-3:]):     # 하루에 한 줄, 처음 적은 것이 남는다(나중에 고쳐 채점하지 않게)
         with open(log, 'a', encoding='utf-8') as f:
-            f.write(json.dumps({'day': day, 'made': d['made'], 'words': [x['t'] for x in d['words']['names']], 'apps': {x['t']: [y['app'] for y in x['said']] for x in d['apps']['names']}, 'top': {k: [x['t'] for x in v['names']] for k, v in d['profiles'].items()}, 'etf': [x['t'] for x in (d.get('etf') or {}).get('names') or []]}, ensure_ascii=False) + '\n')
+            f.write(json.dumps({'day': day, 'made': d['made'], 'words': [x['t'] for x in d['words']['names']], 'apps': {x['t']: [y['app'] for y in x['said']] for x in d['apps']['names']}, 'future': [x['t'] for x in d['future']['names']], 'top': {k: [x['t'] for x in v['names']] for k, v in d['profiles'].items()}, 'etf': [x['t'] for x in (d.get('etf') or {}).get('names') or []]}, ensure_ascii=False) + '\n')
 
 
 def main():

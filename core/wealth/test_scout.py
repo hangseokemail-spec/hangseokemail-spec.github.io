@@ -102,6 +102,23 @@ with tempfile.TemporaryDirectory() as d:
     for a in (('2026-12-10T00:00:00Z',), ('2027-01-10T00:00:00Z',), ('2026-12-24T23:43:41Z', 10)):
         kr(*a)
         assert K.build(d, [], NOW, read)[0] is None, a
+# 판을 바꿀 변화의 회사: 밀려나는 자리와 S&P 500 밖은 빼고, 못 읽으면 못 읽었다고 적음
+with tempfile.TemporaryDirectory() as d:
+    os.makedirs(d + '/future')
+    sys.path.insert(0, S.HUB + '/core/future')
+    import firms as F
+    ids = list(F.pieces())
+    keen = next(i for i, x in F.pieces().items() if x['kind'] != '관심이 없는 것')
+    one = lambda t, role: {'t': t, 'name': t, 'role': role, 'src': ['https://a.b'], 'against': '반대'}   # noqa: E731
+    pc = {i: {'none': '없음'} for i in ids}
+    pc[keen] = {'seats': [{'seat': '자리', 'how': '법', 'keep': '힘', 'firms': [one('AAA', '주인'), one('BBB', '밀려남'), one('OUT', '공급')]}]}
+    json.dump({'made': '2026-12-25', 'pieces': pc}, open(d + '/future/firms.json', 'w'))
+    got, st = S.ahead(S.HUB, d, {'AAA', 'BBB'})
+    assert set(got) == {'AAA'} and got['AAA'][0]['against'] == '반대' and st['ok'] and st['outside'] == 1, (got, st)
+    json.dump({'made': '2026-12-25', 'pieces': {keen: pc[keen]}}, open(d + '/future/firms.json', 'w'))
+    assert S.ahead(S.HUB, d, {'AAA'})[0] == {} and not S.ahead(S.HUB, d, {'AAA'})[1]['ok'], '변화가 빠진 파일은 쓰지 않음'
+    os.remove(d + '/future/firms.json')
+    assert S.ahead(S.HUB, d, {'AAA'})[0] == {} and not S.ahead(S.HUB, d, {'AAA'})[1]['ok'], '없어도 멈추지 않음'
 # 장기기억: 그 티커가 적힌 지난 일만, 결과가 정해진 것만, 사후 교훈 없이
 got = S.memory(S.HUB, {'NVDA': ['NVDA'], 'MU': ['MU'], '381180': ['SMH'], 'ZZZZ': ['ZZZZ'], '379810': []}, NOW)
 assert set(got) == {'NVDA', 'MU', '381180'} and all(len(v) <= 4 for v in got.values()), got
