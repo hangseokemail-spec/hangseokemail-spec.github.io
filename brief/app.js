@@ -336,7 +336,7 @@ async function showHot(date, active) {
   const el = $('#v-hot');
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
   if (!active()) return;
-  await need('hot.js?v=10').then(() => need('front.js?v=21'));
+  await need('hot.js?v=11').then(() => need('front.js?v=21'));
   if (!active()) return;
   D.cur = dayOf(edDate(e)); archFill(D.cur);
   if (window.BRIEF_HOT) { window.BRIEF_HOT.show(el, e, head(e)); gloss(el); mvBind(el, e.nums || {}, e.asof);
