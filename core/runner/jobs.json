@@ -299,6 +299,62 @@
    "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
+   "name": "finance-map-daily",
+   "why": "12/26 05:03 석스님 '제안1 너가 말한대로' — 노선도 앱 설명은 하루 한 번 모아 아스트라가 코드와 견줘 고침(노선도 스레드 caaa358262). 할 일 없는 날은 몇 초",
+   "lane": "codex",
+   "priority": 5,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "own_clone": "mapd",
+   "where": "server",
+   "where_why": "Codex CLI 로그인이 서버에만(evo-find와 같음), 집 PC 꺼짐 — 노선도 스레드가 서버 첫 시험을 부탁",
+   "mem_mb": 350,
+   "timeout_min": 80,
+   "cron": [
+    "30 10 * * *"
+   ],
+   "late_ok_min": 600,
+   "late_why": "하루 한 번 모아 고치는 일이라 늦어도 같음",
+   "checkouts": [
+    {
+     "repo": "seoks",
+     "link": "{tmp}/seoks",
+     "own": "mapd"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/top100",
+     "own": "mapd"
+    },
+    {
+     "repo": "guru13f",
+     "link": "{tmp}/guru13f",
+     "own": "mapd"
+    },
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — 고침은 다음 회차에\"",
+    "python3 \"$RUNNER_HUB/core/map/daily.py\" run --hub \"$RUNNER_HUB\" --ledger . --repo seoks=\"$RUNNER_TMP/seoks\" --repo top100=\"$RUNNER_TMP/top100\" --repo guru13f=\"$RUNNER_TMP/guru13f\""
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": {
+    "paths": [
+     "finance-map/map.json",
+     "finance-map/daily.json",
+     "finance-map/inbox"
+    ],
+    "message": "노선도 설명 하루 모아 고침 {kst_date} {kst_hm}(서버 finance-map-daily)",
+    "always": true
+   }
+  },
+  {
    "name": "finance-map-put",
    "lane": "quick",
    "priority": 8,
