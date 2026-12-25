@@ -7,27 +7,30 @@
   "map"
  ],
  "done": [
-  "map"
+  "map",
+  "brief"
  ],
  "rcs": {
   "map": [
    0,
    0
+  ],
+  "brief": [
+   9,
+   9
   ]
  },
- "ledger": "ok",
- "deploy": {
-  "at": "2026-12-25T13:35:49+09:00",
-  "by": "home-desktop-knu9eat",
-  "ok": true,
-  "sec": 452
- },
+ "ledger": "no-change",
+ "deploy": "다른 PC가 배포 중",
  "lines": [
   "map webkit: 끝 코드 0 · 32초",
   "map chromium: 끝 코드 0 · 39초",
   "map 적음: map 통과\nmap 새 판을 통과한 판으로 삼음",
   "brief webkit: 360초 넘어 끊음 — 한 번 더",
-  "brief chromium: 360초 넘어 끊음 — 한 번 더"
+  "brief chromium: 360초 넘어 끊음 — 한 번 더",
+  "brief webkit: 360초 넘어 끊음 — 포기",
+  "brief chromium: 360초 넘어 끊음 — 포기",
+  "brief 적음: "
  ],
  "log_tail": ""
 }
