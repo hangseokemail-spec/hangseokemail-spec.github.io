@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 from decimal import Decimal
@@ -36,6 +37,7 @@ MANY = 6                 # 회사 이름이 이보다 많이 나오는 글은 �
 BATCH, CHARS = 40, 26000   # 한 번에 묻는 묶음 수와 글자 수
 TRIES = 3                # AI가 답에서 빠뜨린 글을 다시 묻는 횟수. 넘으면 못 읽은 글로 적는다
 FILE = 2400              # 공시에서 읽는 글자 수
+SPAN = 15 * 60           # 한 회차에 새로 묻기 시작하는 시간(초). 넘으면 남은 글은 다음 회차로 넘긴다. 서버가 시간 초과로 멈추면 적은 것까지 잃는다
 CALLS = 30               # 하루에 묻는 횟수. 넘으면 남겨 두고 feeds.judge에 밀린 수를 적는다
 KINDS = ('실적', '전망', '계약', '규제', '소송', '경영진', '인수', '제품', '수요', '자금', '회계', '기타')
 BIG, SURE, DIR = ('바로', '토요일', '참고'), ('확인', '보도', '소문'), ('좋음', '나쁨', '엇갈림', '모름')
@@ -723,7 +725,8 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
         write(os.path.join(out, 'news_state.json'), {'full': full, 'calls': {today: used}, 'dropped': dropped, 'seen': {k: v for k, v in seen.items() if days(v, now) <= 14}, 'marks': {k: v for k, v in marks.items() if k in seen or k in unread}, 'unread': sorted(unread),
                                                      'tries': {k: v for k, v in tries.items() if k in unread}, 'fetch': {k: v for k, v in fetch.items() if k in unread}, 'lost': {k: v for k, v in lost.items() if days(v, now) <= 14}})
 
-    while todo and used < CALLS:
+    began = time.monotonic()
+    while todo and used < CALLS and time.monotonic() - began < SPAN:
         b = todo[0]
         try:
             used += 1
@@ -768,7 +771,7 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
         if not replay:                                          # 되돌려 볼 때는 답이 다 모인 뒤에만 적어야 물음이 그대로 되풀이된다
             keep()
     asked = set()
-    while not err and used < CALLS + 10:                         # 확인 전이던 이야기가 끝나면 그 이야기를 고치려던 내용을 이어서 확인한다
+    while not err and used < CALLS + 10 and time.monotonic() - began < SPAN + 240:                         # 확인 전이던 이야기가 끝나면 그 이야기를 고치려던 내용을 이어서 확인한다
         part = [s for s in d['stories'] if waits(s) and (s['id'], s['checked'], len(s.get('next') or [])) not in asked][:6]
         if not part:
             break
