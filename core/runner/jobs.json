@@ -229,7 +229,10 @@
       "ta/data.py",
       "ta/engine.py",
       "ta/rules.py",
-      "ta/stage.py"
+      "ta/stage.py",
+      "core/signal/hq/inbox/*.md",
+      "core/signal/finance/inbox/*.md",
+      "core/signal/finance-apps/inbox/*.md"
      ]
     },
     {
@@ -240,7 +243,9 @@
       "wealth/bigview/day.jsonl",
       "wealth/bigview/look/**",
       "wealth/bigview/view.json",
-      "wealth/bigview/view_log.jsonl"
+      "wealth/bigview/view_log.jsonl",
+      "finance-map/late.json",
+      "finance-map/inbox/*.json"
      ]
     },
     {
