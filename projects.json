@@ -1026,15 +1026,13 @@
       "tile": {
         "line": "동물 친구 팡팡",
         "img": "/icons/tile/blockpang.webp",
-        "fg": "/icons/tile/blockpang-f.webp",
+        "fg": "/icons/tile/blockpang-f2.webp",
         "bg": "#c5e4f2",
         "tone": "dark",
         "pos": "50% 0%",
         "find": "퍼즐 게임",
         "face": "bagel",
-        "ratio": 1.72,
-        "slim": "/icons/tile/blockpang-ft.webp",
-        "slimRatio": 0.61
+        "ratio": 1.12
       }
     },
     {
@@ -1063,22 +1061,14 @@
       },
       "tile": {
         "line": "다섯 알 먼저",
-        "img": "/icons/tile/omok.webp",
-        "bg": "#ecc78c",
-        "tone": "dark",
-        "pos": "20% 88%",
+        "img": "/icons/tile/omok2.webp",
+        "bg": "#3a7052",
+        "tone": "light",
+        "pos": "50% 50%",
         "find": "바둑 게임",
         "face": "gaegu",
-        "spine": "/icons/tile/omok-s.webp",
-        "tall": "/icons/tile/omok-t.webp",
-        "keep": [
-          1408,
-          1803,
-          220,
-          1395,
-          1081,
-          1726
-        ]
+        "fg": "/icons/tile/omok-f.webp",
+        "ratio": 1.07
       }
     },
     {
@@ -1144,13 +1134,13 @@
       "tile": {
         "line": "우리나라 한 바퀴",
         "img": "/icons/tile/paldo2.webp",
-        "fg": "/icons/tile/paldo-f2.webp",
+        "fg": "/icons/tile/paldo-f3.webp",
         "bg": "#5fd3ee",
         "tone": "dark",
         "pos": "0% 50%",
         "find": "마블 보드게임",
         "face": "song",
-        "ratio": 2.45
+        "ratio": 0.77
       }
     },
     {
@@ -1223,14 +1213,20 @@
       "added": "2026-12-03",
       "tile": {
         "line": "가게 열고 돈 벌기",
-        "img": "/icons/tile/mongle.webp",
-        "fg": "/icons/tile/mongle-f.webp",
+        "img": "/icons/tile/mongle2.webp",
         "bg": "#b9dcf7",
         "tone": "dark",
-        "pos": "50% 40%",
+        "pos": "50% 100%",
         "find": "경제 도시 게임",
         "face": "jua",
-        "ratio": 1.68
+        "keep": [
+          1200,
+          895,
+          300,
+          255,
+          899,
+          895
+        ]
       }
     },
     {
