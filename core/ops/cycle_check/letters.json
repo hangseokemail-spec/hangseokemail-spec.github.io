@@ -1,42 +1,50 @@
 {
  "keys": {
-  "2026-12-24": [
-   "slot:brain-pack-research",
-   "slot:core-fresh",
-   "slot:criteria-judge",
-   "slot:fresh-propagate",
-   "slot:fresh-ready",
+  "2026-12-25": [
+   "b:20261225-1015-fin-오늘탭조사.md",
+   "slot:agy-usage",
+   "slot:card-check",
+   "slot:cycle-watch",
+   "slot:egzion-pickle",
+   "slot:freeze",
+   "slot:index-watch",
+   "slot:prices-doctor",
+   "slot:radar-code-cards",
+   "slot:radar-press",
    "slot:radar-watch",
-   "slot:research-hub",
-   "slot:top100-px",
-   "slot:ui-probe-brief",
-   "slot:wealth-ports-watch"
+   "slot:report-backlog-gemini",
+   "slot:top100-fund",
+   "slot:toss-stream-report",
+   "slot:ui-probe-market"
   ]
  },
  "n": {
-  "2026-12-24": 3
+  "2026-12-25": 1
  },
  "last": {
-  "radar:flow": "2026-12-23T04:06+09:00",
-  "lag:MU": "2026-12-23T00:52+09:00",
-  "stance:MU": "2026-12-23T00:52+09:00",
-  "stack:council-shift:2026-W52": "2026-12-23T00:52+09:00",
-  "slot:brief-clean-x": "2026-12-23T07:40+09:00",
-  "etf:HANARO": "2026-12-22T18:59+09:00",
-  "stack:brief-shape": "2026-12-22T18:59+09:00",
-  "slot:radar-api-card": "2026-12-23T04:06+09:00",
-  "slot:brain-imp": "2026-12-23T07:40+09:00",
-  "slot:brief-fringe-src": "2026-12-23T07:40+09:00",
-  "slot:brain-recall": "2026-12-23T07:40+09:00",
   "slot:brain-pack-research": "2026-12-24T07:52+09:00",
   "slot:fresh-ready": "2026-12-24T10:52+09:00",
-  "slot:radar-watch": "2026-12-24T10:52+09:00",
+  "slot:radar-watch": "2026-12-25T14:36+09:00",
   "slot:core-fresh": "2026-12-24T10:52+09:00",
   "slot:criteria-judge": "2026-12-24T10:52+09:00",
   "slot:fresh-propagate": "2026-12-24T13:10+09:00",
   "slot:research-hub": "2026-12-24T13:10+09:00",
   "slot:top100-px": "2026-12-24T13:10+09:00",
   "slot:ui-probe-brief": "2026-12-24T13:10+09:00",
-  "slot:wealth-ports-watch": "2026-12-24T13:10+09:00"
+  "slot:wealth-ports-watch": "2026-12-24T13:10+09:00",
+  "slot:agy-usage": "2026-12-25T14:36+09:00",
+  "slot:freeze": "2026-12-25T14:36+09:00",
+  "slot:index-watch": "2026-12-25T14:36+09:00",
+  "slot:egzion-pickle": "2026-12-25T14:36+09:00",
+  "slot:cycle-watch": "2026-12-25T14:36+09:00",
+  "slot:top100-fund": "2026-12-25T14:36+09:00",
+  "slot:ui-probe-market": "2026-12-25T14:36+09:00",
+  "slot:prices-doctor": "2026-12-25T14:36+09:00",
+  "slot:radar-code-cards": "2026-12-25T14:36+09:00",
+  "slot:radar-press": "2026-12-25T14:36+09:00",
+  "slot:card-check": "2026-12-25T14:36+09:00",
+  "slot:toss-stream-report": "2026-12-25T14:36+09:00",
+  "slot:report-backlog-gemini": "2026-12-25T14:36+09:00",
+  "b:20261225-1015-fin-오늘탭조사.md": "2026-12-25T14:36+09:00"
  }
 }
