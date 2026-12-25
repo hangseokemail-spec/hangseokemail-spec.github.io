@@ -376,6 +376,10 @@ def do(job, mk, log):
         os.makedirs(os.path.join(BASE, 'cache'), exist_ok=True)
         os.makedirs(os.path.join(WORK, 'root'), exist_ok=True)
         led = {}
+        for c in job.get('checkouts', []):    # 장부를 받는 작업은 그 사본을 LEDGER로(뒤 명령이 LEDGER 없이 집의 다른 장부 폴더를 읽지 않게, 12/25 pb-board future.py)
+            if c['repo'] == LEDGER_REPO and not led:
+                p = fill(c['link'], ctx)
+                led = {k: fwd(p if os.path.isabs(p) else os.path.join(d, p)) for k in ('LEDGER', 'LEDGER_DIR', 'SEOKS_LEDGER_DIR', 'SEOKS_LEDGER')}
         if not public_only() and not any(c['repo'] == LEDGER_REPO for c in job.get('checkouts', [])) and job.get('repo') != LEDGER_REPO:
             need = (HP_load().get(job['name']) or {}).get('ledger')
             try:
