@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T20:40:56+09:00",
+ "updated": "2026-12-25T20:42:54+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261225-1605-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T16:18:25+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/b/inbox/20261225-1537-A한도-command-pickup.md": {
    "app": "b",
    "status": "fired",
@@ -456,6 +450,11 @@
    "at": "2026-12-25T20:40:56+09:00",
    "not_before": "2026-12-26T00:05:00+09:00",
    "note": "하루 상한 40"
+  },
+  "core/signal/a-takeover/inbox/20261225-2045-design-구구탑-3D-로그인과-방은-저희가.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T20:42:54+09:00"
   }
  }
 }
