@@ -1,21 +1,15 @@
 {
- "at": "2026-12-26T08:42+09:00",
+ "at": "2026-12-26T08:47+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 10,
+ "waiting": 9,
  "late": [
   {
    "job": "wealth-ma-levels",
    "why": "after",
    "since": "2026-12-26T07:44+09:00",
-   "min": 58
-  },
-  {
-   "job": "wealth-co-need",
-   "why": "watch",
-   "since": "2026-12-26T08:09+09:00",
-   "min": 32
+   "min": 63
   }
  ],
  "letter_at": "2026-12-26T07:11+09:00"
