@@ -40,6 +40,7 @@ CHANGES = os.path.join(HERE, 'changes')
 TEST_OUT = os.path.join(HUB, 'core', 'factors', 'scout', '20261209-고리-결과.json')
 
 ON, OFF, NODATA, REST = '켜짐', '꺼짐', '자료 없음', '쉼'
+FIRST_NOTE = '자료가 없다가 이어져 처음 판정된 것 — 이날 기준을 넘은 것이 아님'
 
 # ── 이름 → 풀 계열 (lines.json 이름을 바꾸지 않고 여기서 맞춤) ──
 ALIAS = {'dram:ddr5_16gb_spot': 'dram:ddr5_16gb_2gx8_4800_5600', 'VKOSPI': 'krx_idx:vkospi',
@@ -538,7 +539,8 @@ def run(today=None, write=True, doc=None, prev=None, status_path=STATUS, changes
         if not first and before != after and (after == ON or (before == ON and after in (OFF, REST))):
             changes.append({'line': lid, 'frame': ln.get('frame'), 'from': ln.get('from'), 'to': ln.get('to'), 'lag': ln.get('lag'),
                             'before': before, 'after': after, 'dir': trig_dir(ln.get('trigger')),
-                            'toward': toward(ln) if after == ON else None, 'rival': ln.get('rival')})
+                            'toward': toward(ln) if after == ON else None, 'rival': ln.get('rival'),
+                            **({'first_data': FIRST_NOTE} if before == NODATA else {})})
     # 시험 결과(빠른 트랙) 붙이기
     tr = load_json(TEST_OUT, {})
     for r in tr.get('lines') or []:
@@ -551,7 +553,8 @@ def run(today=None, write=True, doc=None, prev=None, status_path=STATUS, changes
     for fid, t in tilt.items():
         before = (prev_tilt.get(fid) or {}).get('lean')
         if not first and before != t['lean']:
-            changes.append({'frame': fid, 'kind': '기울기', 'before': before, 'after': t['lean']})
+            fresh = before is None or any(c.get('frame') == fid and c.get('first_data') for c in changes)
+            changes.append({'frame': fid, 'kind': '기울기', 'before': before, 'after': t['lean'], **({'first_data': FIRST_NOTE} if fresh else {})})
     out = {'_설명': '연결 고리 상태(공개) — 값·문턱 넘은 정도는 없음. 원본 core/thesis/lines.json, 코드 core/thesis/lines.py',
            'updated': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M'), 'asof': today, 'first_run': first or None,
            'counts': {s: sum(1 for x in states.values() if x['state'] == s) for s in (ON, OFF, NODATA, REST)},
@@ -609,7 +612,7 @@ def week(today=None, with_recall=False):
     for p in sorted(glob.glob(os.path.join(CHANGES, '*.json'))):
         d = os.path.basename(p)[:10]
         if d0 < d <= today:
-            ch += [dict(c, date=d) for c in load_json(p, {}).get('changes') or []]
+            ch += [dict(c, date=d) for c in load_json(p, {}).get('changes') or [] if not c.get('first_data')]   # 자료를 처음 이은 것은 그 주의 변화가 아님
     out = {}
     for fid, fr in (doc.get('frames') or {}).items():
         ls = [ln for ln in doc.get('lines') or [] if ln.get('frame') == fid]
@@ -900,6 +903,11 @@ def _selftest():
     assert out2['lines']['L-mem-1']['state'] == OFF and out2['lines']['L-mem-1']['since'] == '2026-12-10'
     assert any(c.get('line') == 'L-mem-1' and c['after'] == OFF for c in ch2), ch2
     assert os.path.exists(os.path.join(cd, '2026-12-10.json'))
+    # 자료 없음 → 켜짐은 first_data 표시(그날의 변화가 아님), 꺼짐 → 켜짐은 표시 없음
+    nd = json.loads(json.dumps(out)); nd['lines']['L-mem-4']['state'] = NODATA; nd['lines']['L-kr-1']['state'] = OFF
+    _, ch3 = run(today, doc=doc, prev=nd, write=False)
+    m3 = {c['line']: c for c in ch3 if c.get('line')}
+    assert m3['L-mem-4'].get('first_data') and 'first_data' not in m3['L-kr-1'], ch3
     # frame_score line() 문법
     st = out2['lines']
     assert frame_score.eval_line_rule('line(L-mem-4)==1 & line(L-mem-1)==0', st) is True
