@@ -649,12 +649,16 @@ function videoBelongs(w, sec){
       (w.tmdb && w.tmdb !== o.id) || !Array.isArray(o.countries) || !o.countries.length ||
       !/^[a-z]{2,3}$/.test(o.lang) || ["xx","und","mul"].includes(o.lang)) return false;
   const kr = o.lang === "ko", movie = o.kind === "movie";
+  if (o.format && (["tvSpecial","tvEpisode","tvShort"].includes(o.format) ||
+      ["tvSeries","tvMiniSeries"].includes(o.format) === movie)) return false;
   if (!movie && o.kind !== "tv" || w.medium !== (movie ? "영화" : "드라마") && w.medium !== "애니메이션") return false;
   if (o.primary && (o.primary === "한국") !== kr) return false;
   return o.countries.some(c => /^[A-Z]{2}$/.test(c) && (c === "KR") === kr)
     && sec === (kr ? "k" : "f") + (movie ? "movie" : "drama");
 }
 function videoCreators(w){
+  if (Array.isArray(w.creators)) return [...new Set(w.creators
+    .filter(p=>p?.id && (p.role==="director" || p.role==="writer")).map(p=>p.id))];
   const text = (w.author || "").trim();
   if (/^(원제|TMDB)/.test(text)) return [];
   const names = new Set();
@@ -692,7 +696,7 @@ function videoLearn(){
       g += (signal(r)-base)*.5;
       if (r.stars >= 4) g = Math.max(.2,g);
       if (low) g = Math.min(-.4,g);
-      if (r.stars === 3) g = Math.min(0,g);
+      if (r.stars === 3) g = 0; // 보통은 다음 작품의 감점 근거가 아니다.
     }
     g *= Math.max(.1,Math.pow(.5,Math.max(0,Date.now()-(r.at||Date.now()))/DAY/182.5));
     for (const t of videoTags(w)) record(tags,t,g);
@@ -713,7 +717,7 @@ function videoScore(w,L){
   const tags = videoTags(w), people = videoCreators(w);
   const affinity = (x,d=1) => x ? x.sum/(d+x.weight) : 0;
   const sum = fn => tags.reduce((n,t) => n+fn(t),0)/Math.max(3,tags.length); // 태그 하나만으로 만점에 가까워지는 문제를 막는다
-  const by = people.map(n => affinity(v.people.get(n),.5));
+  const by = people.filter(n => v.people.get(n)?.weight > 0).map(n => affinity(v.people.get(n),.5));
   const tw = S.talk.works[w.id], pk = !MEMBER && (PICK[w.id] || NOTE[w.id]);
   const parts = {
     기본:40, 답변:36*sum(t => basePref(t)), 평가:44*sum(t => affinity(v.tags.get(t))),
@@ -900,7 +904,34 @@ const TASTE_W = 0.6, REV_W = 0.3, POP_W = 0.1;  // 2026-12-03 선생님 답: 취
 const hasQ = w => w.rev != null || w.pop != null;
 // 평가 자료가 없을 때만 같은 칸의 실제 중간값을 쓴다. 원자료의 빈칸은 유지한다.
 const videoMedians=new WeakMap();
+function weeklyQuality(w){
+  const {imdb,country,net}=w.weekly;
+  const current=date=>{
+    const elapsed=Date.now()-Date.parse(date+"T00:00:00+09:00");
+    return elapsed>=0 && elapsed<15*DAY;
+  };
+  const [day,r,n]=Array.isArray(imdb)?imdb:[];
+  const known=current(day) && Number.isFinite(r) && r>=1 && r<=10 && Number.isSafeInteger(n) && n>0;
+  const rev=known ? Math.round(70+(10*r-70)*n/(n+500)) : 70;
+  const valid=x=>x && current(x.week) && Number.isInteger(x.rank) && x.rank>=1 && x.rank<=10;
+  const kr=valid(country), world=valid(net);
+  // 차트 밖과 미수집은 중립. 같은 흥행을 한국과 세계에서 두 번 가산하지 않는다.
+  const pop=50+Math.max(kr?4*(11-country.rank):0,world?2*(11-net.rank):0);
+  return {rev,pop,known,kr:!!kr,world:!!world};
+}
+function weeklyDisplay(w){
+  if (!w.weekly) return w;
+  const {rev,pop,known,kr,world}=weeklyQuality(w);
+  const {imdb,country,net}=w.weekly;
+  const lines=[known ? 'IMDb '+imdb[0]+' '+imdb[1]+'/10 ('+imdb[2].toLocaleString("ko-KR")+'표), 표본 보정 후 '+rev+'점' : '최근 평점 없음, 기준 70점'];
+  if (kr) lines.push('넷플릭스 한국 '+country.week+' '+country.rank+'위');
+  if (world) lines.push('넷플릭스 세계 '+net.category+' '+net.week+' '+net.rank+'위'+
+    (net.weekly_hours_viewed?' ('+net.weekly_hours_viewed.toLocaleString("ko-KR")+'시간)':''));
+  if (!kr&&!world) lines.push('확인된 주간 순위 없음, 기준 50점');
+  return {...w,rev,pop,scoreNote:lines.join(" · ")};
+}
 function videoQuality(w){
+  if (w.weekly) return weeklyQuality(w);
   if (w.rev!=null && w.pop!=null) return {rev:w.rev,pop:w.pop};
   if (!videoMedians.has(D)) videoMedians.set(D,new Map());
   const cache=videoMedians.get(D);
@@ -1181,9 +1212,11 @@ function copyFor(w, L){
   const detail=Object.entries(parts).filter(([,n])=>Math.abs(n)>=.05)
     .map(([k,n])=>k+" "+(n>0?"+":"")+n.toFixed(1)).join(" · ");
   const q=videoQuality(w);
-  const fallback=(w.rev==null ? " 평점 "+q.rev+"점 대입." : "")+(w.pop==null ? " 화제성 "+q.pop+"점 대입." : "");
+  const fallback=w.weekly ? "" : (w.rev==null ? " 평점 "+q.rev+"점 대입." : "")+(w.pop==null ? " 화제성 "+q.pop+"점 대입." : "");
   const reason="취향 "+pct(rawScore(w,L))+"점 ("+detail+"). 종합 "+blend(w,rawScore(w,L)).toFixed(1)+"점."+fallback;
-  return {...c,why:[reason,...(c.why||[])]};
+  const names=[...new Set((w.creators||[]).filter(p=>p.role==="director"||p.role==="writer").map(p=>p.name))];
+  const credit=names.length ? ["연출·극본 "+names.slice(0,5).join(", ")+(names.length>5?" 외":"")] : [];
+  return {...c,why:[reason,...credit,...(c.why||[])],proof:w.weekly?"":c.proof};
 }
 function badgeFor(w, raw, sec){
   if (PIN.has(w.id) && !MEMBER) return "강력 추천";
@@ -1285,7 +1318,7 @@ function openSheet(id){
       </div>
     </div>`;
   if (S.filled[id]){ delete S.filled[id]; saveState(); }
-  if (isVideo(w)) $("#sheetBody").innerHTML = videoSheetHTML(w, L, raw, c, r, facts, rateForm);
+  if (isVideo(w)) $("#sheetBody").innerHTML = videoSheetHTML(weeklyDisplay(w), L, raw, c, r, facts, rateForm);
   else $("#sheetBody").innerHTML = `
     <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
     <p class="sheet__badge">${esc(badgeFor(w, raw, sec))}</p>
