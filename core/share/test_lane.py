@@ -35,6 +35,17 @@ def test_put():
     assert N.put(L, 'reports', [{**X, 'why': '다르게'}], NOW) == (0, 1) and N.items(L)[0]['rev'] == 2
 
 
+def test_market_fields():
+    L, m = ledger(), {**X, 'id': 'r:m', 'about': '시장', 'on': [], 'part': '시장', 'topic': '신용', 'house': '가 증권', 'due': '2027-03-31', 'measure': '하이일드 가산금리 4% 위'}
+    assert N.bad(m) == [] and N.bad({**X, 'topic': '신용'}) == ['topic'] and N.bad({**m, 'topic': '환율'}) == ['topic'] and N.bad({**m, 'due': ''}) == ['due']
+    N.put(L, 'reports', [m], NOW, {'ok': True, 'none_against': True})
+    x = N.take(L, 'regime', NOW)[0]
+    assert {k: x[k] for k in ('topic', 'house', 'due', 'measure')} == {k: m[k] for k in ('topic', 'house', 'due', 'measure')}
+    N.put(L, 'reports', [], '2026-12-26T09:00:00+09:00', {'ok': False})
+    d = N.load(N.home(L, 'out', 'reports.json'))
+    assert d['today'] == {'ok': False} and len(d['items']) == 1
+
+
 def test_take():
     L = ledger()
     N.put(L, 'reports', [X, {**X, 'id': 'r:m', 'about': '시장', 'on': [], 'part': '시장'}], NOW)
