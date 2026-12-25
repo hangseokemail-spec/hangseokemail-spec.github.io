@@ -261,7 +261,7 @@ def test_bad_news_stays():
     see = lambda L, st, s: (C.apply({'stories': [s]}, st)['stories'][0], next((x for x in lane.items(L) if not x.get('off')), None))  # noqa: E731
     for d, stay in (('나쁨', True), ('좋음', False)):
         L, *_ = go([story()], [ans(dir=d)])
-        for n, a in ((story(rev=2), [ans(2)]), (story(rev=2, checked=False), []), (story(rev=2), [ans(found=False)])):
+        for n, a in ((story(rev=2), [ans(2)]), (story(rev=2, checked=False), [])):
             st = go([n], a, L)[1]
             x, y = see(L, st, n)
             assert bool(x['checked'] and x['open']) == bool(y) == stay, (d, n, a)
@@ -271,6 +271,59 @@ def test_bad_news_stays():
     L, *_ = go([story()], [ans(dir='나쁨')])
     st = go([story(rev=2, cancel=True)], [], L)[1]
     assert see(L, st, story(rev=2, cancel=True))[1] is None
+
+
+def test_denied_stays_dead():
+    """부인됐거나 이 회사 일이 아니라고 나온 악재는 다음 판에서 원문을 못 받아도 되살아나지 않는다"""
+    gone = lambda L: all(x.get('off') for x in lane.items(L))  # noqa: E731
+    dead = lambda u, ua: (u, '')  # noqa: E731
+    for k in (dict(how='부인'), dict(how='부인', line='', docs=[], on=[]), dict(how='부인', found=False), dict(on=[]), dict(found=False)):
+        L, *_ = go([story()], [ans(dir='나쁨')])
+        st = go([story(rev=2)], [ans(**k)], L)[1]
+        assert st['items']['s1']['ok'] is False and gone(L), k
+        st = go([story(rev=3)], [], L, get=dead)[1]
+        assert 'prev' not in st['items']['s1'] and gone(L) and not C.apply({'stories': [story(rev=3)]}, st)['stories'][0]['checked'], k
+    L, *_ = go([story()], [ans(dir='나쁨')])                        # 앞 판의 원문을 받지 못한 채 '원문에 없음'이라고 하면 끝내지 않고 앞 판을 둔다
+    new = story(rev=2, src=[{'name': 'x', 'url': 'https://www.axios.com/1'}])
+    st = go([new], [ans(found=False)], L)[1]
+    assert 'ok' not in st['items']['s1'] and lane.take(L, 'pb', NOW)[0]['line'] == LINE
+
+
+def test_quoted():
+    """다른 매체의 보도를 옮긴 기사는 직접 취재가 아니다. 지수 이름이 나온 것은 괜찮다"""
+    f = lambda t: C.origin({'name': '악시오스', 'url': 'https://www.axios.com/1', 'page': True, 'text': t}, {'by': '직접 취재'})[1]  # noqa: E731
+    for t in ('Alpha will close a plant, Reuters reported.', 'Two sources told Reuters that Alpha will close a plant.', 'The WSJ reported Alpha will close.', 'Alpha will close, the Journal reported.', 'Alpha will close a plant, according to media reports.'):
+        assert not f(t), t
+    assert f('Alpha shares fell as the Dow Jones Industrial Average rose. Executives told us in an interview.')
+
+
+def test_private_line():
+    """공개할 수 없는 글의 문장을 그대로 돌려주면 공개하지 않는다"""
+    for k, yes in (({'raw': True}, False), ({'copied': True}, False), ({'open': False}, False), ({'open': True}, True)):
+        assert go([story(line=LINE, **k)], [ans()])[1]['items']['s1']['open'] is yes, k
+    assert go([story(open=False)], [ans()])[1]['items']['s1']['open'] is True      # 새로 쓴 문장은 괜찮다
+
+
+def test_late_release():
+    """'원문에 없음'으로 끝낸 뒤 회사 발표문이 오면 한 번 더 맞춘다"""
+    e = {**HK, 'i': 'E:7', 'from': None, 'urls': ['https://www.globenewswire.com/7'], 'text': 'NEW YORK (GLOBE NEWSWIRE) -- Alpha Corp today announced an outlook of 120 billion.'}
+    L, *_ = go([story()], [ans(found=False)])
+    assert go([story()], [ans(found=False)], L)[2] == 0
+    assert go([story()], [ans(found=False)], L, items=[e])[2] == 1 and go([story()], [ans()], L, items=[e])[2] == 0
+
+
+def test_month():
+    """한 달이 지나 이야기가 지워져도 받지 않은 앱에 그대로 간다. 처음 보낸 날이 늦었어도 거두지 않는다"""
+    L, *_ = go([story(at='2026-12-20T09:00:00+09:00')], [ans()])
+    now = '2027-01-20T09:00:00+09:00'
+    go([], [], L, now=now)
+    assert [x.get('off') for x in lane.take(L, 'fund', now)] == [None]
+
+
+def test_comment():
+    for u in ('https://www.regulations.gov/comment/FTC-2026-1', 'https://www.regulations.gov/docket/FTC-2026-1/comments', 'https://www.ftc.gov/public-comments/1', 'https://www.sec.gov/comments/s7/1.htm'):
+        assert C.party(u, ['AAA'], NAMES) is None, u
+    assert C.party('https://www.regulations.gov/document/FTC-2026-1', ['AAA'], NAMES) == C.party('https://www.ftc.gov/news/1', ['AAA'], NAMES) == '정부 발표'
 
 
 def test_second_outlet():

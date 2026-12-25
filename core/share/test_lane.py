@@ -28,13 +28,12 @@ def test_senders():
     """등록된 이름만, 확인된 소식은 원문과 맞춘 기록이 있을 때만"""
     L = ledger()
     put(L, 'news', [NEWS])
-    for f, x in (('../../leak', X), ('아무개', X), ('news', {**NEWS, 'line': '맞춰 보지 않은 다른 문장을 보낸다.'}), ('news', {**NEWS, 'id': 'n:9'}), ('reports', NEWS), ('news', {**NEWS, 'dir': '나쁨'}), ('news', {**NEWS, 'on': ['BBB']}), ('reports', {**X, 'kind': '변화', 'about': '업종', 'open': True}), ('news', {**NEWS, 'seen': '리포트 원문'})):
+    for f, x in (('../../leak', X), ('아무개', X), ('news', {**NEWS, 'line': '맞춰 보지 않은 다른 문장을 보낸다.'}), ('news', {**NEWS, 'id': 'n:9'}), ('news', {**NEWS, 'id': 'n:2', 'sure': '보도', 'open': False}), ('news', {**NEWS, 'kind': '변화'}), ('news', {**NEWS, 'kind': '기억', 'line': '맞춰 보지 않은 다른 문장을 보낸다.'}), ('future', {**X, 'kind': '변화', 'sure': '확인'}), ('reports', NEWS), ('news', {**NEWS, 'dir': '나쁨'}), ('news', {**NEWS, 'on': ['BBB']}), ('reports', {**X, 'kind': '변화', 'about': '업종', 'open': True}), ('news', {**NEWS, 'seen': '리포트 원문'})):
         try:
             N.put(L, f, [x], NOW)
         except ValueError:
             continue
         raise AssertionError((f, x))
-    assert N.put(L, 'news', [{**NEWS, 'id': 'n:2', 'sure': '보도', 'open': False}], NOW) == (1, 0)
 
 
 def test_stale():
@@ -44,6 +43,10 @@ def test_stale():
     for s, n in (({'rev': None}, 1), ({'rev': 2}, 0), ({'rev': None, 'cancel': True}, 0)):
         N.write(f'{L}/share/news.json', {'stories': [{'id': 'n:1', **s}]})
         assert len(N.take(L, 'fund', NOW)) == n, s
+    L = ledger()                                                  # 공개하지 않는 보도도 취소되면 바로 막는다
+    put(L, 'news', [{**NEWS, 'sure': '보도', 'open': False}])
+    N.write(f'{L}/share/news.json', {'stories': [{'id': 'n:1', 'rev': None, 'cancel': True}]})
+    assert N.take(L, 'fund', NOW) == []
 
 
 def test_together():
