@@ -66,6 +66,10 @@ ok('석스 콜과 저울이 함께 나빠져도 한 번만', list(wait(play((D_[
 ok('석스 콜이 다루지 않는 회사는 저울로 봄', wait(play((D_[0], {'fund': 'up'}), (D_[1], {'fund': 'down'}), (D_[2], {'fund': 'down'}))) == {'app-value:AAA': 'now'})
 ok('거둔 답은 바뀐 것이 아님', not wait(play((D_[0], UP), (D_[1], {'ta': 'down'}), (D_[2], {'ta': 'down'}))))
 ok('계산법이 바뀌어 나빠진 답으로는 열지 않음', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), rule=frozenset({('pb', 'AAA')}))))
+ok('묵은 정상 답이 다시 와도 이어지던 날을 지우지 않음', wait(play((D_[0], UP), (D_[1], DOWN), (D_[0], UP), (D_[2], DOWN))) == {CALL: 'now'})
+ok('두 날 모두 회의가 본 자료면 새 소식이 아님', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), cut=D_[2])))
+ok('휴장일에 찍힌 자료는 하루로 세지 않음', not wait(play(('2026-12-24', UP), ('2026-12-25', DOWN), ('2026-12-28', DOWN), cut='2026-12-23')))
+ok('추천한 날이 휴장일이면 그 앞 거래일의 종가에 견줌', wait(play(('2026-12-28', DOWN), ('2026-12-29', DOWN), cut='2026-12-25', px={'2026-12-24': 100, '2026-12-28': 105, '2026-12-29': 110})) == {CALL: 'week'})
 q_ = play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), (D_[3], UP), (D_[4], UP), (D_[5], DOWN))
 ok('좋아졌다가 하루 나빠진 것은 새 신호가 아님', len(wait(q_)) == 1 and q_['a1|' + CALL]['val'] == 1)
 tb = lambda d, day=D_[4]: board(day, ta=d)      # noqa: E731
@@ -132,7 +136,7 @@ def radar(day, found):
 
 
 ok('같은 발표로 회의를 열었으면 토요일, 다른 발표면 바로', radar('2026-12-21', '2026-12-22T06:00:00+09:00') == {'radar:AAA': 'week'} and radar('2026-12-21', '2026-12-13T06:00:00+09:00') == {'radar:AAA': 'now'})
-ok('글 소식 파일이 없거나 묵으면 알림', S.news_bad(None, NOW) and S.news_bad({'made': '2026-12-20T00:00:00+09:00'}, NOW) and S.news_bad({}, NOW) and not S.news_bad({'made': NOW.isoformat(), 'stories': []}, NOW))
+ok('글 소식 파일이 없거나 묵으면 알림', S.news_bad(None, NOW) and S.news_bad({'made': '2026-12-20T00:00:00+09:00'}, NOW) and S.news_bad({}, NOW) and not S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': {'x': {'ok': True}}}, NOW))
 ok('읽지 못한 원천을 알림', S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': {'x': {'ok': False}, 'y': {'ok': True}}}, NOW) == ['글 소식의 원천 x을 읽지 못함'] and S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': [1]}, NOW))
 
 REC = {'AAA': 20.0, 'BBB': 20.0, 'DDD': 60.0}
@@ -190,6 +194,7 @@ for i_ in range(4):      # 같은 소식의 새 판이 되풀이됨. 회의가 �
     S.news(q_, 'a1', {'AAA'}, {'stories': [{'id': 'n1', 'on': ['AAA'], 'first_at': t_.isoformat(), 'at': t_.isoformat(), 'line': f'소식 {i_}', 'big': '바로', 'sure': '확인', 'checked': True, 'rev': i_}]}, NOW - dt.timedelta(days=1), t_, W.put, say)
     ok(f'같은 소식의 새 판도 이레에 두 번까지만 바로 ({i_})', wait(q_) == {'news:n1': 'now' if i_ < 2 else 'week'}, q_)
     q_['a1|news:n1']['state'] = '끝'
+ok('원천 목록이 비었으면 못 읽은 것', S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': {}}, NOW))
 ok('stories가 아예 없으면 못 읽은 것', S.news_bad({'made': NOW.isoformat()}, NOW))
 # 실제 회의가 끝난 소식(settle이 past에 회의 이름을 적음)에 새 판이 와도 이레 제한이 그대로 돌아감
 with tempfile.TemporaryDirectory() as d_:

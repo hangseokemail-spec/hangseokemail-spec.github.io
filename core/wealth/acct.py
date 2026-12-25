@@ -829,10 +829,13 @@ def full(s):
     return s if len(s) > SPX_MIN else set()
 
 
+KR_LIST_D = 10      # 국내 ETF 명단은 날마다 새로 받음. 명절 연휴까지는 봐 줌
+
+
 def kr_etfs(hub):
     """{국내 상장 ETF 코드: 이름}"""
     d = B.load(os.path.join(hub, 'stock', 'data', 'kr_all.json'), {})
-    rows = d.get('etfs') if isinstance(d, dict) else None
+    rows = d.get('etfs') if isinstance(d, dict) and listed(str(d.get('updated'))[:10], KR_LIST_D) else None      # 묵은 명단으로 상장된 상품이라고 하지 않음
     return {str(x[0]): str(x[1]) for x in (rows if isinstance(rows, list) else []) if isinstance(x, list) and len(x) > 1}
 
 
@@ -1951,6 +1954,8 @@ def main():
             for x in held.values() if a.dry else []:
                 print('  ' + ' / '.join(x['why']))
         else:
+            if a.out and os.path.commonpath([os.path.realpath(a.out), os.path.realpath(hub)]) == os.path.realpath(hub):
+                sys.exit('추천 자료에는 보유와 비중이 있어 공개 허브 안에는 쓰지 않음')
             v = build(L, hub, fetch=not a.no_fetch)
             p = a.out or pj(L, 'view.json')
             save_view(p, v)

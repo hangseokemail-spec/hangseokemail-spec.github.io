@@ -795,4 +795,16 @@ measure(at(12, 11, 35), 7)
 ok('다시 닿으면 다시 멈춤', state(at(12, 11, 36))[0])
 measure(at(12, 12, 5), 7)
 ok('재는 일이 세 시간 넘게 멈추면 멈춤', '멈춰 있어' in A.unpledged(L, 'a1', at(12, 15, 30)))
+# 참고 의견: 이번 물음에, 그 AI가, 물은 뒤에 보낸 답만. '막힘'은 답이 아님
+raw_ = '끝남\n[결과:muse] i1\n1 | 회사(AAA) | 이익 전망이 오르고 있습니다. 주문이 늘었습니다. | 주문이 줄면 | 주소'
+o_, n_ = at(12, 9), at(12, 10)
+an_ = lambda **k: W.O.answer({'who': 'muse', 'id': 'i1', 'at': at(12, 9, 40).isoformat(), 'raw': raw_, **k}, 'muse', 'i1', o_, n_)      # noqa: E731
+ok('바른 답은 답함', an_())
+for k_ in ({'who': 'pickle'}, {'id': 'i2'}, {'at': at(12, 11).isoformat()}, {'at': at(11, 9).isoformat()}, {'at': ''}, {'at': '2027-01-12T09:40'}, {'raw': '막힘\n' + raw_}, {'raw': '[결과:muse] i1\n막힘 ' + raw_}):
+    ok(f'이번 물음의 답이 아니거나 막힌 답은 답 없음 {k_}'[:60], not an_(**k_))
+r_ = lambda x, w=None: {'account': 'a1', 'result': x, 'target': [{'ticker': t, 'pct': y} for t, y in (w or {}).items()]}      # noqa: E731
+ok('바꾸자는 의견을 보류로 정하면 다른 의견으로 적음', W.apart(r_('바꿈', {'AAA': 100}), r_('보류')) and not W.apart(r_('보류'), r_('보류')))
+Lz = tempfile.mkdtemp()
+dz_ = {'accounts': [{**r_('그대로'), 'means': 'm', 'why': 'w'}], 'heard': [{'who': '뮤즈'}, {'who': '뮤즈'}]}
+ok('처음 의견 파일이 없거나 같은 AI가 두 번 적히면 멈춤', len(W.unsaid(Lz, {'key': 'k'}, dz_)) == 2, W.unsaid(Lz, {'key': 'k'}, dz_))
 print(f'신호와 회의 시험 {len(N)}개 통과')

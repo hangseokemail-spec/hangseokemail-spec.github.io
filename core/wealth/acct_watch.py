@@ -443,6 +443,9 @@ def scouted(L, accounts, now):
                          'texts': {c: (s['rows'][n['t']].get('words') or {}).get(c) for c in ('n', 'surged', 'bull', 'bear')}} for n in x['names'][:SCOUT_N]]
                 out[a] = {'why': x['name'], 'names': rows, 'held': (s.get('held') or {}).get(k) or {}}
         kr = s.get('etf') or {}
+        mine = [A.own_qty(L, a) for a in sorted(set(accounts) & set(KR_ACCTS))]
+        if kr.get('held') and None not in mine:      # 회의에 부르지 않은 계좌가 가진 ETF를 섞지 않음
+            kr = {**kr, 'held': {t: v for t, v in kr['held'].items() if any(t in x for x in mine)}}
         for a in set(accounts) & set(KR_ACCTS):
             if kr.get('names'):
                 out[a] = {'why': kr['name'], 'note': kr['note'], 'names': kr['names'], 'held': kr['held'], **({'mix': kr['mix']} if a == 'a9' else {})}
@@ -642,9 +645,9 @@ def fable_seat(L, m):
 
 
 def apart(o, x):
-    """한 자리의 답 o가 결정 x와 다른가: 바꿀지 말지가 다르거나, 둘 다 바꾸자는데 어느 종목이든 비중이 열 포인트 넘게 다르거나 한쪽에만 있음."""
+    """한 자리의 답 o가 결정 x와 다른가: 바꿀지 말지가 다르거나, 둘 다 바꾸자는데 어느 종목이든 비중이 열 포인트 이상 다르거나 한쪽에만 있음."""
     if x['result'] == '보류' or o['result'] == '보류':
-        return x['result'] != '보류'
+        return x['result'] != o['result']
     if (o['result'] in CHANGE) != (x['result'] in CHANGE):
         return True
     if x['result'] not in CHANGE:
@@ -665,7 +668,11 @@ def unsaid(L, m, dec):
                 bad.append(f'{i}번째 계좌: {who}의 의견이 결정과 다른데 split에 없음')
         if (o := first.get(x['account'])) and apart(o, x) and len(str(x.get('turned') or '').strip()) < 15:
             bad.append(f'{i}번째 계좌: Fable이 처음 의견을 바꾼 이유(turned)가 없음')
+    if not all(x['account'] in first for x in dec['accounts']):
+        bad.append('Fable의 처음 의견(first_fable.json)을 읽지 못함')
     said_ = {str(h.get('who')): h for h in dec.get('heard') or [] if isinstance(h, dict)} if isinstance(dec.get('heard') or [], list) else {}
+    if isinstance(dec.get('heard'), list) and len(said_) != len(dec['heard']):
+        bad.append('참고 의견(heard)에 같은 AI가 두 번 있거나 모양이 다름')
     for v in (B.load(p(L, 'meet', m['key'], 'outside.json'), {}) or {}).values():
         h = said_.get(v['name']) or {}
         if v['state'] == '답함' and not (h.get('took') in TOOK and all(len(str(h.get(k) or '').strip()) >= 10 for k in ('say', 'why'))):
@@ -723,10 +730,11 @@ def advance(L, hub, m, now, live=False):
         f = fable_seat(L, m)
         if isinstance(f, str):      # 틀린 모양으로 쓴 의견은 버리고 다시 쓰게 함. 다른 의견은 아직 아무에게도 보이지 않음
             return stop(L, hub, m, [f], now, B.load(d('seat_fable.json')), 'seat_fable.json')
-        got = O.heard(L, hub, f'wealth/acct/meet/{key}', m.get('out') or {}, now)
+        got = O.heard(L, hub, f'wealth/acct/meet/{key}', m.get('out') or {}, now, ts(m['at']))
         if not a or not n or not f or m.get('out') and O.wait(got, ts(m['at']), now):
             return m['step']
-        B.write(d('first_fable.json'), f, mode=0o644)      # 다른 의견을 보기 전의 의견을 굳힘
+        if not B.load(d('first_fable.json')):      # 다른 의견을 보기 전의 의견을 굳힘. 멈췄다 다시 돌아도 처음 것을 덮지 않음
+            B.write(d('first_fable.json'), f, mode=0o644)
         B.write(d('outside.json'), got, mode=0o644)
         B.write(d('seat_astra.json'), a, mode=0o644)
         B.write(d('seat_neon.json'), n, mode=0o644)
@@ -921,7 +929,7 @@ def renew(L, hub, fetch):
             if miss:
                 halt = NOT_READ
                 B.alarm(hub, '계좌별추천-못읽음', '실적이나 대세 협의체의 답을 읽지 못해 매수 안내를 모두 멈춤: ' + ', '.join(miss), 'core/share의 facts.json·board.json을 새로 만드는 서버 작업(share-facts 등)을 확인', None)
-            key, s = scan(L, hub, ctx['now'], fetch, ctx, facts or {}, board or {}, inside), tick(L, hub)
+            key, s = scan(L, hub, ctx['now'], fetch, ctx, facts or {}, board or {}, inside), [] if miss else tick(L, hub)      # 실적이나 대세를 읽지 못한 동안에는 회의를 확정하지 않고 다음 실행에서 이어감
             if gate and any('신호로 옮기지 못함' in str(x) for x in (B.load(p(L, 'status.json'), {}) or {}).get('bad') or []):      # 원천은 읽었는데 신호로 옮기다 깨짐
                 halt = NOT_READ
         except Exception as e:  # noqa: BLE001 소식을 확인하지 못했으면 앞 화면을 남기지 않고 멈춘 화면을 냄
