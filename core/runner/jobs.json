@@ -327,6 +327,35 @@
    "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
+   "name": "dangol-put",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 단골집 자료를 놓음",
+   "cmd": [
+    "mkdir -p /srv/seoks/state/radar-data/dangol && for f in shelf vault; do python3 -m json.tool docs/dangol/$f.json /dev/null && cp docs/dangol/$f.json /srv/seoks/state/radar-data/dangol/$f.json.tmp && mv /srv/seoks/state/radar-data/dangol/$f.json.tmp /srv/seoks/state/radar-data/dangol/$f.json || exit 1; done; echo 놓음"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "docs/dangol/shelf.json",
+      "docs/dangol/vault.json"
+     ]
+    }
+   ],
+   "cron": [
+    "24 * * * *"
+   ],
+   "mem_mb": 30,
+   "timeout_min": 2,
+   "late_ok_min": 60,
+   "note": "12/25 단골집: 비공개 장부 docs/dangol의 서가 자료를 잠금 서버(qa_api /radar/dangol) 자료 폴더에 놓기만",
+   "own_clone": "map",
+   "own_why": "finance-map-put과 같은 까닭(공용 사본 잠금을 기다리지 않게)"
+  },
+  {
    "name": "bridge-model",
    "enabled": false,
    "off_note": "2026-12-02 10:00 선생님 결정으로 협의체 모델 둘(m1·m2) 은퇴 — 체결 엔진을 끔(기록은 core/model/에 남김). 모델 포트폴리오는 규칙 모델 셋(bridge-target)",
