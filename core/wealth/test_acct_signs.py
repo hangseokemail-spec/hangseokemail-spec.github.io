@@ -88,7 +88,7 @@ q_ = news(item())
 q_['a1|news:n1']['state'] = '끝'
 ok('엇갈리는 소문만 붙으면 새로 열지 않고, 그 뒤 새 사실은 엶', not wait(news(item(rev=2, doubt='부인하는 글'), q=q_)) and wait(news(item(rev=3, doubt='부인하는 글'), q=q_)) == {'news:n1': 'now'})
 q_['a1|news:n1']['state'] = '끝'
-q_['a1|news:n1'].update(state='끝', val=news(item(rev=3))['a1|news:n1']['val'], past=[])
+q_['a1|news:n1'].update(state='끝', val=news(item(rev=3))['a1|news:n1']['val'], runs=[])
 ok('소문과 새 사실이 함께 붙으면 엶', wait(news(item(rev=4, doubt='ㄱ', line='두 번째 고객도 떠남'), q=q_)) == {'news:n1': 'now'})
 q_['a1|news:n1']['state'] = '끝'
 ok('추천을 정한 회의가 본 새 판은 다시 열지 않음', not wait(news(item(rev=9, first_at='2026-12-10T08:00:00+09:00', at='2026-12-10T08:00:00+09:00'), q=q_)))
@@ -173,6 +173,19 @@ for i_ in range(4):      # 같은 소식의 새 판이 되풀이됨. 회의가 �
     ok(f'같은 소식의 새 판도 이레에 두 번까지만 바로 ({i_})', wait(q_) == {'news:n1': 'now' if i_ < 2 else 'week'}, q_)
     q_['a1|news:n1']['state'] = '끝'
 ok('stories가 아예 없으면 못 읽은 것', S.news_bad({'made': NOW.isoformat()}, NOW))
+# 실제 회의가 끝난 소식(settle이 past에 회의 이름을 적음)에 새 판이 와도 이레 제한이 그대로 돌아감
+with tempfile.TemporaryDirectory() as d_:
+    q_ = {}
+    for i_ in range(3):
+        t_ = NOW + dt.timedelta(hours=6 * i_)
+        S.news(q_, 'a1', {'AAA'}, {'stories': [{'id': 'n1', 'on': ['AAA'], 'first_at': t_.isoformat(), 'at': t_.isoformat(), 'line': f'소식 {i_}', 'big': '바로', 'sure': '확인', 'checked': True, 'rev': i_}]}, NOW - dt.timedelta(days=1), t_, W.put, say)
+        ok(f'회의가 끝난 소식의 새 판 {i_}', wait(q_) == {'news:n1': 'now' if i_ < 2 else 'week'}, q_)
+        k_ = t_.strftime('%Y%m%d-%H%M%S') if i_ else '2026-W53'
+        A.B.write(W.p(d_, 'meet', k_, 'ask.json'), {'key': k_, 'at': t_.isoformat(), 'accounts': ['a1'], 'signals': [{**q_['a1|news:n1']['sig'], 'accounts': ['a1']}]})
+        A.B.write(W.p(d_, 'meet', k_, 'applied.json'), {'at': t_.isoformat(), 'results': {'a1': '그대로'}})
+        W.settle(d_, q_, {}, d_, t_)
+        ok('회의가 끝나면 소식도 끝', q_['a1|news:n1']['state'] == '끝' and q_['a1|news:n1']['past'] == [k_], q_)
+
 # 만드는 쪽(core/share/news.py)이 실제로 적은 파일을 그대로 읽는다 — 칸 이름이 어긋나면 여기서 걸림
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'share'))
 import test_news as TN  # noqa: E402

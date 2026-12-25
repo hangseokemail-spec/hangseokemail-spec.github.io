@@ -43,10 +43,10 @@ def _memo(q, k, val, now):
 
 
 def lately(q, a, t, now, but='', days=SAME_D):
-    """이 계좌에서 그 회사의 글 소식으로 요 며칠 바로 연 횟수(실적·보유 같은 다른 신호와, but에 적은 그 소식의 아직 답하지 않은 판은 세지 않음). past = 같은 소식의 앞 판으로 바로 열었던 때들."""
+    """이 계좌에서 그 회사의 글 소식으로 요 며칠 바로 연 횟수(실적·보유 같은 다른 신호와, but에 적은 그 소식의 아직 답하지 않은 판은 세지 않음). runs = 같은 소식의 앞 판으로 바로 열었던 때들."""
     near = lambda s: dt.timedelta() <= now - ts(s) <= dt.timedelta(days=days)      # noqa: E731
     mine = [(k, e) for k, e in q.items() if k.startswith(a + '|news:') and (e.get('sig') or {}).get('t') == t]
-    return sum(near(s) for _, e in mine for s in e.get('past') or []) + sum(e.get('when') == 'now' and not (k == but and e['state'] != '끝') and near(e['found']) for k, e in mine)
+    return sum(near(s) for _, e in mine for s in e.get('runs') or []) + sum(e.get('when') == 'now' and not (k == but and e['state'] != '끝') and near(e['found']) for k, e in mine)
 
 
 def ruled(moves):
@@ -143,7 +143,7 @@ def news(q, a, names, box, cut, now, put, say):
         src = next((s.get('url') for s in x.get('src') or [] if isinstance(s, dict) and s.get('url')), '')
         put(q, a, key, 'now' if fast else 'week', val, say('바꿀 신호', line if sure else f'확인되지 않은 소식: {line}', src=src, t=t), now, first <= cut and seen <= cut)
         if e and q[me] is not e and e.get('sig'):      # 답한 소식의 새 판. 앞 판으로 바로 열었던 때를 이어 적어 이레 두 번을 넘지 않게
-            q[me]['past'] = [s for s in e.get('past') or [] if now - ts(s) <= dt.timedelta(days=SAME_D)] + ([e['found']] if e['when'] == 'now' and e['state'] == '끝' else [])
+            q[me]['runs'] = [s for s in [*(e.get('runs') or []), *([e['found']] if e['when'] == 'now' and e['state'] == '끝' else [])] if now - ts(s) <= dt.timedelta(days=SAME_D)]      # 끝난 회의 이름을 적는 past(acct_watch.settle)와 다른 칸
 
 
 def news_bad(box, now):

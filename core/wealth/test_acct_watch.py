@@ -245,6 +245,7 @@ ok('막힌 판단이 있으면 보류로 보이고 안내를 멈춤', v['rec']['
 os.remove(f'{L}/wealth/judgments/a1/20270112-1700.json')
 A.sync(L, H, at(12, 17))
 v = A.build(L, B.HUB, now=at(12, 17), bars=ctx(L, at(12, 17))['bars'])['accounts']['a1']
+ok('회의를 연 때의 보유가 추천과 함께 적힘', A.lines(L, 'log.jsonl')[-1].get('meet') and A.lines(L, 'log.jsonl')[-1]['own'] == B.load(W.p(L, 'meet', A.lines(L, 'log.jsonl')[-1]['meet'], 'ask.json'))['own']['a1'], A.lines(L, 'log.jsonl')[-1])
 ok('화면에 바뀐 이유가 나옴', v['changes'][0]['result'] == '바꿈' and v['changes'][0]['cause']['line'] == '매출 전망을 낮춤' and v['rec']['state'] == '추천' and v['rec']['cash'] == 30.0, v['rec'])
 
 E2 = earn('BBB', '2027-01-12', at(13, 8), revenue=100.0)

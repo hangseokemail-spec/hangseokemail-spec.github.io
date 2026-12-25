@@ -464,7 +464,7 @@ def open_meeting(L, hub, key, accounts, sig, now, ctx, bad, week=None, weekly=()
     for w, rid in ids.items():
         request(L, rid, w, q)
     at = now.isoformat(timespec='seconds')
-    B.write(p(L, 'meet', key, 'ask.json'), {'key': key, 'at': at, 'cut': at, 'step': '의견', 'since': at, 'asked': dict.fromkeys(ids, at), 'old': {}, 'again': {}, 'accounts': accounts, 'signals': sig, 'sha': sha, 'fp': fp, 'rec_n': rec_n, 'ids': ids, **({'week': week, 'weekly': list(weekly)} if week else {})}, mode=0o644)
+    B.write(p(L, 'meet', key, 'ask.json'), {'key': key, 'at': at, 'cut': at, 'step': '의견', 'since': at, 'asked': dict.fromkeys(ids, at), 'old': {}, 'again': {}, 'accounts': accounts, 'signals': sig, 'sha': sha, 'fp': fp, 'own': {a: A.own_qty(L, a) for a in accounts}, 'rec_n': rec_n, 'ids': ids, **({'week': week, 'weekly': list(weekly)} if week else {})}, mode=0o644)
     return key
 
 
