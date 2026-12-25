@@ -54,9 +54,10 @@ SHOW_H = 6.5              # 사도 된다고 보여 드린 때부터 장이 끝�
 OLD_H = 5      # 화면 자료의 만든 때가 이보다 오래되면 화면이 매수 안내를 감춤(시간)
 BAND_MIN = 3.0             # 우연의 폭은 아무리 좁아도 이만큼(%) — 환율 시각·가격 어림 같은 셈의 오차
 UNBOUGHT_D = 5             # 사는 날 뒤 이만큼의 거래일이 지나도 보유가 비어 있으면 그 추천은 사지 않으신 것
-SAY_HEAD = 18
+SAY_SHORT = 25            # 이보다 짧은 글에 그런 말이 있으면 의견이 아님. 긴 글은 첫머리가 그 말일 때만
 WAIT_FOR = '네온'          # 이 자리의 의견만 나중에 받을 수 있음(12/25 석스님: 추천을 하루 먼저 보고 판단하심). 받을 때까지 '잠정'이고 매수 안내는 열지 않음
-NO_SAY = r'불참|빠짐(?!없)|못 부|못 불|응답 ?없|답 ?없|미응답|(?:답|답변|응답|참석|의견을 낼) ?할? 수 (?:없|가 없)|(?:답|답변|응답|참석)하지 (?:못|않)|한도(?:에 걸|를 다|가 다|로 (?:못|답))|대기 ?중(?=\s*(?:$|[.,(]))|(?:답|답변|의견)[을를]? ?(?:아직 )?(?:받지 못|못 받|듣지 못|못 들)'      # 첫머리에 있으면 의견을 내지 않은 것
+NO_SAY = (r'불참|빠짐(?!없)|못 부|못 불|미응답|응답 ?없|(?:답변?|응답|회신|의견)[이은을도]? ?(?:아직 )?(?:없(?!는|이)|오지 않|받지 못|못 받|듣지 못|못 들|대기|기다리)|(?:답변?|응답|참석|의견을 낼) ?할? 수 (?:없|가 없)'
+          r'|(?:답변?|응답|참석)하지 (?:못|않)|한도(?:에 걸|를 다|가 다|로 (?:못|답))|대기 ?중')      # 의견을 내지 않았다는 말
 GRADES = ('변화', '해자', '실적', '주가')
 MUST = ('years', 'fall', 'scope')      # 이 가운데 아직 여쭙지 않은 것이 있으면 추천은 '임시'로 표시
 NEED = ('goal', 'years', 'fall', 'products')      # 목적에 이 항목이 비어 있으면 추천을 기록하지 않음
@@ -568,22 +569,29 @@ def why_errors(t, y):
 
 
 def spoke(x):
-    """의견을 실제로 말했나 — 글이어야 하고, 뜻이 있는 글자가 두 자는 있어야 하고, 첫머리에 답하지 못했다는 말이 없어야 한다. 긴 의견의 본문에 나오는 같은 말은 보지 않는다."""
-    return isinstance(x, str) and len(re.findall(r'[가-힣A-Za-z]', x)) >= 2 and not re.search(NO_SAY, x.strip()[:SAY_HEAD])
+    """의견을 실제로 말했나 — 글이어야 하고, 뜻이 있는 글자가 두 자는 있어야 하고, 답하지 못했다는 말로 시작하지 않아야 한다. 찬성·반대로 시작하면 뒤에 무슨 말이 나와도 의견이다. 받았는지는 글이 아니라 answered로 가린다."""
+    if not isinstance(x, str) or len(re.findall(r'[가-힣A-Za-z]', x)) < 2:
+        return False
+    x = x.strip()
+    return bool(re.match(r'(조건부 ?)?(찬성|반대|동의)', x)) or not re.search(NO_SAY, x) if len(x) <= SAY_SHORT else not re.match(r'(?:(?:현재|아직|이번에는?|네온[은이]?|아스트라[는가]?|위원[은이]?)[ ,:]*)*(?:' + NO_SAY + r')(?!한|던|는|했던)', x)
 
 
 def seat_rows(j, who):
     """그 위원의 줄들. 자리(seat)와 모델(model)을 함께 보고, 두 위원의 이름이 섞인 줄은 누구의 것도 아니다 — 한 줄로 두 자리를 채우지 못하게."""
     name = {'아스트라': r'아스트라|astra|gpt', '네온': r'네온|neon|제미나이|gemini'}
     hit = lambda c, k: re.search(name[k], f"{c.get('seat')} {c.get('model')}", re.I)      # noqa: E731
-    return [c for c in j.get('council') or [] if isinstance(c, dict) and hit(c, who) and not any(hit(c, k) for k in name if k != who)]
+    own = lambda c: re.search(name[who], str(c.get('model')), re.I) or j.get('meet') is None and who == '아스트라' and not str(c.get('model') or '').strip()      # noqa: E731 자리 이름만 네온이고 다른 모델이 답한 줄은 네온이 아님
+    return [c for c in j.get('council') or [] if isinstance(c, dict) and hit(c, who) and own(c) and not re.search(r'claude|opus|sonnet|fable|클로드|오퍼스|페이블', str(c.get('model')), re.I) and not any(hit(c, k) for k in name if k != who)]
+
+
+ANSWER_D = 5      # 회의 밖 판단에 쓸 수 있는 답의 나이(일)
 
 
 def answered(c, j):
-    """회의 밖 판단에서 답을 실제로 받았나 — 받은 때(answered)가 시각으로 적혀 있고 판단한 때(at)보다 늦지 않아야 한다. 글의 말투로는 받았는지 다 가릴 수 없다(12/25 아스트라)."""
+    """회의 밖 판단에서 답을 실제로 받았나 — 받은 때(answered)가 시각으로 적혀 있고 판단한 때(at)보다 늦지 않고 ANSWER_D일 안이어야 한다. 글의 말투로는 받았는지 다 가릴 수 없다(12/25 아스트라)."""
     try:
         t = dt.datetime.fromisoformat(c['answered'])
-        return t.tzinfo is not None and t <= D.ts_of(j['at'])
+        return t.tzinfo is not None and dt.timedelta() <= D.ts_of(j['at']) - t <= dt.timedelta(days=ANSWER_D)
     except (KeyError, TypeError, ValueError, AttributeError):
         return False
 
@@ -594,8 +602,11 @@ def seats_errors(j):
     who = str(j.get('judge') or '')
     if not re.search(r'fable|페이블', who, re.I) or re.search(r'\bnot\b|아님|아닌|빠짐|불참|없', who, re.I):
         bad.append('Fable이 정한 판단이 아님')
-    if not any(spoke(c.get('verdict')) for c in seat_rows(j, '아스트라')):
+    astra = [c for c in seat_rows(j, '아스트라') if spoke(c.get('verdict'))]
+    if not astra:
         bad.append('아스트라 의견이 없음')
+    elif j.get('meet') is None and not any(answered(c, j) for c in astra):
+        bad.append('아스트라의 답을 받은 때(answered)가 없거나 판단한 때와 맞지 않음')
     neon, wait = [c for c in seat_rows(j, '네온') if spoke(c.get('verdict'))], j.get('pending')
     if j.get('meet') is not None:      # 회의의 줄은 코드가 위원이 낸 답 파일에서 옮겨 적은 것
         if not neon:
@@ -609,7 +620,7 @@ def seats_errors(j):
     elif not neon and not wait:
         bad.append(f"네온의 의견이 없음(아직 기다리는 중이면 pending에 '{WAIT_FOR}'을 적어 잠정으로 기록함)")
     elif neon and not any(answered(c, j) for c in neon):
-        bad.append('네온의 답을 받은 때(answered)가 없거나 판단한 때보다 늦음')
+        bad.append('네온의 답을 받은 때(answered)가 없거나 판단한 때와 맞지 않음')
     return bad
 
 
@@ -920,6 +931,9 @@ def source_errors(L, a, jid, j, log, opened, kind='us', now=None):
         return ['살 수 있는 첫 장보다 늦은 날을 고른 이유(--day-why)가 없음'], None, None
     if str(j.get('fp') or '') != held_now(L, a)[0]:
         return ['판단할 때 본 보유(fp)와 지금 보유가 다름 — 지금 보유로 다시 정해야 함'], None, None
+    wait = next((r for r in reversed(log) if r['account'] == a), {})
+    if wait.get('pending') and not j.get('pending') and not any(answered(c, j) and D.ts_of(c['answered']) > D.ts_of(wait['logged']) for c in seat_rows(j, wait['pending'])):      # 잠정을 확정하는 답은 그 잠정보다 뒤에 온 것이어야 함
+        return [f"{wait['pending']}의 답이 잠정 추천을 기록한 때보다 앞섬 — 이번 추천을 보고 한 답이 아님"], None, None
     hold = ((B.load(pj(L, 'queue.json'), {}) or {}).get('items') or {}).get(f'{a}|hold') or {}
     if hold.get('state') == '대기' and ['hold', hold['sig']['vid']] not in (ok.get('saw') or []):      # 새 추천이 기록되면 앞 추천에 견준 보유 변화는 끝나므로, 읽고 정한 것만
         return ['협의체가 읽지 않은 보유 변화가 기다리고 있음'], None, None
@@ -1940,6 +1954,8 @@ def main():
             j = B.load(os.path.join(L, 'wealth', 'judgments', a.jid or ''))
             if not isinstance(j, dict) or shape(j) or len(a.why.strip()) < 10 or str(j.get('account')) != (a.jid or '').split('/')[0]:
                 sys.exit('그 계좌의 읽을 수 있는 판단 파일(--jid 계좌/파일.json)과 어느 협의체가 왜 정했는지(--why)가 있어야 함')
+            if any(r['jid'] == a.jid and r['jsha'] != digest(j) for r in read_log(L)[0]):      # 같은 내용에 읽은 소식(saw)만 더하는 것은 됨
+                sys.exit('이미 추천으로 기록된 판단 파일임. 고친 내용은 새 이름의 파일로 써서 다시 넣어야 읽힘')
             wait = waiting(L, str(j['account']), j.get('at'))
             saw = {x.strip() for x in a.saw.split(',') if x.strip()} - {'none'}
             if wait and not a.saw.strip() or saw - {tag(e) for e in wait} or saw and len(a.saw_why.strip()) < 10:

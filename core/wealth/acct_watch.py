@@ -119,6 +119,16 @@ def held_of(log, now):
     return out
 
 
+def first_seen(q, a, days, now):
+    """지수의 그날 종가를 처음 받은 때 → 함수(날) = 때 또는 None(이 기록을 시작하기 전부터 있던 날). 종가가 늦게 와 회의가 못 본 신호를 '이미 본 것'으로 넘기지 않게."""
+    k = f'{a}|seen:spx'
+    was = (q.get(k) or {}).get('val')
+    val = {x: (was.get(x, B.stamp(now)) if isinstance(was, dict) else '') for x in sorted(days)[-SPX_KEEP:]}
+    if was != val:
+        S._memo(q, k, val, now)
+    return lambda x: ts(val[x]) if val.get(x) else None
+
+
 def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=(), pledges=()):
     """새 소식을 찾아 줄 q에 세운다 (시세가 빠져 급락을 확인하지 못한 종목은 A.missed가 찾고 화면이 멈춘다)"""
     held, nm, inside = {}, ctx['names'], A.full(inside)      # 일부만 읽힌 명단으로 '빠졌다'고 하지 않게
@@ -139,6 +149,8 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
             old = ts(f['in_at']) <= cut or f['day'] < (cut - dt.timedelta(days=7)).date().isoformat()
             v = val['v']
             put(q, a, f['id'], 'now' if earn else 'week', val, say('실적' if earn else '매크로', F.words(f) + (f' ({what})' if what else ''), f"{v['rev_yoy']:+g}%" if earn and v.get('rev_yoy') is not None else '', f.get('url') or '', f['on'] if earn else None), now, old)
+    spx = {a: first_seen(q, a, ctx['ma'], now) for a, r in recs.items() if r['market'] == 'US'} if ctx['ma'] else {}
+    knew = lambda a, day: A.close_at(day, 'US') <= cut_of(recs[a]) and not (a in spx and (at := spx[a](day)) and at > cut_of(recs[a]))      # noqa: E731 회의가 그 종가를 봤나
     sw = A.risk_off(ctx['ma'])
     if sw:
         day, on = sw[-1]
@@ -148,14 +160,14 @@ def signals(q, now, facts, recs, ctx, purpose, board, inside, mine=None, busy=()
                 continue
             if r['market'] == 'US':      # 꺼짐은 그 신호로 현금을 남긴 계좌에만 뜻이 있음
                 put(q, a, 'cash30', 'now', [day, on], say('시장 국면', 'S&P 500의 한 주 마지막 종가와 50일선이 2주 연속 200일선 아래입니다. 현금을 30%로 늘릴지 정합니다.', day) if on else say('시장 국면', 'S&P 500의 한 주 마지막 종가가 2주 연속 200일선 위입니다. 현금을 다시 주식으로 채울지 정합니다.', day) if r.get('cash_kind') == '대세 하락' else None,
-                    now, A.close_at(day, 'US') <= cut_of(r))
+                    now, knew(a, day))
     under = A.under200(ctx['ma'])
     if under:
         day, on = under[-1]
         for a, r in recs.items():
             e = q.get(f'{a}|spx200')
             if not (e and e['val'][1] == on and not any(o != on and x > e['val'][0] for x, o in under)):      # cash30과 같은 까닭
-                put(q, a, 'spx200', 'now', [day, on], say('시장 국면', 'S&P 500이 이틀 연속 200일선 아래에서 마감했습니다. 새로 사는 것을 멈추고 이대로 살지 다시 정합니다. 가진 종목을 팔라는 뜻은 아닙니다.', day) if on else None, now, A.close_at(day, 'US') <= cut_of(r))
+                put(q, a, 'spx200', 'now', [day, on], say('시장 국면', 'S&P 500이 이틀 연속 200일선 아래에서 마감했습니다. 새로 사는 것을 멈추고 이대로 살지 다시 정합니다. 가진 종목을 팔라는 뜻은 아닙니다.', day) if on else None, now, knew(a, day))
     for t, accts in held.items():
         mk = 'KR' if D.is_kr(t) else 'US'
         if inside and mk == 'US' and t not in PC.ETF_LIKE | A.US_ETF:
@@ -424,6 +436,7 @@ RULES = """석스님 기준(어기면 반영되지 않는다)
 - 바꾸거나 첫 추천이면 이유는 이 계좌의 목표에 견줘 왜 필요한지부터 적는다."""
 
 
+SPX_KEEP = 10      # 지수 종가를 처음 받은 때를 이만큼(거래일)만 적어 둠
 SCOUT_N, SCOUT_H = 15, 50      # 계좌마다 붙일 후보 수 · 명단이 이보다(시간) 오래되면 붙이지 않음(매일 09:30에 새로 만듦)
 
 
@@ -503,10 +516,12 @@ def answer(L, rid, who, sha, want, step):
     j = B.load(os.path.join(L, 'wealth', 'council-out', f'{rid}.{who}.json'))
     if not isinstance(j, dict) or j.get('id') not in (None, rid):
         return None
+    came = str(j.get('at') or '')
     for box in ('result', 'data'):
         if box in j and not j.get('accounts'):
             j = PC._parse(j[box]) or j
-    return seat(j, sha, want, step)
+    a = seat(j, sha, want, step)
+    return a and {**a, **({'got': came} if came else {})}      # got = 통로가 답을 받은 때
 
 
 def seat(j, sha, want, step, more=()):
@@ -647,6 +662,17 @@ def said(L, m, sha, want, who='gpt'):
     return None
 
 
+def after(f, got):
+    """Fable의 첫 의견이 다른 답이 들어온 뒤에 적혔나 → 먼저 온 자리의 이름들. 서로 보지 않기로 한 것은 지시문뿐이라, 볼 수 있었던 때를 기록에 남긴다. got = {이름: 답을 받은 때}. 때를 모르면 그 이름도 넣는다."""
+    def t(x):
+        try:
+            return ts(x)
+        except ValueError:
+            return None
+    mine = t(f.get('at'))
+    return sorted(k for k, x in got.items() if not mine or not t(x) or t(x) <= mine)
+
+
 def fable_seat(L, m):
     """Fable이 다른 의견을 보기 전에 적은 의견 → {accounts, sha, by, at}, 아직 없으면 None, 받을 수 없으면 이유(글)."""
     f = p(L, 'meet', m['key'], 'seat_fable.json')
@@ -753,6 +779,9 @@ def advance(L, hub, m, now, live=False):
         got = O.heard(L, hub, f'wealth/acct/meet/{key}', m.get('out') or {}, now, ts(m['at']))
         if not a or not n or not f or m.get('out') and O.wait(got, ts(m['at']), now):
             return m['step']
+        came = {'아스트라': a.get('got'), '네온': n.get('got'), **{x['name']: x['at'] for x in got.values() if x['state'] == '답함' and x['name'] != '그록'}}
+        if late := after(f, came):
+            f = {**f, 'late': '다른 답이 온 뒤에 적음: ' + ', '.join(late)}
         if not B.load(d('first_fable.json')):      # 다른 의견을 보기 전의 의견을 굳힘. 멈췄다 다시 돌아도 처음 것을 덮지 않음
             B.write(d('first_fable.json'), f, mode=0o644)
         B.write(d('outside.json'), got, mode=0o644)
@@ -837,10 +866,11 @@ def skeleton(L, m, x, now, heard=None):
     of = lambda n: next((y for y in (B.load(p(L, 'meet', m['key'], n), {}) or {}).get('accounts') or [] if y.get('account') == x['account']), {})   # noqa: E731
     back, first, neon, own = of('review.json') or of('seat_astra.json'), of('seat_astra.json'), of('seat_neon.json'), of('first_fable.json')
     who = (B.load(p(L, 'meet', m['key'], 'seat_neon.json'), {}) or {}).get('instead')
+    late = (B.load(p(L, 'meet', m['key'], 'first_fable.json'), {}) or {}).get('late')
     return {'at': B.stamp(now), 'account': x['account'], 'judge': 'Claude Fable', 'meet': m['key'], 'target': x['target'], 'cause': {**(x.get('cause') or {}), 'means': x['means']},
             'fit': x.get('fit') or {}, 'stocks': x.get('stocks') or [], 'split': x.get('split') or [], 'why_all': [], 'chair': x['why'], 'confidence': x.get('confidence'), **{k: x[k] for k in ORDER if x.get(k)}, **seen_review(m, x),
             'council': [{'seat': 1, 'model': '아스트라', 'verdict': ' '.join(str(back[k]) for k in ('ok', 'against', 'why') if back.get(k)), 'p_not_hold': first.get('p_not_hold') or {}},
-                        {'seat': 2, 'model': f'{who}(네온 대신)' if who else '네온', 'verdict': ' '.join(str(neon[k]) for k in ('result', 'why') if neon.get(k)), 'p_not_hold': neon.get('p_not_hold') or {}}, {'seat': 3, 'model': 'Fable', 'verdict': x['why'], **({'first': ' '.join(str(own[k]) for k in ('result', 'why') if own.get(k)), 'turned': str(x.get('turned') or '')} if own else {})}],
+                        {'seat': 2, 'model': f'{who}(네온 대신)' if who else '네온', 'verdict': ' '.join(str(neon[k]) for k in ('result', 'why') if neon.get(k)), 'p_not_hold': neon.get('p_not_hold') or {}}, {'seat': 3, 'model': 'Fable', 'verdict': x['why'], **({'first': ' '.join(str(own[k]) for k in ('result', 'why') if own.get(k)), 'turned': str(x.get('turned') or ''), **({'late': late} if late else {})} if own else {})}],
             'heard': [{'who': v['name'], 'state': v['state'], **{k: h.get(k) for k in ('say', 'took', 'why') if h.get(k)}} for v in (B.load(p(L, 'meet', m['key'], 'outside.json'), {}) or {}).values() for h in [next((h for h in heard or [] if h.get('who') == v['name']), {})]]}
 
 

@@ -52,7 +52,7 @@ def world(open_=True):
     wr(L, 'wealth/db/accounts.json', {'accounts': [{'id': 'a1'}, {'id': 'a2'}]})
     wr(L, 'wealth/db/holdings.json', {'accounts': {k: {'holdings': [{'ticker': 'AAA', 'qty': 1, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 1000}} for k in acc}})
     wr(L, 'wealth/db/daily/2027-01-02.json', {'date': '2027-01-02', 'accounts': {}})
-    j = {'at': at(4, 12).isoformat(), 'judge': 'Claude Fable', 'council': [{'seat': '아스트라', 'verdict': '찬성'}, {'seat': '네온', 'verdict': '찬성', 'answered': at(4, 11).isoformat()}], 'target': [{'ticker': t, 'pct': 20, 'fit': FIT} for t in W5], 'stocks': [why(t) for t in W5]}
+    j = {'at': at(4, 12).isoformat(), 'judge': 'Claude Fable', 'council': [{'seat': '아스트라', 'model': '아스트라', 'verdict': '찬성', 'answered': at(4, 11).isoformat()}, {'seat': '네온', 'model': '네온', 'verdict': '찬성', 'answered': at(4, 11).isoformat()}], 'target': [{'ticker': t, 'pct': 20, 'fit': FIT} for t in W5], 'stocks': [why(t) for t in W5]}
     r = {'n': 1, 'jsha': A.digest(j), 'id': 'a1-x', 'account': 'a1', 'logged': at(4, 12).isoformat(), 'jid': 'a1/20270104-1200.json', 'market': 'US', 'buy_day': '2027-01-04', 'rows': [{'t': t, 'w': 20} for t in W5], 'cause': {'kind': '첫 추천', 'line': ''}, 'prev': ''}
     r['sha'] = A.sha(r)
     B.append_jsonl(os.path.join(L, 'wealth/acct/log.jsonl'), r)
@@ -150,7 +150,7 @@ B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [], 'c
 scan(L1, H1, T0)
 B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': 'FFF', 'qty': 1, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 0}}}})
 scan(L1, H1, at(12, 9, 5))
-ok('회의 문이 닫혀 있으면 새 신호가 줄에 서지 않아 매수 안내도 그대로', not any('hold' in k or 'seen:' in k for k in B.load(W.p(L1, 'queue.json'))['items']))
+ok('회의 문이 닫혀 있으면 새 신호가 줄에 서지 않아 매수 안내도 그대로', not any('hold' in k or '|seen:' in k and not k.endswith('|seen:spx') for k in B.load(W.p(L1, 'queue.json'))['items']))
 L1, H1 = world()
 own1 = lambda **v: B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': t, 'qty': n, 'avg': 10, 'cur': 'USD'} for t, n in v.items()], 'cash': {'KRW': 0}}}})   # noqa: E731
 own1(**dict.fromkeys(W5, 1))
@@ -807,4 +807,15 @@ ok('바꾸자는 의견을 보류로 정하면 다른 의견으로 적음', W.ap
 Lz = tempfile.mkdtemp()
 dz_ = {'accounts': [{**r_('그대로'), 'means': 'm', 'why': 'w'}], 'heard': [{'who': '뮤즈'}, {'who': '뮤즈'}]}
 ok('처음 의견 파일이 없거나 같은 AI가 두 번 적히면 멈춤', len(W.unsaid(Lz, {'key': 'k'}, dz_)) == 2, W.unsaid(Lz, {'key': 'k'}, dz_))
+rl_ = {'a1': {**A.lines(L, 'log.jsonl')[0], 'logged': at(13, 8, 30).isoformat(), 'cut': at(13, 8, 30).isoformat()}}
+def late_(first, then):      # 첫 실행에서 받은 종가, 다음 실행에서 받은 종가
+    qz = {}
+    for now_, ma_ in ((at(12, 9), first), (at(13, 10), then)):
+        W.signals(qz, now_, {}, rl_, {'ma': ma_, 'names': {}, 'bars': {}, 'alts': {}}, {}, {}, set())
+    return qz['a1|spx200']['state']
+
+
+two_ = {'2027-01-08': (101, 105, 100), '2027-01-11': (99, 105, 100), '2027-01-12': (98, 105, 100)}
+ok('회의 앞의 종가라도 회의 뒤에야 받았으면 새 신호', late_({k: two_[k] for k in ('2027-01-08', '2027-01-11')}, two_) == '대기')
+ok('Fable의 의견이 다른 답보다 늦으면 이름이 남고, 때를 모르면 늦은 것으로', W.after({'at': at(12, 10).isoformat()}, {'아스트라': at(12, 9).isoformat(), '네온': at(12, 11).isoformat()}) == ['아스트라'] and W.after({}, {'네온': at(12, 9).isoformat()}) == ['네온'] and W.after({'at': at(12, 8).isoformat()}, {'네온': at(12, 9).isoformat()}) == [])
 print(f'신호와 회의 시험 {len(N)}개 통과')
