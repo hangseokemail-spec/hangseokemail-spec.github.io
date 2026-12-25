@@ -3,7 +3,7 @@
  "us_date": "2026-12-24",
  "us_close_kst": "03:00",
  "edition": false,
- "made": "2026-12-26 05:00 KST",
+ "made": "2026-12-26 06:12 KST",
  "items": [
   {
    "id": "paper",
@@ -134,7 +134,7 @@
    "app": "실적 레이더 어닝콜 묶음(브리프 earn 재료)",
    "need_by": "07:00",
    "status": "ok",
-   "detail": "3시간 전 · 13곳",
+   "detail": "4시간 전 · 13곳",
    "at": null,
    "retry": "radar-rebuild",
    "sev": "low",
@@ -234,6 +234,11 @@
  "runs": [
   {
    "at": "05:00",
+   "mode": "retry",
+   "summary": "ok 17 · skip 1 · wait 2"
+  },
+  {
+   "at": "06:12",
    "mode": "retry",
    "summary": "ok 17 · skip 1 · wait 2"
   }
