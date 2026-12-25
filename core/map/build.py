@@ -379,8 +379,9 @@ def build(hub, ledger, repos, now=None):
     got, notes = st.setdefault('notes', []), st.setdefault('asks', [])
     alias = {k: n['id'] for n in m['nodes'] for k in (n['name'], n.get('short'), n.get('card')) if k}
     alias['자산관리사'] = alias['금융 앱 정보 게시판'] = GOAL   # 게시판에서 가린 신호는 계좌 회의로 간다
-    for f in sorted(glob.glob(os.path.join(hub, 'core/map/inbox/*.json'))):
-        b = os.path.basename(f)
+    # 공개 폴더에 못 적는 것(추천, 결정, 석스님 생각에 닿는 점검)은 비공개 장부의 같은 모양 폴더에서 읽는다
+    for f in sorted(glob.glob(os.path.join(hub, 'core/map/inbox/*.json'))) + sorted(glob.glob(os.path.join(base, 'inbox/*.json'))):
+        b = ('장부/' if f.startswith(base) else '') + os.path.basename(f)
         x = load(f)
         if b in got or not x:
             continue
