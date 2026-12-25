@@ -43,9 +43,12 @@
    "kind": "집 PC",
    "rank": 1,
    "public_only": false,
-   "slots": 4,
+   "slots": 8,
    "ac_only": false,
-   "why": "CPU 12·메모리 32GB, 석스님 비밀값 파일 있음"
+   "why": "CPU 12·메모리 32GB, 석스님 비밀값 파일 있음",
+   "cpu_max_pct": 70,
+   "free_min_gb": 6,
+   "slots_why": "12/25 11:27 석스님 \"지금 이 컴 사양이 제일 좋으니까 켜 있으면 가장 적극적으로 활용해\" — CPU 12개·메모리 31.6GB. 8자리까지, 단 CPU 70% 넘거나 남은 메모리 6GB 아래면 새로 안 잡음(낮은 우선순위로 돎)"
   }
  },
  "runner_slots_about": "동시에 도는 서버 작업 수 — devices.<기기>.slots, 없으면 CPU 4개마다 하나(1~4). 낮은 우선순위(BELOW_NORMAL)로 돌아 석스님이 쓰시는 동안 느려지지 않음"

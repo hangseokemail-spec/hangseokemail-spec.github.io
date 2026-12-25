@@ -84,4 +84,6 @@ with tempfile.TemporaryDirectory() as L:
     got = words.said(*words.build(L, N, now), N, ['VST', 'LLY'])
     assert [x[2] for x in got['VST']['texts']] == ['비스트라 목표가 올림', '비스트라가 1GW 전력 계약을 맺음', '비스트라 옛글'], got
     assert [x[2] for x in got['VST']['cards']] == ['새 주장'] and 'LLY' not in got
+long_ = '가나 회사 이야기 ' * 45 + 'BBBCORP 매출이 늘었다'
+assert 'BBBCORP' in words.around(long_, 'BBB', lambda x: {'BBB'} if 'BBBCORP' in x else set()), '문장이 나뉘지 않는 긴 줄에서도 그 회사가 나오는 자리를 옮김'
 print('글 자료 시험 통과')

@@ -50,6 +50,9 @@ def test_enter():
 
 def test_lost_way_back():
     p, day = {'since': '2027-02-03T15:00:00+09:00'}, lambda asof, made, **r: [{'asof': asof, 'made': made, 'rows': [{'now': 1, **r}]}]
+    many = lambda v: [{'asof': '2027-02-03', 'made': '2027-02-04T20:20:00+09:00', 'rows': [{'now': 1, 'prev': x} for x in v]}]  # noqa: E731
+    assert A.lost(p, many([1] + [None] * 9)) and A.lost(p, many([1] * 10)) and not A.lost(p, many(range(10)))    # 한 줄뿐이거나 모두 같으면 차례를 못 세운다
+    assert A.begun({'since': '2027-02-03'}, many(range(10))) == 0                        # 날짜만 적힌 옛 모양
     new = ('2027-02-03', '2027-02-04T20:20:00+09:00')
     assert A.lost(p, day(*new)) and not A.lost(p, day(*new, prev=0)) and not A.lost({}, day(*new))
     assert not A.lost(p, day('2027-02-02', '2027-02-03T20:20:00+09:00'))                 # 바꾸기 전에 만든 자료를 나중에 적은 것
@@ -68,6 +71,41 @@ def test_missing_price():
         assert s < 0 and abs(s) <= abs(full) + 1e-12, (gone, s)                          # 6등을 산 셈이 되면 +로 뒤집힌다
 
 
+def test_part_price():
+    """한 줄에 여러 종목이면 시세가 있는 것만으로 부풀리지 않는다"""
+    cal = days(90)
+    px = {'SPY': {d: 1.0 for d in cal}, 'UP': {d: 1.2 if d > cal[71] else 1.0 for d in cal}, 'FLAT': {d: 1.0 for d in cal}}
+    day = {'made': cal[70] + 'T22:00:00+00:00', 'rows': [{'id': 'a', 't': ['UP', 'NONE']}, {'id': 'b', 't': ['FLAT']}, {'id': 'c', 't': ['NONE']}]}
+    r = A.outcomes(APP, day, lambda t: px.get(t, {}), cal, 71)
+    assert set(r) == {'a', 'b'} and abs(r['a'] - .15) < 1e-9 and r['b'] == 0, r           # .2와 그날 평균 .1의 가운데
+
+
+def test_idle_after_switch():
+    """규칙을 바꾼 직후, 전에 꾸준히 답한 방법을 '한 번도 답하지 못함'으로 지우지 않는다"""
+    cal = days(140)
+    log = world(cal, 0)[0]
+    p = pool(APP, log)
+    s = {g['id']: {d: .01 for d in range(75, 135)} for g in p['genes']}
+    A.turn(APP, p, s, log[-3:], log[-1]['made'], cal, 135)
+    assert not p['dead'], p['dead']
+
+
+def test_top100_public():
+    """공개 기록에 목표 주가의 폭을 그대로 적지 않고, 그날 화면에 있던 곳만 넣는다"""
+    import apps
+    d = tempfile.mkdtemp()
+    put = lambda p, v: (os.makedirs(os.path.dirname(f'{d}/{p}'), exist_ok=True), json.dump(v, open(f'{d}/{p}', 'w')))  # noqa: E731
+    put('core/data/analyst_view.json', {'at': '2027-01-04 20:00', 'data': {t: {'all': {'n': 5, 'buy': 3, 'sell': 1, 'pt': pt}} for t, pt in (('A', 110), ('B', 150), ('C', 120), ('Z', 999))}})
+    put('fund/index.json', {'price_d': '2027-01-05', 'rows': [{'t': t, 'price': 100} for t in 'ABCZ']})
+    assert apps.top100(d, None) is None
+    put('core/share/board.json', {'apps': {'top100': {'names': ['A', 'B', 'C']}}})
+    assert {r['id']: r['room'] for r in apps.top100(d, None)[1]} == {'A': 0, 'C': .5, 'B': 1}
+    assert apps.top100(d, None)[0] == '2027-01-05'                                       # 의견보다 새 주가를 썼으면 주가의 날짜로
+    put('fund/index.json', {'price_d': '2027-01-25', 'rows': []})
+    assert apps.top100(d, None) is None                                                  # 의견이 묵으면 적지 않는다
+    shutil.rmtree(d)
+
+
 def test_switch():
     """바꾸기 전에 낸 답은 바꾼 뒤의 성적에 들지 않는다"""
     cal = days(140)
@@ -75,7 +113,7 @@ def test_switch():
     p = {'since': cal[90] + 'T21:00:00+00:00'}                                           # 이날 밤 바꿈. 이날 답(22시)은 바꾸기 전 자료
     for d in log[21:]:
         for r in d['rows']:
-            r['prev'] = 0
+            r['prev'] = float(r['id'][1:])
     assert A.begun({}, log) == A.after({}, log, cal) == 0 and A.begun(p, log) == 21 and A.after(p, log, cal) == 92
     assert A.after(p, log[:21], cal) == 92 and A.enter(cal, log[21]['asof'], log[21]['made']) == 92
     for d in log[21:]:

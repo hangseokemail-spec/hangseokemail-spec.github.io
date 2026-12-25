@@ -1,50 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T11:25:51+09:00",
+ "updated": "2026-12-25T11:45:03+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261224-2230-game-우르릉-4번-5번-스테이지.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T22:16:55+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261224-2231-game-우르릉-6번-7번-스테이지.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T22:16:55+09:00"
-  },
-  "core/signal/game/inbox/20261224-2210-game-오목-칠교-헌터-검토-결과.md": {
-   "app": "game",
-   "status": "no-route",
-   "at": "2026-12-24T22:16:55+09:00"
-  },
-  "core/signal/game/inbox/20261224-2221-paldo-업그레이드-결과.md": {
-   "app": "game",
-   "status": "no-route",
-   "at": "2026-12-24T22:32:30+09:00"
-  },
-  "core/b/inbox/20261224-2240-해석실-night-20261224.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T22:41:17+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6zT7HDhRtt8oKydZT"
-  },
-  "core/signal/game/inbox/20261224-2246-game-몽글-블록팡-명화-구구탑-검토-결과.md": {
-   "app": "game",
-   "status": "no-route",
-   "at": "2026-12-24T22:50:27+09:00"
-  },
-  "core/signal/hq/inbox/20261224-2246-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T22:50:27+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNswjY28nHkDBrEGgTZ"
-  },
-  "core/b/inbox/20261224-2253-A한도-radar-top50.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T22:56:57+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5VwqNcsUoJCreSYpF"
-  },
   "core/signal/game/inbox/20261224-2300-b-여섯-게임-보는맛-2차-결과.md": {
    "app": "game",
    "status": "no-route",
@@ -419,35 +376,7 @@
    "at": "2026-12-25T11:25:51+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk9FyJqwqcoSaAzEgy8"
   },
-  "core/b/inbox/20261225-1100-금융-저울-소식-확인-4.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:25:51+09:00",
-   "not_before": "2026-12-25T11:26:51+09:00",
-   "note": "1분 간격"
-  },
   "core/b/inbox/20261225-1110-금융-돈버는-회사-1.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:25:51+09:00",
-   "not_before": "2026-12-25T11:26:51+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1112-금융-저울-리츠-계산법.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:25:51+09:00",
-   "not_before": "2026-12-25T11:26:51+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1112-금융-저울-보험-계산법.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:25:51+09:00",
-   "not_before": "2026-12-25T11:26:51+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1112-금융-저울-자료-구멍.md": {
    "app": "b",
    "status": "deferred",
    "at": "2026-12-25T11:25:51+09:00",
@@ -472,6 +401,78 @@
    "app": "a-takeover",
    "status": "no-route",
    "at": "2026-12-25T11:25:51+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1128-game-구구탑-3D-몸-둘과-문-그림-올림.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T11:40:53+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1130-game-구구탑-3D-손맛-기준과-확인-목록.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T11:40:53+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1133-game-구구탑-3D-자연스러운-움직임.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T11:40:53+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1135-game-구구탑-3D-아스트라-손맛-답.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T11:40:53+09:00"
+  },
+  "core/signal/finance/inbox/20261225-1140-hq-시장폭-명단과-대세-첫안건.md": {
+   "app": "finance",
+   "status": "no-route",
+   "at": "2026-12-25T11:40:53+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1137-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T11:40:53+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8JvPTeN2fZ8CpHy1F"
+  },
+  "core/signal/hq/inbox/20261225-1140-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-25T11:40:53+09:00",
+   "not_before": "2026-12-25T11:45:53+09:00",
+   "note": "5분 간격"
+  },
+  "core/b/inbox/20261225-1100-금융-저울-소식-확인-4.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T11:45:03+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8NRiayAHHnavP9YL6"
+  },
+  "core/b/inbox/20261225-1112-금융-저울-리츠-계산법.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T11:45:03+09:00",
+   "not_before": "2026-12-25T11:46:03+09:00",
+   "note": "1분 간격"
+  },
+  "core/b/inbox/20261225-1112-금융-저울-보험-계산법.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T11:45:03+09:00",
+   "not_before": "2026-12-25T11:46:03+09:00",
+   "note": "1분 간격"
+  },
+  "core/b/inbox/20261225-1112-금융-저울-자료-구멍.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T11:45:03+09:00",
+   "not_before": "2026-12-25T11:46:03+09:00",
+   "note": "1분 간격"
+  },
+  "core/b/inbox/20261225-1137-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T11:45:03+09:00",
+   "not_before": "2026-12-25T11:46:03+09:00",
+   "note": "1분 간격"
   }
  }
 }

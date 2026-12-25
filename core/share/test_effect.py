@@ -5,6 +5,7 @@ import os
 import tempfile
 
 import effect as E
+E.MOVED = {}                                # 여기서는 두 앱을 모두 시험한다
 
 NOW = '2026-12-24T09:00:00+09:00'
 
@@ -158,6 +159,16 @@ def test_receipt():
     send({**x, 'line': '올해 매출 전망을 다시 100억 달러로 올렸다.'})      # 판단하는 사이에 온 새 판에는 옛 판단으로 답하지 않는다
     go(hub, L, lambda *a: '[]')
     assert E.lane.log(L, 'pb', 'used') == {'news/news:s1': 1} and E.lane.take(L, 'pb', NOW)[0]['rev'] == 2
+
+
+def test_reread():
+    """판 번호가 그대로여도 원문과 다시 맞춰 문장이나 방향이 바뀌면 옛 판단을 떼고 다시 묻는다"""
+    hub, L = setup([story(1, ['AAA'])])
+    assert checks(go(hub, L, AI(LOW, SHAKE))['pb']) == ['낮추기']
+    edit(f'{L}/share/check.json', lambda d: d['items']['s1'].update(dir='좋음', line='올해 매출 전망을 다시 100억 달러로 올렸다.'))
+    ai = AI(LOW, SHAKE)
+    ai.a = {'': LOW}
+    assert '낮추기' not in checks(go(hub, L, lambda *a: ai.q.append(1) or '[]', match=False)['pb']) and ai.q
 
 
 def test_withdraw():
