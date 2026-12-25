@@ -1,11 +1,13 @@
 """이미 와 있는 미래의 흔적 모으기 — 코드만, AI를 부르지 않는다(core/future/MOTTO.md 6절).
 
     python3 core/future/trace_future.py collect --ledger <seoks-ledger> [--days 3]   # 읽어 둔 카드에서 흔적을 골라 쌓기
+    python3 core/future/trace_future.py public  --ledger <seoks-ledger> [--days 7]   # 바깥 공개 원천(sources.json)에서 흔적을 모으기. 키 없음
     python3 core/future/trace_future.py week    --ledger <seoks-ledger> [--task]     # 한 주 정리. --task면 계정 B에 읽기 일감
     python3 core/future/trace_future.py show    --ledger <seoks-ledger>              # 지금까지 쌓인 것 보기
 
 읽는 곳: 소화 카드 digest/day, 리포트 카드 reports/cards, 어닝콜 카드 radar/cards_api (모두 이미 읽고 정리한 카드라 원문을 다시 열지 않는다)
-쓰는 곳: 비공개 장부 future/ — traces.jsonl(변화 18개의 흔적) · found.jsonl(18개 밖에서 침투율이 적힌 카드) · week/<토요일>.json
+        public만 바깥 공개 원천 — 임상 등록, 식품의약국, 관보, 중앙은행, 유로스타트, 회사 새 소식(core/future/public_sources.py)
+쓰는 곳: 비공개 장부 future/ — traces.jsonl(변화 18개의 흔적) · public.jsonl(공개 원천의 흔적, 추천 후보 묶음 scout.py는 읽지 않음) · public_status.json · found.jsonl(18개 밖에서 침투율이 적힌 카드) · week/<토요일>.json
 """
 import argparse
 import datetime as dt
@@ -25,6 +27,7 @@ USERS = re.compile(WHO + r'(?:의| 가운데| 중| 중에서)\s+(?:약\s*)?\d[\d
                    r'|(?:쓰는|사용하는|이용하는|구독하는|도입한|갈아탄)\s(?:' + WHO + r'의?\s)?비율')   # 'AI를 쓰는 가구 비율'
 PCT = re.compile(r'(\d+(?:\.\d+)?)\s*(?:%|퍼센트)(?!p|포인트)')
 LOW, HIGH = 2, 20
+DAY_SHARE = 3   # 한 변화가 하루(글 날짜)에 갖는 몫. 모은 글은 다 남기고 셀 때만 자른다
 
 
 def today():
@@ -134,18 +137,52 @@ def collect(L, since, now=None):
     return n, len(traces), len(found)
 
 
+def public(L, since, now=None, read_=None):
+    """공개 원천의 흔적을 public.jsonl에 덧붙인다. 막힌 원천은 상태 파일에 까닭을 남기고 나머지는 그대로 모은다."""
+    if read_ is None:
+        sys.path.insert(0, HERE)
+        import public_sources
+        read_ = public_sources.read
+    now = (now or today()).isoformat()
+    p = os.path.join(L, 'future/public.jsonl')
+    seen = {(r['key'], r['piece']) for r in rows(p)}
+    got, st = read_(since)
+    new = [{**r, 'added': now} for r in got if (r['key'], r['piece']) not in seen]
+    append(p, new)
+    os.makedirs(os.path.join(L, 'future'), exist_ok=True)
+    with open(os.path.join(L, 'future/public_status.json'), 'w', encoding='utf-8') as f:
+        json.dump({'at': dt.datetime.now(KST).isoformat(timespec='minutes'), 'since': since, 'new': len(new), 'sources': st}, f, ensure_ascii=False, indent=1)
+    return new, st
+
+
+def share(rs, most=DAY_SHARE):
+    """하루 몫. 같은 날 같은 변화의 글이 몫보다 많으면 자료 종류가 다른 것, 숫자가 적힌 것 차례로 고른다. (고른 것, 뺀 수)"""
+    days = {}
+    for r in rs:
+        days.setdefault((r['piece'], r['day']), []).append(r)
+    out = []
+    for g in days.values():
+        by = {}
+        for r in sorted(g, key=lambda r: (not r.get('nums'), r['key'])):
+            by.setdefault(r['root'], []).append(r)
+        turn = [r for i in range(max(map(len, by.values()))) for k in sorted(by) for r in by[k][i:i + 1]]     # 종류마다 하나씩 돌아가며
+        out += turn[:most]
+    return sorted(out, key=lambda r: (r['day'], r['key'], r['piece'])), len(rs) - len(out)
+
+
 def week(L, day=None):
     """토요일까지 이레. 같은 뿌리에서 여러 번 나온 것은 몇 종류의 자료인지로 함께 센다."""
     d = day or today()
     end = d + dt.timedelta(days=(5 - d.weekday()) % 7)
     a, b, c = (end - dt.timedelta(days=6)).isoformat(), end.isoformat(), (end - dt.timedelta(days=34)).isoformat()
-    tr, fo = rows(os.path.join(L, 'future/traces.jsonl')), rows(os.path.join(L, 'future/found.jsonl'))
+    tr, fo = rows(os.path.join(L, 'future/traces.jsonl')) + rows(os.path.join(L, 'future/public.jsonl')), rows(os.path.join(L, 'future/found.jsonl'))
     out = {'week': b, 'from': a, 'made': dt.datetime.now(KST).isoformat(timespec='minutes'), 'pieces': [], 'found': [r for r in fo if a <= r['added'] <= b]}
     for p in pieces():
         mine = [r for r in tr if r['piece'] == p['id']]
-        now = [r for r in mine if a <= r['added'] <= b]
+        now, cut = share([r for r in mine if a <= r['added'] <= b])
+        before, _ = share([r for r in mine if c <= r['added'] < a])
         out['pieces'].append({k: p[k] for k in ('id', 'name', 'kind', 'of', 'now', 'verdict', 'check', 'wrong')} | {
-            'n': len(now), 'before': round(len([r for r in mine if c <= r['added'] < a]) / 4, 1), 'roots': sorted({r['root'] for r in now}),
+            'n': len(now), 'cut': cut, 'before': round(len(before) / 4, 1), 'roots': sorted({r['root'] for r in now}),
             'due': p['check'] <= (end + dt.timedelta(days=14)).isoformat(), 'traces': now})
     w = os.path.join(L, 'future/week', f'{b}.json')
     os.makedirs(os.path.dirname(w), exist_ok=True)
@@ -163,6 +200,7 @@ TASK = """# {title} (자동 — 서버 core/future/trace_future.py week)
 - 할 일: 허브 `core/future/MOTTO.md`와 `core/future/map.json`, 비공개 장부 `future/week/{week}.json`을 읽고 장부 `future/notes/{week}.md` 한 장만 쓴다.
   1. 변화 18개 가운데 이번 주에 정말 달라진 것만 적는다. 낱말만 걸린 카드는 버리고, 무엇이 몇 %에서 몇 %가 됐는지, 누가 말했는지, 초기인지 관심이 없는 것인지 가르는 세 질문의 답이 바뀌는지 쓴다.
   2. `found`에서 18개에 없던 새 변화를 셋까지 고른다. 전체로 놓은 것, 지금 몇 %, 1년 전 몇 %, 계속 쓰는지, 막는 것이 무엇인지 적고 모르는 칸은 모른다고 쓴다. 좋은 것이 없으면 없다고 쓴다.
+     `cut`은 하루 몫(한 변화에 하루 세 건)을 넘어 뺀 건수다. 뺀 글은 장부 `future/traces.jsonl`과 `future/public.jsonl`에 그대로 있다.
   3. `n`이 0인 변화는 우리 자료가 그 분야를 읽지 않아서일 수 있다. 12개까지 웹에서 새 숫자를 찾아 채우고, 날짜와 주소를 적는다. 못 찾으면 못 찾았다고 쓴다.
   4. `due`가 참인 변화는 `wrong`에 적힌 조건에 걸렸는지 원자료로 확인한다.
   5. 석스님이 읽고 배울 한 가지를 쉬운 말 다섯 문장으로 쓴다.
@@ -182,22 +220,28 @@ def task(hub, w):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=('collect', 'week', 'show'))
+    ap.add_argument('cmd', choices=('collect', 'public', 'week', 'show'))
     ap.add_argument('--ledger', required=True)
     ap.add_argument('--hub', default=HUB)
-    ap.add_argument('--days', type=int, default=3)
+    ap.add_argument('--days', type=int, help='collect 3일, public 7일이 기본')
     ap.add_argument('--task', action='store_true')
     a = ap.parse_args()
     if a.cmd == 'collect':
-        n, t, f = collect(a.ledger, (today() - dt.timedelta(days=a.days)).isoformat())
+        n, t, f = collect(a.ledger, (today() - dt.timedelta(days=a.days or 3)).isoformat())
         print(f'카드 {n}장에서 새 흔적 {t}개, 새 후보 {f}개')
+    elif a.cmd == 'public':
+        new, st = public(a.ledger, (today() - dt.timedelta(days=a.days or 7)).isoformat())
+        bad = [k for k, v in st.items() if not v['ok']]
+        print(f"공개 원천 {len(st)}곳에서 새 흔적 {len(new)}개" + (f", 막힌 곳 {', '.join(bad)}" if bad else ''))
+        if len(bad) == len(st):
+            sys.exit('모든 원천이 막힘')
     elif a.cmd == 'week':
         w = week(a.ledger)
         print(f"{w['week']}: 흔적 {sum(p['n'] for p in w['pieces'])}개, 후보 {len(w['found'])}개")
         if a.task:
             print('일감 ' + ('씀' if task(a.hub, w) else '이미 있음'))
     else:
-        tr = rows(os.path.join(a.ledger, 'future/traces.jsonl'))
+        tr = rows(os.path.join(a.ledger, 'future/traces.jsonl')) + rows(os.path.join(a.ledger, 'future/public.jsonl'))
         for p in pieces():
             m = [r for r in tr if r['piece'] == p['id']]
             print(f"{p['name']}: {len(m)}개, 자료 종류 {len({r['root'] for r in m})}, 마지막 {max((r['day'] for r in m), default='없음')}")
