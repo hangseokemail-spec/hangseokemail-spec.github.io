@@ -6,6 +6,7 @@
   시장 앱의 줄     {'id': 'market', 't': [티커], 재료...}   재료는 0(비움)~1(다 듦)
 'now'는 그 앱의 지금 답.
 'mem'은 뇌 기억: 고르는 앱은 뇌 로직이 매긴 선점 중요도 I(core/brief/tools/importance.py)를 회사별로 쌓은 것, 시장 앱은 켜진 장기 고리(core/thesis/lines.json)가 가리키는 쪽."""
+import bisect
 import csv
 import datetime as dt
 import glob
@@ -148,9 +149,10 @@ def pb(hub, ledger):
 
 
 def top100(hub, ledger):
-    """순위는 시가총액이라 답이 아니다. 화면에 보여 주는 증권가 의견의 평균을 지금 답으로 삼아, 잘 맞힌 증권사만 보거나 최근 바뀐 쪽을 보는 것이 더 나은지 겨룬다."""
-    d = load(hub, 'core/data/analyst_view.json')
-    if not d or not d.get('data'):
+    """순위는 시가총액이라 답이 아니다. 화면에 보여 주는 증권가 의견의 평균을 지금 답으로 삼아, 잘 맞힌 증권사만 보거나 최근 바뀐 쪽을 보는 것이 더 나은지 겨룬다.
+    그날 화면에 있던 100곳만 넣는다. 목표 주가까지 남은 폭은 공개 기록에 값 대신 그날의 순위(0~1)로 적는다(겨루기는 순위만 쓴다)."""
+    d, names = load(hub, 'core/data/analyst_view.json'), set((((load(hub, 'core/share/board.json') or {}).get('apps') or {}).get('top100') or {}).get('names') or [])
+    if not d or not d.get('data') or not names:
         return None
     day = d['at'][:10]
     px = {r['t']: r.get('price') for r in (load(hub, 'fund/index.json') or {}).get('rows') or []}
@@ -158,9 +160,13 @@ def top100(hub, ledger):
     score = lambda v: (v['buy'] - v['sell']) / v['n']  # noqa: E731
     for t, x in sorted(d['data'].items()):
         a, top, i = x.get('all') or {}, x.get('top') or {}, deal.get(t) or {}
-        if a.get('n', 0) >= 3:                                                    # 의견이 셋도 안 되면 평균이라 할 수 없다
+        if t in names and a.get('n', 0) >= 3:                                                    # 의견이 셋도 안 되면 평균이라 할 수 없다
             rows.append({'id': t, 't': [t], 'now': round(score(a), 3), 'mem': mem(t), 'skill': round(score(top), 3) if top.get('n') else None, 'turn': x.get('chg90'),
                          'room': round(a['pt'] / px[t] - 1, 3) if a.get('pt') and px.get(t) else None, 'inside': i['buy_n'] - i['sell_n'] if None not in (i.get('buy_n'), i.get('sell_n')) else None})
+    v = sorted(r['room'] for r in rows if r['room'] is not None)
+    for r in rows:
+        if r['room'] is not None:
+            r['room'] = round((bisect.bisect_left(v, r['room']) + bisect.bisect_right(v, r['room']) - 1) / 2 / max(1, len(v) - 1), 3)
     return day, rows
 
 
