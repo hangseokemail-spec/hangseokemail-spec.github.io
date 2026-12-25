@@ -158,7 +158,10 @@ def around(text, t, find, n=280):
     i = next((i for i, x in enumerate(lines) if t in find(x)), 0)
     x = ' '.join(lines[i:])
     at = next((m.start() for m in re.finditer(r'(?<=[.!?。]) ', x) if t not in find(x[:m.start()]) and t in find(x[m.start():m.start() + n])), None) if t not in find(x[:n]) else None      # 한 줄이 아주 긴 글
-    return (x[at + 1:] if at is not None else x)[:n]
+    x = x[at + 1:] if at is not None else x
+    if t in find(x) and t not in find(x[:n]):      # 문장이 나뉘지 않는 긴 줄. 그 회사가 보이는 자리까지 낱말 단위로 당겨 감
+        x = next((y for m in re.finditer(r' ', x) if t in find((y := x[m.end():])[:n])), x)
+    return x[:n]
 
 
 def said(d, seen, cs, names, ticks, n=4):
