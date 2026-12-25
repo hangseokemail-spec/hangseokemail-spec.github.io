@@ -5,5 +5,9 @@
  "changed": [
   "top100-fund"
  ],
- "at": "2026-12-26T06:48:46+09:00"
+ "at": "2026-12-26T06:48:46+09:00",
+ "home_failed": "RuntimeError: git reset: an editor opened by 'git commit'. Please make sure all processes\nare terminated then try again. If it still fails, a git process\nmay have crashed in this repository earlier:\nremove the file manually to continue.",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-26T06:49:21+09:00",
+ "sec": 6
 }
