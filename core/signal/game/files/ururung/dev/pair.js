@@ -1,0 +1,3 @@
+// 구운 빛을 끈 것과 켠 것을 같은 자리에서 찍는다: node dev/pair.js 폴더 자리,자리… (LM 스위치는 ST.lm.on). 그리기 수도 적는다
+const run=require('./play'),out=process.argv[2];process.env.ST||=8;
+run({width:440,height:956},async({p,step,snap})=>{await p.click('[data-k=gaon]');await p.click('#go');for(const u of process.argv[3].split(',').map(Number)){await p.evaluate(u=>{const g=__g;g.me.pos.z=-u;g.me.pos.x=g.cx(-u)+.6;g.G.zone=g.ST.zones.filter(z=>z.a<u+4).length-1;for(let i=0;i<70;i++)g.step(1/60)},u);for(const v of[0,1]){const n=await p.evaluate(v=>{__g.ST.lm.on.value=v;__g.render();const r=__g.rn.info.render;return[r.calls,r.triangles]},v);await snap(`${out}/lm${u}_${v}.jpg`);if(v)console.log(u,'그리기',n[0],'세모',n[1])}}});
