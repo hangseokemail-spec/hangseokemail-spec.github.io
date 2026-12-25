@@ -3,5 +3,11 @@
  "why": "cron",
  "slot": "16:30",
  "changed": [],
- "at": "2026-12-25T16:30:23+09:00"
+ "at": "2026-12-25T16:30:23+09:00",
+ "done": "2026-12-25T16:30:43+09:00",
+ "status": "skip",
+ "pushed": false,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T16:30:37+09:00",
+ "sec": 6
 }
