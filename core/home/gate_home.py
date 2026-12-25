@@ -46,12 +46,12 @@ def ensure_pw(log):
     rc, o = sh([npm(), 'i', '--prefix', PW, '-s', f'playwright@{PW_VER}'], cwd=PW, timeout=900)
     log.write(o[-2000:])
     if rc:
-        return False
+        raise RuntimeError('npm i playwright 실패: ' + o[-400:])
     npx = (shutil.which('npx.cmd') or shutil.which('npx'))
     rc, o = sh([npx, '--prefix', PW, 'playwright', 'install', *ENGINES], cwd=PW, timeout=1800)
     log.write(o[-2000:])
     if rc:
-        return False
+        raise RuntimeError('playwright install 실패: ' + o[-400:])
     open(mark, 'w').close()
     return True
 
@@ -189,11 +189,11 @@ def run(me, sha):
             res['deploy'] = deploy_now(me)
         res['ok'] = True
     except Exception as e:  # noqa: BLE001
-        res.update(ok=False, why=f'{type(e).__name__}: {str(e)[:300]}')
+        res.update(ok=False, why=f'{type(e).__name__}: {str(e)[:600]}')
     finally:
         if not res.get('ok'):      # 실패면 같은 화면 코드도 다음 바퀴에 다시(start의 해시 건너뛰기를 풂)
             lp = os.path.join(WORK, 'last.json')
-            T.jdump({**T.jload(lp, {}), 'hash': '', 'retry_after': time.time() + 900, 'msg': f"실패 — 15분 뒤 다시: {res.get('why', '')[:80]}"}, lp)
+            T.jdump({**T.jload(lp, {}), 'hash': '', 'retry_after': time.time() + 120, 'msg': f"실패 — 15분 뒤 다시: {res.get('why', '')[:80]}"}, lp)
         res['lines'] = lines[-20:]
         push_status(me, res, lines)
         res['sec'] = int(time.time() - time.mktime(time.strptime(res['at'][:19], '%Y-%m-%dT%H:%M:%S')))
