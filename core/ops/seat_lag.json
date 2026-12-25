@@ -1,63 +1,63 @@
 {
- "at": "2026-12-25T11:46+09:00",
+ "at": "2026-12-25T11:51+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 41,
+ "waiting": 40,
  "late": [
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7434
+   "min": 7440
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7285
+   "min": 7291
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 490
+   "min": 496
   },
   {
    "job": "agent-post-sync",
    "why": "watch",
    "since": "2026-12-25T08:55+09:00",
-   "min": 170
+   "min": 176
   },
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-25T10:55+09:00",
-   "min": 50
+   "min": 56
   },
   {
    "job": "pb-live",
    "why": "cron",
    "since": "2026-12-25T10:56+09:00",
-   "min": 49
-  },
-  {
-   "job": "report-deep",
-   "why": "queue",
-   "since": "2026-12-25T11:00+09:00",
-   "min": 45
+   "min": 55
   },
   {
    "job": "report-lens",
    "why": "after",
    "since": "2026-12-25T11:10+09:00",
-   "min": 35
+   "min": 41
   },
   {
-   "job": "macro-eia",
+   "job": "report-claims",
+   "why": "after",
+   "since": "2026-12-25T11:21+09:00",
+   "min": 30
+  },
+  {
+   "job": "workroom-order",
    "why": "queue",
-   "since": "2026-12-25T11:12+09:00",
-   "min": 33
+   "since": "2026-12-25T11:21+09:00",
+   "min": 30
   }
  ],
  "letter_at": "2026-12-25T10:11+09:00"
