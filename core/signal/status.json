@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T09:56:04+09:00",
+ "updated": "2026-12-25T10:14:51+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261223-1800-a-takeover-텔레그램-서버코드-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T17:51:13+09:00",
-   "again": "2026-12-23T23:21:50+09:00"
-  },
   "core/b/inbox/20261223-1755-b-디자인연구-마지막정리.md": {
    "app": "b",
    "status": "fired",
@@ -460,6 +454,11 @@
    "status": "fired",
    "at": "2026-12-25T09:56:04+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5FiaKh9xKFJqQtoaU"
+  },
+  "core/signal/a-takeover/inbox/20261225-1015-kids-구구단-풍선-게임-만들기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T10:14:51+09:00"
   }
  }
 }

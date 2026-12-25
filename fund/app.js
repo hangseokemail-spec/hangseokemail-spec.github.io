@@ -172,9 +172,10 @@
   const TAB = { score: '점수', moat: '해자', price: '가격', when: '이렇게 되면', grow: '성장', margin: '이익률', own: '과거 수준', said: '어닝콜', check: '확인' };
   let per = 'y';   // 성장과 이익률 탭이 함께 쓰는 연·분기 선택
   const PER = `<div class="seg" id="per"><button data-k="y">연 단위</button><button data-k="q">분기 단위</button></div>`, q4 = o => `지난 4분기, ${ym(o.end)} 분기까지`, q1 = o => `지난 분기 말, ${ym(o.end)}`;
-  const msg = (h, p) => { main.innerHTML = `<div class="pane solo"><div><h1>${h}</h1><p class="lead">${p}</p><a class="go" href="#">순위로 돌아가기</a></div></div>`; };
+  const msg = (h, p) => { document.title = `${h} · 펀더멘털 저울`; main.innerHTML = `<div class="pane solo"><div><h1>${h}</h1><p class="lead">${p}</p><a class="go" href="#">순위로 돌아가기</a></div></div>`; };
   async function company(t) {
     const row = IX.rows.find(r => r.t === t), EDGE = / 기준인 연 9%를 겨우.*?바뀝니다\./;   // 이 문장은 아래 칸에 따로 보여 준다
+    if (!row && IX.fresh?.some(r => r.t === t)) return fresh(t);
     if (!row) return msg(`${esc(t)}는 여기서 다루지 않습니다`, `S&amp;P500 회사 가운데 자료가 갖춰진 ${IX.rows.length}곳을 봅니다. ETF는 회사가 아니라서 실적으로 가치를 평가하지 않습니다. 위에서 다른 회사를 찾아 주세요.`);
     if (row.st === 'unsupported') return msg(`${esc(row.n)}, 판정 보류`, `${esc(row.r)}. 새 자료가 들어오면 다시 계산합니다.`);
     let o; try { o = (await (packs[row.g] ||= fetch(`g${row.g}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { packs[row.g] = null; throw e; })))[t]; if (!o) throw 0; } catch { return msg('자료를 불러오지 못했습니다', '잠시 뒤 새로 고쳐 주세요.'); }
@@ -189,6 +190,62 @@
     const live = () => { const q = now({ t, price: o.price }), was = o.live; if (!q || !$('#nowq')) return; const e = $('#nowq'); e.hidden = false; e.innerHTML = `지금 <b>${px(q.p)}</b> ${sg(q.chg / 100, 1)} <span>${LQ.stamp(q)}</span>`; $('#ln').textContent = o.line.replace(EDGE, '').replace(/^지금 (?:값|주가)/, `${ymd(o.price_d).slice(6)} 종가`); o.live = q; foot(); if ((tab === 'price' || tab === 'when') && (!was || px(was.p) !== px(q.p))) go(); };
     o.live = null; quotes(() => [t], live, 5); live();
   }
+  // ── 상장한 지 얼마 안 된 회사(engine/listed.py). 판정, 점수, 순위에는 없고 이 화면만 있다. 숫자는 SEC 원문에서 옮긴 것
+  let NEW = null, ntab = 'why';
+  const NT = { why: '답이 없는 이유', res: '실적', val: '가격', both: '좋은 점과 걱정', next: '다음에 볼 것' };
+  async function fresh(t) {
+    let o; try { o = (await (NEW ||= fetch('new.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { NEW = null; throw e; })))[t]; if (!o) throw 0; } catch { return msg('자료를 불러오지 못했습니다', '잠시 뒤 새로 고쳐 주세요.'); }
+    if (key() !== t) return; document.title = `${o.name} ${KO.none}`; const K = Object.keys(NT), C = FRESH[t];
+    main.innerHTML = `<div class="comp md fresh"><div class="hero none"><div class="nm"><p class="co">${esc(o.name)} <span>${t}<i> · ${esc(o.what)}</i></span></p><h1>${KO.none}</h1></div><p class="ln">${C.line(o)}</p></div>
+      <div class="mind">${C.mind.map(([a, b]) => `<p><b>${a}</b>${b}</p>`).join('')}</div>
+      <div class="seg full tabs" id="ct" style="--n:${K.length}">${K.map(k => `<button data-k="${k}">${NT[k]}</button>`).join('')}</div><div class="pane body" id="cb"></div></div>`;
+    const cb = $('#cb'), top = [...obs], go = () => { obs.filter(x => !top.includes(x)).forEach(x => x.disconnect()); obs = [...top]; $$('#ct button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ntab)); cb.innerHTML = C[ntab](o); settle(cb);
+      if (ntab === 'res') fig($('#yrs'), (e, w, h) => years(e, w, { only: 1, use: 'oi_a', rev: 0, q: o.q.map(q => [q.end, q.rev * 1e6, null, q.oi / q.rev]) }, h)); };
+    $('#ct').onclick = e => { const b = e.target.closest('button'); if (b) { ntab = b.dataset.k; go(); } }; go();
+    $('#foot').textContent = `주가 ${ymd(o.price_d)} 종가. 숫자는 ${o.doc}에서 옮겼습니다.`;
+  }
+  const M = v => usd(v * 1e6).replace(/^-/, '−'), li3 = ([a, b, c]) => `<li><span>${a}</span><b>${b}</b>${c ? `<small>${c}</small>` : ''}</li>`, two = (h, la, A, lb, B) => `<h2>${h}</h2><div class="cols">${[[la, A], [lb, B]].map(([l, L]) => `<div class="col" data-l="${l}"><h3>${l}</h3><ul class="list pl">${L.map(li3).join('')}</ul></div>`).join('')}</div>`;
+  const FRESH = { ANT: {
+    line: o => `분기 실적이 ${o.q.length}개뿐이고 지난 4분기 영업이익률도 ${pc(o.ttm.oi / o.ttm.rev)}라 살 가격을 계산할 수 없습니다. 지금 주가는 지난 4분기 매출의 ${Math.round(o.ps.out)}배입니다.`,
+    mind: [['추천과 순위에 넣지 않습니다', 'S&amp;P 500 회사가 아닙니다. 상장한 지 12개월이 지나고 최근 4분기 합계가 흑자여야 들어갈 수 있어, 빨라야 2027년 11월입니다.'], ['이 화면을 쓴 클로드는 앤트로픽이 만든 AI입니다', '글이 기울 수 있어, 회사 숫자는 SEC에 낸 서류에서만 옮기고 판단은 다른 회사의 AI인 아스트라에게 따로 검토받았습니다.']],
+    why: o => two('실적 기록과 이익이 모자라 답을 내지 않습니다', '답을 내지 않는 이유', [
+      ['지난 4분기 영업이익', M(o.ttm.oi), '2025년 4분기부터 2026년 3분기까지 합계입니다. 흑자는 2026년 2분기 한 번이었습니다.'],
+      ['3분기 매출, 1년 전의', `${o.yoy.toFixed(1)}배`, '분기 매출이 50억 달러를 넘는 회사가 합병 없이 이만큼 자란 예는 우리 기록에 한 곳뿐이라, 앞으로의 성장을 추정하기 어렵습니다.'],
+      ['앞으로 12개월에 낼 약정', M(o.commit12), `지난 4분기 매출의 약 ${(o.commit12 / o.ttm.rev).toFixed(0)}배입니다. 2045년까지는 모두 ${M(o.commit)}이고 거의 다 AI 계산 시설 비용입니다.`],
+      ['상장 뒤 어닝콜', '없음', "답이 나온 뒤에도, '사세요'가 되려면 두 AI가 어닝콜을 읽고 모두 탄탄하다고 봐야 합니다."]], '답이 나오려면', [
+      ['분기 실적 9개', `지금 ${o.q.length}개`, '2027년 1분기 실적이 나오면 채워집니다.'],
+      ['지난 4분기 이익률 2% 초과', `지금 ${pc(o.ttm.oi / o.ttm.rev)}`, '흑자로 돌아서는 것만으로는 모자랍니다. 다른 회사에도 똑같이 쓰는 기준입니다.'],
+      ['다음에 나올 실적', '2027년 3월 31일까지', '첫 연간 보고서를 내야 하는 마지막 날입니다. 회사는 발표일을 아직 밝히지 않았습니다.']]),
+    res: o => { const Y = o.y['2026-9M'], z = o.q.at(-1), p = o.q.at(-2); return `<h2>3분기 매출은 ${M(z.rev)}로 1년 전의 ${o.yoy.toFixed(1)}배, 영업손실은 ${M(-z.oi)}입니다</h2><div class="cols"><div class="col" data-l="분기 매출"><h3>분기 매출과 영업이익률</h3><div class="fit"><svg id="yrs" role="img" aria-label="분기 매출과 영업이익률"></svg></div></div><div class="col" data-l="숫자 읽기"><h3>숫자 읽기</h3><ul class="list pl">${[
+      ['영업이익률, 2분기에서 3분기', `${pc(p.oi / p.rev)} → ${pc(z.oi / z.rev)}`, '회사는 급히 빌린 계산 시설 50억 달러와 기부 약속 비용 20억 달러 때문이라고 설명합니다. 주식 보상과 기부 비용을 뺀 회사 기준으로도 19%에서 15%로 내려갔습니다.'],
+      ['1~9월 순이익', M(Y.ni), `이 가운데 ${M(Y.fv)}는 회사 가치가 올라 전환사채 등의 장부 값이 커진 손실로, 현금이 나가지 않았습니다. 이것을 빼도 ${M(-Y.ni - Y.fv)} 손실입니다.`],
+      ['1~9월에 남은 현금', M(Y.cfo - Y.capex - Y.prepay), `영업으로 들어온 ${M(Y.cfo)}에서 설비투자와 시설 선급금 ${M(Y.capex + Y.prepay)}를 뺀 돈입니다.`],
+      ['9월 말 현금과 단기투자', M(o.cash), `11월 20일 상장과 사모로 받은 약 ${M(o.ipo_net)}는 따로입니다.`]].map(li3).join('')}</ul></div></div>`; },
+    val: o => two(`지금 주가는 지난 4분기 매출의 ${Math.round(o.ps.out)}배입니다`, '지금 가격', [
+      ['시가총액', M(o.mc.out), `종가 ${o.price.toFixed(2)}달러에 지금 발행한 주식 ${(o.sh.out / 1e8).toFixed(0)}억 주를 곱했습니다. 공모가는 ${o.ipo_px.toFixed(0)}달러였습니다.`],
+      ['잠재 주식까지 모두 발행된다면', M(o.mc.all), `직원 주식, 전환사채, 기부 약속까지 더하면 주식이 ${pc(o.sh.all / o.sh.out - 1)} 늘어납니다. 그만큼 한 주의 몫은 ${pc(1 - o.sh.out / o.sh.all)} 줄어듭니다.`],
+      ['지난 4분기 매출과 비교', `${Math.round(o.ps.out)}~${Math.round(o.ps.all)}배`, '뒤의 숫자는 잠재 주식까지 센 값입니다.'],
+      ['3분기 매출이 1년 이어진다면', `${Math.round(o.ps1.out)}~${Math.round(o.ps1.all)}배`, '3분기 매출에 4를 곱해 비교했습니다.']],
+      '연 9%를 벌려면', [...o.need.map(([p, v, w], i) => [`10년 뒤 순이익, PER ${p}배라면`, M(v), `지금 발행한 주식만 세면 ${M(w)}입니다.${i ? '' : ' 배당은 없다고 봤습니다.'}`]),
+        ['연 6.5%에 만족한다면', M(o.need65), `PER 25배 기준입니다. 이보다 적게 벌 것 같은 가격에는 이 저울이 '비쌉니다'라고 답합니다.`],
+        [`참고, ${o.ref.n}의 지난 4분기 순이익`, M(o.ref.ni), `${ym(o.ref.end)}까지입니다. 위의 숫자는 예측이 아니라 지금 주가에서 거꾸로 계산한 값입니다.`]]),
+    both: o => two('고객은 빠르게 늘었지만, 약속한 비용도 그만큼 큽니다', '좋은 점', [
+      ['한 해 10만 달러 넘게 쓰는 고객', '950 → 11,900곳', '2025년 9월 말에서 2026년 9월 말까지 약 12.5배가 됐습니다.'],
+      ['1년 전 고객이 지금 쓰는 돈', '약 9배', '회사가 밝힌 순매출유지율 900%입니다. 개인 구독은 빠져 있고, 회사는 앞으로 성장률이 낮아질 것으로 봅니다.'],
+      ['매출 가운데 계산 비용', '251% → 58%', '2025년 1분기와 2026년 3분기입니다. 2분기의 48%보다는 다시 올랐습니다.'],
+      ['1~9월 영업 현금흐름', '+' + M(o.y['2026-9M'].cfo), '1년 전 같은 기간에는 20억 달러가 빠져나갔습니다.']], '걱정되는 점', [
+      ['2045년까지의 약정', M(o.commit), `${M(o.commit_cond)}는 해지할 수 있거나 조건이 붙었습니다. 금액을 정하지 않은 약정 1,500억~1,750억 달러는 따로입니다.`],
+      ['계산 비용, 2분기에서 3분기', '48% → 58%', '회사도 당분간 이익률이 눌릴 수 있다고 적었습니다.'],
+      ['클라우드 회사의 장터를 거친 매출', '44%', '아마존, 구글, 마이크로소프트입니다. 시설을 빌려주는 곳이면서 AI 경쟁사이기도 해, 조건이 바뀌면 영향을 받습니다.'],
+      ['약관을 어긴 고객의 매출', '5~7%', '1~9월 매출에서 회사가 추정한 몫입니다. 거래를 끊으면 그만큼 매출이 줄 수 있습니다.']]),
+    next: o => { const z = o.q.at(-1), p = o.q.at(-2), L = o.ttm; return two('영업이익이 흑자로 돌아와 이어지는지부터 보세요', '좋아지는 신호', [
+      ['영업이익이 두 분기 이어서 흑자', `지금 ${pc(z.oi / z.rev)}`, `지난 4분기 합계 이익률이 2%를 넘는지도 함께 봅니다. 지금은 ${pc(L.oi / L.rev)}입니다.`],
+      ['계산 비용 비중이 두 분기 이어서 내려감', `지금 ${pc(z.comp / z.rev)}`, `2분기 ${pc(p.comp / p.rev)}에서 올랐습니다.`],
+      ['투자하고도 현금이 남음', `지난 4분기 ${M(L.cfo - L.capex - L.prepay)}`, '영업으로 들어온 돈에서 설비투자와 시설 선급금을 뺀 값입니다.']], '나빠지는 신호', [
+      ['계산 비용 비중이 또 오름', `지금 ${pc(z.comp / z.rev)}`, '두 분기 이어서 오르면 시설 비용이 매출보다 빨리 늘고 있다는 뜻입니다.'],
+      ['12개월 안에 낼 약정이 매출보다 빨리 늘어남', `매출의 ${(o.commit12 / L.rev).toFixed(1)}배`, '지난 4분기 매출과 비교한 값입니다.'],
+      ['투자하고 나면 현금이 모자람', `지난 4분기 ${M(L.cfo - L.capex - L.prepay)}`, '회사는 설비투자가 크게 늘어 현금이 빠져나갈 것으로 봅니다.']]); }
+  } };
   const VIEW = {
     score: scoreTab,
     moat: o => {
@@ -292,7 +349,7 @@
     el.innerHTML = PAT + `<path d="M0 ${z}H${w}" stroke="var(--rule)"/>` + D.map((d, i) => { const x = i * cw + cw / 2, y = P(d.v), up = d.v >= 0, t = d.e ? (up ? Math.min(y, P(d.hi)) : Math.max(y, P(d.lo))) : y, a = `text-anchor="middle" font-size="${fs}"`; return `<rect x="${x - bw / 2}" y="${Math.min(y, z)}" width="${bw}" height="${Math.max(1, Math.abs(z - y))}" ${d.e ? 'fill="url(#hp)" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"' : 'fill="var(--ink)"'}/>${d.e ? `<path d="M${x} ${P(d.lo)}V${P(d.hi)}" stroke="var(--mark)" stroke-width="3"/>` : ''}` + (skip(i) ? '' : `<text x="${x}" y="${up ? t - 7 : t + fs + 4}" ${a} fill="var(--ink)">${cw < 46 ? (d.v < -.005 ? '−' : '') + Math.abs(d.v * 100).toFixed(0) + '%' : sg(d.v)}</text><text x="${x}" y="${h - 6}" ${a} fill="var(--sub)">${d.l}</text>`); }).join('');
   }
   function years(el, w, o, h) {
-    const Q = per === 'q', n = Q ? (w < 600 ? 6 : 13) : w < 600 ? 5 : 8, H = Math.max(40, h - 202), F = (Q ? o.q.filter(q => q[1]).map(q => ({ l: qn(q[0]), r: q[1], m: q[3] })) : o.years.filter(y => y.rev).map(y => ({ l: y.end.slice(0, 4), r: y.rev, m: y.m }))).slice(-n), G = []; let r = o.rev, lo = r, hi = r;
+    const Q = o.only || per === 'q', n = Q ? (w < 600 ? 6 : 13) : w < 600 ? 5 : 8, H = Math.max(40, h - 202), F = (Q ? o.q.filter(q => q[1]).map(q => ({ l: qn(q[0]), r: q[1], m: q[3] })) : o.years.filter(y => y.rev).map(y => ({ l: y.end.slice(0, 4), r: y.rev, m: y.m }))).slice(-n), G = []; let r = o.rev, lo = r, hi = r;
     if (o.gs && !Q) o.gs.forEach((g, i) => { r *= 1 + g[1]; lo *= 1 + g[1] - .55 * (g[1] - g[0]); hi *= 1 + g[1] + .55 * (g[2] - g[1]); G.push({ l: `+${i + 1}년`, r, lo, hi, m: o.ms[i], e: 1 }); });
     const D = [...F, ...G], cw = w / D.length, bw = Math.min(64, cw * .66), mx = Math.max(...D.map(d => Math.max(d.r, Math.min(d.hi || 0, d.r * 1.8)))), Y = v => 46 + H - Math.min(1, v / mx) * H, ms = D.map(d => d.m).filter(x => x != null), a = Math.min(0, ...ms), b = Math.max(...ms, .05), M = v => H + 160 - (v - a) / (b - a) * 62, short = v => v >= 1e12 ? (v / 1e12).toFixed(1) + '조' : v >= 1e10 || v >= 1e9 ? Math.round(v / 1e8).toLocaleString() + '억' : (v / 1e8).toFixed(1) + '억', fs = w < 600 ? 13 : 14;
     
@@ -312,13 +369,13 @@
 
   // ── 찾기와 길잡이
   const inp = $('#find'), hits = $('#hits'); let sel = 0;
-  const search = () => { const q = inp.value.trim().toLowerCase(), L = q ? IX.rows.map(r => { const a = [r.t, r.n, r.e || '', r.w || ''].map(x => x.toLowerCase()); return [a[0] === q ? 0 : a[0].startsWith(q) || a[1].startsWith(q) ? 1 : a[1].includes(q) || a[2].includes(q) ? 2 : a[3].includes(q) ? 3 : 9, r]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 12).map(x => x[1]) : []; sel = Math.min(sel, Math.max(0, L.length - 1)); hits.innerHTML = L.map((r, i) => `<button role="option" aria-selected="${i === sel}" data-t="${esc(r.t)}"><span><b>${esc(r.n)}</b> <small>${esc(r.t)} ${esc(r.w || '')}</small></span><span class="tag ${r.entry || 'none'}">${KO[r.entry || 'none']}</span></button>`).join('') || (q ? `<p style="padding:12px 14px" class="s">찾는 회사가 없습니다. 지금은 미국 상장사 ${IX.rows.length}곳을 봅니다.</p>` : ''); inp.setAttribute('aria-expanded', !!L.length); };
+  const search = () => { const q = inp.value.trim().toLowerCase(), L = q ? [...IX.rows, ...(IX.fresh || [])].map(r => { const a = [r.t, r.n, r.e || '', r.w || ''].map(x => x.toLowerCase()); return [a[0] === q ? 0 : a[0].startsWith(q) || a[1].startsWith(q) ? 1 : a[1].includes(q) || a[2].includes(q) ? 2 : a[3].includes(q) ? 3 : 9, r]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 12).map(x => x[1]) : []; sel = Math.min(sel, Math.max(0, L.length - 1)); hits.innerHTML = L.map((r, i) => `<button role="option" aria-selected="${i === sel}" data-t="${esc(r.t)}"><span><b>${esc(r.n)}</b> <small>${esc(r.t)} ${esc(r.w || '')}</small></span><span class="tag ${r.entry || 'none'}">${KO[r.entry || 'none']}</span></button>`).join('') || (q ? `<p style="padding:12px 14px" class="s">찾는 회사가 없습니다. 지금은 미국 상장사 ${IX.rows.length}곳을 봅니다.</p>` : ''); inp.setAttribute('aria-expanded', !!L.length); };
   const pick = t => { hits.innerHTML = ''; inp.value = ''; inp.blur(); location.hash = t.toLowerCase(); };
   inp.oninput = () => { sel = 0; if (IX) search(); };
   inp.onkeydown = e => { const B = $$('button', hits); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, Math.min(B.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); search(); $('[aria-selected=true]', hits)?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter' && B[sel]) pick(B[sel].dataset.t); else if (e.key === 'Escape') hits.innerHTML = ''; };
   hits.onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.t); }; document.addEventListener('pointerdown', e => { if (!e.target.closest('.find')) hits.innerHTML = ''; });
   const key = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')).toUpperCase().replace('.', '-');
-  const route = () => { clear(); lw?.stop(); lw = null; const k = key(), v = !k || k === 'ALL' ? 'rank' : k === 'MAP' ? 'map' : k === 'TRUST' ? 'trust' : 'co'; document.body.dataset.v = v; $$('nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === v)); $('#foot').textContent = v === 'rank' ? `${ymd(IX.price_d)} 종가. 점 하나가 회사 하나. 속이 빈 점은 가격은 맞지만 확인할 것이 남은 회사. 가격이 맞는 선은 매년 9%의 수익을 기대할 수 있는 가장 높은 가격. 점수가 높다고 더 오르는 것은 아닙니다.` : `주가 ${ymd(IX.price_d)} 종가. 추정은 틀릴 수 있고 투자 결정과 책임은 본인에게 있습니다.`; ({ rank, map, trust, co: () => company(k) })[v](); };
+  const route = () => { clear(); lw?.stop(); lw = null; const k = key(), v = !k ? 'rank' : k === 'MAP' ? 'map' : k === 'TRUST' ? 'trust' : 'co'; document.body.dataset.v = v; $$('nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === v)); $('#foot').textContent = v === 'rank' ? `${ymd(IX.price_d)} 종가. 점 하나가 회사 하나. 속이 빈 점은 가격은 맞지만 확인할 것이 남은 회사. 가격이 맞는 선은 매년 9%의 수익을 기대할 수 있는 가장 높은 가격. 점수가 높다고 더 오르는 것은 아닙니다.` : `주가 ${ymd(IX.price_d)} 종가. 추정은 틀릴 수 있고 투자 결정과 책임은 본인에게 있습니다.`; ({ rank, map, trust, co: () => company(k) })[v](); };
   addEventListener('hashchange', route); wide.addEventListener('change', () => { if (document.body.dataset.v === 'rank') draw(); }); slim.addEventListener('change', () => IX && route()); document.fonts?.ready.then(() => { pack = null; if (IX && document.body.dataset.v === 'rank') draw(); });
   addEventListener('keydown', e => { if (e.target.closest('input') || document.body.dataset.v !== 'co') return; const a = $$('.pn > *')[e.key === 'ArrowLeft' ? 0 : e.key === 'ArrowRight' ? 1 : 9]; if (a?.href) location.hash = a.hash; });
   addEventListener('claude:export', e => { if ($('#tb')) e.detail.setRows('#tb', list().map(r => ({ 순위: r.rb ?? '', 회사: r.n, 티커: r.t, 판정: KO[r.entry || 'none'], '살 점수': r.sb ?? '', '팔 점수': r.ss ?? '', 기대수익률: r.er == null ? '' : pc(r.er, 1), '현재 주가': r.price || '', '가격이 맞는 선': r.buy_px || '' }))); });

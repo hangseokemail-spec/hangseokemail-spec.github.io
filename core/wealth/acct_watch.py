@@ -349,7 +349,7 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     for a in purpose.get('accounts') or {}:
         if a not in weeks and now - sat >= dt.timedelta(hours=16):
             weeks[a] = wk      # 처음 켠 때가 토요일이 아니면 다음 토요일부터
-        if a in busy or a in dark:
+        if a in busy or a in dark or purpose['accounts'][a].get('watch'):
             continue
         early = lambda k, e: k == f'{a}|hold' and now - ts(e['found']) < dt.timedelta(minutes=S.QUIET_MIN)      # 여러 종목을 이어서 고치시는 중일 수 있어 보유 변화만으로는 기다렸다 엶   # noqa: E731
         if weeks.get(a) != wk and now - sat < dt.timedelta(days=5):
@@ -394,7 +394,7 @@ FRAME = {'accounts': [{'account': 'a1', 'result': '그대로|바꿈|첫 추천',
 REVIEW = {'accounts': [{'account': 'a1', 'ok': '찬성|반대', 'against': '반대하는 것(찬성이면 가장 걱정되는 것)', 'why': '근거 숫자', 'fix': '고친다면'}]}
 RULES = """석스님 기준(어기면 반영되지 않는다)
 - 앞으로 올 변화를 먼저 읽고, 해자와 실적으로 확인하고, 지금 주가가 그 값을 하는지 본다. 하루 가격으로 답을 뒤집지 않는다. 기계적 손절은 없다.
-- 미국 계좌: S&P 500 안의 회사, 한 회사 20%까지. 목적의 products에 ETF나 S&P 500 밖의 회사를 적어 둔 계좌는 그만큼 더 담을 수 있다(ETF 안에 든 회사와 겹치는 비중도 함께 볼 것). 국내 계좌(연금·ISA·IRP): 국내 상장 ETF만, 레버리지·인버스 없음. IRP는 위험자산 70%까지.
+- 미국 계좌: S&P 500 안의 회사, 한 회사 20%까지. 모든 계좌에서 한 종목은 ETF도 적어도 10%이고 그만큼 담지 못할 종목은 넣지 않는다. 절반으로 줄여 10%에 못 미치면 전부 판다. 목적의 products에 ETF나 S&P 500 밖의 회사를 적어 둔 계좌는 그만큼 더 담을 수 있다(ETF 안에 든 회사와 겹치는 비중도 함께 볼 것). 국내 계좌(연금·ISA·IRP): 국내 상장 ETF만, 레버리지·인버스 없음. IRP는 위험자산 70%까지.
 - 평소 주식 100%. 대세 하락이나 쇼크가 사실로 확인된 때만 현금 25~35%(cash_kind 대세 하락). 팔 때는 전부 또는 절반을 한 번에. 살 때는 첫 몫으로 최종의 절반을 사는 것이 석스님의 기본이다(cash_kind 나눠 사기, 남은 몫을 정할 날 rest_on). 한 번에 다 사는 추천이면 그 이유를 size에 적는다.
 - 스무 거래일 안에 산 것을 팔거나 판 것을 다시 사려면 처음 이유의 무엇이 사실로 틀렸는지 있어야 한다.
 - 계좌의 목적(목표·기간·견딜 하락·담을 수 있는 것)에 맞춘다. asked가 false인 항목은 아직 석스님께 여쭙지 못한 짐작이니 그것에 기대어 위험을 키우지 않는다.
@@ -854,6 +854,8 @@ def main():
             log, whole = A.read_log(L)
             if A.paused(hub) or not whole or A.unsound(L, log):
                 sys.exit('멈춤 칸이 켜져 있거나 추천 기록이 어긋나 회의를 열 수 없음')
+            if rest := [x for x in accts if (known.get(x) or {}).get('watch')]:
+                sys.exit(f"추천을 내지 않고 지켜보기만 하는 계좌라 회의를 열지 않음: {', '.join(rest)}")
             if not accts or not a.why or any(x not in known or x in busy for x in accts):
                 sys.exit('계좌와 이유가 있어야 하고, 이미 회의 중인 계좌는 열 수 없음')
             dark = [x for x in accts if A.own_qty(L, x) is None]

@@ -658,6 +658,14 @@ def sheet_file(nd, now, key, dedupe=True):
     return os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-{key}-기준판-주문표.md")
 
 
+def fill_pending(snt0, exp):
+    """보낸 맞춤 표(전환·맞춤·권고)의 체결일 전에 막혔는지 — 그렇다면 체결 확인 대기(아스트라 12/25 3차 2-2·4차 G·H)."""
+    fill = (snt0 or {}).get('체결일')
+    if (snt0 or {}).get('맞춤') and fill and str(exp) < fill:
+        return {'판정일': snt0['asof'], '체결일': fill}
+    return None
+
+
 def early_hold(a, now, why):
     """상태·설정을 못 읽은 날 — 상태 파일은 건드리지 않고 '확인 중' 한 장(같은 까닭은 그날 한 번, 표시는 알림 폴더에)."""
     nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
@@ -685,6 +693,9 @@ def error_hold(a, now, exp, prev0, kind, why):
     set_hold(a, now, kind, why, str(exp))
     if prev0:   # 지난 state를 읽지 못했으면 덮어쓰지 않음
         prev0['판정 오류'] = key
+        p = None if prev0.get('체결 확인 대기') else fill_pending(prev0.get('보낸 점검일'), exp)
+        if p:
+            prev0['체결 확인 대기'] = p   # 체결 전 '사고팔지 마세요' — 체결일이 지나면 실제 체결 여부 확인 전까지 막음(4차 G)
         write_json(a.out, prev0)
 
 
@@ -708,7 +719,8 @@ def order_sheet(s, prev=None):
                 lead = '[전환] 기준판 v1 → 포트 v2(A안 축80·회전3, 석스님 12/20 확정). 옛 10일 −3% 출구·a4 갈아탈 곳은 끝 — 이번 표부터 v2 규칙 몫\n'
             txt = lead + txt
         elif mode == '맞춤':
-            txt = f"[맞춤] {prev['맞춤 대기']} 사람 확인으로 기준 판을 다시 잡음 — 계좌가 옛 판일 수 있어 이번 주는 규칙 몫으로 한 번에 맞춤\n" + txt
+            why = prev.get('맞춤 까닭') or '기준 판을 다시 잡음'
+            txt = f"[맞춤] {prev['맞춤 대기']} 사람 확인: {why} — 계좌가 옛 판일 수 있어 이번 주는 규칙 몫으로 한 번에 맞춤\n" + txt
         return txt
     L = [f"[기준판 주문표] {s['asof']} 종가 기준 → {s.get('체결일', '다음 장')} 종가 체결 (조건 주문은 전날 밤)"]
     if not s['주문']:
@@ -743,6 +755,7 @@ def main():
     ap.add_argument('--notify-dir', default=None, help='주문표 폴더(가상 회차 시험용)')
     ap.add_argument('--accept-board', action='store_true', help='사람이 확인한 뒤에만: 기준 판을 오늘 다시 돌린 마지막 점검일 판으로 바꿈(어긋남 막힘 풀기)')
     ap.add_argument('--fill-ok', action='store_true', help='사람이 실제 계좌 체결 여부를 확인한 뒤에만: 체결 전 보류 기록(체결 확인 대기)을 풂')
+    ap.add_argument('--fill-missed', action='store_true', help='사람이 실제 계좌에 그 표를 넣지 않았음을 확인했을 때: 체결 확인 대기를 풀고 다음 점검일에 규칙 몫 맞춤표를 냄')
     ap.add_argument('--hold', metavar='까닭', help="판정하지 않고 '확인 중' 한 장만(서버에서 경계 사례 시험이 실패했을 때) — 끝 코드 1")
     a = ap.parse_args()
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(KST)
@@ -778,10 +791,22 @@ def main():
         if a.hold:
             error_hold(a, now, exp, prev0, 'hold', a.hold)
             return 1
-        if a.fill_ok:
+        if a.fill_ok and a.fill_missed:
+            print('--fill-ok(샀음)와 --fill-missed(안 삼)는 하나만')
+            return 1
+        if a.fill_ok or a.fill_missed:
             p0 = prev0.pop('체결 확인 대기', None)
+            if p0 is None:
+                print('체결 확인 대기가 없음 — 바꾼 것 없음')
+                return 1
+            if a.fill_missed:   # 안 샀으면 계좌는 옛 판 — 다음 점검일에 규칙 몫으로 한 번에 맞춤(4차 I)
+                t = now.astimezone(KST).strftime('%m/%d %H:%M')
+                prev0['맞춤 대기'] = t
+                prev0['맞춤 까닭'] = f"{p0['판정일']} 표를 계좌에 넣지 않음"
+                if prev0.get('확인 중'):
+                    prev0['사람 풂'] = t
             write_json(a.out, prev0)
-            print('체결 확인 대기 풂', p0)
+            print('체결 확인 대기 풂', '(안 삼 — 다음 점검일 맞춤표)' if a.fill_missed else '(샀음)', p0)
             return 0
         try:
             s = judge(asof, px=a.px, cur_path=a.cur)
@@ -826,6 +851,7 @@ def main():
             if prev0.get('확인 중'):
                 prev0['사람 풂'] = now.astimezone(KST).strftime('%m/%d %H:%M')   # 다음 회차가 '확인 끝 — 맞춤표는 다음 점검일' 한 줄을 냄(아스트라 12/25 3차)
             prev0['맞춤 대기'] = now.astimezone(KST).strftime('%m/%d %H:%M')
+            prev0.pop('맞춤 까닭', None)
             write_json(a.out, prev0)
             print('기준 판 바꿈', prev0['기준 판'])
             return 0
@@ -931,8 +957,16 @@ def main():
                 raise
         # 보낸 표의 체결 전에 막혔으면, 체결일이 지난 뒤엔 사람이 실제 체결 여부를 확인할 때까지 막음(3차 2-2 — 안내대로 안 샀으면 계좌는 옛 판)
         pend = prev0.get('체결 확인 대기')
+        h0 = read_hold(a)
+        if not pend and h0 and h0.get('확인 중') and h0.get('갈래') == 'early' and h0.get('at'):
+            try:   # 설정·상태를 못 읽은 날(early_hold)은 상태 파일을 못 건드림 — 그 '확인 중'이 체결 전이었는지 여기서 봄(4차 H)
+                t0 = dt.datetime.fromisoformat(h0['at'])
+                pend = fill_pending(snt0, V.last_confirmed_day(t0.astimezone(dt.timezone.utc), closed))
+            except Exception:  # noqa: BLE001 — 모르면 막는 쪽
+                pend = {'판정일': snt0.get('asof') or '?', '체결일': snt0.get('체결일') or '0000-00-00'} if snt0.get('맞춤') else None
         if pend and exp.isoformat() >= pend['체결일']:
-            bad.append(f"{pend['판정일']} 표({pend['체결일']} 종가 체결) 체결 전에 '사고팔지 마세요'가 나갔음 — 실제 계좌 체결 여부 확인 필요(확인 뒤 --fill-ok)")
+            bad.append(f"{pend['판정일']} 표({pend['체결일']} 종가 체결) 체결 전에 '사고팔지 마세요'가 나갔음 — 실제 계좌 체결 여부 확인 필요"
+                       "(샀으면 --fill-ok, 안 샀으면 --fill-missed)")
         # 점검일이거나, 확정된 마지막 거래일이 점검일인데 자료가 늦은 경우 → 내보내기 전 확인. 모르면 막는다.
         if not past and (s['v2']['점검일'] or (V.is_week_last(exp, closed) and (last is None or last < exp))):
             cross = {}
@@ -1042,6 +1076,8 @@ def main():
                 s['보낸 점검일'] = prev['보낸 점검일']
             if (prev or {}).get('맞춤 대기'):
                 s['맞춤 대기'] = prev['맞춤 대기']   # 사람이 기준 판을 다시 잡은 뒤 첫 점검일 표까지 들고 감
+                if prev.get('맞춤 까닭'):
+                    s['맞춤 까닭'] = prev['맞춤 까닭']
             if legacy_wait(prev, s['v2'].get('규칙', 'v2')):
                 s['전환 대기'] = True   # v1 → v2 전환표가 실제로 나갈 때까지 남김(v2 → v2.1은 보낸 점검일의 규칙으로 앎)
 
@@ -1079,7 +1115,7 @@ def main():
         os.makedirs(nd, exist_ok=True)
         snt = s.get('보낸 점검일') or {}
         if (prev or {}).get('사람 풂') or s.get('맞춤 대기'):
-            t2 = (f"[포트 {rule_of(s) or 'v2'}] {s['asof']} 종가 판정 확인 끝 — {(prev or {}).get('사람 풂') or s.get('맞춤 대기')} 사람 확인으로 기준 판을 다시 잡았습니다. "
+            t2 = (f"[포트 {rule_of(s) or 'v2'}] {s['asof']} 종가 판정 확인 끝 — {(prev or {}).get('사람 풂') or s.get('맞춤 대기')} 사람 확인: {s.get('맞춤 까닭') or '기준 판을 다시 잡았습니다'}. "
                   "아직 계좌 맞춤표는 보내지 않았고, 다음 점검일 종가 뒤에 맞출 몫을 보냅니다. 그때까지 모델과 실제 계좌가 다를 수 있습니다"
                   "(바로 맞출지는 석스님 판단).\n")
         elif snt.get('asof') == s['asof']:

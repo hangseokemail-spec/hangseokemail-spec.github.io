@@ -18,6 +18,7 @@ KR = lambda r: r.get('country') in ('KR', '한국')
 
 
 def show(real, n):
+    real = sorted(real, key=lambda r: str(r.get('date') or '')[:4], reverse=True)   # 최근 것일수록 먼저(12/23 석스님)
     real = sorted(real, key=lambda r: not KR(r))   # 보는 사람이 한국 아이들이라 한국 것부터(12/24 19:20 석스님)
     print(f'■ 실물 {len(real)}개(한국 {sum(map(KR, real))}개를 먼저)' + ('' if real else ' (아직 없음. 지어내서 채우지 말고 비워 둔다)'))
     for r in real[:n]:
