@@ -6,5 +6,8 @@ export const STAGES=[
  {no:4,name:'달빛 갯벌',pals:[['crab','집게게'],['jelly','전기해파리'],['inky','먹물문어'],['clam','진주조개']]},
  {no:5,name:'도깨비 장터',pals:[['gob','꼬마도깨비'],['hat','감투도깨비'],['drum','외발도깨비'],['candy','엿장수']]},
  {no:6,name:'먹빛 서고',pals:[['cat','먹고양이'],['crane','종이학'],['worm','책벌레'],['brush','먹붓']]},
- {no:7,name:'천둥 하늘길',pals:[['tbat','천둥박쥐'],['sheep','구름양'],['monkey','북채원숭이'],['ttoad','천둥두꺼비']]}];
-export const TOTAL=7;
+ {no:7,name:'천둥 하늘길',pals:[['tbat','천둥박쥐'],['sheep','구름양'],['monkey','북채원숭이'],['ttoad','천둥두꺼비']]},
+ {no:8,name:'태엽 궁',pals:[['cmouse','태엽쥐'],['ctop','팽이'],['cbell','놋종'],['cmoth','태엽나비']]},
+ {no:9,name:'버섯 늪',pals:[['fmush','불버섯'],['imush','얼음버섯'],['bmush','통통버섯'],['nyam','냠냠이']]},
+ {no:10,name:'그믐달 마루',pals:[['star','별베개'],['mjar','달항아리'],['primrose','달맞이꽃'],['haetae','향로 해태']]}];
+export const TOTAL=10;
