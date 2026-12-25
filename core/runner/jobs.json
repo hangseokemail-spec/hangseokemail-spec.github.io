@@ -124,15 +124,18 @@
    "checkouts": [
     {
      "repo": "seoks",
-     "link": "{tmp}/seoks"
+     "link": "{tmp}/seoks",
+     "own": "map"
     },
     {
      "repo": "top100",
-     "link": "{tmp}/top100"
+     "link": "{tmp}/top100",
+     "own": "map"
     },
     {
      "repo": "guru13f",
-     "link": "{tmp}/guru13f"
+     "link": "{tmp}/guru13f",
+     "own": "map"
     }
    ],
    "where": "server",
@@ -286,7 +289,9 @@
    "cron_why": "12/25 13:38 석스님 \"어떤 변화라도 생긴다면 즉시 노선도에 기록해\" — 노선도 스레드 부탁으로 12·42분 → 10분마다(1분 안쪽, 켜진 PC 먼저)",
    "min_gap_min": 5,
    "gap_why": "12/25 신선도 B: 감시 경로(jobs.json·core/map/inbox)가 자주 바뀌어 몰릴 때 1~3분마다 돌고 집 PC 넘김·갈래 커밋이 셋씩 생김 — 몰린 변화만 5분 안 한 번으로(처음 변화·정시 10분 칸은 그대로)",
-   "home_why": "12/25 16:20 신선도 B: 노선도는 금융 앱 전체 감시 화면 — 집 PC가 바쁘면 넘김·되찾기(no_claim 3분)가 회차마다 되풀이돼 15:17 뒤 새 자료 없음. 서버 한 곳에서만"
+   "home_why": "12/25 16:20 신선도 B: 노선도는 금융 앱 전체 감시 화면 — 집 PC가 바쁘면 넘김·되찾기(no_claim 3분)가 회차마다 되풀이돼 15:17 뒤 새 자료 없음. 서버 한 곳에서만",
+   "own_clone": "map",
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
    "name": "finance-map-put",
@@ -312,7 +317,9 @@
    "mem_mb": 20,
    "timeout_min": 2,
    "late_ok_min": 30,
-   "note": "12/25 노선도 스레드: finance-map이 어디서 만들든(집 PC·서버·스레드) 장부 finance-map/out.json이 바뀌면 서버 자료 폴더에 놓기만"
+   "note": "12/25 노선도 스레드: finance-map이 어디서 만들든(집 PC·서버·스레드) 장부 finance-map/out.json이 바뀌면 서버 자료 폴더에 놓기만",
+   "own_clone": "map",
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
    "name": "bridge-model",
