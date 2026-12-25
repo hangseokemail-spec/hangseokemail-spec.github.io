@@ -932,8 +932,8 @@ def source_errors(L, a, jid, j, log, opened, kind='us', now=None):
     if str(j.get('fp') or '') != held_now(L, a)[0]:
         return ['판단할 때 본 보유(fp)와 지금 보유가 다름 — 지금 보유로 다시 정해야 함'], None, None
     wait = next((r for r in reversed(log) if r['account'] == a), {})
-    if wait.get('pending') and not j.get('pending') and not any(answered(c, j) and D.ts_of(c['answered']) > D.ts_of(wait['logged']) for c in seat_rows(j, wait['pending'])):      # 잠정을 확정하는 답은 그 잠정보다 뒤에 온 것이어야 함
-        return [f"{wait['pending']}의 답이 잠정 추천을 기록한 때보다 앞섬 — 이번 추천을 보고 한 답이 아님"], None, None
+    if wait.get('pending') and not j.get('pending') and not any(spoke(c.get('verdict')) and answered(c, j) and D.ts_of(c['answered']) > D.ts_of(wait['cut'] if wait.get('allowed') else wait['logged']) for c in seat_rows(j, wait['pending'])):      # 잠정을 확정하는 답은 그 잠정을 정한 때보다 뒤에 온 것이어야 함(의견과 때를 한 줄에서 봄). 회의 밖의 잠정은 판단한 때(cut)가 정한 때
+        return [f"{wait['pending']}의 답이 잠정 추천을 정한 때보다 앞섬 — 이번 추천을 보고 한 답이 아님"], None, None
     hold = ((B.load(pj(L, 'queue.json'), {}) or {}).get('items') or {}).get(f'{a}|hold') or {}
     if hold.get('state') == '대기' and ['hold', hold['sig']['vid']] not in (ok.get('saw') or []):      # 새 추천이 기록되면 앞 추천에 견준 보유 변화는 끝나므로, 읽고 정한 것만
         return ['협의체가 읽지 않은 보유 변화가 기다리고 있음'], None, None
@@ -1956,6 +1956,8 @@ def main():
                 sys.exit('그 계좌의 읽을 수 있는 판단 파일(--jid 계좌/파일.json)과 어느 협의체가 왜 정했는지(--why)가 있어야 함')
             if any(r['jid'] == a.jid and r['jsha'] != digest(j) for r in read_log(L)[0]):      # 같은 내용에 읽은 소식(saw)만 더하는 것은 됨
                 sys.exit('이미 추천으로 기록된 판단 파일임. 고친 내용은 새 이름의 파일로 써서 다시 넣어야 읽힘')
+            if any(r['account'] == j['account'] and r['jid'] > a.jid for r in read_log(L)[0]):
+                sys.exit('이 계좌에는 이보다 뒤의 이름으로 기록된 추천이 있어 읽히지 않음. 지금 시각의 이름(연월일-시분)으로 써서 다시 넣어야 함')
             wait = waiting(L, str(j['account']), j.get('at'))
             saw = {x.strip() for x in a.saw.split(',') if x.strip()} - {'none'}
             if wait and not a.saw.strip() or saw - {tag(e) for e in wait} or saw and len(a.saw_why.strip()) < 10:

@@ -1,0 +1,9 @@
+{
+ "job": "freeze",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "seoks-ledger@main:freeze/kick.txt"
+ ],
+ "at": "2026-12-25T11:33:07+09:00"
+}
