@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T20:57:48+09:00",
+ "updated": "2026-12-25T20:58:46+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-1635-kids-공통-추천엔진.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T16:29:35+09:00"
-  },
   "core/signal/design/inbox/20261225-1640-a-takeover-구구탑-3D-1층-완성-묶음.md": {
    "app": "design",
    "status": "no-route",
@@ -456,6 +451,11 @@
    "app": "design",
    "status": "no-route",
    "at": "2026-12-25T20:57:48+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-2100-design-구구단-gugudan-주소로-바로-올리기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T20:58:46+09:00"
   }
  }
 }
