@@ -1,18 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T19:11:31+09:00",
+ "updated": "2026-12-25T19:17:55+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-1420-design-안쪽-화면-탭-높이.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T14:02:10+09:00"
-  },
-  "core/signal/hq/inbox/20261225-1400-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T14:02:10+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5S2gFb1VzpNt8awLP"
-  },
   "core/signal/a-takeover/inbox/20261225-1406-finance-집PC-화면검사-건너뜀-고치기.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -457,6 +446,16 @@
    "at": "2026-12-25T19:11:31+09:00",
    "not_before": "2026-12-29T09:00:00+09:00",
    "note": "일감 '할 때'"
+  },
+  "core/signal/a-takeover/inbox/20261225-1920-design-구구탑-3D-1층-합격.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T19:17:55+09:00"
+  },
+  "core/signal/design/inbox/20261225-1917-a-takeover-구구탑-3D-1층-입은-모습-새-그림.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T19:17:55+09:00"
   }
  }
 }
