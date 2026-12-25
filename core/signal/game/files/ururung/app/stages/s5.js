@@ -72,7 +72,7 @@ export default zoned({no:5,name:'도깨비 장터',bgm:'bgm5',files:['gob','hat'
   hard:[[['dtrio',3,1.3,'ring'],['hat',4,1.2,'back']],[['candy',2,1.6,'front'],['gobjar',4,1.25,'back'],['hat',2,1.2,'sides']],[['dtrio',2,1.3,'sides'],['candy',1,1.6,'blob'],['gobjar',4,1.25,'back']]],
   haz:[['fall',{gap:5,n:2,look:P.redlamp,r:1.35,T:1.15,col:'#ff7a50'}]]},
  {a:127,b:143,w:6.1,n:'씨름판 앞',
-  fl:{tex:'sand',tint:new THREE.Color(.62,.8,1.5),cover:.85},md:{top:0x0c1038,mid:0x2a3a80,bot:0x7a80c0,fog:0x303c78,sun:0xfff0d0,si:3.1,hs:0xc0c8ff,hg:0x8a7058},waves:[[['gob',7,1.25,'blob'],['candy',1,1.6,'back']],[['candy',2,1.6,'sides'],['drum',2,1.3,'back'],['gob',4,1.25,'front']],[['dtrio',1,1.35,'back'],['candy',1,1.6,'blob'],['drum',2,1.3,'sides'],['gob',5,1.25,'front']]],
+  fl:{tex:'sand',tint:new THREE.Color(.66,1,2.1),cover:.85},md:{top:0x0c1038,mid:0x2a3a80,bot:0x7a80c0,fog:0x303c78,sun:0xfff0d0,si:3.1,hs:0xc0c8ff,hg:0x8a7058},waves:[[['gob',7,1.25,'blob'],['candy',1,1.6,'back']],[['candy',2,1.6,'sides'],['drum',2,1.3,'back'],['gob',4,1.25,'front']],[['dtrio',1,1.35,'back'],['candy',1,1.6,'blob'],['drum',2,1.3,'sides'],['gob',5,1.25,'front']]],
   hard:[[['gob',6,1.25,'blob'],['dtrio',2,1.35,'back']],[['candy',3,1.6,'ring'],['drum',2,1.3,'back'],['gob',2,1.25,'front']],[['dtrio',2,1.35,'back'],['candy',2,1.6,'sides'],['gobjar',3,1.25,'ring'],['gob',3,1.25,'front']]],
   haz:[['roll',{gap:7,look:P.barrel,w:1.8,sp:8.5,T:1.15,from:'front',len:16,col:'#8a4a34'}],[breath({mouth:P.totem,col:['#d8ffff','#35c8ff'],w:1.7,len:7.5}),{gap:7}]],deco:P.edge(()=>P.flag('#2f66b8'),3.1,5.2,{off:.7,face:0}),gift:1}],
  jars:[[8,-1],[32,1],[37,-1],[42,1],[66,1],[78,-1],[88.5,1],[111,1],[120,-1],[146,1],[146.7,1],[152,-1]],

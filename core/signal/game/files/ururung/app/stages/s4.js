@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,smooth} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim,BC} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {Mob,reg,aiming,shoot} from '../mobs.js';import {swipe} from '../brains.js';import {lateRun} from '../boss.js';import {T} from '../fx.js';
 import {zoned,breath,geyser} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s4boss.js';
+const WC=new THREE.Color; // 싸움터마다 다른 물빛
 // ---------- 밀물 ----------
 const CYC=6,HIGH=2.4;let tc=0,lv=0,seen=0,last=0; // tc 밀물 시계, lv 물이 찬 정도 0~1
 export const tide=()=>tc<HIGH;
@@ -64,16 +65,16 @@ export default zoned({no:4,name:'달빛 갯벌',bgm:'bgm4',files:['crab','jelly'
  curve:u=>2.6*Math.sin(u/16+2)+.8*Math.sin(u/7),door:155.5,spring:149,mid:88,springColor:0x8ff7ff,
  zones:[
  {a:13,b:28,w:5.3,n:'달빛 모래톱',waves:[[['crab',5,.95,'front']],[['crab',5,.95,'blob'],['jelly',4,.95,'back']],[['jelly',4,.95,'sides'],['crab',3,.95,'front'],['inky',2,1,'back']]],
-  haz:[[geyser({r:1.3}),{gap:6}]]},
- {a:46,b:62,w:5.8,n:'물 빠진 갯벌',
+  haz:[[geyser({n:2,r:1.3}),{gap:5.5}]]},
+ {a:46,b:62,w:5.8,n:'물 빠진 갯벌',wc:[2.4,1.02,.66],
   fl:{tex:'night',tint:0xb0f0c0,cover:.55},md:{top:0x0a2030,mid:0x1f5a68,bot:0x6fb8a8,fog:0x2a6470,sun:0xe0fff0,si:2.9,hs:0xa0f0e0,hg:0x5a8a6a},waves:[[['inky',4,1,'back'],['crab',5,.95,'front']],[['jpair',2,.95,'sides'],['crab',5,.95,'front']],[['clam',1,1.5,'blob'],['inky',3,1,'back'],['crab',4,.95,'front']]],
   hard:[[['inky',4,1,'back'],['bub',3,.95,'front']],[['jpair',4,.95,'ring'],['crab',4,.95,'front']],[['clam',2,1.5,'sides'],['inky',4,1,'back']]],
   haz:[['ooze',{gap:5.5,n:2,r:1.6,T:1.25,life:4}]],gift:1},
- {a:92,b:107,w:5.7,n:'갯바위 굴',
+ {a:92,b:107,w:5.7,n:'갯바위 굴',wc:[.7,.72,.95],
   fl:{tex:'cave',tint:0xa0b0c8,cover:.72},md:{fog:0x122a40},waves:[[['bub',4,.95,'back'],['jelly',4,.95,'front']],[['clam',2,1.5,'sides'],['bub',4,.95,'back']],[['inky',3,1,'back'],['bub',3,.95,'sides'],['jelly',3,.95,'front']]],
   hard:[[['bub',5,.95,'ring'],['jelly',3,.95,'back']],[['clam',2,1.5,'sides'],['inky',4,1,'back']],[['jpair',2,.95,'sides'],['bub',3,.95,'back'],['clam',1,1.5,'blob']]],
   haz:[['fall',{gap:5,n:2,look:P.boulder(1.4,'#a8d0d0'),r:1.4,T:1.15}]],deco:P.edge(P.coralG,1.35,3.8,{off:.15})},
- {a:127,b:143,w:6,n:'밀물 웅덩이',
+ {a:127,b:143,w:6,n:'밀물 웅덩이',wc:[6.5,1.02,1.02],
   fl:{tex:'sea',tint:0x70a8c0,cover:.5},md:{top:0x0a0a2c,mid:0x2a2468,bot:0x5a4aa0,fog:0x2c2a66,sun:0xd8d0ff,si:2.6,hs:0xb0b0ff,hg:0x3a6a8a},waves:[[['jpair',2,.95,'sides'],['crab',5,.95,'lanes']],[['clam',2,1.55,'sides'],['jpair',2,.95,'back'],['crab',3,.95,'front']],[['clam',2,1.55,'back'],['inky',3,1,'ring'],['jpair',2,.95,'sides'],['crab',2,.95,'front']]],
   hard:[[['jpair',4,.95,'ring'],['crab',4,.95,'front']],[['clam',2,1.55,'sides'],['bub',4,.95,'back']],[['clam',2,1.55,'back'],['jpair',2,.95,'sides'],['bub',2,.95,'ring'],['crab',3,.95,'front']]],
   haz:[['roll',{gap:6,look:P.conch,w:1.7,sp:8.5,T:1.15,from:'side',len:14,col:'#fff0d8'}],['ooze',{gap:8,r:1.6,T:1.25,life:3.5}]],gift:1}],
@@ -91,8 +92,8 @@ export default zoned({no:4,name:'달빛 갯벌',bgm:'bgm4',files:['crab','jelly'
   // 밀물: 길을 덮는 물 한 겹. e 는 가운데 0, 가장자리 1
   const K=[-1.35,-1.1,-1,-.8,-.55,-.28,0,.28,.55,.8,1,1.1,1.35],p=[],e=[],ix=[];let r=0;for(let u=-12;u<=179;u+=1,r++){const z=-u,w=Math.max(.02,hw(z)),c=cx(z);K.forEach((k,j)=>{p.push(c+k*w,0,z);e.push(Math.abs(k));if(u<179&&j<K.length-1){const a=r*K.length+j;ix.push(a,a+1,a+K.length,a+1,a+K.length+1,a+K.length)}})}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('e',new THREE.Float32BufferAttribute(e,1));g.setIndex(ix);
-  this.wt=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},l:{value:0},f:{value:new THREE.Color},d:{value:1},m:{value:new THREE.Vector2}},vertexShader:'attribute float e;varying float v,z;varying vec2 w;void main(){v=e;w=position.xz;vec4 q=modelViewMatrix*vec4(position,1.);z=-q.z;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float t,l,d;uniform vec2 m;uniform vec3 f;varying float v,z;varying vec2 w;void main(){float n=sin(w.y*1.3+t*1.6)*.05+sin(w.y*3.1-t*2.3+w.x)*.03;float g=1.16-l*1.25;float pd=sin(w.x*.8+sin(w.y*.31)*2.)*sin(w.y*.47+1.)+sin(w.y*1.1+w.x*1.7)*.12-.62;float a=max(v+n-g,min(.4,pd*.5)*step(v,1.));if(a<0.)discard;float fo=smoothstep(.1,.0,a)*mix(.35,1.,step(.02,l));float b=smoothstep(.75,1.,sin(w.x*2.1+sin(w.y*1.4+t)*1.6)*sin(w.y*2.3+t*1.1+sin(w.x*1.7-t)*1.3));vec3 c=mix(vec3(.07,.5,.62),vec3(.62,.97,1.),b*.7);vec2 q=w-m;q.x+=sin(w.y*3.4+t*2.2)*.09+sin(w.y*7.-t*3.1)*.035;float mo=smoothstep(1.25,1.05,length(q*vec2(1.,.62)))+.35*smoothstep(.55,.0,abs(q.x))*smoothstep(6.,1.,abs(q.y));c=mix(c,vec3(1.,.96,.78),min(1.,mo)*.62*(1.-fo));float al=mix(.4+.3*b,.95,fo)*smoothstep(1.36,1.1,v);al=max(al,min(1.,mo)*.5);gl_FragColor=vec4(mix(c*d,f,smoothstep(24.,48.,z)),al);\n#include <colorspace_fragment>\n}'}));this.wt.position.y=.052;this.wt.renderOrder=1;this.wt.frustumCulled=false;W.s.add(this.wt)},
- tick(W,dt,t){const p=W.sky.position,k=W.k;this.moon.position.set(p.x+7,24,p.z-62);this.moon.lookAt(X.cam.position);this.glow.position.set(p.x+7,24,p.z-63);this.moon.material.uniforms.o.value=1-k;this.glow.material.opacity=.5*(1-k)*(1-G.dk);this.moon.visible=this.glow.visible=k<.98;const u=this.wt.material.uniforms;u.t.value=t;u.l.value=lv;u.f.value.copy(W.top.fog.color);u.d.value=1-.6*G.dk;u.m.value.set(p.x+1.7,p.z-7.5)},
+  this.wt=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},l:{value:0},f:{value:new THREE.Color},d:{value:1},m:{value:new THREE.Vector2},tn:{value:new THREE.Color(1,1,1)}},vertexShader:'attribute float e;varying float v,z;varying vec2 w;void main(){v=e;w=position.xz;vec4 q=modelViewMatrix*vec4(position,1.);z=-q.z;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float t,l,d;uniform vec2 m;uniform vec3 f,tn;varying float v,z;varying vec2 w;void main(){float n=sin(w.y*1.3+t*1.6)*.05+sin(w.y*3.1-t*2.3+w.x)*.03;float g=1.16-l*1.25;float pd=sin(w.x*.8+sin(w.y*.31)*2.)*sin(w.y*.47+1.)+sin(w.y*1.1+w.x*1.7)*.12-.62;float a=max(v+n-g,min(.4,pd*.5)*step(v,1.));if(a<0.)discard;float fo=smoothstep(.1,.0,a)*mix(.35,1.,step(.02,l));float b=smoothstep(.75,1.,sin(w.x*2.1+sin(w.y*1.4+t)*1.6)*sin(w.y*2.3+t*1.1+sin(w.x*1.7-t)*1.3));vec3 c=mix(vec3(.07,.5,.62),vec3(.62,.97,1.),b*.7)*tn;vec2 q=w-m;q.x+=sin(w.y*3.4+t*2.2)*.09+sin(w.y*7.-t*3.1)*.035;float mo=smoothstep(1.25,1.05,length(q*vec2(1.,.62)))+.35*smoothstep(.55,.0,abs(q.x))*smoothstep(6.,1.,abs(q.y));c=mix(c,vec3(1.,.96,.78),min(1.,mo)*.62*(1.-fo));float al=mix(.4+.3*b,.95,fo)*smoothstep(1.36,1.1,v);al=max(al,min(1.,mo)*.5);gl_FragColor=vec4(mix(c*d,f,smoothstep(24.,48.,z)),al);\n#include <colorspace_fragment>\n}'}));this.wt.position.y=.052;this.wt.renderOrder=1;this.wt.frustumCulled=false;W.s.add(this.wt)},
+ tick(W,dt,t){const p=W.sky.position,k=W.k;this.moon.position.set(p.x+7,24,p.z-62);this.moon.lookAt(X.cam.position);this.glow.position.set(p.x+7,24,p.z-63);this.moon.material.uniforms.o.value=1-k;this.glow.material.opacity=.5*(1-k)*(1-G.dk);this.moon.visible=this.glow.visible=k<.98;const u=this.wt.material.uniforms;u.t.value=t;u.l.value=lv;u.f.value.copy(W.top.fog.color);u.d.value=1-.6*G.dk;u.m.value.set(p.x+1.7,p.z-7.5);u.tn.value.setRGB(1,1,1);const d=X.me?-X.me.pos.z:0;for(const z of this.zones)if(z.wc)u.tn.value.lerp(WC.setRGB(...z.wc),smooth(z.a-9,z.a-1,d)*(1-smooth(z.b+1,z.b+9,d)))},
  kinds:['crab','jelly','inky','clam','bub','jpair'],
  boss:()=>new Boss,bossName:['물웅덩이에 갇힌 큰 문어','여덟발이'],wonSay:'여덟발이가 친구가 됐어요',bossSay:'바닥에 박힌 다리 둘을 잇따라 쳐서 엉키게 해요',
  reset(){tc=HIGH+.4;lv=0;seen=0;last=-9;wT=.3;sT=.5},

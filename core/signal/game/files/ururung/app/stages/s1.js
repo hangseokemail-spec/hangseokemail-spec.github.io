@@ -6,7 +6,7 @@ export default zoned({no:1,name:'밤나무 숲',files:['boss','mob','burr','bat'
  curve:u=>2.4*Math.sin(u/15)+.9*Math.sin(u/8.3+1),door:155.5,spring:149,mid:MID,
  zones:[
  {a:13,b:28,w:5.2,n:'숲 들머리',
-  fl:{tex:'path',tint:0xfff0b0,cover:.45,sc:.7},md:{top:0x7fb0e0,mid:0xffe0b8,bot:0xfff6dc,fog:0xf6dcb4,sun:0xfff0cc,si:3.3},waves:[[['mob',9,.72,'blob']],[['mob',2,1.05,'left'],['mob',3,.72,'left'],['mob',2,1.05,'right'],['mob',3,.72,'right']],[['mob',8,.72,'lanes'],['roll',2,1.05,'back']]],
+  fl:{tex:'path',tint:0xc8f0ff,cover:.78,sc:.7},md:{top:0x7fb0e0,mid:0xffe0b8,bot:0xfff6dc,fog:0xf6dcb4,sun:0xfff0cc,si:3.3},waves:[[['mob',9,.72,'blob']],[['mob',2,1.05,'left'],['mob',3,.72,'left'],['mob',2,1.05,'right'],['mob',3,.72,'right']],[['mob',8,.72,'lanes'],['roll',2,1.05,'back']]],
   hard:[[['mob',9,.72,'blob'],['roll',1,1.05,'back']],[['burr',2,1.05,'back'],['mob',6,.72,'lanes'],['roll',2,1.05,'sides',.6]],[['tower',1,2.1,'back'],['mob',6,.72,'ring']]],
   haz:[['fall',{gap:5.5,look:P.chestnut,r:1.3,T:1.2,col:'#8a6a3a'}]]},
  {a:46,b:62,w:5.7,n:'밤나무 빈터',

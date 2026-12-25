@@ -62,7 +62,7 @@ export default zoned({no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','shee
  {a:127,b:143,w:6.2,n:'천둥 마당',
   fl:{tex:'cave',tint:0x98a8d8,cover:.62},md:{top:0x080c28,mid:0x1c2a60,bot:0x5a70b8,fog:0x2a3a74,sun:0xc8dcff,si:2.5,hs:0x98b8ff,hg:0x4a6890},waves:[[['tbat',5,1,'lanes'],['sheep',4,1.15,'front']],[['ttoad',2,1.55,'back'],['monkey',2,1.3,'sides'],['tbat',4,1,'front']],[['ttoad',1,1.55,'back'],['mdrum',1,1.3,'back'],['tbat',5,1,'ring'],['sheep',3,1.15,'front']]],
   hard:[[['tbat',6,1,'lanes'],['rain',2,1.15,'back']],[['ttoad',2,1.55,'back'],['mdrum',2,1.3,'sides'],['tbat',4,1,'front']],[['ttoad',2,1.55,'back'],['monkey',1,1.3,'back'],['rain',3,1.15,'ring'],['tbat',4,1,'sides']]],
-  haz:[['fall',{gap:6.5,n:2,look:P.hail,r:1.3,T:1.2,col:'#cfeaff'}]],gift:1}],
+  haz:[['fall',{gap:6.5,look:P.hail,r:1.3,T:1.2,col:'#cfeaff'}]],gift:1}],
  jars:[[8,1],[32,-1],[36,1],[41,-1],[88.5,-1],[89,1],[125,1],[146,-1],[146.8,-1],[152,1]],
  look:{a:{heap:['#ffffff','#e6f2ff','#ffe7a8'],floor:'jade',side:'cloud',form:'cliff',mist:'foam',top:0x1d5fa8,mid:0x63b8d8,bot:0xffe6b0,fog:0xa4d6dc,sun:0xfff0cc,si:3.1,hs:0xd4f0ff,hg:0x8fc4b0,hi:1.9,near:22,far:60,floorTint:new THREE.Color(.72,1.02,1.02),sideTint:new THREE.Color(1.5,1.7,1.8)},
   b:{heap:['#ffffff','#e6f2ff','#ffe7a8'],floor:'jade',side:'cloud',form:'cliff',mist:'spark',top:0x101a4a,mid:0x2f4a9a,bot:0xa8b8ee,fog:0x5a78b8,sun:0xe0ecff,si:2.9,hs:0xb8d0ff,hg:0x7fb0b8,hi:1.9,near:20,far:56,floorTint:new THREE.Color(.72,.98,1.12),sideTint:new THREE.Color(1.3,1.5,1.9)}},
@@ -88,7 +88,7 @@ export default zoned({no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','shee
  reset(){for(const q of this.sl){q.go=0;q.m.visible=false}sT=2.2;edge=0;pushT=0;ride=null;for(const q of this.pd)q.g.position.set(cx(-q.a),0,-q.a)},
  enter(i){sT=i?2:1.4;if(i==0)say('번개가 따라와요! 몬스터 쪽으로 끌고 가서 피해요',3.4);if(i==1)say('북 치는 원숭이부터 잡아요! 모두 빨라져요',2.8)},
  upd(dt){const me=X.me;
-  if(G.phase=='fight'&&G.left>0&&X.foes.some(f=>f.on)&&(sT-=dt)<=0){sT=G.zone==0?4.2:3.9;chase();if(G.zone==3)X.haz.push({t:.612,foe:1,f(){if(G.phase=='fight')chase({lead:.35})}})}
+  if(G.phase=='fight'&&G.left>0&&X.foes.some(f=>f.on)&&(sT-=dt)<=0){sT=[4.2,5.6,5.6,4.4][G.zone];chase();if(G.zone==3)X.haz.push({t:.612,foe:1,f(){if(G.phase=='fight')chase({lead:.35})}})}
   for(const q of this.pd){const near=Math.abs(me.pos.z+q.a)<20||ride?.q===q;q.g.visible=near||Math.abs(me.pos.z+q.a)<45;if(ride?.q!==q){q.g.position.y=.05+Math.sin(G.t*2.4+q.a)*.05;if(near&&Math.random()<.5){const a=rnd(0,6.28);X.fx.p(q.g.position.x+Math.cos(a)*1.5,.2,q.g.position.z+Math.sin(a)*1.5,-Math.sin(a)*1.6,4,Math.cos(a)*1.6,.6,.35,'#dffcff',-1)}}}
   if(ride){const q=ride.q;ride.t+=dt;const T=1.1,k=clamp(ride.t/T,0,1),e=k*k*(3-2*k),z=-(q.a+(q.b-q.a)*e),y=Math.sin(Math.min(1,k*1.02)*Math.PI)*3.5;q.g.position.set(cx(z),.05+y,z);if(me.st=='skill'||me.st=='ult'){ride.off=1}if(!ride.off){me.pos.x+=(cx(z)-me.pos.x)*Math.min(1,dt*9);me.pos.z=z;me.y=y+.3;me.v.multiplyScalar(.7)}for(let i=0;i<2;i++)X.fx.p(q.g.position.x+rnd(-1.2,1.2),y*rnd(0,1),z+rnd(-1,1),0,6,0,.4,.4,'#eaffff',-1);if(k>=1){if(!ride.off){me.y=0;blast(me.pos.clone(),2.6,14,{up:8,kb:4,color:'#bff6ff'})}q.done=G.t;ride=null}}
   else for(const q of this.pd)if(Math.abs(q.g.position.z+q.b)<.6&&G.t-q.done>1.2&&me.pos.distanceTo(q.g.position)>5)q.g.position.set(cx(-q.a),0,-q.a)},
