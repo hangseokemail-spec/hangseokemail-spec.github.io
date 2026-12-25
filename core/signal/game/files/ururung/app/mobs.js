@@ -11,7 +11,8 @@ export const KIND={mob:{m:'mob',hp:32,tint:'#c4a8a0'},roll:{m:'mob',hp:36,tint:'
 // 스테이지마다 새 졸개를 더한다. 쓰는 법은 STAGES.md
 export const reg=(k,d)=>{KIND[k]=d};
 const blobG=new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2);let blobM;
-export const aiming=()=>X.foes.filter(o=>o.st=='aim').length;
+// 지금 겨누는 상대 수. balance.js 의 calm 만큼 더해 한꺼번에 덤비는 수를 줄인다
+export const aiming=()=>X.foes.filter(o=>o.st=='aim').length+(ST.bal?.calm||0);
 export class Mob{
  constructor(x,z,kind,sz=1,drop=0){const K=this.K=KIND[kind],src=X.M[K.m]?.scene||(K.src||=K.mk());if(!src.userData.fit){fit(src,1);src.userData.fit=1}const m=src.clone(true);this.mts=[];this.g=new THREE.Group();this.b=new THREE.Group();this.g.add(this.b);this.b.add(m);m.traverse(o=>{if(o.isMesh){o.material=skin(o.material);this.mts.push(o.material);if(K.tint)o.material.color.set(K.tint)}});
   if(K.cr){this.cr=crystal(K.cr[0]);this.cr.position.set(K.cr[1],K.cr[2],K.cr[3]);this.b.add(this.cr)}else if(kind!='run'&&K.cr!==0){this.cr=crystal(kind=='toad'?.36:.28);this.cr.position.set(kind=='bat'?0:.26,kind=='bat'?.86:.72,kind=='bat'?-.05:.05);this.cr.rotation.z=kind=='bat'?0:-.5;this.b.add(this.cr)}
@@ -34,7 +35,7 @@ export class Mob{
   if(this.big){S.crack();shake(.8);stop(170);slowmo(.3,.6);fx.ring(this.pos,7,'#ffe36b',.5);fx.ball(p,3,'#ffe36b',.35)}
   if(Math.random()<(this.big?1:.16))X.drops.push(mkDrop(this.pos,this.big||Math.random()<.35?'heart':'star'))}
  remove(){this.K.gone?.(this);X.scene.remove(this.g);this.dead=true}
- upd(dt,rdt){const me=X.me,fx=X.fx;this.t-=dt;this.flash=Math.max(0,this.flash-rdt*9);for(const q of this.mts)q.userData.u.fl.value=this.flash;this.shake=Math.max(0,this.shake-rdt*2.5);if(this.dz)this.dz=Math.max(0,this.dz-dt);if(this.open>0)this.open-=dt;if(this.flip)this.flip=Math.max(0,this.flip-dt);
+ upd(dt,rdt){const me=X.me,fx=X.fx;this.t-=dt*(this.st=='go'?ST.bal?.pace||1:1);this.flash=Math.max(0,this.flash-rdt*9);for(const q of this.mts)q.userData.u.fl.value=this.flash;this.shake=Math.max(0,this.shake-rdt*2.5);if(this.dz)this.dz=Math.max(0,this.dz-dt);if(this.open>0)this.open-=dt;if(this.flip)this.flip=Math.max(0,this.flip-dt);
   const base=this.on?this.fly*(this.dive??1):0,air=this.y>base+.02||this.vy>0;
   if(air){this.vy-=(this.st=='calm'?17:21*ENV.grav)*dt;this.y+=this.vy*dt;if(this.y<=base){const hard=this.vy<-11;this.y=base;this.vy=0;if(!this.fly){this.sqv-=hard?9:5;fx.dust(this.pos,5,.3*this.sz)}if(this.big&&hard){boom(this.pos.clone(),2.6,1);if(!this.landed){this.landed=1;S.roar();say('왕도톨이가 나타났다!',1.6)}}}}
   else if(this.fly)this.y+=(base-this.y)*Math.min(1,dt*8);

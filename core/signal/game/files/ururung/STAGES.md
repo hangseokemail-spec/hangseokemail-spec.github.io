@@ -29,7 +29,7 @@ export default{
 ```
 - `waves`의 한 줄: `[졸개, 몇 마리, 크기, 서는 모양, 몇 초 늦게]`. 모양은 blob front back left right lanes sides ring.
 - 갈고리: `reset` 판이 시작될 때(ENV와 제 변수를 여기서 처음 값으로), `walk` 싸움터 사이를 걸을 때 매 장면, `upd` 놀이 중 매 장면, `enter` 싸움터에 들어설 때, `swing` 영웅이 휘두를 때, `bossOn` 보스전이 시작될 때, `tick` 그리기 전 매 장면, `warm` 장치의 3D와 이펙트를 한 번씩 꺼내 두는 곳(안 하면 처음 나올 때 멈칫합니다).
-- 더 쓸 수 있는 칸: `bgm`(노래 이름), `gate`(문의 재질), `rock`(튀는 돌 색), `heapGap`(부서지는 더미 사이), `bal:{mob,boss}`(이 스테이지 상대의 체력에 곱하는 수, 어려움 맞추기).
+- 더 쓸 수 있는 칸: `bgm`(노래 이름), `gate`(문의 재질), `rock`(튀는 돌 색), `heapGap`(부서지는 더미 사이), `bal`(어려움 맞추기. 값은 `balance.js` 한곳에 모았습니다: mob과 boss는 체력에, pace는 상대가 공격 사이에 쉬는 빠르기에 곱합니다. 예고 시간은 그대로입니다).
 - `zones`의 `hard`와 `easy`는 상과 하에서 `waves` 대신 쓰는 무리입니다. `haz:[[만드는 함수, 처음, 사이], ...]`는 싸움터에서 떨어지고 구르고 스며 나오고 뿜는 것이며 `hazards.js`에 네 가지가 있습니다. 피할 자리가 없어지는 때에는 저절로 미룹니다.
 - `cap`은 한꺼번에 공격을 준비하는 졸개 수(3, 많아도 4)입니다.
 - `look` 한 벌: floor와 side(`assets/t_이름.webp`의 이름 또는 캔버스를 돌려주는 함수), form(`hill` 둔덕, `wall` 벽, `shore` 물가, `cliff` 벼랑), mist(leaf spark snow ember fire foam), top mid bot(하늘 위, 가운데, 아래), fog, sun, si(해 세기), hs hg hi(둘레 빛 위, 아래, 세기), near far(안개), lamp(어두운 곳에서 영웅을 비추는 등), floorTint sideTint.

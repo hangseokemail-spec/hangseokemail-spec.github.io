@@ -36,7 +36,7 @@ export class Guard extends Actor{
   if(this.st=='intro'){this.tyaw=0;if(this.t<=0){this.st='walk';this.t=.5}}
   else if(this.st=='down'){if(this.t<=0){this.st='walk';this.t=.5}}
   else if(this.st=='walk')this.walk(dt,d,a);
-  else if(this.st=='act'){this.fn?.(dt);if(this.t<=0){this.st='walk';this.t=rnd(.45,.85);this.fn=null}}
+  else if(this.st=='act'){this.fn?.(dt);if(this.t<=0){this.st='walk';this.t=Math.max(.2,rnd(.45,.85)+2.2*(1/(ST.bal?.pace||1)-1));this.fn=null}}
   if(this.st!='tame'&&!this.ghost){const m=this.r+.45;if(d<m)P.addScaledVector(V(Math.sin(a),0,Math.cos(a)),m-d)}
   if(!this.free)keep(p,1.5);this.update(dt,rdt);this.pose?.(dt,rdt);this.pts()}
  gone(){for(const c of this.cr)X.scene.remove(c.m);X.scene.remove(this.g)}

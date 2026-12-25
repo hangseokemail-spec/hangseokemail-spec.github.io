@@ -1,10 +1,10 @@
 // 길과 방의 모양, 빛, 길가 소품. 스테이지마다 다른 것은 모두 stages/sN.js 의 자료(ST)에서 읽는다
 // 길은 -z 쪽으로 뻗는다. u=-z 는 들머리에서 얼마나 걸어왔는지(미터)
-import * as THREE from 'three';
+import {BAL} from './balance.js';import * as THREE from 'three';
 import {V,smooth,clamp,rnd,X,G} from './state.js';import {T} from './fx.js';import {S} from './sound.js';import {fit} from './state.js';
 export const BR=12;                                    // 보스방 반지름
 export let ST=null,ZONES=[],DOOR=0,BU=0,END=0,SPRING=0,MID=999; // 보스방 문, 방 가운데, 끝, 약수터, 풍경이 바뀌는 곳
-export function useStage(s){ST=s;ZONES=s.zones;DOOR=s.door;BU=DOOR+11.5;END=BU+BR;SPRING=s.spring;MID=s.mid??999;BC.set(0,0,-BU)}
+export function useStage(s){ST=s;s.bal=BAL[s.no];ZONES=s.zones;DOOR=s.door;BU=DOOR+11.5;END=BU+BR;SPRING=s.spring;MID=s.mid??999;BC.set(0,0,-BU)}
 export const cx=z=>{const u=-z;return smooth(4,14,u)*(1-smooth(DOOR-17.5,DOOR-3.5,u))*ST.curve(u)};
 // 보스방에서 벽이 영웅을 가리면 영웅 둘레만 둥글게 비친다
 const see={value:new THREE.Vector4()},pk=new THREE.Vector3(),peek=m=>{m.onBeforeCompile=s=>{s.uniforms.see=see;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 cpv;').replace('#include <project_vertex>','#include <project_vertex>\ncpv=gl_Position.xyw;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 cpv;uniform vec4 see;').replace('void main() {','void main() {\nif(cpv.z<see.z-.7){vec2 q=cpv.xy/cpv.z*vec2(see.w,1.)-see.xy;float k=1.-smoothstep(.34,.5,length(q));if(k>fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25)))+.05)discard;}')};return m};

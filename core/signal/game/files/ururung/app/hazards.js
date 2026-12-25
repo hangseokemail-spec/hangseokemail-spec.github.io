@@ -48,7 +48,7 @@ export const hazReset=()=>{tm=[];zi=-1};
 // 싸움터가 끝나면 저절로 낸 것을 치운다
 export function hazClear(){for(const h of[...X.haz])if(h.hz){h.kill();const i=X.haz.indexOf(h);if(i>=0)X.haz.splice(i,1)}}
 export function hazTick(dt){const l=ZONES[G.zone]?.haz;if(!l||X.boss)return;if(zi!=G.zone){zi=G.zone;tm=l.map(([,o],i)=>(o.first??2.6)+i*1.7)}
- l.forEach(([k,o],i)=>{if(G.df==0&&i||o.hard&&G.df!=2)return;if((tm[i]-=dt)>0)return;const me=X.me,gap=(o.gap||5)*[1.5,1,.8][G.df];
+ l.forEach(([k,o],i)=>{if(G.df==0&&i||o.hard&&G.df!=2)return;if((tm[i]-=dt)>0)return;const me=X.me,gap=(o.gap||5)*[1.5,1,.8][G.df]/(ST.bal?.pace||1);
   const shots=[],n=G.df==0?Math.ceil((o.n||1)/2):o.n||1,{gap:_,n:__,first,from,hard,...q}=o,side=k=='roll'||k=='flame';let bad=0;const areas=[];
   for(let j=0;j<n;j++){if(side){const s=Math.random()<.5?-1:1,z=clamp(me.pos.z+(j?rnd(-3.4,3.4):rnd(-1,1)),-ZONES[zi].b+1,-ZONES[zi].a-1),front=(from||'side')=='front',c=front?V(clamp(me.pos.x+(j?rnd(-3,3):rnd(-.7,.7)),cx(z)-hw(z)+1,cx(z)+hw(z)-1),0,Math.max(me.pos.z-9.5,-ZONES[zi].b-.6)):V(cx(z)+s*(hw(z)+.2),0,z),y=front?rnd(-.12,.12):-s*Math.PI/2+rnd(-.14,.14),len=q.len??(front?14:k=='roll'?hw(z)*2+.4:Math.min(6.5,hw(z)*1.35)),w=q.w??(k=='roll'?1.7:1.6);shots.push([c,y,{...q,len,w}]);areas.push(p=>inLine(p,c,y,-.4,len+.4,w/2+.35))}
    else{const a=rnd(0,6.283),d=j?rnd(1.8,4.2):rnd(0,1.1),c=V(me.pos.x+Math.cos(a)*d,0,me.pos.z+Math.sin(a)*d);lim(c,.8);shots.push([c,q]);areas.push(p=>p.distanceTo(c)<(q.r||1.5)+.25)}}

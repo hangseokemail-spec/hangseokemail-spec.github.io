@@ -18,7 +18,7 @@ function jet(z,side,T=1.2){const w=hw(z)-.2,x0=cx(z)-side*w,n=6,at=i=>x0+side*w*
 // 싸움터마다 피할 것이 다르다. 바탕이 때를 재어 부른다
 const Z=()=>ZN[Math.min(3,Math.max(0,G.zone))],mid=z=>-(z.a+z.b)/2;
 const podFall=['fall',{gap:3.6,r:1.6,T:1.2,look:podLook,col:'#d8e08a',foes:12}],
- fire=(c,o)=>{const z=Z(),L=[-z.a-3.2,mid(z)+1.6,mid(z)-3,-z.b+2.4];zz=L[++hn%4];if(safe(X.me.pos,3.5,p=>Math.abs(p.z-zz)<1.2)>=.45)jet(zz,hn%2?1:-1,o.T)},
+ fire=(c,o)=>{const z=Z(),L=[-z.a-3.2,mid(z)+1.6,mid(z)-3,-z.b+2.4];const zz=L[++hn%4];if(safe(X.me.pos,3.5,p=>Math.abs(p.z-zz)<1.2)>=.45)jet(zz,hn%2?1:-1,o.T)},
  ball=(c,o)=>{const z=Z(),k=++hn%3,go=i=>roll(V(cx(mid(z))+[-3.7,0,3.7][i],0,-z.b+.4),0,{len:z.b-z.a+.4,w:2.1,sp:9.5,T:o.T??1.2,look:mossLook,col:'#7fa84a',foes:20,on:()=>snd.poong(0)}),ok=l=>safe(X.me.pos,3.5,p=>l.some(i=>Math.abs(p.x-cx(mid(z))-[-3.7,0,3.7][i])<1.4))>=.45;if(ok([k])){go(k);const j=(k+1)%3;if(G.df==2&&hn%2&&ok([k,j]))go(j)}},
  seep=(c,o)=>{const r=o.r||1.7;if(dry(c,r))ooze(c,r,o.T??1.2,o.life||4.2)};
 // ---------- 꾸밈 ----------
