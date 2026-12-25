@@ -716,6 +716,8 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
         stuck = sum(s.get('asked', 0) >= TRIES for s in live)
         gone = sum(v == today for v in lost.values())
         feeds['judge'] = {'name': 'AI 판단', 'ok': not err and not unread and not live and not gone, 'asof': now, 'at': now, 'n': used, 'bad': err or (f'아직 읽지 못한 글 {len(unread)}건, 확인을 기다리는 이야기 {len(live)}건(세 번 넘게 미뤄진 것 {stuck}건), 끝내 읽지 못한 글 {gone}건' if unread or live or gone else None)}
+        for k, f in feeds.items():                              # stop은 새 소식을 못 보고 있다는 뜻. 판단을 미룬 이야기나 끝내 못 읽은 글 한두 건은 bad에만 적는다
+            f['stop'] = bool(err or unread) if k == 'judge' else not f['ok']
         count = {}
         for s in d['stories']:
             c = count.setdefault(s['at'][:10], {'바로': 0, '바로(소문)': 0, '토요일': 0, '참고': 0})

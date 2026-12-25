@@ -122,7 +122,7 @@ def test_stop(L):
     """AI가 멈추면 못 읽은 글을 본 것으로 치지 않고, 정상이 아니라고 적고, 다음 회차에 이어 간다"""
     raw(L, '2026-12-24', ('방1', '로이터: 에이전자 소식', ''))
     d, *_ = go(L, AI(RuntimeError('한도')))
-    assert d['stories'] == [] and not d['feeds']['judge']['ok'] and 'RuntimeError' in d['feeds']['judge']['bad']
+    assert d['stories'] == [] and not d['feeds']['judge']['ok'] and d['feeds']['judge']['stop'] and 'RuntimeError' in d['feeds']['judge']['bad']
     d, *_ = go(L, AI([first()], RuntimeError('한도')))
     assert d['stories'][0]['checked'] is False and not d['feeds']['judge']['ok'], '확인 못 한 바로는 확인 전으로 남는다'
     n = d['seq']
@@ -206,7 +206,7 @@ def test_second(L):
     raw(L, '2026-12-24', ('방1', '로이터: 에이전자 매각', ''), ('방2', '블룸버그: 에이전자 팔린다', ''))
     two = [first(items=[2], line='에이전자 매각'), first(items=[1], line='에이전자 팔린다', origin=['블룸버그'])]
     d, *_ = go(L, AI(two, [{'id': 's1'}, {'id': 's2', 'keep': None}]))
-    assert [s['checked'] for s in d['stories']] == [False, False] and not d['feeds']['judge']['ok']
+    assert [s['checked'] for s in d['stories']] == [False, False] and not d['feeds']['judge']['ok'] and not d['feeds']['judge']['stop']
     d, *_ = go(L, AI([ok('s1', line='에이전자 매각'), ok('s2', dup='s1')]), '2026-12-24T10:00:00+09:00')
     a, b = sorted(d['stories'], key=lambda s: s['id'])
     assert a['big'] == '바로' and a['roots'] == 2 and b['out'] and b['dup'] == 's1' and d['count']['2026-12-24']['바로'] == 1
