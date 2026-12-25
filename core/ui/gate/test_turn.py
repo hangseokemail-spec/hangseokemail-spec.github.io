@@ -20,6 +20,10 @@ assert say([claim()], []) == '깃허브', '한 번도 재지 못한 PC에는 맡
 assert say([claim(-30, 20)]) == '깃허브', '잡은 채 꺼진 PC를 끝없이 기다리지 않는다'
 assert say([claim(-12, 38), claim()]) == '깃허브', '풀리지 않은 선점이 쌓이면 죽은 것으로 본다'
 assert say([claim(-60, -10)]) == '기다림' and say([claim(-60, -10)], alive=[]) == '깃허브', '시한이 지난 선점은 없는 것이다'
+fin = [dict(by=W, ok=True, sha='x', end=True)]
+assert say([claim()], fin) == '깃허브', '끝난 회차의 선점만 남았으면 맡기지 않는다(12/25 13:47)'
+assert say([claim()], [dict(by=W, ok=True, sha='x', apps=['map', 'brief'], done=['map', 'brief'], deploy='배포함')]) == '깃허브', 'end 표가 없던 옛 기록도 다 적고 배포까지 했으면 끝난 것'
+assert say([claim()], [dict(by=W, ok=True, sha='x', apps=['map', 'brief'], done=['map'], deploy='배포함')]) == '맡김', '아직 남은 앱이 있으면 맡긴다'
 assert say([claim(by='다른 세션')], alive=[]) == '깃허브', '집 PC가 아닌 선점은 보지 않는다'
 
 T = tempfile.mkdtemp(); site, led = os.path.join(T, 'site'), os.path.join(T, 'led')

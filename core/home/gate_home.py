@@ -282,6 +282,12 @@ def run(me, sha):
                                 push_status(me, res, lines)
                         time.sleep(3)
             log.write('\n'.join(lines))
+            # 끝까지 못 잰 앱(시간 넘겨 포기 9)이 있으면 이 바퀴는 실패로 친다 — Actions가 바로 이어 재고(turn.home이 '깃허브'),
+            # 집도 2분 뒤 같은 화면 코드를 다시 잰다(12/25 13:30 브리프가 포기로 끝났는데 ok라 아무도 다시 재지 않음)
+            gave = [a for a, rs in (res.get('rcs') or {}).items() if 9 in rs]
+            if gave:
+                res['gave_up'] = gave
+                raise RuntimeError('끝까지 못 잰 앱: ' + ', '.join(gave))
         if not apps:
             res['deploy'] = deploy_now(me)
         res['ok'] = True
@@ -293,7 +299,7 @@ def run(me, sha):
         if not res.get('ok'):      # 실패면 같은 화면 코드도 다음 바퀴에 다시(start의 해시 건너뛰기를 풂)
             lp = os.path.join(WORK, 'last.json')
             T.jdump({**T.jload(lp, {}), 'hash': '', 'retry_at': time.time() + 120, 'msg': f"실패 — 15분 뒤 다시: {res.get('why', '')[:80]}"}, lp)
-        res['lines'] = lines[-20:]
+        res['lines'], res['end'] = lines[-20:], True     # 끝난 회차 표(turn.home이 풀리지 않은 선점을 끝난 것으로 봄)
         push_status(me, res, lines)
         res['sec'] = int(time.time() - time.mktime(time.strptime(res['at'][:19], '%Y-%m-%dT%H:%M:%S')))
         T.jdump(res, os.path.join(WORK, 'result.json'))
