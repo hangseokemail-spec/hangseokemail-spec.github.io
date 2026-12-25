@@ -35,6 +35,9 @@ APPS = [
     dict(app='타점', job='ta-build', file='ta/data/index.json', key=('asof',), due='08:15'),
     dict(app='펀더멘털 저울', job='fund-daily', file='fund/index.json', key=('price_d',), due='09:30'),
     dict(app='석스 콜', job='pb-board', file='pb/board.json', key=('asof',), due='09:55', needs=['ta-build', 'fund-daily']),
+    # 12/25 PR 315·339: pb-board가 같은 회차에 함께 쓰는 두 파일 — board만 새로 되고 이 둘이 옛 날짜로 남는 것을 잡음(줄 세움은 pb-board 한 번으로 묶임)
+    dict(app='석스 콜 더 보기', job='pb-board', file='pb/extra.json', key=('asof',), due='09:55', needs=['ta-build', 'fund-daily']),
+    dict(app='석스 콜 미래 그림', job='pb-board', file='pb/future.json', key=('asof',), due='09:55', needs=['ta-build', 'fund-daily']),
 ]
 GRACE_B = dt.timedelta(minutes=60)
 MAX_QUEUE = 2
