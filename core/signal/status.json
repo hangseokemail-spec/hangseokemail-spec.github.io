@@ -1,25 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T17:50:35+09:00",
+ "updated": "2026-12-25T18:15:57+09:00",
  "letters": {
-  "core/signal/game/inbox/20261225-1309-a-takeover-구구탑-3D-문제-합침과-디자인팀.md": {
-   "app": "game",
-   "status": "no-route",
-   "at": "2026-12-25T13:23:34+09:00"
-  },
-  "core/b/inbox/20261225-1320-금융-큰그림-1.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T13:23:34+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7oPdD1R4WMdZeSVHr"
-  },
-  "core/b/inbox/20261225-1320-금융-큰그림-2.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T13:23:34+09:00",
-   "not_before": "2026-12-25T13:24:34+09:00",
-   "note": "1분 간격"
-  },
   "core/b/inbox/20261225-1320-금융-큰그림-3.md": {
    "app": "b",
    "status": "deferred",
@@ -451,6 +433,23 @@
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-25T17:50:35+09:00",
+   "not_before": "2026-12-26T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/a-takeover/inbox/20261225-1801-game-구구탑-3D-웅이-우산검-완성.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T18:15:57+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1815-design-단골집-비공개-편지-둘째.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T18:15:57+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1820-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-25T18:15:57+09:00",
    "not_before": "2026-12-26T00:05:00+09:00",
    "note": "하루 상한 40"
   }
