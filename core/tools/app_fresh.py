@@ -29,7 +29,8 @@ APPS = [
          risk='브리프는 시세 풀이 직전 미국 거래일 종가가 아니면 잠그지 않음(px_gate) — 08:20 잠금이 밀림'),
     dict(app='석스 브리프', job='brief-lock', file='core/brief/locked/{day}.json', key=('asof',), due='08:26', hq=True,
          risk='08:30 발행이 늦어짐 — core/brief/check/·runner_log에서 잠금이 왜 안 됐는지 봄'),
-    dict(app='Stock 시세', job='stock-data', file='stock/data/meta.json', key=('us_expect',), due='07:40'),
+    dict(app='Stock 시세', job='stock-data', file='stock/data/meta.json', key=('us_expect',), due='07:40',
+         stale=('us_stale_n', 30)),   # 12/25: us_expect는 받은 날짜가 아니라 '기대 날짜'라 시세가 묵어도 늘 통과했다 — 묵은 종목 수(약 1,650종목의 2%)도 함께 봄
     dict(app='시장국면', job='regime-daily', file='regime/verdict.json', key=('asof',), due='08:00'),
     dict(app='차트 시그널', job='chart-daily', file='chart/data/top10.json', key=('asof',), due='08:00'),
     dict(app='타점', job='ta-build', file='ta/data/index.json', key=('asof',), due='08:15'),
@@ -80,6 +81,8 @@ def expected(hub, now=None):
 
 def pick(hub, a, day):
     d = jload(os.path.join(hub, a['file'].format(day=day)), {}) or {}
+    if a.get('stale') and (d.get(a['stale'][0]) or 0) > a['stale'][1]:
+        return None
     v = d
     for k in a['key']:
         v = v.get(k) if isinstance(v, dict) else None

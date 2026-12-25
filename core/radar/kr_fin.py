@@ -251,6 +251,9 @@ def run(a):
             ok += 1
             print(t, src, len(dq), '분기', '· 네이버 대조', (by[t]['check'] or {}).get('n'), '분기, 다름', len((by[t]['check'] or {}).get('diff') or []))
         time.sleep(a.sleep)
+    if not ok:   # 12/25: 한 곳도 못 받으면 파일 시각을 새로 찍지 않음
+        print(f'한국 회사 0/{len(tks)}곳 — 파일 그대로')
+        return 1
     book.update(at=D.datetime.now(KST).isoformat(timespec='minutes'),
                 source='OpenDART 정기보고서(연결) 1순위 · 네이버 증권 분기 재무 대조·대신 — 한국 회사 분기 손익(원)',
                 note='core/radar/kr_fin.py → core/radar/v3/gen.py. 키는 서버 비밀값 DART_API_KEY(이름만).')
