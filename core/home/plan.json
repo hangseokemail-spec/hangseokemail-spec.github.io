@@ -1,8 +1,8 @@
 {
  "_설명": "core/home/plan.py가 쓴 판정 — pc 참이면 켜진 PC가 먼저, 거짓이면 why가 서버에 남는 이유. private 참이면 공개 자료 전용 PC(학교 PC 등)는 안 잡음",
- "at": "2026-12-25T12:19+09:00",
+ "at": "2026-12-25T12:45+09:00",
  "n_pc": 70,
- "n_server": 358,
+ "n_server": 360,
  "jobs": {
   "share-board": {
    "pc": false,
@@ -193,10 +193,15 @@
    "private": true,
    "pool": true
   },
+  "pb-evo": {
+   "pc": false,
+   "why": "집 PC에서 점수판과 함께 돌면 시세 풀이 없어 채점이 조용히 빠짐(12/25 12:12, 12:15, 12:31). 몇 초짜리라 서버에서 따로",
+   "private": false
+  },
   "pb-board": {
    "pc": false,
    "why": "서버 실행기 상태 폴더·/srv 경로를 직접 봄(core/data/pool.py: repos)",
-   "private": false
+   "private": true
   },
   "app-fresh": {
    "pc": false,
@@ -207,12 +212,14 @@
    "pc": true,
    "why": "",
    "private": true,
-   "pool": true
+   "pool": true,
+   "ledger": true
   },
   "polish-daily": {
    "pc": true,
    "why": "",
-   "private": false
+   "private": true,
+   "ledger": true
   },
   "evo-wealth": {
    "pc": true,
@@ -1285,7 +1292,8 @@
    "pc": true,
    "why": "",
    "private": true,
-   "pool": true
+   "pool": true,
+   "ledger": true
   },
   "radar-api-card": {
    "pc": false,
@@ -2015,7 +2023,8 @@
    "pc": true,
    "why": "",
    "private": true,
-   "pool": true
+   "pool": true,
+   "ledger": true
   },
   "album-ops-diag": {
    "pc": false,
@@ -2155,6 +2164,11 @@
   "fresh-map": {
    "pc": false,
    "why": "서버 상태 폴더의 노선도 상태(health.json)를 씀",
+   "private": true
+  },
+  "pw-mirror-1225": {
+   "pc": false,
+   "why": "집 회선이 받지 못하는 엔진 묶음을 서버가 받아 줌",
    "private": true
   }
  }
