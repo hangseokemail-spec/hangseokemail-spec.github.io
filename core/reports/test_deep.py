@@ -77,4 +77,18 @@ assert s['predict']['brier'] == 0.04 and s['predict']['brier_base'] == 0.25
 assert D.cmd_find(A(ids=['NVDA'])) == 0
 clock[0] = dt.datetime(2027, 1, 22, 17, 30, tzinfo=D.KST); D.tick(A()); D.tick(A())
 assert sum('판정' in f for f in os.listdir(hub + '/core/b/inbox')) == 1
+# 밀린 것 한꺼번에: 매일 몫은 남기고 겹치지 않게 나누며, 한 번만 넘기고 다음 날 후보에서 빠진다
+L = root + '/L2'
+inb = hub + '/core/b/inbox'
+C.jsave(L + '/reports/global/index.json', {'items': {f'{i:032d}'[::-1]: {'date': '2026-12-24', 'broker': '스티펠', 'title': f'리포트-{i}', 'pages': i + 2, 'kind': 'macro', 'tickers': [], 'at': clock[0].isoformat(), 'server_pdf': 'x.pdf'} for i in range(40)}})
+q, before = D.queue(L), set(os.listdir(inb))
+os.makedirs(hub + '/core/runner/kick', exist_ok=True)
+open(hub + '/core/runner/kick/report-deep.txt', 'w').write('다시 돌리기\nbulk 1225\n')
+assert D.bulk_asked(q) == '1225'
+D.bulk(L, q, clock[0], '1225')
+new = [open(f'{inb}/{x}').read() for x in set(os.listdir(inb)) - before]
+got = [k for k, r in q['items'].items() if r.get('bulk')]
+assert len(new) == 3 and len(got) == 26 and all('- 바로 B: 예' in x and '리포트-' not in x.replace('밀린리포트-', '') for x in new) and D.bulk_asked(q) is None
+assert len(D.candidates(L, q, clock[0])) == 14 and not {r['id'] for r in D.candidates(L, q, clock[0])} & set(got)
+assert D.problems(mk(got[0], deep=False), D.src_text(L, got[0]), True) == [] and D.problems(mk(got[0]), D.src_text(L, got[0]), True)
 print('통과')

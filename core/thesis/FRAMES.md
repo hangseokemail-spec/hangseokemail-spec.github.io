@@ -26,6 +26,8 @@
 - 시나리오 확률은 다음 확인일에 채점한다(브라이어, `fusion_score.py --machine`이 `watch` 계열로) — O-hq-점선면 항목 8.
 - **rule 채점기(12/9 B)**: `core/thesis/frame_score.py` — 문법 `이름 부등호 수` · `chg(이름) 부등호 수`(면을 고친 날 대비 %) · `rel(이름,기준) 부등호 수`, `&`·`|`로 잇기. 이름은 풀 계열(px:MU·fred:DGS10·twse:rev_watch_yoy·별칭) 또는 논리 카드 지표 id(ai.capex_ocf). 쓰기 전에 `python3 core/thesis/frame_score.py check "<rule>"`. 서버 `frame-score`(매일 23:30)가 확인일 지난 면을 시나리오별 예·아니오 + 여러 갈래 브라이어로 채점해 `frames/scores.jsonl`에(12/13부터 보관본 `origins.jsonl` 기준, 줄마다 `official`), 숫자만 공개 `scorecard.json` frames 칸에(평균 브라이어는 정식 표본만). 갈래가 겹치거나 빈틈이 있으면 여러 갈래 점수는 비우고 사유(등록 검사 뒤로는 생기지 않아야 함). 씨앗 셋에는 서버 한 번 작업 `frames-rule-seed`(12/9 09:10)가 빈 rule 칸을 넣는다.
 
+- **저절로 잇기(12/25)**: 확인일이 지났는데 새 rev가 없으면 서버 `frame-score`가 `frame_score.py roll`로 rev+1(같은 갈래·rule, 기준일 그날, 확인일 +14일, 확률은 맞은 갈래 쪽으로 15%, 바닥 0.05). 깨짐 갈래가 참이면 '흔들림', 두 번 연속이면 `drop_candidate`(버리기는 사람). 판정 불가면 확률 그대로 + `blind`. 사람·석코노미 수정안(apply)이 오면 그것이 먼저다. 새 소식 풀이 줄 `frames/reads.jsonl`(`brain_read.py interpret`)은 같은 rev의 확인일에 채점(`reads` 칸).
+
 ## 2. 누가 언제 쓰나 (지금 있는 자리에 끼움 — 토큰 거의 그대로)
 | 자리 | 하는 일 | 토큰 |
 |---|---|---|

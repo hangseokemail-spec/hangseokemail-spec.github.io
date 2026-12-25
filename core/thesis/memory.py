@@ -420,6 +420,23 @@ def groups():
     return out
 
 
+# 같은 바구니(12/25 석스님 "장기기억 … 세상을 보는 프레임 … 목적에 맞게"): 12/25 버퍼 상위 7개가 모두 NVDA~SMH·TSM~SMH·QQQ~SMH처럼
+# ETF와 그 안 종목(또는 크게 겹치는 ETF) 쌍이었다 — 회계상 같이 움직이는 것이라 앞서는 고리가 될 수 없고(시험 9건 모두 탈락)
+# 다른 분야를 잇는 흔적이 들어올 자리를 막는다. 통계 출처(같이 움직임·놀람)에서만 뺀다 — 카드·석스님 말씀으로 온 쌍은 그대로.
+BASKET = {
+    'px:SMH': {'px:NVDA', 'px:TSM', 'px:AVGO', 'px:AMD', 'px:ASML', 'px:MU', 'px:QCOM', 'px:INTC', 'px:AMAT', 'px:LRCX', 'px:KLAC', 'px:TXN',
+               'px:ADI', 'px:MRVL', 'px:NXPI', 'px:MCHP', 'px:ON', 'px:CDNS', 'px:SNPS', 'px:QQQ'},
+    'px:QQQ': {'px:NVDA', 'px:AVGO', 'px:AMD', 'px:MU', 'px:QCOM', 'px:INTC', 'px:AMAT', 'px:LRCX', 'px:KLAC', 'px:TXN', 'px:ADI', 'px:MRVL',
+               'px:ASML', 'px:MSFT', 'px:AAPL', 'px:AMZN', 'px:META', 'px:GOOGL', 'px:GOOG', 'px:TSLA', 'px:CRWD', 'px:PANW', 'px:FTNT', 'px:ZS'},
+    'px:CIBR': {'px:CRWD', 'px:PANW', 'px:FTNT', 'px:ZS', 'px:OKTA', 'px:NET', 'px:CHKP', 'px:CYBR', 'px:S', 'px:QLYS', 'px:TENB', 'px:HACK'},
+    'px:SPY': {'px:QQQ', 'px:NVDA', 'px:MSFT', 'px:AAPL', 'px:AMZN', 'px:META', 'px:GOOGL', 'px:AVGO'},
+}
+
+
+def same_basket(a, b):
+    return b in BASKET.get(a, ()) or a in BASKET.get(b, ())
+
+
 def scan_comove(today):
     """→ [(a, b, src, kw)] 오늘 생긴 같이 움직임·놀람 흔적."""
     found = []
@@ -526,6 +543,8 @@ def scan(today=None, write=True):
     buf = load_short()
     res = []
     for a, b, src, kw in scan_comove(today) + scan_cards(today) + scan_scout(today) + scan_explore(today) + scan_outside(today):
+        if src in ('comove', 'surprise') and same_basket(a, b):
+            continue   # ETF와 그 안 종목·겹치는 ETF끼리는 같이 움직이는 게 당연 — 틀이 될 수 없는 흔적(12/25)
         try:
             st, _ = add(a, b, src, day=today, buf=buf, write=write, **{k: v for k, v in kw.items() if k in ('lag', 'sign', 'note', 'z', 'axis', 'relearn', 'ev')})
         except ValueError as e:
@@ -1890,6 +1909,7 @@ def nightly(today=None):
 def selftest():
     import tempfile
     global P, _UNI, REQ_DIR, OUT_DIR, SEOKONOMY_CAND
+    assert same_basket('px:NVDA', 'px:SMH') and same_basket('px:SMH', 'px:QQQ') and not same_basket('px:NVDA', 'px:TSM')
     old = dict(P)
     oldL = (L.LINES, L.STATUS, L._FIX)
     tmp = tempfile.mkdtemp()

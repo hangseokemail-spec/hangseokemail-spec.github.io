@@ -405,8 +405,9 @@ function sheet(a) {
 
 /* 고장 감시. 상태를 못 받으면 정상으로 보이지 않게 한다 */
 let hp, fresh, hs9, IS;
+let cut = false;
 function take(h) {
-  hp = h; fresh = !!h && Date.now() - new Date(h.at) < (h.every_min || 5) * 3 * 6e4; hs9 = {}; if (h) (h.items || []).forEach(x => hs9[x.id] = x);
+  hp = h; fresh = !cut && !!h && Date.now() - new Date(h.at) < (h.every_min || 5) * 3 * 6e4; hs9 = {}; if (h) (h.items || []).forEach(x => hs9[x.id] = x);
   IS = fresh ? (h.issues || []).filter(x => nn[x.id] || x.id === 'server') : [];
   if (fresh) h.items.filter(x => nn[x.id] && ['고장', '늦음'].includes(x.state) && !IS.some(s => s.id === x.id)).forEach(x => IS.push({ key: 'i-' + x.id, id: x.id, lv: x.state === '고장' ? '급함' : '오늘', what: x.what || (x.state === '고장' ? '작업이 실패했습니다' : '새 자료가 아직 나오지 않았습니다'), since: x.since, held: x.held, by: x.by }));
   if (fresh) IS.forEach(x => { if (x.id !== 'server' && x.lv !== '지켜봄' && !['고장', '늦음'].includes(hs9[x.id]?.state)) hs9[x.id] = { ...hs9[x.id], id: x.id, state: x.lv === '급함' ? '고장' : '늦음' }; });
@@ -453,11 +454,11 @@ function nowView(box) {
 function spread(box) { // 문제가 난 곳의 자료를 곧바로 받아 쓰는 앱
   IS.filter(x => x.lv !== '지켜봄').forEach(x => X.edges.filter(e => e.f === x.id && ['답', '문', '회의'].includes(e.r) && !e.back).forEach(e => {
     const b = box.querySelector(`[data-nt="${e.t}"]`); if (!b || b.matches('.s-bad,.s-late')) return;
-    b.classList.add(x.lv === '급함' ? 'hit' : 'hit2'); if (!b.querySelector('strong')) b.insertAdjacentHTML('beforeend', '<strong>영향</strong>');
+    if (x.lv === '급함') { b.classList.remove('hit2'); b.classList.add('hit'); } else if (!b.matches('.hit')) b.classList.add('hit2'); if (!b.querySelector('strong')) b.insertAdjacentHTML('beforeend', '<strong>영향</strong>');
   }));
 }
 /* app.js가 1분마다 새 상태를 넘긴다. 못 받아도 불러서 멈춘 것을 드러낸다 */
-window.MAPLIVE = h => { if (h !== undefined) take(h); else take(hp); if (live()) { const m = $('#map'), y = m.scrollTop; render(); m.scrollTop = y; } else warn(); };
+window.MAPLIVE = (h, off) => { cut = !!off; take(h !== undefined ? h : hp); if (live()) { const m = $('#map'), y = m.scrollTop; render(); m.scrollTop = y; } else warn(); };
 const lost = X.edges.filter(e => e.r !== '끊김' && e.st !== 'ok').length, unk = lost ? ['maybe', 'q'] : [];
 let state = { view: 'now', app: null, line: null, seg: 0 };
 const VIEWS = [['now', '지금'], ['loop', '한 바퀴'], ['way', '자료 길'], ['life', '정보의 일생'], ['acct', '앱'], ['sched', '판단'], ['rule', '규칙과 기억'], ['hole', '끊긴 곳'], ['more', '더 보기']];
@@ -483,7 +484,7 @@ function render() {
     key(ks); if (mode === 'p') map.style.height = '10px'; flows(map, a, f);
   } else if (state.view === 'now') {
     const b = cnt('고장'), l = cnt('늦음'), un = cnt('모름'), ys = IS.filter(x => x.you).length, sv = IS.find(x => x.id === 'server' && x.lv !== '지켜봄');
-    say(!fresh ? (hp ? `<span class="red">${hm(hp.at)} 뒤로 갱신이 멈췄습니다</span>` : '고장 감시 상태를 받지 못했습니다') : b || l ? [sv && (sv.lv === '급함' ? '<span class="red">서버 문제</span>' : '서버 문제'), b && `<span class="red">고장 ${b}곳</span>`, l && `늦음 ${l}곳`].filter(Boolean).join(', ') : IS.some(x => x.lv !== '지켜봄') ? `문제 ${IS.filter(x => x.lv !== '지켜봄').length}건` : un ? `확인한 ${Object.keys(nn).length - un}곳은 정상입니다` : '모두 정상입니다',
+    say(!fresh ? (cut ? '<span class="red">연결이 끊겨 지금 상태를 알 수 없습니다</span>' : hp ? `<span class="red">${hm(hp.at)} 뒤로 갱신이 멈췄습니다</span>` : '고장 감시 상태를 받지 못했습니다') : b || l ? [sv && (sv.lv === '급함' ? '<span class="red">서버 문제</span>' : '서버 문제'), b && `<span class="red">고장 ${b}곳</span>`, l && `늦음 ${l}곳`].filter(Boolean).join(', ') : IS.some(x => x.lv !== '지켜봄') ? `문제 ${IS.filter(x => x.lv !== '지켜봄').length}건` : un ? `확인한 ${Object.keys(nn).length - un}곳은 정상입니다` : '모두 정상입니다',
       `${ys ? `<b>석스님이 하실 일 ${ys}가지.</b> ` : ''}${fresh ? `${hm(hp.at)}에 확인했습니다. 1분마다 스스로 바뀌고, 칸의 시각은 마지막으로 돈 때입니다.${un ? ` 상태를 받지 못한 곳 ${un}곳.` : ''}` : '고장이 없다는 뜻이 아닙니다. 다시 받아지면 저절로 바뀝니다.'}${old() > 2 ? ` <b>노선도의 다른 화면은 ${hm(X.built)} 내용입니다.</b>` : ''}`);
     key([]); map.className = 'txt'; nowView(map);
   } else if (state.view === 'loop') {

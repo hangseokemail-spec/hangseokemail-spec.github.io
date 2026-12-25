@@ -3,6 +3,7 @@
 받는 앱의 답을 저절로 바꾸지 않는다. 받아서 어떻게 했는지(반영·참고·안씀)를 꼭 남긴다. 모두 비공개 장부 share/lane/ 에만 둔다.
 
   lane.py put  <보내는 이> --file 새것.json --ledger L      보내기. 틀에 맞지 않으면 하나도 넣지 않고 이유를 말한다
+                                                            목록 대신 {"ok":…, "day":…, "items":[…]}이면 items 말고는 그날의 상태로 out/<보내는 이>.json 머리의 today에 적는다. 새것이 없는 날도 보낸다. none_against true는 반대쪽 근거를 읽고도 고르지 못한 날
   lane.py take <받는 앱> --ledger L [--on NVDA …] [--all]   아직 답하지 않은 것을 JSON으로 받는다(받은 기록이 남는다)
   lane.py used <받는 앱> <이름> --did 반영|참고|안씀 --where "어느 칸" --why "한 줄" --ledger L
   lane.py table --ledger L [--write]                        앱마다 냄·받음·씀을 한 표로
@@ -17,6 +18,8 @@
   nums  숫자 목록 [{what 무엇, v 값(수), u 단위('%'·'달러'·'백만 달러'·'배' …), period 어느 기간('2026Q4'·'FY2027'·'2027'·'2026-11')}]. 숫자가 없는 일이면 []
   part  성장 | 이익률 | 경쟁력 | 위험 | 재무 | 수요 | 시장 | 기타      roots 서로 다른 처음 출처의 수(옮긴 방은 세지 않음)
   src   [{name, url 또는 ref}]. ref는 비공개 원문이 있는 장부 안의 자리        open 공개 화면에 line을 그대로 실어도 되면 true(리포트와 유료 기사는 늘 false)
+  topic 시장 항목만: 신용 | 금리·물가 | 고용·소비 | 기업 이익 | 수급·심리. 시장국면이 셈에 넣으려면 꼭 있어야 한다(없으면 참고로만). 시장 항목의 dir은 미국 주식시장에 좋은지 나쁜지
+  house (선택) 증권사 이름 하나      due, measure (선택) 전망일 때 언제, 어느 지표의 어느 값으로 가릴지. 이미 나온 숫자면 비움
   to    (선택) 받을 앱을 좁힐 때       until (선택) 이날까지만 쓸 것      off (선택) true면 거둔다"""
 import argparse
 import datetime as dt
@@ -33,6 +36,7 @@ from givers import GIVERS, TAKERS  # noqa: E402
 
 RULES, KEEP = 'lane/1', 60
 ABOUT, KIND, DIR, SURE = ('회사', '시장', '업종'), ('소식', '리포트', '변화', '기억'), ('좋음', '나쁨', '엇갈림', '모름'), ('확인', '보도', '의견')
+TOPIC = ('신용', '금리·물가', '고용·소비', '기업 이익', '수급·심리')
 PART = ('성장', '이익률', '경쟁력', '위험', '재무', '수요', '시장', '기타')
 SEEN, DID = ('공시', '회사 발표', '정부 발표', '기사 원문', '리포트 원문'), ('반영', '참고', '안씀')
 TRADE = re.compile(r'(사야|팔아야|매수(하|를 권)|매도(하|를 권)|비중을? ?(늘|줄|확대|축소)|담아야|덜어 ?내|목표 ?주가)')
@@ -75,15 +79,17 @@ def bad(x):
                 dt.date.fromisoformat(str(x.get(k)))
         except ValueError:
             out.append(k)
+    out += ['topic'] if x.get('topic') is not None and (x['topic'] not in TOPIC or x.get('about') != '시장') else []
+    out += [k for k in ('house', 'due', 'measure') if x.get(k) is not None and not (isinstance(x[k], str) and x[k].strip())]
     out += ['open'] if x.get('open') and x.get('kind') == '리포트' else []      # 리포트 내용은 공개할 수 없다
     out += ['to'] if any(a not in TO for a in x.get('to') or []) else []
     return out
 
 
-FIELDS = ('about', 'on', 'kind', 'line', 'why', 'dir', 'sure', 'day', 'seen', 'part', 'nums', 'roots', 'src', 'to', 'until')
+FIELDS = ('about', 'on', 'kind', 'line', 'why', 'dir', 'sure', 'day', 'seen', 'part', 'nums', 'roots', 'src', 'topic', 'house', 'due', 'measure', 'to', 'until')
 
 
-def put(L, frm, new, now):
+def put(L, frm, new, now, today=None):
     """(넣은 수, 고친 수). 하나라도 틀리면 아무것도 넣지 않는다"""
     wrong = [f"{(x or {}).get('id') if isinstance(x, dict) else x}: {', '.join(b)}" for x in new if (b := bad(x))]
     ids = [x['id'] for x in new if isinstance(x, dict) and x.get('id')]
@@ -105,7 +111,7 @@ def put(L, frm, new, now):
         d['seq'] += 1
         fresh, fixed = fresh + (not o), fixed + bool(o)
         old[x['id']] = {'id': x['id'], 'n': d['seq'], 'rev': o['rev'] + 1 if o else 1, 'at': now, **v}
-    d.update(made=now, items=sorted((x for x in old.values() if days(x['at'][:10], now[:10]) <= KEEP), key=lambda x: x['n']))
+    d.update(made=now, today=today, items=sorted((x for x in old.values() if days(x['at'][:10], now[:10]) <= KEEP), key=lambda x: x['n']))
     write(p, d)
     return fresh, fixed
 
@@ -203,9 +209,11 @@ def main():
             if not x.who or not x.file:
                 raise SystemExit('put <보내는 이> --file 파일')
             d = load(x.file)
+            today = {k: v for k, v in d.items() if k != 'items'} if isinstance(d, dict) else None
+            d = d.get('items') if isinstance(d, dict) else d
             if not isinstance(d, list):
-                raise SystemExit('파일은 목록이어야 합니다')
-            print('새로 {}건, 고친 것 {}건'.format(*put(x.ledger, x.who, d, now)))
+                raise SystemExit('파일은 목록이거나 items가 있는 묶음이어야 합니다')
+            print('새로 {}건, 고친 것 {}건'.format(*put(x.ledger, x.who, d, now, today)))
         elif x.do == 'take':
             print(json.dumps(take(x.ledger, x.who, now, x.on, x.all), ensure_ascii=False, indent=1))
         elif x.do == 'used':
