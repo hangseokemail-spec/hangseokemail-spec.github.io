@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T19:29+09:00",
+ "at": "2026-12-25T19:34+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,115 +9,109 @@
    "job": "radar-ko",
    "why": "watch",
    "since": "2026-12-12T09:41+09:00",
-   "min": 19307
+   "min": 19312
   },
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7898
+   "min": 7903
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7749
+   "min": 7753
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 954
+   "min": 958
   },
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-25T10:55+09:00",
-   "min": 513
+   "min": 518
   },
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 470
+   "min": 475
   },
   {
    "job": "egzion-pickle",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 470
+   "min": 475
   },
   {
    "job": "freeze",
    "why": "cron",
    "since": "2026-12-25T11:44+09:00",
-   "min": 465
+   "min": 470
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-25T11:46+09:00",
-   "min": 463
+   "min": 468
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-25T12:30+09:00",
-   "min": 419
-  },
-  {
-   "job": "report-global",
-   "why": "cron",
-   "since": "2026-12-25T13:29+09:00",
-   "min": 359
+   "min": 423
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T13:43+09:00",
-   "min": 345
+   "min": 350
   },
   {
    "job": "stock-data",
    "why": "watch",
    "since": "2026-12-25T14:27+09:00",
-   "min": 302
+   "min": 307
   },
   {
    "job": "regime-reports",
    "why": "queue",
    "since": "2026-12-25T15:36+09:00",
-   "min": 233
+   "min": 237
   },
   {
    "job": "wealth-diary",
    "why": "cron",
    "since": "2026-12-25T17:21+09:00",
-   "min": 127
+   "min": 132
   },
   {
    "job": "macro-eia",
    "why": "cron",
    "since": "2026-12-25T17:28+09:00",
-   "min": 120
+   "min": 125
   },
   {
    "job": "gemchat-push",
    "why": "watch",
    "since": "2026-12-25T18:29+09:00",
-   "min": 59
-  },
-  {
-   "job": "report-gpt-fetch",
-   "why": "watch",
-   "since": "2026-12-25T18:34+09:00",
-   "min": 55
+   "min": 64
   },
   {
    "job": "pb-evo",
    "why": "after",
    "since": "2026-12-25T18:44+09:00",
-   "min": 45
+   "min": 50
+  },
+  {
+   "job": "radar-briefs",
+   "why": "watch",
+   "since": "2026-12-25T19:03+09:00",
+   "min": 30
   }
  ],
  "letter_at": "2026-12-25T18:56+09:00"
