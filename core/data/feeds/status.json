@@ -64,6 +64,21 @@
   "last_ok": "2026-12-24T16:29:28+09:00",
   "ok": true
  },
+ "etf-flow-rank": {
+  "at": "2026-12-25T14:38:03+09:00",
+  "calls": 582,
+  "days": 282,
+  "fail_streak": 0,
+  "filled": 282,
+  "from": "2025-10-31",
+  "last_ok": "2026-12-25T14:38:03+09:00",
+  "no_theme": [],
+  "ok": true,
+  "rank_days": 277,
+  "rank_from": "2025-11-07",
+  "rank_to": "2026-12-23",
+  "rows_added": 3864
+ },
  "etf-krx-daily": {
   "at": "2026-12-24T15:46:54+09:00",
   "basDt": "2026-12-23",
