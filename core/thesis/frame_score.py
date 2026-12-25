@@ -342,6 +342,8 @@ def validate(fr, names=True):
     if not isinstance(scs, list) or len(scs) < 2:
         return ['시나리오가 둘 이상이어야 함']
     nm = [sc.get('s') for sc in scs if isinstance(sc, dict)]
+    if not all(isinstance(x, str) and x.strip() for x in nm):
+        return ['갈래 이름(s)은 빈칸 아닌 글자여야 함']
     if len(set(nm)) != len(nm):
         return ['갈래 이름이 겹침']
     if not any(str(sc.get('would_break') or '').strip() for sc in scs if isinstance(sc, dict)):
@@ -653,6 +655,8 @@ def snapshot(fdir, today, cards_dir=None, write=True):
     _HIST.update(old)
     if today in old:
         return old[today]
+    if today != dt.datetime.now(KST).strftime('%Y-%m-%d'):
+        return None   # 지난 날로 돌릴 때 오늘 상태를 그날 기록으로 남기지 않음(12/25 아스트라 2차)
     cards = {}
     for nm in indicators():
         v, made = _card_value(nm, cards_dir) if cards_dir else (None, '')
@@ -753,18 +757,25 @@ def roll(fdir, today=None, write=True, scores=None, force=False, origins=None):
                 out.append((fr['id'], None, '갈래 전부 판정 불가 — 잇지 않음(자료부터): ' + ' / '.join(blind)[:300]))
                 continue
             o = org_by.get((fr['id'], fr['rev'])) or {}
-            src_p = {x['s']: x.get('p') for x in (o.get('scenarios') or fr.get('scenarios') or [])}
+            if not o:
+                out.append((fr['id'], None, '그 rev의 보관본 없음 — 잇지 않음'))
+                continue
+            if o.get('fp') and fingerprint(fr) != o['fp']:
+                out.append((fr['id'], None, 'rev를 안 올리고 파일의 갈래·식·확률을 고침(보관본과 지문 다름) — 잇지 않음, 사람이 rev+1로 다시 등록'))
+                continue
+            src_p = {x['s']: x.get('p') for x in o.get('scenarios') or []}
             revs = sorted(k for (f, k) in org_by if f == fr['id'] and isinstance(k, int))
             first = org_by.get((fr['id'], revs[0])) if revs else None
             p0 = {x['s']: x.get('p') for x in ((first or {}).get('scenarios') or [])} or src_p
             new = json.loads(json.dumps(fr, ensure_ascii=False))
-            new['scenarios'] = [dict(x, p=src_p.get(x['s'], x.get('p'))) for x in new['scenarios']]
+            orule = {x['s']: x.get('rule') for x in o.get('scenarios') or []}
+            new['scenarios'] = [dict(x, p=src_p.get(x['s'], x.get('p')), rule=orule.get(x['s'], x.get('rule'))) for x in new['scenarios']]
             names = [x['s'] for x in new['scenarios']]
             K = len(names)
             cnt = {n: 0 for n in names}
             N = 0
             for r in hist.values():
-                if r.get('fresh') is not True:
+                if r.get('fresh') is not True or r.get('official') is False:
                     continue   # 값이 새로 나온 회차만 셈(fresh 칸이 없는 12/25 전 채점 줄도 셈 밖)
                 tr = [x['s'] for x in r.get('scenarios') or [] if x.get('truth') is True]
                 if len(tr) == 1 and tr[0] in cnt:
@@ -1112,6 +1123,7 @@ def selftest():
     roll(rd, '2027-01-05', scores=hist, force=True, origins=org)
     f3 = json.load(open(os.path.join(rd, 'F-t.json')))
     assert f3['rev'] == 3 and f3.get('drop_candidate'), f3
+    org.append({'kind': 'frame-origin', 'frame': 'F-t', 'rev': 3, 'scenarios': [{k: x[k] for k in ('s', 'p', 'rule')} for x in f3['scenarios']]})
     hist.append(sc_of(3, None))
     assert roll(rd, '2027-01-20', scores=hist, force=True, origins=org)[0][1] is None   # 갈래 전부 판정 불가 → 잇지 않음
     assert json.load(open(os.path.join(rd, 'F-t.json')))['rev'] == 3
@@ -1121,6 +1133,14 @@ def selftest():
     assert f4['rev'] == 4 and f4['state'] == '살아 있음' and f4['track'][-1]['counts'] == {'기본': 0, '강세': 0, '깨짐': 2}, f4   # 값 안 바뀐 회차는 셈 밖
     assert roll(rd, '2027-01-23', scores=hist) == []   # 토요일 — 잇지 않음
     assert validate(dict(base_fr, scenarios=base_fr['scenarios'] + [{'s': '기본', 'p': 0, 'rule': 'x>1'}])) == ['갈래 이름이 겹침']
+    assert validate(dict(base_fr, scenarios=[dict(base_fr['scenarios'][0], s=['a'])] + base_fr['scenarios'][1:]))[0].startswith('갈래 이름')
+    # 보관본과 지문이 다르면(rev 없이 식을 고침) 잇지 않음
+    f4x = json.load(open(os.path.join(rd, 'F-t.json')))
+    org.append({'kind': 'frame-origin', 'frame': 'F-t', 'rev': 4, 'fp': 'deadbeef', 'scenarios': [{k: x[k] for k in ('s', 'p', 'rule')} for x in f4x['scenarios']]})
+    hist.append(sc_of(4, '기본'))
+    rr = roll(rd, '2027-02-10', scores=hist, force=True, origins=org)
+    rr = [r for r in rr if r[0] == 'F-t']
+    assert rr[0][1] is None and '지문' in rr[0][2] and json.load(open(os.path.join(rd, 'F-t.json')))['rev'] == 4, rr
     # 늦은 채점: 확인일 기록(now_hist)이 없으면 고리 항은 보류
     global _TODAY
     _TODAY = '2026-12-24'
