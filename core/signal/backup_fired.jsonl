@@ -393,3 +393,15 @@
 {"rel": "core/b/inbox/20261225-1843-A한도-vooy-take.md", "at": "2026-12-25T18:48:12+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1752-b-결과.md", "at": "2026-12-25T18:58:07+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1850-A한도-digest-pm.md", "at": "2026-12-25T19:08:05+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1135-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1206-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1219-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1240-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1306-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1409-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1505-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1726-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1744-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1436-a-takeover-금융순환-남은빈곳.md", "at": "2026-12-25T19:32:39+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1632-신선도-큰자리-밀린작업-진단.md", "at": "2026-12-25T19:32:39+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1937-A한도-command-pickup.md", "at": "2026-12-25T19:44:15+09:00", "app": "b", "status": "fired", "http": 200}
