@@ -73,7 +73,7 @@ export default{no:10,name:'그믐달 마루',bgm:'bgm7',files:['star','mjar','pr
  {a:126,b:142,w:6.3,n:'모두 다시 한 번',haz:[ROLLM,OOZ],waves:[[['o_mob',5,1,'front'],['o_rabbit',3,1.05,'back']],[['o_ember',3,1.05,'back'],['o_crab',3,1.1,'front']],[['o_gob',4,1.15,'sides'],['o_cat',3,1.1,'back']],[['o_sheep',3,1.15,'ring'],['haetae',1,1.6,'back']]],gift:1}],
  jars:[[7,1],[9,-1],[32,1],[33,-1],[37,1],[60,-1],[62,1],[86,-1],[107,1],[124,-1],[145,1],[152,-1]],
  look:{a:{heap:['#8fa6cc','#6f88b8','#b9cbe6'],floor:'silver',side:'silver',form:'hill',mist:'fire',top:0x141c4e,mid:0x3a4c94,bot:0xa9b4e4,fog:0x5f74b4,sun:0xe6ecff,si:2.9,hs:0xcdd8ff,hg:0x8a94c0,hi:1.95,near:21,far:56,floorTint:new THREE.Color(1.12,1.12,1.22),sideTint:new THREE.Color(1.0,1.06,1.22)},
-  b:{heap:['#7486bc','#5a6ca6','#a9b8e0'],floor:'moon',side:'moon',form:'cliff',mist:'spark',top:0x0b1038,mid:0x232c70,bot:0x7f8ccc,fog:0x2b3678,sun:0xf4f2ff,si:3,hs:0xd4dcff,hg:0x8088b8,hi:1.8,near:22,far:62,floorTint:new THREE.Color(.92,.95,1.06),sideTint:new THREE.Color(.70,.76,1.05)}},
+  b:{heap:['#7486bc','#5a6ca6','#a9b8e0'],floor:'moon',side:'moon',form:'cliff',mist:'spark',top:0x0b1038,mid:0x232c70,bot:0x7f8ccc,fog:0x2b3678,sun:0xf4f2ff,si:3,hs:0xd4dcff,hg:0x8088b8,hi:1.8,near:22,far:62,floorTint:new THREE.Color(.78,.82,.98),sideTint:new THREE.Color(.70,.76,1.05)}},
  dress(W){const R=reed(),rd=[],ms=[],ca=[],la=[],gl=[],isl=[],P=n=>lam(part('moonset',n));mrk=null;
   // 억새는 산길 양옆을 채운다
   W.rows(-14,61,.95,(i,u,sd,a,b)=>{const w=hw(-u);rd.push({u:u+a*.6,x:cx(-u)+sd*(w+.55+b*.7),y:.08,s:.85+a*.45,r:a*6});rd.push({u:u+b*.6,x:cx(-u)+sd*(w+1.7+a*1.9),y:.55,s:1.05+b*.5,r:b*6})});
