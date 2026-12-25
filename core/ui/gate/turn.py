@@ -7,7 +7,8 @@
 쓰는 법: turn.py push|rescue|pull_request --ledger 폴더   (마지막 줄에 앱 이름 목록을 JSON으로 낸다)
   push          집 PC가 켜져 있으면 선점(core/claims/gate-home-*.json)을 잡을 때까지 잠깐 기다려 보고 맡긴다
   rescue        15분마다. 집 PC가 맡았다가 꺼졌거나 끝까지 재지 못한 앱을 줍는다. 이미 끝까지 재서 막힌 판은 다시 재지 않는다
-  pull_request  집 PC는 PR을 재지 않으므로 늘 깃허브가 한다
+  pull_request  집 PC가 PR 끝 커밋에 'screen-gate/home' 상태를 남기면(core/home/gate_home.py run_pr) 그것을 따른다.
+                집을 믿을 수 있으면 PR_WAIT_S까지 기다리고, 상태가 없거나 error면 깃허브가 잰다(12/25)
 
 집 PC를 믿는 조건(하나라도 어긋나면 깃허브가 한다)
   - 25분 안에 잡은 선점이 있다. 선점의 원래 시한은 50분이지만 PC가 꺼져도 그대로 남는다
@@ -83,9 +84,58 @@ def need(led, root=hold.HUB, rescue=False):
     return out
 
 
+PR_CTX, PR_WAIT_S = 'screen-gate/home', 420
+
+
+def pr_status(sha):
+    """집 PC가 남긴 PR 검사 상태 (state, 설명) 또는 None."""
+    import urllib.request
+    tok, repo = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN'), os.environ.get('GITHUB_REPOSITORY')
+    if not (tok and repo and sha):
+        return None
+    req = urllib.request.Request(f'https://api.github.com/repos/{repo}/commits/{sha}/statuses?per_page=50',
+                                 headers={'Authorization': f'Bearer {tok}', 'Accept': 'application/vnd.github+json'})
+    for st in json.load(urllib.request.urlopen(req, timeout=30)):   # 새것부터
+        if st.get('context') == PR_CTX:
+            return st['state'], st.get('description') or ''
+    return None
+
+
+def pr_turn(apps):
+    """(앱 목록, 끝 코드) — 집 결과를 따르거나 깃허브가 잼."""
+    sha, t0 = os.environ.get('PR_SHA', ''), time.time()
+    while True:
+        try:
+            r = pr_status(sha)
+        except Exception as e:  # noqa: BLE001
+            print(f'깃허브: 집 PC 상태를 못 읽음({type(e).__name__})')
+            return apps, 0
+        if r and r[0] == 'success':
+            print(f'집 PC가 잼: {r[1]}')
+            return [], 0
+        if r and r[0] == 'failure':
+            print(f'집 PC가 잼: {r[1]} — 이 PR은 화면 문을 통과하지 못함(자세한 그림은 집 PC 결과, 다시 재려면 커밋을 더 올림)')
+            return [], 1
+        if r and r[0] == 'error':
+            print(f'깃허브: {r[1]}')
+            return apps, 0
+        try:
+            turn, why = home(look())
+        except (subprocess.SubprocessError, OSError) as e:
+            turn, why = '깃허브', f'집 PC 기록을 못 읽음: {type(e).__name__}'
+        if turn == '깃허브' or time.time() - t0 > PR_WAIT_S:
+            print(f'깃허브: {why if turn == "깃허브" else f"집 PC가 {PR_WAIT_S // 60}분 안에 결과를 남기지 않음"}')
+            return apps, 0
+        time.sleep(30)
+
+
 def main():
     ev, led = sys.argv[1], sys.argv[sys.argv.index('--ledger') + 1]
     apps = need(led, rescue=ev == 'rescue')
+    if apps and ev == 'pull_request':
+        apps, code = pr_turn(apps)
+        print(json.dumps(apps))
+        sys.exit(code)
     if apps and ev != 'pull_request':
         t0 = time.time()
         while True:

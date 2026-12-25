@@ -139,6 +139,17 @@ def judge(x, s, a):
     return {**out, 'check': c, **({'same': x['same']} if c == '그대로' else {})}
 
 
+def polite(s):
+    """기사체로 온 문장의 끝을 화면의 말투(습니다)로. 사실과 숫자는 건드리지 않는다"""
+    def f(m):
+        w = m[1]
+        if w.endswith('니') and w != '아니': return m[0]                                       # 이미 존댓말
+        if w.endswith('는') and len(w) > 1: return w[:-1] + '습니다'             # 받는다 → 받습니다
+        c = ord(w[-1]) - 0xAC00; b = c % 28
+        return w[:-1] + chr(0xAC00 + c - b + 17) + '니다' if b in (0, 4, 8) else w + '습니다'      # 이다, 한다, 만들다
+    return re.sub(r'([가-힣]+)다(?=[.]|$)', f, s)
+
+
 def row(k, x, v, again=None, moved=None, held=False):
     """화면에 붙일 한 줄. 붙이지 않을 것이면 None. 문장은 여기서만 만든다"""
     c = v['check'] if v else '확인 중'
@@ -152,7 +163,7 @@ def row(k, x, v, again=None, moved=None, held=False):
         c, note = '사실', HELD
     else:
         note = SAME[v['same']] if v else WAIT
-    return {'id': k, 'check': c, 'line': x['line'], 'note': note, 'by': how(x), 'seen': x['seen'], 'day': x['day'], 'known': known(x), 'bad': hard(x), 'src': sources(x), 'rev': x['rev'],
+    return {'id': k, 'check': c, 'line': polite(x['line']), 'note': note, 'by': how(x), 'seen': x['seen'], 'day': x['day'], 'known': known(x), 'bad': hard(x), 'src': sources(x), 'rev': x['rev'],
             **({f: v[f] for f in ('part', 'dir', 'span') if v.get(f)} if v else {}), **({'settle': SETTLE[v['settle']]} if v and SETTLE[v['settle']] else {}), **({'again': again} if again else {})}
 
 
