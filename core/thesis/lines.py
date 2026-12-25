@@ -11,7 +11,8 @@ trigger 문법(lines.json에 적힌 그대로 읽음):
   식 = 항 & 항 … | …   (& 가 | 보다 먼저)   ·   끝에 `for N releases` = 마지막 N번 발표 모두 참
   chg는 가격류면 %, 금리·스프레드·비율(…_yoy·…_share·…_accel·fred)이면 차이(%p).
 계산 이름(풀 계열에서 여기서 만듦): spot_contract_ratio · customs10_semi_yoy_accel · customs_cnhk_share · capex_ocf ·
-  twse:server_odm_rev_yoy · twse:mem_rev_yoy · call_put · basis · open_interest · VKOSPI — 재료가 없으면 그 고리만 '자료 없음'.
+  twse:server_odm_rev_yoy · twse:mem_rev_yoy · call_put · basis · open_interest · VKOSPI · credit_deposit(신용융자÷예탁금 %) ·
+  flow5d_rank(액티브 ETF AI·반도체 묶음의 5일 순유입 순위) · tw_export_orders_yoy(대만 ICT+전자 수출 수주) — 재료가 없으면 그 고리만 '자료 없음'.
 
     python3 core/thesis/lines.py run [--today YYYY-MM-DD] [--dry]        # 판정 → lines_status.json·changes/<날짜>.json
     python3 core/thesis/lines.py week [--today D] [--recall]              # 석코노미 Verdict/Depth용 판별 한 주 표(JSON, 값 없음). --recall = 판마다 다시 꺼낸 옛 카드(서버·비공개만)
@@ -42,7 +43,9 @@ ON, OFF, NODATA, REST = '켜짐', '꺼짐', '자료 없음', '쉼'
 
 # ── 이름 → 풀 계열 (lines.json 이름을 바꾸지 않고 여기서 맞춤) ──
 ALIAS = {'dram:ddr5_16gb_spot': 'dram:ddr5_16gb_2gx8_4800_5600', 'VKOSPI': 'krx_idx:vkospi',
-         'basis': 'krx_deriv:k200f_basis', 'open_interest': 'krx_deriv:k200f_oi'}
+         'basis': 'krx_deriv:k200f_basis', 'open_interest': 'krx_deriv:k200f_oi', 'flow5d_rank': 'etfflow:rank_ai_semi'}
+# 풀 장부의 첫 날보다 앞선 날만 채우는 과거 값(출처가 적힌 파일) — 장부 실값이 있는 날은 늘 장부가 이김(feed_industry.mem_public과 같은 규칙)
+BACK = {'dram:ddr5_16gb_2gx8_4800_5600': (os.path.join(HUB, 'core', 'series', 'backfill', 'mem_ddr5_16gb.json'), 'ddr5')}
 DIFF_HINT = ('_yoy', '_share', '_accel', '_qoq', 'ratio', 'basis', 'call_put')
 
 # 고리가 켜지면 기우는 시나리오(전략실 초안이 없어 B가 lines.json 문장으로 붙인 기본값 — lines.json에 `toward`가 있으면 그것이 우선)
@@ -67,6 +70,15 @@ REST_DAYS = 91
 # ── 풀 읽기 (바꿔 끼울 수 있게 — selftest는 메모리 표) ──
 _FIX = None
 _RC = {}
+
+
+def with_back(name, rows):
+    """장부 첫 날 앞을 BACK 파일의 과거 값으로 잇는다. 장부가 비었으면 과거 값만으로 판정하지 않는다(묵은 값으로 켜지지 않게)."""
+    if name not in BACK or not rows:
+        return rows
+    p, key = BACK[name]
+    old = (load_json(p, {}).get('hist') or {}).get(key) or []
+    return [(d, float(v)) for d, v in old if d < rows[0][0]] + rows
 
 
 def raw_rows(name, asof):
@@ -94,7 +106,7 @@ def raw_rows(name, asof):
                     except (TypeError, ValueError):
                         pass
                 rows = sorted(dict(rows).items())
-        _RC[name] = rows
+        _RC[name] = with_back(name, rows)
     return [r for r in _RC[name] if r[0] <= asof]
 
 
@@ -189,7 +201,12 @@ def computed(name, asof):
         return _yoy_sum(['twse:rev_2408', 'twse:rev_2344'], asof)
     if name == 'call_put':
         return [(d, 1 / v) for d, v in raw_rows('krx_deriv:k200_pc_vol', asof) if v]
-    if name in ('cloud_rev_growth_chg', 'credit_deposit', 'flow5d_rank', 'tw_export_orders_yoy'):
+    if name == 'credit_deposit':   # 한투 증시자금 종합(core/kis/collect.py kr-funds) — 같은 날 둘 다 있는 날만
+        dep = dict(raw_rows('kis:cust_deposit', asof))
+        return [(d, v / dep[d] * 100) for d, v in raw_rows('kis:credit_loan', asof) if dep.get(d)]
+    if name == 'tw_export_orders_yoy':   # 대만 경제부 ICT+전자 수출 수주액(scout_fast2 twoeo) — 다음 달 20일 무렵 발표
+        return _yoy_sum(['moea:eo_ict_elec'], asof)
+    if name == 'cloud_rev_growth_chg':
         return []   # 풀에 아직 재료 없음(need)
     return None
 
@@ -841,6 +858,18 @@ def _selftest():
     acc = computed('customs10_semi_yoy_accel', today)
     assert len(acc) >= 2 and acc[-1][1] < 0 and acc[-2][1] < 0, acc
     assert computed('capex_ocf', today) == []
+    # 12/25 새로 이은 재료 — 신용÷예탁금(둘 다 있는 날만)·수출 수주 전년비·ETF 순위·디램 과거 값 잇기
+    _FIX.update({'kis:credit_loan': [('2026-12-07', 30.0), ('2026-12-08', 33.0)], 'kis:cust_deposit': [('2026-12-08', 100.0)],
+                 'moea:eo_ict_elec': [('2025-11-01', 50.0), ('2026-10-01', 90.0), ('2026-11-01', 100.0)], 'etfflow:rank_ai_semi': [('2026-12-08', 2.0)]})
+    assert computed('credit_deposit', today) == [('2026-12-08', 33.0)]
+    assert computed('tw_export_orders_yoy', today) == [('2026-11-01', 100.0)]
+    assert eval_trigger('flow5d_rank <= 3', today)[0] is True
+    for k in ('kis:credit_loan', 'kis:cust_deposit', 'moea:eo_ict_elec', 'etfflow:rank_ai_semi'):
+        _FIX.pop(k)
+    b16 = 'dram:ddr5_16gb_2gx8_4800_5600'
+    wb = with_back(b16, [('2026-12-02', 59.0), ('2026-12-24', 49.2)])
+    assert wb[-2:] == [('2026-12-02', 59.0), ('2026-12-24', 49.2)] and wb[-3][0] < '2026-12-02' and len(wb) > 300
+    assert with_back(b16, []) == [] and with_back('px:MU', [('2026-12-02', 1.0)]) == [('2026-12-02', 1.0)]
     doc = load_json(LINES, {})
     tmp = tempfile.mkdtemp()
     sp, cd = os.path.join(tmp, 's.json'), os.path.join(tmp, 'ch')
