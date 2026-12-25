@@ -37,7 +37,7 @@ old = eia[:i] + "        res['made'] = t\n" + eia[j + len("        res['tried'] 
 ok('feed_eia 옛 모양(늘 made)을 잡음', rules(old) == [('A', 'made')], rules(old))
 
 lines = read('core/thesis/lines.py')
-i, j = lines.index("            if sp and not str(sp['series']).startswith('fred:'):"), lines.index("        _RC[name] = rows\n")
+i, j = lines.index("            if sp and not str(sp['series']).startswith('fred:'):"), lines.index("        _RC[name] = with_back(name, rows)\n")
 old = lines[:i] + "            if sp:\n                rows = list(numfill.load_rows(sp['series'], '9999-12-31')[0])\n" + lines[j:]
 ok('lines.raw_rows 옛 모양을 잡음', any(x['rule'] == 'B1' and x['func'] == 'raw_rows' for x in F.scan(old)), F.scan(old))
 
