@@ -1,18 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T16:47:23+09:00",
+ "updated": "2026-12-25T16:51:37+09:00",
  "letters": {
-  "core/signal/game/inbox/20261225-1223-a-takeover-구구탑-3D-셋째-판-싸움-장면.md": {
-   "app": "game",
-   "status": "no-route",
-   "at": "2026-12-25T12:30:19+09:00"
-  },
-  "core/b/inbox/20261225-1216-wealth-글맞춤-2026-12-25-908c7a.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T12:33:51+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk9Eo87L2UW5qVSDqzF"
-  },
   "core/b/inbox/20261225-1217-A한도-order-exec.md": {
    "app": "b",
    "status": "fired",
@@ -457,6 +446,16 @@
    "status": "fired",
    "at": "2026-12-25T16:47:23+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7FRm2RhMRsvqPsxSk"
+  },
+  "core/signal/a-takeover/inbox/20261225-1649-design-단골집-비공개-편지-확인.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:51:37+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1649-game-우르릉-새-곡-셋-보냄.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:51:37+09:00"
   }
  }
 }
