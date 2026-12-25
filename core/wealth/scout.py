@@ -16,6 +16,7 @@ import csv
 import datetime as dt
 import glob
 import json
+import math
 import os
 import random
 import re
@@ -365,6 +366,11 @@ def held_names(L):
     return sorted(out)
 
 
+def held_kr(L):
+    """지금 가진 것과 추천에 든 국내 상장 상품."""
+    return sorted({r['t'] for a in ((J(f'{L}/wealth/acct/view.json') or {}).get('accounts') or {}).values() for r in (a.get('gap') or {}).get('rows') or [] if re.fullmatch(r'\d[0-9A-Z]{5}', str(r.get('t')))})
+
+
 def pack(hub, L, names):
     """그 회사를 두고 앱들이 한 말(이유·숫자까지), 미래 지도 흔적, 최근 어닝콜 질문을 모은다. 후보를 읽는 사람이 앱을 하나씩 열지 않게."""
     board, det = J(f'{hub}/core/share/board.json') or {}, J(f'{hub}/core/share/detail.json') or {}
@@ -386,6 +392,39 @@ def pack(hub, L, names):
         if calls:
             c = J(calls[-1]) or {}
             o['call'] = [c.get('call_date'), [[q.get('q_short'), (q.get('a_ko') or '')[:400]] for q in (c.get('qa') or [])[:8]]]
+    return out
+
+
+US_OF = {'반도체': ['SMH'], '전력·원자력': ['XLU', 'URA', 'GRID'], '우주·방산': ['ITA'], '바이오·의료': ['XLV', 'XBI'], 'AI·소프트웨어': ['IGV', 'CIBR']}      # 국내 ETF의 갈래 → 기억에 적힌 미국 업종 ETF
+MEMO = '참고용이다. 효과가 아직 확인되지 않아 판단 근거로 세지 않는다'
+
+
+def memory(hub, on, now, per=2):
+    """장기기억(core/thesis)에서 이어진 것 → {코드: [한 줄]}. on은 {코드: [기억에서 찾을 티커]}. 지나간 일은 그 티커가 적힌 것만, 그 뒤 20거래일이 끝나 결과가 정해진 것만.
+    사후에 붙인 교훈은 싣지 않는다. 켜진 연결 고리는 그 티커를 재는 식에 쓰는 것만."""
+    sys.path.insert(0, os.path.join(hub, 'core', 'thesis'))
+    import brain_read as BR
+    import episodes as EP
+    done = (J(f'{hub}/core/thesis/episodes/outcomes.json') or {}).get('rows') or {}
+    ev, live = EP.load_src(), BR.part_lines()['on']
+    if not ev or not done:
+        raise ValueError('기억이 비어 있음')
+    raw = {x['id']: json.dumps([x.get(k) for k in ('from', 'to', 'trigger')], ensure_ascii=False) for x in (J(f'{hub}/core/thesis/lines.json') or {}).get('lines') or []}
+    day, out = now.date().isoformat(), {}
+    for t, find in on.items():
+        rows = []
+        for e in sorted(ev, key=lambda e: e['date'], reverse=True):
+            o = done.get(e['id']) or {}
+            if not ((o.get('done') or {}).get('h20') or '9') < day:
+                continue
+            for box, word in (('prep', '미리 준비한 쪽'), ('lose', '타격을 받은 쪽'), ('etf', '업종')):
+                hit = next((x for x in find if isinstance(((o.get(box) or {}).get(x) or {}).get('h20'), (int, float))), None)
+                if hit:
+                    rows.append(f"{e['date']} {e['type']}: {word} {hit}, 20거래일 동안 S&P 500에 견줘 {(math.exp(o[box][hit]['h20']) - 1) * 100:+.1f}%({e['id']})")
+                    break
+        link = [f"켜진 연결 {x['id']}: {x['why']} (맞서는 풀이: {x['rival']})" for x in live if any(re.search(rf'px:{re.escape(f)}\b', raw.get(x['id'], '')) for f in find)]
+        if rows or link:
+            out[t] = link[:per] + rows[:per]
     return out
 
 
@@ -412,7 +451,7 @@ def save(L, d):
     old = [x for x in (open(log, encoding='utf-8').read().splitlines() if os.path.exists(log) else []) if x.strip()]
     if not any(json.loads(x)['day'] == day for x in old[-3:]):     # 하루에 한 줄, 처음 적은 것이 남는다(나중에 고쳐 채점하지 않게)
         with open(log, 'a', encoding='utf-8') as f:
-            f.write(json.dumps({'day': day, 'made': d['made'], 'words': [x['t'] for x in d['words']['names']], 'apps': {x['t']: [y['app'] for y in x['said']] for x in d['apps']['names']}, 'top': {k: [x['t'] for x in v['names']] for k, v in d['profiles'].items()}}, ensure_ascii=False) + '\n')
+            f.write(json.dumps({'day': day, 'made': d['made'], 'words': [x['t'] for x in d['words']['names']], 'apps': {x['t']: [y['app'] for y in x['said']] for x in d['apps']['names']}, 'top': {k: [x['t'] for x in v['names']] for k, v in d['profiles'].items()}, 'etf': [x['t'] for x in (d.get('etf') or {}).get('names') or []]}, ensure_ascii=False) + '\n')
 
 
 def main():
@@ -435,6 +474,21 @@ def main():
         d['src']['quotes'] = {'ok': bool(d['said']), 'n': len(d['said'])}
     except Exception as e:  # noqa: BLE001 글을 못 옮겨도 명단은 나가고, 회의 자료에 못 읽었다고 적힘
         d['said'], d['src']['quotes'] = {}, {'ok': False, 'why': type(e).__name__}
+    now = dt.datetime.now(KST)
+    try:      # 연금·ISA·IRP가 볼 국내 ETF. 못 만들어도 회사 명단은 나가고, 그 계좌의 회의 자료에 못 읽었다고 적힘
+        import scout_kr as K
+        d['etf'], d['src']['kr_etf'] = K.build(a.hub, held_kr(a.ledger), now)
+    except Exception as e:  # noqa: BLE001
+        d['etf'], d['src']['kr_etf'] = None, {'ok': False, 'why': type(e).__name__}
+    try:
+        names = {x['t'] for v in d['profiles'].values() for x in v['names'][:QUOTE_N]} | {x['t'] for x in d['words']['names']} | {t for v in d['held'].values() for t in v}
+        on = {t: [t] for t in names}
+        for x in [y for k in ('names', 'mix') for y in (d['etf'] or {}).get(k) or []] + [y for y in ((d['etf'] or {}).get('held') or {}).values() if y]:
+            on[x['t']] = US_OF.get(x['group'], [])
+        d['memory'] = {'note': MEMO, 'on': memory(a.hub, on, now)}
+        d['src']['memory'] = {'ok': True, 'n': len(d['memory']['on'])}
+    except Exception as e:  # noqa: BLE001
+        d['memory'], d['src']['memory'] = None, {'ok': False, 'why': type(e).__name__}
     bad = [k for k, v in d['src'].items() if not v['ok']]
     save(a.ledger, d)
     print('후보 찾기:', {k: [x['t'] for x in v['names'][:8]] for k, v in d['profiles'].items()}, '못 읽은 원천', bad)

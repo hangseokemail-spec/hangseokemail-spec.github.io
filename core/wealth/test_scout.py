@@ -61,4 +61,45 @@ with tempfile.TemporaryDirectory() as d:
             rows[t] = {c: 1.0 for c in S.COLS}
         h = S.build(d, d, held=('BBB', 'AAA'), now=NOW)['held']['core']
         assert (h['AAA']['rank'], h['BBB']['rank']) == (1, 2), '점수가 같으면 이름 순서'
+# 국내 ETF 명단: 같은 상품은 큰 하나만, 채권·레버리지·배당은 빼고, 가진 것은 늘 넣고, 섞은 것은 따로
+import scout_kr as K  # noqa: E402
+base = [['379810', 'KODEX 미국나스닥100', 1, 5e12], ['133690', 'TIGER 미국나스닥100', 1, 9e12], ['381180', 'TIGER 미국필라델피아반도체나스닥', 1, 4e12], ['448300', 'TIGER 미국나스닥100(H)', 1, 1e12], ['409820', 'KODEX 미국나스닥100레버리지(합성 H)', 1, 1e12],
+        ['458730', 'TIGER 미국배당다우존스', 1, 3e12], ['305080', 'TIGER 미국채10년선물', 1, 1e12], ['0104H0', 'KoAct 미국나스닥채권혼합50액티브', 1, 9e10], ['435420', 'TIGER 미국나스닥100채권혼합50', 1, 2e11], ['203780', 'TIGER 미국나스닥바이오', 1, 9e10],
+        ['418670', 'TIGER 글로벌AI사이버보안', 1, 1e10], ['069500', 'KODEX 200', 1, 9e13], ['487230', 'KODEX 미국AI전력핵심인프라', 1, 1e12], ['999991', 'SOL 미국AI전력인프라', 1, 9e11], ['999992', 'RISE 글로벌원자력', 1, 8e11], ['999993', 'SOL 미국양자컴퓨팅TOP10', 1, 8e11]]
+got = K.pick(base, ['418670'])
+assert set(got) == {'379810', '133690', '381180', '0104H0', '435420', '203780', '418670', '487230', '999991', '999992', '999993'} and got['0104H0'][2] and not got['203780'][2], got
+day = lambda n: [(dt.date(2025, 12, 1) + dt.timedelta(days=i)).isoformat() for i in range(n)]   # noqa: E731
+wave = lambda n, up, k=1: [(d, 100 * (1 + up * i / n) * (1 + .01 * k * (i % 2))) for i, d in enumerate(day(n))]   # noqa: E731
+m = K.measure(wave(300, .5), wave(300, .2), wave(300, .2, -1))
+assert m['with_ndx'] > .99 and m['with_semi'] < -.99 and m['year'] and -2 < m['fall'] < 0, m
+assert K.measure(wave(200, .5), wave(300, .2), wave(300, .2))['year'] is None and K.measure(wave(50, .5), wave(300, .2), wave(300, .2))['half'] is None
+fall = [(d, v) for d, v in zip(day(300), [100] * 200 + [200] * 50 + [100] * 50)]
+assert K.measure(fall, fall, fall)['fall'] == -50 and K.measure(fall, fall, fall)['year'] == 0
+with tempfile.TemporaryDirectory() as d:
+    os.makedirs(d + '/stock/data')
+    def kr(up='2026-12-24T23:43:41Z', fill=900):      # noqa: E301
+        json.dump({'updated': up, 'etfs': base + [[f'X{i}', '채움', 1, 1] for i in range(fill)]}, open(d + '/stock/data/kr_all.json', 'w'))
+    kr()
+    gain = {'487230': .1, '999991': .9, '999992': .5, '133690': .2, '999993': .4}
+    read = lambda codes, now: {c: wave(50 if c == '999993' else 300, gain.get(c, .3)) for c in codes}   # noqa: E731
+    e, src = K.build(d, ['418670'], NOW, read)
+    names = [x['t'] for x in e['names']]
+    assert src['ok'] and names[0] == '999991' and '487230' not in names and '999992' in names, '갈래마다 앞선 둘까지'
+    assert not {'0104H0', '435420'} & set(names) and {x['t'] for x in e['mix']} == {'0104H0', '435420'} and e['held']['418670']['group'] == 'AI·소프트웨어' and e['young'] == [['999993', 'SOL 미국양자컴퓨팅TOP10']], e
+    assert e['names'][0]['won'] == 9000
+    miss = lambda *gone: lambda codes, now: {c: v for c, v in read(codes, now).items() if c not in gone}   # noqa: E731
+    e, src = K.build(d, ['418670'], NOW, miss('418670'))
+    assert e['names'] and not src['ok'] and e['held']['418670'] is None, '가진 것의 값을 못 받으면 명단은 두고 못 받았다고 적음'
+    assert K.build(d, [], NOW, miss('379810'))[0] is None and K.build(d, [], NOW, lambda c, n: {})[0] is None
+    for a in (('2026-12-10T00:00:00Z',), ('2027-01-10T00:00:00Z',), ('2026-12-24T23:43:41Z', 10)):
+        kr(*a)
+        assert K.build(d, [], NOW, read)[0] is None, a
+# 장기기억: 그 티커가 적힌 지난 일만, 결과가 정해진 것만, 사후 교훈 없이
+got = S.memory(S.HUB, {'NVDA': ['NVDA'], 'MU': ['MU'], '381180': ['SMH'], 'ZZZZ': ['ZZZZ'], '379810': []}, NOW)
+assert set(got) == {'NVDA', 'MU', '381180'} and all(len(v) <= 4 for v in got.values()), got
+assert S.memory(S.HUB, {'NVDA': ['NVDA']}, dt.datetime(2020, 1, 1, tzinfo=S.KST)) == {} and 'lesson' not in str(got)
+with tempfile.TemporaryDirectory() as d:
+    os.makedirs(d + '/wealth/acct')
+    json.dump({'accounts': {'a5': {'gap': {'rows': [{'t': '0271B0'}, {'t': '379810'}, {'t': '현금'}]}}, 'a1': {'gap': {'rows': [{'t': 'LLY'}]}}}}, open(d + '/wealth/acct/view.json', 'w'))
+    assert S.held_kr(d) == ['0271B0', '379810']
 print('통과')
