@@ -1,9 +1,13 @@
 {
- "at": "2026-12-25T14:58:13+09:00",
+ "at": "2026-12-25T15:03:25+09:00",
  "by": "home-desktop-knu9eat",
- "pr": 438,
- "sha": "87c1fdb501d4",
+ "pr": 444,
+ "sha": "8b6d2de63291",
  "state": "success",
- "why": "바뀐 화면 없음(모두 통과한 판)",
- "lines": []
+ "why": "통과: map",
+ "lines": [
+  "15:03 CPU 15.3% · 남은 메모리 14.4GB · 그 밖 3% · python 2% · chrome 1%",
+  "map chromium: 끝 코드 0 · 19초",
+  "map webkit: 끝 코드 0 · 19초"
+ ]
 }
