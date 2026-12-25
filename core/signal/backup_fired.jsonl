@@ -378,3 +378,4 @@
 {"rel": "core/signal/hq/inbox/20261225-1535-b-결과.md", "at": "2026-12-25T15:47:45+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1537-A한도-command-pickup.md", "at": "2026-12-25T15:56:27+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1553-b-결과.md", "at": "2026-12-25T16:00:59+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1600-b-노선도-매크로뷰-화면.md", "at": "2026-12-25T16:06:38+09:00", "app": "hq", "status": "fired", "http": 200}
