@@ -572,7 +572,7 @@
       "result": "core/assets/cover_requests/done/ + 요약 core/b/results/<날짜>/A한도-cover-studio.md",
       "todo": [
         "먼저 core/assets/cover_requests/*.json 중 done/에 없는 대기 요청이 있는지 본다 — 없으면 '할 일 없음'으로 닫는다(힉스필드 잔액도 부르지 않음).",
-        "있으면 core/assets/COVER_STUDIO.md 3절 그대로 '그림실의 즉시 손'으로 그린다(신호 수신기와 같은 자격 — 1절): 요청마다 `python3 core/tools/claim.py take cover-<요청 파일 이름> --by \"B 실행기(그림실 대행)\"`, 시작·끝 잔액, ledger.jsonl에 by 'B 대행', done/ 옮기고 release. 2027-01-03까지는 힉스필드 상한 풂, 1/4부터는 GPT·제미나이 이미지(1절).",
+        "있으면 core/assets/COVER_STUDIO.md 3절 그대로 '그림실의 즉시 손'으로 그린다(신호 수신기와 같은 자격 — 1절): 요청마다 `python3 core/tools/claim.py take cover-<요청 파일 이름> --by \"B 실행기(그림실 대행)\"`, 시작·끝 잔액, ledger.jsonl에 by 'B 대행', done/ 옮기고 release. 힉스필드는 남은 크레딧 안에서 쓴다(12/25 석스님, 1절).",
         "기다리지 않는다 — 한 번만 보고 끝(대기 루프 금지). 계정 B에 힉스필드 연결이 없으면 그리지 말고 결과에 '연결 없음' + hq 편지(급함: 즉시, 요청 파일 이름·need_by)."
       ]
     },
@@ -584,7 +584,7 @@
       "result": "core/assets/cover_requests/done/ + 요약 core/b/results/<날짜>/A한도-cover-studio-am.md",
       "todo": [
         "먼저 core/assets/cover_requests/*.json 중 done/에 없는 대기 요청이 있는지 본다 — 없으면 '할 일 없음'으로 닫는다(힉스필드 잔액도 부르지 않음).",
-        "있으면 core/assets/COVER_STUDIO.md 3절 그대로 '그림실의 즉시 손'으로 그린다(신호 수신기와 같은 자격 — 1절): 요청마다 `python3 core/tools/claim.py take cover-<요청 파일 이름> --by \"B 실행기(그림실 대행)\"`, 시작·끝 잔액, ledger.jsonl에 by 'B 대행', done/ 옮기고 release. 2027-01-03까지는 힉스필드 상한 풂, 1/4부터는 GPT·제미나이 이미지(1절).",
+        "있으면 core/assets/COVER_STUDIO.md 3절 그대로 '그림실의 즉시 손'으로 그린다(신호 수신기와 같은 자격 — 1절): 요청마다 `python3 core/tools/claim.py take cover-<요청 파일 이름> --by \"B 실행기(그림실 대행)\"`, 시작·끝 잔액, ledger.jsonl에 by 'B 대행', done/ 옮기고 release. 힉스필드는 남은 크레딧 안에서 쓴다(12/25 석스님, 1절).",
         "기다리지 않는다 — 한 번만 보고 끝(대기 루프 금지). 계정 B에 힉스필드 연결이 없으면 그리지 말고 결과에 '연결 없음' + hq 편지(급함: 즉시, 요청 파일 이름·need_by)."
       ]
     },
