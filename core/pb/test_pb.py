@@ -1167,5 +1167,25 @@ class ScreenFiles(unittest.TestCase):
         self.assertTrue(p is None or 0 <= p <= 1)
 
 
+class NewQuarterMissing(unittest.TestCase):
+    def test_said_in_answer(self):
+        """새 분기 실적이 나왔는데 앞 분기로 낸 답이면 종합한 답과 펀더멘털만 물은 답에 모두 적는다"""
+        s = trio()
+        for nq, there in ((None, False), (['2026-12-17', '2026-08-31'], True)):
+            s['fundamental'].pop('nq', None)
+            if nq:
+                s['fundamental']['nq'] = nq
+            d = entry(s)
+            t = render.answer(STOCK, s, d, council.fallback(STOCK, s, d))
+            self.assertEqual('12월 17일에 새 분기 실적이 나왔지만' in t and '8월까지의 실적으로 계산한' in t, there)
+
+    def test_same_words_on_screen(self):
+        with open(os.path.join(HERE, '..', '..', 'pb', 'app.js'), encoding='utf-8') as f:
+            js = f.read()
+        for w in ('에 새 분기 실적이 나왔지만 이 답에는 아직 들어 있지 않습니다. ', '월까지의 실적으로 계산한 답입니다.'):
+            self.assertIn(w, js)
+            self.assertIn(w[:-1], render.late(['2026-12-17', '2026-08-31']) + ' ')
+
+
 if __name__ == '__main__':
     unittest.main()
