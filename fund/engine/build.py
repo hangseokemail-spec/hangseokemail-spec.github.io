@@ -2,7 +2,7 @@
 """화면이 읽을 자료: index.json(모든 회사 한 줄씩) + g0~g7.json(회사 자세히, 여덟 묶음) + 화면 파일. 발행할 것은 이 12개뿐이다.
 d/<티커>.json은 검사용. 판정은 앱 폴더의 record/<날짜>.json에 남겨 나중에 채점한다."""
 import datetime as dt, hashlib, json, os, shutil
-import band, engine, evolve, model, pool, report, score, track, when, listed
+import band, engine, evolve, held, model, pool, report, score, track, when, listed
 from panel import ttm
 
 def reads(r):
@@ -22,6 +22,7 @@ def view(o, today, L=None):
     v['q'] = [[q['end'], q['rev'], q['y'], q['m'], q['gm']] for q in o['q'][-13:]]
     at = lambda p: engine.analyze(o['t'], price=p, lib=L); v['when'] = [w for w in when.conditions(o) if not when.held(w, at)]; v['back'] = when.back(o, at) if v['when'] else []; v['checks'] = [{k: c.get(k) for k in ('id', 'name', 'ok', 'text')} | dict(st=when.stamp(o, c)) for c in o['checks']]; v['q'] = r4(v['q']); er = v.get('er'); v = r4(v)
     if er is not None: v['er'] = round(er, 6)
+    if o['status'] == 'partial': v['hold'] = held.explain(o, nc['date'], guess); v['checks'] = held.mask(v['checks'], v['hold']['off'])
     return v
 
 def strip(v):
@@ -38,6 +39,7 @@ def main(out, public=False):
     for t in T:
         o = engine.analyze(t, lib=L)
         b = dict(t=t, n=o['name'], e=o.get('name_en'), w=o.get('what'), s=o.get('sector'), st=o['status'], r=o.get('reason'))
+        if o['status'] == 'unsupported': b |= dict(d=o.get('desc'), h=held.explain(o))
         if o['status'] != 'unsupported':
             v = view(o, today, L); v = strip(v) if public else v
             if not public: json.dump(v, open(f'{out}/d/{t}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
@@ -60,7 +62,7 @@ def main(out, public=False):
         b = r4(b); b |= dict(er=round(o['er'], 6)) if o.get('er') is not None else {}; I.append(b)
     for t in sorted(set(sets['sp500']) - set(T)):   # 명단에는 있으나 공시에서 분기 매출을 읽지 못한 회사도 까닭과 함께 보인다
         q = pool.profile().get(t) or {}; r = '리츠는 이 방법으로 값을 재지 않습니다' if 'REIT' in (q.get('industry') or '') else '공시에서 분기 매출을 자동으로 읽을 수 없습니다'; n = engine.NAMES['name'].get(t) or q.get('name_ko') or q.get('name') or t
-        I.append(dict(t=t, n=n, e=q.get('name'), w=q.get('industry_ko'), s=q.get('sector'), st='unsupported', r=r)); LR.append(dict(ticker=t, name=n, status='unsupported', reason=r))
+        I.append(dict(t=t, n=n, e=q.get('name'), w=q.get('industry_ko'), s=q.get('sector'), st='unsupported', r=r, d=q.get('desc_ko'), h=held.explain(dict(reason=r)))); LR.append(dict(ticker=t, name=n, status='unsupported', reason=r))
     score.rank(SC); now = dt.datetime.now(report.KST).replace(microsecond=0).isoformat()
     for r in LR:
         if r['ticker'] in SC: r['scores'] = score.public(SC[r['ticker']])

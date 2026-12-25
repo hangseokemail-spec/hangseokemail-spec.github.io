@@ -247,6 +247,36 @@ def test_cancel_while_asking():
     assert not json.load(open(f'{hub}/pb/news.json'))['rows']
 
 
+def test_fresh_only_sender_and_failure():
+    """반론 1: 리포트의 report:s1 취소가 글 소식 s1을 가리지 않는다. 반론 4: 쓰기 전에 못 읽으면 ok=False. 반론 5: 같은 판에서 공개가 꺼지면 내보내지 않는다"""
+    hub, L = setup([story(1, ['AAA'])])
+    os.makedirs(f'{L}/share/lane/out', exist_ok=True)
+    put(f'{L}/share/lane/out/reports.json', {'from': 'reports', 'items': [{'id': 'report:s1', 'off': True, 'n': 1, 'rev': 2, 'at': NOW}]})
+    x = go(hub, L, AI(LOW, SHAKE))
+    assert x['pb']['rows'].get('AAA') and x['pb']['ok']
+    put(f'{L}/share/lane/out/news.json', {'from': 'news', 'items': [{'id': 'news:s1', 'off': True, 'n': 1, 'rev': 2, 'at': NOW}]})
+    assert not E.fresh_only(L, {'s1': story(1, ['AAA'])}, NOW)[0]
+    os.remove(f'{L}/share/lane/out/news.json')
+    real = E.C.apply
+    E.C.apply = lambda *a: (_ for _ in ()).throw(OSError('x'))
+    try:
+        got, why = E.fresh_only(L, {'s1': story(1, ['AAA'])}, NOW)
+    finally:
+        E.C.apply = real
+    assert got == {} and why
+    hub, L = setup([story(1, ['AAA'])])
+    ai = AI(LOW, SHAKE)
+
+    def ask(*a):
+        r = ai(*a)
+        edit(f'{L}/share/news.json', lambda d: d['stories'][0].update(open=False))
+        edit(f'{L}/share/check.json', lambda d: d['items']['s1'].update(open=False))
+        return r
+    matched(L, NOW)
+    E.run(L, hub, NOW, ask)
+    assert not json.load(open(f'{hub}/pb/news.json'))['rows'].get('AAA')
+
+
 def test_dry_not_in_hub():
     """되돌려 본 결과·물음 파일을 공개 저장소에 쓰지 않는다(12/25 아스트라 8)"""
     for args in (['--answers', '/tmp/a.json', '--dry', os.path.join(E.HUB, 'x')], ['--answers', os.path.join(E.HUB, 'a.json'), '--dry', '/tmp/x']):

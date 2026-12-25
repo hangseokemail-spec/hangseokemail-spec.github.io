@@ -36,7 +36,7 @@ def josa(w, a, b):
 
 def library():
     """닮은 사례 자료. 재무 파일이나 바로잡은 칸(fix.json)이 바뀌면 다시 만든다. 바로잡은 칸을 빼면 컴퓨터마다 옛 사례로 다른 답을 낸다."""
-    src = pool.HUB + '/stock/data/fund/US_STOCK.json'; key = f'{model.VERSION}-' + hashlib.md5(open(src, 'rb').read() + json.dumps(pool.FIX, sort_keys=True).encode()).hexdigest(); p = CACHE + '/library.pkl'
+    src = pool.HUB + '/stock/data/fund/US_STOCK.json'; key = f'{model.VERSION}-' + hashlib.md5(open(src, 'rb').read() + json.dumps([pool.FIX, pool.CASH, pool.IMPAIR], sort_keys=True).encode()).hexdigest(); p = CACHE + '/library.pkl'
     try:
         with open(p, 'rb') as f: k, L = pickle.load(f)
         if k == key: return L
@@ -121,7 +121,8 @@ def quality(R, i, f, note=None):
     if clear: dm = note['dm']
     say = f'{q4}를 1년 전 4분기와 비교하면 ' + (f'{min(W) * 100:+.1f}%p' if W and all(low) or not any(low) else f'일회성 손익을 빼고 {W[0] * 100:+.1f}%p, 넣고 {W[1] * 100:+.1f}%p. 재는 방법에 따라 달라 걸린 것으로 둡니다') if W else None
     ch.append(dict(id='margin', name='이익률이 크게 떨어지고 있지 않은가', ok=None if not W else True if clear else not any(low), sell=bool(W) and all(low) and not clear, low=any(low), v=None if not W else note['dm'] if clear else min(W), lim=lim, text=note['text'] if clear else say))
-    if odd or f['norm']: ch.append(dict(id='oneoff', name='이익이 평소 수준인가', ok=False, text='일회성으로 보이는 큰 손익이 섞여 있어 평소 이익률로 바꿔 계산했습니다'))
+    imp = sum((r.get('imp') or {}).get(raw, 0) for r in R[i - 3:i + 1]); back = imp > .1 * max(T(f['use']) or 0, 1)   # 공시로 확인한 손실을 되돌린 몫이 지난 4분기 이익의 10%를 넘으면, 한 분기가 지났다고 풀지 않고 한 해 동안 건다
+    if odd or f['norm'] or back: ch.append(dict(id='oneoff', name='이익이 평소 수준인가', ok=False, text=f'{q4}에 자산을 깎은 손실과 소송 같은 큰 비용 {won(imp)}를 빼고 계산했습니다' if back else '일회성으로 보이는 큰 손익이 섞여 있어 평소 이익률로 바꿔 계산했습니다'))
     ch.append(dict(id='cash', name='장부상 이익이 현금으로 들어오는가', ok=None if cfo is None or not ni or ni <= 0 else cfo > .7 * ni, v=cfo / ni if cfo is not None and ni else None, lim=.7, text=None if cfo is None or not ni or ni <= 0 else f'{q4} 순이익 1달러당 영업현금 {cfo / ni:.2f}달러'))
     ch.append(dict(id='fcf', name='투자하고도 현금이 남는가', ok=None if fcf is None else fcf > 0, v=fcf, lim=0, text=None if fcf is None else f'{q4} 잉여현금 {won(fcf)}'))
     return ch, dm, fcf
@@ -186,6 +187,11 @@ def analyze(t, asof=None, price=None, lib=None):
         else:
             c = _analyze(t, asof, price, lib, org=0)
             if c.get('entry') != o['entry'] or (c['er'] >= BUY) != (o['er'] >= BUY): return hold(f"{a['what']} 인수로 붙은 매출이 성장률에 섞여 있고, 이것을 빼면 판정이 달라질 수 있습니다. 인수를 뺀 성장률을 확인할 때까지 판정을 보류합니다")
+    if not asof and (o.get('entry') == 'buy' or o.get('why') == 'moat') and o['kind'] == 'normal' and any(o['use'] in r.get('guess', ()) for r in pool.rows(t)[-20:]):   # 살 후보의 이익이 어림에 기대고 있으면, 어림을 끄고도 같은 답일 때만 낸다
+        pool.GUESS = False
+        try: c = _analyze(t, asof, price, lib)
+        finally: pool.GUESS = True
+        if c.get('entry') != o['entry'] or c.get('why') != o.get('why'): return hold('한 분기에 크게 튄 손익을 평소 이익률로 어림했는데, 어림하지 않으면 판정이 달라집니다. 공시에서 금액을 확인할 때까지 판정을 보류합니다')
     if o.get('sh_why') and o.get('entry'): return hold(o['sh_why'] + '. 확인할 때까지 판정을 보류합니다')
     if o.get('sh_guess') and o.get('entry'):   # 공시 첫 장을 아직 못 읽은 회사: 주식 수가 10% 틀려도 답이 같을 때만 낸다
         if any(_analyze(t, asof, price, lib, sh_x=x, **(dict(org=o['acq']['organic'], miss=o['acq']['miss']) if o.get('acq') else {})).get('entry') != o['entry'] for x in (.9, 1.1)): return hold('공시 첫 장의 주식 수를 아직 읽지 못했고, 주식 수가 10% 다르면 판정이 달라집니다. 읽을 때까지 판정을 보류합니다')
@@ -252,7 +258,7 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False, sh_x=1, 
               gsrc=None if not G or (G['y0'] is None and G['g'] is None) else dict(call=G['call'], y0=G['y0'], g=G['g'], beat=G['beat'], item=(G.get('src') or G['gsrc'])['g'].get('item'), value=(G.get('src') or G['gsrc'])['g'].get('value'), item2=G['gsrc']['g'].get('item') if G.get('gsrc') else None, value2=G['gsrc']['g'].get('value') if G.get('gsrc') else None))
     g5 = math.prod(1 + x[1] for x in gs) ** .2 - 1; j = max(3, i - 20); y = (i - j) / 4; past = ttm(R, j, 'rev'); o['g5'] = g5; o['g5past'] = (f['rev'] / past) ** (1 / y) - 1 if past and past > 0 and y >= 3 and not R[j - 3].get('old') else None
     o['g5lo'] = math.prod(1 + x[0] for x in gs) ** .2 - 1; o['g5hi'] = math.prod(1 + x[2] for x in gs) ** .2 - 1
-    if cni <= 0 or f['m'] <= .02 or min(ms) <= 0: return o | dict(kind='loss', status='partial', reason='아직 이익이 없거나 너무 적어서 이익으로 가치를 평가할 수 없습니다')
+    if cni <= 0 or f['m'] <= .02 or min(ms) <= 0: return o | dict(kind='loss', status='partial', reason='지금은 흑자지만 적자였던 해가 많아, 평소 이익률로 계산하면 앞으로의 이익이 0 아래로 나옵니다. 이익으로는 가치를 평가할 수 없습니다' if cni > 0 and f['m'] > .02 else '아직 이익이 없거나 너무 적어서 이익으로 가치를 평가할 수 없습니다')
     # 자기 과거 중간 PER(일회성을 걷어 낸 이익 기준)
     cp = []
     for h in H[-121:]:

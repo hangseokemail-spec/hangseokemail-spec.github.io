@@ -137,21 +137,50 @@ def near(text, line, size=SIZE):
 
 
 ARTICLE = re.compile(r'(article|news|story|post|content|item|attachment|doc|bbs|board|wr)_?(id|no|num|idx)|^(id|no|num|p|idx|idxno|seq|aid|oid|nid|artid|arcid|cid|code|v|pid)$', re.I)      # 기사를 가리키는 매개변수 이름. 이것만 공개 주소에 남긴다
-NUMBER = re.compile(r'(?=[\w.-]*\d)[\w.-]{1,40}', re.A)        # 그 값은 숫자가 든 번호여야 한다. 방이나 사람 이름이 번호 칸에 들어와도 남지 않게
+NUMBER = re.compile(r'[A-Za-z]{0,3}[\d_-]{0,39}\d[\d_-]{0,39}', re.A)      # 그 값은 번호여야 한다(앞 글자 셋까지). 이름이나 글자가 많이 섞인 값(PrivateAlpha7)은 번호 칸에 들어와도 남지 않게(12/25 아스트라 반론 2)
+HOSTKEY = {'youtube.com': {'v': r'[\w-]{11}'}, 'youtu.be': {}}      # 번호가 아닌 기사 키를 쓰는 곳. 매체마다 이름과 모양을 정해 둔 것만 남긴다
+
+
+def keep(host, k, v):
+    """공개 주소에 남길 매개변수인가"""
+    rule = next((r for h, r in HOSTKEY.items() if host == h or host.endswith('.' + h)), None)
+    if rule and k in rule:
+        return bool(re.fullmatch(rule[k], v, re.A))
+    if k == 'doc':
+        return bool(re.fullmatch(r'/?Archives/[\w./-]{1,200}', v, re.A))      # SEC 보기 주소의 원문 자리
+    return bool(ARTICLE.search(k)) and not TAIL.search(k.replace('cid', '')) and bool(NUMBER.fullmatch(v)) and sum(c.isdigit() for c in v) >= 2 * sum(c.isalpha() for c in v)
 
 
 def clean(u):
     """화면에 실을 주소. 기사를 가리키는 번호만 남기고 누가 어디서 공유했는지 드러내는 꼬리표(room·channel·group·chat·invite 등)는 모두 뗀다"""
     p = urllib.parse.urlsplit(u)
-    q = [] if account(u) else [(k, v) for k, v in urllib.parse.parse_qsl(p.query) if k == 'doc' and re.fullmatch(r'[\w./:-]{1,200}', v, re.A) or ARTICLE.search(k) and not TAIL.search(k.replace('cid', '')) and NUMBER.fullmatch(v)]
+    h = p.netloc.rpartition('@')[2].lower().removeprefix('www.')
+    q = [] if account(u) else [(k, v) for k, v in urllib.parse.parse_qsl(p.query) if keep(h, k, v)]
     return urllib.parse.urlunsplit((p.scheme, p.netloc.rpartition('@')[2], p.path, urllib.parse.urlencode(q, safe='/:'), ''))
 
 
 def ident(u):
     """같은 글인지 가리는 주소. 공개하지 않고 견주는 데만 쓴다. 꼬리표는 떼되 기사를 가리킬 수 있는 매개변수는 다 남긴다(?cid=100과 ?cid=101이 하나가 되지 않게)"""
     p = urllib.parse.urlsplit(u or '')
-    q = sorted((k.lower(), v) for k, v in urllib.parse.parse_qsl(p.query) if not TAIL.search(k) or ARTICLE.search(k))
+    q = sorted((k, v) for k, v in urllib.parse.parse_qsl(p.query) if not TAIL.search(k) or ARTICLE.search(k))      # 키의 대소문자는 그대로 둔다(다른 글일 수 있다)
     return urllib.parse.urlunsplit((p.scheme.lower(), p.netloc.rpartition('@')[2].lower(), p.path.rstrip('/'), urllib.parse.urlencode(q), ''))
+
+
+def same(u):
+    """공개 주소가 맞춰 본 그 글을 가리키는가. 뗀 매개변수 가운데 꼬리표가 아닌 것이 있으면(?slug=…) 다른 글이 열릴 수 있어 그 주소는 공개 출처로 쓰지 않는다(12/25 아스트라 반론 3)"""
+    return ident(clean(u)) == ident(u)
+
+
+def pubsrc(src):
+    """저장된 출처를 내보내기 직전에 다시 정제한다(옛 규칙으로 맞춘 기록도). 정제하면 다른 글을 가리킬 수 있는 주소는 이름만 남긴다"""
+    out = []
+    for x in src or []:
+        u = x.get('url')
+        if u and not account(u):
+            c = clean(u)
+            x = {**x, 'url': c} if c == u or ident(c) == ident(u) else {k: v for k, v in x.items() if k != 'url'}
+        out.append(x)
+    return out
 
 
 def outlet(u):
@@ -166,14 +195,13 @@ def root(u):
     return '.'.join(p[-3 if len(p) > 2 and len(p[-1]) == 2 and p[-2] in ('co', 'com', 'or', 'go', 'ne', 'net', 'org') else -2:])
 
 
-SISTER = {'ftchinese': 'ft', 'ftadviser': 'ft', 'joins': 'joongang', 'koreajoongangdaily': 'joongang'}      # 이름이 달라도 한 운영사인 언어판·배포판
+SISTER = {'ftchinese': 'ft', 'ftadviser': 'ft', 'joins': 'joongang', 'koreajoongangdaily': 'joongang', 'caixinglobal': 'caixin'}      # 이름이 달라도 한 운영사인 언어판·배포판
 
 
 def kin(a, b):
-    """같은 운영사의 주소인가. 같은 이름의 다른 나라 주소(handelsblatt.com과 .de), 언어판(caixin과 caixinglobal), 등록해 둔 자매지를 하나로 본다"""
+    """같은 운영사의 주소인가. 같은 이름의 다른 나라 주소(handelsblatt.com과 .de)와 SISTER 표에 등록한 언어판·자매지만 하나로 본다. 이름 앞뒤가 겹친다고(example과 anotherexample) 묶지 않는다(12/25 아스트라 반론 5)"""
     x, y = (SISTER.get(n, n) for n in (root(u).split('.')[0] for u in (a, b)))
-    short, long_ = sorted((x, y), key=len)
-    return x == y or len(short) >= 4 and (long_.startswith(short) or long_.endswith(short))
+    return x == y
 
 
 WORD = r'\d[\d,.]*\d|[a-z]{4,}'
@@ -196,7 +224,7 @@ def docs(s, items, by, get, ua, tally):
         u, t = get(u, ua)
         if (fine(u) or account(u)) and len(t) > (20 if account(u) else 400):
             tally[1] += 1
-            out.append({'url': clean(u), 'key': ident(u), 'name': outlet(u), 'text': near(t, s['line']), 'lead': lead(t), 'page': True})
+            out.append({'url': clean(u), 'key': ident(u), 'pub': same(u), 'name': outlet(u), 'text': near(t, s['line']), 'lead': lead(t), 'page': True})
     for i in s['items']:
         it = by.get(i)
         if it and (i.startswith('E:') or it.get('from') == 'hk'):
@@ -212,7 +240,7 @@ def docs(s, items, by, get, ua, tally):
             u, t = get(u, ua)
         if u and fine(u) and len(t) > 400 and words & set(re.findall(WORD, t.lower())):
             tally[1] += 1
-            out.append({'url': clean(u), 'key': ident(u), 'name': outlet(u), 'text': near(t, s['line'], 3000), 'lead': lead(t), 'page': True})
+            out.append({'url': clean(u), 'key': ident(u), 'pub': same(u), 'name': outlet(u), 'text': near(t, s['line'], 3000), 'lead': lead(t), 'page': True})
         else:
             out.append(wire(it, 1500))
     return (out + [wire(it, 1500) for it in more[2:DOCS]])[:DOCS]
@@ -220,7 +248,7 @@ def docs(s, items, by, get, ua, tally):
 
 def wire(it, size):
     u = clean(it['urls'][0]) if it['urls'] else None
-    return {'url': u, 'key': ident(it['urls'][0]) if u else None, 'name': outlet(u) if u else '통신사 기사', 'text': it['text'][:size], 'ref': it['i'], 'private': it.get('from') == 'hk' or not u or bool(N.PAID.search(N.host(u)))}
+    return {'url': u, 'key': ident(it['urls'][0]) if u else None, 'pub': bool(u) and same(it['urls'][0]), 'name': outlet(u) if u else '통신사 기사', 'text': it['text'][:size], 'ref': it['i'], 'private': it.get('from') == 'hk' or not u or bool(N.PAID.search(N.host(u)))}
 
 
 def opens(t, name):
@@ -323,7 +351,7 @@ def verdict(x, s, ds, names):
         froms = [d['name'] for d, *_ in two] if two else froms
     leak = (s.get('raw') or s.get('copied') or s.get('open') is False) and N.copied(line, [s['line']])      # 공개할 수 없는 글의 문장을 그대로 돌려준 것
     return {'ok': True, 'dir': N.pick(x.get('dir'), lane.DIR, '모름'), '_by': [d['text'] for d, *_ in (use if sure == '확인' and use[0][2] == '기사 원문' else use[:1])], 'on': on, 'line': line, 'nums': nums[:4], 'part': N.pick(x.get('part'), lane.PART, '기타'), 'why': ' '.join(str(x.get('why') or s['why']).split())[:200], 'seen': use[0][2], 'sure': sure, 'origins': froms, 'roots': max(1, len(froms)),
-            'src': [{'name': d['name'], **({'url': d['url']} if d.get('url') else {}), **({'ref': d['ref']} if d.get('ref') else {})} for d, *_ in use], 'open': not leak and not any(ds[i - 1].get('private') for i in pick) and any(d.get('url') for d, *_ in use)}
+            'src': [{'name': d['name'], **({'url': clean(d['url'])} if d.get('url') and d.get('pub', True) else {}), **({'ref': d['ref']} if d.get('ref') else {})} for d, *_ in use], 'open': not leak and not any(ds[i - 1].get('private') for i in pick) and any(d.get('url') and d.get('pub', True) for d, *_ in use)}      # 내보내기 직전에 주소를 한 번 더 정제한다
 
 
 def passed(a, line, body):
@@ -371,7 +399,7 @@ def apply(box, chk):
     got, out = (chk or {}).get('items') or {} if (chk or {}).get('rules') == RULES else {}, []      # 옛 규칙으로 맞춘 것은 쓰지 않는다
     for s in box['stories']:
         if (c := lane.held(got.get(s['id']), s)) and (ready(s) or c['rev'] != s['rev']):
-            s = {**s, 'rev': c['rev'], 'checked': True, 'fact_day': c.get('day') or s.get('fact_day'), **{k: c[k] for k in ('line', 'on', 'why', 'sure', 'dir', 'open')}, 'origins': c['origins'] or [x['name'] for x in c['src']], 'src': [{**x, 'at': s['at']} for x in c['src'] if x.get('url')]}
+            s = {**s, 'rev': c['rev'], 'checked': True, 'fact_day': c.get('day') or s.get('fact_day'), **{k: c[k] for k in ('line', 'on', 'why', 'sure', 'dir', 'open')}, 'origins': c['origins'] or [x['name'] for x in c['src']], 'src': [{**x, 'at': s['at']} for x in pubsrc(c['src']) if x.get('url')]}
         elif ready(s):
             s = {**s, 'open': False, 'checked': False}
         out.append(s)
@@ -383,7 +411,7 @@ def plan(L, box, st):
     live, new = {s['id']: s for s in box['stories']}, {}
     for i, s in live.items():
         if (c := lane.held(st['items'].get(i), s)) and (ready(s) or c['rev'] != s['rev']):
-            new[f'news:{i}'] = {'id': f'news:{i}', 'about': '회사', 'kind': '소식', 'day': c.get('day') or s.get('fact_day') or s['first_at'][:10], **{k: c[k] for k in ('on', 'line', 'why', 'dir', 'nums', 'part', 'sure', 'seen', 'src', 'open', 'roots', 'origins')}}      # 앞 판의 문장이면 날짜도 앞 판의 것
+            new[f'news:{i}'] = {'id': f'news:{i}', 'about': '회사', 'kind': '소식', 'day': c.get('day') or s.get('fact_day') or s['first_at'][:10], **{k: c[k] for k in ('on', 'line', 'why', 'dir', 'nums', 'part', 'sure', 'seen', 'open', 'roots', 'origins')}, 'src': pubsrc(c['src'])}      # 앞 판의 문장이면 날짜도 앞 판의 것
     good = {i: x for i, x in new.items() if not lane.bad(x)}
     for x in lane.items(L):
         if x['from'] == 'news' and not x.get('off') and x['id'] not in good and (x['id'][5:] in live or x['id'][5:] not in st['items']):      # 한 달이 지나 news.py가 스스로 지운 것은 확인 기록이 남아 있다. 그대로 둔다
@@ -419,6 +447,10 @@ def run(L, now, ask=N.claude, get=page, items=None, names=None, ua=None):
     p = os.path.join(place(L), 'check.json')
     st = load(p) or {}
     st = st if st.get('rules') == RULES else {'rules': RULES, 'items': {}}
+    for c in [*st['items'].values(), *(c.get('prev') for c in st['items'].values() if c.get('prev'))]:
+        if c.get('src'):                                          # 옛 규칙으로 맞춘 기록의 주소도 지금 규칙으로 다시 정제한다. 주소가 하나도 안 남으면 공개하지 않는다(AI 호출 없음)
+            c['src'] = pubsrc(c['src'])
+            c['open'] = bool(c.get('open')) and any(x.get('url') for x in c['src'])
     if names is None:
         import words as W
         names = W.universe(HUB)
