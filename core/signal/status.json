@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-26T05:39:59+09:00",
+ "updated": "2026-12-26T06:03:50+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-1822-design-풍선-첫-판-의견.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T18:25:12+09:00"
-  },
   "core/signal/hq/inbox/20261225-1537-안끝남-command-pickup.md": {
    "app": "hq",
    "status": "fired",
@@ -475,6 +470,13 @@
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-26T05:39:59+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261226-0601-대세-잠정표시-빠짐-1226.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-26T06:03:50+09:00",
    "not_before": "2026-12-28T20:00:00+09:00",
    "note": "계정 B 쉼 창"
   }
