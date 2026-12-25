@@ -836,6 +836,13 @@ class Blend(unittest.TestCase):
         self.assertEqual(x['value'], 74)
         self.assertEqual([p['points'] for p in x['parts']], [16, 36, 22])
 
+    def test_lead_gene_uses_growth_and_margin_only(self):
+        import blend
+        w = blend.weights({'lead': {'f': .5, 'n': .5}}, {'stress': 1})
+        n = blend.change({'growth': 90, 'margin': 40})
+        self.assertEqual((w, n, blend.change({'growth': 90, 'margin': 40}, 'sell')), ({'f': .5, 'n': .5}, 70, 30))
+        self.assertEqual(blend.place(w, {'f': 60, 'n': n, 't': 0, 'm': 0})['value'], 65)
+
     def test_weights_sum_to_one_and_follow_stress(self):
         import blend
         g = {'split': 'stress', 'share': {'calm': .7, 'tense': .3}}
@@ -1017,6 +1024,40 @@ class Ranking(unittest.TestCase):
         self.assertIn('차트가 꺾임', text)
         self.assertNotIn('급락 위험', text)                              # 비율이 없으면 급락 위험을 말하지 않는다
         self.assertIn('확인되지 않았습니다', text)
+
+    def test_strength_never_touches_the_answer(self):
+        import council
+        h = council.how
+        self.assertEqual([h('entry', 'buy', c, r, .11) for c, r in (('buy', .05), ('avoid', .05), ('buy', .29), ('avoid', .29))], ['once', 'once', 'once', 'split'])
+        self.assertEqual([h('holder', 'sell', 'avoid'), h('holder', 'sell', 'buy'), h('holder', 'trim', 'avoid'), h('entry', 'wait', 'avoid', .29, .11)], ['now', None, None, None])
+        b = {**self.table(), 'crash': .11}
+        for r in b['rows']:
+            r['cr'] = .29
+        lines = render.ranking(b, 'buy').split('\n')
+        after = lambda t: lines[next(i for i, x in enumerate(lines) if t in x) + 1]  # noqa: E731
+        self.assertIn('두 번에 나눠 사세요', after('BBB'))
+        self.assertIn('한 번에 사도 됩니다', after('AAA'))
+
+    def test_strength_words_match_the_screen(self):
+        import council
+        with open(os.path.join(HERE, '..', '..', 'pb', 'app.js'), encoding='utf-8') as f:
+            shown = f.read()
+        for w in (*council.HOW.values(), council.FULL):
+            self.assertIn(w, shown)
+
+    def test_ranking_names_only_what_counts(self):
+        b = self.table()
+        b['weights'] = {'f': .5, 'n': .5}
+        for r in b['rows']:
+            r['buy']['s']['n'] = 70
+        text = render.ranking(b, 'buy')
+        self.assertIn('회사 가치 50%, 성장과 이익률 50%', text)
+        self.assertNotIn('시장 상황', text), self.assertNotIn('주가 흐름 ', text)
+
+    def test_old_table_gives_no_standing(self):
+        import board
+        d = {'used': ['fundamental'], 'kind': 'entry', 'answer': 'buy'}
+        self.assertIsNone(board.standing(self.table(), {}, d))
 
     def test_group_without_buys_says_so(self):
         self.assertIn('인 회사가 없습니다', render.ranking(self.table(), 'buy', 'ndx100'))

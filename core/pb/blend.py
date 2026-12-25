@@ -1,4 +1,7 @@
-"""세 앱의 점수를 시기마다 다른 가중치로 합친다. 과거 시험과 실제 답이 이 파일의 같은 함수를 쓴다.
+"""회사를 줄 세우는 점수. 과거 시험과 실제 답이 이 파일의 같은 함수를 쓴다.
+
+2026-12-25부터 순위는 펀더멘털 점수와 변화 점수가 정한다(place, change). 차트와 매크로는 순위에 넣지 않고, 차트는 어떻게 살지(council.how)만 정한다.
+그 전의 시기별 가중치(weights, share)는 순위를 겨루는 후보로 남아 있다.
 
 방법과 까닭은 BLEND.md. 유전자 하나 = {id, split: 시기를 보는 법, target: 배운 목표, share: {시기: 펀더멘털의 몫}, born}.
 """
@@ -13,7 +16,8 @@ SEASON = {   # 화면과 답에 쓰는 이름
     'up_quiet': '200일선 위, 작은 출렁임', 'up_rough': '200일선 위, 큰 출렁임',
     'down_quiet': '200일선 아래, 작은 출렁임', 'down_rough': '200일선 아래, 큰 출렁임', 'calm': '잔잔함', 'tense': '긴장'}
 PARTS = ('f', 't', 'm')
-NAME = {'f': '펀더멘털', 't': '차트', 'm': '매크로'}
+NAME = {'f': '펀더멘털', 'n': '변화', 't': '차트', 'm': '매크로'}
+GROWTH = .6                            # 변화 점수에서 앞으로의 매출 성장이 갖는 몫. 나머지는 이익률(수준과 1년 사이의 바뀜)
 BUY, WAIT = 60, 45                     # 이 점수부터 사세요 / 기다리세요
 MACRO = {'buy': 85, 'wait': 55, 'avoid': 20}
 MARKET, MARKET_MORE = .25, .15         # 매크로 몫 = 25% + 15% × 긴장도. 하락장 표본이 적어 배우지 않고 정해 둔다
@@ -91,7 +95,9 @@ def learn(split, target, months):
 
 
 def weights(gene, day):
-    """gene: {split, share: {시기: 펀더멘털의 몫}} → {f, t, m}"""
+    """gene: {split, share: {시기: 펀더멘털의 몫}} → {f, t, m}, 또는 {lead: {f, n}} → {f, n}"""
+    if 'lead' in gene:                                     # 시기와 상관없이 펀더멘털과 변화만 보는 방법
+        return dict(gene['lead'])
     m = MARKET + MARKET_MORE * day['stress']
     q = sum(a * gene['share'].get(z, .5) for z, a in mix(gene['split'], day).items())
     return {'f': (1 - m) * q, 't': (1 - m) * (1 - q), 'm': m}
@@ -112,11 +118,17 @@ def judge(w, s, f_buy, blocked, may_buy):
 
 
 # ── 지금 쓰는 점수 ──
-# 과거 시험에서 합격한 가중치가 없어 답은 policy.py가 정하고, 가중치는 답이 같은 회사끼리의 순서만 정한다.
+# 답은 policy.py가 정하고, 이 점수는 답이 같은 회사끼리의 순서만 정한다.
+def change(area, side='buy'):
+    """변화 점수(100점). area: 펀더멘털의 영역 점수 {growth: 앞으로 5년 매출 성장, margin: 이익률과 그 바뀜}. 파는 쪽은 거꾸로"""
+    x = GROWTH * area['growth'] + (1 - GROWTH) * area['margin']
+    return round(x if side == 'buy' else 100 - x, 1)
+
+
 MACRO_SELL = {'hold': 20, 'trim': 55, 'sell': 85}
 
 
 def place(w, s):
-    """세 점수를 비중대로 더한 값 → {value, parts}. 답이 같은 회사끼리 이 값으로 줄을 세운다."""
-    parts = [{'id': k, 'name': NAME[k], 'points': round(w[k] * s[k], 1), 'max': round(w[k] * 100, 1)} for k in PARTS]
-    return {'value': round(sum(w[k] * s[k] for k in PARTS), 1), 'parts': parts}
+    """점수를 비중대로 더한 값 → {value, parts}. 답이 같은 회사끼리 이 값으로 줄을 세운다."""
+    parts = [{'id': k, 'name': NAME[k], 'points': round(w[k] * s[k], 1), 'max': round(w[k] * 100, 1)} for k in w]
+    return {'value': round(sum(w[k] * s[k] for k in w), 1), 'parts': parts}

@@ -57,6 +57,17 @@ class Arena(unittest.TestCase):
         self.assertAlmostEqual(arena.outcome({'d1': 100, 'd2': 40}, cal, 0, 3)[0], -.6)     # 시세가 끊기면 마지막 종가
         self.assertIsNone(arena.outcome({'d0': 50}, cal, 0, 2))
 
+    def test_bought_counts_the_real_answer_apart(self):
+        cal = calendar(300)
+        px = {'A': {d: 100 + i for i, d in enumerate(cal)}, 'B': dict.fromkeys(cal, 50)}
+        day = {'date': cal[0], 'cols': ['t', 'a', 'ok', 'way'], 'rows': [['A', 'buy', 1, 'split'], ['B', 'wait', 1, None]]}
+        x = arena.bought([day], px.get, cal)
+        self.assertEqual((x['n'], x['split']['n']), (1, 1))
+        self.assertAlmostEqual(x['r60'], round(60 / 101, 4)), self.assertAlmostEqual(x['over'], round(30 / 101, 4))
+        self.assertAlmostEqual(x['split']['once'], round(252 / 101, 4))
+        self.assertAlmostEqual(x['split']['way'], round((252 / 101 + 210 / 143) / 2, 4))      # 나머지 절반은 42거래일 뒤 값에 산다
+        self.assertEqual(arena.bought([day], px.get, cal[:30])['n'], 0)
+
     def test_eyes(self):
         cols = COLS + ['g5', 'mg', 'pp', 'mom', 'slope', 'gap50', 'high', 'vol', 'sector']
         row = lambda t, f, mom, gap50, sector: [t, 1, f, f, '', '', 'buy', 0, .1, .2, .5, mom, .1, gap50, -.1, .02, sector]  # noqa: E731

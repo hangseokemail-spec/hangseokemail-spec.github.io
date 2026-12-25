@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""비중 후보들의 겨루기: 날마다 쌓인 점수(log/)로 후보마다 "내 비중대로 줄을 세웠다면"을 다시 만들어 채점한다.
+"""순위 후보들의 겨루기: 날마다 쌓인 점수(log/)로 후보마다 "내 방법대로 줄을 세웠다면"을 다시 만들어 채점한다.
 
     python3 core/pb/evo/arena.py [--out pb/evo.json]
 
-채점 규칙 pb.evo/1은 채점할 수 있는 날이 하루도 없을 때(2026-12-22) 적었다. 고치면 이름을 올린다.
-- 후보의 힘은 순서뿐이므로 순서만 잰다. 그날 "사세요" 회사를 후보의 비중으로 줄 세워 위 10곳을 다음 거래일 종가에 똑같이 나눠 산다.
-  견주는 값은 그날 "사세요" 전부를 산 것과의 차이다. 아무렇게나 줄을 세우면 이 차이의 기댓값이 0이다. "사세요"가 20곳보다 적은 날은 고를 것이 없어 뺀다.
+채점 규칙 pb.evo/2(2026-12-25). 순위를 펀더멘털과 변화로 세우기로 바꾸면서 올렸고, 그날부터의 기록만 센다. 그 전에 채점된 날은 하루도 없다. 고치면 이름을 올린다.
+- pb.evo/1과 다른 것은 무리 하나다. "사세요" 대신 "가격이 맞는 회사"(사세요이거나 두 AI의 어닝콜 확인만 남은 곳)에서 겨룬다. 12/24부터 "사세요"가 두세 곳뿐이라 그대로 두면 영영 채점되지 않는다.
+  그래서 이 성적은 "사세요"의 성적이 아니라 줄 세우는 방법의 성적이다.
+- 후보의 힘은 순서뿐이므로 순서만 잰다. 그날 가격이 맞는 회사를 후보의 방법으로 줄 세워 위 10곳을 다음 거래일 종가에 똑같이 나눠 산다.
+  견주는 값은 그날 그 무리 전부를 산 것과의 차이다. 아무렇게나 줄을 세우면 이 차이의 기댓값이 0이다. 무리가 20곳보다 적은 날은 고를 것이 없어 뺀다.
 - 재는 것: 20·60·252거래일 수익(배당 포함), 60거래일 안에 종가로 20% 넘게 빠진 회사의 비율. 판정에는 60거래일 것만 쓴다.
 - 후보는 태어난 날과 그 뒤의 기록으로만 채점하고, 챔피언과 견줄 때는 둘 다 살아 있던 날만 쓴다.
 - 시세가 끊긴 회사는 빼지 않고 마지막 종가로 끝낸다. 살 값이 없는 회사만 빼고 그 수를 적는다.
@@ -16,7 +18,9 @@
 - 다른 눈(EYES, 2026-12-22): 비중이 아니라 재료나 고르는 규칙이 다른 후보. 똑같이 채점한다. 비중만 바꾼 열두 벌은 고른 회사로 재면 1.1명 몫이라 따로 두었다.
   서로 다른 날 다섯 날치 기록이 쌓이면, 지금 비중과 다른 눈들의 모임에 저마다 있을 때와 없을 때의 실효 수(core/div/RULES.md의 "몇 사람 몫")를 견줘 0.3명 몫도 못 보태는 눈은
   "겹침"으로 적고 챔피언 후보에서 뺀다. 그 전에는 들이되 채점만 한다. 과거에 더 벌었다는 증거로 고른 눈이 아니며, 문턱은 결과를 보기 전에 정했다.
+- 실제 "사세요"의 성적은 따로 적는다(bought). 회사가 둘뿐인 날도 센다. 사는 방법도 같은 날 같은 회사로 견준다: 모두 한 번에 산 것과, 답이 말한 방법대로 한 번에 또는 두 번에(42거래일 간격, 기다리는 돈은 이자 0) 산 것.
 - 견줌용 셋(늘 반반, 펀더멘털만, 차트만)은 함께 채점하지만 챔피언이 되지 않는다.
+- 차트로 줄을 세우는 후보(genes.json의 control)도 12/25부터 견줌용이다. 차트는 순위가 아니라 어떻게 살지만 정하기로 했다. 버리지 않고 계속 채점해, 차트를 뺀 것이 손해였는지 본다.
 """
 import argparse
 import glob
@@ -32,9 +36,10 @@ HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, os.path.dirname(HERE))
 import blend  # noqa: E402
 
-RULES = 'pb.evo/1'
+RULES = 'pb.evo/2'
 SPANS, JUDGE, TOP, LEAST = (20, 60, 252), 60, 10, 20
 BLOCKS, EACH, CRASH, SLACK = 12, 20, -.2, -.005
+LATER = 42                              # 두 번에 나눠 살 때 나머지 절반을 사는 날
 NEW, SEEN = .3, 5                       # 이만큼은 보태야 다른 눈 / 이만큼의 날이 쌓여야 닮음을 말한다
 CONTROLS = [{'id': 'c-half', 'name': '늘 반반', 'q': .5}, {'id': 'c-value', 'name': '펀더멘털만', 'q': 1.0}, {'id': 'c-chart', 'name': '차트만', 'q': 0.0}]
 
@@ -47,7 +52,8 @@ EYES = {
     'grow': ('성장', '앞으로 5년 매출이 빨리 늘 것으로 보는 순서', None, lambda x: x['g5']),
     'margin': ('이익률', '이익률이 높은 순서', None, lambda x: x['mg']),
     'cheap': ('과거보다 싼 값', 'PER이 자기 과거에서 낮은 쪽인 순서', None, lambda x: -x['pp']),
-    'spread': ('업종 고르게', '지금 비중대로 세우되 한 업종에서 한 곳씩 먼저', None, None),
+    'spread': ('업종 고르게', '제 비중대로 세우되 한 업종에서 한 곳씩 먼저', None, None),
+    'er': ('기대 수익', '지금 주가에서 해마다 기대되는 수익이 큰 순서', None, lambda x: x['er']),
 }
 
 
@@ -59,21 +65,36 @@ def read_log(folder):
     return sorted(out, key=lambda d: d['date'])
 
 
+def entered(day):
+    """그날 겨루는 회사의 줄. ok가 없던 옛 기록은 "사세요"로 대신한다(닮음만 잴 때 쓴다)."""
+    at = {c: i for i, c in enumerate(day['cols'])}
+    return [r for r in day['rows'] if (r[at['ok']] if 'ok' in at else r[at['a']] == 'buy')]
+
+
 def order(gene, day):
-    """→ (펀더멘털의 몫, 그날 "사세요" 회사를 이 후보가 세운 차례). 매크로 점수는 모든 회사가 같아 차례를 바꾸지 않는다."""
+    """→ (펀더멘털의 몫, 그날 가격이 맞는 회사를 이 후보가 세운 차례). 매크로 점수는 모든 회사가 같아 차례를 바꾸지 않는다."""
     eye = gene.get('eye')
     if eye and EYES[eye][3]:
         return None, look(eye, day)
-    q = gene['q'] if 'q' in gene else (lambda w: w['f'] / (w['f'] + w['t']))(blend.weights(gene, day))
     at = {c: i for i, c in enumerate(day['cols'])}
-    rows = [(r[at['t']], r[at['f']], r[at['c']]) for r in day['rows'] if r[at['a']] == 'buy']
+    if 'lead' in gene:                                     # 펀더멘털과 변화. 변화 점수를 적기 전의 기록은 펀더멘털만으로 세운다
+        w = gene['lead']
+        n = lambda r: r[at['n']] if 'n' in at else 0  # noqa: E731
+        names = [r[at['t']] for r in sorted(entered(day), key=lambda r: (-round(w['f'] * r[at['f']] + w['n'] * n(r), 1), -r[at['f']], r[at['t']]))]
+        return None, by_sector(names, day) if eye == 'spread' else names
+    q = gene['q'] if 'q' in gene else (lambda w: w['f'] / (w['f'] + w['t']))(blend.weights(gene, day))
+    rows = [(r[at['t']], r[at['f']], r[at['c']]) for r in entered(day)]
     names = [t for t, _, _ in sorted(rows, key=lambda r: (-(q * r[1] + (1 - q) * r[2]), -r[1], r[0]))]
-    if eye == 'spread':                                    # 업종마다 첫 회사, 그다음 업종마다 둘째 회사
-        sector, n, turn = {r[at['t']]: r[at['sector']] for r in day['rows']} if 'sector' in at else {}, {}, {}
-        for t in names:
-            turn[t] = n[sector.get(t)] = n.get(sector.get(t), 0) + 1
-        names.sort(key=turn.get)
-    return q, names
+    return q, by_sector(names, day) if eye == 'spread' else names
+
+
+def by_sector(names, day):
+    """업종마다 첫 회사, 그다음 업종마다 둘째 회사"""
+    at = {c: i for i, c in enumerate(day['cols'])}
+    sector, n, turn = {r[at['t']]: r[at['sector']] for r in day['rows']} if 'sector' in at else {}, {}, {}
+    for t in names:
+        turn[t] = n[sector.get(t)] = n.get(sector.get(t), 0) + 1
+    return sorted(names, key=turn.get)
 
 
 def look(eye, day):
@@ -84,7 +105,7 @@ def look(eye, day):
             return 0 if not fit or fit(x) else 1, -value(x), x['t']
         except (TypeError, KeyError):                       # 재료가 없는 회사
             return 2, 0, x['t']
-    return [x['t'] for x in sorted((dict(zip(day['cols'], r)) for r in day['rows']), key=key) if x['a'] == 'buy']
+    return [x['t'] for x in sorted((dict(zip(day['cols'], r)) for r in entered(day)), key=key)]
 
 
 def heads(genes, log):
@@ -142,6 +163,31 @@ def daily(genes, log, prices, cal):
     return out, lost
 
 
+def bought(log, prices, cal):
+    """실제 "사세요"만 → {n, r60, over(그날 가격이 맞는 회사 평균과의 차이), split: {n, once, way}}. 사는 방법은 1년 뒤에 견준다. 아직 때가 안 됐으면 n이 0"""
+    at, cache, r60, over, pairs = {d: i for i, d in enumerate(cal)}, {}, [], [], []
+    for day in log:
+        i, c = at.get(day['date']), {k: n for n, k in enumerate(day['cols'])}
+        if i is None or i + 1 + JUDGE >= len(cal) or 'way' not in c:
+            continue
+        got = {}
+        for r in entered(day):
+            t = r[c['t']]
+            if t not in cache:
+                cache[t] = prices(t) or {}
+            v = outcome(cache[t], cal, i, JUDGE)
+            if v:
+                got[t] = v[0]
+            if v and r[c['way']] == 'split' and i + 253 < len(cal):
+                a, b = outcome(cache[t], cal, i, 252)[0], outcome(cache[t], cal, i + LATER, 252 - LATER)
+                pairs.append((a, (a + (b[0] if b else 0)) / 2))
+        mine = [got[r[c['t']]] for r in day['rows'] if r[c['a']] == 'buy' and r[c['t']] in got]
+        r60 += mine
+        over += [statistics.fmean(mine) - statistics.fmean(got.values())] if mine else []
+    f = lambda v: round(statistics.fmean(v), 4) if v else None  # noqa: E731
+    return {'n': len(r60), 'days': len(over), 'r60': f(r60), 'over': f(over), 'split': {'n': len(pairs), 'once': f([x[0] for x in pairs]), 'way': f([x[1] for x in pairs])}}
+
+
 def compare(score, ids, champ, cal, stress, seed=7, draws=4000):
     """챔피언과의 차이 → {후보: {days, blocks, r60, crash, ready, better}}. 구간은 묶음 재추출, 여러 후보를 함께 본 최대 통계량"""
     at, out, rnd = {d: i for i, d in enumerate(cal)}, {}, random.Random(seed)
@@ -180,11 +226,12 @@ def compare(score, ids, champ, cal, stress, seed=7, draws=4000):
 def run(pool, log, prices, cal):
     genes, champ, last = pool['genes'], pool['champion'], log[-1]
     everyone = genes + [{**c, 'born': min(g['born'] for g in genes)} for c in CONTROLS]
-    score, lost = daily(everyone, log, prices, cal)
+    fresh = [d for d in log if d['date'] >= pool.get('since', '')]
+    score, lost = daily(everyone, fresh, prices, cal)
     versus = compare(score, [g['id'] for g in everyone if g['id'] != champ], champ, cal, {d['date']: d['stress'] for d in log})
     lead = order(next(g for g in genes if g['id'] == champ), last)[1][:TOP]
     seen = [d for d in log if 'sector' in d['cols']][-60:]                                  # 닮음은 성적이 아니라서 태어나기 전 기록도 쓴다
-    old, team = [g for g in genes if 'eye' not in g], [g for g in genes if 'eye' in g or g['id'] == champ]     # 비중만 다른 벌은 한 사람이라 챔피언만 넣어 잰다
+    old, team = [g for g in genes if 'eye' not in g and 'lead' not in g], [g for g in genes if 'eye' in g or 'lead' in g or g['id'] == champ]     # 비중만 다른 벌은 한 사람이라 챔피언만 넣어 잰다
     many = {'weights': round(heads(old, seen[-1:] or [last]), 2), 'team': round(heads(team, seen), 2) if seen else None, 'size': len(team), 'days': len(seen), 'enough': len(seen) >= SEEN}
     adds = {g['id']: round(heads(team, seen) - heads([x for x in team if x is not g], seen), 2) for g in team} if seen else {}
     rows = []
@@ -193,14 +240,14 @@ def run(pool, log, prices, cal):
         s = score[g['id']]
         mean = {k: round(statistics.fmean(v), 4) for k in ('r20', 'r60', 'r252', 'crash') if (v := [x[k] for x in s.values() if k in x])}
         rows.append({'id': g['id'], **({'name': g['name'], 'control': True} if 'q' in g else {'eye': g['eye'], 'name': EYES[g['eye']][0], 'say': EYES[g['eye']][1], 'born': g['born'], 'adds': adds.get(g['id']),
-                                                                                         'twin': many['enough'] and adds[g['id']] < NEW} if 'eye' in g else {'split': g['split'], 'target': g['target'], 'born': g['born']}),
+                                                                                         'twin': many['enough'] and adds[g['id']] < NEW} if 'eye' in g else {'lead': g['lead'], 'born': g['born']} if 'lead' in g else {'split': g['split'], 'target': g['target'], 'born': g['born']}),
                      'share': None if q is None or 'eye' in g else round(q, 4), 'top': names[:3], 'same': len(set(names[:TOP]) & set(lead)), 'days': len(s), **mean,
-                     **({'versus': {k: [round(x, 4) for x in v] if isinstance(v, list) else round(v, 4) if isinstance(v, float) else v for k, v in versus[g['id']].items()}} if g['id'] != champ else {})})
+                     **({'control': True} if g.get('control') else {}), **({'versus': {k: [round(x, 4) for x in v] if isinstance(v, list) else round(v, 4) if isinstance(v, float) else v for k, v in versus[g['id']].items()}} if g['id'] != champ else {})})
     rows.sort(key=lambda r: (bool(r.get('control')), -r.get('r60', r.get('r20', 0)), r['id'] != champ))
-    born = [d['date'] for d in log if d['date'] >= min(g['born'] for g in genes)]
+    born = [d['date'] for d in fresh if d['date'] >= min(g['born'] for g in genes)]
     done = {h: sum(1 for d in born if d in cal and cal.index(d) + 1 + h < len(cal)) for h in SPANS}
     return {'schema': RULES, 'asof': last['date'], 'champion': champ, 'since': pool['champion_since'], 'generation': pool['generation'],
-            'logged': len(born), 'graded': done, 'lost': lost, 'heads': many, 'rows': rows}
+            'logged': len(born), 'graded': done, 'lost': lost, 'bought': bought(fresh, prices, cal), 'heads': many, 'rows': rows}
 
 
 def pool_prices(since):

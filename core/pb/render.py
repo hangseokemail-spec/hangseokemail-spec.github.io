@@ -80,9 +80,23 @@ def meaning(signals, d, pick):
 
 
 def mixed(w):
-    return ', '.join(f'{n} {w[k] * 100:.0f}%' for k, n in (('f', '회사 가치'), ('t', '주가 흐름'), ('m', '시장 상황')))
+    return ', '.join(f'{n} {w[k] * 100:.0f}%' for k, n in SCORE if w.get(k))
 
 
+def parts(s, w):
+    return ' · '.join(f'{n} {s[k]:.0f}' for k, n in SCORE if w.get(k))
+
+
+def strength(way):
+    """차트로 정하는 세기(council.how)를 읽고 바로 움직일 수 있게 푼 한두 줄"""
+    if way == 'split':
+        return ['두 번에 나눠 사세요. 절반은 지금, 나머지 절반은 두 달 뒤에도 답이 "사세요"일 때 삽니다.', f'{council.FULL}이 되게 나눕니다. 10%라면 지금 5%, 두 달 뒤 5%입니다.']
+    if way == 'once':
+        return [f'한 번에 사도 됩니다. {council.FULL}이 되게 담습니다.']
+    return ['차트도 꺾였으니 미루지 말고 파세요.'] if way == 'now' else []
+
+
+SCORE = (('f', '회사 가치'), ('n', '성장과 이익률'), ('t', '주가 흐름'), ('m', '시장 상황'))      # 순서를 정하는 점수. 비중이 있는 것만 말한다
 ONE = {'fundamental': ('f', '회사 가치'), 'technical': ('t', '주가 흐름')}
 SETS = {'ndx100': '나스닥100', 'top50': '시총 50위'}      # 점수판 전체가 S&P 500 안이다
 
@@ -110,11 +124,12 @@ def ranking(b, side, group=None, only=None, top=10):
         L.append(f'{i}. <b>{esc(r["n"])}</b> {r["t"]}  <b>{score(r):.0f}점</b>{" · 추정" if r.get("est") else ""}')
         if not only:
             tail = '' if side != 'buy' else ' · 급락 위험 높은 편' if (r.get('cr') or 0) > (b.get('crash') or 1) else ' · 차트가 꺾임' if r['c'] == 'avoid' else ''
-            L.append(f'    {council.WORDS[kind][x["a"]]} · 회사 가치 {x["s"]["f"]:.0f} · 주가 흐름 {x["s"]["t"]:.0f}{tail}')
+            way = council.HOW.get(council.how(kind, x['a'], r['c'], r.get('cr'), b.get('crash')))
+            L.append(f'    {council.WORDS[kind][x["a"]]}{f" · {way}" if way else ""} · {parts(x["s"], b["weights"])}{tail}')
     if not only and hit and len(hit) > top:
         L.append(f'나머지 {len(hit) - top}곳은 화면에서 볼 수 있습니다.')
     if not only:
-        L += ['', f'지금 시장의 불안 정도는 100 가운데 {b["season"]["stress"] * 100:.0f}입니다(보통이 50). 점수는 {mixed(b["weights"])} 비중으로 더한 값입니다.']
+        L += ['', f'순위는 {mixed(b["weights"])}로 정합니다. 차트는 순위가 아니라 한 번에 살지 나눠 살지를 정합니다.']
         if side == 'buy':
             L.append('"사세요"는 실적에 비해 가격이 적당하다는 뜻입니다. 순위가 높을수록 더 오른다는 것은 과거 자료로 확인되지 않았습니다.')
     return _fit([*L, '', f'{day(b["asof"])} 미국 종가 기준 · <a href="https://seoks.app/pb/">전체 순위</a>'])
@@ -124,7 +139,9 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
     """한 질문(entry 또는 holder)에 대한 글. 앞으로 무엇이 일어나면 답이 바뀌는지(ahead, watch.py)를 한마디 바로 아래에 둔다."""
     ask = '지금 새로 산다면' if d['kind'] == 'entry' else '이미 갖고 있다면'
     on = waits(d, c['pick'], signals)
-    L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"], on))}</b>', *([esc(today(on))] if on else []), esc(c['line'])]
+    r = ((signals.get('technical') or {}).get('detail') or {}).get('risk') if 'technical' in d['used'] and d['engines']['technical']['state'] != 'missing' else None
+    way = council.how(d['kind'], c['pick'], d['engines']['technical'].get(d['kind']), (r or {}).get('rate'), (r or {}).get('base')) if r and 'fundamental' in d['used'] else None
+    L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"], on))}</b>', *([esc(today(on))] if on else []), *map(esc, strength(way)), *(['팔고 남는 몫이 계좌의 10%가 안 되면 모두 파세요.'] if d['kind'] == 'holder' and c['pick'] == 'trim' else []), esc(c['line'])]
     if (signals.get('fundamental') or {}).get('est') and 'fundamental' in d['used']:
         L += ['', EST]
     if subject.get('outside') and d['kind'] == 'entry':
@@ -133,10 +150,9 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
         L += ['', f'<b>{"모두 확인돼야 합니다" if len(d["shut"]) > 1 else "답이 바뀌는 때"}</b>', *[f'• {esc(watch.say(o, day))}' for o in ahead[:4]]]
     if stand:
         L += ['', f'{"살" if d["kind"] == "entry" else "팔"} 이유 100점 만점에 <b>{stand["value"]:.0f}점</b> ({'기다리는 회사' if d["answer"] == "wait" else chr(34) + council.WORDS[d["kind"]][d["answer"]] + chr(34)} {stand["of"]}곳 중 {stand["rank"]}위)',
-              f'회사 가치 {stand["s"]["f"]:.0f} · 주가 흐름 {stand["s"]["t"]:.0f} · 시장 상황 {stand["s"]["m"]:.0f}. 반영 비중은 {mixed(stand["weights"])}']
+              f'{parts(stand["s"], stand["weights"])}. 반영 비중은 {mixed(stand["weights"])}']
     if c['why']:
         L += ['', *[f'• {esc(x)}' for x in c['why']]]
-    r = ((signals.get('technical') or {}).get('detail') or {}).get('risk') if 'technical' in d['used'] and d['engines']['technical']['state'] != 'missing' else None
     if r and d['kind'] == 'entry':
         L += ['', f'{"⚠️ 급락 위험이 높은 편입니다. " if r["rate"] > r["base"] else ""}{esc(r["text"])}']
     shown = [] if ahead else [t['text'] for t in d['conditions'] if t['text'] not in c['line']][:4]
