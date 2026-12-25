@@ -27,6 +27,7 @@ HUB = os.path.dirname(os.path.dirname(HERE))
 KST = dt.timezone(dt.timedelta(hours=9))
 AXES = {'trend': '추세', 'shift': '최근 흐름', 'moat': '해자를 지키는 힘', 'money': '돈이 몰리는 곳', 'profit': '이익이 날 개연성', 'solid': '튼튼한 재무'}
 # 칸: (축, 이름, 원천, 큰 쪽이 좋은가)
+QUOTE_N = 15      # 계좌마다 글을 붙일 후보 수(acct_watch.SCOUT_N과 같게)
 COLS = {
     'half': ('trend', '반년 수익률', 'finviz', 1), 'year': ('trend', '1년 수익률', 'finviz', 1),
     'sma200': ('trend', '200일선과의 거리', 'finviz', 1), 'high': ('trend', '1년 최고가와의 거리', 'finviz', 1),
@@ -388,6 +389,17 @@ def pack(hub, L, names):
     return out
 
 
+def quotes(hub, L, d, now):
+    """회의에 이름이 오를 회사(글에서 올라온 곳, 계좌마다의 후보, 지금 가진 곳)의 글 → {티커: {cards, texts}}. 글 자료가 낡았으면 빈 것."""
+    import words as W
+    if not d['words']['fresh']:
+        return {}
+    names = W.universe(hub)
+    w, seen, cs = W.build(L, names, now)
+    held = {t for v in d['held'].values() for t in v}
+    return W.said(w, seen, cs, names, sorted({x['t'] for x in d['words']['names']} | {x['t'] for v in d['profiles'].values() for x in v['names'][:QUOTE_N]} | held))
+
+
 def save(L, d):
     path = f'{L}/wealth/acct/scout.json'
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -418,6 +430,12 @@ def main():
     if d['n'] < 400 or 'finviz' in bad or 'est' in bad:
         print('후보 찾기: 바탕 자료를 읽지 못해 앞 명단을 그대로 둔다', bad, d['n'])
         return 1
+    try:
+        d['said'] = quotes(a.hub, a.ledger, d, dt.datetime.now(KST))
+        d['src']['quotes'] = {'ok': bool(d['said']), 'n': len(d['said'])}
+    except Exception as e:  # noqa: BLE001 글을 못 옮겨도 명단은 나가고, 회의 자료에 못 읽었다고 적힘
+        d['said'], d['src']['quotes'] = {}, {'ok': False, 'why': type(e).__name__}
+    bad = [k for k, v in d['src'].items() if not v['ok']]
     save(a.ledger, d)
     print('후보 찾기:', {k: [x['t'] for x in v['names'][:8]] for k, v in d['profiles'].items()}, '못 읽은 원천', bad)
     return 0

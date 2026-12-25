@@ -152,6 +152,31 @@ def build(L, names, now=None, days=30):
     return dict(made=now.isoformat(timespec='minutes'), days=dl, new=sorted(new), raw=n_raw, n_cards=n_card, names=out, up=up[:25]), seen, cs
 
 
+def around(text, t, find, n=280):
+    """긴 글에서 그 회사가 나오는 줄부터 n자. 아침 요약처럼 여러 회사를 다룬 글의 앞머리만 옮기지 않게. 줄로는 못 찾으면 앞머리."""
+    lines = [' '.join(x.split()) for x in text.splitlines() if x.strip()]
+    i = next((i for i, x in enumerate(lines) if t in find(x)), 0)
+    x = ' '.join(lines[i:])
+    at = next((m.start() for m in re.finditer(r'(?<=[.!?。]) ', x) if t not in find(x[:m.start()]) and t in find(x[m.start():m.start() + n])), None) if t not in find(x[:n]) else None      # 한 줄이 아주 긴 글
+    return (x[at + 1:] if at is not None else x)[:n]
+
+
+def said(d, seen, cs, names, ticks, n=4):
+    """{티커: {cards 소화 카드의 주장, texts 원문 몇 줄}} — 회의 자료에 붙일 만큼만. 요 며칠의 글을 먼저, 그 안에서 지정 방·X·유료 기사를 먼저. 더 읽으려면 words.py read."""
+    find, new, out = finder(names), set(d['new']), {}
+    for t in ticks:
+        c = [x for x in sorted(cs.get(t, []), key=lambda x: x['day'], reverse=True) if not (x['until'] and str(x['until'])[:10] < d['made'][:10])][:n]
+        r, had = [], set()
+        for day, src, ch, text in sorted(sorted(seen.get(t, []), key=lambda q: q[0], reverse=True), key=lambda q: (q[0] not in new, not pick_of(q[2]) and q[1] == 'tg')):
+            x = around(text, t, find)
+            if len(r) < n and same(x) not in had:
+                had.add(same(x))
+                r.append([day, f'{src}/{ch}', x])
+        if c or r:
+            out[t] = {'cards': [[x['day'], x['stance'], x['claim'], x['nums'], [s for s in x['src'] if s]] for x in c], 'texts': r}
+    return out
+
+
 def universe(hub):
     """{티커: (한글 이름, 영어 이름)} S&P 500과 이미 이야기되는 새 상장 두 곳."""
     sys.path.insert(0, f'{hub}/core/data')

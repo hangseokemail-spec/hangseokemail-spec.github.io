@@ -76,4 +76,12 @@ assert f('설계 양식 파일 PLAN.VST') == set()
 f = words.finder({'LLY': ('릴리', ''), 'BRK-B': ('버크셔 해서웨이', '')})
 assert f('LLY-BRK-B') == f('LLY-BRK.B') == f('$LLY-$BRK-B') == f('BRK-B-LLY') == {'LLY', 'BRK-B'}
 assert words.same('LLY 실적 전망 +10%') != words.same('LLY 실적 전망 -10%') and words.same('가 - 나, 다') == words.same('가나다')
+# 회의 자료에 붙일 글: 여러 회사를 다룬 글은 그 회사가 나오는 줄부터, 요 며칠의 지정 방 글이 먼저, 옮긴 글은 하나, 기한이 지난 카드는 뺌
+with tempfile.TemporaryDirectory() as L:
+    many = '아침 요약\n' + '다른 회사 이야기 ' * 60 + '\n비스트라가 1GW 전력 계약을 맺음'
+    book(L, [(D(i), '방', '글') for i in range(3, 9)] + [(D(0), '방', many), (D(0), '다른 방', many), (D(1), '루팡', '비스트라 목표가 올림'), (D(8), '루팡', '비스트라 옛글')],
+         [(D(1), {'syms': ['VST'], 'stance': 'bull', 'claim': '새 주장'}), (D(2), {'syms': ['VST'], 'stance': 'bear', 'claim': '지난 주장', 'valid_until': D(1)})])
+    got = words.said(*words.build(L, N, now), N, ['VST', 'LLY'])
+    assert [x[2] for x in got['VST']['texts']] == ['비스트라 목표가 올림', '비스트라가 1GW 전력 계약을 맺음', '비스트라 옛글'], got
+    assert [x[2] for x in got['VST']['cards']] == ['새 주장'] and 'LLY' not in got
 print('글 자료 시험 통과')
