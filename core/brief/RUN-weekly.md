@@ -33,6 +33,8 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 | **특집(석스님 지정)** | 허브 `core/seokonomy/week/<토>-ask.json`(전략실이 석스님 지시로 미리 쓴 `ask` 탭 — SPEC 3-8) | 없으면 건너뜀. 있으면 정규 탭과 **따로** 붙이고(2절 5번), 정규 탭 주제는 평소대로 고르되 특집과 같은 주제는 고르지 않는다(12/18 석스님, FEEDBACK 21번) |
 | 장부 | `core/seokonomy/questions.jsonl`·`principles.json`·`map.json`·`score/ledger.jsonl`·`select.json` | — |
 
+> **12/26호 재료(듀엣 지시서 12/24, 전략실 반영 12/25)**: 「주간정리_20261224」(드라이브 문서 id `1NT2w8FcN6lsM6vx6cdeL0BHcIU5tU-SIvT3QOhk2leU`) **⑥절 문단 A~F**를 재료로 쓴다(1차 ④·2차 ⑥ 모두). 재배포 금지 자료라 문단을 통째로 옮기지 않고 논리·숫자를 우리 말로, 출처는 회사·날짜만. 수출통제 법안(S. 6088) 서명 여부는 12/22 기준이라 쓰기 전에 최신 소식을 한 번 확인한다.
+
 **숫자 토큰(12/20 07:51 석스님 "이미 있는거에서 가져와야지")**: `nums` 칸마다 `tok`을 단다 — 매크로·시세는 풀 계열(`spx|d5|pct1`·`fred:…`), 실적 숫자는 실적 레이더 `radar:<티커>|<칸>|fmt`(칸 revenue·rev_yoy·rev_yoy_prev·gm·op_margin·eps·d1·d5·d1_excess, 수준 값은 num1), 리포트·소화 카드는 `card:<id>|nN`. 잠금 때 `weekly.py` fill_toks가 numfill로 값을 채운다(사람이 적은 v·d는 덮음). **원고를 쓰기 전에** 그 주에 쓸 회사 보도자료·공시·설명회·운용사 전망 숫자를 먼저 `core/data/facts.py add`로 공동 풀에 넣고 `fact:<id>|num0`으로 부른다(원문 한 줄에 그 숫자가 없으면 안 들어감, 형식은 그 파일 머리말. 한 번 넣으면 레이더·브리프도 씀, 넣은 파일은 원고와 함께 커밋). 계산값은 넣지 않고 '석코노미 계산' 그대로. 매크로·시세인데 풀에 없으면 수집 일감으로(전략실 `core/signal/hq/inbox/`). `tok` 없는 칸은 관문 gate_v3 ③숫자가 '손 숫자'로 세고 `core/seokonomy/token_rule.json` strict_from 판부터 막는다.
 
 원문은 깊이석만 확인한다(실적 설명회 녹취·분기 보고서·공시, 3~5회). 원장·유료·글로벌 리서치는 숫자와 우리 말 요지만, 출처는 회사·날짜만.
@@ -63,6 +65,7 @@ python3 core/tools/claim.py take seokonomy-final-<토> --by "<예약 이름>" --
 1. 대기판이 없으면(1차 실패) 재료로 한 주(짧은 칼럼)와 길목만 — 얇은 호로 06:30까지.
 2. **채점 합치기**: `python3 core/seokonomy/tools/judge_v3.py read --sat <토> || true` → `python3 core/seokonomy/tools/judge_v3.py combine --sat <토>`. revise면 items로 한 번 고쳐 쓰고 관문 → 페이블만 다시 → `combine --sat <토> --round 2`. 그래도 아래면 얇은 호.
 3. **바깥 결과 읽기**(있는 것만, 기다리지 않음): 드라이브 「뮤즈결과_…」·Dot 반론(연합 모임 폴더·지휘 우편함 `[결과:muse]`·`[결과:dot]`), 참고 일감 `core/agents/tasks/out/<토8>-gem-sk-*`. 반영은 `prompts/chief.md` ② 그대로(고치기만).
+3-0. **12/26호만**: 1절의 「주간정리_20261224」 ⑥절 문단 A~F가 대기판에 담겼는지 대조하고, 빠진 논리는 고치는 범위에서 우리 말로 채운다(안 쓴 문단은 결과 편지에 이유 한 줄).
 3-1. **어닝콜 숫자 변경 확인**(12/20 석스님 결정 C): `core/seokonomy/check/earn-<토>.json`(서버 일 04:50 seokonomy-earn-drift)이 `drift`면, `in_article: true`인 회사만 기사 속 그 회사 숫자·문장을 `now` 값으로 맞춘다(새 내용을 보태지 않음 — 숫자만). 파일이 없거나 `ok`면 건너뜀.
 4. **장부 넣기**(관문 통과 뒤): `principles.json`·`map.json`·`questions.jsonl`(`chief.json` `ledger_updates.applied: true`).
 5. 5절 검사 차례 전부 → **06:30까지 마지막 푸시** — 같은 커밋에 통과본 지문 `W/passed.json` = `{"sha256", "at", "by": "A ⑥"}`. 06:30이 넘으면 고친 데까지 푸시하고 끝(06:40 뒤에는 푸시하지 않는다). 06:30 뒤 늦은 수정은 대기판을 덮지 말고 `W/late.json`(후보)로만.

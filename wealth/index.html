@@ -15,16 +15,17 @@
 <meta name="description" content="석스님 혼자 쓰는 비공개 자산관리 화면 — 캡처·거래 내역·메시지로 장부를 채우고, 판단은 장부에서, 가격·환율·배당은 늘 최신.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e3b2e'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='%23e9c46a' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="modulepreload" href="app.js?v=20261224r">
-<link rel="modulepreload" href="pb.js?v=20261224r">
-<link rel="modulepreload" href="today.js?v=20261224r">
+<link rel="modulepreload" href="app.js?v=20261225a">
+<link rel="modulepreload" href="pb.js?v=20261225a">
+<link rel="modulepreload" href="today.js?v=20261225a">
 <link rel="modulepreload" href="duel.js?v=20261224f">
 <link rel="modulepreload" href="brain.js?v=20261223q">
-<link rel="modulepreload" href="book.js?v=20261223q">
-<link rel="modulepreload" href="panels.js?v=20261224r">
-<link rel="modulepreload" href="extra.js?v=20261223q">
+<link rel="modulepreload" href="book.js?v=20261225a">
+<link rel="modulepreload" href="panels.js?v=20261225a">
+<link rel="modulepreload" href="extra.js?v=20261225a">
 <link rel="modulepreload" href="compare.js?v=20261223q">
-<link rel="modulepreload" href="live.js?v=20261223q">
+<link rel="modulepreload" href="live.js?v=20261225a">
+<link rel="modulepreload" href="total.js?v=20261225a">
 <link rel="modulepreload" href="../stock/js/core/auth.js">
 <link rel="modulepreload" href="../stock/js/ui/dom.js">
 <link rel="modulepreload" href="../stock/js/core/data.js">
@@ -78,13 +79,13 @@
   var s = null; try { s = sessionStorage.getItem('ss.sess') || localStorage.getItem('ss.sess'); } catch (e) {}
   if (s) return;
   document.body.classList.add('locked');
-  document.getElementById('main').innerHTML = '<section class="card login"><h1>석스 자산관리사</h1><p class="sub">Seok\'s Stock과 같은 계정으로 들어가요. 개인 자료는 이 계정 비밀번호로 암호화돼 있어요.</p><form id="lf"><label class="f">아이디<input id="lid" autocomplete="username"></label><label class="f" style="margin-top:8px">비밀번호<input id="lpw" type="password" autocomplete="current-password"></label><p class="note warn" id="lerr" hidden></p><div class="row" style="margin-top:12px"><button class="btn gold" type="submit">들어가기</button></div><p class="cap">이 기기에서 한 번 로그인하면 로그아웃하기 전까지 기억해요.</p></form></section>';
+  document.getElementById('main').innerHTML = '<section class="card login"><h1>석스 자산관리사</h1><p class="sub">Seok\'s Stock과 같은 계정으로 들어가요. 개인 자료는 이 계정 비밀번호로 암호화돼 있어요.</p><form id="lf"><label class="f">아이디<input id="lid" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label><label class="f" style="margin-top:8px">비밀번호<input id="lpw" type="password" autocomplete="current-password"></label><p class="note warn" id="lerr" hidden></p><div class="row" style="margin-top:12px"><button class="btn gold" type="submit">들어가기</button></div><p class="cap">이 기기에서 한 번 로그인하면 로그아웃하기 전까지 기억해요.</p></form></section>';
   document.getElementById('lf').onsubmit = function (e) { e.preventDefault(); window.__wealthPending = true; var b = this.querySelector('button'); b.disabled = true; b.textContent = '여는 중…'; };
 })();
 </script>
 <div id="toast" role="status" aria-live="polite"></div>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip="#pb,#top" defer></script>
-<script type="module" src="app.js?v=20261224r"></script>
+<script type="module" src="app.js?v=20261225a"></script>
 </body>
 </html>

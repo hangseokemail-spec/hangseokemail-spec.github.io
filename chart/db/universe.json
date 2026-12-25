@@ -2,7 +2,7 @@
 "asof": "2026-12-02",
 "top_n": 100,
 "rank_asof": "2026-12-02",
-"count": 571,
+"count": 569,
 "top100": 100,
 "list": [
 {
@@ -6561,19 +6561,6 @@
 "auto": true
 },
 {
-"t": "KODEX",
-"name": "KODEX",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
 "t": "LQD",
 "name": "iShares iBoxx USD Investment Grade Corporate Bond ETF",
 "sector": null,
@@ -6745,19 +6732,6 @@
 {
 "t": "SPY",
 "name": "SPDR S&P 500 ETF Trust",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
-"t": "TIGER",
-"name": "TIGER",
 "sector": null,
 "sector_ko": null,
 "etf": null,
@@ -7003,5 +6977,5 @@
 "auto": true
 }
 ],
-"auto": 45
+"auto": 43
 }

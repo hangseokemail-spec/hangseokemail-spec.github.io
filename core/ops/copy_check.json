@@ -1,0 +1,478 @@
+{
+ "at": "2026-12-25T09:09+09:00",
+ "prints_at": "2026-12-25T09:09+09:00",
+ "prints_fresh": true,
+ "jobs": 42,
+ "bad": 0,
+ "warn": 1,
+ "items": [
+  {
+   "job": "grok",
+   "state": "정상",
+   "copies": [],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "digest",
+   "state": "정상",
+   "copies": [],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "digest-pm",
+   "state": "정상",
+   "copies": [
+    "digest"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "research",
+   "state": "정상",
+   "copies": [
+    "research"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "research: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "brief-front",
+   "state": "정상",
+   "copies": [],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "brief-judge",
+   "state": "정상",
+   "copies": [],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "brief-fix",
+   "state": "정상",
+   "copies": [],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "vooy-send",
+   "state": "정상",
+   "copies": [
+    "card-send"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "card-send: 원본 꺼짐 — 사본이 원본 몫"
+   ]
+  },
+  {
+   "job": "vooy-take",
+   "state": "정상",
+   "copies": [
+    "card-take"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "order-exec",
+   "state": "정상",
+   "copies": [
+    "order-exec"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "order-exec: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "command-pickup",
+   "state": "정상",
+   "copies": [
+    "command-pickup"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "command-pickup: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "crit-weekly-1",
+   "state": "정상",
+   "copies": [
+    "crit-weekly-1"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "crit-weekly-1: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "tipranks-weekly",
+   "state": "정상",
+   "copies": [
+    "tipranks-weekly"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "tipranks-weekly: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "data-window",
+   "state": "정상",
+   "copies": [
+    "data-window"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "data-window: 원본 꺼짐 — 사본이 원본 몫"
+   ]
+  },
+  {
+   "job": "seokonomy-6",
+   "state": "정상",
+   "copies": [
+    "seokonomy-6"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "seokonomy-6: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "seokonomy-5",
+   "state": "정상",
+   "copies": [
+    "seokonomy-5"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "seokonomy-5: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "token-usage",
+   "state": "정상",
+   "copies": [
+    "token-usage"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "token-usage: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "crit-weekly-2",
+   "state": "정상",
+   "copies": [
+    "crit-weekly-2"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "crit-weekly-2: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "hyunhwang-weights",
+   "state": "정상",
+   "copies": [
+    "hyunhwang-weights"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "hyunhwang-weights: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "picker-weekly",
+   "state": "정상",
+   "copies": [
+    "picker-weekly"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "picker-weekly: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "sunday-growth",
+   "state": "정상",
+   "copies": [
+    "sunday-growth"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "sunday-growth: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "gmail-daily",
+   "state": "정상",
+   "copies": [
+    "gmail-daily"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "gmail-daily: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "radar-all",
+   "state": "정상",
+   "copies": [
+    "radar-all"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "radar-all: 원본 꺼짐 — 사본이 원본 몫"
+   ]
+  },
+  {
+   "job": "radar-top50",
+   "state": "정상",
+   "copies": [
+    "radar-top50"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "radar-top50: 원본 꺼짐 — 사본이 원본 몫"
+   ]
+  },
+  {
+   "job": "picker-sector",
+   "state": "정상",
+   "copies": [
+    "picker-sector"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "picker-sector: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "hyunhwang-comment",
+   "state": "정상",
+   "copies": [
+    "hyunhwang-comment"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "hyunhwang-comment: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "freshness",
+   "state": "정상",
+   "copies": [
+    "freshness"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "freshness: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "newmodel",
+   "state": "정상",
+   "copies": [
+    "newmodel"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "newmodel: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "global-link",
+   "state": "정상",
+   "copies": [
+    "global-link"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "global-link: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "nova-plan",
+   "state": "정상",
+   "copies": [
+    "nova-plan"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "nova-plan: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "nova-make",
+   "state": "정상",
+   "copies": [
+    "nova-make"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "nova-make: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "nova-finish",
+   "state": "정상",
+   "copies": [
+    "nova-finish"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "nova-finish: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "duet-share",
+   "state": "주의",
+   "copies": [
+    "DUET"
+   ],
+   "problems": [],
+   "warns": [
+    "허브 문서 없음: core/a/duet_pulse.json"
+   ],
+   "notes": []
+  },
+  {
+   "job": "cover-studio",
+   "state": "정상",
+   "copies": [],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "cover-studio-am",
+   "state": "정상",
+   "copies": [],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "fin-brain",
+   "state": "정상",
+   "copies": [
+    "fin-brain"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "fin-brain: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "fin-etf",
+   "state": "정상",
+   "copies": [
+    "fin-etf"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "fin-etf: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "fin-brief",
+   "state": "정상",
+   "copies": [
+    "fin-brief"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "fin-brief: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "fin-flow",
+   "state": "정상",
+   "copies": [
+    "fin-flow"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "fin-flow: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "fin-cards",
+   "state": "정상",
+   "copies": [
+    "fin-cards"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "fin-cards: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "fin-fresh",
+   "state": "정상",
+   "copies": [
+    "fin-fresh"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "fin-fresh: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "fin-find",
+   "state": "정상",
+   "copies": [],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  }
+ ]
+}

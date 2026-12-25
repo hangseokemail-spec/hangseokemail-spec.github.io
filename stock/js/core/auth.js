@@ -22,12 +22,15 @@ let saveTimer = null, pushTimer = null;
 let backendUrl;
 
 async function sha256hex(s) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
-const idHash = (id) => sha256hex(`ss-acct:${String(id).trim().toLowerCase()}`);
+/** 아이디는 대소문자·빈칸·전각 글자를 가리지 않는다(12/24 석스님 "대소문자 구분하지말자"). 만들 때부터 소문자라 이미 있는 계정도 그대로 */
+const normId = (id) => String(id ?? '').normalize('NFKC').replace(/[\s\u200b-\u200d\ufeff]/g, '').toLowerCase();
+const idHash = (id) => sha256hex(`ss-acct:${normId(id)}`);
 // 비밀번호만 바꾸기(12/24 석스님 "창 하나로 모든 금융 앱 비번 통일"): 계정 저장소는 한 번 등록한 줄의 비밀번호를 못 바꾸므로
 // 같은 아이디의 다음 줄(차례 1, 2 …)에 새 비밀번호로 등록하고, 옛 줄에는 '옮김' 표시(moved)만 남긴다. 아이디는 그대로다.
-const genHash = (id, g) => (g ? sha256hex(`ss-acct:${String(id).trim().toLowerCase()}#${g}`) : idHash(id));
+const genHash = (id, g) => (g ? sha256hex(`ss-acct:${normId(id)}#${g}`) : idHash(id));
 const isMoved = (r) => !!(r?.ok && r.box?.moved);
 const MOVED_MSG = '비밀번호가 바뀐 계정이에요. 비밀번호를 바꿀 때 넣은 아이디와 새 비밀번호로 로그인해 주세요.';
+// config/accounts.json 표시: retired = 옛 비밀번호로 열리던 첫 줄을 닫음(새 차례 줄만 씀), alias = 같은 주인의 다른 아이디(자료가 있는 아이디를 이 아이디로만 풀리게 잠가 둠)
 let movedAway = false, checkedAt = 0;
 /** 이 기기의 로그인이 옛 비밀번호 것이라 풀렸는지(화면이 안내 글을 띄우게) */
 export const wasMoved = () => movedAway;
@@ -75,7 +78,7 @@ async function call(action, body = {}) {
 
 async function derive(id, pw, salt, iter) {
   const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new Uint8Array([...unb64(salt), ...enc.encode(String(id).trim().toLowerCase())]), iterations: iter }, key, 512));
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new Uint8Array([...unb64(salt), ...enc.encode(normId(id))]), iterations: iter }, key, 512));
   return { ver: b64(bits.slice(0, 32)), raw: bits.slice(32) };
 }
 async function importAes(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
@@ -131,14 +134,54 @@ function startSession(acc, d, remember) {
   seoksKeep().then((K) => K && (remember ? K.set(KEEP_APP, sess) : K.del(KEEP_APP)));
 }
 
+/** 주인의 아이디가 둘이면 어느 쪽을 넣어도 자료가 있는 아이디로(12/24) */
+const aliasKey = async (id) => {
+  const k = await crypto.subtle.importKey('raw', enc.encode(id), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('ss-alias'), iterations: ITER }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+};
+async function realId(id) {
+  id = normId(id);
+  if (!id) return id;
+  const h = await idHash(id), a = (await masterAccounts()).find((x) => x.h === h)?.alias;
+  if (!a) return id;
+  try { return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(a.iv) }, await aliasKey(id), unb64(a.ct))); } catch { return id; }
+}
+/** 합친 아이디의 옛 줄에 길 안내를 남긴다 — 그 아이디로 로그인이 남아 있던 다른 기기도 다시 묻지 않고 이어지게.
+ *  옛 줄의 열쇠로 잠그므로 그 줄에 로그인했던 기기만 풀 수 있다. 비밀번호가 다르면 조용히 건너뜀 */
+async function leaveTrail(from, pw) {
+  try {
+    const sess = sessionStorage.getItem(SESS), last = (await generations(from)).pop();
+    if (!sess || !last) return;
+    const h = last.h, d = await derive(from, pw, last.salt, last.iter), r = await call('login', { h, ver: d.ver });
+    if (!isMoved(r)) return;
+    const k = await importAes(d.raw), iv = crypto.getRandomValues(new Uint8Array(12));
+    if (r.box.to) { try { if (dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.box.to.iv) }, k, unb64(r.box.to.ct))) === sess) return; } catch { /* 새로 */ } }
+    const to = { iv: b64(iv), ct: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(sess)))) };
+    await call('push', { h, ver: d.ver, box: { moved: 1, to }, at: new Date().toISOString() });
+  } catch { /* 다음 로그인 때 다시 */ }
+}
+/** 같은 비밀번호로 잠긴 서버 장부·레이더도 함께 연다 — 앱마다 다시 묻지 않게(12/24 석스님 "여러번 쓰게 하지 말고") */
+async function openServer(pw) {
+  try {
+    if ((await (await fetch('/api/radar/me', { cache: 'no-store' })).json()).unlocked) return;
+    await fetch('/api/radar/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pw }) });
+  } catch { /* 서버가 없으면 그 화면에서 */ }
+}
+
 /** 로그인 → {ok, error} */
 export async function login(id, pw, remember = true) {
-  id = String(id || '').trim(); pw = String(pw || '');
+  const typed = normId(id), real = await realId(typed), clean = String(pw || '').normalize('NFKC').trim();
+  let used = String(pw || ''), r = await loginOne(real, used, remember);
+  if (!r.ok && r.bad && clean && clean !== used) { used = clean; r = await loginOne(real, used, remember); } // 앞뒤 빈칸·전각 숫자
+  if (r.ok && r.user.role === 'master') await Promise.race([Promise.all([openServer(used), real !== typed && leaveTrail(typed, used)]), new Promise((f) => setTimeout(f, 6000))]);
+  return r;
+}
+async function loginOne(id, pw, remember) {
   if (!id || !pw) return { ok: false, error: '아이디와 비밀번호를 입력해 주세요.' };
   const h = await idHash(id);
-  const bad = async () => { await new Promise((r) => setTimeout(r, 400)); return { ok: false, error: '아이디나 비밀번호가 맞지 않아요.' }; };
-  // 1) 마스터 → 2) 이 기기에 저장된 계정 → 3) 계정 저장소
   const mAcc = (await masterAccounts()).find((a) => a.h === h);
+  const bad = async () => { await new Promise((r) => setTimeout(r, 400)); return { ok: false, bad: true, error: '아이디나 비밀번호가 맞지 않아요.' }; };
+  // 1) 마스터 → 2) 이 기기에 저장된 계정 → 3) 계정 저장소
   let acc = (mAcc && mAcc.salt ? mAcc : null) || localAccounts().find((a) => a.h === h);
   let remote = null;
   // 0) 비밀번호를 바꾼 적이 있는 아이디면 가장 새 줄부터(12/24). 못 물어보면 이 기기에 남은 기록으로
@@ -186,6 +229,7 @@ export async function login(id, pw, remember = true) {
       if (isMoved(remote)) return { ok: false, error: MOVED_MSG };
     }
   } catch (e) { if (acc.remoteOnly) return { ok: false, error: `계정 저장소에 연결하지 못했어요. ${e.message}` }; remote = null; }
+  if (mAcc?.retired) return { ok: false, error: MOVED_MSG }; // 닫은 옛 줄 — 새 차례 줄로만 들어감
   user = { h, name: acc.role === 'master' ? acc.name : (remote?.name || acc.name || id), role: acc.role === 'master' ? 'master' : 'member' };
   checkedAt = remote ? Date.now() : 0; movedAway = false;
   aesKey = await importAes(d.raw);
@@ -218,7 +262,7 @@ async function markMoved(h, v) {
  *  로그인이 남은 기기에서 이 함수를 한 번 더 부르면 그때 옮긴다. 자료는 비밀번호로 잠겨 있어 서버도 대신 못 연다.
  *  옮길 때는 새 비밀번호로 다시 받아 풀어 보고 똑같은지 확인한 뒤에만 옛 줄을 닫는다. */
 export async function changePassword({ id, pw, cur }) {
-  id = String(id || '').trim().toLowerCase(); pw = String(pw || ''); cur = String(cur || '');
+  id = await realId(id); pw = String(pw || ''); cur = String(cur || '');
   if (!id) return { ok: false, need: 'id', error: '아이디를 넣어 주세요.' };
   if (!pw) return { ok: false, error: '새 비밀번호를 넣어 주세요.' };
   const seal = async (k, plain) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return { v: 1, iv: b64(iv), ct: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(plain)))) }; };
@@ -287,7 +331,7 @@ export async function changePassword({ id, pw, cur }) {
  *  계정 저장소에 새 아이디로 등록하고 검증값은 거기에만 둔다(공개 저장소 config/accounts.json에는 쓰지 않음). */
 export async function changeCredentials({ id, pw, pw2 }) {
   if (!user || !vault) return { ok: false, error: '먼저 로그인해 주세요.' };
-  id = String(id || '').trim().toLowerCase(); pw = String(pw || '');
+  id = normId(id); pw = String(pw || '');
   if (!/^[a-z0-9_.-]{3,20}$/.test(id)) return { ok: false, error: '아이디는 영문 소문자·숫자·_ . - 로 3~20자예요(대문자로 넣어도 소문자로 저장돼요).' };
   if (pw.length < 6) return { ok: false, error: '비밀번호는 6자 이상으로 해 주세요.' };
   if (pw !== pw2) return { ok: false, error: '비밀번호 확인이 달라요.' };
@@ -316,7 +360,7 @@ export async function changeCredentials({ id, pw, pw2 }) {
 
 /** 가입 → {ok, error, where:'remote'|'local'} */
 export async function signup({ id, email, pw, pw2, remember = true }) {
-  id = String(id || '').trim().toLowerCase(); email = String(email || '').trim(); pw = String(pw || '');
+  id = normId(id); email = String(email || '').trim(); pw = String(pw || '');
   if (!/^[a-z0-9_.-]{3,20}$/.test(id)) return { ok: false, error: '아이디는 영문 소문자·숫자·_ . - 로 3~20자예요.' };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: '이메일 형식을 확인해 주세요.' };
   if (pw.length < 6) return { ok: false, error: '비밀번호는 6자 이상으로 해 주세요.' };
@@ -355,12 +399,18 @@ export async function restoreSession() {
   try {
     const s = JSON.parse(raw);
     user = { h: s.h, name: s.name, role: s.role };
-    try { const m = (await masterAccounts()).find((a) => a.h === s.h); if (m) user = { ...user, role: 'master', name: m.name }; } catch { /* 오프라인 */ }
+    try { const m = (await masterAccounts()).find((a) => a.h === s.h); if (m?.retired) { dropMoved(s.h); return null; } if (m) user = { ...user, role: 'master', name: m.name }; } catch { /* 오프라인 */ }
     aesKey = await importAes(unb64(s.k));
     ver = s.v || null;
     let box = null;
     if (ver && await backend()) {
-      try { const r = await call('login', { h: s.h, ver }); if (r?.ok) { checkedAt = Date.now(); if (isMoved(r)) { dropMoved(s.h); return null; } box = r.box; } } catch { /* 오프라인 */ }
+      try { const r = await call('login', { h: s.h, ver }); if (r?.ok) { checkedAt = Date.now(); if (isMoved(r)) {
+        const next = r.box.to && await decryptObj(r.box.to).catch(() => null); // 합친 아이디로 이어 감
+        if (!next || next.h === s.h) { dropMoved(s.h); return null; }
+        const kept = !!localStorage.getItem(SESS), raw2 = JSON.stringify(next);
+        sessionStorage.setItem(SESS, raw2); if (kept) { localStorage.setItem(SESS, raw2); seoksKeep().then((K) => K && K.set(KEEP_APP, raw2)); }
+        return restoreSession();
+      } box = r.box; } } catch { /* 오프라인 */ }
     }
     await openVault(box);
     return user;

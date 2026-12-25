@@ -11,7 +11,7 @@ const pick = (rows, kind, name, px) => uniq([...uniq(rows.map(kind)).map(k => to
 
 module.exports = {
   pb: {
-    pages: J => ['/pb/', '/pb/#why', ...pick(J('pb/board.json').rows, r => r.buy.a + r.sell.a, 'n', 'px').map(t => '/pb/#' + t), ...J('pb/board.json').later.slice(0, 1).map(r => '/pb/#' + r.t)],
+    pages: J => ['/pb/', '/pb/#future', '/pb/#market', '/pb/#company', '/pb/#chart', ...pick(J('pb/board.json').rows, r => r.buy.a + r.sell.a, 'n', 'px').map(t => '/pb/#' + t), ...J('pb/board.json').later.slice(0, 1).map(r => '/pb/#' + r.t)],
   },
   ta: {
     menu: 'header nav a',
@@ -22,18 +22,32 @@ module.exports = {
     pages: J => { const R = J('fund/index.json').rows, G = Object.assign({}, ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => J(`fund/g${i}.json`))), ok = R.filter(r => G[r.t]); return ['/fund/', '/fund/#/map', '/fund/#/trust', ...pick(ok.map(r => ({ t: r.t, n: r.n, px: r.price, e: `${r.entry}/${r.holder}`, g: G[r.t] })), r => r.e, 'n', 'px').map(t => '/fund/#' + t.toLowerCase())]; },
   },
   regime: {
-    font: 'IBM Plex Sans KR',
-    pages: () => ['/regime/'],
+    menu: '#tabs button',
+    pages: () => ['', '?in=call'].flatMap(q => ['now', 'why', 'past', 'trust'].map(h => `/regime/${q}#${h}`)),
   },
   brief: {
     menu: '.top .tab',
     pages: J => ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'chart', 'port', 'chart/NVDA', ...pick(J('pb/board.json').rows, r => r.buy.a, 'n', 'px').slice(0, 2).map(t => 'chart/' + t)].map(h => '/brief/#' + h),
+  },
+  // 잠긴 앱: 문에서는 비밀번호 화면만 본다. 내용은 out.json을 넣은 폴더로 따로 본다: gate.js mapfull --dir <폴더>
+  map: {
+    pages: () => ['/map/'],
+  },
+  mapfull: {
+    name: '노선도 내용', private: 1, own: [], uses: [],
+    pages: () => ['', 'way', 'l1', 'a18', 'a5', 'life', 'life1', 'life2', 'acct', 'sched', 'sched1', 'sched2', 'sched3', 'rule', 'hole', 'hole1', 'more'].map(h => '/#' + h),
   },
   // 비공개 시안: node core/ui/gate/gate.js call --dir <묶은 폴더>
   call: {
     name: '석스 콜 시안', private: 1, own: [], uses: [],
     menu: 'header nav a',
     pages: J => ['/', '/#future', '/#market', '/#company', '/#chart', ...pick(J('board.json').rows, r => r.buy.a, 'n', 'px').map(t => '/#' + t)],
+  },
+  // 석코노미 새 화면: 새 호가 토요일 대기판에만 있어 배포 문이 아니라 --dir로 본다. 폴더 만드는 법은 비공개 장부 seokonomy/n3-fix/layout/gate.sh
+  seokonomy: {
+    name: '석코노미', private: 1, own: [], uses: [],
+    menu: '#tabs button',
+    pages: () => ['cover', 'must', 'only', 'reports', 'power', 'deep3', 'fore', 'fore-read', 'fore-odds', 'fore-cal', 'fore-split', 'fore-score', 'week'].map(h => '/seokonomy/new/#' + h),
   },
 };
 const U = require('./units.json'); for (const k in U) Object.assign(module.exports[k], U[k]);

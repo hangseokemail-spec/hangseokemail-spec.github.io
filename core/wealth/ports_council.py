@@ -424,6 +424,20 @@ def cands_of(P, port, top=5):
     return out[:top]
 
 
+STANCE_ASK = ('안건 market.stance는 대세 협의체의 현재 답과 정한 때다(JUDGE 17절). 반드시 읽고, 이 답을 판단에 반영했는지와 그 이유를 한 문장으로 적는다. '
+              '따르지 않아도 되지만 이유가 있어야 한다.')
+
+
+def stance_of(hub, day):
+    """대세 협의체(core/stance/current.json)의 현재 답. 위원이 읽고 반영 여부를 적는 자료일 뿐, 이 값으로 포트를 바꾸는 코드는 없다(12/25)."""
+    s = B.load(os.path.join(hub, 'core', 'stance', 'current.json'), {}) or {}
+    if not s.get('direction'):
+        return {}
+    return {**{k: s.get(k) for k in ('direction', 'phase', 'conf', 'at', 'by', 'valid_until')}, 'why': (s.get('why') or {}).get('all'),
+            'invalid_if': [x.get('text') for x in s.get('invalid_if') or [] if isinstance(x, dict)],
+            'expired': bool(s.get('valid_until')) and str(s['valid_until'])[:10] < day}
+
+
 def market_of(hub, sat):
     se = B.load(os.path.join(hub, 'core', 'series', 'us_sentiment.json'), {}) or {}
     data = se.get('data') or {}
@@ -451,7 +465,7 @@ def market_of(hub, sat):
                 nums.append({'label': v['label'], 'v': v.get('v'), 'unit': v.get('unit'), 'asof': v.get('asof'),
                              'd5': mv.get('d5'), 'u5': mv.get('u') or ''})
         macro = {'edition': os.path.basename(fs[-1])[:10], 'regime': rg.get('name'), 'why': rg.get('why'), 'nums': nums}
-    return {'senti': senti, 'macro': macro}
+    return {'senti': senti, 'macro': macro, 'stance': stance_of(hub, sat.isoformat())}
 
 
 def triggers_of(L, key, sat):
@@ -545,9 +559,11 @@ def port_md(p):
 
 def dossier_md(d):
     m = d['market']
-    s, mc = m.get('senti') or {}, m.get('macro') or {}
+    s, mc, st = m.get('senti') or {}, m.get('macro') or {}, m.get('stance') or {}
     head = [f"# 추천 포트 협의체 안건 {d['week']} (토 {d['sat']}, 미국 {d['us_window'][0]}~{d['us_window'][1]})",
             f"- 만든 때 {d['made']} · 포트 출처 {d['ports_from']} · 자료 날짜 yf_est {d['asof']['yf_est']} · 시세 {d['asof']['px']}",
+            '\n## ② 대세 협의체의 현재 답(반영 여부와 이유를 결정 글에 적을 것)',
+            (f"- {st['direction']} · {st['phase']} · 확신 {st['conf']} · 정한 때 {st['at']} · 유효 {st['valid_until']}까지{' (기한 지남)' if st['expired'] else ''}\n- {st['why']}" if st else '- 없음'),
             '\n## ③ 센티(시장 전체 — 뮤즈 분위기는 자리 의견으로)',
             f"- 공포탐욕 {s.get('fg', '–')}({s.get('fg_rating', '–')}, 한 주 전 {s.get('fg_wk_ago', '–')}) · 풋콜 전체 {s.get('pc_total', '–')}"
             f"·주식 {s.get('pc_equity', '–')}" + (f" · AAII 강세 {s['aaii'].get('bull')}%·약세 {s['aaii'].get('bear')}%" if s.get('aaii') else '')
@@ -592,7 +608,7 @@ def seat_prompt(who, d):
     sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
     import motto  # 12/23 석스님 기본 모토(core/future/MOTTO.md)
     return (SEAT_ROLE[who] + motto.guide('ports') + '\n\n잣대(JUDGE 16절): 이 변화가 지금부터 2~3개월 기대 수익률을 안 할 때보다 높이나 — 숫자 규칙은 참고 조건. '
-            '현금 권고 금지·가격만으로 판다 금지. 다른 자리 의견은 보지 않고 네 렌즈로만.\n'
+            '현금 권고 금지·가격만으로 판다 금지. ' + STANCE_ASK + ' 이 문장은 why에 넣는다. 다른 자리 의견은 보지 않고 네 렌즈로만.\n'
             '포트마다 하나씩, 아래 JSON 틀 그대로 답한다(설명 글 없이 JSON만):\n' + json.dumps(QFRAME, ensure_ascii=False)
             + '\n\n[안건]\n' + json.dumps(body, ensure_ascii=False))
 

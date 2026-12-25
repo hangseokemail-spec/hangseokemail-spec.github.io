@@ -1,0 +1,67 @@
+{
+ "at": "2026-12-25T08:47+09:00",
+ "date": "2026-12-25",
+ "what": "brief",
+ "ok": true,
+ "hard": [],
+ "soft": [
+  "chart: 잘린 글 \"확인된 특이 사항 12/23, 이유가 기사나 공시로 확\" 8px(section.ch-mv)",
+  "port: 잘린 글 \"12/21 공격 바뀜 NVDA 22→16%, ANET \" 4px(button.po-new)"
+ ],
+ "new_soft": [],
+ "tabs": {
+  "front": {
+   "len": 1599,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "hot": {
+   "len": 1513,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "brief": {
+   "len": 1517,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "desk": {
+   "len": 2634,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "earn": {
+   "len": 1539,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "etf": {
+   "len": 1411,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "chart": {
+   "len": 1008,
+   "scroll": [],
+   "spill": 0,
+   "clip": 1
+  },
+  "port": {
+   "len": 1351,
+   "scroll": [],
+   "spill": 0,
+   "clip": 1
+  }
+ },
+ "shots": [
+  "2026-12-25-brief-front.jpg",
+  "2026-12-25-brief-chart.jpg",
+  "2026-12-25-brief-port.jpg"
+ ]
+}

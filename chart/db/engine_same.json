@@ -1,0 +1,44 @@
+{
+ "cpu": {
+  "old 보통-sample": [
+   "CPU 전체 5.3"
+  ],
+  "new 보통-sample": [
+   "CPU 전체 4.8"
+  ],
+  "new 보통-intraday": [
+   "CPU 전체 35.2"
+  ],
+  "new 까다로운-intraday": [
+   "CPU 전체 32.2"
+  ],
+  "old 까다로운-intraday": [
+   "CPU 전체 74.6"
+  ],
+  "new 까다로운-daily": [
+   "CPU 매일 46.5",
+   "CPU 전체 54.2"
+  ],
+  "old 보통-intraday": [
+   "CPU 전체 82.6"
+  ],
+  "new 보통-daily": [
+   "CPU 매일 54.0",
+   "CPU 전체 61.8"
+  ],
+  "old 보통-daily": [
+   "CPU 매일 99.6",
+   "CPU 전체 108.9"
+  ],
+  "old 까다로운-daily": [
+   "CPU 매일 91.1",
+   "CPU 전체 100.3"
+  ]
+ },
+ "files": 6627,
+ "diff": [],
+ "err": [],
+ "sample_rows": 43248,
+ "n_diff": 0,
+ "last_bar": "2026-12-23"
+}

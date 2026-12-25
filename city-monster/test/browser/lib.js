@@ -1,0 +1,17 @@
+const {chromium}=require('playwright');
+const OUT=process.env.OUT||'/tmp/hunter-shots/';require('fs').mkdirSync(OUT,{recursive:true});exports.OUT=OUT;
+exports.launch=()=>chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+exports.open=async(b,o={})=>{const [w,h]=o.size||[393,852];const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:w<1000?2:1,hasTouch:true,isMobile:w<1000});
+ const p=await c.newPage();const errs=[];p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED|Failed to load resource/.test(m.text()))errs.push(m.text().slice(0,200))});p.on('pageerror',e=>errs.push('PAGEERR '+e.message+' '+(e.stack||'').split('\n')[1]));
+ const api=o.api||{posts:[],mode:'ok'};
+ await p.route('**/*',async r=>{const u=r.request().url();if(u.includes('/api/score')){api.posts.push(JSON.parse(r.request().postData()));if(api.mode==='fail'||(api.failAt&&api.posts.length===api.failAt))return r.abort();return r.fulfill({json:{ok:true,rank:3,best:1,of:9}})}if(u.includes('/api/rank'))return r.fulfill({json:{ok:true,list:[{name:'시험',score:100,kills:1,field:'forest',diff:'easy'}],players:1}});if(u.includes('index.html')){const f=await r.fetch();return r.fulfill({response:f,body:(await f.text()).replace('window.__cm={','window.__x=c=>eval(c),window.__cm={')})}return u.startsWith('http://127.0.0.1:7105')||/^(data|blob):/.test(u)?r.continue():r.abort()});
+ if(o.init)await p.addInitScript(o.init);
+ await p.goto('http://127.0.0.1:7105/city-monster/index.html#test');await p.waitForTimeout(1000);
+ const cdp=await c.newCDPSession(p);const touch=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map((q,i)=>({x:q[0],y:q[1],id:q[2]??i}))});
+ const tap=async(x,y)=>{await touch('touchStart',[[x,y,5]]);await p.waitForTimeout(40);await touch('touchEnd',[])};
+ const drag=async(x0,y0,x1,y1,n=8)=>{await touch('touchStart',[[x0,y0,1]]);for(let i=1;i<=n;i++){await touch('touchMove',[[x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,1]]);await p.waitForTimeout(12)}await touch('touchEnd',[])};
+ const shot=n=>p.screenshot({path:OUT+n+'.jpg',type:'jpeg',quality:80});const ev=(f,a)=>p.evaluate(c=>__x(c),`(${f})(${JSON.stringify(a)})`),w8=ms=>p.waitForTimeout(ms);
+ const measure=()=>p.evaluate(()=>{const small=[],btn=[],cut=[],nav=[];for(const e of document.querySelectorAll('body *')){const r=e.getBoundingClientRect(),s=getComputedStyle(e);if(!r.width||!r.height||s.visibility==='hidden'||r.bottom<0)continue;const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()),d=(e.id||e.className||e.tagName)+':'+e.textContent.trim().slice(0,12);
+  if(own&&parseFloat(s.fontSize)<13)small.push(d+s.fontSize);if((e.tagName==='BUTTON'||/^(w|sk)( |$)/.test(e.className))&&(r.width<43.5||r.height<43.5))btn.push(d+Math.round(r.width)+'x'+Math.round(r.height));if(own&&(r.right>innerWidth+1||r.left<-1))cut.push(d);
+  if((own||e.tagName==='BUTTON')&&r.left<171&&r.right>12&&r.top<innerHeight-32&&r.bottom>innerHeight-75)nav.push(d)}const u=a=>[...new Set(a)].slice(0,12);return{small:u(small),btn:u(btn),cut:u(cut),nav:u(nav)}});
+ return{c,p,errs,api,touch,tap,drag,shot,ev,w:w8,measure}};

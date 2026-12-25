@@ -30,7 +30,7 @@ function top(field, diff, limit) {
 }
 const pub = r => ({ name: r.name, score: r.score, kills: r.kills, field: r.field, room: r.room, diff: r.diff, clear: !!r.clear, date: r.date });
 http.createServer((req, res) => {
-  const u = new URL(req.url, 'http://x');
+  let u; try { u = new URL(req.url, 'http://x'); } catch (e) { return send(res, 400, { ok: false }); }
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (u.pathname === '/api/health') return send(res, 200, { ok: true, n: db.scores.length });
   if (u.pathname === '/api/rank' && req.method === 'GET') {

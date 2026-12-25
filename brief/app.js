@@ -7,7 +7,7 @@ const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
 const VIEWS = ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'lens', 'flow', 'chart', 'port'];  // 12/12 14:18·14:50 석스님 단순화: 탭마다 한 쪽, 핫이슈·실적·ETF 탭 독립(계획서 core/council/2026-12-12-brief-simplify/final.md)  // 12/11 17:42 석스님: 자산관리사 추천 포트를 Port 탭으로(잠김 — 장부 API)  // 12/9 석스님 25번: Desk를 Brief 옆으로  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
-const boards = () => need('desk.js?v=57').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const boards = () => need('desk.js?v=58').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 function validDay(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(s + 'T00:00:00Z');
@@ -168,7 +168,7 @@ async function showFront(date, active) {
   // 12/22 19:06 석스님: 새 첫 장(front.js) — 차트와 답이 바뀌는 선, 번호로 이은 일정, 총평 핵심 셋(전문은 겹창), 살 만한 회사.
   // 12/13 GPT 검토 14번(탭 잇기)은 그대로 — 총평 문단 → 근거 핫이슈(닫으면 읽던 자리로), 내일 갈림길 → Brief 조건판의 같은 조건
   const ev = evOf(M, H), ift = forkIft(fork, fpred, (e.brief || {}).ifthen);
-  await need('front.js?v=16');
+  await need('front.js?v=17');
   if (!active()) return;
   if (!window.BRIEF_FRONT) { el.innerHTML = failBox('첫 화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
   await window.BRIEF_FRONT.show(el, e, {date, active, head: head(e), ev, ift, fby, earnN, BB: cal ? BB : null});
@@ -327,7 +327,7 @@ async function showLens(date, active) {
   $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
 async function showPort(active) {
-  await need('port.js?v=22');
+  await need('port.js?v=23');
   if (!active()) return;
   if (window.BRIEF_PORT) return window.BRIEF_PORT.show($('#v-port'));
   $('#v-port').innerHTML = failBox('Model Port 화면을 불러오지 못했습니다.');
@@ -336,7 +336,7 @@ async function showHot(date, active) {
   const el = $('#v-hot');
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
   if (!active()) return;
-  await need('hot.js?v=10').then(() => need('front.js?v=16'));
+  await need('hot.js?v=10').then(() => need('front.js?v=17'));
   if (!active()) return;
   D.cur = dayOf(edDate(e)); archFill(D.cur);
   if (window.BRIEF_HOT) { window.BRIEF_HOT.show(el, e, head(e)); gloss(el); mvBind(el, e.nums || {}, e.asof);
@@ -349,7 +349,7 @@ async function showEarn(date, active) {
   if (!active()) return;
   const asof = dayOf(e && e.asof);
   if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
-  const [BB] = await Promise.all([boards(), need('front.js?v=16')]);
+  const [BB] = await Promise.all([boards(), need('front.js?v=17')]);
   if (!active()) return;
   if (!BB || !BB.earnPage || !window.BRIEF_FRONT) { el.innerHTML = failBox('실적 화면을 불러오지 못했습니다.'); return; }
   if (e) { D.cur = dayOf(edDate(e)); archFill(D.cur); }
@@ -357,9 +357,9 @@ async function showEarn(date, active) {
   await BB.earnPage(el, e, active);
 }
 async function showEtfTab(active) {
-  await need('models.js?v=20');
+  await need('models.js?v=21');
   if (!active()) return;
-  await need('front.js?v=16');
+  await need('front.js?v=17');
   if (!active()) return;
   if (window.BRIEF_MODELS) return window.BRIEF_MODELS.etf();
   $('#v-etf').innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.');
