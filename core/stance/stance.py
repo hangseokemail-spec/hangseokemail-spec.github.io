@@ -753,7 +753,7 @@ def words_of(hub, L, day, t=None):
         for c in (load(f, {}) or {}).get('cards') or []:
             if c.get('claim') and c.get('event_id') not in seen:
                 seen.add(c.get('event_id'))
-                cards.append({**{k: c.get(k) for k in ('cls', 'claim', 'stance', 'conf', 'score', 'axis', 'syms')}, 'when': f"{f.split(os.sep)[-2]} {'아침' if f.endswith('am.json') else '저녁'}",
+                cards.append({**{k: c.get(k) for k in ('cls', 'claim', 'fact', 'stance', 'conf', 'score', 'axis', 'syms')}, 'when': f"{f.split(os.sep)[-2]} {'아침' if f.endswith('am.json') else '저녁'}",
                               'src': sorted({x.get('name') or x.get('src_key') or '' for x in c.get('src') or []})})
     if not cards:
         return '없음(정리된 글 카드가 없음)'

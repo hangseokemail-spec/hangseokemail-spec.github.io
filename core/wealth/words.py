@@ -131,7 +131,7 @@ def build(L, names, now=None, days=30):
         for s in {sym.get(str(s).upper()) for s in c.get('syms') or []}:
             if s:
                 cs.setdefault(s, []).append(dict(
-                    day=day, stance=c.get('stance'), view=c.get('view'), claim=c.get('claim'), conf=c.get('conf'),
+                    day=day, stance=c.get('stance'), view=c.get('view'), claim=('[소문] ' if c.get('fact') == '소문' else '') + (c.get('claim') or ''), conf=c.get('conf'),
                     nums=[f"{n.get('what')} {n.get('v')}{n.get('u') or ''}" for n in (c.get('nums') or [])[:3] if isinstance(n, dict)],
                     src=[x.get('name') for x in c.get('src') or [] if isinstance(x, dict)][:3], until=c.get('valid_until')))
     out = {}

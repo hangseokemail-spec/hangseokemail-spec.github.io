@@ -136,7 +136,7 @@ def news_of(L, tickers, since, today, per=4):
         gist = [x.get('text') for x in (B.load(os.path.join(d, 'gist.json'), {}) or {}).get('lines') or []] or gist
     out = {}
     for sc, day, hit, c in sorted(rows, key=lambda r: -r[0]):
-        one = {'day': day, 'say': c.get('claim'), 'src': [s.get('name') for s in c.get('src') or [] if isinstance(s, dict)][:2]}
+        one = {'day': day, 'say': ('[소문] ' if c.get('fact') == '소문' else '') + (c.get('claim') or ''), 'src': [s.get('name') for s in c.get('src') or [] if isinstance(s, dict)][:2]}
         free = [t for t in hit if len(out.get(t, [])) < per]
         if free:   # 여러 종목에 걸린 소식은 한 번만 싣고 나머지는 이름만
             out.setdefault(free[0], []).append({**one, 'also': [t for t in hit if t != free[0]]})
