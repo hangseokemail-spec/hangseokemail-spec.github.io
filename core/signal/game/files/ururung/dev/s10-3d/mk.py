@@ -7,7 +7,7 @@ from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_c
 from scipy import ndimage as ndi;from PIL import Image
 import numba as nb,multiprocessing as mp
 name=sys.argv[1];S=int(sys.argv[2]) if len(sys.argv)>2 else 512;SS=S*2
-M=importlib.import_module('m_'+name);P=M.P;OUT='/home/user/k10/out/';t0=time.time()
+M=importlib.import_module('m_'+name);P=M.P;OUT=os.environ.get('OUT','/home/user/k10/out')+'/';t0=time.time()
 OPT=getattr(M,'OPT',{});COOL=np.array(OPT.get('cool',(.55,.62,.62)),np.float32);GY=OPT.get('gy',.14);BR=OPT.get('br',.10);FLAT=set(OPT.get('flat',()));GRP=OPT.get('grp',{})
 bpy.ops.wm.read_factory_settings(use_empty=True);low={}
 for n,q in P.items():

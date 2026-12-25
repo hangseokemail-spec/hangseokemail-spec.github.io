@@ -200,7 +200,7 @@ def c_trstem(p,N,cv):c=fiber(p,'#f3e2bf','#b9976a',30,4);return moss(c,p,N,.40-1
 def c_trcap(p,N,cv):
     q=bend(p,.10);u=np.clip((q[...,1]-.77)/.225,-.2,1);n=noise(p,7,2,3);c=mix(flat(p,'#d63a16'),flat(p,'#f4662a'),ss(.0,.8,u+.3*(n-.5)));c=mix(c,flat(p,'#8a1a10'),ss(.14,-.04,u)*.6);c=mix(c,flat(p,'#a82412'),ss(.55,.72,noise(p*A(1,.5,1),19,7,2))*.4);st=np.sin(ANG(q)*60)*ss(.30,.44,R2(q));c=c*(1-.10*ss(.2,.9,st))[...,None]
     un=(N[...,1]<-.2)&(q[...,1]<.80);c[un]=gills(q[un],N[un],'#ffe2b8','#b98650',64);return c
-shroomr=dict(groups=dict(body=dict(parts=[('stem',tr_stem,c_trstem),('ring',tr_ring,c_foot('#fff0d2','#d9b98a')),('cap',tr_cap,c_trcap),('wart',tr_wart,c_wart)],lo=(-.5,-.09,-.5),hi=(.62,1.06,.5),h=.0115,tri=850)))
+shroomr=dict(groups=dict(body=dict(parts=[('stem',tr_stem,c_trstem),('ring',tr_ring,c_foot('#fff0d2','#d9b98a')),('cap',tr_cap,c_trcap),('wart',tr_wart,c_wart)],lo=(-.5,-.09,-.5),hi=(.62,1.06,.5),h=.0115,tri=1500)))
 # 하늘빛 등불버섯 무더기: 키가 다른 셋, 갓 테두리가 빛난다
 LS=[((0,0,0),(.05,.86,-.02),.30,.24),((.17,0,.10),(.36,.55,.16),.20,.17),((-.16,0,.08),(-.33,.40,.14),.165,.14)]
 def lp_stem(p):
@@ -226,7 +226,7 @@ def c_lpcap(p,N,cv):
         un=(N[m][:,1]<-.15);k[un]=gills(s[un],N[m][un],'#d2fff6','#3fc0c8',28);c[m]=k;g[m]=np.where(un,.75,ss(.35,.0,y)*.65+.12)
     return c,g
 def c_lpstem(p,N,cv):c=fiber(p,'#dff6ee','#78b4b4',22,5);return moss(c,p,N,.34-2.6*p[...,1])
-shroomb=dict(groups=dict(body=dict(parts=[('stem',lp_stem,c_lpstem),('cap',lp_cap,c_lpcap)],lo=(-.56,-.10,-.40),hi=(.62,1.10,.44),h=.011,tri=900)))
+shroomb=dict(groups=dict(body=dict(parts=[('stem',lp_stem,c_lpstem),('cap',lp_cap,c_lpcap)],lo=(-.56,-.10,-.40),hi=(.62,1.10,.44),h=.011,tri=1500)))
 # 이끼 낀 그루터기: 속이 패이고 뿌리가 뻗고 선반버섯이 붙는다
 def st_wood(p):
     a=ANG(p);y=p[...,1];R=.40+.20*np.clip(1-y/.38,0,1)**2*(1+.55*np.sin(a*5+.6))+.022*np.sin(a*13+y*3)+.03*(noise(p,5,3,2)-.5);top=.80+.10*np.sin(a*2+.7)+.055*np.sin(a*5);d=(R2(p)-R)*.8;d=smax(d,(y-top)*.8,.03);return smax(d,-np.maximum(R2(p)-.27,.42-y),.03)

@@ -110,10 +110,14 @@ def join(L):
     for o in L:
         if 'w' not in o.data.attributes:
             a=o.data.attributes.new('w','FLOAT','FACE');a.data.foreach_set('value',[o.get('w',1)]*len(o.data.polygons))
+        if 'k' not in o.data.attributes: o.data.attributes.new('k','FLOAT','FACE')
     for o in L: o.select_set(True)
     bpy.context.view_layer.objects.active=L[0]
     with bpy.context.temp_override(active_object=L[0],object=L[0],selected_editable_objects=L,selected_objects=L): bpy.ops.object.join()
     return L[0]
+# 윤곽을 만드는 부위(고리, 테두리, 바퀴, 귀)는 줄일 때 건드리지 않는다
+def keep(o,k=1): # 2면 파묻힌 면을 지울 때도 건드리지 않는다
+    a=o.data.attributes.get('k') or o.data.attributes.new('k','FLOAT','FACE');a.data.foreach_set('value',[k]*len(o.data.polygons));return o
 def copy(o):
     q=o.copy();q.data=o.data.copy();bpy.context.collection.objects.link(q);return q
 # ---------- 겉면 ----------
@@ -217,17 +221,31 @@ def cull(o,n=40):
     for i in range(n): z=1-(i+.5)/n;a=i*2.39996;r=math.sqrt(1-z*z);D.append(Vector((math.cos(a)*r,math.sin(a)*r,z)))
     kill=[]
     A=sum(f.calc_area() for f in bm.faces)
+    K=bm.faces.layers.float.get('k')
     for f in bm.faces:
+        if K and f[K]>1.5: continue
         if f.calc_area()>A*.004: continue # 넓은 면은 몇 점만 보고는 모른다
         q=Vector((0,0,1)).rotation_difference(f.normal);P=[f.calc_center_median()]+[v.co*.85+f.calc_center_median()*.15 for v in f.verts]
         if all(t.ray_cast(p+f.normal*1e-4,q@d)[0] is not None for p in P for d in D[::1 if len(P)<2 else 2]): kill.append(f)
     bmesh.ops.delete(bm,geom=kill,context='FACES');bm.to_mesh(o.data);bm.free();return len(kill)
+def lift(o): # 지킬 부위를 떼어 낸다
+    a=o.data.attributes.get('k')
+    if not a: return None
+    v=[d.value>.5 for d in a.data]
+    if not any(v): return None
+    q=copy(o)
+    for p,x in((o,True),(q,False)):
+        bm=bmesh.new();bm.from_mesh(p.data);bm.faces.ensure_lookup_table();bmesh.ops.delete(bm,geom=[f for f,y in zip(bm.faces,v) if y==x],context='FACES');bm.to_mesh(p.data);bm.free()
+    return q
 def slim(objs,target):
     for o in objs:cull(o)
     n=sum(tris(o) for o in objs)
     if n>target:
-        for o in objs:
-            m=o.modifiers.new('d','DECIMATE');m.ratio=target/n;m.use_collapse_triangulate=True;ap(o,m);o.data.set_sharp_from_angle(angle=math.radians(48))
+        K=[lift(o) for o in objs];k=sum(tris(q) for q in K if q);r=max(.2,(target-k)/max(1,n-k));print('지킨 면',k,'나머지 비율',round(r,2))
+        for o,q in zip(objs,K):
+            if len(o.data.polygons):
+                m=o.modifiers.new('d','DECIMATE');m.ratio=r;m.use_collapse_triangulate=True;ap(o,m);o.data.set_sharp_from_angle(angle=math.radians(48))
+            if q: join([o,q])
     print('면',n,'→',sum(tris(o) for o in objs))
 def unwrap(objs,margin=.004):
     A=bpy.context
@@ -262,7 +280,8 @@ def bake(name,objs,size=512,gain=1,target=3500):
         o.data.materials.clear();o.data.materials.append(mt)
         for p in o.data.polygons:p.material_index=0
         o.data.uv_layers.remove(o.data.uv_layers['P'])
-        if 'w' in o.data.attributes:o.data.attributes.remove(o.data.attributes['w'])
+        for x in('w','k'):
+            if x in o.data.attributes:o.data.attributes.remove(o.data.attributes[x])
         o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=f'{OUT}/{name}.glb',export_format='GLB',use_selection=True,export_yup=True,export_animations=False,export_tangents=False)
     print('만듦',name,'삼각형',sum(tris(o) for o in objs),size,flush=True)
