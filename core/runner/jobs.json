@@ -18230,6 +18230,42 @@
     "always": true
    },
    "note": "12/25 장기기억 다섯 잇기 스레드 부탁(신선도 B가 넣음) — 공공데이터 약 600번(하루 한도 10,000). 결과 확인 뒤 그 스레드가 지움 요청"
+  },
+  {
+   "name": "prices-swap-test",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "예비 시세(알파카·키움)와 공동 시세 풀이 서버에만 있음 · 원천 호출 0 · 키 없음",
+   "nice": 15,
+   "cron": [
+    "40 11 3 * *"
+   ],
+   "late_ok_min": 1440,
+   "once": "2026-12-25T14:20",
+   "once_until": "2026-12-25T23:30",
+   "mem_mb": 330,
+   "mem_src": "클라우드에서 잰 가장 큰 프로세스 283MB(--workers 1), 12/25 다시 잼 274MB·139초",
+   "timeout_min": 40,
+   "cmd": [
+    "python3 core/data/test_swap.py",
+    "python3 core/data/swap_test.py run --hub . --src kiwoom || echo '키움은 TOP100·Bridge만 있어 모자란 것이 정상'",
+    "python3 core/data/swap_test.py run --hub . --src alpaca"
+   ],
+   "commit": {
+    "paths": [
+     "core/data/swap"
+    ],
+    "message": "예비 시세 바꿔 보기 {kst_date}(서버)",
+    "always": true
+   },
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "note": "야후가 막혀 예비 시세로 바꿔도 앱의 답이 같은지 달마다 한 번 — core/data/PRICES.md 12절. 12/25 예비 시세 시험 스레드 부탁(신선도 B가 넣음, PR 430), 첫 회차 once. always: 시험이 모자라(partial, 끝 코드 1)도 결과를 올려 까닭을 보게"
   }
  ],
  "server": {
