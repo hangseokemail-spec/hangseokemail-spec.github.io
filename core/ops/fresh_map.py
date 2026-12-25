@@ -541,10 +541,29 @@ def main():
             os.makedirs(os.path.dirname(hp), exist_ok=True)
             prev = jload(hp, {}) or {}
             issues, done = merge_issues(items, other_watchers(hub, now) + watcher_issues(hub, root, now), prev, now, hub)
+            # 최근 이레 동안 풀린 문제(노선도 '바뀐 것'에 날짜별로 남김, 12/25 노선도 스레드) — 앞 회차 recent + 이번에 풀린 것, 최대 100건
+            cut = (now - dt.timedelta(days=7)).isoformat()
+            fresh = [dict(id=e.get('id'), what=e.get('what'), since=e.get('since'), until=e.get('until') or at, by=e.get('by'), key=e.get('key'))
+                     for e in LOG if e.get('ev') == 'close'] if prev else []
+            if prev and 'recent' not in prev:     # 처음 한 번은 서버의 health_log.jsonl에 쌓인 풀림 기록으로 채움
+                try:
+                    for ln in open(os.path.join(os.path.dirname(hp), 'health_log.jsonl'), encoding='utf-8'):
+                        e = json.loads(ln)
+                        if e.get('ev') == 'close':
+                            fresh.append(dict(id=e.get('id'), what=e.get('what'), since=e.get('since'), until=e.get('until') or e.get('at'), by=e.get('by'), key=e.get('key')))
+                except (OSError, ValueError):
+                    pass
+            seen, recent = set(), []
+            for r in fresh + list(prev.get('recent') or []):
+                k = (r.get('key') or r.get('id'), str(r.get('until')))
+                if k not in seen and str(r.get('until') or '') >= cut:
+                    seen.add(k)
+                    recent.append(r)
+            recent = sorted(recent, key=lambda r: str(r.get('until')), reverse=True)[:100]
             tmp = hp + '.tmp'
             json.dump({'at': at, 'every_min': EVERY_MIN, 'src': 'core/ops/fresh_map.py',
                        'items': [{k: x[k] for k in ('id', 'state', 'day', 'want', 'ran', 'next', 'what')} for x in items],
-                       'issues': issues, 'done': done, 'devices': devices(hub, root, now)},
+                       'issues': issues, 'done': done, 'recent': recent, 'devices': devices(hub, root, now)},
                       open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
             os.replace(tmp, hp)
             if LOG and prev:      # 첫 회차(앞 기록 없음)는 모두 '열림'으로 쌓지 않음
