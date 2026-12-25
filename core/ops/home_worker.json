@@ -11,10 +11,10 @@
  "agy": "1.6.4",
  "gemini": "0.71.1",
  "grok": null,
- "claude": "2.1.356 (Claude Code)",
+ "claude": "2.1.358 (Claude Code)",
  "wsl": true,
- "wrangler": null,
+ "wrangler": "4.177.0",
  "deploy_keys": "있음",
  "codex_login": true,
- "date": "2026-12-25"
+ "date": "2026-12-26"
 }
