@@ -32,8 +32,8 @@ LANES = {'fast': tuple(a for a in UNITS if a != SLOW), 'brief': (SLOW,)}
 # 조각마다 창 GATE_JOBS개, 줄마다 GATE_PROCS조각만 함께 돌린다. 전에는 조각마다 코어 수만큼(12개) 창을 열어 서로 밀리다 모두 시간을 넘겼다(12/25 13:30)
 PARTS = {'brief': 6, 'pb': 4, 'ta': 3, 'fund': 2, 'regime': 2}
 GATE_JOBS, GATE_PROCS = 4, 3
-GATE_MAX_S = {'fast': 600, 'brief': 900, 'pr': 900}     # 조각 하나 상한 — 넘으면 끊고 한 번 더
-RUN_MAX_MIN = 90             # 한 바퀴 상한 — 넘으면 죽은 것으로 보고 끊음
+GATE_MAX_S = {'fast': 900, 'brief': 1200, 'pr': 1200}     # 조각 하나 상한 — 넘으면 끊고 한 번 더
+RUN_MAX_MIN = 120            # 한 바퀴 상한 — 넘으면 죽은 것으로 보고 끊음
 CLAIM_MIN, RENEW_S = 50, 360
 BACK_MIN = (2, 5, 15, 30)    # 같은 판을 끝까지 못 쟀을 때 다시 재기까지. 새 판이 오면 기다리지 않는다
 
@@ -238,7 +238,16 @@ def running(pid):
 def kill_tree(pid):
     """딸린 브라우저까지. node만 끊으면 남은 창들이 다음 조각의 코어를 먹는다."""
     if os.name == 'nt':
-        subprocess.run(['taskkill', '/F', '/T', '/PID', str(pid)], capture_output=True, creationflags=NOWIN)
+        # taskkill /T는 부모 번호만 본다. 윈도우는 끝난 프로세스의 번호를 다시 쓰므로, 우리를 띄우고 끝난 일꾼의 번호를 node가 물려받으면
+        # 우리까지 '딸린 것'으로 끊긴다. 그래서 부모보다 나중에 태어난 것만 딸린 것으로 보고, 우리 자신은 늘 뺀다
+        ps = ('$a=@(Get-CimInstance Win32_Process|Select-Object ProcessId,ParentProcessId,CreationDate);$r=@($a|Where-Object{$_.ProcessId -eq %d});$k=@($r);'
+              'while($r.Count){$n=@();foreach($p in $r){$n+=@($a|Where-Object{$_.ParentProcessId -eq $p.ProcessId -and $_.CreationDate -ge $p.CreationDate -and $_.ProcessId -ne $p.ProcessId})};$k+=$n;$r=$n};'
+              '$k|Where-Object{$_.ProcessId -ne %d}|ForEach-Object{Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue}') % (pid, os.getpid())
+        try:
+            subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True, creationflags=NOWIN, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        subprocess.run(['taskkill', '/F', '/PID', str(pid)], capture_output=True, creationflags=NOWIN)
     else:
         try:
             os.killpg(pid, signal.SIGKILL)
@@ -272,6 +281,10 @@ def one(app, eng, led, out, log_lines, src, lane, part=None):
     name, cap = f'{app} {eng}' + (f' {part[0]}/{part[1]}' if part else ''), GATE_MAX_S[lane]
     env = dict(os.environ, PYTHONUTF8='1', NODE_PATH=os.path.join(PW, 'node_modules'), GATE_SITES=SITES_JSON, **({'GATE_CHANNEL': CHANNEL} if CHANNEL and eng == 'chromium' else {}))
     rc = 9
+    if lane != 'fast':      # 짧은 줄이 도는 동안은 새 조각을 시작하지 않는다(12/25 14:41 14초 걸리던 노선도가 브리프와 겹쳐 7분 걸림)
+        t0 = time.time()
+        while busy('fast') and time.time() - t0 < 600:
+            time.sleep(3)
     for i in range(2):
         shutil.rmtree(od, ignore_errors=True)
         os.makedirs(od, exist_ok=True)
@@ -279,7 +292,7 @@ def one(app, eng, led, out, log_lines, src, lane, part=None):
         with open(od + '.log', 'wb') as lf:     # 파이프로 받으면 남은 브라우저가 쥐고 있어 끊은 뒤에도 기다리게 된다
             p = subprocess.Popen(['node', 'core/ui/gate/gate.js', app, '--engine', eng, '--jobs', str(GATE_JOBS), *(['--part', f'{part[0]}/{part[1]}'] if part else []), '--good', good, '--out', od],
                                  cwd=src, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT, env=env,
-                                 **({'creationflags': NOWIN | (0 if lane == 'fast' else 0x4000)} if os.name == 'nt' else {'start_new_session': True}))
+                                 **({'creationflags': NOWIN | (0x20 if lane == 'fast' else 0x4000)} if os.name == 'nt' else {'start_new_session': True}))
             try:
                 rc = p.wait(timeout=cap)
             except subprocess.TimeoutExpired:
@@ -290,6 +303,31 @@ def one(app, eng, led, out, log_lines, src, lane, part=None):
         if rc in (0, 1):
             return rc
     return rc
+
+
+KNOWN = ('node', 'chrome', 'playwright', 'webkit', 'python', 'git', 'msmpeng', 'blender', 'ffmpeg', 'claude', 'codex', 'wrangler')
+
+
+def load_watch(lines, stop):
+    """재는 동안 2분마다 이 PC의 바쁨을 결과에 적는다(늦을 때 까닭을 보려고). 공개 저장소라 우리 도구 말고는 이름을 적지 않고 '그 밖'으로 묶는다."""
+    import runjobs
+    ps = 'Get-CimInstance Win32_PerfFormattedData_PerfProc_Process | Where-Object {$_.PercentProcessorTime -gt 0} | ForEach-Object {"$($_.Name) $($_.PercentProcessorTime)"}'
+    while not stop.is_set():
+        try:
+            cpu, free = runjobs.load_now()
+            by, gpu = {}, ''
+            if os.name == 'nt':
+                g = sh(['powershell', '-NoProfile', '-Command', "(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine | Where-Object {$_.Name -like '*engtype_3D*' -or $_.Name -like '*Compute*' -or $_.Name -like '*Cuda*'} | Measure-Object UtilizationPercentage -Sum).Sum"], timeout=60)[1].strip()
+                gpu = f' · 그래픽 {g}%' if g.isdigit() else ''
+                for l in sh(['powershell', '-NoProfile', '-Command', ps], timeout=60)[1].splitlines():
+                    n, _, v = l.strip().rpartition(' ')
+                    if v.isdigit() and n.lower() not in ('_total', 'idle'):
+                        k = next((k for k in KNOWN if k in n.lower()), '그 밖')
+                        by[k] = by.get(k, 0) + int(v)
+            lines.append(f'{dt.datetime.now(T.KST):%H:%M} CPU {cpu}% · 남은 메모리 {free}GB{gpu}' + ''.join(f' · {k} {v // (os.cpu_count() or 1)}%' for k, v in sorted(by.items(), key=lambda x: -x[1])[:5]))
+        except Exception as e:  # noqa: BLE001
+            lines.append(f'바쁨을 못 잼 {type(e).__name__}')
+        stop.wait(120)
 
 
 def part_jobs(apps):
@@ -460,6 +498,7 @@ def run(me, lane, sha):
                     stop.wait(RENEW_S if ok else 60)
             keeper = threading.Thread(target=hold_claim, daemon=True)
             keeper.start()
+            threading.Thread(target=load_watch, args=(lines, stop), daemon=True).start()
             if not ensure_pw(log):
                 raise RuntimeError('playwright를 못 깖')
             global SITES_JSON
@@ -551,7 +590,19 @@ def pr_todo():
 def run_pr(me, num, sha):
     os.makedirs(WORK, exist_ok=True)
     set_active('pr', pid=os.getpid())
-    lines, st, why = [], 'error', ''
+    lines, st, why, stop, at = [], 'error', '', threading.Event(), dt.datetime.now(T.KST).isoformat(timespec='seconds')
+
+    def report(**k):
+        res = {'at': at, 'by': me, 'pr': num, 'sha': sha[:12], 'state': st, 'why': why, **k, 'lines': lines[-60:]}
+        T.jdump(res, os.path.join(WORK, 'result-pr.json'))
+        try:
+            return T.push_files({f'core/home/gate_pr/{me}.json': json.dumps(res, ensure_ascii=False, indent=1).encode()}, f"집 화면 검사 PR {num} {k.get('state', st)}", tries=5)
+        except Exception as e:  # noqa: BLE001
+            return type(e).__name__
+
+    def beat():      # 중간에 멈춰도 어디까지 갔는지 남게
+        while not stop.wait(300):
+            report(state='pending')
     try:
         gh(f'statuses/{sha}', 'POST', {'state': 'pending', 'context': PR_CTX, 'description': f'집 PC({me})가 재는 중'})
         with open(os.path.join(WORK, 'gate-pr.log'), 'w', encoding='utf-8') as log:
@@ -564,6 +615,8 @@ def run_pr(me, num, sha):
                 raise RuntimeError('검사할 앱을 못 정함: ' + T.tail(o))
             apps = json.loads(o.strip().splitlines()[-1])
             if apps:
+                threading.Thread(target=load_watch, args=(lines, stop), daemon=True).start()
+                threading.Thread(target=beat, daemon=True).start()
                 ensure_pw(log)
                 global SITES_JSON
                 SITES_JSON = sites(log)
@@ -578,16 +631,15 @@ def run_pr(me, num, sha):
                 st, why = 'success', '바뀐 화면 없음(모두 통과한 판)'
     except Exception as e:  # noqa: BLE001
         st, why = 'error', f'집 PC가 못 잼({type(e).__name__}: {str(e)[:80]}) — Actions가 잼'
+    stop.set()
     try:
         gh(f'statuses/{sha}', 'POST', {'state': st, 'context': PR_CTX, 'description': why[:138]})
         d = T.jload(os.path.join(WORK, 'pr_done.json'), {})
         d[str(num)] = sha
         T.jdump(d, os.path.join(WORK, 'pr_done.json'))
-    except Exception:  # noqa: BLE001
-        pass
-    res = {'at': dt.datetime.now(T.KST).isoformat(timespec='seconds'), 'by': me, 'pr': num, 'sha': sha[:12], 'state': st, 'why': why, 'lines': lines[-40:]}
-    T.jdump(res, os.path.join(WORK, 'result-pr.json'))
-    T.push_files({f'core/home/gate_pr/{me}.json': json.dumps(res, ensure_ascii=False, indent=1).encode()}, f'집 화면 검사 PR {num} {st}', tries=5)
+    except Exception as e:  # noqa: BLE001
+        lines.append(f'깃허브에 상태를 못 적음 {type(e).__name__}')
+    report()
     clear_active('pr')
 
 

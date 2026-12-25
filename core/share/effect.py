@@ -218,17 +218,19 @@ def append(p, rows):
 
 
 def fresh_only(L, cur, now):
-    """지금 장부의 news.json·check.json·lane 취소로 다시 걸러 아직 같은 판으로 살아 있는 것만"""
+    """지금 장부의 news.json·check.json·lane 취소로 다시 걸러 아직 같은 판·같은 문장·같은 공개 여부로 살아 있는 것만. (걸러 낸 것, 못 읽은 까닭 또는 None)
+    lane 취소는 글 소식(from news)의 것만, 'news:' 머리를 정확히 떼고 견준다(12/25 아스트라 반론 1). 다시 못 읽으면 아무것도 내보내지 않고 까닭을 돌려준다(반론 4)"""
     try:
+        off = {x['id'][len('news:'):] for x in lane.items(L) if x.get('off') and x.get('from') == 'news' and str(x.get('id') or '').startswith('news:')}
         raw = load(place(L), 'news.json')
-        if raw is None:      # 자료가 멈추면 마지막 것을 둔다(멈췄다는 표시는 run이)
-            return cur
+        if raw is None:      # 자료가 멈추면 마지막 것을 두되 그사이 거둔 것은 뺀다(멈췄다는 표시는 run이)
+            return {i: s for i, s in cur.items() if i not in off}, None
         latest = C.apply(raw, load(place(L), 'check.json')) or {'stories': []}
-    except Exception:  # noqa: BLE001 — 다시 못 읽으면 아무것도 새로 내보내지 않는다
-        return {}
+    except Exception as e:  # noqa: BLE001 — 다시 못 읽으면 아무것도 새로 내보내지 않는다
+        return {}, f'쓰기 전 다시 읽기 실패({type(e).__name__})'
     live = {s['id']: s for s in latest.get('stories') or []}
-    off = {x['id'].split(':')[-1] for x in lane.items(L) if x.get('off')}
-    return {i: s for i, s in cur.items() if i not in off and (i not in live or usable(live[i]) and live[i].get('rev') == s.get('rev'))}      # 한 달 지나 지운 것은 run이 이어 둔 그대로
+    keep = lambda s, n: usable(n) and n.get('rev') == s.get('rev') and all(n.get(k) == s.get(k) for k in ('line', 'on', 'open'))  # noqa: E731 — 같은 판이라도 문장·회사·공개 여부가 바뀌었으면 이번엔 내보내지 않는다(반론 5)
+    return {i: s for i, s in cur.items() if i not in off and (i not in live or keep(s, live[i]))}, None      # 한 달 지나 지운 것은 run이 이어 둔 그대로
 
 
 def run(L, hub, now, ask, out=None):
@@ -295,7 +297,10 @@ def run(L, hub, now, ask, out=None):
     good = st.get('good') if bad else now
     write(os.path.join(home, 'effect.json'), {'rules': RULES, 'check': C.RULES, 'made': now, 'ok': not bad, 'bad': ' · '.join(bad) or None, 'good': good, 'left': left, 'items': seen, 'stories': cur})
     if not out:      # 묻는 사이 취소·제외·판이 바뀐 소식은 공개 파일에 쓰지 않는다(12/25 아스트라 5) — 쓰기 직전에 최신 자료로 다시 거름
-        cur = fresh_only(L, cur, now)
+        cur, why = fresh_only(L, cur, now)
+        if why:      # 못 읽었으면 빈 줄을 '소식 없음'으로 내보내지 않는다(반론 4)
+            bad.append(why)
+            good = st.get('good')
     shown = {}
     for app, to in MOVED.items():                                      # 줄이 비었다고 '소식 없음'으로 읽히지 않게 ok를 내린다
         write(os.path.join(out or hub, app, 'news.json'), {'schema': RULES, 'made': now, 'ok': False, 'moved': to, 'rows': {}})

@@ -206,6 +206,7 @@
     const L = [], H = o.news.filter(x => x.check !== '그대로' || x.again === '걸림'), hot = H[0], P = (h, t) => `<p><b>${h}</b>${t}</p>`;
     if (o.hold?.warn) L.push(['아직 믿으면 안 되는 숫자', esc(o.hold.warn)]);
     if (o.newq) L.push(['새 실적 반영 전', `${md(o.newq)}에 새 분기 실적이 나왔지만 ${v === 'none' ? `아직 들어 있지 않습니다. 이 화면의 숫자는 ${ym(o.end)}까지이며, 분기` : `이 답에는 아직 들어 있지 않습니다. ${ym(o.end)}까지의 실적으로 계산한 답이며, 분기`} 보고서가 들어오면 다시 계산합니다.`]);
+    else if (o.late) L.push(['오래된 실적', `${ym(o.end)}까지의 실적으로 계산한 ${v === 'none' ? '숫자' : '답'}입니다. 그 뒤 분기의 실적이 나올 때가 지났지만 아직 받지 못했습니다. 들어오면 다시 계산합니다.`]);
     if (o.halt && !o.halt.sure) L.push(['공시 확인 중', `${md(o.halt.d)}에 ${o.halt.no === '1.03' ? '파산 절차' : '예전 재무제표'}에 관한 공시가 나왔습니다. 이 회사의 계산에 닿는 일인지 확인하고 있습니다.${v === 'buy' ? ' 확인이 끝난 뒤에 사도 늦지 않습니다.' : ''} <a href="${esc(o.halt.url)}" target="_blank" rel="noopener">공시 보기</a>`]);
     if (o.lost) L.push(['소식을 불러오지 못했습니다', '이 답에 아직 넣지 않은 소식이 있을 수 있습니다. 잠시 뒤 새로 고쳐 주세요.']);
     if (hot) L.push([hot.check === '바꿈' ? '회사가 전망을 바꿈' : hot.check === '사실' ? '확인된 소식' : '아직 답에 넣지 않은 소식', `${md(hot.day)}, ${esc(hot.line)} ${hot.again === '걸림' ? '' : esc(hot.note)}${hot.again ? ` ${AGAIN[hot.again]}` : ''}${H.length > 1 ? ` 이런 소식이 ${H.length - 1}건 더 있습니다. 소식 탭에서 보세요.` : ''}`]);

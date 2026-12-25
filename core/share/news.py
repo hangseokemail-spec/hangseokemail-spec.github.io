@@ -735,6 +735,8 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
     wire = [it for it in new if it['i'].startswith('E:') and not it.get('sec')]
     for i in range(0, len(wire), 150):                           # 통신사 제목은 하루 백 건이 넘고 대부분 시세 이야기라 값싼 급이 제목만 먼저 훑는다
         part = wire[i:i + 150]
+        if used >= CALLS:                                            # 훑기도 하루 묻는 횟수에 든다(12/25 아스트라 반론 6). 못 훑은 것은 읽지 않은 채 다음 회차로
+            break
         try:
             used += 1
             a = one(ask('훑기', GLANCE, '\n'.join(f"{j}. {', '.join(it['on'])} · {it['text'].splitlines()[0][:160]}" for j, it in enumerate(part, 1))))
@@ -747,6 +749,8 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
             if j not in pick_:
                 seen[it['i']] = today
                 unread.discard(it['i'])
+                if marked(it):                                           # 훑고 넘긴 본문도 지문을 적는다. 안 적으면 다음 회차마다 같은 본문을 새것으로 다시 훑는다(반론 6)
+                    marks[it['i']] = mark[it['i']]
     todo = batches(groups([it for it in new if it['i'] in unread], same))
     todo.sort(key=lambda b: sorted(lead(g)['at'] for g in b)[len(b) // 2], reverse=True)      # 밀렸을 때는 요즘 글이 많은 묶음부터
 

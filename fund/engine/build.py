@@ -46,7 +46,7 @@ def main(out, public=False):
             f = f'{out}/band/{t}.json'; x = band.pack(o, est, json.load(open(f)) if os.path.exists(f) else None); v['band'] = bool(x)
             if x: json.dump(x, open(f, 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
             b['g'] = len(I) % 8; G[b['g']][t] = v
-            b |= {k: v.get(k) for k in ('entry', 'holder', 'why', 'label', 'er', 'price', 'buy_px', 'g5', 'g_need', 'm', 'next', 'next_guess', 'edge', 'end', 'est', 'newq') if k not in ('est', 'newq') or v.get(k)} | dict(rd=(o.get('read') or {}).get('say'), rd1=(o.get('read') or {}).get('st'), rk=(o.get('read') or {}).get('a'), pe=o['own']['pe'].get('now'), pp=o['own']['pe'].get('pct'), pd=o['price_d'])
+            b |= {k: v.get(k) for k in ('entry', 'holder', 'why', 'label', 'er', 'price', 'buy_px', 'g5', 'g_need', 'm', 'next', 'next_guess', 'edge', 'end', 'est', 'newq', 'late') if k not in ('est', 'newq', 'late') or v.get(k)} | dict(rd=(o.get('read') or {}).get('say'), rd1=(o.get('read') or {}).get('st'), rk=(o.get('read') or {}).get('a'), pe=o['own']['pe'].get('now'), pp=o['own']['pe'].get('pct'), pd=o['price_d'])
             log[t] = {k: v.get(k) for k in ('entry', 'holder', 'er', 'er_lo', 'er_hi', 'price', 'price_d', 'end')}
             if o.get('holder') and o['er'] < engine.RF:   # 옛 규칙(v1.2)이 가진 사람에게 했을 답. 두 규칙을 나중에 같은 날 자료로 견준다
                 x = {c['id']: c for c in o['checks']}; log[t] |= dict(hp='sell' if 'oneoff' not in o['bad'] and ('growth' in o['bad'] or (x['margin'].get('low') if 'low' in x['margin'] else x['margin']['ok'] is False)) else 'trim', ek=round(o['er_keep'], 6) if o.get('er_keep') is not None else None)

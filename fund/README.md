@@ -66,7 +66,7 @@
 
 ## 회사 넓히기 (engine/extra.py, extra/)
 - 화면, 순위, 목록, 날마다의 기록은 지금의 S&P 500 회사만 담는다(석스님 결정 2026-12-22, `pool.screen()`). 나스닥100과 시총 50위 거르개도 그 안에서만 고른다. 공용 명부의 S&P 500은 12/2에 멈춰 있어, 그 뒤 발표는 석스 콜과 함께 쓰는 `core/pb/sp500.json`으로 더한다. 명부가 480곳 아래면 build가 멈추고 지난 화면이 남는다. 밖의 회사도 `signal --ticker`로 물으면 답하고, 자료 수집과 추정법의 자연선택에도 그대로 쓴다.
-- 공동 풀 159곳에 없는 S&P500·나스닥100·시총 50위 회사를 SEC에서 모은다. 구성은 `ta/data/members.json`. 서버의 fund-daily가 build 앞에 `extra.py update`를 돌려, 새 분기가 나올 때가 된 회사만 다시 받고 시세는 공동 풀에서 읽는다.
+- 공동 풀 159곳에 없는 S&P500·나스닥100·시총 50위 회사를 SEC에서 모은다. 구성은 `ta/data/members.json`. 서버 작업 fund-extra가 `extra.py update`를 돌려 먼저 올리고(계산은 뒤이어 fund-daily), 새 분기가 나올 때가 된 회사만 다시 받고 시세는 공동 풀에서 읽는다.
 - 같은 회사가 공동 풀에 들어오면 풀 것을 쓴다. 분기 보고서를 SEC에 내지 않는 외국 회사(TSM, ASML 등)와 SEC 자료가 빈 회사는 넣지 못한다.
 - 닮은 과거 사례는 여전히 처음 159곳 것만 쓴다. 규칙과 봉인 시험의 조건을 바꾸지 않기 위해서다.
 - 시가총액이 핀비즈 값과 25% 넘게 어긋나면 주식 수를 믿지 않고 보류한다. 지난 날짜(--asof) 판정은 하지 않는다.
@@ -113,5 +113,5 @@
 - 길: 글방과 뉴스 → `core/share/news.py`(모으기) → `core/share/check.py`(원문과 맞추기) → `core/share/lane.py`(받는 길) → `engine/heard.py`(추정을 흔드나) → `heard.json` → 회사 화면의 띠와 소식 탭.
 - `heard.json`: `{schema, made, ok, good, say, bad, rows: {티커: [{id, check, line, note, by, seen, day, known, bad, src, part, dir, span, settle, again}]}}`. `check`는 바꿈, 흔듦, 확인 중, 사실(판정을 보류한 회사의 나쁜 소식), 그대로. `ok`가 false면 다 확인하지 못한 것이니 빈 목록을 '소식 없음'으로 읽지 않는다. `again`은 '사세요' 회사의 나쁜 소식을 두 AI가 다시 읽은 결과.
 - 꺼 둔 길 둘: `engine/reguide.py`(회사가 바꾼 매출 전망을 계산에 넣기)와 `engine/eight.py`의 멈춤(파산, 재무제표 철회). 지금은 비공개 장부에 기록만 하고 답에는 쓰지 않는다. 이유은 SCORING.md 끝.
-- `extra/_k8.json`(engine/eight.py): 회사마다 최근 실적 발표일과, 파산 절차나 재무제표 철회 공시. `index.json`과 회사 자료의 `newq`는 "새 실적 반영 전"인 발표일, `halt`는 판정에 걸린 공시.
+- `extra/_k8.json`(engine/eight.py): 회사마다 최근 실적 발표일과, 파산 절차나 재무제표 철회 공시. `index.json`과 회사 자료의 `newq`는 "새 실적 반영 전"인 발표일, `halt`는 판정에 걸린 공시. `late`는 마지막 분기 끝에서 135일이 지났는데 새 분기를 받지 못한 회사(화면에는 "오래된 실적").
 - 상장한 지 얼마 안 된 회사(앤트로픽)도 새 실적이 나오면 `newq`가 붙고, 숫자를 옮기는 일감이 계정 B에 한 번 나간다(`listed.ask`).

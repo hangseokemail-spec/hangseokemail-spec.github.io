@@ -121,7 +121,7 @@ async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 �
   if (opt('part')) { const [i, m] = opt('part').split('/').map(Number); jobs.splice(0, jobs.length, ...jobs.filter((_, k) => k % m === i - 1)); }
   if (!jobs.length) { console.error('볼 화면이 없다'); process.exit(2); } const total = jobs.length, jobs0 = [...jobs];
   // 12/25 GATE_CHANNEL=chrome: 집 PC에 깔린 크롬으로(테스트용 크롬 받기가 막힐 때)
-  const br = await (ENG === 'webkit' ? webkit : chromium).launch(ENG !== 'webkit' && process.env.GATE_CHANNEL ? { channel: process.env.GATE_CHANNEL } : {});
+  const br = await (ENG === 'webkit' ? webkit : chromium).launch(ENG === 'webkit' ? {} : { ...(process.env.GATE_CHANNEL ? { channel: process.env.GATE_CHANNEL } : {}), args: process.platform === 'win32' ? ['--disable-gpu'] : [] }); // 집 PC에서 다른 일(3D 그리기)과 그래픽 카드를 다투지 않게
   const all = () => Promise.all(Array.from({ length: JOBS }, async () => { let j; while (j = jobs.shift()) await visit(br, ...j); })); await all();
   if (GOOD) { const k = new Set(now.filter(r => r.out.some(o => o.lv === '막음')).map(r => JSON.stringify([r.app, (r.tab ? '탭 ' : '') + r.url, r.size, r.live, true]))); jobs.push(...[...k].map(x => JSON.parse(x))); await all(); }
   // 새로 걸린 것은 그 화면을 한 번 더 연다. 다시 열어 안 나오면 그리는 중에 잡힌 것이라 막지 않고 알림으로 남긴다
@@ -130,6 +130,6 @@ async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 �
   for (const a of names) if (ALL[a].even && jobs0.some(j => j[0] === a && j[1].startsWith('탭 ')) && !tabs.some(t => t.app === a && t.list.length > 1)) errs.push(`검사 오류 ${a}: 탭을 못 찾아 세로 길이를 재지 못함. apps.js의 tabs를 본다`);
   const code = report({ tabs, res: now, again, was: GOOD ? was : null, errs, miss: [...miss], names, engine: ENG, out: OUT, secs: Math.round((Date.now() - t0) / 1000), visits: total, infra: now.infra, sizes: SZ, all: ALL });
   // 눈으로 볼 그림: 걸린 곳 한 장, 앱마다 크기별 화면 모음 한 장
-  try { const p = await br.newPage({ viewport: { width: 1500, height: 900 } }); await p.goto('file://' + encodeURI(path.join(OUT, 'sheet.html'))); await p.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => { }); }))); for (const e of await p.$$('section')) { const id = await e.getAttribute('id'), b = await e.boundingBox(); if (b) { await p.screenshot({ path: path.join(OUT, id + '.jpg'), type: 'jpeg', quality: 70, fullPage: true, clip: { x: b.x, y: b.y, width: b.width, height: Math.min(b.height, 7000) } }); console.log('눈으로 볼 그림: ' + path.join(OUT, id + '.jpg')); } } } catch (e) { console.log('그림 모음을 못 만듦', e.message.slice(0, 100)); }
+  try { const p = await br.newPage({ viewport: { width: 1500, height: 900 } }); await p.goto(require('url').pathToFileURL(path.join(OUT, 'sheet.html')).href); await p.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => { }); }))); for (const e of await p.$$('section')) { const id = await e.getAttribute('id'), b = await e.boundingBox(); if (b) { await p.screenshot({ path: path.join(OUT, id + '.jpg'), type: 'jpeg', quality: 70, fullPage: true, clip: { x: b.x, y: b.y, width: b.width, height: Math.min(b.height, 7000) } }); console.log('눈으로 볼 그림: ' + path.join(OUT, id + '.jpg')); } } } catch (e) { console.log('그림 모음을 못 만듦', e.message.slice(0, 100)); }
   await br.close(); process.exit(code);
 })();
