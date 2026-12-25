@@ -53,48 +53,5 @@
 "name": "THOMSON REUTERS CORPORATION",
 "sic": "2741",
 "tags": {}
-},
-"VMRK": {
-"cik": 906107,
-"name": "Vivmark Residential",
-"sic": "6798",
-"tags": {
-"us-gaap:GainsLossesOnSalesOfInvestmentRealEstate": [
-"2026-04-01",
-"2026-06-30",
--16744000,
-"10-Q"
-],
-"us-gaap:NetIncomeLoss": [
-"2026-04-01",
-"2026-06-30",
-114135000,
-"10-Q"
-],
-"us-gaap:NetIncomeLossAttributableToNoncontrollingInterest": [
-"2026-04-01",
-"2026-06-30",
-2501000,
-"10-Q"
-],
-"us-gaap:NetIncomeLossAvailableToCommonStockholdersBasic": [
-"2026-04-01",
-"2026-06-30",
-113780000,
-"10-Q"
-],
-"us-gaap:NetIncomeLossAvailableToCommonStockholdersDiluted": [
-"2026-04-01",
-"2026-06-30",
-116281000,
-"10-Q"
-],
-"us-gaap:ProfitLoss": [
-"2026-04-01",
-"2026-06-30",
-117740000,
-"10-Q"
-]
-}
 }
 }
