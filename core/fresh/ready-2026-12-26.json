@@ -3,7 +3,7 @@
  "us_date": "2026-12-24",
  "us_close_kst": "03:00",
  "edition": false,
- "made": "2026-12-26 06:12 KST",
+ "made": "2026-12-26 06:25 KST",
  "items": [
   {
    "id": "paper",
@@ -67,8 +67,8 @@
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
    "status": "ok",
-   "detail": "asof 2026-12-24 · 묵음 11 · 실패 0 · 장중 마지막 12-25 03:01",
-   "at": "07:43",
+   "detail": "asof 2026-12-24 · 묵음 3 · 실패 0 · 장중 마지막 12-25 03:01",
+   "at": "06:17",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -239,6 +239,11 @@
   },
   {
    "at": "06:12",
+   "mode": "retry",
+   "summary": "ok 17 · skip 1 · wait 2"
+  },
+  {
+   "at": "06:25",
    "mode": "retry",
    "summary": "ok 17 · skip 1 · wait 2"
   }
