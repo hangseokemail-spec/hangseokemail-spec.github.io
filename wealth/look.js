@@ -4,7 +4,7 @@ import { BOOK } from './book.js?v=20261225b';
 import { orderOf, sayToday, splitsFrom } from './pb.js?v=20261225g';
 import { loadCos } from './colink.js?v=20261211b';
 import { collect, loadPx, loadPorts } from './look/data.js?v=2';
-import { screen } from './look/view.js?v=5';
+import { screen } from './look/view.js?v=6';
 
 const TAB = { today: 'today', acc: 'account', why: 'advice', goal: 'goal', perf: 'score' }, BACK = Object.fromEntries(Object.entries(TAB).map(([a, b]) => [b, a]));
 let host = null, S = null, C = null, px = null, ports = null, cos = null, want = '', at = null; /* at = 보던 계좌. 주문 순서를 보고 돌아와도 그 계좌 그대로 */
@@ -23,7 +23,7 @@ export function renderLook(main, tab, ctx, fresh) {
   C = ctx;
   if (!host || !main.contains(host)) {
     main.textContent = ''; host = document.createElement('div'); host.id = 'look'; host.dataset.textfit = 'off'; main.append(host);
-    const r = host.attachShadow({ mode: 'open' }), l = css('look/look.css?v=4'), w = document.createElement('div');
+    const r = host.attachShadow({ mode: 'open' }), l = css('look/look.css?v=5'), w = document.createElement('div');
     w.className = 'app'; w.id = 'pb'; w.innerHTML = '<main id="main"></main>'; const d = document.createElement('dialog'); d.id = 'src'; r.append(l, w, d);
     S = screen(r, { go: (t) => C.go(BACK[t]), order: (id) => { at = id || S.st.a; C.old('order', id); }, reason: (id) => { at = id; C.old('reason', id); }, orderOf: (a) => orderOf(a, BOOK.data, Date.now()), say: () => sayToday(C.accounts, BOOK.data, Date.now()),
       splits: (a) => splitsFrom(BOOK.data?.perf?.acct?.accounts?.[a.id]?.rec, BOOK.data?.judgments?.[a.id]?.latest, BOOK.data?.screen), now: () => Date.now(), hidden: () => C.hidden(), hide: (v) => C.hide(v) });
