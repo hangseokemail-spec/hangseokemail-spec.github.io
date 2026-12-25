@@ -10,6 +10,6 @@ export const BAL={
  5:{mob:1.15,boss:1,pace:1.6,hi:{mob:1.28,pace:2.6,calm:-1}},
  6:{mob:1.05,boss:1,pace:1.25,hi:{mob:1.15,pace:1.8,calm:-2}},
  7:{mob:.95,boss:.97,pace:.65,calm:1,hi:{mob:1,boss:.95,pace:1,calm:0}},
- 8:{mob:1,boss:1,pace:1.05,hi:{mob:1,boss:.95,pace:1.05}},
+ 8:{mob:1,boss:1,pace:1.05,hi:{mob:.97,boss:.93,pace:.95}},
  9:{mob:1.1,boss:1.03,pace:3,calm:-3,hi:{boss:.96}},
  10:{mob:1,boss:1,pace:1.2,hi:{pace:1.15}}};

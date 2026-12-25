@@ -55,7 +55,7 @@ const back=(m,r)=>{m.w=null;m.st='go';m.t=r*rnd(.85,1.15)};
 const stopAct=(m,...st)=>{if(st.includes(m.st)&&(m.dz>0||m.y>.05+m.fly)){for(const e of m.w0||[])e.kill=1;m.w0=null;m.unwarn();m.st='go';m.t=.8;m.pitch=0}};
 // 불버섯: 볼을 부풀렸다가 부채꼴로 불을 뿜는다
 reg('fmush',{m:'fmush',hp:52,tint:'#ffffff',cr:[.24,.27,.80,-.16],take:bonk,
- think(m,dt,d,a){if(!m.on)return;if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*7);if(m.t<=0){if(d<3.2&&free()){m.st='aim';m.t=1;m.dir=a;m.w=X.fx.warn('fan',m.pos.clone(),a,3.6,0,1)}else{m.vy=4.4;m.v.copy(fwd(a+rnd(-.35,.35),Math.min(4.8,d*2)));m.sqv+=4;m.t=rnd(.45,.95)}}}
+ think(m,dt,d,a){if(!m.on)return;if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*7);if(m.t<=0){if(d<3.2&&free()){m.st='aim';m.t=1;m.dir=a;m.w=X.fx.warn('fan',m.pos.clone(),a,3.6,0,1)}else{m.vy=4.4;m.v.copy(fwd(a+rnd(-.35,.35),Math.min(4.8,d*2)));m.sqv+=4;m.t=rnd(.45,.95)*(DF()?.6:1)}}}
   else if(m.st=='aim'){m.yaw=m.dir;m.sqv+=dt*13;m.pitch=-.22;if(Math.random()<.5)X.fx.p(m.pos.x+Math.sin(m.dir)*.5,.5*m.sz,m.pos.z+Math.cos(m.dir)*.5,rnd(-1,1),rnd(.5,2),rnd(-1,1),.3,.35,'#ffb04a',-2);if(m.t<=0){m.w=null;m.st='spew';m.t=.45;m.sqv-=10;m.pitch=.3;breath(m.pos,m.dir,3.7,{h:.45*m.sz,not:m,live:()=>m.on&&m.st=='spew'})}}
   else if(m.t<=0){m.pitch=0;back(m,1.6);m.open=.9}},
  tick(m){stopAct(m,'spew');if(m.on&&Math.random()<.16)X.fx.p(m.pos.x,m.y+m.sz*1.02,m.pos.z,rnd(-.2,.2),rnd(1,2),0,.45,.3,'#ffb04a',-1)}});
@@ -69,7 +69,7 @@ reg('imush',{m:'imush',hp:54,tint:'#ffffff',cr:[.22,.16,.72,-.22],take:bonk,
 // 통통버섯: 두 번 이어 통통 뛰어 찍는다. 맞으면 공처럼 멀리 튄다
 const AIR=.48,hopAim=(m,a,d,n)=>{const q=Math.min(d,4.6);m.to=V(m.pos.x+Math.sin(a)*q,0,m.pos.z+Math.cos(a)*q);lim(m.to,.8);m.n=n;m.st='aim';m.t=.82;m.w=m.w0=X.fx.warn('circle',m.to.clone(),0,1.7,0,.82+AIR)};
 reg('bmush',{m:'bmush',hp:40,tint:'#ffffff',cr:[.23,-.2,.86,-.18],take:bonk,
- think(m,dt,d,a){if(!m.on)return;if(m.st=='go'){m.yaw=a;if(m.t<=0){if(d<5.4&&free())hopAim(m,a,d,DF()?2:1);else{m.vy=6;m.v.copy(fwd(a+rnd(-.5,.5),Math.min(5,d*2)));m.sqv+=5;m.t=rnd(.35,.8)}}}
+ think(m,dt,d,a){if(!m.on)return;if(m.st=='go'){m.yaw=a;if(m.t<=0){if(d<5.4&&free())hopAim(m,a,d,DF()?3:1);else{m.vy=6;m.v.copy(fwd(a+rnd(-.5,.5),Math.min(5,d*2)));m.sqv+=5;m.t=rnd(.35,.8)}}}
   else if(m.st=='aim'){m.yaw=dirTo(m.pos,m.to);m.sqv-=dt*13;if(m.t<=0){m.st='jump';m.t=AIR;m.fr=m.pos.clone();m.w=null;m.sqv+=10;snd.boing(m.n)}}
   else{const u=clamp(1-m.t/AIR,0,1);m.pos.lerpVectors(m.fr,m.to,u);if(m.t<=0){m.w0=null;m.sqv-=12;X.fx.ring(m.pos,1.9,'#ff9bc0',.3);X.fx.dust(m.pos,7,.8);snd.poong(1);if(d<1.85&&(X.me.y||0)<1.5)hurt(m.pos);if(m.n>1&&d<6)hopAim(m,a,d,m.n-1);else{back(m,1.5);m.open=1.1}}}},
  tick(m,dt){stopAct(m,'jump');if(m.w0&&m.st!='aim'&&m.st!='jump'){for(const e of m.w0)e.kill=1;m.w0=null}if(m.on&&m.st=='jump')m.b.position.y+=Math.sin(clamp(1-m.t/AIR,0,1)*Math.PI)*2.4/m.sz;if(m.kick){m.kick=0;if(m.on)m.v.multiplyScalar(1.45)}if(m.y>.3&&m.on)m.b.rotation.z+=G.t*7%6.283}});
@@ -89,7 +89,7 @@ reg('nyam',{m:'nyam',hp:118,tint:'#ffffff',heavy:1,r:.62,cr:[.24,.02,.80,-.30],
    // 배고프면 가까운 불버섯이나 얼음버섯을 찾아간다. 통통버섯은 스스로 먹지 않는다
    if(!m.bel&&G.t-m.eT>lv(9,6,4)&&(m.prey=X.foes.filter(f=>f.on&&(f.kind=='fmush'||f.kind=='imush')&&f.pos.distanceTo(m.pos)<7).sort((p,q)=>p.pos.distanceTo(m.pos)-q.pos.distanceTo(m.pos))[0])){m.st='hunt';m.t=2.6;num(V(m.pos.x,2.4,m.pos.z),'냠냠?','#ffe8a0',1.2);return}
    if(m.bel){if(d<8&&free()){const ice=m.bel.kind=='imush';m.st='aim';m.t=1.05;m.dir=a;m.w=ice?X.fx.warn('line',m.pos.clone(),a,2.3,9,1.05):X.fx.warn('fan',m.pos.clone(),a,4.7,0,1.05);S.warn()}else m.t=.3;return}
-   if(d<3.6&&free()){m.st='aim';m.t=.95;m.dir=a;m.w=X.fx.warn('line',m.pos.clone(),a,2.3,4.7,.95)}else m.t=.25}
+   if(d<(DF()?4.4:3.6)&&free()){m.st='aim';m.t=.95;m.dir=a;m.w=X.fx.warn('line',m.pos.clone(),a,2.3,4.7,.95)}else m.t=.25}
   else if(m.st=='hunt'){const f=m.prey;m.jaw=.95;if(!f?.on||m.t<=0){m.eT=G.t-2;back(m,.6);return}const q=dirTo(m.pos,f.pos);m.yaw+=angd(q,m.yaw)*Math.min(1,dt*9);m.v.copy(fwd(q,4.4));if(Math.random()<.6)X.fx.p(f.pos.x,.7,f.pos.z,-Math.sin(q)*4,.5,-Math.cos(q)*4,.3,.3,'#fff0b0');if(m.pos.distanceTo(f.pos)<m.r+f.r+.3)swallow(m,f)}
   else if(m.st=='aim'){m.yaw=m.dir;m.v.multiplyScalar(.8);m.jaw=m.bel?.35:1.0;m.sqv+=dt*(m.bel?14:-6);if(m.t<=0){m.w=null;if(!m.bel){m.st='bite';m.bo=m.pos.clone();m.t=.3;S.dodge()}
     else{m.use++;const ice=m.bel.kind=='imush',p=m.pos.clone();m.snap=-.35;m.sqv-=11;if(ice){snd.ice();S.wind(1);icePath(p,m.dir,9,2.4,lv(4,6,7),.25);let t=0;X.haz.push({t:9,foe:1,run(q){t+=q;const l=Math.min(9,t/.25*9),c=p.clone().add(fwd(m.dir,l));for(let i=0;i<4;i++)X.fx.p(c.x+rnd(-1,1),rnd(.1,1),c.z+rnd(-1,1),Math.sin(m.dir)*5,rnd(1,3),Math.cos(m.dir)*5,.4,.55,i%2?'#ffffff':'#9fe6ff',3);const L=[X.me,...X.foes];for(const f of L){if(f===m||f===X.boss||(f!==X.me&&(!f.on||f.icT===p)))continue;const x=f.pos.x-p.x,z=f.pos.z-p.z,al=x*Math.sin(m.dir)+z*Math.cos(m.dir),ac=x*Math.cos(m.dir)-z*Math.sin(m.dir);if(al>0&&al<l+.4&&Math.abs(ac)<1.25)if(f===X.me){if((f.y||0)<1.4)hurt(p)}else{f.icT=p;hit(f,14,{up:5,kb:8,from:p,color:'#bfeeff'})}}return t>.3},kill(){}})}else breath(p,m.dir,4.8,{h:.6*m.sz,foes:26,not:m,live:()=>m.on});
