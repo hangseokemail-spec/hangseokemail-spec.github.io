@@ -29,6 +29,7 @@ STORE = C.STORE
 CAND_DAYS, CAND_MAX = 6, 14          # 후보: 6일 안에 들어온 것 14편까지(토·일에는 올라오는 것이 없어 주중 남은 것에서)
 READ_MIN, READ_MAX = 1, 3
 OFFER_FROM = '17:05'                 # 17:00 훑기가 끝난 뒤. 저녁 소화(18:50)에 들게
+BULK = 10                            # 밀린 것을 한꺼번에 넘길 때 한 묶음의 후보 수
 WAIT_H = 6                           # 이 시간 안에 B가 안 끝내면 서버가 메움
 PAIR_WEEK = 2                        # 한 주에 두 편은 서버도 같은 리포트를 읽어 비교
 START, VERDICT, VERDICT2 = '2026-12-24', '2027-01-22', '2027-03-26'
@@ -87,7 +88,7 @@ def pdf_of(item, tmp):
         return None
 
 
-def candidates(ledger, q, t):
+def candidates(ledger, q, t, most=CAND_MAX):
     """6일 안에 들어온 글로벌 리포트 가운데 아직 아무도 깊이 읽지 않은 것. 여기서는 순서만 어림하고, 고르는 것은 첫 쪽을 읽은 B가 한다."""
     import daily10 as P
     idx = C.jload(os.path.join(ledger, 'reports', 'global', 'index.json'), {}).get('items', {})
@@ -98,7 +99,7 @@ def candidates(ledger, q, t):
     for md5, r in idx.items():
         key = 'global/' + md5[:16]
         cid = pick_id(key, r.get('date'))
-        if str(r.get('at', '')) < cut or r.get('scanned') or r.get('kind') == 'unread' or key in served or get_card(ledger, cid):
+        if str(r.get('at', '')) < cut or r.get('scanned') or r.get('kind') == 'unread' or key in served or get_card(ledger, cid) or (q['items'].get(cid) or {}).get('bulk'):
             continue
         title = str(r.get('title') or '').replace('-', ' ')
         axis = P.axis_of(title, '')
@@ -110,7 +111,7 @@ def candidates(ledger, q, t):
     out = []
     with tempfile.TemporaryDirectory(prefix='deep-') as tmp:
         for _, r in rows:
-            if len(out) >= CAND_MAX:
+            if len(out) >= most:
                 break
             if not src_text(ledger, r['id']):
                 p = pdf_of(r, tmp)
@@ -150,6 +151,45 @@ def offer(ledger, q, t):
 - 할 일: 허브 `core/reports/DEEP.md` 1절을 끝까지 읽고 그대로 한다. 날짜는 {day}. 이 공개 저장소에는 리포트 제목·내용을 쓰지 않는다(편수만).
 """)
     print(f'후보 {len(rows)}편을 계정 B로 넘김')
+
+
+def bulk(ledger, q, t, name):
+    """밀린 리포트를 한꺼번에(12/25 10:50 석스님 "무거운 작업들 다 b로 넘겨 … 병렬로 동시에 빠르게"). 매일 몫 14편은 남기고 나머지를 겹치지 않는 묶음으로 나눈다.
+    깊이 읽기의 의미를 재는 기록(3절)과는 섞지 않는다"""
+    rows = candidates(ledger, q, t, 200)[CAND_MAX:]
+    parts = [rows[i::-(-len(rows) // BULK)] for i in range(-(-len(rows) // BULK))] if rows else []
+    for n, xs in enumerate(parts, 1):
+        for r in xs:
+            q['items'][r['id']] = {**r, 'offered': t.strftime('%Y-%m-%d'), 'bulk': f'{name}-{n}'}
+        letter(f"{t:%Y%m%d-%H%M}-금융-밀린리포트-{n}.md", f"""# 밀린 글로벌 리포트 읽기 {n}/{len(parts)} (후보 {len(xs)}편)
+- 바로 B: 예
+- 보낸 곳: report-deep(서버 코드, 석스님 12/25 10:50 "리포트의 내용이 top100, 시장 국면 판단에도 전달되게" · "무거운 작업들 다 b로 넘겨")
+- 받는 곳: b
+- 할 때: 바로
+- 급함: 즉시
+- 실행: B만
+- 모델: judge. 연산을 아끼지 말고, 리포트마다 하위 에이전트를 하나씩 두어 동시에 읽는다. 다른 묶음을 기다리지 않는다
+- 마감: {(t + dt.timedelta(hours=4)):%Y-%m-%d %H:%M} KST
+- 상한: 웹 검색 0회
+- 결과 둘 곳: 비공개 seoks-ledger main의 `reports/cards/<YYYY-MM>/<id>.json`과 `reports/deep/bulk/{name}-{n}.json`
+
+허브 뿌리에서 부르고, `L`은 seoks-ledger 경로다.
+1. `python3 core/reports/deep.py list --ledger L --part {name}-{n}`으로 후보의 앞머리를 본다.
+2. 읽을 것을 고른다. **미국 시장 전체(신용, 금리·물가, 고용·소비, 기업 이익, 수급·심리)를 다루거나, 회사 목록 `https://raw.githubusercontent.com/hangseokemail-spec/top100/main/data/reports.json`에 있는 회사를 숫자로 다룬 것만** 읽는다. 시장이 나빠진다는 근거를 든 리포트도 빠뜨리지 않는다. 해당하는 것이 없으면 한 편도 읽지 않아도 된다.
+3. `deep.py text --ledger L <id>`로 원문을 끝까지 읽고 카드를 쓴다. 틀은 `core/reports/card.py`의 `SYS_CARD` 그대로에 `"id"`와 `"reader": "claude-b"`를 더한다. `deep` 칸은 쓰지 않는다. 회사 이름은 `tickers`에 미국 티커로 꼭 적는다.
+4. `deep.py check --ledger L <id>`가 '통과'할 때까지 고친다. 원문에 없는 숫자는 뺀다.
+5. `reports/deep/bulk/{name}-{n}.json`에 `{{"read": ["<id>"], "skip": {{"<id>": "안 읽은 이유 한 줄"}}, "tokens": 쓴 토큰 합계}}`를 남기고 커밋, `git pull --rebase` 뒤 푸시한다.
+받아들일 내용을 고르는 일은 서버(`core/reports/claims.py`)가 이어서 한다. 이 공개 저장소에는 리포트 제목과 내용을 쓰지 않는다(편수만).
+""")
+    q.setdefault('bulk', {})[name] = {'at': t.isoformat(timespec='minutes'), 'parts': len(parts), 'n': len(rows)}
+    print(f'밀린 리포트 {len(rows)}편을 {len(parts)}묶음으로 계정 B에 넘김')
+
+
+def bulk_asked(q):
+    """core/runner/kick/report-deep.txt에 'bulk <이름>' 줄이 있고 아직 안 한 것이면 그 이름"""
+    p = os.path.join(HUB, 'core', 'runner', 'kick', 'report-deep.txt')
+    got = re.findall(r'^bulk ([\w-]+)$', open(p, encoding='utf-8').read(), re.M) if os.path.exists(p) else []
+    return got[-1] if got and got[-1] not in q.get('bulk', {}) else None
 
 
 def letter(name, body, where=('core', 'b', 'inbox')):
@@ -432,6 +472,8 @@ def tick(a):
                 fallback(L, q, day, t)
         if t.strftime('%Y-%m-%d') not in q['days'] and (t.strftime('%H:%M') >= OFFER_FROM or a.force):
             offer(L, q, t)
+        if name := bulk_asked(q):
+            bulk(L, q, t, name)
     finally:
         prune(L, q, t)
         C.jsave(d_(L, 'queue.json'), q)
@@ -443,7 +485,7 @@ def tick(a):
 
 
 # ───────────── 계정 B가 쓰는 것 ─────────────
-def problems(c, txt):
+def problems(c, txt, plain=False):
     """카드가 약속한 모양인지. 빈 목록이면 통과."""
     e = []
     dp = c.get('deep') if isinstance(c.get('deep'), dict) else {}
@@ -458,6 +500,8 @@ def problems(c, txt):
             e.append(f'카드 칸 빠짐: {k}')
     if c.get('reader') != 'claude-b':
         e.append('reader는 "claude-b"')
+    if plain:                                          # 밀린 것을 한꺼번에 읽은 보통 카드
+        return e + (['deep 칸은 쓰지 않는다'] if dp else [])
     if len(str(dp.get('baseline') or '')) < 40:
         e.append('deep.baseline: 첫 쪽만 읽고 알게 된 것을 두세 문장으로')
     for k in ('new', 'missed', 'against', 'delta', 'predict'):
@@ -485,16 +529,22 @@ def problems(c, txt):
 
 def cmd_list(a):
     q = queue(a.ledger)
+    if a.part:
+        return show(a.ledger, q, [k for k, r in q['items'].items() if r.get('bulk') == a.part])
     day = a.date or (sorted(q['days'])[-1] if q['days'] else None)
     if not day or day not in q['days']:
         print('넘긴 후보 없음'); return 1
     if day_file(a.ledger, day):
         print(f'{day}은 이미 끝남 — 할 일 없음'); return 1
-    for cid in q['days'][day]['cands']:
+    return show(a.ledger, q, q['days'][day]['cands'])
+
+
+def show(ledger, q, ids):
+    for cid in ids:
         r = q['items'][cid]
-        print(f"{cid} · {r['broker']} · {r['title']} · {r['pages']}쪽 · {r.get('chars')}자 · {','.join(r['tickers'])}" + (' · 이미 카드 있음' if get_card(a.ledger, cid) else ''))
-        print('   ' + re.sub(r'\s+', ' ', (src_text(a.ledger, cid) or '')[:700]))
-    return 0
+        print(f"{cid} · {r['broker']} · {r['title']} · {r['pages']}쪽 · {r.get('chars')}자 · {','.join(r['tickers'])}" + (' · 이미 카드 있음' if get_card(ledger, cid) else ''))
+        print('   ' + re.sub(r'\s+', ' ', (src_text(ledger, cid) or '')[:700]))
+    return 0 if ids else 1
 
 
 def cmd_close(a):
@@ -544,7 +594,7 @@ def main():
     ap.add_argument('cmd', choices=['tick', 'check-due', 'list', 'first', 'text', 'check', 'close', 'find', 'used', 'score'])
     ap.add_argument('ids', nargs='*')
     ap.add_argument('--ledger', required=True)
-    for k in ('date', 'read', 'tokens', 'note', 'app', 'where', 'changed'):
+    for k in ('date', 'read', 'tokens', 'note', 'app', 'where', 'changed', 'part'):
         ap.add_argument('--' + k, default='')
     ap.add_argument('--force', action='store_true')
     a = ap.parse_args()
@@ -560,7 +610,7 @@ def main():
             print('원문 글 없음'); return 1
         print(s if a.cmd == 'text' else s.split('[p 2]')[0]); return 0
     if a.cmd == 'check':
-        e = problems(get_card(a.ledger, a.ids[0]) or {}, src_text(a.ledger, a.ids[0]) or '')
+        e = problems(get_card(a.ledger, a.ids[0]) or {}, src_text(a.ledger, a.ids[0]) or '', bool((queue(a.ledger)['items'].get(a.ids[0]) or {}).get('bulk')))
         print('\n'.join(e) or '통과'); return 1 if e else 0
     if a.cmd == 'close':
         return cmd_close(a)
