@@ -106,3 +106,4 @@
 {"at": "2026-12-25T17:59+09:00", "id": "m-20261224-gem-polish-front", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
 {"at": "2026-12-25T17:59+09:00", "id": "m-20261224-gem-polish-judge", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
 {"at": "2026-12-25T17:59+09:00", "id": "m-ta-design-20261223", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
+{"at": "2026-12-26T06:41+09:00", "id": "grok-x-20261226", "who": "grok", "minutes": null, "verdict": "보류", "note": "[그록X] 20261226 rclone 목록 실패(읽기 실패 — 그록 탓 아님) — 06:40까지 없음 · 넘김 grok→gpt(grok-x-20261226-gpt)"}
