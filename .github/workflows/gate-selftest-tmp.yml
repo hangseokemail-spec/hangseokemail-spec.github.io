@@ -1,0 +1,21 @@
+name: 검사기 시험(한 번만, 합치기 전에 지움)
+on:
+  push:
+    branches: [claude/project-thread-nzw48g]
+    paths: ['.github/workflows/gate-selftest-tmp.yml']
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: |
+          npm i --prefix "$RUNNER_TEMP/pw" -s playwright@1.63.0
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps ${{ matrix.engine }} > /dev/null
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node core/ui/gate/selftest.js --engine ${{ matrix.engine }}
