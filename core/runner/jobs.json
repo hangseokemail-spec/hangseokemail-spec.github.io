@@ -7714,6 +7714,61 @@
   {
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
+   "name": "regime-reports",
+   "where_why": "리포트 내용은 비공개 장부에만, 공식 통계는 서버의 공동 지표 장부에",
+   "mem_mb": 80,
+   "mem_src": "JSON 몇 장과 지표 CSV(추정)",
+   "timeout_min": 5,
+   "after": [
+    "report-claims:changed"
+   ],
+   "cron": [
+    "40 9 * * *",
+    "50 19 * * *"
+   ],
+   "late_ok_min": 150,
+   "late_why": "예측은 미국 장이 열리기 전에만 남긴다(23시 뒤에는 스스로 남기지 않음)",
+   "cmd": [
+    "python3 core/regime/reports.py run --hub . --ledger \"$RUNNER_TMP/ledger\" --record"
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "share/regime",
+      "share/lane"
+     ],
+     "message": "리포트 근거를 시장 국면과 비교 {kst_date} {kst_hm}(서버 regime-reports)"
+    },
+    {
+     "paths": [
+      "regime/reports.json"
+     ],
+     "message": "시장 국면의 리포트 근거 {kst_date} {kst_hm}(서버)"
+    }
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/regime-reports.txt"
+     ]
+    }
+   ],
+   "note": "12/25 10:50 석스님 '리포트의 내용이 top100, 시장 국면 판단에도 전달되게'. 국면의 답은 바꾸지 않고 나란히 채점(core/regime/REPORTS.md). AI를 부르지 않음"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "need_1201": "아니오",
    "nice": 15,

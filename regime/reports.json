@@ -1,0 +1,33 @@
+{
+ "rules": "regime-reports/1",
+ "made": "2026-12-25T11:21:28+09:00",
+ "asof": "2026-12-24",
+ "ok": false,
+ "none_against": false,
+ "seen": 0,
+ "up": 0,
+ "down": 0,
+ "flat": 0,
+ "facts": [],
+ "z": 0.0,
+ "test": {
+  "hold": 32,
+  "bottom": 27,
+  "down": 17,
+  "deadcat": 12,
+  "up": 11,
+  "top": 1
+ },
+ "watch": null,
+ "trial": {
+  "start": null,
+  "done": 0,
+  "of": 6,
+  "mean": null,
+  "gain": null,
+  "gain_without_best": null,
+  "note": null,
+  "wrong": [],
+  "ready": false
+ }
+}

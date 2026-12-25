@@ -28,6 +28,9 @@ FRED_SERIES = {  # id: (설명, 축·쓰는 곳)
     # 12/8 O-hq-Flow신선도 2: 풍향계 Flow가 FRED를 직접 부르지 않고 풀에서 읽게(seoks data/pool_map.json)
     'EFFR': '연방기금 실효금리(영업일, DFF와 정의 다름)', 'M2SL': 'M2 통화량(월간)', 'TOTBKCR': '은행 신용 총액(H.8 주간)',
     'NFCI': '시카고 연준 금융여건지수(주간)', 'VXVCLS': 'VIX 3개월(VIX3M)',
+    # 12/25 시장국면: 글로벌 리포트가 인용한 통계를 공식 값으로 확인(core/regime/series.json)
+    'PAYEMS': '비농업 고용', 'JTSJOL': '구인 건수', 'CPILFESL': '근원 소비자물가', 'DRTSCILM': '대기업 대출 기준을 조인 은행 비율(분기)', 'BUSLOANS': '은행의 기업 대출(월간)',
+    'DRBLACBS': '기업 대출 연체율(분기)', 'DRCCLACBS': '신용카드 연체율(분기)', 'CP': '미국 기업 세후 이익(분기)',
 }
 RELEASES = {10: 'CPI', 50: '고용보고서', 53: 'GDP', 54: '개인소득·PCE', 46: 'PPI', 9: '소매판매', 13: '산업생산',
             180: '주간 실업수당 청구', 101: 'FOMC 성명'}
