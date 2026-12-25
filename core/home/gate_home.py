@@ -280,6 +280,8 @@ def run(me, sha):
         if not apps:
             res['deploy'] = deploy_now(me)
         res['ok'] = True
+        lp = os.path.join(WORK, 'last.json')
+        T.jdump({**T.jload(lp, {}), 'ok_once': True}, lp)     # 끝까지 한 번 잰 PC만 PR도 맡음
     except Exception as e:  # noqa: BLE001
         res.update(ok=False, why=f'{type(e).__name__}: {str(e)[:600]}')
     finally:
@@ -298,6 +300,98 @@ def run(me, sha):
             pass
 
 
+# ── PR 검사도 집 PC에서(12/25 코디네이터: 화면 문 PR 회차가 Actions 자리를 먼저 차지해 배포가 밀림) ──
+# 같은 저장소 갈래의 열린 PR만(남의 저장소에서 온 PR 코드는 집에서 돌리지 않음). 결과는 PR 끝 커밋의 상태 'screen-gate/home'으로 —
+# Actions(turn.py pull_request)는 이 상태가 있으면 다시 재지 않고, 집이 꺼졌거나 못 믿을 때만 잰다. 통과 표(장부)는 main만 적음.
+PR_CTX = 'screen-gate/home'
+PR_PATHS = ('core/ui/', 'core/share/', 'home.js', 'pb/', 'ta/', 'fund/', 'regime/', 'brief/', 'map/')
+PR_EXT = ('.js', '.css', '.html')
+
+
+def gh(path, method='GET', body=None):
+    import pool_sync as P
+    return P.call('https://api.github.com/repos/hangseokemail-spec/hangseokemail-spec.github.io/' + path, method,
+                  json.dumps(body).encode() if body is not None else None)
+
+
+def pr_todo():
+    """(번호, 끝 커밋) 하나 — 화면 파일이 바뀌었고 집이 아직 안 잰 PR, 오래 기다린 것부터."""
+    done = T.jload(os.path.join(WORK, 'pr_done.json'), {})
+    for pr in sorted(gh('pulls?state=open&base=main&per_page=50'), key=lambda x: x['updated_at']):
+        sha = pr['head']['sha']
+        if pr['head']['repo'] is None or pr['head']['repo']['full_name'] != pr['base']['repo']['full_name'] or done.get(str(pr['number'])) == sha:
+            continue
+        files = [f['filename'] for f in gh(f"pulls/{pr['number']}/files?per_page=100")]
+        if not any(f.startswith(PR_PATHS) and f.endswith(PR_EXT) for f in files):
+            done[str(pr['number'])] = sha
+            continue
+        T.jdump(done, os.path.join(WORK, 'pr_done.json'))
+        return pr['number'], sha
+    T.jdump(done, os.path.join(WORK, 'pr_done.json'))
+    return None
+
+
+def run_pr(me, num, sha):
+    os.makedirs(WORK, exist_ok=True)
+    lines, ok, why = [], False, ''
+    try:
+        gh(f'statuses/{sha}', 'POST', {'state': 'pending', 'context': PR_CTX, 'description': f'집 PC({me})가 재는 중'})
+        with open(os.path.join(WORK, 'gate-pr.log'), 'w', encoding='utf-8') as log:
+            rc, o = sh(['git', 'fetch', '-q', 'origin', f'pull/{num}/head'])
+            led, src = ledger(log), (snapshot(sha, log) if rc == 0 else None)
+            if not led or not src:
+                raise RuntimeError('PR 커밋이나 화면 문 장부를 못 받음')
+            rc, o = sh([PY, 'core/ui/gate/hold.py', 'need', '--ledger', led], cwd=src)
+            apps = json.loads(o.strip().splitlines()[-1]) if rc == 0 else None
+            if apps is None:
+                raise RuntimeError('검사할 앱을 못 정함: ' + T.tail(o))
+            if apps:
+                ensure_pw(log)
+                global SITES_JSON
+                SITES_JSON = sites(log)
+                out = os.path.join(WORK, 'out-pr')
+                shutil.rmtree(out, ignore_errors=True)
+                with cf.ThreadPoolExecutor(max_workers=4) as ex:
+                    rcs = {(a, e): ex.submit(one, a, e, led, os.path.join(out, a), lines, src) for a in apps for e in ENGINES}
+                bad = sorted({a for (a, e), f in rcs.items() if f.result()})
+                ok, why = not bad, ('막힘: ' + ', '.join(bad) if bad else '통과: ' + ', '.join(apps))
+            else:
+                ok, why = True, '바뀐 화면 없음(모두 통과한 판)'
+    except Exception as e:  # noqa: BLE001
+        why = f'집 PC가 못 잼({type(e).__name__}: {str(e)[:80]}) — Actions가 잼'
+    try:
+        # 못 잰 것은 error로 — turn.py가 Actions 검사로 넘김. 잰 결과는 success/failure
+        st = 'success' if ok else ('failure' if why.startswith('막힘') else 'error')
+        gh(f'statuses/{sha}', 'POST', {'state': st, 'context': PR_CTX, 'description': why[:138]})
+        d = T.jload(os.path.join(WORK, 'pr_done.json'), {})
+        d[str(num)] = sha
+        T.jdump(d, os.path.join(WORK, 'pr_done.json'))
+    except Exception:  # noqa: BLE001
+        pass
+    T.jdump({'at': dt.datetime.now(T.KST).isoformat(timespec='seconds'), 'pr': num, 'sha': sha[:12], 'ok': ok, 'why': why, 'lines': lines[-12:]},
+            os.path.join(WORK, 'result-pr.json'))
+    try:
+        os.remove(os.path.join(WORK, 'active.json'))
+    except OSError:
+        pass
+
+
+def pr_start(me, st):
+    try:
+        t = pr_todo()
+    except Exception as e:  # noqa: BLE001
+        st['gate'] += f' · PR 목록 못 읽음({type(e).__name__})'
+        return
+    if not t:
+        return
+    num, sha = t
+    T.jdump({'t': time.time(), 'sha': sha, 'pr': num}, os.path.join(WORK, 'active.json'))
+    subprocess.Popen([PY, os.path.abspath(__file__), 'pr', me, str(num), sha], cwd=BASE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, close_fds=True, env=dict(os.environ, PYTHONUTF8='1'),
+                     **({'creationflags': NOWIN | 0x200} if os.name == 'nt' else {'start_new_session': True}))
+    st['gate'] += f' · PR {num} 검사 시작'
+
+
 def start(cfg, st, me=T.ME):
     os.makedirs(WORK, exist_ok=True)
     a = T.jload(os.path.join(WORK, 'active.json'), {})
@@ -308,6 +402,7 @@ def start(cfg, st, me=T.ME):
     last = T.jload(os.path.join(WORK, 'last.json'), {})
     if not sha or last.get('sha') == sha:
         st['gate'] = '새 커밋 없음' + (f" · 지난번 {last.get('msg', '')}" if last.get('msg') else '')
+        pr_start(me, st) if (last.get('ok_once') or T.jload(os.path.join(WORK, 'result.json'), {}).get('ok')) else None
         return
     # 화면 코드가 그대로면 선점도 안 함 — 선점 커밋이 다시 새 커밋을 만들어 바퀴마다 검사가 도는 일을 막음(12/25 11:34 고침)
     try:
@@ -320,13 +415,14 @@ def start(cfg, st, me=T.ME):
     if hs and last.get('hash') == hs:
         T.jdump({**last, 'sha': sha}, os.path.join(WORK, 'last.json'))
         st['gate'] = '화면 코드 그대로 — 검사 없음' + (f" · 지난번 {last.get('msg', '')}" if last.get('msg') else '')
+        pr_start(me, st) if (last.get('ok_once') or T.jload(os.path.join(WORK, 'result.json'), {}).get('ok')) else None
         return
     if not shutil.which('node') or not npm():
         st['gate'] = 'node 없음 — Actions가 검사'
         return
     r = subprocess.run([PY, 'core/tools/claim.py', 'take', f'gate-home-{sha[:8]}', '--by', me, '--ttl', str(TTL_MIN)], cwd=HUB, capture_output=True,
                        timeout=180, creationflags=NOWIN, env=dict(os.environ, PYTHONUTF8='1'))
-    T.jdump({'sha': sha, 'hash': hs, 'msg': f"{dt.datetime.now(T.KST):%H:%M} {sha[:8]} 시작"}, os.path.join(WORK, 'last.json'))
+    T.jdump({'sha': sha, 'hash': hs, 'msg': f"{dt.datetime.now(T.KST):%H:%M} {sha[:8]} 시작", 'ok_once': last.get('ok_once')}, os.path.join(WORK, 'last.json'))
     if r.returncode:
         st['gate'] = '다른 PC가 검사 중'
         return
@@ -340,3 +436,5 @@ def start(cfg, st, me=T.ME):
 if __name__ == '__main__':
     if len(sys.argv) > 3 and sys.argv[1] == 'run':
         run(sys.argv[2], sys.argv[3])
+    if len(sys.argv) > 4 and sys.argv[1] == 'pr':
+        run_pr(sys.argv[2], int(sys.argv[3]), sys.argv[4])

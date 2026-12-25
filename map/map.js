@@ -392,6 +392,24 @@ function ruleView(box) {
   <p class="cap">서로 다른 ${esc(nn.mem.vals?.find(v => /날 수/.test(v.n))?.v ?? '?')}일에 되풀이해 보이면 과거 자료로 시험하고, 통과하면 굳힙니다. 매일 밤 11시 30분에 다시 보고, 안 보이면 잊습니다. 사람이 써 넣은 연결은 ${M.long?.hand ?? 0}개입니다.</p><ul class="mu">${X.memuse.map(u => `<li class="${{ '답': 'a', '참고': 'r', '끊김': 'c', '없음': 'z' }[u[1]]}"><em>${mk[u[1]]}</em>${tagApp(u[0])}<span>${esc(u[2])}</span></li>`).join('')}</ul></section></div></div>`;
 }
 const weaks = () => Object.values(nn).flatMap(n => (n.weak || []).map(w => ({ n, t: w[0], fix: w[1], no: w[2] }))).sort((a, b) => a.no - b.no);
+/* 매크로 뷰: 판단의 맨 앞 단계. 글과 축은 모두 자료(X.macro)에서 온다 */
+function macroView(box) {
+  const M = X.macro, tag = M.live ? '' : `<mark>${M.axes.length ? '초안' : esc(M.tag)}</mark>`;
+  const li = ([n, q, d, w], i) => `<li class="${i || M.live ? '' : 'mk'}"><h3><em>${i + 1}</em>${esc(n)}${i ? '' : tag}</h3><p><b>${esc(q)}</b></p>${M.axes.length ? '' : `<p>${esc(d)}</p>`}<small>${esc(w)}</small></li>`;
+  const day = t => esc(t.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1년 $2월 $3일'));
+  const part = p => `<li class="${p.late ? 'late' : ''}">${p.p == null ? '<b class="pc no">안 냄</b><i class="pb0"></i>' : `<b class="pc">${p.p}%</b><i class="pb0"><u style="width:${p.p}%"></u></i>`}<span>${esc(p.t)}${p.late ? '<small>매주 점검이 밀렸습니다</small>' : ''}</span></li>`;
+  const axes = M.axes.length ? `<table class="mt ax"><thead><tr><th>방향 축</th><th>얼마나 믿나</th><th>이러면 틀린 것</th></tr></thead><tbody>${M.axes.map(a => { const w = a.wrong.find(x => x.hit == null) || a.wrong[0]; return `<tr><th><button data-axis="${esc(a.id)}">${esc(a.name)}</button><small>${esc(a.where)}</small></th><td><ul class="pp">${a.parts.map(part).join('')}</ul></td><td>${esc(w.if)}<small>${day(w.by)}까지 봅니다</small></td></tr>`; }).join('')}</tbody></table>`
+    : `<table class="mt"><thead><tr><th></th><th>지금까지</th><th>첫 판부터</th></tr></thead><tbody>${M.diff.map(([k, a, b]) => `<tr><th>${esc(k)}</th><td>${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</tbody></table>`;
+  const use = M.use.length ? `<h4>뷰를 쓰는 앱</h4><ul class="mu2">${M.use.map(([a, t]) => `<li><button data-go2="${goOf(a)}">${nm(a)}</button><span>${esc(t)}</span></li>`).join('')}</ul>` : '';
+  box.innerHTML = `<div class="mac${M.axes.length ? ' on' : ''}"><ol class="mf">${M.flow.map(li).join('')}</ol>
+  <div class="mb"><div class="mr"><i></i><p>${M.back.map(b => `<b>${esc(b)}</b>`).join('')}</p><small>${esc(M.backt)}</small></div><div class="mc"><h4>${esc(M.checkt)}</h4><ul>${M.check.map(([n, t, a]) => `<li><button data-go2="${goOf(a)}"><b>${esc(n)}</b><span>${esc(t)}</span></button></li>`).join('')}</ul></div></div>${M.bad ? '<p class="find"><b>방향 축을 읽지 못했습니다.</b> 원본을 확인하는 중입니다.</p>' : ''}${axes}${use}</div>`;
+}
+/* 축 하나의 자세한 내용 */
+function axisSheet(id) {
+  const a = X.macro.axes.find(x => x.id === id), dl = $('#sheet'); if (!a) return;
+  dl.innerHTML = `<div class="sh"><header><h2>${esc(a.name)}</h2><button data-close aria-label="닫기">닫기</button></header><p class="one">${esc(a.where)}</p><div class="shg"><div><h3>돈이 가는 곳</h3><p>${esc(a.money)}</p><h3>찾는 흔적</h3><p>${esc(a.traces)}</p></div><div class="io"><h3>이러면 틀린 것</h3><ul>${a.wrong.map(w => `<li><em class="${w.hit ? 'weak' : ''}">${w.hit == null ? '보는 중' : w.hit ? '틀림' : '넘김'}</em><span>${esc(w.if)} (${esc(w.by)}까지)</span></li>`).join('')}</ul>${a.parts.filter(p => p.p == null).map(p => `<h3>확률을 내지 않은 것</h3><p>${esc(p.t)}. ${esc(p.why)}</p>`).join('')}<h3>마지막 점검</h3><p>${esc(a.parts.map(p => p.at).sort()[0])}</p></div></div></div>`;
+  dl.showModal();
+}
 function holeView(box) {
   const h1 = `<ol class="holeL">${D.holes.map(h => `<li><i class="hz">끊${h.no}</i><div><b>${esc(h.t)}</b><small>${esc(h.from)} → ${esc(h.app)}</small></div><p>${esc(h.why)}</p><p class="fx">${esc(h.fix)}</p></li>`).join('')}</ol>`;
   const h2 = `<ol class="holeL wk">${weaks().map(w => `<li><i class="hz">약${w.no}</i><div>${tagApp(w.n.id)}</div><p>${esc(w.t)}</p><p class="fx">${esc(w.fix)}</p></li>`).join('')}</ol>`;
@@ -476,7 +494,7 @@ function spread(box) { // 문제가 난 곳의 자료를 곧바로 받아 쓰는
 window.MAPLIVE = (h, off) => { cut = !!off; take(h !== undefined ? h : hp); if (live()) { const m = $('#map'), y = m.scrollTop; render(); m.scrollTop = y; } else warn(); };
 const lost = X.edges.filter(e => e.r !== '끊김' && e.st !== 'ok').length, unk = lost ? ['maybe', 'q'] : [];
 let state = { view: 'now', app: null, line: null, seg: 0 };
-const VIEWS = [['now', '지금'], ['loop', '한 바퀴'], ['way', '자료 길'], ['life', '정보의 일생'], ['acct', '앱'], ['sched', '판단'], ['rule', '규칙과 기억'], ['hole', '끊긴 곳'], ['more', '더 보기']];
+const VIEWS = [['now', '지금'], ...(X.macro ? [['macro', '매크로 뷰']] : []), ['loop', '한 바퀴'], ['way', '자료 길'], ['life', '정보의 일생'], ['acct', '앱'], ['sched', '판단'], ['rule', '규칙'], ['hole', '끊긴 곳'], ['more', '더 보기']];
 function render() {
   const W = innerWidth, H = innerHeight;
   mode = W < 600 ? 'p' : W / H < 1.12 ? 'v' : 'h';
@@ -502,8 +520,9 @@ function render() {
     say(!fresh ? (cut ? '<span class="red">연결이 끊겨 지금 상태를 알 수 없습니다</span>' : hp ? `<span class="red">${hm(hp.at)} 뒤로 갱신이 멈췄습니다</span>` : '고장 감시 상태를 받지 못했습니다') : b || l ? [sv && (sv.lv === '급함' ? '<span class="red">서버 문제</span>' : '서버 문제'), b && `<span class="red">고장 ${b}곳</span>`, l && `늦음 ${l}곳`].filter(Boolean).join(', ') : IS.some(x => x.lv !== '지켜봄') ? `문제 ${IS.filter(x => x.lv !== '지켜봄').length}건` : un ? `확인한 ${Object.keys(nn).length - un}곳은 정상입니다` : '모두 정상입니다',
       `${ys ? `<b>석스님이 하실 일 ${ys}가지.</b> ` : ''}${fresh ? `${hm(hp.at)}에 확인했습니다. 1분마다 스스로 바뀌고, 칸의 시각은 마지막으로 돈 때입니다.${un ? ` 상태를 받지 못한 곳 ${un}곳.` : ''}` : '고장이 없다는 뜻이 아닙니다. 다시 받아지면 저절로 바뀝니다.'}${old() > 2 ? ` <b>노선도의 다른 화면은 ${hm(X.built)} 내용입니다.</b>` : ''}`);
     key([]); map.className = 'txt'; nowView(map);
+  } else if (state.view === 'macro') { say(esc(X.macro.h1), esc(X.macro.axes.length ? X.macro.line : X.macro.sub)); html(macroView);
   } else if (state.view === 'loop') {
-    say(`판단은 매일, 고친 로직은 ${D.test.live}개`, `금융 앱 ${A.length}개가 자료를 읽고, 판단하고, 스스로 고치는 길입니다.${D.test.live ? '' : ' 빈 길은 아직 지나간 것이 없는 곳입니다.'}${lost ? ` <b>확인 못 한 연결 ${lost}곳.</b>` : ''}`);
+    say(`판단은 매일, 고친 로직은 ${D.test.live}개`, `금융 앱 ${A.length}개가 자료를 읽고, 판단하고, 스스로 고칩니다.${D.test.live ? '' : ' 빈 길은 아직 지나간 것이 없습니다.'}${X.macro && !X.macro.live ? ` 맨 앞의 매크로 뷰는 ${X.macro.axes.length ? '초안' : '만드는 중'}입니다.` : ''}${lost ? ` <b>확인 못 한 연결 ${lost}곳.</b>` : ''}`);
     key(['stop', 'fix', ...unk]);
     if (mode !== 'h') more.innerHTML = `<div class="holes">${holes(mode === 'v' ? 2 : 6)}</div>`;
     loop(map, f);
@@ -530,7 +549,7 @@ function render() {
 const hash = () => state.app != null ? 'a' + A[state.app].no : state.line != null ? 'l' + (state.line + 1) : state.view + (state.seg ? state.seg : '');
 document.addEventListener('click', e => {
   if (e.target.id === 'sheet') return e.target.close();
-  const b = e.target.closest('button,tr[data-app]'); if (!b) return; const d = b.dataset, dl = $('#sheet');
+  const b = e.target.closest('button,tr[data-app]'); if (!b) return; const d = b.dataset, dl = $('#sheet'); if (d.axis) return axisSheet(d.axis);
   if ('close' in d) return dl.close();
   if ('deep' in d) return sheet(A[state.app]);
   if ('home' in d) state = { view: 'acct', app: null, line: null, seg: 0 };

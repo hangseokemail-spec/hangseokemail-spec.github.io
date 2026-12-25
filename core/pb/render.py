@@ -21,6 +21,12 @@ def day(d):
     return f'{d.month}월 {d.day}일({"월화수목금토일"[d.weekday()]})'
 
 
+def late(nq):
+    """새 분기 실적이 나왔지만 답은 앞 분기로 낸 회사. nq = [나온 날, 계산한 마지막 분기 말일]"""
+    d, e = ([int(v) for v in x.split('-')] for x in nq)
+    return f'{d[1]}월 {d[2]}일에 새 분기 실적이 나왔지만 이 답에는 아직 들어 있지 않습니다. {e[1]}월까지의 실적으로 계산한 답입니다.'
+
+
 EST = '주식 수가 자료마다 달라 추정한 값으로 계산했습니다. 답과 가격도 추정입니다.'
 
 
@@ -144,6 +150,8 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
     L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"], on))}</b>', *([esc(today(on))] if on else []), *map(esc, strength(way, bool(r) and r['rate'] > r['base'])), *([council.TRIM] if d['kind'] == 'holder' and c['pick'] == 'trim' and d['lead'] == 'fundamental' else []), esc(c['line'])]
     if (signals.get('fundamental') or {}).get('est') and 'fundamental' in d['used']:
         L += ['', EST]
+    if (signals.get('fundamental') or {}).get('nq') and 'fundamental' in d['used']:
+        L += ['', late(signals['fundamental']['nq'])]
     if subject.get('outside') and d['kind'] == 'entry':
         L += ['', 'S&P 500에 없는 회사라 순위와 추천에는 나오지 않습니다.']
     if ahead:
@@ -217,6 +225,8 @@ def single(subject, engine, s, r, kinds):
     L = [head, '', f'<b>{esc(v["label"])}</b>', esc(v['line']), '']
     if s.get('est'):
         L += [EST, '']
+    if s.get('nq'):
+        L += [late(s['nq']), '']
     if r.get('shape'):   # 차트의 모양만 말한다. 사라거나 가져가라는 말로 읽힐 줄은 넣지 않는다
         L.append(f'⚠️ {esc(s["reason"])}')
     for k in [] if r.get('shape') else kinds:

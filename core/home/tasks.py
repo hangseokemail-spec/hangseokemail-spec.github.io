@@ -245,10 +245,12 @@ def push_files(files, msg, drop=(), append=None, url=None, repo=None, branch='ma
             if i:
                 time.sleep(random.uniform(0.5, 2.5) * min(i, 4))
             rc, _, why = g(repo, 'fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', f'+refs/heads/{branch}:{ref}', env=env)
-            if rc:
+            fresh = bool(rc) and branch != 'main' and "couldn't find remote ref" in why   # 처음 쓰는 기계 갈래(home-run 등) — 빈 나무에서 시작(작게)
+            if rc and not fresh:
                 continue
-            tip = g(repo, 'rev-parse', ref)[1].decode().strip()
-            has = lambda p: bool(g(repo, 'ls-tree', '-z', tip, '--', p)[1])
+            rc = 0
+            tip = None if fresh else g(repo, 'rev-parse', ref)[1].decode().strip()
+            has = lambda p: bool(tip) and bool(g(repo, 'ls-tree', '-z', tip, '--', p)[1])
             dup = bool(unless) and has(unless)
             put = {} if dup else dict(files)
             for p, b in ({} if dup else append or {}).items():
@@ -262,13 +264,13 @@ def push_files(files, msg, drop=(), append=None, url=None, repo=None, branch='ma
             for p, b in put.items():
                 rc, sha, why = g(repo, 'hash-object', '-w', '--stdin', data=b)
                 lines += b'100644 ' + sha.strip() + b'\t' + p.encode() + b'\0'
-            if g(repo, 'read-tree', tip, env=env)[0] or g(repo, 'update-index', '-z', '--index-info', data=lines, env=env)[0]:
+            if g(repo, 'read-tree', *([tip] if tip else ['--empty']), env=env)[0] or g(repo, 'update-index', '-z', '--index-info', data=lines, env=env)[0]:
                 why = '색인 실패'
                 continue
             tree = g(repo, 'write-tree', '--missing-ok', env=env)[1].decode().strip()
-            if tree == g(repo, 'rev-parse', tip + '^{tree}')[1].decode().strip():
+            if tip and tree == g(repo, 'rev-parse', tip + '^{tree}')[1].decode().strip():
                 return 'dup' if dup else 'ok'
-            rc, c, why = g(repo, 'commit-tree', tree, '-p', tip, '-F', '-', data=msg.encode(), env=env)
+            rc, c, why = g(repo, 'commit-tree', tree, *(['-p', tip] if tip else []), '-F', '-', data=msg.encode(), env=env)
             if rc:
                 continue
             rc, _, why = g(repo, 'push', '-q', 'origin', f'{c.decode().strip()}:refs/heads/{branch}', env=env)
@@ -280,6 +282,38 @@ def push_files(files, msg, drop=(), append=None, url=None, repo=None, branch='ma
         for p in (idx, idx + '.lock'):
             if os.path.exists(p):
                 os.remove(p)
+
+
+HR = 'home-run'     # 넘김 표시·선점·끝 표시만 담는 기계 갈래(12/25 — main 커밋 몰림을 없애려고). main과 나무를 나누지 않아 작음
+
+
+def branch_files(prefixes, branch=HR, url=None, repo=None, timeout=40):
+    """그 갈래 끝의 prefixes 아래 파일 {경로: bytes}. 못 받으면 None(갈래가 아직 없으면 {})."""
+    repo = repo or os.path.join(BASE, 'push.git')
+    if not os.path.isdir(repo):
+        os.makedirs(repo, exist_ok=True)
+        g(repo, 'init', '-q', '--bare')
+    url = url or g(HUB, 'remote', 'get-url', 'origin')[1].decode().strip()
+    g(repo, 'config', 'remote.origin.url', url)
+    ref = f'refs/seoks/view-{branch}'
+    rc, _, why = g(repo, 'fetch', '-q', '--depth', '1', 'origin', f'+refs/heads/{branch}:{ref}', timeout=timeout, env={'GIT_TERMINAL_PROMPT': '0'})
+    if rc:
+        return {} if "couldn't find remote ref" in why else None
+    rc, o, _ = g(repo, 'ls-tree', '-r', '-z', ref, '--', *prefixes)
+    ents = [(e.split(b'\t', 1)[1].decode(), e.split(b'\t', 1)[0].split()[2]) for e in o.split(b'\0') if b'\t' in e]
+    if not ents:
+        return {}
+    rc, raw, _ = g(repo, 'cat-file', '--batch', data=b''.join(sha + b'\n' for _, sha in ents))   # 한 번에(윈도우에서 파일마다 git을 띄우면 느림)
+    out, i = {}, 0
+    for p, sha in ents:
+        j = raw.index(b'\n', i)
+        head = raw[i:j].split()
+        if len(head) < 3:
+            break
+        n = int(head[2])
+        out[p] = raw[j + 1:j + 1 + n]
+        i = j + 1 + n + 1
+    return out
 
 
 # ───────────── 뒤에서 도는 몫 ─────────────

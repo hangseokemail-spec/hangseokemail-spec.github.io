@@ -53,6 +53,7 @@ permissions:
   actions: write
   issues: write
   pull-requests: write
+  statuses: read      # 집 PC가 남긴 PR 검사 상태(screen-gate/home)
 concurrency:
   # 줍기는 푸시와 한 줄로 선다(같은 앱을 둘이 재지 않게)
   group: screen-gate-${{ github.event_name == 'pull_request' && github.ref || github.event.schedule == '7,22,37,52 * * * *' && 'push' || github.event_name }}
@@ -77,8 +78,10 @@ jobs:
       - id: p
         env:
           ALLOW: ${{ inputs.allow }}
+          GH_TOKEN: ${{ github.token }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [ -n "$ALLOW" ]; then a='[]'; elif [ "$WATCH" = true ]; then a=$(python3 core/ui/gate/hold.py hash | python3 -c 'import json,sys; print(json.dumps(list(json.load(sys.stdin))))'); else t=$(python3 core/ui/gate/turn.py "$([ "$RESCUE" = true ] && echo rescue || echo "$GITHUB_EVENT_NAME")" --ledger "$RUNNER_TEMP/led"); echo "$t"; a=$(echo "$t" | tail -1); fi
+          if [ -n "$ALLOW" ]; then a='[]'; elif [ "$WATCH" = true ]; then a=$(python3 core/ui/gate/hold.py hash | python3 -c 'import json,sys; print(json.dumps(list(json.load(sys.stdin))))'); else t=$(python3 core/ui/gate/turn.py "$([ "$RESCUE" = true ] && echo rescue || echo "$GITHUB_EVENT_NAME")" --ledger "$RUNNER_TEMP/led") || { echo "$t"; exit 1; }; echo "$t"; a=$(echo "$t" | tail -1); fi
           echo "검사할 앱: $a"; echo "apps=$a" >> "$GITHUB_OUTPUT"; echo "watch=$WATCH" >> "$GITHUB_OUTPUT"
   # 앱마다 따로 돈다: 한 앱의 여섯 조각이 끝나면 다른 앱을 기다리지 않고 장부에 적고 내보낸다
   app:
