@@ -16,7 +16,7 @@ process.env.ST=9;const run=require('./play');run({width:440,height:956},async({p
   ok('불버섯을 삼킨다',await till("X.foes[0].bel?.kind=='fmush'",2)>=0);await step(.5);await E(()=>__g.X.foes[0].take(20,Math.PI,5,3));ok('세게 치면 뱉는다',await till("!X.foes[0].bel&&X.foes[1].on",.5)>=0);
   await E(()=>{const[n,b]=__g.X.foes;b.pos.copy(n.pos).x+=1.5;n.eT=-99;n.t=0});ok('배고프면 스스로 불버섯을 먹는다',await till("X.foes[0].bel",9)>=0);await E(()=>__g.X.foes[0].take(9999,0,3,3));ok('배 속에 있던 버섯도 함께 풀려난다',await till("X.foes.every(f=>!f.on||f.kind=='x')",.5)>=0);await step(3);ok('풀려난 몬스터가 화면에서 사라진다',await E(()=>__g.X.foes.length)==0||await till("!X.foes.length",3)>=0);
  }else ok('졸개를 따로 세우는 길',false,'__g.Mob 없음');
- await fresh(93.9);ok('구르는 이끼 알이 나온다',await till("X.props.some(o=>o.r==1&&o.strike)",14)>=0);await E(()=>{const{X}=__g;X.props.find(o=>o.r==1&&o.strike).strike()});ok('치면 되굴러 간다',await till("G.reflect>0",.2)>=0);await step(4);ok('구른 알이 치워진다',await E(()=>!__g.X.props.some(o=>o.r==1&&o.strike&&o.p.z>99)));
+ await fresh(93.9);ok('구르는 이끼 알이 나온다',await till("X.props.some(o=>o.r==1.05&&o.on)",14)>=0);await E(()=>{const{X}=__g;X.props.find(o=>o.r==1.05&&o.on).strike()});ok('치면 되굴러 간다',await till("X.props.every(o=>o.r!=1.05||!o.on)",.1)>=0);await step(4);ok('구른 알이 치워진다',await E(()=>!__g.X.props.some(o=>o.r==1.05&&o.strike&&o.p.z>99)));
  await fresh(62.5);ok('갓을 밟으면 끝까지 튀어 간다',await till("X.me.pos.z<-84&&(X.me.y||0)<.05",9,"g.inp.x=0;g.inp.y=G.t>0&&X.me.pos.z>-67?-1:0;")>=0,await E(()=>(-__g.X.me.pos.z).toFixed(1)));
  await fresh(105);await E(()=>{__g.G.zone=2});const t=await till("X.me.pos.z<-123",16,"g.inp.x=Math.max(-.7,Math.min(.7,g.cx(X.me.pos.z-2)-X.me.pos.x));g.inp.y=-1;");ok('늪 방울은 치지 않아도 열린다',t>0,t+'초');await E(()=>{__g.inp.x=__g.inp.y=0});
  // 보스

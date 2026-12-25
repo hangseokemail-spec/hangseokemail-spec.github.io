@@ -26,12 +26,14 @@ h=fb(5,1);f=fb(40,2,4);m=ss(.50,.60,fb(6,3)+.10*(f-.5));w=ss(.36,.30,h)*(1-m);H=
 c=mix(np.broadcast_to(C('#5f4c38'),(S,S,3)),C('#8a7355'),f);c=mix(c,C('#443628'),ss(.55,.3,h)*.7);g=mix(np.broadcast_to(C('#4e7434'),(S,S,3)),C('#8fae4c'),fb(70,5,3));c=mix(c,g,m)
 # 조약돌
 P=np.zeros((S,S),np.float32);yy,xx=np.mgrid[0:S,0:S]
-for i in range(120):
+for i in range(64):
     x,y,a,r=R.uniform(30,S-30),R.uniform(30,S-30),R.uniform(0,3.1),R.uniform(7,20)
     if m[int(y),int(x)]>.4 or w[int(y),int(x)]>.5:continue
     s=slice(max(0,int(y-26)),int(y+26)),slice(max(0,int(x-26)),int(x+26));u=(xx[s]-x)*np.cos(a)+(yy[s]-y)*np.sin(a);v=-(xx[s]-x)*np.sin(a)+(yy[s]-y)*np.cos(a);q=np.clip(1-(u/r)**2-(v/(r*.7))**2,0,1)**.5;P[s]=np.maximum(P[s],q*r*.55);c[s]=mix(c[s],C(['#9aa08e','#857f70','#b0a98f'][i%3]),ss(0,.25,q))
 H=H+P;ao=np.clip((H-gf(H,14))*.045+1,.55,1.2);c=c*(light(H,.16)*ao)[...,None]
 sky=ss(.35,.8,fb(4,8,3));c=mix(c,C('#38564e')*(1.0+.7*sky[...,None]),w*.80);c=c+(ss(.72,.95,fb(9,12,3))*w*60)[...,None]
+# 발밑이 어지럽지 않게 얼룩의 세기를 눌러 졸개와 예고가 먼저 보이게 한다
+c=c*.66+np.array([104,102,62],np.float32)*.34
 im=leaves(Image.fromarray(np.clip(c,0,255).astype(np.uint8)),30,[(150,108,58),(128,140,66),(176,140,74),(96,122,60)],3);im=half(im);im.save(out+'/t_swamp.webp',quality=80,method=6)
 # 늪가: 폭신한 이끼와 클로버
 h=fb(7,21);f=fb(60,22,4);n=fb(120,23,2);H=h*22+f*12+n*7;c=mix(np.broadcast_to(C('#355a2c'),(S,S,3)),C('#7ba446'),ss(.3,.75,f*.6+h*.5));c=mix(c,C('#b5c863'),ss(.62,.82,n)*.55);c=mix(c,C('#4a3a28'),ss(.30,.2,h)*.8);c=c*(light(H,.15)*np.clip((H-gf(H,16))*.04+1,.5,1.25))[...,None]

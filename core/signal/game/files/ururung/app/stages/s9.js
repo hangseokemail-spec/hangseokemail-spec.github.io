@@ -1,31 +1,26 @@
 // 9번 스테이지 「버섯 늪」: 안개 낀 물가 → 등불버섯 숲 → 꿀꺽의 늪. 냠냠이에게 버섯을 날려 먹여 그 힘을 거꾸로 쓴다
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,inp} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim,BC,BR} from '../level.js';import {say,shout,num,hurt,shake,hit} from '../combat.js';import {mkDrop} from '../mobs.js';import {blast,lineSoon} from '../brains.js';import {rockFall} from '../boss.js';import {T} from '../fx.js';import {paint} from './s7.js';
+import {G,X,V,rnd,clamp,dirTo,fwd,inp} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim,BC,BR} from '../level.js';import {say,shout,num,hurt,shake,hit} from '../combat.js';import {mkDrop} from '../mobs.js';import {blast} from '../brains.js';import {roll} from '../hazards.js';import {T} from '../fx.js';import {paint} from './s7.js';
 import {DF,snd,puffFire,ooze,dry,kitReset,kitUpd,icePath} from './s9kit.js';import {Boss} from './s9boss.js';
 const lv=(a,b,c)=>[a,b,c][DF()];
 // ---------- 장치 ----------
 const HOP=[66,70.6,75.2,79.8],LAND=84.5,PAD=[[17.2,-1],[24.4,1],[96,1],[103,-1]],BUB=[[111,1,1.25],[115.5,1,1.25],[120,3,1.7]],SEEP=[[31.5,-1],[34,1],[36.5,-1],[39,1],[41.5,-1]];
-const w0=.55;let ride=null,hz=0,hn=0,bubs=[],stuck=0;
+const w0=.55;let ride=null,hn=0,bubs=[],stuck=0;
 // 하늘에서 떨어지는 홀씨주머니
 const pod=()=>{const l=[[new THREE.SphereGeometry(.62,12,9).scale(1,1.1,1),'#e8d29a'],[new THREE.ConeGeometry(.4,.5,9).translate(0,.75,0),'#7a9a3a']];for(let i=0;i<9;i++){const a=i*2.4,y=-.45+i*.1,r=Math.sqrt(Math.max(.05,.4-y*y))*.98;l.push([new THREE.SphereGeometry(.13,6,5).translate(Math.cos(a)*r,y,Math.sin(a)*r),'#d05a3a'])}return paint(l)};
 let podSrc,rollSrc;const podLook=()=>(podSrc||=pod()).clone();
-const drop=c=>rockFall(c,1.6,1.25,podLook,'#d8e08a');
-// 구르는 이끼 알. 치면 되굴러가 몬스터를 친다
-const moss=()=>{const g=new THREE.IcosahedronGeometry(1,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.06*Math.sin(x*9+y*4)*Math.sin(z*8-y*5);p.setXYZ(i,x*k,y*k,z*k)}g.setAttribute('normal',g.attributes.position.clone());g.normalizeNormals();const l=[[g,'#6f9a3c']];for(let i=0;i<14;i++){const y=1-2*(i+.5)/14,r=Math.sqrt(1-y*y),a=i*2.4,q=new THREE.SphereGeometry(i%3?.2:.3,8,6).scale(1,1,.35);q.lookAt(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));q.translate(Math.cos(a)*r*.98,y*.98,Math.sin(a)*r*.98);l.push([q,i%3?'#fff0c8':'#e0532e'])}return paint(l)};
-function roll(x,za,zb){const w=X.fx.warn('line',V(x,0,za),0,2.1,Math.abs(zb-za),1.25);S.warn();let t=0,m=null,o=null,v=9.5,rot=0;const end=()=>{for(const e of w)e.kill=1;if(m)X.scene.remove(m);X.props=X.props.filter(q=>q!==o)};
- X.haz.push({t:20,foe:1,run(dt){t+=dt;if(t<.8)return false;if(!m){m=(rollSrc||=moss()).clone();m.castShadow=true;m.position.set(x,1,za-1.5);X.scene.add(m);o={p:m.position,r:1,strike:()=>{if(v<0)return;v=-15;G.reflect++;S.jar();S.heavy(.6);snd.poong(0);num(V(x,2.8,m.position.z),'되굴렸다!','#7ff5ea',1.35);X.fx.star(V(x,1,m.position.z),2.6,'#7ff5ea',.18)}};X.props.push(o)}
-  if(t<1.25&&v>0){m.position.z=za-1.5+Math.sin(t*30)*.05;return false}m.position.z+=v*dt;rot+=v*dt;m.rotation.x=rot;m.position.y=1+Math.abs(Math.sin(rot*.5))*.14;if(Math.random()<.5)X.fx.dust(V(x,0,m.position.z),2,.6);const me=X.me;
-  if(v>0&&Math.hypot(me.pos.x-x,me.pos.z-m.position.z)<1.3&&(me.y||0)<1.5)hurt(m.position);
-  for(const f of X.foes)if(f.on&&f!==X.boss&&(v<0||f.kind!='nyam')&&f.roT!==o&&Math.hypot(f.pos.x-x,f.pos.z-m.position.z)<1.1+f.r){if(v>0&&!f.sz)continue;f.roT=v<0?o:null;if(v<0||G.t-(f.rT2??-9)>1){f.rT2=G.t;hit(f,v<0?34:8,{up:v<0?9:5,kb:6,from:V(x,0,m.position.z-Math.sign(v)*1),color:'#d8f08a',big:v<0})}}
-  if(v>0?m.position.z>zb:m.position.z<za-2){X.fx.rocks(m.position,8,'#7fa84a',5,.22);snd.poong(0);end();return true}return false},kill:end})}
-// 땅버섯이 늘어선 줄에서 불이 솟는다
-const jet=(z,side)=>{const w=hw(z)-.2,x=cx(z);lineSoon(V(x-side*w,0,z),side*Math.PI/2,w*2,1.7,1.25,{n:5,gap:.09,foes:22,draw:c=>puffFire(c,1.3)})};
-// 싸움터마다 피할 것이 다르다: 떨어지는 것, 솟는 불, 구르는 것, 스며 나오는 독
-function hazard(i){const me=X.me,z=ZN[i],mid=-(z.a+z.b)/2;hn++;
- if(i==0){const n=lv(1,2,3);for(let k=0;k<n;k++){const c=me.pos.clone();c.y=0;if(k)c.add(fwd(rnd(0,6.28),rnd(3,4.6)));lim(c,1.2);X.haz.push({t:.01+k*.3,foe:1,f(){if(G.phase=='fight')drop(c)}})}return lv(4.4,3.4,2.8)}
- if(i==1){const L=[-z.a-3.2,mid+1.6,mid-3,-z.b+2.4],k=hn%4;jet(L[k],hn%2?1:-1);if(DF()==2)X.haz.push({t:.55,foe:1,f(){if(G.phase=='fight')jet(L[(k+2)%4],hn%2?-1:1)}});return lv(5,3.8,3.2)}
- if(i==2){const c=cx(mid),a=[-3.7,0,3.7],k=hn%3;roll(c+a[k],-z.b+.4,-z.a+.6);if(DF()==2&&hn%2)roll(c+a[(k+1)%3],-z.b+.4,-z.a+.6);return lv(5.6,4.4,3.8)}
- const n=lv(1,2,3);for(let k=0;k<n;k++){const c=me.pos.clone();c.y=0;if(k)c.add(fwd(rnd(0,6.28),rnd(4,5.4)));lim(c,1);const r=k?1.9:1.7;if(dry(c,r))ooze(c,r,1.2,lv(3,4.2,5))}return lv(4.6,3.6,3)}
+// 구르는 이끼 알
+const moss=()=>{const g=new THREE.IcosahedronGeometry(1,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.06*Math.sin(x*9+y*4)*Math.sin(z*8-y*5);p.setXYZ(i,x*k,y*k,z*k)}g.setAttribute('normal',g.attributes.position.clone());g.normalizeNormals();const l=[[g,'#6f9a3c']];for(let i=0;i<14;i++){const y=1-2*(i+.5)/14,r=Math.sqrt(1-y*y),a=i*2.4,q=new THREE.SphereGeometry(i%3?.2:.3,8,6).scale(1,1,.35);q.lookAt(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));q.translate(Math.cos(a)*r*.98,y*.98,Math.sin(a)*r*.98);l.push([q,i%3?'#fff0c8':'#e0532e'])}return paint(l)},mossLook=()=>(rollSrc||=moss()).clone();
+// 땅버섯이 늘어선 줄에서 불이 옆으로 이어 솟는다
+function jet(z,side,T=1.2){const w=hw(z)-.2,x0=cx(z)-side*w,n=6,at=i=>x0+side*w*2*(i+.5)/n,W=X.fx.warn('line',V(x0,0,z),side*Math.PI/2,1.7,w*2,T);let t=0,i=0,done=new Set;
+ X.haz.push({t:99,foe:1,hz:1,run(dt){t+=dt;while(i<n&&t>T+i*.08){const c=V(at(i),0,z);puffFire(c,1.3);if(!i)S.fire(1);for(const f of X.foes)if(f.on&&!done.has(f)&&f.pos.distanceTo(c)<1+f.r){done.add(f);hit(f,22,{up:8,kb:3,from:c,color:'#ff9a4a'})}i++}
+  if(t>T){const p=X.me.pos,k=Math.floor((p.x-x0)*side/(w*2)*n);if(Math.abs(p.z-z)<.95&&k>=0&&k<i&&t<T+k*.08+.35&&(X.me.y||0)<1.6)hurt(V(at(k),0,z))}return t>T+n*.08+.35},kill(){for(const e of W)e.kill=1},hot:p=>t>T-.01&&Math.abs(p.z-z)<1.2})}
+// 싸움터마다 피할 것이 다르다. 바탕이 때를 재어 부른다
+const Z=()=>ZN[Math.min(3,Math.max(0,G.zone))],mid=z=>-(z.a+z.b)/2;
+const podFall=['fall',{gap:3.6,r:1.6,T:1.2,look:podLook,col:'#d8e08a',foes:12}],
+ fire=(c,o)=>{const z=Z(),L=[-z.a-3.2,mid(z)+1.6,mid(z)-3,-z.b+2.4];jet(L[++hn%4],hn%2?1:-1,o.T)},
+ ball=(c,o)=>{const z=Z(),k=++hn%3,go=i=>roll(V(cx(mid(z))+[-3.7,0,3.7][i],0,-z.b+.4),0,{len:z.b-z.a+.4,w:2.1,sp:9.5,T:o.T??1.2,look:mossLook,col:'#7fa84a',foes:20,on:()=>snd.poong(0)});go(k);if(G.df==2&&hn%2)go((k+1)%3)},
+ seep=(c,o)=>{const r=o.r||1.7;if(dry(c,r))ooze(c,r,o.T??1.2,o.life||4.2)};
 // ---------- 꾸밈 ----------
 const reed=()=>{const l=[];for(let i=0;i<5;i++){const a=i*1.3,x=Math.cos(a)*.16,z=Math.sin(a)*.16,h=1.1+(i%3)*.32,t=(i-2)*.07;const s=new THREE.CylinderGeometry(.018,.03,h,4).translate(0,h/2,0).rotateZ(t).translate(x,0,z);l.push([s,'#6f8f3a']);l.push([new THREE.CylinderGeometry(.06,.06,.32,6).translate(0,h+.05,0).rotateZ(t).translate(x,0,z),i%2?'#7a4a26':'#8f5a2c']);const b=new THREE.ConeGeometry(.05,h*.95,3).scale(1,1,.3).translate(0,h*.47,0).rotateZ(-t*3.4+.12).rotateY(a).translate(x*1.6,0,z*1.6);l.push([b,'#88a848'])}return paint(l,{side:THREE.DoubleSide})};
 const lily=()=>{const l=[];const d=(x,z,r,a,c)=>l.push([new THREE.CircleGeometry(r,16,.25,5.8).rotateX(-Math.PI/2).rotateY(a).translate(x,.02,z),c],[new THREE.RingGeometry(r*.9,r,16,1,.25,5.8).rotateX(-Math.PI/2).rotateY(a).translate(x,.035,z),'#a8cc62']);d(0,0,.62,0,'#4f8a3c');d(.95,.35,.42,2,'#5f9a44');d(.2,.95,.36,4,'#46803a');for(let i=0;i<7;i++)l.push([new THREE.SphereGeometry(.11,6,5).scale(.62,1.5,.4).translate(0,.13,.1).rotateX(.5).rotateY(i*.9).translate(.05,.05,0),i%2?'#ffd7e2':'#fff2ee']);l.push([new THREE.SphereGeometry(.07,6,5).translate(.05,.14,0),'#ffd35a']);return paint(l,{side:THREE.DoubleSide})};
@@ -39,10 +34,10 @@ const pop=o=>{o.on=false;X.scene.remove(o.m);X.props=X.props.filter(q=>q!==o);co
 // 싸움터마다 빛이 다르다 [해, 둘레 빛, 안개]
 const MOOD=[[[1,1,1],[1,1,1],[1,1,1]],[[1.12,1.02,.78],[1.05,1.02,.86],[1.18,1.08,.80]],[[1.22,.86,.62],[1.12,.92,.80],[1.35,.92,.66]],[[.72,.98,1.25],[.80,1.0,1.18],[.80,1.05,1.35]],[[1.02,1.15,.62],[.95,1.12,.76],[1.15,1.45,.62]],[[1.05,1,1.02],[1,1,1.04],[1.05,.98,1.1]]];
 const ZN=[
- {a:13,b:28,w:5.6,n:'방울 물가',waves:[[['bmush',5,1.15,'front']],[['nyam',1,1.5,'back'],['bmush',4,1.15,'blob']],[['bmush',4,1.15,'ring'],['nyam',2,1.45,'sides']]]},
- {a:46,b:62,w:6,n:'불버섯 마당',waves:[[['fmush',5,1.2,'front']],[['nyam',1,1.5,'back'],['fmush',4,1.2,'blob'],['bmush',2,1.15,'sides']],[['nyam',2,1.45,'sides'],['fmush',4,1.2,'ring'],['bmush',2,1.15,'front']]],hard:[[['fmush',4,1.2,'front'],['imush',2,1.25,'back']],[['nyam',2,1.45,'sides'],['fmush',4,1.2,'blob'],['bmush',2,1.15,'back']],[['nyam',2,1.45,'sides'],['fmush',3,1.2,'ring'],['imush',2,1.25,'back']]],gift:1},
- {a:92,b:107,w:6,n:'등불버섯 숲',waves:[[['imush',4,1.25,'front']],[['nyam',1,1.5,'front'],['imush',4,1.25,'back']],[['imush',4,1.25,'ring'],['nyam',2,1.45,'back'],['bmush',2,1.15,'front']]],hard:[[['imush',3,1.25,'front'],['fmush',2,1.2,'sides']],[['nyam',2,1.5,'front'],['imush',3,1.25,'back']],[['imush',3,1.25,'ring'],['nyam',2,1.45,'back'],['fmush',2,1.2,'front']]]},
- {a:127,b:143,w:6.2,n:'초록 늪',waves:[[['nyam',2,1.45,'front'],['fmush',2,1.2,'sides'],['imush',2,1.25,'back']],[['bmush',5,1.2,'ring'],['nyam',1,1.6,'back'],['imush',2,1.25,'sides']],[['nyam',3,1.5,'back'],['fmush',2,1.2,'left'],['imush',2,1.25,'right'],['bmush',2,1.2,'front']]],gift:1}];
+ {a:13,b:28,w:5.6,n:'방울 물가',haz:[podFall,['fall',{...podFall[1],gap:5,n:2,hard:1}]],waves:[[['bmush',5,1.15,'front']],[['nyam',1,1.5,'back'],['bmush',4,1.15,'blob']],[['bmush',4,1.15,'ring'],['nyam',2,1.45,'sides']]]},
+ {a:46,b:62,w:6,n:'불버섯 마당',haz:[[fire,{gap:3.8}],['fall',{...podFall[1],gap:6,hard:1}]],waves:[[['fmush',5,1.2,'front']],[['nyam',1,1.5,'back'],['fmush',4,1.2,'blob'],['bmush',2,1.15,'sides']],[['nyam',2,1.45,'sides'],['fmush',4,1.2,'ring'],['bmush',2,1.15,'front']]],hard:[[['fmush',4,1.2,'front'],['imush',2,1.25,'back']],[['nyam',2,1.45,'sides'],['fmush',4,1.2,'blob'],['bmush',2,1.15,'back']],[['nyam',2,1.45,'sides'],['fmush',3,1.2,'ring'],['imush',2,1.25,'back']]],gift:1},
+ {a:92,b:107,w:6,n:'등불버섯 숲',haz:[[ball,{gap:4.4}],[seep,{gap:6,r:1.6,hard:1}]],waves:[[['imush',4,1.25,'front']],[['nyam',1,1.5,'front'],['imush',4,1.25,'back']],[['imush',4,1.25,'ring'],['nyam',2,1.45,'back'],['bmush',2,1.15,'front']]],hard:[[['imush',3,1.25,'front'],['fmush',2,1.2,'sides']],[['nyam',2,1.5,'front'],['imush',3,1.25,'back']],[['imush',3,1.25,'ring'],['nyam',2,1.45,'back'],['fmush',2,1.2,'front']]]},
+ {a:127,b:143,w:6.2,n:'초록 늪',haz:[[seep,{gap:3.6,n:2,r:1.7}],[fire,{gap:6.5,hard:1}]],waves:[[['nyam',2,1.45,'front'],['fmush',2,1.2,'sides'],['imush',2,1.25,'back']],[['bmush',5,1.2,'ring'],['nyam',1,1.6,'back'],['imush',2,1.25,'sides']],[['nyam',3,1.5,'back'],['fmush',2,1.2,'left'],['imush',2,1.25,'right'],['bmush',2,1.2,'front']]],gift:1}];
 export default{no:9,name:'버섯 늪',bgm:'bgm5',files:['fmush','imush','bmush','nyam','shroomr','shroomb','stump','bcap','bulga','jar','gate'],par:300,cap:4,
  curve:u=>2.7*Math.sin(u/16+.5)+.8*Math.sin(u/6.7),door:155.5,spring:149,mid:88,midGate:false,springColor:0xa8ffd0,zones:ZN,
  jars:[[8,-1],[31,1],[43,-1],[64,1],[88.5,1],[89.2,-1],[124,1],[145.5,-1],[146.3,-1],[152,1]],
@@ -53,7 +48,8 @@ export default{no:9,name:'버섯 늪',bgm:'bgm5',files:['fmush','imush','bmush',
   W.rows(-12,90,2.9,(i,u,sd,a,b)=>{rd.push({u:u+a*2,x:cx(-u-a*2)+sd*(hw(-u-a*2)+1.3+b*1.7),y:-.65,s:.9+a*.6,r:b*6.3});if(i%2)ll.push({u:u+b*3,x:cx(-u)+sd*(hw(-u)+2.6+a*4.2),y:-w,s:.8+b*.7,r:a*6.3})});
   W.rows(6,88,11,(i,u,sd,a,b)=>{if((i+(sd>0))%2)ra.push({u:u+a*4,x:cx(-u)+sd*(hw(-u)+1.5+b*2),y:-1,s:.9+a*.4,r:.15*sd,tz:.42})});
   W.rows(89,156,4.3,(i,u,sd,a,b)=>{const x=cx(-u)+sd*(hw(-u)+1.7+b*2.8);if((i*2+(sd>0))%5==0)st.push({u:u+a*2,x,y:.35,s:1.1+a*.6,r:b*6.3});else{const s=.6+a*.85;bl.push({u:u+a*2,x,y:.35,s,r:b*6.3,tz:sd*(b-.4)*.16});gl.push([x,.35+s*2.6,-(u+a*2)])}if(i%3==0)big.push({u:u+b*3,x:cx(-u)+sd*(hw(-u)+6+a*3),y:.6,s:1.2+b*.6,r:a*6.3});bs.push({u:u+b*4,x:cx(-u-b*4)+sd*(hw(-u-b*4)+.35+a*.5),y:.02,s:.7+a*.8,r:b*6.3});if(i%2)sm.push({u:u+a*3.5,x:cx(-u-a*3.5)+sd*(hw(-u-a*3.5)+.6+b*.5),y:.1,s:.6+b*.7,r:a*6.3})});
-  W.round(16,(i,u,x,a,b)=>{const y=.1;if(i%4==1)st.push({u,x:x*1.06,y,s:1.5+a*.4,r:b*6.3});else if(i%2){big.push({u,x:x*1.12,y,s:1+a*.35,r:b*6.3,tz:-Math.sign(x)*.06})}else{bl.push({u,x:x*1.05,y,s:1.25+a*.5,r:b*6.3});gl.push([x*1.05,4,-u])}});
+  // 문 쪽 절반은 카메라와 영웅 사이라 낮은 것만 세운다
+  W.round(16,(i,u,x,a,b)=>{const y=.1;if(u<-BC.z+3){bs.push({u,x:x*1.03,y:0,s:.7+a*.4,r:b*6.3});return}if(i%4==1)st.push({u,x:x*1.06,y,s:1.5+a*.4,r:b*6.3});else if(i%2){big.push({u,x:x*1.12,y,s:1+a*.35,r:b*6.3,tz:-Math.sign(x)*.06})}else{bl.push({u,x:x*1.05,y,s:1.25+a*.5,r:b*6.3});gl.push([x*1.05,4,-u])}});
   for(const[k,z]of ZN.entries())if(k==1)for(const q of[z.a+3.2,54-1.6,57,z.b-2.4])for(const sd of[-1,1])vn.push({u:q,x:cx(-q)+sd*(hw(-q)-.05),y:0,s:1,r:sd});
   for(const[u,sd]of PAD)bc.push({u,x:cx(-u)+sd*(hw(-u)-.7),y:-.2,s:1,r:u});
   W.put('shroomr',5.4,big);W.put('shroomr',1.05,sm);W.put('shroomb',3,bl,{emissive:0x2a8a96,emissiveIntensity:.5});W.put('shroomb',.85,bs,{emissive:0x2a8a96,emissiveIntensity:.6});W.put('stump',2.1,st);W.put(reed(),1.75,rd);W.put(lily(),.26,ll);W.put(vent(),.62,vn);W.put('bcap',.95,bc);W.put(ray(),13,ra);W.glow(gl,0x7ff0ff);W.tufts(0x7fae4a,-16,300);
@@ -69,17 +65,16 @@ export default{no:9,name:'버섯 늪',bgm:'bgm5',files:['fmush','imush','bmush',
   for(const c of this.cp){const n=Math.abs(u-c.u)<42;c.g.visible=n;if(!n)continue;c.v+=(-c.sq*260-c.v*9)*dt;c.sq+=c.v*dt;c.g.scale.set(1-c.sq*.35,1+c.sq,1-c.sq*.35)}},
  kinds:['fmush','imush','bmush','nyam'],
  boss:()=>new Boss,bossName:['무엇이든 삼키는 먹보','꿀꺽'],bossSay:'입을 벌리면 통통버섯을 쳐서 넣어요',wonSay:'꿀꺽이 친구가 됐어요',
- reset(){kitReset();ride=null;hz=2.5;hn=0;bubs=[];stuck=0},
- enter(i){hz=[3,2.4,2.4,2.2][i];hn=0;if(i==0)say('통통버섯을 냠냠이에게 날려요! 먹으면 둥실 떠요',3.6);if(i==1)say('불버섯을 먹은 냠냠이는 불을 뿜어요! 세게 치면 퉤',3.4);if(i==2)say('굴러오는 이끼 알은 쳐서 돌려보내요',2.8);if(i==3)say('바닥에서 독이 스며 나와요! 풀빛 웅덩이는 피해요',3)},
+ reset(){kitReset();ride=null;hn=0;bubs=[];stuck=0},
+ enter(i){hn=0;if(i==0)say('통통버섯을 냠냠이에게 날려요! 먹으면 둥실 떠요',3.6);if(i==1)say('불버섯을 먹은 냠냠이는 불을 뿜어요! 세게 치면 퉤',3.4);if(i==2)say('굴러오는 이끼 알은 쳐서 돌려보내요',2.8);if(i==3)say('바닥에서 독이 스며 나와요! 풀빛 웅덩이는 피해요',3)},
  upd(dt){kitUpd(dt);const me=X.me;
-  if(G.phase=='fight'&&G.left>0&&X.foes.some(f=>f.on)&&(hz-=dt)<=0)hz=hazard(G.zone);
   // 싸움터 가장자리의 튀는 갓: 밀려온 몬스터가 높이 튄다
   if(G.phase=='fight')for(const[u,sd]of PAD){const x=cx(-u)+sd*(hw(-u)-.7);for(const f of X.foes)if(f.on&&f.sz&&!f.fly&&f.y<.2&&G.t-(f.pdT??-9)>1&&Math.hypot(f.v.x,f.v.z)>2&&Math.hypot(f.pos.x-x,f.pos.z+u)<1.1){f.pdT=G.t;f.vy=f.hvy?8:12;f.v.set(-sd*5,0,rnd(-2,2));f.dz=.5;f.unwarn();if(f.st=='aim')f.st='go';snd.boing(2);X.fx.ring(V(x,0,-u),2,'#7ff5d8',.35)}}
   if(ride)this.fly(dt)},
  // 갓에서 갓으로. 뜬 동안 왼쪽이나 오른쪽으로 밀면 그쪽 갓으로 간다
- fly(dt){const q=ride,me=X.me;q.t+=dt;if(me.st=='skill'||me.st=='ult'){ride=null;return}const k=clamp(q.t/.62,0,1);const sx=inp.x;if(q.i<HOP.length&&k<.75&&Math.abs(sx)>.3)q.sd=Math.sign(sx);const u=q.i<HOP.length?HOP[q.i]:LAND,tx=q.i<HOP.length?cx(-u)+q.sd*1.2:cx(-u);me.pos.z=-(q.u0+(u-q.u0)*k);q.x+=(tx-q.x)*Math.min(1,dt*7);me.pos.x=q.x;me.y=.5+Math.sin(k*Math.PI)*2.7;me.v.set(0,0,0);if(Math.random()<.6)X.fx.p(me.pos.x,me.y+.4,me.pos.z,0,0,0,.35,.4,'#b8ffe6');
+ fly(dt){const q=ride,me=X.me;q.t+=dt;if(me.st=='skill'||me.st=='ult'){ride=null;return}const k=clamp(q.t/.62,0,1);const sx=inp.x;if(q.i<HOP.length&&k<.75&&Math.abs(sx)>.3)q.sd=Math.sign(sx);const u=q.i<HOP.length?HOP[q.i]:LAND,tx=q.i<HOP.length?cx(-u)+q.sd*1.2:cx(-u);me.pos.z=-(q.u0+(u-q.u0)*k);q.x+=(tx-q.x)*Math.min(1,dt*7);me.pos.x=q.x;me.y=q.y0+(.5-q.y0)*k+Math.sin(k*Math.PI)*2.7;me.v.set(0,0,0);if(Math.random()<.6)X.fx.p(me.pos.x,me.y+.4,me.pos.z,0,0,0,.35,.4,'#b8ffe6');
   if(k<1)return;if(q.i<HOP.length)this.bounce(q.i,q.sd);else{ride=null;me.y=0;q.n==HOP.length&&(G.ult=Math.min(1,G.ult+.1));blast(me.pos.clone(),2.8,14,{up:8,kb:4,color:'#b8ffe6'})}},
- bounce(i,sd){const c=this.cp.find(q=>q.u==HOP[i]&&q.sd==sd),me=X.me;c.v=-9;snd.boing(i);S.count(i*2);X.fx.ring(c.g.position,2.2,'#7ff5d8',.35);num(V(me.pos.x,2.6,me.pos.z),['통!','통!!','토옹!','토오옹!'][i],'#b8ffe6',1.2+i*.15);ride={i:i+1,sd,t:0,u0:HOP[i],x:c.g.position.x,n:(ride?.n||0)+1}},
+ bounce(i,sd){const c=this.cp.find(q=>q.u==HOP[i]&&q.sd==sd),me=X.me;c.v=-9;snd.boing(i);S.count(i*2);X.fx.ring(c.g.position,2.2,'#7ff5d8',.35);num(V(me.pos.x,2.6,me.pos.z),['통!','통!!','토옹!','토오옹!'][i],'#b8ffe6',1.2+i*.15);ride={i:i+1,sd,t:0,u0:-me.pos.z,x:me.pos.x,y0:me.y||0,n:(ride?.n||0)+1}},
  walk(u,dt,once){const me=X.me;
   // 첫 길: 발 앞에서 독이 번갈아 스며 나온다
   for(const[i,[q,sd]]of SEEP.entries())if(i<lv(3,5,5)&&u>q-4.6&&u<q)once('sp'+i,()=>{if(!i)say('독이 스며 나와요! 마른 쪽으로 걸어요',2.6);ooze(V(cx(-q)+sd*1.25,0,-q),1.25,1.1,3)});
@@ -90,5 +85,5 @@ export default{no:9,name:'버섯 늪',bgm:'bgm5',files:['fmush','imush','bmush',
   let lo=-999;for(const o of bubs){if(!o.on)continue;o.t+=dt;o.h*=Math.exp(-dt*8);o.b.material.uniforms.t.value=G.t;o.b.material.uniforms.h.value=o.h;o.st.rotation.y+=dt*2;const k=Math.min(1,o.t*1.6);o.p.y=-o.R+(o.R*1.9)*k*k*(3-2*k)+Math.sin(G.t*2+o.u)*.08;o.b.scale.setScalar(o.R*(1+o.h*.16));if(Math.random()<.1)X.fx.p(o.p.x+rnd(-1,1),.1,o.p.z+rnd(-1,1),0,2,0,.5,.3,'#d8ffb0');if(lo<-900){lo=-(o.u-o.R-.2);if(u>o.u-o.R-1.2){if((stuck+=dt)>2.4){stuck=0;pop(o)}}else stuck=0}}
   if(bubs.length)G.lo=lo;
   if(u>this.mid+1)once('in',()=>shout('등불버섯 숲으로','#9ff0ff'))},
- warm(){ooze(V(-2,0,-4),1,.01,3);icePath(V(2,0,-4),0,4);drop(V(0,0,-7));roll(0,-9,4);puffFire(V(0,0,-5));const b=mkBub([6,1,1]);b.p.y=1}};
+ warm(){ooze(V(-2,0,-4),1,.01,3);icePath(V(2,0,-4),0,4);puffFire(V(0,0,-5));const b=mkBub([6,1,1]);b.p.y=1}};
 
