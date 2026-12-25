@@ -162,6 +162,11 @@ def on_basis(recs, d, ev, basis):
     return c / late, late
 
 
+def basis_of(src, demo=False):
+    """원천이 종가를 적는 방식. 지어낸 시세는 기준 종가를 그대로 옮겨 split. BASIS에 적지 않은 원천은 모름(None) — 짐작하지 않고, 분할·배당 뒤에 받은 값은 바꾸지 않는다"""
+    return 'split' if demo else BASIS.get(src)
+
+
 def same_px(a, c):
     """야후는 종가를 32비트 실수로 주고 풀은 소수 여섯째 자리까지 적는다(354.07 → 354.070007). 그렇게 적으면 똑같아지는 두 값인가"""
     return abs(a - c) < 5e-7 or round(struct.unpack('f', struct.pack('f', a))[0], 6) == round(c, 6)
@@ -578,7 +583,7 @@ def run(a):
         else:
             root = P.alt_root(src)
         alt, files = alt_closes(root, days[0]) if root else ({}, [])
-    basis, patch, unknown = 'split' if a.demo else BASIS[src], {}, {}
+    basis, patch, unknown = basis_of(src, a.demo), {}, {}
     for s in base:
         no = []
         if s in alt and (p := patch_of(base[s], alt[s], days, basis, no)):
