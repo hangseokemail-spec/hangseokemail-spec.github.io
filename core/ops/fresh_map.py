@@ -53,9 +53,10 @@ SPEC = {
     'alert':    [dict(n='매수·매도 알림 감시', j='wealth-trigger-watch', age_h=2), dict(n='산 이유 약정 상태', f='l:wealth/turn/pledge_state.json', k='at', age_h=3)],
     's_text':   [dict(n='회사별 큰 소식', f='l:share/news.json', k='made', age_h=26), dict(n='소식 AI 판단 멈춤', f='l:share/news.json', stop='feeds.judge.stop')],
     's_rep':    [dict(n='리포트 소화 묶음', j='digest-build', age_h=30), dict(n='리포트 받아 오기', j='report-sync', age_h=30)],
-    's_earn':   [dict(n='실적 발표 감시', j='earnings-watch', age_h=30)],
+    's_earn':   [dict(n='실적 녹취 모으기', j='earnings-collect', age_h=30), dict(n='실적 일정·숫자(핀허브)', j='fh-earnings', age_h=30)],
     's_px':     [dict(n='시세 풀 미국 종가', f='h:core/data/prices/status.json', k='daily.us.asof', want='us', due='07:05')],
     's_mac':    [dict(n='매크로판', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
+                 dict(n='시장 폭(종목 몇 %가 200일선 위)', f='h:core/series/us_breadth.json', k='data.@max', want='us', due='08:00'),
                  dict(n='원유 재고(EIA) 마지막 주', f='h:core/series/us_eia.json', k='last_week', age_h=13 * 24),
                  dict(n='하이일드 가산금리(풀)', pool='fred:BAMLH0A0HYM2', age_h=5 * 24),
                  dict(n='연결 고리 판정', f='h:core/thesis/lines_status.json', k='updated', age_h=4 * 24)],
@@ -105,6 +106,9 @@ def ts(v):
 
 def dig(d, key):
     for k in key.split('.'):
+        if k == '@max':   # 날짜를 열쇠로 쌓는 표 — 가장 늦은 열쇠
+            d = max(d) if isinstance(d, dict) and d else None
+            continue
         d = d.get(k) if isinstance(d, dict) else None
     return d
 
@@ -286,6 +290,22 @@ def lv_of(nid, state):
     return '오늘' if state in ('고장', '늦음') else '지켜봄'
 
 
+WATCHERS = {'cycle-watch': '금융 순환 점검', 'app-fresh': '앱 마감 지킴이', 'seat-lag': '자리 밀림 감시', 'fin-watch': '금융 아침 확인 마감',
+            'key-health': '키 상태', 'a-copy-check': 'B 넘김 지시문 대조', 'wealth-triggers': '산 이유 약정 감시', 'share-drill': '게시판 고장 연습',
+            'deploy-watch': '배포 감시', 'log-tail': '서버 로그 올리기'}
+
+
+def watcher_issues(hub, root, now):
+    """감시의 감시(12/25: 순환 점검이 세 번 연달아 실패하는 동안 아무도 몰랐다 — 실패를 보는 곳이 없었음). 2번 잇달아 실패하면 문제로."""
+    out = []
+    for j, nm in WATCHERS.items():
+        last, streak = job_state(root, hub, j)
+        if streak >= 2:
+            out.append(dict(key=f'watch-{j}', id='server', lv='오늘', by='Claude',
+                            what=f"감시 '{nm}'({j})가 {streak}번 잇달아 실패 — 이 감시가 보던 것은 지금 모름"))
+    return out
+
+
 def other_watchers(hub, now):
     """이미 있는 감시가 찾은 문제 → issues 줄(key·id·lv·what·by). 파일이 3시간 넘게 묵었으면 그 감시 자체를 문제로."""
     out = []
@@ -360,7 +380,7 @@ def main():
         if hp:
             os.makedirs(os.path.dirname(hp), exist_ok=True)
             prev = jload(hp, {}) or {}
-            issues, done = merge_issues(items, other_watchers(hub, now), prev, now)
+            issues, done = merge_issues(items, other_watchers(hub, now) + watcher_issues(hub, root, now), prev, now)
             tmp = hp + '.tmp'
             json.dump({'at': at, 'every_min': EVERY_MIN, 'src': 'core/ops/fresh_map.py',
                        'items': [{k: x[k] for k in ('id', 'state', 'day', 'ran', 'next', 'what')} for x in items],
