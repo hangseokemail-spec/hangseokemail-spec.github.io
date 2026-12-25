@@ -478,7 +478,7 @@ def recheck(L, now, apply=False, k=5):
         out.append(r)
     if apply:
         for frm, offs in gone.items():
-            put(L, frm, offs, now)
+            put(L, frm, offs, now, (load(home(L, 'out', f'{frm}.json')) or {}).get('today'))      # 거두기만 한다. 그날의 상태(today)는 보낸 이가 적은 대로 둔다
     d = {'rules': RULES, 'made': now, 'week': f'{week[0]}-W{week[1]:02d}', 'applied': apply, 'n': len(out), 'wrong': sum(r['res'] == '틀림' for r in out), 'items': out}
     write(home(L, 'recheck', f"{d['week']}.json"), d)
     return d

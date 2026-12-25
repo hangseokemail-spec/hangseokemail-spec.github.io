@@ -290,7 +290,9 @@ def test_recheck():
     d = N.recheck(L, NOW)
     res = {r['id']: r['res'] for r in d['items']}
     assert res == {'r:1': '맞음', 'r:2': '틀림', 'r:3': '틀림', 'r:4': '원문 없음'} and not any(x.get('off') for x in N.items(L))
+    N.write(N.home(L, 'out', 'reports.json'), {**N.load(N.home(L, 'out', 'reports.json')), 'today': {'ok': True, 'day': '2026-12-25'}})
     N.recheck(L, NOW, apply=True)
+    assert N.load(N.home(L, 'out', 'reports.json'))['today'] == {'ok': True, 'day': '2026-12-25'}
     assert {x['id'] for x in N.items(L) if x.get('off')} == {'r:2', 'r:3'}
     assert os.path.exists(N.home(L, 'recheck', '2026-W52.json'))
 
