@@ -103,29 +103,45 @@ def bad(x):
 FIELDS = ('about', 'on', 'kind', 'line', 'why', 'dir', 'sure', 'day', 'seen', 'part', 'nums', 'roots', 'origins', 'src', 'topic', 'house', 'due', 'measure', 'to', 'until')
 
 
+WAIT = 120                                                        # 잠금을 기다리는 초. 넘으면 TimeoutError로 그 회차를 접는다(끝없이 기다리지 않게)
+
+
+def padlock(L):
+    """자물쇠 파일 자리. 장부가 git 저장소면 그 .git 안(커밋되지 않고, 같은 컴퓨터의 다른 계정·다른 임시 폴더에서도 같은 파일)에, 아니면 임시 폴더에 둔다"""
+    real = os.path.realpath(L)
+    name = 'lane-' + hashlib.sha256(real.encode()).hexdigest()[:12] + '.lock'
+    return os.path.join(real, '.git', name) if os.path.isdir(os.path.join(real, '.git')) else os.path.join(tempfile.gettempdir(), name)
+
+
 @contextlib.contextmanager
-def lock(L):
-    """한 컴퓨터에서 같은 장부에 두 작업이 함께 적지 않게. 자물쇠 파일은 장부 밖에 둔다. 집 PC와 서버가 함께 도는 것은 작업표가 막는다"""
-    with open(os.path.join(tempfile.gettempdir(), 'lane-' + hashlib.sha256(os.path.realpath(L).encode()).hexdigest()[:12] + '.lock'), 'a+') as f:
+def lock(L, wait=None):
+    """한 컴퓨터에서 같은 장부에 두 작업이 함께 적지 않게. 리눅스와 윈도 모두 WAIT초까지만 기다린다. 집 PC와 서버가 함께 도는 것은 작업표가 막는다(파일 잠금은 컴퓨터를 넘지 못한다)"""
+    tries = max(1, int((WAIT if wait is None else wait) / .5))
+    with open(padlock(L), 'a+') as f:
         if fcntl:
-            fcntl.flock(f, fcntl.LOCK_EX)
-            yield
-            return
-        import msvcrt
-        f.seek(0)
-        for n in range(240):
-            try:
+            get, free = (lambda: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)), (lambda: fcntl.flock(f, fcntl.LOCK_UN))
+        else:
+            import msvcrt
+
+            def get():
+                f.seek(0)
                 msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+
+            def free():
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        for n in range(tries):
+            try:
+                get()
                 break
             except OSError:
-                if n == 239:
-                    raise
+                if n == tries - 1:
+                    raise TimeoutError(f'장부 잠금을 {WAIT if wait is None else wait}초 기다려도 풀리지 않음') from None
                 time.sleep(.5)
         try:
             yield
         finally:
-            f.seek(0)
-            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+            free()
 
 
 SAME = ('on', 'line', 'why', 'dir', 'nums', 'part', 'sure', 'seen', 'src', 'open', 'roots', 'origins')
@@ -141,16 +157,21 @@ def held(c, s):
     return old if old and old.get('ok') is True and (old['sure'], old['dir']) == ('확인', '나쁨') else None
 
 
-def matched(L, frm, x):
-    """글에서 나온 소식은 모두 원문과 맞춘 기록(check.json)에 같은 문장과 등급으로 있어야 한다. 다른 곳은 리포트가 아니면 확인됐다거나 공개해도 된다고 적을 수 없다"""
+def facts(L):
+    """원문과 맞춘 기록과 지금의 소식 묶음. 잠금 안에서 한 번만 읽어 여러 건에 같이 쓴다"""
+    return load(place(L), 'check.json') or {}, {s['id']: s for s in (load(place(L), 'news.json') or {}).get('stories') or []}
+
+
+def matched(L, frm, x, have=None):
+    """글에서 나온 소식은 모두 원문과 맞춘 기록(check.json)에 같은 문장과 등급으로 있어야 한다. 다른 곳은 리포트가 아니면 확인됐다거나 공개해도 된다고 적을 수 없다. have는 facts()로 미리 읽은 것"""
     if x.get('off'):
         return True
     if frm != 'news':
         return x.get('kind') == '리포트' or x.get('sure') != '확인' and not x.get('open')
     if x.get('kind') != '소식':
         return False
-    i, d = x['id'].removeprefix('news:'), load(place(L), 'check.json') or {}
-    c, s = (d.get('items') or {}).get(i) or {}, next((s for s in (load(place(L), 'news.json') or {}).get('stories') or [] if s['id'] == i), None)
+    i, (d, live) = x['id'].removeprefix('news:'), have or facts(L)
+    c, s = (d.get('items') or {}).get(i) or {}, live.get(i)
     c = held(c, s or {'rev': c.get('rev')}) or {}                  # 그사이 취소됐거나 새 판이 왔으면 막는다. 한 달이 지나 지워진 것은 그대로 쓴다
     return d.get('rules') == CHECK and c.get('ok') is True and all(c.get(k) == x.get(k) for k in SAME)
 
@@ -164,7 +185,8 @@ def _put(L, frm, new, now, today):
     """(넣은 수, 고친 수). 하나라도 틀리면 아무것도 넣지 않는다"""
     if frm not in FROM:
         raise ValueError(f"보내는 이 이름: {', '.join(FROM)}")
-    wrong = [f"{(x or {}).get('id') if isinstance(x, dict) else x}: {', '.join(b)}" for x in new if (b := bad(x) or ([] if matched(L, frm, x) else ['원문과 맞춘 기록 없음']))]
+    have = facts(L) if frm == 'news' else None
+    wrong = [f"{(x or {}).get('id') if isinstance(x, dict) else x}: {', '.join(b)}" for x in new if (b := bad(x) or ([] if matched(L, frm, x, have) else ['원문과 맞춘 기록 없음']))]
     ids = [x['id'] for x in new if isinstance(x, dict) and x.get('id')]
     if wrong or len(ids) != len(set(ids)):
         raise ValueError(' / '.join(wrong) or '같은 id가 두 번')
@@ -220,7 +242,7 @@ def take(L, app, now, on=(), every=False):
 
 def _take(L, app, now, on, every):
     """아직 답하지 않은 것. 받았던 것을 거두거나 받을 앱에서 빼면 off로 한 번 알려 준다"""
-    took, used, out = log(L, app, 'took'), log(L, app, 'used'), []
+    took, used, out, have = log(L, app, 'took'), log(L, app, 'used'), [], facts(L)
     for x in items(L):
         k = f"{x['from']}/{x['id']}"
         if x.get('off') or not fits(app, x):                      # 거둔 것은 기한이나 --on과 상관없이 받았던 앱에 알린다
@@ -229,7 +251,7 @@ def _take(L, app, now, on, every):
             continue
         if on and not set(on) & set(x['on']) or not every and (used.get(k, 0) >= x['rev'] or x.get('until') and x['until'] < now[:10]):
             continue
-        if not matched(L, x['from'], x):                          # 보낸 뒤 취소됐거나 다시 맞추는 중. 다음 회차에 거두거나 새 판이 온다
+        if not matched(L, x['from'], x, have):                          # 보낸 뒤 취소됐거나 다시 맞추는 중. 다음 회차에 거두거나 새 판이 온다
             continue
         out.append(x)
     new = {f"{x['from']}/{x['id']}": x['rev'] for x in out if took.get(f"{x['from']}/{x['id']}") != x['rev']}

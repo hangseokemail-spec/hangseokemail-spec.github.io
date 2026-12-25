@@ -233,6 +233,37 @@ def test_moved_app_is_not_asked():
     assert not out['fund']['ok'] and not out['fund']['rows']            # 옮긴 뒤에 빈 줄을 '소식 없음'으로 읽지 않게
 
 
+def test_cancel_while_asking():
+    """묻는 사이 취소된 소식은 공개 파일에 쓰지 않고, 쓰인 것만 사용 기록으로(12/25 아스트라 5)"""
+    hub, L = setup([story(1, ['AAA'])])
+    ai = AI(LOW, SHAKE)
+
+    def ask(*a):
+        r = ai(*a)
+        edit(f'{L}/share/news.json', lambda d: d['stories'][0].update(cancel=True))
+        return r
+    matched(L, NOW)
+    E.run(L, hub, NOW, ask)
+    assert not json.load(open(f'{hub}/pb/news.json'))['rows']
+
+
+def test_dry_not_in_hub():
+    """되돌려 본 결과·물음 파일을 공개 저장소에 쓰지 않는다(12/25 아스트라 8)"""
+    for args in (['--answers', '/tmp/a.json', '--dry', os.path.join(E.HUB, 'x')], ['--answers', os.path.join(E.HUB, 'a.json'), '--dry', '/tmp/x']):
+        E.sys.argv = ['effect.py', 'run', '--ledger', '/tmp/none', *args]
+        try:
+            E.main()
+            raise AssertionError(args)
+        except SystemExit as e:
+            assert '공개 저장소' in str(e), e
+
+
+def test_official_x():
+    """등록된 회사 공식 X 게시물은 출처로 남기고, 다른 X 주소는 뺀다(12/25 아스트라 15)"""
+    g = E.sources({'src': [{'name': '@nvidia', 'url': 'https://x.com/nvidia/status/1'}, {'name': '누구', 'url': 'https://x.com/someone/status/2'}]})
+    assert [x['url'] for x in g] == ['https://x.com/nvidia/status/1'], g
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):

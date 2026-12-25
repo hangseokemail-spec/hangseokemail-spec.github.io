@@ -54,7 +54,7 @@ def row(it, day):
     out = {'t': it['t'], 'ko': it.get('ko') if isinstance(it.get('ko'), str) else None, '발표일': dt.date.fromisoformat(it['call_date'][:10]).isoformat(), '때': '지난 분기' if n > OLD else '최근 분기', '분기': it.get('period') if isinstance(it.get('period'), str) else None,
            '숫자': {ko: nums[k] for k, ko, _ in NUM if isinstance(nums.get(k), (int, float)) and not isinstance(nums[k], bool) and math.isfinite(nums[k])},
            '달라진 점': [c['text'] for c in listed(it, 'changed') if isinstance(c.get('text'), str) and c['text']][:2],
-           '회사 전망': [f"{g['item']} {g['value']}" for g in listed(it, 'guide') if g.get('item') and g.get('value')][:2]}
+           '회사 전망': [f"{g['item']} {g['value']}" for g in listed(it, 'guide') if g.get('item') and g.get('value') not in (None, '')][:2]}
     if 'EPS' in out['숫자'] and not usd_eps(it):
         out['숫자']['EPS(보고 통화, 달러 아님)'] = out['숫자'].pop('EPS')
     return out if out['숫자'] or out['달라진 점'] or out['회사 전망'] else None

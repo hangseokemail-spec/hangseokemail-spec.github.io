@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -101,7 +102,7 @@ def hard(s):
 
 def sources(s):
     """누구나 볼 수 있는 출처만. 비공개 방과 유료 매체는 뺀다"""
-    return [{'name': x.get('name') or h, 'url': x['url']} for x in s.get('src') or [] if (h := N.host(x.get('url'))) and not N.ROOM.search(h) and not N.PAID.search(h)][:3]
+    return [{'name': x.get('name') or h, 'url': x['url']} for x in s.get('src') or [] if (h := N.host(x.get('url'))) and (C.account(x['url']) or not N.ROOM.search(h) and not N.PAID.search(h))][:3]      # 등록해 둔 회사 공식 X 계정의 글은 회사 발표라 남긴다(12/25 아스트라 15)
 
 
 def known(s):
@@ -216,6 +217,20 @@ def append(p, rows):
             f.writelines(json.dumps(r, ensure_ascii=False) + '\n' for r in rows)
 
 
+def fresh_only(L, cur, now):
+    """지금 장부의 news.json·check.json·lane 취소로 다시 걸러 아직 같은 판으로 살아 있는 것만"""
+    try:
+        raw = load(place(L), 'news.json')
+        if raw is None:      # 자료가 멈추면 마지막 것을 둔다(멈췄다는 표시는 run이)
+            return cur
+        latest = C.apply(raw, load(place(L), 'check.json')) or {'stories': []}
+    except Exception:  # noqa: BLE001 — 다시 못 읽으면 아무것도 새로 내보내지 않는다
+        return {}
+    live = {s['id']: s for s in latest.get('stories') or []}
+    off = {x['id'].split(':')[-1] for x in lane.items(L) if x.get('off')}
+    return {i: s for i, s in cur.items() if i not in off and (i not in live or usable(live[i]) and live[i].get('rev') == s.get('rev'))}      # 한 달 지나 지운 것은 run이 이어 둔 그대로
+
+
 def run(L, hub, now, ask, out=None):
     """out이 있으면 거기에만 쓴다(되돌려 보기)"""
     home = out or place(L)
@@ -279,6 +294,8 @@ def run(L, hub, now, ask, out=None):
     cur = {i: s for i, s in cur.items() if usable(s) and (hard(s) or days(known(s), now) <= max(LIVE.values()))}
     good = st.get('good') if bad else now
     write(os.path.join(home, 'effect.json'), {'rules': RULES, 'check': C.RULES, 'made': now, 'ok': not bad, 'bad': ' · '.join(bad) or None, 'good': good, 'left': left, 'items': seen, 'stories': cur})
+    if not out:      # 묻는 사이 취소·제외·판이 바뀐 소식은 공개 파일에 쓰지 않는다(12/25 아스트라 5) — 쓰기 직전에 최신 자료로 다시 거름
+        cur = fresh_only(L, cur, now)
     shown = {}
     for app, to in MOVED.items():                                      # 줄이 비었다고 '소식 없음'으로 읽히지 않게 ok를 내린다
         write(os.path.join(out or hub, app, 'news.json'), {'schema': RULES, 'made': now, 'ok': False, 'moved': to, 'rows': {}})
@@ -304,6 +321,9 @@ def main():
     x = a.parse_args()
     if x.answers and not x.dry:
         raise SystemExit('되돌려 볼 때는 --dry로 결과를 쓸 폴더를 정합니다')
+    for p in (x.dry, x.answers):                                 # 물음 파일·되돌려 본 결과에도 비공개 글이 들어간다(12/25 아스트라 8 — news.py와 같은 검사)
+        if p and (Path(p).resolve().is_relative_to(Path(HUB).resolve()) or (x.hub and Path(p).resolve().is_relative_to(Path(x.hub).resolve()))):
+            raise SystemExit('공개 저장소에는 쓰지 않습니다')
     try:
         shown, n, bad = run(x.ledger, x.hub or HUB, x.now or dt.datetime.now(KST).isoformat(timespec='seconds'), N.paper(x.answers) if x.answers else N.claude, x.dry)
     except N.Wait as e:

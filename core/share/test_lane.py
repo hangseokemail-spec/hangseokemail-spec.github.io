@@ -70,6 +70,59 @@ def test_together():
         del sys.modules['msvcrt']
 
 
+
+def test_lock_wait():
+    """잠금은 끝없이 기다리지 않는다. 다른 작업이 쥐고 있으면 시한이 지나 TimeoutError"""
+    import subprocess
+    import sys
+    import time
+    L = ledger()
+    hold = subprocess.Popen([sys.executable, '-c', "import sys, time, lane as N\nwith N.lock(sys.argv[1]):\n    print('잡음', flush=True)\n    time.sleep(20)", L], cwd=N.HERE, stdout=subprocess.PIPE)
+    try:
+        hold.stdout.readline()
+        t = time.monotonic()
+        try:
+            with N.lock(L, wait=1):
+                raise AssertionError('잠금을 둘이 쥠')
+        except TimeoutError:
+            pass
+        assert time.monotonic() - t < 5
+    finally:
+        hold.kill()
+        hold.wait()
+    with N.lock(L, wait=1):
+        pass
+
+
+def test_lock_place():
+    """장부가 git 저장소면 자물쇠는 그 .git 안에 둔다. 계정마다 임시 폴더가 달라도 같은 자물쇠를 쓴다"""
+    L = ledger()
+    assert N.padlock(L).startswith(tempfile.gettempdir())
+    os.makedirs(f'{L}/.git')
+    assert N.padlock(L).startswith(os.path.realpath(f'{L}/.git') + os.sep)
+    real = tempfile.tempdir
+    try:
+        tempfile.tempdir = tempfile.mkdtemp()
+        assert N.padlock(L).startswith(os.path.realpath(f'{L}/.git') + os.sep)
+    finally:
+        tempfile.tempdir = real
+
+
+def test_reads_once():
+    """여러 건을 한 번에 보내고 받아도 원문 확인 기록과 소식 묶음은 한 번씩만 읽는다"""
+    L, n, real = ledger(), [0], N.load
+    xs = [{**NEWS, 'id': f'n:{i}'} for i in range(50)]
+    N.write(f'{L}/share/check.json', {'rules': N.CHECK, 'items': {x['id']: {'ok': True, **{k: x.get(k) for k in N.SAME}} for x in xs}})
+    N.load = lambda *a: n.__setitem__(0, n[0] + 1) or real(*a)
+    try:
+        N.put(L, 'news', xs, NOW)
+        put_reads, n[0] = n[0], 0
+        got = N.take(L, 'fund', NOW)
+    finally:
+        N.load = real
+    assert put_reads <= 3 and n[0] <= 4 and len(got) == 50, (put_reads, n[0])
+
+
 def test_shape():
     assert N.bad(X) == [] and N.bad(NEWS) == []
     for k, v in (('id', ''), ('on', []), ('on', 'AAA'), ('kind', '글'), ('sure', '소문'), ('line', '지금 사야 할 회사로 꼽혔다고 한다.'), ('nums', [{'what': '매출', 'v': '120', 'u': '%', 'period': '2027'}]), ('nums', [{'what': '매출', 'v': 1, 'u': '%'}]), ('nums', None),

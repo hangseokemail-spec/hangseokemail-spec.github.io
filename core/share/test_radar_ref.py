@@ -45,4 +45,6 @@ with tempfile.TemporaryDirectory() as h:
     assert '발표한 회사가 없음' in R.block(h, '2026-11-01')
     json.dump({'items': []}, open(p, 'w'))
     assert '없음' in R.block(h, '2026-12-25')
+    json.dump({'items': [item('A', '2026-12-20', guide=[{'item': '감원', 'value': 0}, {'item': '배당', 'value': ''}, {'item': '매출', 'value': None}])]}, open(p, 'w'))
+    assert R.rows(h, '2026-12-25')[0]['회사 전망'] == ['감원 0']      # 값이 0인 전망은 남기고 빈 것만 뺀다(12/25 아스트라 18)
 print('test_radar_ref ok')
