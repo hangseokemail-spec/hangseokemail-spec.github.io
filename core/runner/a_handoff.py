@@ -218,9 +218,9 @@ def duet_down(hub, now):
     return not pat or now - pat >= dt.timedelta(minutes=stale_for(conf, now))
 
 
-def body(job, at, now, lim):
+def body(job, at, now, lim, late=()):
     day = at.strftime('%Y%m%d')
-    when = '바로'
+    when = f'{now:%Y-%m-%d %H:%M} (B 쉼 창에 미룬 회차)' if any(j[0] == fname(at.date(), job) for j in late) else '바로'
     hm = at.strftime('%H%M')   # <시각> — 하루 여러 번 도는 몫의 회차별 결과 파일(두 번째 시각 8)
     todo = '\n'.join(f'  {i}. {t.replace("<날짜>", day).replace("<날짜-iso>", at.date().isoformat()).replace("<시각>", hm)}' for i, t in enumerate(job.get('todo', []), 1))
     why = (f'core/a/LIMIT.json 계정 A 한도 표시(until {lim:%m/%d %H:%M}) — 원래 A 예약 {job["at"]} 몫. ' if lim else
@@ -525,7 +525,7 @@ LATE_MIN = 150
 def unfinished(hub, now):
     """늘 B가 하는 몫인데 LATE_MIN분이 지나도 안 닫힌 것 [(편지 이름, 일감 이름, 선점)] — 한 일감에 편지 한 장.
     12/25 그록: B가 평가를 다 썼지만 main에 못 올려 초안 PR로만 두었고, 알리는 편지도 PR 안에 있어 아침까지 아무도 몰랐다."""
-    held = b_hold(hub, now)
+    held, win = b_hold(hub, now), b_hold(hub)
     ids = {j.get('id'): j for j in _load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', [])}
     base, hq = os.path.join(hub, 'core', 'b', 'inbox'), os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
     out = []
@@ -536,6 +536,8 @@ def unfinished(hub, now):
             continue
         if held and (ids.get(m.group(1)) or {}).get('hold') != 'run':   # B 쉼 창 — 늦은 것이 아니라 미룬 것
             continue
+        if win and not held and win[0] - dt.timedelta(hours=24) <= at < win[1] <= now:   # 쉼 창에 미룬 몫·창 전에 못 끝낸 몫은 창이 끝난 때부터 센다(아스트라 검토)
+            at = win[1]
         if not dt.timedelta(minutes=LATE_MIN) <= now - at < dt.timedelta(hours=24):
             continue
         letter = n.replace('-A한도-', '-안끝남-')
@@ -582,6 +584,7 @@ def run(hub, now, dry=False, say=print):
     if warn:
         say('A한도 넘김 경고:', warn)
     lim = limit_until(hub, now)
+    late = catch_up(hub, now)
     for name, job, at in plan(hub, now):
         p = os.path.join(hub, 'core', 'b', 'inbox', name)
         if dry:
@@ -589,7 +592,7 @@ def run(hub, now, dry=False, say=print):
         else:
             os.makedirs(os.path.dirname(p), exist_ok=True)
             with open(p, 'w', encoding='utf-8') as f:
-                f.write(body(job, at, now.astimezone(KST), lim))
+                f.write(body(job, at, now.astimezone(KST), lim, late))
             say('A한도 넘김:', name)
         wrote.append(name)
     return wrote

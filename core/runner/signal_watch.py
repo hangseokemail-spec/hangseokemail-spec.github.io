@@ -236,9 +236,7 @@ def hq_route(hub, apps, now, rel=''):
     try:
         import a_handoff
         on = a_handoff.limit_until(hub, now)
-        if a_handoff.b_hold(hub, now):   # B 쉼 창에는 미루지 않은 hq 편지를 A가 받는다(A도 한도면 B)
-            pass
-        elif not on and '-안끝남-' not in rel:   # B가 못 끝낸 일을 알리는 편지는 A가 본다(초안 PR 합치기)
+        if not on and '-안끝남-' not in rel and not a_handoff.b_hold(hub, now):   # B가 못 끝낸 일을 알리는 편지는 A가 본다(초안 PR 합치기)
             on = a_handoff.letters_until(hub, now)
     except Exception:  # noqa: BLE001
         on = None
@@ -535,8 +533,7 @@ def _run(dry, hub, state):
             # 핑퐁 막기(O-hq-18 겹침 규칙 ③): 회신 편지는 '즉시'라 적혀 있어도 다음 정기로(선생님 결정이 든 회신은 급함 칸에 '즉시(선생님)'로)
             rec.update(status='next-regular', note='회신은 다음 정기')
             say("  → 회신 편지라 '다음 정기'로(핑퐁 막기) — 부르지 않음")
-        elif app in ('hq', 'b') and b_held(hub, now, rel, f):
-            nb = b_held(hub, now, rel, f)
+        elif app in ('hq', 'b') and (nb := b_held(hub, now, rel, f)):
             rec.update(status='deferred', not_before=nb.isoformat(timespec='seconds'), note='계정 B 쉼 창')
             say(f'  → 계정 B 쉼 창 — {nb:%m-%d %H:%M} 뒤로 미룸')
         elif not f['_urgent']:

@@ -255,4 +255,8 @@ assert H.unfinished(d, t('2026-12-26T01:00')) == []; ok += 1
 L = lambda rel, txt='', u='즉시', s='2026-12-26T10:00': H.hold_letter(d, t(s), rel, txt, u)
 assert L('core/b/inbox/20261226-0900-가.md') == t('2026-12-28T20:00') and L('core/b/inbox/20261228-2010-가.md', s='2026-12-28T20:10') is None; ok += 1
 assert L('core/b/inbox/20261226-0900-가.md', '- 보류 중에도: 예') is None and L('core/b/inbox/20261227-0347-A한도-seokonomy-6.md') is None and L('core/signal/hq/inbox/20261226-0900-가.md', u='즉시(선생님)') is None; ok += 1
+H.run(d, t('2026-12-28T20:01'), say=lambda *a: None)
+txt = open(os.path.join(d, 'core', 'b', 'inbox', '20261227-1343-A한도-picker-weekly.md'), encoding='utf-8').read()
+assert '- 할 때: 2026-12-28 20:01' in txt and H.unfinished(d, t('2026-12-28T20:20')) == []; ok += 1      # 막 쓴 밀린 몫을 늦었다고 알리지 않음
+assert '20261227-1343-A한도-picker-weekly.md' in [x[1] for x in H.unfinished(d, t('2026-12-28T22:40'))]; ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')

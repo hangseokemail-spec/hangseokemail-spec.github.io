@@ -153,8 +153,13 @@ def net(t=None):
     같은 일감은 24시간에 한 번만 올리고, 하루 4장까지."""
     t = t or now()
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'runner'))
-    import a_handoff
-    if a_handoff.b_hold(HUB, t):
+    try:
+        import a_handoff
+        hold = a_handoff.b_hold(HUB, t)
+    except Exception as e:  # noqa: BLE001 — 판단이 깨져도 안전망은 그대로 돈다
+        hold = None
+        print('안전망: 쉼 창 판단 오류', e.__class__.__name__)
+    if hold:
         print('안전망: 계정 B 쉼 창이라 끝날 때까지 쓰지 않음')
         return 0
     seen, today = set(), 0
