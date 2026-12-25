@@ -534,7 +534,7 @@ function wLines() {
 }
 function missSheet() {
   const dl = $('#sheet'), g = WT.n || {};
-  dl.innerHTML = `<div class="sh"><header><h2>아직 반영 안 됨 ${WT.missing}건</h2><button data-close aria-label="닫기">닫기</button></header><p class="one">${hm(WT.at)}에 노선도와 따로 세어 본 결과입니다. 다음에 만들 때 저절로 채워지고, 45분이 넘으면 금융팀과 전략실에 편지가 갑니다.</p><ol class="lg">${WT.miss.slice().reverse().map(x => `<li><time>${hm(x.at)}</time><em class="k k-n">${esc(x.src)}</em><span>${esc(x.what)}</span></li>`).join('')}</ol><h3>센 것</h3><ul>${Object.entries(g).map(([k, v]) => `<li>${esc(k)} ${v.all}건 가운데 ${v.ok}건 실림</li>`).join('')}</ul></div>`;
+  dl.innerHTML = `<div class="sh"><header><h2>아직 반영 안 됨 ${WT.missing}건</h2><button data-close aria-label="닫기">닫기</button></header><p class="one">${hm(WT.at)}에 노선도와 따로 세어 본 결과입니다. 다음에 만들 때 저절로 채워지고, 45분이 넘으면 금융팀과 전략실에 편지가 갑니다.</p><ol class="lg ms">${WT.miss.slice().reverse().map(x => `<li><time>${hm(x.at)}</time><em class="k k-n">${esc(x.src)}</em><span>${esc(x.what)}</span></li>`).join('')}</ol><h3>센 것</h3><ul>${Object.entries(g).map(([k, v]) => `<li>${esc(k)} ${v.all}건 가운데 ${v.ok}건 실림</li>`).join('')}</ul></div>`;
   dl.showModal();
 }
 /* 다른 화면의 맨 위에 붙는 한 줄. 자세한 것은 '지금' 화면이 보인다 */
@@ -563,7 +563,7 @@ function nowView(box) {
   const fold = (k, t, v, f) => v.length ? `<details data-k="${k}" ${op.includes(k) ? 'open' : ''}><summary>${t} ${v.length}</summary><ul>${v.map(f).join('')}</ul></details>` : '';
   const dn = x => `<li class="dn"><time>${x.since ? hm(x.since) : ''}~${hm(x.until)}</time><span><b>${nm(x.id)}</b> ${esc(x.what)}</span></li>`;
   box.innerHTML = `<div class="nowg"><div class="bd">${COL.map(([t, f], i) => `<section class="c${i}"><h3>${t}</h3><div>${Object.values(nn).filter(f).sort((a, b) => (a.no || 0) - (b.no || 0)).map(tile).join('')}</div></section>`).join('')}</div>
-  <aside class="ipan">${main.length ? `<ul>${main.map(issue).join('')}</ul>` : `<p class="calm">${!fresh ? '문제가 있는지 지금은 알 수 없습니다.' : cnt('모름') ? '확인한 곳에서는 문제가 없습니다.' : '지금 문제가 없습니다.'}</p>`}${fresh && hp.devices?.length ? `<div class="dv"><b>일하는 컴퓨터</b>${hp.devices.map(d => `<p class="${d.on ? 'on' : ''}"><i></i><b>${esc(d.name)}</b><span>${esc(!d.on ? '꺼짐' : (d.busy || []).slice(0, 2).join(', ') || d.note || '켜져 있고 쉬는 중')}</span></p>`).join('')}</div>` : ''}${brief9()}${fold('low', '지켜보는 것', low, issue)}${fold('done', '오늘 풀린 문제', done, dn)}</aside></div>`;
+  <aside class="ipan">${main.length ? `<ul>${main.map(issue).join('')}</ul>` : `<p class="calm">${!fresh ? '문제가 있는지 지금은 알 수 없습니다.' : cnt('모름') ? '확인한 곳에서는 문제가 없습니다.' : WT?.missing || WT?.off ? '앱에는 문제가 없습니다.' : '지금 문제가 없습니다.'}</p>`}${fresh && hp.devices?.length ? `<div class="dv"><b>일하는 컴퓨터</b>${hp.devices.map(d => `<p class="${d.on ? 'on' : ''}"><i></i><b>${esc(d.name)}</b><span>${esc(!d.on ? '꺼짐' : (d.busy || []).slice(0, 2).join(', ') || d.note || '켜져 있고 쉬는 중')}</span></p>`).join('')}</div>` : ''}${brief9()}${fold('low', '지켜보는 것', low, issue)}${fold('done', '오늘 풀린 문제', done, dn)}</aside></div>`;
   spread(box);
 }
 function brief9() { // 첫 화면에서 뷰와 방금 바뀐 것을 바로 본다
