@@ -1,0 +1,9 @@
+{
+ "job": "finance-map",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "seoks-ledger@main:finance-map/map.json"
+ ],
+ "at": "2026-12-25T12:30:12+09:00"
+}
