@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T16:29:35+09:00",
+ "updated": "2026-12-25T16:30:23+09:00",
  "letters": {
-  "core/b/inbox/20261225-1112-금융-저울-리츠-계산법.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T12:09:45+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8uZUQcecEbMRs3iDJ"
-  },
   "core/signal/a-takeover/inbox/20261225-1204-game-구구탑-3D-음악-한-곡.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -458,6 +452,11 @@
    "app": "design",
    "status": "no-route",
    "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/design/inbox/20261225-1655-a-takeover-구구탑-3D-묶음에-더함.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T16:30:23+09:00"
   }
  }
 }
