@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T14:31:42+09:00",
+ "updated": "2026-12-25T14:43:10+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261225-1115-a-takeover-구구탑-3D-디자인팀-컨펌-급함.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-25T11:21:32+09:00",
-   "not_before": "2026-12-25T11:26:32+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261225-1115-b-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -455,19 +448,22 @@
    "status": "no-route",
    "at": "2026-12-25T14:30:35+09:00"
   },
-  "core/b/inbox/20261225-1430-금융-침투율-목록.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T14:30:35+09:00",
-   "not_before": "2026-12-25T14:33:35+09:00",
-   "note": "수신기 3분 간격"
-  },
   "core/b/inbox/20261225-1429-금융-저울-일회성-손익.md": {
    "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T14:31:42+09:00",
-   "not_before": "2026-12-25T14:33:35+09:00",
-   "note": "수신기 3분 간격"
+   "status": "fired",
+   "at": "2026-12-25T14:34:58+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk89Sd45Tw5wV8ar55m"
+  },
+  "core/b/inbox/20261225-1430-금융-침투율-목록.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T14:43:10+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5QX99dfcGB5apVaoE"
+  },
+  "core/signal/game/inbox/20261225-1445-a-takeover-구구탑-3D-시험판-파일.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-25T14:43:10+09:00"
   }
  }
 }

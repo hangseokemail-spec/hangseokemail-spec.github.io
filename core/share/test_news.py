@@ -524,6 +524,30 @@ def test_fixed_words():
     assert N.weigh(old, {**b, 'line': '에이전자는 중국향 제품 출하를 멈췄다.'})[2] is False
 
 
+def test_glance_mark(L):
+    """훑고 넘긴 통신사 본문이 고쳐지면 한 번만 다시 훑고, 그 뒤엔 같은 본문으로 다시 훑지 않는다(12/25 아스트라 반론 6)"""
+    w = lambda t: {'alpaca_news': [{'id': 'w1', 'known_at': '2026-12-23T21:00:00Z', 'syms': ['AAA'], 'title': 'Aaa history of returns', 'summary': t, 'url': 'https://benzinga.com/1', 'metrics': {'source': 'benzinga'}}]}
+    ev = w('first body')
+    ai = AI([])
+    ai.read = []
+    go(L, ai, events=lambda k, s: ev.get(k, []))
+    ev = w('second body')
+    for h in ('10', '11', '12'):
+        ai = AI([])
+        ai.read = []
+        go(L, ai, f'2026-12-24T{h}:00:00+09:00', events=lambda k, s: ev.get(k, []))
+        assert hasattr(ai, 'g') == (h == '10'), h
+
+
+def test_glance_limit(L):
+    """하루 묻는 횟수를 다 썼으면 훑기도 묻지 않는다(반론 6)"""
+    ev = lambda k, s: [{'id': 'w1', 'known_at': '2026-12-23T22:00:00Z', 'syms': ['AAA'], 'title': 'Aaa wins deal', 'metrics': {}}] if k == 'alpaca_news' else []  # noqa: E731
+    N.write(f'{L}/share/news_state.json', {'calls': {'2026-12-24': N.CALLS}})
+    ai = AI([])
+    go(L, ai, events=ev)
+    assert not hasattr(ai, 'g') and not ai.q
+
+
 if __name__ == '__main__':
     for name, t in list(globals().items()):
         if name.startswith('test_'):

@@ -26,6 +26,7 @@ assert say([claim(-16, 34)], alive=[]) == '깃허브', '선점을 새로 적지 
 assert say([claim(-60, -10)]) == '기다림' and say([claim(-60, -10)], alive=[]) == '깃허브', '시한이 지난 선점은 없는 것이다'
 assert say([claim()], [res(run='r2')]) == '기다림' and say([claim()], [res(run='r2')], alive=[]) == '깃허브', '끝난 회차의 선점만 남았으면 맡긴 것으로 치지 않는다'
 assert say([dict(key='gate-home-x', by=W, at=at(-2), until=at(48))]) == '기다림', '무엇을 재는지 안 적힌 옛 선점은 믿지 않는다'
+assert say([claim(run=f'c-{int(t.time.time()) - 16 * 60}')]) == '깃허브' and say([claim(run=f'c-{int(t.time.time()) - 600}')]) == '맡김', '집이 너무 오래 재고 있으면 깃허브도 잰다(12/25 14:41)'
 assert say([claim(by='다른 세션')], alive=[]) == '깃허브', '집 PC가 아닌 선점은 보지 않는다'
 
 T = tempfile.mkdtemp(); site, led = os.path.join(T, 'site'), os.path.join(T, 'led')

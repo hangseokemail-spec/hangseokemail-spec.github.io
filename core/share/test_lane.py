@@ -108,6 +108,26 @@ def test_lock_place():
         tempfile.tempdir = real
 
 
+def test_lock_old_place():
+    """옛 판(임시 폴더 자물쇠 하나)이 쥐고 있으면 새 판(.git 자물쇠)도 기다린다(아스트라 반론 7)"""
+    import fcntl
+    import hashlib
+    L = ledger()
+    os.makedirs(f'{L}/.git')
+    old = os.path.join(tempfile.gettempdir(), 'lane-' + hashlib.sha256(os.path.realpath(L).encode()).hexdigest()[:12] + '.lock')
+    assert N.padlocks(L) == [N.padlock(L), old]
+    with open(old, 'a+') as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            with N.lock(L, wait=1):
+                raise AssertionError('옛 판과 함께 쥠')
+        except TimeoutError:
+            pass
+        fcntl.flock(f, fcntl.LOCK_UN)
+    with N.lock(L, wait=1):
+        pass
+
+
 def test_reads_once():
     """여러 건을 한 번에 보내고 받아도 원문 확인 기록과 소식 묶음은 한 번씩만 읽는다"""
     L, n, real = ledger(), [0], N.load
@@ -270,7 +290,9 @@ def test_recheck():
     d = N.recheck(L, NOW)
     res = {r['id']: r['res'] for r in d['items']}
     assert res == {'r:1': '맞음', 'r:2': '틀림', 'r:3': '틀림', 'r:4': '원문 없음'} and not any(x.get('off') for x in N.items(L))
+    N.write(N.home(L, 'out', 'reports.json'), {**N.load(N.home(L, 'out', 'reports.json')), 'today': {'ok': True, 'day': '2026-12-25'}})
     N.recheck(L, NOW, apply=True)
+    assert N.load(N.home(L, 'out', 'reports.json'))['today'] == {'ok': True, 'day': '2026-12-25'}
     assert {x['id'] for x in N.items(L) if x.get('off')} == {'r:2', 'r:3'}
     assert os.path.exists(N.home(L, 'recheck', '2026-W52.json'))
 

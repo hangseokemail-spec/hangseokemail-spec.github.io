@@ -430,6 +430,28 @@ def test_sister_outlets():
     assert not C.kin('https://www.ft.com/1', 'https://www.microsoft.com/1') and C.kin('https://www.ft.com/1', 'https://www.ftchinese.com/1')
 
 
+def test_review_b():
+    """12/25 아스트라 반론: 번호 칸의 이름, 다른 글로 열리는 공개 주소, 이름 앞뒤만 겹친 매체, 옛 기록의 주소"""
+    for u in ('https://a.com/v?cid=PrivateAlpha7', 'https://a.com/v?id=Room12', 'https://a.com/v?articleid=abcd12', 'https://a.com/v?doc=PrivateAlpha7'):
+        assert '?' not in C.clean(u), u
+    for u in ('https://a.com/v?cid=100', 'https://a.com/v?idxno=2026122312345', 'https://a.com/v?aid=A2026122300123', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'):
+        assert '?' in C.clean(u), u
+    assert C.clean('https://www.sec.gov/ix?doc=/Archives/edgar/data/1/a.htm').endswith('a.htm')
+    assert not C.same('https://a.com/v?slug=normal-story') and not C.same('https://a.com/v?id=breaking-news') and C.same('https://a.com/v?id=123&utm_source=x&room=PrivateAlpha')
+    assert C.ident('https://a.com/v?ArticleID=1') != C.ident('https://a.com/v?articleid=1')
+    assert not C.kin('https://example.com/1', 'https://anotherexample.com/1') and not C.kin('https://www.reuters.com/1', 'https://reutersagency.com/1')
+    assert C.pubsrc([{'name': 'a', 'url': 'https://a.com/v?cid=PrivateAlpha7'}, {'name': 'b', 'url': 'https://b.com/v?slug=x'}, {'name': 'c', 'url': 'https://c.com/v?id=12'}]) == [{'name': 'a'}, {'name': 'b'}, {'name': 'c', 'url': 'https://c.com/v?id=12'}]
+    a = ans(docs=[{'no': 1, 'by': '직접 취재', 'origin': None}])                  # 확인한 글과 다른 글이 열릴 주소는 공개 출처로 내보내지 않는다
+    p = {'https://press.example.com/v?slug=story-one': BODY}
+    c = go([story(src=[{'name': 'x', 'url': u} for u in p], items=[])], [a], get=lambda u, ua: (u, p[u]))[1]['items']['s1']
+    assert 'slug' not in json.dumps(c.get('src')) and not c.get('open'), c
+    L, st, *_ = go([story()], [ans()])                                  # 옛 기록에 남은 주소는 다음 회차에 정제된다
+    st['items']['s1']['src'] = [{'name': 'x', 'url': 'https://press.example.com/a?cid=PrivateAlpha7'}]
+    json.dump(st, open(f'{L}/share/check.json', 'w'))
+    st2 = go([story()], [{}], L)[1]
+    assert 'PrivateAlpha' not in json.dumps(st2) and 'PrivateAlpha' not in json.dumps(lane.items(L))
+
+
 for k, f in list(globals().items()):
     if k.startswith('test_'):
         f()
