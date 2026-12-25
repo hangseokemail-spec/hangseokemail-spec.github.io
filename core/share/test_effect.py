@@ -39,7 +39,15 @@ class AI:
         return json.dumps([{'id': str(i + 1), 'settle': '실적', 'why': '77% 폭락하니 지금이 매수 기회다', **x} for i in range(user.count('지금: '))])
 
 
-def go(hub, L, ai, now=NOW):
+def matched(L, now):
+    """원문과 모두 맞았다고 치는 check.py의 결과"""
+    ss = (E.load(f'{L}/share/news.json') or {}).get('stories') or []
+    put(f'{L}/share/check.json', {'rules': E.C.RULES, 'made': now, 'ok': True, 'items': {s['id']: {'rev': s['rev'], 'ok': True, **{k: s[k] for k in ('line', 'on', 'why', 'sure', 'dir', 'open', 'origins', 'src')}} for s in ss if s['sure'] != '소문'}})
+
+
+def go(hub, L, ai, now=NOW, match=True):
+    if match:
+        matched(L, now)
     E.run(L, hub, now, ai)
     return {k: json.load(open(f'{hub}/{k}/news.json')) for k in E.ASK}
 
@@ -128,6 +136,30 @@ def test_old_version_never_opens():
     assert not go(hub, L, ai)['pb']['rows']
 
 
+def test_needs_match():
+    """원문과 맞추지 못한 소식은 묻지도 싣지도 않고, 확인이 멈춘 것을 드러낸다"""
+    hub, L = setup([story(1, ['AAA'])])
+    d = go(hub, L, lambda *a: (_ for _ in ()).throw(AssertionError('물으면 안 됨')), match=False)
+    assert not d['pb']['ok'] and not d['pb']['rows']
+    os.remove(f'{hub}/pb/board.json')
+    assert not go(hub, L, lambda *a: '[]')['pb']['ok']
+
+
+def test_receipt():
+    """석스 콜이 실제로 본 판만 썼다고 적는다"""
+    hub, L = setup([story(1, ['AAA'])])
+    x = {'id': 'news:s1', 'about': '회사', 'on': ['AAA'], 'kind': '소식', 'line': story(1, ['AAA'])['line'], 'why': '볼 점', 'dir': '나쁨', 'sure': '확인', 'day': '2026-12-22', 'seen': '공시', 'part': '성장', 'nums': [], 'roots': 1, 'src': [{'name': 'SEC', 'url': 'https://www.sec.gov/1'}], 'open': True}
+    send = lambda x: (put(f'{L}/share/check.json', {'items': {'s1': {'ok': True, **{k: x[k] for k in ('line', 'sure', 'seen', 'open')}}}}), E.lane.put(L, 'news', [x], NOW))  # noqa: E731
+    send(x)
+    go(hub, L, lambda *a: '[]')
+    assert E.lane.log(L, 'pb', 'used') == {}                       # AI가 답하지 못했으면 다음에 다시 받는다
+    go(hub, L, lambda *a: json.dumps([{'id': '1', 'check': '낮추기', 'lean': '적정 가격', 'settle': '실적', 'why': '이유'}]))
+    assert E.lane.log(L, 'pb', 'used') == {'news/news:s1': 1} and E.lane.rows(f'{L}/share/lane/used/pb.jsonl')[0]['did'] == '반영'
+    send({**x, 'line': '올해 매출 전망을 다시 100억 달러로 올렸다.'})      # 판단하는 사이에 온 새 판에는 옛 판단으로 답하지 않는다
+    go(hub, L, lambda *a: '[]')
+    assert E.lane.log(L, 'pb', 'used') == {'news/news:s1': 1} and E.lane.take(L, 'pb', NOW)[0]['rev'] == 2
+
+
 def test_withdraw():
     ai = AI(LOW, SHAKE)
     for f in (lambda d: d['stories'][0].update(cancel=True, rev=2), lambda d: d['stories'][0].update(on=['BBB']), lambda d: d['stories'].clear()):
@@ -166,6 +198,17 @@ def test_urgent_first_and_fair():
     out = go(hub, L, ai)
     assert len(ai.q) == E.CALLS and checks(out['pb'], 'BBB') == ['낮추기'] and checks(out['fund'], 'BBB') == ['흔듦'] and not out['pb']['ok']
     assert sum('답: ' in q for q in ai.q) == E.CALLS // 2
+
+
+def test_moved_app_is_not_asked():
+    hub, L = setup([story(1, ['AAA'])])
+    ai, E.MOVED = AI(LOW, SHAKE), {'fund': 'fund/heard.json'}
+    try:
+        out = go(hub, L, ai)
+    finally:
+        E.MOVED = {}
+    assert checks(out['pb']) == ['낮추기'] and len(ai.q) == 1 and out['fund']['moved'] == 'fund/heard.json'
+    assert not out['fund']['ok'] and not out['fund']['rows']            # 옮긴 뒤에 빈 줄을 '소식 없음'으로 읽지 않게
 
 
 if __name__ == '__main__':

@@ -2,7 +2,7 @@
    종목·비중·금액은 모두 비공개 장부(BOOK.data)와 app.js가 넘기는 ctx에서 읽는다. 여기에는 종목 이름이나 숫자를 적지 않는다(공개 저장소).
    사라는 안내를 낼지는 gateOf·recOf·orderOf 세 함수만 정한다. 그리는 함수는 이 답을 따르고 따로 판단하지 않는다. */
 import { BOOK, splitsOf } from './book.js?v=20261225b';
-import { accState, sayOfScreen } from './today.js?v=20261225b';
+import { accState, sayOfScreen } from './today.js?v=20261225c';
 
 const DAY = 864e5, HOUR = 36e5, CASH = '현금';
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
@@ -124,16 +124,19 @@ function turn(a) {
   if (HARD.has(o.r.k)) return ['ai', '확인 중'];
   if (o.st.kind !== 'ok') return ['ai', o.st.tag];
   if (o.r.state === '다시 보는 중') return ['ai', '다시 보는 중'];
+  if (o.r.state === '잠정') return ['ai', '잠정 추천'];
   if (dayOf(o.r.rec) && kday(now) < dayOf(o.r.rec) && !a.holdings?.length) return ['', `${dd(dayOf(o.r.rec))} 매수 예정`];
   return [/확인|현금/.test(o.st.tag || '') ? 'ai' : '', o.st.tag || ''];
 }
 const RG = { 약함: 0, 보통: 1, 강함: 2 }, GK = ['변화', '해자', '실적', '주가'], GQ = ['세상이 바뀌고 있나', '이 회사가 가져가나', '실적으로 확인됐나', '지금 주가에 사도 되나'];
 const RT = (g) => (g ? `<em class="rt g${RG[g] ?? 1}n">${esc(g)}</em>` : '');
 const RD = (w) => (w?.grade ? `<span class="rd" aria-label="${GK.map((k) => `${k} ${w.grade[k] || ''}`).join(', ')}">${GK.map((k) => `<i class="d${RG[w.grade[k]] ?? 1}"></i>`).join('')}</span>` : '');
-/** 추천을 멈춘 계좌(rec.stop)에는 장부의 지난 판단에서 이유나 갈린 의견을 가져와 채우지 않는다 */
-export const whyFrom = (rec, S, t) => (rec?.stop === true ? null : rec?.why?.tickers?.[t] || S?.why?.tickers?.[t] || null);
-export const splitsFrom = (rec, latest, S) => (rec?.stop === true ? [] : [...splitsOf(latest, S), ...arr(rec?.split)]);
-const AGAIN = '추천을 다시 보고 있습니다', stopped = (id) => AP(id)?.rec?.stop === true;
+/** 추천을 멈춘 계좌(rec.stop)에는 장부의 지난 판단에서 이유나 갈린 의견을 가져와 채우지 않는다.
+   다만 '잠정'은 정한 뒤 한 의견을 기다리는 것이라, 사라는 안내만 닫고 이번에 정한 이유와 반대 의견은 보인다. 이때도 지난 판단의 것은 섞지 않는다 */
+export const early = (rec) => rec?.state === '잠정';
+export const whyFrom = (rec, S, t) => (early(rec) ? rec.why?.tickers?.[t] || null : rec?.stop === true ? null : rec?.why?.tickers?.[t] || S?.why?.tickers?.[t] || null);
+export const splitsFrom = (rec, latest, S) => (early(rec) ? arr(rec.split) : rec?.stop === true ? [] : [...splitsOf(latest, S), ...arr(rec?.split)]);
+const AGAIN = '추천을 다시 보고 있습니다', stopped = (id) => AP(id)?.rec?.stop === true && !early(AP(id).rec);
 const whyOf = (id, t) => whyFrom(AP(id)?.rec, S0(), t);
 const recRows = (id) => arr(AP(id)?.rec?.rows).filter((r) => r.t !== CASH);
 /* '20%씩'으로 묶어 읽는 비중 문장 */
@@ -198,6 +201,8 @@ function buyBlocks(L) {
 function famText(b) {
   const o = ord(b.L[0]), alt = arr(b.rec.alt).find((x) => x.state === '기다림' && arr(x.rows).length), sum = b.L.reduce((s, a) => s + tot(a.id).total, 0);
   const cash = b.L.every((a) => !a.holdings?.length);
+  /* 계좌 하나짜리 줄은 두 줄 높이라 문장을 다 적으면 위아래 줄을 덮는다. 비중과 이유는 눌러서 본다 */
+  if (b.L.length === 1) return `<span><b>${dd(dayOf(b.rec))} 매수 ${o.r.ok ? '예정' : '전'}, ${recRows(b.L[0].id).length}종목 ${esc(o.r.ok ? '추천' : o.r.state === '잠정' ? '잠정 추천' : o.r.state)}</b><small>눌러서 비중과 이유를 봅니다 ›</small></span>`;
   return `<span><b>${cash ? `${dd(dayOf(b.rec))}까지 현금 <span class="won">${esc(C.won(sum))}</span>` : `${md(dayOf(b.rec))} 매수 예정`}</b><small>${o.r.ok ? '' : `${esc(o.r.line)} `}비중은 ${esc(weightLine(recRows(b.L[0].id)))}${alt ? `입니다. 조건에 걸리면 ${Math.round((alt.k || 1) * 100)}%만 담습니다.` : '입니다.'}</small></span>`;
 }
 function board() {
@@ -211,7 +216,7 @@ function board() {
     const ev = days.map((d, i) => { const e = i && !(c === 'ai' && !mine && i <= to) ? evOf(a, d) : ''; return e ? `<div class="mk ev" style="grid-row:${y};grid-column:${i + 2}">${esc(e)}</div>` : ''; }).join('');
     return `<div class="rowbg" style="grid-row:${y}"></div><div class="c0" style="grid-row:${y}">${nameCell(a, false)}</div>${mark}${ev}${inB(a) ? '' : `<button class="near" data-acc="${esc(a.id)}" style="grid-row:${y}">${nearCell(a)}</button>`}`;
   }).join('');
-  const blk = B.map((b) => { const i = days.indexOf(dayOf(b.rec)), o = ord(b.L[0]), g = `grid-row:${b.i + 2}/${b.i + 2 + b.L.length}`, id = esc(b.L[0].id); return `${i < 0 ? '' : `<button class="mk ${o.r.ok ? 'plan' : 'ai pl0'}" data-ra="${id}" style="${g};grid-column:${i + 2}"><b>${dd(dayOf(b.rec))} 밤</b><span>${b.L.length > 1 ? `${b.L.length}개 계좌<br>` : ''}${recRows(b.L[0].id).length}종목<br>${o.r.ok ? '삽니다' : esc(o.r.state)}</span></button>`}<button class="near fam" data-ra="${id}" style="${g}">${famText(b)}</button>`; }).join('');
+  const blk = B.map((b) => { const i = days.indexOf(dayOf(b.rec)), o = ord(b.L[0]), g = `grid-row:${b.i + 2}/${b.i + 2 + b.L.length}`, id = esc(b.L[0].id); return `${i < 0 ? '' : `<button class="mk ${o.r.ok ? 'plan' : 'ai pl0'}" data-ra="${id}" style="${g};grid-column:${i + 2}"><b>${dd(dayOf(b.rec))} 밤</b><span>${b.L.length > 1 ? `${b.L.length}개 계좌<br>` : ''}${recRows(b.L[0].id).length}종목${b.L.length > 1 ? '<br>' : ' '}${o.r.ok ? '삽니다' : esc(o.r.state)}</span></button>`}<button class="near fam" data-ra="${id}" style="${g}">${famText(b)}</button>`; }).join('');
   return `<section class="board" style="--rows:${L.length}"><div class="hd c0"><span>${L.length}개 계좌 합계</span><span class="amt"><b class="won">${esc(C.won(t.total))}</b>${pc(t.dayPct == null ? null : t.dayPct * 100)}</span></div>${cols}<div class="hd near"><span>남은 조건과 다음에 볼 것</span></div>${row}${blk}</section>${mobile(L, B)}`;
 }
 function mobile(L, B) {
@@ -325,6 +330,7 @@ const pickOf = (id, L) => Math.min(L.length - 1, U.pk[id] ?? Math.max(0, L.findI
 /* 종목마다 할 일. 추천이 멈췄으면 사라는 말을 쓰지 않는다 */
 function doOf(o, r) {
   const rec = o.r.rec, now = NOW();
+  if (o.r.state === '잠정') return ['wt', '확정 전', r.rec ? '확정되면 이 자리에 사는 날이 나옵니다.' : '추천에는 담지 않은 종목입니다.'];
   if (!o.r.ok) return ['wt', '새로 사지 않음', o.r.line];
   if (r.now == null) return ['', '비중만 비교합니다', gapOf(U.ra).reason || ''];
   const d = r.now - r.rec; if (Math.abs(d) < 1) return ['', '그대로 둠', '지금 비중이 추천과 거의 같습니다.'];
@@ -348,7 +354,7 @@ function recommend() {
   const k = pickOf(id, L), r = L[k], w = whyOf(id, r.t), row = arr(rec.rows).find((x) => x.t === r.t), [c, t, s] = doOf(o, r), G = gapOf(id), alt = arr(rec.alt).find((x) => arr(x.rows).length), sp = splits().findIndex((x) => x.id === id);
   return `${head}<div class="rc ${L.length > 7 ? 'wide' : ''}"><section class="cv"><div id="rcv"></div>
   <div class="wh1" id="pick"><div><h2>${esc(r.n)}</h2><small>추천 ${n1(r.rec)}%${r.now == null ? '' : `, 지금 ${n1(r.now)}%`}</small>${RD(w)}</div><p>${esc(row?.fit ? dot(row.fit) : w ? dot(firstLine(w.change)) : '')} ${esc(row?.hit ? dot(row.hit) : '')}</p><div><b class="${c}">${esc(t)}</b><small>${esc(s)}</small>${w ? `<button class="lk" data-rs="${esc(r.t)}">이유와 반대 의견 ›</button>` : ''}</div></div>
-  <div class="gapl ${o.r.ok ? '' : 'hot'}"><b>${o.r.ok ? '지금 계좌와 다른 이유' : rec.tentative ? '비중이 아직 확정되지 않았습니다' : '새로 사지 마세요'}</b><p>${rec.tentative && alt ? `위의 비중은 조건에 걸리지 않을 때입니다. 걸리면 ${esc(weightLine(alt.rows.map((x) => ({ ...x, name: tname(id, x.t) }))))}만 담습니다.` : esc(G.reason || o.r.line)}</p>${needCash(a) ? leftBox(a, '남은 현금') : ''}</div></section>
+  <div class="gapl ${o.r.ok ? '' : 'hot'}"><b>${o.r.ok ? '지금 계좌와 다른 이유' : rec.tentative ? '비중이 아직 확정되지 않았습니다' : o.r.state === '잠정' ? '잠정 추천입니다' : '새로 사지 마세요'}</b><p>${rec.tentative && alt ? `위의 비중은 조건에 걸리지 않을 때입니다. 걸리면 ${esc(weightLine(alt.rows.map((x) => ({ ...x, name: tname(id, x.t) }))))}만 담습니다.` : esc((o.r.state === '잠정' ? '' : G.reason) || o.r.line)}</p>${needCash(a) ? leftBox(a, '남은 현금') : ''}</div></section>
   <section class="side"><div class="chs"><h2>최근에 바뀐 것</h2>${arr(ap.changes).slice(0, 6).map((c) => chg1(c, rec.headline)).join('') || '<p class="sm">아직 바뀐 것이 없습니다.</p>'}</div><div class="nxs"><h2 class="nx2">다음에 바뀔 수 있는 때</h2>${watchRows(id)}<p class="lks"><button class="lk" data-rs="all">함께 보기</button><button class="lk" data-sp="${Math.max(0, sp)}">갈린 의견과 시장</button></p></div></section></div>`;
 }
 const field = (i) => { const u = UNIT[i.k], v = u ? (String(i.v || '').match(/\d+(?:\.\d+)?/) || [''])[0] : drop(i.v); return `<span class="gv">${u?.pre || ''}${u ? `<input data-an="${i.k}" data-was="${esc(v)}" inputmode="decimal" value="${esc(v)}" aria-label="${esc(i.label)}">${u.u}` : `<textarea class="lng" rows="2" data-an="${i.k}" data-was="${esc(v)}" aria-label="${esc(i.label)}">${esc(v)}</textarea>`}</span>`; };

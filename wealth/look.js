@@ -1,7 +1,7 @@
 /* 자산관리사 다섯 화면의 문 — app.js가 부르는 곳은 renderLook 하나다. 그리기 look/view.js, 자료 look/data.js, 셈 look/calc.js, 모양 look/look.css.
    그림자 뿌리에 그려 앱의 다른 모양과 섞이지 않는다. 사라는 안내를 낼지는 pb.js의 orderOf·sayToday·splitsFrom이 정한다. */
 import { BOOK } from './book.js?v=20261225b';
-import { orderOf, sayToday, splitsFrom } from './pb.js?v=20261225b';
+import { orderOf, sayToday, splitsFrom } from './pb.js?v=20261225d';
 import { loadCos } from './colink.js?v=20261211b';
 import { collect, loadPx, loadPorts } from './look/data.js?v=1';
 import { screen } from './look/view.js?v=1';

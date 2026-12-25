@@ -52,7 +52,7 @@ def world(open_=True):
     wr(L, 'wealth/db/accounts.json', {'accounts': [{'id': 'a1'}, {'id': 'a2'}]})
     wr(L, 'wealth/db/holdings.json', {'accounts': {k: {'holdings': [{'ticker': 'AAA', 'qty': 1, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 1000}} for k in acc}})
     wr(L, 'wealth/db/daily/2027-01-02.json', {'date': '2027-01-02', 'accounts': {}})
-    j = {'target': [{'ticker': t, 'pct': 20, 'fit': FIT} for t in W5], 'stocks': [why(t) for t in W5]}
+    j = {'at': at(4, 12).isoformat(), 'judge': 'Claude Fable', 'council': [{'seat': '아스트라', 'model': '아스트라', 'verdict': '찬성', 'answered': at(4, 11).isoformat()}, {'seat': '네온', 'model': '네온', 'verdict': '찬성', 'answered': at(4, 11).isoformat()}], 'target': [{'ticker': t, 'pct': 20, 'fit': FIT} for t in W5], 'stocks': [why(t) for t in W5]}
     r = {'n': 1, 'jsha': A.digest(j), 'id': 'a1-x', 'account': 'a1', 'logged': at(4, 12).isoformat(), 'jid': 'a1/20270104-1200.json', 'market': 'US', 'buy_day': '2027-01-04', 'rows': [{'t': t, 'w': 20} for t in W5], 'cause': {'kind': '첫 추천', 'line': ''}, 'prev': ''}
     r['sha'] = A.sha(r)
     B.append_jsonl(os.path.join(L, 'wealth/acct/log.jsonl'), r)
@@ -150,7 +150,7 @@ B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [], 'c
 scan(L1, H1, T0)
 B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': 'FFF', 'qty': 1, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 0}}}})
 scan(L1, H1, at(12, 9, 5))
-ok('회의 문이 닫혀 있으면 새 신호가 줄에 서지 않아 매수 안내도 그대로', not any('hold' in k or 'seen:' in k for k in B.load(W.p(L1, 'queue.json'))['items']))
+ok('회의 문이 닫혀 있으면 새 신호가 줄에 서지 않아 매수 안내도 그대로', not any('hold' in k or '|seen:' in k and not k.endswith('|seen:spx') for k in B.load(W.p(L1, 'queue.json'))['items']))
 L1, H1 = world()
 own1 = lambda **v: B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': t, 'qty': n, 'avg': 10, 'cur': 'USD'} for t, n in v.items()], 'cash': {'KRW': 0}}}})   # noqa: E731
 own1(**dict.fromkeys(W5, 1))
@@ -175,13 +175,25 @@ def say(who, sha, rows, rid=None):
     B.write(f'{L}/wealth/council-out/{rid}.{who}.json', {'id': rid, 'result': json.dumps({'sha': sha, 'accounts': rows})})
 
 
+LONG = '1 | 어떤 회사 | 이익 전망이 올라가고 있습니다 | 전망이 내려가면 틀림 | https://x.y'
+
+
+def mine(rows, by='Claude Fable 5.2', mail=True, **k):
+    """Fable이 먼저 적은 의견과 뮤즈·피클의 메일 답."""
+    m = ask()
+    B.write(W.p(L, 'meet', m['key'], 'seat_fable.json'), {'who': 'fable', 'by': by, 'at': m['at'], 'sha': m['sha'], 'accounts': rows, **k})
+    for w in W.O.MAIL if mail else ():
+        B.write(W.p(L, 'meet', m['key'], f'in_{w}.json'), {'who': w, 'id': m['out'][w], 'at': m['at'], 'raw': LONG})
+
+
+STAY = [{'account': 'a1', 'result': '그대로', 'why': '아직 이유가 살아 있음'}]
 ok('답이 없으면 기다림', W.tick(L, H, at(12, 11)) == ['의견'])
-say('gpt', '옛 자료', [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gpt', '옛 자료', [{'account': 'a1', 'result': '그대로', 'why': '이유 한 줄'}])
 ok('다른 자료를 보고 한 답은 받지 않음', W.tick(L, H, at(12, 12, 30)) == ['의견'])
 first = ask()['ids']['gpt']
 W.tick(L, H, at(12, 13, 30))
 ok('네 시간 답이 없으면 새 번호로 다시 물음', ask()['ids']['gpt'] != first)
-for bad, rows in {'다른 계좌': [{'account': 'a2', 'result': '바꿈', 'why': 'ㄱ'}], '겹친 계좌': [{'account': 'a1', 'result': '바꿈', 'why': 'ㄱ'}] * 2, '남의 계좌를 더함': [{'account': a, 'result': '바꿈', 'why': 'ㄱ'} for a in ('a1', 'a3')], '정해지지 않은 말': [{'account': 'a1', 'result': '글쎄', 'why': 'ㄱ'}]}.items():
+for bad, rows in {'다른 계좌': [{'account': 'a2', 'result': '바꿈', 'why': '이유 한 줄'}], '겹친 계좌': [{'account': 'a1', 'result': '바꿈', 'why': '이유 한 줄'}] * 2, '남의 계좌를 더함': [{'account': a, 'result': '바꿈', 'why': '이유 한 줄'} for a in ('a1', 'a3')], '정해지지 않은 말': [{'account': 'a1', 'result': '글쎄', 'why': '이유 한 줄'}]}.items():
     say('gpt', ask()['sha'], rows, rid=first)
     ok(f'아스트라의 답이 물은 것과 다르면 받지 않음: {bad}', W.tick(L, H, at(12, 13, 40)) == ['의견'])
 say('gpt', ask()['sha'], [{'account': 'a1', 'result': '바꿈', 'why': '이유', 'target': [{'ticker': 'BBB', 'pct': 20}], 'p_not_hold': {'AAA': 70}}], rid=first)
@@ -194,10 +206,20 @@ for name, x in {'아스트라가 네온 자리까지': {**QUOTA, 'model': '아�
     B.write(f"{L}/wealth/council-out/{ask()['ids']['gemini']}.sub.json", x)
     ok(f'네온을 대신한 답을 받지 않음: {name}', W.tick(L, H, at(12, 14)) == ['의견'])
 B.write(f"{L}/wealth/council-out/{ask()['ids']['gemini']}.sub.json", {**QUOTA, 'model': '제미나이 채팅'})
+ok('Fable이 먼저 의견을 적지 않으면 초안으로 가지 않음', W.tick(L, H, at(12, 14)) == ['의견'])
+mine(STAY, by='Claude Opus 5.6', mail=False)
+ok('Fable이 아닌 의견은 돌려보냄', W.tick(L, H, at(12, 14)) == ['멈춤'] and ask()['step'] == '의견')
+mine(STAY, sha='옛 자료', mail=False)
+ok('다른 자료를 보고 쓴 의견도 돌려보냄', W.tick(L, H, at(12, 14)) == ['멈춤'])
+mine(STAY, mail=False)
+B.write(W.p(L, 'meet', key, 'in_muse.json'), {'who': 'muse', 'id': ask()['out']['muse'], 'at': at(12, 11).isoformat(), 'raw': LONG})
+t9 = W.ts(ask()['at'])
+ok('다른 AI의 답은 세 시간까지만 기다림', W.O.wait(W.O.heard(L, H, f'wealth/acct/meet/{key}', ask()['out'], t9), t9, t9 + dt.timedelta(hours=2.9)) and not W.O.wait(W.O.heard(L, H, f'wealth/acct/meet/{key}', ask()['out'], t9), t9, t9 + dt.timedelta(hours=3)))
 ok('늦게 온 첫 답도 같은 자료면 받고, 네온을 대신한 답은 이름을 남김', W.tick(L, H, at(12, 14)) == ['초안'] and B.load(W.p(L, 'meet', key, 'seat_neon.json'))['instead'] == '제미나이 채팅')
+ok('Fable의 처음 의견을 굳히고, 안 온 의견은 답 없음으로 적음', B.load(W.p(L, 'meet', key, 'first_fable.json'))['accounts'] == STAY and {w: x['state'] for w, x in B.load(W.p(L, 'meet', key, 'outside.json')).items()} == {'muse': '답함', 'pickle': '답 없음', 'grok': '답 없음'})
 inbox = lambda: sorted(glob.glob(H + '/core/b/inbox/*.md'))   # noqa: E731
 txt = ''.join(open(f).read() for f in inbox())
-ok('공개 일감에 종목·계좌가 없음', len(inbox()) == 1 and not any(x in txt for x in W5 + ['a1', 'FFF']), txt)
+ok('공개 일감에 종목·계좌가 없음', len([y for y in inbox() if '번째' not in open(y).read()]) == 5 and txt.count('페이블 의견 2번째') == 1 and len(inbox()) <= 7 and all('- 바로 B: 예' in open(f).read() for f in inbox()) and not any(x in txt for x in W5 + ['a1', 'FFF']), txt)
 
 new = [('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 20), ('FFF', 20)]
 
@@ -205,9 +227,14 @@ new = [('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 20), ('FFF', 20)]
 PITCH = {'need': '이 계좌의 목표에 닿으려면 이익이 빨리 느는 회사가 필요합니다', 'points': ['매출이 한 해 30% 늘었습니다', '빚보다 현금이 많아 버틸 힘이 있습니다'], 'cost': '한 해에 30% 넘게 빠질 수 있습니다'}
 
 
+NEON_NO = {'who': '네온(제미나이 채팅)', 'on': 'AAA를 파는 것', 'ours': '전부 판다', 'say': '더 지켜본다', 'why': '한 번의 실적으로는 부족하다고 봤습니다.', 'not_taken': '회사가 스스로 한 해 전망을 낮춰 기다릴 이유가 사라졌습니다.'}
+ASTRA_NO = {**NEON_NO, 'who': '아스트라'}
+HEARD = [{'who': w, 'say': '이익 전망이 올라간다고 봄', 'took': '받아들이지 않음', 'why': '원문에서 확인하지 못했습니다.'} for w in ('뮤즈', '피클')]
+
+
 def dec(rows=new, result='바꿈', **k):
-    return {'sha': ask()['sha'], 'by': 'fable', 'accounts': [{'account': 'a1', 'result': result, 'cause': {'kind': '실적', 'line': '매출 전망을 낮춤', 'num': '10%', 'src': '', 'ids': []}, 'means': '뜻', 'why': '이유', 'review': REV, 'pitch': PITCH,
-            'target': [{'ticker': t, 'pct': w, 'fit': FIT} for t, w in rows], 'stocks': [why(t) for t, _ in rows], 'split': [], 'fit': {'ok': '모름', 'line': 'ㅎ'}, 'confidence': 60, **k}]}
+    return {'sha': ask()['sha'], 'by': 'fable', 'heard': HEARD, 'accounts': [{'account': 'a1', 'result': result, 'cause': {'kind': '실적', 'line': '매출 전망을 낮춤', 'num': '10%', 'src': '', 'ids': []}, 'means': '뜻', 'why': '이유', 'review': REV, 'pitch': PITCH,
+            'target': [{'ticker': t, 'pct': w, 'fit': FIT} for t, w in rows], 'stocks': [why(t) for t, _ in rows], 'split': [ASTRA_NO, NEON_NO], 'turned': '회사가 한 해 전망을 낮춘 것을 듣고 바꿨습니다.', 'fit': {'ok': '모름', 'line': 'ㅎ'}, 'confidence': 60, **k}]}
 
 
 mp = lambda n: W.p(L, 'meet', key, n)   # noqa: E731
@@ -218,9 +245,12 @@ ok('산 지 스무 거래일 안에 뒤집는 초안도 미리 걸림', W.tick(L
 n0 = len(inbox())
 W.tick(L, H, at(12, 15, 6))
 ok('같은 초안으로 두 번 부탁하지 않음', len(inbox()) == n0)
-SPLIT = [{'who': '아스트라', 'on': 'AAA를 파는 것', 'ours': '전부 판다', 'say': '한 분기 더 본다', 'why': '재고가 줄면 다음 분기에 돌아설 수 있다고 봤습니다.', 'not_taken': '회사가 스스로 한 해 전망을 낮춰 기다릴 이유가 사라졌습니다.'}]
+SPLIT = [{'who': '아스트라', 'on': 'AAA를 파는 것', 'ours': '전부 판다', 'say': '한 분기 더 본다', 'why': '재고가 줄면 다음 분기에 돌아설 수 있다고 봤습니다.', 'not_taken': '회사가 스스로 한 해 전망을 낮춰 기다릴 이유가 사라졌습니다.'}, NEON_NO]
 dec0 = dec
 dec = lambda *a, **k: dec0(*a, **{'split': SPLIT, 'wrong_before': {'AAA': {'was': '한 해 매출 전망이 지켜진다고 봄', 'fact': '회사가 한 해 매출 전망을 스스로 낮춤', 'src': 'https://x.y'}}, **k})   # noqa: E731
+for name, bad in {'네온이 반대했는데 적지 않음': dec(split=[SPLIT[0]]), '처음 의견을 바꾼 이유가 없음': dec(turned=''), '뮤즈의 의견을 어떻게 했는지 없음': {**dec(), 'heard': []}}.items():
+    B.write(mp('draft.json'), bad)
+    ok(f'돌려보냄: {name}', W.tick(L, H, at(12, 15, 8)) == ['멈춤'] and len(B.load(mp('errors.json'))['errors']) == 1, B.load(mp('errors.json')))
 B.write(mp('draft.json'), dec())
 ok('바꾸는 초안은 아스트라의 검토를 받음', W.tick(L, H, at(12, 15, 10)) == ['검토'] and ask()['ids']['gpt'].endswith('review1'), B.load(mp('errors.json')))
 B.write(mp('draft.json'), dec([('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 20), ('GGG', 20)]))
@@ -242,6 +272,7 @@ say('gpt', ask()['review_sha'], [{'account': 'a1', 'ok': '찬성', 'against': '�
 ok('찬성하면 반영으로', W.tick(L, H, at(12, 15, 50)) == ['반영'], ask())
 sk = B.load(mp('new_a1.json'))
 ok('검토한 비중이 그대로 넘어감', [(x['ticker'], x['pct']) for x in sk['target']] == CASH and '찬성' in sk['council'][0]['verdict'] and sk['council'][1]['model'] == '제미나이 채팅(네온 대신)')
+ok('Fable의 처음 의견과 다른 AI의 의견이 판단 파일에 남음', '아직 이유가' in sk['council'][2]['first'] and sk['council'][2]['turned'] and [(x['who'], x['state'], x.get('took')) for x in sk['heard']] == [('뮤즈', '답함', '받아들이지 않음'), ('피클', '답 없음', '받아들이지 않음'), ('그록', '답 없음', None)], sk['heard'])
 W.step(L, back, '검토', at(12, 15, 50))
 ok('반영 단계를 적기 전에 멈췄어도 같은 자리에서 이어짐', W.tick(L, H, at(12, 15, 51)) == ['반영'] and [(x['ticker'], x['pct']) for x in B.load(mp('new_a1.json'))['target']] == CASH)
 sk = B.load(mp('new_a1.json'))
@@ -308,10 +339,11 @@ ok('화면에 바뀐 이유가 나옴', v['changes'][0]['result'] == '바꿈' an
 E2 = earn('BBB', '2027-01-12', at(13, 8), revenue=100.0)
 ok('다른 종목의 실적', scan(L, H, at(13, 9), [E2]))
 key = ask()['key']
-say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': '이유 한 줄'}])
 v = A.build(L, B.HUB, now=at(13, 9, 10), bars=ctx(L, at(13, 9, 10))['bars'])['accounts']['a1']
 ok('회의 중에는 그 종목이 다시 보는 중', v['rec']['state'] == '다시 보는 중' and next(x for x in v['rec']['rows'] if x['t'] == 'BBB')['hit'] and v['changes'][0]['result'] == '보는 중')
 say('gemini', ask()['sha'], neon)
+mine(STAY)
 W.tick(L, H, at(13, 13))
 B.write(mp('draft.json'), dec(result='그대로'))
 W.tick(L, H, at(13, 14))
@@ -577,6 +609,50 @@ old_m['feeds']['macro']['ok'] = False
 ok('실적이나 대세 답을 못 읽었으면 막음', W.unread(None, GOOD, T9) and W.unread({}, GOOD, T9) and W.unread(old_f, GOOD, T9) and W.unread(facts(T9), None, T9) and W.unread(facts(T9), {'notes': []}, T9))
 ok('게시판이 하루 넘게 묵었거나 만든 때를 모르면 막음', W.unread(facts(T9), {**GOOD, 'made': at(11, 6).isoformat()}, T9) and W.unread(facts(T9), {'notes': GOOD['notes']}, T9))
 ok('토요일에 볼 매크로는 막지 않음', W.unread(old_m, GOOD, T9) == [])
+PB_, NEWS_ = {**GOOD, 'notes': [*GOOD['notes'], {'on': 'AAA', 'app': 'pb', 'd': 'up', 'k': '사도 돼요'}]}, {'made': T9.isoformat(), 'stories': [], 'apps': {'tg': {'stop': True}}}
+ok('문이 열렸으면 석스 콜이나 글 소식이 통째로 없어도 막음', W.unread(facts(T9), GOOD, T9, True, NEWS_) and W.unread(facts(T9), PB_, T9, True, None) and W.unread(facts(T9), PB_, T9, True, {**NEWS_, 'made': at(4, 9).isoformat()}))
+ok('글 소식의 원천 하나가 빠진 것만으로는 막지 않음', W.unread(facts(T9), PB_, T9, True, NEWS_) == [], W.unread(facts(T9), PB_, T9, True, NEWS_))
+# 회의 도중에 지켜보기로 바뀌거나 일부만 기록될 때, 깨진 의견 파일
+def two_(step_, put=()):
+    L, H = world()
+    m = {'key': 'k', 'sha': 's', 'at': T0.isoformat(), 'since': T0.isoformat(), 'step': step_, 'accounts': ['a1', 'a2'], 'change': ['a1', 'a2'], 'results': dict.fromkeys(('a1', 'a2'), '바꿈'), 'own': {'a1': {}, 'a2': {}}, 'signals': [], 'ids': {'gpt': 'g', 'gemini': 'n'}, 'old': {}, 'again': {}, 'asked': dict.fromkeys(('gpt', 'gemini'), T0.isoformat())}
+    B.write(W.p(L, 'meet', 'k', 'ask.json'), m)
+    for a in put:
+        rerec(L, T0, T0, a, meet='k')
+    return L, H, m
+
+
+def watching(L, a='a2'):
+    P = B.load(W.p(L, 'purpose.json'))
+    P['accounts'][a]['watch'] = '지켜보기만 합니다'
+    B.write(W.p(L, 'purpose.json'), P)
+
+
+end_ = lambda L: (B.load(W.p(L, 'meet', 'k', 'applied.json')) or {}).get('results')      # noqa: E731
+sync_, A.sync = A.sync, lambda *a, **k: ([], {})
+L, H, m_ = two_('의견')
+watching(L)
+W.tick(L, H, at(12, 9))
+ok('회의 도중에 지켜보기로 한 계좌가 생기면 보류로 닫음', not A.meetings(L) and end_(L) == {'a1': '보류', 'a2': '보류'}, end_(L))
+L, H, m_ = two_('반영', ['a1'])
+watching(L)
+W.tick(L, H, T0)
+ok('기록된 계좌는 지켜보기로 한 계좌 때문에 멈추지 않음', not A.meetings(L) and end_(L) == {'a1': '바꿈', 'a2': '보류'}, end_(L))
+L, H, m_ = two_('반영', ['a1'])
+W.tick(L, H, T0 + dt.timedelta(minutes=30))
+ok('막 기록하는 중이면 기다림', len(A.meetings(L)) == 1)
+W.tick(L, H, T0 + dt.timedelta(hours=3))
+ok('한 계좌가 끝내 기록되지 못하면 기록된 계좌는 풀리고 그 계좌는 보류', not A.meetings(L) and end_(L) == {'a1': '바꿈', 'a2': '보류'} and B.load(W.p(L, 'meet', 'k', 'applied.json'))['change'] == ['a1'], end_(L))
+A.sync = sync_
+L, H, m_ = two_('의견')
+os.makedirs(W.p(L, 'meet', 'k'), exist_ok=True)
+ok('페이블의 의견이 아직 없으면 기다림', W.fable_seat(L, m_) is None)
+open(W.p(L, 'meet', 'k', 'seat_fable.json'), 'w').write('{"sha": ')
+ok('깨진 의견 파일은 기다리지 않고 돌려보냄', isinstance(W.fable_seat(L, m_), str))
+t_ = lambda *w, n=20: {'result': '바꿈', 'target': [{'ticker': x, 'pct': n} for x in w]}      # noqa: E731
+ok('종목은 같고 현금이 크게 다르면 다른 의견', W.apart(t_('AAA', 'BBB', 'CCC', 'DDD', 'EEE'), t_('AAA', 'BBB', 'CCC', 'DDD', 'EEE', n=14)) and not W.apart(t_('AAA', 'BBB'), t_('AAA', 'BBB', n=19)))
+B.write(os.path.join(H, 'core/grok/inbox/2026-13-40.json'), {'growth_picks': [1]})
+ok('그록의 틀린 파일 이름 하나에 멈추지 않음', W.O.grok(H, T9) is None)
 L, H = world()
 pu = B.load(W.p(L, 'purpose.json'))
 B.write(W.p(L, 'purpose.json'), {'accounts': {'a1': pu['accounts']['a1']}})
@@ -646,11 +722,15 @@ def cli(*a):
         sys.argv = keep
 
 
-jf = os.path.join(L, 'wealth', 'judgments', r['jid'])
-jj_ = B.load(jf)
+jn_ = 'a1/20270112-2000.json'      # 고친 판단은 새 이름으로만
+jf = os.path.join(L, 'wealth', 'judgments', jn_)
+jj_ = B.load(os.path.join(L, 'wealth', 'judgments', r['jid']))
 B.write(jf, {**jj_, 'account': 'a1', 'at': B.stamp(at(12, 20))})
-allow_ = lambda saw: cli('allow', '--jid', r['jid'], '--why', '시험으로 정한 협의체 판단', '--saw', saw, '--saw-why', '목적이 바뀐 것을 보고 정함')   # noqa: E731
+allow_ = lambda saw: cli('allow', '--jid', jn_, '--why', '시험으로 정한 협의체 판단', '--saw', saw, '--saw-why', '목적이 바뀐 것을 보고 정함')   # noqa: E731
 ok('기다리는 소식을 이름과 번호로 보여 줌', v1 != v2 and f'purpose@{v2}' in cli('waiting', '--account', 'a1'), (v1, v2, cli('waiting', '--account', 'a1')))
+B.write(os.path.join(L, 'wealth', 'judgments', r['jid']), {**jj_, 'account': 'a1', 'headline': '고침'})
+ok('기록된 판단을 고쳐 다시 넣을 수 없음', '새 이름' in cli('allow', '--jid', r['jid'], '--why', '시험으로 정한 협의체 판단', '--saw', 'none'))
+B.write(os.path.join(L, 'wealth', 'judgments', r['jid']), jj_)
 ok('읽은 뒤 바뀐 소식은 옛 번호로 닫지 못함', allow_(f'purpose@{v1}').startswith('막힘') and allow_('purpose').startswith('막힘') and '기록할 수 있게' in allow_(f'purpose@{v2}'), (allow_(f'purpose@{v1}'), allow_(f'purpose@{v2}')))
 ok('허락에는 읽은 번호가 적힘', A.lines(L, 'allow.jsonl')[-1]['saw'] == [['purpose', v2]])
 # 산 이유가 깨지는 조건: 닿음 → 멈춤 → 회의 → 답 → 풀림 → 다시 닿음까지 실제 코드로 이어 봄
@@ -690,8 +770,9 @@ B.write(ask_, keep_)
 measure(at(12, 9, 35), 10)
 measure(at(12, 10, 5), 7)      # 회의 중에 풀렸다가 다시 닿음
 key = ask()['key']
-say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': '이유 한 줄'}])
 say('gemini', ask()['sha'], neon)
+mine(STAY)
 W.tick(L, H, at(12, 10, 10))
 B.write(mp('draft.json'), dec(result='그대로'))
 W.tick(L, H, at(12, 10, 12))
@@ -699,8 +780,9 @@ ok('회의가 끝나도 회의 중에 새로 닿은 것이 있으면 계속 멈�
 key = scan(L, H, at(12, 10, 17))
 ok('새로 닿은 것으로 다시 회의', bool(key))
 key = ask()['key']
-say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': '이유 한 줄'}])
 say('gemini', ask()['sha'], neon)
+mine(STAY)
 W.tick(L, H, at(12, 10, 20))
 B.write(mp('draft.json'), dec(result='그대로'))
 W.tick(L, H, at(12, 10, 22))
@@ -717,4 +799,27 @@ measure(at(12, 11, 35), 7)
 ok('다시 닿으면 다시 멈춤', state(at(12, 11, 36))[0])
 measure(at(12, 12, 5), 7)
 ok('재는 일이 세 시간 넘게 멈추면 멈춤', '멈춰 있어' in A.unpledged(L, 'a1', at(12, 15, 30)))
+# 참고 의견: 이번 물음에, 그 AI가, 물은 뒤에 보낸 답만. '막힘'은 답이 아님
+raw_ = '끝남\n[결과:muse] i1\n1 | 회사(AAA) | 이익 전망이 오르고 있습니다. 주문이 늘었습니다. | 주문이 줄면 | 주소'
+o_, n_ = at(12, 9), at(12, 10)
+an_ = lambda **k: W.O.answer({'who': 'muse', 'id': 'i1', 'at': at(12, 9, 40).isoformat(), 'raw': raw_, **k}, 'muse', 'i1', o_, n_)      # noqa: E731
+ok('바른 답은 답함', an_())
+for k_ in ({'who': 'pickle'}, {'id': 'i2'}, {'at': at(12, 11).isoformat()}, {'at': at(11, 9).isoformat()}, {'at': ''}, {'at': '2027-01-12T09:40'}, {'raw': '막힘\n' + raw_}, {'raw': '[결과:muse] i1\n막힘 ' + raw_}):
+    ok(f'이번 물음의 답이 아니거나 막힌 답은 답 없음 {k_}'[:60], not an_(**k_))
+r_ = lambda x, w=None: {'account': 'a1', 'result': x, 'target': [{'ticker': t, 'pct': y} for t, y in (w or {}).items()]}      # noqa: E731
+ok('바꾸자는 의견을 보류로 정하면 다른 의견으로 적음', W.apart(r_('바꿈', {'AAA': 100}), r_('보류')) and not W.apart(r_('보류'), r_('보류')))
+Lz = tempfile.mkdtemp()
+dz_ = {'accounts': [{**r_('그대로'), 'means': 'm', 'why': 'w'}], 'heard': [{'who': '뮤즈'}, {'who': '뮤즈'}]}
+ok('처음 의견 파일이 없거나 같은 AI가 두 번 적히면 멈춤', len(W.unsaid(Lz, {'key': 'k'}, dz_)) == 2, W.unsaid(Lz, {'key': 'k'}, dz_))
+rl_ = {'a1': {**A.lines(L, 'log.jsonl')[0], 'logged': at(13, 8, 30).isoformat(), 'cut': at(13, 8, 30).isoformat()}}
+def late_(first, then):      # 첫 실행에서 받은 종가, 다음 실행에서 받은 종가
+    qz = {}
+    for now_, ma_ in ((at(12, 9), first), (at(13, 10), then)):
+        W.signals(qz, now_, {}, rl_, {'ma': ma_, 'names': {}, 'bars': {}, 'alts': {}}, {}, {}, set())
+    return qz['a1|spx200']['state']
+
+
+two_ = {'2027-01-08': (101, 105, 100), '2027-01-11': (99, 105, 100), '2027-01-12': (98, 105, 100)}
+ok('회의 앞의 종가라도 회의 뒤에야 받았으면 새 신호', late_({k: two_[k] for k in ('2027-01-08', '2027-01-11')}, two_) == '대기')
+ok('Fable의 의견이 다른 답보다 늦으면 이름이 남고, 때를 모르면 늦은 것으로', W.after({'at': at(12, 10).isoformat()}, {'아스트라': at(12, 9).isoformat(), '네온': at(12, 11).isoformat()}) == ['아스트라'] and W.after({}, {'네온': at(12, 9).isoformat()}) == ['네온'] and W.after({'at': at(12, 8).isoformat()}, {'네온': at(12, 9).isoformat()}) == [])
 print(f'신호와 회의 시험 {len(N)}개 통과')

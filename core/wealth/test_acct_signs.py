@@ -36,38 +36,62 @@ def board(day, **d):
 step = lambda t, d: A.shift(d, 'US')   # noqa: E731
 
 
-def play(*days, rule=frozenset(), cut='2026-12-18'):
+D_ = ['2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28']      # 금 월 화 수 목 (금요일은 성탄절) 월
+
+
+def play(*days, rule=None, cut='2026-12-18', px=None):
     q = {}
     for i, (day, d) in enumerate(days):
-        b = board(day, **d) if isinstance(day, str) else {**board('', **d), 'apps': {'pb': {'asof': day[0]}, 'ta': {'asof': day[1]}, 'fund': {'asof': day[0]}}}
-        S.apps(q, 'a1', {'AAA'}, b, NOW + dt.timedelta(hours=i), W.put, say, NM, rule, 'r1', cut, step)
+        S.apps(q, 'a1', {'AAA'}, board(day, **d), NOW + dt.timedelta(hours=i), W.put, say, NM, rule, 'r1', cut, step, lambda t, d: (px or {}).get(d))
     return q
 
 
-UP, DOWN = {'pb': 'up', 'ta': 'up', 'fund': 'up'}, {'pb': 'down', 'ta': 'down', 'fund': 'up'}
-D_ = ['2026-12-18', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28']      # 금 월 화 수 목 (금요일은 성탄절) 월
+UP, DOWN = {'pb': 'up', 'ta': 'up', 'fund': 'up'}, {'pb': 'down', 'ta': 'up', 'fund': 'down'}
+FLAT, ROSE = dict.fromkeys(D_, 10.0), {d: 10.0 + i for i, d in enumerate(D_)}
+CALL = 'app-call:AAA'
 ok('회의가 본 자료에서 이미 나빴던 답은 기준으로만', not wait(play((D_[0], DOWN), (D_[1], DOWN), (D_[2], DOWN))))
-ok('처음 봤을 때 나빠도 회의 뒤의 자료면 두 거래일째에 바로', not wait(play((D_[1], DOWN))) and wait(play((D_[1], DOWN), (D_[2], DOWN))) == {'app-down:AAA': 'now'})
+ok('처음 봤을 때 나빠도 회의 뒤의 자료면 두 거래일째에 바로', not wait(play((D_[1], DOWN))) and wait(play((D_[1], DOWN), (D_[2], DOWN))) == {CALL: 'now'})
 ok('하루만 나빠졌다가 돌아오면 열지 않음', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], UP), (D_[3], DOWN))))
 ok('같은 날 자료를 여러 번 읽어도 하루', not wait(play((D_[0], UP), *[(D_[1], DOWN)] * 5)))
-ok('두 거래일 이어지면 바로', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN))) == {'app-down:AAA': 'now'})
-ok('쉬는 날을 사이에 두고 이어진 것도 이어진 것', wait(play((D_[3], UP), (D_[4], DOWN), (D_[5], DOWN), cut=D_[3])) == {'app-down:AAA': 'now'})
+ok('두 거래일 이어지고 주가가 오르지 않았으면 바로', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), px=FLAT)) == {CALL: 'now'})
+ok('그동안 주가가 올랐으면 토요일', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), px=ROSE)) == {CALL: 'week'})
+ok('주가를 모르면 비싸진 것으로 짐작하지 않음', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), px={D_[2]: 9})) == {CALL: 'now'})
+ok('견주는 주가는 마지막으로 괜찮았던 날의 것', wait(play((D_[0], UP), (D_[1], UP), (D_[2], DOWN), (D_[3], DOWN), px={D_[0]: 5, D_[1]: 12, D_[3]: 10})) == {CALL: 'now'})
+ok('쉬는 날을 사이에 두고 이어진 것도 이어진 것', wait(play((D_[3], UP), (D_[4], DOWN), (D_[5], DOWN), cut=D_[3])) == {CALL: 'now'})
 ok('사이가 빈 두 날은 이어진 것이 아님', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[4], DOWN))) and not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], {'ta': 'down'}), (D_[3], DOWN))))
-ok('두 앱의 자료가 같은 날일 때만 셈', not wait(play((D_[0], UP), ((D_[2], D_[1]), DOWN), ((D_[2], D_[2]), DOWN), ((D_[3], D_[2]), DOWN))) and wait(play((D_[0], UP), ((D_[2], D_[1]), DOWN), ((D_[2], D_[2]), DOWN), ((D_[3], D_[3]), DOWN))))
 ok('묵은 자료가 다시 와도 세지 않음', not wait(play((D_[0], UP), (D_[2], DOWN), (D_[1], DOWN))))
 ok('타점만 나빠지면 열지 않음', not wait(play((D_[0], UP), (D_[1], {**UP, 'ta': 'down'}), (D_[2], {**UP, 'ta': 'down'}))))
-ok('저울만 나빠지면 토요일', wait(play((D_[0], UP), (D_[1], {**UP, 'fund': 'down'}), (D_[2], {**UP, 'fund': 'down'}))) == {'app-value:AAA': 'week'})
+ok('타점이 없어도 석스 콜만으로 엶', wait(play((D_[0], {'pb': 'up'}), (D_[1], {'pb': 'down'}), (D_[2], {'pb': 'down'}))) == {CALL: 'now'})
+ok('석스 콜과 저울이 함께 나빠져도 한 번만', list(wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN)))) == [CALL])
+ok('석스 콜이 다루지 않는 회사는 저울로 봄', wait(play((D_[0], {'fund': 'up'}), (D_[1], {'fund': 'down'}), (D_[2], {'fund': 'down'}))) == {'app-value:AAA': 'now'})
 ok('거둔 답은 바뀐 것이 아님', not wait(play((D_[0], UP), (D_[1], {'ta': 'down'}), (D_[2], {'ta': 'down'}))))
-r_ = frozenset({('pb', 'AAA'), ('ta', 'AAA')})
-ok('계산법이 바뀌어 나빠진 답으로는 열지 않음', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), rule=r_)))
-ok('하나라도 회사 사정이면 엶', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), rule=frozenset({('pb', 'AAA')}))))
-ok('이번에 달라진 앱의 답이 계산법 때문이면 열지 않음', not wait(play((D_[0], {**UP, 'pb': 'down'}), (D_[1], DOWN), (D_[2], DOWN), rule=frozenset({('ta', 'AAA')}))))
-q_ = {'a1|earn:AAA:x': {'val': 1, 'state': '끝', 'when': 'now', 'found': NOW.isoformat(), 'sig': {'t': 'AAA'}}}
-for d_, x_ in ((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN)):
-    S.apps(q_, 'a1', {'AAA'}, board(d_, **x_), NOW, W.put, say, NM, frozenset(), 'r1', D_[0], step)
-ok('실적으로 회의를 연 회사라도 두 앱이 함께 나빠지면 바로', wait(q_) == {'app-down:AAA': 'now'})
+ok('계산법이 바뀌어 나빠진 답으로는 열지 않음', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), rule={('pb', 'AAA'): D_[1]})))
+ok('나빠지기 전에 있었던 계산법 변경은 이번 소식을 가리지 않음', wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), rule={('pb', 'AAA'): '2026-11-20'})) == {CALL: 'now'})
+ok('석스 콜이 그만 다루는 회사는 저울을 봄', S.called({'a1|seen:call:AAA': {'val': {'from': '2026-12-20', 'last': ''}}}, 'a1', 'AAA', '2026-12-22') and not S.called({'a1|seen:call:AAA': {'val': {'from': '2026-12-01', 'last': ''}}}, 'a1', 'AAA', '2026-12-22'))
+ok('묵은 정상 답이 다시 와도 이어지던 날을 지우지 않음', wait(play((D_[0], UP), (D_[1], DOWN), (D_[0], UP), (D_[2], DOWN))) == {CALL: 'now'})
+ok('두 날 모두 회의가 본 자료면 새 소식이 아님', not wait(play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), cut=D_[2])))
+ok('휴장일에 찍힌 자료는 하루로 세지 않음', not wait(play(('2026-12-24', UP), ('2026-12-25', DOWN), ('2026-12-28', DOWN), cut='2026-12-23')))
+ok('추천한 날이 휴장일이면 그 앞 거래일의 종가에 견줌', wait(play(('2026-12-28', DOWN), ('2026-12-29', DOWN), cut='2026-12-25', px={'2026-12-24': 100, '2026-12-28': 105, '2026-12-29': 110})) == {CALL: 'week'})
+q_ = play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN), (D_[3], UP), (D_[4], UP), (D_[5], DOWN))
+ok('좋아졌다가 하루 나빠진 것은 새 신호가 아님', len(wait(q_)) == 1 and q_['a1|' + CALL]['val'] == 1)
+tb = lambda d, day=D_[4]: board(day, ta=d)      # noqa: E731
+ok('살 때 타점이 나쁘면 조심스럽게, 좋으면 강하게', S.tone([('AAA', '매수')], tb('down'), D_[4])['AAA']['lv'] == '조심스럽게' and S.tone([('AAA', '매수')], tb('up'), D_[4])['AAA']['lv'] == '강하게')
+ok('팔 때는 거꾸로', S.tone([('AAA', '매도')], tb('down'), D_[4])['AAA'] == {'side': '매도', 'lv': '강하게', 'line': '차트로도 위험 구간입니다.'} and S.tone([('AAA', '매도')], tb('up'), D_[4])['AAA']['lv'] == '조심스럽게')
+ok('사고팔 것이 없거나 묵은 타점이면 말하지 않음', S.tone([('AAA', None)], tb('down'), D_[4]) == {} and S.tone([('AAA', '매수')], tb('down'), D_[5]) == {} and S.tone([('AAA', '매수')], {}, D_[4]) == {})
+for name, x, want in (('처음 사는 종목', (20, None, 0, 0, 0), '매수'), ('현금을 몰라도 하나도 없으면 살 것', (20, None, None, 0, 0), '매수'), ('현금을 모르면 더 살지 말하지 않음', (20, 10, None, 5, 5), None), ('다 사신 뒤', (20, None, 20, 0, 5), None),
+                      ('산 뒤 값이 올라 비중만 늘어난 것', (20, None, 26, 0, 5), None), ('산 뒤 값이 내려 비중만 줄어든 것', (20, None, 14, 0, 5), None), ('같은 비중의 새 추천인데 값이 오른 것', (20, 20, 26, 5, 5), None), ('같은 비중의 새 추천인데 값이 내린 것', (20, 20, 14, 5, 5), None),
+                      ('비중을 줄이는 추천', (10, 20, 21, 5, 5), '매도'), ('빼는 추천', (0, 20, 21, 5, 5), '매도'), ('현금을 몰라도 빼는 추천', (0, 20, None, 5, 5), '매도'), ('줄이는 추천대로 이미 파신 것', (10, 20, 14, 5, 3), None), ('앞 추천을 사지 못한 채 같은 비중으로 다시 낸 것', (20, 20, 0, 0, 0), '매수'),
+                      ('첫 추천 때 너무 많이 가진 종목', (10, None, 30, 5, 5), '매도'), ('더 사는 추천', (20, 10, 10, 5, 5), '매수')):
+    ok(f'말의 방향: {name}', S.side(*x) == want, S.side(*x))
+q_ = play((D_[0], UP), (D_[1], DOWN), (D_[2], DOWN))
+q_['a1|' + CALL]['state'] = '끝'
+go_ = lambda day, d, rid, cut: S.apps(q_, 'a1', {'AAA'}, board(day, **d), NOW, W.put, say, NM, frozenset(), rid, cut, step, lambda t, d: FLAT.get(d))      # noqa: E731
+go_(D_[3], DOWN, 'r2', D_[2]), go_(D_[4], DOWN, 'r2', D_[2]), go_(D_[5], DOWN, 'r2', D_[2])
+ok("새 추천이 나와도 앞에서 이미 답한 '사지 마세요'는 다시 세지 않음", not wait(q_), wait(q_))
+u_ = {d: (c, 0, 100) for d, c in zip(['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-21', '2026-12-22'], [101, 99, 101, 99, 98, 101, 102])}
+ok('S&P 500 200일선: 이틀 연속만 세고, 다시 이틀 위로 올라와야 꺼짐', A.under200(u_) == [('2026-12-18', True), ('2026-12-22', False)] and A.under200({k: v for k, v in u_.items() if k != '2026-12-18'}) == [])
 mv = [{'n': 1, 'app': 'ta', 'on': 'AAA', 'turn': True, 'rule': '판'}, {'n': 2, 'app': 'ta', 'on': 'AAA', 'turn': True}, {'n': 3, 'app': 'pb', 'on': 'AAA', 'turn': True, 'rule': '판'}, {'n': 4, 'app': 'pb', 'on': 'AAA', 'turn': False}]
-ok('마지막으로 방향이 바뀐 줄만 봄', S.ruled({'moves': mv}) == {('pb', 'AAA')} and S.ruled(None) == set())
+ok('마지막으로 방향이 바뀐 줄만 봄', S.ruled({'moves': mv}) == {('pb', 'AAA'): ''} and S.ruled(None) == {})
 
 
 def item(**k):
@@ -114,7 +138,7 @@ def radar(day, found):
 
 
 ok('같은 발표로 회의를 열었으면 토요일, 다른 발표면 바로', radar('2026-12-21', '2026-12-22T06:00:00+09:00') == {'radar:AAA': 'week'} and radar('2026-12-21', '2026-12-13T06:00:00+09:00') == {'radar:AAA': 'now'})
-ok('글 소식 파일이 없거나 묵으면 알림', S.news_bad(None, NOW) and S.news_bad({'made': '2026-12-20T00:00:00+09:00'}, NOW) and S.news_bad({}, NOW) and not S.news_bad({'made': NOW.isoformat(), 'stories': []}, NOW))
+ok('글 소식 파일이 없거나 묵으면 알림', S.news_bad(None, NOW) and S.news_bad({'made': '2026-12-20T00:00:00+09:00'}, NOW) and S.news_bad({}, NOW) and not S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': {'x': {'ok': True}}}, NOW))
 ok('읽지 못한 원천을 알림', S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': {'x': {'ok': False}, 'y': {'ok': True}}}, NOW) == ['글 소식의 원천 x을 읽지 못함'] and S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': [1]}, NOW))
 
 REC = {'AAA': 20.0, 'BBB': 20.0, 'DDD': 60.0}
@@ -172,6 +196,7 @@ for i_ in range(4):      # 같은 소식의 새 판이 되풀이됨. 회의가 �
     S.news(q_, 'a1', {'AAA'}, {'stories': [{'id': 'n1', 'on': ['AAA'], 'first_at': t_.isoformat(), 'at': t_.isoformat(), 'line': f'소식 {i_}', 'big': '바로', 'sure': '확인', 'checked': True, 'rev': i_}]}, NOW - dt.timedelta(days=1), t_, W.put, say)
     ok(f'같은 소식의 새 판도 이레에 두 번까지만 바로 ({i_})', wait(q_) == {'news:n1': 'now' if i_ < 2 else 'week'}, q_)
     q_['a1|news:n1']['state'] = '끝'
+ok('원천 목록이 비었으면 못 읽은 것', S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': {}}, NOW))
 ok('stories가 아예 없으면 못 읽은 것', S.news_bad({'made': NOW.isoformat()}, NOW))
 # 실제 회의가 끝난 소식(settle이 past에 회의 이름을 적음)에 새 판이 와도 이레 제한이 그대로 돌아감
 with tempfile.TemporaryDirectory() as d_:

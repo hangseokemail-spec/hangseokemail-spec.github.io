@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-25T05:50+09:00",
+ "made": "2026-12-25T11:13+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -141,8 +141,8 @@
    "tier": "major",
    "kind": "편입",
    "title": "A Carmaker, a Hotel Group and a Household Brands Giant Join the Nasdaq-100",
-   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxORWNBR0gyRms1TlVINXpqOHU1eTM1WnFrbF9TVzhWaUFKTUlKSllLbXlxQU1OUXdlZHJyaXJvLWVMSEQxYnB3QUs3ZjM4eXE1X01MNVh1Zk92N0gtWmxaemNsNUJpdDFMNTJXTi1qTkhiTW5GNHgxVWZkNWlMU2lKdi1SeWc0cC1uR0pGZDhWOXQ3MDdjWXlnZDdOcXdrc29OeFFnRw?oc=5",
-   "src": "Yahoo Finance",
+   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNQzZNYnZtMDlnMlBPWEF4Vm4tVGtTUUZsRGtsOUkyOVplZFkzbEhpUVUxbWR6SlN4aHlfeVhwcWZEbkpmNFNPcGRnbjY4LS1xeWhocUpHM2hvQk1NSV9sN0ZQamc4akcyVG1NOW1zdDhUZXU1NUIxZWxQeVR4bjFkMWoxMXFMQzJYS0JUcGNLYW9nenpIdDJpSFZpOW90TU5vR0ZxdEN6SXdqWFRCaFBJS0FocEJ2SHYxa1RWS3hKRXFlanFaNXJFOA?oc=5",
+   "src": "PR Newswire",
    "pub": "2026-12-22T23:00+09:00",
    "tickers": []
   },
@@ -177,6 +177,22 @@
    "tickers": [],
    "rerun_of": "ix:b7a50542c41d",
    "pub_seen": "2026-12-22T21:28+09:00"
+  },
+  {
+   "id": "ix:bdfa03dc621b",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "정기 변경",
+   "title": "Nasdaq-100 Reshuffle Takes Effect: Five In, Five Out Before Monday's Open",
+   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQQVBScm5hMDNaVm1jVkdKV043cGxoSlUwamlYUzhSYWQ5a21BaXZrSFhZRzNLdVpocmVWY1YyYWhYZFcwQWdiVy1KQmo4N3I3UVIxazBacDd6aTBJYmh6LUZPNkFOT2hzZ3dlNzdTNXZ2Uzk5elp5N0ZYeHhYclFFNkw3dDZ1Mk53YWpPWUNwUnFaMTJpZk9UUmdndEVZLVIyUXIxdUczR0MwdDZW?oc=5",
+   "src": "kalkine.com",
+   "pub": "2026-12-20T05:03+09:00",
+   "tickers": [],
+   "rerun_of": "ix:255498ff40c4",
+   "pub_seen": "2026-12-22T20:26+09:00"
   },
   {
    "id": "ix:dd1127c53796",
@@ -216,8 +232,8 @@
    ],
    "tier": "minor",
    "kind": "편입",
-   "title": "HIVE Digital Technologies Joins Russell 2000 and Russell 3000 Indexes",
-   "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQeG84c0dFU1Ixb1JpZm53TDMzUXBXWlRxYlk2c1ViX3dBNHBDSFAyT25FUHoxcWFQbEZjRzgzWHVMbF9MTnZnVzRvdzNLWW14Yk5PbmR1WjFQaW9ualZVUFJrX09OZFNXUGlkR2drcS1sWUlwY0dSQXVNS3lmS1JyemE5endzdkFncVpkbS1IR3pMOF9QRWNYSG1HeFpiTXZoOF90TnJReTJ5WjhrNlhQVF80VDhRMFktN0tGMkJ4aXRScFdPR3dVcjFlRQ?oc=5",
+   "title": "HIVE Digital Technologies joins Russell 2000 and Russell 3000 indexes",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPMXhGc1pfamVJQThSZUEwUkRUYng3ZTlVOUpPWUpDSFNZVW8tcTNOUC10bnp3MFJZcHkwQUZuXzREaFhUVFhVZU93U0ZYSi15eFozb1BEdDNsM2JjWmdrUUdPRFVaUEhicTlva01QUlZpeHRLa1pwN0lqREZvdHFRdnZTVmw1aXNZU1ZYQUtrYUdnaUhjQzRfX21xbjdJLWpQb2JsbTNkaHFrY211WkphVkUyejNqbkJhOVZfNzJBZE5TOE5lUk1ORDRUdFI?oc=5",
    "src": "TradingView",
    "pub": "2026-12-22T17:39+09:00",
    "tickers": []
@@ -444,6 +460,20 @@
    "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQV2w0VVlrdWdTVklQOHBTNUdfaWh1MWdSbFNSMC10N205UkppdXFhWDJ0RWhvUjFFZnF5NjZJVTA1QjExU1FjRG1aQncwX3BsZ0RWVVNYdk8tZ2NwclRqTWh5ZWRJa1JLeGg4UFhSSS0tMG11SWgxODkwRkJLOEMtaFE5S0lhd1pKeEN2QUMydzlzN0ptQ0JmM0FR?oc=5",
    "src": "NewsBytes",
    "pub": "2026-12-21T23:14+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:3be741ad71b9",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "정기 변경",
+   "title": "Nasdaq-100 Reconstitution 2026: Who Joined and Who Left",
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPUjlqQ0NSRkxLQlotdzJBdnZ2RG9PTlBoS3F6OG0zVWlPV0NIMmI5bU01N0Y2dV9ucHR1US01T3hCc3Z3V19aX0VwQVNnY3ZxZXROM1pNUFd1SzM0X2hkYnNBSjJqRkFvSTNFUC1hX1BfZ3Ytb3h5WjlXZXBYc2Q3SXZjSTRGUEk?oc=5",
+   "src": "Admirals",
+   "pub": "2026-12-21T23:11+09:00",
    "tickers": []
   },
   {
@@ -718,20 +748,6 @@
    "tickers": []
   },
   {
-   "id": "ix:b29e968f4198",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic Joins Nasdaq 100, Shares Surge 12.78%",
-   "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQM3BWc1F6c2x5QkdUMnFJQ3Joa0tvUm9UaUR0SmxGWTJ6VmdOeG1odTZZaUVjQ2NTVFRIRzBtNVZjMFMxSGx1MlNOUkY0VXY5ajh0ZllkMVE5TE9rdWt1SEx6NkpwdkZhWjFXdEFxMUxfdmJHb00tVmFqMWpfZ2FWNWNuVVJvdw?oc=5",
-   "src": "KuCoin",
-   "pub": "2026-12-21T15:14+09:00",
-   "tickers": []
-  },
-  {
    "id": "ix:9cafc624df33",
    "index": "Nasdaq-100",
    "indexes": [
@@ -762,20 +778,6 @@
    "tickers": [],
    "rerun_of": "ix:bbbf6c2dd7c6",
    "pub_seen": "2026-12-21T12:30+09:00"
-  },
-  {
-   "id": "ix:78494354d11d",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic Joins Nasdaq-100 as U.S. Data Releases Fill Holiday Week",
-   "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9kYlZVd1pHcVNCemZZLXJyV1lhTk5LTW56VjJrcTVKd0dPZjVaMUlVb2NhekYwVXI0ZGtTR1pCUnBaZzU2aGR5V05XdkMxRXZfSEt0QXdhU3l6UQ?oc=5",
-   "src": "www.tokenpost.com",
-   "pub": "2026-12-21T10:27+09:00",
-   "tickers": []
   }
  ],
  "seen": [
@@ -1831,9 +1833,9 @@
   }
  ],
  "status": {
-  "at": "2026-12-25T05:50+09:00",
+  "at": "2026-12-25T11:13+09:00",
   "ok": true,
-  "raw": 333,
+  "raw": 323,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -1841,12 +1843,12 @@
   },
   "src": {
    "gn:\"set to join S&P 500\"": 9,
-   "gn:\"S&P 500\" index changes": 36,
+   "gn:\"S&P 500\" index changes": 33,
    "gn:\"join the S&P 500\"": 6,
-   "gn:\"Nasdaq-100\" annual reconstitution": 24,
-   "gn:\"added to the Nasdaq-100\"": 57,
-   "gn:\"join the Nasdaq-100\"": 43,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 0,
+   "gn:\"Nasdaq-100\" annual reconstitution": 23,
+   "gn:\"added to the Nasdaq-100\"": 54,
+   "gn:\"join the Nasdaq-100\"": 39,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 1,
    "gn:Russell reconstitution": 11,
    "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 7,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,

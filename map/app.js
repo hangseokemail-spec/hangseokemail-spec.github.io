@@ -24,7 +24,7 @@ function toMap(o) {
   });
   const mem = o.live.mem, val = { short: mem.short?.n, long: mem.long?.n, trials: mem.trials?.n, misses: mem.misses?.n };
   return { mats: o.mats.map(m => m[0]), stages: ['앱의 분석', '시장 방향', '고르기', '계좌'], apps: list, holes: o.holes, turn: o.turn, turnCut: [], rules: [], mems: o.mems.map(x => ({ ...x, v: val[x.key] })), memRule: { t: '매일 밤 11:30', who: '프로그램', rule: '되풀이되면 굳히고, 안 보이면 잊는다' }, test: o.test,
-    x: { byId, edges: o.edges, life: o.life, seats: o.seats, rules: o.rules, matIds: o.mats.map(m => m[1]), dirs: o.dirs, order: o.order, history: o.history, evo: o.live.evo, mem, memuse: o.memuse, built: o.built, say: o.say, steps: o.steps, sig: o.sig, move: o.move, health: o.health } };
+    x: { byId, edges: o.edges, life: o.life, seats: o.seats, rules: o.rules, matIds: o.mats.map(m => m[1]), dirs: o.dirs, order: o.order, history: o.history, evo: o.live.evo, plan: o.plan, mem, memuse: o.memuse, built: o.built, say: o.say, steps: o.steps, sig: o.sig, move: o.move, health: o.health } };
 }
 const show = o => { const c = o.nodes.find(n => n.id === 'acct'); if (/꺼짐/.test(c?.now?.a || '')) o.turn[2].t = '저절로 열기는 꺼짐'; o.turn[2].go = 'app:acct'; $('#gate').hidden = true; $('#app').hidden = false; window.MAP = toMap(o); window.drawMap(); };
 const ask = t => { $('#app').hidden = true; $('#gate').hidden = false; $('#gmsg').textContent = t || ''; };
@@ -44,12 +44,14 @@ $('#gate').addEventListener('submit', async e => {
 });
 load();
 /* 열어 둔 화면도 1분마다 상태만 다시 읽는다. 노선도 자체가 새로 나왔으면 첫 화면을 볼 때만 새로 연다 */
+let miss = 0;
 async function beat() {
   if (window.FMAP || !window.MAPLIVE || $('#app').hidden || document.hidden) return;
   let j; try { const r = await fetch('/api/radar/map?only=health', { cache: 'no-store' }); if (r.status === 401) return ask(); j = r.ok ? await r.json() : null; } catch { j = null; }
   const b = j?.built || j?.map?.built;
   if (b && b !== window.MAP.x.built && !$('#sheet').open && ['', '#now'].includes(location.hash)) return location.reload();
-  window.MAPLIVE(j ? j.health : undefined);
+  miss = j ? 0 : miss + 1;
+  window.MAPLIVE(j ? j.health : undefined, miss > 1);
 }
 setInterval(beat, 6e4); document.addEventListener('visibilitychange', beat);
 })();

@@ -34,7 +34,10 @@ ok(!O(night, { s: { top: { at: '2027-02-28T09:20+09:00' } }, fills: { a1: { rec:
 /* 멈춘 계좌에는 장부의 지난 이유와 갈린 의견을 되살리지 않는다 */
 { const S = { why: { tickers: { AAA: { change: '옛 이유' } } } }, sp = [{ who: '아스트라', on: 'AAA', say: '반대', ours: '담음' }];
   ok(P.whyFrom({ stop: true }, S, 'AAA') === null && P.whyFrom({ stop: false }, S, 'AAA').change === '옛 이유', '멈춘 계좌의 옛 이유');
-  ok(!P.splitsFrom({ stop: true, split: sp }, { split: sp }, S).length && P.splitsFrom({ stop: false, split: sp }, null, S).length, '멈춘 계좌의 갈린 의견'); }
+  ok(!P.splitsFrom({ stop: true, split: sp }, { split: sp }, S).length && P.splitsFrom({ stop: false, split: sp }, null, S).length, '멈춘 계좌의 갈린 의견');
+  const E = { state: '잠정', stop: true, split: sp, why: { tickers: { NEW: { change: '새 이유' } } } };
+  ok(P.whyFrom(E, S, 'NEW').change === '새 이유' && P.whyFrom(E, S, 'AAA') === null, '잠정 추천은 이번 이유만');
+  ok(P.splitsFrom(E, { split: [...sp, ...sp] }, S).length === sp.length, '잠정 추천은 이번 갈린 의견만'); }
 
 /* 1. 자료가 다섯 시간 넘게 늦음 */
 ok(O(night, { p: { made: iso(night - 4.9 * H) } }).show, '네 시간 54분 전 자료');
@@ -45,7 +48,7 @@ for (const [k, made] of [['여섯 시간 전 자료', iso(night - 6 * H)], ['만
 /* 화면을 열어 둔 사이에 늦어짐 */
 const open = book(eve); ok(P.orderOf(a, open, eve).show && !P.orderOf(a, open, eve + 5 * H).show, '열어 둔 동안 다시 따짐');
 /* 2. 멈춤 표시와 상태 */
-for (const r of [{ stop: true, stop_why: '다시 봅니다' }, { stop: undefined }, { state: '보류' }, { state: '조건 기다림' }, { state: undefined }]) shut(night, { r }, JSON.stringify(r));
+for (const r of [{ stop: true, stop_why: '다시 봅니다' }, { stop: undefined }, { state: '보류' }, { state: '조건 기다림' }, { state: '잠정', stop: true, stop_why: '확정 전입니다' }, { state: '잠정' }, { state: undefined }]) shut(night, { r }, JSON.stringify(r));
 ok(O(night, { r: { stop: true, stop_why: '다시 봅니다' } }).r.line === '다시 봅니다.', '멈춘 이유 그대로');
 /* 3. 장이 끝남 */
 ok(O(T('2027-03-02T05:59'), {}).show, '끝나기 1분 전'); x = shut(T('2027-03-02T06:00'), {}, '장이 끝남'); quiet(x, '장이 끝남');

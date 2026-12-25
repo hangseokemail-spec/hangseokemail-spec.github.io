@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "about": "상태가 바뀐 고리·판만 — 이 파일이 있을 때만 브리프 1면 한 단락(RUN-front 5-2)",
+ "changes": [
+  {
+   "frame": "F-ai-capex",
+   "kind": "기울기",
+   "before": null,
+   "after": "강세"
+  }
+ ]
+}

@@ -56,11 +56,18 @@ def box(im, u):
         return [0, .125, 1, .75]
     w, h = im.size
     c = im.getpixel((0, 0))
-    if min(c) < 246:
+    dark = max(c) < 12
+    if min(c) < 246 and not dark:
         return None
     b = ImageChops.difference(im, Image.new('RGB', im.size, c)).convert('L').point(lambda v: 255 * (v > 14)).getbbox()
     if not b:
         return None
+    if dark:   # 검은 바탕 디자인은 두고, 네모난 그림 둘레의 검은 띠만 뺀다
+        g = im.crop(b).convert('L').point(lambda v: 255 * (v > 14))
+        W, H = g.size
+        if min(W, H) < 40 or min(sum(g.crop(e).resize((50, 50)).histogram()[128:]) for e in ((0, 2, W, 5), (0, H - 5, W, H - 2), (2, 0, 5, H), (W - 5, 0, W - 2, H))) < 2100:
+            return None
+        return [round(v, 3) for v in (b[0] / w, b[1] / h, (b[2] - b[0]) / w, (b[3] - b[1]) / h)]
     x0, y0, x1, y1 = max(0, b[0] / w - .03), max(0, b[1] / h - .03), min(1, b[2] / w + .03), min(1, b[3] / h + .03)
     return [round(v, 3) for v in (x0, y0, x1 - x0, y1 - y0)] if (x1 - x0) * (y1 - y0) < .72 else None
 

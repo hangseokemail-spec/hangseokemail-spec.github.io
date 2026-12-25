@@ -21,6 +21,7 @@ import glob
 import json
 import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -340,6 +341,12 @@ def selftest_bt():
 # (port_changes·port_checks — '뺀다·넣는다'는 내 포트 기준 말)은 넣지 않고, 글 칸에 계좌·석스님 보유 이야기가 섞이면 그 칸을 뺀다.
 PUB_KEYS = ('at', 'picks', 'alternatives', 'paths', 'benchmarks', 'model_ports')
 PRIVATE_WORDS = ('석스님', '계좌', '내 포트', '보유 중', '보유하신', '내 보유')
+PRIVATE_RX = re.compile(r'개인\s*비중|이미\s*(들고|갖고|가지고)\s*(있|계)|내가\s*(산|들고|가진|보유)|본인\s*(비중|보유)|평단|평균\s*매수가|배우자|아내|남편|(아들|딸|아이들?)의?\s*(몫|비중|보유)')
+
+
+def private(s):
+    """공개 글에 석스님의 계좌·보유 이야기가 섞였나 — 낱말 목록과 돌려 쓴 표현(12/25 아스트라 지적)."""
+    return any(w in s for w in PRIVATE_WORDS) or bool(PRIVATE_RX.search(s))
 
 
 def _scrub(x, dropped, path=''):
