@@ -1,0 +1,2123 @@
+{
+ "_설명": "core/home/plan.py가 쓴 판정 — pc 참이면 켜진 PC가 먼저, 거짓이면 why가 서버에 남는 이유. private 참이면 공개 자료 전용 PC(학교 PC 등)는 안 잡음",
+ "at": "2026-12-25T11:20+09:00",
+ "n_pc": 59,
+ "n_server": 364,
+ "jobs": {
+  "share-board": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_macro.py)",
+   "private": false
+  },
+  "share-private": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "finance-map": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "bridge-model": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": false
+  },
+  "bridge-target": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": false
+  },
+  "bridge-release": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": false
+  },
+  "feed-sec": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_sec.py)",
+   "private": true
+  },
+  "feed-macro": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_macro.py)",
+   "private": true
+  },
+  "feed-industry": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_industry.py)",
+   "private": true
+  },
+  "feed-reports": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_reports.py)",
+   "private": true
+  },
+  "feed-blogs": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": false
+  },
+  "flow-check": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/flow.py)",
+   "private": true
+  },
+  "chart-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/runner/checks.py)",
+   "private": false
+  },
+  "chart-sectors": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "chart-watch-auto": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "chart-sayo-flags": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": false
+  },
+  "chart-api-sayo-auto": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "chart-api-sayo-weekend": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "chart-api-sayo-seed": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "chart-api-sayo-redo": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "chart-weekly": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "chart-xsig-monthly": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "chart-api-sayo-request": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": true
+  },
+  "chart-live": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/runner/checks.py)",
+   "private": false
+  },
+  "chart-intraday": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/runner/checks.py)",
+   "private": false
+  },
+  "core-decisions": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/runner/checks.py)",
+   "private": false
+  },
+  "core-fresh": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "fresh-ready": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "fresh-ready-feed": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "morning-audit": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "core-orders": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "stock-add-ticker": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": false
+  },
+  "stock-data": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "ta-build": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "pb-future-log": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "pb-live": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "pb-board": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/pool.py)",
+   "private": false
+  },
+  "app-fresh": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "evo-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "polish-daily": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "evo-wealth": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "evo-find": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": true
+  },
+  "stock-fund": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "keys-work-auto": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "keys-work-signal": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "seoks-flow-sync": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "flow-late": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "gaps-scan": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "gaps-fill-top100": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "gaps-fill-13f": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "gaps-fill-hub": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "seoks-macro-db": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "freeze": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "top100-daily": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "top100-px": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "top100-cal": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "top100-senti-log": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "top100-fund": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "top100-light-update": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "companies-pool": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "top100-alt-shadow": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "top100-quotes": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "nd-collect": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "nd-telegram": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "nd-telegram-karis": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "nd-screen": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "nd-close": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "nd-close-late": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": false
+  },
+  "nd-gemini-tasks": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "nd-research-gemini": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "nd-seokscope-gemini": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "nd-backfill": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "nd-calibrate": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "nd-cover": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "nd-chart-art": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "nd-seokscope-gpt": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "nd-reddit": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "nd-codex-test": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "nd-codex-login": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "etf-us-changes": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "etf-us-changes-kick": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "deploy-site": {
+   "pc": false,
+   "why": "배포는 Actions·서버·집 배포 바퀴(core/home/deploy.py)가 따로 맡음",
+   "private": true
+  },
+  "deploy-kick": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "deploy-watch": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "signal-watch": {
+   "pc": false,
+   "why": "서버 장부로 편지 깨움 중복을 막음",
+   "private": true
+  },
+  "ui-probe-brief": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "ui-probe-market": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "fin-watch": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "a-late": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "mailbox-bridge": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": true
+  },
+  "card-sync": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/tools/card_sync.py)",
+   "private": false
+  },
+  "cover-watch": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "card-check": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/tools/card_sync.py)",
+   "private": false
+  },
+  "drive-inbox": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "agent-post-sync": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "grok-x-pull": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "grok-main-pull": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "grok-close-digest": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "runner-log": {
+   "pc": false,
+   "why": "서버 실행기 자체 기록을 올림",
+   "private": false
+  },
+  "probe-alpaca": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "probe-finnhub-1203": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "fh-earnings": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "fh-weekly": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "alpaca-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/alpaca.py)",
+   "private": true
+  },
+  "alpaca-live": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/alpaca.py)",
+   "private": true
+  },
+  "alpaca-news": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/alpaca.py)",
+   "private": true
+  },
+  "fund-daily": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "macro-tga-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/macro_free.py)",
+   "private": false
+  },
+  "macro-event-odds": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/macro_free.py)",
+   "private": false
+  },
+  "index-watch": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/brief/tools/checks.py)",
+   "private": false
+  },
+  "backup-repos": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": true
+  },
+  "backup-drive": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": true
+  },
+  "toss-master": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "toss-us-close": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "toss-us-live": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/runner/checks.py)",
+   "private": true
+  },
+  "toss-stream-watch": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/runner/checks.py)",
+   "private": false
+  },
+  "toss-stream-report": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/toss/collect.py)",
+   "private": false
+  },
+  "toss-live-probe": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/toss/collect.py)",
+   "private": true
+  },
+  "toss-kr-close": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "toss-kr-flow": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "core-reports": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "kis-us-close": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "kis-us-news": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "kis-kr-funds": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "kis-kr-view": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "mp-probe": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "etf-probe": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "etf-kiwoom-nav": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/kiwoom.py)",
+   "private": true
+  },
+  "etf-kiwoom-nav-kick": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/kiwoom.py)",
+   "private": true
+  },
+  "etf-krx-probe": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "etf-krx-probe-retry": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "etf-krx-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_krx_etf.py)",
+   "private": true
+  },
+  "kiwoom-kr": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/kiwoom.py)",
+   "private": true
+  },
+  "kiwoom-us": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/kiwoom.py)",
+   "private": true
+  },
+  "kiwoom-probe": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/kiwoom.py)",
+   "private": true
+  },
+  "key-health": {
+   "pc": false,
+   "why": "서버 키 점검",
+   "private": true
+  },
+  "tg-getfeed": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "tg-getfeed-pdf": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "stock-toss-check": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "mp-probe2": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "tg-mp-search": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "report-keep": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "report-univ": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "report-feeds": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "report-sync": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "etf-board": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/etf/board.py)",
+   "private": true
+  },
+  "etf-tracker-patch-1130": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": false
+  },
+  "xcheck": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "notify-relay": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/notify/send.py)",
+   "private": true
+  },
+  "rehearsal-1202": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "morning-brief-1202": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": false
+  },
+  "prices-backfill": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": false
+  },
+  "prices-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/pool.py)",
+   "private": false
+  },
+  "prices-kr": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/kiwoom.py)",
+   "private": true
+  },
+  "kr-stocks-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_krx_etf.py)",
+   "private": true
+  },
+  "kr-stocks-fill": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_krx_etf.py)",
+   "private": true
+  },
+  "prices-live": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/pool.py)",
+   "private": false
+  },
+  "prices-shadow": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/pool.py)",
+   "private": false
+  },
+  "prices-archive": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "prices-doctor": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/pool.py)",
+   "private": false
+  },
+  "log-tail": {
+   "pc": false,
+   "why": "서버 실행기 자체 기록을 올림",
+   "private": false
+  },
+  "runner-journal": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "seoks-fg": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "top100-earn-watch": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": true
+  },
+  "ask-usage": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "model-watch": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": true
+  },
+  "fusion-score": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "agents-sync": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": true
+  },
+  "digest-build": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": false
+  },
+  "thesis-cards": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "thesis-status": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "doc-watch": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/tools/claude_api.py)",
+   "private": true
+  },
+  "digest-usage": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": false
+  },
+  "digest-sync": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "probe-keys-1203": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "probe-keys-1203-retry": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "macro-ecos": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "media-tmdb": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "media-kobis": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "macro-cmdty": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/pool.py)",
+   "private": false
+  },
+  "macro-more-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/pool.py)",
+   "private": false
+  },
+  "regime-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "regime-arena": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "macro-more-short": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/pool.py)",
+   "private": false
+  },
+  "macro-more-weekly": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/pool.py)",
+   "private": false
+  },
+  "macro-eia": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "catalog": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/tools/catalog.py)",
+   "private": false
+  },
+  "macro-us": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/pool.py)",
+   "private": false
+  },
+  "disk-survey-1203": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/runner/disk.py)",
+   "private": false
+  },
+  "server-tidy-1223": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "disk-watch": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/runner/disk.py)",
+   "private": false
+  },
+  "dg-key-retry": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_krx_etf.py)",
+   "private": true
+  },
+  "now": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "earnings-collect": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "earnings-import-drive": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "earnings-probe-equibles": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "earnings-watch": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "radar-call-chase": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "agent-tasks": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/agents/tasks/run.py)",
+   "private": true
+  },
+  "brief-clean": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "brief-clean-x": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "brief-fringe-src": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "drawdown": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "brief-precheck": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/brief/tools/checks.py)",
+   "private": true
+  },
+  "newhigh-keep": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "brief-lock": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/brief/tools/checks.py)",
+   "private": true
+  },
+  "brief-lock-deadline": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "brief-lock-early": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "brief-switch": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": false
+  },
+  "brief-release": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/brief/tools/checks.py)",
+   "private": true
+  },
+  "brief-late-audit": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/brief/tools/checks.py)",
+   "private": false
+  },
+  "seokonomy-week": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/brief/tools/checks.py)",
+   "private": true
+  },
+  "seokonomy-pool": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "seokonomy-agents": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "seokonomy-lock": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/brief/tools/checks.py)",
+   "private": true
+  },
+  "seokonomy-release": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/brief/tools/numfill.py)",
+   "private": false
+  },
+  "hq-approver": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/publish/approver.py)",
+   "private": true
+  },
+  "publish-down": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/tools/publish.py)",
+   "private": false
+  },
+  "approver-dry": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "radar-ko": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "radar-qa-deep": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "radar-links": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "earnings-collect-radar8": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "earnings-collect-radar24": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "earnings-collect-fund": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "radar-qa-api-test": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "radar-sync": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "research-sync": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "research-hub": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "research-file": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "research-sweep": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "wealth-score": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "wealth-book": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "wealth-diary": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "wealth-port-sync": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "wealth-fresh": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "wealth-judge-req": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "wealth-daily": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "wealth-turn": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "wealth-push": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "wealth-triggers": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "wealth-scoreboard": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "wealth-duel": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "wealth-perf": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "wealth-turn-bt": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "wealth-council-gemini": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "wealth-trigger-watch": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": true
+  },
+  "wealth-co-need": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": true
+  },
+  "wealth-beta": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "wealth-ma-levels": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "wealth-etf-look": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "radar-candidates": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "radar-code-cards": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "radar-api-card": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "radar-rebuild": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "radar-flow-check": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "radar-api-card-test": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "radar-watch-test": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "radar-watch": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "probe-gemini-cli": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "gemini-cli-install": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": false
+  },
+  "radar-monthly": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "radar-briefs": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "agy-install": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "grok-install": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "grok-login": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "agy-webperm": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "agy-usage": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "agy-models": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "gemchat-push": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": false
+  },
+  "gemchat-pull": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/runner/drive_new.py)",
+   "private": false
+  },
+  "gemchat-daily-late": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": false
+  },
+  "gemini-report": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "gemini-sheet-sync": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/pool.py)",
+   "private": false
+  },
+  "seoks-fresh-merge": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": false
+  },
+  "gemchat-debug": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "report-pick": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "report-card": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/reports/card.py)",
+   "private": true
+  },
+  "report-lens": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/reports/card.py)",
+   "private": true
+  },
+  "report-backlog-export": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "report-backlog-gemini": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/reports/card.py)",
+   "private": true
+  },
+  "report-card-import": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "probe-datagokr-1208": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "fv-insider": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "sec-boards": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "peer-ideas": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "peer-ideas-collect": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "indicator-scout": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "indicator-scout-collect": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "gem-model-trial": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/tools/claude_api.py)",
+   "private": true
+  },
+  "routing-review": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "role-trial": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/tools/claude_api.py)",
+   "private": true
+  },
+  "peer-model-watch": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "yf-est": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "yf-est-sp500": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "radar-consensus": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "radar-press": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "numcheck-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/tools/numcheck.py)",
+   "private": false
+  },
+  "late-fill-make": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "late-fill-collect": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "late-fill-verify": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "late-fill-fresh": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "watchdog": {
+   "pc": false,
+   "why": "서버 자체 감시",
+   "private": true
+  },
+  "frame-score": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "frames-patch-apply": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "lines-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "fresh-propagate": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "fresh-propagate-wind": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "fresh-gate-brief": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "seoks-shadow-free": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "chart-kiwoom-xcheck": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "hq-letter-api": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "api-exec": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "datagokr-more-probe": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": true
+  },
+  "datagokr-more-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": true
+  },
+  "customs10": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": true
+  },
+  "memory-replay": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": true
+  },
+  "memory-diag": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": true
+  },
+  "brain-imp": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "brain-recall": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "recall-diag": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/brief/tools/checks.py)",
+   "private": true
+  },
+  "brain-preempt": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/brief/tools/checks.py)",
+   "private": true
+  },
+  "slate-replay": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/brief/tools/checks.py)",
+   "private": true
+  },
+  "brain-metrics": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": true
+  },
+  "brain-week1": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": true
+  },
+  "memory-journal": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": false
+  },
+  "brain-pack-research": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": true
+  },
+  "brain-use-check": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": true
+  },
+  "memory-monthly": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/digest.py)",
+   "private": false
+  },
+  "shadow-hk": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "gh-secret-put": {
+   "pc": false,
+   "why": "서버 키를 Actions로 옮김",
+   "private": true
+  },
+  "brief-revise-1210": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "filings-pull": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "chart-sig": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "chart-sig-review": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "hub-archive": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "results-media": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "wealth-ports-watch": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "wealth-port-evidence": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "wealth-ports-weekly": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "wealth-ports-council": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "wealth-ports-track": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "tr-assets": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "tr-usage": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "tr-event": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "analyst-score": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/analyst_score.py)",
+   "private": false
+  },
+  "report-prune": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "report-gpt-ask": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/reports/drive.py)",
+   "private": false
+  },
+  "report-gpt-fetch": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "report-global": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "report-global-sum": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "radar-weekly": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "radar-yf": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "union-relay-find": {
+   "pc": false,
+   "why": "꺼진 작업",
+   "private": true
+  },
+  "union-relay": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "union-plain-try": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "union-room-out": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "union-listen": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "workroom-order": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "workroom-ask-in": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "workroom-assign": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(cmd)",
+   "private": true
+  },
+  "workroom-stall": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "workroom-state": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "codex-pick-test": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "codex-update-63": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "codex-login-b": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/tools/agents_sync.py)",
+   "private": true
+  },
+  "seokonomy-pack": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "seokonomy-pack-sat": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "seokonomy-earn-drift": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "seokonomy-judge": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "src-ledger": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "seokonomy-refs": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": false
+  },
+  "seokonomy-eval": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "seokonomy-review": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "hk-pickle-pull": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/runner/drive_new.py)",
+   "private": false
+  },
+  "egzion-pickle": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "egzion-res": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/runner/drive_new.py)",
+   "private": false
+  },
+  "stance-check": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "stance-watch": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "stance-decide": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "stance-apply": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "rise-relay": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "etf-funetf-rise": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "etf-src-probe": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "etf-gem-fill": {
+   "pc": false,
+   "why": "아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴",
+   "private": true
+  },
+  "radar-numbers": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "top100-rank": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "radar-api-card-1219": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "filings-pull-1219": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "dart-pull-1219": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "kr-fin": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": true
+  },
+  "radar-api-card-1219b": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "criteria-judge": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/criteria/engine/test_judge.py)",
+   "private": false
+  },
+  "criteria-shadow": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "criteria-ledger": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "cycle-watch": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "album-ps-1220": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "brain-episodes": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": false
+  },
+  "album-ops-diag": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(명령)",
+   "private": false
+  },
+  "silicon-index": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "album-ps-1223": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "future-trace": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "future-week": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "share-facts": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_macro.py)",
+   "private": true
+  },
+  "share-drill": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_macro.py)",
+   "private": true
+  },
+  "stance-recheck-1227": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "stance-recheck-1227-tick": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "wealth-acct": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "stance-recheck-1227-verify": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "top100-daily-late": {
+   "pc": true,
+   "why": "",
+   "private": false
+  },
+  "top100-restore-1225": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": false
+  },
+  "report-deep": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/reports/card.py)",
+   "private": true
+  },
+  "report-claims": {
+   "pc": true,
+   "why": "",
+   "private": true
+  },
+  "wealth-ports-daily": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": true
+  },
+  "fund-read-ask": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "a-copy-check": {
+   "pc": false,
+   "why": "몇 초짜리 가벼운 작업 — PC에 묻고 받는 커밋이 일보다 큼",
+   "private": true
+  },
+  "share-news": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_macro.py)",
+   "private": true
+  },
+  "share-check": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_macro.py)",
+   "private": true
+  },
+  "wealth-scout": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "private": true
+  },
+  "seat-lag": {
+   "pc": false,
+   "why": "서버 자리 밀림을 잼",
+   "private": false
+  },
+  "share-effect": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/feed_macro.py)",
+   "private": true
+  },
+  "lines-replay-1225": {
+   "pc": false,
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
+   "private": false
+  },
+  "fresh-map": {
+   "pc": false,
+   "why": "서버 상태 폴더의 노선도 상태(health.json)를 씀",
+   "private": true
+  }
+ }
+}

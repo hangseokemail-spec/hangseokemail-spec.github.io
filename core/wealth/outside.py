@@ -63,7 +63,10 @@ def grok(hub, now):
     """여드레 안에 적힌 그록의 growth_picks → {'at', 'raw'} 또는 None."""
     for p in sorted(glob.glob(os.path.join(hub, 'core', 'grok', 'inbox', '20*.json')) + glob.glob(os.path.join(hub, 'core', 'grok', 'inbox', 'done', '20*.json')), key=os.path.basename, reverse=True):
         m = re.fullmatch(r'(\d{4}-\d\d-\d\d)\.json', os.path.basename(p))
-        if not m or not 0 <= (now.date() - dt.date.fromisoformat(m[1])).days <= GROK_D:
+        try:
+            if not m or not 0 <= (now.date() - dt.date.fromisoformat(m[1])).days <= GROK_D:
+                continue
+        except ValueError:      # 2026-13-40 같은 이름 하나가 회의를 멈추지 않게
             continue
         j = B.load(p)
         if isinstance(j, dict) and j.get('growth_picks'):
@@ -71,12 +74,25 @@ def grok(hub, now):
     return None
 
 
-def heard(L, hub, rel, ids, now):
+def answer(j, w, rid, opened, now):
+    """메일로 온 답이 이번 물음의 답인가: 보낸 이와 번호가 맞고, 물은 뒤에 왔고, '막힘'이 아님."""
+    if not isinstance(j, dict) or j.get('id') != rid or j.get('who', w) not in (w, NAMES[w]) or not isinstance(j.get('raw'), str):
+        return False
+    if any(re.match(r'\W*막힘', x) for x in [y for y in j['raw'].splitlines() if y.strip()][:3]):
+        return False
+    try:
+        t = dt.datetime.fromisoformat(str(j['at']))
+        return t.tzinfo is not None and (opened or t) - dt.timedelta(minutes=5) <= t <= now + dt.timedelta(minutes=5)
+    except (KeyError, ValueError):
+        return False
+
+
+def heard(L, hub, rel, ids, now, opened=None):
     """지금까지 온 의견 {자리: {name, state: 답함|답 없음, at, raw}}."""
     out = {}
     for w in (*MAIL, 'grok'):
         j = grok(hub, now) if w == 'grok' else B.load(os.path.join(L, *rel.split('/'), f'in_{w}.json'))
-        good = isinstance(j, dict) and isinstance(j.get('raw'), str) and len(j['raw'].strip()) >= 30 and (w == 'grok' or j.get('id') == ids.get(w))
+        good = isinstance(j, dict) and isinstance(j.get('raw'), str) and len(j['raw'].strip()) >= 30 and (w == 'grok' or answer(j, w, ids.get(w), opened, now))
         out[w] = {'name': NAMES[w], 'state': '답함', 'at': str(j.get('at') or ''), 'raw': j['raw'].strip()[:CUT]} if good else {'name': NAMES[w], 'state': '답 없음'}
     return out
 

@@ -122,7 +122,7 @@ const name=r=>r==='korea'?'한국':r==='new'?'새로 들어온 것':r==='all'?'�
 
 // 지난번에 「새로 들어온 것」을 연 뒤에 들어온 작품. 60점이 안 되면 가장 최근 것으로 채운다
 let NEW=new Set,fresh=0,last=0,base0,first;
-const KEY='seoks-bank-seen-v1',day=t=>new Date(t*6e4).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+const KEY='seoks-bank-seen-v1',day=t=>new Date(t*6e4).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
 function news(){const a=W.filter(w=>w.in).sort((x,y)=>y.in-x.in||y.s-x.s);last=a[0]?.in||0;
   if(base0==null){try{base0=+localStorage.getItem(KEY)||0}catch{base0=0}first=!base0;base0||=Math.floor(new Date().setHours(0,0,0,0)/6e4)}
   fresh=a.filter(w=>w.in>base0).length;NEW=new Set(a.slice(0,Math.max(60,fresh)))}
@@ -214,7 +214,7 @@ let ROOM;
 // show.json을 만든 뒤 real.jsonl에 들어오거나 빠진 작품을 맞춘다. 그림 주소를 바로 알 수 있는 것만 걸고 나머지는 이름으로 둔다
 const setup=d=>{D=d;W=d.works;by={};for(const w of W){by[w.id]=w;w.s??=0}ROOM=t=>d.map[t]||d.top[t.split('/')[0]]||'goods'};
 let when=0;
-async function late(){when=Date.now();full=null;const ids0=new Set(W.map(w=>w.id)),sig=W.filter(w=>w.u).length;
+async function late(){when=Date.now();full=null;const sign=()=>W.map(w=>w.id+(w.u||'')+(w.x||'')).sort().join(),sig=sign();
   try{const s=JSON.parse(await read('show.json',12000));if(s.works?.length>W.length/2)setup(s)}catch{}
   const F=await details().catch(()=>({})),ids=Object.keys(F);
   if(ids.length>W.length/2){const now=Math.floor(Date.now()/6e4),add=ids.filter(i=>!by[i]);
@@ -223,7 +223,7 @@ async function late(){when=Date.now();full=null;const ids0=new Set(W.map(w=>w.id
       if(u&&n<200){const a=await new Promise(ok=>{const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>ok(im.naturalWidth/im.naturalHeight);im.onerror=()=>ok(0);setTimeout(()=>ok(0),12000);im.src=u});
         if(a>.25&&a<4){w.u=u;w.a=a;if(yt){w.x=[0,.125,1,.75];w.a=a/.75}}}return w}));
     W=D.works=W.filter(w=>F[w.id]).concat(made);by={};for(const w of W)by[w.id]=w}
-  news();if(W.length===ids0.size&&W.every(w=>ids0.has(w.id))&&W.filter(w=>w.u).length===sig)return;
+  news();if(sign()===sig)return;
   if($('dlg').open)return nav();
   const m=$('main'),y=m.scrollTop,f=document.activeElement===$('q');if(st.room==='new')draw();else if(st.room==='all'){nav();lobby()}else{nav();pick();wall()}m.scrollTop=y;if(f)$('q')?.focus()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W&&Date.now()-when>3e5)late()});

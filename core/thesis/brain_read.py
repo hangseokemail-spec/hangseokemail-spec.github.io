@@ -188,7 +188,7 @@ def _nowcast_rules(fr, ed):
 
 def part_frames(ed, private=False, ledger=None):
     """살아 있는 틀(면) — 세상을 보는 틀(12/25 석스님 "프레임을 갖는거고 그 프레임을 통해 즉시즉시 지금 일어난 사실을 해석하고 미래를 예측").
-    공개 몫: 이름·상태·갈래 확률·확인일·지금 자료가 가리키는 갈래(lines_status nowcast)·눈 먼 고리. private면 주장·맞수·갈래 모습(비공개 장부 몫 — 공개 파일에 쓰지 말 것)."""
+    공개 몫: id·상태·갈래 확률·확인일·지금 자료가 가리키는 갈래(lines_status nowcast)·눈 먼 고리. private면 주장·맞수·갈래 모습(비공개 장부 몫 — 공개 파일에 쓰지 말 것)."""
     L = ledger_dir(ledger)
     now = (_load(os.path.join(HERE, 'lines_status.json'), {}) or {}).get('frames') or {}
     bl = blind_lines(ed)
@@ -204,13 +204,13 @@ def part_frames(ed, private=False, ledger=None):
         nc = now.get(fr.get('id')) or {}
         if not nc.get('lean'):
             nc = dict(nc, lean=_nowcast_rules(fr, ed))   # 고리 없이 수치 식으로만 된 틀 — 오늘 값으로 갈래 식을 직접 판정
-        r = {'id': fr.get('id'), 'name': fr.get('name'), 'state': fr.get('state'), 'rev': fr.get('rev'), 'next_check': fr.get('next_check'),
+        r = {'id': fr.get('id'), 'state': fr.get('state'), 'rev': fr.get('rev'), 'next_check': fr.get('next_check'),
              'scenarios': [{'s': x.get('s'), 'p': x.get('p')} for x in fr.get('scenarios') or []],
              'now_lean': nc.get('lean'), 'now_partial': nc.get('partial'),
              'blind': [b['id'] for b in bl if b['frame'] == fr.get('id')] or None,
              'drop_candidate': bool(fr.get('drop_candidate'))}
-        if private:
-            r.update({'claim': fr.get('claim'), 'rival': fr.get('rival'),
+        if private:   # 이름·주장·맞수·갈래 모습은 비공개(FRAMES.md 1절 — 공개는 id·상태·확률만, 12/25 아스트라 6)
+            r.update({'name': fr.get('name'), 'claim': fr.get('claim'), 'rival': fr.get('rival'),
                       'looks_like': {x.get('s'): x.get('looks_like') for x in fr.get('scenarios') or []}})
         rows.append(r)
     return {'ok': bool(rows), 'live': rows, 'blind': bl,
@@ -225,6 +225,9 @@ def interpret(pub, ed, frame, toward, fact, src=None, by=None, ledger=None):
     fr = _load(os.path.join(L, 'frames', f'{frame}.json'))
     if not isinstance(fr, dict):
         raise SystemExit(f'그런 틀 없음: {frame}')
+    today = dt.datetime.now(KST).date().isoformat()
+    if fr.get('next_check') and max(ed, today) > str(fr['next_check'])[:10]:   # 판 날짜가 아니라 실제 적는 날로(12/25 아스트라 5)
+        raise SystemExit(f"이 틀의 확인일({fr['next_check']})이 지남 — 다음 판(roll 뒤)에 적는다(답을 보고 쓴 풀이는 세지 않음)")
     names = [x.get('s') for x in fr.get('scenarios') or []]
     if toward not in names:
         raise SystemExit(f'갈래 이름: {", ".join(names)}')
@@ -269,7 +272,7 @@ def md(o):
         L.append('- 세상을 보는 틀(살아 있는 것):' if q.get('ok') else f"- 세상을 보는 틀: {q.get('why')}")
         for r in q.get('live') or []:
             sc = ' · '.join(f"{x['s']} {x['p']}" for x in r['scenarios'])
-            L.append(f"  - {r['id']} {r.get('name') or ''} [{r.get('state')}] 갈래 {sc} · 지금 자료는 '{r.get('now_lean') or '판정 못 함'}' 쪽 · 확인일 {r.get('next_check')}"
+            L.append(f"  - {r['id']}{(' ' + r['name']) if r.get('name') else ''} [{r.get('state')}] 갈래 {sc} · 지금 자료는 '{r.get('now_lean') or '판정 못 함'}' 쪽 · 확인일 {r.get('next_check')}"
                      + (f" · **눈 먼 고리 {', '.join(r['blind'])}**" if r.get('blind') else '') + (' · 버림 후보' if r.get('drop_candidate') else ''))
             if r.get('claim'):
                 L.append(f"    주장: {r['claim']} / 맞수: {r.get('rival')}")
@@ -422,7 +425,8 @@ def selftest():
                    'scenarios': [{'s': '기본', 'p': 0.7, 'rule': 'else'}, {'s': '깨짐', 'p': 0.3, 'rule': 'x>1'}]},
                   open(os.path.join(lg, 'frames', 'F-z.json'), 'w'))
         fp = part_frames('2026-12-26', ledger=lg)
-        assert fp['ok'] and fp['live'][0]['id'] == 'F-z' and 'claim' not in fp['live'][0]
+        assert fp['ok'] and fp['live'][0]['id'] == 'F-z' and 'claim' not in fp['live'][0] and 'name' not in fp['live'][0]
+        assert part_frames('2026-12-26', private=True, ledger=lg)['live'][0]['name'] == 'z'
         r = interpret('brief', '2026-12-26', 'F-z', '깨짐', '소식', ledger=lg)
         assert r['rev'] == 2 and r['check'] == '2027-01-08' and _jl(os.path.join(lg, 'frames', 'reads.jsonl'))[0]['toward'] == '깨짐'
         try:

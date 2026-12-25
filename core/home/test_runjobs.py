@@ -32,7 +32,7 @@ def main():
     sh('git', 'init', '-q', '--bare', '-b', 'main', origin)
     sh('git', '-C', origin, 'config', 'uploadpack.allowFilter', 'true')
     for d in ('core/tools', 'core/home'):
-        shutil.copytree(os.path.join(HUB, d), os.path.join(seed, d), ignore=shutil.ignore_patterns('__pycache__', 'probe_out', 'run'))
+        shutil.copytree(os.path.join(HUB, d), os.path.join(seed, d), ignore=shutil.ignore_patterns('__pycache__', 'probe_out', 'run', 'alive', 'plan.json'))
     for d in ('core/claims', 'core/runner', 'data', 'core/home/run'):
         os.makedirs(os.path.join(seed, d), exist_ok=True)
         open(os.path.join(seed, d, '.keep'), 'w').close()
@@ -75,9 +75,10 @@ def main():
         h = os.path.join(hq, 'hub')
         sh('git', 'fetch', '-q', '--depth', '50', 'origin', 'main', cwd=h)
         sh('git', 'reset', '-q', '--hard', 'origin/main', cwd=h)
-        o = sh(sys.executable, '-c', "import sys; sys.path.insert(0,'core/home'); import runjobs; st={}; runjobs.start({}, st, 'home-test'); print(st['runner'])", cwd=h)
+        o = sh(sys.executable, '-c', "import sys; sys.path.insert(0,'core/home'); import runjobs; st={}; runjobs.start({'devices': {'home-test': {'rank': 1}}, 'runner_slots': 1}, st, 'home-test'); print(st['runner'])", cwd=h)
         for _ in range(100):
-            if not os.path.exists(os.path.join(hq, 'runner', 'active.json')):
+            ad = os.path.join(hq, 'runner', 'active')
+            if not (os.path.isdir(ad) and os.listdir(ad)):
                 break
             time.sleep(0.2)
         return o
@@ -89,7 +90,7 @@ def main():
     run = [x for x in names() if x.startswith('core/home/run/') and x.endswith('.json')]
     ok(len(run) == 4 and time.time() - t < 30 and all('home_run' in S()[n] for n in ('good', 'bad', 'nokey', 'skip')), '창 안: 표시 넷 올리고 바로 다음으로(기다리며 자리를 안 쥠)')
     out = [home() for _ in range(4)]
-    ok(sum('새로 잡음' in o for o in out) == 3 and any('skip-secret nokey: NEED_ME' in o for o in out), '키 없는 작업은 안 잡음: ' + ' / '.join(out))
+    ok(sum('새로 잡음' in o for o in out) == 3 and any('nokey: 이 PC에 없는 비밀값 NEED_ME' in o for o in out), '키 없는 작업은 안 잡음: ' + ' / '.join(out))
     ok(show('data/good.txt') == 'homek1', '집에서 돌고 커밋 — env에 적힌 키만')
     mk = lambda n: json.loads(show(next(x for x in run if f'/{n}-' in x)))
     ok(mk('good')['where'] == 'home-test' and mk('good')['pushed'] and mk('skip')['status'] == 'skip' and not show('data/skip.txt'), '표시에 done·where, skip_if도 지킴')
