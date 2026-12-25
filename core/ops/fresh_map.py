@@ -235,7 +235,7 @@ def check_one(c, hub, ledger, root, now):
         return dict(r, state='고장', why=f"{c['n']}: {path} 없음·깨짐")
     if 'stop' in c:
         v = dig(d, c['stop'])
-        return dict(r, got=v, want='false', state='고장' if v is True else '정상',
+        return dict(r, got=v, want='false', state='늦음' if v is True else '정상',   # 밀린 글을 읽는 동안에도 true — 늦음으로만(게시판 스레드 12/25)
                     why=f"{c['n']}: 멈춤" + (f"({dig(d, c['stop'].rsplit('.', 1)[0] + '.bad')})" if v is True else ' 없음'))
     raw = dig(d, c['k'])
     t = ts(raw)
