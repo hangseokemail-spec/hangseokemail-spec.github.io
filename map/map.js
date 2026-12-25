@@ -407,16 +407,16 @@ function sheet(a) {
 let hp, fresh, hs9, IS;
 function take(h) {
   hp = h; fresh = !!h && Date.now() - new Date(h.at) < (h.every_min || 5) * 3 * 6e4; hs9 = {}; if (h) (h.items || []).forEach(x => hs9[x.id] = x);
-  IS = fresh ? (h.issues || []).filter(x => nn[x.id]) : [];
+  IS = fresh ? (h.issues || []).filter(x => nn[x.id] || x.id === 'server') : [];
   if (fresh) h.items.filter(x => nn[x.id] && ['고장', '늦음'].includes(x.state) && !IS.some(s => s.id === x.id)).forEach(x => IS.push({ key: 'i-' + x.id, id: x.id, lv: x.state === '고장' ? '급함' : '오늘', what: x.what || (x.state === '고장' ? '작업이 실패했습니다' : '새 자료가 아직 나오지 않았습니다'), since: x.since, held: x.held, by: x.by }));
-  if (fresh) IS.forEach(x => { if (x.lv !== '지켜봄' && !['고장', '늦음'].includes(hs9[x.id]?.state)) hs9[x.id] = { ...hs9[x.id], id: x.id, state: x.lv === '급함' ? '고장' : '늦음' }; });
-  IS.sort((a, b) => LV.indexOf(a.lv) - LV.indexOf(b.lv) || !!b.you - !!a.you || String(a.since || '').localeCompare(b.since || ''));
+  if (fresh) IS.forEach(x => { if (x.id !== 'server' && x.lv !== '지켜봄' && !['고장', '늦음'].includes(hs9[x.id]?.state)) hs9[x.id] = { ...hs9[x.id], id: x.id, state: x.lv === '급함' ? '고장' : '늦음' }; });
+  IS.sort((a, b) => LV.indexOf(a.lv) - LV.indexOf(b.lv) || (b.id === 'server') - (a.id === 'server') || !!b.you - !!a.you || String(a.since || '').localeCompare(b.since || ''));
 }
 const LV = ['급함', '오늘', '지켜봄'];
 take(X.health);
 const stOf = id => !fresh ? '모름' : hs9[id]?.state || '모름';
 const bad = id => ['고장', '늦음'].includes(stOf(id)) ? `<em class="brk${stOf(id) === '늦음' ? ' late' : ''}">${stOf(id)}</em>` : '';
-const nm = id => esc(nn[id]?.short || nn[id]?.name || id), goOf = id => nn[id].kind === 'app' ? 'app:' + id : nn[id].kind === 'mat' ? 'way' : 'rule';
+const nm = id => id === 'server' ? '서버' : esc(nn[id]?.short || nn[id]?.name || id), goOf = id => !nn[id] ? 'now' : nn[id].kind === 'app' ? 'app:' + id : nn[id].kind === 'mat' ? 'way' : 'rule';
 const kst = d => new Date(+new Date(d) + 9 * 36e5).toISOString(), today = d => kst(d).slice(0, 10) === kst(Date.now()).slice(0, 10), mdS = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 const hm = d => (today(d) ? '' : mdS(kst(d)) + ' ') + kst(d).slice(11, 16);
 const ago = d => { const m = Math.max(0, Math.floor((Date.now() - new Date(d)) / 6e4)); return m < 60 ? `${m}분째` : m < 2880 ? `${Math.floor(m / 60)}시간째` : `${Math.floor(m / 1440)}일째`; };
@@ -439,11 +439,11 @@ function tile(n) {
 }
 const live = () => $('#nav') && state.view === 'now' && state.app == null;
 function issue(x) {
-  const aff = (nn[x.id].weight?.all || []).map(nm), u = x.you;
+  const aff = x.id === 'server' ? ['서버에서 도는 모든 금융 앱'] : (nn[x.id].weight?.all || []).map(nm), u = x.you;
   return `<li class="is ${{ '급함': 'l1', '오늘': 'l2' }[x.lv] || 'l3'}" data-is="${x.id}"><p class="ih"><em>${esc(x.lv)}</em><button data-go2="${goOf(x.id)}">${nm(x.id)}</button>${x.since ? `<time>${ago(x.since)}</time>` : ''}</p><p class="iw">${esc(x.what)}</p>${x.why ? `<p>${esc(x.why)}</p>` : ''}${x.since ? `<p><b>언제부터</b> ${hm(x.since)}</p>` : ''}${x.held ? `<p><b>멈춘 판단</b> ${esc(x.held)}</p>` : ''}${aff.length ? `<p><b>영향</b> ${aff.length > 6 ? aff.slice(0, 5).join(', ') + ` 외 ${aff.length - 5}곳` : aff.join(', ')}</p>` : ''}${u ? `<p class="you"><b>석스님이 하실 일</b> ${esc(u.do)}${/^https:\/\//.test(u.url || '') ? ` <a href="${esc(u.url)}">바로 가기</a>` : ''}</p>` : `<p><b>고치는 곳</b> ${esc(x.by || '담당을 정하는 중')}. 하실 일은 없습니다.</p>`}</li>`;
 }
 function nowView(box) {
-  const main = IS.filter(x => x.lv !== '지켜봄'), low = IS.filter(x => x.lv === '지켜봄'), done = (fresh && hp.done || []).filter(x => nn[x.id]), op = [...document.querySelectorAll('.ipan details[open]')].map(d => d.dataset.k);
+  const main = IS.filter(x => x.lv !== '지켜봄'), low = IS.filter(x => x.lv === '지켜봄'), done = (fresh && hp.done || []).filter(x => nn[x.id] || x.id === 'server'), op = [...document.querySelectorAll('.ipan details[open]')].map(d => d.dataset.k);
   const fold = (k, t, v, f) => v.length ? `<details data-k="${k}" ${op.includes(k) ? 'open' : ''}><summary>${t} ${v.length}</summary><ul>${v.map(f).join('')}</ul></details>` : '';
   const dn = x => `<li class="dn"><time>${x.since ? hm(x.since) : ''}~${hm(x.until)}</time><span><b>${nm(x.id)}</b> ${esc(x.what)}</span></li>`;
   box.innerHTML = `<div class="nowg"><div class="bd">${COL.map(([t, f], i) => `<section class="c${i}"><h3>${t}</h3><div>${Object.values(nn).filter(f).sort((a, b) => (a.no || 0) - (b.no || 0)).map(tile).join('')}</div></section>`).join('')}</div>
@@ -482,8 +482,8 @@ function render() {
     const ks = ['via']; if (D.mats.some((_, m) => cell[a.i][m]?.thin)) ks.push('thin'); if ((a.cut || []).some(c => !cell[a.i][c.m])) ks.push('stop', 'fix');
     key(ks); if (mode === 'p') map.style.height = '10px'; flows(map, a, f);
   } else if (state.view === 'now') {
-    const b = cnt('고장'), l = cnt('늦음'), un = cnt('모름'), ys = IS.filter(x => x.you).length;
-    say(!fresh ? (hp ? `<span class="red">${hm(hp.at)} 뒤로 갱신이 멈췄습니다</span>` : '고장 감시 상태를 받지 못했습니다') : b || l ? [b && `<span class="red">고장 ${b}곳</span>`, l && `늦음 ${l}곳`].filter(Boolean).join(', ') : IS.some(x => x.lv !== '지켜봄') ? `문제 ${IS.filter(x => x.lv !== '지켜봄').length}건` : un ? `확인한 ${Object.keys(nn).length - un}곳은 정상입니다` : '모두 정상입니다',
+    const b = cnt('고장'), l = cnt('늦음'), un = cnt('모름'), ys = IS.filter(x => x.you).length, sv = IS.find(x => x.id === 'server' && x.lv !== '지켜봄');
+    say(!fresh ? (hp ? `<span class="red">${hm(hp.at)} 뒤로 갱신이 멈췄습니다</span>` : '고장 감시 상태를 받지 못했습니다') : b || l ? [sv && (sv.lv === '급함' ? '<span class="red">서버 문제</span>' : '서버 문제'), b && `<span class="red">고장 ${b}곳</span>`, l && `늦음 ${l}곳`].filter(Boolean).join(', ') : IS.some(x => x.lv !== '지켜봄') ? `문제 ${IS.filter(x => x.lv !== '지켜봄').length}건` : un ? `확인한 ${Object.keys(nn).length - un}곳은 정상입니다` : '모두 정상입니다',
       `${ys ? `<b>석스님이 하실 일 ${ys}가지.</b> ` : ''}${fresh ? `${hm(hp.at)}에 확인했습니다. 1분마다 스스로 바뀌고, 칸의 시각은 마지막으로 돈 때입니다.${un ? ` 상태를 받지 못한 곳 ${un}곳.` : ''}` : '고장이 없다는 뜻이 아닙니다. 다시 받아지면 저절로 바뀝니다.'}${old() > 2 ? ` <b>노선도의 다른 화면은 ${hm(X.built)} 내용입니다.</b>` : ''}`);
     key([]); map.className = 'txt'; nowView(map);
   } else if (state.view === 'loop') {
