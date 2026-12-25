@@ -942,6 +942,22 @@ if __name__ == '__main__':
     if a[:1] == ['run']:
         out, ch = run(opt('--today'), write='--dry' not in a)
         print(json.dumps({'counts': out['counts'], 'changes': len(ch), 'lean': {k: v['lean'] for k, v in out['frames'].items()}}, ensure_ascii=False))
+    elif a[:1] == ['replay']:   # 12/25: 지난날을 지금 풀로 다시 판정(쓰지 않음) — 하이일드 읽기 고침 뒤 답이 달라졌을 날 찾기. 값 없이 상태·기울기만
+        d0, d1 = dt.date.fromisoformat(opt('--from')), dt.date.fromisoformat(opt('--to'))
+        rows = []
+        while d0 <= d1:
+            if d0.weekday() < 5:
+                out, _ = run(d0.isoformat(), write=False, prev={})
+                rows.append({'day': d0.isoformat(), 'lines': {k: v.get('state') for k, v in out['lines'].items()},
+                             'lean': {k: v['lean'] for k, v in out['frames'].items()}})
+            d0 += dt.timedelta(days=1)
+        old = load_json(STATUS, {})
+        res = {'_설명': '하이일드(fred) 읽기 고침(12/25) 뒤 지난날 다시 판정 — 쓰지 않은 모의, 값 없음', 'made': dt.datetime.now(KST).isoformat(timespec='minutes'),
+               'was': {'lines': {k: v.get('state') for k, v in (old.get('lines') or {}).items()}, 'lean': {k: v.get('lean') for k, v in (old.get('frames') or {}).items()}},
+               'days': rows}
+        p = opt('--out', os.path.join(HUB, 'core', 'ops', 'lines_replay.json'))
+        json.dump(res, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(json.dumps([[r['day'], r['lines'].get('L-ai-3'), r['lean'].get('F-ai-capex')] for r in rows], ensure_ascii=False))
     elif a[:1] == ['week']:
         print(json.dumps(week(opt('--today'), with_recall='--recall' in a), ensure_ascii=False, indent=1))
     elif a[:1] == ['test']:

@@ -17565,6 +17565,33 @@
    "starve_min": 240,
    "enabled": false,
    "enabled_why": "12/25 10:27 게시판 스레드: share-news 이야기가 제대로 나오는지 확인할 때까지 끔(AI 답이 길이 한도에서 잘려 0건이던 회차). 확인 오면 다시 켬"
+  },
+  {
+   "name": "lines-replay-1225",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 6,
+   "cron": [
+    "0 4 1 1 *"
+   ],
+   "once": "2026-12-25T10:37",
+   "once_until": "2026-12-25T23:30",
+   "late_ok_min": 600,
+   "nice": 15,
+   "mem_mb": 40,
+   "timeout_min": 6,
+   "cmd": [
+    "python3 core/thesis/lines.py replay --from 2026-12-08 --to 2026-12-24"
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/lines_replay.json"
+    ],
+    "message": "연결 고리 다시 판정(모의, 하이일드 읽기 고침 뒤) {kst_date} {kst_hm}(서버)"
+   },
+   "where_why": "공동 풀(fred)을 읽음 — 코드만",
+   "note": "12/25 한 번짜리: 하이일드(fred) 읽기 버그로 12/9~ L-ai-3이 자료 없음이던 동안 답이 달라졌을 날 찾기(코디네이터 부탁). 쓰지 않는 모의. 결과 본 뒤 jobs.json에서 지움"
   }
  ],
  "server": {
