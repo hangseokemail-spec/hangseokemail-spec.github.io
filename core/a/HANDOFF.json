@@ -60,7 +60,7 @@
       "result": "seoks-ledger research/www/sheets/<날짜>.html + 요약 core/b/results/<날짜>/A한도-research.md('오늘의 1장' 한 줄)",
       "todo": [
         "먼저 오늘 장(<날짜>)이 이미 있는지 본다 — 있으면 건너뜀.",
-        "절차는 계정 A 예약 「하루 1장 글로벌 리서치」와 같다 — 12/14 대행 지시 seoks-ledger command/b-duet/inbox/20261214-0820-b-duet-글로벌리서치-1214.md를 날짜만 바꿔 따른다(장부는 add_repo push로). 마감 12:00 KST."
+        "절차는 비공개 장부 seoks-ledger command/a-routines/research.md를 처음부터 끝까지 읽고 따른다(12/14 대행 지시는 옛 판이라 쓰지 않는다. 장부는 add_repo push로). 마감 12:00 KST.", "그 문서 맨 위의 기본 모토 줄대로, 주제를 고르고 '그래서 무엇을 보나'를 쓰기 전에 core/future/MOTTO.md를 읽는다."
       ],
       "share_from": "2026-12-24T18:00+09:00"
     },
