@@ -83,10 +83,11 @@
     {
       "id": "library",
       "name": "서재",
-      "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 따라 하며 배우는 AI 잘 쓰는 법, AI 동료들이 함께 일하는 작업실.",
+      "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 읽은 책을 쌓는 독서기록장, 따라 하며 배우는 AI 잘 쓰는 법, AI 동료들이 함께 일하는 작업실.",
       "order": [
         "nova",
         "dangol",
+        "book",
         "aimanual",
         "workroom"
       ]
@@ -904,6 +905,37 @@
         "face": "song",
         "spine": "/icons/tile/dangol-s.webp",
         "about": "취향에 맞는\n책과 영화"
+      }
+    },
+    {
+      "id": "book",
+      "name": "독서기록장",
+      "kind": "아이용 독서 기록",
+      "desc": "읽은 책을 쌓아 높이를 재고, 별점과 감상을 남기고, 다음 책을 추천받는 독서기록장",
+      "group": "always",
+      "tab": "library",
+      "shelf": "tool",
+      "url": "https://book.seoks.app/",
+      "added": "2026-12-25",
+      "accent": "#c9402f",
+      "source": {
+        "type": "static",
+        "label": "아이디마다 따로 쌓는 책",
+        "title": "읽은 만큼 높아지는 책 탑",
+        "summary": "책을 읽을 때마다 진짜 책 두께만큼 탑이 높아지고, 별점을 주면 좋아할 만한 책 여섯 권을 골라 줘요."
+      },
+      "statusText": "언제든 쌓을 수 있어요",
+      "cover": {
+        "style": "plain"
+      },
+      "tile": {
+        "line": "읽은 만큼 쌓이는 책",
+        "img": "/icons/tile/book.webp",
+        "bg": "#f7e3b8",
+        "tone": "dark",
+        "find": "책탑 독서 감상문 책읽기",
+        "face": "gaegu",
+        "about": "읽은 만큼\n쌓이는 책"
       }
     },
     {
