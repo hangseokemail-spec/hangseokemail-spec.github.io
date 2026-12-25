@@ -128,7 +128,7 @@ def funds_rows(rows):
 
 
 def funds_to_pool(k, o, out, max_calls=5):
-    """공동 풀 장부에 신용융자·예탁금을 잇는다(12/25 장기기억 고리 L-kr-2). 값은 서버에만.
+    """서버 장부에 신용융자·예탁금을 잇는다(12/25 장기기억 고리 L-kr-2). 값은 서버에만.
     지난날은 ① 원장에 쌓인 날짜별 kr_funds.json ② 날짜를 앞으로 옮겨 가며 다시 부른 값(한 번 100거래일)으로 채운다."""
     import glob
     import json
