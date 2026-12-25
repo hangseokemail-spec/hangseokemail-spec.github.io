@@ -324,8 +324,8 @@ def build(hub, ledger, repos, now=None):
         else:
             pend.pop(n['id'], None)
         n['pending'] = pend.get(n['id'], {}).get('at')
-        last = [x for x in (src.last(p, keep) for p in n.get('code') or []) if x]
-        n['changed'] = max(last, key=lambda x: x['at']) if last else None
+        last = [src.last(p, keep) for p in n.get('code') or [] if src.text(p) is not None]   # 하나라도 못 들었으면 더 늦은 때를 놓칠 수 있어 비워 둔다
+        n['changed'] = max(last, key=lambda x: x['at']) if last and all(last) else None
 
     # 3 변경 알림
     got, notes = st.setdefault('notes', []), st.setdefault('asks', [])
