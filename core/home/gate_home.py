@@ -48,10 +48,15 @@ def ensure_pw(log):
     if rc:
         raise RuntimeError('npm i playwright 실패: ' + o[-400:])
     npx = (shutil.which('npx.cmd') or shutil.which('npx'))
-    rc, o = sh([npx, '--prefix', PW, 'playwright', 'install', *ENGINES], cwd=PW, timeout=1800)
-    log.write(o[-2000:])
-    if rc:
-        raise RuntimeError('playwright install 실패: ' + o[-400:])
+    for eng in ENGINES:   # 하나씩(둘을 함께 깔면 잠금에 걸린 일이 있음, 12/25) — 이미 깔린 엔진은 playwright가 건너뜀
+        for i in range(2):
+            rc, o = sh([npx, '--prefix', PW, 'playwright', 'install', eng], cwd=PW, timeout=1800)
+            log.write(o[-2000:])
+            if rc == 0:
+                break
+            time.sleep(20)
+        if rc:
+            raise RuntimeError(f'playwright install {eng} 실패: ' + o[-400:])
     open(mark, 'w').close()
     return True
 
@@ -91,6 +96,21 @@ def snapshot(sha, log):
     return src
 
 
+def sites(log):
+    """화면이 읽는 다른 저장소(seoks·top100·top100 data 갈래)를 집 배포 사본으로 맞추고 gate.js GATE_SITES로 넘김."""
+    import deploy
+    m = {}
+    for repo, name, branch, pre in (('seoks', 'seoks', None, '/seoks/'), ('top100', 'top100', None, '/top100/'), ('top100', 'top100-data', 'data', '/top100/gh-data/')):
+        if deploy.fetch(repo, name, branch):
+            m[pre] = os.path.join(deploy.SRC, name)
+        else:
+            log.write(f'{name} 못 받음 — 그 자료 없이 검사\n')
+    return json.dumps(m, ensure_ascii=False)
+
+
+SITES_JSON = '{}'
+
+
 def one(app, eng, led, out, log_lines, src):
     good = os.path.join(led, 'good', app)
     good = good if os.path.isdir(good) else src
@@ -100,7 +120,7 @@ def one(app, eng, led, out, log_lines, src):
         t0 = time.time()
         try:
             rc, o = sh(['node', 'core/ui/gate/gate.js', app, '--engine', eng, '--good', good, '--out', od], cwd=src, timeout=GATE_MAX_S,
-                       env={'NODE_PATH': os.path.join(PW, 'node_modules')})
+                       env={'NODE_PATH': os.path.join(PW, 'node_modules'), 'GATE_SITES': SITES_JSON})
         except subprocess.TimeoutExpired:
             log_lines.append(f'{app} {eng}: {GATE_MAX_S}초 넘어 끊음 — {"한 번 더" if not i else "포기"}')
             continue
@@ -164,6 +184,8 @@ def run(me, sha):
             if apps:
                 if not ensure_pw(log):
                     raise RuntimeError('playwright를 못 깖')
+                global SITES_JSON
+                SITES_JSON = sites(log)
                 out = os.path.join(WORK, 'out')
                 shutil.rmtree(out, ignore_errors=True)
                 res['done'], res['rcs'] = [], {}

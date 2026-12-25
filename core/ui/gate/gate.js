@@ -20,11 +20,13 @@ let PX = null; const px = () => { if (PX) return PX; PX = {}; try { for (const r
 const nextOpen = () => { let d; try { d = new Date(J('pb/live.json').next + 'T15:30:00Z'); } catch { d = new Date(); } return d; }; // 뉴욕 오전 장중
 
 const mem = new Map();
+// 12/25 GATE_SITES='{"/seoks/":"<seoks 사본>","/top100/gh-data/":"<top100 data 갈래>","/top100/":"<top100 사본>"}' — 다른 저장소 자료도 실제처럼(브리프 S&P 500 차트가 빈 채로 통과하던 것). 없으면 예전처럼 허브만.
+const SITES = Object.entries(JSON.parse(process.env.GATE_SITES || '{}')).sort((a, b) => b[0].length - a[0].length);
 async function serve(rt, st) {
   const u = rt.request().url();
   if (u.startsWith(HOST + '/')) {
     let p = decodeURIComponent(new URL(u).pathname); if (/^\/api\//.test(p)) return rt.fulfill({ status: 503, body: '{}' });
-    let f = path.join(ROOT, p); if (st.old) { const g = path.join(GOOD, p.endsWith('/') ? p + 'index.html' : p); if (fs.existsSync(g) && fs.statSync(g).isFile()) f = g; } if (!f.startsWith(ROOT) && !st.old || f.includes('..')) return rt.abort(); 
+    let f = path.join(ROOT, p); const sub = SITES.find(([k]) => p.startsWith(k)); if (sub) f = path.join(sub[1], p.slice(sub[0].length)); if (st.old) { const g = path.join(GOOD, p.endsWith('/') ? p + 'index.html' : p); if (fs.existsSync(g) && fs.statSync(g).isFile()) f = g; } if (!f.startsWith(ROOT) && !st.old && !sub || f.includes('..')) return rt.abort(); 
     try { if (fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); return await rt.fulfill({ body: fs.readFileSync(f), contentType: TY[f.split('.').pop()] || 'application/octet-stream' }); } catch { st.miss.add(p); return rt.fulfill({ status: 404, body: '' }).catch(() => { }); }
   }
   if (st.live && u.includes('/quote?t=')) { const at = Math.floor(nextOpen() / 1000), q = {}; decodeURIComponent(u.split('?t=')[1]).split(',').forEach((t, i) => { const c = px()[t]; if (c) { const m = 1 + [.031, -.028, .012, -.041][i % 4]; q[t] = [+(c * m).toFixed(2), +((m - 1) * 100).toFixed(2), at, c, c, +(c * Math.max(1, m) * 1.004).toFixed(2), +(c * Math.min(1, m) * .996).toFixed(2)]; } }); return rt.fulfill({ body: JSON.stringify({ q }), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); }
