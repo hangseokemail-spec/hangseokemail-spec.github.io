@@ -3,5 +3,9 @@
  "why": "cron",
  "slot": "14:13",
  "changed": [],
- "at": "2026-12-25T14:13:50+09:00"
+ "at": "2026-12-25T14:13:50+09:00",
+ "home_failed": "RuntimeError: 끝 코드 1 |   File \"C:\\Users\\user\\seoks-hq\\src\\hangseokemail-spec.github.io@main\\core\\runner\\disk.py\", line 16, in <module>\n    import argparse, datetime as dt, filecmp, json, os, pwd, re, shutil, subprocess, sys, tarfile, tempfile, time\nModuleNotFoundError: No module named 'pwd'",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T14:14:11+09:00",
+ "sec": 6
 }
