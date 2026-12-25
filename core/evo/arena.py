@@ -275,7 +275,7 @@ def compare(app, score, genes, champ='now', seed=7, since=0):
         days = sorted(d for d in set(score[i]) & set(score[champ]) if d >= since)
         D[i] = {d: score[i][d] - score[champ][d] for d in blocks(days, app['span'])}
         out[i] = {'days': len(days), 'blocks': len(D[i]), 'diff': round(st.fmean(D[i].values()), 5) if D[i] else None,
-                  'every': round(st.fmean(score[i][d] - score[champ][d] for d in days), 5) if days else None, 'by': [round(x, 4) for x in D[i].values()], 'sure': False}
+                  'every': round(st.fmean(score[i][d] - score[champ][d] for d in days), 5) if days else None, 'by': [round(x, 4) for x in D[i].values()], 'last': max(D[i], default=None), 'sure': False}
         c, need = out[i], SOON if app['span'] >= LONG or any(k.startswith('x_') for k in g['w']) else WAIT
         c['need'], c['better'] = need, bool(c['blocks'] >= need and c['diff'] > 0 and c['every'] > 0)
     ready = [i for i in D if len(D[i]) >= READY and st.pstdev(D[i].values()) > 0]
@@ -485,6 +485,8 @@ def step(key, app, hub, ledger, now, prices=None):
     versus, rows = compare(app, score, pool['genes'], since=since), []
     for g in pool['genes']:
         s, c = score[g['id']], versus.get(g['id'])
+        if c and c['last'] is not None:
+            c['last'] = cal[c['last']]                                          # 마지막 묶음이 들어간 날. 계획표가 다음 묶음의 날을 센다
         x = same(app, g['w'], pool['genes'][0]['w'], near)
         rows.append({'id': g['id'], 'w': g['w'], 'gen': g['gen'], 'same': None if x is None else round(x, 2), 'days': len(s), 'score': round(st.fmean(s.values()), 5) if s else None,
                      **({'versus': c} if c else {})})
@@ -493,7 +495,7 @@ def step(key, app, hub, ledger, now, prices=None):
     names = {t for r in last for t in r['t']}
     return {'name': app['name'], 'what': app['what'], 'today': today, 'asof': log[-1]['asof'], 'logged': len(log), 'graded': len(score['now']), 'generation': pool['generation'],
             'alive': len(rows), 'dead': len(pool['dead']), 'memory': round(sum(r.get('mem') is not None for r in last) / len(last), 2), 'priced': round(sum(bool(prices(t)) for t in names) / len(names), 2),
-            'answer': '지금 방법 그대로', 'ready': win, **({'lost': True} if lost(pool, log) else {}), **({'guard': '석스님 말씀 필요'} if app.get('guard') else {}), 'rows': rows}
+            'answer': '지금 방법 그대로', 'ready': win, **({'since': pool['since']} if pool.get('since') else {}), **({'lost': True} if lost(pool, log) else {}), **({'guard': '석스님 말씀 필요'} if app.get('guard') else {}), 'rows': rows}
 
 
 def others(hub):

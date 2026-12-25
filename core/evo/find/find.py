@@ -49,18 +49,18 @@ def save(path, d):
 
 # ── 날마다의 겨루기가 부르는 둘 ──
 def live(app):
-    """이 앱에서 지금 함께 겨룰 후보. 마지막 시험까지 넘은 것 가운데 가장 많이 보탠 것부터"""
+    """이 앱에서 지금 함께 겨룰 후보. 마지막 시험까지 넘은 것 가운데 1차에서 많이 보탠 것부터"""
     c = [c for c in load(BOOK, {'cands': {}})['cands'].values() if app in c.get('apps', ()) and (c.get('final') or {}).get('ok')]
-    return sorted(c, key=lambda c: -c['final']['add'])[:SEATS]
+    return sorted(c, key=lambda c: (-((c.get('first') or c['final']).get('add') or 0), c['id']))[:SEATS]
 
 
 def assign(book):
     """앱마다 각각의 방식이 있어야 한다(12/23 석스님). 새 재료 하나는 앱 하나(종목 앱은 둘)에만 보낸다. 재료가 잘 맞힌 기간이 앱이 보는 기간과 같은 곳, 새 재료가 적은 곳부터.
-    한 번 정한 자리는 옮기지 않는다"""
+    한 번 정한 자리는 옮기지 않는다. 마지막 시험에서는 넘었는지만 보고, 차례와 자리는 1차 점수로 정한다"""
     C = [c for c in book['cands'].values() if (c.get('final') or {}).get('ok')]
-    for c in sorted((c for c in C if 'apps' not in c), key=lambda c: (-c['final']['add'], c['id'])):
+    for c in sorted((c for c in C if 'apps' not in c), key=lambda c: (-((c.get('first') or c['final']).get('add') or 0), c['id'])):
         mine = [a for a, t in APPS.items() if t == c['track']]
-        by = {int(k): (v or {}).get('t', 0) for k, v in (c['final'].get('by') or {}).items()}
+        by = {int(k): (v or {}).get('t', 0) for k, v in ((c.get('first') or c['final']).get('by') or {}).items()}
         short = by.get(20, 0) >= by.get(60, 0)
         busy = lambda a: sum(a in x.get('apps', ()) for x in C)  # noqa: E731
         c['apps'] = sorted(mine, key=lambda a: (busy(a) >= SEATS, c['track'] == 'stock' and (a in SHORT) != short, busy(a), mine.index(a)))[:2 if c['track'] == 'stock' else 1]
@@ -126,21 +126,34 @@ def take(book, text, who, week):
     return got
 
 
-def collect(book, week):
-    """받은 답 폴더(in/)의 새 파일. 이름은 <누구>-<주>.json 또는 .md"""
-    done, n = set(book.setdefault('files', [])), 0
+def unread(book):
+    """아직 받지 않은 답 파일 [(이름, 글, 지문)]. 읽지 못한 파일은 내용이 바뀌면 같은 이름이어도 다시 읽는다"""
+    out = []
     for p in sorted(glob.glob(os.path.join(BOX, '*'))):
         f = os.path.basename(p)
-        if f in done or f.startswith('.'):
+        if f in book.get('files', []) or f.startswith('.'):
             continue
-        with open(p, encoding='utf-8') as h:
+        with open(p, encoding='utf-8', errors='replace') as h:
             text = h.read()
+        k = hashlib.sha1(text.encode()).hexdigest()[:10]
+        if book.get('broken', {}).get(f) != k:
+            out.append((f, text, k))
+    return out
+
+
+def collect(book, week):
+    """받은 답 폴더(in/)의 새 파일. 이름은 <누구>-<주>.json 또는 .md"""
+    n = 0
+    for f, text, k in unread(book):
         try:
             n += len(take(book, text, f.split('-')[0], (re.search(r'20\d{6}', f) or [week])[0]))
         except ValueError as e:
             print(f, '읽지 못함', e)
             book.setdefault('takes', []).append({'who': f.split('-')[0], 'week': week, 'got': [], 'no': [str(e)[:200]]})
-        book['files'].append(f)
+            book.setdefault('broken', {})[f] = k
+            continue
+        book.setdefault('files', []).append(f)
+        book.get('broken', {}).pop(f, None)
     return n
 
 
@@ -223,7 +236,7 @@ def jobs(S, book, now):
     begun = S.get('since', '')
     if week >= begun and not w.get('asked'):
         out.append('ask')
-    if any(os.path.basename(p) not in book.get('files', []) for p in glob.glob(os.path.join(BOX, '*'))):
+    if unread(book):
         out.append('collect')
     test = dt.datetime.strptime(week, '%Y%m%d').replace(tzinfo=KST) + dt.timedelta(days=1, hours=14)
     if week >= begun and now >= test and not w.get('done'):
