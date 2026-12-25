@@ -648,6 +648,47 @@ def main():
         s = json.load(open(out)); sh = sheets(nd)
         assert not s.get('확인 중') and not s.get('체결 확인 대기') and '확인 끝' in sh[-1], sh[-1]
 
+    def v21_prefill_cmd_hold():
+        # 4차 G: 전환표 뒤 체결 전 --hold(시험 실패) → 1/4 지난 뒤 [유지]·'새 주문 없음' 금지, 실제 체결 확인까지 막음
+        b, out, nd, cur = sent_1231('v21g')
+        assert judge_cmd(b, out, cur, '2027-01-04T10:00', '--hold', '경계 사례 시험 실패', nd=nd).returncode == 1
+        assert json.load(open(out)).get('체결 확인 대기', {}).get('체결일') == '2027-01-04'
+        add_days(b + '/px', [4])
+        run(b + '/px', '2027-01-05T08:30', out, nd, cur)
+        s = json.load(open(out)); sh = sheets(nd)
+        assert s.get('확인 중') and '체결 여부 확인 필요' in sh[-1] and '새 주문 없음' not in sh[-1], sh[-1]
+
+    def v21_prefill_early():
+        # 4차 H: 체결 전 설정 파일을 못 읽은 날(early_hold, 상태 안 건드림)도 같음
+        b, out, nd, cur = sent_1231('v21h')
+        broken = b + '/broken.json'
+        open(broken, 'w').write('{')
+        assert judge_cmd(b, out, broken, '2027-01-04T10:00', nd=nd).returncode != 0
+        add_days(b + '/px', [4])
+        run(b + '/px', '2027-01-05T08:30', out, nd, cur)
+        s = json.load(open(out)); sh = sheets(nd)
+        assert s.get('확인 중') and '체결 여부 확인 필요' in sh[-1] and '새 주문 없음' not in sh[-1], sh[-1]
+
+    def v21_fill_missed():
+        # 4차 I: 안 샀으면 --fill-missed → 확인 끝 한 줄(넣지 않음) → 다음 점검일에 [맞춤] 규칙 몫([유지] 아님)
+        b, out, nd, cur = sent_1231('v21i')
+        keep = drop_last(b + '/px', 'XLV')
+        run(b + '/px', '2027-01-01T09:00', out, nd, cur)
+        put_back(b + '/px', 'XLV', keep)
+        add_days(b + '/px', [4])
+        run(b + '/px', '2027-01-05T08:10', out, nd, cur)
+        assert judge_cmd(b, out, cur, '2027-01-05T09:00', '--fill-ok', '--fill-missed').returncode == 1
+        assert judge_cmd(b, out, cur, '2027-01-05T09:00', '--fill-missed').returncode == 0
+        assert judge_cmd(b, out, cur, '2027-01-05T09:01', '--fill-missed').returncode == 1   # 두 번은 없음
+        run(b + '/px', '2027-01-05T09:20', out, nd, cur)
+        s = json.load(open(out)); sh = sheets(nd)
+        assert not s.get('확인 중') and '넣지 않음' in sh[-1] and '다음 점검일' in sh[-1], sh[-1]
+        add_days(b + '/px', [1, 1, 1, 1])
+        run(b + '/px', '2027-01-09T08:30', out, nd, cur)
+        sh = sheets(nd)
+        assert '[맞춤]' in sh[-1] and '넣지 않음' in sh[-1] and '[유지]' not in sh[-1], sh[-1]
+        assert not json.load(open(out)).get('맞춤 대기')
+
     def v21_prefill_ok_before():
         # 체결 전에 풀리면 '확인 끝 — 앞서 보낸 표 그대로'가 나가고 체결 확인 대기는 사라짐
         b, out, nd, cur = sent_1231('v21prefok')
@@ -853,12 +894,12 @@ def main():
                      (v21_regress_restore, '포트 v2.1 — 보낸 뒤 자료 되돌아감·복구 → 1/8까지 전환표 한 장(2차 3)'), (v21_first_row_gone, '포트 v2.1 — SPY 12/31 줄 빠짐 → 막음(2차 5)'),
                      (v21_back_to_v2, '포트 v2.1 — 보낸 뒤 v2로 되돌리면 막음(2차 6)'), (v21_late_then_ok, '포트 v2.1 — 주중 SPY 늦음 → 확인 끝 한 줄(2차 7)'),
                      (v21_hold_no_false_ok, '포트 v2.1 — 아직 막혔는데 확인 끝 안 냄(3차 1)'), (v21_prefill_hold, '포트 v2.1 — 체결 전 막힘 뒤 체결 확인 전엔 막음(3차 2)'),
-                     (v21_prefill_ok_before, '포트 v2.1 — 체결 전에 풀리면 앞서 보낸 표 그대로'), (v21_accept_refused, '포트 v2.1 — 빈 줄·역전환은 사람 풂도 거절(3차 4·5)'),
+                     (v21_prefill_ok_before, '포트 v2.1 — 체결 전에 풀리면 앞서 보낸 표 그대로'), (v21_prefill_cmd_hold, '포트 v2.1 — 체결 전 --hold 뒤에도 체결 확인(4차 G)'), (v21_prefill_early, '포트 v2.1 — 체결 전 설정 못 읽음 뒤에도 체결 확인(4차 H)'), (v21_fill_missed, '포트 v2.1 — 안 샀으면 --fill-missed → 다음 점검일 맞춤표(4차 I)'), (v21_accept_refused, '포트 v2.1 — 빈 줄·역전환은 사람 풂도 거절(3차 4·5)'),
                      (v21_past_asof_and_print, '포트 v2.1 — 지난 판정 정식 실행·막힌 날 미리보기(3차 7·10)'), (v21_spy_zero_midweek, '포트 v2.1 — 주중 SPY 값 0 → 막음(3차 8)'),
                      (v21_nonotify_then_live, '포트 v2.1 — 알림 없는 회차 뒤 정식 회차에 확인 끝(3차 12)')):
         check(name, fn)   # '정상' 장면 결과(12/25 v2 표)에서 이어 감
     check(*next(x for x in scenes if x[1] is ledger_tables))
-    print(f'{len(scenes) + 16 - bad}/{len(scenes) + 16} 통과')
+    print(f'{len(scenes) + 19 - bad}/{len(scenes) + 19} 통과')
     return 1 if bad else 0
 
 
