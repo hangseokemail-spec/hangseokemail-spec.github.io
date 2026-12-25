@@ -522,7 +522,7 @@ function render() {
     key([]); map.className = 'txt'; nowView(map);
   } else if (state.view === 'macro') { say(esc(X.macro.h1), esc(X.macro.axes.length ? X.macro.line : X.macro.sub)); html(macroView);
   } else if (state.view === 'loop') {
-    say(`판단은 매일, 고친 로직은 ${D.test.live}개`, `금융 앱 ${A.length}개가 자료를 읽고, 판단하고, 스스로 고칩니다.${D.test.live ? '' : ' 빈 길은 아직 지나간 것이 없습니다.'}${X.macro && !X.macro.live ? ' 맨 앞의 매크로 뷰는 만드는 중입니다.' : ''}${lost ? ` <b>확인 못 한 연결 ${lost}곳.</b>` : ''}`);
+    say(`판단은 매일, 고친 로직은 ${D.test.live}개`, `금융 앱 ${A.length}개가 자료를 읽고, 판단하고, 스스로 고칩니다.${D.test.live ? '' : ' 빈 길은 아직 지나간 것이 없습니다.'}${X.macro && !X.macro.live ? ` 맨 앞의 매크로 뷰는 ${X.macro.axes.length ? '초안' : '만드는 중'}입니다.` : ''}${lost ? ` <b>확인 못 한 연결 ${lost}곳.</b>` : ''}`);
     key(['stop', 'fix', ...unk]);
     if (mode !== 'h') more.innerHTML = `<div class="holes">${holes(mode === 'v' ? 2 : 6)}</div>`;
     loop(map, f);
