@@ -171,7 +171,7 @@ def state(dest):
         return {'ok': False, 'why': '아직 안 받음'}
     try:
         age = (now() - dt.datetime.fromisoformat(s['index_at'])).total_seconds() / 60
-    except (KeyError, ValueError):
+    except (KeyError, ValueError, TypeError):
         age = 1e9
     if s.get('ok') and age > STALE_MIN:
         s.update(ok=False, why=f'서버 묶음이 {age:.0f}분 묵음')
