@@ -421,6 +421,18 @@ def _radar_src(it, wide, asof):
     return f"{s}({call} 발표{', 지난 분기' if old else ''})"
 
 
+def _later(day, n):
+    """평일 n일 뒤. 미국 휴장일은 모르므로 부르는 쪽이 여유를 둔다. 날짜를 못 읽으면 None."""
+    try:
+        d = dt.date.fromisoformat(str(day))
+    except ValueError:
+        return None
+    while n:
+        d += dt.timedelta(days=1)
+        n -= d.weekday() < 5
+    return d.isoformat()
+
+
 def resolve_radar(body, asof=None, path=None, wide=None):
     """radar:<티커>[@콜 날짜]|<칸>|fmt → num. 콜 날짜가 asof 뒤면 거절(미래 값 안 새게)."""
     parts = [x.strip() for x in body[len('radar:'):].split('|')]
@@ -440,6 +452,8 @@ def resolve_radar(body, asof=None, path=None, wide=None):
             return None, f'레이더 카드 없음 {head}({err})'
     if not it:
         return None, f'레이더 카드 없음 {head}'
+    if far and not isinstance(it.get('call_date'), str):
+        return None, f'레이더 카드 {head} 발표일이 없음'
     if asof and str(it.get('call_date') or '') > asof:
         return None, f"레이더 카드 {head} 콜 날짜 {it.get('call_date')}가 기준일 {asof} 뒤"
     box, unit = RADAR_NUM[field]
@@ -449,10 +463,16 @@ def resolve_radar(body, asof=None, path=None, wide=None):
         sp.loader.exec_module(radar_ref)
         if not radar_ref.usd_eps(it):
             return None, f'레이더 값 {head}.eps는 달러가 아닌 보고 통화 — 쓰지 않음'
-    v = (it.get(box) or {}).get(field)
+    b = it.get(box) if isinstance(it.get(box), dict) else {}
+    if box == 'reaction' and asof:   # 발표 뒤의 주가는 그날이 지나야 쓴다(11/17 판에 11/18의 등락이 채워지던 틈)
+        d1 = b.get('d1_date') or _later(it.get('call_date'), 1)   # 첫날 날짜가 없는 카드는 발표 다음 거래일로 본다
+        seen = d1 if field != 'd5' else _later(d1, 5)             # 다섯째 거래일 = 첫날 뒤 네 거래일 + 휴장 하루 여유
+        if not isinstance(seen, str) or seen > asof:
+            return None, f'레이더 값 {head}.{field}는 {seen or "날짜 모름"}의 주가 — 기준일 {asof}에는 아직 없던 값이라 쓰지 않음'
+    v = b.get(field)
     if not isinstance(v, (int, float)) or isinstance(v, bool):
         return None, f'레이더 값 {head}.{field} 비었음'
-    d = (it.get('numbers') or {}).get('period_end') if box == 'numbers' else it.get('call_date')
+    d = b.get('period_end') if box == 'numbers' else it.get('call_date')
     if fmt in ('pct1', 'pct2'):
         nd = 1 if fmt == 'pct1' else 2
         text, shown, unit = f'{"+" if v > 0 else ""}{v:.{nd}f}%', round(v, nd), '%'
@@ -910,6 +930,7 @@ def selftest():
     assert not re_ and rn['d'] == '+366.3%' and rn['asof'] == '2026-12-03' and '마이크론' in rn['src'], (rn, re_)
     assert resolve_radar('radar:MU|revenue|num0', '2026-12-19', rp)[0]['d'] == '63,613'
     assert resolve_radar('radar:MU|d1|pct1', '2026-12-19', rp)[0]['asof'] == '2026-12-17'
+    assert resolve_radar('radar:MU|d1|pct1', '2026-12-17', rp)[0] is None and resolve_radar('radar:MU|gm|pct1', '2026-12-17', rp)[0]   # 발표 날 판에 다음 날 주가를 싣지 않는다
     assert '뒤' in resolve_radar('radar:MU|gm|pct1', '2026-12-10', rp)[1]          # 미래 값 거절
     assert resolve_radar('radar:MU|bogus|pct1', None, rp)[1] and resolve_radar('radar:ZZ|gm|pct1', None, rp)[1]
     assert resolve_radar('radar:MU|gm|pct1|x', None, rp)[1]                         # 칸 넷 이상 거절

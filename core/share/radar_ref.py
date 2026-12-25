@@ -51,7 +51,7 @@ def row(it, day):
     if not isinstance(it.get('t'), str) or not it['t'] or not isinstance(it.get('call_date'), str) or n is None or n < 0:
         return None
     nums = it.get('numbers') if isinstance(it.get('numbers'), dict) else {}
-    out = {'t': it['t'], 'ko': it.get('ko'), '발표일': it['call_date'], '때': '지난 분기' if n > OLD else '최근 분기', '분기': it.get('period'),
+    out = {'t': it['t'], 'ko': it.get('ko') if isinstance(it.get('ko'), str) else None, '발표일': it['call_date'], '때': '지난 분기' if n > OLD else '최근 분기', '분기': it.get('period') if isinstance(it.get('period'), str) else None,
            '숫자': {ko: nums[k] for k, ko, _ in NUM if isinstance(nums.get(k), (int, float)) and not isinstance(nums[k], bool) and math.isfinite(nums[k])},
            '달라진 점': [c['text'] for c in listed(it, 'changed') if isinstance(c.get('text'), str) and c['text']][:2],
            '회사 전망': [f"{g['item']} {g['value']}" for g in listed(it, 'guide') if g.get('item') and g.get('value')][:2]}
