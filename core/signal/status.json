@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T12:09:45+09:00",
+ "updated": "2026-12-25T12:14:16+09:00",
  "letters": {
   "core/signal/hq/inbox/20261225-0118-b-결과.md": {
    "app": "hq",
@@ -448,20 +448,6 @@
    "at": "2026-12-25T12:09:45+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8uZUQcecEbMRs3iDJ"
   },
-  "core/b/inbox/20261225-1112-금융-저울-보험-계산법.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T12:09:45+09:00",
-   "not_before": "2026-12-25T12:10:45+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1112-금융-저울-자료-구멍.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T12:09:45+09:00",
-   "not_before": "2026-12-25T12:10:45+09:00",
-   "note": "1분 간격"
-  },
   "core/signal/a-takeover/inbox/20261225-1204-game-구구탑-3D-음악-한-곡.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -471,6 +457,19 @@
    "app": "a-takeover",
    "status": "no-route",
    "at": "2026-12-25T12:09:45+09:00"
+  },
+  "core/b/inbox/20261225-1112-금융-저울-보험-계산법.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T12:14:16+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5LPMrXWdgbsKa1Eo5"
+  },
+  "core/b/inbox/20261225-1112-금융-저울-자료-구멍.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T12:14:16+09:00",
+   "not_before": "2026-12-25T12:15:16+09:00",
+   "note": "1분 간격"
   }
  }
 }
