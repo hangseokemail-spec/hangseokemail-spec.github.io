@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """acct_watch.py 시험 — 가짜 장부·가짜 허브로 신호부터 추천 반영까지. python3 core/wealth/test_acct_watch.py"""
-import copy, datetime as dt, glob, json, os, sys, tempfile
+import copy, datetime as dt, glob, json, os, shutil, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -125,7 +125,7 @@ scan(L1, H1, T0)
 ok('장부에서 계좌가 사라지면 다 판 것으로 보지 않고 알림', any('보유 장부' in x for x in B.load(W.p(L1, 'status.json'))['bad']) and 'a1|hold' not in B.load(W.p(L1, 'queue.json'))['items'])
 d0 = W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), ['확인되지 않은 것'])
 ok('확인되지 않은 자료가 회의 자료 맨 위에 옴', list(d0)[0] == 'bad' and '확인되지 않은 것' in d0['bad'] and any('news.json' in x for x in d0['bad']))
-B.write(L0 + '/share/news.json', {'made': T0.isoformat(), 'items': [{'id': 'n1', 'on': ['AAA'], 'line': '큰 고객이 떠남', 'sure': '소문', 'big': '토요일'}, {'id': 'n2', 'on': ['ZZZ'], 'line': '남의 소식'}]})
+B.write(L0 + '/share/news.json', {'made': T0.isoformat(), 'stories': [{'id': 'n1', 'on': ['AAA'], 'line': '큰 고객이 떠남', 'sure': '소문', 'big': '토요일'}, {'id': 'n2', 'on': ['ZZZ'], 'line': '남의 소식'}]})
 ok('그 계좌 종목의 소식만 회의 자료에 넣음', [x['line'] for x in W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), [])['news']] == ['큰 고객이 떠남'])
 
 ask = lambda: A.meetings(L)[0]   # noqa: E731
@@ -233,6 +233,21 @@ with open(H + '/core/wealth/acct_gate.json', 'w') as f:
 W.tick(L, H, at(12, 16, 6))
 ok('멈춤 칸이 켜지면 반영도 멈춤', len(A.lines(L, 'log.jsonl')) == 1)
 B.write(H + '/core/wealth/acct_gate.json', {'open': True, 'paused': False})
+for name_, was_, now_ in (('더 샀으면', {'AAA': 10}, 15), ('없던 것을 샀으면', {}, 5), ('회의를 연 때를 못 읽었으면', None, 5)):
+    Lc = tempfile.mkdtemp() + '/L'
+    shutil.copytree(L, Lc)
+    ask_ = W.p(Lc, 'meet', fin['meet'], 'ask.json')
+    B.write(ask_, {**B.load(ask_), 'own': {'a1': was_}})
+    B.write(Lc + '/wealth/db/holdings.json', {'accounts': {k_: {'holdings': [{'ticker': 'AAA', 'qty': now_, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 1000}} for k_ in ('a1', 'a2')}})
+    A.sync(Lc, H, at(12, 16, 10))
+    n_, held_ = len(A.lines(Lc, 'log.jsonl')), B.load(W.p(Lc, 'held.json')) or {}
+    if was_ is None:
+        ok(name_ + ' 기록하지 않음', n_ == 1 and '회의를 연 때의 보유' in str(held_['a1']['why']), held_)
+        continue
+    ok(name_ + ' 회의를 연 때의 수량으로 적음', n_ == 2 and A.lines(Lc, 'log.jsonl')[1]['own'] == was_, held_)
+    scan(Lc, H, at(12, 16, 12))
+    it_ = B.load(W.p(Lc, 'queue.json'))['items']
+    ok(name_ + ' 새 추천에서도 변화가 섬', [k_ for k_ in ('hold', 'share') if it_.get(f'a1|{k_}', {}).get('state') == '대기'] == ['hold'], it_)
 W.tick(L, H, at(12, 16, 10))
 log = A.lines(L, 'log.jsonl')
 ok('결정대로면 추천이 바뀌고 회의가 끝남', len(log) == 2 and log[1]['rows'][0]['t'] == 'BBB' and not A.meetings(L) and not B.load(W.p(L, 'held.json')), B.load(W.p(L, 'held.json')))
@@ -245,6 +260,7 @@ ok('막힌 판단이 있으면 보류로 보이고 안내를 멈춤', v['rec']['
 os.remove(f'{L}/wealth/judgments/a1/20270112-1700.json')
 A.sync(L, H, at(12, 17))
 v = A.build(L, B.HUB, now=at(12, 17), bars=ctx(L, at(12, 17))['bars'])['accounts']['a1']
+ok('회의를 연 때의 보유가 추천과 함께 적힘', A.lines(L, 'log.jsonl')[-1].get('meet') and A.lines(L, 'log.jsonl')[-1]['own'] == B.load(W.p(L, 'meet', A.lines(L, 'log.jsonl')[-1]['meet'], 'ask.json'))['own']['a1'], A.lines(L, 'log.jsonl')[-1])
 ok('화면에 바뀐 이유가 나옴', v['changes'][0]['result'] == '바꿈' and v['changes'][0]['cause']['line'] == '매출 전망을 낮춤' and v['rec']['state'] == '추천' and v['rec']['cash'] == 30.0, v['rec'])
 
 E2 = earn('BBB', '2027-01-12', at(13, 8), revenue=100.0)

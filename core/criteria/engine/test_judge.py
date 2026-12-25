@@ -615,6 +615,28 @@ def c57_v21_rule_of():
     assert J.rule_of({'v': 1}) is None and J.rule_of(None) is None
 
 
+@case
+def c58_v21_fill_next_day_cost():
+    """v2.1 과거 재생 — 신호 다음 거래일에 한 번 체결, 그날만 수익이 (1 + r)(1 − 회전 × 비용) − 1로 깎임(아스트라 12/25 5번 시험)."""
+    cfg = json.load(open(V2, encoding='utf-8'))['portfolio_v2']
+    cfg['v21'] = {'on_from': '2000-01-01', 'defense': ['TLT', 'IEF', 'LQD', 'TIP', 'GLD'], 'removed': ['USO', 'DBC', 'SLV', 'HYG'],
+                  'equity_filler': 'SPY', 'stages': [list(x) for x in ST21]}
+    closed = set(json.load(open(os.path.join(J.HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
+    m0 = P.Model(cfg, '2026-12-18', FPX, closed).run(0.0)
+    m1 = P.Model(cfg, '2026-12-18', FPX, closed).run(0.001)
+    assert m0.v21 and len(m0.events) > 50 and m0.events == m1.events, '비용은 신호를 바꾸지 않음'
+    fills = {i + 1: k for i, k in m0.events if i + 1 < m0.N}
+    ratio = (1 + m1.rets) / (1 + m0.rets)
+    for i in range(1, m0.N):
+        if i in fills:
+            assert ratio[i] < 1 - 1e-7 and m0.n_chg[i] == fills[i], (m0.D[i], ratio[i], m0.n_chg[i], fills[i])
+            assert 1 - ratio[i] <= 2 * 0.001 + 1e-12, '회전은 2를 넘지 않음'
+        else:
+            assert abs(ratio[i] - 1) < 1e-12, (m0.D[i], '체결 없는 날은 비용 없음')
+    stg = [k for i, k in enumerate(m0.STAGE) if m0.CHK[i] and not m0.FRI[i]]
+    assert stg and all(m0.STAGE[i] != m0.STAGE[i - 1] for i in range(1, m0.N) if m0.CHK[i] and not m0.FRI[i]), '주중 점검일은 단계가 바뀐 날뿐'
+
+
 def main():
     bad = 0
     for f in CASES:

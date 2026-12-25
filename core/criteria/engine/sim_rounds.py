@@ -243,7 +243,8 @@ def main():
         sh = sheets(nd)
         s = json.load(open(out))
         assert s['v2']['확인']['통과'] and len(sh) == 1, s['v2'].get('확인')
-        assert '[축] SMH 절반 → 전부' in sh[0] and '[축] QQQ 절반 → 전부' in sh[0], sh[0]
+        # 전환 주는 증감 줄 없이 맞출 몫 표 한 장(아스트라 12/25 ⑤ — 새 규칙으로 다시 돌린 '지난 몫'은 사람이 받은 목표가 아님)
+        assert '맞출 몫' in sh[0] and '\n  SMH 40\n' in sh[0] and '\n  QQQ 40\n' in sh[0] and '[축]' not in sh[0] and '[유지]' not in sh[0], sh[0]
         w = s['v2']['모델 몫']['규칙']
         assert abs(w['SMH'] - 0.4) < 1e-6 and abs(w['QQQ'] - 0.4) < 1e-6 and abs(sum(w.values()) - 1) < 1e-3, w
 
@@ -531,6 +532,152 @@ def main():
         s = json.load(open(out)); sh = sheets(nd)
         assert s.get('확인 중') and sh and '2026-12-24 점검일 주문표를 보내지 못한 채 지나감' in sh[-1] and '[전환]' not in sh[-1], sh
 
+    def from_normal(tag):
+        if not os.path.exists('/tmp/simv2/normal/state.json'):
+            normal()
+        b, out, nd = fresh(tag, '/tmp/simv2/normal/state.json')
+        shutil.copytree('/tmp/simv2/normal/px', b + '/px')
+        return b, out, nd
+
+    def drop_last(px, t):
+        # 한 자산의 마지막 종가 한 줄을 뺌(늦게 들어오는 것처럼) — 돌려 넣을 값을 돌려줌
+        f = os.path.join(px, f'{t}.json'); x = json.load(open(f))
+        keep = (x['dd'].pop(), x['c'].pop())
+        json.dump(x, open(f, 'w'))
+        return keep
+
+    def put_back(px, t, keep):
+        f = os.path.join(px, f'{t}.json'); x = json.load(open(f))
+        x['dd'].append(keep[0]); x['c'].append(keep[1])
+        json.dump(x, open(f, 'w'))
+
+    def v21_hold_then_fix():
+        # 아스트라 12/25 시험 1: 12/31 XLV 빠짐 → 확인 중 → 들어옴 → 같은 날 다시: 전환표 한 장([유지] 없음), 맞춤, 1/4 체결
+        b, out, nd = from_normal('v21hold')
+        cur = cur21('2026-12-31')
+        add_days(b + '/px', [4, 1, 1, 1])
+        keep = drop_last(b + '/px', 'XLV')
+        run(b + '/px', '2027-01-01T08:10', out, nd, cur)
+        s = json.load(open(out)); sh = sheets(nd)
+        assert s.get('확인 중') and len(sh) == 1 and '확인 중' in sh[0] and 'XLV' in sh[0], sh
+        assert s['기준 판']['asof'] == '2026-12-24' and s['기준 판'].get('규칙', 'v2') == 'v2' and s['보낸 점검일']['asof'] == '2026-12-24', (s['기준 판'], s.get('보낸 점검일'))
+        put_back(b + '/px', 'XLV', keep)
+        run(b + '/px', '2027-01-01T08:40', out, nd, cur)
+        s = json.load(open(out)); sh = sheets(nd)
+        assert len(sh) == 2 and sh[1].startswith('[전환] 포트 v2 → v2.1') and '[유지]' not in sh[1] and '맞출 몫' in sh[1], sh[-1]
+        assert s['v2']['맞춤'] and s['체결일'] == '2027-01-04' and s['기준 판']['규칙'] == 'v2.1' and not s.get('전환 대기'), s.get('기준 판')
+        run(b + '/px', '2027-01-01T09:10', out, nd, cur)
+        assert len(sheets(nd)) == 2, '더 보내지 않음'
+
+    def v21_skip_first():
+        # 아스트라 12/25 시험 2: 12/31 회차를 건너뛰고 1/4 종가 뒤 재시작 → 12/31 못 보냄으로 막힘, 기준 판 v2 그대로, 다음 점검일에도 안 풀림
+        b, out, nd = from_normal('v21skip')
+        cur = cur21('2026-12-31')
+        add_days(b + '/px', [4, 1, 1, 1, 4])   # 12/28~31, 1/4
+        run(b + '/px', '2027-01-05T08:10', out, nd, cur)
+        s = json.load(open(out)); sh = sheets(nd)
+        assert s.get('확인 중') and sh and '2026-12-31 점검일 주문표를 보내지 못한 채 지나감' in sh[-1] and '[전환]' not in sh[-1], sh
+        assert s['기준 판']['asof'] == '2026-12-24' and s['기준 판'].get('규칙', 'v2') == 'v2', s['기준 판']
+        add_days(b + '/px', [1, 1, 1, 1])   # 1/5~8(1/8 = 주 마지막)
+        run(b + '/px', '2027-01-09T08:10', out, nd, cur)
+        s = json.load(open(out))
+        assert s.get('확인 중') and '[전환]' not in sheets(nd)[-1] and s['기준 판']['asof'] == '2026-12-24', sheets(nd)[-1]
+
+    def v21_old_board_changed():
+        # 아스트라 12/25 시험 4: 전환 전 기준 판이 옛 설정으로 다시 돌려도 안 나오면(과거 자료 바뀜) 막음 — 전환표 없음, 기준 판 그대로
+        b, out, nd = from_normal('v21oldb')
+        s = json.load(open(out)); s['기준 판']['판']['held'] = ['XLE', 'XLP', 'USMV']; json.dump(s, open(out, 'w'), ensure_ascii=False)
+        add_days(b + '/px', [4, 1, 1, 1])
+        run(b + '/px', '2027-01-01T08:10', out, nd, cur21('2026-12-31'))
+        s = json.load(open(out)); sh = sheets(nd)
+        assert s.get('확인 중') and sh and '옛 설정으로 다시 돌린 판' in sh[-1] and '[전환]' not in sh[-1], sh
+        assert s['기준 판']['판']['held'] == ['XLE', 'XLP', 'USMV'], s['기준 판']
+
+    def v21_spy_late_midweek():
+        # 아스트라 12/25 시험 3: v2.1은 주중에도 SPY 종가 늦음을 알림, 중간 거래일 한 줄이 빠진 채 다음 날이 오면 막음
+        b, out, nd = fresh('v21late', start)
+        cur = cur21('2026-12-21')
+        make_px(b + '/px', '2026-12-21')
+        run(b + '/px', '2026-12-22T06:55', out, nd, cur)
+        run(b + '/px', '2026-12-23T07:30', out, nd, cur)   # 12/22 미국 동부 17:30 — 아직 기다림
+        assert not json.load(open(out)).get('확인 중') and sheets(nd) == [], sheets(nd)
+        run(b + '/px', '2026-12-23T08:30', out, nd, cur)   # 18:30 — 12/22 종가 없음
+        s = json.load(open(out)); sh = sheets(nd)
+        assert s.get('확인 중') and len(sh) == 1 and '종가 자료 늦음' in sh[0], sh
+        make_px(b + '/px', '2026-12-23', skip={(t, '2026-12-22') for t in ('SPY',)})
+        run(b + '/px', '2026-12-24T07:00', out, nd, cur)
+        s = json.load(open(out)); sh = sheets(nd)
+        assert s.get('확인 중') and '거래일 종가가 빠진 자산' in sh[-1] and 'SPY 2026-12-22' in sh[-1], sh[-1]
+
+    def v21_regress_restore():
+        # 아스트라 2차 시험 3: 12/31 전환표 보냄 → 자료가 12/29로 되돌아감 → 복구 → 1/8 점검일까지: 전환표는 모두 한 장, 전환 대기 없음
+        b, out, nd = from_normal('v21regress')
+        cur = cur21('2026-12-31')
+        add_days(b + '/px', [4, 1, 1, 1])
+        run(b + '/px', '2027-01-01T08:10', out, nd, cur)
+        good = {t: open(os.path.join(b + '/px', f'{t}.json')).read() for t in NAMES}
+        for t in NAMES:
+            drop_last(b + '/px', t); drop_last(b + '/px', t)   # 12/31·12/30 빠짐 → 12/29까지
+        run(b + '/px', '2027-01-01T08:40', out, nd, cur)
+        assert json.load(open(out)).get('확인 중') and '되돌아감' in sheets(nd)[-1], sheets(nd)[-1]
+        for t, x in good.items():
+            open(os.path.join(b + '/px', f'{t}.json'), 'w').write(x)
+        run(b + '/px', '2027-01-01T09:10', out, nd, cur)
+        add_days(b + '/px', [4, 1, 1, 1, 1])   # 1/4~8
+        for now in ('2027-01-05T08:10', '2027-01-09T08:10'):
+            run(b + '/px', now, out, nd, cur)
+        s = json.load(open(out)); sh = sheets(nd)
+        assert sum(x.startswith('[전환]') for x in sh) == 1 and not s.get('전환 대기') and not s.get('확인 중'), [x[:60] for x in sh]
+        assert s['보낸 점검일']['asof'] == '2027-01-08' and s['보낸 점검일']['규칙'] == 'v2.1' and not s['v2']['맞춤'], s['보낸 점검일']
+
+    def v21_first_row_gone():
+        # 아스트라 2차 시험 5: SPY 자료에서 12/31 줄만 사라진 채 1/4가 들어옴 → 막음
+        b, out, nd = from_normal('v21gone')
+        add_days(b + '/px', [4, 1, 1, 1, 4])
+        f = os.path.join(b + '/px', 'SPY.json'); x = json.load(open(f))
+        x['dd'][-1] += x['dd'].pop(-2); x['c'].pop(-2)   # 12/31 줄을 빼고 1/4를 12/30 다음으로
+        json.dump(x, open(f, 'w'))
+        run(b + '/px', '2027-01-05T08:10', out, nd, cur21('2026-12-31'))
+        s = json.load(open(out)); sh = sheets(nd)
+        assert s.get('확인 중') and sh and '[전환]' not in sh[-1] and ('2026-12-31' in sh[-1]), sh[-1]
+
+    def v21_back_to_v2():
+        # 아스트라 2차 시험 6: v2.1 표를 보낸 뒤 설정에서 v21을 빼면 → 예정하지 않은 규칙 바뀜으로 막음
+        b, out, nd = from_normal('v21back')
+        add_days(b + '/px', [4, 1, 1, 1])
+        run(b + '/px', '2027-01-01T08:10', out, nd, cur21('2026-12-31'))
+        assert json.load(open(out))['보낸 점검일']['규칙'] == 'v2.1'
+        add_days(b + '/px', [4, 1])   # 1/4·5
+        run(b + '/px', '2027-01-06T08:10', out, nd)   # v2 설정
+        s = json.load(open(out)); sh = sheets(nd)
+        assert s.get('확인 중') and '예정하지 않은 규칙 바뀜(v2.1 → v2' in sh[-1], sh[-1]
+
+    def v21_late_then_ok():
+        # 아스트라 2차 시험 7: 주중 SPY 늦음 → 들어옴, 단계 그대로 → 확인 중 한 장, 확인 끝 한 장, 주문표 없음
+        b, out, nd = from_normal('v21lateok')
+        cur = cur21('2026-12-31')
+        add_days(b + '/px', [4, 1, 1, 1])
+        run(b + '/px', '2027-01-01T08:10', out, nd, cur)
+        n0 = len(sheets(nd))
+        add_days(b + '/px', [4])   # 1/4
+        keep = drop_last(b + '/px', 'SPY')
+        run(b + '/px', '2027-01-05T08:10', out, nd, cur)
+        put_back(b + '/px', 'SPY', keep)
+        run(b + '/px', '2027-01-05T08:40', out, nd, cur)
+        sh = sheets(nd)[n0:]
+        assert len(sh) == 2 and '확인 중' in sh[0] and '종가 자료 늦음' in sh[0] and '확인 끝' in sh[1] and '단계가 바뀐 날' in sh[1], sh
+        assert not json.load(open(out)).get('확인 중')
+
+    def v21_spy_div_edge():
+        # 아스트라 2차 시험 8: 점검일 아닌 날 SPY가 단계 경계(−12% 근처)인데 SPY 배당이 늦음 → 배당 확인으로 막음
+        b, out, nd = fresh('v21spydiv', start)
+        make_px(b + '/px', '2026-12-21', drift={**{t: 0.002 for t in NAMES}, 'SPY': -0.05})
+        f = os.path.join(b + '/px', 'SPY.json'); x = json.load(open(f)); x['dv'] = x['dv'][:-1]; json.dump(x, open(f, 'w'))
+        run(b + '/px', '2026-12-22T08:10', out, nd, cur21('2026-12-21'))
+        s = json.load(open(out)); sh = sheets(nd)
+        assert not s['v2']['점검일'] and s['v2']['국면']['단계'] == 0 and -14 < s['v2']['국면']['단계 재는 값 %'] < -10, s['v2']['국면']
+        assert s.get('확인 중') and sh and '배당' in sh[-1] and 'SPY' in sh[-1], sh
+
     def v21_stage_days():
         # 주식 ETF가 날마다 5%씩 빠짐 → 단계가 주중에 오르는 날마다 다음 종가 체결 표, 점검일에 방어판(채권)으로
         b, out, nd = fresh('v21stage', start)
@@ -547,22 +694,26 @@ def main():
         assert [g[1:3] for g in got] == [(False, 0), (True, 1), (True, 2), (True, 3)], got
         assert [g[3] for g in got[1:]] == ['2026-12-23', '2026-12-24', '2026-12-28'], got
         sh = sheets(nd)
-        assert len(sh) == 3 and sh[0].startswith('[전환] 포트 v2 → v2.1') and '(v2에서 옮겨 오는 한 번)' in sh[0], sh
-        assert '[단계] 2/3' in sh[1] and '-8% 위로 오르면 한 단계 내림' in sh[1], sh[1]
+        assert len(sh) == 3 and sh[0].startswith('[전환] 포트 v2 → v2.1') and '맞출 몫' in sh[0] and '[유지]' not in sh[0] and sh[0].count('\n  QQQ 20\n') == 1, sh
+        assert '[단계] 2/3' in sh[1] and '-8% 위로 오르면 2단계 풀림' in sh[1], sh[1]
         w = s['v2']['모델 몫']['규칙']
         assert '[단계] 3/3' in sh[2] and '비주식 100%' in sh[2] and set(w) <= {'TLT', 'IEF', 'LQD', 'TIP', 'GLD', 'BIL'} and abs(sum(w.values()) - 1) < 1e-3, (w, sh[2])
         assert '[들기]' in sh[2] and '단계 2→3' in sh[2] and not any(t in sh[2] for t in ('USO', 'DBC', 'SLV', 'HYG')), sh[2]
 
-    scenes = [('포트 v2.1 — 12/31 점검일 전환표·1/4 체결·재시작', v21_switch), ('포트 v2.1 — 주중 단계 오름·방어판', v21_stage_days), ('포트 v2.1 — 규칙 바뀌어도 못 보낸 점검일은 막음', v21_missed), ('틀릴 조건이 주중에 켜짐 → 한 줄, 주문표에도', trip_midweek), ('자료 깨짐·시험 실패 → 확인 중 → 풀림 한 줄', broken_then_fixed), ('다음 거래일 자료 늦음 → 지난 점검일을 다시 막지 않음', next_day_late), ('첫 점검일 전 자료 늦음 → 조용', before_first_check), ('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('알림 없는 회차·상태·SPY 파일 깨짐', broken_files), ('저장 전 멈춤·상태 잠깐 깨짐 → 표 한 장·확인 끝', crash_and_reread), ('같은 까닭 또 막힘·자료 되돌아감·div_ok 목록 모양', repeat_hold_and_back), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
+    scenes = [('포트 v2.1 — 주중 단계 오름·방어판', v21_stage_days), ('포트 v2.1 — 규칙 바뀌어도 못 보낸 점검일은 막음', v21_missed), ('포트 v2.1 — 주중 SPY 늦음·중간 거래일 빠짐 → 막음', v21_spy_late_midweek), ('포트 v2.1 — 점검일 아닌 날 단계 경계 SPY 배당(2차 8)', v21_spy_div_edge), ('틀릴 조건이 주중에 켜짐 → 한 줄, 주문표에도', trip_midweek), ('자료 깨짐·시험 실패 → 확인 중 → 풀림 한 줄', broken_then_fixed), ('다음 거래일 자료 늦음 → 지난 점검일을 다시 막지 않음', next_day_late), ('첫 점검일 전 자료 늦음 → 조용', before_first_check), ('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('알림 없는 회차·상태·SPY 파일 깨짐', broken_files), ('저장 전 멈춤·상태 잠깐 깨짐 → 표 한 장·확인 끝', crash_and_reread), ('같은 까닭 또 막힘·자료 되돌아감·div_ok 목록 모양', repeat_hold_and_back), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
                  ('기준 판과 어긋남 → 확인 중 → 사람 확인 뒤 그 점검일 전환표', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
                  ('한 자산 종가 빠짐 → 확인 중', missing_one), ('하루 50% 튐 → 확인 중', jump), ('장중·조기 마감 직후는 확정 전', intraday),
                  ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음·새 잔고면 다시', ledger_tables)]
     # 장면마다 폴더가 따로라 나란히 돎 — 계좌 표만 '정상' 장면 결과를 읽어 마지막에
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
-        list(ex.map(lambda x: check(*x), [x for x in scenes if x[1] not in (ledger_tables, v21_switch)]))
-    check(*next(x for x in scenes if x[1] is v21_switch))   # '정상' 장면 결과(12/25 v2 표)에서 이어 감
+        list(ex.map(lambda x: check(*x), [x for x in scenes if x[1] is not ledger_tables]))
+    for fn, name in ((v21_switch, '포트 v2.1 — 12/31 점검일 전환표·1/4 체결·재시작'), (v21_hold_then_fix, '포트 v2.1 — 전환 날 막혔다 풀리면 전환표(시험 1)'),
+                     (v21_skip_first, '포트 v2.1 — 첫 전환 점검일 건너뛰면 막음(시험 2)'), (v21_old_board_changed, '포트 v2.1 — 옛 판 다시 돌려 다르면 막음(시험 4)'),
+                     (v21_regress_restore, '포트 v2.1 — 보낸 뒤 자료 되돌아감·복구 → 1/8까지 전환표 한 장(2차 3)'), (v21_first_row_gone, '포트 v2.1 — SPY 12/31 줄 빠짐 → 막음(2차 5)'),
+                     (v21_back_to_v2, '포트 v2.1 — 보낸 뒤 v2로 되돌리면 막음(2차 6)'), (v21_late_then_ok, '포트 v2.1 — 주중 SPY 늦음 → 확인 끝 한 줄(2차 7)')):
+        check(name, fn)   # '정상' 장면 결과(12/25 v2 표)에서 이어 감
     check(*next(x for x in scenes if x[1] is ledger_tables))
-    print(f'{len(scenes) - bad}/{len(scenes)} 통과')
+    print(f'{len(scenes) + 8 - bad}/{len(scenes) + 8} 통과')
     return 1 if bad else 0
 
 

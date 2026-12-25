@@ -513,7 +513,9 @@ def state(cfg, asof=None, px=PX, closed=()):
             look[t] = look.get(t, []) + [x + '(방어판)' for x in k]
         sdd = float(m.SDD[i])
         on_now = stage_on(m.TR['SPY'], v21['stages'], i)
-        if any(abs(sdd - (b if on else a)) < NEAR for (a, b), on in zip(v21['stages'], on_now)):   # 켜진 단계는 끄는 값, 꺼진 단계는 켜는 값만
+        on_prev = stage_on(m.TR['SPY'], v21['stages'], i - 1) if i > 0 else [False] * len(v21['stages'])
+        # 켜진 단계는 끄는 값, 꺼진 단계는 켜는 값 — 오늘 판정 앞(어제 끝) 상태와 오늘 상태 둘 다로 봄: 배당이 빠져 막 넘은 선도 잡게(아스트라 12/25 ④)
+        if any(abs(sdd - (b if on else a)) < NEAR for on_x in (on_prev, on_now) for (a, b), on in zip(v21['stages'], on_x)):
             look['SPY'] = look.get('SPY', []) + ['단계 경계']
     edge['가까운 자산'] = look
     orders = []
@@ -642,26 +644,35 @@ def stage_line(v):
     k, n, dd = g['단계'], g['단계 수'], g['단계 재는 값 %']
     nxt = g['단계 기준 %'][k] if k < n else None
     tail = f" · 다음 단계 {nxt}%까지 {dd - nxt:.1f}%p" if nxt is not None else ''
-    off = f" · {g['해제 기준 %'][k - 1]}% 위로 오르면 한 단계 내림" if k > 0 else ''
+    off = f" · {g['해제 기준 %'][k - 1]}% 위로 오르면 {k}단계 풀림" if k > 0 else ''
     return f"[단계] {k}/{n} — 방어판 몫 {g['방어판 몫 %']:.0f}% · SPY 252일 고점 대비 {dd}%{tail}{off} · 비주식 {g['비주식 몫 %']:.0f}%"
 
 
-def order_sheet(s, transition=False):
+def basis_line(v):
+    if v.get('규칙') == 'v2.1':
+        return '이 표는 확정 종가로 계산(주 마지막 거래일, 또는 단계가 바뀐 날) — 장중·주중 알림과 다를 수 있음.'
+    return '이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.'
+
+
+def order_sheet(s, mode='일반'):
     """final.md 4절 — 권고 있는 주에만 한 장, 없는 주는 [유지] 한 줄. 전환 주는 권고가 없어도 맞출 몫 표를 냄."""
     v = s['v2']
     name = '포트 v2.1' if v.get('규칙') == 'v2.1' else '포트 v2'
     head = f"[{name}] {v['asof']} 종가 판정 → {s.get('체결일', '다음 장')} 종가 체결"
     if stage_line(v):
         head += '\n' + stage_line(v)
-    if transition and not v['주문']:
-        frm = 'v2' if v.get('규칙') == 'v2.1' else 'v1'
-        L = [head, f'[전환] 이번 주 규칙 변화는 없음 — 계좌를 아래 규칙 몫으로 한 번에 맞춤({frm}에서 옮겨 오는 한 번)', '맞출 몫(규칙 값, 매매 권유 아님):']
+    if mode is True:
+        mode = '전환'
+    if mode in ('전환', '맞춤'):
+        # 전환·맞춤 주는 늘 맞출 몫 표 한 장 — 새 규칙으로 다시 돌린 '지난 몫'은 사람이 받은 옛 목표가 아니라 증감이 거꾸로일 수 있어 내지 않음(아스트라 12/25 ⑤)
+        L = [head, '계좌를 아래 규칙 몫으로 한 번에 맞춤 — 표에 없는 규칙 자산(옛 후보 포함)은 0',
+             '맞출 몫(규칙 값, 매매 권유 아님):']
         L += [f"  {t} {pct(w)}" for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0]))]
         if trip_line(v):
             L.append(trip_line(v))
         if bil_line(v):
             L.append(bil_line(v))
-        L.append('이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.')
+        L.append(basis_line(v))
         L.append('계좌별 수량은 비공개 장부 쪽에서(규칙 밖 종목은 석스님 판단). 과거 시험 숫자는 보장 아님.')
         return '\n'.join(L)
     if not v['주문']:
@@ -683,7 +694,7 @@ def order_sheet(s, transition=False):
         L.append(trip_line(v))
     if bil_line(v):
         L.append(bil_line(v))
-    L.append('이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.')
+    L.append(basis_line(v))
     L.append('계좌별 수량은 비공개 장부 쪽에서. 과거 시험 숫자는 보장 아님.')
     return '\n'.join(L)
 
@@ -765,6 +776,38 @@ def div_moves(axis, elig, over, held, K, keep_rank, size):
     return out
 
 
+def trading_days_between(since, until, closed):
+    """since 다음 날부터 until까지 거래일(주말·휴장 뺌)."""
+    out, d = [], since + dt.timedelta(days=1)
+    while d <= until:
+        if d.weekday() < 5 and d.isoformat() not in closed:
+            out.append(d)
+        d += dt.timedelta(days=1)
+    return out
+
+
+def good_px(p):
+    return isinstance(p, (int, float)) and np.isfinite(p) and p > 0
+
+
+def hole_text(since, holes):
+    return f"{since} 뒤 거래일 종가가 빠진 자산 {len(holes)}개: " + ' · '.join(holes[:5])
+
+
+def holes(cfg, since, until, closed, px=PX):
+    """지난 기준 판 뒤 until까지 거래일마다 원본 종가가 있나(앞 종가로 채운 값 말고) — v2.1은 날마다 봄(아스트라 12/25 ③).
+    → 빠진 자산 목록(빈 목록이면 온전). until 날 자체가 아직 없는 것(늦음)은 따로 셈하지 않음."""
+    names = sorted(set(cfg['rotation']['universe'] + cfg['core']['assets'] + ['BIL', 'SPY']))
+    req = [d for d in trading_days_between(since, until, closed) if d < until]
+    out = []
+    for t in names:
+        m, _ = load(t, px)
+        gone = [d for d in req if not good_px((m or {}).get(d))]
+        if gone:
+            out.append(f"{t} {', '.join(str(x) for x in gone[:3])}")
+    return out
+
+
 def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, since=None):
     """주문표를 내보내도 되나 → (통과, 확인 목록, 막은 까닭 목록). 모르면 막는다.
     cross: {티커: {'d': 'YYYY-MM-DD', 'c': 종가}} 다른 원천(토스 일봉) — 같은 날짜가 있으면 0.5% 안이어야 함.
@@ -789,11 +832,16 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, 
     if not isinstance(jok, dict):
         jok = {}
     since = dt.date.fromisoformat(since) if isinstance(since, str) else since
+    req = trading_days_between(since, asof, closed) if since else []
+    holes = []
     for t in names:
         m, _ = load(t, px)
         if not m or asof not in m or not m[asof]:
             miss.append(t)
             continue
+        gone = [d for d in req if not good_px(m.get(d))]
+        if gone:
+            holes.append(f"{t} {', '.join(str(x) for x in gone[:3])}")
         prev = [d for d in m if d < asof]
         if prev:
             p0 = m[max(prev)]
@@ -828,6 +876,10 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, 
         bad.append(f"{asof} 종가 없는 자산 {len(miss)}개: {' '.join(miss[:8])}")
     else:
         ok.append(f"자산 {len(names)}개 모두 {asof} 종가 있음")
+    if holes:
+        bad.append(hole_text(since, holes))
+    elif req:
+        ok.append(f"{since} 뒤 거래일 {len(req)}일 모두 종가 있음")
     if jumps:
         bad.append('하루 20% 넘게 움직인 값(자료 오류 의심): ' + ' · '.join(jumps[:5]))
     if early:

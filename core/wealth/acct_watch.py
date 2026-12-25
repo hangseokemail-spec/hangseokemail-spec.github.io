@@ -192,7 +192,7 @@ def signs(L, q, recs, names, ctx, board, box, now, moves=None):
 
     def own(a, r):
         x, w = S.now_of(books[a], ctx, D.is_kr, A.norm, A.BK.fp_of), A.weights(r, ctx['alts'])
-        S.hold(q, a, x, {t: v * 100 for t, v in w.items()} if w else None, r['id'], now, put, say)
+        S.hold(q, a, x, {t: v * 100 for t, v in w.items()} if w else None, r['id'], now, put, say, r.get('own'))
     for a, r in recs.items():
         cut = cut_of(r)
         for what, run in (('다른 앱의 답', lambda: S.apps(q, a, names[a], board, now, put, say, ctx['names'], S.ruled(moves), r['id'], A.today(r['market'], cut), lambda t, d: A.shift(d, 'KR' if D.is_kr(t) else 'US'))),
@@ -416,7 +416,7 @@ def dossier(L, hub, accounts, sig, now, ctx, bad):
                   'why': A.why_of((A.judged(L, r) if r else None) or {}), 'now': g, 'trades': [[t, *v] for t, v in A.recent_trades([x for x in log if x['account'] == a], ctx['alts']).items()]}
     look, box = '', B.load(os.path.join(L, 'share', 'news.json'))
     bad = bad + [x for x in S.news_bad(box, now) if x not in bad]
-    told = [{k: x.get(k) for k in ('on', 'line', 'sure', 'big', 'dir', 'first_at', 'roots', 'rooms_n', 'checked', 'doubt', 'cancel', 'src')} for x in (box or {}).get('items') or [] if isinstance(x, dict) and not x.get('out') and set(x.get('on') or []) & tick] if isinstance(box, dict) else []
+    told = [{k: x.get(k) for k in ('on', 'line', 'sure', 'big', 'dir', 'first_at', 'roots', 'rooms_n', 'checked', 'doubt', 'cancel', 'src')} for x in (box or {}).get('stories') or [] if isinstance(x, dict) and not x.get('out') and set(x.get('on') or []) & tick] if isinstance(box, dict) else []
     try:
         got = subprocess.run([sys.executable, os.path.join(hub, 'core', 'share', 'board.py'), 'look', *sorted(tick), 'MARKET'], capture_output=True, text=True, timeout=120, cwd=hub)
         look = got.stdout[:60000]
@@ -464,7 +464,7 @@ def open_meeting(L, hub, key, accounts, sig, now, ctx, bad, week=None, weekly=()
     for w, rid in ids.items():
         request(L, rid, w, q)
     at = now.isoformat(timespec='seconds')
-    B.write(p(L, 'meet', key, 'ask.json'), {'key': key, 'at': at, 'cut': at, 'step': '의견', 'since': at, 'asked': dict.fromkeys(ids, at), 'old': {}, 'again': {}, 'accounts': accounts, 'signals': sig, 'sha': sha, 'fp': fp, 'rec_n': rec_n, 'ids': ids, **({'week': week, 'weekly': list(weekly)} if week else {})}, mode=0o644)
+    B.write(p(L, 'meet', key, 'ask.json'), {'key': key, 'at': at, 'cut': at, 'step': '의견', 'since': at, 'asked': dict.fromkeys(ids, at), 'old': {}, 'again': {}, 'accounts': accounts, 'signals': sig, 'sha': sha, 'fp': fp, 'own': {a: A.own_qty(L, a) for a in accounts}, 'rec_n': rec_n, 'ids': ids, **({'week': week, 'weekly': list(weekly)} if week else {})}, mode=0o644)
     return key
 
 
