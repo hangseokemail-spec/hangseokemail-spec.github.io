@@ -1,0 +1,114 @@
+{
+ "asof": "2026-12-26",
+ "since": "2026-12-19",
+ "about": "석코노미 Verdict '이번 주 기억 일지' 세 칸 — 화면엔 '새로 생긴 연결·더는 맞지 않아 접은 연결·고쳐 본 연결'(설계 이름 금지). 값 없음.",
+ "new": [],
+ "forgot": [],
+ "rewrote": [],
+ "watching": [
+  {
+   "a": "px:NVDA",
+   "b": "px:TSM",
+   "days": 12
+  },
+  {
+   "a": "px:QQQ",
+   "b": "px:TSM",
+   "days": 12
+  },
+  {
+   "a": "px:MU",
+   "b": "px:NVDA",
+   "days": 10
+  },
+  {
+   "a": "px:0067Y0.KS",
+   "b": "px:0193W0.KS",
+   "days": 3
+  },
+  {
+   "a": "px:MU",
+   "b": "px:TSM",
+   "days": 7
+  },
+  {
+   "a": "px:0046A0.KS",
+   "b": "px:0189B0.KS",
+   "days": 2
+  },
+  {
+   "a": "px:047050.KS",
+   "b": "px:0048K0.KS",
+   "days": 1
+  }
+ ],
+ "pinned_on": [
+  "P-export"
+ ],
+ "missed": [],
+ "scorecard": {
+  "asof": "2026-12-26",
+  "since": "2026-10-31",
+  "big_moves": 6,
+  "saw_rate": 0.667,
+  "saw_rate_lines_only": 0.5,
+  "missed": 2,
+  "wrong_forget": 0,
+  "wrong_forget_rate": 0.0,
+  "decision": {
+   "slow_decay": false,
+   "off_candidate": false,
+   "shadow_until": "2027-02-03"
+  },
+  "by_kind": {
+   "fast": {
+    "n": 6,
+    "missed": 2,
+    "cause": {
+     "판정 전": 1,
+     "사전 관측 없음": 1
+    },
+    "miss_rate": 0.333
+   },
+   "slow20": {
+    "n": 2,
+    "missed": 0,
+    "cause": {},
+    "miss_rate": 0.0
+   },
+   "slow60": {
+    "n": 3,
+    "missed": 1,
+    "cause": {
+     "판정 전": 1
+    },
+    "miss_rate": 0.333
+   },
+   "dd15": {
+    "n": 1,
+    "missed": 1,
+    "cause": {
+     "판정 전": 1
+    },
+    "miss_rate": 1.0
+   },
+   "fast5": {
+    "n": 1,
+    "missed": 1,
+    "cause": {
+     "사전 관측 없음": 1
+    },
+    "miss_rate": 1.0
+   }
+  }
+ },
+ "counts": {
+  "buffer": 7,
+  "long": 14,
+  "lines_memory": 0,
+  "pending_why": 0,
+  "archive": 0,
+  "pinned": 6,
+  "misses": 13
+ }
+}
